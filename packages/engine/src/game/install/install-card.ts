@@ -1,4 +1,5 @@
 import { assertRestrictedInstallOffer } from "../state/restricted-action-grants";
+import { assertProgramInstallSelection } from "./runner-program-install-targets";
 import { runnerInstallAgendaPayment } from "./runner-install-agenda-cost";
 import { assertRunnerHeapTopPlay } from "../play/runner-heap-top-play";
 import {
@@ -616,28 +617,11 @@ function installRunnerCard(
       "Restrictive Net Zoning benötigt einen gültigen Zielserver.",
     );
   }
-  if (installTargetBinding?.kind === "choose_installed_ice_on_install") {
-    if (!selectedCardId)
-      throw new Error("Die Installation benötigt ein ICE-Ziel.");
-    const targetInstance = state.cardInstances[selectedCardId];
-    if (
-      !targetInstance ||
-      targetInstance.zone.side !== "corp" ||
-      targetInstance.zone.zone !== "serverIce"
-    )
-      throw new Error("Das gewählte ICE-Ziel ist nicht installiert.");
-  }
-  if (installTargetBinding?.kind === "choose_icebreaker_subtype_on_install") {
-    const allowed: readonly string[] = installTargetBinding.choices ?? [
-      "code_gate",
-      "sentry",
-      "wall",
-    ];
-    if (!selectedSubtype || !allowed.includes(selectedSubtype))
-      throw new Error(
-        "Die Installation benötigt einen gültigen Icebreaker-Typ.",
-      );
-  }
+  if (installTargetBinding)
+    assertProgramInstallSelection(state, definition, {
+      selectedCardId,
+      selectedSubtype,
+    });
   validateRunnerInstallCapabilities(host, definition);
   const agendaLicense = runnerAgendaSubtypeLicense(definition.id);
   const agendaSubtype = agendaSubtypeLicenseChoice(

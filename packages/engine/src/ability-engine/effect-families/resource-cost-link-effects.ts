@@ -1,3 +1,4 @@
+import { openAdvancementRunCredits } from "../advancement-run-credits";
 import { grantRunnerHardwareInstallAction } from "../../mechanics/runner-hardware-action-grant";
 import type { CardEffectFamilyInput } from "./family-runtime";
 
@@ -42,52 +43,12 @@ export function executeResourceCostLinkEffect(
           : undefined);
       if (!serverId)
         throw new Error("Die Quelle ist nicht in einem Fort installiert.");
-      const server = state.corp.servers.find(
-        (candidate) => candidate.id === serverId,
-      );
-      if (!server) throw new Error("Das Quellen-Fort existiert nicht mehr.");
-      let removed = 0;
-      for (const cardId of [...server.root, ...server.ice].sort()) {
-        const instance = state.cardInstances[cardId];
-        if (!instance) continue;
-        const amount = Math.max(
-          0,
-          Math.floor(instance.advancementCounters ?? 0),
-        );
-        if (amount <= 0) continue;
-        instance.advancementCounters = 0;
-        removed += amount;
-      }
-      if (removed <= 0)
-        throw new Error("In diesem Fort liegen keine Advancement-Counter.");
-      const gained = removed * effect.creditsPerCounter;
-      if (!context.sourceDefinitionId)
-        throw new Error("Run-Credits brauchen eine Quellenkarte.");
-      const gain = runtime.gainCredits(
+      openAdvancementRunCredits(
         state,
-        "corp",
-        gained,
-        "temporary_grant",
-      );
-      state.run.corpRunTemporaryCredits = {
-        sourceCardInstanceId: context.sourceCardId,
-        sourceDefinitionId: context.sourceDefinitionId,
-        remaining:
-          Math.max(
-            0,
-            Math.floor(state.run.corpRunTemporaryCredits?.remaining ?? 0),
-          ) + gain.creditedAmount,
-        usableFor: "corp_costs_during_this_run",
-        returnUnusedAtRunEnd: true,
-      };
-      mergePublicPayload(publicPayload, {
-        advancementCounterCount: removed,
-        temporaryRunCredits: gain.creditedAmount,
-        temporaryRunCreditsRemaining:
-          state.run.corpRunTemporaryCredits.remaining,
-        corpCreditsAfter: gain.creditsAfter,
+        context.sourceCardId,
         serverId,
-      });
+        context.sourceCapabilityKey,
+      );
       return true;
     }
     case "trash_own_rezzed_ice_for_credits": {

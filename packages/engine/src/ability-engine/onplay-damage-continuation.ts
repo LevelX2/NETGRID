@@ -6,6 +6,7 @@ import type {
 } from "@netgrid/shared";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import { executeOnPlayCardImplementationAbility } from "./card-implementation-runtime-onplay";
+import { onPlayDamageCost } from "./on-play-damage-cost";
 import { selectedOnPlayBinding } from "./on-play-ability-selection";
 
 export function resumeOnPlayCardImplementationAfterDamage(
@@ -21,11 +22,14 @@ export function resumeOnPlayCardImplementationAfterDamage(
   )
     throw new Error("on_play_damage_window_still_open");
   const definition = deps.definitionFor(state, continuation.sourceCardId);
-  const ability = selectedOnPlayBinding(
-    definition,
-    continuation.originAction,
-  )?.ability;
-  const effect = ability?.effects[continuation.damageEffectIndex];
+  const origin = continuation.originAction;
+  const binding = selectedOnPlayBinding(definition, origin);
+  const ability = binding?.ability;
+  const paidCost = continuation.damageEffectIndex === -1;
+  const effect =
+    paidCost && ability
+      ? onPlayDamageCost(ability)
+      : ability?.effects[continuation.damageEffectIndex];
   if (
     definition.id !== continuation.sourceDefinitionId ||
     !Number.isSafeInteger(continuation.damageEffectIndex) ||
@@ -33,7 +37,15 @@ export function resumeOnPlayCardImplementationAfterDamage(
     continuation.creditGainOrdinal < 0 ||
     continuation.originAction.source !== continuation.sourceCardId ||
     effect?.kind !== "damage" ||
-    effect.preventable !== true ||
+    (paidCost
+      ? continuation.step !== "continue_effects" ||
+        continuation.creditGainOrdinal !== 0 ||
+        origin.side !== "runner" ||
+        origin.type !== "play_event" ||
+        origin.payload?.unpreventableDamage !== true ||
+        origin.payload.damageAmount !== effect.amount ||
+        origin.payload.cardImplementationAbilityKey !== binding?.capabilityKey
+      : effect.preventable !== true) ||
     continuation.nextEffectIndex !== continuation.damageEffectIndex + 1
   )
     throw new Error("on_play_damage_continuation_binding_invalid");

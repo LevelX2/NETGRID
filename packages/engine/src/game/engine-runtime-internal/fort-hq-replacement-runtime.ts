@@ -29,7 +29,7 @@ import {
   removeFromAllZones,
   uninstallCorpInstalledCardToHq,
 } from "../state/zone-mutation";
-import { runIsAtServerAfterPassingLastIce } from "../run/windows/after-passing-last-ice-window";
+import { fortReplacementRezWindow } from "../turn/root-rez-timing";
 import { orderedFortRebuildPublicPayload } from "../run/windows/ordered-fort-rebuild-sequence";
 import { applyRunWindowPayloadPatch } from "../run/windows/run-window-sequence-types";
 import { placeCorpRoot } from "../install/corp-root-placement";
@@ -55,14 +55,8 @@ export function replaceFortCardsFromHq(
     ServerId,
     "hq" | "rd" | "archives" | "new_remote"
   >;
-  if (
-    state.timingPoint !== "run.movement_rez_window" ||
-    !state.run ||
-    !runIsAtServerAfterPassingLastIce(state.run, server)
-  )
-    throw new Error(
-      "Fort-Ersatz darf nur nach der letzten ICE dieses Forts ausloesen.",
-    );
+  if (!fortReplacementRezWindow(state, server))
+    throw new Error("Das Rezfenster für den Fort-Ersatz ist geschlossen.");
   const removedRoot = server.root.slice();
   const removedCount = removedRoot.length;
   const legalCandidates = legalFortReplacementHqCardIds(
@@ -347,7 +341,18 @@ export function resolveFortHqReplacementChoice(
     "card_implementation.fort_hq_replacement",
   );
   if (!bindings) throw new Error("Es ist keine Fort-Ersatz-Choice offen.");
-  const { sourceCardId, sourceDefinitionId, count } = bindings;
+  const { sourceCardId, sourceDefinitionId, serverId, count } = bindings;
+  const source = mustInstance(state.cardInstances, sourceCardId);
+  if (
+    bindings.stateVersion !== state.stateVersion ||
+    source.definitionId !== sourceDefinitionId ||
+    !source.rezzed ||
+    source.zone.side !== "corp" ||
+    source.zone.zone !== "serverRoot" ||
+    source.zone.serverId !== serverId ||
+    !mustServer(state, serverId).root.includes(sourceCardId)
+  )
+    throw Error("fort_hq_replacement_source_changed");
   const selectedIds = selectedChoiceCardIds(choice, playerAction);
   if (selectedIds.length !== count)
     throw new Error(

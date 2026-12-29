@@ -127,7 +127,7 @@ export function executeEncounterTraceMovementEffect(
       if (
         effect.include !== "root" ||
         effect.installCost !== "free" ||
-        effect.rezTiming !== "after_runner_passed_last_ice_on_source_fort"
+        effect.rezTiming !== "after_last_ice_or_unprotected_run_declaration"
       )
         throw new Error(
           "replace_source_fort_cards_from_hq profile is invalid.",

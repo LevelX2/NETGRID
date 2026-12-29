@@ -140,6 +140,11 @@ export function shouldSuppressChronicleEventItem(
       payload.multicompileStatus === "planning" ||
       payload.multicompileStatus === "settling"
     );
+  if (
+    payload.hiddenZoneAction === "ordered_fort_rebuild_sequence" ||
+    typeof payload.archivesIceHostedCount === "number"
+  )
+    return false;
   if (isCardDefinitionId(payload.namedIceRezResolvedSourceDefinitionId))
     return false;
   if (typeof payload.runnerTrashRewardCreditsGained === "number") return false;
@@ -168,7 +173,7 @@ export function shouldSuppressChronicleEventItem(
     if (payload.hiddenZoneAction === "p3_33_private_look")
       return payload.privateLookZone === "runner_stack"
         ? cardDefinitionIdValue(payload.knownRunnerStackTopDefinitionId) === undefined
-        : payload.accessReplacement !== "private_look";
+        : payload.accessReplacement !== "private_look" && payload.privateLookAtTurnStart !== true;
     if (payload.hiddenZoneAction === "runner_start_private_inspection")
       return payload.runnerInspectionZone !== "stack" &&
         payload.runnerInspectionZone !== "rd" && payload.runnerInspectionStatus !== "shown";
@@ -247,6 +252,7 @@ export function shouldSuppressChronicleEventItem(
     payload.runnerTemporaryConnectionInstallResolved === true ||
     typeof payload.runnerTemporaryConnectionReturnsJson === "string" ||
     payload.runnerRecombinedInstallResolved === true ||
+    typeof payload.advancementRunCredits === "number" ||
     ownOutcomes(event).badPublicityTradeResolved === true ||
     typeof payload.runnerEndProgramRollReceiptsJson === "string" ||
     payload.runnerEndProgramReturned === true ||

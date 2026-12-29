@@ -5,35 +5,18 @@ import type {
   LegalAction,
 } from "@netgrid/shared";
 import { buildLegalAction } from "./action-builders";
-import { runnerHostTarget } from "./runner-hosted-install-actions";
+import type { RunnerProgramInstallTarget } from "../install/runner-program-install-targets";
+import { programInstallBinding } from "./runner-hosted-install-actions";
 import { programReplacementDeficit } from "../install/program-replacement-memory";
 
 export function buildRunnerProgramTrashBeforeInstallAction(
   state: GameState,
   cardId: CardInstanceId,
   definition: CardDefinition,
-  target?:
-    | { kind: "installed_ice"; selectedCardId: CardInstanceId }
-    | { kind: "icebreaker_subtype"; selectedSubtype: string },
+  target?: RunnerProgramInstallTarget,
   hostOnCardId?: CardInstanceId,
 ): LegalAction {
-  const targetPayload =
-    target?.kind === "installed_ice"
-      ? { selectedCardId: target.selectedCardId }
-      : target?.kind === "icebreaker_subtype"
-        ? { selectedSubtype: target.selectedSubtype }
-        : {};
-  const targetRequirements: LegalAction["targetRequirements"] = [];
-  if (hostOnCardId)
-    targetRequirements.push(runnerHostTarget(state, hostOnCardId));
-  if (target?.kind === "installed_ice")
-    targetRequirements.push({
-      id: "targetIce",
-      kind: "card",
-      side: "corp",
-      zoneScope: ["corp.servers.ice"],
-      visibility: "public",
-    });
+  const binding = programInstallBinding(state, target, hostOnCardId);
   return buildLegalAction(
     state,
     "runner",
@@ -43,7 +26,7 @@ export function buildRunnerProgramTrashBeforeInstallAction(
     [{ clicks: 1, credits: definition.installCost ?? 0 }],
     {
       cardId,
-      ...targetPayload,
+      ...binding.payload,
       ...(hostOnCardId
         ? {
             hostOnCardId,
@@ -56,11 +39,6 @@ export function buildRunnerProgramTrashBeforeInstallAction(
         : {}),
       runnerProgramTrashBeforeInstall: true,
     },
-    {
-      targetRequirements,
-      ...(target?.kind === "icebreaker_subtype"
-        ? { executionParameters: { selectedSubtype: target.selectedSubtype } }
-        : {}),
-    },
+    binding.options,
   );
 }

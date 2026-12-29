@@ -11,17 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Install Pavit Bharat only in a subsidiary data fort. Rez it only when the Runner has passed the last piece of ice on this fort.\n\nWhen you rez Pavit Bharat, return all cards installed in this fort to HQ. Install the same number of cards from HQ in this fort.",
+      "Install Pavit Bharat only in a subsidiary data fort. Rez it only when the Runner has passed the last piece of ice on this fort or declared a run on it while it had no ice.\n\nWhen you rez Pavit Bharat, return all cards installed in this fort to HQ. Install the same number of cards from HQ in this fort.",
     localizations: {
       fr: {
         title: "Pavit Bharat",
         rulesText:
-          "N’installez Pavit Bharat que dans un fort de données secondaire.\n\nLorsque vous rezzez Pavit Bharat, désinstallez toutes les cartes installées dans ce fort et placez-les dans le HQ. Installez dans ce fort un nombre égal de cartes du HQ.\n\nNe rezzez Pavit Bharat que lorsque le Runner a passé la dernière glace de ce fort.",
+          "N’installez Pavit Bharat que dans un fort de données secondaire.\n\nLorsque vous rezzez Pavit Bharat, désinstallez toutes les cartes installées dans ce fort et placez-les dans le HQ. Installez dans ce fort un nombre égal de cartes du HQ.\n\nNe rezzez Pavit Bharat que lorsque le Runner a passé la dernière glace de ce fort ou déclaré un piratage sur ce fort alors qu’il n’avait aucune glace.",
       },
       de: {
         title: "Pavit Bharat",
         rulesText:
-          "Installiere Pavit Bharat nur in einem Neben-Datenfort. Rezze ihn nur, wenn der Runner das letzte ICE an diesem Datenfort passiert.\n\nWenn du Pavit Bharat rezzst, nimm alle in diesem Datenfort installierten Karten ins HQ. Installiere gleich viele Karten aus dem HQ in diesem Datenfort.",
+          "Installiere Pavit Bharat nur in einem Neben-Datenfort. Rezze ihn nur, wenn der Runner das letzte ICE an diesem Datenfort passiert oder einen Run auf dieses Datenfort erklärt, während dort kein ICE installiert ist.\n\nWenn du Pavit Bharat rezzst, nimm alle in diesem Datenfort installierten Karten ins HQ. Installiere gleich viele Karten aus dem HQ in diesem Datenfort.",
       },
     },
   },
@@ -31,6 +31,11 @@ export const cardSpec = {
       {
         source: "card_text",
         reference: "onr_proteus_069_pavit-bharat",
+      },
+      {
+        source: "project_ruling",
+        reference: "docs/source/Netrunner Errata 1.70.md#Pavit Bharat",
+        note: "The rez window also opens when the Runner declares a run on this fort with no ICE.",
       },
     ],
   },
@@ -64,7 +69,7 @@ export const cardSpec = {
           kind: "replace_source_fort_cards_from_hq",
           include: "root",
           installCost: "free",
-          rezTiming: "after_runner_passed_last_ice_on_source_fort",
+          rezTiming: "after_last_ice_or_unprotected_run_declaration",
           visibility: "hidden_info_barrier",
         },
       ],

@@ -1,3 +1,9 @@
+import {
+  programInstallTargets,
+  programInstallOptions,
+  programInstallChoiceSelection,
+  type InstallSelection,
+} from "../install/runner-program-install-targets";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { deckSearchOrder } from "./deck-search-order";
 import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
@@ -25,6 +31,7 @@ import type {
   PlayerAction,
 } from "@netgrid/shared";
 import {
+  buildSearchStackInstallChoice,
   buildLookTopStackShowToCorpThenInstallMatchingChoice,
   buildTemporaryProgramInstallChoice,
   type TemporaryProgramInstallSourcePrefix,
@@ -85,6 +92,7 @@ export type HiddenZoneSearchChoiceHandlerHost = {
   state: Pick<
     GameState,
     | "runner"
+    | "corp"
     | "cardInstances"
     | "pendingChoice"
     | "randomCounter"
@@ -135,6 +143,7 @@ export type HiddenZoneSearchChoiceHandlerHost = {
       cardId: CardInstanceId,
       sourceZone: SearchInstallSourceZone,
       installCost: SearchInstallCost,
+      selection?: InstallSelection,
     ) => boolean;
     installRunnerProgramForFree: (
       cardId: CardInstanceId,
@@ -306,6 +315,9 @@ export function handleSearchStackInstallChoice(
   const cardId = selection.selectedCardId;
   const definition = host.cards.definitionFor(cardId);
   const reserved = selection.installCost === "two_reserved_credits";
+  const boundProgram = choice.installProgramId;
+  if (boundProgram !== undefined && boundProgram !== cardId)
+    throw Error("search_program_install_changed");
   if (
     reserved &&
     !host.install.canInstallRunnerProgramFromZone(
@@ -314,6 +326,7 @@ export function handleSearchStackInstallChoice(
       selection.installCost,
     )
   ) {
+    if (boundProgram) throw Error("search_program_install_unavailable");
     host.shuffleRunnerStack([41, choice.stateVersion]);
     host.legalAction.payload = {
       ...host.legalAction.payload,
@@ -341,10 +354,42 @@ export function handleSearchStackInstallChoice(
   }
   const deferred = deferHiddenSearchProgramInstallForMemory(host, cardId);
   if (deferred) return deferred;
+  // Bind the target only after any required memory choice. The program and
+  // its source stay private until installation actually succeeds.
+  let target: InstallSelection | undefined;
+  if (boundProgram) {
+    const [optionId] = selectedChoiceIds(host.playerAction.selectedChoices);
+    const option = choice.options.find((item) => item.id === optionId);
+    if (!option || option.metadata?.targetDefinitionId !== definition.id)
+      throw Error("search_program_install_target_missing");
+    target = programInstallChoiceSelection(state, definition, option);
+  } else if (programInstallTargets(state, definition)[0]) {
+    const next = buildSearchStackInstallChoice({
+      ...selection,
+      stateVersion: state.stateVersion,
+      shuffleAfterwards: true,
+      options: programInstallOptions(state, definition, [
+        {
+          id: "rig",
+          value: cardId,
+          label: definition.title,
+          metadata: { optionKind: "rig" },
+        },
+      ]),
+    });
+    delete next.cardSearchPresentation;
+    delete next.stackSearchResolution;
+    next.kind = "select_option";
+    next.installProgramId = cardId;
+    next.presentationKey = "delayed_install_destination";
+    state.pendingChoice = next;
+    return { handled: true, stateChanged: true };
+  }
   const installed = host.install.installRunnerProgramFromZoneWithoutClick(
     cardId,
     "stack",
     selection.installCost,
+    target,
   );
   if (!installed)
     throw new Error("Das Programm kann nicht installiert werden.");
@@ -357,6 +402,7 @@ export function handleSearchStackInstallChoice(
     sourceDefinitionId: selection.sourceDefinitionId,
     searchedZone: "runner_stack",
     selectedCount: 1,
+    ...(target && { boundProgramInstallId: cardId }),
     publicRevealKind: "reveal",
     publicRevealDefinitionId: definition.id,
     installed: true,

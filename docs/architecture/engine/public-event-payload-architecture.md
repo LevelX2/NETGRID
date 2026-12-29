@@ -179,6 +179,19 @@ gehören ausschließlich zum Engine-Ereignis.
 
 ## Auswahlbeginn und Effektergebnis
 
+Bei der Umwandlung von Entwicklungsmarkern in Run-Credits belegt die
+Aktivierung den Abgang der Quelle. Die Auswahl der einzelnen Marker
+gehört der Korp. Die Antwort veröffentlicht `advancementCounterCount`,
+`advancementRunCredits`, Quelle und Fort. Auch ein Verzicht hat einen
+Abschluss mit null entfernten Markern und null neuen Credits.
+
+Bei einer variablen erzwungenen Rez-Entscheidung erhält die Korp für
+eine Variante mit Reserven die zugehörige `forcedIceRezPayment`.
+Sie beschreibt verfügbare und verpflichtende Beiträge. Die
+`forcedIceRezQuote` bleibt einer vollständig projizierbaren Variante
+vorbehalten. Die Wahl der Quelle, Zahlung und tatsächliche Enthüllung
+erfolgen über die bestehende Rez-Abwicklung.
+
 Zugbeginn-Reihenfolgen veröffentlichen `turnStartOrderOpened` mit Seite und
 aktueller StateVersion. Der Ereignisowner leitet `turnStartOrderResolved`
 aus der tatsächlich aufgelösten vorherigen Choice und der aktuellen

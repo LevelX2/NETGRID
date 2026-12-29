@@ -540,7 +540,13 @@ export function validateChoiceContinuations(
       state.cardInstances[onPlayDamage.sourceCardId]?.definitionId !==
         onPlayDamage.sourceDefinitionId ||
       !Number.isSafeInteger(onPlayDamage.damageEffectIndex) ||
-      onPlayDamage.damageEffectIndex < 0 ||
+      onPlayDamage.damageEffectIndex < -1 ||
+      (onPlayDamage.damageEffectIndex === -1 &&
+        (onPlayDamage.step !== "continue_effects" ||
+          onPlayDamage.creditGainOrdinal !== 0 ||
+          onPlayDamage.originAction.type !== "play_event" ||
+          onPlayDamage.originAction.side !== "runner" ||
+          onPlayDamage.originAction.payload?.unpreventableDamage !== true)) ||
       onPlayDamage.nextEffectIndex !== onPlayDamage.damageEffectIndex + 1 ||
       !Number.isSafeInteger(onPlayDamage.creditGainOrdinal) ||
       onPlayDamage.creditGainOrdinal < 0

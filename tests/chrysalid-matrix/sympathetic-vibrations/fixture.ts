@@ -5,6 +5,8 @@ import {
 } from "../../../packages/engine/src/index";
 import { DEMO_DECKS, type GameState } from "../../../packages/shared/src/index";
 import {
+  moveCorpCardToArchives,
+  keepOnlyCorpArchivesCards,
   moveRunnerCardCopyToGrip,
   putCorpIceCopyOnServer,
   putCorpIceOnServer,
@@ -38,10 +40,20 @@ export function vibrations({
   hq = true,
   remote = false,
   zeroCostTarget = false,
+  scrapEater = false,
 } = {}) {
   let state = createGameAfterSetup({
     seed: "cm-r033",
-    corpDeck: corpVibrationsDeck,
+    corpDeck: scrapEater
+      ? {
+          ...corpVibrationsDeck,
+          cards: [
+            ...corpVibrationsDeck.cards,
+            { id: 1319, quantity: 3 },
+            ...[1317, 1318, 457, 449].map((id) => ({ id, quantity: 1 })),
+          ],
+        }
+      : corpVibrationsDeck,
     runnerDeck: runnerVibrationsDeck,
   });
   state = apply(
@@ -56,9 +68,10 @@ export function vibrations({
   }
   const defendedFort = remote ? "r1" : "rd";
   // Move two copies to R&D without the helper accidentally selecting the first copy again.
-  const rd = putCorpIceOnServer(state, defendedFort, 1025);
-  const archives = putCorpIceCopyOnServer(state, defendedFort, 1025);
-  const concealed = putCorpIceCopyOnServer(state, defendedFort, 1025);
+  const named = scrapEater ? 1319 : 1025;
+  const rd = putCorpIceOnServer(state, defendedFort, named);
+  const archives = putCorpIceCopyOnServer(state, defendedFort, named);
+  const concealed = putCorpIceCopyOnServer(state, defendedFort, named);
   if (remote) {
     removeFromAllZones(state, concealed);
     state.corp.servers.find(({ id }) => id === "rd")!.ice.push(concealed);
@@ -95,6 +108,26 @@ export function vibrations({
   }
   state.runner.credits = credits;
   return { state, source, rd, archives, concealed, other, agenda };
+}
+
+export function scrapEaterAtTurnEnd(copies = 2, empty = false) {
+  const f = vibrations({ credits: 30, copies, scrapEater: true });
+  const state = apply(
+    f.state,
+    offers(f.state, f.source).find((a) => a.payload?.targetCardId === f.rd)!,
+  );
+  const candidates = empty
+    ? []
+    : [1317, 1318, 457, 449].map((id) =>
+        moveCorpCardToArchives(state, id, false),
+      );
+  keepOnlyCorpArchivesCards(state, candidates);
+  state.corp.credits = 0;
+  const end = apply(
+    state,
+    offer(state, "runner", (a) => a.type === "end_turn"),
+  );
+  return { ...f, state, candidates, end };
 }
 
 export function offers(state: GameState, source: string) {

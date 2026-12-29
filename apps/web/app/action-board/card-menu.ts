@@ -13,6 +13,7 @@ import {
   isRunnerProgramInstallContextAction,
   runnerProgramInstallContextLabel,
   installHostLabel,
+  programInstallVariantLabel,
   installContextLabel,
   isNewRemoteInstallAction,
 } from "./install";
@@ -359,12 +360,18 @@ export function boardCardActionLabel(
     return viewRezActionLabel(view, action, cardPresentationsById, locale);
   if (
     isRunnerProgramInstallContextAction(action) &&
-    action.payload?.hostOnCardId
+    (action.payload?.hostOnCardId || action.payload?.selectedSubtype)
   )
-    return runnerProgramInstallContextLabel(
+    return programInstallVariantLabel(
+      view,
       action,
+      cardPresentationsById,
       locale,
-      installHostLabel(view, action, cardPresentationsById, locale),
+      runnerProgramInstallContextLabel(
+        action,
+        locale,
+        installHostLabel(view, action, cardPresentationsById, locale),
+      ),
     );
   const label = contextualCardActionLabel(
     action,

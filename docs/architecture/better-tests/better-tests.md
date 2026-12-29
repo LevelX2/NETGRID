@@ -173,13 +173,25 @@ Draw-Funding-Falls mit Replay. Unveränderte gültige Dot-Nachweise bleiben
 wiederverwendete Nachweise; es wurden keine neuen Testdeklarationen,
 Trainingsserien oder breiten Testläufe erzeugt.
 
-Die gezielte strikte Typprüfung der 13 geänderten `.mts`-Dateien mit 4.047
-Quellen enthält **keine neuen Diagnosen**. Zwei TS7016-Meldungen zum fehlenden
-Deklarationsmodul `scripts/lib/ai-selfplay-evidence-registry.mjs` stehen sowohl
-in der ursprünglichen als auch in der geprüften Fassung unverändert an
-`deck-performance-transfer.mts` und dessen Test an. Keine Compileroption wurde
-gelockert; ein vollständig grüner Typprüfstand wird nicht behauptet.
-Formatprüfung und Diffprüfung sind grün. Die lokalen Quellenbindungen,
+Bei der Teilabnahme zeigte die gezielte strikte Typprüfung der 13 geänderten
+`.mts`-Dateien mit 4.047 Quellen keine neuen Diagnosen, aber zwei bereits
+vorhandene TS7016-Meldungen am Registry-Import in `deck-performance-transfer.mts`
+und dessen Test. Diese Ursache ist mit `93be1c94fd` behoben: Die native
+Evidence-Registry hat eine `.d.mts` mit allen 25 Wert-Exports, konkreten
+SQLite-/Auftrags-/Paarungs- und Audittypen. Unstrukturierte JSON-Felder bleiben
+`unknown`; die Verbraucher erhalten keine pauschalen `any`-Typen. Der Transfer-Test
+prüft ausdrücklich, dass der von SQLite gelesene abgeschlossene Auftrag existiert.
+Die [Registry-Anleitung](../../runbooks/ai-selfplay-evidence-registry.md#typisierter-zugriff-aus-typescript)
+führt die Pflege dieser Schnittstelle.
+
+Derselbe gezielte strikte Umfang ist nach der Korrektur ohne Diagnose grün.
+Ein temporärer Typvertrag akzeptiert die gültigen Aufrufe, weist sechs falsche
+Datenbank-/ID-/Schema-/Ergebnistypen ab und gleicht die deklarierten Wert-Exports
+vollständig mit dem nativen Modul ab. Zwei bestehende Registry-Fälle und der
+betroffene Transfer-Fall sind grün. Compileroptionen und JS-Laufzeitmodul blieben
+unverändert; ein vollständiger Paket-/Workspace-Typecheck wurde nicht gestartet.
+Nachweise der Typkorrektur: `docs/Berichte/Better-Tests-Abgleich311/TS7016-Abnahme/`.
+Formatprüfung und Diffprüfung sind grün. Die Quellenbindungen der Teilpatches,
 Selektoren, Logs und Rückbau-/Baselinevergleiche liegen unter
 `docs/Berichte/Better-Tests-Abgleich311/Altpakete-Abnahme/`.
 

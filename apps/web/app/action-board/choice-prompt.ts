@@ -335,6 +335,8 @@ export function choicePromptPresentationLabel(
         "choicePromptMatchedRunnerDiscard",
         { count: choice.maxSelections },
       );
+    case "advancement_run_credits":
+      return actionPresentationText(locale, "choiceAdvancementRunCredits");
     case "matched_corp_hand_discard":
       return actionPresentationText(locale, "choicePromptMatchedCorpDiscard", {
         count: choice.minSelections,

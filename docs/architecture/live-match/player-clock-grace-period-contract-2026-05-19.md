@@ -323,11 +323,12 @@ Reconnect:
 - Beim Reconnect wird die Zeit bis zum Reconnect-Zeitpunkt serverseitig abgerechnet, wenn eine Entscheidung offen war.
 - Token-Rotation bleibt getrennt; Timerfelder enthalten nie Roh-Tokens oder Token-Hashes.
 
-Disconnect:
-
-- Im ersten Spielerzeit-Slice läuft die Spielerzeit bei offener Entscheidung weiter, auch wenn der Client getrennt ist.
-- Es gibt keine zusätzliche Disconnect-Grace außerhalb der gewählten Grundfrist.
-- Eine spätere Abwesenheits-/Pause-Policy braucht ein separates Paket.
+Bei zwei Menschen läuft die Spielerzeit für eine offene Entscheidung
+auch bei Verbindungsverlust weiter. Es gibt keine zusätzliche Grundfrist.
+Gegen den Computer gilt die [bestätigte Sichtbarkeit](#sichtbarkeit-bei-mensch-gegen-ki).
+Eine [vereinbarte Pause](README.md#spielunterbrechung-und-wiederaufnahme)
+friert die Uhren bis zur erfolgreichen Wiederaufnahme ein. Die Anfrage
+allein und eine technische Unterbrechung bewirken das nicht.
 
 ## KI-Grenze
 

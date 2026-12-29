@@ -27,6 +27,22 @@ export function applyPublicCardAbilityContext(
   applyPublicCorpResourceTrashContext(legalAction, context);
   const shell = legalAction.payload;
   if (
+    legalAction.type === "resolve_choice" &&
+    legalAction.side === "corp" &&
+    typeof shell?.temporaryRunCredits === "number" &&
+    typeof shell.advancementCounterCount === "number"
+  ) {
+    context.advancementCounterCount = shell.advancementCounterCount;
+    context.advancementRunCredits = shell.temporaryRunCredits;
+  }
+  if (
+    legalAction.type === "trigger_ability" &&
+    typeof shell?.extraActionAccepted === "boolean"
+  ) {
+    context.extraActionAccepted = shell.extraActionAccepted;
+    context.restrictedActionFamily = shell.restrictedActionFamily;
+  }
+  if (
     shell?.counterType === "shell" &&
     isCardDefinitionId(shell.sourceDefinitionId) &&
     isCardDefinitionId(shell.targetCardDefinitionId)
@@ -76,6 +92,7 @@ export function applyPublicCardAbilityContext(
       "namedIceRezResolvedPosition",
       "namedIceRezResolved",
       "namedIceRezCreditsPaid",
+      "archivesIceHostChoiceOpened",
     ] as const) {
       const value = legalAction.payload[key];
       if (value !== undefined) context[key] = value;

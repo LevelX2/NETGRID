@@ -617,6 +617,26 @@ function choiceContinuation(
       throw Error("corp_rez_subtype_continuation_invalid");
     return archives;
   }
+  if (archives?.family === "temporary_named_ice_rez") {
+    if (
+      choice.source !== "corp.archives_ice_host_rez" ||
+      choice.kind !== "select_cards" ||
+      choice.side !== "corp" ||
+      choice.visibility !== "hidden_info_barrier" ||
+      archives.originActionId !== legalAction.actionId ||
+      archives.createdAtStateVersion !== choice.stateVersion ||
+      archives.sourceCardInstanceId !== choice.sourceCardInstanceId ||
+      archives.sourceCardDefinitionId !== choice.sourceCardDefinitionId ||
+      legalAction.payload?.namedIceRezResolved !== true ||
+      legalAction.payload.namedIceRezCreditsPaid !== 0 ||
+      legalAction.payload.namedIceRezResolvedServerId !==
+        archives.targetServerId ||
+      legalAction.payload.namedIceRezResolvedPosition !==
+        archives.targetIcePosition
+    )
+      throw Error("temporary_named_ice_rez_continuation_invalid");
+    return archives;
+  }
   if (archives?.family === "corp_ice_rez_payment") {
     const quote = choice.corpIceRezPayment;
     if (

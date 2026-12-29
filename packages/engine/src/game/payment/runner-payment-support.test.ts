@@ -25,6 +25,75 @@ import { runnerDrawTaxQuote } from "../view/runner-draw-tax-quote";
 import { addRezzedCorpRootForTest } from "../../test-fixtures/index-test-helpers";
 
 describe("runner payment support", () => {
+  it.each([
+    [210, 191],
+    [191, 210],
+  ])(
+    "funds a seven-credit installation using banks %i and %i once",
+    (first, second) => {
+      const initial = toRunnerTurn(
+        createGameAfterSetup({
+          seed: "two-bank-support",
+          runnerDeck: {
+            ...DEMO_DECKS.demo_runner_001,
+            cards: [
+              ...DEMO_DECKS.demo_runner_001.cards,
+              ...[first, second, 227].map((id) => ({ id, quantity: 1 })),
+            ],
+          },
+        }),
+      );
+      const ids = [first, second]
+        .map((id) => installRunnerResourceForTest(initial, id))
+        .sort();
+      const [chiba, swiss] = first === 191 ? ids : [...ids].reverse();
+      for (const [id, definitionId] of [
+        [chiba!, 191],
+        [swiss!, 210],
+      ] as const) {
+        Object.assign(initial.cardInstances[id]!, {
+          definitionId,
+          faceup: false,
+          rezzed: false,
+        });
+      }
+      const card = moveRunnerCardToGrip(initial, 227);
+      initial.runner.credits = 1;
+      expect(runnerCostPenaltySupportCreditCapacity(initial)).toBe(6);
+      const install = getLegalActions(initial, "runner").find(
+        (a) => a.type === "install_card" && a.payload?.cardId === card,
+      )!;
+      const opened = apply(
+        initial,
+        "runner",
+        (a) => a.actionId === install.actionId,
+      );
+      const funded = apply(opened, "runner", (a) => a.source === chiba);
+      expect(runnerCostPenaltySupportCreditCapacity(funded)).toBe(3);
+      const paid = apply(
+        funded,
+        "runner",
+        (a) =>
+          a.source === swiss &&
+          a.costs?.some((cost) => cost.credits === 3) === true,
+      );
+      expect(runnerCostPenaltySupportCreditCapacity(paid)).toBe(0);
+      const done = apply(
+        paid,
+        "runner",
+        (a) => a.actionId === install.actionId,
+      );
+      expect(done.runner.credits).toBe(0);
+      expect(done.runner.rig.programs).toContain(card);
+      expect(
+        replayEvents(initial, done.eventLog.slice(initial.eventLog.length)),
+      ).toMatchObject({
+        ok: true,
+        actualFinalStateHash: hashState(done),
+      });
+    },
+  );
+
   it("uses Chiba's real credit gain before paying the bound program install", () => {
     const chiba = 191;
     const program = 222;
@@ -279,6 +348,31 @@ describe("runner payment support", () => {
       expect(hashState(replay.state)).toBe(hashState(completed));
     },
   );
+
+  it.each([
+    [0, 5],
+    [1, 10],
+    [3, 10],
+  ])("funds only reachable banks from %i credits", (credits, expected) => {
+    const ids = [201, 210, 191];
+    const state = toRunnerTurn(
+      createGameAfterSetup({
+        seed: "progressively-funded-banks",
+        runnerDeck: {
+          ...DEMO_DECKS.demo_runner_001,
+          cards: [
+            ...DEMO_DECKS.demo_runner_001.cards,
+            ...ids.map((id) => ({ id, quantity: 1 })),
+          ],
+        },
+      }),
+    );
+    for (const id of ids) installRunnerResourceForTest(state, id);
+    state.runner.credits = credits;
+    const snapshot = hashState(state);
+    expect(runnerCostPenaltySupportCreditCapacity(state)).toBe(expected);
+    expect(hashState(state)).toBe(snapshot);
+  });
 
   it("counts only Runner-controlled installed support sources", () => {
     const sourceId = "swiss" as CardInstanceId;

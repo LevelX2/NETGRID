@@ -1,4 +1,6 @@
 import { expect, it } from "vitest";
+import { drawRunnerCardsForTest } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { removeFromAllZones } from "../../../packages/engine/src/game/state/zone-mutation";
 import {
   applyAction,
   getLegalActions,
@@ -11,9 +13,110 @@ import {
   choose,
   offer,
   offers,
+  scrapEaterAtTurnEnd,
   vibrations,
 } from "./fixture";
 import { isTurnDerezLocked } from "../../../packages/engine/src/mechanics/turn-ice-derez-state";
+
+it.each([0, 1, 4])(
+  "resumes the next free rez after hosting %i ICE on Scrap Eater",
+  (count) => {
+    const { state, end, rd, archives, candidates } = scrapEaterAtTurnEnd();
+    const host = choose(end, "rez:fixed");
+    expect(host.pendingChoice).toMatchObject({
+      source: "corp.archives_ice_host_rez",
+      sourceCardInstanceId: rd,
+      side: "corp",
+      maxSelections: 4,
+    });
+    expect(host.cardInstances[rd]?.rezzed).toBe(true);
+    expect(host.corp.credits).toBe(0);
+    const view = JSON.stringify(getPlayerView(host, "runner"));
+    for (const id of candidates) expect(view).not.toContain(JSON.stringify(id));
+    const selected = candidates.slice(0, count);
+    const next = apply(
+      JSON.parse(JSON.stringify(host)),
+      offer(host, "corp", (a) => a.type === "resolve_choice"),
+      {
+        choiceId: host.pendingChoice!.choiceId,
+        selectedOptionIds: selected.map((id) => "card_" + id),
+      },
+    );
+    for (const id of selected)
+      expect(next.cardInstances[id]?.hostedOn).toBe(rd);
+    expect(next.pendingChoice?.options[0]?.metadata?.targetCardInstanceId).toBe(
+      archives,
+    );
+    const done = choose(next, "decline");
+    expect(done.pendingChoice).toBeUndefined();
+    expect(done.activeSide).toBe("corp");
+    expect(done.cardInstances[archives]?.rezzed).toBe(false);
+    expect(done.corp.credits).toBe(0);
+    assertReplay(state, done);
+  },
+);
+
+it("finishes both free rezzes once, then resumes the Runner discard phase", () => {
+  const { state, rd, archives, candidates } = scrapEaterAtTurnEnd();
+  drawRunnerCardsForTest(state, 6 - state.runner.grip.length);
+  const end = apply(
+    state,
+    offer(state, "runner", (a) => a.type === "end_turn"),
+  );
+  const first = choose(end, "rez:fixed");
+  const next = choose(first, "card_" + candidates[0]);
+  const second = choose(next, "rez:fixed");
+  expect(second.pendingChoice?.sourceCardInstanceId).toBe(archives);
+  expect(
+    second.pendingChoice?.options.some((o) => o.value === candidates[0]),
+  ).toBe(false);
+  const discard = choose(second, "card_" + candidates[1]);
+  expect(discard.pendingChoice).toMatchObject({
+    source: "discard_phase",
+    side: "runner",
+  });
+  expect(discard.cardInstances[rd]?.rezzed).toBe(true);
+  expect(discard.cardInstances[archives]?.rezzed).toBe(true);
+  expect(discard.runnerTurnFlags?.temporaryNamedIceDerez).toBeUndefined();
+  const done = choose(discard, discard.pendingChoice!.options[0]!.id);
+  expect(done.activeSide).toBe("corp");
+  expect(done.corp.credits).toBe(0);
+  assertReplay(state, done);
+});
+
+it.each(["host", "candidate"])(
+  "rejects a stale %s before resuming the interrupted rez",
+  (kind) => {
+    const { end, candidates } = scrapEaterAtTurnEnd();
+    const host = choose(end, "rez:fixed");
+    const resolve = offer(host, "corp", (a) => a.type === "resolve_choice");
+    if (kind === "host")
+      host.corp.servers.find((s) => s.id === "rd")!.ice.reverse();
+    else removeFromAllZones(host, candidates[0]!);
+    const before = hashState(host);
+    const result = applyAction(host, {
+      matchId: host.matchId,
+      side: "corp",
+      actionId: resolve.actionId,
+      clientKnownStateVersion: host.stateVersion,
+      selectedChoices: {
+        choiceId: host.pendingChoice!.choiceId,
+        selectedOptionIds: ["card_" + candidates[0]],
+      },
+    });
+    expect(result.ok).toBe(false);
+    expect(hashState(host)).toBe(before);
+  },
+);
+
+it("finishes a single free rez without opening an empty Archives choice", () => {
+  const { state, end, rd } = scrapEaterAtTurnEnd(1, true);
+  const done = choose(end, "rez:fixed");
+  expect(done.cardInstances[rd]?.rezzed).toBe(true);
+  expect(done.pendingChoice).toBeUndefined();
+  expect(done.activeSide).toBe("corp");
+  assertReplay(state, done);
+});
 
 it("requires a real successful HQ run and binds both same-title offers to separate positions", () => {
   const absent = vibrations({ hq: false, credits: 30 });

@@ -4,6 +4,7 @@ import type {
   LegalAction,
   PlayerAction,
 } from "@netgrid/shared";
+import { CORP_ARCHIVES_ICE_HOST_REZ } from "../rez/corp-archives-ice-host-rez";
 import { corpMayRezWithPrintedRestriction } from "../rez/corp-printed-rez-restrictions";
 import {
   effectDrivenCorpIceRezAgendaPointCost,
@@ -175,5 +176,27 @@ export function resolveTemporaryNamedIceRez(
     ...(variant ? { namedIceRezCreditsPaid: 0 } : {}),
   };
   if (state.winner) return true;
+  const nested = state.pendingChoice as GameState["pendingChoice"];
+  if (nested) {
+    if (
+      !variant ||
+      nested.source !== CORP_ARCHIVES_ICE_HOST_REZ ||
+      nested.sourceCardInstanceId !== record.target ||
+      nested.sourceCardDefinitionId !== record.targetDefinitionId ||
+      nested.continuation
+    )
+      throw Error("temporary_named_ice_rez_unbound_continuation");
+    nested.continuation = {
+      family: "temporary_named_ice_rez",
+      originActionId: action.actionId,
+      sourceCardInstanceId: record.target,
+      sourceCardDefinitionId: record.targetDefinitionId,
+      targetServerId: server.id,
+      targetIcePosition,
+      createdAtStateVersion: state.stateVersion + 1,
+    };
+    action.payload.archivesIceHostChoiceOpened = true;
+    return true;
+  }
   return advanceTemporaryNamedIceRez(state, action);
 }

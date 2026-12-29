@@ -44,6 +44,24 @@ auch wenn erst eine Auswahl die Installation abschließt.
 Ein gehostetes Programm belegt den Speicher des Hosts. Die öffentliche
 Installation nennt den tatsächlich verwendeten Host über `hostDefinitionId`.
 
+Die [Programminstallation](../../../packages/engine/src/game/turn/runner-program-install-offers.ts)
+ermittelt die zulässigen Varianten aus `installTargetBinding` einmal je
+Programm. Jede zulässige Platzierung erhält die passende Auswahl aus
+installiertem ICE oder Icebreaker-Typ. Der Host bleibt ein eigenes Ziel.
+Fehlt ein zwingendes ICE, gibt es auch bei freier Hostkapazität kein
+Angebot. Die Auswahl wird vor der Aktionskennung gebunden und bleibt
+bei einer Zahlungsvariante und bei vorherigem Programmtrash erhalten.
+
+Die [gemeinsame Zielauswahl](../../../packages/engine/src/game/install/runner-program-install-targets.ts)
+unterscheidet eine Installation ohne Ziel von einer Pflichtwahl ohne
+legales Ziel. Bei der privaten Stack-Suche folgt die Zielwahl auf eine
+eventuelle Speicherfreigabe. Die Bindung enthält die physische
+Programmkarte. Bei verzögerter Installation wird das Ziel zusammen mit
+dem Host gewählt und über die Speicherfreigabe hinweg gehalten. Das
+letzte Entfernen eines Shell-Counters erfordert ein zulässiges Ziel.
+Bei der Auflösung prüft die Engine die Instanz und ihre Installation
+erneut. Die Spielersicht erhält für verdecktes ICE nur Fort und Position.
+
 Ein Daemon darf bei der Installation in einem anderen Daemon liegen und
 selbst Programme aufnehmen. Das gilt auch für zwei Exemplare von Afrit.
 Jeder Host zählt nur die MU seiner direkten Gäste. Für die Stärke eines
@@ -123,7 +141,8 @@ unterschiedliche Fortsetzungs- und Sicherheitsverträge besitzen.
 | `turn-effect-runtime-resolvers.ts`       | typisierte automatische Effekte und Public-Payload-Metadaten       |
 | `turn-end-runtime-resolvers.ts`          | End-of-Turn, Tag-Fortsetzung, Discard und temporäre Rückgaben      |
 | `turn-corp-start-runtime-resolvers.ts`   | Corp-Turnstart, wiederkehrende Corp-Effekte und Virus-Counter      |
-| `turn-runner-start-runtime-resolvers.ts` | Runner-Turnstart, Delayed Access, Zufallseffekte und private Looks |
+| `turn-runner-start-runtime-resolvers.ts` | Runner-Turnstart, Delayed Access und Zufallseffekte               |
+| `turn/runner-start-virus-look.ts`         | fällige private Blicke aus gemeinsamen Viruszählern                |
 | `turn-runner-start-ordering.ts`          | konservative Automatik und Sicherheitsgrenze für Startquellen      |
 | `turn-corp-start-ordering.ts`            | aktive Korp-Quellen und zusätzliche Startpfade für die Kopienprüfung |
 | `turn-start-copy-ordering.ts`            | gemeinsame deterministische Auswahl unabhängiger Korp-/Runner-Kopien |
@@ -170,6 +189,19 @@ Legalität, Karten oder Zufallszähler und erscheint nur in eigenen Corp-Actions
   Ein verschachteltes Auswahlfenster hält die Auflösung unmittelbar an.
 - Die Teilmodule enthalten keine neue Kartenregel; sie verdrahten nur die
   bereits vorhandenen Turn-Verträge.
+
+## Kostenloser Rez am Runner-Zugende
+
+Der [erneute Rez](../../../packages/engine/src/game/turn/temporary-named-ice-rez.ts)
+verbraucht das aktuelle Ziel vor der Ausführung. Öffnet der Rez eine
+[Archivwahl](../../../packages/engine/src/game/rez/corp-archives-ice-host-rez.ts),
+bleibt die Korp am Zug. Die Fortsetzung `temporary_named_ice_rez` bindet
+Ursprungsaktion, Version, ICE-Instanz, Definition, Fort und Position.
+Die Engine prüft die Nullkosten beim Rez und den Standort vor der
+Archivwahl. Nach der Wahl fährt sie mit der übrigen Liste fort oder
+beginnt die Ablagephase des Runners. Frühere Zugende-Effekte werden
+nicht erneut ausgeführt. Die Archivwahl beim Annähern an ICE führt
+weiterhin in die Begegnung.
 
 ## Rückgabe installierter Programme
 
@@ -318,6 +350,32 @@ gewährten Klick, etwa bei Wurf 5 ohne Neben-Datenfort, entfällt auch
 die Abbuchung. Die [Regeltests](../../../packages/engine/src/index-tests/proteus/action-economy-debt-suite.test.ts)
 und die [Prüfung der Aktionsstrafen](../../../packages/engine/src/game/engine-runtime-internal/turn-action-economy-runtime.test.ts)
 decken diese Unterschiede ab.
+
+### Fortsetzung nach einem Zugbeginn-Angebot
+
+`openCorpStartTurnRestrictedActionOffers` ermittelt die passenden
+gewerteten Agenden in stabiler Instanzreihenfolge. Das aktuelle Angebot
+bindet den tatsächlichen Wurf, die Quelle und die Einschränkung.
+`pendingOffer.remainingSourceIds` enthält nur noch ungewürfelte Kopien.
+Annahme und Verzicht durchlaufen dieselbe Auflösung. Erst nach der
+Antwort würfelt die nächste Quelle. Jeder angenommene Klick erhält eine
+eigene Bindung, auch bei gleicher Einschränkung.
+
+Nach den übrigen Runner-Startquellen und Incubator ermittelt
+[`runner-start-virus-look.ts`](../../../packages/engine/src/game/turn/runner-start-virus-look.ts)
+die fälligen privaten Blicke aus den CardSpecs und den aktuellen
+gemeinsamen Viruszählern. Die erste Auswahl bindet die Stichprobe.
+`remainingVirusLookSources` speichert ausschließlich die Definitionen
+der weiteren fälligen Quellen. Der [Abschluss](../../../packages/engine/src/game/engine-runtime-internal/choice-hidden-zone-resolvers.ts)
+setzt nur diese Folge fort. Er startet weder die übrigen Zugbeginn-Effekte
+noch eine neue HQ-Stichprobe. Leere Zonen entfallen. Die Korp sieht
+Quelle, Zone und Anzahl, aber keine Auswahl des Runners.
+
+Beide Folgen sind Teil des Spielzustands. Der erste Wurf erfolgt weiterhin
+vor dem Pflichtziehen, die erste Entscheidung in der Korp-Hauptphase.
+Bei privaten Blicken kommt HQ vor F&E. Die offene Frage nach freier
+Reihenfolge ist in [Proper Engine](proper-engine.md#ergebnisse-und-nächste-schritte-aus-rge-01)
+festgehalten.
 
 ## Wachstumsgrenzen
 

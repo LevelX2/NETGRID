@@ -84,7 +84,7 @@ export type CorpAardvarkInterceptionQuote = {
   interruptsStopBreak: boolean;
 };
 
-export type VisibleChoiceOption = ChoiceOption & {
+export type VisibleChoiceOption = Omit<ChoiceOption, "installIceId"> & {
   corpAardvarkInterceptionQuote?: CorpAardvarkInterceptionQuote;
   runnerRunPaymentQuote?: RunnerRunPaymentQuote;
   corpRunStartOptionQuote?: CorpRunStartOptionQuote;

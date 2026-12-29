@@ -58,10 +58,7 @@ export function startCorpArchivesIceHostRez(
   const source = exactArchivesIceHost(state, hostId);
   if (!source) return false;
   const options = candidates(state);
-  const max = Math.min(
-    source.rule.maximumPerRez,
-    options.length,
-  );
+  const max = Math.min(source.rule.maximumPerRez, options.length);
   if (max <= 0) return false;
   if (state.pendingChoice) throw Error("archives_ice_host_existing_choice");
   const sourceId = resumeApproached
@@ -115,13 +112,24 @@ export function resolveCorpArchivesIceHostRez(
     action.payload?.choiceId !== choice.choiceId ||
     choice.sourceCardDefinitionId !== binding.instance.definitionId ||
     new Set(selected).size !== selected.length ||
-    selected.length >
-      Math.min(
-        allowed.length,
-        binding.rule.maximumPerRez,
-      )
+    selected.length > Math.min(allowed.length, binding.rule.maximumPerRez)
   )
     throw Error("archives_ice_host_rez_unbound");
+  const continuation = choice.continuation;
+  if (
+    continuation &&
+    (continuation.family !== "temporary_named_ice_rez" ||
+      choice.source !== CORP_ARCHIVES_ICE_HOST_REZ ||
+      continuation.createdAtStateVersion !== state.stateVersion ||
+      continuation.sourceCardInstanceId !== hostId ||
+      continuation.sourceCardDefinitionId !== binding.instance.definitionId ||
+      state.run ||
+      state.activeSide !== "corp" ||
+      state.corp.servers.find((s) => s.id === continuation.targetServerId)?.ice[
+        continuation.targetIcePosition
+      ] !== hostId)
+  )
+    throw Error("archives_ice_host_rez_continuation_changed");
   const ids = selected.map(
     (optionId) => choice.options.find(({ id }) => optionId === id)?.value,
   );
@@ -150,6 +158,8 @@ export function resolveCorpArchivesIceHostRez(
   };
   return {
     hostId,
+    resumeTemporaryNamedIceRez:
+      continuation?.family === "temporary_named_ice_rez",
     resumeApproached:
       choice.source ===
       bindChoiceSource(CORP_ARCHIVES_ICE_HOST_REZ, { atApproach: true }),

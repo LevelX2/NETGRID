@@ -15,6 +15,35 @@ import {
   isDataFortReclamationRezPayload,
 } from "../../../actions/action-payload";
 
+export function fortRebuildDetail(
+  f: EventDetailContext,
+): ChronicleDetail | undefined {
+  if (f.hidden !== "ordered_fort_rebuild_sequence") return;
+  const count = f.n("removedCardCount");
+  const opening = f.b("orderedFortRebuildChoiceOpened");
+  const paid = f.n("rezCostPaid");
+  if (
+    count === undefined ||
+    opening === undefined ||
+    (f.action === "rez_card" && paid === undefined) ||
+    (!opening && f.n("installedRootCount") !== count)
+  )
+    throw Error("chronicle_fort_rebuild_result_unbound");
+  const result = f.say(opening ? "fortRebuildChoice" : "fortRebuildResult", {
+    count,
+  });
+  if (paid === undefined) return result;
+  const rez = f.detail("fortRebuildRez", {
+    source: f.source,
+    credits: paid,
+  });
+  return {
+    ...result,
+    reportedRezPayment: true,
+    title: `${rez} ${result.title}`,
+  };
+}
+
 export function installedIcePositionDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {

@@ -1,5 +1,5 @@
 import { quoteCorpRootInstallRezCredits } from "../payment/corp-rez-cost";
-import { requiresLastIceRezWindow } from "../turn/root-rez-timing";
+import { requiresFortReplacementRezWindow } from "../turn/root-rez-timing";
 import type {
   CardInstanceId,
   ChoiceRequest,
@@ -297,7 +297,7 @@ export function openCorpArchivesRootRezChoice(
     stateVersion: state.stateVersion + 1,
     visibility: "private_to_side",
     options: [
-      ...(rezQuote.canPay && !requiresLastIceRezWindow(target.definitionId)
+      ...(rezQuote.canPay && !requiresFortReplacementRezWindow(target.definitionId)
         ? [
             {
               id: "rez",

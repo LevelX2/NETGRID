@@ -568,6 +568,20 @@ gebunden. Begegnungen und laufende Traces öffnen kein zusätzliches normales
 Rezfenster. Angebot und Ausführung verwenden dieselbe Engine-Revalidierung;
 der Hacker-Tracker-Gegenfall ist durch Engine-Regressionen abgesichert.
 
+Für den [Forttausch aus dem HQ](../../../packages/engine/src/game/turn/root-rez-timing.ts)
+gelten zwei Zeitpunkte. Entweder hat der Runner das letzte ICE dieses
+Forts passiert oder er hat den Run auf das damals ungeschützte Nebenfort
+erklärt. Nur im zweiten Fall hält `unprotectedDeclarationServerId` das
+erklärte Fort fest. Die Vorschau vor dem Zugriff lässt dem Runner die
+Gelegenheit auszusteigen. Erst im Bewegungsfenster darf die Korp rezzen.
+Die Annäherung an ICE und das Ende des Fensters löschen die Bindung.
+Eine spätere leere ICE-Reihe begründet kein neues Fenster.
+
+Angebot, Rez und HQ-Auswahl verwenden dieselbe Zeitprüfung. Die
+Ersatzwahl prüft die Quelle, das Fort, die Version und die vollständige
+Kombination der HQ-Karten. ICE am Fort bleibt liegen. Öffentlich sind
+Fort, Quelle, Preis und Anzahl der getauschten Karten.
+
 ## Ausführbare Grenzen
 
 Der PlayerView veröffentlicht `bypassFirstIceRemaining` als öffentlichen

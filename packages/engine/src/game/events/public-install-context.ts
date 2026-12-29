@@ -8,6 +8,44 @@ import { RUNNER_PROGRAM_TRASH_BEFORE_INSTALL_ABILITY_ID } from "../../mechanics/
 import { serverChoiceDisplayLabel } from "../view/server-view";
 import type { PublicContextForActionDependencies } from "./public-context-dependencies";
 
+function publishInstalledIceTarget(
+  state: GameState,
+  selectedTargetId: CardInstanceId | undefined,
+  context: Record<string, unknown>,
+  deps: Pick<PublicContextForActionDependencies, "definitionFor">,
+) {
+  const selectedTarget = selectedTargetId
+    ? state.cardInstances[selectedTargetId]
+    : undefined;
+  const selectedTargetZone = selectedTarget?.zone;
+  if (
+    selectedTarget !== undefined &&
+    selectedTargetId !== undefined &&
+    selectedTargetZone?.side === "corp" &&
+    selectedTargetZone.zone === "serverIce"
+  ) {
+    const server = state.corp.servers.find(
+      (candidate) => candidate.id === selectedTargetZone.serverId,
+    );
+    const icePosition = server?.ice.indexOf(selectedTargetId);
+    const serverLabel = serverChoiceDisplayLabel(
+      state,
+      selectedTargetZone.serverId,
+    );
+    context.selectedTargetServerLabel = serverLabel;
+    context.selectedTargetServerId = selectedTargetZone.serverId;
+    if (icePosition !== undefined && icePosition >= 0)
+      context.selectedTargetIcePosition = icePosition + 1;
+    if (selectedTarget.rezzed) {
+      context.selectedTargetDefinitionId = selectedTarget.definitionId;
+      context.selectedTargetLabel = deps.definitionFor(
+        state,
+        selectedTargetId,
+      ).title;
+    }
+  }
+}
+
 export function applyPublicInstallContext(
   state: GameState,
   legalAction: LegalAction,
@@ -16,6 +54,16 @@ export function applyPublicInstallContext(
   deps: Pick<PublicContextForActionDependencies, "definitionFor">,
 ): void {
   const discount = legalAction.payload;
+  const installed = discount?.boundProgramInstallId;
+  if (
+    typeof installed === "string" &&
+    state.runner.rig.programs.includes(installed)
+  ) {
+    const program = state.cardInstances[installed]!;
+    publishInstalledIceTarget(state, program.selectedCardId, context, deps);
+    if (program.selectedSubtype && !discount?.delayedInstallSubtype)
+      context.installedProgramSubtype = program.selectedSubtype;
+  }
   if (discount?.hardwareInstallDiscountAmount !== undefined) {
     if (
       typeof discount.hardwareInstallDiscountSourceDefinitionIds !== "string" ||
@@ -140,7 +188,13 @@ export function applyPublicInstallContext(
       if (value !== undefined) context[key] = value;
     }
     if (definition?.type === "program" && cardId) {
-      const hostId = state.cardInstances[cardId]?.hostedOn;
+      const instance = state.cardInstances[cardId];
+      const hostId = instance?.hostedOn;
+      if (
+        instance?.selectedSubtype &&
+        instance.selectedSubtype === legalAction.payload?.selectedSubtype
+      )
+        context.installedProgramSubtype = instance.selectedSubtype;
       if (hostId)
         context.hostDefinitionId = deps.definitionFor(state, hostId).id;
     }
@@ -153,33 +207,6 @@ export function applyPublicInstallContext(
       typeof selectedCardId === "string" && selectedTargetIsPublic
         ? selectedCardId
         : undefined;
-    const selectedTarget = selectedTargetId
-      ? state.cardInstances[selectedTargetId]
-      : undefined;
-    const selectedTargetZone = selectedTarget?.zone;
-    if (
-      selectedTarget !== undefined &&
-      selectedTargetId !== undefined &&
-      selectedTargetZone?.side === "corp" &&
-      selectedTargetZone.zone === "serverIce"
-    ) {
-      const server = state.corp.servers.find(
-        (candidate) => candidate.id === selectedTargetZone.serverId,
-      );
-      const icePosition = server?.ice.indexOf(selectedTargetId);
-      const serverLabel = serverChoiceDisplayLabel(
-        state,
-        selectedTargetZone.serverId,
-      );
-      context.selectedTargetServerLabel = serverLabel;
-      if (icePosition !== undefined && icePosition >= 0)
-        context.selectedTargetIcePosition = icePosition + 1;
-      if (selectedTarget.rezzed) {
-        context.selectedTargetLabel = deps.definitionFor(
-          state,
-          selectedTargetId,
-        ).title;
-      }
-    }
+    publishInstalledIceTarget(state, selectedTargetId, context, deps);
   }
 }

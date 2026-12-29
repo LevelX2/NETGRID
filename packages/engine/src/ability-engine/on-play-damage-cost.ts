@@ -45,9 +45,9 @@ export function payOnPlayDamageCost(
   cardId: CardInstanceId,
   ability: OnPlayCardAbilityImplementation,
   sourceCapabilityKey: string,
-): void {
+): boolean {
   const cost = onPlayDamageCost(ability);
-  if (!cost) return;
+  if (!cost) return false;
   const result = executeCardImplementationEffects(
     state,
     {
@@ -70,4 +70,5 @@ export function payOnPlayDamageCost(
   );
   action.payload = { ...action.payload, ...result.publicPayload };
   deps.appendResolvedEffectsToPayload(action, result.resolvedEffects);
+  return true;
 }

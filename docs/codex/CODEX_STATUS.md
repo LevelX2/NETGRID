@@ -17,7 +17,8 @@ explains the distinction between the displayed version and a specific build.
 | What is being worked on?            | [Active projects](#active-projects), [deck lab](#deck-lab-and-evidence), [open activities](../activities/inbox/) and [claimed work](../activities/in-progress/) |
 | Who owns a change?                  | [Architecture](../architecture/README.md), [engine](../architecture/engine/README.md), [AI](../architecture/ai/README.md) and the affected package rules        |
 | What may a player see or choose?    | [Player isolation](../architecture/engine/player-contract.md)                                                                                                   |
-| What happens after an interruption? | [Execution stack](../architecture/engine/execution-stack.md)                                                                                                    |
+| How do players reconnect?           | [Player management](../architecture/live-match/spielerverwaltung.md)                                                                                            |
+| How does a card effect resume?      | [Execution stack](../architecture/engine/execution-stack.md)                                                                                                    |
 | How do I verify a change?           | [Test selection](../runbooks/testing.md), the relevant contract and the executable checks                                                                       |
 | How is NETGRID operated?            | [Runbooks](../runbooks/README.md) and [release policy](../runbooks/github-releases.md)                                                                          |
 
@@ -106,13 +107,14 @@ cannot establish a win-rate advantage for H.
 ### Proper Engine
 
 [Proper Engine](../architecture/engine/proper-engine.md) tracks the Rules
-Engine review, evidence and optimization plan. RGE-U01 and the fixes for
-S2-A, S2-B, S4-A, S5-A and S5-B are on `main`. Local checks passed for
-Bootstrap's ICE trash protection (S7-A) and the restriction on new forts
-during Data Fort Reclamation (S7-B). Five of the twelve high-severity
-findings remain open. The next proposed checks cover start-of-turn effects
-in S3-A and S3-B. Dot delivered all 100 paths in RGE-01. Formal acceptance
-remains open.
+Engine review, evidence and optimization plan. RGE-U01 and all 21 confirmed
+HIGH corrections through RGE-10 are on local `main`. Eleven delivered P3
+reviews cover 687 of 1,637 original paths. RGE-12 paused after 66 of 97
+paths for higher priority work. Check its three historical HIGH findings
+against current play first. Reconcile changed and new paths before Space
+acceptance. The [optimization plan](../architecture/engine/proper-engine.md#optimierungsplan-über-paketgrenzen-hinweg)
+also tracks shared rule decisions, duplicate helpers and repeated work
+per decision independently of defect severity.
 
 ### Better Tests
 
@@ -128,8 +130,11 @@ The five older partial returns TQ-27-F34/F35/F37/F38/F43 are now adopted in
 including subtests, ten effective red and ten harmless green counterprobes,
 all restored. No new test declarations or production changes. Their complete
 packets remain blocked on the documented platform, data and baseline proofs;
-no archival acceptance is implied. Scoped strict typing has zero new diagnostics
-and the same two pre-existing TS7016 JS-import diagnostics as the source baseline.
+no archival acceptance is implied. The follow-up in 93be1c94fd resolves both
+TS7016 imports through a typed native Registry declaration and an explicit
+SQLite-row assertion in the existing transfer test. The same 13-root strict
+scope is green with zero diagnostics; six negative type checks and three
+existing native tests pass. Runtime code and compiler options are unchanged.
 
 The 311 added JS/TS paths are reconciled with previous scopes and acceptances:
 24 already accepted, ten covered by existing assignments and 277 initially
@@ -393,6 +398,11 @@ separate from public assets and game traffic.
   from the main checkout. Ports 3100 and 8787 belong to that instance.
   For isolated tests use separate ports, URLs, origins and databases.
   The [local guide](../runbooks/netgrid-local-transfer.md) covers IP changes.
+- [Player management](../architecture/live-match/spielerverwaltung.md)
+  covers account access, player slots and saved games. Constructed and
+  Sealed share storage per account. Agreed pauses require both players
+  to confirm their return. The [beta guide](../runbooks/closed-beta-player-access.md)
+  explains how to adjust limits and deadlines.
 - [Account operations](../runbooks/account-alpha-operations.md) and
   [maintenance](../runbooks/maintenance-control-plane.md) govern local
   administration. [Bug reporting](../architecture/live-match/github-bug-reporting-plan.md)

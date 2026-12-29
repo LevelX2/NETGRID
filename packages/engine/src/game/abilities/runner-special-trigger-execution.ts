@@ -3,6 +3,12 @@ import {
   bindChoiceSource,
   readChoiceBindings,
 } from "@netgrid/shared";
+import {
+  programInstallTargets,
+  programInstallOptions,
+  programInstallChoiceSelection,
+  assertProgramInstallSelection,
+} from "../install/runner-program-install-targets";
 import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
 import { recordRunnerReinstallation } from "../../mechanics/runner-installation-history";
 import type {
@@ -472,6 +478,7 @@ export function resolveDelayedInstallPlacementChoice(
     effects,
     hostOnCardId,
     selectedSubtype,
+    choice.installIceId,
   );
   const result: DelayedInstallResult = {
     remainingCounters: 0, installed: true, installChoiceOpened: false,
@@ -741,6 +748,7 @@ function removeShellCounterAndMaybeInstall(
     effects?: ResolvedGameEffect[];
     destinationChosen?: boolean;
     selectedSubtype?: string;
+    selectedCardId?: CardInstanceId;
     hostOnCardId?: CardInstanceId;
   },
 ): DelayedInstallResult {
@@ -771,7 +779,7 @@ function removeShellCounterAndMaybeInstall(
     countersBefore === 1 &&
     !context.destinationChosen &&
     (delayedInstallHostIds(host, definition, true).length > 0 ||
-      delayedInstallSubtypes(definition) !== undefined)
+      programInstallTargets(host.state, definition)[0] !== undefined)
   ) {
     startDelayedInstallDestinationChoice(
       host,
@@ -824,6 +832,7 @@ function removeShellCounterAndMaybeInstall(
     context.effects,
     context.hostOnCardId,
     context.selectedSubtype,
+    context.selectedCardId,
   );
   return {
     remainingCounters,
@@ -923,17 +932,6 @@ function delayedInstallHostedProgramIds(
     .sort();
 }
 
-function delayedInstallSubtypes(definition: CardDefinition) {
-  const binding = cardImplementationForDefinitionId(
-    definition.id,
-  )?.installTargetBinding;
-  if (binding?.kind !== "choose_icebreaker_subtype_on_install")
-    return undefined;
-  if (!binding.choices?.length)
-    throw Error("delayed_install_subtype_choices_missing");
-  return binding.choices;
-}
-
 function startDelayedInstallDestinationChoice(
   host: RunnerSpecialTriggerExecutionHost,
   targetCardId: CardInstanceId,
@@ -960,7 +958,6 @@ function startDelayedInstallDestinationChoice(
       },
     }),
   );
-  const subtypes = delayedInstallSubtypes(definition);
   const destinations = [
     ...(delayedInstallCanResolveFinalCounter(
       host,
@@ -1004,20 +1001,7 @@ function startDelayedInstallDestinationChoice(
     prompt: `${definition.title}: Installationsziel wählen`,
     presentationKey: "delayed_install_destination",
     kind: "select_option",
-    options: subtypes
-      ? destinations.flatMap((destination) =>
-          subtypes.map((subtype) => ({
-            ...destination,
-            id: `${destination.id}__${subtype}`,
-            label: `${destination.label} · ${subtype}`,
-            metadata: {
-              ...destination.metadata,
-              delayedInstallSubtype: subtype,
-              targetDefinitionId: definition.id,
-            },
-          })),
-        )
-      : destinations,
+    options: programInstallOptions(host.state, definition, destinations),
     minSelections: 1,
     maxSelections: 1,
     stateVersion: nextStateVersion,
@@ -1070,7 +1054,11 @@ function resolveDelayedInstallDestinationChoice(
       "Genau ein angebotenes Installationsziel muss gewählt werden.",
     );
   const definition = host.cards.definitionFor(host.state, targetCardId);
-  const selectedSubtype = option.metadata?.delayedInstallSubtype;
+  const selection = programInstallChoiceSelection(
+    host.state,
+    definition,
+    option,
+  );
   const hostOnCardId = option.value === "rig" ? undefined : option.value;
   if (option.value === "rig") {
     if (
@@ -1096,7 +1084,7 @@ function resolveDelayedInstallDestinationChoice(
     reason,
     legalAction,
     destinationChosen: true,
-    ...(selectedSubtype ? { selectedSubtype } : {}),
+    ...selection,
     ...(typeof hostOnCardId === "string" ? { hostOnCardId } : {}),
   });
   if (reason === "start_turn")
@@ -1129,6 +1117,7 @@ function startDelayedInstallMemoryChoice(
     reason: "paid" | "start_turn";
     hostOnCardId?: CardInstanceId;
     selectedSubtype?: string;
+    selectedCardId?: CardInstanceId;
   },
 ): void {
   if (
@@ -1163,6 +1152,7 @@ function startDelayedInstallMemoryChoice(
     throw new Error("Es gibt kein installiertes Programm zum MU-Freimachen.");
   const nextStateVersion = host.state.stateVersion + 1;
   host.state.pendingChoice = {
+    ...(context.selectedCardId && { installIceId: context.selectedCardId }),
     choiceId: `v1912_delayed_install_memory_${nextStateVersion}_${targetCardId}`,
     side: "runner",
     source: bindChoiceSource("v1912.delayed_install_memory", {
@@ -1192,6 +1182,7 @@ function installDelayedPreparedCardForFree(
   effects?: ResolvedGameEffect[],
   hostOnCardId?: CardInstanceId,
   selectedSubtype?: string,
+  selectedCardId?: CardInstanceId,
 ): number {
   const { state } = host;
   const definition = host.cards.definitionFor(state, cardId);
@@ -1220,24 +1211,26 @@ function installDelayedPreparedCardForFree(
   )
     throw new Error("Nicht genug Memory fuer The Shell Traders.");
 
-  const subtypes = delayedInstallSubtypes(definition);
-  if (
-    subtypes
-      ? !selectedSubtype || !subtypes.some((mode) => mode === selectedSubtype)
-      : selectedSubtype !== undefined
-  )
-    throw Error("delayed_install_subtype_binding_invalid");
+  assertProgramInstallSelection(state, definition, {
+    selectedCardId,
+    selectedSubtype,
+  });
   if (selectedSubtype && legalAction)
     legalAction.payload = {
       ...legalAction.payload,
       delayedInstallSubtype: selectedSubtype,
     };
   const agendaPointCostPaid = payDelayedInstallAdditionalCosts(
-    host, definition, legalAction,
+    host,
+    definition,
+    legalAction,
   );
-  if (legalAction) legalAction.payload = {
-    ...legalAction.payload, delayedInstallNormalCreditCostWaived: true,
-  };
+  if (legalAction)
+    legalAction.payload = {
+      ...legalAction.payload,
+      delayedInstallNormalCreditCostWaived: true,
+      ...(selectedCardId && { boundProgramInstallId: cardId }),
+    };
 
   const origin = captureRunnerInstallationOrigin(state, cardId);
   host.zones.removeFromAllZones(state, cardId);
@@ -1250,6 +1243,7 @@ function installDelayedPreparedCardForFree(
       instancePatch: {
         ...(hostOnCardId ? { hostedOn: hostOnCardId } : {}),
         ...(selectedSubtype ? { selectedSubtype } : {}),
+        ...(selectedCardId ? { selectedCardId } : {}),
       },
       mustInstance: (targetCardId) =>
         host.cards.mustInstance(state.cardInstances, targetCardId),
@@ -1367,6 +1361,7 @@ function delayedInstallCanResolveFinalCounter(
   definition = host.cards.definitionFor(host.state, cardId),
   allowHosting = true,
 ): boolean {
+  if (programInstallTargets(host.state, definition).length === 0) return false;
   if (delayedInstallCanInstallPreparedCardForFree(host, cardId, definition))
     return true;
   if (definition.type !== "program") return false;

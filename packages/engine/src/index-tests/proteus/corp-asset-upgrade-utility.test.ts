@@ -13,6 +13,7 @@ import {
   ONR_V1_1_2K_RUNNER_DECK,
   apply,
   applyChoice,
+  applyChoices,
   mustAction,
   toRunnerTurn,
   toCorpTurnFromRunnerMain,
@@ -1037,6 +1038,55 @@ describe("Proteus PRO014 Corp asset/upgrade utility suite", () => {
     ).toBe(false);
   });
 
+  it.each([0, 1, 2])(
+    "removes exactly %i selected counters from the source fort",
+    (amount) => {
+      let state = baseState("raymond-subset-" + amount);
+      const source = addCorpRoot(state, RAYMOND, "ray_subset", "r1", true);
+      const ice = addCorpIce(state, WALL, "ray_ice", "r1", true);
+      const other = addCorpIce(state, WALL, "ray_other", "hq", true);
+      const root = addCorpRoot(state, PANIC_BUTTON, "ray_root", "r1", true);
+      for (const id of [ice, other, root])
+        state.cardInstances[id]!.advancementCounters = 2;
+      state = apply(
+        state,
+        "runner",
+        (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+      );
+      state.timingPoint = "run.jack_out_window";
+      const pending = apply(
+        state,
+        "corp",
+        (a) => a.type === "activated_card_ability" && a.source === source,
+      );
+      expect(pending.corp.archives).toContain(source);
+      expect(pending.corp.credits).toBe(state.corp.credits);
+      expect(pending.pendingChoice?.options).toHaveLength(4);
+      const ids = pending
+        .pendingChoice!.options.filter((o) => o.value === ice)
+        .slice(0, amount)
+        .map((o) => o.id);
+      const drift = structuredClone(pending);
+      drift.cardInstances[ice]!.advancementCounters = 1;
+      expect(() => applyChoices(drift, "corp", ids)).toThrow();
+      const done = applyChoices(pending, "corp", ids);
+      expect(done.cardInstances[ice]!.advancementCounters).toBe(2 - amount);
+      expect(done.cardInstances[root]!.advancementCounters).toBe(2);
+      expect(done.cardInstances[other]!.advancementCounters).toBe(2);
+      expect(done.corp.credits).toBe(state.corp.credits + 3 * amount);
+      expect(done.run?.corpRunTemporaryCredits?.remaining ?? 0).toBe(
+        3 * amount,
+      );
+      expect(done.corp.archives.filter((id) => id === source)).toHaveLength(1);
+      expect(
+        replayEvents(state, done.eventLog.slice(state.eventLog.length)),
+      ).toMatchObject({
+        ok: true,
+        actualFinalStateHash: hashState(done),
+      });
+    },
+  );
+
   it("uses Raymond Ellison only in remote forts and converts same-fort counters into run-bound credits", () => {
     let installState = baseState("pro014-raymond-install");
     installState.corp.servers.push({
@@ -1095,6 +1145,11 @@ describe("Proteus PRO014 Corp asset/upgrade utility suite", () => {
       (action) =>
         action.type === "activated_card_ability" && action.source === raymondId,
     );
+    state = applyChoices(
+      state,
+      "corp",
+      state.pendingChoice!.options.map((option) => option.id),
+    );
     expect(state.cardInstances[sameFortIce]?.advancementCounters).toBe(0);
     expect(state.cardInstances[otherFortIce]?.advancementCounters).toBe(1);
     expect(state.corp.archives).toContain(raymondId);
@@ -1139,6 +1194,11 @@ describe("Proteus PRO014 Corp asset/upgrade utility suite", () => {
       "corp",
       (action) =>
         action.type === "activated_card_ability" && action.source === raymondId,
+    );
+    state = applyChoices(
+      state,
+      "corp",
+      state.pendingChoice!.options.map((option) => option.id),
     );
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       amounts: {
@@ -1199,6 +1259,11 @@ describe("Proteus PRO014 Corp asset/upgrade utility suite", () => {
       "corp",
       (action) =>
         action.type === "activated_card_ability" && action.source === raymondId,
+    );
+    state = applyChoices(
+      state,
+      "corp",
+      state.pendingChoice!.options.map((option) => option.id),
     );
     expect(state.corp.credits).toBe(26);
     expect(state.corp.archives).toContain(raymondId);

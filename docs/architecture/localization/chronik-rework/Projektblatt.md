@@ -42,7 +42,7 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 | Gesonderter Paketzyklus | Gesondert freigegebene Lieferprüfung alle 30 Minuten; operative Wiederaufnahme und Schedulerzustand führt das private Journal |
 | Zuletzt geprüftes Produktpaket | [CHR-05c.1 · Öffentliche Suchfunde und optionale Installation · P2](https://chatgpt.com/space/page_08152f6c85b88191847555fee81ca317) verwendet den gemeinsamen Ablaufowner und die aktuelle native Zahlungsherkunft. FINAL-v2 lokal gezielt geprüft; dieselbe Auftragsseite und private Evidence binden Abnahme, Commit und Integration. FINAL-A ist kein abgenommener Paketstand |
 | Aktuelles Dot-Paket | [CHR-05c.1 · Öffentliche Suchfunde und optionale Installation](https://chatgpt.com/space/page_08152f6c85b88191847555fee81ca317); nach eigenständiger Abnahme und Integration folgt genau eine weitere belegte kleine Migration aus der Roadmap. Den tatsächlichen Zuschnitt, Bearbeitungsstatus und die feste gesicherte Basis führt der jeweilige verlinkte Eintrag der [Auftragsliste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c); bereits abgenommene Familien werden nicht neu eingereiht |
-| Produktumfang | Chronikmodell ohne Tests: 138 Dateien, feste Paketbasis 26.752 → FINAL-v2 26.877 physische Zeilen (+125). Ursprünglich 25.677; keine Gesamtreduktion. FINAL-A gleicher Modellumfang, aber nicht abgenommen. Produkt 23 Dateien +524/−68, Tests 3 +341/−2, Kataloge 3 +3/−0; Dokumentation getrennt in der Auftragsrückgabe |
+| Produktumfang | Chronikmodell ohne Tests: 138 Dateien. Feste Paketbasis 26.752 → FINAL-v2 26.877 (+125); aktueller incoming main 44e950fc35: 26866 → integriert 26991 (+125 eigenes Paket). Ursprünglich 25.677; 1314 zusätzliche Modellzeilen insgesamt. Fremde main-Änderungen gegenüber der festen Basis: 114 Zeilen. Keine Gesamtreduktion. Rohprodukt 23 Dateien +524/−68, Tests 3 +341/−2, Kataloge 3 +3/−0; Dokumentation getrennt |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
 CHR-01 bis CHR-03 haben Bestand, Messbasis, strukturierte Zug-/Runzuordnung,
@@ -129,7 +129,10 @@ Konfiguration und echten Imports geprüft: feste Basis 2.761, Produktstand
 2.777 Programmdateien. Dieselben zehn vorbestehenden TS2345-Lokalediagnosen
 in unveränderten Webpfaden, keine neue Diagnose; die Typprüfung ist nicht
 grün. I18n lokal erneut bestanden: 5.910 übereinstimmende Meldungen,
-3 Sprachen, 74 Oberflächen. Keine breiten Paketprüfungen. Weitere Familien
+3 Sprachen, 74 Oberflächen. Nach Abgleich mit main: dieselben 36 Typ-Einstiege
+mit 2.781 Programmdateien und identischen zehn Diagnosen, I18n mit
+5.922 übereinstimmenden Meldungen; alle 18 gezielten Varianten erneut grün.
+Keine breiten Paketprüfungen. Weitere Familien
 bleiben offen.
 
 Weitere abgenommene Bausteine umfassen gebundene Runzahlungen und
@@ -240,7 +243,7 @@ Migrationskarte und auf dem jeweils einen laufenden Dot-Auftrag.
 | CHR-08 | Markerart, öffentliches Ziel, Mutation und tatsächlicher Bestand neben Zahlung und eigenständigen Reaktionen |
 | CHR-09 | Tatsächliche Zieh-/Ablagemengen, Teilmengen, offene Entscheidungen und private gegen öffentliche Kartenidentitäten |
 | CHR-10 | Schaden, offene Prävention, Ersatz, Verbrauch, Rest, Quellentrash, Flatline und unabhängige Folgereaktionen |
-| CHR-11 | Taggewinn/-entfernung, Prävention, Kosten, Verzicht und tatsächlicher Bestand; aktuell CHR-11c.2 |
+| CHR-11 | Taggewinn/-entfernung, Prävention, Kosten, Verzicht und tatsächlicher Bestand. Für die Zugstart-Würfelserie ist CHR-11c.2 abgenommen |
 | CHR-12 | Publicity-Änderung und Tausch beider Richtungen einschließlich Null und eigenständiger Gegenleistung |
 | CHR-12.1–12.4 | Runstart/-ende/-umleitung/-sperre, ICE/Begegnung/Subroutinen, Zugriff/Alternativen/Trash sowie Fortschritt/Wertung/Raub/Tausch/Punkte |
 | CHR-12.5–12.8 | Wartung/Zugbeginn/Einkommen, Trace/Gebote/Gegen-Trace, Auswahlbeginn/-abschluss/Würfel sowie Setup/Zeitablauf/Aktionsschuld/Spielende |
@@ -258,8 +261,8 @@ vor dem weiteren Familienausbau vorgezogen. Die Zahlungs-/Gewinnabnahme
 von CHR-04 sowie die Pilotabnahmen CHR-05b/c bleiben eigenständig.
 CHR-12.9 bezeichnet Hinweise; `04a.12.9` ist ein eigener Zahlungsfall.
 
-Nach Abschluss des jeweils laufenden Pakets nur die nächste tatsächlich offene
-Familie anhand der Migrationskarte auswählen. Bekannte Varianten verwenden
+Nach jeder Teilabnahme die nächste offene Aufgabe anhand der Migrationskarte
+und der laufenden Dot-Aufträge auswählen. Bekannte Varianten verwenden
 ihren gemeinsamen Owner. Die Reihenfolge darf keinen noch offenen Pfad
 durch eine globale Fertigmeldung verdecken. Weitere bei der Bestandsaufnahme
 belegte Wege gehören als Teilpakete in denselben Gesamtumfang.
@@ -285,6 +288,13 @@ alten Fehlerzahlen beschreiben ausschließlich ihre damaligen Stände
 | Publicity 2 gegen Credits 6 plus Pool 4→10 | Kontrolliert kombinierte öffentliche Belege: ein Gewinn; zwei tatsächlich unabhängige Gewinne zu 6 dagegen beide sichtbar |
 | Erhaltener Anfang und erneuerter Suffix nach Undo | Unterschiedliche Revisionen verschiedener gültiger Ereignisse zulassen; verworfene Geschichte nicht wieder verbinden |
 | Bedienung und Transport | Statisches HTML belegt keine WebSocket-Verbindung, Browserleseposition oder Tastaturbedienung; solche Nachweise gesondert führen |
+
+Zum Vergleichsstand [DOT-005 D in PR #66](https://github.com/LevelX2/NETGRID/pull/66)
+gehören das [Claude-Review](https://github.com/LevelX2/NETGRID/pull/66#pullrequestreview-6465235496),
+die [Codex-Gegenproben](https://github.com/LevelX2/NETGRID/pull/66#issuecomment-7960007999)
+und die [lokale Pilotabnahme](https://github.com/LevelX2/NETGRID/pull/66#issuecomment-8078907178).
+Der PR wurde ohne Merge geschlossen. Für CHR-05b/c gelten die eigenen
+Abnahmekriterien der Roadmap.
 
 Der ursprüngliche Pilotvergleich zeigte zusätzlich Typinkompatibilität beim
 Zugriff auf `PublicGameEvent.stateHashAfter` trotz sauberer Textzusammenführung.
@@ -315,8 +325,9 @@ Produktänderungen über alle Schichten, Tests/Hilfen, Kataloge und
 Dokumentation getrennt bilanzieren. Fremde main-Änderungen nicht als
 eigene Paketbilanz ausweisen. Verlagerung ist keine Einsparung.
 
-Der letzte abgenommene Modellstand liegt noch 759 Zeilen über der
-ursprünglichen Basis. Das Rückbauziel bleibt ein kleinerer Modellbestand
+Beim Abgleich von CHR-05b.1 (`4b3d187e4a`) lag das Modell mit 26.752 Zeilen
+um 1.075 Zeilen über der ursprünglichen Basis von 25.677 Zeilen.
+Das Rückbauziel bleibt ein kleinerer Modellbestand
 bei vollständiger Abdeckung; es ist keine Zusage von 5.000 Zeilen und
 kein Ersatz für Korrektheit. Ein bloßer Zeilenrückgang beweist weder
 weniger übertragene Daten noch kürzere Laufzeit.

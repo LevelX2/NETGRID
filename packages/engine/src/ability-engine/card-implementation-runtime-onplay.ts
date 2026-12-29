@@ -55,7 +55,7 @@ export function executeOnPlayCardImplementationAbility(
     );
   if (!continuation) {
     assertOnPlayCardImplementationAbilityCanResolve(deps, state, ability);
-    payOnPlayDamageCost(
+    const paidDamage = payOnPlayDamageCost(
       deps,
       state,
       legalAction,
@@ -66,6 +66,21 @@ export function executeOnPlayCardImplementationAbility(
     );
     if (state.winner) {
       // The offer described an intended run; no run effect happened after flatline.
+      if (legalAction.payload) delete legalAction.payload.runnerEventRun;
+      return;
+    }
+    if (paidDamage && state.pendingFirstDamageRewards) {
+      suspendDamageCaller(state, {
+        kind: "on_play_damage",
+        step: "continue_effects",
+        damageId: state.pendingFirstDamageRewards.damageId,
+        sourceCardId: cardId,
+        sourceDefinitionId: definition.id,
+        originAction: structuredClone(legalAction),
+        damageEffectIndex: -1,
+        nextEffectIndex: 0,
+        creditGainOrdinal: 0,
+      });
       if (legalAction.payload) delete legalAction.payload.runnerEventRun;
       return;
     }

@@ -1,3 +1,8 @@
+import {
+  programInstallTargets,
+  assertProgramInstallSelection,
+  type InstallSelection,
+} from "../install/runner-program-install-targets";
 import { bindChoiceSource } from "@netgrid/shared";
 import { runnerInstallCreditCost } from "../payment/runner-install-cost";
 import { queueFoundGripInstall } from "../install/runner-draw-install-state";
@@ -102,6 +107,7 @@ export function createHiddenZoneSearchRuntime(
           cardId,
           sourceZone,
           installCost,
+          selection,
         ) =>
           installRunnerProgramFromZoneWithoutClick(
             state,
@@ -109,6 +115,7 @@ export function createHiddenZoneSearchRuntime(
             sourceZone,
             installCost,
             legalAction,
+            selection,
           ),
         installRunnerProgramForFree: (cardId, options) =>
           installRunnerProgramForFree(state, cardId, legalAction, options),
@@ -191,6 +198,7 @@ export function createHiddenZoneSearchRuntime(
     state: GameState,
     cardId: CardInstanceId,
     definition: CardDefinition,
+    instancePatch?: InstallSelection,
   ): void {
     const origin = captureRunnerInstallationOrigin(state, cardId);
     deps.removeFromAllZones(state, cardId);
@@ -198,6 +206,7 @@ export function createHiddenZoneSearchRuntime(
       state,
       cardId,
       definition,
+      ...(instancePatch && { instancePatch }),
       usesMemory: true,
       mustInstance: (targetCardId) =>
         deps.mustInstance(state.cardInstances, targetCardId),
@@ -262,7 +271,11 @@ export function createHiddenZoneSearchRuntime(
     const zoneIds = zone === "heap" ? state.runner.heap : state.runner.stack;
     if (!zoneIds.includes(cardId)) return false;
     const definition = deps.definitionFor(state, cardId);
-    if (definition.type !== "program") return false;
+    if (
+      definition.type !== "program" ||
+      programInstallTargets(state, definition).length === 0
+    )
+      return false;
 
     if (
       installCost !== "free" &&
@@ -293,10 +306,13 @@ export function createHiddenZoneSearchRuntime(
     zone: "heap" | "stack",
     installCost: "normal" | "free" | "two_reserved_credits",
     legalAction: LegalAction,
+    selection?: InstallSelection,
   ): boolean {
     if (!canInstallRunnerProgramFromZone(state, cardId, zone, installCost))
       return false;
     const definition = deps.definitionFor(state, cardId);
+    if (selection || installCost === "two_reserved_credits")
+      assertProgramInstallSelection(state, definition, selection ?? {});
     const fullCost =
       installCost === "two_reserved_credits"
         ? runnerInstallCreditCost(state, cardId, definition)
@@ -306,7 +322,12 @@ export function createHiddenZoneSearchRuntime(
     const costPaid = installCost === "free" ? 0 : fullCost - reservedPaid;
     if (costPaid > 0)
       deps.spendRunnerInstallCredits(state, costPaid, "program");
-    completeHiddenZoneRunnerProgramInstall(state, cardId, definition);
+    completeHiddenZoneRunnerProgramInstall(
+      state,
+      cardId,
+      definition,
+      selection,
+    );
     deps.executeCardImplementationLifecycleEffects(
       deps.cardImplementationRuntimeDeps,
       state,
