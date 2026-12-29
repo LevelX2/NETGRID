@@ -28,6 +28,8 @@ ergänzen fünf englische Leitfäden.
 
 ## Aktive Projekte
 
+- [Decklabor](architecture/deck-library/deck-lab.md) verbindet KI-Vergleiche,
+  laufende Fehlerprüfung und die [Auswertung der Deckleistung](architecture/deck-library/deck-performance.md).
 - [First Blood – Strategische Deckanalyse](architecture/deck-library/projekt-first-blood-phase-2.md)
   beschreibt Fähigkeiten, Partner und Engpässe der eigenen Deckliste.
 - [Chronik-Rework](architecture/localization/chronik-rework/Projektblatt.md)

@@ -13,6 +13,7 @@ Wiederholbare lokale Betriebs-, Diagnose-, Wartungs- und Arbeitsabläufe.
 - [NETGRID-Bildbestand sichern und prüfen](netgrid-asset-migration.md) – Rücksicherung und Abnahme der Paketumstellung.
 - [Kartenbild-Veröffentlichung vorbereiten und unabhängig abrufen](card-asset-publication.md) – lokale Kandidaten und getrennte, freigabepflichtige Kontoschritte.
 - [Gebundene Bildauswahl und CI vorbereiten](card-asset-delivery.md) – inkrementeller Bezug und getrennte Bildbasen.
+- [Decklabor betreiben](deck-lab.md) – Bestand prüfen, Serien steuern, Fehlpartien und Wertung abgleichen.
 - [KI-Selbstspiel-Evidenzregistrierung](ai-selfplay-evidence-registry.md)
 - [KI-Paarungsmatrix aus vorhandener Evidence](ai-pairing-matrix.md)
 - [NETGRID auf GitHub veröffentlichen und die Release History pflegen](github-releases.md)

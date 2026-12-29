@@ -230,52 +230,32 @@ of a random deck choice. Display language does not alter deck identity.
 
 ## Deck lab and evidence
 
-[Deck performance](../architecture/deck-library/deck-performance.md#grundplan)
-combines economy, throughput, tempo, flow and effectiveness. Select a
-comparable field and inspect actual decisions for the cause of an
-unexpected value. Separate human and AI results and keep software and
-deck revisions explicit.
+Start with the [deck lab](../architecture/deck-library/deck-lab.md) and
+[check the current jobs and ratings](../runbooks/deck-lab.md#bestand-prüfen).
+The daily job targets 48 hours of playable AI matches. Its separate
+1,000 mixed-deck engine tests never contribute to deck ratings.
 
 The [reference matrix](../architecture/deck-library/deck-performance.md#auswertung-der-vollständigen-referenzmatrix)
-contains 144 pairings of ten games. Its 1,440 records and the existing
-opponent plans remain intact. A core of four opponents per side plus two
-stress opponents is a proposal. Choosing the comparison field and
-resolving 56 Runner economy attributions remain open.
+contains 1,440 unique games across 144 pairings. Keep the existing fields
+and results. The proposed four core and two stress opponents per side
+still need a decision. Investigate the 56 unresolved Runner income
+attributions from existing records.
 
 ### Operations and open cases
 
-The [daily lab procedure](../runbooks/deck-lab.md#tägliche-laborbetreuung)
-runs at 04:00 Europe/Berlin and targets about 48 hours of work. Check the
-live queue, version bindings, registry and current assignments before
-continuing. The procedure defines which original cases may be replayed.
-A fix in the source tree alone cannot establish a successful measurement.
-
-The following snapshot is from the local report
-`docs/Berichte/Decklabor/Betreuung/2026-12-27/Bericht.md` at 04:15 CET.
-It describes build 13356. Recheck the report directory for later results.
-
-- The 22 previous cases and two additional access failures from series 19
-  have confirmed results with one rating per match. In the new backlog,
-  five cases belong to blocked P2 jobs. Seven cases from series 20, 21
-  and 24 were prepared locally as four P2 packages. Check the authorized
-  remote revision and [private attachments](../runbooks/deck-lab.md#private-textanlagen-für-dot)
-  before any handoff. Preparation alone does not put a job in the queue.
-- Series 01 remains paused. Series 14 is blocked. Exclude series 27, 36
-  and 38 from available capacity because Schlagzeilenjäger changed from
-  1.0.0 to 1.1.0. Preserve the original inputs, seeds and prior successes.
-- The 55 historical successes without complete turn measurements remain
-  unrated. Keep the legacy hold and the stopped case
-  `zufall-08-normal-b12472/b8-r1-c5`. Check the source record before
-  retrying any individual failure.
-- The separate mixed-deck block 203000–203999 completed with 1,000 passes.
-  The next number recorded was 204000. The holds on **200341, 200589 and
-  200875** remain in force. Respect the reservation journal. Mixed random
-  tests do not contribute deck ratings.
-
-For self-play use the [evidence registry](../runbooks/ai-selfplay-evidence-registry.md)
-and its backups. Local reports live under `docs/Berichte/` outside Git.
-Keep required original evidence, incomplete measurements and baselines.
-The database and the current job records determine what is still open.
+- On 29 December, paused series 26 and 44 had 230 and 131 verified games
+  absent from the central registry by match ID. Recheck the bindings before
+  a separately authorized [partial import](../runbooks/deck-lab.md#manuelle-teilübernahme).
+  Neither `sync` nor `adopt` accepts paused jobs. Keep both series paused
+  and preserve their successful games.
+- The [series 43 regression](../architecture/deck-library/deck-lab.md#geprüfter-fall-aus-serie-43)
+  is closed on build 13834. The original game finished and was rated once.
+  A historical job in `review` can therefore overstate the backlog.
+- Before any retry, check the [original case and legacy holds](../runbooks/deck-lab.md#fehlerkorrektur-durch-dot-und-gezielte-nachspiele)
+  and the [mixed-test reservations and holds](../runbooks/deck-lab.md#täglich-1000-engine-zufallspartien-mit-gemischten-decks).
+  The [evidence registry](../runbooks/ai-selfplay-evidence-registry.md)
+  and the latest job records determine what is still open. Keep local
+  evidence and backups outside Git.
 
 ## AI decisions and open questions
 

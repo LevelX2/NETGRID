@@ -65,6 +65,24 @@ separately. A technical fetch error is shown separately, without a strategy
 status. Match setup does not reveal the identity or strategy of a concealed
 random deck, and does not request advice for wholly human-controlled slots.
 
+## Read Deck performance
+
+Open **Deck performance** for a saved list to see how it played. Look at
+the number of games and opponents first. Repeated games against one Corp
+can tell you a lot about that matchup. They tell you less about what to
+expect against a different defence.
+
+The AI and human results are separate. The deck lab contributes games
+played by the AI. The averages can include different opponents, difficulty
+levels and software versions. If a number changes, check whether you are
+comparing the same list against similar opposition. A blank value means
+there was no usable measurement for that statistic. A measured zero counts.
+
+After a game, compare it with the previous average for that deck. If you
+started later than usual, [review your opening turns](AI-and-replays.md#review-a-finished-game)
+to see whether you lacked credits, drew the wrong cards or waited for a
+better opportunity.
+
 ## Test one change at a time
 
 **Runner.** Can you earn credits early, install the programs you need within your memory limit and still pay for a run? Watch for breakers that sit unused in your hand.
