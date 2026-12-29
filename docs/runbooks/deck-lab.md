@@ -1,28 +1,86 @@
 # NETGRID-Decklabor
 
-Das Decklabor rechnet feste KI-Versuchspläne ohne Browser, Spielserver und Modellaufrufe. Die CLI antwortet mit JSON. Laufende Etappen bleiben isoliert. Nach Abschluss gelangen geprüfte KI-Partien in die lokale Deckwertung und beim nächsten VPS-Update in die Netzversion. Für alle Beispiele aus dem NETGRID-Checkout arbeiten. Nur der Start eines beauftragten Laufs, ein Wiederholungsauftrag und die dokumentierten Gegenproben lösen Simulationen aus.
-
-Für den Vergleich von Deckvarianten zuerst die
+Dieses Runbook beschreibt den lokalen Betrieb im Hauptcheckout.
+Die [Projektseite](../architecture/deck-library/deck-lab.md) erklärt
+Ziele, Zuständigkeiten, Nachweise und Grenzen. Für Deckvarianten zuerst die
 [Fragestellung und Gegenprobe](../architecture/deck-library/deckbuilding.md#from-card-distribution-to-a-comparison)
-festlegen. Dort sind auch die bisherigen Deckklassen und die offenen
-Fragen zur weiteren Auswertung verlinkt.
+festlegen. Die CLI antwortet mit JSON.
+
+## Bestand prüfen
+
+Diese Abfragen starten keine Spiele und übernehmen keine Messungen.
+
+```powershell
+git status -sb
+git log -1 --oneline
+git rev-list --count HEAD
+corepack pnpm --silent deck:lab list
+```
+
+Für die betroffene ID aus `list` mit `deck:lab status <ID>` die Revision,
+den Build, den aktiven Fall, das letzte Lebenszeichen, die letzte Speicherung
+und die Fehler prüfen. `deck:lab report <ID>` zeigt den Messstand.
+Die folgenden Angaben vor jeder Fortsetzung zusammenführen.
+
+| Quelle | Entscheidung |
+| --- | --- |
+| Warteschlange und Plan je Serie | Welche offenen Starts sind ausführbar? Die laufende Partie ist bereits in `open` enthalten. Bewusste Pausen, Sperren und bekannte Eingabeabweichungen abziehen. |
+| Fall und letzter Versuch in `lab.sqlite`, separate Nachläufe, [zentrale Registry](ai-selfplay-evidence-registry.md#automatische-deckmessung) | Über die ursprüngliche Match-ID nach einem Erfolg auf jedem Build suchen. Decks, Startwerte und Messbelege abgleichen. Fehlt bei einem Erfolg nur die Wertung, die [Übernahme](#ablage-und-übernahme) prüfen. |
+| [Private Dot-Liste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c) und betroffene Auftragsseiten | Die letzte bestätigte Rückgabe mit der lokalen Abnahme vergleichen. Mehrere Aufträge können denselben Patch liefern. Den Fix einmal integrieren und die Originalfälle einzeln prüfen. |
+| [Nummernstand und Journal](#täglich-1000-engine-zufallspartien-mit-gemischten-decks) | Reservierte, gestartete, beendete und gesperrte Nummern unterscheiden. Der letzte Tagesbericht allein bestimmt keinen neuen Nummernbereich. |
+
+Für einen Einzelfall die zentrale Datei
+`data/local/ai-selfplay-evidence.sqlite` **schreibgeschützt** öffnen.
+An `?` die vollständige Match-ID aus den Originaleingaben binden.
+Die Abfrage lässt die Revision bewusst offen.
+
+```sql
+SELECT g.id, g.revision, g.purpose, g.result->>'$.status' AS status,
+       g.result->>'$.replayOk' AS replay_ok, g.result->>'$.finalHash' AS final_hash,
+       l.job, COUNT(DISTINCT m.side) AS rated_sides
+FROM deck_performance_games AS g
+LEFT JOIN deck_performance_lab AS l ON l.game = g.id AND l.sample = g.sample
+LEFT JOIN deck_performance_members AS m ON m.id = g.id AND m.sample = g.sample
+WHERE g.result->>'$.matchId' = ?
+GROUP BY g.id, l.job;
+```
+
+Ein Treffer mit `finished` verlangt den Abgleich von Liste, Profil,
+Format, Seeds und Endzustand mit dem zugehörigen Versuch. `rated_sides`
+zählt die Seiten in der aktuellen Auswahl. Ein ausgeschlossener Build,
+eine andere Messfassung oder eine noch ausstehende Übernahme kann eine
+Abweichung erklären. Auch bei null Treffern zuerst die lokale Fallablage
+und getrennte Nachläufe prüfen. Ein früherer Erfolg sperrt den Neustart.
+
+**Für reine Auskünfte hier aufhören.** `collect` kann Gegenproben spielen,
+`diagnose` kann eine Partie rekonstruieren, `sync` schreibt in die Registry
+und `wake` stößt die Vergabe an. Weder ein alter Übergabebericht noch
+ein offenes Häkchen allein rechtfertigt einen Spielstart.
 
 ## Start und Warteschlange
 
-Der [Beispielauftrag](../../scripts/deck-lab/reference.json) verwendet [Referenzfeld 01](../../scripts/deck-lab/referenz-01.json) mit sechs Runnern und sechs Konzernen. Jeder Block enthält 36 Paarungen. Die Ziele 10, 20 und 40 sind kumulativ. Der erste Start gibt **360** Spiele frei. Die beiden nächsten Etappen erhöhen die Gesamtzahl auf 720 und 1.440. Die Vorschau spielt nichts.
+Der [Beispielauftrag](../../scripts/deck-lab/reference.json) verwendet
+[Referenzfeld 01](../architecture/deck-library/deck-lab.md#referenzfeld-01).
+Ein Block umfasst 36 Paarungen. Die Etappenziele 10, 20 und 40 ergeben
+kumulativ 360, 720 und 1.440 Spiele. Die **vollständige Referenzmatrix**
+besteht bereits aus vier Teilfeldern. Weder die Beispiel-ID noch die
+historische Seedgruppe für einen neuen Vorratsauftrag wiederverwenden.
+Für einen neuen Vorratsauftrag eine [eigene Auftragsdatei](#auftragsdateien)
+aus der Vorlage erstellen. Die Vorschau spielt nichts.
 
 ```powershell
-$inputFile = 'scripts/deck-lab/reference.json'
+$inputFile = Read-Host 'Pfad zur neuen Auftragsdatei'
 $plan = corepack pnpm --silent deck:lab plan --input $inputFile --json | ConvertFrom-Json
 $plan
 ```
 
-Erst nach Prüfung von Ziel, freien Ressourcen, Revision, Decks und Startumfang einen freigegebenen Lauf starten.
+Ziel, freien Speicher, Revision, Decks und Startumfang prüfen.
+`sameSeedSet` zeigt bestehende Aufträge mit derselben Seedgruppe.
+Erst für den freigegebenen Lauf mit genau dem geprüften Fingerabdruck
+starten.
 
 ```powershell
 corepack pnpm --silent deck:lab start --input $inputFile --expect $plan.fingerprint
-corepack pnpm --silent deck:lab list
-corepack pnpm --silent deck:lab status referenz-01-normal
 ```
 
 Jeder weitere Auftrag mit eigener ID kommt in die dauerhafte Warteschlange. Bei gleicher ID und identischem Plan bleibt der bestehende Auftrag erhalten. Ein Konflikt wird abgewiesen. Ein einziger Steuerprozess vergibt jeweils eine Partie. Die SQLite-Schreibsperre des Dispatchers ist vom Auftragszustand unabhängig. Sie wird beim Prozessende freigegeben. Eine zweite Instanz kann keine zweite Vergabe starten.
@@ -34,7 +92,7 @@ Ein Start bedeutet, dass der Auftrag dauerhaft eingetragen und die Verarbeitung 
 | `queued`, `running` | Automatische Vergabe in Reihenfolge der Auftragseinträge. |
 | `pausing`, `paused` | Laufende Partie beenden, danach auf `resume` warten. Andere Aufträge laufen weiter. |
 | `stage` | Etappe lückenlos. `advance` gibt das nächste Ziel frei. |
-| `review` | Alle übrigen Fälle der Etappe sind abgearbeitet. Fehlfälle warten auf Abholung und gezielte Wiederholung. |
+| `review` | Alle übrigen Fälle der Etappe sind abgearbeitet. Fehlfälle mit separaten Nachläufen und Wertung abgleichen. |
 | `blocked` | Integrität, Laufzeitumgebung oder Speicherung prüfen. Der Auftrag bleibt gesperrt. |
 | `stopping`, `stopped` | Nach der aktuellen Partie mit Teilbericht beenden. Daten erhalten. |
 | `completed` | Letzte Etappe vollständig und geprüft. |
@@ -115,18 +173,14 @@ Ist der Rechner ausgeschaltet oder der Benutzer abgemeldet, wird keine Rechenzei
 
 ## Tägliche Laborbetreuung
 
-Lui hat am 21.12.2026 die tägliche lokale Betreuung mit **48 Stunden
-geschätztem Spielvorrat** freigegeben. Die Codex-Automation
-**NETGRID · Tägliche Decklaborbetreuung**
+Die Codex-Automation **NETGRID · Tägliche Decklaborbetreuung**
 (`aab2eb5f-5d02-4e8e-b374-b6e8d523936a`) läuft täglich um **04:00 Uhr
 Europe/Berlin** im fortlaufenden Betreuungschat auf diesem Gerät. Sie arbeitet
-im Hauptcheckout `C:\Projekte\NETGRID`; Codeprüfung und Korrekturen erfolgen
+im Hauptcheckout `C:\Projekte\NETGRID`. Codeprüfung und Korrekturen erfolgen
 in eigenen Worktrees. Die Automation ist von der Windows-Anmeldeaufgabe für
 den Dispatcher getrennt. Rechner und lokale Codex-Ausführung müssen verfügbar
-sein. Die Uhrzeit wurde am 24.12.2026 auf Wunsch von Lui von 08:00 Uhr
-auf 04:00 Uhr vorgezogen, um gleichzeitige Systembenutzung zu verringern.
-Die 48 Stunden sind eine Planung anhand gemessener Laufzeiten, keine
-Laufzeitgarantie. Bei Widerruf wird die Automation pausiert.
+sein. Ziel sind **48 Stunden ausführbarer Spielvorrat**. Die Schätzung beruht
+auf gemessenen Laufzeiten und kann je nach Paarung abweichen. Bei Widerruf wird die Automation pausiert.
 
 Die dauerhafte Freigabe umfasst die lokale Integration **geprüfter Fixes aus
 Laboraufträgen** einschließlich zugehöriger Tests und Dokumentation nach
@@ -138,9 +192,8 @@ Remote-Merge, Deployment und Löschungen sind nicht freigegeben. Fremde
 Änderungen bleiben erhalten. Rückstau wird gemeldet, nicht automatisch
 höher priorisiert.
 
-Jede Betreuung beginnt mit Gitstand, Laborstatus, Messdatenbank und aktueller
-Dot-Liste samt betroffenen Auftragsseiten. Bei konkurrierender Betreuung
-keine doppelte Bearbeitung beginnen. Anschließend gilt diese Reihenfolge:
+Jede Betreuung beginnt mit dem [Bestandsabgleich](#bestand-prüfen).
+Bei paralleler Betreuung nur noch nicht übernommene Aufgaben bearbeiten.
 
 1. **Gelieferte Laborfixes prüfen und integrieren.** Patchbasis und bisherige
    Integration abgleichen. Neue Änderungen im eigenen Worktree fachlich
@@ -160,37 +213,40 @@ keine doppelte Bearbeitung beginnen. Anschließend gilt diese Reihenfolge:
    einfließen. Fehlende vollständige Messbelege melden; kompakte Endmatrizen
    ersetzen keine Zugmessungen und rechtfertigen kein erneutes erfolgreiches
    Spiel. Diagnosen, Fehler und gestoppte Partien bleiben ungewertet.
-4. **Auf 48 Stunden Vorrat auffüllen.** Nur offene Starts aus `running` und
-   `queued` zählen; `open` enthält bereits die laufende Partie. Ersetzte,
-   gestoppte, pausierte oder blockierte Reihen auslassen. Die Reichweite aus
-   jüngsten abgeschlossenen Versuchen und vollständigen Serien schätzen;
-   Zeitfenster, Fallzahl und Rechenweg berichten. Bei plausibel verschiedenen
-   Geschwindigkeiten die schnellere beobachtete Rate verwenden, die Formate
-   nach Möglichkeit getrennt schätzen. Einen jüngsten vergleichbaren,
-   schnelleren Serienlauf nicht allein wegen einer während der Betreuung
-   verschobenen 24-Stunden-Grenze aus der Planung verlieren; bei Bedarf das
-   dokumentierte Vergleichsfenster auf 48 Stunden erweitern. Unter 48 Stunden
-   kleine vollständige Serien ergänzen, bis der Zielvorrat erreicht ist. Vorher Ressourcen,
-   Plan und Fingerprint prüfen. Ohne belastbare Messbasis oder ausreichende
-   Ressourcen die konkrete Lücke melden, nicht unbegrenzt auffüllen.
-   Aktive Standarddecks auf Normal gegen Normal mit frischen Seedgruppen
-   verwenden; seltene Paarungen und verschiedene Mechaniken bevorzugen und
-   bereits gespielte sowie wartende Paarungen berücksichtigen. Neue Reihen
-   an den geprüften aktuellen `main`-Commit binden. Laufende Reihen behalten
-   ihren Simulator. Die technische Main-Prüfung muss vor jedem tatsächlichen
-   Serienstart greifen, auch zwischen den täglichen Betreuungen; sie
-   aktualisiert nur vollständig unbegonnene Reihen nach Eingabeabgleich.
-   Nach einer Änderung des Dispatchers dessen kontrollierten Versionswechsel
-   gemäß „Main-Prüfung vor dem Serienstart“ berücksichtigen. Einen unerwartet inaktiven Dispatcher bei ausführbarem Vorrat
-   über `wake` wieder aufnehmen; bewusste Pausen und Sperren respektieren.
-5. **Neue Fehler mit aktueller Nutzerpriorität an Dot geben.** Seit der
-   Ergänzung vom 23.12.2026 neue Fehlerbeseitigungen als **P2** einordnen,
+4. **Auf 48 Stunden Vorrat auffüllen.**
+   - Nur ausführbare Starts aus `running` und `queued` zählen. `open`
+     enthält die laufende Partie. Ersetzte, gesperrte, gestoppte und
+     pausierte Reihen sowie bekannte Eingabeabweichungen auslassen.
+   - Pro Format die offenen Starts durch die beobachteten Starts je Stunde
+     teilen und die Stunden addieren. Dazu die zuletzt abgeschlossenen
+     Versuche und vollständige vergleichbare Serien heranziehen. Bei
+     plausibel unterschiedlichen Raten mit der schnelleren rechnen.
+     Das 24-Stunden-Fenster bei Bedarf auf 48 Stunden erweitern, damit
+     eine jüngere, schnellere Serie im Vergleich bleibt. Zeitfenster,
+     Fallzahl und Rechenweg im Bericht angeben.
+   - Bei weniger als 48 Stunden kleine vollständige Serien ergänzen,
+     bis der Zielvorrat erreicht ist. Ressourcen, Plan und Fingerabdruck
+     vorab prüfen. Bei unklarer Messbasis oder knappen Ressourcen die
+     konkrete Lücke melden.
+   - Aktive Standarddecks auf Normal gegen Normal mit frischen Seedgruppen
+     wählen. Bisherige und wartende Gegner berücksichtigen, seltene
+     Paarungen und verschiedene Mechaniken bevorzugen.
+   - Neue Aufträge an den geprüften lokalen `main` binden. Die
+     [Startprüfung](#main-prüfung-vor-dem-serienstart) gilt auch zwischen
+     den Betreuungsläufen. Nach Änderungen des Dispatchers das dortige
+     Wechselverfahren beachten. Bei unerwartetem Stillstand und
+     ausführbarem Vorrat `wake` nutzen. Bewusste Pausen erhalten.
+5. **Gemischte Engine-Tests prüfen.** Den [Tagesblock](#täglich-1000-engine-zufallspartien-mit-gemischten-decks)
+   einmal reservieren und ausführen. Journal und Rohbericht abgleichen.
+   Neue Fehler vor der Übergabe getrennt von KI-Fehlstarts bündeln.
+6. **Neue Fehler mit aktueller Nutzerpriorität an Dot geben.** Neue
+   KI-Fehlerbeseitigungen als **P2** einordnen,
    solange die Testüberarbeitung noch als P3 wartet. Damit haben ausführbare
    Fehlerkorrekturen Vorrang vor dieser Testpflege. Bestehende Aufträge nicht
    pauschal umstufen; Rückstau allein begründet weiterhin keine Höherstufung.
    Ohne diese Bedingung gilt für neue aufschiebbare Laborpakete die bisherige
-   P3-Vorgabe. Nur noch ungelöste und nicht bereits
-   beauftragte Originalstarts einreihen. Zunächst nach Originalserie und
+   P3-Vorgabe. Gemischte Engine-Fehler erhalten unabhängig davon P2.
+   Nur ungelöste Originalstarts ohne bestehenden Auftrag einreihen. Zunächst nach Originalserie und
    gleicher Deckpaarung bündeln; bei belegter gemeinsamer Ursache bestehende
    Aufträge ergänzen. Gleiche Fehlercodes allein genügen dafür nicht.
    Kleine Pakete im privaten Space Netgrid mit **BEREIT** und der so
@@ -217,11 +273,9 @@ keine doppelte Bearbeitung beginnen. Anschließend gilt diese Reihenfolge:
    gehören nicht in diese Pakete. Bei fehlendem Space-Zugriff lokal
    vorbereiten und die blockierte Übergabe melden.
 
-Die vorhandene vollständige Referenzmatrix mit **1.440 gewerteten Partien**
-wird nicht erneut gespielt. Die 55 erfolgreichen Restfall-Nachspiele aus
-Zufall 07–11 benötigen zunächst vorhandene vollständige Messbelege; der
-ausdrücklich gestoppte Langfall `zufall-08-normal-b12472/b8-r1-c5` bleibt
-ausgeschlossen. Der bestehende Zufall-12-Auftrag behält P2.
+Die [vollständige Referenzmatrix](../architecture/deck-library/deck-lab.md#referenzfeld-01)
+bleibt erhalten. Bestehende [Nachspielsperren und fehlende Belege](#fehlerkorrektur-durch-dot-und-gezielte-nachspiele)
+bei jeder Betreuung berücksichtigen.
 
 Je Betreuungslauf einen datierten lokalen Bericht unter
 `docs/Berichte/Decklabor/Betreuung/` ablegen. Übernommene Commits, Prüfungen,
@@ -234,19 +288,12 @@ erzeugen. Kein routinemäßiger Mailversand.
 
 ### Täglich 1.000 Engine-Zufallspartien mit gemischten Decks
 
-Lui hat am 24.12.2026 zusätzlich **1.000 neue gemischte Zufallspartien je
-Tag** auf dem aktuellen lokalen `main` ausdrücklich freigegeben. Der
-bestehende 04-Uhr-Job führt sie nach Prüfung gelieferter Fixes und Auffüllen
-des KI-Spielvorrats, vor der Übergabe neuer Fehlerpakete aus. Mit dem
-zusätzlichen Sofortauftrag vom 24.12.2026 wurde der Block **200000–200999**
-bereits exklusiv reserviert und einmal vollständig ausgeführt. Dieser Block
-darf am 25.12. nicht erneut ausgeführt werden, auch nicht bei roten Fällen oder einer
-Unterbrechung. Der erste reguläre 04-Uhr-Termin am 25.12. hat anschließend
-den Block **201000–201999** vollständig verbraucht. Neue Tagesblöcke immer
-aus `nextFirst` des vorhandenen Nummernstands reservieren; historische
-Bereiche sind keine Startervorgabe. Die Zufallstests ersetzen
-weder den 48-Stunden-Vorrat noch die Referenzmatrix und gelangen **niemals
-in die Messdatenbank oder Deckwertung**.
+Täglich sind **1.000 neue gemischte Zufallsfälle** auf dem aktuellen
+lokalen `main` freigegeben. Sie zählen weder zum KI-Vorrat noch zur
+Referenzmatrix und gelangen **niemals in die Messdatenbank oder Deckwertung**.
+Die erste Nummer eines neuen Blocks ist ausschließlich das vor der
+Reservierung gelesene `nextFirst`. Ein Datum oder eine frühere Startnummer
+aus einem Bericht darf dafür nicht als Vorgabe dienen.
 
 Die Quelle ist `tests/cards/random-play/random-play.test.ts`. Der Filter
 `mixed decks` wählt ausschließlich die gemischte Variante. Jeder Fall ist
@@ -255,22 +302,6 @@ abbrechen. Die Aktionen werden deterministisch zufällig gewählt, ohne
 KI-Modellaufruf. Ein Fall prüft höchstens 300 Aktionen beziehungsweise bis
 zum Sieger und anschließend den Replay-Hash; ein grüner Test bedeutet nicht
 notwendig eine vollständig beendete Wettkampfpartie.
-
-Für geringen KI-Aufwand einen einzigen Testprozess mit einem Worker und
-JSON-Bericht verwenden, nicht 1.000 einzelne Modell- oder Testaufrufe:
-
-```powershell
-$env:NETGRID_RANDOM_PLAY_GAMES = '1000'
-$env:NETGRID_RANDOM_PLAY_FIRST = '200000' # aus dem reservierten Tagesblock
-corepack pnpm exec vitest run --dir tests cards/random-play -t "mixed decks" --maxWorkers=1 --no-file-parallelism --bail=0 --reporter=json --outputFile="<absoluter lokaler Berichtspfad>/vitest.json"
-```
-
-Bei vorhandenem lokalem Teststarter denselben Aufruf gemäß
-[Testregeln](testing.md#testläufe-ausführen) über `run-tests.ps1` ausführen.
-Die Umgebungsvariablen nur dem Kindprozess mitgeben oder ihre bisherigen
-Werte in `finally` wiederherstellen. Der Bericht liegt unter
-`docs/Berichte/Decklabor/Betreuung/<Datum>/Random-Play/`, einschließlich
-unveränderter Rohmeldungen, Laufzeit, Exitcode und vollständigem Commit.
 
 Den Nummernstand dauerhaft und unversioniert in
 `data/local/deck-lab/random-play-daily/state.json` führen. Vor dem Start
@@ -289,6 +320,23 @@ sauberen isolierten Checkout desselben Commits verwenden; fremde Änderungen
 bleiben erhalten. Ein Standwechsel während der Vorbereitung sperrt den
 Start. Begonnene Blöcke behalten ihren Stand. Keine Codeänderung während
 ihres Testprozesses zulassen. Fehlende gebundene Quellen sichtbar melden.
+
+Erst **nach** der bestätigten Reservierung einen Testprozess mit einem
+Worker auf dem gebundenen Stand ausführen. Für einen frischen Block die
+folgenden Parameter aus dem gespeicherten Eintrag und der lokalen
+Reporterdatei an den Kindprozess übergeben. Ein Wiederanlauf nach einem
+Teilstart ist kein frischer Block.
+
+| Parameter | Wert |
+| --- | --- |
+| Testauswahl | `corepack pnpm exec vitest run --dir tests cards/random-play -t "mixed decks" --maxWorkers=1 --no-file-parallelism --bail=0` |
+| Umgebungsvariablen | `NETGRID_RANDOM_PLAY_FIRST` aus `batch.first`, `NETGRID_RANDOM_PLAY_GAMES=1000`, `NETGRID_MIXED_JOURNAL` als absoluter Pfad zu `progress.jsonl` |
+| Zusätzlich erforderliche Reporter | `--reporter=json`, `--reporter=<absoluter Pfad zu progress-reporter.mjs>` und `--outputFile=<absoluter Pfad zu vitest.json>` |
+| Privates Berichtsziel | `docs/Berichte/Decklabor/Betreuung/<Datum>/Random-Play/` mit Journal, JSON-Rohbericht, Quellenbindung, Commit, Laufzeit und Exitcode |
+
+Bei vorhandenem lokalem Teststarter die [Testregeln](testing.md#testläufe-ausführen)
+für `run-tests.ps1` beachten. Die Umgebung des aufrufenden Prozesses
+unverändert lassen oder die bisherigen Werte in `finally` wiederherstellen.
 
 Den JSON-Bericht maschinell auf genau die reservierten 1.000 gemischten
 Testnummern prüfen. Bestandene, fehlgeschlagene, nicht ausgeführte und
@@ -366,7 +414,8 @@ Liegen davor fremde, nicht zur Laborveröffentlichung freigegebene Commits,
 keinen stillen Sammelpush ausführen. Fehlerpakete vollständig lokal als
 VORBEREITET mit genauem Veröffentlichungsblocker erhalten und später an
 derselben Vorbereitung anknüpfen. Erst nach freigegebenem normalem Push
-und vollständigem SHA-Abgleich im Space als BEREIT/P2 einreihen.
+und vollständigem SHA-Abgleich als BEREIT mit der [zutreffenden Priorität](#tägliche-laborbetreuung)
+im Space einreihen.
 
 ## Auftragsdateien
 
@@ -389,18 +438,20 @@ Bereits registrierte Pläne ohne Versionsfeld behalten nach Prüfung des Plan-Ha
 
 ## Abholen und Fehler bearbeiten
 
-```powershell
-corepack pnpm --silent deck:lab report referenz-01-normal
-corepack pnpm --silent deck:lab collect referenz-01-normal
-corepack pnpm --silent deck:lab retry referenz-01-normal --case b1-r1-c1
-corepack pnpm --silent deck:lab advance referenz-01-normal --to 20
-```
+Nach dem [Bestandsabgleich](#bestand-prüfen) den passenden Einzelbefehl
+wählen. Die folgende Übersicht ist keine Befehlsfolge. `ID` und `FALL`
+stehen für den geprüften Auftrag und Fall.
 
-Die Befehle sind Einzelbeispiele. Nur gemeldete Fehlfälle wiederholen. Für reine Einsicht `status` oder `report` nutzen.
+| Befehl nach `corepack pnpm --silent deck:lab` | Wirkung |
+| --- | --- |
+| `report ID` | Vorhandene Messungen auswerten. |
+| `collect ID` | Etappe prüfen. Kann für jeden ungeprüften Spielfehler eine Gegenprobe auf dem gebundenen Stand starten. Nur einsetzen, wenn alle betroffenen Gegenproben zulässig sind. |
+| `retry ID --case FALL` | Einen freigegebenen Fehlfall auf dem ursprünglichen Simulator erneut einreihen. Für einen Fix auf neuem Build den [separaten Nachlauf](#fehlerkorrektur-durch-dot-und-gezielte-nachspiele) verwenden. |
+| `advance ID --to 20` | Das nächste geplante Etappenziel freigeben, hier beispielhaft 20 Blöcke. |
 
 - Ein einzelner KI-Laufzeitfehler, ein Zeit- oder Aktionslimit wird gespeichert. Das Labor rechnet die übrigen Fälle und die nächsten Aufträge weiter. Es gibt keinen Ersatzseed und keine Wertung als Niederlage. Bei Replayabweichung, falscher Zuordnung, beschädigter Datei oder fehlender Messung wird der betroffene Auftrag angehalten.
 - `collect` prüft einen ruhenden Lauf gegen den vollständigen Etappenplan und die SQLite-Daten. Für den letzten ungeprüften Spielfehler jedes noch fehlgeschlagenen Falls führt es einmal eine isolierte Gegenprobe mit demselben Simulator und denselben Startwerten durch. Das kann Zeit beanspruchen. Das Ergebnis lautet `reproduced`, `not_reproduced` oder `different_error`. Bei einem Timeout bestätigt dies nur das erneute Erreichen der Zeitgrenze. Ein unterbrochener Prozess oder ein Speicherfehler wird als Betriebsproblem geprüft, ohne ihn zum Spielfehler zu erklären.
-- Bei der Abholung die Ausgabe `issues` mit Fall, Decks, Fehlertyp, gegebenenfalls Seite, zuständigem KI-Modul und Zustandsversion auswerten. Die Gegenprobe verändert keine Wertung. Auch ein nicht reproduzierter Fehler bleibt offen, bis ein ausdrückliches `retry` erfolgreich war. Bei einem bestätigten Programmfehler Ursache am ursprünglichen Fall untersuchen, Korrektur im eigenen Worktree prüfen und den geänderten Stand getrennt messen. Der Hintergrundprozess ändert keinen Code.
+- Bei der Abholung die Ausgabe `issues` mit Fall, Decks, Fehlertyp, gegebenenfalls Seite, zuständigem KI-Modul und Zustandsversion auswerten. Die Gegenprobe verändert keine Wertung. Auch bei `not_reproduced` fehlt weiterhin eine gültige Beobachtung, sofern weder ein freigegebener Wiederholungsversuch noch ein separat gebundener Nachlauf erfolgreich war. Bei einem bestätigten Programmfehler Ursache am ursprünglichen Fall untersuchen, Korrektur im eigenen Worktree prüfen und den geänderten Stand getrennt messen. Der Hintergrundprozess ändert keinen Code.
 - `pause ID`, `resume ID` und `stop ID` steuern einzelne Aufträge. `compare ID BASIS` liefert die Profile gemeinsamer gültiger Fälle in Argumentreihenfolge sowie die Zahl einseitig vorhandener Spiele und die Einstellungen beider Reihen.
 
 ### Fehlerkorrektur durch Dot und gezielte Nachspiele
@@ -456,6 +507,14 @@ Die Befehle sind Einzelbeispiele. Nur gemeldete Fehlfälle wiederholen. Für rei
    Änderungsvergleiche die Stände getrennt ausweisen. Reine Diagnose- und
    Kontrollpartien, Fehler und manuell gestoppte Spiele bleiben ungewertet.
 
+**Erfolge ohne vollständigen Messbeleg.** Für 55 erfolgreiche Restfälle
+aus Zufall 07–11 fehlen die vollständigen Zugmessungen. Vorhandene
+Belege suchen. Kein erneuter Start und keine Wertung aus kompakten
+Endmatrizen. Der ausdrücklich gestoppte Langfall
+`zufall-08-normal-b12472/b8-r1-c5` bleibt ausgeschlossen.
+Die [Einzelsperren der gemischten Engine-Tests](#täglich-1000-engine-zufallspartien-mit-gemischten-decks)
+gelten unabhängig davon.
+
 **Aktuelle Nachlaufsperre für Legacy-Pläne:** Der aktuelle Simulator ersetzt
 explizite seedhaltige Match-IDs, während die registrierten v1-Pläne ihre
 ursprüngliche Match-ID weiterhin verbindlich erwarten. Das führt beim
@@ -469,12 +528,11 @@ vollständiges Rohresultat bleibt ungewertet und wird nicht automatisch
 wiederholt. Abnahme und Wiederfreigabe der Nachläufe ausdrücklich
 dokumentieren, bevor diese Sperre aufgehoben wird.
 
-Der Dispatcher arbeitet die eingereihten Aufträge ab. Bei Nachschub die
-vorhandenen und wartenden Paarungen berücksichtigen und frische Seedgruppen
-verwenden. Die Main-Prüfung aktualisiert nur vollständig unbegonnene Serien
-unmittelbar vor ihrer Ausführung. Ein bereits begonnener Auftrag behält
-seinen Simulator auch nach einem Main-Wechsel. Die Warteschlange erzeugt
-selbst keine zusätzlichen Serien.
+Nach erfolgreichem Abgleich die [Projektseite](../architecture/deck-library/deck-lab.md)
+und betroffene Fachverträge bei neuen belastbaren Erkenntnissen fortschreiben.
+Die lokale Abnahme auf der bestehenden Dot-Seite vermerken, den zugehörigen
+Listeneintrag abhaken und beide zurücklesen. Bleibt ein Fall offen, den
+Befund und den noch fehlenden Nachweis auf derselben Seite festhalten.
 
 ## Ablage und Übernahme
 
@@ -504,9 +562,13 @@ rechnet weiter. Nach Behebung erneut `sync` ausführen.
 Selbstspiele (`selfplay`) verwenden die [Replaystichprobe](../architecture/ai/simulation-test-matrix.md#automatische-replayprüfung).
 Die lokale Wertung berücksichtigt auch ungeprüfte reguläre Ergebnisse.
 Referenz- und Diagnosepartien verlangen ein vollständiges Replay. Der
-Referenzexport zählt ungeprüfte Selbstspiele unter `skipped` und exportiert
-nur bestätigte Partien. Für eine vollständig exportierbare Serie den Zweck
-`reference` wählen.
+Referenzexport zählt ungeprüfte Selbstspiele unter `skipped` und berücksichtigt
+nur bestätigte Partien. Für ein vollständiges Replay je Partie den Zweck
+`reference` wählen. Die [Exportauswahl](../../scripts/deck-lab/sync.mjs)
+verlangt darüber hinaus die aktuelle Messfassung, passende Versionen
+und Listenhashes beider Standarddecks sowie Zugdaten beider Seiten.
+Abweichende Fassungen oder Listen erscheinen unter `stale`, fehlende
+Züge einer Seite unter `skipped`.
 
 Der [Linux-Export](linux-release-output.md#aus-einem-commit-bauen) ruft
 `deck:lab release-data` auf. Dieser Befehl synchronisiert ebenfalls und stellt
@@ -517,9 +579,32 @@ weder eine Netzwerkübertragung noch eine Veröffentlichung.
 
 ### Manuelle Teilübernahme
 
-`corepack pnpm --silent deck:lab adopt ID --through 10` übernimmt auf ausdrücklichen Auftrag die ersten zehn lückenlosen Blöcke in die zentrale Registry. Die manuelle Teilübernahme allein gibt keine laufende oder vorzeitig gestoppte Serie für den VPS frei. Das Labor sichert die Registry vor dem Schreiben, erhält Quelle, Revision und Zweck und nutzt die reguläre Dublettenprüfung. Diagnoseläufe sind ausgeschlossen. Dies ist eine Übernahme von [Deckmessungen](ai-selfplay-evidence-registry.md#automatische-deckmessung). Für eine gesondert beauftragte Metaserie mit vollständigen Aktionsnachweisen gilt weiterhin deren eigener Vertrag. Kein automatischer Versand, Paketbau oder Upload.
+`corepack pnpm --silent deck:lab adopt ID --through 10` übernimmt auf
+ausdrücklichen Auftrag die ersten zehn lückenlosen Blöcke in die zentrale
+Registry. Die [CLI](../../scripts/deck-lab/cli.mjs) akzeptiert dafür nur
+`completed`, `stage`, `review` oder `stopped`. Der gewählte Bereich muss
+innerhalb der freigegebenen Etappe liegen. Diagnoseläufe sind ausgeschlossen.
 
-Die gezielten Prüfungen laufen über `corepack pnpm test:deck-lab`. Sie verwenden eigene Testziele. `NETGRID_LAB_TEST_DIR` dient ausschließlich isolierten Prüfungen, deaktiviert die Anmeldeaufgabe und sperrt die produktive Übernahme.
+**Pausierte Serien und Teilblöcke.** `paused` ist für `adopt` unzulässig.
+Auch `sync` erfasst diese Serien nicht. Bei einer geparkten Reihe die
+bereits bestätigten Fälle und ihre Zuordnung dokumentieren. Eine gesondert
+freigegebene Einzelübernahme braucht vorab eine Sicherung, den Abgleich
+der vollständigen Messungen mit den Originalfällen und anschließend die
+Kontrolle auf Dubletten und gewertete Seiten. Die Serie dafür weder
+fortsetzen noch stoppen. Bereits erfolgreiche Partien nicht neu spielen.
+
+Die [Übernahme von Deckmessungen](ai-selfplay-evidence-registry.md#automatische-deckmessung)
+erhält Quelle, Revision und Zweck. Vor dem Schreiben sichert das Labor die
+Registry und prüft die Zuordnung. Die manuelle Übernahme allein gibt keine
+laufende oder vorzeitig gestoppte Serie für den VPS frei. Für eine
+gesondert beauftragte Metaserie mit vollständigen Aktionsnachweisen gilt
+deren eigener Vertrag. Kein automatischer Versand, Paketbau oder Upload.
+
+Die [Laborprüfungen](../../scripts/deck-lab/lab.test.mjs) und die
+[Startprüfung](../../scripts/deck-lab/start-current.test.mjs) liegen in
+getrennten Testdateien. `corepack pnpm test:deck-lab` ruft nur die erste
+auf. Passende Fälle gemäß [Testregeln](testing.md) einzeln auswählen.
+Die Tests verwenden eigene Testziele. `NETGRID_LAB_TEST_DIR` dient ausschließlich isolierten Prüfungen, deaktiviert die Anmeldeaufgabe und sperrt die produktive Übernahme.
 
 ## Stillstände und Diagnose-Nachspiele
 
@@ -545,18 +630,19 @@ Abwarten und Verteidigung können in diese Gruppe fallen.
 
 ### Auftrag ausführen
 
-```powershell
-corepack pnpm --silent deck:lab scan referenz-01-normal
-corepack pnpm --silent deck:lab diagnose referenz-01-normal --case b10-r5-c4
-corepack pnpm --silent deck:lab diagnose referenz-01-normal --limit 3
-corepack pnpm --silent deck:lab collect referenz-01-normal --limit 2
-```
+`corepack pnpm --silent deck:lab scan <ID>` erstellt eine Übersicht aus
+vorhandenen Messungen. Für die laufende Betreuung hier ansetzen und
+gesicherte Befunde nutzen. Erfolgreiche Partien bleiben unangetastet.
 
-Die Beispiele sind unabhängige Aufträge. `scan` erstellt eine Übersicht.
-`diagnose` prüft einen benannten Fall oder bis zu N verschiedene Fälle der
-priorisierten Liste. `collect --limit N` prüft bei der Abholung zuerst
-Spielfehler und anschließend bis zu N priorisierte Stillstände. Ohne Limit
-bleibt die Abholung auf die bisherige Fehlerprüfung beschränkt. `scan` und
+Die folgenden Diagnosefunktionen spielen bereits gemessene Fälle erneut
+und benötigen daher einen gesonderten Auftrag für genau diesen Umfang.
+Sie sind kein Teil des täglichen Nachlaufs offener Fehlstarts.
+
+- `diagnose ID --case FALL` untersucht eine benannte Partie.
+- `diagnose ID --limit N` wählt bis zu N Fälle aus der priorisierten Liste.
+- `collect ID --limit N` prüft zunächst Spielfehler und anschließend bis zu N Stillstände.
+
+Ohne Limit bleibt `collect` auf die Fehlerprüfung beschränkt. `scan` und
 `diagnose` akzeptieren optional `--input <Datei>` mit ganzzahligen, streng
 ansteigenden Schwellen, etwa `{"notice":3,"review":4,"debug":7,"urgent":10}`.
 Die Parameter gelten für diesen Aufruf.
@@ -577,8 +663,10 @@ einen separaten Worker und kann neben der normalen Serie laufen.
 Unter `docs/Berichte/Decklabor/<ID>/Diagnosen/` stehen Übersichten, HTML,
 JSON mit Aktionsindex und ein vorbereiteter Dot-Auftrag je Nachspiel. Der
 Auftrag wird lokal vorbereitet. Bei beauftragter Übergabe im Netgrid-Space
-den Aktionsindex und die zugehörige Datei `trace.jsonl.gz` beifügen.
-Die Ausgabe des Nachspiels nennt beide Pfade. Das Archiv enthält eine
+den Aktionsindex und die benötigten Protokolldaten als [lesbare private
+Textanlagen](#private-textanlagen-für-dot) bereitstellen. Das gebundene
+Originalarchiv `trace.jsonl.gz` lokal unverändert erhalten. Die Ausgabe
+des Nachspiels nennt beide Pfade. Das Archiv enthält eine
 Kopfzeile mit Startkonfiguration und anschließend eine JSON-Zeile je Aktion
 in verketteten Gzip-Teilströmen. Alle Teilströme lesen. Die technische
 Analyse umfasst beide Hände, vollständige Zustände, legale Angebote,

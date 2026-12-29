@@ -21,9 +21,11 @@ konkreten Begegnung entstehen, erklären die [Deckmodi](../deck-modes/README.md)
 
 ## Deckanalyse
 
-[Deckbau](deckbuilding.md), [Decklabor](deck-lab.md) und
-[First Blood](projekt-first-blood-phase-2.md) behandeln Strategie,
-Vergleichsmessungen und das Zusammenspiel der Karten einer Liste.
+- [Deckbau](deckbuilding.md) und [First Blood](projekt-first-blood-phase-2.md)
+  erklären die Strategie und das Zusammenspiel der Karten einer Liste.
+- Das [Decklabor](deck-lab.md) ist der Einstieg für KI-Messreihen,
+  Referenzgegner und die Untersuchung von Fehlpartien. Das
+  [Runbook](../../runbooks/deck-lab.md) beschreibt Betrieb und Wiederanlauf.
 
 ## Deckleistung in Auswahl und Editor
 

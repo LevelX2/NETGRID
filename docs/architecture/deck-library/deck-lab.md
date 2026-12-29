@@ -1,11 +1,87 @@
 # NETGRID-Decklabor
 
-Das Decklabor führt lokale KI-Messreihen über eine Kommandozeile aus.
-[Bedienung, Fehlerprüfung und Wiederanlauf](../../runbooks/deck-lab.md)
-stehen im Runbook. Für die Interpretation der Ergebnisse gilt
-[Deckleistung messen und beurteilen](deck-performance.md).
-Wie sich Kartenanteile, Spielplan und Messwerte für eine konkrete Liste
-verbinden lassen, beschreibt [Deckbau und Decklabor](deckbuilding.md).
+**Führende Projektseite · Stand 29.12.2026 · im laufenden Betrieb**
+
+Das Decklabor spielt lokale KI-Partien mit festgelegten Decks und Startwerten.
+Es soll technische Fehler vor dem Einsatz im Spiel finden, auffällige
+KI-Entscheidungen erklären und vergleichbare Messungen für die Deckanalyse
+liefern. Dafür braucht es je nach Frage unterschiedliche Gegner und Nachweise.
+
+| Frage | Geeignete Grundlage | Grenze der Aussage |
+| --- | --- | --- |
+| Wo brechen Spiele ab? | Wechselnde Standarddecks, seltene Paarungen und verschiedene Mechaniken im laufenden Vorrat | Ein Fehler ist keine Niederlage. Die Zahl der gespielten Partien pro Tag hängt von der Laufzeit ab. |
+| Wie spielt sich eine Liste gegen bestimmte Gegner? | Gleich besetzte Paarungen und vollständige Blöcke mit ausgewiesener Revision, KI und Regelformat | Die allgemeine Wertung bündelt mehrere Builds. Ein veränderter Gegnermix kann den Durchschnitt verschieben. |
+| Warum gerät eine Seite ins Stocken? | Zugmessungen, konkrete Angebote und die Entscheidung aus der damaligen Spielersicht | Eine Pause ist ein Anhaltspunkt. Auch Abwarten kann zum Sieg führen. |
+| Hält die Engine zufälligen Aktionsfolgen stand? | Separater Tagesblock mit 1.000 gemischten Zufallsfällen | Diese Tests liefern keine KI-Partien und keine Deckwertung. |
+
+Für die Fortsetzung zuerst den [Projektstatus](../../codex/CODEX_STATUS.md#deck-lab-and-evidence)
+und den [aktuellen Laborbestand](../../runbooks/deck-lab.md#bestand-prüfen)
+abgleichen. Die [Deckleistung](deck-performance.md) erklärt die fünf
+Kennzahlen und ihre Aussagekraft. Der [Leitfaden zum Deckbau](deckbuilding.md)
+verbindet die Messwerte mit dem Spielplan einer Liste. Wer die Anzeige im
+Spiel nutzt, findet eine [englische Lesehilfe](../../wiki/Deck-building.md#read-deck-performance).
+
+## Ausführung und Nachweis
+
+1. **Plan festlegen.** Die [CLI](../../../scripts/deck-lab/cli.mjs) nimmt
+   den Versuchsplan entgegen. Die Vorschau zeigt Umfang, Revision und
+   Fingerabdruck. Der Start prüft diesen gegen den aufgelösten Plan und
+   den gebündelten Simulator. Ein Block enthält jede vorgesehene Paarung
+   einmal. Etappenziele zählen die Blöcke seit Serienbeginn.
+2. **Serie binden.** Vor dem ersten Versuch prüft ein frischer Prozess
+   den lokalen Stand von `main`. Die [Startprüfung](#main-prüfung-vor-dem-serienstart)
+   darf eine unbegonnene Serie nur bei gleichen Spieleingaben aktualisieren.
+3. **Partie spielen.** Der [Dispatcher](../../../scripts/deck-lab/dispatch.mjs)
+   vergibt unter einer SQLite-Sperre jeweils eine Partie an einen eigenen
+   Worker. Die KI wählt aus den legalen Angeboten der Rules Engine.
+   Browser, Spielserver und externe Modellaufrufe sind dafür entbehrlich.
+4. **Ergebnis prüfen.** Die [Auftragsspeicherung](../../../scripts/deck-lab/store.mjs)
+   prüft die Zuordnung zu Fall und Decks, Spielende, Punkte, Sieger,
+   Endhash und den erforderlichen Replaystatus. Sie bestätigt Messung und
+   Fallstatus gemeinsam. Spielfehler bleiben einzeln sichtbar. Bei einer
+   falschen Zuordnung oder einem Speicherfehler hält die betroffene Serie an.
+5. **Auswerten.** Der [Bericht](../../../scripts/deck-lab/report.mjs)
+   unterscheidet vollständige Blöcke und alle gültigen Einzelbeobachtungen.
+   Nach einer abgearbeiteten Etappe übernimmt der
+   [Abgleich](../../../scripts/deck-lab/sync.mjs) auch gültige Spiele aus
+   unvollständigen Blöcken. Die [Messdatenbank](../../runbooks/ai-selfplay-evidence-registry.md#automatische-deckmessung)
+   hält Partien, Zugdaten und die daraus berechneten Deckwertungen vor.
+   [Auswahl und Editor](README.md#deckleistung-in-auswahl-und-editor)
+   lesen die vorberechneten Werte.
+
+**Was bedeutet `verified`?** Die Messung erfüllt die Anforderungen ihres
+Zwecks. Bei `selfplay` kann die [Replaystichprobe](../ai/simulation-test-matrix.md#automatische-replayprüfung)
+ein reguläres Ergebnis ohne ausgeführtes Replay zulassen. Bei `reference`
+und `diagnostic` ist die Replaybestätigung erforderlich. Diagnosen bleiben
+außerhalb der Wertung. Für den [privaten Linux-Export](../../runbooks/deck-lab.md#automatischer-abgleich)
+kommen nur dafür ausgewählte, replaybestätigte Standarddeckpartien infrage.
+Eine lokale Wertung ist noch keine Auslieferung.
+
+## Betrieb und Fehlerbehebung
+
+Die [tägliche Betreuung](../../runbooks/deck-lab.md#tägliche-laborbetreuung)
+prüft Rückgaben, schließt offene Fehlstarts und gleicht die Wertung ab.
+Sie plant rund **48 Stunden ausführbaren Vorrat** und betreut zusätzlich
+die [gemischten Engine-Tests](../../runbooks/deck-lab.md#täglich-1000-engine-zufallspartien-mit-gemischten-decks).
+Der Dispatcher arbeitet die freigegebenen Serien ab. Er erzeugt keinen Nachschub.
+
+Ein Fall ist für die Betreuung erledigt, wenn der Fix fachlich geprüft
+und integriert ist, das noch offene Original mit denselben Eingaben
+regulär endet, das Replay stimmt und die fehlende Messung genau einmal
+zugeordnet ist. Ein separates Nachspiel kann das Original bereits abdecken,
+obwohl dessen alter Auftrag weiterhin `review` meldet. Deshalb vor
+jeder Wiederholung über alle Builds und Nachläufe nach der ursprünglichen
+Match-ID suchen. **Erfolgreiche Partien bleiben erhalten.** Fehlen nur
+Zugdaten, zuerst vorhandene Belege suchen. Für gesperrte Altfälle gelten
+die [Grenzen der Einzelnachspiele](../../runbooks/deck-lab.md#fehlerkorrektur-durch-dot-und-gezielte-nachspiele).
+
+Für den Betrieb liegen aktuelle Berichte und Nachweise lokal unter
+`docs/Berichte/Decklabor/`. Tagesberichte belegen einen bestimmten
+Messzeitpunkt. Für die nächste Entscheidung zählen der aktuelle Auftrag,
+seine Versuche, die zentrale Wertung und die letzte bestätigte Rückgabe.
+Die [Laborprüfungen](../../../scripts/deck-lab/lab.test.mjs) decken unter
+anderem feste Starts, Wiederanlauf, Fehlertrennung, Replay und die
+einmalige Übernahme ab.
 
 ## Was während eines Laufs gleich bleibt
 
@@ -16,8 +92,9 @@ enthält den aufgelösten Plan, den ausführbaren Simulator und eine eigene
 SQLite-Datei. Damit kann sich der Hauptcheckout während eines Laufs ändern.
 Sobald ein erster Spielversuch vorliegt, bleibt dieser Stand auch bei Pause,
 Wiederaufnahme, weiteren Etappen und gezielten Wiederholungen gebunden.
-Die Übernahme einer neueren KI oder Engine in einen bereits begonnenen Lauf
-erfordert einen getrennten Auftrag.
+Bei einem freigegebenen Wechsel die laufende Partie zu Ende spielen lassen und
+die Restfälle gemäß [Wechselverfahren](../../runbooks/deck-lab.md#main-prüfung-vor-dem-serienstart)
+getrennt behandeln. Der ursprüngliche Simulator bleibt erhalten.
 
 ## Main-Prüfung vor dem Serienstart
 
@@ -47,9 +124,13 @@ einen inzwischen ersetzten Indexstand scheitert mit `lab_job_changed`.
 Schmutzige Laufzeitquellen, ein Main-Wechsel während der Vorbereitung,
 abweichende Eingaben oder eine fehlgeschlagene Veröffentlichung erlauben
 keinen Start mit dem alten Paket. Der betroffene Auftrag wird mit einer
-Diagnose gesperrt; andere ausführbare Aufträge bleiben unabhängig.
+Diagnose gesperrt. Andere ausführbare Aufträge bleiben unabhängig.
 Laufende und bereits begonnene Serien sowie alle erfolgreichen Partien
 werden durch die Startprüfung unverändert erhalten.
+
+Die [Tests der Startprüfung](../../../scripts/deck-lab/start-current.test.mjs)
+decken auch gleichzeitige Steuerbefehle, geänderte Decks und einen
+Commitwechsel während der Vorbereitung ab.
 
 ## Referenzfeld 01
 
@@ -62,34 +143,21 @@ werden durch die Startprüfung unverändert erhalten.
 | 5 | TRQ 21 – HQ Attack / Bit Denial – Frisco Del Rosario 1.0.0 | Salazar Toll Road 1.3.0 |
 | 6 | TRQ 23 – Ice Destruction – Christopher Fitzgerald 1.0.0 | Shadoe Tag & Bag 1.1.0 |
 
-Das [Referenzfeld](../../../scripts/deck-lab/referenz-01.json) bindet jede Liste
-an ID, Version und Listenhash. Jeder Runner spielt gegen jeden Konzern.
-Die vierzig geplanten Blöcke sind in Etappen von zehn, weiteren zehn und
-abschließend zwanzig Blöcken aufgeteilt. Die erste Etappe endet nach 360
-Fällen. Jede Erweiterung wird gesondert gestartet. Die Eignung der Listen
-als Referenzgegner ist anhand der tatsächlichen Spielverläufe zu prüfen.
+Das [Referenzfeld](../../../scripts/deck-lab/referenz-01.json) bindet jede
+Liste an ID, Version und Listenhash. Der [Beispielplan](../../../scripts/deck-lab/reference.json)
+veranschaulicht die Etappen. Die geplante Gesamtzahl und die vorhandene
+Messreihe sind leicht zu verwechseln.
 
-## Ausführung und Nachweis
+| Bestand | Zusammensetzung | Verwendung |
+| --- | --- | --- |
+| Beispielplan für Feld 01 | 6 × 6 Paarungen, kumulativ 10, 20 oder 40 Blöcke mit 360, 720 oder 1.440 Spielen | Planungsbeispiel. Die letzte Zahl beschreibt die mögliche Endstufe dieses einen Felds. |
+| [Erste Teilanalyse](deck-performance.md#was-referenzfeld-01-über-die-fünf-kennzahlen-zeigt) | 355 gültige Partien in den ersten 360 Versuchen, davon 216 in sechs vollständigen Blöcken | Historischer Vergleich mit gleicher Besetzung. Die 216 Spiele sind in der Gesamtmatrix enthalten. |
+| [Vollständige Referenzmatrix](deck-performance.md#auswertung-der-vollständigen-referenzmatrix) | 12 × 12 Paarungen aus vier Teilfeldern mit je zehn Spielen pro Paarung | 1.440 eindeutige reguläre Partien einschließlich elf erfolgreicher Nachspiele. Vollständig erhalten und nicht erneut spielen. |
 
-- Die [Warteschlange](../../../scripts/deck-lab/dispatch.mjs) verwendet eine
-  eigene SQLite-Sperre für die Vergabe. Ein separater Worker spielt jeweils
-  eine Partie. Die Rules Engine entscheidet über die Legalität der Aktionen.
-- Der Simulator übergibt die Messung über seinen Callback. Die
-  [Auftragsspeicherung](../../../scripts/deck-lab/store.mjs) prüft
-  Deckbindung, Replay-Bestätigung, Punkte, Sieger und Endhash. Sie bestätigt
-  Messung und Fallstatus gemeinsam. Nach einem Prozessabbruch bleibt der
-  Versuch sichtbar. Ein unbestätigter Fall beginnt mit denselben Startwerten.
-- Bei einzelnen Spielfehlern laufen die übrigen Fälle und Folgeaufträge weiter.
-  Bei der Abholung überprüft das Labor noch offene Spielfehler am gebundenen
-  Stand. Die Gegenprobe erhält keine Wertung. Bei Fehlern der Messintegrität
-  oder Speicherung hält der betroffene Auftrag an.
-- Der [Bericht](../../../scripts/deck-lab/report.mjs) trennt vollständige
-  Blöcke von allen gültigen Beobachtungen. Nach Abschluss der Etappe nimmt
-  der [Abgleich](../../../scripts/deck-lab/sync.mjs) alle geprüften Partien
-  in die lokale Wertung auf, auch aus Blöcken mit einzelnen Fehlversuchen.
-  Das nächste private Linux-Paket erhält die geprüften Standarddeckmessungen
-  über den [Referenzexport](../../runbooks/deck-lab.md#automatischer-abgleich).
-  Für einen ausgewogenen Quervergleich weiterhin ganze Blöcke auswählen.
+Die Matrix gilt für Revised Constructed und mehrere Builds. Sie zeigt,
+wie stark einzelne Gegner die Kennzahlen beeinflussen können. Die Auswahl
+von vier Kerngegnern und zwei zusätzlichen Belastungsgegnern je Seite ist
+ein Vorschlag. Die bestehenden Pläne bleiben bis zur Entscheidung gültig.
 
 ## Stillstände und Diagnose
 
@@ -125,22 +193,39 @@ den Aktionsindex und das Ergebnis der fachlichen Prüfung auch nach einer
 freigegebenen Bereinigung der umfangreichen Rohdaten. Ein lokaler Entwurf
 für Dot gehört zum Fallbericht. Er startet keine Übertragung.
 
-### Einordnung der ersten Nachspiele
+## Geprüfter Fall aus Serie 43
 
-In Referenzfeld 01 enthielten 34 von 355 gültigen Partien mindestens
-acht vollständige eigene Züge in Folge ohne erfassten Fortschritt. Neun
-erreichten zwölf Züge. Das umfasst auch die gültigen Partien der
-unvollständigen Blöcke und dient der Fehlersuche. Für den ausgewogenen
-Gegnervergleich bleiben die sechs vollständigen Blöcke maßgeblich.
+Die Partie `b9-r5-c4` zwischen Restwert-Express und TRQ 18 – B-Veil, Inc.
+erreichte bei 5 zu 2 für den Runner das Limit von 2.000 Aktionen.
+Die Auswertung der damaligen Angebote ergab drei unterschiedliche
+Planungsprobleme. Die Korrekturen sind seit Build 13834 (`2bc4dafeaf`)
+lokal integriert. Der Planungsvertrag regelt den [Wert der Markierung](../ai/planning-architecture.md#163-marginaler-nutzen),
+die [Zentralangriffe](../ai/planning-architecture.md#21-runner-owner) und
+die [Bewertung der Werkstattwahl](../ai/planning-architecture.md#22-corp-owner).
 
-Bei TRQ 10 gegen TRQ 21 (`b10-r5-c4`) und gegen Risk Rig (`b5-r2-c4`)
-dauerten die Pausen 17 und 16 eigene Züge. Bei allen 45 bzw. 41 Entscheidungen
-für einen Credit bot die Engine auch eine Installation an. Beide Partien
-gingen verloren. Der Befund begründet eine Prüfung der Planung bei
-ausreichendem Guthaben. Ob eine bestimmte Installation sinnvoll war,
-muss anhand der damaligen Hand, der Ziele und der Bewertung geklärt werden.
+| Problem | Geprüfte Änderung und Grenze |
+| --- | --- |
+| Der Runner verwarf nach Kavitation eine sinnvolle Fortsetzung, weil der Plan denselben Zugriff doppelt bewertete. | [Nach dem Markieren neu entscheiden](../../../packages/ai/src/runner/run-window/post-pass-counter-continuation.native.test.ts). Im Nachspiel lief der Runner nach allen zehn Einsätzen weiter. Bei tödlicher Gefahr blieb der Abbruch in der Gegenprobe möglich. |
+| Eine offene Werkstattwahl verhinderte bei der Korp die Bewertung geschützter Agenda-Einbauten. | [Beide öffentlichen Antworten prüfen](../../../packages/ai/src/corp/score/agenda-workshop-window.native.test.ts). Oldboy und Maestro H dürfen übereinstimmende Schutzfolgen nutzen. Bei Abweichungen bleibt der Schutz ungeklärt. Die Wahl trat nur in den gezielten Prüfstellungen auf, nicht im Nachspiel. |
+| Trotz ausreichender Mittel fielen HQ und F&E früh aus dem Vergleich. | [Finanzierbare erste Zentralangriffe prüfen](../../../packages/ai/src/runner/central-pressure/paid-known-central.native.test.ts). Im gespeicherten Zustand V1000 mit 47 Credits, fünf Agendapunkten und einem Klick wählte der Runner jetzt HQ statt eines Credits. Diese isolierte Entscheidung wurde nicht ausgeführt. |
 
-Als Gegenprobe gewann Krashkurs in `b5-r4-c2` nach einer zwölf Züge
-langen Pause durch den leeren Konzernstapel. Bei der Beurteilung einer
-Pause deshalb auch den möglichen alternativen Siegweg prüfen. Die
-Fallberichte stehen lokal unter `docs/Berichte/Decklabor/referenz-01-normal/Diagnosen/`.
+Alle 28 ausgewählten Tests bestanden. Der offene Originalfall endete
+im Nachspiel nach 856 Aktionen mit 7 zu 5 für den Runner. Replay und
+Endzustand stimmten überein. Die Wertung enthält die Match-ID genau einmal.
+Das belegt den Abschluss dieses Falls. Die Wirkung auf andere Deckpaare
+oder die allgemeine Spielstärke bleibt offen. Der lokale Nachweis liegt
+unter `docs/Berichte/Decklabor/Betreuung/2026-12-29/Lokal-1041/Bericht.md`.
+
+## Nächste Schritte
+
+- Im laufenden Betrieb zuerst bestätigte, noch fehlende Messungen von
+  echten Fehlstarts unterscheiden. Bewusst pausierte Serien und
+  Nachspielsperren erhalten. Der [Status](../../codex/CODEX_STATUS.md#operations-and-open-cases)
+  nennt die noch zu prüfenden Bestände.
+- Für den Deckvergleich die [Gegnerauswahl und Messlücken](deck-performance.md#offene-arbeit-nach-priorität)
+  klären. Insbesondere fehlen in der Matrix 56 Zuordnungen von
+  Runner-Einnahmen. Vorhandene Messbelege dafür getrennt auswerten.
+- Für die KI-Qualität [stockende Verläufe](deck-performance.md#spielpausen-im-labor-untersuchen)
+  mit ähnlichen, unauffälligen Partien vergleichen. Bei abweichenden
+  Entscheidungen zuerst prüfen, ob sich bereits die legalen Angebote
+  geändert haben. Die Wirkung auf ganze Partien gesondert beurteilen.

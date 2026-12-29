@@ -522,10 +522,11 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl.
    Liquiditätsaktion einen wirtschaftlichen Aufbau ohne nachgewiesenen
    Allocation-/Auszahlungsweg vorziehen. Der eigentliche Sicherheits- und
    Bindungsvertrag bleibt wirksam; unbekannte Folgen bleiben separat sichtbar.
-4. Steht am letzten Klick der Einbau einer bestimmten HQ-Agenda zur Wahl,
-   tragen Einbau, Geld und ICE dieselbe Entwicklungsreserve. Ein Wechsel zum
-   Einbau verlangt den bestätigten Schutz des konkreten Forts. Bei mehreren
-   verschiedenen Einbauprojekten bleibt dieser Vergleich offen.
+4. Beim [Einbau am letzten Klick](#einbau-am-letzten-klick) tragen Einbau,
+   Geld und ICE für dieselbe Agenda dieselbe Entwicklungsreserve. Für
+   mehrere Projekte prüft H Kosten, Frist und Schutz je Karte und Ort.
+   Für einen ungeschützten Einbau gelten die zusätzlichen Bedingungen von
+   `contestedInstall`. Eine ungeklärte Zuordnung bleibt offen.
 5. Der erste Schritt darf sich nur bei einem Vorsprung gegenüber der
    bisherigen Wahl und einer eindeutigen Bindung ändern. Beim
    [Zentralenschutz](#verteidigung-der-zentralen-und-früher-fortbau)
@@ -562,9 +563,10 @@ Mit `hqHold: true` und explizitem `developmentDiscount` berücksichtigt
 der [HQ-Vergleich](corp-decision-diagnostics.md#agenda-in-hq-halten)
 dieselbe Agenda aus der Anfangshand auch auf Wegen, die sie behalten.
 Ein regulärer Einbau für einen Klick ohne Creditkosten muss in einem
-zugelassenen Weg tatsächlich vorkommen. Unterschiedliche angebotene
-Agenden oder eine fehlende Zuordnung lassen die Rechnung offen. Die
-Kartenbindung und die projizierten Runner-Fenster bleiben lokal in der
+zugelassenen Weg tatsächlich vorkommen. Bei mehreren Agenden vergleicht H
+[Einbau und Halten je Kopie](#entwickeln-vor-dem-nächsten-runnerzug).
+Die Rechnung bleibt bei fehlender Zuordnung offen. Die Kartenbindung
+und die projizierten Runner-Fenster bleiben lokal in der
 Vorschau. Zum Bewerter gelangen nur Messwerte. Für den zeitlichen Vergleich
 kostet die gehaltene Agenda noch einen Einbauklick. Der bedingte Zugriff
 auf genau diese Karte mindert nur ihren Entwicklungswert. Die bisherige
@@ -3536,7 +3538,7 @@ mögliche Wiederauffüllung über ein exakt angebotenes Grundgeld nach
 Abzügen. Gebundene Einbau- und Wertungsfolgen behalten ihren eigenen
 Budgetnachweis. Nach jeder Aktion gilt die neue Stellung. Die
 Wiederauffüllung ist eine erreichbare Option und keine Vorhersage des
-nächsten Zuges. Die [Entwicklungsfälle](meister-einbauzeitpunkt.md#finanzierung-nach-der-korrektur)
+nächsten Zuges. Die [Entwicklungsfälle](projekt-meister.md#finanzierung-nach-der-korrektur)
 trennen die Einzelentscheidung vom vollständigen Spiel.
 
 ### Gemeinsames Budget für zwei Zentralen
