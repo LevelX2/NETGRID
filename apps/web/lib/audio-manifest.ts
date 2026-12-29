@@ -1,9 +1,11 @@
-const actionClip = (names: [string, ...string[]], cooldownMs = 65) => ({
+import { gainFromDb } from "./audio-mix";
+
+const actionClip = (names: [string, ...string[]], cooldownMs = 65, db = 0) => ({
   files: names.map((name) => `/audio/netgrid/actions/${name}.wav`) as [
     string,
     ...string[],
   ],
-  gain: 1,
+  gain: gainFromDb(db),
   cooldownMs,
   preload: true,
   category: "action" as const,
@@ -17,7 +19,7 @@ const ACTION_CLIPS = {
   advance: actionClip(["advance"], 0),
   rez_card: actionClip(["rez"]),
   pump: actionClip(["pump"], 0),
-  break_subroutine: actionClip(["break", "break2"], 0),
+  break_subroutine: actionClip(["break", "break2"], 0, -1.5),
   jack_out: actionClip(["exit"]),
   remove_tag: actionClip(["clean"]),
   trash: actionClip(["trash2"]),
@@ -25,11 +27,11 @@ const ACTION_CLIPS = {
   ability: actionClip(["ability"]),
   repair: actionClip(["repair"]),
   credit_loss: actionClip(["loss"]),
-  shield: actionClip(["shield"]),
-  run_stopped: actionClip(["stop"]),
+  shield: actionClip(["shield"], 65, -0.75),
+  run_stopped: actionClip(["stop"], 65, -4),
   run_success: actionClip(["success"]),
   trace: actionClip(["trace"]),
-  trace_lock: actionClip(["lock"]),
+  trace_lock: actionClip(["lock"], 65, -0.5),
   trace_escape: actionClip(["escape"]),
   purge: actionClip(["purge"]),
 };
@@ -120,7 +122,7 @@ const ROOT = "/audio/netgrid";
 export const PREMIUM_AUDIO_MANIFEST = {
   "match-start": {
     files: [`${ROOT}/match/match-start.wav`],
-    gain: 1,
+    gain: gainFromDb(-1),
     cooldownMs: 2200,
     preload: true,
     category: "match",
@@ -141,14 +143,14 @@ export const PREMIUM_AUDIO_MANIFEST = {
   },
   "run-start": {
     files: [`${ROOT}/run/run-start.wav`],
-    gain: 1,
+    gain: gainFromDb(-3),
     cooldownMs: 300,
     preload: true,
     category: "run",
   },
   "ice-rez": {
     files: [`${ROOT}/security/ice-rez.wav`],
-    gain: 1,
+    gain: gainFromDb(-3.5),
     cooldownMs: 220,
     preload: true,
     category: "security",
@@ -169,14 +171,14 @@ export const PREMIUM_AUDIO_MANIFEST = {
   },
   "agenda-runner": {
     files: [`${ROOT}/agenda/agenda-stolen-descent.wav`],
-    gain: 1,
+    gain: gainFromDb(-4.5),
     cooldownMs: 700,
     preload: true,
     category: "agenda",
   },
   "agenda-corp": {
     files: [`${ROOT}/agenda/agenda-corp.wav`],
-    gain: 1,
+    gain: gainFromDb(-1.5),
     cooldownMs: 700,
     preload: true,
     category: "agenda",
@@ -197,28 +199,28 @@ export const PREMIUM_AUDIO_MANIFEST = {
   },
   "damage-core": {
     files: [`${ROOT}/damage/damage-core.wav`, `${ROOT}/damage/damage-core2.wav`],
-    gain: 1,
+    gain: gainFromDb(-0.75),
     cooldownMs: 140,
     preload: true,
     category: "damage",
   },
   flatline: {
     files: [`${ROOT}/damage/flatline.wav`],
-    gain: 1,
+    gain: gainFromDb(-1),
     cooldownMs: 1400,
     preload: true,
     category: "damage",
   },
   "game-won": {
     files: [`${ROOT}/results/game-won-fanfare.wav`],
-    gain: 1,
+    gain: gainFromDb(-1.75),
     cooldownMs: 3600,
     preload: true,
     category: "result",
   },
   "game-lost": {
     files: [`${ROOT}/results/game-lost.wav`],
-    gain: 1,
+    gain: gainFromDb(-0.5),
     cooldownMs: 2500,
     preload: true,
     category: "result",

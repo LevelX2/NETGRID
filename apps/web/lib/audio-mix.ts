@@ -6,6 +6,7 @@ export const AUDIO_GROUPS = [
 ] as const;
 export type AudioGroup = (typeof AUDIO_GROUPS)[number];
 export type AudioMix = Record<AudioGroup, number>;
+export const gainFromDb = (db: number) => 10 ** (db / 20);
 export const DEFAULT_AUDIO_MIX: AudioMix = {
   actions: 1,
   warnings: 1,
@@ -81,4 +82,26 @@ export function audioOutput(context: AudioContext, key: string): AudioNode {
   bus.connect(context.destination);
   buses.set(group, bus);
   return bus;
+}
+
+// Keep the join envelope upstream of the live slider and background mute.
+// The loop may still be decoding when the host hears the first call.
+let menuBed: GainNode | undefined;
+const MENU_LEVEL = gainFromDb(-3);
+
+export function menuMusicInput(context: AudioContext): GainNode {
+  if (menuBed?.context === context) return menuBed;
+  menuBed = context.createGain();
+  menuBed.gain.setValueAtTime(MENU_LEVEL, context.currentTime);
+  menuBed.connect(audioOutput(context, "menu-music"));
+  return menuBed;
+}
+
+export function lowerMenuForJoin(context: AudioContext): void {
+  if (!levels.music || !levels.menuMusic) return;
+  const { gain } = menuMusicInput(context);
+  const now = context.currentTime;
+  gain.cancelScheduledValues(now);
+  gain.setTargetAtTime(MENU_LEVEL * gainFromDb(-9), now, 0.012);
+  gain.setTargetAtTime(MENU_LEVEL, now + 1.25, 0.16);
 }

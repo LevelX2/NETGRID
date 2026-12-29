@@ -3,11 +3,16 @@ import {
   actionCueGap,
   type PremiumAudioCueKey,
 } from "./audio-manifest";
+import { audioGroup, gainFromDb } from "./audio-mix";
 
 const MAX_MASTER_VOLUME = 0.8;
 const MAX_ACTIVE_SOURCES = 8;
 const HIT_INTERVAL = 0.14;
 const DRAW_INTERVAL = 0.084;
+const BURST_INTERVAL = 0.32;
+const BURST_LEVELS = [1, gainFromDb(-1.5), gainFromDb(-3), gainFromDb(-4.5)];
+const TAIL_LEVEL = gainFromDb(-10);
+const ROUTINE_CUES = new Set<PremiumAudioCueKey>(["credit", "draw", "advance", "access"]);
 const DAMAGE_CUES = new Set<PremiumAudioCueKey>([
   "damage-net",
   "damage-meat",
@@ -20,6 +25,15 @@ type ActiveSource = {
   ordered: boolean;
   start: number;
   end: number;
+};
+
+type OrderedImpulse = {
+  cue: PremiumAudioCueKey;
+  start: number;
+  end: number;
+  gain: AudioParam;
+  level: number;
+  step: number;
 };
 
 export type AudioAssetEngineDependencies = {
@@ -56,6 +70,7 @@ export class AudioAssetEngine {
   private readonly fetchAsset: typeof fetch;
   private readonly now: () => number;
   private pumpStep = 0;
+  private lastOrdered: OrderedImpulse | undefined;
   private timeline = { ready: Promise.resolve(), next: 0 };
 
   constructor(private readonly dependencies: AudioAssetEngineDependencies) {
@@ -148,6 +163,21 @@ export class AudioAssetEngine {
     // a full gap after its last card for the next action or payout.
     const interval = damage ? HIT_INTERVAL : DRAW_INTERVAL;
     if (gap !== undefined) timeline.next = start + (count - 1) * interval + gap;
+    // Measure separate actions on the playback clock. A hand of cards is
+    // one gesture even when the network delivers the entire turn at once.
+    const previous = gap !== undefined ? this.lastOrdered : undefined;
+    const burst = previous?.cue === cue && ROUTINE_CUES.has(cue) && start <= previous.start + BURST_INTERVAL
+      ? Math.min(previous.step + 1, BURST_LEVELS.length - 1)
+      : 0;
+    if (previous && previous.end > start) {
+      const { category } = PREMIUM_AUDIO_MANIFEST[previous.cue];
+      if (
+        previous.cue === "run-start" || previous.cue === "ice-rez" ||
+        (definition.category === "result" && (category === "agenda" || previous.cue === "flatline"))
+      ) {
+        previous.gain.setTargetAtTime(previous.level * TAIL_LEVEL, start, 0.028);
+      }
+    }
     buffers.forEach((buffer, index) => {
       const level =
         cue === "draw"
@@ -155,21 +185,25 @@ export class AudioAssetEngine {
           : damage
             ? Math.pow(0.84, index)
             : 1 - step * 0.125;
-      this.startBuffer(
+      const at = start + index * interval;
+      const voice = this.startBuffer(
         context,
         cue,
         buffer,
-        safeVolume * definition.gain * level,
-        start + index * interval,
+        safeVolume * definition.gain * level * BURST_LEVELS[burst]!,
+        at,
         1 + step * 0.045,
         gap !== undefined,
       );
+      if (gap !== undefined)
+        this.lastOrdered = { cue, start: at, step: burst, ...voice };
     });
     return true;
   }
 
   resetTimeline(): void {
     this.timeline = { ready: Promise.resolve(), next: 0 };
+    this.lastOrdered = undefined;
     for (const active of [...this.activeSources]) {
       if (active.ordered && active.end > 0) {
         active.source.stop();
@@ -222,14 +256,15 @@ export class AudioAssetEngine {
     start: number,
     rate: number,
     ordered: boolean,
-  ): void {
+  ) {
     const end = start + buffer.duration / rate;
     this.makeRoom(start, end);
     const source = context.createBufferSource();
     const gain = context.createGain();
     source.buffer = buffer;
     if (rate !== 1) source.playbackRate.setValueAtTime(rate, start);
-    gain.gain.setValueAtTime(Math.max(0.0001, Math.min(0.8, gainValue)), start);
+    const level = Math.max(0.0001, Math.min(MAX_MASTER_VOLUME, gainValue));
+    gain.gain.setValueAtTime(level, start);
     source.connect(gain);
     gain.connect(
       this.dependencies.output?.(context, cue) ?? context.destination,
@@ -243,6 +278,7 @@ export class AudioAssetEngine {
       gain.disconnect();
     };
     source.start(start);
+    return { end, gain: gain.gain, level };
   }
 
   private makeRoom(start: number, end: number): void {
@@ -255,7 +291,12 @@ export class AudioAssetEngine {
     for (const at of new Set(times)) {
       const playing = overlap.filter(s => s.start <= at && s.end > at);
       if (playing.length < MAX_ACTIVE_SOURCES) continue;
-      const victim = playing.find(s => s.cue === "pump" || s.cue === "draw") ?? playing[0]!;
+      const victim =
+        playing.find(s => s.cue === "pump" || s.cue === "draw") ??
+        playing.find(s => !s.ordered) ??
+        playing.find(s => audioGroup(s.cue) === "actions") ??
+        playing.find(s => PREMIUM_AUDIO_MANIFEST[s.cue].category !== "result") ??
+        playing[0]!;
       victim.source.stop(at);
       victim.end = at;
     }

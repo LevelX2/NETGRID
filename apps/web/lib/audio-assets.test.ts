@@ -92,6 +92,79 @@ describe("premium audio manifest", () => {
 });
 
 describe("AudioAssetEngine", () => {
+  it.each(["credit", "draw", "advance", "access"] as const)(
+    "softens a dense %s burst by playback time and leaves previews independent", async cue => {
+      const context = new FakeAudioContext();
+      const engine = new AudioAssetEngine({
+        context: () => context as unknown as AudioContext,
+        fetchAsset: async () => audioResponse(), now: () => 0,
+      });
+      await Promise.all(Array.from({ length: 5 }, () => engine.play(cue, 1)));
+      await engine.play(cue, 1, { preview: true });
+      context.currentTime = 6;
+      await engine.play(cue, 1);
+      await engine.play("ability", 1);
+      await engine.play(cue, 1);
+      engine.resetTimeline();
+      await engine.play(cue, 1);
+      const levels = context.gains.map(node => node.gain.value);
+      expect(levels[0]).toBeCloseTo(0.8);
+      for (const [i, db] of [0, -1.5, -3, -4.5, -4.5, 0, 0].entries())
+        expect(levels[i]).toBeCloseTo(levels[0]! * 10 ** (db / 20), 5);
+      expect(levels.slice(-2)).toEqual([levels[0], levels[0]]);
+    },
+  );
+
+  it("counts a fan as one draw and measures the next draw from the last card", async () => {
+    const context = new FakeAudioContext();
+    const engine = new AudioAssetEngine({
+      context: () => context as unknown as AudioContext, fetchAsset: async () => audioResponse(),
+    });
+    await engine.play("draw", 1, { intensity: 5 });
+    context.currentTime = context.sources[4]!.startedAt! + 0.32;
+    await engine.play("draw", 1);
+    context.currentTime += 0.321;
+    await engine.play("draw", 1);
+    const levels = context.gains.map(node => node.gain.value);
+    expect(levels[4]).toBeCloseTo(0.8 * 0.65, 5);
+    expect(levels[5]).toBeCloseTo(0.8 * 10 ** (-1.5 / 20), 5);
+    expect(levels[6]).toBe(levels[0]);
+  });
+
+  it("reduces only the overlapping run and agenda tails at the next scheduled onset", async () => {
+    const context = new FakeAudioContext();
+    const engine = new AudioAssetEngine({
+      context: () => context as unknown as AudioContext, fetchAsset: async () => audioResponse(),
+    });
+    const cues = ["run-start", "ice-rez", "pump", "access", "agenda-runner", "game-won"] as const;
+    await Promise.all(cues.map(cue => engine.play(cue, 1)));
+    const targets = context.gains.map(({ gain }) => gain.setTargetAtTime.mock.calls);
+    expect(targets.map(calls => calls.length)).toEqual([1, 1, 0, 0, 1, 0]);
+    for (const i of [0, 1, 4]) {
+      const [target, start, timeConstant] = targets[i]![0]!;
+      expect(start).toBe(context.sources[i + 1]!.startedAt);
+      expect(target / context.gains[i]!.gain.value).toBeCloseTo(10 ** (-10 / 20), 5);
+      expect(timeConstant).toBeGreaterThan(0);
+    }
+    context.currentTime = 10;
+    await engine.play("agenda-corp", 1);
+    await engine.play("game-lost", 1, { preview: true });
+    context.currentTime = 13;
+    await engine.play("game-lost", 1);
+    expect(context.gains[6]!.gain.setTargetAtTime).not.toHaveBeenCalled();
+  });
+
+  it("protects the ordered warning and result when a preview fills the last voice", async () => {
+    const context = new FakeAudioContext();
+    const engine = new AudioAssetEngine({
+      context: () => context as unknown as AudioContext, fetchAsset: async () => audioResponse(),
+    });
+    await engine.play("flatline", 1);
+    await engine.play("game-lost", 1);
+    for (let i = 0; i < 7; i++) await engine.play("credit", 1, { preview: true });
+    expect(context.sources.filter(s => s.stopped)).toEqual([context.sources[2]]);
+  });
+
   it("keeps the opening, both handovers and the mandatory draw ordered on a cold start", async () => {
     const context = new FakeAudioContext();
     let release!: (response: Response) => void;
@@ -321,6 +394,10 @@ describe("AudioAssetEngine", () => {
     await Promise.all([engine.play("flatline", 1), engine.play("game-lost", 1)]);
     expect(context.sources.map(s => s.stopped)).toEqual([true, true, true, false, false]);
     expect(starts(context).slice(-2)).toEqual([4000, 4550]);
+    const flatline = context.gains[3]!.gain;
+    expect(flatline.setTargetAtTime).toHaveBeenCalledWith(
+      flatline.value * 10 ** (-10 / 20), context.sources[4]!.startedAt, 0.028,
+    );
     engine.resetTimeline();
     await engine.play("game-lost", 1);
     expect(context.sources.at(-1)?.startedAt).toBe(4);
@@ -482,6 +559,7 @@ function audioResponse(ok = true): Response {
 
 class FakeAudioParam {
   value = 1;
+  setTargetAtTime = vi.fn<(value: number, time: number, constant: number) => void>();
   setValueAtTime(value: number) {
     this.value = value;
   }

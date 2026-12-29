@@ -3,6 +3,8 @@ import {
   audioGroup,
   audioOutput,
   DEFAULT_AUDIO_MIX,
+  lowerMenuForJoin,
+  menuMusicInput,
   readAudioMix,
   setAudioMix,
 } from "./audio-mix";
@@ -92,6 +94,38 @@ describe("live audio mix", () => {
     setAudioMix(levels, false);
     for (const bus of [actions, warnings, music, menu])
       expect(bus.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 3, 0.008);
+    setAudioMix(DEFAULT_AUDIO_MIX, true);
+  });
+
+  it("keeps the join envelope separate from the music sliders, including mute", () => {
+    const context = {
+      currentTime: 9,
+      destination: {},
+      createGain: () => ({
+        context,
+        connect: vi.fn(),
+        gain: {
+          setValueAtTime: vi.fn(), setTargetAtTime: vi.fn(), cancelScheduledValues: vi.fn(),
+        },
+      }),
+    } as unknown as AudioContext;
+    const bed = menuMusicInput(context);
+    const bus = audioOutput(context, "menu-music") as GainNode;
+    expect(bed.connect).toHaveBeenCalledWith(bus);
+    expect(bus.connect).toHaveBeenCalledWith(context.destination);
+    for (const group of ["music", "menuMusic"]) {
+      setAudioMix({ ...DEFAULT_AUDIO_MIX, [group]: 0 }, true);
+      lowerMenuForJoin(context);
+    }
+    setAudioMix(DEFAULT_AUDIO_MIX, false);
+    lowerMenuForJoin(context);
+    expect(bed.gain.setTargetAtTime).not.toHaveBeenCalled();
+    setAudioMix(DEFAULT_AUDIO_MIX, true, 0.5);
+    lowerMenuForJoin(context);
+    expect(bed.gain.setTargetAtTime).toHaveBeenCalledTimes(2);
+    setAudioMix(DEFAULT_AUDIO_MIX, false);
+    expect(bus.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 9, 0.008);
+    expect(bed.gain.setTargetAtTime).toHaveBeenCalledTimes(2);
     setAudioMix(DEFAULT_AUDIO_MIX, true);
   });
 });

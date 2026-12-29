@@ -64,8 +64,14 @@ Menümusik bleibt in ausgeblendeten Tabs unabhängig von dieser Wahl stumm.
 Beim Wechsel vom Warten zur Startbereitschaft hört der Gastgeber einmal
 zwei aufsteigende Tonpaare. Der zweite Ruf endet höher und länger. Das
 Signal nutzt den Regler „Beitritt, Spielbeginn, Züge und Ergebnis“ und
-respektiert die Stummschalter.
-Ein Tabwechsel oder eine Wiederverbindung in derselben Phase bleibt stumm.
+respektiert die Stummschalter. Ein Tabwechsel oder eine Wiederverbindung
+in derselben Phase bleibt stumm.
+
+Während des hörbaren Rufs senkt sich die Menümusik kurz um 9 dB.
+Der eingestellte Wert bleibt erhalten.
+Beim Wechsel ins Spiel blendet die Musik innerhalb von 200 ms aus.
+Die [Gesamtmischung](../live-match/audio-cue-sound-matrix-2026-05-17.md#gesamtmischung)
+beschreibt die Abstimmung der Klänge vor den vier Gruppenreglern.
 
 <a id="ki-bei-spielstart"></a>
 

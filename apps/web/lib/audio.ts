@@ -2,7 +2,7 @@ import type { ApiGameResultSummary } from "@netgrid/shared";
 
 import type { ActionSoundKind } from "../app/action-cues";
 import { AudioAssetEngine, type AudioAssetPlayOptions } from "./audio-assets";
-import { audioOutput } from "./audio-mix";
+import { audioOutput, lowerMenuForJoin } from "./audio-mix";
 import {
   isActionClip,
   type ActionClip,
@@ -88,6 +88,7 @@ export function playLobbyJoined(volume: number): void {
   if (volume <= 0) return;
   const context = audioContext();
   if (!context) return;
+  lowerMenuForJoin(context);
   const start = context.currentTime;
   // Two calls with a higher, longer final note, distinct from the start jingle.
   const level = Math.min(1, volume);

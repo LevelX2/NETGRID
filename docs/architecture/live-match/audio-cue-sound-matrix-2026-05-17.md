@@ -11,7 +11,7 @@ weder Spielzustand noch Replay.
 
 | Spielmoment | Klang | Verhalten |
 | --- | --- | --- |
-| Menü und Arbeitsbereiche | `beyond-the-firewall.ogg` | 48 Sekunden in Schleife nach der ersten Eingabe. Bei sichtbarem Spielbrett, Startlogo, Audio-Labor und ausgeblendetem Tab bleibt die Musik stumm. |
+| Menü und Arbeitsbereiche | `beyond-the-firewall.ogg` | 48 Sekunden in Schleife nach der ersten Eingabe. Beim Wechsel zu Spielbrett, Startlogo oder Audio-Labor blendet die Musik aus. In ausgeblendeten Tabs bleibt sie stumm. |
 | Beitritt | `playLobbyJoined` | Zwei aufsteigende Tonpaare beim Wechsel vom Warten zur Startbereitschaft oder zum Countdown. |
 | Spielbeginn | `match-start` | Vier Töne über dem Anfang von „Beyond the Firewall“ begleiten das Startlogo. Der Akkord setzt nach 600 ms ein. |
 | Zugbeginn | `corp-turn`, `runner-turn` | Die Korp erhält einen fallenden Doppelton mit gedämpftem Anschlag, der Runner einen aufsteigenden mit heller Glasresonanz. |
@@ -154,6 +154,37 @@ Spielseite und das Ausschalten des Tons verwerfen die laufende Folge.
 Für die Vorschau in den Optionen und im Audio-Labor gelten die
 Wiederholsperren aus dem Manifest getrennt vom Live-Spiel.
 
+## Gesamtmischung
+
+Der erste Einsatz einer Aktion trägt die Information. Folgt schnell
+derselbe Klang, bleibt die Anzahl hörbar, während der Pegel sinkt.
+Für Creditgewinn, Ziehen, Ausbau und Zugriff gelten bei höchstens
+320 ms Abstand die Stufen 0, −1,5, −3 und ab dem vierten Einsatz −4,5 dB.
+Die Wiedergabe misst den Abstand zwischen den geplanten Einsätzen. Ein
+Kartenfächer zählt als eine Ziehaktion. Der Abstand zur nächsten beginnt
+bei seiner letzten Karte. Eine andere Aktion in der WAV-Folge, eine
+längere Pause oder ein Zurücksetzen der Folge beendet die Abstufung.
+Die Vorschau zählt separat und bleibt auf dem normalen Pegel.
+
+Run-Beginn und ICE-Aktivierung dürfen einzeln ausklingen. Setzt schon
+der nächste Klang der Folge ein, senkt die Wiedergabe den noch laufenden
+Ausklang weich um 10 dB ab (Zeitkonstante 28 ms). Dasselbe gilt für eine
+Agenda oder Flatline, sobald unmittelbar darauf das Ergebnis einsetzt.
+So bleibt der erste Ton der Schlussmelodie auch nach dem letzten Punkt
+hörbar. Das [Manifest](../../../apps/web/lib/audio-manifest.ts) legt
+die Grundpegel in dB relativ zu den WAV-Dateien fest. Insbesondere liegen
+Agendadiebstahl und Punkten der Korp sowie erzwungenes Run-Ende und
+Run-Erfolg jeweils nahe beieinander.
+
+Die [Menümusik](../../../apps/web/features/settings/useMenuMusic.ts)
+spielt mit −3 dB vor dem Gruppenregler. Sie blendet mit 50 ms
+Zeitkonstante ein und endet nach einer 200 ms langen Ausblendung.
+Bei hörbarem Beitrittsruf sinkt sie um weitere 9 dB (Zeitkonstante
+12 ms). Nach 1,25 Sekunden beginnt die Rückkehr zum Grundpegel
+(Zeitkonstante 160 ms). Diese Änderung liegt vor den Reglern. Ein
+stummer Ruf senkt die Musik nicht ab. Die Rückkehr hebt keine
+Stummschaltung auf.
+
 ## Wiedergabe und Einstellungen
 
 - [Aktionszuordnung](../../../apps/web/app/action-cues.ts) und
@@ -178,9 +209,12 @@ Wiederholsperren aus dem Manifest getrennt vom Live-Spiel.
   100 Prozent, die Menümusik mit 40 Prozent. Die Regler wirken auch auf
   laufende Töne. Die lokale Speicherung verwendet `netgrid-s01-audio`.
   Der Pegelfaktor je WAV-Quelle ist auf 0,8 begrenzt. Für die Summe
-  gilt diese Grenze nicht. Bei mehr als acht gleichzeitig klingenden
-  WAV-Quellen weicht zuerst eine Verstärkung oder ein Ziehgeräusch,
-  andernfalls die zuerst eingeplante, zu diesem Zeitpunkt hörbare Quelle.
+  gilt diese Grenze nicht. Sind beim Einsatz bereits acht WAV-Quellen
+  gleichzeitig aktiv, weichen zuerst Verstärkung oder Ziehgeräusch,
+  danach Vorschau, übrige Spielaktionen und dann andere Klänge ohne
+  Ergebnis. Die Schlussmelodie hat die höchste Priorität. Innerhalb
+  jeder Stufe weicht die zuerst eingeplante, zu diesem Zeitpunkt
+  klingende Quelle.
 - Das [Manifest](../../../apps/web/lib/audio-manifest.ts) führt Dateien,
   Faktoren und Mindestabstände. Das [Audio-Labor](../../../apps/web/app/audio-lab.tsx)
   ist über `?audioLab=1` erreichbar. Der Testmodus für synthetische
@@ -203,6 +237,14 @@ Wiederholsperren aus dem Manifest getrennt vom Live-Spiel.
   die Dateien. Die Erkennbarkeit auf kleinen Lautsprechern ist offen.
 
 ## Hörprüfung
+
+In einem lauten Abschnitt der Menümusik den Beitrittsruf auslösen.
+Bei stummem Ruf muss die Musik gleichmäßig weiterlaufen. Beim Wechsel
+zum Startlogo auf einen weichen Übergang achten. Für den Pegelvergleich
+zuerst die gesamte Hörfolge beider Fassungen auf dieselbe integrierte
+Lautheit bringen. Einzelne Signale behalten ihre Pegelverhältnisse.
+Die Spitzen der unbearbeiteten Summe zusätzlich bei voller
+Gesamtlautstärke und unveränderten Gruppenreglern messen.
 
 Beim ersten Start das Logo, den Abschluss der Starthandwahl und das
 Pflichtziehen getrennt abhören. Beim Wechsel zur Korp darf das
