@@ -35,16 +35,17 @@ ist eines geliefert. Der Gesamtabgleich folgt nach den Fachprüfungen.
 
 ## Ergebnisse und nächste Schritte aus RGE-01
 
-Dot meldet zwölf neue schwerwiegende Befunde aus der statischen Prüfung.
-Neun davon sind lokal reproduziert und korrigiert. S2-A, S2-B, S4-A,
-S5-A, S5-B, S7-A und S7-B sind auf `main` übernommen. S3-A und S3-B
-sind im Arbeitsbranch geprüft. Die zwölf Befunde schließen die separat
-bearbeiteten Fälle S1-A und S6-C aus.
+Alle zwölf neuen schwerwiegenden Befunde aus Dots statischer Prüfung
+sind lokal reproduziert, behoben und gezielt nachgeprüft. S2-A, S2-B,
+S4-A, S5-A, S5-B, S7-A und S7-B sind auf `main` übernommen. S3-A, S3-B,
+S6-A, S6-B und S7-D liegen im Arbeitsbranch. S1-A und S6-C wurden
+getrennt bearbeitet und zählen nicht zu den zwölf Fällen.
 
-**Empfohlene Reihenfolge für die drei offenen Fälle.** Zuerst bei S6-A
-die Pflichtwahl bei der Installation auf Daemons prüfen. Danach bei S6-B
-das Rez-Fenster bei der Run-Erklärung und bei S7-D die unterbrochene
-Rez-Folge am Zugende untersuchen.
+**Nächster Schritt für RGE-01.** Vor der fachlichen Abnahme im Space die
+27 seit der Beauftragung geänderten Pfade dieses Pakets und die beiden
+neuen Pfade mit den Einzelnachweisen vergleichen. Für die verbleibenden
+[Prüffragen](#weitere-prüffragen) jeweils festhalten, ob ein Spielfehler
+belegt ist, eine Regelentscheidung fehlt oder die Gegenprobe bestanden ist.
 
 **S2-A · Bargain with Viacox.** Bei leerem Stapel (Wurf 1) und einer
 unspielbaren Handkarte (Wurf 6) blieben nach dem Verzicht fünf statt vier
@@ -205,16 +206,47 @@ HQ vor F&E. Für eine freie Reihenfolge getrennt prüfen, wie Wurf und
 Antwort als zusammengehöriger Schritt vor oder nach dem Ziehen und die
 privaten Blicke in beiden Reihenfolgen angeboten werden können.
 
-### Offene Gegenproben
+**S6-A · Programme auf Daemons.** Auf einem freien Afrit erhielt die
+Schwarze Witwe selbst ohne installiertes ICE ein Angebot. Bei zwei ICE
+fehlte die Unterscheidung der Positionen. Das Wandelwerkzeug konnte
+keinen Typ wählen. Die [gemeinsame Zielauswahl](../../../packages/engine/src/game/turn/runner-program-install-offers.ts)
+gilt für das Rig, einen freien Host, eine Installation mit Programmtrash
+und geordnete Hardware. Die [Bindung](../../../packages/engine/src/game/turn/runner-hosted-install-actions.ts)
+hält den Host und die Pflichtwahl getrennt. Ohne passendes ICE entfällt
+die Aktion. Bei der kostenlosen Neuinstallation über Electronic Registration
+kann der Runner ein anderes ICE wählen und erhält genau einen Tag.
 
-Alle folgenden Hinweise stammen aus Dots statischer Prüfung auf
-`cc7ddd1179`. Ein heutiger Spielfehler ist damit noch nicht nachgewiesen.
+**S6-B · Pavit Bharat.** Der Run auf ein ungeschütztes Nebenfort erreichte
+sofort den Zugriff. Gemäß [Errata](../../source/Netrunner%20Errata%201.70.md#L1098)
+erfasst die Engine bei der Erklärung, ob dieses Fort ohne ICE war. Der
+Runner kann aussteigen. Bleibt er im Run, kann die Korp für zwei Credits
+rezzen und die Karten im Fort gegen gleich viele aus dem HQ tauschen.
+Das [Rezfenster](run-runtime-architecture.md#allgemeine-asset-upgrade-rezfenster)
+öffnet sich auch weiterhin nach dem letzten tatsächlich passierten ICE.
+Ein anderes Fort und ein später entferntes ICE erfüllen die neue Bedingung
+nicht. Bei Abbruch, fehlenden Credits oder veralteter Auswahl bleibt
+die jeweils noch ausstehende Wirkung aus.
 
-| Befund | Kleinster Ansatz | Gezielte Abnahme |
-| --- | --- | --- |
-| S6-A · Programme auf Daemons | Auch das [Angebot auf einem freien Host](../../../packages/engine/src/game/turn/runner-program-install-offers.ts) muss die Pflichtwahl von ICE oder Untertyp binden. Die Varianten der direkten Installation wiederverwenden. | Black Widow auf Afreet ohne ICE und mit zwei ICE-Positionen prüfen, Morphing Tool mit allen drei Untertypen. Volle Runner-MU, vollen Host, verändertes Ziel und verdeckte ICE berücksichtigen. |
-| S6-B · Pavit Bharat | Laut [Errata](../../source/Netrunner%20Errata%201.70.md#L1098) gilt das [Rez-Zeitfenster](../../../packages/engine/src/game/turn/root-rez-timing.ts) auch bei der Erklärung eines Runs auf ein Fort ohne ICE. Den Zeitpunkt an die Erklärung binden. | Rez für zwei Credits, HQ-Auswahl und Ablehnung prüfen. Ein später entferntes ICE darf das Fenster nicht nachträglich öffnen. Der reguläre Fall nach dem letzten ICE bleibt erhalten. |
-| S7-D · Sympathetic Vibrations | Beim [erneuten Rez am Zugende](../../../packages/engine/src/game/turn/temporary-named-ice-rez.ts) auf die Folgeauswahl von Scrap Eater warten. | Mit und ohne geeignetes ICE im Archiv prüfen. Nach der Wahl nur verbliebene gleichnamige Ziele bearbeiten, Preis null und einmaligen Zugabschluss belegen. |
+**S7-D · Sympathetic Vibrations.** Öffnete der kostenlose Rez von
+Scrap Eater eine Archivwahl, scheiterte die Aktion mit
+`temporary_named_ice_rez_window_invalid`. Die [Fortsetzung am Zugende](turn-runtime-architecture.md#kostenloser-rez-am-runner-zugende)
+verbraucht die konkrete Instanz einmal. Die Korp trifft ihre Wahl,
+danach folgen weitere gleichnamige Ziele oder die Ablagephase. Ein
+leeres Archiv erfordert keine Wahl. Die Korp kann ein zweites ICE
+ablehnen oder es ebenfalls kostenlos rezzen.
+
+Auf `beb7d1d06d` bestanden 60 gezielte Regeltests und 29 Menü- und
+Chroniktests. Die [Installations- und Forttests](../../../packages/engine/src/game/turn/hosted-install-and-fort.native.test.ts)
+prüfen auch volle Runner-MU, drei Gäste auf Afrit, veraltete Ziele und
+Replay. Die [Tests zum Zugende](../../../tests/chrysalid-matrix/sympathetic-vibrations/engine.test.ts)
+prüfen null, ein und vier gewählte ICE, verschobene Quellen, beide
+Rez-Entscheidungen und den Zugwechsel mit identischem Replay-Hash.
+Die [Darstellungsprüfung](../../../apps/web/features/chronicle/hosted-install-and-rez.test.tsx)
+unterscheidet alle fünf Hostvarianten und prüft die Chronik für beide
+Seiten in DE, EN und FR. Verdeckte ICE bleiben über das Fort und ihre
+Position erkennbar. Private Kandidaten aus HQ und Archiv bleiben verborgen.
+
+### Weitere Prüffragen
 
 **Abgleich mit späteren Ständen.** S6-C betrifft die Hardwarekosten von
 Still Worth Something bei einer aktiven EBM-Lizenz. Der
@@ -253,14 +285,14 @@ nachgewiesen.
 Die Dateilisten aus RGE-01 bis RGE-22 enthalten alle **1.637 Pfade** des
 [Ausgangsstands cc7ddd1179](https://github.com/LevelX2/NETGRID/commit/cc7ddd1179dfc29a16dd80fe636469c03d26a5cb)
 genau einmal. Die ursprüngliche Bestandsaufnahme und die Laufzeitmessungen
-beziehen sich auf diese Version. Der Abgleich mit `ccb897a955` einschließlich
-S3-A und S3-B ergibt 1.533 unveränderte und 104 geänderte Dateien in
-allen 22 Fachpaketen. Zu RGE-01 gehören 21 der geänderten Pfade.
+beziehen sich auf diese Version. Der Abgleich mit `beb7d1d06d` ergibt
+1.516 unveränderte und 121 geänderte Dateien in allen 22 Fachpaketen.
+Zu RGE-01 gehören 27 der geänderten Pfade.
 Für den nächsten Abgleich
 `git diff --name-status cc7ddd1179 HEAD -- packages/engine/src packages/engine/vitest.config.ts`
 verwenden und die Änderungen gegen die Dateiliste jedes Auftrags prüfen.
 
-Die zwölf hinzugekommenen Pfade sind in der ursprünglichen Auftragsliste
+Die 14 hinzugekommenen Pfade sind in der ursprünglichen Auftragsliste
 nicht enthalten. Für die lokale Nachprüfung gilt folgende Zuordnung.
 
 | Fachpaket | Neuer Pfad | Entscheidende Gegenprobe |
@@ -277,6 +309,8 @@ nicht enthalten. Für die lokale Nachprüfung gilt folgende Zuordnung.
 | RGE-20 | [Spielaufbau für Data Fort Reclamation](../../../packages/engine/src/test-fixtures/data-fort-reclamation.ts) | Ein bestehendes Fort über die Wertung hinaus erhalten und das neue Fort mit und ohne Precision Bribery prüfen. |
 | RGE-01 | [Private Blicke am Zugbeginn](../../../packages/engine/src/game/turn/runner-start-virus-look.ts) | Zwei fällige Quellen mit den Fällen vergleichen, in denen jeweils eine der beiden Zonen leer ist. Nur die HQ-Stichprobe verbraucht Zufall. |
 | RGE-20 | [Spielaufbau für Zugbeginn-Fortsetzungen](../../../packages/engine/src/test-fixtures/turn-start-continuations.ts) | Getrennte Kopien in der Wertungszone und unabhängige Viruszähler über einen echten Zugwechsel auslösen. |
+| RGE-01 | [Installation und Fort-Rez](../../../packages/engine/src/game/turn/hosted-install-and-fort.native.test.ts) | Die ausführbaren Zielvarianten auf freien und vollen Hosts sowie den Zeitpunkt der Run-Erklärung mit dem letzten ICE vergleichen. |
+| RGE-20 | [Spielaufbau für Daemon und Pavit](../../../packages/engine/src/test-fixtures/hosted-install-and-fort.ts) | Zwei verdeckte Positionen, keinen installierten Schutz und verschiedene HQ-Ersatzkarten mit regulären Aktionen prüfen. |
 
 Beim Eingang eines Fachpakets die belegten Pfade mit seiner Liste
 vergleichen. Bei einer geänderten Datei zuerst prüfen, ob der betreffende

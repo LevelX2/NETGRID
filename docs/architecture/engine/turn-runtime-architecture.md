@@ -44,6 +44,14 @@ auch wenn erst eine Auswahl die Installation abschließt.
 Ein gehostetes Programm belegt den Speicher des Hosts. Die öffentliche
 Installation nennt den tatsächlich verwendeten Host über `hostDefinitionId`.
 
+Die [Programminstallation](../../../packages/engine/src/game/turn/runner-program-install-offers.ts)
+ermittelt die zulässigen Varianten aus `installTargetBinding` einmal je
+Programm. Jede zulässige Platzierung erhält die passende Auswahl aus
+installiertem ICE oder Icebreaker-Typ. Der Host bleibt ein eigenes Ziel.
+Fehlt ein zwingendes ICE, gibt es auch bei freier Hostkapazität kein
+Angebot. Die Auswahl wird vor der Aktionskennung gebunden und bleibt
+bei einer Zahlungsvariante und bei vorherigem Programmtrash erhalten.
+
 Ein Daemon darf bei der Installation in einem anderen Daemon liegen und
 selbst Programme aufnehmen. Das gilt auch für zwei Exemplare von Afrit.
 Jeder Host zählt nur die MU seiner direkten Gäste. Für die Stärke eines
@@ -171,6 +179,19 @@ Legalität, Karten oder Zufallszähler und erscheint nur in eigenen Corp-Actions
   Ein verschachteltes Auswahlfenster hält die Auflösung unmittelbar an.
 - Die Teilmodule enthalten keine neue Kartenregel; sie verdrahten nur die
   bereits vorhandenen Turn-Verträge.
+
+## Kostenloser Rez am Runner-Zugende
+
+Der [erneute Rez](../../../packages/engine/src/game/turn/temporary-named-ice-rez.ts)
+verbraucht das aktuelle Ziel vor der Ausführung. Öffnet der Rez eine
+[Archivwahl](../../../packages/engine/src/game/rez/corp-archives-ice-host-rez.ts),
+bleibt die Korp am Zug. Die Fortsetzung `temporary_named_ice_rez` bindet
+Ursprungsaktion, Version, ICE-Instanz, Definition, Fort und Position.
+Die Engine prüft die Nullkosten beim Rez und den Standort vor der
+Archivwahl. Nach der Wahl fährt sie mit der übrigen Liste fort oder
+beginnt die Ablagephase des Runners. Frühere Zugende-Effekte werden
+nicht erneut ausgeführt. Die Archivwahl beim Annähern an ICE führt
+weiterhin in die Begegnung.
 
 ## Rückgabe installierter Programme
 
