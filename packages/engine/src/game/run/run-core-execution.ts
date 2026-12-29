@@ -201,6 +201,9 @@ export function startRun(
       : {}),
     phase: "approach_ice",
     startOfRunIceRepositionOpen: true,
+    ...(server.id === serverId && server.kind === "remote" && server.ice.length === 0
+      ? { unprotectedDeclarationServerId: server.id }
+      : {}),
     position: runStartPosition(server),
     brokenSubroutineIndexes: [],
     resolvedSubroutineIndexes: [],
@@ -566,6 +569,7 @@ export function enterRunStartApproach(
     return;
   } else {
     delete run.startOfRunIceRepositionOpen;
+    delete run.unprotectedDeclarationServerId;
     enterAccessFromSuccessfulRun(
       host.access.runAccessTransitionHost(),
       legalAction,

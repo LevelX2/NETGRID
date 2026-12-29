@@ -106,13 +106,11 @@ cannot establish a win-rate advantage for H.
 ### Proper Engine
 
 [Proper Engine](../architecture/engine/proper-engine.md) tracks the Rules
-Engine review, evidence and optimization plan. RGE-U01 and the fixes for
-S2-A, S2-B, S4-A, S5-A and S5-B are on `main`. Local checks passed for
-Bootstrap's ICE trash protection (S7-A) and the restriction on new forts
-during Data Fort Reclamation (S7-B). Five of the twelve high-severity
-findings remain open. The next proposed checks cover start-of-turn effects
-in S3-A and S3-B. Dot delivered all 100 paths in RGE-01. Formal acceptance
-remains open.
+Engine review, evidence and optimization plan. RGE-U01 and all twelve
+high-severity fixes from RGE-01 are on local `main` and have passed
+targeted checks. Before formal acceptance in the Space, reconcile the
+28 changed and two added paths with the 100 reviewed paths and assess
+the remaining questions in the project document.
 
 ### Better Tests
 

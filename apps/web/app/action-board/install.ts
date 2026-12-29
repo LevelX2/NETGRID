@@ -187,21 +187,13 @@ export function installPaymentLabels(
   });
   const hostTitle = installHostLabel(view, action, presentations, locale);
   const base = runnerProgramInstallModeLabel(action, locale, hostTitle);
-  const ice = installedIceActionTargetDetail(
+  const mode = programInstallVariantLabel(
     view,
     action,
     presentations,
     locale,
     base,
   );
-  const mode = [
-    base,
-    typeof action.payload?.selectedSubtype === "string" &&
-      formatSubtypeLabel(action.payload.selectedSubtype),
-    ice,
-  ]
-    .filter(Boolean)
-    .join(" · ");
   const titles = new Set(payments.map((p) => p.title));
   const active = payments
     .filter((p) => p.amount > 0)
@@ -226,6 +218,30 @@ export function installPaymentLabels(
     payment: describe(true),
     full: `${mode} · ${describe(false)}`,
   };
+}
+
+export function programInstallVariantLabel(
+  view: PlayerView,
+  action: LegalAction,
+  presentations: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+  base: string,
+): string {
+  const ice = installedIceActionTargetDetail(
+    view,
+    action,
+    presentations,
+    locale,
+    base,
+  );
+  return [
+    base,
+    typeof action.payload?.selectedSubtype === "string" &&
+      formatSubtypeLabel(action.payload.selectedSubtype),
+    ice,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 export function runnerProgramInstallContextLabel(
@@ -328,6 +344,12 @@ export function preEncounterProgramInstallLabel(
         "card_action_pre_encounter_install_host_presentation_missing",
       );
   }
-  const mode = runnerProgramInstallContextLabel(action, locale, hostTitle);
+  const mode = programInstallVariantLabel(
+    view,
+    action,
+    presentations,
+    locale,
+    runnerProgramInstallContextLabel(action, locale, hostTitle),
+  );
   return `${sourceTitle}: ${programTitle} · ${mode}`;
 }

@@ -5,6 +5,18 @@ export function restrictedActionBundleDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { action, ability, n, b, known, say } = facts;
+  const accepted = b("extraActionAccepted");
+  if (accepted !== undefined) {
+    const family = facts.s("restrictedActionFamily");
+    if (!family || !facts.sourceId)
+      throw Error("chronicle_restricted_answer_missing");
+    return say(
+      accepted ? "restrictedAccepted" : "restrictedDeclined",
+      { action: facts.t(`details.forced_${family}`) },
+      undefined,
+      "turn",
+    );
+  }
   if (
     action === "stop_restricted_action_sequence" &&
     b("valuPakSequenceStopped")

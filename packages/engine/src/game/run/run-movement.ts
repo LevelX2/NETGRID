@@ -432,6 +432,7 @@ export function approachOrEncounterIce(
   const state = host.state;
   const run = mustRun(state);
   const ice = host.cards.cardInstanceFor(approachedIceId);
+  delete run.unprotectedDeclarationServerId;
   run.approachedIceId = approachedIceId;
   run.phase = "approach_ice";
   state.timingPoint = "run.approach_ice";
@@ -765,6 +766,7 @@ export function continueAfterMovementRezWindow(
   const run = mustRun(state);
   if (state.timingPoint !== "run.movement_rez_window")
     throw new Error("Das Movement-Rezfenster ist nicht offen.");
+  delete run.unprotectedDeclarationServerId;
   if (run.position.kind === "ice") {
     const server = host.servers.mustServer(run.position.serverId);
     const approachedIceId =

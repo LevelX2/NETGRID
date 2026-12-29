@@ -757,6 +757,8 @@ export type RunState = {
   iceRepositionUsedSourceIdsThisRun?: CardInstanceId[];
   /** Present only before the first encounter/pass of the current run. */
   startOfRunIceRepositionOpen?: true;
+  /** Only until the opening server window closes or the Runner approaches ICE. */
+  unprotectedDeclarationServerId?: Exclude<ServerId, "new_remote">;
   scoredRunStartToll?: {
     stage: "pending" | "settled";
     paidSourceIds: CardInstanceId[];

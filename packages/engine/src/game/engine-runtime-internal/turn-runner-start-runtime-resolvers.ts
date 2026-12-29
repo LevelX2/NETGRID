@@ -16,6 +16,11 @@ import { refillCentralRunCreditBanks } from "../turn/runner-central-run-credit-b
 import { resolveCorpAdvancementDebitsAtRunnerStart } from "../turn/corp-advancement-debit";
 import { openReserveTrade } from "../install/reserve-trade";
 import type { RandomPurpose } from "@netgrid/shared";
+import {
+  randomCorpHqCardsWithoutReplacement,
+  startRunnerPrivateLookAtSpecificCorpCards,
+  startVirusCounterRunnerPrivateLookAtStart,
+} from "../turn/runner-start-virus-look";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { requireRunnerTurnRunHistory } from "../../mechanics/runner-turn-run-history";
 import {
@@ -392,7 +397,7 @@ export function createTurnRunnerStartRuntimeResolvers(
       return;
     }
     if (queueIncubatorStartOfTurnTransforms(state)) return;
-    if (startVirusCounterRunnerPrivateLookAtStart(state)) return;
+    startVirusCounterRunnerPrivateLookAtStart(state, effects);
   }
 
   function runnerStartOfTurnSourceIds(state: GameState): CardInstanceId[] {
@@ -939,149 +944,6 @@ export function createTurnRunnerStartRuntimeResolvers(
         sourceDefinitionId?: CardDefinitionId;
       },
     );
-  }
-
-  function startVirusCounterRunnerPrivateLookAtStart(
-    state: GameState,
-  ): boolean {
-    const boardwalk = CARD_IMPLEMENTATIONS.reduce(
-      (result, cardImplementation) => {
-        const virusCounter = cardImplementation.virusCounter;
-        const start = virusCounter?.startOfRunnerTurn;
-        if (
-          !virusCounter ||
-          start?.kind !== "random_reveal_hq_cards_per_two_counters" ||
-          virusCounter.addOnSuccessfulRun?.counterScope.kind !==
-            "shared_corp_pool"
-        )
-          return result;
-        const counterAmount = Math.max(
-          0,
-          Math.floor(
-            state.purgeableRunnerVirusCounters?.corp?.[
-              virusCounter.counterKind as PurgeableRunnerVirusCounterType
-            ] ?? 0,
-          ),
-        );
-        const amount =
-          Math.floor(counterAmount / start.perCounters) * start.countPerGroup;
-        return {
-          amount: result.amount + amount,
-          sourceDefinitionId:
-            result.sourceDefinitionId ?? cardImplementation.cardDefinitionId,
-        };
-      },
-      { amount: 0 } as {
-        amount: number;
-        sourceDefinitionId?: CardDefinitionId;
-      },
-    );
-    if (boardwalk.amount > 0 && state.corp.hq.length > 0) {
-      const selected = randomCorpHqCardsWithoutReplacement(
-        state,
-        Math.min(boardwalk.amount, state.corp.hq.length),
-        [55, state.stateVersion],
-      );
-      return startRunnerPrivateLookAtSpecificCorpCards(
-        state,
-        boardwalk.sourceDefinitionId ??
-          definitionFor(state, state.runner.identity).id,
-        "hq",
-        selected,
-        "Boardwalk: zufällige HQ-Karten ansehen.",
-      );
-    }
-
-    const privateRdLookSource = CARD_IMPLEMENTATIONS.find((implementation) => {
-      const virusCounter = implementation.virusCounter;
-      const start = virusCounter?.startOfRunnerTurn;
-      return (
-        start?.kind === "private_look_top_rd_at_threshold" &&
-        virusCounter?.addOnSuccessfulRun?.counterScope.kind ===
-          "shared_corp_pool" &&
-        Math.max(
-          0,
-          Math.floor(
-            state.purgeableRunnerVirusCounters?.corp?.[
-              virusCounter.counterKind as PurgeableRunnerVirusCounterType
-            ] ?? 0,
-          ),
-        ) >= start.threshold
-      );
-    });
-    if (!privateRdLookSource || state.corp.rd.length === 0) return false;
-    return startRunnerPrivateLookAtSpecificCorpCards(
-      state,
-      privateRdLookSource.cardDefinitionId,
-      "rd",
-      state.corp.rd.slice(0, 1),
-      "Deep Thought: oberste R&D-Karte ansehen.",
-    );
-  }
-
-  function randomCorpHqCardsWithoutReplacement(
-    state: GameState,
-    count: number,
-    purpose: readonly [55, stateVersion: number],
-  ): CardInstanceId[] {
-    const pool = state.corp.hq.slice();
-    const selected: CardInstanceId[] = [];
-    const limit = Math.min(Math.max(0, Math.floor(count)), pool.length);
-    for (let index = 0; index < limit; index += 1) {
-      const value = nextRandom(state, [...purpose, index]);
-      const selectedIndex = Math.floor(value * pool.length);
-      const [cardId] = pool.splice(selectedIndex, 1);
-      if (cardId) selected.push(cardId);
-    }
-    return selected;
-  }
-
-  function startRunnerPrivateLookAtSpecificCorpCards(
-    state: GameState,
-    sourceDefinitionId: CardDefinitionId,
-    zone: Extract<ServerId, "rd" | "hq">,
-    cardIds: CardInstanceId[],
-    prompt: string,
-  ): boolean {
-    if (state.pendingChoice)
-      throw new Error("Es ist bereits eine Choice offen.");
-    const visibleIds = cardIds.filter((cardId) => {
-      const instance = state.cardInstances[cardId];
-      return instance?.owner === "corp";
-    });
-    if (visibleIds.length === 0) return false;
-    state.pendingChoice = {
-      choiceId: `p3_49_virus_private_look_${zone}_${state.stateVersion + 1}`,
-      side: "runner",
-      runnerPrivateLookOrigin: {
-        kind: "definition",
-        sourceDefinitionId,
-        openedAtStateVersion: state.stateVersion + 1,
-      },
-      source: bindChoiceSource("p3_33.private_look", {
-        reason: "ability",
-        originId: String(sourceDefinitionId),
-        zone,
-        stateVersion: state.stateVersion + 1,
-      }),
-      prompt,
-      kind: "select_cards",
-      options: [
-        ...visibleIds.map((cardId) => ({
-          id: `card_${cardId}`,
-          label: definitionFor(state, cardId).title,
-          publicLabel: "Verdeckte Korp-Karte",
-          value: cardId,
-          selectable: false,
-        })),
-        { id: "done", label: "Fertig", publicLabel: "Fertig", value: "done" },
-      ],
-      minSelections: 1,
-      maxSelections: 1,
-      stateVersion: state.stateVersion + 1,
-      visibility: "hidden_info_barrier",
-    };
-    return true;
   }
 
   function queueIncubatorStartOfTurnTransforms(state: GameState): boolean {

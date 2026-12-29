@@ -136,7 +136,10 @@ export type RestrictedActionGrantBucket = Partial<
 >;
 
 export type ActionEconomyState = {
-  pendingOffer?: TurnBoundExtraActionOffer;
+  pendingOffer?: TurnBoundExtraActionOffer & {
+    /** Due scored copies that have not yet rolled. */
+    remainingSourceIds?: CardInstanceId[];
+  };
   grants?: TurnBoundExtraActionGrant[];
   futureGrants?: FutureExtraActionGrant[];
   corpCreditForfeitDebt?: {

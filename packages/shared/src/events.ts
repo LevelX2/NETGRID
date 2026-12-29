@@ -59,6 +59,8 @@ export type ResolvedGameEffectKind =
   | "negotiated_exchange"
   | "lose_actions"
   | "gain_actions"
+  | "offer_restricted_action"
+  | "private_look_started"
   | "add_tags"
   | "tag_prevention"
   | "remove_tags"

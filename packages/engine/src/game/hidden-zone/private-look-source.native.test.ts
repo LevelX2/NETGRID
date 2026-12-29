@@ -12,7 +12,17 @@ import {
   apply,
   applyChoices,
   moveRunnerCardCopyToGrip,
+  keepOnlyCorpHqCards,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
+import {
+  hiddenTwin,
+  playerOutput,
+} from "../../test-fixtures/hidden-information-twin";
+import {
+  finishLook,
+  startRunnerWithLooks,
+  virusLookStart,
+} from "../../test-fixtures/turn-start-continuations";
 import { stackInspectionFixture } from "../../test-fixtures/stack-inspection";
 import { removeFromAllZones } from "../state/zone-mutation";
 import { buildMatchPlayerOffer } from "../player-offer";
@@ -195,6 +205,136 @@ describe("native private-look source authority", () => {
       rejectUnchanged(moved);
     },
   );
+  it("completes Boardwalk and Deep Thought in sequence without a second HQ sample", () => {
+    const before = virusLookStart(4, 3);
+    const hq = startRunnerWithLooks(before);
+    expect(hq.pendingChoice?.runnerPrivateLookOrigin?.sourceDefinitionId).toBe(
+      220,
+    );
+    const selected = hq
+      .pendingChoice!.options.filter((o) => o.selectable === false)
+      .map((o) => o.value);
+    expect(new Set(selected).size).toBe(2);
+    expect(hq.randomCounter).toBe(before.randomCounter + 2);
+    const missing = structuredClone(hq);
+    const origin = missing.pendingChoice!.runnerPrivateLookOrigin!;
+    if (origin.kind !== "definition") throw Error("missing_definition_look");
+    delete origin.remainingVirusLookSources;
+    expect(hashState(missing)).not.toBe(hashState(hq));
+    const rd = finishLook(hq);
+    expect(rd.pendingChoice?.runnerPrivateLookOrigin?.sourceDefinitionId).toBe(
+      229,
+    );
+    expect(rd.pendingChoice?.options[0]?.value).toBe(before.corp.rd[0]);
+    const end = finishLook(rd);
+    expect(end.pendingChoice).toBeUndefined();
+    expect(end.randomDrawRecords).toEqual(hq.randomDrawRecords);
+    expect(rd.eventLog.at(-1)?.publicPayload).toMatchObject({
+      sourceDefinitionId: 220,
+      privateLookZone: "hq",
+      privateLookCount: 2,
+      resolvedEffects: [
+        expect.objectContaining({
+          kind: "private_look_started",
+          sourceDefinitionId: 229,
+          amount: 1,
+          serverId: "rd",
+        }),
+      ],
+    });
+    expect(end.eventLog.at(-1)?.publicPayload).toMatchObject({
+      sourceDefinitionId: 229,
+      privateLookZone: "rd",
+      privateLookCount: 1,
+    });
+    expect(end.corp.hq).toEqual(before.corp.hq);
+    expect(end.corp.rd).toEqual(before.corp.rd);
+    expect(end.runner.clicks).toBe(hq.runner.clicks);
+    expect(validateGameState(end)).toEqual({ ok: true, errors: [] });
+    for (const from of [before, hq, rd]) {
+      const replay = replayEvents(
+        JSON.parse(JSON.stringify(from)),
+        JSON.parse(JSON.stringify(end.eventLog.slice(from.eventLog.length))),
+      );
+      expect(replay.ok).toBe(true);
+      expect(hashState(replay.state)).toBe(hashState(end));
+    }
+  });
+
+  it("reveals Deep Thought only to the Runner after Boardwalk", () => {
+    const state = virusLookStart();
+    const first = state.corp.rd[0]!;
+    const other = state.corp.rd.find(
+      (id) =>
+        state.cardInstances[id]!.definitionId !==
+        state.cardInstances[first]!.definitionId,
+    )!;
+    const twin = hiddenTwin(state, first, other);
+    const [hq, alternate] = [
+      startRunnerWithLooks(state),
+      startRunnerWithLooks(twin),
+    ];
+    expect(playerOutput(hq, "runner")).toEqual(
+      playerOutput(alternate, "runner"),
+    );
+    const [rd, altRd] = [finishLook(hq), finishLook(alternate)];
+    expect(getPlayerView(rd, "runner").pendingChoice).not.toEqual(
+      getPlayerView(altRd, "runner").pendingChoice,
+    );
+    for (const [left, right] of [
+      [hq, alternate],
+      [rd, altRd],
+      [finishLook(rd), finishLook(altRd)],
+    ] as const) {
+      const view = playerOutput(left, "corp");
+      expect(view.view.pendingChoice).toBeUndefined();
+      expect(view).toEqual(playerOutput(right, "corp"));
+    }
+  });
+
+  it("skips an empty HQ or R&D and never reopens a completed virus look", () => {
+    const emptyHq = virusLookStart();
+    keepOnlyCorpHqCards(emptyHq, []);
+    const onlyRd = startRunnerWithLooks(emptyHq);
+    expect(onlyRd.randomCounter).toBe(emptyHq.randomCounter);
+    expect(
+      onlyRd.pendingChoice?.runnerPrivateLookOrigin?.sourceDefinitionId,
+    ).toBe(229);
+    expect(finishLook(onlyRd).pendingChoice).toBeUndefined();
+    const emptyRd = virusLookStart();
+    for (const id of emptyRd.corp.rd.splice(0)) {
+      emptyRd.corp.hq.push(id);
+      emptyRd.cardInstances[id]!.zone = { side: "corp", zone: "hq" };
+    }
+    const onlyHq = startRunnerWithLooks(emptyRd);
+    expect(
+      onlyHq.pendingChoice?.runnerPrivateLookOrigin?.sourceDefinitionId,
+    ).toBe(220);
+    expect(finishLook(onlyHq).pendingChoice).toBeUndefined();
+    expect(
+      startRunnerWithLooks(virusLookStart(1, 2)).pendingChoice,
+    ).toBeUndefined();
+  });
+
+  it("caps Boardwalk at the HQ size and rejects a different top card after the second look opens", () => {
+    const before = virusLookStart(6, 3);
+    keepOnlyCorpHqCards(before, [before.corp.hq[0]!]);
+    const hq = startRunnerWithLooks(before);
+    expect(hq.randomCounter).toBe(before.randomCounter + 1);
+    expect(
+      hq.pendingChoice?.options.filter((o) => o.selectable === false),
+    ).toHaveLength(1);
+    const rd = finishLook(hq);
+    [rd.corp.rd[0], rd.corp.rd[1]] = [rd.corp.rd[1]!, rd.corp.rd[0]!];
+    rejectUnchanged(rd);
+  });
+
+  it("rejects a stale Boardwalk card before continuing to Deep Thought", () => {
+    const hq = startRunnerWithLooks(virusLookStart());
+    keepOnlyCorpHqCards(hq, []);
+    rejectUnchanged(hq);
+  });
+
   it.each([
     { definition: 220, counters: { boardwalk: 4 } },
     { definition: 229, counters: { thought: 3 } },

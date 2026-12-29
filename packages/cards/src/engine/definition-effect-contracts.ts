@@ -574,7 +574,7 @@ export type ReplaceFortCardsFromHqEffectImplementation = {
   kind: "replace_source_fort_cards_from_hq";
   include: "root";
   installCost: "free";
-  rezTiming: "after_runner_passed_last_ice_on_source_fort";
+  rezTiming: "after_last_ice_or_unprotected_run_declaration";
   visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
 };
 

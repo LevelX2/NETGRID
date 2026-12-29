@@ -806,6 +806,32 @@ export function chronicleEffectDetail(
     return income;
   }
   const outcome = s("randomEffectOutcome");
+  if (effect.kind === "private_look_started") {
+    if (
+      !sourceId ||
+      !effect.amount ||
+      (effect.serverId !== "rd" && effect.serverId !== "hq")
+    )
+      throw Error("chronicle_virus_look_missing");
+    return say(
+      "virusLookOpened",
+      { zone: effect.serverId === "hq" ? "HQ" : t("server.rd") },
+      "turn",
+    );
+  }
+  if (effect.kind === "offer_restricted_action") {
+    const family = effect.restrictedActionFamily;
+    if (!sourceId || !effect.dieRoll || !family)
+      throw Error("chronicle_restricted_offer_missing");
+    return say(
+      "restrictedOffer",
+      {
+        roll: effect.dieRoll,
+        action: t(`details.forced_${family}`),
+      },
+      "turn",
+    );
+  }
   const forced = effect.kind === "gain_actions" && effect.restrictedActionFamily;
   if ((effect.reason === "start_of_turn" && outcome) || forced) {
     const roll = effect.dieRoll;

@@ -3,7 +3,10 @@ import {
   prepareOrderedProgramInstallation,
 } from "../../mechanics/ordered-program-host";
 import { cloneGameStateForAction } from "../apply-action-state";
-import { runnerHostTarget } from "./runner-hosted-install-actions";
+import {
+  programInstallBinding,
+  type RunnerProgramInstallTarget,
+} from "./runner-hosted-install-actions";
 import {
   programReserveReady,
   programReserveInstallPayload,
@@ -133,11 +136,30 @@ export function buildRunnerGripProgramInstallActions(
     host.actions.buildRunnerProgramTrashBeforeInstallAction;
   const buildRunnerHostedProgramInstallAction =
     host.actions.buildRunnerHostedProgramInstallAction;
-  const installedCorpIceTargetIds = (current: typeof state) =>
-    current.corp.servers
-      .flatMap((server) => server.ice)
-      .filter((cardId) => current.cardInstances[cardId])
-      .sort();
+  if (
+    !hasClicks ||
+    availableProgramCredits() + availableCostPenaltyCredits() < price()
+  )
+    return [];
+  const installBinding = cardImplementationForDefinitionId(
+    definition.id,
+  )?.installTargetBinding;
+  const targets: (RunnerProgramInstallTarget | undefined)[] =
+    installBinding?.kind === "choose_installed_ice_on_install"
+      ? state.corp.servers
+          .flatMap((server) => server.ice)
+          .filter((cardId) => state.cardInstances[cardId])
+          .sort()
+          .map((selectedCardId) => ({ kind: "installed_ice", selectedCardId }))
+      : installBinding?.kind === "choose_icebreaker_subtype_on_install"
+        ? (installBinding.choices ?? ["code_gate", "sentry", "wall"]).map(
+            (selectedSubtype) => ({
+              kind: "icebreaker_subtype",
+              selectedSubtype,
+            }),
+          )
+        : [undefined];
+  if (!targets.length) return [];
   const icebreakerSubtypeLabel = (subtype: string) =>
     subtype === "code_gate"
       ? "Code Gate"
@@ -147,10 +169,7 @@ export function buildRunnerGripProgramInstallActions(
           ? "Wall"
           : subtype;
   const actions: LegalAction[] = [];
-  const pushRunnerProgramInstallAction = (
-    installAction: LegalAction,
-    targetDefinition: CardDefinition,
-  ) => {
+  const pushRunnerProgramInstallAction = (installAction: LegalAction) => {
     if (options.from === "program_reserve")
       installAction.payload = {
         ...installAction.payload,
@@ -206,72 +225,36 @@ export function buildRunnerGripProgramInstallActions(
     );
   };
   if (
-    hasClicks &&
-    definition.type === "program" &&
-    availableProgramCredits() + availableCostPenaltyCredits() >= price() &&
     state.runner.memoryUsed + (definition.memoryCost ?? 0) <=
-      runnerMemoryLimit(state)
+    runnerMemoryLimit(state)
   ) {
-    const installBinding = cardImplementationForDefinitionId(
-      definition.id,
-    )?.installTargetBinding;
-    if (installBinding?.kind === "choose_installed_ice_on_install") {
-      for (const targetIceId of installedCorpIceTargetIds(state)) {
+    for (const target of targets) {
+      if (!target) {
         pushRunnerProgramInstallAction(
-          action(
-            state,
-            "runner",
-            "install_card",
-            `${definition.title}: installiertes ICE wählen`,
-            id,
-            [{ clicks: 1, credits: price() }],
-            { cardId: id, selectedCardId: targetIceId },
-            {
-              targetRequirements: [
-                {
-                  id: "targetIce",
-                  kind: "card",
-                  side: "corp",
-                  zoneScope: ["corp.servers.ice"],
-                  visibility: "public",
-                },
-              ],
-            },
-          ),
-          definition,
+          buildRunnerProgramInstallAction(state, id, definition),
         );
+        continue;
       }
-    } else if (
-      installBinding?.kind === "choose_icebreaker_subtype_on_install"
-    ) {
-      for (const subtype of installBinding.choices ?? [
-        "code_gate",
-        "sentry",
-        "wall",
-      ]) {
-        pushRunnerProgramInstallAction(
-          action(
-            state,
-            "runner",
-            "install_card",
-            `${definition.title}: ${icebreakerSubtypeLabel(subtype)} wählen`,
-            id,
-            [{ clicks: 1, credits: price() }],
-            { cardId: id, selectedSubtype: subtype },
-            { executionParameters: { selectedSubtype: subtype } },
-          ),
-          definition,
-        );
-      }
-    } else {
+      const binding = programInstallBinding(state, target);
+      const label =
+        target.kind === "installed_ice"
+          ? "installiertes ICE"
+          : icebreakerSubtypeLabel(target.selectedSubtype);
       pushRunnerProgramInstallAction(
-        buildRunnerProgramInstallAction(state, id, definition),
-        definition,
+        action(
+          state,
+          "runner",
+          "install_card",
+          `${definition.title}: ${label} wählen`,
+          id,
+          [{ clicks: 1, credits: price() }],
+          { cardId: id, ...binding.payload },
+          binding.options,
+        ),
       );
     }
   }
   if (
-    hasClicks &&
     options.spendAction &&
     !options.freeInstall &&
     options.from !== "heap" &&
@@ -279,8 +262,7 @@ export function buildRunnerGripProgramInstallActions(
     state.activeSide === "runner" &&
     state.timingPoint === "runner_action.main" &&
     !state.run &&
-    !state.pendingChoice &&
-    availableProgramCredits() + availableCostPenaltyCredits() >= price()
+    !state.pendingChoice
   ) {
     for (const hostId of state.runner.rig.hardware) {
       if (!acceptsOrderedHostedProgram(state, hostId, definition)) continue;
@@ -291,14 +273,8 @@ export function buildRunnerGripProgramInstallActions(
         runnerMemoryLimit(after)
       )
         continue;
-      const binding = cardImplementationForDefinitionId(
-        definition.id,
-      )?.installTargetBinding;
-      const targets =
-        binding?.kind === "choose_installed_ice_on_install"
-          ? installedCorpIceTargetIds(state)
-          : [undefined];
       for (const target of targets) {
+        const binding = programInstallBinding(state, target, hostId);
         pushRunnerProgramInstallAction(
           action(
             state,
@@ -311,91 +287,27 @@ export function buildRunnerGripProgramInstallActions(
               cardId: id,
               hostOnCardId: hostId,
               orderedProgramHostInstall: true,
-              ...(target ? { selectedCardId: target } : {}),
+              ...binding.payload,
             },
-            {
-              targetRequirements: [
-                runnerHostTarget(state, hostId),
-                ...(target
-                  ? [
-                      {
-                        id: "targetIce",
-                        kind: "card" as const,
-                        side: "corp" as const,
-                        zoneScope: ["corp.servers.ice"],
-                        visibility: "public" as const,
-                        targetCardRef: target,
-                      },
-                    ]
-                  : []),
-              ],
-            },
+            binding.options,
           ),
-          definition,
         );
       }
     }
   }
   const pushTrashOffers = (hostOnCardId?: CardInstanceId) => {
-    const installBinding = cardImplementationForDefinitionId(
-      definition.id,
-    )?.installTargetBinding;
-    if (installBinding?.kind === "choose_installed_ice_on_install") {
-      for (const targetIceId of installedCorpIceTargetIds(state)) {
-        pushRunnerProgramInstallAction(
-          buildRunnerProgramTrashBeforeInstallAction(
-            state,
-            id,
-            definition,
-            {
-              kind: "installed_ice",
-              selectedCardId: targetIceId,
-            },
-            hostOnCardId,
-          ),
-          definition,
-        );
-      }
-    } else if (
-      installBinding?.kind === "choose_icebreaker_subtype_on_install"
-    ) {
-      for (const subtype of installBinding.choices ?? [
-        "code_gate",
-        "sentry",
-        "wall",
-      ]) {
-        pushRunnerProgramInstallAction(
-          buildRunnerProgramTrashBeforeInstallAction(
-            state,
-            id,
-            definition,
-            {
-              kind: "icebreaker_subtype",
-              selectedSubtype: subtype,
-            },
-            hostOnCardId,
-          ),
-          definition,
-        );
-      }
-    } else {
+    for (const target of targets)
       pushRunnerProgramInstallAction(
         buildRunnerProgramTrashBeforeInstallAction(
           state,
           id,
           definition,
-          undefined,
+          target,
           hostOnCardId,
         ),
-        definition,
       );
-    }
   };
-  if (
-    hasClicks &&
-    definition.type === "program" &&
-    availableProgramCredits() >= price()
-  ) {
+  if (availableProgramCredits() >= price()) {
     if (shouldOfferRunnerProgramTrashBeforeInstall(state, definition))
       pushTrashOffers();
     for (const hostId of [
@@ -415,15 +327,16 @@ export function buildRunnerGripProgramInstallActions(
         continue;
       }
       const hostDefinition = definitionFor(state, hostId);
-      pushRunnerProgramInstallAction(
-        buildRunnerHostedProgramInstallAction(state, {
-          cardId: id,
-          definition,
-          hostCardId: hostId,
-          hostTitle: hostDefinition.title,
-        }),
-        definition,
-      );
+      for (const target of targets)
+        pushRunnerProgramInstallAction(
+          buildRunnerHostedProgramInstallAction(state, {
+            cardId: id,
+            definition,
+            hostCardId: hostId,
+            hostTitle: hostDefinition.title,
+            ...(target ? { target } : {}),
+          }),
+        );
     }
   }
   return actions;

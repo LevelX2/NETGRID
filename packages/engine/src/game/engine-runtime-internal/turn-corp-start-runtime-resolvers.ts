@@ -80,9 +80,8 @@ import {
 import {
   applyFutureExtraActionGrantsAtTurnStart,
   currentTurnSerial,
-  ensureActionEconomy,
   expireTurnBoundExtraActionGrants,
-  restrictedActionFamilyForRandomActionRoll,
+  openCorpStartTurnRestrictedActionOffers,
 } from "./turn-action-economy-runtime";
 
 type TurnRuntimePort = import("./turn-runtime-port").TurnRuntimePort;
@@ -1212,55 +1211,6 @@ export function createTurnCorpStartRuntimeResolvers(
           sourceTitle,
         });
       }
-    }
-  }
-
-  function openCorpStartTurnRestrictedActionOffers(
-    state: GameState,
-    effects?: AutomaticEffectCollector,
-  ): void {
-    if (state.actionEconomy?.pendingOffer) return;
-    for (const sourceId of state.corp.scoreArea.slice().sort()) {
-      const definition = definitionFor(state, sourceId);
-      if (
-        deps.scoredAgendaImplementationForDefinition(definition)?.kind !==
-        "corp_start_turn_random_restricted_optional_action"
-      )
-        continue;
-      const randomPurpose: RandomPurpose = [
-        28,
-        1,
-        definition.id,
-        state.stateVersion,
-        sourceId,
-      ];
-      const dieRoll = rollDeterministicDie(state, randomPurpose);
-      const restriction = restrictedActionFamilyForRandomActionRoll(dieRoll);
-      ensureActionEconomy(state).pendingOffer = {
-        side: "corp",
-        sourceCardInstanceId: sourceId,
-        sourceDefinitionId: definition.id,
-        restriction,
-        optional: true,
-        dieRoll,
-        randomPurpose: randomPurpose[0],
-        createdAtStateVersion: state.stateVersion,
-      };
-      effects?.push({
-        effectId: `corp.start.action_economy.offer.${sourceId}`,
-        kind: "counter_change",
-        visibility: "public",
-        side: "corp",
-        amount: 0,
-        reason: "start_of_turn",
-        sourceDefinitionId: definition.id,
-        sourceTitle: definition.title,
-        dieRoll,
-        randomPurpose: randomPurpose[0],
-        restrictedActionFamily: restriction,
-        randomCounterAfter: state.randomCounter,
-      });
-      return;
     }
   }
 

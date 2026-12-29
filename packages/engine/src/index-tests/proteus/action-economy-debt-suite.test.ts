@@ -7,7 +7,12 @@ import {
   getPlayerView,
   hashState,
   replayEvents,
+  validateGameState,
 } from "../../index";
+import {
+  answerBoardMember,
+  boardMemberStart,
+} from "../../test-fixtures/turn-start-continuations";
 import {
   ONR_V1_1_2K_CORP_DECK,
   ONR_V1_1_2K_RUNNER_DECK,
@@ -400,6 +405,133 @@ function viacoxStateForRoll(
 }
 
 describe("Proteus PRO017 action economy and debt suite", () => {
+  it.each([
+    [true, true],
+    [true, false],
+    [false, true],
+    [false, false],
+  ] as const)(
+    "offers each AI Board Member once, with separate grants (%s, %s)",
+    (first, second) => {
+      const { before, sources, start, drawn } = boardMemberStart();
+      const offer1 = start.actionEconomy!.pendingOffer!;
+      expect(offer1.sourceCardInstanceId).toBe(sources[0]);
+      const missing = structuredClone(drawn);
+      delete missing.actionEconomy!.pendingOffer!.remainingSourceIds;
+      expect(hashState(missing)).not.toBe(hashState(drawn));
+      expect(start.randomCounter).toBe(before.randomCounter + 1);
+      expect(drawn.randomCounter).toBe(start.randomCounter);
+      expect(drawn.actionEconomy?.pendingOffer).toEqual(offer1);
+      const next = answerBoardMember(drawn, first);
+      const offer2 = next.actionEconomy?.pendingOffer;
+      expect(offer2?.sourceCardInstanceId).toBe(sources[1]);
+      expect(next.randomCounter).toBe(start.randomCounter + 1);
+      expect(next.eventLog.at(-1)?.publicPayload).toMatchObject({
+        sourceDefinitionId: AI_BOARD_MEMBER,
+        extraActionAccepted: first,
+        restrictedActionFamily: offer1.restriction,
+        resolvedEffects: [
+          expect.objectContaining({
+            kind: "offer_restricted_action",
+            sourceDefinitionId: AI_BOARD_MEMBER,
+            dieRoll: offer2!.dieRoll,
+            restrictedActionFamily: offer2!.restriction,
+          }),
+        ],
+      });
+      expect(getLegalActions(next, "corp").map((a) => a.source)).toEqual([
+        sources[1],
+        sources[1],
+      ]);
+      expect(next.corp.clicks).toBe(drawn.corp.clicks + Number(first));
+      const end = answerBoardMember(next, second);
+      expect(end.actionEconomy?.pendingOffer).toBeUndefined();
+      expect(end.corp.clicks).toBe(
+        drawn.corp.clicks + Number(first) + Number(second),
+      );
+      const rolls = end.randomDrawRecords.slice(
+        before.randomDrawRecords.length,
+      );
+      expect(rolls.map((r) => r.purpose[4])).toEqual(sources);
+      const grants = end.actionEconomy?.grants ?? [];
+      expect(grants).toHaveLength(Number(first) + Number(second));
+      for (const [index, offer] of [offer1, offer2!].entries()) {
+        const die = Math.floor(rolls[index]!.value * 6) + 1;
+        expect(offer.dieRoll).toBe(die);
+        expect(offer.restriction).toBe(
+          die === 1 ? "corp_install" : die <= 3 ? "gain_credit" : "draw_card",
+        );
+        const grant = grants.find(
+          (g) => g.sourceCardInstanceId === sources[index],
+        );
+        if ([first, second][index])
+          expect(grant).toMatchObject({
+            restriction: offer.restriction,
+            dieRoll: die,
+            remaining: 1,
+          });
+        else expect(grant).toBeUndefined();
+      }
+      expect(end.randomCounter).toBe(next.randomCounter);
+      expect(validateGameState(end)).toEqual({ ok: true, errors: [] });
+      for (const from of [before, drawn, next]) {
+        const replay = replayEvents(
+          JSON.parse(JSON.stringify(from)),
+          JSON.parse(JSON.stringify(end.eventLog.slice(from.eventLog.length))),
+        );
+        expect(replay.ok).toBe(true);
+        expect(hashState(replay.state)).toBe(hashState(end));
+      }
+    },
+  );
+
+  it("uses the second AI Board Member credit independently of the first draw and restores the pending decision", () => {
+    const { drawn, sources } = boardMemberStart();
+    const first = answerBoardMember(drawn, true);
+    const restored = JSON.parse(JSON.stringify(drawn)) as GameState;
+    const alternative = answerBoardMember(restored, false);
+    expect(alternative.randomDrawRecords).toEqual(first.randomDrawRecords);
+    expect(alternative.actionEconomy?.pendingOffer).toEqual(
+      first.actionEconomy?.pendingOffer,
+    );
+    expect(alternative.actionEconomy?.grants ?? []).toHaveLength(0);
+    const both = answerBoardMember(first, true);
+    const credited = apply(both, "corp", (a) => a.type === "gain_credit");
+    expect(credited.corp.credits).toBe(both.corp.credits + 1);
+    expect(credited.actionEconomy?.grants).toMatchObject([
+      { sourceCardInstanceId: sources[0], restriction: "draw_card" },
+    ]);
+    const used = apply(credited, "corp", (a) => a.type === "draw_card");
+    expect(used.corp.hq).toHaveLength(credited.corp.hq.length + 1);
+    expect(used.corp.clicks).toBe(drawn.corp.clicks);
+    expect(used.actionEconomy?.grants ?? []).toHaveLength(0);
+    expect(used.randomDrawRecords).toEqual(first.randomDrawRecords);
+  });
+
+  it("rejects an old AI Board Member answer and consumes identical restrictions one at a time", () => {
+    const { drawn, sources } = boardMemberStart(2, "board-install");
+    const old = getLegalActions(drawn, "corp")[0]!;
+    const second = answerBoardMember(drawn, true);
+    expect(() => applyLegal(second, "corp", old)).toThrow();
+    const accepted = answerBoardMember(second, true);
+    const spent = apply(accepted, "corp", (a) => a.type === "gain_credit");
+    expect(spent.actionEconomy?.grants).toMatchObject([
+      { sourceCardInstanceId: sources[1], restriction: "gain_credit" },
+    ]);
+    const final = apply(spent, "corp", (a) => a.type === "gain_credit");
+    expect(final.actionEconomy?.grants ?? []).toHaveLength(0);
+    expect(final.corp.clicks).toBe(drawn.corp.clicks);
+  });
+
+  it("does not roll a second time for a single AI Board Member", () => {
+    const { before, drawn } = boardMemberStart(1);
+    for (const answer of [true, false]) {
+      const end = answerBoardMember(drawn, answer);
+      expect(end.randomCounter).toBe(before.randomCounter + 1);
+      expect(end.actionEconomy?.pendingOffer).toBeUndefined();
+    }
+  });
+
   it("AI Board Member offers optional restricted action families and filters the bound extra click", () => {
     const cases = [
       {

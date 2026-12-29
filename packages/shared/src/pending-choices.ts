@@ -792,7 +792,12 @@ export type RunnerPrivateLookOrigin = {
       paidByActionId: string;
       sourceAbilityId: CanonicalCapabilityId;
     }
-  | { kind: "definition"; sourceDefinitionId: CardDefinitionId }
+  | {
+      kind: "definition";
+      sourceDefinitionId: CardDefinitionId;
+      /** Shared virus counters still due this turn. No sampled cards. */
+      remainingVirusLookSources?: CardDefinitionId[];
+    }
 );
 
 export type CardEffectDiscardContinuation = {
@@ -807,6 +812,15 @@ export type CardEffectDiscardContinuation = {
 };
 
 export type ChoiceContinuation =
+  | {
+      family: "temporary_named_ice_rez";
+      originActionId: string;
+      sourceCardInstanceId: CardInstanceId;
+      sourceCardDefinitionId: CardDefinitionId;
+      targetServerId: Exclude<ServerId, "new_remote">;
+      targetIcePosition: number;
+      createdAtStateVersion: number;
+    }
   | {
       family: "card_effect_discard_from_grip";
       originActionId: string;

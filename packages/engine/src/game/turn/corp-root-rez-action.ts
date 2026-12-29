@@ -1,4 +1,4 @@
-import { requiresLastIceRezWindow } from "./root-rez-timing";
+import { requiresFortReplacementRezWindow } from "./root-rez-timing";
 import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
 import { withHostedCreditReservePreparation } from "../economy/hosted-credit-reserve-quote";
 import { quoteCorpRootRezCost } from "../payment";
@@ -25,7 +25,7 @@ export function buildCorpRootRezAction(
     !quote.canPay ||
     !card ||
     card.rezzed ||
-    requiresLastIceRezWindow(card.definitionId)
+    requiresFortReplacementRezWindow(card.definitionId)
   )
     return undefined;
   const action = deps.action(
