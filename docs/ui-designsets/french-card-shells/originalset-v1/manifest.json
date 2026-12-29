@@ -1835,11 +1835,11 @@
       "collectorNumber": "141",
       "title": "Raven Microcyb Owl",
       "art": "data/card-assets/runner-hardware/art/onr_v1_141_raven-microcyb-owl.png",
-      "artSHA256": "67b7925b2e1b4888b2bdb6e537292e5f68d42d777454cd2bbd9ca5f871c7c1df",
+      "artSHA256": "976737e7d639ffd24aea1eba5fc859a1de8ec66891ba8d80cf4bf2a8adadd5ad",
       "frenchRulesSHA256": "16acec5c6d0c3329bf989afa6d6d1b489d11e8482b13438f7f8d14d814393c02",
       "printedSpecSHA256": "2765dd112ac91e7325d0c485fde4985f1962595d93a9200951270089f562e6c2",
       "file": "onr_v1_141_raven-microcyb-owl-fr-sans-titre.webp",
-      "sha256": "e04497adda8c744169bee67f2f1ee292e2decde1a7a67e7c3fca01296435d3d6",
+      "sha256": "ee17d688ee0f31cdee44dec2d70ddea0d1f6db86f0945a1e2e42b7d5b126f9bd",
       "ruleFont": 33.5
     },
     {
@@ -2277,11 +2277,11 @@
       "collectorNumber": "175",
       "title": "Un rōnin en vadrouille",
       "art": "data/card-assets/runner-resources/art/onr_v1_175_ronin-around.png",
-      "artSHA256": "feace7c70b07b1dc690008274bbaa11377fa01ff58ac1b86d875ebb29bd4aec3",
+      "artSHA256": "1f1c81984d3df78c1dfeec8d4676ef2b4ac104b190a10ad4ffb5622e77e31fc9",
       "frenchRulesSHA256": "cfc0dc245127b01e88e08e0763d66ff74494a64c1467cfb2e56b2e588608fa4f",
       "printedSpecSHA256": "42b98ab79734e9946228d13433303830541a05a01cdf7fe250efc5e516896414",
       "file": "onr_v1_175_ronin-around-fr-sans-titre.webp",
-      "sha256": "05f84cb1633e52936286f347c7711bfc4e88e9111ae39def30615dc56751f74d",
+      "sha256": "a9f639434c48753c72bd333f4183fd6419da3dad5275eee64f80b2a01fc210b7",
       "ruleFont": 35
     },
     {
@@ -4188,11 +4188,11 @@
       "collectorNumber": "322",
       "title": "Consortium Euromarché",
       "art": "data/card-assets/localized/de/art/onr_v1_322_euromarket-consortium.png",
-      "artSHA256": "535e106bda5680f76de444059184befd99d5d9203bf976b24c9b3232dcb3a6e6",
+      "artSHA256": "4eaa5a727c2f8ccfa7997b7f95339f9c14bb94b42b28529bca21831613c4f185",
       "frenchRulesSHA256": "7224bfbe04e475174de128a26bfb8404c868fd74ccc3fde84ed4fa49e71ae02e",
       "printedSpecSHA256": "511dc89b30ea08502fd07d081b713c6ad13c029ffc086ee0a7a53ef098c8e771",
       "file": "onr_v1_322_euromarket-consortium-fr-sans-titre.webp",
-      "sha256": "cc7443feab16071ae7b8ec0d9185bfe4055d05051f43293f553eca9f62e526a9",
+      "sha256": "03062f62d4d9399ca175b19164d88b5d7f97d0e2076eaba6d01897891507c059",
       "ruleFont": 36
     },
     {

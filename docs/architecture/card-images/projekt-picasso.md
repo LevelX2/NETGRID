@@ -8,8 +8,8 @@ und zur Bedeutung der Karte passen. Die technischen Anleitungen bündelt die
 ## Aktueller Stand
 
 Die [aktive Auswahl](../../../data/card-assets/delivery-selection.json) ist
-v7. Gegenüber v1 haben 121 von 976 Karten eine andere Illustration.
-Für die nächste Auswahl bleiben 855 bisher unveränderte Motive.
+v8. Gegenüber v1 haben 141 von 976 Karten eine andere Illustration.
+Für die nächste Auswahl bleiben 835 bisher unveränderte Motive.
 
 | Runde | Paketstand | Ergebnis                                                                       |
 | ----- | ---------- | ------------------------------------------------------------------------------ |
@@ -19,9 +19,10 @@ Für die nächste Auswahl bleiben 855 bisher unveränderte Motive.
 | 4     | v5         | 20 Illustrationen. 14 Karten mit neuen Stimmungstexten.                        |
 | 5     | v6         | 20 Illustrationen. 14 Karten mit neuen Stimmungstexten.                        |
 | 6     | v7         | 20 Illustrationen, davon vier in früher CGI. Acht neue Stimmungstexte.         |
+| 7     | v8         | 20 Illustrationen. Alle Kartentexte und Spielwerte bleiben gleich.            |
 
-Die 122 Änderungen betreffen 121 Karten. „In dieser Reihenfolge“ (MW-R31)
-wurde zweimal überarbeitet. Bei v3 bis v7 erfolgte die Rücksicherung aus
+Die 142 Änderungen betreffen 141 Karten. „In dieser Reihenfolge“ (MW-R31)
+wurde zweimal überarbeitet. Bei v3 bis v8 erfolgte die Rücksicherung aus
 dem synchronisierten OneDrive-Ordner. Die
 [Veröffentlichungsdaten](../../runbooks/card-asset-publication.md#veröffentlichter-und-anonym-geprüfter-bestand)
 enthalten die geprüften Paketstände und die Prüfsummen für eine erneute Rücksicherung.

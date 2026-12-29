@@ -873,12 +873,12 @@
       "printingId": "maintenance_window_mw-c68",
       "collectorNumber": "MW-C68",
       "title": "Concession de nuit",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/night-operations-concession.png",
-      "artSHA256": "e87c8e486bafbcdfdbc7beb19948db1247e2a3309f7fd944fc66f43fd550add1",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c68-468674858c94.png",
+      "artSHA256": "468674858c940a54ac58de726bf185961c8394f92262f3d18fcd4e48da6a9d5a",
       "frenchRulesSHA256": "1067f879d5c46f40e5b57790e0639481f1f72c4d7907680cde3589645de425dd",
       "printedSpecSHA256": "b8bccb30cf81772ae590dff7b2a971a5a847bd51c72ff4da83372d495b77e8cb",
       "file": "maintenance_window_mw-c68-fr-sans-titre.webp",
-      "sha256": "63e8be5eb528ae9580159263f31c8eeda8bb2f5836f69aa0dbf8e0c2ebd3d35e",
+      "sha256": "64285e814b68368934bfea22e18b6bc2f4885fa24aaa004e34d6fadff0d4143c",
       "ruleFont": 36
     },
     {
@@ -2134,12 +2134,12 @@
       "printingId": "maintenance_window_mw-r82",
       "collectorNumber": "MW-R82",
       "title": "La Seconde Épine",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r82-1996.png",
-      "artSHA256": "3499c16f4512eface33487ad5870656010852607eefae12dfde742c6f61d4ccc",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r82-243df599bb8e.png",
+      "artSHA256": "243df599bb8e1c5276884d30a4e5c3bfa8aee9c181f66c227095c1c375cf6e80",
       "frenchRulesSHA256": "31a2152ab0b75d84c31fdc648945fbab368333647b3e91e57faa11c4bec5240b",
       "printedSpecSHA256": "9d1b8f5f98e50772a75d803a190dc48e3b3aa707d094a6c0b5c2a3480475e28b",
       "file": "maintenance_window_mw-r82-fr-sans-titre.webp",
-      "sha256": "b2d3307195033c737b06396d2ba8d7c0699a498bf3691540558ff14e2eb0b9ee",
+      "sha256": "cb85240dffa99dc49dee7c9b9471c1f61c400f810f33d601cfde639a941451e5",
       "ruleFont": 36
     },
     {
@@ -2147,12 +2147,12 @@
       "printingId": "maintenance_window_mw-r83",
       "collectorNumber": "MW-R83",
       "title": "Trois Ponts",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r83-1996.png",
-      "artSHA256": "384628c3f9488ec472784bd739346140ffea351a72d70b69dbe061461e5057dd",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r83-362315edae72.png",
+      "artSHA256": "362315edae72c5a75f984ddce0bc8c1e25becc2435833202bf06f20bae3c395a",
       "frenchRulesSHA256": "2ba77ecfa8003cc6a6cb435aa527dbc628e0a0225bb803eb6238e177ed2376f9",
       "printedSpecSHA256": "45814f84a6c7533aba6e4e3ea000e35d8eb7d60c9e1568c34518119c113f4471",
       "file": "maintenance_window_mw-r83-fr-sans-titre.webp",
-      "sha256": "e13fc4d2691ecc01a20919a074137e153604723fed5388a837c789235a7063f7",
+      "sha256": "b7d6a9bc6b9df196bbbab09072482910bd9dc80f6edc45d86a72975a5688704d",
       "ruleFont": 36
     }
   ]

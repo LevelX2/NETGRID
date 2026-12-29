@@ -555,14 +555,14 @@
         "en": "Ronin Around"
       },
       "file": "onr_v1_175_ronin-around.png",
-      "scene": "A network cafe built into a converted noodle stall in a rain-soaked market. A small clearly visible older adult Japanese technician in a flowing slate coat tests a hardware wafer while a discreet surveillance lens unfolds from the counter. Cozy orange light and rich indigo rain.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Hand-painted narrative realism on board. Small observed human details, strange light on skin, rubbed oil paint, crisp foreground, muted distance. No modern concept art. A network cafe built into a converted noodle stall in a rain-soaked market. A small clearly visible older adult Japanese technician in a flowing slate coat tests a hardware wafer while a discreet surveillance lens unfolds from the counter. Cozy orange light and rich indigo rain. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "scene": "A ronin on a virtual BBS fans out five expansion boards beneath a circuit-lined straw hat.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, landscape wide 16:9. Art ONLY, edge to edge, absolutely NO card frame, graphic border, typography, letters, digits, symbols of brands, signature or watermark. Classic 1996 cyberpunk card illustration spirit of Limited and Proteus, future as seen from 1995, independent original art and designs. One startling visual joke, an unmistakable silhouette at postage-stamp size. Crop safety: the printed title will cover the upper 22% later so keep that area organically continuous background with NO critical subject, and allow the outer 15% left and right for cropping. Keep faces, gesture and key objects large and grouped in the central 65% width, BELOW that top area. No blank strip. No soft-focus cinematic concept art, modern holographic UI or generic glossy neon city. Ronin Around. A virtual BBS bazaar inside a data fortress. Colour woodcut worthy of a 1990s Japanese cyberpunk zine. A wandering disreputable itinerant ronin avatar with a broad straw hat, stubbled chin, one theatrically squinting emerald artificial eye and a little cable dangling from his ear. The hat has a ribbed motherboard underside. Seen waist-up in mid frame he gleefully fans out FIVE oversized grey computer expansion boards in front of his face as if they were playing cards or a samurai fan, gold edge connectors and vermilion chips clearly visible. A tiny green glowing telephone handset tied to his belt. A receding row of torii gates made of beige CRT monitors, lavender mist and receding broken floor grid behind, pure indigo, rice-paper cream, orange red. Bold flat prints with carved edges. Keep brim below upper quarter and hand and fan centered.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-29"
       },
-      "sha256": "feace7c70b07b1dc690008274bbaa11377fa01ff58ac1b86d875ebb29bd4aec3",
+      "sha256": "1f1c81984d3df78c1dfeec8d4676ef2b4ac104b190a10ad4ffb5622e77e31fc9",
       "width": 1672,
       "height": 941
     },
@@ -855,14 +855,14 @@
         "en": "Back Door to Rivals"
       },
       "file": "onr_proteus_130_back-door-to-rivals.png",
-      "scene": "Two rival corporate data towers linked by an improvised side-door optical bridge, a small blank gold disc appearing at the junction as a tracing beam loses the connection. Wide vertiginous city scene, copper, violet and rain, no people.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Mechanical surrealism. Meticulous 1990s painted paperback illustration, tangible late-20th century plastics and dull worn metal, strange ambient colour, off-kilter perspective. Two rival corporate data towers linked by an improvised side-door optical bridge, a small blank gold disc appearing at the junction as a tracing beam loses the connection. Wide vertiginous city scene, copper, violet and rain, no people. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "scene": "A polygon cat slips through a rival's vault door as the tracing beam passes overhead.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, landscape wide 16:9. Art ONLY, edge to edge, absolutely NO card frame, graphic border, typography, letters, digits, symbols of brands, signature or watermark. Classic 1996 cyberpunk card illustration spirit of Limited and Proteus, future as seen from 1995, independent original art and designs. One startling visual joke, an unmistakable silhouette at postage-stamp size. Crop safety: the printed title will cover the upper 22% later so keep that area organically continuous background with NO critical subject, and allow the outer 15% left and right for cropping. Keep faces, gesture and key objects large and grouped in the central 65% width, BELOW that top area. No blank strip. No soft-focus cinematic concept art, modern holographic UI or generic glossy neon city. Back Door to Rivals. A virtual thief escapes being traced and profits. Surreal 1990s low-poly 3-D computer art in the Net. Monumental closed ultramarine corporate vault door receding to the right in a polished cobalt wall. A tiny orange pet flap cut into its base at center is swinging out. Halfway through, the rear half of a nimble lemon-yellow geometric polygon CAT with tail lifted high and tip curled into a question mark, running inside, a single spinning gold coin behind it on the black and white tiling. A hard thin magenta laser search beam misses the tail and ends on the floor beside it. Point of view almost on floor, huge blocks of saturated color, sharp long shadows, old fashioned synthetic perfect gradients, no texture, funny contrast of imposing bulk and tiny secret entrance. Make cat rump, back legs, tail, coin and flap the big central grouping.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-29"
       },
-      "sha256": "627ce044832a76cffc9dce9f440381351e6a040a12f310fb768c8be8e56fb817",
+      "sha256": "9aeb19f66cb55e5353b7a72054c647d3e2b949fad364dbd15ae4a186c79aa2e8",
       "width": 1672,
       "height": 941
     },

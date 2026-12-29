@@ -274,11 +274,11 @@
       "collectorNumber": "C021",
       "title": "Surveillance satellitaire",
       "art": "data/card-assets/localized/de/art/onr_classic_021_satellite-monitors.png",
-      "artSHA256": "a443c83f44e80fd55a6de880657d22b5caf8dfc6d8555626e6a3fde7570637db",
+      "artSHA256": "89fa5c683938a4ba3ded3100e00da9f3633a384bcf3a31c55641e17c195d1b48",
       "frenchRulesSHA256": "4079026ebce2d7954126d2bbb5c140ba3db9eb6acb9a157adeb11bfe22a06460",
       "printedSpecSHA256": "39c369313b0d823233c57164edbbd7222481f46a6d3ab5511e5cef564ee39d06",
       "file": "onr_classic_021_satellite-monitors-fr-sans-titre.webp",
-      "sha256": "7507357865c80ce7ae86c90f5682151161b5bb446b517b27f09329931d753596",
+      "sha256": "27b011a6621aa030600c5cd48b6d11152b50a297a94d7c73f4134bdd0c1906bf",
       "ruleFont": 36
     },
     {

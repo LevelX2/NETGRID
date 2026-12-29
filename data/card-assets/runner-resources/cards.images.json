@@ -1430,11 +1430,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_175_ronin-around.png",
-        "sha256": "feace7c70b07b1dc690008274bbaa11377fa01ff58ac1b86d875ebb29bd4aec3"
+        "sha256": "1f1c81984d3df78c1dfeec8d4676ef2b4ac104b190a10ad4ffb5622e77e31fc9"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_175_ronin-around-de-f36ef3c7238c2cdf.webp",
-        "sha256": "f36ef3c7238c2cdf1c6e52a46364ea1739d2746abe1486ed6284777e3840442f",
+        "file": "generated-runner-resources/onr_v1_175_ronin-around-de-b714b0a246c7acf5.webp",
+        "sha256": "b714b0a246c7acf59a1d9939bf626531f1a7ab82af7334a3b8008fa6d917704d",
+        "byteSize": 703014,
         "layout": {
           "ruleFont": 34.5,
           "titleFont": 57,
@@ -1442,12 +1443,12 @@
           "bottom": 970.7599999999996,
           "limit": 977,
           "lineCount": 7
-        },
-        "byteSize": 625008
+        }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_175_ronin-around-en-f8c50cc53d019f47.webp",
-        "sha256": "f8c50cc53d019f47a374bae93bb4d949947a3d653aea92d8bea6c6774418cbd8",
+        "file": "generated-runner-resources/onr_v1_175_ronin-around-en-795cb6cdae3a76d4.webp",
+        "sha256": "795cb6cdae3a76d41a9527579e4fde81f98881f417d22749df196ce5de25379f",
+        "byteSize": 707268,
         "layout": {
           "ruleFont": 35,
           "titleFont": 57,
@@ -1455,13 +1456,12 @@
           "bottom": 975.7999999999997,
           "limit": 977,
           "lineCount": 7
-        },
-        "byteSize": 628648
+        }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_v1_175_ronin-around-fr-eeefeaaf06a40974.webp",
-        "sha256": "eeefeaaf06a4097426e6fc52b5707cc968c863a821fc33febed7d48dc07681f7",
-        "byteSize": 626350
+        "file": "generated-runner-resources/onr_v1_175_ronin-around-fr-8e66be92fae10ec1.webp",
+        "sha256": "8e66be92fae10ec1a2ad069f1105df7bc59657fab3397f58d8237e1e59e953b4",
+        "byteSize": 701744
       }
     },
     {
@@ -2210,11 +2210,12 @@
       },
       "artwork": {
         "file": "art/onr_proteus_130_back-door-to-rivals.png",
-        "sha256": "627ce044832a76cffc9dce9f440381351e6a040a12f310fb768c8be8e56fb817"
+        "sha256": "9aeb19f66cb55e5353b7a72054c647d3e2b949fad364dbd15ae4a186c79aa2e8"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-de-2e0096f32d0a8643.webp",
-        "sha256": "2e0096f32d0a86430c5ceb982110c8ba5f2dcab06ca2ae385d286b26bbaffb02",
+        "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-de-e257f4d9975f407d.webp",
+        "sha256": "e257f4d9975f407d2a5db56e3ace38be4aabecec291d1914fdb6584d9aa45e90",
+        "byteSize": 422132,
         "layout": {
           "ruleFont": 36,
           "titleFont": 51,
@@ -2222,12 +2223,12 @@
           "bottom": 868.5999999999998,
           "limit": 977,
           "lineCount": 4
-        },
-        "byteSize": 608722
+        }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-en-7da6311e24992bdc.webp",
-        "sha256": "7da6311e24992bdc5a4b940099ac5046dad7602122afb0931d2c2e71c24238fc",
+        "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-en-8affdc217d8defbc.webp",
+        "sha256": "8affdc217d8defbcbf3d1f76c48708748a5a4a743b216b38b7161dfd0ba588ef",
+        "byteSize": 410774,
         "layout": {
           "ruleFont": 34.5,
           "titleFont": 57,
@@ -2235,13 +2236,12 @@
           "bottom": 859.325,
           "limit": 977,
           "lineCount": 4
-        },
-        "byteSize": 610650
+        }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-fr-1779d15e0a75a12a.webp",
-        "sha256": "1779d15e0a75a12ab1c21166e303e45b10be2237b1860950648cfc710f3364e0",
-        "byteSize": 601012
+        "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-fr-46bc0dc292e9157c.webp",
+        "sha256": "46bc0dc292e9157caa96467a64c4c6ab780500f7c7f04ba2f2f350d237456491",
+        "byteSize": 410156
       }
     },
     {

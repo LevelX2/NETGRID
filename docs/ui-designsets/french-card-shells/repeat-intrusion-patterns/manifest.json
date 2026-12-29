@@ -898,11 +898,11 @@
       "collectorNumber": "RIP-C069",
       "title": "Base de données RIP",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c069.png",
-      "artSHA256": "cc0543010896d8cad854e53ecd1406550d65cc1d32044257ea7cb37f87158d2a",
+      "artSHA256": "94b7ae88b3209f5f37f829abe1603b2d17ea78bb85774310c6fdf0a75ffe38ba",
       "frenchRulesSHA256": "db2afcd8d40af1d11f41141fe1a71d3dc0dda72fb73c0cc27739ddd4ebf6c0eb",
       "printedSpecSHA256": "7ffbe104ebe0aee94b50ecd694cd82d87414514d1c22c1480c87539734081ca5",
       "file": "repeat_intrusion_patterns_rip-c069-fr-sans-titre.webp",
-      "sha256": "4fd375640e7f8043bf5085b4b55bc63a3b1a39df4bc8d346dafc7c65bc88de58",
+      "sha256": "2162e5894a2692b299622f2c365e00bf5ba8c3afa6d570e8d2c0acdba65c6082",
       "ruleFont": 36
     },
     {
@@ -1223,11 +1223,11 @@
       "collectorNumber": "RIP-R017",
       "title": "Surveillance",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r017.png",
-      "artSHA256": "95398b13f8291faf5cef11b840330d97361cb60c3cd7c762a781a89d1bb3058a",
+      "artSHA256": "618571f875e42ddc3c3358756b671fd003a705fc1edee5f120046b9bd431a930",
       "frenchRulesSHA256": "ec3dc1adb18af7c03dcc512c9710333c4e874c7cdc45ef0ff7863eca50be17dc",
       "printedSpecSHA256": "9c368d367066c7083c00c7a3f0e649806af69050ea79f00d1bb6a5c0e97615b0",
       "file": "repeat_intrusion_patterns_rip-r017-fr-sans-titre.webp",
-      "sha256": "2aef750fe7ae57e08d4a310012df7f020f10d1859a079f3b4b07e4b5bd9cf3eb",
+      "sha256": "300fc48c97844817f210f80eeb7d425c5ea0886f814a844372e37a9cbed2a0a1",
       "ruleFont": 36
     },
     {
@@ -1587,11 +1587,11 @@
       "collectorNumber": "RIP-R045",
       "title": "Prototype de mémoire WuTech",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r045.png",
-      "artSHA256": "229568c6d17866e4cb8b2603388d32fc1ffc55b72e0f7acd8b486ab8559dcc33",
+      "artSHA256": "947389dc04cc3f0e7fd91ab966b78f5c084ecb0fa48e13fd93931c35a6b88e8b",
       "frenchRulesSHA256": "2ee0c6e0d6678de150a6488fb88a1997994d5528e55f191c419098d0a6d81196",
       "printedSpecSHA256": "aa3a30de27968749e95c0f5ca890c1abd77e0e39be1433cb2149e013714b3db5",
       "file": "repeat_intrusion_patterns_rip-r045-fr-sans-titre.webp",
-      "sha256": "24393d84e7a71562de190c14b3c5aff0dcf53c319eb2a3f56418c1f264a160d5",
+      "sha256": "7fa8071958c5f39bf11f07dbbc60e69a1ea1b5708fc8679450a7803dac2d31f9",
       "ruleFont": 36
     },
     {
@@ -1795,11 +1795,11 @@
       "collectorNumber": "RIP-R061",
       "title": "La vie est belle",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r061.png",
-      "artSHA256": "71856e2627c95100f4f9a1407c2860119a97de06275446af2b00a0cf0116a5b9",
+      "artSHA256": "6d2a7718a71ceda808cea39b9006f5161145d95bc863aef6dadd698e67495534",
       "frenchRulesSHA256": "bc9b3ea21c10496975d5460b466e1d02659ca07734e6c89f820f0196ce04cf1a",
       "printedSpecSHA256": "5bd9e3245f469741fa4fde9df7ee2f0fdfa27743eeadc405f2ef812fc42e5bb1",
       "file": "repeat_intrusion_patterns_rip-r061-fr-sans-titre.webp",
-      "sha256": "147085c2c2816dd385d59fde6db266ac344b887bb4282cc2077ee2a1ce205499",
+      "sha256": "4530d16e659cfcc5938d0600abf7137bd29474bf3e2847a883e73904cd36128f",
       "ruleFont": 36
     },
     {
@@ -1925,11 +1925,11 @@
       "collectorNumber": "RIP-R071",
       "title": "La ceinture de rouille",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r071.png",
-      "artSHA256": "9342a04a5a5c755dc69474ae1c96529043b2992fd2391bb8887abe769f9ecd7f",
+      "artSHA256": "375d68be1db33661d81907e7e318b1d506a198c5179dee7456b3d4682b988ae7",
       "frenchRulesSHA256": "5be1106814ed1f99f6517fa565a0831ada3ede4bb8ed457190e9da99ff258c23",
       "printedSpecSHA256": "0b82e3a2a18f99261a67a2da14d7320f24efb8c5e484ddebbf1083936f258a50",
       "file": "repeat_intrusion_patterns_rip-r071-fr-sans-titre.webp",
-      "sha256": "f5b227da9e675ed6b84e8ee65c73f806856929123a138804806770c0f5545a22",
+      "sha256": "886207152aa1ed3432582ad9111c4a99d7efeeedfe59afeba300d9628238492d",
       "ruleFont": 33
     },
     {

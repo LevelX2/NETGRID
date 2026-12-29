@@ -1899,15 +1899,15 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_077_weapons-depot.png",
-        "sha256": "594263a0dd14d63ac1626eb095b5ca0358dd9c0ad3961ea23f21c5b76c1792d1"
+        "sha256": "d2f97fa7d36ebf90b0f6feaad4092c71f51b7d3a882f30f7cb46d6403510b86d"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_077_weapons-depot.webp",
-        "sha256": "7d9b9c0f525a7b9454ae9bde6bfaa08654efcd2dcf341103f96a61240fcaf3b1"
+        "sha256": "ee32188f9539155053ae95e78aa2165ab5980dd04d202e11cc0879e2bf934abf"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_proteus_077_weapons-depot-en-f01225ca458e87f3.webp",
-        "sha256": "f01225ca458e87f325d76271381070d4ed4d4a920360f34c0b20a1c555e58758",
+        "file": "generated-corporation-upgrades/onr_proteus_077_weapons-depot-en-2391eebe950edd9e.webp",
+        "sha256": "2391eebe950edd9e7e5793cd87e73ff2a39079c1f97541d883b40f243d827281",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1916,12 +1916,12 @@
           "limit": 977,
           "lineCount": 3
         },
-        "byteSize": 475910
+        "byteSize": 523668
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_077_weapons-depot-fr-69f1fc1c20ff89f8.webp",
-        "sha256": "69f1fc1c20ff89f8a35f0f8625d11b4b69755dc70d7322f4453944505e6f1489",
-        "byteSize": 468294
+        "file": "generated-corporation-upgrades/onr_proteus_077_weapons-depot-fr-b007afd4e746cf1d.webp",
+        "sha256": "b007afd4e746cf1d0713498cc41e2ebd78b239f35cb6e52b2f994343ae7da523",
+        "byteSize": 525246
       }
     },
     {

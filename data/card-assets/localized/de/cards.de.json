@@ -5831,12 +5831,12 @@
       "trashCost": 4,
       "sourceText": "Hand size +2;\nA, [1]: Draw two cards.",
       "localizedRulesText": "Handgröße +2;\n\nA, [1]: Ziehe zwei Karten.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. Interlocking coin edges connect miniature old stone trading houses into a European machine. Bird's eye survey, dark azure wash. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, landscape wide 16:9. Art ONLY, edge to edge, absolutely NO card frame, graphic border, typography, letters, digits, symbols of brands, signature or watermark. Classic 1996 cyberpunk card illustration spirit of Limited and Proteus, future as seen from 1995, independent original art and designs. One startling visual joke, an unmistakable silhouette at postage-stamp size. Crop safety: the printed title will cover the upper 22% later so keep that area organically continuous background with NO critical subject, and allow the outer 15% left and right for cropping. Keep faces, gesture and key objects large and grouped in the central 65% width, BELOW that top area. No blank strip. No soft-focus cinematic concept art, modern holographic UI or generic glossy neon city. EuroMarket Consortium. Satire of the ANNUALLY REASSIGNED SEATS on a board of European megacorporations. A grotesque game of musical chairs high above a European skyline. Radical perspective and extreme foreground foreshortening: two desperate middle-aged European corporate executives in navy pinstripe suits with white collars and neurojacks, their long ties streaming behind, lunging toward the same single bright red upholstered executive swivel chair that is happily rolling away on tiny wheels across a glossy chessboard floor. The nearest one's mouth gapes, the thin bald one's pince-nez glasses fly off. Two loose white paper dossiers flutter behind. Low wide view at caster height, red chair in the middle, faces on either side at mid height. Tall windows, distant cathedral spires and domes behind. Sophisticated, sharply caricatured European financial magazine cover, exaggerated very angular gouache and colored pencils. Powder blue, navy, lipstick red and mustard.\n\nEdit: Edit this supplied NETGRID artwork for its final cropping. Keep its exact unique 1990s cyberpunk illustration style, colours and visual joke. Full bleed landscape 16:9 art only. No text, numbers, logos, frame or watermark. Correct ONLY the large foreground hand of the executive at left. Replace that specific problematic foreshortened flesh hand with a wonderfully menacing obvious chromed cybernetic prosthetic right hand with THREE mechanical articulated claw prongs, black hinges and small brass knuckle bolts, grasping for the same chair. Keep the white cuff, all other people and hands, expressions, perspective, and red chair exactly. Let the crown of the black-haired man sit just slightly lower below the top fifth. No extra hands.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "535e106bda5680f76de444059184befd99d5d9203bf976b24c9b3232dcb3a6e6",
+        "generatedOn": "2026-12-29",
+        "sha256": "4eaa5a727c2f8ccfa7997b7f95339f9c14bb94b42b28529bca21831613c4f185",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -5849,8 +5849,8 @@
       "art": "art/onr_v1_322_euromarket-consortium.png",
       "rendered": {
         "full": "rendered/full/onr_v1_322_euromarket-consortium.webp",
-        "fullSha256": "c63686c4bcc2cac2daa46e486cffa578550e42977a0261fd8e10e131df19990e",
-        "fullByteSize": 516320
+        "fullSha256": "5c78d55524cb5b441c6508beae7c50df891327e307028b67cf772f8027a810b5",
+        "fullByteSize": 571802
       }
     },
     {
@@ -11223,12 +11223,12 @@
       "trashCost": 3,
       "sourceText": "The difficulty of Black Ops agendas installed in this fort is reduced by 1.\n\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
       "localizedRulesText": "Die Entwicklungsanforderung von Agenden des Typs Schwarze Operation in diesem Datenfort ist um 1 reduziert.\n\nRezze eine Region bei der Installation. Installiere sie nur, wenn du ihre Rezkosten bezahlen kannst. Pro Datenfort darf nur eine Region installiert sein; trashe ältere Regionen.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Low-key neo-noir lithograph with ink wash. Chiaroscuro, heavy velvet shadows and shafts of dull light, restraint and unease. A sealed corporate storage depot lined with anonymous green freight cases under one hard overhead lamp, gigantic sliding security hatch, bleak warehouse perspective. No visible weapons. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, landscape wide 16:9. Art ONLY, edge to edge, absolutely NO card frame, graphic border, typography, letters, digits, symbols of brands, signature or watermark. Classic 1996 cyberpunk card illustration spirit of Limited and Proteus, future as seen from 1995, independent original art and designs. One startling visual joke, an unmistakable silhouette at postage-stamp size. Crop safety: the printed title will cover the upper 22% later so keep that area organically continuous background with NO critical subject, and allow the outer 15% left and right for cropping. Keep faces, gesture and key objects large and grouped in the central 65% width, BELOW that top area. No blank strip. No soft-focus cinematic concept art, modern holographic UI or generic glossy neon city. Weapons Depot, a region where corporate Black Operations can be arranged faster. Pitch-black corporate humour, seen directly from ABOVE a freshly opened broad silver executive attaché case with intense lemon yellow die-cut foam. A crisp unmistakable EMPTY black silhouette where a heavy futuristic pistol once lay in that foam. In the remaining fitted spaces a perfectly ordinary black striped business necktie rolled up, a neat row of copper cartridges, and a tiny white porcelain cup with dark espresso in its own round cutout. The corporate hitman's morning kit. A few drops of spilled coffee. A black leather gloved thumb rests on the lower rim. Extremely bold minimalist editorial photo montage, sharp 1995 color photocopier textures, matte black and lemon yellow, one precisely cast shadow. The empty pistol void is the main icon in the center, pointing right, all important objects within middle two thirds. Open case lid at top, latches below. No people or writing.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "594263a0dd14d63ac1626eb095b5ca0358dd9c0ad3961ea23f21c5b76c1792d1",
+        "generatedOn": "2026-12-29",
+        "sha256": "d2f97fa7d36ebf90b0f6feaad4092c71f51b7d3a882f30f7cb46d6403510b86d",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -11241,8 +11241,8 @@
       "art": "art/onr_proteus_077_weapons-depot.png",
       "rendered": {
         "full": "rendered/full/onr_proteus_077_weapons-depot.webp",
-        "fullSha256": "7d9b9c0f525a7b9454ae9bde6bfaa08654efcd2dcf341103f96a61240fcaf3b1",
-        "fullByteSize": 480718
+        "fullSha256": "ee32188f9539155053ae95e78aa2165ab5980dd04d202e11cc0879e2bf934abf",
+        "fullByteSize": 529590
       }
     },
     {
@@ -12132,12 +12132,12 @@
       "trashCost": 1,
       "sourceText": "At the start of each of your turns, you may roll a die for each run Runner made during his or her last turn. For each 1, give Runner a tag.",
       "localizedRulesText": "Zu Beginn jedes eigenen Zuges darfst du für jeden Run des Runners in seinem letzten Zug einen Würfel werfen. Für jede 1 erhält der Runner einen Tag.",
-      "artPrompt": "Single borderless original artwork for a mid-1990s speculative cyberpunk card. Landscape wide 16:9. The sides can bleed away. The top strip is part of the picture but has no crucial detail. No letters, no readable type, no branding or numbers, no captions or card frame. Absolutely no painterly fantasy game look, no modern UI, no neon city. A drab beige office seen from high in the corner through a circular fisheye security camera. One lonely dark-suited desk worker holds up a little pocket mirror squarely at the viewer. In the mirror, instead of his own face, a great blue and white planet Earth is looking back. Pale green monochrome 1992 closed circuit video still, dusty phosphor streaks in near black corners. Earth the sole spot of colour, at centre. Real mundane clutter. Creepy institutional surveillance, documentary photographic quality. No timestamp or overlay.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, landscape wide 16:9. Art ONLY, edge to edge, absolutely NO card frame, graphic border, typography, letters, digits, symbols of brands, signature or watermark. Classic 1996 cyberpunk card illustration spirit of Limited and Proteus, future as seen from 1995, independent original art and designs. One startling visual joke, an unmistakable silhouette at postage-stamp size. Crop safety: the printed title will cover the upper 22% later so keep that area organically continuous background with NO critical subject, and allow the outer 15% left and right for cropping. Keep faces, gesture and key objects large and grouped in the central 65% width, BELOW that top area. No blank strip. No soft-focus cinematic concept art, modern holographic UI or generic glossy neon city. Satellite Monitors. A fantastically paranoid corporate spy satellite as seen from slightly below in earth orbit, foreshortened stubby silver cylinder and folding rectangular blue solar panels. The whole front is one ENORMOUS amber camera lens shaped like a human eye with a red targeting reticle over a single minuscule running man reflected on the glass. The satellite is comically wearing a beige private investigator's battered fedora tipped low over its one eye. Black space above and the luminous striped curve of Earth's cloud cover below. Retro space program propaganda poster, dramatically angled composition, coarse edged cut-paper shapes, ultramarine, ivory, rust and gold. Keep the fedora brim BELOW the upper quarter, the big lens is prominent and central. No human body, no speech bubble.\n\nEdit: Edit this supplied NETGRID artwork for its final cropping. Keep its exact unique 1990s cyberpunk illustration style, colours and visual joke. Full bleed landscape 16:9 art only. No text, numbers, logos, frame or watermark. Zoom out, tilt the camera up slightly. The TOP of the detective hat must be one full quarter of the picture height down from the top edge of the landscape composition. Give this absurd satellite plenty of unbroken black outer space and a few small stars ABOVE the WHOLE HAT. Keep bright glinting lens, red crosshairs, tiny runner silhouette, both solar wings and Earth. Same striking stylized vintage printed look.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "a443c83f44e80fd55a6de880657d22b5caf8dfc6d8555626e6a3fde7570637db",
+        "generatedOn": "2026-12-29",
+        "sha256": "89fa5c683938a4ba3ded3100e00da9f3633a384bcf3a31c55641e17c195d1b48",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -12150,8 +12150,8 @@
       "art": "art/onr_classic_021_satellite-monitors.png",
       "rendered": {
         "full": "rendered/full/onr_classic_021_satellite-monitors.webp",
-        "fullSha256": "c8b72fe0f2a148e3991b56340eaf1523804f6be1e7c89abe7dca3237512416b5",
-        "fullByteSize": 399138
+        "fullSha256": "0da987745d4e0eb0b40914e15e7ac941ac2d9a68e0704cd9f1db941f6bd83d4a",
+        "fullByteSize": 474098
       }
     },
     {
