@@ -91,8 +91,9 @@ answer different questions.
 
 ### Meister
 
-[Project Meister](../architecture/ai/projekt-meister.md) covers both phases of
-Corp bot development, including Meister 2. Oldboy remains the default.
+[Project Meister](../architecture/ai/projekt-meister.md) guides development of
+the Corporation bots and records the evidence for their decisions.
+Oldboy remains the default.
 [Maestro H](../architecture/ai/projekt-meister.md#fortsetzung-mit-maestro) can
 compare funded agenda and fort alternatives. Both bots now retain protected
 installs when both public choices for *Workshop Under Track Four* preserve
