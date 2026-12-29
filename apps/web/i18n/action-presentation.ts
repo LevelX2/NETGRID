@@ -240,6 +240,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionConfirmDecision: "Confirm decision",
   actionInstall: "Install",
   actionInstallProtectServer: "Protect {server}",
+  actionInstallIceHeading: "{fort} · Position 1 is innermost.",
+  actionInstallIcePosition: "Position {position}",
   actionInstallProtectServerPosition:
     "Install protecting {server}, ICE position {position}",
   choiceDeclineDraw: "Decline to draw",
@@ -1502,6 +1504,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionConfirmDecision: "Entscheidung bestätigen",
   actionInstall: "Installieren",
   actionInstallProtectServer: "Vor {server}",
+  actionInstallIceHeading: "{fort} · Position 1 ist ganz innen.",
+  actionInstallIcePosition: "Position {position}",
   actionInstallProtectServerPosition:
     "Vor {server} an ICE-Position {position} installieren",
   choiceDeclineDraw: "Auf das Ziehen verzichten",
@@ -2796,6 +2800,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionConfirmDecision: "Confirmer la décision",
   actionInstall: "Installer",
   actionInstallProtectServer: "Devant {server}",
+  actionInstallIceHeading: "{fort} · La position 1 est la plus proche du fort.",
+  actionInstallIcePosition: "Position {position}",
   actionInstallProtectServerPosition:
     "Installer devant {server}, position de GLACE {position}",
   choiceDeclineDraw: "Renoncer à piocher",

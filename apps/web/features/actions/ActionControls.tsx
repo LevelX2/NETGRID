@@ -2,6 +2,7 @@
 
 import {
   Award,
+  ChevronRight,
   PanelTopClose,
   PanelTopOpen,
   Pause,
@@ -504,7 +505,9 @@ export function OverflowAwareActionButton({
         data-tooltip={tooltipText}
         data-action-tone={tone === "default" ? undefined : tone}
       >
-        {agendaIcon ? (
+        {buttonProps["aria-haspopup"] === "menu" ? (
+          <ChevronRight size={iconSize ?? 15} aria-hidden="true" />
+        ) : agendaIcon ? (
           <Award size={iconSize ?? 15} aria-hidden="true" />
         ) : (
           <ActionLeadIcon

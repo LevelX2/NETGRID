@@ -1,4 +1,4 @@
-import { markupText } from "../test-utils/markup";
+import { markupAttributes, markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { createRef } from "react";
@@ -73,13 +73,16 @@ it.each(["de", "en", "fr"] as const)(
             actions={actions}
             anchorRef={createRef<HTMLButtonElement>()}
             disabled={false}
-            actionLabelForAction={(a) =>
-              boardCardActionLabel(view, a, presentations, locale)
+            actionLabelForAction={(a, part) =>
+              boardCardActionLabel(view, a, presentations, locale, part)
             }
             onAction={() => {}}
           />
         </IntlProvider>,
       );
+      expect(markupAttributes(menu, "button", "aria-label")).toEqual([
+        { de: "Vor HQ", en: "Protect HQ", fr: "Devant QG" }[locale],
+      ]);
       expect(actions.map((a) => Number(a.payload?.iceInstallIndex)).sort((a,b) => a-b)).toEqual([0,1,2]);
       for (const action of actions) {
         const index = Number(action.payload?.iceInstallIndex);
@@ -88,7 +91,15 @@ it.each(["de", "en", "fr"] as const)(
           "actionInstallProtectServerPosition",
           { server: locale === "fr" ? "QG" : "HQ", position: index + 1 },
         );
-        expect(menu).toContain(expected);
+        expect(
+          boardCardActionLabel(
+            view,
+            action,
+            presentations,
+            locale,
+            "icePosition",
+          ),
+        ).toBe(`Position ${index + 1}`);
         for (const label of [
           actionButtonLabel(action, presentations, locale),
           contextualCardActionLabel(action, presentations, locale),
