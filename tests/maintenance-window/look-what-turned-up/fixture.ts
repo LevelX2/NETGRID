@@ -108,3 +108,58 @@ export function installOption(
   if (!option) throw Error("Missing install option " + cardId);
   return option.id;
 }
+
+/** Native installations on a controlled synthetic starting position. Both
+ * direct guests are real 1-MU programs; the 2-MU target needs both spaces. */
+export function fullImpFixture(targetDefinitionId = 271) {
+  let initial = fixture();
+  initial.runner.clicks = 4;
+  initial.runner.credits = 40;
+  const host = add(initial, 245, "full_imp");
+  const guests = [
+    add(initial, 224, "guest_clown"),
+    add(initial, 243, "guest_hammer"),
+  ];
+  initial = apply(
+    initial,
+    offer(
+      initial,
+      "runner",
+      (a) => a.type === "install_card" && a.source === host,
+    ),
+  );
+  for (const guest of guests)
+    initial = apply(
+      initial,
+      offer(
+        initial,
+        "runner",
+        (a) =>
+          a.type === "install_card" &&
+          a.source === guest &&
+          a.payload?.hostOnCardId === host &&
+          !a.payload?.runnerProgramTrashBeforeInstall,
+      ),
+    );
+  const target = add(initial, targetDefinitionId, "private_full_host_target");
+  const secondDraw = add(initial, 633, "full_host_draw", "stack");
+  const offered = play(initial);
+  const option = offered.pendingChoice?.options.find(
+    (o) =>
+      o.value === target &&
+      o.runnerInstallAction?.payload?.hostOnCardId === host &&
+      o.runnerInstallAction?.payload?.runnerProgramTrashBeforeInstall === true,
+  );
+  if (!option) throw Error("missing native full-Imp installation");
+  const opening = choose(offered, [option.id]);
+  return {
+    initial,
+    offered,
+    opening,
+    option,
+    host,
+    guests,
+    target,
+    drawn: [secondDraw, "draw_filler"],
+  };
+}

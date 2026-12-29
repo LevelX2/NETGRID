@@ -1081,10 +1081,17 @@ die Wahl die handelnde Seite. Mit Zugkopf entfällt das eigene Präfix.
   Wird die Reserve schon bei der Rückgabe auf die Hand freigesetzt,
   ist sie sowohl im offenen Tausch als auch im zusammengefassten Ergebnis
   sichtbar. Die Anzeige übernimmt diese öffentliche Folge in Ereignisreihenfolge.
-- **07b offen** · Ziehen mit Installation bei 719 auf einem vollen
-  Host mit `drawAndInstallDetail` gegenprüfen. Bei Erfolg den öffentlich
-  gebundenen Host, bei Abbruch den Schutz des privaten Ziels belegen.
-  Native Ausgangsfälle in `tests/maintenance-window/look-what-turned-up/`.
+- **07b.1 Vollhost-Nachweis** · Ziehen mit Installation bei 719 auf dem
+  tatsächlich vollen Imp (2 MU): Der native Erfolg bindet die gewählten
+  öffentlichen Gäste, den installierten Ziel- und Hostbeleg, den tatsächlichen
+  Preis und keinen weiteren Klick. `drawAndInstallDetail` verwendet die bereits
+  gemeinsame Hostdarstellung; die abgelöste offene MU-Fortsetzung darf nicht
+  als eigenständige generische Installation mit privatem Ziel zurückfallen.
+  Leere Auswahl schützt das verborgene Handziel und lässt Gäste/Kosten unverändert;
+  ein unzureichender nichtleerer Teil wird ohne Zustandsänderung abgelehnt.
+  Native Fälle in `tests/maintenance-window/look-what-turned-up/` und echte
+  Chronik in DE/EN/FR, simple/full, beide Sichten und Beobachter. Andere
+  Installationsfamilien bleiben außerhalb dieses Nachweises.
 - **12.9c.5b.3** · Beim Passieren gerezzten ICE meldet die Subroutine
   die Pflicht für den weiteren Run. Erst beim Weitermachen entstehen
   in `passIceProgramTrash` pro Auslösung eine Auswahl mit öffentlicher
