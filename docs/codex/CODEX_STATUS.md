@@ -34,13 +34,13 @@ reviews, selection, production and cleanup. Start there for the current round.
 
 ### Enemy
 
-[Enemy](../architecture/ai/projekt-enemy.md) is a first proposal for both
-sides. It asks which opposing strategies, threats and responses a player
-can infer from observed cards and actions, including opportunities the
-opponent passed up. First Blood covers the player's own deck. Meister
-and the Corp planners own Corp decisions. Runner decisions stay with
-the Runner planners. EN-01 would check what each side already knows
-before a decision. No gameplay changes or new trials have started.
+[Enemy](../architecture/ai/projekt-enemy.md) is in planning. The concept
+review identified two questions for the bots. Will the Runner attack a
+specific remote? Will the Corp use a tag for damage if the Runner keeps
+it? [EN-01](../architecture/ai/projekt-enemy.md#drei-rekonstruktionen-für-en-01)
+would reconstruct three decisions from existing games. The availability
+of independent comparison cases and any improvement over current
+predictions remain open. Bot decisions are unchanged.
 
 ### First Blood
 
