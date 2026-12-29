@@ -16,7 +16,7 @@ const ACTION_CLIPS = {
   install_known: actionClip(["open"], 0),
   rez_card: actionClip(["rez"]),
   pump: actionClip(["pump"], 0),
-  break_subroutine: actionClip(["break"], 0),
+  break_subroutine: actionClip(["break", "break2"], 0),
   jack_out: actionClip(["exit"]),
   remove_tag: actionClip(["clean"]),
   trash: actionClip(["trash2"]),
@@ -58,6 +58,24 @@ export const PREMIUM_AUDIO_CUE_KEYS = [
 ] as const;
 
 export type PremiumAudioCueKey = (typeof PREMIUM_AUDIO_CUE_KEYS)[number];
+
+// Minimum gaps between confirmed impulses in a burst, in seconds.
+// The web event names use underscores, some WAV keys use hyphens.
+const runGaps = new Map<string, number>([
+  ["run_start", 0.24],
+  ["ice_rez", 0.22],
+  ["pump", 0.12],
+  ["break_subroutine", 0.16],
+  ["run_success", 0.18],
+  ["access", 0.14],
+  ["agenda_runner", 0.55],
+  ["jack_out", 0.24],
+  ["run_stopped", 0.24],
+]);
+
+export function runCueGap(key: string): number | undefined {
+  return runGaps.get(key.replaceAll("-", "_"));
+}
 
 export type PremiumAudioCueDefinition = {
   files: readonly [string, ...string[]];
@@ -102,14 +120,14 @@ export const PREMIUM_AUDIO_MANIFEST = {
   },
   "run-start": {
     files: [`${ROOT}/run/run-start.wav`],
-    gain: 0.64,
+    gain: 1,
     cooldownMs: 300,
     preload: true,
     category: "run",
   },
   "ice-rez": {
     files: [`${ROOT}/security/ice-rez.wav`],
-    gain: 0.54,
+    gain: 1,
     cooldownMs: 220,
     preload: true,
     category: "security",
@@ -118,7 +136,7 @@ export const PREMIUM_AUDIO_MANIFEST = {
     files: [`${ROOT}/access/access.wav`],
     gain: 1,
     cooldownMs: 120,
-    preload: false,
+    preload: true,
     category: "access",
   },
   "gain-tag": {
@@ -130,9 +148,9 @@ export const PREMIUM_AUDIO_MANIFEST = {
   },
   "agenda-runner": {
     files: [`${ROOT}/agenda/agenda-stolen-descent.wav`],
-    gain: 0.7,
+    gain: 1,
     cooldownMs: 700,
-    preload: false,
+    preload: true,
     category: "agenda",
   },
   "agenda-corp": {

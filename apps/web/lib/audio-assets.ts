@@ -1,10 +1,12 @@
 import {
   PREMIUM_AUDIO_MANIFEST,
+  runCueGap,
   type PremiumAudioCueKey,
 } from "./audio-manifest";
 
 const MAX_MASTER_VOLUME = 0.8;
 const MAX_ACTIVE_SOURCES = 8;
+const HIT_INTERVAL = 0.14;
 const DAMAGE_CUES = new Set<PremiumAudioCueKey>([
   "damage-net",
   "damage-meat",
@@ -14,6 +16,9 @@ const DAMAGE_CUES = new Set<PremiumAudioCueKey>([
 type ActiveSource = {
   cue: PremiumAudioCueKey;
   source: AudioBufferSourceNode;
+  ordered: boolean;
+  start: number;
+  end: number;
 };
 
 export type AudioAssetEngineDependencies = {
@@ -27,6 +32,7 @@ export type AudioAssetPlayOptions = {
   forceFallback?: boolean;
   intensity?: number;
   delay?: number;
+  preview?: boolean;
 };
 
 export function clampAudioVolume(volume: number): number {
@@ -47,8 +53,8 @@ export class AudioAssetEngine {
   private readonly activeSources: ActiveSource[] = [];
   private readonly fetchAsset: typeof fetch;
   private readonly now: () => number;
-  private damageEpoch = 0;
   private pumpStep = 0;
+  private timeline = { ready: Promise.resolve(), next: 0 };
 
   constructor(private readonly dependencies: AudioAssetEngineDependencies) {
     this.fetchAsset = dependencies.fetchAsset ?? ((...args) => fetch(...args));
@@ -79,21 +85,19 @@ export class AudioAssetEngine {
     const context = this.dependencies.context();
     if (!context) return false;
     const definition = PREMIUM_AUDIO_MANIFEST[cue];
+    const damage = DAMAGE_CUES.has(cue);
+    const gap = options.preview ? undefined : matchCueGap(cue);
     const requestedAt = this.now();
     const previousRequest = this.lastRequestedAt.get(cue);
     if (
+      (gap === undefined || cue === "flatline" || definition.category === "result") &&
       previousRequest !== undefined &&
       requestedAt - previousRequest < definition.cooldownMs
     )
       return true;
+    if (cue === "flatline" && !options.preview) this.resetTimeline();
     this.lastRequestedAt.set(cue, requestedAt);
-    if (cue === "flatline") {
-      this.damageEpoch += 1;
-      this.stopActiveDamageSources();
-    }
-    const damageEpoch = this.damageEpoch;
 
-    const damage = DAMAGE_CUES.has(cue);
     const intensity = options.intensity ?? 1;
     const count = damage
       ? boundedDamageImpulseCount(intensity)
@@ -102,7 +106,9 @@ export class AudioAssetEngine {
         : 1;
     const first = this.roundRobin.get(cue) ?? 0;
     this.roundRobin.set(cue, first + count);
-    if (cue === "pump") {
+    if (cue === "run-start" || cue === "ice-rez") {
+      this.lastRequestedAt.delete("pump");
+    } else if (cue === "pump") {
       this.pumpStep =
         previousRequest !== undefined && requestedAt - previousRequest < 1200
           ? Math.min(3, this.pumpStep + 1)
@@ -110,22 +116,32 @@ export class AudioAssetEngine {
     }
     const step = cue === "pump" ? this.pumpStep : 0;
     const requestedStart = context.currentTime + (options.delay ?? 0);
-    let buffers: AudioBuffer[];
-    try {
-      buffers = await Promise.all(
-        Array.from({ length: count }, (_, i) =>
-          this.loadBuffer(
-            context,
-            definition.files[(first + i) % definition.files.length]!,
-          ),
+    // Load in parallel, then schedule in event order, even on a cold cache.
+    // Only the scheduling step waits for its predecessor, never playback.
+    const loading = Promise.all(
+      Array.from({ length: count }, (_, i) =>
+        this.loadBuffer(
+          context,
+          definition.files[(first + i) % definition.files.length]!,
         ),
-      );
-    } catch {
-      this.lastRequestedAt.delete(cue);
+      ),
+    ).catch(() => null);
+    const timeline = this.timeline;
+    const ready = gap === undefined
+      ? loading
+      : Promise.all([loading, timeline.ready]).then(([buffers]) => buffers);
+    if (gap !== undefined) timeline.ready = ready.then(() => undefined);
+    const buffers = await ready;
+    if (gap !== undefined && timeline !== this.timeline) return true;
+    if (!buffers) {
+      if (this.lastRequestedAt.get(cue) === requestedAt)
+        this.lastRequestedAt.delete(cue);
       return false;
     }
-    if (damage && damageEpoch !== this.damageEpoch) return true;
-    const start = Math.max(requestedStart, context.currentTime);
+    const start = Math.max(
+      requestedStart, context.currentTime, gap === undefined ? 0 : timeline.next,
+    );
+    if (gap !== undefined) timeline.next = start + gap * count;
     buffers.forEach((buffer, index) => {
       const level =
         cue === "draw"
@@ -138,11 +154,27 @@ export class AudioAssetEngine {
         cue,
         buffer,
         safeVolume * definition.gain * level,
-        start + index * (damage ? 0.14 : 0.084),
+        start + index * (damage ? HIT_INTERVAL : 0.084),
         1 + step * 0.045,
+        gap !== undefined,
       );
     });
     return true;
+  }
+
+  resetTimeline(): void {
+    this.timeline = { ready: Promise.resolve(), next: 0 };
+    for (const active of [...this.activeSources]) {
+      if (active.ordered && active.end > 0) {
+        active.source.stop();
+        active.end = 0;
+      }
+    }
+    this.lastRequestedAt.delete("pump");
+    this.lastRequestedAt.delete("flatline");
+    this.lastRequestedAt.delete("game-won");
+    this.lastRequestedAt.delete("game-lost");
+    this.roundRobin.delete("break_subroutine");
   }
 
   clearCache(): void {
@@ -183,15 +215,10 @@ export class AudioAssetEngine {
     gainValue: number,
     start: number,
     rate: number,
+    ordered: boolean,
   ): void {
-    while (this.activeSources.length >= MAX_ACTIVE_SOURCES) {
-      const oldest = this.activeSources.shift();
-      try {
-        oldest?.source.stop();
-      } catch {
-        // A source that already ended needs no further cleanup.
-      }
-    }
+    const end = start + buffer.duration / rate;
+    this.makeRoom(start, end);
     const source = context.createBufferSource();
     const gain = context.createGain();
     source.buffer = buffer;
@@ -201,7 +228,7 @@ export class AudioAssetEngine {
     gain.connect(
       this.dependencies.output?.(context, cue) ?? context.destination,
     );
-    const active = { cue, source };
+    const active = { cue, source, start, end, ordered };
     this.activeSources.push(active);
     source.onended = () => {
       const index = this.activeSources.indexOf(active);
@@ -212,14 +239,26 @@ export class AudioAssetEngine {
     source.start(start);
   }
 
-  private stopActiveDamageSources(): void {
-    for (const active of [...this.activeSources]) {
-      if (!DAMAGE_CUES.has(active.cue)) continue;
-      try {
-        active.source.stop();
-      } catch {
-        // A source that already ended needs no further cleanup.
-      }
+  private makeRoom(start: number, end: number): void {
+    if (this.activeSources.length < MAX_ACTIVE_SOURCES) return;
+    // Concurrency can only increase at a start, including a future one
+    // already scheduled before a long, immediate sound arrived.
+    const overlap = this.activeSources.filter(s => s.start < end && s.end > start);
+    if (overlap.length < MAX_ACTIVE_SOURCES) return;
+    const times = overlap.map(s => Math.max(start, s.start)).sort((a, b) => a - b);
+    for (const at of new Set(times)) {
+      const playing = overlap.filter(s => s.start <= at && s.end > at);
+      if (playing.length < MAX_ACTIVE_SOURCES) continue;
+      const victim = playing.find(s => s.cue === "pump" || s.cue === "draw") ?? playing[0]!;
+      victim.source.stop(at);
+      victim.end = at;
     }
   }
+}
+
+function matchCueGap(cue: PremiumAudioCueKey): number | undefined {
+  if (DAMAGE_CUES.has(cue)) return HIT_INTERVAL;
+  if (cue === "flatline") return 0.55;
+  if (cue === "game-won" || cue === "game-lost") return 0;
+  return runCueGap(cue);
 }

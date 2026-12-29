@@ -1,6 +1,9 @@
 import { writeFileSync } from "node:fs";
 
-// NETGRID agenda-steal cue. Original deterministic synthesis without samples.
+// The sustained end of this original synthesis is a source for the live mix.
+// Keep the isolated source separate from the mastered game asset.
+const output = process.argv[2];
+if (!output) throw new Error("Usage: node scripts/generate-agenda-steal-sound.mjs <new-source.wav>");
 const sr = 48000;
 const smooth = (x) => {
   x = Math.max(0, Math.min(1, x));
@@ -94,7 +97,7 @@ function createCue(name, duration, compose) {
         44 + i * 4 + ch * 2,
       );
     }
-  writeFileSync(new URL(name, import.meta.url), wav);
+  writeFileSync(name, wav, { flag: "wx" });
   console.log(
     JSON.stringify({
       name,
@@ -108,7 +111,7 @@ function createCue(name, duration, compose) {
 // Six short descending notes,
 // then a separated, sustained lowest note: D4 C4 Bb3 A3 G3 F3 — D3.
 createCue(
-  "../apps/web/public/audio/netgrid/agenda/agenda-stolen-descent.wav",
+  output,
   2.43,
   (tone) => {
     const notes = [293.66, 261.63, 233.08, 220, 196, 174.61, 146.83];

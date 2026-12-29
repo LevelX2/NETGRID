@@ -2342,6 +2342,44 @@ function view(side: Side, overrides: Partial<PlayerView> = {}): PlayerView {
 }
 
 describe("confirmed match audio", () => {
+  it.each(["corp", "runner"] as const)("sounds each run event once for %s with or without overlays", (side) => {
+    const boost = {
+      actor: "runner", aiReasonCode: "runner.encounter.pump_breaker",
+      pumpBreakerId: "breaker_1", pumpStrengthAmount: 1,
+    };
+    const events = [
+      event(1, "start_run", { actor: "runner", serverId: "hq" }),
+      event(2, "rez_ice", { actor: "corp", serverId: "hq" }),
+      event(3, "pump_breaker", { ...boost, ...poolPump(1, 5), breakerStrengthAfter: 2 }),
+      event(4, "pump_breaker", { ...boost, ...poolPump(1, 4), breakerStrengthAfter: 3 }),
+      event(5, "decline_rez", { actor: "corp", runPhase: "access" }),
+      event(6, "access_card", { actor: "runner", redactedKind: "accessed_card" }),
+      event(7, "steal_agenda", { actor: "runner", runnerCostPenaltySupportWindowOpened: true }),
+      event(8, "steal_agenda", { actor: "runner" }),
+    ].map((entry, i) => ({ ...entry, stateVersionBefore: i, stateVersionAfter: i + 1 }));
+    for (const actionCuesEnabled of [true, false]) {
+      const { actionSound, cues } = deriveEventPresentation({
+        viewerSide: side, playerView: view(side), events,
+      }, { matchEnded: false, actionCuesEnabled });
+      expect(cues.some(cue => cue.sound)).toBe(false);
+      expect(events.map(e => actionSound(e)?.sound)).toEqual([
+        "run_start", "ice_rez", "pump", "pump", "run_success", "access", undefined, "agenda_runner",
+      ]);
+    }
+  });
+
+  it("recognizes the current public run after the card play acknowledgement", () => {
+    const start = { effectId: 1, kind: "start_run", visibility: "public", runId: 2, serverId: "hq" };
+    const played = event(14, "play_event", { actor: "runner", resolvedEffects: [start] });
+    const { actionSound } = deriveEventPresentation({
+      viewerSide: "runner", playerView: view("runner"), events: [played],
+      locallySoundedEventIds: new Set([14]),
+    }, { matchEnded: false, actionCuesEnabled: true });
+    expect(actionSound(played)?.sound).toBe("run_start");
+    for (const effect of [{ ...start, visibility: "private_to_side" }, { ...start, runId: 1 }])
+      expect(actionSoundForActionType("play_event", "public", { resolvedEffects: [effect] }, 2)).toBe("play");
+  });
+
   it.each([
     ["rez_card", "rez_card"],
     ["pump_breaker", "pump"],

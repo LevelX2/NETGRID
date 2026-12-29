@@ -1,9 +1,8 @@
 # NETGRID premium audio pack
 
-Except for the locally synthesized cues described below, the WAV files in this
-directory were generated specifically for NETGRID with ElevenLabs Sound
-Effects on 2026-08-22. They are not stock sounds and do not contain voices or
-third-party recordings.
+The original ElevenLabs Sound Effects pack was generated specifically for
+NETGRID on 2026-08-22. Local synthesis and the run mix below have separate
+source records. See each file's entry in `audio-provenance.json`.
 
 ## Menu music
 
@@ -11,9 +10,23 @@ third-party recordings.
 synthesis, created without third-party samples or recordings. The loop
 is encoded from the 48-second stereo master as 48 kHz Opus.
 
+## Run mix
+
+The 2026-12-29 mix uses edited OpenAI Sound effects, earlier NETGRID cues
+and fragments of the menu music. The run opening and ICE activation also
+retain material from the original ElevenLabs Free pack. Its restrictions
+and attribution below still apply to those two files.
+
+The ten 48 kHz stereo PCM16 masters are `run/run-start.wav`,
+`security/ice-rez.wav`, `access/access.wav`, `agenda/agenda-stolen-descent.wav`
+and the action files `pump.wav`, `break.wav`, `break2.wav`, `success.wav`,
+`exit.wav` and `stop.wav`. The `runMix` record identifies the original source
+revision and the OpenAI Sound recording by hash. Each master lists its
+individual inputs. Only the finished masters are needed for playback.
+
 ## Local action sounds and turn cues
 
-All files in `actions/`, both files in `turns/`, `access/access.wav`,
+The remaining files in `actions/`, both files in `turns/`,
 `damage/damage-net.wav` and `damage/damage-meat.wav` are original NETGRID
 syntheses from 2026-12-12. Layered oscillators, short envelopes and filtered
 noise produce the sounds without samples or provider recordings. Each file
@@ -26,7 +39,7 @@ The ElevenLabs-specific terms below do not apply to them.
 `results/game-won-fanfare.wav` is an original, locally synthesized electronic
 fanfare created on 2026-09-13. It uses six repeated opening notes followed by
 an ascending C-major finish. It contains no samples or provider-generated
-audio; the ElevenLabs-specific terms below apply to the other assets only.
+audio. The ElevenLabs-specific terms below do not apply to the fanfare.
 Regenerate it with `node scripts/generate-victory-fanfare.mjs` from the
 repository root. Output is 48 kHz, stereo, 16-bit PCM, 3.79 seconds, normalized
 to a sample peak of -3 dBFS. The manifest uses a dedicated filename so browser
@@ -34,18 +47,15 @@ caches cannot serve the previous victory sound and a 3.8-second cooldown to
 prevent the fanfare from overlapping itself. Per-asset provenance fields
 override the pack defaults in `audio-provenance.json`.
 
-## Locally synthesized agenda-steal cue
+## Locally synthesized source for the agenda steal
 
-`agenda/agenda-stolen-descent.wav` is an original, locally synthesized cue
-created on 2026-09-13. Six short electronic notes descend before a brief pause
-and a sustained lowest note. It contains no samples or provider-generated
-audio; ElevenLabs-specific terms do not apply to this asset. Regenerate it
-with `node scripts/generate-agenda-steal-sound.mjs` from the repository root.
-Output is 48 kHz, stereo, 16-bit PCM, 2.43 seconds, normalized to -17 dBFS RMS
-with a sample-peak ceiling of -3 dBFS. The `agenda-runner` cue uses a dedicated
-filename to avoid the previous sound being served from browser caches.
+The last note of the 2026-09-13 descent forms part of the current
+`agenda-runner` master. To recreate the original 2.43-second source, run
+`node scripts/generate-agenda-steal-sound.mjs <new-source.wav>` at the
+repository root. Choose a new file outside the public directory.
+The script refuses to overwrite an existing file.
 
-## License basis reviewed
+## License basis reviewed for the ElevenLabs pack
 
 - Account tier at generation time: ElevenLabs Free.
 - Terms reviewed: [ElevenLabs Terms of Service for the EEA](https://elevenlabs.io/terms-of-use-eu), last updated 2026-03-31.

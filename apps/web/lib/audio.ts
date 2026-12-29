@@ -1,7 +1,7 @@
 import type { ApiGameResultSummary } from "@netgrid/shared";
 
 import type { ActionSoundKind } from "../app/action-cues";
-import { AudioAssetEngine } from "./audio-assets";
+import { AudioAssetEngine, type AudioAssetPlayOptions } from "./audio-assets";
 import { audioOutput } from "./audio-mix";
 import {
   isActionClip,
@@ -16,6 +16,10 @@ const premiumAudioEngine = new AudioAssetEngine({
   context: audioContext,
   output: audioOutput,
 });
+
+export function resetMatchAudioTimeline(): void {
+  premiumAudioEngine.resetTimeline();
+}
 
 export function seriesAudioOutcome(
   result: GameResultSummary,
@@ -126,6 +130,7 @@ export function playMatchStartJingle(volume: number): void {
   playPremiumWithFallback("match-start", volume, () =>
     playSyntheticMatchStartJingle(volume),
   );
+  void premiumAudioEngine.preloadImportant();
 }
 
 function playSyntheticMatchStartJingle(volume: number): void {
@@ -180,7 +185,7 @@ export function playActionCueSound(
 ): void {
   if (volume <= 0) return;
   if (isActionClip(kind)) {
-    playActionClip(kind, volume, repeatCount, options.delay);
+    playActionClip(kind, volume, { intensity: repeatCount, delay: options.delay ?? 0 });
     return;
   }
   const premiumCue = premiumCueForActionSound(kind);
@@ -189,12 +194,7 @@ export function playActionCueSound(
       premiumCue,
       volume,
       () => playSyntheticActionCueSound(kind, volume, repeatCount),
-      {
-        ...(options.forceFallback !== undefined
-          ? { forceFallback: options.forceFallback }
-          : {}),
-        intensity: repeatCount,
-      },
+      { ...options, intensity: repeatCount },
     );
     return;
   }
@@ -204,11 +204,10 @@ export function playActionCueSound(
 function playActionClip(
   cue: ActionClip,
   volume: number,
-  intensity: number,
-  delay = 0,
+  options: AudioAssetPlayOptions,
 ) {
   void premiumAudioEngine
-    .play(cue, volume, { intensity, delay })
+    .play(cue, volume, options)
     .then((played) => {
       if (!played) console.error("netgrid_audio_clip_unavailable", { cue });
     });
@@ -221,7 +220,7 @@ export function playPremiumAudioCue(
 ): void {
   if (volume <= 0) return;
   if (isActionClip(cue)) {
-    playActionClip(cue, volume, options.intensity ?? 1);
+    playActionClip(cue, volume, { intensity: options.intensity ?? 1, preview: true });
     return;
   }
   const fallback = () => {
@@ -239,7 +238,7 @@ export function playPremiumAudioCue(
       options.intensity ?? 1,
     );
   };
-  playPremiumWithFallback(cue, volume, fallback, options);
+  playPremiumWithFallback(cue, volume, fallback, { ...options, preview: true });
 }
 
 function playSyntheticActionCueSound(
@@ -282,7 +281,7 @@ function playPremiumWithFallback(
   cue: PremiumAudioCueKey,
   volume: number,
   fallback: () => void,
-  options: { forceFallback?: boolean; intensity?: number } = {},
+  options: AudioAssetPlayOptions = {},
 ): void {
   void premiumAudioEngine
     .play(cue, volume, options)

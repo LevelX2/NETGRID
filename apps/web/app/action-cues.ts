@@ -15,7 +15,7 @@ import {
   type PublicEventIdentity,
 } from "@netgrid/shared";
 export { actionCueWindow } from "../features/actions/action-cue-window";
-import type { ActionClip } from "../lib/audio-manifest";
+import { runCueGap, type ActionClip } from "../lib/audio-manifest";
 import { requirePublicCardTitle } from "../features/cards/public-card-presentation";
 import { cardDefinitionIdValue } from "../features/cards/card-definition-id";
 import type {
@@ -1053,7 +1053,8 @@ export function actionSoundForActionType(
       payload.deflectorChoiceOpened === true ||
       breakerPause(actionType, payload) ||
       runStartFunding(actionType, payload) ||
-      (actionType === "jack_out" && payload.runnerCostPenaltySupportWindowOpened === true)
+      ((actionType === "jack_out" || actionType === "steal_agenda") &&
+        payload.runnerCostPenaltySupportWindowOpened === true)
     )
       return undefined;
     if (actionType === "resolve_choice" && payload.canceledBreaker)
@@ -1150,13 +1151,13 @@ export function actionSoundForActionType(
         ? "install_hidden"
         : "install_known";
     }
+    if (effects.some((effect) => effect.kind === "start_run"))
+      return "run_start";
     if (
       actionType === "resolve_choice" ||
       actionType === "activated_card_ability" ||
       actionType === "trigger_ability"
     ) {
-      if (effects.some((effect) => effect.kind === "start_run"))
-        return "run_start";
       if (effects.some((effect) => effect.kind === "rez_card"))
         return "rez_card";
       if (effects.some((effect) => effect.kind === "trash_card"))
@@ -1383,14 +1384,26 @@ export function deriveEventPresentation(
   // A suppressed cue can still own a confirmed sound. Reuse its exact event,
   // never a projection from an earlier delivery or a coalesced action.
   const prepared = new Map<PublicGameEvent, ReturnType<typeof cueAction>>();
-  const cues = !options.matchEnded && options.actionCuesEnabled
+  const visual = !options.matchEnded && options.actionCuesEnabled
     ? collectActionCues(input, prepared) : [];
-  const overlays = new Set(cues.filter(cueOwnsAction).map(cue => cue.eventId));
+  const overlays = new Set(visual.filter(cueOwnsAction).map(cue => cue.eventId));
+  // Access and outcome windows can replace queued run overlays. Give their
+  // sounds to the confirmed event once, before the visual queue coalesces.
+  const runSounds = new Map<MatchEventId, ActionSoundKind>();
+  const cues = visual.map<OpponentActionCue>((cue) => {
+    if (!cue.sound || runCueGap(cue.sound) === undefined) return cue;
+    const { sound, ...silent } = cue;
+    runSounds.set(cue.eventId, sound);
+    return silent;
+  });
   const acceptsEvent = (event: PublicGameEvent) => !breakCostReceiptProblem(event, { cardPresentationsById: input.contextByEventId?.[event.eventId]?.cardPresentationsById });
   return {
     cues, damageImpacts: deriveDamageImpactCues(input), acceptsEvent,
     actionSound(event: PublicGameEvent) {
-      if (!acceptsEvent(event) || overlays.has(event.eventId)) return;
+      if (!acceptsEvent(event)) return;
+      const runSound = runSounds.get(event.eventId);
+      if (runSound) return { sound: runSound, soundCount: 1 };
+      if (overlays.has(event.eventId)) return;
       const { sound, soundCount } = prepared.get(event) ?? cueAction(input, event);
       if (sound) return { sound, soundCount };
     },

@@ -93,6 +93,126 @@ describe("premium audio manifest", () => {
 });
 
 describe("AudioAssetEngine", () => {
+  it("preloads the complete run including both breaks and every outcome", async () => {
+    const context = new FakeAudioContext();
+    const fetchAsset = vi.fn<typeof fetch>().mockResolvedValue(audioResponse());
+    const engine = new AudioAssetEngine({
+      context: () => context as unknown as AudioContext, fetchAsset,
+    });
+    await engine.preloadImportant();
+    const requests = fetchAsset.mock.calls.length;
+    for (const cue of [
+      "run-start", "ice-rez", "pump", "break_subroutine", "break_subroutine",
+      "run_success", "access", "agenda-runner", "jack_out", "run_stopped",
+    ] as const) {
+      await engine.play(cue, 1);
+    }
+    expect(fetchAsset).toHaveBeenCalledTimes(requests);
+    expect(context.sources).toHaveLength(10);
+  });
+
+  it("keeps a cold run in order, even when the first request finishes last", async () => {
+    const context = new FakeAudioContext();
+    let release!: (response: Response) => void;
+    const first = new Promise<Response>((resolve) => { release = resolve; });
+    const fetchAsset = vi.fn<typeof fetch>()
+      .mockImplementationOnce(() => first)
+      .mockResolvedValue(audioResponse());
+    const engine = new AudioAssetEngine({
+      context: () => context as unknown as AudioContext, fetchAsset, now: () => 0,
+    });
+    const run = [
+      "run-start", "ice-rez", "pump", "pump", "pump", "pump",
+      "break_subroutine", "break_subroutine", "run_success", "access", "agenda-runner", "game-won",
+    ] as const;
+    const queued = run.map(cue => engine.play(cue, 1));
+    await vi.waitFor(() => expect(context.decodeAudioData).toHaveBeenCalledTimes(8));
+    expect(context.sources).toHaveLength(0);
+    expect(fetchAsset.mock.calls.slice(3, 5).map(([file]) => file)).toEqual(
+      PREMIUM_AUDIO_MANIFEST.break_subroutine.files,
+    );
+    context.currentTime = 5;
+    release(audioResponse());
+    await Promise.all(queued);
+    expect(starts(context)).toEqual([
+      5000, 5240, 5460, 5580, 5700, 5820, 5940, 6100, 6260, 6440, 6580, 7130,
+    ]);
+    expect(context.sources.some(source => source.stopped)).toBe(false);
+    context.currentTime = 11;
+    await engine.play("run-start", 1);
+    expect(context.sources.at(-1)?.startedAt).toBe(11);
+  });
+
+  it("spaces mixed hits consistently on first load and from cache", async () => {
+    const context = new FakeAudioContext();
+    const engine = new AudioAssetEngine({
+      context: () => context as unknown as AudioContext, fetchAsset: async () => audioResponse(),
+    });
+    for (const time of [4, 6]) {
+      context.currentTime = time;
+      await Promise.all([
+        engine.play("damage-core", 1),
+        engine.play("damage-net", 1, { intensity: 2 }),
+        engine.play("damage-meat", 1),
+      ]);
+    }
+    expect(starts(context)).toEqual([4000, 4140, 4280, 4420, 6000, 6140, 6280, 6420]);
+  });
+
+  it("cancels pending loads and scheduled sources on undo without delaying the next run", async () => {
+    const context = new FakeAudioContext();
+    const engine = new AudioAssetEngine({
+      context: () => context as unknown as AudioContext, fetchAsset: async () => audioResponse(),
+    });
+    await engine.play("run-start", 1);
+    await engine.play("ice-rez", 1);
+    const pending = engine.play("run_stopped", 1);
+    engine.resetTimeline();
+    await Promise.all([pending, engine.play("jack_out", 1)]);
+    expect(starts(context)).toEqual([4000, 4240, 4000]);
+    expect(context.sources.map(s => s.stopped)).toEqual([true, true, false]);
+  });
+
+  it("keeps distinct accesses while previews retain their cooldown", async () => {
+    const context = new FakeAudioContext();
+    const engine = new AudioAssetEngine({
+      context: () => context as unknown as AudioContext, fetchAsset: async () => audioResponse(),
+      now: () => 0,
+    });
+    await engine.play("access", 1, { preview: true });
+    await engine.play("access", 1, { preview: true });
+    await engine.play("access", 1);
+    await engine.play("access", 1);
+    expect(starts(context)).toEqual([4000, 4000, 4140]);
+  });
+
+  it("prioritizes flatline over a queued run, then leaves space before the result", async () => {
+    const context = new FakeAudioContext();
+    const engine = new AudioAssetEngine({
+      context: () => context as unknown as AudioContext, fetchAsset: async () => audioResponse(),
+      now: () => 0,
+    });
+    await engine.play("access", 1);
+    await engine.play("damage-net", 1, { intensity: 2 });
+    await Promise.all([engine.play("flatline", 1), engine.play("game-lost", 1)]);
+    expect(context.sources.map(s => s.stopped)).toEqual([true, true, true, false, false]);
+    expect(starts(context).slice(-2)).toEqual([4000, 4550]);
+    engine.resetTimeline();
+    await engine.play("game-lost", 1);
+    expect(context.sources.at(-1)?.startedAt).toBe(4);
+  });
+
+  it("only preempts voices that coincide and favors a run outcome over a boost", async () => {
+    const context = new FakeAudioContext();
+    const engine = new AudioAssetEngine({
+      context: () => context as unknown as AudioContext, fetchAsset: async () => audioResponse(),
+    });
+    await engine.play("run_success", 1);
+    await engine.play("pump", 1);
+    for (let i = 0; i < 7; i++) await engine.play("credit", 1);
+    expect(context.sources.filter(s => s.stopped)).toEqual([context.sources[1]]);
+  });
+
   it("caches a decoded asset across later playback", async () => {
     const context = new FakeAudioContext();
     const fetchAsset = vi.fn(async () => audioResponse());
@@ -224,6 +344,10 @@ describe("AudioAssetEngine", () => {
     expect(context.sources).toHaveLength(1);
   });
 });
+
+function starts(context: FakeAudioContext) {
+  return context.sources.map(s => Math.round(s.startedAt! * 1000));
+}
 
 function audioResponse(ok = true): Response {
   return {

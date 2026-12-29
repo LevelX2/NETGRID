@@ -2136,20 +2136,6 @@ function GamePage({
     if (localDeckTableEditId) setLocalDeckTableEditId(null);
   }, [entryTab, localDeckTableEditId, standardDeckTablePreviewId]);
 
-  useEffect(() => {
-    if (!resultKey || !resultSummary) {
-      resultAudioPrimedRef.current = true;
-      return;
-    }
-    if (!resultAudioPrimedRef.current) {
-      lastAudioResultKeyRef.current = resultKey;
-      return;
-    }
-    if (!audioEnabled || lastAudioResultKeyRef.current === resultKey) return;
-    lastAudioResultKeyRef.current = resultKey;
-    playResultSound(seriesAudioOutcome(resultSummary), audioVolume);
-  }, [audioEnabled, audioVolume, resultKey, resultSummary]);
-
   const exposedCardHighlightIds = useAccessEvents({
     payload,
     exposedCardHighlightEnabled,
@@ -2194,6 +2180,31 @@ function GamePage({
     automaticEffectCuesEnabled,
     chronicleTranslate,
   });
+
+  // Schedule the deciding event before its result, even in a single update.
+  useEffect(() => {
+    if (!resultKey || !resultSummary) {
+      resultAudioPrimedRef.current = true;
+      return;
+    }
+    if (!resultAudioPrimedRef.current) {
+      lastAudioResultKeyRef.current = resultKey;
+      return;
+    }
+    if (
+      !audioEnabled ||
+      presentationIndexStatus === "loading" ||
+      lastAudioResultKeyRef.current === resultKey
+    ) return;
+    lastAudioResultKeyRef.current = resultKey;
+    playResultSound(seriesAudioOutcome(resultSummary), audioVolume);
+  }, [
+    audioEnabled,
+    audioVolume,
+    presentationIndexStatus,
+    resultKey,
+    resultSummary,
+  ]);
 
   useEffect(() => {
     const outcomeEventId = successfulRunOutcome?.eventId;

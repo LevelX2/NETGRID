@@ -14,7 +14,7 @@ import {
   type DamageImpactCue,
   type TurnStartAudioState,
 } from "../../app/action-cues";
-import { playActionCueSound } from "../../lib/audio";
+import { playActionCueSound, resetMatchAudioTimeline } from "../../lib/audio";
 import { useCatalogWorkspace } from "../catalog/useCatalogWorkspace";
 import {
   eventActionType,
@@ -73,6 +73,17 @@ export function useActionCueEvents({
   const confirmedWhileLoading = useRef<PublicEventIdentity[]>([]);
   const lastTurnStartAudioStateRef = useRef<TurnStartAudioState | null>(null);
   const lastTurnStartAudioCueKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (audioEnabled && audioVolume > 0) return resetMatchAudioTimeline;
+  }, [
+    session?.matchId,
+    session?.sessionToken,
+    session?.side,
+    payload?.matchId,
+    payload?.side,
+    audioEnabled,
+    audioVolume,
+  ]);
   useEffect(() => {
     lastSeenCue.current = payload
       ? actionCueWindow(payload.playerView.publicEvents, undefined).latest
@@ -147,6 +158,7 @@ export function useActionCueEvents({
     }
     confirmedWhileLoading.current = [];
     if (batch.replaced) {
+      resetMatchAudioTimeline();
       lastCueSoundIdRef.current = null;
       setActionCuePresentation({ current: null, queue: [] });
       setDamageImpactQueue((queue) => pendingInHistory(queue, events));
@@ -200,10 +212,9 @@ export function useActionCueEvents({
       }
       const damageSounds = damageAudioCuesForEvent(event.publicPayload);
       if (damageSounds.length) {
-        let delay = 0;
+        // All damage packets share the asset engine's 140 ms hit interval.
         for (const { sound, soundCount } of damageSounds) {
-          playActionCueSound(sound, audioVolume, soundCount, { delay });
-          delay += 0.14 + (soundCount - 1) * 0.084;
+          playActionCueSound(sound, audioVolume, soundCount);
         }
         continue;
       }
