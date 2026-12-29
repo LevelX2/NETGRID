@@ -283,7 +283,6 @@ it.each(["de", "en", "fr"] as const)(
                 selectedContext={null}
                 hasHiddenContextActions={false}
                 actionCapacities={{ corp: 3, runner: 4 }}
-                priorityWindowHoldEnabled={false}
                 disabled={false}
                 selectedDiscardOptionIds={[]}
                 selectedFieldCardChoiceOptionIds={[]}
@@ -292,7 +291,6 @@ it.each(["de", "en", "fr"] as const)(
                 onChoiceOptions={() => {}}
                 onDiscardChoiceToggle={() => {}}
                 onFieldCardChoiceClear={() => {}}
-                onPriorityWindowHoldEnabled={() => {}}
                 enrichCard={(card) => card}
                 connection="online"
                 onClearContext={() => {}}

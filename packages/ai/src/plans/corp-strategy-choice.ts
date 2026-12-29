@@ -86,6 +86,7 @@ export type CorpStrategyExperiment =
       /** Conditional samples for the immediate use of a drawn ICE. */
       drawFunding?: true;
       continuation?: "observe" | "bind";
+      independentActions?: true;
       purposeCredits?: true;
       followUpOffers?: true;
       resolveTies?: true;
@@ -122,6 +123,7 @@ export type CorpStrategyRequest = {
   forecast?: import("@netgrid/engine").CorpTurnForecast;
   clickQuote?: import("../simulation/corp-first-click").ClickQuote;
   plan?: import("./corp-position-plan").CorpPositionPlan;
+  independentActions?: true;
   purposeCredits?: true;
   followUpOffers?: true;
   resolveTies?: true;
@@ -337,6 +339,38 @@ export function compareCorpStrategies(
             : first.priorityCoverage.violatedObligationIds.length
               ? "obligations"
               : null;
+  const exactCommand = (
+    entry: typeof reference,
+    source: CorpStrategySources,
+  ) => {
+    const head = source.offers.find(
+      (o) => o.head.candidateId === entry.binding.candidate,
+    )?.head;
+    const economy =
+      head?.moduleId === "corp.economy"
+        ? source.domain.economyNeeds.find(
+            (n) =>
+              n.kind === "develop_campaign" &&
+              n.needId === head.rootPlanDedupeKey,
+          )
+        : undefined;
+    const allocation =
+      economy?.kind === "develop_campaign"
+        ? economy.investmentAllocation
+        : undefined;
+    return JSON.stringify([
+      entry.binding.action,
+      entry.binding.invocation,
+      allocation
+        ? {
+            source: allocation.sourceInstanceId,
+            amount: allocation.divertedCredits,
+          }
+        : null,
+    ]);
+  };
+  const referenceCommand = exactCommand(reference, s);
+  const commands = new Map<typeof reference, string>();
   const alternatives = new Map<string, typeof reference>();
   // Admission runs before the scheduler decides whether to reopen a
   // single-command comparison. Only the free pass may call the evaluator.
@@ -402,7 +436,14 @@ export function compareCorpStrategies(
     }
     // The first eligible head still owns the command. Only another exact
     // funding contract for the same basic action can add an option.
-    const incumbent = alternatives.get(item.binding.action);
+    const command = request.independentActions
+      ? exactCommand(item, source)
+      : item.binding.action;
+    commands.set(item, command);
+    const sameReferenceCommand = request.independentActions
+      ? command === referenceCommand
+      : item.binding.action === reference.binding.action;
+    const incumbent = alternatives.get(command);
     const purpose = purposes
       ? basicCreditPurpose(input, source.funding.get(id), item.binding)
       : undefined;
@@ -455,9 +496,7 @@ export function compareCorpStrategies(
         : null) ??
       (mid &&
       (!core(item.option.role) ||
-        (line !== first &&
-          !split &&
-          item.binding.action === reference.binding.action))
+        (line !== first && !split && sameReferenceCommand))
         ? "outside_midgame"
         : (
               transfer || central
@@ -489,7 +528,7 @@ export function compareCorpStrategies(
         mid &&
         !split &&
         core(item.option.role) &&
-        item.binding.action === reference.binding.action
+        sameReferenceCommand
       )
         observation?.merged.push({
           candidate: id,
@@ -501,8 +540,8 @@ export function compareCorpStrategies(
     }
     const goal = portfolio
       ? split
-        ? JSON.stringify([item.binding.action, purpose])
-        : item.binding.action
+        ? JSON.stringify([command, purpose])
+        : command
       : task
         ? item.option.role
         : strategicPurpose(item);
@@ -625,6 +664,12 @@ export function compareCorpStrategies(
       purposes.get(item) !== purposes.get(prior)
     )
       key += "#purpose" + distinct.size;
+    if (
+      request.independentActions &&
+      prior &&
+      commands.get(prior) !== commands.get(item)
+    )
+      key += "#independent" + distinct.size;
     if (distinct.has(key)) {
       observation?.merged.push({
         candidate: item.binding.candidate,
@@ -705,6 +750,8 @@ export function compareCorpStrategies(
           purposes,
           collection,
           request.compete ? true : request.agendaAfterIce,
+          undefined,
+          request.independentActions === true && !!request.compete,
         )
       : undefined;
   const alternateFor = (entry: typeof reference) =>
@@ -755,7 +802,11 @@ export function compareCorpStrategies(
           referenceIndex,
           outlooks,
           sourceFor,
-          { central: !!central, transfer: !!transfer },
+          {
+            central: !!central,
+            transfer: !!transfer,
+            independentActions: request.independentActions === true,
+          },
         )
       : undefined;
   const competition = trialPlans?.receipt;
@@ -767,6 +818,9 @@ export function compareCorpStrategies(
   // stays absent whenever a first action crossed an information boundary.
   const values = competition
     ? competition.rows?.length === entries.length &&
+      (!("comparisonScope" in competition) ||
+        competition.comparisonScope !== "first_measured_paths") &&
+      !("economicTie" in competition && competition.economicTie) &&
       ["change", "reference"].includes(competition.reason)
       ? competition.rows.map((row) => row.total)
       : null
@@ -852,6 +906,11 @@ export function compareCorpStrategies(
       reference: referenceIndex,
       selected,
       ...(competition ? { competition } : {}),
+      ...(competition &&
+      "searchCoverage" in competition &&
+      competition.searchCoverage
+        ? { independentComparison: true as const }
+        : {}),
       ...(trial ? { measuredTrial: trial } : {}),
       values,
       options: completed?.options ?? evaluated?.options ?? facts.alternatives,

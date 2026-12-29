@@ -115,13 +115,13 @@ const client = build({
               <Panel>
               <LegalActionsPanel view={d.view} primaryActions={primary} contextualActions={[]}
                 selectedContext={null} hasHiddenContextActions={false} actionCapacities={{ corp: 3, runner: 4 }}
-                priorityWindowHoldEnabled={false} disabled={false} selectedDiscardOptionIds={[]} selectedFieldCardChoiceOptionIds={[]}
+                disabled={false} selectedDiscardOptionIds={[]} selectedFieldCardChoiceOptionIds={[]}
                 cardPreview={{ cardDetailsById: d.ready ? { [d.card.catalogCardId]: d.card } : {}, displayMode: "placeholder",
                   cardDetailRequests: { failedDetailIds: new Set(d.failed ? [703] : []), requestCardDetail: id => { document.body.dataset.requestedCard = String(id); } },
                   onFocusCard: card => { document.body.dataset.focusedCard = String(card.definitionId); } }}
                 onAction={noop} onChoiceOption={(action, choiceId, optionId) => { document.body.dataset.choiceSubmitted = "true"; document.body.dataset.submittedOption = String(optionId); }}
                 onChoiceOptions={(action, choiceId, ids) => { document.body.dataset.selection = JSON.stringify([choiceId, ids]); }}
-                onDiscardChoiceToggle={noop} onFieldCardChoiceClear={noop} onPriorityWindowHoldEnabled={noop}
+                onDiscardChoiceToggle={noop} onFieldCardChoiceClear={noop}
                 enrichCard={card => enrichVisibleCard(card, {}, d.view)} connection="online" onClearContext={noop}
               />
               </Panel>

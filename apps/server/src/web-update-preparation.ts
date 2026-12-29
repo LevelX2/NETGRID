@@ -28,6 +28,7 @@ const reasons = new Set([
   "unsafe_update_archive",
   "update_artifact_reader_failed",
   "update_prepare_rejected",
+  "update_prepare_timeout",
   "update_plan_rejected",
   "update_schedule_expired",
   "update_download_timeout",
@@ -47,12 +48,17 @@ function object(value: unknown): RecordMap {
     throw Error("update_request_invalid");
   return value as RecordMap;
 }
+function isTimeout(error: unknown) {
+  return (
+    error instanceof Error &&
+    (error.name === "TimeoutError" || error.name === "AbortError")
+  );
+}
 function safe(error: unknown) {
   if (!(error instanceof Error)) return "update_prepare_rejected";
   if ((error as NodeJS.ErrnoException).code === "ENOSPC")
     return "update_no_space";
-  if (error.name === "TimeoutError" || error.name === "AbortError")
-    return "update_download_timeout";
+  if (isTimeout(error)) return "update_download_timeout";
   return reasons.has(error.message) ? error.message : "update_prepare_rejected";
 }
 function scheduleRequest(command: RecordMap, now: number) {
@@ -82,6 +88,38 @@ function equalPin(value: unknown, pin: RecordMap) {
   if (!value || typeof value !== "object") return false;
   const observed = value as RecordMap;
   return Object.entries(pin).every(([key, v]) => observed[key] === v);
+}
+
+// The supervisor allows four minutes for extraction and two hours for the
+// image helper. Leave time for sealing, but bound an unresponsive socket separately.
+const preparationLimitMs = (4 + 120 + 5) * 60_000;
+const maxConsecutiveTimeouts = 6;
+
+function downloadForStatus(download: Download, status: RecordMap): Download {
+  // An earlier server may have recorded rejection while the supervisor was
+  // still sealing the images. Only its final, pinned result can supersede that.
+  if (
+    download.phase === "failed" &&
+    (download.reason === "update_prepare_rejected" ||
+      download.reason === "update_prepare_timeout") &&
+    status.phase === "prepared" &&
+    !status.failure &&
+    typeof status.current === "string" &&
+    typeof status.target === "string" &&
+    status.target !== status.current
+  ) {
+    const [, commit, sha256] = download.packageId.split(":");
+    if (
+      equalPin(status.targetPin, {
+        id: "linux-x64-tar.gz",
+        build: status.target,
+        commit,
+        sha256,
+      })
+    )
+      return { phase: "ready", packageId: download.packageId };
+  }
+  return download;
 }
 
 export class WebUpdatePreparation {
@@ -269,25 +307,17 @@ export class WebUpdatePreparation {
     await this.setDownload({ phase: "checking", packageId: item.row.id });
     if (timing && "at" in timing && timing.at <= this.now())
       throw Error("update_schedule_expired");
-    let status: RecordMap;
-    try {
-      status = object(
-        await this.updates.query({ action: "stage", revision, target: pin }),
-      );
-      // Allow the supervisor's four-minute extraction deadline plus status I/O.
-      for (let i = 0; status.phase === "preparing" && i < 270; i++) {
-        await this.pause(1000);
-        status = object(await this.updates.query({ action: "status" }));
-      }
-    } catch {
-      throw Error("update_prepare_rejected");
-    }
+    const status = await this.stage(pin, revision);
     if (
       status.phase === "failed" &&
       status.failure === "update_archive_insufficient_space"
     )
       throw Error("update_no_space");
-    if (status.phase !== "prepared" || !equalPin(status.targetPin, pin))
+    if (
+      status.phase !== "prepared" ||
+      status.failure ||
+      !equalPin(status.targetPin, pin)
+    )
       throw Error("update_prepare_rejected");
     if (timing) {
       if ("at" in timing && timing.at <= this.now())
@@ -305,6 +335,37 @@ export class WebUpdatePreparation {
       }
     }
     await this.setDownload({ phase: "ready", packageId: item.row.id });
+  }
+  private async stage(pin: RecordMap, revision: number) {
+    const deadline = this.now() + preparationLimitMs;
+    let status: RecordMap;
+    try {
+      status = object(
+        await this.updates.query({ action: "stage", revision, target: pin }),
+      );
+    } catch (error) {
+      throw Error(
+        isTimeout(error) ? "update_prepare_timeout" : "update_prepare_rejected",
+      );
+    }
+    let timeouts = 0;
+    while (status.phase === "preparing") {
+      if (!equalPin(status.preparation, pin))
+        throw Error("update_prepare_rejected");
+      if (this.now() >= deadline) throw Error("update_prepare_timeout");
+      await this.pause(1000);
+      try {
+        status = object(await this.updates.query({ action: "status" }));
+        timeouts = 0;
+      } catch (error) {
+        // Synchronous image verification can outlast an individual socket
+        // request. Repeat only this read, never the stage or schedule command.
+        if (!isTimeout(error)) throw Error("update_prepare_rejected");
+        if (++timeouts >= maxConsecutiveTimeouts)
+          throw Error("update_prepare_timeout");
+      }
+    }
+    return status;
   }
   async manual(input: unknown) {
     const command = object(input);
@@ -332,7 +393,10 @@ export class WebUpdatePreparation {
       if (this.latest?.phase === "checking" && !this.running)
         this.latest = undefined;
       await this.restoreDownload(status);
-      if (this.latest) return { ...status, download: this.latest };
+      if (this.latest) {
+        this.latest = downloadForStatus(this.latest, status);
+        return { ...status, download: this.latest };
+      }
     }
     return result;
   }

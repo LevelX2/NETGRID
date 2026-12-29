@@ -16,7 +16,20 @@ test("Fensterhalt schaltet drei Stufen, erklärt sie und behält die Wahl nach N
 }) => {
   await createHumanVsAiGame(page, "window-hold-browser", "corp");
   await expect(page.getByTestId("match-start-logo-overlay")).toBeHidden();
-  const hold = page.locator(".priorityHoldToggle").first();
+  const header = page.getByTestId("turn-decision-status");
+  const hold = header.locator(".priorityHoldToggle");
+  const checkPlacement = async () => {
+    await expect(page.locator(".priorityHoldToggle")).toHaveCount(1);
+    await expect(hold).toBeVisible();
+    const text = (await header.locator(".turnDecisionText").boundingBox())!;
+    const control = (await hold.boundingBox())!;
+    expect(control.x).toBeGreaterThan(text.x + text.width);
+    expect(control.y + control.height / 2).toBeCloseTo(
+      text.y + text.height / 2,
+      0,
+    );
+  };
+  await checkPlacement();
   const cycle = async () => {
     await expect(hold).toHaveAttribute("aria-disabled", "false");
     await hold.click();
@@ -38,6 +51,7 @@ test("Fensterhalt schaltet drei Stufen, erklärt sie und behält die Wahl nach N
   await cycle();
   await expect(hold).toHaveAttribute("data-window-hold-mode", "reinforced");
   await expect(hold).toHaveAccessibleName(/Fensterhalt: Verstärkt/);
+  await expect(hold).toHaveText("Ⅱ");
   await expect(page.getByRole("tooltip")).toContainText(
     "Automatisch passen für diesen Run ist gesperrt",
   );
@@ -52,6 +66,11 @@ test("Fensterhalt schaltet drei Stufen, erklärt sie und behält die Wahl nach N
   await expect(hold).toHaveAttribute("data-window-hold-mode", "off");
   await expect.poll(storedMode).toBe("off");
   await page.setViewportSize({ width: 390, height: 844 });
+  await expect(
+    page.locator(".phoneBoardBar .priorityHoldToggle"),
+  ).toBeVisible();
+  await checkPlacement();
+  await expect(page.locator(".actionPanelModeToggle")).toHaveCount(0);
   await cycle();
   await cycle();
   await expect(hold).toHaveAttribute("data-window-hold-mode", "reinforced");

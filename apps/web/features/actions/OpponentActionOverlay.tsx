@@ -56,6 +56,7 @@ export function OpponentActionOverlay({
   cueDisplayMode,
   autoDismissMs,
   canAdvanceAi = false,
+  aiAdvancePending = false,
   manualAdvanceRequired = false,
   renderTitle,
   onPosition,
@@ -70,6 +71,7 @@ export function OpponentActionOverlay({
   cueDisplayMode: CueDisplayMode;
   autoDismissMs: number;
   canAdvanceAi?: boolean;
+  aiAdvancePending?: boolean;
   manualAdvanceRequired?: boolean;
   renderTitle(cue: OpponentActionCue): ReactNode;
   onPosition(position: CuePositionPreference): void;
@@ -380,6 +382,7 @@ export function OpponentActionOverlay({
         {(!tagOutcome?.pending || showAiAdvanceButton) && (
           <button
             className="button cueAdvanceButton"
+            disabled={showAiAdvanceButton && aiAdvancePending}
             onClick={
               showAiAdvanceButton && onAdvanceAi ? onAdvanceAi : onDismiss
             }

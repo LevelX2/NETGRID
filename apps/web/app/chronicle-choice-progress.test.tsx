@@ -291,7 +291,8 @@ const scenarios: Scenario[] = [
           eventCount: 2,
         };
       },
-      entries: 2,
+      // The completed exposure also reports the separate overload payment.
+      entries: used ? 3 : 2,
       removedPrompt: "runStartExposeChoice",
       parentAction: "start_run",
     }),
@@ -481,7 +482,7 @@ it.each(scenarios)(
           );
           expect(
             html.match(/class="chronicleEntry /g),
-            `${scenario.name}/${locale}/${side}/${detailMode}`,
+            `${scenario.name}/${locale}/${side}/${detailMode}: ${accessibleCreditText(html)}`,
           ).toHaveLength(scenario.entries);
           expect(html).not.toMatch(
             /missing|undefined|Aktion ausgeführt|Auswahl aufgelöst/,

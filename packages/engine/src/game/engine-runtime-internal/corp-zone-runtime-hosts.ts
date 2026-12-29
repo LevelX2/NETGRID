@@ -25,7 +25,7 @@ import {
   quoteCorpRootRezCost,
 } from "../payment";
 import { rezCard as executeRezCard } from "../rez/rez-card";
-import { createChronicleFlowCursor, reportExposure } from "../events/chronicle-flow-cursor";
+import { createChronicleFlowCursor, reportExposure } from "../../mechanics/chronicle-flow-cursor";
 import { moveCard } from "../state/move-card";
 import { buildLegalAction } from "../turn/action-builders";
 import { hiddenVisibleCardId } from "../view/hidden-card-slot";

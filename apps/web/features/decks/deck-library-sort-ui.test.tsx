@@ -362,7 +362,9 @@ describe("S8 shared card library cost order", () => {
     const desc = renderEditor({ mode: "table", sort: "cost-desc" });
     expect(pileCardTitles(asc)).toEqual([wall10.title, sentry0.title]);
     expect(pileCardTitles(desc)).toEqual(pileCardTitles(asc));
-    expect(asc).toContain("Current draft · 2 cards in 2 piles");
-    expect(desc).toContain("Current draft · 2 cards in 2 piles");
+    for (const html of [asc, desc]) {
+      const summary = elements(parseFragment(html)).find((e) => hasClass(e, "deckTableSummary"));
+      expect(text(summary!)).toBe("2 cards · 2 piles");
+    }
   });
 });

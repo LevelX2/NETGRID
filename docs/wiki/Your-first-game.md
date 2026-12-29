@@ -41,6 +41,21 @@ Open the host’s game link in your browser. For a game hosted on a PC at home, 
 
 ICE guards the approach to a fort. The Corp can install it facedown and pay to **rez** it, turning it face up and activating it. A fort with no ICE is an opportunity to learn how access works, though the cards inside can still be dangerous.
 
+## Whose turn is it?
+
+The compact status above your actions shows the turn number and side, who
+is deciding, and the current phase and step. These can be different: during
+a Runner's run the Corp might be asked to pass or rez. Even on an unprotected
+fort, the run-start window, the Corp's fort reaction, the Runner's choice
+before access and the access itself are different steps. The decision owner
+comes from the confirmed match status even if no player clock is enabled. On a portrait phone
+the status stays in the bottom bar even when Hand and Actions are closed.
+The status stays visible at all three window-hold levels. Your own offered
+turn-end steps distinguish moving to the end of the turn from confirming
+it. Your opponent's private choices are not exposed; an unconfirmed detail
+of their turn remains a neutral phase. Use the existing action buttons to
+play; waiting does not add a new confirmation button.
+
 ## Follow a run
 
 1. Pick a fort and start a run. Look at how many credits each side has before committing.
@@ -54,10 +69,17 @@ On turn 12 below, the Corp has just rezzed _Fang_ at HQ. The Runner has four cre
 
 ## Window hold and hidden responses
 
-The pause button in your player bar cycles through **Off → Normal → Reinforced → Off**.
-Its tooltip explains the current level and the next click. Your choice is saved
-in your personal preferences; guests keep it in their browser. There is no
-second copy of this control in Options.
+The button on the right of the turn and phase display cycles through
+**Off → Normal → Reinforced → Off**. It shows a pause icon when off,
+**Ⅰ** for Normal and **Ⅱ** for Reinforced. It follows the turn display
+into the run window and stays visible in the bottom bar on a phone.
+The tooltip explains the current level and the next click. Your choice is
+saved in your personal preferences. Guests keep it in their browser.
+
+When playing against a bot, choose **Paced** or **Fast** under **Bot speed**.
+With Normal or Reinforced window hold, **Resume bot** advances one bot action
+at a time, even on Fast. Turn window hold off to resume your selected speed.
+**Single step** remains available when watching two bots play.
 
 | Level         | What happens                                                                                                                                                      |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -379,6 +379,210 @@ it.each([false, true])(
   },
 );
 
+const prepared = {
+  phase: "prepared",
+  revision: 9,
+  current: "12505",
+  target: "12506",
+  commit: commit.slice(0, 9),
+  targetPin: {
+    id: "linux-x64-tar.gz",
+    version: "1.0.12506",
+    build: "12506",
+    commit,
+    sha256,
+  },
+};
+
+async function delayedPreparation(
+  poll: (attempt: number) => unknown,
+  timing?: { minutes: number } | { at: string },
+) {
+  const { catalog } = await fixture();
+  const packageId = (await catalog.refresh("stable")).releases[0]!.id;
+  let now = time;
+  let attempts = 0;
+  let staging = false;
+  const query = vi.fn(async (command: Record<string, unknown>) => {
+    if (command.action === "stage") {
+      staging = true;
+      return { phase: "preparing", preparation: prepared.targetPin };
+    }
+    if (command.action === "schedule") return { phase: "checking" };
+    if (!staging) return { phase: "idle", revision: 7, current: "12505" };
+    return poll(++attempts);
+  });
+  const control = new WebUpdatePreparation(
+    catalog,
+    { query },
+    () => now,
+    async (ms) => {
+      now += ms;
+    },
+  );
+  await control.begin({
+    action: timing ? "prepareAndSchedule" : "prepare",
+    channel: "stable",
+    packageId,
+    revision: 7,
+    ...timing,
+  });
+  await vi.waitFor(async () => {
+    const saved = (await catalog.readPreparationStatus()) as { phase: string };
+    expect(["ready", "failed", "expired"]).toContain(saved.phase);
+  });
+  expect(query.mock.calls.filter(([c]) => c.action === "stage")).toHaveLength(
+    1,
+  );
+  return {
+    control,
+    packageId,
+    saved: await catalog.readPreparationStatus(),
+    get schedules() {
+      return query.mock.calls.filter(([c]) => c.action === "schedule");
+    },
+  };
+}
+
+it("keeps polling after a socket timeout and a long image preparation, then schedules the exact package once", async () => {
+  const { saved, schedules } = await delayedPreparation(
+    (attempt) => {
+      if (attempt === 1)
+        throw Object.assign(Error("aborted"), { name: "AbortError" });
+      return attempt < 300
+        ? { phase: "preparing", preparation: prepared.targetPin }
+        : prepared;
+    },
+    { minutes: 15 },
+  );
+  expect(saved).toMatchObject({ phase: "ready" });
+  expect(schedules).toEqual([
+    [
+      {
+        action: "schedule",
+        revision: 9,
+        commit: prepared.commit,
+        target: prepared.targetPin,
+        minutes: 15,
+      },
+    ],
+  ]);
+});
+
+it.each([
+  [
+    { phase: "failed", failure: "update_archive_insufficient_space" },
+    "update_no_space",
+  ],
+  [
+    {
+      ...prepared,
+      targetPin: { ...prepared.targetPin, sha256: "0".repeat(64) },
+    },
+    "update_prepare_rejected",
+  ],
+  [
+    { phase: "failed", failure: "linux_game_asset_digest" },
+    "update_prepare_rejected",
+  ],
+] as const)(
+  "never schedules an unsuccessful or different result %o",
+  async (result, reason) => {
+    const { saved, schedules } = await delayedPreparation(
+      (attempt) => {
+        if (attempt === 1) throw new DOMException("timeout", "TimeoutError");
+        return result;
+      },
+      { minutes: 0 },
+    );
+    expect(saved).toMatchObject({ phase: "failed", reason });
+    expect(schedules).toEqual([]);
+  },
+);
+
+it("does not schedule an expired fixed time after a delayed status", async () => {
+  const { saved, schedules } = await delayedPreparation(
+    (attempt) => {
+      if (attempt === 1) throw new DOMException("timeout", "TimeoutError");
+      return prepared;
+    },
+    { at: new Date(time + 1500).toISOString() },
+  );
+  expect(saved).toMatchObject({
+    phase: "expired",
+    reason: "update_schedule_expired",
+  });
+  expect(schedules).toEqual([]);
+});
+
+it("bounds unanswered status polls and recognises late completion without replaying the schedule", async () => {
+  let reachable = false;
+  const run = await delayedPreparation(
+    () => {
+      if (!reachable) throw new DOMException("timeout", "TimeoutError");
+      return prepared;
+    },
+    { minutes: 15 },
+  );
+  expect(run.saved).toMatchObject({
+    phase: "failed",
+    reason: "update_prepare_timeout",
+  });
+  reachable = true;
+  expect(await run.control.manual({ action: "status" })).toMatchObject({
+    download: { phase: "ready", packageId: run.packageId },
+  });
+  expect(run.schedules).toEqual([]);
+});
+
+it("stops immediately on a rejected status request", async () => {
+  const poll = vi.fn(() => {
+    throw Error("update_request_rejected");
+  });
+  const { saved, schedules } = await delayedPreparation(poll, { minutes: 15 });
+  expect(saved).toMatchObject({
+    phase: "failed",
+    reason: "update_prepare_rejected",
+  });
+  expect(poll).toHaveBeenCalledTimes(1);
+  expect(schedules).toEqual([]);
+});
+
+it("reconciles an earlier rejection only with the same prepared candidate after restart", async () => {
+  const { catalog } = await fixture();
+  const failed = {
+    phase: "failed",
+    packageId: `development:${commit}:${sha256}`,
+    reason: "update_prepare_rejected",
+  };
+  await catalog.storePreparationStatus(failed);
+  let status = prepared;
+  const query = vi.fn(async () => status);
+  const control = new WebUpdatePreparation(catalog, { query });
+  for (const other of [
+    { ...prepared, phase: "failed" },
+    { ...prepared, current: prepared.target },
+    {
+      ...prepared,
+      targetPin: { ...prepared.targetPin, commit: "b".repeat(40) },
+    },
+    {
+      ...prepared,
+      targetPin: { ...prepared.targetPin, sha256: "0".repeat(64) },
+    },
+  ]) {
+    status = other;
+    expect(await control.manual({ action: "status" })).toMatchObject({
+      download: failed,
+    });
+  }
+  status = prepared;
+  expect(await control.manual({ action: "status" })).toMatchObject({
+    download: { phase: "ready", packageId: failed.packageId },
+  });
+  expect(query.mock.calls).toEqual(Array(5).fill([{ action: "status" }]));
+});
+
 it("enforces password-admin and CSRF at the real isolated HTTP boundary", async () => {
   const { catalog, get } = await fixture();
   const origin = "https://play.netgrid.example";

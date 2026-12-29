@@ -29,6 +29,7 @@ import {
   expectRecentSessionsAreSanitized,
 } from "./helpers/leak-scan";
 import { VIEWPORTS } from "./helpers/viewports";
+import { AI_PACING_MODE_STORAGE_KEY } from "../../apps/web/lib/storage-keys";
 
 function standardDeckName(snapshotId: string): string {
   const deck = deckCatalog.decks.find(
@@ -155,13 +156,17 @@ test.describe("Spielablauf im Browser", () => {
       /Run auf .+ starten/,
     );
     await page.getByRole("button", { name: "Optionen öffnen" }).click();
-    await page.getByRole("button", { name: "Einzelschritt" }).click();
-    await expect(
-      page.getByRole("button", { name: "Einzelschritt" }),
-    ).toHaveClass(/active/);
+    await expect(page.locator(".aiPacingSelector button")).toHaveText([
+      "Mit Pausen",
+      "Schnell",
+    ]);
     await page
       .getByRole("button", { name: "Zurück zum aktiven Spiel" })
       .click();
+    const hold = page.locator(".turnDecisionHeader .priorityHoldToggle");
+    await hold.click();
+    await expect(hold).toHaveAttribute("data-window-hold-mode", "normal");
+    await expect(hold).toHaveAttribute("aria-disabled", "false");
     const creditBalance = page
       .locator(".sideStatusPanel.side-runner")
       .getByTestId("credit-badge")
@@ -191,14 +196,31 @@ test.describe("Spielablauf im Browser", () => {
       .locator('[data-testid="action-button"][data-action-type="end_turn"]')
       .first()
       .click();
-    await expect(
-      page.getByRole("button", { name: "Nächste Aktion" }),
-    ).toBeEnabled();
-    await page.getByRole("button", { name: "Nächste Aktion" }).click();
+    const step = page.getByRole("button", { name: "Bot fortsetzen" });
+    await expect(step).toBeEnabled();
+    await expect(page.getByTestId("ai-pacing")).toHaveCount(0);
+    await expect(page.getByTestId("ai-advance")).toHaveCount(1);
+    const floating = page.getByTestId("floating-legal-actions");
+    await expect(floating.getByTestId("ai-advance")).toBeVisible();
+    await floating
+      .getByRole("button", { name: "Aktionsfenster andocken" })
+      .click();
+    const dock = page.locator(".actionDock");
+    await expect(dock.getByTestId("ai-advance")).toBeVisible();
+    await expect(dock).not.toContainText("Keine Aktion in diesem Fenster");
+    await page.setViewportSize(VIEWPORTS.narrow);
+    const phone = page.locator(".phoneBoardBar");
+    await expect(phone.getByTestId("ai-advance")).toBeVisible();
+    await expect(phone.locator(".phoneDecision")).toBeHidden();
+    await expect(page.getByTestId("ai-advance")).toHaveCount(1);
+    await step.click();
+    await page.setViewportSize(VIEWPORTS.desktop);
     await expect(
       page.locator('[data-testid="opponent-cue"].actor-corp'),
     ).toBeVisible();
 
+    await expect(page.getByTestId("opponent-cue")).toBeHidden();
+    await expect(step).toBeEnabled();
     await exerciseCardDisplayModes(page);
     await expectNoCriticalLayoutOverflow(page);
     await expectNoDomOrLocalStorageLeaks(page);
@@ -206,6 +228,139 @@ test.describe("Spielablauf im Browser", () => {
     await expectRecentSessionsAreSanitized(page);
     await saveFlowScreenshot(page, testInfo, "desktop-human-vs-ai-active");
   });
+
+  test("Bot gegen Bot behält den gespeicherten Einzelschritt und die Simulationssteuerung", async ({
+    page,
+  }) => {
+    await page.setViewportSize(VIEWPORTS.desktop);
+    await page.addInitScript(
+      (key) => localStorage.setItem(key, "manual"),
+      AI_PACING_MODE_STORAGE_KEY,
+    );
+    await openApp(page);
+    await page.getByTestId("play-mode-ai-vs-ai").click();
+    await page.getByTestId("create-match").click();
+    const simulation = page.getByTestId("ai-pacing");
+    await expect(simulation.getByRole("button", { name: "Pause" })).toHaveClass(
+      /active/,
+    );
+    for (const name of ["Einzelschritt", "Weiter", "Schnell"]) {
+      await expect(
+        simulation.getByRole("button", { name, exact: true }),
+      ).toBeEnabled();
+    }
+    await page.getByRole("button", { name: "Optionen öffnen" }).click();
+    const tempo = page.locator(".aiPacingSelector");
+    await expect(tempo.locator("button")).toHaveText([
+      "Einzelschritt",
+      "Mit Pausen",
+      "Schnell",
+    ]);
+    await expect(tempo.locator("button.active")).toHaveText("Einzelschritt");
+  });
+
+  for (const level of ["normal", "reinforced", "off"] as const) {
+    const manual = level !== "off";
+    const mode = manual ? "Schnell mit Fensterhalt " + level : "Automatik";
+    test(`Bot überlegt nur bei ausstehendem Schritt – ${mode}`, async ({
+      page,
+    }) => {
+      let hold = false;
+      const requests: Array<{ mode: string; release(): void }> = [];
+      await page.routeWebSocket("**/ws", (client) => {
+        const server = client.connectToServer();
+        client.onMessage((frame) => {
+          if (hold && JSON.parse(String(frame)).type === "advance_ai") {
+            requests.push({
+              mode: JSON.parse(String(frame)).payload.mode,
+              release: () => server.send(frame),
+            });
+          } else server.send(frame);
+        });
+      });
+      await page.setViewportSize(VIEWPORTS.desktop);
+      await page.addInitScript(
+        (key) => localStorage.setItem(key, "manual"),
+        AI_PACING_MODE_STORAGE_KEY,
+      );
+      await createHumanVsAiGame(page, "v1-0-7-ai-desktop");
+      await page.getByRole("button", { name: "Optionen öffnen" }).click();
+      const tempo = page.locator(".aiPacingSelector");
+      await expect(tempo.locator("button.active")).toHaveText("Mit Pausen");
+      await expect(tempo.locator("button")).toHaveCount(2);
+      if (manual) await tempo.getByText("Schnell").click();
+      await page
+        .getByRole("button", { name: "Zurück zum aktiven Spiel" })
+        .click();
+      if (manual) {
+        const toggle = page.locator(".turnDecisionHeader .priorityHoldToggle");
+        await toggle.click();
+        if (level === "reinforced") await toggle.click();
+        await expect(toggle).toHaveAttribute("data-window-hold-mode", level);
+        await expect(toggle).toHaveAttribute("aria-disabled", "false");
+      }
+      hold = true;
+      const thinking = page.getByTestId("ai-thinking");
+      const advance = page.getByTestId("ai-advance");
+      const status = page.getByTestId("turn-decision-status");
+      await page
+        .locator('[data-testid="action-button"][data-action-type="end_turn"]')
+        .first()
+        .click();
+      if (level === "reinforced") {
+        await expect(status).toContainText("Abschluss bestätigen");
+        await page
+          .getByRole("button", { name: "Zug beenden", exact: true })
+          .click();
+      }
+      await expect(status).toContainText("Bot ist dran");
+      if (manual) {
+        await expect(advance).toBeEnabled();
+        await expect(thinking).toHaveCount(0);
+        await advance.evaluate((button: HTMLButtonElement) => {
+          button.click();
+          button.click();
+        });
+      }
+      await expect.poll(() => requests.length).toBe(1);
+      const floating = page.getByTestId("floating-legal-actions");
+      await expect(floating.getByTestId("ai-thinking")).toHaveText(
+        "Bot überlegt …",
+      );
+      await expect(advance).toHaveCount(0);
+      await floating
+        .getByRole("button", { name: "Aktionsfenster andocken" })
+        .click();
+      await expect(
+        page.locator(".actionDock").getByTestId("ai-thinking"),
+      ).toBeVisible();
+      await page.setViewportSize(VIEWPORTS.narrow);
+      await expect(
+        page.locator(".phoneBoardBar").getByTestId("ai-thinking"),
+      ).toBeVisible();
+      await expect(thinking).toHaveCount(1);
+      await expect(advance).toHaveCount(0);
+      expect(requests).toHaveLength(1);
+      hold = false;
+      expect(requests[0]!.mode).toBe("single_step");
+      requests[0]!.release();
+      await expect(status).not.toContainText("Pflichtziehen");
+      await expect(thinking).toHaveCount(0);
+      if (manual) {
+        await expect(status).toContainText("Bot ist dran");
+        await expect(advance).toHaveText("Bot fortsetzen");
+        hold = true;
+        const toggle = page.locator(".turnDecisionHeader .priorityHoldToggle");
+        if (level === "normal") await toggle.click();
+        await toggle.click();
+        await expect(toggle).toHaveAttribute("data-window-hold-mode", "off");
+        await expect.poll(() => requests.length).toBe(2);
+        expect(requests[1]!.mode).toBe("until_human");
+        hold = false;
+        requests[1]!.release();
+      }
+    });
+  }
 
   test("Korp verarbeitet schnelle Credit-Klicks mit zeitnahem Feedback vor dem Zugende", async ({
     page,

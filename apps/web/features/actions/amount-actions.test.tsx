@@ -109,7 +109,6 @@ function render(
           }}
           hasHiddenContextActions={false}
           actionCapacities={{ corp: 3, runner: 4 }}
-          priorityWindowHoldEnabled={false}
           disabled={disabled}
           selectedDiscardOptionIds={[]}
           selectedFieldCardChoiceOptionIds={[]}

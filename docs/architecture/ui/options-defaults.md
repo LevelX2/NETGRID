@@ -95,7 +95,12 @@ Die Stufen beeinflussen die Starthand und bei `easy` einzelne Gebote und
 geheime Entscheidungen. Eine durchgehend abgestufte Planung ist daraus
 nicht ableitbar. Die technischen Stufen für Tests, Training und Analyse
 bleiben verfügbar. „Bot-Tempo“ steuert den Ablauf unabhängig von der
-Spielstärke. Die persönliche Wahl bleibt auch beim Start von Computer gegen Computer erhalten.
+Spielstärke. Für Mensch gegen Bot stehen „Mit Pausen“ und „Schnell“ zur
+Wahl. Der [Fensterhalt](ui-structure-guide.md#persönliche-fensterhalttaste)
+hat bei beiden Geschwindigkeiten Vorrang. Beim Ausschalten gilt das gewählte
+Tempo wieder. „Einzelschritt“ bleibt der Simulation vorbehalten. Ein dafür
+gespeichertes `manual` entspricht bei Mensch gegen Bot der Vorgabe „Mit
+Pausen“. Der Wechsel der Spielart allein überschreibt die Einstellung nicht.
 
 ## Spielerporträt
 

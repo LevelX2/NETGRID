@@ -133,6 +133,13 @@ Aktivierung und dem aktuellen Kassenstand. Bei fehlender oder
 unvollständiger Preisangabe bleibt die Lücke offen. Die zentrale Reserve
 bezieht sich auf den frei verfügbaren Rest nach dem Aufbau.
 
+Bei einer Kampagne mit späterer Aktivierung trennt `deferredStart` den
+heutigen Einbau von den künftigen Rez-Kosten. Ein gegenwärtig unbezahlbarer
+Rez kann mit einem zugelassenen Einbau zusammenfallen. Der Bericht prüft
+den späteren Preis gegen das Einbauangebot und zieht ihn zusammen mit
+dem heutigen Aufwand genau einmal vom bedingten Ertrag ab. Ein Vergleich
+mit der Reserve für sofortige Aktivierung bleibt dem sofortigen Weg zugeordnet.
+
 Der nominelle Betrag je Auszahlung ist eine Bedingung der Karte. Die
 Ertragsprognose berücksichtigt den Stand des Schutzes und den betrachteten
 Zeitraum. Der Nettoertrag enthält bereits den Aufbau und den Wert der

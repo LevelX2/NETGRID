@@ -47,7 +47,7 @@ it("separates a stored session, a visible board and server reachability", () => 
   );
 });
 it.each(["de", "en", "fr"] as const)(
-  "shows newest owned active game on start and all owned games in %s",
+  "shows only a vacant hosted lobby on start and all owned games in %s",
   (locale) => {
     const messages = { de, en, fr }[locale];
     const entry = (id: string, day: number): ApiAccountActiveMatch => ({
@@ -60,26 +60,24 @@ it.each(["de", "en", "fr"] as const)(
       matchVersion: 3,
     });
     const matches = [entry("Latest", 2), entry("Earlier", 1)];
-    const render = (start: boolean, pending: string | null = null) =>
+    const render = (start: boolean, pending: string | null = null, error?: string) =>
       renderToStaticMarkup(
         <IntlProvider messages={messages} locale={locale} timeZone="UTC">
           <ContinueGames
             matches={matches}
             pending={pending}
             onResume={() => {}}
-            onAll={start ? () => {} : undefined}
+            waitingLobbyOnly={start}
+            error={error}
             loading={false}
           />
         </IntlProvider>,
       );
-    const start = render(true);
-    expect(start).toContain("Latest");
-    expect(start).toContain(messages.Games.public.rejoin);
-    expect(start).not.toContain("Earlier");
+    expect(render(true)).toBe("");
     const all = render(false);
     expect(all).toContain("Earlier");
     expect(all.indexOf("Latest")).toBeLessThan(all.indexOf("Earlier"));
-    expect(start).toContain(messages.MatchStart.access.private);
+    expect(all).toContain(messages.MatchStart.access.private);
     expect(buttonStates(all).filter((button) => button.text === messages.Games.public.rejoin)).toHaveLength(2);
     const pending = buttonStates(render(false, "Earlier"));
     expect(pending.map(({ text, disabled }) => [text, disabled])).toEqual([
@@ -106,16 +104,18 @@ it.each(["de", "en", "fr"] as const)(
         { text: messages.Games.public.rejoin, disabled: false },
         { text: messages.Games.public.rejoin, disabled: false },
       ]);
-      const quickAccess = render(true);
-      expect(quickAccess).not.toContain("Latest");
-      expect(quickAccess).toContain("Earlier");
+      expect(render(true)).toBe("");
       expect(paused).toContain(messages.MatchStart.access.private);
       matches[0] = entry("Latest", 2);
       expect(render(false)).not.toContain(messages.Games.recent.interrupted);
     }
-    for (const status of ["pending", "ready_check", "countdown"] as const) {
+    for (const status of [
+      "pending", "waiting_for_runner", "waiting_for_corp",
+      "waiting_for_joiner_decks", "ready_check", "countdown",
+    ] as const) {
       matches[0] = {
         ...entry("Host", 3),
+        matchMode: "human_vs_human",
         status,
         participantNames: { runner: "Host" },
       };
@@ -127,8 +127,32 @@ it.each(["de", "en", "fr"] as const)(
       );
       expect(list).toContain(messages.Games.recent.openLobby);
       expect(list).toContain(messages.Games.public.rejoin);
-      expect(render(true)).not.toContain(messages.Games.public.rejoin);
-      expect(render(true)).toContain(messages.Games.recent.latestLobby);
+      expect(render(true)).toBe("");
     }
+    const waiting: ApiAccountActiveMatch = {
+      ...entry("Waiting", 1),
+      status: "pending",
+      matchMode: "human_vs_human",
+      participantNames: { corp: "Host" },
+      waitingForJoiner: true,
+    };
+    matches.push(waiting);
+    for (const isPublic of [true, false]) {
+      waiting.isPublic = isPublic;
+      const hint = render(true);
+      expect(hint).toContain(messages.Games.recent.waitingLobby);
+      expect(buttonStates(hint)).toEqual([
+        { text: messages.Games.recent.openLobby, disabled: false },
+      ]);
+      expect(buttonStates(render(true, waiting.matchId))).toEqual([
+        { text: messages.Games.recent.openingLobby, disabled: true },
+      ]);
+    }
+    expect(render(true, null, "unavailable")).toBe("");
+    matches.splice(0, matches.length, { ...waiting, recoveryError: "stored_match_unavailable" });
+    expect(render(true)).toBe("");
+    matches.length = 0;
+    expect(render(true)).toBe("");
+    expect(render(false)).toContain(messages.Games.recent.noneActive);
   },
 );

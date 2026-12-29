@@ -1,4 +1,5 @@
 import type { CorpAgendaWindow } from "./corp-agenda-recorder";
+import type { CampaignCheck } from "../corp/economy/campaign-review";
 import type { CorpStrategyBatch } from "./corp-strategy-recorder";
 import { matchesExecutedHead } from "./corp-ice-competition";
 
@@ -74,13 +75,34 @@ function economicOrder(w: Frame, applied: CorpAgendaWindow, proposal: number) {
   };
 }
 
+// A deferred campaign pays only for the current step. The conditional
+// return also deducts the future activation, exactly once.
+function deferredInvestmentBound(check: CampaignCheck, clicks: number) {
+  const { deferredStart: future, installation, result } = check;
+  if (!future) return true;
+  if (installation && !("rezCredits" in installation)) return false;
+  const rez = installation ? installation.rezCredits : 0;
+  return (
+    !!check.need && future.recommendable &&
+    check.income.cadence === "automatic_start_of_turn" &&
+    (result === "campaign_grouped" || result === "campaign_score_reserve" ||
+      result === "campaign_admitted") &&
+    future.futureRezCredits === rez &&
+    Number.isSafeInteger(future.futureRezFundingGap) &&
+    future.futureRezFundingGap >= 0 && future.futureRezFundingGap <= rez &&
+    (installation?.status !== "unpayable" || future.futureRezFundingGap > 0) &&
+    future.conditionalNetCredits > 0 &&
+    future.conditionalNetCredits === future.conditionalCredits - check.actionCost - clicks - rez
+  );
+}
+
 export function explainInvestments(w: Frame, applied: CorpAgendaWindow) {
   const r = w.domain?.resources;
   if (!r) return [];
   const seen = new Set<string>();
   const offers = w.planOffers!;
   return r.campaigns.map((check) => {
-    const { action, version, site, phase, setup, installation } = check;
+    const { action, version, site, phase, setup, installation, deferredStart } = check;
     const legal = w.observation!.legal.find((a) => a.action === action);
     const step = r.steps.find((s) => s.actionId === action);
     // Only the recorded main-action window supplies this receipt. An
@@ -102,7 +124,8 @@ export function explainInvestments(w: Frame, applied: CorpAgendaWindow) {
       step.placement !== null ||
       step.cost?.credits !== check.actionCost ||
       (phase === "install") !== !!installation ||
-      (check.result === "campaign_price_unavailable"
+      ((check.result === "campaign_price_unavailable" ||
+        (deferredStart && installation?.status === "unpayable"))
         ? !installation || installation.status === "payable" || !!setup
         : !setup ||
           setup.clicks !== step.cost.clicks ||
@@ -115,9 +138,12 @@ export function explainInvestments(w: Frame, applied: CorpAgendaWindow) {
               (installation?.status === "payable"
                 ? installation.rezCredits
                 : 0)) ||
+      !deferredInvestmentBound(check, step.cost.clicks) ||
+      // The deferred route can supersede an immediate reserve refusal.
       (check.reserveComparison !== undefined) !==
         (check.result === "campaign_consumes_rez_reserve" ||
-          check.result === "campaign_loses_central_protection") ||
+          check.result === "campaign_loses_central_protection" ||
+          (!!deferredStart && !!setup && setup.remainingGeneral < setup.centralReserve)) ||
       [check.payback, check.beforeReplacement, check.reserveComparison].some(
         (q) =>
           q && (q.serverId !== site || q.setupCreditCost !== setup?.credits),

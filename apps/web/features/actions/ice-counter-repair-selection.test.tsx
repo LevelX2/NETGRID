@@ -136,7 +136,6 @@ function panel(view: PlayerView, source: string, onAction = vi.fn()) {
       selectedContext={{ kind: "card", id: source, label: "Mara Voss" }}
       hasHiddenContextActions={false}
       actionCapacities={{ corp: 3, runner: 4 }}
-      priorityWindowHoldEnabled={false}
       disabled={false}
       selectedDiscardOptionIds={[]}
       selectedFieldCardChoiceOptionIds={[]}
@@ -145,7 +144,6 @@ function panel(view: PlayerView, source: string, onAction = vi.fn()) {
       onChoiceOptions={() => {}}
       onDiscardChoiceToggle={() => {}}
       onFieldCardChoiceClear={() => {}}
-      onPriorityWindowHoldEnabled={() => {}}
       enrichCard={(card) => card}
       connection="online"
       onClearContext={() => {}}

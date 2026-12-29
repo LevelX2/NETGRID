@@ -606,11 +606,11 @@
     },
     "aiPacing": {
       "simulationControls": "Simulation controls",
-      "aiControls": "Bot controls",
       "simulationSpeed": "Simulation speed",
       "pause": "Pause",
       "resume": "Resume",
-      "aiStep": "Next action",
+      "windowHold": "With window hold set to Normal or Reinforced, each click on “Resume bot” advances exactly one bot action.",
+      "thinking": "Bot is thinking…",
       "resumeAi": "Resume bot",
       "hint": {
         "manual": "Paused. The last game state remains visible.",
@@ -1407,8 +1407,7 @@
         "unknown": "Completed"
       },
       "overview": "Active games and results",
-      "latest": "Resume latest game",
-      "latestLobby": "Latest lobby",
+      "waitingLobby": "Your lobby is waiting for another player.",
       "running": "Lobbies and active games",
       "interrupted": "Interrupted",
       "resumeUntil": "Resume by {date}",
@@ -1416,7 +1415,6 @@
       "waitingForPlayer": "Waiting for a player",
       "openLobby": "Go to lobby",
       "openingLobby": "Opening lobby…",
-      "allMine": "All my games",
       "corpBot": "Corp bot",
       "runnerBot": "Runner bot",
       "computerA": "Computer A",
@@ -2265,10 +2263,14 @@
     },
     "table": {
       "title": "Deck table",
-      "summary": "{name} · {cards} cards in {piles} piles",
-      "selection": "Selection",
+      "list": "List",
+      "setup": "Setup",
+      "counts": "{cards, plural, one {# card} other {# cards}} · {piles, plural, one {# pile} other {# piles}}",
+      "selection": "Select",
+      "selectionHint": "Select multiple cards to move together",
       "selected": "{count} selected",
-      "clear": "Clear",
+      "endSelection": "{count} selected · End selection mode",
+      "clear": "Clear selection",
       "unsaved": "Unsaved",
       "saved": "Saved",
       "standardPreview": "Standard deck · Preview",
@@ -3042,6 +3044,49 @@
     }
   },
   "Board": {
+    "turnDecision": {
+      "turn": "Turn {turn} · {side}",
+      "you": "You decide",
+      "bot": "Bot to act",
+      "sideDecides": "{side} decides",
+      "pending": "Decision pending",
+      "youMayReact": "You may react",
+      "run": "Run on <fort>fort</fort>",
+      "side": {
+        "corp": "Corp",
+        "runner": "Runner"
+      },
+      "phase": {
+        "setup": "Setup",
+        "start": "Turn start",
+        "action": "Action phase",
+        "end": "Turn end",
+        "run": "Run",
+        "finished": "Game over"
+      },
+      "step": {
+        "mulligan": "Choose starting hand",
+        "mandatoryDraw": "Mandatory draw",
+        "actions": "Actions",
+        "beforeEnd": "Before turn end",
+        "endConfirm": "Confirm end",
+        "endAbilities": "Turn-end abilities",
+        "discard": "Discard",
+        "checkpoint": "Check",
+        "choice": "Choice",
+        "prevention": "Prevention",
+        "replacement": "Replace damage",
+        "runStart": "Run start",
+        "fortReaction": "Fort reaction",
+        "approach": "Approach ICE",
+        "rez": "Rez window",
+        "encounter": "ICE encounter",
+        "movement": "Movement",
+        "beforeAccess": "Before access",
+        "access": "Access",
+        "finished": "Complete"
+      }
+    },
     "layout": {
       "layout": "Game board",
       "classic": "Classic",

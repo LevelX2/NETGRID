@@ -606,11 +606,11 @@
     },
     "aiPacing": {
       "simulationControls": "Simulationssteuerung",
-      "aiControls": "Bot-Steuerung",
       "simulationSpeed": "Simulationstempo",
       "pause": "Pause",
       "resume": "Weiter",
-      "aiStep": "Nächste Aktion",
+      "windowHold": "Mit Fensterhalt „Normal“ oder „Verstärkt“ löst jeder Klick auf „Bot fortsetzen“ genau eine Bot-Aktion aus.",
+      "thinking": "Bot überlegt …",
       "resumeAi": "Bot fortsetzen",
       "hint": {
         "manual": "Pausiert. Der letzte echte Spielzustand bleibt sichtbar.",
@@ -1407,8 +1407,7 @@
         "unknown": "Abgeschlossen"
       },
       "overview": "Laufende Spiele und Ergebnisse",
-      "latest": "Letztes Spiel fortsetzen",
-      "latestLobby": "Letzte Lobby",
+      "waitingLobby": "Deine Lobby wartet auf einen Mitspieler.",
       "running": "Lobbys und laufende Spiele",
       "interrupted": "Unterbrochen",
       "resumeUntil": "Fortsetzbar bis {date}",
@@ -1416,7 +1415,6 @@
       "waitingForPlayer": "Wartet auf Mitspieler",
       "openLobby": "Zur Lobby",
       "openingLobby": "Lobby wird geöffnet …",
-      "allMine": "Alle meine Spiele",
       "corpBot": "Korp-Bot",
       "runnerBot": "Runner-Bot",
       "computerA": "Computer A",
@@ -2265,10 +2263,14 @@
     },
     "table": {
       "title": "Deck-Tisch",
-      "summary": "{name} · {cards} Karten auf {piles} Stapeln",
-      "selection": "Auswahl",
-      "selected": "{count} ausgewählt",
-      "clear": "Lösen",
+      "list": "Liste",
+      "setup": "Spielstart",
+      "counts": "{cards, plural, one {# Karte} other {# Karten}} · {piles} Stapel",
+      "selection": "Markieren",
+      "selectionHint": "Mehrere Karten zum Verschieben markieren",
+      "selected": "{count} markiert",
+      "endSelection": "{count} markiert · Markieren beenden",
+      "clear": "Markierungen aufheben",
       "unsaved": "Ungespeichert",
       "saved": "Gespeichert",
       "standardPreview": "Standard-Deck · Vorschau",
@@ -3042,6 +3044,49 @@
     }
   },
   "Board": {
+    "turnDecision": {
+      "turn": "Zug {turn} · {side}",
+      "you": "Du entscheidest",
+      "bot": "Bot ist dran",
+      "sideDecides": "{side} entscheidet",
+      "pending": "Entscheidung ausstehend",
+      "youMayReact": "Du kannst reagieren",
+      "run": "Run auf <fort>fort</fort>",
+      "side": {
+        "corp": "Korp",
+        "runner": "Runner"
+      },
+      "phase": {
+        "setup": "Startaufstellung",
+        "start": "Zugbeginn",
+        "action": "Aktionsphase",
+        "end": "Zugende",
+        "run": "Run",
+        "finished": "Spielende"
+      },
+      "step": {
+        "mulligan": "Starthand wählen",
+        "mandatoryDraw": "Pflichtziehen",
+        "actions": "Aktionen",
+        "beforeEnd": "Vor dem Zugende",
+        "endConfirm": "Abschluss bestätigen",
+        "endAbilities": "Zugende-Fähigkeiten",
+        "discard": "Abwerfen",
+        "checkpoint": "Prüfung",
+        "choice": "Auswahl",
+        "prevention": "Prävention",
+        "replacement": "Schaden ersetzen",
+        "runStart": "Runbeginn",
+        "fortReaction": "Fortreaktion",
+        "approach": "ICE annähern",
+        "rez": "Rez-Fenster",
+        "encounter": "ICE-Begegnung",
+        "movement": "Bewegung",
+        "beforeAccess": "Vor dem Zugriff",
+        "access": "Zugriff",
+        "finished": "Abgeschlossen"
+      }
+    },
     "layout": {
       "layout": "Spielfeld",
       "classic": "Klassisch",

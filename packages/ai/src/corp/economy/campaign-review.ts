@@ -26,12 +26,16 @@ export type CampaignCheck = {
   };
   shortfall?: CentralRezShortfall;
   payback?: CorpEconomyAssetPaybackRisk;
+  deferredStart?: NonNullable<
+    ReturnType<typeof import("./deferred-start-campaign").deferredStartCampaign>
+  >;
   reserveComparison?: CorpEconomyAssetPaybackRisk | null;
   siteGaps?: { project: string; required: number | null; available: number }[];
   beforeReplacement?: CorpEconomyAssetPaybackRisk | null;
   need?: string;
   score?: CorpScoreFundingSpendAssessment & { spend: number };
   result:
+    | "campaign_wait_for_paid_runner_window"
     | "campaign_price_unavailable"
     | "campaign_consumes_rez_reserve"
     | "campaign_loses_central_protection"

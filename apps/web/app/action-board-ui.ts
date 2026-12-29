@@ -102,6 +102,7 @@ export {
   isAutomaticCorpRunPassAction,
   automaticCorpRunPassAction,
   aiPacingDelayMs,
+  aiPacingForGame,
   humanCorpRunServerActionBlocksAutomaticRunnerAiAdvance,
   aiPacingFallbackDelayMs,
   aiAdvanceRequestMode,

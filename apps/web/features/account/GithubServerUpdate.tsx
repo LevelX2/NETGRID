@@ -90,6 +90,7 @@ export function githubUpdateReasonKey(code: string | undefined) {
     case "update_archive_aborted":
     case "update_archive_timeout":
     case "update_download_timeout":
+    case "update_prepare_timeout":
       return "timeout";
     case "forbidden":
       return "forbidden";

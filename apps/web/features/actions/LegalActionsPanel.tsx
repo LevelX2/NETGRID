@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, type ReactNode } from "react";
+import { useContext } from "react";
 import {
   groupAmountActions,
   isAmountChoice,
@@ -49,10 +49,7 @@ import {
   actionSlotSideForView,
   currentTurnNumberForView,
 } from "../game-board/board-view-helpers";
-import {
-  OverflowAwareActionButton,
-  PriorityWindowHoldToggle,
-} from "./ActionControls";
+import { OverflowAwareActionButton } from "./ActionControls";
 import {
   CardChoicePanel,
   cardChoiceTitle,
@@ -89,6 +86,8 @@ import { ChoiceSourceCard, type ChoiceCardPreview } from "./ChoiceSourceCard";
 export function LegalActionsPanel({
   cardPreview,
   view,
+  statusProvided = false,
+  botControlVisible = false,
   primaryActions,
   contextualActions,
   selectedContext,
@@ -96,7 +95,6 @@ export function LegalActionsPanel({
   cardContextActive = false,
   hiddenContextHint = null,
   actionCapacities,
-  priorityWindowHoldEnabled,
   activeAiSide,
   disabled,
   highlighted = false,
@@ -108,13 +106,14 @@ export function LegalActionsPanel({
   onDiscardChoiceToggle,
   onFieldCardChoiceClear,
   onFieldCardChoiceToggle,
-  onPriorityWindowHoldEnabled,
   enrichCard,
   connection,
   onClearContext,
 }: {
   cardPreview: ChoiceCardPreview;
   view: PlayerView;
+  statusProvided?: boolean;
+  botControlVisible?: boolean;
   primaryActions: LegalAction[];
   contextualActions: LegalAction[];
   selectedContext: ActionContext | null;
@@ -122,7 +121,6 @@ export function LegalActionsPanel({
   cardContextActive?: boolean;
   hiddenContextHint?: string | null;
   actionCapacities: Record<Side, number>;
-  priorityWindowHoldEnabled: boolean;
   activeAiSide?: Side;
   disabled: boolean;
   highlighted?: boolean;
@@ -143,7 +141,6 @@ export function LegalActionsPanel({
   onDiscardChoiceToggle(optionId: SelectionId): void;
   onFieldCardChoiceClear(): void;
   onFieldCardChoiceToggle?(optionIds: SelectionId[]): void;
-  onPriorityWindowHoldEnabled?: ((enabled: boolean) => void) | undefined;
   enrichCard(card: VisibleCard): DisplayVisibleCard;
   connection: "offline" | "connecting" | "online";
   onClearContext(): void;
@@ -154,6 +151,7 @@ export function LegalActionsPanel({
   const cardPresentationsById = useCardDisplayPresentations();
   const windowHold = useWindowHoldControls();
   const iceRepairSelection = useContext(IceCounterRepairSelectionContext);
+  const { playerBars } = useBoardLayout();
   if (iceRepairSelection?.active)
     return (
       <IceCounterRepairSelectionPanel
@@ -382,10 +380,9 @@ export function LegalActionsPanel({
         {genericChoiceAmbience === "trace" ? (
           <TurnActionHeader
             view={view}
+            showTurnTitle={!statusProvided}
             actionCapacities={actionCapacities}
-            priorityWindowHoldEnabled={priorityWindowHoldEnabled}
             activeAiSide={activeAiSide}
-            onPriorityWindowHoldEnabled={onPriorityWindowHoldEnabled}
           />
         ) : null}
         <h2>
@@ -552,6 +549,13 @@ export function LegalActionsPanel({
         />
       );
     });
+  const empty = shouldShowEmptyLegalActionMessage({
+    primaryActionCount: primaryActions.length,
+    hasSelectedContext: selectedContext !== null,
+    cardContextActive,
+    hasHiddenContextActions,
+  });
+  if (botControlVisible && empty && playerBars) return null;
   const actionPanelAmbienceClass = interactionAmbienceClassName(
     actionsInteractionAmbience([...primaryActions, ...contextualActions]),
   );
@@ -562,10 +566,9 @@ export function LegalActionsPanel({
     >
       <TurnActionHeader
         view={view}
+        showTurnTitle={!statusProvided}
         actionCapacities={actionCapacities}
-        priorityWindowHoldEnabled={priorityWindowHoldEnabled}
         activeAiSide={activeAiSide}
-        onPriorityWindowHoldEnabled={onPriorityWindowHoldEnabled}
       />
       <div className="actions">
         {renderActions(primaryActions, true)}
@@ -591,12 +594,7 @@ export function LegalActionsPanel({
         ) : hasHiddenContextActions ? (
           <p className="meta">{hiddenContextHint ?? t("chooseActionHint")}</p>
         ) : null}
-        {shouldShowEmptyLegalActionMessage({
-          primaryActionCount: primaryActions.length,
-          hasSelectedContext: selectedContext !== null,
-          cardContextActive,
-          hasHiddenContextActions,
-        }) ? (
+        {!botControlVisible && empty ? (
           <p className="meta">{t("noAction")}</p>
         ) : null}
       </div>
@@ -616,7 +614,6 @@ export function ReadOnlyTurnActionPanel({
       <TurnActionHeader
         view={view}
         actionCapacities={actionCapacities}
-        priorityWindowHoldEnabled={false}
         activeAiSide={undefined}
       />
     </section>
@@ -625,45 +622,37 @@ export function ReadOnlyTurnActionPanel({
 
 function TurnActionHeader({
   view,
+  showTurnTitle = true,
   actionCapacities,
-  priorityWindowHoldEnabled,
   activeAiSide,
-  onPriorityWindowHoldEnabled,
 }: {
   view: PlayerView;
   actionCapacities: Record<Side, number>;
-  priorityWindowHoldEnabled: boolean;
   activeAiSide: Side | undefined;
-  onPriorityWindowHoldEnabled?: ((enabled: boolean) => void) | undefined;
+  showTurnTitle?: boolean;
 }) {
   const { playerBars } = useBoardLayout();
   if (playerBars) return null;
   return (
     <TurnActionSummary
       view={view}
+      showTurnTitle={showTurnTitle}
       actionCapacities={actionCapacities}
       activeAiSide={activeAiSide}
-    >
-      {onPriorityWindowHoldEnabled && (
-        <PriorityWindowHoldToggle
-          enabled={priorityWindowHoldEnabled}
-          onToggle={onPriorityWindowHoldEnabled}
-        />
-      )}
-    </TurnActionSummary>
+    />
   );
 }
 
 export function TurnActionSummary({
   view,
+  showTurnTitle = true,
   actionCapacities,
   activeAiSide,
-  children,
 }: {
   view: PlayerView;
   actionCapacities: Record<Side, number>;
   activeAiSide?: Side | undefined;
-  children?: ReactNode;
+  showTurnTitle?: boolean;
 }) {
   const t = useTranslations("Actions.panel");
   const { playerBars } = useBoardLayout();
@@ -680,7 +669,7 @@ export function TurnActionSummary({
 
   return (
     <div className={`turnActionHeader side-${currentTurnSide}`}>
-      {!playerBars && (
+      {!playerBars && showTurnTitle && (
         <div className="turnActionHeaderTop">
           <h2>
             {t("turnActions", {
@@ -692,7 +681,6 @@ export function TurnActionSummary({
               ),
             })}
           </h2>
-          {children}
         </div>
       )}
       <div

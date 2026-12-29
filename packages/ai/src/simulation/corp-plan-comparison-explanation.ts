@@ -1,7 +1,12 @@
 import { planInstanceIdForProposal } from "../plans/plan-instance";
 import type { CorpStrategyBatch } from "./corp-strategy-recorder";
-import { planPriceSlots, type PlanExecution } from "./corp-plan-competition";
-import { leadingPlanPrices } from "./corp-plan-ranking";
+import {
+  economicOpportunityForOffer,
+  planPriceSlots,
+  type PlanExecution,
+} from "./corp-plan-competition";
+import { compareEconomicTie, leadingPlanPrices } from "./corp-plan-ranking";
+import { corpPositionSearchLimit } from "../plans/corp-position-search";
 
 type Frame = CorpStrategyBatch["windows"][number];
 type Receipt = NonNullable<
@@ -182,55 +187,47 @@ function matchesInstallation(
   );
 }
 
-// A plan competition has its own receipt. A missing full vector can mean
-// a partial decision, a tie, a veto, or a wholly open comparison.
-export function explainPlanCompetition(
-  batch: CorpStrategyBatch,
-  w: Frame,
-  c: Receipt,
-) {
-  const mode = w.observation?.procedure;
+/** Validate current prices independently of the subsequent native execution
+ * receipt. The conditional opportunity never becomes a numeric board value. */
+export function validateCompetitionPriceReceipt(c: Receipt) {
   const receipt = c.competition;
-  const records =
-    batch.planExecutions?.filter((x) => x.index === w.index) ?? [];
-  if (!receipt) {
-    if (
-      records.length ||
-      (mode === "plan_competition" && !c.block) ||
-      (mode &&
-        (c.values || w.observation?.scoring || c.selected !== c.reference))
-    )
-      throw Error("corp_explanation:missing_competition");
-    return null;
-  }
-  if (
-    mode !== "plan_competition" ||
-    c.block ||
-    w.observation?.scoring ||
-    c.paths?.measured ||
-    c.measuredTrial ||
-    c.agendaAfterIce ||
-    c.bindings.some(
-      (binding, i) =>
-        !w.observation!.legal.some(
-          (a) =>
-            a.action === binding.action &&
-            a.type === c.options[i]!.forecast.steps[0]?.use &&
-            (a.type !== "install_card" ||
-              matchesInstallation(w, binding, c.options[i]!, a)),
-        ),
-    )
-  )
-    throw Error("corp_explanation:competition_binding");
+  if (!receipt) throw Error("corp_explanation:missing_competition");
   const { rows, leaders, reason } = receipt;
+  // Legacy comparisons have none of the independent-observation triplet.
+  // A malformed partial or conditional receipt must not silently become
+  // legacy merely by losing coverage (or any of its companion fields).
+  const independent =
+    c.independentComparison === true ||
+    "searchCoverage" in receipt ||
+    "estimates" in receipt ||
+    "comparisonScope" in receipt ||
+    ("economicTie" in receipt && !!receipt.economicTie);
+  if (
+    independent &&
+    (!("searchCoverage" in receipt) ||
+      !Array.isArray(receipt.searchCoverage) ||
+      !("estimates" in receipt) ||
+      !Array.isArray(receipt.estimates) ||
+      !("comparisonScope" in receipt) ||
+      !["completed_search", "first_measured_paths"].includes(
+        receipt.comparisonScope ?? "",
+      ))
+  )
+    throw Error("corp_explanation:comparison_coverage");
   const hidden = "hidden" in receipt ? receipt.hidden : [];
   const decided = reason === "change" || reason === "reference";
   const {
     slots,
     boundary,
     hidden: expectedHidden,
-  } = planPriceSlots(c.options, c.reference);
-  const full = decided && rows?.length === c.options.length;
+  } = planPriceSlots(c.options, c.reference, independent);
+  const partial =
+    "comparisonScope" in receipt &&
+    receipt.comparisonScope === "first_measured_paths";
+  const economicTie =
+    "economicTie" in receipt ? receipt.economicTie : undefined;
+  const full =
+    decided && rows?.length === c.options.length && !partial && !economicTie;
   if (
     (reason === "restricted_credits"
       ? hidden.length > 0 || !!rows
@@ -272,9 +269,106 @@ export function explainPlanCompetition(
   )
     throw Error("corp_explanation:competition_prices");
   const top = rows ? leadingPlanPrices(rows).map((r) => r.index) : [];
+  if ("searchCoverage" in receipt && receipt.searchCoverage) {
+    const coverage = receipt.searchCoverage;
+    const expected = c.options.map((option, index) => ({
+      index,
+      economy: economicOpportunityForOffer(option),
+      draw: option.hand?.drawOpportunity?.mixedEstimate,
+      reason: option.campaign?.investmentAllocation
+        ? "exact_allocation_not_in_action_only_forecast"
+        : undefined,
+    }));
+    if (
+      coverage.length !== c.options.length ||
+      coverage.some(
+        (r, i) =>
+          r.index !== i ||
+          !Number.isSafeInteger(r.visits) ||
+          r.visits < 0 ||
+          typeof r.firstMeasured !== "boolean" ||
+          typeof r.complete !== "boolean",
+      ) ||
+      coverage.reduce((n, r) => n + r.visits, 0) > corpPositionSearchLimit ||
+      partial !== coverage.some((r) => !r.complete) ||
+      JSON.stringify(receipt.estimates) !== JSON.stringify(expected) ||
+      rows?.some(
+        (row) =>
+          JSON.stringify(row.economicOpportunity) !==
+            JSON.stringify(expected[row.index]?.economy) ||
+          (partial && !coverage[row.index]?.firstMeasured),
+      )
+    )
+      throw Error("corp_explanation:comparison_coverage");
+  }
+  const prior = rows?.find((row) => row.index === c.reference);
+  const expectedEconomic =
+    rows &&
+    prior &&
+    "searchCoverage" in receipt &&
+    receipt.searchCoverage &&
+    !("tieBreak" in receipt && receipt.tieBreak) &&
+    top.length > 1
+      ? compareEconomicTie(leadingPlanPrices(rows), prior)
+      : undefined;
+  if (JSON.stringify(economicTie) !== JSON.stringify(expectedEconomic))
+    throw Error("corp_explanation:economic_tie");
+  if (
+    economicTie &&
+    (leaders.length !== 1 ||
+      leaders[0] !== economicTie.selected ||
+      !top.includes(economicTie.selected))
+  )
+    throw Error("corp_explanation:economic_tie");
+  return { rows, leaders, reason, top, decided, partial, economicTie };
+}
+
+// A plan competition has its own receipt. A missing full vector can mean
+// a partial decision, a tie, a veto, or a wholly open comparison.
+export function explainPlanCompetition(
+  batch: CorpStrategyBatch,
+  w: Frame,
+  c: Receipt,
+) {
+  const mode = w.observation?.procedure;
+  const receipt = c.competition;
+  const records =
+    batch.planExecutions?.filter((x) => x.index === w.index) ?? [];
+  if (!receipt) {
+    if (
+      records.length ||
+      (mode === "plan_competition" && !c.block) ||
+      (mode &&
+        (c.values || w.observation?.scoring || c.selected !== c.reference))
+    )
+      throw Error("corp_explanation:missing_competition");
+    return null;
+  }
+  if (
+    mode !== "plan_competition" ||
+    c.block ||
+    w.observation?.scoring ||
+    c.paths?.measured ||
+    c.measuredTrial ||
+    c.agendaAfterIce ||
+    c.bindings.some(
+      (binding, i) =>
+        !w.observation!.legal.some(
+          (a) =>
+            a.action === binding.action &&
+            a.type === c.options[i]!.forecast.steps[0]?.use &&
+            (a.type !== "install_card" ||
+              matchesInstallation(w, binding, c.options[i]!, a)),
+        ),
+    )
+  )
+    throw Error("corp_explanation:competition_binding");
+  const { rows, leaders, reason, top, decided, partial, economicTie } =
+    validateCompetitionPriceReceipt(c);
   const tie = "tieBreak" in receipt ? receipt.tieBreak : undefined;
   if (
-    JSON.stringify(tie?.linearLeaders ?? leaders) !== JSON.stringify(top) ||
+    JSON.stringify(tie?.linearLeaders ?? (economicTie ? top : leaders)) !==
+      JSON.stringify(top) ||
     (tie &&
       (top.length < 2 ||
         !top.includes(tie.selected) ||
@@ -298,7 +392,7 @@ export function explainPlanCompetition(
     ...receipt,
     scope: !rows
       ? ("open" as const)
-      : rows.length < c.options.length
+      : partial || rows.length < c.options.length
         ? ("partial" as const)
         : ("complete" as const),
     execution: records[0] ? executionOf(batch, c, records[0]) : null,

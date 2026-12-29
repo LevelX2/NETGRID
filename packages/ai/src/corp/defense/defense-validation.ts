@@ -1062,6 +1062,7 @@ function validRezReserveAssessment(value: unknown): boolean {
 }
 
 export const GENERIC_DEFENSE_SIGNAL_KEYS = new Set([
+  "independentIceComparison",
   "kind",
   "defenseId",
   "serverId",
@@ -1258,6 +1259,34 @@ export function isValidDefenseSignal(
       (value.phase === "install_defense_support" && installRoute !== undefined);
     return (
       hasOnlyKeys(value, GENERIC_DEFENSE_SIGNAL_KEYS) &&
+      (value.independentIceComparison === undefined ||
+        (() => {
+          const comparison = defenseRecord(value.independentIceComparison);
+          return (
+            !!comparison &&
+            hasOnlyKeys(
+              comparison,
+              new Set([
+                "actionId",
+                "stateVersion",
+                "sourceCardInstanceId",
+                "targetServerId",
+                "installCredits",
+                "conditionalRezCredits",
+              ]),
+            ) &&
+            value.phase === "install_defense_support" &&
+            value.urgent === false &&
+            comparison.targetServerId === value.serverId &&
+            Array.isArray(value.actionIds) &&
+            value.actionIds.length === 1 &&
+            value.actionIds[0] === comparison.actionId &&
+            nonEmptyString(comparison.sourceCardInstanceId) &&
+            knownNonNegativeInteger(comparison.stateVersion) &&
+            knownNonNegativeInteger(comparison.installCredits) &&
+            knownNonNegativeInteger(comparison.conditionalRezCredits)
+          );
+        })()) &&
       (value.centralPair === undefined ||
         (() => {
           const pair = value.centralPair as Record<string, unknown> | null;

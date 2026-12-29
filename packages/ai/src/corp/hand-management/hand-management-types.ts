@@ -47,6 +47,68 @@ export type CorpHandManagementSignal = CorpHandPlanSignal &
         fortCapacityCleanupChoice: CorpHandCardChoiceBinding;
       }
     | {
+        phase: "independent_draw";
+        independentDraw: {
+          actionId: string;
+          stateVersion: number;
+          stockKnown: boolean;
+          remaining: number;
+          extraDiscards: number;
+          remainingClicksAfter: number;
+          incomeCopies?: number;
+          agendaCopies?: number;
+          minimumPrintedNet?: number;
+          maximumPrintedCost?: number;
+          requiredLiquidReserve: number;
+          mixedEstimate: {
+            status: "unpriced" | "conditional_estimate";
+            reason: string | null;
+            affordableCopies: number;
+            fallbackCreditNet: number;
+            twoActionCreditBaseline: number;
+            expectedTwoActionNet: {
+              numerator: number;
+              denominator: number;
+            } | null;
+            hqRisk: {
+              currentHqAccessCount: number | null;
+              currentConditionalExposure: {
+                expectedPoints: number;
+                maximumPoints: number;
+              } | null;
+              futureAccessRequiresRequote: true;
+              visibleAccess: { numerator: number; denominator: number } | null;
+              maximumAfterSingleDraw: number | null;
+              safeAgendaDraw: boolean;
+              stock: {
+                agendaDrawFrequency: { numerator: number; denominator: number };
+                addedPointsIfStolenUpper: {
+                  numerator: number;
+                  denominator: number;
+                };
+                maximumAddedPoints: number;
+              } | null;
+              fixedCountScenario: {
+                before: { numerator: number; denominator: number };
+                after: { numerator: number; denominator: number };
+              } | null;
+            };
+            revalidateAfterDraw: true;
+          };
+          preference: {
+            kind: "strict_stock_lower_bound" | "mixed_stock_estimate";
+            conditionalMinimumTwoActionNet?: number;
+            conditionalExpectedTwoActionNet?: {
+              numerator: number;
+              denominator: number;
+            };
+            ordinaryTwoCreditNet: number;
+            incrementalCredits: number;
+            revalidateAfterDraw: true;
+          } | null;
+        };
+      }
+    | {
         phase: "search_agenda";
         searchDraw: {
           cardsDrawn: number;

@@ -56,9 +56,6 @@ describe("standard deck table navigation contract", () => {
       /if \(readOnly\) \{\s*event\.preventDefault\(\);/,
     );
     expect(globalStyles).toContain(
-      ".deckBuilderGridStandardPreview .deckTableSaveButton",
-    );
-    expect(globalStyles).toContain(
       ".deckBuilderGridStandardPreview .deckTableCardMenu",
     );
   });

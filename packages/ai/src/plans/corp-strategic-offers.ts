@@ -318,6 +318,58 @@ function details(
               horizonTurns: economy.payback.horizonTurns,
               projectedNetCredits: economy.payback.projectedNetCredits,
               setupCost: economy.payback.setupCreditCost,
+              ...(economy.comparisonInstall
+                ? {
+                    comparisonInstall: {
+                      installCredits: economy.comparisonInstall.installCredits,
+                      futureRezCredits:
+                        economy.comparisonInstall.futureRezCredits,
+                      futureRezPriceStatus:
+                        economy.comparisonInstall.futureRezPriceStatus,
+                      income: economy.comparisonInstall.income,
+                      funding: economy.comparisonInstall.funding,
+                      ...(economy.comparisonInstall.campaign
+                        ? { campaign: economy.comparisonInstall.campaign }
+                        : {}),
+                      ...(economy.comparisonInstall.investment
+                        ? { investment: economy.comparisonInstall.investment }
+                        : {}),
+                      ...(economy.comparisonInstall.trashEffort
+                        ? { trashEffort: economy.comparisonInstall.trashEffort }
+                        : {}),
+                      ...(economy.comparisonInstall
+                        .conditionalMaximumCredits !== undefined
+                        ? {
+                            conditionalMaximumCredits:
+                              economy.comparisonInstall
+                                .conditionalMaximumCredits,
+                          }
+                        : {}),
+                    },
+                  }
+                : {}),
+              ...(economy.deferredInvestment
+                ? { deferredInvestment: economy.deferredInvestment }
+                : {}),
+              ...(economy.investmentAllocation
+                ? {
+                    investmentAllocation: {
+                      divertedCredits:
+                        economy.investmentAllocation.divertedCredits,
+                      hostedCredits: economy.investmentAllocation.hostedCredits,
+                      payoutPerTurn: economy.investmentAllocation.payoutPerTurn,
+                      storedBefore: economy.investmentAllocation.storedBefore,
+                      requiredPayoutTurns:
+                        economy.investmentAllocation.requiredPayoutTurns,
+                      incrementalConditionalCredits:
+                        economy.investmentAllocation
+                          .incrementalConditionalCredits,
+                    },
+                  }
+                : {}),
+              ...(economy.deferredStart
+                ? { deferredStart: economy.deferredStart }
+                : {}),
             },
           }
         : {}),
@@ -337,6 +389,25 @@ function details(
         ? {
             phase: hand.phase,
             ...(hand.phase === "search_agenda" && { search: hand.searchDraw }),
+            ...(hand.phase === "independent_draw"
+              ? {
+                  drawOpportunity: {
+                    stockKnown: hand.independentDraw.stockKnown,
+                    remaining: hand.independentDraw.remaining,
+                    extraDiscards: hand.independentDraw.extraDiscards,
+                    remainingClicksAfter:
+                      hand.independentDraw.remainingClicksAfter,
+                    incomeCopies: hand.independentDraw.incomeCopies,
+                    agendaCopies: hand.independentDraw.agendaCopies,
+                    minimumPrintedNet: hand.independentDraw.minimumPrintedNet,
+                    maximumPrintedCost: hand.independentDraw.maximumPrintedCost,
+                    requiredLiquidReserve:
+                      hand.independentDraw.requiredLiquidReserve,
+                    preference: hand.independentDraw.preference,
+                    mixedEstimate: hand.independentDraw.mixedEstimate,
+                  },
+                }
+              : {}),
             size: hand.handSize,
             agendas: hand.agendaCount,
             limit: hand.maximumHandSize,

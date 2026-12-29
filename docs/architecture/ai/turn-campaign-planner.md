@@ -2276,6 +2276,20 @@ Planvertrag das tatsächlich verlangt. Ein ICE-Rez für ein vorbereitetes
 Scoring-Remote bleibt typischerweise ein Defense-Leaf derselben
 Agenda-Kampagne.
 
+Ein enger Controller-Pfad für Maestro im schnellen Mensch-Runner-Spiel
+prüft nach einer tatsächlich angenommenen Runner-Aktion mit null verbleibenden
+Runner-Klicks eine freiwillige, vorhandene bezahlte Root-Rez-Gelegenheit.
+Der Wirtschaftsowner meldet ausschließlich aktuell ausführbare automatische
+Startkampagnen; die normale Planwahl bleibt autoritativ. Abwarten kann eine
+bewusste Nichtaktion sein, nicht ein erfundenes Pass-Kommando. Ohne positives
+Angebot oder bei abweichender Planwahl erfolgt kein Zustandsübergang. Das
+Runner-Hauptfenster bleibt beim Runner; die Bearbeitungszeit dieses optionalen
+Bot-Aufrufs belastet dessen Entscheidungsuhr nicht. Frühzeitiges Zugende,
+Pflichtfenster oder Trash können das späte Angebot verhindern. Daher ist das
+Abwarten ein bedingter Verzicht auf früheres Rezzen, keine Garantie der nächsten
+Auszahlung. Menschpartien, gepacete Modi und Oldboy behalten ihren bisherigen
+Controllerpfad.
+
 ### 9.3 Rückkehr
 
 Nach dem Interrupt:

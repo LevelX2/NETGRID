@@ -1,3 +1,4 @@
+import { selectedCorpInvestmentGainOption } from "../corp/economy/investment-gain-continuation";
 import { boundMarkerOrder } from "../corp/defense/marker-order";
 import { isCorpHandArchiveChoiceSource } from "../actions/corp-hand-archive-facts";
 import { selectedRunnerPoolPreservation } from "../runner/resource-lifecycle/virus-purge-preservation";
@@ -1587,7 +1588,8 @@ export function selectedChoicesForDecision(
     choice.resolutionKind === "corp_credit_gain_allocation"
   )
     return resolved(
-      selectedCorpLiquidGainOption(input, action, currentPortfolio),
+      selectedCorpInvestmentGainOption(input, action, currentPortfolio) ??
+        selectedCorpLiquidGainOption(input, action, currentPortfolio),
       "bound_corp_liquid_gain",
     );
   if (input.side === "corp" && choice.source === START_OVERLOAD_ADVANCE)

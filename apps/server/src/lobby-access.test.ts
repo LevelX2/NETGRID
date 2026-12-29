@@ -77,7 +77,9 @@ describe("lobby access", () => {
       await service.setConnected(matchId, hostSide, hostSessionToken, false);
       expect(await service.listOpenMatches()).toEqual([]);
       expect(await service.listPublicMatches()).toEqual([]);
-      expect(await service.listAccountActiveMatches(account)).toHaveLength(1);
+      expect(await service.listAccountActiveMatches(account)).toMatchObject([
+        { matchId, status: "pending", waitingForJoiner: true },
+      ]);
       expect(await service.getJoinInfo(matchId)).toMatchObject({
         code: "lobby_host_offline",
       });
@@ -106,6 +108,29 @@ describe("lobby access", () => {
       });
     },
   );
+
+  it("reserves the seat in a pending series continuation for the previous opponent", async () => {
+    const { service } = fixture();
+    const { matchId } = await service.createMatch({
+      hostSide: "runner",
+      identityKind: "account",
+      settings: { matchFormat: "two_game_side_swap" },
+      series: {
+        seriesId: "series-test",
+        gameNumber: 2,
+        gamesPlanned: 2,
+        runnerPlayer: "player_a",
+        corpPlayer: "player_b",
+        previousResults: [],
+        previousMatchId: "previous",
+      },
+    });
+    const matches = await service.listAccountActiveMatches([
+      { matchId, participantSlot: "player_a" },
+    ]);
+    expect(matches).toMatchObject([{ matchId, status: "pending" }]);
+    expect(matches[0]).not.toHaveProperty("waitingForJoiner");
+  });
 
   it("expires a disconnected private host on the original deadline after restart", async () => {
     const { service, open, advance } = fixture();

@@ -62,6 +62,10 @@
     min-width: 0;
   }
 
+  .sidePanelInfo:empty + .actionDock > .runTimelineOverlay:has(.runTimelineTurnStatus) {
+    grid-column: 1 / -1;
+  }
+
   .sidePanelInfo > .sideStatusPanel:has(.playerWindowControls) {
     order: 1;
   }

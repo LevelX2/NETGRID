@@ -1,13 +1,61 @@
 import type { SessionInfo } from "../../app/session-recovery";
 import { isCurrentPlay } from "./current-play";
-import { useEffectEvent, useEffect } from "react";
-import type { ApiSidePayload } from "@netgrid/shared";
 import {
-  aiAdvanceRequestMode,
-  aiPacingDelayMs,
-} from "../../app/action-board-ui";
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import type { ApiSidePayload } from "@netgrid/shared";
+import { aiPacingDelayMs } from "../../app/action-board-ui";
 import { type ConnectionState } from "../app-shell/AppShell";
 import { type AiPacingMode } from "../settings/settings-model";
+
+export type AiAdvancePhase = "idle" | "pending" | "thinking";
+
+// The pacing key also covers timers that have not fired. Only a successful
+// socket send starts a request, regardless of which control triggered it.
+export function useAiAdvanceFeedback(
+  session: SessionInfo | null,
+  payload: ApiSidePayload | null,
+  connection: ConnectionState,
+) {
+  const inFlight = useRef(false);
+  const [phase, setPhase] = useState<AiAdvancePhase>("idle");
+  const clear = useCallback(() => {
+    inFlight.current = false;
+    setPhase("idle");
+  }, []);
+  useLayoutEffect(clear, [
+    clear,
+    connection,
+    session?.sessionToken,
+    payload?.matchId,
+    payload?.side,
+    payload?.matchVersion,
+    payload?.playerView.stateVersion,
+    payload?.matchStatus,
+  ]);
+  useEffect(() => {
+    if (phase !== "pending") return;
+    const timer = setTimeout(() => {
+      setPhase((current) => (current === "pending" ? "thinking" : current));
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [phase]);
+
+  return {
+    phase,
+    clear,
+    isInFlight: () => inFlight.current,
+    sent(automatic: boolean) {
+      inFlight.current = true;
+      setPhase(automatic ? "pending" : "thinking");
+    },
+  };
+}
 
 type PacingInput = {
   session: SessionInfo | null;
@@ -23,7 +71,7 @@ type PacingInput = {
   hasPendingCue: boolean;
   actionCueAutoDismissMs: number;
   pendingAiAdvanceKeyRef: { current: string | null };
-  advanceAi: (mode: "single_step" | "until_human") => boolean;
+  advanceAi: () => boolean;
   isAiVsAiMatch: boolean;
   aiPacingFallbackDelay: number | null;
   setAiPacingFallbackVisible: (visible: boolean) => void;
@@ -80,9 +128,7 @@ export function useAiPacing({
     isCurrentPlay(session, payload) &&
     connection === "online" &&
     !payload?.winner;
-  const send = useEffectEvent(() =>
-    advanceAi(aiAdvanceRequestMode(localAiPacingMode, isAiVsAiMatch)),
-  );
+  const send = useEffectEvent(advanceAi);
   useEffect(() => {
     if (
       !payload ||

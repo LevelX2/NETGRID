@@ -770,10 +770,6 @@
   font-weight: 600;
 }
 
-.deckTableBoardHeader .deckSetSummary {
-  margin-top: 6px;
-}
-
 .cardSetPickerList .cardSetOption {
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto 1fr;

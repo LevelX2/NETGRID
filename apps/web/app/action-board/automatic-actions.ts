@@ -91,6 +91,19 @@ export function automaticCorpRunPassAction(
   return passActions.length === 1 ? passActions[0] : undefined;
 }
 
+// A paused simulation keeps its saved speed. In a player match only
+// window hold can require the next step to be requested explicitly.
+export function aiPacingForGame(
+  preference: AiPacingTriggerMode,
+  simulation: boolean,
+  windowHold: boolean,
+) {
+  const tempo = !simulation && preference === "manual" ? "paced" : preference;
+  const trigger: AiPacingTriggerMode =
+    !simulation && windowHold ? "manual" : tempo;
+  return { tempo, trigger };
+}
+
 export function aiPacingDelayMs(
   mode: AiPacingTriggerMode,
   hasPendingCue: boolean,

@@ -1,3 +1,4 @@
+import { boundInvestmentHeadProjection } from "../corp/economy/investment-gain-continuation";
 import type { PunishState } from "../corp/punish/punish-types";
 import { punishExecutionForAction } from "../corp/punish/punish-route-facts";
 import { boundActionServer, currentLegalActionsById } from "../actions/current-legal-action";
@@ -176,6 +177,10 @@ type StrategicFrame = {
   actionId: string;
   alternativeSite: boolean;
   scoreVariant?: true;
+  ownerModuleId?:
+    | "corp.defend_servers"
+    | "corp.economy"
+    | "corp.hand_and_agenda_management";
   strategy: NonNullable<CorpAgendaProbe["strategy"]>;
 };
 type StrategicSearch = {
@@ -615,10 +620,26 @@ export function prepareCorpTurnPlanner(params: {
       (c) => c.actionId === head.currentBinding.actionId,
     );
     if (!candidate) return false;
-    const projection = boundCurrentStepProjection(input, candidate, head.invocation, {
-      requiresObservedState: head.currentObservationQuote === true,
-    });
-    const spent = installRezPayment(entryFrame, candidate, projection)?.installRezCreditsSpent ?? 0;
+    const investmentSignal =
+      head.moduleId === "corp.economy"
+        ? domain?.economyNeeds.find(
+            (s) =>
+              s.kind === "develop_campaign" &&
+              s.needId === head.rootPlanDedupeKey,
+          )
+        : undefined;
+    const investment =
+      investmentSignal?.kind === "develop_campaign"
+        ? investmentSignal.investmentAllocation
+        : undefined;
+    const projection = investment
+      ? boundInvestmentHeadProjection(input, candidate, investment)
+      : boundCurrentStepProjection(input, candidate, head.invocation, {
+          requiresObservedState: head.currentObservationQuote === true,
+        });
+    const spent =
+      installRezPayment(entryFrame, candidate, projection)
+        ?.installRezCreditsSpent ?? 0;
     const requiredCredits = creditObligationAfterHead(
       input, head, candidate, domain, projection, spent,
     );
@@ -767,6 +788,29 @@ export function prepareCorpTurnPlanner(params: {
     });
   }
 
+  // Maestro's free residual credit is a use of this click, not a goal
+  // that obliges the next click. Funding orders distinguish actual pledged
+  // liquidity and parent/score/defense support from this explicit capacity.
+  function freeResidualCredit(head: TurnPlanningHeadCandidate) {
+    return (
+      params.strategyRequest?.independentActions === true &&
+      !!params.strategyRequest.compete &&
+      input.playerView.timingPoint === "corp_action.main" &&
+      !input.playerView.pendingChoice &&
+      currentCorpCreditObligation(input) === undefined &&
+      head.priorityClass === "P6" &&
+      head.rootPlanModuleId === "corp.economy" &&
+      head.moduleId === "corp.economy" &&
+      !head.executorParentNeedId &&
+      fundingOrders.get(head.candidateId)?.kind === "remaining_capacity" &&
+      input.legalActions.some(
+        (a) =>
+          a.actionId === head.currentBinding.actionId &&
+          a.type === "gain_credit",
+      )
+    );
+  }
+
   function currentStepSearch(candidateId: string): TurnRemainderSearchResult {
     return searchDeterministicRemainderTurnPlans({
       entryFrame,
@@ -845,9 +889,9 @@ export function prepareCorpTurnPlanner(params: {
             : "corp_strategy:missing_defense_frame",
         );
       const { source, search } = captured;
-      const moduleId = frame.scoreVariant
-        ? "corp.score_agenda"
-        : "corp.defend_servers";
+      const moduleId =
+        frame.ownerModuleId ??
+        (frame.scoreVariant ? "corp.score_agenda" : "corp.defend_servers");
       const line = [...search.lines, ...(search.strategicStarts ?? [])].find(
         (l) =>
           source.offers.some(
@@ -1025,6 +1069,7 @@ export function prepareCorpTurnPlanner(params: {
         !scoreSupport &&
         liveHeadOffer !== undefined &&
         liveHead !== undefined &&
+        !freeResidualCredit(liveHead) &&
         selectedSearchHead !== undefined &&
         liveActionId !== selectedSearchHead.currentBinding.actionId &&
         !(
@@ -1325,6 +1370,7 @@ export function prepareCorpTurnPlanner(params: {
             head: TurnPlanningHeadCandidate,
             compared: boolean,
           ) {
+            if (freeResidualCredit(head)) return true;
             if (
               params.strategyRequest?.earlyFort &&
               params.strategyRequest.compete &&

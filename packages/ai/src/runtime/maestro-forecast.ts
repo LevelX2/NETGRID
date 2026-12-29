@@ -7,7 +7,7 @@ import {
   type CorpTurnStep,
 } from "@netgrid/engine";
 import type { DeckSnapshot } from "@netgrid/decks";
-import type { AiDecisionInput, GameState, LegalAction } from "@netgrid/shared";
+import type { GameState, LegalAction } from "@netgrid/shared";
 import type { AiDeckStrategyDeckSnapshot } from "../deck-strategy-snapshot";
 import { buildAiDecisionInput } from "./ai-decision-input";
 import type { AiDecisionInputWithDeckCapabilities as Input } from "./ai-decision-input-types";
@@ -162,7 +162,7 @@ function project(state: GameState, actionId: string) {
 // The authoritative state stays with the simulator or the server.
 function projectedCorpInput(
   state: GameState,
-  current: AiDecisionInput,
+  current: Input,
   deck: AiDeckStrategyDeckSnapshot,
   head: string,
   path: readonly CorpTurnOption[],
@@ -180,5 +180,9 @@ function projectedCorpInput(
     difficulty: current.difficulty,
     ownDeckSnapshot: deck,
   });
-  return input;
+  // This is the same controller inside its current, certified turn prefix.
+  // Retain its scheduling capability, never a future action/quote.
+  return current.corpLateCampaignWindowAvailable === true
+    ? { ...input, corpLateCampaignWindowAvailable: true as const }
+    : input;
 }

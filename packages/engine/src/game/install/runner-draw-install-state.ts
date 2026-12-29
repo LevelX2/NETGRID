@@ -1,5 +1,5 @@
 import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
-import { reportChronicleFlowCursor } from "../events/chronicle-flow-cursor";
+import { reportChronicleFlowCursor } from "../../mechanics/chronicle-flow-cursor";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { activeRunnerStartGripInstallRule } from "./runner-start-grip-install";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";

@@ -15,6 +15,8 @@ import {
 } from "./economy-installation-facts";
 import { preferConcealedAccessEffect } from "./concealed-access-effect";
 import type { CampaignCheck, IncomeRefusal } from "./campaign-review";
+import { deferredStartCampaign, campaignTrashEffort } from "./deferred-start-campaign";
+import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input-types";
 import { readCampaignIncome } from "./campaign-income-facts";
 import { corpUnsuccessfulRunIncomeProfile } from "./unsuccessful-run-income";
 import { isRemoteServerId, isChoiceSourceOf } from "@netgrid/shared";
@@ -718,7 +720,129 @@ export function corpEconomyDevelopmentCampaigns(
           }
         : undefined;
       if (check) campaignChecks!.push(check);
-      if (phase === "install" && !installation) continue;
+      const tryDeferredStart = () => {
+        if (
+          !candidate ||
+          cadence !== "automatic_start_of_turn" ||
+          income.finitePoolCredits <= 0 ||
+          ("startCondition" in income && income.startCondition !== undefined) ||
+          !Number.isSafeInteger(definition.trashCost) ||
+          (phase === "install" &&
+            (!price ||
+              (price.status !== "payable" && price.status !== "unpayable"))) ||
+          reservedScoreServerIds.has(targetServerId) ||
+          scoreProjects.some(
+            (project) => project.sameTurnCloseout || project.deadlinePressure,
+          )
+        )
+          return;
+        const remote = input.playerView.servers.find(
+          (server) => server.id === targetServerId,
+        );
+        if (
+          phase === "install" &&
+          remote?.root.some((entry) => !entry.known || entry.type !== "upgrade")
+        )
+          return;
+        const immediateGeneral =
+          corpGeneralCredits(input.playerView.own) - actionCost;
+        const clickCost = candidate.costProfile.clickCost!;
+        centralReserve ??= corpFundedCentralProtectionReserve(input);
+        if (
+          immediateGeneral < centralReserve ||
+          corpCentralRezShortfall(input, centralDefenseAllocation, {
+            credits: immediateGeneral,
+            clicks: input.playerView.own.clicks - clickCost,
+            corpCreditGainDebt: input.playerView.own.corpCreditGainDebt ?? 0,
+          })
+        )
+          return;
+        const futureRezCredits =
+          phase === "install" && price && "rezCredits" in price
+            ? price.rezCredits
+            : 0;
+        const futureRezFundingGap = Math.max(
+          0,
+          futureRezCredits - (immediateGeneral - centralReserve),
+        );
+        let fundingDelayTurns = 0;
+        if (futureRezFundingGap > 0) {
+          const basic = candidates.find((c) =>
+            corpExactCurrentBasicLiquidCreditCandidate(input, c),
+          );
+          if (
+            !basic ||
+            basic.economyProjection?.reliability !== "guaranteed" ||
+            basic.economyProjection.grossLiquidCreditGain !== 1
+          )
+            return;
+          let remaining =
+            futureRezFundingGap +
+            (input.playerView.own.corpCreditGainDebt ?? 0) -
+            (input.playerView.own.clicks - clickCost);
+          const flexible = input.playerView.own.corpFutureFlexibleClicks ?? [];
+          for (const clicks of flexible) {
+            if (remaining <= 0) break;
+            remaining -= Math.max(
+              0,
+              clicks - (fundingDelayTurns === 0 ? reservedNextTurnClicks : 0),
+            );
+            fundingDelayTurns++;
+          }
+          if (remaining > 0) return;
+        }
+        const deferredStart = deferredStartCampaign({
+          input,
+          serverId: targetServerId,
+          pool: income.finitePoolCredits,
+          payout: income.payoutCreditsPerExecution,
+          installCredits: phase === "install" ? actionCost : 0,
+          futureRezCredits,
+          futureRezFundingGap,
+          fundingDelayTurns,
+          currentRezCredits: phase === "rez" ? actionCost : 0,
+          setupClicks: clickCost,
+          trashCredits: definition.trashCost!,
+        });
+        if (!deferredStart) return;
+        const campaign: (typeof signals)[number] = {
+          kind: "develop_campaign",
+          needId: `economy-campaign:${card.instanceId}:${phase}:${targetServerId}`,
+          sourceInstanceId: card.instanceId,
+          sourceDefinitionId: card.definitionId!,
+          phase,
+          actionIds: [candidate.actionId],
+          deferredStart,
+          ...(startRezChoiceBinding ? { startRezChoiceBinding } : {}),
+          cadence: { kind: cadence, maximumSetupExecutions: 1 },
+          // Only the current cost belongs to this plan. No conditional payout
+          // is counted toward current spendable funds or a later paid rez.
+          payback: {
+            projectedCredits: 0,
+            setupCreditCost: actionCost,
+            projectedNetCredits: -actionCost - clickCost,
+            horizonTurns: 0,
+          },
+          completion: {
+            kind: "source_phase_reached",
+            expectedState:
+              phase === "install" ? "installed_unrezzed" : "installed_rezzed",
+          },
+          urgentForScore: false,
+          evidenceCode: `corp_deferred_start_campaign:${phase}:${targetServerId}:${deferredStart.protection}`,
+        };
+        signals.push(campaign);
+        if (check) {
+          check.need = campaign.needId;
+          check.deferredStart = deferredStart;
+          check.result = "campaign_grouped";
+          observed!.set(campaign, check);
+        }
+      };
+      if (phase === "install" && !installation) {
+        tryDeferredStart();
+        continue;
+      }
       const setupCreditCost = actionCost + (installation?.rezCredits ?? 0);
       // Installation alone is not a funded economy route. Future payouts cannot
       // pay the rez that makes them available.
@@ -756,6 +880,7 @@ export function corpEconomyDevelopmentCampaigns(
           if (compareReserves)
             check.reserveComparison = assessCorpEconomyAssetPayback(paybackInput) ?? null;
         }
+        tryDeferredStart();
         continue;
       }
       // Conditional run income cannot fund a central stop. The full setup,
@@ -774,6 +899,38 @@ export function corpEconomyDevelopmentCampaigns(
         }
         continue;
       }
+      // A paid early rez of an exposed finite campaign loses the full cost
+      // if the Runner trashes before its first payout. In a controller that
+      // really offers late paid windows, wait rather than buying that risk.
+      // A Runner may end early or create a mandatory window; waiting then
+      // forfeits the payout rather than inventing a later action.
+      if (
+        phase === "rez" &&
+        candidate &&
+        !quote &&
+        !startRezChoiceBinding &&
+        cadence === "automatic_start_of_turn" &&
+        income.finitePoolCredits > 0 &&
+        !("startCondition" in income && income.startCondition !== undefined) &&
+        input.playerView.timingPoint === "corp_action.main" &&
+        (input as AiDecisionInputWithDeckCapabilities)
+          .corpLateCampaignWindowAvailable === true &&
+        actionCost > 0 &&
+        candidate.costProfile.clickCost === 0 &&
+        Number.isSafeInteger(definition.trashCost) &&
+        !reservedScoreServerIds.has(targetServerId) &&
+        !scoreProjects.some((p) => p.sameTurnCloseout || p.deadlinePressure) &&
+        input.playerView.servers.find((s) => s.id === targetServerId)?.ice
+          .length === 0 &&
+        ["full_turn_paid_trash", "readily_paid_trash"].includes(
+          campaignTrashEffort(input, targetServerId, definition.trashCost!)
+            .route,
+        )
+      ) {
+        if (check) check.result = "campaign_wait_for_paid_runner_window";
+        continue;
+      }
+
       let payback = assessCorpEconomyAssetPayback(paybackInput);
       if (!payback) {
         if (check) check.result = "campaign_horizon_unknown";
@@ -782,6 +939,7 @@ export function corpEconomyDevelopmentCampaigns(
       if (check) check.payback = payback;
       if (payback.projectedNetCredits < 0) {
         if (check) check.result = "campaign_net_loss";
+        tryDeferredStart();
         continue;
       }
       // Break-even is useful only for an already installed, reusable source
@@ -801,6 +959,7 @@ export function corpEconomyDevelopmentCampaigns(
         )
       ) {
         if (check) check.result = "campaign_break_even";
+        tryDeferredStart();
         continue;
       }
       // The fort's funded path already accounts for the Central rez reserve.

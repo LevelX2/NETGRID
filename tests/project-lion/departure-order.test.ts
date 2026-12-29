@@ -30,6 +30,13 @@ it.each([0, 1])(
     expect(open.pendingChoice?.selectionOrdering).toBe("ordered");
     for (const order of [ids, ids.slice().reverse()]) {
       const pause = sellCards(open, order);
+      const offer = pause.eventLog.at(-1)!.publicPayload.chronicleParts?.find(
+        part => part.receipt.kind === "completionDraw" &&
+          part.receipt.profile === "damage" && part.receipt.phase === "opened",
+      );
+      expect(offer).toMatchObject({
+        originStateVersion: pause.stateVersion, step: 0, status: "open",
+      });
       expect(pause.runner.credits).toBe(pool);
       expect(pause.pendingRunnerSale).toEqual({
         sourceCardId: event,
@@ -40,6 +47,12 @@ it.each([0, 1])(
       expect(lethal.runner.credits).toBe(pool);
       expect(lethal.pendingRunnerSale).toBeUndefined();
       const tax = applyChoice(pause, "runner", "draw");
+      expect(tax.eventLog.at(-1)!.publicPayload.chronicleParts).toContainEqual(
+        expect.objectContaining({
+          originStateVersion: pause.stateVersion, startId: offer!.startId, step: 1,
+          receipt: { kind: "completionDraw", profile: "damage", phase: "result" },
+        }),
+      );
       expect(tax.runner.credits).toBe(pool);
       expect(tax.pendingChoice?.options.map((o) => o.id).sort()).toEqual(
         pool ? ["pay_credit", "take_tag"] : ["take_tag"],

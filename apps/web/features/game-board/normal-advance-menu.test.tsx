@@ -120,7 +120,6 @@ function render(
               }}
               hasHiddenContextActions={false}
               actionCapacities={{ corp: 3, runner: 4 }}
-              priorityWindowHoldEnabled={false}
               disabled={false}
               selectedDiscardOptionIds={[]}
               selectedFieldCardChoiceOptionIds={[]}
@@ -129,7 +128,6 @@ function render(
               onChoiceOptions={() => {}}
               onDiscardChoiceToggle={() => {}}
               onFieldCardChoiceClear={() => {}}
-              onPriorityWindowHoldEnabled={() => {}}
               enrichCard={(card) => card}
               connection="online"
               onClearContext={() => {}}

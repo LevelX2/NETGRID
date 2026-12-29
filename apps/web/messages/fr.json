@@ -606,11 +606,11 @@
     },
     "aiPacing": {
       "simulationControls": "Commandes de simulation",
-      "aiControls": "Commandes du bot",
       "simulationSpeed": "Vitesse de simulation",
       "pause": "Pause",
       "resume": "Reprendre",
-      "aiStep": "Action suivante",
+      "windowHold": "Avec l’arrêt des fenêtres en mode Normal ou Renforcé, chaque clic sur « Relancer le bot » déclenche une seule action du bot.",
+      "thinking": "Le bot réfléchit…",
       "resumeAi": "Relancer le bot",
       "hint": {
         "manual": "En pause. Le dernier état de la partie reste visible.",
@@ -1407,8 +1407,7 @@
         "unknown": "Terminé"
       },
       "overview": "Parties en cours et résultats",
-      "latest": "Reprendre la dernière partie",
-      "latestLobby": "Dernier salon",
+      "waitingLobby": "Votre salon attend un autre joueur.",
       "running": "Salons et parties en cours",
       "interrupted": "Interrompue",
       "resumeUntil": "Reprise possible jusqu’au {date}",
@@ -1416,7 +1415,6 @@
       "waitingForPlayer": "En attente d’un adversaire",
       "openLobby": "Rejoindre le salon",
       "openingLobby": "Ouverture du salon…",
-      "allMine": "Toutes mes parties",
       "corpBot": "Bot de la Corpo",
       "runnerBot": "Bot du Runner",
       "computerA": "Ordinateur A",
@@ -2265,10 +2263,14 @@
     },
     "table": {
       "title": "Table de deck",
-      "summary": "{name} · {cards, plural, =1 {# carte} other {# cartes}} · {piles, plural, =1 {# pile} other {# piles}}",
-      "selection": "Sélection",
-      "selected": "{count} sélectionné",
-      "clear": "Effacer",
+      "list": "Liste",
+      "setup": "Partie",
+      "counts": "{cards, plural, =1 {# carte} other {# cartes}} · {piles, plural, =1 {# pile} other {# piles}}",
+      "selection": "Sélectionner",
+      "selectionHint": "Sélectionner plusieurs cartes pour les déplacer ensemble",
+      "selected": "{count, plural, =1 {# sélectionnée} other {# sélectionnées}}",
+      "endSelection": "{count, plural, =1 {# sélectionnée} other {# sélectionnées}} · Quitter la sélection",
+      "clear": "Effacer la sélection",
       "unsaved": "Non enregistré",
       "saved": "Enregistré",
       "standardPreview": "Deck standard · Aperçu",
@@ -3042,6 +3044,49 @@
     }
   },
   "Board": {
+    "turnDecision": {
+      "turn": "Tour {turn} · {side}",
+      "you": "Vous décidez",
+      "bot": "Au bot de jouer",
+      "sideDecides": "{side} décide",
+      "pending": "Décision en attente",
+      "youMayReact": "Vous pouvez réagir",
+      "run": "Piratage sur <fort>fort</fort>",
+      "side": {
+        "corp": "Corpo",
+        "runner": "Runner"
+      },
+      "phase": {
+        "setup": "Préparation",
+        "start": "Début du tour",
+        "action": "Phase d’action",
+        "end": "Fin du tour",
+        "run": "Piratage",
+        "finished": "Fin de partie"
+      },
+      "step": {
+        "mulligan": "Choisir la main initiale",
+        "mandatoryDraw": "Pioche obligatoire",
+        "actions": "Actions",
+        "beforeEnd": "Avant la fin du tour",
+        "endConfirm": "Confirmer la fin",
+        "endAbilities": "Capacités de fin de tour",
+        "discard": "Défausse",
+        "checkpoint": "Vérification",
+        "choice": "Choix",
+        "prevention": "Prévention",
+        "replacement": "Remplacer les dégâts",
+        "runStart": "Début du piratage",
+        "fortReaction": "Réaction du fort",
+        "approach": "Approche de la GLACE",
+        "rez": "Fenêtre de rez",
+        "encounter": "Rencontre de GLACE",
+        "movement": "Déplacement",
+        "beforeAccess": "Avant l’accès",
+        "access": "Accès",
+        "finished": "Terminé"
+      }
+    },
     "layout": {
       "layout": "Plateau",
       "classic": "Classique",

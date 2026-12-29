@@ -5,6 +5,7 @@ describe("server update notices", () => {
   it.each([
     ["update_proxy_mismatch", "proxyMismatch"],
     ["update_access_mismatch", "accessMismatch"],
+    ["update_prepare_timeout", "timeout"],
   ])("explains %s in the update history", (code, key) => {
     expect(githubUpdateReasonKey(code)).toBe(key);
   });

@@ -1,0 +1,1576 @@
+import {
+  ensureSpecialZones,
+  removeFromAllZones,
+} from "../../../engine/src/game/state/zone-mutation";
+import { knownCorpRdDefinitionCounts } from "../corp/defense/corp-central-defense-facts-adapter";
+import { residentPlanPortfolioSnapshot } from "../plans/resident-plan-portfolio-memory";
+import type { EconomyState } from "../corp/economy/economy-types";
+import { appendFileSync } from "node:fs";
+import {
+  applyAction,
+  createGameAfterSetup,
+  getLegalActions,
+  hashState,
+  validateGameState,
+} from "@netgrid/engine";
+import {
+  buildEngineDeck,
+  classicFormatProfile,
+  createDeckSnapshot,
+  type EditableDeck,
+} from "@netgrid/decks";
+import { createRuntimeCardsById } from "@netgrid/catalog";
+import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
+import standardDeckCatalog from "../../../../data/decks/standard-deck-catalog-1.0.0.json";
+import type { GameState } from "@netgrid/shared";
+import { expect, it } from "vitest";
+import { installRunnerHardwareForTest } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
+import { AI_HINTS_BY_CARD } from "../ai-hints";
+import { readCampaignIncome } from "../corp/economy/campaign-income-facts";
+import { corpUnsuccessfulRunIncomeProfile } from "../corp/economy/unsuccessful-run-income";
+import { chooseAiAction } from "../ai-runtime-public-entrypoints";
+import { buildAiDecisionInput } from "../runtime/ai-decision-input";
+import { createMaestroQuote } from "../runtime/maestro-forecast";
+import { maestroDecisionOptions } from "../runtime/maestro";
+import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
+import type { CorpAgendaProbe } from "../plans/corp-agenda-probe";
+import type { ObservedCorpProbe } from "../plans/corp-decision-observation";
+import {
+  simulationEngineRuntimeOptions,
+  applySimulationEngineSelection,
+} from "./engine-selection";
+import { assertAiInputIsSideSafe } from "./side-safe-input";
+import { validateCompetitionPriceReceipt } from "./corp-plan-comparison-explanation";
+import { play, verifyReplay } from "./corp-fort.test-support";
+function standardSnapshot(id: string, campaign = 523) {
+  const deck = standardDeckCatalog.decks.find((d) => d.standardDeckId === id)!;
+  const profile = classicFormatProfile("unlimited");
+  const editable: EditableDeck = {
+    deckId: deck.standardDeckId,
+    deckVersion: deck.version,
+    name: deck.name,
+    side: deck.side as "corp" | "runner",
+    identityCardId: deck.identityCardId,
+    cardPoolSnapshotId: deck.cardPoolSnapshotId,
+    ...(deck.cardPoolVersion === undefined
+      ? {}
+      : { cardPoolVersion: deck.cardPoolVersion }),
+    formatProfileId: profile.profileId,
+    ...(profile.version === undefined
+      ? {}
+      : { formatProfileVersion: profile.version }),
+    cards:
+      campaign === 523
+        ? deck.cards
+        : [
+            ...deck.cards.map((c) =>
+              c.cardId === 523 ? { ...c, quantity: c.quantity - 1 } : c,
+            ),
+            { cardId: campaign, quantity: 1 },
+          ],
+    createdAt: "2026-12-28T00:00:00Z",
+    updatedAt: "2026-12-28T00:00:00Z",
+  };
+  expect(deck.version).toBe("1.1.0");
+  return createDeckSnapshot(
+    editable,
+    { cardsById: createRuntimeCardsById(), profile },
+    {
+      snapshotId: `meister_${id}_${deck.version}${campaign === 523 ? "" : "_" + campaign}`,
+      rulesBaselineId: profile.rulesBaselineIds[0]!,
+    },
+  );
+}
+
+const corp = standardSnapshot("standard_corp_ivory_bastion");
+const runner = standardSnapshot("standard_runner_rd_express");
+const positions = [
+  { id: "A", credits: 9, clicks: 2, advanced: false },
+  { id: "B", credits: 10, clicks: 1, advanced: false },
+  { id: "C", credits: 11, clicks: 3, advanced: true },
+  { id: "D", credits: 12, clicks: 2, advanced: true },
+  { id: "E", credits: 13, clicks: 1, advanced: true },
+] as const;
+
+type Position = (typeof positions)[number];
+function fixture(position: Position, campaign = 523, snapshot = corp) {
+  let state = createGameAfterSetup({
+    matchId: `meister-synthetic-${position.id}`,
+    seed: `meister-synthetic-${position.advanced ? "second" : "first"}`,
+    rulesFormatId: "unlimited",
+    corpDeck: buildEngineDeck(snapshot),
+    runnerDeck: buildEngineDeck(runner),
+  });
+  state.traceRulesProfile = "modern_open";
+  const step = (side: "corp" | "runner", type: string) => {
+    const action = getLegalActions(state, side).find((a) => a.type === type);
+    if (!action)
+      throw Error(`meister-fixture:${side}:${type}:${state.timingPoint}`);
+    state = play(state, action);
+  };
+  step("corp", "mandatory_draw");
+  if (position.advanced) {
+    step("corp", "end_turn");
+    while (state.pendingChoice?.source === "discard_phase") {
+      const a = getLegalActions(state, "corp").find(
+        (x) => x.type === "resolve_choice",
+      )!;
+      const r = applyAction(state, {
+        matchId: state.matchId,
+        side: "corp",
+        actionId: a.actionId,
+        clientKnownStateVersion: state.stateVersion,
+        selectedChoices: {
+          choiceId: state.pendingChoice.choiceId,
+          selectedOptionIds: state.pendingChoice.options
+            .slice(0, state.pendingChoice.minSelections)
+            .map((o) => o.id),
+        },
+      });
+      if (!r.ok) throw Error(JSON.stringify(r.error));
+      state = r.state;
+    }
+    step("runner", "end_turn");
+    step("corp", "mandatory_draw");
+  }
+  const board = RealEngineFixtureBuilder.forState(state)
+    .withCorpHqSize(0)
+    .withCorpCredits(position.credits)
+    .withCorpIceOnServer("rd", 457)
+    .withCorpRemoteRoot("rd", 578)
+    .withCorpIceOnServer("hq", 442)
+    .withCorpCardInHq(campaign)
+    .withCorpCardInHq(541)
+    .withCorpCardInHq(536)
+    .withRunnerCredits(position.advanced ? 4 : 6)
+    .withRunnerResourceInstalled(378);
+  if (position.advanced) {
+    board.withCorpCardInHq(477).withRunnerProgramInstalled(226);
+    installRunnerHardwareForTest(state, 336);
+    state.runner.memoryUsed = 1;
+  }
+  state.corp.clicks = position.clicks;
+  expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+  expect(state.timingPoint).toBe("corp_action.main");
+  return state;
+}
+function diagnose(
+  state: GameState,
+  bot: "Oldboy" | "Maestro",
+  snapshot = corp,
+  expanded = true,
+  carryMemory = false,
+  reverseOffers = false,
+  scheduledLateWindow = false,
+) {
+  if (!carryMemory) releaseAiMatchRuntime(state.matchId);
+  let input = buildAiDecisionInput(state, "corp", {
+    difficulty: "hard",
+    profileId:
+      bot === "Oldboy" ? "corp-ai-v0.9-hard" : "corp-maestro-v0.1-hard",
+    ownDeckSnapshot: snapshot,
+    actionNumber: state.stateVersion,
+    decisionId: `${state.matchId}:${state.stateVersion}:corp`,
+  });
+  if (scheduledLateWindow)
+    input = { ...input, corpLateCampaignWindowAvailable: true };
+  if (reverseOffers)
+    input = {
+      ...input,
+      legalActions: [...input.legalActions].reverse(),
+      playerView: {
+        ...input.playerView,
+        legalActions: [...input.playerView.legalActions].reverse(),
+      },
+    };
+  expect(assertAiInputIsSideSafe(input)).toBe(true);
+  const previous = carryMemory
+    ? residentPlanPortfolioSnapshot(input)
+    : undefined;
+  const options = simulationEngineRuntimeOptions(state, "corp");
+  const quote = createMaestroQuote(state, input, snapshot);
+  const context = quote({ kind: "context" });
+  expect(context.kind).toBe("context");
+  if (context.kind !== "context") throw Error("No native quote context");
+  expect(context.value.version).toBe(input.playerView.stateVersion);
+  expect(context.value.decisionId).toBe(input.decisionId);
+  const mode =
+    bot === "Maestro"
+      ? maestroDecisionOptions(input, quote, (corpAgendaProbe) =>
+          chooseAiAction(input, {
+            ...options,
+            persistTacticalPlanMemory: false,
+            corpAgendaProbe,
+          }),
+        )
+      : undefined;
+  // Diagnostic comparison only: leave both changed Fachmodule active and
+  // remove the new H-only independent-selection flag from the live quote request.
+  if (!expanded && mode?.corpStrategyRequest)
+    delete mode.corpStrategyRequest.independentActions;
+  const strategy: ObservedCorpProbe = {
+    ...mode?.corpAgendaProbe?.strategy,
+    ownerDecisions: [],
+    compareReserves: true,
+    draws: [],
+  };
+  const probe: CorpAgendaProbe = { ...mode?.corpAgendaProbe, strategy };
+  const before = hashState(state);
+  const started = performance.now();
+  try {
+    const decision = chooseAiAction(input, {
+      ...options,
+      ...mode,
+      corpAgendaProbe: probe,
+    });
+    expect(hashState(state)).toBe(before);
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+    const plan = decision.decisionDebug!.planFirstDecision!;
+    const chosen = input.legalActions.find(
+      (a) => a.actionId === decision.actionId,
+    )!;
+    expect(chosen).toBeDefined();
+    expect(plan.route).toMatchObject({
+      actionId: chosen.actionId,
+      stateVersion: state.stateVersion,
+      planInstanceId: plan.leafExecutorInstanceId,
+      stepId: plan.selectedStep!.stepId,
+    });
+    const r =
+      applySimulationEngineSelection(
+        state,
+        "corp",
+        decision,
+        `meister-${state.matchId}-${bot}`,
+      ) ??
+      applyAction(state, {
+        matchId: state.matchId,
+        side: "corp",
+        actionId: chosen.actionId,
+        clientKnownStateVersion: state.stateVersion,
+        ...(decision.selectedChoices
+          ? { selectedChoices: decision.selectedChoices }
+          : {}),
+      });
+    if (!r.ok) throw Error(JSON.stringify(r.error));
+    expect(validateGameState(r.state).ok).toBe(true);
+    verifyReplay(state, r.state);
+    const elapsed = performance.now() - started;
+    const audit = plan.turnPlanning;
+    const modeTrace = {
+      trial:
+        bot !== "Maestro" || state.corp.clicks !== 2
+          ? "not_entered"
+          : mode?.corpProtectionOrder
+            ? "early_order"
+            : "trial_no_order",
+      strategyRequest: !!mode?.corpStrategyRequest,
+      quoteVersion: context.value.version,
+      quoteDecisionMatches: context.value.decisionId === input.decisionId,
+      deckMatches:
+        input.ownDeckSnapshot?.deckHash === snapshot.deckHash &&
+        input.ownDeckSnapshot?.deckSnapshotId === snapshot.deckSnapshotId,
+    };
+    const handFacts = input.playerView.own.gripOrHq.map((c) => {
+      const hint = c.definitionId
+        ? AI_HINTS_BY_CARD.get(c.definitionId)
+        : undefined;
+      const income =
+        hint && c.definitionId
+          ? readCampaignIncome(
+              input,
+              c,
+              hint,
+              corpUnsuccessfulRunIncomeProfile(c.definitionId),
+              false,
+            )
+          : undefined;
+      return {
+        id: c.instanceId,
+        definition: c.definitionId,
+        roles: hint?.planRoles,
+        quality: hint?.quality,
+        effects: hint?.effects,
+        income,
+      };
+    });
+    const summary = {
+      bot,
+      comparisonMode: expanded ? "expanded" : "modules_only",
+      modeTrace,
+      previousCommitment: previous?.turnPlanCommitment,
+      currentCommitment:
+        residentPlanPortfolioSnapshot(input)?.turnPlanCommitment,
+      handFacts,
+      position: state.matchId,
+      stateVersion: state.stateVersion,
+      turnSerial: state.turnSerial,
+      credits: state.corp.credits,
+      clicks: state.corp.clicks,
+      runnerCredits: state.runner.credits,
+      legal: input.legalActions.map((a) => ({
+        id: a.actionId,
+        type: a.type,
+        source: a.source,
+        definition: a.source
+          ? state.cardInstances[a.source]?.definitionId
+          : undefined,
+        target: a.payload?.serverId,
+        mode: a.payload?.placement,
+        costs: a.costs,
+        label: a.label,
+      })),
+      choice: chosen.actionId,
+      owner: plan.selectedPlan?.moduleId,
+      plan: plan.selectedPlan?.instanceId,
+      step: plan.selectedStep?.stepId,
+      route: plan.route,
+      dispositions: plan.dispositions,
+      heads: audit?.heads,
+      lines: audit?.consideredLines,
+      probe: strategy,
+      resolution: probe.resolution,
+      elapsedMs: Math.round(elapsed),
+      after: {
+        hash: hashState(r.state),
+        credits: r.state.corp.credits,
+        clicks: r.state.corp.clicks,
+        randomCounter: r.state.randomCounter,
+        version: r.state.stateVersion,
+      },
+      before: { hash: before, randomCounter: state.randomCounter },
+    };
+    if (process.env.MEISTER_AUDIT)
+      appendFileSync(process.env.MEISTER_AUDIT, JSON.stringify(summary) + "\n");
+    return { decision, summary, state: r.state };
+  } finally {
+    if (!carryMemory) releaseAiMatchRuntime(state.matchId);
+  }
+}
+
+it.each(positions)(
+  "compares the two bots on synthetic position $id",
+  (position) => {
+    const state = fixture(position);
+    diagnose(state, "Oldboy");
+    diagnose(state, "Maestro");
+  },
+);
+
+it.each(positions)(
+  "compares only the changed Fachmodule on synthetic position $id",
+  (position) => {
+    const state = fixture(position);
+    const oldboy = diagnose(state, "Oldboy", corp, false);
+    const maestro = diagnose(state, "Maestro", corp, false);
+    for (const result of [oldboy, maestro]) {
+      if (!position.advanced) expect(result.summary.choice).toBe("cb");
+      else {
+        const campaign = result.summary.probe.resources?.campaigns?.find(
+          (c) => c.definition === 523 && c.phase === "install",
+        );
+        expect(campaign?.deferredStart?.trashEffort).toMatchObject({
+          route: "full_turn_paid_trash",
+          fundingClicks: 3,
+          totalClicks: 4,
+        });
+        // B's changed Fachmodule is intentionally not an A exact-choice oracle.
+        expect(result.summary.choice).toBe(campaign?.action);
+        expect(result.state.cardInstances[campaign!.source]).toMatchObject({
+          rezzed: false,
+        });
+        expect(result.state.corp.clicks).toBe(state.corp.clicks - 1);
+        expect(result.state.corp.credits).toBe(state.corp.credits);
+      }
+    }
+  },
+);
+
+it("places the deferred campaign face down when visible deterrence supports the conditional investment", () => {
+  const state = fixture(positions[0]);
+  state.runner.credits = 0;
+  const chosen = diagnose(state, "Oldboy");
+  const campaign = chosen.summary.probe.resources?.campaigns?.find(
+    (c) => c.definition === 523 && c.phase === "install",
+  );
+  expect(campaign?.deferredStart).toMatchObject({
+    futureRezCredits: 6,
+    requiredPayouts: 4,
+    conditionalCredits: 8,
+    conditionalNetCredits: 1,
+    ifTrashedBeforePayoutCredits: 0,
+  });
+  expect(chosen.summary.choice).toBe(campaign?.action);
+  expect(chosen.state.corp.credits).toBe(state.corp.credits);
+  expect(chosen.state.corp.clicks).toBe(state.corp.clicks - 1);
+  expect(chosen.state.cardInstances[campaign!.source]).toMatchObject({
+    rezzed: false,
+    faceup: false,
+  });
+});
+
+it("declines an affordable-to-trash campaign and preserves the actual credit decision", () => {
+  const state = fixture(positions[0]);
+  const chosen = diagnose(state, "Oldboy");
+  const campaign = chosen.summary.probe.resources?.campaigns?.find(
+    (c) => c.definition === 523 && c.phase === "install",
+  );
+  expect(campaign?.deferredStart).toBeUndefined();
+  expect(chosen.summary.choice).toBe("cb");
+  expect(chosen.state.corp.credits).toBe(state.corp.credits + 1);
+});
+
+it.each([
+  { card: 538, payouts: 6, net: 1, admit: true },
+  { card: 1227, payouts: 0, net: 0, admit: false },
+])(
+  "uses native finite terms and actual trash price for campaign $card",
+  ({ card, payouts, net, admit }) => {
+    const snapshot = standardSnapshot("standard_corp_ivory_bastion", card);
+    const state = fixture(positions[0], card, snapshot);
+    state.runner.credits = admit ? 0 : 3;
+    const chosen = diagnose(state, "Oldboy", snapshot);
+    const campaign = chosen.summary.probe.resources?.campaigns?.find(
+      (c) => c.definition === card && c.phase === "install",
+    );
+    if (admit) {
+      expect(campaign?.deferredStart).toMatchObject({
+        requiredPayouts: payouts,
+        conditionalNetCredits: net,
+      });
+      expect(chosen.summary.choice).toBe(campaign?.action);
+      expect(chosen.state.cardInstances[campaign!.source]).toMatchObject({
+        rezzed: false,
+      });
+    } else {
+      expect(campaign?.deferredStart).toBeUndefined();
+      expect(chosen.summary.choice).toBe("cb");
+    }
+  },
+);
+
+it("rechecks the actual rez offer, not the previous hidden-install forecast", () => {
+  const state = fixture(positions[0]);
+  state.runner.credits = 0;
+  const install = diagnose(state, "Oldboy");
+  const source = state.corp.hq.find(
+    (id) => state.cardInstances[id]?.definitionId === 523,
+  )!;
+  expect(install.state.cardInstances[source]!.rezzed).toBe(false);
+  const saving = diagnose(install.state, "Oldboy");
+  expect(saving.summary.choice).toBe("cb");
+  expect(saving.state.corp.credits).toBe(10);
+  expect(saving.state.cardInstances[source]!.rezzed).toBe(false);
+  const funded = fixture(positions[0]);
+  funded.runner.credits = 0;
+  funded.corp.credits = 13;
+  const placed = diagnose(funded, "Oldboy");
+  const installed = funded.corp.hq.find(
+    (id) => funded.cardInstances[id]?.definitionId === 523,
+  )!;
+  expect(placed.state.cardInstances[installed]!.rezzed).toBe(false);
+  const rezzed = diagnose(placed.state, "Oldboy");
+  expect(rezzed.state.cardInstances[installed]).toMatchObject({
+    rezzed: true,
+    counters: { bit: 12 },
+  });
+  expect(rezzed.state.corp.credits).toBe(7);
+  expect(rezzed.state.corp.clicks).toBe(placed.state.corp.clicks);
+  let after = play(
+    rezzed.state,
+    getLegalActions(rezzed.state, "corp").find((a) => a.type === "end_turn")!,
+  );
+  after = play(
+    after,
+    getLegalActions(after, "runner").find((a) => a.type === "end_turn")!,
+  );
+  expect(after.corp.credits).toBe(9);
+  expect(after.cardInstances[installed]!.counters?.bit).toBe(10);
+  verifyReplay(funded, after);
+});
+
+it("retains the immediate scoring choice over a conditional campaign", () => {
+  const state = fixture(positions[0]);
+  state.runner.credits = 0;
+  const definition = state.corp.rd
+    .map((id) =>
+      planningCardFactsByDefinitionId(state.cardInstances[id]!.definitionId),
+    )
+    .find(
+      (d) => d?.type === "agenda" && d.advancementRequirement !== undefined,
+    )!;
+  RealEngineFixtureBuilder.forState(state).withCorpRemoteRoot(
+    "r1",
+    definition.id,
+    definition.advancementRequirement!,
+  );
+  expect(validateGameState(state).ok).toBe(true);
+  const chosen = diagnose(state, "Oldboy");
+  const legal = chosen.summary.legal.find(
+    (a) => a.id === chosen.summary.choice,
+  )!;
+  expect(legal.type).toBe("score_agenda");
+  expect(legal.definition).toBe(definition.id);
+});
+
+it.each([
+  { trash: false, runnerCash: 7, rezFirst: true },
+  { trash: true, runnerCash: 7, rezFirst: true },
+  { trash: true, runnerCash: 4, rezFirst: true },
+  { trash: true, runnerCash: 4, rezFirst: false },
+  { trash: false, runnerCash: 4, rezFirst: false },
+])(
+  "proves access with retained or paid-trash campaign (trash=$trash, Runner $runnerCash, early rez=$rezFirst)",
+  ({ trash, runnerCash, rezFirst }) => {
+    const initial = fixture(positions[0]);
+    initial.corp.credits = 13;
+    initial.runner.credits = runnerCash;
+    const source = initial.corp.hq.find(
+      (id) => initial.cardInstances[id]?.definitionId === 523,
+    )!;
+    const find = (
+      s: GameState,
+      side: "corp" | "runner",
+      type: string,
+      predicate = (a: ReturnType<typeof getLegalActions>[number]) => true,
+    ) => {
+      const action = getLegalActions(s, side).find(
+        (a) => a.type === type && predicate(a),
+      );
+      if (!action)
+        throw new Error(
+          `${s.timingPoint}:${type}:${JSON.stringify(getLegalActions(s, side).map((a) => a.type))}`,
+        );
+      return action;
+    };
+    let state = play(
+      initial,
+      find(
+        initial,
+        "corp",
+        "install_card",
+        (a) => a.source === source && a.payload?.serverId === "new_remote",
+      ),
+    );
+    if (rezFirst) {
+      state = play(
+        state,
+        find(state, "corp", "rez_card", (a) => a.source === source),
+      );
+    }
+    state = play(state, find(state, "corp", "end_turn"));
+    const runnerClicksBefore = state.runner.clicks;
+    for (let earned = runnerCash; earned < 7; earned++) {
+      state = play(state, find(state, "runner", "gain_credit"));
+    }
+    expect(state.runner.credits).toBe(7);
+    expect(state.runner.clicks).toBe(runnerClicksBefore - (7 - runnerCash));
+    state = play(
+      state,
+      find(state, "runner", "start_run", (a) => a.payload?.serverId === "r1"),
+    );
+    for (
+      let i = 0;
+      i < 4 &&
+      !getLegalActions(state, "runner").some((a) => a.type === "access_card");
+      i++
+    ) {
+      const next =
+        getLegalActions(state, "runner").find(
+          (a) => a.type === "continue_run",
+        ) ??
+        getLegalActions(state, "corp").find((a) => a.type === "decline_rez");
+      if (!next)
+        throw new Error(`unexpected access window ${state.timingPoint}`);
+      state = play(state, next);
+    }
+    state = play(state, find(state, "runner", "access_card"));
+    if (runnerCash === 4) expect(state.runner.clicks).toBe(0);
+    const before = state.runner.credits;
+    const resolution = find(
+      state,
+      "runner",
+      trash ? "trash_accessed_card" : "decline_trash",
+    );
+    expect(
+      resolution.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+    ).toBe(trash ? 7 : 0);
+    state = play(state, resolution);
+    // Karl earns one at successful run end, after the actual trash payment.
+    expect(state.runner.credits).toBe(before - (trash ? 7 : 0) + 1);
+    expect(state.corp.credits).toBe(rezFirst ? 7 : 13);
+    state = play(state, find(state, "runner", "end_turn"));
+    expect(state.corp.credits).toBe(rezFirst ? (trash ? 7 : 9) : 13);
+    if (trash) expect(state.corp.archives).toContain(source);
+    else if (rezFirst)
+      expect(state.cardInstances[source]!.counters?.bit).toBe(10);
+    else {
+      expect(state.cardInstances[source]!.rezzed).toBe(false);
+      expect(
+        getLegalActions(state, "corp").some(
+          (a) => a.type === "rez_card" && a.source === source,
+        ),
+      ).toBe(false);
+    }
+    verifyReplay(initial, state);
+  },
+);
+
+function investmentFixture(
+  active: boolean,
+  credits: number,
+  snapshot = corp,
+  extra = 523,
+) {
+  const state = fixture(positions[0], extra, snapshot);
+  const builder = RealEngineFixtureBuilder.forState(state)
+    .withCorpHqSize(0)
+    .withRunnerCredits(0)
+    .withCorpCredits(credits)
+    .withRezzedCorpIceOnServer("r1", 449);
+  if (active)
+    builder.withCorpRemoteRoot("r1", 541, 0, { rezzed: true, faceup: true });
+  else
+    builder
+      .withCorpCardInHq(541)
+      .withCorpCardInHq(536)
+      .withCorpCardInHq(562)
+      .withCorpCardInHq(567)
+      .withCorpCardInHq(572);
+  state.corp.clicks = 3;
+  expect(validateGameState(state).ok).toBe(true);
+  return state;
+}
+function chooseInvestmentStep(state: GameState, snapshot = corp) {
+  const input = buildAiDecisionInput(state, "corp", {
+    difficulty: "hard",
+    profileId: "corp-ai-v0.9-hard",
+    ownDeckSnapshot: snapshot,
+    eventTail: state.eventLog,
+    actionNumber: state.stateVersion,
+    decisionId: `${state.matchId}:${state.stateVersion}:corp`,
+  });
+  const before = hashState(state);
+  const observer: ObservedCorpProbe = {
+    ownerDecisions: [],
+    compareReserves: true,
+    draws: [],
+  };
+  const decision = chooseAiAction(input, {
+    ...simulationEngineRuntimeOptions(state, "corp"),
+    corpAgendaProbe: { strategy: observer },
+  });
+  expect(hashState(state)).toBe(before);
+  expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+  const portfolio = residentPlanPortfolioSnapshot(input)!;
+  const executor = portfolio.instances.find(
+    (p) => p.instanceId === portfolio.executorInstanceId,
+  )!;
+  const action = input.legalActions.find(
+    (a) => a.actionId === decision.actionId,
+  )!;
+  if (process.env.MEISTER_AUDIT)
+    appendFileSync(
+      process.env.MEISTER_AUDIT,
+      JSON.stringify({
+        stateVersion: state.stateVersion,
+        credits: state.corp.credits,
+        clicks: state.corp.clicks,
+        selected: action,
+        executor,
+        root: portfolio.rootForegroundInstanceId,
+        lease: portfolio.turnPlanExecutionLease,
+        heads: decision.decisionDebug?.planFirstDecision?.turnPlanning?.heads,
+        observer,
+        decision: decision.selectedChoices,
+      }) + "\n",
+    );
+  const result = applyAction(state, {
+    matchId: state.matchId,
+    side: "corp",
+    actionId: action.actionId,
+    clientKnownStateVersion: state.stateVersion,
+    ...(decision.selectedChoices
+      ? { selectedChoices: decision.selectedChoices }
+      : {}),
+  });
+  if (!result.ok) throw Error(JSON.stringify(result.error));
+  expect(validateGameState(result.state).ok).toBe(true);
+  verifyReplay(state, result.state);
+  return {
+    decision,
+    portfolio,
+    exec: executor.moduleState as EconomyState,
+    action,
+    state: result.state,
+  };
+}
+
+it("admits a protected Investment Firm setup and binds actual separate allocation with zero immediate pool gain", () => {
+  const initial = investmentFixture(false, 25);
+  releaseAiMatchRuntime(initial.matchId);
+  try {
+    const source = initial.corp.hq[0]!;
+    const comparison = chooseInvestmentStep(initial);
+    expect(comparison.action.type).toBe("draw_card"); // genuine stronger P5 agenda search
+    const installOffer = getLegalActions(initial, "corp").find(
+      (a) =>
+        a.type === "install_card" &&
+        a.source === source &&
+        a.payload?.serverId === "r1",
+    )!;
+    const headCandidate =
+      comparison.decision.decisionDebug?.planFirstDecision?.turnPlanning?.heads.find(
+        (h) =>
+          h.actionId === installOffer.actionId && h.moduleId === "corp.economy",
+      );
+    expect(headCandidate).toMatchObject({
+      witnessValid: true,
+      assessment: { effectivePriorityClass: "P6", withinClassValue: 20 },
+    });
+    const proposed = comparison.portfolio.instances.find(
+      (p) => p.dedupeKey === `economy-credit-diversion:${source}:install:r1`,
+    )!;
+    expect((proposed.moduleState as EconomyState).signal).toMatchObject({
+      deferredInvestment: {
+        minimumDeposits: 3,
+        requiredPayoutTurns: 6,
+        conditionalNetCredits: 1,
+        futureRezCredits: 1,
+        futureRezPriceStatus: "printed_conditional",
+      },
+      payback: { projectedCredits: 0 },
+    });
+    // Controlled independent native application of the admitted exact offer,
+    // not a claim that the BOT selected it over its genuine agenda search.
+    releaseAiMatchRuntime(initial.matchId);
+    const installed = play(initial, installOffer);
+    expect(installed.cardInstances[source]!.rezzed).toBe(false);
+    const rez = chooseInvestmentStep(installed);
+    expect(rez.action).toMatchObject({ type: "rez_card", source });
+    expect(rez.state.corp.credits).toBe(24);
+    const head = chooseInvestmentStep(rez.state);
+    expect(head.action.type).toBe("gain_credit");
+    expect(head.exec.investmentGainContinuation).toMatchObject({
+      sourceInstanceId: source,
+      divertedCredits: 1,
+      hostedCredits: 2,
+      creditsBefore: 24,
+    });
+    expect(head.exec.liquidGainContinuation).toBeUndefined();
+    expect(head.state.corp.credits).toBe(24);
+    expect(head.state.pendingChoice?.resolutionKind).toBe(
+      "corp_credit_gain_allocation",
+    );
+    const fake = applyAction(head.state, {
+      matchId: head.state.matchId,
+      side: "corp",
+      actionId: getLegalActions(head.state, "corp").find(
+        (a) => a.type === "resolve_choice",
+      )!.actionId,
+      clientKnownStateVersion: head.state.stateVersion,
+      selectedChoices: {
+        choiceId: head.state.pendingChoice!.choiceId,
+        selectedOptionIds: ["not-an-offered-bank"],
+      },
+    });
+    expect(fake.ok).toBe(false);
+    const allocation = chooseInvestmentStep(head.state);
+    expect(allocation.decision.selectedChoices?.selectedOptionIds).toEqual([
+      "redirect_1",
+    ]);
+    expect(allocation.portfolio.executorInstanceId).toBe(
+      head.portfolio.executorInstanceId,
+    );
+    expect(allocation.exec.investmentGainContinuation?.stepId).toBe(
+      head.exec.investmentGainContinuation?.stepId,
+    );
+    expect(allocation.state.corp.credits).toBe(24);
+    expect(
+      allocation.state.cardInstances[source]!.counters?.recurring_credit,
+    ).toBe(2);
+    let next = play(
+      allocation.state,
+      getLegalActions(allocation.state, "corp").find(
+        (a) => a.type === "end_turn",
+      )!,
+    );
+    next = play(
+      next,
+      getLegalActions(next, "runner").find((a) => a.type === "end_turn")!,
+    );
+    expect(next.corp.credits).toBe(25);
+    expect(next.cardInstances[source]!.counters?.recurring_credit).toBe(1);
+    expect(next.pendingChoice?.resolutionKind).not.toBe(
+      "corp_credit_gain_allocation",
+    );
+    verifyReplay(initial, next);
+  } finally {
+    releaseAiMatchRuntime(initial.matchId);
+  }
+});
+
+it("keeps the selected immediate-liquidity promise and never redirects it to Investment Firm", () => {
+  const snapshot = standardSnapshot("standard_corp_ivory_bastion", 728);
+  const initial = investmentFixture(true, 1, snapshot, 728);
+  RealEngineFixtureBuilder.forState(initial).withCorpCardInHq(728);
+  initial.corp.clicks = 1;
+  releaseAiMatchRuntime(initial.matchId);
+  try {
+    const source = initial.corp.servers.find((s) => s.id === "r1")!.root[0]!;
+    const head = chooseInvestmentStep(initial, snapshot);
+    expect(head.action.type).toBe("play_operation");
+    expect(head.exec.liquidGainContinuation).toBeDefined();
+    expect(head.exec.investmentGainContinuation).toBeUndefined();
+    const choice = chooseInvestmentStep(head.state, snapshot);
+    expect(choice.decision.selectedChoices?.selectedOptionIds).toEqual([
+      "redirect_0",
+    ]);
+    expect(choice.portfolio.executorInstanceId).toBe(
+      head.portfolio.executorInstanceId,
+    );
+    expect(choice.state.corp.credits).toBe(3);
+    expect(
+      choice.state.cardInstances[source]!.counters?.recurring_credit ?? 0,
+    ).toBe(0);
+    verifyReplay(initial, choice.state);
+  } finally {
+    releaseAiMatchRuntime(initial.matchId);
+  }
+});
+
+function drawOpportunityFixture() {
+  const state = fixture(positions[0]);
+  state.corp.credits = 13;
+  const keep = state.corp.rd.filter((id) =>
+    [493, 502].includes(state.cardInstances[id]!.definitionId),
+  );
+  expect(keep).toHaveLength(6);
+  for (const id of [...state.corp.rd]) {
+    if (keep.includes(id)) continue;
+    removeFromAllZones(state, id);
+    ensureSpecialZones(state).removedFromGame.push(id);
+    Object.assign(state.cardInstances[id]!, {
+      zone: {
+        side: "special",
+        zone: "removed_from_game",
+        visibility: "public",
+      },
+      faceup: true,
+      rezzed: false,
+    });
+  }
+  expect(validateGameState(state).ok).toBe(true);
+  return state;
+}
+function currentStock(state: GameState) {
+  return knownCorpRdDefinitionCounts(
+    buildAiDecisionInput(state, "corp", {
+      difficulty: "hard",
+      ownDeckSnapshot: corp,
+    }),
+  );
+}
+
+it("Maestro selects an independently justified own-stock draw, hidden twins agree and the revealed card is replanned natively", () => {
+  const first = drawOpportunityFixture();
+  const second = structuredClone(first);
+  const firstTop = first.corp.rd.find(
+    (id) => first.cardInstances[id]!.definitionId === 502,
+  )!;
+  const secondTop = second.corp.rd.find(
+    (id) => second.cardInstances[id]!.definitionId === 493,
+  )!;
+  first.corp.rd = [firstTop, ...first.corp.rd.filter((id) => id !== firstTop)];
+  second.corp.rd = [
+    secondTop,
+    ...second.corp.rd.filter((id) => id !== secondTop),
+  ];
+  expect([...currentStock(first)!.entries()].filter(([, n]) => n > 0)).toEqual([
+    [493, 3],
+    [502, 3],
+  ]);
+  const twinInput = (state: GameState) =>
+    buildAiDecisionInput(state, "corp", {
+      difficulty: "hard",
+      ownDeckSnapshot: corp,
+    });
+  expect(twinInput(first).playerView).toEqual(twinInput(second).playerView);
+  expect(twinInput(first).legalActions).toEqual(twinInput(second).legalActions);
+  expect([...currentStock(second)!.entries()]).toEqual([
+    ...currentStock(first)!.entries(),
+  ]);
+  const oldboy = diagnose(first, "Oldboy");
+  expect(oldboy.summary.choice).toBe("cb");
+  for (const [initial, actualTop] of [
+    [first, firstTop],
+    [second, secondTop],
+  ] as const) {
+    const maestro = diagnose(initial, "Maestro");
+    expect(maestro.summary.choice).toBe("c8");
+    expect(maestro.summary.owner).toBe("corp.hand_and_agenda_management");
+    expect(maestro.state.corp.hq).toContain(actualTop);
+    expect(maestro.state.corp.credits).toBe(initial.corp.credits);
+    expect(maestro.state.corp.clicks).toBe(1);
+    const after = diagnose(maestro.state, "Maestro");
+    const action = after.summary.legal.find(
+      (a) => a.id === after.summary.choice,
+    )!;
+    expect(action).toMatchObject({ type: "play_operation", source: actualTop });
+    expect(after.state.corp.credits - initial.corp.credits).toBe(
+      initial.cardInstances[actualTop]!.definitionId === 502 ? 3 : 4,
+    );
+    verifyReplay(initial, after.state);
+  }
+});
+
+it.each(["last_click", "full_hand", "reserve", "deck_end"] as const)(
+  "keeps current money versus independent draw with %s",
+  (mode) => {
+    const state = drawOpportunityFixture();
+    if (mode === "last_click") state.corp.clicks = 1;
+    if (mode === "full_hand")
+      RealEngineFixtureBuilder.forState(state)
+        .withCorpCardInHq(562)
+        .withCorpCardInHq(567);
+    if (mode === "reserve") state.corp.credits = 5;
+    if (mode === "deck_end")
+      for (const id of [...state.corp.rd].slice(1)) {
+        removeFromAllZones(state, id);
+        ensureSpecialZones(state).removedFromGame.push(id);
+        Object.assign(state.cardInstances[id]!, {
+          zone: {
+            side: "special",
+            zone: "removed_from_game",
+            visibility: "public",
+          },
+          faceup: true,
+          rezzed: false,
+        });
+      }
+    expect(validateGameState(state).ok).toBe(true);
+    const chosen = diagnose(state, "Maestro");
+    expect(chosen.summary.choice).toBe("cb");
+  },
+);
+
+it("preserves a real immediate winning score over the independent own-stock draw", () => {
+  const state = drawOpportunityFixture();
+  const agendas = state.specialZones!.removedFromGame.filter(
+    (id) =>
+      planningCardFactsByDefinitionId(state.cardInstances[id]!.definitionId)
+        ?.type === "agenda",
+  );
+  const target = agendas[0]!;
+  const targetDef = planningCardFactsByDefinitionId(
+    state.cardInstances[target]!.definitionId,
+  )!;
+  let score = 0;
+  for (const id of agendas.slice(1)) {
+    if (score + targetDef.agendaPoints! >= state.agendaPointsToWin) break;
+    const points = planningCardFactsByDefinitionId(
+      state.cardInstances[id]!.definitionId,
+    )!.agendaPoints!;
+    if (score + points >= state.agendaPointsToWin) continue;
+    removeFromAllZones(state, id);
+    state.corp.scoreArea.push(id);
+    Object.assign(state.cardInstances[id]!, {
+      zone: { side: "corp", zone: "scoreArea" },
+      faceup: true,
+      rezzed: false,
+      advancementCounters: 0,
+    });
+    score += points;
+  }
+  expect(score + targetDef.agendaPoints!).toBeGreaterThanOrEqual(
+    state.agendaPointsToWin,
+  );
+  RealEngineFixtureBuilder.forState(state).withCorpRemoteRoot(
+    "r1",
+    targetDef.id,
+    targetDef.advancementRequirement!,
+  );
+  expect(validateGameState(state).ok).toBe(true);
+  const chosen = diagnose(state, "Maestro");
+  expect(
+    chosen.summary.legal.find((a) => a.id === chosen.summary.choice)?.type,
+  ).toBe("score_agenda");
+  expect(chosen.state.winner).toBe("corp");
+});
+
+// B: true consecutive native decisions, preserving the previous decision memory.
+it.each([4, 7])(
+  "reconsiders free Maestro residual credit clicks with carried plan memory (Runner $0)",
+  (runnerCash) => {
+    const initial = fixture(positions[2]);
+    initial.runner.credits = runnerCash; // exact A comparison and separate cheap trash control
+    releaseAiMatchRuntime(initial.matchId);
+    try {
+      let state = initial;
+      let previousChoice: string | undefined;
+      for (
+        let click = 0;
+        click < 5 &&
+        state.corp.clicks > 0 &&
+        state.timingPoint === "corp_action.main" &&
+        !state.pendingChoice;
+        click++
+      ) {
+        const result = diagnose(state, "Maestro", corp, true, true);
+        if (runnerCash === 7 && click === 0) {
+          const receipt = result.summary.probe.search!.strategicChoice!;
+          expect(validateCompetitionPriceReceipt(receipt)).toMatchObject({
+            partial: true,
+            reason: "tie",
+          });
+          const missing = structuredClone(receipt);
+          Reflect.deleteProperty(missing.competition!, "searchCoverage");
+          expect(() => validateCompetitionPriceReceipt(missing)).toThrow(
+            "corp_explanation:comparison_coverage",
+          );
+        }
+        if (click > 0 && previousChoice === "cb") {
+          const prior = result.summary.previousCommitment!;
+          expect(prior).toBeDefined();
+          const recipient = prior.phases[prior.cursor.phaseIndex]?.root;
+          if (recipient?.moduleId === "corp.defend_servers") {
+            expect(recipient.milestoneId).toBe("ice_installed_rez_ready");
+            expect(result.summary.probe.search?.strategicChoice?.block).toBe(
+              "retained",
+            );
+            expect(
+              result.summary.legal.find((a) => a.id === result.summary.choice),
+            ).toMatchObject({ type: "install_card", mode: "ice" });
+          } else {
+            expect(recipient?.moduleId).toBe("corp.economy");
+            expect(
+              result.summary.probe.search?.strategicChoice?.block,
+            ).not.toBe("retained");
+          }
+        }
+        state = result.state;
+        previousChoice = result.summary.choice;
+      }
+    } finally {
+      releaseAiMatchRuntime(initial.matchId);
+    }
+  },
+);
+
+// One additional non-income own card is legal stock, not an observed top.
+it("prices mixed own stock and replans after a physically different hidden draw", () => {
+  const first = drawOpportunityFixture();
+  const other = first.specialZones!.removedFromGame.find(
+    (id) =>
+      planningCardFactsByDefinitionId(first.cardInstances[id]!.definitionId)
+        ?.type === "ice",
+  )!;
+  removeFromAllZones(first, other);
+  first.corp.rd.push(other);
+  Object.assign(first.cardInstances[other]!, {
+    zone: { side: "corp", zone: "rd" },
+    faceup: false,
+    rezzed: false,
+  });
+  const twin = structuredClone(first);
+  const good = first.corp.rd.find(
+    (id) => first.cardInstances[id]!.definitionId === 493,
+  )!;
+  first.corp.rd = [good, ...first.corp.rd.filter((id) => id !== good)];
+  twin.corp.rd = [other, ...twin.corp.rd.filter((id) => id !== other)];
+  const input = (state: GameState) =>
+    buildAiDecisionInput(state, "corp", {
+      difficulty: "hard",
+      ownDeckSnapshot: corp,
+    });
+  expect(validateGameState(first).ok).toBe(true);
+  expect(input(first).playerView).toEqual(input(twin).playerView);
+  expect(input(first).legalActions).toEqual(input(twin).legalActions);
+  expect(diagnose(first, "Oldboy").summary.choice).toBe("cb");
+  for (const [state, top] of [
+    [first, good],
+    [twin, other],
+  ] as const) {
+    const result = diagnose(state, "Maestro");
+    expect(result.summary.choice).toBe("c8");
+    const competition =
+      result.summary.probe.search?.strategicChoice?.competition;
+    expect(
+      validateCompetitionPriceReceipt(
+        result.summary.probe.search!.strategicChoice!,
+      ),
+    ).toMatchObject({ reason: "conditional_reference", partial: false });
+    const noCoverage = structuredClone(
+      result.summary.probe.search!.strategicChoice!,
+    );
+    Reflect.deleteProperty(noCoverage.competition!, "searchCoverage");
+    expect(() => validateCompetitionPriceReceipt(noCoverage)).toThrow(
+      "corp_explanation:comparison_coverage",
+    );
+    expect(competition).toMatchObject({
+      reason: "conditional_reference",
+      estimates: expect.arrayContaining([
+        expect.objectContaining({
+          index: expect.any(Number),
+          draw: expect.objectContaining({
+            status: "conditional_estimate",
+            affordableCopies: 6,
+            expectedTwoActionNet: { numerator: 22, denominator: 7 },
+          }),
+        }),
+      ]),
+    });
+    expect(result.state.corp.hq).toContain(top);
+    expect(result.state.corp.credits).toBe(state.corp.credits);
+    const follow = diagnose(result.state, "Maestro");
+    if (top === good) {
+      expect(
+        follow.summary.legal.find((a) => a.id === follow.summary.choice)
+          ?.source,
+      ).toBe(good);
+      expect(follow.state.corp.credits).toBe(state.corp.credits + 4);
+    } else {
+      expect(follow.summary.choice).toBe("cb");
+      expect(follow.state.corp.credits).toBe(state.corp.credits + 1);
+    }
+    verifyReplay(state, follow.state);
+  }
+});
+
+it("compares the same first measured paths in reversed legal-offer order within the shared budget", () => {
+  const state = fixture(positions[2]);
+  const a = diagnose(state, "Maestro"),
+    b = diagnose(state, "Maestro", corp, true, false, true);
+  expect(b.summary.choice).toBe(a.summary.choice);
+  expect(b.summary.after).toEqual(a.summary.after);
+  const compare = (r: typeof a) =>
+    r.summary.probe.search?.strategicChoice?.competition;
+  const first = compare(a),
+    second = compare(b);
+  if (
+    !first ||
+    !second ||
+    !("searchCoverage" in first) ||
+    !("searchCoverage" in second)
+  )
+    throw Error("Missing fair comparison evidence");
+  expect(
+    first.searchCoverage?.reduce((n, x) => n + x.visits, 0),
+  ).toBeLessThanOrEqual(24);
+  expect(first.searchCoverage?.filter((x) => x.firstMeasured)).toHaveLength(7);
+  expect(first.comparisonScope).toBe("first_measured_paths");
+  const receipt = a.summary.probe.search!.strategicChoice!;
+  expect(validateCompetitionPriceReceipt(receipt)).toMatchObject({
+    partial: true,
+    economicTie: { reason: "conditional_net_credit_advantage_on_equal_board" },
+  });
+  const wrong = structuredClone(receipt);
+  if (
+    wrong.competition &&
+    "economicTie" in wrong.competition &&
+    wrong.competition.economicTie
+  )
+    wrong.competition.economicTie.selected = -1;
+  expect(() => validateCompetitionPriceReceipt(wrong)).toThrow(
+    "corp_explanation:economic_tie",
+  );
+  const missing = structuredClone(receipt);
+  Reflect.deleteProperty(missing.competition!, "searchCoverage");
+  expect(() => validateCompetitionPriceReceipt(missing)).toThrow(
+    "corp_explanation:comparison_coverage",
+  );
+  const tampered = structuredClone(receipt);
+  if (tampered.competition && "estimates" in tampered.competition) {
+    const row = tampered.competition.estimates?.find((e) => e.draw);
+    if (!row?.draw) throw Error("Missing draw estimate");
+    // Replace the receipt's copy without mutating its shared original offer
+    // fact (structuredClone preserves aliases before serialization).
+    row.draw = {
+      ...row.draw,
+      expectedTwoActionNet: { numerator: 999, denominator: 1 },
+    };
+  }
+  expect(() => validateCompetitionPriceReceipt(tampered)).toThrow(
+    "corp_explanation:comparison_coverage",
+  );
+
+  expect(second.searchCoverage).toEqual(first.searchCoverage);
+  expect(second?.rows).toEqual(first?.rows);
+  expect(second.estimates).toEqual(first.estimates);
+});
+
+it("prefers the known credit when mixed lawful stock has insufficient income density", () => {
+  const state = drawOpportunityFixture();
+  const others = state
+    .specialZones!.removedFromGame.filter(
+      (id) =>
+        planningCardFactsByDefinitionId(state.cardInstances[id]!.definitionId)
+          ?.type === "ice",
+    )
+    .slice(0, 12);
+  expect(others).toHaveLength(12);
+  for (const id of others) {
+    removeFromAllZones(state, id);
+    state.corp.rd.push(id);
+    Object.assign(state.cardInstances[id]!, {
+      zone: { side: "corp", zone: "rd" },
+      faceup: false,
+      rezzed: false,
+    });
+  }
+  expect(validateGameState(state).ok).toBe(true);
+  const chosen = diagnose(state, "Maestro");
+  expect(chosen.summary.choice).toBe("cb");
+  expect(
+    chosen.summary.probe.search?.strategicChoice?.competition,
+  ).toMatchObject({
+    estimates: expect.arrayContaining([
+      expect.objectContaining({
+        index: expect.any(Number),
+        draw: expect.objectContaining({
+          status: "conditional_estimate",
+          affordableCopies: 6,
+          expectedTwoActionNet: { numerator: 33, denominator: 18 },
+        }),
+      }),
+    ]),
+  });
+  expect(chosen.state.corp.credits).toBe(state.corp.credits + 1);
+});
+
+it("uses the current HQ access quote and stock-point bounds without seeing an agenda on top", () => {
+  const first = fixture(positions[0]);
+  const twin = structuredClone(first);
+  const agenda = first.corp.rd.find(
+    (id) =>
+      planningCardFactsByDefinitionId(first.cardInstances[id]!.definitionId)
+        ?.type === "agenda",
+  )!;
+  const other = first.corp.rd.find(
+    (id) =>
+      planningCardFactsByDefinitionId(first.cardInstances[id]!.definitionId)
+        ?.type !== "agenda",
+  )!;
+  first.corp.rd = [agenda, ...first.corp.rd.filter((id) => id !== agenda)];
+  twin.corp.rd = [other, ...twin.corp.rd.filter((id) => id !== other)];
+  const input = (state: GameState) =>
+    buildAiDecisionInput(state, "corp", {
+      difficulty: "hard",
+      ownDeckSnapshot: corp,
+    });
+  expect(input(first).playerView).toEqual(input(twin).playerView);
+  expect(input(first).legalActions).toEqual(input(twin).legalActions);
+  const a = diagnose(first, "Maestro"),
+    b = diagnose(twin, "Maestro");
+  expect(a.summary.choice).toBe("cb");
+  expect(b.summary.choice).toBe(a.summary.choice);
+  const estimate = (r: typeof a) => {
+    const c = r.summary.probe.search?.strategicChoice?.competition;
+    if (!c || !("estimates" in c)) throw Error("Missing draw estimate");
+    return c.estimates?.find((e) => e.draw)?.draw;
+  };
+  expect(estimate(a)).toEqual(estimate(b));
+  expect(estimate(a)).toMatchObject({
+    status: "unpriced",
+    reason: "hq_agenda_exposure_unpriced",
+    hqRisk: {
+      currentHqAccessCount: 1,
+      currentConditionalExposure: { expectedPoints: 0, maximumPoints: 0 },
+      futureAccessRequiresRequote: true,
+      stock: {
+        agendaDrawFrequency: { numerator: 7, denominator: 46 },
+        addedPointsIfStolenUpper: { numerator: 22, denominator: 46 },
+        maximumAddedPoints: 4,
+      },
+      fixedCountScenario: {
+        before: { numerator: 0, denominator: 3 },
+        after: { numerator: 22, denominator: 184 },
+      },
+    },
+  });
+});
+
+// C: same lawful mixed stock, actual active HQ protection differs. No top
+// identity is supplied to the decision; the native draw reveals it afterwards.
+it("draws mixed stock containing an agenda only behind a proved visible HQ stop", () => {
+  const first = drawOpportunityFixture();
+  const agenda = first.specialZones!.removedFromGame.find((id) => {
+    const f = planningCardFactsByDefinitionId(
+      first.cardInstances[id]!.definitionId,
+    );
+    return (
+      f?.type === "agenda" && (f.agendaPoints ?? 99) < first.agendaPointsToWin
+    );
+  })!;
+  expect(agenda).toBeDefined();
+  removeFromAllZones(first, agenda);
+  first.corp.rd.push(agenda);
+  Object.assign(first.cardInstances[agenda]!, {
+    zone: { side: "corp", zone: "rd" },
+    faceup: false,
+    rezzed: false,
+  });
+  const hqIce = first.corp.servers.find((s) => s.id === "hq")!.ice[0]!;
+  Object.assign(first.cardInstances[hqIce]!, { faceup: true, rezzed: true });
+  const twin = structuredClone(first),
+    exposed = structuredClone(first);
+  const good = first.corp.rd.find(
+    (id) => first.cardInstances[id]!.definitionId === 493,
+  )!;
+  first.corp.rd = [good, ...first.corp.rd.filter((id) => id !== good)];
+  twin.corp.rd = [agenda, ...twin.corp.rd.filter((id) => id !== agenda)];
+  Object.assign(exposed.cardInstances[hqIce]!, {
+    faceup: false,
+    rezzed: false,
+  });
+  const input = (state: GameState) =>
+    buildAiDecisionInput(state, "corp", {
+      difficulty: "hard",
+      ownDeckSnapshot: corp,
+    });
+  expect(input(first).playerView).toEqual(input(twin).playerView);
+  expect(input(first).legalActions).toEqual(input(twin).legalActions);
+  for (const [state, top] of [
+    [first, good],
+    [twin, agenda],
+  ] as const) {
+    expect(validateGameState(state).ok).toBe(true);
+    const result = diagnose(state, "Maestro");
+    expect(
+      result.summary.probe.search?.strategicChoice?.competition,
+    ).toMatchObject({
+      estimates: expect.arrayContaining([
+        expect.objectContaining({
+          draw: expect.objectContaining({
+            status: "conditional_estimate",
+            affordableCopies: 6,
+            hqRisk: expect.objectContaining({
+              safeAgendaDraw: true,
+              visibleAccess: { numerator: 0, denominator: 1 },
+            }),
+          }),
+        }),
+      ]),
+    });
+    expect(result.summary.choice).toBe("c8");
+    expect(result.state.corp.hq).toContain(top);
+    const continued = diagnose(result.state, "Maestro");
+    expect(continued.summary.before.hash).toBe(result.summary.after.hash);
+    verifyReplay(state, continued.state);
+  }
+  const no = diagnose(exposed, "Maestro");
+  expect(no.summary.choice).not.toBe("c8");
+  expect(no.summary.probe.search?.strategicChoice?.competition).toMatchObject({
+    estimates: expect.arrayContaining([
+      expect.objectContaining({
+        draw: expect.objectContaining({
+          status: "unpriced",
+          reason: "hq_agenda_exposure_unpriced",
+        }),
+      }),
+    ]),
+  });
+});
+
+it("C binds strict top leaders to the carried native choice and keeps it under reverse offers", () => {
+  const initial = fixture(positions[2]);
+  const run = (reverse: boolean) => {
+    releaseAiMatchRuntime(initial.matchId);
+    const installed = diagnose(initial, "Maestro", corp, true, true, reverse);
+    const next = diagnose(
+      installed.state,
+      "Maestro",
+      corp,
+      true,
+      true,
+      reverse,
+    );
+    const receipt = next.summary.probe.search!.strategicChoice!;
+    const c = receipt.competition!;
+    expect(c).toMatchObject({
+      reason: "change",
+      economicTie: { reason: "strict_leader_known_credit_over_unpriced_setup" },
+    });
+    expect(validateCompetitionPriceReceipt(receipt)).toMatchObject({
+      partial: true,
+      reason: "change",
+    });
+    const reference = c.rows!.find((r) => r.index === receipt.reference)!;
+    const top = c.rows!.filter(
+      (r) => r.total === Math.max(...c.rows!.map((x) => x.total)),
+    );
+    expect(top).toHaveLength(2);
+    expect(top.every((r) => r.total > reference.total)).toBe(true);
+    expect(next.summary.choice).toBe("cb");
+    expect(next.state.corp.credits).toBe(installed.state.corp.credits + 1);
+    const continued = diagnose(
+      next.state,
+      "Maestro",
+      corp,
+      true,
+      true,
+      reverse,
+    );
+    verifyReplay(initial, continued.state);
+    return {
+      selected: next.summary.choice,
+      rows: c.rows,
+      after: next.summary.after,
+      continued: continued.summary.after,
+    };
+  };
+  try {
+    expect(run(false)).toEqual(run(true));
+  } finally {
+    releaseAiMatchRuntime(initial.matchId);
+  }
+});
+
+it("C records a one-click completed comparison after the actual campaign install", () => {
+  const initial = fixture(positions[3]);
+  releaseAiMatchRuntime(initial.matchId);
+  try {
+    const installed = diagnose(initial, "Maestro", corp, true, true);
+    const next = diagnose(installed.state, "Maestro", corp, true, true);
+    expect(
+      validateCompetitionPriceReceipt(
+        next.summary.probe.search!.strategicChoice!,
+      ),
+    ).toMatchObject({ partial: false });
+    verifyReplay(initial, next.state);
+  } finally {
+    releaseAiMatchRuntime(initial.matchId);
+  }
+});
+
+it("C retains the reference among fully measured tied leaders after installation with fewer alternatives", () => {
+  const initial = fixture(positions[2]);
+  const unused = initial.corp.hq.find(
+    (id) => initial.cardInstances[id]!.definitionId === 477,
+  )!;
+  expect(unused).toBeDefined();
+  removeFromAllZones(initial, unused);
+  ensureSpecialZones(initial).removedFromGame.push(unused);
+  Object.assign(initial.cardInstances[unused]!, {
+    zone: { side: "special", zone: "removed_from_game", visibility: "public" },
+    faceup: true,
+    rezzed: false,
+  });
+  expect(validateGameState(initial).ok).toBe(true);
+  releaseAiMatchRuntime(initial.matchId);
+  try {
+    const installed = diagnose(initial, "Maestro", corp, true, true);
+    const next = diagnose(installed.state, "Maestro", corp, true, true);
+    const r = next.summary.probe.search!.strategicChoice!;
+    const c = r.competition!;
+    expect(c).toMatchObject({
+      comparisonScope: "completed_search",
+      reason: "reference",
+      economicTie: {
+        reason: "conditional_net_credit_advantage_on_equal_board",
+      },
+    });
+    const ref = c.rows!.find((row) => row.index === r.reference)!;
+    const top = c.rows!.filter(
+      (row) => row.total === Math.max(...c.rows!.map((x) => x.total)),
+    );
+    expect(top.length).toBe(3);
+    expect(top.some((x) => x.index === ref.index)).toBe(true);
+    expect(validateCompetitionPriceReceipt(r)).toMatchObject({
+      partial: false,
+      reason: "reference",
+    });
+    expect(
+      next.summary.legal.find((a) => a.id === next.summary.choice)?.type,
+    ).toBe("rez_card");
+    verifyReplay(initial, next.state);
+  } finally {
+    releaseAiMatchRuntime(initial.matchId);
+  }
+});
+
+it("C waits on exposed paid campaign only with the actual scheduled-controller capability", () => {
+  const initial = fixture(positions[4]);
+  releaseAiMatchRuntime(initial.matchId);
+  const placed = diagnose(initial, "Maestro", corp, true, true);
+  try {
+    const source = placed.summary.legal.find(
+      (a) => a.id === placed.summary.choice,
+    )!.source!;
+    expect(placed.state.cardInstances[source]!.rezzed).toBe(false);
+    expect(placed.state.corp.clicks).toBe(0);
+    const immediate = diagnose(placed.state, "Maestro");
+    expect(immediate.state.cardInstances[source]!.rezzed).toBe(true);
+    const wait = diagnose(
+      placed.state,
+      "Maestro",
+      corp,
+      true,
+      false,
+      false,
+      true,
+    );
+    expect(
+      wait.summary.legal.find((a) => a.id === wait.summary.choice)?.type,
+    ).toBe("end_turn");
+    expect(wait.state.cardInstances[source]!.rezzed).toBe(false);
+    expect(wait.state.corp.credits).toBe(placed.state.corp.credits);
+    verifyReplay(placed.state, wait.state);
+  } finally {
+    releaseAiMatchRuntime(initial.matchId);
+  }
+});
+
+it("C keeps the same controller scheduling capability across a certified native preview", () => {
+  const initial = fixture(positions[2]);
+  const input = buildAiDecisionInput(initial, "corp", {
+    difficulty: "hard",
+    ownDeckSnapshot: corp,
+  });
+  const install = input.legalActions.find(
+    (a) =>
+      a.type === "install_card" &&
+      a.payload?.serverId === "new_remote" &&
+      initial.cardInstances[a.source!]?.definitionId === 523,
+  )!;
+  expect(install).toBeDefined();
+  const projected = (enabled: boolean) => {
+    const controller = enabled
+      ? { ...input, corpLateCampaignWindowAvailable: true as const }
+      : input;
+    const quote = createMaestroQuote(initial, controller, corp);
+    const step = quote({ kind: "start", head: install.actionId });
+    expect(step).toMatchObject({
+      kind: "step",
+      value: { known: true, terminal: false },
+    });
+    const result = quote({
+      kind: "position",
+      head: install.actionId,
+      path: [],
+    });
+    if (result.kind !== "position") throw Error("Missing certified projection");
+    return result.value;
+  };
+  const enabled = projected(true),
+    disabled = projected(false);
+  expect(enabled.corpLateCampaignWindowAvailable).toBe(true);
+  expect(disabled.corpLateCampaignWindowAvailable).toBeUndefined();
+  expect(enabled.playerView).toEqual(disabled.playerView);
+  expect(enabled.legalActions).toEqual(disabled.legalActions);
+  const native = play(
+    initial,
+    getLegalActions(initial, "corp").find(
+      (a) => a.actionId === install.actionId,
+    )!,
+  );
+  expect(native.stateVersion).toBe(enabled.playerView.stateVersion);
+  expect(native.corp.credits).toBe(enabled.playerView.own.credits);
+  const direct = diagnose(native, "Maestro", corp, true, false, false, true);
+  expect(
+    direct.summary.probe.resources?.campaigns?.find(
+      (c) => c.definition === 523 && c.phase === "rez",
+    )?.result,
+  ).toBe("campaign_wait_for_paid_runner_window");
+});

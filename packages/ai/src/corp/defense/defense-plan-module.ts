@@ -801,6 +801,22 @@ function bindDefenseCandidates(
           !signal.sourceDefinitionIds.includes(candidate.sourceDefinitionId))
       )
         return false;
+      if (signal.independentIceComparison) {
+        const q = signal.independentIceComparison;
+        const actual = currentCorpIceStagingQuote(
+          context.input,
+          candidate,
+          signal.serverId,
+        );
+        return (
+          candidate.sourceCardInstanceId === q.sourceCardInstanceId &&
+          candidate.actionId === q.actionId &&
+          q.stateVersion === context.input.playerView.stateVersion &&
+          !!actual &&
+          actual.installCredits === q.installCredits &&
+          actual.rezCredits === q.conditionalRezCredits
+        );
+      }
       if (signal.phase === "purchase_paid_fort_ice_strength") {
         const facts = maintenanceCurrentDomainFacts(context.input, context.domain);
         const current = assessPaidFortIceStrength(

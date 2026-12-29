@@ -464,7 +464,12 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl.
    Eine Teilwahl setzt eine messbare bisherige Wahl und mindestens eine
    messbare Alternative voraus. Eine offene Suchschlange, andere ungeklärte
    Folgen oder eine fehlende gemeinsame Bewertungsgrundlage verhindern den
-   Wechsel. Die Punktwerte der Teilwahl stehen bei ihren Originalnummern.
+   Wechsel ohne vergleichbare gemessene Endpfade. Die Punktwerte der Teilwahl
+   stehen bei ihren Originalnummern. Bei gleichen, vollständig gemessenen
+   ersten Endpfaden oberhalb der Referenz kann eine eindeutig belegte freie
+   Liquiditätsaktion einen wirtschaftlichen Aufbau ohne nachgewiesenen
+   Allocation-/Auszahlungsweg vorziehen. Der eigentliche Sicherheits- und
+   Bindungsvertrag bleibt wirksam; unbekannte Folgen bleiben separat sichtbar.
 4. Steht am letzten Klick der Einbau einer bestimmten HQ-Agenda zur Wahl,
    tragen Einbau, Geld und ICE dieselbe Entwicklungsreserve. Ein Wechsel zum
    Einbau verlangt den bestätigten Schutz des konkreten Forts. Bei mehreren

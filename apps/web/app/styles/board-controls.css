@@ -413,8 +413,23 @@
   flex: none;
   gap: 5px;
 }
+.handValues:has(> .playerWindowControls) {
+  position: relative;
+  padding-inline-start: 52px;
+  min-height: 40px;
+}
+.handValues > .playerWindowControls {
+  position: absolute;
+  inset-inline-start: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+@media (min-width: 1181px) {
+  .handValues:has(> .playerWindowControls):has(.desktopHandCount) {
+    padding-inline-end: 52px;
+  }
+}
 .sideStatusPanel .playerWindowControls {
-  margin-inline-start: auto;
   --turn-action-header-accent: var(--side-status-accent);
 }
 @media (max-width: 960px) {

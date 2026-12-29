@@ -10,7 +10,15 @@ import type {
 export function corpEconomyPriorityClass(
   signal: CorpEconomyNeedSignal,
 ): PriorityClass {
-  if (signal.kind === "develop_campaign" && signal.liquidation) return "P6";
+  if (
+    signal.kind === "develop_campaign" &&
+    (signal.liquidation ||
+      signal.comparisonInstall ||
+      signal.deferredInvestment ||
+      signal.investmentAllocation ||
+      (signal.deferredStart && signal.phase === "install"))
+  )
+    return "P6";
   if (signal.kind === "restore_income")
     return signal.reserveDraw && signal.quote.currentCost.credits === 0
       ? "P4"
@@ -164,7 +172,13 @@ export function economyAssessmentValue(
   if (signal.kind === "resolve_optional_action_capacity_offer")
     return signal.decision === "accept" ? 100 : 1;
   if (signal.kind === "develop_campaign") {
-    return Math.max(1, signal.payback.projectedNetCredits * 20);
+    return Math.max(
+      1,
+      (signal.investmentAllocation?.incrementalConditionalCredits ??
+        signal.deferredInvestment?.conditionalNetCredits ??
+        signal.deferredStart?.conditionalNetCredits ??
+        signal.payback.projectedNetCredits) * 20,
+    );
   }
   if (signal.kind === "reserve") return 100 + signal.gap * 20;
   if (signal.needId.startsWith("punish-funding:")) {

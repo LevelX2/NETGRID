@@ -156,8 +156,6 @@ export function useGameplayPreferences() {
     setPlayableHandHighlightEnabled: setters.playableHandHighlightEnabled,
     priorityWindowHoldEnabled: preferences.value.windowHoldMode !== "off",
     setWindowHoldMode: setters.windowHoldMode,
-    setPriorityWindowHoldEnabled: (enabled: boolean) =>
-      setters.windowHoldMode(enabled ? "normal" : "off"),
     actionPanelOverlayPosition: actionPanelPosition.value,
     setActionPanelOverlayPosition: actionPanelPosition.setValue,
     aiDecisionDebugOverlayPosition: debugPosition.value,

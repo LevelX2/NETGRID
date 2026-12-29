@@ -69,6 +69,12 @@ describe.each(["de", "en", "fr"] as const)(
             ...corpus.catalogs[row.catalog],
           },
         } as unknown as Omit<ChronicleContext, "side">;
+        // The negative twin of 139 deliberately omits the trashed program.
+        if (row.id === 140) {
+          expect(() => formatChronicleEvent(entry, row.side as Side, settings))
+            .toThrow("chronicle_access_trash_targets_incomplete");
+          continue;
+        }
         const items =
           row.kind === "event"
             ? [formatChronicleEvent(entry, row.side as Side, settings)]

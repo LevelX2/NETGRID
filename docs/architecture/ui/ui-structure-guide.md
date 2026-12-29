@@ -580,14 +580,87 @@ neuen Zug. Die begrenzte Ereignisliste eignet sich nicht zum Nachzählen.
 Die Leiste der Seite am Zug hat
 einen hellgrünen Hintergrund und eine kräftige grüne Kante zum Spielfeld.
 Bei einer Reaktion der Gegenseite bleibt die Farbe
-bis zum tatsächlichen Zugwechsel auf derselben Seite. Das Pausensymbol
-in der eigenen Leiste schaltet den Halt im nächsten legalen Reaktions-
-oder Rez-Fenster. Am Desktop schaltet das Symbol direkt daneben das
-Aktionsfenster zwischen angedockter und schwebender Ansicht um. Symbol und
-Tooltip zeigen die nächste Aktion. Ohne Spielerleisten stehen beide Knöpfe
-neben dem eigenen Spielernamen in der Seitenleiste. Sie bleiben beim Run,
-in der Startphase und während einer Auswahl erreichbar. Über den Aktionen
-entfällt die eigene Werkzeugzeile, im schwebenden Modus auch der Platzhalter.
+bis zum tatsächlichen Zugwechsel auf derselben Seite. Am Desktop
+sitzt der Schalter zum Schwebenlassen und Andocken ganz links in der eigenen
+Spielerleiste. Ohne Spielerleisten steht er links neben dem eigenen Namen im
+Spielerbereich. Symbol und Tooltip zeigen die nächste Aktion. Auf dem Telefon
+entfällt der Moduswechsel. Die [Fensterhalttaste](#persönliche-fensterhalttaste)
+folgt der Zuganzeige.
+
+Die kompakte Zug- und Entscheidungsanzeige steht im aktuellen Aktionsfenster,
+beim geführten Run in dessen Überschrift und auf dem Telefon stets in der
+festen `PhoneBoardBar` (auch bei geschlossener Hand und Auswahl sowie ausgeschaltetem
+Spielstandsstreifen). `turnDecisionHost` wählt genau einen sichtbaren Träger;
+zusätzlich sichtbare Aktions- oder Runfenster wiederholen den Statuskopf nicht.
+Der zweizeilige Kopf bleibt beim Scrollen im eigenen Bereich sichtbar. Die
+erste Zeile trennt Zugseite und entscheidende Seite, die zweite Phase und
+belegten Schritt. Farben ergänzen den Text. Im Run nutzt die Anzeige die
+Breite des bestehenden Kopfes ohne eigenen Rahmen. Fortsymbol und Sprung
+bleiben im Runfenster. `turnDecisionStatus` nutzt bestätigte Phase, Runposition,
+eigene Auswahl und LegalActions statt Buttontext oder Halteeinstellung.
+Der tatsächliche Entscheider kommt aus dem bestehenden `decisionOwnerSide`
+des `MatchClockProvider`, auch im Uhrmodus `none`. Nur für dieselbe Match-ID,
+betrachtete Seite und Matchversion akzeptierte Stream-Beobachtungen dürfen
+den aktuellen Payload ersetzen. Eigene gleichzeitige optionale Angebote
+bleiben als Reaktion erkennbar. Beim Run ohne ICE ist die Fortposition in der
+Annäherungsphase der Runbeginn. Fort-only-Pass und Runner-Entscheidung vor
+dem Zugriff teilen denselben Bewegungs-Timingpunkt; die bestätigte
+Entscheidungsseite trennt sie. Das nachfolgende Movement-Rezfenster ist eine
+Fortreaktion. Ein privates Access-Start-Angebot wird nur vom jeweiligen
+eigenen Angebot näher bezeichnet; sonst bleibt die öffentliche Prüfung
+neutral. Ohne bestätigten Clock-Owner keine ausschließliche gegnerische
+Entscheidung aus fremden Optionen ableiten. Die alte generische
+Serverpositionsbeschreibung ersetzt den neuen Fortschrittstext nicht.
+Bei 821–1180 CSS-Pixel bleibt das angedockte Aktionsfenster mit direktem
+Statuskopf im Seiten-Scrollcontainer (`overflow: visible`), zugleich bleiben
+die eigene Scrollfläche ab 1181 und die schmalere Darstellung unverändert.
+Wenn die Seite selbst scrollt, hält `GameScreen` die per Tastatur fokussierte
+Aktion samt Fokusrahmen zwischen dem Statuskopf und der eigenen Spielerleiste
+sichtbar. Bei Tab und Umschalt+Tab verschiebt sich der Ausschnitt nur so weit,
+wie es die aktuellen Positionen der beiden Leisten erfordern.
+
+In der Aktionsphase zeigen beide Sichten bei null verbleibenden Aktionen
+der Zugseite „Aktionsphase › Vor dem Zugende“. Maßgeblich ist der öffentliche
+Aktionszähler der Zugseite, auch wenn die Gegenseite gerade entscheidet.
+Eine zusätzliche Aktion führt wieder zu „Aktionen“. Ein laufender Run,
+eine eigene Auswahl oder ein konkret belegter Zugende-Schritt haben Vorrang.
+Die Gegenseite erfährt aus der Anzeige keine privaten Zugende-Angebote.
+
+„Vor dem Zugende“ bezeichnet einen Schritt der Anzeige. Das
+[Originalregelbuch](https://www.arasaka.de/content/introduction/playingrules/playingrules.html)
+beschreibt die Aktionen beider Seiten und unter „End of Turn“ das Abwerfen.
+Die [Errata, Gaining Actions](../../source/Netrunner%20Errata%201.70.md)
+erlauben noch nach der letzten Aktion einen Aktionsgewinn. Siehe auch
+[Rez nach der letzten Korp-Aktion](../engine/README.md#asset-upgrade-rez-nach-der-letzten-corp-aktion).
+
+Gleichzeitig verfügbare eigene Reaktionen werden nicht als Ausschluss der
+anderen Seite interpretiert. Setup und Spielende zeigen keine künstliche
+Zugnummer. Die Anzeige besitzt keinen Ausblendschalter und keine neue Aktion.
+Beobachtende Ansichten verwenden keine persönliche Anrede.
+
+Bei Mensch gegen Bot steht die verfügbare Schaltfläche „Bot fortsetzen“
+direkt unter derselben Zuganzeige. „Normal“ und „Verstärkt“ unterbinden
+die automatische Fortsetzung und zeigen die Taste ohne die Wartezeit
+des Automatikbetriebs, sobald kein Aktionshinweis mehr offen ist.
+Jede Anforderung über diese Taste, einen Aktionshinweis oder einen
+erneuten Versuch nach einem Fehler verwendet dann `single_step`.
+Nur „Schnell“ bei ausgeschaltetem Fensterhalt erlaubt `until_human`.
+Die [Tempoauswahl](options-defaults.md) bleibt beim Umschalten erhalten.
+Im Run liegt sie außerhalb des verschiebbaren Kopfes, am Telefon in der
+festen Leiste auch bei geschlossenem Aktionsmenü. Die Leermeldung entfällt,
+eigene Reaktionen bleiben zugänglich. Die Schaltfläche nutzt die bestehende
+Bot-Steuerung und ist keine LegalAction. Nur Bot gegen Bot behält die
+separate Simulationssteuerung mit Tempowahl.
+
+„Bot ist dran“ benennt die entscheidende Seite. Nach erfolgreichem Versand
+von `advance_ai` ersetzt „Bot überlegt …“ mit einem blauen Lauflicht die
+Schaltfläche. Bei manueller Auslösung geschieht das sofort, im Automatikbetrieb
+erst nach 300 ms. Die Pause vor dem Versand zählt nicht mit. Die Anzeige
+markiert die ausstehende Serverantwort und gibt keinen Rechenfortschritt an.
+Bei reduzierter Bewegung bleibt der Balken statisch. Bis zur Antwort sind
+weitere Bot-Schritte auch über den Aktionshinweis gesperrt. Ein neuer
+Spielstand, ein Serverfehler, ein Sitzungswechsel oder der Verlust der
+Verbindung beendet die Anzeige. Ein Layoutwechsel lässt sie bestehen.
 
 Beim Loslassen des schwebenden Aktionsfensters bestimmt die nächstgelegene
 Bildschirmecke den Anker. Nur Verschieben ändert die gespeicherten
@@ -1909,7 +1982,8 @@ und hält bis dahin die automatische KI-Fortsetzung an.
 - Spielbrett-/Ressourcenanzeige: `features/game-board/`.
 - Action-Buttons, Kostenchips, Floating-/Dock-Controls: `features/actions/`.
 - Kartenbild-Overlays und Regelntext-Segmente: `features/cards/`.
-- Meine Spiele: `features/recent/` zeigt Lobbys und laufende Kontopartien vor den Ergebnissen. `features/games/ContinueGames.tsx` verwendet dafür und für den Schnellzugriff im Startbereich die öffentlichen und privaten Lobbys und Partien mit bestätigter Kontobindung, zuletzt aktualisierte zuerst. Vor Spielbeginn zeigen die Einträge den Lobby-Status und „Zur Lobby“. Nach dem Start lautet die Aktion „Spiel fortsetzen“. Private Partien tragen eine eigene Kennzeichnung. Nur die öffentliche Übersicht filtert standardmäßig auf Mensch gegen Mensch.
+- „Meine Spiele“ zeigt öffentliche und private Lobbys und laufende Kontopartien vor den Ergebnissen, zuletzt aktualisierte zuerst. Vor Spielbeginn zeigen die Einträge den Lobby-Status und „Zur Lobby“. Nach dem Start lautet die Aktion „Spiel fortsetzen“. Private Partien tragen eine eigene Kennzeichnung. Nur die öffentliche Übersicht filtert standardmäßig auf Mensch gegen Mensch.
+- Unter „Spiel“ zeigt `features/games/ContinueGames.tsx` nur für die zuletzt aktualisierte eigene Lobby mit freiem Platz (`waitingForJoiner`) einen kompakten Hinweis mit „Zur Lobby“. Ist keine solche Lobby erreichbar, bleibt die Fläche frei. Die verbundene Lobby behält ihre eigene Ansicht.
 - Storage-Key oder LocalStorage-Legacy-Pfad: `lib/storage-keys.ts` oder `lib/local-storage.ts`.
 - Globale Farben, Z-Index und Theme-Tokens: `app/styles/tokens.css`.
 
@@ -2089,7 +2163,7 @@ gilt auch nach dem erneuten Laden des Kontos oder Gastprofils.
 
 Katalog und Deckeditor zeigen in ihren Filtern 36 Pixel breite Hüllen mit
 Set-Namen, Trefferzahl und Auswahlmarkierung. In den Deckdetails und im
-Kopf des Decktischs zeigt `DeckSetSummary` die tatsächlich enthaltenen Sets
+Deckmenü des Decktischs zeigt `DeckSetSummary` die tatsächlich enthaltenen Sets
 einmalig in Katalogreihenfolge, auch in der Standarddeck-Vorschau. Maßgeblich
 sind positive Mengen im Entwurf und der vollständige Deckkatalog vor der
 Filterung. Interne Sets bleiben ausgeblendet. Bei fehlender Kartenzuordnung
@@ -2106,6 +2180,17 @@ ausgezeichnete Platzhalter halten die Vorschau- und Listenflächen sichtbar;
 Hinweise erklären die fehlende Auswahl. Deckfelder, Suche und Kartenaktionen
 bleiben inaktiv. Die Tischansicht behält ihre zwei Spalten. Die Deckverwaltung
 bleibt zur Auswahl, Erstellung und zum Import erreichbar.
+
+Im Tischmodus bündelt `DeckTableHeader` alle Werkzeuge in einer 44 Pixel
+hohen Zeile. Der Deckname öffnet die Setübersicht, die Deckleistung und
+bei aktivierter KI-Detailanzeige das Deckprofil. In der Standarddeck-Vorschau
+liegt dort auch das Kopieren. Das Decksymbol öffnet bei eigenen Decks die
+Symbolwahl. Formatprüfung und Ansicht öffnen sich über den Stapeln.
+Die Formatangabe zeigt den Status des bevorzugten Formats aus den gemeinsamen
+Prüfberichten. Mit „Markieren“ lassen sich mehrere Karten zusammen verschieben.
+Bei ungespeicherten Änderungen ersetzt die Speichern-Schaltfläche das Häkchen.
+Die Leiste passt sich der Breite der Tischspalte an. Der vollständige Deckname
+und die Mengen bleiben im Deckmenü lesbar.
 
 Der gemeinsame Decktisch zeigt neben den Stapelbedienelementen die Menge
 aller Karteninstanzen des jeweiligen Stapels, auch bei leeren und benannten
@@ -2327,10 +2412,12 @@ Suchfeldbedienung im Firefox.
 
 ## Persönliche Fensterhalttaste
 
-`WindowHoldControls` bindet alle Fensterhalttasten derselben Spielansicht an
-`windowHoldMode`. Es gibt genau einen gespeicherten Wert für Spielfeld,
-schwebendes Aktionsfenster und mobile Leiste. Die Taste zeigt aktuelle Stufe,
-Stufenmarkierung und erklärenden NETGRID-Tooltip; Tastatur und Zeiger verwenden
+Rechts im gemeinsamen Zugkopf sitzt genau eine Taste, mittig neben beiden
+Textzeilen. Sie bleibt auch im Run und in der geschlossenen Telefonleiste
+erreichbar. Sie löst beim Drücken kein Verschieben des Runfensters aus.
+Das Pausensymbol steht für „Aus“, Ⅰ für „Normal“ und Ⅱ für „Verstärkt“.
+Die Farbe der Taste gehört zur eigenen Seite. Lange Texte dürfen umbrechen.
+`WindowHoldControls` bindet die Taste an `windowHoldMode`. Tastatur und Zeiger verwenden
 dieselbe Folge. Eine ausstehende Bestätigung sperrt weiteres Umschalten und
 Spielaktionen. Die Spielverbindung wartet beim ersten Beitritt auf die
 geladenen Einstellungen. Beim Speichern im Profil bleibt sie offen und

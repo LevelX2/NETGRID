@@ -12,7 +12,7 @@ import type { CorpOfferGoal } from "./corp-offer-deck";
 import type { CorpResourceTrace } from "../plans/corp-resource-probe";
 import type { CorpStrategyProbe } from "../plans/corp-strategy-probe";
 
-export type CorpOfferDomain = Required<CorpStrategyProbe>;
+export type CorpOfferDomain = Required<Omit<CorpStrategyProbe, "independentActions">> & Pick<CorpStrategyProbe, "independentActions">;
 type KnownBudget = Extract<
   CorpResourceTrace["scans"][number]["routes"][number]["budget"],
   { knowledge: "known" }

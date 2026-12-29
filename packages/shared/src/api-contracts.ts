@@ -415,6 +415,8 @@ export type ApiAccountActiveMatch = Pick<
   "matchId" | "matchMode" | "participantNames" | "updatedAt" | "recoveryError"
 > & {
   status: (typeof ACCOUNT_MATCH_STATUSES)[number];
+  /** The account hosts a lobby with a free seat, outside a series intermission. */
+  waitingForJoiner?: true;
   matchVersion?: number;
   humanAiInterruption?: ApiHumanAiInterruption;
   matchInterruption?: ApiMatchInterruption;

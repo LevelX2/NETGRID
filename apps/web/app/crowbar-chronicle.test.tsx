@@ -183,7 +183,13 @@ it.each(["de", "en", "fr"] as const)(
           1,
         ],
         [
-          { breakerCreditsPaid: 2, breakerTemporaryCreditsPaid: 1 },
+          {
+            breakSubroutineBaseCost: 2,
+            breakSubroutineTotalCost: 2,
+            breakSubroutineCreditCost: 2,
+            breakerCreditsPaid: 2,
+            breakerTemporaryCreditsPaid: 1,
+          },
           "event.breakerPaymentPool",
           1,
         ],

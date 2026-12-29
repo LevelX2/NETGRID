@@ -1,8 +1,39 @@
 "use client";
-import type { ReactNode, Ref } from "react";
+import type { FocusEvent, ReactNode, Ref } from "react";
 import type { ChronicleWidth } from "@netgrid/shared";
 import { observeMatchViewport } from "../app-shell/ActiveMatchChrome";
 import { BoardCardTable, type BoardCardTableState } from "./board-card-order";
+
+// In the page-scrolling layout Firefox can focus a button behind either
+// fixed edge. Let native Tab navigation finish before adjusting the viewport.
+function revealDockAction({
+  currentTarget: dock,
+  target,
+}: FocusEvent<HTMLDivElement>) {
+  if (
+    !target.matches(":focus-visible") ||
+    window.matchMedia("(min-width: 1181px)").matches
+  )
+    return;
+  const header = dock.querySelector<HTMLElement>(
+    ":scope > .turnDecisionHeader, .runTimelineHead:has(.runTimelineTurnStatus)",
+  );
+  if (!header || header.contains(target)) return;
+  requestAnimationFrame(() => {
+    if (document.activeElement !== target || !header.isConnected) return;
+    const rect = target.getBoundingClientRect();
+    const bar = dock
+      .closest(".main")
+      ?.querySelector(".desktopHandPanel .playerBar");
+    const focusGap = 6; // 3px outline, 2px offset and 1px clearance
+    const top = header.getBoundingClientRect().bottom + focusGap;
+    const bottom =
+      (bar?.getBoundingClientRect().top ?? window.innerHeight) - focusGap;
+    if (rect.top < top) window.scrollBy(0, Math.floor(rect.top - top));
+    else if (rect.bottom > bottom)
+      window.scrollBy(0, Math.ceil(rect.bottom - bottom));
+  });
+}
 
 function observeBoardTop(board: HTMLElement | null) {
   if (!board) return;
@@ -39,6 +70,7 @@ type GameScreenProps = {
   pacing: ReactNode;
   runWindow: ReactNode;
   actions: ReactNode;
+  actionStatus?: ReactNode;
   specialZones: ReactNode;
   children: ReactNode;
   railRef: Ref<HTMLElement>;
@@ -60,6 +92,7 @@ export function GameScreen({
   pacing,
   runWindow,
   actions,
+  actionStatus,
   specialZones,
   children,
   railRef,
@@ -79,7 +112,8 @@ export function GameScreen({
           {specialZones}
         </div>
         {!phoneBoard && (
-          <div className="panel actionDock">
+          <div className="panel actionDock" onFocus={revealDockAction}>
+            {actionStatus}
             {inlineRun && runWindow}
             {actions}
           </div>

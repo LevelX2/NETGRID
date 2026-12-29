@@ -267,6 +267,8 @@ async function showActionPanels(page: Page) {
         import {FloatingActionPanelOverlay} from "./features/actions/FloatingActionPanelOverlay";
         import {DesktopHand} from "./features/game-board/DesktopHand";
         import {GameScreen} from "./features/game-board/GameScreen";
+        import {WindowHoldControls} from "./features/settings/WindowHoldControls";
+        import {TurnDecisionHeader} from "./features/game-board/TurnDecisionHeader";
         import {PlayerPanel} from "./features/game-board/SideStatusPanels";
         import {RunTimelineOverlay} from "./features/game-board/RunTimelineOverlay";
         import {parseOverlayPositionPreference, serializeOverlayPositionPreference} from "./lib/overlay-position";
@@ -286,8 +288,8 @@ async function showActionPanels(page: Page) {
           const [handWidth, setHandWidth] = useState(0);
           const [notice, setNotice] = useState(true);
           const [sticky, setSticky] = useState(true);
-          const [hold, setHold] = useState(false);
-          const controls = <PlayerWindowControls hold={hold} onHold={setHold} phoneBoard={false} mode={mode} onMode={setMode} />;
+          const [hold, setHold] = useState("off");
+          const controls = <PlayerWindowControls phoneBoard={false} mode={mode} onMode={setMode} />;
           const actions = <section className="section"><div className="actions">
             {Array.from({length:rows}, (_, i) =>
               <OverflowAwareActionButton key={i} className="button actionButton primary"
@@ -295,7 +297,12 @@ async function showActionPanels(page: Page) {
                 label={"Option " + i} tooltipLabel={"Lege 1 Verschleißmarker auf dieses ICE. ".repeat(6) + "Wähle die Auflösung dieser Subroutine."} />
             )}
           </div></section>;
+          const header = <TurnDecisionHeader audience="human" view={{
+            side:"runner", phase:"runner_action_phase", activeSide:"runner",
+            turnSerial:1, own:{clicks:4}, legalActions:[{type:"gain_credit",side:"runner"}]
+          }} />;
           return <IntlProvider locale="de" messages={messages} timeZone="UTC">
+            <WindowHoldControls mode={hold} setMode={setHold}>
             <main className={sticky ? "app activeMatch" : "app activeMatch topbarStickyDisabled"}>
               <ActiveMatchChrome topbarHeight={50}>
                 <div style={{height:50}}>
@@ -315,15 +322,17 @@ async function showActionPanels(page: Page) {
                 playerBars={bars} inlineRun={mode==="docked"}
                 specialZones={zones && <div className="specialZoneStrip">Zone</div>}
                 playerPanel={<PlayerPanel view={view} title="Du" showResourceStats={false} scoreAreaCards={[]} windowControls={controls} />}
-                runWindow={!rows && <RunTimelineOverlay inline view={view} legalActions={[]} runActions={[]} cardDetailsById={{}} />}
+                runWindow={!rows && <RunTimelineOverlay inline turnStatusAudience="human" view={{...view,legalActions:[],activeSide:"runner"}} legalActions={[]} runActions={[]} cardDetailsById={{}} />}
+                actionStatus={rows && mode==="docked" ? header : null}
                 actions={rows && mode==="docked" ? actions : null}
                 desktopHand={<DesktopHand side="corp" count={1} limit={5} statusOnly={!handWidth} status={bars && controls}>
                   <div style={{height:155,width:handWidth}} />
                 </DesktopHand>}>
                 <div style={{height:1700}} />
               </GameScreen>
-              {mode==="floating" && rows>0 && <FloatingActionPanelOverlay position={position} onPosition={save} onDock={()=>setMode("docked")}>{actions}</FloatingActionPanelOverlay>}
+              {mode==="floating" && rows>0 && <FloatingActionPanelOverlay position={position} onPosition={save} onDock={()=>setMode("docked")}>{header}{actions}</FloatingActionPanelOverlay>}
             </main>
+            </WindowHoldControls>
           </IntlProvider>;
         }
         createRoot(document.getElementById("root")).render(<Fixture />);
@@ -353,11 +362,50 @@ async function showActionPanels(page: Page) {
   }
 }
 
+test("docked actions keep keyboard focus between the sticky status and player bar", async ({
+  page,
+}) => {
+  await showActionPanels(page);
+  await page.getByRole("button", { name: "Lang", exact: true }).click();
+  await page.setViewportSize({ width: 844, height: 390 });
+  const actions = page.locator(".actionDock .actionButton");
+  const checkFocus = async (index: number) => {
+    const action = actions.nth(index);
+    await expect(action).toBeFocused();
+    await expect
+      .poll(() =>
+        action.evaluate((el) => {
+          const header = document.querySelector(".turnDecisionHeader")!;
+          const footer = document.querySelector(".handValues")!;
+          const rect = el.getBoundingClientRect();
+          const style = getComputedStyle(el);
+          const ring =
+            parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+          return (
+            rect.top - ring >= header.getBoundingClientRect().bottom &&
+            rect.bottom + ring <= footer.getBoundingClientRect().top
+          );
+        }),
+      )
+      .toBe(true);
+  };
+  await actions.first().focus();
+  for (let i = 1; i <= 5; i++) {
+    await page.keyboard.press("Tab");
+    await checkFocus(i);
+  }
+  await page.evaluate(() => window.scrollBy(0, 80));
+  for (let i = 4; i >= 0; i--) {
+    await page.keyboard.press("Shift+Tab");
+    await checkFocus(i);
+  }
+});
+
 test("floating actions keep the dropped corner across content and viewport changes", async ({
   page,
 }) => {
   await showActionPanels(page);
-  await page.locator(".priorityHoldToggle + .actionPanelModeToggle").click();
+  await page.locator(".playerWindowControls > .actionPanelModeToggle").click();
   const panel = page.getByTestId("floating-legal-actions");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
@@ -415,7 +463,7 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
 }) => {
   await showActionPanels(page);
   const dock = page.locator(".actionDock");
-  const toggle = page.locator(".priorityHoldToggle + .actionPanelModeToggle");
+  const toggle = page.locator(".playerWindowControls > .actionPanelModeToggle");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
   const bottom = () => dock.evaluate((el) => el.getBoundingClientRect().bottom);
@@ -729,14 +777,20 @@ test("portrait phone uses a temporary playmat, hand and decisions without changi
       await expect(page.locator(".playerBar .turnActionHeader")).toHaveCount(1);
       await expect(page.locator(".sidePanel .turnActionTools")).toHaveCount(0);
       await expect(
-        lower.locator(".priorityHoldToggle + .actionPanelModeToggle"),
+        lower.locator(".playerWindowControls > .actionPanelModeToggle"),
       ).toBeVisible();
       await expect(
         page.locator(".priorityHoldToggle[aria-pressed]"),
       ).toHaveCount(1);
       await expect(
-        lower.locator(".priorityHoldToggle[aria-pressed]"),
+        page.locator(
+          ".actionDock .turnDecisionHeader .priorityHoldToggle[aria-pressed]",
+        ),
       ).toBeVisible();
+      const modeButton = lower.locator(".actionPanelModeToggle");
+      expect(
+        (await modeButton.boundingBox())!.x - (await lower.boundingBox())!.x,
+      ).toBeLessThan(20);
       await expect(upper.getByTestId("match-clock")).toHaveCount(0);
       const center = await upper.evaluate((bar) => {
         const items = Array.from(
@@ -779,7 +833,7 @@ test("portrait phone uses a temporary playmat, hand and decisions without changi
           .locator(".desktopHandPanel")
           .evaluate((el) => Number(getComputedStyle(el).zIndex)),
       );
-      await lower.locator(".priorityHoldToggle").hover();
+      await page.locator(".turnDecisionHeader .priorityHoldToggle").hover();
       await expect(page.locator(".priorityHoldTooltip")).toBeVisible();
       await page.mouse.move(1, 1);
       await expect(lower.locator(".desktopHandCount")).toHaveCount(1);
