@@ -2,7 +2,11 @@
 
 Stand: 2026-12-29
 
-Dieser Ordner enthält die aktuellen Architektur- und Strukturverträge der NETGRID Rules Engine. Der [aktive Optimierungsplan](optimierungsplan.md) beschreibt den Fehler bei gebundenen Installationsaktionen, weitere Kandidaten für gemeinsame Mechaniken und die geplante Einzelprüfung. Abgeschlossene Arbeiten bleiben über Git nachvollziehbar.
+Dieser Ordner enthält die aktuellen Architektur- und Strukturverträge der NETGRID Rules Engine. Abgeschlossene Arbeiten bleiben über Git nachvollziehbar.
+
+## Projekt Meister Proper
+
+Der [Optimierungsplan](optimierungsplan.md) verbindet die Einzelprüfung der Engine mit konkreten Vorschlägen zur Wiederverwendung und Messung. Die [Zugarchitektur](turn-runtime-architecture.md) beschreibt die gemeinsame Verwaltung gebundener Installationsaktionen.
 
 ## Project Lion
 
