@@ -7,15 +7,22 @@ import {
   CARD_DEFINITIONS_BY_ID,
   createGameAfterSetup,
   getLegalActions,
+  hashState,
+  replayEvents,
   toPublicEventForSide,
 } from "../../index";
 import { toPublicEvent } from "../view/public-event-view";
 import {
   apply,
+  applyChoice,
   installRunnerResourceForTest,
   moveRunnerCardToGrip,
+  removeEverywhere,
   toRunnerTurn,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
+
+import { runnerDrawTaxQuote } from "../view/runner-draw-tax-quote";
+import { addRezzedCorpRootForTest } from "../../test-fixtures/index-test-helpers";
 
 describe("runner payment support", () => {
   it("uses Chiba's real credit gain before paying the bound program install", () => {
@@ -93,6 +100,185 @@ describe("runner payment support", () => {
     expect(installed.runner.rig.programs).toContain(target);
     expect(installed.runnerCostPenaltySupportWindow).toBeUndefined();
   });
+
+  it.each([0, 3] as const)(
+    "quotes the exact resumed printed draw event with %s visible tax sources",
+    (taxes) => {
+      const eventId = 46,
+        bankId = 191,
+        city = 525;
+      const initial = toRunnerTurn(
+        createGameAfterSetup({
+          seed: `native-resumed-ordered-draw-${taxes}`,
+          runnerDeck: {
+            ...DEMO_DECKS.demo_runner_001,
+            cards: [
+              ...DEMO_DECKS.demo_runner_001.cards,
+              { id: eventId, quantity: 2 },
+              { id: bankId, quantity: 1 },
+            ],
+          },
+        }),
+      );
+      const bank = installRunnerResourceForTest(initial, bankId);
+      const event = moveRunnerCardToGrip(initial, eventId);
+      const other = Object.values(initial.cardInstances).find(
+        (card) => card.definitionId === eventId && card.instanceId !== event,
+      )!.instanceId;
+      removeEverywhere(initial, other);
+      initial.runner.grip.push(other);
+      initial.cardInstances[other] = {
+        ...initial.cardInstances[other]!,
+        zone: { side: "runner", zone: "grip" },
+        faceup: true,
+        rezzed: true,
+      };
+      expect(other).not.toBe(event);
+      for (let n = 0; n < taxes; n++)
+        addRezzedCorpRootForTest(
+          initial,
+          city,
+          `r${n + 1}`,
+          `resumed-tax-${n}`,
+        );
+      initial.runner.credits = taxes ? 1 : 8;
+      const before = hashState(initial);
+      const draw = getLegalActions(initial, "runner").find(
+        (a) => a.type === "play_event" && a.source === event,
+      )!;
+      expect(draw.costs).toEqual([{ clicks: 2, credits: 1 }]);
+      const opened = apply(
+        initial,
+        "runner",
+        (a) => a.actionId === draw.actionId,
+      );
+      expect(hashState(initial)).toBe(before);
+      expect(opened.runner.credits).toBe(initial.runner.credits);
+      expect(opened.runner.clicks).toBe(initial.runner.clicks);
+      const window = opened.runnerCostPenaltySupportWindow!;
+      expect(window).toMatchObject({
+        originalActionId: draw.actionId,
+        amountDue: 1,
+        kind: "cost",
+        paymentContext: "runner_pool",
+      });
+      const openingHash = hashState(opened);
+      const resumed = getLegalActions(opened, "runner").find(
+        (a) => a.actionId === draw.actionId,
+      )!;
+      expect(resumed.payload).toMatchObject({
+        runnerCostPenaltySupportContinuation: true,
+        runnerCostPenaltySupportWindowId: window.windowId,
+      });
+      const trade = resumed.runnerDrawTaxQuote;
+      expect(trade).toMatchObject({
+        complete: true,
+        stateVersion: opened.stateVersion,
+        actionId: resumed.actionId,
+        sourceCardInstanceId: event,
+        sourceDefinitionId: eventId,
+        drawCount: 2,
+        sourceCount: taxes,
+        projectedCreditsPaid: taxes ? 4 : 0,
+        projectedTagsAdded: taxes ? 2 : 0,
+        creditsAfterResourceEffectsAndTaxes: taxes ? 0 : 11,
+      });
+      expect(hashState(opened)).toBe(openingHash);
+      expect(opened.runnerCostPenaltySupportWindow).toEqual(window);
+      for (const invalid of [
+        { ...resumed, actionId: `${resumed.actionId}-wrong` },
+        { ...resumed, payload: { ...resumed.payload, cardId: bank } },
+        {
+          ...resumed,
+          source: other,
+          payload: { ...resumed.payload, cardId: other },
+          abilityRef: { ...resumed.abilityRef!, sourceCardInstanceId: other },
+        },
+        { ...resumed, costs: [{ clicks: 1, credits: 1 }] },
+        {
+          ...resumed,
+          payload: {
+            ...resumed.payload,
+            runnerCostPenaltySupportWindowId: window.windowId + 1,
+          },
+        },
+        {
+          ...resumed,
+          payload: {
+            ...resumed.payload,
+            runnerCostPenaltySupportContinuation: false,
+          },
+        },
+      ])
+        expect(runnerDrawTaxQuote(opened, invalid)).toMatchObject({
+          complete: false,
+        });
+      // Synthetic damaged quote inputs remain non-authoritative; they are
+      // not offered native actions and are never applied.
+      for (const damaged of [
+        {
+          ...opened,
+          runnerCostPenaltySupportWindow: {
+            ...window,
+            paymentContext: "runner_install" as const,
+          },
+        },
+        {
+          ...opened,
+          runnerCostPenaltySupportWindow: { ...window, amountDue: 2 },
+        },
+        { ...opened, runner: { ...opened.runner, clicks: 1 } },
+      ])
+        expect(runnerDrawTaxQuote(damaged, resumed)).toMatchObject({
+          complete: false,
+        });
+      expect(
+        resumed.payload?.runnerCostPenaltySupportWindowClosed,
+      ).toBeUndefined();
+      const unavailable = structuredClone(opened);
+      unavailable.runner.credits = 0;
+      expect(
+        getLegalActions(unavailable, "runner").some(
+          (a) => a.actionId === resumed.actionId,
+        ),
+      ).toBe(false);
+      expect(runnerDrawTaxQuote(unavailable, resumed)).toMatchObject({
+        complete: false,
+      });
+      expect(() =>
+        runnerDrawTaxQuote(opened, {
+          ...resumed,
+          expiresAtStateVersion: opened.stateVersion - 1,
+        }),
+      ).toThrow("runner_draw_tax_quote_action_unbound");
+      let completed = apply(
+        opened,
+        "runner",
+        (a) => a.actionId === resumed.actionId,
+      );
+      for (let n = 0; n < taxes * 2; n++) {
+        const option = completed.runner.credits > 0 ? "pay_credit" : "take_tag";
+        expect(
+          completed.pendingChoice?.options.some((o) => o.id === option),
+        ).toBe(true);
+        completed = applyChoice(completed, "runner", option);
+      }
+      expect(completed.runnerCostPenaltySupportWindow).toBeUndefined();
+      expect(completed.pendingChoice).toBeUndefined();
+      expect(completed.runner.credits).toBe(taxes ? 0 : 11);
+      expect(completed.runner.tags).toBe(taxes ? 2 : 0);
+      expect(completed.runner.clicks).toBe(initial.runner.clicks - 2);
+      expect(completed.runner.grip.length).toBe(initial.runner.grip.length + 1);
+      expect(completed.runner.heap).toContain(event);
+      expect(completed.runner.rig.resources).toContain(bank);
+      const replay = replayEvents(
+        initial,
+        completed.eventLog.slice(initial.eventLog.length),
+      );
+      expect(replay.ok).toBe(true);
+      expect(hashState(replay.state)).toBe(hashState(completed));
+    },
+  );
 
   it("counts only Runner-controlled installed support sources", () => {
     const sourceId = "swiss" as CardInstanceId;
