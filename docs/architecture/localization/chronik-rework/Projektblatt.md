@@ -41,7 +41,7 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 | Gesamtgoal | Pausiert; keine Gesamtabnahme oder automatische Reaktivierung |
 | Gesonderter Paketzyklus | Gesondert freigegebene Lieferprüfung alle 30 Minuten; operative Wiederaufnahme und Schedulerzustand führt das private Journal |
 | Aktuelles Produktpaket | [CHR-11c.2 · Nacharbeit 3 · P2](https://chatgpt.com/space/page_d1f05d1a73348191b64c6618b0d58915); FINAL-v4 lokal gezielt geprüft. Der private Nachweis und dieselbe Auftragsseite binden Abnahme, Commit und Integration; Lieferung allein bedeutet keine Abnahme |
-| Produktumfang | Chronikmodell ohne Tests: 138 Dateien, 26.645 Zeilen auf der festen Paketbasis (+209 gegenüber CHR-09b.2). Mit den separat erhaltenen main-Änderungen des Eingangsstands: 26.669 (+24 fremde Zeilen). Ursprünglich 25.677; keine Einsparung durch dieses Paket |
+| Produktumfang | Chronikmodell ohne Tests: 138 Dateien, 26.645 Zeilen auf der festen Paketbasis (+209 gegenüber CHR-09b.2). Nach Abgleich mit main `6e8015dfd5`: 26.757 Zeilen, davon +209 eigenes Paket und +112 fremde Änderungen gegenüber 26.436. Ursprünglich 25.677; keine Einsparung durch dieses Paket |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
 CHR-01 bis CHR-03 haben Bestand, Messbasis, strukturierte Zug-/Runzuordnung,

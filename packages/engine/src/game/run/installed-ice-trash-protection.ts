@@ -365,7 +365,15 @@ export function resolveInstalledIceTrashAttempt(
     complete(false);
     return;
   }
-  if (callbacks.trash(receipt, action) === "deferred") return;
+  if (callbacks.trash(receipt, action) === "deferred") {
+    // The second protection decision is still open. Keep its source private.
+    action.payload = {
+      ...action.payload,
+      ...base,
+      iceTrashAttemptResult: "deferred",
+    };
+    return;
+  }
   action.payload = {
     ...action.payload,
     ...base,

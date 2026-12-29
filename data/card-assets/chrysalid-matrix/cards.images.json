@@ -1884,22 +1884,22 @@
         "en": "Friend of a Friend of a Friend",
         "fr": "L’ami d’un ami d’un ami"
       },
-      "artworkSHA256": "2b8561c8eaeb26b5d79cba22e15e1a715848ce64c6f14838bb7fcb85e6977679",
+      "artworkSHA256": "e5ab605782f88e3e9532062fa35e9edcb55cda951c9cea21c81592bfc8280ed0",
       "printedSpecSHA256": "a448e175a894ca6f995806d386b9a59258e804f29d9975084891cda0bd127aa5",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r036-de-885d4f2c58364aff.webp",
-        "sha256": "885d4f2c58364aff130f4151cacefd1e85653e9113b12afd639817592ee71cee",
-        "byteSize": 408410
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r036-de-df26ddc5742ec39f.webp",
+        "sha256": "df26ddc5742ec39f9a92e1aad3129639a962db91402896dae7c8dd3e0af4db94",
+        "byteSize": 457630
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r036-en-5b7ac1e831f1dc0b.webp",
-        "sha256": "5b7ac1e831f1dc0b7c2247ffd3a5d9fb4688ce08040e53b4f740947809216a1f",
-        "byteSize": 406284
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r036-en-668e83a9186b9dc0.webp",
+        "sha256": "668e83a9186b9dc0fe1728eaf763d2cbf15be300ca7796430ad94be65af2a827",
+        "byteSize": 455454
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r036-fr-a92e09c4e70e0265.webp",
-        "sha256": "a92e09c4e70e02656fb80f5605daabbcc65ec587be548207676dad98b8ab15c9",
-        "byteSize": 394056
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r036-fr-a46326c15c98e0a6.webp",
+        "sha256": "a46326c15c98e0a6a995a40a92b7c9ece5bc30141fa451af7cdf1d3acabbb650",
+        "byteSize": 450036
       }
     },
     {

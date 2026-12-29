@@ -34,13 +34,13 @@ reviews, selection, production and cleanup. Start there for the current round.
 
 ### Enemy
 
-[Enemy](../architecture/ai/projekt-enemy.md) is a first proposal for both
-sides. It asks which opposing strategies, threats and responses a player
-can infer from observed cards and actions, including opportunities the
-opponent passed up. First Blood covers the player's own deck. Meister
-and the Corp planners own Corp decisions. Runner decisions stay with
-the Runner planners. EN-01 would check what each side already knows
-before a decision. No gameplay changes or new trials have started.
+[Enemy](../architecture/ai/projekt-enemy.md) is in planning. The concept
+review identified two questions for the bots. Will the Runner attack a
+specific remote? Will the Corp use a tag for damage if the Runner keeps
+it? [EN-01](../architecture/ai/projekt-enemy.md#drei-rekonstruktionen-für-en-01)
+would reconstruct three decisions from existing games. The availability
+of independent comparison cases and any improvement over current
+predictions remain open. Bot decisions are unchanged.
 
 ### First Blood
 
@@ -91,8 +91,9 @@ answer different questions.
 
 ### Meister
 
-[Project Meister](../architecture/ai/projekt-meister.md) covers both phases of
-Corp bot development, including Meister 2. Oldboy remains the default.
+[Project Meister](../architecture/ai/projekt-meister.md) guides development of
+the Corporation bots and records the evidence for their decisions.
+Oldboy remains the default.
 [Maestro H](../architecture/ai/projekt-meister.md#fortsetzung-mit-maestro) can
 compare funded agenda and fort alternatives. Both bots now retain protected
 installs when both public choices for *Workshop Under Track Four* preserve
@@ -105,12 +106,13 @@ cannot establish a win-rate advantage for H.
 ### Proper Engine
 
 [Proper Engine](../architecture/engine/proper-engine.md) tracks the Rules
-Engine review, evidence and optimization plan. RGE-U01 and both Viacox
-fixes are on `main`. S4-A covers temporary program returns and hosted
-programs. Dot delivered all 100 paths in RGE-01. Local acceptance is
-still open. The next proposed checks cover delayed agenda access after
-reinstallation (S5-A) and Territory protection during multi-card trash
-(S5-B).
+Engine review, evidence and optimization plan. RGE-U01 and the fixes for
+S2-A, S2-B, S4-A, S5-A and S5-B are on `main`. Local checks passed for
+Bootstrap's ICE trash protection (S7-A) and the restriction on new forts
+during Data Fort Reclamation (S7-B). Five of the twelve high-severity
+findings remain open. The next proposed checks cover start-of-turn effects
+in S3-A and S3-B. Dot delivered all 100 paths in RGE-01. Formal acceptance
+remains open.
 
 ### Better Tests
 

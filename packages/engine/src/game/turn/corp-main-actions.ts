@@ -14,7 +14,6 @@ import { mainRootSupportActions } from "../install/corp-sysop-root-support";
 import { quoteCorpProgramInstallMarkerTrash } from "../install/corp-program-install-marker";
 import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
 import { paidFortIceStrengthEndTurnActions } from "../corp/scored-agenda/paid-fort-ice-strength";
-import { isRunnerTerritory } from "./runner-territory";
 import { corpOperationCreditAvailability } from "../payment/corp-operation-surcharge";
 import { quoteCorpRootInstallRezCredits } from "../payment/corp-rez-cost";
 import { corpIceReservePrepareActions } from "../install/corp-ice-reserve";
@@ -782,11 +781,7 @@ export function buildCorpMainActions(
     corpGeneralCreditAvailability(state) >= taggedResourceCost.credits
   ) {
     for (const id of state.runner.rig.resources) {
-      if (
-        isRunnerTerritory(state, id) ||
-        runnerCorpTrashProhibition(state, id, "corp")
-      )
-        continue;
+      if (runnerCorpTrashProhibition(state, id, "corp")) continue;
       const hiddenResource = isConcealedRunnerResource(state, id);
       const resourceSlotId = hiddenResource
         ? hiddenRunnerResourceSlotId(state, id)

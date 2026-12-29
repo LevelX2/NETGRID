@@ -1,3 +1,4 @@
+import { assertCorpCanCreateNewDataFort } from "../turn/corp-data-fort-lock";
 import { hostedArchivesIce } from "../../mechanics/corp-archives-ice-host-state";
 import { corpHqDiscardReveal, recordPublicCorpHqDiscard } from "../counters/faceup-corp-hq-discards";
 import { returnProgramReserveOnSourceDeparture } from "../../mechanics/program-reserve-departure";
@@ -269,6 +270,13 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
   )
     delete state.run.encounterInstalledCardSnapshot;
   if (wasInstalledCard) {
+    // A delayed score follows one uninterrupted installation, even on a return to the same fort.
+    if (state.delayedAccessEffects?.length && instanceBeforeMove.zone.zone === "serverRoot") {
+      state.delayedAccessEffects = state.delayedAccessEffects.filter(
+        (entry) => entry.agendaId !== cardId,
+      );
+      if (!state.delayedAccessEffects.length) delete state.delayedAccessEffects;
+    }
     if (state.run?.damagePreventionRunEndBreakerPenalties) {
       delete state.run.damagePreventionRunEndBreakerPenalties[
         cardId as CardInstanceId
@@ -441,6 +449,7 @@ export function uninstallCorpInstalledCardToHq(
 }
 
 export function createRemote(state: GameState): CorpServer {
+  assertCorpCanCreateNewDataFort(state);
   const id = nextCanonicalRemoteServerId(state.corp.servers);
   if (!id)
     throw new Error(

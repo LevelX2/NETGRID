@@ -2565,6 +2565,22 @@
         "de": "Wo ist die Lieferung?",
         "en": "Where’s the Shipment?"
       }
+    },
+    {
+      "id": "mw-r29-83228aba7476",
+      "cardId": "card:mw-r29",
+      "title": {
+        "de": "Modulwechsel",
+        "en": "Module Swap"
+      },
+      "artifactHash": "83228aba74767c806e6f9b85586d1c854f31ac805b15bdf65b9e1a5efae79d17",
+      "status": "draft",
+      "file": "mw-r29-83228aba7476.png",
+      "sha256": "83228aba74767c806e6f9b85586d1c854f31ac805b15bdf65b9e1a5efae79d17",
+      "promptFile": "mw-r29-83228aba7476.prompt.txt",
+      "brief": "Ein Programm kehrt als Drahtgitter in die Hand zurück. Das neue belegt denselben Platz.",
+      "source": "card-spec",
+      "printingId": "mw_r29_module_swap"
     }
   ]
 }

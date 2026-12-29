@@ -1448,12 +1448,12 @@
       "trashCost": null,
       "sourceText": "[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.",
       "localizedRulesText": "[Subroutine] Für den Rest des Runs muss der Runner bei jeder Begegnung mit einem ICE zusätzlich zu allen anderen Kosten [2] bezahlen oder den Run beenden.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Mechanical surrealism. Meticulous 1990s painted paperback illustration, tangible late-20th century plastics and dull worn metal, strange ambient colour, off-kilter perspective. Tiny cyan shoe chained to an enormous black floating iron sphere above it. Chain links become a rising stairway inside a tall prison shaft, low amber light. Tall narrow portrait 1:3. Stack essentials inside the central 45% of width from 26% to 82% down. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Standalone original painted or printed illustration for a retro cyberpunk collectible game. A future imagined in 1995. Vertical retro 1970s computer-art surrealism. Viewed from behind and low, the single white wireframe lower leg and athletic foot of a giant invisible digital runner takes a step up through a succession of upright violet gates in black space. A heavy electric yellow chain is shackled to its ankle, trailing down the center into the foreground. Two oversized solid gold tokens are attached to the chain like weights. Sparse ultramarine floor grid vanishes high in the center, pitch black around forms, pure glowing jagged vector lines on primitive geometric bodies. Bold tall S curve, white ankle and two yellow discs on central vertical axis. Edge-to-edge art only. No letters, typography, captions, numbers, UI, logos, watermarks, borders or card frame. Absolutely no title, no split panels. Make the key idea legible at thumbnail size, sharp edges, no fog, no milkiness, no modern cinematic color grading. Portrait format, very narrow 1:3 canvas, all essential action within the central 60 percent of the width and middle 80 percent of the height.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "c3e596364694de7c335545e88afe7a659ee1f310efbbfa777385b52bc8700312",
+        "generatedOn": "2026-12-29",
+        "sha256": "8640485f060d7b5a6f521d1a09c7728d484914537be442c89be0b4b68a53e64f",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -1466,9 +1466,10 @@
       "art": "art/onr_v1_222_ball-and-chain.png",
       "rendered": {
         "full": "rendered/full/onr_v1_222_ball-and-chain.webp",
-        "fullSha256": "7111178ed8effb74f8c20028d9da88637045f1ab4ad76b520729b9ee8edc9b1d",
-        "fullByteSize": 559038
-      }
+        "fullSha256": "7452653952d2b1f4a26e506844223c44589e089128f8ba4f3b9e4cd0a0c34ec9",
+        "fullByteSize": 363154
+      },
+      "localizedFlavorText": "„Bis hierher war’s doch günstig.“"
     },
     {
       "cardId": 435,
@@ -2600,12 +2601,12 @@
       "trashCost": null,
       "sourceText": "[Subroutine] Runner cannot make another run during his or her next six actions.\n[Subroutine] End the run.",
       "localizedRulesText": "[Subroutine] Der Runner kann während seiner nächsten sechs Aktionen keinen weiteren Run durchführen.\n[Subroutine] Beende den Run.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. Long column of faceless veiled judges stacked like an antique tribunal, one bright staring eye instead of a gavel. Parchment and prussian blue. Tall narrow portrait 1:3. Stack essentials inside the central 45% of width from 26% to 82% down. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Standalone original painted or printed illustration for a retro cyberpunk collectible game. A future imagined in 1995. A terrible interrogating eye in stark ivory scratchboard, architectural gothic horror inside an immense surveillance machine. Ultra narrow portrait composition. One unblinking enormous black mechanical eye with a single crimson pinhole pupil up high on the central axis, shining a cone of solid white interrogation light down onto ONE tiny standing black human silhouette in the lower middle. Six long diverging black shadows radiate from his heels like clock marks across an ivory floor. Vertical black prison walls in scratched ink. A strict diagrammatic nightmare, huge scale contrast; eye and human must both be on the centerline. Edge-to-edge art only. No letters, typography, captions, numbers, UI, logos, watermarks, borders or card frame. Absolutely no title, no split panels. Make the key idea legible at thumbnail size, sharp edges, no fog, no milkiness, no modern cinematic color grading. Portrait format, very narrow 1:3 canvas, all essential action within the central 60 percent of the width and middle 80 percent of the height.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "d528f4d86c3a9a683dc982f583f07c6aede6952c44ff408faf76807af166e921",
+        "generatedOn": "2026-12-29",
+        "sha256": "1e97290f495f877b1648243f79f0a374bea1a8863e650ad5b8e639b423ffa78d",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -2618,9 +2619,10 @@
       "art": "art/onr_v1_247_haunting-inquisition.png",
       "rendered": {
         "full": "rendered/full/onr_v1_247_haunting-inquisition.webp",
-        "fullSha256": "9443d4e88ca852ac73f4b2f00b164a3e8e57c3226fdd9b169fc5315d8f1ddbe9",
-        "fullByteSize": 586860
-      }
+        "fullSha256": "cfe5163f42bc178e4ca9fe7282c053ff1d995b5cae180e4eb346a4e9e19692f1",
+        "fullByteSize": 514694
+      },
+      "localizedFlavorText": "„Letzte Frage. Womit haben wir angefangen?“"
     },
     {
       "cardId": 460,
@@ -3751,12 +3753,12 @@
       "trashCost": null,
       "sourceText": "[Subroutine] Secretly spend [0], [1], or [2]; Runner does the same. Then you and Runner reveal how much each of you spent. End the run unless you spent as many bits as Runner spent.",
       "localizedRulesText": "[Subroutine] Du und der Runner geben jeweils verdeckt [0], [1] oder [2] aus und decken dann die Beträge auf. Beende den Run, falls du weniger Credits als der Runner ausgegeben hast.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Absurd social satire, faded European comic watercolours, scratchy fine nib, quaint everyday clutter, sardonic and distinctly human, odd proportions. A panicked clerk in rolled shirt sleeves at a circular intersection where two dozen wrong doors are all opening at once. Pink salmon perspective. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Standalone original painted or printed illustration for a retro cyberpunk collectible game. A future imagined in 1995. An optical illusion of bluffing in cyberspace. A stark op-art linocut, just cinnabar vermilion, black and ivory. Two opposing solid black silhouetted closed fists in sleek black data gloves meet knuckle to knuckle at center, one coming from each side, cropped at the wrist and absolutely symmetrical. The ivory negative space left between them forms a perfect single tall open doorway, with a tiny solitary black figure standing in its light. Behind them impossible red and ivory striped stairs. Precisely silhouette two simple natural side-on fists, thumbs folded, with a few fine ivory circuit lines. No fingers extended. Minimal, sophisticated, bold negative-space poster. Edge-to-edge art only. No letters, typography, captions, numbers, UI, logos, watermarks, borders or card frame. Absolutely no title, no split panels. Make the key idea legible at thumbnail size, sharp edges, no fog, no milkiness, no modern cinematic color grading. Wide horizontal landscape 16:9 format. Keep all key storytelling details in the middle 62 percent of the image height and out of the extreme corners. The setting fills the canvas to all four edges.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "b283a6e20be8a323bd13b289c71d131604ff56ca441ae2735fa98ac799d4c5da",
+        "generatedOn": "2026-12-29",
+        "sha256": "7e22616362a6d77e8ced073180637842959e9079b1afdc8e8ed76eaf4e37d320",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -3769,9 +3771,10 @@
       "art": "art/onr_v1_272_too-many-doors.png",
       "rendered": {
         "full": "rendered/full/onr_v1_272_too-many-doors.webp",
-        "fullSha256": "a6947929d64deaf2d8ae416a7baf39e1553294ccd406fcc3b065c1abeea91f2f",
-        "fullByteSize": 643406
-      }
+        "fullSha256": "672d2a8847d233723fd7905d446e20c5cfaecea535d0594c6f56d449102b942f",
+        "fullByteSize": 381446
+      },
+      "localizedFlavorText": "Er wusste, dass ich bluffte. Darauf hatte ich gesetzt."
     },
     {
       "cardId": 485,
@@ -9146,12 +9149,12 @@
       "trashCost": null,
       "sourceText": "*End the run.\n\nWhen you rez Lesser Arcana, you may pay 1 credit, above the rez cost, to make it a wall instead of a sentry.",
       "localizedRulesText": "*Beende den Run.\n\nBeim Rezzen von Lesser Arcana darfst du zusätzlich 1 Credit zahlen. Dann ist es eine Wall statt eines Sentrys.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. A fan of mysterious tarot images showing a wrench, a golden socket and a burnt processor above a wrinkled fortune teller's palm. No letters, muted sage. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Standalone original painted or printed illustration for a retro cyberpunk collectible game. A future imagined in 1995. An occult medieval woodcut reimagined as a 90s network guardian. Looking up slightly at one implacable jet black armored sentry with a narrow ivory skull-shaped visor. Its outstretched arms are a fan of linked upright scarlet tarot cards laid edge to edge, transforming into a brick red fortress wall across the width of the composition. One huge gold coin is the central hinge at its chest. Ivory engraved emblems of goblet, rod, coin and blade on separate panels, ornament inspired by printed circuitry. Radial rays in ivory behind, pure black, red and metallic gold, razor strong graphic shapes, no lettering or numerals, loose objects within scene never a decorative frame around art. Edge-to-edge art only. No letters, typography, captions, numbers, UI, logos, watermarks, borders or card frame. Absolutely no title, no split panels. Make the key idea legible at thumbnail size, sharp edges, no fog, no milkiness, no modern cinematic color grading. Wide horizontal landscape 16:9 format. Keep all key storytelling details in the middle 62 percent of the image height and out of the extreme corners. The setting fills the canvas to all four edges.\n\nEdit: Retain this bold original black red ivory and gold linocut style, skull-faced cybernetic sentry, four tarot arm panels hinged into a battlement, gold chest coin, radiating light, but recompose to PROTECT THE TOP QUARTER of the landscape 16:9 art as uninterrupted red and golden rayburst sky. Move the entire subject much lower in the scene. The guard's entire white mask including its top must be at 35-45 percent of image height, far below the top edge. Make its ivory eye slits prominent. Show a blade, disk, wand, goblet one each across the hinged wall. The foreground battlements can be cut off by the lower edge instead. Have its hands completely concealed by the panels of the wall. Keep the four different emblems visible in the central 70% of the width.  Edge-to-edge art only. No letters, typography, captions, numbers, UI, logos, watermarks, borders or card frame. Absolutely no title, no split panels. Make the key idea legible at thumbnail size, sharp edges, no fog, no milkiness, no modern cinematic color grading. ",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "bfd9a5744e519ebca7997ff6bbf0d52c4d0f8c42427912657c2b8a31e7f31523",
+        "generatedOn": "2026-12-29",
+        "sha256": "6e2a55be842a80454990c9215ba14e6ceee69662d36004f686f6f2f429949078",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -9164,9 +9167,10 @@
       "art": "art/onr_proteus_028_lesser-arcana.png",
       "rendered": {
         "full": "rendered/full/onr_proteus_028_lesser-arcana.webp",
-        "fullSha256": "76c840e417297305f5c33c45c243366f7c4c15535d77f860dd7e87c7bc9ddde0",
-        "fullByteSize": 539558
-      }
+        "fullSha256": "a071c8b8a4ba35ad0f8ad43d2f1f61f38eea1738bce87d698db70f7867f1ee43",
+        "fullByteSize": 668956
+      },
+      "localizedFlavorText": "„Einen Augenblick. Ich mische die Mauer neu.“"
     },
     {
       "cardId": 87,
@@ -9330,12 +9334,12 @@
       "trashCost": null,
       "sourceText": "*End the run unless Runner pays [1].\n\nGain [3] when you rez Misleading Access Menus.",
       "localizedRulesText": "*Beende den Run, außer der Runner zahlt [1].\n\nBeim Rezzen von Misleading Access Menus erhältst du [3].",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Absurd social satire, faded European comic watercolours, scratchy fine nib, quaint everyday clutter, sardonic and distinctly human, odd proportions. A very tall tower of tiny opening wooden drawers, each has an absurdly different pointing hand inside. Confused small caller beneath. Sky blue wall. Tall narrow portrait 1:3. Stack essentials inside the central 45% of width from 26% to 82% down. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Standalone original painted or printed illustration for a retro cyberpunk collectible game. A future imagined in 1995. A deceptive branching access menu as a visual paradox in very early 1970s computer vector art. Very tall vertical composition. Exactly three lime green wireframe paths diverge, then arc like a tuning fork and funnel all together through ONE orange mechanical coin slot in the center. A luminous ivory oversized arrow cursor has already chosen the left path. Below the slot, a tiny gold coin seen in perspective drops onto the one outgoing path. Stark void of black with sparse vanishing point grid at bottom, sharp electric phosphor edges, flat precision plotter primitives, iconic simple geometric hierarchy. Everything lies within the slender central axis. Edge-to-edge art only. No letters, typography, captions, numbers, UI, logos, watermarks, borders or card frame. Absolutely no title, no split panels. Make the key idea legible at thumbnail size, sharp edges, no fog, no milkiness, no modern cinematic color grading. Portrait format, very narrow 1:3 canvas, all essential action within the central 60 percent of the width and middle 80 percent of the height.\n\nEdit: Preserve the vintage minimal 1970s luminous lime plotter graphic on pure black, very tall narrow PORTRAIT 1:3. Recompose, especially the TOP: keep the entire top quarter (25%) pure black with NO design. Lower the three menu diamonds and cursor to one third of the image height and keep the three diamonds in the middle two thirds of the width. The ivory pixel arrow pointing to the leftmost diamond must be visible. Three lime paths merge through the same prominent orange coin slot at 57% down. Gold coin falling and lime grid below. Keep all 3 diamonds distinct. The image is one spare crisp optical joke.  Edge-to-edge art only. No letters, typography, captions, numbers, UI, logos, watermarks, borders or card frame. Absolutely no title, no split panels. Make the key idea legible at thumbnail size, sharp edges, no fog, no milkiness, no modern cinematic color grading. ",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "bdf42cc10d82363747a908481b87bea36f46718df1582f437c0eb820c40aaa9b",
+        "generatedOn": "2026-12-29",
+        "sha256": "e5145e15a48601c60178cf3c6b847125fbc3b38c2cd7c9b928e863b179a93b5b",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -9348,9 +9352,10 @@
       "art": "art/onr_proteus_032_misleading-access-menus.png",
       "rendered": {
         "full": "rendered/full/onr_proteus_032_misleading-access-menus.webp",
-        "fullSha256": "62e60b1294605321428255a416080114a79cef6229fad0905b4dd178067513e5",
-        "fullByteSize": 677274
-      }
+        "fullSha256": "74b1c99fe839449cb2beaba7ea4c06d6909e0054cc30cd792b024fb7fb5b8de4",
+        "fullByteSize": 192112
+      },
+      "localizedFlavorText": "„Die Auswahl ist kostenlos.“"
     },
     {
       "cardId": 91,
@@ -12287,12 +12292,12 @@
       "trashCost": 4,
       "sourceText": "Whenever you draw one or more cards, draw an extra card. Then place one of the drawn cards on the bottom of R&D.\n\n(Only one unique card of a particular name can be in play at a time. If for some reason more than one is in play, trash all but one.)",
       "localizedRulesText": "Immer wenn du eine oder mehrere Karten ziehst, ziehe eine zusätzliche Karte. Lege dann eine der gezogenen Karten unter F&E.\n\n(Es darf nur eine einzigartige Karte desselben Namens im Spiel sein. Sind mehrere im Spiel, trashe alle bis auf eine.)",
-      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Strategic planning group. View from underneath a glass conference table looking up at three highly individual older corporate planners in charcoal suits peering down with suspicion at a single translucent amber pawn passing between them on the glass. Convex distortion. Ochre and bottle green, caricatured tempera with broad planes.",
+      "artPrompt": "Standalone original painted or printed illustration for a retro cyberpunk collectible game. A future imagined in 1995. Dry satirical editorial cartoon, dynamic black steel pen and bold flat gouache fills, acid chartreuse boardroom carpet, rich plum suits. Impossible low angle from underneath a glass boardroom table. In the center a single polished black executive wingtip shoe slyly nudges one conspicuous hot orange file folder under the bottom of an absurdly tall stack of ivory files perched on the floor. Through the transparent tabletop two oblivious fat-cat executives are still arguing high in background, tiny incidental shapes. Strong forced perspective, sly humor, sweeping calligraphic contour. Let the black shoe toe, orange folder, and pile read instantly. Edge-to-edge art only. No letters, typography, captions, numbers, UI, logos, watermarks, borders or card frame. Absolutely no title, no split panels. Make the key idea legible at thumbnail size, sharp edges, no fog, no milkiness, no modern cinematic color grading. Wide horizontal landscape 16:9 format. Keep all key storytelling details in the middle 62 percent of the image height and out of the extreme corners. The setting fills the canvas to all four edges.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "2a1c18db6d78b2d3c81c84fbee39723d7c1d1b80fe8d1cbdf8c6ae86bdc939f3",
+        "generatedOn": "2026-12-29",
+        "sha256": "2b6140f2f17613e9860bca2b75580d98d8c00cc342ebb72294acf23760db59d6",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -12305,8 +12310,8 @@
       "art": "art/onr_classic_025_strategic-planning-group.png",
       "rendered": {
         "full": "rendered/full/onr_classic_025_strategic-planning-group.webp",
-        "fullSha256": "999212124cd873529cb35adae192f8baca72e2cae40555770310a94f21ca5230",
-        "fullByteSize": 506730
+        "fullSha256": "613c401253c92924d97dab945ca8247fcc9ca6a3bd181810093c0ffcec4ebff9",
+        "fullByteSize": 544796
       }
     },
     {

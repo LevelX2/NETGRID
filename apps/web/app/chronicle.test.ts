@@ -6329,19 +6329,12 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Du hast Hostile Takeover aus Remote 1 wegen Bizarre Encryption Scheme noch nicht gestohlen.",
+      "Wegen Bizarre Encryption Scheme bleibt Hostile Takeover in Remote 1.",
     );
     expect(item.description).toBe(
-      "Die Agenda bleibt im Fort; ihre Wertung ist bis zum Beginn des nächsten Runner-Zugs verzögert.",
+      "Die Agenda wird zu Beginn des nächsten Runnerzugs gewertet, wenn sie bis dahin im Fort bleibt.",
     );
-    expect(item.chips).toEqual(
-      expect.arrayContaining([
-        "Agenda",
-        "Verzögert",
-        "Remote 1",
-        "Bizarre Encryption Scheme",
-      ]),
-    );
+    expect(item.category).toBe("agenda");
     expect(item.chips).not.toContain("+2 Agenda");
     expect(item.title).not.toContain("Agenda-Punkte erhalten");
   });

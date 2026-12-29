@@ -12,13 +12,142 @@ import {
   createGame,
   CARD_DEFINITIONS_BY_ID,
   getLegalActions,
+  getPlayerView,
   hashState,
   replayEvents,
+  validateGameState,
 } from "../../index";
+
+import {
+  reclamationPosition,
+  scoreReclamation,
+} from "../../test-fixtures/data-fort-reclamation";
+import { createRemote } from "../state/zone-mutation";
+import {
+  hiddenTwin,
+  playerOutput,
+} from "../../test-fixtures/hidden-information-twin";
+import {
+  apply as perform,
+  applyChoices,
+  findCard,
+  installRunnerResourceForTest,
+  keepOnlyCorpHqCards,
+} from "../../test-fixtures/mechanic-smoke-fixtures";
 
 const PRECISION_BRIBERY = 204;
 const WALL_OF_STATIC = 491;
 const VACANT_SOULKILLER = 558;
+
+function expectReclamationReplay(before: GameState, state: GameState) {
+  expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+  const events = JSON.parse(
+    JSON.stringify(state.eventLog.slice(before.eventLog.length)),
+  );
+  const replay = replayEvents(before, events);
+  expect(replay.ok).toBe(true);
+  expect(hashState(replay.state)).toBe(hashState(state));
+}
+
+it("scores Data Fort Reclamation under Precision Bribery without offering HQ or spending the budget", () => {
+  const { before, agenda, wall } = reclamationPosition(true);
+  const next = scoreReclamation(before);
+  expect(next.corp.scoreArea).toContain(agenda);
+  expect(next.pendingChoice).toBeUndefined();
+  expect(next.hqInstallRezSequence).toBeUndefined();
+  expect(next.corp.credits).toBe(before.corp.credits);
+  expect(next.corp.hq).toEqual(before.corp.hq);
+  expect(next.corp.servers.map((s) => s.id)).toEqual(
+    before.corp.servers.map((s) => s.id),
+  );
+  expect(next.eventLog.at(-1)?.publicPayload).toMatchObject({
+    temporaryCreditsReturned: 10,
+    installedCount: 0,
+    newDataFortLockSourceDefinitionId: 204,
+  });
+  expect(JSON.stringify(getPlayerView(next, "runner"))).not.toContain(wall);
+  const twin = hiddenTwin(before, wall, findCard(before, 417));
+  expect(playerOutput(scoreReclamation(twin), "runner")).toEqual(
+    playerOutput(next, "runner"),
+  );
+  expectReclamationReplay(before, next);
+});
+
+it("returns the full budget without attributing an empty HQ to a fort lock", () => {
+  const { before } = reclamationPosition(false);
+  keepOnlyCorpHqCards(before, []);
+  const next = scoreReclamation(before);
+  expect(next.pendingChoice).toBeUndefined();
+  expect(next.corp.credits).toBe(before.corp.credits);
+  expect(next.corp.servers.map((s) => s.id)).toEqual(
+    before.corp.servers.map((s) => s.id),
+  );
+  const result = next.eventLog.at(-1)!.publicPayload;
+  expect(result).toMatchObject({
+    hqToNewRemoteInstallRezChoiceOpened: false,
+    temporaryCreditsReturned: 10,
+    installedCount: 0,
+  });
+  expect(result.newDataFortLockSourceDefinitionId).toBeUndefined();
+  expectReclamationReplay(before, next);
+});
+
+it("permits existing forts and reopens new creation only once Precision Bribery leaves", () => {
+  const { before, wall, lock } = reclamationPosition(true);
+  const installs = getLegalActions(before, "corp").filter(
+    (a) => a.type === "install_card" && a.payload?.cardId === wall,
+  );
+  expect(installs.some((a) => a.payload?.serverId === "r1")).toBe(true);
+  expect(installs.some((a) => a.payload?.serverId === "new_remote")).toBe(
+    false,
+  );
+  const removed = perform(
+    before,
+    "corp",
+    (a) =>
+      a.payload?.corpAbility === "trash_new_data_fort_creation_lock_source",
+  );
+  expect(removed.runner.heap).toContain(lock);
+  expect(removed.corp.credits).toBe(before.corp.credits - 4);
+  const scored = scoreReclamation(removed);
+  expect(scored.pendingChoice?.options.some((o) => o.value === wall)).toBe(
+    true,
+  );
+  const installed = applyChoices(scored, "corp", ["card_" + wall]);
+  const rezzed = applyChoices(installed, "corp", [
+    installed.pendingChoice!.options[0]!.id,
+  ]);
+  expect(rezzed.corp.servers.find((s) => s.id === "r2")?.ice).toEqual([wall]);
+  expect(rezzed.cardInstances[wall]?.rezzed).toBe(true);
+  expect(
+    installed.eventLog.at(-1)?.publicPayload.rezzedCardDefinitionId,
+  ).toBeUndefined();
+  expect(rezzed.eventLog.at(-1)?.publicPayload.rezzedCardDefinitionId).toBe(
+    449,
+  );
+  expect(rezzed.corp.credits).toBe(removed.corp.credits);
+  expect(rezzed.eventLog.at(-1)?.publicPayload.temporaryCreditsReturned).toBe(
+    9,
+  );
+  expectReclamationReplay(before, rezzed);
+});
+
+it("rejects a stale new-fort selection but still accepts a zero-card choice without a preview fort", () => {
+  const { before, wall } = reclamationPosition(false);
+  const offered = scoreReclamation(before);
+  installRunnerResourceForTest(offered, 204);
+  const snapshot = structuredClone(offered);
+  expect(() => createRemote(offered)).toThrow(/keine neuen Data Forts/);
+  expect(() => applyChoices(offered, "corp", ["card_" + wall])).toThrow();
+  expect(offered).toEqual(snapshot);
+  const declined = applyChoices(offered, "corp", []);
+  expect(declined.corp.servers).toEqual(offered.corp.servers);
+  expect(declined.corp.credits).toBe(offered.corp.credits);
+  expect(declined.eventLog.at(-1)?.publicPayload.temporaryCreditsReturned).toBe(
+    10,
+  );
+  expectReclamationReplay(offered, declined);
+});
 
 function ensurePrecisionBriberyDefinition(): void {
   if (CARD_DEFINITIONS_BY_ID[PRECISION_BRIBERY] === undefined)

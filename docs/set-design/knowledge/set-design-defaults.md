@@ -380,6 +380,15 @@ zur Welt wie nüchterner Arbeitsalltag und Bedrohung.
   „Underworld Mole“ etwa verrät erst das Abhören eines Gesprächs, was der
   Maulwurf in der Unterwelt macht. Prüfe vor dem Rendern, ob der Bildwitz
   auch mit dem übersetzten Titel verständlich bleibt.
+- **Spielwelt im Bild.** Prüfe, wie eine Person, ein Ort oder eine Technik
+  im ursprünglichen Netrunner und in Cyberpunk 2020 funktioniert. Wenn die
+  Projektquellen das offenlassen, recherchiere gezielt in zeitgenössischen
+  Spieltexten und Begleitmaterial. Halte Quelle und eigene Deutung getrennt
+  im Bildauftrag fest. Lass ein konkretes Detail die Handlung bestimmen.
+  Bei den [Shell Traders](../../architecture/card-images/projekt-picasso.md#die-welt-hinter-dem-namen)
+  erklärt etwa der Versand eines Datenträgers per Kurier die Wartezeit.
+  Prüfe das fertige Motiv auf Widersprüche zu Rolle, Epoche und Kartenwirkung.
+  Übertrage keine Details aus Android oder Cyberpunk 2077 ungeprüft.
 - **Bildidee.** Entscheide, was beim ersten Blick auf die kleine Karte
   hängen bleibt. Ein Gesicht, eine Geste, ein Gegenstand, eine erzählte
   Situation oder eine abstrakte Form können die Idee tragen. Eine visuelle
