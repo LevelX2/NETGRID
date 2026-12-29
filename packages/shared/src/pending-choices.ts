@@ -811,6 +811,15 @@ export type CardEffectDiscardContinuation = {
 
 export type ChoiceContinuation =
   | {
+      family: "temporary_named_ice_rez";
+      originActionId: string;
+      sourceCardInstanceId: CardInstanceId;
+      sourceCardDefinitionId: CardDefinitionId;
+      targetServerId: Exclude<ServerId, "new_remote">;
+      targetIcePosition: number;
+      createdAtStateVersion: number;
+    }
+  | {
       family: "card_effect_discard_from_grip";
       originActionId: string;
       sourceCardInstanceId: CardInstanceId;

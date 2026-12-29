@@ -19,7 +19,7 @@ import { definitionFor, mustServer } from "../state/card-server-lookup";
 import { spendClick, spendCredits } from "../state/economy-mutation";
 import { nextCanonicalRemoteServerId } from "../state/remote-server-id";
 import { buildLegalAction } from "../turn/action-builders";
-import { requiresLastIceRezWindow } from "../turn/root-rez-timing";
+import { requiresFortReplacementRezWindow } from "../turn/root-rez-timing";
 import { corpNewDataFortCreationLocked } from "../turn/corp-data-fort-lock";
 import {
   installCorpRootCardFromEffect,
@@ -160,7 +160,7 @@ function installOptions(
       target.instance.zone.side !== "corp" ||
       target.instance.zone.zone !== "hq" ||
       target.instance.rezzed ||
-      requiresLastIceRezWindow(target.def.id)
+      requiresFortReplacementRezWindow(target.def.id)
     )
       return [];
     return destinations.flatMap(({ id: serverId, server }) => {
@@ -227,7 +227,7 @@ function projectedMoveRezCost(
   moveCredits: number,
 ): number | undefined {
   const instance = state.cardInstances[targetId];
-  if (!instance || requiresLastIceRezWindow(instance.definitionId))
+  if (!instance || requiresFortReplacementRezWindow(instance.definitionId))
     return undefined;
   const projected: GameState = {
     ...state,
@@ -481,7 +481,7 @@ export function executeMainRootSupport(
     rootSupportPaid: price,
   });
   const quote = quoteCorpRootRezCost(state, id);
-  if (!quote.canPay || requiresLastIceRezWindow(target.def.id)) return;
+  if (!quote.canPay || requiresFortReplacementRezWindow(target.def.id)) return;
   state.pendingChoice = {
     choiceId: `corp_root_support_rez:${sourceId}:${state.stateVersion + 1}`,
     source: CORP_ROOT_SUPPORT_REZ,
@@ -530,7 +530,7 @@ function payNormalRootRez(
   if (
     !quote.canPay ||
     quote.finalCredits !== expected ||
-    requiresLastIceRezWindow(definitionFor(state, targetId).id)
+    requiresFortReplacementRezWindow(definitionFor(state, targetId).id)
   )
     throw Error("corp_root_support_rez_price_changed");
   const rezAction: LegalAction = {

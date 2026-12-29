@@ -534,6 +534,18 @@ export function applyPublicHiddenZoneContext(
       context.installedCount = legalAction.payload.installedCount;
     if (typeof legalAction.payload.installedIceCount === "number")
       context.installedIceCount = legalAction.payload.installedIceCount;
+    if (
+      legalAction.payload.hiddenZoneAction === "ordered_fort_rebuild_sequence"
+    ) {
+      context.orderedFortRebuildChoiceOpened =
+        legalAction.payload.orderedFortRebuildChoiceOpened;
+      context.removedCardCount = legalAction.payload.removedCardCount;
+      if (legalAction.type === "rez_card")
+        context.rezCostPaid = legalAction.costs.reduce(
+          (sum, cost) => sum + (cost.credits ?? 0),
+          0,
+        );
+    }
     if (typeof legalAction.payload.installedRootCount === "number")
       context.installedRootCount = legalAction.payload.installedRootCount;
     if (typeof legalAction.payload.swappedIceCount === "number")

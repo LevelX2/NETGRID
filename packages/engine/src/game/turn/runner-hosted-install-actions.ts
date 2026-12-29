@@ -11,14 +11,44 @@ export type RunnerInstallToHostActionInput = {
   definition: CardDefinition;
   hostCardId: CardInstanceId;
   hostTitle: string;
+  target?: RunnerProgramInstallTarget;
 };
 
-function runnerInstallToHostPayload(
-  input: RunnerInstallToHostActionInput,
-): NonNullable<LegalAction["payload"]> {
+export type RunnerProgramInstallTarget =
+  | { kind: "installed_ice"; selectedCardId: CardInstanceId }
+  | { kind: "icebreaker_subtype"; selectedSubtype: string };
+
+export function programInstallBinding(
+  state: GameState,
+  target?: RunnerProgramInstallTarget,
+  hostId?: CardInstanceId,
+) {
+  const targetRequirements: LegalAction["targetRequirements"] = hostId
+    ? [runnerHostTarget(state, hostId)]
+    : [];
+  if (target?.kind === "installed_ice")
+    targetRequirements.push({
+      id: "targetIce",
+      kind: "card",
+      side: "corp",
+      zoneScope: ["corp.servers.ice"],
+      visibility: "public",
+      ...(hostId ? { targetCardRef: target.selectedCardId } : {}),
+    });
+  const payload =
+    target?.kind === "installed_ice"
+      ? { selectedCardId: target.selectedCardId }
+      : target?.kind === "icebreaker_subtype"
+        ? { selectedSubtype: target.selectedSubtype }
+        : {};
   return {
-    cardId: input.cardId,
-    hostOnCardId: input.hostCardId,
+    payload,
+    options: {
+      targetRequirements,
+      ...(target?.kind === "icebreaker_subtype"
+        ? { executionParameters: { selectedSubtype: target.selectedSubtype } }
+        : {}),
+    },
   };
 }
 
@@ -26,6 +56,7 @@ export function buildRunnerHostedProgramInstallAction(
   state: GameState,
   input: RunnerInstallToHostActionInput,
 ): LegalAction {
+  const binding = programInstallBinding(state, input.target, input.hostCardId);
   return buildLegalAction(
     state,
     "runner",
@@ -33,10 +64,12 @@ export function buildRunnerHostedProgramInstallAction(
     `${input.definition.title} in ${input.hostTitle} hosten`,
     input.cardId,
     [{ clicks: 1, credits: input.definition.installCost ?? 0 }],
-    runnerInstallToHostPayload(input),
     {
-      targetRequirements: [runnerHostTarget(state, input.hostCardId)],
+      cardId: input.cardId,
+      hostOnCardId: input.hostCardId,
+      ...binding.payload,
     },
+    binding.options,
   );
 }
 

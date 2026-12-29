@@ -83,6 +83,7 @@ export function applyPublicCardAbilityContext(
       "namedIceRezResolvedPosition",
       "namedIceRezResolved",
       "namedIceRezCreditsPaid",
+      "archivesIceHostChoiceOpened",
     ] as const) {
       const value = legalAction.payload[key];
       if (value !== undefined) context[key] = value;

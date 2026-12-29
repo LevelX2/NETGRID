@@ -138,6 +138,11 @@ export function shouldSuppressChronicleEventItem(
       payload.multicompileStatus === "planning" ||
       payload.multicompileStatus === "settling"
     );
+  if (
+    payload.hiddenZoneAction === "ordered_fort_rebuild_sequence" ||
+    typeof payload.archivesIceHostedCount === "number"
+  )
+    return false;
   if (isCardDefinitionId(payload.namedIceRezResolvedSourceDefinitionId))
     return false;
   if (typeof payload.runnerTrashRewardCreditsGained === "number") return false;

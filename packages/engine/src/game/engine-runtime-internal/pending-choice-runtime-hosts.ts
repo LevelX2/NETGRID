@@ -29,7 +29,7 @@ import { resolveRunnerLicenseHardwareInstallChoice } from "../install/runner-lic
 import { continueRun as resumeDamageControlEncounter } from "./runtime-port-bindings";
 import { resolveRunnerTemporaryConnectionChoice } from "../choices/runner-stack-connection-choice";
 import { resolveRunnerUninstallForStackInstall } from "../choices/runner-uninstall-for-stack-install";
-import { resolveTemporaryNamedIceRez } from "../turn/temporary-named-ice-rez";
+import { advanceTemporaryNamedIceRez, resolveTemporaryNamedIceRez } from "../turn/temporary-named-ice-rez";
 import { resolveRunnerEndProgramRoll } from "../turn/runner-end-program-roll";
 import {
   resumeSwappedIceRez,
@@ -1350,9 +1350,17 @@ export function createPendingChoiceRuntimeHosts(
         },
         resolveCorpArchivesIceHostRez: (state, action, player) => {
           const outcome = resolveCorpArchivesIceHostRez(state, action, player);
+          if (outcome.resumeTemporaryNamedIceRez) {
+            if (state.winner) return;
+            state.activeSide = "runner";
+            if (!advanceTemporaryNamedIceRez(state, action))
+              startDiscardPhase(state, "runner", action);
+            return;
+          }
           if (!outcome.resumeApproached) return;
           const rez = deps.rezCardHost(state);
-          if (rez.run.handlePostIceRezContinuation?.(outcome.hostId, action)) return;
+          if (rez.run.handlePostIceRezContinuation?.(outcome.hostId, action))
+            return;
           rez.run.beginEncounter(outcome.hostId, action);
         },
         resolveRezSubtypeChoice: (state, legalAction, playerAction) => {

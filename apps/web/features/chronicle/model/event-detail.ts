@@ -45,6 +45,7 @@ import {
   corpHiddenZoneMovementDetail,
   hqRetentionDetail,
   fortReclamationDetail,
+  fortRebuildDetail,
   gripShuffleDetail,
   programInstallationMemoryDetail,
   automaticStoredInstallationDetail,
@@ -140,6 +141,7 @@ const BASE_DETAIL_PRESENTERS: readonly ((
 ) => ChronicleDetail | { afterAction: ChronicleDetail } | undefined)[] = [
   runStartRedirectDetail,
   temporaryNamedIceRezDetail,
+  fortRebuildDetail,
   deckHostDetail,
   drawTaxReactionDetail,
   tagShieldAndConnectionPreventionDetail,

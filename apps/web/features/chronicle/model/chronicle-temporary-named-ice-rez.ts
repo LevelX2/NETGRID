@@ -76,12 +76,27 @@ export function temporaryNamedIceRezDetail(
       source: name(resolvedId) ?? source,
       target: slots("Resolved"),
     });
+    if (b("archivesIceHostChoiceOpened"))
+      return {
+        ...resolved,
+        title: `${resolved.title} ${detail("archivesHostChoice", { target: slots("Resolved") })}`,
+      };
     return opened
       ? {
           ...resolved,
           title: `${resolved.title} ${detail("namedIceRezOpened", { ...opened, subject })}`,
         }
       : resolved;
+  }
+  const count = n("archivesIceHostedCount");
+  if (count !== undefined) {
+    const hosted = say("archivesHostResult", { count });
+    return opened
+      ? {
+          ...hosted,
+          title: `${hosted.title} ${detail("namedIceRezOpened", { ...opened, subject })}`,
+        }
+      : hosted;
   }
   if (opened) return say("namedIceRezOpened", opened);
 }

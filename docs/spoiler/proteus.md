@@ -625,10 +625,11 @@ Du darfst Verschleierte Festung zu diesem Zeitpunkt rezzen.
 
 **Upgrade – Sysop** · Rez 2 · Trashkosten 0 · Rare · [ID 127](../../packages/cards/src/specs/proteus/onr_proteus_069_pavit-bharat.card-spec.ts)
 
-**DE** Installiere Pavit Bharat nur in einem Neben-Datenfort. Rezze ihn nur, wenn der Runner das letzte ICE an diesem Datenfort passiert.<br><br>
+**DE** Installiere Pavit Bharat nur in einem Neben-Datenfort. Rezze ihn nur, wenn der Runner das letzte ICE an diesem Datenfort passiert oder einen Run auf dieses Datenfort erklärt, während dort kein ICE installiert ist.<br><br>
 Wenn du Pavit Bharat rezzst, nimm alle in diesem Datenfort installierten Karten ins HQ. Installiere gleich viele Karten aus dem HQ in diesem Datenfort.
 
-**EN** Install Pavit only in a subsidiary data fort. When you rez Pavit, uninstall all cards installed in this fort and store them in HQ. Install an equal number of cards from HQ in this fort. Rez Pavit only when Runner has passed the last piece of ice on this fort.
+**EN** Install Pavit Bharat only in a subsidiary data fort. Rez it only when the Runner has passed the last piece of ice on this fort or declared a run on it while it had no ice.<br><br>
+When you rez Pavit Bharat, return all cards installed in this fort to HQ. Install the same number of cards from HQ in this fort.
 
 #### P070 · Rasmin Bridger
 

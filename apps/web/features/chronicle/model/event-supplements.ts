@@ -1575,6 +1575,11 @@ export function chronicleEventSupplement(
     add("selectedServer", { server: s("serverLabel")! });
   if (n("passedIcePosition") !== undefined)
     add("passedIce", { number: n("passedIcePosition")! });
+  const programSubtype = s("installedProgramSubtype");
+  if (programSubtype)
+    add("installedProgramSubtype", {
+      subtype: t(`details.subtype_${programSubtype}`),
+    });
   if (n("selectedTargetIcePosition") !== undefined)
     add("selectedIce", {
       card: s("selectedTargetLabel") ?? t("card.unknown"),

@@ -6,7 +6,7 @@ import {
 import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
 import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
 import { currentNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
-import { requiresLastIceRezWindow } from "../turn/root-rez-timing";
+import { fortReplacementRezWindow, requiresFortReplacementRezWindow } from "../turn/root-rez-timing";
 import {
   currentIceRezDerezDiscounts,
   exactIceRezDerezDiscount,
@@ -48,7 +48,6 @@ import {
   quoteCorpRootRezCreditOutcome,
 } from "../payment/root-rez-credit-outcome";
 import { buildRegisteredRunWindowActions } from "./windows/run-window-registry";
-import { runIsAtServerAfterPassingLastIce } from "./windows/after-passing-last-ice-window";
 import { corpIceRezCreditsAvailable } from "../payment/corp-ice-rez-payment";
 import type {
   RootRezContinuationResult,
@@ -351,6 +350,7 @@ export function buildCorpTraceSelfRezActions(
 
 export function buildCorpRunRootRezActions(
   host: RunRezWindowHost,
+  previewDeclaration = false,
 ): LegalAction[] {
   const run = host.state.run;
   if (!run) return [];
@@ -367,7 +367,15 @@ export function buildCorpRunRootRezActions(
         continue;
       const rezQuote = quoteCorpRootRezCost(host.state, cardId);
       if (!rezQuote.canPay) continue;
-      if (!rootRezLifecycleIsSolvable(host, definition, server)) continue;
+      if (
+        !rootRezLifecycleIsSolvable(
+          host,
+          definition,
+          server,
+          previewDeclaration,
+        )
+      )
+        continue;
       const action = buildLegalAction(
         host.state,
         "corp",
@@ -470,11 +478,11 @@ function rootRezLifecycleIsSolvable(
   host: RunRezWindowHost,
   definition: CardDefinition,
   server: CorpServer,
+  previewDeclaration: boolean,
 ): boolean {
-  if (!requiresLastIceRezWindow(definition.id)) return true;
-  if (host.state.timingPoint !== "run.movement_rez_window") return false;
-  const run = host.state.run;
-  if (!run || !runIsAtServerAfterPassingLastIce(run, server)) return false;
+  if (!requiresFortReplacementRezWindow(definition.id)) return true;
+  if (!fortReplacementRezWindow(host.state, server, previewDeclaration))
+    return false;
   return host.callbacks.canReplaceFortCardsFromHq(server.id);
 }
 
@@ -523,7 +531,9 @@ export function corpRunRootRezActionsAvailable(
 ): boolean {
   return (
     holdsEmptyWindows(host.state, "corp") ||
-    buildCorpRunRootRezActions(host).length > 0 ||
+    // Probe before the Runner gets the opportunity to jack out. Actual rez requires movement.
+    buildCorpRunRootRezActions(host, host.state.activeSide === "runner")
+      .length > 0 ||
     host.callbacks.corpDuringRunCardImplementationLegalActions().length > 0
   );
 }
