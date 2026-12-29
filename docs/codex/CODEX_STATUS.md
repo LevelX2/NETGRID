@@ -27,6 +27,11 @@ Check the current contract and code before acting on a snapshot.
 
 ## Active projects
 
+### Picasso
+
+[Picasso](../architecture/card-images/projekt-picasso.md) covers card artwork
+reviews, selection, production and cleanup. Start there for the current round.
+
 ### Enemy
 
 [Enemy](../architecture/ai/projekt-enemy.md) is a first proposal for both
