@@ -134,6 +134,22 @@ Der Engine-Strukturguard verbietet neue Type Assertions auf
 `ResolvedGameEffect`. Ein Effekt muss damit beim Producer vollständig gegen den
 gemeinsamen Vertrag typgeprüft werden.
 
+Beim verzögerten Korp-Kartenabgang am Runner-Zugende meldet der vorhandene
+Zugende-Mutationsowner jeden tatsächlich ausgeführten Archivwechsel über einen
+`ResolvedGameEffect` mit `kind: trash_card`,
+`reason: delayed_corp_installed_trash_at_turn_end`, `side: corp` und
+`amount: 1`.
+Er vergibt die getrennte Effektidentität vor der öffentlichen Projektion.
+Eine erlaubte `cardDefinitionId`/`cardTitle` stammt erst aus der tatsächlichen
+offenen Archivlage; andernfalls bleibt nur der öffentliche redigierte Abgang
+ohne Definition, Titel oder interne Kartenkennung. Die native Regel legt
+auch eine vorher verdeckte Quelle beim tatsächlichen Trash offen. Vormerkung,
+doppelte oder vorher abgegangene Instanz erzeugen keine weitere Quittung.
+Dass der äußere `resolve_choice` statt `end_turn` lautet, ändert den Beleg
+nicht. Bereits erfolgte Schäden und Auszahlungen behalten ihre eigenen
+Effekt-IDs; der Archivdienst bleibt an seine eigene Trash-Attribution gebunden.
+Es gibt keinen zweiten flachen öffentlichen CSV-Ergebnisvertrag.
+
 Eine aufgelöste Trace-Subroutine führt ihren gedruckten Wert `Trace N` als
 `ResolvedGameEffect.traceLimit`. Der gemeinsame Subroutinenowner übernimmt
 ihn aus der tatsächlich ausgeführten Subroutine. Die lokalisierte Chronik

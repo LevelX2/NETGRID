@@ -1523,6 +1523,30 @@ Verzicht, unterbrochenen Nachschub und normale Nachschuboperationen in DE/EN/FR
 aus beiden Spielersichten. Die AI-Paketregression prüft außerdem unveränderte
 Vorgängerzustände, die Fortschrittsinvariante und Replay/StateHash.
 
+### Tatsächlich verzögerte Korp-Abgänge am Runner-Zugende
+
+Die aufgelöste Run-Subroutine `end_the_run_and_trash_source_at_end_of_turn`
+und der installierte Lifecycle-Marker kündigen den späteren Abgang an. Der
+Zugende-Owner wertet die bereits gebundenen physischen Quellen aus. Nur ein
+wirklich noch installiertes Ziel, das über den bestehenden Lifecycle-Owner
+ins Archiv gegangen ist, erhält einen `trash_card`-Effekt mit Grund
+`delayed_corp_installed_trash_at_turn_end`, Seite Korp und Betrag eins. Die
+Definition stammt aus dem tatsächlich offenen Archivabgang, nicht aus
+verdeckter Installation oder späterem Brett. Physische interne Kennungen
+gehören nicht in diese Quittung. Zwei Exemplare erhalten getrennte Effekt-IDs.
+Nach der synchronen Lifecycle-Mutation liefert der gemeinsame Instanzleser
+den aktuellen Kartenwert für die Quittung.
+
+Der gemeinsame Effektleser validiert den aktuellen Beleg vor dem Filter,
+verwendet dessen ursprüngliche Effekt-ID und die vorhandene Zugende-Trash-
+Lokalisierung in der Effekt-Reihenfolge. Der äußere Aktionstyp ist nicht
+entscheidend: eine vorausgehende Schadens-/Rewardwahl kann den Abgang in einer
+späteren Aktion ausführen, weitere Fenster können nach dem Abgang folgen.
+Die frühere flache CSV ersetzt fehlende oder beschädigte Belege nicht.
+Unabhängige Auszahlungen, Schaden, Archivdienst und andere Folgen behalten
+ihre bestehenden Owner. Künftige Karten mit dieser Subroutine verwenden
+denselben Mutations- und Ergebnisowner, keine neue Karten-ID-Ausnahme.
+
 ### Tagvermeidung bei Ziehen und Zugende
 
 Bei einer Tagfolge durch eine gerezzte Installation bindet

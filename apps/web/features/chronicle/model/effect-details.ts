@@ -1,6 +1,7 @@
-import type {
-  PublicGameEvent,
-  PublicResolvedGameEffect,
+import {
+  isPublicResolvedGameEffectId,
+  type PublicGameEvent,
+  type PublicResolvedGameEffect,
 } from "@netgrid/shared";
 import {
   type PublicCardPresentationsById,
@@ -19,7 +20,6 @@ import {
   numberValue,
 } from "./payload";
 import {
-  cardDefinitionIdsFromCsv,
   cardDefinitionIdValue,
 } from "../../cards/card-definition-id";
 import { semanticChronicleSubject, ensurePeriod, uniqueChips } from "./wording";
@@ -44,22 +44,39 @@ export function endTurnTrashChronicleItems(
   t: ChronicleTranslate,
 ): ChronicleItem[] {
   const payload = event.publicPayload;
-  if ((stringValue(payload.actionType) ?? event.type) !== "end_turn") return [];
-  const definitionIds = cardDefinitionIdsFromCsv(
-    stringValue(payload.corpInstalledCardTrashAtTurnEndDefinitionIds),
-  );
-  return definitionIds.map((cardDefinitionId, index) => {
-    const card = requirePublicCardTitle(cardDefinitionId, cards);
+  const raw = Array.isArray(payload.resolvedEffects) ? payload.resolvedEffects : [];
+  const effects = raw.filter(effect => effect?.reason === "delayed_corp_installed_trash_at_turn_end");
+  // The retired CSV was never the public mutation receipt. Do not recover
+  // a result from it, or turn a missing current result into an ordinary trash.
+  if (!effects.length && (payload.corpInstalledCardsTrashedAtTurnEnd !== undefined ||
+      payload.corpInstalledCardTrashAtTurnEndDefinitionIds !== undefined))
+    throw Error("chronicle_delayed_corp_trash_unbound");
+  return effects.map(effect => {
+    if (effect.kind !== "trash_card" || effect.side !== "corp" ||
+        effect.visibility !== "public" || effect.amount !== 1 || effect.atTurnStart ||
+        !isPublicResolvedGameEffectId(effect.effectId) ||
+        raw.filter(candidate => candidate?.effectId === effect.effectId).length !== 1 ||
+        effect.sourceCardInstanceId !== undefined || effect.targetCardInstanceId !== undefined ||
+        effect.sourceDefinitionId !== undefined || effect.sourceTitle !== undefined)
+      throw Error("chronicle_delayed_corp_trash_unbound");
+    const hidden = effect.redactedKind === "installed_card";
+    const cardDefinitionId = cardDefinitionIdValue(effect.cardDefinitionId);
+    if (hidden ? effect.cardDefinitionId !== undefined || effect.cardTitle !== undefined
+        : effect.redactedKind !== undefined || cardDefinitionId === undefined)
+      throw Error("chronicle_delayed_corp_trash_unbound");
+    const card = hidden ? undefined : publicCardTitle(cardDefinitionId, cards);
+    if (!hidden && !card) throw Error("chronicle_delayed_corp_trash_unbound");
     return {
-      id: `${event.eventId}:end-turn-trash:${index}`,
+      id: `${event.eventId}:effect:${effect.effectId}`,
       category: "card",
       importance: "important",
       visibility: "public",
       icon: "discard",
       actor: "corp",
-      title: t("effect.cardTrashedAtTurnEnd", { card }),
+      title: card ? t("effect.cardTrashedAtTurnEnd", { card })
+        : t("details.hiddenTrash", { side: "corp" }),
       chips: [t("effect.trashAtTurnEndChip")],
-      cardDefinitionId, cardTitle: card,
+      ...(card && cardDefinitionId !== undefined ? { cardDefinitionId, cardTitle: card } : {}),
       cardDetailLines: [],
       groupLabel: t("group.card"),
     };

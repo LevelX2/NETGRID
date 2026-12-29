@@ -930,11 +930,18 @@ Tagmeldungen mit den Hinweisen in `action-cues.test.ts` vergleichen.
   `add_tags`. Im selben Zugende folgen die Belege bei 374, 383 und 545
   in der Reihenfolge Auszahlung, Schaden, Tag. Eine offene Reaktion
   und ein verhinderter Tag erzeugen keinen Erhalt.
-- **09b** · Nach dem Runende durch 17 wechselt das ICE am Zugende vom
-  Server ins Archiv. `turn-end-runtime-resolvers.ts` hält die Definitionen
-  fest, im öffentlichen `end_turn` fehlen sie. `chronicle-localization.test.ts`
-  prüft zwei gleiche Definitionen kontrolliert. Den tatsächlichen Wechsel
-  bis zu beiden Sichten und im Replay belegen.
+- **09b.1 · Verzögerter Korp-Abgang** · Der generische verzögerte
+  Korp-Abgang nach Runende wird in `turn-end-runtime-resolvers.ts` erst nach
+  dem tatsächlichen Wechsel ins Archiv als einzelner `trash_card`-Beleg
+  mit `reason: delayed_corp_installed_trash_at_turn_end` erfasst. Der gemeinsame
+  Chronikleser ordnet jeden Beleg seiner ursprünglichen Effekt-ID zu, auch in
+  einer Schadens-/Rewardfortsetzung. Vormerkung, bereits abgegangene Quellen
+  und Dubletten ohne erneuten Abgang sind keine neuen Ergebnisse. Die
+  native Probe in `chronicle-detail-localization.test.ts` verbindet Puzzle,
+  zwei physische Kopien, die tatsächliche Profilkopie durch House of Mirrors,
+  beide Spielersichten, Zuschauer, Archivsicht, JSON/Replay und DE/EN/FR in
+  allen drei Panel-Modi. Reporter und Archivdienst behalten ihren eigenen
+  Ergebnisowner. Andere 09b-Familien und Cue-/Audio-Migration bleiben offen.
 
 **12.9c.3 · Einzelne Effekte.** `effect.ts` bindet Direktaufrufe und
 Panel an denselben Leser. `localized-effect.ts` bildet den Eintrag,

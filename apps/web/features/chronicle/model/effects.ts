@@ -79,11 +79,11 @@ export function formatChronicleEffectItems(
         throw Error("chronicle_fort_virus_counter_effect_id_invalid");
     }
   }
+  const turnEndTrashItems = endTurnTrashChronicleItems(event, cardPresentationsById, t);
   const effects = resolvedEffectsFromPayload(rawEffects);
   const payload = event.publicPayload;
   const actionType = stringValue(payload.actionType) ?? event.type;
   const opening = cardRunOpening(event);
-  const turnEndTrashItems = endTurnTrashChronicleItems(event, cardPresentationsById, t);
   const mergedRecurringCreditPayoutCounters =
     recurringCreditPayoutCounterEffects(effects);
   const paidReserves = (pumpPayment(event) ?? breakerPayment(event))?.reserves;
@@ -156,7 +156,8 @@ export function formatChronicleEffectItems(
   const effectItems: ChronicleItem[] = [];
   let afterRunStart = 0;
   for (const effect of displayedEffects) {
-    const item = formatChronicleEffect(event, effect, side, t, cardPresentationsById, context.runGroupServerId);
+    const item = turnEndTrashItems.find(item => item.id === `${event.eventId}:effect:${effect.effectId}`)
+      ?? formatChronicleEffect(event, effect, side, t, cardPresentationsById, context.runGroupServerId);
     if (item.visibility === "public") {
       if (effect.kind === "add_tags" && effect.amount && effect.amount > 0)
         item.impact = { kind: "tag_gain", amount: effect.amount };
@@ -188,7 +189,7 @@ export function formatChronicleEffectItems(
   const next: ChronicleItem[] = [];
   const narration = { ...context, ...(cards ? { cardPresentationsById: cards } : {}) };
   for (const item of [
-    ...effectItems, trade, ...turnEndTrashItems, order, question,
+    ...effectItems, trade, order, question,
     ...followups.map(f => f.item), terminal,
   ]) {
     if (!item) continue;

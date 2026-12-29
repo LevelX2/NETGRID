@@ -26,7 +26,7 @@ import {
   resumeEndTurnTagSequence,
   type EndTurnTagContinuationHost,
 } from "../turn/end-turn-tag-continuation";
-import { definitionFor } from "../state/card-server-lookup";
+import { definitionFor, mustInstance } from "../state/card-server-lookup";
 import { credits, spendCredits } from "../state/economy-mutation";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import {
@@ -239,7 +239,6 @@ export function createTurnEndRuntimeResolvers(
     ].sort();
     if (pendingIds.length === 0) return;
     delete flags.delayedCorpInstalledCardTrashAtTurnEndIds;
-    const trashedDefinitionIds: CardDefinitionId[] = [];
     for (const cardId of pendingIds) {
       const instance = state.cardInstances[cardId];
       if (!instance || instance.zone.side !== "corp") continue;
@@ -248,7 +247,6 @@ export function createTurnEndRuntimeResolvers(
         instance.zone.zone !== "serverRoot"
       )
         continue;
-      trashedDefinitionIds.push(definitionFor(state, cardId).id);
       deps.trashCorpInstalledCardToArchives(
         state,
         cardId,
@@ -256,15 +254,21 @@ export function createTurnEndRuntimeResolvers(
         undefined,
         "rule",
       );
+      const departed = mustInstance(state.cardInstances, cardId);
+      // The actual archive transition, not the former installation or its
+      // scheduled marker, determines what both players may now know.
+      (legalAction.resolvedEffects ??= []).push({
+        effectId: `runner.end.delayed_corp_trash.${legalAction.resolvedEffects?.length ?? 0}`,
+        kind: "trash_card",
+        side: "corp",
+        amount: 1,
+        visibility: "public",
+        reason: "delayed_corp_installed_trash_at_turn_end",
+        ...(departed.faceup
+          ? { cardDefinitionId: departed.definitionId, cardTitle: definitionFor(state, cardId).title }
+          : { redactedKind: "installed_card" }),
+      });
     }
-    if (trashedDefinitionIds.length === 0) return;
-    legalAction.payload = {
-      ...(legalAction.payload ?? {}),
-      corpInstalledCardsTrashedAtTurnEnd: trashedDefinitionIds.length,
-      corpInstalledCardTrashAtTurnEndDefinitionIds: trashedDefinitionIds
-        .sort()
-        .join(","),
-    };
   }
 
   function endTurn(
