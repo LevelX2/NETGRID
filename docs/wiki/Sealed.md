@@ -85,7 +85,8 @@ browser only starts the normal reconnection process. Return through
 **My games** and confirm again to resume together.
 
 The default is five shared storage slots per account for Sealed preparations
-and deliberately saved encounters, including Constructed. A series counts
+and saved encounters, including [interrupted Constructed games](FAQ-and-troubleshooting.md#what-should-i-do-after-a-disconnect)
+that have taken a slot. A series counts
 once. A separate limit of one saved solo game applies by default. The usual
 storage period is 100 days from allocation in solo play or acceptance in
 two-player play. A deliberate save has its own confirmed deadline. Check

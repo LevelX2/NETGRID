@@ -69,6 +69,8 @@ Zu den aktuellen Fachbereichen gehören unter anderem:
 - [Deckmodi](deck-modes/README.md) für die Herkunft der Spieldecks.
   [Constructed](deck-modes/constructed/constructed.md) verwendet fertige Listen,
   [Sealed](deck-modes/sealed/sealed.md) einen persönlich zugelosten Kartenpool.
+- [Spielerverwaltung](live-match/spielerverwaltung.md) für Kontozugang,
+  Platzvergabe, Abmeldung und Rückkehr in eine Partie.
 - [Live-Match](live-match/README.md) für den Ablauf der Partie, Uhren,
   Verbindungen und die gemeinsame Speicherung.
 - `localization/`: Locale-, Übersetzungs- und Präsentationsverträge der

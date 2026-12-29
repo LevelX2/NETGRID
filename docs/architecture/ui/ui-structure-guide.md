@@ -39,7 +39,9 @@ serverseitige Liste eigener Partien geprüft und anschließend über den
 kontogebundenen Wiederbeitritt geöffnet. Anzeigename und Sitzungsdaten stammen
 aus diesem aktuellen Kontext. Fremde gespeicherte Partien werden nicht geöffnet
 oder gelöscht. Verspätete Antworten eines vorherigen Kontos werden verworfen.
-Gäste behalten den tokengebundenen Wiederverbindungsweg.
+Für Gäste gibt es einen tokengebundenen Wiederverbindungsweg. Die
+[kontogebundene Wiederaufnahme](../live-match/spielerverwaltung.md#wiederaufnahme-und-zuständigkeiten)
+nach der Ausblendung setzt Konten voraus.
 
 - `features/app-shell/StartScreen.tsx` zeigt Kopfzeile, Navigation und den gewählten Arbeitsbereich. Eine wartende Lobby sperrt nur die Einrichtung einer weiteren Partie im selben Tab. Die anderen Tabs bleiben erreichbar. Beim Wechsel dorthin klappt die Lobby zur Statuszeile zusammen. Sie zeigt Wartezeit und Format, nach dem Beitritt den Namen des Gegenübers. Der Wechsel zurück zu „Spiel“ öffnet die Lobby. Die Bereitschaft beider Seiten bleibt erforderlich. Countdown und Endzustand werden immer aufgeklappt angezeigt.
 - Bei Mensch gegen Mensch wählt der Host vor dem Erstellen den Zugang. Öffentliche Partien und Partien mit vierstelliger PIN stehen in der Spieleliste. Die PIN schützt den Beitritt auch bei direkter Anfrage. Der Host entscheidet über Live-Zuschauer. Für das Replay gilt die gemeinsame Freigabe. Private Partien erscheinen in keiner öffentlichen Liste und setzen einen gültigen Einladungslink voraus. Die Kontoanforderung des Betriebsprofils bleibt bestehen.
@@ -123,6 +125,12 @@ gesperrt, bis diese gespeichert wurden. Ein fehlgeschlagenes Laden löst
 niemals selbst ein Neuladen aus.
 
 ## Einstellungen, Dialoge und erneutes Laden
+
+Im Hauptmenü steht „Abmelden“ rechts neben „Profil“, wenn ein Konto
+angemeldet und keine Lobby, Übung oder Partie geöffnet ist. Auf kleinen
+Bildschirmen bleibt das Symbol mit zugänglicher Beschriftung. Die Aktion
+beendet die aktuelle Sitzung. Während der Anfrage bleibt der Knopf
+gesperrt. Die Abmeldung aller Geräte bleibt im Profil.
 
 Angemeldete Spieler öffnen ihr Profil während einer Partie über ihr Porträt
 neben „Optionen“. Der Reiter verwendet dasselbe `AccountPanel` wie die
@@ -235,9 +243,13 @@ Nachrichten mit dem bestätigten Verlauf ab.
 Systemmeldungen im privaten Partiechat erscheinen mit Uhrzeit in kleiner,
 kursiver Schrift. Sie bleiben stumm und zählen bei ungelesenen Nachrichten
 nicht mit. Sobald die eigene Verbindung steht, zeigt der Spielbereich
-eine Unterbrechung direkt beim Namen des Gegenübers an. Über „Partie
-verlassen“ in den Partiedetails kehrt man zur Wiederaufnahme zurück.
-Die Partie läuft weiter. Eine Aufgabe bleibt eine eigene Aktion.
+eine Unterbrechung direkt beim Namen des Gegenübers an. „Partie verlassen“
+in den Partiedetails führt zur Übersicht und lässt die Partie weiterlaufen.
+„Pause anfragen“ unter „Partie“ fordert die Zustimmung des Gegenübers an.
+Bei Verbindungsverlust zeigt die Oberfläche die verbleibende Zeit bis zum
+freiwilligen Abbruch und den Rückkehrtermin. „Aufgeben“ bleibt eine eigene
+Aktion. Die [Spielerverwaltung](../live-match/spielerverwaltung.md#was-geschieht-mit-der-partie)
+beschreibt die unterschiedlichen Folgen.
 
 ## CSS-Kaskade
 
