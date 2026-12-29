@@ -2085,7 +2085,8 @@ it.each([
   "F executes the priced development on the same agenda and fort %j",
   ({ card, remote, due }) => {
     const opening = developmentPosition({
-      cards: [card, 493, 582, 567],
+      // Both income operations compete with the voluntary install.
+      cards: [card, 493, 502],
       remote,
     });
     const agenda = opening.corp.hq.find(
@@ -2175,6 +2176,258 @@ it.each([
     }
   },
 );
+
+// Preserve the original four-card counterexample. An open search at a
+// different slot must not hide a measured, less exposed way to keep the
+// agenda. The real controller still chooses the first action only.
+it.each([
+  { card: 424, remote: true },
+  { card: 424, remote: false },
+  { card: 405, remote: true },
+  { card: 432, remote: true },
+])(
+  "G prices all measured ways of holding against the development %j",
+  ({ card, remote }) => {
+    const opening = developmentPosition({
+      cards: [card, 493, 582, 567],
+      remote,
+    });
+    const a = diagnose(opening, "Maestro");
+    const b = diagnose(opening, "Maestro", corp, true, false, true);
+    const c = a.summary.probe.search!.strategicChoice!;
+    const receipt = c.competition!;
+    const { rows, partial } = validateCompetitionPriceReceipt(c);
+    expect(partial).toBe(true);
+    expect(b.summary.probe.search!.strategicChoice!.competition).toEqual(
+      receipt,
+    );
+    expect(hashState(a.state)).toBe(hashState(b.state));
+    expect(c.values).toBeNull();
+    expect(c.selected).toBe(c.reference);
+    expect(receipt).toMatchObject({
+      comparisonScope: "measured_paths",
+      reason: "tie",
+    });
+    if (!("searchCoverage" in receipt) || !receipt.searchCoverage)
+      throw Error("Missing measured paths");
+    const coverage = receipt.searchCoverage;
+    expect(coverage.reduce((sum, item) => sum + item.visits, 0)).toBe(24);
+    expect(coverage.filter((r) => r.visits === 6)).toHaveLength(4);
+    expect(coverage.some((r) => !r.complete)).toBe(true);
+    const byType = (type: string, definition?: number) => {
+      const action = a.summary.legal.find(
+        (l) =>
+          l.type === type &&
+          (!definition || l.definition === definition) &&
+          (type !== "install_card" ||
+            l.target === (remote ? "r1" : "new_remote")),
+      )!;
+      const index = c.bindings.findIndex((b) => b.action === action.id);
+      expect(index).toBeGreaterThanOrEqual(0);
+      return index;
+    };
+    const operation = byType("play_operation", 493),
+      credit = byType("gain_credit"),
+      install = byType("install_card", card);
+    expect(c.selected).toBe(operation);
+    expect(rows?.map((r) => r.index).sort()).toEqual(
+      [credit, operation, install].sort(),
+    );
+    expect(coverage[byType("draw_card")]).toMatchObject({
+      visits: 0,
+      firstMeasured: false,
+      stop: "information_boundary",
+    });
+    const agenda = rows!.find((r) => r.index === install)!;
+    expect(c.bindings[install]).toMatchObject({
+      additionalScore: true,
+      site: remote ? "r1" : "new_remote",
+    });
+    expect(agenda).toMatchObject({
+      protected: false,
+      contested: { next: true, funded: true, theftWins: false },
+      schedule: { advance: 3, access: 1 },
+    });
+    expect(
+      agenda.endings!.some(
+        (e) => e.path[0] === "install_card" && e.path[1] === "advance_card",
+      ),
+    ).toBe(true);
+    const hashes = new Set<string>();
+    for (const index of [operation, credit]) {
+      const held = rows!.find((r) => r.index === index)!;
+      const endpoint = c.options[index]!.outlook!;
+      expect(held.endings!.length).toBeGreaterThan(1);
+      expect(held.endings![0]!.total).toBeLessThan(agenda.total);
+      expect(held.total).toBeGreaterThan(agenda.total);
+      expect(held.total).toBe(Math.max(...held.endings!.map((e) => e.total)));
+      expect(held.attack.exposure).toBeLessThan(agenda.attack.exposure);
+      expect(held.attack.maximum).toBe(agenda.attack.maximum);
+      expect(held.hold).toMatchObject({ cards: 3, window: "second" });
+      expect(endpoint.after.cash).toBe(19);
+      expect(endpoint.steps.map((s) => s.type)).toEqual(
+        index === operation
+          ? ["play_operation", "gain_credit", "gain_credit"]
+          : ["gain_credit", "play_operation", "gain_credit"],
+      );
+      let next = opening;
+      for (const step of endpoint.steps) {
+        const action = getLegalActions(next, "corp").find(
+          (a) =>
+            a.type === step.type &&
+            (a.type !== "play_operation" ||
+              next.cardInstances[a.source]!.definitionId === 493),
+        )!;
+        next = play(next, action);
+        expect(next.corp.credits).toBe(step.cashAfter);
+      }
+      expect(next.corp.hq).toHaveLength(3);
+      expect(next.corp.clicks).toBe(0);
+      verifyReplay(opening, next);
+      hashes.add(hashState(next));
+    }
+    expect(hashes.size).toBe(1);
+    const wrong = structuredClone(c);
+    Object.assign(wrong.competition!, {
+      comparisonScope: "first_measured_paths",
+    });
+    expect(() => validateCompetitionPriceReceipt(wrong)).toThrow(
+      "corp_explanation:comparison_coverage",
+    );
+    const inflated = structuredClone(c);
+    const ends = inflated.competition!.rows!.find(
+      (row) => row.index === operation,
+    )!.endings!;
+    Object.assign(ends[0]!, { total: agenda.total + 100 });
+    expect(() => validateCompetitionPriceReceipt(inflated)).toThrow(
+      "corp_explanation:comparison_coverage",
+    );
+  },
+);
+
+it.each([[424], [424, 493]].map((cards) => ({ cards })))(
+  "G keeps a certified project when exposure stays equal %j",
+  ({ cards }) => {
+    const opening = developmentPosition({ cards });
+    const { summary } = diagnose(opening, "Maestro");
+    const receipt = summary.probe.search!.strategicChoice!;
+    const slot = receipt.bindings.findIndex((b) => b.additionalScore);
+    expect(receipt.bindings[slot]).toMatchObject({ site: "r1" });
+    const option = receipt.options[slot]!;
+    expect(option.outlook!.steps.map((s) => s.type)).toEqual([
+      "install_card",
+      "advance_card",
+      "advance_card",
+    ]);
+    expect(option.outlook!.before.attack).toMatchObject({
+      maximum: 3,
+      exposure: 3,
+      terminal: false,
+    });
+    expect(option.outlook!.after.attack).toMatchObject({
+      maximum: 3,
+      exposure: 3,
+      terminal: false,
+    });
+    const { rows } = validateCompetitionPriceReceipt(receipt);
+    if (cards.length === 1) {
+      expect(receipt.competition!.reason).toBe("open_reference");
+      expect(rows).toBeNull();
+      expect(receipt.selected).toBe(receipt.reference);
+      expect(summary.legal.find((a) => a.id === summary.choice)?.type).toBe(
+        "draw_card",
+      );
+    } else {
+      expect(receipt.competition).toMatchObject({
+        reason: "change",
+        risk: { allowed: true, reason: "no_extra_exposure", extra: 0 },
+      });
+      expect(receipt.selected).toBe(slot);
+      expect(rows!.find((r) => r.index === slot)).toMatchObject({
+        protected: false,
+        contested: { next: true, funded: true, theftWins: false },
+      });
+    }
+  },
+);
+
+it("G compares a contested agenda to real holding alternatives, never to its remaining HQ card", () => {
+  // One agenda will remain in HQ even after either installation. That
+  // does not turn the winning order into its own opportunity cost.
+  const opening = developmentPosition({ cards: [424, 405, 493, 582, 567] });
+  const first = diagnose(opening, "Maestro");
+  const second = diagnose(opening, "Maestro", corp, true, false, true);
+  const c = first.summary.probe.search!.strategicChoice!;
+  expect(second.summary.probe.search!.strategicChoice!.competition).toEqual(
+    c.competition,
+  );
+  const { rows } = validateCompetitionPriceReceipt(c);
+  const installs = c.bindings.flatMap((b, i) => (b.additionalScore ? [i] : []));
+  expect(installs).toHaveLength(2);
+  const candidates = installs.map(
+    (index) => rows!.find((r) => r.index === index)!,
+  );
+  expect(candidates.map((r) => r.schedule!.points).sort()).toEqual([2, 3]);
+  for (const candidate of candidates) {
+    const kept = candidate.contested!.holdingWindows!;
+    expect(kept.map((h) => h.index)).toEqual(
+      rows!.filter((r) => r !== candidate).map((r) => r.index),
+    );
+    expect(kept.every((h) => h.window === "second")).toBe(true);
+    expect(candidate.attack).toMatchObject({ maximum: 5, terminal: false });
+    expect(candidate.hold).toMatchObject({ counted: false, cards: 4 });
+    expect(candidate.contested).toMatchObject({ next: true, theftWins: false });
+  }
+  const elected = candidates.find((r) => r.index === c.selected)!;
+  expect(elected.schedule!.points).toBe(2);
+  expect(c.competition).toMatchObject({
+    reason: "change",
+    risk: { allowed: true, reason: "earlier_score" },
+  });
+  if (!c.competition || !("risk" in c.competition) || !c.competition.risk)
+    throw Error("Missing transfer risk");
+  const risk = c.competition.risk;
+  expect(installs).not.toContain(risk.against);
+  const held = rows!.find((r) => r.index === risk.against)!;
+  expect(held.hold!.counted).toBe(true);
+  expect(risk.extra).toBeCloseTo(
+    elected.attack.exposure - held.attack.exposure,
+    8,
+  );
+  expect(risk.extra).toBeGreaterThan(0);
+  expect(risk.cost).toBeCloseTo(
+    held.components.exposure - elected.components.exposure,
+    8,
+  );
+  expect(risk.gain).toBeGreaterThan(risk.cost);
+  // A sibling may still have the highest scalar for some *other*
+  // agenda. Only the clock of the proposed install can prove a gain.
+  const testClock = (shorter: boolean) =>
+    rankCorpPlans(
+      rows!.map((row) =>
+        row === elected
+          ? {
+              ...row,
+              contested: {
+                ...row.contested!,
+                holdingWindows: shorter
+                  ? [{ index: c.reference, window: "next" as const }]
+                  : [],
+              },
+            }
+          : row,
+      ),
+      c.reference,
+    );
+  expect(testClock(true).risk).toMatchObject({
+    reason: "no_time_saved",
+    allowed: false,
+  });
+  expect(testClock(false).risk).toMatchObject({
+    reason: "no_hold",
+    allowed: false,
+  });
+});
 
 it("F prices the exposed route without requiring a switch, even with two agendas", () => {
   for (const cards of [
@@ -2364,7 +2617,7 @@ it.each([
 );
 
 it("F reserves clicks only for the selected install and its immediate, requoted follow-up", () => {
-  const opening = developmentPosition();
+  const opening = developmentPosition({ cards: [424, 493, 502] });
   releaseAiMatchRuntime(opening.matchId);
   try {
     const { state } = diagnose(opening, "Maestro", corp, true, true);
@@ -2421,7 +2674,7 @@ it("F reserves clicks only for the selected install and its immediate, requoted 
 });
 
 it("F leaves the real immediate counterplay visible even after rezzing the Data Wall", () => {
-  const opening = developmentPosition();
+  const opening = developmentPosition({ cards: [424, 493, 502] });
   releaseAiMatchRuntime(opening.matchId);
   try {
     let next = opening;

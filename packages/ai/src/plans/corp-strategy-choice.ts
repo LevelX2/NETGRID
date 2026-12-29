@@ -869,7 +869,7 @@ export function compareCorpStrategies(
   const values = competition
     ? competition.rows?.length === entries.length &&
       (!("comparisonScope" in competition) ||
-        competition.comparisonScope !== "first_measured_paths") &&
+        competition.comparisonScope === "completed_search") &&
       !("economicTie" in competition && competition.economicTie) &&
       ["change", "reference"].includes(competition.reason)
       ? competition.rows.map((row) => row.total)

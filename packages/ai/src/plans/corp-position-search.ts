@@ -104,8 +104,8 @@ const projects = new WeakMap<CorpPositionOutlook, AgendaAfterIceReview>();
 export function projectReviews(roots: CorpPositionOutlook[]) {
   return roots.flatMap((root) => projects.get(root) ?? []);
 }
-// Full alternatives stay private until all roots have finished. The map
-// keeps source-bound action matchers out of the evaluator's DTO.
+// Only complete endpoints are collected. Their exact action matchers
+// remain private even when the search still has unexplored branches.
 type CompletedEnd = Pick<CorpPositionOutlook, "steps" | "after" | "income"> & {
   path: readonly VerifiedNext[];
 };
@@ -1134,6 +1134,14 @@ export function positionOutlooks(
   }
   best.forEach((b, i) => {
     b.limited = queues[i]!.length > 0;
+    // The first measured path is the anchor of a partial comparison.
+    // Keep every other completed path that the same fair search reached
+    // for this command. Pending branches and prefixes have no end price.
+    if (fairComparison && collection === "competition") {
+      const first = firstAssessments.get(b);
+      const ends = completed.get(b);
+      if (first && ends) completed.set(first, ends);
+    }
     if (observation)
       for (const n of queues[i]!)
         observation.previews.push({

@@ -213,7 +213,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
       !("estimates" in receipt) ||
       !Array.isArray(receipt.estimates) ||
       !("comparisonScope" in receipt) ||
-      !["completed_search", "first_measured_paths"].includes(
+      !["completed_search", "first_measured_paths", "measured_paths"].includes(
         receipt.comparisonScope ?? "",
       ))
   )
@@ -227,7 +227,8 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
   } = planPriceSlots(c.options, c.reference, independent);
   const partial =
     "comparisonScope" in receipt &&
-    receipt.comparisonScope === "first_measured_paths";
+    (receipt.comparisonScope === "first_measured_paths" ||
+      receipt.comparisonScope === "measured_paths");
   const economicTie =
     "economicTie" in receipt ? receipt.economicTie : undefined;
   const full =
@@ -311,12 +312,19 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
       ) ||
       coverage.reduce((n, r) => n + r.visits, 0) > corpPositionSearchLimit ||
       partial !== coverage.some((r) => !r.complete) ||
+      (partial &&
+        (receipt.comparisonScope === "measured_paths") !==
+          !!rows?.some((row) => (row.endings?.length ?? 0) > 1)) ||
       JSON.stringify(receipt.estimates) !== JSON.stringify(expected) ||
       rows?.some(
         (row) =>
           JSON.stringify(row.economicOpportunity) !==
             JSON.stringify(expected[row.index]?.economy) ||
-          (partial && !coverage[row.index]?.firstMeasured),
+          (partial &&
+            (!coverage[row.index]?.firstMeasured ||
+              !row.endings?.length ||
+              row.endings.length > coverage[row.index]!.visits ||
+              row.total !== Math.max(...row.endings.map((end) => end.total)))),
       )
     )
       throw Error("corp_explanation:comparison_coverage");

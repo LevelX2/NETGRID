@@ -37,7 +37,12 @@ export type Price = {
   reuse?: { layers: number; active: number; added: boolean };
   fort?: import("./corp-fort-opportunity").FortReceipt;
   protected?: boolean;
-  contested?: { next: boolean; funded: boolean; theftWins: boolean };
+  contested?: {
+    next: boolean;
+    funded: boolean;
+    theftWins: boolean;
+    holdingWindows?: { index: number; window: Hold["window"] }[];
+  };
   hold?: Hold;
   schedule?: import("./corp-score-schedule").ScoreSchedule;
   development?: ReturnType<typeof priceDevelopment>["development"];
@@ -50,6 +55,16 @@ export type Price = {
     development?: ReturnType<typeof priceDevelopment>["development"];
   }[];
 };
+
+// With a single copy, the existing HQ receipt already identifies it.
+// With several, require evidence that this particular copy is still held.
+function holdingWindow(winner: Price, held: Price) {
+  if (winner.index === held.index || !held.hold) return;
+  const windows = winner.contested!.holdingWindows;
+  return windows
+    ? windows.find((entry) => entry.index === held.index)?.window
+    : held.hold.window;
+}
 
 // An exposed fort is still exposed. Compare its discounted progress with
 // the extra cost already present in the two linear scores, without adding
@@ -68,14 +83,15 @@ function compareRisk(winner: Price, held: Price) {
   function decision(reason: string, allowed = false) {
     return { against: held.index, reason, extra, gain, cost, allowed };
   }
-  if (!held.hold) return decision("no_hold");
+  const window = holdingWindow(winner, held);
+  if (!window) return decision("no_hold");
   if (theftWins) return decision("theft_wins");
   if (!funded) return decision("shortfall");
   if (!next) return decision("no_score_next");
   if (after.terminal && !before.terminal) return decision("new_terminal");
   if (after.maximum > before.maximum) return decision("higher_maximum");
   if (extra <= 0) return decision("no_extra_exposure", true);
-  if (held.hold.window === "next") return decision("no_time_saved");
+  if (window === "next") return decision("no_time_saved");
   if (gain <= cost + 1e-9) return decision("insufficient_progress");
   return decision("earlier_score", true);
 }
@@ -325,7 +341,7 @@ export function compareEconomicTie(tied: Price[], prior: Price) {
 function contestedRisk(winner: Price, prior: Price, rows: readonly Price[]) {
   // The actual incumbent and all equally best holds retain their guard.
   let risk = compareRisk(winner, prior);
-  const holds = rows.filter((r) => r.hold);
+  const holds = rows.filter((r) => holdingWindow(winner, r));
   const bestHold = Math.max(...holds.map((r) => r.total));
   for (const held of holds) {
     if (!risk.allowed) break;

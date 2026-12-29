@@ -622,6 +622,16 @@ Für eine erhöhte Exposition gelten weiter die Grenzen des offenen
 Einbaus. Eine bereits mögliche Niederlage durch Zugriff sperrt diese
 Zusatzvariante auch dann, wenn der Einbau sie nicht weiter verschärft.
 
+Ein bestätigtes Entwicklungsprojekt darf auch bei gleichbleibender oder
+sinkender Punktexposition antreten. Es behält seinen tatsächlichen
+Schutzbefund. Hat die Corp mehrere geeignete Agenden, merkt sich der
+[Vergleich mit dem Halten](../../../packages/ai/src/simulation/corp-agenda-hq.ts)
+die Wertungsfrist je Kopie und Zugende. `holdingWindows` ordnet einer
+Einbauvariante nur die Vergleichsplätze zu, an denen genau ihre Karte
+im HQ bleibt. Eine im HQ verbleibende andere Agenda macht den Einbau
+sonst zu seiner eigenen Alternative. Die beste bewertete Karte des
+Zugendes zählt weiterhin nur einmal.
+
 Eine bereits vorliegende Engine-Auskunft `information_boundary` für
 den Basiszug einer verdeckten Karte spart die erneute Vorschau derselben
 Aktion. Das Angebot und die Einschätzung des Handmoduls bleiben sichtbar.
@@ -631,6 +641,17 @@ drei Schritte bis zum Zugende erreichen. Das gemeinsame Limit von 24
 Übergängen bleibt unverändert. Bei einem Entwicklungsangebot untersucht
 die Suche die für die Frist nötigen Marker vor freiwilligem Einkommen.
 Jeder Schritt braucht weiterhin eine aktuelle Freigabe des Wertungsplans.
+
+Bei ausgeschöpftem Budget kann ein Einstieg mehrere vollständig gemessene
+Zugenden besitzen. Maestro H vergleicht sie im selben Platz und übernimmt
+den besten belegten Weg samt Folgeaktionen. Gleichstand erhält den ersten
+Weg. Die Diagnose unterscheidet `first_measured_paths` für je einen Weg,
+`measured_paths` für mehrere erreichte Wege und `completed_search` für
+den Abschluss aller Suchzweige innerhalb der Suchregeln. Die beiden
+ersten Fälle bleiben Teilvergleiche. Besuchszahlen und offene Zweige
+stehen in `searchCoverage`. Unfertige Folgen erhalten keinen Endpreis.
+Ein zusätzlicher Weg hat keine eigene Stimme und verlängert die Suche
+nicht.
 
 Erst nach einem wirklich gewählten Einbau bindet der Wertungsplan den
 Mindestbedarf an Klicks für diesen Zug erneut. Bei fünf nötigen Markern

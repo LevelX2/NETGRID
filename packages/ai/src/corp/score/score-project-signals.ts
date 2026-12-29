@@ -903,7 +903,11 @@ export function scoreProjectForCandidate(
       input.playerView.opponent.agendaPoints + agendaPoints <
         input.playerView.agendaPointsToWin &&
       agendaWindowComparison?.knowledge === "known" &&
-      agendaWindowComparison.disposition === "increases_access_exposure" &&
+      // A certified development is a separate trial even if moving this
+      // agenda out of HQ leaves exposure unchanged or lowers it. An
+      // ordinary one-step comparison keeps its own admission rule.
+      (developmentTrial !== undefined ||
+        agendaWindowComparison.disposition === "increases_access_exposure") &&
       // Earlier proposals still need a quiet, fully observed access window.
       (input.playerView.own.clicks === 1 ||
         (!agendaWindowComparison.before.terminalAccessPossible &&

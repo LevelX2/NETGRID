@@ -600,7 +600,8 @@ export function preparePlanCompetition(
       const partial = !!independentActions && outlooks.some((o) => o.limited);
       if (partial) {
         const first = outlooks.map((o) => positionFirstAssessment(o) ?? o);
-        // Only a genuinely complete first measured endpoint can take part.
+        // Start each slot with its first measured path. Additional complete
+        // endpoints are attached to this same slot by completedSiblings.
         // An unknown first draw and exact unforecast allocation keep their
         // slots unpriced. No extra quote or budget is purchased here.
         outlooks = first;
@@ -672,7 +673,7 @@ export function preparePlanCompetition(
       const earlier =
         (earlierAgenda || (independentActions && contestedInstall)) &&
         v.own.clicks > 1
-          ? new Set<number>()
+          ? new Map<number, string>()
           : undefined;
       if (earlier) {
         for (const [k, offer] of offers.entries()) {
@@ -684,11 +685,11 @@ export function preparePlanCompetition(
             p.actionIds?.includes(entry.binding.action));
           if (!project) continue;
           const endpoint = windows!.get(offer.outlook!.after);
-          if (!endpoint?.complete ||
+          if (!project.agendaInstanceId || !endpoint?.complete ||
               !soleAgendaAtTarget(v.servers, endpoint.projectedView.servers,
                 project.agendaInstanceId, project.serverId))
             return { receipt: { basis: "turn", hidden, ...open("unbound_early_agenda") } };
-          earlier.add(index);
+          earlier.set(index, project.agendaInstanceId);
         }
       }
       const holding =
@@ -779,8 +780,15 @@ export function preparePlanCompetition(
           throw Error("corp_competition:unbound_transfer");
         const site = options[index]!.site;
         const end = options[index]!.outlook!.after;
-        const early = earlier?.has(index);
+        const early = earlier?.get(index);
         const exact = early ? schedule : undefined;
+        const clocks = early ? holding?.byAgenda.get(early) : undefined;
+        // The risk review sees only original slots and the clock for
+        // this copy. No agenda identifier enters the price receipt.
+        const holdingWindows = clocks && selected.flatMap((k, j) => {
+          const timing = clocks.get(offers[k]!.outlook!.after);
+          return timing ? [{ index: slots[j]!, window: timing }] : [];
+        });
         const window = move ? windows!.get(end) : undefined;
         // The transferred HQ card must itself be affordable and defended.
         // A more attractive agenda elsewhere cannot supply that receipt.
@@ -848,6 +856,7 @@ export function preparePlanCompetition(
                 ...(exact
                   ? {
                       contested: {
+                        ...(holdingWindows ? { holdingWindows } : {}),
                         next: exact.kind === "next",
                         funded: exact.kind !== "none",
                         theftWins:
@@ -896,6 +905,9 @@ export function preparePlanCompetition(
           basis: priced.origin ? "delta" : "turn",
           hidden,
           ...searchEvidence,
+          ...(partial && extra.length
+            ? { comparisonScope: "measured_paths" as const }
+            : {}),
           ...(priced.origin?.hold ? { originHold: priced.origin.hold } : {}),
           ...(priced.origin?.schedule
             ? { originSchedule: priced.origin.schedule }
