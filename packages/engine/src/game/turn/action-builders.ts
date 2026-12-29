@@ -436,3 +436,38 @@ export function makeActionId(
   }
   return parts.filter(Boolean).join(".");
 }
+
+/** State-free identity check for the ordinary own-grip Runner install offered
+ * again by the cost-support window. This checks identity, not legality. */
+export function runnerDirectInstallActionIdMatches(
+  action: LegalAction,
+): boolean {
+  const payload = action.payload;
+  return (
+    action.side === "runner" &&
+    action.type === "install_card" &&
+    action.timingPoint === "runner_action.main" &&
+    typeof action.source === "string" &&
+    action.source !== "basic_action" &&
+    action.source !== "game_rule" &&
+    payload?.cardId === action.source &&
+    payload.effectKind === "install_card" &&
+    payload.runnerCostPenaltySupportContinuation === true &&
+    Object.keys(payload).every(
+      (key) =>
+        key === "cardId" ||
+        key === "effectKind" ||
+        key === "runnerCostPenaltySupportContinuation" ||
+        key === "runnerCostPenaltySupportWindowId",
+    ) &&
+    action.targetRequirements.length === 0 &&
+    (action.choiceRequirements?.length ?? 0) === 0 &&
+    action.encounterSubroutineIds === undefined &&
+    action.encounterRemainingSubroutineIds === undefined &&
+    action.subroutineIndexes === undefined &&
+    action.payOrEndRunSubroutineIndexes === undefined &&
+    action.payOrTrashProgramSubroutineIndexes === undefined &&
+    action.actionId ===
+      makeActionId("install_card", "runner", payload, action.source)
+  );
+}

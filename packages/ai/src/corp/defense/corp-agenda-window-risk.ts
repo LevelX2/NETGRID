@@ -4,6 +4,10 @@ import {
   visibleRunnerPreparationIncomePerClick,
 } from "@netgrid/engine";
 import type { AiDecisionInput } from "@netgrid/shared";
+import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
+import { currentLegalActionsById } from "../../actions/current-legal-action";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import { corpServerProtectionClaims } from "./corp-server-protection-reserve";
 import {
   assessBestFundedCorpScoreProtection,
   type CorpBestFundedScoreProtectionInput,
@@ -111,6 +115,419 @@ export function assessCorpAgendaWindowRisk(
     ledger,
     vacantSite,
   );
+}
+
+/** Reprice an existing funded terminal reserve only when a current permanent
+ * root-ICE support rez proves the very same next Runner window still has zero
+ * access. The old cash-only claim cannot price its own change to ICE quotes. */
+export function corpPersistentRezTerminalReserveAfterAction(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
+  reservedScoreCredits: number,
+): number | undefined {
+  const view = input.playerView;
+  const cost = candidate.costProfile;
+  const actions = currentLegalActionsById(input);
+  const action = actions.get(candidate.actionId);
+  if (
+    input.side !== "corp" ||
+    view.activeSide !== "corp" ||
+    view.timingPoint !== "corp_action.main" ||
+    view.run ||
+    view.pendingChoice ||
+    view.own.clicks !== 0 ||
+    (view.own.installRezOnlyCredits ?? 0) !== 0 ||
+    (view.own.corpCreditGainDebt ?? 0) !== 0 ||
+    candidate.stateVersion !== view.stateVersion ||
+    candidate.actorSide !== "corp" ||
+    candidate.semanticActionType !== "corp_window.rez" ||
+    candidate.legalActionRef.actionId !== candidate.actionId ||
+    candidate.actionType !== "rez_card" ||
+    action?.type !== "rez_card" ||
+    action.payload?.rootRez !== true ||
+    action.payload.cardId !== action.source ||
+    candidate.sourceCardInstanceId !== action.source ||
+    cost.costKnownStatus !== "known" ||
+    cost.clickCost !== 0 ||
+    cost.paidBy !== "corp" ||
+    cost.additionalCosts.length !== 0 ||
+    !Number.isSafeInteger(cost.creditCost) ||
+    !cost.creditCost ||
+    cost.creditCost < 0 ||
+    view.own.credits < cost.creditCost ||
+    action.costs.length !== 1 ||
+    Object.keys(action.costs[0]!).length !== 1 ||
+    action.costs[0]!.credits !== cost.creditCost ||
+    !Number.isSafeInteger(reservedScoreCredits) ||
+    reservedScoreCredits < 0 ||
+    candidate.economyProjection?.kind !== "non_economy" ||
+    candidate.economyProjection.creditRestriction !== "general" ||
+    candidate.economyProjection.creditCost !== cost.creditCost ||
+    candidate.economyProjection.clickCost !== 0 ||
+    (candidate.economyProjection.grossLiquidCreditGain ?? 0) !== 0 ||
+    (candidate.economyProjection.netLiquidCreditGain ?? 0) > 0 ||
+    candidate.economyProjection.restrictedCreditPayout ||
+    action.targetRequirements.length !== 0 ||
+    (action.choiceRequirements?.length ?? 0) !== 0
+  )
+    return undefined;
+  const server = view.servers.find((s) => s.id === action.payload?.serverId);
+  const source = server?.root.find((c) => c.instanceId === action.source);
+  if (
+    !source?.known ||
+    source.rezzed ||
+    typeof source.definitionId !== "number" ||
+    source.definitionId !== candidate.sourceDefinitionId ||
+    (source.type !== "asset" && source.type !== "upgrade")
+  )
+    return undefined;
+  const spec = planningCardByDefinitionId(source.definitionId);
+  if (
+    !spec ||
+    spec.engine.variableRez ||
+    spec.engine.rezTargetBinding ||
+    spec.engine.lifecycle?.on_rez?.length ||
+    !spec.engine.modifiers?.some(
+      (m) =>
+        (m.kind === "ice_strength" || m.kind === "rez_cost") &&
+        m.activeWhile === "rezzed" &&
+        m.sourceZone === "corp_root",
+    )
+  )
+    return undefined;
+  const wait = [...actions.values()].find((a) => a.type === "end_turn");
+  if (
+    !wait ||
+    !wait.payload?.corpActionRiskProjectionJson ||
+    !action.payload.corpActionRiskProjectionJson
+  )
+    return undefined;
+  const waitQuote = readCorpActionRiskProjection(input, wait);
+  const rezQuote = readCorpActionRiskProjection(input, action);
+  if (
+    !waitQuote.complete ||
+    !waitQuote.runnerWindow.complete ||
+    !rezQuote.complete ||
+    !rezQuote.runnerWindow.complete
+  )
+    return undefined;
+  const next = rezQuote.projectedView;
+  const before = waitQuote.runnerWindow.projectedView;
+  const after = rezQuote.runnerWindow.projectedView;
+  const paidCredits = view.own.credits - cost.creditCost;
+  if (
+    next.activeSide !== "corp" ||
+    next.timingPoint !== view.timingPoint ||
+    next.turnSerial !== view.turnSerial ||
+    next.own.credits !== paidCredits ||
+    next.own.clicks !== 0 ||
+    before.own.credits !== view.own.credits ||
+    after.own.credits !== paidCredits ||
+    (next.own.installRezOnlyCredits ?? 0) !== 0 ||
+    (before.own.installRezOnlyCredits ?? 0) !== 0 ||
+    (after.own.installRezOnlyCredits ?? 0) !== 0 ||
+    (next.own.corpCreditGainDebt ?? 0) !== 0 ||
+    (before.own.corpCreditGainDebt ?? 0) !== 0 ||
+    (after.own.corpCreditGainDebt ?? 0) !== 0 ||
+    before.turnSerial !== (view.turnSerial ?? 0) + 1 ||
+    after.turnSerial !== before.turnSerial ||
+    before.activeSide !== "runner" ||
+    after.activeSide !== "runner" ||
+    [next, before, after].some((v) => v.pendingChoice || v.run) ||
+    before.timingPoint !== "runner_action.main" ||
+    after.timingPoint !== before.timingPoint ||
+    ![next, after].every((v) =>
+      v.servers.some(
+        (s) =>
+          s.id === server!.id &&
+          s.root.some(
+            (c) =>
+              c.instanceId === source.instanceId &&
+              c.known &&
+              c.rezzed === true &&
+              c.definitionId === source.definitionId,
+          ),
+      ),
+    )
+  )
+    return undefined;
+  const projectedInput = (projectedView: typeof before): AiDecisionInput => ({
+    ...input,
+    legalActions: [],
+    playerView: { ...projectedView, legalActions: [], publicEvents: [] },
+  });
+  const waitInput = projectedInput(before);
+  const rezInput = projectedInput(after);
+  const notes: AgendaRiskNotes = new WeakMap();
+  const waitRisk = assessCorpAgendaWindowRisk(
+    waitInput,
+    reservedScoreCredits,
+    undefined,
+    notes,
+  );
+  const rezRisk = assessCorpAgendaWindowRisk(
+    rezInput,
+    reservedScoreCredits,
+    undefined,
+    notes,
+  );
+  if (
+    waitRisk.knowledge === "unknown" &&
+    rezRisk.knowledge === "unknown" &&
+    waitRisk.reason === "joint_defense_and_score_budget_unfunded" &&
+    rezRisk.reason === waitRisk.reason
+  ) {
+    return repriceFundedTerminalClaimInTwoSourceBudget(
+      input,
+      waitInput,
+      rezInput,
+      reservedScoreCredits,
+      notes.get(waitRisk),
+      notes.get(rezRisk),
+    );
+  }
+  if (
+    waitRisk.knowledge !== "known" ||
+    rezRisk.knowledge !== "known" ||
+    waitRisk.maximumAccessiblePoints !== 0 ||
+    rezRisk.maximumAccessiblePoints !== 0 ||
+    waitRisk.conditionalPointExposure !== 0 ||
+    rezRisk.conditionalPointExposure !== 0 ||
+    waitRisk.terminalAccessPossible ||
+    rezRisk.terminalAccessPossible ||
+    waitRisk.runnerCredits !== rezRisk.runnerCredits ||
+    waitRisk.runnerClicks !== rezRisk.runnerClicks ||
+    waitRisk.servers.length !== rezRisk.servers.length ||
+    rezRisk.jointRezCredits + reservedScoreCredits > paidCredits ||
+    !waitRisk.servers.every(
+      (s) =>
+        s.accessProbability.numerator === 0 &&
+        rezRisk.servers.some(
+          (t) =>
+            t.serverId === s.serverId &&
+            t.maximumPoints === s.maximumPoints &&
+            t.conditionalExpectedPoints === s.conditionalExpectedPoints &&
+            t.accessProbability.numerator === 0,
+        ),
+    )
+  )
+    return undefined;
+  const prior = corpServerProtectionClaims(input, undefined, {
+    centralOnly: true,
+    availableCorpCredits: view.own.credits,
+    includeMaterialTax: false,
+    terminalOnly: true,
+  });
+  if (
+    prior.unknownServerIds.length ||
+    !prior.claims.length ||
+    !prior.claims.every(
+      (c) =>
+        c.terminal &&
+        waitRisk.servers.some((s) => s.serverId === c.serverId) &&
+        rezRisk.servers.some((s) => s.serverId === c.serverId),
+    )
+  )
+    return undefined;
+  return rezRisk.jointRezCredits + reservedScoreCredits;
+}
+
+/** An unfunded union is not a safe board. For the finite case of exactly one
+ * optional ICE on each of the only two relevant entry forts, preserve the
+ * original full terminal stop at its real new cost only if every affordable
+ * alternative is independently known and no worse in the same next window. */
+function repriceFundedTerminalClaimInTwoSourceBudget(
+  input: AiDecisionInput,
+  wait: AiDecisionInput,
+  after: AiDecisionInput,
+  reserve: number,
+  oldBudget: AgendaRiskObstacle | undefined,
+  newBudget: AgendaRiskObstacle | undefined,
+): number | undefined {
+  if (
+    oldBudget?.kind !== "joint_budget" ||
+    newBudget?.kind !== "joint_budget" ||
+    oldBudget.reserve !== reserve ||
+    newBudget.reserve !== reserve ||
+    oldBudget.available !== wait.playerView.own.credits ||
+    newBudget.available !== after.playerView.own.credits ||
+    oldBudget.items.length !== 2 ||
+    newBudget.items.length !== 2 ||
+    newBudget.shortfall >= oldBudget.shortfall ||
+    newBudget.shortfall <= 0
+  )
+    return undefined;
+  const oldEntries = agendaAccessEntries(wait).entries;
+  const newEntries = agendaAccessEntries(after).entries;
+  if (oldEntries?.length !== 2 || newEntries?.length !== 2) return undefined;
+  const paired = (["hq", "rd"] as const).map((fort) => {
+    const oldEntry = oldEntries.find((e) => e.server.id === fort);
+    const newEntry = newEntries.find((e) => e.server.id === fort);
+    if (
+      !oldEntry ||
+      !newEntry ||
+      oldEntry.routes.length !== 1 ||
+      newEntry.routes.length !== 1
+    )
+      return;
+    const [a] = oldEntry.routes,
+      [b] = newEntry.routes;
+    if (
+      !a ||
+      !b ||
+      a.entry !== fort ||
+      b.entry !== fort ||
+      a.access !== fort ||
+      b.access !== fort ||
+      a.clicks !== 1 ||
+      b.clicks !== 1 ||
+      a.overload ||
+      b.overload ||
+      a.count !== b.count ||
+      a.exposure.maximumPoints !== b.exposure.maximumPoints ||
+      a.exposure.expectedPoints !== b.exposure.expectedPoints
+    )
+      return;
+    const oldIce = oldEntry.server.ice.filter((c) => !c.rezzed);
+    const newIce = newEntry.server.ice.filter((c) => !c.rezzed);
+    if (
+      oldIce.length !== 1 ||
+      newIce.length !== 1 ||
+      !oldIce[0]?.known ||
+      !newIce[0]?.known ||
+      oldIce[0].instanceId !== newIce[0].instanceId ||
+      oldIce[0].definitionId !== newIce[0].definitionId
+    )
+      return;
+    const source = oldIce[0].instanceId;
+    const oldItem = oldBudget.items.find(
+      (i) => i.server === fort && i.source === source,
+    );
+    const newItem = newBudget.items.find(
+      (i) => i.server === fort && i.source === source,
+    );
+    if (
+      !oldItem ||
+      !newItem ||
+      newItem.credits > oldItem.credits ||
+      oldItem.credits + reserve > oldBudget.available ||
+      newItem.credits + reserve > newBudget.available
+    )
+      return;
+    const [oldQuote, newQuote] = [
+      oldIce[0].effectiveRezCostQuote,
+      newIce[0].effectiveRezCostQuote,
+    ];
+    const bound = (q: typeof oldQuote, version: number, credits: number) =>
+      q?.complete === true &&
+      q.costKind === "fixed" &&
+      q.context === "installed" &&
+      q.cardId === source &&
+      q.targetServerId === fort &&
+      q.projectedServerId === fort &&
+      q.expiresAtStateVersion === version &&
+      q.mandatoryAdditionalCosts.agendaPoints === 0 &&
+      q.finalCredits === credits;
+    if (
+      !bound(oldQuote, wait.playerView.stateVersion, oldItem.credits) ||
+      !bound(newQuote, after.playerView.stateVersion, newItem.credits)
+    )
+      return;
+    return {
+      fort,
+      source,
+      oldCredits: oldItem.credits,
+      newCredits: newItem.credits,
+    };
+  });
+  const [hq, rd] = paired;
+  if (
+    !hq ||
+    !rd ||
+    hq.source === rd.source ||
+    hq.oldCredits + rd.oldCredits !== oldBudget.rez ||
+    hq.newCredits + rd.newCredits !== newBudget.rez ||
+    oldBudget.rez + reserve <= oldBudget.available ||
+    newBudget.rez + reserve <= newBudget.available
+  )
+    return undefined;
+  const claim = (i: AiDecisionInput) => {
+    const claims = corpServerProtectionClaims(i, undefined, {
+      centralOnly: true,
+      availableCorpCredits: i.playerView.own.credits,
+      includeMaterialTax: false,
+      terminalOnly: true,
+    });
+    if (claims.unknownServerIds.length || claims.claims.length !== 1) return;
+    const c = claims.claims[0]!;
+    if (!c.terminal || c.effect || c.encounterPayment || c.iceIds.length !== 1)
+      return;
+    return c;
+  };
+  const prior = claim(input),
+    oldClaim = claim(wait),
+    nextClaim = claim(after);
+  if (!prior || !oldClaim || !nextClaim) return undefined;
+  const retained = [hq, rd].find(
+    (x) => x.fort === prior.serverId && x.source === prior.iceIds[0],
+  );
+  if (
+    !retained ||
+    prior.credits !== retained.oldCredits ||
+    ![oldClaim, nextClaim].every(
+      (c) =>
+        c.serverId === retained.fort &&
+        c.iceIds[0] === retained.source &&
+        c.expectedPoints === prior.expectedPoints,
+    ) ||
+    oldClaim.credits !== retained.oldCredits ||
+    nextClaim.credits !== retained.newCredits
+  )
+    return undefined;
+  for (const option of [undefined, hq, rd]) {
+    const ids = new Set(option ? [option.source] : []);
+    const a = assessCorpAgendaWindowRisk(wait, reserve, ids);
+    const b = assessCorpAgendaWindowRisk(after, reserve, ids);
+    if (
+      a.knowledge !== "known" ||
+      b.knowledge !== "known" ||
+      a.runnerClicks !== b.runnerClicks ||
+      a.runnerCredits !== b.runnerCredits ||
+      a.maximumAccessiblePoints < b.maximumAccessiblePoints ||
+      a.conditionalPointExposure < b.conditionalPointExposure ||
+      (!a.terminalAccessPossible && b.terminalAccessPossible) ||
+      a.jointRezCredits !== (option?.oldCredits ?? 0) ||
+      b.jointRezCredits !== (option?.newCredits ?? 0) ||
+      a.uncertainties.length !== b.uncertainties.length ||
+      !a.uncertainties.every((u) => b.uncertainties.includes(u)) ||
+      a.servers.length !== 2 ||
+      b.servers.length !== 2 ||
+      !a.servers.every((s) => {
+        const t = b.servers.find((x) => x.serverId === s.serverId);
+        const change =
+          t &&
+          compareExactProbabilities(t.accessProbability, s.accessProbability);
+        return (
+          t &&
+          t.maximumPoints === s.maximumPoints &&
+          t.conditionalExpectedPoints === s.conditionalExpectedPoints &&
+          (change === -1 || change === 0)
+        );
+      })
+    )
+      return undefined;
+    if (
+      option === retained &&
+      ![a, b].every((r) =>
+        r.servers.some(
+          (s) =>
+            s.serverId === retained.fort && s.accessProbability.numerator === 0,
+        ),
+      )
+    )
+      return undefined;
+  }
+  return retained.newCredits + reserve;
 }
 
 // Sensitivity at the SAME observed board. The Runner saves repeatable income

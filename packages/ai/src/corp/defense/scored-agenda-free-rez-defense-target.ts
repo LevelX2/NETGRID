@@ -7,10 +7,12 @@ import {
 } from "@netgrid/shared";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
+import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { requireVisibleAgendaPoints } from "../../runtime/visible-agenda-facts";
 import { isFiniteNonNegativeInteger } from "../../runtime/exact-action-cost-facts";
 import { assessCorpScoreProtection } from "../../runtime/corp-score-protection-assessment";
 import {
+  hasBoundScoredFreeRezUnquotedStackInstallLoss,
   readCorpCentralAgendaExposure,
   readCorpCentralDefenseAgendaLoss,
 } from "./corp-central-defense-facts-adapter";
@@ -157,6 +159,15 @@ export function corpScoredAgendaFreeRezDefenseTarget(
   // Equal-server candidates share one allocation need. Comparing only their
   // savings does not require an invented HQ/R&D exposure projection.
   const serverIds = [...new Set(targets.map((target) => target.serverId))];
+  if (serverIds.length > 1) {
+    const invariantTarget = scoredFreeRezInvariantTarget(
+      input,
+      sourceAgendaId,
+      targets,
+      serverIds,
+    );
+    if (invariantTarget) return invariantTarget;
+  }
   const needs =
     serverIds.length > 1
       ? currentScoredAgendaServerDefenseNeeds(input, sourceAgendaId, serverIds)
@@ -172,6 +183,89 @@ export function corpScoredAgendaFreeRezDefenseTarget(
       right.rezCredits - left.rezCredits ||
       left.card.instanceId.localeCompare(right.card.instanceId),
   )[0];
+}
+
+type FreeRezTarget = Readonly<{
+  card: VisibleCard;
+  selectedVariantId: string;
+  rezCredits: number;
+  serverId: Exclude<ServerId, "new_remote">;
+}>;
+
+/** A single unquoted loss cannot change the primary/secondary ordering when
+ * every competitor is exactly zero and saves strictly fewer credits. Do not
+ * ascribe either zero or a guessed positive loss to the uncertain fort. */
+function scoredFreeRezInvariantTarget(
+  input: AiDecisionInput,
+  sourceAgendaId: string,
+  targets: readonly FreeRezTarget[],
+  serverIds: readonly string[],
+): FreeRezTarget | undefined {
+  const unknown = serverIds.filter(
+    (id) =>
+      (id === "hq" || id === "rd") &&
+      readCorpCentralDefenseAgendaLoss(input, id) === undefined &&
+      hasBoundScoredFreeRezUnquotedStackInstallLoss(input, id),
+  );
+  if (unknown.length !== 1) return undefined;
+  // Only fully enumerated ordinary fixed, unmodified native no-cost targets
+  // enter the dominance proof. Existing exact selection handles other cases.
+  const unrezzed = input.playerView.servers.flatMap((server) =>
+    server.ice.filter((card) => card.rezzed !== true),
+  );
+  if (
+    !input.legalActions.some(
+      (action) =>
+        actionMatchesCurrentDecision(input, action) &&
+        action.type === "score_agenda" &&
+        action.source === sourceAgendaId &&
+        action.payload?.cardId === sourceAgendaId,
+    ) ||
+    unrezzed.length !== targets.length ||
+    new Set(unrezzed.map((card) => card.instanceId)).size !== unrezzed.length ||
+    targets.some(({ card, selectedVariantId }) => {
+      const quote = card.effectiveRezCostQuote;
+      return (
+        card.owner !== "corp" ||
+        card.controller !== "corp" ||
+        card.temporaryTurnRezLocked === true ||
+        (card.counters?.bug ?? 0) !== 0 ||
+        selectedVariantId !== "fixed" ||
+        quote?.complete !== true ||
+        quote.costKind !== "fixed" ||
+        quote.mandatoryAdditionalCosts.agendaPoints !== 0 ||
+        (quote.reductionSourceDefinitionIds?.length ?? 0) !== 0 ||
+        (quote.increaseSourceDefinitionIds?.length ?? 0) !== 0 ||
+        quote.baseCredits !== card.rezCost ||
+        quote.finalCredits !== quote.baseCredits
+      );
+    })
+  )
+    return undefined;
+  const [unquotedFort] = unknown;
+  const otherForts = serverIds.filter((id) => id !== unquotedFort);
+  const otherNeeds = currentScoredAgendaServerDefenseNeeds(
+    input,
+    sourceAgendaId,
+    otherForts,
+  );
+  if (otherForts.some((id) => otherNeeds.get(id)?.numerator !== 0))
+    return undefined;
+  const candidate = targets
+    .filter((target) => target.serverId === unquotedFort)
+    .sort(
+      (left, right) =>
+        right.rezCredits - left.rezCredits ||
+        left.card.instanceId.localeCompare(right.card.instanceId),
+    )[0];
+  return candidate &&
+    targets.every(
+      (target) =>
+        target.serverId === unquotedFort ||
+        target.rezCredits < candidate.rezCredits,
+    )
+    ? candidate
+    : undefined;
 }
 
 function corpScoredAgendaFreeRezVariantId(

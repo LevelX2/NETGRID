@@ -2869,6 +2869,13 @@ Installiertes festpreisiges ICE übernimmt für die finanzierte Schutzrechnung
 das vollständige `effectivePostRezRunQuote`-Paket einschließlich bedingter
 Breaker-Stärke. Quelle, Definition, Fort und aktuelle StateVersion müssen
 zusammenpassen. Fehlende oder veraltete Pakete bleiben ausdrücklich unbekannt.
+Bei der mehrschichtigen Zugriffspfadbewertung bleibt das ursprünglich
+beobachtete Runner-Rig die Bindungsreferenz der Engine-Stärkequote. Der
+projizierte Zweig enthält dagegen nur nach tatsächlich modelliertem
+Verbrauch, Rückkehr zur Hand oder Wartung noch nutzbare Quellen und
+Empfänger. Ein entfernter Receiver wird gegen die ursprüngliche Bindung
+validiert, erhält im Zweig weder Stärke noch einen weiteren Break. Ein
+wirklich fehlender Receiver in der beobachteten Bindung bleibt ein Fehler.
 Die Ziehdichte für noch nicht gezogene hypothetische ICE besitzt keine solche
 zielgebundene Quote; bei bedingter Breaker-Stärke meldet sie
 `hypothetical_conditional_strength_quote_unavailable` statt einen Nullbonus
@@ -2911,6 +2918,38 @@ keine Reserve. Die Keeper-Regression in
 `meta-474-terminal-partial-defense-reserve.test.ts` prüft tatsächliche
 ICE-Mitgliedschaft, Ablehnen, Bewegung, vier Credits Rez und die verbleibende
 Corp-Kasse sowie die Gegenfälle an der Finanzierungsgrenze.
+
+Bei einem optionalen aktuellen Rez einer dauerhaften Root-ICE-Unterstützung
+kann die bisherige finanzierte Terminalreserve durch den wirklichen Effekt
+entbehrlich werden. Die Ressourcenprüfung des Defense-Heads darf dann ihren
+alten zentralen Fehlbetrag nur neu bepreisen, wenn die gebundenen nativen
+Warte- und Rez-Projektionen desselben nächsten Runner-Fensters beide den
+vollständigen gleichen Zugriffsumfang, null Punktzugriff und die tatsächlich
+finanzierte gemeinsame Rez-Reserve belegen. Die aktuelle Score- und sonstige
+Pflichtreserve bleibt unabhängig erhalten. Fehlende, unvollständige oder
+schlechtere Projektionen und nicht gebundene Quellen behalten die alte
+Reserveprüfung; ein leeres Claim-Array allein beweist keine Entlastung.
+`structured-support-terminal-reserve.native.test.ts` belegt den tatsächlich
+gewählten Rez, den veränderten Wall-Schutz, die native Zahlung und den
+Gegenfall mit ausreichendem sichtbarem Runner-Budget.
+
+Ein zusätzlich enger Repricing-Fall betrifft die weiterhin nicht vollständig
+finanzierte gemeinsame Rezmenge: Der tatsächliche native Rez darf eine schon
+finanzierte einzelne terminale Vollstopp-Reserve günstiger machen, wenn der
+vollständige relevante optionale ICE-Raum genau zwei direkte Zentralforts
+mit je einem physisch gebundenen Festpreis-ICE umfasst. Die echte gemeinsame
+Finanzierungslücke muss nach der Aktion kleiner bleiben, und jedes der drei
+tatsächlich finanzierbaren Rez-Portfolios (kein ICE, jeweils ein ICE) muss
+nach demselben vorhandenen Whole-window-Dienst bekannt, vollständig und in
+seiner Zugriffswirkung nicht schlechter sein. Der ursprüngliche vollständige
+Stopp muss auf demselben Fort/ICE erhalten und bezahlt bleiben. Der nicht
+finanzierbare gemeinsame Gesamtfall bleibt ausdrücklich unbekannt; es wird
+nur die konkrete fortbestehende Reserve neu bepreist, nicht globaler Schutz
+behauptet. Weitere optionale ICE, andere oder unbekannte Bindungen, schlechtere
+Zugriffswirkung und unabhängige Reserven verhindern die Ausnahme.
+`structured-support-joint-budget.native.test.ts` belegt den tatsächlich
+vergünstigten nativen Rez, den weiterhin unfundierten Gesamtfall und die
+Grenzen der Einzelfort-Reserve.
 
 Die Einschränkung auf den aktuellen Runabschnitt gilt für dessen angegriffenes
 Fort. Installierte ICE auf anderen Forts behalten dieselbe native, bedingte
@@ -4557,6 +4596,18 @@ identische, vollständig bekannte Zugriffschancen ergeben einen exakten Wert.
 Es wird weder ein tatsächlicher Wurf angenommen noch ein Restbudget aus
 einem der Zweige übernommen. Abweichende oder unvollständige Zweige bleiben
 unbekannt; die exakte Zielbindung und das Fail-closed-Verhalten bleiben bestehen.
+Eine eng begrenzte Gratis-Rez-Ausnahme beweist ausschließlich die unveränderte
+Rangfolge, nicht die unbekannte Zugriffswahrscheinlichkeit: Bei genau einem
+Zentrum mit aktuell gebundener positiver Agendaexposition und ausdrücklich
+unquotierter öffentlicher Stack-Installation im Run darf sein fester,
+kostenunveränderter Rez-Kandidat gewählt werden, wenn jeder andere vollständig
+erfasste Zielserver exakt null erwarteten Agenda-Verlust hat und alle anderen
+Zielserver strikt weniger echte Credits ersparen. Auch bei einem unbekannten
+wahren Verlust von null gewinnt so derselbe Kandidat im zweiten Vergleich.
+Keine Wahrscheinlichkeit oder Sicherheit wird angenommen; fehlende Quote,
+Bestands- oder Zielbindung, unbekannte weitere oder positive Rivalen, gleiche
+oder höhere Rival-Ersparnis, Rez-Sperren und Zusatzkosten bleiben fail-closed.
+Andere Nutzer der strikten Defense-Bedarfsbewertung bleiben unverändert.
 Eigene übrige
 Agenden und der öffentliche Runnerpfad liefern den Remote-/Archivesbedarf.
 Die gerade gescorete Agenda zählt nicht mehr als zu schützende Rootkarte.
@@ -7234,6 +7285,16 @@ belegen keine sichere Ablehnung. Andere produktive Owner behalten die
 Action. Die native Agenda-Safekeeping-Regression variiert das Budget am
 weiterhin legalen Rez und prüft tatsächliche Zahlung beziehungsweise
 Zugabschluss ohne vorzeitiges Verfallen normaler Klicks.
+
+Dasselbe gilt für eine gewöhnliche, unabhängig bezahlte Root-Rez-
+Vorbereitung in einem Remote bei null Klicks und ohne unmittelbare
+Rez-Wirkung, wenn die gemeinsame zentrale Schutzrechnung eine bereits
+finanzierte terminale Schutzposition durch den exakten nativen Creditpreis
+unterfinanziert. Die Disposition verwendet den tatsächlichen zentralen
+Schutzbefund statt einer erfundenen Agenda-Reserve. Keine Umdeutung eines
+kostenlosen Rez, einer besonderen Rez-Wirkung, gebundenen Finanzierung
+oder eines unabhängig weiterhin produktiven Owners. Der reguläre
+Turn-Completion-Owner prüft anschließend unverändert den Zugabschluss.
 
 Ein angebotener Encounter-Tausch von ICE aus R&D darf keinen für dieselbe
 Action-ID, dasselbe Fort und dasselbe Rez-Fenster ausdrücklich

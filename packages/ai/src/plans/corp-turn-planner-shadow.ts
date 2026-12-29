@@ -45,6 +45,7 @@ import {
 } from "../corp/defense/corp-action-risk-projection";
 import {
   assessCorpAgendaWindowRisk,
+  corpPersistentRezTerminalReserveAfterAction,
   type CorpAgendaWindowRisk,
 } from "../corp/defense/corp-agenda-window-risk";
 import { scoreAgendaWindowRiskCost } from "../corp/score/score-route-risk";
@@ -2945,7 +2946,15 @@ function creditObligationAfterHead(
             ? { paidIceInstanceId: candidate.sourceCardInstanceId } : {}),
         },
       );
-      if (loss) protection = Math.max(protection ?? 0, own.credits + delta + loss.gap);
+      if (loss) {
+        const repriced = head.moduleId === "corp.defend_servers" &&
+          domain?.defenseNeeds.some(signal => signal.kind === "generic" &&
+            signal.phase === "rez_response" && signal.rezWindowVerdict === "productive" &&
+            signal.actionIds?.includes(candidate.actionId))
+          ? corpPersistentRezTerminalReserveAfterAction(input, candidate, protection ?? 0)
+          : undefined;
+        protection = Math.max(protection ?? 0, repriced ?? own.credits + delta + loss.gap);
+      }
     }
   }
   if (due === undefined) return protection === undefined ? undefined : { minimum: protection };

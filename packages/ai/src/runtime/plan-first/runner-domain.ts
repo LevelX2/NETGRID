@@ -113,7 +113,9 @@ import {
   currentBoundRunnerCoveragePaymentDraw,
   currentBoundRunnerDefensePaymentHandBuffer,
   currentBoundRunnerCoveragePaymentSearch,
+  currentBoundRunnerCentralCoveragePaymentSearch,
   currentBoundRunnerCoveragePaymentInstall,
+  currentBoundRunnerSelfCoveragePaymentInstallGap,
   currentBoundRunnerCoveragePaymentPreparation,
   currentBoundRunnerCentralPaymentInstall,
   reconcileBoundCentralPaymentPressure,
@@ -197,15 +199,36 @@ export function discoverRunnerCoverageForFrame(
       runnerExactFundingRouteContract,
     },
   );
-  const paymentCoverage = runnerRemoteCoveragePaymentNeed(
+  const centralPayment = currentBoundRunnerCentralCoveragePaymentSearch(
     input,
     previous,
-  )?.coverageGap;
+  );
+  const paymentCoverage =
+    centralPayment?.coverageGap ??
+    runnerRemoteCoveragePaymentNeed(input, previous)?.coverageGap;
   return paymentCoverage
     ? [
-        ...discoveredCoverageGaps.filter(
-          (gap) => gap.gapId !== paymentCoverage.gapId,
-        ),
+        ...discoveredCoverageGaps
+          .filter((gap) => gap.gapId !== paymentCoverage.gapId)
+          .map((gap) => {
+            // Remove only the already bound search from independent rediscovery;
+            // unrelated gaps and their other current actions remain available.
+            if (!centralPayment) return gap;
+            const unbound = (id: string) =>
+              !paymentCoverage.directSearchActionIds.includes(id);
+            return {
+              ...gap,
+              directSearchActionIds: gap.directSearchActionIds.filter(unbound),
+              ...(gap.directSearchChoiceBindings
+                ? {
+                    directSearchChoiceBindings:
+                      gap.directSearchChoiceBindings.filter((binding) =>
+                        unbound(binding.actionId),
+                      ),
+                  }
+                : {}),
+            };
+          }),
         paymentCoverage,
       ]
     : discoveredCoverageGaps;
@@ -439,11 +462,22 @@ export function prepareRunnerDomain(
         activeRunRoot,
         recurringEconomyRunDeferralEvidenceCode,
       });
+      const payment = currentBoundRunnerCentralCoveragePaymentSearch(
+        input,
+        previous,
+      );
       return bindRunnerCentralSelfTagProtection({
         input,
         candidates,
         runTargets,
-        centralPressure: baseCentralPressure,
+        centralPressure: payment
+          ? [
+              ...baseCentralPressure.filter(
+                (signal) => signal.pressureId !== payment.signal.pressureId,
+              ),
+              payment.signal,
+            ]
+          : baseCentralPressure,
         defense: baseDefense,
       });
     }
@@ -764,7 +798,8 @@ export function prepareRunnerDomain(
       const pendingCoverageAcquisition =
         currentBoundRunnerCoveragePaymentPreparation(input, previous) ??
         currentBoundRunnerCoveragePaymentDraw(input, previous) ??
-        currentBoundRunnerCoveragePaymentSearch(input, previous);
+        currentBoundRunnerCoveragePaymentSearch(input, previous) ??
+        currentBoundRunnerSelfCoveragePaymentInstallGap(input, previous);
       const fundedCoverageGaps = pendingCoverageAcquisition
         ? [
             ...coverageBankSupport.coverageGaps.filter(
