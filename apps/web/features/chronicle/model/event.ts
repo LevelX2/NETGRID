@@ -1,3 +1,5 @@
+import { publicCardTitle } from "../../cards/public-card-presentation";
+import { readRunRewind, runRewindPresentationMissing } from "./chronicle-run-rewind";
 import { hasCreditDecision, hasChoiceSummary, ownOutcomes, type ChoiceEvent } from "./resolved-choices";
 import { isAccessInstalledTrashPayload } from "./chronicle-access-trash";
 import { accessRigItem } from "./access-rig-trash";
@@ -48,6 +50,16 @@ export function formatChronicleEvent(
       groupLabel: t("category.system"),
     };
   }
+  const rewind = readRunRewind(event);
+  if (rewind === "invalid" || (rewind && runRewindPresentationMissing(rewind, id => publicCardTitle(id, context.cardPresentationsById)))) {
+    const t = context.translate ?? germanChronicleTranslate;
+    return {
+      id: String(event.eventId), category: "system", importance: "important",
+      visibility: "redacted", diagnostic: "rewind-receipt-invalid",
+      hasProjectedOutcome: true, title: t("details.rewindReceiptInvalid"),
+      chips: [], cardDetailLines: [], groupLabel: t("category.system"),
+    };
+  }
   const action = event.publicPayload.actionType ?? event.type;
   const rig = accessRigItem(event, context.cardPresentationsById, context.translate, context.runGroupServerId);
   if (rig) return action === "resolve_choice" ? { ...rig, hasProjectedOutcome: true } : rig;
@@ -55,7 +67,7 @@ export function formatChronicleEvent(
   if (hardware) return action === "resolve_choice" ? { ...hardware, hasProjectedOutcome: true } : hardware;
   const opening = context.translate ? undefined : cardRunOpening(event);
   if (
-    context.translate || action === "resolve_choice" ||
+    context.translate || readRunRewind(event) !== undefined || action === "resolve_choice" ||
     (Array.isArray(event.publicPayload.chronicleParts) && event.publicPayload.chronicleParts.some(part => part?.receipt?.kind === "drawInstall" || part?.receipt?.kind === "completionDraw")) ||
     event.publicPayload.drawTaxDecision !== undefined || hasCreditDecision(event) || hasChoiceSummary(event) ||
     action === "draw_card" || action === "mandatory_draw" || action === "repair_card" ||

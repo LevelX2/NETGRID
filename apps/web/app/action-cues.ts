@@ -1,3 +1,4 @@
+import { readRunRewind } from "../features/chronicle/model/chronicle-run-rewind";
 import { publicAccessConsequence } from "../features/chronicle/model/effect-outcomes";
 import { runStartDecision } from "../features/chronicle/model/run-start-movement";
 import { isEventFollowup, eventFollowups } from "../features/chronicle/model/event-followups";
@@ -231,7 +232,9 @@ function cueAction(input: CueDerivationInput, event: PublicGameEvent, item = for
   if (item.diagnostic) return { item, emptyChoice: false, sound: undefined, soundCount: 0 };
   const p = event.publicPayload;
   const type = stringValue(p.actionType) ?? event.type;
-  const sound = actionSoundForActionType(type, item.visibility, p, event.stateVersionAfter);
+  const rewind = readRunRewind(event);
+  const sound = rewind && (rewind === "invalid" || rewind.stage !== "resolved" || rewind.outcome !== "jack_out")
+    ? undefined : actionSoundForActionType(type, item.visibility, p, event.stateVersionAfter);
   const emptyChoice = item.hasProjectedOutcome === false &&
     shouldSuppressChronicleEventItem(event, undefined, item.hasProjectedOutcome);
   const soundCount = sound === "draw" ? basicDrawSoundCount(p) : 1;
@@ -287,7 +290,7 @@ function collectActionCues(
         )
       : undefined;
     const automaticDeflection = deflection !== undefined && actionType === "continue_run";
-    const forcedPublicEffectCue = isForcedPublicEffectCue(actionType, payload) || automaticDeflection;
+    const forcedPublicEffectCue = isForcedPublicEffectCue(event, actionType, payload) || automaticDeflection;
     const action = cueAction(input, event, deflection
       ? deflectionItem(event, deflection, input.viewerSide, input.contextByEventId?.[event.eventId]?.cardPresentationsById, input.translate)
       : undefined);
@@ -357,7 +360,8 @@ function collectActionCues(
     const visibility = item.visibility;
     // A redirect or another run-start decision can also enter a new ICE.
     // Highlight the public fort, never a current copy of either card.
-    const decision = payload.traceHardware ?? runStartDecision(payload);
+    const rewind = readRunRewind(event);
+    const decision = rewind && rewind !== "invalid" ? rewind : payload.traceHardware ?? runStartDecision(payload);
     const runServer = decision ? decision.serverId :
       payload.deflectedRun === true ? payload.selectedServerId : payload.serverId;
     const highlight = deflection || decision
@@ -1256,15 +1260,13 @@ function basicDrawSoundCount(p: PublicEventPayload): number {
 }
 
 function isForcedPublicEffectCue(
+  event: PublicGameEvent,
   actionType: string,
   payload: Record<string, unknown>,
 ): boolean {
-  return (
-    actionType === "continue_run" &&
-    (payloadHasAbility(payload, "rio_de_janeiro_passed_ice") ||
-      typeof payload.vacuumLinkDieRoll === "number" ||
-      typeof payload.rezzedIceRewindDieRoll === "number")
-  );
+  const rewind = readRunRewind(event);
+  return rewind !== undefined && rewind !== "invalid" ||
+    actionType === "continue_run" && payloadHasAbility(payload, "rio_de_janeiro_passed_ice");
 }
 
 function tagPresentation(amount: number) {

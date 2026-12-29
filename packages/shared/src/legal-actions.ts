@@ -135,6 +135,8 @@ export function actionAmountParameterKey(
 }
 
 export type LegalAction = EncounterActionTargets & {
+  /** Native result only; never supplied by a player. */
+  rezzedIceRewind?: import("./run-state").RezzedIceRewindReceipt;
   /** Engine-declared scalar execution selectors, bound to equal current payload
    * values. Quotes and presentation/provenance metadata do not belong here. */
   executionParameters?: Record<string, string | number | boolean>;

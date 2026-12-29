@@ -30,6 +30,7 @@ import {
 const TEST_CARD_PRESENTATIONS = {
   115: { title: "Doppelganger Antibody" },
   433: { title: "Asp", type: "ice" },
+  487: { title: "Vacuum Link", type: "ice" },
   525: { title: "City Surveillance" },
   588: { title: "Simple Agenda", type: "agenda" },
   589: { title: "Simple Barrier ICE", type: "ice" },
@@ -587,48 +588,25 @@ describe("deriveOpponentActionCues", () => {
   });
 
   it("keeps Vacuum Link die roll cues visible for both players", () => {
+    // Synthetic native-shaped opening; no completed rewind is claimed here.
     const vacuumEvent = event(116, "continue_run", {
-      actor: "runner",
-      serverLabel: "HQ",
-      rezzedIceRewindDieRoll: 3,
-      rezzedIceRewindApplied: true,
-      rezzedIceRewindRezzedIceBack: 3,
-      rezzedIceRewindTargetIceIndex: 1,
+      actor: "runner", rezzedIceRewind: {
+        runId: 1, serverId: "hq", sourceDefinitionId: 487,
+        sourcePosition: { kind: "installed", iceIndex: 0 },
+        stage: "choice_opened", die: 3, choiceId: "card_implementation.vacuum_link_rewind:1:2",
+        choiceStateVersion: 2, target: { kind: "installed", iceIndex: 1 },
+      },
     });
-
-    const runnerCues = deriveOpponentActionCues({
-      viewerSide: "runner",
-      playerView: view("runner"),
-      events: [vacuumEvent],
-    });
-    const corpCues = deriveOpponentActionCues({
-      viewerSide: "corp",
-      playerView: view("corp"),
-      events: [vacuumEvent],
-    });
-
-    expect(runnerCues).toHaveLength(1);
-    expect(corpCues).toHaveLength(1);
-    expect(runnerCues[0]?.source).toBe("system");
-    expect(runnerCues[0]?.actorLabel).toBe("Spiel");
-    expect(runnerCues[0]?.title).toBe(
-      "Du hast Vacuum Link ausgelöst und eine 3 gewürfelt: 3 gerezzte ICE zurück, sonst zum ersten ICE; Runner darf den Run abbrechen.",
-    );
-    expect(runnerCues[0]?.description).toBe(
-      "Wurf 3: Runner wird um 3 gerezzte ICE zurückgesetzt oder darf den Run abbrechen; wenn nicht so viele ICE vorhanden sind, geht es zum ersten ICE. Ziel ist ICE 2.",
-    );
-    expect(runnerCues[0]?.cardDefinitionId).toBe(487);
-    expect(runnerCues[0]?.cardTitle).toBe("Vacuum Link");
-    expect(runnerCues[0]?.highlight).toEqual({
-      kind: "run",
-      serverLabel: "HQ",
-    });
-    expect(runnerCues[0]?.sound).toBeUndefined();
-    expect(corpCues[0]?.title).toBe(
-      "Der Runner hat Vacuum Link ausgelöst und eine 3 gewürfelt: 3 gerezzte ICE zurück, sonst zum ersten ICE; Runner darf den Run abbrechen.",
-    );
-    expect(cueHasHiddenLeak(runnerCues[0]!)).toBe(false);
-    expect(cueHasHiddenLeak(corpCues[0]!)).toBe(false);
+    for (const viewerSide of ["runner", "corp"] as const) {
+      const cues = deriveOpponentActionCues({ viewerSide, playerView: view(viewerSide), events: [vacuumEvent] });
+      expect(cues).toHaveLength(1);
+      expect(cues[0]?.source).toBe("system");
+      expect(cues[0]?.title).toContain("Wurf 3; Entscheidung offen");
+      expect(cues[0]?.cardDefinitionId).toBe(487);
+      expect(cues[0]?.highlight).toMatchObject({kind: "run", serverId: "hq"});
+      expect(cues[0]?.sound).toBeUndefined();
+      expect(cueHasHiddenLeak(cues[0]!)).toBe(false);
+    }
   });
 
   it.each([

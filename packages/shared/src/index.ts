@@ -1,3 +1,4 @@
+export type { RezzedIceRewindBinding, RezzedIceRewindChoiceReceipt, RezzedIceRewindReceipt } from "./run-state";
 export {
   ACCESSED_AGENDA_PROGRAM_INSTALL_ACTION_ID,
   parseAccessProgramInstallRoute,

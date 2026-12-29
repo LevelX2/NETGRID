@@ -64,6 +64,24 @@ Neue querschnittliche Semantik darf aber nicht als paralleler, anders benannter
 Vertrag ergänzt werden. Für Ability-Identität, Mengen, Ziele, Sichtbarkeit und
 aufgelöste Effekte sind die gemeinsamen Felder verbindlich.
 
+### Würfelgebundene Run-Rückversetzung
+
+Der Encounter-/Choice-Owner erzeugt `rezzedIceRewind` ausschließlich nach
+dem tatsächlichen Wurf bzw. der aufgelösten Wahl. Der typisierte Beleg bindet
+Run, Fort, öffentliche Quellendefinition und installierte oder temporäre
+Quellposition; 1–3 öffnen die Wahl mit unveränderter Zielposition und
+Choice-ID/-Version, 4–6 belegen keine Wirkung. Der Abschluss bindet dieselbe
+Wahl aus der vorhandenen mechanischen Pending-Bindung (keine zusätzliche
+gehashte RunState-Persistenz) und unterscheidet Abbruch, Rückversetzung und Fortsetzung ohne installiertes
+ICE. Öffentlich bekannte Zieldefinitionen werden am Owner einmal erfasst,
+verdeckte Ziele nur über die Position. Der PublicEvent-Owner projiziert
+ausschließlich diese Felder; keine physischen Quellen-/Ziel-IDs, keine
+Rekonstruktion nach Cleanup/Runende, kein zweiter Würfelwurf.
+Die erforderliche mechanische Choice-Bindung wird vor Auflösung und jedem
+Schreibzugriff geprüft. Fehlt sie oder widerspricht sie Quelle, Wahl oder Ziel,
+scheitert die Auflösung mit der neutralen Diagnose
+`run_rewind_binding_invalid`; sie setzt die Aktion nicht ohne Beleg fort.
+
 ## Aktuelle Discriminatoren
 
 `ABILITY_PAYLOAD_DISCRIMINATOR_FIELDS` ist keine historische

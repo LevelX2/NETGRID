@@ -1,3 +1,4 @@
+import { readRunRewind } from "./chronicle-run-rewind";
 import { assertFortVirusCounterEffectKind, isFortVirusCounterEffect } from "./event-details/counters";
 import { isPublicResolvedGameEffectId } from "@netgrid/shared";
 import { reportedRigEffect } from "./access-rig-trash";
@@ -92,8 +93,11 @@ export function formatChronicleEffectItems(
         damageType: payload.damageType, cardsTrashed: payload.cardsTrashed,
       })
     : undefined;
+  const rewind = readRunRewind(event);
   const displayedEffects = effects.filter(
     (effect) =>
+      !(rewind !== undefined && effect.kind === "resolve_subroutine" &&
+        effect.subroutineType === "rewind_run_to_rezzed_ice_by_die") &&
       effect.effectId !== endTurnTrashId &&
       effect.effectId !== reserveEffectId &&
       !paidReserves?.some((source) => source.effectId === effect.effectId) &&

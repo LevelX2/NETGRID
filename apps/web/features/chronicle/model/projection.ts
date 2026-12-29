@@ -1,3 +1,4 @@
+import { readRunRewind } from "./chronicle-run-rewind";
 import {
   chronicleTurnContextByEventId,
   type MatchEventId,
@@ -119,6 +120,7 @@ export function shouldSuppressChronicleEventItem(
   const suppressed = projectionSuppressedEventIds ?? EMPTY_EVENT_ID_SET;
   const payload = event.publicPayload ?? {};
   const actionType = stringValue(payload.actionType) ?? event.type;
+  if (readRunRewind(event) !== undefined) return false;
   if (isCardDefinitionId(payload.discardPriceHqSource))
     return suppressed.has(event.eventId);
   if (payload.hiddenResourcePostMeatDamageDecision === "apply") return false;

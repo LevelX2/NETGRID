@@ -1464,6 +1464,16 @@ verbleibende deutsche Ereigniseinstieg wird erst in 12.9c.6b umgeschaltet.
   über Positionsbezug zu den bestehenden Quote-Zeilen; keine Strategie-,
   Preis- oder Regeländerung und kein globaler Primäreinstiegswechsel.
 
+
+- **12.9c.6b.4 · Würfelgebundene Run-Rückversetzung.** Encounter-/Choice-Owner
+  und öffentliche Runprojektion liefern ein gemeinsames typisiertes Ergebnis
+  vor Runende bzw. temporärem Cleanup. Ein offener Wurf ist kein Ergebnis.
+  Gemeinsamer Chronik- und Cue-Reader unterscheidet Nichtwirkung, Wahl,
+  tatsächlichen Abbruch, Rückversetzung und Fortsetzung ohne installiertes ICE.
+  Native Gegenprobe: Vacuum Link auf installiertem und temporärem ICE,
+  einschließlich verdeckter Zielposition und fehlendem Ziel; native
+  Ereignisse durch PlayerViews/Beobachter, DE/EN/FR und simple/full.
+
 ## Zuordnung der aufgelösten Effekte
 
 Der Ereignisbau vergibt lokale Nummern vor dem Sichtfilter. `chronicleEffectVisibility` unterscheidet öffentlich, eigene Seite und redigiert. Die Tabelle ordnet den gesamten Typ `ResolvedGameEffectKind` den Proben oben zu. Die Dateinamen nennen Einstiegspunkte unter `packages/engine/src`. Nicht jede Karte erzeugt eine eigene Effektzeile. Der Leser kann einen Beleg an eine bestehende Handlung binden.

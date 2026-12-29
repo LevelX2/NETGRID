@@ -405,6 +405,8 @@ type PublicRunRootSource = {
  * zones actually changed; a no-op has all flags false and a zero card count.
  */
 export type PublicEventPayload = Partial<AccessProgress> & {
+  /** Native result only; never supplied by a player. */
+  rezzedIceRewind?: import("./run-state").RezzedIceRewindReceipt;
   [field: string]: unknown;
   /** Only on the transition that first establishes success for this run. */
   runBecameSuccessful?: true;

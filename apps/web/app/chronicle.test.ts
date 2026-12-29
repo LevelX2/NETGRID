@@ -3247,54 +3247,23 @@ describe("formatChronicleEvent", () => {
   });
 
   it("shows Vacuum Link die rolls and their run-rewind meaning", () => {
-    const rewound = formatChronicleEvent(
-      makeEvent("continue_run", {
-        actor: "runner",
-        serverLabel: "HQ",
-        rezzedIceRewindDieRoll: 3,
-        rezzedIceRewindApplied: true,
-        rezzedIceRewindRezzedIceBack: 3,
-        rezzedIceRewindTargetIceIndex: 1,
-      }),
-      "runner",
-    );
-    const noRewind = formatChronicleEvent(
-      makeEvent("continue_run", {
-        actor: "runner",
-        serverLabel: "HQ",
-        rezzedIceRewindDieRoll: 5,
-        rezzedIceRewindApplied: false,
-      }),
-      "corp",
-    );
-
-    expect(rewound.title).toBe(
-      "Du hast Vacuum Link ausgelöst und eine 3 gewürfelt: 3 gerezzte ICE zurück, sonst zum ersten ICE; Runner darf den Run abbrechen.",
-    );
-    expect(rewound.description).toBe(
-      "Wurf 3: Runner wird um 3 gerezzte ICE zurückgesetzt oder darf den Run abbrechen; wenn nicht so viele ICE vorhanden sind, geht es zum ersten ICE. Ziel ist ICE 2.",
-    );
-    expect(rewound.cardDefinitionId).toBe(487);
-    expect(rewound.cardTitle).toBe("Vacuum Link");
-    expect(rewound.chips).toEqual(
-      expect.arrayContaining([
-        "Vacuum Link",
-        "Wurf 3",
-        "Run zurückgesetzt",
-        "3 ICE zurück",
-        "Ziel ICE 2",
-      ]),
-    );
-    expect(noRewind.title).toBe(
-      "Der Runner hat Vacuum Link ausgelöst und eine 5 gewürfelt: kein Zurücksetzen.",
-    );
-    expect(noRewind.description).toBe(
-      "Wurf 5: Kein Zurücksetzen; der Run läuft weiter.",
-    );
-    expect(noRewind.chips).toEqual(
-      expect.arrayContaining(["Vacuum Link", "Wurf 5", "Weiter"]),
-    );
-    expect(JSON.stringify(rewound)).not.toContain("cardInstances");
+    // Synthetic public events: opening and miss are distinct native receipt stages.
+    const binding = { runId: 1, serverId: "hq", sourceDefinitionId: 487,
+      sourcePosition: { kind: "installed", iceIndex: 0 } } as const;
+    const opening = formatChronicleEvent(makeEvent("continue_run", {
+      actor: "runner", rezzedIceRewind: { ...binding, stage: "choice_opened", die: 3,
+        choiceId: "card_implementation.vacuum_link_rewind:1:5", choiceStateVersion: 5,
+        target: { kind: "installed", iceIndex: 1 } },
+    }), "runner");
+    const noRewind = formatChronicleEvent(makeEvent("continue_run", {
+      actor: "runner", rezzedIceRewind: { ...binding, stage: "miss", die: 5 },
+    }), "corp");
+    expect(opening.title).toContain("Wurf 3; Entscheidung offen");
+    expect(opening.title).toContain("ICE 2");
+    expect(opening.cardDefinitionId).toBe(487);
+    expect(opening.cardTitle).toBe("Vacuum Link");
+    expect(noRewind.title).toContain("Wurf 5; keine Rückversetzung");
+    expect(JSON.stringify(opening)).not.toContain("cardInstances");
   });
 
   it("shows Wall of Ice subroutine damage and end-the-run as separate chronicle steps", () => {

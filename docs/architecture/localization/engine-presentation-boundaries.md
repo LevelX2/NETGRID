@@ -1597,3 +1597,23 @@ bleibt maßgeblich; der Runner erhält vor dem Reveal keine Korp-Gebotshöhe.
 Native Gegenproben in `choice-view.test.ts` und `decision-source.test.tsx`
 prüfen alle drei Profile und beide Bieterseiten; die Firefox-Prüfung prüft
 zusätzlich das Drei-Spalten-Raster und die unveränderten Optionsbindungen.
+
+
+### Würfelgebundene Run-Rückversetzung
+
+Chronik, effektbezogene Projektion und Cue verwenden dieselbe Leselogik des
+öffentlichen `rezzedIceRewind`-Belegs. Die Öffnung bleibt eine offene Wahl;
+erst der Abschluss benennt die tatsächliche Entscheidung, ohne nochmals einen
+Wurf darzustellen. Die Primärzeile besitzt diese Folge; nur der dazugehörige
+Subroutine-Effekt wird nicht erneut ausgegeben. Ein fehlender oder
+widersprüchlicher Beleg ist eine lokale neutrale Diagnose, kein Ersatzurteil.
+Kartenidentität und Fort werden nur aus dem gebundenen öffentlichen Beleg
+gelesen; verdeckte Positionen bleiben namenlos.
+Die konkrete Subroutine bindet Quelle und Wurf bei Öffnung/Nichtwirkung;
+die Choice-Antwort bindet ihre Quelle beim Abschluss. Eine unabhängige
+äußere Aktionsquelle im selben Ereignis wird nicht als Subroutinenquelle
+behandelt. Vorhandene Fortangaben müssen dem Beleg entsprechen. Für jede öffentlich
+mitgelieferte Zieldefinition ist ihr Katalogtitel ebenso erforderlich wie
+für die Quelle; eine fehlende Präsentation ergibt dieselbe neutrale
+Diagnose und keinen Ersatznamen. Verdeckte Ziele ohne Definition bleiben
+zulässig namenlos.
