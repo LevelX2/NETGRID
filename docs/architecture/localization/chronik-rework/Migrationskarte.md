@@ -2,7 +2,11 @@
 
 **CHR-01a · Inventar** für `9414023c88` ab lokalem main, 165 Commits nach dem nächstgelegenen lokalen Tag `v1.0.12913`. Pilot D ist ein eigener Vergleichsstand. Die Proben unten sind Abnahmeziele. Eine Zuordnung bedeutet noch keine erfolgreiche Umstellung.
 
-[Umsetzungsplan](Umsetzungsplan.md) · [Präsentation](../engine-presentation-boundaries.md) · [Ereignisse](../../engine/public-event-payload-architecture.md) · [Sichtschutz](../../engine/hidden-information-architecture.md) · [Bedienung](../../ui/ui-structure-guide.md)
+Aktuellen Gesamtstand, Reihenfolge und Abnahme führt das
+[Chronik-Rework](Projektblatt.md). Diese Karte bleibt die technische
+Referenz für Erzeuger, Verbraucher, Gegenproben und einzelne Teilabnahmen.
+
+[Projektseite](Projektblatt.md) · [Präsentation](../engine-presentation-boundaries.md) · [Ereignisse](../../engine/public-event-payload-architecture.md) · [Sichtschutz](../../engine/hidden-information-architecture.md) · [Bedienung](../../ui/ui-structure-guide.md)
 
 ## Weg eines Ereignisses
 
@@ -62,7 +66,7 @@ Paketnummern tragen das Präfix CHR-. In der Spalte Erzeuger steht der fachliche
 | 12.6 | trace, run, choice · gedruckter Wert, Link, Gebote und Ausgang | trace, choice-trace, localized-choice, chronicle-paid-break-countertrace. `barn-owl-chronicle.test.tsx`, verdecktes Gebot, Offenlegung, Gegen-Trace und Folgeschaden. |
 | 12.7 | choice, card-ability · Auswahlbeginn, Unterbrechung, Würfel, geheime Ausgabe und Abschluss | resolved-choices, resolved-choice-detail, choice-card, choice-remaining, choice-prevention-and-rez, murphy-receipt. Zwei gleichzeitige Übergänge, Social Engineering vor und nach Raten, verdeckter Betrag. |
 | 12.8 | `create-game.ts` für game_created, Server `multiplayer.ts` mit `timeExpiredEventRecord` für time_expired (gleiche StateVersion, eventId = StateVersion + 2), beide außerhalb applyAction. Sonst Ereignisbau, Zugende, runner-connection-programme · Vorbereitung, Mulligan, Uhr, Aktionsschuld, Zusatzaktionen und Spielende | turn-actions, action-turn, choice-setup-and-bid, runner-connection-programme, terminalFlatlineChronicleItem. `chronicle-system-grouping.test.ts`, Aktion aussetzen, Zeitablauf und letzte Folge. |
-| 12.9 | Öffentliche Meldungen und Effekte der vorigen Zeilen · Aktionshinweise und deutscher Direktaufruf | Vorgezogen gemäß [Plan](Umsetzungsplan.md#vorgezogene-arbeiten-während-chr-04a) in 12.9a (Korpus), 12.9b (erzwungene Hinweise) und 12.9c (Direktaufrufe und Auswahlfilter). Verbleibende Aufrufer aus der Stationstabelle abschließend prüfen. `chronicle-actor-prefix.test.tsx`, `action-cues.test.ts` und deutscher Aufruf mit identischer Eingabe. |
+| 12.9 | Öffentliche Meldungen und Effekte der vorigen Zeilen · Aktionshinweise und deutscher Direktaufruf | Vorgezogen gemäß [Projektseite](Projektblatt.md#vorgezogene-arbeiten-während-chr-04a) in 12.9a (Korpus), 12.9b (erzwungene Hinweise) und 12.9c (Direktaufrufe und Auswahlfilter). Verbleibende Aufrufer aus der Stationstabelle abschließend prüfen. `chronicle-actor-prefix.test.tsx`, `action-cues.test.ts` und deutscher Aufruf mit identischer Eingabe. |
 | 13 | Erlaubte Fakten aller Zeilen, `messages/{de,en,fr}.json` | `Chronicle`, Menü und Kartentexte. Französische Titel für Zug, Run, Agenda sowie Anzahl 0/1/mehrere prüfen. |
 
 ### Freiwillige und automatische Entnahmen
@@ -1597,3 +1601,53 @@ Keiner der drei Produktcommits ist Vorfahr der Basis. Der Vergleich ab `e874dea3
 | Parallelstand | Lion von `ecb80b0778` bis `bd0c058e82` berührt u. a. multiplayer.ts, replay-action-payload.ts, Shared index.ts und im Ereignisbau private actorReferences. Spielerzugriff, Eingabe und private Replay-Aktion bleiben getrennt von der Chronik. Keine Übernahme von Lion, Auftrags-, CI- oder Übernahmecommits. |
 
 Zur Gegenprüfung alle Module unter `apps/web/features/chronicle` ohne Tests, Aufrufer von `formatChronicleEvent`, `formatChronicleEffectItems` und `ChroniclePanel`, Discriminatoren in `events.ts` und Schreibstellen von description/chips gegen diese Karte abgleichen. Die Zuordnung führt keine Laufzeitliste ein.
+
+
+## Prüfeinstiege je Familie
+
+Diese aus der ursprünglichen Prüfplanung übernommene Tabelle nennt konkrete
+Einstiege, keine pauschal noch offenen Aufgaben und keine Gesamtabnahmen.
+Aktuellen Stand und Reihenfolge führt die [Projektseite](Projektblatt.md#roadmap-und-abnahme).
+Für jeden betroffenen Schritt nur die fachlich nötigen Titel auswählen,
+vorhandene gültige Nachweise wiederverwenden und Pfade am aktuellen Stand
+prüfen. A = apps/web/app, C = apps/web/features/chronicle, S = apps/server/src;
+Endungen je nach vorhandener Datei .test.ts oder .test.tsx.
+
+| CHR | Direkte Einstiege und zu ergänzender Nachweis |
+|---|---|
+| 02a | S chronicle-turn-context, C chrysalid-matrix-aubrey-run-pair. Kontext ab Präfix und gerendertes Einklappen nach echter Zahlung, Abwurf und Folgewirkung. |
+| 02b | C chronicle-run-group-icons, chronicle-jack-out, A chronicle-system-grouping. Schalter mit und ohne Run, Sprachwechsel, Katalog und Klappschlüssel. |
+| 03a | C chronicle-forced-rez, A action-cues. Doppelte Einzelschritte, Widerspruch und wiederverwendete Nummer. |
+| 03b | A chronicle-visitor-transfer, maintenance-window-security-pays-chronicle, chronicle-choice-progress. C3/C4 vor dritter Familie mit zwei Starts, Verschachtelung und getrennten Folgekennungen. |
+| 03c | S event-projection, spectator-view, match-join-contract und Web features/match-session/match-transport-connection. Zwillinge, beide Deltas, Zuschauer, Undo, Reconnect und Replay. Etappenreview ab Basis. |
+| 04a | A rip-interface-upgrade-chronicle, C chronicle-sibyl-payment. Pool, Karte, Marker und verdeckte Quellen gegen echte Abbuchung. |
+| 04b | A rip-wutech-memory-prototype-chronicle, C chrysalid-matrix-insider-trading und chrysalid-matrix-vid-rights. Saldo plus Tausch synthetisch und zwei unabhängige Gewinne. |
+| 05a | Vorgezogen für 05a.1 C chronicle-withdrawal-window und die Gewinnfälle. Für die Gesamtabnahme C chronicle-detail-composition, chronicle-merged-outcomes, A chronicle-resolved-choices. Pilotproben aus D zu Zusatzfolgen und Fenstern gezielt übernehmen. |
+| 05b | A rip-angel-gibson-chronicle und native HQ-Inspektion. 0/1/2, private Wahl und Bestätigung bei rollendem Fenster. |
+| 05c | A spare-parts-catalogue und tests/maintenance-window/spare-parts-catalogue/engine.test.ts. Zwei Funde und Pico, C2/C5, Etappenreview seit 03c. |
+| 06a | A chronicle-stack-search. Weitere Suchmengen, privater Rest, kein Fund. |
+| 06b | A hardware-reveal-chronicle, chronicle-choice-progress. Vorzeigen gegen private Durchsicht, Mischen und Unterbrechung. |
+| 07a | A spare-parts-catalogue, genannter Parametersatz ohne Vorzeigen, öffentliche Bewegung und gezahlter Preis. |
+| 07b | A program-install-memory-chronicle, program-reserve-presentation. Speicherfreigabe, Ersatz, Verzicht. |
+| 07c | A fort-trash-protection-chronicle, access-program-trash-chronicle. Ersetzung, Reaktion, Kontrollwechsel. |
+| 08a | C chronicle-mw-counter-bypass. Betrachterabhängige Referenz, Mutation neben Auszahlung, mehrfaches Ziel. |
+| 08b | C chrysalid-matrix-selective-virus-removal, A chronicle (purgedCounterSummary). Teilentfernung und Reihenfolge der ausgesetzten Aktionen. |
+| 09a | C chronicle-runner-draw, A first-damage-draw-presentation. Teilmenge, Ersatz und Unterbrechung. |
+| 09b | A hand-discard-presentation, corp-hand-discard-presentation. Öffentliche und private Ablage, später Zugabschluss. |
+| 10a | A prevention-draw-outcomes-chronicle, C chronicle-rip-unpreventable-damage. Verbrauchten Schutz und Rest an der Quelle prüfen. |
+| 10b | A rip-damage-control-center-chronicle und Zugriffsprobe mit Folgereaktion. |
+| 11 | A activated-tag-removal-presentation, prevention-draw-outcomes-chronicle. Gewinn, Kosten, Schutz, freiwilliger Verzicht und Endbestand. |
+| 12 | C chrysalid-matrix-vid-rights. Tausch beider Richtungen, Null und unabhängige Mutation. |
+| 12.1 | C chronicle-run-lock, chronicle-run-group-icons, chronicle-jack-out. Zwei Ausführungen, Status und Umleitung. |
+| 12.2 | A blink-chronicle, C chronicle-forced-rez. Position, Brecherpreis, gewählte und tatsächlich ausgeführte Subroutinen. |
+| 12.3 | A chronicle-access-source-visibility, rip-rd-access-shunt-chronicle. Private Alternative und tatsächliches Zugriffsziel. |
+| 12.4 | A chronicle-localization (Corporate Downsizing), C chronicle-rd-agenda-tooltip. Wertung, Raub, Tausch und Reaktion. |
+| 12.5 | A maintenance-audit-native-chronicle, turn-start-order-chronicle, C turn-start-income. Wartungsabschluss und Quellenreihenfolge. |
+| 12.6 | A barn-owl-chronicle. Trace, verdeckte Gebote, Link, Gegen-Trace und Ergebnis. |
+| 12.7 | A chronicle-choice-progress, chronicle-resolved-choices. Wahl mit gleichzeitigem Abschluss und neuem Fenster, Abbruch, Würfel und verdeckte Beträge. |
+| 12.8 | A chronicle (time_expired), chronicle-system-grouping. Start, Zeitablauf ohne Versionssprung, Schuld und Ende. |
+| 12.9 | Vorgezogen für 12.9a/b A chronicle-detail-localization (358, 416–418), an-open-tab-presentation und action-cues. Für 12.9c auch C chronicle-actor-prefix und betroffene Auswahlfilter. Direkte deutsche und übersetzte Aufrufe mit gleichem Ergebnis, keine textgesteuerte Klassifizierung. |
+| 13 | A chronicle-detail-localization, chronicle-localization. Sprachschlüssel, Grammatik und natürliche Mengen in drei Sprachen. |
+| 14a | C chronicle-card-references, tests/e2e/chronicle-tooltip-interactions.spec.ts. Stummer Firefox, Live und Replay, Leseposition und Fokus. Unabhängige Vollständigkeitsprüfung vor 14b. |
+| 14b | S account-ui-preferences, Web features/replay/replay-board-settings und betroffene Bedienproben aus 14a. Einzelansicht bei erhaltener Breite und unabhängigen Einstellungen. |
+| 15 | Bestand und Fachzuordnung unabhängig neu erheben. Messungen und direkt betroffene Gegenfälle wiederholen, Überschneidungen mit aktuellem main dokumentieren, Abschlussreview. |

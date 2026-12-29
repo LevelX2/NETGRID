@@ -1,253 +1,311 @@
-# NETGRID · Projektblatt · Chronik-Rework
-
-Stand 26.12.2026 · [Umsetzungsplan](Umsetzungsplan.md) · [Startprompt für den neuen Chat](Startprompt.md) · [Fortschrittsvorlage](Fortschritt-Vorlage.md)
-
----
-
-**In Planung.** Die Gesamtumstellung ist vorbereitet. Die Dokumentation allein startet weder die Umsetzung noch einen Dot-Auftrag. Für Integration, Push, Release und Deployment gelten die jeweiligen ausdrücklichen Aufträge.
-
-**Ergebnis des Doppelreviews vom 26.12.2026.** CHR-01 erfasst die Ausgangsbasis und den Pilot D getrennt. Beim anschließenden Abgleich im gemeinsamen Arbeitsbranch sind neben den sieben bekannten Dateikonflikten die Typfehler im öffentlichen Ereignisvertrag zu behandeln.
-
-## Ziel und Nutzen
-
-Die Chronik soll öffentliche Spielereignisse vollständig, verständlich und über alle Mechaniken konsistent darstellen. Ablaufzuordnung, Fortschritt, Abschluss und das Sammeln unabhängiger Ergebnisse werden gemeinsam verarbeitet. Neue Karten verwenden bestehende Faktenarten; eigene Karten- oder Familienformatter sind nur bei belegter fachlicher Besonderheit nötig. Der Hauptnutzen ist bessere Wartbarkeit und weniger verlorene oder doppelte Ergebnisse. Weniger übertragene Daten oder kürzere Laufzeiten sind keine bereits nachgewiesenen Vorteile.
-
-Dieses Blatt führt den Projektumfang und die Paketfolge. Die gültigen technischen Verträge bleiben in `docs/architecture/localization/engine-presentation-boundaries.md`, den betroffenen Paketregeln und `docs/runbooks/testing.md`. Reviews und Lieferberichte belegen jeweils ihren ausdrücklich genannten Commit; sie ersetzen keine aktuelle Abnahme.
-
-## Ausgangsstand und Pilot
-
-DOT-005 · [Draft-PR #66](https://github.com/LevelX2/NETGRID/pull/66) · Branch `codex/dot-005`. Zwei produktive Pilotfamilien sind umgesetzt: Angel Gibsons bezahlte private HQ-Einsicht und die Suche mit optionaler Installation des Ersatzteilkatalogs. Das ist noch keine vollständige Migration der Chronik.
-
-Am Stand C (`ce13ac0f89`) bestanden 58 vorhandene Tests. Zusätzliche Gegenproben zeigten Ergebnisverluste. Claude ergänzte C1 und C2. Dot lieferte die Korrekturen für C1, C2 und D1–D3 im Space. Codex reproduzierte lokal 106 Fehler in 158 Gegenproben auf dem Ausgangsstand. Mit D bestanden alle 222 vereinbarten und 42 zusätzlichen Webtests sowie der Web-Typecheck.
-
-**DOT-005 D ist lokal abgenommen und in PR #66 enthalten.** [Geprüfter Commit `c567325660`](https://github.com/LevelX2/NETGRID/commit/c5673256603a0b2fff241b18b2daed91aeacec91) · [Lokale Abnahme und Lieferbericht](https://github.com/LevelX2/NETGRID/pull/66#issuecomment-8078907178). Der PR ist **GELIEFERT**, offen und Draft. Beim Vergleich mit `origin/main` (`b7535d9ed8`) bestanden vor und nach D dieselben sieben Konfliktdateien. Der geprüfte Stand umfasst den PR-Branch. Ein späterer Abgleich erfordert eine gezielte Prüfung der Konfliktstellen.
-
-Die Gesamtumstellung erfolgt in einem eigenen Worktree auf Basis des zum Start gewählten Stands. Die passenden Produktänderungen aus D und seinen Vorstufen fließen dort ein. Der Pilot bleibt als eigener Prüfstand erhalten. Ein vorgezogener Merge nach `main` ist nicht vorgesehen.
-
-### Was beim Abgleich von Pilot D zu prüfen ist
-
-**Stand vom 26.12.2026.** Der Vergleich von D (`c567325660`) mit `main` (`71b2b8307d`, nachgeprüft auf `8bcf8de266`) bestätigt sieben Konfliktdateien. Im Web betreffen sie den Angel-Gibson-Test, die Lokalisierung und die Chroniktypen. In der Engine betreffen sie Ereignisbau, Suchbeginn, Suchauswahl und Installation nach dem Ziehen.
-
-**Zusätzlicher Typfehler ohne Textkonflikt.** Der [Sammler in D](https://github.com/LevelX2/NETGRID/blob/c5673256603a0b2fff241b18b2daed91aeacec91/apps/web/features/chronicle/model/chronicle-sequences.ts#L62) liest zweimal `stateHashAfter`. Die gezielte Typprüfung mit den zusammengeführten öffentlichen Typen meldet an beiden Stellen `TS2339`. Auf `main` bleibt der Hash im internen Journal und dient der Replayprüfung. Für die Spieleransicht gelten `historyRevision` und `eventId` aus `packages/shared/src/match-chronicle.ts`. Diese Grenze beim Abgleich erhalten und die Fälle aus CHR-03 zu Wiederholung und Undo gezielt prüfen. Die bisherige Abnahme gilt für den eigenständigen Pilotstand.
-
-## Bestätigte Entscheidungen
-
-- Die Zieloberfläche verwendet Stichpunkte: Kartenname beziehungsweise Quelle als Kopf, jedes öffentliche Ergebnis darunter als eigener Punkt. Einfache Ereignisse bleiben eine Zeile.
-
-- Es soll nur eine Chronikdarstellung geben. Die Umschaltung „Kurz / Mit Details / Mit Regeln“ einschließlich der entsprechenden Optionen entfällt später.
-
-- Zuerst müssen alle relevanten Ergebnisse in der neuen Darstellung vollständig sichtbar sein; erst danach dürfen die bisherigen Modi entfallen.
-
-- Kleine, fachlich zusammengehörige Schritte werden einzeln getestet, geprüft und im gemeinsamen Arbeitsbranch committed.
-
-- Nach jedem fachlichen Schritt und jedem Teilpaket prüft ein neuer, unabhängiger Subagent den konkreten Stand ausschließlich lesend. Bestätigte Mängel werden behoben und nachgeprüft.
-
-- Die CHR-Kennungen bezeichnen Arbeitsschritte im selben Gesamtauftrag.
-
-[Dokumentierte Darstellungsentscheidung](https://github.com/LevelX2/NETGRID/pull/66#issuecomment-7961450638). Die Entscheidung gilt als Ziel für Folgearbeit und erweitert Nacharbeit D nicht.
-
-## Technisches Zielbild zur weiteren Ausarbeitung
-
-**Navigation und Darstellung.** Zug, Run und Handlung strukturieren die beschlossene Einzelansicht. Ein Run-Kopf zeigt das angegriffene Fort, den offenen oder abgeschlossenen Zustand und das belegte Ergebnis. Zwei Runs auf dasselbe Fort bleiben unterscheidbar. Handlungen außerhalb eines Runs stehen direkt im Zug.
-
-Die Quelle bildet den Kopf einer Handlung, darunter steht jede öffentliche Folge als eigener Punkt. Offene Auswahlen bleiben bis zum zugehörigen Ergebnis erkennbar. Reaktionen des Gegenübers bleiben eigenständig. Die bisherigen Detailstufen dienen nur dem Übergang bis CHR-14. Ergänzende Karteninformationen dürfen aufklappbar bleiben.
-
-Die bevorzugte Richtung aus dem Claude-Review ist ein neutraler Ablaufumschlag mit öffentlichem Ursprung, Schritt, Status, Quelle und Spielseite. Ein Ereignis kann mehrere Ablaufbezüge tragen, etwa Abschluss A und Beginn B. Die fachlichen Ergebnisse werden als allgemeine typisierte Fakten auf Grundlage der vorhandenen öffentlichen Ergebnisstrukturen gesammelt. `resolvedEffects` ist dabei der erste zu prüfende gemeinsame Anschluss; ein zweites konkurrierendes Faktenvokabular soll vermieden werden.
-
-Ein gemeinsamer Sammler erhält Quelle, Sichtbarkeit, Reihenfolge und tatsächliche Werte jeder unabhängigen Folge. Ein gemeinsamer Renderer übersetzt Faktenarten und stellt sie als Punkte dar. Gruppierung und Filterung hängen weder an Karten-IDs noch an übersetzten Texten. Lokalisierung bekommt vollständige öffentliche Fakten; sie leitet Spielregeln und Kosten nicht selbst ab. Eine neue Kombination bereits unterstützter Fakten soll ohne neuen Kartenformatter darstellbar sein.
-
-**Reihenfolge der Verarbeitung.** Zuerst für den jeweiligen Empfänger den gültigen Verlauf bestimmen. Dann wiederholte Lieferungen klären, bevor ein Schritt Ereignisse zusammenfasst oder ausblendet. Anschließend Zug, Run, Handlung und einzelne Folgen zuordnen. Live und Replay verwenden dafür dieselbe Zuordnungslogik. Erst am Ende entstehen übersetzte Texte.
-
-Dies ist ein **technischer Entwurf**, keine bereits vollständig implementierte oder abschließend freigegebene Spezifikation. Vor einer dritten Familie sind C3 (heute nur ein Ablaufbezug je Ereignis) und C4 (Familienwissen im Kern) zu bearbeiten. Die bisherige Aussage, eine weitere Familie brauche nur Faktenliste und Sprachvorlage, trifft auf den Pilotstand noch nicht vollständig zu.
-
-## Abgrenzung
-
-- Der Rework ändert Chronikverträge, nötige Producer-/Projektionsanschlüsse, Darstellung, Sprachvorlagen und ihre direkt betroffenen Prüfungen. Spielregeln, angebotene Aktionen und KI-Entscheidungen bleiben eigene Zuständigkeiten.
-
-- Sichtgrenzen, deterministisches Replay, StateHash und die Originalereignisse bleiben verbindlich. Keine pauschale Verdichtung oder Löschung des technischen Journals und keine automatische Reparatur historischer Abläufe.
-
-- Der Pilot erhält noch keine neue Listenoberfläche oder entfernten Modi. C3–C5, französische Gruppentitel, allgemeine Fakten und weitere Familien bleiben Folgearbeit.
-
-- Bis zur ausdrücklichen Paketfreigabe keine Implementierung, Dot-Aktivierung, neue Branches/PRs, großen CI-Läufe oder Betriebsänderungen aus diesem Blatt ableiten.
-
-## Kleine Folgepakete
-
-Die folgenden Pakete legen die fachlichen Ergebnisse fest. Der [Umsetzungsplan](Umsetzungsplan.md) teilt sie nach Abhängigkeiten und Gegenproben auf. Für jedes weitere Teilpaket vor der Bearbeitung Basis, zuständige Dateien, Prüfung und Abnahmekriterien bestimmen.
-
-### CHR-01 · Bestand und Migrationskarte
-
-Für `main` und Pilot D je einen nachvollziehbaren Weg von der Engine bis zur sichtbaren Meldung erfassen. Ausgangspunkte sind `PublicEventPayload`, `resolvedEffects`, Choice-Progress, bestehende Formatter und Reviews. Vorverarbeitung, Zugkontext im Server, Live-Ausschnitt, Wiedereinstieg, Replay, Aktionshinweise, Kartenverweise, Einkommensgruppen und bisher nur in Details sichtbare Texte einschließen.
-
-**Abnahme.** Jeder Pfad hat einen zuständigen Erzeuger und eine Darstellungsfunktion. Empfänger, Migrationsschritt und Gegenprobe sind benannt. Einfache Einzelereignisse bleiben eigenständig. Zusätzliche Wege werden als Teilpakete im selben Gesamtauftrag erfasst.
-
-### CHR-02 · Zuggrenzen und Gruppen sprachunabhängig bestimmen
-
-Nach CHR-01 die Fortschreibung von Zugnummer und Zugseite zwischen Server und Web vereinheitlichen. Die bekannte deutsche Textabfrage in der Projektion sowie die Erkennung von Zug- und Rungruppen über Beschriftungen durch strukturierte Merkmale ersetzen. Nur dadurch tatsächlich unbenutzte Altpfade zur Entfernung ausweisen.
-
-**Aubrey · mit Engine und gerendertem Panel reproduziert.** Der Runner zahlt in Zug 2 mit `end_turn` für zwei Runs auf das Archiv. Der Server ordnet beide Runs bereits Korp-Zug 3 zu. Beim Zuklappen von Runner-Zug 2 bleiben im gerenderten Panel mit Live-Daten beide sichtbar, im Replay verschwinden beide. Der Befund gilt für beide Sichten in DE, EN und FR.
-
-**Abnahme der Zuggrenze.** Beide Runs gehören zu Runner-Zug 2 und klappen in beiden Ansichten mit ihm ein. Gespeicherten und neu berechneten Kontext sowie einen Ausschnitt ab dem ersten Run vergleichen. Zahlung, wirklichen Zugabschluss, Abwurf am Zugende und erste Wirkungen des nächsten Zuges getrennt prüfen. `turnSerial` nach der Aktion allein ordnet die Folgen eines Übergangs nicht eindeutig zu.
-
-**Abnahme der Schalter.** Im selben Runner-Zug einen Credit nehmen, HQ angreifen, abbrechen und wieder einen Credit nehmen. Die kontrollierte Eingabe erzeugte auf Französisch zwei gleichlautende Zugschalter. Erwartet werden in DE, EN und FR je ein Zug- und ein Run-Schalter. Ohne Run bleibt genau ein Zugschalter. Sprachwechsel dürfen Gruppierung, Filter, Klappzustand und sichtbare Ergebnisse nicht ändern. Die Wortwahl folgt in CHR-13.
-
-### CHR-03 · Neutraler Ablaufvertrag mit mehreren Bezügen
-
-Nach CHR-01 und fachlicher Prüfung des Vertragsentwurfs C3 und C4 lösen. Ereignis, Ablauf und einzelne Folge unterscheidbar binden. Öffentlicher Ursprung, Schritt, Status und Reihenfolge bleiben unabhängig von `family/data`. Die öffentliche `effectId` gilt innerhalb des Ursprungsereignisses. Beim Filtern dürfen sichtbare Effekte keine neue Identität erhalten.
-
-**Mehrere Bezüge.** Ein natives Ereignis beendet A und öffnet B. Beide Übergänge erscheinen genau einmal. Dafür `creditGainReplacement.resolved` und `creditGainReplacement.opened` bei unterbrochenen Creditgewinnen prüfen. Zusätzlich zwei gleichzeitig beginnende Abläufe derselben Quelle unterscheiden. Fehlender Anfang, interne Lücke, verschachtelter Vorgang und abgebrochener Ablauf bleiben erkennbar.
-
-**Wiederholung und Undo.** Eine identische Neuzustellung innerhalb des gültigen Verlaufs nur einmal auswerten. Widersprüchliche Angaben zur selben Identität sichtbar diagnostizieren. Nach Undo darf ein gültiger älterer Anfang mit einem neuen Ende verbunden sein. Die wiederverwendete Ereignisnummer darf den verworfenen Abschluss nicht zurückholen.
-
-**Gegenprobe mit Gefälschten Startbefehlen.** Beim [nativen Ausspielen und Wählen des ersten ICE vor F&E](https://github.com/LevelX2/NETGRID/blob/c5673256603a0b2fff241b18b2daed91aeacec91/apps/web/features/chronicle/chronicle-forced-rez.test.tsx#L34) im Panel jeweils eine identische Kopie des ersten oder zweiten Ereignisses ergänzen. In D verschwand im ersten Fall das Ziel, im zweiten erschien eine zweite Zeile. Erwartet werden jeweils eine Zeile, eine Aktionsmarke und das konkrete ICE-Ziel. Zwei tatsächlich getrennte gleiche Aktionen bleiben erhalten. Die Wiederholung wurde künstlich eingefügt. Eine reguläre Doppellieferung des Servers ist damit nicht belegt.
-
-### CHR-04 · Zahlungs- und Creditfakten
-
-Nach CHR-03 Zahlungen aus Pool, Kartenguthaben, temporären Quellen und Bad-Publicity-Credits sowie unabhängige Gewinne und Verluste dem jeweiligen Vorgang zuordnen. Wiederkehrende Credits können bereits im Kartenguthaben enthalten sein. Ein Markerabgang kann dieselbe Zahlung belegen. Verdeckte Quellen bleiben geschützt. Aus zusammengefassten Beträgen keine Aufteilung auf einzelne Kartenkopien ableiten.
-
-**Abnahme.** Eine Installation mit acht Poolcredits und zwei Kartencredits erzeugt keinen Gewinn. Eine wiederkehrende Zahlung mit Markerabgang zählt einmal. Ein zusätzlicher nativer Gewinn erscheint genau einmal, zwei eigenständige Gewinne in gleicher Höhe erscheinen beide. Den Publicity-Fall aus CHR-12 schon hier als Gegenprobe verwenden. Summen und Salden gezielt in Tests und Audits abgleichen. Keine pauschale Laufzeitprüfung je Aktion ergänzen.
-
-### CHR-05 · Gemeinsamer Faktenrenderer und beide Piloten
-
-Nach CHR-03/04 und fachlicher Prüfung der Spezifikation beide Pilotfamilien auf den gemeinsamen Vertrag und die Punktdarstellung umstellen. Den Nachweis zu C5 für den Ersatzteilkatalog bereits hier führen. Alle bisherigen Beschreibungsergebnisse zuordnen. Gruppierer und die für Ergänzungen zuständige Funktion kommen ohne Familienausnahmen aus. C1/C2 und D1/D2 bleiben behoben.
-
-**Abnahme mit zwei Funden.** Im [Pico-Fall](https://github.com/LevelX2/NETGRID/blob/c5673256603a0b2fff241b18b2daed91aeacec91/tests/maintenance-window/spare-parts-catalogue/engine.test.ts#L250) bestätigten Engine und Replay die Installation und den Verbleib der anderen Karte auf der Hand. Im zusammengefassten Titel von D blieb dieser Verbleib offen. Die anschließende private Inspektion ist nur für den Runner sichtbar. Die öffentliche Suche ist damit abgeschlossen.
-
-**Beispiel für die öffentliche Chronik**
-
-**Ersatzteilkatalog**
-
-- 1 Credit für die Suche bezahlt.
-
-- Pico T-5 und F&E-Schnittstelle vorgezeigt und auf die Hand genommen.
-
-- Stack gemischt.
-
-- Pico T-5 kostenlos und ohne zusätzliche Aktion installiert.
-
-- Die F&E-Schnittstelle bleibt auf der Hand.
-
-**Prüfumfang.** Für beide Pilotfamilien offene und abgeschlossene Zustände, Verzicht und Abbruch aus beiden Sichten in DE, EN und FR mit nativem Verlauf und Replay vergleichen. Bei Angel Gibson bleibt die private HQ-Einsicht geschützt. Beim [Ein-Fund-Test](https://github.com/LevelX2/NETGRID/blob/c5673256603a0b2fff241b18b2daed91aeacec91/apps/web/app/spare-parts-catalogue.test.tsx#L274) wich der neue Titel in allen drei Sprachen vom erwarteten Satz ab. Die Installationsmöglichkeit war enthalten. Geänderten Wortlaut und tatsächlich fehlende Ergebnisse getrennt bewerten.
-
-### CHR-06 · Suche, Vorzeigen und Mischen
-
-Nach CHR-05 weitere Such- und Aufdeckungswege über gemeinsame Faktenarten führen. Je nach zuständigem Suchmodul weiter aufteilen. Den Zwei-Fund-Fall aus CHR-05 auf die übrigen C5-Mengenfälle erweitern.
-
-**Abnahme.** Null, ein oder mehrere Funde, Behalten, offene Auswahl und der Verbleib jedes öffentlich bekannten Fundes stimmen. Mit CHR-07 die [parametrisierte Installation ohne öffentliches Vorzeigen](https://github.com/LevelX2/NETGRID/blob/c5673256603a0b2fff241b18b2daed91aeacec91/tests/maintenance-window/spare-parts-catalogue/parameters.test.ts#L97) prüfen. Solange der Fund verdeckt ist, darf seine Identität nicht in öffentliche Angaben gelangen. Dieser Prüffall belegt keine weitere produktive Karte.
-
-### CHR-07 · Installation und Zonenwechsel
-
-Nach CHR-04/05 und den nötigen Suchanschlüssen aus CHR-06 gemeinsame Fakten für Installation, erlaubte Zonenwechsel und öffentlich sichtbare Ersatz- und MU-Folgen verwenden. Auch bei einer Suche ohne Vorzeigen den zulässigen Installationsstatus und die tatsächlichen Kosten prüfen. Öffentliches Ziel, Zahlung, unmögliche Installation und Verzicht bleiben unterscheidbar. Jede Bewegung und Begleitfolge erscheint genau einmal.
-
-### CHR-08 · Markermutationen
-
-Ergebnis: strukturierte Markeränderungen über gemeinsamen Sammler und Darstellung führen. Abnahme: Markerart, Ziel, Zu-/Abnahme und tatsächlicher Bestand bleiben korrekt; mehrere Markerfolgen zusammen mit Zahlung oder Auszahlung erscheinen jeweils einmal. Voraussetzung: CHR-05; vorhandene Mutations- und Sichtverträge nutzen.
-
-### CHR-09 · Ziehen und Ablegen
-
-Ergebnis: öffentliche Mengen, Quellen und abgeschlossene Zieh-/Ablagefolgen vereinheitlichen. Abnahme: Teilmengen, leere Zonen, offene Wahlen und zusätzliche Wirkungen bleiben richtig; private Kartenidentitäten bleiben ausschließlich in ihrer erlaubten Sicht. Voraussetzung: CHR-05. Unterbrechungen mit eigener Fortsetzung bei Bedarf als separates Paket schneiden.
-
-### CHR-10 · Schaden und Prävention
-
-Ergebnis: Schaden, geöffnete Verhinderung, tatsächlicher Verbrauch und Rest als gemeinsame Fakten darstellen. Abnahme: offenes Fenster behauptet keinen bereits eingetretenen Schaden; Schutz, Quellentrash und Restschaden erscheinen genau einmal aus beiden Sichten. Voraussetzung: CHR-05; keine Änderung der Präventionsregeln.
-
-### CHR-11 · Tags
-
-Ergebnis: Taggewinn, -entfernung und die zugehörigen offenen Entscheidungen auf gemeinsame Fakten führen. Abnahme: ursprüngliche Menge, tatsächliche Änderung, Kosten und gegebenenfalls Verhinderung bleiben unterscheidbar. Voraussetzung: CHR-04/05; Gegenfälle mit gleichzeitigem Creditgewinn.
-
-### CHR-12 · Publicity
-
-Nach CHR-04/05 öffentliche Publicity-Änderungen und Tauschfolgen vereinheitlichen. Die tatsächliche Gegenleistung und die Änderung erscheinen neben weiteren Ergebnissen vollständig und jeweils einmal. Bestehende Tausch- und Markerproben weiterverwenden.
-
-**Kontrollierte Gegenprobe aus D.** In einer Kopie der [Suchfolge](https://github.com/LevelX2/NETGRID/blob/c5673256603a0b2fff241b18b2daed91aeacec91/apps/web/app/chronicle-dot005-review-extra.test.tsx#L90) am Zwischenschritt einen Tausch von zwei Publicity gegen sechs Credits als öffentliche Felder ergänzen. Mit einem zusätzlichen Poolbeleg von 4 auf 10 zeigte der ausführliche deutsche Runner-Titel die sechs Credits zweimal. Der [Saldovergleich](https://github.com/LevelX2/NETGRID/blob/c5673256603a0b2fff241b18b2daed91aeacec91/apps/web/features/chronicle/model/event-supplements.ts#L1692) muss beide Belege demselben Gewinn zuordnen. Als Kontrolle einen tatsächlich unabhängigen zweiten Gewinn von sechs Credits prüfen. Die künstlich ergänzte Kombination belegt einen Darstellungsfehler. Eine doppelte Auszahlung der Engine wurde nicht beobachtet.
-
-### Noch anhand von CHR-01 einzeln zu schneiden
-
-Run-/ICE-Ergebnisse, Zugriffe, Wertung, Wartung und weitere heute vorhandene Sonderpfade brauchen jeweils eigene kleine Pakete, soweit CHR-01 dafür noch eigenständige Fakten oder Übergänge identifiziert. Für jeden Eintrag sind Ergebnis, Owner, Voraussetzung und gezielter Nachweis vor Umsetzung zu ergänzen. Dies ist eine erkennbare Planungslücke, kein Sammelauftrag und keine Behauptung, CHR-01 bis CHR-12 deckten schon den gesamten Bestand ab.
-
-### CHR-13 · Französisch und Mengenformulierungen
-
-Ergebnis: die drei gemeldeten französischen Gruppentitel mit Aktionsmenüs/Kartentexten abgleichen und die nach der Migration noch benötigten Singular-/Pluraltexte bereinigen. Abnahme: Zug, Run und Agenda verwenden die richtigen Spielbegriffe; null/ein/mehrere Ergebnisse in DE/EN/FR stimmen. Voraussetzung: strukturierte Gruppen aus CHR-02 und betroffene neue Darstellung. Ungenutzte Schlüssel nur nach bestätigter Nichtverwendung zur Entfernung übernehmen.
-
-### CHR-14 · Eine Darstellung, bisherige Modi entfernen
-
-Erst nach vollständiger Ergebnisabdeckung aller betroffenen Ansichten und der aus CHR-01 hervorgegangenen Pakete Umschalter, Optionen sowie Typen, Speicherung und Replay auf die eine Darstellung umstellen. Für jedes früher nur in Details sichtbare öffentliche Ergebnis den neuen Platz oder eine ausdrückliche fachliche Entscheidung festhalten. Keine pauschale Kompatibilitäts- oder Datenmigration einführen.
-
-**Abnahme im Browser.** Live und Replay zeigen keine verwaisten Modusoptionen. Kartenlinks, aufklappbare Informationen, Tastaturfokus und Leseposition auch bei schmaler Breite prüfen. Geht eine offene Meldung im Ergebnis auf, soll die Leseposition der zugehörigen Handlung folgen. Beim Nachladen, beim Verschieben des Ereignisfensters und nach Undo darf sie nicht zu einer fremden Aktion springen. Ein solcher Sprung ist ein Prüfverdacht aus der Codeanalyse.
-
-### CHR-15 · Abschlussaudit und Übergabe
-
-Ergebnis: Migrationskarte abschließen und verbliebene Sonderfälle, Nachweise sowie aktuelle Architektur abgleichen. Abnahme: kein unzugeordneter alter Erkennungsweg, keine doppelte neue/alte Ausgabe, keine allein von übersetztem Text gesteuerte Logik; begründete Sonderfälle sind eng dokumentiert. Vorher/nachher dieselben Szenarien für Datenmenge, Renderzeit und Bestand vergleichen. Voraussetzung: alle freigegebenen Migrationspakete abgeschlossen. Kein automatischer Gesamttest oder Release.
-
-## Reihenfolge und Wechselpunkte
-
-1. Den Ausgangsstand und Pilot D in CHR-01 vergleichen. Konfliktstellen, öffentlichen Ereignisvertrag, Undo und Wiederholungen gezielt prüfen.
-
-2. Die Zugzuordnung mit Aubrey und die sprachunabhängigen Gruppen in CHR-02 prüfen. Den neutralen Vertrag in CHR-03 anhand der Gegenfälle absichern, bevor eine dritte Familie hinzukommt.
-
-3. In CHR-04 Zahlungen und eigenständige Gewinne unterscheiden. In CHR-05 den gemeinsamen Renderer mit beiden Piloten einschließlich Pico abnehmen.
-
-4. Familien und Faktenarten gemäß Migrationskarte im selben Arbeitsbranch einzeln umstellen und abnehmen.
-
-5. Erst nach vollständiger Ergebnisdarstellung die Modi entfernen und das Abschlussaudit durchführen.
-
-Nach jedem abgenommenen Schritt den geprüften Commit, seine Nachweise und den nächsten Schritt lokal festhalten. Die [Vorlage](Fortschritt-Vorlage.md) dient der Wiederaufnahme.
-
-## Gemeinsame Abnahmekriterien
-
-- **Vollständigkeit:** Start, Zwischenschritt und Abschluss behalten jede unabhängige öffentliche Folge mit richtiger Quelle, Ziel und Reihenfolge. Derselbe Sachverhalt wird genau einmal ausgegeben.
-
-- **Fenster und Wiederholung.** Den vollständigen Ablauf mit einem Ausschnitt aus dem Live-Fenster von bis zu 80 Ereignissen vergleichen. Schrittverschiebungen, Lücken, Duplikate, mehrere Abläufe und Undo dürfen vorhandene Fakten weder verlieren noch vervielfachen. Einen nachweislich abgeschnittenen Anfang kenntlich machen. Fehlende Ursachen, Preise und Ergebnisse bleiben offen.
-
-- **Kosten und Wirkung:** Tatsächliche Pool-/Kartenzahlungen, Erträge, Marker und Zonenänderungen mit nativen LegalActions/applyAction gegen die Bestände prüfen; Darstellung liefert keinen eigenen Sollwert.
-
-- **Sichtschutz und Determinismus.** Für zwei intern unterschiedliche Stellungen mit gleichem öffentlichem Wissen die für jeden Empfänger zulässigen Angaben einschließlich Kartenverweisen prüfen. Engine-Sicht, WebSocket-Vollstand und Delta, Wiedereinstieg, Zuschauer und Replay einbeziehen. Keine zusätzlichen verdeckten Daten über neue Felder ausgeben. Native Ausführung und Replay müssen im selben Stand intern denselben Endhash liefern.
-
-- **Sprachen und Bedienung.** Beide Spielersichten in DE, EN und FR für Live und Replay prüfen, jeweils mit null, einem und mehreren Ergebnissen. Gruppen, Schalter und Filter bleiben sprachunabhängig. Schmale Breite und Tastaturbedienung im Browser prüfen.
-
-- **Ursächliche Korrektur:** Producer, Vertrag und zuständigen Sammler berichtigen. Keine Karten-ID-Sonderbehandlung, zweite wachsende Feldliste oder stiller Ersatzpfad für fehlende Daten.
-
-- **Prüftiefe:** nur direkt betroffene Funktionen und Fehlerpfade lokal prüfen; gültige Nachweise/Caches erhalten, einen nötigen vollständigen Web-Typecheck nach zusammengehörigen Änderungen bündeln. Breite Läufe ausschließlich nach ausdrücklichem Auftrag.
-
-- **Laufzeit:** Eingaben, Berechtigungen, Regeln und Sichtgrenzen weiterhin prüfen. Eigene Programmierfehler durch Zuständigkeiten/Typen und gezielte Tests/Audits absichern; keine routinemäßige Gesamtzustands- oder Credit-Gesamtprüfung in jeder Spielaktion oder KI-Simulation neu einführen.
-
-## Messung und Abschlussgrenze
-
-CHR-01 legt vergleichbare Szenarien und eine begrenzte Baseline fest. Später je Paket ersetzte Sonderpfade, verbleibende Payload-/Textschlüssel und nötige Ausnahmen dokumentieren; keine starren Zeilen-/Schlüsselzahlen als Ersatz für Korrektheit verwenden. Aufbau neuer gemeinsamer Infrastruktur kann den Bestand vorübergehend erhöhen. Weniger sichtbare Zeilen sind kein Nachweis für weniger gespeicherte oder übertragene Bytes.
-
-Claudes Zahlen zu Codeumfang, Textzahl und Node-Renderzeiten sind am C-Stand erhobene Näherungen mit begrenzter Umgebung. Sie sind weder eine aktuelle VPS-Lastmessung noch eine Prozent- oder Termin-Zusage. Weitere Sprachen sind im Design mitzudenken, ihre vollständige Übersetzung ist kein bereits beauftragter Umfang.
-
-Das Gesamtprojekt ist fachlich abgeschlossen, wenn die Migrationskarte vollständig zugeordnet und abgearbeitet ist, die eine Darstellung alle vereinbarten Ergebnisse erhält, ersetzte Sonderpfade entfernt sind und die passenden Nachweise vorliegen. Umsetzung, lokale Abnahme, Integration, GitHub-Veröffentlichung und VPS-Release bleiben getrennte Schritte mit ihren jeweiligen Freigaben.
-
-## Offene Entscheidungen vor Umsetzung
-
-- Wie lassen sich Ablauf, einzelne Folge und Zahlungsbeleg mit `resolvedEffects` verbinden? Den Entwurf an den gleichzeitigen Übergängen aus CHR-03 und den Mehrfachbelegen aus CHR-04 prüfen.
-
-- Reicht eine gemeinsame Berechnung der Zuggrenzen für Server und Web, oder muss die Engine den tatsächlichen Zugwechsel ausdrücklich veröffentlichen? Die Gegenproben zu Aubrey, Abwurf und Folgewirkungen in CHR-02 entscheiden darüber.
-
-- Grenze zwischen einem Fakt, einer Folge aus mehreren Fakten und einer tatsächlich notwendigen speziellen Formulierung.
-
-- Detaillierter Bestand und Zuschnitt der weiteren Run-/ICE-/Zugriffs-/Wertungs-/Wartungspakete nach CHR-01.
-
-- Welche zusätzlichen Teilpakete ergeben sich aus dem Abgleich mit der gewählten Ausgangsbasis und welche Reihenfolge erfordern ihre Abhängigkeiten?
-
-- Welche Teile der drei Produktstände sind auf der gewählten Basis bereits vorhanden? Auftragsunterlagen, Übernahmecommits und CI-Änderungen aus dem Pilotbranch bleiben getrennt.
-
-## Quellen und Übergabe
-
-**Unabhängige Reviews vom 26.12.2026.** A entwickelte ohne Projektblatt einen Entwurf aus dem Spielablauf. B prüfte die Planung gegen den Code von `main` und Pilot D. Die Empfehlung verbindet die Navigation aus A mit der Zuordnung jeder öffentlichen Folge aus B. Die anschließenden Gegenproben nutzten die Engine, Replays, Serverfunktionen und als statisches HTML gerenderte Panels. Die vollständige WebSocket-Verbindung, Browserbedienung und Laufzeit wurden dabei nicht geprüft.
-
-[Entwurf A](A-Blindentwurf-71b2b8307d.md) · [Konzeptkritik B](B-Konzeptkritik-71b2b8307d.md) · [Vergleich und praktische Gegenproben](Vergleich-71b2b8307d.md). Die drei Prüfberichte bestimmen die offenen Gegenproben und die Abnahmekriterien der Umstellung.
-
-- [PR #66 · Code, Lieferungen und Inline-Reviews](https://github.com/LevelX2/NETGRID/pull/66)
-
-- [Codex-Review D1/D2 mit ausführbaren Gegenproben](https://github.com/LevelX2/NETGRID/pull/66#issuecomment-7960007999)
-
-- [Unabhängiges Claude-Review C1–C5 / D1–D3](https://github.com/LevelX2/NETGRID/pull/66#pullrequestreview-6465235496)
-
-- [Claude · langfristiges Design, allgemeine Fakten und Grenzen der Messung](https://github.com/LevelX2/NETGRID/pull/66#issuecomment-7961098724)
-
-- [Dokumentierte Darstellungsentscheidung](https://github.com/LevelX2/NETGRID/pull/66#issuecomment-7961450638)
-
-- [Französische Gruppentitel · separater Nebenbefund](https://github.com/LevelX2/NETGRID/pull/66#issuecomment-7961530854)
-
-Neue Chats beginnen mit diesem Projektblatt, prüfen danach DOT-005 beziehungsweise den gerade betroffenen Paketstand und die aktuellen Repositoryverträge. Neue belastbare Entscheidungen hier nachführen; technische Spezifikationen im Repository führen und verlinken, statt sie parallel widersprüchlich zu pflegen.
+# Chronik-Rework
+
+Stand: 29.12.2026 · Status: teilweise umgesetzt, Gesamtabnahme offen
+
+Diese Seite führt Ziel, Entscheidungen, Umsetzungsstand, offene Arbeit und
+Abnahme des Chronik-Reworks. Sie gilt für alle beteiligten Chats, den
+Arbeitsbranch und die Dot-Aufträge. Die
+[Space-Arbeitsseite](https://chatgpt.com/space/page_d5b3f894530c81918eba02c26a361432)
+erschließt die laufenden Aufträge; sie ist keine zweite maßgebliche
+Projektbeschreibung. Technische Einzelregeln stehen im
+[Ablaufvertrag](Ablaufvertrag.md) und im
+[Präsentationsvertrag](../engine-presentation-boundaries.md).
+
+## Ziel und Abgrenzung
+
+Die Spielchronik soll jede zulässige öffentliche Folge vollständig,
+verständlich und genau einmal darstellen. Zug, Run, Handlung und einzelne
+Folge haben unterschiedliche Aufgaben. Zwei Runs auf dasselbe Fort bleiben
+unterscheidbar. Innerhalb einer Handlung steht die Quelle einmal über den
+geordneten Ergebnissen; einfache Meldungen bleiben einzeilig.
+
+Offene Entscheidungen bleiben offen, bis ihr eigener Abschluss belegt ist.
+Bereits ausgeführte Folgen und eigenständige Reaktionen bleiben erhalten.
+Ein bloßes Schließen einer Ansicht erzeugt keine neue fachliche Meldung.
+Alle relevanten öffentlichen Ergebnisse sollen später in einer Darstellung
+stehen. Die Modi simple, medium und full entfallen erst nach dem
+Vollständigkeitsnachweis. Zusätzliche Karteninformationen dürfen aufklappbar
+bleiben.
+
+Der Auftrag umfasst CHR-01 bis CHR-15 und die dafür nötigen Teilpakete.
+Spielregeln, LegalActions, KI-Strategien, Sichtrechte, Zufallsverfahren,
+Releases und Deployment gehören nicht zur Umstellung. Das technische
+Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
+
+## Aktueller Stand
+
+| Gegenstand | Belegter Stand |
+| --- | --- |
+| Abgenommene Produktbasis | `c29236255e0507285a6b1f549ab1c8de5afab0f1`, Baum `48acf558e951ffa703bda3f37d368ba1686e90f3`; einschließlich CHR-09b.2 lokal nach main übernommen und normal auf GitHub gesichert |
+| Eigener Arbeitsbereich | `codex/chronik-rework` in `C:/Users/Lui/.codex/worktrees/chronik-rework/NETGRID`; main entwickelt sich durch andere Threads weiter |
+| Gesamtgoal | Pausiert; keine Gesamtabnahme oder automatische Reaktivierung |
+| Gesonderter Paketzyklus | Gesondert freigegebene Lieferprüfung alle 30 Minuten; operative Wiederaufnahme und Schedulerzustand führt das private Journal |
+| Aktuelles Produktpaket | [CHR-11c.2 · Nacharbeit 3 · P2](https://chatgpt.com/space/page_d1f05d1a73348191b64c6618b0d58915); noch nicht als Paket abgenommen. FINAL-v4 ist geliefert und lokal noch ungeprüft; Rückgabe und Detailstatus führt dieselbe Auftragsseite |
+| Produktumfang der letzten Abnahme | 138 Dateien und 26.436 physische TS/TSX-Zeilen im Chronikmodell ohne Tests; ursprünglich 25.677, also +759 |
+| Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
+
+CHR-01 bis CHR-03 haben Bestand, Messbasis, strukturierte Zug-/Runzuordnung,
+Lieferabgleich, öffentliche Bindungen und Sicht-/Transportproben geschaffen.
+Zahlungs-, Ergebnislisten- und Rückbauarbeiten wurden vor dem weiteren
+Familienausbau vorgezogen. Der fachliche Detailbestand mit Erzeugern,
+Verbrauchern, Gegenproben und den jeweils belegten Teilabnahmen steht in der
+[Migrationskarte](Migrationskarte.md). Eine zugeordnete Zeile bedeutet noch
+keine erfolgreiche Umstellung der gesamten Familie.
+
+**Bereits erfüllte Nutzerbeispiele.** CHR-05a.2 ist mit
+`1cd0b184ae0d2659020329d9749c47127f631752` integriert:
+Puls L-2 meldet das reine Ansichtsschließen nicht zusätzlich; tatsächliche
+Messungsfolgen bleiben erhalten. Nur eine Kleinigkeit verwendet eine
+gemeinsame Liste für tatsächlichen Creditgewinn, Ziehen und kostenlose
+Wartung, offene Wahl sowie späteres Ziel oder Verzicht. Eine weitere
+Kombination bekannter Folgen ist ohne Kartenzweig nachgewiesen. Diese Fälle
+werden nicht erneut als offene Aufträge eingereiht.
+
+Weitere abgenommene Bausteine umfassen gebundene Runzahlungen und
+Rückversetzungen, den gemeinsamen Primäreinstieg, Ziehinstallation mit
+Speicherwahl, Marker je öffentlichem ICE-Ziel, FIFO-Tagprävention,
+Zugwechselhinweise sowie tatsächliche öffentliche Korp-Abgänge und
+HQ-Abwürfe. Ihre Einzelabnahmen ersetzen weder die restliche
+Familienmigration noch CHR-14/15.
+
+### Offenes Paket: Zugstart-Würfelserie
+
+Dot hat Nacharbeit 3 inzwischen als FINAL-v4 geliefert (185.987 Bytes, gemeldete SHA256 `b32eefb9d4f38449954c53e056ec6b1c628e382052bba890e02348af946b1463`). Diese neue Rückgabe ist noch nicht lokal geprüft oder abgenommen. Die nachstehenden konkreten Tests und Befunde betreffen FINAL-v3/Nacharbeit 2; sie dürfen nicht als Prüfung von FINAL-v4 ausgegeben werden.
+
+Die bisherigen drei Rückgaben von CHR-11c.2 sind als Paket nicht abgenommen.
+FINAL-v3/Nacharbeit 2 ist an SHA256
+`d9a6804d128e4ab17c1a3ec25502d0f13a52c0e55bc345ef2f36c77b039c035c`
+und Baum `f2db1b74199ba3eea3a5cad722d27e54ff4c1dc2` gebunden.
+
+Lokal bestanden 10 Engine-, 9 Shared- und 13 Web-/Cuefälle sowie eine strikte
+Prüfung mit 29 expliziten Roots und 3.603 Programmdateien ohne Diagnose.
+Der Engine-Scope einschließlich echter Schadens- und Rewardfortsetzung
+hat den unabhängigen Review bestanden. Der gemeinsame Sammler liefert
+allgemeine verworfene Gruppen und enthält keine Roll-/Phasenpolitik mehr.
+
+Offen bleibt der übereinstimmende Architektur-/Consumerbefund:
+`turnStartTagRollReceivedPresentation::continuous()` entscheidet
+Kontinuität nochmals selbst und verlangt gleiche Revisionen. Ein nach
+Undo erhaltener Anfang und ein erneuerter gültiger Suffix dürfen jedoch
+unterschiedliche Revisionen haben. Dadurch können Empfangsbindung oder
+Ablösung verloren gehen und Taganzeige, Badge oder Ton doppelt entstehen.
+Die konkreten neuen Gegenfälle sind bislang statisch hergeleitet.
+
+Nacharbeit 3 muss Zugehörigkeit und Kontinuität aus dem bestehenden
+gemeinsamen Liefer-/Ablaufowner beziehen. Der fachliche Leser prüft Quelle,
+Serie, Würfe und tatsächliche Menge. Nur den Revisionsvergleich zu
+entfernen genügt nicht. Die Gegenfälle müssen zunächst native-derived rot,
+anschließend grün belegt werden. Eine kontrollierte Revisionsbelegung ist
+kein Nachweis eines tatsächlich ausgeführten Browser-Undo. Unveränderte
+gültige Engineergebnisse werden wiederverwendet.
+
+## Funktionsweise und Zuständigkeiten
+
+1. **Engine:** Ein tatsächlich ausgeführter Übergang erzeugt typisierte
+   Ergebnisse. Herkunft und Fortsetzung werden vor der ersten
+   Unterbrechung gebunden. Kosten, Mengen, Ziele und Regeln bleiben beim
+   zuständigen mechanischen Owner.
+2. **Sicht und Lieferung:** Server und Web bestimmen den für den Empfänger
+   zulässigen, autoritativ angenommenen Verlauf. Identische Lieferungen
+   werden vor Verdichtung behandelt; Undo verwirft den ersetzten Suffix.
+   Die Identität eines Ereignisses besteht aus Revision und Ereignisnummer.
+   Verschiedene gültige Ereignisse müssen nicht dieselbe Revision haben.
+3. **Gemeinsame Ablaufprojektion:** Öffentliche `chronicleParts` verweisen
+   auf geschlossene typisierte Belege beziehungsweise tatsächliche
+   `resolvedEffects` mit stabiler `effectId`. Der gemeinsame Sammler
+   entscheidet Bindung, Kontinuität, Lücken und Widersprüche, ohne
+   Karten-, Mechanik- oder Sprachwissen.
+4. **Fachliche Leser und Ergebnisliste:** Leser prüfen ihren konkreten
+   Beleg. Die gemeinsame Präsentation ersetzt nur nachweislich erledigte
+   Fragen und erhält jede unabhängige Folge. Erst danach entstehen
+   lokalisierte Texte, Kartenverweise und Darstellung.
+5. **Live, Replay und Hinweise:** Sie verwenden dieselbe angenommene
+   Ereignisgrundlage und Zuständigkeiten. Zusätzliche Badge-/Tonpfade
+   dürfen denselben tatsächlichen Empfang nicht nochmals bestätigen.
+
+Die vollständigen Bindungs- und Fehlerregeln führt der
+[Ablaufvertrag](Ablaufvertrag.md); die Grenze zwischen Enginefakten,
+Lokalisierung und Webausgabe der
+[Präsentationsvertrag](../engine-presentation-boundaries.md).
+[Öffentliche Ereignisse](../../engine/public-event-payload-architecture.md)
+und [Sichtschutz](../../engine/hidden-information-architecture.md) bleiben
+übergreifende Verträge.
+
+Neue Karten kombinieren vorhandene Fakten und Belege. Ein neuer fachlicher
+Beleg kann einen typisierten Erzeuger, einen geschlossenen Leser und eine
+Übersetzung benötigen. Er erhält keinen eigenen Gruppierer, keine zweite
+Ablaufverfolgung, keine Karten-ID-/Namens-/Label-Ausnahme, keine wachsende
+Ergebnisfeld-Registry und kein Parsen fertiger Sätze. Gleiche Beträge oder
+gleiche Quelldefinitionen beweisen keine gemeinsame Wirkung. Zwei echte
+gleichlautende Handlungen bleiben zwei.
+
+## Roadmap und Abnahme
+
+Die Kennungen bezeichnen fachliche Arbeit, keine chronologische
+Fertigstellungszusage. Innerhalb der noch offenen Familien werden kleine
+zusammenhängende Teilpakete mit festem Stand, Gegenprobe und eigener
+Abnahme geschnitten. Der aktuelle Einzelzuschnitt steht in der
+Migrationskarte und auf dem jeweils einen laufenden Dot-Auftrag.
+
+| Bereich | Verbindliches Ergebnis und Abschlussgrenze |
+| --- | --- |
+| CHR-01 | Alle bestehenden Wege von Engine über Sicht, Transport, Reconnect und Replay bis Panel/Hinweis/Optionen zuordnen; Messbasis und Zusatzfamilien bestimmen |
+| CHR-02 | Gemeinsame fachliche Zuggrenzen und sprachunabhängige Zug-/Rungruppen; Aubrey-Runs gehören trotz end_turn-Zahlung zum bisherigen Runner-Zug |
+| CHR-03 | Lieferung vor Verdichtung abgleichen; getrennte Ereignis-/Ablauf-/Folgenidentitäten, mehrere Bezüge je Ereignis und sichere Sicht einschließlich Vollstand, Delta, Zuschauer, Undo und Reconnect |
+| CHR-04a/b | Pool-, Karten-, wiederkehrende, temporäre und Publicity-Zahlungen sowie unabhängige Gewinne einmalig belegen; Saldo und Marker sind keine weiteren Gewinne |
+| CHR-05a | Gemeinsame Ergebnisliste und vollständige unabhängige Zusatzfolgen; Zahlungen/Gewinne bleiben Voraussetzung der Gesamtabnahme |
+| CHR-05b/c | Angel Gibson mit 0/1/2 HQ-Karten und privater Einsicht; Ersatzteilkatalog mit zwei Funden, Pico-Installation, zweiter Karte auf der Hand und getrennter privater Folge |
+| CHR-06 | Suche, Vorzeigen, Aufdecken, private Durchsicht, Mischen und Verbleib von null/einem/mehreren Funden |
+| CHR-07 | Installation, öffentliche Zonenwechsel, Hosting, Speicher-/Reservewahl, Ersatz, Verzicht und tatsächlich gezahlte Kosten |
+| CHR-08 | Markerart, öffentliches Ziel, Mutation und tatsächlicher Bestand neben Zahlung und eigenständigen Reaktionen |
+| CHR-09 | Tatsächliche Zieh-/Ablagemengen, Teilmengen, offene Entscheidungen und private gegen öffentliche Kartenidentitäten |
+| CHR-10 | Schaden, offene Prävention, Ersatz, Verbrauch, Rest, Quellentrash, Flatline und unabhängige Folgereaktionen |
+| CHR-11 | Taggewinn/-entfernung, Prävention, Kosten, Verzicht und tatsächlicher Bestand; aktuell CHR-11c.2 |
+| CHR-12 | Publicity-Änderung und Tausch beider Richtungen einschließlich Null und eigenständiger Gegenleistung |
+| CHR-12.1–12.4 | Runstart/-ende/-umleitung/-sperre, ICE/Begegnung/Subroutinen, Zugriff/Alternativen/Trash sowie Fortschritt/Wertung/Raub/Tausch/Punkte |
+| CHR-12.5–12.8 | Wartung/Zugbeginn/Einkommen, Trace/Gebote/Gegen-Trace, Auswahlbeginn/-abschluss/Würfel sowie Setup/Zeitablauf/Aktionsschuld/Spielende |
+| CHR-12.9 | Aktionshinweise, Akteurspräfix, Quellen, sichtbare Folgen und direkte Audioentscheidung; Sprachtext darf keine Klassifizierung steuern |
+| CHR-13 | Fachlich gleiche natürliche Begriffe und Mengen in DE/EN/FR; null, Singular und Plural |
+| CHR-14a | Stummer Firefox: Live/Replay, breit/schmal, Fokus, Links, Tooltips, Klappzustand und Leseposition; alle früheren Detailergebnisse zugeordnet |
+| CHR-14b | Erst nach vollständiger Abdeckung alte Modusumschalter und ausschließlich zugehörige Typ-/Speicher-/Replaypfade entfernen; unabhängige Einstellungen erhalten |
+| CHR-15 | Bestand und Migrationskarte unabhängig neu abgleichen, dieselben Messszenarien wiederholen, technische Beschreibung abschließen und Gesamtreview bestehen |
+
+### Vorgezogene Arbeiten während CHR-04a
+
+CHR-12.9a/b (Korpus und Live-Hinweise), CHR-05a.1 (geordnete Ergebnisse),
+CHR-05a.2 (gemeinsame Liste) und der nachfolgende CHR-12.9c-Rückbau wurden
+vor dem weiteren Familienausbau vorgezogen. Die Zahlungs-/Gewinnabnahme
+von CHR-04 sowie die Pilotabnahmen CHR-05b/c bleiben eigenständig.
+CHR-12.9 bezeichnet Hinweise; `04a.12.9` ist ein eigener Zahlungsfall.
+
+Nach Abschluss des laufenden CHR-11c.2 nur die nächste tatsächlich offene
+Familie anhand der Migrationskarte auswählen. Bekannte Varianten verwenden
+ihren gemeinsamen Owner. Die Reihenfolge darf keinen noch offenen Pfad
+durch eine globale Fertigmeldung verdecken. Weitere bei der Bestandsaufnahme
+belegte Wege gehören als Teilpakete in denselben Gesamtumfang.
+
+## Prüfungen und entscheidende Gegenproben
+
+Neue oder geänderte Mechaniken nativ über LegalActions und `applyAction`
+bis zur erlaubten Sicht und tatsächlichen Chronik verfolgen. Native
+Ausführung und Replay desselben Stands müssen denselben internen Endhash
+liefern. Öffentlich wird kein StateHash als Bindung eingeführt.
+
+Die folgenden ursprünglichen Gegenproben bleiben fachlich maßgeblich; die
+alten Fehlerzahlen beschreiben ausschließlich ihre damaligen Stände
+(`71b2b8307d`, nachgeprüft teils `8bcf8de266`, gegenüber Pilot D
+`c567325660`). Sie sind keine Aussage über aktuelle Fehler:
+
+| Gegenprobe | Eingabeart und bleibende Anforderung |
+| --- | --- |
+| Aubrey: zwei Archiv-Runs bei 2 Credits/0 Klicks | Nativer Verlauf mit Serverprojektion: Zahlung, beide Runs, tatsächlichen Zugabschluss und Folgewirkung korrekt zuordnen; Live und Replay gleich einklappen |
+| Credit, HQ-Run, Abbruch, Credit | Kontrollierte Ereignisfolge: in DE/EN/FR je ein Zug-/Run-Schalter; die frühere französische Doppelgruppe sprachunabhängig beheben |
+| Gefälschte Startbefehle: Ausspielen oder Zielwahl doppelt liefern | Native Ereignisse, künstlich wiederholte Lieferung: genau eine Handlung/Marke und konkretes ICE-Ziel; keine zweite Engineaktion oder beobachtete Serverdoppellieferung behaupten |
+| Ersatzteilkatalog: zwei Funde und Pico | Nativer Übergang: zweite Karte bleibt auf der Hand, private Folge nur beim Runner; 80er-Fenster und verschobener Anfang dürfen Ergebnisse nicht verlieren |
+| Publicity 2 gegen Credits 6 plus Pool 4→10 | Kontrolliert kombinierte öffentliche Belege: ein Gewinn; zwei tatsächlich unabhängige Gewinne zu 6 dagegen beide sichtbar |
+| Erhaltener Anfang und erneuerter Suffix nach Undo | Unterschiedliche Revisionen verschiedener gültiger Ereignisse zulassen; verworfene Geschichte nicht wieder verbinden |
+| Bedienung und Transport | Statisches HTML belegt keine WebSocket-Verbindung, Browserleseposition oder Tastaturbedienung; solche Nachweise gesondert führen |
+
+Der ursprüngliche Pilotvergleich zeigte zusätzlich Typinkompatibilität beim
+Zugriff auf `PublicGameEvent.stateHashAfter` trotz sauberer Textzusammenführung.
+Die damaligen sieben Konfliktdateien sind keine aktuelle Konfliktliste.
+Bei jeder Integration tatsächliche Überschneidungen und Verträge prüfen.
+Historische Hashwerte zwischen verschiedenen Builds sind keine
+Regressionsvorgabe.
+
+Für jede betroffene Familie beide Spielersichten, Beobachter und DE/EN/FR
+prüfen; bis CHR-14b auch die bestehenden Modi. Fehlender Anfang, interne
+Lücke, widersprüchlicher Beleg, gleiche Quelle, echte zweite Aktion,
+Duplikat und Undo sind getrennte Fälle. Die
+[Testregeln](../../../runbooks/testing.md) führen die gezielte Auswahl.
+Keine vollständigen lokalen Paket-/Workspace-Typechecks, breiten
+Testsuiten oder großen CI-Läufe aus dem Umfang des Reworks ableiten.
+
+## Messung und Erfolgskriterien
+
+[Messung.md](Messung.md) enthält die reproduzierbare CHR-01b-Baseline für
+`de6883531c` bei Produktcode `9414023c88`: Socket-Nachrichten,
+Node-Projektions-/Renderzeiten und Erhebungsgrenzen. Vor CHR-15 dieselben
+Szenarien mit gleicher Umgebung wiederholen. Sie belegen weder VPS-Last
+noch Browserlaufzeit oder einen bereits erreichten Trafficvorteil.
+
+An Übernahmepunkten physische TS/TSX-Zeilen einschließlich Leerzeilen und
+Kommentaren unter `apps/web/features/chronicle/model` ohne Tests zählen.
+Produktänderungen über alle Schichten, Tests/Hilfen, Kataloge und
+Dokumentation getrennt bilanzieren. Fremde main-Änderungen nicht als
+eigene Paketbilanz ausweisen. Verlagerung ist keine Einsparung.
+
+Der letzte abgenommene Modellstand liegt noch 759 Zeilen über der
+ursprünglichen Basis. Das Rückbauziel bleibt ein kleinerer Modellbestand
+bei vollständiger Abdeckung; es ist keine Zusage von 5.000 Zeilen und
+kein Ersatz für Korrektheit. Ein bloßer Zeilenrückgang beweist weder
+weniger übertragene Daten noch kürzere Laufzeit.
+
+## Arbeitsweise und Berechtigungen
+
+- Genau ein eigener Worktree und Branch; vorhandene geprüfte Arbeit und
+  fremde Änderungen erhalten. Ursprüngliche Startbasis ist
+  `9414023c8829677125a33d9d64be299c9ee0c81b`.
+- Nach jedem fachlichen Schritt und Teilpaket neuer unabhängiger,
+  ausschließlich lesender Review. Bestätigte Mängel ursächlich beheben,
+  geänderte Fassung gezielt prüfen und frisch nachprüfen lassen.
+  Reviewer führen keine Datei-, Index- oder Space-Mutationen aus.
+- Abgenommenen Paketstand lokal committen und mit seinem geprüften Baum
+  sichern. Prüfergebnis, Scope, Grenzen und nächste Handlung müssen ohne
+  Ursprungsdialog nachvollziehbar sein.
+- Der freigegebene Dot-Zyklus umfasst Lieferung prüfen, gezielt testen,
+  unabhängig abnehmen, lokal nach main übernehmen, normal origin/main
+  pushen und genau ein nächstes kleines P2-Paket einreihen. Eine
+  Dot-Lieferung ist noch keine lokale Abnahme. Ungeprüfte Kandidaten
+  werden weder übernommen noch als Fortschritt gezählt.
+- Vor Integration prüfen, ob der Commit bereits in main enthalten ist.
+  Sonst aktuellen main im eigenen Worktree abgleichen, beide Absichten
+  erhalten und nur betroffene Zusammenführungspfade gezielt nachprüfen.
+- Der Zyklus erlaubt keinen Force-Push, neues Remoteziel, PR, Release,
+  Deployment, Wiki-Push, breiten Lauf oder unbestätigten Löschvorgang.
+  Dot erhält keine eigenen Integrations-, Push-, Zeitplan- oder
+  Folgeauftragsrechte. Ein Nutzerstopp hat Vorrang.
+
+## Offene Entscheidungen und Abschluss
+
+Vier nach aktueller Erhebung ungenutzte Funktionen warten weiterhin auf
+ausdrückliche Löschfreigabe:
+`event-facts.ts::prepareEvent`, `actions.ts::describeAction`,
+`event.ts::finishEvent` und
+`access.ts::successfulRunCreditLossChronicleSummary`, jeweils unter
+`apps/web/features/chronicle/model/`, samt danach ungenutzten Imports
+und nötiger Entkopplung des weiter verwendeten EventFacts-Typs.
+Eine frühere Freigabe anderer Dateien/Symbole gilt hierfür nicht.
+Keine ganze Datei oder reine Typvorbereitung ist damit beauftragt.
+
+Das Projekt ist erst abgeschlossen, wenn jeder bestehende Weg in der
+Migrationskarte einen geprüften neuen Platz oder eine begründete
+unveränderte Behandlung besitzt, sämtliche nötigen Familien und
+Pilotabnahmen vorliegen, CHR-14/15 bestanden sind, die Messgrenzen klar
+bleiben und ein neues unabhängiges Gesamtreview keine auftragsrelevanten
+Mängel mehr findet. Ein grünes Teilpaket, eine Lieferung oder ein Bericht
+erfüllt diese Grenze nicht.
+
+## Ergänzende Unterlagen und Aufbewahrung
+
+| Unterlage | Eigene aktuelle Aufgabe und Ende des Bedarfs |
+| --- | --- |
+| [Ablaufvertrag](Ablaufvertrag.md) | Gemeinsamer technischer Vertrag; bleibt während Implementierung und späterer Weiterentwicklung maßgeblich |
+| [Migrationskarte](Migrationskarte.md) | Aktive Zuordnung von Erzeugern, Verbrauchern, Ersatzwegen und Restabnahmen; mindestens bis CHR-15 nötig |
+| [Messung](Messung.md) | Reproduzierbare Ausgangsvergleichsmessung; bis zum Endvergleich und solange daraus Aussagen abgeleitet werden |
+| [Laufende Dot-Aufträge](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c) | Auftrag, Rückgabe und lokale Abnahme des jeweiligen Pakets; nach Abschluss verwertbare Erkenntnisse hier beziehungsweise im zuständigen Vertrag pflegen |
+| Privates `docs/Berichte/Chronik-Rework/Arbeitsstand.md` im Worktree | Detaillierte Abnahme- und Wiederherstellungsnachweise; aktueller Wiederaufnahmekopf statt vollständiger Chronik lesen |
+| Private Originalpatches, fünf Stashes und Integritäts-/Prüf-/Übergabenachweise | Unabgenommene Arbeit, eindeutige Rückgaben und noch benötigte Abnahmen erhalten; vor späterer Entfernung aktuellen Bedarf prüfen |
+| Privates ursprüngliches Auftragsbündel im Hauptcheckout | Der pausierte Goaltext verweist noch auf diese Eingangsunterlagen; bis zur Ablösung dieses Lesepfads erhalten. Für aktuelle Entscheidungen führt diese Projektseite |
+| Private Architekturprüfung `Architekturpruefung-78e01b64bb.md` | Eigenständige Vergleichsmessung und Abhängigkeitsanalyse mit dokumentierten Grenzen; keine automatische Entfernung |
+
+Die fortgeltenden Anforderungen und Gegenproben aus früheren Plan-,
+Start- und Reviewunterlagen sind hier beziehungsweise in den technischen
+Referenzen konsolidiert. Historische Fassungen versionierter Unterlagen
+bleiben über Git nachvollziehbar. Neue Unterlagen brauchen eine eigene
+aktuelle Aufgabe; die Bestandsprüfung wird spätestens bei CHR-15 erneuert.
+
+Private Dokumentations-Prüffassungen und der konkrete Freigabe-/Linknachweis
+dieser Konsolidierung bleiben bis zur Integration und Prüfung der neuen
+öffentlichen Dokumentationseinstiege nötig. Danach ihren Bedarf erneut
+prüfen; die heutige Pfadfreigabe erlaubt keine weitere pauschale Bereinigung.

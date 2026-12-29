@@ -28,6 +28,9 @@ ergänzen fünf englische Leitfäden.
 
 ## Aktive Projekte
 
+- [Better Tests](architecture/better-tests.md) bündelt die laufende
+  Testüberarbeitung, stabile Erwartungen, wirtschaftlichen Testaufbau und
+  die Nachpflege seit der ursprünglichen Inventur hinzugekommener Tests.
 - [Decklabor](architecture/deck-library/deck-lab.md) verbindet KI-Vergleiche,
   laufende Fehlerprüfung und die [Auswertung der Deckleistung](architecture/deck-library/deck-performance.md).
 - [First Blood – Strategische Deckanalyse](architecture/deck-library/projekt-first-blood-phase-2.md)

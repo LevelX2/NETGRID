@@ -17,12 +17,22 @@ Die [fünf technischen Leitfäden](../README.md#technische-leitfäden) erklären
 Sprachwahl, Deckbau, beide importierten Erweiterungen, Wartungsfenster und
 die Verwaltung der Kartenbilder.
 
+## Better Tests
+
+[Better Tests](better-tests.md) führt die laufende Prüfung und Überarbeitung
+des Testbestands: fachliche Aussage, Stabilität bei erlaubtem Wachstum,
+Laufzeit, Dot-Abnahme und Nachpflege neuer Tests. Gemeinsame Anforderungen
+stehen im [Testvertrag](test-tiers-and-package-boundaries-2026-07-10.md),
+die Ausführung im [Test-Runbook](../runbooks/testing.md).
+
 ## Spielchronik
 
-Das [Projektblatt zum Chronik-Rework](localization/chronik-rework/Projektblatt.md)
-beschreibt die gemeinsame Darstellung für Live-Spiel und Replay. Der
-[Umsetzungsplan](localization/chronik-rework/Umsetzungsplan.md) ordnet die
-Gegenproben aus den Reviews den Arbeitsschritten und ihren Abnahmen zu.
+Das [Chronik-Rework](localization/chronik-rework/Projektblatt.md) führt Ziel,
+Funktionsweise, belegten Stand, offene Pakete und Abnahme der gemeinsamen
+Spielchronik. [Ablaufvertrag](localization/chronik-rework/Ablaufvertrag.md),
+[Migrationskarte](localization/chronik-rework/Migrationskarte.md) und
+[Messbasis](localization/chronik-rework/Messung.md) erfüllen getrennte technische
+Referenz- und Prüfaufgaben.
 
 ## Vom Kartenentwurf zur Spielaktion
 
