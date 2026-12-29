@@ -27,7 +27,7 @@ import { expect, it } from "vitest";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
-import { spacedMarkupText } from "../../test-utils/markup";
+import { accessibleCreditText, spacedMarkupText } from "../../test-utils/markup";
 import { ChroniclePanel } from "./ChroniclePanel";
 
 const messages = { de, en, fr };
@@ -197,10 +197,11 @@ it("preserves actual simultaneous paid HQ discards, producer order and same-defi
   }
 });
 
-it("diagnoses controlled damaged public HQ discards, preserves native retained-card payment and leaves legitimate absence alone", () => {
-  const f = retainedHqFixture();
-  const hidden = retainedHqFixture(2);
-  for (const side of viewers) {
+it.each(viewers)(
+  "diagnoses damaged public HQ discards for %s while preserving payment and legitimate absence",
+  (side) => {
+    const f = retainedHqFixture();
+    const hidden = retainedHqFixture(2);
     const event = events(f.after, side).at(-1)!;
     const valid = event.publicPayload.faceupCorpHqDiscards!;
     const hiddenEvent = events(hidden.after, side).at(-1)!;
@@ -246,9 +247,10 @@ it("diagnoses controlled damaged public HQ discards, preserves native retained-c
         expect(projected.title).toContain(payment);
         expect(projected.title).not.toMatch(/face ?down|verdeckt|face cachée/i);
         for (const mode of modes) {
-          const rendered = brokenUi.render([opening, corrupt], mode);
+          const markup = brokenUi.renderMarkup([opening, corrupt], mode);
+          const rendered = accessibleCreditText(markup);
           expect(rendered.split(diagnostic)).toHaveLength(2);
-          expect(brokenUi.renderMarkup([opening, corrupt], mode).split('data-chronicle-diagnostic="faceup-hq-discard-invalid"')).toHaveLength(2);
+          expect(markup.split('data-chronicle-diagnostic="faceup-hq-discard-invalid"')).toHaveLength(2);
           for (const text of receiptTexts) expect(rendered).not.toContain(text);
           expect(rendered).not.toContain("Forged");
         }
@@ -264,15 +266,12 @@ it("diagnoses controlled damaged public HQ discards, preserves native retained-c
         Object.assign(blank.cardPresentationsById[id]!, { displayTitle: " " });
         assertInvalid(event, blank);
       }
-      for (const absent of [undefined]) {
-        const item = ui.show(withReceipts(absent));
-        expect(item.resultLines?.some(line=>line.diagnostic)).not.toBe(true);
-        for (const text of receiptTexts) expect(item.title).not.toContain(text);
-      }
-
+      const item = ui.show(withReceipts(undefined));
+      expect(item.resultLines?.some(line=>line.diagnostic)).not.toBe(true);
+      for (const text of receiptTexts) expect(item.title).not.toContain(text);
     }
-  }
-});
+  },
+);
 
 it("keeps the actual public HQ discard distinct from its private draw and credit gain", () => {
   const f = corpDrawDiscardFixture({ source: 1321 });
