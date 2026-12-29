@@ -2,6 +2,7 @@ import { fixtureInstalled } from "../../../../tests/cards/interface-upgrade/fixt
 import { apply } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { chronicleEventDetail } from "./model/event-detail";
+import { chronicleFaceupCorpHqDiscards } from "./model/faceup-corp-hq-discards";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
@@ -170,6 +171,10 @@ it("shows only the paid attempt until the Corp responds, even in a one-event win
         const translate = translator(locale);
         const cards = presentedCards(ids, locale);
         const context = { translate, cardPresentationsById: cards };
+        const faceupHqDiscards = chronicleFaceupCorpHqDiscards(
+          event.publicPayload,
+          context,
+        );
         const item = formatChronicleEvent(event, side, context);
         const wait = {
           de: "Reaktion der Korp ausstehend",
@@ -191,7 +196,14 @@ it("shows only the paid attempt until the Corp responds, even in a one-event win
         }
         expect(JSON.stringify(item)).not.toMatch(premature);
         expect(
-          chronicleEventDetail(event, side, context, "Runner", "R1"),
+          chronicleEventDetail(
+            event,
+            side,
+            context,
+            "Runner",
+            "R1",
+            faceupHqDiscards,
+          ),
         ).toBeUndefined();
         if (locale === "de")
           expect(

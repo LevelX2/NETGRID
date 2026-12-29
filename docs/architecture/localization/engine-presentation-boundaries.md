@@ -1547,6 +1547,44 @@ Unabhängige Auszahlungen, Schaden, Archivdienst und andere Folgen behalten
 ihre bestehenden Owner. Künftige Karten mit dieser Subroutine verwenden
 denselben Mutations- und Ergebnisowner, keine neue Karten-ID-Ausnahme.
 
+### Tatsächlich öffentliche HQ-Abwürfe
+
+Der bestehende `discardHandCard`-Owner veröffentlicht über
+`recordPublicCorpHqDiscard` nur die tatsächlich offen ins Archiv
+abgeworfenen HQ-Karten. `faceupCorpHqDiscards` ist eine terminale,
+geordnete Liste aus Quellen- und Zieldefinition, ohne physische private
+Kennung. Die vorherige private Auswahl, nicht abgeworfene Handkarten,
+private Ziehkarten und Abwürfe unter der Aufdeckungsschwelle liefern keine
+öffentliche Abwurfidentität. Ein späterer Schwellenverlust ändert nicht
+rückwirkend die damalige Sicht. Ein echter Trash und der Archivdienst
+bleiben unabhängige Vorgänge.
+
+Der vorhandene `chronicleFaceupCorpHqDiscards`-Leser wird an der gemeinsamen
+Ereignispräsentation einmal ausgewertet. Er verlangt gültige kanonische
+Quellen- und Zieltitel und erhält Reihenfolge sowie gleiche Definitionen
+als getrennte Ergebnisse. Für die atomaren HQ-Aufbewahrungs- und
+Abwurf/Gewinn/Zieh-Auflösungen ist die vorhandene tatsächliche Abwurfanzahl
+die Vollständigkeitsgrenze: eine vorhandene Liste muss diese Anzahl
+erfüllen, nicht nur einen Ausschnitt. Ein fehlendes Feld erzeugt kein
+positives Ergebnis. Eine beschädigte vorhandene Liste erzeugt statt
+Teil-Erfolgen eine neutrale Ergebniszeile mit öffentlicher Ereignisnummer
+(`faceup-hq-discard-invalid`) ohne Kartenbezug; unabhängige Zahlung,
+Gutschrift, Ziehen und weitere Belege bleiben sichtbar. Die betroffenen
+Primärtexte behaupten bei einem vollständig belegten öffentlichen
+Abwurf nicht nochmals einen generischen verdeckten Abwurf. Beim
+getrennten Creditverteilungsfenster bleiben offene und aufgelöste
+Gutschrift sowie die tatsächliche spätere Ziehfolge beim bisherigen
+Owner. Der Cam-Counter-/Schwellenleser bleibt unverändert angeschlossen.
+
+`chrysalid-matrix-dumpster-cam.test.tsx` verfolgt tatsächliche
+LegalActions und Ergebnisse einschließlich mehrerer physischer
+HQ-Abwürfe, gleicher Definitionen, privater Auswahl, wirklicher Zahlung,
+unterbrochener Gutschrift, Wartung und getrenntem Archivdienst aus beiden
+Spielersichten und Beobachter, JSON/Replay und den drei Detailmodi in
+DE/EN/FR. Kontrolliert beschädigte öffentliche Eingaben sind ausdrücklich
+keine nativen Regelfehler. Es gibt keinen neuen Ablaufcursor oder
+Regel-/Karten-ID-Sonderweg.
+
 ### Tagvermeidung bei Ziehen und Zugende
 
 Bei einer Tagfolge durch eine gerezzte Installation bindet

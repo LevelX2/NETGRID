@@ -7,6 +7,7 @@ import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
 import { chronicleEventDetail } from "./model/event-detail";
+import { chronicleFaceupCorpHqDiscards } from "./model/faceup-corp-hq-discards";
 
 const messages = { de, en, fr };
 const catalog = {
@@ -105,6 +106,7 @@ describe.each(Object.keys(messages) as (keyof typeof messages)[])(
     );
 
     it("renders an addition when no specialized base description applies", () => {
+      const presentation = context(locale);
       const input = freeze({
         ...event(structuredClone(additions)),
         type: "trigger_ability",
@@ -113,12 +115,17 @@ describe.each(Object.keys(messages) as (keyof typeof messages)[])(
           ...structuredClone(additions),
         },
       });
+      const faceupHqDiscards = chronicleFaceupCorpHqDiscards(
+        input.publicPayload,
+        presentation,
+      );
       const detail = chronicleEventDetail(
         input,
         "runner",
-        context(locale),
+        presentation,
         "Runner",
         "HQ",
+        faceupHqDiscards,
       );
       const title = detail?.title;
       if (title === undefined) throw Error("Missing composed title");
@@ -139,12 +146,17 @@ describe.each(Object.keys(messages) as (keyof typeof messages)[])(
           ],
         }),
       );
+      const faceupHqDiscards = chronicleFaceupCorpHqDiscards(
+        input.publicPayload,
+        presentation,
+      );
       const detail = chronicleEventDetail(
         input,
         "corp",
         presentation,
         "Corp",
         "HQ",
+        faceupHqDiscards,
       );
       expect(detail?.title).toContain(
         presentation.translate("details.completion_draw_declined", {

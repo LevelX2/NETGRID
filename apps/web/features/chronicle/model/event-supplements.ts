@@ -19,7 +19,7 @@ import { hostedCreditActionTitle, installPaymentText, runnerInstallPayment, runn
 import { HACKER_TRACKER_CENTRAL_ID } from "./card-ids";
 import { chronicleResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
 import { chronicleAccessedIceInstallation } from "./accessed-ice-installation";
-import { chronicleFaceupCorpHqDiscards } from "./faceup-corp-hq-discards";
+import type { FaceupCorpHqDiscardPresentation } from "./faceup-corp-hq-discards";
 import { encounterRdExchangeChronicleText } from "./encounter-rd-exchange-receipt";
 import { fortTrashProtectionChronicleText } from "./fort-trash-protection-receipt";
 import { fortLastIceLoopChronicleText } from "./fort-last-ice-loop-receipt";
@@ -65,6 +65,7 @@ export function chronicleEventSupplement(
   presentation: {
     viewerSide: ChronicleViewer;
     actorSubject: string;
+    faceupHqDiscards: FaceupCorpHqDiscardPresentation;
     replaceGenericTitle: boolean;
     rezPaymentPresentedInTitle?: boolean;
     reportedInstallCost?: number;
@@ -187,7 +188,20 @@ export function chronicleEventSupplement(
       outcomes.push(t("details." + key, { source, fort: chronicleServerLabel(serverId, t), amount }));
     }
   }
-  const discardOutcomes = chronicleFaceupCorpHqDiscards(p, context);
+  const { outcomes: discardOutcomes, invalid: invalidDiscard } = presentation.faceupHqDiscards;
+  if (invalidDiscard) {
+    item = {
+      ...item,
+      ...(item.hasProjectedOutcome === false && { title: "" }),
+      hasProjectedOutcome: true,
+      resultLines: [...(item.resultLines ?? []), {
+        key: "faceup-hq-discard-invalid",
+        diagnostic: "faceup-hq-discard-invalid",
+        text: t("panel.sequenceInvalid", { eventId: event.eventId }),
+        cardDefinitionIds: [],
+      }],
+    };
+  }
   const sacrificeRunOutcomes = p.resourceSacrificeRemoteRun?.stage === "banked"
     ? chronicleResourceSacrificeRemoteRun(p, context) : [];
   outcomes.push(...discardOutcomes, ...installation.lines, ...sacrificeRunOutcomes);
@@ -1632,7 +1646,7 @@ export function chronicleEventSupplement(
       ...(item.hasProjectedOutcome === true ? [item.title] : []),
       ...outcomes, ...lines,
     ];
-    return { ...item, title:fragments.join(" "), hasProjectedOutcome:fragments.length>0 };
+    return { ...item, title:fragments.join(" "), hasProjectedOutcome:fragments.length>0 || invalidDiscard };
   }
   return {
     ...item,

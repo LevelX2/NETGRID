@@ -943,6 +943,22 @@ Tagmeldungen mit den Hinweisen in `action-cues.test.ts` vergleichen.
   allen drei Panel-Modi. Reporter und Archivdienst behalten ihren eigenen
   Ergebnisowner. Andere 09b-Familien und Cue-/Audio-Migration bleiben offen.
 
+- **09b.2 · Tatsächlich öffentliche HQ-Abwürfe** · Der bestehende
+  terminale öffentliche Beleg `faceupCorpHqDiscards` stammt aus
+  `discardHandCard` und dem nach tatsächlichem offenen Archivabwurf
+  geschriebenen Quellen-/Zielpaar. Der einmalige gemeinsame Leser
+  verlangt kanonische Titel, erhält Erzeugerreihenfolge und physische
+  Mehrfachergebnisse gleicher Definition. Eine private Auswahl ist
+  keine öffentliche Folge; beschädigte vorhandene Bindungen und
+  unvollständige Listen bei den belegten atomaren Auflösungen erhalten
+  eine neutrale familienbezogene Ergebnisdiagnose, keine Teilbestätigung.
+  Die unabhängigen Zahlungs-, Gewinn-/Verteilungs-, Zieh- und
+  Archivdienstowner bleiben erhalten. Die reale Panelprobe
+  `chrysalid-matrix-dumpster-cam.test.tsx` prüft diese Familie über
+  DE/EN/FR, beide Spielersichten, Beobachter, alle Modi, JSON und Replay.
+  Cam-Counter/Schwellen und weitere 09b-Familien bleiben unverändert
+  beziehungsweise gesondert offen.
+
 **12.9c.3 · Einzelne Effekte.** `effect.ts` bindet Direktaufrufe und
 Panel an denselben Leser. `localized-effect.ts` bildet den Eintrag,
 `effect-detail.ts` ergänzt belegte Folgen. Der Korpusvergleich in

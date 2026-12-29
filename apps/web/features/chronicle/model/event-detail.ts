@@ -1,3 +1,4 @@
+import type { FaceupCorpHqDiscardPresentation } from "./faceup-corp-hq-discards";
 import { runRewindDetail } from "./chronicle-run-rewind";
 import { activatedRun } from "./activated-run";
 import { cardRunOpening } from "./card-run-opening";
@@ -440,10 +441,11 @@ export function chronicleEventDetail(
   context: Omit<ChronicleContext, "side">,
   subject: string,
   server: string,
+  faceupHqDiscards: FaceupCorpHqDiscardPresentation,
 ): ChronicleDetail | undefined {
   const p = event.publicPayload;
   if (breakerPause(p.actionType ?? event.type, p)) return;
-  const facts = createEventDetailContext(event, side, context, subject, server);
+  const facts = createEventDetailContext(event, side, context, subject, server, faceupHqDiscards);
   const draw = groupDrawReplacementDetail(facts);
   // A draw decision may itself open the next maintenance offer.
   const completion = maintenanceCompletionDetail(event, context);

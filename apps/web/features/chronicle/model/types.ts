@@ -67,7 +67,7 @@ export type ChronicleTranslate = (
   values?: Record<string, string | number>,
 ) => string;
 
-export type ChronicleResultLine = { key: string; text: string; cardDefinitionIds: CardDefinitionId[]; pending?: true };
+export type ChronicleResultLine = { key: string; text: string; cardDefinitionIds: CardDefinitionId[]; pending?: true; diagnostic?: "faceup-hq-discard-invalid" };
 
 export type ChronicleItem = {
   id: string;

@@ -1,3 +1,4 @@
+import { faceupCorpHqDiscardCoverage } from "../faceup-corp-hq-discards";
 import { COMPLETION_DRAW_PREFIXES, readCompletionDrawReceipt, type CompletionDrawProfile, drawReplacementTrashEffect } from "@netgrid/shared";
 import type { EventDetailContext } from "../event-detail-context";
 import { drawTaxReceipt } from "./damage-tags";
@@ -562,18 +563,21 @@ export function corpDrawAndRecoveryDetail(
   if (
     (hidden === "draw_discard" || hidden === "discard_gain_draw") &&
     action === "resolve_choice"
-  )
+  ) {
+    const coverage = faceupCorpHqDiscardCoverage(facts.faceupHqDiscards, n("movedCount"));
     return say(
       facts.event.creditGainState
-        ? "corpDiscardAllocated"
+        ? coverage === "hidden" ? "corpDiscardAllocated" : "corpDiscardReceiptAllocated"
         : b("corpDiscardCreditGainPending") === true
-          ? "corpDiscardGainPending"
-          : "corpDiscardCompleted",
+          ? coverage === "hidden" ? "corpDiscardGainPending" : "corpDiscardReceiptGainPending"
+          : coverage === "hidden" ? "corpDiscardCompleted" : "corpDiscardReceiptCompleted",
       {
         count: known(n("movedCount")),
         gain: known(n("corpDiscardCreditsGained")),
+        coverage,
       },
     );
+  }
   if (hidden === "archives_bottom" && action === "activated_card_ability")
     return say("archivesBottomStarted");
   if (

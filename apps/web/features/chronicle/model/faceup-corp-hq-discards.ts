@@ -1,13 +1,29 @@
-import type { PublicEventPayload } from "@netgrid/shared";
+import { isCardDefinitionId, type PublicEventPayload } from "@netgrid/shared";
 import { publicCardTitle } from "../../cards/public-card-presentation";
 import type { ChronicleContext } from "./types";
+
+export type FaceupCorpHqDiscardPresentation = {
+  outcomes: string[];
+  receiptCount: number;
+  invalid: boolean;
+};
+
+export function faceupCorpHqDiscardCoverage(
+  result: FaceupCorpHqDiscardPresentation | undefined,
+  count: number | undefined,
+): "covered" | "uncertain" | "hidden" {
+  if (result?.invalid) return "uncertain";
+  if (!result?.receiptCount) return "hidden";
+  return result.receiptCount === count ? "covered" : "uncertain";
+}
 
 export function chronicleFaceupCorpHqDiscards(
   payload: PublicEventPayload,
   { translate: t, cardPresentationsById }: Omit<ChronicleContext, "side">,
-): string[] {
+  completeBatch?: { count: number | undefined },
+): FaceupCorpHqDiscardPresentation {
   const outcomes: string[] = [];
-  if (!t) return outcomes;
+  if (!t) return { outcomes, receiptCount: 0, invalid: false };
   for (const effect of payload.resolvedEffects ?? []) {
     if (
       effect.counterType !== "cam" ||
@@ -31,7 +47,21 @@ export function chronicleFaceupCorpHqDiscards(
     if (total >= 3 && total - effect.addedCounterAmount < 3)
       outcomes.push(t("details.camDiscardThresholdActive"));
   }
-  for (const receipt of payload.faceupCorpHqDiscards ?? []) {
+  const receipts = payload.faceupCorpHqDiscards;
+  if (receipts === undefined)
+    return { outcomes, receiptCount: 0, invalid: false };
+  const invalid = { outcomes, receiptCount: 0, invalid: true };
+  if (!Array.isArray(receipts)) return invalid;
+  // Both atomic batch owners discard while the shared reveal pool is
+  // unchanged. A supplied public list cannot describe only a subset.
+  if (completeBatch && (completeBatch.count === undefined ||
+      !Number.isSafeInteger(completeBatch.count) || completeBatch.count < 0 ||
+      completeBatch.count !== receipts.length)) return invalid;
+  const discards: string[] = [];
+  for (const receipt of receipts) {
+    if (!receipt || typeof receipt !== "object" || Array.isArray(receipt) ||
+        !isCardDefinitionId(receipt.sourceDefinitionId) ||
+        !isCardDefinitionId(receipt.discardedDefinitionId)) return invalid;
     const source = publicCardTitle(
       receipt.sourceDefinitionId,
       cardPresentationsById,
@@ -40,8 +70,9 @@ export function chronicleFaceupCorpHqDiscards(
       receipt.discardedDefinitionId,
       cardPresentationsById,
     );
-    if (source && card)
-      outcomes.push(t("details.camFaceupHqDiscard", { source, card }));
+    if (typeof source !== "string" || !source.trim() ||
+        typeof card !== "string" || !card.trim()) return invalid;
+    discards.push(t("details.camFaceupHqDiscard", { source, card }));
   }
-  return outcomes;
+  return { outcomes: [...outcomes, ...discards], receiptCount: discards.length, invalid: false };
 }

@@ -61,6 +61,7 @@ import { actionUseFromPayload } from "./action-use";
 import { chronicleEventDetail } from "./event-detail";
 import { hostedCreditActionTitle } from "./credit-payment";
 import { chronicleEventSupplement } from "./event-supplements";
+import { chronicleFaceupCorpHqDiscards } from "./faceup-corp-hq-discards";
 import { corpTracePaymentChronicle } from "./corp-trace-payment";
 import { hardwareRunEnd } from "./trace-hardware";
 import { traceLinkPaymentChronicle } from "./trace-link-payment-chronicle";
@@ -1116,7 +1117,15 @@ export function formatSemanticChronicleEvent(
     );
     if (payment) item.title += ` ${payment}`;
   }
-  const detail = chronicleEventDetail(event, side, context, subject, server);
+  const completeHqDiscardBatch = actionType === "resolve_choice"
+    ? abilityId === "successful_hq_run_corp_pay_to_retain_hq"
+      ? { count: numberValue(payload.discardedCount) }
+      : payload.hiddenZoneAction === "draw_discard" || payload.hiddenZoneAction === "discard_gain_draw"
+        ? { count: numberValue(payload.movedCount) }
+        : undefined
+    : undefined;
+  const faceupHqDiscards = chronicleFaceupCorpHqDiscards(payload, context, completeHqDiscardBatch);
+  const detail = chronicleEventDetail(event, side, context, subject, server, faceupHqDiscards);
   const {
     replaceCardContext,
     includeActionTitle,
@@ -1258,6 +1267,7 @@ export function formatSemanticChronicleEvent(
     {
       viewerSide: side,
       actorSubject: subject,
+      faceupHqDiscards,
       reportedSourceTrash: reportedSourceTrash || tracePayment?.reportsSourceTrash === true,
       reportedDrawTax: reportedDrawTax === true,
       rezPaymentPresentedInTitle: reportedRezPayment || runRezSurcharge !== undefined,

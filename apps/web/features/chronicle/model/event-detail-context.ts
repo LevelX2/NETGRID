@@ -1,3 +1,4 @@
+import type { FaceupCorpHqDiscardPresentation } from "./faceup-corp-hq-discards";
 import type { CardDefinitionId } from "@netgrid/shared";
 import type { ChoiceEvent } from "./resolved-choices";
 import type { ChronicleContext, ChronicleItem, ChronicleViewer } from "./types";
@@ -22,6 +23,7 @@ export function createEventDetailContext(
   context: Omit<ChronicleContext, "side">,
   subject: string,
   server: string,
+  faceupHqDiscards?: FaceupCorpHqDiscardPresentation,
 ) {
   const t = context.translate!;
   const p = event.publicPayload;
@@ -91,6 +93,7 @@ export function createEventDetailContext(
     t(`details.${key}`, values);
   const roll = payloadRandomRoll(p);
   return {
+    faceupHqDiscards,
     event,
     side,
     context,

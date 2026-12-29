@@ -27,6 +27,7 @@ import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
 import { publicChronicleCardDefinitionIds } from "./chronicle-public-card-ids";
 import { chronicleEventSupplement } from "./model/event-supplements";
 import { chronicleEventDetail } from "./model/event-detail";
+import { chronicleFaceupCorpHqDiscards } from "./model/faceup-corp-hq-discards";
 import { deriveOpponentActionCues } from "../../app/action-cues";
 
 const messages = { de, en, fr };
@@ -318,16 +319,28 @@ it.each(["Krash", "Dropp"])(
       },
     }) as unknown as ChronicleTranslate;
     const context = { translate };
+    const faceupHqDiscards = chronicleFaceupCorpHqDiscards(
+      offer.publicPayload,
+      context,
+    );
     const item = formatChronicleEvent(offer, "corp", context);
     expect(item.title).toContain("Zahlungsfenster geöffnet");
     if (breaker === "Dropp") expect(item.title).toContain("Subroutinen 1, 2");
     expect(
-      chronicleEventDetail(offer, "corp", context, "Runner", "HQ"),
+      chronicleEventDetail(
+        offer,
+        "corp",
+        context,
+        "Runner",
+        "HQ",
+        faceupHqDiscards,
+      ),
     ).toBeUndefined();
     expect(
       chronicleEventSupplement(offer, structuredClone(item), context, [], {
         viewerSide: "corp",
         actorSubject: "Runner",
+        faceupHqDiscards,
         replaceGenericTitle: false,
       }),
     ).toEqual(item);

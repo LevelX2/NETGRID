@@ -1,3 +1,4 @@
+import { faceupCorpHqDiscardCoverage } from "../faceup-corp-hq-discards";
 import { isValidDrawInstallReceipt } from "@netgrid/shared";
 import { delayedInstallCounterDetail } from "./counters";
 import type { EventDetailContext } from "../event-detail-context";
@@ -334,15 +335,17 @@ export function hqRetentionDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { ability, n, known, say } = facts;
-  if (ability === "successful_hq_run_corp_pay_to_retain_hq")
-    return say("retainHq", {
+  if (ability === "successful_hq_run_corp_pay_to_retain_hq") {
+    const coverage = faceupCorpHqDiscardCoverage(facts.faceupHqDiscards, n("discardedCount"));
+    return say(coverage === "hidden" ? "retainHq" : "retainHqReceipt", {
       retained: known(n("retainedCount")),
       discarded: known(n("discardedCount")),
-      amount:
-        n("retainedCount") === undefined
-          ? known(undefined)
-          : n("retainedCount")! * 2,
+      amount: coverage === "hidden"
+        ? n("retainedCount") === undefined ? known(undefined) : n("retainedCount")! * 2
+        : known(n("paidCredits")),
+      coverage,
     }, undefined, "hidden");
+  }
 }
 
 export function fortReclamationDetail(
