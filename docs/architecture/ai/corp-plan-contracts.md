@@ -3536,7 +3536,7 @@ mögliche Wiederauffüllung über ein exakt angebotenes Grundgeld nach
 Abzügen. Gebundene Einbau- und Wertungsfolgen behalten ihren eigenen
 Budgetnachweis. Nach jeder Aktion gilt die neue Stellung. Die
 Wiederauffüllung ist eine erreichbare Option und keine Vorhersage des
-nächsten Zuges. Die [Entwicklungsfälle](meister-einbauzeitpunkt.md#finanzierung-nach-der-korrektur)
+nächsten Zuges. Die [Entwicklungsfälle](projekt-meister.md#finanzierung-nach-der-korrektur)
 trennen die Einzelentscheidung vom vollständigen Spiel.
 
 ### Gemeinsames Budget für zwei Zentralen

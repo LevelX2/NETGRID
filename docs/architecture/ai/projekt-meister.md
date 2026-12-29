@@ -1,76 +1,67 @@
-# Projekt Meister – Wie die Corporation ihre Züge plant
+# Projekt Meister – Oldboy Bot und Maestro Bot
 
-Stand 28.12.2026 · Zentrale Projektplanung · Bezugsstand `0a1550fe681`
+**Maestro soll besser entscheiden, wofür die Corporation ihre knappen
+Klicks und Credits einsetzt.** Was kann sie noch rechtzeitig werten,
+welchen Verlust muss sie verhindern und welcher andere Siegweg bleibt offen?
 
 ## Arbeitsstand
 
-Die zehn gemeinsamen Planmodule sind geprüft und überarbeitet. **Oldboy Bot
-bleibt Standard, Maestro Bot H die Versuchsvariante.** Ein allgemeiner
-Spielstärkevorteil ist für keinen der beiden belegt.
+„Meister 2“ setzt dieses Projekt mit Schwerpunkt Maestro fort. Die
+[Engine-Optimierung Meister Proper](../engine/optimierungsplan.md) ist ein
+eigenes Vorhaben.
 
-**Offene Entscheidung für den neuen Chat**
+**Bezugsstand `7725b1e204` vom 29.12.2026.** Nach der Prüfung der zehn gemeinsamen
+Corp-Planmodule wurden die Arbeiten bis S und T in `main` übernommen. **Oldboy Bot bleibt Standard.** Maestro Bot H
+ist als Variante wählbar. Die früheren Vergleichsserien belegen keinen
+allgemeinen Spielstärkevorteil der inzwischen geänderten Bots.
 
-Muss Maestro genauer planen, was nach dem Runner-Zug noch gelingt, oder
-kann er die heutigen Angebote schon mit einer einfacheren Änderung besser
-nutzen? [Vorschlag](#strategischer-vorschlag-zur-neubewertung) ·
-[Alternativen](#alternativen-und-spätere-arbeiten) ·
-[Prüfauftrag](#auftrag-für-den-neuen-chat)
+[Ergebnisse](#was-bisher-erreicht-wurde) ·
+[Fortsetzung mit Maestro](#fortsetzung-mit-maestro) ·
+[Offene Entscheidungen](#offene-entscheidungen-und-prüfkriterien) ·
+[Unterlagen und Nachweise](#unterlagen-und-nachweise)
 
 ## Ziel und Grenzen
 
-Die Corp soll begründen können, **welches Ergebnis sie bis wann erreichen
-will, wozu der heutige Klick dient und wann sie umplanen muss**. Bei einem
-Geldzug etwa sollte klar sein, welche wichtige Zahlung er rechtzeitig
-ermöglicht und welche Wertung durch den verbrauchten Klick später käme.
-
-| Ebene | Was heute geschieht |
+| Zuständigkeit | Was für Meister gilt |
 | --- | --- |
-| Gemeinsam | Die Engine liefert legale Aktionen und prüft den Vollzug. Die Planmodule ermitteln Ziele, Kosten, Fristen, Risiken und ausführbare Wege. Der Zugplaner berücksichtigt Pflichten, laufende Vorhaben und gebundene Mittel. |
-| Oldboy Bot | Seine [Vorauswahl](corp-plan-decisions.md) bleibt die Referenz. Sachfehler in gemeinsamen Modulen dürfen seine Züge ändern. Seine Regeln für Vorrang und Auswahl bleiben bestehen. |
-| Maestro Bot H | H [vergleicht zusätzlich die Folgen](corp-plan-contracts.md#freie-pläne-gemeinsam-bewerten) freier Angebote. Das beste bewertete Zugende vertritt den jeweiligen ersten Schritt. Ein Wechsel setzt einen belegten Vorteil voraus. Pflichten und gültige Bindungen bleiben bestehen. |
+| Engine | Liefert legale Aktionen, Preise und Regeln. Sie prüft jede eingereichte Aktion erneut. Für die Wahl zählt die damals zulässige Sicht der Corp. Die vollständige Partie steht nur der nachträglichen privaten Analyse zur Verfügung. |
+| Gemeinsame Planung | Die Planmodule ermitteln ausführbare Wege, Orte, Kosten, Fristen und Risiken. Der Zugplaner wahrt Pflichten, laufende Vorhaben und gebundene Mittel. Sachfehler an der Quelle beheben und mit beiden Bots prüfen. |
+| Oldboy Bot | Seine [Vorauswahl](corp-plan-decisions.md) dient als Vergleich. Korrigierte gemeinsame Fakten und Angebote können seine Züge ändern. Seine eigenen Regeln für Vorrang und Auswahl bleiben erhalten. |
+| Maestro Bot H | [Vergleicht zusätzlich die Folgen freier Angebote](corp-plan-contracts.md#freie-pläne-gemeinsam-bewerten). Das beste bewertete Zugende vertritt den jeweiligen ersten Schritt. Auch bei gleichem Anfang können Ziel, Empfänger und benötigtes Geld verschieden sein. |
 
-Beide Bots arbeiten regelbasiert. „KI“ bleibt hier neuronalen Netzen
-vorbehalten. Vollständige Spielverläufe dienen der privaten Analyse.
-Für jede Wahl zählt nur die damalige Sicht der Corp.
+Beide Bots arbeiten regelbasiert. „KI“ bleibt im Projekt neuronalen Netzen
+vorbehalten. Die [Variantenwahl](controller-contract.md#corporation-ki)
+und die [Einstellungen von H](../../../packages/ai/src/runtime/maestro.ts)
+bestimmen, was im Spiel aktiv ist. Die Paketbuchstaben A bis T bezeichnen
+Arbeitsschritte. Sie sind keine wählbaren Bot-Versionen.
 
-### Wie weit die Planung schon reicht
+### Wie weit die Planung reicht
 
-- Die [Deckstrategie](../../../packages/ai/src/strategic-intent-state.ts#L424)
-  gibt eine Grundrichtung vor. Einzelne Wertungs- und Schutzvorhaben können als
-  [Kampagnen](turn-campaign-planner.md#4-fortsetzungswert-mehrzügiger-kampagnen)
-  den Gegnerzug überdauern. Eine veränderte taktische Wahl kann dabei
-  weiterhin demselben langfristigen Ziel dienen.
-- H prüft im Restzug je Vergleich bis zu 24 Projektionen mit höchstens
-  vier Schritten je Weg. Für installierte Agenden schätzt die
-  [Wertungsvorschau](../../../packages/ai/src/simulation/corp-score-windows.ts)
-  auch Termine in den nächsten beiden eigenen Zügen. Dabei bleibt offen,
-  wie der Runner tatsächlich reagiert und welchen Weg die Corp danach wählt.
-- Ein konkreter Prüfpunkt ist der [Aufbau eines Markervorrats](../../../packages/ai/src/corp/score/corp-counter-bank-score-plan.ts#L375).
-  Er bindet Quelle, Fort und Zielmenge. Die [Erkennung einer Wertungskampagne](../../../packages/ai/src/plans/corp-opponent-campaign-continuity.ts#L47)
-  setzt hier eine konkrete Agenda voraus. Ob die spätere Neuberechnung den
-  Zweck trotzdem zuverlässig wiederfindet, muss eine Gegenprobe zeigen.
+Die [Deckstrategie](../../../packages/ai/src/strategic-intent-state.ts)
+gibt die Richtung vor. Einzelne [Kampagnen](turn-campaign-planner.md#4-fortsetzungswert-mehrzügiger-kampagnen)
+überdauern den Runner-Zug. Im Restzug prüft H pro Vergleich bis zu 24
+Projektionen mit höchstens vier Schritten je Weg. Für installierte Agenden
+schätzt die [Wertungsvorschau](../../../packages/ai/src/simulation/corp-score-windows.ts)
+auch Termine in den nächsten beiden eigenen Zügen. Ob der Runner den
+erwarteten Weg nimmt und ob die Corp den vorgesehenen Schutz bezahlt,
+bleibt bis zum tatsächlichen Spiel offen.
 
 ## Was bisher erreicht wurde
 
-In [80 Geldentscheidungen aus 24 älteren Partien](corp-learning-plan.md#1-die-verlorenen-wahlmöglichkeiten-lokalisieren)
+In [80 Geldentscheidungen aus 24 früheren Partien](corp-learning-plan.md#1-die-verlorenen-wahlmöglichkeiten-lokalisieren)
 erreichte beim ersten Klick jeweils nur ein Angebot den strategischen
-Vergleich. Dort konnten andere Gewichte wenig ausrichten. Der
-[Entscheidungsbericht](corp-decision-diagnostics.md#mehrere-partien-auswerten)
-verfolgt heute legale Befehle, Ausschlüsse, Vorschau, Wahl und Ausführung.
+Vergleich. In acht später untersuchten Entwicklungsstarts (`f7e29fad28`)
+war bei 171 Entscheidungen ein Agendaeinbau legal. In 155 davon schieden
+alle Einbauten vor der Strategiewahl aus. Darunter waren berechtigte
+Ausschlüsse. Der [Entscheidungsbericht](corp-decision-diagnostics.md#mehrere-partien-auswerten)
+trennt Angebot, ersten Ausschluss, Vorschau, Wahl und Vollzug.
 
 ### Modulprüfung und Reviewauftrag
 
-Die [Prüfung aller zehn Module](meister-modulpruefung.md) führte zu
-Korrekturen und gemeinsamen Berechnungen für Schutz und Finanzierung.
-Ob alle sinnvollen Wege ankommen, bleibt im Einzelfall zu prüfen.
-
-Die jüngste [Finanzierungskorrektur](meister-einbauzeitpunkt.md#finanzierung-nach-der-korrektur)
-(`c3da276756d`) berücksichtigt auch bezahlte Subroutinen, günstigere
-wirksame Abwehr und tatsächlich freie Geldklicks. In 051/308 bewahren
-beide Bots die HQ-Reserve, in 072/185 genügt die günstigere Abwehr und
-in 013/99 erlaubt aktives ICE die Entwicklung. Sechs Einzelentscheidungen
-und sechs freie Partien bestätigten ihr Replay. Zwei Paare wichen bereits
-vor der Prüfstelle ab. Die folgenden Serien liefen vor dieser Korrektur.
+Die [Modulprüfung](meister-modulpruefung.md) führte zu Korrekturen und
+gemeinsamen Berechnungen für HQ-Schutz und Finanzierung. Eine gemeinsame
+Auskunft braucht dieselbe Sicht, Frist und Kostenbasis. Die Abwägung
+bleibt beim zuständigen Plan.
 
 ### Befund der 80 Starts
 
@@ -80,178 +71,225 @@ Bots, weil Oldboy die Grenze von 600 Befehlen erreichte.
 
 ### B2.1 nach der Modulprüfung
 
-[80 neue Entwicklungsstarts](../../../scripts/meister-b21/README.md) mit
-festem Runner deckten 32 Paarungen ab. Nach Korrekturen an der Vorschau
-und der Zielzuordnung wurden zwei Starts gesondert nachgeholt.
+[80 neue Entwicklungsstarts](../../../scripts/meister-b21/README.md)
+deckten 32 Paarungen mit fester Runner-Fassung ab. Nach Korrekturen an
+der Vorschau und der Zielzuordnung wurden zwei Starts nachgeholt.
 
 | Messung | Paare | Corp-Siege Oldboy / H | Gleiche Befehlsfolgen |
 | --- | ---: | ---: | ---: |
 | B2.1 auf `68e9fc74c6e` | 78 | 21 / 24 | 48 |
 | 029 und 053 auf `a5c17788789` | 2 | 1 / 0 | 0 |
-| [Einbauzeitpunkt](meister-einbauzeitpunkt.md#frische-entwicklungsprobe) auf `01abd578b55` | 32 weitere | 9 / 8 | 22 |
+| Separater Einbauversuch auf `01abd578b55` | 32 weitere | 9 / 8 | 22 |
 
-Zusammen ergeben die zwei Stände von B2.1 22 zu 24 Siege mit sechs
-Siegerwechseln. Seit B2 haben sich Starts und Spielcode beider Seiten
-geändert. Die Differenz lässt sich daher keiner einzelnen Änderung
-zuschreiben. Beim Versuch zum Einbauzeitpunkt spielte die zusätzliche
-H-Variante immer genau wie H. Alle 96 Replays stimmten. Die Variante bleibt aus.
+B2.1 ergab zusammen 22 zu 24 Siege mit sechs Siegerwechseln. Seit B2
+änderten sich Starts und Spielcode beider Seiten. Die zusätzliche
+Versuchsregel zum Einbauzeitpunkt änderte gegenüber H keinen Befehl und
+blieb aus. Alle 96 Replays dieser Serie stimmten. Die Finanzierungsänderung
+folgte erst danach.
 
-### Was die Einzelproben zeigen
+### Finanzierung nach der Korrektur
 
-15/159 bezeichnet Start 15, Befehlsindex 159. In zehn der 32 weiteren
-Paare unterschieden sich die Befehle. Beim ersten Unterschied nahm H
-[achtmal Grundgeld, Oldboy einmal](meister-einbauzeitpunkt.md#frische-entwicklungsprobe).
-Das allein belegt keinen Fehler.
+Seit `c3da276756d` berücksichtigt der [Schutzvergleich](corp-plan-contracts.md#schutzreserve-bei-einem-planwechsel)
+bezahlte Subroutinen, günstigere wirksame Abwehr und tatsächlich freie
+Geldklicks. 051/308 bezeichnet Start 051, Befehlsindex 308.
 
-**15/159 · Entwickeln oder sparen.** Bei neun Credits und zwei Klicks
-entwickelte Oldboy die installierte Agenda zweimal und wertete sie im
-nächsten Zug. H nahm zweimal Grundgeld und begann erst im Folgezug mit
-der Entwicklung. Oldboy gewann 7 zu 5, H verlor 0 zu 9. Ob der erste
-Unterschied den Ausgang erklärt, ist offen. Bei derselben Art von Wahl
-in 25/79 verloren beide 2 zu 7.
+| Stellung | Wahl beider Bots an der ursprünglichen Stelle | Warum |
+| --- | --- | --- |
+| 051/308 | Grundgeld, danach 14 Credits | Der andere Einbau hätte nur elf für den HQ-Schutz zu 13 Credits gelassen. |
+| 072/185 | Elena Laskova entsorgen, sechs Credits behalten | Riddler genügt mit zwei Credits zur Aktivierung und zwei für die Subroutine. |
+| 013/99 | Priority Requisition entwickeln | Eine aktive Crystal Wall reicht bereits aus. |
+
+Sechs Einzelentscheidungen und sechs frei gespielte Partien bestätigten
+ihr Replay. Kein Sieger wechselte. Nur 051 erreichte die Prüfstelle mit
+identischer Vorgeschichte. Bei 072 und 013 wichen die freien Partien früher ab.
+
+### Was die Gegenproben zeigen
 
 #### Ortsprobe 3/138
 
-Mit derselben *Wall of Ice* [vor zwei verschiedenen Forts](meister-gegenwege.md#ortsprobe-3138)
-verlor H 6 zu 7 bzw. 3 zu 8. Das ICE blieb beide Male inaktiv. Eine zweite
-Kopie stoppte im Gegenlauf einen Run.
+Mit derselben *Wall of Ice* vor dem bestehenden Fort verlor H 6 zu 7,
+vor einem neuen Fort 3 zu 8. Die untersuchte Kopie blieb beide Male
+inaktiv. Eine zweite stoppte im Gegenlauf einen Run.
 
 #### Finanzierung und Planwechsel in 3/213
 
-Im Gegenlauf baute H zuerst ICE ein und verlor bei der späteren Wertung
-von *Corporate War* alle elf Credits. Nach sofortigem Agendaeinbau blieben
-bei der Wertung 24 Credits und ein Klick, nach Grundgeld 25 Credits und
-kein Klick. Nur beim Direkteinbau blieb die Auszahlung in beiden
-[geprüften Fortsetzungen](meister-einbauzeitpunkt.md#gegenfall-mit-zwei-agenden)
-erreichbar. Bei 3/228 hätte ein Aufschub sofort die Partie gekostet.
+Im Gegenlauf führte der Weg über ICE zur Wertung von *Corporate War* mit
+elf Credits. Die Corp verlor ihr gesamtes Guthaben. Bei sofortigem Einbau
+der Agenda blieben nach der Wertung 24 Credits und ein Klick, mit Grundgeld
+zuerst 25 Credits und kein Klick. Ein Aufschub bei 3/228 verlor sofort
+die Partie.
+
+Die Nachrechnung auf `d3b53cd945` trennte die Ansprüche zweier Agenden.
+Direkteinbau und Grundgeld erreichten denselben Höchstwert. Nur der
+Direkteinbau hielt die Auszahlung in beiden geprüften Fortsetzungen offen.
+Daraus folgt eine Prüffrage für die heutigen Vergleiche. Wie oft nutzt die
+Corp das finanzierte Ziel tatsächlich, und wann lohnt sich eine Umwidmung?
+
+## Fortsetzung mit Maestro
+
+### Was die Neubewertung geändert hat
+
+In zehn der 32 weiteren Paare unterschieden sich die Befehle. Beim ersten
+Unterschied nahm H achtmal Grundgeld, Oldboy einmal. Die Gegenproben auf
+`833e43510d` sprechen gegen eine pauschale Abwertung des Geldklicks.
+
+| Gegenprobe | Tatsächlich beobachtete Folge |
+| --- | --- |
+| Fenster 15/159 und 15/160 | H nahm zweimal Geld und verlor 0 zu 9. Wurde nur bei 159 oder nur bei 160 die Entwicklung vorgegeben, wertete H *Data Fort Remapping* im Folgezug und gewann 7 zu 5. Beide Eingriffe haben denselben Ursprung. |
+| Fenster 25/79 | Bei derselben Wahl zwischen Entwicklung und Geld verloren beide Bots 2 zu 7. |
+| B2.1 004/22 | Im Gegenlauf gewann die Corp nach dem Geldklick durch Flatline. Sie lehnte zwei bezahlbare Aktivierungen ab. Das Geld bezahlte nach einem Diebstahl die Operationen. Die Schutzannahme der Vorschau erklärte den Sieg nicht. |
+| B2.1 045/39 | Geld gewann 8 zu 0, sofortiger Einbau verlor 4 zu 10. Beide Wege werteten später dieselbe andere Agenda. |
+
+Für jede Wahl sind Vorhersage, tatsächlicher Einsatz der veranschlagten
+Mittel und Ergebnis getrennt zu prüfen.
+
+### Änderungen in der gemeinsamen Planung und in Maestro
+
+Die Übernahmen `1fbed6f033` und `f45db2cca7` umfassen die Folgearbeiten
+bis S und T (`8e513008a0`). Die wichtigsten Änderungen sind hier nach
+Spielentscheidung zusammengefasst.
+
+- **Geld und Kampagnen.** Die Bots können einen freien Geldklick bei
+  einer konkreten Anlagemöglichkeit neu bewerten. Der Plan unterscheidet
+  sofort nutzbare Mittel, [bedingtes Einkommen](corp-plan-contracts.md#aufbaupfad-für-bedingtes-zugbeginn-einkommen)
+  und die spätere Aktivierung.
+- **Agenda oder Fort.** H kann [frühe Wertungsforts](corp-plan-contracts.md#frühes-wertungsfort-und-freie-geldklicks),
+  weitere Standorte und Einbauten nach freier Einnahme prüfen. Der
+  Folgeeinbau muss am entstandenen Fort mit dem richtigen ICE und den
+  dann verfügbaren Mitteln ausführbar sein.
+- **Mehrere Wertungsziele.** H vergleicht unter den geltenden Bedingungen
+  [Einbauten am letzten Klick](corp-plan-contracts.md#einbau-am-letzten-klick)
+  und die [Entwicklung zweier installierter Agenden](corp-plan-contracts.md#entwicklung-zweier-installierter-agenden).
+  Fristen und Fortschritt gehören zur jeweiligen Agenda. Gemeinsame
+  Kosten zählen einmal. Sich ausschließende Wertungen werden getrennt bewertet.
+
+Die [gezielten Spielfälle](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+prüfen konkrete Entscheidungen. Die offenen Fragen betreffen vor allem
+Übertragbarkeit und Spielstärke.
+
+## Offene Entscheidungen und Prüfkriterien
+
+**Für die Übergabe an Meister 2** die Befunde zu A bis T mit ihren
+tatsächlichen Prüfständen abgleichen. Bereits gelöste Fälle mit dem
+Nachweis abschließen. Für die übrigen Fälle die erste abweichende Wahl,
+den Gegenfall und die nächste Entscheidung festhalten.
+
+1. **Stimmt die Vorschau mit der Ausführung überein?** Am selben Ursprung
+   nur die fragliche Wahl ändern und danach beide Seiten frei spielen
+   lassen. Wurden die veranschlagten Credits tatsächlich benötigt? Blieb
+   die Wertung erreichbar? Bei früherer Abweichung die historische
+   Einzelentscheidung und den neuen Gesamtverlauf getrennt ausweisen.
+2. **Reicht die heutige Planung über den Runner-Zug?** An einem konkreten
+   Vorhaben Fortsetzung, Wechsel und Aufgabe bei neuer Gefahr vergleichen.
+   Dasselbe Ziel nach Neuberechnung aus zulässiger Sicht und Historie
+   prüfen. Zusätzlichen Speicher nur bei verlorenem Ziel,
+   tiefere Suche nur bei einer belegten Grenze der Vorschau erwägen.
+3. **Spielt Maestro besser?** Bei wiederholbaren Änderungen der Wahl das
+   bisherige und das geänderte H sowie Oldboy auf frischen Starts gegen
+   denselben Runner vergleichen. Die gemeinsamen Module konstant halten.
+   Mindestgewinn, Umfang, Deckfamilien, Suchbudget und zulässige Mehrzeit
+   vorab festlegen. Bekannte Fälle bleiben Entwicklungsmaterial.
+
+Eine Etappe kann auch mit dem begründeten Verwerfen einer Variante enden.
+Im unabhängigen Review die stärkste Gegenerklärung prüfen. Zusätzliche
+Siege und Niederlagen, Rückschritte je Familie, Laufzeit einschließlich p95,
+Abbrüche, Replay und StateHash getrennt ausweisen. Ein einzelner
+Siegerwechsel genügt nicht. Bei *Remote Lab Deflection* und
+*Hidden Node Control* (je 0 von 10 für beide Bots in B2.1) bleiben
+Deckpassung und gemeinsame Aufbaufehler mögliche Erklärungen.
 
 ## Zusammenarbeit mit First Blood
 
 [First Blood](../deck-library/projekt-first-blood-phase-2.md#zuständigkeit-für-die-mehrzügige-planung)
 beschreibt die eigene Liste, Siegwege, Partner, Ersatz und Engpässe.
-Die aktuelle Verfügbarkeit, Reihenfolge, Finanzierung und Wahl liegen
-bei den Bots. Das frühere FB-13 gehört zur Corp-Planung und zu Meister.
-FB-12 gehört zur Runner-Planung.
+Die Bots verantworten aktuelle Verfügbarkeit, Fristen, Finanzierung und
+Wahl. Das frühere FB-13 gehört zur Corp-Planung und zu Meister, FB-12
+zur Runner-Planung.
 
 ### Vapor Ops als Referenzfall für die Vorschau
 
-Die [Deckinformationen](../deck-library/first-blood-fb-14-deckwissen.md)
-zu *Vapor Ops* und *Corporate War* liegen vor. Beide Bots übertrugen
-Marker. H sah nur eine Option ohne Bewertung (`priority`). Die Vorschau
-konnte Entwickeln berechnen, für Auszahlung und Übertragung meldete sie
-`outside_forecast`. Mit zwei und drei Klicks je Verwendung Zulassung,
-Vorschau, Vergleich und Vollzug trennen. Erst wenn H zwei Nutzungen
-derselben Marker bewertet, lässt sich der Einfluss zusätzlichen
-Deckwissens auf die Wahl messen.
+Bei der [Prüfung des Deckwissens](../deck-library/first-blood-fb-14-deckwissen.md)
+übertrugen beide Bots Marker auf *Corporate War*. H sah nur eine Option
+ohne Bewertung (`priority`). Die Vorschau konnte Entwickeln berechnen,
+für Auszahlung und Übertragung meldete sie `outside_forecast`.
+Der [Aufbau des Vorrats](../../../packages/ai/src/corp/score/corp-counter-bank-score-plan.ts)
+bindet Quelle, Fort und Zielmenge. Die [Wertungskampagne](../../../packages/ai/src/plans/corp-opponent-campaign-continuity.ts)
+verlangt eine konkrete Agenda. Ob der Zweck beim Übergang verloren geht,
+ist am aktuellen Stand zu prüfen.
 
 ### Prüfaufträge zu First Blood
 
-1. Welche Quelle liefert die Information bereits und welcher Plan nutzt sie?
-2. Trennen die Module Listenbestand, aktuell erreichbaren Ersatz und Kosten?
-   Eine Wirkung aus mehreren Hinweisen nur einmal zählen.
-3. Wo scheidet die zweite Verwendung der Marker erstmals aus?
-4. Ändert ein isoliertes Deckmerkmal die Prognose auf fremden Familien
-   oder auch die freie Wahl in derselben Stellung?
-5. Wer hält Ziel und Reserve über den Runner-Zug und wer gibt sie frei?
-
-## Strategischer Vorschlag zur Neubewertung
-
-**Arbeitshypothese.** Der beste berechnete Zugschluss kann davon abhängen,
-dass später alles wie vorgesehen gelingt. H könnte besser spielen, wenn
-er auch prüft, welche Ziele nach verschiedenen Runner-Antworten erreichbar
-bleiben. In 15/159 geht es etwa um den Wert eines früheren Wertungsfensters
-gegenüber dem Schutz, den zusätzliche Credits tatsächlich ermöglichen.
-
-### Zuerst den Engpass bestimmen
-
-1. An denselben Entscheidungen Deckstrategie, konkretes Vorhaben,
-   Alternativen, Vorschau und tatsächliche Wiederaufnahme gegenüberstellen.
-2. Bei *Vapor Ops* den Aufbau im vorherigen Zug verfolgen. Fehlt ein
-   Angebot oder verhindert eine Grenze der Vorschau den Vergleich?
-3. In 15/159 für H nur die erste Wahl tauschen, danach beide Seiten frei
-   spielen lassen. Mit 25/79 und dem [erfolgreichen Geldweg in 045/39](meister-einbauzeitpunkt.md#privater-versuch-mit-maestro-bot-h) gegenprüfen.
-4. Für das frühere FB-13 dieselbe Folgestellung mit fortgeführtem Ziel
-   und mit Neuberechnung aus zulässiger Sicht und Historie vergleichen.
-   Auch steigenden Schutzbedarf bei weiterhin möglicher Wertung prüfen.
-5. Bei *Remote Lab Deflection* und *Hidden Node Control* (je 0 von 10
-   für beide Bots in B2.1) Deckpassung, gemeinsame Planung und H-spezifische
-   Wahl trennen. Die kleinen Stichproben erklären die Ursache nicht.
-
-### Nur die nachgewiesene Lücke schließen
-
-6. Für ein Vorhaben Ziel, nächsten überprüfbaren Fortschritt, Ort, Frist
-   und verantwortliches Modul bestimmen. Bestehende Kampagnen nutzen.
-7. Pro erreichbarem Weg Klicks, gemeinsame Mittel, Schutz und Risiko bis
-   zur Frist vergleichen. Sich ausschließende Wertungen getrennt rechnen.
-   Ungeklärtes ausweisen. Vergangene Ausgaben geben keinen Bonus.
-8. Nach der Runner-Antwort das Ziel fortsetzen, anpassen oder aufgeben.
-   Gegenfälle sind eine verlorene Quelle, eine neue unmittelbare Gefahr
-   und eine bessere Wertung. Genügt Neuberechnung, entfällt neuer Speicher.
-
-### Den Nutzen isoliert messen
-
-9. Eine einzelne abschaltbare Änderung an H im privaten Simulator prüfen.
-   Gemeinsame Sachfehler an der Quelle beheben und mit beiden Bots
-   gesondert prüfen. Den zusätzlichen Effekt von H getrennt ausweisen.
-10. Erst bei wiederholbaren, sinnvollen Änderungen der Wahl frische Starts
-    planen. Neues H, bisheriges H und Oldboy gegen denselben Runner auf
-    identischen Starts frei spielen lassen. Die bekannten Starts bleiben
-    Entwicklungsmaterial.
-
-Vor der Messung Mindestgewinn gegenüber bisherigem H, Stichprobe,
-Deckfamilien, Suchbudget und zulässige Mehrzeit festlegen. Zusätzliche
-Siege und Niederlagen, Rückschritte je Familie, Punkte, Entscheidungszeit
-einschließlich p95, Abbrüche, Replay und StateHash ausweisen.
-
-**Unabhängige Prüfung je Etappe.** Erklärt ein früher Ausschluss den Fall?
-Hilft die Änderung auch einem anderen Deck? Gehört eine wiederverwendbare
-Auskunft bei gleicher Sicht und Frist in eine gemeinsame Funktion?
-Bleiben Pflichten, Oldboys Auswahl und Sichtgrenzen gewahrt?
-Für eine Übernahme reicht ein einzelner Siegerwechsel nicht aus.
+- Herkunft und Nutzer jeder Berechnung nennen. Listenvorrat, rechtzeitige
+  Verfügbarkeit und Kosten trennen. Gleiche Wirkung nur einmal anrechnen.
+- Bei zwei und drei Klicks Legalität, Zulassung, Vorschau, Vergleich und
+  Vollzug je Markernutzung verfolgen. Erst bei zwei bewerteten Nutzungen
+  desselben Vorrats lässt sich die Wirkung zusätzlichen Deckwissens messen.
+- Ziel und Reserve über den Runner-Zug verfolgen. Die Wirkung auf Prognose
+  und tatsächliche Wahl getrennt auf unbekannten Deckfamilien prüfen.
 
 ## Alternativen und spätere Arbeiten
 
-- **Angebote oder Gewichte ändern.** Der [frühere Agendaeinbau](meister-agendaangebote.md)
-  brachte zwei weitere bewertete Angebote ohne geänderte Wahl. Der
-  [Geldversuch](meister-geldzuege.md) brachte einen zusätzlichen Sieg
-  und eine zusätzliche Niederlage. Beide Varianten bleiben aus.
-- **Tiefer suchen.** Sinnvoll, wenn ein besserer Weg nachweislich an der
-  Suchgrenze fehlt. Rechenkosten und verdrängte Wege mitmessen.
-- **[Enemy](projekt-enemy.md).** Beobachtete Handlungen und ausgelassene
-  Gelegenheiten könnten später helfen, gegnerische Absichten einzuschätzen.
-  Die eigene Planung lässt sich heute schon ohne dieses Modell prüfen.
-- **Runner.** Verfahren für Ziele und Gegenproben später aus Runner-Sicht
-  prüfen. Seine Planung bleibt ein eigenes Vorhaben.
+- Der frühe Agendaeinbau im Versuch D1a brachte zwei weitere bewertete
+  Angebote ohne geänderte Wahl. Der Geldversuch C3 brachte einen
+  zusätzlichen Sieg und eine zusätzliche Niederlage. Das sind Befunde der damaligen
+  Versuchsstände.
+- [Enemy](projekt-enemy.md) könnte aus beobachteten Handlungen und
+  ausgelassenen Gelegenheiten gegnerische Absichten abschätzen.
+  Die Planung der eigenen Ziele ist davon unabhängig. Verdecktes
+  Gegnerwissen bleibt ausgeschlossen.
+- Verfahren für Ziele, Finanzierungsprüfung und Gegenproben sind auf den
+  Runner übertragbar. Seine Prioritäten und Merkmale brauchen eine eigene
+  Bewertung aus Runner-Sicht.
 
 ### Phase E · Lernen
 
-Bei der [Stellungsprognose](meister-stellungsprognose.md) mit 200 Starts
-schnitt auf fremden Deckfamilien das einfache Modell aus Punkten, Credits
-und Zugnummer am besten ab. Früh trennte es die späteren Sieger schlecht.
-Der Anteil an ICE mit gedrucktem Run-Ende brachte keinen belegten Zusatznutzen.
-Der [Vergleich freier Handlungen](meister-gegenwege.md) lieferte zehn
-gültige Paare aus vier Ursprüngen. Das Beibehalten der Vorauswahl brachte
-je einen zusätzlichen Sieg und eine Niederlage.
+Bei der Stellungsprognose (`644be6a61c`, 200 Starts) schnitt auf fremden
+Deckfamilien das einfache Modell aus Punkten, Credits und Zugnummer am
+besten ab. Früh trennte es die späteren Sieger schlecht. Der getestete
+ICE-Anteil brachte keinen belastbaren Zusatznutzen. Für künftige
+Vergleiche Varianten einer Partie zusammenhalten, Deckfamilien beider
+Seiten trennen und die Schlussgruppe erst nach der Modellwahl auswerten.
 
-Damit fehlt die Basis für Training. Für eine spätere [Lernstudie](corp-learning-plan.md#4-linear-trainieren-und-empfehlungen-ohne-eingriff-prüfen)
-zuerst genug unabhängige Handlungsvergleiche sammeln und linear bewerten.
-Ein neuronales Netz käme bei wiederkehrenden Fehlern dieser Bewertung
-infrage. Angebote, zulässige Informationen und Suchgrenzen bleiben für
-den Vergleich gleich.
+Der Versuch mit freien Gegenwegen lieferte zehn gültige Paare aus vier
+Ursprüngen. Das Beibehalten der Vorauswahl brachte je einen zusätzlichen
+Sieg und eine Niederlage. Das genügt für eine Trainingsentscheidung noch nicht. Eine
+[Lernstudie](corp-learning-plan.md#4-linear-trainieren-und-empfehlungen-ohne-eingriff-prüfen)
+braucht vergleichbare Handlungen mit belastbaren Folgewirkungen.
+Ein neuronales Netz käme bei wiederkehrenden Fehlern einer linearen
+Bewertung derselben Angebote infrage.
 
-## Auftrag für den neuen Chat
+## Unterlagen und Nachweise
 
-> Bewerte die Strategie von Projekt Meister ergebnisoffen. Welcher
-> Engpass begrenzt Maestro Bot H derzeit am stärksten? Prüfe den Vorschlag
-> zur mehrzügigen Planung gegen die einfachste plausible Alternative.
-> Nenne den stärksten Gegenbeleg, die kleinste entscheidende Gegenprobe
-> und das Ergebnis, bei dem du die Richtung ändern würdest. Empfiehl
-> danach eine Reihenfolge. Zunächst geht es nur um die Bewertung.
+Die Projektplanung wird hier fortgeschrieben. Die Ergebnisse der Untersuchungen
+zu Agendaangeboten, Geldzügen, Gegenwegen, Einbauzeitpunkt und
+Stellungsprognose sind eingearbeitet. Die fünf alten Versuchsseiten
+brauchen nach dem Abgleich mit Meister 2 keine eigene Fortschreibung.
 
-Für die Neubewertung den aktuellen Git-Stand mit der oben genannten Basis
-abgleichen. Die privaten Nachweise liegen im Messworktree unter
-`docs/Berichte/Projekt-Meister/B2.1/`, besonders `Ergebnis.md`, `Fenster/`
-und `Finanzierung-02da4c9b933/Nachpruefung.md`. Die früheren unabhängigen
-Reviews liegen im Hauptcheckout unter
-`docs/Berichte/Meister-und-First-Blood/Strategiereview-a83c3969fd/`.
-Weicht ein Verlauf heute früher ab, die historische Wahl separat prüfen.
+| Unterlage | Zweck und Aufbewahrung |
+| --- | --- |
+| [Modulprüfung](meister-modulpruefung.md) | Wiederverwendbare Prüffragen, Zuständigkeiten und Gegenfälle aller zehn Module. Bei Änderungen der Modulgrenzen anpassen. |
+| [Corp-Planvertrag](corp-plan-contracts.md), [Zugplanung](turn-campaign-planner.md) und [Diagnose](corp-decision-diagnostics.md) | Maßgebliche Regeln für Angebot, Bindung, Neuplanung und Entscheidungsbericht. |
+| [Strategiefälle](corp-strategy-analysis.md) und [lineare Bewertung](corp-linear-evaluation.md) | Die Planverträge und die Diagnose verwenden die Vergleichsfälle, Ausschlussregeln und Formeln. |
+| [Lernverfahren](corp-learning-plan.md) und [Modellversuche](learned-evaluation.md) | Messkriterien und Referenzversuche für die G2- und Trainingsanleitungen. |
+| [B2.1](../../../scripts/meister-b21/README.md) und [C3](../../../scripts/meister-c3/README.md) | Aufruf und Datenbindung der jeweiligen Werkzeuge. Zusammen mit den Werkzeugen prüfen, sobald die Versuche entfallen. |
+
+**Private Vergleichsdaten** im Hauptcheckout unter `docs/Berichte/Projekt-Meister/`
+dienen der Nachprüfung. Nach Abschluss der jeweiligen Gegenprobe den
+Bedarf gemäß [Aufbewahrungsregeln](../../decisions/docs-retention-current-state-policy-2026-07-08.md#berichte)
+neu bewerten. Serienberichte und zentrale Evidence-Registry gesondert schützen.
+
+- `B2.1-68e9fc74c6e/Nachweise.zip` mit `Nachweise.sha256` sichert die
+  ursprünglichen Berichtspfade, Paarungen und Entscheidungen einschließlich
+  der Fenster-Serie. `Historisch-Planwechsel.json` enthält die getrennte
+  Nachrechnung zu 3/213.
+- `Finanzierung-02da4c9b933/Nachpruefung.md` ordnet die sechs Einzelwahlen
+  und sechs freien Partien den Abnahmedateien zu. Zur Wiederholung die
+  Eingaben unter dem dort angegebenen relativen B2.1-Pfad bereitstellen.
+- `Gegenwege/` enthält die Ausgangswahl und die kontrollierten Verläufe
+  für 3/138 und 3/213. Die Werkzeuge `site.mts` und `war.mts` unter
+  `scripts/meister-gegenwege/` gehören zum Stand `d3b53cd945` im Zweig
+  `codex/meister-c3-prognose`. Sie sind im Hauptzweig nicht enthalten.
+- `Konzeptreview-833e43510d1/Gegenproben.md` und `Einzelproben.json`
+  unterscheiden die Eingriffe in 15 und 004. Für die erneute Prüfung
+  die gebundenen Daten verwenden. Ältere Worktree-Links bezeichnen den
+  damaligen Messort.

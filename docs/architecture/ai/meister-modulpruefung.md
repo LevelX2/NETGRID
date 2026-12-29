@@ -37,7 +37,7 @@ bestimmen den Umfang. Die Nummern verknüpfen die Module mit ihren Gegenproben.
    [Testregeln](../../runbooks/testing.md) und [Paketregeln für die Bots](../../../packages/ai/AGENTS.md).
    Kläre die Rolle des Moduls mit [Planvertrag](corp-plan-contracts.md),
    [Vorauswahl](corp-plan-decisions.md), [Zugplanung](turn-campaign-planner.md)
-   und [Prüffragen zur Strategie](projekt-meister.md#strategischer-vorschlag-zur-neubewertung).
+   und [Prüffragen zur Strategie](projekt-meister.md#offene-entscheidungen-und-prüfkriterien).
    Prüfe Aussagen am tatsächlich ausgeführten Code des Prüfstands.
    Nutze die [Architekturprüfung](../../../agents/architecture-review-agent.md)
    und die [Prüfung der Testqualität](../../../agents/test-quality-agent.md)
@@ -223,7 +223,7 @@ Konstellation nach und kennzeichne sie als neue Stellung.
   gewählte Einnahme getrennt erklären.
 - Variiere eine offene Schuld oder einen gebundenen Folgeklick. Zeige,
   welcher Betrag dem Empfänger rechtzeitig frei zur Verfügung steht.
-  Prüfe bei einem [Planwechsel](meister-einbauzeitpunkt.md#finanzierung-nach-der-korrektur),
+  Prüfe bei einem [Planwechsel](projekt-meister.md#finanzierung-nach-der-korrektur),
   ob eine andere Abwehr den ursprünglichen Bedarf bereits deckt.
 
 ## B · Codequalität und Aufwand prüfen

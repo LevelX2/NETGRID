@@ -91,14 +91,12 @@ answer different questions.
 
 ### Meister
 
-[Project Meister](../architecture/ai/projekt-meister.md) is the single
-planning reference for Corp bot decisions. All ten shared modules have
-been reviewed and updated, including a subsequent correction to
-[defence funding](../architecture/ai/meister-einbauzeitpunkt.md#finanzierung-nach-der-korrektur).
-Oldboy Bot remains the default. Maestro Bot H is experimental.
-The next decision is whether planning across the Runner's turn is the
-main constraint on play. The [review brief](../architecture/ai/projekt-meister.md#auftrag-für-den-neuen-chat)
-leaves that question open.
+[Project Meister](../architecture/ai/projekt-meister.md) covers both phases
+of Corp bot development, including the work known as Meister 2.
+Oldboy Bot remains the default. [Maestro Bot H](../architecture/ai/projekt-meister.md#fortsetzung-mit-maestro)
+compares additional economy, agenda and fort options. The earlier series
+predate these changes. The [open questions](../architecture/ai/projekt-meister.md#offene-entscheidungen-und-prüfkriterien)
+include whether the projected benefits are realised in play.
 
 ### Meister Proper
 

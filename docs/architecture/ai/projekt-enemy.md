@@ -241,7 +241,7 @@ hätte. Offene Einschätzungen liefern keinen Abschlag auf den Schutzbedarf.
   mittleren quadratischen Vorhersagefehler (Brier-Score), die beobachtete
   Häufigkeit je Vorhersagebereich und die Zahl offener Fälle berichten.
   Unsicherheit nach Partien und Deckfamilien ausweisen. Seltene Abschlüsse
-  und Fehlalarme gesondert zeigen. Die [Stellungsprognose von Meister](meister-stellungsprognose.md)
+  und Fehlalarme gesondert zeigen. Die [Stellungsprognose von Meister](projekt-meister.md#phase-e--lernen)
   liefert Erfahrungen zur Datentrennung. Ihre Frage nach dem Spielausgang
   bleibt separat.
 - Auf bisher ungesehenen Familien und eigenen Listen prüfen. Pro Seite
