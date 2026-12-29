@@ -6,11 +6,11 @@ welchen Verlust muss sie verhindern und welcher andere Siegweg bleibt offen?
 
 ## Arbeitsstand
 
-**Meister 2 setzt die Arbeit an den Corp-Bots fort.** Oldboy Bot
-bleibt Standard, Maestro Bot H ist wählbar. Der Schwerpunkt von Meister 2
-liegt auf der Frage, welche spielbaren Alternativen überhaupt bis zur
-Entscheidung gelangen. [Proper Engine](../engine/proper-engine.md) behandelt
-die Optimierung der Regelengine als eigenes Vorhaben.
+Oldboy Bot bleibt Standard, Maestro Bot H ist wählbar. Im Mittelpunkt
+stehen zwei Fragen. Welche spielbaren Alternativen erreichen den Vergleich?
+Wie gut stimmen ihre erwarteten Folgen mit dem tatsächlichen Spiel überein?
+[Proper Engine](../engine/proper-engine.md) behandelt die Optimierung der
+Regelengine als eigenes Vorhaben.
 
 **Stand 29.12.2026.** In `main` sind die Korrekturen der zehn Planmodule,
 die Erweiterungen bis S/T und die [Werkstattkorrektur](#eine-offene-entscheidung-des-runners)
@@ -26,8 +26,8 @@ trennt Fehler im Angebot von Fehlern bei der Bewertung. Die Gewichte
 bleiben für diesen Abgleich unverändert.
 
 [Frühere Ergebnisse](#was-bisher-erreicht-wurde) ·
-[Meister 2](#fortsetzung-mit-maestro) ·
-[Kontrollstellungen](#kontrollstellungen-aus-meister-2) ·
+[Maestro H](#fortsetzung-mit-maestro) ·
+[Kontrollstellungen](#kontrollstellungen) ·
 [Offene Entscheidungen](#offene-entscheidungen-und-prüfkriterien) ·
 [Unterlagen und Nachweise](#unterlagen-und-nachweise)
 
@@ -238,7 +238,7 @@ Die Übernahmen `1fbed6f033` und `f45db2cca7` enthalten A bis T
 | Zwei Ziele oder der letzte Marker (M, O, P) | Bei [gleicher Frist](corp-plan-contracts.md#entwicklung-zweier-installierter-agenden) kann eine geschützte zweite Agenda mit der gefährdeten konkurrieren. Nur ein belegter Wertungsweg liefert den Fortschrittswert. Gemeinsame Kosten zählen einmal. Sich ausschließende Wertungen bleiben getrennt. Der letzte Marker muss die Wertung finanzierbar lassen. Ein kostenloser Rez zählt für den Schutz nur mit geeignetem, erreichbarem ICE. |
 | Einnahme, verdeckte Suche oder anderer Einbau (N, Q, R) | Nach freier Einnahme prüft H am erreichten Stand neu. Gebundenes Geld bleibt beim Auftrag. Eine unbekannte Kartensuche oder ein unbelegter späterer Rez lässt die anderen messbaren Angebote bestehen. Bei einer bereits aktiven Region zählen die tatsächlichen Kosten und Folgen. |
 
-### Kontrollstellungen aus Meister 2
+### Kontrollstellungen
 
 **Fünf Geldentscheidungen.** In der ursprünglichen Partie mit *Ivory
 Bastion* gegen *R&D Express* folgten fünf Geldklicks. A vergrößerte
@@ -390,22 +390,42 @@ ist am aktuellen Stand zu prüfen.
 
 ## Alternativen und spätere Arbeiten
 
-- **D1a, früherer Agendaeinbau.** Die beiden zusätzlichen Einbauten
-  in C3 38/120 und 38/131 unterlagen im Vergleich. Trotzdem änderte sich
-  bei 38/120 die ICE-Wahl. Eine zusätzliche Folge nach Grundgeld
-  erhöhte dessen besten Wert von −9 auf +4. Der Gleichstand erhielt
-  das vorausgewählte ICE. H allein wählte das andere ICE. Ab hier
-  unterscheiden sich die Verläufe. 38/131 gehört nur zur Variante.
-  Ein neuer Weg kann also auch die Rangfolge anderer Schritte ändern.
-- **C3, geplanter Nachzug.** Bei 19 der 24 Wechsel von einer Operation
-  zu Grundgeld sprach allein die niedrigere geschätzte Punktexposition
-  für Geld. `plannedHqDraw` ließ unter engen Bedingungen die Operation
-  stehen. Nur in 18/4 folgte der erwartete Nachzug. In 79/4 nahm die
-  Corp danach Grundgeld und schützte HQ schlechter. Die beiden Eingriffe
-  brachten einen zusätzlichen Sieg und eine zusätzliche Niederlage.
-  Es blieb bei 27 Corp-Siegen in 79 beendeten Starts. In acht weiteren
-  Paaren griff die Variante nie ein. Beide Versuchsschalter bleiben im
-  Spiel aus.
+**D1a, früherer Agendaeinbau.** Die ursprünglichen elf Kontrollen auf
+`f7e29fad28` und beide Versuchsreihen auf `38e3c6c963` stimmten in allen
+1.881 Befehlen überein. Bei 38/120 wählten beide Seiten des Vergleichs
+dasselbe ICE. Die zusätzliche Agenda in r1 unterlag mit −17,5 Punkten.
+Der oben beschriebene [Fall 38/121](#was-bisher-erreicht-wurde) gehört
+zu diesem gemeinsamen Verlauf.
+
+Die [spätere Gegenprobe](../../../packages/ai/src/simulation/corp-earlier-agenda.native.test.ts)
+auf `bd400d054f` zeigt einen anderen Effekt. Bis einschließlich 38/119
+stimmten die Befehle überein. Bei 38/120 erhöhte ein neuer Weg über
+Grundgeld, ICE und Agenda den besten Wert des Geldklicks von −9 auf +4.
+Durch den Gleichstand blieb es bei der ICE-Vorauswahl. Ohne die Variante wechselte H
+zum anderen ICE. Die zusätzliche Agenda selbst unterlag. Ab der ersten
+Abweichung sind gleich nummerierte Entscheidungen getrennt auszuwerten.
+Der Befund zu 38/131 in dieser Probe gilt nur für den Variantenverlauf.
+
+**C3, geplanter Nachzug.** Auf `644be6a61c` endeten 79 von 80 Starts
+regulär. H änderte 59-mal die Vorauswahl. Bei 19 der 24 Wechsel von einer
+Operation zu Grundgeld sprach allein die niedrigere geschätzte
+Punktexposition für Geld. Diese Fälle verteilten sich auf neun Starts,
+davon fünf mit *Remote Lab Deflection*. Die Variante `plannedHqDraw`
+ließ unter engen Bedingungen die Operation stehen. Bei 18/4 folgte der
+erwartete Nachzug und die Corp gewann statt zu verlieren. Bei 79/4 nahm
+die Corp danach Grundgeld, schützte HQ schlechter und verlor statt zu
+gewinnen. Es blieb bei 27 Corp-Siegen. In acht weiteren Paaren griff die
+Variante nie ein. Beide Versuchsschalter bleiben im Spiel aus.
+
+**Für künftige Vergleiche** auch einen ausgebliebenen Wechsel erfassen.
+Bei gleichem Anfang die erreichbaren Zugenden vergleichen. Nach jedem
+Schritt prüfen, ob der erwartete Nachzug, die eingeplante Aktivierung
+oder die Wertung tatsächlich folgte und wofür die Corp das reservierte
+Geld verwendete. Eine verbesserte Prognose und ein besseres Spielergebnis
+sind getrennte Befunde.
+
+### Gegner und Runner
+
 - [Enemy](projekt-enemy.md) könnte aus beobachteten Handlungen und
   ausgelassenen Gelegenheiten gegnerische Absichten abschätzen.
   Die Planung der eigenen Ziele ist davon unabhängig. Verdecktes
@@ -416,26 +436,38 @@ ist am aktuellen Stand zu prüfen.
 
 ### Phase E · Lernen
 
-**Kann man den Sieger vorhersagen?** Die Stellungsprognose auf
-`644be6a61c` umfasste 200 Starts mit Oldboy, davon einen am Limit.
-Bei freien ersten Hauptentscheidungen auf fremden Familien (230 Stellungen
-in 37 Partien) hatte das einfache Modell aus Punkten, Credits und Zugnummer
-den kleinsten mittleren quadratischen Prognosefehler. Er betrug 0,1448
-gegenüber 0,1651 für die erweiterte Regression und 0,1638 für die Bäume.
-Früh im Spiel trennte selbst das einfache Modell spätere Sieger schlecht
-(AUC 0,5651). Der Anteil von ICE mit gedrucktem Run-Ende verbesserte die
-Regression auf den drei fremden Corp-Listen nicht. Mehr Seeds derselben
-Listen liefern keine zusätzlichen Ausprägungen dieses Merkmals.
+**Kann man den Sieger vorhersagen?** E5 bis E7 auf `644be6a61c`
+umfassten 200 Starts mit Oldboy und 52.123 Aktionen. Ein Start erreichte
+das Limit, 64 gewann die Corp und 135 der Runner. Die Replays aller
+200 Starts stimmten. In der Schlussgruppe mit fremden Deckfamilien
+zählten 230 freie erste Hauptentscheidungen aus 37 Partien.
+
+| Prognose für die Corp | Brier-Fehler in der Schlussgruppe, kleiner ist besser |
+| --- | ---: |
+| Punkte, Credits und Zugnummer | 0,1448 |
+| Erweiterte lineare Regression | 0,1651 |
+| Entscheidungsbäume | 0,1638 |
+| Lineare Regression mit dem Anteil von ICE mit gedrucktem Run-Ende | 0,1688 |
+
+Früh im Spiel trennte selbst das einfache Modell die späteren Sieger
+schlecht (AUC 0,5651). Das zusätzliche Listenmerkmal aus First Blood
+verbesserte den Fehler in der Validierung um 0,0027. Das blieb unter
+der vorab geforderten Verbesserung von 0,005. In der Schlussgruppe stieg
+der Fehler um 0,0037. Das gepaarte 95-%-Intervall für den Vorteil
+(−0,0085 bis +0,0008) schließt null ein. Bei nur drei fremden Corp-Listen
+bleibt der Nutzen offen. Mehr Seeds derselben Listen liefern keine
+zusätzlichen Ausprägungen des Merkmals.
 
 **Welche Handlung hilft der Corp?** Dafür braucht es Gegenwege aus
 derselben Entscheidung. Zehn von zwölf angesetzten Paaren waren gültig,
 aus nur vier Ursprüngen. Die Vorauswahl brachte je einen zusätzlichen
 Sieg und eine Niederlage. Nur der zusätzliche Sieg lag in Reichweite
-der untersuchten Änderung von höchstens ±12 pro Angebot. In Start 5
-hatte ein früherer F&E-Zugriff eine umsortierte Karte bereits gezeigt.
-Die Variante schied aus, die nächste entfiel. Deshalb die **gesamte
-Sichtfolge beider Seiten** bis zur Wahl prüfen, auch wenn eine Karte
-in ihrer ursprünglichen Zone geblieben ist.
+der untersuchten Änderung von höchstens ±12 pro Angebot. Die
+[verworfene Variante in Start 5](#frühere-versuche-nachprüfen) zeigt,
+warum die gesamte bisherige Sichtfolge beider Seiten übereinstimmen muss.
+Die Zahl der Stellungen oder Varianten sagt allein wenig darüber aus,
+wie viele unabhängige Entscheidungen sich durch eine neue Bewertung
+überhaupt ändern könnten.
 
 Die [Trainingsgrenzen](corp-learning-plan.md#4-linear-trainieren-und-empfehlungen-ohne-eingriff-prüfen)
 von mindestens 40 informativen Ursprüngen, je zehn Gewinnen und Verlusten
@@ -448,7 +480,7 @@ zuvor den Vergleich erreichen.
 
 ## Unterlagen und Nachweise
 
-Diese Seite führt die Entscheidungen beider Arbeitsphasen. Bei jeder
+Diese Seite führt die Entscheidungen des Projekts Meister. Bei jeder
 Änderung den geprüften Stand, die erste abweichende Wahl, den Gegenfall
 und die verbleibende Grenze aktualisieren. Eine Lieferung gilt nach
 lokaler Prüfung als Ergebnis. Neue Vergleichsserien getrennt von älteren
@@ -460,7 +492,7 @@ Messungen ausweisen.
 | [Corp-Planvertrag](corp-plan-contracts.md), [Zugplanung](turn-campaign-planner.md) und [Diagnose](corp-decision-diagnostics.md) | Maßgebliche Regeln für Angebot, Bindung, Neuplanung und Entscheidungsbericht. |
 | [Strategiefälle](corp-strategy-analysis.md) und [lineare Bewertung](corp-linear-evaluation.md) | Die Planverträge und die Diagnose verwenden die Vergleichsfälle, Ausschlussregeln und Formeln. |
 | [Lernverfahren](corp-learning-plan.md) und [Modellversuche](learned-evaluation.md) | Messkriterien und Referenzversuche für die G2- und Trainingsanleitungen. |
-| [B2.1](../../../scripts/meister-b21/README.md) und [C3](../../../scripts/meister-c3/README.md) | Aufruf und Datenbindung der jeweiligen Werkzeuge. Zusammen mit den Werkzeugen prüfen, sobald die Versuche entfallen. |
+| [B2.1 und Einbauzeitpunkt](../../../scripts/meister-b21/README.md) | Der Fensterversuch nutzt die [Simulationseinstellungen](../../../scripts/meister-c3/development.mts) und den [Eingriff in die freie Wahl](../../../scripts/meister-gegenwege/instrument.mts). Die lokalen Gegenproben verwenden zusätzlich den [Paarvergleich](../../../scripts/meister-gegenwege/paired.mts). |
 
 **Private Vergleichsdaten** im Hauptcheckout unter `docs/Berichte/Projekt-Meister/`
 dienen der Nachprüfung. Nach Abschluss der jeweiligen Gegenprobe den
@@ -507,35 +539,47 @@ Hauptcheckout unter `docs/Berichte/Decklabor/` in
 
 ### Frühere Versuche nachprüfen
 
-Die früheren Versuchsprotokolle stehen im Git-Stand `833e43510d` unter
-`docs/architecture/ai/`. Für die folgenden vier Versuchsreihen liegen
-die privaten Eingaben und Ergebnisse im Hauptcheckout unter
-`docs/Berichte/Projekt-Meister/C3-d3b53cd945/Nachweise.zip`.
-`Nachweise.sha256` prüft das Archiv, `Dateien.sha256` die 496 enthaltenen
-Dateien. Zur Wiederholung die benötigten Ordner in einer separaten
-Arbeitskopie unter `docs/Berichte/Projekt-Meister/` entpacken.
+Die [nächsten Gegenproben](#nächste-gegenproben) verwenden die aktuellen
+Stellungsprüfungen, die jeweilige Originalpartie und die gesonderten
+B2.1-Nachweise. Gleiche Startnummern in C3 und B2.1 bezeichnen
+unterschiedliche Partien. Die Tests für den [Agendaeinbau](../../../packages/ai/src/simulation/corp-earlier-agenda.native.test.ts)
+und den [geplanten Nachzug](../../../packages/ai/src/simulation/corp-planned-hq-draw.native.test.ts)
+erzeugen ihre Eingaben selbst. Die Versuchsberichte stehen im Git-Stand
+`833e43510d`, die damaligen Auswertungswerkzeuge zuletzt in `8e7ea028ae`.
+Die privaten Rohreihen sind daraus nicht wiederherstellbar.
 
-Die [nächsten Gegenproben](#nächste-gegenproben) benötigen das Archiv
-nicht. Die C3-Tests erzeugen die Startstellungen selbst. Meister 2 prüft
-vor einer Freigabe zur Löschung, welche der folgenden Auswertungen noch
-wiederholbar bleiben sollen.
+**Eine bereits gesehene Karte in F&E.** Im fünften Start der Vorprobe
+blieb die beim fünften Zugriff gezeigte Karte in F&E. Die damalige
+Auswahl nach Zonen ließ sie für eine Umordnung zu. Vor Befehl 163
+sah der Runner dadurch eine andere Karte. Die Corp-Sicht war noch
+gleich. Für die spätere Entscheidung bei 180 war die Variante bereits
+unzulässig. Der Gegenlauf und die nächste Variante entfielen.
 
-- [Agendaangebote](../../../scripts/meister-angebot/) und [Geldzüge](../../../scripts/meister-c3/README.md)
-  verwenden `Angebot/` und `C3/`. Für die erste Abweichung in D1a
-  die ursprüngliche Kontrolle mit `early-2-38` vergleichen. Die
-  [Einbauprobe](../../../scripts/meister-b21/README.md#versuch-zum-einbauzeitpunkt)
-  gehört dagegen zu den oben genannten B2.1-Nachweisen.
-- [Gegenwege](../../../scripts/meister-gegenwege/) verwenden
-  `Gegenwege/vorprobe-2/`. Die Prüfung der Ereignisse mit `measure.mts`
-  einschließlich des verworfenen Falls geht der Auswertung mit
-  `signal.mts` voraus.
-- [Stellungsprognose](../../../scripts/meister-prognose/) verwendet
-  `Prognose/e5-01/`. Für E5 wurde der Simulator auf der Spielbasis
-  `644be6a61c` eingefroren. Bei einer Wiederholung nur `freeze` im
-  Erfassungsstand `a389613b6e` ausführen. `capture.cjs`, `manifest.json`
-  und das leere Verzeichnis `results` zusammen in den Auswertungs-Worktree
-  übertragen. Ab `check` dort weiterarbeiten. E6 hält die Modellwahl in
-  `decision.json` vor der Schlussmessung in `final.json` fest. Erst dann
-  prüft E7 den Beitrag von First Blood auf derselben Serie (`knowledge.json`).
-  Die genauen Aufrufe, Versionen und vorab festgelegten Grenzen liefert
-  `git show 833e43510d:docs/architecture/ai/meister-stellungsprognose.md`.
+Das private Archiv im Hauptcheckout unter
+`docs/Berichte/Projekt-Meister/C3-d3b53cd945/Nachweise.zip` bewahrt
+ausschließlich diesen Fehlerfall. `Nachweise.sha256` enthält die Prüfsummen
+für das Archiv und für `Dateien.sha256` mit den vier Einzelprüfsummen. Unter
+`Gegenwege/vorprobe-2/` liegt der Versuchsplan `manifest.json`.
+Im Unterordner `meister-pilot-9-3-v1-5/` stehen die gebundene Entscheidung
+`before.json`, der Kontrollverlauf `0-H.json` und die verworfene
+Reihenfolge `1-order.json`. Die frühere Gesamtserie lässt sich daraus
+nicht wiederholen.
+
+**Nachprüfung des Einzelfalls.** Die drei JSON-Dateien des Unterordners
+in der genannten Reihenfolge einlesen. Zuerst den Start mit dem fünften
+Eintrag des Versuchsplans abgleichen. Auf `f2472f3455` reproduziert
+[diagnoseAccess](../../../scripts/meister-gegenwege/diagnose.mts)
+mit diesen drei Eingaben und der Variantennummer 1 den ersten Unterschied
+bei Index 163. Der Runner sieht beim fünften Zugriff in der Kontrolle
+Karte 521, in der Variante Karte 432. Auf `8e7ea028ae` weicht der
+Zustands-Hash der Kontrolle schon bei der Pflichtziehung an Index 2 ab.
+Die historische Befehlsfolge ist deshalb an ihren Prüfstand gebunden.
+Die direkte Prüfung der Umordnung auf dem neueren Stand verwirft die
+Verschiebung der gesehenen Karte und akzeptiert die zulässige Alternative.
+
+Die vier Belege bleiben bis zu einem eigenständigen Regressionstest
+erhalten. Er soll eine zuvor gezeigte, in der Zone verbliebene Karte
+vor der Umordnung schützen und eine zulässige Umordnung ungesehener
+Karten als Gegenfall akzeptieren. Dazu die [Sichten und Zufallsbelege](../../../scripts/meister-gegenwege/worlds.mts)
+bis zur Wahl vergleichen, einschließlich Zugriffen, Vorschauen und
+sichtbaren Auswahloptionen. Danach den Archivbedarf erneut prüfen.
