@@ -207,7 +207,7 @@ Migrationskarte und auf dem jeweils einen laufenden Dot-Auftrag.
 | CHR-08 | Markerart, öffentliches Ziel, Mutation und tatsächlicher Bestand neben Zahlung und eigenständigen Reaktionen |
 | CHR-09 | Tatsächliche Zieh-/Ablagemengen, Teilmengen, offene Entscheidungen und private gegen öffentliche Kartenidentitäten |
 | CHR-10 | Schaden, offene Prävention, Ersatz, Verbrauch, Rest, Quellentrash, Flatline und unabhängige Folgereaktionen |
-| CHR-11 | Taggewinn/-entfernung, Prävention, Kosten, Verzicht und tatsächlicher Bestand; aktuell CHR-11c.2 |
+| CHR-11 | Taggewinn/-entfernung, Prävention, Kosten, Verzicht und tatsächlicher Bestand. Für die Zugstart-Würfelserie ist CHR-11c.2 abgenommen |
 | CHR-12 | Publicity-Änderung und Tausch beider Richtungen einschließlich Null und eigenständiger Gegenleistung |
 | CHR-12.1–12.4 | Runstart/-ende/-umleitung/-sperre, ICE/Begegnung/Subroutinen, Zugriff/Alternativen/Trash sowie Fortschritt/Wertung/Raub/Tausch/Punkte |
 | CHR-12.5–12.8 | Wartung/Zugbeginn/Einkommen, Trace/Gebote/Gegen-Trace, Auswahlbeginn/-abschluss/Würfel sowie Setup/Zeitablauf/Aktionsschuld/Spielende |
@@ -225,8 +225,8 @@ vor dem weiteren Familienausbau vorgezogen. Die Zahlungs-/Gewinnabnahme
 von CHR-04 sowie die Pilotabnahmen CHR-05b/c bleiben eigenständig.
 CHR-12.9 bezeichnet Hinweise; `04a.12.9` ist ein eigener Zahlungsfall.
 
-Nach Abschluss des laufenden CHR-11c.2 nur die nächste tatsächlich offene
-Familie anhand der Migrationskarte auswählen. Bekannte Varianten verwenden
+Nach jeder Teilabnahme die nächste offene Aufgabe anhand der Migrationskarte
+und der laufenden Dot-Aufträge auswählen. Bekannte Varianten verwenden
 ihren gemeinsamen Owner. Die Reihenfolge darf keinen noch offenen Pfad
 durch eine globale Fertigmeldung verdecken. Weitere bei der Bestandsaufnahme
 belegte Wege gehören als Teilpakete in denselben Gesamtumfang.
@@ -252,6 +252,13 @@ alten Fehlerzahlen beschreiben ausschließlich ihre damaligen Stände
 | Publicity 2 gegen Credits 6 plus Pool 4→10 | Kontrolliert kombinierte öffentliche Belege: ein Gewinn; zwei tatsächlich unabhängige Gewinne zu 6 dagegen beide sichtbar |
 | Erhaltener Anfang und erneuerter Suffix nach Undo | Unterschiedliche Revisionen verschiedener gültiger Ereignisse zulassen; verworfene Geschichte nicht wieder verbinden |
 | Bedienung und Transport | Statisches HTML belegt keine WebSocket-Verbindung, Browserleseposition oder Tastaturbedienung; solche Nachweise gesondert führen |
+
+Zum Vergleichsstand [DOT-005 D in PR #66](https://github.com/LevelX2/NETGRID/pull/66)
+gehören das [Claude-Review](https://github.com/LevelX2/NETGRID/pull/66#pullrequestreview-6465235496),
+die [Codex-Gegenproben](https://github.com/LevelX2/NETGRID/pull/66#issuecomment-7960007999)
+und die [lokale Pilotabnahme](https://github.com/LevelX2/NETGRID/pull/66#issuecomment-8078907178).
+Der PR wurde ohne Merge geschlossen. Für CHR-05b/c gelten die eigenen
+Abnahmekriterien der Roadmap.
 
 Der ursprüngliche Pilotvergleich zeigte zusätzlich Typinkompatibilität beim
 Zugriff auf `PublicGameEvent.stateHashAfter` trotz sauberer Textzusammenführung.
@@ -282,8 +289,9 @@ Produktänderungen über alle Schichten, Tests/Hilfen, Kataloge und
 Dokumentation getrennt bilanzieren. Fremde main-Änderungen nicht als
 eigene Paketbilanz ausweisen. Verlagerung ist keine Einsparung.
 
-Der letzte abgenommene Modellstand liegt noch 759 Zeilen über der
-ursprünglichen Basis. Das Rückbauziel bleibt ein kleinerer Modellbestand
+Beim Abgleich von CHR-05b.1 (`4b3d187e4a`) lag das Modell mit 26.752 Zeilen
+um 1.075 Zeilen über der ursprünglichen Basis von 25.677 Zeilen.
+Das Rückbauziel bleibt ein kleinerer Modellbestand
 bei vollständiger Abdeckung; es ist keine Zusage von 5.000 Zeilen und
 kein Ersatz für Korrektheit. Ein bloßer Zeilenrückgang beweist weder
 weniger übertragene Daten noch kürzere Laufzeit.
