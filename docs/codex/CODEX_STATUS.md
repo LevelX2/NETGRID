@@ -391,6 +391,6 @@ test counts cannot establish the state of a later build.
 
 Keep this page focused on current decisions, unresolved issues and where
 to continue. Put reusable technical detail in the responsible contract
-or runbook. Git retains past implementation steps. Apply the
-[documentation policy](../decisions/docs-retention-current-state-policy-2026-07-08.md)
-when a plan or review stops serving an active purpose.
+or runbook. Follow the [documentation structure](../decisions/documentation-structure.md)
+when placing project material. Use the [retention policy](../decisions/documentation-retention.md)
+when consolidating results and reviewing the need for additional files.

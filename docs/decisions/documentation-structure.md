@@ -7,7 +7,7 @@ Primärer Agent: `architecture-review-agent`
 
 ## Zweck
 
-Diese Entscheidung beschreibt die fachliche Zielstruktur unter `docs/`. Die Retention innerhalb dieser Bereiche folgt zusätzlich der neueren Current-State-Entscheidung `docs-retention-current-state-policy-2026-07-08.md`.
+Diese Entscheidung beschreibt die fachliche Zielstruktur unter `docs/`. Die Retention innerhalb dieser Bereiche folgt zusätzlich der neueren Current-State-Entscheidung `documentation-retention.md`.
 
 ## Zielbereiche
 

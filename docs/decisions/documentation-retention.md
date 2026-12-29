@@ -145,7 +145,7 @@ Historische Logs dürfen weiterhin beschreiben, dass ein inzwischen entfernter P
 
 ## Verhältnis zur Strukturentscheidung
 
-Die fachlichen Zielbereiche aus `docs-structure-target-decision-2026-05-18.md` bleiben grundsätzlich gültig. Überholt sind dagegen:
+Die fachlichen Zielbereiche aus `documentation-structure.md` bleiben grundsätzlich gültig. Überholt sind dagegen:
 
 - ein permanenter `docs/archive/`-Zielbereich;
 - die Pflicht, abgeschlossene Reviews oder Activities allein als Audit-Trail dauerhaft im Arbeitsbaum zu halten;
