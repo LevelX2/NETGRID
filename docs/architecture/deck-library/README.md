@@ -1,6 +1,12 @@
 # Deckbibliothek
 
-`docs/architecture/deck-library/` enthält Architektur- und Konzeptunterlagen zur lokalen Deckbibliothek.
+`docs/architecture/deck-library/` beschreibt die Deckbibliothek, den gemeinsamen Editor und die Deckformate.
+
+## Sealed
+
+[SEALD 1 – Sealed-Spielmodus](sealed-mvp.md) ist die führende Projektseite.
+Sie erklärt die Zuteilung, den privaten Deckbau, Einladungen und Bot-Spiel,
+Serien, Speicherfristen sowie die Nachweise und Grenzen des Spielmodus.
 
 ## Enthaltene Artefakte
 
