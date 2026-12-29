@@ -16,15 +16,18 @@ const cssSource = readStylesheet(resolve(process.cwd(), "app/globals.css"));
 
 describe("active workspace navigation tooltips", () => {
   it("uses accessible descriptive tooltips instead of native title attributes", () => {
-    for (const [locale, messages] of Object.entries({ de, en, fr })) {
+    for (const locale of ["de", "en", "fr"] as const) {
+      const messages = { de, en, fr }[locale];
       const t = messages.AppShell.navigation;
       for (const workspace of ["game", "catalog"] as const) {
         const html = renderToStaticMarkup(
           createElement(IntlProvider, {
             locale,
+            timeZone: "UTC",
             messages,
             children: createElement(ActiveMatchWorkspaceNav, {
               workspace,
+              accountActive: false,
               onWorkspace: () => {},
             }),
           }),

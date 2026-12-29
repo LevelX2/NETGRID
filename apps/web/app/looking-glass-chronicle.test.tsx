@@ -145,7 +145,7 @@ it.each(
             cardPresentationsById: presentations,
           });
           expect(german.description).toContain(
-            `${delta < 0 ? "−" : "+"}${Math.abs(delta)} Stärke bis zum Ende des Runs`,
+            `${delta < 0 ? "−" : "+"}${Math.abs(delta)} Stärke bis zum Runende`,
           );
           expect(title).toMatch(
             delta < 0 ? /gesenkt|reduced|réduit/ : /erhöht|increased|augmenté/,

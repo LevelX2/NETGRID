@@ -1433,10 +1433,13 @@ export function chronicleEventSupplement(
             (n("agendaPointBonus") ?? 0),
         }),
       );
-    if (n("onScoreGainCredits") !== undefined)
-      add("mergedGain", { subject, source, amount: n("onScoreGainCredits")! });
-    if (n("onScoreLoseCredits") !== undefined)
-      add("mergedLose", { subject, source, amount: n("onScoreLoseCredits")! });
+    const scoreGain = n("onScoreGainCredits");
+    if (scoreGain !== undefined && scoreGain > 0 &&
+        !mergedEffects.some(effect => effect.kind === "gain_credits"))
+      add("mergedGain", { subject, source, amount: scoreGain });
+    const scoreLoss = n("onScoreLoseCredits");
+    if (scoreLoss !== undefined && !mergedEffects.some(effect => effect.kind === "lose_credits"))
+      add("mergedLose", { subject, source, amount: scoreLoss });
     if (n("overadvanceRecurringCredits") !== undefined)
       add("zurich", {
         overadvance: known(n("projectZurichOveradvance")),
