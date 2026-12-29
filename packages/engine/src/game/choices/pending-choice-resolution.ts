@@ -18,6 +18,7 @@ import { resolveLicenseArchivesShuffle } from "../install/runner-rd-trash-licens
 import { resolveRunnerLicenseTrashChoice } from "../install/runner-license-trash";
 import { resolveTerritoryUpkeep } from "../turn/runner-territory";
 import { resolveDiscardPriceHqInspection } from "../turn/runner-discard-price-hq-inspection";
+import { resolveAdvancementRunCredits } from "./advancement-run-credits";
 import { resolveMatchedHandDiscard } from "./matched-hand-discard";
 import { resolveEncounterStrengthCopy } from "../run/encounter-strength-copy";
 import { resolveRunnerStartInspection } from "../turn/runner-start-private-inspection";
@@ -509,6 +510,7 @@ const CHOICE_RESOLVERS: Record<ChoiceSourceKind, ChoiceResolver> = {
   "card_effect.discard_from_grip": direct(resolveCardEffectDiscard),
   "card_effect.matched_runner_hand_discard": direct(resolveMatchedHandDiscard),
   "card_effect.matched_corp_hand_discard": direct(resolveMatchedHandDiscard),
+  "card_effect.advancement_run_credits": direct(resolveAdvancementRunCredits),
   "card_effect.bad_publicity_trade": direct(resolveBadPublicityTrade),
   "card_effect.negotiated_exchange.amount": direct(resolveNegotiatedExchange),
   "card_effect.negotiated_exchange.targets": direct(resolveNegotiatedExchange),

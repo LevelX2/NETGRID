@@ -1,4 +1,5 @@
 import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
+import { runnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
 import { trashCorpRdTopFacedown } from "../hidden-zone/corp-rd-trash";
 import { agendaPointsForScoredCard } from "../win-conditions";
 
@@ -53,6 +54,13 @@ export function bindRunnerScoredOffer(
   return allocation;
 }
 
+export function canSettleScoredOffer(state: GameState, maximumTrash: number) {
+  return (
+    Math.min(maximumTrash, state.corp.rd.length) === 0 ||
+    runnerMayTrashCorpCards(state)
+  );
+}
+
 export function settleInsiderNegotiation(
   state: GameState,
   action: LegalAction,
@@ -66,6 +74,8 @@ export function settleInsiderNegotiation(
     JSON.stringify(bound)
   )
     throw Error("negotiated_runner_scored_offer_stale");
+  if (!canSettleScoredOffer(state, maximumTrash))
+    throw Error("runner_corp_trash_prohibited");
   for (const share of bound) {
     const card = state.cardInstances[share.sourceId]!;
     card.agendaPointsSpent = (card.agendaPointsSpent ?? 0) + share.paid;

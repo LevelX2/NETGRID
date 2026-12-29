@@ -121,6 +121,119 @@ describe("finite hosted ICE rez reserves", () => {
     expect(replay.ok).toBe(true);
     expect(replay.actualFinalStateHash).toBe(hashState(result.state));
   });
+  it.each([
+    [0, 0],
+    [1, 1],
+    [2, 2],
+  ])(
+    "offers only affordable forced variants with automatic reserves and %i cash",
+    (cash, count) => {
+      const forced = CARD_DEFINITIONS.find(
+        (d) => d.title === "Forged Activation Orders",
+      )!;
+      const f = reserveFixture({
+        iceTitle: "Galatea",
+        agendas: 1,
+        main: true,
+        cash,
+        extraRunnerIds: [forced.id],
+      });
+      const initial = toRunnerTurnFromCorpMain(f.state);
+      initial.runner.credits = 10;
+      const event = moveRunnerCardToGrip(initial, forced.id);
+      const target = apply(
+        initial,
+        "runner",
+        (a) => a.type === "play_event" && a.source === event,
+      );
+      const decision = applyChoice(
+        target,
+        "runner",
+        target.pendingChoice!.options.find((o) => o.value === f.ice)!.id,
+      );
+      const variants = decision.pendingChoice!.options.filter((o) =>
+        o.id.startsWith("rez_ice"),
+      );
+      expect(variants).toHaveLength(count);
+      for (const option of variants) {
+        const result = applyChoice(decision, "corp", option.id);
+        expect(result.pendingChoice).toBeUndefined();
+        expect(result.cardInstances[f.ice]!.rezzed).toBe(true);
+        expect(result.cardInstances[f.agendas[0]!]!.counters?.bit ?? 0).toBe(0);
+        expect(result.corp.credits).toBe(
+          cash + 5 - option.forcedIceRezPayment!.payment.creditCost,
+        );
+      }
+    },
+  );
+
+  it("keeps variable forced rez variants executable with a separate reserve payment", () => {
+    const forced = CARD_DEFINITIONS.find(
+      (d) => d.title === "Forged Activation Orders",
+    )!;
+    const f = reserveFixture({
+      iceTitle: "Galatea",
+      agendas: 0,
+      station: true,
+      main: true,
+      cash: 4,
+      extraRunnerIds: [forced.id],
+    });
+    const initial = toRunnerTurnFromCorpMain(f.state);
+    initial.runner.credits = 10;
+    const event = moveRunnerCardToGrip(initial, forced.id);
+    const target = apply(
+      initial,
+      "runner",
+      (a) => a.type === "play_event" && a.source === event,
+    );
+    const decision = applyChoice(
+      target,
+      "runner",
+      target.pendingChoice!.options.find((o) => o.value === f.ice)!.id,
+    );
+    expect(decision.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "rez_ice_1",
+      "rez_ice_2",
+      "trash_ice",
+    ]);
+    expect(getPlayerView(decision, "runner").pendingChoice).toBeUndefined();
+    for (const option of decision.pendingChoice!.options.slice(0, 2)) {
+      expect(option.forcedIceRezPayment?.optionId).toBe(option.id);
+      expect(option.forcedIceRezQuote).toBeUndefined();
+    }
+    const drift = structuredClone(decision);
+    drift.corp.credits++;
+    expect(() => applyChoice(drift, "corp", "rez_ice_1")).toThrow();
+    for (const id of ["rez_ice_1", "rez_ice_2"]) {
+      const paying = applyChoice(decision, "corp", id);
+      const pendingEvent = toPublicEventForSide(
+        paying.eventLog.at(-1)!,
+        "runner",
+      );
+      expect(pendingEvent.publicPayload.rezCostPaid).toBeUndefined();
+      expect(JSON.stringify(pendingEvent)).not.toContain("Galatea");
+      const cost = paying.pendingChoice!.corpIceRezPayment!.creditCost;
+      expect([6, 7]).toContain(cost);
+      const result = reservePayment(paying, [[f.station!, cost - 4]]);
+      expect(result.ok, !result.ok ? JSON.stringify(result.error) : "").toBe(
+        true,
+      );
+      if (!result.ok) return;
+      expect(result.state.cardInstances[f.ice]!.rezzed).toBe(true);
+      expect(result.state.corp.credits).toBe(0);
+      expect(result.state.activeSide).toBe("runner");
+      expect(
+        replayEvents(
+          initial,
+          result.state.eventLog.slice(initial.eventLog.length),
+        ),
+      ).toMatchObject({
+        ok: true,
+        actualFinalStateHash: hashState(result.state),
+      });
+    }
+  });
   it("opens a chosen forced-rez payment under its original choice and returns to the actual Runner main phase", () => {
     const forced = CARD_DEFINITIONS.find(
       (d) => d.title === "Forged Activation Orders",

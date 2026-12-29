@@ -8,6 +8,7 @@
  */
 export const CHOICE_SOURCE_KINDS = [
   "broken_ice.virus_counter",
+  "card_effect.advancement_run_credits",
   "card_effect.bad_publicity_trade",
   "card_effect.discard_from_grip",
   "card_effect.matched_corp_hand_discard",

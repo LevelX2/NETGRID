@@ -29,6 +29,7 @@ import {
 } from "./negotiated-virus-counters";
 import {
   bindRunnerScoredOffer,
+  canSettleScoredOffer,
   scoredRunnerOfferMaximum,
   settleInsiderNegotiation,
 } from "./negotiated-scored-points";
@@ -338,6 +339,7 @@ function openResponse(
   definitionId: CardDefinitionId,
   receipt: Receipt,
   targets: NonNullable<Receipt["targets"]>,
+  allowAcceptance = true,
 ): void {
   const offer: Receipt = {
     ...receipt,
@@ -373,12 +375,16 @@ function openResponse(
     definitionId,
     offer,
     [
-      {
-        id: "accept",
-        value: "accept",
-        label: "Annehmen",
-        metadata: { amount, ...knownTarget },
-      },
+      ...(allowAcceptance
+        ? [
+            {
+              id: "accept",
+              value: "accept",
+              label: "Annehmen",
+              metadata: { amount, ...knownTarget },
+            },
+          ]
+        : []),
       {
         id: "decline",
         value: "decline",
@@ -603,6 +609,8 @@ export function resolveNegotiatedExchange(
         definition.id,
         { ...receipt, amount, scoredPointShares },
         [],
+        effect.transfer === "initiator_scored_points_to_responder" &&
+          canSettleScoredOffer(state, effect.maximumTrash),
       );
       return;
     }

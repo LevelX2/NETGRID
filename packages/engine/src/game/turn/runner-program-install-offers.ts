@@ -2,10 +2,10 @@ import {
   acceptsOrderedHostedProgram,
   prepareOrderedProgramInstallation,
 } from "../../mechanics/ordered-program-host";
+import { programInstallTargets } from "../install/runner-program-install-targets";
 import { cloneGameStateForAction } from "../apply-action-state";
 import {
   programInstallBinding,
-  type RunnerProgramInstallTarget,
 } from "./runner-hosted-install-actions";
 import {
   programReserveReady,
@@ -141,24 +141,11 @@ export function buildRunnerGripProgramInstallActions(
     availableProgramCredits() + availableCostPenaltyCredits() < price()
   )
     return [];
-  const installBinding = cardImplementationForDefinitionId(
-    definition.id,
-  )?.installTargetBinding;
-  const targets: (RunnerProgramInstallTarget | undefined)[] =
-    installBinding?.kind === "choose_installed_ice_on_install"
-      ? state.corp.servers
-          .flatMap((server) => server.ice)
-          .filter((cardId) => state.cardInstances[cardId])
-          .sort()
-          .map((selectedCardId) => ({ kind: "installed_ice", selectedCardId }))
-      : installBinding?.kind === "choose_icebreaker_subtype_on_install"
-        ? (installBinding.choices ?? ["code_gate", "sentry", "wall"]).map(
-            (selectedSubtype) => ({
-              kind: "icebreaker_subtype",
-              selectedSubtype,
-            }),
-          )
-        : [undefined];
+  const targets = programInstallTargets(
+    state,
+    definition,
+    cardImplementationForDefinitionId,
+  );
   if (!targets.length) return [];
   const icebreakerSubtypeLabel = (subtype: string) =>
     subtype === "code_gate"

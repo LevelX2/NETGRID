@@ -609,6 +609,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Review HQ. You may trash up to {count} operations for 1 credit each.",
   choicePromptMatchedRunnerDiscard:
     "Discard up to {count} cards. The Corp will match the chosen number.",
+  choiceAdvancementRunCredits: "Choose any number of advancement counters to remove for run credits.",
+  choiceAdvancementRunCounter: "{location} · {card} (#{index}) · counter {ordinal}",
   choicePromptMatchedCorpDiscard: "Discard {count} cards from HQ.",
   choicePromptNegotiationAmount: "Choose how many credits to offer.",
   choicePromptNegotiationTargets: "Choose the card to bind to the offer.",
@@ -1879,6 +1881,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Sieh dir HQ an. Du darfst bis zu {count} Operationen für je 1 Credit trashen.",
   choicePromptMatchedRunnerDiscard:
     "Wirf bis zu {count} Karten ab. Die Korp muss dieselbe Anzahl abwerfen.",
+  choiceAdvancementRunCredits: "Wähle beliebig viele Entwicklungsmarker, die du für Run-Credits entfernen willst.",
+  choiceAdvancementRunCounter: "{location} · {card} (Nr. {index}) · Marker {ordinal}",
   choicePromptMatchedCorpDiscard: "Wirf {count} Karten aus HQ ab.",
   choicePromptNegotiationAmount: "Wähle die Anzahl Credits für das Angebot.",
   choicePromptNegotiationTargets:
@@ -3183,6 +3187,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Consultez le QG. Vous pouvez effacer jusqu’à {count} opérations pour 1 crédit chacune.",
   choicePromptMatchedRunnerDiscard:
     "Défaussez jusqu’à {count} cartes. Le Corps en défaussera autant.",
+  choiceAdvancementRunCredits: "Choisissez les pions Avancement à retirer pour obtenir des crédits pendant ce piratage.",
+  choiceAdvancementRunCounter: "{location} · {card} (nº {index}) · pion {ordinal}",
   choicePromptMatchedCorpDiscard: "Défaussez {count} cartes du QG.",
   choicePromptNegotiationAmount: "Choisissez le nombre de crédits à proposer.",
   choicePromptNegotiationTargets: "Choisissez la carte à lier à cette offre.",

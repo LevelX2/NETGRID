@@ -17,9 +17,41 @@ import {
   arasakaRun,
   corpTrashArasakaFixture,
 } from "../../../../../tests/cards/arasaka-license/fixture";
+import { addRezzedCorpIceForTest } from "../../test-fixtures/index-test-helpers";
 import { currentEffectiveIceStrength } from "../state/current-effective-ice-strength";
 import { trashRunnerInstalledCardToHeap } from "../damage/damage-runtime-context";
 import { resolveRunnerDepartureReactions } from "./runner-departure-reactions";
+
+it("uses the actual Hecate roll without advancing randomness for a preview", () => {
+  const f = arasakaFixture("arasaka-hecate");
+  const hecate = addRezzedCorpIceForTest(f.state, 1020, "hq", "rolled");
+  const before = f.state.randomCounter;
+  const strengths = (["code_gate", "wall"] as const).map((selected) => {
+    const offer = arasakaRun(f.state, f.source, selected, "hq")!;
+    expect(f.state.randomCounter).toBe(before);
+    const run = apply(f.state, "runner", (a) => a.actionId === offer.actionId);
+    expect(run.randomCounter).toBe(before + 1);
+    const actual = run.cardInstances[hecate]!.encounterRolledIceSubtype;
+    const strength = currentEffectiveIceStrength(run, hecate);
+    expect(strength).toBe(actual === selected ? 0 : 3);
+    return strength;
+  });
+  expect(strengths.sort()).toEqual([0, 3]);
+});
+
+it("matches the effective strength subtype after conversion, preserving other modifiers", () => {
+  const f = arasakaFixture();
+  f.state.cardInstances[f.wall]!.installedIceSubtypeConversions = ["wall"];
+  const ordinary = currentEffectiveIceStrength(f.state, f.wall);
+  for (const [type, strength] of [
+    ["code_gate", 2],
+    ["wall", ordinary],
+  ] as const) {
+    const offer = arasakaRun(f.state, f.source, type)!;
+    const run = apply(f.state, "runner", (a) => a.actionId === offer.actionId);
+    expect(currentEffectiveIceStrength(run, f.wall)).toBe(strength);
+  }
+});
 
 it("uses one live license, independently prices both printed runs, and sets only base strength for the selected type", () => {
   const f = arasakaFixture();

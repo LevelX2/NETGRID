@@ -332,6 +332,18 @@ function specificOptionLabel(data: OptionContext): string | undefined {
         amount: option.value,
       });
     }
+    case "advancement_run_credits": {
+      if (!metadata?.targetDefinitionId || !metadata.targetServerId || !metadata.amount || !metadata.secondaryAmount)
+        throw Error("advancement_run_option_missing");
+      const server = localizedServerDisplayLabel(metadata.targetServerId, normalizedLocale);
+      const location = metadata.targetIcePosition
+        ? actionPresentationText(locale, "choiceNegotiationExposureIce", {server, position: metadata.targetIcePosition})
+        : server;
+      return actionPresentationText(locale, "choiceAdvancementRunCounter", {
+        location, card: requirePublicCardTitle(metadata.targetDefinitionId, cardPresentationsById, normalizedLocale),
+        index: metadata.secondaryAmount, ordinal: metadata.amount,
+      });
+    }
     case "negotiated_exchange_virus_targets": {
       if (!metadata?.optionKind || !metadata.secondaryAmount)
         return option.label;
@@ -684,13 +696,46 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       return undefined;
     case "delayed_install_destination": {
       const destination =
-        optionPresentation(option) === "rig" || option.value === "rig"
+        optionPresentation(option) === "rig" ||
+        option.value === "rig" ||
+        metadata?.optionKind === "rig"
           ? actionPresentationText(locale, "choiceInstallInMemory")
           : cardTitle
             ? actionPresentationText(locale, "choiceInstallOnHost", {
                 card: cardTitle,
               })
             : undefined;
+      if (
+        destination &&
+        metadata?.targetServerId &&
+        metadata.targetIcePosition
+      ) {
+        const location = actionPresentationText(
+          locale,
+          "choiceNegotiationExposureIce",
+          {
+            server: localizedServerDisplayLabel(
+              metadata.targetServerId,
+              normalizedLocale,
+            ),
+            position: metadata.targetIcePosition,
+          },
+        );
+        const ice = metadata.installIceDefinitionId;
+        return [
+          destination,
+          location,
+          ...(ice
+            ? [
+                requirePublicCardTitle(
+                  ice,
+                  cardPresentationsById,
+                  normalizedLocale,
+                ),
+              ]
+            : []),
+        ].join(" · ");
+      }
       const subtype = metadata?.delayedInstallSubtype;
       return subtype && destination
         ? `${destination} · ${formatSubtypeLabel(subtype)}`

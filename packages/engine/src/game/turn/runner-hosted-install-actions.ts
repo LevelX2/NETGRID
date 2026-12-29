@@ -4,6 +4,7 @@ import type {
   GameState,
   LegalAction,
 } from "@netgrid/shared";
+import type { RunnerProgramInstallTarget } from "../install/runner-program-install-targets";
 import { buildLegalAction } from "./action-builders";
 
 export type RunnerInstallToHostActionInput = {
@@ -13,10 +14,6 @@ export type RunnerInstallToHostActionInput = {
   hostTitle: string;
   target?: RunnerProgramInstallTarget;
 };
-
-export type RunnerProgramInstallTarget =
-  | { kind: "installed_ice"; selectedCardId: CardInstanceId }
-  | { kind: "icebreaker_subtype"; selectedSubtype: string };
 
 export function programInstallBinding(
   state: GameState,

@@ -21,19 +21,20 @@ function normalizedPaymentAmount(amount: number): number {
   return Math.max(0, Math.floor(amount));
 }
 
-function supportAbilityCreditNet(
+type SupportOption = { cost: number; net: number };
+
+function supportOptions(
   state: GameState,
   cardId: string,
-  availableCredits: number,
   sources?: CardCapabilityAuthoritySources,
-): number {
+): SupportOption[] {
   const instance = state.cardInstances[cardId];
   if (!instance || instance.controller !== "runner" || instance.tapped === true)
-    return 0;
+    return [];
   const definition = CARD_DEFINITIONS_BY_ID[instance.definitionId];
-  if (!definition) return 0;
+  if (!definition) return [];
   const abilities = activatedAbilityBindingsForDefinition(definition, sources);
-  let bestNet = 0;
+  const options: SupportOption[] = [];
   for (const binding of abilities) {
     const ability = binding.ability;
     if (ability.timing !== "runner_cost_penalty_support") continue;
@@ -41,7 +42,6 @@ function supportAbilityCreditNet(
     const creditCost = ability.costs
       .filter((cost) => cost.kind === "credit")
       .reduce((sum, cost) => sum + cost.amount, 0);
-    if (creditCost > availableCredits) continue;
     const creditGain = ability.effects.reduce((sum, effect) => {
       if (
         effect.kind !== "gain_credits" ||
@@ -51,29 +51,50 @@ function supportAbilityCreditNet(
       return sum + effect.amount;
     }, 0);
     const net = creditGain - creditCost;
-    if (net > bestNet) bestNet = net;
+    if (net > 0) options.push({ cost: creditCost, net });
   }
-  return bestNet;
+  return options.sort((a, b) => b.net - a.net || a.cost - b.cost);
+}
+
+// A source paying its best net gain can always go first. If only a weaker
+// variant is affordable, try each distinct way to unlock the next source.
+function reachableCredits(credits: number, sources: SupportOption[][]): number {
+  let index: number;
+  while (
+    (index = sources.findIndex((options) => options[0]!.cost <= credits)) >= 0
+  ) {
+    credits += sources.splice(index, 1)[0]![0]!.net;
+  }
+  if (!sources.length) return credits;
+  let best = credits;
+  const tried = new Set<string>();
+  for (const [i, options] of sources.entries()) {
+    const next = options.find((option) => option.cost <= credits);
+    if (!next) continue;
+    const key = JSON.stringify(options);
+    if (tried.has(key)) continue;
+    tried.add(key);
+    best = Math.max(
+      best,
+      reachableCredits(
+        credits + next.net,
+        sources.filter((_, j) => i !== j),
+      ),
+    );
+  }
+  return best;
 }
 
 export function runnerCostPenaltySupportCreditCapacity(
   state: GameState,
   sources?: CardCapabilityAuthoritySources,
 ): number {
-  let availableCredits = state.runner.credits;
-  let gainedCredits = 0;
-  for (const cardId of runnerInstalledCardIds(state).slice().sort()) {
-    const bestNet = supportAbilityCreditNet(
-      state,
-      cardId,
-      availableCredits,
-      sources,
-    );
-    if (bestNet <= 0) continue;
-    availableCredits += bestNet;
-    gainedCredits += bestNet;
-  }
-  return gainedCredits;
+  const available = runnerInstalledCardIds(state)
+    .map((id) => supportOptions(state, id, sources))
+    .filter((options) => options.length > 0);
+  return (
+    reachableCredits(state.runner.credits, available) - state.runner.credits
+  );
 }
 
 export function runnerCreditsRequiredAfterPaymentSupport(

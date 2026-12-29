@@ -169,6 +169,7 @@ export type ChoicePresentationKey =
   | "corp_root_departure_discard"
   | "card_effect_discard_from_grip"
   | "matched_runner_hand_discard"
+  | "advancement_run_credits"
   | "matched_corp_hand_discard"
   | "private_hq_operation_review"
   | "runner_territory_upkeep"
@@ -307,15 +308,17 @@ export type CorpForcedIceRezChoiceQuote = {
   effectiveRunQuote: VisibleEffectiveIceRunQuote;
 };
 
-/** Corp-private payment evidence attached to a single current fixed forced rez. */
+/** Corp-private payment facts when the choice cannot promise a pool-only result. */
 export type CorpForcedIceRezPaymentOption = {
   choiceId: string;
   choiceSource: string;
-  optionId: "rez_ice";
+  optionId: "rez_ice" | `rez_ice_${number}`;
   payment: import("./corp-ice-rez-payment").CorpIceRezPaymentQuote;
 };
 
 export type ChoiceOption = {
+  /** Native install binding. Views receive only the public ICE position. */
+  installIceId?: CardInstanceId;
   forcedIceRezPayment?: CorpForcedIceRezPaymentOption;
   /** Actor-private replacement-aware count facts for one current draw option. */
   corpDrawChoiceQuote?: import("./corp-draw-choice-quote").CorpDrawChoiceQuote;
@@ -442,6 +445,7 @@ export type ChoiceOption = {
     delayedInstallRequiresProgramTrash?: boolean;
     /** Public initial breaker mode bound to this exact destination. */
     delayedInstallSubtype?: string;
+    installIceDefinitionId?: CardDefinitionId;
     /** Corp-private facts on an exact temporary HQ-ICE encounter option. */
     temporaryEncounterSubroutineTypes?: SubroutineType[];
     temporaryEncounterHasAdditionalMechanics?: boolean;
@@ -529,6 +533,16 @@ export type AdvancementDistributionParameters = {
 };
 
 export type ChoiceRequest = {
+  /** Private program selected before the mandatory install target. */
+  installProgramId?: CardInstanceId;
+  advancementRunCredits?: {
+    serverId: Exclude<ServerId, "new_remote">;
+    runId: RunId;
+    capabilityKey: string;
+    resumeSide: "corp" | "runner";
+  };
+  /** Native install binding. Views receive only the public ICE position. */
+  installIceId?: CardInstanceId;
   /** Internal single-exposure provenance, preserved through prevention/review. */
   exposureChronicle?: import("./chronicle-sequence").ChronicleFlowCursor;
   /** Private run and source/approach binding; public options carry no hidden ICE identity. */

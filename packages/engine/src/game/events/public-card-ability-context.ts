@@ -27,6 +27,15 @@ export function applyPublicCardAbilityContext(
   applyPublicCorpResourceTrashContext(legalAction, context);
   const shell = legalAction.payload;
   if (
+    legalAction.type === "resolve_choice" &&
+    legalAction.side === "corp" &&
+    typeof shell?.temporaryRunCredits === "number" &&
+    typeof shell.advancementCounterCount === "number"
+  ) {
+    context.advancementCounterCount = shell.advancementCounterCount;
+    context.advancementRunCredits = shell.temporaryRunCredits;
+  }
+  if (
     legalAction.type === "trigger_ability" &&
     typeof shell?.extraActionAccepted === "boolean"
   ) {

@@ -5,10 +5,8 @@ import type {
   LegalAction,
 } from "@netgrid/shared";
 import { buildLegalAction } from "./action-builders";
-import {
-  programInstallBinding,
-  type RunnerProgramInstallTarget,
-} from "./runner-hosted-install-actions";
+import type { RunnerProgramInstallTarget } from "../install/runner-program-install-targets";
+import { programInstallBinding } from "./runner-hosted-install-actions";
 import { programReplacementDeficit } from "../install/program-replacement-memory";
 
 export function buildRunnerProgramTrashBeforeInstallAction(

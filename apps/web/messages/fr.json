@@ -4519,6 +4519,7 @@
       "temporaryConnectionNotFound": "{source} : aucun Contact installable dans le Stack.",
       "temporaryConnectionReturned": "{source} : {card} revient dans la poignée.",
       "hiddenTemporaryConnectionReturned": "{source} : un Contact caché revient dans la poignée.",
+      "advancementRunCredits": "{source} retire {counters, plural, one {# pion Avancement} other {# pions Avancement}} dans {fort} et fournit {amount} crédits pour ce piratage.",
       "runnerRecombinedInstalled": "{source} : {card} installé. Crédits réservés utilisés : {used}. Rendus à la banque : {returned}.",
       "runnerRecombinedNotInstalled": "{source} : aucun programme installé. Stack mélangé.",
       "runnerLastCorpScorePayout": "{gained} pour {points, plural, one {# point d’agenda marqué} other {# points d’agenda marqués}} au dernier tour de la Corpo",

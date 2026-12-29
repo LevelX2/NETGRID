@@ -10,7 +10,10 @@ import {
 } from "../index";
 import { agendaPoints } from "../game/win-conditions";
 import { trashCorpRdTopFacedown } from "../game/hidden-zone/corp-rd-trash";
-import { scoreRunnerAgendaForTest } from "../test-fixtures/mechanic-smoke-fixtures";
+import {
+  installRunnerProgramCopyForTest,
+  scoreRunnerAgendaForTest,
+} from "../test-fixtures/mechanic-smoke-fixtures";
 import {
   chooseExchangeValue,
   insiderNegotiations,
@@ -25,6 +28,26 @@ const setRdLength = (
   trashCorpRdTopFacedown(f.start, f.start.corp.rd.length - count, "system");
   return f.start.corp.rd.slice(0, 6);
 };
+
+it.each([0, 3])(
+  "respects the Runner trash prohibition with %i cards left in R&D",
+  (count) => {
+    const f = runnerNegotiationFixture(insiderNegotiations, [1040]);
+    const agenda = scoreRunnerAgendaForTest(f.start, 588);
+    installRunnerProgramCopyForTest(f.start, 1040);
+    setRdLength(f, count);
+    const offer = chooseExchangeValue(playRunnerNegotiation(f), 1);
+    expect(offer.pendingChoice?.options.map((o) => o.value)).toEqual(
+      count ? ["decline"] : ["accept", "decline"],
+    );
+    const done = chooseExchangeValue(offer, count ? "decline" : "accept");
+    expect(done.corp.rd).toEqual(f.start.corp.rd);
+    expect(done.cardInstances[agenda]?.agendaPointsSpent ?? 0).toBe(
+      count ? 0 : 1,
+    );
+    expect(agendaPoints(done, "corp")).toBe(count ? 0 : 1);
+  },
+);
 
 it.each([3, 6, 9])(
   "uses only scored points and trashes up to six face-down cards from an R&D of %i",

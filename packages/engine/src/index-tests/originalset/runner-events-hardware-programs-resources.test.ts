@@ -2300,6 +2300,7 @@ describe("Originalset Spotcheck 2026-05-16 Runner Resource Contacts hardening", 
       shellTraderQuantity?: number;
       includeCloak?: boolean;
       includeMorph?: boolean;
+      targetInstallCards?: boolean;
       includeAfreet?: boolean;
     },
   ): GameState {
@@ -2321,9 +2322,10 @@ describe("Originalset Spotcheck 2026-05-16 Runner Resource Contacts hardening", 
                   : 1,
             })),
             ...(options?.includeMorph ? [{ id: 150, quantity: 1 }] : []),
-            ...(options?.includeCloak
-              ? [{ id: 223, quantity: 1 }]
+            ...(options?.targetInstallCards
+              ? [138, 150, 1068, 223].map((id) => ({ id, quantity: 1 }))
               : []),
+            ...(options?.includeCloak ? [{ id: 223, quantity: 1 }] : []),
             ...(options?.includeAfreet
               ? [
                   { id: 213, quantity: 1 },
@@ -3534,6 +3536,125 @@ describe("Originalset Spotcheck 2026-05-16 Runner Resource Contacts hardening", 
     expect(replay.ok).toBe(true);
     expect(hashState(replay.state)).toBe(hashState(state));
   });
+
+  it.each([
+    [138, true],
+    [138, false],
+    [150, true],
+  ] as const)(
+    "binds a private search installation of %i before spending the reserve (ICE %s)",
+    (program, withIce) => {
+      const initial = resourceContactState("private-install-" + program, {
+        targetInstallCards: true,
+      });
+      const ice = withIce ? putCorpIceOnServer(initial, "rd", 589) : undefined;
+      const event = moveRunnerCardToGrip(initial, 1068);
+      const target = moveRunnerCardToGrip(initial, program);
+      removeEverywhere(initial, target);
+      initial.runner.stack.push(target);
+      initial.cardInstances[target]!.zone = { side: "runner", zone: "stack" };
+      const installed = [597, 223].map((id) =>
+        installRunnerProgramForTest(initial, id),
+      );
+      initial.runner.credits = 20;
+      const played = apply(
+        initial,
+        "runner",
+        (a) => a.type === "play_event" && a.source === event,
+      );
+      const search = applyChoices(
+        played,
+        "runner",
+        installed.map((id) => "card_" + id),
+      );
+      const pending = applyChoice(search, "runner", "card_" + target);
+      expect(pending.runner.rig.programs).not.toContain(target);
+      expect(pending.runner.credits).toBe(search.runner.credits);
+      expect(getPlayerView(pending, "corp").pendingChoice).toBeUndefined();
+      if (!withIce) {
+        expect(pending.pendingChoice).toBeUndefined();
+        expect(pending.runner.stack).toContain(target);
+        expect(
+          getPlayerView(pending, "corp").publicEvents.at(-1)?.publicPayload,
+        ).toMatchObject({
+          runnerRecombinedInstalled: false,
+          runnerRecombinedReserveReturned: 2,
+        });
+        return;
+      }
+      const option = pending.pendingChoice!.options.find((o) =>
+        program === 138
+          ? o.metadata?.targetServerId === "rd"
+          : o.metadata?.delayedInstallSubtype === "wall",
+      )!;
+      if (program === 138) {
+        const stale = structuredClone(pending);
+        removeEverywhere(stale, ice!);
+        expect(() => applyChoice(stale, "runner", option.id)).toThrow();
+      }
+      const done = applyChoice(pending, "runner", option.id);
+      expect(done.runner.rig.programs).toContain(target);
+      expect(done.cardInstances[target]).toMatchObject(
+        program === 138 ? { selectedCardId: ice } : { selectedSubtype: "wall" },
+      );
+      expect(
+        replayEvents(initial, done.eventLog.slice(initial.eventLog.length)),
+      ).toMatchObject({
+        ok: true,
+        actualFinalStateHash: hashState(done),
+      });
+    },
+  );
+
+  it.each([true, false])(
+    "binds a Shell Traders ICE target before the final counter with memory choice %s",
+    (memory) => {
+      let state = resourceContactState("shell-target-" + memory, {
+        targetInstallCards: true,
+      });
+      moveRunnerCardToGrip(state, 388);
+      state = apply(
+        state,
+        "runner",
+        (a) => a.type === "install_card" && sourceDefinition(state, a) === 388,
+      );
+      const victim = memory
+        ? installRunnerProgramForTest(state, 597)
+        : undefined;
+      const id = moveRunnerCardToGrip(state, 138);
+      state = apply(
+        state,
+        "runner",
+        (a) =>
+          a.payload?.delayedInstallAbility === "set_aside_from_grip" &&
+          a.payload.targetCardId === id,
+      );
+      if (victim) state.runner.memoryLimit = state.runner.memoryUsed;
+      setCardCounterForTest(state, id, "shell", 1);
+      const remove = (a: ReturnType<typeof getLegalActions>[number]) =>
+        a.payload?.delayedInstallAbility === "remove_shell_counter" &&
+        a.payload.targetCardId === id;
+      expect(getLegalActions(state, "runner").some(remove)).toBe(false);
+      const ice = putCorpIceOnServer(state, "rd", 589);
+      const initial = state;
+      state = apply(state, "runner", remove);
+      expect(cardCounterAmount(state, id, "shell")).toBe(1);
+      const option = state.pendingChoice!.options.find(
+        (o) => o.metadata?.targetServerId === "rd",
+      )!;
+      expect(option.metadata?.targetIcePosition).toBe(1);
+      state = applyChoice(state, "runner", option.id);
+      if (victim) state = applyChoice(state, "runner", "card_" + victim);
+      expect(state.cardInstances[id]?.selectedCardId).toBe(ice);
+      expect(state.runner.rig.programs).toContain(id);
+      expect(
+        replayEvents(initial, state.eventLog.slice(initial.eventLog.length)),
+      ).toMatchObject({
+        ok: true,
+        actualFinalStateHash: hashState(state),
+      });
+    },
+  );
 
   it.each(["paid", "start_turn", "memory", "host"])(
     "binds the initial Shell Traders breaker subtype through %s",

@@ -1,3 +1,4 @@
+import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import type {
   CardInstanceId,
@@ -32,19 +33,26 @@ export function runnerScoreLicenseEffects(
   state: GameState,
   scored: CardInstanceId,
 ): ResolvedGameEffect[] {
-  return activeAgendaScoreLicenses(state).map(({ card, rule }) => {
-    state.corp.badPublicity += rule.scoreBadPublicity;
-    return {
-      effectId: `${card.instanceId}:runner_agenda_score:${scored}:${state.stateVersion}`,
-      kind: "add_bad_publicity",
-      visibility: "public",
-      side: "corp",
-      amount: rule.scoreBadPublicity,
-      corpBadPublicityAfter: state.corp.badPublicity,
-      reason: "runner_scored_agenda_license",
-      sourceDefinitionId: card.definitionId,
-    };
-  });
+  return activeAgendaScoreLicenses(state).flatMap<ResolvedGameEffect>(
+    ({ card, rule }) => {
+      const amount = addRunnerCausedBadPublicity(
+        state,
+        rule.scoreBadPublicity,
+        card.definitionId,
+      );
+      if (!amount) return [];
+      return {
+        effectId: `${card.instanceId}:runner_agenda_score:${scored}:${state.stateVersion}`,
+        kind: "add_bad_publicity",
+        visibility: "public",
+        side: "corp",
+        amount,
+        corpBadPublicityAfter: state.corp.badPublicity,
+        reason: "runner_scored_agenda_license",
+        sourceDefinitionId: card.definitionId,
+      };
+    },
+  );
 }
 
 export function applyRunnerScoreLicense(

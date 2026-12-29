@@ -4519,6 +4519,7 @@
       "temporaryConnectionNotFound": "{source}: Kein installierbarer Kontakt im Stack.",
       "temporaryConnectionReturned": "{source}: {card} kehrt auf die Hand zurück.",
       "hiddenTemporaryConnectionReturned": "{source}: Ein verborgener Kontakt kehrt auf die Hand zurück.",
+      "advancementRunCredits": "{source} entfernt {counters, plural, one {# Entwicklungsmarker} other {# Entwicklungsmarker}} in {fort} und erhält {amount} Credits für diesen Run.",
       "runnerRecombinedInstalled": "{source}: {card} installiert. Reservierte Credits genutzt: {used}. Zurück an die Bank: {returned}.",
       "runnerRecombinedNotInstalled": "{source}: Kein Programm installiert. Stack gemischt.",
       "runnerLastCorpScorePayout": "für {points, plural, one {# Agendapunkt} other {# Agendapunkte}} aus dem letzten Korp-Zug {gained}",

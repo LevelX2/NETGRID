@@ -1,6 +1,8 @@
+import { choose } from "../repair-reactive-group/fixture";
 import { expect, it } from "vitest";
 import { RandomPurposeCode } from "../../../packages/shared/src/index";
 import {
+  validateGameState,
   applyAction,
   getLegalActions,
   getPlayerView,
@@ -23,6 +25,41 @@ import {
   definitionId,
   addRunnerCard,
 } from "./fixture";
+
+it.each([
+  ["draw", "rd"],
+  ["decline", "hq"],
+])("resolves %s before starting the paid run on %s", (choice, server) => {
+  const start = fixture();
+  start.runner.credits = 10;
+  addRunnerCard(start, 732, "pharmacy");
+  const before = apply(
+    start,
+    offer(
+      start,
+      "runner",
+      (a) => a.type === "install_card" && a.source === "pharmacy",
+    ),
+  );
+  const pending = play(before, server);
+  expect(pending.pendingChoice?.sourceCardDefinitionId).toBe(732);
+  expect(pending.run).toBeUndefined();
+  expect(validateGameState(pending)).toMatchObject({ ok: true });
+  expect(pending.randomCounter).toBe(before.randomCounter + 1);
+  const resumed = choose(pending, choice);
+  expect(resumed.run?.position.serverId).toBe(server);
+  expect(resumed.runner.clicks).toBe(before.runner.clicks - 1);
+  expect(resumed.runner.grip.length).toBe(
+    before.runner.grip.length - 2 + Number(choice === "draw"),
+  );
+  expect(
+    resumed
+      .randomDrawRecords!.slice(before.randomDrawRecords?.length ?? 0)
+      .filter((draw) => draw.purpose[0] === RandomPurposeCode.DamageSelection),
+  ).toHaveLength(1);
+  expect(resumed.executionStack).toBeUndefined();
+  assertReplay(before, resumed);
+});
 
 it.each([0, 1, 4])(
   "pays random unpreventable damage before the run with %s other grip cards",

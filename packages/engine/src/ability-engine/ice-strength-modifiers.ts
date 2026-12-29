@@ -3,6 +3,7 @@ import { effectiveIceRunSubroutines } from "../mechanics/effective-ice-run-subro
 import {
   extraNonStrengthIceSubtypes,
   filterIceStrengthIncrease,
+  projectedIceSubtypeSet,
 } from "./encounter-rolled-ice-subtype";
 import { temporaryFortIceStrengthDelta } from "./temporary-fort-ice-strength";
 /**
@@ -293,9 +294,11 @@ function runScopedEncounterStrengthContribution(
     if (selected) {
       const definition = cardDefinitionForInstance(state, iceId);
       if (
-        !definition.subtypes.some(
-          (s) => s.toLowerCase().replace(/[ -]+/gu, "_") === selected,
-        )
+        !projectedIceSubtypeSet(
+          definition,
+          state.cardInstances[iceId],
+          false,
+        ).some((s) => s.toLowerCase().replace(/[ -]+/gu, "_") === selected)
       )
         return 0;
       const variable = state.cardInstances[iceId]?.variableIceState;

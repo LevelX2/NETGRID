@@ -5,6 +5,7 @@ import {
   resolveRunnerInstalledTrashImminentEvent,
 } from "../damage/damage-core";
 import {
+  type ChoiceOption,
   bindChoiceSource,
   isChoiceSourceOf,
   readChoiceBindings,
@@ -441,13 +442,13 @@ export function createHiddenZoneNonSearchRuntime(
       presentationKey: "rez_or_trash_ice",
       kind: "select_option",
       options: [
-        ...rezActions.map((action, index) => {
+        ...rezActions.map((action, index): ChoiceOption => {
           const optionId =
-            rezActions.length === 1 ? "rez_ice" : `rez_ice_${index + 1}`;
-          const fixedPayment =
-            optionId === "rez_ice" && !action.payload?.variableRezKind
-              ? quoteCorpIceRezPayment(state, action)
-              : undefined;
+            rezActions.length === 1
+              ? "rez_ice"
+              : (`rez_ice_${index + 1}` as const);
+          const payment = quoteCorpIceRezPayment(state, action);
+          const variable = !!action.payload?.variableRezKind;
           return {
             id: optionId,
             label: action.label,
@@ -458,22 +459,22 @@ export function createHiddenZoneNonSearchRuntime(
               targetCardInstanceId: selectedId,
               optionKind: "rez",
             },
-            ...(fixedPayment &&
-            !fixedPayment.derezDiscount &&
-            fixedPayment.creditCost > fixedPayment.regularCreditsAvailable
+            ...(payment &&
+            !payment.derezDiscount &&
+            (variable || payment.creditCost > payment.regularCreditsAvailable)
               ? {
                   forcedIceRezPayment: {
                     choiceId,
                     choiceSource: decisionSource,
-                    optionId: "rez_ice" as const,
+                    optionId,
                     payment: {
-                      ...fixedPayment,
+                      ...payment,
                       stateVersion: state.stateVersion + 1,
                     },
                   },
                 }
               : {}),
-            ...(action.payload?.variableRezKind
+            ...(variable && !payment
               ? {
                   forcedIceRezQuote: projectForcedIceRezOptionQuote(
                     state,
@@ -549,7 +550,23 @@ export function createHiddenZoneNonSearchRuntime(
           ? 0
           : Number.parseInt(selected.slice("rez_ice_".length), 10) - 1;
       const rezAction = rezActions[selectedIndex];
-      if (!rezAction)
+      const offered = choice.options.find((option) => option.id === selected);
+      const bound = offered?.forcedIceRezPayment;
+      if (
+        !rezAction ||
+        !offered ||
+        (rezAction.payload?.variableRezKind &&
+          !offered.forcedIceRezQuote &&
+          !bound) ||
+        (offered.forcedIceRezQuote &&
+          offered.forcedIceRezQuote.rezActionId !== rezAction.actionId) ||
+        (bound &&
+          (bound.optionId !== selected ||
+            bound.choiceId !== choice.choiceId ||
+            bound.choiceSource !== choice.source ||
+            JSON.stringify(bound.payment) !==
+              JSON.stringify(quoteCorpIceRezPayment(state, rezAction))))
+      )
         throw new Error("Die gewählte Rez-Option ist nicht mehr legal.");
       const rezCost = rezAction.costs[0]?.credits ?? 0;
       legalAction.payload = {

@@ -233,6 +233,19 @@ export function chronicleEventSupplement(
   // These results can supply the main title on their own. When a credit
   // decision already owns the title they are independent public outcomes.
   const headlines: string[] = [];
+  if (typeof p.advancementRunCredits === "number") {
+    const source = name(firstDefinitionId(p, ["sourceDefinitionId"]));
+    if (!source || typeof p.advancementCounterCount !== "number")
+      throw Error("advancement_run_receipt_missing");
+    headlines.push(
+      t("details.advancementRunCredits", {
+        source,
+        counters: p.advancementCounterCount,
+        amount: p.advancementRunCredits,
+        fort: chronicleServerLabel(s("serverLabel"), t),
+      }),
+    );
+  }
   if (p.runnerTemporaryConnectionInstallResolved === true) {
     const source = name(
       firstDefinitionId(p, ["runnerTemporaryConnectionSourceDefinitionId"]),
@@ -1582,8 +1595,14 @@ export function chronicleEventSupplement(
     });
   if (n("selectedTargetIcePosition") !== undefined)
     add("selectedIce", {
-      card: s("selectedTargetLabel") ?? t("card.unknown"),
-      server: s("selectedTargetServerLabel") ?? t("server.newRemote"),
+      card:
+        name(firstDefinitionId(p, ["selectedTargetDefinitionId"])) ??
+        s("selectedTargetLabel") ??
+        t("card.unknown"),
+      server: chronicleServerLabel(
+        s("selectedTargetServerId", "selectedTargetServerLabel"),
+        t,
+      ),
       number: n("selectedTargetIcePosition")!,
     });
   else if (s("selectedServerLabel") && p.startOfRunRedirectDecision !== "apply")

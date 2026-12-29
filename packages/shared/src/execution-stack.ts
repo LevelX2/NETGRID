@@ -14,6 +14,7 @@ export type OnPlayDamageFrame = DamageCaller & {
   kind: "on_play_damage";
   /** The paid ability, its mode and its original targets. Never resubmit it. */
   originAction: LegalAction;
+  /** -1 is the already paid damage cost before the first effect. */
   damageEffectIndex: number;
   nextEffectIndex: number;
   creditGainOrdinal: number;

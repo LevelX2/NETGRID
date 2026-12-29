@@ -11,6 +11,7 @@ import { trashCorpRdTopFacedown } from "../game/hidden-zone/corp-rd-trash";
 import { removeFromAllZones } from "../game/state/zone-mutation";
 import {
   apply,
+  applyChoice,
   moveRunnerCardCopyToGrip,
   toCorpTurnFromRunnerMain,
 } from "../test-fixtures/mechanic-smoke-fixtures";
@@ -18,6 +19,8 @@ import {
   runnerNegotiationFixture,
   wnsLicense,
 } from "../../../../tests/cards/negotiated-exchange/fixture";
+
+import { addRezzedCorpRootForTest } from "../test-fixtures/index-test-helpers";
 
 const worldsat = 1285;
 function position() {
@@ -53,6 +56,57 @@ function stealFromRd(f: ReturnType<typeof position>, publicity: number) {
     stolen: apply(access, "runner", (a) => a.type === "steal_agenda"),
   };
 }
+
+it.each([true, false])(
+  "allows prevention of the license point after stealing (prevent %s)",
+  (prevent) => {
+    const f = position();
+    const dept = addRezzedCorpRootForTest(f.start, 1014, "r4", "dept");
+    const sysop = addRezzedCorpRootForTest(f.start, 564, "r4", "sysop");
+    const { installed, stolen } = stealFromRd(f, 2);
+    expect(stolen.corp.badPublicity).toBe(2);
+    expect(stolen.runner.scoreArea).toContain(f.agenda);
+    expect(stolen.winner).toBeNull();
+    expect(
+      stolen.eventLog.at(-1)?.publicPayload.resolvedEffects ?? [],
+    ).not.toContainEqual(
+      expect.objectContaining({ kind: "add_bad_publicity" }),
+    );
+    const settled = applyChoice(
+      stolen,
+      "corp",
+      prevent ? "prevent:" + dept + ":" + sysop : "decline",
+    );
+    expect(settled.corp.badPublicity).toBe(prevent ? 2 : 3);
+    expect(settled.runner.scoreArea).toEqual(stolen.runner.scoreArea);
+    expect(settled.winner).toBeNull();
+    expect(settled.runnerBadPublicityAttempts).toBeUndefined();
+    const outcome = getPlayerView(settled, "runner").publicEvents.at(
+      -1,
+    )!.publicPayload;
+    expect(outcome.runnerBadPublicityApplied).toBe(prevent ? 0 : 1);
+    const awards =
+      outcome.resolvedEffects?.filter((e) => e.kind === "add_bad_publicity") ??
+      [];
+    expect(awards).toHaveLength(prevent ? 0 : 1);
+    if (!prevent)
+      expect(awards[0]).toMatchObject({
+        amount: 1,
+        sourceDefinitionId: wnsLicense,
+      });
+    expect(settled.corp.archives.includes(sysop)).toBe(prevent);
+    expect(validateGameState(settled).ok).toBe(true);
+    expect(
+      replayEvents(
+        installed,
+        settled.eventLog.slice(installed.eventLog.length),
+      ),
+    ).toMatchObject({
+      ok: true,
+      actualFinalStateHash: hashState(settled),
+    });
+  },
+);
 
 it("installs for five and is mutually exclusive with another installed License", () => {
   const f = position();

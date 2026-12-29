@@ -4519,6 +4519,7 @@
       "temporaryConnectionNotFound": "{source}: No installable Connection in the stack.",
       "temporaryConnectionReturned": "{source}: {card} returns to the grip.",
       "hiddenTemporaryConnectionReturned": "{source}: A hidden Connection returns to the grip.",
+      "advancementRunCredits": "{source} removes {counters, plural, one {# advancement counter} other {# advancement counters}} in {fort} and generates {amount} credits for this run.",
       "runnerRecombinedInstalled": "{source}: {card} installed. Reserved credits used: {used}. Returned to the bank: {returned}.",
       "runnerRecombinedNotInstalled": "{source}: No program installed. Stack shuffled.",
       "runnerLastCorpScorePayout": "{gained} for {points, plural, one {# agenda point} other {# agenda points}} scored on the Corp’s last turn",
