@@ -36,18 +36,16 @@ ist eines geliefert. Der Gesamtabgleich folgt nach den Fachprüfungen.
 ## Ergebnisse und nächste Schritte aus RGE-01
 
 Dot meldet zwölf neue schwerwiegende Befunde aus der statischen Prüfung.
-Drei davon sind lokal reproduziert und korrigiert. S2-A und S2-B sind auf
-`main` übernommen. S4-A ist auf `11025ef6ee` geprüft. Zwei weitere,
-bereits separat bearbeitete Befunde (S1-A und S6-C) sind in den zwölf
-nicht enthalten.
+Fünf davon sind lokal reproduziert und korrigiert. S2-A, S2-B und S4-A
+sind auf `main` übernommen. S5-A und S5-B sind im Arbeitsbranch geprüft.
+Die zwölf Befunde schließen die separat bearbeiteten Fälle S1-A und S6-C aus.
 
-**Empfohlene Reihenfolge für die neun offenen Fälle.** Zuerst S5-A und
-S5-B prüfen, weil dort Ansprüche fortbestehen oder geschützte Karten
-entfernt werden könnten. Danach die verhinderten Reaktionen und verbotenen
-Fortsetzungen S7-A und S7-B prüfen. Anschließend die fälligen Zugbeginn-
-Effekte S3-A und S3-B sowie fehlende oder unvollständige Angebote und
-Fortsetzungen S6-A, S6-B und S7-D untersuchen. Dies ist ein Prüfplan,
-keine zusätzliche Beauftragung.
+**Empfohlene Reihenfolge für die sieben offenen Fälle.** Zuerst S7-A und
+S7-B prüfen. Dort kann eine Schutzreaktion ausfallen oder trotz einer
+Sperre ein neues Fort entstehen. Anschließend die fälligen Effekte zu
+Zugbeginn in S3-A und S3-B untersuchen. Zuletzt die Angebote und
+Fortsetzungen in S6-A, S6-B und S7-D prüfen. Diese Reihenfolge ist ein
+Vorschlag für weitere Aufträge.
 
 **S2-A · Bargain with Viacox.** Bei leerem Stapel (Wurf 1) und einer
 unspielbaren Handkarte (Wurf 6) blieben nach dem Verzicht fünf statt vier
@@ -92,6 +90,40 @@ corepack pnpm --filter @netgrid/engine exec vitest run src/index-tests/mechanics
 corepack pnpm --filter @netgrid/web exec vitest run features/chronicle/temporary-program-return.test.tsx
 ```
 
+**S5-A · Verzögerte Agenda-Wertung.** Nach einem zweiten Run mit
+Back Exit konnte die Korp dieselbe Agenda aus HQ im selben Fort neu
+installieren. Der Runner erhielt trotzdem die Punkte aus dem ersten
+Zugriff. Das betraf sowohl [Bizarre Encryption Scheme](../../source/Netrunner%20Errata%201.70.md#L513)
+als auch die abgelehnte Programminstallation von
+[Theorem Proof](../../source/Netrunner%20Errata%201.70.md#L1335).
+Beide verwenden jetzt [dieselbe Vormerkung](../../../packages/engine/src/game/access/access-resolution-actions.ts).
+Der [Abgang der Agenda](../../../packages/engine/src/game/state/zone-mutation.ts)
+beendet sie. Ein erneuter Zugriff kann einen neuen Anspruch begründen.
+Das Entfernen des Upgrades allein lässt den alten Anspruch bestehen.
+Die [Regeltests](../../../packages/engine/src/index-tests/mechanics/delayed-agenda-installation.test.ts)
+vergleichen auch die gesamte Runner-Sicht bei zwei verschiedenen
+verdeckten Karten. Die [Chronik](../../../apps/web/features/chronicle/delayed-agenda-installation.test.tsx)
+unterscheidet Aufschub, verdeckte Rückgabe und tatsächliche Wertung.
+
+**S5-B · Territories.** Corporate Detective Agency konnte bei einem
+getaggten Runner jedes der vier Territories auswählen und im Mehrfach-Trash
+entfernen. Die [gemeinsame Prüfung](../../../packages/engine/src/game/install/runner-corp-trash-prohibition.ts)
+prüft nun, wer die Karte trasht und welchen Schutz ihre Definition gewährt.
+Sie gilt für die Basisaktion, die Zielauswahl, die erneute Prüfung und den
+Einzel- und Mehrfachabgang. Der Schutz kostet nichts. Unterhalt und
+Ersetzung durch ein neues Territory bleiben möglich.
+Die [Regeltests](../../../packages/engine/src/index-tests/mechanics/territory-trash.test.ts)
+prüfen auch eine veraltete Zielbindung und null bis zwei legale Ziele.
+Die [Chronik](../../../apps/web/features/chronicle/territory-trash.test.tsx)
+zeigt das tatsächliche Maximum und die wirklich entfernten Ressourcen.
+
+Für beide Fälle bestanden auf `1e5a881676` 35 gezielte Engine- und drei
+Chroniktests. Die Nachweise umfassen JSON-Replay und Zustandshash sowie
+die Spielchronik aus beiden Sichten in DE, EN und FR. Für weitere
+Karten mit verzögerten Effekten den Abgang und die Neuinstallation derselben
+Instanz als Gegenprobe verwenden. Bei Trash-Verboten Einzel- und
+Mehrfachziele mit verschiedenen Verursachern vergleichen.
+
 ### Offene Gegenproben
 
 Alle folgenden Hinweise stammen aus Dots statischer Prüfung auf
@@ -101,8 +133,6 @@ Alle folgenden Hinweise stammen aus Dots statischer Prüfung auf
 | --- | --- | --- |
 | S3-A · Zwei AI Board Member | Das [Angebot zu Zugbeginn](../../../packages/engine/src/game/engine-runtime-internal/turn-corp-start-runtime-resolvers.ts#L1212) endet nach der ersten Quelle. Nach Annahme oder Ablehnung die noch fälligen Instanzen in stabiler Reihenfolge bearbeiten. | Eine und zwei gewertete Kopien vergleichen. Je fälliger Quelle genau ein Wurf und eine Entscheidung, auch nach Wiederaufnahme. Die Reihenfolge gegenüber dem Pflichtziehen gesondert klären. |
 | S3-B · Boardwalk und Deep Thought | Der [private Blick ins HQ](../../../packages/engine/src/game/engine-runtime-internal/turn-runner-start-runtime-resolvers.ts#L944) kann den Blick auf F&E verdrängen. Nach [Abschluss der Auswahl](../../../packages/engine/src/game/engine-runtime-internal/choice-hidden-zone-resolvers.ts#L141) nur den noch fälligen Zugbeginn-Effekt fortsetzen. | Bei zwei Boardwalk- und drei Deep-Thought-Markern beide Rechte genau einmal gewähren. Leere Zonen, private Sicht und unveränderte Zufallsziehung beim zweiten Blick prüfen. |
-| S5-A · Bizarre Encryption Scheme | Laut [Errata](../../source/Netrunner%20Errata%201.70.md#L513) erlischt der [verzögerte Anspruch](../../../packages/engine/src/game/turn/delayed-agenda-access.ts), sobald die Agenda das Fort verlässt. Den Eintrag beim Abgang der betreffenden Installation aufheben. | Mit Back Exit die Agenda ins HQ nehmen und dieselbe Karte im selben Fort neu installieren. Nur eine durchgehend installierte Agenda darf zählen. Theorem Proof getrennt prüfen. |
-| S5-B · Territories | Die Korp darf Territories auch bei mehreren Zielen nicht trashen. Den [gemeinsamen Schutz](../../../packages/engine/src/ability-engine/runner-corp-trash-prohibition.ts) bei Angebot, Auswahl und Ausführung prüfen. | Corporate Detective Agency bei getaggtem Runner mit Territory und normaler Ressource spielen. Nur die normale Ressource darf als Ziel angeboten und entfernt werden. Eigenen Abgang und Regelkosten separat prüfen. |
 | S6-A · Programme auf Daemons | Auch das [Angebot auf einem freien Host](../../../packages/engine/src/game/turn/runner-program-install-offers.ts) muss die Pflichtwahl von ICE oder Untertyp binden. Die Varianten der direkten Installation wiederverwenden. | Black Widow auf Afreet ohne ICE und mit zwei ICE-Positionen prüfen, Morphing Tool mit allen drei Untertypen. Volle Runner-MU, vollen Host, verändertes Ziel und verdeckte ICE berücksichtigen. |
 | S6-B · Pavit Bharat | Laut [Errata](../../source/Netrunner%20Errata%201.70.md#L1098) gilt das [Rez-Zeitfenster](../../../packages/engine/src/game/turn/root-rez-timing.ts) auch bei der Erklärung eines Runs auf ein Fort ohne ICE. Den Zeitpunkt an die Erklärung binden. | Rez für zwei Credits, HQ-Auswahl und Ablehnung prüfen. Ein später entferntes ICE darf das Fenster nicht nachträglich öffnen. Der reguläre Fall nach dem letzten ICE bleibt erhalten. |
 | S7-A · Bootstrap | Vor dem Trash von installiertem ICE die [gemeinsame Schutzreaktion](../../../packages/engine/src/game/run/installed-ice-trash-protection.ts) prüfen. Golden Master Security muss auf den Versuch reagieren können. | Klick und Handkarte einmal bezahlen. Verhindern für drei Credits, Ablehnen sowie eine anschließende Damage-Control-Auswahl getrennt prüfen. Erst das tatsächliche Ergebnis melden. |
@@ -146,14 +176,14 @@ nachgewiesen.
 Die Dateilisten aus RGE-01 bis RGE-22 enthalten alle **1.637 Pfade** des
 [Ausgangsstands cc7ddd1179](https://github.com/LevelX2/NETGRID/commit/cc7ddd1179dfc29a16dd80fe636469c03d26a5cb)
 genau einmal. Die ursprüngliche Bestandsaufnahme und die Laufzeitmessungen
-beziehen sich auf diese Version. Der Abgleich mit `11025ef6ee` einschließlich
-S4-A ergibt 1.557 unveränderte und 80 geänderte Dateien in 20 betroffenen
+beziehen sich auf diese Version. Der Abgleich mit `1e5a881676` einschließlich
+S5-A und S5-B ergibt 1.554 unveränderte und 83 geänderte Dateien in 20 betroffenen
 Fachpaketen. Zu RGE-01 gehören 17 der geänderten Pfade.
 Für den nächsten Abgleich
 `git diff --name-status cc7ddd1179 HEAD -- packages/engine/src packages/engine/vitest.config.ts`
 verwenden und die Änderungen gegen die Dateiliste jedes Auftrags prüfen.
 
-Die fünf hinzugekommenen Pfade sind in der ursprünglichen Auftragsliste
+Die neun hinzugekommenen Pfade sind in der ursprünglichen Auftragsliste
 nicht enthalten. Für die lokale Nachprüfung gilt folgende Zuordnung.
 
 | Fachpaket | Neuer Pfad | Entscheidende Gegenprobe |
@@ -163,6 +193,10 @@ nicht enthalten. Für die lokale Nachprüfung gilt folgende Zuordnung.
 | [RGE-21](https://chatgpt.com/space/page_96f3823d917081918643742d383014b0) | [Regression für gebundene Programminstallationen](../../../packages/engine/src/index-tests/mechanics/restricted-program-sequence-repair.test.ts) | Valu-Pak und Club mit und ohne freie Klicks vergleichen. Eine zuvor gültige Reparatur muss während der Folge scheitern, der Stopp muss ausführbar bleiben. |
 | RGE-20 | [Spielaufbau für temporäre Programme](../../../packages/engine/src/test-fixtures/temporary-program-install.ts) | Auswahl aus Stack und Heap sowie die Zielinstanz und den tatsächlich benutzten Host nachvollziehen. |
 | RGE-21 | [Rückgabe temporärer Programme](../../../packages/engine/src/index-tests/mechanics/temporary-program-return.test.ts) | Früheren Abgang, Rückkehr mit verschachtelten Gästen und eine neue Installation derselben Karte unterscheiden. |
+| RGE-20 | [Spielaufbau für die Rückgabe nach HQ](../../../packages/engine/src/test-fixtures/delayed-agenda-installation.ts) | Zwei Runs und die erneute Installation derselben Agenda über reguläre Aktionen erreichen. |
+| RGE-21 | [Verzögerte Wertung](../../../packages/engine/src/index-tests/mechanics/delayed-agenda-installation.test.ts) | Durchgehende Installation, neuen Zugriff und Zugstart mit einer zweiten Quelle vergleichen. |
+| RGE-20 | [Spielaufbau für Territory-Schutz](../../../packages/engine/src/test-fixtures/territory-trash.ts) | Das aktuelle Territory zusammen mit null bis zwei gewöhnlichen Ressourcen installieren. |
+| RGE-21 | [Korp-Trash](../../../packages/engine/src/index-tests/mechanics/territory-trash.test.ts) | Alle vier Territories bei Einzel- und Mehrfachabgang sowie die zulässigen Ziele und Kosten prüfen. |
 
 Beim Eingang eines Fachpakets die belegten Pfade mit seiner Liste
 vergleichen. Bei einer geänderten Datei zuerst prüfen, ob der betreffende
@@ -186,7 +220,7 @@ prüfen. Ein fehlender optionaler Bestand ist zulässig, ein ausdrücklich
 
 Bei [RGE-04](https://chatgpt.com/space/page_c4332d239c048191adf1d297ee955702)
 den deutschen Valu-Pak-Titel separat abgleichen. Der
-[Chroniktest](../../../apps/web/app/chronicle.test.ts#L7095) scheiterte
+[Chroniktest](../../../apps/web/app/chronicle.test.ts#L7088) scheiterte
 schon vor RGE-U01 mit derselben Textabweichung. Die nativen Anzeigeprüfungen
 in DE, EN und FR bestanden. Zuerst öffentliches Ereignis, tatsächlichen
 Anzeigetext und erwartete Formulierung vergleichen.

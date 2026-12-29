@@ -49,6 +49,12 @@ azyklischer interner Implementierungsschnitt.
 - `revealAccessedCard` ist der einzige gemeinsame Übergang, der die konkret
   zugegriffene Karte aufdeckt. Queue-Aufbau und Navigation bleiben davor
   side-sicher.
+- Die [verzögerte Agenda-Wertung](../../../packages/engine/src/game/access/access-resolution-actions.ts)
+  gilt für eine durchgehende Installation im selben Fort. Mehrere Zugriffe
+  lassen den ersten Anspruch bestehen. Der [Zonenwechsel der Agenda](../../../packages/engine/src/game/state/zone-mutation.ts)
+  löscht den Anspruch sofort, auch wenn dieselbe Instanz später zurückkehrt.
+  Das Quell-Upgrade darf das Fort verlassen. Der [Zugbeginn](../../../packages/engine/src/game/turn/delayed-agenda-access.ts)
+  bietet nur noch fällige Agenden an und bezeichnet sie über ihren verdeckten Platz.
 - Freiwillige Fähigkeiten aus dem erfolgreichen Run-Fenster stehen vor dem
   ersten Zugriff neben der regulären Zugriffsaktion. Bei leerer Breach-Queue
   bleibt der reguläre Abschluss möglich. Nach Beginn des Zugriffs schließen

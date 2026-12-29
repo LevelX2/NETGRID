@@ -105,12 +105,12 @@ cannot establish a win-rate advantage for H.
 ### Proper Engine
 
 [Proper Engine](../architecture/engine/proper-engine.md) tracks the Rules
-Engine review, evidence and optimization plan. RGE-U01 and both Viacox
-fixes are on `main`. S4-A covers temporary program returns and hosted
-programs. Dot delivered all 100 paths in RGE-01. Local acceptance is
-still open. The next proposed checks cover delayed agenda access after
-reinstallation (S5-A) and Territory protection during multi-card trash
-(S5-B).
+Engine review, evidence and optimization plan. RGE-U01, both Viacox fixes
+and the temporary program return fix (S4-A) are on `main`. S5-A and S5-B
+cover delayed agenda scoring and Territory protection. Both passed local
+checks. Dot delivered all 100 paths in RGE-01. Formal acceptance remains
+open. The next proposed checks cover installed ICE trash protection (S7-A)
+and the restriction on creating new forts (S7-B).
 
 ### Chronik-Rework
 
