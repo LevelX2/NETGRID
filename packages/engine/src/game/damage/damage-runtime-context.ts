@@ -25,6 +25,8 @@ export type DamageSummary = {
   runnerGripAfter?: number;
   coreDamageAfter?: number;
   runnerMaxHandSizeAfter?: number;
+  handSizeReduction?: number;
+  handSizeReductionSourceDefinitionId?: CardDefinitionId;
 };
 
 export type CorpAgendaPointCostSpendResult = {

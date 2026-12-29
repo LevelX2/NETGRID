@@ -115,6 +115,7 @@ export function resolveScoredAgendaFreeRezChoice(
       "Priority Requisition ist nicht mehr in der Korp-ScoreArea.",
     );
   }
+  const sourceDefinitionId = host.cards.definitionFor(agendaId as CardInstanceId).id;
   const selectedOptionIds = selectedChoiceIds(
     requirePlayerAction(host).selectedChoices,
   );
@@ -126,6 +127,7 @@ export function resolveScoredAgendaFreeRezChoice(
       payloadPatch: {
         scoredAgendaFreeRezFreeRez: false,
         scoredAgendaFreeRezDeclined: true,
+        scoredAgendaFreeRezSourceDefinitionId: sourceDefinitionId,
       },
     });
   }
@@ -147,22 +149,29 @@ export function resolveScoredAgendaFreeRezChoice(
       .some((variant) => variant.variantId === variantId)
   )
     throw new Error("Das Priority-Requisition-Ziel ist nicht mehr gueltig.");
+  const zone = host.cards.mustInstance(targetId).zone;
+  if (zone.zone !== "serverIce" || !zone.serverId)
+    throw Error("agenda_rez_server_missing");
+  const position = host.servers.mustServer(zone.serverId).ice.indexOf(targetId);
+  if (position < 0) throw Error("agenda_rez_ice_position_missing");
+  // Rez may open its own choice. Release only this validated selection.
+  delete host.state.pendingChoice;
   const receipt = host.callbacks.rezInstalledIceWaivingBaseCost(
     targetId,
     variantId,
   );
-  delete host.state.pendingChoice;
   return applySequenceResolution(host.legalAction, {
     result: {
       handled: true,
-      deletePendingChoice: true,
       rezzedCardIds: [targetId],
     },
     stateChanged: true,
     payloadPatch: {
       ...hiddenZoneChoicePayload("scored_agenda_free_rez"),
       scoredAgendaFreeRezFreeRez: true,
+      scoredAgendaFreeRezSourceDefinitionId: sourceDefinitionId,
       scoredAgendaFreeRezTarget: targetId,
+      scoredAgendaFreeRezPosition: position,
       scoredAgendaFreeRezTargetDefinitionId:
         host.cards.definitionFor(targetId).id,
       rezBaseCreditCostWaived: host.cards.definitionFor(targetId).rezCost ?? 0,

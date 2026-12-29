@@ -261,6 +261,108 @@ function expectReplayStable(before: GameState, after: GameState): void {
 }
 
 describe("Proteus PRO013 agenda suite behavior", () => {
+  it.each([
+    [1, 0],
+    [1, 1],
+    [2, 0],
+    [2, 1],
+    [2, 2],
+  ] as const)(
+    "settles Corporate Headhunters once for %i damage with %i replaced by PDCA",
+    (incoming, replace) => {
+      const start = toCorpTurnFromRunnerMain(
+        baseState(`headhunter-pdca-${incoming}-${replace}`),
+      );
+      const agenda = scoreCorpAgenda(
+        start,
+        CORPORATE_HEADHUNTERS,
+        "headhunter",
+      );
+      const pdca = scoreCorpAgenda(start, 64, "pdca");
+      start.runner.tags = 1;
+      addRunnerGripCard(start, 222, "damage");
+      if (incoming === 2) {
+        // Three scored agendas are worth eight points before the activation.
+        start.agendaPointsToWin = 10;
+        scoreCorpAgenda(start, 402, "bioweapons");
+        addRunnerGripCard(start, 222, "second");
+      }
+      const hits = incoming - replace;
+      const reduction = hits > 0 ? 1 : 0;
+      const opened = apply(
+        start,
+        "corp",
+        (a) => a.source === agenda && a.type === "activated_card_ability",
+      );
+      expect(opened.pendingChoice?.source).toContain("damage_replacement");
+      expect(opened.runner.maxHandSize).toBe(start.runner.maxHandSize);
+      const done = applyChoice(opened, "corp", `replace_${pdca}_${replace}`);
+      expect(done.runner.maxHandSize).toBe(
+        start.runner.maxHandSize - reduction,
+      );
+      expect(done.corp.clicks).toBe(start.corp.clicks - 1);
+      expect(done.runner.heap.length).toBe(
+        start.runner.heap.length + hits,
+      );
+      expect(opened.eventLog.at(-1)?.publicPayload).not.toHaveProperty(
+        "damageResolved",
+      );
+      expect(done.eventLog.at(-1)?.publicPayload).toMatchObject({
+        damageResolved: true,
+        cardsTrashed: hits,
+        handSizeReduction: reduction,
+        runnerMaxHandSizeAfter: done.runner.maxHandSize,
+      });
+      expectReplayStable(start, done);
+    },
+  );
+
+  it.each([true, false])(
+    "settles Corporate Headhunters after Runner prevention (prevent %s)",
+    (prevent) => {
+      const start = toCorpTurnFromRunnerMain(
+        baseState("headhunter-fridge-" + prevent),
+      );
+      const agenda = scoreCorpAgenda(
+        start,
+        CORPORATE_HEADHUNTERS,
+        "headhunter",
+      );
+      const fridge = installRunnerPreventionCard(
+        start,
+        333,
+        "fridge",
+        "hardware",
+      );
+      start.cardInstances[fridge]!.counters = { ablative: 7 };
+      start.runner.tags = 1;
+      const opened = apply(
+        start,
+        "corp",
+        (a) => a.source === agenda && a.type === "activated_card_ability",
+      );
+      expect(opened.pendingChoice?.source).toBe(
+        "v120.event_modification.prevent",
+      );
+      const done = applyChoice(
+        opened,
+        "runner",
+        prevent
+          ? opened.pendingChoice!.options.find((o) => o.id !== "pass")!.id
+          : "pass",
+      );
+      expect(done.runner.maxHandSize).toBe(
+        start.runner.maxHandSize - (prevent ? 0 : 1),
+      );
+      expect(done.corp.clicks).toBe(start.corp.clicks - 1);
+      expect(done.eventLog.at(-1)?.publicPayload).toMatchObject({
+        handSizeReduction: prevent ? 0 : 1,
+        handSizeReductionSourceDefinitionId: CORPORATE_HEADHUNTERS,
+      });
+      expectReplayStable(start, done);
+    },
+  );
+
   it("Corporate Headhunters requires a scored agenda and tag, costs one click, and reduces hand size only after successful meat damage", () => {
     let state = baseState("pro013-headhunters");
     state = toCorpTurnFromRunnerMain(state);

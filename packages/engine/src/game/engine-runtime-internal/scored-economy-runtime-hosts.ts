@@ -15,6 +15,7 @@ import {
 } from "../corp/scored-agenda/score-draw-or-install";
 import { cloneGameStateForAction } from "../apply-action-state";
 import { corpAutomaticIceRezCreditsAvailable } from "../payment/corp-ice-rez-payment";
+import { spendCorpInstallRezCredits } from "../payment/corp-install-rez-payment";
 import {
   type CardInstanceId,
   type CorpServer,
@@ -160,7 +161,7 @@ export function createScoredEconomyRuntimeHosts(
         };
       }
       if (quote.regularCreditsRequired > 0)
-        spendCredits(state, "corp", quote.regularCreditsRequired);
+        spendCorpInstallRezCredits(state, quote.regularCreditsRequired);
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
         cardId,
@@ -439,7 +440,7 @@ export function createScoredEconomyRuntimeHosts(
               "Die Data-Fort-Reclamation-Installkosten sind nicht bezahlbar.",
             );
           if (corpCreditsSpent > 0)
-            spendCredits(state, "corp", corpCreditsSpent);
+            spendCorpInstallRezCredits(state, corpCreditsSpent);
           return {
             temporaryCreditsSpent,
             temporaryCreditsRemaining:
@@ -1000,20 +1001,13 @@ export function createScoredEconomyRuntimeHosts(
             source: `scored_agenda:${definition.id}`,
             randomSource: ["c", definition.id, sourceCardId],
           });
-          if (openDamageResolutionWindow(state, event, legalAction)) {
-            return {
-              damageAmount: amount,
-              cardsTrashed: 0,
-              flatline: false,
-            };
-          }
-          const summary = resolveDamageImminentEvent(state, event);
-          setDamagePayload(legalAction, summary);
-          return {
-            damageAmount: summary.amount,
-            cardsTrashed: summary.cardsTrashed,
-            flatline: summary.flatline,
+          event.source = {
+            kind: "card",
+            instanceId: sourceCardId,
+            definitionId: definition.id,
           };
+          if (openDamageResolutionWindow(state, event, legalAction)) return;
+          setDamagePayload(legalAction, resolveDamageImminentEvent(state, event));
         },
       },
       callbacks: {

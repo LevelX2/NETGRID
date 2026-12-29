@@ -25,6 +25,12 @@ export function applyPublicDamageContext(
     const value = legalAction.payload?.[key];
     if (typeof value === "number") context[key] = value;
   }
+  if (legalAction.payload?.pdcaDamageReplacementWindowOpened === true &&
+      typeof legalAction.payload.originalDamageAmount === "number") {
+    context.pdcaDamageReplacementWindowOpened = true;
+    context.originalDamageAmount = legalAction.payload.originalDamageAmount;
+    context.damageType = legalAction.payload.damageType;
+  }
   const passive = legalAction.payload?.automaticDamagePrevention;
   if (typeof passive === "string") context.automaticDamagePrevention = passive;
   if (legalAction.payload?.damageResolved === true) {
@@ -43,6 +49,12 @@ export function applyPublicDamageContext(
       context.damageAmountModifier = legalAction.payload.damageAmountModifier;
     if (typeof legalAction.payload.coreDamageAfter === "number")
       context.coreDamageAfter = legalAction.payload.coreDamageAfter;
+    if (typeof legalAction.payload.handSizeReduction === "number" &&
+        typeof legalAction.payload.handSizeReductionSourceDefinitionId === "number") {
+      context.handSizeReduction = legalAction.payload.handSizeReduction;
+      context.handSizeReductionSourceDefinitionId =
+        legalAction.payload.handSizeReductionSourceDefinitionId;
+    }
     if (typeof legalAction.payload.runnerMaxHandSizeAfter === "number")
       context.runnerMaxHandSizeAfter =
         legalAction.payload.runnerMaxHandSizeAfter;

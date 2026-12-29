@@ -430,6 +430,10 @@ export function fortReclamationDetail(
       else if (rezzed === 0) lines.push(detail("fortRezDeclined"));
       else throw Error("chronicle_fort_rez_unbound");
     }
+    const temporary = n("temporaryCreditsSpent");
+    const other = n("corpCreditsSpent");
+    if (temporary !== undefined && other !== undefined && (temporary || other))
+      lines.push(detail("fortBudgetSpent", { temporary, other }));
     if (b("hqToNewRemoteInstallRezRezChoiceOpened"))
       lines.push(detail("fortRezOffered"));
     if (returned !== undefined)

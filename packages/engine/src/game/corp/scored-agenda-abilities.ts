@@ -52,11 +52,7 @@ export type ScoredAgendaAbilityHost = {
     dealRunnerMeatDamage: (
       sourceCardId: CardInstanceId,
       amount: number,
-    ) => {
-      damageAmount: number;
-      cardsTrashed: number;
-      flatline: boolean;
-    };
+    ) => void;
   };
   callbacks: {
     pushActivatedCardImplementationActions: (
@@ -335,28 +331,7 @@ function resolveCorporateHeadhuntersAction(
   if (!host.damage)
     throw new Error("Corporate Headhunters braucht Damage-Callbacks.");
   host.actions.spendClick();
-  const summary = host.damage.dealRunnerMeatDamage(
-    sourceCardId,
-    implementation.damageAmount,
-  );
-  let handSizeReduction = 0;
-  if (!summary.flatline && summary.cardsTrashed > 0) {
-    handSizeReduction = implementation.handSizeReduction;
-    host.state.runner.maxHandSize = Math.max(
-      0,
-      host.state.runner.maxHandSize - handSizeReduction,
-    );
-  }
-  legalAction.payload = {
-    ...(legalAction.payload ?? {}),
-    damageResolved: true,
-    damageType: "meat",
-    damageAmount: summary.damageAmount,
-    cardsTrashed: summary.cardsTrashed,
-    flatline: summary.flatline,
-    handSizeReduction,
-    runnerMaxHandSizeAfter: host.state.runner.maxHandSize,
-  };
+  host.damage.dealRunnerMeatDamage(sourceCardId, implementation.damageAmount);
   return {
     handled: true,
     stateChanged: true,

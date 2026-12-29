@@ -108,6 +108,27 @@ export function applyPublicHiddenZoneContext(
     context.runnerPileShuffleCount = legalAction.payload.runnerPileShuffleCount;
   }
   const p = legalAction.payload;
+  // Only the chosen, revealed ICE and its public position are observable.
+  // Never publish the physical target id from the private selection.
+  if (typeof p?.scoredAgendaFreeRezChoiceOpened === "boolean") {
+    context.scoredAgendaFreeRezChoiceOpened = p.scoredAgendaFreeRezChoiceOpened;
+    if (typeof p.scoredAgendaFreeRezCandidateCount === "number")
+      context.scoredAgendaFreeRezCandidateCount = p.scoredAgendaFreeRezCandidateCount;
+  }
+  if (typeof p?.scoredAgendaFreeRezFreeRez === "boolean") {
+    context.scoredAgendaFreeRezFreeRez = p.scoredAgendaFreeRezFreeRez;
+    if (typeof p.scoredAgendaFreeRezSourceDefinitionId === "number")
+      context.scoredAgendaFreeRezSourceDefinitionId = p.scoredAgendaFreeRezSourceDefinitionId;
+    if (p.scoredAgendaFreeRezDeclined === true)
+      context.scoredAgendaFreeRezDeclined = true;
+    if (p.scoredAgendaFreeRezFreeRez) {
+      context.scoredAgendaFreeRezTargetDefinitionId =
+        p.scoredAgendaFreeRezTargetDefinitionId;
+      context.scoredAgendaFreeRezPosition = p.scoredAgendaFreeRezPosition;
+      if (p.archivesIceHostChoiceOpened === true)
+        context.archivesIceHostChoiceOpened = true;
+    }
+  }
   if (
     legalAction.type === "score_agenda" &&
     typeof p?.hqToNewRemoteInstallRezChoiceOpened === "boolean"
@@ -578,31 +599,6 @@ export function applyPublicHiddenZoneContext(
     )
       context.hqToNewRemoteInstallRezRezCandidateCount =
         legalAction.payload.hqToNewRemoteInstallRezRezCandidateCount;
-    if (
-      typeof legalAction.payload.scoredAgendaFreeRezChoiceOpened === "boolean"
-    )
-      context.scoredAgendaFreeRezChoiceOpened =
-        legalAction.payload.scoredAgendaFreeRezChoiceOpened;
-    if (
-      typeof legalAction.payload.scoredAgendaFreeRezCandidateCount === "number"
-    )
-      context.scoredAgendaFreeRezCandidateCount =
-        legalAction.payload.scoredAgendaFreeRezCandidateCount;
-    if (typeof legalAction.payload.scoredAgendaFreeRezFreeRez === "boolean")
-      context.scoredAgendaFreeRezFreeRez =
-        legalAction.payload.scoredAgendaFreeRezFreeRez;
-    if (typeof legalAction.payload.scoredAgendaFreeRezDeclined === "boolean")
-      context.scoredAgendaFreeRezDeclined =
-        legalAction.payload.scoredAgendaFreeRezDeclined;
-    if (typeof legalAction.payload.scoredAgendaFreeRezTarget === "string")
-      context.scoredAgendaFreeRezTarget =
-        legalAction.payload.scoredAgendaFreeRezTarget;
-    if (
-      typeof legalAction.payload.scoredAgendaFreeRezTargetDefinitionId ===
-      "number"
-    )
-      context.scoredAgendaFreeRezTargetDefinitionId =
-        legalAction.payload.scoredAgendaFreeRezTargetDefinitionId;
     if (typeof legalAction.payload.temporaryCreditsRemaining === "number")
       context.temporaryCreditsRemaining =
         legalAction.payload.temporaryCreditsRemaining;

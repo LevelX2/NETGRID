@@ -27,6 +27,29 @@ export function temporaryNamedIceRezDetail(
       position: index + 1,
     });
   };
+  const agenda = d("scoredAgendaFreeRezSourceDefinitionId");
+  if (agenda !== undefined) {
+    const source = name(agenda);
+    if (!source) throw Error("agenda_rez_source_missing");
+    if (b("scoredAgendaFreeRezDeclined"))
+      return say("agendaFreeRezDeclined", { source });
+    const targetId = d("scoredAgendaFreeRezTargetDefinitionId");
+    const server = s("serverId");
+    const position = n("scoredAgendaFreeRezPosition");
+    const credits = n("rezAdditionalCreditsPaid");
+    const points = n("rezAgendaPointsPaid");
+    if (!b("scoredAgendaFreeRezFreeRez") || targetId === undefined ||
+        !server || position === undefined || credits === undefined || points === undefined)
+      throw Error("agenda_rez_receipt_missing");
+    const target = describeSlot(targetId, server, position);
+    const resolved = say("agendaFreeRezTaken", { source, target });
+    const lines = [resolved.title];
+    if (credits || points)
+      lines.push(detail("agendaRezAdditionalCost", { credits, points }));
+    if (b("archivesIceHostChoiceOpened"))
+      lines.push(detail("archivesHostChoice", { target }));
+    return { ...resolved, title: lines.join(" ") };
+  }
   if (derezId !== undefined) {
     const serialized = s("namedIceDerezReceiptsJson");
     const price = n("namedIceDerezAdditionalCredits");

@@ -329,12 +329,14 @@ export function resolveHqToNewRemoteInstallRezChoice(
 function advanceHqInstallRezSequence(
   host: CorpInstallRezSequenceHandlerHost,
   primitivePayload = hqInstallRezPrimitivePayload(host),
+  rezCreditsPaid = 0,
 ): CorpInstallRezSequenceHandlerResult {
   const sequenceState = requireHqInstallRezSequence(host);
   const server = host.servers.mustServer(sequenceState.serverId);
   const installedIds: CardInstanceId[] = [];
   const immediatelyRezzedIds: CardInstanceId[] = [];
-  let corpCreditsSpent = 0;
+  // A single action may both rez the current card and install the next.
+  let corpCreditsSpent = rezCreditsPaid;
 
   while (sequenceState.nextCardIndex < sequenceState.selectedCardIds.length) {
     const cardId = sequenceState.selectedCardIds[sequenceState.nextCardIndex]!;
@@ -802,7 +804,7 @@ export function resolveHqToNewRemoteInstallRezRezChoice(
       }),
     };
   }
-  const result = advanceHqInstallRezSequence(host, primitivePayload);
+  const result = advanceHqInstallRezSequence(host, primitivePayload, corpCreditsSpent);
   return {
     ...result,
     rezzedCardIds: [...rezzedCardIds, ...(result.rezzedCardIds ?? [])],
@@ -824,7 +826,6 @@ export function resolveHqToNewRemoteInstallRezRezChoice(
                 rezzedRootCount: rezzedCardIds.filter(
                   (rezId) => host.cards.definitionFor(rezId).type !== "ice",
                 ).length,
-                corpCreditsSpent,
               },
             ),
           }),
