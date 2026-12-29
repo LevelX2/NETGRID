@@ -100,6 +100,7 @@ import {
 } from "./visible-runner-trace-support-quote";
 import {
   visibleCorpIcePostRezRunQuote,
+  visibleRunnerSubtypeRezQuotes,
   visibleInstalledFirstPaidStopRunQuote,
 } from "./visible-post-rez-run-quote";
 import {
@@ -257,6 +258,15 @@ export function buildPlayerViewProjection(
               },
             }
           : baseRezCostQuote;
+      const runnerSubtypeRezQuotes =
+        side === "runner" && server.ice.length === 1
+          ? visibleRunnerSubtypeRezQuotes(
+              state,
+              id,
+              visibleIce,
+              effectiveRezCostQuote,
+            )
+          : undefined;
       const effectivePostRezRunQuote =
         side === "corp" || visibleIce.known
           ? visibleCorpIcePostRezRunQuote(state, id, visibleIce)
@@ -350,6 +360,7 @@ export function buildPlayerViewProjection(
         ...(runnerFutureEncounterAugmentation
           ? { runnerFutureEncounterAugmentation }
           : {}),
+        ...(runnerSubtypeRezQuotes ? { runnerSubtypeRezQuotes } : {}),
         ...(effectivePostRezRunQuote ? { effectivePostRezRunQuote } : {}),
         ...(side === "runner" && visibleIce.known && visibleIce.rezzed === false
           ? { runnerKnownIceRezQuotes: true as const }

@@ -152,6 +152,13 @@ Engine freigegebenen `runnerKnownIceRezQuotes` durch das strenge KI-DTO.
 Ein bezahlbarer fester Rez wird als einzelne bedingte Antwort mit dem
 bekannten gerezzten Restpfad bewertet. Mehrere einzeln bezahlbare Antworten
 werden nicht zu einer angeblich gemeinsam finanzierten Corp-Linie addiert.
+Bei einem Basisrun vor Runbeginn gegen ein einzelnes beobachtetes ICE mit
+wählbarem Untertyp liefert die Engine für jede öffentlich finanzierbare
+Variante eine eigene Projektion (`runnerSubtypeRezQuotes`). Die KI prüft
+beide Bindungen und bewertet den ungünstigeren Pfad. Ein vor dem Run
+gewählter Breaker-Untertyp kann dabei nicht erst nach Kenntnis der
+Corp-Entscheidung geändert werden. Fehlt für eine bezahlbare Variante
+die aktuelle Projektion, bleibt der Zugang unbekannt.
 Die gegnerische Rezentscheidung bleibt eine Informationsgrenze. Ohne aktuelle
 vollständige Quote lautet der Pfad `unknown_post_rez`; eine gedruckte Stärke
 oder ein Ersatzpreis beweist keinen freien Zugang. Reicht das öffentliche
