@@ -2,18 +2,18 @@
   "schemaVersion": "netgrid-card-asset-delivery-selection-v1",
   "game": {
     "repository": "LevelX2/NETGRID-Assets",
-    "releaseTag": "assets-game-v6",
-    "indexName": "assets-game-v6.index.json",
-    "indexByteSize": 2368292,
-    "indexSha256": "700160a19e62fb46c68d847301540001db82ed887f6495b93c7b3cb5faf6fe1d",
-    "imageBasis": "0315b5b23be2a79819389ae220a10cc519c3c713"
+    "releaseTag": "assets-game-v7",
+    "indexName": "assets-game-v7.index.json",
+    "indexByteSize": 2373141,
+    "indexSha256": "bdb70797e552fae17bed4de0e7258c007017763f7e7fdbe031c67b3037adcb74",
+    "imageBasis": "ba7ce59f83dfaa36e46d0319ce0066731a70c85f"
   },
   "production": {
     "repository": "LevelX2/NETGRID-Assets",
-    "releaseTag": "assets-production-v6",
-    "indexName": "assets-production-v6.index.json",
-    "indexByteSize": 1106155,
-    "indexSha256": "b23cc68beae433525d50ab665afe2a2c119358be990103697cb627ef5c4d27e3",
-    "imageBasis": "0315b5b23be2a79819389ae220a10cc519c3c713"
+    "releaseTag": "assets-production-v7",
+    "indexName": "assets-production-v7.index.json",
+    "indexByteSize": 1107993,
+    "indexSha256": "21536d622411d81f242cce507dbe43683c67c2809eea3c9f286ffb663872fad2",
+    "imageBasis": "ba7ce59f83dfaa36e46d0319ce0066731a70c85f"
   }
 }

@@ -5,14 +5,11 @@ Illustrationen durch eigenständige Motive, die beim Spielen erkennbar sind
 und zur Bedeutung der Karte passen. Die technischen Anleitungen bündelt die
 [Bildverwaltung](README.md).
 
-## Stand und nächste Entscheidung
+## Aktueller Stand
 
 Die [aktive Auswahl](../../../data/card-assets/delivery-selection.json) ist
-v6. Gegenüber v1 haben 101 von 976 Karten eine andere Illustration.
-Für Runde 6 sind die 20 Hauptvorschläge einschließlich der vier Motive
-in früher 3D-Computergrafik angenommen. Acht Karten erhalten neue
-Stimmungstexte in DE, EN und FR. Sicherung und Veröffentlichung von v7
-stehen noch aus.
+v7. Gegenüber v1 haben 121 von 976 Karten eine andere Illustration.
+Für die nächste Auswahl bleiben 855 bisher unveränderte Motive.
 
 | Runde | Paketstand | Ergebnis                                                                       |
 | ----- | ---------- | ------------------------------------------------------------------------------ |
@@ -21,9 +18,10 @@ stehen noch aus.
 | 3     | v4         | 20 neue Motive und zwei Handkorrekturen. Elf Karten mit neuen Stimmungstexten. |
 | 4     | v5         | 20 Illustrationen. 14 Karten mit neuen Stimmungstexten.                        |
 | 5     | v6         | 20 Illustrationen. 14 Karten mit neuen Stimmungstexten.                        |
+| 6     | v7         | 20 Illustrationen, davon vier in früher CGI. Acht neue Stimmungstexte.         |
 
-Die 102 Änderungen betreffen 101 Karten. „In dieser Reihenfolge“ (MW-R31)
-wurde zweimal überarbeitet. Bei v3 bis v6 erfolgte die Rücksicherung aus
+Die 122 Änderungen betreffen 121 Karten. „In dieser Reihenfolge“ (MW-R31)
+wurde zweimal überarbeitet. Bei v3 bis v7 erfolgte die Rücksicherung aus
 dem synchronisierten OneDrive-Ordner. Die
 [Veröffentlichungsdaten](../../runbooks/card-asset-publication.md#veröffentlichter-und-anonym-geprüfter-bestand)
 enthalten die geprüften Paketstände und die Prüfsummen für eine erneute Rücksicherung.
@@ -42,8 +40,9 @@ Das [ursprüngliche Netrunner von 1996](https://www.arasaka.de/content/introduct
 greift die Welt von [Cyberpunk 2020](https://sf-encyclopedia.com/entry/cyberpunk_game)
 auf. Der [Verlag](https://rtalsoriangames.com/cyberpunk/) ordnet Cyberpunk RED
 zeitlich zwischen 2020 und 2077 ein. Diese späteren Epochen können andere
-Technik und gesellschaftliche Verhältnisse zeigen. Bei Eigennamen und Berufsbezeichnungen zuerst nachsehen, welche
-Rolle sie dort spielen. Beispiele aus Runde 6 helfen bei der Auswahl.
+Technik und gesellschaftliche Verhältnisse zeigen. Bei Eigennamen
+und Berufsbezeichnungen zuerst nachsehen, welche Rolle sie in der
+ursprünglichen Spielwelt spielen. Beispiele aus Runde 6 helfen bei der Auswahl.
 
 - **The Shell Traders** sind unabhängige Runner in Kiribati. Sie handeln
   mit Code und Daten, die auf Datenträgern per Post oder Kurier reisen.
