@@ -181,6 +181,7 @@ export class AudioAssetEngine {
     this.roundRobin.delete("break_subroutine");
     this.roundRobin.delete("credit");
     this.roundRobin.delete("draw");
+    for (const cue of DAMAGE_CUES) this.roundRobin.delete(cue);
   }
 
   clearCache(): void {

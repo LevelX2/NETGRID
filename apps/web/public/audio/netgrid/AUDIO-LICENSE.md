@@ -39,14 +39,27 @@ the following files in `actions/` — `slide0.wav`, `slide1.wav`,
 `slot.wav`, `open.wav`, `advance.wav`, `rez.wav`, `ability.wav`,
 `repair.wav` and `trash2.wav`. These files contain no ElevenLabs audio.
 
-## Local action sounds and turn cues
+## Damage, tags, traces and protection
 
-The remaining files in `actions/`, both files in `turns/`,
-`damage/damage-net.wav` and `damage/damage-meat.wav` are original NETGRID
-syntheses from 2026-12-12. Layered oscillators, short envelopes and filtered
-noise produce the sounds without samples or provider recordings. Each file
-is mono, 48 kHz, 16-bit PCM.
-The per-file entries in `audio-provenance.json` identify these assets.
+The 2026-12-29 mix uses two new OpenAI Sound recordings of impacts and
+small electronic mechanisms, cuts from the original OpenAI Sound session
+in `runMix`, NETGRID synthesis and a fragment of “Beyond the Firewall”.
+The `warningMix` record identifies the cuts, local oscillators, noise
+envelopes and original revision. The earlier local syntheses used as
+sources are identified by their paths at that revision.
+
+The 14 stereo 48 kHz PCM16 masters are the three pairs of hits and the
+flatline cue in `damage/`, `security/gain-tag.wav` and the action files
+`clean.wav`, `trace.wav`, `lock.wav`, `escape.wav`, `shield.wav` and
+`purge.wav`. These files contain no ElevenLabs audio.
+
+## Local turn cues
+
+Both files in `turns/` are original NETGRID syntheses from 2026-12-12.
+Layered oscillators, short envelopes and filtered noise produce the
+sounds without samples or provider recordings. Each file is mono,
+48 kHz, 16-bit PCM. The per-file entries in `audio-provenance.json`
+identify these assets.
 The ElevenLabs-specific terms below do not apply to them.
 
 ## Locally synthesized victory fanfare

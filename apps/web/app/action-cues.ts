@@ -832,6 +832,11 @@ export function damageAudioCueFromPublicPayload(
       sound: "flatline",
       soundCount: 1,
     };
+  if (
+    payload.damageResolved !== true &&
+    payload.imminentEventType === "damage" &&
+    payload.eventModificationWindowOpened === true
+  ) return null;
   const rootDamageType = damageTypeValue(payload.damageType);
   const resolvedAmount =
     payload.damageResolved === true
@@ -1060,6 +1065,25 @@ export function publicResourceSound(effect: PublicResolvedGameEffect) {
   }
 }
 
+// A prevention window only offers a choice. The receipt for each actual
+// intervention can precede the final amount by several decisions.
+function confirmedProtection(
+  payload: Record<string, unknown>,
+  effects: readonly PublicResolvedGameEffect[],
+): boolean {
+  if (positiveIntegerValue(payload.tagShieldAvoided) || positiveIntegerValue(payload.preventedTags))
+    return true;
+  if (stringValue(payload.automaticDamagePrevention)) return true;
+  if (effects.some(effect => isPublicDamagePacket(effect) && effect.markerOutcome === "prevented"))
+    return true;
+  if (payload.eventModificationDecision === "apply" && positiveIntegerValue(payload.preventedTrashCount))
+    return true;
+  if (!positiveIntegerValue(payload.preventedAmount)) return false;
+  return payload.eventModificationDecision === "apply" ||
+    (payload.damageResolved === true && payload.damageAmount === 0) ||
+    (payload.replacementDecision === "apply" && payload.replacementEventType === "prevent_damage");
+}
+
 export function actionSoundForActionType(
   actionType: string,
   visibility: ChronicleVisibility,
@@ -1086,17 +1110,16 @@ export function actionSoundForActionType(
           return undefined;
       }
     }
-    if (tagGainAmountFromPublicPayload(payload) > 0) return "gain_tag";
-    if (damageAudioCueFromPublicPayload(payload)) return undefined;
-    if (
-      payload.damageResolved === true &&
-      positiveIntegerValue(payload.preventedAmount)
-    )
-      return "shield";
     const effects = resolvedEffectsFromPayload(payload.resolvedEffects).filter(
       (effect) => effect.visibility === "public" &&
         (effect.kind !== "start_run" || effect.runId === stateVersionAfter),
     );
+    if (
+      tagGainAmountFromPublicPayload(payload) > 0 ||
+      effects.some(effect => effect.kind === "add_tags" && positiveIntegerValue(effect.amount))
+    ) return "gain_tag";
+    if (confirmedProtection(payload, effects)) return "shield";
+    if (damageAudioCueFromPublicPayload(payload)) return undefined;
     if (actionType === "jack_out") return "jack_out";
     if (actionType === "start_run" && payload.result === "ended")
       return payload.runBecameSuccessful === true ? "run_success" : "run_stopped";
@@ -1125,6 +1148,8 @@ export function actionSoundForActionType(
     if (isTraceResult(payload))
       return payload.traceSuccessful ? "trace_lock" : "trace_escape";
     if (payload.traceStep === "corp_bid") return "trace";
+    if (payload.traceStep === "runner_bid" || payload.traceStep === "post_bid_link")
+      return undefined;
 
     const installed = payloadBooleanValue(payload, "installed");
     if (
@@ -1170,6 +1195,10 @@ export function actionSoundForActionType(
     }
     if (effects.some((effect) => effect.kind === "start_run"))
       return "run_start";
+    if (
+      positiveIntegerValue(payload.removedTags) ||
+      effects.some(effect => effect.kind === "remove_tags" && positiveIntegerValue(effect.amount))
+    ) return "remove_tag";
     if (actionType === "gain_credit") {
       // The public amount may still be awaiting allocation. Some actions
       // also use this type to spend credits or move cards without a gain.
@@ -1189,14 +1218,6 @@ export function actionSoundForActionType(
         return "rez_card";
       if (effects.some((effect) => effect.kind === "trash_card"))
         return "trash";
-      if (
-        effects.some(
-          (effect) =>
-            effect.kind === "remove_tags" &&
-            positiveIntegerValue(effect.amount),
-        )
-      )
-        return "remove_tag";
       if (
         payload.creditGainReplacement ||
         payload.hostedCreditWithdrawal ||
@@ -1411,9 +1432,13 @@ export function deriveEventPresentation(
   const prepared = new Map<PublicGameEvent, ReturnType<typeof cueAction>>();
   const visual = !options.matchEnded && options.actionCuesEnabled
     ? collectActionCues(input, prepared) : [];
-  const overlays = new Set(visual.filter(cueOwnsAction).map(cue => cue.eventId));
-  // Resource effects and runs must keep pace with the action that caused
-  // them, even if its overlay appears late, coalesces or is replaced.
+  // Finishing a tag decision rewrites the earlier trace overlay. It cannot
+  // suppress the original trace sound when both events arrive together.
+  const overlays = new Set(visual
+    .filter(cue => cueOwnsAction(cue) && cue.traceTagOutcome?.pending !== false)
+    .map(cue => cue.eventId));
+  // Keep the sound with its event even if the overlay appears late,
+  // coalesces several notices or is replaced.
   const ordered = new Map<MatchEventId, { sound: ActionSoundKind; soundCount: number }>();
   const cues = visual.map<OpponentActionCue>((cue) => {
     if (!cue.sound || actionCueGap(cue.sound) === undefined) return cue;

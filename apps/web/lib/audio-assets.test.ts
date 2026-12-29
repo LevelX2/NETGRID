@@ -54,12 +54,10 @@ describe("premium audio manifest", () => {
           }),
         );
         if (
-          entry.category === "action" ||
+          entry.category === "action" || entry.category === "damage" || cue === "gain-tag" ||
           [
             "corp-turn",
             "runner-turn",
-            "damage-net",
-            "damage-meat",
             "access",
           ].includes(cue)
         ) {
@@ -93,6 +91,41 @@ describe("premium audio manifest", () => {
 });
 
 describe("AudioAssetEngine", () => {
+  it.each(["damage-net", "damage-meat", "damage-core"] as const)(
+    "alternates %s contacts without changing the three-hit rhythm", async cue => {
+      const context = new FakeAudioContext();
+      const engine = new AudioAssetEngine({
+        context: () => context as unknown as AudioContext, fetchAsset: async () => audioResponse(),
+      });
+      await engine.play(cue, 0.5, { intensity: 8 });
+      const [a, b, c] = context.sources.map(s => s.buffer);
+      expect(b).not.toBe(a);
+      expect(c).toBe(a);
+      expect(starts(context)).toEqual([4000, 4140, 4280]);
+      engine.resetTimeline();
+      await engine.play(cue, 0.5);
+      expect(context.sources.at(-1)?.buffer).toBe(a);
+    },
+  );
+
+  it("orders the bid, lock, protection, residual hit and release across cold loads", async () => {
+    const context = new FakeAudioContext();
+    let release!: (response: Response) => void;
+    const first = new Promise<Response>(resolve => { release = resolve; });
+    const fetchAsset = vi.fn<typeof fetch>().mockImplementationOnce(() => first)
+      .mockResolvedValue(audioResponse());
+    const engine = new AudioAssetEngine({
+      context: () => context as unknown as AudioContext, fetchAsset,
+    });
+    const cues = ["trace", "trace_lock", "shield", "damage-net", "gain-tag", "remove_tag", "purge"] as const;
+    const queued = cues.map(cue => engine.play(cue, 1));
+    await vi.waitFor(() => expect(context.decodeAudioData).toHaveBeenCalledTimes(6));
+    expect(context.sources).toHaveLength(0);
+    release(audioResponse());
+    await Promise.all(queued);
+    expect(starts(context)).toEqual([4000, 4260, 4510, 4730, 4870, 5150, 5350]);
+  });
+
   it("keeps a play, three draws, a payout and the next action in order on first load", async () => {
     const context = new FakeAudioContext();
     let release!: (response: Response) => void;

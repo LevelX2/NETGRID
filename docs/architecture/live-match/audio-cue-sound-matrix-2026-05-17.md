@@ -2,7 +2,7 @@
 
 Stand 29.12.2026
 
-NETGRID spielt über Web Audio 37 Spielsignale aus 41 lokalen WAV-Dateien ab.
+NETGRID spielt über Web Audio 37 Spielsignale aus 44 lokalen WAV-Dateien ab.
 Der Beitrittsruf, kurze Auswahlbestätigungen und der Gleichstand entstehen
 direkt im Browser. Die Zuordnung gilt für beide Spielseiten. Audio verändert
 weder Spielzustand noch Replay.
@@ -27,9 +27,11 @@ weder Spielzustand noch Replay.
 | Zugriff | `access` | Derselbe kurze Scan für jede Karte. |
 | Agenda | `agenda-corp`, `agenda-runner` | Beide verbinden den mechanischen Kontakt mit einem Akkord aus „Beyond the Firewall“. Beim Punkten der Korp klingt er tiefer aus als beim Diebstahl. |
 | Trash, Virusbereinigung | `trash`, `purge` | Wegschieben einer Karte oder digitaler Bereinigungseffekt. |
-| Trace | `trace`, `trace_lock`, `trace_escape` | Corp-Gebot und bestätigtes Ergebnis. Tatsächlicher Tag-Gewinn und erzwungenes Run-Ende haben Vorrang. |
-| Tags | `gain-tag`, `remove_tag` | Ortung beim Erhalt, sanftes Lösen beim Entfernen. |
-| Schaden und Schutz | `damage-net`, `damage-meat`, `damage-core`, `shield`, `flatline` | Bis zu drei leiser werdende Treffer je Folge derselben Art. Bestätigte vollständige Verhinderung löst einen Schutzklang aus. Flatline unterbricht den Run und seine Schadenstöne. |
+| Trace | `trace`, `trace_lock`, `trace_escape` | Ein Ortungsimpuls für das Korp-Gebot. Bei Erfolg schließt ein Riegel, bei Fehlschlag löst sich der Ton nach oben auf. |
+| Tags | `gain-tag`, `remove_tag` | Zwei kurze Ortungstöne beim Erhalt, ein fallender Ton beim Entfernen. Ein Signal je Ereignis, unabhängig von der Anzahl der Tags. |
+| Schaden | `damage-net`, `damage-meat`, `damage-core` | Elektrischer Impuls, gedämpfter Schlag oder keramisches Knacken. Zwei Varianten pro Schadensart wechseln sich ab. Bis zu drei leiser werdende Treffer pro Folge derselben Art. |
+| Schutz | `shield` | Eine kurze Glasresonanz bestätigt wirksamen Schutz vor Schaden, Tags oder dem Trashen einer installierten Karte. |
+| Flatline | `flatline` | Ein stehender Warnton bricht ab, ein Motor läuft aus. Die Wiedergabe verwirft die laufende geordnete Folge und die übrigen Töne des tödlichen Ereignisses. |
 | Auswahl | `choice` | Dezente Bestätigung, sofern keine spezifische Folge zu hören ist. |
 | Ergebnis | `game-won`, `game-lost`, synthetischer Gleichstand | Ergebnis aus der Sicht des Spielers, bei abgeschlossener Serie das Serienergebnis. |
 
@@ -53,6 +55,29 @@ Die Engine verwendet `gain_credit` auch für andere Kartenaktionen.
 Beim Rescheduler zählt die tatsächlich nachgezogene Menge. Wenn der
 Cowboy Sysop eine Karte ins HQ zurücknimmt, erklingt die Aktivierung.
 
+## Trace, Tags und Schutz
+
+Der Gebotston bleibt bei jedem Betrag gleich, auch bei verdeckten Geboten.
+Das Ergebnis braucht ein bestätigtes `traceSuccessful`. Eine noch offene
+Link-Entscheidung liefert kein Ergebnis. Erteilt der Trace im selben
+Ereignis einen Tag oder beendet er den Run, hat diese Folge Vorrang
+vor dem Riegel. Öffnet der erfolgreiche Trace erst eine Abwehrwahl,
+erklingt der Riegel. Erst die Entscheidung bestätigt Schutz oder Tag.
+Das gilt auch bei gebündelter Zustellung, wenn die Anzeige beides in
+einem Fenster zusammenfasst.
+
+Der Schutzklang gilt für eine tatsächlich abgewehrte Menge. Eine
+Auswahlmöglichkeit oder ein ungenutzter Schutz erzeugt ihn nicht.
+Jeder bestätigte Einsatz kann vor dem nächsten Abwehrfenster erklingen.
+Bleibt nach dem Schutz Schaden übrig, folgt der Treffer für den Rest.
+Ein tatsächlich erhaltener Tag hat Vorrang vor einem gleichzeitig
+abgewehrten Tag. Verursacht der erhaltene Tag Schaden, bleiben beide
+Folgen hörbar. Bei Flatline übernimmt ausschließlich das Abschaltsignal.
+
+Die Lautstärkegruppe für Warnungen und Schaden umfasst die drei
+Schadensarten, Flatline, Trace, Tag-Erhalt und Schutz. Tag-Entfernung
+und Virusbereinigung gehören zu den Spielaktionen.
+
 ## Reihenfolge und Abstände
 
 Die neun Run-Signale sind unabhängig spielbar. Die Ereignisverarbeitung
@@ -64,9 +89,9 @@ Nach 1,2 Sekunden Pause, einem neuen Run oder einer ICE-Aktivierung beginnt
 die Tonhöhe der Verstärkungen wieder auf der ersten Stufe.
 
 Die visuellen Hinweise dürfen mehrere Verstärkungen zusammenfassen oder
-dem Zugriff Platz machen. Karten-, Wirtschafts- und Run-Töne folgen den
-Ereignissen auch bei ausgeblendeten oder verspäteten Hinweisen. Das
-Einblenden wiederholt sie nicht. Bei einer einzigen Meldung mit mehreren
+dem Zugriff Platz machen. Auch bei ausgeblendeten oder verspäteten
+Hinweisen bleiben die Klänge für Karten, Wirtschaft, Runs und Warnungen
+in Spielreihenfolge. Das Einblenden wiederholt sie nicht. Bei einer Meldung mit mehreren
 Folgen hat Schaden Vorrang vor dem allgemeinen Aktionsklang.
 
 Bei rasch aufeinanderfolgenden Ereignissen lädt die
@@ -81,6 +106,12 @@ Anfänge der Töne. Ausklänge dürfen sich überlappen.
 | Installation oder Reparatur | 160 ms |
 | Ausbau oder Rez einer anderen Karte als ICE | 180 ms |
 | Trash | 190 ms |
+| Tag entfernen | 200 ms |
+| Schutz | 220 ms |
+| Trace entkommen | 240 ms |
+| Trace erfolgreich | 250 ms |
+| Trace-Gebot | 260 ms |
+| Tag erhalten oder Virusbereinigung | 280 ms |
 | Run-Beginn, Rückzug oder erzwungenes Ende | 240 ms |
 | ICE-Aktivierung | 220 ms |
 | Verstärkung | 120 ms |
@@ -104,9 +135,11 @@ Wiederholsperren aus dem Manifest.
   Die Bestätigung nach Speicherfreigabe löst das Einrasten aus. Abbruch
   und blockierte Installation lösen es nicht aus.
 - [Lokale Bestätigungen](../../../apps/web/features/actions/local-action-sounds.ts)
-  verwenden die Erfolgsquittung nur für Ausbau, den Basiscredit des
-  Runners und Operationen der Korp. Die Anzeige unterdrückt denselben Ton
-  anhand von Seite, Zustandsversion und Aktion. Ein anderes Ergebnis bleibt hörbar.
+  verwenden die Erfolgsquittung nur für Ausbau und den Basiscredit des
+  Runners. Events und Operationen warten auf die öffentliche Auflösung,
+  weil sofortiger Schaden den Kartenkontakt ersetzt. Die Anzeige unterdrückt
+  denselben Ton anhand von Seite, Zustandsversion und Aktion. Ein anderes
+  Ergebnis bleibt hörbar.
   Ohne visuelle Hinweise übernimmt die Ereignisverarbeitung die Wiedergabe.
   Öffentliche positive Ressourceneffekte sind unabhängig von der Anzeige.
 - Die [Optionen](../ui/options-defaults.md#audio) steuern vier
@@ -130,10 +163,12 @@ Wiederholsperren aus dem Manifest.
 
 - Mit dem [Spielbeginn](../../../apps/web/lib/audio.ts) lädt der Client
   bei eingeschaltetem Ton die im Manifest markierten Dateien vor. Dazu
-  gehören alle Run-Signale. Fehlt beim Einsatz noch ein Puffer, wartet
+  gehören alle Run-, Schadens-, Tag-, Trace- und Schutzsignale.
+  Fehlt beim Einsatz noch ein Puffer, wartet
   die Wiedergabe auf die Dekodierung. Die Spielaktionen bleiben verfügbar.
 - **Tiefe Frequenzen.** Beim Spielstart liegen 99,94 Prozent und bei
-  Hirnschaden (`damage-core`) 97,75 Prozent der Signalenergie unter 180 Hz. Grundlage
+  den beiden Varianten für Hirnschaden 26,27 und 23,29 Prozent der
+  Signalenergie unter 180 Hz. Grundlage
   sind die vollständigen 48-kHz-WAVs, die quadrierten Beträge der
   Fourierkoeffizienten je Kanal, über die Kanäle summiert. Das beschreibt
   die Dateien. Die Erkennbarkeit auf kleinen Lautsprechern ist offen.
@@ -150,6 +185,16 @@ bei der Auszahlung eine Münze. Bei aktiver Investment Firm (541) einen
 Basiscredit einmal vollständig umleiten und einmal behalten. Nur im
 zweiten Fall ist die Münze nach der Wahl zu hören. Hostile Takeover (415)
 dreimal ausbauen und punkten. Die Auszahlung folgt 550 ms nach dem Akkordbeginn.
+
+Für die Abwehr Hunter (461) gegen Fall Guy (373) testen. Bei erfolgreichem
+Trace nach dem Gebot auf den Riegel achten. Danach einmal den Tag
+akzeptieren und einmal vermeiden. Mit Total Genetic Retrofit (328)
+vor dem Run die automatische Abwehr prüfen. Neural Blade (470) mit und
+ohne „Green Knight“ Surge Buffers (340) vergleichen. Bei Punitive
+Counterstrike (513) mit Armored Fridge (333) einen Punkt abwehren und
+den zweiten zulassen. Ohne Schutz sind zwei Schläge im Abstand von
+140 ms zu hören. Bei leerem Grip bleibt nur Flatline. Cortical Scrub
+(443) liefert einen einzelnen Hirnschaden.
 
 Für den Run-Vergleich eignen sich die öffentlichen Ereignisse 155 bis 172
 aus `packages/engine/src/test-fixtures/meta586/bizarre-unrezzed-g15-d354.json`.

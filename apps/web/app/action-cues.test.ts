@@ -953,6 +953,20 @@ describe("deriveOpponentActionCues", () => {
         eventModificationOutcome: "original_resolved",
         tagsAdded: 1,
       });
+      for (const actionCuesEnabled of [true, false]) {
+        for (const [decision, outcome] of [[avoided, "shield"], [passed, "gain_tag"]] as const) {
+          for (const lastPresentedEventId of [null, trace.eventId]) {
+            const live = deriveEventPresentation(
+              { ...input, events: [trace, decision], lastPresentedEventId },
+              { matchEnded: false, actionCuesEnabled },
+            );
+            expect(live.cues.some(cue => cue.sound)).toBe(false);
+            if (lastPresentedEventId === null)
+              expect(live.actionSound(trace)).toEqual({ sound: "trace_lock", soundCount: 1 });
+            expect(live.actionSound(decision)).toEqual({ sound: outcome, soundCount: 1 });
+          }
+        }
+      }
       expect(
         deriveOpponentActionCues({ ...input, events: [trace, passed] }),
       ).toEqual([
@@ -2342,9 +2356,59 @@ function view(side: Side, overrides: Partial<PlayerView> = {}): PlayerView {
 }
 
 describe("confirmed match audio", () => {
+  it("waits for the actual damage decision and sounds a paid partial prevention", () => {
+    const pending = {
+      imminentEventType: "damage", eventModificationWindowOpened: true,
+      damageType: "net", imminentDamageAmount: 2,
+      resolvedEffects: [{ effectId: 0, kind: "damage", visibility: "public", damageType: "net", amount: 2 }],
+    };
+    expect(damageAudioCueFromPublicPayload(pending)).toBeNull();
+    expect(actionSoundForActionType("continue_run", "public", pending)).toBeUndefined();
+    const partial = {
+      imminentEventType: "damage", eventModificationDecision: "apply",
+      eventModificationOutcome: "partially_prevented", preventedAmount: 1, finalAmount: 1,
+    };
+    expect(actionSoundForActionType("resolve_choice", "public", partial)).toBe("shield");
+    expect(damageAudioCueFromPublicPayload(partial)).toBeNull();
+    const left = { ...partial, damageResolved: true, damageType: "meat", damageAmount: 1 };
+    expect(actionSoundForActionType("resolve_choice", "public", left)).toBe("shield");
+    expect(damageAudioCueFromPublicPayload(left)).toEqual({ sound: "damage_meat", soundCount: 1 });
+  });
+
+  it("requires a real prevention or an actual tag, including for automatic effects", () => {
+    const sound = (p: Record<string, unknown>) => actionSoundForActionType("resolve_choice", "public", p);
+    expect(sound({ imminentEventType: "runner_installed_trash", eventModificationDecision: "apply",
+      preventedTrashCount: 1 })).toBe("shield");
+    expect(sound({ imminentEventType: "runner_installed_trash", eventModificationDecision: "select_targets",
+      trashPreventionTargetCount: 1 })).not.toBe("shield");
+    expect(sound({ tagShieldAvoided: 1, tagsAdded: 0 })).toBe("shield");
+    expect(sound({ tagShieldAvoided: 1, tagsAdded: 1 })).toBe("gain_tag");
+    expect(sound({ traceStep: "runner_bid", traceSuccessful: true, tagsAdded: 0, preventedTags: 1 })).toBe("shield");
+    expect(sound({ replacementDecision: "apply", replacementEventType: "prevent_damage",
+      preventedAmount: 3 })).toBe("shield");
+    expect(sound({ replacementDecision: "pass", replacementEventType: "prevent_damage" })).not.toBe("shield");
+    expect(sound({ tagShieldAvoided: 0, tagsAdded: 0 })).not.toBe("shield");
+    expect(sound({ automaticDamagePrevention: "340:net:1:1:0", damageResolved: true, damageAmount: 0 })).toBe("shield");
+    expect(sound({ damageResolved: true, damageAmount: 0, preventedAmount: 0 })).not.toBe("shield");
+    expect(sound({ traceStep: "runner_bid", traceBidsRevealed: false })).toBeUndefined();
+  });
+
+  it("uses only actual, public changes for tag effects from cards", () => {
+    for (const [kind, cue] of [["add_tags", "gain_tag"], ["remove_tags", "remove_tag"]]) {
+      const card = (amount: number, visibility: string) =>
+        actionSoundForActionType("play_event", "public", {
+          resolvedEffects: [{ effectId: 0, side: "runner", kind, amount, visibility }],
+        });
+      expect(card(2, "public")).toBe(cue);
+      expect(card(0, "public")).toBe("play");
+      expect(card(1, "private_to_side")).toBe("play");
+      expect(card(1, "replay_only")).toBe("play");
+    }
+  });
+
   it("uses the receipt only for final local acknowledgements", () => {
     expect(localActionSoundKind(legalAction("runner", "play_event"))).toBeUndefined();
-    expect(localActionSoundKind(legalAction("corp", "play_operation"))).toBe("play");
+    expect(localActionSoundKind(legalAction("corp", "play_operation"))).toBeUndefined();
     expect(localActionSoundKind(legalAction("corp", "gain_credit"))).toBeUndefined();
     expect(localActionSoundKind(legalAction("runner", "gain_credit"))).toBe("credit");
     expect(localActionSoundKind({

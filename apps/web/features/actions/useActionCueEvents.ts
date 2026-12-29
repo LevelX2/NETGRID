@@ -201,10 +201,15 @@ export function useActionCueEvents({
     for (const event of newEvents) {
       if (!acceptsEvent(event)) continue;
       const damageSounds = damageAudioCuesForEvent(event.publicPayload);
-      if (!damageSounds.length) {
-        const primary = actionSound(event);
-        if (primary) playActionCueSound(primary.sound, audioVolume, primary.soundCount);
+      if (damageSounds[0]?.sound === "flatline") {
+        playActionCueSound("flatline", audioVolume);
+        continue;
       }
+      const primary = actionSound(event);
+      // A paid shield or an actual tag can have its own damage consequence.
+      // Keep that receipt before the hit, even with no overlay visible.
+      if (primary && (!damageSounds.length || primary.sound === "shield" || primary.sound === "gain_tag"))
+        playActionCueSound(primary.sound, audioVolume, primary.soundCount);
       for (const cue of resourceEffectSounds(event)) {
         playActionCueSound(cue.sound, audioVolume, cue.soundCount);
       }

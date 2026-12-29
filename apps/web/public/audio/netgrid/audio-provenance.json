@@ -242,6 +242,273 @@
     "cutFormat": "Recording, start, end, fade in, fade out. Times in seconds. runSource refers to runMix.sourceRecording.",
     "processing": "Stereo 48 kHz PCM16. Close dry foley, edited paper and metallic contacts, local synth layers, short reflections and soft peak control. Draws rotate through three samples. Credit gains alternate between two tokens."
   },
+  "warningMix": {
+    "sourceRevision": "6055dec74c4c84e63b9c5913c5063096ee977372",
+    "sourceFiles": "Per-file sources refer to the unmodified synthesis at sourceRevision. runSource refers to runMix.sourceRecording. The two new recording inputs are identified below.",
+    "sourceRecordings": {
+      "impact": {
+        "sha256": "5c59d9c548f7b76b083fe02b76b34f7707af8a30c23741c1c8662c9c6e69dfd5",
+        "seconds": 8.5,
+        "seed": 521943,
+        "caption": {
+          "description": "Four dry, premium, compact science-fiction game sound effects, a sound editor's isolated one-shot library with long silent gaps. Very close, clear focused physical transients at the front of a dark stereo space. Silence before, between and after, no background, no music, no people, no room reverb or constant hiss. Restrained voltage and tactile impact."
+        },
+        "sections": [
+          {
+            "start": 0,
+            "end": 1.9,
+            "description": "At 0.20 seconds a short, bright, crackling electric arc leaps between two contacts, with a tiny digital sputter, then instantly cut to clean silence by 0.6 seconds."
+          },
+          {
+            "start": 1.9,
+            "end": 3.85,
+            "description": "At 2.15 seconds a single heavy padded impact on a leather bag, dense warm bass with a dry woody slap and short decay. Silence."
+          },
+          {
+            "start": 3.85,
+            "end": 5.95,
+            "description": "At 4.10 seconds a brittle resonant ceramic disk cracks with an isolated sharp ping and three tiny grains scattering to silence. No smashing glass."
+          },
+          {
+            "start": 5.95,
+            "end": 8.5,
+            "description": "At 6.15 seconds an analog tape machine loses power, its motor falls rapidly in pitch to a dark low thunk and electrical cut, ending in silence by 7.6 seconds."
+          }
+        ]
+      },
+      "lens": {
+        "sha256": "8e373a5d53a25dc34782b2e0ffa409c3003824980216d50cf11c8f569f0a7ebc",
+        "seconds": 8.6,
+        "seed": 521944,
+        "caption": {
+          "description": "Four isolated one-shot sounds recorded from a miniature precision electronic instrument made of glass, brushed steel and magnets. A dry, intimate high-definition sound design library with long gaps of complete digital silence, narrow stereo. Polished, compact, gentle highs, no background sounds, no music, no voices, no room echo."
+        },
+        "sections": [
+          {
+            "start": 0,
+            "end": 2.1,
+            "description": "At 0.2 seconds a directional radar pulse sweeping sharply up, a single silky resonant sonar chirp with a short glistening echo, then silence."
+          },
+          {
+            "start": 2.1,
+            "end": 4.15,
+            "description": "At 2.35 seconds a tiny optical lens focusses with a brief motor zip and a precise two-part locking click. Immediate silence."
+          },
+          {
+            "start": 4.15,
+            "end": 6.25,
+            "description": "At 4.35 seconds a force field deflects a miniature object, a clean soft impact followed by a hollow round glassy bell tone blooming for half a second and fading to silence."
+          },
+          {
+            "start": 6.25,
+            "end": 8.6,
+            "description": "At 6.5 seconds a little pneumatic magnetic seal releases. A delicate mechanical pop opens into an airy upward puff of filtered air and dissolves into clean silence by 7.25 seconds."
+          }
+        ]
+      }
+    },
+    "sourceCutsSeconds": {
+      "arc": [
+        "impact",
+        0.252,
+        0.392,
+        0.009,
+        0.014
+      ],
+      "static": [
+        "impact",
+        0.109,
+        0.259,
+        0.004,
+        0.016
+      ],
+      "tap": [
+        "impact",
+        1.939,
+        2.184,
+        0.003,
+        0.03
+      ],
+      "snapA": [
+        "impact",
+        3.905,
+        3.994,
+        0.004,
+        0.018
+      ],
+      "snapB": [
+        "impact",
+        3.997,
+        4.158,
+        0.006,
+        0.02
+      ],
+      "down": [
+        "impact",
+        5.998,
+        6.303,
+        0.003,
+        0.081
+      ],
+      "off": [
+        "impact",
+        6.304,
+        7.044,
+        0.009,
+        0.23
+      ],
+      "radar": [
+        "lens",
+        0.099,
+        0.763,
+        0.005,
+        0.14
+      ],
+      "pulse": [
+        "lens",
+        0.103,
+        0.361,
+        0.002,
+        0.015
+      ],
+      "slide": [
+        "lens",
+        2.296,
+        2.392,
+        0.005,
+        0.014
+      ],
+      "catch": [
+        "lens",
+        2.412,
+        2.502,
+        0.006,
+        0.011
+      ],
+      "bowl": [
+        "lens",
+        4.182,
+        4.771,
+        0.002,
+        0.15
+      ],
+      "release": [
+        "lens",
+        6.303,
+        6.507,
+        0.006,
+        0.02
+      ],
+      "air": [
+        "runSource",
+        0.56,
+        1.01,
+        0.066,
+        0.094
+      ],
+      "clack": [
+        "runSource",
+        1.637,
+        1.722,
+        0.001,
+        0.012
+      ],
+      "gate": [
+        "runSource",
+        1.725,
+        2.028,
+        0.003,
+        0.025
+      ],
+      "pad": [
+        "menu-music",
+        0.25,
+        1.68,
+        0.11,
+        1.14
+      ],
+      "body": [
+        "corp-turn",
+        0.0,
+        0.185,
+        0.002,
+        0.081
+      ]
+    },
+    "oscillators": "Local FM, Hz start/end, duration, attack and decay in seconds, carrier-relative modulator ratio and index.",
+    "synthesis": {
+      "rift": [
+        415.3,
+        390,
+        0.39,
+        0.0025,
+        0.107,
+        1.42,
+        2.1
+      ],
+      "undertone": [
+        179,
+        115,
+        0.35,
+        0.002,
+        0.106,
+        2,
+        0.52
+      ],
+      "shutdown": [
+        784,
+        784,
+        0.35,
+        0.003,
+        0.46,
+        2,
+        0.17
+      ],
+      "drop": [
+        261.6,
+        244,
+        0.439,
+        0.009,
+        0.158,
+        1.45,
+        1.36
+      ],
+      "alarm": [
+        880,
+        884,
+        0.147,
+        0.002,
+        0.119,
+        2,
+        0.34
+      ],
+      "marker": [
+        587.33,
+        582,
+        0.242,
+        0.003,
+        0.17,
+        2.01,
+        0.31
+      ]
+    },
+    "noise": "Filtered stereo noise envelopes, local PCG64 seed, duration, attack and decay in seconds.",
+    "noiseEnvelopes": {
+      "wash": [
+        171,
+        0.429,
+        0.042,
+        0.118
+      ],
+      "vacuum": [
+        172,
+        0.455,
+        0.14,
+        0.132
+      ]
+    },
+    "processing": "Stereo 48 kHz PCM16. Edited, pitched, filtered, layered and faded transients with short reflections. Alternate damage contacts keep their timing at 140 ms per hit."
+  },
   "assets": [
     {
       "cueKey": "menu-music",
@@ -381,11 +648,31 @@
     {
       "cueKey": "gain-tag",
       "filename": "security/gain-tag.wav",
-      "prompt": "Futuristic surveillance target lock. Fast scanner sweep, digital identification capture, restrained warning pulse and a darker confirmation hit. Threatening, precise and modern. No siren, no voice, no arcade alert, no chiptune, no long tail.",
-      "requestedDurationSeconds": 0.7,
-      "finalDurationSeconds": 0.680021,
-      "channels": 1,
-      "sha256": "970c2ad34f73c252ded73ce22cae9f265fec8771bc910b69616b6d91b062c30b"
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID damage, tags, traces and protection mix",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
+      },
+      "sourceFiles": [
+        "turns/corp-turn.wav"
+      ],
+      "additionalSources": [
+        "lens",
+        "alarm",
+        "marker"
+      ],
+      "soundEdits": [
+        "slide",
+        "catch",
+        "body"
+      ],
+      "technicalPostProcessing": "Two optical contacts and a two-pitch tracking beacon.",
+      "finalDurationSeconds": 0.465,
+      "channels": 2,
+      "sha256": "30502878060b6f354a57870ef2fa8b96984aae5986063dbcbce04e13e7b87d72"
     },
     {
       "cueKey": "agenda-runner",
@@ -448,56 +735,208 @@
     {
       "cueKey": "damage-net",
       "filename": "damage/damage-net.wav",
-      "generatedAt": "2026-12-12",
-      "provider": "Local NETGRID synthesis",
-      "product": "NETGRID action sounds",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID damage, tags, traces and protection mix",
       "model": null,
       "accountTier": null,
       "licenseBasis": {
-        "source": "Original procedural synthesis without samples or third-party recordings.",
-        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
       },
-      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
-      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
-      "finalDurationSeconds": 0.32,
-      "channels": 1,
-      "sha256": "f39250e3cd1336e4196f271fa7499d36076b53525eaba3a6e620995d73b21f02"
+      "sourceFiles": [
+        "damage/damage-net.wav"
+      ],
+      "additionalSources": [
+        "impact",
+        "lens"
+      ],
+      "soundEdits": [
+        "arc",
+        "static",
+        "snapA",
+        "catch"
+      ],
+      "technicalPostProcessing": "Short electric arc and a filtered digital sputter.",
+      "finalDurationSeconds": 0.245,
+      "channels": 2,
+      "sha256": "def77a9531127f90843a6523339cfb74d2eb90187b2734f258a8c698f1fd9de9"
+    },
+    {
+      "cueKey": "damage-net",
+      "filename": "damage/damage-net2.wav",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID damage, tags, traces and protection mix",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
+      },
+      "sourceFiles": [
+        "damage/damage-net.wav"
+      ],
+      "additionalSources": [
+        "impact",
+        "lens"
+      ],
+      "soundEdits": [
+        "arc",
+        "static",
+        "snapA",
+        "catch"
+      ],
+      "technicalPostProcessing": "Short electric arc and a filtered digital sputter. Alternate transient and tuning for repeated hits.",
+      "finalDurationSeconds": 0.245,
+      "channels": 2,
+      "sha256": "cb669961b872158749235b7e3fbc385f0d1a0943fc02ecb19084baebd9a6872f"
     },
     {
       "cueKey": "damage-meat",
       "filename": "damage/damage-meat.wav",
-      "generatedAt": "2026-12-12",
-      "provider": "Local NETGRID synthesis",
-      "product": "NETGRID action sounds",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID damage, tags, traces and protection mix",
       "model": null,
       "accountTier": null,
       "licenseBasis": {
-        "source": "Original procedural synthesis without samples or third-party recordings.",
-        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
       },
-      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
-      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
-      "finalDurationSeconds": 0.32,
-      "channels": 1,
-      "sha256": "5687d2f7f02f97f4cb36d7ccac7915904f0a80b8cc4f57c09f5137341f2e6ba3"
+      "sourceFiles": [
+        "damage/damage-meat.wav"
+      ],
+      "additionalSources": [
+        "impact",
+        "runSource"
+      ],
+      "soundEdits": [
+        "tap",
+        "snapA",
+        "down",
+        "clack"
+      ],
+      "technicalPostProcessing": "Padded physical impact with a woody front and a low body.",
+      "finalDurationSeconds": 0.288,
+      "channels": 2,
+      "sha256": "bd6aacb33b6941c8077a0c1b58133d1308711a29c288c53d86d367d87ae81b8d"
+    },
+    {
+      "cueKey": "damage-meat",
+      "filename": "damage/damage-meat2.wav",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID damage, tags, traces and protection mix",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
+      },
+      "sourceFiles": [
+        "damage/damage-meat.wav"
+      ],
+      "additionalSources": [
+        "impact",
+        "runSource"
+      ],
+      "soundEdits": [
+        "tap",
+        "snapB",
+        "down",
+        "clack"
+      ],
+      "technicalPostProcessing": "Padded physical impact with a woody front and a low body. Alternate transient and tuning for repeated hits.",
+      "finalDurationSeconds": 0.288,
+      "channels": 2,
+      "sha256": "303373c4f0391765f0c1edc9d85313216f90fd94106e42e66d1be0a3759f9307"
     },
     {
       "cueKey": "damage-core",
       "filename": "damage/damage-core.wav",
-      "prompt": "Short severe neural core damage effect. Deep internal pulse, collapsing stereo field, unstable low synth resonance and fractured digital cognition. More serious than ordinary net damage, dense but clean. No scream, no melody, no explosion, no long tail.",
-      "requestedDurationSeconds": 0.7,
-      "finalDurationSeconds": 0.605729,
-      "channels": 1,
-      "sha256": "694c459778147556eac456aacd6b36eee5f3e19e4c9c279fa926e2fd82d961f0"
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID damage, tags, traces and protection mix",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
+      },
+      "sourceFiles": [],
+      "additionalSources": [
+        "impact",
+        "rift",
+        "undertone",
+        "wash"
+      ],
+      "soundEdits": [
+        "snapB",
+        "down",
+        "snapA"
+      ],
+      "technicalPostProcessing": "Fracturing ceramic over detuned low-mid oscillators.",
+      "finalDurationSeconds": 0.402,
+      "channels": 2,
+      "sha256": "a8f17d32a48c464e3d6ac73c92eb10f8f664a540226da9d5239d70c128c8dc27"
+    },
+    {
+      "cueKey": "damage-core",
+      "filename": "damage/damage-core2.wav",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID damage, tags, traces and protection mix",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
+      },
+      "sourceFiles": [],
+      "additionalSources": [
+        "impact",
+        "rift",
+        "undertone",
+        "wash"
+      ],
+      "soundEdits": [
+        "snapB",
+        "down",
+        "snapA"
+      ],
+      "technicalPostProcessing": "Fracturing ceramic over detuned low-mid oscillators. Alternate transient and tuning for repeated hits.",
+      "finalDurationSeconds": 0.402,
+      "channels": 2,
+      "sha256": "160afe0a893e68bd0fb6947f6f9dbdd696edd45b566594fd60e431d5be97f27e"
     },
     {
       "cueKey": "flatline",
       "filename": "damage/flatline.wav",
-      "prompt": "Futuristic neural flatline game-over sound. Sudden deep impact, collapsing digital signal, fragmented data fading into a cold empty low tone. Final, severe and unmistakable, but restrained. No medical monitor beep, no scream, no voice, no long reverb tail.",
-      "requestedDurationSeconds": 1.4,
-      "finalDurationSeconds": 1.105854,
-      "channels": 1,
-      "sha256": "cc374db1515335edd6dc7ae9df41ebb496ca25d61aa926e1677186d39a27afb8"
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID damage, tags, traces and protection mix",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
+      },
+      "sourceFiles": [
+        "beyond-the-firewall.ogg"
+      ],
+      "additionalSources": [
+        "impact",
+        "shutdown",
+        "drop",
+        "vacuum",
+        "runSource"
+      ],
+      "soundEdits": [
+        "down",
+        "snapB",
+        "arc",
+        "off",
+        "pad",
+        "gate"
+      ],
+      "technicalPostProcessing": "Sustained warning, relay cutoff and a falling motor with a fragment of the menu chord.",
+      "finalDurationSeconds": 1.05,
+      "channels": 2,
+      "sha256": "b58caf1c354d91b2c3ce1c5b9dedf12e8531c0c980032fd522e8644769a19d1c"
     },
     {
       "cueKey": "game-won",
@@ -882,20 +1321,29 @@
     {
       "cueKey": "remove_tag",
       "filename": "actions/clean.wav",
-      "generatedAt": "2026-12-12",
-      "provider": "Local NETGRID synthesis",
-      "product": "NETGRID action sounds",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID damage, tags, traces and protection mix",
       "model": null,
       "accountTier": null,
       "licenseBasis": {
-        "source": "Original procedural synthesis without samples or third-party recordings.",
-        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
       },
-      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
-      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
-      "finalDurationSeconds": 0.48,
-      "channels": 1,
-      "sha256": "5de08e82560fdb3c0b244c9ae1b6b44bf1f3cd5eb8715664904d50bbd0ad2318"
+      "sourceFiles": [
+        "actions/clean.wav"
+      ],
+      "additionalSources": [
+        "lens",
+        "wash"
+      ],
+      "soundEdits": [
+        "release",
+        "bowl"
+      ],
+      "technicalPostProcessing": "Pneumatic release over the falling local tag removal motif.",
+      "finalDurationSeconds": 0.445,
+      "channels": 2,
+      "sha256": "12ba0e12d27bcee0ccf691f2722982658ad5a96d7da27ad23d1716996e8a692f"
     },
     {
       "cueKey": "trash",
@@ -1040,20 +1488,32 @@
     {
       "cueKey": "shield",
       "filename": "actions/shield.wav",
-      "generatedAt": "2026-12-12",
-      "provider": "Local NETGRID synthesis",
-      "product": "NETGRID action sounds",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID damage, tags, traces and protection mix",
       "model": null,
       "accountTier": null,
       "licenseBasis": {
-        "source": "Original procedural synthesis without samples or third-party recordings.",
-        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
       },
-      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
-      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
-      "finalDurationSeconds": 0.32,
-      "channels": 1,
-      "sha256": "c00ea22d79d195596639c787a7036fceca040014c20306769feaa9f7e5dc8ab6"
+      "sourceFiles": [
+        "actions/shield.wav",
+        "turns/corp-turn.wav"
+      ],
+      "additionalSources": [
+        "lens",
+        "wash",
+        "impact"
+      ],
+      "soundEdits": [
+        "bowl",
+        "snapA",
+        "body"
+      ],
+      "technicalPostProcessing": "Hollow glass impact blooming into two pitched resonances.",
+      "finalDurationSeconds": 0.564,
+      "channels": 2,
+      "sha256": "060e6cbe2a4d9cf9379cc6e826a5f0290c7b5678fda7c078b32329759d5f7bf6"
     },
     {
       "cueKey": "run_stopped",
@@ -1105,74 +1565,118 @@
     {
       "cueKey": "trace",
       "filename": "actions/trace.wav",
-      "generatedAt": "2026-12-12",
-      "provider": "Local NETGRID synthesis",
-      "product": "NETGRID action sounds",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID damage, tags, traces and protection mix",
       "model": null,
       "accountTier": null,
       "licenseBasis": {
-        "source": "Original procedural synthesis without samples or third-party recordings.",
-        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
       },
-      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
-      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
-      "finalDurationSeconds": 0.32,
-      "channels": 1,
-      "sha256": "7158aa1e7e3592efbf5ac6e687b6ed5e72019f1cd330533d13aeb266e54e076b"
+      "sourceFiles": [
+        "actions/trace.wav"
+      ],
+      "additionalSources": [
+        "lens",
+        "vacuum"
+      ],
+      "soundEdits": [
+        "radar",
+        "slide"
+      ],
+      "technicalPostProcessing": "Rising radar pulse and a short answering harmonic.",
+      "finalDurationSeconds": 0.514,
+      "channels": 2,
+      "sha256": "3982c0665dce21555f37e5f2d1646b9dae21fa5603bb7ce4fcac520acb7c0a88"
     },
     {
       "cueKey": "trace_lock",
       "filename": "actions/lock.wav",
-      "generatedAt": "2026-12-12",
-      "provider": "Local NETGRID synthesis",
-      "product": "NETGRID action sounds",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID damage, tags, traces and protection mix",
       "model": null,
       "accountTier": null,
       "licenseBasis": {
-        "source": "Original procedural synthesis without samples or third-party recordings.",
-        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
       },
-      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
-      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
-      "finalDurationSeconds": 0.32,
-      "channels": 1,
-      "sha256": "61a7f361deea7401696e58b7e47eb34c62ec4f6489976aea2fb2ba61592752d3"
+      "sourceFiles": [
+        "actions/lock.wav"
+      ],
+      "additionalSources": [
+        "lens",
+        "runSource"
+      ],
+      "soundEdits": [
+        "pulse",
+        "clack",
+        "catch",
+        "gate"
+      ],
+      "technicalPostProcessing": "Lower return pulse and the mechanical bolt closing.",
+      "finalDurationSeconds": 0.454,
+      "channels": 2,
+      "sha256": "9d5fb479b04f879312dfc7bb079fb7d435a25d7480adca41b5e51023882fc44d"
     },
     {
       "cueKey": "trace_escape",
       "filename": "actions/escape.wav",
-      "generatedAt": "2026-12-12",
-      "provider": "Local NETGRID synthesis",
-      "product": "NETGRID action sounds",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID damage, tags, traces and protection mix",
       "model": null,
       "accountTier": null,
       "licenseBasis": {
-        "source": "Original procedural synthesis without samples or third-party recordings.",
-        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
       },
-      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
-      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
-      "finalDurationSeconds": 0.32,
-      "channels": 1,
-      "sha256": "f446faea43877437c5d2644ab4133d1768112806c1c14904a41a1f87c5612b8e"
+      "sourceFiles": [
+        "actions/escape.wav"
+      ],
+      "additionalSources": [
+        "lens",
+        "runSource"
+      ],
+      "soundEdits": [
+        "pulse",
+        "air",
+        "slide",
+        "bowl"
+      ],
+      "technicalPostProcessing": "Rising reply with a receding sweep of air.",
+      "finalDurationSeconds": 0.495,
+      "channels": 2,
+      "sha256": "552dcf0aca193e4fdbcbb97c5994b2a44fa59798a687cf9506d133ef03d17b7c"
     },
     {
       "cueKey": "purge",
       "filename": "actions/purge.wav",
-      "generatedAt": "2026-12-12",
-      "provider": "Local NETGRID synthesis",
-      "product": "NETGRID action sounds",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID damage, tags, traces and protection mix",
       "model": null,
       "accountTier": null,
       "licenseBasis": {
-        "source": "Original procedural synthesis without samples or third-party recordings.",
-        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+        "source": "NETGRID synthesis and edited OpenAI Sound effects. No ElevenLabs samples."
       },
-      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
-      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
-      "finalDurationSeconds": 0.32,
-      "channels": 1,
-      "sha256": "8afedd6791c8d77cf6013449000f3a9ab7a33e9836f168c89c48feb53a5f4127"
+      "sourceFiles": [
+        "actions/purge.wav"
+      ],
+      "additionalSources": [
+        "impact",
+        "lens",
+        "vacuum",
+        "runSource"
+      ],
+      "soundEdits": [
+        "arc",
+        "release",
+        "static",
+        "gate"
+      ],
+      "technicalPostProcessing": "Reversing electrical crackle, lowering filter and a short wash.",
+      "finalDurationSeconds": 0.628,
+      "channels": 2,
+      "sha256": "aac53f4d5ff5c9c091e08b48ea0d77cfe975b511de9a25e95851127d20a02ee6"
     }
   ]
 }

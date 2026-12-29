@@ -66,7 +66,7 @@ export function takeConfirmedActionSounds(
 export function localActionSoundKind(
   action: LegalAction,
 ): ActionSoundKind | undefined {
-  // Acknowledgements for Runner events may only open a payment window.
+  // A card play can open a payment window or cause immediate damage.
   // Even the Corp's basic credit may still be awaiting allocation.
   switch (action.type) {
     case "gain_credit":
@@ -74,7 +74,6 @@ export function localActionSoundKind(
         ? "credit"
         : undefined;
     case "advance_card":
-    case "play_operation":
       return actionSoundForActionType(action.type, "public");
     default:
       return undefined;
@@ -95,7 +94,7 @@ export function resourceEffectSounds(event: PublicGameEvent): Array<{
   if (replacement && !replacement.effect) counts.set("draw", Math.min(5, replacement.count));
   for (const effect of p.resolvedEffects ?? []) {
     // Basic credit/draw actions already play their primary sound. Card effects
-    // are confirmed separately, even when a local play acknowledgement sounded.
+    // are confirmed separately from the play itself.
     const cue = publicResourceSound(effect);
     if (!cue || cue.sound === primarySound) continue;
     const { sound, soundCount } = cue;

@@ -23,9 +23,13 @@ describe("live audio mix", () => {
   it("uses the same group for the lab and match events", () => {
     for (const cue of [
       "damage_core",
+      "damage_net",
+      "damage_meat",
       "gain_tag",
       "shield",
       "trace",
+      "trace_lock",
+      "trace_escape",
       "flatline",
       "credit_loss",
     ]) {
@@ -40,7 +44,7 @@ describe("live audio mix", () => {
       "game_end",
     ])
       expect(audioGroup(cue)).toBe("music");
-    for (const cue of ["credit", "install_hidden", "advance", "ice-rez"])
+    for (const cue of ["credit", "install_hidden", "advance", "ice-rez", "remove_tag", "purge"])
       expect(audioGroup(cue)).toBe("actions");
   });
   it("updates already connected groups and respects mute", () => {
