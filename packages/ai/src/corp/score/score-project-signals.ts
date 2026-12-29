@@ -5,6 +5,7 @@ import {
   compareCorpAgendaInstallWindow,
   developmentAfterInstall,
   lastAdvanceOpensScoreWindow,
+  lastAdvanceFitsSecondTurn,
   type CorpAgendaWindowObserver,
   ignoredRemoteDecoys,
   protectedExtendedInstallWindow,
@@ -101,6 +102,7 @@ import {
 } from "./score-hq-capacity-conversion";
 import {
   corpFundedScoreProtectionNeed,
+  corpConditionalScoreCreditReserve,
   corpScoreProjectHasCurrentProtectionRequote,
   corpScoreProtectionNeedIsSatisfied,
   quotedInstallAdvances,
@@ -1263,8 +1265,36 @@ export function scoreProjectForCandidate(
       protectionNeed !== undefined &&
       !fundedWindowProtected &&
       !certifiedMatureRemoteScoreHorizon;
+    const canSpendLastClick =
+      exposedInstalledAgenda &&
+      input.playerView.own.clicks === 1 &&
+      !scorelineDeadlinePressure &&
+      serverId !== undefined &&
+      protectionNeed.baseline.knowledge === "known" &&
+      !protectionNeed.baseline.rezSearchIncomplete &&
+      protectionNeed.baseline.preservesScoreCreditReserve &&
+      protectionNeed.baseline.preservesHardClickReserve &&
+      protectionNeed.baseline.totalSelectedAgendaPointCost === 0 &&
+      input.playerView.opponent.agendaPoints + agendaPoints <
+        input.playerView.agendaPointsToWin;
+    // A second-turn marker competes in a separate ordinary portfolio.
+    // It does not open next turn's score or create a priority obligation.
+    const advanceTrial =
+      contestedAction === candidate.actionId &&
+      canSpendLastClick &&
+      lastAdvanceFitsSecondTurn(
+        input,
+        candidate.actionId,
+        serverId,
+        installedCard,
+        corpConditionalScoreCreditReserve(
+          input,
+          installedCard,
+          matchpointTarget,
+        ),
+      );
     const deadlinePressure =
-      scorelineDeadlinePressure || exposedInstalledAgenda;
+      scorelineDeadlinePressure || (exposedInstalledAgenda && !advanceTrial);
     if (deadlinePressure)
       observation?.pressure?.set(candidate.actionId, {
         project: projectId,
@@ -1282,16 +1312,9 @@ export function scoreProjectForCandidate(
     const exposedAgendaProgressRoute =
       exposedInstalledAgenda &&
       (input.playerView.own.clicks >= 2 ||
+        advanceTrial ||
         (development &&
-          !scorelineDeadlinePressure &&
-          serverId !== undefined &&
-          protectionNeed.baseline.knowledge === "known" &&
-          !protectionNeed.baseline.rezSearchIncomplete &&
-          protectionNeed.baseline.preservesScoreCreditReserve &&
-          protectionNeed.baseline.preservesHardClickReserve &&
-          protectionNeed.baseline.totalSelectedAgendaPointCost === 0 &&
-          input.playerView.opponent.agendaPoints + agendaPoints <
-            input.playerView.agendaPointsToWin &&
+          canSpendLastClick &&
           lastAdvanceOpensScoreWindow(
             input,
             candidate.actionId,
@@ -1321,7 +1344,9 @@ export function scoreProjectForCandidate(
         : deckoutAgendaFloodScoreWindow
           ? "corp_deckout_agenda_flood_score_advance"
           : exposedAgendaProgressRoute
-            ? "corp_exposed_agenda_progress_preserves_conversion_clock"
+            ? advanceTrial
+              ? "corp_contested_advance_trial"
+              : "corp_exposed_agenda_progress_preserves_conversion_clock"
             : !scoreActionSemanticsKnown
               ? "corp_score_protection_assessment_unknown"
               : protectionNeed?.baseline.knowledge === "unknown"

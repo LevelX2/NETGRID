@@ -42,8 +42,9 @@ export type Price = {
     schedule: import("./corp-score-schedule").ScoreSchedule;
     counted: boolean;
   };
-  // Direct progress in a race between two already installed agendas.
+  // Bind the actual target even if a different project supplies the price.
   advanceProject?: {
+    onlyInstalled?: true;
     schedule: import("./corp-score-schedule").ScoreSchedule;
     counted: boolean;
   };
@@ -311,6 +312,47 @@ export function compareEconomicTie(tied: Price[], prior: Price) {
         selected: knownCredit[0]!.index,
         reason: "strict_leader_known_credit_over_unpriced_setup" as const,
       };
+    // A final marker on an accessible agenda does not buy an earlier
+    // window here. Keep the strictly better, safer cash route when the
+    // additional offer ties it. Never prefer cash over a tied incumbent.
+    if (knownCredit.length === 1 && tied.length === 2) {
+      const credit = knownCredit[0]!;
+      const other = tied.find((row) => row !== credit)!;
+      const marker = other.advanceProject;
+      const cash = credit.schedule;
+      const progress = marker?.schedule;
+      if (
+        marker?.onlyInstalled &&
+        marker.counted &&
+        !credit.hold?.counted &&
+        cash?.kind === "second" &&
+        progress?.kind === "second" &&
+        cash.access === 1 &&
+        progress.access === 1 &&
+        cash.afterSaving &&
+        cash.afterSaving.access === progress.afterSaving?.access &&
+        cash.points === progress.points &&
+        cash.floor === progress.floor &&
+        cash.advance === progress.advance + 1 &&
+        cash.jointRez === progress.jointRez &&
+        cash.free - cash.advance > progress.free - progress.advance &&
+        !credit.attack.terminal &&
+        !other.attack.terminal &&
+        credit.attack.maximum === other.attack.maximum &&
+        credit.attack.exposure === other.attack.exposure &&
+        credit.attack.exposure < prior.attack.exposure &&
+        credit.endings?.length === 1 &&
+        other.endings?.length === 1 &&
+        credit.endings[0]!.path.length === 1 &&
+        credit.endings[0]!.path[0] === "gain_credit" &&
+        other.endings[0]!.path.length === 1 &&
+        other.endings[0]!.path[0] === "advance_card"
+      )
+        return {
+          selected: credit.index,
+          reason: "safer_leader_keeps_liquidity_at_same_score_window" as const,
+        };
+    }
     // Do not turn unknown payoffs, incomparable boards or genuinely equal
     // leaders into an invented priority.
     if (safe.length !== tied.length) return;

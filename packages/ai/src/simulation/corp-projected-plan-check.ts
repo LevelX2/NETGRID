@@ -11,7 +11,7 @@ import {
   corpDefensePlanningPortfolio,
   strategicDefenseInvestments,
 } from "../corp/defense/defense-plan-module";
-import { contestedInstallCandidates } from "../corp/score/score-discovery";
+import { contestedScoreCandidates } from "../corp/score/score-discovery";
 import { contestedScoreFrame, corpContext } from "../runtime/plan-first/corp";
 import { compareFinalAgendaPlans } from "./corp-plan-competition";
 import { fixedIncome } from "./corp-funding-paths";
@@ -75,6 +75,17 @@ export function projectedPlanReview(
     );
     const domain = context.domain as CorpPlanDomain;
     const claims = corpHandDomainRouteClaims(domain);
+    function hasPriorityDefense() {
+      const defense = corpDefensePlanningPortfolio(
+        context,
+        domain.defenseNeeds,
+        domain.centralDefenseAllocation,
+      );
+      return (
+        defense.actions.size > 0 &&
+        ["P1", "P2", "P3"].includes(defense.band.priorityClass)
+      );
+    }
     return (step, provider, recordIce, afterIncome) => {
       const action = exact(input.legalActions, step);
       const claimed = claims.some(
@@ -96,6 +107,29 @@ export function projectedPlanReview(
             p.actionIds?.includes(action.actionId),
         );
         if (project?.feasible) return null;
+        if (
+          developAgenda &&
+          contestedDiscount !== undefined &&
+          project?.phase === "advance_agenda" &&
+          view.own.clicks === 1
+        ) {
+          const [binding] = contestedScoreCandidates(
+            input,
+            [project],
+            "development",
+          );
+          if (binding?.actionId === action.actionId) {
+            const frame = contestedScoreFrame(
+              input,
+              candidates,
+              previous,
+              undefined,
+              binding,
+            );
+            if (frame && frame.project.agendaInstanceId === action.source)
+              return hasPriorityDefense() ? "contested_priority" : null;
+          }
+        }
         return (
           project?.routeAssessment ??
           context.actionDispositions?.find(
@@ -176,7 +210,7 @@ export function projectedPlanReview(
         !path.length &&
         view.own.clicks === 1
       ) {
-        const binding = contestedInstallCandidates(
+        const binding = contestedScoreCandidates(
           input,
           domain.scoreProjects,
           developAgenda ? "development" : false,
@@ -199,16 +233,7 @@ export function projectedPlanReview(
         )
           return review.reason;
         // A projected opportunity may not borrow a mandatory defense click.
-        const defense = corpDefensePlanningPortfolio(
-          context,
-          domain.defenseNeeds,
-          domain.centralDefenseAllocation,
-        );
-        if (
-          defense.actions.size &&
-          ["P1", "P2", "P3"].includes(defense.band.priorityClass)
-        )
-          return "contested_priority";
+        if (hasPriorityDefense()) return "contested_priority";
         const project = {
           input,
           agenda: action.source,

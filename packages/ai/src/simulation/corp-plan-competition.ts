@@ -720,9 +720,16 @@ export function preparePlanCompetition(
       const reviewEarlier =
         (earlierAgenda || (independentActions && contestedInstall)) &&
         v.own.clicks > 1;
-      if (parallelAdvances && (!windows || !scoreHorizon || !independentActions))
+      const checkAdvances =
+        parallelAdvances || entries.some((entry) => entry.recipient?.advanceTrial);
+      const directAdvance = (entry: Entry) =>
+        parallelAdvances ||
+        (checkAdvances &&
+          entry.option.provider === "score" &&
+          entry.option.investment === "advance_card");
+      if (checkAdvances && (!windows || !scoreHorizon || !independentActions))
         return { receipt: { basis: "turn", hidden, ...open("unknown_protection") } };
-      const installs = placements || reviewEarlier || parallelAdvances
+      const installs = placements || reviewEarlier || checkAdvances
         ? new Map<number, string>()
         : undefined;
       const targetClocks = new Map<object, {
@@ -734,7 +741,7 @@ export function preparePlanCompetition(
           const sibling = extra[k - first.length];
           const index = slots[sibling ? sibling.option : k]!;
           const entry = entries[index]!;
-          if (parallelAdvances) {
+          if (directAdvance(entry)) {
             const recipient = entry.recipient;
             const end = offer.outlook!.after;
             const window = windows!.get(end);
@@ -845,7 +852,7 @@ export function preparePlanCompetition(
       for (const target of targetClocks.values()) {
         if (!target.schedule)
           return { receipt: { basis: "turn", hidden,
-            ...open(parallelAdvances ? "unbound_advance" : "unbound_early_agenda") } };
+            ...open(checkAdvances ? "unbound_advance" : "unbound_early_agenda") } };
       }
       const forts =
         earlyFort && windows
@@ -958,7 +965,17 @@ export function preparePlanCompetition(
           ...(development ? { development } : {}),
           ...(schedule ? { schedule } : {}),
           ...(hold ? { hold } : {}),
-          ...(parallelAdvances && exact ? { advanceProject: { schedule: exact, counted } } : {}),
+          ...(directAdvance(entries[index]!) && exact
+            ? {
+                advanceProject: {
+                  schedule: exact,
+                  counted,
+                  ...(entries[index]!.recipient?.advanceTrial && end.agendas === 1
+                    ? { onlyInstalled: true as const }
+                    : {}),
+                },
+              }
+            : {}),
           ...(agenda
             ? {
                 protected: secured,
@@ -1005,13 +1022,24 @@ export function preparePlanCompetition(
               )?.source,
             independentActions,
           );
-      // Only a protected conversion of the actual alternative next turn
-      // can replace exposure pressure. An unrelated higher price cannot.
-      if (parallelAdvances && ranked.reason === "change") {
+      if (checkAdvances && ranked.reason === "change") {
         const leader = rows.find((row) => row.index === ranked.leaders[0]);
         const project = leader?.advanceProject;
-        if (!leader || leader.attack.terminal || !project?.counted ||
-            project.schedule.kind !== "next" || accessBound(project.schedule) !== 0)
+        // A better clock on another agenda cannot justify this marker.
+        // Overriding exposure pressure additionally requires protected
+        // conversion of the actual alternative on the next turn.
+        const needsProof =
+          parallelAdvances ||
+          (leader && entries[leader.index]!.recipient?.advanceTrial);
+        if (
+          needsProof &&
+          (!project?.counted ||
+            (parallelAdvances &&
+              (!leader ||
+                leader.attack.terminal ||
+                project.schedule.kind !== "next" ||
+                accessBound(project.schedule) !== 0)))
+        )
           ranked.reason = "unconfirmed_advance";
       }
       if (

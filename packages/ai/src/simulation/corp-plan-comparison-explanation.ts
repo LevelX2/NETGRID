@@ -255,6 +255,13 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
           const sum = Object.values(row.components).reduce((a, b) => a + b, 0);
           return (
             row.index !== slots[j] ||
+            (row.advanceProject?.onlyInstalled &&
+              (!c.bindings[row.index]?.additionalScore ||
+                c.options[row.index]?.outlook?.after.agendas !== 1 ||
+                c.options[row.index]?.investment !== "advance_card" ||
+                (row.advanceProject.counted &&
+                  JSON.stringify(row.schedule) !==
+                    JSON.stringify(row.advanceProject.schedule)))) ||
             !Number.isFinite(row.total) ||
             (row.endings &&
               !row.endings.some(

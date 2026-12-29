@@ -129,7 +129,7 @@ import {
   withStrategicDefense,
 } from "./plan-first/corp";
 import { strategicDefenseInvestments } from "../corp/defense/defense-plan-module";
-import { contestedInstallCandidates } from "../corp/score/score-discovery";
+import { contestedScoreCandidates } from "../corp/score/score-discovery";
 import {
   type TurnPlannerCutoverResult,
   resolvePreparedTurnPlannerCutover,
@@ -564,7 +564,7 @@ export function choosePlanFirstLiveAction(
           // Keep the incumbent portfolio intact. Each extra action has to
           // qualify again with its own owner, scheduler and native binding.
           if (!fortsOnly && request?.contestedInstall && request.compete) {
-            for (const binding of contestedInstallCandidates(
+            for (const binding of contestedScoreCandidates(
               input,
               domain.scoreProjects,
               request.independentActions

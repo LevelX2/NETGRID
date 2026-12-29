@@ -135,6 +135,7 @@ import {
   type TransientPlanSignal,
   TRANSIENT_PLAN_SIGNAL_SCHEMA_VERSION,
 } from "../../plans/transient-plan-signals";
+import { corpScorePriorityClass } from "../../corp/score/corp-score-priority";
 import { corpScorePlanTarget } from "../../corp/score/score-plan-module";
 import { corpPunishCampaignOwnsCandidate } from "../../corp/punish/punish-plan-support";
 import {
@@ -538,7 +539,11 @@ export function contestedScoreFrame(
     (p) =>
       p.projectId === binding.projectId &&
       p.feasible &&
-      p.routeAssessment === "corp_contested_install_trial" &&
+      ((p.phase === "install_agenda" &&
+        p.routeAssessment === "corp_contested_install_trial") ||
+        (p.phase === "advance_agenda" &&
+          p.routeAssessment === "corp_contested_advance_trial" &&
+          corpScorePriorityClass(p) === "P4")) &&
       p.actionIds?.includes(binding.actionId),
   );
   if (project) return { variant, strategy, project };

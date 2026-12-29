@@ -252,6 +252,9 @@ function details(
           ...(score.routeAssessment === "corp_contested_install_trial"
             ? { contested: true as const }
             : {}),
+          ...(score.routeAssessment === "corp_contested_advance_trial"
+            ? { advanceTrial: true as const }
+            : {}),
           ...(score.installDevelopment
             ? { development: score.installDevelopment }
             : {}),

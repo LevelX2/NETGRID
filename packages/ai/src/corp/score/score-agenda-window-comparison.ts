@@ -365,6 +365,100 @@ export function developmentAfterInstall(
   };
 }
 
+// A final marker can be useful without opening a next-turn score.
+// Recheck the same agenda in both native projections. The two later
+// budgets are only a schedule, never a promise to advance or score.
+export function lastAdvanceFitsSecondTurn(
+  input: AiDecisionInput,
+  actionId: string,
+  site: string,
+  agenda: VisibleCard,
+  postScoreFloor: number,
+) {
+  const { own, stateVersion } = input.playerView;
+  const action = input.legalActions.find((a) => a.actionId === actionId);
+  const line = action?.corpScoreDevelopmentQuote;
+  const requirement = agenda.advancementRequirement;
+  if (
+    own.clicks !== 1 ||
+    own.installRezOnlyCredits ||
+    own.corpEndTurnCreditObligation?.creditsDue ||
+    typeof requirement !== "number" ||
+    !Number.isSafeInteger(requirement) ||
+    action?.type !== "advance_card" ||
+    action.source !== agenda.instanceId ||
+    action.expiresAtStateVersion !== stateVersion ||
+    !line?.complete ||
+    line.actionId !== action.actionId ||
+    line.stateVersion !== stateVersion ||
+    line.targetServerId !== site ||
+    line.serverId !== site ||
+    !line.serverRemains ||
+    line.agendaCardId !== agenda.instanceId ||
+    line.outcome.kind !== "revalidate" ||
+    line.outcome.reason !== "unproved_next_turn" ||
+    line.steps.length ||
+    line.before.clicks !== 1 ||
+    line.after.clicks !== 0 ||
+    line.before.liquidCredits !== own.credits ||
+    line.after.liquidCredits !== own.credits - 1 ||
+    line.before.advancement !== (agenda.advancementCounters ?? 0) ||
+    line.after.advancement !== line.before.advancement + 1
+  )
+    return false;
+  const projection = readCorpActionRiskProjection(input, action);
+  if (!projection.complete || !projection.runnerWindow.complete) return false;
+  const view = projection.runnerWindow.projectedView;
+  const turns = view.own.corpFutureFlexibleClicks;
+  const draws = scoringTurns(view);
+  const remaining = requirement - line.after.advancement;
+  const reserve = remaining + postScoreFloor;
+  if (
+    !turns ||
+    remaining <= turns[0] ||
+    remaining > turns[0] + turns[1] ||
+    draws === undefined ||
+    draws < 2 ||
+    view.own.installRezOnlyCredits ||
+    view.own.corpEndTurnCreditObligation?.creditsDue ||
+    view.own.credits < reserve
+  )
+    return false;
+  for (const board of [input.playerView, projection.projectedView, view]) {
+    const card = board.servers.find((s) => s.id === site)?.root.find(
+      (c) => c.instanceId === agenda.instanceId,
+    );
+    const quote = card?.scoreContinuationQuote;
+    const step = board === input.playerView ? line.before : line.after;
+    if (
+      card?.type !== "agenda" ||
+      !card.known ||
+      card.advancementRequirement !== requirement ||
+      (card.advancementCounters ?? 0) !== step.advancement ||
+      board.own.credits !== step.liquidCredits ||
+      !quote ||
+      quote.context !== "installed_agenda" ||
+      quote.complete ||
+      quote.reason !== "not_completable_next_corp_turn" ||
+      quote.agendaCardId !== agenda.instanceId ||
+      quote.serverId !== site ||
+      quote.expiresAtStateVersion !== board.stateVersion
+    )
+      return false;
+  }
+  // A smaller defensive subset must not make an otherwise unaffordable
+  // advance appear affordable. Cover the whole current joint allocation.
+  const unreserved = projectedRunnerWindowRisk(input, view, 0);
+  if (
+    unreserved.knowledge !== "known" ||
+    unreserved.terminalAccessPossible ||
+    unreserved.jointRezCredits + reserve > view.own.credits
+  )
+    return false;
+  const risk = projectedRunnerWindowRisk(input, view, reserve);
+  return risk.knowledge === "known" && !risk.terminalAccessPossible;
+}
+
 // An installed, exposed agenda gains a real next-turn window on this
 // last advance. Reassess the actual remaining cash and all Runner access.
 export function lastAdvanceOpensScoreWindow(

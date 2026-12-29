@@ -718,6 +718,35 @@ im HQ bleibt. Eine im HQ verbleibende andere Agenda macht den Einbau
 sonst zu seiner eigenen Alternative. Die beste bewertete Karte des
 Zugendes zählt weiterhin nur einmal.
 
+**Ein Marker am letzten Klick.** Hat die Corp eine gefährdete Agenda
+bereits eingebaut, kann auch ein einzelner Marker als P4-Vorschlag in
+den Vergleich von Maestro H gelangen. Der erste Wertungsplan muss diese
+Entwicklung allein wegen des fehlenden Schutzes abgewiesen haben. Die
+Engine bestätigt für dieselbe Agenda im selben Fort vor der Aktion,
+danach und im Runner-Fenster, dass der nächste Corp-Zug noch nicht
+ausreicht. Der letzte Klick muss genau einen Credit kosten und einen
+Marker setzen. Alle übrigen Marker müssen in die nächsten beiden
+Klickbudgets passen. Die Corp reserviert die restlichen Kosten zusätzlich
+zu den gemeinsamen Aktivierungskosten. Ein möglicher sofortiger Verlust
+durch Zugriff schließt den Vorschlag aus.
+
+Die [Vorschau](../../../packages/ai/src/simulation/corp-projected-plan-check.ts)
+prüft den Schritt nach dem Einbau erneut. Eine vorrangige Verteidigung
+behält ihren Klick. Beim tatsächlichen Vergleich der Entwicklungen führt
+`advanceProject` die Frist der gewählten Karte und kennzeichnet, ob sie den
+Fortschrittswert liefert. Der Zeitplan einer anderen Agenda kann keinen
+Wechsel zu dieser zusätzlichen Entwicklung begründen.
+
+Liegen genau dieser Marker und der freie Geldklick gleichauf vor der
+bisherigen Wahl, kann die [Rangfolge](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+den Geldklick erhalten. Dafür muss die einzige installierte Agenda in beiden
+Fällen unmittelbar zugänglich sein und denselben Wertungstermin im zweiten
+Folgezug haben. Bei gleicher Obergrenze und gleicher Punktexposition müssen
+beide Wege die Exposition gegenüber der bisherigen Wahl senken. Der Geldklick
+muss nach Abzug der Marker und gemeinsamen Aktivierungen mehr Geld übrig
+lassen. Die Diagnose nennt `safer_leader_keeps_liquidity_at_same_score_window`.
+Ein Vorsprung durch einen früheren Wertungstermin bleibt davon unberührt.
+
 Eine bereits vorliegende Engine-Auskunft `information_boundary` für
 den Basiszug einer verdeckten Karte spart die erneute Vorschau derselben
 Aktion. Das Angebot und die Einschätzung des Handmoduls bleiben sichtbar.

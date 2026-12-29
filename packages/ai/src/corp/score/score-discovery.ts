@@ -75,7 +75,7 @@ import {
 
 // Private portfolio comparison only. Return bindings, never fabricated
 // offers. Discovery still has to recheck all other score constraints.
-export function contestedInstallCandidates(
+export function contestedScoreCandidates(
   input: AiDecisionInput,
   projects: readonly CorpScoreProjectSignal[],
   earlier: boolean | "development" = false,
@@ -89,6 +89,24 @@ export function contestedInstallCandidates(
   )
     return [];
   return projects.flatMap((project) => {
+    if (
+      earlier === "development" &&
+      own.clicks === 1 &&
+      project.phase === "advance_agenda" &&
+      !project.feasible &&
+      !project.sameTurnCloseout &&
+      project.routeAssessment === "corp_score_protection_required" &&
+      project.protectionNeed?.observedAtStateVersion === stateVersion &&
+      project.actionIds?.length === 1
+    ) {
+      const actionId = project.actionIds[0]!;
+      const action = input.legalActions.find((a) => a.actionId === actionId);
+      if (
+        action?.type === "advance_card" &&
+        action.source === project.agendaInstanceId
+      )
+        return [{ actionId, projectId: project.projectId }];
+    }
     const comparison = project.agendaWindowComparison;
     if (
       project.phase !== "install_agenda" ||
