@@ -90,7 +90,16 @@ export function executeTagEffect(input: CardEffectFamilyInput): boolean {
         throw new Error(
           "avoid_next_tag effect requires an avoidNextTag execution context.",
         );
-      const avoidResult = context.avoidNextTag(effect.amount);
+      if (context.sourceDefinitionId === undefined || !context.sourceCapabilityKey)
+        throw Error("runner_tag_avoidance_effect_source_unbound");
+      const avoidResult = context.avoidNextTag(effect.amount, {
+        sourceCardInstanceId: context.sourceCardId,
+        sourceDefinitionId: context.sourceDefinitionId,
+        sourceCapabilityKey: context.sourceCapabilityKey,
+        controller: context.controller,
+        effectIndex: index,
+      });
+      resolvedEffects.push(avoidResult.receipt);
       runtime.mergePublicPayload(publicPayload, avoidResult.publicPayload);
       publicPayload.preventedTagsNext =
         Number(publicPayload.preventedTagsNext ?? 0) + avoidResult.amount;

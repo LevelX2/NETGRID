@@ -124,11 +124,18 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   targetCardDefinitionId?: CardDefinitionId;
   /** Public intended recipient before a counter placement was redirected. */
   redirectedCounterFromDefinitionId?: CardDefinitionId;
-  /** Ordered tag offer or automatic avoidance in the same action. */
+  /** Ordered tag offer, automatic shield, or actual one-shot grant/consumption. */
   tagPrevention?:
     | { kind: "runner_choice" }
     | { kind: "corp_choice"; shieldDefinitionId: CardDefinitionId; price: number }
-    | { kind: "automatic"; shieldDefinitionId: CardDefinitionId };
+    | { kind: "automatic"; shieldDefinitionId: CardDefinitionId }
+    | { kind: "one_shot_granted"; grantId: string; remaining: number }
+    | {
+        kind: "one_shot_consumed";
+        grantId: string;
+        shieldDefinitionId: CardDefinitionId;
+        remaining: number;
+      };
   tagsAdded?: number;
   runnerTagsAfter?: number;
   redactedKind?: string;

@@ -832,7 +832,7 @@ export function resolveActivatedCardImplementationAbility(
               selectedTagRemovalAmount(state, effectPayload, amount),
             )
           : deps.removeRunnerTags(state, mode, amount),
-      avoidNextTag: (amount) => deps.avoidNextTag(state, amount),
+      avoidNextTag: (amount, source) => deps.avoidNextTag(state, amount, source),
       returnSourceToGripIfPaid: (sourceCardId, amount) =>
         deps.returnSourceToGripIfPaid(state, legalAction, sourceCardId, amount),
       takeHostedCredits: (sourceCardId, side, amount) =>

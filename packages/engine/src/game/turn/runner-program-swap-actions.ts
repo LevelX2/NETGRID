@@ -1,3 +1,4 @@
+import { runnerTagAvoidanceRemaining } from "../damage/runner-tag-avoidance";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -174,7 +175,7 @@ export function buildRunnerProgramSwapActions(
               ...(reinstall
                 ? ({
                     reinstallGuaranteedTagAvoidance:
-                      (state.runnerTagAvoidanceCredits ?? 0) > 0 ? 1 : 0,
+                      runnerTagAvoidanceRemaining(state) > 0 ? 1 : 0,
                   } as const)
                 : {}),
               actionId: action.actionId,

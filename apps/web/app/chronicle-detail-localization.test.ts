@@ -8,14 +8,14 @@ import { scoredIceReserveFixture, scoreReserve, nextReserveTurn } from "../../..
 import { markerAccess } from "../../../tests/fixtures/access-payment";
 import { deriveEventPresentation, deriveOpponentActionCues } from "./action-cues";
 import { resourceEffectSounds } from "../features/actions/local-action-sounds";
-import { createGameAfterSetup, getPlayerView, hashState, replayEvents } from "@netgrid/engine";
+import { applyAction, createGameAfterSetup, getLegalActions, getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { DEMO_DECKS } from "@netgrid/shared";
 import {
   MECHANIC_SMOKE_DECKS, MECHANIC_SMOKE_GAMES, putCorpIceCopyOnServer,
   ONR_V1_RUNNER_DECK, ONR_V1_9_20_GLOBAL_MODIFIER_CORP_DECK, moveRunnerCardToGrip,
   scoreCorpAgendaForTest, setCardCounterForTest, sourceDefinition,
-  apply, applyChoice, applyChoices, installRunnerProgramForTest, moveRunnerCardCopyToGrip, putCorpIceOnServer, putCorpRootInRemote,
+  apply, applyChoice, applyChoices, removeEverywhere, installRunnerProgramForTest, moveRunnerCardCopyToGrip, putCorpIceOnServer, putCorpRootInRemote,
   toRunnerTurn, toRunnerTurnFromCorpMain, v193CardReleaseGame,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { addCorpCardToHqForTest, addRezzedCorpRootForTest, passRootRezWindowBeforeAccessIfOpen } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
@@ -91,7 +91,7 @@ function render(id: number, locale: Locale, override?: Record<string, unknown>) 
   return items;
 }
 
-function runWithRig(ids: number[]) {
+function runWithRig(ids: number[], extraEvents: number[] = []) {
   const initial = createGameAfterSetup({
     seed: "supplement-1",
     corpDeck: {
@@ -101,7 +101,7 @@ function runWithRig(ids: number[]) {
     },
     runnerDeck: {
       ...DEMO_DECKS.demo_runner_001,
-      cards: [...DEMO_DECKS.demo_runner_001.cards, ...[145, 214, 306, 374, 383, 1279, ...[373, 1054].filter(id => ids.includes(id))].map(id => ({ id, quantity: 2 }))],
+      cards: [...DEMO_DECKS.demo_runner_001.cards, ...[145, 214, 306, 374, 383, 1279, ...[373, 1054].filter(id => ids.includes(id)), ...extraEvents].map(id => ({ id, quantity: 2 }))],
     },
   });
   const corp = apply(initial, "corp", a => a.type === "mandatory_draw");
@@ -213,15 +213,28 @@ it("places the run roll before the immediate bypass of an already rezzed ICE", (
   }
 });
 
-function endWithReporters(copies: number, tag: boolean, protection: number[] = []) {
+function endWithReporters(copies: number, tag: boolean, protection: number[] = [], grants = 0) {
   const rig = copies === 1 ? [374, 214] : [374, 383, 214, 374];
   rig.push(...protection);
-  let start = runWithRig(rig);
+  let start = runWithRig(rig, grants ? [328] : []);
   if (tag) {
     const asset = putCorpRootInRemote(start, 545);
     Object.assign(start.cardInstances[asset]!, { faceup: true, rezzed: true });
     start.runner.tags = 1;
     start.runnerTurnFlags!.runnerReceivedTagThisTurn = true;
+  }
+  const grantIds = Object.values(start.cardInstances).filter(c => c.definitionId === 328).slice(0, grants).map(c => c.instanceId);
+  for (const id of grantIds) {
+    removeEverywhere(start, id);
+    start.runner.grip.push(id);
+    Object.assign(start.cardInstances[id]!, {zone:{side:"runner",zone:"grip"},faceup:true});
+  }
+  start.runner.clicks += grants;
+  const grantStart = structuredClone(start);
+  const grantStates: (typeof start)[] = [];
+  for (const id of grantIds) {
+    start = apply(start, "runner", a => a.type === "play_event" && a.source === id);
+    grantStates.push(structuredClone(start));
   }
   if (copies === 2)
     start = apply(start, "runner", a => a.payload?.runnerUtilityAbility === "optional_extra_action_with_delayed_damage");
@@ -232,7 +245,7 @@ function endWithReporters(copies: number, tag: boolean, protection: number[] = [
   const rez = apply(approach, "corp", a => a.type === "rez_ice");
   const ended = apply(rez, "runner", a => a.type === "continue_run");
   const after = apply(ended, "runner", a => a.type === "end_turn");
-  return { start, run, passed, ended, after };
+  return { start, run, passed, ended, after, grantStart, grantStates, grantIds };
 }
 
 it("separates the end-turn tag cause from the simultaneous ICE payout and its prevention", () => {
@@ -283,12 +296,12 @@ it("separates the end-turn tag cause from the simultaneous ICE payout and its pr
   }
 });
 
-function twoEndTurnSources(protection: number[], credits: number) {
-  const { ended } = endWithReporters(1, true, protection);
+function twoEndTurnSources(protection: number[], credits: number, grants = 0) {
+  const { ended, grantStart, grantStates, grantIds } = endWithReporters(1, true, protection, grants);
   addRezzedCorpRootForTest(ended, 545, "r2", "second");
   ended.corp.credits = credits;
   const offered = apply(ended, "runner", a => a.type === "end_turn");
-  return { ended, offered };
+  return { ended, offered, grantStart, grantStates, grantIds };
 }
 
 function checkPublicSequence(
@@ -1503,6 +1516,131 @@ it.each([0, 1, 2])("preserves separate shield payments, offers and automatic avo
     }
     if (final) expect(view.render([final], "simple")).not.toContain(window);
   });
+});
+
+it.each([1, 2])("preserves separate native one-shot grants and two Foundation tag sources (%i grants)", grants => {
+  const { ended, offered, grantStart, grantStates, grantIds } = twoEndTurnSources([], 2, grants);
+  expect(grantIds).toHaveLength(grants);
+  expect(new Set(grantIds).size).toBe(grants);
+  expect(ended.runnerTagAvoidance?.grants.map(g => g.sourceCardInstanceId)).toEqual(grantIds);
+  expect(offered.runnerTagAvoidance?.grants).toEqual([]);
+  expect(offered.runner.tags).toBe(2-grants);
+  expect(offered.pendingChoice).toBeUndefined();
+  checkPublicSequence(grantStart, grantStates, (events, view, locale, side) => {
+    const receipts = events.map(e => e.publicPayload.resolvedEffects?.find(f=>f.tagPrevention?.kind==="one_shot_granted")!);
+    expect(receipts.map(r=>r.tagPrevention)).toEqual(grantIds.map((_,i)=>expect.objectContaining({kind:"one_shot_granted", remaining:i+1})));
+    expect(new Set(receipts.map(r=>r.tagPrevention && "grantId" in r.tagPrevention ? r.tagPrevention.grantId : undefined)).size).toBe(grants);
+    for(const id of grantIds) expect(JSON.stringify(receipts)).not.toContain(id);
+    events.forEach((event,i)=>{
+      const result = formatChronicleEffectItems(event,side,view.cardPresentationsById,view.translate,{eventItemSuppressed:false});
+      const title=view.translate("details.tagAvoidanceGranted",{source:testCardTitle(328,locale),remaining:i+1});
+      expect(result.find(item=>item.id===`${event.eventId}:effect:${receipts[i]!.effectId}`)).toMatchObject({title,cardDefinitionId:328,visibility:"public",actor:"runner"});
+      for(const mode of ["simple","full"] as const)expect(view.render([event],mode).split(title)).toHaveLength(2);
+      if(side==="runner"&&locale==="de"){
+        const damaged=structuredClone(event);
+        const invalid=damaged.publicPayload.resolvedEffects!.find(f=>f.effectId===receipts[i]!.effectId)!;
+        if(invalid.tagPrevention?.kind==="one_shot_granted") invalid.tagPrevention.remaining=-1;
+        expect(()=>formatChronicleEffectItems(damaged,side,view.cardPresentationsById,view.translate,{eventItemSuppressed:false})).toThrow("chronicle_tag_avoidance_unbound");
+      }
+
+    });
+
+  });
+  const granted = ended.eventLog.filter(e=>e.publicPayload.resolvedEffects?.some(f=>f.tagPrevention?.kind==="one_shot_granted")).flatMap(e=>e.publicPayload.resolvedEffects?.filter(f=>f.tagPrevention?.kind==="one_shot_granted")??[]);
+  checkPublicSequence(ended,[offered],([event],view,locale,side)=>{
+    const effects = event!.publicPayload.resolvedEffects!;
+    expect(effects.map(e=>e.kind)).toEqual(["gain_credits", "tag_prevention", grants===1?"add_tags":"tag_prevention"]);
+    const prevented=effects.filter(e=>e.tagPrevention?.kind==="one_shot_consumed");
+    expect(prevented.map(e=>e.tagPrevention)).toEqual(granted.map((e,i)=>expect.objectContaining({kind:"one_shot_consumed",shieldDefinitionId:328,remaining:grants-i-1,grantId:(e.tagPrevention as {grantId:string}).grantId})));
+    expect(prevented.every(e=>e.sourceDefinitionId===545&&e.side==="runner"&&e.amount===1)).toBe(true);
+    for(const id of grantIds) expect(JSON.stringify(prevented)).not.toContain(id);
+    const items = formatChronicleEffectItems(event!,side,view.cardPresentationsById,view.translate,{eventItemSuppressed:false});
+    prevented.forEach((effect,i)=>{
+      const title=`${testCardTitle(545,locale)} · ${view.translate("details.tagAvoidanceConsumed",{source:testCardTitle(328,locale),remaining:grants-i-1})}`;
+      expect(items.find(item=>item.id===`${event!.eventId}:effect:${effect.effectId}`)).toMatchObject({title,visibility:"public",cardDefinitionId:328,actor:"runner"});
+      const payout=view.translate("details.endTurnPayout",{source:testCardTitle(374,locale),amount:2,count:2});
+      for(const mode of ["simple","full"] as const){
+        const panel=view.render([event!],mode);
+        expect(panel.split(title)).toHaveLength(2);
+        expect(panel.indexOf(title)).toBeLessThan(panel.indexOf(payout));
+      }
+    });
+
+  });
+});
+
+it("preserves a native one-shot grant until a Corp shielded tag is actually paid through",()=>{
+  const { ended, offered, grantIds }=twoEndTurnSources([1054],2,1);
+  expect(offered.pendingChoice?.side).toBe("corp");
+  expect(offered.runnerTagAvoidance?.grants).toHaveLength(1);
+  const passed=applyChoice(JSON.parse(JSON.stringify(offered)),"corp","buy_through_0");
+  expect(passed.runnerTagAvoidance?.grants).toHaveLength(1);
+  expect(passed.corp.credits).toBe(2);
+  expect(passed.pendingChoice?.side).toBe("corp");
+  const paidAfterPass=applyChoice(JSON.parse(JSON.stringify(passed)),"corp","buy_through_1");
+  expect(paidAfterPass.runnerTagAvoidance?.grants).toEqual([]);
+  expect(paidAfterPass.corp.credits).toBe(1);
+  expect(paidAfterPass.runner.tags).toBe(0);
+  expect(paidAfterPass.pendingChoice).toBeUndefined();
+  const paidFirst=applyChoice(JSON.parse(JSON.stringify(offered)),"corp","buy_through_1");
+  expect(paidFirst.runnerTagAvoidance?.grants).toEqual([]);
+  expect(paidFirst.corp.credits).toBe(1);
+  expect(paidFirst.pendingChoice?.side).toBe("corp");
+  const paidBoth=applyChoice(JSON.parse(JSON.stringify(paidFirst)),"corp","buy_through_1");
+  expect(paidBoth.runner.tags).toBe(1);
+  expect(paidBoth.corp.credits).toBe(0);
+  expect(paidBoth.pendingChoice).toBeUndefined();
+  expect(paidBoth.activeSide).toBe("corp");
+  const {ended:zeroEnded, offered:zero}=twoEndTurnSources([1054],0,1);
+  expect(zero.runnerTagAvoidance?.grants).toHaveLength(1);
+  expect(zero.runner.tags).toBe(0);
+  expect(zero.pendingChoice).toBeUndefined();
+  const consume=(e:PublicGameEvent)=>e.publicPayload.resolvedEffects?.filter(f=>f.tagPrevention?.kind==="one_shot_consumed")??[];
+  checkPublicSequence(ended,[offered,passed,paidAfterPass,paidFirst,paidBoth],([open,skip,paid,first,last],view,locale,side)=>{
+    expect(consume(open!)).toHaveLength(0);
+    expect(consume(skip!)).toHaveLength(0);
+    for(const event of [open!,skip!]){
+      const title=view.translate("details.tagAvoidanceConsumed",{source:testCardTitle(328,locale),remaining:0});
+      for(const mode of ["simple","full"] as const)expect(view.render([event],mode)).not.toContain(title);
+    }
+
+    for(const e of [paid!,first!]){
+      expect(e.publicPayload.tagShieldCreditsPaid).toBe(1);
+      expect(consume(e)).toEqual([expect.objectContaining({sourceDefinitionId:545,amount:1,side:"runner",tagPrevention:expect.objectContaining({kind:"one_shot_consumed",shieldDefinitionId:328,remaining:0})})]);
+      expect(JSON.stringify(consume(e))).not.toContain(grantIds[0]);
+      const items=formatChronicleEffectItems(e,side,view.cardPresentationsById,view.translate,{eventItemSuppressed:false});
+      const title=`${testCardTitle(545,locale)} · ${view.translate("details.tagAvoidanceConsumed",{source:testCardTitle(328,locale),remaining:0})}`;
+      const payment=view.translate("details.tagShieldResolved",{source:testCardTitle(1054,locale),paid:1,passed:1,avoided:0});
+      expect(items.find(item=>item.id===`${e.eventId}:effect:${consume(e)[0]!.effectId}`)).toMatchObject({title,actor:"runner",cardDefinitionId:328});
+      for(const mode of ["simple","full"] as const){
+        const panel=view.render([e],mode);
+        expect(panel.split(title)).toHaveLength(2);
+        expect(panel.split(payment)).toHaveLength(2);
+      }
+
+    }
+    expect(consume(last!)).toHaveLength(0);
+  });
+  checkPublicSequence(zeroEnded,[zero],([e])=>expect(consume(e!)).toHaveLength(0));
+  const offer=getLegalActions(offered,"corp").find(a=>a.type==="resolve_choice")!;
+  for(const damage of [
+    (s:typeof offered)=>{s.runnerTagAvoidance!.grants[0]!.sourceCardInstanceId="missing";},
+    (s:typeof offered)=>{s.runnerTagAvoidance!.grants[0]!.grantedAtStateVersion=s.stateVersion+1;},
+    (s:typeof offered)=>{s.runnerTagAvoidance!.grants[0]!.controller="corp";},
+    (s:typeof offered)=>{s.runnerTagAvoidance!.lastGrantOrdinal+=1;},
+    (s:typeof offered)=>{s.imminentEvent!.payload.source="unbound-tag-cause";},
+    (s:typeof offered)=>{delete s.runnerTagAvoidance; Reflect.set(s,"runnerTagAvoidanceCredits",1);},
+  ]){
+    for(const option of ["buy_through_0","buy_through_1"]){
+      const damaged=structuredClone(offered);damage(damaged);
+      const before=hashState(damaged);
+      const result=applyAction(damaged,{matchId:damaged.matchId,side:"corp",actionId:offer.actionId,clientKnownStateVersion:damaged.stateVersion,selectedChoices:{choiceId:damaged.pendingChoice!.choiceId,selectedOptionIds:[option]}});
+      expect(result.ok).toBe(false);
+      if(!result.ok)expect(result.error.message).toMatch(/runner_tag_avoidance_|tag_continuation_cause_unbound/);
+      expect(hashState(damaged)).toBe(before);
+      expect(damaged.corp.credits).toBe(2);
+    }
+  }
 });
 
 it("distinguishes a Runner choice on the paid tag from the next installation", () => {

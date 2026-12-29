@@ -4281,6 +4281,8 @@
       "namedIcePosition": "{card} ({server}, glace {position})",
       "namedIceDerez": "{subject} : {source} dérézze {targets} jusqu’à la fin du tour pour {total} crédits, dont {amount} crédits pour les glaces.",
       "tagShieldOpened": "{source} : la Corpo peut payer {price, plural, one {# crédit} other {# crédits}} {incoming, plural, one {pour laisser passer le tag} other {pour chacun des # tags qu’elle laisse passer}}.",
+      "tagAvoidanceGranted": "{source} : une prévention de marquage futur accordée (réserve : {remaining}).",
+      "tagAvoidanceConsumed": "{source} : 1 marquage évité automatiquement (reste : {remaining}).",
       "tagShieldResolved": "{source} : la Corpo a payé {paid, plural, =0 {0 crédit} one {# crédit} other {# crédits}} pour laisser passer {passed, plural, =0 {0 tag} one {# tag} other {# tags}}. {avoided, plural, =0 {Aucun tag n’a été évité} one {# tag a été évité} other {# tags ont été évités}}.",
       "connectionDamagePreventionPaid": "{source} a été engagé et {target} (ressource {position}) détruit : {prevented} dégâts réseau évités.",
       "deckHostParked": "{source} : le Runner a dépensé 1 action et retourné {deck} face cachée. Le deck est hors jeu.",

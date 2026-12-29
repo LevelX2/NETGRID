@@ -1,3 +1,4 @@
+import { isCardDefinitionId, type PublicGameEvent, type PublicResolvedGameEffect } from "@netgrid/shared";
 import type { ChronicleDetail } from "./detail-types";
 import type { EventDetailContext } from "./event-detail-context";
 
@@ -6,7 +7,53 @@ export function orderedTagOffer(p: EventDetailContext["p"]) {
   return p.resolvedEffects?.some(effect =>
     effect.kind === "tag_prevention" && effect.visibility === "public" &&
     effect.sourceDefinitionId === p.eventModificationCauseDefinitionId &&
-    effect.tagPrevention?.kind !== "automatic");
+    (effect.tagPrevention?.kind === "runner_choice" || effect.tagPrevention?.kind === "corp_choice"));
+}
+
+/** Recognize the existing tag-prevention receipt before generic effect parsing. */
+export function isOneShotTagAvoidance(effect: Partial<PublicResolvedGameEffect>) {
+  return effect.reason === "tag_avoidance_grant" ||
+    effect.reason === "tag_avoidance_consumed" ||
+    effect.tagPrevention?.kind === "one_shot_granted" ||
+    effect.tagPrevention?.kind === "one_shot_consumed";
+}
+
+export function readOneShotTagAvoidance(event: PublicGameEvent, effect: PublicResolvedGameEffect) {
+  if (!isOneShotTagAvoidance(effect)) return;
+  const receipt = effect.tagPrevention;
+  const fail = (): never => { throw Error("chronicle_tag_avoidance_unbound"); };
+  if (
+    effect.kind !== "tag_prevention" ||
+    effect.visibility !== "public" ||
+    effect.side !== "runner" ||
+    effect.amount !== 1 ||
+    !receipt ||
+    (receipt.kind !== "one_shot_granted" && receipt.kind !== "one_shot_consumed") ||
+    typeof receipt.grantId !== "string" ||
+    !Number.isSafeInteger(receipt.remaining) ||
+    receipt.remaining < 0
+  ) return fail();
+  const key = /^tag_avoidance:(0|[1-9]\d*):([1-9]\d*)$/.exec(receipt.grantId);
+  const grantedAt = Number(key?.[1]), ordinal = Number(key?.[2]);
+  if (
+    !key || !Number.isSafeInteger(grantedAt) || !Number.isSafeInteger(ordinal) ||
+    grantedAt > event.stateVersionBefore
+  ) return fail();
+  if (receipt.kind === "one_shot_granted") {
+    if (
+      effect.reason !== "tag_avoidance_grant" || grantedAt !== event.stateVersionBefore ||
+      receipt.remaining < 1 || receipt.remaining > ordinal || !isCardDefinitionId(effect.sourceDefinitionId)
+    ) return fail();
+    return { kind: receipt.kind, grantId: receipt.grantId, remaining: receipt.remaining,
+      sourceDefinitionId: effect.sourceDefinitionId } as const;
+  }
+  if (
+    effect.reason !== "tag_avoidance_consumed" ||
+    !isCardDefinitionId(receipt.shieldDefinitionId) ||
+    (effect.sourceDefinitionId !== undefined && !isCardDefinitionId(effect.sourceDefinitionId))
+  ) return fail();
+  return { kind: receipt.kind, grantId: receipt.grantId, remaining: receipt.remaining,
+    sourceDefinitionId: receipt.shieldDefinitionId, causeDefinitionId: effect.sourceDefinitionId } as const;
 }
 
 export function tagShieldAndConnectionPreventionDetail(

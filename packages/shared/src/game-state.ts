@@ -73,6 +73,26 @@ import type { TraceState } from "./trace-state";
 
 import type { ArchiveServiceState } from "./archive-service";
 
+/** Captured at the native effect, before later movement or protection choices. */
+export type RunnerTagAvoidanceSource = {
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  sourceCapabilityKey: string;
+  controller: Side;
+  effectIndex: number;
+};
+
+export type RunnerTagAvoidanceGrant = RunnerTagAvoidanceSource & {
+  grantedAtStateVersion: number;
+  ordinal: number;
+};
+
+export type RunnerTagAvoidanceState = {
+  /** Identity only: stock is derived exclusively from the outstanding grants. */
+  lastGrantOrdinal: number;
+  grants: RunnerTagAvoidanceGrant[];
+};
+
 export type GameState = {
   /** Private, oldest caller first. Absent outside a suspended execution. */
   executionStack?: ExecutionFrame[];
@@ -760,7 +780,7 @@ export type GameState = {
   }[];
   eventModificationWindow?: EventModificationWindow;
   replacementWindow?: ReplacementWindow;
-  runnerTagAvoidanceCredits?: number;
+  runnerTagAvoidance?: RunnerTagAvoidanceState;
   runnerActionsPerTurnOverride?: number;
   runnerPermanentMeatDamagePrevention?: boolean;
   eventModificationHarness?: EventModificationTestHarness;

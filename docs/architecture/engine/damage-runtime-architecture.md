@@ -137,6 +137,29 @@ Verträge direkt.
   Der KI-DTO erhält die Bindung nur gegen eine tatsächlich bekannte eigene
   Grip- oder Rigquelle; eine fremde oder fehlende Instanz wird abgewiesen.
 
+## Automatische Einmal-Tagvermeidung
+
+Der bestehende `avoid_next_tag`-Effekt delegiert mit tatsächlicher
+Quellinstanz, kanonischer Capability und absolutem Effektindex an die
+[gemeinsame Zustandsmutation](../../../packages/engine/src/game/damage/runner-tag-avoidance.ts).
+Die Gewährung bleibt bis zum tatsächlichen Verbrauch über Ortswechsel und
+Reaktionsfenster erhalten. Der FIFO-Bestand ist ausschließlich die Liste
+offener Einheiten; eine monotone Ordinalzahl ist nur öffentliche
+Quittungsidentität, kein zweiter Mengenzähler. Positive ungebundene
+Altzähler und inkonsistente Quellen-/Versions-/Ordinalbindungen werden vor
+Fensteröffnung oder automatischer Schildzahlung diagnostisch abgelehnt.
+Unmittelbare Vermeidung und restlicher Tag nach beantworteter Schildwahl
+verbrauchen wie bisher je nativem Aufruf höchstens eine Einheit. Die
+Schildentscheidung selbst ist kein Einmalverbrauch. Die öffentlichen
+`tag_prevention`-Quittungen tragen tatsächliche Restanzahl und getrennte
+Schutzquelle/gebundene Tagursache, keine private Instanz-ID.
+Aktuelle JSON-/Replay-Gleichheit ist Bestandteil der nativen Abnahme;
+historische Legacy-Hashes werden nicht rekonstruiert.
+Reine Trace- und Programmtauschvorschauen lesen ausschließlich die
+Listenlänge in O(1). Die vollständige Herkunftsprüfung bleibt an Gewährung,
+Verbrauch und unmittelbar vor Fensteröffnung beziehungsweise Korp-Zahlung;
+sie wird nicht für jedes Angebot oder Ziel wiederholt.
+
 ## Schaden nach dem ersten tatsächlichen Tag-Erhalt
 
 Der deklarative `scoredAgenda`-Effekt `first_runner_tag_each_turn_damage`

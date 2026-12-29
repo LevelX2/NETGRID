@@ -1,3 +1,4 @@
+import { runnerTagAvoidanceRemaining } from "../../../packages/engine/src/test-fixtures/runner-tag-avoidance-fixture";
 import { expect, it } from "vitest";
 import {
   applyAction,
@@ -76,10 +77,10 @@ it("does not consume independent avoidance except on a paid-through residual", (
   const f = tagPacket(2, true);
   const deny = choose(f.state, buyThroughOption(f.state, 0));
   expect(deny.runner.tags).toBe(1);
-  expect(deny.runnerTagAvoidanceCredits).toBe(1);
+  expect(runnerTagAvoidanceRemaining(deny)).toBe(1);
   const paid = choose(f.state, buyThroughOption(f.state, 1));
   expect(paid.runner.tags).toBe(1);
-  expect(paid.runnerTagAvoidanceCredits).toBe(0);
+  expect(runnerTagAvoidanceRemaining(paid)).toBe(0);
   expect(paid.corp.credits).toBe(0);
   assertReplay(f.initial, paid);
 });

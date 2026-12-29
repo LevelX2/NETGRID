@@ -1,3 +1,4 @@
+import { grantRunnerTagAvoidanceForTest } from "../../test-fixtures/runner-tag-avoidance-fixture";
 import { afterEach, expect, it, vi } from "vitest";
 import * as registry from "../../card-implementations/registry";
 import {
@@ -104,7 +105,7 @@ it("quotes fatal damage before payout and automatic avoidance without fictitious
     ],
   });
   const avoided = structuredClone(state);
-  avoided.runnerTagAvoidanceCredits = 1;
+  grantRunnerTagAvoidanceForTest(avoided);
   const a = getLegalActions(avoided, "runner")[0]!
     .runnerTagCreditExchangeQuote!;
   expect(a.complete).toBe(true);

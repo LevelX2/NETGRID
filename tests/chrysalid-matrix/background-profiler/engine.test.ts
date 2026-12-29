@@ -1,3 +1,4 @@
+import { grantRunnerTagAvoidanceForTest, runnerTagAvoidanceRemaining } from "../../../packages/engine/src/test-fixtures/runner-tag-avoidance-fixture";
 import { expect, it } from "vitest";
 import {
   applyAction,
@@ -98,14 +99,14 @@ it("makes no action offer for face-up resources", () => {
 
 it("pays the five credits once and honors ordinary tag avoidance", () => {
   const f = profile();
-  f.state.runnerTagAvoidanceCredits = 1;
+  grantRunnerTagAvoidanceForTest(f.state);
   const s = rez(f.state, f.source);
   const add = abilities(s, f.source).find((a) =>
     a.costs.some((c) => c.credits === 5),
   )!;
   const after = apply(s, add);
   expect(after.runner.tags).toBe(1);
-  expect(after.runnerTagAvoidanceCredits).toBe(0);
+  expect(runnerTagAvoidanceRemaining(after)).toBe(0);
   expect(after.corp.credits).toBe(s.corp.credits - 5);
   assertReplay(f.state, after);
 });

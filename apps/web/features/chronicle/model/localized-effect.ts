@@ -1,3 +1,4 @@
+import { readOneShotTagAvoidance } from "./chronicle-tag-shield";
 import { assertFortVirusCounterEffectKind, delayedInstallCounterOutcomeTitle, fortVirusCounterOutcomeTitle, isFortVirusCounterEffect } from "./event-details/counters";
 import type {
   PublicGameEvent,
@@ -108,13 +109,32 @@ export function formatSemanticChronicleEffect(
   if (payOrEndRun && !paidCredits && !positiveIntegerValue(effect.amount))
     throw Error("chronicle_unpaid_subroutine_cost_missing");
   if (kind === "tag_prevention") {
+    const oneShot = readOneShotTagAvoidance(event, effect);
+    if (oneShot) {
+      const protection = publicCardTitle(oneShot.sourceDefinitionId, cardPresentationsById);
+      const cause = oneShot.kind === "one_shot_consumed" && oneShot.causeDefinitionId !== undefined
+        ? publicCardTitle(oneShot.causeDefinitionId, cardPresentationsById)
+        : undefined;
+      if (!protection || (oneShot.kind === "one_shot_consumed" &&
+          oneShot.causeDefinitionId !== undefined && !cause))
+        throw Error("chronicle_tag_avoidance_unbound");
+      const title = translate(oneShot.kind === "one_shot_granted"
+        ? "details.tagAvoidanceGranted" : "details.tagAvoidanceConsumed",
+        { source: protection, remaining: oneShot.remaining });
+      return {
+        id: `${event.eventId}:effect:${effect.effectId}`, visibility,
+        title: cause ? `${cause} · ${title}` : title, actor: "runner",
+        category: "danger", importance: "important", groupLabel: translate("group.danger"),
+        cardDefinitionId: oneShot.sourceDefinitionId, cardTitle: protection, chips: [], cardDetailLines: [],
+      };
+    }
     const next = effect.tagPrevention;
     if (!sourceDefinitionId || !knownSourceTitle || !next || !positiveIntegerValue(amount))
       throw Error("chronicle_tag_prevention_unbound");
     let title: string;
     if (next.kind === "runner_choice") {
       title = translate("details.tagPreventionOpened", { source: sourceTitle, amount });
-    } else {
+    } else if (next.kind === "corp_choice" || next.kind === "automatic") {
       const source = publicCardTitle(next.shieldDefinitionId, cardPresentationsById);
       if (!source || (next.kind === "corp_choice" && !positiveIntegerValue(next.price)))
         throw Error("chronicle_tag_shield_unbound");
@@ -122,7 +142,7 @@ export function formatSemanticChronicleEffect(
         ? translate("details.tagShieldOpened", { source, incoming: amount, price: next.price })
         : translate("details.tagShieldResolved", { source, paid: 0, passed: 0, avoided: amount });
       title = `${sourceTitle} · ${shield}`;
-    }
+    } else throw Error("chronicle_tag_prevention_unbound");
     return {
       id: `${event.eventId}:effect:${effect.effectId}`, visibility,
       title, category: "danger", importance: "important", groupLabel: translate("group.danger"),

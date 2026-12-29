@@ -194,7 +194,7 @@ export type CorpOperationResolutionHost = {
     addRunnerTagsWithPrevention: (
       legalAction: LegalAction,
       amount: number,
-      source: string,
+      sourceDefinitionId: CardDefinitionId,
     ) => void;
   };
   hiddenZone: {
@@ -721,7 +721,7 @@ export function resolveCorpUtilityOperation(
       host.damage.addRunnerTagsWithPrevention(
         legalAction,
         1,
-        "corp_operation_encounter_tag",
+        definition.id,
       );
       return;
     }

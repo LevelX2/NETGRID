@@ -1,3 +1,4 @@
+import { grantRunnerTagAvoidanceForTest } from "../../../packages/engine/src/test-fixtures/runner-tag-avoidance-fixture";
 import { afterEach, describe, it, expect, vi } from "vitest";
 import * as registry from "../../../packages/engine/src/card-implementations/registry";
 import { useAvoidanceDrawFixture } from "../repair-reactive-group/avoidance-draw-fixture";
@@ -316,7 +317,7 @@ describe("An Open Tab native first-success exchange", () => {
       offer(state, "runner", (a) => a.type === "jack_out"),
     );
     expect(state.runnerTurnRunHistory.current).toEqual([]);
-    state.runnerTagAvoidanceCredits = 1;
+    grantRunnerTagAvoidanceForTest(state);
     const before = structuredClone(state);
     // The following successful run attacks the unprotected R&D.
     state = apply(

@@ -405,7 +405,7 @@ export type {
   AccessDamageFrame,
   FirstDamageDrawFrame,
 } from "./execution-stack";
-export type { GameState, AiTurnPlanRandomDrawRecord } from "./game-state";
+export type { GameState, AiTurnPlanRandomDrawRecord, RunnerTagAvoidanceSource, RunnerTagAvoidanceGrant, RunnerTagAvoidanceState } from "./game-state";
 export {
   CORP_ROOT_REZ_CREDIT_OUTCOME_QUOTE_SCHEMA_VERSION,
   type CorpRootRezCreditOutcomeQuote,

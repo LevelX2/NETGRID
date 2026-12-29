@@ -1,3 +1,4 @@
+import { grantRunnerTagAvoidanceForTest } from "../../../packages/engine/src/test-fixtures/runner-tag-avoidance-fixture";
 import { createGameAfterSetup } from "../../../packages/engine/src/index";
 import { DEMO_DECKS, type GameState } from "../../../packages/shared/src/index";
 import {
@@ -109,7 +110,7 @@ export function tagPacket(credits: number, oneShot = false) {
   const f = sidecarFixture({ connections: false, includeUnrelated: false });
   f.state.runner.tags = 1; // Printed Datapool prerequisite; its actual two new tags are tested independently.
   f.state.corp.credits = credits;
-  if (oneShot) f.state.runnerTagAvoidanceCredits = 1;
+  if (oneShot) grantRunnerTagAvoidanceForTest(f.state);
   const state = apply(
     f.state,
     offer(

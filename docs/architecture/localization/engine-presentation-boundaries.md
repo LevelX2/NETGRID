@@ -1548,6 +1548,20 @@ Summe der tatsächlichen Neuzugänge dieser Aktion. Die Engine sammelt intern
 über mehrere Aktionen in `endTurnTagIfRunnerReceivedTagAdded`. Die Chronik
 verwendet nur die öffentlichen Einzelbelege und die Zahl der aktuellen Aktion.
 
+Die automatische Einmalvermeidung unterscheidet im selben
+`tag_prevention`-Ergebnisvertrag die Gewährung (`one_shot_granted`)
+vom wirklichen Verbrauch (`one_shot_consumed`). Beide tragen einen
+öffentlichen, nicht aus physischen oder verdeckten IDs abgeleiteten
+Grantbezug und den wirklichen Rest. Beim Verbrauch benennt
+`shieldDefinitionId` die ursprünglich gewährende Karte, die
+`sourceDefinitionId` ausschließlich die belegte öffentliche Tagursache,
+falls vorhanden. Ein offenes Angebot und ein bereits vom anderen Schild
+vermiedener Tag sind keine Einmalvermeidung. Die vorhandene Effektliste
+zeigt die tatsächlichen Schritte und getrennte Zahlungen einmal, ohne
+Rekonstruktion aus Brett, Karten-ID oder Gesamttagzahl. Neue Karten mit
+diesem Mechanikvertrag benötigen dieselbe öffentliche Quellen-/Restbindung
+und vorhandenen Übersetzungen, keine zusätzliche Darstellung.
+
 ### Quellenbindung bei Zugriffsschaden und Verhinderung
 
 Ein regelkonform veröffentlichter Zugriffseffekt bindet seine tatsächliche

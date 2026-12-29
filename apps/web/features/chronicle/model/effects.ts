@@ -1,3 +1,4 @@
+import { isOneShotTagAvoidance, readOneShotTagAvoidance } from "./chronicle-tag-shield";
 import { readRunRewind } from "./chronicle-run-rewind";
 import { assertFortVirusCounterEffectKind, isFortVirusCounterEffect } from "./event-details/counters";
 import { isPublicResolvedGameEffectId } from "@netgrid/shared";
@@ -61,7 +62,16 @@ export function formatChronicleEffectItems(
   const rawEffects = event.publicPayload.resolvedEffects;
   if (Array.isArray(rawEffects)) {
     for (const effect of rawEffects) {
-      if (!effect || !isFortVirusCounterEffect(effect)) continue;
+      if (!effect) continue;
+      if (isOneShotTagAvoidance(effect)) {
+        const receipt = readOneShotTagAvoidance(event, effect);
+        if (!receipt || !isPublicResolvedGameEffectId(effect.effectId) ||
+            rawEffects.filter(candidate => candidate?.effectId === effect.effectId).length !== 1 ||
+            rawEffects.filter(candidate => candidate?.tagPrevention?.kind === receipt.kind &&
+              "grantId" in candidate.tagPrevention && candidate.tagPrevention.grantId === receipt.grantId).length !== 1)
+          throw Error("chronicle_tag_avoidance_effect_id_invalid");
+      }
+      if (!isFortVirusCounterEffect(effect)) continue;
       assertFortVirusCounterEffectKind(effect);
       if (!isPublicResolvedGameEffectId(effect.effectId) ||
           rawEffects.filter(candidate => candidate?.effectId === effect.effectId).length !== 1)

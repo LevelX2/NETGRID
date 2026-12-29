@@ -983,11 +983,16 @@ Panel an denselben Leser. `localized-effect.ts` bildet den Eintrag,
   Alle Detailstufen zeigen die Auszahlung vor den Vermeidungen und verlinken
   den Beiwagen auch nach einer Runner-Antwort. Replay und Live-Ereignisse
   stimmen bei offenen und abgeschlossenen Entscheidungen überein.
-- **11c offen** · Bei vorher ausgespielter 328 bleibt der Verbrauch der
-  automatischen Einmalvermeidung im öffentlichen Verlauf unbelegt. Bei
-  zwei 545 fehlen so die erste Vermeidung und ihre Ursache, auch wenn
-  zuvor durch 1054 ein Tag gegen Zahlung durchgelassen wurde. Den Verbrauch
-  in `damage-core.ts` und `prevention-window.ts` gemeinsam belegen.
+- **11c.1** · Gewährung und tatsächlicher Verbrauch von 328 werden als
+  getrennte öffentliche `tag_prevention`-Belege im selben bestehenden
+  Ergebnisowner geführt. Zwei echte Gewährungen bleiben privat an die
+  physische Quelle und öffentlich an eigene undurchsichtige Grant-IDs
+  gebunden. Bei zwei 545 erscheint der tatsächliche Einmalverbrauch auch
+  nach 1054-Zahlung, getrennt von Tagursache, Schildzahlung und Auszahlung;
+  ohne durchgelassenen Tag bleibt die Gewährung erhalten. Beide nativen
+  Verbrauchswege teilen den Owner, aktuelle JSON-/Replay-Fortsetzung und
+  drei Sichten in DE/EN/FR sind geprüft. Der separate 12.9-Cuefall bleibt
+  offen; keine Altformat-/historische Hashgarantie.
 - **12.9 offen** · Beim direkten Zugwechsel mit 374 und 545 fehlt in
   `action-cues.ts` der Hinweis für die Korp. Vermeidung, Verzicht und Ton
   auch am Zugwechsel prüfen.

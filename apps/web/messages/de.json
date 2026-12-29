@@ -4281,6 +4281,8 @@
       "namedIcePosition": "{card} ({server}, ICE {position})",
       "namedIceDerez": "{subject}: {source} derezzt {targets} bis zum Zugende für {total} Credits, davon {amount} Credits für die ICE.",
       "tagShieldOpened": "{source}: Bei {incoming, plural, one {# drohendem Tag} other {# drohenden Tags}} kann die Korp pro durchgelassenem Tag {price, plural, one {# Credit} other {# Credits}} zahlen.",
+      "tagAvoidanceGranted": "{source}: Eine künftige Tagvermeidung gewährt (Vorrat: {remaining}).",
+      "tagAvoidanceConsumed": "{source}: 1 Tag automatisch vermieden (Rest: {remaining}).",
       "tagShieldResolved": "{source}: Die Korp hat {paid, plural, one {# Credit} other {# Credits}} für {passed, plural, one {# durchgelassenen Tag} other {# durchgelassene Tags}} gezahlt. {avoided, plural, one {# Tag wurde} other {# Tags wurden}} vermieden.",
       "connectionDamagePreventionPaid": "{source} wurde getappt und {target} (Ressource {position}) getrasht: {prevented} Netzwerkschaden verhindert.",
       "deckHostParked": "{source}: Der Runner hat 1 Aktion ausgegeben und {deck} verdeckt. Das Deck ist aus dem Spiel.",

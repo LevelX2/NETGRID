@@ -1,3 +1,4 @@
+import { assertRunnerTagAvoidanceStock, consumeRunnerTagAvoidance } from "./runner-tag-avoidance";
 import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
 import { recordAccessRigTrash } from "../access/rig-trash-receipt";
 import { queueRunEndAfterPrevention } from "../run/run-end-after-prevention";
@@ -608,25 +609,21 @@ export function resolveEventModificationChoice(
   if (!window || !event)
     throw new Error("Es ist kein Event-Modification-Fenster offen.");
   if (state.pendingChoice?.source === AUTOMATIC_TAG_AVOIDANCE_CHOICE) {
+    assertRunnerTagAvoidanceStock(state); // Fail closed before the native Corp payment.
+    const publicCause = eventModificationPublicContext(state, event);
     const remaining = resolveAutomaticTagAvoidanceChoice(
       state,
       event,
       legalAction,
       playerAction,
     );
-    legalAction.payload = { ...legalAction.payload, ...eventModificationPublicContext(state, event) };
+    legalAction.payload = { ...legalAction.payload, ...publicCause };
     clearEventModificationState(state);
     if (
       numberPayload(remaining, "amount") > 0 &&
-      (state.runnerTagAvoidanceCredits ?? 0) > 0
+      consumeRunnerTagAvoidance(state, legalAction, remaining)
     ) {
-      const oneShotAfter = (state.runnerTagAvoidanceCredits ?? 0) - 1;
-      state.runnerTagAvoidanceCredits = oneShotAfter;
       remaining.payload.amount = numberPayload(remaining, "amount") - 1;
-      legalAction.payload = {
-        ...legalAction.payload,
-        tagAvoidanceCreditsAfter: oneShotAfter,
-      };
     }
     if (
       numberPayload(remaining, "amount") > 0 &&
