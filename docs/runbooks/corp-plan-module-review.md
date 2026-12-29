@@ -1,7 +1,7 @@
-# Projekt Meister · Prüfauftrag für ein Corp-Planmodul
+# Ein Planmodul der Corporation prüfen
 
-Die erste Prüfung aller zehn Module ist abgeschlossen. Diese Vorlage dient
-gezielten Folgeprüfungen im [Projekt Meister](projekt-meister.md).
+Diese Anleitung dient der Prüfung eines einzelnen Moduls und
+gezielten Folgeprüfungen im [Projekt Meister](../architecture/ai/projekt-meister.md).
 Wähle das Modul und die zu klärende Entscheidung. Zeige an spielbaren
 Stellungen, welche Wege die Corporation hat, was beide Bots davon
 erfahren und was sie tatsächlich tun. Liefere einen Prüfbericht und
@@ -11,19 +11,19 @@ reproduzierbare Gegenproben. Ein Prüfauftrag umfasst keine Korrekturen.
 
 | Nr. | Modul und Einstieg | Leitfrage |
 | --- | --- | --- |
-| 1 | [`corp.score_agenda`](../../../packages/ai/src/corp/score/score-plan-module.ts) | Wann fällt eine erreichbare Wertung aus dem Angebot? |
-| 2 | [`corp.defend_servers`](../../../packages/ai/src/corp/defense/defense-plan-module.ts) | Welcher Einbau schützt welchen Ort rechtzeitig und was kostet er die Wertung? |
-| 3 | [`corp.establish_scoring_remote`](../../../packages/ai/src/corp/scoring-remote/scoring-remote-plan-module.ts) | Bleibt das richtige Fort von der Planung bis zur Nutzung erhalten? |
-| 4 | [`corp.hand_and_agenda_management`](../../../packages/ai/src/corp/hand-management/hand-management-plan-module.ts) | Welche Agenda oder Unterstützung erreicht die Wertung rechtzeitig? |
-| 5 | [`corp.ambush_and_bluff`](../../../packages/ai/src/corp/ambush/ambush-plan-module.ts) | Wann lohnt sich die Belegung eines Forts durch eine Falle? |
-| 6 | [`corp.punish_campaign`](../../../packages/ai/src/corp/punish/punish-campaign-plan-module.ts) | Welche vollständige Bestrafungsfolge lässt sich begründen? |
-| 7 | [`corp.execute_punish_sequence`](../../../packages/ai/src/corp/punish/punish-sequence-plan-module.ts) | Wird die gewählte Folge korrekt ausgeführt und bei Änderungen neu geprüft? |
-| 8 | [`corp.respond_to_virus_pressure`](../../../packages/ai/src/corp/virus-pressure/virus-pressure-plan-module.ts) | Welchen Schaden verhindert eine Bereinigung jetzt? |
-| 9 | [`corp.complete_turn`](../../../packages/ai/src/plans/turn-completion-plan-module.ts) | Wann darf und wann sollte die Corporation ihren Zug beenden? |
-| 10 | [`corp.economy`](../../../packages/ai/src/corp/economy/economy-plan-module.ts) | Was kann die Corp mit dem Nettoertrag bis zur Frist tatsächlich bezahlen? |
+| 1 | [`corp.score_agenda`](../../packages/ai/src/corp/score/score-plan-module.ts) | Wann fällt eine erreichbare Wertung aus dem Angebot? |
+| 2 | [`corp.defend_servers`](../../packages/ai/src/corp/defense/defense-plan-module.ts) | Welcher Einbau schützt welchen Ort rechtzeitig und was kostet er die Wertung? |
+| 3 | [`corp.establish_scoring_remote`](../../packages/ai/src/corp/scoring-remote/scoring-remote-plan-module.ts) | Bleibt das richtige Fort von der Planung bis zur Nutzung erhalten? |
+| 4 | [`corp.hand_and_agenda_management`](../../packages/ai/src/corp/hand-management/hand-management-plan-module.ts) | Welche Agenda oder Unterstützung erreicht die Wertung rechtzeitig? |
+| 5 | [`corp.ambush_and_bluff`](../../packages/ai/src/corp/ambush/ambush-plan-module.ts) | Wann lohnt sich die Belegung eines Forts durch eine Falle? |
+| 6 | [`corp.punish_campaign`](../../packages/ai/src/corp/punish/punish-campaign-plan-module.ts) | Welche vollständige Bestrafungsfolge lässt sich begründen? |
+| 7 | [`corp.execute_punish_sequence`](../../packages/ai/src/corp/punish/punish-sequence-plan-module.ts) | Wird die gewählte Folge korrekt ausgeführt und bei Änderungen neu geprüft? |
+| 8 | [`corp.respond_to_virus_pressure`](../../packages/ai/src/corp/virus-pressure/virus-pressure-plan-module.ts) | Welchen Schaden verhindert eine Bereinigung jetzt? |
+| 9 | [`corp.complete_turn`](../../packages/ai/src/plans/turn-completion-plan-module.ts) | Wann darf und wann sollte die Corporation ihren Zug beenden? |
+| 10 | [`corp.economy`](../../packages/ai/src/corp/economy/economy-plan-module.ts) | Was kann die Corp mit dem Nettoertrag bis zur Frist tatsächlich bezahlen? |
 
-Die [Registrierung](../../../packages/ai/src/runtime/plan-first-live-runtime.ts)
-und die [Zuständigkeiten](../../../packages/ai/src/plans/corp-turn-planning-coverage.ts)
+Die [Registrierung](../../packages/ai/src/runtime/plan-first-live-runtime.ts)
+und die [Zuständigkeiten](../../packages/ai/src/plans/corp-turn-planning-coverage.ts)
 bestimmen den Umfang. Die Nummern verknüpfen die Module mit ihren Gegenproben.
 
 ## Vorbereitung und Grenzen
@@ -34,13 +34,13 @@ bestimmen den Umfang. Die Nummern verknüpfen die Module mit ihren Gegenproben.
    Halte die Basis für die Gegenprobe fest. Bei einem Wechsel den gleichen
    Fall auf beiden Ständen einordnen, bevor du Unterschiede zuschreibst.
 2. Lies die geltenden Projekt- und Paketregeln einschließlich lokaler Vorgaben,
-   [Testregeln](../../runbooks/testing.md) und [Paketregeln für die Bots](../../../packages/ai/AGENTS.md).
-   Kläre die Rolle des Moduls mit [Planvertrag](corp-plan-contracts.md),
-   [Vorauswahl](corp-plan-decisions.md), [Zugplanung](turn-campaign-planner.md)
-   und [Prüffragen zur Strategie](projekt-meister.md#offene-entscheidungen-und-prüfkriterien).
+   [Testregeln](testing.md) und [Paketregeln für die Bots](../../packages/ai/AGENTS.md).
+   Kläre die Rolle des Moduls mit [Planvertrag](../architecture/ai/corp-plan-contracts.md),
+   [Vorauswahl](../architecture/ai/corp-plan-decisions.md), [Zugplanung](../architecture/ai/turn-campaign-planner.md)
+   und [Prüffragen zur Strategie](../architecture/ai/projekt-meister.md#offene-entscheidungen-und-prüfkriterien).
    Prüfe Aussagen am tatsächlich ausgeführten Code des Prüfstands.
-   Nutze die [Architekturprüfung](../../../agents/architecture-review-agent.md)
-   und die [Prüfung der Testqualität](../../../agents/test-quality-agent.md)
+   Nutze die [Architekturprüfung](../../agents/architecture-review-agent.md)
+   und die [Prüfung der Testqualität](../../agents/test-quality-agent.md)
    als Leitfäden.
 3. Arbeite unabhängig. Formuliere für jede Probe zuerst die erwartete Folge
    aus Regeln und sichtbaren Fakten und suche aktiv einen Gegenfall zur
@@ -90,7 +90,7 @@ Ausführer braucht keine zweite freie Strategiewahl.
   Prüfe, ob ein angeblich überlegener Weg eine relevante Möglichkeit verliert.
 - Führe für den **Oldboy Bot** und den **Maestro Bot (H)** die reguläre
   Entscheidung aus derselben Ausgangsstellung getrennt aus. Nutze die
-  [private Diagnose](corp-decision-diagnostics.md#oldboy-und-maestro-getrennt-beobachten)
+  [private Diagnose](../architecture/ai/corp-decision-diagnostics.md#oldboy-und-maestro-getrennt-beobachten)
   passend zum Bot. Kontrolliere, dass die Beobachtung die Wahl nicht ändert.
   Halte fest, wenn beide denselben gebundenen Pfad nutzen oder der freie
   Vergleich ausbleibt.
@@ -133,7 +133,7 @@ Konstellation nach und kennzeichne sie als neue Stellung.
   einschließlich Risikovergleich und erneutem Angebot über einen anderen Plan.
 - Lass eine finanzierte Wertung mit dem Schutz eines anderen Ziels konkurrieren.
   Variiere einen Credit oder Klick an der entscheidenden Grenze. Prüfe sofortige
-  Wertung, Aufschub und Spielende. Nutze [3/213](projekt-meister.md#finanzierung-und-planwechsel-in-3213)
+  Wertung, Aufschub und Spielende. Nutze [3/213](../architecture/ai/projekt-meister.md#finanzierung-und-planwechsel-in-3213)
   als Beispiel und kontrolliere das Verhalten auch ohne besondere Auszahlung.
   Sichere die gemeinsame Stellung für Nr. 2.
 
@@ -141,7 +141,7 @@ Konstellation nach und kennzeichne sie als neue Stellung.
 
 - Prüfe in der Stellung aus Nr. 1 die Gegenrichtung. Welches konkrete Risiko
   rechtfertigt den Schutz? Vergleiche dasselbe ICE an zwei Orten, darunter
-  HQ oder F&E und ein Wertungsfort. Die [Ortsprobe 3/138](projekt-meister.md#ortsprobe-3138)
+  HQ oder F&E und ein Wertungsfort. Die [Ortsprobe 3/138](../architecture/ai/projekt-meister.md#ortsprobe-3138)
   liefert einen weiteren Vergleich.
 - Variiere die verfügbaren Rez-Credits oder einen sichtbaren Eisbrecher.
   Vergleiche günstigen ausreichenden Schutz und stärkeren Schutz samt
@@ -211,7 +211,7 @@ Konstellation nach und kennzeichne sie als neue Stellung.
   Wertung, vorzeitiges Ende bei Restklicks sowie einen Fall mit offener
   Zahlung, Wahl oder Abwurfpflicht. Trenne Pflicht und freiwillige Gelegenheit.
 - Vergleiche Kartenwirkung und regulären Zugabschluss. Prüfe die
-  [Abschlussbestätigung](turn-campaign-planner.md#75-zugabschluss)
+  [Abschlussbestätigung](../architecture/ai/turn-campaign-planner.md#75-zugabschluss)
   am realen Zustand getrennt vom prognostizierten Ende. Verfolge ein
   fortbestehendes Vorhaben bis zur Wiederaufnahme nach dem Runner-Zug.
 
@@ -223,7 +223,7 @@ Konstellation nach und kennzeichne sie als neue Stellung.
   gewählte Einnahme getrennt erklären.
 - Variiere eine offene Schuld oder einen gebundenen Folgeklick. Zeige,
   welcher Betrag dem Empfänger rechtzeitig frei zur Verfügung steht.
-  Prüfe bei einem [Planwechsel](projekt-meister.md#finanzierung-nach-der-korrektur),
+  Prüfe bei einem [Planwechsel](../architecture/ai/projekt-meister.md#finanzierung-nach-der-korrektur),
   ob eine andere Abwehr den ursprünglichen Bedarf bereits deckt.
 
 ## B · Codequalität und Aufwand prüfen
@@ -236,7 +236,7 @@ Konstellation nach und kennzeichne sie als neue Stellung.
   Nutzer und zuständige Schicht. Stimmen Sicht, Zeitpunkt, Kosten und
   Zeithorizont wirklich überein? Zeige, welcher Zweig entfiele oder warum
   die Trennung sinnvoll bleibt. Die Dateilänge allein begründet keinen Umbau.
-- Prüfe [First Blood](projekt-meister.md#prüfaufträge-zu-first-blood)
+- Prüfe [First Blood](../architecture/ai/projekt-meister.md#prüfaufträge-zu-first-blood)
   für Deckbestand und Rollen. Aktuelle Verfügbarkeit, Fristen und Einsatz
   folgen aus der Spielsituation. Die Engine liefert Regeln und legale
   Möglichkeiten. Gemeinsame Auskünfte sollen keine strategische Wahl

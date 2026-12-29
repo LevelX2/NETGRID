@@ -58,7 +58,7 @@ trennt Angebot, ersten Ausschluss, Vorschau, Wahl und Vollzug.
 
 ### Modulprüfung und Reviewauftrag
 
-Die [Modulprüfung](meister-modulpruefung.md) führte zu Korrekturen und
+Die [Modulprüfung](../../runbooks/corp-plan-module-review.md) führte zu Korrekturen und
 gemeinsamen Berechnungen für HQ-Schutz und Finanzierung. Eine gemeinsame
 Auskunft braucht dieselbe Sicht, Frist und Kostenbasis. Die Abwägung
 bleibt beim zuständigen Plan.
@@ -267,7 +267,7 @@ brauchen nach dem Abgleich mit Meister 2 keine eigene Fortschreibung.
 
 | Unterlage | Zweck und Aufbewahrung |
 | --- | --- |
-| [Modulprüfung](meister-modulpruefung.md) | Wiederverwendbare Prüffragen, Zuständigkeiten und Gegenfälle aller zehn Module. Bei Änderungen der Modulgrenzen anpassen. |
+| [Modulprüfung](../../runbooks/corp-plan-module-review.md) | Wiederverwendbare Prüffragen, Zuständigkeiten und Gegenfälle aller zehn Module. Bei Änderungen der Modulgrenzen anpassen. |
 | [Corp-Planvertrag](corp-plan-contracts.md), [Zugplanung](turn-campaign-planner.md) und [Diagnose](corp-decision-diagnostics.md) | Maßgebliche Regeln für Angebot, Bindung, Neuplanung und Entscheidungsbericht. |
 | [Strategiefälle](corp-strategy-analysis.md) und [lineare Bewertung](corp-linear-evaluation.md) | Die Planverträge und die Diagnose verwenden die Vergleichsfälle, Ausschlussregeln und Formeln. |
 | [Lernverfahren](corp-learning-plan.md) und [Modellversuche](learned-evaluation.md) | Messkriterien und Referenzversuche für die G2- und Trainingsanleitungen. |

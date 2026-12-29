@@ -3,6 +3,7 @@
 Wiederholbare lokale Betriebs-, Diagnose-, Wartungs- und Arbeitsabläufe.
 
 - [Tests auswählen und ausführen](testing.md)
+- [Ein Planmodul der Corporation prüfen](corp-plan-module-review.md) – Gegenproben mit Oldboy Bot und Maestro Bot.
 - [Deck-Editor in Firefox prüfen](deck-editor-local-check.md) – persönliche Decks, Standarddecks und Sealed in Liste und Tisch.
 - [Maintenance-Control-Plane betreiben](maintenance-control-plane.md)
 - [Account-Alpha betreiben](account-alpha-operations.md)
