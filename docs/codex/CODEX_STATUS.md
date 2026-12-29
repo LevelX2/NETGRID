@@ -107,10 +107,13 @@ cannot establish a win-rate advantage for H.
 
 [Proper Engine](../architecture/engine/proper-engine.md) tracks the Rules
 Engine review, evidence and optimization plan. RGE-U01 and all twelve
-high-severity fixes from RGE-01 are on local `main` and have passed
-targeted checks. Before formal acceptance in the Space, reconcile the
-28 changed and two added paths with the 100 reviewed paths and assess
-the remaining questions in the project document.
+RGE-01 corrections are on local `main`. Eleven delivered P3 reviews cover
+687 of 1,637 original paths. All nine additional HIGH findings from RGE-02
+through RGE-10 were reproduced, fixed and checked locally in `22e2f10f2f`.
+RGE-11 has no new HIGH or MEDIUM findings. RGE-12 is active. Reconcile
+changed and new paths before Space acceptance. Next examine the public
+click receipt during payment support, retired forts and imported action
+grants.
 
 ### Better Tests
 

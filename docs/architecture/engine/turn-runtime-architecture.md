@@ -52,6 +52,16 @@ Fehlt ein zwingendes ICE, gibt es auch bei freier Hostkapazität kein
 Angebot. Die Auswahl wird vor der Aktionskennung gebunden und bleibt
 bei einer Zahlungsvariante und bei vorherigem Programmtrash erhalten.
 
+Die [gemeinsame Zielauswahl](../../../packages/engine/src/game/install/runner-program-install-targets.ts)
+unterscheidet eine Installation ohne Ziel von einer Pflichtwahl ohne
+legales Ziel. Bei der privaten Stack-Suche folgt die Zielwahl auf eine
+eventuelle Speicherfreigabe. Die Bindung enthält die physische
+Programmkarte. Bei verzögerter Installation wird das Ziel zusammen mit
+dem Host gewählt und über die Speicherfreigabe hinweg gehalten. Das
+letzte Entfernen eines Shell-Counters erfordert ein zulässiges Ziel.
+Bei der Auflösung prüft die Engine die Instanz und ihre Installation
+erneut. Die Spielersicht erhält für verdecktes ICE nur Fort und Position.
+
 Ein Daemon darf bei der Installation in einem anderen Daemon liegen und
 selbst Programme aufnehmen. Das gilt auch für zwei Exemplare von Afrit.
 Jeder Host zählt nur die MU seiner direkten Gäste. Für die Stärke eines

@@ -15,23 +15,100 @@ Regelschritte sollen dieselbe Funktion verwenden. Verschiedene
 Kartenregeln bleiben unterscheidbar. Die [aktuellen Architekturverträge](README.md)
 führen die technischen Einzelheiten.
 
-**Stand vom 29.12.2026.** Der P2-Auftrag
+**Stand vom 29.12.2026, 16:15 MEZ.** Der P2-Auftrag
 [RGE-U01](https://chatgpt.com/space/page_d2debf3f78148191a20d76ecb617e92e)
 ist lokal abgenommen und in `main` enthalten. Von den 22 P3-Fachpaketen
-ist eines geliefert. Der Gesamtabgleich folgt nach den Fachprüfungen.
+sind elf geliefert. Der Gesamtabgleich folgt nach den Fachprüfungen.
 
 - [RGE-01](https://chatgpt.com/space/page_4614352b73c08191acb5fb6269c6b395)
   ist **geliefert**. Der lokale Abgleich der sieben Etappen mit dem
   Git-Bestand auf `cc7ddd1179` ergibt 100 eindeutige Einträge für 100
   zugewiesene Pfade. Für die letzten 46 stimmen auch die einzeln angegebenen
   Git-Objektkennungen. Die fachliche Abnahme im Space ist noch offen.
-- RGE-02 bis RGE-22 stehen laut Auftragsliste bereit.
+- RGE-02 bis RGE-10 sind geliefert und [gemeinsam ausgewertet](#auswertung-rge-02-bis-rge-10).
+- [RGE-11](https://chatgpt.com/space/page_897c5f7a90f88191b85440dff60a193f)
+  ist geliefert. Alle 58 Pfade und Git-Objektkennungen stimmen mit
+  `cc7ddd1179` überein. Die statische Prüfung der verdeckten Zonen und
+  Zieheffekte ergab keine neuen HIGH- oder MEDIUM-Befunde. Damit liegen
+  Einzelbelege für **687 von 1.637** ursprünglichen Pfaden vor.
+- [RGE-12](https://chatgpt.com/space/page_044eff20dd608191b04443ce29cadb65)
+  ist aktiv und umfasst 97 Pfade zu Korp, Agenden und Ausspielen.
+  RGE-13 bis RGE-22 folgen in der P3-Reihe.
   [RGE-23](https://chatgpt.com/space/page_d50ee2d5a9188191a214b6bb874e7bdc)
   gleicht die Fachpakete nach deren Rückgabe ab.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
   Priorität und Abnahme bleiben getrennt.
+
+## Auswertung RGE-02 bis RGE-10
+
+Die neun Rückgaben belegen 529 weitere eindeutige Pfade auf `cc7ddd1179`.
+Zusammen mit RGE-01 sind das **629 von 1.637**. Dot meldete neun weitere
+HIGH-Befunde aus der statischen Prüfung. Für die lokale Entscheidung zählt
+eine ausführbare Gegenprobe auf dem aktuellen Code. Geprüfte Pfade,
+bestätigte Spielfehler und die Abnahme im Space getrennt zählen.
+
+| Fachpaket | Pfade | Ergebnis und weitere Prüfung |
+| --- | ---: | --- |
+| [RGE-02 · Aktionsausführung und Angebote](https://chatgpt.com/space/page_6cdb73bec55881918c3e247c69b3874b) | 43 | S3-A schützt den verdeckten Trash bei Insider Negotiations. S4-A prüft Installationsziele nach privater Suche. Interne Fehlermeldungen an der Ausgabegrenze prüfen, ein öffentliches Datenleck ist bisher unbelegt. |
+| [RGE-03 · Spielersichten](https://chatgpt.com/space/page_88a0c41e55ac8191a8c7f22a674b41d6) | 32 | Kein neuer HIGH. Sichtbare Zielpositionen mit vertauschten verdeckten Karten vergleichen und private Auswahlwerte auf die berechtigte Seite begrenzen. |
+| [RGE-04 · Öffentliche Ereignisse](https://chatgpt.com/space/page_c4332d239c048191adf1d297ee955702) | 48 | S1-A prüft, ob die Chronik schon beim Öffnen einer Zahlungshilfe einen Klick meldet und ihn beim Installieren erneut ausweist. Beide Ereignisse mit der tatsächlichen Zahlung vergleichen. |
+| [RGE-05 · Zufall und Replay](https://chatgpt.com/space/page_a4e98c0a8830819191bc3525c6f670c7) | 20 | Bei S1-A klären, welche Änderungen an einem Angebot eine neue Bewertung des Zugplans erfordern. Gleichwertige Kopien müssen gültig bleiben. Keine Fehlentscheidung belegt. |
+| [RGE-06 · Zustandsprüfung und Lebenszyklus](https://chatgpt.com/space/page_806b1f59acfc819181f9340f28134034) | 81 | Bei S1-A importierte Zusatzaktionsfolgen mit unpassender Kostenbindung zurückweisen. Bei S2-A prüfen, ob Pox- und Fait-Markierungen beim Auflösen und Wiederverwenden eines Forts fortbestehen. |
+| [RGE-07 · Fähigkeiten und Bindungen](https://chatgpt.com/space/page_205dc410eee0819183a9f3a91bc7b7cf) | 64 | Kein neuer HIGH oder MEDIUM. Valu-Pak (5/1) und Beta-of-the-Month Club (3/0) haben bewusst verschiedene Profile. Die Vermutung einer Verwechslung hat sich nicht bestätigt. |
+| [RGE-08 · Effekte und Werte](https://chatgpt.com/space/page_ba648c3ec8f88191ace4890903e6f50a) | 110 | S1-A betrifft dieselbe Zielregel wie RGE-02 S4-A. S3A-A betrifft den effektiven ICE-Typ, S4A-A die freie Zählerzahl und S4B-A die erste Schadensreaktion. Danach vorläufige Gutschriften von Abrechnungen trennen und die Mindesthandreserve bei optionalen Reaktionen prüfen. |
+| [RGE-09 · Zahlungen](https://chatgpt.com/space/page_8965ce30f544819196a3ecad86f2f214) | 64 | S1-A betrifft variable Rez-Alternativen, S4B-A die Reihenfolge der Geldquellen. Für S4A-A erst klären, wie Verlust und Rückgabe zeitlich beschränkter Korp-Credits zusammenwirken. |
+| [RGE-10 · Installation und Kartenabgang](https://chatgpt.com/space/page_8de0a94c76ec819181cc14fdaf95e9c6) | 67 | S4A-A prüft Prävention vor der Verbuchung von Bad Publicity aus WNS License. Agendaerwerb und Siegsperre getrennt belegen. |
+
+### Lokal bestätigte Regelabweichungen
+
+Alle neun Fehler ließen sich auf `4644402f61` nachstellen. `22e2f10f2f`
+korrigiert sie im Arbeitsbranch. Die beiden Installationswege teilen sich
+eine Korrektur. Zusammen mit RGE-01 sind damit 21 HIGH-Befunde bestätigt
+und behoben. Die formale Abnahme der Dot-Berichte bleibt offen.
+
+| Befund | Korrektur und Gegenprobe |
+| --- | --- |
+| RGE-02 S3-A | [Insider Negotiations](../../../packages/engine/src/mechanics/rip-insider-negotiations.native.test.ts) lässt den Runner die Karte trashen. Verbietet Infinity Jest den Abgang, kann die Korp nur ablehnen. Bei leerem R&D darf sie annehmen. Die Prüfung vor dem Punktetransfer verhindert Teilbuchungen. |
+| RGE-02 S4-A und RGE-08 S1-A | [Recombinant Source Code und The Shell Traders](../../../packages/engine/src/index-tests/originalset/runner-events-hardware-programs-resources.test.ts) binden dieselben Pflichtziele wie die reguläre Installation. Die private Suche gibt bei fehlendem ICE beide reservierten Credits zurück. Der letzte Shell-Counter bleibt bis zur gültigen Wahl liegen. Bei Speicherfreigabe bleibt das gewählte ICE erhalten. |
+| RGE-08 S3A-A | [Arasaka License](../../../packages/engine/src/game/install/rip-arasaka-license.native.test.ts) prüft den für Stärke wirksamen ICE-Typ nach Würfelwurf oder Umwandlung. Nur die Grundstärke entfällt. Hecate würfelt erst bei der Begegnung. |
+| RGE-08 S4A-A | [Raymond Ellison](../../../packages/engine/src/index-tests/proteus/corp-asset-upgrade-utility.test.ts) erlaubt null, einzelne oder alle Entwicklungsmarker im Quellenfort. Die Korp trasht die Quelle einmal bei der Aktivierung. Nur tatsächlich entfernte Marker erzeugen je drei Run-Credits. Nach dem Run verfällt der Rest. |
+| RGE-08 S4B-A | [Through the Sparks](../../../tests/maintenance-window/through-the-sparks/engine.test.ts) wartet nach dem bezahlten Schaden auf die letzte Reaktion der All-Night Pharmacy. Nach Ziehen oder Verzicht beginnt der Run auf das gewählte Ziel genau einmal. Die Engine lost den Schaden nur einmal aus. Bei Flatline endet die Folge. |
+| RGE-09 S1-A | [Forged Activation Orders](../../../packages/engine/src/index-tests/mechanics/maintenance-window-rez-reserves.test.ts) bietet die finanzierbaren Varianten von Galatea auch mit automatischen und wählbaren Rez-Reserven an. Eine offene Zahlung liefert die gebundenen Zahlungsdaten. Vollständige reine Poolzahlungen behalten ihre Ergebnisvorschau. |
+| RGE-09 S4B-A | [Zahlungshilfen](../../../packages/engine/src/game/payment/runner-payment-support.test.ts) berücksichtigen, dass ein positiver Nettoerlös weitere Quellen freischaltet. Die Reihenfolge der Instanzkennungen entscheidet nicht mehr über die Finanzierbarkeit. Jede Quelle zählt einmal, der Spieler entscheidet über die tatsächliche Nutzung. |
+| RGE-10 S4A-A | [WNS License](../../../packages/engine/src/mechanics/rip-wns-license.native.test.ts) nutzt beim Erwerb der Agenda die gemeinsame Prävention für vom Runner verursachte Bad Publicity. Bei Prävention bleibt die Agenda erworben, bei Verzicht erhält die Korp genau einen Punkt schlechte Publicity. Die Sperre des Agenda-Siegs gilt in beiden Fällen. |
+
+Alle 123 gezielt ausgeführten Tests waren erfolgreich. Die betroffenen
+TypeScript-Dateien und Abhängigkeiten, die Engine-Struktur, die
+Auswahlquellen und die Sprachkataloge bestanden die Prüfungen.
+Die [Prüfung der Menüs und Chronik](../../../apps/web/features/chronicle/continued-card-choices.test.tsx)
+belegt die sichtbaren Ziele und Ergebnisse für beide Seiten in DE, EN und
+FR.
+
+Die [Korp-KI](../../../packages/ai/src/corp/defense/rez-or-trash-choice.ts)
+erwartet für jede variable Rez-Variante eine vollständige
+`forcedIceRezQuote`. Bei offenen Reservezahlungen liefert die Engine
+`forcedIceRezPayment`. Die Planung für diese Kombination ist gesondert
+zu prüfen. Für weitere Sonderinstallationen prüfen, ob sie den gemeinsamen
+Zielvertrag bereits nutzen. Dazu gehören die freie Installation nach
+offenem Vorzeigen und temporäre Programme aus Stack oder Heap.
+
+### Reihenfolge der nächsten Prüfungen
+
+Die sieben MEDIUM-Hinweise aus RGE-02 bis RGE-10 einschließlich der
+bedingten Fälle sind noch offen. Für die Abnahme gilt folgende Reihenfolge.
+
+1. RGE-04 S1-A mit Chiba und Cascade vom Öffnen der Zahlungshilfe bis
+   zur Installation verfolgen. Den öffentlichen Klickbeleg und den
+   tatsächlichen Verbrauch über beide Ereignisse getrennt zählen.
+2. RGE-06 S2-A mit Entfernung und Wiederverwendung des Forts nachstellen.
+   Bei S1-A reguläre und gezielt beschädigte importierte Folgen vergleichen.
+3. RGE-08 S2B-A an einer offenen Zuteilung prüfen. Bei RGE-05 S1-A,
+   RGE-08 S2C-A und RGE-09 S4A-A zuerst die garantierte Aussage des
+   jeweiligen Angebots klären. Keine Änderung allein aufgrund einer Prognose.
+4. Vor der Abnahme geänderte und neue Pfade mit den Rückgaben abgleichen.
+   Laufzeitideen erst nach einer Vergleichsmessung am selben Zustand umsetzen.
 
 ## Ergebnisse und nächste Schritte aus RGE-01
 
@@ -285,18 +362,22 @@ nachgewiesen.
 Die Dateilisten aus RGE-01 bis RGE-22 enthalten alle **1.637 Pfade** des
 [Ausgangsstands cc7ddd1179](https://github.com/LevelX2/NETGRID/commit/cc7ddd1179dfc29a16dd80fe636469c03d26a5cb)
 genau einmal. Die ursprüngliche Bestandsaufnahme und die Laufzeitmessungen
-beziehen sich auf diese Version. Der Abgleich mit `610f346ba3` ergibt
-1.514 unveränderte und 123 geänderte Dateien in allen 22 Fachpaketen.
-Zu RGE-01 gehören 28 der geänderten Pfade.
+beziehen sich auf diese Version. Der Abgleich mit `22e2f10f2f` ergibt
+1.496 unveränderte und 141 geänderte Dateien in allen 22 Fachpaketen.
+Von den 687 gelieferten Pfaden haben sich 86 geändert, davon 28 in RGE-01
+und zehn in RGE-11.
 Für den nächsten Abgleich
 `git diff --name-status cc7ddd1179 HEAD -- packages/engine/src packages/engine/vitest.config.ts`
 verwenden und die Änderungen gegen die Dateiliste jedes Auftrags prüfen.
 
-Die 14 hinzugekommenen Pfade sind in der ursprünglichen Auftragsliste
+Die 17 hinzugekommenen Pfade sind in der ursprünglichen Auftragsliste
 nicht enthalten. Für die lokale Nachprüfung gilt folgende Zuordnung.
 
 | Fachpaket | Neuer Pfad | Entscheidende Gegenprobe |
 | --- | --- | --- |
+| RGE-02 | [Abrechnung der Entwicklungsmarker](../../../packages/engine/src/game/choices/advancement-run-credits.ts) | Nach der Wahl Quelle, Run, aktuelle Zähler und Fort erneut prüfen. Eine veraltete Auswahl darf keine Credits erzeugen. |
+| RGE-08 | [Angebot der Entwicklungsmarker](../../../packages/engine/src/ability-engine/advancement-run-credits.ts) | Mehrere Karten desselben Forts, mehrere Marker auf einer Karte und Verzicht getrennt anbieten. |
+| RGE-10 | [Installationsziele](../../../packages/engine/src/game/install/runner-program-install-targets.ts) | Fehlendes Pflichtziel, regulär ziellose Installation und gebundene Auswahl mit zwei verdeckten Positionen unterscheiden. |
 | [RGE-16](https://chatgpt.com/space/page_0909730e95348191b57a62eb8ac7f8f9) | [Tagvermeidung](../../../packages/engine/src/game/damage/runner-tag-avoidance.ts) | Zwei verschiedene Quellen gewähren je einen Schutz. Der erste Tag verbraucht genau den ältesten Schutz. Quelle, verbleibende Anzahl und öffentlich sichtbarer Auslöser müssen auch nach einer Unterbrechung stimmen. |
 | [RGE-20](https://chatgpt.com/space/page_096b4f3b1df88191b281d3a275e5aecd) | [Testaufbau für Tagvermeidung](../../../packages/engine/src/test-fixtures/runner-tag-avoidance-fixture.ts) | Die künstlich in den Heap gelegte Quelle mit einer regulär gespielten Karte vergleichen. Der Aufbau darf eine fehlende Bindung an Instanz, Fähigkeit oder Effekt nicht verdecken. |
 | [RGE-21](https://chatgpt.com/space/page_96f3823d917081918643742d383014b0) | [Regression für gebundene Programminstallationen](../../../packages/engine/src/index-tests/mechanics/restricted-program-sequence-repair.test.ts) | Valu-Pak und Club mit und ohne freie Klicks vergleichen. Eine zuvor gültige Reparatur muss während der Folge scheitern, der Stopp muss ausführbar bleiben. |
@@ -399,7 +480,7 @@ Regelentscheidungen und Zustandsänderungen.
 | Reihenfolge | Beleg und Risiko | Vorschlag und Abnahme |
 | --- | --- | --- |
 | Wiederverwendung · mittel | [RGE-09](https://chatgpt.com/space/page_8965ce30f544819196a3ecad86f2f214) umfasst die verfügbare Punktzahl für Rez-Kosten. Zwei Berechnungen prüfen die Eingaben unterschiedlich streng. Ein Fehlbetrag im regulären Spiel ist bisher unbelegt. | Die Restpunkte je Agenda gemeinsam berechnen. Die nachfolgenden Gegenproben klären, welche Unterschiede erhalten bleiben müssen. |
-| Bei weiterer Nutzung · mittel | [Strategic Planning Group](../../../packages/engine/src/game/choices/strategic-planning-group-draw-choice.ts) teilt bereits die Ermittlung der Quelle für Vorschau und Ziehen. Prompt, Choice und Ergebnisfelder nennen die Karte. [Crash Everett](../../../packages/engine/src/game/engine-runtime-internal/lifecycle-runtime.ts) hat andere Zielzonen und Auswahlmöglichkeiten. | Zunächst nur die Bindung an tatsächlich gezogene Karten und die einmalige Rückkehr vergleichen. Korp legt eine Karte unter F&E, Runner legt zurück oder trasht. Eine gemeinsame Transaktion lohnt sich nur bei nachweislich gleichen Schritten. Leerzug, Mehrfachzug, Abbruch und beide Sichten prüfen. |
+| Bei weiterer Nutzung · mittel | [Strategic Planning Group](../../../packages/engine/src/game/choices/strategic-planning-group-draw-choice.ts) teilt bereits die Ermittlung der Quelle für Vorschau und Ziehen. Prompt, Choice und Ergebnisfelder nennen die Karte. [Crash Everett](../../../packages/engine/src/game/engine-runtime-internal/lifecycle-runtime.ts) hat andere Zielzonen und Auswahlmöglichkeiten. | RGE-11 belegt als gemeinsamen Schritt bei positiver Ziehzahl eine zusätzliche Karte und eine Pflichtwahl aus den tatsächlich gezogenen Karten. Erst bei weiterer Nutzung diese Bindung und den einmaligen Abschluss teilen. Die Korp legt unter F&E, der Runner legt zurück oder trasht. Zielzone, Sicht, Reaktionen und Spielende bleiben getrennt. Leeres Deck, kurze und mehrfache Ziehvorgänge sowie doppelt gewählte Instanzen prüfen. |
 | Bewusst speziell lassen | [Murphy](../../../packages/engine/src/mechanics/murphy-program-markers.ts) reagiert auf bezahlte Programmfähigkeiten und würfelt pro Marker. [Trode Set](../../../packages/engine/src/game/run/trode-set.ts) erkennt die Quelle schon am mechanischen Merkmal. | Kartennamen im Dateinamen sind allein kein Mangel. Gemeinsame Zählermutation, Zufallsnachweis und Verhinderung nutzen. Eigene Auslöser und abweichende Subroutinenregeln erhalten. |
 
 ### Nächster Vergleich für RGE-09

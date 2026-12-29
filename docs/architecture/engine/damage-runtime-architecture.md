@@ -269,6 +269,15 @@ Runbeginn, einschließlich der Quelle und tatsächlichen Schadensfolge.
 
 ## Geordnete On-Play-Effekte
 
+Schaden als zusätzliche Ausspielkosten liegt vor dem ersten Effekt.
+Öffnet der bezahlte Schaden eine Belohnung, wartet derselbe Eintrag
+`on_play_damage` mit `damageEffectIndex: -1`, `nextEffectIndex: 0` und
+`step: "continue_effects"`. Der Rückweg prüft die bezahlte Fähigkeit
+und das Schadenspaket. Er führt die gebundene Aktion vom ersten Effekt
+an aus. Die Kosten, der Schaden und die Schadensziehung bleiben im
+ursprünglichen Ereignis. [Through the Sparks](../../../tests/maintenance-window/through-the-sparks/engine.test.ts)
+prüft HQ und R&D mit Ziehen, Verzicht und Spielende.
+
 Ein verhinderbarer Schadenseffekt unterbricht die deklarative Folge beim
 Ausspielen. Die [Auflösung nach einem möglichen Ersatz](../../../packages/engine/src/game/damage/after-replacement.ts)
 prüft auch bei einem Verzicht die reguläre Prävention, danach PDCA. Solange
