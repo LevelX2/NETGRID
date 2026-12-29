@@ -1754,101 +1754,14 @@ describe("deriveOpponentActionCues", () => {
     expect(actionSoundForActionType("end_turn", "public")).toBeUndefined();
   });
 
-  it("derives one side-specific turn-start cue only for live side changes", () => {
-    const previous = {
-      matchId: "match_1",
-      stateVersion: 8,
-      activeSide: "corp" as const,
-      phase: "corp_action_phase" as const,
-    };
-
-    expect(
-      turnStartAudioCue(
-        {
-          matchId: "match_1",
-          stateVersion: 9,
-          activeSide: "runner",
-          phase: "runner_action_phase",
-        },
-        previous,
-      ),
-    ).toEqual({
-      key: "match_1:9:runner",
-      side: "runner",
-      sound: "runner_turn",
-    });
-
-    expect(
-      turnStartAudioCue(
-        {
-          matchId: "match_1",
-          stateVersion: 9,
-          activeSide: "corp",
-          phase: "corp_draw_phase",
-        },
-        { ...previous, phase: "setup" },
-      ),
-    ).toEqual({ key: "match_1:9:corp", side: "corp", sound: "corp_turn" });
-
-    expect(
-      turnStartAudioCue(
-        {
-          matchId: "match_1",
-          stateVersion: 10,
-          activeSide: "corp",
-          phase: "corp_action_phase",
-        },
-        {
-          matchId: "match_1",
-          stateVersion: 9,
-          activeSide: "corp",
-          phase: "corp_draw_phase",
-        },
-      ),
-    ).toBeNull();
-
-    expect(
-      turnStartAudioCue(
-        {
-          matchId: "match_1",
-          stateVersion: 10,
-          activeSide: "runner",
-          phase: "runner_action_phase",
-        },
-        { ...previous, activeSide: "runner", phase: "runner_action_phase" },
-      ),
-    ).toBeNull();
-
-    expect(
-      turnStartAudioCue(
-        {
-          matchId: "match_2",
-          stateVersion: 1,
-          activeSide: "corp",
-          phase: "corp_action_phase",
-        },
-        previous,
-      ),
-    ).toBeNull();
-  });
-
-  it("does not cue non-action setup transitions as turn starts", () => {
-    expect(
-      turnStartAudioCue(
-        {
-          matchId: "match_1",
-          stateVersion: 3,
-          activeSide: "runner",
-          phase: "setup",
-        },
-        {
-          matchId: "match_1",
-          stateVersion: 2,
-          activeSide: "corp",
-          phase: "setup",
-        },
-      ),
-    ).toBeNull();
+  it("sounds a handover only on its public receipt, including the last setup choice", () => {
+    expect(turnStartAudioCue({ setupStep: "mulligan", setupStatus: "mulligan_corp" })).toBeUndefined();
+    expect(turnStartAudioCue({ setupStep: "mulligan", setupStatus: "complete" })).toBe("corp_turn");
+    expect(turnStartAudioCue({ actionType: "end_turn", actor: "corp" })).toBeUndefined();
+    expect(turnStartAudioCue({ actionType: "resolve_choice", nextTurnSide: "runner" })).toBe("runner_turn");
+    expect(turnStartAudioCue({ actionType: "end_turn", nextTurnSide: "corp" })).toBe("corp_turn");
+    expect(turnStartAudioCue({ actionType: "mandatory_draw", actor: "corp" })).toBeUndefined();
+    expect(turnStartAudioCue({ actionType: "start_run", actor: "runner" })).toBeUndefined();
   });
 
   it("keeps opponent actions informational when local play can continue", () => {

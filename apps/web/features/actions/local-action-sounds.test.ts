@@ -4,10 +4,35 @@ import type {
   PublicResolvedGameEffect,
 } from "@netgrid/shared";
 
-import { publicEventsAfter, resourceEffectSounds } from "./local-action-sounds";
+import { confirmedEventSounds, publicEventsAfter, resourceEffectSounds } from "./local-action-sounds";
 import { actionSoundForActionType } from "../../app/action-cues";
 
 describe("confirmed resource effect sounds", () => {
+  it("keeps the first payout before the handover and the opening draw after it", () => {
+    const change = event("end_turn", [
+      effect("gain_credits", 2),
+      { ...effect("gain_credits", 1), atTurnStart: true },
+      { ...effect("draw_cards", 2), atTurnStart: true },
+      { ...effect("lose_credits", 1), atTurnStart: true, visibility: "private_to_side" },
+    ]);
+    change.publicPayload.nextTurnSide = "runner";
+    expect(confirmedEventSounds(change, undefined).map(cue => [cue.sound, cue.soundCount])).toEqual([
+      ["credit", 1], ["runner_turn", 1], ["draw", 2],
+    ]);
+  });
+
+  it("keeps opening damage after the turn cue unless the hit is fatal", () => {
+    const change = event("end_turn", [
+      { ...effect("damage", 1), damageType: "net", atTurnStart: true },
+    ]);
+    change.publicPayload.nextTurnSide = "runner";
+    expect(confirmedEventSounds(change, undefined).map(cue => cue.sound)).toEqual([
+      "runner_turn", "damage_net",
+    ]);
+    change.publicPayload.flatline = true;
+    expect(confirmedEventSounds(change, undefined)).toEqual([{ sound: "flatline", soundCount: 1 }]);
+  });
+
   it("counts a settled allocation once while the next one is opening", () => {
     const split = event("resolve_choice", [effect("gain_credits", 2)]);
     split.publicPayload.creditGainReplacement = {

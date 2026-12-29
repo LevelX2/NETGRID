@@ -55,6 +55,7 @@ export const PREMIUM_AUDIO_CUE_KEYS = [
   "flatline",
   "game-won",
   "game-lost",
+  "game-draw",
   ...(Object.keys(ACTION_CLIPS) as ActionClip[]),
 ] as const;
 
@@ -119,8 +120,8 @@ const ROOT = "/audio/netgrid";
 export const PREMIUM_AUDIO_MANIFEST = {
   "match-start": {
     files: [`${ROOT}/match/match-start.wav`],
-    gain: 0.55,
-    cooldownMs: 3200,
+    gain: 1,
+    cooldownMs: 2200,
     preload: true,
     category: "match",
   },
@@ -210,15 +211,22 @@ export const PREMIUM_AUDIO_MANIFEST = {
   },
   "game-won": {
     files: [`${ROOT}/results/game-won-fanfare.wav`],
-    gain: 0.76,
-    cooldownMs: 3800,
+    gain: 1,
+    cooldownMs: 3600,
     preload: true,
     category: "result",
   },
   "game-lost": {
     files: [`${ROOT}/results/game-lost.wav`],
-    gain: 0.76,
-    cooldownMs: 1700,
+    gain: 1,
+    cooldownMs: 2500,
+    preload: true,
+    category: "result",
+  },
+  "game-draw": {
+    files: [`${ROOT}/results/game-draw.wav`],
+    gain: 1,
+    cooldownMs: 1250,
     preload: true,
     category: "result",
   },

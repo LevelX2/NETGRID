@@ -32,6 +32,7 @@ export function audioGroup(key: string): AudioGroup {
     case "match_start":
     case "game_won":
     case "game_lost":
+    case "game_draw":
     case "game_end":
     case "corp_turn":
     case "runner_turn":

@@ -2,9 +2,9 @@
 
 Stand 29.12.2026
 
-NETGRID spielt über Web Audio 37 Spielsignale aus 44 lokalen WAV-Dateien ab.
-Der Beitrittsruf, kurze Auswahlbestätigungen und der Gleichstand entstehen
-direkt im Browser. Die Zuordnung gilt für beide Spielseiten. Audio verändert
+NETGRID spielt über Web Audio 38 Spielsignale aus 45 lokalen WAV-Dateien ab.
+Der Beitrittsruf und kurze Auswahlbestätigungen entstehen direkt im
+Browser. Die Zuordnung gilt für beide Spielseiten. Audio verändert
 weder Spielzustand noch Replay.
 
 ## Aktionen und Folgen
@@ -13,7 +13,8 @@ weder Spielzustand noch Replay.
 | --- | --- | --- |
 | Menü und Arbeitsbereiche | `beyond-the-firewall.ogg` | 48 Sekunden in Schleife nach der ersten Eingabe. Bei sichtbarem Spielbrett, Startlogo, Audio-Labor und ausgeblendetem Tab bleibt die Musik stumm. |
 | Beitritt | `playLobbyJoined` | Zwei aufsteigende Tonpaare beim Wechsel vom Warten zur Startbereitschaft oder zum Countdown. |
-| Spielbeginn, Zugbeginn | `match-start`, `corp-turn`, `runner-turn` | Der Wechsel in die Zugphase bestimmt das Motiv. `end_turn` hat keinen zusätzlichen Klick. |
+| Spielbeginn | `match-start` | Vier Töne über dem Anfang von „Beyond the Firewall“ begleiten das Startlogo. Der Akkord setzt nach 600 ms ein. |
+| Zugbeginn | `corp-turn`, `runner-turn` | Die Korp erhält einen fallenden Doppelton mit gedämpftem Anschlag, der Runner einen aufsteigenden mit heller Glasresonanz. |
 | Ziehen, Pflichtziehen | `draw` | Drei abwechselnde Papiergeräusche. Bis zu fünf Impulse im Abstand von 84 ms, mit abnehmendem Pegel. |
 | Credits nehmen | `credit` | Zwei abwechselnde Münzklänge. Ein Einsatz je bestätigtem Gewinnereignis, unabhängig vom Betrag. |
 | Creditverlust | `credit_loss` | Absteigende Töne für öffentlich aufgelöste positive `lose_credits`. Normale Kosten und Reservierungen bleiben still. |
@@ -33,7 +34,33 @@ weder Spielzustand noch Replay.
 | Schutz | `shield` | Eine kurze Glasresonanz bestätigt wirksamen Schutz vor Schaden, Tags oder dem Trashen einer installierten Karte. |
 | Flatline | `flatline` | Ein stehender Warnton bricht ab, ein Motor läuft aus. Die Wiedergabe verwirft die laufende geordnete Folge und die übrigen Töne des tödlichen Ereignisses. |
 | Auswahl | `choice` | Dezente Bestätigung, sofern keine spezifische Folge zu hören ist. |
-| Ergebnis | `game-won`, `game-lost`, synthetischer Gleichstand | Ergebnis aus der Sicht des Spielers, bei abgeschlossener Serie das Serienergebnis. |
+| Ergebnis | `game-won`, `game-lost`, `game-draw` | Sechs Rufnoten und ein Anstieg in A-Dur, ein Abstieg in fis-Moll oder das Motiv A–H–A für den Gleichstand. |
+
+## Spielbeginn, Seitenwechsel und Ergebnis
+
+Das Startmotiv dauert 2,16 Sekunden. Es beginnt einmal, wenn Startlogo
+und Spielbrett zur selben Partie gehören. Der erste empfangene Spielstand
+bildet den Ausgangspunkt. Die bis dahin gespielten Züge bleiben still.
+
+Die öffentliche Bestätigung der letzten Mulligan-Entscheidung
+(`setupStep` gleich `mulligan` und `setupStatus` gleich `complete`)
+eröffnet den ersten Korp-Zug. Danach kennzeichnet `nextTurnSide` den
+tatsächlichen Zugwechsel. Muss die aktive Seite noch Karten abwerfen,
+erklingt das Motiv erst nach dem letzten Abwurf. Der abschließende
+Auswahlklick entfällt. Pflichtziehen, Run und Rückkehr in die Aktionsphase
+lösen keinen weiteren Seitenwechsel aus.
+
+Bei gemeinsamer Zustellung mehrerer Züge bleibt jeder Wechsel an sein
+Ereignis gebunden. Innerhalb desselben Ereignisses liegen erstmals mit
+`atTurnStart` bestätigte Ressourceneffekte hinter dem Zugmotiv.
+Gleichartige Effekte teilen sich den Klang an der ersten bestätigten Stelle.
+Flatline hat auch hier Vorrang.
+
+Das Ergebnis folgt auf das entscheidende Ereignis einer laufenden Partie.
+Maßgeblich ist `viewerOutcome` der eigenen Spielseite. Bei abgeschlossener
+Serie mit feststehendem Ausgang gilt `viewerSeriesOutcome`, auch wenn
+die letzte Partie anders ausging. Das erneute Öffnen eines Endstands
+und das Einschalten des Tons nach einem stummen Ergebnis bleiben still.
 
 ## Karten und Credits
 
@@ -111,6 +138,7 @@ Anfänge der Töne. Ausklänge dürfen sich überlappen.
 | Trace entkommen | 240 ms |
 | Trace erfolgreich | 250 ms |
 | Trace-Gebot | 260 ms |
+| Beginn eines Korp- oder Runner-Zugs | 260 ms |
 | Tag erhalten oder Virusbereinigung | 280 ms |
 | Run-Beginn, Rückzug oder erzwungenes Ende | 240 ms |
 | ICE-Aktivierung | 220 ms |
@@ -119,11 +147,12 @@ Anfänge der Töne. Ausklänge dürfen sich überlappen.
 | Run-Erfolg | 180 ms |
 | Zugriff oder einzelner Schadenstreffer, auch beim Wechsel der Schadensart | 140 ms |
 | Punkten einer Agenda, Agendadiebstahl oder Flatline | 550 ms |
+| Spielbeginn | 1.480 ms |
 
 Eine Rücknahme mit ersetztem Verlauf, der Wechsel der Partie oder
 Spielseite und das Ausschalten des Tons verwerfen die laufende Folge.
 Für die Vorschau in den Optionen und im Audio-Labor gelten die
-Wiederholsperren aus dem Manifest.
+Wiederholsperren aus dem Manifest getrennt vom Live-Spiel.
 
 ## Wiedergabe und Einstellungen
 
@@ -163,10 +192,10 @@ Wiederholsperren aus dem Manifest.
 
 - Mit dem [Spielbeginn](../../../apps/web/lib/audio.ts) lädt der Client
   bei eingeschaltetem Ton die im Manifest markierten Dateien vor. Dazu
-  gehören alle Run-, Schadens-, Tag-, Trace- und Schutzsignale.
+  gehören alle Zug-, Ergebnis-, Run-, Schadens-, Tag-, Trace- und Schutzsignale.
   Fehlt beim Einsatz noch ein Puffer, wartet
   die Wiedergabe auf die Dekodierung. Die Spielaktionen bleiben verfügbar.
-- **Tiefe Frequenzen.** Beim Spielstart liegen 99,94 Prozent und bei
+- **Tiefe Frequenzen.** Beim Spielstart liegen 10,14 Prozent und bei
   den beiden Varianten für Hirnschaden 26,27 und 23,29 Prozent der
   Signalenergie unter 180 Hz. Grundlage
   sind die vollständigen 48-kHz-WAVs, die quadrierten Beträge der
@@ -174,6 +203,14 @@ Wiederholsperren aus dem Manifest.
   die Dateien. Die Erkennbarkeit auf kleinen Lautsprechern ist offen.
 
 ## Hörprüfung
+
+Beim ersten Start das Logo, den Abschluss der Starthandwahl und das
+Pflichtziehen getrennt abhören. Beim Wechsel zur Korp darf das
+Papiergeräusch den zweiten Ton nicht verdecken. Eine Partie mit dem
+letzten Agendapunkt und eine durch Flatline beenden. Aus beiden
+Spielersichten auf die zugehörige Schlussmelodie achten. Bei einer
+Serie zusätzlich einen vom letzten Einzelspiel abweichenden Ausgang
+und einen Gleichstand prüfen.
 
 Mit unveränderter Gesamtlautstärke jeweils mehrere Karten ziehen, Credits
 nehmen, verdeckt und offen installieren sowie ausbauen. Bei einer

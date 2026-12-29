@@ -53,27 +53,26 @@ flatline cue in `damage/`, `security/gain-tag.wav` and the action files
 `clean.wav`, `trace.wav`, `lock.wav`, `escape.wav`, `shield.wav` and
 `purge.wav`. These files contain no ElevenLabs audio.
 
-## Local turn cues
+## Match opening, turn changes and results
 
-Both files in `turns/` are original NETGRID syntheses from 2026-12-12.
-Layered oscillators, short envelopes and filtered noise produce the
-sounds without samples or provider recordings. Each file is mono,
-48 kHz, 16-bit PCM. The per-file entries in `audio-provenance.json`
-identify these assets.
-The ElevenLabs-specific terms below do not apply to them.
+The 2026-12-29 mix joins two OpenAI Sound recordings of tactile
+interface effects and pitched instruments with local NETGRID synthesis.
+The opening, Corp turn, win and loss use fragments of “Beyond the Firewall”.
+The turn cues retain the original local oscillators from 2026-12-12.
+The win uses the 2026-09-13 fanfare, recut and transposed from C to A.
+The draw preserves the A–B–A contour of the browser synthesis.
 
-## Locally synthesized victory fanfare
+The six 48 kHz stereo PCM16 masters are `match/match-start.wav`,
+`turns/corp-turn.wav`, `turns/runner-turn.wav`, `results/game-won-fanfare.wav`,
+`results/game-lost.wav` and `results/game-draw.wav`. These files contain
+no ElevenLabs audio. The `matchMix` record identifies source recordings,
+edit windows and original revision. Each asset lists its inputs and checksum.
 
-`results/game-won-fanfare.wav` is an original, locally synthesized electronic
-fanfare created on 2026-09-13. It uses six repeated opening notes followed by
-an ascending C-major finish. It contains no samples or provider-generated
-audio. The ElevenLabs-specific terms below do not apply to the fanfare.
-Regenerate it with `node scripts/generate-victory-fanfare.mjs` from the
-repository root. Output is 48 kHz, stereo, 16-bit PCM, 3.79 seconds, normalized
-to a sample peak of -3 dBFS. The manifest uses a dedicated filename so browser
-caches cannot serve the previous victory sound and a 3.8-second cooldown to
-prevent the fanfare from overlapping itself. Per-asset provenance fields
-override the pack defaults in `audio-provenance.json`.
+To render the isolated six-note call and C-major finish, run
+`node scripts/generate-victory-fanfare.mjs <new-source.wav>` at the
+repository root. Choose a new file outside the public directory.
+The script writes the original 3.79-second source and refuses to
+overwrite an existing file.
 
 ## Locally synthesized source for the agenda steal
 

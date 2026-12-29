@@ -55,6 +55,7 @@ describe("premium audio manifest", () => {
         );
         if (
           entry.category === "action" || entry.category === "damage" || cue === "gain-tag" ||
+          entry.category === "match" || entry.category === "result" ||
           [
             "corp-turn",
             "runner-turn",
@@ -91,6 +92,43 @@ describe("premium audio manifest", () => {
 });
 
 describe("AudioAssetEngine", () => {
+  it("keeps the opening, both handovers and the mandatory draw ordered on a cold start", async () => {
+    const context = new FakeAudioContext();
+    let release!: (response: Response) => void;
+    const first = new Promise<Response>(resolve => { release = resolve; });
+    const fetchAsset = vi.fn<typeof fetch>().mockImplementationOnce(() => first)
+      .mockResolvedValue(audioResponse());
+    const engine = new AudioAssetEngine({
+      context: () => context as unknown as AudioContext, fetchAsset, now: () => 0,
+    });
+    const order = ["match-start", "corp-turn", "draw", "runner-turn", "corp-turn", "draw"] as const;
+    const pending = order.map(cue => engine.play(cue, 1));
+    await vi.waitFor(() => expect(context.decodeAudioData).toHaveBeenCalledTimes(4));
+    expect(context.sources).toHaveLength(0);
+    release(audioResponse());
+    await Promise.all(pending);
+    expect(starts(context)).toEqual([4000, 5480, 5740, 5880, 6140, 6400]);
+    engine.resetTimeline();
+    await engine.play("match-start", 1);
+    expect(context.sources.slice(0, -1).every(source => source.stopped)).toBe(true);
+    expect(context.sources.at(-1)?.startedAt).toBe(4);
+  });
+
+  it.each(["game-won", "game-lost", "game-draw"] as const)(
+    "keeps %s after the decisive agenda independently of previews", async cue => {
+      const context = new FakeAudioContext();
+      const engine = new AudioAssetEngine({
+        context: () => context as unknown as AudioContext, fetchAsset: async () => audioResponse(), now: () => 0,
+      });
+      await engine.play(cue, 1, { preview: true });
+      await engine.play(cue, 1, { preview: true });
+      await Promise.all([engine.play("agenda-runner", 1), engine.play(cue, 1), engine.play(cue, 1)]);
+      expect(starts(context)).toEqual([4000, 4000, 4550]);
+      engine.resetTimeline();
+      expect(context.sources.map(source => source.stopped)).toEqual([false, true, true]);
+    },
+  );
+
   it.each(["damage-net", "damage-meat", "damage-core"] as const)(
     "alternates %s contacts without changing the three-hit rhythm", async cue => {
       const context = new FakeAudioContext();

@@ -39,7 +39,9 @@ describe("live audio mix", () => {
     for (const cue of [
       "corp_turn",
       "runner-turn",
+      "game-won",
       "game-lost",
+      "game-draw",
       "match-start",
       "game_end",
     ])

@@ -56,6 +56,26 @@ describe("action sound playback", () => {
     vi.unstubAllGlobals();
   });
 
+  it.each([
+    ["won", "game-won-fanfare.wav"],
+    ["lost", "game-lost.wav"],
+    ["draw", "game-draw.wav"],
+  ] as const)("plays the %s result once on the match bus and respects mute", async (outcome, file) => {
+    vi.resetModules();
+    const context = testAudioContext();
+    vi.stubGlobal("window", { AudioContext: context.AudioContext });
+    const fetch = vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }));
+    vi.stubGlobal("fetch", fetch);
+    const { playResultSound } = await import("./audio");
+    playResultSound(outcome, 0);
+    expect(fetch).not.toHaveBeenCalled();
+    playResultSound(outcome, 1);
+    playResultSound(outcome, 1);
+    await vi.waitFor(() => expect(context.sources).toHaveLength(1));
+    expect(fetch.mock.calls[0]).toContain(`/audio/netgrid/results/${file}`);
+    expect(context.oscillators).toHaveLength(0);
+  });
+
   it("plays a single local coin cluster regardless of amount and respects mute", async () => {
     vi.resetModules();
     const context = testAudioContext();

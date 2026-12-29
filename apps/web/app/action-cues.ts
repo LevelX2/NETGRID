@@ -190,19 +190,6 @@ export type ActionSoundKind =
   | "choice"
   | "game_end";
 
-export type TurnStartAudioState = {
-  matchId: string;
-  stateVersion: number;
-  activeSide: Side;
-  phase: PlayerView["phase"];
-};
-
-export type TurnStartAudioCue = {
-  key: string;
-  side: Side;
-  sound: ActionSoundKind;
-};
-
 function cueKey(side: Side, event: PublicGameEvent, itemId?: string) {
   const { historyRevision, eventId } = publicEventIdentity(event);
   return `${side}:${historyRevision}:${itemId ?? eventId}`;
@@ -234,7 +221,8 @@ function cueAction(input: CueDerivationInput, event: PublicGameEvent, item = for
   const emptyChoice = item.hasProjectedOutcome === false &&
     shouldSuppressChronicleEventItem(event, undefined, item.hasProjectedOutcome);
   const soundCount = sound === "draw" ? basicDrawSoundCount(p) : 1;
-  const audible = sound && soundCount > 0 && !(emptyChoice && sound === "choice") &&
+  const audible = sound && soundCount > 0 &&
+    !(sound === "choice" && (emptyChoice || turnStartAudioCue(p))) &&
     !(input.locallySoundedEventIds?.has(event.eventId) && sound === actionSoundForActionType(type, item.visibility));
   return { item, emptyChoice, sound: audible ? sound : undefined, soundCount };
 }
@@ -1280,19 +1268,13 @@ export function actionSoundForActionType(
   }
 }
 
-export function turnStartAudioCue(
-  current: TurnStartAudioState,
-  previous?: TurnStartAudioState | null,
-): TurnStartAudioCue | null {
-  if (!previous || previous.matchId !== current.matchId) return null;
-  const currentTurnSide = turnPhaseSide(current.phase);
-  if (!currentTurnSide || currentTurnSide !== current.activeSide) return null;
-  if (turnPhaseSide(previous.phase) === currentTurnSide) return null;
-  return {
-    key: `${current.matchId}:${current.stateVersion}:${currentTurnSide}`,
-    side: currentTurnSide,
-    sound: currentTurnSide === "runner" ? "runner_turn" : "corp_turn",
-  };
+// A delivery can span both turns. The public receipt marks the actual
+// handover, including a final discard or the end of the opening choices.
+export function turnStartAudioCue(payload: PublicEventPayload) {
+  if (payload.setupStep === "mulligan" && payload.setupStatus === "complete")
+    return "corp_turn";
+  if (payload.nextTurnSide === "corp") return "corp_turn";
+  if (payload.nextTurnSide === "runner") return "runner_turn";
 }
 
 function basicDrawSoundCount(p: PublicEventPayload): number {
@@ -1316,13 +1298,6 @@ function isForcedPublicEffectCue(
 
 function tagPresentation(amount: number) {
   return { presentationKind: "tag_gain" as const, iconBadge: `+${amount}` };
-}
-
-function turnPhaseSide(phase: PlayerView["phase"]): Side | null {
-  if (phase === "corp_draw_phase" || phase === "corp_action_phase")
-    return "corp";
-  if (phase === "runner_action_phase" || phase === "run") return "runner";
-  return null;
 }
 
 function visibleCardsByDefinition(

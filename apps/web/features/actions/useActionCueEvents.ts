@@ -7,18 +7,21 @@ import type { ApiSidePayload, PublicEventIdentity } from "@netgrid/shared";
 import type { ChronicleTranslate } from "../../app/chronicle";
 import {
   coalesceActionCues,
-  damageAudioCuesForEvent,
   deriveEventPresentation,
-  turnStartAudioCue,
   type ActionCuePresentation,
   type DamageImpactCue,
-  type TurnStartAudioState,
 } from "../../app/action-cues";
-import { playActionCueSound, resetMatchAudioTimeline } from "../../lib/audio";
+import {
+  playActionCueSound,
+  playMatchStartJingle,
+  playResultSound,
+  resetMatchAudioTimeline,
+  seriesAudioOutcome,
+} from "../../lib/audio";
 import { useCatalogWorkspace } from "../catalog/useCatalogWorkspace";
 import {
   takeConfirmedActionSounds,
-  resourceEffectSounds,
+  confirmedEventSounds,
 } from "./local-action-sounds";
 import { actionCueWindow, pendingInHistory } from "./action-cue-window";
 import { chronicleContextByEventId } from "../chronicle/ChroniclePanel";
@@ -35,6 +38,8 @@ type CueInput = Pick<
     "actionCuesEnabled" | "automaticEffectCuesEnabled" | "actionCueDisplayMode"
   > & {
     payload: ApiSidePayload | null;
+    matchStartLogoMatchId: string | null;
+    resultKey: string | null;
     session: SessionInfo | null;
     setActionCuePresentation: Dispatch<SetStateAction<ActionCuePresentation>>;
     setDamageImpactQueue: Dispatch<SetStateAction<DamageImpactCue[]>>;
@@ -49,6 +54,8 @@ type CueInput = Pick<
   };
 export function useActionCueEvents({
   payload,
+  matchStartLogoMatchId,
+  resultKey,
   session,
   setActionCuePresentation,
   lastCueSoundIdRef,
@@ -70,8 +77,10 @@ export function useActionCueEvents({
 }: CueInput) {
   const lastSeenCue = useRef<PublicEventIdentity | null | undefined>(undefined);
   const confirmedWhileLoading = useRef<PublicEventIdentity[]>([]);
-  const lastTurnStartAudioStateRef = useRef<TurnStartAudioState | null>(null);
-  const lastTurnStartAudioCueKeyRef = useRef<string | null>(null);
+  const lastStartAudioMatchIdRef = useRef<string | null>(null);
+  const liveAudioMatchIdRef = useRef<string | null>(null);
+  const lastAudioResultKeyRef = useRef<string | null>(null);
+  const resultSummary = payload?.resultSummary;
   useEffect(() => {
     if (audioEnabled && audioVolume > 0) return resetMatchAudioTimeline;
   }, [
@@ -87,8 +96,6 @@ export function useActionCueEvents({
     lastSeenCue.current = payload
       ? actionCueWindow(payload.playerView.publicEvents, undefined).latest
       : undefined;
-    lastTurnStartAudioStateRef.current = null;
-    lastTurnStartAudioCueKeyRef.current = null;
     setActionCuePresentation({ current: null, queue: [] });
     lastCueSoundIdRef.current = null;
     locallyPlayedActionSoundKeysRef.current.clear();
@@ -104,36 +111,18 @@ export function useActionCueEvents({
     payload?.matchId,
     payload?.side,
   ]);
+
+  // Schedule after the previous session's audio cleanup, once the logo has
+  // a matching board. Re-enabling sound must not replay a missed opening.
   useEffect(() => {
-    if (!payload) {
-      lastTurnStartAudioStateRef.current = null;
-      lastTurnStartAudioCueKeyRef.current = null;
-      return;
-    }
-    const current: TurnStartAudioState = {
-      matchId: payload.matchId,
-      stateVersion: payload.playerView.stateVersion,
-      activeSide: payload.playerView.activeSide,
-      phase: payload.playerView.phase,
-    };
-    const cue = turnStartAudioCue(current, lastTurnStartAudioStateRef.current);
-    lastTurnStartAudioStateRef.current = current;
     if (
-      !audioEnabled ||
-      !cue ||
-      lastTurnStartAudioCueKeyRef.current === cue.key
-    )
-      return;
-    lastTurnStartAudioCueKeyRef.current = cue.key;
-    playActionCueSound(cue.sound, audioVolume);
-  }, [
-    audioEnabled,
-    audioVolume,
-    payload?.matchId,
-    payload?.playerView.activeSide,
-    payload?.playerView.phase,
-    payload?.playerView.stateVersion,
-  ]);
+      !matchStartLogoMatchId ||
+      matchStartLogoMatchId !== payload?.matchId ||
+      lastStartAudioMatchIdRef.current === matchStartLogoMatchId
+    ) return;
+    lastStartAudioMatchIdRef.current = matchStartLogoMatchId;
+    if (audioEnabled && !matchEnded) playMatchStartJingle(audioVolume);
+  }, [matchStartLogoMatchId, payload?.matchId, matchEnded, audioEnabled, audioVolume]);
 
   useEffect(() => {
     if (!payload) return;
@@ -200,20 +189,7 @@ export function useActionCueEvents({
     if (!audioEnabled) return;
     for (const event of newEvents) {
       if (!acceptsEvent(event)) continue;
-      const damageSounds = damageAudioCuesForEvent(event.publicPayload);
-      if (damageSounds[0]?.sound === "flatline") {
-        playActionCueSound("flatline", audioVolume);
-        continue;
-      }
-      const primary = actionSound(event);
-      // A paid shield or an actual tag can have its own damage consequence.
-      // Keep that receipt before the hit, even with no overlay visible.
-      if (primary && (!damageSounds.length || primary.sound === "shield" || primary.sound === "gain_tag"))
-        playActionCueSound(primary.sound, audioVolume, primary.soundCount);
-      for (const cue of resourceEffectSounds(event)) {
-        playActionCueSound(cue.sound, audioVolume, cue.soundCount);
-      }
-      for (const { sound, soundCount } of damageSounds) {
+      for (const { sound, soundCount } of confirmedEventSounds(event, actionSound(event))) {
         playActionCueSound(sound, audioVolume, soundCount);
       }
     }
@@ -232,5 +208,29 @@ export function useActionCueEvents({
     presentationIndexStatus,
     chronicleTranslate,
     cardLanguage,
+  ]);
+
+  // Schedule the deciding event before its result, even in a single update.
+  useEffect(() => {
+    if (!resultKey || !resultSummary) {
+      liveAudioMatchIdRef.current = payload?.matchId ?? null;
+      lastAudioResultKeyRef.current = null;
+      return;
+    }
+    // A re-opened final board is history. Only a live match can finish here.
+    if (
+      liveAudioMatchIdRef.current !== payload?.matchId ||
+      (audioEnabled && audioVolume > 0 && presentationIndexStatus === "loading") ||
+      lastAudioResultKeyRef.current === resultKey
+    ) return;
+    lastAudioResultKeyRef.current = resultKey;
+    if (audioEnabled) playResultSound(seriesAudioOutcome(resultSummary), audioVolume);
+  }, [
+    audioEnabled,
+    audioVolume,
+    payload?.matchId,
+    presentationIndexStatus,
+    resultKey,
+    resultSummary,
   ]);
 }

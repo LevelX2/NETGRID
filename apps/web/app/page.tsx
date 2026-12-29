@@ -258,13 +258,7 @@ import {
 } from "../features/match-start/resolve-match-deck-pair";
 
 import { userErrorMessageKey } from "../i18n/presentation";
-import {
-  audioContext,
-  playActionCueSound,
-  playMatchStartJingle,
-  playResultSound,
-  seriesAudioOutcome,
-} from "../lib/audio";
+import { audioContext, playActionCueSound } from "../lib/audio";
 import {
   fetchPreparedAiDecisionDebug,
   type PreparedAiDecisionDebug,
@@ -969,8 +963,6 @@ function GamePage({
   );
 
   const lastAnimatedMatchIdRef = useRef<string | null>(null);
-  const resultAudioPrimedRef = useRef(false);
-  const lastAudioResultKeyRef = useRef<string | null>(null);
 
   const activeCueClockRef = useRef<{ cueId: string; startedAt: number } | null>(
     null,
@@ -1036,7 +1028,6 @@ function GamePage({
   function presentMatchStartLogo(matchId: string) {
     if (lastAnimatedMatchIdRef.current === matchId) return;
     lastAnimatedMatchIdRef.current = matchId;
-    if (audioEnabled) playMatchStartJingle(audioVolume);
     setMatchStartLogoMatchId(matchId);
   }
 
@@ -2161,6 +2152,8 @@ function GamePage({
 
   useActionCueEvents({
     payload,
+    matchStartLogoMatchId,
+    resultKey,
     session,
     setActionCuePresentation,
     lastCueSoundIdRef,
@@ -2180,31 +2173,6 @@ function GamePage({
     automaticEffectCuesEnabled,
     chronicleTranslate,
   });
-
-  // Schedule the deciding event before its result, even in a single update.
-  useEffect(() => {
-    if (!resultKey || !resultSummary) {
-      resultAudioPrimedRef.current = true;
-      return;
-    }
-    if (!resultAudioPrimedRef.current) {
-      lastAudioResultKeyRef.current = resultKey;
-      return;
-    }
-    if (
-      !audioEnabled ||
-      presentationIndexStatus === "loading" ||
-      lastAudioResultKeyRef.current === resultKey
-    ) return;
-    lastAudioResultKeyRef.current = resultKey;
-    playResultSound(seriesAudioOutcome(resultSummary), audioVolume);
-  }, [
-    audioEnabled,
-    audioVolume,
-    presentationIndexStatus,
-    resultKey,
-    resultSummary,
-  ]);
 
   useEffect(() => {
     const outcomeEventId = successfulRunOutcome?.eventId;

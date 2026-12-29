@@ -3,13 +3,14 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { PublicGameEvent } from "@netgrid/shared";
 import { useMatchPresentation } from "../match-session/useMatchPresentation";
 import { deriveDamageImpactCues } from "../../app/action-cues";
-import { getPlayerView } from "@netgrid/engine";
+import { createGame, getPlayerView } from "@netgrid/engine";
 import type { ChronicleTranslate } from "../../app/chronicle";
 import { createTranslator } from "use-intl/core";
 import { expect, it, vi } from "vitest";
 import {
   apply,
   applyChoice,
+  toCorpTurnFromRunnerMain,
   toRunnerTurn,
   v181CardReleaseGame,
 } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
@@ -20,6 +21,7 @@ import {
   deriveEventPresentation,
 } from "../../app/action-cues";
 import {
+  confirmedEventSounds,
   localActionSoundKey,
   resourceEffectSounds,
   takeConfirmedActionSounds,
@@ -30,6 +32,34 @@ import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 
 const messages = { de, en, fr };
+
+it.each(["corp", "runner"] as const)("orders two turn changes in one delivery for %s", viewerSide => {
+  const initial = createGame({ seed: "cue-game-test" });
+  const setup = applyChoice(initial, "runner", "keep");
+  const start = applyChoice(setup, "corp", "keep");
+  const runner = toRunnerTurn(start);
+  const corp = toCorpTurnFromRunnerMain(runner);
+  const playerView = getPlayerView(corp, viewerSide);
+  const events = playerView.publicEvents;
+  const baseline = actionCueWindow(getPlayerView(setup, viewerSide).publicEvents, undefined);
+  const batch = actionCueWindow(events, baseline.latest);
+  if (batch.diagnostic) throw Error(batch.diagnostic.code);
+  for (const actionCuesEnabled of [true, false]) {
+    const { cues, actionSound } = deriveEventPresentation({
+      viewerSide, playerView, events, lastPresentedEventId: batch.lastPresentedEventId,
+      contextByEventId: chronicleContextByEventId(events, {}),
+    }, { matchEnded: false, actionCuesEnabled });
+    const played = batch.newEvents.flatMap(event => confirmedEventSounds(event, actionSound(event)));
+    expect(played.map(cue => cue.sound)).toEqual([
+      "corp_turn", "draw", "runner_turn", "corp_turn", "draw",
+    ]);
+    expect(cues.some(cue => cue.sound === "choice")).toBe(false);
+  }
+  // Neither joining this board, a retransmission nor rolling back plays a turn.
+  expect(actionCueWindow(events, undefined).newEvents).toEqual([]);
+  expect(actionCueWindow(events, batch.latest).newEvents).toEqual([]);
+  expect(actionCueWindow(getPlayerView(runner, viewerSide).publicEvents, batch.latest).newEvents).toEqual([]);
+});
 
 it.each([0, 1])("sounds only the credit reaching the pool with %i redirected", (redirect) => {
   const initial = apply(v181CardReleaseGame("cue-allocation"), "corp", a => a.type === "mandatory_draw");

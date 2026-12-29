@@ -509,6 +509,115 @@
     },
     "processing": "Stereo 48 kHz PCM16. Edited, pitched, filtered, layered and faded transients with short reflections. Alternate damage contacts keep their timing at 140 ms per hit."
   },
+  "matchMix": {
+    "sourceRevision": "6cb2a9e54687149d2d734311a28badb474ea2f7a",
+    "sourceFiles": "Original NETGRID sources at sourceRevision. The victory part is the original fanfare transposed from C to A and cut into six calls and a rising finish. The two turn parts retain the original local syntheses.",
+    "sourceRecordings": {
+      "console": {
+        "provider": "OpenAI Sound",
+        "sha256": "8438b978f40c6f5e4ac8480fd6c7ff63315a37ba2ed3b2d6493861f34718336a",
+        "seconds": 14,
+        "seed": 29122704,
+        "caption": {
+          "description": "Six isolated, designed tactile sound effects for a high-end science fiction tabletop interface, very close and detailed in clean stereo. A single elegant instrument made of smoked glass, small magnetically damped brass keys and softly breathing electronics. Each trigger cleanly attacks then decays completely into BLACK SILENCE before the next one. Dry, real texture, crisp midrange detail, gentle low mids. Sound effects only. No background, no music, no voice, no harsh alarms."
+        },
+        "sections": [
+          {
+            "start": 0,
+            "end": 2.6,
+            "description": "A soft paired relay click unlocks a glass console with a swift rising crystalline air sweep. Tiny scattered sparkles at its apex settle to silence."
+          },
+          {
+            "start": 2.6,
+            "end": 4.4,
+            "description": "One close precise clunk from a weighted metal key with a soft round woody knock. Silence."
+          },
+          {
+            "start": 4.4,
+            "end": 6.2,
+            "description": "One small glass key gently tapped with a soft mallet, clear delicate high tick. Silence."
+          },
+          {
+            "start": 6.2,
+            "end": 9.1,
+            "description": "A cascade of fine bright metallic flecks fan out from a gently struck bronze plate, fluttering upward and fading gracefully to silence."
+          },
+          {
+            "start": 9.1,
+            "end": 12.1,
+            "description": "A satin electric motor goes offline, signature smooth decelerating pitch down, short air release and a muted contact. Silence."
+          },
+          {
+            "start": 12.1,
+            "end": 14,
+            "description": "A single delicate swish of fine wire brushes on glass, quiet tail to silence."
+          }
+        ]
+      },
+      "strings": {
+        "provider": "OpenAI Sound",
+        "sha256": "87d2ca9552e0a4589820d96c426760450d055297f1a0d7f7facfc979bf4a3dc5",
+        "seconds": 12,
+        "seed": 981271,
+        "caption": {
+          "description": "Instrumental, pristine stereo recording of a very sparse, intimate electroacoustic score. Three isolated attacks from one custom instrument, an electric hammered dulcimer with long warm, slightly detuned chorused tails from a silky vintage polysynth. Cinematic, weightless, elegant. Centered in F sharp minor at 60 bpm, one attack each four beats with empty space between. Resonant rounded deep attack with a distant electric glass shimmer above it, dark warm midrange. No vocals, no percussion or beat, no background hiss, no extra instruments."
+        },
+        "sections": [
+          {
+            "start": 0,
+            "end": 4,
+            "description": "A single soft struck F sharp minor ninth chord in the middle register. Swells with silky harmonics then decays to silence."
+          },
+          {
+            "start": 4,
+            "end": 8,
+            "description": "A single luminous higher A major chord struck with a felt mallet, shimmering upper partials cascade then decay completely."
+          },
+          {
+            "start": 8,
+            "end": 12,
+            "description": "One dark low F sharp note, an intimate resonating string, with a haunting slow pitch drift. Ring out naturally to silence."
+          }
+        ]
+      }
+    },
+    "soundEdits": "Cut windows in seconds [start, end] before playback rate and fades. Console cuts use the recorded positions, including the key at 4.46 s.",
+    "cuts": {
+      "console": {
+        "key": [
+          4.453,
+          4.637
+        ],
+        "glass": [
+          0.31,
+          0.927
+        ],
+        "flecks": [
+          6.253,
+          7.428
+        ],
+        "brush": [
+          12.149,
+          12.729
+        ]
+      },
+      "strings": {
+        "minor": [
+          0,
+          1.641
+        ],
+        "major": [
+          4.052,
+          5.979
+        ],
+        "low": [
+          8.011,
+          10.073
+        ]
+      }
+    },
+    "processing": "48 kHz stereo PCM16, pitched and filtered layers, local struck FM and additive voices, short stereo reflections, smooth fades. Master levels use stereo BS.1770 with 100 ms of silence before the clip and 500 ms after."
+  },
   "assets": [
     {
       "cueKey": "menu-music",
@@ -531,47 +640,91 @@
     {
       "cueKey": "match-start",
       "filename": "match/match-start.wav",
-      "prompt": "Three-second cinematic science-fiction game logo sting. Deep controlled sub-bass pulse, reversed glass harmonic, granular encrypted-data shimmer, mysterious minor tonality, rising virtual-network energy and one precise final impact. Dark, elegant, spatial and technological. No vocals, no drums, no retro arcade sounds, no chiptune, no alarm, no long reverb tail.",
-      "requestedDurationSeconds": 3.0,
-      "finalDurationSeconds": 2.999979,
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID match, turns and results mix",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original NETGRID synthesis and edited OpenAI Sound recordings. No ElevenLabs samples."
+      },
+      "sourceFiles": [
+        "beyond-the-firewall.ogg"
+      ],
+      "additionalSources": [
+        "console",
+        "strings"
+      ],
+      "soundEdits": [
+        "key",
+        "glass",
+        "flecks",
+        "brush",
+        "minor",
+        "major",
+        "low"
+      ],
+      "technicalPostProcessing": "F#4, C#5, G#5 and F#5 over the menu opening and a struck F# minor ninth. Logo accent at 0.60 s.",
+      "finalDurationSeconds": 2.16,
       "channels": 2,
-      "sha256": "7e6c6e23616522d757cd8bf99ac25cb599f16942618ea74d2944e0b070cfd3f7"
+      "sha256": "2df7e24e9a7ba354ed400eac84b974d72ad28baf594301476cd018b17cea8206"
     },
     {
       "cueKey": "runner-turn",
       "filename": "turns/runner-turn.wav",
-      "generatedAt": "2026-12-12",
-      "provider": "Local NETGRID synthesis",
-      "product": "NETGRID action sounds",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID match, turns and results mix",
       "model": null,
       "accountTier": null,
       "licenseBasis": {
-        "source": "Original procedural synthesis without samples or third-party recordings.",
-        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+        "source": "Original NETGRID synthesis and edited OpenAI Sound recordings. No ElevenLabs samples."
       },
-      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
-      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
-      "finalDurationSeconds": 0.48,
-      "channels": 1,
-      "sha256": "630033722b27c1993a1d94a89dc46171e4c34f07a315ee5d790bd02405b42075"
+      "sourceFiles": [
+        "turns/runner-turn.wav"
+      ],
+      "additionalSources": [
+        "console",
+        "strings"
+      ],
+      "soundEdits": [
+        "key",
+        "flecks",
+        "brush",
+        "major"
+      ],
+      "technicalPostProcessing": "A4 to E5 with a bright attack, close brush and a cut from the A major arpeggio.",
+      "finalDurationSeconds": 0.461,
+      "channels": 2,
+      "sha256": "db196e0abc95812074de903a1b249b3cecab7996cffbe0682598ad66ed159cc5"
     },
     {
       "cueKey": "corp-turn",
       "filename": "turns/corp-turn.wav",
-      "generatedAt": "2026-12-12",
-      "provider": "Local NETGRID synthesis",
-      "product": "NETGRID action sounds",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID match, turns and results mix",
       "model": null,
       "accountTier": null,
       "licenseBasis": {
-        "source": "Original procedural synthesis without samples or third-party recordings.",
-        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+        "source": "Original NETGRID synthesis and edited OpenAI Sound recordings. No ElevenLabs samples."
       },
-      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
-      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
-      "finalDurationSeconds": 0.48,
-      "channels": 1,
-      "sha256": "766d4e3a5c3ff7c4143f82f5330596e7e64497e330f310af92554ddc32499121"
+      "sourceFiles": [
+        "turns/corp-turn.wav",
+        "beyond-the-firewall.ogg"
+      ],
+      "additionalSources": [
+        "console",
+        "strings"
+      ],
+      "soundEdits": [
+        "key",
+        "low"
+      ],
+      "technicalPostProcessing": "Weighted key and descending C#4 to F#3. A short menu chord reinforces the second note.",
+      "finalDurationSeconds": 0.495,
+      "channels": 2,
+      "sha256": "b1a399203890a409fa95706f41ae7a90bc0f95dd8aa73c657257b1e9a0b1f086"
     },
     {
       "cueKey": "run-start",
@@ -941,32 +1094,91 @@
     {
       "cueKey": "game-won",
       "filename": "results/game-won-fanfare.wav",
-      "generatedAt": "2026-09-13",
-      "provider": "Local NETGRID synthesis",
-      "product": "scripts/generate-victory-fanfare.mjs",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID match, turns and results mix",
       "model": null,
       "accountTier": null,
       "licenseBasis": {
-        "source": "Original procedural composition and additive/FM synthesis without samples or third-party recordings.",
-        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+        "source": "Original NETGRID synthesis and edited OpenAI Sound recordings. No ElevenLabs samples."
       },
-      "prompt": "Electronic victory fanfare with six steady repeated opening notes, a short ascending C-major finish, pulsing bass and digital shimmer reserved for the final chord.",
-      "originalExport": "WAV, 48 kHz, 16-bit PCM, stereo",
-      "technicalPostProcessing": "Deterministic local synthesis with smooth envelopes and stereo reflections; sample-peak normalization to -3 dBFS, no external processing.",
-      "selection": "User-approved clear electronic audition with one opening repetition removed.",
-      "requestedDurationSeconds": 3.79,
-      "finalDurationSeconds": 3.79,
+      "sourceFiles": [
+        "results/game-won-fanfare.wav",
+        "beyond-the-firewall.ogg"
+      ],
+      "additionalSources": [
+        "console",
+        "strings"
+      ],
+      "soundEdits": [
+        "key",
+        "flecks",
+        "brush",
+        "minor",
+        "major",
+        "low"
+      ],
+      "technicalPostProcessing": "Six A4 calls 184 ms apart, then C#5, E5 and A5. The final A major chord blooms over the last note.",
+      "finalDurationSeconds": 3.52,
       "channels": 2,
-      "sha256": "45f2f08ff6dad83db450367f3a9cacd133304c2b11036e3d136f0794bf7af549"
+      "sha256": "6e42bbad7323bddb2c3bd631ad186204a10b4e4f6bc9f761bb487eb03a1ed197"
     },
     {
       "cueKey": "game-lost",
       "filename": "results/game-lost.wav",
-      "prompt": "Short science-fiction defeat sting. Descending unstable harmonic field, low digital collapse and a restrained final dark impact. Serious, cold and conclusive, not melodramatic. No vocals, no scream, no retro arcade tone, no long tail.",
-      "requestedDurationSeconds": 1.5,
-      "finalDurationSeconds": 1.48,
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID match, turns and results mix",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original NETGRID synthesis and edited OpenAI Sound recordings. No ElevenLabs samples."
+      },
+      "sourceFiles": [
+        "beyond-the-firewall.ogg"
+      ],
+      "additionalSources": [
+        "console",
+        "strings"
+      ],
+      "soundEdits": [
+        "key",
+        "flecks",
+        "brush",
+        "minor",
+        "major",
+        "low"
+      ],
+      "technicalPostProcessing": "Descending F#5, C#5, A4 and F#4. A softened key closes on a resonating F# minor ninth.",
+      "finalDurationSeconds": 2.42,
       "channels": 2,
-      "sha256": "157fe864178ee6b5250fb70bc6c844ee90938858eea27c2d502e22a9d5563d77"
+      "sha256": "ebc0451c979c2faa3d5d3f37bba9349a2f65f15cd61a771f1efa557e7c6a3116"
+    },
+    {
+      "cueKey": "game-draw",
+      "filename": "results/game-draw.wav",
+      "generatedAt": "2026-12-29",
+      "provider": "NETGRID, OpenAI Sound",
+      "product": "NETGRID match, turns and results mix",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original NETGRID synthesis and edited OpenAI Sound recordings. No ElevenLabs samples."
+      },
+      "sourceFiles": [],
+      "additionalSources": [
+        "console",
+        "strings"
+      ],
+      "soundEdits": [
+        "key",
+        "minor",
+        "major"
+      ],
+      "technicalPostProcessing": "Original A4, B4, A4 draw contour over a quiet suspended chord.",
+      "finalDurationSeconds": 1.21,
+      "channels": 2,
+      "sha256": "93fea2ea170aaf065ec019bbf8d34799298c02498d9431d4c0ad84fc2b41a5bc"
     },
     {
       "cueKey": "credit",

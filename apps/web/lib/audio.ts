@@ -47,19 +47,9 @@ export function playResultSound(
   volume: number,
 ): void {
   if (volume <= 0) return;
-  const premiumCue =
-    outcome === "won"
-      ? "game-won"
-      : outcome === "lost"
-        ? "game-lost"
-        : undefined;
-  if (premiumCue) {
-    playPremiumWithFallback(premiumCue, volume, () =>
-      playSyntheticResultSound(outcome, volume),
-    );
-    return;
-  }
-  playSyntheticResultSound(outcome, volume);
+  playPremiumWithFallback(`game-${outcome}`, volume, () =>
+    playSyntheticResultSound(outcome, volume),
+  );
 }
 
 function playSyntheticResultSound(
@@ -225,8 +215,11 @@ export function playPremiumAudioCue(
       playSyntheticMatchStartJingle(volume);
       return;
     }
-    if (cue === "game-won" || cue === "game-lost") {
-      playSyntheticResultSound(cue === "game-won" ? "won" : "lost", volume);
+    if (cue === "game-won" || cue === "game-lost" || cue === "game-draw") {
+      playSyntheticResultSound(
+        cue === "game-won" ? "won" : cue === "game-lost" ? "lost" : "draw",
+        volume,
+      );
       return;
     }
     playSyntheticActionCueSound(
@@ -364,6 +357,7 @@ function actionSoundForPremiumCue(
     case "match-start":
     case "game-won":
     case "game-lost":
+    case "game-draw":
       return "game_end";
   }
 }

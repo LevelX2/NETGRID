@@ -50,6 +50,7 @@ export function boundedDamageImpulseCount(amount: number): number {
 export class AudioAssetEngine {
   private readonly bufferCache = new Map<string, Promise<AudioBuffer>>();
   private readonly lastRequestedAt = new Map<PremiumAudioCueKey, number>();
+  private readonly lastPreviewAt = new Map<PremiumAudioCueKey, number>();
   private readonly roundRobin = new Map<PremiumAudioCueKey, number>();
   private readonly activeSources: ActiveSource[] = [];
   private readonly fetchAsset: typeof fetch;
@@ -89,15 +90,16 @@ export class AudioAssetEngine {
     const damage = DAMAGE_CUES.has(cue);
     const gap = options.preview ? undefined : matchCueGap(cue);
     const requestedAt = this.now();
-    const previousRequest = this.lastRequestedAt.get(cue);
+    const requests = options.preview ? this.lastPreviewAt : this.lastRequestedAt;
+    const previousRequest = requests.get(cue);
     if (
-      (gap === undefined || cue === "flatline" || definition.category === "result") &&
+      (gap === undefined || cue === "match-start" || cue === "flatline" || definition.category === "result") &&
       previousRequest !== undefined &&
       requestedAt - previousRequest < definition.cooldownMs
     )
       return true;
     if (cue === "flatline" && !options.preview) this.resetTimeline();
-    this.lastRequestedAt.set(cue, requestedAt);
+    requests.set(cue, requestedAt);
 
     const intensity = options.intensity ?? 1;
     const count = damage
@@ -108,7 +110,7 @@ export class AudioAssetEngine {
     const first = this.roundRobin.get(cue) ?? 0;
     this.roundRobin.set(cue, first + count);
     if (cue === "run-start" || cue === "ice-rez") {
-      this.lastRequestedAt.delete("pump");
+      requests.delete("pump");
     } else if (cue === "pump") {
       this.pumpStep =
         previousRequest !== undefined && requestedAt - previousRequest < 1200
@@ -135,8 +137,8 @@ export class AudioAssetEngine {
     const buffers = await ready;
     if (gap !== undefined && timeline !== this.timeline) return true;
     if (!buffers) {
-      if (this.lastRequestedAt.get(cue) === requestedAt)
-        this.lastRequestedAt.delete(cue);
+      if (requests.get(cue) === requestedAt)
+        requests.delete(cue);
       return false;
     }
     const start = Math.max(
@@ -174,10 +176,7 @@ export class AudioAssetEngine {
         active.end = 0;
       }
     }
-    this.lastRequestedAt.delete("pump");
-    this.lastRequestedAt.delete("flatline");
-    this.lastRequestedAt.delete("game-won");
-    this.lastRequestedAt.delete("game-lost");
+    this.lastRequestedAt.clear();
     this.roundRobin.delete("break_subroutine");
     this.roundRobin.delete("credit");
     this.roundRobin.delete("draw");
@@ -266,6 +265,9 @@ export class AudioAssetEngine {
 function matchCueGap(cue: PremiumAudioCueKey): number | undefined {
   if (DAMAGE_CUES.has(cue)) return HIT_INTERVAL;
   if (cue === "flatline") return 0.55;
-  if (cue === "game-won" || cue === "game-lost") return 0;
+  const { category } = PREMIUM_AUDIO_MANIFEST[cue];
+  if (category === "match") return 1.48;
+  if (category === "turn") return 0.26;
+  if (category === "result") return 0;
   return actionCueGap(cue);
 }
