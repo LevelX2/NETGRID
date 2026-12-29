@@ -349,7 +349,7 @@ export function resolveDamageControlReaction(
     }
     (action.resolvedEffects ??= []).push(...(resumed.resolvedEffects ?? []), {
       effectId: `${choice.choiceId}:trash`,
-      side: "corp",
+      side: entry.operation.side,
       visibility: "public",
       kind: "trash_card",
       ...(state.cardInstances[entry.iceId]?.faceup

@@ -163,6 +163,7 @@ export function publicContextForAction(
       "offered",
       "rezzed",
       "rezzed_then_trashed",
+      "deferred",
       "prevented",
       "trashed",
     ].includes(iceTrashResult) &&

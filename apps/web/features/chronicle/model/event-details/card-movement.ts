@@ -351,7 +351,62 @@ export function hqRetentionDetail(
 export function fortReclamationDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
-  const { p, n, known, say } = facts;
+  const { p, n, known, say, s, b, d, name, detail } = facts;
+  const opened = b("hqToNewRemoteInstallRezChoiceOpened");
+  if (opened !== undefined) {
+    if (opened)
+      return {
+        ...say("fortChoiceOpened", {}, undefined, "agenda"),
+        includeActionTitle: true,
+      };
+    const returned = n("temporaryCreditsReturned");
+    const lock = d("newDataFortLockSourceDefinitionId");
+    const blocker = name(lock);
+    if (returned === undefined || (lock !== undefined && !blocker))
+      throw Error("chronicle_fort_unavailable_unbound");
+    return {
+      ...say(
+        blocker ? "fortCreationBlocked" : "fortNoTargets",
+        {
+          returned,
+          ...(blocker ? { blocker } : {}),
+        },
+        undefined,
+        "agenda",
+      ),
+      includeActionTitle: true,
+    };
+  }
+  const step = s("hiddenZoneAction");
+  if (
+    step === "hq_to_new_remote_install_sequence" ||
+    step === "hq_to_new_remote_rez_sequence"
+  ) {
+    const returned = n("temporaryCreditsReturned");
+    const count = n("installedCount");
+    const fort = s("createdServerId");
+    if (count === 0 && returned !== undefined)
+      return say("fortDeclined", { returned });
+    if (!fort || count === undefined)
+      throw Error("chronicle_fort_install_unbound");
+    const server = chronicleServerLabel(fort, facts.t);
+    const lines = [
+      detail("fortInstalled", { source: facts.source, server, count }),
+    ];
+    if (step === "hq_to_new_remote_rez_sequence") {
+      const target = name(d("rezzedCardDefinitionId"));
+      const rezzed = n("rezzedCount");
+      if (rezzed === 1 && target)
+        lines.push(detail("fortCardRezzed", { target }));
+      else if (rezzed === 0) lines.push(detail("fortRezDeclined"));
+      else throw Error("chronicle_fort_rez_unbound");
+    }
+    if (b("hqToNewRemoteInstallRezRezChoiceOpened"))
+      lines.push(detail("fortRezOffered"));
+    if (returned !== undefined)
+      lines.push(detail("fortBudgetReturned", { returned }));
+    return { title: lines.join(" "), category: "card" };
+  }
   if (isDataFortReclamationInstallPayload(p))
     return {
       ...say("fortInstall", {

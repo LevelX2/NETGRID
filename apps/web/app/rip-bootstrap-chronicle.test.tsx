@@ -1,10 +1,13 @@
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { applyAction, getLegalActions, getPlayerView, hashState, replayEvents } from "@netgrid/engine";
+import { applyChoice } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { presentation } from "../test-utils/chronicle-run-start";
 import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import {
+  bootstrapAttempt,
   bootstrapFixture,
   equivalentChuckLie,
   fatalAttractor,
@@ -99,3 +102,47 @@ it.each([
     }
   },
 );
+
+it("shows Bootstrap's discard before protection and reports the final outcome only once", () => {
+  const f = bootstrapAttempt("unrezzed", true);
+  const rezzed = applyChoice(f.attempted, "corp", "rez:" + f.golden);
+  const saved = applyChoice(rezzed, "corp", "prevent:" + f.golden);
+  const pending = applyChoice(rezzed, "corp", "decline");
+  const protectedByCenter = applyChoice(pending, "corp", "protect:" + f.center);
+  const trashed = applyChoice(pending, "corp", "pass");
+  const direct = bootstrapAttempt("none", true);
+  const cards = listPublicCardViews();
+  for (const locale of ["de", "en", "fr"] as const) {
+    for (const side of ["runner", "corp"] as const) {
+      const { render, cardPresentationsById: titles } = presentation(
+        cards,
+        locale,
+        side,
+      );
+      const text = (state: typeof rezzed) =>
+        render(getPlayerView(state, side).publicEvents.slice(-1), "full");
+      const target = titles[fatalAttractor]!.title;
+      const discard = titles[equivalentChuckLie]!.title;
+      for (const stage of [f.attempted, direct.attempted]) {
+        const opening = text(stage);
+        expect(opening).toContain(titles[1267]!.title);
+        expect(opening).toContain(discard);
+        expect(opening).toContain(target);
+        expect(opening).not.toContain(titles[1008]!.title);
+      }
+      expect(text(rezzed)).toContain(titles[1008]!.title);
+      expect(text(saved)).toContain(target);
+      expect(text(saved)).toContain("3");
+      expect(text(pending)).toContain(target);
+      expect(text(pending)).not.toContain(discard);
+      expect(text(pending)).toMatch(
+        /Schutzentscheidung offen|decision is pending|décision de protection/,
+      );
+      expect(text(protectedByCenter)).toContain(titles[1295]!.title);
+      expect(text(protectedByCenter)).toContain(target);
+      expect(text(protectedByCenter)).toContain("4");
+      expect(text(trashed).split(target)).toHaveLength(2);
+      expect(text(saved)).toContain(titles[1008]!.title);
+    }
+  }
+});

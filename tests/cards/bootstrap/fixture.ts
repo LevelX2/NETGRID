@@ -1,3 +1,4 @@
+import { addRezzedCorpRootForTest } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
 import { removeFromAllZones } from "../../../packages/engine/src/game/state/zone-mutation";
 import { apply } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { cyberpunkBreachFixture } from "../cyberpunk-breach/fixture";
@@ -76,4 +77,40 @@ export function bootstrapFixture(seed = "bootstrap-public-black-ice") {
     (a) => a.type === "install_card" && a.source === f.source,
   );
   return { ...f, state, hand, ice };
+}
+
+export function bootstrapAttempt(
+  protection: "rezzed" | "unrezzed" | "none",
+  damageControl = false,
+  credits = 4,
+) {
+  const { state: before, ice, hand, source } = bootstrapFixture();
+  const golden =
+    protection === "none"
+      ? undefined
+      : addRezzedCorpRootForTest(before, 1008, "r2", "golden");
+  if (golden && protection === "unrezzed") {
+    before.cardInstances[golden]!.faceup = false;
+    before.cardInstances[golden]!.rezzed = false;
+  }
+  const center = damageControl
+    ? addRezzedCorpRootForTest(before, 1295, "r3", "damage")
+    : undefined;
+  before.corp.credits = credits;
+  const attempted = apply(
+    before,
+    "runner",
+    (a) =>
+      a.source === source &&
+      a.payload?.targetCardId === ice.rezzed &&
+      a.payload.runnerRootTrashDiscardId === hand.equal,
+  );
+  return {
+    before,
+    attempted,
+    golden,
+    center,
+    target: ice.rezzed,
+    discard: hand.equal,
+  };
 }

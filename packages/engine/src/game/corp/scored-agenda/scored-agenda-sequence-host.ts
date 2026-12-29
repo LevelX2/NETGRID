@@ -1,5 +1,6 @@
 import type {
   CardDefinition,
+  CardDefinitionId,
   CardInstance,
   CardInstanceId,
   ChoiceOption,
@@ -68,6 +69,7 @@ export type CorpInstallRezSequenceHandlerHost = {
     moveCardToArchivesFaceup: (cardId: CardInstanceId) => void;
   };
   servers: {
+    newDataFortLockSource: () => CardDefinitionId | undefined;
     createRemote: () => CorpServer;
     mustServer: (serverId: string) => CorpServer;
     trashOlderRegionUpgradesInServer: (

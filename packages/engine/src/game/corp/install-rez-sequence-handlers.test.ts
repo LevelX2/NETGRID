@@ -277,6 +277,7 @@ function makeHost(
       },
     },
     servers: {
+      newDataFortLockSource: () => undefined,
       createRemote: () => {
         const nextRemoteNumber =
           state.corp.servers.filter((server) => server.kind === "remote")

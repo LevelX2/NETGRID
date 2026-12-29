@@ -209,6 +209,13 @@ export function drawAndInstallDetail(
     const threshold = n("runnerRootTrashThreshold");
     if (!discard || !target || price === undefined || threshold === undefined)
       throw Error("chronicle_discard_for_root_trash_unbound");
+    if (rootTrash === "attempted")
+      return facts.say(
+        s("iceTrashAttemptResult") === "offered"
+          ? "iceTrashDiscardPaid"
+          : "iceTrashDiscardPending",
+        { discard, target, price, threshold },
+      );
     return facts.say(
       rootTrash === "trashed"
         ? b("runnerDiscardForBlackIce")

@@ -109,6 +109,22 @@ export function applyPublicHiddenZoneContext(
   }
   const p = legalAction.payload;
   if (
+    legalAction.type === "score_agenda" &&
+    typeof p?.hqToNewRemoteInstallRezChoiceOpened === "boolean"
+  ) {
+    context.hqToNewRemoteInstallRezChoiceOpened =
+      p.hqToNewRemoteInstallRezChoiceOpened;
+    for (const key of [
+      "newDataFortLockSourceDefinitionId",
+      "installedCount",
+      "temporaryCreditsProvided",
+      "temporaryCreditsSpent",
+      "temporaryCreditsReturned",
+      "corpCreditsSpent",
+    ] as const)
+      if (typeof p[key] === "number") context[key] = p[key];
+  }
+  if (
     p?.corpRdReorderDrawResolved === true ||
     p?.corpRdReorderDrawPending === true
   ) {
@@ -149,6 +165,12 @@ export function applyPublicHiddenZoneContext(
   if (legalAction.payload?.hiddenZoneBarrier === true) {
     context.hiddenZoneBarrier = true;
     context.hiddenZoneAction = legalAction.payload.hiddenZoneAction;
+    if (
+      (p?.hiddenZoneAction === "hq_to_new_remote_install_sequence" ||
+        p?.hiddenZoneAction === "hq_to_new_remote_rez_sequence") &&
+      typeof p.createdServerId === "string"
+    )
+      context.createdServerId = p.createdServerId;
     if (
       context.hiddenZoneAction === "license_trash_rd_top" ||
       context.hiddenZoneAction === "license_archives_into_rd"

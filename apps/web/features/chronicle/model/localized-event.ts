@@ -1219,7 +1219,11 @@ export function formatSemanticChronicleEvent(
     event,
     context,
   );
-  if (installedIceProtection) replaceTitle(installedIceProtection);
+  if (installedIceProtection) {
+    if (payload.runnerRootTrashResult === "attempted")
+      appendOutcome(installedIceProtection);
+    else replaceTitle(installedIceProtection);
+  }
   const virusRemovalTitle = selectiveVirusRemovalChronicle(event, context);
   const runAction = opening?.reserved
     ? reservedRunActionReceipt(event, context, opening)

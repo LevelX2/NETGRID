@@ -47,6 +47,8 @@ export function installedIceProtectionChronicle(
           .join(" · ");
   if (p.iceTrashAttemptResult === "offered")
     return t("details.iceTrashProtectionOpen", { target, cause });
+  if (p.iceTrashAttemptResult === "deferred")
+    return t("details.iceTrashProtectionPending", { target, cause });
   if (p.iceTrashAttemptResult === "trashed")
     return t("details.iceTrashProtectionTrashed", { target, cause });
   const source = title(p.iceTrashProtectorDefinitionId);

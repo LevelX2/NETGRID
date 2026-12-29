@@ -57,7 +57,10 @@ import {
   hostOperationOnScoredAgenda,
 } from "../state/zone-mutation";
 import { buildLegalAction as action } from "../turn/action-builders";
-import { corpNewDataFortCreationLocked } from "../turn/corp-data-fort-lock";
+import {
+  activeNewDataFortCreationLocks,
+  corpNewDataFortCreationLocked,
+} from "../turn/corp-data-fort-lock";
 import {
   finalizeCorpIceInstallAfterExternalPayment,
   finalizeCorpRootInstallAfterExternalPayment,
@@ -380,6 +383,8 @@ export function createScoredEconomyRuntimeHosts(
         },
       },
       servers: {
+        newDataFortLockSource: () =>
+          activeNewDataFortCreationLocks(state)[0]?.sourceDefinitionId,
         createRemote: () => createRemote(state),
         mustServer: (serverId) => mustServer(state, serverId),
         trashOlderRegionUpgradesInServer: (server, keepCardId, legalAction) =>
