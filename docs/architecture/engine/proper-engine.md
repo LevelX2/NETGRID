@@ -36,16 +36,15 @@ ist eines geliefert. Der Gesamtabgleich folgt nach den Fachprüfungen.
 ## Ergebnisse und nächste Schritte aus RGE-01
 
 Dot meldet zwölf neue schwerwiegende Befunde aus der statischen Prüfung.
-Fünf davon sind lokal reproduziert und korrigiert. S2-A, S2-B und S4-A
-sind auf `main` übernommen. S5-A und S5-B sind im Arbeitsbranch geprüft.
-Die zwölf Befunde schließen die separat bearbeiteten Fälle S1-A und S6-C aus.
+Sieben davon sind lokal reproduziert und korrigiert. S2-A, S2-B, S4-A,
+S5-A und S5-B sind auf `main` übernommen. S7-A und S7-B sind im
+Arbeitsbranch geprüft. Die zwölf Befunde schließen die separat
+bearbeiteten Fälle S1-A und S6-C aus.
 
-**Empfohlene Reihenfolge für die sieben offenen Fälle.** Zuerst S7-A und
-S7-B prüfen. Dort kann eine Schutzreaktion ausfallen oder trotz einer
-Sperre ein neues Fort entstehen. Anschließend die fälligen Effekte zu
-Zugbeginn in S3-A und S3-B untersuchen. Zuletzt die Angebote und
-Fortsetzungen in S6-A, S6-B und S7-D prüfen. Diese Reihenfolge ist ein
-Vorschlag für weitere Aufträge.
+**Empfohlene Reihenfolge für die fünf offenen Fälle.** Zuerst S3-A und
+S3-B gemeinsam prüfen. Beide betreffen die Fortsetzung fälliger Effekte
+zu Zugbeginn nach einer Auswahl. Anschließend die Installationsangebote
+und Fortsetzungen in S6-A, S6-B und S7-D prüfen.
 
 **S2-A · Bargain with Viacox.** Bei leerem Stapel (Wurf 1) und einer
 unspielbaren Handkarte (Wurf 6) blieben nach dem Verzicht fünf statt vier
@@ -124,6 +123,44 @@ Karten mit verzögerten Effekten den Abgang und die Neuinstallation derselben
 Instanz als Gegenprobe verwenden. Bei Trash-Verboten Einzel- und
 Mehrfachziele mit verschiedenen Verursachern vergleichen.
 
+**S7-A · Bootstrap.** Der direkte Trash von Black ICE überging Golden
+Master Security und konnte bereits Erfolg melden, während die Korp noch
+über den Schutz durch Damage Control Center entschied. [Bootstrap](../../../packages/engine/src/game/turn/runner-discard-for-root-trash.ts)
+öffnet nach einem Klick und dem Abwurf einer Handkarte den
+[gemeinsamen Schutz für installiertes ICE](../../../packages/engine/src/game/run/installed-ice-trash-protection.ts).
+Die Korp kann Golden Master Security rezzen und den Trash für drei
+Credits verhindern. Verzichtet sie darauf, kann sie das ICE mit Damage
+Control Center für vier Credits schützen. Der Runner bezahlt seine Kosten
+genau einmal.
+Die [Regeltests](../../../packages/engine/src/mechanics/rip-bootstrap.native.test.ts)
+prüfen beide Entscheidungen einzeln und zusammen, fehlende Credits und
+ein inzwischen unbezahlbares Angebot. Die [Chronik](../../../apps/web/app/rip-bootstrap-chronicle.test.tsx)
+trennt den bezahlten Versuch vom Ergebnis. Lässt die Korp den Trash zu,
+bleibt der Runner der Verursacher.
+
+**S7-B · Precision Bribery.** Die Korp konnte trotz aktiver Sperre über
+[Data Fort Reclamation](../../../packages/engine/src/game/corp/scored-agenda/hq-to-new-remote-install-rez-sequence.ts)
+ein neues Fort errichten. Die [Errata](../../source/Netrunner%20Errata%201.70.md#L614)
+verlangen für die Installation ein neues Fort. Die Agenda darf im
+bestehenden Fort gewertet werden. Die [Sperre](../../../packages/engine/src/game/turn/corp-data-fort-lock.ts)
+unterbindet das HQ-Angebot und greift auch bei der
+[Erstellung des Forts](../../../packages/engine/src/game/state/zone-mutation.ts).
+Bei Sperre, fehlendem Ziel oder Verzicht gehen alle zehn temporären
+Credits zurück. Eine leere Auswahl benötigt kein Fort zur Vorprüfung.
+Die [Gegenproben](../../../packages/engine/src/game/turn/corp-data-fort-lock.test.ts)
+prüfen die veraltete Auswahl und vergleichen die Runner-Sicht bei
+ausgetauschten verdeckten Karten. Nach Entfernen der Sperre lässt sich
+Data Wall installieren und für einen Credit rezzen. Die
+[Chronik](../../../apps/web/features/chronicle/data-fort-reclamation.test.tsx)
+nennt die Karte erst beim Rez und weist die übrigen neun Credits aus.
+
+Auf `35be69f3db` bestanden 93 gezielte Regel- und 20 Chroniktests.
+Die Gegenproben umfassen Zustandsprüfung, JSON-Replay mit identischem
+Zustandshash und beide Spielersichten in DE, EN und FR. Bei weiteren
+Karten mit Trash-Effekten vor der Ablage nach möglichen Schutzreaktionen
+suchen. Bei Installationsfolgen Angebot, Vorprüfung und tatsächliche
+Fort-Erstellung mit derselben Sperre prüfen.
+
 ### Offene Gegenproben
 
 Alle folgenden Hinweise stammen aus Dots statischer Prüfung auf
@@ -135,8 +172,6 @@ Alle folgenden Hinweise stammen aus Dots statischer Prüfung auf
 | S3-B · Boardwalk und Deep Thought | Der [private Blick ins HQ](../../../packages/engine/src/game/engine-runtime-internal/turn-runner-start-runtime-resolvers.ts#L944) kann den Blick auf F&E verdrängen. Nach [Abschluss der Auswahl](../../../packages/engine/src/game/engine-runtime-internal/choice-hidden-zone-resolvers.ts#L141) nur den noch fälligen Zugbeginn-Effekt fortsetzen. | Bei zwei Boardwalk- und drei Deep-Thought-Markern beide Rechte genau einmal gewähren. Leere Zonen, private Sicht und unveränderte Zufallsziehung beim zweiten Blick prüfen. |
 | S6-A · Programme auf Daemons | Auch das [Angebot auf einem freien Host](../../../packages/engine/src/game/turn/runner-program-install-offers.ts) muss die Pflichtwahl von ICE oder Untertyp binden. Die Varianten der direkten Installation wiederverwenden. | Black Widow auf Afreet ohne ICE und mit zwei ICE-Positionen prüfen, Morphing Tool mit allen drei Untertypen. Volle Runner-MU, vollen Host, verändertes Ziel und verdeckte ICE berücksichtigen. |
 | S6-B · Pavit Bharat | Laut [Errata](../../source/Netrunner%20Errata%201.70.md#L1098) gilt das [Rez-Zeitfenster](../../../packages/engine/src/game/turn/root-rez-timing.ts) auch bei der Erklärung eines Runs auf ein Fort ohne ICE. Den Zeitpunkt an die Erklärung binden. | Rez für zwei Credits, HQ-Auswahl und Ablehnung prüfen. Ein später entferntes ICE darf das Fenster nicht nachträglich öffnen. Der reguläre Fall nach dem letzten ICE bleibt erhalten. |
-| S7-A · Bootstrap | Vor dem Trash von installiertem ICE die [gemeinsame Schutzreaktion](../../../packages/engine/src/game/run/installed-ice-trash-protection.ts) prüfen. Golden Master Security muss auf den Versuch reagieren können. | Klick und Handkarte einmal bezahlen. Verhindern für drei Credits, Ablehnen sowie eine anschließende Damage-Control-Auswahl getrennt prüfen. Erst das tatsächliche Ergebnis melden. |
-| S7-B · Precision Bribery | Die [Sperre neuer Forts](../../../packages/engine/src/game/turn/corp-data-fort-lock.ts) auch bei [Data Fort Reclamation](../../../packages/engine/src/game/corp/scored-agenda/hq-to-new-remote-install-rez-sequence.ts) beachten. | Werten im bestehenden Fort zulassen. Bei aktiver Sperre kein neues Fort erzeugen, auch nicht zur Vorprüfung der leeren Auswahl. Verzicht, Rückgabe des Budgets und Installation ohne Sperre prüfen. |
 | S7-D · Sympathetic Vibrations | Beim [erneuten Rez am Zugende](../../../packages/engine/src/game/turn/temporary-named-ice-rez.ts) auf die Folgeauswahl von Scrap Eater warten. | Mit und ohne geeignetes ICE im Archiv prüfen. Nach der Wahl nur verbliebene gleichnamige Ziele bearbeiten, Preis null und einmaligen Zugabschluss belegen. |
 
 **Abgleich mit späteren Ständen.** S6-C betrifft die Hardwarekosten von
@@ -176,14 +211,14 @@ nachgewiesen.
 Die Dateilisten aus RGE-01 bis RGE-22 enthalten alle **1.637 Pfade** des
 [Ausgangsstands cc7ddd1179](https://github.com/LevelX2/NETGRID/commit/cc7ddd1179dfc29a16dd80fe636469c03d26a5cb)
 genau einmal. Die ursprüngliche Bestandsaufnahme und die Laufzeitmessungen
-beziehen sich auf diese Version. Der Abgleich mit `1e5a881676` einschließlich
-S5-A und S5-B ergibt 1.554 unveränderte und 83 geänderte Dateien in 20 betroffenen
-Fachpaketen. Zu RGE-01 gehören 17 der geänderten Pfade.
+beziehen sich auf diese Version. Der Abgleich mit `35be69f3db` einschließlich
+S7-A und S7-B ergibt 1.544 unveränderte und 93 geänderte Dateien in 20
+betroffenen Fachpaketen. Zu RGE-01 gehören 19 der geänderten Pfade.
 Für den nächsten Abgleich
 `git diff --name-status cc7ddd1179 HEAD -- packages/engine/src packages/engine/vitest.config.ts`
 verwenden und die Änderungen gegen die Dateiliste jedes Auftrags prüfen.
 
-Die neun hinzugekommenen Pfade sind in der ursprünglichen Auftragsliste
+Die zehn hinzugekommenen Pfade sind in der ursprünglichen Auftragsliste
 nicht enthalten. Für die lokale Nachprüfung gilt folgende Zuordnung.
 
 | Fachpaket | Neuer Pfad | Entscheidende Gegenprobe |
@@ -197,6 +232,7 @@ nicht enthalten. Für die lokale Nachprüfung gilt folgende Zuordnung.
 | RGE-21 | [Verzögerte Wertung](../../../packages/engine/src/index-tests/mechanics/delayed-agenda-installation.test.ts) | Durchgehende Installation, neuen Zugriff und Zugstart mit einer zweiten Quelle vergleichen. |
 | RGE-20 | [Spielaufbau für Territory-Schutz](../../../packages/engine/src/test-fixtures/territory-trash.ts) | Das aktuelle Territory zusammen mit null bis zwei gewöhnlichen Ressourcen installieren. |
 | RGE-21 | [Korp-Trash](../../../packages/engine/src/index-tests/mechanics/territory-trash.test.ts) | Alle vier Territories bei Einzel- und Mehrfachabgang sowie die zulässigen Ziele und Kosten prüfen. |
+| RGE-20 | [Spielaufbau für Data Fort Reclamation](../../../packages/engine/src/test-fixtures/data-fort-reclamation.ts) | Ein bestehendes Fort über die Wertung hinaus erhalten und das neue Fort mit und ohne Precision Bribery prüfen. |
 
 Beim Eingang eines Fachpakets die belegten Pfade mit seiner Liste
 vergleichen. Bei einer geänderten Datei zuerst prüfen, ob der betreffende

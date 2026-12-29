@@ -113,11 +113,30 @@ Aufteilung und denselben Endbetrag ausweisen. Ein Aufschlag darf weder als
 Reduktionsbetrag noch als Reduktionsquelle erscheinen. Die Defense-KI prüft
 diese Übereinstimmung vor der Zulassung ihrer Installationsroute.
 
-Data Fort Reclamation prüft jede verdeckte HQ-Karte gegen einen leeren
-Remote. Für ICE gilt die normale ICE-Platzierungsregel, für Agenden,
-Assets und Upgrades die reguläre Root-Regel. Die Engine prüft anschließend
-die gewählte Reihenfolge auf dem entstehenden Server. So bleiben reine
-Zentral-Upgrades wie Simon Francisco bereits aus dem Angebot ausgeschlossen.
+Bei einem Versuch des Runners, installiertes ICE zu trashen, öffnet
+`openInstalledIceTrashAttempt` das gemeinsame Schutzfenster. Bei Bootstrap
+sind Klick und Abwurf dann bereits bezahlt. Nach dem Verzicht auf den ersten
+Schutz kann eine weitere Entscheidung über Damage Control Center folgen.
+Solange das ICE noch auf diese Entscheidung wartet, meldet die Engine nur
+den Versuch. Der ursprüngliche Akteur bleibt auch bei späterer Ablage
+gebunden.
+
+Die [Sperre neuer Forts](../../../packages/engine/src/game/turn/corp-data-fort-lock.ts)
+gilt für das Angebot, die erneute Prüfung einer Auswahl und für
+`createRemote` selbst. Data Fort Reclamation kann in einem vorhandenen
+Fort gewertet werden. Bei aktiver Sperre entfällt die HQ-Auswahl. Eine
+leere Auswahl beendet die Folge vor der Installationsvorprüfung.
+In beiden Fällen und bei fehlenden Zielen geht das gesamte temporäre
+Budget zurück.
+
+Bei erlaubter Erstellung prüft Data Fort Reclamation jede verdeckte
+HQ-Karte gegen ein leeres Fort. Für ICE gilt die normale Platzierungsregel,
+für Agenden, Assets und Upgrades die reguläre Root-Regel. Die Engine prüft
+anschließend die gewählte Reihenfolge auf dem entstehenden Server. So
+bleiben reine Zentral-Upgrades wie Simon Francisco bereits aus dem Angebot
+ausgeschlossen. Die öffentliche Chronik nennt das Fort und die Zahl der
+Installationen. Ein optionaler Rez gibt die Kartenidentität erst nach
+erfolgreicher Zahlung frei.
 
 Die gemeinsame Corp-Installations-/Rez-Zahlung in
 `card-lifecycle-runtime-hosts.ts` verbraucht auch rungebundene Credits.
