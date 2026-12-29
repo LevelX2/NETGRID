@@ -2,7 +2,7 @@
 
 Status: `accepted_current`
 Ursprüngliche Entscheidung: 2026-07-08
-Fortgeschriebener Stand: 2026-12-27
+Fortgeschriebener Stand: 2026-12-29
 Primärer Agent: `release-implementation-agent`
 
 ## Zweck
@@ -19,6 +19,38 @@ Der Arbeitsbaum dokumentiert den aktuellen Projektzustand, nicht seine vollstän
 4. Erledigte Activities sind kein dauerhaftes Archiv. Nach Ergebnisübertragung und Referenzprüfung dürfen sie gelöscht werden.
 5. Reviews bleiben nur solange versioniert, wie sie eine konkrete aktuelle Gate-, Contract-, Decision-, Removal-Condition- oder Statusfunktion besitzen.
 6. Große generierte Rohreports bleiben nur im Repository, wenn Code, Tests, Gates oder Scripts sie tatsächlich konsumieren.
+
+## Ein führendes Dokument je Projekt
+
+Ein Projekt mit eigenem Schwerpunkt erhält von Beginn an eine führende
+Seite im zuständigen Fachbereich. Bei laufenden Projekten die geeignete
+bestehende Seite beim nächsten Arbeitsschritt festlegen. Bereichsübersicht
+und Projektstatus verweisen darauf. Auch bei mehreren Chats, Worktrees
+oder Aufträgen im Space gilt dieselbe Seite.
+
+- **Zu Beginn** Ziel, Umfang, maßgebliche Vorgaben und Kriterien für
+  den Abschluss festhalten. Übergreifende Fachverträge bleiben an ihrem
+  Ort. Die Seite erklärt, was daraus für dieses Projekt folgt.
+- **Während der Arbeit** belegte Ergebnisse mit Quelle und Geltungsstand
+  von Annahmen und offenen Fragen unterscheiden. Entscheidungen mit Grund,
+  den nächsten Schritten und den noch fehlenden Prüfungen verbinden.
+  Nach jeder Etappe den Stand ersetzen, statt eine Chronik anzuhängen.
+- **Bei Übergaben** die verwertbaren Erkenntnisse aus Notizen, Prüfungen
+  und Rückgaben übernehmen. Ein Link auf einen Chat oder einen Anhang
+  allein reicht dafür nicht. Laufende Aufträge behalten ihre Arbeitsseiten
+  für Bearbeitung und Abnahme.
+- **Zum Abschluss** die Seite zur fachlichen Abschlussbeschreibung
+  fortschreiben. Überholte Detailpläne, Entwürfe und Prüfprotokolle nach
+  der [Referenzprüfung](#löschverfahren) und ausdrücklicher Freigabe für
+  den betroffenen Umfang entfernen. Im Regelfall bleibt eine Projektseite.
+
+Zusätzliche Bestände brauchen eine eigene laufende Aufgabe. Beispiele
+sind eine weiter befüllte Datenbank, ein von Tests gelesenes Datenpaket
+oder ein benötigter Wiederherstellungsnachweis. Auf der Projektseite
+Fundort und Zweck angeben. Bei befristetem Bedarf festhalten, wann er
+endet. Die Bereinigung betrifft die projektspezifischen Arbeitsunterlagen.
+Gemeinsam genutzte Verträge, Quellmaterial und Betriebsdaten behalten ihre
+eigenen Aufbewahrungsregeln. Die Richtlinie erteilt keine Löschfreigabe.
 
 ## Fachliche Abschlussdokumentation
 

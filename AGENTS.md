@@ -45,6 +45,22 @@ Bei Konflikten führen aktuelle Verträge, Code und ausführbare Gates.
   Nach separater Produktion `corepack pnpm assets:activate` verwenden.
   Keine manuellen Bildmanifest-Importe ergänzen.
 
+### Ein führendes Dokument je NETGRID-Projekt
+
+Für jedes Vorhaben mit eigenem Schwerpunkt von Anfang an genau ein
+[führendes Projektdokument](docs/decisions/docs-retention-current-state-policy-2026-07-08.md#ein-führendes-dokument-je-projekt)
+festlegen. Eine passende vorhandene Seite weiterführen und über die
+zuständige Übersicht auffindbar machen. Bei jeder Fortsetzung zuerst diese
+Seite lesen. Ziele, Vorgaben, belastbare Erkenntnisse, Entscheidungen,
+Pläne, offene Fragen und Prüfergebnisse dort aktuell halten.
+
+Nach jeder Etappe aufbewahrungswürdige Inhalte aus Arbeitsunterlagen und
+Dot-Rückgaben einarbeiten. Zum Abschluss bleibt im Regelfall nur das
+führende Projektdokument. Zusätzliche Unterlagen nur mit benanntem
+fortbestehendem Zweck behalten. Vor dem Entfernen Verweise und Nutzer
+der Dateien prüfen und die ausdrückliche Löschfreigabe für den konkreten
+Umfang beachten.
+
 ### Abschluss größerer Bereiche
 
 Wenn ein Modul, ein Bereich oder eine größere Funktion einen nutzbaren
