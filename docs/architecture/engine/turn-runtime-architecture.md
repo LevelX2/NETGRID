@@ -272,11 +272,19 @@ Project Venice speichert seinen Overadvance-Wert beim Scoren und gewährt
 die daraus folgenden zusätzlichen Corp-Aktionen bereits im Score-Zug sowie
 in späteren Corp-Zügen. Remote Facility gewährt beim Rezzen im eigenen
 Corp-Zug sofort eine zusätzliche Aktion; die spätere Zugstartwirkung bleibt
-erhalten. Bargain with Viacox beginnt im nächsten Runner-Zug nach seiner
-Installation; Würfelergebnisse verwenden den deterministischen RNG-Vertrag
-und erzwingen die jeweils regelgebundene Aktion. Diese Pfade sind in
-`packages/engine/src/index-tests/proteus/action-economy-debt-suite.test.ts`
-und den Originalset-Regressionen verankert.
+erhalten.
+
+Bargain with Viacox beginnt im nächsten Runner-Zug nach seiner Installation.
+Der deterministische Wurf bindet den Zusatzklick an eine Aktion. Ist diese
+unmöglich, verbraucht die Auflösung genau den bereits gewährten Klick
+und meldet den Verlust mit Quelle und Betrag. Dabei laufen Aktionszähler
+und Run-Sperre genau einmal weiter. Bei einer Pflichtstrafe werden
+verfügbare erzwungene Zusatzklicks vor freien Klicks aus demselben
+Vorrat verwendet. Bereits bezahlte Bindungen entfallen sofort. Ohne
+gewährten Klick, etwa bei Wurf 5 ohne Neben-Datenfort, entfällt auch
+die Abbuchung. Die [Regeltests](../../../packages/engine/src/index-tests/proteus/action-economy-debt-suite.test.ts)
+und die [Prüfung der Aktionsstrafen](../../../packages/engine/src/game/engine-runtime-internal/turn-action-economy-runtime.test.ts)
+decken diese Unterschiede ab.
 
 ## Wachstumsgrenzen
 

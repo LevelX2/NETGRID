@@ -1,6 +1,7 @@
 import type { GameState } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import {
+  addTurnBoundExtraActionGrant,
   applyRunnerForgoNextAction,
   consumeRunnerFutureActionDebt,
 } from "./turn-action-economy-runtime";
@@ -24,6 +25,35 @@ function state(clicks: number): GameState {
 }
 
 describe("runner action-capacity consumption", () => {
+  it.each(["immediate", "pending"])(
+    "retires the forced grant once when it pays an %s penalty",
+    (payment) => {
+      const current = state(4);
+      current.activeSide = "runner";
+      current.phase = "runner_action_phase";
+      addTurnBoundExtraActionGrant(current, {
+        side: "runner",
+        sourceCardInstanceId: "viacox",
+        sourceDefinitionId: 189,
+        restriction: "draw_card",
+        forced: true,
+      });
+      expect(current.runner.clicks).toBe(5);
+      if (payment === "immediate") applyRunnerForgoNextAction(current);
+      else {
+        current.runnerTurnFlags!.forgoNextActionsPending = 1;
+        expect(consumeRunnerFutureActionDebt(current)).toBe(1);
+      }
+      expect(current.runner.clicks).toBe(4);
+      expect(current.actionEconomy?.grants ?? []).toHaveLength(0);
+      expect(current.runnerTurnFlags).toMatchObject({
+        runnerActionOrdinal: 1,
+        runLockActionsPending: 5,
+        forgoNextActionsPending: 0,
+      });
+    },
+  );
+
   it("counts an immediately forgone action against action ordinals and run locks", () => {
     const current = state(3);
 

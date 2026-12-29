@@ -1040,6 +1040,54 @@ describe("Proteus PRO017 action economy and debt suite", () => {
     expectReplayStable(before, state);
   });
 
+  it.each([0, 1])(
+    "Bargain with Viacox roll 1 leaves four ordinary clicks with %i cards in the stack",
+    (stackSize) => {
+      const before = viacoxStateForRoll(1);
+      for (const id of before.runner.stack.slice(stackSize))
+        removeEverywhere(before, id);
+      expect(before.runner.stack).toHaveLength(stackSize);
+      expect(before.runner.clicks).toBe(5);
+      const actions = getLegalActions(before, "runner");
+      expect(actions).toHaveLength(1);
+      if (stackSize === 0)
+        expect(actions[0]!.payload?.actionEconomyAbility).toBe(
+          "forced_action_not_possible",
+        );
+      else expect(actions[0]!.type).toBe("draw_card");
+
+      const after = applyLegal(before, "runner", actions[0]!);
+      expect(after.runner.clicks).toBe(4);
+      expect(after.runner.grip).toHaveLength(
+        before.runner.grip.length + stackSize,
+      );
+      expect(after.runner.stack).toHaveLength(0);
+      expect(after.runner.credits).toBe(before.runner.credits);
+      expect(after.actionEconomy?.grants ?? []).toHaveLength(0);
+      expect(after.runnerTurnFlags?.runnerActionOrdinal).toBe(1);
+      expect(after.randomDrawRecords).toEqual(before.randomDrawRecords);
+      expect(after.randomCounter).toBe(before.randomCounter);
+      expect(
+        getLegalActions(after, "runner").some((a) => a.type === "gain_credit"),
+      ).toBe(true);
+      for (const side of ["runner", "corp"] as const) {
+        const payload = getPlayerView(after, side).publicEvents.at(-1)?.publicPayload;
+        const losses = Array.isArray(payload?.resolvedEffects)
+          ? payload.resolvedEffects.filter((effect) => effect.kind === "lose_actions")
+          : [];
+        expect(losses).toHaveLength(stackSize === 0 ? 1 : 0);
+        if (!stackSize)
+          expect(losses[0]).toMatchObject({
+            amount: 1,
+            side: "runner",
+            sourceDefinitionId: BARGAIN_WITH_VIACOX,
+            reason: "forced_action_not_possible",
+          });
+      }
+      expectReplayStable(before, after);
+    },
+  );
+
   it("Bargain with Viacox resolves an impossible roll-6 target without leaking hidden grip identity", () => {
     let state = viacoxStateForRoll(6, CORP_OPERATION);
     const grant = state.actionEconomy?.grants?.[0];
@@ -1054,7 +1102,9 @@ describe("Proteus PRO017 action economy and debt suite", () => {
 
     const before = structuredClone(state) as GameState;
     state = applyLegal(state, "runner", actions[0]!);
-    expect(state.runner.clicks).toBe(before.runner.clicks);
+    expect(before.runner.clicks).toBe(5);
+    expect(state.runner.clicks).toBe(4);
+    expect(state.randomDrawRecords).toEqual(before.randomDrawRecords);
     expect(state.runner.credits).toBe(before.runner.credits);
     expect(state.runner.grip).toEqual(before.runner.grip);
     expect(state.actionEconomy?.grants ?? []).toHaveLength(0);

@@ -15,6 +15,7 @@ import {
 import { buildLegalAction as action } from "../turn/action-builders";
 import { bindActionToGrant } from "../turn/source-bound-action";
 import { runnerActionDebtPending } from "../turn/turn-basic-execution";
+import { spendClick } from "../state/economy-mutation";
 import {
   definitionFor,
   runnerInstalledCardIds,
@@ -32,13 +33,34 @@ type ActionEconomyGrant = NonNullable<
   NonNullable<GameState["actionEconomy"]>["grants"]
 >[number];
 
+// A granted forced click can pay a penalty. Retire its restriction with
+// the same debit so it cannot be spent or forfeited a second time.
+function forgoRunnerClicks(state: GameState, amount: number): void {
+  if (!amount) return;
+  let remaining = amount;
+  for (const grant of state.actionEconomy?.grants ?? []) {
+    if (
+      grant.side !== "runner" ||
+      !grant.forced ||
+      !isTurnBoundExtraActionGrantCurrent(state, grant)
+    )
+      continue;
+    const used = Math.min(remaining, grant.remaining);
+    grant.remaining -= used;
+    remaining -= used;
+    if (remaining === 0) break;
+  }
+  if (remaining < amount) compactActionEconomy(state);
+  state.runner.clicks -= amount;
+}
+
 export function applyRunnerForgoNextAction(state: GameState): void {
   if ((state.phase === "run" || state.activeSide === "runner") && consumeRestrictedRunGrant(state, () => true)) {
     recordRunnerActionCapacityConsumed(state, 1);
     return;
   }
   if (state.runner.clicks > 0) {
-    state.runner.clicks = Math.max(0, state.runner.clicks - 1);
+    forgoRunnerClicks(state, 1);
     recordRunnerActionCapacityConsumed(state, 1);
     return;
   }
@@ -106,7 +128,7 @@ export function consumeRunnerFutureActionDebt(
   }
   flags.runOnlyActionUsedSourceIdsThisTurn = [...usedRunOnlySources].sort();
   const clicksConsumed = Math.min(state.runner.clicks, pending);
-  state.runner.clicks -= clicksConsumed;
+  forgoRunnerClicks(state, clicksConsumed);
   pending -= clicksConsumed;
   consumed += clicksConsumed;
   flags.forgoNextActionsPending = pending;
@@ -607,8 +629,22 @@ export function resolveForcedActionNotPossible(
       !state.runner.grip.includes(grant.targetCardInstanceId))
   )
     throw new Error("Die erzwungene Zielkarte liegt nicht mehr auf der Hand.");
-  grant.remaining = 0;
+  // The resolution itself is free. Only the click added with this
+  // forced grant expires, and it counts towards the turn's action ordinal.
+  spendClick(state, grant.side);
+  grant.remaining -= 1;
   compactActionEconomy(state);
+  (legalAction.resolvedEffects ??= []).push({
+    effectId: `forced-action-forgone:${state.stateVersion}:${sourceId}`,
+    kind: "lose_actions",
+    visibility: "public",
+    side: grant.side,
+    amount: 1,
+    reason: "forced_action_not_possible",
+    sourceDefinitionId: grant.sourceDefinitionId,
+    sourceTitle: publicCardTitle(grant.sourceDefinitionId),
+    restrictedActionFamily: grant.restriction,
+  });
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     forcedActionResolvedAsNotPossible: true,

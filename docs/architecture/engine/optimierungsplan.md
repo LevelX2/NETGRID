@@ -34,16 +34,24 @@ hat eines einen Zwischenstand. Keines ist vollständig geliefert.
 
 ## Nächste Schritte aus RGE-01
 
-Die fünf nachfolgenden Befunde haben hohe fachliche Priorität. Dot hat die
-Pfade auf `cc7ddd1179` statisch untersucht. Der lokale Abgleich mit
-`def9bbf395` zeigt die betreffenden Stellen weiterhin. Die Gegenproben
-sind geplant. Eine Reproduktion über Spielaktionen steht jeweils aus.
-Zuerst die beiden möglichen freien Klicks und den fehlerhaften Abgang
-eines Hosts prüfen, danach die beiden ausgelassenen Zugbeginn-Effekte.
+Dot hat die fünf Befunde auf `cc7ddd1179` statisch untersucht. Für S2-A
+ist der Fehler über Spielaktionen reproduziert und korrigiert. Für die
+übrigen vier Befunde steht die Reproduktion aus. Zuerst S2-B mit einer
+unterbrochenen Installation und S4-A mit einem vorübergehenden Host
+prüfen, danach die beiden ausgelassenen Zugbeginn-Effekte.
+
+**S2-A · Bargain with Viacox.** Bei leerem Stapel (Wurf 1) und einer
+unspielbaren Handkarte (Wurf 6) blieben nach dem Verzicht fünf statt vier
+Klicks. Die [Auflösung der unmöglichen Aktion](../../../packages/engine/src/game/engine-runtime-internal/turn-action-economy-runtime.ts#L603)
+hatte nur die Bindung entfernt. Sie verbraucht jetzt genau den gewährten
+Klick. Erfüllt er bereits eine Pflichtstrafe, erlischt die Bindung bei
+dieser Zahlung. Die [Regeltests](../../../packages/engine/src/index-tests/proteus/action-economy-debt-suite.test.ts)
+vergleichen den leeren Stapel mit einer ziehbaren Karte und prüfen
+Aktionszähler, Zufallsnachweis und Replay. Die [Chronikprüfung](../../../apps/web/features/chronicle/viacox-forfeit.test.tsx)
+belegt den einmaligen Verlust aus beiden Sichten in DE, EN und FR.
 
 | Befund | Kleinster Ansatz | Gezielte Abnahme |
 | --- | --- | --- |
-| S2-A · Bargain with Viacox | [Bei unmöglicher Pflichtaktion](../../../packages/engine/src/game/engine-runtime-internal/turn-action-economy-runtime.ts#L581) wird die Bindung aufgehoben. Der gewährte Klick bleibt offenbar übrig. Den Verfall der noch offenen Aktion an derselben Stelle abrechnen. | Wurf 1 mit leerem Stack und mit genau einer Karte vergleichen. Aus vier regulären Klicks müssen nach Verfall oder tatsächlich ausgeführtem Ziehen wieder vier werden. Eine bezahlte Pflichtstrafe darf keinen zweiten Klick kosten. |
 | S2-B · Unterbrochene Installation | Die [allgemeine Zusatzaktion](../../../packages/engine/src/game/engine-runtime-internal/action-runtime-bootstrap.ts#L630) wird anhand angebotener Kosten verbraucht. Die [Speicherwahl](../../../packages/engine/src/game/install/install-card.ts#L333) öffnet sich vor der Zahlung. Quelle und Ziel bis zur tatsächlichen Buchung oder zum regelgemäßen Verfall binden. | Viacox mit Wurf 6, vollem Speicher und passendem Programm. Abbruch und Erfolg vergleichen. Kein frei gewordener Zusatzklick, keine doppelte Zahlung. Den Fall einer unterbrochenen Finanzierung getrennt prüfen. |
 | S4-A · Sneak Preview mit Afreet | Die [Rückgabe am Zugende](../../../packages/engine/src/game/engine-runtime-internal/turn-end-runtime-resolvers.ts#L622) verschiebt den Host direkt auf die Hand. Die [bestehende Programmrückgabe](../../../packages/engine/src/game/engine-runtime-internal/lifecycle-runtime.ts#L437) behandelt auch dessen Gäste. Diesen Abgang gemeinsam nutzen. | Afreet vorübergehend installieren und ein Programm darauf ablegen. Am Zugende muss Afreet auf der Hand und der Gast im Heap liegen. Speicher und Hostbindung prüfen, auch bei vorherigem Abgang eines der Programme. |
 | S3-A · Zwei AI Board Member | Das [Angebot zu Zugbeginn](../../../packages/engine/src/game/engine-runtime-internal/turn-corp-start-runtime-resolvers.ts#L1212) endet nach der ersten Quelle. Nach Annahme oder Ablehnung die noch fälligen Instanzen in stabiler Reihenfolge bearbeiten. | Eine und zwei gewertete Kopien vergleichen. Je fälliger Quelle genau ein Wurf und eine Entscheidung, auch nach Wiederaufnahme. Die Reihenfolge gegenüber dem Pflichtziehen gesondert klären. |
