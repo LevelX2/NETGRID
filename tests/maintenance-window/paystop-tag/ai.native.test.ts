@@ -51,11 +51,17 @@ it("projects each actual selected removal amount, including a known zero", () =>
   );
   expect([...byAmount.keys()].sort()).toEqual([0, 1, 2]);
   for (const [amount, candidate] of byAmount) {
-    expect(candidate.tagEffectProfile).toMatchObject({
-      mode: "up_to_amount",
-      amount,
-      currentTagReduction: amount,
-      source: "legal_action_payload",
+    const offeredAmount = value.legalActions.find(
+      (action) => action.actionId === candidate.actionId,
+    )?.payload?.cardImplementationTagAmount;
+    expect({ amount, profile: candidate.tagEffectProfile }).toMatchObject({
+      amount: offeredAmount,
+      profile: {
+        mode: "up_to_amount",
+        amount: offeredAmount,
+        currentTagReduction: offeredAmount,
+        source: "legal_action_payload",
+      },
     });
     expect(candidate.semanticActionType).toBe("tag.remove");
     expect(candidate.costProfile).toMatchObject({

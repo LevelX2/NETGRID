@@ -37,7 +37,7 @@ it.each([1, 2])(
     expect(state.corp.servers.find((s) => s.id === "hq")!.root).toEqual(
       f.targets.slice(0, count),
     );
-    expect(state.corp.hq).toHaveLength(3 - count);
+    expect(state.corp.hq).toHaveLength(before.corp.hq.length - count + 1);
     expect(state.corp.clicks).toBe(2);
     expect(state.corp.credits).toBe(20);
     expect(state.pendingChoice).toBeUndefined();

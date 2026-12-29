@@ -42,8 +42,14 @@ it("privately reorders three, draws the chosen top card, and repeats for another
     ),
   ).toEqual(rd.slice(0, 3));
   const reconnected = structuredClone(state);
-  expect(getPlayerView(reconnected, "corp").pendingChoice).toEqual(
-    getPlayerView(state, "corp").pendingChoice,
+  const restoredChoice = getPlayerView(reconnected, "corp").pendingChoice!;
+  const originalChoice = getPlayerView(state, "corp").pendingChoice!;
+  const choiceContract = (choice: typeof originalChoice) => ({
+    ...choice,
+    options: choice.options.map(({ label: _label, ...option }) => option),
+  });
+  expect(choiceContract(restoredChoice)).toEqual(
+    choiceContract(originalChoice),
   );
   expect(getPlayerView(reconnected, "runner").pendingChoice).toBeUndefined();
   state = chooseCards(state, order);

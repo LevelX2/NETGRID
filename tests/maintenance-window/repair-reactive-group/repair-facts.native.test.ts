@@ -24,8 +24,8 @@ it("reads the exact normal Engine two-target fixed-price repair with full AP, ca
     targetCredits: 2,
     cost: { clicks: 1, credits: 2 },
   });
-  expect(q!.targets.map((t) => t.card.instanceId)).toEqual(
-    expect.arrayContaining([f.breaker, f.income]),
+  expect(q!.targets.map((t) => t.card.instanceId).sort()).toEqual(
+    [f.breaker, f.income].sort(),
   );
 });
 const mutations: Array<[string, (i: AiDecisionInput, a: LegalAction) => void]> =

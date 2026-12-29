@@ -135,9 +135,13 @@ describe("source-bound beginning protection from Runner strength reductions", ()
     );
     s = apply(s, fault);
     expect(s.runner.heap).toContain(f.ids[2]);
-    expect(s.run!.encounterIceStrengthBonuses?.[0]?.amount).toBe(
-      faultline.engine.abilities[0]!.effects[0]!.amount,
-    );
+    expect(
+      s.run!.encounterIceStrengthBonuses?.find(
+        (bonus) =>
+          bonus.sourceCardInstanceId === f.ids[2] &&
+          bonus.targetIceId === f.ice,
+      )?.amount,
+    ).toBe(faultline.engine.abilities[0]!.effects[0]!.amount);
     expect(strength(s).effectiveStrength).toBe(2);
     expect(power(s)).toBeUndefined();
     assertReplay(f.before, s);

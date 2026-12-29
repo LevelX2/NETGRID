@@ -44,7 +44,12 @@ describe("Look What Turned Up: ordinary optional installation after draw", () =>
       expect(publicText).not.toContain("old_target");
       const cost = runnerInstallCreditCost(state, "new_target");
       state = choose(state, [installOption(state, "new_target")]);
-      expect(state.cardInstances.new_target?.zone.zone).toBe("rig");
+      expect([
+        state.cardInstances.new_target?.zone.zone,
+        state.runner.rig[
+          title === "Corrosion" ? "programs" : "hardware"
+        ].includes("new_target"),
+      ]).toEqual(["rig", true]);
       expect(state.runner.credits).toBe(before.runner.credits - cost);
       expect(state.runner.clicks).toBe(0);
       expect(state.pendingRunnerDrawInstall).toBeUndefined();

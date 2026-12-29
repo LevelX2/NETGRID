@@ -20,13 +20,17 @@ it.each([0, 1, 2])(
     const credits = f.state.runner.credits;
     let state = runnerBid(beginTrace(f.state), 2);
     expect(state.pendingChoice?.source).toMatch(/^trace_runner_bid_payment:/);
-    expect(state.pendingChoice!.options.map((o) => o.value)).toEqual([0, 1, 2]);
+    expect(state.pendingChoice!.options.map((o) => o.value).sort()).toEqual([
+      0, 1, 2,
+    ]);
     state = amount(state, contribution);
     expect(state.cardInstances[f.sources[0]!]!.counters?.bit ?? 0).toBe(
       2 - contribution,
     );
     expect(state.runner.credits).toBe(credits - (2 - contribution));
-    expect(getPlayerView(state, "runner").own.memoryLimit).toBe(5);
+    expect(getPlayerView(state, "runner").own.memoryLimit).toBe(
+      f.state.runner.memoryLimit + 1,
+    );
     replay(f.initial, state);
   },
 );

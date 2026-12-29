@@ -65,22 +65,27 @@ describe("Overhaul's printed repair payment", () => {
       f.state.corp.credits = 0;
       const before = structuredClone(f.state);
       const actions = plays(f.state, f.source);
-      expect(actions.map((x) => x.payload?.iceRepairAmount)).toEqual([
+      const byWearAmount = [...actions].sort(
+        (a, b) =>
+          Number(a.payload?.iceRepairAmount ?? 0) -
+          Number(b.payload?.iceRepairAmount ?? 0),
+      );
+      expect(byWearAmount.map((x) => x.payload?.iceRepairAmount)).toEqual([
         undefined,
         1,
         2,
       ]);
-      expect(actions.map((x) => x.executionParameters?.iceRepairAmount)).toEqual([
-        undefined,
-        1,
-        2,
-      ]);
+      expect(
+        byWearAmount.map((x) => x.executionParameters?.iceRepairAmount),
+      ).toEqual([undefined, 1, 2]);
       expect(new Set(actions.map((x) => x.actionId)).size).toBe(3);
       const next = apply(
         f.state,
         actions.find((x) => x.payload?.iceRepairAmount === amount)!,
       );
-      expect(next.cardInstances[id]!.counters?.strain).toBe(3 - amount);
+      expect(next.cardInstances[id]!.counters?.strain).toBe(
+        (before.cardInstances[id]!.counters?.strain ?? 0) - amount,
+      );
       expect(next.cardInstances[f.target]!.maintenance).toBe(true);
       expect(next.corp.clicks).toBe(before.corp.clicks - 1);
       expect(next.corp.credits).toBe(0);

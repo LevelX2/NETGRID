@@ -113,7 +113,16 @@ it("offers and pays a newly possible native multi-break; rejects stale strength 
   expect(after.run!.brokenSubroutineIndexes).toEqual([0, 1]);
   const ended = apply(after, offer(after, "runner", "continue_run"));
   expect(strength(ended, f.breaker)).toBe(2);
-  expect(strengthChanges(ended).map((e) => e.amount)).toEqual([2, -2]);
+  expect(
+    strengthChanges(ended).map((e) => [
+      e.sourceCardInstanceId,
+      e.targetCardInstanceId,
+      e.amount,
+    ]),
+  ).toEqual([
+    [publicInstallationOf(f.state, f.sources[0]!), publicInstallationOf(f.state, f.breaker), 2],
+    [publicInstallationOf(f.state, f.sources[0]!), publicInstallationOf(f.state, f.breaker), -2],
+  ]);
   assertReplay(f.before, ended);
   expect(after.runner.rig.programs).toContain(f.breaker);
   expect(strength(structuredClone(after), publicInstallationOf(after, f.breaker), "corp")).toBe(4);

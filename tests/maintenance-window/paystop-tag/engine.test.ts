@@ -169,7 +169,9 @@ it("offers the Runner the actual choice to remove zero, one or two existing tags
   expect(new Set(choices.map((a) => a.actionId)).size).toBe(3);
   for (const choice of choices) {
     const after = apply(before, choice);
-    expect(after.runner.tags).toBe(3 - Number(choice.payload?.removeTagAmount));
+    expect(after.runner.tags).toBe(
+      before.runner.tags - Number(choice.payload?.removeTagAmount),
+    );
     expect(after.runner.credits).toBe(
       before.runner.credits -
         coverYourTracks.engine.characteristics.playCost.credits,
@@ -238,7 +240,7 @@ it.each([0, 1, 2])(
     )!;
     expect(selected.costs).toEqual([{ clicks: 2, credits: 2 }]);
     const after = apply(before, selected);
-    expect(after.runner.tags).toBe(3 - amount);
+    expect(after.runner.tags).toBe(before.runner.tags - amount);
     expect(after.runner.credits).toBe(0);
     expect(after.runner.clicks).toBe(before.runner.clicks - 2);
     expect(after.runner.grip.length).toBe(before.runner.grip.length - 1 + 3);

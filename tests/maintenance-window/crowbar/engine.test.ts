@@ -20,7 +20,7 @@ import {
 describe("Crowbar's bound, prepaid all-subroutine overload", () => {
   it("uses the printed install/MU and strength curve, then pays once and finishes every bound break", () => {
     const f = fixture();
-    expect(f.installedState.runner.credits).toBe(27);
+    expect(f.installedState.runner.credits).toBe(f.initial.runner.credits - 3);
     expect(f.installedState.runner.memoryUsed).toBe(1);
     expect(
       getLegalActions(f.state, "runner").some(

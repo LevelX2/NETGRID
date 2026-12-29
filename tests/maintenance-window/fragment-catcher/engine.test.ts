@@ -34,7 +34,9 @@ describe("Fragment Catcher", () => {
         expect(after.runner.credits).toBe(0);
         expect(after.runner.clicks).toBe(before.runner.clicks);
         expect(after.cardInstances[source]!.maintenance).toBe(true);
-        expect(maxHandSize(after, "runner")).toBe(5);
+        expect(maxHandSize(after, "runner")).toBe(
+          maxHandSize(before, "runner") - 2,
+        );
         expect(after.pendingChoice).toBeUndefined();
         assertReplay(before, after);
       }
@@ -49,10 +51,12 @@ describe("Fragment Catcher", () => {
       f.state.runner.grip.push(id);
       f.state.cardInstances[id]!.zone = { side: "runner", zone: "grip" };
     }
-    expect(maxHandSize(f.state, "runner")).toBe(9);
+    expect(maxHandSize(f.state, "runner")).toBe(f.state.runner.maxHandSize + 4);
     const before = packet(f.state, "net", 5).state;
     let state = prevent(before, first!, 0, 2);
-    expect(maxHandSize(state, "runner")).toBe(7);
+    expect(maxHandSize(state, "runner")).toBe(
+      maxHandSize(before, "runner") - 2,
+    );
     expect(state.runner.grip).toHaveLength(8);
     expect(
       state.pendingChoice!.options.some(
@@ -60,7 +64,9 @@ describe("Fragment Catcher", () => {
       ),
     ).toBe(false);
     state = prevent(state, second!, 0, 2);
-    expect(maxHandSize(state, "runner")).toBe(5);
+    expect(maxHandSize(state, "runner")).toBe(
+      maxHandSize(before, "runner") - 4,
+    );
     expect(state.runner.grip).toHaveLength(7);
     expect(state.pendingChoice).toBeUndefined();
     assertReplay(before, state);
@@ -153,8 +159,9 @@ describe("Fragment Catcher", () => {
     for (const support of [undefined, 677, 715]) {
       const f = fixture(support ? [733, support] : [733]);
       const source = f.installed[733]![0]!;
+      const initialLimit = maxHandSize(f.state, "runner");
       let state = prevent(packet(f.state, "net", 1).state, source, 0, 1);
-      expect(maxHandSize(state, "runner")).toBe(5);
+      expect(maxHandSize(state, "runner")).toBe(initialLimit - 2);
       const credits = state.runner.credits;
       const clicks = state.runner.clicks;
       if (!support) {
@@ -181,7 +188,7 @@ describe("Fragment Catcher", () => {
       expect(state.runner.clicks).toBe(clicks - 1);
       expect(state.runner.credits).toBe(credits - (support === 715 ? 0 : 1));
       expect(state.cardInstances[source]!.maintenance).toBeUndefined();
-      expect(maxHandSize(state, "runner")).toBe(7);
+      expect(maxHandSize(state, "runner")).toBe(initialLimit);
       expect(packet(structuredClone(state), "net", 1).opened).toBe(true);
     }
   });
@@ -189,8 +196,20 @@ describe("Fragment Catcher", () => {
 
 describe("Wartungsfenster self-trash damage shields", () => {
   it.each([
-    { definition: 641, damage: "net", opposite: "meat", preventAmount: 2, limit: 3 },
-    { definition: 715, damage: "meat", opposite: "net", preventAmount: 1, limit: 1 },
+    {
+      definition: 641,
+      damage: "net",
+      opposite: "meat",
+      preventAmount: 2,
+      limit: 3,
+    },
+    {
+      definition: 715,
+      damage: "meat",
+      opposite: "net",
+      preventAmount: 1,
+      limit: 1,
+    },
   ] as const)(
     "offers the installed $definition only for $damage, with its printed bound",
     ({ definition, damage, opposite, preventAmount, limit }) => {
@@ -202,18 +221,24 @@ describe("Wartungsfenster self-trash damage shields", () => {
       const available = before.pendingChoice!.options.filter(
         (option) => option.metadata?.sourceCardInstanceId === source,
       );
-      expect(available.some((option) => option.metadata?.amount === limit)).toBe(true);
-      expect(available.some((option) => Number(option.metadata?.amount) > limit)).toBe(false);
+      expect(
+        available.some((option) => option.metadata?.amount === limit),
+      ).toBe(true);
+      expect(
+        available.some((option) => Number(option.metadata?.amount) > limit),
+      ).toBe(false);
       const passed = choose(before, "pass");
       expect(passed.runner.rig.hardware).toContain(source);
-    const selected = available.find(
-      (option) => option.metadata?.amount === preventAmount,
-    )!;
-    const stopped = choose(before, selected.id);
+      const selected = available.find(
+        (option) => option.metadata?.amount === preventAmount,
+      )!;
+      const stopped = choose(before, selected.id);
       expect(stopped.runner.rig.hardware).not.toContain(source);
       expect(stopped.runner.heap).toContain(source);
       expect(stopped.runner.credits).toBe(before.runner.credits);
-      expect(stopped.runner.grip).toHaveLength(before.runner.grip.length - (4 - preventAmount));
+      expect(stopped.runner.grip).toHaveLength(
+        before.runner.grip.length - (4 - preventAmount),
+      );
       assertReplay(before, passed);
       assertReplay(before, stopped);
     },

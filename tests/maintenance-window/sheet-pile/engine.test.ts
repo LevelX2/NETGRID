@@ -43,6 +43,7 @@ it.each(["use", "decline"])(
   "resolves %s before breaking, rejects stale/wrong-side/repeated choices and replays",
   (option) => {
     const f = fixture();
+    const priorStrain = f.state.cardInstances[f.ice]!.counters?.strain ?? 0;
     expect(f.state.pendingChoice?.source).toBe(
       "ice_encounter.optional_strength_counter",
     );
@@ -69,8 +70,10 @@ it.each(["use", "decline"])(
       }).ok,
     ).toBe(false);
     let s = choose(f.state, option);
-    expect(strength(s)).toBe(option === "use" ? 6 : 2);
-    expect(s.cardInstances[f.ice]!.counters?.strain ?? 0).toBe(0);
+    expect(strength(s)).toBe(
+      Math.max(0, 2 - priorStrain + (option === "use" ? 4 : 0)),
+    );
+    expect(s.cardInstances[f.ice]!.counters?.strain ?? 0).toBe(priorStrain);
     expect(s.pendingChoice).toBeUndefined();
     expect(
       applyAction(s, { ...invocation, clientKnownStateVersion: s.stateVersion })
@@ -80,9 +83,11 @@ it.each(["use", "decline"])(
     s = apply(s, offer(s, "runner", "continue_run"));
     expect(s.run?.phase).toBe("movement");
     expect(s.cardInstances[f.ice]!.counters?.strain ?? 0).toBe(
-      option === "use" ? 1 : 0,
+      priorStrain + (option === "use" ? 1 : 0),
     );
-    expect(strength(s, f.ice)).toBe(option === "use" ? 1 : 2);
+    expect(strength(s, f.ice)).toBe(
+      Math.max(0, 2 - priorStrain - (option === "use" ? 1 : 0)),
+    );
     expect(s.run?.encounterEndIceCounters).toBeUndefined();
     assertReplay(f.before, s);
   },

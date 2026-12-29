@@ -148,7 +148,7 @@ it("charges each real Mongoose in a two-ICE run separately and replays both paym
   state.runner.credits = 6;
   const before = state;
   state = apply(state, pay(state));
-  expect(state.runner.credits).toBe(4);
+  expect(state.runner.credits).toBe(before.runner.credits - 2);
   const firstIce = before.run!.encounteredIceId;
   for (
     let step = 0;
@@ -173,7 +173,7 @@ it("charges each real Mongoose in a two-ICE run separately and replays both paym
   expect(state.run?.phase).toBe("encounter_ice");
   expect(state.run!.encounteredIceId).not.toBe(firstIce);
   state = apply(state, pay(state));
-  expect(state.runner.credits).toBe(2);
+  expect(state.runner.credits).toBe(before.runner.credits - 4);
   expect(state.runner.rig.programs).toHaveLength(1);
   expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
   const replay = replayEvents(

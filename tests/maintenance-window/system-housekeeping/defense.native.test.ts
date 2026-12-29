@@ -95,7 +95,14 @@ it("binds the real operation to the existing Defense search and resolves its act
   expect(selected.type).toBe("resolve_choice");
   state = apply(state, selected, next.selectedChoices);
   expect(state.pendingChoice).toBeUndefined();
-  expect(state.corp.hq).toHaveLength(before);
+  const selectedIds = next.selectedChoices?.selectedOptionIds;
+  const target = Array.isArray(selectedIds) ? selectedIds[0] : undefined;
+  if (typeof target !== "string") throw Error("Missing selected HQ card");
+  expect([
+    state.corp.hq.length,
+    state.corp.hq.includes(target),
+    state.corp.rd.at(-1),
+  ]).toEqual([before, false, target]);
 });
 it("keeps overfull HQ blocked and rejects a malformed quote without legacy-field substitution", () => {
   const state = nativeState();

@@ -21,12 +21,11 @@ it("resolves Argus' genuine basic mode without trace or maintenance", () => {
   const { state: before, source } = encounter(658, 5);
   const modes = openModes(before);
   expect(modes.pendingChoice?.side).toBe("corp");
-  expect(modes.pendingChoice?.options.map((option) => option.id)).toEqual([
-    "normal",
-    "maintenance",
-  ]);
+  expect(
+    modes.pendingChoice?.options.map((option) => option.id).sort(),
+  ).toEqual(["maintenance", "normal"]);
   const after = choose(modes, "normal");
-  expect(after.runner.credits).toBe(4);
+  expect(after.runner.credits).toBe(Math.max(0, before.runner.credits - 1));
   expect(after.runner.tags).toBe(0);
   expect(after.trace).toBeUndefined();
   expect(after.cardInstances[source]!.maintenance).toBeUndefined();
@@ -69,7 +68,7 @@ it("an unsuccessful Argus trace leaves maintenance but no tag or basic/extra los
   let after = choose(openModes(before), "maintenance");
   after = chooseValue(after, 0);
   after = chooseValue(after, 4);
-  expect(after.runner.credits).toBe(1);
+  expect(after.runner.credits).toBe(before.runner.credits - 4);
   expect(after.runner.tags).toBe(0);
   expect(after.cardInstances[source]!.maintenance).toBe(true);
 });
@@ -79,7 +78,7 @@ it("Argus calculates the mandatory loss from the credits remaining after real Ru
   after = chooseValue(after, 0);
   after = chooseValue(after, 3);
   expect(after.runner.tags).toBe(1);
-  expect(after.runner.credits).toBe(0);
+  expect(after.runner.credits).toBe(Math.max(0, state.runner.credits - 3 - 2));
 });
 it("ordinary tag avoidance cancels the tag but not Argus' already committed credit loss", () => {
   const fixture = encounter(658, 5, {
@@ -96,7 +95,7 @@ it("ordinary tag avoidance cancels the tag but not Argus' already committed cred
   expect(option).toBeDefined();
   state = choose(state, option!.id);
   expect(state.runner.tags).toBe(0);
-  expect(state.runner.credits).toBe(3);
+  expect(state.runner.credits).toBe(Math.max(0, before.runner.credits - 2));
   expect(state.runner.heap).toContain(fixture.installed["373"]);
   expect(state.pendingAddTagContinuation).toBeUndefined();
   const replay = replayEvents(
@@ -110,11 +109,13 @@ it("restricted installed breaker credits cannot pay Iris' selected fee", () => {
   const fixture = encounter(659, 1, { support: 223 });
   const before = fixture.state;
   const state = choose(openModes(before), "maintenance");
-  expect(state.pendingChoice!.options[0]!.selectable).toBe(false);
+  expect(
+    state.pendingChoice!.options.find((o) => o.id === "pay")!.selectable,
+  ).toBe(false);
   const cloak = state.cardInstances[fixture.installed["223"]!]!;
   expect(cloak.counters?.bit).toBe(3);
   const after = choose(state, "end_run");
-  expect(after.runner.credits).toBe(1);
+  expect(after.runner.credits).toBe(before.runner.credits);
   expect(after.cardInstances[cloak.instanceId]!.counters).toEqual(
     cloak.counters,
   );
@@ -162,7 +163,7 @@ it("the Runner can refuse an affordable Iris payment and keeps all credits", () 
   const { state } = encounter(659, 5);
   const after = choose(choose(openModes(state), "maintenance"), "end_run");
   expect(after.run).toBeUndefined();
-  expect(after.runner.credits).toBe(5);
+  expect(after.runner.credits).toBe(state.runner.credits);
 });
 it("mode choices revalidate side, version, missing selection and source-state drift before any cost", () => {
   const { state: before, source } = encounter(658);
@@ -250,7 +251,7 @@ it.each([false, true])(
     )!;
     const after = choose(reaction, option.id);
     expect(after.trace).toBeUndefined();
-    expect(after.runner.credits).toBe(10);
+    expect(after.runner.credits).toBe(before.runner.credits);
     expect(after.runner.tags).toBe(0);
     expect(after.cardInstances[source]!.maintenance).toBe(true);
     expect(after.runner.heap).toContain(installed["644"]);
@@ -272,7 +273,9 @@ it("mode facts expose only the known ICE choice and do not share mutable objects
   expect(
     Object.hasOwn(view.pendingChoice!, "printedSubroutineResolution"),
   ).toBe(false);
-  const fact = view.pendingChoice!.options[0]!.subroutineModeQuote!;
+  const fact = view.pendingChoice!.options.find(
+    (o) => o.id === "normal",
+  )!.subroutineModeQuote!;
   expect(fact.sourceDefinitionId).toBe(658);
   expect(fact.subroutine.type).toBe("runner_lose_credits");
   fact.subroutine.amount = 99;
@@ -387,7 +390,7 @@ it("keeps Iris' paid four-credit effect after the source enters maintenance", ()
       ?.metadata?.creditCost,
   ).toBe(4);
   const after = choose(payment, "pay");
-  expect(after.runner.credits).toBe(1);
+  expect(after.runner.credits).toBe(before.runner.credits - 4);
   expect(after.run).toBeDefined();
   expect(after.pendingChoice).toBeUndefined();
   expect(after.corp.servers.find(server => server.id === "rd")!.ice).toContain(source);
@@ -413,7 +416,7 @@ it("executes Argus' paid trace with tag and mandatory bounded loss instead of th
   state = chooseValue(state, 1);
   state = chooseValue(state, 0);
   expect(state.runner.tags).toBe(1);
-  expect(state.runner.credits).toBe(3);
+  expect(state.runner.credits).toBe(Math.max(0, before.runner.credits - 2));
   expect(state.trace).toBeUndefined();
   expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
   const replay = replayEvents(

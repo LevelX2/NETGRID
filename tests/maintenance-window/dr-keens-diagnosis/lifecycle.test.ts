@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { expect, it } from "vitest";
 import { cardSpec as nightjar } from "../../../packages/cards/src/specs/maintenance-window/mw_r04_nightjar.card-spec";
 import {
@@ -60,7 +61,16 @@ it("supports the normal single break and finishes a paid overload after recipien
     f.state.runner.credits - normal!.cost.amount - emergency!.cost.amount,
   );
   expect(strength(state, f.breaker)).toBe(1);
-  expect(strengthChanges(state).map((e) => e.amount)).toEqual([2, -2]);
+  expect(
+    strengthChanges(state).map((e) => [
+      e.sourceCardInstanceId,
+      e.targetCardInstanceId,
+      e.amount,
+    ]),
+  ).toEqual([
+    [publicInstallationOf(f.state, f.sources[0]!), publicInstallationOf(f.state, f.breaker), 2],
+    [publicInstallationOf(f.state, f.sources[0]!), publicInstallationOf(f.state, f.breaker), -2],
+  ]);
   expect(
     getLegalActions(state, "runner").some((a) => a.source === f.breaker),
   ).toBe(false);

@@ -216,7 +216,9 @@ it("does not grant either side three credits when Liquidity Release is stolen", 
   expect(state.runner.scoreArea).toContain(agenda);
   expect(state.corp.credits).toBe(corpCash);
   expect(state.runner.credits).toBe(runnerCash);
-  expect(getPlayerView(state, "runner").own.agendaPoints).toBe(2);
+  expect(getPlayerView(state, "runner").own.agendaPoints).toBe(
+    getPlayerView(before, "runner").own.agendaPoints + 2,
+  );
   const replay = replayEvents(
     before,
     state.eventLog.slice(before.eventLog.length),

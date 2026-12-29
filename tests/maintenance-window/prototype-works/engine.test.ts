@@ -49,7 +49,13 @@ it("puts two credits on rez even after a basic advance, spends only those credit
     const offer = advance(s, f.agenda);
     expect(offer.costs).toEqual([{ clicks: 1, credits: 0 }]);
     s = apply(s, offer);
-    expect(s.cardInstances[f.source]!.counters?.bit ?? 0).toBe(remaining);
+    expect([
+      s.cardInstances[f.source]!.counters?.bit ?? 0,
+      s.cardInstances[f.agenda]!.advancementCounters,
+    ]).toEqual([
+      remaining,
+      before.cardInstances[f.agenda]!.advancementCounters + 3 - remaining,
+    ]);
     expect(s.corp.credits).toBe(balance);
   }
   expect(advance(s, f.agenda).costs).toEqual([{ clicks: 1, credits: 1 }]);
@@ -71,6 +77,7 @@ it.each(["decline", "agenda", "bank"] as const)(
     const clicked = s.corp.clicks,
       credits = s.corp.credits;
     const count = s.cardInstances[f.agenda]!.advancementCounters;
+    const bankCount = s.cardInstances[f.bank]!.advancementCounters;
     const action = getLegalActions(s, "corp").find(
       (a) => a.type === "resolve_choice",
     )!;
@@ -97,7 +104,7 @@ it.each(["decline", "agenda", "bank"] as const)(
       count + (choice === "agenda" ? 2 : 0),
     );
     expect(s.cardInstances[f.bank]!.advancementCounters).toBe(
-      choice === "bank" ? 2 : 0,
+      bankCount + (choice === "bank" ? 2 : 0),
     );
     expect(s.corpDevelopment!.basicAdvanceCount).toBe(0);
     const log = JSON.stringify(
