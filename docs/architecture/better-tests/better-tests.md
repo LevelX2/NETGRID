@@ -229,13 +229,25 @@ Die anderen 309 der 311 Pfade sind gegenüber dem gebundenen Quellstand gleich.
 Sechs später hinzugekommene Testpfade stehen außerhalb dieses festen Umfangs
 und sind im Register als nächste Nachpflegegrenze benannt.
 
+Eine weitere Paralleländerung bis zum Abschlussstand
+`1de074ee2b` betrifft `packages/shared/src/chronicle-sequence.test.ts`:
+`cb14b6ba60741acf072e8ee639668344eccb9e5e` ergänzt dort CHR-11c.2-Nachweise.
+Deshalb ist [BT-122](https://chatgpt.com/space/page_8d4375309cfc8191909ad54ba3c1c807)
+auf derselben Auftragsseite und in der Liste bis zum aktuellen Quell-/Abnahme-
+abgleich **BLOCKIERT/P3**. Der alte Stand darf die jüngeren Prüfungen nicht
+überschreiben. Der neue Blob und SHA-256 sind im Register und Auftrag gebunden;
+der vollständige aktuelle Quellstand muss vor Ausführung bereitgestellt werden.
+Zum Abschluss sind damit 308 Vergleichspfade unverändert, einer später geändert
+und zwei entfernt. Die Erstzuordnung bleibt nachvollziehbar erhalten.
+
 Für die **169 aktiven neuen Pakete mit 275 vorhandenen Dateien** gilt:
 
 | Status | Pakete | Voraussetzung |
 | --- | ---: | --- |
-| BEREIT/P3 | 148 | Gebundene Quellen und gezielte Prüfaufträge stehen bereit. |
+| BEREIT/P3 | 147 | Gebundene Quellen und gezielte Prüfaufträge stehen bereit. |
 | BLOCKIERT/P3 · Meister D | 13 | Bestätigte lokale D-Abnahme und erneuter Abgleich von Quellstand und Schreibbereich. Keine erneute C-Implementierung oder D-Vorwegnahme. |
 | BLOCKIERT/P3 · Browser | 8 | Ein tatsächlich funktionierender isolierter E2E-Prüfweg; der dokumentierte Dot-Cloud-Starter scheitert an `tsx`-CLI-IPC mit `listen EPERM`. Lokale Browserverfügbarkeit ersetzt diese Voraussetzung nicht. |
+| BLOCKIERT/P3 · Quellabgleich | 1 | BT-122 mit der parallelen CHR-11c.2-Integration abgleichen und aktuell neu binden. |
 
 Der vollständige private Quellpatch rekonstruiert den festen Prüfstand aus dem
 für Dot erreichbaren GitHub-Commit

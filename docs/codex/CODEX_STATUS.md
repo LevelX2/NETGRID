@@ -127,9 +127,11 @@ The 311 added JS/TS paths are reconciled with previous scopes and acceptances:
 24 already accepted, ten covered by existing assignments and 277 initially
 assigned to 170 small P3 packets. A final check against concurrent main removed
 BT-141 from execution because its two test files were retired in e7ccf17ab01.
-The 169 active new packets cover 275 remaining files: 148 ready and 21 blocked
+The 169 active new packets cover 275 remaining files: 147 ready and 22 blocked
 (13 awaiting separate Meister-D acceptance and scope reconciliation, eight
-awaiting a working isolated Cloud E2E executor). Seven files have only limited
+awaiting a working isolated Cloud E2E executor, BT-122 awaiting a fresh source
+and acceptance reconciliation after concurrent CHR-11c.2 changes in cb14b6ba607).
+Seven files have only limited
 follow-up scopes. Every new link occurs exactly once in the existing queue.
 The project register binds all source hashes, old acceptances and task links;
 six newer paths and new cases in older files remain outside this fixed scope.

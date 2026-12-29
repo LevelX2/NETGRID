@@ -29,7 +29,8 @@
     "Dateiteilungen mit AST-normalisierten Testaufrufen, Parametertabellen und dem gebundenen F73-Abnahmestand abgeglichen",
     "Neue Fälle und veränderte Restbereiche getrennt; keine doppelte neue Deklarationszuordnung",
     "Alle 170 gespeicherten Seiten nativ rückgelesen, sämtliche Dateipfade/SHA/Teilbereichszeilen/Status geprüft",
-    "Abschließender Abgleich mit parallelem main: 309 ursprüngliche Pfade unverändert, zwei Dateien entfernt; BT-141 auf Auftragsseite und Liste zurückgezogen. Sechs neuere Testpfade separat abgegrenzt."
+    "Abschließender Abgleich mit parallelem main: 309 ursprüngliche Pfade unverändert, zwei Dateien entfernt; BT-141 auf Auftragsseite und Liste zurückgezogen. Sechs neuere Testpfade separat abgegrenzt.",
+    "Nachfolgende parallele CHR-11c.2-Integration erkannt; BT-122 auf derselben Seite und in der Liste bis zum aktuellen Quell-/Abnahmeabgleich blockiert."
   ],
   "runtimeTestsExecuted": false,
   "files": [
@@ -2816,7 +2817,14 @@
       "evidence": [],
       "orders": [
         "BT-122"
-      ]
+      ],
+      "currentStatus": "quellabgleich_offen",
+      "currentStateEvidence": {
+        "commit": "cb14b6ba60741acf072e8ee639668344eccb9e5e",
+        "reason": "Parallele CHR-11c.2-Erweiterung: vollständigen aktuellen Quellstand bereitstellen und neue Fälle mit der Abnahme abgleichen, bevor derselbe Auftrag neu gebunden wird.",
+        "gitBlob": "36146d778c6b334e3f364244effbf9850bb4a527",
+        "sha256": "6ab2589ca5acdc382571c189940f02273a1b9eaaf6b3038b4c7420694ae5ec7d"
+      }
     },
     {
       "path": "packages/shared/src/completion-draw-receipt.test.ts",
@@ -7182,7 +7190,15 @@
           "kind": "whole",
           "sourceSha256": "7c886e6a7b74694c92a88a478991cad81855b42d317222f508b0ad6dc247634d"
         }
-      ]
+      ],
+      "currentStatus": "BLOCKIERT",
+      "currentPrerequisite": "source-reconciliation-chr11c2",
+      "currentStateEvidence": {
+        "commit": "cb14b6ba60741acf072e8ee639668344eccb9e5e",
+        "reason": "Parallele CHR-11c.2-Erweiterung: vollständigen aktuellen Quellstand bereitstellen und neue Fälle mit der Abnahme abgleichen, bevor derselbe Auftrag neu gebunden wird.",
+        "gitBlob": "36146d778c6b334e3f364244effbf9850bb4a527",
+        "sha256": "6ab2589ca5acdc382571c189940f02273a1b9eaaf6b3038b4c7420694ae5ec7d"
+      }
     },
     {
       "code": "BT-123",
@@ -8405,10 +8421,10 @@
     }
   ],
   "currentState": {
-    "observedMain": "6e8015dfd5aeafaf1dfc4fe326d5b8b5cd8297eb",
+    "observedMain": "1de074ee2b40aa8b2c82e0b892f7d0743b499518",
     "activeNewPackets": 169,
-    "ready": 148,
-    "blocked": 21,
+    "ready": 147,
+    "blocked": 22,
     "withdrawn": 1,
     "activeNewlyAssignedFiles": 275,
     "removedFiles": 2,
@@ -8424,6 +8440,8 @@
       "packages/engine/src/index-tests/mechanics/delayed-agenda-installation.test.ts",
       "packages/engine/src/index-tests/mechanics/territory-trash.test.ts"
     ],
-    "note": "Gebundene Erstzuordnung bleibt erhalten. BT-141 entfällt nach paralleler Entfernung seiner zwei Dateien; keine Qualitätsabnahme und keine Archivierung. Spätere Dateien außerhalb der 311 brauchen eigenen Abgleich vor neuer Vergabe."
+    "note": "Gebundene Erstzuordnung bleibt erhalten. BT-141 entfällt nach paralleler Entfernung seiner zwei Dateien; keine Qualitätsabnahme und keine Archivierung. Spätere Dateien außerhalb der 311 brauchen eigenen Abgleich vor neuer Vergabe. BT-122 bleibt nach paralleler CHR-11c.2-Änderung bis zum aktuellen Quell-/Abnahmeabgleich blockiert.",
+    "previousObservedMain": "6e8015dfd5aeafaf1dfc4fe326d5b8b5cd8297eb",
+    "sourceReconciliationPackets": 1
   }
 }
