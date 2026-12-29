@@ -98,16 +98,20 @@ leaves that question open.
 ### Chronik-Rework
 
 The [history redesign](../architecture/localization/chronik-rework/Projektblatt.md)
-is in planning. The pilot covers Angel Gibson's private HQ inspection and
-the spare parts catalogue search with optional installation. The existing
+is partly implemented. That page is the single project reference for its
+behavior, decisions, roadmap, accepted state and remaining checks. The
 [event presentation contract](../architecture/localization/engine-presentation-boundaries.md)
-continues to govern live play and replay.
+and [sequence contract](../architecture/localization/chronik-rework/Ablaufvertrag.md)
+remain the technical authorities.
 
-[CHR-01](../architecture/localization/chronik-rework/Umsetzungsplan.md)
-records the baseline and pilot independently. During reconciliation check
-the public event types as well as file conflicts. A consistent history
-with all public results is the goal. Runtime and transfer savings have
-not been demonstrated.
+The accepted product baseline is c29236255e (CHR-09b.2); later unrelated
+main changes do not replace that evidence. The third Dot rework
+of CHR-11c.2 (FINAL-v4) has been delivered and awaits local review. FINAL-v3
+had a received-result adapter that checked continuity outside the shared
+projection; the new delivery has not yet been assessed locally. The overall goal is paused. The separately authorized
+Dot delivery cycle uses the updated repository project documentation. Full
+family coverage, browser checks, mode removal and final acceptance remain
+open. Runtime and transfer savings have not been demonstrated.
 
 ## Engine and players
 

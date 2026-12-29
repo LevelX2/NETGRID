@@ -19,10 +19,12 @@ die Verwaltung der Kartenbilder.
 
 ## Spielchronik
 
-Das [Projektblatt zum Chronik-Rework](localization/chronik-rework/Projektblatt.md)
-beschreibt die gemeinsame Darstellung für Live-Spiel und Replay. Der
-[Umsetzungsplan](localization/chronik-rework/Umsetzungsplan.md) ordnet die
-Gegenproben aus den Reviews den Arbeitsschritten und ihren Abnahmen zu.
+Das [Chronik-Rework](localization/chronik-rework/Projektblatt.md) führt Ziel,
+Funktionsweise, belegten Stand, offene Pakete und Abnahme der gemeinsamen
+Spielchronik. [Ablaufvertrag](localization/chronik-rework/Ablaufvertrag.md),
+[Migrationskarte](localization/chronik-rework/Migrationskarte.md) und
+[Messbasis](localization/chronik-rework/Messung.md) erfüllen getrennte technische
+Referenz- und Prüfaufgaben.
 
 ## Vom Kartenentwurf zur Spielaktion
 

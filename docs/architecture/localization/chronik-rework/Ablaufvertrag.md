@@ -1,7 +1,9 @@
 # Öffentliche Abläufe der Spielchronik
 
-**CHR-03b · Öffentlicher Vertrag** aus dem Entwurf auf `eab83915ca`.
-[Umsetzungsplan](Umsetzungsplan.md) · [Migrationskarte](Migrationskarte.md) ·
+Technischer Vertrag für öffentliche Abläufe und ihre geprüften Belege.
+Projektstand, Paketfolge und Gesamtabnahme führt das
+[Chronik-Rework](Projektblatt.md).
+[Migrationskarte](Migrationskarte.md) ·
 [Öffentliche Ereignisse](../../engine/public-event-payload-architecture.md) ·
 [Präsentation](../engine-presentation-boundaries.md).
 
