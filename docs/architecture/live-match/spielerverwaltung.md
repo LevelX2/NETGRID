@@ -208,10 +208,14 @@ Werte eines konkreten Servers.
   decken Fristen, konkurrierende Rückkehr und wertungsfreie Ergebnisse ab.
 - Der [HTTP-Test für beide Zustimmungen](../../../apps/server/src/sealed-s4-http.test.ts)
   prüft das Warten auf die zweite Seite und die Fortsetzung mit den
-  bisherigen Uhrwerten. Der [Browserfall zur Pause](../../../tests/e2e/match-pause-resume.spec.ts)
-  erwartet nach dem Klick des Gastgebers noch die sofortige Rückkehr.
-  Für den Nachweis der gemeinsamen Wiederaufnahme fehlt hier die zweite
-  Bestätigung.
+  bisherigen Uhrwerten.
+- Der [Firefox-Test zur Pause](../../../tests/e2e/match-pause-resume.spec.ts)
+  prüft zwei Konten und eine Zuschaueransicht. Die erste Bestätigung lässt
+  Spielstand, eingefrorene Uhr und Speichertermin bestehen. Erst nach der
+  zweiten kehren beide Konten in dieselbe Partie mit derselben Zustandsversion
+  zurück und Zuschauer sehen das Spielfeld wieder. Eine andere laufende
+  Partie blockiert die Rückkehr. Der gezielte Lauf am 29.12.2026 bestand
+  auch die Fälle mit veralteter Version und ungültiger Verbindungskennung.
 - Der [Browserfall zur Abmeldung](../../../tests/e2e/menu-logout.spec.ts)
   prüft die getrennten Abmeldewege. Für gezielte Wiederholungen gelten
   die [Testregeln](../../runbooks/testing.md).
