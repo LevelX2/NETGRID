@@ -747,8 +747,26 @@ test("continuation: only the net payout first finances the two-turn win", () => 
   assert.equal(trial.end.corp, 7);
   assert.equal(trial.end.runner, 4);
   assert.equal(trial.end.cash, 2);
-  assert.equal(events.filter((e) => e.reason === "advanced").length, 6);
-  assert.equal(events.filter((e) => e.reason === "scored").length, 2);
+  const paidSteps = events
+    .filter((e) => e.reason === "advanced" || e.reason === "scored")
+    .sort((a, b) => a.version - b.version);
+  assert.deepEqual(
+    [
+      new Set(paidSteps.map((e) => e.version)).size,
+      ...paidSteps.map((e) => e.reason),
+    ],
+    [
+      8,
+      "advanced",
+      "advanced",
+      "advanced",
+      "scored",
+      "advanced",
+      "advanced",
+      "advanced",
+      "scored",
+    ],
+  );
 });
 test("continuation: higher-priority R&D defense remains in charge", () => {
   const { protectedRd, ...x } = sequence;

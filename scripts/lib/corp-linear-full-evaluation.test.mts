@@ -288,15 +288,19 @@ describe("B/L command prefix", () => {
     );
     assert.equal(r.matchedActions, 1);
     assert.equal(r.unmatchedTail, null);
-    assert.deepEqual(r.firstCommandDifference, {
-      index: 1,
-      side: "corp",
-      referenceType: "gain_credit",
-      linearType: "draw_card",
-      changedLeaders: true,
-      referenceSelected: 1,
-      linearSelected: 0,
-    });
+    const difference = r.firstCommandDifference;
+    assert.deepEqual(
+      difference && [
+        difference.index,
+        difference.side,
+        difference.referenceType,
+        difference.linearType,
+        difference.changedLeaders,
+        difference.referenceSelected,
+        difference.linearSelected,
+      ],
+      [1, "corp", "gain_credit", "draw_card", true, 1, 0],
+    );
   });
   it("reports an unmatched technical tail separately, not as a command divergence", () => {
     const r = compareCommonPrefix([proof(0)], [proof(0), proof(1)]);

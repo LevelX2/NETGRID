@@ -180,14 +180,28 @@ function bind(
 describe("observe in the original comparison without changing its decision", () => {
   it("reports all indices and pairwise rankings for a complete window", () => {
     const x = input();
-    const r = inspect(x);
+    const score = scoreLinearWindow(x, true);
+    const r = observeLinearGaps(x, score);
     assert.deepEqual(
       r.rows.map((o) => o.index),
       [0, 1],
     );
     assert.deepEqual(r.issues, []);
     assert.equal(r.firstReason, null);
-    assert(r.ranking);
+    const referenceGap = score.reference[0]! - score.reference[1]!;
+    const usedGap = score.used[0]! - score.used[1]!;
+    assert.deepEqual(
+      r.ranking && [
+        r.ranking.reversedPairs,
+        r.ranking.tieChanges,
+        r.ranking.gapChangedPairs,
+      ],
+      [
+        Number(referenceGap * usedGap < 0),
+        Number((referenceGap === 0) !== (usedGap === 0)),
+        Number(referenceGap !== usedGap),
+      ],
+    );
     const changed = observeLinearGaps(x, {
       reference: [1, 0],
       used: [0, 1],

@@ -49,7 +49,7 @@ test("A fixed nominal attack maximum can lose terminal danger; missing projectio
     alternatives: [outlook(0, true, false), {}],
   } as unknown as Parameters<typeof unchangedComparison>[0];
   const scores = Object.freeze([1, 2]);
-  assert.equal(unchangedComparison(x, scores, 12).unchangedValues, scores);
+  assert.deepEqual(unchangedComparison(x, scores, 12).unchangedValues, scores);
   assert.equal(
     unchangedComparison(x, scores, 12).blockedByIncompleteProjection,
     true,
