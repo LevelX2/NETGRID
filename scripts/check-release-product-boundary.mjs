@@ -186,23 +186,37 @@ function runSelfTest() {
     ["data/runtime/multiplayer/netgrid.sqlite", "data/unknown/file.json"],
     policy,
   );
-  if (negative.findings.length !== 2) {
+  if (
+    JSON.stringify([...negative.findings].sort()) !==
+    JSON.stringify(
+      [
+        "data/runtime/multiplayer/netgrid.sqlite: versionierte Datei verletzt **/*.sqlite",
+        "data/unknown/file.json: keine Releaseklassifikation",
+      ].sort(),
+    )
+  ) {
     throw new Error(
-      `Selftest: zwei Findings erwartet, ${negative.findings.length} erhalten.`,
+      `Selftest: unerwartete Trackingsbefunde ${JSON.stringify(negative.findings)}.`,
     );
   }
 
+  const runtimeConsumer = "apps/server/src/example.ts";
+  const developmentConsumer = "packages/ai/src/simulation/example.ts";
   const importFindings = auditRuntimeDataImports(
-    ["apps/server/src/example.ts", "packages/ai/src/simulation/example.ts"],
+    [runtimeConsumer, developmentConsumer],
     policy,
     (file) =>
-      file.includes("server")
+      file === runtimeConsumer
         ? 'import data from "../../../data/ai/example.json";'
         : 'import data from "../../../../data/ai/example.json";',
   );
-  if (importFindings.length !== 1) {
+  if (
+    importFindings.length !== 1 ||
+    importFindings[0] !==
+      `${runtimeConsumer}: direkter Produktdatenimport ../../../data/ai/example.json umgeht @netgrid/runtime-data`
+  ) {
     throw new Error(
-      `Selftest: ein direkter Runtime-Datenimport erwartet, ${importFindings.length} erhalten.`,
+      `Selftest: unerwartete Runtime-Datenimportbefunde ${JSON.stringify(importFindings)}.`,
     );
   }
 

@@ -664,15 +664,56 @@ if (definition.id === 418) runCardRule();
   ];
   const checks = analyzeSources(sources);
   const required = new Map([
-    ["@ts-nocheck in productive architecture scope", "@ts-nocheck"],
-    ["runtime escape hatches removed", "runtime escape hatch"],
+    [
+      "@ts-nocheck in productive architecture scope",
+      ["@ts-nocheck", ["@ts-nocheck in productive architecture scope"]],
+    ],
+    [
+      "runtime escape hatches removed",
+      [
+        "runtime escape hatch",
+        [
+          "open string index signature for runtime dependencies",
+          "Record<string, unknown> runtime dependency bag",
+          "generic runtime bag type alias",
+          "general callable runtime bag",
+          "Proxy-based runtime dependency dispatch",
+          "general runtime member resolver",
+          "broad cast bypasses runtime contract",
+        ],
+      ],
+    ],
     [
       "effect families are domain-owned and exhaustive",
-      "context effect family",
+      [
+        "context effect family",
+        ["numbered or catch-all context effect family"],
+      ],
     ],
-    ["card-specific productive runtime names", "card-specific runtime name"],
-    ["active card-id rule decisions removed", "card-id rule decision"],
-    ["registry uses real grouped registries", "all-card registry monolith"],
+    [
+      "card-specific productive runtime names",
+      [
+        "card-specific runtime name",
+        ["card-specific name appears in productive runtime or semantic logic"],
+      ],
+    ],
+    [
+      "active card-id rule decisions removed",
+      [
+        "card-id rule decision",
+        [
+          "card-id set or constant can control behavior",
+          "direct numeric definition id in productive rule path",
+        ],
+      ],
+    ],
+    [
+      "registry uses real grouped registries",
+      [
+        "all-card registry monolith",
+        ["registry replacement monolith is forbidden"],
+      ],
+    ],
   ]);
   const failures = [];
   const identityFindings =
@@ -685,9 +726,15 @@ if (definition.id === 418) runCardRule();
     identityFindings.some((finding) => finding.detail.includes("const sources"))
   )
     failures.push("empty definition collection");
-  for (const [checkName, label] of required) {
+  for (const [checkName, [label, expectedMessages]] of required) {
     const check = checks.find((candidate) => candidate.name === checkName);
-    if (!check || check.findings.length === 0) failures.push(label);
+    if (
+      !check ||
+      !expectedMessages.every((message) =>
+        check.findings.some((finding) => finding.message === message),
+      )
+    )
+      failures.push(label);
   }
   if (failures.length > 0) {
     console.error(

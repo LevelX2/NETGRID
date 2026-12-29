@@ -51,7 +51,7 @@ export function installVaultNativeRegressions() {
     f.state.corp.rd.push(f.archives);
     f.state.cardInstances[f.archives]!.zone={side:"corp",zone:"rd"};
     const scored=decide(f.state,"vault-score-no-benefit");
-    expect(scored.action.type).toBe("score_agenda");
+    expect(scored.action).toMatchObject({ type: "score_agenda", source: f.vault });
     expect(scored.state.pendingChoice?.options.some(o=>o.value===f.hq)).toBe(true);
     const declined=decide(scored.state,"vault-keep-hq-hidden");
     expect(declined.chosen).toEqual([]);

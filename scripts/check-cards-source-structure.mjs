@@ -289,61 +289,105 @@ function runSelfTest() {
     [
       "invalid-engine.ts",
       'import type { GameState } from "@netgrid/engine";',
-      1,
+      /Produktivimport @netgrid\/engine ist in cards nicht erlaubt/,
     ],
-    ["invalid-ai.ts", 'export type * from "@netgrid/ai";', 1],
-    ["invalid-catalog.ts", 'import "@netgrid/catalog";', 1],
-    ["invalid-node.ts", 'import { readFile } from "node:fs";', 1],
-    ["invalid-browser.ts", "export const width = window.innerWidth;", 1],
-    ["invalid-random.ts", "export const value = Math.random();", 1],
+    [
+      "invalid-ai.ts",
+      'export type * from "@netgrid/ai";',
+      /Produktivimport @netgrid\/ai ist in cards nicht erlaubt/,
+    ],
+    [
+      "invalid-catalog.ts",
+      'import "@netgrid/catalog";',
+      /Produktivimport @netgrid\/catalog ist in cards nicht erlaubt/,
+    ],
+    [
+      "invalid-node.ts",
+      'import { readFile } from "node:fs";',
+      /Produktivimport node:fs ist in cards nicht erlaubt/,
+    ],
+    [
+      "invalid-browser.ts",
+      "export const width = window.innerWidth;",
+      /window ist in der reinen Vertragsschicht verboten/,
+    ],
+    [
+      "invalid-random.ts",
+      "export const value = Math.random();",
+      /Math\.random ist in der reinen Vertragsschicht verboten/,
+    ],
     ["valid-math.ts", "export const value = Math.max(1, 2);", 0],
     [
       "invalid-global-process.ts",
       "export const value = (globalThis as any).process.env.X;",
-      1,
+      /process ist in der reinen Vertragsschicht verboten/,
     ],
     [
       "invalid-global-crypto.ts",
       "export const value = globalThis.crypto.randomUUID();",
-      1,
+      /crypto ist in der reinen Vertragsschicht verboten/,
     ],
     [
       "invalid-global-window.ts",
       "export const value = globalThis['window'].document;",
-      1,
+      /window ist in der reinen Vertragsschicht verboten/,
     ],
     [
       "invalid-global-fetch.ts",
       'export const value = globalThis.fetch("/api");',
-      1,
+      /fetch ist in der reinen Vertragsschicht verboten/,
     ],
     [
       "invalid-global-websocket.ts",
       'export const value = new globalThis.WebSocket("ws://example");',
-      1,
+      /WebSocket ist in der reinen Vertragsschicht verboten/,
     ],
-    ["invalid-relative.ts", 'export type * from "../../engine/src/index";', 1],
+    [
+      "invalid-relative.ts",
+      'export type * from "../../engine/src/index";',
+      /relativer Import verlässt packages\/cards\/src \(\.\.\/\.\.\/engine\/src\/index\)/,
+    ],
     [
       "invalid-server-relative.ts",
       'import("../../../apps/server/src/index");',
-      1,
+      /dynamischer Import\/require ist verboten/,
     ],
-    ["invalid-db.ts", 'const db = require("@prisma/client");', 1],
-    ["invalid-dynamic.ts", "const module = import(target);", 1],
+    [
+      "invalid-db.ts",
+      'const db = require("@prisma/client");',
+      /dynamischer Import\/require ist verboten/,
+    ],
+    [
+      "invalid-dynamic.ts",
+      "const module = import(target);",
+      /dynamischer Import\/require ist verboten/,
+    ],
   ];
   const failures = [];
   for (const [name, source, expected] of cases) {
     const file = path.join(sourceRoot, name);
     const graph = new Map([[path.resolve(file), new Set()]]);
-    const actual = sourceFindings(file, source, new Set(), graph).length;
-    if (actual !== expected)
-      failures.push(`${name}: expected ${expected}, got ${actual}`);
+    const actual = sourceFindings(file, source, new Set(), graph);
+    if (
+      expected === 0
+        ? actual.length !== 0
+        : actual.length !== 1 || !expected.test(actual[0])
+    )
+      failures.push(
+        `${name}: expected ${expected}, got ${JSON.stringify(actual)}`,
+      );
   }
   const cycleGraph = new Map([
     ["a", new Set(["b"])],
     ["b", new Set(["a"])],
   ]);
-  if (graphCycles(cycleGraph).length !== 1)
+  const cycles = graphCycles(cycleGraph);
+  if (
+    cycles.length !== 1 ||
+    cycles[0].length !== 3 ||
+    cycles[0][0] !== cycles[0].at(-1) ||
+    [...new Set(cycles[0])].sort().join(",") !== "a,b"
+  )
     failures.push("A<->B cycle was not detected");
   const acyclicGraph = new Map([
     ["a", new Set(["b"])],
@@ -359,7 +403,10 @@ function runSelfTest() {
         [publicEntry, new Set([registryRuntime])],
         [registryRuntime, new Set()],
       ]),
-    ).length !== 1
+    )
+      .map((finding) => finding.split(": ").at(-1))
+      .join("|") !==
+    "Runtime-Reachability erreicht verbotene Vollregistry src/registry-runtime.ts"
   )
     failures.push("public-to-full-registry reachability was not detected");
   const generatedIndex = path.resolve(
@@ -379,14 +426,25 @@ function runSelfTest() {
     ).length !== 0
   )
     failures.push("valid generated-index load chain was rejected");
+  const manualFindings = singleLoadImportFindings(
+    new Map([
+      [manualConsumer, new Set([cardSpec, generatedIndex])],
+      [cardSpec, new Set()],
+      [generatedIndex, new Set()],
+    ]),
+  );
   if (
-    singleLoadImportFindings(
-      new Map([
-        [manualConsumer, new Set([cardSpec, generatedIndex])],
-        [cardSpec, new Set()],
-        [generatedIndex, new Set()],
-      ]),
-    ).length !== 2
+    manualFindings.length !== 2 ||
+    !manualFindings.some((finding) =>
+      finding.includes(
+        "CardSpec/SetSpec darf nur der generierte Importindex laden (specs/a.card-spec.ts)",
+      ),
+    ) ||
+    !manualFindings.some((finding) =>
+      finding.includes(
+        "generierter Importindex darf nur von registry-runtime geladen werden",
+      ),
+    )
   )
     failures.push(
       "manual CardSpec/generated-index consumers were not rejected",

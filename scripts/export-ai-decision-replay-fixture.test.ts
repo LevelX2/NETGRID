@@ -160,8 +160,13 @@ describe("AI decision replay fixture export", () => {
     );
 
     expect(writeDecisionReplayFixture(outputPath, fixture)).toBe(outputPath);
+    expect(() =>
+      writeDecisionReplayFixture(outputPath, {
+        ...fixture,
+        stateHash: "fnv1a:other",
+      }),
+    ).toThrow();
     expect(JSON.parse(readFileSync(outputPath, "utf8"))).toEqual(fixture);
-    expect(() => writeDecisionReplayFixture(outputPath, fixture)).toThrow();
   });
 
   it("parses the explicit match, decision and output contract", () => {

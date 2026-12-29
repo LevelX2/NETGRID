@@ -691,8 +691,33 @@ test("Registry registration/allocation/import is isolated and idempotent against
     ["export", "--pairings", allocated.id],
     db,
   );
-  assert.equal(exported.pairings.length, 1);
-  assert.equal(exported.games.length, 1);
+  assert.deepEqual(
+    exported.pairings.map((row: Record<string, unknown>) => [
+      row.pairing_id,
+      row.job_id,
+    ]),
+    [[allocated.id, jobId]],
+  );
+  assert.deepEqual(
+    exported.games.map((row: Record<string, unknown>) => [
+      row.pairing_id,
+      row.game_key,
+      row.seed,
+      row.match_id,
+      row.state_hash,
+      row.winner,
+    ]),
+    [
+      [
+        allocated.id,
+        bundle.games[0]!.key,
+        bundle.games[0]!.seed,
+        bundle.games[0]!.matchId,
+        measured.finalStateHash,
+        bundle.games[0]!.winner,
+      ],
+    ],
+  );
   const secondExport = registryCommand(
     root,
     ["export", "--pairings", allocated.id],

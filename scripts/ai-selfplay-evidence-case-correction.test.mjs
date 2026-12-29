@@ -88,7 +88,12 @@ test("case correction CLI removes only the mistaken link and preserves all other
     assert.equal(output.removedLinks, 1);
     assert.deepEqual(output.remainingPairingIds, ["002"]);
     const after = registry.exportEvidenceSnapshot(db);
-    assert.deepEqual(caseSnapshot(db).pairing_ids, ["002"]);
+    const corrected = caseSnapshot(db);
+    assert.deepEqual(corrected, {
+      ...before.cases.find((c) => c.case_id === input.caseId),
+      pairing_ids: ["002"],
+      updated_at: corrected.updated_at,
+    });
     assert.deepEqual(after.cases.find(c => c.case_id === "SP-002"), before.cases.find(c => c.case_id === "SP-002"));
     for (const field of ["pairings", "games", "fixes", "reports", "clusters"]) {
       assert.deepEqual(after[field], before[field], field);

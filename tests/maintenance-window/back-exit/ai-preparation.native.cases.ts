@@ -152,7 +152,11 @@ it("offers preparation only for the existing eligible root and binds source, boa
   const actions = input.legalActions.filter(
     (a) => a.type === "install_card" && a.source === f.source,
   );
-  expect(actions).toHaveLength(4);
+  expect(actions.map((a) => a.payload?.serverId).sort()).toEqual(
+    ["new_remote", ...f.state.corp.servers
+      .filter((server) => server.kind !== "archives")
+      .map((server) => server.id)].sort(),
+  );
   for (const action of actions) {
     const q = currentCorpRootToHqQuote(input, action)!;
     expect(q.complete).toBe(true);
@@ -277,8 +281,8 @@ it("declines an overloaded Back Exit repair when its fort has no rescue receiver
   expect(
     selected.input.playerView.servers
       .find((s) => s.id === f.serverId)!
-      .root.find((c) => c.instanceId === f.source)?.title,
-  ).toBe("Back Exit");
+      .root.find((c) => c.instanceId === f.source),
+  ).toMatchObject({ known: true, definitionId: 700 });
   expect(selected.action.actionId).not.toBe(repair.actionId);
   expect(
     selected.decision.decisionDebug!.planFirstDecision!.dispositions,

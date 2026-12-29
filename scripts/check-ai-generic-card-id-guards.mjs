@@ -387,9 +387,12 @@ function runSelfTest() {
     37,
     45,
   ];
-  if (detected.join("|") !== expected.join("|")) {
+  if (
+    JSON.stringify([...detected].sort()) !==
+    JSON.stringify([...expected].sort())
+  ) {
     throw new Error(
-      `AI generic card-id guard self-test failed: ${detected.join("|")}`,
+      `AI generic card-id guard self-test failed: ${JSON.stringify(detected)}`,
     );
   }
   console.log("AI_GENERIC_CARD_ID_GUARDS self-test OK");
