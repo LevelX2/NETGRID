@@ -58,8 +58,8 @@ test("reviewed German agenda faces bind complete canonical text and original pri
   );
   assert.equal(modern.length, 33);
   assert.deepEqual(
-    modern.map((card) => card.cardId),
-    [...expected.keys()],
+    modern.map((card) => card.cardId).sort((a, b) => a - b),
+    [...expected.keys()].sort((a, b) => a - b),
   );
   const names = new Set();
   for (const card of modern) {

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { writeCardAssetWorkspaceConfig } from "./card-asset-workspace.mjs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,12 +26,19 @@ function render(t, rulesText) {
     assert.ok(path.basename(root).startsWith("netgrid-standard-frame-"));
     rmSync(root, { recursive: true });
   });
+  const fixtureRepository = path.join(root, "source");
+  for (const relative of ["packages/shared/src/maintenance-window-german-terms.ts", "apps/web/messages/fr.json"]) {
+    const target = path.join(fixtureRepository, relative);
+    mkdirSync(path.dirname(target), { recursive: true });
+    copyFileSync(path.join(repository, relative), target);
+  }
+  writeCardAssetWorkspaceConfig({ root: fixtureRepository, mode: "git", profile: "full" });
   const snapshot = path.join(root, "snapshot.json");
   const output = path.join(root, "faces");
   writeFileSync(
     snapshot,
     JSON.stringify({
-      sourceRepository: repository,
+      sourceRepository: fixtureRepository,
       setProject: {
         project: { id: "layout-fixture", setRevision: 1 },
         artifacts: [
@@ -85,6 +93,8 @@ function render(t, rulesText) {
       "--card-id",
       "card:mw-c23",
       "--measure-only",
+      "--frames-source",
+      path.join(repository, "docs/ui-designsets/maintenance-window/frames.mjs"),
     ],
     { cwd: repository, encoding: "utf8", windowsHide: true, timeout: 60_000 },
   );

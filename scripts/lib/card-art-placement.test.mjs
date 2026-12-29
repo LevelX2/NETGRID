@@ -17,7 +17,25 @@ test("a portrait of equipment can clear the title without moving the frame or ru
     artDataUrl: "data:image/png;base64,AAAA",
     artPlacement: placement,
   });
-  assert.match(svg, /<image x="40" y="118" width="676" height="452" preserveAspectRatio="xMidYMin slice"/);
+  const images = [...svg.matchAll(/<image\b[^>]*>/gu)]
+    .map(([tag]) =>
+      Object.fromEntries(
+        [...tag.matchAll(/([\w:-]+)\s*=\s*(["'])(.*?)\2/gu)].map(
+          ([, name, , value]) => [name, value],
+        ),
+      ),
+    )
+    .filter((attributes) => attributes.href === "data:image/png;base64,AAAA");
+  assert.deepEqual(
+    images.map(({ x, y, width, height, preserveAspectRatio }) => [
+      x,
+      y,
+      width,
+      height,
+      preserveAspectRatio,
+    ]),
+    [["40", "118", "676", "452", "xMidYMin slice"]],
+  );
   assert.match(svg, /id="mw-template-node-artclip"><rect x="40" y="42" width="676" height="528"/);
   assert.match(svg, /M38 38H629L583 114H38Z/);
 });

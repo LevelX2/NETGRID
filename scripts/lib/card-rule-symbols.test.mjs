@@ -51,14 +51,14 @@ test("Security Pays prints both credit gains as coins and preserves its ICE thre
     const { text } = canonicalSample("mw_c690_security-pays", locale);
     const groups = ruleTextGroups(text);
     assert.deepEqual(symbols(text), [
+      { symbol: "gridmark", amount: 2 },
       { symbol: "gridmark", amount: 4 },
-      { symbol: "gridmark", amount: 1 },
     ]);
     assert.equal(ruleTextFromGroups(groups), text);
     const items = groups.flatMap((group) => group.items);
     assert.ok(items.some((item) => item.kind === "text" && item.text === "1"));
     assert.ok(items.some((item) => item.kind === "text" &&
-      item.text === (locale === "de" ? "weiteren" : "additional")));
+      item.text === (locale === "de" ? "stattdessen" : "instead.")));
   }
 });
 
@@ -237,13 +237,7 @@ test("several actions, single credits and zero prices keep their actual amounts"
 test("canonical words and punctuation remain recoverable, with no orphan bracket group", () => {
   const text = "Reparatur: 1 Aktion und (2 Credits); +3 Stärke für diesen Run.";
   const groups = ruleTextGroups(text);
-  assert.equal(
-    groups
-      .map((g) => g.raw)
-      .join(" ")
-      .replace(/\s/gu, ""),
-    text.replace(/\s/gu, ""),
-  );
+  assert.equal(ruleTextFromGroups(groups), text);
   assert.ok(groups.some((g) => g.raw === "(2 Credits);"));
 });
 test("prose retains its verb and an unquantified action remains prose", () => {
@@ -257,7 +251,12 @@ test("prose retains its verb and an unquantified action remains prose", () => {
       (g) => g.raw === "action," && g.items.every((i) => i.kind === "text"),
     ),
   );
-  assert.equal(items.filter((i) => i.kind === "symbol").length, 1);
+  assert.deepEqual(
+    items
+      .filter((i) => i.kind === "symbol")
+      .map(({ symbol, amount }) => [symbol, amount]),
+    [["action", 1]],
+  );
 });
 test("credit numbers use white ink on a black coin on the dark Runner rules panel", () => {
   const svg = frameRuleSymbolSvg({

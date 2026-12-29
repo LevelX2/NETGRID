@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import path from "node:path";
 import { assertRipPartialRenderSafe, verifyExistingRipFaces } from "./rip-existing-faces.mjs";
 
 const printingId = "repeat_intrusion_patterns_rip-c002";
@@ -19,7 +20,25 @@ const manifest = {
 const read = async file => Buffer.from(file.includes("-de-") ? "de" : "en");
 
 test("verifies retained faces without supplying any typography, art or live sources", async () => {
-  assert.equal(await verifyExistingRipFaces(manifest, "/path", read), 2);
+  const paths = [];
+  const verified = await verifyExistingRipFaces(
+    manifest,
+    "/path",
+    async (file) => {
+      paths.push(file);
+      return read(file);
+    },
+  );
+  assert.deepEqual(
+    [verified, paths.sort()],
+    [
+      2,
+      [
+        path.join("/path", faces.de.file),
+        path.join("/path", faces.en.file),
+      ].sort(),
+    ],
+  );
   await assert.rejects(verifyExistingRipFaces(manifest, "/path", async () => Buffer.from("changed")), /RIP_EXISTING_FACE_HASH/u);
   const copy = structuredClone(manifest);
   copy.cards[0].de.file = "../other.webp";
