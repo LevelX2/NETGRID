@@ -1,37 +1,41 @@
-import { isCardDefinitionId, type PublicGameEvent } from "@netgrid/shared";
-import { cardDefinitionIdValue } from "../../cards/card-definition-id";
-import { publicCardTitle } from "../../cards/public-card-presentation";
-import { numberValue } from "./payload";
+import { readDiscardPriceHqReceipt, readPublicChroniclePart, type ChronicleSequence, type PublicGameEvent, type projectChronicleSequences } from "@netgrid/shared";
+import { publicCardTitle, type PublicCardPresentationsById } from "../../cards/public-card-presentation";
+import type { CardLanguage } from "../../settings/settings-model";
+import type { ChoiceEvent } from "./resolved-choices";
 import type { ChronicleContext, ChronicleTranslate } from "./types";
 
+/** Validate only the public parts of this event; history identity stays in Shared. */
+export function discardPriceHqFacts(event: PublicGameEvent) {
+  for (const raw of Array.isArray(event.publicPayload.chronicleParts) ? event.publicPayload.chronicleParts : []) {
+    const part = readPublicChroniclePart(raw);
+    if (!part || part.receipt.kind !== "discardPriceHq") continue;
+    const facts = readDiscardPriceHqReceipt(event, part);
+    if (facts) return facts;
+  }
+}
+
+export function discardPriceHqTitles(
+  facts: NonNullable<ReturnType<typeof discardPriceHqFacts>>,
+  cards: PublicCardPresentationsById | undefined,
+  language?: CardLanguage,
+) {
+  const source = publicCardTitle(facts.sourceDefinitionId, cards, language);
+  const discard = publicCardTitle(facts.paidDefinitionId, cards, language);
+  return source && discard ? { source, discard } : undefined;
+}
+
 export function discardPriceHqChronicle(
-  event: PublicGameEvent,
+  event: ChoiceEvent,
   context: Omit<ChronicleContext, "side"> & { translate: ChronicleTranslate },
 ): string | undefined {
-  const p = event.publicPayload;
-  if (p.discardPriceHqSource === undefined) return;
-  const source = publicCardTitle(
-    cardDefinitionIdValue(p.discardPriceHqSource),
-    context.cardPresentationsById,
-  );
-  const discard = publicCardTitle(
-    cardDefinitionIdValue(p.discardPriceHqPaidDefinitionId),
-    context.cardPresentationsById,
-  );
-  const price = numberValue(p.discardPriceHqValue);
-  const count = numberValue(p.discardPriceHqCount);
-  if (
-    !source ||
-    !discard ||
-    price === undefined ||
-    count === undefined ||
-    !Number.isSafeInteger(price) ||
-    !Number.isSafeInteger(count) ||
-    count < 0 ||
-    price < count
-  )
-    throw Error("chronicle_discard_price_hq_invalid_public_receipt");
-  switch (p.discardPriceHqStage) {
+  if (event.settledReceipts?.has("discardPriceHq")) return;
+  const facts = discardPriceHqFacts(event);
+  if (!facts) return;
+  const titles = discardPriceHqTitles(facts, context.cardPresentationsById);
+  if (!titles) return;
+  const { source, discard } = titles;
+  const { price, count } = facts;
+  switch (facts.phase) {
     case "choose":
       return context.translate("details.paidHqReviewChoose", {
         source,
@@ -54,61 +58,19 @@ export function discardPriceHqChronicle(
         count,
         price,
       });
-    default:
-      throw Error("chronicle_discard_price_hq_invalid_stage");
   }
 }
 
-/** Fold only the complete, adjacent public receipt chain once the review closes. */
+/** A completed accepted group, not three neighbours in a raw event array. */
 export function isCompletedDiscardPriceHqReview(
-  chosen: PublicGameEvent,
-  shown: PublicGameEvent,
-  done: PublicGameEvent,
+  sequence: ChronicleSequence,
+  history: ReturnType<typeof projectChronicleSequences>["history"],
 ): boolean {
-  const opening = chosen.publicPayload;
-  const count = numberValue(opening.discardPriceHqCount);
-  const price = numberValue(opening.discardPriceHqValue);
-  if (
-    !isCardDefinitionId(opening.discardPriceHqSource) ||
-    !isCardDefinitionId(opening.discardPriceHqPaidDefinitionId) ||
-    count === undefined ||
-    !Number.isSafeInteger(count) ||
-    count < 1 ||
-    price === undefined ||
-    !Number.isSafeInteger(price) ||
-    price < count
-  )
-    return false;
-
-  return (
-    (opening.actionType ?? chosen.type) === "trigger_ability" &&
-    opening.hiddenZoneBarrier === true &&
-    opening.actor === "runner" &&
-    opening.discardPriceHqStage === "choose" &&
-    matches(shown, chosen, "corp", "shown") &&
-    matches(done, shown, "runner", "done")
-  );
-
-  function matches(
-    event: PublicGameEvent,
-    previous: PublicGameEvent,
-    actor: "corp" | "runner",
-    stage: "shown" | "done",
-  ): boolean {
-    const p = event.publicPayload;
-    return (
-      event.eventId === previous.eventId + 1 &&
-      event.stateVersionBefore === previous.stateVersionAfter &&
-      event.turnSerial === chosen.turnSerial &&
-      (p.actionType ?? event.type) === "resolve_choice" &&
-      p.actor === actor &&
-      p.hiddenZoneBarrier === true &&
-      p.discardPriceHqStage === stage &&
-      p.discardPriceHqSource === opening.discardPriceHqSource &&
-      p.discardPriceHqPaidDefinitionId ===
-        opening.discardPriceHqPaidDefinitionId &&
-      p.discardPriceHqValue === price &&
-      p.discardPriceHqCount === count
-    );
-  }
+  if (sequence.condition !== "continuous" || sequence.steps.length !== 3) return false;
+  const [opening, shown, done] = sequence.steps;
+  if (!opening || !shown || !done) return false;
+  const phases = ["choose", "shown", "done"];
+  if (!sequence.steps.every((step, index) => step.part.receipt.kind === "discardPriceHq" && step.part.receipt.phase === phases[index])) return false;
+  const first = history.eventAt(opening.event);
+  return first?.turnSerial !== undefined && history.continuous(opening.event, done.event, first.turnSerial);
 }

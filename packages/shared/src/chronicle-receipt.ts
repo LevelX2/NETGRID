@@ -145,6 +145,28 @@ export function readTurnStartTagRollReceipts(event: PublicGameEvent) {
   return { opened, decision, received, results, hasResult, invalid };
 }
 
+/** Facts from the native paid HQ review owner, never the private selected cards. */
+export function readDiscardPriceHqReceipt(event: PublicGameEvent, part: PublicChroniclePart) {
+  const { receipt, owner, sourceDefinitionId, status, step } = part;
+  if (receipt.kind !== "discardPriceHq" || owner !== "runner" ||
+      part.startId !== CHRONICLE_START_SLOTS.discardPriceHq || !isCardDefinitionId(sourceDefinitionId) ||
+      !integer(event.turnSerial)) return;
+  const p = event.publicPayload;
+  const { phase } = receipt;
+  const paidDefinitionId = p.discardPriceHqPaidDefinitionId;
+  const price = p.discardPriceHqValue, count = p.discardPriceHqCount;
+  const opening = phase === "choose" || phase === "empty";
+  if (p.discardPriceHqSource !== sourceDefinitionId || !isCardDefinitionId(paidDefinitionId) ||
+      !integer(price) || !integer(count) || count > price ||
+      (phase === "empty" ? count !== 0 : count === 0) ||
+      p.discardPriceHqStage !== phase || p.hiddenZoneBarrier !== true ||
+      (p.actionType ?? event.type) !== (opening ? "trigger_ability" : "resolve_choice") ||
+      p.actor !== (phase === "shown" ? "corp" : "runner") ||
+      status !== (phase === "done" || phase === "empty" ? "completed" : "open") ||
+      step !== (phase === "shown" ? 1 : phase === "done" ? 2 : 0)) return;
+  return { sourceDefinitionId, paidDefinitionId, price, count, phase };
+}
+
 /** A malformed claim still blocks a second assignment to its slot. */
 export function chronicleReceiptSlot(
   value: unknown,
@@ -152,7 +174,7 @@ export function chronicleReceiptSlot(
 ): string | undefined {
   if (!record(value) || !record(value.receipt)) return;
   const { kind, effectId } = value.receipt;
-  if (kind === "exposure" || kind === "freeMaintenance") return kind;
+  if (kind === "exposure" || kind === "freeMaintenance" || kind === "discardPriceHq") return kind;
   if (kind === "turnStartTagRoll") return typeof value.receipt.phase === "string" ? `turnStartTagRoll:${value.receipt.phase}` : kind;
   if (kind === "completionDraw") {
     const { profile, phase } = value.receipt;
@@ -203,6 +225,13 @@ export function chronicleReceiptBinding(
   event?: PublicGameEvent,
 ): string | undefined {
   const { receipt, sourceDefinitionId, owner, status, step } = part;
+  if (receipt.kind === "discardPriceHq") {
+    if (!event) return;
+    const facts = readDiscardPriceHqReceipt(event, part);
+    if (!facts) return;
+    return JSON.stringify(["discardPriceHq", facts.sourceDefinitionId, facts.paidDefinitionId,
+      facts.price, facts.count, event.turnSerial]);
+  }
   if (receipt.kind === "turnStartTagRoll") {
     if (!event || owner !== "corp" || part.startId !== CHRONICLE_START_SLOTS.turnStartTagRoll) return;
     const { opened, decision, results } = readTurnStartTagRollReceipts(event);
@@ -510,6 +539,8 @@ export function isValidWithdrawalReceipt(
 
 /** Questions settle on an answer; cumulative progress settles on completion. */
 export function chronicleReceiptPresentationRole(receipt: PublicChroniclePart["receipt"]) {
+  if (receipt.kind === "discardPriceHq")
+    return receipt.phase === "choose" || receipt.phase === "shown" ? "cumulative" : "outcome";
   if (receipt.kind === "turnStartTagRoll")
     return receipt.phase === "opened" ? "question" : receipt.phase === "pending" ? "cumulative" : "outcome";
   if (receipt.kind === "exposure")
@@ -534,6 +565,9 @@ export function chronicleReceiptTransitionValid(
   before: PublicEventPayload, after: PublicEventPayload,
 ): boolean {
   const a = prior.receipt, b = part.receipt;
+  if (a.kind === "discardPriceHq" || b.kind === "discardPriceHq")
+    return a.kind === "discardPriceHq" && b.kind === "discardPriceHq" &&
+      (a.phase === "choose" && b.phase === "shown" || a.phase === "shown" && b.phase === "done");
   if (a.kind === "turnStartTagRoll" || b.kind === "turnStartTagRoll") {
     if (a.kind !== "turnStartTagRoll" || b.kind !== "turnStartTagRoll") return false;
     if (a.phase === "opened") return b.phase === "pending" || b.phase === "declined" || b.phase === "result";

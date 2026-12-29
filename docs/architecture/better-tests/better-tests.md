@@ -66,14 +66,14 @@ und die Regeln zum [wirtschaftlichen Testaufbau](../test-tiers-and-package-bound
 führen die gemeinsamen Vorgaben. Ihre wesentlichen Auswirkungen auf dieses
 Projekt sind:
 
-| Prüfgegenstand | Tragfähige Erwartung |
-| --- | --- |
-| Vorhandene Sets | Jedes ausdrücklich zugesagte Set bleibt vorhanden und korrekt zugeordnet. Ein siebtes Set darf diese Prüfung bestehen. Weitere aktive Einträge ebenfalls auf Gültigkeit und Eindeutigkeit prüfen. |
-| Abgeschlossener Kartenbestand | Unabhängig festgehaltene Pflicht-IDs samt Typ und Setzuordnung erhalten. Neue Karten dürfen fehlende alte Karten nicht durch dieselbe Gesamtzahl verdecken. |
-| Aktion oder Choice | Die aktuelle legale Variante mit Quelle und Ziel auflösen, ihre Bindung prüfen, ausführen und Kosten sowie Wirkung beobachten. Eine gespeicherte generierte ID allein belegt das nicht. |
-| Replay oder unveränderte Daten | Zustandsidentität und echte Inhaltsintegrität dürfen exakte Hashvergleiche verlangen. Der Hash muss genau den geprüften Gegenstand binden. |
-| Darstellung | Tatsächliche Bedienung, vollständigen Inhalt, Lesbarkeit, Sichtgrenzen und notwendige Geometrie prüfen. Unabhängige Fontprofile oder Promptformulierungen sind keine automatisch gültigen Sollwerte. |
-| Kosten und Ertrag | Den Sollwert aus fachlichen Vorgaben unabhängig berechnen und tatsächliche Ressourcen sowie Zustandsänderungen prüfen. Die zu prüfende Prognose liefert nicht ihren eigenen Sollwert. |
+| Prüfgegenstand                 | Tragfähige Erwartung                                                                                                                                                                                 |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vorhandene Sets                | Jedes ausdrücklich zugesagte Set bleibt vorhanden und korrekt zugeordnet. Ein siebtes Set darf diese Prüfung bestehen. Weitere aktive Einträge ebenfalls auf Gültigkeit und Eindeutigkeit prüfen.    |
+| Abgeschlossener Kartenbestand  | Unabhängig festgehaltene Pflicht-IDs samt Typ und Setzuordnung erhalten. Neue Karten dürfen fehlende alte Karten nicht durch dieselbe Gesamtzahl verdecken.                                          |
+| Aktion oder Choice             | Die aktuelle legale Variante mit Quelle und Ziel auflösen, ihre Bindung prüfen, ausführen und Kosten sowie Wirkung beobachten. Eine gespeicherte generierte ID allein belegt das nicht.              |
+| Replay oder unveränderte Daten | Zustandsidentität und echte Inhaltsintegrität dürfen exakte Hashvergleiche verlangen. Der Hash muss genau den geprüften Gegenstand binden.                                                           |
+| Darstellung                    | Tatsächliche Bedienung, vollständigen Inhalt, Lesbarkeit, Sichtgrenzen und notwendige Geometrie prüfen. Unabhängige Fontprofile oder Promptformulierungen sind keine automatisch gültigen Sollwerte. |
+| Kosten und Ertrag              | Den Sollwert aus fachlichen Vorgaben unabhängig berechnen und tatsächliche Ressourcen sowie Zustandsänderungen prüfen. Die zu prüfende Prognose liefert nicht ihren eigenen Sollwert.                |
 
 Eine Mindestanzahl oder ein großzügiger Teilvergleich genügt nicht als Ersatz
 für fehlende Einzelprüfungen. Exakte Mengen bleiben richtig, wenn die Menge
@@ -127,19 +127,71 @@ Testzeilen enthalten zusätzlich den ausdrücklich nicht ausführbaren BT-141.
 
 Die bestehenden TQ-Pakete verteilen sich wie folgt:
 
-| Gruppe | Stand und erforderlicher nächster Schritt |
-| --- | --- |
-| 19 Browserpakete TQ-30 | BEREIT/P3, noch keine abnehmbare Rückgabe. Lokaler Prüfweg vorhanden; die bisherige Dot-Cloud-Sperre bleibt getrennt davon. |
-| 12 Windows-/Werkzeugpakete TQ-27 | BEREIT/P3. Je Paket native Ausführbarkeit prüfen; insbesondere F44/F45 benötigen noch exakt gebundene Artefakte. Windows auf dem lokalen Rechner ersetzt keinen Cloud-Nachweis. |
-| [F34 · Linux-Pakete](https://chatgpt.com/space/page_3e9c3613a11081919cf7ccd70919f8e3) | BLOCKIERT: tatsächliche Linux-/DEB-/nginx- und Release-Nachweise fehlen. |
-| [F35 · Messwerte und Sicherung](https://chatgpt.com/space/page_f5e1e9467e948191a2910e4dfe49c9b1) | BLOCKIERT: drei Daten-/Herkunftsbindungen noch nicht bestätigt. |
-| [F37 · Korp-Studien](https://chatgpt.com/space/page_e56306dbb80c81919634083bf43452dc) | BLOCKIERT: echte Experimentdaten und Freeze-Bindung fehlen. Keine neue Trainingsserie als Ersatz. |
-| [F38 · Korp-Bewertung](https://chatgpt.com/space/page_cf66d7fe79408191884ed32c01f562e7) | BLOCKIERT: historischer 89-Aktionsfall fachlich ungeklärt; Baselinefehler nicht durch Erwartungslockerung übernehmen. |
-| [F42 · Rahmen und Kartenproduktion](https://chatgpt.com/space/page_753233f54d508191aa83af5f0790ddb5) | Teilweise in main; Karten- und Veröffentlichungsrestpunkte siehe unten. |
-| [F43 · Windows-Installation](https://chatgpt.com/space/page_b80186a1a3b081918a3457c200bc1078) | BLOCKIERT: tatsächlich zusammengehörige MSI-/PE-Artefakte und native Installationsnachweise fehlen. |
-| [TQ-24-F07 · Linux-HTTP](https://chatgpt.com/space/page_0d64648ad8e88191bceaadcb705d6fe8) | Teilweise lokal geprüft; zwei echte Linux-HTTP-Nachweise offen. |
+| Gruppe                                                                                               | Stand und erforderlicher nächster Schritt                                                                                                                                       |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 19 Browserpakete TQ-30                                                                               | BEREIT/P3, noch keine abnehmbare Rückgabe. Lokaler Prüfweg vorhanden; die bisherige Dot-Cloud-Sperre bleibt getrennt davon.                                                     |
+| 12 Windows-/Werkzeugpakete TQ-27                                                                     | BEREIT/P3. Je Paket native Ausführbarkeit prüfen; insbesondere F44/F45 benötigen noch exakt gebundene Artefakte. Windows auf dem lokalen Rechner ersetzt keinen Cloud-Nachweis. |
+| [F34 · Linux-Pakete](https://chatgpt.com/space/page_3e9c3613a11081919cf7ccd70919f8e3)                | Drei Testdateien lokal geprüft und in main. Gesamtpaket BLOCKIERT: tatsächliche Linux-/DEB-/nginx- und Release-Nachweise fehlen.                                                |
+| [F35 · Messwerte und Sicherung](https://chatgpt.com/space/page_f5e1e9467e948191a2910e4dfe49c9b1)     | Drei Testdateien lokal geprüft und in main. Gesamtpaket BLOCKIERT: drei Daten-/Herkunftsbindungen noch nicht bestätigt.                                                         |
+| [F37 · Korp-Studien](https://chatgpt.com/space/page_e56306dbb80c81919634083bf43452dc)                | Zehn Testdateien lokal geprüft und in main. Gesamtpaket BLOCKIERT: echte Experimentdaten und Freeze-Bindung fehlen. Keine neue Trainingsserie als Ersatz.                       |
+| [F38 · Korp-Bewertung](https://chatgpt.com/space/page_cf66d7fe79408191884ed32c01f562e7)              | Acht Testdateien lokal geprüft und in main. Gesamtpaket BLOCKIERT: historischer 89-Aktionsfall fachlich ungeklärt; Baselinefehler nicht durch Erwartungslockerung übernehmen.   |
+| [F42 · Rahmen und Kartenproduktion](https://chatgpt.com/space/page_753233f54d508191aa83af5f0790ddb5) | Teilweise in main; Karten- und Veröffentlichungsrestpunkte siehe unten.                                                                                                         |
+| [F43 · Windows-Installation](https://chatgpt.com/space/page_b80186a1a3b081918a3457c200bc1078)        | Zwei Testdateien lokal geprüft und in main. Gesamtpaket BLOCKIERT: tatsächlich zusammengehörige MSI-/PE-Artefakte und native Installationsnachweise fehlen.                     |
+| [TQ-24-F07 · Linux-HTTP](https://chatgpt.com/space/page_0d64648ad8e88191bceaadcb705d6fe8)            | Teilweise lokal geprüft; zwei echte Linux-HTTP-Nachweise offen.                                                                                                                 |
 
-Die zuletzt abgeschlossene Etappe umfasst sieben abgenommene und archivierte
+Der ergänzende Statusabgleich vom 29.12.2026 hat das bestehende Archiv und
+alle 38 offenen alten Auftragsseiten erneut gelesen. Das Archiv enthält 280
+als lokal geprüft beziehungsweise abgenommen gekennzeichnete TQ-Aufträge.
+Weitere 13 bereits abgehakte Einträge stehen noch in der Warteschlange:
+TQ-25-F91–F101 und TQ-27-F04/F05 sind über `94b12f6cbe` in der heutigen
+`main`-Historie enthalten. Frühere Sätze zu einer noch offenen lokalen Abnahme
+auf denselben Einträgen sind historische Rückgabeangaben. Eine neue vollständige
+Altlieferung ohne lokale Übernahme wurde beim Abgleich nicht gefunden.
+
+Die **fünf Teilpatches TQ-27-F34/F35/F37/F38/F43** sind inzwischen nach
+ausdrücklichem Nutzerauftrag lokal geprüft und mit
+`988c9db953d7d4c4ee33f4d63d25da3154aaa416` nach `main` übernommen.
+Die hashgebundenen Originalrückgaben wurden gegen die aktuellen Quellen
+geprüft; ihre 26 Testdateien erhalten alle bestehenden Deklarationen und
+jüngeren Schutzprüfungen. Drei Dateien wurden zusätzlich ohne Änderung ihres
+semantischen Syntaxbaums formatiert. Produktcode blieb unverändert.
+
+| Teilabnahme | Testdateien | Lokal grüne Tests einschließlich Unterfällen |
+| ----------- | ----------: | -------------------------------------------: |
+| F34         |           3 |                                            3 |
+| F35         |           3 |                                            3 |
+| F37         |          10 |                                           10 |
+| F38         |           8 |                                           19 |
+| F43         |           2 |                                            2 |
+| **Summe**   |      **26** |                                       **37** |
+
+Zehn gezielte temporäre Vertragsverletzungen wurden rot, zehn harmlose
+Varianten grün; nach jeder Gegenprobe war der rückgebaute Originalfall grün
+und die Quelle bytegleich. Die Auswahl enthält ausschließlich die geänderten
+vorhandenen Fälle, einschließlich aller elf Unterfälle des nativen
+Draw-Funding-Falls mit Replay. Unveränderte gültige Dot-Nachweise bleiben
+wiederverwendete Nachweise; es wurden keine neuen Testdeklarationen,
+Trainingsserien oder breiten Testläufe erzeugt.
+
+Die gezielte strikte Typprüfung der 13 geänderten `.mts`-Dateien mit 4.047
+Quellen enthält **keine neuen Diagnosen**. Zwei TS7016-Meldungen zum fehlenden
+Deklarationsmodul `scripts/lib/ai-selfplay-evidence-registry.mjs` stehen sowohl
+in der ursprünglichen als auch in der geprüften Fassung unverändert an
+`deck-performance-transfer.mts` und dessen Test an. Keine Compileroption wurde
+gelockert; ein vollständig grüner Typprüfstand wird nicht behauptet.
+Formatprüfung und Diffprüfung sind grün. Die lokalen Quellenbindungen,
+Selektoren, Logs und Rückbau-/Baselinevergleiche liegen unter
+`docs/Berichte/Better-Tests-Abgleich311/Altpakete-Abnahme/`.
+
+Die oben genannten Linux-/Artefakt-/Daten-/Baseline-Restpunkte sind damit
+weiterhin offen. Alle fünf Aufträge bleiben als **Teilpatch in main,
+Gesamtpaket blockiert** ohne Abschlusshaken und ohne Archivierung erhalten.
+F42 hat bereits 14 Testdateien in `main` und weitere offene Korrekturen;
+bei TQ-24-F07 ist der Testpatch bereits integriert, nur die Linux-Abnahme offen.
+Diese sieben alten Restpakete sind zusätzlich zu den 22 neuen BT-Blockaden zu
+betrachten. Die Abnahme dieser Teilpatches hebt ihre sonstigen Sperren nicht auf.
+
+Die letzte vollständige Paketabnahme umfasst sieben abgenommene und archivierte
 Pakete: TQ-27-F32, TQ-30-F01/F10, TQ-23-F18/F27/F36 und TQ-27-F41. F32 benötigte
 keinen Patch. Die übrigen sechs ergeben 58 Testdateien in
 `c34d8d61a0363768ef5c828cd3b72e5aa65d93fa`, integriert über
@@ -167,17 +219,17 @@ Eine statische Git-Bauminventur vergleicht den ursprünglichen Commit
 `d6fe31263ceeff9c05c0c5bd736c6093b366aee7`. Gezählt werden versionierte Pfade
 nach `\.(test|spec)\.([cm]?[jt]sx?)$`, ohne Ausführung oder Vitest-Discovery.
 
-| Bereich | Damals | Vergleichsstand | Neue Pfade | Entfallene Pfade |
-| --- | ---: | ---: | ---: | ---: |
-| Web | 585 | 678 | 93 | 0 |
-| Server | 88 | 117 | 30 | 1 |
-| KI | 1.753 | 1.832 | 79 | 0 |
-| Engine | 565 | 594 | 29 | 0 |
-| Browser | 41 | 60 | 19 | 0 |
-| Root/Werkzeuge ohne Browser | 375 | 426 | 51 | 0 |
-| Studio | 47 | 48 | 1 | 0 |
-| Weitere Pakete | 58 | 67 | 9 | 0 |
-| **Summe** | **3.512** | **3.822** | **311** | **1** |
+| Bereich                     |    Damals | Vergleichsstand | Neue Pfade | Entfallene Pfade |
+| --------------------------- | --------: | --------------: | ---------: | ---------------: |
+| Web                         |       585 |             678 |         93 |                0 |
+| Server                      |        88 |             117 |         30 |                1 |
+| KI                          |     1.753 |           1.832 |         79 |                0 |
+| Engine                      |       565 |             594 |         29 |                0 |
+| Browser                     |        41 |              60 |         19 |                0 |
+| Root/Werkzeuge ohne Browser |       375 |             426 |         51 |                0 |
+| Studio                      |        47 |              48 |          1 |                0 |
+| Weitere Pakete              |        58 |              67 |          9 |                0 |
+| **Summe**                   | **3.512** |       **3.822** |    **311** |            **1** |
 
 Dateiteilungen und Umbenennungen können neue Pfade erzeugen. Zusätzlich haben
 2.306 der weiterhin vorhandenen Pfade andere Git-Blobs als damals; darunter
@@ -203,11 +255,11 @@ obigen Vergleichsstand unverändert. Die maschinenlesbare
 [Datei- und Auftragszuordnung](test-assignments.json) hält jeden Pfad, Blob,
 SHA-256, Abnahmebezug und genau abgegrenzten neuen Schreibbereich fest.
 
-| Einordnung am gebundenen Quellstand | Dateien | Behandlung |
-| --- | ---: | --- |
-| Bereits abgenommen | 24 | 16 exakte Blob-Bindungen, zwei rein technische Folgedifferenzen und sechs unverändert ausgegliederte Dateien. Keine neuen Aufträge. |
-| Bereits offen beauftragt | 10 | Bestehende TQ-27-/TQ-30-Aufträge bleiben zuständig. Keine Doppelvergabe. |
-| Neuer Prüfumfang | 277 | BT-001 bis BT-170. Bei sieben Dateien ausschließlich neue oder später veränderte Teilbereiche; abgenommene Altbereiche bleiben ausgeschlossen. |
+| Einordnung am gebundenen Quellstand | Dateien | Behandlung                                                                                                                                     |
+| ----------------------------------- | ------: | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bereits abgenommen                  |      24 | 16 exakte Blob-Bindungen, zwei rein technische Folgedifferenzen und sechs unverändert ausgegliederte Dateien. Keine neuen Aufträge.            |
+| Bereits offen beauftragt            |      10 | Bestehende TQ-27-/TQ-30-Aufträge bleiben zuständig. Keine Doppelvergabe.                                                                       |
+| Neuer Prüfumfang                    |     277 | BT-001 bis BT-170. Bei sieben Dateien ausschließlich neue oder später veränderte Teilbereiche; abgenommene Altbereiche bleiben ausgeschlossen. |
 
 Die 170 neuen Seiten sind gespeichert, sämtliche Pfade, Prüfsummen,
 Teilbereichszeilen und Status wurden rückgelesen. Jeder Link steht genau
@@ -229,13 +281,25 @@ Die anderen 309 der 311 Pfade sind gegenüber dem gebundenen Quellstand gleich.
 Sechs später hinzugekommene Testpfade stehen außerhalb dieses festen Umfangs
 und sind im Register als nächste Nachpflegegrenze benannt.
 
+Eine weitere Paralleländerung bis zum Abschlussstand
+`1de074ee2b` betrifft `packages/shared/src/chronicle-sequence.test.ts`:
+`cb14b6ba60741acf072e8ee639668344eccb9e5e` ergänzt dort CHR-11c.2-Nachweise.
+Deshalb ist [BT-122](https://chatgpt.com/space/page_8d4375309cfc8191909ad54ba3c1c807)
+auf derselben Auftragsseite und in der Liste bis zum aktuellen Quell-/Abnahme-
+abgleich **BLOCKIERT/P3**. Der alte Stand darf die jüngeren Prüfungen nicht
+überschreiben. Der neue Blob und SHA-256 sind im Register und Auftrag gebunden;
+der vollständige aktuelle Quellstand muss vor Ausführung bereitgestellt werden.
+Zum Abschluss sind damit 308 Vergleichspfade unverändert, einer später geändert
+und zwei entfernt. Die Erstzuordnung bleibt nachvollziehbar erhalten.
+
 Für die **169 aktiven neuen Pakete mit 275 vorhandenen Dateien** gilt:
 
-| Status | Pakete | Voraussetzung |
-| --- | ---: | --- |
-| BEREIT/P3 | 148 | Gebundene Quellen und gezielte Prüfaufträge stehen bereit. |
-| BLOCKIERT/P3 · Meister D | 13 | Bestätigte lokale D-Abnahme und erneuter Abgleich von Quellstand und Schreibbereich. Keine erneute C-Implementierung oder D-Vorwegnahme. |
-| BLOCKIERT/P3 · Browser | 8 | Ein tatsächlich funktionierender isolierter E2E-Prüfweg; der dokumentierte Dot-Cloud-Starter scheitert an `tsx`-CLI-IPC mit `listen EPERM`. Lokale Browserverfügbarkeit ersetzt diese Voraussetzung nicht. |
+| Status                       | Pakete | Voraussetzung                                                                                                                                                                                              |
+| ---------------------------- | -----: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| BEREIT/P3                    |    147 | Gebundene Quellen und gezielte Prüfaufträge stehen bereit.                                                                                                                                                 |
+| BLOCKIERT/P3 · Meister D     |     13 | Bestätigte lokale D-Abnahme und erneuter Abgleich von Quellstand und Schreibbereich. Keine erneute C-Implementierung oder D-Vorwegnahme.                                                                   |
+| BLOCKIERT/P3 · Browser       |      8 | Ein tatsächlich funktionierender isolierter E2E-Prüfweg; der dokumentierte Dot-Cloud-Starter scheitert an `tsx`-CLI-IPC mit `listen EPERM`. Lokale Browserverfügbarkeit ersetzt diese Voraussetzung nicht. |
+| BLOCKIERT/P3 · Quellabgleich |      1 | BT-122 mit der parallelen CHR-11c.2-Integration abgleichen und aktuell neu binden.                                                                                                                         |
 
 Der vollständige private Quellpatch rekonstruiert den festen Prüfstand aus dem
 für Dot erreichbaren GitHub-Commit
@@ -304,12 +368,12 @@ aktualisieren; keine separate fortlaufende Protokollsammlung anlegen.
 
 Für offene Abnahmen bleiben derzeit insbesondere folgende lokale Quellen nötig:
 
-| Quelle unter `docs/Berichte/` | Fortbestehender Zweck und Ende des Bedarfs |
-| --- | --- |
-| `Better-Tests-Abgleich311/` | Originalinventar, Quellenpatch und Rücklesebelege für die aktiven BT-Aufträge. Bis zur passenden lokalen Abnahme beziehungsweise bestätigten Ablösung ihrer Quellbindung erhalten; Register und führende Seite ersetzen dauerhaft die Zwischenstände. |
-| `Dot-Blockaden-2026-12-29/MW-R22/` und `Rahmen/` | Bildfreigabe, Rücksicherung, native Layoutfehler und unübernommener Testentwurf. Bis Veröffentlichung/Integration und Klärung der F42-Restpunkte erhalten; notwendige Wiederherstellungsnachweise danach nach dem Bildvertrag sichern. |
-| `Dot-Testreview-2026-12-27-F34-F43/` | Originalquellen und Diagnosen für die noch offenen Plattform-/Datenpakete. Je abgeschlossener Abnahme prüfen, welche Einzeldatei weiter gebraucht wird. |
-| `Dot-Testreview-2026-12-24/` | Teilweise noch Quelle für offene Linux-HTTP-Abnahme. Abgeschlossene Web-/Browserprotokolle darin begründen keine Aufbewahrung des gesamten Ordners auf Dauer. |
+| Quelle unter `docs/Berichte/`                    | Fortbestehender Zweck und Ende des Bedarfs                                                                                                                                                                                                            |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Better-Tests-Abgleich311/`                      | Originalinventar, Quellenpatch und Rücklesebelege für die aktiven BT-Aufträge. Bis zur passenden lokalen Abnahme beziehungsweise bestätigten Ablösung ihrer Quellbindung erhalten; Register und führende Seite ersetzen dauerhaft die Zwischenstände. |
+| `Dot-Blockaden-2026-12-29/MW-R22/` und `Rahmen/` | Bildfreigabe, Rücksicherung, native Layoutfehler und unübernommener Testentwurf. Bis Veröffentlichung/Integration und Klärung der F42-Restpunkte erhalten; notwendige Wiederherstellungsnachweise danach nach dem Bildvertrag sichern.                |
+| `Dot-Testreview-2026-12-27-F34-F43/`             | Originalquellen und Diagnosen für die noch offenen Plattform-/Datenpakete. Je abgeschlossener Abnahme prüfen, welche Einzeldatei weiter gebraucht wird.                                                                                               |
+| `Dot-Testreview-2026-12-24/`                     | Teilweise noch Quelle für offene Linux-HTTP-Abnahme. Abgeschlossene Web-/Browserprotokolle darin begründen keine Aufbewahrung des gesamten Ordners auf Dauer.                                                                                         |
 
 Ältere Abnahmeberichte, Patchkopien, Zwischenausgaben und Übernahmeprotokolle
 haben nach Sicherung ihrer weiter gültigen Erkenntnisse keine pauschale

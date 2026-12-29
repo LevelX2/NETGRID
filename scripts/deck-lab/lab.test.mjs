@@ -141,8 +141,14 @@ test("only registered frozen plans retain the original binding for resume and au
   const { matchIdVersion, ...frozen } = p;
   assert.equal(matchIdVersion, 2);
   assert.throws(() => slot(frozen, 0), /lab_match_id_version/);
-  assert.throws(() => slot({ ...p, matchIdVersion: 3 }, 0), /lab_match_id_version/);
-  assert.throws(() => enqueue(q, frozen, Buffer.from("fixture")), /lab_new_match_id_version/);
+  assert.throws(
+    () => slot({ ...p, matchIdVersion: 3 }, 0),
+    /lab_match_id_version/,
+  );
+  assert.throws(
+    () => enqueue(q, frozen, Buffer.from("fixture")),
+    /lab_new_match_id_version/,
+  );
 
   const { dir, id } = enqueue(q, p, Buffer.from("fixture"));
   writeFileSync(join(dir, "plan.json"), JSON.stringify(frozen));
@@ -282,8 +288,9 @@ test("real queue drains two distinct jobs despite action limits and serializes d
     await inspectFailures(j);
     const picked = collect(j);
     assert.equal(picked.groups[0].error, "action_limit");
-    assert.ok(
-      picked.issues.every((f) => f.details.diagnosis.outcome === "reproduced"),
+    assert.deepEqual(
+      picked.issues.map((f) => [f.name, f.details.diagnosis.outcome]).sort(),
+      [0, 1].map((n) => [slot(j.p, n).key, "reproduced"]).sort(),
     );
     await inspectFailures(j, () => assert.fail("duplicate diagnosis"));
     j.db.close();
@@ -448,7 +455,11 @@ test("reject a single missing decision trace or a decision differing from its le
 });
 
 test("diagnostic mismatch, missing evidence, closed finding and guarded cleanup preview", async () => {
-  const j = open("evidence", { stages: [1], corp: [base.corp[0]], purpose: "selfplay" });
+  const j = open("evidence", {
+    stages: [1],
+    corp: [base.corp[0]],
+    purpose: "selfplay",
+  });
   try {
     const settings = config(j.p, slot(j.p, 0));
     assert.equal(settings.replayPolicy, "sample");
@@ -459,7 +470,10 @@ test("diagnostic mismatch, missing evidence, closed finding and guarded cleanup 
     const game = audit(j)[0],
       key = game.x.key;
     assert.equal(game.g.replayOk, null);
-    assert.throws(() => verifyReplay(j, game, unchecked), /diagnostic_mismatch/);
+    assert.throws(
+      () => verifyReplay(j, game, unchecked),
+      /diagnostic_mismatch/,
+    );
     verifyReplay(j, game, m);
     const wrong = structuredClone(m);
     wrong.measurements[0].turns[0].plays++;

@@ -294,6 +294,10 @@ test("only played alternatives receive the signed result, including ties and bot
     r.proof.seed = a.proof.seed = String(seed);
     const c = compareCorpBranches(r, a);
     assert.equal(c.firstDifferentCommand, 1);
+    assert.deepEqual(
+      [...c.label.pair].sort(),
+      [r.main[0].choice.selected, a.main[0].choice.selected].sort(),
+    );
     assert.equal(c.label.value, c.label.pair[0] === 0 ? 1 : -1);
     labels.add(c.label.value);
   }

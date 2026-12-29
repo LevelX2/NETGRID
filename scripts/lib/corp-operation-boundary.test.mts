@@ -137,7 +137,7 @@ test("same visible operation terms for two hidden orders, with separate real out
   assert.equal(hashState(s), before);
   const sa = apply(s, a.action),
     sb = apply(swapped, b.action);
-  assert.notDeepEqual(sa.corp.hq, sb.corp.hq);
+  assert.notDeepEqual([...sa.corp.hq].sort(), [...sb.corp.hq].sort());
   for (const [before, after] of [
     [s, sa],
     [swapped, sb],

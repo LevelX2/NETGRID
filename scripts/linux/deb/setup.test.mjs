@@ -163,10 +163,13 @@ test("nginx preserves the proxy contract, without fixed domains or unauthenticat
   );
   assert.match(
     config,
-    /location = \/health \{\s+auth_request \/_netgrid_admin;/,
+    /location = \/health \{\s*(?:#[^\r\n]*\r?\n\s*)*auth_request \/_netgrid_admin;/,
   );
   assert.match(config, /proxy_set_header Upgrade \$netgrid_pkg_ws_upgrade/);
-  assert.match(config, /location \/ \{\s+auth_request \/_netgrid_session;/);
+  assert.match(
+    config,
+    /location \/ \{\s*(?:#[^\r\n]*\r?\n\s*)*auth_request \/_netgrid_session;/,
+  );
   assert.match(config, /proxy_set_header X-Forwarded-For \$remote_addr/);
   assert.doesNotMatch(config, /gzip_types [^;]*application\/json/);
   // The package shares port 443 with foreign virtual hosts. On older nginx

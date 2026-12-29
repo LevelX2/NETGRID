@@ -80,7 +80,14 @@ test("six whole development rounds have all pairs, stable independent side folds
   assert.equal(new Set([...all,...d.pilot].map(x=>x.seed)).size,840);
   for(let i=1;i<=6;i++){
     const block=all.filter(x=>x.round===i);
-    assert.equal(pairKeys(block).size,120);
+    assert.deepEqual(
+      pairKeys(block),
+      new Set(
+        synthetic.development.corp.flatMap((c) =>
+          synthetic.development.runner.map((r) => c.family + "/" + r.family),
+        ),
+      ),
+    );
     assert.deepEqual(new Set(Object.values(rows(block,"corpFamily"))),new Set([10]));
     assert.deepEqual(new Set(Object.values(rows(block,"runnerFamily"))),new Set([12]));
     assert.equal(block.filter(x=>x.sampling==="seeded").length,30);

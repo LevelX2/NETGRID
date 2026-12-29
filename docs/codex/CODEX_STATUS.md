@@ -12,14 +12,14 @@ explains the distinction between the displayed version and a specific build.
 
 ## Where to start
 
-| Question | Current source |
-| --- | --- |
-| What is being worked on? | [Active projects](#active-projects), [deck lab](#deck-lab-and-evidence), [open activities](../activities/inbox/) and [claimed work](../activities/in-progress/) |
-| Who owns a change? | [Architecture](../architecture/README.md), [engine](../architecture/engine/README.md), [AI](../architecture/ai/README.md) and the affected package rules |
-| What may a player see or choose? | [Player isolation](../architecture/engine/player-contract.md) |
-| What happens after an interruption? | [Execution stack](../architecture/engine/execution-stack.md) |
-| How do I verify a change? | [Test selection](../runbooks/testing.md), the relevant contract and the executable checks |
-| How is NETGRID operated? | [Runbooks](../runbooks/README.md) and [release policy](../runbooks/github-releases.md) |
+| Question                            | Current source                                                                                                                                                  |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What is being worked on?            | [Active projects](#active-projects), [deck lab](#deck-lab-and-evidence), [open activities](../activities/inbox/) and [claimed work](../activities/in-progress/) |
+| Who owns a change?                  | [Architecture](../architecture/README.md), [engine](../architecture/engine/README.md), [AI](../architecture/ai/README.md) and the affected package rules        |
+| What may a player see or choose?    | [Player isolation](../architecture/engine/player-contract.md)                                                                                                   |
+| What happens after an interruption? | [Execution stack](../architecture/engine/execution-stack.md)                                                                                                    |
+| How do I verify a change?           | [Test selection](../runbooks/testing.md), the relevant contract and the executable checks                                                                       |
+| How is NETGRID operated?            | [Runbooks](../runbooks/README.md) and [release policy](../runbooks/github-releases.md)                                                                          |
 
 Use the [repository rules](../../AGENTS.md) and any applicable local
 instructions. A status entry records a decision or a dated observation.
@@ -96,11 +96,11 @@ the Corporation bots and records the evidence for their decisions.
 Oldboy remains the default.
 [Maestro H](../architecture/ai/projekt-meister.md#fortsetzung-mit-maestro) can
 compare funded agenda and fort alternatives. Both bots now retain protected
-installs when both public choices for *Workshop Under Track Four* preserve
+installs when both public choices for _Workshop Under Track Four_ preserve
 the same protection.
 The [next check](../architecture/ai/projekt-meister.md#offene-entscheidungen-und-prüfkriterien)
 compares the predicted and actual cost of breaking the wall with and without
-*Tesseract Fort Construction*. The earlier series predate these changes and
+_Tesseract Fort Construction_. The earlier series predate these changes and
 cannot establish a win-rate advantage for H.
 
 ### Proper Engine
@@ -124,13 +124,23 @@ and Windows packages, six blocked packages and one partial Linux HTTP check.
 Seven recently accepted packages are archived; 72 reviewed test files from
 that stage, including the F42 partial adoption, are in local main.
 
+The five older partial returns TQ-27-F34/F35/F37/F38/F43 are now adopted in
+988c9db953d7d4c4ee33f4d63d25da3154aaa416: 26 test files, 37 targeted tests
+including subtests, ten effective red and ten harmless green counterprobes,
+all restored. No new test declarations or production changes. Their complete
+packets remain blocked on the documented platform, data and baseline proofs;
+no archival acceptance is implied. Scoped strict typing has zero new diagnostics
+and the same two pre-existing TS7016 JS-import diagnostics as the source baseline.
+
 The 311 added JS/TS paths are reconciled with previous scopes and acceptances:
 24 already accepted, ten covered by existing assignments and 277 initially
 assigned to 170 small P3 packets. A final check against concurrent main removed
 BT-141 from execution because its two test files were retired in e7ccf17ab01.
-The 169 active new packets cover 275 remaining files: 148 ready and 21 blocked
+The 169 active new packets cover 275 remaining files: 147 ready and 22 blocked
 (13 awaiting separate Meister-D acceptance and scope reconciliation, eight
-awaiting a working isolated Cloud E2E executor). Seven files have only limited
+awaiting a working isolated Cloud E2E executor, BT-122 awaiting a fresh source
+and acceptance reconciliation after concurrent CHR-11c.2 changes in cb14b6ba607).
+Seven files have only limited
 follow-up scopes. Every new link occurs exactly once in the existing queue.
 The project register binds all source hashes, old acceptances and task links;
 six newer paths and new cases in older files remain outside this fixed scope.
@@ -148,15 +158,16 @@ behavior, decisions, roadmap, accepted state and remaining checks. The
 and [sequence contract](../architecture/localization/chronik-rework/Ablaufvertrag.md)
 remain the technical authorities.
 
-CHR-11c.2 / FINAL-v4 now uses the shared sequence projection for received
-roll continuity, including an accepted old prefix and a newer revision suffix.
-Its targeted local Engine, Shared and Web/cue checks passed; the project page
-and packet evidence define the accepted scope and integration state.
-The combined candidate preserves later main changes and the consolidated
-documentation. The overall goal remains paused; the separately authorized
-Dot delivery cycle continues. Full family coverage, browser checks, mode
-removal and final acceptance remain open. Runtime and transfer savings have
-not been demonstrated.
+CHR-11c.2 uses the shared sequence projection for received roll continuity.
+CHR-05b.1 / FINAL-v2 connects paid private HQ inspection to the same sequence
+owner. Its current provenance is mandatory; missing or inconsistent data
+rejects the continuation before changing state. Targeted native checks,
+including 20 controlled rejection cases, and 24 explicit strict type roots
+passed locally. Unchanged Shared and Web evidence remains bound separately.
+The project page and packet evidence define acceptance and integration.
+The overall goal remains paused; the separately authorized Dot delivery cycle
+continues. Full family coverage, browser checks, mode removal and final
+acceptance remain open. Runtime and transfer savings have not been demonstrated.
 
 ## Engine and players
 
@@ -198,14 +209,14 @@ per side. The internal `testset` and the unlisted `/tutorial` prototype
 require `NETGRID_ENABLE_TEST_CARDS=true`. Technical identities belong to
 a separate system set. Normal matches use real decks.
 
-| Set | Cards | Reference |
-| --- | ---: | --- |
-| Original | 374 | [Original set](../spoiler/originalset-v1.md) |
-| Proteus | 154 | [Proteus](../spoiler/proteus.md) |
-| Classic | 54 | [Classic](../spoiler/classic.md) |
-| Maintenance Window / Wartungsfenster | 166 | [Set brief and mechanics](../set-design/sets/maintenance-window/brief.md) |
-| Chrysalid Matrix | 74 | [Expansion integration](../runbooks/imported-expansion-cards.md) |
-| Repeat Intrusion Patterns | 154 | [Expansion integration](../runbooks/imported-expansion-cards.md) |
+| Set                                  | Cards | Reference                                                                 |
+| ------------------------------------ | ----: | ------------------------------------------------------------------------- |
+| Original                             |   374 | [Original set](../spoiler/originalset-v1.md)                              |
+| Proteus                              |   154 | [Proteus](../spoiler/proteus.md)                                          |
+| Classic                              |    54 | [Classic](../spoiler/classic.md)                                          |
+| Maintenance Window / Wartungsfenster |   166 | [Set brief and mechanics](../set-design/sets/maintenance-window/brief.md) |
+| Chrysalid Matrix                     |    74 | [Expansion integration](../runbooks/imported-expansion-cards.md)          |
+| Repeat Intrusion Patterns            |   154 | [Expansion integration](../runbooks/imported-expansion-cards.md)          |
 
 ### Card definitions
 
@@ -320,8 +331,8 @@ fund a plan through an available withdrawal.
   separates proven funding paths from initial investment, multi-turn
   setup from HQ and consumers without evidence. Retain the original
   list when investigating the AI.
-- **SP-968** remains a scoring question. In pairing 1009 with *Mobile
-  Werkstatt* and *Geplanter Verschleiß* 0.2.0, the Corp failed to score
+- **SP-968** remains a scoring question. In pairing 1009 with _Mobile
+  Werkstatt_ and _Geplanter Verschleiß_ 0.2.0, the Corp failed to score
   in 19 of 40 games. Ten agendas admitted for scoring were later stolen.
   The evidence is specific to those lists and that AI revision. Separate
   plan availability, evaluation and matchup before inferring a cause.
@@ -403,14 +414,14 @@ evaluating tests. Select checks for the affected behavior and package.
 Local full suites and broad runs require an explicit request. Historical
 test counts cannot establish the state of a later build.
 
-| Change | Evidence to inspect |
-| --- | --- |
+| Change                     | Evidence to inspect                                                                                |
+| -------------------------- | -------------------------------------------------------------------------------------------------- |
 | Rules or state transitions | Legal offer and rejection, actual outcome, hidden information, replay, state hash and random draws |
-| Engine structure | `check:engine-source-structure` and its self-test when changing the guard |
-| AI behavior | Decision ownership, native action, relevant structure, hint and package boundary checks |
-| Cards and translations | Live CardSpec, selected renderer and language checks, visible consequences from both sides |
-| Product output | Release boundary, relevant packaging and isolated smoke checks for the target platform |
-| Documentation | Live incoming links, machine-read sources and `git diff --check` |
+| Engine structure           | `check:engine-source-structure` and its self-test when changing the guard                          |
+| AI behavior                | Decision ownership, native action, relevant structure, hint and package boundary checks            |
+| Cards and translations     | Live CardSpec, selected renderer and language checks, visible consequences from both sides         |
+| Product output             | Release boundary, relevant packaging and isolated smoke checks for the target platform             |
+| Documentation              | Live incoming links, machine-read sources and `git diff --check`                                   |
 
 Keep this page focused on current decisions, unresolved issues and where
 to continue. Put reusable technical detail in the responsible contract

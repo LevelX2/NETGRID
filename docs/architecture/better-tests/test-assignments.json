@@ -29,7 +29,8 @@
     "Dateiteilungen mit AST-normalisierten Testaufrufen, Parametertabellen und dem gebundenen F73-Abnahmestand abgeglichen",
     "Neue Fälle und veränderte Restbereiche getrennt; keine doppelte neue Deklarationszuordnung",
     "Alle 170 gespeicherten Seiten nativ rückgelesen, sämtliche Dateipfade/SHA/Teilbereichszeilen/Status geprüft",
-    "Abschließender Abgleich mit parallelem main: 309 ursprüngliche Pfade unverändert, zwei Dateien entfernt; BT-141 auf Auftragsseite und Liste zurückgezogen. Sechs neuere Testpfade separat abgegrenzt."
+    "Abschließender Abgleich mit parallelem main: 309 ursprüngliche Pfade unverändert, zwei Dateien entfernt; BT-141 auf Auftragsseite und Liste zurückgezogen. Sechs neuere Testpfade separat abgegrenzt.",
+    "Nachfolgende parallele CHR-11c.2-Integration erkannt; BT-122 auf derselben Seite und in der Liste bis zum aktuellen Quell-/Abnahmeabgleich blockiert."
   ],
   "runtimeTestsExecuted": false,
   "files": [
@@ -62,9 +63,7 @@
           "reason": "Nur die nach F06 ergänzte privateMaestroReceipt-/SQLite-Prüfung im gemeinsamen play-Helper und im Maestro-Fall; die übrigen abgenommenen Worker-/Hidden-Twin-Fälle bleiben außerhalb."
         }
       ],
-      "orders": [
-        "BT-003"
-      ]
+      "orders": ["BT-003"]
     },
     {
       "path": "apps/server/src/ai-failure-site.test.ts",
@@ -73,9 +72,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-001"
-      ]
+      "orders": ["BT-001"]
     },
     {
       "path": "apps/server/src/ai-failure-void.test.ts",
@@ -84,9 +81,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-001"
-      ]
+      "orders": ["BT-001"]
     },
     {
       "path": "apps/server/src/ai-turn-plan-quote.native.test.ts",
@@ -95,9 +90,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-004"
-      ]
+      "orders": ["BT-004"]
     },
     {
       "path": "apps/server/src/ai-worker-config.test.ts",
@@ -106,9 +99,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-002"
-      ]
+      "orders": ["BT-002"]
     },
     {
       "path": "apps/server/src/chronicle-ai-reaction.native.test.ts",
@@ -117,9 +108,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-007"
-      ]
+      "orders": ["BT-007"]
     },
     {
       "path": "apps/server/src/chronicle-transport.native.test.ts",
@@ -128,9 +117,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-007"
-      ]
+      "orders": ["BT-007"]
     },
     {
       "path": "apps/server/src/chronicle-visibility.native.test.ts",
@@ -139,9 +126,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-006"
-      ]
+      "orders": ["BT-006"]
     },
     {
       "path": "apps/server/src/current-side-offers.native.test.ts",
@@ -150,9 +135,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-005"
-      ]
+      "orders": ["BT-005"]
     },
     {
       "path": "apps/server/src/encounter-match-integration.test.ts",
@@ -161,9 +144,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-009"
-      ]
+      "orders": ["BT-009"]
     },
     {
       "path": "apps/server/src/encounter-storage.test.ts",
@@ -172,9 +153,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-008"
-      ]
+      "orders": ["BT-008"]
     },
     {
       "path": "apps/server/src/human-ai-interruption.test.ts",
@@ -183,12 +162,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-019",
-        "BT-020",
-        "BT-021",
-        "BT-022"
-      ]
+      "orders": ["BT-019", "BT-020", "BT-021", "BT-022"]
     },
     {
       "path": "apps/server/src/maintenance-active-performance.test.ts",
@@ -197,9 +171,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-011"
-      ]
+      "orders": ["BT-011"]
     },
     {
       "path": "apps/server/src/match-list-cache.test.ts",
@@ -224,9 +196,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-010"
-      ]
+      "orders": ["BT-010"]
     },
     {
       "path": "apps/server/src/meister-late-campaign.native.test.ts",
@@ -235,9 +205,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-023"
-      ]
+      "orders": ["BT-023"]
     },
     {
       "path": "apps/server/src/release-channel.test.ts",
@@ -246,9 +214,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-012"
-      ]
+      "orders": ["BT-012"]
     },
     {
       "path": "apps/server/src/sealed-conscious-lifecycle.test.ts",
@@ -257,9 +223,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-009"
-      ]
+      "orders": ["BT-009"]
     },
     {
       "path": "apps/server/src/sealed-pvp-s4.test.ts",
@@ -268,9 +232,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-017"
-      ]
+      "orders": ["BT-017"]
     },
     {
       "path": "apps/server/src/sealed-s4-http.test.ts",
@@ -279,9 +241,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-017"
-      ]
+      "orders": ["BT-017"]
     },
     {
       "path": "apps/server/src/sealed-s5-http.test.ts",
@@ -290,9 +250,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-018"
-      ]
+      "orders": ["BT-018"]
     },
     {
       "path": "apps/server/src/sealed-series-native.test.ts",
@@ -301,9 +259,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-018"
-      ]
+      "orders": ["BT-018"]
     },
     {
       "path": "apps/server/src/sealed-series-storage.test.ts",
@@ -312,9 +268,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-018"
-      ]
+      "orders": ["BT-018"]
     },
     {
       "path": "apps/server/src/sealed-sessions.test.ts",
@@ -323,9 +277,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-015"
-      ]
+      "orders": ["BT-015"]
     },
     {
       "path": "apps/server/src/sealed-solo.test.ts",
@@ -334,9 +286,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-016"
-      ]
+      "orders": ["BT-016"]
     },
     {
       "path": "apps/server/src/slow-request-log.test.ts",
@@ -345,9 +295,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-013"
-      ]
+      "orders": ["BT-013"]
     },
     {
       "path": "apps/server/src/spectator-view.test.ts",
@@ -356,9 +304,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-014"
-      ]
+      "orders": ["BT-014"]
     },
     {
       "path": "apps/server/src/turn-decision-status.native.test.ts",
@@ -367,9 +313,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-005"
-      ]
+      "orders": ["BT-005"]
     },
     {
       "path": "apps/server/src/websocket-compression.test.ts",
@@ -394,9 +338,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-026"
-      ]
+      "orders": ["BT-026"]
     },
     {
       "path": "apps/web/app/api/card-images/[cardId]/linux-release-images.test.ts",
@@ -405,9 +347,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-024"
-      ]
+      "orders": ["BT-024"]
     },
     {
       "path": "apps/web/app/api/card-images/[cardId]/package-selection.test.ts",
@@ -416,9 +356,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-024"
-      ]
+      "orders": ["BT-024"]
     },
     {
       "path": "apps/web/app/api/card-images/[cardId]/windows-release-images.test.ts",
@@ -427,9 +365,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-024"
-      ]
+      "orders": ["BT-024"]
     },
     {
       "path": "apps/web/app/api/decks/strategy-profile/first-blood-advice.test.ts",
@@ -438,9 +374,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-025"
-      ]
+      "orders": ["BT-025"]
     },
     {
       "path": "apps/web/app/api/decks/strategy-profile/first-blood-data.test.ts",
@@ -449,9 +383,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-025"
-      ]
+      "orders": ["BT-025"]
     },
     {
       "path": "apps/web/app/chronicle-access-source-visibility.test.ts",
@@ -460,9 +392,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-027"
-      ]
+      "orders": ["BT-027"]
     },
     {
       "path": "apps/web/app/chronicle-bound-result-list.test.tsx",
@@ -471,9 +401,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-027"
-      ]
+      "orders": ["BT-027"]
     },
     {
       "path": "apps/web/app/chronicle-choice-facts.test.tsx",
@@ -482,9 +410,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-028"
-      ]
+      "orders": ["BT-028"]
     },
     {
       "path": "apps/web/app/chronicle-delayed-install-facts.test.ts",
@@ -493,9 +419,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-030"
-      ]
+      "orders": ["BT-030"]
     },
     {
       "path": "apps/web/app/chronicle-draw-install-sequence.test.tsx",
@@ -504,9 +428,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-029"
-      ]
+      "orders": ["BT-029"]
     },
     {
       "path": "apps/web/app/chronicle-entry-facts.test.ts",
@@ -515,9 +437,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-027"
-      ]
+      "orders": ["BT-027"]
     },
     {
       "path": "apps/web/app/chronicle-fort-virus-counter-facts.test.ts",
@@ -526,9 +446,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-030"
-      ]
+      "orders": ["BT-030"]
     },
     {
       "path": "apps/web/app/chronicle-marker-render.test.tsx",
@@ -537,9 +455,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-030"
-      ]
+      "orders": ["BT-030"]
     },
     {
       "path": "apps/web/app/chronicle-run-break-surcharge-facts.test.tsx",
@@ -548,9 +464,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-032"
-      ]
+      "orders": ["BT-032"]
     },
     {
       "path": "apps/web/app/chronicle-run-rewind-facts.test.tsx",
@@ -559,9 +473,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-032"
-      ]
+      "orders": ["BT-032"]
     },
     {
       "path": "apps/web/app/chronicle-schlaghund-render.test.tsx",
@@ -570,9 +482,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-031"
-      ]
+      "orders": ["BT-031"]
     },
     {
       "path": "apps/web/app/chronicle-schlaghund.test.ts",
@@ -581,9 +491,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-031"
-      ]
+      "orders": ["BT-031"]
     },
     {
       "path": "apps/web/app/completion-draw-followups-chronicle.test.tsx",
@@ -592,9 +500,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-029"
-      ]
+      "orders": ["BT-029"]
     },
     {
       "path": "apps/web/app/first-damage-followups-chronicle.test.tsx",
@@ -603,9 +509,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-031"
-      ]
+      "orders": ["BT-031"]
     },
     {
       "path": "apps/web/app/first-damage-offer-restoration-chronicle.test.tsx",
@@ -614,9 +518,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-031"
-      ]
+      "orders": ["BT-031"]
     },
     {
       "path": "apps/web/app/ice-subroutine-tooltips.test.tsx",
@@ -625,9 +527,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-026"
-      ]
+      "orders": ["BT-026"]
     },
     {
       "path": "apps/web/app/runner-draw-followups-chronicle.test.tsx",
@@ -636,9 +536,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-029"
-      ]
+      "orders": ["BT-029"]
     },
     {
       "path": "apps/web/app/runner-specialized-draw-followups.test.tsx",
@@ -647,9 +545,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-029"
-      ]
+      "orders": ["BT-029"]
     },
     {
       "path": "apps/web/features/actions/action-card-preview.test.ts",
@@ -674,9 +570,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-033"
-      ]
+      "orders": ["BT-033"]
     },
     {
       "path": "apps/web/features/actions/automatic-end-turn.test.ts",
@@ -685,9 +579,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-033"
-      ]
+      "orders": ["BT-033"]
     },
     {
       "path": "apps/web/features/actions/end-turn-trash.test.tsx",
@@ -696,9 +588,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-033"
-      ]
+      "orders": ["BT-033"]
     },
     {
       "path": "apps/web/features/app-shell/AppShell.test.tsx",
@@ -707,9 +597,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-034"
-      ]
+      "orders": ["BT-034"]
     },
     {
       "path": "apps/web/features/cards/card-set-rarity.test.tsx",
@@ -718,9 +606,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-035"
-      ]
+      "orders": ["BT-035"]
     },
     {
       "path": "apps/web/features/cards/strength-modifier-tooltip.test.tsx",
@@ -729,9 +615,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-026"
-      ]
+      "orders": ["BT-026"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-access-heading.test.tsx",
@@ -740,9 +624,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-036"
-      ]
+      "orders": ["BT-036"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-activated-run.test.tsx",
@@ -751,9 +633,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-037"
-      ]
+      "orders": ["BT-037"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-atlas-siren-encounter.test.tsx",
@@ -762,9 +642,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-036"
-      ]
+      "orders": ["BT-036"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-bonus-run.test.tsx",
@@ -773,9 +651,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-037"
-      ]
+      "orders": ["BT-037"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-breaker-funding.test.tsx",
@@ -784,9 +660,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-040"
-      ]
+      "orders": ["BT-040"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-breaker-payment.test.tsx",
@@ -795,9 +669,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-040"
-      ]
+      "orders": ["BT-040"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-breaker-reaction.test.tsx",
@@ -806,9 +678,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-040"
-      ]
+      "orders": ["BT-040"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-corp-trace-payment.test.tsx",
@@ -817,9 +687,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-041"
-      ]
+      "orders": ["BT-041"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-credit-gain-window.test.tsx",
@@ -828,9 +696,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-042"
-      ]
+      "orders": ["BT-042"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-credit-transfer.test.tsx",
@@ -839,9 +705,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-042"
-      ]
+      "orders": ["BT-042"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-deflection.test.tsx",
@@ -850,9 +714,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-041"
-      ]
+      "orders": ["BT-041"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-encounter-tax.test.tsx",
@@ -861,9 +723,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-044"
-      ]
+      "orders": ["BT-044"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-fort-sequence.test.tsx",
@@ -872,9 +732,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-044"
-      ]
+      "orders": ["BT-044"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-herman-revista.test.tsx",
@@ -883,9 +741,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-044"
-      ]
+      "orders": ["BT-044"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-hosted-actions.test.tsx",
@@ -894,9 +750,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-043"
-      ]
+      "orders": ["BT-043"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-install-payment.test.tsx",
@@ -905,9 +759,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-043"
-      ]
+      "orders": ["BT-043"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-jack-out-payment.test.tsx",
@@ -916,9 +768,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-043"
-      ]
+      "orders": ["BT-043"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-leave-play-payment.test.tsx",
@@ -927,9 +777,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-043"
-      ]
+      "orders": ["BT-043"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-maintenance-payment.test.tsx",
@@ -938,9 +786,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-042"
-      ]
+      "orders": ["BT-042"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-measurement.test.tsx",
@@ -949,9 +795,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-045"
-      ]
+      "orders": ["BT-045"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-navigation.test.tsx",
@@ -960,11 +804,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-046",
-        "BT-047",
-        "BT-048"
-      ]
+      "orders": ["BT-046", "BT-047", "BT-048"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-payment-support.test.tsx",
@@ -973,9 +813,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-043"
-      ]
+      "orders": ["BT-043"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-pump-payment.test.tsx",
@@ -984,9 +822,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-040"
-      ]
+      "orders": ["BT-040"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-reserved-run.test.tsx",
@@ -995,9 +831,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-038"
-      ]
+      "orders": ["BT-038"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-run-credit-repayment.test.tsx",
@@ -1006,13 +840,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-049",
-        "BT-050",
-        "BT-051",
-        "BT-052",
-        "BT-053"
-      ]
+      "orders": ["BT-049", "BT-050", "BT-051", "BT-052", "BT-053"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-run-spend-limit.test.tsx",
@@ -1021,9 +849,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-039"
-      ]
+      "orders": ["BT-039"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-run-start-order.test.tsx",
@@ -1032,9 +858,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-037"
-      ]
+      "orders": ["BT-037"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-run-start-tax.test.tsx",
@@ -1043,9 +867,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-044"
-      ]
+      "orders": ["BT-044"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-targeted-run.test.tsx",
@@ -1054,9 +876,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-037"
-      ]
+      "orders": ["BT-037"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-trace-payment.test.tsx",
@@ -1065,9 +885,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-041"
-      ]
+      "orders": ["BT-041"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-trace-run-lock.test.tsx",
@@ -1076,9 +894,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-041"
-      ]
+      "orders": ["BT-041"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-variable-pump.test.tsx",
@@ -1087,9 +903,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-040"
-      ]
+      "orders": ["BT-040"]
     },
     {
       "path": "apps/web/features/chronicle/chronicle-withdrawal-window.test.tsx",
@@ -1098,9 +912,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-042"
-      ]
+      "orders": ["BT-042"]
     },
     {
       "path": "apps/web/features/chronicle/model/credit-gain-labels.test.ts",
@@ -1109,9 +921,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-042"
-      ]
+      "orders": ["BT-042"]
     },
     {
       "path": "apps/web/features/chronicle/siren-chronicle.test.tsx",
@@ -1120,9 +930,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-036"
-      ]
+      "orders": ["BT-036"]
     },
     {
       "path": "apps/web/features/chronicle/viacox-forfeit.test.tsx",
@@ -1131,9 +939,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-045"
-      ]
+      "orders": ["BT-045"]
     },
     {
       "path": "apps/web/features/decks/deck-library-search.test.tsx",
@@ -1142,9 +948,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-054"
-      ]
+      "orders": ["BT-054"]
     },
     {
       "path": "apps/web/features/decks/deck-library-sort-ui.test.tsx",
@@ -1153,9 +957,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-054"
-      ]
+      "orders": ["BT-054"]
     },
     {
       "path": "apps/web/features/decks/deck-library-sort.test.ts",
@@ -1164,9 +966,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-054"
-      ]
+      "orders": ["BT-054"]
     },
     {
       "path": "apps/web/features/decks/deck-table-pile-count.test.tsx",
@@ -1175,9 +975,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-055"
-      ]
+      "orders": ["BT-055"]
     },
     {
       "path": "apps/web/features/decks/deck-workspace-switch.test.ts",
@@ -1186,9 +984,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-054"
-      ]
+      "orders": ["BT-054"]
     },
     {
       "path": "apps/web/features/decks/sealed-editor-layout.test.tsx",
@@ -1197,9 +993,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-055"
-      ]
+      "orders": ["BT-055"]
     },
     {
       "path": "apps/web/features/decks/sealed-restbestand-ui.test.tsx",
@@ -1208,9 +1002,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-056"
-      ]
+      "orders": ["BT-056"]
     },
     {
       "path": "apps/web/features/decks/sealed-restbestand.test.ts",
@@ -1219,9 +1011,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-056"
-      ]
+      "orders": ["BT-056"]
     },
     {
       "path": "apps/web/features/decks/sealed-table-scroll.test.ts",
@@ -1230,9 +1020,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-055"
-      ]
+      "orders": ["BT-055"]
     },
     {
       "path": "apps/web/features/decks/standard-deck-purpose.test.ts",
@@ -1241,9 +1029,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-057"
-      ]
+      "orders": ["BT-057"]
     },
     {
       "path": "apps/web/features/game-board/TurnDecisionHeader.test.tsx",
@@ -1252,9 +1038,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-061"
-      ]
+      "orders": ["BT-061"]
     },
     {
       "path": "apps/web/features/game-board/nemesis-online-choice.test.tsx",
@@ -1279,9 +1063,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-061"
-      ]
+      "orders": ["BT-061"]
     },
     {
       "path": "apps/web/features/games/game-list-errors.test.tsx",
@@ -1290,9 +1072,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-063"
-      ]
+      "orders": ["BT-063"]
     },
     {
       "path": "apps/web/features/match-session/AiFailureDialog.test.tsx",
@@ -1301,9 +1081,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-063"
-      ]
+      "orders": ["BT-063"]
     },
     {
       "path": "apps/web/features/match-session/MatchInterruptionNotice.test.tsx",
@@ -1312,9 +1090,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-064"
-      ]
+      "orders": ["BT-064"]
     },
     {
       "path": "apps/web/features/match-session/human-action.test.ts",
@@ -1323,9 +1099,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-064"
-      ]
+      "orders": ["BT-064"]
     },
     {
       "path": "apps/web/features/match-session/solo-save-dialog.test.tsx",
@@ -1334,9 +1108,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-064"
-      ]
+      "orders": ["BT-064"]
     },
     {
       "path": "apps/web/features/match-start/MatchStartChoiceSections.test.tsx",
@@ -1351,9 +1123,7 @@
           "reason": "Nur die zwei nach F04 ergänzten Deklarationen für Spielartnamen und Verbergen des Bot-Decks; bestehende Planner-/Oldboy-/Rückfallfälle bleiben erhalten."
         }
       ],
-      "orders": [
-        "BT-057"
-      ]
+      "orders": ["BT-057"]
     },
     {
       "path": "apps/web/features/match-start/ReplaySharingChoice.test.ts",
@@ -1362,9 +1132,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-057"
-      ]
+      "orders": ["BT-057"]
     },
     {
       "path": "apps/web/features/match-start/first-blood-selection.test.tsx",
@@ -1373,9 +1141,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-025"
-      ]
+      "orders": ["BT-025"]
     },
     {
       "path": "apps/web/features/match-start/sealed-play.test.tsx",
@@ -1384,9 +1150,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-058"
-      ]
+      "orders": ["BT-058"]
     },
     {
       "path": "apps/web/features/match-start/sealed-pvp.test.tsx",
@@ -1395,9 +1159,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-059"
-      ]
+      "orders": ["BT-059"]
     },
     {
       "path": "apps/web/features/match-start/sealed-series.test.tsx",
@@ -1406,9 +1168,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-060"
-      ]
+      "orders": ["BT-060"]
     },
     {
       "path": "apps/web/features/match-start/sealed-ui.test.tsx",
@@ -1417,9 +1177,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-058"
-      ]
+      "orders": ["BT-058"]
     },
     {
       "path": "apps/web/features/spectate/spectator-match.test.ts",
@@ -1428,9 +1186,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-062"
-      ]
+      "orders": ["BT-062"]
     },
     {
       "path": "packages/ai/src/actions/runner-install-discount-facts.native.test.ts",
@@ -1471,9 +1227,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-067"
-      ]
+      "orders": ["BT-067"]
     },
     {
       "path": "packages/ai/src/corp/defense/agenda-access-budget.native.test.ts",
@@ -1482,9 +1236,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-065"
-      ]
+      "orders": ["BT-065"]
     },
     {
       "path": "packages/ai/src/corp/defense/agenda-access-consumption.native.test.ts",
@@ -1493,9 +1245,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-066"
-      ]
+      "orders": ["BT-066"]
     },
     {
       "path": "packages/ai/src/corp/defense/agenda-access-decision.native.test.ts",
@@ -1504,9 +1254,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-067"
-      ]
+      "orders": ["BT-067"]
     },
     {
       "path": "packages/ai/src/corp/defense/agenda-access-maintenance.native.test.ts",
@@ -1515,9 +1263,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-068"
-      ]
+      "orders": ["BT-068"]
     },
     {
       "path": "packages/ai/src/corp/defense/agenda-access-pools.native.test.ts",
@@ -1526,9 +1272,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-065"
-      ]
+      "orders": ["BT-065"]
     },
     {
       "path": "packages/ai/src/corp/defense/agenda-access-restrictions.native.test.ts",
@@ -1537,9 +1281,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-068"
-      ]
+      "orders": ["BT-068"]
     },
     {
       "path": "packages/ai/src/corp/defense/agenda-access-routes.native.test.ts",
@@ -1548,9 +1290,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-067"
-      ]
+      "orders": ["BT-067"]
     },
     {
       "path": "packages/ai/src/corp/defense/held-ice-defense.native.test.ts",
@@ -1559,9 +1299,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-069"
-      ]
+      "orders": ["BT-069"]
     },
     {
       "path": "packages/ai/src/corp/defense/marker-order.native.test.ts",
@@ -1570,9 +1308,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-069"
-      ]
+      "orders": ["BT-069"]
     },
     {
       "path": "packages/ai/src/corp/defense/permanent-delayed-success.native.test.ts",
@@ -1581,9 +1317,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-069"
-      ]
+      "orders": ["BT-069"]
     },
     {
       "path": "packages/ai/src/corp/defense/score-rez-timing.native.test.ts",
@@ -1623,9 +1357,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-069"
-      ]
+      "orders": ["BT-069"]
     },
     {
       "path": "packages/ai/src/corp/defense/structured-support-joint-budget.native.test.ts",
@@ -1634,9 +1366,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-070"
-      ]
+      "orders": ["BT-070"]
     },
     {
       "path": "packages/ai/src/corp/defense/structured-support-terminal-reserve.native.test.ts",
@@ -1645,9 +1375,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-070"
-      ]
+      "orders": ["BT-070"]
     },
     {
       "path": "packages/ai/src/corp/economy/funding-alternatives.native.test.ts",
@@ -1656,9 +1384,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-070"
-      ]
+      "orders": ["BT-070"]
     },
     {
       "path": "packages/ai/src/corp/punish/central-reserve-preparation.native.test.ts",
@@ -1667,9 +1393,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-071"
-      ]
+      "orders": ["BT-071"]
     },
     {
       "path": "packages/ai/src/corp/punish/punish-campaign.native.test.ts",
@@ -1678,9 +1402,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-071"
-      ]
+      "orders": ["BT-071"]
     },
     {
       "path": "packages/ai/src/corp/score/agenda-workshop-window.native.test.ts",
@@ -1689,9 +1411,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-072"
-      ]
+      "orders": ["BT-072"]
     },
     {
       "path": "packages/ai/src/corp/score/score-credit-order.native.test.ts",
@@ -1700,9 +1420,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-072"
-      ]
+      "orders": ["BT-072"]
     },
     {
       "path": "packages/ai/src/corp/virus-pressure/virus-rescue.native.test.ts",
@@ -1711,9 +1429,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-073"
-      ]
+      "orders": ["BT-073"]
     },
     {
       "path": "packages/ai/src/evaluation/runner-opening-economy.native.test.ts",
@@ -1722,9 +1438,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-083"
-      ]
+      "orders": ["BT-083"]
     },
     {
       "path": "packages/ai/src/first-blood-assessment.test.ts",
@@ -1733,9 +1447,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-074"
-      ]
+      "orders": ["BT-074"]
     },
     {
       "path": "packages/ai/src/first-blood-references.test.ts",
@@ -1744,9 +1456,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-075"
-      ]
+      "orders": ["BT-075"]
     },
     {
       "path": "packages/ai/src/first-blood.test.ts",
@@ -1755,9 +1465,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-076"
-      ]
+      "orders": ["BT-076"]
     },
     {
       "path": "packages/ai/src/plans/corp-agenda-bindings.native.test.ts",
@@ -1766,9 +1474,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-077"
-      ]
+      "orders": ["BT-077"]
     },
     {
       "path": "packages/ai/src/plans/runner-assessed-candidates.test.ts",
@@ -1777,9 +1483,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-077"
-      ]
+      "orders": ["BT-077"]
     },
     {
       "path": "packages/ai/src/run-analysis/lab-20261227-p201-return-breaker.test.ts",
@@ -1788,9 +1492,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-084"
-      ]
+      "orders": ["BT-084"]
     },
     {
       "path": "packages/ai/src/runner/central-pressure/paid-known-central.native.test.ts",
@@ -1799,9 +1501,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-079"
-      ]
+      "orders": ["BT-079"]
     },
     {
       "path": "packages/ai/src/runner/hand-development/development-subtype-alternatives.native.test.ts",
@@ -1810,9 +1510,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-078"
-      ]
+      "orders": ["BT-078"]
     },
     {
       "path": "packages/ai/src/runner/hand-development/hand-limit-access.native.test.ts",
@@ -1821,9 +1519,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-078"
-      ]
+      "orders": ["BT-078"]
     },
     {
       "path": "packages/ai/src/runner/hand-development/stealth-breach.native.test.ts",
@@ -1832,9 +1528,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-078"
-      ]
+      "orders": ["BT-078"]
     },
     {
       "path": "packages/ai/src/runner/remote-contest/competing-remotes.native.test.ts",
@@ -1843,9 +1537,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-079"
-      ]
+      "orders": ["BT-079"]
     },
     {
       "path": "packages/ai/src/runner/remote-contest/run-start-funding.native.test.ts",
@@ -1860,9 +1552,7 @@
           "reason": "Nur die seit F28 ergänzten Angebots-/Kostenfenster-, stale-action-, Einmalzahlungs- und Root-Plan-Bindungen sowie deren geänderte Helper. Der frühere Finanzierungsnachweis wird nicht erneut als offen behandelt."
         }
       ],
-      "orders": [
-        "BT-079"
-      ]
+      "orders": ["BT-079"]
     },
     {
       "path": "packages/ai/src/runner/rig-coverage/central-search-payment.native.test.ts",
@@ -1871,9 +1561,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-080"
-      ]
+      "orders": ["BT-080"]
     },
     {
       "path": "packages/ai/src/runner/rig-coverage/self-install-payment.native.test.ts",
@@ -1882,9 +1570,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-080"
-      ]
+      "orders": ["BT-080"]
     },
     {
       "path": "packages/ai/src/runner/run-window/access-program-install-choice.test.ts",
@@ -1893,9 +1579,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-081"
-      ]
+      "orders": ["BT-081"]
     },
     {
       "path": "packages/ai/src/runner/run-window/advancement-transfer.native.test.ts",
@@ -1904,9 +1588,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-081"
-      ]
+      "orders": ["BT-081"]
     },
     {
       "path": "packages/ai/src/runner/run-window/pay-or-end-run-pool.native.test.ts",
@@ -1931,9 +1613,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-082"
-      ]
+      "orders": ["BT-082"]
     },
     {
       "path": "packages/ai/src/runner/run-window/redirected-access-start.native.test.ts",
@@ -1942,9 +1622,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-081"
-      ]
+      "orders": ["BT-081"]
     },
     {
       "path": "packages/ai/src/runner/run-window/run-window-expose-trace-handoff.native.test.ts",
@@ -1953,9 +1631,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-082"
-      ]
+      "orders": ["BT-082"]
     },
     {
       "path": "packages/ai/src/runner/run-window/run-window-start-continuation.test.ts",
@@ -1964,9 +1640,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-082"
-      ]
+      "orders": ["BT-082"]
     },
     {
       "path": "packages/ai/src/runner/run-window/run-window-temporary-encounter-receipts.test.ts",
@@ -1975,9 +1649,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-082"
-      ]
+      "orders": ["BT-082"]
     },
     {
       "path": "packages/ai/src/runner/terminal-win/terminal-win-publicity.native.test.ts",
@@ -1986,9 +1658,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-085"
-      ]
+      "orders": ["BT-085"]
     },
     {
       "path": "packages/ai/src/runtime/ai-decision-input-hidden-state.native.test.ts",
@@ -1997,9 +1667,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-086"
-      ]
+      "orders": ["BT-086"]
     },
     {
       "path": "packages/ai/src/runtime/corp-score-protection-conditional-receiver.native.test.ts",
@@ -2008,9 +1676,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-087"
-      ]
+      "orders": ["BT-087"]
     },
     {
       "path": "packages/ai/src/runtime/credit-blocks-conditional-rez.native.test.ts",
@@ -2035,9 +1701,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-088"
-      ]
+      "orders": ["BT-088"]
     },
     {
       "path": "packages/ai/src/runtime/plan-first/paid-advancement-funding.native.test.ts",
@@ -2062,9 +1726,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-089"
-      ]
+      "orders": ["BT-089"]
     },
     {
       "path": "packages/ai/src/simulation/benchmark-trace-mining.test.ts",
@@ -2088,9 +1750,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-090"
-      ]
+      "orders": ["BT-090"]
     },
     {
       "path": "packages/ai/src/simulation/corp-agenda-search-observation.native.test.ts",
@@ -2099,9 +1759,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-090"
-      ]
+      "orders": ["BT-090"]
     },
     {
       "path": "packages/ai/src/simulation/corp-ambush-alternatives.native.test.ts",
@@ -2110,9 +1768,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-091"
-      ]
+      "orders": ["BT-091"]
     },
     {
       "path": "packages/ai/src/simulation/corp-decision-details.native.test.ts",
@@ -2121,9 +1777,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-092"
-      ]
+      "orders": ["BT-092"]
     },
     {
       "path": "packages/ai/src/simulation/corp-defense-alternatives.native.test.ts",
@@ -2132,9 +1786,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-091"
-      ]
+      "orders": ["BT-091"]
     },
     {
       "path": "packages/ai/src/simulation/corp-earlier-agenda.native.test.ts",
@@ -2143,9 +1795,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-090"
-      ]
+      "orders": ["BT-090"]
     },
     {
       "path": "packages/ai/src/simulation/corp-hand-search.native.test.ts",
@@ -2154,9 +1804,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-091"
-      ]
+      "orders": ["BT-091"]
     },
     {
       "path": "packages/ai/src/simulation/corp-ice-installation.native.test.ts",
@@ -2165,9 +1813,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-091"
-      ]
+      "orders": ["BT-091"]
     },
     {
       "path": "packages/ai/src/simulation/corp-maestro-explanation.native.test.ts",
@@ -2176,9 +1822,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-092"
-      ]
+      "orders": ["BT-092"]
     },
     {
       "path": "packages/ai/src/simulation/corp-planned-hq-draw.native.test.ts",
@@ -2187,9 +1831,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-090"
-      ]
+      "orders": ["BT-090"]
     },
     {
       "path": "packages/ai/src/simulation/corp-priority-explanation.native.test.ts",
@@ -2198,9 +1840,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-092"
-      ]
+      "orders": ["BT-092"]
     },
     {
       "path": "packages/ai/src/simulation/corp-punish-alternatives.native.test.ts",
@@ -2209,9 +1849,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-092"
-      ]
+      "orders": ["BT-092"]
     },
     {
       "path": "packages/ai/src/simulation/corp-score-continuation.native.test.ts",
@@ -2236,9 +1874,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-092"
-      ]
+      "orders": ["BT-092"]
     },
     {
       "path": "packages/ai/src/simulation/corp-strategy-choice-measured.native.test.ts",
@@ -2283,9 +1919,7 @@
           "reason": "Nur die nach F73 hinzugekommene Vorbereitungspreis-/HQ-Mehrfachzugriffsprüfung. Die acht von F73 übernommenen aktuellen Deklarationen sind ausgeschlossen."
         }
       ],
-      "orders": [
-        "BT-093"
-      ]
+      "orders": ["BT-093"]
     },
     {
       "path": "packages/ai/src/simulation/corp-strategy-choice-routes.native.test.ts",
@@ -2300,9 +1934,7 @@
           "reason": "Nur die nach F73 geänderte sekundäre ICE-Linie samt fortgesetzter Parent-/Wertungsfort-Bindung. Die übrigen sieben F73-Deklarationen sind ausgeschlossen."
         }
       ],
-      "orders": [
-        "BT-093"
-      ]
+      "orders": ["BT-093"]
     },
     {
       "path": "packages/ai/src/simulation/last-call-at-rd-historical-window-regressions.test.ts",
@@ -2317,9 +1949,7 @@
           "reason": "Nur die nach der F69-Abnahme veränderte Cheap-Bag-/Jack-n-Joe-Prüfung mit historischem Checkpoint und erhöhtem Aktionsfenster. Der unverändert übernommene Siren-Fall ist ausgeschlossen."
         }
       ],
-      "orders": [
-        "BT-094"
-      ]
+      "orders": ["BT-094"]
     },
     {
       "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -2400,9 +2030,7 @@
           "reason": "Nur spätere Änderungen des ausgegliederten F72-Falls (zusätzliche Ergebnisprüfungen, Zeitfenster und zugehöriger Aufbau). Unveränderten 286-Aktions-/Seed-/Replay-Nachweis wiederverwenden; kein erneutes Vollspiel allein zur Bestätigung des Dateiumzugs."
         }
       ],
-      "orders": [
-        "BT-094"
-      ]
+      "orders": ["BT-094"]
     },
     {
       "path": "packages/card-images/src/generated-preview.test.ts",
@@ -2427,9 +2055,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-123"
-      ]
+      "orders": ["BT-123"]
     },
     {
       "path": "packages/engine/src/game/events/chronicle-flow-cursor.test.ts",
@@ -2438,9 +2064,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-106"
-      ]
+      "orders": ["BT-106"]
     },
     {
       "path": "packages/engine/src/game/events/concealed-reference-guard.test.ts",
@@ -2449,9 +2073,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-106"
-      ]
+      "orders": ["BT-106"]
     },
     {
       "path": "packages/engine/src/game/events/public-card-bindings.test.ts",
@@ -2460,9 +2082,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-106"
-      ]
+      "orders": ["BT-106"]
     },
     {
       "path": "packages/engine/src/game/hidden-zone/private-look-source.native.test.ts",
@@ -2471,9 +2091,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-108"
-      ]
+      "orders": ["BT-108"]
     },
     {
       "path": "packages/engine/src/game/state/card-instance-id.test.ts",
@@ -2482,9 +2100,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-107"
-      ]
+      "orders": ["BT-107"]
     },
     {
       "path": "packages/engine/src/game/state/move-card.test.ts",
@@ -2493,9 +2109,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-107"
-      ]
+      "orders": ["BT-107"]
     },
     {
       "path": "packages/engine/src/game/state/public-installation.test.ts",
@@ -2504,9 +2118,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-107"
-      ]
+      "orders": ["BT-107"]
     },
     {
       "path": "packages/engine/src/game/view/access-program-install-reference.test.ts",
@@ -2515,9 +2127,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-108"
-      ]
+      "orders": ["BT-108"]
     },
     {
       "path": "packages/engine/src/game/view/concealed-reference-identity.test.ts",
@@ -2526,9 +2136,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-108"
-      ]
+      "orders": ["BT-108"]
     },
     {
       "path": "packages/engine/src/game/view/corp-forecast-twins.test.ts",
@@ -2537,9 +2145,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-109"
-      ]
+      "orders": ["BT-109"]
     },
     {
       "path": "packages/engine/src/game/view/public-event-view-payment-origin.test.ts",
@@ -2548,9 +2154,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-109"
-      ]
+      "orders": ["BT-109"]
     },
     {
       "path": "packages/engine/src/game/view/runner-installed-agenda-score-quote.native.test.ts",
@@ -2559,9 +2163,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-109"
-      ]
+      "orders": ["BT-109"]
     },
     {
       "path": "packages/engine/src/game/window-hold.native.test.ts",
@@ -2570,9 +2172,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-110"
-      ]
+      "orders": ["BT-110"]
     },
     {
       "path": "packages/engine/src/index-tests/mechanics/cards-leaving-play.test.ts",
@@ -2581,9 +2181,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-114"
-      ]
+      "orders": ["BT-114"]
     },
     {
       "path": "packages/engine/src/index-tests/mechanics/chronicle-bound-continuations.test.ts",
@@ -2592,9 +2190,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-112"
-      ]
+      "orders": ["BT-112"]
     },
     {
       "path": "packages/engine/src/index-tests/mechanics/chronicle-credit-gain.test.ts",
@@ -2603,9 +2199,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-112"
-      ]
+      "orders": ["BT-112"]
     },
     {
       "path": "packages/engine/src/index-tests/mechanics/chronicle-run-start-tax.test.ts",
@@ -2614,9 +2208,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-113"
-      ]
+      "orders": ["BT-113"]
     },
     {
       "path": "packages/engine/src/index-tests/mechanics/chronicle-runner-draw-replacement.test.ts",
@@ -2625,9 +2217,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-113"
-      ]
+      "orders": ["BT-113"]
     },
     {
       "path": "packages/engine/src/index-tests/mechanics/chronicle-withdrawal.test.ts",
@@ -2636,9 +2226,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-112"
-      ]
+      "orders": ["BT-112"]
     },
     {
       "path": "packages/engine/src/index-tests/mechanics/dreff-vacuum-link.test.ts",
@@ -2647,9 +2235,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-115"
-      ]
+      "orders": ["BT-115"]
     },
     {
       "path": "packages/engine/src/index-tests/mechanics/held-access-and-game-end-checkpoints.test.ts",
@@ -2658,9 +2244,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-114"
-      ]
+      "orders": ["BT-114"]
     },
     {
       "path": "packages/engine/src/index-tests/mechanics/hidden-information-boundary.test.ts",
@@ -2669,9 +2253,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-114"
-      ]
+      "orders": ["BT-114"]
     },
     {
       "path": "packages/engine/src/index-tests/mechanics/offered-actions-stay-executable.test.ts",
@@ -2680,11 +2262,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-117",
-        "BT-118",
-        "BT-119"
-      ]
+      "orders": ["BT-117", "BT-118", "BT-119"]
     },
     {
       "path": "packages/engine/src/index-tests/mechanics/paid-stress-test-return.test.ts",
@@ -2693,9 +2271,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-115"
-      ]
+      "orders": ["BT-115"]
     },
     {
       "path": "packages/engine/src/index-tests/mechanics/restricted-program-sequence-repair.test.ts",
@@ -2704,9 +2280,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-115"
-      ]
+      "orders": ["BT-115"]
     },
     {
       "path": "packages/engine/src/index-tests/mechanics/schlaghund-damage-return.test.ts",
@@ -2715,9 +2289,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-116"
-      ]
+      "orders": ["BT-116"]
     },
     {
       "path": "packages/engine/src/index-tests/mechanics/trap-damage-return.test.ts",
@@ -2726,9 +2298,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-116"
-      ]
+      "orders": ["BT-116"]
     },
     {
       "path": "packages/engine/src/mechanics/acting-side.test.ts",
@@ -2737,9 +2307,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-111"
-      ]
+      "orders": ["BT-111"]
     },
     {
       "path": "packages/engine/src/mechanics/execution-stack.test.ts",
@@ -2748,9 +2316,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-111"
-      ]
+      "orders": ["BT-111"]
     },
     {
       "path": "packages/runtime-data/src/first-blood.test.ts",
@@ -2759,9 +2325,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-125"
-      ]
+      "orders": ["BT-125"]
     },
     {
       "path": "packages/shared/src/ai-variation-key.test.ts",
@@ -2770,9 +2334,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-124"
-      ]
+      "orders": ["BT-124"]
     },
     {
       "path": "packages/shared/src/choice-bindings.test.ts",
@@ -2781,9 +2343,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-120"
-      ]
+      "orders": ["BT-120"]
     },
     {
       "path": "packages/shared/src/choice-source.test.ts",
@@ -2792,9 +2352,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-120"
-      ]
+      "orders": ["BT-120"]
     },
     {
       "path": "packages/shared/src/chronicle-draw-install.test.ts",
@@ -2803,9 +2361,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-121"
-      ]
+      "orders": ["BT-121"]
     },
     {
       "path": "packages/shared/src/chronicle-sequence.test.ts",
@@ -2814,9 +2370,14 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-122"
-      ]
+      "orders": ["BT-122"],
+      "currentStatus": "quellabgleich_offen",
+      "currentStateEvidence": {
+        "commit": "cb14b6ba60741acf072e8ee639668344eccb9e5e",
+        "reason": "Parallele CHR-11c.2-Erweiterung: vollständigen aktuellen Quellstand bereitstellen und neue Fälle mit der Abnahme abgleichen, bevor derselbe Auftrag neu gebunden wird.",
+        "gitBlob": "36146d778c6b334e3f364244effbf9850bb4a527",
+        "sha256": "6ab2589ca5acdc382571c189940f02273a1b9eaaf6b3038b4c7420694ae5ec7d"
+      }
     },
     {
       "path": "packages/shared/src/completion-draw-receipt.test.ts",
@@ -2825,9 +2386,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-121"
-      ]
+      "orders": ["BT-121"]
     },
     {
       "path": "scripts/ai-shard-partition.test.mjs",
@@ -2852,9 +2411,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-126"
-      ]
+      "orders": ["BT-126"]
     },
     {
       "path": "scripts/ci-package-shards.test.mjs",
@@ -2863,9 +2420,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-134"
-      ]
+      "orders": ["BT-134"]
     },
     {
       "path": "scripts/deck-lab/start-current.test.mjs",
@@ -2874,9 +2429,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-135"
-      ]
+      "orders": ["BT-135"]
     },
     {
       "path": "scripts/fetch-card-assets.test.mjs",
@@ -2885,9 +2438,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-127"
-      ]
+      "orders": ["BT-127"]
     },
     {
       "path": "scripts/lib/card-asset-bindings.test.mjs",
@@ -2896,9 +2447,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-130"
-      ]
+      "orders": ["BT-130"]
     },
     {
       "path": "scripts/lib/card-asset-workspace.test.mjs",
@@ -2907,9 +2456,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-131"
-      ]
+      "orders": ["BT-131"]
     },
     {
       "path": "scripts/lib/card-gallery-images.test.mjs",
@@ -2918,9 +2465,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-131"
-      ]
+      "orders": ["BT-131"]
     },
     {
       "path": "scripts/lib/card-production-bindings.test.mjs",
@@ -2929,9 +2474,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-130"
-      ]
+      "orders": ["BT-130"]
     },
     {
       "path": "scripts/lib/corp-decision-control.test.mts",
@@ -2940,10 +2483,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-143",
-        "BT-144"
-      ]
+      "orders": ["BT-143", "BT-144"]
     },
     {
       "path": "scripts/lib/corp-decision-series.test.mts",
@@ -2952,9 +2492,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-142"
-      ]
+      "orders": ["BT-142"]
     },
     {
       "path": "scripts/lib/corp-linear-rez.test.mts",
@@ -2984,7 +2522,19 @@
           "reason": "Vorhandener offener TQ-Schreibbereich; kein neuer Auftrag."
         }
       ],
-      "orders": []
+      "orders": [],
+      "currentStatus": "teilpruefung_in_main",
+      "currentStateEvidence": {
+        "commit": "988c9db953d7d4c4ee33f4d63d25da3154aaa416",
+        "order": "TQ-27-F38",
+        "sourceSha256": "8c80846b961b7c62b319bcfced3882a12237afff7a469ad01e8211867c4afb52",
+        "selectedTestNames": [
+          "continuation: only the net payout first finances the two-turn win"
+        ],
+        "passed": 1,
+        "wholeFileOrPacketAccepted": false,
+        "remaining": "Gesamtpaket F38: historischer 89-Aktionsfall weiterhin offen; keine neue Vergabe."
+      }
     },
     {
       "path": "scripts/lib/deck-purpose-classification.test.mts",
@@ -2993,9 +2543,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-139"
-      ]
+      "orders": ["BT-139"]
     },
     {
       "path": "scripts/lib/deckbuilding-analysis.test.mts",
@@ -3004,9 +2552,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-140"
-      ]
+      "orders": ["BT-140"]
     },
     {
       "path": "scripts/lib/french-ink-bounds.test.mjs",
@@ -3045,9 +2591,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-136"
-      ]
+      "orders": ["BT-136"]
     },
     {
       "path": "scripts/linux/prepare-game-index.test.mjs",
@@ -3056,9 +2600,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-137"
-      ]
+      "orders": ["BT-137"]
     },
     {
       "path": "scripts/linux/update-access.test.mjs",
@@ -3067,9 +2609,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-138"
-      ]
+      "orders": ["BT-138"]
     },
     {
       "path": "scripts/linux/update-game-assets.test.mjs",
@@ -3078,9 +2618,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-137"
-      ]
+      "orders": ["BT-137"]
     },
     {
       "path": "scripts/meister-prognose/capture.test.mts",
@@ -3089,9 +2627,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-141"
-      ],
+      "orders": ["BT-141"],
       "currentStatus": "entfallen",
       "currentStateEvidence": {
         "commit": "e7ccf17ab01d5b92e4b6cfde3a8163e2686b3af2",
@@ -3106,9 +2642,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-141"
-      ],
+      "orders": ["BT-141"],
       "currentStatus": "entfallen",
       "currentStateEvidence": {
         "commit": "e7ccf17ab01d5b92e4b6cfde3a8163e2686b3af2",
@@ -3123,9 +2657,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-128"
-      ]
+      "orders": ["BT-128"]
     },
     {
       "path": "scripts/prepare-card-asset-publication.test.mjs",
@@ -3134,10 +2666,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-132",
-        "BT-133"
-      ]
+      "orders": ["BT-132", "BT-133"]
     },
     {
       "path": "scripts/root-test-files.test.mjs",
@@ -3146,9 +2675,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-134"
-      ]
+      "orders": ["BT-134"]
     },
     {
       "path": "scripts/sync-card-assets.test.mjs",
@@ -3157,9 +2684,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-129"
-      ]
+      "orders": ["BT-129"]
     },
     {
       "path": "studio/app/tests/asset-workspace-step6.test.ts",
@@ -3168,9 +2693,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-145"
-      ]
+      "orders": ["BT-145"]
     },
     {
       "path": "tests/cards/random-play/random-play.test.ts",
@@ -3179,9 +2702,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-149"
-      ]
+      "orders": ["BT-149"]
     },
     {
       "path": "tests/chrysalid-matrix/plausible-deniability/publicity-timing.test.ts",
@@ -3190,9 +2711,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-146"
-      ]
+      "orders": ["BT-146"]
     },
     {
       "path": "tests/e2e/beta-gate.spec.ts",
@@ -3216,12 +2735,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-167",
-        "BT-168",
-        "BT-169",
-        "BT-170"
-      ]
+      "orders": ["BT-167", "BT-168", "BT-169", "BT-170"]
     },
     {
       "path": "tests/e2e/card-action-menu-layout.spec.ts",
@@ -3230,9 +2744,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-160"
-      ]
+      "orders": ["BT-160"]
     },
     {
       "path": "tests/e2e/chronicle-tooltip-interactions.spec.ts",
@@ -3241,9 +2753,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-161"
-      ]
+      "orders": ["BT-161"]
     },
     {
       "path": "tests/e2e/connection-status.spec.ts",
@@ -3268,9 +2778,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-162"
-      ]
+      "orders": ["BT-162"]
     },
     {
       "path": "tests/e2e/deck-match-selection.spec.ts",
@@ -3279,9 +2787,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-163"
-      ]
+      "orders": ["BT-163"]
     },
     {
       "path": "tests/e2e/dot-review-browser-proofs.spec.ts",
@@ -3365,9 +2871,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-165"
-      ]
+      "orders": ["BT-165"]
     },
     {
       "path": "tests/e2e/match-pause-resume.spec.ts",
@@ -3376,9 +2880,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-165"
-      ]
+      "orders": ["BT-165"]
     },
     {
       "path": "tests/e2e/match-start-ai-switch.spec.ts",
@@ -3402,9 +2904,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-164"
-      ]
+      "orders": ["BT-164"]
     },
     {
       "path": "tests/e2e/runbar-pump-mismatch.spec.ts",
@@ -3413,9 +2913,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-161"
-      ]
+      "orders": ["BT-161"]
     },
     {
       "path": "tests/e2e/server-overview-component.spec.ts",
@@ -3440,9 +2938,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-166"
-      ]
+      "orders": ["BT-166"]
     },
     {
       "path": "tests/maintenance-window/final-support/chronicle-pump-payment.test.ts",
@@ -3451,9 +2947,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-147"
-      ]
+      "orders": ["BT-147"]
     },
     {
       "path": "tests/maintenance-window/hourglass/repair.native.test.ts",
@@ -3462,9 +2956,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-148"
-      ]
+      "orders": ["BT-148"]
     },
     {
       "path": "tests/maintenance-window/return-channel/trace-interruption.test.ts",
@@ -3473,9 +2965,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-148"
-      ]
+      "orders": ["BT-148"]
     },
     {
       "path": "tests/maintenance-window/switchyard/obfuscated-fortress.test.ts",
@@ -3484,9 +2974,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-148"
-      ]
+      "orders": ["BT-148"]
     },
     {
       "path": "tests/project-lion/action-submission.test.ts",
@@ -3495,9 +2983,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-150"
-      ]
+      "orders": ["BT-150"]
     },
     {
       "path": "tests/project-lion/correction-acceptance.test.ts",
@@ -3506,9 +2992,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-150"
-      ]
+      "orders": ["BT-150"]
     },
     {
       "path": "tests/project-lion/departure-order.test.ts",
@@ -3517,9 +3001,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-151"
-      ]
+      "orders": ["BT-151"]
     },
     {
       "path": "tests/project-lion/hidden-damage-options.test.ts",
@@ -3528,9 +3010,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-152"
-      ]
+      "orders": ["BT-152"]
     },
     {
       "path": "tests/project-lion/loan-sale.test.ts",
@@ -3539,9 +3019,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-151"
-      ]
+      "orders": ["BT-151"]
     },
     {
       "path": "tests/project-lion/marker-controls.test.ts",
@@ -3550,9 +3028,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-155"
-      ]
+      "orders": ["BT-155"]
     },
     {
       "path": "tests/project-lion/marker-damage.test.ts",
@@ -3561,9 +3037,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-153"
-      ]
+      "orders": ["BT-153"]
     },
     {
       "path": "tests/project-lion/marker-nested.test.ts",
@@ -3572,9 +3046,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-154"
-      ]
+      "orders": ["BT-154"]
     },
     {
       "path": "tests/project-lion/marker-pdca.test.ts",
@@ -3583,9 +3055,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-155"
-      ]
+      "orders": ["BT-155"]
     },
     {
       "path": "tests/project-lion/marker-players.test.ts",
@@ -3594,9 +3064,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-155"
-      ]
+      "orders": ["BT-155"]
     },
     {
       "path": "tests/project-lion/mixed-departure.test.ts",
@@ -3605,9 +3073,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-151"
-      ]
+      "orders": ["BT-151"]
     },
     {
       "path": "tests/project-lion/paid-returns.test.ts",
@@ -3616,9 +3082,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-151"
-      ]
+      "orders": ["BT-151"]
     },
     {
       "path": "tests/project-lion/player-contract.test.ts",
@@ -3627,9 +3091,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-150"
-      ]
+      "orders": ["BT-150"]
     },
     {
       "path": "tests/project-lion/publicity-progress.test.ts",
@@ -3638,9 +3100,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-156"
-      ]
+      "orders": ["BT-156"]
     },
     {
       "path": "tests/project-lion/stack-persistence.test.ts",
@@ -3649,11 +3109,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-157",
-        "BT-158",
-        "BT-159"
-      ]
+      "orders": ["BT-157", "BT-158", "BT-159"]
     },
     {
       "path": "tests/project-lion/tag-priority.test.ts",
@@ -3662,9 +3118,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-156"
-      ]
+      "orders": ["BT-156"]
     },
     {
       "path": "tests/project-lion/trace-program.test.ts",
@@ -3673,9 +3127,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-156"
-      ]
+      "orders": ["BT-156"]
     },
     {
       "path": "tests/project-lion/turn-return.test.ts",
@@ -3684,9 +3136,7 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": [
-        "BT-156"
-      ]
+      "orders": ["BT-156"]
     }
   ],
   "orders": [
@@ -7182,7 +6632,15 @@
           "kind": "whole",
           "sourceSha256": "7c886e6a7b74694c92a88a478991cad81855b42d317222f508b0ad6dc247634d"
         }
-      ]
+      ],
+      "currentStatus": "BLOCKIERT",
+      "currentPrerequisite": "source-reconciliation-chr11c2",
+      "currentStateEvidence": {
+        "commit": "cb14b6ba60741acf072e8ee639668344eccb9e5e",
+        "reason": "Parallele CHR-11c.2-Erweiterung: vollständigen aktuellen Quellstand bereitstellen und neue Fälle mit der Abnahme abgleichen, bevor derselbe Auftrag neu gebunden wird.",
+        "gitBlob": "36146d778c6b334e3f364244effbf9850bb4a527",
+        "sha256": "6ab2589ca5acdc382571c189940f02273a1b9eaaf6b3038b4c7420694ae5ec7d"
+      }
     },
     {
       "code": "BT-123",
@@ -8405,10 +7863,10 @@
     }
   ],
   "currentState": {
-    "observedMain": "6e8015dfd5aeafaf1dfc4fe326d5b8b5cd8297eb",
+    "observedMain": "1de074ee2b40aa8b2c82e0b892f7d0743b499518",
     "activeNewPackets": 169,
-    "ready": 148,
-    "blocked": 21,
+    "ready": 147,
+    "blocked": 22,
     "withdrawn": 1,
     "activeNewlyAssignedFiles": 275,
     "removedFiles": 2,
@@ -8424,6 +7882,50 @@
       "packages/engine/src/index-tests/mechanics/delayed-agenda-installation.test.ts",
       "packages/engine/src/index-tests/mechanics/territory-trash.test.ts"
     ],
-    "note": "Gebundene Erstzuordnung bleibt erhalten. BT-141 entfällt nach paralleler Entfernung seiner zwei Dateien; keine Qualitätsabnahme und keine Archivierung. Spätere Dateien außerhalb der 311 brauchen eigenen Abgleich vor neuer Vergabe."
-  }
+    "note": "Gebundene Erstzuordnung bleibt erhalten. BT-141 entfällt nach paralleler Entfernung seiner zwei Dateien; keine Qualitätsabnahme und keine Archivierung. Spätere Dateien außerhalb der 311 brauchen eigenen Abgleich vor neuer Vergabe. BT-122 bleibt nach paralleler CHR-11c.2-Änderung bis zum aktuellen Quell-/Abnahmeabgleich blockiert.",
+    "previousObservedMain": "6e8015dfd5aeafaf1dfc4fe326d5b8b5cd8297eb",
+    "sourceReconciliationPackets": 1
+  },
+  "partialIntegrations": [
+    {
+      "commit": "988c9db953d7d4c4ee33f4d63d25da3154aaa416",
+      "orders": [
+        {
+          "code": "TQ-27-F34",
+          "files": 3,
+          "passed": 3
+        },
+        {
+          "code": "TQ-27-F35",
+          "files": 3,
+          "passed": 3
+        },
+        {
+          "code": "TQ-27-F37",
+          "files": 10,
+          "passed": 10
+        },
+        {
+          "code": "TQ-27-F38",
+          "files": 8,
+          "passed": 19
+        },
+        {
+          "code": "TQ-27-F43",
+          "files": 2,
+          "passed": 2
+        }
+      ],
+      "files": 26,
+      "passed": 37,
+      "greenCounterprobes": 10,
+      "redCounterprobes": 10,
+      "allRestored": true,
+      "newTestDeclarations": 0,
+      "productionChanges": 0,
+      "newTypeDiagnostics": 0,
+      "existingTypeDiagnostics": 2,
+      "wholePacketsAccepted": false
+    }
+  ]
 }

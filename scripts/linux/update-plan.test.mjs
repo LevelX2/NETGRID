@@ -157,9 +157,12 @@ test("incompatible before announcement or changed after confirmation", async (t)
   assert.equal(plan.data.phase, "blocked");
   assert.ok(!calls.includes("cancelMatches"));
   assert.equal(calls.at(-1), "release");
+  const previousCalls = calls.length;
   await run("schedule", { cancelConflicts: true, minutes: 0 });
   assert.equal(plan.data.phase, "done");
-  assert.ok(calls.indexOf("backup") < calls.indexOf("cancelMatches"));
+  const attempt = calls.slice(previousCalls);
+  const backup = attempt.indexOf("backup");
+  assert.ok(backup >= 0 && backup < attempt.indexOf("cancelMatches"));
 });
 test("new conflicts stop the switch even after a successful preflight", async (t) => {
   const { state, plan, run, calls } = setup(t);

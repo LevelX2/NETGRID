@@ -231,10 +231,32 @@ Widersprüche. Die Übertragung der Hauptmeldung in
 benötigt einen Erzeuger, geprüfte Sicht und fachliche Bindung, bei neuen
 Fakten einen typisierten Ergebnisleser mit Übersetzungen sowie native Tests.
 Eine weitere Kombination bereits unterstützter Belege braucht keinen
-Kartenzweig im Sammler. Die Piloten in 05b/c übernehmen die gespeicherte
-Herkunft aus `runner-discard-price-hq-inspection.ts` und
-`revealed-search-install-chronicle.ts` aus der Pilothistorie. Die Familien-
-und Phasenvergleiche aus D gehören in die jeweiligen fachlichen Leser.
+Kartenzweig im Sammler. CHR-05b.1 bindet die bezahlte private HQ-Durchsicht
+im zuständigen `runner-discard-price-hq-inspection.ts`: Nach tatsächlicher
+Klickzahlung und Grip-Ablage startet Slot 6. Die bestehende private Choice
+trägt nur den zusätzlichen Präsentationscursor; `choose`, `shown`, `done`
+oder der einzelne terminale `empty`-Beleg verwenden dieselbe Herkunft.
+Die Belegfamilie prüft öffentliche Quelle, bezahlte Definition, Druckpreis,
+Anzahl, Phase und tatsächlichen Actor; die Ablauf-Eigentümerin bleibt Runner.
+Auswahl, private HQ-Definitionen und interne Karten-/Choice-/Aktionskennungen
+bleiben außerhalb der öffentlichen Bindung. Der mechanische Hash lässt
+nur diesen zusätzlichen Cursor innerhalb der beiden gebundenen Choices aus.
+Die aktuelle Herkunft ist verbindlicher Bestandteil beider Choices. Der
+zuständige Fortsetzungsowner lehnt fehlenden oder widersprüchlichen Ursprung,
+Slot, Schritt oder Versionsbindung vor Choice-Verbrauch, Offenlegung und
+Abschluss ab. Es gibt keinen historischen Ersatzpfad; eine tatsächlich
+ausgeführte HQ-Folge erzeugt ihren eigenen Pflichtbeleg.
+
+Der gemeinsame Sammler entscheidet Identität, Reihenfolge, Versionsfolge,
+Segment und akzeptierte Revisionswechsel. Nur die vollständige, fachlich
+gebundene und kanonisch darstellbare Folge ersetzt ihre eigenen früheren
+Quittungen und verschiebt die bezahlte Aktionsmarke genau einmal. Eine
+isolierte gültige Quittung bleibt sichtbar, fehlende oder widersprüchliche
+Belege werden diagnostiziert; unabhängige Wirkungen bleiben erhalten. Es
+entsteht weder ein separater Verlaufsscan noch eine neue Ergebnisliste.
+05c übernimmt die Herkunft aus `revealed-search-install-chronicle.ts` erst
+in seiner eigenen Migration. Familien- und Phasenvergleiche aus D gehören
+in die jeweiligen fachlichen Leser.
 
 ## Umsetzung im sichtbaren Fenster
 

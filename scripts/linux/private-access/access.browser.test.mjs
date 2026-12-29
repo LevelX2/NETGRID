@@ -30,7 +30,9 @@ test("all login-page text keys exist and all messages have three translations", 
       key,
     );
   }
-  for (const [, key] of html.matchAll(/data-text="(\w+)"/g))
+  for (const [, key] of html
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .matchAll(/data-text="(\w+)"/g))
     assert.ok(keys.has(key), key);
   for (const [, key] of js
     .slice(block.length)

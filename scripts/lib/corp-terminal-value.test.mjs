@@ -42,9 +42,9 @@ const score = (x) => predict(model, context, x.board);
 test("learns an outcome signal with equal start weights and no identifiers", () => {
   assert(score(a) > score(b));
   assert.deepEqual(model, fit([a, b]));
-  assert(
-    Math.abs(score(a) - predict(fit([a, a, b]), context, a.board)) < 1e-10,
-  );
+  const duplicate = fit([a, a, b]);
+  for (const x of [a, b])
+    assert(Math.abs(score(x) - predict(duplicate, context, x.board)) < 1e-10);
   assert.deepEqual(
     vector(context, b.board),
     vector(

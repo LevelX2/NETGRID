@@ -628,6 +628,8 @@ export type ChoiceRequest = {
   };
   source: ChoiceSource;
   discardPriceHqInspection?: {
+    /** Mandatory provenance of the current paid inspection; presentation-only hash scope. */
+    chronicle: import("./chronicle-sequence").ChronicleFlowCursor;
     originActionId: string;
     turnSerial: number;
     discardedId: CardInstanceId;

@@ -10,22 +10,37 @@ import {
   type MatchEventId,
   type PublicGameEvent,
 } from "@netgrid/shared";
+import { discardPriceHqFacts, discardPriceHqTitles, isCompletedDiscardPriceHqReview } from "./chronicle-discard-price-hq";
 import { chronicleResultListPresentation } from "./result-list";
 import type { ChoiceEvent } from "./resolved-choices";
 import { turnStartTagRollReceipts, turnStartTagRollRejectedClaims, turnStartTagRollConflictAt, turnStartTagRollReceivedPresentation } from "./chronicle-turn-start-order";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
+import type { CardLanguage } from "../../settings/settings-model";
 
 type Kind = ChronicleReceipt["kind"];
 
 /** Receipt slots are local to one event in the accepted delivery. */
-export function chronicleSequencePresentation(events: readonly PublicGameEvent[], cards?: PublicCardPresentationsById) {
+export function chronicleSequencePresentation(events: readonly PublicGameEvent[], cards?: PublicCardPresentationsById, language?: CardLanguage) {
   const projection = projectChronicleSequences(events);
   const { sequences, diagnostics, byEventId, rejectedGroups } = projection;
   const rollConflicts = turnStartTagRollRejectedClaims(rejectedGroups);
   const resultLists = chronicleResultListPresentation(events, sequences);
+  const hqRenderable = (event: PublicGameEvent) => {
+    const facts = discardPriceHqFacts(event);
+    // Structural callers deliberately have no catalog. Panel callers supply
+    // the same canonical presentations and language as their rendering path.
+    return !!facts && (cards === undefined || !!discardPriceHqTitles(facts, cards, language));
+  };
+  const completedHqReviews = sequences.filter(sequence => isCompletedDiscardPriceHqReview(sequence, projection.history) &&
+    sequence.steps.every(step => {
+      const event = projection.history.eventAt(step.event);
+      return !!event && hqRenderable(event);
+    }));
   const settled = new Map<MatchEventId, Set<string>>();
-  for (const { condition, steps } of sequences) {
-    if (condition !== "continuous") continue;
+  for (const sequence of sequences) {
+    const { condition, steps } = sequence;
+    if (condition !== "continuous" ||
+        (steps[0]?.part.receipt.kind === "discardPriceHq" && !completedHqReviews.includes(sequence))) continue;
     const end = steps.at(-1)!.part.status;
     const terminal = end === "completed" || end === "declined";
     for (const step of steps.slice(0, -1)) {
@@ -46,7 +61,9 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     const roll = turnStartTagRollReceipts(event, cards);
     const hasRoll = roll.hasResult || roll.opened !== undefined || roll.decision !== undefined || roll.received !== undefined || roll.invalid ||
       (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part => part?.receipt?.kind === "turnStartTagRoll"));
-    if (!gain && !withdrawal && !p.chronicleParts && !p.crashEverettChoiceOpened && p.crashEverettDisposition === undefined && !hasRoll) continue;
+    const hasHq = ["discardPriceHqSource", "discardPriceHqPaidDefinitionId", "discardPriceHqValue", "discardPriceHqCount", "discardPriceHqStage"].some(key => p[key] !== undefined) ||
+      (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part => part?.receipt?.kind === "discardPriceHq"));
+    if (!hasHq && !gain && !withdrawal && !p.chronicleParts && !p.crashEverettChoiceOpened && p.crashEverettDisposition === undefined && !hasRoll) continue;
     const order = byEventId.get(eventId)?.map(step => step.part.receipt.kind) ?? [];
     const claims = Array.isArray(p.chronicleParts)
       ? p.chronicleParts.map(part => part?.receipt?.kind) : [];
@@ -55,9 +72,13 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
       if (!diagnostics.some(d => d.eventId === eventId && d.code === code))
         diagnostics.push({ ...publicEventIdentity(event), code });
     };
+    if (hasHq) {
+      if (!claims.includes("discardPriceHq")) diagnose("invalid_part");
+      else if (!hqRenderable(event)) diagnose("invalid_receipt");
+    }
     // Broken associations cannot settle a question. An independently valid
     // receipt still describes its own event, even at a cut or after a conflict.
-    const read = <T>(kind: Exclude<Kind, "effect" | "completionDraw" | "exposure" | "freeMaintenance" | "turnStartTagRoll">, value: T | undefined) => {
+    const read = <T>(kind: Exclude<Kind, "effect" | "completionDraw" | "exposure" | "freeMaintenance" | "turnStartTagRoll" | "discardPriceHq">, value: T | undefined) => {
       if (!order.includes(kind)) {
         if (!claims.includes(kind)) {
           if (value === undefined) return;
@@ -92,7 +113,7 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     const hasInstall = claims.includes("drawInstall");
     const hasCompletion = claims.includes("completionDraw");
     const hasOtherSequence = hasGain || hasWithdrawal || hasReplacement || hasInstall || hasCompletion;
-    if (!hasOtherSequence && !hasRoll) continue;
+    if (!hasOtherSequence && !hasRoll && !hasHq) continue;
     const rollParts = (Array.isArray(p.chronicleParts) ? p.chronicleParts : [])
       .map(readPublicChroniclePart).filter(part => part?.receipt.kind === "turnStartTagRoll");
     const hasRollClaim = (origin: number, phase: string, effectId?: number) =>
@@ -144,7 +165,7 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
         delete publicPayload.turnStartTagRollDecision;
       const rejectedRollEffectIds = conflictingRollEffects.size ? conflictingRollEffects : undefined;
       const rollProjection = { ...(rejectedRollEffectIds && { rejectedRollEffectIds }), ...(received?.bound && { boundRollReceived: true }), ...(received?.settled && { settledRollReceived: true }) };
-      if (!hasOtherSequence) return { ...current, ...rollProjection, publicPayload };
+      if (!hasOtherSequence) return { ...current, ...rollProjection, publicPayload, ...(hidden && { settledReceipts: hidden }) };
       for (const key of invalidCompletionKeys) delete publicPayload[key];
       if (hasInstall && visibleInstall === undefined && !closedInstall) delete publicPayload.drawInstallStatus;
       if (visibleGain) publicPayload.creditGainReplacement = visibleGain;
@@ -173,5 +194,5 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     });
   }
   const present = (event: ChoiceEvent) => resultLists.present(projections.get(event.eventId)?.(event) ?? event);
-  return { present, diagnostics, resultLists };
+  return { present, diagnostics, resultLists, completedHqReviews };
 }

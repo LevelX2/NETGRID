@@ -1071,7 +1071,8 @@ export function formatSemanticChronicleEvent(
         ? { position: accessPosition, ...(numberedAccess ? { number: accessNumber, total: accessTotal } : {}) }
         : { number: rawSubroutineIndex !== undefined ? rawSubroutineIndex + 1 : 1 }),
     });
-  const actionUse =
+  const settledHqReview = event.settledReceipts?.has("discardPriceHq") === true;
+  const actionUse = settledHqReview ? undefined :
     context.actionUse ?? actionUseFromPayload(payload, translate);
   const turnNumber = positiveIntegerValue(context.turnNumber);
   const groupLabel =
@@ -1159,12 +1160,13 @@ export function formatSemanticChronicleEvent(
     ? additionalRunActionReceipt(payload, context) : undefined;
   let result: ChronicleItem = { ...item, ...fields };
   if (result.diagnostic) return result;
-  if (actionType === "resolve_choice" || context.resultListOwnsAction)
+  if (settledHqReview) result.hasProjectedOutcome = fields.title !== undefined || explicitTitle !== undefined;
+  else if (actionType === "resolve_choice" || context.resultListOwnsAction)
     result.hasProjectedOutcome = fields.title !== undefined || explicitTitle !== undefined ||
       (!context.resultListOwnsAction && titleKey !== "event.choiceResolved");
   function replaceTitle(text: string) {
     result.title = text;
-    if (actionType === "resolve_choice" || context.resultListOwnsAction) result.hasProjectedOutcome = true;
+    if (settledHqReview || actionType === "resolve_choice" || context.resultListOwnsAction) result.hasProjectedOutcome = true;
   }
   function appendOutcome(text: string) {
     replaceTitle(result.hasProjectedOutcome === false ? text : `${result.title} ${text}`);

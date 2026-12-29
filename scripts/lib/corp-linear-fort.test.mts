@@ -87,12 +87,20 @@ test("an action limit excludes all three outcomes, shared times stop per start",
     termination: "game_result",
     turns: values.map((end) => ({ end })),
   });
-  const { complete, matched } = fortCohort([
+  const starts = [
     { arms: [game(1, null), game(2, 4), game(3)] },
     { arms: [game(2, 1, 4), game(0, 0), game(0, 3)] },
     { arms: [game(5), { ...game(5), termination: "action_limit" }, game(5)] },
-  ]);
-  assert.equal(complete.length, 2);
+  ];
+  const { complete, matched } = fortCohort(starts);
+  const signature = (row: (typeof starts)[number]) =>
+    JSON.stringify(
+      row.arms.map((arm) => [arm.termination, arm.turns.map((t) => t.end)]),
+    );
+  assert.deepEqual(
+    complete.map(signature).sort(),
+    starts.slice(0, 2).map(signature).sort(),
+  );
   assert.deepEqual(matched, [
     { handovers: 3, endHq: 4, twoOrMore: 1, threeOrMore: 0 },
     { handovers: 3, endHq: 2, twoOrMore: 1, threeOrMore: 0 },

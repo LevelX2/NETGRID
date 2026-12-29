@@ -138,9 +138,21 @@ test("the private HQ audit verifies each direct alternative on the same board", 
     review.rows.filter((r) => r.projectedDelta !== null && r.projectedDelta < 0)
       .length,
   );
-  assert.equal(
-    new Set(review.rows.map((r) => r.action)).size,
-    review.rows.length,
+  const hq = new Set(
+    frame.input.playerView.own.gripOrHq.map((c) => c.instanceId),
+  );
+  assert.deepEqual(
+    review.rows.map((r) => r.action).sort(),
+    frame.input.legalActions
+      .filter(
+        (a) =>
+          hq.has(a.source) ||
+          a.type === "draw_card" ||
+          a.type === "end_turn" ||
+          a.type === "gain_credit",
+      )
+      .map((a) => a.actionId)
+      .sort(),
   );
   const chosen = review.rows.filter((r) => r.actual);
   assert.equal(chosen.length, 1);
