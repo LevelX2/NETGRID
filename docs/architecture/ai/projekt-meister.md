@@ -9,8 +9,8 @@ welchen Verlust muss sie verhindern und welcher andere Siegweg bleibt offen?
 **Meister 2 setzt die Arbeit an den Corp-Bots fort.** Oldboy Bot
 bleibt Standard, Maestro Bot H ist wählbar. Der Schwerpunkt von Meister 2
 liegt auf der Frage, welche spielbaren Alternativen überhaupt bis zur
-Entscheidung gelangen. Die [Engine-Optimierung Meister Proper](../engine/optimierungsplan.md)
-ist ein eigenes Vorhaben.
+Entscheidung gelangen. [Proper Engine](../engine/proper-engine.md) behandelt
+die Optimierung der Regelengine als eigenes Vorhaben.
 
 **Stand 29.12.2026.** In `main` sind die Korrekturen der zehn Planmodule,
 die Erweiterungen bis S/T und die [Werkstattkorrektur](#eine-offene-entscheidung-des-runners)
@@ -155,11 +155,21 @@ der Agenda blieben nach der Wertung 24 Credits und ein Klick, mit Grundgeld
 zuerst 25 Credits und kein Klick. Ein Aufschub bei 3/228 verlor sofort
 die Partie.
 
-Die Nachrechnung auf `d3b53cd945` trennte die Ansprüche zweier Agenden.
-Direkteinbau und Grundgeld erreichten denselben Höchstwert. Nur der
-Direkteinbau hielt die Auszahlung in beiden geprüften Fortsetzungen offen.
-Daraus folgt eine Prüffrage für die heutigen Vergleiche. Wie oft nutzt die
-Corp das finanzierte Ziel tatsächlich, und wann lohnt sich eine Umwidmung?
+Bei 3/212 hatte die Corp die nötigen 15 Credits für *Corporate War*
+in r1. Bei 3/213 konnte H die beiden Agenden damals nicht gemeinsam
+vergleichen. Er baute *Filter* vor r2 ein, um *Corporate Downsizing* zu
+schützen. Beim nächsten Klick legte er stattdessen *Corporate War*
+hinter dieses ICE. Damit fehlte später ein Credit für die Auszahlung.
+
+Die Nachrechnung trennte die Ansprüche beider Agenden. Direkteinbau und
+Grundgeld erreichten denselben Höchstwert. Nur der Direkteinbau hielt
+die Auszahlung in beiden geprüften Fortsetzungen offen. Eine daraus
+abgeleitete Wechselregel hätte bei vier untersuchten Entscheidungen
+mit 27 möglichen Zugenden nur 3/213 geändert. Das ist eine nachträgliche
+Auswertung. Für die heutige Planung bleibt die Frage, ob die Corp ein
+finanziertes Ziel tatsächlich nutzt oder die Mittel sinnvoll umwidmet.
+Ein starrer Mindestbestand würde auch eine sofort siegbringende Wertung
+verhindern.
 
 ## Fortsetzung mit Maestro
 
@@ -465,9 +475,11 @@ neu bewerten. Serienberichte und zentrale Evidence-Registry gesondert schützen.
   und sechs freien Partien den Abnahmedateien zu. Zur Wiederholung die
   Eingaben unter dem dort angegebenen relativen B2.1-Pfad bereitstellen.
 - `Gegenwege/` enthält die Ausgangswahl und die kontrollierten Verläufe
-  für 3/138 und 3/213. Die Werkzeuge `site.mts` und `war.mts` unter
-  `scripts/meister-gegenwege/` gehören zum Stand `d3b53cd945` im Zweig
-  `codex/meister-c3-prognose`. Sie sind im Hauptzweig nicht enthalten.
+  für 3/138 und 3/213. Für die Wiederholung gilt der Git-Stand
+  `d3b53cd945` mit `scripts/meister-gegenwege/site.mts` und `war.mts`.
+  Die Versuche setzen die damaligen Angebote und Bewertungsregeln voraus.
+  Die genauen Aufrufe und die Nachrechnung stehen in diesem Stand unter
+  `docs/architecture/ai/meister-gegenwege.md` und `meister-planwechsel.md`.
 - `Konzeptreview-833e43510d1/Gegenproben.md` und `Einzelproben.json`
   unterscheiden die Eingriffe in 15 und 004. `Auswertung.md` ordnet die
   Gegenfälle 047, 069 und 077 zu. Für die erneute Prüfung die gebundenen
@@ -495,11 +507,18 @@ Hauptcheckout unter `docs/Berichte/Decklabor/` in
 
 ### Frühere Versuche nachprüfen
 
-Die vollständigen historischen Versuchsprotokolle sind im Git-Stand
-`833e43510d` unter `docs/architecture/ai/` nachzulesen.
-Die privaten Daten der folgenden Versuche liegen im Worktree
-`codex/meister-c3-prognose` unter `docs/Berichte/Projekt-Meister/`.
-Vor einer Bereinigung ihre weitere Verwendung gesondert prüfen.
+Die früheren Versuchsprotokolle stehen im Git-Stand `833e43510d` unter
+`docs/architecture/ai/`. Für die folgenden vier Versuchsreihen liegen
+die privaten Eingaben und Ergebnisse im Hauptcheckout unter
+`docs/Berichte/Projekt-Meister/C3-d3b53cd945/Nachweise.zip`.
+`Nachweise.sha256` prüft das Archiv, `Dateien.sha256` die 496 enthaltenen
+Dateien. Zur Wiederholung die benötigten Ordner in einer separaten
+Arbeitskopie unter `docs/Berichte/Projekt-Meister/` entpacken.
+
+Die [nächsten Gegenproben](#nächste-gegenproben) benötigen das Archiv
+nicht. Die C3-Tests erzeugen die Startstellungen selbst. Meister 2 prüft
+vor einer Freigabe zur Löschung, welche der folgenden Auswertungen noch
+wiederholbar bleiben sollen.
 
 - [Agendaangebote](../../../scripts/meister-angebot/) und [Geldzüge](../../../scripts/meister-c3/README.md)
   verwenden `Angebot/` und `C3/`. Für die erste Abweichung in D1a
