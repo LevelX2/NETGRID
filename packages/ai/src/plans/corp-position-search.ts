@@ -279,6 +279,30 @@ export function positionOutlooks(
     return a;
   });
   const offers = entries.map((e) => e.option);
+  // A plan that spends two cards can make holding in HQ look worse
+  // than it is. Under pressure, sample the intact hand and a single
+  // payout as well as the ordinary operation chains. Pick only a unique
+  // highest net receipt for the latter anchor, never an input-order tie.
+  const compareHolding =
+    fairComparison &&
+    collection === "competition" &&
+    before.agendas === 0 &&
+    !!before.attack?.hq &&
+    entries.some((entry) => entry.recipient?.development);
+  const receipts = compareHolding
+    ? entries.flatMap(({ binding, option }, i) =>
+        binding.need === null &&
+        option.role === "economy" &&
+        option.provider === "economy" &&
+        option.funding?.kind === "income" &&
+        heads[i]!.type === "play_operation"
+          ? [{ source: heads[i]!.source, gain: option.funding.gain }]
+          : [],
+      )
+    : [];
+  const bestGain = Math.max(...receipts.map((r) => r.gain));
+  const leaders = receipts.filter((r) => r.gain === bestGain);
+  const singlePayout = leaders.length === 1 ? leaders[0]!.source : undefined;
   const sales = offers.map((o, i) => {
     if (!incomeActions || !o.liquidation) return;
     const paths = protectedSaleTargets(input, heads[i]!);
@@ -524,6 +548,18 @@ export function positionOutlooks(
             h.source === source &&
             (h.payload?.serverId ?? null) === server,
         );
+        // A later installation of this same upgrade has no native
+        // activation forecast either. Keep its direct slot and show
+        // the missing effect instead of pricing it as a money follow-up.
+        if (
+          fairComparison &&
+          collection === "competition" &&
+          offered >= 0 &&
+          offers[offered]!.rootActivationUnknown
+        ) {
+          skipped(move, "root_activation_not_in_native_forecast");
+          return [];
+        }
         // Only extend the offered investment. A different payout must
         // itself have an owner. A sale quote is invalid after any detour.
         const same =
@@ -1053,8 +1089,30 @@ export function positionOutlooks(
         queue.unshift(extraProject);
         pendingProjects!.delete(n.root);
       }
-      const firstMove =
-        finish && (!extraProject || branches[0]!.rank < 3)
+      const free = offers[n.root]!;
+      const finishHold =
+        finish &&
+        compareHolding &&
+        !extraProject &&
+        free.role === "economy" &&
+        free.provider === "economy" &&
+        ((head.type === "gain_credit" &&
+          free.funding?.kind === "remaining_capacity") ||
+          (head.type === "play_operation" && head.source === singlePayout)) &&
+        steps.every((step, index) => !index || step.type === "gain_credit") &&
+        branches.every(
+          ({ move, rank, financed }) =>
+            !financed &&
+            (move.type === "gain_credit" ||
+              (move.type === "play_operation" &&
+                rank === 3 &&
+                receipts.some((r) => r.source === move.source))),
+        );
+      const hold =
+        finishHold && branches.find((x) => x.move.type === "gain_credit");
+      const firstMove = hold
+        ? hold.move
+        : finish && (!extraProject || branches[0]!.rank < 3)
           ? branches[0]!.move
           : undefined;
       // Finish the paid campaign within its own fair share before

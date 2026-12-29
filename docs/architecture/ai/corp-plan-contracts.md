@@ -661,6 +661,23 @@ drei Schritte bis zum Zugende erreichen. Das gemeinsame Limit von 24
 die Suche die für die Frist nötigen Marker vor freiwilligem Einkommen.
 Jeder Schritt braucht weiterhin eine aktuelle Freigabe des Wertungsplans.
 
+Kann der Runner auf Agenden im HQ zugreifen und liegt noch keine Agenda
+aus, untersucht die Suche neben einem bestätigten Entwicklungsangebot
+auch den Erhalt der Handgröße. Beim freien Geldklick folgt sie zuerst
+den weiteren Geldklicks. Gibt es unter den unmittelbar spielbaren
+Einkommensoperationen genau eine mit dem höchsten Nettoertrag, prüft sie
+auch nach dieser zuerst den Verzicht auf weitere Handkarten. Die übrigen
+Einstiege behalten ihre Reihenfolge. Das gilt nur für bereits zugelassene
+Fortsetzungen aus freien Geldklicks und gewöhnlichem Einkommen. Eine
+gebundene Finanzierung oder ein anderer Plan hat weiterhin Vorrang.
+Die Reihenfolge verändert weder die Punkte noch die Zahl der Übergänge.
+
+Ein Upgrade ohne belegte Aktivierungswirkung bleibt an seinem Ort als
+eigene Option sichtbar. Die Suche verwendet denselben Einbau auch bei
+späteren Schritten im Zugvergleich nur mit einem Wirkungsnachweis. Die
+Diagnose nennt für die betroffene Karte und das konkrete Ziel weiterhin
+`root_activation_not_in_native_forecast`.
+
 Bei ausgeschöpftem Budget kann ein Einstieg mehrere vollständig gemessene
 Zugenden besitzen. Maestro H vergleicht sie im selben Platz und übernimmt
 den besten belegten Weg samt Folgeaktionen. Gleichstand erhält den ersten
