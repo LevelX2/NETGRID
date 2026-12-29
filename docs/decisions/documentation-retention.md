@@ -1,169 +1,177 @@
-# docs-Retention nach Current-State-Prinzip
+# Dokumentation pflegen und aufbewahren
 
-Status: `accepted_current`
-Ursprüngliche Entscheidung: 2026-07-08
-Fortgeschriebener Stand: 2026-12-29
-Primärer Agent: `release-implementation-agent`
+- Status: `accepted_current`
+- Ursprüngliche Entscheidung: 2026-07-08
+- Fortgeschriebener Stand: 2026-12-29
+- Primärer Agent: `release-implementation-agent`
 
-## Zweck
-
-Diese Entscheidung legt fest, welche Dokumentation in der privaten NETGRID-Version-0-Phase dauerhaft im Arbeitsbaum bleibt. Sie konkretisiert die Strukturentscheidung vom 2026-05-18 und geht deren früheren konservativen Aufbewahrungsregeln vor.
-
-## Grundentscheidung
-
-Der Arbeitsbaum dokumentiert den aktuellen Projektzustand, nicht seine vollständige Entstehungsgeschichte.
-
-1. Git-Historie ist der historische Nachweis.
-2. Es gibt keinen Bedarf für einen zusätzlichen `docs/archive/`-Bestand.
-3. Historische Prozess-, Implementierungs-, Benchmark-, Trace-, Replay-, Audit-, Remediation-, Cutover- und Zwischenstandsartefakte werden nicht vorsorglich behalten.
-4. Erledigte Activities sind kein dauerhaftes Archiv. Nach Ergebnisübertragung und Referenzprüfung dürfen sie gelöscht werden.
-5. Reviews bleiben nur solange versioniert, wie sie eine konkrete aktuelle Gate-, Contract-, Decision-, Removal-Condition- oder Statusfunktion besitzen.
-6. Große generierte Rohreports bleiben nur im Repository, wenn Code, Tests, Gates oder Scripts sie tatsächlich konsumieren.
+Im Arbeitsbaum von NETGRID zählt der aktuelle Nutzen einer Unterlage.
+Die [Dokumentationsstruktur](documentation-structure.md) bestimmt ihren
+Ablageort. Diese Richtlinie regelt für die private Version 0, wie Wissen
+während eines Projekts erhalten bleibt und wie die Unterlagen zum Abschluss
+geprüft werden. **Sie erteilt keine Löschfreigabe.**
 
 ## Ein führendes Dokument je Projekt
 
-Ein Projekt mit eigenem Schwerpunkt erhält von Beginn an eine führende
-Seite im zuständigen Fachbereich. Bei laufenden Projekten die geeignete
-bestehende Seite beim nächsten Arbeitsschritt festlegen. Bereichsübersicht
-und Projektstatus verweisen darauf. Auch bei mehreren Chats, Worktrees
-oder Aufträgen im Space gilt dieselbe Seite.
+Für jedes Vorhaben mit eigenem Schwerpunkt von Anfang an genau eine
+führende Seite bestimmen. Eine geeignete vorhandene Seite weiterführen.
+Bereichsübersicht und [Projektstatus](../codex/CODEX_STATUS.md) verweisen
+darauf. Bei jeder Fortsetzung zuerst diese Seite lesen. Das gilt auch bei
+einem Wechsel des Chats, des Worktrees oder des ausführenden Agenten.
 
-- **Zu Beginn** Ziel, Umfang, maßgebliche Vorgaben und Kriterien für
-  den Abschluss festhalten. Übergreifende Fachverträge bleiben an ihrem
-  Ort. Die Seite erklärt, was daraus für dieses Projekt folgt.
-- **Während der Arbeit** belegte Ergebnisse mit Quelle und Geltungsstand
-  von Annahmen und offenen Fragen unterscheiden. Entscheidungen mit Grund,
-  den nächsten Schritten und den noch fehlenden Prüfungen verbinden.
-  Nach jeder Etappe den Stand ersetzen, statt eine Chronik anzuhängen.
-- **Bei Übergaben** die verwertbaren Erkenntnisse aus Notizen, Prüfungen
-  und Rückgaben übernehmen. Ein Link auf einen Chat oder einen Anhang
-  allein reicht dafür nicht. Laufende Aufträge behalten ihre Arbeitsseiten
-  für Bearbeitung und Abnahme.
-- **Zum Abschluss** die Seite zur fachlichen Abschlussbeschreibung
-  fortschreiben. Überholte Detailpläne, Entwürfe und Prüfprotokolle nach
-  der [Referenzprüfung](#löschverfahren) und ausdrücklicher Freigabe für
-  den betroffenen Umfang entfernen. Im Regelfall bleibt eine Projektseite.
+### Was gehört auf die Projektseite?
 
-Zusätzliche Bestände brauchen eine eigene laufende Aufgabe. Beispiele
-sind eine weiter befüllte Datenbank, ein von Tests gelesenes Datenpaket
-oder ein benötigter Wiederherstellungsnachweis. Auf der Projektseite
-Fundort und Zweck angeben. Bei befristetem Bedarf festhalten, wann er
-endet. Die Bereinigung betrifft die projektspezifischen Arbeitsunterlagen.
-Gemeinsam genutzte Verträge, Quellmaterial und Betriebsdaten behalten ihre
-eigenen Aufbewahrungsregeln. Die Richtlinie erteilt keine Löschfreigabe.
+Je nach Vorhaben die folgenden Fragen so beantworten, dass eine neue
+Person die Arbeit ohne frühere Chats nachvollziehen und fortsetzen kann.
+Die Gliederung darf sich nach dem Thema richten.
+
+| Thema | Inhalt |
+| --- | --- |
+| Ziel und Motivation | Welches Problem wird für wen gelöst? |
+| Umfang und Abgrenzung | Was ist vereinbart, was bleibt außerhalb des Projekts? Woran ist der Abschluss erkennbar? |
+| Grundlagen | Welche fachlichen Vorgaben, Quellen und technischen Verträge gelten? |
+| Entscheidungen | Welche Lösung wurde aus welchem Grund gewählt? Welche Abwägungen bleiben wichtig? |
+| Funktionsweise | Wie führt ein typischer Anwendungsfall von der Eingabe zum Ergebnis? Wer ist für welche Schnittstelle verantwortlich? |
+| Umsetzungsstand | Was ist bereits verfügbar, was noch geplant oder in Arbeit? |
+| Ergebnisse und Nachweise | Was wurde mit welchem Stand geprüft? Was belegen die Ergebnisse und welche Prüfungen fehlen? |
+| Grenzen und Risiken | Welche Fehlerfälle sind bekannt? Was muss bei Betrieb und Änderungen erhalten bleiben? |
+| Offene Fragen und Ausblick | Welche Entscheidungen stehen aus? Was ist der nächste Schritt? Welche Ideen sind bislang nur Vorschläge? |
+| Weitere Unterlagen | Wo liegen die weiterhin benötigten Quellen und Ergänzungen? Welchen Zweck erfüllen sie? |
+
+### Pflege im Projektverlauf
+
+1. **Beginn.** Ziel, Abgrenzung, Vorgaben und Abschlusskriterien festhalten.
+   Übergreifende Verträge verlinken und ihre Auswirkung auf das Vorhaben
+   erklären.
+2. **Nach jeder Etappe.** Stand, Pläne und offene Punkte aktualisieren.
+   Belegte Ergebnisse mit Quelle und Geltungsstand von Annahmen trennen.
+   Überholte Aussagen ersetzen. Die zeitliche Abfolge bleibt in Git.
+3. **Bei Übergaben und Dot-Rückgaben.** Ergebnisse prüfen und das weiterhin
+   benötigte Wissen an der zuständigen Stelle einarbeiten. Ein Verweis auf
+   einen Chat, einen Anhang oder eine Auftragsseite allein genügt nicht.
+   Laufende Aufträge behalten ihre Arbeitsseiten für Bearbeitung und Abnahme.
+4. **Bei vorläufigem oder endgültigem Abschluss.** Die führende Seite zur
+   [fachlichen Abschlussbeschreibung](#fachliche-abschlussdokumentation)
+   fortschreiben. Den Bestand prüfen und entbehrliche Unterlagen benennen.
+5. **Bei späteren Erweiterungen.** Dieselbe Seite wieder aufnehmen, den
+   neuen Umfang abgrenzen und die betroffenen Nachweise aktualisieren.
 
 ## Fachliche Abschlussdokumentation
 
-Beim Abschluss eines größeren Bereichs, eines Moduls oder einer Funktion
-entsteht eine zusammenhängende Beschreibung des erreichten Zustands.
-Bei einem vorläufigen Abschluss kenntlich machen, welche Grenzen noch gelten
-und welche Entscheidungen offen sind. Bei der nächsten Änderung dieselbe
-Seite fortschreiben. Eine geeignete bestehende Seite hat Vorrang vor einem
-zusätzlichen Abschlussdokument. Die Beschreibung darf auf Englisch stehen.
+Sobald ein Modul, ein Bereich oder eine größere Funktion einen nutzbaren
+Stand erreicht, muss die Beschreibung den erreichten Zustand selbstständig
+erklären. Das gilt auch für einen vorläufigen Abschluss. Die Seite darf
+auf Englisch verfasst sein.
 
-Leserinnen und Leser sollen danach drei Fragen beantworten können.
+Den Zweck und die tragenden Entscheidungen erläutern, einen typischen
+Ablauf durch die beteiligten Komponenten verfolgen und die für Betrieb und
+Weiterentwicklung wichtigen Grenzen festhalten. Auf Befehle, Fachverträge
+und ausführbare Prüfungen direkt verweisen. Die verbleibenden offenen
+Entscheidungen und fehlenden Nachweise als solche kennzeichnen.
 
-- Welches Problem löst der Bereich und warum folgt er diesem Entwurf?
-  Die tragenden Prinzipien und die wichtigsten Abwägungen erklären.
-- Wie greifen die Teile zusammen? Einen typischen Anwendungsfall von der
-  Eingabe bis zum Ergebnis verfolgen und Zuständigkeiten sowie Schnittstellen
-  an den entscheidenden Stellen zeigen.
-- Was muss bei Betrieb und Änderungen erhalten bleiben? Verlässliche
-  Erkenntnisse, Fehlerverhalten und fachliche Grenzen festhalten. Für
-  konkrete Befehle und verbindliche Einzelheiten auf die zuständigen
-  Runbooks, Verträge und ausführbaren Prüfungen verweisen.
+Im Regelfall genügt die fortgeschriebene Projektseite. Sie ersetzt
+getrennte Konzept-, Umsetzungs- und Abschlussfassungen. Eine zusätzliche
+Unterlage bleibt, wenn sie eine eigenständige Aufgabe erfüllt. Auf der
+Projektseite Fundort und Zweck nennen. Bei befristetem Bedarf festhalten,
+wann er endet. Gemeinsame Fachverträge, Originalquellen, Betriebsdaten und
+vorgeschriebene Nachweise behalten ihre eigenen Aufbewahrungsregeln.
 
-Die Beschreibung muss ohne alte Aufgabenlisten, Chatverläufe oder
-Prüfprotokolle verständlich sein. Was aus einer Untersuchung dauerhaft
-wichtig ist, als Erkenntnis einarbeiten. Zeitliche Abläufe und Zwischenstände
-bleiben in Git. Benötigte Freigabe- und Wiederherstellungsnachweise bleiben
-an ihrem vorgesehenen Ort. Die Regeln für ihre Aufbewahrung und die
-Freigabe einer Löschung gelten weiterhin.
+## Bestand prüfen
 
-## `keep`
+Zum Abschluss für jede projektspezifische Unterlage klären, wer oder was
+sie noch braucht. Die verbleibenden Unterlagen und die zur Entfernung
+vorgeschlagenen Dateien mit kurzem Grund nennen. Dafür genügt die
+Bestandsaufnahme im Abschlussbericht an den Nutzer. Eine zusätzliche
+dauerhafte Inventarliste ist entbehrlich.
 
-Im Arbeitsbaum bleiben insbesondere:
+### Behalten
 
-- aktuelle Current-State-, Architektur- und Indexseiten unter `docs/`;
-- aktuelle Roadmaps und aktive Release-/Gate-Verträge;
-- aktuelle Architektur-, Schnittstellen-, Safety- und Semantikverträge;
-- aktive Runbooks und Entscheidungen;
-- Rohquellen unter `docs/source/`;
-- offene und laufende Activities;
-- Review-/Report-Artefakte, die aktuell von Tests, Scripts, Gates, Statusseiten oder führenden Verträgen benötigt werden.
+- Aktuelle Übersichten, führende Projektseiten, fachliche und technische
+  Verträge einschließlich Sicherheitsregeln sowie gültige Entscheidungen.
+- Eigenständige technische Referenzen, mathematische Grundlagen oder
+  Vergleichsmessungen, die bei Änderungen erneut gebraucht werden.
+- Wiederverwendbare Prüf- und Betriebsanleitungen und eigene Erklärungen
+  für andere Zielgruppen, etwa die [englischen Wiki-Seiten](../wiki/Home.md).
+- Originalquellen, aktive Roadmaps, offene und laufende Activities sowie
+  aktuell benötigte Release- und Freigabeunterlagen.
+- Weiter gepflegte Datenbestände und erforderliche Freigabe-, Prüf- und
+  Wiederherstellungsnachweise. Reviews bleiben, solange eine Prüfung,
+  Entscheidung, Statusaussage oder Bedingung für die spätere Ablösung
+  darauf angewiesen ist.
+- Große generierte Rohberichte nur im Repository halten, wenn Code,
+  Tests, Freigabeprüfungen oder Skripte sie tatsächlich verwenden.
 
-## `delete`
+### Zur Entfernung vorschlagen
 
-Nach Referenzprüfung werden entfernt:
+Nach Übernahme der Ergebnisse und Wegfall der letzten aktuellen Nutzung
+kommen insbesondere folgende Dateien infrage.
 
-- abgeschlossene Detailpläne, Preflights und Implementierungsprozesse;
-- historische Final-/Implementation-Reviews ohne aktuellen Gate- oder Vertragswert;
-- erledigte Activity-Einzelpakete ohne offene Removal Condition;
-- alte Selfplay-, Seed-, Candidate-, Snapshot-, Replay-, Benchmark- und Trace-Serien;
-- generierte JSON/CSV/Markdown-Reports ohne aktuellen Consumer;
-- doppelte, ersetzte oder nur chronologische Zwischenstände;
-- historische Designexplorationen und ersetzte Drafts.
+- Ersetzte Entwürfe, doppelte Fassungen, historische Designstudien und
+  reine Zwischenstände.
+- Abgeschlossene Detailpläne, Vorprüfungen, Umsetzungsprotokolle,
+  Migrationsunterlagen und erledigte Activities ohne offene Bedingung.
+- Frühere Reviews, Audits und Korrekturberichte ohne laufende Nachweisfunktion.
+- Überholte Selbstspiel-, Seed-, Snapshot-, Replay-, Benchmark- und
+  Trace-Serien sowie generierte JSON-, CSV- oder Markdown-Berichte ohne
+  weitere Verwendung. Die besonderen Regeln für [Berichte](#berichte)
+  und geschützte Nachweise beachten.
 
-Eine Kopie nach `archive/` ist keine Retention-Anforderung.
+Git hält die Historie versionierter Dateien. Ein zusätzlicher Bestand
+unter `docs/archive/`, eine Sammelchronik oder eine Monatszusammenfassung
+ist dafür nicht erforderlich.
+
+### Gesondert prüfen
+
+Aktive Verweise, eine unklare Funktion oder der einzige vorhandene Nachweis
+einer Entscheidung, Freigabe oder Wiederherstellung erfordern eine
+Inhaltsprüfung. Bei ungeklärtem Bedarf die Datei erhalten und die offene
+Frage mit dem Nutzer klären. Der Dateiname allein entscheidet weder über
+das Behalten noch über die Entfernung.
+
+Ein Beispiel ist die [Classic-Deckfixture](../derived/classic-high-share-editable-decks-2026-07-01.json).
+Sie bleibt trotz der auslaufenden Ablage unter `docs/derived/` so lange
+erhalten, wie der [Decktest](../../packages/decks/src/index.test.ts)
+sie einliest.
 
 ## Berichte
 
-Die üblichen Paarungs- und Metaserienberichte über 40 Spiele werden weiterhin
-aufbewahrt. Entwicklungs-, Umstellungs-, Implementierungs-, Übergabe- und
-Einzelpartie-Korrekturberichte begründen nach Abschluss keine zusätzliche
-Aufbewahrungspflicht. Lui hat diese Einordnung am 02.12.2026 anhand konkreter
-Berichte bestätigt. Gültige Regeln gehören in die aktuelle Architektur-,
-Entscheidungs- oder Betriebsdokumentation.
-Noch offene Fragen werden vor dem Entfernen als konkrete aktuelle Aufgabe
-oder in ihrer führenden Quelle gesichert; tatsächlich benötigte Nachweise
-bleiben erhalten.
-Unklarer weiterer Bedarf wird anhand des Berichtsinhalts mit Lui geklärt;
-der bloße Status „Bericht“ oder ein alter offener Vermerk reicht nicht aus.
+Paarungs-, Metaserien- und Selbstspielberichte sowie zugehörige
+Korrekturberichte liegen unabhängig von der Spielzahl lokal unter
+`docs/Berichte/`. Die üblichen Paarungs- und Metaserienberichte über
+40 Spiele bleiben erhalten. Für Ablage, Nachweise und Sicherung gilt
+das [Runbook zur Evidence-Registry](../runbooks/ai-selfplay-evidence-registry.md#berichtsablage-ohne-regelmäßigen-mailversand).
 
-## `needs-review`
-
-Vor der Löschung wird gesondert geprüft, wenn mindestens eines gilt:
-
-- aktueller Verweis aus `AGENTS.md`, `docs/codex/CODEX_STATUS.md`, `package.json`, Scripts, Packages, Apps oder Data;
-- die Datei ist die einzige bekannte aktuelle Decision-, Gate-, Contract- oder Removal-Condition-Evidence;
-- ihre Funktion ist aus Name und Kontext nicht belastbar erkennbar.
-
-`final`, `review`, `requirements`, `spec`, `contract` oder `gate` im Dateinamen begründen allein keine Aufbewahrung.
+Entwicklungs-, Umstellungs-, Implementierungs-, Übergabe- und
+Einzelpartie-Korrekturberichte begründen nach Abschluss für sich allein
+keine zusätzliche Aufbewahrungspflicht. Gültige Regeln und Erkenntnisse
+in die zuständige Dokumentation übernehmen. Offene Fragen auf der
+führenden Seite oder als aktuelle Aufgabe sichern. Benötigte Nachweise
+erhalten und unklaren Bedarf mit Lui anhand des Inhalts klären.
 
 ## Löschverfahren
 
-Eine Cleanup-Welle erfolgt als geschlossener, nachvollziehbarer Schnitt:
+1. **Umfang bestimmen.** Konkrete Pfade, Zweck und Ergebnis der
+   Bestandsprüfung benennen. Prüfen, ob Erkenntnisse und offene Aufgaben
+   an der zuständigen Stelle gesichert sind.
+2. **Abhängigkeiten suchen.** Eingehende Links, Abschnittsanker und
+   technisch gelesene Pfade prüfen. Dazu zählen `AGENTS.md`, Projektstatus,
+   Übersichten, `package.json`, Skripte, Pakete, Apps, Daten, Tests und
+   dynamisch zusammengesetzte Pfade. Historische Protokolle dürfen
+   frühere Pfade als solche nennen.
+3. **Freigabe prüfen.** Nur die für diesen Umfang ausdrücklich vom Nutzer
+   bestätigten Dateien entfernen. Ohne Freigabe die Kandidaten benennen
+   und erhalten. Eine Freigabe für andere Bestände gilt hier nicht.
+4. **Zusammenhängend ändern.** Betroffene Verträge, Übersichten und
+   Verweise im selben Commit aktualisieren. Erst dann die freigegebenen
+   Altdateien entfernen. Ohne aktuelle technische Nutzung entfallen
+   Weiterleitungsdateien.
+5. **Ergebnis kontrollieren.** Diff und Löschliste abgleichen, geänderte
+   Links und betroffene technische Abhängigkeiten prüfen. Entfernte und
+   gegebenenfalls zurückgestellte Dateien mit Grund melden.
 
-1. Zielbestand bestimmen.
-2. Aktive Verweise auf Zielpfade suchen.
-3. Führende aktuelle Verweise im selben Commit anpassen.
-4. Historische Artefakte entfernen statt verschieben.
-5. Bereichs-READMEs und Current-State-Dokumentation auf die Regel synchronisieren.
-6. Diff auf unbeabsichtigte Änderungen und neue Dead Links prüfen.
-
-Historische Logs dürfen weiterhin beschreiben, dass ein inzwischen entfernter Pfad damals existierte. Sie sind Chronik, keine aktive Navigation.
-
-## Verhältnis zur Strukturentscheidung
-
-Die fachlichen Zielbereiche aus `documentation-structure.md` bleiben grundsätzlich gültig. Überholt sind dagegen:
-
-- ein permanenter `docs/archive/`-Zielbereich;
-- die Pflicht, abgeschlossene Reviews oder Activities allein als Audit-Trail dauerhaft im Arbeitsbaum zu halten;
-- Redirect-Stubs für historische Pfade ohne aktuellen Consumer;
-- Rollup-Zwang als Voraussetzung für das Entfernen vollständig abgeschlossener Version-0-Artefakte.
-
-## Aktueller Anwendungsstand
-
-Abgeschlossene Kartenfix-, UI-, Testreparatur-, Deckvergleichs- und Activity-
-Prozesse werden nach Rückführung ihrer gültigen Verträge entfernt. Frühere
-Design-C-/Design-D-Mockups und ihr Realismusreview sind auf Nutzerwunsch keine
-aktuellen Referenzen mehr; Branding bleibt erhalten. Die noch verwendete
-Classic-Deckfixture unter `docs/derived/` bleibt bis zur Ablösung ihres
-Testconsumers bestehen.
-
-Für unversionierte Bestände gelten zusätzlich die Dateipflegeregeln in
-`AGENTS.md`: Laufende Runtime- und Buildpfade, Registry, Backups, private
-Quellen und benötigte Berichte sind kein pauschaler Löschbestand. Eine
-Sicherung uncommitteter Arbeit wird erst nach geklärter Verwendung entfernt.
-Die aktuelle Freigabe zum Entfernen alter Windows-Ausgaben und abgeschlossener
-lokaler KI-Analysen ersetzt weder diese Inhaltsprüfung noch Werkzeugrechte.
+Zusätzlich gelten [AGENTS.md](../../AGENTS.md#bereinigung) und das
+[Cleanup-Runbook](../runbooks/netgrid-cleanup.md#abschluss-und-integrierte-worktrees).
+Unversionierte oder fremde Arbeit, laufende Server und Builds, private
+Quellen, Zugangsdaten, Registry, Backups und benötigte Berichte schützen.
+Vor dem Entfernen einer Sicherung uncommitteter Arbeit ihre weitere
+Verwendung klären. Git kann unversionierte Dateien nicht wiederherstellen.

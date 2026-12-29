@@ -1,70 +1,113 @@
-# docs-Zielstruktur-Entscheidung
+# Dokumentationsstruktur von NETGRID
 
-Status: `accepted_current`
-Ursprüngliche Entscheidung: 2026-05-18
-Fortgeschriebener Stand: 2026-08-12
-Primärer Agent: `architecture-review-agent`
+- Status: `accepted_current`
+- Ursprüngliche Entscheidung: 2026-05-18
+- Fortgeschriebener Stand: 2026-12-29
+- Primärer Agent: `architecture-review-agent`
 
-## Zweck
+Diese Richtlinie legt fest, wo Wissen über NETGRID und seine Projekte
+zu finden ist. Die [Aufbewahrungsrichtlinie](documentation-retention.md)
+regelt, wie es aktuell bleibt und wann Unterlagen entfallen dürfen.
 
-Diese Entscheidung beschreibt die fachliche Zielstruktur unter `docs/`. Die Retention innerhalb dieser Bereiche folgt zusätzlich der neueren Current-State-Entscheidung `documentation-retention.md`.
+## Einstieg und Zuständigkeit
+
+- Die [Dokumentationsübersicht](../README.md) erschließt die Fachbereiche
+  und verweist auf den [Projektstatus](../codex/CODEX_STATUS.md).
+- Der Projektstatus nennt den aktuellen Stand, offene Entscheidungen und
+  den nächsten sinnvollen Einstieg. Er verweist auf die führende Projektseite.
+- Die jeweilige Bereichsübersicht verlinkt die dort geführten Projekte und
+  gemeinsamen Verträge. Sie bleibt auch nach dem Projektabschluss der
+  Einstieg in das Fachgebiet.
+- Die [führende Projektseite](documentation-retention.md#ein-führendes-dokument-je-projekt)
+  enthält den fachlichen Zusammenhang. Eine gemeinsam genutzte Regel
+  wird an ihrer zuständigen Quelle gepflegt. Andere Seiten verlinken sie
+  und erläutern nur ihre konkrete Auswirkung.
+
+Bei einer Abweichung die zuständige Quelle anhand der aktuellen Verträge,
+des Codes und der ausführbaren Prüfungen klären. Widersprüche dort
+berichtigen und betroffene Verweise nachziehen.
+
+## Projekt oder Einzeländerung?
+
+Ein Vorhaben mit eigenem Ziel und eigenen fachlichen Entscheidungen erhält
+von Beginn an genau eine führende Seite. Eine kleine Korrektur an einer
+bestehenden Funktion gehört in deren vorhandene Beschreibung. Weitere
+Chats, Arbeitsbranches oder Dot-Aufträge begründen keine weiteren
+Projektseiten.
+
+**Fachbereich wählen.** Maßgeblich ist die Aufgabe, die das Projekt für
+Spielende, Betreiber oder Entwickler löst. Bei mehreren beteiligten
+Komponenten die Seite dort führen, wo die übergreifenden Entscheidungen
+zur Funktion getroffen werden. Ein mitbenutzter Editor oder Speicherort
+bestimmt die Zuordnung nicht. Andere beteiligte Bereiche verlinken die Seite.
+
+**Ordner wählen.**
+
+| Situation | Ablage |
+| --- | --- |
+| Eine Seite reicht voraussichtlich aus | Direkt im zuständigen Fachbereich, etwa `<fachbereich>/<projekt>.md`. |
+| Mehrere unmittelbar zusammengehörende Projektunterlagen sind vorhanden oder absehbar | Gemeinsamer Unterordner `<fachbereich>/<projekt>/` mit der führenden Seite `<projekt>.md` und den fachlich nötigen Ergänzungen. |
+| Ein Spezialthema braucht eine ausführliche Referenz | Beim Projekt ablegen und von der führenden Seite mit Zweck und Fundort erschließen. |
+| Mehrere Projekte nutzen denselben Vertrag oder Prüfablauf | Einmal im gemeinsamen Fachbereich oder unter `runbooks/` pflegen und aus den Projekten verlinken. |
+
+Beispielsweise gilt die [Speicherung von Begegnungen](../architecture/live-match/encounter-storage.md)
+für Constructed und Sealed. Die [Prüfung des Deck-Editors](../runbooks/deck-editor-local-check.md)
+deckt beide ab. Für beide Aufgaben genügt jeweils eine gemeinsame Anleitung
+oder ein gemeinsamer Vertrag.
 
 ## Zielbereiche
 
-| Bereich               | Zweck                                                                            |
-| --------------------- | -------------------------------------------------------------------------------- |
-| `docs/source/`        | Primärquellen, Regelreferenzen, Spoiler und andere quellennahe Ausgangsdokumente |
-| `docs/activities/`    | offenes und laufendes Arbeitsboard; `done/` nur kurzlebiger Abschluss-Slot       |
-| `docs/architecture/`  | aktuelle releaseübergreifende Architektur-, Schnittstellen- und Schichtverträge  |
-| `docs/releases/`      | aktuell relevante Release-, Requirement-, Gate- und Planungsartefakte            |
-| `docs/reviews/`       | aktuell benötigte Querschnittsreviews, Audits und Gate-Evidence                  |
-| `docs/decisions/`     | dauerhafte Projekt-, Produkt-, Git- und Dokumentationsentscheidungen             |
-| `docs/runbooks/`      | wiederholbare Betriebs-, Diagnose- und Wartungsabläufe                           |
-| `docs/codex/`         | aktueller Codex-Status und noch nicht konsolidierte Steuerungsartefakte          |
-| `docs/ui-designsets/` | aktuelle Branding-Referenzen; historische UI-Mockups sind entfernt               |
-| `docs/derived/`       | Übergangsbereich ohne neue Dokumente; darf nach Restmigration entfallen          |
+Alle Pfade in der Tabelle liegen unter `docs/`. Einen Bereich bei Bedarf
+verwenden. Ein leeres Verzeichnis oder eine zusätzliche Übersichtsseite
+für jedes Vorhaben ist entbehrlich.
 
-Ein separater `docs/archive/`-Zielbereich gehört nicht mehr zur Current-State-Struktur. Historie liegt in Git.
+| Bereich | Was gehört hierher? |
+| --- | --- |
+| [architecture/](../architecture/README.md) | Projektbeschreibungen im jeweiligen Fachbereich, geltende Architektur, Schnittstellen, Schichtgrenzen und fachliche Zielbilder |
+| [decisions/](README.md) | Dauerhafte Grundsatzentscheidungen zu Produkt, Projekt, Quellen, Git und Dokumentation |
+| [runbooks/](../runbooks/README.md) | Wiederholbare Prüfungen, Betrieb, Diagnose, Wiederherstellung und Wartung |
+| [wiki/](../wiki/Home.md) | Englische Erklärungen und Anleitungen für Spielende und Betreiber |
+| [source/](../source/README.md) und [spoiler/](../spoiler/README.md) | Originalquellen, Regelreferenzen und quellennahe Kartenlisten |
+| [set-design/](../set-design/README.md) | Setentwurf und zugehörige Fachunterlagen gemäß den dortigen Vorgaben |
+| [activities/](../activities/README.md) | Offene und laufende Arbeitspakete. `done/` dient dem kurzen Übergang beim Abschluss. |
+| `reviews/` und `diagnostics/` | Aktuell benötigte Prüfberichte, Untersuchungen und Nachweise |
+| `releases/` | Noch benötigte Releaseanforderungen, Freigaben, Prüfgrundlagen und Pläne |
+| [codex/](../codex/CODEX_STATUS.md) | Kompakter Projektstatus und aktuell benötigte Arbeitssteuerung |
+| `ui-designsets/` und `screenshots/` | Gültige Gestaltungsreferenzen und verwendete Bildschirmabbildungen |
+| `Berichte/` | Lokale, unversionierte [Spiel- und Analyseberichte](documentation-retention.md#berichte) |
+| [derived/](../derived/README.md) | Ausschließlich noch benötigte Altbestände bis zur Ablösung ihrer technischen Nutzung |
 
-## Strukturregeln
+Für das Wiki die technische Quelle verlinken, soweit sie der Zielgruppe
+zugänglich ist. Lokale Betriebsdetails bleiben in der technischen Dokumentation.
+Die Veröffentlichung im GitHub-Wiki benötigt einen ausdrücklichen Auftrag.
 
-1. Neue Dokumente werden direkt dem fachlich richtigen Zielbereich zugeordnet.
-2. `docs/derived/` ist kein Ziel für neue Artefakte.
-3. Architekturordner enthalten aktuelle Verträge und Zielbilder, nicht abgeschlossene Implementierungsprotokolle.
-4. Reviewordner enthalten aktuelle Evidence, nicht vollständige historische Auditserien.
-5. Releaseordner dürfen historische Familien verlieren, sobald kein aktueller Produkt-, Gate- oder Entscheidungsnutzen mehr besteht.
-6. Activities sind Arbeitssteuerung, kein dauerhafter Nachweisbestand.
-7. Vor Moves oder Löschungen werden aktive Links und Consumer geprüft.
-8. Alte Pfade erhalten keine Redirect-Stubs, wenn kein aktueller Consumer sie benötigt.
-9. Git-Historie ersetzt die vorsorgliche Aufbewahrung historischer Dateien im Arbeitsbaum.
+## Benennung
 
-## Current-State-Pflege
+Namen sollen auch nach dem nächsten Release oder einem Wechsel der
+Bearbeiter verständlich bleiben.
 
-Ein Artefakt soll nicht allein deshalb behalten werden, weil es irgendwann Requirements, Review, Final Review, Plan, Preflight oder Audit hieß. Entscheidend ist seine heutige Funktion.
+- Für neue dauerhafte technische Seiten kurze, sprechende Namen in
+  Kleinbuchstaben mit Bindestrichen wählen. Beispiele sind `sealed.md`,
+  `sealed-generator.md` und `encounter-storage.md`.
+- Version, Stand und verantwortliche Rolle bei Bedarf im Dokument angeben.
+  Paketnummern wie `S4`, Bearbeitungsphasen, Datumsangaben, Agentennamen
+  und Zusätze wie `final` im dauerhaften Dateinamen vermeiden.
+- Versionsgebundene Unterlagen, Releases, Messreihen und historische
+  Originalquellen dürfen die für ihre Identifikation nötigen Angaben tragen.
+  Vorgeschriebene Dateinamen und stabile Schnittstellen wie `README.md`,
+  `AGENTS.md`, Wiki-Seitentitel, Activity-IDs und maschinell gelesene
+  Datenpfade behalten ihre Konventionen.
 
-Bei einem Cleanup wird bevorzugt:
+## Bestehende Unterlagen einordnen
 
-```text
-aktuellen Vertrag identifizieren
-→ Ergebniswissen dort konsolidieren
-→ aktive Referenzen umstellen
-→ historischen Rest löschen
-```
+Neue und laufende Projekte nach diesen Regeln führen. Einen vorhandenen
+Bestand bei der nächsten substanziellen Bearbeitung projektweise prüfen.
+Zuerst die geeignete führende Seite bestimmen und Lücken schließen.
+Bestehende Verzeichnisse nur bei konkretem Ordnungsbedarf umstellen.
 
-statt:
-
-```text
-alten Bestand verschieben
-→ zusätzlich archivieren
-→ neue und alte Wahrheit parallel pflegen
-```
-
-## Aktueller Migrationsstand
-
-Die frühere breite `docs/derived/`-Sammlung ist weitgehend in fachliche Zielbereiche aufgeteilt. Die nächsten Strukturarbeiten konzentrieren sich nicht mehr auf Moves, sondern auf das Ausdünnen bereits abgeschlossener historischer Bestände in Architektur, Reviews und Releases.
-
-Die frühere Originalset-Spotcheck-Evidence, Docs-Cleanup-Evidence, UI-Explorationen, abgeschlossene Activity-Sammlungen und der Repository-Archivbereich werden nach dem Current-State-Prinzip nicht mehr als aktive Struktur geführt.
-
-## Verhältnis zur Retention-Entscheidung
-
-Bei Konflikten über Aufbewahrung oder Löschung gilt die jüngere Retention-Entscheidung vom 2026-07-08 in ihrem fortgeschriebenen Current-State-Stand. Diese Strukturentscheidung beantwortet primär **wo** aktuelles Wissen liegt; die Retention-Entscheidung beantwortet **ob** ein Artefakt überhaupt noch im Arbeitsbaum bleiben muss.
+Vor einer Verschiebung oder Umbenennung Verweise, Abschnittsanker und
+technische Abhängigkeiten prüfen. Eingehende Links und relative Ziele
+der verschobenen Seite im selben Commit anpassen. Bei Bedarf Skripte und
+Tests einbeziehen. Anschließend die betroffenen Einstiege und Ziele prüfen.
+Alte Pfade brauchen ohne konkrete technische Nutzung keine Weiterleitungsdateien.
+Für entbehrliche Unterlagen gilt das [Löschverfahren](documentation-retention.md#löschverfahren).
