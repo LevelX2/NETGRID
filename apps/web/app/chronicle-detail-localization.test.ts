@@ -28,6 +28,7 @@ import { spectatorEvent } from "../../server/src/spectator-view";
 import { publicChronicleCardDefinitionIds } from "../features/chronicle/chronicle-public-card-ids";
 import { chronicleSequencePresentation } from "../features/chronicle/model/sequence-presentation";
 import { presentation } from "../test-utils/chronicle-run-start";
+import { accessibleCreditText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { describe, expect, it } from "vitest";
 import type { PublicGameEvent, Side } from "@netgrid/shared";
@@ -1225,7 +1226,7 @@ it.each([false, true])("keeps the received turn-start roll and independent nativ
   }
 });
 
-it("keeps the actual turn-start roll through prevention, pass and one-use protection", () => {
+it("keeps the actual turn-start roll when the Runner prevents the tag or passes", () => {
   const { start, opened, used } = nativeTurnStartRoll([373], 0, true);
   expect(used.pendingChoice?.side).toBe("runner");
   const pass = applyChoice(JSON.parse(JSON.stringify(used)), "runner", "pass");
@@ -1261,14 +1262,17 @@ it("keeps the actual turn-start roll through prevention, pass and one-use protec
         const invalid = structuredClone(event);
         const effect = invalid.publicPayload.resolvedEffects!.find(e => e.turnStartTagRoll)!;
         effect.amount = effect.tagsAdded = 2;
-        expect(view.renderMarkup([open!, pending!, invalid], mode)).toContain('data-chronicle-diagnostic="invalid_receipt"');
-        expect(view.render([open!, pending!, invalid], mode)).not.toContain(t("details.turnStartTagRollResult", { source, count: 1, rolls: "1", tags: 2 }));
+        const markup = view.renderMarkup([open!, pending!, invalid], mode);
+        expect(markup).toContain('data-chronicle-diagnostic="invalid_receipt"');
+        expect(accessibleCreditText(markup)).not.toContain(t("details.turnStartTagRollResult", { source, count: 1, rolls: "1", tags: 2 }));
       }
     }
     if (side !== "observer") for (const [state, event] of [[opened, open!], [used, pending!], [pass, passEvent!], [avoid, avoidEvent!]] as const)
       checkTurnStartRollCues(state, event, view, side);
   });
+});
 
+it("keeps the actual turn-start roll through automatic and one-use protection", () => {
   // Automatic shield (1054) and an actual granted one-shot (328) remain
   // independent receipts. Only paid-through tag consumes the grant.
   const shield = nativeTurnStartRoll([1054], 1, true);
