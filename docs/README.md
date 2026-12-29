@@ -1,6 +1,6 @@
 # NETGRID-Dokumentation
 
-Stand 27.12.2026
+Stand 29.12.2026
 
 `docs/` enthält ausschließlich die aktuell relevante Projektdokumentation.
 Historische Arbeitsstände, abgeschlossene Releasepakete und Reviews bleiben
@@ -38,34 +38,38 @@ ergänzen fünf englische Leitfäden.
 
 ## Bereiche
 
-- [Vollständige Spoilerlisten der sechs Sets](spoiler/README.md) mit Regeltexten, Kartenwerten, Spielbarkeit und Quellen.
-- [Quellen](source/README.md) mit historischen Spoilern, Regelreferenzen und weiteren Primärquellen.
-- `activities/`: operatives Arbeitsboard für offene und laufende kleine Pakete. `done/` ist nur ein kurzlebiger Abschluss-Slot, kein Archiv.
-- `architecture/`: aktuelle releaseübergreifende Architektur-, Vertrags- und Schichtdokumente.
-- `decisions/`: dauerhafte Projekt-, Produkt-, Git- und Dokumentationsentscheidungen.
-- `runbooks/`: wiederholbare lokale Betriebs-, Diagnose- und Wartungsabläufe.
-- `codex/`: kompakter technischer Current-State-Einstieg.
-- `ui-designsets/`: aktuelle Branding-Referenzen; historische UI-Mockups sind entfernt.
-- `derived/`: reiner Übergangsbereich; hier sollen keine neuen Dokumente entstehen.
+- [Architektur](architecture/README.md) und [Entscheidungen](decisions/README.md) für Projektbeschreibungen, Fachverträge und Grundsatzentscheidungen
+- [Runbooks](runbooks/README.md) für Prüfung, Betrieb und Wartung
+- [Wiki](wiki/Home.md) für Spielende und Betreiber, etwa die [Grundprinzipien der KI](wiki/How-the-AI-makes-decisions.md)
+- [Quellen](source/README.md), [Spoilerlisten](spoiler/README.md) und [Setdesign](set-design/README.md) für Karten, Originalmaterial und Setentwurf
+- [Activities](activities/README.md) für offene und laufende Aufgaben
+- [Projektstatus](codex/CODEX_STATUS.md) für den aktuellen Stand und die zuständigen Projektseiten
+
+## Dokumentation pflegen
+
+Die [Dokumentationsstruktur](decisions/documentation-structure.md)
+ordnet die Fachbereiche, Projektordner und Dateinamen. Die
+[Aufbewahrungsrichtlinie](decisions/documentation-retention.md) erklärt,
+wie ein Projekt von der ersten Planung bis zum Abschluss auf derselben
+Seite fortgeschrieben wird und welche zusätzlichen Unterlagen bleiben.
 
 ## Release- und Review-Evidence
 
-Releasepläne, Final Reviews, Audits, Benchmarks und Migrationsnachweise bleiben nur so lange im Arbeitsbaum, wie sie eine aktuelle Steuerungs-, Gate- oder Vertragsfunktion besitzen. Nach Abschluss und Rückführung des Ergebnisses in Code, Tests, Architektur, Entscheidung oder Status werden sie entfernt.
+Für größere Release- und Migrationsvorhaben kann während der Arbeit ein
+eigener Plan sinnvoll sein. Prüfberichte, Benchmarks und Freigaben bleiben,
+solange eine aktuelle Entscheidung oder Prüfung davon abhängt. Erkenntnisse
+in die zuständige Quelle übernehmen. Vor dem Entfernen entbehrlicher
+Unterlagen das [Löschverfahren](decisions/documentation-retention.md#löschverfahren)
+einschließlich der ausdrücklichen Freigabe für den konkreten Umfang beachten.
 
-Neue größere Release- oder Migrationsvorhaben dürfen für ihre Laufzeit einen expliziten Plan erhalten. Ein dauerhaftes Releasearchiv oder eine parallele Statuschronik wird daraus nicht aufgebaut.
-
-Paarungs-, Metaserien- und Selbstspielberichte sowie zugehörige Korrekturberichte liegen lokal unter `docs/Berichte/`. Für große generierte Rohdaten gelten die jeweiligen Runbooks.
+Paarungs-, Metaserien- und Selbstspielberichte sowie zugehörige
+Korrekturberichte liegen lokal unter `docs/Berichte/`. Für die
+[Berichtsablage](runbooks/ai-selfplay-evidence-registry.md#berichtsablage-ohne-regelmäßigen-mailversand)
+gelten die jeweiligen Fachvorgaben.
 
 ## Current-State-Regel
 
-Ein Dokument bleibt im Arbeitsbaum, wenn es heute mindestens eine konkrete Funktion besitzt:
-
-- aktueller Architektur- oder Schnittstellenvertrag;
-- aktive Requirement, Roadmap, Gate- oder Releasegrundlage;
-- aktuelle Entscheidungs- oder Removal-Condition-Evidence;
-- aktive Quelle oder Runbook;
-- offenes oder laufendes Arbeitspaket.
-
-Abgeschlossene Prozess-, Implementierungs-, Audit-, Benchmark-, Replay-, Trace-, Zwischenstands- und Migrationsartefakte werden nach Referenzprüfung entfernt, sobald ihr aktueller Erkenntniswert in führenden Dokumenten, Code, Tests oder Gates steckt. Sie werden nicht vorsorglich in einen Archivordner verschoben.
-
-Führende Retention-Entscheidung: `docs/decisions/docs-retention-current-state-policy-2026-07-08.md`.
+Für jeden fachlichen Zusammenhang gibt es eine führende Quelle.
+Der [Projektstand](decisions/documentation-retention.md#ein-führendes-dokument-je-projekt)
+muss ohne die früheren Aufgabenlisten, Chatverläufe oder Prüfprotokolle
+verständlich sein. Die Historie versionierter Unterlagen bleibt in Git.

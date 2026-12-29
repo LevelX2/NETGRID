@@ -52,9 +52,13 @@ export function quoteCorpAgendaInstallRisk(
       complete: false,
       reason: "installation_did_not_remain_at_target",
     };
-  if (nativeProjection.runnerWindow.complete &&
-      !nativeProjection.runnerWindow.projectedView.servers.some((item) => item.id === server.id &&
-        item.root.some((card) => card.instanceId === action.source)))
+  const window = nativeProjection.runnerWindow;
+  const views = window.complete
+    ? [window.projectedView]
+    : window.publicReserveTrade?.alternatives.map((branch) => branch.projectedView) ?? [];
+  if (views.some((view) =>
+      !view.servers.some((item) => item.id === server.id &&
+        item.root.some((card) => card.instanceId === action.source))))
     return { ...binding, complete: false, reason: "installation_did_not_remain_at_target" };
   return {
     ...binding,

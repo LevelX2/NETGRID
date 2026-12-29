@@ -14,11 +14,12 @@ import {
   reserveOneAdvanceCreditNextCorpTurn,
   type CorpFundedRemoteAccessRiskNeed,
   type CorpScoreReserve,
+  type CorpFundedScoreProtectionAssessment,
 } from "../../runtime/corp-funded-score-protection";
 import { visibleRunnerNextTurnPreparationCreditGain } from "@netgrid/engine";
 import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-heap-breaker-preparation";
 import { corpFundedCentralProtectionReserve } from "./corp-server-protection-reserve";
-import { corpRunnerWindowProjectionIsBound } from "./corp-action-risk-projection";
+import { corpRunnerRiskWindowViews, corpRunnerWindowProjectionIsBound } from "./corp-action-risk-projection";
 
 import { decisionDerivedValue } from "../../decision-derived-cache";
 
@@ -126,11 +127,11 @@ export function corpScoringProtectionAssessment(
   return need.baseline;
 }
 
-export function corpScoringFactView(
+export function corpScoringFactViews(
   input: AiDecisionInput,
   need: CorpFundedRemoteAccessRiskNeed,
 ) {
-  if (!need.agendaInstallProtection) return input.playerView;
+  if (!need.agendaInstallProtection) return [input.playerView];
   const action = input.legalActions.find(
     (item) => item.actionId === need.agendaInstallProtection!.actionId,
   );
@@ -145,10 +146,7 @@ export function corpScoringFactView(
         "Bind the conditional scoring fact view to its current installation action.",
     });
   const projection = readCorpAgendaInstallRiskProjection(input, action);
-  if (!projection.complete) return undefined;
-  return projection.runnerWindow.complete
-    ? projection.runnerWindow.projectedView
-    : undefined;
+  return projection.complete ? corpRunnerRiskWindowViews(projection.runnerWindow) : [];
 }
 
 export function assessCorpAgendaInstallProtection(
@@ -166,32 +164,55 @@ export function assessCorpAgendaInstallProtection(
     actionId: action.actionId,
     observedAtStateVersion: input.playerView.stateVersion,
   };
-  if (!projection.complete || !projection.runnerWindow.complete)
-    return {
-      ...binding,
-      assessment: {
-        knowledge: "unknown",
-        fundedProtection: false,
-        unknownReason: "agenda_install_projection_unknown",
-        availableCorpCredits: input.playerView.own.credits,
-        availableCorpClicks: input.playerView.own.clicks,
-        availableCorpAgendaPoints: input.playerView.own.agendaPoints,
-        totalScoreReserveCredits: scoreReserve.creditBreakdown.reduce(
-          (sum, item) => sum + item.credits,
-          0,
-        ),
-        hardClickReserve: scoreReserve.hardClickReserve,
-        evidence: [
-          "native_agenda_install_projection_incomplete",
-          !projection.complete
-            ? projection.reason
-            : projection.runnerWindow.complete === false
-              ? projection.runnerWindow.reason
-              : "runner_window_unknown",
-        ],
-      },
-    };
-  const view = projection.runnerWindow.projectedView;
+  const unknown = (reason: string): NonNullable<CorpFundedRemoteAccessRiskNeed["agendaInstallProtection"]> => ({
+    ...binding,
+    assessment: {
+      knowledge: "unknown",
+      fundedProtection: false,
+      unknownReason: "agenda_install_projection_unknown",
+      availableCorpCredits: input.playerView.own.credits,
+      availableCorpClicks: input.playerView.own.clicks,
+      availableCorpAgendaPoints: input.playerView.own.agendaPoints,
+      totalScoreReserveCredits: scoreReserve.creditBreakdown.reduce((sum, item) => sum + item.credits, 0),
+      hardClickReserve: scoreReserve.hardClickReserve,
+      evidence: ["native_agenda_install_projection_incomplete", reason],
+    },
+  });
+  if (!projection.complete) return unknown(projection.reason);
+  const views = corpRunnerRiskWindowViews(projection.runnerWindow);
+  if (!views.length) return unknown(projection.runnerWindow.complete ? "runner_window_unknown" : projection.runnerWindow.reason);
+  const assessments = views.map((view) => assessAgendaInstallInWindow(
+    input, action, projection, view, scoreReserve, maximumRunnerAccessSuccessProbability, allowNextTurnFunding,
+  ));
+  if (assessments.length === 1) return { ...binding, assessment: assessments[0]! };
+  const common = commonAgendaInstallProtection(assessments);
+  return common ? { ...binding, assessment: common } : unknown("public_reserve_trade_protection_differs_or_unknown");
+}
+
+function commonAgendaInstallProtection(
+  assessments: readonly CorpFundedScoreProtectionAssessment[],
+): CorpFundedScoreProtectionAssessment | undefined {
+  const first = assessments[0];
+  if (!first || first.knowledge !== "known") return;
+  // Diagnostics reflect each individual native branch. Only identical
+  // decision facts certify one common result; different reachability or
+  // funding cannot be represented by an arbitrary branch.
+  const signature = (a: CorpFundedScoreProtectionAssessment) =>
+    JSON.stringify(a, (key, value) => key === "evidence" ? undefined : value);
+  if (!assessments.every((a) => a.knowledge === "known" &&
+    signature(a) === signature(first))) return;
+  return { ...first, evidence: ["public_reserve_trade_all_alternatives_agree", ...first.evidence] };
+}
+
+function assessAgendaInstallInWindow(
+  input: AiDecisionInput,
+  action: LegalAction,
+  projection: Extract<CorpAgendaInstallRiskProjection, { complete: true }>,
+  view: Omit<PlayerView, "legalActions" | "publicEvents">,
+  scoreReserve: CorpScoreReserve,
+  maximumRunnerAccessSuccessProbability: { numerator: number; denominator: number },
+  allowNextTurnFunding: boolean,
+): CorpFundedScoreProtectionAssessment {
   const agenda = agendaAtTarget(view, projection);
   if (
     !agenda ||
@@ -258,7 +279,7 @@ export function assessCorpAgendaInstallProtection(
     projection.projectedView.own.corpEndTurnCreditObligation ||
     (projection.projectedView.own.installRezOnlyCredits ?? 0) > 0
   )
-    return { ...binding, assessment: current };
+    return current;
 
   const horizon = readCorpAgendaInstallScoreHorizon(input, action);
   if (
@@ -267,7 +288,7 @@ export function assessCorpAgendaInstallProtection(
     horizon.nextCorpTurnFlexibleClicks !==
       view.own.corpFutureFlexibleClicks?.[0]
   )
-    return { ...binding, assessment: current };
+    return current;
   // Reserve any pre-run advance in full. At least one advance and the credit
   // action must fit after the Runner's turn.
   const advancesBeforeRun = Math.max(
@@ -280,24 +301,16 @@ export function assessCorpAgendaInstallProtection(
     advancesBeforeRun > horizon.maximumCurrentTurnAdvances ||
     advancesBeforeRun > projection.projectedView.own.clicks
   )
-    return { ...binding, assessment: current };
+    return current;
 
   const timed = assess(
     reserveOneAdvanceCreditNextCorpTurn(reserve, agenda.instanceId),
   );
-  return {
-    ...binding,
-    assessment:
-      timed.knowledge === "known" &&
+  return timed.knowledge === "known" &&
       timed.fundedProtection &&
-      timed.agendaPointsAfterDefense + agenda.agendaPoints! >=
-        input.playerView.agendaPointsToWin
-        ? {
-            ...timed,
-            evidence: [...timed.evidence, "one_basic_credit_in_next_corp_turn"],
-          }
-        : current,
-  };
+      timed.agendaPointsAfterDefense + agenda.agendaPoints! >= input.playerView.agendaPointsToWin
+        ? { ...timed, evidence: [...timed.evidence, "one_basic_credit_in_next_corp_turn"] }
+        : current;
 }
 
 /** Both installation and custody revalidation consume the native Runner frame. */

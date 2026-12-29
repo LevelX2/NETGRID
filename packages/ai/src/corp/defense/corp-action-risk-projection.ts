@@ -2,6 +2,8 @@ import {
   CORP_ACTION_RISK_VERSION,
   type AiDecisionInput,
   type CorpActionRiskProjection,
+  type CorpRunnerWindowRiskProjection,
+  type PlayerView,
   type LegalAction,
 } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
@@ -90,6 +92,11 @@ export function readCorpActionRiskProjection(
     quote.actionId !== action.actionId ||
     quote.stateVersion !== input.playerView.stateVersion ||
     typeof quote.complete !== "boolean" ||
+    (!quote.complete && quote.runnerWindow !== undefined &&
+      (action.type !== "end_turn" || quote.reason !== "pending_resolution" ||
+        quote.runnerWindow.complete !== false ||
+        quote.runnerWindow.publicReserveTrade === undefined ||
+        !corpRunnerWindowProjectionIsBound(quote.runnerWindow, quote.stateVersion, input.playerView))) ||
     (quote.complete &&
       (quote.projectedView?.side !== "corp" ||
         quote.projectedView.stateVersion !== quote.stateVersion + 1 ||
@@ -132,15 +139,86 @@ export function readCorpActionRiskProjection(
 export function corpRunnerWindowProjectionIsBound(
   value: unknown,
   baseVersion: number,
-  before: Omit<
-    import("@netgrid/shared").PlayerView,
-    "legalActions" | "publicEvents"
-  >,
+  before?: Omit<PlayerView, "legalActions" | "publicEvents">,
 ): boolean {
   if (!value || typeof value !== "object") return false;
   const quote =
     value as import("@netgrid/shared").CorpRunnerWindowRiskProjection;
-  if (quote.complete === false) return typeof quote.reason === "string";
+  if (quote.complete === false) {
+    if (typeof quote.reason !== "string") return false;
+    if (quote.publicReserveTrade === undefined) return true;
+    const reserve = quote.publicReserveTrade;
+    if (
+      quote.reason !== "pending_resolution" ||
+      !reserve || reserve.additionalActions !== 2 ||
+      reserve.choiceStateVersion !== baseVersion + 1 ||
+      !Number.isSafeInteger(reserve.turnSerial) ||
+      !Number.isSafeInteger(reserve.preparedTurnSerial) ||
+      reserve.preparedTurnSerial < 0 ||
+      reserve.preparedTurnSerial >= reserve.turnSerial ||
+      typeof reserve.sourceId !== "string" || !reserve.sourceId ||
+      reserve.targetId !== "hs0" ||
+      !/^installed-position-v2:[1-9]\d*$/.test(reserve.sourceId) ||
+      reserve.sourceId === reserve.targetId ||
+      typeof reserve.installedTargetId !== "string" || !/^installed-position-v2:[1-9]\d*$/.test(reserve.installedTargetId) ||
+      reserve.installedTargetId === reserve.sourceId || reserve.installedTargetId === reserve.targetId ||
+      !Number.isSafeInteger(reserve.sourceDefinitionId) ||
+      !Number.isSafeInteger(reserve.targetDefinitionId) ||
+      !Array.isArray(reserve.alternatives) ||
+      reserve.alternatives.length !== 2 ||
+      reserve.alternatives[0]?.kind !== "keep" ||
+      reserve.alternatives[1]?.kind !== "install"
+    ) return false;
+    const sourceKnown = (view: Omit<PlayerView, "legalActions" | "publicEvents">) =>
+      view.opponent?.rig?.some((card) =>
+        card.known && card.faceup && card.instanceId === reserve.sourceId &&
+        card.definitionId === reserve.sourceDefinitionId
+      );
+    const retained = (view: Omit<PlayerView, "legalActions" | "publicEvents">) =>
+      view.specialZones?.setAsideCount === 1 &&
+      view.specialZones.setAside?.length === 1 &&
+      view.specialZones.setAside?.some((card) =>
+        card.known && card.faceup && card.type === "hardware" &&
+        card.instanceId === reserve.targetId &&
+        card.definitionId === reserve.targetDefinitionId &&
+        card.programReserve?.sourceCardId === reserve.sourceId &&
+        card.programReserve.preparedTurnSerial === reserve.preparedTurnSerial
+      ) &&
+      !view.opponent?.rig?.some((card) => card.instanceId === reserve.targetId || card.instanceId === reserve.installedTargetId);
+    const rigIds = (view: Omit<PlayerView, "legalActions" | "publicEvents"> | undefined) => {
+      const rig = view?.opponent?.rig;
+      if (!Array.isArray(rig) || rig.some((card) => !card.known || !card.faceup ||
+        typeof card.instanceId !== "string" || !Number.isSafeInteger(card.definitionId)))
+        return undefined;
+      const ids = rig.map((card) => card.instanceId + ":" + card.definitionId).sort();
+      return new Set(rig.map((card) => card.instanceId)).size === rig.length ? ids : undefined;
+    };
+    const kept = rigIds(reserve.alternatives[0].projectedView);
+    const installed = rigIds(reserve.alternatives[1].projectedView);
+    if (!kept || !installed ||
+      JSON.stringify([...kept, reserve.installedTargetId + ":" + reserve.targetDefinitionId].sort()) !== JSON.stringify(installed))
+      return false;
+    if (before && (
+      before.side !== "corp" || before.activeSide !== "corp" ||
+      reserve.turnSerial !== (before.turnSerial ?? 0) + 1 ||
+      !sourceKnown(before) || !retained(before) ||
+      JSON.stringify(rigIds(before)) !== JSON.stringify(kept)
+    )) return false;
+    return reserve.alternatives.every(({kind, projectedView: view}) =>
+      view?.side === "corp" && view.activeSide === "runner" &&
+      view.stateVersion === baseVersion + 2 && view.turnSerial === reserve.turnSerial &&
+      view.timingPoint === "runner_action.main" && !view.pendingChoice && !view.winner &&
+      sourceKnown(view) &&
+      (kind === "keep" ? retained(view) :
+        view.opponent?.rig?.some((card) =>
+          card.known && card.faceup && card.type === "hardware" &&
+          card.instanceId === reserve.installedTargetId &&
+          card.definitionId === reserve.targetDefinitionId && !card.programReserve
+        ) && (view.specialZones?.setAsideCount ?? 0) === 0 &&
+          (view.specialZones?.setAside?.length ?? 0) === 0)
+    );
+  }
+  if (!before) return false;
   if (quote.additionalActions === 2) {
     const ids = quote.equivalentNonAgendaDiscards;
     const hand = before.own?.gripOrHq,
@@ -174,6 +252,7 @@ export function corpRunnerWindowProjectionIsBound(
     )
       return false;
   } else if ("equivalentNonAgendaDiscards" in quote) return false;
+  if ("publicReserveTrade" in quote) return false;
   return (
     quote.complete === true &&
     (quote.additionalActions === 0 ||
@@ -184,4 +263,13 @@ export function corpRunnerWindowProjectionIsBound(
     quote.projectedView.timingPoint === "runner_action.main" &&
     quote.projectedView.stateVersion === baseVersion + quote.additionalActions
   );
+}
+
+/** A single ordinary window or every validated, publicly bound alternative.
+ * A consumer must independently prove its fact over every listed view. */
+export function corpRunnerRiskWindowViews(
+  window: CorpRunnerWindowRiskProjection | undefined,
+): readonly Omit<PlayerView, "legalActions" | "publicEvents">[] {
+  return !window ? [] : window.complete ? [window.projectedView]
+    : window.publicReserveTrade?.alternatives.map((alternative) => alternative.projectedView) ?? [];
 }

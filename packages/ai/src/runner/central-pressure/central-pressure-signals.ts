@@ -7,7 +7,7 @@ import { exactBasicLiquidCreditCandidate } from "../../actions/action-candidate-
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { centralInformationValue, centralRunMarginalValue } from "./central-information-value";
 import { runnerRunProjectionPreservesNormalAccess } from "../../actions/run-action-projection";
-import { type AiDecisionInput } from "@netgrid/shared";
+import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { type ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { type RunnerCorePlanDomain } from "../../plans/runner-core-plan-contracts";
@@ -15,6 +15,8 @@ import { ActiveRunnerRunRoot } from "../../plans/runner-run-origin-contract";
 import { runnerCardRunHasVisibleDifferentialPayoff } from "../../plans/runner-run-payoff";
 import { compareRunnerCentralAccessRoutes } from "../../run-analysis/runner-central-access-comparison";
 import {
+  INFORMATION_PROBE_KNOWN_PATH_CREDIT_BUDGET,
+  runnerCentralProbeLiquidCost,
   runnerCostlyCentralRunIsBelowHandBuffer,
   runnerFinalClickCentralAccessBeforeTerminalScore,
   runnerInformationProbeCanUseQuotedPath,
@@ -67,6 +69,7 @@ import { uniqueBy } from "../../runtime/collection";
 import {
   mergedPublicHistory,
   previousRunnerLiquidityTurn,
+  runStartServerIdFromEvent,
   serverIdFromEvent,
 } from "../../public-event-history";
 import {
@@ -102,6 +105,8 @@ import {
   type DeferredPostBreakTrashRun,
 } from "./post-break-trash-preparation";
 import { runnerRepeatedFreeStopProbeEvidence } from "./central-probe-outcome";
+import { runnerHasCurrentBasicProbeAction } from "../../run-analysis/runner-free-stop-observation";
+import { runnerAgendaStealCreditRequirement } from "../../run-analysis/runner-agenda-steal-cost";
 import { lastCentralBreakerConservationEvidence } from "./last-central-breaker-conservation";
 import { runnerImmediateExposedIceSafetyExit } from "../run-window/run-window-expose-viewing";
 import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
@@ -1011,6 +1016,223 @@ export function runnerUnboundCentralDirectRunDispositionEvidence(
   return undefined;
 }
 
+/** The new direct paid contact needs a witnessed first attempt at this
+ * server, not an assumed empty history. A run elsewhere does not consume it. */
+function currentTurnStartedRunServers(
+  input: AiDecisionInput,
+): ReadonlySet<string> | undefined {
+  const turn = input.playerView.turnSerial;
+  if (!Number.isSafeInteger(turn)) return undefined;
+  const history = mergedPublicHistory(input);
+  const first = history.findIndex((event) => event.turnSerial === turn);
+  const preceding = history[first - 1];
+  const beginning = history[first];
+  // nextTurnSide is not a required AI DTO field. Prove the native turn
+  // transition from the observed adjacent versions and serials instead.
+  if (
+    first < 1 ||
+    turn === undefined ||
+    !preceding ||
+    !beginning ||
+    preceding.turnSerial !== turn - 1 ||
+    preceding.stateVersionAfter !== beginning.stateVersionBefore ||
+    beginning.publicPayload.actor !== "corp" ||
+    beginning.publicPayload.actionType !== "end_turn" ||
+    (beginning.publicPayload.nextTurnSide !== undefined &&
+      beginning.publicPayload.nextTurnSide !== "runner")
+  )
+    return undefined;
+  const servers = new Set<string>();
+  const isExistingServer = (server: unknown): server is string =>
+    server === "hq" ||
+    server === "rd" ||
+    server === "archives" ||
+    isRemoteServerId(server);
+  let version = beginning.stateVersionBefore;
+  for (const event of history.slice(first)) {
+    if (
+      event.turnSerial !== turn ||
+      !Number.isSafeInteger(event.stateVersionBefore) ||
+      event.stateVersionBefore !== version ||
+      event.stateVersionAfter !== version + 1
+    )
+      return undefined;
+    version = event.stateVersionAfter;
+    const starts = (event.publicPayload.resolvedEffects ?? []).filter(
+      (effect) => effect.kind === "start_run",
+    );
+    if (
+      starts.length === 0 &&
+      event.publicPayload.actionType !== "start_run" &&
+      event.type !== "start_run" &&
+      event.type !== "run_started"
+    )
+      continue;
+    const server = runStartServerIdFromEvent(event);
+    if (!isExistingServer(server)) return undefined;
+    if (starts.length > 0) {
+      const start = starts[0]!;
+      if (
+        starts.length !== 1 ||
+        start.visibility !== "public" ||
+        start.side !== "runner" ||
+        !start.runId ||
+        !isExistingServer(start.accessServerId)
+      )
+        return undefined;
+      servers.add(start.accessServerId);
+    } else if (event.publicPayload.actor !== "runner") return undefined;
+    servers.add(server);
+  }
+  return version === input.playerView.stateVersion ? servers : undefined;
+}
+
+/** A near-win, directly payable, ordinary central contact is eligible for
+ * competition on its OWN quote. Unknown ICE remains conditional. This is
+ * neither a funding/coverage permission nor a new priority or payoff. */
+function runnerPaidKnownCentralProbe(
+  input: AiDecisionInput,
+  economy: RunnerEconomyPosture,
+  candidates: readonly ActionSemanticCandidate[],
+  target: RunnerRunTargetEvaluation,
+  attemptedServers: () => ReadonlySet<string> | undefined,
+): boolean {
+  const view = input.playerView;
+  const quote = target.routeQuote;
+  const reserve = target.prerunReserveQuote;
+  if (
+    input.side !== "runner" ||
+    view.run ||
+    view.own.clicks < 1 ||
+    view.agendaPointsToWin - view.own.agendaPoints !== 2 ||
+    (target.targetServerId !== "hq" && target.targetServerId !== "rd") ||
+    target.targetServerId !== target.accessServerId ||
+    target.accessTargetKind !== target.targetServerId ||
+    runPurposeForEvaluation(target) !== "information" ||
+    runnerInformationProbeKnownPathIsAdmitted(target) ||
+    target.recommendation !== "run_now" ||
+    target.score <= 0 ||
+    target.knownAccessState === "known_no_current_payoff" ||
+    !runnerCentralPressureHasMaterialMarginalValue(input, target) ||
+    !runnerRunProjectionPreservesNormalAccess(
+      input,
+      target.runActionProjection,
+    ) ||
+    target.runActionProjection.actionId !== target.actionId ||
+    target.runActionProjection.actionType !== "start_run" ||
+    target.runActionProjection.targetServerId !== target.targetServerId ||
+    (target.runStartRedirects?.length ?? 0) !== 0 ||
+    (target.runActionProjection.postRunSelfDamage ?? 0) > 0 ||
+    (target.runActionProjection.successfulRunSelfTags ?? 0) > 0 ||
+    target.runActionProjection.runRepayment !== undefined ||
+    target.randomBreakOrDamageRiskAssessment
+      ?.pathDependsOnRandomBreakOrDamage === true ||
+    target.riskyUniversalCoverage ||
+    target.unrezzedIceRiskUnderfunded === true ||
+    (target.unavoidableVisibleIceHazardCount ?? 0) !== 0 ||
+    target.visibleTraceTagHazardUnavoidable === true ||
+    !quote ||
+    !reserve ||
+    reserve.creditGap !== 0 ||
+    reserve.handBufferGap !== 0 ||
+    (target.fundingNeed.startActionFundingGap ?? 0) !== 0 ||
+    reserve.unknownIceCount !== quote.unknownIceCount ||
+    !(
+      (quote.reachability === "guaranteed_access" &&
+        quote.unknownIceCount === 0 &&
+        quote.conditionalReasons.length === 0) ||
+      (quote.reachability === "conditional_access" &&
+        quote.unknownIceCount === 1 &&
+        reserve.status === "satisfied" &&
+        quote.conditionalReasons.length === 1 &&
+        quote.conditionalReasons[0] === "unknown_ice_on_route")
+    )
+  )
+    return false;
+  const liquid = runnerCentralProbeLiquidCost(target);
+  const novelty =
+    target.targetServerId === "hq"
+      ? target.hqAccess?.informationChance
+      : target.accessNoveltyRatio;
+  if (
+    liquid === undefined ||
+    liquid <= INFORMATION_PROBE_KNOWN_PATH_CREDIT_BUDGET ||
+    target.creditsAfterRun !== view.own.credits - liquid ||
+    novelty === undefined ||
+    !Number.isFinite(novelty) ||
+    novelty <= 0 ||
+    novelty > 1 ||
+    (target.targetServerId === "hq"
+      ? view.opponent.handCount
+      : view.opponent.deckCount) <= 0
+  )
+    return false;
+  const action = input.legalActions.find(
+    (entry) => entry.actionId === target.actionId,
+  );
+  const candidate = candidates.find(
+    (entry) => entry.actionId === target.actionId,
+  );
+  if (
+    !action ||
+    !runnerHasCurrentBasicProbeAction(
+      input,
+      target.actionId,
+      target.targetServerId,
+    ) ||
+    actionClickCost(action) !== 1 ||
+    actionCreditCost(action) !== 0 ||
+    // Independent run-start loss/toll is not accounted by the ordinary
+    // click/credit components or the known encounter path. This narrow
+    // direct exception cannot certify those payments.
+    (action.payload?.runStartLossCredits !== undefined &&
+      action.payload.runStartLossCredits !== 0) ||
+    (action.payload?.scoredRunStartTollForecastCredits !== undefined &&
+      action.payload.scoredRunStartTollForecastCredits !== 0) ||
+    (action.payload?.scoredRunStartTollForecastUnpayable !== undefined &&
+      action.payload.scoredRunStartTollForecastUnpayable !== false) ||
+    candidate?.actorSide !== "runner" ||
+    candidate.sourceKind !== "basic_action" ||
+    candidate.semanticActionType !== "run.start" ||
+    candidate.runProjectionSummary?.serverId !== target.targetServerId ||
+    candidate.costProfile.costKnownStatus !== "known" ||
+    candidate.costProfile.additionalCosts.length !== 0
+  )
+    return false;
+  const policy = economy.creditReservePolicy;
+  const reserves = [
+    economy.minimumCreditFloor,
+    policy.emergencyReserve,
+    target.fundingNeed.protectedLiquidReserve,
+    reserve.requiredCredits,
+    ...(policy.remotePressureReserveActive
+      ? [policy.remotePressureReserve]
+      : []),
+  ];
+  if (
+    reserves.some(
+      (amount) =>
+        amount === undefined || !Number.isSafeInteger(amount) || amount < 0,
+    )
+  )
+    return false;
+  const stealCost = runnerAgendaStealCreditRequirement(
+    input,
+    target.accessServerId,
+  );
+  if (
+    stealCost === undefined ||
+    target.creditsAfterRun - stealCost < Math.max(...(reserves as number[]))
+  )
+    return false;
+  const attempted = attemptedServers();
+  return (
+    attempted !== undefined &&
+    !attempted.has(target.targetServerId) &&
+    runnerRunTargetCanConvertNow(input, economy, target, candidates)
+  );
+}
+
 export function buildRunnerCentralPressureSignals({
   input,
   candidates,
@@ -1249,6 +1471,19 @@ export function buildRunnerCentralPressureSignals({
       return false;
     return runnerRunTargetCanConvertNow(input, economy, target, candidates);
   };
+  let startedServers: ReadonlySet<string> | null | undefined;
+  const attemptedServers = () => {
+    if (startedServers === undefined) startedServers = currentTurnStartedRunServers(input) ?? null;
+    return startedServers ?? undefined;
+  };
+  const paidKnownProbeAdmissions = new Map<string, boolean>();
+  const paidKnownProbe = (target: RunnerRunTargetEvaluation) => {
+    const cached = paidKnownProbeAdmissions.get(target.actionId);
+    if (cached !== undefined) return cached;
+    const admitted = runnerPaidKnownCentralProbe(input, economy, candidates, target, attemptedServers);
+    paidKnownProbeAdmissions.set(target.actionId, admitted);
+    return admitted;
+  };
   const sameAccessExclusions = new Map<string, string>();
   if (!forgoUnsafeRunCapacity && !recurringEconomyRunDeferralEvidenceCode) {
     for (const { preferred, alternative } of compareRunnerCentralAccessRoutes(
@@ -1277,7 +1512,8 @@ export function buildRunnerCentralPressureSignals({
           preferred.recommendation !== "run_if_free") ||
         (runPurposeForEvaluation(preferred) === "information" &&
           !runnerInformationProbeKnownPathIsAdmitted(preferred) &&
-          !surplusProbe(preferred))
+          !surplusProbe(preferred) &&
+          !paidKnownProbe(preferred))
       )
         continue;
       sameAccessExclusions.set(
@@ -1637,6 +1873,7 @@ export function buildRunnerCentralPressureSignals({
                 }
                 if (
                   surplusProbe(candidate) ||
+                  paidKnownProbe(candidate) ||
                   runnerInformationProbeCanUseQuotedPath(
                     candidate,
                     runnerRunTargetCanConvertNow(
@@ -1661,7 +1898,8 @@ export function buildRunnerCentralPressureSignals({
           );
           const paidProbe =
             executionMode === "information" && surplusProbe(evaluation);
-          const informationKnownPathAdmitted =
+          const paidKnownAccess = executionMode === "information" && paidKnownProbe(evaluation);
+          const informationFundingPathAdmitted =
             paidProbe ||
             executionMode !== "information" ||
             terminalRemoteUnreachableCentralLastChance ||
@@ -1669,6 +1907,7 @@ export function buildRunnerCentralPressureSignals({
               evaluation,
               terminalCentralAccess,
             );
+          const informationKnownPathAdmitted = informationFundingPathAdmitted || paidKnownAccess;
           // A possible win can admit a direct probe. Using the matchpoint
           // exception to fund it first requires a complete post-funding path.
           const certifyFundedMatchpointProbe =
@@ -1682,7 +1921,7 @@ export function buildRunnerCentralPressureSignals({
             lastClickFundedCentralAccess ||
             safetyBlocked ||
             !pressureCadence.routeAvailable ||
-            !informationKnownPathAdmitted
+            !informationFundingPathAdmitted
               ? undefined
               : runnerRunFundingSupport(
                   input,
@@ -1740,6 +1979,7 @@ export function buildRunnerCentralPressureSignals({
               (executionMode !== "information" ||
                 terminalRemoteUnreachableCentralLastChance ||
                 paidProbe ||
+                paidKnownAccess ||
                 runnerInformationProbeCanUseQuotedPath(
                   evaluation,
                   directRunCanConvertNow,
@@ -1882,7 +2122,9 @@ export function buildRunnerCentralPressureSignals({
                                                 ? `runner_central_pressure_no_admissible_route:${evaluation.targetServerId}`
                                                 : paidProbe
                                                   ? "runner_central_surplus_probe"
-                                                  : (evaluation.evidence[0] ??
+                                                  : paidKnownAccess
+                                                    ? `runner_central_paid_known_probe:${evaluation.targetServerId}:${evaluation.routeQuote!.reachability}`
+                                                    : (evaluation.evidence[0] ??
                                                     "runner_run_target"),
             ...(coverageSupport
               ? { supportNeedId: coverageSupport.gapId }
@@ -1975,6 +2217,9 @@ export function buildRunnerCentralPressureSignals({
                           code.startsWith("rd_known_top_drawn_by_corp:") ||
                           code.startsWith("hq_knownness_payoff:"),
                       ),
+                      ...(paidKnownProbe(candidate) && !informationRouteExclusions.has(candidate.actionId)
+                        ? [`runner_central_paid_known_probe:${candidate.targetServerId}:${candidate.routeQuote!.reachability}`]
+                        : []),
                       ...(opportunityQuote?.evidence ?? []),
                       ...(multiRunRoute?.evidence ?? []),
                       ...(multiRunRoute

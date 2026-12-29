@@ -15,7 +15,7 @@ import { runnerHasNoVisibleBreakerPreparation } from "./score-start-draw-need";
 import { corpScoreRouteIdentityKey } from "./corp-score-defense-continuity";
 import {
   corpScoringProtectionAssessment,
-  corpScoringFactView,
+  corpScoringFactViews,
 } from "../defense/agenda-install-risk-projection";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import {
@@ -1626,11 +1626,11 @@ function corpFundedProtectionSupportsExtendedScoreHorizon(
   serverId: string | undefined,
 ): boolean {
   if (!need || !serverId || serverId === "new_remote") return false;
-  const server = corpScoringFactView(input, need)?.servers.find(
-    (candidate) => candidate.id === serverId,
+  const servers = corpScoringFactViews(input, need).map((view) =>
+    view.servers.find((candidate) => candidate.id === serverId)
   );
   const baseline = corpScoringProtectionAssessment(need)!;
-  if (!server || baseline.knowledge !== "known") {
+  if (!servers.length || servers.some((server) => !server) || baseline.knowledge !== "known") {
     return false;
   }
   if (
@@ -1642,10 +1642,9 @@ function corpFundedProtectionSupportsExtendedScoreHorizon(
     const fundedRezIds = new Set(
       baseline.selectedRezCosts.map((entry) => entry.iceInstanceId),
     );
-    const independentlyFundedProtectionLayers = server.ice.filter(
+    if (servers.every((server) => server!.ice.filter(
       (ice) => ice.rezzed === true || fundedRezIds.has(ice.instanceId),
-    ).length;
-    if (independentlyFundedProtectionLayers >= 2) return true;
+    ).length >= 2)) return true;
     const horizonShortfall = corpAgendaInstallScoreHorizonShortfall(
       input,
       candidate,

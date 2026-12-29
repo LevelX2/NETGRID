@@ -10,7 +10,7 @@ welchen Verlust muss sie verhindern und welcher andere Siegweg bleibt offen?
 [Engine-Optimierung Meister Proper](../engine/optimierungsplan.md) ist ein
 eigenes Vorhaben.
 
-**Bezugsstand `7725b1e204` vom 29.12.2026.** Nach der Prüfung der zehn gemeinsamen
+**Bezugsstand `ca71b663db` vom 29.12.2026.** Nach der Prüfung der zehn gemeinsamen
 Corp-Planmodule wurden die Arbeiten bis S und T in `main` übernommen. **Oldboy Bot bleibt Standard.** Maestro Bot H
 ist als Variante wählbar. Die früheren Vergleichsserien belegen keinen
 allgemeinen Spielstärkevorteil der inzwischen geänderten Bots.
@@ -275,7 +275,7 @@ brauchen nach dem Abgleich mit Meister 2 keine eigene Fortschreibung.
 
 **Private Vergleichsdaten** im Hauptcheckout unter `docs/Berichte/Projekt-Meister/`
 dienen der Nachprüfung. Nach Abschluss der jeweiligen Gegenprobe den
-Bedarf gemäß [Aufbewahrungsregeln](../../decisions/docs-retention-current-state-policy-2026-07-08.md#berichte)
+Bedarf gemäß [Aufbewahrungsregeln](../../decisions/documentation-retention.md#berichte)
 neu bewerten. Serienberichte und zentrale Evidence-Registry gesondert schützen.
 
 - `B2.1-68e9fc74c6e/Nachweise.zip` mit `Nachweise.sha256` sichert die

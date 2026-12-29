@@ -1,6 +1,6 @@
 # Architektur-Dokumentation
 
-Stand 27.12.2026
+Stand 29.12.2026
 
 `docs/architecture/` enthält releaseübergreifendes Architekturwissen, das den aktuellen Systemzustand, Zielzustand, Schichtgrenzen oder verbindliche technische Verträge beschreibt.
 
@@ -54,7 +54,13 @@ Zu den aktuellen Fachbereichen gehören unter anderem:
 - `central-card-specification-and-registry-target-state-2026-08-09.md`: führende CardSpec- und Registry-Architektur für die kanonische kartenspezifische Autorenquelle;
 - `card-rules/`: Kartenregel-, Timing- und Semantikverträge;
 - `card-images/`: Kartenbild- und Anzeigegrenzen;
-- `deck-library/`: lokale Deckbibliothek und Storage-Verträge;
+- [Deckbibliothek](deck-library/README.md) für persönliche und vorgegebene
+  Decks, Deck-Editor, Validierung und Deckanalyse. Der Deckmodus bestimmt,
+  wie die Decks für eine Begegnung entstehen. Constructed verwendet fertige
+  Listen, [Sealed](deck-library/sealed/sealed.md) bindet den Bau an einen
+  zugelosten Pool. Die [API](../../packages/shared/src/api-contracts.ts)
+  unterscheidet den Deckmodus (`ApiMatchDeckMode`) von der Paarung Mensch
+  oder Bot (`ApiMatchMode`) und dem Serienformat (`ApiMatchFormat`).
 - `localization/`: Locale-, Übersetzungs- und Präsentationsverträge der
   normalen Spieleroberfläche;
 - `maintenance/action-persistence-contract.md`: aktueller SQLite-Aktionsload,
@@ -79,8 +85,13 @@ Nicht dauerhaft in `docs/architecture/` gehören:
 - einzelne historische Karten-/Match-Fixprozesse;
 - Zwischenstände, die durch einen aktuelleren Vertrag vollständig ersetzt sind.
 
-Nach Abschluss und Referenzprüfung werden solche Dateien gelöscht statt archiviert. Git-Historie hält den früheren Stand.
+Nach Übernahme der Erkenntnisse entbehrliche Dateien benennen. Vor dem
+Entfernen Verweise und technische Abhängigkeiten prüfen und die ausdrückliche
+Löschfreigabe für den konkreten Umfang beachten. Git hält frühere Fassungen.
 
 Konkrete Releasefreigaben gehören nur dann hierher, wenn sie zugleich einen dauerhaft gültigen Architekturvertrag darstellen; sonst liegen aktuelle Gate-/Releaseartefakte unter `docs/releases/` oder `docs/reviews/`.
 
-Retention: `docs/decisions/docs-retention-current-state-policy-2026-07-08.md`.
+Die [Dokumentationsstruktur](../decisions/documentation-structure.md)
+beschreibt die Wahl des Fachbereichs und des Projektordners.
+Für die Pflege bis zum Abschluss gilt die
+[Aufbewahrungsrichtlinie](../decisions/documentation-retention.md).
