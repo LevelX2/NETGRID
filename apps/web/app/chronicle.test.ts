@@ -2147,9 +2147,10 @@ describe("formatChronicleEvent", () => {
       expect.arrayContaining(["Sneak Preview"]),
     );
     expect(returned.title).toBe(
-      "Du hast Rent-I-Con vom Rig auf die Hand zurückgenommen.",
+      "Du: 1 Programm vom Rig auf die Hand zurückgenommen: Rent-I-Con.",
     );
     expect(returned.chips).toEqual(expect.arrayContaining(["Rig → Hand"]));
+    expect(returned.description).toBeFalsy();
   });
 
   it("shows The Short Circuit activation and selected program concretely", () => {

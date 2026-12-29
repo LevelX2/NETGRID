@@ -47,6 +47,13 @@ export type LifecycleRuntimePort = {
     cardId: CardInstanceId,
     legalAction?: LegalAction,
   ) => void;
+  returnRunnerInstalledProgramsToGrip: (
+    state: GameState,
+    cardIds: readonly CardInstanceId[],
+  ) => {
+    returnedDefinitionIds: CardDefinitionId[];
+    trashedDefinitionIds: CardDefinitionId[];
+  };
   returnRunnerInstalledProgramsToGripForAccess: (
     state: GameState,
     cardIds: readonly CardInstanceId[],

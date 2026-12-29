@@ -1,6 +1,6 @@
 import { noteTrashedProgramForReserve } from "../install/trashed-program-reserve";
 import { settleArchiveServiceForTrash } from "./archive-service";
-import type { CardInstanceId, GameState, Side } from "@netgrid/shared";
+import type { CardDefinitionId, CardInstanceId, GameState, Side } from "@netgrid/shared";
 import {
   runnerInstalledProgramMemoryCost,
   runnerProgramUsesMemory,
@@ -18,13 +18,14 @@ export function trashRunnerInstalledProgram(
   state: GameState,
   cardId: CardInstanceId,
   actor: Side | "system" = "system",
+  trashedDefinitionIds?: CardDefinitionId[],
 ): void {
   if (!state.runner.rig.programs.includes(cardId)) return;
   const hostedIds = hostedCardsOn(state, cardId);
   for (const hostedId of hostedIds) {
-    trashRunnerInstalledProgram(state, hostedId);
+    trashRunnerInstalledProgram(state, hostedId, "system", trashedDefinitionIds);
   }
-  definitionFor(state, cardId);
+  const definition = definitionFor(state, cardId);
   const instance = mustInstance(state.cardInstances, cardId);
   const usesMemory = runnerProgramUsesMemory(state, cardId);
   const memoryCost = runnerInstalledProgramMemoryCost(state, cardId);
@@ -48,6 +49,7 @@ export function trashRunnerInstalledProgram(
     { side: "runner", zone: "heap" },
     { faceup: true, rezzed: true },
   );
+  trashedDefinitionIds?.push(definition.id);
   settleArchiveServiceForTrash(state, trashed, actor);
   noteTrashedProgramForReserve(state, cardId);
 }

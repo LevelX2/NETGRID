@@ -33,7 +33,6 @@ import {
   ensureCorpTurnFlags,
   ensureRunnerTurnFlags,
 } from "../state/turn-flags-counters";
-import { moveCard } from "../state/move-card";
 import {
   addRunnerTagsWithPrevention,
   doDamage,
@@ -625,42 +624,26 @@ export function createTurnEndRuntimeResolvers(
   ): void {
     const pending = state.temporaryProgramInstallReturns ?? [];
     if (pending.length === 0) return;
-    const returnedDefinitionIds: number[] = [];
-    for (const entry of pending) {
-      const cardId = entry.cardId;
-      const instance = state.cardInstances[cardId];
-      if (
-        instance &&
-        state.runner.rig.programs.includes(cardId) &&
-        instance.zone.side === "runner" &&
-        instance.zone.zone === "rig"
-      ) {
-        const definition = definitionFor(state, cardId);
-        if (deps.runnerProgramUsesMemory(state, cardId)) {
-          state.runner.memoryUsed = Math.max(
-            0,
-            state.runner.memoryUsed - (definition.memoryCost ?? 0),
-          );
-        }
-        moveCard(
-          state,
-          cardId,
-          { side: "runner", zone: "grip" },
-          { faceup: true, rezzed: true },
-        );
-        returnedDefinitionIds.push(definition.id);
-      }
-    }
+    const { returnedDefinitionIds, trashedDefinitionIds } =
+      deps.returnRunnerInstalledProgramsToGrip(
+        state,
+        pending.map((entry) => entry.cardId),
+      );
     state.temporaryProgramInstallReturns = [];
-    if (returnedDefinitionIds.length > 0) {
-      legalAction.payload = {
-        ...(legalAction.payload ?? {}),
-        hiddenZoneBarrier: true,
-        hiddenZoneAction: "temporary_program_install_end_turn_return",
-        returnedCount: returnedDefinitionIds.length,
-        returnedCardDefinitionIds: returnedDefinitionIds.join(","),
-      };
-    }
+    if (!returnedDefinitionIds.length) return;
+    legalAction.payload = {
+      ...legalAction.payload,
+      hiddenZoneBarrier: true,
+      hiddenZoneAction: "temporary_program_install_end_turn_return",
+      returnedCount: returnedDefinitionIds.length,
+      returnedCardDefinitionIds: returnedDefinitionIds.join(","),
+      ...(trashedDefinitionIds.length
+        ? {
+            trashedCount: trashedDefinitionIds.length,
+            trashedCardDefinitionIds: trashedDefinitionIds.join(","),
+          }
+        : {}),
+    };
   }
 
   function resolveCorpObligationEndOfTurn(
