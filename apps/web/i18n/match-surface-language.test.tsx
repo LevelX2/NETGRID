@@ -94,23 +94,30 @@ for (const locale of ["de", "en", "fr"] as const) {
       const control = (
         canAdvanceAi: boolean,
         connection: "online" | "offline",
+        phase: "idle" | "pending" | "thinking" = "idle",
       ) =>
         markup(
           <AiPacingControls
             presentation={{ canAdvanceAi, pacingMode: mode }}
             mode={mode}
             connection={connection}
+            phase={phase}
             onAdvance={noop}
           />,
         );
       const html = control(true, "online");
-      expect(html).toContain(
-        mode === "manual" ? labels.aiStep : labels.resumeAi,
-      );
+      expect(html).toContain(labels.resumeAi);
       expect(html).not.toContain("disabled");
       expect(html).not.toContain("<section");
       expect(html).not.toContain(labels.hint[mode]);
       expect(control(true, "offline")).toContain("disabled");
+      const waiting = control(true, "online", "pending");
+      expect(waiting).toContain("disabled");
+      expect(waiting).not.toContain(labels.thinking);
+      const thinking = control(true, "online", "thinking");
+      expect(thinking).toContain(labels.thinking);
+      expect(thinking).toContain('role="status"');
+      expect(thinking).not.toContain("<button");
       expect(control(false, "online")).not.toContain("<button");
     }
   });

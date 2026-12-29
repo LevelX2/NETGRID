@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { PlayerView } from "../../lib/presented-player-view";
 import { localizedServerDisplayLabel } from "../../app/action-board-ui";
 import { normalizeAppLocale } from "../../i18n/locale";
+import { PriorityWindowHoldToggle } from "../actions/ActionControls";
 import { turnDecisionStatus } from "./turn-decision-status";
 import { useConfirmedDecisionOwnerSide } from "./MatchClockCluster";
 
@@ -49,27 +50,33 @@ export function TurnDecisionHeader({
   return (
     <div
       className={`turnDecisionHeader${status.turnSide ? ` side-${status.turnSide}` : ""}`}
+      data-viewer={view.side}
       data-testid="turn-decision-status"
-      role={live ? "status" : undefined}
-      aria-live={live ? "polite" : undefined}
-      aria-atomic={live ? true : undefined}
     >
-      <div className="turnDecisionRow">
-        <span>{turn}</span>
-        {decision && (
-          <span className="turnDecisionActor">
-            {decision}
-            {status.ownReaction && audience !== "observer" ? (
-              <small> · {t("youMayReact")}</small>
-            ) : null}
-          </span>
-        )}
+      <div
+        className="turnDecisionText"
+        role={live ? "status" : undefined}
+        aria-live={live ? "polite" : undefined}
+        aria-atomic={live ? true : undefined}
+      >
+        <div className="turnDecisionRow">
+          <span>{turn}</span>
+          {decision && (
+            <span className="turnDecisionActor">
+              {decision}
+              {status.ownReaction && audience !== "observer" ? (
+                <small> · {t("youMayReact")}</small>
+              ) : null}
+            </span>
+          )}
+        </div>
+        <div className="turnDecisionRow turnDecisionPhase">
+          <span>{phase}</span>
+          <span aria-hidden="true">›</span>
+          <strong>{t(`step.${status.step}`)}</strong>
+        </div>
       </div>
-      <div className="turnDecisionRow turnDecisionPhase">
-        <span>{phase}</span>
-        <span aria-hidden="true">›</span>
-        <strong>{t(`step.${status.step}`)}</strong>
-      </div>
+      {status.phase !== "finished" && <PriorityWindowHoldToggle />}
     </div>
   );
 }

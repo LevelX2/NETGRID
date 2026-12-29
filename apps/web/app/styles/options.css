@@ -637,7 +637,7 @@
   .cardTooltipSecondaryControls {
     grid-template-columns: minmax(0, 1fr);
   }
-  .optionGroup .aiPacingSelector {
+  .optionGroup .aiPacingSelector:where(:has(> :nth-child(3))) {
     grid-template-columns: 1.35fr 1fr 1fr;
   }
 }

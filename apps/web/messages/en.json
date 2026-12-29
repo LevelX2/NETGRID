@@ -609,7 +609,8 @@
       "simulationSpeed": "Simulation speed",
       "pause": "Pause",
       "resume": "Resume",
-      "aiStep": "Next action",
+      "windowHold": "With window hold set to Normal or Reinforced, each click on “Resume bot” advances exactly one bot action.",
+      "thinking": "Bot is thinking…",
       "resumeAi": "Resume bot",
       "hint": {
         "manual": "Paused. The last game state remains visible.",
@@ -3046,7 +3047,7 @@
     "turnDecision": {
       "turn": "Turn {turn} · {side}",
       "you": "You decide",
-      "bot": "Bot decides",
+      "bot": "Bot to act",
       "sideDecides": "{side} decides",
       "pending": "Decision pending",
       "youMayReact": "You may react",

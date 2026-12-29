@@ -40,26 +40,20 @@ import {
 
 export function PlayerWindowControls({
   phoneBoard,
-  hold,
-  onHold,
   mode,
   onMode,
 }: {
   phoneBoard: boolean;
-  hold: boolean;
-  onHold(enabled: boolean): void;
   mode: ActionPanelMode;
   onMode(mode: ActionPanelMode): void;
 }) {
+  if (phoneBoard) return null;
   return (
     <span className="playerWindowControls">
-      <PriorityWindowHoldToggle enabled={hold} onToggle={onHold} />
-      {!phoneBoard && (
-        <ActionPanelModeToggle
-          floating={mode === "floating"}
-          onToggle={() => onMode(mode === "floating" ? "docked" : "floating")}
-        />
-      )}
+      <ActionPanelModeToggle
+        floating={mode === "floating"}
+        onToggle={() => onMode(mode === "floating" ? "docked" : "floating")}
+      />
     </span>
   );
 }
@@ -130,20 +124,21 @@ function ActionPanelModeToggle({
   );
 }
 
-export function PriorityWindowHoldToggle({
-  enabled,
-  onToggle,
-}: {
-  enabled: boolean;
-  onToggle(enabled: boolean): void;
-}) {
+export function PriorityWindowHoldToggle() {
+  const controls = useWindowHoldControls();
+  return controls ? <WindowHoldButton {...controls} /> : null;
+}
+
+function WindowHoldButton({
+  mode,
+  pending,
+  setMode,
+}: NonNullable<ReturnType<typeof useWindowHoldControls>>) {
   const t = useTranslations("Actions.controls");
   const [tooltipStyle, setTooltipStyle] = useState<CSSProperties | null>(null);
-  const controls = useWindowHoldControls();
   const tooltipId = useId();
   const tooltipRef = useRef<HTMLSpanElement | null>(null);
   const anchorRef = useRef<HTMLElement | null>(null);
-  const mode = controls?.mode ?? (enabled ? "normal" : "off");
   const tooltipText = t(`windowHoldHelp.${mode}`);
   const label = t("windowHoldCurrent", { mode: t(`windowHoldMode.${mode}`) });
   const tooltipOpen = tooltipStyle !== null;
@@ -203,28 +198,31 @@ export function PriorityWindowHoldToggle({
         type="button"
         aria-label={label}
         aria-pressed={mode !== "off"}
-        aria-disabled={controls?.pending === true}
+        aria-disabled={pending === true}
         aria-describedby={tooltipStyle ? tooltipId : undefined}
         data-window-hold-mode={mode}
+        onPointerDown={(event) => event.stopPropagation()}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setTooltipStyle(null);
+        }}
         onClick={() => {
-          if (controls?.pending) return;
-          controls
-            ? controls.setMode(
-                mode === "off"
-                  ? "normal"
-                  : mode === "normal"
-                    ? "reinforced"
-                    : "off",
-              )
-            : onToggle(!enabled);
+          if (pending) return;
+          setMode(
+            mode === "off"
+              ? "normal"
+              : mode === "normal"
+                ? "reinforced"
+                : "off",
+          );
         }}
         onPointerEnter={(event) => showTooltip(event.currentTarget)}
         onPointerLeave={() => setTooltipStyle(null)}
         onFocus={(event) => showTooltip(event.currentTarget)}
         onBlur={() => setTooltipStyle(null)}
       >
-        <Pause size={15} />
-        {mode !== "off" && (
+        {mode === "off" ? (
+          <Pause size={15} aria-hidden="true" />
+        ) : (
           <span aria-hidden="true">{mode === "reinforced" ? "Ⅱ" : "Ⅰ"}</span>
         )}
       </button>

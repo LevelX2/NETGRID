@@ -580,14 +580,12 @@ neuen Zug. Die begrenzte Ereignisliste eignet sich nicht zum Nachzählen.
 Die Leiste der Seite am Zug hat
 einen hellgrünen Hintergrund und eine kräftige grüne Kante zum Spielfeld.
 Bei einer Reaktion der Gegenseite bleibt die Farbe
-bis zum tatsächlichen Zugwechsel auf derselben Seite. Das Pausensymbol
-in der eigenen Leiste schaltet den Halt im nächsten legalen Reaktions-
-oder Rez-Fenster. Am Desktop schaltet das Symbol direkt daneben das
-Aktionsfenster zwischen angedockter und schwebender Ansicht um. Symbol und
-Tooltip zeigen die nächste Aktion. Ohne Spielerleisten stehen beide Knöpfe
-neben dem eigenen Spielernamen in der Seitenleiste. Sie bleiben beim Run,
-in der Startphase und während einer Auswahl erreichbar. Über den Aktionen
-entfällt die eigene Werkzeugzeile, im schwebenden Modus auch der Platzhalter.
+bis zum tatsächlichen Zugwechsel auf derselben Seite. Am Desktop
+sitzt der Schalter zum Schwebenlassen und Andocken ganz links in der eigenen
+Spielerleiste. Ohne Spielerleisten steht er links neben dem eigenen Namen im
+Spielerbereich. Symbol und Tooltip zeigen die nächste Aktion. Auf dem Telefon
+entfällt der Moduswechsel. Die [Fensterhalttaste](#persönliche-fensterhalttaste)
+folgt der Zuganzeige.
 
 Die kompakte Zug- und Entscheidungsanzeige steht im aktuellen Aktionsfenster,
 beim geführten Run in dessen Überschrift und auf dem Telefon stets in der
@@ -641,12 +639,28 @@ Zugnummer. Die Anzeige besitzt keinen Ausblendschalter und keine neue Aktion.
 Beobachtende Ansichten verwenden keine persönliche Anrede.
 
 Bei Mensch gegen Bot steht die verfügbare Schaltfläche „Bot fortsetzen“
-(im Einzelschritt „Nächste Aktion“) direkt unter derselben Zuganzeige.
+direkt unter derselben Zuganzeige. „Normal“ und „Verstärkt“ unterbinden
+die automatische Fortsetzung und zeigen die Taste ohne die Wartezeit
+des Automatikbetriebs, sobald kein Aktionshinweis mehr offen ist.
+Jede Anforderung über diese Taste, einen Aktionshinweis oder einen
+erneuten Versuch nach einem Fehler verwendet dann `single_step`.
+Nur „Schnell“ bei ausgeschaltetem Fensterhalt erlaubt `until_human`.
+Die [Tempoauswahl](options-defaults.md) bleibt beim Umschalten erhalten.
 Im Run liegt sie außerhalb des verschiebbaren Kopfes, am Telefon in der
 festen Leiste auch bei geschlossenem Aktionsmenü. Die Leermeldung entfällt,
 eigene Reaktionen bleiben zugänglich. Die Schaltfläche nutzt die bestehende
 Bot-Steuerung und ist keine LegalAction. Nur Bot gegen Bot behält die
 separate Simulationssteuerung mit Tempowahl.
+
+„Bot ist dran“ benennt die entscheidende Seite. Nach erfolgreichem Versand
+von `advance_ai` ersetzt „Bot überlegt …“ mit einem blauen Lauflicht die
+Schaltfläche. Bei manueller Auslösung geschieht das sofort, im Automatikbetrieb
+erst nach 300 ms. Die Pause vor dem Versand zählt nicht mit. Die Anzeige
+markiert die ausstehende Serverantwort und gibt keinen Rechenfortschritt an.
+Bei reduzierter Bewegung bleibt der Balken statisch. Bis zur Antwort sind
+weitere Bot-Schritte auch über den Aktionshinweis gesperrt. Ein neuer
+Spielstand, ein Serverfehler, ein Sitzungswechsel oder der Verlust der
+Verbindung beendet die Anzeige. Ein Layoutwechsel lässt sie bestehen.
 
 Beim Loslassen des schwebenden Aktionsfensters bestimmt die nächstgelegene
 Bildschirmecke den Anker. Nur Verschieben ändert die gespeicherten
@@ -2398,10 +2412,12 @@ Suchfeldbedienung im Firefox.
 
 ## Persönliche Fensterhalttaste
 
-`WindowHoldControls` bindet alle Fensterhalttasten derselben Spielansicht an
-`windowHoldMode`. Es gibt genau einen gespeicherten Wert für Spielfeld,
-schwebendes Aktionsfenster und mobile Leiste. Die Taste zeigt aktuelle Stufe,
-Stufenmarkierung und erklärenden NETGRID-Tooltip; Tastatur und Zeiger verwenden
+Rechts im gemeinsamen Zugkopf sitzt genau eine Taste, mittig neben beiden
+Textzeilen. Sie bleibt auch im Run und in der geschlossenen Telefonleiste
+erreichbar. Sie löst beim Drücken kein Verschieben des Runfensters aus.
+Das Pausensymbol steht für „Aus“, Ⅰ für „Normal“ und Ⅱ für „Verstärkt“.
+Die Farbe der Taste gehört zur eigenen Seite. Lange Texte dürfen umbrechen.
+`WindowHoldControls` bindet die Taste an `windowHoldMode`. Tastatur und Zeiger verwenden
 dieselbe Folge. Eine ausstehende Bestätigung sperrt weiteres Umschalten und
 Spielaktionen. Die Spielverbindung wartet beim ersten Beitritt auf die
 geladenen Einstellungen. Beim Speichern im Profil bleibt sie offen und

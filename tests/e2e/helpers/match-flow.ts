@@ -672,7 +672,7 @@ async function advanceAiUntilHumanTurn(page: Page): Promise<void> {
       .first();
     if (await humanCreditAction.isVisible().catch(() => false)) return;
     const aiStep = page.getByRole("button", {
-      name: /Nächste Aktion|Jetzt ausführen/,
+      name: /Bot fortsetzen|Jetzt ausführen/,
     });
     if (await aiStep.isEnabled({ timeout: 1_000 }).catch(() => false)) {
       await aiStep.click();

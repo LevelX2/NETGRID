@@ -457,6 +457,49 @@
   cursor: not-allowed;
 }
 
+.aiStepButton.aiThinking {
+  cursor: default;
+  min-width: 0;
+  color: var(--primary-text);
+  background: var(--primary-bg);
+  border-color: transparent;
+  box-shadow: none;
+  overflow-wrap: anywhere;
+}
+
+.aiThinkingLed {
+  flex: 0 1 48px;
+  min-width: 24px;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ice) 28%, transparent);
+}
+
+.aiThinkingLed::before {
+  content: "";
+  display: block;
+  width: 25%;
+  height: 100%;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--ice) 70%, var(--runner));
+  box-shadow: 0 0 8px 2px var(--ice);
+  animation: aiThinkingScan 850ms ease-in-out infinite alternate;
+}
+
+@keyframes aiThinkingScan {
+  to {
+    transform: translateX(300%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aiThinkingLed::before {
+    animation: none;
+    width: 100%;
+  }
+}
+
 .aiPacingModeButtons {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -619,8 +662,10 @@ section[data-testid="legal-actions"].cueHighlight {
 
 /* Shared status stays above the actual decision, independent of player bars. */
 .turnDecisionHeader {
-  display: grid;
-  gap: 3px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  --turn-action-header-accent: var(--runner-zone-accent);
   min-width: 0;
   padding: 6px 8px;
   margin: 0 0 5px;
@@ -630,6 +675,23 @@ section[data-testid="legal-actions"].cueHighlight {
   font-size: 13px;
   line-height: 1.25;
   font-weight: 600;
+}
+.turnDecisionHeader[data-viewer="corp"] {
+  --turn-action-header-accent: var(--corp-status-accent);
+}
+.turnDecisionText {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+  container: decision-text / inline-size;
+}
+.turnDecisionHeader > .priorityHoldToggle {
+  padding: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: none;
 }
 .turnDecisionHeader.side-corp {
   border-left: 3px solid var(--corp-status-accent);
@@ -660,6 +722,19 @@ section[data-testid="legal-actions"].cueHighlight {
 .turnDecisionPhase strong {
   color: var(--text);
   font-weight: 750;
+}
+@container decision-text (width < 240px) {
+  .turnDecisionRow {
+    font-size: 12px;
+    column-gap: 4px;
+  }
+}
+@container decision-text (width < 185px) {
+  .turnDecisionRow:not(.turnDecisionPhase) {
+    font-size: 11.5px;
+    letter-spacing: -0.02em;
+    column-gap: 3px;
+  }
 }
 .actionDock > .turnDecisionHeader,
 .actionPanelFloatingBody > .turnDecisionHeader,
@@ -717,6 +792,10 @@ section[data-testid="legal-actions"].cueHighlight {
 /* At intermediate widths the dock used display:contents in a three-column
    sidebar. Keep the new header and its actual controls in one grid item. */
 @media (min-width: 821px) and (max-width: 1180px) {
+  .actionDock > .turnDecisionHeader {
+    padding-inline: 5px;
+    gap: 5px;
+  }
   .actionDock:has(> .turnDecisionHeader) {
     display: block;
     min-width: 0;

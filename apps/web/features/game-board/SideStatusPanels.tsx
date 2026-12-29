@@ -192,6 +192,7 @@ export function PlayerPanel({
       className={`section sideStatusPanel side-${view.side} ${isTurn ? "turnActive" : ""}`}
     >
       <h2>
+        {windowControls}
         {deckIconId ? (
           <MatchDeckIcon
             id={deckIconId}
@@ -207,7 +208,6 @@ export function PlayerPanel({
         ) : null}
         {title}
         {headingStatus}
-        {windowControls}
       </h2>
       {showResourceStats || scoreAreaCards.length > 0 ? (
         <div className="stats">

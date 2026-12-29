@@ -55,7 +55,6 @@ function renderPanel(view: PlayerView, locale: "de" | "en" | "fr") {
             selectedContext={null}
             hasHiddenContextActions={false}
             actionCapacities={{ corp: 3, runner: 4 }}
-            priorityWindowHoldEnabled={false}
             disabled={false}
             selectedDiscardOptionIds={[]}
             selectedFieldCardChoiceOptionIds={[]}
@@ -64,7 +63,6 @@ function renderPanel(view: PlayerView, locale: "de" | "en" | "fr") {
             onChoiceOptions={noop}
             onDiscardChoiceToggle={noop}
             onFieldCardChoiceClear={noop}
-            onPriorityWindowHoldEnabled={noop}
             enrichCard={(card) => card}
             connection="online"
             onClearContext={noop}

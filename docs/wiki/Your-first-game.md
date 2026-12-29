@@ -69,10 +69,17 @@ On turn 12 below, the Corp has just rezzed _Fang_ at HQ. The Runner has four cre
 
 ## Window hold and hidden responses
 
-The pause button in your player bar cycles through **Off → Normal → Reinforced → Off**.
-Its tooltip explains the current level and the next click. Your choice is saved
-in your personal preferences; guests keep it in their browser. There is no
-second copy of this control in Options.
+The button on the right of the turn and phase display cycles through
+**Off → Normal → Reinforced → Off**. It shows a pause icon when off,
+**Ⅰ** for Normal and **Ⅱ** for Reinforced. It follows the turn display
+into the run window and stays visible in the bottom bar on a phone.
+The tooltip explains the current level and the next click. Your choice is
+saved in your personal preferences. Guests keep it in their browser.
+
+When playing against a bot, choose **Paced** or **Fast** under **Bot speed**.
+With Normal or Reinforced window hold, **Resume bot** advances one bot action
+at a time, even on Fast. Turn window hold off to resume your selected speed.
+**Single step** remains available when watching two bots play.
 
 | Level         | What happens                                                                                                                                                      |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
