@@ -27,8 +27,9 @@ Getaggtenabhängiger Meat-Schaden aus der bestehenden Scored-Agenda-Domäne
 erzeugt eine `activated_card_ability` mit kanonischer Capability-Bindung,
 explizitem Schadenempfänger und null Creditgewinn. Die Engine-Quote
 zertifiziert dieselbe Score-Zone, Bedingung, Kosten und Schadenswirkung wie
-die Ausführung. Handgrößenreduktion bleibt an tatsächlich erfolgreichen
-Schaden gebunden. Der AI-DTO erhält den Empfänger; der Kosten-Owner trennt
+die Ausführung. Über die Handgrößenreduktion entscheidet die
+[abschließende Schadensauflösung](damage-runtime-architecture.md#nicht-offensichtliche-verträge)
+auch nach Ersatz oder Prävention. Der AI-DTO erhält den Empfänger. Der Kosten-Owner trennt
 ausgehenden Schaden von Eigenkosten. Die vorherige `gain_credit`-Projektion
 wird ersetzt und nicht als parallele Legacy-Aktivierung weitergeführt.
 
@@ -138,8 +139,19 @@ ausgeschlossen. Die öffentliche Chronik nennt das Fort und die Zahl der
 Installationen. Ein optionaler Rez gibt die Kartenidentität erst nach
 erfolgreicher Zahlung frei.
 
-Die gemeinsame Corp-Installations-/Rez-Zahlung in
-`card-lifecycle-runtime-hosts.ts` verbraucht auch rungebundene Credits.
+Data Fort Reclamation verwendet für Installation und Rez zuerst das
+Budget der Agenda. Die Restzahlung läuft über
+[`spendCorpInstallRezCredits`](../../../packages/engine/src/game/payment/corp-install-rez-payment.ts).
+So verbrauchen auch Restkosten die verfügbaren Mittel aus Government
+Contract. Am Zugende verfällt nur der unverbrauchte Teil.
+
+Bei einem Rez durch eine Agenda prüft die Engine die ausgewählte Variante
+und das aktuelle ICE. Dann schließt sie die verbrauchte Auswahl vor dem
+Rez. Eine Folgeauswahl wie die Archivwahl von Scrap Eater bleibt bis zur
+eigenen Antwort offen. Ein Verzicht beendet nur die jeweilige Wahl.
+
+Die gemeinsame Korp-Zahlung für Installation und Rez verbraucht auch
+rungebundene Credits.
 Alle temporären Pools sind bereits im angezeigten Guthaben enthalten.
 Eine Zahlung wird daher nur einmal zugeordnet: zuerst dem aktuellen
 Tracepool, danach dem Runpool, zuletzt dem Installations-/Rez-Pool des Zuges.

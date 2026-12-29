@@ -209,6 +209,15 @@ eine weitere Pflichtwahl öffnet. Unvollständige Quellenbindungen scheitern
 im Ereignisprojektor; die Chronik benennt beide Schritte in DE/EN/FR.
 
 Eine offene Auswahl veröffentlicht noch kein abgeschlossenes Effektergebnis.
+Bei Priority Requisition bleiben die Identitäten der möglichen ICE
+privat. Nach der Entscheidung nennt der öffentliche Beleg die Agenda
+und den Verzicht oder das gerezzte ICE mit Fort, Position, zusätzlichen
+Kosten und gegebenenfalls der neuen Archivwahl. Die interne Zielkennung
+bleibt in der Engine. Bei Data Fort Reclamation zählt
+`temporaryCreditsSpent` den bisherigen Verbrauch des Agendabudgets.
+`corpCreditsSpent` erfasst die zusätzlichen Kosten der aktuellen Aktion
+einschließlich einer unmittelbar folgenden Installation.
+
 Beim Werten von Corporate Downsizing kennzeichnet
 `hiddenZoneAction: scored_agenda_hq_agenda_shuffle_credits_choice` ausschließlich
 den Auswahlbeginn. Der Chronikeintrag meldet die bereits erfolgte Wertung.

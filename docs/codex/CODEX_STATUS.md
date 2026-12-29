@@ -108,13 +108,15 @@ cannot establish a win-rate advantage for H.
 
 [Proper Engine](../architecture/engine/proper-engine.md) tracks the Rules
 Engine review, evidence and optimization plan. RGE-U01 and all 21 confirmed
-HIGH corrections through RGE-10 are on local `main`. Eleven delivered P3
-reviews cover 687 of 1,637 original paths. RGE-12 paused after 66 of 97
-paths for higher priority work. Check its three historical HIGH findings
-against current play first. Reconcile changed and new paths before Space
-acceptance. The [optimization plan](../architecture/engine/proper-engine.md#optimierungsplan-über-paketgrenzen-hinweg)
-also tracks shared rule decisions, duplicate helpers and repeated work
-per decision independently of defect severity.
+HIGH corrections through RGE-10 are on local `main`. The three additional
+[RGE-12 corrections](../architecture/engine/proper-engine.md#auswertung-rge-12)
+are verified in `eadefb0d0b`. Thirteen P3 deliveries cover 872 of 1,637
+original paths. Reproduce the five historical RGE-13 HIGH groups locally
+before counting them. Reconcile changed and new paths before Space acceptance.
+The [RGE-U02 pilot](../architecture/engine/proper-engine.md#pilot-rge-u02)
+is delivered and applies cleanly in a dry run. Verify its callers locally
+before deciding on further consolidation. RGE-23 now requires a separate
+optimization plan covering shared helpers and repeated work.
 
 ### Better Tests
 

@@ -22,10 +22,13 @@ Projekt. Der [Optimierungsplan](#optimierungsplan-über-paketgrenzen-hinweg)
 führt dafür eigene Gegenproben. Auch eine fehlerfreie Mechanik kommt für
 eine Vereinfachung infrage.
 
-**Stand vom 29.12.2026, 16:31 MEZ.** Der P2-Auftrag
+**Stand vom 29.12.2026, 17:13 MEZ.** Der P2-Auftrag
 [RGE-U01](https://chatgpt.com/space/page_d2debf3f78148191a20d76ecb617e92e)
-ist lokal abgenommen und in `main` enthalten. Von den 22 P3-Fachpaketen
-sind elf geliefert. Der Gesamtabgleich folgt nach den Fachprüfungen.
+und die ersten 21 bestätigten HIGH-Befunde sind auf lokalem `main`
+umgesetzt. Drei weitere sind im Arbeitsbranch korrigiert. Der
+[P2-Pilot RGE-U02](#pilot-rge-u02) ist geliefert. Die lokale Abnahme
+steht aus. Von 22 P3-Fachpaketen sind 13 geliefert. Für **872 von 1.637**
+ursprünglichen Pfaden liegen Einzelbelege vor.
 
 - [RGE-01](https://chatgpt.com/space/page_4614352b73c08191acb5fb6269c6b395)
   ist **geliefert**. Der lokale Abgleich der sieben Etappen mit dem
@@ -36,20 +39,22 @@ sind elf geliefert. Der Gesamtabgleich folgt nach den Fachprüfungen.
 - [RGE-11](https://chatgpt.com/space/page_897c5f7a90f88191b85440dff60a193f)
   ist geliefert. Alle 58 Pfade und Git-Objektkennungen stimmen mit
   `cc7ddd1179` überein. Die statische Prüfung der verdeckten Zonen und
-  Zieheffekte ergab keine neuen HIGH- oder MEDIUM-Befunde. Damit liegen
-  Einzelbelege für **687 von 1.637** ursprünglichen Pfaden vor.
+  Zieheffekte ergab keine neuen HIGH- oder MEDIUM-Befunde.
 - [RGE-12](https://chatgpt.com/space/page_044eff20dd608191b04443ce29cadb65)
-  hat nach Etappe 3 wegen eines P2-Auftrags pausiert. Die 66 von 97
-  gesicherten Pfaden und ihre Git-Objektkennungen stimmen mit der
-  Ausgangsversion überein. Sie zählen noch nicht als Lieferung.
-  Drei historische HIGH-Hinweise zuerst am aktuellen Stand nachstellen.
-  Bei Corporate Headhunters geht es um die Handgröße nach unterbrochenem
-  Schaden, bei Data Fort Reclamation um die Restzahlung mit Government
-  Contract und bei Priority Requisition um die Folgeauswahl von Scrap
-  Eater. Keiner dieser drei Fälle ist in den 21 behobenen enthalten.
-  RGE-13 bis RGE-22 folgen in der P3-Reihe.
+  ist geliefert. Die 97 Pfade und Git-Objektkennungen stimmen mit
+  `cc7ddd1179` überein. Alle drei HIGH-Befunde ließen sich
+  [lokal nachstellen und beheben](#auswertung-rge-12).
+- [RGE-13](https://chatgpt.com/space/page_311bd8f6199881918e5781bb02e9760c)
+  ist geliefert. Alle 88 Pfade und Git-Objektkennungen stimmen mit der
+  Ausgangsversion überein. Die fünf historischen HIGH-Gruppen an sechs
+  Stellen sind noch **unbestätigt**. Zuerst HQ-Tausch und aktuelles ICE,
+  Korp-Zahlung und Coyote-Angebot sowie die letzte Passage prüfen.
+  Danach die zulässigen Zahlungsoptionen und den Ressourcenabgang vor
+  dem Folgerun untersuchen. Der MEDIUM-Hinweis betrifft die sichtbare
+  Vorschau einer Umleitung bei bestehender Fortbeschränkung.
+- RGE-14 bis RGE-22 folgen in der P3-Reihe.
   [RGE-23](https://chatgpt.com/space/page_d50ee2d5a9188191a214b6bb874e7bdc)
-  gleicht die Fachpakete nach deren Rückgabe ab.
+  gleicht alle 22 Rückgaben ab.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -77,16 +82,22 @@ Eine Laufzeitmessung gehört nicht automatisch zu jeder Rückgabe.
 | Hilfsfunktionen und Zuständigkeiten klären | RGE-06 bis 09 und [RGE-19](https://chatgpt.com/space/page_dd226e4d9f6c81918cbb9722b7b39a8e) prüfen Zustandsänderungen, Kartenparameter, Berechnungen und Abhängigkeiten. | Wo wird dieselbe Fachentscheidung an mehreren Stellen gepflegt? Welche bestehende Funktion kann sie übernehmen? |
 | Einheitliches Verhalten sichern | RGE-03/04 prüfen Spielersichten und Chronik. [RGE-20](https://chatgpt.com/space/page_096b4f3b1df88191b281d3a275e5aecd), [RGE-21](https://chatgpt.com/space/page_96f3823d917081918643742d383014b0) und [RGE-22](https://chatgpt.com/space/page_6745b8f4d2388191b20a92ee0538c48e) prüfen Testaufbau, Aussagekraft und Wechselwirkungen über Sets hinweg. | Dieselbe Entscheidung von der CardSpec bis zur sichtbaren Folge mit mindestens zwei Aufrufwegen und einem abweichenden Fall vergleichen. |
 
-[RGE-23](https://chatgpt.com/space/page_d50ee2d5a9188191a214b6bb874e7bdc) verlangt bereits gemeinsame
-Ursachen, die kleinste geeignete Funktion, Gegenargumente und einen Plan
-mit Aufwand, Abhängigkeiten und Abnahme. Eine vollständige Suche nach
-Kopien über Paketgrenzen und die Anzahl wiederholter Ausführungen im
-Spiel sind damit noch nicht belegt. Die Einzelaufträge weiterführen.
-Für RGE-23 empfiehlt sich eine eigene Liste der Verbesserungen, auch für
-fehlerfreie Abläufe. Je Kandidat festhalten, was entfällt, welche
-Stelle die Regel übernimmt, welche Unterschiede bleiben und ob die
-Entscheidung **zusammenführen**, **getrennt lassen** oder **erst messen**
-lautet. Eine bereits übernommene Änderung nur einmal zählen.
+[RGE-23](https://chatgpt.com/space/page_d50ee2d5a9188191a214b6bb874e7bdc)
+verlangt jetzt auch für fehlerfreie Abläufe eine eigene, priorisierte
+Liste der Verbesserungen. Gleiche oder fachlich vereinbare Funktionen
+sollen einen vorhandenen Baustein oder die kleinste gemeinsame Funktion
+mit wenigen notwendigen Parametern verwenden. Pro Vorschlag zwei
+Verwendungen und einen abweichenden Gegenfall belegen. Wo eine gemeinsame
+Funktion viele Kartenschalter bräuchte, die abweichenden Regeln bei den
+Aufrufern belassen.
+
+Je Kandidat festhalten, was entfällt, welche Stelle die Regel übernimmt,
+welche Unterschiede bleiben, wie groß Aufwand und Abhängigkeiten sind und
+welche Gegenprobe die Entscheidung absichert. **Zusammenführen**,
+**getrennt lassen** und **erst messen** sind gleichwertige Ergebnisse.
+Kopierte Implementierungen, wiederholte Ausführung auf demselben Zustand
+und notwendige Neuprüfung getrennt ausweisen. Zeitersparnis braucht
+vergleichbare Messungen. Bereits übernommene Änderungen nur einmal zählen.
 
 ### Gemeinsame Regelentscheidungen
 
@@ -118,6 +129,26 @@ eine abgeschlossene Zahlung können verschieden sein.
   Fälligkeitsprüfung. Mit offener und verdeckter Kopie prüfen, ob der
   gemeinsame Filter die gleiche Menge liefert. Eine Abweichung im Spiel
   ist bisher unbelegt.
+
+### Pilot RGE-U02
+
+[Dot hat den P2-Piloten geliefert](https://chatgpt.com/space/page_37663f53bf748191abd1b605ee340f5c).
+Die fünf identischen Funktionen für installierte Runner-Karten werden im
+Patch auf den [vorhandenen Leser](../../../packages/engine/src/mechanics/runner-installed-cards.ts)
+zurückgeführt. Vier Kopien entfallen. Kein neuer Parameter ist nötig.
+Reihenfolge und frische Ergebnisliste sind gemeinsam. Filter, Kosten und
+Sicht bleiben bei den Aufrufern. Der Patch spart 26 Zeilen Produktcode.
+Eine Laufzeitverbesserung wurde nicht gemessen.
+
+Die fünf Ausgangsdateien stimmen mit der Dot-Basis `4b3d187e4a` überein.
+Die Prüfsumme der Anlage und `git apply --check` sind lokal bestätigt.
+Dot meldet elf bestandene Prüfungen vor und nach der Umstellung.
+Der Patch ist noch nicht übernommen. Zur lokalen Abnahme die betroffenen
+Aufrufer einschließlich Trace-Vorschau, Kosten und Sonderzonen prüfen.
+Die [ähnliche Funktion mit Host-Parameter](../../../packages/engine/src/game/hidden-zone/nonsearch-choice-handlers.ts#L1287)
+liegt außerhalb des Piloten. Die weiteren vier Empfehlungen in der
+Tabelle bleiben bis zur Auswertung zurückgestellt. Es gibt dafür keine
+weiteren Umsetzungsaufträge.
 
 ### Wo sich gemeinsame Funktionen lohnen können
 
@@ -188,6 +219,33 @@ Angebot, Kosten, Spielersichten, Zufallsfolge und StateHash übereinstimmen.
 Geänderte Finanzierung, ein anderes Timing oder ein Zweig gleicher Version
 müssen getrennt bleiben. Die Neuprüfung externer Aktionen in `applyAction`
 bleibt in jedem Fall erhalten.
+
+## Auswertung RGE-12
+
+Die drei Abweichungen ließen sich auf `44e950fc35` mit regulären
+Spielaktionen nachstellen. `eadefb0d0b` korrigiert sie im Arbeitsbranch.
+Mit den 21 früheren Fällen sind damit 24 HIGH-Befunde lokal bestätigt und
+behoben. Die fachliche Abnahme der gesamten Rückgabe bleibt offen.
+
+| Befund | Korrektur und Gegenprobe |
+| --- | --- |
+| S2A-A · Corporate Headhunters | Die [Schadensauflösung](damage-runtime-architecture.md#nicht-offensichtliche-verträge) erhält die Agenda als Quelle. Die Aktivierung zahlt einen Klick. Erst das abgeschlossene Paket senkt das Handlimit bei tatsächlichem Abwurf ohne Flatline einmal. [Gegenproben](../../../packages/engine/src/index-tests/proteus/agenda-suite.test.ts) mit Armored Fridge, PDCA und bis zu zwei Schadenspunkten decken Verzicht, Teilersatz und vollständigen Schutz ab. |
+| S2A-B · Data Fort Reclamation | Nach dem Agendabudget verwenden Installation und Rez die [gemeinsame Zahlung](../../../packages/engine/src/game/payment/corp-install-rez-payment.ts). Von drei Government-Contract-Credits bleiben nach einem zusätzlichen Credit zwei übrig. Am Zugende verfallen nur diese zwei. Auch der unmittelbar anschließende Einbau zählt zum Beleg der Aktion. |
+| S2B-A · Priority Requisition | Die [bestätigte ICE-Auswahl](../../../packages/engine/src/game/corp/scored-agenda/scored-agenda-free-rez-sequence.ts) endet vor dem Rez. Die Archivwahl von Scrap Eater bleibt erhalten. Verzicht auf den Rez, Hosten und Verzicht auf das Hosten sind getrennte Ergebnisse. |
+
+Die [nativen Folgen](../../../packages/engine/src/game/corp/scored-agenda-continuations.native.test.ts)
+prüfen Kontostände, Wahlgrenzen und Replay. Die [Chronik](../../../apps/web/features/chronicle/scored-agenda-continuations.test.tsx)
+zeigt Quelle, tatsächlich eingetretene Folge und zulässige Ziele aus
+beiden Spielersichten in DE, EN und FR. Zwei parallele Projektionen der
+Rez-Auswahl sind in einer Funktion zusammengeführt.
+
+Zwei MEDIUM-Gruppen bleiben offen. S1-A gemeinsam mit RGE-08 S2B-A
+[an der Gutschrift prüfen](#gemeinsame-regelentscheidungen). Den
+Aufdeckungseffekt mit Subtyp als weiteren Einstieg einbeziehen.
+Für S4B-A bei Insider Trading einen vollständigen Verlauf mit einem
+Snapshot mit gekürztem Journal vergleichen. Wertungszeitpunkt, Punkte,
+Subtyp und bereits genutzte Aktion müssen dieselbe Legalität ergeben.
+Ein aktueller Replayfehler ist damit noch nicht belegt.
 
 ## Auswertung RGE-02 bis RGE-10
 
@@ -511,19 +569,21 @@ nachgewiesen.
 Die Dateilisten aus RGE-01 bis RGE-22 enthalten alle **1.637 Pfade** des
 [Ausgangsstands cc7ddd1179](https://github.com/LevelX2/NETGRID/commit/cc7ddd1179dfc29a16dd80fe636469c03d26a5cb)
 genau einmal. Die ursprüngliche Bestandsaufnahme und die Laufzeitmessungen
-beziehen sich auf diese Version. Der Abgleich mit `22e2f10f2f` ergibt
-1.496 unveränderte und 141 geänderte Dateien in allen 22 Fachpaketen.
-Von den 687 gelieferten Pfaden haben sich 86 geändert, davon 28 in RGE-01
-und zehn in RGE-11.
+beziehen sich auf diese Version. Der Abgleich mit `eadefb0d0b` ergibt
+1.490 unveränderte und 147 geänderte Dateien in allen 22 Fachpaketen.
+Von den 872 gelieferten Pfaden haben sich 102 geändert, davon zehn
+in RGE-12 und fünf in RGE-13.
 Für den nächsten Abgleich
 `git diff --name-status cc7ddd1179 HEAD -- packages/engine/src packages/engine/vitest.config.ts`
 verwenden und die Änderungen gegen die Dateiliste jedes Auftrags prüfen.
 
-Die 17 hinzugekommenen Pfade sind in der ursprünglichen Auftragsliste
+Die 19 hinzugekommenen Pfade sind in der ursprünglichen Auftragsliste
 nicht enthalten. Für die lokale Nachprüfung gilt folgende Zuordnung.
 
 | Fachpaket | Neuer Pfad | Entscheidende Gegenprobe |
 | --- | --- | --- |
+| RGE-12 | [Fortsetzung von Agenden](../../../packages/engine/src/game/corp/scored-agenda-continuations.native.test.ts) | Nach dem Rez die Folgeauswahl oder die nächste Installation einschließlich Kontostand und Replay prüfen. |
+| RGE-20 | [Spielaufbau für Agendafolgen](../../../packages/engine/src/test-fixtures/scored-agenda-continuations.ts) | Reguläre Aktivierung, Wertung und Auswahl aus kontrollierten Ausgangsstellungen prüfen. |
 | RGE-02 | [Abrechnung der Entwicklungsmarker](../../../packages/engine/src/game/choices/advancement-run-credits.ts) | Nach der Wahl Quelle, Run, aktuelle Zähler und Fort erneut prüfen. Eine veraltete Auswahl darf keine Credits erzeugen. |
 | RGE-08 | [Angebot der Entwicklungsmarker](../../../packages/engine/src/ability-engine/advancement-run-credits.ts) | Mehrere Karten desselben Forts, mehrere Marker auf einer Karte und Verzicht getrennt anbieten. |
 | RGE-10 | [Installationsziele](../../../packages/engine/src/game/install/runner-program-install-targets.ts) | Fehlendes Pflichtziel, regulär ziellose Installation und gebundene Auswahl mit zwei verdeckten Positionen unterscheiden. |

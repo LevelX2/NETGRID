@@ -50,6 +50,15 @@ Verträge direkt.
 - `openDamageResolutionWindow` prüft vollständige Replacements vor
   Event-Modification/Prevention und PDCA zuletzt. Die Reihenfolge darf nicht
   beiläufig umgestellt werden.
+- Eine gewertete Agenda bindet ihren Schaden an Karteninstanz und
+  Definition des drohenden Ereignisses. Für
+  `tagged_runner_meat_damage_reduce_hand_size_on_success` wertet
+  `resolveDamageImminentEvent` das endgültige Paket aus. Ein oder mehrere
+  tatsächliche Abwürfe ohne Flatline senken das Handlimit genau einmal.
+  Bei vollständigem Ersatz oder vollständiger Prävention entfällt die
+  Senkung. Eine offene Reaktion verbraucht keinen weiteren Klick und
+  veröffentlicht noch kein `damageResolved`. Der endgültige Beleg nennt
+  die Agenda, die tatsächliche Senkung und das wirksame Handlimit.
 - `doDamage` ist ein Finalresolver. Sein erster Zufallszug darf erst nach allen
   Fenstern stattfinden; dadurch bleiben Seed, `RandomCounter`,
   `RandomDrawRecords`, Replay und StateHash deterministisch.
