@@ -12,6 +12,24 @@ denselben Writer. Die materialisierte Exportfunktion bleibt für begrenzte
 Consumer verfügbar. Die gezielte Prüfung ist
 `node --test scripts/write-json-document.test.mjs scripts/ai-selfplay-evidence-registry.test.mjs`.
 
+## Typisierter Zugriff aus TypeScript
+
+Das native Modul `scripts/lib/ai-selfplay-evidence-registry.mjs` hat seine
+öffentliche TypeScript-Schnittstelle in der gleichnamigen `.d.mts`. Die
+Deklaration bildet alle Wert-Exports ab und bindet SQLite-Verbindungen an
+`DatabaseSync`, Auftrags- und Paarungsdaten an konkrete Eingaben und den
+Performance-Audit an seine Zähler und benannten Probleme. Unstrukturierte
+JSON-Inhalte müssen Verbraucher als `unknown` selbst eingrenzen.
+
+Bei Änderungen an öffentlichen Exporten oder deren Datenformen die Deklaration
+im selben Patch anpassen. Importe bleiben auf `.mjs` gerichtet; die Deklaration
+erzeugt keinen Laufzeitadapter. SQLite-Einzelabfragen können keine Zeile liefern:
+In einem Test mit zugesagtem Datensatz vor dem Feldzugriff dessen Existenz
+ausdrücklich prüfen. Keine pauschale Moduldeklaration und kein Abschalten von
+`noImplicitAny` oder anderen strikten Optionen als Ersatz verwenden.
+
+## Analyse und Nachweise
+
 Die kanonische 40er-Erfassung erlaubt für nachweislich fortschreitende lange
 Partien ein explizites `--max-batches N` (1–200, Standard 20). Das Limit wird
 im Manifest gespeichert und beim Resume unverändert verlangt. Ein Erreichen
@@ -384,13 +402,13 @@ fasst für die gewählte Liste alle auswertbaren Partien je Steuerung zusammen.
 Sie berechnet die Kennzahlen aus den einzelnen Messungen. Unterschiedliche
 Gegnerverteilungen und Spielbedingungen können die Gesamtwerte verschieben.
 
-| Kennzahl | Berechnung |
-| --- | --- |
+| Kennzahl           | Berechnung                                                                                                                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Wirtschaftlichkeit | Nettocredits aus Geldaktionen und Geldquellen je Wirtschaftsklick. Kosten beim Aufbau und Einnahmen im gegnerischen Zug zählen mit. Bei ungeklärtem Zufluss oder ohne Wirtschaftsklick bleibt der Wert offen. |
-| Durchsatz | Direkt gespielte Ereignisse, Operationen und Installationsaktionen je angefangenem eigenen Zug. |
-| Tempo | Erster eigener Zug mit Agendaerfolg oder mit insgesamt zwei Installationen und einem ausdrücklichen Zugriff bzw. einer normalen Agendaentwicklung. |
-| Spielfluss | Anteil der abgeschlossenen eigenen Züge mit Installation, Zugriff, Agendaentwicklung oder Fortschritt im Punktebereich in Prozent. |
-| Wirksamkeit | Zehnmal die Summe der Zielpunkte geteilt durch die Summe der angefangenen eigenen Züge. Siege zählen das eingestellte Punkteziel einschließlich alternativer Siege, sonst zählen die erreichten Agendapunkte. |
+| Durchsatz          | Direkt gespielte Ereignisse, Operationen und Installationsaktionen je angefangenem eigenen Zug.                                                                                                               |
+| Tempo              | Erster eigener Zug mit Agendaerfolg oder mit insgesamt zwei Installationen und einem ausdrücklichen Zugriff bzw. einer normalen Agendaentwicklung.                                                            |
+| Spielfluss         | Anteil der abgeschlossenen eigenen Züge mit Installation, Zugriff, Agendaentwicklung oder Fortschritt im Punktebereich in Prozent.                                                                            |
+| Wirksamkeit        | Zehnmal die Summe der Zielpunkte geteilt durch die Summe der angefangenen eigenen Züge. Siege zählen das eingestellte Punkteziel einschließlich alternativer Siege, sonst zählen die erreichten Agendapunkte. |
 
 Wirtschaft, Durchsatz und Spielfluss mitteln die bestimmbaren Einzelwerte.
 Das Tempo verwendet den Median, ausgebliebene Starts rangieren am Ende.
@@ -747,8 +765,8 @@ Anfrage. Diese wird über `quoteRandomizedIceInstallSelection` erneut quotiert
 und mit `applyRandomizedIceInstallSelection` angewendet; die ausgewählte Action
 muss dem Trace entsprechen. Kein Zufallszähler wird von Hand angepasst.
 
-Bei einem vom Server ausgewürfelten verdeckten Gebot, etwa für *Social
-Engineering*, liefern `traceBidDecision`, der gewählte Planschritt und die
+Bei einem vom Server ausgewürfelten verdeckten Gebot, etwa für _Social
+Engineering_, liefern `traceBidDecision`, der gewählte Planschritt und die
 legalen Optionen des offenen Choice-Fensters die Eingabe für
 `quoteRandomizedTraceBidSelection`. Die Anwendung mit
 `applyRandomizedTraceBidSelection` schreibt die Ziehung in

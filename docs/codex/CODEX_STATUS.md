@@ -126,8 +126,11 @@ The five older partial returns TQ-27-F34/F35/F37/F38/F43 are now adopted in
 including subtests, ten effective red and ten harmless green counterprobes,
 all restored. No new test declarations or production changes. Their complete
 packets remain blocked on the documented platform, data and baseline proofs;
-no archival acceptance is implied. Scoped strict typing has zero new diagnostics
-and the same two pre-existing TS7016 JS-import diagnostics as the source baseline.
+no archival acceptance is implied. The follow-up in 93be1c94fd resolves both
+TS7016 imports through a typed native Registry declaration and an explicit
+SQLite-row assertion in the existing transfer test. The same 13-root strict
+scope is green with zero diagnostics; six negative type checks and three
+existing native tests pass. Runtime code and compiler options are unchanged.
 
 The 311 added JS/TS paths are reconciled with previous scopes and acceptances:
 24 already accepted, ten covered by existing assignments and 277 initially
