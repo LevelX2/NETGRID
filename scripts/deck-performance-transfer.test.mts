@@ -546,10 +546,11 @@ test("job checks exact parties, backfills from read-only snapshots, blocks missi
     const cli = command("complete-job");
     assert.equal(JSON.parse(cli).audit.confirmed, 1);
     assert.equal(JSON.parse(cli).recovery.alreadyPresent, 1);
-    assert.equal(
-      db.prepare("SELECT status FROM jobs WHERE job_id=?").get(jobId).status,
-      "completed",
-    );
+    const completed = db
+      .prepare("SELECT status FROM jobs WHERE job_id=?")
+      .get(jobId);
+    assert(completed, "completed job must remain in the evidence registry");
+    assert.equal(completed.status, "completed");
   } finally {
     db.close();
   }
