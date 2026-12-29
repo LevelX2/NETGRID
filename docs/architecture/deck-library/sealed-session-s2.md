@@ -1,5 +1,9 @@
 # Sealed S2: private Vorbereitung und Registrierung
 
+> **Überholter Zwischenstand.** Die Beschreibung endet vor der Integration
+> des Spielstarts. Für Vorbereitung, Besitzprüfung und Registrierung gilt
+> [SEALD 1](sealed-mvp.md#deckbau). Zur Entfernung nach Freigabe vorgesehen.
+
 Stand 27.12.2026. Zweiter Implementierungsschnitt des
 [Sealed-Mindestkonzepts](sealed-mvp.md) nach dem
 [S1-Generatorvertrag](sealed-generator-s1.md). Basis

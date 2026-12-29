@@ -1,5 +1,9 @@
 # Sealed – Serien und Bauzeiten (S5)
 
+> **Überholter Zwischenstand.** Für Bauzeiten, Serien und Folgestart gilt
+> [SEALD 1](sealed-mvp.md#partie-und-serie). Solo beginnt standardmäßig
+> ohne Bauuhr. Zur Entfernung nach Freigabe vorgesehen.
+
 ## Zuständigkeiten und gespeicherter Spielablauf
 
 Das gemeinsame Poolmodell aus S1–S4 bleibt unverändert. Die vor

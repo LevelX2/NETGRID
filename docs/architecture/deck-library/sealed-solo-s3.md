@@ -1,5 +1,9 @@
 # Sealed – spielbare Einzelpartie (S3)
 
+> **Überholter Zwischenstand.** Für Bot-Auswahl, Deckbau und Start gilt
+> [SEALD 1](sealed-mvp.md#partie-und-serie). Die Auswahl des Spielbots
+> erfolgt inzwischen in der Startmaske. Zur Entfernung nach Freigabe vorgesehen.
+
 S3 schließt die [private Vorbereitung aus S2](sealed-session-s2.md) an
 den normalen Matchstart an. Ein angemeldeter Mensch spielt eine private
 Unlimited-Einzelpartie mit fest zugeteilter Seite gegen einen Bot. Die
