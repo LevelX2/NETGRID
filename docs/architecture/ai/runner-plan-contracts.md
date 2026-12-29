@@ -2412,6 +2412,14 @@ Paarung 592/G29 spart nach der Quellenkorrektur weiterhin nur Credits und
 belegt diese zusätzliche Grenze. Der native akute Remote-Fall G34/D159
 bleibt als Gegenprobe zulässig. Dies erweitert SP-757s Lebensdauerbindung auf
 den allgemeinen Coverage-Aufbau, ohne einen sofortigen Run zu garantieren.
+Bei einer delegierten direkten Programminstallation bleibt derselbe offene
+Central-Bedarf auch im anschließenden Zahlungsfenster erhalten. Der
+Coverage-Executor bindet dafür die konkrete Handkarte, Rolle, Kosten und
+aktuelle Installationsaktion an den ursprünglichen Central-Plan. Die
+vorherige Suche, alternative Einbauten und frühere Runangebote werden dabei
+nicht erneut angeboten. Fehlt die Parent- oder Bedarfsbindung, kann die
+Installation nicht als eigenständiger Coverage-Plan fortgesetzt werden.
+
 Auch bei einer bereits bezahlbaren Programmsuche für einen konkreten
 Central-Run-Parent bleibt dessen ursprünglich ausgewählter Coverage-Need
 während des exklusiven Kostenfensters offen. Die aktuelle Engine-Fortsetzung
