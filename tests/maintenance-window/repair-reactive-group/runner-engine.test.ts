@@ -194,13 +194,13 @@ describe("You Were Never Here", () => {
     let state = fire(encounter(f));
     state = chooseValue(state, 0);
     state = chooseValue(state, 0);
-    expect(state.runner.tags).toBe(1);
+    expect(state.runner.tags).toBe(before.runner.tags + 1);
     expect(state.pendingChoice).toMatchObject({
       source: "runner.post_tag_receipt_remove_one",
       sourceCardInstanceId: source,
     });
     state = choose(state, "remove_1");
-    expect(state.runner.tags).toBe(0);
+    expect(state.runner.tags).toBe(before.runner.tags);
     expect(state.runnerTurnFlags?.runnerReceivedTagThisTurn).toBe(true);
     expect(state.runner.grip).toEqual(before.runner.grip);
     expect(state.runner.heap).toContain(source);
@@ -226,7 +226,7 @@ describe("You Were Never Here", () => {
     state = choose(state, "remove_0");
     expect(state.pendingRunTagReceiptRemoval).toBeUndefined();
     expect(state.pendingChoice).toBeUndefined();
-    expect(state.runner.tags).toBe(1);
+    expect(state.runner.tags).toBe(f.state.runner.tags + 1);
     expect(state.runner.rig.resources).toContain(source);
   });
 });
@@ -248,7 +248,7 @@ describe("generic tag avoidance followed by a draw", () => {
     state = choose(state, "pay_credit");
     expect(state.pendingChoice).toBeUndefined();
     expect(state.tagAvoidanceDrawFrames).toBeUndefined();
-    expect(state.runner.tags).toBe(0);
+    expect(state.runner.tags).toBe(before.runner.tags);
     assertReplay(before, state);
   });
   it("nests a second paid avoidance inside a draw-tax tag and resumes both exact parent draws", () => {
@@ -266,7 +266,7 @@ describe("generic tag avoidance followed by a draw", () => {
     state = choose(state, "pay_credit");
     state = choose(state, "pay_credit");
     expect(state.runner.grip).toHaveLength(grip + 4);
-    expect(state.runner.tags).toBe(0);
+    expect(state.runner.tags).toBe(before.runner.tags);
     expect(state.runner.heap).toEqual(expect.arrayContaining(sources));
     expect(state.tagAvoidanceDrawFrames).toBeUndefined();
     expect(state.pendingAddTagContinuation).toBeUndefined();

@@ -45,7 +45,9 @@ it("limits installations per fort including unrezzed copies and quotes the actua
   expect(readCorpStoredAccessLimitQuote(q)).toMatchObject({
     complete: true,
     currentCredits: 3,
-    protectedUpgrades: 1,
+    protectedUpgrades: state.corp.servers
+      .find((s) => s.id === "rd")!
+      .root.filter((id) => id !== f.sources[0]).length,
   });
   expect(
     readCorpStoredAccessLimitQuote({ ...q, protectedUpgrades: -1 }),
@@ -66,8 +68,13 @@ it("limits installations per fort including unrezzed copies and quotes the actua
   });
   expect(inactive.run?.storedAccessLimits).toBeUndefined();
   expect(
-    inactive.run?.breach?.queue.filter((e) => e.zone === "remote_root"),
-  ).toHaveLength(2);
+    inactive.run?.breach?.queue
+      .filter((e) => e.zone === "remote_root")
+      .map((e) => e.cardInstanceId)
+      .sort(),
+  ).toEqual(
+    [...initial.state.corp.servers.find((s) => s.id === "rd")!.root].sort(),
+  );
 });
 it.each(["hq", "rd"] as const)(
   "blocks Simon in %s, survives trash for the run, then releases him",

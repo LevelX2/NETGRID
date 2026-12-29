@@ -63,15 +63,15 @@ it.each(["discard", "bottom", "hq", "recovery"] as const)(
     expect(en).not.toMatch(/missing/);
     expect(de).not.toContain("\uFFFD");
     if (mode === "recovery") {
-      expect(
-        choiceOptionPresentationLabel(choice, choice.options[0]!, "de"),
-      ).toContain("2 Credits");
-      expect(
-        choiceOptionPresentationLabel(choice, choice.options[0]!, "en"),
-      ).toBe("Overload: Pay 2 credits to return the trashed card to HQ");
-      expect(
-        choiceOptionPresentationLabel(choice, choice.options[1]!, "en"),
-      ).toBe("Pass");
+      const recover = choice.options.find((option) => option.id === "recover")!;
+      const pass = choice.options.find((option) => option.id === "pass")!;
+      expect(choiceOptionPresentationLabel(choice, recover, "de")).toContain(
+        "2 Credits",
+      );
+      expect(choiceOptionPresentationLabel(choice, recover, "en")).toBe(
+        "Overload: Pay 2 credits to return the trashed card to HQ",
+      );
+      expect(choiceOptionPresentationLabel(choice, pass, "en")).toBe("Pass");
     }
   },
 );

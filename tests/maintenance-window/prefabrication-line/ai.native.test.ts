@@ -99,6 +99,7 @@ it.each([
     const f = fixture(copies, targetId);
     if (targetId === AGENDA) f.state.corp.clicks = 1;
     let state = advance(f.state, f.target);
+    const creditsBeforeOptional = state.corp.credits;
     let executorId: string | undefined;
     while (state.pendingChoice) {
       const input = nativeInput(state, "corp");
@@ -135,7 +136,7 @@ it.each([
     expect(state.cardInstances[f.target]!.advancementCounters).toBe(
       1 + payments,
     );
-    expect(state.corp.credits).toBe(9 - copies * payments);
+    expect(state.corp.credits).toBe(creditsBeforeOptional - copies * payments);
   },
 );
 it("binds an explicit decline when the Engine cannot fund the bonus", () => {
@@ -200,6 +201,7 @@ it("declines another overadvance point when the current agenda already wins", ()
   f.state.corpBonusAgendaPoints = 6;
   f.state.cardInstances[f.target]!.advancementCounters = 3;
   let state = advance(f.state, f.target);
+  const creditsBeforeOptional = state.corp.credits;
   let input = nativeInput(state, "corp");
   let decision = chooseAiAction(input);
   expect(decision.selectedChoices).toMatchObject({
@@ -211,7 +213,7 @@ it("declines another overadvance point when the current agenda already wins", ()
     decision.selectedChoices,
   );
   expect(state.cardInstances[f.target]!.advancementCounters).toBe(4);
-  expect(state.corp.credits).toBe(9);
+  expect(state.corp.credits).toBe(creditsBeforeOptional);
   input = nativeInput(state, "corp");
   decision = chooseAiAction(input);
   const score = input.legalActions.find(

@@ -35,19 +35,25 @@ it.each([
   (strain, option, count) => {
     const f = sheetPileFixture({ strain });
     const before = f.before;
-    scored(before, 2);
+    const sources = scored(before, 2);
     let s = encounterIce(before, "rd", 703);
     expect(s.pendingChoice?.source).toBe(
       "ice_encounter.optional_strength_counter",
     );
     expect(
-      subs(s).filter((subroutine) => subroutine.provenance?.[1] === 702),
-    ).toHaveLength(count);
+      subs(s)
+        .filter((subroutine) => subroutine.provenance?.[1] === 702)
+        .map((subroutine) => subroutine.provenance?.[2])
+        .sort(),
+    ).toEqual((count ? [...sources] : []).sort());
     s = choose(s, option);
     expect(s.cardInstances[f.ice]!.counters?.strain ?? 0).toBe(strain);
     expect(
-      subs(s).filter((subroutine) => subroutine.provenance?.[1] === 702),
-    ).toHaveLength(count);
+      subs(s)
+        .filter((subroutine) => subroutine.provenance?.[1] === 702)
+        .map((subroutine) => subroutine.provenance?.[2])
+        .sort(),
+    ).toEqual((count ? [...sources] : []).sort());
     assertReplay(before, s);
   },
 );

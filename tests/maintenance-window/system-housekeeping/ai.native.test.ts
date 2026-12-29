@@ -69,7 +69,7 @@ it("the native Virus owner chooses the exact affected location without claiming 
   const s = decision(before, "corp.respond_to_virus_pressure");
   expect(s.a.actionId).toBe(purge.actionId);
   expect(s.after.purgeableRunnerVirusCounters?.corp).toEqual({});
-  expect(s.after.corp.hq).toHaveLength(1);
+  expect(s.after.corp.hq).toHaveLength(before.corp.hq.length);
   assertReplay(before, s.after);
 });
 
@@ -91,7 +91,7 @@ it("does not claim zero net HQ growth and still resolves the real private bottom
   if (!Array.isArray(ids))
     throw Error("Expected an exact selected-option array");
   expect(s.after.corp.rd.at(-1)).toBe(ids[0]);
-  expect(s.after.corp.hq).toHaveLength(1);
+  expect(s.after.corp.hq).toHaveLength(before.corp.hq.length);
   assertReplay(before, s.after);
 });
 

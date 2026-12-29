@@ -74,17 +74,15 @@ it.each(definitions)(
   "installs $id through normal legal actions and exact payment",
   ({ id, install }) => {
     const before = runnerStart();
-    const after = apply(
-      before,
-      actionFor(before, "runner", "install_card", id),
-    );
+    const action = actionFor(before, "runner", "install_card", id);
+    const after = apply(before, action);
     expect(after.runner.credits).toBe(before.runner.credits - install);
     expect(after.runner.clicks).toBe(before.runner.clicks - 1);
     expect(
-      after.runner.rig.programs.some(
+      after.runner.rig.programs.filter(
         (ref) => after.cardInstances[ref]?.definitionId === id,
       ),
-    ).toBe(true);
+    ).toContain(action.source);
     expect(validateGameState(after)).toEqual({ ok: true, errors: [] });
   },
 );

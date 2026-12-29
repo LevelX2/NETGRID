@@ -32,7 +32,7 @@ it.each([true, false])(
     ).toBe("corp.score_agenda");
     state = apply(state, action, decision.selectedChoices);
     expect(state.cardInstances[f.agenda]!.advancementCounters).toBe(
-      closeout ? 4 : 0,
+      before.cardInstances[f.agenda]!.advancementCounters! + (closeout ? 2 : 0),
     );
     expect(state.corp.credits).toBe(before.corp.credits - (closeout ? 2 : 0));
     expect(

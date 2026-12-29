@@ -52,7 +52,9 @@ it("keeps three separate pools through Run end and Corp turn, then refills only 
   expect(ids.map((id) => state.cardInstances[id]!.counters?.bit)).toEqual([
     2, 2, 2,
   ]);
-  expect(getPlayerView(state, "runner").own.memoryLimit).toBe(7);
+  expect(getPlayerView(state, "runner").own.memoryLimit).toBe(
+    f.state.runner.memoryLimit + 3,
+  );
   replay(f.initial, state);
 });
 

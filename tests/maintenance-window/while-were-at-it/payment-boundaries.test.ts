@@ -48,7 +48,7 @@ it("uses the full printed sum (including zero), never substitutes missing mainte
   f.state.corp.credits = 0;
   const zero = operations(f).find((a) => a.payload?.targetCardId === f.second)!;
   expect(zero.costs).toEqual([{ clicks: 1, credits: 0 }]);
-  expect(apply(f.state, zero).corp.hq).toHaveLength(0);
+  expect(apply(f.state, zero).corp.hq).toHaveLength(f.state.corp.hq.length - 1);
   secondCredits = undefined;
   expect(quote()).toBeUndefined();
   expect(

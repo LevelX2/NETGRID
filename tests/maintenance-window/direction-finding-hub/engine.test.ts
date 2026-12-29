@@ -102,7 +102,7 @@ it.each(["modern_open", "classic_blind", "classic_blind_corp_ties"] as const)(
       expect(state.cardInstances[id]!.maintenance).toBe(true);
     expect(state.pendingChoice?.source).toBe(`trace:${state.trace!.traceId}`);
     const completed = finishTraceWithZeroBids(state);
-    expect(completed.runner.tags).toBe(1);
+    expect(completed.runner.tags).toBe(f.state.runner.tags + 1);
     expect(completed.trace).toBeUndefined();
     const next = startAgenda({ ...f, state: completed }).state;
     expect(next.trace?.baseStrengthBonus).toBeUndefined();
@@ -167,7 +167,7 @@ it("revalidates source, side, choice, state and pre-payment timing; captures no 
     false,
   );
   const completed = finishTraceWithZeroBids(paid);
-  expect(completed.runner.tags).toBe(1);
+  expect(completed.runner.tags).toBe(f.state.runner.tags + 1);
   expect(completed.cardInstances[f.sources[1]!]!.maintenance).not.toBe(true);
 });
 
@@ -185,7 +185,7 @@ it("boosts native operation and ICE traces, including an already overloaded Argu
     const credits = [state.corp.credits, state.runner.credits];
     state = select(state, option.id);
     expect(state.trace).toBeUndefined();
-    expect(state.runner.tags).toBe(0);
+    expect(state.runner.tags).toBe(f.initial.runner.tags);
     expect([state.corp.credits, state.runner.credits]).toEqual(credits);
     expect(state.cardInstances[f.sources[0]!]!.maintenance).toBe(true);
     expect(state.eventLog.at(-1)?.publicPayload.traceSuccessful).toBe(false);

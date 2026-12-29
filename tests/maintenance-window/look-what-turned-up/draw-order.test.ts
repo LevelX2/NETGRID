@@ -46,7 +46,7 @@ it.each(["trash", "top"] as const)(
     state = choose(state, [installOption(state, "drawn_program")]);
     expect(state.runner.credits).toBe(initial.runner.credits - 5);
     expect(state.runner.rig.programs).toContain("drawn_program");
-    expect(state.runner.clicks).toBe(0);
+    expect(state.runner.clicks).toBe(initial.runner.clicks - 1);
     assertReplay(initial, state);
   },
 );

@@ -134,9 +134,12 @@ it("pays shutdown once, binds concealed ICE without leaking identity, survives J
   expect(state.run!.runIceStrengthBonuses).toMatchObject([
     { targetFortId: f.fort, sourceCardInstanceId: f.sources[0] },
   ]);
+  const hiddenIndex = state.corp.servers
+    .find((s) => s.id === f.fort)!
+    .ice.indexOf(f.targets[0]!);
   const hidden = getPlayerView(state, "runner").servers.find(
     (s) => s.id === f.fort,
-  )!.ice[0]!;
+  )!.ice[hiddenIndex]!;
   expect(hidden.known).toBe(false);
   expect(hidden.definitionId).toBeUndefined();
   expect(hidden.strength).toBeUndefined();

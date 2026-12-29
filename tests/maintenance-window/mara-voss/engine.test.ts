@@ -84,8 +84,26 @@ it.each([
           (e) => e.kind === "counter_change",
         ) ?? [];
     expect(changes).toHaveLength(ids.length);
-    expect(changes.map((e) => e.counterMutation?.amount).sort()).toEqual(
-      pair ? [1, 3] : [3],
+    expect(
+      changes.map((e) => ({
+        scope: e.counterMutation?.scope,
+        amount: e.counterMutation?.amount,
+      })),
+    ).toEqual(
+      expect.arrayContaining(
+        ids.map((id) => {
+          const fort = before.corp.servers.find((s) => s.ice.includes(id))!;
+          return {
+            scope: {
+              kind: "installed_corp_card",
+              serverId: fort.id,
+              area: "ice",
+              positionKey: `ice:${fort.ice.indexOf(id)}`,
+            },
+            amount: before.cardInstances[id]!.counters!.strain,
+          };
+        }),
+      ),
     );
     expect(after.randomCounter).toBe(before.randomCounter);
     expect(hashState(before)).toBe(initialHash);

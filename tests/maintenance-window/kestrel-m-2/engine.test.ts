@@ -24,9 +24,10 @@ it("registers the bound hardware and stacks MU; repeated exchanges spend one act
   const card = engineCardByDefinitionId(716)!;
   expect(card.engine.characteristics.numeric.installCost).toBe(4);
   const f = fixture(266, 266);
-  expect(getPlayerView(f.state, "runner").own.memoryLimit).toBe(6);
+  const firstLimit = getPlayerView(f.state, "runner").own.memoryLimit!;
+  expect(firstLimit).toBe(f.state.runner.memoryLimit + 2);
   f.state = install(f.state, moveRunnerCardCopyToGrip(f.state, 716));
-  expect(getPlayerView(f.state, "runner").own.memoryLimit).toBe(8);
+  expect(getPlayerView(f.state, "runner").own.memoryLimit).toBe(firstLimit + 2);
   f.state.runner.clicks = 2;
   f.state.runner.credits = 2;
   const before = structuredClone(f.state);

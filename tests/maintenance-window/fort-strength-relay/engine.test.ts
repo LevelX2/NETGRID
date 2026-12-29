@@ -25,7 +25,7 @@ describe("current public program count and normal event-run rez prices", () => {
     (n) => {
       const f = fortFixture(programIds.slice(0, n)),
         s = encounter(f);
-      expect(s.corp.credits).toBe(24);
+      expect(s.corp.credits).toBe(f.before.corp.credits - 6);
       for (const side of ["corp", "runner"] as const)
         expect(
           getPlayerView(s, side).run!.encounteredIce?.effectiveRunQuote
@@ -47,9 +47,7 @@ describe("current public program count and normal event-run rez prices", () => {
     );
     expect(s.pendingChoice?.side).toBe("corp");
     const values = s.pendingChoice!.options.map((o) => o.value);
-    expect(values).not.toContain(f.ids[0]);
-    expect(values).toContain(f.ids[5]);
-    expect(values.length).toBe(5);
+    expect([...values].sort()).toEqual(f.ids.slice(1).sort());
     const option = s.pendingChoice!.options.find((o) => o.value === f.ids[4])!;
     const action = getLegalActions(s, "corp").find(
       (a) => a.type === "resolve_choice",
@@ -90,7 +88,7 @@ describe("current public program count and normal event-run rez prices", () => {
         a.payload?.serverId === "hq",
     );
     const s = apply(f.state, a);
-    expect(s.runner.credits).toBe(28);
+    expect(s.runner.credits).toBe(before.runner.credits - 2);
     expect(s.runner.clicks).toBe(f.state.runner.clicks - 1);
     expect(s.runner.heap).toContain(f.event);
     expect(s.run!.corpRezCostSurcharge).toMatchObject({

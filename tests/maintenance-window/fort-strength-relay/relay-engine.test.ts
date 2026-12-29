@@ -85,7 +85,9 @@ describe("actual complete rez transaction with optional derez and source mainten
     if (!result.ok) throw Error(result.error.message);
     s = result.state;
     expect(s.corp.credits).toBe(0);
-    expect(s.cardInstances[pool.instanceId]!.counters?.bit).toBe(3);
+    expect(s.cardInstances[pool.instanceId]!.counters?.bit).toBe(
+      (before.cardInstances[pool.instanceId]!.counters?.bit ?? 0) - 2,
+    );
     expect(s.cardInstances[f.source]!.maintenance).toBe(true);
     expect(s.cardInstances[f.donor]!.rezzed).toBe(false);
     assertReplay(before, s);

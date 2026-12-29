@@ -32,15 +32,19 @@ describe("While We're at It", () => {
       expect(action.costs).toEqual([{ clicks: 1, credits: price }]);
       const privateTop = f.state.corp.rd[0]!;
       const after = apply(f.state, action);
-      expect(after.corp.credits).toBe(10 - price);
-      expect(after.corp.clicks).toBe(2);
-      expect(after.corp.hq).toEqual([]);
+      expect(after.corp.credits).toBe(f.state.corp.credits - price);
+      expect(after.corp.clicks).toBe(f.state.corp.clicks - 1);
+      expect([...after.corp.hq].sort()).toEqual(
+        f.state.corp.hq.filter((id) => id !== f.source).sort(),
+      );
       expect(after.corp.rd).toEqual(f.state.corp.rd);
       expect(after.pendingCorpDraw).toBeUndefined();
       expect(Boolean(after.pendingChoice)).toBe(count === 2);
       expect(after.corp.archives).toContain(f.source);
       expect(after.cardInstances[f.first]!.maintenance).toBeUndefined();
-      expect(after.cardInstances[f.first]!.counters).toEqual({ strain: 2 });
+      expect(after.cardInstances[f.first]!.counters).toEqual(
+        f.state.cardInstances[f.first]!.counters,
+      );
       expect(after.cardInstances[f.second]!.maintenance).toBe(
         count === 2 ? undefined : true,
       );

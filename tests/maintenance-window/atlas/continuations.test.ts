@@ -19,8 +19,9 @@ import {
 
 it("applies the paid bonus when a concealed recipient is later rezzed during this same run", () => {
   const f = start(main({ targets: 1, hidden: true }));
-  let state = overload(f.state);
   const target = f.targets[0]!;
+  const base = strength(f.state, target)!;
+  let state = overload(f.state);
   for (
     let i = 0;
     i < 10 &&
@@ -37,7 +38,7 @@ it("applies the paid bonus when a concealed recipient is later rezzed during thi
     state,
     offer(state, "corp", (a) => a.type === "rez_ice" && a.source === target),
   );
-  expect(strength(state, target)).toBe(5);
+  expect(strength(state, target)).toBe(base + 3);
   expect(state.cardInstances[f.sources[0]!]!.maintenance).toBe(true);
   assertReplay(f.initial, state);
 });
@@ -57,6 +58,7 @@ it("extends the paid fort bonus to a later Switchyard arrival in a real shared r
   f.state.cardInstances[arrival]!.faceup = true;
   const begun = start(f);
   const base = strength(begun.state, arrival);
+  const targetBase = strength(begun.state, f.targets[0]!)!;
   let state = overload(begun.state);
   const move = state.pendingChoice!.options.find(
     (o) =>
@@ -65,7 +67,7 @@ it("extends the paid fort bonus to a later Switchyard arrival in a real shared r
   )!;
   state = choose(state, move.id);
   expect(strength(state, arrival)).toBe(base! + 3);
-  expect(strength(state, f.targets[0]!)).toBe(5);
+  expect(strength(state, f.targets[0]!)).toBe(targetBase + 3);
   assertReplay(begun.initial, state);
 });
 
@@ -76,6 +78,7 @@ it("restores the next exact overload choice after Investment Firm without paying
   f.state.cardInstances[firm]!.rezzed = true;
   f.state.cardInstances[firm]!.faceup = true;
   const begun = start(f);
+  const targetBase = strength(begun.state, f.targets[0]!)!;
   let state = overload(begun.state, f.sources[0]);
   expect(state.pendingChoice?.source).toContain("investment_firm.credit_gain:");
   expect(
@@ -90,7 +93,7 @@ it("restores the next exact overload choice after Investment Firm without paying
   state = overload(state, f.sources[1]);
   expect(state.pendingMaintenanceEntryCreditRewards).toBeUndefined();
   expect(state.corp.credits).toBe(begun.state.corp.credits + 2);
-  expect(strength(state, f.targets[0]!)).toBe(8);
+  expect(strength(state, f.targets[0]!)).toBe(targetBase + 6);
   expect(state.run!.runIceStrengthBonuses).toMatchObject(
     f.sources.map((sourceCardInstanceId) => ({
       targetFortId: f.fort,

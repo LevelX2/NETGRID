@@ -43,8 +43,13 @@ describe("Calibration Station", () => {
         s.cardInstances[installed.source]!.selectedSubtype,
       ).toBeUndefined();
       expect(
-        getPlayerView(s, "runner").servers.find((x) => x.id === "hq")!.root[0],
+        getPlayerView(s, "runner").servers.find((x) => x.id === "hq")!.root[
+          s.corp.servers
+            .find((x) => x.id === "hq")!
+            .root.indexOf(installed.source)
+        ],
       ).not.toHaveProperty("definitionId");
+      const creditsBeforeRez = s.corp.credits;
       s = rez(s, installed.source);
       expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
         "wall",
@@ -52,7 +57,7 @@ describe("Calibration Station", () => {
         "code_gate",
       ]);
       expect(getPlayerView(s, "runner").pendingChoice).toBeUndefined();
-      expect(s.corp.credits).toBe(96);
+      expect(s.corp.credits).toBe(creditsBeforeRez - 4);
       const action = offered(s, (a) => a.type === "resolve_choice"),
         hash = hashState(s);
       for (const ids of [[], ["barrier"], ["wall", "sentry"]]) {
@@ -90,8 +95,11 @@ describe("Calibration Station", () => {
       expect(s.pendingChoice).toBeUndefined();
       for (const side of ["corp", "runner"] as const)
         expect(
-          getPlayerView(s, side).servers.find((x) => x.id === "hq")!.root[0]!
-            .selectedSubtype,
+          getPlayerView(s, side).servers.find((x) => x.id === "hq")!.root[
+            s.corp.servers
+              .find((x) => x.id === "hq")!
+              .root.indexOf(installed.source)
+          ]!.selectedSubtype,
         ).toBe(subtype);
       expect(s.eventLog.at(-1)!.publicPayload.selectedSubtype).toBe(subtype);
       replay(before, s);

@@ -130,7 +130,9 @@ describe("finite installed Aster B-3 bank", () => {
     expect(s.cardInstances[f.core]!.counters?.bit ?? 0).toBe(0);
     expect(s.runner.credits).toBe(0);
     expect(s.runner.rig.hardware).toContain(f.core);
-    expect(getPlayerView(s, "runner").own.memoryLimit).toBe(5);
+    expect(getPlayerView(s, "runner").own.memoryLimit).toBe(
+      getPlayerView(before, "runner").own.memoryLimit,
+    );
     expect(
       visibleRunnerRunPathCreditBudgetForRig(
         getPlayerView(s, "runner").own.rig!,

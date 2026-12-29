@@ -93,7 +93,15 @@ it.each(["modern_open", "classic_blind", "classic_blind_corp_ties"] as const)(
       expect(s.trace?.runnerBid).toBeUndefined();
       expect(s.runner.rig.programs).toContain(source);
     }
-    expect(s.trace?.startLinkBonuses?.map((c) => c.amount)).toEqual([4, 4]);
+    expect(
+      s.trace?.startLinkBonuses
+        ?.map((c) => ({ source: c.sourceCardInstanceId, amount: c.amount }))
+        .sort((a, b) => a.source.localeCompare(b.source)),
+    ).toEqual(
+      [...f.installed[1219]!]
+        .sort((a, b) => a.localeCompare(b))
+        .map((source) => ({ source, amount: 4 })),
+    );
     expect(s.trace?.status).toBe("corp_bid");
     s = select(JSON.parse(JSON.stringify(s)), "bid_0");
     expect(s.trace?.runnerLink).toBe(8);
@@ -165,7 +173,15 @@ it.each(["run", "operation"] as const)(
       expect(s.trace?.baseStrengthBonus).toBe(
         corpDecision === "boost" ? 3 : undefined,
       );
-      expect(s.trace?.startLinkBonuses?.map((c) => c.amount)).toEqual([4, 4]);
+      expect(
+        s.trace?.startLinkBonuses
+          ?.map((c) => ({ source: c.sourceCardInstanceId, amount: c.amount }))
+          .sort((a, b) => a.source.localeCompare(b.source)),
+      ).toEqual(
+        [...f.installed[1219]!]
+          .sort((a, b) => a.localeCompare(b))
+          .map((source) => ({ source, amount: 4 })),
+      );
       expect(s.cardInstances[hub]!.maintenance === true).toBe(
         corpDecision === "boost",
       );

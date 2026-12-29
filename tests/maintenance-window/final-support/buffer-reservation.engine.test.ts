@@ -272,8 +272,11 @@ describe("finite Runner credit reservations", () => {
     const input = nativeInput(state, "runner");
     const rig = input.playerView.own.rig!;
     expect(
-      rig.find((card) => card.instanceId === f.core)?.counterDisplays?.[0]
-        ?.creditPool?.reserved,
+      rig
+        .find((card) => card.instanceId === f.core)
+        ?.counterDisplays?.find((display) =>
+          display.creditPool?.uses?.includes("using_icebreaker_during_run"),
+        )?.creditPool?.reserved,
     ).toBe(true);
     expect(visibleRunnerRunCreditPool(rig)).toBe(0);
     expect(visibleRunnerRunPathCreditBudgetForRig(rig).icebreakerCredits).toBe(

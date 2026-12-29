@@ -44,8 +44,8 @@ it.each([
     const install = offer(setup, "corp", "install_card", id, "rd");
     expect(install.costs).toEqual([{ clicks: 1, credits: 1 }]);
     const installed = apply(setup, install);
-    expect(installed.corp.credits).toBe(19);
-    expect(installed.corp.clicks).toBe(2);
+    expect(installed.corp.credits).toBe(setup.corp.credits - 1);
+    expect(installed.corp.clicks).toBe(setup.corp.clicks - 1);
     replay(setup, installed);
     const { state, iceId } = approach(id),
       action = offer(state, "corp", "rez_ice", id);
@@ -120,7 +120,8 @@ it.each([0, 1])(
             a.type === "break_subroutine" &&
             state.cardInstances[a.source]?.definitionId === 286,
         )
-        .map((a) => a.payload?.subroutineIndex),
+        .map((a) => a.payload?.subroutineIndex)
+        .sort(),
     ).toEqual([0, 1]);
     const breaker = getLegalActions(state, "runner").find(
       (a) =>

@@ -106,7 +106,9 @@ it("draws two private cards for zero credits and one action", () => {
   expect(action.payload?.projectedGrossDrawCount).toBe(2);
   const after = apply(before, action);
   expect(after.runner.credits).toBe(0);
-  expect(after.runner.grip).toEqual(top);
+  expect([...after.runner.grip].sort()).toEqual(
+    [...before.runner.grip.filter((id) => id !== action.source), ...top].sort(),
+  );
   expect(after.runner.clicks).toBe(before.runner.clicks - 1);
   const opponent = getPlayerView(after, "corp");
   expect(opponent.opponent).not.toHaveProperty("gripOrHq");
@@ -180,8 +182,8 @@ it("installs The City Never Sleeps once and pays one action per separate two-car
   expect(draw.costs).toEqual([{ clicks: 1 }]);
   const once = apply(ready, draw),
     twice = apply(once, actionFor(once, 634, "activated_card_ability")!);
-  expect(once.runner.grip).toHaveLength(2);
-  expect(twice.runner.grip).toHaveLength(4);
+  expect(once.runner.grip).toHaveLength(ready.runner.grip.length + 2);
+  expect(twice.runner.grip).toHaveLength(ready.runner.grip.length + 4);
   expect(twice.runner.credits).toBe(0);
   expect(twice.runner.clicks).toBe(1);
   expect(twice.runner.rig.resources).toContain(install.source);

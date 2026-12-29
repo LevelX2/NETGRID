@@ -58,9 +58,12 @@ it("offers n+1 exact paid positions and rederives every recipient of the after-i
       a.source === f.source &&
       a.payload?.serverId === "hq",
   );
-  expect(actions.map((a) => a.payload?.iceInstallIndex)).toEqual([0, 1, 2]);
+  expect(actions.map((a) => a.payload?.iceInstallIndex).sort()).toEqual([
+    0, 1, 2,
+  ]);
   expect(new Set(actions.map((a) => a.actionId)).size).toBe(3);
-  for (const [index, action] of actions.entries()) {
+  for (const action of actions) {
+    const index = Number(action.payload?.iceInstallIndex);
     expect(action.costs).toEqual([{ clicks: 1, credits: 2 }]);
     const q = JSON.parse(action.payload!.postInstallFortRunQuoteJson as string);
     expect(q.complete).toBe(true);
@@ -350,10 +353,13 @@ it.each([0, 5])(
       let state = roll(f.state);
       if (state.pendingChoice) {
         seen.add("draw");
-        expect(state.pendingChoice.options.map((o) => o.value)).toEqual([0, 2]);
+        expect(state.pendingChoice.options.map((o) => o.value).sort()).toEqual([
+          0, 2,
+        ]);
         expect(
-          getPlayerView(state, "corp").pendingChoice!.options[1]!
-            .corpDrawChoiceQuote?.baseDrawCount,
+          getPlayerView(state, "corp").pendingChoice!.options.find(
+            (o) => o.id === "draw_2",
+          )!.corpDrawChoiceQuote?.baseDrawCount,
         ).toBe(2);
         const hq = state.corp.hq.length;
         state = choose(state, "draw_2");

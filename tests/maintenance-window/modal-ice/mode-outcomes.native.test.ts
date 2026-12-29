@@ -160,7 +160,9 @@ it.each([
     );
     expect(state.trace).toBeUndefined();
     expect(state.corp.credits).toBe(corpCredits - bid);
-    expect(state.runner.tags).toBe(quotedResponse!.tagsAdded);
+    expect(state.runner.tags).toBe(
+      initial.runner.tags + quotedResponse!.tagsAdded,
+    );
     expect(state.runner.credits).toBe(
       quotedResponse!.remainingRunnerGeneralCredits,
     );
@@ -326,7 +328,7 @@ it.each([
     expect(state.trace).toBeUndefined();
     expect(state.corp.credits).toBe(credits - bid + 1);
     expect(cardCounterAmount(state, f.tracePool!, "bit")).toBe(0);
-    expect(state.runner.tags).toBe(1);
+    expect(state.runner.tags).toBe(initial.runner.tags + 1);
     const replay = replayEvents(
       initial,
       state.eventLog.slice(initial.eventLog.length),

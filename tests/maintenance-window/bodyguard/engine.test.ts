@@ -115,7 +115,9 @@ describe("Bodyguard", () => {
     const before = structuredClone(f.state);
     const s = protect(threaten(encounter(f), target), source, target);
     expect(s.runner.credits).toBe(0);
-    expect(s.cardInstances[core]!.counters?.bit).toBe(2);
+    expect(s.cardInstances[core]!.counters?.bit).toBe(
+      before.cardInstances[core]!.counters!.bit! - 1,
+    );
     expect(s.cardInstances[source]!.maintenance).toBe(true);
     expect(s.runner.rig.programs).toContain(target);
     assertReplay(before, s);

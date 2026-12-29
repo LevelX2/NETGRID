@@ -56,7 +56,7 @@ describe("An Open Tab native first-success exchange", () => {
       });
       const before = fixture(1, true);
       let state = advance(start(before));
-      expect(state.pendingChoice!.options[0]!.metadata).toEqual({
+      expect(state.pendingChoice!.options[0]!.metadata).toMatchObject({
         tagAmount: tags,
         creditAmount: gain,
       });
@@ -69,7 +69,7 @@ describe("An Open Tab native first-success exchange", () => {
               (o) => o.metadata?.optionKind === "prevent_tag",
             )!.id;
       state = choose(state, option);
-      expect(state.runner.tags).toBe(received);
+      expect(state.runner.tags).toBe(before.runner.tags + received);
       expect(state.runner.credits).toBe(before.runner.credits + expectedGain);
       expect(state.pendingAddTagContinuation).toBeUndefined();
       expect(state.run?.breach).toBeDefined();

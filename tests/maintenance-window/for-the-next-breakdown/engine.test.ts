@@ -22,8 +22,8 @@ import {
 it("installs for zero credits, loads two bank credits atomically, and never refills", () => {
   const before = start();
   const installed = install(before, RESERVE);
-  expect(installed.state.runner.credits).toBe(30);
-  expect(installed.state.runner.clicks).toBe(11);
+  expect(installed.state.runner.credits).toBe(before.runner.credits);
+  expect(installed.state.runner.clicks).toBe(before.runner.clicks - 1);
   expect(installed.state.cardInstances[installed.id]!.counters?.bit).toBe(2);
   expect(installed.state.runner.rig.hardware).toContain(installed.id);
   for (const side of ["runner", "corp"] as const) {

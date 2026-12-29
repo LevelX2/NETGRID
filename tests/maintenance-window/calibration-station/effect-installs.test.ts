@@ -133,18 +133,20 @@ it("offers no type choice on Archives installation and chooses when its normal r
     ),
   );
   expect(s.pendingChoice?.source).toBe("corp.archives_root_install_rez");
-  const runnerCard = getPlayerView(s, "runner").servers.find(
-    (x) => x.id === "hq",
-  )!.root[0]!;
-  expect(runnerCard).not.toHaveProperty("selectedSubtype");
+  const runnerTarget = () => {
+    const index = s.corp.servers
+      .find((x) => x.id === "hq")!
+      .root.indexOf(target);
+    return getPlayerView(s, "runner").servers.find((x) => x.id === "hq")!.root[
+      index
+    ]!;
+  };
+  expect(runnerTarget()).not.toHaveProperty("selectedSubtype");
   s = select(s, "rez");
   expect(s.pendingChoice?.source).toBe("corp.rez_ice_subtype");
   s = select(s, "code_gate");
   expect(s.cardInstances[target]!.rezzed).toBe(true);
-  expect(
-    getPlayerView(s, "runner").servers.find((x) => x.id === "hq")!.root[0]!
-      .selectedSubtype,
-  ).toBe("code_gate");
+  expect(runnerTarget().selectedSubtype).toBe("code_gate");
   const replay = replayEvents(before, s.eventLog.slice(before.eventLog.length));
   expect(replay.ok).toBe(true);
   if (replay.ok) expect(hashState(replay.state)).toBe(hashState(s));

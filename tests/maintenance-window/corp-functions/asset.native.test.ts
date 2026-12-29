@@ -118,9 +118,9 @@ it("triggers once at the next Corp start, never at Runner start, and continues b
   let current = state;
   for (let count = 1; count <= 14; count++) {
     const runner = toRunnerTurnFromCorpMain(current);
-    expect(runner.corp.credits).toBe(16 + count - 1);
+    expect(runner.corp.credits).toBe(before.corp.credits + count - 1);
     current = apply(runner, offer(runner, "runner", "end_turn"));
-    expect(current.corp.credits).toBe(16 + count);
+    expect(current.corp.credits).toBe(before.corp.credits + count);
     expect(current.cardInstances[assetId]!.rezzed).toBe(true);
     expect(current.cardInstances[assetId]).not.toHaveProperty("counters.bit");
     const credited = current.corp.credits;

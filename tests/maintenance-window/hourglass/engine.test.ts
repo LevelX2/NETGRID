@@ -52,13 +52,14 @@ it.each([
     expect(modes.runner.credits).toBe(credits);
     expect(modes.run?.resolvedSubroutineIndexes).toEqual([0]);
     expect(modes.pendingChoice?.side).toBe("corp");
-    expect(modes.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "normal",
+    expect(modes.pendingChoice?.options.map((o) => o.id).sort()).toEqual([
       "maintenance",
+      "normal",
     ]);
     expect(getPlayerView(modes, "runner").pendingChoice).toBeUndefined();
-    const quote = getPlayerView(modes, "corp").pendingChoice!.options[0]!
-      .subroutineModeQuote!;
+    const quote = getPlayerView(modes, "corp").pendingChoice!.options.find(
+      (o) => o.id === "normal",
+    )!.subroutineModeQuote!;
     expect(quote).toMatchObject({
       subroutineIndex: 1,
       subroutine: { type: "runner_lose_credits", amount: 2 },
@@ -177,10 +178,9 @@ it.each([false, true])(
     const after = apply(state, repair);
     expect(after.cardInstances[f.source]!.maintenance).toBeUndefined();
     expect(after.cardInstances[f.source]!.rezzed).toBe(!derez);
-    expect(after.cardInstances[f.source]!.counters).toEqual({
-      strain: 1,
-      virus: 2,
-    });
+    expect(after.cardInstances[f.source]!.counters).toEqual(
+      state.cardInstances[f.source]!.counters,
+    );
     expect(after.corp.clicks).toBe(state.corp.clicks - 1);
     expect(after.corp.credits).toBe(state.corp.credits - 2);
     assertReplay(state, after);

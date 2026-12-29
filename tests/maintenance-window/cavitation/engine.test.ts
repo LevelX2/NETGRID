@@ -187,6 +187,7 @@ describe("Cavitation native pass counter window", () => {
         state = fullyBroken(f),
         action = counters(state)[0]!;
       state.runner.credits = 5;
+      const strainBefore = state.cardInstances[f.ice]!.counters?.strain ?? 0;
       const rule =
         cardImplementationForDefinitionId(714)!.runnerUtilityLongtail!;
       if (rule.kind !== "add_counters_to_fully_broken_passed_ice")
@@ -203,7 +204,7 @@ describe("Cavitation native pass counter window", () => {
       expect(mutation).toMatchObject({
         operation: "add",
         amount,
-        after: amount,
+        after: strainBefore + amount,
       });
       expect(state.runner.credits).toBe(5 - price);
     },
@@ -225,6 +226,7 @@ describe("Cavitation native pass counter window", () => {
     let state = fullyBroken(f);
     state.runner.credits = 0;
     const before = structuredClone(state);
+    const strainBefore = before.cardInstances[f.ice]!.counters?.strain ?? 0;
     const action = counters(state)[0]!;
     expect(action).toBeDefined();
     expect(action.payload).toMatchObject({
@@ -237,7 +239,7 @@ describe("Cavitation native pass counter window", () => {
     state = apply(state, action);
     expect(state.runner.credits).toBe(credits - rule.cost.amount);
     expect(state.runner.clicks).toBe(clicks);
-    expect(state.cardInstances[f.ice]!.counters?.strain).toBe(2);
+    expect(state.cardInstances[f.ice]!.counters?.strain).toBe(strainBefore + 2);
     expect(state.cardInstances[f.source]!.maintenance).not.toBe(true);
     expect(counters(state)).toEqual([]);
     expect(state.run?.phase).toBe("movement");
@@ -254,9 +256,9 @@ describe("Cavitation native pass counter window", () => {
           counterMutation: expect.objectContaining({
             counterType: "strain",
             operation: "add",
-            before: 0,
+            before: strainBefore,
             amount: 2,
-            after: 2,
+            after: strainBefore + 2,
           }),
         }),
       );

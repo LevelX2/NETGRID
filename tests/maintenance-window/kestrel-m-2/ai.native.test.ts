@@ -83,7 +83,7 @@ it("chooses and applies a native hardware exchange under the existing Coverage p
   expect(result.state.runner.grip).toContain(
     chosen.runnerProgramSwapQuote!.returnedProgramId,
   );
-  expect(result.state.runner.clicks).toBe(2);
+  expect(result.state.runner.clicks).toBe(f.state.runner.clicks - 1);
   const replay = replayEvents(
     f.state,
     result.state.eventLog.slice(f.state.eventLog.length),

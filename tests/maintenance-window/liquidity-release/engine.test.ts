@@ -37,7 +37,9 @@ describe("Liquidity Release's first maintenance entry each turn", () => {
     );
     expect(after.corp.credits).toBe(before.corp.credits + 3);
     expect(after.corp.scoreArea).toContain(agenda);
-    expect(getPlayerView(after, "corp").own.agendaPoints).toBe(2);
+    expect(getPlayerView(after, "corp").own.agendaPoints).toBe(
+      getPlayerView(before, "corp").own.agendaPoints + 2,
+    );
     const replay = replayEvents(
       before,
       after.eventLog.slice(before.eventLog.length),
@@ -51,9 +53,10 @@ describe("Liquidity Release's first maintenance entry each turn", () => {
     state.cardInstances[node]!.rezzed = true;
     state.cardInstances[node]!.faceup = true;
     const action = getLegalActions(state, "corp")[0]!;
+    const credits = state.corp.credits;
     payMaintenanceEntryCost(state, node);
     resolveMaintenanceEntryCreditRewards(state, action);
-    expect(state.corp.credits).toBe(52);
+    expect(state.corp.credits).toBe(credits + 2);
     expect(state.maintenanceEntryThisTurn?.controllers).toEqual(["corp"]);
   });
   it("a Runner overload neither pays the Corp nor consumes the first own overload", () => {

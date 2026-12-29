@@ -134,9 +134,13 @@ it("preserves successful-run triggers exactly once and never offers the replacem
   iceOnArchives(state);
   const before = structuredClone(state);
   state = reachWindow(start(state));
-  expect(state.purgeableRunnerVirusCounters?.corp?.chaos).toBe(1);
+  expect(state.purgeableRunnerVirusCounters?.corp?.chaos).toBe(
+    (before.purgeableRunnerVirusCounters?.corp?.chaos ?? 0) + 1,
+  );
   state = choose(look(state), "done");
-  expect(state.purgeableRunnerVirusCounters?.corp?.chaos).toBe(1);
+  expect(state.purgeableRunnerVirusCounters?.corp?.chaos).toBe(
+    (before.purgeableRunnerVirusCounters?.corp?.chaos ?? 0) + 1,
+  );
   expect(state.runnerTurnFlags?.successfulHqRunThisTurn).toBe(false);
   assertReplay(before, state);
   state = start(state);
@@ -154,7 +158,9 @@ it("preserves successful-run triggers exactly once and never offers the replacem
   expect(
     getLegalActions(state, "runner").some((a) => a.source === "walls_0"),
   ).toBe(false);
-  expect(state.purgeableRunnerVirusCounters?.corp?.chaos).toBe(1);
+  expect(state.purgeableRunnerVirusCounters?.corp?.chaos).toBe(
+    (before.purgeableRunnerVirusCounters?.corp?.chaos ?? 0) + 1,
+  );
 });
 
 it("uses the successful fort identity, so Shredder Uplink Protocol retains its HQ accesses", () => {

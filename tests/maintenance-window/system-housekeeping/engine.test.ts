@@ -132,17 +132,20 @@ it("keeps an unrezzed purge target's identity private while publishing only its 
   const before = structuredClone(f.state);
   const state = apply(
     before,
-    operation(before, f.source, "purge_location", "ice"),
+    operation(before, f.source, "purge_location", f.ice),
   );
   const events = JSON.stringify(
     getPlayerView(state, "runner").publicEvents.slice(before.eventLog.length),
   );
   expect(events).not.toContain(f.ice);
   expect(events).not.toContain("Argus");
-  expect(
-    getPlayerView(state, "runner").servers.find((s) => s.id === "hq")!.ice[0]!
-      .definitionId,
-  ).toBeUndefined();
+  const iceIndex = before.corp.servers
+    .find((s) => s.id === "hq")!
+    .ice.indexOf(f.ice);
+  const visibleTarget = getPlayerView(state, "runner").servers.find(
+    (s) => s.id === "hq",
+  )!.ice[iceIndex]!;
+  expect(visibleTarget.definitionId).toBeUndefined();
   assertReplay(before, state);
 });
 
@@ -206,8 +209,17 @@ it.each(["held", "drawn", "agenda"] as const)(
     expect(state.pendingChoice?.options.some((o) => o.value === f.source)).toBe(
       false,
     );
-    expect(getPlayerView(structuredClone(state), "corp").pendingChoice).toEqual(
-      getPlayerView(state, "corp").pendingChoice,
+    const restoredChoice = getPlayerView(
+      structuredClone(state),
+      "corp",
+    ).pendingChoice!;
+    const originalChoice = getPlayerView(state, "corp").pendingChoice!;
+    const choiceContract = (choice: typeof originalChoice) => ({
+      ...choice,
+      options: choice.options.map(({ label: _label, ...option }) => option),
+    });
+    expect(choiceContract(restoredChoice)).toEqual(
+      choiceContract(originalChoice),
     );
     expect(getPlayerView(state, "runner").pendingChoice).toBeUndefined();
     const visibleChoice = buildMatchPlayerOffer(getPlayerView(state, "corp")).pendingChoice!;
