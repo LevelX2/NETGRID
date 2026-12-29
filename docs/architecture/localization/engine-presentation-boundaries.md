@@ -720,7 +720,18 @@ die Rücknahme nach HQ und die Zugriffsgrenze, soweit öffentlich belegt.
 Nur die zugehörige Antwort entfernt die offene Frage. Ein passender
 Runkopf übernimmt das Fort. Das prüft
 `app/identification-please-chronicle.test.tsx` für Annahme und Verzicht.
-Eigenständige Taggewinne behalten jeweils ihre eigene Menge.
+Eigenständige Taggewinne behalten jeweils ihre eigene Menge. Am
+Zugwechsel bleiben bestätigte Tag- und Präventionsbelege unabhängig vom
+reinen Übergang. Der gemeinsame Receipt-Reader bindet die öffentliche
+Effektidentität, bekannte Quelle und die handelnde bzw. betroffene Seite
+vor der Hinweisfilterung; die primäre Aktion besitzt weder diese zusätzliche
+Marke noch erneut deren Ton. Öffnung, tatsächlicher Tag, automatisch
+verhinderter Tag und Einmalverbrauch bleiben getrennt. Bei ausgeschalteten
+Hinweisen bestätigt derselbe Ergebnisowner die tatsächlichen Tagzugänge
+über den direkten Audiopfad, nicht nochmals über das flache Ereignisfeld.
+Eine tatsächliche eigene Kontobewegung behält im schwebenden Modus den
+bestehenden Kontohinweis; dessen Primärcue erhält keinen zweiten Tagbadge
+oder Tagton. Die unabhängige Tagquittung bleibt dafür allein zuständig.
 Die Ziehgebühr erscheint bei einer Installation oder Wartung
 ebenfalls nur einmal. Das prüfen `app/action-cues.test.ts` und
 `app/an-open-tab-presentation.test.tsx` im Webpaket.

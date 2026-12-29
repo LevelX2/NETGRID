@@ -29,8 +29,10 @@ const liveNotices = [["access_rig_trash", accessRigItem, true], ...followups] as
 /** Independent installed-ICE counter effect cues already own a timeline row. */
 export const INSTALLED_ICE_VIRUS_FOLLOWUP = "successful_run_ice_counter_result";
 
+export const TURN_END_TAG_FOLLOWUP = "turn_end_tag_result";
+
 export function isEventFollowup(actionType: string) {
-  return actionType === INSTALLED_ICE_VIRUS_FOLLOWUP || liveNotices.some(([type]) => type === actionType);
+  return actionType === TURN_END_TAG_FOLLOWUP || actionType === INSTALLED_ICE_VIRUS_FOLLOWUP || liveNotices.some(([type]) => type === actionType);
 }
 
 export function eventFollowups(

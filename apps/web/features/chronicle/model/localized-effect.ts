@@ -78,6 +78,9 @@ export function formatSemanticChronicleEffect(
     publicCardTitle(sourceDefinitionId, cardPresentationsById) ??
     stringValue(effect.sourceTitle);
   const sourceTitle = knownSourceTitle ?? translate("card.unknown");
+  if ((kind === "add_tags" || kind === "tag_prevention") && effect.reason === "end_of_turn" && visibility === "public" &&
+      !publicCardTitle(sourceDefinitionId, cardPresentationsById))
+    throw Error("chronicle_turn_end_tag_unbound");
   if (isFortVirusCounterEffect(effect)) {
     const title = fortVirusCounterOutcomeTitle(effect, knownSourceTitle, translate, cardPresentationsById);
     return {

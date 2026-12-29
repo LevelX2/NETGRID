@@ -993,9 +993,18 @@ Panel an denselben Leser. `localized-effect.ts` bildet den Eintrag,
   Verbrauchswege teilen den Owner, aktuelle JSON-/Replay-Fortsetzung und
   drei Sichten in DE/EN/FR sind geprüft. Der separate 12.9-Cuefall bleibt
   offen; keine Altformat-/historische Hashgarantie.
-- **12.9 offen** · Beim direkten Zugwechsel mit 374 und 545 fehlt in
-  `action-cues.ts` der Hinweis für die Korp. Vermeidung, Verzicht und Ton
-  auch am Zugwechsel prüfen.
+- **12.9d.1** · Der direkte Zugwechsel unterdrückt nur den Übergang,
+  nicht die unabhängigen gebundenen Tagresultate. Vorhandene öffentliche
+  Effekt- und Ereignisidentitäten trennen tatsächlichen Tagzugang, offene
+  Schutzwahl, automatische Vermeidung und Einmalverbrauch. Der spätere
+  bezahlte Abschluss erhält dieselbe öffentliche Ursache; ältere Gewährungen
+  werden nicht erneut angekündigt. Cue und direkte Audioentscheidung
+  verwenden dieselben bestätigten Ergebnisbelege, auch bei ausgeschaltetem
+  Hinweis; Auszahlung und tatsächliche Zahlung bleiben unabhängig. Die
+  nativen 374/545/328/1054- und Verzichts-/Nutzungsproben in
+  `chronicle-detail-localization.test.ts` sichern beide Spielersichten in
+  DE/EN/FR, JSON/Replay und den reinen Zugwechsel. Andere 12.9-Familien
+  bleiben separat abzunehmen.
 
 **12.9c.4 · Entscheidungen und Zuggrenze.** `effects.ts` wählt die
 sichtbaren Effekte unabhängig von der Sprache aus. `turnStartSideFor`

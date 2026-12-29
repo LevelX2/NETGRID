@@ -1,4 +1,4 @@
-import { isOneShotTagAvoidance, readOneShotTagAvoidance } from "./chronicle-tag-shield";
+import { isOneShotTagAvoidance, readOneShotTagAvoidance, turnEndTagResults } from "./chronicle-tag-shield";
 import { readRunRewind } from "./chronicle-run-rewind";
 import { assertFortVirusCounterEffectKind, isFortVirusCounterEffect } from "./event-details/counters";
 import { isPublicResolvedGameEffectId } from "@netgrid/shared";
@@ -60,6 +60,7 @@ export function formatChronicleEffectItems(
   // A malformed fort receipt must not silently disappear in the generic
   // numeric effect parser, or collapse two physical sources by one ID.
   const rawEffects = event.publicPayload.resolvedEffects;
+  turnEndTagResults(event);
   if (Array.isArray(rawEffects)) {
     for (const effect of rawEffects) {
       if (!effect) continue;

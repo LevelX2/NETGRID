@@ -1,4 +1,4 @@
-import { isCardDefinitionId, type PublicGameEvent, type PublicResolvedGameEffect } from "@netgrid/shared";
+import { isPublicResolvedGameEffectId, isCardDefinitionId, type PublicGameEvent, type PublicResolvedGameEffect } from "@netgrid/shared";
 import type { ChronicleDetail } from "./detail-types";
 import type { EventDetailContext } from "./event-detail-context";
 
@@ -54,6 +54,79 @@ export function readOneShotTagAvoidance(event: PublicGameEvent, effect: PublicRe
   ) return fail();
   return { kind: receipt.kind, grantId: receipt.grantId, remaining: receipt.remaining,
     sourceDefinitionId: receipt.shieldDefinitionId, causeDefinitionId: effect.sourceDefinitionId } as const;
+}
+
+/** The existing ordered turn-end receipts are independent from the handoff.
+ * Their actor comes from the actual receipt, never from the closing action. */
+export function readTurnEndTagResult(
+  event: PublicGameEvent,
+  effect: Partial<PublicResolvedGameEffect>,
+) {
+  const p = event.publicPayload;
+  const boundAnswer = p.actionType === "resolve_choice" && p.abilityFamily === "trace-tags" && p.abilityId === "end_turn_tag_if_runner_received_tag";
+  const turnEnd =
+    p.actionType === "end_turn" ||
+    event.type === "end_turn" ||
+    // The final paid answer may carry only the separate one-shot receipt.
+    // The existing public ability identity retains the end-turn owner.
+    boundAnswer ||
+    p.resolvedEffects?.some(
+      (e) =>
+        e?.reason === "end_of_turn" &&
+        (e.kind === "add_tags" || e.kind === "tag_prevention"),
+    );
+  if (!turnEnd || effect.visibility !== "public") return;
+  if (effect.kind === "add_tags" && effect.reason === "end_of_turn") {
+    if (
+      effect.side !== "runner" ||
+      !isCardDefinitionId(effect.sourceDefinitionId) ||
+      typeof effect.amount !== "number" ||
+      !Number.isSafeInteger(effect.amount) ||
+      effect.amount <= 0
+    )
+      throw Error("chronicle_turn_end_tag_unbound");
+    return { actor: "runner" as const, automatic: false, gained: true };
+  }
+  if (effect.kind !== "tag_prevention") return;
+  if (isOneShotTagAvoidance(effect)) {
+    const receipt = readOneShotTagAvoidance(
+      event,
+      effect as PublicResolvedGameEffect,
+    );
+    if (receipt?.kind === "one_shot_consumed") {
+      if(boundAnswer && (!isCardDefinitionId(p.eventModificationCauseDefinitionId) || receipt.causeDefinitionId !== p.eventModificationCauseDefinitionId))
+        throw Error("chronicle_turn_end_tag_unbound");
+      return { actor: "runner" as const, automatic: true, gained: false };
+    }
+    return;
+  }
+  if (effect.reason !== "end_of_turn") return;
+  const kind = effect.tagPrevention?.kind;
+  if (kind === "corp_choice")
+    return { actor: "corp" as const, automatic: false, gained: false };
+  if (kind === "runner_choice" || kind === "automatic")
+    return {
+      actor: "runner" as const,
+      automatic: kind === "automatic",
+      gained: false,
+    };
+  throw Error("chronicle_tag_prevention_unbound");
+}
+
+/** Validate the same public identities before any generic effect filtering. */
+export function turnEndTagResults(event: PublicGameEvent) {
+  const receipts = new Map<string, NonNullable<ReturnType<typeof readTurnEndTagResult>>>();
+  const effects = event.publicPayload.resolvedEffects;
+  if (!Array.isArray(effects)) return receipts;
+  for (const effect of effects) {
+    if (!effect) continue;
+    const result = readTurnEndTagResult(event, effect);
+    if (!result) continue;
+    if (!isPublicResolvedGameEffectId(effect.effectId) || effects.filter(candidate=>candidate?.effectId===effect.effectId).length!==1)
+      throw Error("chronicle_turn_end_tag_effect_id_invalid");
+    receipts.set(`${event.eventId}:effect:${effect.effectId}`,result);
+  }
+  return receipts;
 }
 
 export function tagShieldAndConnectionPreventionDetail(
