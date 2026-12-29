@@ -46,6 +46,6 @@ Play on a **phone, tablet or desktop**. Use touch controls to arrange your cards
 | [Technical overview](Technical-overview.md) | Follow an action through the engine and see what each human or computer player can know. |
 | [Release History](Release-History.md) | Explore published releases, highlights and downloads. |
 | [Update History](https://github.com/LevelX2/NETGRID/wiki/Update-History) | Follow daily improvements, new features and bug fixes. |
-| [Roadmap](Roadmap.md) | Explore plans for the interface, bots, Sealed, Draft, tournaments, rankings and updates. |
+| [Roadmap](Roadmap.md) | Explore plans for the interface, bots, Draft, tournaments, rankings and updates. |
 
 [Project overview](https://github.com/LevelX2/NETGRID#readme) · [Releases and downloads](https://github.com/LevelX2/NETGRID/releases)

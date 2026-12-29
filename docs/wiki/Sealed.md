@@ -1,70 +1,92 @@
 # Playing Sealed
 
-Sealed uses the normal Unlimited rules. Instead of choosing a completed
-deck from your library, you build from your own permanently assigned pool
-of randomly dealt boosters and an optional Vital Pack. The default is ten
-Original boosters and an Original Vital Pack. Other supported set mixtures
-and no-pack recipes are available; a recipe warning indicates a genuine risk
-of not being able to build a legal deck. Pools are never rerolled to improve
-their quality.
+Choose **Sealed** on the match setup screen. You need a permanent account.
+You build from the cards dealt to you. Your pool stays yours for the whole
+encounter, even when you change sides or resume a saved game.
 
-Choose Solo (Human vs Computer) or Human vs Human. In Solo, the Sealed deck-building bot builds a legal deck from its own separately assigned pool. Oldboy or Maestro plays the Corp side; the Runner-Bot plays the Runner side. The selected playing bot does not build the human player’s deck, and the human never receives the opposing pool. For two players, share the proposed
-invitation code with the other account and confirm exactly the same setup.
-Both players can find their preparation again in My Games. For synchronous
-building, both players agree to start together, before either can view
-their pool. The default build clock is 30 minutes (15, 45, 60 or 90 are
-alternatives). Asynchronous building has no build timer. Your normal game
-clock starts only in the match.
+## Start, join or return
 
-Your own pool opens in the regular deck editor, with only the cards and
-quantities you own in this encounter. Save as many alternative draft lists
-as needed without spending personal library slots. Register your selected
-legal deck for each required side. A selected legal version can be
-registered at the end of the agreed build time. An incomplete selection
-blocks play until you agree to extend or cancel.
+- **New game** lets you play against the computer or invite another player.
+  In solo play, both clocks are off by default. Choose Oldboy or Maestro
+  if the computer may play Corp. The Runner bot plays Runner. A separate
+  deck-building bot uses only the computer's own pool.
+- **Accept invitation** lets you enter a code and review the booster mix,
+  sides and clocks before you accept. The code lasts seven days. Previewing
+  an invitation does not use a storage slot or reveal either pool.
+- **Continue preparation** takes you back to your saved work or pending
+  invitations. You can also find them in **My games**. Refreshing the list
+  leaves the cards and deadlines unchanged.
 
-The deck editor's **My decks** and **Sealed** navigation lets you return to
-any available preparation without changing its pool. Each preparation keeps
-its selected draft, list/table view and filters for the current account
-session. If a draft has unsaved changes, choose Save and switch, Discard, or
-Stay. A failed save keeps the draft open. A running build timer continues
-while you are elsewhere; return through the editor or My Games.
+Choose **asynchronous** play if you want to build today and your opponent
+will build tomorrow. The host can start building as soon as the invitation
+is created. The other player gets their pool when they accept. There is no
+build clock. Withdrawing the invitation or letting it expire ends that
+preparation, including any work the host has done.
 
-The compact Sealed status bar shows your pool, side, series/build phase,
-remaining synchronous build time, deck size and (for Corporation) agenda
-points. Saving a draft is not registration: the separate action selects a
-version for the deadline, while the single registration action locks a
-legal version. You may withdraw a registration while its build phase still
-allows it. A personal library copy is created only on explicit request.
-Registration reasons and errors appear beside the action in both list and
-table views. An existing personal-library draft cannot prevent an otherwise
-ready Sealed encounter from starting.
+For a **synchronous** start, accept the invitation and then confirm the
+start of deck building together. Both pools open at the same time. The
+default is 30 minutes. You can agree on 15, 45, 60 or 90 minutes instead.
+Leaving the editor does not stop a running build clock. The game clock
+starts only when you play.
 
-While the initial decks are still being built, choose **Cancel preparation**
-to free the storage slot. In a two-player encounter both players must
-confirm before either slot is released. In solo play you decide. Once all
-required decks are locked in, this option closes.
+## Choose a booster mix
 
-For a series, choose fixed sides or alternating sides. Fixed decks are the
-default; alternating sides require a legal initial deck for both sides.
-If you both agree before the deal, you can change decks from the same
-pool between completed games. The default between-game build time is ten
-minutes (five or fifteen are alternatives). An explicitly agreed valid
-same-side fallback can be used when time expires. A technical retry uses
-the original frozen decks. You cannot edit decks in a running or saved game.
+The default is ten Original boosters plus an Original Vital Pack per player.
+Choose 120 to 240 booster cards. Classic boosters contain eight cards and
+the others contain fifteen. An optional Vital Pack adds eight agendas worth
+18 points in total and two icebreakers each for walls, code gates and
+sentries. The cards are drawn from the selected profile, so you may see
+set symbols from outside your booster mix.
 
-Both players can agree to postpone the series. In Solo, the human decides.
-The normal short disconnection timeout still applies to an ordinary
-unagreed departure. An agreed postponement is stored with its displayed
-deadline. With deck changes enabled, you may prepare asynchronously
-while the series is postponed. To start or continue a two-player encounter,
-both players must be ready again.
+Check the mix before dealing. A warning means you might not get enough
+agenda points. A mix that cannot supply the required points is blocked.
+Even a guarantee of enough points says nothing about deck strength. There
+are no rerolls within a preparation.
 
-The default shared storage allowance is five prepared or consciously
-saved encounters per account (a series counts once); the default deliberate
-storage duration is 100 days and is configurable by the operator. Closing
-the browser alone is not the same as consciously saving a game. No storage
-slot is freed by silently deleting an earlier encounter.
+## Build and register
 
-Sealed does not add a separate card collection, draft format, ranking
-system, smaller decks or new win condition.
+Use at least 45 cards per deck. Under Unlimited rules a 45-card Corp deck
+needs at least 18 agenda points. Adding even one more card raises that
+minimum to 20 for decks of 46 to 50 cards. Fixed sides need one deck per
+player. If sides alternate, register both decks before the first game.
+
+The library shows what is left in the current draft. **1/2** means you
+can still add one of your two copies. Exhausted cards are hidden by default.
+Change the filter to see them hatched. Search or filter by card type and
+use the view controls to sort by cost. On a wide screen, drag the divider
+or focus it and use the arrow keys to resize the table and library.
+
+Save as many alternative drafts as you need. Each can use the whole pool.
+Only **Copy to My decks** takes up a personal library slot. Switching
+between preparations or returning to **My decks** leaves the pool intact.
+If you have unsaved edits you can save, discard or stay.
+
+Saving a draft and registering it are separate actions. Open the Sealed
+controls and register a legal version for each required side. For timed
+building you can also select a version to register at the deadline. If no
+valid version is available, agree to extend or cancel. While initial
+registration is still open, you can cancel on your own in solo play.
+After a second player has joined, both must agree to cancel.
+
+## Play, pause and resume
+
+Both players must confirm the start of a two-player game. A series uses
+fixed decks by default. If you enabled changes before the deal, you can
+rebuild your next side from your pool between completed games. For example,
+after playing Corp you can revise your own registered Runner deck before
+playing Runner. Timed rebuilding defaults to ten minutes, with five and
+fifteen also available. You can agree in advance to reuse the registered
+deck for that side if time expires without a new valid choice.
+
+A technical retry keeps the original sides and decks. You cannot edit
+the decks of a running or saved game. To postpone the series or deliberately
+save a game, both players must agree. In solo play you decide. Closing a
+browser only starts the normal reconnection process. Return through
+**My games** and confirm again to resume together.
+
+The default is five shared storage slots per account for Sealed preparations
+and deliberately saved encounters, including Constructed. A series counts
+once. A separate limit of one saved solo game applies by default. The usual
+storage period is 100 days from allocation in solo play or acceptance in
+two-player play. A deliberate save has its own confirmed deadline. Check
+the displayed date because the operator can change these settings.

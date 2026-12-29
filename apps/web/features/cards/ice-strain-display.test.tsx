@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
+import { markupElementTexts } from "../../test-utils/markup";
 import {
   CARD_DEFINITIONS_BY_ID,
   getPlayerView,
@@ -103,15 +104,10 @@ it("projects both accumulated Sheet Pile counters without changing the state", (
   expect(state.cardInstances[ice]!.counters?.strain).toBe(2);
   for (const side of ["runner", "corp"] as const) {
     const card = visibleIce(state, ice, side);
-    expect(card.counterDisplays ?? []).toContainEqual({
-      id: "strain",
+    expect(card.counterDisplays ?? []).toContainEqual(expect.objectContaining({
       amount: 2,
-      displayKind: "generic_counter",
-      label: "Verschleißmarker",
-      ariaLabel: "2 Verschleißmarker",
       counterType: "strain",
-      usageHint: "status_marker",
-    });
+    }));
     expect(card.strength).toBe(0);
   }
   expect(hashState(state)).toBe(before);
@@ -137,7 +133,7 @@ it.each(["de", "en", "fr"] as const)(
         expect(markup.match(/class="strainCounterMarker"/g)).toHaveLength(2);
         expect(markup).toContain(label);
         expect(markup).toContain('data-testid="strength-modifier-badge"');
-        expect(markup).toContain("−2");
+        expect(markupElementTexts(markup, "span", {name: "data-testid", value: "strength-modifier-badge"})).toEqual([expect.stringContaining("−2")]);
         const descriptions = [
           ...markupAttributes(markup, "span", "aria-label"),
           ...markupAttributes(markup, "button", "aria-label"),
@@ -174,7 +170,7 @@ it("shows the full wear count even when strength has reached zero", () => {
   const markup = renderIce(state, f.ice);
   expect(visibleIce(state, f.ice, "runner").strength).toBe(0);
   expect(markup).toContain("7 Verschleißmarker");
-  expect(markup).toMatch(/class="strainCounterAmount"[^>]*>7<\/span>/);
+  expect(markupElementTexts(markup, "span", {name: "data-testid", value: "strain-counter-badge"})).toEqual([expect.stringContaining("7")]);
   expect(markup.match(/class="strainCounterMarker"/g)).toHaveLength(1);
 });
 

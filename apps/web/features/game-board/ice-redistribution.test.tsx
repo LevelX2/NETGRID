@@ -12,6 +12,7 @@ import de from "../../messages/de.json";
 import { BoardLayoutContext } from "./BoardLayout";
 import { CorpSparePartBoard } from "./spare-part-board.fixture";
 import { boardIceLayout } from "./ice-redistribution";
+import { publicInstallationOf } from "../../../../packages/engine/src/game/state/public-installation";
 
 it.each([false, true])(
   "moves cards from the waiting row to the correct fort and slot, columns=%s",
@@ -37,6 +38,19 @@ it.each([false, true])(
           const layout = boardIceLayout(view);
           expect(layout.waiting).toHaveLength(2 - step);
           expect(layout.servers.find((s) => s.id === "hq")!.ice).toEqual([]);
+          const rdIce = layout.servers.find((server) => server.id === "rd")!.ice;
+          expect(rdIce).toHaveLength(step);
+          if (step > 0) {
+            const reference = side === "corp" ? f.tribunal : publicInstallationOf(state, f.tribunal);
+            expect(rdIce.at(-1)?.instanceId).toBe(reference);
+            if (side === "runner") expect(reference).not.toBe(f.tribunal);
+          }
+          if (side === "corp" && step === 2) expect(rdIce[0]?.instanceId).toBe(f.mobius);
+          if (view.iceRedistribution) {
+            expect(layout.waiting.map(card => card.instanceId)).toEqual(view.iceRedistribution.waiting);
+            const ids = view.iceRedistribution.forts.find(fort => fort.serverId === "rd")!.ice;
+            expect(rdIce.map(card => card.instanceId)).toEqual(ids);
+          }
           const html = renderToStaticMarkup(
             <IntlProvider locale="de" messages={de} timeZone="UTC">
               <BoardLayoutContext.Provider

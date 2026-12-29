@@ -3,6 +3,7 @@ import type { Side } from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
+import { markupAttributes } from "../../test-utils/markup";
 import {
   initial,
   installCorp,
@@ -128,7 +129,18 @@ describe.each(["corp", "runner"] as const)("%s playable hand cards", (side) => {
       const nativeView = getPlayerView(handState(side), side);
       for (const view of [nativeView, buildMatchPlayerOffer(nativeView)]) {
         const before = structuredClone(view);
-        expect(highlightCount(renderHand(view, { mode }))).toBe(2);
+        const html = renderHand(view, { mode });
+        expect(highlightCount(html)).toBe(2);
+        const playable = markupAttributes(html, "button", "aria-label").filter(label =>
+          label.includes(de.Cards.playableNow),
+        );
+        const offered = view.own.gripOrHq.filter(card => view.legalActions.some(action =>
+          action.source === card.instanceId &&
+          ["play_operation", "play_event", "install_card"].includes(action.type),
+        ));
+        expect(playable).toHaveLength(offered.length);
+        for (const card of offered)
+          expect(playable.some(label => label.includes(card.title!))).toBe(true);
         expect(view).toEqual(before);
       }
     },

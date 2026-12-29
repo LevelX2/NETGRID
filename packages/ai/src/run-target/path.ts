@@ -718,15 +718,79 @@ function evaluateRunnerRunPath(
         params.input.playerView.opponent.agendaPoints
     );
   });
-  const unquotedKnownRezThreat = projectedServerIce.some(
-    (ice) =>
-      ice.runnerKnownIceRezQuotes === true &&
-      !ice.rezzed &&
-      (ice.effectiveRezCostQuote?.complete !== true ||
-        ice.effectiveRezCostQuote.costKind !== "fixed" ||
-        (financedKnownIce.includes(ice) &&
-          ice.effectivePostRezRunQuote?.complete !== true)),
-  );
+  // A single exposed ICE can have two mutually exclusive rez prices.
+  // Every funded choice must have a current Engine quote for this position.
+  const subtypeBranches = (() => {
+    const ice = projectedServerIce[0];
+    const cost = ice?.effectiveRezCostQuote;
+    const view = params.input.playerView;
+    if (
+      view.run ||
+      projection.sourceKind !== "basic_action" ||
+      bypassedFirstIce ||
+      server?.ice.length !== 1 ||
+      projectedServerIce.length !== 1 ||
+      !ice?.known ||
+      !ice.runnerKnownIceRezQuotes ||
+      ice.rezzed !== false ||
+      server.ice[0]?.instanceId !== ice.instanceId ||
+      !cost?.complete ||
+      cost.context !== "installed" ||
+      cost.cardId !== ice.instanceId ||
+      cost.targetServerId !== targetServerId ||
+      cost.projectedServerId !== targetServerId ||
+      cost.expiresAtStateVersion !== view.stateVersion ||
+      cost.mandatoryAdditionalCosts.agendaPoints !== 0 ||
+      cost.costKind !== "variable" ||
+      cost.variableParameter.kind !== "alternate_subtype"
+    )
+      return undefined;
+    const v = cost.variableParameter;
+    const branches: typeof projectedServerIce = [];
+    for (const [price, subtypes, quote] of [
+      [
+        v.baseSubtypesFinalCredits,
+        v.baseSubtypes,
+        ice.runnerSubtypeRezQuotes?.base,
+      ],
+      [
+        v.alternateSubtypesFinalCredits,
+        v.alternateSubtypes,
+        ice.runnerSubtypeRezQuotes?.alternate,
+      ],
+    ] as const) {
+      if (price > view.opponent.credits) continue;
+      if (
+        !quote?.complete ||
+        quote.context !== "installed_post_rez" ||
+        quote.cardId !== ice.instanceId ||
+        quote.iceDefinitionId !== ice.definitionId ||
+        quote.targetServerId !== targetServerId ||
+        quote.projectedServerId !== targetServerId ||
+        quote.expiresAtStateVersion !== view.stateVersion ||
+        quote.effectiveRunQuote.iceInstanceId !== ice.instanceId ||
+        quote.effectiveRunQuote.iceDefinitionId !== ice.definitionId
+      )
+        return undefined;
+      branches.push({
+        ...ice,
+        subtypes: [...subtypes],
+        effectivePostRezRunQuote: quote,
+      });
+    }
+    return branches;
+  })();
+  const unquotedKnownRezThreat =
+    !subtypeBranches &&
+    projectedServerIce.some(
+      (ice) =>
+        ice.runnerKnownIceRezQuotes === true &&
+        !ice.rezzed &&
+        (ice.effectiveRezCostQuote?.complete !== true ||
+          ice.effectiveRezCostQuote.costKind !== "fixed" ||
+          (financedKnownIce.includes(ice) &&
+            ice.effectivePostRezRunQuote?.complete !== true)),
+    );
   const quoteKnownPath = (
     allowRandomBreakAttempts = false,
     extraFunding = 0,
@@ -779,10 +843,14 @@ function evaluateRunnerRunPath(
             projection.damagePreventionPool ?? 0,
           ),
           prohibitNoisyIcebreakers: projection.noNoisyBreakers,
-          availableRunnerClicks: Math.max(
-            0,
-            params.input.playerView.own.clicks - actionClickCost,
-          ),
+          // A pre-run subtype change cannot depend on the later Corp choice.
+          availableRunnerClicks:
+            subtypeBranches && subtypeBranches.length > 1
+              ? 0
+              : Math.max(
+                  0,
+                  params.input.playerView.own.clicks - actionClickCost,
+                ),
           ...(stealthCreditsBlocked
             ? { excludeStealthTraceCredits: true }
             : {}),
@@ -800,16 +868,19 @@ function evaluateRunnerRunPath(
       projection.action.runEncounterProjectionQuote === undefined
         ? runnerCorpEncounterResponsePaths(projectedServerIce)
         : [];
-    const branches = financedBranches.flatMap((financed) => [
-      assess(financed),
-      ...responsePaths.map((path) => assess(financed, path)),
-    ]);
+    const branches = subtypeBranches?.length
+      ? subtypeBranches.map((ice) => assess(new Set([ice.instanceId]), [ice]))
+      : financedBranches.flatMap((financed) => [
+          assess(financed),
+          ...responsePaths.map((path) => assess(financed, path)),
+        ]);
     const threat = branches.sort(
       (left, right) =>
         Number(left.canReachAccess) - Number(right.canReachAccess) ||
         (right.visibleBreakCost ?? 0) - (left.visibleBreakCost ?? 0),
     )[0]!;
-    return financedKnownIce.length && threat.canReachAccess
+    return (financedKnownIce.length || subtypeBranches?.length) &&
+      threat.canReachAccess
       ? {
           ...threat,
           conditionalAccessReasons: [

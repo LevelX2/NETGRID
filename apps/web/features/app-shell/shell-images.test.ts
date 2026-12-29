@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
+import { markupAttributes } from "../../test-utils/markup";
 import images from "../../lib/shell-images.json";
 
 const access = (file: string) =>
@@ -54,22 +55,25 @@ describe("versioned shell images", () => {
     (file) => {
       const html = access("_netgrid_login.html");
       const config = access(file);
-      expect(html).toContain(`href="${images.world}"`);
-      expect(html).toContain(`src="${images.wordmark}"`);
+      expect(markupAttributes(html, "link", "href")).toContain(images.world);
+      expect(markupAttributes(html, "img", "src")).toContain(images.wordmark);
       for (const url of [images.world, images.wordmark]) {
-        const location = config.split(`location = ${url} {`)[1]?.split("}")[0];
-        expect(location).toContain(
-          "root /opt/netgrid/current/apps/web/public;",
+        const escaped = url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const location = config.match(
+          new RegExp(`location\\s*=\\s*${escaped}\\s*\\{([^}]*)\\}`),
+        )?.[1];
+        expect(location).toMatch(
+          /\broot\s+\/opt\/netgrid\/current\/apps\/web\/public\s*;/,
         );
-        expect(location).toContain("default_type image/webp;");
-        expect(location).toContain("expires 365d;");
+        expect(location).toMatch(/\bdefault_type\s+image\/webp\s*;/);
+        expect(location).toMatch(/\bexpires\s+365d\s*;/);
       }
       for (const url of [images.black, images.white]) {
         expect(config).not.toContain(url);
         expect(html).not.toContain(url);
       }
       expect(config).toMatch(
-        /location \/ \{\s+auth_request \/_netgrid_session;/,
+        /location\s+\/\s*\{\s*auth_request\s+\/_netgrid_session\s*;/,
       );
     },
   );

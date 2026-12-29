@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { publicInstallationOf } from "../../../../packages/engine/src/game/state/public-installation";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
+import { markupElementTexts, markupAttributes } from "../../test-utils/markup";
 import {
   CARD_DEFINITIONS_BY_ID,
   createGameAfterSetup,
@@ -34,6 +35,9 @@ import { enrichVisibleCard } from "./card-view-model";
 const messages = { de, en, fr };
 const sides = ["corp", "runner"] as const;
 const locales = ["de", "en", "fr"] as const;
+function counterText(markup: string) {
+  return markupElementTexts(markup, "span", { name: "data-testid", value: "counter-display-badge" });
+}
 
 function render(
   card: VisibleCard,
@@ -125,9 +129,7 @@ it("shows Rent-to-Own on the rezzed ICE through a missed payment and full repaym
           expect(markup).not.toContain("counter-display-badge");
           continue;
         }
-        expect(markup).toContain(
-          `>${amount} ${locale === "fr" ? "Terme" : "Term"}</span>`,
-        );
+        expect(counterText(markup)).toContain(`${amount} ${locale === "fr" ? "Terme" : "Term"}`);
         expect(markup).toContain(
           {
             de: `${amount} Term-Marker aus dem Mietkaufvertrag`,
@@ -188,9 +190,7 @@ it("counts down Emergency Rig until the ICE leaves play", () => {
         "compact",
         "placeholder",
       ] as const) {
-        expect(render(card, "de", { displayMode })).toContain(
-          `>${count} Kludge</span>`,
-        );
+        expect(counterText(render(card, "de", { displayMode }))).toContain(`${count} Kludge`);
       }
     }
     state = nextCorpTurn(state);
@@ -235,7 +235,7 @@ it("keeps Term and wear on their own ICE alongside its strength modifier", () =>
       "placeholder",
     ] as const) {
       const markup = render(displayed, "de", { displayMode });
-      expect(markup).toContain(">3 Term</span>");
+      expect(counterText(markup)).toContain("3 Term");
       expect(markup).toContain('data-testid="strain-counter-badge"');
       expect(markup).toContain('data-testid="strength-modifier-badge"');
     }
@@ -320,7 +320,7 @@ it.each([
         locales.forEach((locale, index) => {
           const markup = render(card, locale);
           if (amount) {
-            expect(markup).toContain(`>${amount} ${labels[index]}</span>`);
+            expect(counterText(markup)).toContain(`${amount} ${labels[index]}`);
             const display = card.counterDisplays!.find(
               (d) => d.counterType === type,
             )!;
@@ -328,7 +328,7 @@ it.each([
             expect(tooltip).toContain(
               { de: germanTitle, en: originalTitle, fr: frenchTooltip }[locale],
             );
-            expect(markup).toContain(`aria-label="${tooltip}"`);
+            expect(markupAttributes(markup, "span", "aria-label")).toContain(tooltip);
           } else expect(markup).not.toContain("counter-display-badge");
         });
       }
@@ -356,7 +356,7 @@ it("shows Hacker Tracker credits only once and only on a visible card face", () 
     );
     for (const locale of locales) {
       const markup = render(card, locale);
-      expect(markup).toContain("traceCreditHelp counterHelpTooltipTrigger");
+      expect(markupAttributes(markup, "span", "data-testid").filter(value => value === "restricted-credit-badge")).toHaveLength(1);
       expect(markup).toContain(
         {
           de: "Hacker-Ortungszentrale: 2. Nach jedem Trace-Versuch",

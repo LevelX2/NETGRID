@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { CardView } from "../features/cards/CardView";
+import { markupAttributes, markupElementTexts } from "../test-utils/markup";
+import en from "../messages/en.json";
 import type {
   LegalAction,
   PlayerView,
@@ -231,23 +237,26 @@ describe("hidden resource payment preselection", () => {
   });
 
   it("renders one accessible marker per engine-projected ability", () => {
-    const cardSource = readFileSync(
-      new URL("../features/cards/CardView.tsx", import.meta.url),
-      "utf8",
-    );
     const boardSource = readFileSync(
-      new URL(
-        "../features/game-board/ActiveRunnerZoneBoard.tsx",
-        import.meta.url,
-      ),
+      new URL("../features/game-board/ActiveRunnerZoneBoard.tsx", import.meta.url),
       "utf8",
     );
-
-    expect(cardSource).toContain("paymentSupportShortcuts.map((shortcut)");
-    expect(cardSource).toContain("aria-pressed={shortcut.selected}");
-    expect(cardSource).toContain(
-      "data-testid={`payment-support-shortcut-${shortcut.identityKey}`}",
-    );
+    const swiss = card("swiss-a", [ability]);
+    const html = renderToStaticMarkup(createElement(IntlProvider, {
+      locale: "en", messages: en, timeZone: "UTC", children: createElement(CardView, {
+        card: swiss, displayMode: "placeholder",
+        paymentSupportShortcuts: [
+          { identityKey: "withdraw-1", selected: false, disabled: false,
+            gainCredits: 6, label: "Withdraw 6", selectedLabel: "Selected 6", onToggle() {} },
+          { identityKey: "withdraw-2", selected: true, disabled: false,
+            gainCredits: 3, label: "Withdraw 3", selectedLabel: "Selected 3", onToggle() {} },
+        ],
+      }),
+    }));
+    expect(markupAttributes(html, "button", "aria-pressed").filter(value => value === "true")).toHaveLength(1);
+    expect(markupAttributes(html, "button", "aria-label")).toEqual(expect.arrayContaining(["Withdraw 6", "Selected 3"]));
+    expect(markupElementTexts(html, "button", { name: "aria-label", value: "Withdraw 6" })).toEqual(["+6"]);
+    expect(markupElementTexts(html, "button", { name: "aria-label", value: "Selected 3" })).toHaveLength(1);
     expect(boardSource).toContain(
       "rigCard.runnerPaymentSupportAbilities ?? []",
     );

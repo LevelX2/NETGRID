@@ -1,13 +1,13 @@
-# Sealed-Deckeditor: sichtbare lokale Abnahme S6
+# Sealed-Deckeditor in Firefox prüfen
 
-Die Komponententests prüfen Status, Mengen, zulässige Aktionen und eigene
-Deckdaten, aber keine tatsächliche Überlappungsfreiheit. Die nachfolgenden
-Schritte sind die visuelle und interaktive Gegenprüfung nach Integration von
-S6. Keine echten Konten oder produktiven Spielstände verwenden.
+Der [Projektstand](../architecture/deck-library/sealed-mvp.md) beschreibt
+die erwartete Funktion. Hier geht es um direkt beobachtbare Bedienung,
+Überlappungen und Tastaturfokus. Die zur Änderung passenden Schritte wählen.
+Keine echten Konten oder produktiven Spielstände verwenden.
 
 ## Isolierte Firefox-Instanz
 
-Verwende einen Checkout der S6-Basis mit angewendetem S6-Patch, vollständigen
+Verwende den zu prüfenden Checkout mit vollständigen
 regulären lokalen Kartenassets und installierter, zum Lockfile passender
 Playwright-Firefox-Version. Der vorhandene E2E-Starter wählt freie Loopback-Ports,
 legt ein eigenes Runtime-/SQLite-Verzeichnis an, bootstrappt ein ausschließlich
@@ -23,7 +23,7 @@ corepack pnpm e2e tests/e2e/deck-match-selection.spec.ts --project firefox --deb
 Im Inspector schrittweise bis zur geladenen Spielstartansicht nach der
 synthetischen Anmeldung (`openMatchStart`) gehen und pausieren. Die folgenden
 Klickwege im geöffneten Browser ausführen; nicht den restlichen ursprünglichen
-Deckwahltest als S6-Abnahme werten. Nach manueller Abnahme den Debug-Lauf
+Deckwahltest als Sealed-Abnahme werten. Nach manueller Abnahme den Debug-Lauf
 beenden. Der Starter räumt ausschließlich seine temporäre Instanz auf.
 Für eine zweite synthetische Person in einem separaten Browserkontext die
 bestehende Testeinladungsfolge aus `tests/e2e/menu-logout.spec.ts` verwenden;
@@ -32,7 +32,9 @@ auf DE, EN und FR setzen.
 
 ## Klickwege und Nachweise
 
-1. **Wartephase und synchroner Bau:** Spiel → Sealed → Solo, synchron,
+1. **Wartephase und synchroner Bau**
+   Spiel → Sealed → Neues Spiel → Mensch gegen Computer wählen. Der Start
+   ist zunächst ohne Uhr. Als Runner den Korp-Bot wählen, Bauzeit aktivieren,
    „Boostermischung prüfen“ wählen, Details auf- und zuklappen. Nach
    Mengenänderung muss vor der Zuteilung erneut geprüft werden.
    Vorbereitung erzeugen. Vor Baubeginn die Seite mit „Deckbaustatus aktualisieren“
@@ -62,9 +64,10 @@ auf DE, EN und FR setzen.
    Leiste mit Seite, Bauzeit und Fortschritt, bei Corp auch Agenda, sichtbar.
    Mit Klick und Tastatur öffnen. Pool, Phase, Deckname, Bereichswechsel
    und Aktionen müssen gemeinsam im Rahmen erreichbar sein. Wieder schließen
-   und prüfen, dass ungespeicherte Karten, Filter und Bot-Auswahl erhalten
-   bleiben. Asynchronen Pool ohne Bauuhr prüfen. Serie/Seitenwechsel in der erlaubten
-   Zwischenbauphase prüfen; feste/frozen Runde bleibt nicht editierbar.
+   und prüfen, dass ungespeicherte Karten, Filter und Auswahl erhalten
+   bleiben. Asynchronen Pool ohne Bauuhr prüfen. Bei Seitenwechsel den
+   erlaubten Umbau der nächsten Seite prüfen. Ein festgeschriebener
+   Deckstand für die laufende Partie bleibt unveränderlich.
 4. **Registrierung:** Entwurf mit einer Runner-Karte und unvollständiges
    Corp-Deck speichern. Steuerung aufklappen und genau eine Registrierung
    prüfen. Fehlende Karten und Agendapunkte stehen unmittelbar neben der
@@ -81,13 +84,30 @@ auf DE, EN und FR setzen.
    Voraussetzungen prüfen, auch bei einem anderen ungespeicherten persönlichen
    Deck; reale Zugangs-/Kapazitätssperren dürfen weiter greifen. Nur Bereitschaft
    und Startgates prüfen; keine komplette Partie spielen.
+5. **Bibliothek und Tisch**
+   Mit geschlossenen Optionen nach einem Begriff suchen, unter „Filter“
+   ICE auswählen und unter „Ansicht“ nach Kosten sortieren. Den letzten
+   Bestand eines Titels verbauen, die schraffierte Null durch Ausschalten
+   von „Nur verfügbare Karten“ sichtbar machen und eine Kopie zurücklegen.
+   Stapelmengen, Setsymbol und Vorschau nahe dem unteren Fensterrand prüfen.
+   Den Trenner im persönlichen und im Sealed-Tisch ziehen, mit Escape
+   abbrechen und mit Pfeiltasten verschieben. Oberhalb von 1180 CSS-Pixeln
+   bleiben Karten und Auswahl erhalten, bei 1180 und darunter entfällt der
+   Trenner. Erneut verbreitern und die gespeicherte Aufteilung prüfen.
+6. **Einladung und Fortsetzung**
+   Asynchron einladen, vor der Annahme bauen, im zweiten Kontext den Code
+   unter „Einladung annehmen“ ansehen und erst danach zusagen. Mit beiden
+   Konten über „Vorbereitung fortsetzen“ öffnen. Bei synchronem Deckbau
+   müssen beide Pools bis zum zweiten bestätigten Baubeginn verborgen sein.
+   Prüfen, dass ein einzelner Abbruchwunsch die gemeinsame Vorbereitung
+   erhält und die zweite Bestätigung sie beendet.
 
 Für die drei Originalansichten (Warten, lange gescrollte Kartenliste,
 registrierter Stand) und die entsprechende Tischansicht je Sprache bei
 **1440×900**, **1280×720** und **390×844 CSS-Pixel** prüfen. Größe im Firefox
 Responsive Design Mode setzen und mit `window.innerWidth`/`innerHeight`
 bestätigen. Je Ansicht einen tatsächlichen Screenshot speichern, mit
-`S6-{vorher|nachher}-{Sprache}-{Breite}x{Höhe}-{Klickweg}.png` beschriften.
+`Sealed-{vorher|nachher}-{Sprache}-{Breite}x{Höhe}-{Klickweg}.png` beschriften.
 Bei 1440/1280 muss bei geöffneter Bauphase der Deckbau im ersten sichtbaren
 Bereich beginnen. Navigation, Statusleiste und darunter fokussiertes
 Bedienelement dürfen sich nicht verdecken; bis zu unteren Karten scrollen,

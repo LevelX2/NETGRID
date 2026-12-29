@@ -100,8 +100,11 @@ describe("run window layering", () => {
     );
 
     const runOverlay = zLayer("z-run-overlay");
-    expect(runOverlay).toBeGreaterThan(180);
-    expect(runOverlay).toBeGreaterThan(95);
+    for (const selector of [".scoredAgendaOverlay", ".cardActionMarker"]) {
+      const match = selectorBlock(selector).match(/z-index:\s*(\d+)/);
+      expect(match, `missing layer for ${selector}`).not.toBeNull();
+      expect(runOverlay).toBeGreaterThan(Number(match![1]));
+    }
     expect(runOverlay).toBeLessThan(zLayer("z-card-choice-overlay"));
     expect(runOverlay).toBeLessThan(zLayer("z-access-reveal-overlay"));
     expect(runOverlay).toBeLessThan(zLayer("z-card-tooltip-overlay"));

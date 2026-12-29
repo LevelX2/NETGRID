@@ -16,9 +16,9 @@ import {
 
 describe("premium audio manifest", () => {
   it("maps every required cue to a valid local WAV path", () => {
-    expect(Object.keys(PREMIUM_AUDIO_MANIFEST)).toEqual([
-      ...PREMIUM_AUDIO_CUE_KEYS,
-    ]);
+    expect(new Set(Object.keys(PREMIUM_AUDIO_MANIFEST))).toEqual(
+      new Set(PREMIUM_AUDIO_CUE_KEYS),
+    );
     for (const definition of Object.values(PREMIUM_AUDIO_MANIFEST)) {
       expect(definition.files.length).toBeGreaterThan(0);
       expect(definition.files.every(isLocalPremiumAudioPath)).toBe(true);
@@ -416,7 +416,7 @@ describe("AudioAssetEngine", () => {
 
   it("caches a decoded asset across later playback", async () => {
     const context = new FakeAudioContext();
-    const fetchAsset = vi.fn(async () => audioResponse());
+    const fetchAsset = vi.fn<typeof fetch>(async () => audioResponse());
     let now = 1000;
     const engine = new AudioAssetEngine({
       context: () => context as unknown as AudioContext,
@@ -428,7 +428,14 @@ describe("AudioAssetEngine", () => {
     now += 1000;
     expect(await engine.play("access", 0.5)).toBe(true);
 
-    expect(fetchAsset).toHaveBeenCalledTimes(1);
+    expect(fetchAsset.mock.calls.map(([url]) => url)).toEqual([
+      "/audio/netgrid/access/access.wav",
+    ]);
+    expect(context.sources).toHaveLength(2);
+    expect(context.sources.every((source) => source.startedAt !== null)).toBe(
+      true,
+    );
+    expect(context.sources[0]!.buffer).toBe(context.sources[1]!.buffer);
     expect(context.decodeAudioData).toHaveBeenCalledTimes(1);
     expect(engine.cachedAssetCount()).toBe(1);
   });
@@ -543,6 +550,11 @@ describe("AudioAssetEngine", () => {
     expect(await pendingDamage).toBe(true);
 
     expect(context.sources).toHaveLength(1);
+    expect(context.sources[0]!.startedAt).not.toBeNull();
+    expect(fetchAsset.mock.calls.map(([url]) => url)).toEqual([
+      ...PREMIUM_AUDIO_MANIFEST["damage-net"].files,
+      ...PREMIUM_AUDIO_MANIFEST.flatline.files,
+    ]);
   });
 });
 

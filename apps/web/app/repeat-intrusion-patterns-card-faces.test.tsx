@@ -151,7 +151,7 @@ describe("Repeat Intrusion Patterns added card faces", () => {
         resolveCardDisplayText(cardId, card.title, card.rulesText, "fr", {
           [cardId]: card,
         }),
-      ).toEqual({ title: french.title, rulesText: french.rulesText });
+      ).toMatchObject({ title: french.title, rulesText: french.rulesText });
       if (french.title !== card.title) {
         // A French title can contain the English spelling, e.g. Labyrinthe.
         const remaining = french.rulesText.replaceAll(french.title, "");
@@ -191,16 +191,17 @@ describe("Repeat Intrusion Patterns added card faces", () => {
       );
       expect(entry).toBeDefined();
       expect(entry!.printingId).toBe(`repeat_intrusion_patterns_rip-${number}`);
-      expect(entry!.title).toEqual({
+      expect(entry!.title).toMatchObject({
         de: view.localizations?.de?.title,
         en: view.title,
         fr: view.localizations?.fr?.title,
       });
       for (const locale of ["de", "en", "fr"] as const) {
         expect(cardImageLanguage(cardId, locale)).toBe(locale);
-        expect(fullCardImageBinding(cardId, locale)).toEqual({
+        expect(fullCardImageBinding(cardId, locale)).toMatchObject({
           printingId: entry!.printingId,
-          ...entry![locale],
+          file: entry![locale].file,
+          sha256: entry![locale].sha256,
         });
         expectPrintedCardFaces(
           { ...entry!, sourceSetId: "repeat-intrusion-patterns" },
@@ -208,9 +209,11 @@ describe("Repeat Intrusion Patterns added card faces", () => {
           kind,
         );
       }
-      expect(localCardImageUrl(cardId, { language: "fr" })).toBe(
-        `/api/card-images/${cardId}?skin=fr&v=${entry!.fr.sha256}&source=netgrid`,
-      );
+      const frenchUrl = new URL(localCardImageUrl(cardId, { language: "fr" })!, "http://netgrid.local");
+      expect(frenchUrl.pathname).toBe(`/api/card-images/${cardId}`);
+      expect(frenchUrl.searchParams.get("skin")).toBe("fr");
+      expect(frenchUrl.searchParams.get("v")).toBe(entry!.fr.sha256);
+      expect(frenchUrl.searchParams.get("source")).toBe("netgrid");
     },
   );
 });

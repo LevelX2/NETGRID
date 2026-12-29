@@ -14,8 +14,10 @@ We want the Runner to judge when to invest in programs and when to risk a run. F
 
 ## Build decks during an event
 
-- **Sealed** gives each player a separate random pool of cards. The challenge is to build a working deck from what you open.
-- **Draft** lets players pick cards from a pack and pass the rest on. What you take now affects what the next player can pick and which options may come back to you.
+[Sealed](Sealed.md) already supports building from a dealt pool in the
+development version. **Draft** is a possible extension. Players would pick
+cards from a pack and pass the rest on. A group could make those picks
+together and build their decks later, each on their own schedule.
 
 ## Organise tournaments and server rankings
 

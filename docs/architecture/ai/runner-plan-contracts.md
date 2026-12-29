@@ -152,6 +152,13 @@ Engine freigegebenen `runnerKnownIceRezQuotes` durch das strenge KI-DTO.
 Ein bezahlbarer fester Rez wird als einzelne bedingte Antwort mit dem
 bekannten gerezzten Restpfad bewertet. Mehrere einzeln bezahlbare Antworten
 werden nicht zu einer angeblich gemeinsam finanzierten Corp-Linie addiert.
+Bei einem Basisrun vor Runbeginn gegen ein einzelnes beobachtetes ICE mit
+wählbarem Untertyp liefert die Engine für jede öffentlich finanzierbare
+Variante eine eigene Projektion (`runnerSubtypeRezQuotes`). Die KI prüft
+beide Bindungen und bewertet den ungünstigeren Pfad. Ein vor dem Run
+gewählter Breaker-Untertyp kann dabei nicht erst nach Kenntnis der
+Corp-Entscheidung geändert werden. Fehlt für eine bezahlbare Variante
+die aktuelle Projektion, bleibt der Zugang unbekannt.
 Die gegnerische Rezentscheidung bleibt eine Informationsgrenze. Ohne aktuelle
 vollständige Quote lautet der Pfad `unknown_post_rez`; eine gedruckte Stärke
 oder ein Ersatzpreis beweist keinen freien Zugang. Reicht das öffentliche
@@ -2412,6 +2419,14 @@ Paarung 592/G29 spart nach der Quellenkorrektur weiterhin nur Credits und
 belegt diese zusätzliche Grenze. Der native akute Remote-Fall G34/D159
 bleibt als Gegenprobe zulässig. Dies erweitert SP-757s Lebensdauerbindung auf
 den allgemeinen Coverage-Aufbau, ohne einen sofortigen Run zu garantieren.
+Bei einer delegierten direkten Programminstallation bleibt derselbe offene
+Central-Bedarf auch im anschließenden Zahlungsfenster erhalten. Der
+Coverage-Executor bindet dafür die konkrete Handkarte, Rolle, Kosten und
+aktuelle Installationsaktion an den ursprünglichen Central-Plan. Die
+vorherige Suche, alternative Einbauten und frühere Runangebote werden dabei
+nicht erneut angeboten. Fehlt die Parent- oder Bedarfsbindung, kann die
+Installation nicht als eigenständiger Coverage-Plan fortgesetzt werden.
+
 Auch bei einer bereits bezahlbaren Programmsuche für einen konkreten
 Central-Run-Parent bleibt dessen ursprünglich ausgewählter Coverage-Need
 während des exklusiven Kostenfensters offen. Die aktuelle Engine-Fortsetzung

@@ -202,6 +202,11 @@ export type VisibleCard = {
   /** Engine-certified public cost/run quotes for this known, unrezzed ICE.
    * Never authorizes Corp-private action variants or resource exchanges. */
   runnerKnownIceRezQuotes?: true;
+  /** Conditional answers for a single observed ICE, never a Corp action. */
+  runnerSubtypeRezQuotes?: {
+    base?: VisibleCorpIcePostRezRunQuote;
+    alternate?: VisibleCorpIcePostRezRunQuote;
+  };
   /** Corp-only projections for exact variable-rez legal actions. */
   effectivePostRezActionRunQuotes?: (VisibleCorpIcePostRezRunQuote & {
     actionId: string;

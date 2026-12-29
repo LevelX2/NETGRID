@@ -208,6 +208,12 @@ lobby and match setup. Invalid drafts remain editable. Check the requested
 format and pool at match creation. Under the original uniqueness rule,
 resolve the surviving copy after paying and installing.
 
+[SEALD 1 – Sealed](../architecture/deck-library/sealed-mvp.md) is the
+project reference for the integrated solo and two-player mode. It covers
+pool ownership, invitations, deck registration, series and shared storage.
+Use it for the scope of the Firefox and server checks and the remaining
+questions about playability.
+
 Curated guides require an exact snapshot. The [guide contract](../architecture/deck-library/standard-deck-guide-validation.md)
 covers victory paths and the pre-match display. Preserve the visibility
 of a random deck choice. Display language does not alter deck identity.

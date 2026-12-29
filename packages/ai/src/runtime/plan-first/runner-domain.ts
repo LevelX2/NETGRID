@@ -113,7 +113,7 @@ import {
   currentBoundRunnerCoveragePaymentDraw,
   currentBoundRunnerDefensePaymentHandBuffer,
   currentBoundRunnerCoveragePaymentSearch,
-  currentBoundRunnerCentralCoveragePaymentSearch,
+  currentBoundRunnerCentralCoveragePayment,
   currentBoundRunnerCoveragePaymentInstall,
   currentBoundRunnerSelfCoveragePaymentInstallGap,
   currentBoundRunnerCoveragePaymentPreparation,
@@ -199,7 +199,7 @@ export function discoverRunnerCoverageForFrame(
       runnerExactFundingRouteContract,
     },
   );
-  const centralPayment = currentBoundRunnerCentralCoveragePaymentSearch(
+  const centralPayment = currentBoundRunnerCentralCoveragePayment(
     input,
     previous,
   );
@@ -211,13 +211,15 @@ export function discoverRunnerCoverageForFrame(
         ...discoveredCoverageGaps
           .filter((gap) => gap.gapId !== paymentCoverage.gapId)
           .map((gap) => {
-            // Remove only the already bound search from independent rediscovery;
+            // Remove only the already bound action from independent rediscovery;
             // unrelated gaps and their other current actions remain available.
             if (!centralPayment) return gap;
             const unbound = (id: string) =>
-              !paymentCoverage.directSearchActionIds.includes(id);
+              !paymentCoverage.directSearchActionIds.includes(id) &&
+              !paymentCoverage.installActionIds?.includes(id);
             return {
               ...gap,
+              ...(gap.installActionIds ? {installActionIds: gap.installActionIds.filter(unbound)} : {}),
               directSearchActionIds: gap.directSearchActionIds.filter(unbound),
               ...(gap.directSearchChoiceBindings
                 ? {
@@ -462,7 +464,7 @@ export function prepareRunnerDomain(
         activeRunRoot,
         recurringEconomyRunDeferralEvidenceCode,
       });
-      const payment = currentBoundRunnerCentralCoveragePaymentSearch(
+      const payment = currentBoundRunnerCentralCoveragePayment(
         input,
         previous,
       );

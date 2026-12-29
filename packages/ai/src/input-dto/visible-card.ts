@@ -374,6 +374,29 @@ export function sanitizeVisibleCardWithOptions(
   const sanitizedAugmentation = augmentation
     ? sanitizeVisibleEffectiveIceRunQuote(augmentation)
     : undefined;
+  const runnerSubtypeQuotes =
+    options.allowRunnerKnownIceRezQuotes &&
+    includeEffectiveRezCostQuote &&
+    includeEffectivePostRezRunQuote &&
+    effectiveRezCostQuote?.complete &&
+    effectiveRezCostQuote.costKind === "variable" &&
+    effectiveRezCostQuote.variableParameter.kind === "alternate_subtype"
+      ? card.runnerSubtypeRezQuotes
+      : undefined;
+  const subtypeQuote = (raw: unknown) => {
+    const quote = sanitizeVisibleCorpIcePostRezRunQuote(raw);
+    return quote?.complete &&
+      quote.cardId === card.instanceId &&
+      quote.iceDefinitionId === card.definitionId &&
+      quote.targetServerId === options.expectedCorpRezServerId &&
+      quote.projectedServerId === options.expectedCorpRezServerId &&
+      quote.expiresAtStateVersion === options.expectedCorpRezStateVersion
+      ? quote
+      : undefined;
+  };
+  const base = runnerSubtypeQuotes && subtypeQuote(runnerSubtypeQuotes.base);
+  const alternate =
+    runnerSubtypeQuotes && subtypeQuote(runnerSubtypeQuotes.alternate);
   const sanitizedEffectivePostRezRunQuote =
     includeEffectivePostRezRunQuote && effectivePostRezRunQuote
       ? sanitizeVisibleCorpIcePostRezRunQuote(effectivePostRezRunQuote)
@@ -672,6 +695,14 @@ export function sanitizeVisibleCardWithOptions(
       : {}),
     ...(options.allowRunnerKnownIceRezQuotes === true
       ? { runnerKnownIceRezQuotes: true as const }
+      : {}),
+    ...(base || alternate
+      ? {
+          runnerSubtypeRezQuotes: {
+            ...(base ? { base } : {}),
+            ...(alternate ? { alternate } : {}),
+          },
+        }
       : {}),
     ...(sanitizedPostRezActionQuotes.length > 0
       ? { effectivePostRezActionRunQuotes: sanitizedPostRezActionQuotes }
