@@ -1,3 +1,4 @@
+import { runnerTagAvoidanceRemaining } from "../damage/runner-tag-avoidance";
 import type {
   GameState,
   LegalAction,
@@ -63,7 +64,7 @@ export function projectTraceEffects(
   const effect = input.subroutine.traceSuccessEffect!;
   if (effect.type !== "add_tag" && effect.type !== "add_tags_and_lose_credits")
     return;
-  if (successful && (state.runnerTagAvoidanceCredits ?? 0) > 0) return;
+  if (successful && runnerTagAvoidanceRemaining(state) > 0) return;
   const tags = successful
     ? (effect.type === "add_tag" ? effect.amount : effect.tagAmount) +
       additionalTags

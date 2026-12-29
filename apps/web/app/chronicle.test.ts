@@ -232,7 +232,7 @@ describe("formatChronicleEvent", () => {
       "runner",
     );
 
-    expect(item.title).toBe("Korp verliert durch Zeitablauf.");
+    expect(item.title).toBe(delayedInstallTranslate("event.timeExpired", { subject: delayedInstallTranslate("actor.corp") }));
     expect(item.category).toBe("danger");
     expect(item.importance).toBe("critical");
     expect(item.chips).toContain("Spielerzeit");
@@ -450,7 +450,7 @@ describe("formatChronicleEvent", () => {
       },
     );
 
-    expect(item.title).toBe("Die Korp hat eine verdeckte Karte installiert.");
+    expect(item.title).toBe(delayedInstallTranslate("event.corpConcealedInstalled", { subject: delayedInstallTranslate("actor.corp") }));
     expect(item.category).toBe("hidden");
     expect(item.visibility).toBe("redacted");
     expect(JSON.stringify(item)).not.toContain("Simple Agenda");
@@ -2883,41 +2883,38 @@ describe("formatChronicleEvent", () => {
   });
 
   it("describes Edited Shipping Manifests access replacement without hidden card identities", () => {
-    const item = formatChronicleEvent(
-      makeEvent("play_event", {
-        actor: "runner",
-        title: "Edited Shipping Manifests",
-        cardDefinitionId: 296,
-        accessReplacement: "corp_lose_credits_runner_tag_corp_draw",
-        creditLoss: 1,
-        corpCreditsAfter: 7,
-        tagsAdded: 1,
-        runnerTagsAfter: 1,
-        gainedCredits: 10,
-        runnerCreditsAfter: 20,
-        hiddenZoneBarrier: true,
-      }),
-      "runner",
-    );
-
-    expect(item.title).toBe(
-      "Du hast Edited Shipping Manifests gespielt: Korp verliert 1 Credit, Runner erhält 1 Tag, Runner erhält 10 Credits.",
-    );
-    expect(item.description).toBe(
-      "Der erfolgreiche Run wurde ohne Zugriff auf verdeckte Korp-Karten ersetzt.",
-    );
-    expect(item.category).toBe("danger");
+    // Controlled public completion receipt matching the existing native
+    // producer (run-access-transition), not the legacy synthetic alias.
+    const event = makeEvent("continue_run", {
+      actor: "runner",
+      sourceTitle: "Edited Shipping Manifests",
+      sourceDefinitionId: 296,
+      serverId: "hq",
+      accessReplacement: "corp_lose_credits",
+      runSuccessful: true,
+      accessSkipped: true,
+      creditLoss: 1,
+      corpCreditsAfter: 7,
+      tagsAdded: 1,
+      runnerTagsAfter: 1,
+      gainedCredits: 10,
+      runnerCreditsAfter: 20,
+      hiddenZoneBarrier: true,
+    });
+    const item = formatChronicleEvent(event, "runner");
+    const effects = formatChronicleEffectItems(event, "runner");
+    const t = delayedInstallTranslate;
+    const source = "Edited Shipping Manifests";
+    expect(item.title).toContain(t("details.weatherPipe", { subject: t("actor.you"), source, server: t("server.hq"), amount: 1 }));
+    expect(item.title).toContain(t("effect.creditsGained", { subject: t("actor.you"), source, amount: 10 }));
+    expect(effects.filter(effect => effect.title === t("effect.tagGainTitleYou", { subject: t("actor.you"), amount: 1 }))).toHaveLength(1);
+    expect(item.description).toBe(t("details.accessReplaced"));
+    expect(item.category).toBe("economy");
     expect(item.importance).toBe("important");
     expect(item.visibility).toBe("public");
-    expect(item.chips).toEqual(
-      expect.arrayContaining([
-        "Access ersetzt",
-        "Korp -1",
-        "+1 Tag",
-        "Runner +10",
-      ]),
-    );
-    expect(JSON.stringify(item)).not.toContain("cardInstances");
+    expect(item.cardDefinitionId).toBe(296);
+    expect(item.chips).toEqual(expect.arrayContaining([t("details.accessReplacedChip"), "Korp -1", "Runner +10"]));
+    expect(JSON.stringify([item, ...effects])).not.toContain("cardInstances");
     expect(JSON.stringify(item)).not.toContain('"hq"');
     expect(JSON.stringify(item)).not.toContain('"rd"');
   });
@@ -2945,20 +2942,19 @@ describe("formatChronicleEvent", () => {
     );
 
     for (const item of [immediate, delayed]) {
-      expect(item.title).toBe(
-        "Du hast mit Weather-to-Finance Pipe einen erfolgreichen HQ-Run abgeschlossen: Korp verliert 4 Credits, kein Karten-Access auf HQ.",
-      );
-      expect(item.description).toBe(
-        "Der erfolgreiche Run ersetzt den normalen Zugriff auf HQ; es werden keine verdeckten Karten aufgedeckt.",
-      );
+      expect(item.title).toBe(delayedInstallTranslate("details.weatherPipe", {
+        subject: delayedInstallTranslate("actor.you"), source: "Weather-to-Finance Pipe", server: "HQ", amount: 4,
+      }));
+      expect(item.title.toLowerCase()).toContain(delayedInstallTranslate("details.accessReplacedChip").toLowerCase());
+      expect(item.description).toBe(delayedInstallTranslate("details.accessReplaced"));
       expect(item.category).toBe("economy");
       expect(item.importance).toBe("important");
       expect(item.chips).toEqual(
         expect.arrayContaining([
           "Weather-to-Finance Pipe",
-          "Erfolgreicher HQ-Run",
+          delayedInstallTranslate("category.run"),
           "Korp -4",
-          "Kein HQ-Access",
+          delayedInstallTranslate("details.accessReplacedChip"),
         ]),
       );
       expect(JSON.stringify(item)).not.toContain("cardInstances");
@@ -2986,10 +2982,13 @@ describe("formatChronicleEvent", () => {
       "runner",
     );
 
-    expect(unresolved.title).not.toContain("erfolgreichen HQ-Run");
-    expect(failed.title).not.toContain("erfolgreichen HQ-Run");
-    expect(unresolved.chips).not.toContain("Kein HQ-Access");
-    expect(failed.chips).not.toContain("Kein HQ-Access");
+    const t = delayedInstallTranslate;
+    const outcome = t("details.weatherPipe", { subject: t("actor.you"), source: "Weather-to-Finance Pipe", server: t("server.hq"), amount: 4 });
+    for (const item of [unresolved, failed]) {
+      expect(item.title).not.toBe(outcome);
+      expect(item.title).not.toContain(t("details.accessReplacedChip").toLowerCase());
+      expect(item.chips).not.toContain(t("details.accessReplacedChip"));
+    }
   });
 
   it("describes Record Reconstructor Archives replacement on immediate and protected runs", () => {
@@ -3247,54 +3246,23 @@ describe("formatChronicleEvent", () => {
   });
 
   it("shows Vacuum Link die rolls and their run-rewind meaning", () => {
-    const rewound = formatChronicleEvent(
-      makeEvent("continue_run", {
-        actor: "runner",
-        serverLabel: "HQ",
-        rezzedIceRewindDieRoll: 3,
-        rezzedIceRewindApplied: true,
-        rezzedIceRewindRezzedIceBack: 3,
-        rezzedIceRewindTargetIceIndex: 1,
-      }),
-      "runner",
-    );
-    const noRewind = formatChronicleEvent(
-      makeEvent("continue_run", {
-        actor: "runner",
-        serverLabel: "HQ",
-        rezzedIceRewindDieRoll: 5,
-        rezzedIceRewindApplied: false,
-      }),
-      "corp",
-    );
-
-    expect(rewound.title).toBe(
-      "Du hast Vacuum Link ausgelöst und eine 3 gewürfelt: 3 gerezzte ICE zurück, sonst zum ersten ICE; Runner darf den Run abbrechen.",
-    );
-    expect(rewound.description).toBe(
-      "Wurf 3: Runner wird um 3 gerezzte ICE zurückgesetzt oder darf den Run abbrechen; wenn nicht so viele ICE vorhanden sind, geht es zum ersten ICE. Ziel ist ICE 2.",
-    );
-    expect(rewound.cardDefinitionId).toBe(487);
-    expect(rewound.cardTitle).toBe("Vacuum Link");
-    expect(rewound.chips).toEqual(
-      expect.arrayContaining([
-        "Vacuum Link",
-        "Wurf 3",
-        "Run zurückgesetzt",
-        "3 ICE zurück",
-        "Ziel ICE 2",
-      ]),
-    );
-    expect(noRewind.title).toBe(
-      "Der Runner hat Vacuum Link ausgelöst und eine 5 gewürfelt: kein Zurücksetzen.",
-    );
-    expect(noRewind.description).toBe(
-      "Wurf 5: Kein Zurücksetzen; der Run läuft weiter.",
-    );
-    expect(noRewind.chips).toEqual(
-      expect.arrayContaining(["Vacuum Link", "Wurf 5", "Weiter"]),
-    );
-    expect(JSON.stringify(rewound)).not.toContain("cardInstances");
+    // Synthetic public events: opening and miss are distinct native receipt stages.
+    const binding = { runId: 1, serverId: "hq", sourceDefinitionId: 487,
+      sourcePosition: { kind: "installed", iceIndex: 0 } } as const;
+    const opening = formatChronicleEvent(makeEvent("continue_run", {
+      actor: "runner", rezzedIceRewind: { ...binding, stage: "choice_opened", die: 3,
+        choiceId: "card_implementation.vacuum_link_rewind:1:5", choiceStateVersion: 5,
+        target: { kind: "installed", iceIndex: 1 } },
+    }), "runner");
+    const noRewind = formatChronicleEvent(makeEvent("continue_run", {
+      actor: "runner", rezzedIceRewind: { ...binding, stage: "miss", die: 5 },
+    }), "corp");
+    expect(opening.title).toContain("Wurf 3; Entscheidung offen");
+    expect(opening.title).toContain("ICE 2");
+    expect(opening.cardDefinitionId).toBe(487);
+    expect(opening.cardTitle).toBe("Vacuum Link");
+    expect(noRewind.title).toContain("Wurf 5; keine Rückversetzung");
+    expect(JSON.stringify(opening)).not.toContain("cardInstances");
   });
 
   it("shows Wall of Ice subroutine damage and end-the-run as separate chronicle steps", () => {
@@ -4018,7 +3986,7 @@ describe("formatChronicleEvent", () => {
       }),
       "runner",
     )[0]!;
-    const pattel = formatChronicleEvent(
+    const pattel = () => formatChronicleEvent(
       makeEvent("resolve_choice", {
         actor: "runner",
         abilityId: "broken_ice_virus_counter",
@@ -4048,10 +4016,7 @@ describe("formatChronicleEvent", () => {
       cardDefinitionId: 225, category: "card", visibility: "public",
       chips: ["Korp", "Cockroach", "+1 Cockroach-Counter"],
     });
-    expect(pattel).toMatchObject({
-      title: "Du: Virus-Counter auf gebrochenem ICE (erstes Ziel Wall of Static) · 1 hinzugefügt, jetzt insgesamt 2.",
-      cardDefinitionId: 491, cardTitle: "Wall of Static", category: "run", hasProjectedOutcome: true,
-    });
+    expect(pattel).toThrow(/^chronicle_fort_virus_counter_receipt_missing$/);
     expect(pox).toMatchObject({
       title: "Pox: 1 Pox-Counter auf F&E hinzugefügt; dort insgesamt 3.",
       cardDefinitionId: 261, category: "run", visibility: "public",

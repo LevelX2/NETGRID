@@ -6,19 +6,21 @@ import { fixture as blueprint } from "../../../tests/maintenance-window/made-to-
 import { fixture as supplies } from "../../../tests/maintenance-window/neutral-operations/fixture";
 import { scoredIceReserveFixture, scoreReserve, nextReserveTurn } from "../../../packages/engine/src/test-fixtures/scored-ice-reserve-fixture";
 import { markerAccess } from "../../../tests/fixtures/access-payment";
-import { deriveEventPresentation, deriveOpponentActionCues } from "./action-cues";
-import { resourceEffectSounds } from "../features/actions/local-action-sounds";
-import { createGameAfterSetup, getPlayerView, hashState, replayEvents } from "@netgrid/engine";
+import { actionCueWindow, cueOwnsAction, deriveEventPresentation, deriveOpponentActionCues } from "./action-cues";
+import { confirmedEventSounds, resourceEffectSounds } from "../features/actions/local-action-sounds";
+import { applyAction, createGameAfterSetup, getLegalActions, getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { DEMO_DECKS } from "@netgrid/shared";
 import {
   MECHANIC_SMOKE_DECKS, MECHANIC_SMOKE_GAMES, putCorpIceCopyOnServer,
   ONR_V1_RUNNER_DECK, ONR_V1_9_20_GLOBAL_MODIFIER_CORP_DECK, moveRunnerCardToGrip,
   scoreCorpAgendaForTest, setCardCounterForTest, sourceDefinition,
-  apply, applyChoice, applyChoices, installRunnerProgramForTest, moveRunnerCardCopyToGrip, putCorpIceOnServer, putCorpRootInRemote,
-  toRunnerTurn, toRunnerTurnFromCorpMain, v193CardReleaseGame,
+  apply, applyChoice, applyChoices, removeEverywhere, installRunnerProgramForTest, moveRunnerCardCopyToGrip, putCorpIceOnServer, putCorpRootInRemote,
+  toRunnerTurn, toRunnerTurnFromCorpMain, v193CardReleaseGame, encounterIce,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { addCorpCardToHqForTest, addRezzedCorpRootForTest, passRootRezWindowBeforeAccessIfOpen } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
+import { hiddenTwin, playerOutput } from "../../../packages/engine/src/test-fixtures/hidden-information-twin";
+import { moveCard } from "../../../packages/engine/src/game/state/move-card";
 import { projectEngineEventToPublicEvent } from "../../server/src/event-projection";
 import { spectatorEvent } from "../../server/src/spectator-view";
 import { publicChronicleCardDefinitionIds } from "../features/chronicle/chronicle-public-card-ids";
@@ -91,7 +93,7 @@ function render(id: number, locale: Locale, override?: Record<string, unknown>) 
   return items;
 }
 
-function runWithRig(ids: number[]) {
+function runWithRig(ids: number[], extraEvents: number[] = []) {
   const initial = createGameAfterSetup({
     seed: "supplement-1",
     corpDeck: {
@@ -101,7 +103,7 @@ function runWithRig(ids: number[]) {
     },
     runnerDeck: {
       ...DEMO_DECKS.demo_runner_001,
-      cards: [...DEMO_DECKS.demo_runner_001.cards, ...[145, 214, 306, 374, 383, 1279, ...[373, 1054].filter(id => ids.includes(id))].map(id => ({ id, quantity: 2 }))],
+      cards: [...DEMO_DECKS.demo_runner_001.cards, ...[145, 214, 306, 374, 383, 1279, ...[373, 1054].filter(id => ids.includes(id)), ...extraEvents].map(id => ({ id, quantity: 2 }))],
     },
   });
   const corp = apply(initial, "corp", a => a.type === "mandatory_draw");
@@ -213,15 +215,301 @@ it("places the run roll before the immediate bypass of an already rezzed ICE", (
   }
 });
 
-function endWithReporters(copies: number, tag: boolean, protection: number[] = []) {
+function puzzleTurn(copies: number, reward = false) {
+  const initial = createGameAfterSetup({
+    seed: "delayed-corp-trash",
+    corpDeck: { ...DEMO_DECKS.demo_corp_001, cards: [
+      ...DEMO_DECKS.demo_corp_001.cards.filter(c => ![17, 1312].includes(c.id)), { id: 17, quantity: 2 }, { id: 1312, quantity: 1 },
+    ] },
+    runnerDeck: { ...DEMO_DECKS.demo_runner_001, cards: [
+      ...DEMO_DECKS.demo_runner_001.cards.filter(c => ![374, 383, 732].includes(c.id)),
+      ...[374, 383, 732].map(id => ({ id, quantity: 1 })),
+    ] },
+  });
+  const corp = apply(initial, "corp", a => a.type === "mandatory_draw");
+  corp.corp.credits = 40;
+  // Place both copies on distinct actual forts, then use native runs/rez.
+  const first = putCorpIceOnServer(corp, "hq", 17);
+  const second = Object.values(corp.cardInstances).find(c => c.definitionId === 17 && c.instanceId !== first)!.instanceId;
+  removeEverywhere(corp, second);
+  corp.corp.servers.find(s => s.id === "rd")!.ice.push(second);
+  Object.assign(corp.cardInstances[second]!, { zone: { side: "corp", zone: "serverIce", serverId: "rd" }, faceup: false, rezzed: false });
+  let start = toRunnerTurnFromCorpMain(corp);
+  start.runner.credits = 40;
+  start.runner.clicks = 12;
+  for (const id of reward ? [374, 383, 732] : [374]) {
+    const source = moveRunnerCardCopyToGrip(start, id);
+    start = apply(start, "runner", a => a.type === "install_card" && a.source === source);
+  }
+  if (reward) start = apply(start, "runner", a => a.payload?.runnerUtilityAbility === "optional_extra_action_with_delayed_damage");
+  const before = structuredClone(start);
+  const ids = [first, second].slice(0, copies);
+  for (const fort of (["hq", "rd"] as const).slice(0, copies)) {
+    start = encounterIce(start, fort, 17);
+    expect(start.run?.encounteredIceId).toBe(fort === "hq" ? first : second);
+    start = apply(start, "runner", a => a.type === "continue_run");
+    expect(start.run).toBeUndefined();
+  }
+  expect(start.runnerTurnFlags?.delayedCorpInstalledCardTrashAtTurnEndIds ?? []).toEqual([...ids].sort());
+  return { before, scheduled: start, ids, first, second };
+}
+
+function assertDelayedTrashPanel(finished: ReturnType<typeof puzzleTurn>["scheduled"], expected: number[]) {
+  const cards = listPublicCardViews();
+  const restoredState = JSON.parse(JSON.stringify(finished)) as typeof finished;
+  expect(hashState(restoredState)).toBe(hashState(finished));
+  for (const side of ["corp", "runner", "observer"] as const) {
+    const read = (state: typeof finished) => side === "observer"
+      ? spectatorEvent(projectEngineEventToPublicEvent(state.eventLog.at(-1)!))
+      : getPlayerView(state, side).publicEvents.at(-1)!;
+    const event = read(finished);
+    expect(read(restoredState)).toEqual(event);
+    const receipts = event.publicPayload.resolvedEffects?.filter(e => e.reason === "delayed_corp_installed_trash_at_turn_end") ?? [];
+    expect(receipts.map(e => e.cardDefinitionId).sort((a,b) => a! - b!)).toEqual([...expected].sort((a,b) => a-b));
+    const restored = JSON.parse(JSON.stringify(event)) as PublicGameEvent;
+    for (const locale of ["de", "en", "fr"] as const) {
+      const ui = presentation(cards, locale, side);
+      const items = formatChronicleEffectItems(restored, side, ui.cardPresentationsById, ui.translate, { eventItemSuppressed: true });
+      const ids = receipts.map(e => `${event.eventId}:effect:${e.effectId}`);
+      expect(items.filter(i => ids.includes(i.id)).map(i => i.id)).toEqual(ids);
+      const payout = event.publicPayload.resolvedEffects?.find(e => e.reason === "field_reporter_end_turn_payout");
+      if (payout) {
+        const payoutIndex = items.findIndex(i => i.id === `${event.eventId}:effect:${payout.effectId}`);
+        expect(payoutIndex).toBeGreaterThanOrEqual(0);
+        expect(payoutIndex).toBeLessThan(items.findIndex(i => i.id === ids[0]));
+      }
+      for (const receipt of receipts) {
+        const def = receipt.cardDefinitionId!;
+        const card = ui.cardPresentationsById[def]!.title;
+        const title = ui.translate("effect.cardTrashedAtTurnEnd", {card});
+        expect(items.filter(i => i.id === `${event.eventId}:effect:${receipt.effectId}`)).toMatchObject([{ title, cardTitle: card, cardDefinitionId: def, actor: "corp", category: "card", icon: "discard", importance: "important", visibility: "public" }]);
+        const count = expected.filter(d => d === def).length;
+        expect(items.filter(i => i.title === title)).toHaveLength(count);
+        for (const mode of ["simple", "medium", "full"] as const)
+          expect(ui.render([restored], mode).split(title), `${side}/${locale}/${mode}`).toHaveLength(count + 1);
+      }
+    }
+  }
+}
+
+it.each([1, 2])("publishes each native delayed Corp trash when the Runner turn actually ends (%i)", copies => {
+  const { before, scheduled, ids } = puzzleTurn(copies);
+  const announced = scheduled.eventLog.at(-1)!;
+  expect(announced.publicPayload.resolvedEffects?.some(e => e.subroutineType === "end_the_run_and_trash_source_at_end_of_turn")).toBe(true);
+  expect(announced.publicPayload.resolvedEffects?.some(e => e.kind === "trash_card")).toBe(false);
+  for (const side of ["corp", "runner", "observer"] as const) {
+    const event = side === "observer" ? spectatorEvent(projectEngineEventToPublicEvent(announced))
+      : getPlayerView(scheduled, side).publicEvents.at(-1)!;
+    for (const locale of ["de", "en", "fr"] as const) {
+      const ui = presentation(listPublicCardViews(), locale, side);
+      const source = ui.cardPresentationsById[17]!.title;
+      for (const mode of ["simple", "medium", "full"] as const) {
+        const panel = ui.render([event], mode);
+        expect(panel).toContain(ui.translate("effect.sourceTrashScheduledAtTurnEnd", { source }));
+        expect(panel).not.toContain(ui.translate("effect.cardTrashedAtTurnEnd", { card: source }));
+      }
+    }
+  }
+  for (const id of ids) expect(scheduled.corp.archives).not.toContain(id);
+  const finished = apply(scheduled, "runner", a => a.type === "end_turn");
+  expect(finished.activeSide).toBe("corp");
+  for (const id of ids) {
+    expect(finished.corp.archives).toContain(id);
+    expect(finished.cardInstances[id]).toMatchObject({ zone: { side: "corp", zone: "archives" }, faceup: true });
+  }
+  const replay = replayEvents(before, finished.eventLog.slice(before.eventLog.length));
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(finished));
+  for (const side of ["corp", "runner", "observer"] as const) {
+    const event = side === "observer"
+      ? spectatorEvent(projectEngineEventToPublicEvent(finished.eventLog.at(-1)!))
+      : getPlayerView(finished, side).publicEvents.at(-1)!;
+    const effects = event.publicPayload.resolvedEffects ?? [];
+    const results = effects.filter(e => e.kind === "trash_card" && e.reason === "delayed_corp_installed_trash_at_turn_end");
+    expect(results).toHaveLength(copies);
+    expect(new Set(results.map(e => e.effectId)).size).toBe(copies);
+    expect(results).toEqual([...ids].sort().map(() => expect.objectContaining({ side: "corp", amount: 1, visibility: "public", cardDefinitionId: 17 })));
+    const payout = effects.find(e => e.reason === "field_reporter_end_turn_payout");
+    expect(payout).toMatchObject({kind: "gain_credits", amount: copies});
+    expect(effects.indexOf(payout!)).toBeLessThan(effects.indexOf(results[0]!));
+    for (const id of ids) expect(JSON.stringify(results)).not.toContain(id);
+  }
+  assertDelayedTrashPanel(finished, ids.map(() => 17));
+});
+
+it("completes delayed Corp trash in the real first-damage reward continuation", () => {
+  const { before, scheduled, ids } = puzzleTurn(1, true);
+  const opened = apply(scheduled, "runner", a => a.type === "end_turn");
+  expect(opened.pendingChoice?.presentationKey).toBe("first_damage_draw");
+  expect(opened.corp.archives).not.toContain(ids[0]);
+  expect(opened.eventLog.at(-1)!.publicPayload.resolvedEffects?.some(e => e.reason === "delayed_corp_installed_trash_at_turn_end")).toBeFalsy();
+  expect(opened.eventLog.at(-1)!.publicPayload.resolvedEffects?.some(e => e.kind === "damage" && e.reason === "end_of_turn")).toBe(true);
+  const restored = JSON.parse(JSON.stringify(opened)) as typeof opened;
+  for (const option of ["decline", "draw"]) {
+    const finished = applyChoice(restored, "runner", option);
+    expect(finished.activeSide).toBe("corp");
+    expect(finished.corp.archives).toContain(ids[0]);
+    expect(finished.eventLog.at(-1)!.publicPayload.actionType).toBe("resolve_choice");
+    expect(finished.eventLog.at(-1)!.publicPayload.resolvedEffects?.filter(e => e.reason === "delayed_corp_installed_trash_at_turn_end")).toMatchObject([{ kind: "trash_card", cardDefinitionId: 17, amount: 1 }]);
+    const replay = replayEvents(before, finished.eventLog.slice(before.eventLog.length));
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(finished));
+    expect(replay.state.eventLog.at(-1)?.publicPayload).toEqual(finished.eventLog.at(-1)?.publicPayload);
+    assertDelayedTrashPanel(finished, [17]);
+  }
+});
+
+it("reports only actual scheduled Corp departures, not duplicate, gone or empty markers", () => {
+  for (const scenario of ["duplicate", "gone", "empty"] as const) {
+    const { scheduled, ids } = puzzleTurn(scenario === "empty" ? 0 : 1);
+    if (scenario === "duplicate") scheduled.runnerTurnFlags!.delayedCorpInstalledCardTrashAtTurnEndIds = [ids[0]!, ids[0]!];
+    if (scenario === "gone") {
+      moveCard(scheduled, ids[0]!, { side: "corp", zone: "archives" }, { faceup: true, rezzed: true });
+    }
+    const start = structuredClone(scheduled);
+    const finished = apply(start, "runner", a => a.type === "end_turn");
+    const effects = finished.eventLog.at(-1)!.publicPayload.resolvedEffects ?? [];
+    expect(effects.filter(e => e.reason === "delayed_corp_installed_trash_at_turn_end")).toHaveLength(scenario === "duplicate" ? 1 : 0);
+    expect(finished.corp.archives.length - start.corp.archives.length).toBe(scenario === "duplicate" ? 1 : 0);
+    expect(finished.runnerTurnFlags?.delayedCorpInstalledCardTrashAtTurnEndIds).toBeUndefined();
+    const replay = replayEvents(start, finished.eventLog.slice(start.eventLog.length));
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(finished));
+  }
+});
+
+it("binds copied Puzzle subroutine trash to the actual House of Mirrors installation", () => {
+  const { scheduled, first } = puzzleTurn(1);
+  // Controlled starting placement, actual copy choice and subsequent run/turn transitions.
+  const mirrors = putCorpIceOnServer(scheduled, "archives", 1312);
+  const before = structuredClone(scheduled);
+  let state = encounterIce(scheduled, "archives", 1312);
+  const copy = state.pendingChoice!.options.find(o => o.metadata?.targetCardInstanceId === first)!;
+  expect(copy.metadata?.creditCost).toBe(1);
+  state = applyChoice(state, "corp", copy.id);
+  expect(state.run?.encounterIceProfileCopy?.sourceIceId).toBe(mirrors);
+  state = apply(state, "runner", a => a.type === "continue_run");
+  expect(state.run).toBeUndefined();
+  expect(state.runnerTurnFlags?.delayedCorpInstalledCardTrashAtTurnEndIds).toEqual([first, mirrors].sort());
+  const finished = apply(state, "runner", a => a.type === "end_turn");
+  expect(finished.corp.archives).toEqual(expect.arrayContaining([first, mirrors]));
+  expect(finished.eventLog.at(-1)!.publicPayload.resolvedEffects?.filter(e => e.reason === "delayed_corp_installed_trash_at_turn_end").map(e => e.cardDefinitionId)).toEqual([first, mirrors].sort().map(id => finished.cardInstances[id]!.definitionId));
+  const replay = replayEvents(before, finished.eventLog.slice(before.eventLog.length));
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(finished));
+  assertDelayedTrashPanel(finished, [17, 1312]);
+});
+
+it("keeps controlled concealed scheduled source twins equal until the actual Archives reveal", () => {
+  const { scheduled, first } = puzzleTurn(0);
+  // Controlled private precondition. No public run or source identity is forged.
+  scheduled.runnerTurnFlags!.delayedCorpInstalledCardTrashAtTurnEndIds = [first];
+  const other = Object.values(scheduled.cardInstances).find(c => c.definitionId === 1312)!.instanceId;
+  const twin = hiddenTwin(scheduled, first, other);
+  expect(playerOutput(scheduled, "runner")).toEqual(playerOutput(twin, "runner"));
+  for (const [start, id, def] of [[scheduled, first, 17], [twin, other, 1312]] as const) {
+    const finished = apply(start, "runner", a => a.type === "end_turn");
+    expect(finished.cardInstances[id]).toMatchObject({ faceup: true, zone: { side: "corp", zone: "archives" } });
+    for (const event of [getPlayerView(finished, "runner").publicEvents.at(-1)!, getPlayerView(finished, "corp").publicEvents.at(-1)!, spectatorEvent(projectEngineEventToPublicEvent(finished.eventLog.at(-1)!) )]) {
+      const receipts = event.publicPayload.resolvedEffects?.filter(e => e.reason === "delayed_corp_installed_trash_at_turn_end");
+      expect(receipts).toMatchObject([{ cardDefinitionId: def, amount: 1, visibility: "public" }]);
+      expect(JSON.stringify(receipts)).not.toContain(id);
+    }
+    const replay = replayEvents(start, finished.eventLog.slice(start.eventLog.length));
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(finished));
+  }
+});
+
+it("keeps independent actual Archive Service payout separate from the delayed rule trash", () => {
+  const { scheduled, first, second } = puzzleTurn(1);
+  // Controlled real marker and ICE counter; the native next-turn owner trashes
+  // the other physical card and actually pays Service, not the rule's Puzzle.
+  scheduled.archiveService = { sourceDefinitionId: 1056, markers: 1, rule: {
+    counterAmount: 1, runnerTagAmount: 1, runnerCreditsPerCorpTrash: 1,
+    corpRemovalClicks: 1, corpRemovalCredits: 1,
+  } };
+  setCardCounterForTest(scheduled, second, "kludge", 1);
+  const before = structuredClone(scheduled);
+  const finished = apply(scheduled, "runner", a => a.type === "end_turn");
+  expect(finished.corp.archives).toEqual(expect.arrayContaining([first, second]));
+  expect(finished.archiveService?.latestCompletedTrash?.cardIds).toEqual([second]);
+  expect(finished.runner.credits - before.runner.credits).toBe(2); // reporter +1, Service +1
+  const replay = replayEvents(before, finished.eventLog.slice(before.eventLog.length));
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(finished));
+  for (const side of ["corp", "runner", "observer"] as const) {
+    const event = side === "observer"
+      ? spectatorEvent(projectEngineEventToPublicEvent(finished.eventLog.at(-1)!))
+      : getPlayerView(finished, side).publicEvents.at(-1)!;
+    expect(event.publicPayload).toMatchObject({ archiveServiceTrashCount: 1, archiveServiceRunnerCredits: 1, archiveServiceTrashedDefinitionIds: "17" });
+    expect(event.publicPayload.resolvedEffects?.filter(e => e.reason === "delayed_corp_installed_trash_at_turn_end")).toMatchObject([{ cardDefinitionId: 17, amount: 1 }]);
+    for (const locale of ["de", "en", "fr"] as const) {
+      const ui = presentation(listPublicCardViews(), locale, side);
+      const card = ui.cardPresentationsById[17]!.title;
+      const service = ui.translate("details.archiveServiceTrash", { title: ui.cardPresentationsById[1056]!.title, cards: card, credits: 1 });
+      const delayed = ui.translate("effect.cardTrashedAtTurnEnd", { card });
+      expect(ui.show(event).title).toContain(service);
+      for (const mode of ["simple", "medium", "full"] as const) {
+        const panel = ui.render([event], mode);
+        expect(panel.split(service)).toHaveLength(2);
+        expect(panel.split(delayed)).toHaveLength(2);
+      }
+    }
+  }
+});
+
+it("diagnoses malformed native-derived delayed Corp trash and never trusts flat CSV", () => {
+  const { scheduled } = puzzleTurn(1);
+  const finished = apply(scheduled, "runner", a => a.type === "end_turn");
+  const native = getPlayerView(finished, "runner").publicEvents.at(-1)!;
+  const ui = presentation(listPublicCardViews(), "en", "runner");
+  const show = (event: PublicGameEvent) => formatChronicleEffectItems(event, "runner", ui.cardPresentationsById, ui.translate, { eventItemSuppressed: true });
+  const flat = structuredClone(native);
+  flat.publicPayload.corpInstalledCardsTrashedAtTurnEnd = 1;
+  flat.publicPayload.corpInstalledCardTrashAtTurnEndDefinitionIds = "17";
+  expect(show(flat)).toEqual(show(native));
+  flat.publicPayload.resolvedEffects = flat.publicPayload.resolvedEffects!.filter(e => e.reason !== "delayed_corp_installed_trash_at_turn_end");
+  expect(() => show(flat)).toThrow("chronicle_delayed_corp_trash_unbound");
+  for (const replacement of [
+    { effectId: undefined }, { effectId: -1 }, { kind: "gain_credits" },
+    { amount: 0 }, { amount: 2 }, { side: "runner" }, { atTurnStart: true },
+    { cardDefinitionId: undefined }, { cardDefinitionId: 999999999, cardTitle: "Puzzle" },
+    { redactedKind: "installed_card" }, { sourceCardInstanceId: "private-source" },
+    { targetCardInstanceId: "private-target" }, { visibility: "private_to_side" },
+  ]) {
+    const event = structuredClone(native);
+    Object.assign(event.publicPayload.resolvedEffects!.find(e => e.reason === "delayed_corp_installed_trash_at_turn_end")!, replacement);
+    expect(() => show(event), JSON.stringify(replacement)).toThrow("chronicle_delayed_corp_trash_unbound");
+  }
+  const duplicate = structuredClone(native);
+  const receipt = duplicate.publicPayload.resolvedEffects!.find(e => e.reason === "delayed_corp_installed_trash_at_turn_end")!;
+  duplicate.publicPayload.resolvedEffects!.push(structuredClone(receipt));
+  expect(() => show(duplicate)).toThrow("chronicle_delayed_corp_trash_unbound");
+});
+
+function endWithReporters(copies: number, tag: boolean, protection: number[] = [], grants = 0) {
   const rig = copies === 1 ? [374, 214] : [374, 383, 214, 374];
   rig.push(...protection);
-  let start = runWithRig(rig);
+  let start = runWithRig(rig, grants ? [328] : []);
   if (tag) {
     const asset = putCorpRootInRemote(start, 545);
     Object.assign(start.cardInstances[asset]!, { faceup: true, rezzed: true });
     start.runner.tags = 1;
     start.runnerTurnFlags!.runnerReceivedTagThisTurn = true;
+  }
+  const grantIds = Object.values(start.cardInstances).filter(c => c.definitionId === 328).slice(0, grants).map(c => c.instanceId);
+  for (const id of grantIds) {
+    removeEverywhere(start, id);
+    start.runner.grip.push(id);
+    Object.assign(start.cardInstances[id]!, {zone:{side:"runner",zone:"grip"},faceup:true});
+  }
+  start.runner.clicks += grants;
+  const grantStart = structuredClone(start);
+  const grantStates: (typeof start)[] = [];
+  for (const id of grantIds) {
+    start = apply(start, "runner", a => a.type === "play_event" && a.source === id);
+    grantStates.push(structuredClone(start));
   }
   if (copies === 2)
     start = apply(start, "runner", a => a.payload?.runnerUtilityAbility === "optional_extra_action_with_delayed_damage");
@@ -232,7 +520,7 @@ function endWithReporters(copies: number, tag: boolean, protection: number[] = [
   const rez = apply(approach, "corp", a => a.type === "rez_ice");
   const ended = apply(rez, "runner", a => a.type === "continue_run");
   const after = apply(ended, "runner", a => a.type === "end_turn");
-  return { start, run, passed, ended, after };
+  return { start, run, passed, ended, after, grantStart, grantStates, grantIds };
 }
 
 it("separates the end-turn tag cause from the simultaneous ICE payout and its prevention", () => {
@@ -279,16 +567,17 @@ it("separates the end-turn tag cause from the simultaneous ICE payout and its pr
       const avoided = view.render([protectedEvent], "full");
       expect(avoided).toContain(name(545));
       expect(avoided.split(t("details.sourceTrashed", { source: name(373) }))).toHaveLength(2);
+      if(side!=="observer") for(const [state,event] of [[offered,window],[pass,declined],[use,protectedEvent]] as const) checkEndTurnTagCues(state,event,view,side);
     }
   }
 });
 
-function twoEndTurnSources(protection: number[], credits: number) {
-  const { ended } = endWithReporters(1, true, protection);
+function twoEndTurnSources(protection: number[], credits: number, grants = 0) {
+  const { ended, grantStart, grantStates, grantIds } = endWithReporters(1, true, protection, grants);
   addRezzedCorpRootForTest(ended, 545, "r2", "second");
   ended.corp.credits = credits;
   const offered = apply(ended, "runner", a => a.type === "end_turn");
-  return { ended, offered };
+  return { ended, offered, grantStart, grantStates, grantIds };
 }
 
 function checkPublicSequence(
@@ -1361,6 +1650,10 @@ it.each(["access_card", "steal_agenda"])("keeps %s before the broken ICE marker 
       ]) {
         const combined = { ...plain, publicPayload: { ...plain.publicPayload, ...step } };
         const before = view.show(plain);
+        if (step.abilityId === "broken_ice_virus_counter") {
+          expect(() => view.show(combined)).toThrow(/^chronicle_fort_virus_counter_receipt_missing$/);
+          continue;
+        }
         const after = view.show(combined);
         expect(after.title.startsWith(before.title + " ")).toBe(true);
         expect(after.title).toContain(step.targetCardDefinitionId ? testCardTitle(491, lang) : "2");
@@ -1409,10 +1702,55 @@ it.each([[373, 1], [1054, 1], [1054, 0]])(
   },
 );
 
+it("keeps the existing own credit cue beside independent end-turn tag results", () => {
+  const { ended, after } = endWithReporters(1, true, []);
+  expect(after.pendingChoice).toBeUndefined();
+  expect(after.runner.credits - ended.runner.credits).toBe(2);
+  checkPublicSequence(ended, [after], ([event], view, _locale, side) => {
+    if (side === "observer") return;
+    const input = {
+      viewerSide: side, playerView: getPlayerView(after, side), events: [event!],
+      translate: view.translate,
+      contextByEventId: { [event!.eventId]: { cardPresentationsById: view.cardPresentationsById } },
+      includeOwnCreditChanges: true, includeAutomaticEffectCues: true,
+    };
+    const result = deriveEventPresentation(input, { actionCuesEnabled: true, matchEnded: false });
+    expect(result.cues.flatMap(cue => cue.creditChanges ?? [])).toEqual(
+      side === "runner" ? event!.publicPayload.creditChanges : [],
+    );
+    for (const cue of result.cues.filter(cueOwnsAction)) {
+      expect(cue.iconBadge).toBeUndefined();
+      expect(cue.actionUse).toBeUndefined();
+      expect(cue.sound).not.toBe("gain_tag");
+    }
+    const tagResults = event!.publicPayload.resolvedEffects!.filter(effect => effect.kind === "add_tags");
+    const sources = deriveOpponentActionCues(input).filter(cue => cue.sound === "gain_tag");
+    expect(sources).toHaveLength(tagResults.length);
+    expect(sources.every(cue => !cueOwnsAction(cue))).toBe(true);
+    expect(result.cues.filter(cue => cue.sound === "gain_tag")).toHaveLength(0);
+    const sounds = confirmedEventSounds(event!, result.actionSound(event!));
+    expect(sounds.filter(cue => cue.sound === "gain_tag")).toHaveLength(tagResults.length);
+    expect(sounds.filter(cue => cue.sound === "credit")).toHaveLength(1);
+    expect(resourceEffectSounds(event!).filter(cue => cue.sound === "credit")).toEqual([{ sound: "credit", soundCount: 1 }]);
+  });
+});
+
 it("adds both direct tags in a single action without a prevention question", () => {
+  // Actual pure handoff: no pending question or independent result, even
+  // when the local user explicitly includes their own actions.
+  const pureBefore=runWithRig([]);
+  const pureAfter=apply(pureBefore,"runner",a=>a.type==="end_turn");
+  checkPublicSequence(pureBefore,[pureAfter],([event],view,_locale,side)=>{
+    if(side==="observer") return;
+    const input={viewerSide:side,playerView:getPlayerView(pureAfter,side),events:[event!],translate:view.translate,contextByEventId:{[event!.eventId]:{cardPresentationsById:view.cardPresentationsById}},includeOwnActions:true,includeAutomaticEffectCues:true};
+    for(const actionCuesEnabled of [true,false]) {
+      const result=deriveEventPresentation(input,{actionCuesEnabled,matchEnded:false});
+      expect(result.cues).toHaveLength(0);expect(result.actionSound(event!)).toBeUndefined();
+    }
+  });
   const { ended, offered } = twoEndTurnSources([], 2);
   expect(offered.pendingChoice).toBeFalsy();
-  checkPublicSequence(ended, [offered], ([event], view, locale) => {
+  checkPublicSequence(ended, [offered], ([event], view, locale, side) => {
     expect(event!.publicPayload).toMatchObject({
       tagsAdded: 2, runnerTagsAfter: 3,
       resolvedEffects: [
@@ -1422,8 +1760,72 @@ it("adds both direct tags in a single action without a prevention question", () 
       ],
     });
     expect(view.render([event!], "simple").split(testCardTitle(545, locale))).toHaveLength(3);
+    if(side!=="observer") checkEndTurnTagCues(offered,event!,view,side);
   });
 });
+
+function checkEndTurnTagCues(state: ReturnType<typeof runWithRig>, event: PublicGameEvent, view: ReturnType<typeof presentation>, side: Side) {
+  const playerView=getPlayerView(state,side), {translate,cardPresentationsById}=view;
+  const contextByEventId={ [event.eventId]:{cardPresentationsById} };
+  const items=formatChronicleEffectItems(event,side,cardPresentationsById,translate,{eventItemSuppressed:false});
+  const receipts=(event.publicPayload.resolvedEffects??[]).filter(effect=>effect.visibility==="public"&&(effect.kind==="add_tags"||effect.kind==="tag_prevention"&&effect.tagPrevention?.kind!=="one_shot_granted"));
+  const tagCount=receipts.filter(e=>e.kind==="add_tags").length;
+  const input={viewerSide:side,playerView,events:[event],translate,contextByEventId,includeAutomaticEffectCues:true};
+  for(const actionCuesEnabled of [true,false]) {
+    const result=deriveEventPresentation(input,{actionCuesEnabled,matchEnded:false});
+    const sounds = confirmedEventSounds(event, result.actionSound(event));
+    expect(result.cues.some(cue => cue.sound === "gain_tag" || cue.sound === "shield")).toBe(false);
+    expect(sounds.filter(cue => cue.sound === "gain_tag").map(cue => cue.soundCount))
+      .toEqual(Array(tagCount).fill(1));
+    if (receipts.some(effect => effect.tagPrevention?.kind === "automatic" ||
+        effect.tagPrevention?.kind === "one_shot_consumed"))
+      expect(sounds.filter(cue => cue.sound === "shield")).toHaveLength(tagCount ? 0 : 1);
+    const handoff = sounds.findIndex(cue => cue.sound === "corp_turn" || cue.sound === "runner_turn");
+    if (handoff >= 0)
+      expect(sounds.slice(handoff).some(cue => cue.sound === "gain_tag" || cue.sound === "shield")).toBe(false);
+    if(actionCuesEnabled) {
+      const independent=result.cues.filter(c=>!cueOwnsAction(c));
+      for(const effect of receipts) {
+        const item=items.find(i=>i.id===`${event.eventId}:effect:${effect.effectId}`)!;
+        expect(independent.filter(c=>c.cueId.endsWith(`:effect:${item.id}`))).toEqual([expect.objectContaining({title:item.title,actor:effect.kind==="add_tags"||effect.tagPrevention?.kind!=="corp_choice"?"runner":"corp"})]);
+        const cue=independent.find(c=>c.cueId.endsWith(`:effect:${item.id}`))!;
+        expect(cue.relatedCard).toBeUndefined();expect(cue.creditChanges).toBeUndefined();expect(cue.actionUse).toBeUndefined();
+        if(effect.kind==="tag_prevention") {expect(cue.iconBadge).toBeUndefined();expect(cue.sound).not.toBe("gain_tag");}
+      }
+      if(event.publicPayload.actionType==="end_turn"&&!state.pendingChoice) expect(result.cues.filter(cueOwnsAction)).toHaveLength(0);
+      expect(new Set(result.cues.map(c=>c.cueId)).size).toBe(result.cues.length);
+    }
+  }
+  const stale=deriveEventPresentation({...input,lastPresentedEventId:event.eventId},{actionCuesEnabled:true,matchEnded:false});
+  expect(stale.cues).toHaveLength(0);
+  const duplicate=actionCueWindow([event,JSON.parse(JSON.stringify(event))],undefined);
+  expect(duplicate.newEvents).toEqual([]);
+  const arrived=actionCueWindow([event],null);
+  expect(arrived.newEvents).toEqual([event]);
+  expect(actionCueWindow([event,JSON.parse(JSON.stringify(event))],arrived.latest).newEvents).toEqual([]);
+  const withoutAutomatic=deriveOpponentActionCues({...input,includeAutomaticEffectCues:false});
+  for(const receipt of receipts.filter(e=>e.tagPrevention?.kind==="automatic"||e.tagPrevention?.kind==="one_shot_consumed"))
+    expect(withoutAutomatic.some(c=>c.cueId.endsWith(`:effect:${event.eventId}:effect:${receipt.effectId}`))).toBe(false);
+  if(event.publicPayload.resolvedEffects?.some(e=>e.kind==="gain_credits"&&e.reason==="field_reporter_end_turn_payout"))
+    expect(resourceEffectSounds(event).filter(c=>c.sound==="credit")).toEqual([{sound:"credit",soundCount:1}]);
+  if(side==="corp"&&receipts.length>1) {
+    const malformed=structuredClone(event);
+    const target=malformed.publicPayload.resolvedEffects!.find(e=>e.effectId===receipts[0]!.effectId)!;
+    malformed.publicPayload.resolvedEffects!.push(structuredClone(target));
+    expect(()=>deriveOpponentActionCues({...input,events:[malformed]})).toThrow();
+    const missingTitle=structuredClone(event);
+    const receipt=missingTitle.publicPayload.resolvedEffects!.find(e=>e.effectId===receipts[0]!.effectId)!;
+    if(receipt.tagPrevention?.kind==="one_shot_consumed"||receipt.tagPrevention?.kind==="automatic"||receipt.tagPrevention?.kind==="corp_choice") receipt.tagPrevention.shieldDefinitionId=9999;
+    else {receipt.sourceDefinitionId=9999;receipt.sourceTitle="unbound stale public title";}
+    expect(()=>deriveOpponentActionCues({...input,events:[missingTitle]})).toThrow();
+    const muted=deriveEventPresentation({...input,events:[missingTitle]},{actionCuesEnabled:false,matchEnded:false});
+    expect(()=>muted.actionSound(missingTitle)).toThrow();
+    const missingIdentity=structuredClone(event);
+    for(const invalid of missingIdentity.publicPayload.resolvedEffects!.filter(e=>receipts.some(r=>r.effectId===e.effectId))) Object.assign(invalid,{effectId:null});
+    const silent=deriveEventPresentation({...input,events:[missingIdentity]},{actionCuesEnabled:false,matchEnded:false});
+    expect(()=>silent.actionSound(missingIdentity)).toThrow("chronicle_turn_end_tag_effect_id_invalid");
+  }
+}
 
 it("keeps the first decision, received tag and next Runner offer in that order", () => {
   const { ended, offered } = twoEndTurnSources([373], 2);
@@ -1433,7 +1835,8 @@ it("keeps the first decision, received tag and next Runner offer in that order",
   expect([pass, passAgain, use].map(s => s.runner.tags)).toEqual([2, 3, 2]);
   expect(pass.pendingChoice?.side).toBe("runner");
   expect(use.pendingChoice).toBeFalsy();
-  checkPublicSequence(ended, [pass, passAgain, use], ([first, last, used], view, locale) => {
+  checkPublicSequence(ended, [pass, passAgain, use], ([first, last, used], view, locale, side) => {
+    if(side!=="observer") for(const [state,event] of [[pass,first!],[passAgain,last!],[use,used!]] as const) checkEndTurnTagCues(state,event,view,side);
     expect(first!.publicPayload).toMatchObject({
       eventModificationDecision: "pass",
       resolvedEffects: [
@@ -1463,7 +1866,12 @@ it.each([0, 1, 2])("preserves separate shield payments, offers and automatic avo
   expect(first.pendingChoice?.side).toBe(credits === 2 ? "corp" : undefined);
   expect(last.runner.tags).toBe(1 + credits);
   expect(last.corp.credits).toBe(0);
-  checkPublicSequence(ended, declined ? [first, declined, last] : [first], ([paid, pass, final], view, locale) => {
+  checkPublicSequence(ended, declined ? [first, declined, last] : [first], ([paid, pass, final], view, locale, side) => {
+    if(side!=="observer") {
+      checkEndTurnTagCues(first,paid!,view,side);
+      if(declined&&pass) checkEndTurnTagCues(declined,pass,view,side);
+      if(final) checkEndTurnTagCues(last,final,view,side);
+    }
     const source = testCardTitle(1054, locale);
     const cause = testCardTitle(545, locale);
     const t = view.translate;
@@ -1499,6 +1907,133 @@ it.each([0, 1, 2])("preserves separate shield payments, offers and automatic avo
     }
     if (final) expect(view.render([final], "simple")).not.toContain(window);
   });
+});
+
+it.each([1, 2])("preserves separate native one-shot grants and two Foundation tag sources (%i grants)", grants => {
+  const { ended, offered, grantStart, grantStates, grantIds } = twoEndTurnSources([], 2, grants);
+  expect(grantIds).toHaveLength(grants);
+  expect(new Set(grantIds).size).toBe(grants);
+  expect(ended.runnerTagAvoidance?.grants.map(g => g.sourceCardInstanceId)).toEqual(grantIds);
+  expect(offered.runnerTagAvoidance?.grants).toEqual([]);
+  expect(offered.runner.tags).toBe(2-grants);
+  expect(offered.pendingChoice).toBeUndefined();
+  checkPublicSequence(grantStart, grantStates, (events, view, locale, side) => {
+    const receipts = events.map(e => e.publicPayload.resolvedEffects?.find(f=>f.tagPrevention?.kind==="one_shot_granted")!);
+    expect(receipts.map(r=>r.tagPrevention)).toEqual(grantIds.map((_,i)=>expect.objectContaining({kind:"one_shot_granted", remaining:i+1})));
+    expect(new Set(receipts.map(r=>r.tagPrevention && "grantId" in r.tagPrevention ? r.tagPrevention.grantId : undefined)).size).toBe(grants);
+    for(const id of grantIds) expect(JSON.stringify(receipts)).not.toContain(id);
+    events.forEach((event,i)=>{
+      const result = formatChronicleEffectItems(event,side,view.cardPresentationsById,view.translate,{eventItemSuppressed:false});
+      const title=view.translate("details.tagAvoidanceGranted",{source:testCardTitle(328,locale),remaining:i+1});
+      expect(result.find(item=>item.id===`${event.eventId}:effect:${receipts[i]!.effectId}`)).toMatchObject({title,cardDefinitionId:328,visibility:"public",actor:"runner"});
+      for(const mode of ["simple","full"] as const)expect(view.render([event],mode).split(title)).toHaveLength(2);
+      if(side==="runner"&&locale==="de"){
+        const damaged=structuredClone(event);
+        const invalid=damaged.publicPayload.resolvedEffects!.find(f=>f.effectId===receipts[i]!.effectId)!;
+        if(invalid.tagPrevention?.kind==="one_shot_granted") invalid.tagPrevention.remaining=-1;
+        expect(()=>formatChronicleEffectItems(damaged,side,view.cardPresentationsById,view.translate,{eventItemSuppressed:false})).toThrow("chronicle_tag_avoidance_unbound");
+      }
+
+    });
+
+  });
+  const granted = ended.eventLog.filter(e=>e.publicPayload.resolvedEffects?.some(f=>f.tagPrevention?.kind==="one_shot_granted")).flatMap(e=>e.publicPayload.resolvedEffects?.filter(f=>f.tagPrevention?.kind==="one_shot_granted")??[]);
+  checkPublicSequence(ended,[offered],([event],view,locale,side)=>{
+    if(side!=="observer") checkEndTurnTagCues(offered,event!,view,side);
+    const effects = event!.publicPayload.resolvedEffects!;
+    expect(effects.map(e=>e.kind)).toEqual(["gain_credits", "tag_prevention", grants===1?"add_tags":"tag_prevention"]);
+    const prevented=effects.filter(e=>e.tagPrevention?.kind==="one_shot_consumed");
+    expect(prevented.map(e=>e.tagPrevention)).toEqual(granted.map((e,i)=>expect.objectContaining({kind:"one_shot_consumed",shieldDefinitionId:328,remaining:grants-i-1,grantId:(e.tagPrevention as {grantId:string}).grantId})));
+    expect(prevented.every(e=>e.sourceDefinitionId===545&&e.side==="runner"&&e.amount===1)).toBe(true);
+    for(const id of grantIds) expect(JSON.stringify(prevented)).not.toContain(id);
+    const items = formatChronicleEffectItems(event!,side,view.cardPresentationsById,view.translate,{eventItemSuppressed:false});
+    prevented.forEach((effect,i)=>{
+      const title=`${testCardTitle(545,locale)} · ${view.translate("details.tagAvoidanceConsumed",{source:testCardTitle(328,locale),remaining:grants-i-1})}`;
+      expect(items.find(item=>item.id===`${event!.eventId}:effect:${effect.effectId}`)).toMatchObject({title,visibility:"public",cardDefinitionId:328,actor:"runner"});
+      const payout=view.translate("details.endTurnPayout",{source:testCardTitle(374,locale),amount:2,count:2});
+      for(const mode of ["simple","full"] as const){
+        const panel=view.render([event!],mode);
+        expect(panel.split(title)).toHaveLength(2);
+        expect(panel.indexOf(title)).toBeLessThan(panel.indexOf(payout));
+      }
+    });
+
+  });
+});
+
+it("preserves a native one-shot grant until a Corp shielded tag is actually paid through",()=>{
+  const { ended, offered, grantIds }=twoEndTurnSources([1054],2,1);
+  expect(offered.pendingChoice?.side).toBe("corp");
+  expect(offered.runnerTagAvoidance?.grants).toHaveLength(1);
+  const passed=applyChoice(JSON.parse(JSON.stringify(offered)),"corp","buy_through_0");
+  expect(passed.runnerTagAvoidance?.grants).toHaveLength(1);
+  expect(passed.corp.credits).toBe(2);
+  expect(passed.pendingChoice?.side).toBe("corp");
+  const paidAfterPass=applyChoice(JSON.parse(JSON.stringify(passed)),"corp","buy_through_1");
+  expect(paidAfterPass.runnerTagAvoidance?.grants).toEqual([]);
+  expect(paidAfterPass.corp.credits).toBe(1);
+  expect(paidAfterPass.runner.tags).toBe(0);
+  expect(paidAfterPass.pendingChoice).toBeUndefined();
+  const paidFirst=applyChoice(JSON.parse(JSON.stringify(offered)),"corp","buy_through_1");
+  expect(paidFirst.runnerTagAvoidance?.grants).toEqual([]);
+  expect(paidFirst.corp.credits).toBe(1);
+  expect(paidFirst.pendingChoice?.side).toBe("corp");
+  const paidBoth=applyChoice(JSON.parse(JSON.stringify(paidFirst)),"corp","buy_through_1");
+  expect(paidBoth.runner.tags).toBe(1);
+  expect(paidBoth.corp.credits).toBe(0);
+  expect(paidBoth.pendingChoice).toBeUndefined();
+  expect(paidBoth.activeSide).toBe("corp");
+  const {ended:zeroEnded, offered:zero}=twoEndTurnSources([1054],0,1);
+  expect(zero.runnerTagAvoidance?.grants).toHaveLength(1);
+  expect(zero.runner.tags).toBe(0);
+  expect(zero.pendingChoice).toBeUndefined();
+  const consume=(e:PublicGameEvent)=>e.publicPayload.resolvedEffects?.filter(f=>f.tagPrevention?.kind==="one_shot_consumed")??[];
+  checkPublicSequence(ended,[offered,passed,paidAfterPass,paidFirst,paidBoth],([open,skip,paid,first,last],view,locale,side)=>{
+    if(side!=="observer") for(const [state,event] of [[offered,open!],[passed,skip!],[paidAfterPass,paid!],[paidFirst,first!],[paidBoth,last!]] as const) checkEndTurnTagCues(state,event,view,side);
+    expect(consume(open!)).toHaveLength(0);
+    expect(consume(skip!)).toHaveLength(0);
+    for(const event of [open!,skip!]){
+      const title=view.translate("details.tagAvoidanceConsumed",{source:testCardTitle(328,locale),remaining:0});
+      for(const mode of ["simple","full"] as const)expect(view.render([event],mode)).not.toContain(title);
+    }
+
+    for(const e of [paid!,first!]){
+      expect(e.publicPayload.tagShieldCreditsPaid).toBe(1);
+      expect(consume(e)).toEqual([expect.objectContaining({sourceDefinitionId:545,amount:1,side:"runner",tagPrevention:expect.objectContaining({kind:"one_shot_consumed",shieldDefinitionId:328,remaining:0})})]);
+      expect(JSON.stringify(consume(e))).not.toContain(grantIds[0]);
+      const items=formatChronicleEffectItems(e,side,view.cardPresentationsById,view.translate,{eventItemSuppressed:false});
+      const title=`${testCardTitle(545,locale)} · ${view.translate("details.tagAvoidanceConsumed",{source:testCardTitle(328,locale),remaining:0})}`;
+      const payment=view.translate("details.tagShieldResolved",{source:testCardTitle(1054,locale),paid:1,passed:1,avoided:0});
+      expect(items.find(item=>item.id===`${e.eventId}:effect:${consume(e)[0]!.effectId}`)).toMatchObject({title,actor:"runner",cardDefinitionId:328});
+      for(const mode of ["simple","full"] as const){
+        const panel=view.render([e],mode);
+        expect(panel.split(title)).toHaveLength(2);
+        expect(panel.split(payment)).toHaveLength(2);
+      }
+
+    }
+    expect(consume(last!)).toHaveLength(0);
+  });
+  checkPublicSequence(zeroEnded,[zero],([e])=>expect(consume(e!)).toHaveLength(0));
+  const offer=getLegalActions(offered,"corp").find(a=>a.type==="resolve_choice")!;
+  for(const damage of [
+    (s:typeof offered)=>{s.runnerTagAvoidance!.grants[0]!.sourceCardInstanceId="missing";},
+    (s:typeof offered)=>{s.runnerTagAvoidance!.grants[0]!.grantedAtStateVersion=s.stateVersion+1;},
+    (s:typeof offered)=>{s.runnerTagAvoidance!.grants[0]!.controller="corp";},
+    (s:typeof offered)=>{s.runnerTagAvoidance!.lastGrantOrdinal+=1;},
+    (s:typeof offered)=>{s.imminentEvent!.payload.source="unbound-tag-cause";},
+    (s:typeof offered)=>{delete s.runnerTagAvoidance; Reflect.set(s,"runnerTagAvoidanceCredits",1);},
+  ]){
+    for(const option of ["buy_through_0","buy_through_1"]){
+      const damaged=structuredClone(offered);damage(damaged);
+      const before=hashState(damaged);
+      const result=applyAction(damaged,{matchId:damaged.matchId,side:"corp",actionId:offer.actionId,clientKnownStateVersion:damaged.stateVersion,selectedChoices:{choiceId:damaged.pendingChoice!.choiceId,selectedOptionIds:[option]}});
+      expect(result.ok).toBe(false);
+      if(!result.ok)expect(result.error.message).toMatch(/runner_tag_avoidance_|tag_continuation_cause_unbound/);
+      expect(hashState(damaged)).toBe(before);
+      expect(damaged.corp.credits).toBe(2);
+    }
+  }
 });
 
 it("distinguishes a Runner choice on the paid tag from the next installation", () => {

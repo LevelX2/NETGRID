@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { GameState } from "@netgrid/shared";
 import {
   getLegalActions,
+  getPlayerView,
   hashState,
   replayEvents,
   validateGameState,
@@ -93,6 +94,10 @@ describe("Dr. Dreff's temporary Vacuum Link encounter", () => {
       rezzedIceRewindDieRoll: f.die,
       rezzedIceRewindApplied: false,
     });
+    expect(after.eventLog.at(-1)?.publicPayload.rezzedIceRewind).toEqual({
+      runId: f.s.run!.runId, serverId: "r1", sourceDefinitionId: 487,
+      sourcePosition: { kind: "temporary" }, stage: "miss", die: f.die,
+    });
     expect(after.pendingChoice).toBeUndefined();
     expect(after.corp.archives.filter((id) => id === f.target)).toHaveLength(1);
     expect(after.specialZones?.setAside).not.toContain(f.target);
@@ -117,7 +122,26 @@ describe("Dr. Dreff's temporary Vacuum Link encounter", () => {
       targetIceId: f.outer,
       targetIceIndex: 0,
     });
+    const opening = s.eventLog.at(-1)?.publicPayload.rezzedIceRewind;
+    expect(opening).toMatchObject({
+      runId: f.s.run!.runId, serverId: "r1", sourceDefinitionId: 487,
+      sourcePosition: { kind: "temporary" }, stage: "choice_opened", die: f.die,
+      target: { kind: "installed", iceIndex: 0 },
+      choiceId: s.pendingChoice!.choiceId, choiceStateVersion: s.pendingChoice!.stateVersion,
+    });
+    expect(JSON.stringify(opening)).not.toContain(String(f.outer));
+    expect(opening).not.toHaveProperty("target.definitionId");
+    // Same physical concealed slot, alternative actual ICE definition.
+    const twin = structuredClone(f.s);
+    twin.cardInstances[f.outer!]!.definitionId = 590;
+    const twinOpened = apply(twin, "runner", a => a.type === "continue_run");
+    expect(twinOpened.eventLog.at(-1)?.publicPayload.rezzedIceRewind).toEqual(opening);
+    for (const side of ["runner", "corp"] as const)
+      expect(getPlayerView(s, side).publicEvents.at(-1)?.publicPayload.rezzedIceRewind).toEqual(opening);
     s = applyChoice(s, "runner", "resume_from_rezzed_ice_back");
+    expect(s.eventLog.at(-1)?.publicPayload.rezzedIceRewind).toEqual({
+      ...opening, stage: "resolved", outcome: "repositioned",
+    });
     expect(s.run).toMatchObject({
       phase: "movement",
       position: { kind: "ice", serverId: "r1", iceIndex: 0 },
@@ -139,11 +163,19 @@ describe("Dr. Dreff's temporary Vacuum Link encounter", () => {
     expect(
       s.eventLog.at(-1)?.publicPayload?.rezzedIceRewindTargetIceId,
     ).toBeUndefined();
+    const opening = s.eventLog.at(-1)?.publicPayload.rezzedIceRewind;
+    expect(opening).toMatchObject({ stage: "choice_opened", target: {kind: "no_installed_ice"} });
     const out = applyChoice(s, "runner", "jack_out");
+    expect(out.eventLog.at(-1)?.publicPayload.rezzedIceRewind).toEqual({
+      ...opening, stage: "resolved", outcome: "jack_out",
+    });
     expect(out.run).toBeUndefined();
     expect(out.corp.archives.filter((id) => id === f.target)).toHaveLength(1);
     assertReplay(f.s, out);
     s = applyChoice(s, "runner", "resume_from_rezzed_ice_back");
+    expect(s.eventLog.at(-1)?.publicPayload.rezzedIceRewind).toEqual({
+      ...opening, stage: "resolved", outcome: "continued_without_installed_ice",
+    });
     expect(s.pendingChoice).toBeUndefined();
     s = apply(s, "runner", (a) => a.type === "continue_run");
     expect(s.corp.archives.filter((id) => id === f.target)).toHaveLength(1);

@@ -5,21 +5,23 @@ import {
   formatChronicleEffectItems,
   formatChronicleEvent,
   type ChronicleContext,
+  type ChronicleViewer,
 } from "../features/chronicle/chronicle";
 import { germanChronicleTranslate as translate } from "../features/chronicle/model/german-chronicle";
 
 /** The same decision and its remaining effects must be visible to direct callers. */
 export function expectDirectDecision(
   event: PublicGameEvent,
-  side: Side,
+  side: ChronicleViewer,
   cards: NonNullable<ChronicleContext["cardPresentationsById"]>,
+  facts: Omit<ChronicleContext, "side" | "translate" | "cardPresentationsById"> = {},
 ) {
-  const context = { cardPresentationsById: cards };
+  const context = { ...facts, cardPresentationsById: cards };
   expect(formatChronicleEvent(event, side, context)).toEqual(
     formatChronicleEvent(event, side, { ...context, translate }),
   );
-  expect(withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, undefined)).toEqual(
-    withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, translate),
+  expect(withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, undefined, facts)).toEqual(
+    withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, cards, translate, facts),
   );
 }
 

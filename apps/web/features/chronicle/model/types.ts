@@ -72,7 +72,7 @@ export type ChronicleResultLine = { key: string; text: string; cardDefinitionIds
 export type ChronicleItem = {
   id: string;
   category: ChronicleCategory;
-  diagnostic?: "break-cost-invalid";
+  diagnostic?: "break-cost-invalid" | "rewind-receipt-invalid" | "access-replacement-invalid";
   importance: ChronicleImportance;
   visibility: ChronicleVisibility;
   icon?: ChronicleIcon;

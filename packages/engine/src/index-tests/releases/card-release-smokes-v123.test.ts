@@ -3053,6 +3053,7 @@ describe("V1.2.3 Mechanic Unlock Card Release 1", () => {
           id: "p342_total_genetic_retrofit_runner",
           cards: [
             { id: 328, quantity: 1 },
+            { id: 1054, quantity: 1 },
             ...MECHANIC_SMOKE_DECKS.globalModifiers.runner.cards,
           ],
         },
@@ -3082,7 +3083,39 @@ describe("V1.2.3 Mechanic Unlock Card Release 1", () => {
         String(action.payload?.cardId) === retrofitId,
     );
     expect(retrofitState.runner.tags).toBe(0);
-    expect(retrofitState.runnerTagAvoidanceCredits).toBe(1);
+    expect(retrofitState.runnerTagAvoidance?.grants).toMatchObject([{sourceCardInstanceId:retrofitId,sourceDefinitionId:328,ordinal:1}]);
+    const shieldSetup = structuredClone(retrofitState);
+    shieldSetup.runner.credits = 12;
+    const shieldId = moveRunnerCardToGrip(shieldSetup,1054);
+    let shieldState = apply(shieldSetup,"runner",a=>a.type==="install_card" && a.source===shieldId);
+    expect(shieldState.runner.rig.hardware).toContain(shieldId);
+    shieldState.runnerTurnFlags = {
+      ...shieldState.runnerTurnFlags!, stoleAgendaThisTurn: false, stoleAgendaLastTurn: true,
+    };
+    shieldState = apply(shieldState,"runner",a=>a.type==="end_turn");
+    shieldState = apply(shieldState,"corp",a=>a.type==="mandatory_draw");
+    shieldState.runnerTurnFlags = {
+      ...shieldState.runnerTurnFlags!, stoleAgendaThisTurn:false, stoleAgendaLastTurn:true,
+    };
+    const shieldTrojanId=moveCorpCardToHq(shieldState,518);
+    keepOnlyCorpHqCard(shieldState,shieldTrojanId);
+    shieldState.corp.credits=8;
+    const beforeShield=structuredClone(shieldState);
+    const opened=apply(shieldState,"corp",a=>a.type==="play_operation"&&a.source===shieldTrojanId);
+    expect(opened.pendingChoice?.side).toBe("corp");
+    expect(opened.runnerTagAvoidance?.grants).toHaveLength(1);
+    expect(opened.eventLog.at(-1)?.publicPayload.resolvedEffects?.some(e=>e.tagPrevention?.kind==="one_shot_consumed")).not.toBe(true);
+    const paid=applyChoice(JSON.parse(JSON.stringify(opened)),"corp","buy_through_1");
+    expect(paid.corp.credits).toBe(opened.corp.credits-1);
+    expect(paid.runner.tags).toBe(0);
+    expect(paid.runnerTagAvoidance?.grants).toEqual([]);
+    expect(paid.pendingChoice).toBeFalsy();
+    const publicConsumption=paid.eventLog.at(-1)?.publicPayload.resolvedEffects?.find(f=>f.tagPrevention?.kind==="one_shot_consumed");
+    expect(publicConsumption).toMatchObject({kind:"tag_prevention",sourceDefinitionId:518,amount:1,tagPrevention:{kind:"one_shot_consumed",shieldDefinitionId:328,remaining:0}});
+    expect(JSON.stringify(publicConsumption)).not.toContain(shieldTrojanId);
+    const paidReplay=replayEvents(beforeShield,paid.eventLog.slice(beforeShield.eventLog.length));
+    expect(paidReplay.ok).toBe(true);
+    expect(hashState(paidReplay.state)).toBe(hashState(paid));
     retrofitState.runnerTurnFlags = {
       ...(retrofitState.runnerTurnFlags ?? {}),
       stoleAgendaThisTurn:
@@ -3119,7 +3152,12 @@ describe("V1.2.3 Mechanic Unlock Card Release 1", () => {
         sourceDefinition(retrofitState, action) === 518,
     );
     expect(retrofitState.runner.tags).toBe(0);
-    expect(retrofitState.runnerTagAvoidanceCredits).toBe(0);
+    expect(retrofitState.runnerTagAvoidance?.grants).toEqual([]);
+    expect(retrofitState.eventLog.at(-1)?.publicPayload.resolvedEffects).toContainEqual(
+      expect.objectContaining({kind:"tag_prevention", sourceDefinitionId:518, amount:1,
+        tagPrevention: expect.objectContaining({kind:"one_shot_consumed",shieldDefinitionId:328,remaining:0})}),
+    );
+
     expect(retrofitState.eventLog.at(-1)?.publicPayload).toMatchObject({
       tagsAdded: 0,
       runnerTagsAfter: 0,

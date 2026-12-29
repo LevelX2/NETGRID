@@ -8,6 +8,7 @@ import type {
   PurgeableRunnerVirusCounterType,
   MultiServerSuccessSequenceState,
   ResolvedGameEffect,
+  RunnerTagAvoidanceSource,
   ServerId,
   Side,
 } from "@netgrid/shared";
@@ -99,7 +100,7 @@ export type CardEffectExecutionContext = {
     mode: "amount" | "up_to_amount" | "all",
     amount?: number,
   ) => CardEffectRemoveTagsResult;
-  avoidNextTag?: (amount: 1) => CardEffectAvoidTagResult;
+  avoidNextTag?: (amount: 1, source: RunnerTagAvoidanceSource) => CardEffectAvoidTagResult;
   returnSourceToGripIfPaid?: (
     sourceCardId: CardInstanceId,
     amount: number,
@@ -348,6 +349,7 @@ export type CardEffectRemoveTagsResult = {
 
 export type CardEffectAvoidTagResult = {
   amount: number;
+  receipt: ResolvedGameEffect;
   publicPayload?: Record<string, string | number | boolean>;
 };
 

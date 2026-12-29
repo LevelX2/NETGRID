@@ -1,6 +1,9 @@
+import { turnEndTagResults } from "../features/chronicle/model/chronicle-tag-shield";
+import { isFortVirusCounterEffect } from "../features/chronicle/model/event-details/counters";
+import { readRunRewind } from "../features/chronicle/model/chronicle-run-rewind";
 import { publicAccessConsequence } from "../features/chronicle/model/effect-outcomes";
 import { runStartDecision } from "../features/chronicle/model/run-start-movement";
-import { isEventFollowup, eventFollowups } from "../features/chronicle/model/event-followups";
+import { isEventFollowup, eventFollowups, INSTALLED_ICE_VIRUS_FOLLOWUP, TURN_END_TAG_FOLLOWUP } from "../features/chronicle/model/event-followups";
 import { deflectionItem } from "../features/chronicle/model/deflection";
 import { breakerPause, breakCostReceiptProblem } from "../features/chronicle/model/breaker-payment";
 import {
@@ -217,7 +220,12 @@ function cueAction(input: CueDerivationInput, event: PublicGameEvent, item = for
   if (item.diagnostic) return { item, emptyChoice: false, sound: undefined, soundCount: 0 };
   const p = event.publicPayload;
   const type = stringValue(p.actionType) ?? event.type;
-  const sound = actionSoundForActionType(type, item.visibility, p, event.stateVersionAfter);
+  const rewind = readRunRewind(event);
+  const sound = rewind === undefined
+    ? actionSoundForActionType(type, item.visibility, p, event.stateVersionAfter)
+    : rewind !== "invalid" && rewind.stage === "resolved" && rewind.outcome === "jack_out"
+      ? "jack_out"
+      : undefined;
   const emptyChoice = item.hasProjectedOutcome === false &&
     shouldSuppressChronicleEventItem(event, undefined, item.hasProjectedOutcome);
   const soundCount = sound === "draw" ? basicDrawSoundCount(p) : 1;
@@ -231,9 +239,43 @@ export function deriveOpponentActionCues(input: CueDerivationInput): OpponentAct
   return collectActionCues(input);
 }
 
+function publicEffectItems(
+  input: CueDerivationInput,
+  event: PublicGameEvent,
+  action: ReturnType<typeof cueAction>,
+) {
+  return formatChronicleEffectItems(
+    event,
+    input.viewerSide,
+    input.contextByEventId?.[event.eventId]?.cardPresentationsById,
+    input.translate,
+    {
+      ...input.contextByEventId?.[event.eventId],
+      eventItemSuppressed: shouldSuppressChronicleEventItem(
+        event,
+        undefined,
+        action.item.hasProjectedOutcome,
+      ),
+    },
+  );
+}
+
+function turnTagGainCount(
+  items: ReturnType<typeof publicEffectItems>,
+  receipts: ReturnType<typeof turnEndTagResults>,
+) {
+  return items.filter(
+    (item) =>
+      item.visibility === "public" &&
+      item.impact?.kind === "tag_gain" &&
+      receipts.get(item.id)?.gained,
+  ).length;
+}
+
 function collectActionCues(
   input: CueDerivationInput,
   prepared?: Map<PublicGameEvent, ReturnType<typeof cueAction>>,
+  preparedTagCounts?: Map<PublicGameEvent, number>,
 ): OpponentActionCue[] {
   const actionUsesByEventId = chronicleActionUseByEventId(
     input.events,
@@ -247,6 +289,10 @@ function collectActionCues(
   const localAttention = hasLocalAttention(input.playerView, input.viewerSide);
   const visibleCards = visibleCardsByDefinition(input.playerView);
 
+  const iceReceiptScopes = (event: PublicGameEvent) => new Map((event.publicPayload.resolvedEffects ?? [])
+    .filter(effect => effect && isFortVirusCounterEffect(effect) && effect.fortVirusCounter?.targetScope)
+    .map(effect => [`${event.eventId}:effect:${effect.effectId}` as string, effect.fortVirusCounter!.targetScope!] as const));
+
   const actionCues = (event: PublicGameEvent): OpponentActionCue[] => {
     if (breakCostReceiptProblem(event)) return [];
     const payload = event.publicPayload ?? {};
@@ -256,13 +302,11 @@ function collectActionCues(
       isExposeOutermostIceEachDataFortPayload(payload)
     )
       return [];
-    if (
-      actionType === "access_card" &&
-      cardDefinitionIdValue(payload.cardDefinitionId) &&
-      stringValue(payload.title)
-    )
-      return [];
-    if (publicAccessOwnsOutcomeEvent(input.events, event)) return [];
+    const iceReceipts = iceReceiptScopes(event);
+    const accessPrimaryOwned = (actionType === "access_card" &&
+      Boolean(cardDefinitionIdValue(payload.cardDefinitionId)) &&
+      Boolean(stringValue(payload.title))) || publicAccessOwnsOutcomeEvent(input.events, event);
+    if (accessPrimaryOwned && iceReceipts.size === 0) return [];
     const actor = sideValue(payload.actor);
     const opponent = Boolean(actor && actor !== input.viewerSide);
     const tracePresentation = traceCuePresentation(payload, input.translate);
@@ -274,20 +318,27 @@ function collectActionCues(
         )
       : undefined;
     const automaticDeflection = deflection !== undefined && actionType === "continue_run";
-    const forcedPublicEffectCue = isForcedPublicEffectCue(actionType, payload) || automaticDeflection;
+    const forcedPublicEffectCue = isForcedPublicEffectCue(event, actionType, payload) || automaticDeflection;
     const action = cueAction(input, event, deflection
       ? deflectionItem(event, deflection, input.viewerSide, input.contextByEventId?.[event.eventId]?.cardPresentationsById, input.translate)
       : undefined);
     prepared?.set(event, action);
     if (action.item.diagnostic) return [];
-    const forcedEffectCueItems = formatChronicleEffectItems(
-      event, input.viewerSide,
-      input.contextByEventId?.[event.eventId]?.cardPresentationsById,
-      input.translate,
-      { ...input.contextByEventId?.[event.eventId],
-        eventItemSuppressed: shouldSuppressChronicleEventItem(event, undefined, action.item.hasProjectedOutcome) },
-    ).filter(item => item.visibility === "public" &&
-      (item.impact !== undefined || item.encounterTaxStatus !== undefined));
+    const tagReceipts = turnEndTagResults(event);
+    const effectItems = publicEffectItems(input, event, action);
+    if (tagReceipts.size)
+      preparedTagCounts?.set(event, turnTagGainCount(effectItems, tagReceipts));
+    const forcedEffectCueItems = effectItems.filter((item) => {
+      const tag = tagReceipts.get(item.id);
+      return (
+        item.visibility === "public" &&
+        (item.impact !== undefined ||
+          item.encounterTaxStatus !== undefined ||
+          iceReceipts.has(item.id) ||
+          (tag !== undefined &&
+            (!tag.automatic || input.includeAutomaticEffectCues)))
+      );
+    });
     // The access notice replaces the primary cue, never independent run-end effects.
     const accessNotice = payload.accessRigTrash !== undefined;
     if (accessNotice && !forcedEffectCueItems.length) return [];
@@ -321,13 +372,10 @@ function collectActionCues(
     if (effectsOnly && forcedEffectCueItems.length === 0) return [];
     const entryOnly = effectsOnly &&
       forcedEffectCueItems.every((item) => item.encounterTaxStatus !== undefined);
-    if (
-      actionType === "end_turn" &&
-      opponent &&
-      localAttention &&
-      !input.playerView.pendingChoice
-    )
-      return [];
+    const pureHandoff = action.item.category === "turn" && effectItems.length === 0 &&
+      !creditChanges?.length && !actionUsesByEventId[event.eventId];
+    const suppressHandoff = actionType === "end_turn" && !input.playerView.pendingChoice &&
+      ((tagReceipts.size > 0 && !ownCreditCue) || pureHandoff || (opponent && localAttention));
 
     const { item, emptyChoice, soundCount } = action;
     // The trigger can be an AI Runner. It does not identify who will
@@ -344,7 +392,8 @@ function collectActionCues(
     const visibility = item.visibility;
     // A redirect or another run-start decision can also enter a new ICE.
     // Highlight the public fort, never a current copy of either card.
-    const decision = payload.traceHardware ?? runStartDecision(payload);
+    const rewind = readRunRewind(event);
+    const decision = rewind && rewind !== "invalid" ? rewind : payload.traceHardware ?? runStartDecision(payload);
     const runServer = decision ? decision.serverId :
       payload.deflectedRun === true ? payload.selectedServerId : payload.serverId;
     const highlight = deflection || decision
@@ -409,13 +458,16 @@ function collectActionCues(
     // An effect can be the sole public result. Its cue and audio are independent.
     const omitActionCue =
       (emptyChoice && !actionTags && !tracePresentation && !creditChanges?.length && !cue.actionUse) ||
-      accessNotice || entryOnly || item.coveredByEncounterTax || technicalRezPassEvent(actionType, payload);
+      accessPrimaryOwned || accessNotice || entryOnly || suppressHandoff || (effectsOnly && tagReceipts.size > 0) || item.coveredByEncounterTax || technicalRezPassEvent(actionType, payload);
     const effectCues = forcedEffectCueItems.map(
       (effectItem): OpponentActionCue => {
+        const iceScope = iceReceipts.get(effectItem.id);
+        const tagReceipt=tagReceipts.get(effectItem.id);
+        const effectActor=tagReceipt?.actor ?? effectItem.actor ?? actor;
         const tags = effectItem.impact?.kind === "tag_gain" ? effectItem.impact.amount : 0;
         // A run-wide surcharge identifies the causing definition only.
         // The current board cannot identify the original physical ICE.
-        const relatedCard = effectItem.cardDefinitionId && !effectItem.encounterTaxStatus
+        const relatedCard = effectItem.cardDefinitionId && !effectItem.encounterTaxStatus && !iceScope && !tagReceipt
           ? visibleCards.get(effectItem.cardDefinitionId)
           : undefined;
         const relatedCardPositionBadge = relatedCard
@@ -431,27 +483,21 @@ function collectActionCues(
           cueId: `${cueKey(input.viewerSide, event)}:effect:${effectItem.id}`,
           eventId: event.eventId,
           viewerSide: input.viewerSide,
-          ...(effectItem.actor
-            ? { actor: effectItem.actor }
-            : actor
-              ? { actor }
-              : {}),
-          actorLabel: actorLabel(
-            effectItem.actor ?? actor,
-            "system",
-            input.translate,
-          ),
-          opponent: Boolean(
-            (effectItem.actor ?? actor) &&
-            (effectItem.actor ?? actor) !== input.viewerSide,
-          ),
+          ...(effectActor ? { actor: effectActor } : {}),
+          actorLabel: actorLabel(effectActor, "system", input.translate),
+          opponent: Boolean(effectActor && effectActor !== input.viewerSide),
           source: "system",
-          actionType,
+          actionType: iceScope
+            ? INSTALLED_ICE_VIRUS_FOLLOWUP
+            : tagReceipt
+              ? TURN_END_TAG_FOLLOWUP
+              : actionType,
           // The entry can replace a bare continuation, but never repeats
           // the account changes already shown with a simultaneous rez.
           ...(effectItem.encounterTaxStatus && omitActionCue && creditChanges?.length
             ? { creditChanges }
             : {}),
+          ...(iceScope ? { highlight: { kind: "run" as const, serverId: iceScope.serverId } } : {}),
           ...(effectItem.encounterTaxStatus && payload.encounterTaxServerId
             ? { highlight: {
                 kind: "run" as const,
@@ -476,6 +522,8 @@ function collectActionCues(
         };
       },
     );
+    if (accessPrimaryOwned)
+      return effectCues.filter(effectCue => effectCue.actionType === INSTALLED_ICE_VIRUS_FOLLOWUP);
     return omitActionCue ? effectCues : [cue, ...effectCues];
   };
 
@@ -483,7 +531,11 @@ function collectActionCues(
     if (breakCostReceiptProblem(event, { cardPresentationsById: input.contextByEventId?.[event.eventId]?.cardPresentationsById })) return [];
     // A trace absorbs the tag decision, but any follow-up still belongs to
     // the event that actually resolved it. Do not replay older follow-ups.
-    const cues = owners.has(event.eventId) ? [] : actionCues(event);
+    const cues = owners.has(event.eventId)
+      ? iceReceiptScopes(event).size > 0
+        ? actionCues(event).filter(cue => cue.actionType === INSTALLED_ICE_VIRUS_FOLLOWUP)
+        : []
+      : actionCues(event);
     if (input.lastPresentedEventId != null && event.eventId <= input.lastPresentedEventId)
       return cues;
     const cards = input.contextByEventId?.[event.eventId]?.cardPresentationsById;
@@ -1285,15 +1337,13 @@ function basicDrawSoundCount(p: PublicEventPayload): number {
 }
 
 function isForcedPublicEffectCue(
+  event: PublicGameEvent,
   actionType: string,
   payload: Record<string, unknown>,
 ): boolean {
-  return (
-    actionType === "continue_run" &&
-    (payloadHasAbility(payload, "rio_de_janeiro_passed_ice") ||
-      typeof payload.vacuumLinkDieRoll === "number" ||
-      typeof payload.rezzedIceRewindDieRoll === "number")
-  );
+  const rewind = readRunRewind(event);
+  return rewind !== undefined && rewind !== "invalid" ||
+    actionType === "continue_run" && payloadHasAbility(payload, "rio_de_janeiro_passed_ice");
 }
 
 function tagPresentation(amount: number) {
@@ -1405,8 +1455,9 @@ export function deriveEventPresentation(
   // A suppressed cue can still own a confirmed sound. Reuse its exact event,
   // never a projection from an earlier delivery or a coalesced action.
   const prepared = new Map<PublicGameEvent, ReturnType<typeof cueAction>>();
+  const tagCounts = new Map<PublicGameEvent, number>();
   const visual = !options.matchEnded && options.actionCuesEnabled
-    ? collectActionCues(input, prepared) : [];
+    ? collectActionCues(input, prepared, tagCounts) : [];
   // Finishing a tag decision rewrites the earlier trace overlay. It cannot
   // suppress the original trace sound when both events arrive together.
   const overlays = new Set(visual
@@ -1418,18 +1469,39 @@ export function deriveEventPresentation(
   const cues = visual.map<OpponentActionCue>((cue) => {
     if (!cue.sound || actionCueGap(cue.sound) === undefined) return cue;
     const { sound, soundCount = 1, ...silent } = cue;
-    ordered.set(cue.eventId, { sound, soundCount });
+    // Independent turn-end receipts share an event id. Their count comes
+    // from the public effects, before any presentation filters.
+    if (cue.actionType !== TURN_END_TAG_FOLLOWUP)
+      ordered.set(cue.eventId, { sound, soundCount });
     return silent;
   });
-  const acceptsEvent = (event: PublicGameEvent) => !breakCostReceiptProblem(event, { cardPresentationsById: input.contextByEventId?.[event.eventId]?.cardPresentationsById });
+  const acceptsEvent = (event: PublicGameEvent) =>
+    !breakCostReceiptProblem(event, {
+      cardPresentationsById:
+        input.contextByEventId?.[event.eventId]?.cardPresentationsById,
+    });
   return {
-    cues, damageImpacts: deriveDamageImpactCues(input), acceptsEvent,
+    cues,
+    damageImpacts: deriveDamageImpactCues(input),
+    acceptsEvent,
     actionSound(event: PublicGameEvent) {
       if (!acceptsEvent(event)) return;
+      const action = prepared.get(event) ?? cueAction(input, event);
+      if (action.item.diagnostic) return;
+      const receipts = turnEndTagResults(event);
+      if (receipts.size) {
+        const count =
+          tagCounts.get(event) ??
+          turnTagGainCount(publicEffectItems(input, event, action), receipts);
+        if (count > 0) return { sound: "gain_tag" as const, soundCount: count };
+        if ([...receipts.values()].some(receipt => receipt.automatic))
+          return { sound: "shield" as const, soundCount: 1 };
+        if (action.sound === "gain_tag") return;
+      }
       const confirmed = ordered.get(event.eventId);
       if (confirmed) return confirmed;
       if (overlays.has(event.eventId)) return;
-      const { sound, soundCount } = prepared.get(event) ?? cueAction(input, event);
+      const { sound, soundCount } = action;
       if (sound) return { sound, soundCount };
     },
   };

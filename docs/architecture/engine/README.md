@@ -1,8 +1,12 @@
 # Engine-Architektur
 
-Stand: 2026-12-27
+Stand: 2026-12-29
 
-Dieser Ordner enthält nur die aktuell relevanten Architektur- und Strukturverträge der NETGRID Rules Engine. Abgeschlossene Extraktions-, Migrations-, Audit- und Remediation-Prozesse werden nicht als zweite Architekturhistorie konserviert; ihre Historie liegt in Git.
+Dieser Ordner enthält die aktuellen Architektur- und Strukturverträge der NETGRID Rules Engine. Abgeschlossene Arbeiten bleiben über Git nachvollziehbar.
+
+## Projekt Meister Proper
+
+Der [Optimierungsplan](optimierungsplan.md) verbindet die Einzelprüfung der Engine mit konkreten Vorschlägen zur Wiederverwendung und Messung. Die [Zugarchitektur](turn-runtime-architecture.md) beschreibt die gemeinsame Verwaltung gebundener Installationsaktionen.
 
 ## Project Lion
 

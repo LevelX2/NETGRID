@@ -42,7 +42,6 @@ export function transferReceipt(
   input: AiDecisionInput,
   action: LegalAction,
   view: Pick<PlayerView, "servers" | "own"> | undefined,
-  attack: Pick<NonNullable<End["attack"]>, "terminal" | "exposure" | "maximum">,
   funded: boolean,
 ) {
   const rejected = { hqTransfer: "unproved" as const };
@@ -53,9 +52,8 @@ export function transferReceipt(
   if (
     !view ||
     !funded ||
-    attack.terminal ||
-    attack.maximum !== 0 ||
-    attack.exposure !== 0 ||
+    // The receipt certifies the exact agenda and its protected target.
+    // Remaining central exposure belongs to the actual comparative risk gate.
     agendas.length !== 1 ||
     view.own.gripOrHq.some((c) => c.type === "agenda") ||
     action.type !== "install_card" ||

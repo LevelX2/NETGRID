@@ -1,6 +1,7 @@
 import { COMPLETION_DRAW_PREFIXES, readCompletionDrawReceipt, type CompletionDrawProfile, drawReplacementTrashEffect } from "@netgrid/shared";
 import type { EventDetailContext } from "../event-detail-context";
 import { drawTaxReceipt } from "./damage-tags";
+import { installedProgramLabel } from "./card-movement";
 import { type ChronicleDetail } from "../detail-types";
 import { publicCardTitle, requirePublicCardTitle } from "../../../cards/public-card-presentation";
 import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
@@ -475,7 +476,7 @@ export function drawAndInstallDetail(
         {
           source,
           amount,
-          ...(target ? { target } : {}),
+          ...(target ? { target: status === "installed" ? installedProgramLabel(facts, target) : target } : {}),
           ...(credits === undefined ? {} : { credits }),
         },
       ),

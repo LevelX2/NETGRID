@@ -418,6 +418,26 @@ Die Befehle sind Einzelbeispiele. Nur gemeldete Fehlfälle wiederholen. Für rei
    korrigiert sie und prüft sie gezielt mit einer Gegenprobe. Weitere
    Beispiele nur bei eigener offener Frage. Nach einem Fix weder die Serie
    noch die Fehlerliste neu starten. Abgeschlossene Fälle bleiben erledigt.
+
+   **Begrenzte Fehlerrekonstruktion durch Dot.** Seit dem 29.12.2026 darf
+   Dot bei fehlendem Entscheidungszustand einen ausdrücklich zugeordneten,
+   weiterhin offenen Fehlstart isoliert bis zur ursprünglichen Fehlerstelle
+   rekonstruieren. Vorhandene Belege zuerst nutzen. Vor Freigabe auf der
+   Auftragsseite Erfolge über alle Builds und Nachläufe ausschließen und
+   die Grenze je Fall angeben. Originalcommit, Simulator, Generator und
+   Eingaben unverändert binden. Bei KI-Partien höchstens die protokollierte
+   Aktionszahl erreichen und den Zustandshash vergleichen. Den auslösenden
+   Entscheidungsaufruf dort beobachten, ohne die Folgeaktion anzuwenden.
+   Beim Aktionslimit endet die Diagnose vor einem weiteren Aufruf. Bei
+   gemischten Engine-Tests gilt die Freigabe nur für die offene Einzelnummer
+   bis zur belegten Fehlerstelle. Ohne sichere Grenze keine Ausführung.
+   Beim ersten Fehler oder bei einer Abweichung sofort stoppen. Zustand,
+   gültige Aktionen, betroffene Bindungen und Ausnahme samt Stack, soweit
+   vorhanden, ausschließlich privat sichern. Keine vollständige Partie,
+   keine Wertung. Bestehende Einzelsperren und die Legacy-Sperre bleiben
+   bestehen. Die Freigabe für die Diagnose ändert den lokalen Nachlauf
+   nach geprüftem Fix nicht.
+
 3. **Lokal nachspielen.** Nach Prüfung und Übernahme des Patches nur noch
    offene Originalstarts einzeln mit unveränderten Eingaben prüfen. Das
    normale `retry` benutzt den eingefrorenen Simulator des alten Auftrags.

@@ -185,10 +185,18 @@ type ChoiceContext =
           | "runner_post_break_stealth_loss";
       }
     >
-  | Omit<Extract<ChoiceContinuation, { family: "optional_trace" }>, "returnActiveSide">
   | Omit<
-      Extract<ChoiceContinuation, { family: "runner_program_trash_before_install" }>,
-      "preEncounterInstallOriginActionId" | "programSwapOriginActionId"
+      Extract<ChoiceContinuation, { family: "optional_trace" }>,
+      "returnActiveSide"
+    >
+  | Omit<
+      Extract<
+        ChoiceContinuation,
+        { family: "runner_program_trash_before_install" }
+      >,
+      | "preEncounterInstallOriginActionId"
+      | "programSwapOriginActionId"
+      | "restrictedInstallGrant"
     >
   | (Omit<FortCleanup, "paidActivatedAbility"> & {
       paidActivatedAbility?: Pick<

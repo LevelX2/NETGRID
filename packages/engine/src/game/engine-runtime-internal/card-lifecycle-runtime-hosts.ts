@@ -1,3 +1,11 @@
+import {
+  currentRestrictedActionGrant,
+  RESTRICTED_ACTION_GRANT_KEYS,
+  restrictedInstallBinding,
+  restrictedInstallMatches,
+  restrictedInstallPayload,
+  runnerProgramInstallTemporaryCredit,
+} from "../state/restricted-action-grants";
 import { openInstalledIceTrashAttempt } from "../run/installed-ice-trash-protection";
 import { resolveNamedIceDerez } from "../play/named-ice-derez-event";
 import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
@@ -712,7 +720,11 @@ export function createCardLifecycleRuntimeHosts(
           runnerInstallCreditCost(state, sourceCardId) -
             (boundPreEncounterInstall?.creditDiscount ?? 0),
         );
-    if (deps.availableRunnerProgramInstallCredits(state) < quotedInstallCost)
+    if (
+      deps.availableRunnerProgramInstallCredits(state) +
+        runnerProgramInstallTemporaryCredit(state, legalAction.payload) <
+      quotedInstallCost
+    )
       throw new Error("Nicht genug Credits fuer die Programminstallation.");
     const hostOnCardId = legalAction.payload?.hostOnCardId;
     if (hostOnCardId !== undefined && typeof hostOnCardId !== "string")
@@ -762,6 +774,17 @@ export function createCardLifecycleRuntimeHosts(
       sourceCardDefinitionId: definition.id,
       continuation: {
         family: "runner_program_trash_before_install",
+        ...(legalAction.payload?.v1922ValuPakInstallAction === true
+          ? {
+              restrictedInstallGrant: restrictedInstallBinding(
+                currentRestrictedActionGrant(
+                  state,
+                  "runner",
+                  RESTRICTED_ACTION_GRANT_KEYS.valuPakProgramInstall,
+                )!,
+              ),
+            }
+          : {}),
         ...(typeof legalAction.payload?.runnerHeapTopPlayGrantSourceId ===
         "string"
           ? {
@@ -825,6 +848,24 @@ export function createCardLifecycleRuntimeHosts(
       throw new Error(
         "Die Programmtrash-Installationsfortsetzung ist ungültig.",
       );
+    const sequence = continuation.restrictedInstallGrant;
+    const wasRestricted =
+      readChoiceBindings(choice.source, "runner_program_trash_before_install")
+        ?.valuPak === true;
+    if (wasRestricted !== (sequence !== undefined))
+      throw Error("restricted_action_grant_continuation_missing");
+    if (sequence) {
+      const current = currentRestrictedActionGrant(
+        state,
+        "runner",
+        RESTRICTED_ACTION_GRANT_KEYS.valuPakProgramInstall,
+      );
+      if (
+        !current ||
+        !restrictedInstallMatches(current, restrictedInstallPayload(sequence))
+      )
+        throw Error("restricted_action_grant_continuation_changed");
+    }
     const sourceCardId = continuation.sourceCardInstanceId;
     const heapPlay = continuation.heapTopPlayGrantSourceId
       ? runnerHeapTopPlayBinding(state)
@@ -907,7 +948,16 @@ export function createCardLifecycleRuntimeHosts(
               ? (preEncounterInstall?.creditDiscount ?? 0)
               : 0),
         );
-    if (deps.availableRunnerProgramInstallCredits(state) < quotedInstallCost)
+    if (
+      deps.availableRunnerProgramInstallCredits(state) +
+        (sequence
+          ? runnerProgramInstallTemporaryCredit(state, {
+              ...restrictedInstallPayload(sequence),
+              v1922ValuPakInstallAction: true,
+            })
+          : 0) <
+      quotedInstallCost
+    )
       throw new Error("Nicht genug Credits fuer die Programminstallation.");
 
     const trashIds = deps.selectedChoiceCardIds(
@@ -987,7 +1037,10 @@ export function createCardLifecycleRuntimeHosts(
         choice.source,
         "runner_program_trash_before_install",
       )?.valuPak
-        ? { v1922ValuPakInstallAction: true }
+        ? {
+            v1922ValuPakInstallAction: true,
+            ...restrictedInstallPayload(sequence!),
+          }
         : {}),
       cardId: sourceCardId,
       ...(heapPlay

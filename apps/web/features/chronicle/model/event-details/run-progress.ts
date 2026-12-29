@@ -422,27 +422,6 @@ export function passAndRunContinuationDetail(
       importance: ended ? "critical" : "important",
     };
   }
-  if (n("vacuumLinkDieRoll", "rezzedIceRewindDieRoll") !== undefined)
-    return say(
-      b("vacuumLinkRewindApplied") === true ||
-        b("rezzedIceRewindApplied") === true
-        ? "vacuumRewind"
-        : "vacuumNoRewind",
-      {
-        roll: n("vacuumLinkDieRoll", "rezzedIceRewindDieRoll")!,
-        back: known(
-          n("vacuumLinkRewindRezzedIceBack", "rezzedIceRewindRezzedIceBack"),
-        ),
-        position:
-          n("vacuumLinkTargetIceIndex", "rezzedIceRewindTargetIceIndex") ===
-          undefined
-            ? known(undefined)
-            : n("vacuumLinkTargetIceIndex", "rezzedIceRewindTargetIceIndex")! +
-              1,
-      },
-      undefined,
-      "run",
-    );
   if (ability === "startup_immolator_trash_ice")
     return say(
       "startupImmolator",

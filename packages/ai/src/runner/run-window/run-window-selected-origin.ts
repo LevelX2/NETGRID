@@ -13,7 +13,10 @@ import {
   runRiskContractForEvaluation,
 } from "../../run-analysis/runner-plan-run-route-facts";
 import type { RunnerRunTargetEvaluation } from "../../run-analysis/runner-run-target-types";
-import { runnerEventStartsRunAfterProgramSearch } from "../../runtime/runner-canonical-card-facts";
+import {
+  runnerEventStartsRunAfterProgramSearch,
+  runnerSelectedEventStartsMultiFortSequence,
+} from "../../runtime/runner-canonical-card-facts";
 import { runnerPostBreakStealthLossChoiceBinding } from "./run-window-break-continuation";
 
 export function bindSelectedPlanActionOrigin(
@@ -48,6 +51,11 @@ export function bindSelectedPlanActionOrigin(
     ) === true;
   const canOpenRunnerRunStartOrder =
     route.head.actionType === "start_run" ||
+    runnerSelectedEventStartsMultiFortSequence(
+      input,
+      selectedAction,
+      selectedCandidate,
+    ) ||
     (selectedAction?.type === "resolve_choice" &&
       input.playerView.pendingChoice?.source === "runner.install_then_central_run") ||
     (selectedAction?.type === "play_event" &&

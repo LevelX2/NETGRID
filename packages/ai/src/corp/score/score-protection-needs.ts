@@ -90,12 +90,16 @@ export function remainingAgendaAdvancementCreditsAfterAction(
   return Math.max(0, requirement - current - placedByCurrentAction);
 }
 
+// A deadline can reserve the full conversion. A selected development
+// across two turns only reserves what must be paid in clicks this turn.
+type ScoreClickReserve = boolean | { developmentClicks: number };
+
 function corpScoreReserveForCandidate(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
   agenda: VisibleCard,
   terminalScore: boolean,
-  reserveClicksThisTurn: boolean,
+  reserveClicksThisTurn: ScoreClickReserve,
   purpose: "score" | "safekeeping" = "score",
 ): CorpScoreReserve {
   const actionCredits = finiteNonNegativeIntegerOrResolutionFailure(
@@ -145,9 +149,12 @@ function corpScoreReserveForCandidate(
           ]
         : []),
     ],
-    hardClickReserve: reserveClicksThisTurn
-      ? actionClicks + remainingAdvancementCredits
-      : 0,
+    hardClickReserve:
+      typeof reserveClicksThisTurn === "object"
+        ? reserveClicksThisTurn.developmentClicks
+        : reserveClicksThisTurn
+          ? actionClicks + remainingAdvancementCredits
+          : 0,
   };
 }
 
@@ -158,7 +165,7 @@ export function corpFundedScoreProtectionNeed(
   projectId: string,
   serverId: string,
   terminalScore: boolean,
-  reserveClicksThisTurn: boolean,
+  reserveClicksThisTurn: ScoreClickReserve,
   purpose: "score" | "safekeeping" = "score",
 ): CorpFundedRemoteAccessRiskNeed {
   const policy = corpScoreProtectionPolicy();

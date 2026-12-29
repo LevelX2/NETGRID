@@ -1,3 +1,5 @@
+import { createEventDetailContext } from "./event-detail-context";
+import { runRewindDetail } from "./chronicle-run-rewind";
 import { isFortVirusCounterEffect } from "./event-details/counters";
 import { SKIVVISS_ID } from "./card-ids";
 import { installedTrashProtection } from "./access-rig-trash";
@@ -1199,13 +1201,7 @@ export function chronicleEffectDetail(
       return say("corpPaidRunDeclined", { number }, "run");
     }
     if (subtype === "rewind_run_to_rezzed_ice_by_die")
-      return say(
-        boolean(ep, "rezzedIceRewindApplied") === true
-          ? "rewindApplied"
-          : "rewindMiss",
-        { roll: known(dieRoll) },
-        "run",
-      );
+      return runRewindDetail(createEventDetailContext(event, side, { translate: t, ...(catalog ? {cardPresentationsById:catalog} : {}) }, subject, groupServer ?? ""));
     if (subtype === "gain_credits_and_bypass_inner_ice") {
       if (p.bypassScheduled === false)
         return say("subroutineInnerBypassNoTarget", { number }, "run");

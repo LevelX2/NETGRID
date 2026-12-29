@@ -1,3 +1,4 @@
+import { grantRunnerTagAvoidanceForTest } from "../../test-fixtures/runner-tag-avoidance-fixture";
 import { localizedCardText } from "../../../../../tests/fixtures/card-localizations";
 import { expect, it } from "vitest";
 import { getPublicCardView } from "../../../../cards/src/server/index";
@@ -89,11 +90,11 @@ it.each(["corp", "runner"] as const)(
   (side) => {
     const state = fixture(1, false, side === "runner");
     const action = offer(state, (a) => a.type === "gain_credit");
-    state.runnerTagAvoidanceCredits = 1;
+    grantRunnerTagAvoidanceForTest(state);
     addRunnerTagsWithPrevention(state, action, 1, "test_receipt");
     expect(state.runnerTagReceiptTurnSerial).toBeUndefined();
     expect(state.runner.tags).toBe(0);
-    state.runnerTagAvoidanceCredits = 1;
+    grantRunnerTagAvoidanceForTest(state);
     const grip = state.runner.grip.length;
     addRunnerTagsWithPrevention(state, action, 3, "test_receipt");
     expect(state.runner.tags).toBe(2);

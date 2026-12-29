@@ -29,7 +29,7 @@ weder Spielzustand noch Replay.
 | Agenda | `agenda-corp`, `agenda-runner` | Beide verbinden den mechanischen Kontakt mit einem Akkord aus „Beyond the Firewall“. Beim Punkten der Korp klingt er tiefer aus als beim Diebstahl. |
 | Trash, Virusbereinigung | `trash`, `purge` | Wegschieben einer Karte oder digitaler Bereinigungseffekt. |
 | Trace | `trace`, `trace_lock`, `trace_escape` | Ein Ortungsimpuls für das Korp-Gebot. Bei Erfolg schließt ein Riegel, bei Fehlschlag löst sich der Ton nach oben auf. |
-| Tags | `gain-tag`, `remove_tag` | Zwei kurze Ortungstöne beim Erhalt, ein fallender Ton beim Entfernen. Ein Signal je Ereignis, unabhängig von der Anzahl der Tags. |
+| Tags | `gain-tag`, `remove_tag` | Zwei kurze Ortungstöne beim Erhalt, ein fallender Ton beim Entfernen. Ein Signal je bestätigtem Taggewinn, unabhängig von dessen Höhe. |
 | Schaden | `damage-net`, `damage-meat`, `damage-core` | Elektrischer Impuls, gedämpfter Schlag oder keramisches Knacken. Zwei Varianten pro Schadensart wechseln sich ab. Bis zu drei leiser werdende Treffer pro Folge derselben Art. |
 | Schutz | `shield` | Eine kurze Glasresonanz bestätigt wirksamen Schutz vor Schaden, Tags oder dem Trashen einer installierten Karte. |
 | Flatline | `flatline` | Ein stehender Warnton bricht ab, ein Motor läuft aus. Die Wiedergabe verwirft die laufende geordnete Folge und die übrigen Töne des tödlichen Ereignisses. |
@@ -49,6 +49,12 @@ tatsächlichen Zugwechsel. Muss die aktive Seite noch Karten abwerfen,
 erklingt das Motiv erst nach dem letzten Abwurf. Der abschließende
 Auswahlklick entfällt. Pflichtziehen, Run und Rückkehr in die Aktionsphase
 lösen keinen weiteren Seitenwechsel aus.
+
+Am Zugende können mehrere Quellen im selben Ereignis jeweils einen
+Taggewinn auslösen. Jeder bestätigte öffentliche Effekt erhält vor dem
+Zugmotiv einen eigenen Einsatz. Eine gleichzeitige Auszahlung bleibt
+hörbar. Sind alle Tags automatisch abgewehrt, erklingt einmal der
+Schutzklang. Die Anzeige der Effekte spielt die Töne nicht erneut ab.
 
 Bei gemeinsamer Zustellung mehrerer Züge bleibt jeder Wechsel an sein
 Ereignis gebunden. Innerhalb desselben Ereignisses liegen erstmals mit
@@ -112,6 +118,8 @@ löst sie unmittelbar nach Bestätigung aus. Pausen entstehen durch die
 Entscheidungen der Spielenden. Ein Zahlungsfenster für den Run, einen
 Breaker, den Rückzug oder den Agendadiebstahl bleibt bis zur Entscheidung
 still. Weitergehen und Rez-Verzicht ohne Ergebnis bleiben ebenfalls still.
+Bei Vacuum Link erklingt der Rückzug erst mit der bestätigten Wahl
+`jack_out`. Wurf, offene Wahl und Rückversetzung bleiben still.
 Nach 1,2 Sekunden Pause, einem neuen Run oder einer ICE-Aktivierung beginnt
 die Tonhöhe der Verstärkungen wieder auf der ersten Stufe.
 

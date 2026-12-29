@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { createTranslator } from "use-intl/core";
-import { getPlayerView, hashState, replayEvents } from "@netgrid/engine";
+import { getLegalActions, getPlayerView, hashState, replayEvents } from "@netgrid/engine";
+import { addCorpCardToHqForTest, addRezzedCorpIceForTest } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
+import { deriveOpponentActionCues } from "./action-cues";
+import { expectDirectDecision } from "../test-utils/chronicle-direct";
 import type { PublicGameEvent } from "@netgrid/shared";
-import { apply, setCardCounterForTest, toRunnerTurn, v196CardReleaseGame } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { apply, setCardCounterForTest, toRunnerTurn, v196CardReleaseGame, v171CardReleaseGame, moveRunnerCardToGrip } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { projectEngineEventToPublicEvent } from "../../server/src/event-projection";
 import { spectatorEvent } from "../../server/src/spectator-view";
-import { chronicleItemBelongsToSystemSetup, formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
+import { chronicleItemBelongsToSystemSetup, formatChronicleEffectItems, formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -65,9 +68,11 @@ describe("shared primary chronicle entry facts", () => {
   it.each(locales)("keeps terminal importance and setup membership in %s", locale => {
     const t = translator(locale);
     for (const viewer of viewers) {
-      const expired = formatChronicleEvent(event("time_expired", {
+      const expiry = event("time_expired", {
         actor: "corp", loserSide: "corp", winnerSide: "runner",
-      }), viewer, { translate: t });
+      });
+      const expired = formatChronicleEvent(expiry, viewer, { translate: t });
+      if (locale === "de") expectDirectDecision(expiry, viewer, {});
       expect(expired).toMatchObject({ category: "danger", importance: "critical", visibility: "public" });
       expect(expired.chips).toContain(t("event.playerClockChip"));
       expect(chronicleItemBelongsToSystemSetup(expired)).toBe(false);
@@ -111,6 +116,7 @@ describe("shared primary chronicle entry facts", () => {
         : getPlayerView(actual, viewer).publicEvents.at(-1)!;
       const live = JSON.parse(JSON.stringify(read(state))) as PublicGameEvent;
       expect(read(replay.state)).toEqual(live);
+      expectDirectDecision(live, viewer, {});
       for (const locale of locales) {
         const t = translator(locale);
         const context = { translate: t };
@@ -121,4 +127,150 @@ describe("shared primary chronicle entry facts", () => {
       }
     }
   });
+  it("uses the same primary entry for a native concealed Corp installation", () => {
+    const initial = apply(v196CardReleaseGame("chronicle-primary-entry-install"), "corp", a => a.type === "mandatory_draw");
+    const id = addCorpCardToHqForTest(initial, 588, "primary-entry-agenda");
+    const state = apply(initial, "corp", a =>
+      a.type === "install_card" && a.payload?.cardId === id && a.payload?.serverId === "new_remote",
+    );
+    expect(state.cardInstances[id]?.faceup).toBe(false);
+    expect(state.cardInstances[id]?.rezzed).toBe(false);
+    const replay = replayEvents(initial, state.eventLog.slice(initial.eventLog.length));
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(state));
+    const cards = { 588: { title: "Simple Agenda", type: "agenda" as const } };
+    const privateContext = { cardTitle: "Simple Agenda", cardText: "Private agenda rules", cardDetailLines: ["Private agenda details"] };
+    for (const viewer of viewers) {
+      const read = (actual: typeof state) => viewer === "observer"
+        ? spectatorEvent(projectEngineEventToPublicEvent(actual.eventLog.at(-1)!))
+        : getPlayerView(actual, viewer).publicEvents.at(-1)!;
+      const live = JSON.parse(JSON.stringify(read(state))) as PublicGameEvent;
+      expect(read(replay.state)).toEqual(live);
+      expectDirectDecision(live, viewer, cards, privateContext);
+      for (const locale of locales) {
+        const t = translator(locale);
+        const item = formatChronicleEvent(live, viewer, { ...privateContext, cardPresentationsById: cards, translate: t });
+        // This native public receipt is concealed in all three views; the
+        // owner's private board is not authority for the public Chronicle.
+        expect(live.publicPayload.cardDefinitionId).toBeUndefined();
+        expect(item.visibility).toBe("redacted");
+        expect(item.category).toBe("hidden");
+        expect(item.cardDefinitionId).toBeUndefined();
+        expect(JSON.stringify(item)).not.toContain("Simple Agenda");
+        expect(JSON.stringify(item)).not.toContain("Private agenda");
+        expect(item.title).toContain(t("server.remote") + " 1");
+      }
+    }
+  });
+  it.each([
+    { definition: 330, sourceTitle: "Weather-to-Finance Pipe", loss: 4, tags: 0, gain: 0, playCost: 0 },
+    { definition: 296, sourceTitle: "Edited Shipping Manifests", loss: 1, tags: 1, gain: 10, playCost: 1 },
+  ])("preserves the actual successful run credit loss and skipped access at the common entry ($sourceTitle)", ({ definition, sourceTitle, loss, tags, gain, playCost }) => {
+    const initial = toRunnerTurn(v171CardReleaseGame("chronicle-primary-entry-run-replacement"));
+    initial.corp.credits = 10;
+    initial.runner.credits = 10;
+    const source = moveRunnerCardToGrip(initial, definition);
+    // A concealed ICE which the Corp does not rez makes the original
+    // opening and eventual replacement distinct native events.
+    const ice = addRezzedCorpIceForTest(initial, 589, "hq", "unrezzed-weather-ice");
+    Object.assign(initial.cardInstances[ice]!, { rezzed: false, faceup: false });
+    let state = apply(initial, "runner", a => a.type === "play_event" && a.payload?.cardId === source);
+    // Only native voluntary passes/continuations of the one opened run.
+    for (let i = 0; state.run && i < 8; i++) {
+      const side = state.activeSide;
+      const next = getLegalActions(state, side).find(a => a.type === "continue_run" || (side === "corp" && a.type === "decline_rez"));
+      if (!next) throw Error("missing native run continuation");
+      state = apply(state, side, a => a.actionId === next.actionId);
+    }
+    expect(state.run).toBeUndefined();
+    expect(initial.corp.credits - state.corp.credits).toBe(loss);
+    expect(state.runner.tags - initial.runner.tags).toBe(tags);
+    expect(state.runner.credits - initial.runner.credits).toBe(gain - playCost);
+    const native = state.eventLog.slice(initial.eventLog.length).find(e =>
+      e.publicPayload.accessReplacement === "corp_lose_credits" &&
+      e.publicPayload.runSuccessful === true && e.publicPayload.accessSkipped === true,
+    );
+    expect(native?.publicPayload).toMatchObject({ sourceDefinitionId: definition, serverId: "hq", creditLoss: loss, tagsAdded: tags, gainedCredits: gain, runSuccessful: true, accessSkipped: true });
+    const replay = replayEvents(initial, state.eventLog.slice(initial.eventLog.length));
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(state));
+    const cards = { [definition]: { title: sourceTitle, type: "event" as const } };
+    for (const viewer of viewers) {
+      const read = (actual: typeof state) => viewer === "observer"
+        ? spectatorEvent(projectEngineEventToPublicEvent(actual.eventLog.find(e => e.eventId === native!.eventId)!))
+        : getPlayerView(actual, viewer).publicEvents.find(e => e.eventId === native!.eventId)!;
+      const live = JSON.parse(JSON.stringify(read(state))) as PublicGameEvent;
+      expect(read(replay.state)).toEqual(live);
+      expectDirectDecision(live, viewer, cards);
+      for (const locale of locales) {
+        const t = translator(locale);
+        const item = formatChronicleEvent(live, viewer, { cardPresentationsById: cards, translate: t });
+        expect(item).toMatchObject({ category: "economy", importance: "important", visibility: "public", cardDefinitionId: definition });
+        expect(item.title).toContain(t("details.weatherPipe", { subject: t(viewer === "runner" ? "actor.you" : "actor.runner"), source: sourceTitle, server: t("server.hq"), amount: loss }));
+        const effects = formatChronicleEffectItems(live, viewer, cards, t, { eventItemSuppressed: false });
+        const primaryFacts = [item.title, ...effects.map(e => e.title)].join(" ");
+        if (tags) expect(primaryFacts).toContain(t("effect.tagGainTitleRunner", { subject: t(viewer === "runner" ? "actor.you" : "actor.runner"), amount: tags }));
+        if (gain) expect(primaryFacts).toContain(t("effect.creditsGained", { subject: t(viewer === "runner" ? "actor.you" : "actor.runner"), source: sourceTitle, amount: gain }));
+
+        // Synthetic corruptions of this native receipt: labels are not fort
+        // identities, and present counts cannot be silently discarded.
+        const badFort = structuredClone(live);
+        Object.assign(badFort.publicPayload, { serverId: "bogus" });
+        const labelOnly = structuredClone(live);
+        delete labelOnly.publicPayload.serverId;
+        labelOnly.publicPayload.serverLabel = "HQ";
+        if (labelOnly.publicPayload.targets) delete labelOnly.publicPayload.targets.serverId;
+        const invalidAmounts = (["gainedCredits", "corpDrawnCount"] as const).flatMap(field =>
+          [-1, 0.5, "1"].map(value => {
+            const damaged = structuredClone(live);
+            Object.assign(damaged.publicPayload, { [field]: value });
+            return damaged;
+          }));
+        for (const damaged of [badFort, labelOnly, ...invalidAmounts]) {
+          const bad = formatChronicleEvent(damaged, viewer, { cardTitle: "Unrelated private card", cardPresentationsById: cards, translate: t });
+          expect(bad).toMatchObject({ category: "system", visibility: "redacted", diagnostic: "access-replacement-invalid" });
+          expect(bad.cardDefinitionId).toBeUndefined();
+          expect(JSON.stringify(bad)).not.toContain("Unrelated private card");
+          if (viewer !== "observer") expect(deriveOpponentActionCues({
+            viewerSide: viewer, playerView: getPlayerView(state, viewer), events: [damaged],
+            translate: t, contextByEventId: { [damaged.eventId]: { cardPresentationsById: cards } },
+          })).toEqual([]);
+        }
+        // Controlled absent/zero transport fields remain permitted: absence
+        // can also occur before the actual tag interruption has completed.
+        for (const value of [undefined, 0]) {
+          const permitted = structuredClone(live);
+          delete permitted.publicPayload.gainedCredits;
+          delete permitted.publicPayload.corpDrawnCount;
+          if (value !== undefined) Object.assign(permitted.publicPayload, { gainedCredits: value, corpDrawnCount: value });
+          expect(formatChronicleEvent(permitted, viewer, { cardPresentationsById: cards, translate: t }).diagnostic).toBeUndefined();
+        }
+        // A missing binding must not default to HQ, zero or unrelated card.
+        for (const field of definition === 330 ? ["sourceDefinitionId", "serverId", "creditLoss"] as const : []) {
+          const damaged = structuredClone(live);
+          delete damaged.publicPayload[field];
+          if (field === "serverId") {
+            delete damaged.publicPayload.serverLabel;
+            if (damaged.publicPayload.targets) {
+              delete damaged.publicPayload.targets.serverId;
+              delete damaged.publicPayload.targets.serverLabel;
+            }
+          }
+          if (field === "creditLoss" && damaged.publicPayload.amounts)
+            delete damaged.publicPayload.amounts.creditLoss;
+          if (field === "sourceDefinitionId") delete damaged.publicPayload.sourceTitle;
+          const bad = formatChronicleEvent(damaged, viewer, { cardTitle: "Unrelated private card", cardPresentationsById: cards, translate: t });
+          expect(bad, field).toMatchObject({ category: "system", visibility: "redacted", diagnostic: "access-replacement-invalid" });
+          expect(bad.title).toContain(t("panel.sequenceInvalid", { eventId: live.eventId }));
+          expect(bad.cardDefinitionId).toBeUndefined();
+          expect(JSON.stringify(bad)).not.toContain("Unrelated private card");
+          if (viewer !== "observer") expect(deriveOpponentActionCues({
+            viewerSide: viewer, playerView: getPlayerView(state, viewer), events: [damaged],
+            translate: t, contextByEventId: { [damaged.eventId]: { cardPresentationsById: cards } },
+          })).toEqual([]);
+        }
+      }
+    }
+  });
+
 });

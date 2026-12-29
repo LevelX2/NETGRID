@@ -1,5 +1,6 @@
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { CorpScoreProjectSignal } from "./corp-score-contracts";
+import { scoringTurns } from "../corp/score/score-funding-windows";
 import { protectedScoreWindowBeforeStaging } from "./corp-score-install-timing";
 import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import { readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
@@ -11,9 +12,13 @@ import type { CorpFundingOrder } from "./corp-funding-orders";
 import type { CorpProtectionDecision } from "./corp-protection-allocation";
 import type { CorpDefenseSignal } from "./corp-defense-contracts";
 import { samePlanObligations } from "./corp-strategic-offers";
+import type { ProjectedDecisionFrame } from "./turn-projection";
 import type { TurnPlanningHeadCandidate } from "./turn-planning-contracts";
 import {
   compareTurnLinePriorities,
+  searchDeterministicRemainderTurnPlans,
+  type TurnRemainderSearchLine,
+  type TurnRemainderSearchOffer,
   type TurnRemainderSearchResult,
 } from "./turn-remainder-search";
 
@@ -95,6 +100,117 @@ export function selectedIceDestinationLine(
       compareTurnLinePriorities(first, l) === 0 &&
       samePlanObligations(first, l, true),
   );
+}
+
+// Exposure creates a race to convert, not a way to interrupt a real
+// deadline. Reuse an independently offered advance only if it can meet
+// the same next turn with its own funded protection and conversion costs.
+export function competingAdvances(
+  input: AiDecisionInput,
+  first: TurnRemainderSearchLine,
+  offers: readonly TurnRemainderSearchOffer[],
+  projects: readonly CorpScoreProjectSignal[],
+  entryFrame: ProjectedDecisionFrame,
+) {
+  const view = input.playerView;
+  const next = view.own.corpFutureFlexibleClicks?.[0];
+  const due = first.priorityCoverage;
+  if (
+    first.priorityClass !== "P3" ||
+    first.steps.length !== 1 ||
+    !next ||
+    !scoringTurns(view) ||
+    due.requiredObligationIds.length !== 1 ||
+    due.requiredObligationIds[0] !== "priority-band:P3" ||
+    due.satisfiedObligationIds.length !== 1 ||
+    due.satisfiedObligationIds[0] !== "priority-band:P3" ||
+    due.deferredObligationIds.length ||
+    due.violatedObligationIds.length
+  )
+    return [];
+  const urgent = offers.filter((o) => o.head.priorityClass === "P3");
+  const source = urgent[0]?.head;
+  if (
+    !source ||
+    urgent.length !== 1 ||
+    source.candidateId !== first.steps[0]!.candidateId
+  )
+    return [];
+  const capacity = view.own.clicks - 1 + next;
+  const actions = currentLegalActionsById(input);
+  function direct(head: TurnPlanningHeadCandidate) {
+    if (
+      head.moduleId !== "corp.score_agenda" ||
+      head.rootPlanModuleId !== head.moduleId ||
+      head.executorPlanInstanceId !== head.rootPlanInstanceId ||
+      head.executorParentNeedId ||
+      head.ownsCurrentTurnScoreBudget ||
+      head.scoreWindow === "same_turn_closeout"
+    )
+      return;
+    const action = actions.get(head.currentBinding.actionId);
+    if (
+      !action ||
+      action.type !== "advance_card" ||
+      !actionMatchesCurrentDecision(input, action) ||
+      actionClickCost(action) !== 1 ||
+      actionCreditCost(action) !== 1
+    )
+      return;
+    const project = projects.find(
+      (p) => p.projectId === head.rootPlanDedupeKey,
+    );
+    const need = project?.protectionNeed;
+    const baseline = need?.baseline;
+    if (
+      !project?.feasible ||
+      project.phase !== "advance_agenda" ||
+      project.terminalScore ||
+      project.sameTurnCloseout ||
+      !project.conversion ||
+      project.conversion.runnerStealIsMatchpoint ||
+      project.conversion.remainingAdvancementClicks > capacity ||
+      project.fundingMilestone?.deadline !== "multi_turn" ||
+      project.fundingMilestone.remainingGap !== 0 ||
+      project.agendaInstanceId !== action.source ||
+      !project.actionIds?.includes(action.actionId) ||
+      !need ||
+      need.parentProjectId !== project.projectId ||
+      need.targetServerId !== project.serverId ||
+      need.observedAtStateVersion !== view.stateVersion ||
+      baseline?.knowledge !== "known" ||
+      baseline.rezSearchIncomplete ||
+      !baseline.preservesScoreCreditReserve ||
+      baseline.hardClickReserve !== 0 ||
+      baseline.totalSelectedAgendaPointCost !== 0
+    )
+      return;
+    return project;
+  }
+  const reference = direct(source);
+  if (!reference?.exposureOnlyAdvance) return [];
+  return offers.flatMap((offer) => {
+    if (
+      offer.head.priorityClass !== "P4" ||
+      offer.rootEligible !== false ||
+      offer.dependencyCandidateIds?.length !== 1 ||
+      offer.dependencyCandidateIds[0] !== source.candidateId
+    )
+      return [];
+    const other = direct(offer.head);
+    if (
+      other?.routeAssessment !== "corp_funded_protected_score_advance" ||
+      other.deadlinePressure ||
+      other.agendaInstanceId === reference.agendaInstanceId ||
+      other.serverId === reference.serverId
+    )
+      return [];
+    return searchDeterministicRemainderTurnPlans({
+      entryFrame,
+      offers: [{ ...offer, rootEligible: true, dependencyCandidateIds: [] }],
+      budget: { maximumDepth: 1 },
+    }).lines.filter((line) => samePlanObligations(first, line, true));
+  });
 }
 
 /** Compare only two already admitted, equally urgent closes. The Engine

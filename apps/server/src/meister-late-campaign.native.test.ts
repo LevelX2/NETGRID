@@ -33,37 +33,43 @@ function play(state: GameState, side: Side, actionId: string) {
 // AI decision or generated LegalAction. Each setup uses the authentic snapshots
 // resolved by the service; only the initial board and credits are synthetic.
 it.each([
+  { mode: "fast", startCredits: 0, expectRez: true },
+  { mode: "fast", startCredits: 4, expectRez: false },
   {
+    mode: "fast",
     startCredits: 0,
     expectRez: true,
-    protectedRemote: false,
-    fast: true,
-    timed: false,
-  },
-  {
-    startCredits: 4,
-    expectRez: false,
-    protectedRemote: false,
-    fast: true,
-    timed: false,
-  },
-  {
-    startCredits: 0,
-    expectRez: true,
-    protectedRemote: true,
-    fast: true,
+    protection: "active",
     timed: true,
   },
+  { mode: "paced", startCredits: 0, expectRez: true, timed: true },
+  { mode: "manual", startCredits: 0, expectRez: true, preview: true },
+  { mode: "paced", startCredits: 4, expectRez: false },
+  { mode: "manual", startCredits: 0, expectRez: false, decoy: true },
   {
-    startCredits: 0,
-    expectRez: false,
-    protectedRemote: false,
-    fast: false,
-    timed: false,
+    mode: "manual",
+    startCredits: 4,
+    expectRez: true,
+    protection: "inactive",
+    cash: 12,
   },
-])(
-  "schedules a single native late campaign opportunity ($startCredits/$protectedRemote/$fast)",
-  async ({ startCredits, expectRez, protectedRemote, fast, timed }) => {
+  {
+    mode: "fast",
+    startCredits: 4,
+    expectRez: false,
+    protection: "inactive",
+    cash: 11,
+  },
+] as const)(
+  "schedules a single native late campaign opportunity ($mode/$startCredits/$protection/$decoy)",
+  async (scenario) => {
+    const { startCredits, expectRez, mode } = scenario;
+    const fast = mode === "fast";
+    const timed = "timed" in scenario;
+    const decoy = "decoy" in scenario;
+    const protectedRemote =
+      "protection" in scenario ? scenario.protection : undefined;
+    const cash = "cash" in scenario ? scenario.cash : 13;
     const storage = new InMemoryMatchStorage();
     const inputs: ai.AiDecisionInputWithDeckCapabilities[] = [];
     const decisions: Array<ReturnType<typeof ai.chooseAiAction>> = [];
@@ -133,7 +139,7 @@ it.each([
       )!;
       state = play(state, "corp", mandatory.actionId);
       const source = Object.values(state.cardInstances).find(
-        (c) => c.definitionId === 523,
+        (c) => c.definitionId === (decoy ? 424 : 523),
       )!.instanceId;
       expect(source).toBeDefined();
       removeFromAllZones(state, source);
@@ -143,11 +149,11 @@ it.each([
         faceup: false,
         rezzed: false,
       });
-      state.corp.credits = 13;
+      state.corp.credits = cash;
       state.corp.clicks = 1;
       if (protectedRemote) {
         const ice = Object.values(state.cardInstances).find(
-          (c) => c.definitionId === 442,
+          (c) => c.definitionId === (protectedRemote === "active" ? 442 : 477),
         )!.instanceId;
         removeFromAllZones(state, ice);
         state.corp.hq.push(ice);
@@ -164,10 +170,12 @@ it.each([
             a.payload?.serverId === "new_remote",
         )!;
         state = play(state, "corp", installIce.actionId);
-        Object.assign(state.cardInstances[ice]!, {
-          faceup: true,
-          rezzed: true,
-        });
+        if (protectedRemote === "active") {
+          Object.assign(state.cardInstances[ice]!, {
+            faceup: true,
+            rezzed: true,
+          });
+        }
       }
       const install = getLegalActions(state, "corp").find(
         (a) =>
@@ -203,7 +211,7 @@ it.each([
       if (record.match.playerClock)
         record.match.playerClock.visibilityExpiresAtMs = now + 60000;
       record.match.baseline = state.baseline;
-      record.match.aiPacingMode = fast ? "fast" : "paced";
+      record.match.aiPacingMode = mode;
       record.eventLog = state.eventLog.map((e) =>
         projectEngineEventToServerRecord(
           created.matchId,
@@ -240,7 +248,11 @@ it.each([
           idempotencyKey: `meister-credit-${i}`,
         });
         expect(submitted.ok).toBe(true);
-        const after = (await service.loadForTest(created.matchId))!;
+        if (!submitted.ok) throw Error(submitted.error.code);
+        let after = (await service.loadForTest(created.matchId))!;
+        expect(
+          submitted.actorPayload.aiTurnPresentation?.optionalRunnerWindow,
+        ).toBe(!fast && i === 3 ? true : undefined);
         expect(after.gameState.runner.clicks).toBe(3 - i);
         if (i < 3) {
           expect(inputs).toHaveLength(0);
@@ -254,14 +266,72 @@ it.each([
             lateCorpCampaignWindowActions(afterHuman).some(
               (a) => a.source === source,
             ),
-          ).toBe(true);
+          ).toBe(!decoy);
+          if (!fast) {
+            expect(hashState(after.gameState)).toBe(hashState(afterHuman));
+            expect(submitted.actorPayload.aiTurnPresentation).toMatchObject({
+              activeAiSide: "corp",
+              canAdvanceAi: true,
+              optionalRunnerWindow: true,
+            });
+            const request = {
+              matchId: created.matchId,
+              side: "runner" as const,
+              sessionToken: created.hostSessionToken,
+              knownStateVersion: after.gameState.stateVersion,
+              knownMatchVersion: after.match.matchVersion,
+              mode:
+                mode === "manual"
+                  ? ("single_step" as const)
+                  : ("until_human" as const),
+            };
+            expect(
+              await service.advanceAi({
+                ...request,
+                knownStateVersion: before.gameState.stateVersion,
+              }),
+            ).toMatchObject({ ok: false, error: { code: "stale_state" } });
+            if ("preview" in scenario || decoy) {
+              const preview = await service.prepareAiDecisionDebug({
+                ...request,
+                requesterSide: "runner",
+              });
+              expect(preview.ok).toBe(!decoy);
+              if (!preview.ok) expect(preview.error.code).toBe("ai_no_action");
+              expect(
+                hashState((await storage.load(created.matchId))!.gameState),
+              ).toBe(hashState(afterHuman));
+            }
+            const result = await service.advanceAi(request);
+            if (!result.ok) throw Error(result.error.code);
+            expect(
+              result.requesterPayload.aiTurnPresentation?.optionalRunnerWindow,
+            ).toBeUndefined();
+            expect(
+              result.requesterPayload.aiTurnPresentation?.canAdvanceAi,
+            ).toBe(false);
+            expect(await service.advanceAi(request)).toMatchObject({
+              ok: false,
+              error: { code: "ai_not_active" },
+            });
+            after = (await service.loadForTest(created.matchId))!;
+            if (!expectRez) {
+              expect(hashState(after.gameState)).toBe(hashState(afterHuman));
+              expect(after.match.matchVersion).toBe(
+                request.knownMatchVersion + 1,
+              );
+            }
+          }
+          expect(inputs).toHaveLength(decoy ? 0 : 1);
           expect(after.gameState.stateVersion).toBe(
             afterHuman.stateVersion + (expectRez ? 1 : 0),
           );
           expect(decisions).toHaveLength(expectRez ? 1 : 0);
 
           expect(after.gameState.cardInstances[source]!.rezzed).toBe(expectRez);
-          expect(after.gameState.corp.credits).toBe(expectRez ? 7 : 13);
+          expect(after.gameState.corp.credits).toBe(
+            expectRez ? cash - 6 : cash,
+          );
           expect(after.gameState.activeSide).toBe("runner");
           const beforeClock = before.match.playerClock,
             afterClock = after.match.playerClock;
@@ -312,7 +382,7 @@ it.each([
             idempotencyKey: `meister-credit-${i}`,
           });
           expect(duplicate.ok).toBe(true);
-          expect(inputs.length).toBe(fast ? 1 : 0);
+          expect(inputs).toHaveLength(decoy ? 0 : 1);
           const end = getLegalActions(after.gameState, "runner").find(
             (a) => a.type === "end_turn",
           )!;
@@ -322,7 +392,7 @@ it.each([
           )!;
           expect(startDraw).toBeDefined();
           next = play(next, "corp", startDraw.actionId);
-          expect(next.corp.credits).toBe(expectRez ? 9 : 13);
+          expect(next.corp.credits).toBe(expectRez ? cash - 4 : cash);
           if (expectRez)
             expect(next.cardInstances[source]!.counters?.bit).toBe(10);
         }

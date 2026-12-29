@@ -10,7 +10,7 @@ import type {
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { publicRunEndOutcome } from "./run-end-damage";
-import { captureUnsuccessfulRunCreditRewards } from "./run-end-counter-triggers";
+import { addBrokenIceVirusCounterWithPrevention, captureUnsuccessfulRunCreditRewards, startBrokenIceVirusCounterChoice } from "./run-end-counter-triggers";
 import { resolveRunEndCreditRewards } from "../economy/run-end-credit-rewards";
 import {
   clearEncounterTemporaryTraceCredits,
@@ -1291,6 +1291,9 @@ describe("run end cleanup", () => {
 
   it("records Dupré usage during the run and resolves Pattel's Virus choices through stable pending-choice fields", () => {
     const fixture = makeHost({
+      runnerPrograms: ["dupre", "pattel_1"],
+      instances: { pattel_1: instance("pattel_1", 2022055323, { side: "runner", zone: "rig" }, { faceup: true }) },
+      definitions: { 2022055323: definition(2022055323, "program") },
       run: {
         runId: 419019,
         attackedServerId: "r1",
@@ -1329,18 +1332,29 @@ describe("run end cleanup", () => {
     };
     fixture.state.pendingBrokenIceVirusCounterChoice = {
       counterType: "pattel",
+      runId: fixture.state.run!.runId,
       sources: [{ sourceCardId: "pattel_1", amount: 2 }],
       targetIceIds: ["ice_1"],
     };
 
-    resolveBrokenIceVirusCounterChoice(fixture.host, fixture.legalAction, {
+    const answer = {
       side: "runner",
       actionId: "rn",
       type: "resolve_choice",
       selectedChoices: {
         selectedOptionIds: ["source_pattel_1_target_ice_1"],
       },
-    } as unknown as Parameters<typeof resolveBrokenIceVirusCounterChoice>[2]);
+    } as unknown as Parameters<typeof resolveBrokenIceVirusCounterChoice>[2];
+    const pending = fixture.state.pendingBrokenIceVirusCounterChoice;
+    for (const runId of [undefined, 0, "invalid"]) {
+      Object.assign(pending, { runId });
+      const before = JSON.stringify({ state: fixture.state, action: fixture.legalAction });
+      expect(() => resolveBrokenIceVirusCounterChoice(fixture.host, fixture.legalAction, answer))
+        .toThrow("installed_ice_virus_counter_run_binding_invalid");
+      expect(JSON.stringify({ state: fixture.state, action: fixture.legalAction })).toBe(before);
+    }
+    pending.runId = fixture.state.run!.runId;
+    resolveBrokenIceVirusCounterChoice(fixture.host, fixture.legalAction, answer);
 
     expect(fixture.state.pendingChoice).toBeUndefined();
     expect(fixture.state.cardInstances.ice_1?.counters?.pattel).toBe(2);
@@ -1353,6 +1367,21 @@ describe("run end cleanup", () => {
       choiceVisibility: "public",
     });
   });
+
+  it.each([undefined, 0, "invalid"])(
+    "rejects broken-ICE counter owners without a valid run binding (%s) before mutation",
+    (runId) => {
+      const fixture = makeHost();
+      const invokeAdd = addBrokenIceVirusCounterWithPrevention as (...args: unknown[]) => number;
+      const invokeChoice = startBrokenIceVirusCounterChoice as (...args: unknown[]) => void;
+      const before = JSON.stringify({ state: fixture.state, action: fixture.legalAction });
+      expect(() => invokeAdd(fixture.host, runId, "missing_source", "ice_1", 1, fixture.legalAction))
+        .toThrow("installed_ice_virus_counter_run_binding_invalid");
+      expect(() => invokeChoice(fixture.host, runId, ["ice_1"], fixture.legalAction))
+        .toThrow("installed_ice_virus_counter_run_binding_invalid");
+      expect(JSON.stringify({ state: fixture.state, action: fixture.legalAction })).toBe(before);
+    },
+  );
 
   it("applies each Pattel source amount independently without double-counting a shared target", () => {
     const fixture = makeHost({
@@ -1396,6 +1425,7 @@ describe("run end cleanup", () => {
     };
     fixture.state.pendingBrokenIceVirusCounterChoice = {
       counterType: "pattel",
+      runId: fixture.state.run!.runId,
       sources: [
         { sourceCardId: "pattel_1", amount: 1 },
         { sourceCardId: "pattel_2", amount: 2 },
@@ -1421,6 +1451,12 @@ describe("run end cleanup", () => {
       brokenIceVirusCounterAssignmentCount: 2,
       remainingCounters: 3,
     });
+    // Synthetic varying source amounts exercise only the common receipt owner.
+    const scope = {kind:"installed_corp_card",serverId:"r1",area:"ice",positionKey:"ice:0"};
+    expect(fixture.legalAction.resolvedEffects).toMatchObject([
+      {sourceCardInstanceId:"pattel_1",addedCounterAmount:1,remainingCounters:1,counterMutation:{scope,before:0,after:1,amount:1}},
+      {sourceCardInstanceId:"pattel_2",addedCounterAmount:2,remainingCounters:3,counterMutation:{scope,before:1,after:3,amount:2}},
+    ]);
   });
 
   it("records and trashes Rent-I-Con-style breakers used during the run", () => {

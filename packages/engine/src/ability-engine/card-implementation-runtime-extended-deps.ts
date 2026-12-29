@@ -7,6 +7,7 @@ import type {
   CardInstanceId,
   CounterType,
   GameState,
+  RunnerTagAvoidanceSource,
   LegalAction,
   PurgeableRunnerVirusCounterType,
   ServerId,
@@ -252,7 +253,7 @@ export type CardImplementationRuntimeExtendedDependencies = {
     mode: "amount" | "up_to_amount" | "all",
     amount?: number,
   ) => CardEffectRemoveTagsResult;
-  avoidNextTag: (state: GameState, amount: 1) => CardEffectAvoidTagResult;
+  avoidNextTag: (state: GameState, amount: 1, source: RunnerTagAvoidanceSource) => CardEffectAvoidTagResult;
   addRunnerTagsWithPrevention: (
     state: GameState,
     legalAction: LegalAction,

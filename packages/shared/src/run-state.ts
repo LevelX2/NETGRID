@@ -12,6 +12,28 @@ import type { ServerId } from "./server-ids";
 import type { PurgeableRunnerVirusCounterType } from "./turn-state";
 import type { SubroutineType, SubroutineDefinition } from "./card-definitions";
 
+/** Public native receipt; positions are zero-based, and no physical card IDs cross the boundary. */
+export type RezzedIceRewindBinding = {
+  runId: RunId;
+  serverId: Exclude<ServerId, "new_remote">;
+  sourceDefinitionId: CardDefinitionId;
+  sourcePosition: { kind: "temporary" } | { kind: "installed"; iceIndex: number };
+};
+export type RezzedIceRewindChoiceReceipt = RezzedIceRewindBinding & {
+  die: 1 | 2 | 3;
+  choiceId: string;
+  choiceStateVersion: number;
+  target: { kind: "no_installed_ice" } |
+    { kind: "installed"; iceIndex: number; definitionId?: CardDefinitionId };
+};
+export type RezzedIceRewindReceipt =
+  | (RezzedIceRewindBinding & { stage: "miss"; die: 4 | 5 | 6 })
+  | (RezzedIceRewindChoiceReceipt & { stage: "choice_opened" })
+  | (RezzedIceRewindChoiceReceipt & {
+      stage: "resolved";
+      outcome: "jack_out" | "repositioned" | "continued_without_installed_ice";
+    });
+
 export type AccessStealCostModifierSnapshot = {
   sourceCardInstanceId: CardInstanceId;
   sourceDefinitionId: CardDefinitionId;

@@ -1,5 +1,5 @@
 import { isInstalledCorpIce } from "../../mechanics/maintenance-state";
-import { publicCounterMutation } from "../../mechanics/public-counter-mutations";
+import { installedCorpPosition, publicCounterMutation } from "../../mechanics/public-counter-mutations";
 import type {
   CardDefinitionId,
   CardInstanceId,
@@ -9,6 +9,7 @@ import type {
   PurgeableRunnerVirusCounterBucket,
   PurgeableRunnerVirusCounterType,
   ResolvedGameEffect,
+  RunId,
   ServerId,
 } from "@netgrid/shared";
 import type { CardVirusCounterImplementation } from "../../ability-engine/definition-types";
@@ -19,7 +20,7 @@ import {
 } from "./run-end-cleanup-contracts";
 import { successfulRunServerId } from "./run-server-identities";
 import { successfulRunVirusTriggerMatches } from "@netgrid/cards/engine";
-import { isRemoteServerId, bindChoiceSource } from "@netgrid/shared";
+import { isRemoteServerId, bindChoiceSource, isRunId } from "@netgrid/shared";
 import { recordUnsuccessfulRunnerTurnRun } from "../../mechanics/runner-turn-run-history";
 
 export type RunnerVirusCounterPreventionSummary = {
@@ -228,26 +229,26 @@ export function applyV181SuccessfulRunCounterTriggers(
       const added = sourceBindings.reduce(
         (sum, source) =>
           sum +
-          host.counters.addVirusCounterWithCounterPrevention(
-            targetIceId,
-            "pattel",
-            source.amount,
-            legalAction,
+          addBrokenIceVirusCounterWithPrevention(
+            host, run.runId, source.sourceCardId, targetIceId, source.amount, legalAction,
           ),
         0,
       );
       if (legalAction) {
+        const targetDefinitionId = publicBrokenIceDefinitionId(host.state, targetIceId);
         legalAction.payload = {
           ...(legalAction.payload ?? {}),
           abilityId: "broken_ice_virus_counter",
           brokenIceVirusCounterAdded: added,
-          targetCardDefinitionId: host.cards.definitionFor(targetIceId).id,
+          brokenIceVirusCounterAssignmentCount: sourceBindings.length,
+          ...(targetDefinitionId === undefined ? {} : { targetCardDefinitionId: targetDefinitionId }),
           remainingCounters: host.counters.cardCounter(targetIceId, "pattel"),
         };
       }
     } else if (targetIceIds.length > 1) {
       startBrokenIceVirusCounterChoice(
         host,
+        run.runId,
         targetIceIds,
         legalAction,
         "pattel",
@@ -447,6 +448,51 @@ export function isAttackedServerVirusCounterTarget(
   return target.kind === "pox_server" || target.kind === "fait_server";
 }
 
+type CardVirusCounterTarget = Extract<NonNullable<GameState["pendingVirusCounterPrevention"]>["targets"][number], { kind: "card" }>;
+export type BoundBrokenIceVirusCounterTarget = CardVirusCounterTarget & {
+  successfulRunSource: NonNullable<CardVirusCounterTarget["successfulRunSource"]>;
+};
+
+export function isBoundBrokenIceVirusCounterTarget(target: NonNullable<GameState["pendingVirusCounterPrevention"]>["targets"][number]): target is BoundBrokenIceVirusCounterTarget {
+  return target.kind === "card" && target.counterType === "pattel";
+}
+
+export function publicBrokenIceDefinitionId(state: GameState, targetIceId: CardInstanceId): CardDefinitionId | undefined {
+  const ice = state.cardInstances[targetIceId];
+  return ice && (ice.rezzed || ice.faceup) ? ice.definitionId : undefined;
+}
+
+/** Both direct and chosen installed-ICE assignments use the same real prevention
+ * and counter mutation owner. The public target and origin are captured before
+ * that owner can queue any one of the assigned units. */
+export function addBrokenIceVirusCounterWithPrevention(
+  host: RunEndCleanupHost, runId: RunId, sourceCardId: CardInstanceId,
+  targetIceId: CardInstanceId, amount: number, legalAction?: LegalAction,
+): number {
+  if (!isRunId(runId))
+    throw Error("installed_ice_virus_counter_run_binding_invalid");
+  const scope = installedCorpPosition(host.state, targetIceId);
+  const sourceCard = host.state.cardInstances[sourceCardId];
+  if (scope?.kind !== "installed_corp_card" || scope.area !== "ice" ||
+      !sourceCard || sourceCard.controller !== "runner" || !sourceCard.faceup)
+    throw Error("Die Broken-ICE-Virus-Counter-Auswahl ist ungueltig.");
+  const source = host.cards.definitionFor(sourceCardId);
+  const targetDefinitionId = publicBrokenIceDefinitionId(host.state, targetIceId);
+  const target: BoundBrokenIceVirusCounterTarget = {
+    kind: "card", cardId: targetIceId, counterType: "pattel",
+    successfulRunSource: {
+      runId, sourceCardInstanceId: sourceCardId, sourceDefinitionId: source.id,
+      sourceTitle: source.title, targetScope: scope,
+      ...(targetDefinitionId === undefined ? {} : { targetDefinitionId }),
+    },
+  };
+  const before = host.counters.cardCounter(targetIceId, "pattel");
+  const summary = applyRunnerVirusCounterPrevention(host, amount, target, legalAction);
+  if (summary.added > 0) host.counters.addCardCounter(targetIceId, "pattel", summary.added);
+  if (legalAction) appendFortVirusCounterEffect(legalAction, target, before, summary);
+  return summary.added;
+}
+
 export function fortVirusCounterRemaining(
   state: GameState, target: AttackedServerVirusCounterTarget,
 ): number {
@@ -459,24 +505,27 @@ export function fortVirusCounterRemaining(
  * can publish the amount added, the amount prevented, and their actual costs. */
 export function appendFortVirusCounterEffect(
   legalAction: LegalAction,
-  target: AttackedServerVirusCounterTarget,
+  target: AttackedServerVirusCounterTarget | BoundBrokenIceVirusCounterTarget,
   before: number,
   summary: RunnerVirusCounterPreventionSummary,
 ): void {
-  const counterType = target.kind === "pox_server" ? "pox" : "fait";
+  const source = target.kind === "card" ? target.successfulRunSource : target;
+  const counterType = target.kind === "card" ? target.counterType : target.kind === "pox_server" ? "pox" : "fait";
+  const scope = target.kind === "card" ? target.successfulRunSource.targetScope : { kind: "server" as const, serverId: target.serverId };
   const remaining = before + summary.added;
   const effects = (legalAction.resolvedEffects ??= []);
   effects.push({
-    effectId: `${target.runId}.${target.sourceCardInstanceId}.fort_virus.${effects.length}`,
+    effectId: `${source.runId}.${source.sourceCardInstanceId}.${target.kind === "card" ? "ice_virus" : "fort_virus"}.${effects.length}`,
     kind: "counter_change",
     visibility: "public",
     reason: "runner_virus_successful_run",
     side: "runner",
-    sourceCardInstanceId: target.sourceCardInstanceId,
-    sourceDefinitionId: target.sourceDefinitionId,
-    sourceTitle: target.sourceTitle,
-    runId: target.runId,
-    serverId: target.serverId,
+    sourceCardInstanceId: source.sourceCardInstanceId,
+    sourceDefinitionId: source.sourceDefinitionId,
+    sourceTitle: source.sourceTitle,
+    runId: source.runId,
+    serverId: scope.serverId,
+    ...(target.kind === "card" && target.successfulRunSource.targetDefinitionId !== undefined ? {targetCardDefinitionId: target.successfulRunSource.targetDefinitionId} : {}),
     counterType,
     addedCounterAmount: summary.added,
     remainingCounters: remaining,
@@ -485,11 +534,12 @@ export function appendFortVirusCounterEffect(
       prevented: summary.prevented,
       creditsPaid: summary.creditsPaid,
       chargesSpent: summary.preventionChargesSpent,
+      ...(target.kind === "card" ? {targetScope: target.successfulRunSource.targetScope} : {}),
     },
     ...(summary.added > 0 ? {
       counterMutation: publicCounterMutation({
         operation: "add", counterType, before, after: remaining,
-        scope: { kind: "server", serverId: target.serverId },
+        scope,
       }),
     } : {}),
   });
@@ -549,11 +599,14 @@ export function successfulRunMatchesVirusTrigger(
 
 export function startBrokenIceVirusCounterChoice(
   host: RunEndCleanupHost,
+  runId: RunId,
   targetIceIds: CardInstanceId[],
   legalAction?: LegalAction,
   counterType: Extract<CounterType, "pattel"> = "pattel",
   sources: Array<{ sourceCardId: CardInstanceId; amount: number }> = [],
 ): void {
+  if (!isRunId(runId))
+    throw Error("installed_ice_virus_counter_run_binding_invalid");
   if (host.state.pendingChoice)
     throw new Error("Es ist bereits eine Choice offen.");
   const validSources = sources
@@ -570,10 +623,14 @@ export function startBrokenIceVirusCounterChoice(
   if (validSources.length === 0 || validTargets.length === 0) return;
   const options = validSources.flatMap((source) =>
     validTargets.map((cardId) => {
-      const definition = host.cards.definitionFor(cardId);
+      const position = installedCorpPosition(host.state, cardId);
+      const server = position?.kind === "installed_corp_card" ? host.servers.mustServer(position.serverId) : undefined;
+      const index = server?.ice.indexOf(cardId) ?? -1;
+      const location = server && index >= 0 ? `${host.servers.publicServerLabel(server.id) ?? server.id}, ICE ${index + 1}` : "Gebrochenes ICE";
+      const title = publicBrokenIceDefinitionId(host.state, cardId) === undefined ? location : `${host.cards.definitionFor(cardId).title} · ${location}`;
       return {
         id: `source_${source.sourceCardId}_target_${cardId}`,
-        label: `${definition.title} (${source.sourceCardId})`,
+        label: `${title} (${source.sourceCardId})`,
         publicLabel: "Gebrochenes ICE",
         value: cardId,
         metadata: {
@@ -584,6 +641,7 @@ export function startBrokenIceVirusCounterChoice(
     }),
   );
   host.state.pendingBrokenIceVirusCounterChoice = {
+    runId,
     counterType,
     sources: validSources,
     targetIceIds: validTargets,

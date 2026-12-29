@@ -720,7 +720,18 @@ die Rücknahme nach HQ und die Zugriffsgrenze, soweit öffentlich belegt.
 Nur die zugehörige Antwort entfernt die offene Frage. Ein passender
 Runkopf übernimmt das Fort. Das prüft
 `app/identification-please-chronicle.test.tsx` für Annahme und Verzicht.
-Eigenständige Taggewinne behalten jeweils ihre eigene Menge.
+Eigenständige Taggewinne behalten jeweils ihre eigene Menge. Am
+Zugwechsel bleiben bestätigte Tag- und Präventionsbelege unabhängig vom
+reinen Übergang. Der gemeinsame Receipt-Reader bindet die öffentliche
+Effektidentität, bekannte Quelle und die handelnde bzw. betroffene Seite
+vor der Hinweisfilterung; die primäre Aktion besitzt weder diese zusätzliche
+Marke noch erneut deren Ton. Öffnung, tatsächlicher Tag, automatisch
+verhinderter Tag und Einmalverbrauch bleiben getrennt. Bei ausgeschalteten
+Hinweisen bestätigt derselbe Ergebnisowner die tatsächlichen Tagzugänge
+über den direkten Audiopfad, nicht nochmals über das flache Ereignisfeld.
+Eine tatsächliche eigene Kontobewegung behält im schwebenden Modus den
+bestehenden Kontohinweis; dessen Primärcue erhält keinen zweiten Tagbadge
+oder Tagton. Die unabhängige Tagquittung bleibt dafür allein zuständig.
 Die Ziehgebühr erscheint bei einer Installation oder Wartung
 ebenfalls nur einmal. Das prüfen `app/action-cues.test.ts` und
 `app/an-open-tab-presentation.test.tsx` im Webpaket.
@@ -1022,11 +1033,32 @@ Die Kartenmenüzeile ist eine lokalisierte Checkbox mit konstantem Text;
 Aktionslisten unterscheiden Aufbewahren und Freigeben. Der Status liegt im
 Spielzustand und ist auch nach Reconnect oder im Replay verfügbar.
 
-`formatChronicleEvent` verwendet bei gesetztem `context.translate` direkt
-`formatSemanticChronicleEvent`. Die Spezialfälle des älteren deutschen
-Formatters werden dabei nicht automatisch übernommen. Der produktive Pfad
-bindet deshalb `chronicle-detail-presentation.ts` für strukturierte
-Ereignisdetails, Zusatzinformationen und Effektergebnisse ein.
+`formatChronicleEvent` ist der öffentliche Primäreinstieg für direkte
+Aufrufer, Panel und Cues. Er normalisiert den optionalen Translator einmal
+auf den echten deutschen Katalogtranslator `germanChronicleTranslate`.
+Mit oder ohne expliziten Translator gelten dieselben Diagnosegrenzen und
+spezifischen Access-/Trace-/Rig-Owner sowie danach
+`formatSemanticChronicleEvent`. Die strukturierte Ereignis- und
+Effektpräsentation bindet öffentliche Quellen, Ziel, tatsächlich bezahlte
+Beträge und Folgen; fehlende Daten rechtfertigen keinen Ersatzfort oder
+mutmaßlichen Kartentitel. Die alte Inline-Routingliste und der zweite
+deutsche Ausführungspfad sind stillgelegt. Die verbleibenden Legacy-
+Deklarationen und Typaufrufer bleiben bis zur gesonderten Freigabe erhalten.
+
+Verdeckte Korp-Installationen bleiben in der öffentlichen Chronik und im
+Cue verdeckt, auch bei bekanntem Fort ohne belegte Platzierung. Ein
+erfolgreicher Run mit Credit-Verlust statt Karten-Access zeigt den
+tatsächlichen Betrag, den Access-Ersatz und tatsächlich zusätzlich
+gutgeschriebene Credits; Tags werden durch den unabhängigen Effektowner
+ausgegeben. Fehlt die gebundene Quelle, der Fort oder der tatsächliche
+Preis, bleibt der Eintrag neutral (`access-replacement-invalid`) ohne
+Kartenbezug oder Erfolgston.
+Der Fort wird an eine kanonische öffentliche Fort-ID gebunden; ein
+Anzeigelabel ersetzt sie nicht. Bereits vorhandene zusätzliche Gewinn- oder
+Ziehmengen müssen nichtnegative sichere Ganzzahlen sein, einschließlich0.
+Bis zum Ende einer tatsächlichen Unterbrechung dürfen diese Zusatzbelege
+fehlen; ungültige vorhandene Werte ergeben dieselbe neutrale Diagnose. Diese Vereinheitlichung ändert keine
+Spielregeln oder übrigen Mechanikfamilien.
 
 Bei Schlaghund gehören Wurf, Tags und das aktuelle Ergebnis in den
 sichtbaren Titel. Eine offene Schadensentscheidung meldet noch keine
@@ -1491,6 +1523,30 @@ Verzicht, unterbrochenen Nachschub und normale Nachschuboperationen in DE/EN/FR
 aus beiden Spielersichten. Die AI-Paketregression prüft außerdem unveränderte
 Vorgängerzustände, die Fortschrittsinvariante und Replay/StateHash.
 
+### Tatsächlich verzögerte Korp-Abgänge am Runner-Zugende
+
+Die aufgelöste Run-Subroutine `end_the_run_and_trash_source_at_end_of_turn`
+und der installierte Lifecycle-Marker kündigen den späteren Abgang an. Der
+Zugende-Owner wertet die bereits gebundenen physischen Quellen aus. Nur ein
+wirklich noch installiertes Ziel, das über den bestehenden Lifecycle-Owner
+ins Archiv gegangen ist, erhält einen `trash_card`-Effekt mit Grund
+`delayed_corp_installed_trash_at_turn_end`, Seite Korp und Betrag eins. Die
+Definition stammt aus dem tatsächlich offenen Archivabgang, nicht aus
+verdeckter Installation oder späterem Brett. Physische interne Kennungen
+gehören nicht in diese Quittung. Zwei Exemplare erhalten getrennte Effekt-IDs.
+Nach der synchronen Lifecycle-Mutation liefert der gemeinsame Instanzleser
+den aktuellen Kartenwert für die Quittung.
+
+Der gemeinsame Effektleser validiert den aktuellen Beleg vor dem Filter,
+verwendet dessen ursprüngliche Effekt-ID und die vorhandene Zugende-Trash-
+Lokalisierung in der Effekt-Reihenfolge. Der äußere Aktionstyp ist nicht
+entscheidend: eine vorausgehende Schadens-/Rewardwahl kann den Abgang in einer
+späteren Aktion ausführen, weitere Fenster können nach dem Abgang folgen.
+Die frühere flache CSV ersetzt fehlende oder beschädigte Belege nicht.
+Unabhängige Auszahlungen, Schaden, Archivdienst und andere Folgen behalten
+ihre bestehenden Owner. Künftige Karten mit dieser Subroutine verwenden
+denselben Mutations- und Ergebnisowner, keine neue Karten-ID-Ausnahme.
+
 ### Tagvermeidung bei Ziehen und Zugende
 
 Bei einer Tagfolge durch eine gerezzte Installation bindet
@@ -1526,6 +1582,20 @@ Fensterpaar mit gemeinsamer Ursache. `tagsAdded` enthält am Zugende die
 Summe der tatsächlichen Neuzugänge dieser Aktion. Die Engine sammelt intern
 über mehrere Aktionen in `endTurnTagIfRunnerReceivedTagAdded`. Die Chronik
 verwendet nur die öffentlichen Einzelbelege und die Zahl der aktuellen Aktion.
+
+Die automatische Einmalvermeidung unterscheidet im selben
+`tag_prevention`-Ergebnisvertrag die Gewährung (`one_shot_granted`)
+vom wirklichen Verbrauch (`one_shot_consumed`). Beide tragen einen
+öffentlichen, nicht aus physischen oder verdeckten IDs abgeleiteten
+Grantbezug und den wirklichen Rest. Beim Verbrauch benennt
+`shieldDefinitionId` die ursprünglich gewährende Karte, die
+`sourceDefinitionId` ausschließlich die belegte öffentliche Tagursache,
+falls vorhanden. Ein offenes Angebot und ein bereits vom anderen Schild
+vermiedener Tag sind keine Einmalvermeidung. Die vorhandene Effektliste
+zeigt die tatsächlichen Schritte und getrennte Zahlungen einmal, ohne
+Rekonstruktion aus Brett, Karten-ID oder Gesamttagzahl. Neue Karten mit
+diesem Mechanikvertrag benötigen dieselbe öffentliche Quellen-/Restbindung
+und vorhandenen Übersetzungen, keine zusätzliche Darstellung.
 
 ### Quellenbindung bei Zugriffsschaden und Verhinderung
 
@@ -1597,3 +1667,23 @@ bleibt maßgeblich; der Runner erhält vor dem Reveal keine Korp-Gebotshöhe.
 Native Gegenproben in `choice-view.test.ts` und `decision-source.test.tsx`
 prüfen alle drei Profile und beide Bieterseiten; die Firefox-Prüfung prüft
 zusätzlich das Drei-Spalten-Raster und die unveränderten Optionsbindungen.
+
+
+### Würfelgebundene Run-Rückversetzung
+
+Chronik, effektbezogene Projektion und Cue verwenden dieselbe Leselogik des
+öffentlichen `rezzedIceRewind`-Belegs. Die Öffnung bleibt eine offene Wahl;
+erst der Abschluss benennt die tatsächliche Entscheidung, ohne nochmals einen
+Wurf darzustellen. Die Primärzeile besitzt diese Folge; nur der dazugehörige
+Subroutine-Effekt wird nicht erneut ausgegeben. Ein fehlender oder
+widersprüchlicher Beleg ist eine lokale neutrale Diagnose, kein Ersatzurteil.
+Kartenidentität und Fort werden nur aus dem gebundenen öffentlichen Beleg
+gelesen; verdeckte Positionen bleiben namenlos.
+Die konkrete Subroutine bindet Quelle und Wurf bei Öffnung/Nichtwirkung;
+die Choice-Antwort bindet ihre Quelle beim Abschluss. Eine unabhängige
+äußere Aktionsquelle im selben Ereignis wird nicht als Subroutinenquelle
+behandelt. Vorhandene Fortangaben müssen dem Beleg entsprechen. Für jede öffentlich
+mitgelieferte Zieldefinition ist ihr Katalogtitel ebenso erforderlich wie
+für die Quelle; eine fehlende Präsentation ergibt dieselbe neutrale
+Diagnose und keinen Ersatznamen. Verdeckte Ziele ohne Definition bleiben
+zulässig namenlos.

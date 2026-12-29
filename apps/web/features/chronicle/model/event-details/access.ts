@@ -1,9 +1,9 @@
-import type { CardDefinitionId } from "@netgrid/shared";
+import { isRemoteServerId, type CardDefinitionId } from "@netgrid/shared";
 import type { EventDetailContext } from "../event-detail-context";
 import { hasBeforeAccessDecision } from "../resolved-choices";
 import type { ChronicleDetail } from "../detail-types";
-import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
-import { revealedCardTitles } from "../detail-payload";
+import { cardDefinitionIdValue, cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
+import { quantity, record, revealedCardTitles } from "../detail-payload";
 import { cardRunOpening } from "../card-run-opening";
 import { chronicleServerLabel, runTargetInHeading } from "../chronicle-public-location";
 import { isRunCreditLossReplacementPayload } from "../../../actions/action-payload";
@@ -245,13 +245,51 @@ export function runReplacementAndStartDetail(
     s("accessReplacement") === "corp_lose_credits" &&
     b("runSuccessful") === true &&
     b("accessSkipped") === true
-  )
-    return say(
-      "weatherPipe",
-      { amount: known(n("creditLoss")) },
-      detail("accessReplaced"),
-      "run",
-    );
+  ) {
+    const sourceId = cardDefinitionIdValue(p.sourceDefinitionId);
+    const sourceTitle = facts.name(sourceId) ?? s("sourceTitle");
+    const fort = p.serverId;
+    const amounts = record(p.amounts);
+    const invalidExtra = [p.gainedCredits, p.corpDrawnCount, amounts?.gainedCredits, amounts?.corpDrawnCount]
+      .some(value => value !== undefined && !quantity(value));
+    const amount = n("creditLoss");
+    if (sourceId === undefined || !sourceTitle ||
+        !(fort === "hq" || fort === "rd" || fort === "archives" || isRemoteServerId(fort)) ||
+        amount === undefined || !Number.isSafeInteger(amount) || amount < 0 || invalidExtra)
+      return {
+        title: t("panel.sequenceInvalid", { eventId: facts.event.eventId }),
+        category: "system", importance: "important", visibility: "redacted",
+        diagnostic: "access-replacement-invalid", hasProjectedOutcome: true,
+        groupLabel: t("category.system"), chips: [], replaceCardContext: true,
+      };
+    const server = chronicleServerLabel(fort, t);
+    const result = say("weatherPipe", { source: sourceTitle, server, amount }, detail("accessReplaced"), "economy");
+    const gain = n("gainedCredits");
+    const draw = n("corpDrawnCount");
+    const actualPositive = (value: number | undefined): value is number =>
+      value !== undefined && Number.isSafeInteger(value) && value > 0;
+    // The same native completion can pay the Runner as well. Tags already
+    // have a separate actual-effect owner; do not narrate them twice here.
+    const extra = [
+      ...(actualPositive(gain) ? [t("effect.creditsGained", {
+        subject: t(facts.side === "runner" ? "actor.you" : "actor.runner"), source: sourceTitle, amount: gain,
+      })] : []),
+      ...(actualPositive(draw) ? [t("effect.cardsDrawn", {
+        subject: t(facts.side === "corp" ? "actor.you" : "actor.corp"), source: sourceTitle, count: draw,
+      })] : []),
+    ];
+    return {
+      ...result,
+      title: [result.title, ...extra].join(" "),
+      importance: "important",
+      cardDefinitionId: sourceId,
+      cardTitle: sourceTitle,
+      groupLabel: t("group.run", { server }),
+      chips: [sourceTitle, t("category.run"), detail("accessReplacedChip"), `${t("side.corp")} -${amount}`,
+        ...(actualPositive(gain) ? [`${t("side.runner")} +${gain}`] : [])],
+      replaceCardContext: true,
+    };
+  }
   function eventRun() {
     const declared = cardRunOpening(facts.event)?.redirectedFrom;
     const grouped = p.serverId !== undefined && p.serverId === facts.context.runGroupServerId;

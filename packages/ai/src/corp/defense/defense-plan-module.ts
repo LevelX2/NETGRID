@@ -1243,7 +1243,7 @@ export function strategicDefenseInvestments(
   review?: import("../../plans/corp-installation-review").InstallationReview,
   cover?: "opening" | "expanded",
   centralDefense = false,
-  scoreFort?: "opening" | "reuse",
+  scoreFort?: "opening" | "reuse" | "project" | { newScoreFortFor: string },
 ): DefenseInvestment[] {
   const d = domain(context);
   const { signals, selectedBand, materializedActionIds } =
@@ -1253,24 +1253,42 @@ export function strategicDefenseInvestments(
       d.centralDefenseAllocation,
     );
   const allocation = d.centralDefenseAllocation;
-  // A protected score project can move the sole agenda out of HQ. The
-  // simulator must still prove that move on the projected continuation.
+  // A central instruction may hide the prepared score offer. A fresh
+  // portfolio also needs its own materialized offer, since only the
+  // incumbent's actions have already been passed to turn search.
   const projects: DefenseInvestment[] = [];
+  const fresh = typeof scoreFort === "object";
+  const project = scoreFort === "project" || fresh;
   if (
     scoreFort &&
     !remoteOnly &&
-    selectedBand.kind === "generic" &&
-    selectedBand.priorityClass === "P3" &&
-    selectedBand.candidates.length === 1 &&
     allocation?.status === "known" &&
-    allocation.selectedServerId === "hq"
+    !engineRandomizedCentralIceInstallNearTie(
+      context,
+      selectedBand.candidates,
+      allocation,
+    ) &&
+    ((fresh && !["P1", "P2", "P3"].includes(selectedBand.priorityClass)) ||
+      (selectedBand.kind === "generic" &&
+        (project || selectedBand.candidates.length === 1) &&
+        ((project && selectedBand.priorityClass === "P2") ||
+          (selectedBand.priorityClass === "P3" &&
+            (project || allocation.selectedServerId === "hq")))))
   ) {
     for (const signal of signals) {
       if (
         signal.kind !== "score_protection_install" ||
         signal.delegatedPriorityClass !== "P4" ||
+        (fresh &&
+          (signal.serverId !== "new_remote" ||
+            signal.effect !== "satisfied" ||
+            !d.scoreProjects.some(
+              (p) =>
+                p.projectId === signal.parentProjectId &&
+                p.agendaInstanceId === scoreFort.newScoreFortFor,
+            ))) ||
         (signal.serverId === "new_remote"
-          ? scoreFort !== "opening"
+          ? scoreFort === "reuse"
           : !isRemoteServerId(signal.serverId))
       )
         continue;
@@ -1286,6 +1304,7 @@ export function strategicDefenseInvestments(
         });
     }
   }
+  if (fresh) return projects;
   if (
     centralDefense &&
     !remoteOnly &&

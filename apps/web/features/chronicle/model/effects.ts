@@ -1,3 +1,5 @@
+import { isOneShotTagAvoidance, readOneShotTagAvoidance, turnEndTagResults } from "./chronicle-tag-shield";
+import { readRunRewind } from "./chronicle-run-rewind";
 import { assertFortVirusCounterEffectKind, isFortVirusCounterEffect } from "./event-details/counters";
 import { isPublicResolvedGameEffectId } from "@netgrid/shared";
 import { reportedRigEffect } from "./access-rig-trash";
@@ -58,20 +60,30 @@ export function formatChronicleEffectItems(
   // A malformed fort receipt must not silently disappear in the generic
   // numeric effect parser, or collapse two physical sources by one ID.
   const rawEffects = event.publicPayload.resolvedEffects;
+  turnEndTagResults(event);
   if (Array.isArray(rawEffects)) {
     for (const effect of rawEffects) {
-      if (!effect || !isFortVirusCounterEffect(effect)) continue;
+      if (!effect) continue;
+      if (isOneShotTagAvoidance(effect)) {
+        const receipt = readOneShotTagAvoidance(event, effect);
+        if (!receipt || !isPublicResolvedGameEffectId(effect.effectId) ||
+            rawEffects.filter(candidate => candidate?.effectId === effect.effectId).length !== 1 ||
+            rawEffects.filter(candidate => candidate?.tagPrevention?.kind === receipt.kind &&
+              "grantId" in candidate.tagPrevention && candidate.tagPrevention.grantId === receipt.grantId).length !== 1)
+          throw Error("chronicle_tag_avoidance_effect_id_invalid");
+      }
+      if (!isFortVirusCounterEffect(effect)) continue;
       assertFortVirusCounterEffectKind(effect);
       if (!isPublicResolvedGameEffectId(effect.effectId) ||
           rawEffects.filter(candidate => candidate?.effectId === effect.effectId).length !== 1)
         throw Error("chronicle_fort_virus_counter_effect_id_invalid");
     }
   }
+  const turnEndTrashItems = endTurnTrashChronicleItems(event, cardPresentationsById, t);
   const effects = resolvedEffectsFromPayload(rawEffects);
   const payload = event.publicPayload;
   const actionType = stringValue(payload.actionType) ?? event.type;
   const opening = cardRunOpening(event);
-  const turnEndTrashItems = endTurnTrashChronicleItems(event, cardPresentationsById, t);
   const mergedRecurringCreditPayoutCounters =
     recurringCreditPayoutCounterEffects(effects);
   const paidReserves = (pumpPayment(event) ?? breakerPayment(event))?.reserves;
@@ -92,8 +104,11 @@ export function formatChronicleEffectItems(
         damageType: payload.damageType, cardsTrashed: payload.cardsTrashed,
       })
     : undefined;
+  const rewind = readRunRewind(event);
   const displayedEffects = effects.filter(
     (effect) =>
+      !(rewind !== undefined && effect.kind === "resolve_subroutine" &&
+        effect.subroutineType === "rewind_run_to_rezzed_ice_by_die") &&
       effect.effectId !== endTurnTrashId &&
       effect.effectId !== reserveEffectId &&
       !paidReserves?.some((source) => source.effectId === effect.effectId) &&
@@ -141,7 +156,8 @@ export function formatChronicleEffectItems(
   const effectItems: ChronicleItem[] = [];
   let afterRunStart = 0;
   for (const effect of displayedEffects) {
-    const item = formatChronicleEffect(event, effect, side, t, cardPresentationsById, context.runGroupServerId);
+    const item = turnEndTrashItems.find(item => item.id === `${event.eventId}:effect:${effect.effectId}`)
+      ?? formatChronicleEffect(event, effect, side, t, cardPresentationsById, context.runGroupServerId);
     if (item.visibility === "public") {
       if (effect.kind === "add_tags" && effect.amount && effect.amount > 0)
         item.impact = { kind: "tag_gain", amount: effect.amount };
@@ -173,7 +189,7 @@ export function formatChronicleEffectItems(
   const next: ChronicleItem[] = [];
   const narration = { ...context, ...(cards ? { cardPresentationsById: cards } : {}) };
   for (const item of [
-    ...effectItems, trade, ...turnEndTrashItems, order, question,
+    ...effectItems, trade, order, question,
     ...followups.map(f => f.item), terminal,
   ]) {
     if (!item) continue;

@@ -1,4 +1,5 @@
-import { appendFortVirusCounterEffect, fortVirusCounterRemaining, isAttackedServerVirusCounterTarget } from "../run/run-end-counter-triggers";
+import { installedCorpPosition } from "../../mechanics/public-counter-mutations";
+import { appendFortVirusCounterEffect, fortVirusCounterRemaining, isAttackedServerVirusCounterTarget, isBoundBrokenIceVirusCounterTarget } from "../run/run-end-counter-triggers";
 import { beginTraceHardwareTrash, hardwareOutcome, recordHardwareTrace } from "../trace/hardware-trace";
 import { returnActingSide } from "../../mechanics/acting-side";
 import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
@@ -65,6 +66,7 @@ import {
 import {
   RESTRICTED_ACTION_GRANT_KEYS,
   spendRestrictedActionGrantTemporaryCredits,
+  runnerProgramInstallTemporaryCredit,
 } from "../state/restricted-action-grants";
 import {
   purgeVirusCounters,
@@ -541,6 +543,8 @@ export function createStateRuntimeResolvers(
     amount: number,
     legalAction?: LegalAction,
   ): number {
+    if (counterType === "pattel")
+      throw Error("installed_ice_virus_counter_source_required");
     if (!Number.isInteger(amount) || amount < 0)
       throw new Error("Virus-Counter amount ist ungueltig.");
     let added = 0;
@@ -710,6 +714,27 @@ export function createStateRuntimeResolvers(
   function assertFortVirusCounterPreventionBinding(
     state: GameState, target: VirusCounterPreventionTarget,
   ): void {
+    if (isBoundBrokenIceVirusCounterTarget(target)) {
+      const binding = target.successfulRunSource;
+      if (!binding) throw Error("installed_ice_virus_counter_prevention_binding_invalid");
+      const source = state.cardInstances[binding.sourceCardInstanceId];
+      const ice = state.cardInstances[target.cardId];
+      const position = ice && installedCorpPosition(state, target.cardId);
+      const profile = source && deps.virusCounterImplementationForCard(state, binding.sourceCardInstanceId);
+      if (!isRunId(binding.runId) || !isCardDefinitionId(binding.sourceDefinitionId) ||
+          target.counterType !== "pattel" || profile?.counterKind !== target.counterType ||
+          profile.addOnSuccessfulRun?.counterScope.kind !== "chosen_fully_broken_ice" ||
+          !source || source.controller !== "runner" ||
+          source.definitionId !== binding.sourceDefinitionId || !source.faceup ||
+          definitionFor(state, binding.sourceCardInstanceId).title !== binding.sourceTitle ||
+          !ice || position?.kind !== "installed_corp_card" || position.area !== "ice" ||
+          binding.targetScope?.kind !== "installed_corp_card" || binding.targetScope.area !== "ice" ||
+          binding.targetScope.serverId !== position.serverId || binding.targetScope.positionKey !== position.positionKey ||
+          (binding.targetDefinitionId !== undefined &&
+            (binding.targetDefinitionId !== ice.definitionId || !(ice.faceup || ice.rezzed))))
+        throw Error("installed_ice_virus_counter_prevention_binding_invalid");
+      return;
+    }
     if (!isAttackedServerVirusCounterTarget(target)) return;
     const source = state.cardInstances[target.sourceCardInstanceId];
     const counterType = target.kind === "pox_server" ? "pox" : "fait";
@@ -730,10 +755,10 @@ export function createStateRuntimeResolvers(
     target: VirusCounterPreventionTarget, outcome: "add" | "charge" | "pay",
     creditsPaid = 0,
   ): void {
-    const fort = isAttackedServerVirusCounterTarget(target) ? target : undefined;
-    const before = fort ? fortVirusCounterRemaining(state, fort) : 0;
+    const receipt = isAttackedServerVirusCounterTarget(target) || isBoundBrokenIceVirusCounterTarget(target) ? target : undefined;
+    const before = receipt ? receipt.kind === "card" ? cardCounter(state, receipt.cardId, receipt.counterType) : fortVirusCounterRemaining(state, receipt) : 0;
     if (outcome === "add") applyVirusCounterPreventionTarget(state, target);
-    if (fort) appendFortVirusCounterEffect(legalAction, fort, before, {
+    if (receipt) appendFortVirusCounterEffect(legalAction, receipt, before, {
       added: outcome === "add" ? 1 : 0,
       prevented: outcome === "add" ? 0 : 1,
       deferred: 0,
@@ -1340,8 +1365,7 @@ export function createStateRuntimeResolvers(
       state.runner.credits +
       restrictedHostedCredits(state, "install_programs", {
         installCardType: "program",
-      }) +
-      deps.valuPakTemporaryProgramInstallCredits(state)
+      })
     );
   }
 
@@ -1353,7 +1377,11 @@ export function createStateRuntimeResolvers(
   ): boolean {
     if (amount <= 0) return true;
     if (cardType === "program")
-      return availableRunnerProgramInstallCredits(state) >= amount;
+      return (
+        availableRunnerProgramInstallCredits(state) +
+          runnerProgramInstallTemporaryCredit(state, paymentPayload) >=
+        amount
+      );
     const deckCredit =
       cardType === "hardware"
         ? declaredDeckInstallCreditPayments(
@@ -1379,7 +1407,8 @@ export function createStateRuntimeResolvers(
       amount,
       availableWithoutSupport:
         cardType === "program"
-          ? availableRunnerProgramInstallCredits(state)
+          ? availableRunnerProgramInstallCredits(state) +
+            runnerProgramInstallTemporaryCredit(state, legalAction.payload)
           : state.runner.credits +
             (cardType === "hardware"
               ? declaredDeckInstallCreditPayments(
@@ -1448,7 +1477,11 @@ export function createStateRuntimeResolvers(
       result.runnerCreditsAfter = state.runner.credits;
       return result;
     }
-    if (availableRunnerProgramInstallCredits(state) < amount)
+    if (
+      availableRunnerProgramInstallCredits(state) +
+        runnerProgramInstallTemporaryCredit(state, paymentPayload) <
+      amount
+    )
       throw new Error(
         "Der Runner kann die Installationskosten nicht bezahlen.",
       );
@@ -1487,22 +1520,17 @@ export function createStateRuntimeResolvers(
       }
       const flags = ensureRunnerTurnFlags(state);
       const temporary = Math.min(
-        deps.valuPakTemporaryProgramInstallCredits(state),
+        runnerProgramInstallTemporaryCredit(state, paymentPayload),
         remaining,
       );
       if (temporary > 0) {
-        spendRestrictedActionGrantTemporaryCredits(
+        const temporarySpent = spendRestrictedActionGrantTemporaryCredits(
           flags,
           RESTRICTED_ACTION_GRANT_KEYS.valuPakProgramInstall,
           temporary,
         );
-        flags.valuPakTemporaryProgramInstallCredits = Math.max(
-          0,
-          Math.floor(flags.valuPakTemporaryProgramInstallCredits ?? 0) -
-            temporary,
-        );
-        remaining -= temporary;
-        result.temporaryCreditsSpent = temporary;
+        remaining -= temporarySpent;
+        result.temporaryCreditsSpent = temporarySpent;
       }
       spendCredits(state, "runner", remaining);
       result.normalCreditsSpent = remaining;
@@ -1515,22 +1543,17 @@ export function createStateRuntimeResolvers(
     let remaining = amount;
     const flags = ensureRunnerTurnFlags(state);
     const temporary = Math.min(
-      deps.valuPakTemporaryProgramInstallCredits(state),
+      runnerProgramInstallTemporaryCredit(state, paymentPayload),
       remaining,
     );
     if (temporary > 0) {
-      spendRestrictedActionGrantTemporaryCredits(
+      const temporarySpent = spendRestrictedActionGrantTemporaryCredits(
         flags,
         RESTRICTED_ACTION_GRANT_KEYS.valuPakProgramInstall,
         temporary,
       );
-      flags.valuPakTemporaryProgramInstallCredits = Math.max(
-        0,
-        Math.floor(flags.valuPakTemporaryProgramInstallCredits ?? 0) -
-          temporary,
-      );
-      remaining -= temporary;
-      result.temporaryCreditsSpent = temporary;
+      remaining -= temporarySpent;
+      result.temporaryCreditsSpent = temporarySpent;
     }
     const restricted = spendRestrictedHostedCredits(
       state,

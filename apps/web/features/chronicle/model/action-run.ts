@@ -23,12 +23,10 @@ import {
   cardDefinitionIdsFromCsv,
   cardDefinitionIdValue,
 } from "../../cards/card-definition-id";
-import { SOCIAL_ENGINEERING_ID, VACUUM_LINK_ID } from "./card-ids";
+import { SOCIAL_ENGINEERING_ID } from "./card-ids";
 import { gypsyScheduleAnalyzerChronicleSummary } from "./access";
 import { payloadRandomRoll } from "../../actions/action-payload";
 import {
-  vacuumLinkTitleOutcome,
-  vacuumLinkDescription,
   traceStartTitle,
 } from "./run-details";
 
@@ -490,53 +488,6 @@ export function describeContinueRun(facts: EventFacts, item: EventDraft): void {
       runEnded ? "Run endet" : "Weiter",
     );
     return;
-  }
-  {
-    const vacuumLinkDieRoll =
-      numberValue(payload.vacuumLinkDieRoll) ??
-      numberValue(payload.rezzedIceRewindDieRoll);
-    if (vacuumLinkDieRoll !== undefined) {
-      const rewindApplied =
-        payload.vacuumLinkRewindApplied === true ||
-        payload.rezzedIceRewindApplied === true;
-      const rewindBack =
-        numberValue(payload.vacuumLinkRewindRezzedIceBack) ??
-        numberValue(payload.rezzedIceRewindRezzedIceBack);
-      const targetIceIndex =
-        numberValue(payload.vacuumLinkTargetIceIndex) ??
-        numberValue(payload.rezzedIceRewindTargetIceIndex);
-      const targetIcePosition =
-        targetIceIndex !== undefined ? targetIceIndex + 1 : undefined;
-      item.category = "run";
-      item.importance = rewindApplied ? "important" : "normal";
-      item.visibility = "public";
-      item.cardDefinitionId =
-        item.cardDefinitionId ?? sourceDefinitionId ?? VACUUM_LINK_ID;
-      item.cardTitle =
-        item.cardTitle ??
-        titleForDefinitionId(item.cardDefinitionId) ??
-        "Vacuum Link";
-      item.title = phrase(
-        subject,
-        `${item.cardTitle} ausgelöst und eine ${vacuumLinkDieRoll} gewürfelt${vacuumLinkTitleOutcome(vacuumLinkDieRoll, rewindApplied, rewindBack)}`,
-      );
-      item.description = vacuumLinkDescription(
-        vacuumLinkDieRoll,
-        rewindApplied,
-        rewindBack,
-        targetIcePosition,
-      );
-      item.chips.push(
-        "Vacuum Link",
-        `Wurf ${vacuumLinkDieRoll}`,
-        rewindApplied ? "Run zurückgesetzt" : "Weiter",
-        ...(rewindBack !== undefined ? [`${rewindBack} ICE zurück`] : []),
-        ...(targetIcePosition !== undefined
-          ? [`Ziel ICE ${targetIcePosition}`]
-          : []),
-      );
-      return;
-    }
   }
   if (payload.traceStarted === true) {
     const traceLimit = numberValue(payload.traceLimit);

@@ -719,8 +719,10 @@ describe("semantic chronicle localization", () => {
         17: { title: "Puzzle", type: "ice" },
       };
       const ended = event("end_turn", {
-        corpInstalledCardsTrashedAtTurnEnd: 2,
-        corpInstalledCardTrashAtTurnEndDefinitionIds: "17,17",
+        resolvedEffects: [0, 1].map(effectId => ({
+          effectId, kind: "trash_card", reason: "delayed_corp_installed_trash_at_turn_end",
+          visibility: "public", side: "corp", amount: 1, cardDefinitionId: 17,
+        })),
       });
       const expected = {
         de: "Puzzle wurde am Ende des Zuges getrasht.",

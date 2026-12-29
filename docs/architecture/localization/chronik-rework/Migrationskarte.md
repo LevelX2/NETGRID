@@ -930,11 +930,18 @@ Tagmeldungen mit den Hinweisen in `action-cues.test.ts` vergleichen.
   `add_tags`. Im selben Zugende folgen die Belege bei 374, 383 und 545
   in der Reihenfolge Auszahlung, Schaden, Tag. Eine offene Reaktion
   und ein verhinderter Tag erzeugen keinen Erhalt.
-- **09b** · Nach dem Runende durch 17 wechselt das ICE am Zugende vom
-  Server ins Archiv. `turn-end-runtime-resolvers.ts` hält die Definitionen
-  fest, im öffentlichen `end_turn` fehlen sie. `chronicle-localization.test.ts`
-  prüft zwei gleiche Definitionen kontrolliert. Den tatsächlichen Wechsel
-  bis zu beiden Sichten und im Replay belegen.
+- **09b.1 · Verzögerter Korp-Abgang** · Der generische verzögerte
+  Korp-Abgang nach Runende wird in `turn-end-runtime-resolvers.ts` erst nach
+  dem tatsächlichen Wechsel ins Archiv als einzelner `trash_card`-Beleg
+  mit `reason: delayed_corp_installed_trash_at_turn_end` erfasst. Der gemeinsame
+  Chronikleser ordnet jeden Beleg seiner ursprünglichen Effekt-ID zu, auch in
+  einer Schadens-/Rewardfortsetzung. Vormerkung, bereits abgegangene Quellen
+  und Dubletten ohne erneuten Abgang sind keine neuen Ergebnisse. Die
+  native Probe in `chronicle-detail-localization.test.ts` verbindet Puzzle,
+  zwei physische Kopien, die tatsächliche Profilkopie durch House of Mirrors,
+  beide Spielersichten, Zuschauer, Archivsicht, JSON/Replay und DE/EN/FR in
+  allen drei Panel-Modi. Reporter und Archivdienst behalten ihren eigenen
+  Ergebnisowner. Andere 09b-Familien und Cue-/Audio-Migration bleiben offen.
 
 **12.9c.3 · Einzelne Effekte.** `effect.ts` bindet Direktaufrufe und
 Panel an denselben Leser. `localized-effect.ts` bildet den Eintrag,
@@ -983,14 +990,28 @@ Panel an denselben Leser. `localized-effect.ts` bildet den Eintrag,
   Alle Detailstufen zeigen die Auszahlung vor den Vermeidungen und verlinken
   den Beiwagen auch nach einer Runner-Antwort. Replay und Live-Ereignisse
   stimmen bei offenen und abgeschlossenen Entscheidungen überein.
-- **11c offen** · Bei vorher ausgespielter 328 bleibt der Verbrauch der
-  automatischen Einmalvermeidung im öffentlichen Verlauf unbelegt. Bei
-  zwei 545 fehlen so die erste Vermeidung und ihre Ursache, auch wenn
-  zuvor durch 1054 ein Tag gegen Zahlung durchgelassen wurde. Den Verbrauch
-  in `damage-core.ts` und `prevention-window.ts` gemeinsam belegen.
-- **12.9 offen** · Beim direkten Zugwechsel mit 374 und 545 fehlt in
-  `action-cues.ts` der Hinweis für die Korp. Vermeidung, Verzicht und Ton
-  auch am Zugwechsel prüfen.
+- **11c.1** · Gewährung und tatsächlicher Verbrauch von 328 werden als
+  getrennte öffentliche `tag_prevention`-Belege im selben bestehenden
+  Ergebnisowner geführt. Zwei echte Gewährungen bleiben privat an die
+  physische Quelle und öffentlich an eigene undurchsichtige Grant-IDs
+  gebunden. Bei zwei 545 erscheint der tatsächliche Einmalverbrauch auch
+  nach 1054-Zahlung, getrennt von Tagursache, Schildzahlung und Auszahlung;
+  ohne durchgelassenen Tag bleibt die Gewährung erhalten. Beide nativen
+  Verbrauchswege teilen den Owner, aktuelle JSON-/Replay-Fortsetzung und
+  drei Sichten in DE/EN/FR sind geprüft. Der separate 12.9-Cuefall bleibt
+  offen; keine Altformat-/historische Hashgarantie.
+- **12.9d.1** · Der direkte Zugwechsel unterdrückt nur den Übergang,
+  nicht die unabhängigen gebundenen Tagresultate. Vorhandene öffentliche
+  Effekt- und Ereignisidentitäten trennen tatsächlichen Tagzugang, offene
+  Schutzwahl, automatische Vermeidung und Einmalverbrauch. Der spätere
+  bezahlte Abschluss erhält dieselbe öffentliche Ursache; ältere Gewährungen
+  werden nicht erneut angekündigt. Cue und direkte Audioentscheidung
+  verwenden dieselben bestätigten Ergebnisbelege, auch bei ausgeschaltetem
+  Hinweis; Auszahlung und tatsächliche Zahlung bleiben unabhängig. Die
+  nativen 374/545/328/1054- und Verzichts-/Nutzungsproben in
+  `chronicle-detail-localization.test.ts` sichern beide Spielersichten in
+  DE/EN/FR, JSON/Replay und den reinen Zugwechsel. Andere 12.9-Familien
+  bleiben separat abzunehmen.
 
 **12.9c.4 · Entscheidungen und Zuggrenze.** `effects.ts` wählt die
 sichtbaren Effekte unabhängig von der Sprache aus. `turnStartSideFor`
@@ -1027,11 +1048,19 @@ die Wahl die handelnde Seite. Mit Zugkopf entfällt das eigene Präfix.
   beide Seiten, Verzicht, Nutzung und Replay mit und ohne 719.
   `chronicle-detail-localization.test.ts` prüft die
   Sichtbarkeit der Wahlbeispiele in allen drei Sprachen.
-  Bei gebrochenem ICE zeigt die Chronik die Zahl der Wahlmöglichkeiten,
-  das erste öffentliche Ziel, die tatsächlich hinzugefügten Marker und den
-  Bestand über alle Ziele. `run-end-cleanup.ts` liefert die öffentlichen
-  Zieldefinitionen als Liste und das erste Ziel separat. **08a offen** ·
-  Für einzelne Zuordnungen fehlen Mengen und Verhinderung je Ziel.
+  **08a.1** · Bei gebrochenem ICE bindet die gemeinsame `counter_change`-
+  Quittung je Pattel-Quelle den tatsächlichen Run, die installierte ICE-
+  Position und öffentlichen Zielnamen nur bei erlaubter Sicht. Mengen,
+  Bestand, offene Prävention, bezahlte Verhinderung und Schutzverbrauch
+  werden pro tatsächlichem Ergebnis angezeigt; Pox bleibt unabhängig.
+  Ein Zuweisungsergebnis verlangt die vollständigen typisierten Belege;
+  vollständig oder teilweise fehlende Herkunft wird diagnostiziert statt
+  als Gesamtsumme am ersten Ziel angezeigt. Eine öffentliche Zieldefinition
+  verlangt ihren Katalogtitel; nur tatsächlich verborgenes ICE bleibt ohne
+  Namen an seiner Position. Die Runbindung gehört zum
+  aktuellen Pending-Vertrag und bleibt über Präventionswahlen erhalten.
+  Aktuelle native JSON-/Replay-Gleichheit ist geprüft; historische
+  Pending-Zustände ohne Pflichtbindung erhalten keinen Ersatzpfad.
 - **12.9c.5b.1** · Bei der ersten Gegenprobe mit 103 Wahlereignissen
   wichen zwei Sichtbarkeitsentscheidungen ab. Fall 137 enthält einen
   geschützten Effekt ohne Zahlungsbeleg. Fall 192 belegt die Zahl
@@ -1081,10 +1110,17 @@ die Wahl die handelnde Seite. Mit Zugkopf entfällt das eigene Präfix.
   Wird die Reserve schon bei der Rückgabe auf die Hand freigesetzt,
   ist sie sowohl im offenen Tausch als auch im zusammengefassten Ergebnis
   sichtbar. Die Anzeige übernimmt diese öffentliche Folge in Ereignisreihenfolge.
-- **07b offen** · Ziehen mit Installation bei 719 auf einem vollen
-  Host mit `drawAndInstallDetail` gegenprüfen. Bei Erfolg den öffentlich
-  gebundenen Host, bei Abbruch den Schutz des privaten Ziels belegen.
-  Native Ausgangsfälle in `tests/maintenance-window/look-what-turned-up/`.
+- **07b.1 Vollhost-Nachweis** · Ziehen mit Installation bei 719 auf dem
+  tatsächlich vollen Imp (2 MU): Der native Erfolg bindet die gewählten
+  öffentlichen Gäste, den installierten Ziel- und Hostbeleg, den tatsächlichen
+  Preis und keinen weiteren Klick. `drawAndInstallDetail` verwendet die bereits
+  gemeinsame Hostdarstellung; die abgelöste offene MU-Fortsetzung darf nicht
+  als eigenständige generische Installation mit privatem Ziel zurückfallen.
+  Leere Auswahl schützt das verborgene Handziel und lässt Gäste/Kosten unverändert;
+  ein unzureichender nichtleerer Teil wird ohne Zustandsänderung abgelehnt.
+  Native Fälle in `tests/maintenance-window/look-what-turned-up/` und echte
+  Chronik in DE/EN/FR, simple/full, beide Sichten und Beobachter. Andere
+  Installationsfamilien bleiben außerhalb dieses Nachweises.
 - **12.9c.5b.3** · Beim Passieren gerezzten ICE meldet die Subroutine
   die Pflicht für den weiteren Run. Erst beim Weitermachen entstehen
   in `passIceProgramTrash` pro Auslösung eine Auswahl mit öffentlicher
@@ -1463,6 +1499,35 @@ verbleibende deutsche Ereigniseinstieg wird erst in 12.9c.6b umgeschaltet.
   Die bisherigen KI-Verbraucher behalten ihre ursprünglichen Quellenteilmenge
   über Positionsbezug zu den bestehenden Quote-Zeilen; keine Strategie-,
   Preis- oder Regeländerung und kein globaler Primäreinstiegswechsel.
+
+
+- **12.9c.6b.4 · Würfelgebundene Run-Rückversetzung.** Encounter-/Choice-Owner
+  und öffentliche Runprojektion liefern ein gemeinsames typisiertes Ergebnis
+  vor Runende bzw. temporärem Cleanup. Ein offener Wurf ist kein Ergebnis.
+  Gemeinsamer Chronik- und Cue-Reader unterscheidet Nichtwirkung, Wahl,
+  tatsächlichen Abbruch, Rückversetzung und Fortsetzung ohne installiertes ICE.
+  Native Gegenprobe: Vacuum Link auf installiertem und temporärem ICE,
+  einschließlich verdeckter Zielposition und fehlendem Ziel; native
+  Ereignisse durch PlayerViews/Beobachter, DE/EN/FR und simple/full.
+
+
+- **12.9c.6b.5 · Gemeinsamer öffentlicher Primäreinstieg.**
+  `formatChronicleEvent` normalisiert den optionalen Translator einmal
+  auf `germanChronicleTranslate`; die bestehenden Diagnose-/Access-/Trace-
+  und Rig-Owner erhalten diesen Kontext, alle übrigen Ereignisse gehen in
+  denselben semantischen Formatter. Die redundante Inline-Routingliste und
+  zweite deutsche Ausführung sind stillgelegt. Native Gegenproben binden
+  wirkliche Counterentfernung und Zahlung, verdeckte Corp-Installation,
+  Credit-Verlust/Access-Ersatz einschließlich unabhängig gutgeschriebener
+  Runnercredits und zuvor abgenommene offene/abgeschlossene Run-Rückversetzung
+  an vollständige Default-/Explizit-DE-Items und verbleibende Effektitems;
+  DE/EN/FR, beide Seiten/Beobachter, Replay und relevante Panel-/Cue-Fakten
+  bleiben maßgeblich. Eine unvollständige Quittung erhält keine Karte oder
+  einen falschen Erfolgston. Neu hinzukommende Karten liefern die jeweils
+  echte öffentliche mechanische Quittung an die vorhandenen Owner, nicht
+  neue Falllisten am Eintritt. Weitere Fachfamilien, globale Detailmodi und
+  Löschung verbliebener Legacy-Dateien/-Funktionen sind nicht Teil dieses
+  Schrittes und bleiben gesondert offen.
 
 ## Zuordnung der aufgelösten Effekte
 

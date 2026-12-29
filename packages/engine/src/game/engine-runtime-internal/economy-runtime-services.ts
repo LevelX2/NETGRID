@@ -15,7 +15,10 @@ import {
   RESTRICTED_ACTION_GRANT_KEYS,
   clearRestrictedActionGrant,
   consumeRestrictedActionGrant,
+  currentRestrictedActionGrant,
   restrictedActionGrant,
+  restrictedInstallMatches,
+  relinquishRestrictedActionGrant,
   restrictedActionGrantRemaining,
   restrictedActionGrantTemporaryCredits,
 } from "../state/restricted-action-grants";
@@ -49,20 +52,9 @@ export function createEconomyRuntimeServices(
   }
 
   function edgerunnerTempsInstallActionsRemaining(state: GameState): number {
-    const grant = restrictedActionGrant(
+    return restrictedActionGrantRemaining(
       state.corpTurnFlags,
       RESTRICTED_ACTION_GRANT_KEYS.edgerunnerTempsInstall,
-    );
-    if (grant)
-      return restrictedActionGrantRemaining(
-        state.corpTurnFlags,
-        RESTRICTED_ACTION_GRANT_KEYS.edgerunnerTempsInstall,
-      );
-    return Math.max(
-      0,
-      Math.floor(
-        state.corpTurnFlags?.edgerunnerTempsInstallActionsRemaining ?? 0,
-      ),
     );
   }
 
@@ -72,7 +64,6 @@ export function createEconomyRuntimeServices(
       flags,
       RESTRICTED_ACTION_GRANT_KEYS.edgerunnerTempsInstall,
     );
-    flags.edgerunnerTempsInstallActionsRemaining = 0;
   }
 
   function consumeEdgerunnerTempsInstallAction(
@@ -86,61 +77,35 @@ export function createEconomyRuntimeServices(
     )
       return;
     const flags = ensureCorpTurnFlags(state);
-    const remainingBefore = edgerunnerTempsInstallActionsRemaining(state);
-    if (remainingBefore <= 0)
-      throw new Error(
-        "Edgerunner, Inc., Temps hat keine Installationsaktionen mehr.",
-      );
-    const remainingAfter = restrictedActionGrant(
+    const grant = restrictedActionGrant(
       flags,
       RESTRICTED_ACTION_GRANT_KEYS.edgerunnerTempsInstall,
-    )
-      ? consumeRestrictedActionGrant(
-          flags,
-          RESTRICTED_ACTION_GRANT_KEYS.edgerunnerTempsInstall,
-        )
-      : Math.max(0, remainingBefore - 1);
-    flags.edgerunnerTempsInstallActionsRemaining = remainingAfter;
+    );
+    if (!grant || !restrictedInstallMatches(grant, legalAction.payload))
+      throw Error("restricted_action_grant_install_offer_changed");
+    const remainingAfter = consumeRestrictedActionGrant(
+      flags,
+      RESTRICTED_ACTION_GRANT_KEYS.edgerunnerTempsInstall,
+    );
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       v1922CorpOperationAbility: "install_action_bundle",
       edgerunnerTempsInstallActionSpent: true,
-      edgerunnerTempsInstallActionsRemaining:
-        flags.edgerunnerTempsInstallActionsRemaining,
+      edgerunnerTempsInstallActionsRemaining: remainingAfter,
     };
   }
 
   function valuPakProgramInstallActionsRemaining(state: GameState): number {
-    const flags = state.runnerTurnFlags;
-    const grant = restrictedActionGrant(
-      flags,
+    return restrictedActionGrantRemaining(
+      state.runnerTurnFlags,
       RESTRICTED_ACTION_GRANT_KEYS.valuPakProgramInstall,
-    );
-    if (grant)
-      return restrictedActionGrantRemaining(
-        flags,
-        RESTRICTED_ACTION_GRANT_KEYS.valuPakProgramInstall,
-      );
-    return Math.max(
-      0,
-      Math.floor(flags?.valuPakProgramInstallActionsRemaining ?? 0),
     );
   }
 
   function valuPakTemporaryProgramInstallCredits(state: GameState): number {
-    const flags = state.runnerTurnFlags;
-    const grant = restrictedActionGrant(
-      flags,
+    return restrictedActionGrantTemporaryCredits(
+      state.runnerTurnFlags,
       RESTRICTED_ACTION_GRANT_KEYS.valuPakProgramInstall,
-    );
-    if (grant)
-      return restrictedActionGrantTemporaryCredits(
-        flags,
-        RESTRICTED_ACTION_GRANT_KEYS.valuPakProgramInstall,
-      );
-    return Math.max(
-      0,
-      Math.floor(flags?.valuPakTemporaryProgramInstallCredits ?? 0),
     );
   }
 
@@ -148,7 +113,9 @@ export function createEconomyRuntimeServices(
     state: GameState,
   ): CardInstanceId[] {
     const activeBundle = valuPakProgramInstallActionsRemaining(state) > 0;
-    const prospectiveTemporaryCredit = activeBundle ? 0 : 1;
+    const prospectiveTemporaryCredit = activeBundle
+      ? valuPakTemporaryProgramInstallCredits(state)
+      : 1;
     return state.runner.grip.filter((cardId) => {
       const definition = definitionFor(state, cardId);
       return (
@@ -209,8 +176,6 @@ export function createEconomyRuntimeServices(
       flags,
       RESTRICTED_ACTION_GRANT_KEYS.valuPakProgramInstall,
     );
-    flags.valuPakProgramInstallActionsRemaining = 0;
-    flags.valuPakTemporaryProgramInstallCredits = 0;
   }
 
   function stopValuPakProgramInstallSequence(
@@ -226,21 +191,16 @@ export function createEconomyRuntimeServices(
         "Nur die aktive Valu-Pak-Installationssequenz kann beendet werden.",
       );
     }
-    const remainingActions = valuPakProgramInstallActionsRemaining(state);
-    if (remainingActions <= 0) {
-      throw new Error(
-        "Valu-Pak Software Bundle hat keine aktive Installationssequenz.",
-      );
-    }
-    if (state.runner.clicks < remainingActions) {
-      throw new Error(
-        "Die verbleibenden Valu-Pak-Aktionen überschreiten die Runner-Aktionen.",
-      );
-    }
-    const returnedTemporaryCredits =
-      valuPakTemporaryProgramInstallCredits(state);
-    state.runner.clicks -= remainingActions;
-    clearValuPakProgramInstallFlags(state);
+    const key = RESTRICTED_ACTION_GRANT_KEYS.valuPakProgramInstall;
+    const grant = currentRestrictedActionGrant(state, "runner", key);
+    if (!grant || !restrictedInstallMatches(grant, legalAction.payload))
+      throw Error("restricted_action_grant_stop_offer_changed");
+    const { remainingActions } = relinquishRestrictedActionGrant(
+      state,
+      "runner",
+      key,
+    );
+    const returnedTemporaryCredits = grant.temporaryCredits?.amount ?? 0;
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       v1922RunnerEventAbility: "program_install_action_bundle",
@@ -266,28 +226,21 @@ export function createEconomyRuntimeServices(
     )
       return;
     const flags = ensureRunnerTurnFlags(state);
-    const remainingBefore = valuPakProgramInstallActionsRemaining(state);
-    if (remainingBefore <= 0)
-      throw new Error(
-        "Valu-Pak Software Bundle hat keine Installationsaktionen mehr.",
-      );
-    const remainingAfter = restrictedActionGrant(
+    const grant = restrictedActionGrant(
       flags,
       RESTRICTED_ACTION_GRANT_KEYS.valuPakProgramInstall,
-    )
-      ? consumeRestrictedActionGrant(
-          flags,
-          RESTRICTED_ACTION_GRANT_KEYS.valuPakProgramInstall,
-        )
-      : Math.max(0, remainingBefore - 1);
-    flags.valuPakProgramInstallActionsRemaining = remainingAfter;
-    if (remainingAfter <= 0) flags.valuPakTemporaryProgramInstallCredits = 0;
+    );
+    if (!grant || !restrictedInstallMatches(grant, legalAction.payload))
+      throw Error("restricted_action_grant_install_offer_changed");
+    const remainingAfter = consumeRestrictedActionGrant(
+      flags,
+      RESTRICTED_ACTION_GRANT_KEYS.valuPakProgramInstall,
+    );
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       v1922RunnerEventAbility: "program_install_action_bundle",
       valuPakInstallActionSpent: true,
-      valuPakProgramInstallActionsRemaining:
-        flags.valuPakProgramInstallActionsRemaining,
+      valuPakProgramInstallActionsRemaining: remainingAfter,
       valuPakTemporaryProgramInstallCreditsAfter:
         valuPakTemporaryProgramInstallCredits(state),
     };

@@ -4053,7 +4053,7 @@
     {
       "id": 192,
       "name": "describes V1.8.1 Pattel and Pox run-success counters",
-      "kind": "event",
+      "kind": "effects",
       "side": "runner",
       "payload": {
         "actor": "runner",
@@ -4061,11 +4061,54 @@
         "abilityId": "broken_ice_virus_counter",
         "brokenIceVirusCounterAdded": 1,
         "targetCardDefinitionId": 491,
-        "remainingCounters": 2
+        "remainingCounters": 2,
+        "runId": 1,
+        "brokenIceVirusCounterAssignmentCount": 1,
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "counter_change",
+            "visibility": "public",
+            "side": "runner",
+            "reason": "runner_virus_successful_run",
+            "sourceDefinitionId": 258,
+            "sourceCardInstanceId": "pattel-copy",
+            "runId": 1,
+            "serverId": "rd",
+            "counterType": "pattel",
+            "targetCardDefinitionId": 491,
+            "addedCounterAmount": 1,
+            "remainingCounters": 2,
+            "fortVirusCounter": {
+              "pending": 0,
+              "prevented": 0,
+              "creditsPaid": 0,
+              "chargesSpent": 0,
+              "targetScope": {
+                "kind": "installed_corp_card",
+                "serverId": "rd",
+                "area": "ice",
+                "positionKey": "ice:0"
+              }
+            },
+            "counterMutation": {
+              "schemaVersion": "public-counter-mutation-v1",
+              "operation": "add",
+              "counterType": "pattel",
+              "scope": {
+                "kind": "installed_corp_card",
+                "serverId": "rd",
+                "area": "ice",
+                "positionKey": "ice:0"
+              },
+              "before": 1,
+              "amount": 1,
+              "after": 2
+            }
+          }
+        ]
       },
-      "context": {
-        "cardTitle": "Wall of Static"
-      },
+      "context": {},
       "catalog": 0
     },
     {

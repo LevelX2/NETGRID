@@ -1,3 +1,4 @@
+import { selectedChoiceIds } from "../choices/choice-validation";
 import { bindChoiceSource, readChoiceBindings } from "@netgrid/shared";
 import {
   choiceResolverFor,
@@ -917,17 +918,6 @@ function selectedChoiceCardIds(
   });
 }
 
-function selectedChoiceIds(
-  selectedChoices: PlayerAction["selectedChoices"],
-): string[] {
-  const raw =
-    selectedChoices?.selectedOptionIds ??
-    selectedChoices?.optionIds ??
-    selectedChoices?.options ??
-    selectedChoices?.selectedOptions;
-  if (!Array.isArray(raw)) return [];
-  return raw.filter((value): value is string => typeof value === "string");
-}
 
 function validatePermutation(
   currentIds: readonly CardInstanceId[],

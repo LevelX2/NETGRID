@@ -1,3 +1,5 @@
+import { toPublicEvent } from "../../../packages/engine/src/game/view/public-event-view";
+import { deriveOpponentActionCues } from "./action-cues";
 import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { accessibleCreditText, markupAttributes } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
@@ -9,6 +11,7 @@ import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import {
   add,
   fixture,
+  fullImpFixture,
   taxedFixture,
   play,
   choose,
@@ -520,5 +523,201 @@ it.each(["de", "en", "fr"] as const)(
       choose(interrupted, [installOption(interrupted, "drawn_program")]),
       "installed",
     );
+  },
+);
+
+it.each(["de", "en", "fr"] as const)(
+  "renders a real full Imp installation, open memory choice and safe cancellation in %s",
+  (locale) => {
+    const messages = { de, en, fr }[locale];
+    const titles = Object.fromEntries(
+      listPublicCardViews().map((card) => [
+        card.cardDefinitionId,
+        { title: card.localizations?.[locale]?.title ?? card.title },
+      ]),
+    );
+    const translate = createTranslator({
+      locale,
+      messages,
+      namespace: "Chronicle",
+      onError: (error) => {
+        throw error;
+      },
+    }) as unknown as ChronicleTranslate;
+    const context = { translate, cardPresentationsById: titles };
+    const f = fullImpFixture();
+    const opened = f.opening;
+    const success = choose(
+      JSON.parse(JSON.stringify(opened)),
+      opened.pendingChoice!.options.map((o) => o.id),
+    );
+    const cancelled = choose(JSON.parse(JSON.stringify(opened)), []);
+    const source = titles[719]!.title,
+      host = titles[245]!.title,
+      target = titles[271]!.title;
+    const guestNames = f.guests.map(
+      (id) => titles[f.initial.cardInstances[id]!.definitionId]!.title,
+    );
+    const price = f.option.metadata!.creditCost!;
+    const projected = (
+      state: ReturnType<typeof fixture>,
+      side: "runner" | "corp" | "observer",
+    ) =>
+      (side === "observer"
+        ? state.eventLog.map(toPublicEvent)
+        : getPlayerView(state, side).publicEvents
+      ).filter((event) => event.stateVersionAfter > f.initial.stateVersion);
+    // Actual private installation offer (including the numbered match version).
+    for (const view of [
+      getPlayerView(f.offered, "runner"),
+      buildMatchPlayerOffer(getPlayerView(f.offered, "runner")),
+    ]) {
+      const choice = view.pendingChoice!;
+      const option = choice.options.find(
+        (o) =>
+          o.runnerInstallAction?.payload?.hostOnCardId === f.host &&
+          o.runnerInstallAction?.payload?.runnerProgramTrashBeforeInstall ===
+            true &&
+          o.card?.known === true &&
+          o.card.definitionId === 271,
+      )!;
+      expect(option).toBeDefined();
+      expect(option.metadata?.optionKind).toBe("memory");
+      const label = boardCardActionLabel(
+        view,
+        option.runnerInstallAction!,
+        titles,
+        locale,
+      );
+      expect(label).toContain(host);
+      expect(
+        choiceOptionPresentationLabel(choice, option, locale, titles, view),
+      ).toContain(label);
+    }
+    const render = (
+      state: ReturnType<typeof fixture>,
+      side: "runner" | "corp" | "observer",
+      detailMode: "simple" | "full",
+    ) =>
+      renderToStaticMarkup(
+        <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+          <ChroniclePanel
+            events={projected(state, side)}
+            side={side}
+            cardDetailsById={{}}
+            cardPresentationsById={titles}
+            displayMode="text-card"
+            detailMode={detailMode}
+            cardLanguage={locale}
+            onFocusCard={() => {}}
+          />
+        </IntlProvider>,
+      );
+    for (const side of ["runner", "corp", "observer"] as const) {
+      const openEvent = projected(opened, side).at(-1)!;
+      const successEvent = projected(success, side).at(-1)!;
+      const cancelEvent = projected(cancelled, side).at(-1)!;
+      const openItem = formatChronicleEvent(openEvent, side, context);
+      const successItem = formatChronicleEvent(successEvent, side, context);
+      const cancelItem = formatChronicleEvent(cancelEvent, side, context);
+      const itemText = (item: typeof openItem) =>
+        [
+          item.title,
+          item.description,
+          ...(item.resultLines ?? []).map((line) => line.text),
+          ...item.chips,
+        ]
+          .filter(Boolean)
+          .join(" ");
+      expect(openEvent.publicPayload.drawInstallStatus).toBe("installing");
+      expect(successEvent.publicPayload.drawInstallStatus).toBe("installed");
+      expect(cancelEvent.publicPayload.drawInstallStatus).toBe("declined");
+      expect.soft(openItem.diagnostic).toBeUndefined();
+      expect.soft(successItem.diagnostic).toBeUndefined();
+      expect.soft(cancelItem.diagnostic).toBeUndefined();
+      expect.soft(itemText(successItem)).toContain(host);
+      expect.soft(successItem.title).toContain(target);
+      expect.soft(successItem.title).toContain(String(price));
+      const trashReceipt = translate("details.muTrashed", {
+        cards: guestNames.join(", "),
+        count: 2,
+      });
+      expect.soft(successItem.title.split(trashReceipt)).toHaveLength(2);
+      for (const mode of ["simple", "full"] as const) {
+        const openHtml = render(opened, side, mode);
+        const installedHtml = render(success, side, mode);
+        const declinedHtml = render(cancelled, side, mode);
+        const openText = accessibleCreditText(openHtml);
+        const installedText = accessibleCreditText(installedHtml);
+        const declinedText = accessibleCreditText(declinedHtml);
+        const pending = translate("details.drawInstall_installing", {
+          source,
+          amount: 2,
+        });
+        const installed = translate("details.drawInstall_installed", {
+          source,
+          amount: 2,
+          target: translate("details.accessRigHosted", { card: target, host }),
+          credits: price,
+        });
+        const declined = translate("details.drawInstall_declined", {
+          source,
+          amount: 2,
+        });
+        expect.soft(openText.split(pending)).toHaveLength(2);
+        expect.soft(installedText.split(installed)).toHaveLength(2);
+        expect.soft(declinedText.split(declined)).toHaveLength(2);
+        expect.soft(installedText).not.toContain(pending);
+        expect.soft(declinedText).not.toContain(pending);
+        const playEvent = projected(opened, side)[0]!;
+        for (const [state, html] of [
+          [opened, openHtml],
+          [success, installedHtml],
+          [cancelled, declinedHtml],
+        ] as const) {
+          const plan = chronicleEventProjectionPlan(
+            projected(state, side),
+            translate,
+          );
+          const use = plan.actionUseByEventId[playEvent.eventId]!;
+          expect(use.clicks).toBe(1);
+          expect(
+            markupAttributes(html, "span", "aria-label").filter(
+              (label) => label === use.title,
+            ),
+          ).toHaveLength(1);
+        }
+        expect.soft(openText).toContain(source);
+        expect.soft(installedText.split(trashReceipt)).toHaveLength(2);
+        expect.soft(declinedText).toContain(source);
+        expect.soft(declinedText).not.toContain(target);
+        for (const guest of guestNames)
+          expect.soft(declinedText).not.toContain(guest);
+        if (side !== "runner") {
+          expect.soft(openText).not.toContain(target);
+          expect.soft(itemText(openItem)).not.toContain(target);
+          expect.soft(cancelItem.cardDefinitionId).not.toBe(271);
+        }
+      }
+    }
+    const opponentView = getPlayerView(cancelled, "corp");
+    const opponentEvents = projected(cancelled, "corp");
+    const cues = deriveOpponentActionCues({
+      viewerSide: "corp",
+      playerView: opponentView,
+      events: opponentEvents,
+      translate,
+      contextByEventId: Object.fromEntries(
+        opponentEvents.map((e) => [e.eventId, context]),
+      ),
+    });
+    expect(
+      cues.some(
+        (cue) =>
+          cue.cardDefinitionId === 271 || cue.relatedCard?.definitionId === 271,
+      ),
+    ).toBe(false);
+    expect(JSON.stringify(cues)).not.toContain(f.target);
+    expect(JSON.stringify(cues)).not.toContain(target);
   },
 );

@@ -11,6 +11,9 @@ import type {
 } from "./corp-strategic-offers";
 import {
   isMaterialCentralInstall,
+  isAgendaTransferLayer,
+  isScoreFortLayer,
+  isFortReuse,
   singleAgendaOpening,
 } from "./corp-strategic-offers";
 import {
@@ -21,6 +24,7 @@ import {
   type IncomeUse,
 } from "./corp-position-value";
 
+import { readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
 import { protectedSaleTargets } from "../corp/defense/corp-ice-liquidation";
 import { creditUse } from "./corp-credit-use";
 import type { AgendaWindowObservation } from "./corp-agenda-observation";
@@ -40,10 +44,14 @@ type Move = Pick<
   financed: boolean;
 };
 type ReviewStep = Pick<CorpTurnOption, "matches"> & { openingScore?: true };
-type IncomeAlternative = { step: ReviewStep; end: CorpTurnStep };
-type IncomeReview = (
+type HoldAlternative = { step: ReviewStep; end: CorpTurnStep };
+type InstallComparison = NonNullable<
+  import("./corp-decision-observation").CorpDecisionObservation["previews"][number]["incomeComparison"]
+>;
+type InstallReview = (
   install: CorpTurnStep,
-  alternatives: readonly IncomeAlternative[],
+  alternatives: readonly HoldAlternative[],
+  observe?: (comparison: InstallComparison) => void,
 ) => string | null;
 export type PlanCheck = (
   head: string,
@@ -57,7 +65,7 @@ export type PlanCheck = (
       typeof import("./corp-installation-review").observeIceInstall
     >,
   ) => void,
-  afterIncome?: (review: IncomeReview) => void,
+  compareWithHold?: (review: InstallReview) => void,
 ) => string | null;
 export type CorpPositionOutlook = {
   review?: {
@@ -100,8 +108,8 @@ const projects = new WeakMap<CorpPositionOutlook, AgendaAfterIceReview>();
 export function projectReviews(roots: CorpPositionOutlook[]) {
   return roots.flatMap((root) => projects.get(root) ?? []);
 }
-// Full alternatives stay private until all roots have finished. The map
-// keeps source-bound action matchers out of the evaluator's DTO.
+// Only complete endpoints are collected. Their exact action matchers
+// remain private even when the search still has unexplored branches.
 type CompletedEnd = Pick<CorpPositionOutlook, "steps" | "after" | "income"> & {
   path: readonly VerifiedNext[];
 };
@@ -168,7 +176,7 @@ export function positionContinuation(o: Frozen<CorpPositionOutlook>) {
   return path;
 }
 type Node = {
-  incomeReview?: IncomeReview;
+  installReview?: InstallReview;
   remoteUsed: number;
   path: VerifiedNext[];
   root: number;
@@ -275,12 +283,61 @@ export function positionOutlooks(
     return a;
   });
   const offers = entries.map((e) => e.option);
+  // A plan that spends two cards can make holding in HQ look worse
+  // than it is. Under pressure, sample the intact hand and a single
+  // payout as well as the ordinary operation chains. Pick only a unique
+  // highest net receipt for the latter anchor, never an input-order tie.
+  const compareHolding =
+    fairComparison &&
+    collection === "competition" &&
+    before.agendas === 0 &&
+    !!before.attack?.hq &&
+    entries.some((entry) => entry.recipient?.development);
+  const receipts = compareHolding
+    ? entries.flatMap(({ binding, option }, i) =>
+        binding.need === null &&
+        option.role === "economy" &&
+        option.provider === "economy" &&
+        option.funding?.kind === "income" &&
+        heads[i]!.type === "play_operation"
+          ? [{ source: heads[i]!.source, gain: option.funding.gain }]
+          : [],
+      )
+    : [];
+  const bestGain = Math.max(...receipts.map((r) => r.gain));
+  const leaders = receipts.filter((r) => r.gain === bestGain);
+  const singlePayout = leaders.length === 1 ? leaders[0]!.source : undefined;
   const sales = offers.map((o, i) => {
     if (!incomeActions || !o.liquidation) return;
     const paths = protectedSaleTargets(input, heads[i]!);
     const use = creditUse(c, o, offers);
     return { paths, funded: use?.closes === true };
   });
+  // Ordinary current owner income can complete a transferred agenda's
+  // turn even when its own P4 head was excluded from the P3 comparison.
+  const fortProjects = entries.map((entry) =>
+    fairComparison && isScoreFortLayer(entry.option)
+      ? entry.recipient
+      : undefined,
+  );
+  const transferComparison =
+    forecast.openingFort &&
+    (fortProjects.some(Boolean) ||
+      (singleAgendaOpening(input) &&
+        entries.some(
+          ({ option }) => isAgendaTransferLayer(option) || isFortReuse(option),
+        )));
+  const currentIncomeSources = new Map(
+    (transferComparison ? s.offers : []).flatMap(({ head }) => {
+      const order = s.funding.get(head.candidateId);
+      const action = input.legalActions.find(
+        (a) => a.actionId === head.currentBinding.actionId,
+      );
+      return order?.kind === "income" && action?.type === "play_operation"
+        ? [[action.source, order.gain] as const]
+        : [];
+    }),
+  );
   const prepared = new Set(
     [...s.funding.values()].flatMap((f) =>
       f.kind === "prepare_operation" ? [f.operation] : [],
@@ -313,8 +370,8 @@ export function positionOutlooks(
   // First exhaust the unmodified queues. A new line must not evict an
   // existing leaf merely because its parent was visited earlier.
   const pendingProjects = reviewProject ? new Map<number, Node>() : undefined;
-  const afterIncome: Node[] = [];
-  const incomeEnds = new Map<number, IncomeAlternative[]>();
+  const laterProjects: Node[] = [];
+  const holdEnds = new Map<number, HoldAlternative[]>();
   const queues: Node[][] = entries.map((e, root) => [
     {
       root,
@@ -331,6 +388,32 @@ export function positionOutlooks(
       },
     },
   ]);
+  // A native quote can already certify the first draw's information
+  // boundary. Keep the owner slot and estimate, but don't spend a second
+  // forecast call on the same boundary. One redundant visit could prevent
+  // an entire fair round from reaching the remaining turn ends.
+  if (fairComparison) {
+    for (const [root, action] of heads.entries()) {
+      if (
+        action.type !== "draw_card" ||
+        !action.payload?.corpActionRiskProjectionJson
+      )
+        continue;
+      const quote = readCorpActionRiskProjection(input, action);
+      if (quote.complete || quote.reason !== "information_boundary") continue;
+      queues[root]!.length = 0;
+      best[root]!.stop = quote.reason;
+      observation?.previews.push({
+        visit: "excluded",
+        option: root,
+        path: [action.type],
+        followUps: [],
+        stop: quote.reason,
+        value: null,
+        preferred: false,
+      });
+    }
+  }
   const visitOrder =
     experiment?.visitOrder === "reverse" ? [...queues].reverse() : queues;
   const measurableEnd = firstEnd ? new Set<number>() : undefined;
@@ -341,11 +424,26 @@ export function positionOutlooks(
     const q: CorpTurnStep = n.move.project();
     // The ordinary queue runs first. Reuse its exact native endings
     // instead of spending more transitions outside the shared budget.
-    if (!n.incomeReview && n.path.length === 1)
-      incomeEnds.get(n.root)?.push({ step: n.path[0]!, end: q });
+    if (!n.installReview && n.path.length === 1)
+      holdEnds.get(n.root)?.push({ step: n.path[0]!, end: q });
+    let comparison:
+      | { incomeComparison: InstallComparison }
+      | { fortComparison: InstallComparison }
+      | undefined;
     const refused =
-      n.incomeReview && q.known
-        ? n.incomeReview(q, incomeEnds.get(n.root)!)
+      n.installReview && q.known
+        ? n.installReview(
+            q,
+            holdEnds.get(n.root)!,
+            observation
+              ? (record) => {
+                  comparison =
+                    heads[n.root]!.type === "install_card"
+                      ? { fortComparison: record }
+                      : { incomeComparison: record };
+                }
+              : undefined,
+          )
         : null;
     if (refused)
       b.review!.refused.push({
@@ -360,6 +458,7 @@ export function positionOutlooks(
         option: n.root,
         path: [...n.steps.map((s) => s.type), n.move.type],
         followUps: followUps(n),
+        ...comparison,
         stop: q.known ? refused! : q.reason,
         value: null,
         preferred: false,
@@ -469,6 +568,18 @@ export function positionOutlooks(
             h.source === source &&
             (h.payload?.serverId ?? null) === server,
         );
+        // A later installation of this same root card has no native
+        // activation forecast either. Keep its direct slot and show
+        // the missing effect instead of pricing it as a money follow-up.
+        if (
+          fairComparison &&
+          collection === "competition" &&
+          offered >= 0 &&
+          offers[offered]!.rootActivation === "unpriced"
+        ) {
+          skipped(move, "root_activation_not_in_native_forecast");
+          return [];
+        }
         // Only extend the offered investment. A different payout must
         // itself have an owner. A sale quote is invalid after any detour.
         const same =
@@ -521,48 +632,128 @@ export function positionOutlooks(
           view.own.gripOrHq.some(
             (c) => c.type === "ice" && c.instanceId === source,
           );
-        const place =
-          chain &&
-          type === "install_card" &&
-          move.clicks === 1 &&
-          view.own.clicks === 1 &&
-          n.path.length === 1 &&
-          n.path[0]?.buildsFort &&
+        // Bind the projected fort by the exact installed ICE. A new_remote
+        // request becomes a concrete id only after the actual transition.
+        const projectFort = fortProjects[n.root];
+        const fromNew = head.payload?.serverId === "new_remote";
+        const atLayer =
+          forecast.openingFort &&
+          planCheck &&
+          collection === "competition" &&
+          head.payload?.placement === "ice" &&
+          input.playerView.own.gripOrHq.some(
+            (c) => c.type === "agenda" && c.instanceId === source,
+          ) &&
           view.servers.some(
             (s) =>
               s.id === server &&
-              s.ice.some((c) => c.instanceId === n.path[0]!.source),
-          ) &&
+              s.ice.some((c) => c.instanceId === head.source) &&
+              (fromNew
+                ? !input.playerView.servers.some((before) => before.id === s.id)
+                : s.id === head.payload?.serverId),
+          );
+        const directFort =
+          atLayer &&
+          (projectFort
+            ? projectFort.site === head.payload?.serverId &&
+              projectFort.agenda === source
+            : fromNew && singleAgendaOpening(input));
+        const place =
+          (directFort || chain) &&
+          type === "install_card" &&
+          move.clicks === 1 &&
+          (directFort ||
+            (view.own.clicks === 1 &&
+              n.path.length === 1 &&
+              n.path[0]?.buildsFort &&
+              view.servers.some(
+                (s) =>
+                  s.id === server &&
+                  s.ice.some((c) => c.instanceId === n.path[0]!.source),
+              ))) &&
           view.own.gripOrHq.some(
             (c) => c.type === "agenda" && c.instanceId === source,
+          );
+        const ordinaryIncome =
+          collection === "competition" &&
+          planCheck &&
+          type === "play_operation" &&
+          currentIncomeSources.has(source) &&
+          view.own.gripOrHq.some(
+            (c) => c.instanceId === source && c.type === "operation",
+          );
+        // Once R&D is covered, one remaining gate can either defend HQ or
+        // take the only agenda out of it. With an explicit funded offer,
+        // keep the latter in its own branch even when both are root actions.
+        // This is a search order only. Recheck both projected owners below.
+        const layer = build && offered >= 0 ? offers[offered] : undefined;
+        const transferFirst =
+          layer &&
+          isScoreFortLayer(layer) &&
+          layer.protection &&
+          after.attack?.rd === 0 &&
+          view.own.credits >=
+            after.attack.rez +
+              layer.immediate.credits +
+              layer.protection.rez +
+              layer.protection.requiredCredits;
+        // Visit the minimum promised development before optional income.
+        // This is queue order only. The projected Score owner below still
+        // has to admit each advance on this exact card and concrete site.
+        const recipient = entries[n.root]!.recipient;
+        const development = recipient?.development;
+        const dueAdvance =
+          fairComparison &&
+          development &&
+          type === "advance_card" &&
+          source === recipient.agenda &&
+          view.servers.some(
+            (fort) =>
+              fort.id === development.serverId &&
+              fort.root.some(
+                (card) =>
+                  card.instanceId === source &&
+                  card.advancementCounters !== undefined &&
+                  card.advancementCounters < development.advancesDue,
+              ),
           );
         const rank =
           type === "score_agenda" && agenda
             ? 0
-            : type === "play_operation" && prepared.has(source) && financed
+            : directFort || dueAdvance
               ? 1
-              : type === "advance_card" && agenda
-                ? 2
-                : setup || collect || sell
-                  ? 2.5
-                  : (offered >= 0 || fundedTarget) && type !== "gain_credit"
-                    ? 3
-                    : build || place
-                      ? 3.5
-                      : type === "gain_credit"
-                        ? 4
-                        : null;
+              : (type === "play_operation" &&
+                    prepared.has(source) &&
+                    financed) ||
+                  ordinaryIncome
+                ? 1.5
+                : type === "advance_card" && agenda
+                  ? 2
+                  : setup || collect || sell
+                    ? 2.5
+                    : transferFirst
+                      ? 2.75
+                      : build || place
+                        ? 3.5
+                        : (offered >= 0 || fundedTarget) &&
+                            type !== "gain_credit"
+                          ? 3
+                          : type === "gain_credit"
+                            ? 4
+                            : null;
         const provider = build
           ? ("defense" as const)
           : place
             ? ("score" as const)
-            : offered >= 0
-              ? entries[offered]!.option.provider
-              : fundedTarget && fundedTarget.kind === "score"
-                ? ("score" as const)
-                : fundedTarget && fundedTarget.kind === "defense"
-                  ? ("defense" as const)
-                  : undefined;
+            : ordinaryIncome
+              ? ("economy" as const)
+              : offered >= 0
+                ? entries[offered]!.option.provider
+                : fundedTarget && fundedTarget.kind === "score"
+                  ? ("score" as const)
+                  : fundedTarget && fundedTarget.kind === "defense"
+                    ? ("defense" as const)
+                    : undefined;
         // A projected receipt for the shared background project uses
         // its per-turn allowance even when a sibling targets another fort.
         const support =
@@ -576,13 +767,16 @@ export function positionOutlooks(
         // The current score owner can admit an installation only after a
         // receipt. Ask again for the actual projected last click. This does
         // not let a delegated payment switch to another beneficiary.
-        const newAgenda =
+        // A contested first-click install can reappear with better
+        // financing. Its original approval does not carry over.
+        const afterFreeIncome =
           collection === "competition" &&
-          rank === null &&
           !n.path.length &&
           (head.type === "gain_credit" || head.type === "play_operation") &&
           offers[n.root]!.role === "economy" &&
           offers[n.root]!.provider === "economy" &&
+          entries[n.root]!.binding.need === null &&
+          entries[n.root]!.binding.root === entries[n.root]!.binding.plan &&
           view.own.credits > input.playerView.own.credits &&
           view.own.clicks === 1 &&
           type === "install_card" &&
@@ -590,19 +784,48 @@ export function positionOutlooks(
           view.own.gripOrHq.some(
             (c) => c.instanceId === source && c.type === "agenda",
           );
-        if (rank === null && (project?.move === move || newAgenda)) {
+        const offeredAgenda =
+          afterFreeIncome &&
+          fairComparison &&
+          offered >= 0 &&
+          provider === "score" &&
+          entries[offered]!.recipient?.agenda === source;
+        // A delegated ICE with remaining access is not a protected
+        // transfer. Revisit only the bound project after the actual layer,
+        // at the concrete fort that now contains that same ICE.
+        const layerOffer = offers[n.root]!;
+        const staged =
+          atLayer &&
+          fairComparison &&
+          !projectFort &&
+          !n.path.length &&
+          view.own.clicks === 1 &&
+          move.clicks === 1 &&
+          type === "install_card" &&
+          layerOffer.role === "score" &&
+          layerOffer.provider === "defense" &&
+          layerOffer.defense?.kind === "score_protection_install" &&
+          layerOffer.defense.phase === "install_ice" &&
+          recipient?.agenda === source &&
+          recipient.site === head.payload?.serverId;
+        const newAgenda =
+          staged ||
+          (afterFreeIncome &&
+            (rank === null ||
+              (offeredAgenda && entries[offered]!.recipient?.contested)));
+        if (newAgenda || (rank === null && project?.move === move)) {
           if (!planCheck || !b.review || !pendingProjects)
             throw Error("corp_agenda_followup:missing_review");
           inspect ??= planCheck(head.actionId, n.path, view);
-          let incomeReview: IncomeReview | undefined;
+          let installReview: InstallReview | undefined;
           const reason = inspect(
             move,
             "score",
             undefined,
             newAgenda
               ? (review) => {
-                  incomeReview = review;
-                  if (!incomeEnds.has(n.root)) incomeEnds.set(n.root, []);
+                  installReview = review;
+                  if (!holdEnds.has(n.root)) holdEnds.set(n.root, []);
                 }
               : undefined,
           );
@@ -624,7 +847,7 @@ export function positionOutlooks(
             const node: Node = {
               root: n.root,
               remoteUsed: n.remoteUsed,
-              ...(incomeReview ? { incomeReview } : {}),
+              ...(installReview ? { installReview } : {}),
               steps,
               move,
               financed,
@@ -635,7 +858,7 @@ export function positionOutlooks(
             if (record) {
               record.extra = true;
               pendingProjects.set(n.root, node);
-            } else afterIncome.push(node);
+            } else laterProjects.push(node);
           }
           return [];
         }
@@ -649,11 +872,35 @@ export function positionOutlooks(
           centralRisk[server] > 0 &&
           offered >= 0 &&
           isMaterialCentralInstall(offers[offered]!) === true;
-        return [{ move, rank, financed, provider, slots, build, exposed }];
+        // One sibling per rank fits the shared budget. Order ordinary
+        // payouts by their certified net receipt before pruning siblings.
+        // The projected owner and the real step still have to approve it.
+        const income = ordinaryIncome ? currentIncomeSources.get(source)! : 0;
+        return [
+          {
+            move,
+            rank,
+            financed,
+            provider,
+            slots,
+            build,
+            place: directFort,
+            offeredAgenda,
+            exposed,
+            income,
+          },
+        ];
       })
-      .sort((a, b) => a.rank - b.rank || Number(b.exposed) - Number(a.exposed));
+      .sort(
+        (a, b) =>
+          a.rank - b.rank ||
+          Number(b.exposed) - Number(a.exposed) ||
+          b.income - a.income ||
+          (a.income ? a.move.source.localeCompare(b.move.source) : 0),
+      );
     // A refused sibling cannot occupy the only branch of its class.
     const branches: typeof options = [];
+    let laterInstalls: typeof options | undefined;
     const skippedReasons = observation
       ? new Map<(typeof options)[number], string>()
       : undefined;
@@ -665,7 +912,7 @@ export function positionOutlooks(
         break;
       }
       const admitted = branches.find((x) => x.rank === option.rank);
-      if (admitted) {
+      if (admitted && !option.offeredAgenda) {
         skippedReasons?.set(
           option,
           admitted.exposed && !option.exposed
@@ -705,7 +952,8 @@ export function positionOutlooks(
           (move.source !== recipient.agenda ||
             (move.type === "install_card" &&
               recipient.site !== undefined &&
-              move.server !== recipient.site));
+              move.server !== recipient.site &&
+              !(recipient.site === "new_remote" && option.place)));
         const otherIce =
           funding?.kind === "defense" &&
           provider === "defense" &&
@@ -743,7 +991,11 @@ export function positionOutlooks(
           continue;
         }
       }
-      branches.push(option);
+      // Another funded copy or site may share a rank with a different
+      // investment. Keep the original three branches and spend only
+      // residual visits on its separately approved installation.
+      if (admitted) (laterInstalls ??= []).push(option);
+      else branches.push(option);
     }
     // Spend the same bounded search on the two actual installations
     // when both are available now. Keep the final money click under each.
@@ -862,6 +1114,7 @@ export function positionOutlooks(
         option: n.root,
         path,
         followUps: followUps(n),
+        ...comparison,
         stop,
         value: positionValue,
         position: {
@@ -872,7 +1125,7 @@ export function positionOutlooks(
         preferred: score > quality[n.root]!,
       });
       for (const option of options) {
-        if (!branches.includes(option))
+        if (!branches.includes(option) && !laterInstalls?.includes(option))
           skipped(
             option.move,
             skippedReasons!.get(option) ?? "sale_branch_replaced",
@@ -897,8 +1150,30 @@ export function positionOutlooks(
         queue.unshift(extraProject);
         pendingProjects!.delete(n.root);
       }
-      const firstMove =
-        finish && (!extraProject || branches[0]!.rank < 3)
+      const free = offers[n.root]!;
+      const finishHold =
+        finish &&
+        compareHolding &&
+        !extraProject &&
+        free.role === "economy" &&
+        free.provider === "economy" &&
+        ((head.type === "gain_credit" &&
+          free.funding?.kind === "remaining_capacity") ||
+          (head.type === "play_operation" && head.source === singlePayout)) &&
+        steps.every((step, index) => !index || step.type === "gain_credit") &&
+        branches.every(
+          ({ move, rank, financed }) =>
+            !financed &&
+            (move.type === "gain_credit" ||
+              (move.type === "play_operation" &&
+                rank === 3 &&
+                receipts.some((r) => r.source === move.source))),
+        );
+      const hold =
+        finishHold && branches.find((x) => x.move.type === "gain_credit");
+      const firstMove = hold
+        ? hold.move
+        : finish && (!extraProject || branches[0]!.rank < 3)
           ? branches[0]!.move
           : undefined;
       // Finish the paid campaign within its own fair share before
@@ -909,7 +1184,9 @@ export function positionOutlooks(
         (n.move.type === "rez_card" || q.activation === "payout") &&
         branches[0]?.move.activation === "payout" &&
         branches[0].move.source === head.source;
-      for (const { move, financed, provider, slots } of branches) {
+      const children = laterInstalls ? branches.concat(laterInstalls) : branches;
+      for (const branch of children) {
+        const { move, financed, provider, slots } = branch;
         const child: Node = {
           root: n.root,
           remoteUsed: n.remoteUsed + Number(slots !== undefined),
@@ -933,7 +1210,11 @@ export function positionOutlooks(
             },
           ],
         };
-        if (move === firstMove || (collectFirst && move === branches[0]!.move))
+        if (laterInstalls?.includes(branch)) laterProjects.push(child);
+        else if (
+          move === firstMove ||
+          (collectFirst && move === branches[0]!.move)
+        )
           queue.unshift(child);
         else queue.push(child);
       }
@@ -972,12 +1253,20 @@ export function positionOutlooks(
     for (const [option, node] of pendingProjects) queues[option]!.push(node);
     drain();
   }
-  if (afterIncome.length) {
-    for (const node of afterIncome) queues[node.root]!.push(node);
+  if (laterProjects.length) {
+    for (const node of laterProjects) queues[node.root]!.push(node);
     drain();
   }
   best.forEach((b, i) => {
     b.limited = queues[i]!.length > 0;
+    // The first measured path is the anchor of a partial comparison.
+    // Keep every other completed path that the same fair search reached
+    // for this command. Pending branches and prefixes have no end price.
+    if (fairComparison && collection === "competition") {
+      const first = firstAssessments.get(b);
+      const ends = completed.get(b);
+      if (first && ends) completed.set(first, ends);
+    }
     if (observation)
       for (const n of queues[i]!)
         observation.previews.push({

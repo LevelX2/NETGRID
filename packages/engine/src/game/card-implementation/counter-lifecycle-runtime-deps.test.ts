@@ -1,4 +1,4 @@
-import type { CardInstanceId, CounterType, GameState } from "@netgrid/shared";
+import type { CardInstance, CardInstanceId, CounterType, GameState } from "@netgrid/shared";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { runnerCardImplementationAbilityLimitHost } from "../../ability-engine/card-implementation-ability-limits";
@@ -149,15 +149,24 @@ describe("counter/lifecycle card implementation runtime deps", () => {
         runnerTagsAfter: 1,
       },
     });
-    expect(deps.avoidNextTag(gameState, 1)).toEqual({
+    gameState.cardInstances[sourceCardId] = {
+      instanceId: sourceCardId, definitionId: 328, owner: "runner", controller: "runner",
+      zone: {side:"runner",zone:"heap"}, faceup:true, rezzed:true, advancementCounters:0,strengthModifier:0,
+    } as CardInstance;
+    gameState.runner.heap.push(sourceCardId);
+    const binding = {sourceCardInstanceId:sourceCardId,sourceDefinitionId:328,
+      sourceCapabilityKey:"abilities_on_play_remove_tags",controller:"runner" as const,effectIndex:1};
+    const result = deps.avoidNextTag(gameState, 1, binding);
+    expect(result).toMatchObject({
       amount: 1,
-      publicPayload: {
-        avoidNextTag: true,
-        tagAvoidanceCreditsAfter: 1,
-      },
+      publicPayload: { avoidNextTag: true, tagAvoidanceCreditsAfter: 1 },
+      receipt: {kind:"tag_prevention",sourceDefinitionId:328,
+        tagPrevention:{kind:"one_shot_granted", remaining:1}},
     });
+    expect(() => deps.avoidNextTag(gameState, 1, {...binding,effectIndex:0})).toThrow("runner_tag_avoidance_source_unbound");
+    expect(() => deps.avoidNextTag(gameState, 1, {...binding,sourceCardInstanceId:"missing"})).toThrow("runner_tag_avoidance_source_unbound");
     expect(gameState.runner.tags).toBe(1);
-    expect(gameState.runnerTagAvoidanceCredits).toBe(1);
+    expect(gameState.runnerTagAvoidance?.grants).toMatchObject([{...binding, ordinal:1}]);
   });
 
   it("delegates lifecycle facts without changing condition semantics", () => {

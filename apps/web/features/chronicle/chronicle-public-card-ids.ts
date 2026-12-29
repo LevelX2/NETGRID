@@ -1,3 +1,4 @@
+import { readRunRewind } from "./model/chronicle-run-rewind";
 import { payloadAbilityId } from "../actions/action-payload";
 import {
   FORGED_ACTIVATION_ORDERS_ID,
@@ -23,10 +24,16 @@ export function publicChronicleCardDefinitionIds(
 ): CardDefinitionId[] {
   // A damaged break receipt is represented by its own neutral diagnostic.
   // This collector is also called before formatting, including sound cues.
-  if (breakCostReceiptProblem(event)) return [];
+  const rewind = readRunRewind(event);
+  if (breakCostReceiptProblem(event) || rewind === "invalid") return [];
   const breakCost = breakCostReceipt(event);
   const ids = new Set<CardDefinitionId>();
   collectPublicCardDefinitionIds(event.publicPayload, ids);
+  if (rewind) {
+    ids.add(rewind.sourceDefinitionId);
+    if (rewind.stage !== "miss" && rewind.target.kind === "installed" && rewind.target.definitionId !== undefined)
+      ids.add(rewind.target.definitionId);
+  }
   if (breakCost) {
     ids.add(breakCost.iceDefinitionId);
     for (const source of breakCost.sources) ids.add(source.sourceDefinitionId);
@@ -66,7 +73,7 @@ function collectPublicCardDefinitionIds(
   }
   for (const [key, entry] of Object.entries(value)) {
     // Only the original receipt can disclose a card, never its sequence reference.
-    if (key === "chronicleParts" || key === "breakCostReceipt") continue;
+    if (key === "chronicleParts" || key === "breakCostReceipt" || key === "rezzedIceRewind") continue;
     if (key.endsWith("DefinitionId") && isCardDefinitionId(entry)) {
       ids.add(entry);
     } else if (key.endsWith("DefinitionIds")) {

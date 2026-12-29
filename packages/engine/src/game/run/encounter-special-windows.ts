@@ -1,3 +1,4 @@
+import { selectedChoiceIds } from "../choices/choice-validation";
 import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-encounter";
 import { startCorpHostedIceTrashSubroutine } from "./corp-hosted-ice-trash-subroutine";
 import { cleanupEncounterDurationMarkers } from "./encounter-resolution";
@@ -9,7 +10,7 @@ import {
 } from "../../ability-engine/runner-corp-trash-prohibition";
 import { queueDamageControlIceTrash } from "../corp/damage-control-reactions";
 import { runnerTrashBlockedInFort } from "./fort-trash-protection";
-import type { RandomPurpose } from "@netgrid/shared";
+import type { RandomPurpose, RezzedIceRewindBinding, RezzedIceRewindChoiceReceipt } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   type CardDefinition,
@@ -434,10 +435,18 @@ export function resolveRezzedIceRewindSubroutine(
   if (currentIndex < 0 && !temporary)
     throw new Error("Rezzed-ICE-Rewind konnte das Encounter-ICE nicht finden.");
 
+  const binding: RezzedIceRewindBinding = {
+    runId: run.runId,
+    serverId: server.id,
+    sourceDefinitionId: definitionFor(state, run.encounteredIceId).id,
+    sourcePosition: temporary ? { kind: "temporary" } : { kind: "installed", iceIndex: currentIndex },
+  };
   const randomPurpose: RandomPurpose = [17, run.runId, run.encounteredIceId!];
   const die = rollDie(host, randomPurpose);
   legalActionPayload(legalAction, { rezzedIceRewindDieRoll: die });
   if (die >= 4) {
+    if (legalAction && (die === 4 || die === 5 || die === 6))
+      legalAction.rezzedIceRewind = { ...binding, stage: "miss", die };
     legalActionPayload(legalAction, { rezzedIceRewindApplied: false });
     return {
       handled: true,
@@ -495,6 +504,9 @@ export function resolveRezzedIceRewindSubroutine(
     stateVersion: state.stateVersion + 1,
     visibility: "public",
   };
+  const publicReceipt = rezzedIceRewindChoiceReceipt(state, run);
+  if (legalAction)
+    legalAction.rezzedIceRewind = { ...publicReceipt, stage: "choice_opened" };
   state.activeSide = "runner";
   legalActionPayload(legalAction, {
     rezzedIceRewindChoiceOpened: true,
@@ -515,6 +527,52 @@ export function resolveRezzedIceRewindSubroutine(
       : {}),
     stateChanged: true,
   };
+}
+
+/** The suspended native mechanic already owns the complete binding. Read
+ * that same binding before resolution; do not add presentation data to the
+ * mechanically hashed RunState or reconstruct it from a later state. */
+function rezzedIceRewindChoiceReceipt(
+  state: GameState,
+  run: ActiveRun,
+): RezzedIceRewindChoiceReceipt {
+  const pending = run.vacuumLinkRewindChoice;
+  const choice = state.pendingChoice;
+  if (!pending || !choice || run.position.kind !== "ice" ||
+      choice.side !== "runner" ||
+      choice.source !== "card_implementation.vacuum_link_rewind" ||
+      choice.choiceId !== `card_implementation.vacuum_link_rewind:${run.runId}:${choice.stateVersion}` ||
+      choice.sourceCardInstanceId !== pending.sourceIceId ||
+      choice.sourceCardDefinitionId !== pending.sourceDefinitionId ||
+      run.encounteredIceId !== pending.sourceIceId ||
+      state.cardInstances[pending.sourceIceId]?.definitionId !== pending.sourceDefinitionId)
+    throw Error("run_rewind_binding_invalid");
+  const die = pending.rezzedIceBack;
+  if (die !== 1 && die !== 2 && die !== 3) throw Error("run_rewind_binding_invalid");
+  const temporary = isCurrentTemporaryIceEncounter(state, pending.sourceIceId);
+  const serverId = run.position.serverId;
+  const server = state.corp.servers.find(s => s.id === serverId);
+  if (!server || (temporary && server.id !== run.attackedServerId)) throw Error("run_rewind_binding_invalid");
+  const sourceIndex = server.ice.indexOf(pending.sourceIceId);
+  if (!temporary && sourceIndex < 0) throw Error("run_rewind_binding_invalid");
+  const binding: RezzedIceRewindBinding = {
+    runId: run.runId,
+    serverId: server.id,
+    sourceDefinitionId: pending.sourceDefinitionId,
+    sourcePosition: temporary ? {kind:"temporary"} : {kind:"installed", iceIndex:sourceIndex},
+  };
+  if (pending.targetIceId === undefined && pending.targetIceIndex === undefined &&
+      temporary && server.ice.length === 0)
+    return {...binding, die, choiceId:choice.choiceId, choiceStateVersion:choice.stateVersion,
+      target:{kind:"no_installed_ice"}};
+  if (pending.targetIceId === undefined || pending.targetIceIndex === undefined ||
+      server.ice[pending.targetIceIndex] !== pending.targetIceId)
+    throw Error("run_rewind_binding_invalid");
+  const target = state.cardInstances[pending.targetIceId];
+  if (!target) throw Error("run_rewind_binding_invalid");
+  return {...binding, die, choiceId:choice.choiceId, choiceStateVersion:choice.stateVersion,
+    target:{kind:"installed", iceIndex:pending.targetIceIndex,
+      ...(target.faceup || target.rezzed ? {definitionId:target.definitionId} : {})}};
 }
 
 export function resolveRezzedIceRewindChoice(
@@ -538,9 +596,11 @@ export function resolveRezzedIceRewindChoice(
     selectedOptionId !== "jack_out"
   )
     throw new Error("Vacuum-Link-Rewind-Auswahl ist ungueltig.");
+  const boundReceipt = rezzedIceRewindChoiceReceipt(state, run);
   delete state.pendingChoice;
 
   if (selectedOptionId === "jack_out") {
+    legalAction.rezzedIceRewind = { ...boundReceipt, stage: "resolved", outcome: "jack_out" };
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       rezzedIceRewindChoice: "jack_out",
@@ -566,6 +626,7 @@ export function resolveRezzedIceRewindChoice(
     // finish the already resolved temporary encounter without inventing ICE.
     if (!temporary || server.ice.length !== 0)
       throw new Error("Vacuum-Link-Rewind-Ziel ist nicht mehr gueltig.");
+    legalAction.rezzedIceRewind = { ...boundReceipt, stage: "resolved", outcome: "continued_without_installed_ice" };
     delete run.vacuumLinkRewindChoice;
     legalActionPayload(legalAction, {
       rezzedIceRewindChoice: "resume_from_rezzed_ice_back",
@@ -580,6 +641,7 @@ export function resolveRezzedIceRewindChoice(
     server.ice[pending.targetIceIndex] !== pending.targetIceId
   )
     throw new Error("Vacuum-Link-Rewind-Ziel ist nicht mehr gueltig.");
+  legalAction.rezzedIceRewind = { ...boundReceipt, stage: "resolved", outcome: "repositioned" };
   if (temporary) {
     if (!host.callbacks?.abandonDelayedSuccessfulRun)
       throw Error("temporary_ice_rewind_cleanup_owner_missing");
@@ -1252,17 +1314,6 @@ function selectedBidAmount(
   return amount;
 }
 
-function selectedChoiceIds(
-  selectedChoices: PlayerAction["selectedChoices"],
-): string[] {
-  const raw =
-    selectedChoices?.selectedOptionIds ??
-    selectedChoices?.optionIds ??
-    selectedChoices?.options ??
-    selectedChoices?.selectedOptions;
-  if (!Array.isArray(raw)) return [];
-  return raw.filter((value): value is string => typeof value === "string");
-}
 
 function fullyBrokenPassedIceTrashImplementationForCard(
   state: GameState,

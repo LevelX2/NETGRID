@@ -2,7 +2,12 @@ import {
   selectAiDecisionSideForState,
   type AiDecisionSideSelection,
 } from "@netgrid/ai";
-import type { GameState, LegalAction, Side } from "@netgrid/shared";
+import {
+  isRemoteServerId,
+  type GameState,
+  type LegalAction,
+  type Side,
+} from "@netgrid/shared";
 
 type CurrentSideOffers = {
   /** Side whose AI would decide now, before checking who controls it. */
@@ -36,25 +41,31 @@ export function currentSideOffers(state: GameState): CurrentSideOffers {
   return offers;
 }
 
-/** Only a genuine inactive paid window with no Runner click left. Mandatory
- * choices, runs and the end-turn transition are never reversed. */
+/** Pacing may reveal only a public window, never whether a hidden root
+ * actually offers an affordable reaction or whether the bot wants it. */
+export function runnerPaidWindowForPacing(state: GameState) {
+  return (
+    state.activeSide === "runner" &&
+    state.timingPoint === "runner_action.main" &&
+    state.runner.clicks === 0 &&
+    !state.run &&
+    !state.pendingChoice &&
+    !state.winner &&
+    state.corp.servers.some(
+      (server) =>
+        isRemoteServerId(server.id) &&
+        server.root.some((id) => !state.cardInstances[id]!.rezzed),
+    ) &&
+    currentSideOffers(state).aiDecisionSide === "runner"
+  );
+}
+
 export function lateCorpCampaignWindowActions(state: GameState) {
-  if (
-    state.activeSide !== "runner" ||
-    state.timingPoint !== "runner_action.main" ||
-    state.runner.clicks !== 0 ||
-    state.run ||
-    state.pendingChoice ||
-    state.winner
-  )
-    return [];
-  const offers = currentSideOffers(state);
-  return offers.aiDecisionSide === "runner"
-    ? offers.bySide.corp.filter(
-        (a) =>
-          a.type === "rez_card" &&
-          a.payload?.runnerActionPaidWindowRez === true &&
-          a.expiresAtStateVersion === state.stateVersion,
-      )
-    : [];
+  if (!runnerPaidWindowForPacing(state)) return [];
+  return currentSideOffers(state).bySide.corp.filter(
+    (a) =>
+      a.type === "rez_card" &&
+      a.payload?.runnerActionPaidWindowRez === true &&
+      a.expiresAtStateVersion === state.stateVersion,
+  );
 }

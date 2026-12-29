@@ -18,7 +18,7 @@ import type { ConnectionState } from "../app-shell/AppShell";
 type AutomaticActions = {
   session: Pick<SessionInfo, "matchId" | "side"> | null;
   payload:
-    | (Pick<ApiSidePayload, "matchId" | "side" | "pendingUndo" | "matchVersion"> & {
+    | (Pick<ApiSidePayload, "matchId" | "side" | "pendingUndo" | "matchVersion" | "aiTurnPresentation"> & {
         playerView: PlayerView;
       })
     | null;
@@ -74,6 +74,7 @@ export function submitAutomaticAction(
       ? automaticCorpMandatoryDrawAction(view, legalActions, session.side)
       : undefined) ??
     (input.autoEndTurnEnabled &&
+      !payload.aiTurnPresentation?.optionalRunnerWindow &&
       !(session.side === "runner" && input.reinforcedWindowHoldEnabled)
       ? automaticEndTurnAction(view, legalActions, session.side, input.overlays)
       : undefined);

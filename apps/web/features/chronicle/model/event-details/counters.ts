@@ -1,4 +1,5 @@
-import { counterTitle } from "../counter-detail";
+import { counterTitle, installedCounterLocation } from "../counter-detail";
+import { requirePublicCardTitle, type PublicCardPresentationsById } from "../../../cards/public-card-presentation";
 import type { EventDetailContext } from "../event-detail-context";
 import { type ChronicleDetail } from "../detail-types";
 import type { ChronicleTranslate } from "../types";
@@ -79,12 +80,12 @@ export function storedAndVirusCountersDetail(
     throw Error("chronicle_fort_virus_counter_receipt_missing");
 }
 
-/** Fort-counter outcomes are independent effects, not the action's primary
- * narrative. Use the same receipt for a run end and the later prevention. */
+/** Successful-run counter outcomes are independent effects, not the action's
+ * primary narrative. The historic fort receipt also carries installed ICE. */
 export function isFortVirusCounterEffect(effect: Partial<PublicResolvedGameEffect>): boolean {
   return effect.fortVirusCounter !== undefined ||
     (effect.reason === "runner_virus_successful_run" &&
-      (effect.counterType === "pox" || effect.counterType === "fait"));
+      (effect.counterType === "pox" || effect.counterType === "fait" || effect.counterType === "pattel"));
 }
 
 /** Validate the recognized receipt before any generic parsing or redaction
@@ -92,22 +93,25 @@ export function isFortVirusCounterEffect(effect: Partial<PublicResolvedGameEffec
 export function assertFortVirusCounterEffectKind(effect: Partial<PublicResolvedGameEffect>): void {
   if (effect.kind !== "counter_change" || effect.visibility !== "public" ||
       effect.reason !== "runner_virus_successful_run" || effect.side !== "runner" ||
-      (effect.counterType !== "pox" && effect.counterType !== "fait"))
+      (effect.counterType !== "pox" && effect.counterType !== "fait" && effect.counterType !== "pattel") ||
+      (effect.counterType === "pattel") !== (effect.fortVirusCounter?.targetScope !== undefined) ||
+      (effect.counterType === "pattel" && !effect.fortVirusCounter?.targetScope))
     throw Error("chronicle_fort_virus_counter_binding_invalid");
 }
 
-export function fortVirusCounterOutcomeTitle(
-  effect: PublicResolvedGameEffect, source: string | undefined, t: ChronicleTranslate,
-): string {
+function readFortVirusCounterReceipt(effect: PublicResolvedGameEffect) {
   const { counterType, runId, serverId, addedCounterAmount: added,
     remainingCounters: remaining, counterMutation: mutation, fortVirusCounter: receipt } = effect;
   assertFortVirusCounterEffectKind(effect);
+  const scope = receipt?.targetScope;
   if (!isPublicResolvedGameEffectId(effect.effectId) || !isRunId(runId) ||
-      !cardDefinitionIdValue(effect.sourceDefinitionId) || !source ||
+      !cardDefinitionIdValue(effect.sourceDefinitionId) ||
       typeof effect.sourceCardInstanceId !== "string" || !effect.sourceCardInstanceId ||
-      (counterType !== "pox" && counterType !== "fait") ||
       (!isRemoteServerId(serverId) && !["hq", "rd", "archives"].includes(serverId ?? "")) ||
       (counterType === "fait" && !isRemoteServerId(serverId)) ||
+      (scope && (scope.kind !== "installed_corp_card" || scope.area !== "ice" || scope.serverId !== serverId ||
+        effect.targetCardInstanceId !== undefined ||
+        (effect.targetCardDefinitionId !== undefined && !cardDefinitionIdValue(effect.targetCardDefinitionId)))) ||
       !quantity(added) || !quantity(remaining) || added > remaining || !receipt ||
       !quantity(receipt.pending) || !quantity(receipt.prevented) ||
       !quantity(receipt.creditsPaid) || !quantity(receipt.chargesSpent) ||
@@ -116,13 +120,62 @@ export function fortVirusCounterOutcomeTitle(
       (receipt.creditsPaid > 0) !== (receipt.prevented > receipt.chargesSpent) ||
       (added > 0 ? !mutation || mutation.schemaVersion !== PUBLIC_COUNTER_MUTATION_SCHEMA_VERSION ||
         mutation.operation !== "add" || mutation.counterType !== counterType ||
-        mutation.scope?.kind !== "server" || mutation.scope.serverId !== serverId ||
+        (scope ? mutation.scope?.kind !== "installed_corp_card" || mutation.scope.area !== scope.area ||
+          mutation.scope.serverId !== scope.serverId || mutation.scope.positionKey !== scope.positionKey
+          : mutation.scope?.kind !== "server" || mutation.scope.serverId !== serverId) ||
         mutation.amount !== added || mutation.after !== remaining || mutation.before !== remaining - added
         : mutation !== undefined))
     throw Error("chronicle_fort_virus_counter_binding_invalid");
-  const values = { source, fort: chronicleServerLabel(serverId, t), counter: counterTitle(counterType, t, added), added, remaining };
+  if (scope) installedCounterLocation(scope); // shared validated positional contract
+  return { receipt, scope, added, remaining };
+}
+
+/** The current assignment aggregate is covered only by a complete set of
+ * bound source receipts on the same event. Deferred units count as assigned,
+ * never as added; shared target totals are taken once at their latest receipt. */
+export function boundBrokenIceVirusCounterOutcome(payload: PublicEventPayload): void {
+  const effects = (payload.resolvedEffects ?? []).filter(effect => effect &&
+    (effect.fortVirusCounter?.targetScope !== undefined ||
+      (effect.reason === "runner_virus_successful_run" && effect.counterType === "pattel")));
+  if (!effects.length)
+    throw Error("chronicle_fort_virus_counter_receipt_missing");
+  const sourceIds = new Set<string>();
+  const totals = new Map<string, number>();
+  let added = 0;
+  for (const effect of effects) {
+    const binding = readFortVirusCounterReceipt(effect);
+    if (!binding.scope || !effect.sourceCardInstanceId || sourceIds.has(effect.sourceCardInstanceId) ||
+        effect.runId !== effects[0]!.runId || (payload.runId !== undefined && effect.runId !== payload.runId))
+      throw Error("chronicle_fort_virus_counter_binding_invalid");
+    sourceIds.add(effect.sourceCardInstanceId);
+    const key = `${binding.scope.serverId}:${binding.scope.positionKey}`;
+    const previous = totals.get(key);
+    if (previous !== undefined && previous + binding.added !== binding.remaining)
+      throw Error("chronicle_fort_virus_counter_binding_invalid");
+    totals.set(key, binding.remaining);
+    added += binding.added;
+  }
+  if (effects.length !== payload.brokenIceVirusCounterAssignmentCount ||
+      added !== payload.brokenIceVirusCounterAdded ||
+      [...totals.values()].reduce((sum, total) => sum + total, 0) !== payload.remainingCounters)
+    throw Error("chronicle_fort_virus_counter_binding_invalid");
+}
+
+export function fortVirusCounterOutcomeTitle(
+  effect: PublicResolvedGameEffect, source: string | undefined, t: ChronicleTranslate,
+  cards?: PublicCardPresentationsById,
+): string {
+  const { receipt, scope, added, remaining } = readFortVirusCounterReceipt(effect);
+  if (!source) throw Error("chronicle_fort_virus_counter_binding_invalid");
+  let target = chronicleServerLabel(effect.serverId, t);
+  if (scope) {
+    const location = installedCounterLocation(scope, t);
+    const targetDefinitionId = cardDefinitionIdValue(effect.targetCardDefinitionId);
+    target = targetDefinitionId === undefined ? location
+      : t("details.counterTargetNamed", { card: requirePublicCardTitle(targetDefinitionId, cards), location });
+  }
   return [
-    t("details.fortVirusCounterResult", values),
+    t("details.fortVirusCounterResult", { source, fort: target, counter: counterTitle(effect.counterType, t, added), added, remaining }),
     ...(receipt.pending ? [t("details.fortVirusCounterPending", { amount: receipt.pending })] : []),
     ...(receipt.prevented ? [t("details.fortVirusCounterPrevented", { amount: receipt.prevented })] : []),
     ...(receipt.creditsPaid ? [t("details.fortVirusCounterPaid", { amount: receipt.creditsPaid })] : []),

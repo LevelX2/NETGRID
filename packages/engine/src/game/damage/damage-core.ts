@@ -1,3 +1,4 @@
+import { assertRunnerTagAvoidanceStock, consumeRunnerTagAvoidance } from "./runner-tag-avoidance";
 import { accessRigProtection } from "../access/rig-trash-receipt";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { openRemainingDamageWindows } from "./after-replacement";
@@ -111,6 +112,7 @@ export function addRunnerTagsWithPrevention(
   issuer: "corp" | "runner" = "corp",
 ): boolean {
   if (amount <= 0) return false;
+  assertRunnerTagAvoidanceStock(state); // Validate before opening a paid or automatic prevention window.
   const event = createAddTagImminentEvent(
     state,
     amount,
@@ -118,24 +120,31 @@ export function addRunnerTagsWithPrevention(
     addTagPublicContextFromPayload(legalAction.payload),
   );
   event.controller = issuer;
+  // A played card's actual public source is known now, before a response can
+  // replace the action with resolve_choice. Never bind a numeric label alone.
+  const played = state.cardInstances[legalAction.source];
+  if (
+    typeof source === "number" &&
+    (legalAction.type === "play_operation" || legalAction.type === "play_event") &&
+    legalAction.payload?.cardId === legalAction.source &&
+    played?.definitionId === source && played.faceup
+  ) {
+    bindCardEffectEventSource(state, legalAction, source, event);
+    if (event.source.kind === "card" && event.source.instanceId === played.instanceId)
+      event.payload.eventModificationCauseDefinitionId = source;
+  }
   if (automaticTagAvoidanceCandidate(state, event)) {
     if (openEventModificationWindow(state, event, legalAction)) return true;
     resolveAddTagImminentEvent(state, event, legalAction);
     return resumeTagDamageReactions(state, legalAction);
   }
-  const oneShotAvoidance = Math.max(
-    0,
-    Math.floor(state.runnerTagAvoidanceCredits ?? 0),
-  );
-  if (oneShotAvoidance > 0) {
-    state.runnerTagAvoidanceCredits = oneShotAvoidance - 1;
+  if (consumeRunnerTagAvoidance(state, legalAction, event)) {
     const remainingTags = Math.max(0, amount - 1);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       tagsAdded: 0,
       preventedTags: 1,
       runnerTagsAfter: state.runner.tags,
-      tagAvoidanceCreditsAfter: state.runnerTagAvoidanceCredits,
     };
     if (remainingTags <= 0) {
       recordPendingTagReceipt(state, String(source), 0);
@@ -148,6 +157,9 @@ export function addRunnerTagsWithPrevention(
       addTagPublicContextFromPayload(legalAction.payload),
     );
     remainingEvent.controller = issuer;
+    remainingEvent.source = event.source;
+    if (event.payload.eventModificationCauseDefinitionId !== undefined)
+      remainingEvent.payload.eventModificationCauseDefinitionId = event.payload.eventModificationCauseDefinitionId;
     if (openEventModificationWindow(state, remainingEvent, legalAction))
       return true;
     resolveAddTagImminentEvent(state, remainingEvent, legalAction);

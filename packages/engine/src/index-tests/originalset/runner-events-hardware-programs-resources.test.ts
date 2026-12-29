@@ -396,26 +396,43 @@ describe("Originalset Spotcheck 2026-05-16 Runner Event/Hardware Prevention hard
       zone: { side: "runner", zone: "grip" },
       faceup: true,
     };
+    const beforeGrants = structuredClone(untaggedTotal);
     untaggedTotal = apply(
       untaggedTotal,
       "runner",
       (action) =>
         action.type === "play_event" &&
-        sourceDefinition(untaggedTotal, action) ===
-          328,
+        action.source === firstRetrofitId,
     );
     expect(untaggedTotal.runner.tags).toBe(0);
-    expect(untaggedTotal.runnerTagAvoidanceCredits).toBe(1);
+    expect(untaggedTotal.runnerTagAvoidance?.grants).toMatchObject([
+      {sourceCardInstanceId:firstRetrofitId,sourceDefinitionId:328,ordinal:1,effectIndex:1},
+    ]);
+    expect(untaggedTotal.eventLog.at(-1)?.publicPayload.resolvedEffects).toContainEqual(
+      expect.objectContaining({ kind: "tag_prevention", sourceDefinitionId: 328, amount: 1,
+        tagPrevention: expect.objectContaining({kind:"one_shot_granted", remaining:1}) }),
+    );
+
     untaggedTotal = apply(
       untaggedTotal,
       "runner",
       (action) =>
         action.type === "play_event" &&
-        sourceDefinition(untaggedTotal, action) ===
-          328,
+        action.source === secondRetrofitId,
     );
     expect(untaggedTotal.runner.tags).toBe(0);
-    expect(untaggedTotal.runnerTagAvoidanceCredits).toBe(2);
+    expect(untaggedTotal.runnerTagAvoidance?.grants).toMatchObject([
+      {sourceCardInstanceId:firstRetrofitId,sourceDefinitionId:328,ordinal:1},
+      {sourceCardInstanceId:secondRetrofitId,sourceDefinitionId:328,ordinal:2},
+    ]);
+    const replay = replayEvents(beforeGrants, untaggedTotal.eventLog.slice(beforeGrants.eventLog.length));
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(untaggedTotal));
+    expect(untaggedTotal.eventLog.at(-1)?.publicPayload.resolvedEffects).toContainEqual(
+      expect.objectContaining({ kind: "tag_prevention", sourceDefinitionId: 328, amount: 1,
+        tagPrevention: expect.objectContaining({kind:"one_shot_granted", remaining:2}) }),
+    );
+
   });
 
   it("keeps run, stack-search and reprisal events side-safe and replayable", () => {

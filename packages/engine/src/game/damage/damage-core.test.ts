@@ -1,3 +1,4 @@
+import { grantRunnerTagAvoidance, runnerTagAvoidanceRemaining } from "./runner-tag-avoidance";
 import { syntheticCardDefinitionId } from "../../test-fixtures/synthetic-card-definition-id";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -758,14 +759,29 @@ describe("damage core", () => {
       runnerGrip: [],
     });
     state.runner.rig.resources = [fallGuyId];
-    state.runnerTagAvoidanceCredits = 1;
+    const grantSource = "retrofit_after_play" as CardInstanceId;
+    // Controlled prior native grant, with source subsequently in the stack.
+    state.cardInstances[grantSource] = {
+      ...instance(grantSource,328,"runner","grip"),
+      zone:{side:"runner",zone:"stack"},faceup:false,rezzed:false,
+    } as CardInstance;
+    state.runner.stack.push(grantSource);
+    grantRunnerTagAvoidance(state,1,{sourceCardInstanceId:grantSource,sourceDefinitionId:328,
+      sourceCapabilityKey:"abilities_on_play_remove_tags", controller:"runner",effectIndex:1});
     configureDamageCoreHost(testHost());
+    const legacy = structuredClone(state);
+    delete legacy.runnerTagAvoidance;
+    Reflect.set(legacy, "runnerTagAvoidanceCredits", 1);
+    const legacyBefore = structuredClone(legacy);
+    expect(() => addRunnerTagsWithPrevention(legacy, actionFor("corp", "play_operation"), 2, "trace:test"))
+      .toThrow("runner_tag_avoidance_legacy_stock_unbound");
+    expect(legacy).toEqual(legacyBefore);
     const initiatingAction = actionFor("corp", "play_operation");
 
     expect(
       addRunnerTagsWithPrevention(state, initiatingAction, 2, "trace:test"),
     ).toBe(true);
-    expect(state.runnerTagAvoidanceCredits).toBe(0);
+    expect(runnerTagAvoidanceRemaining(state)).toBe(0);
     expect(state.runner.tags).toBe(0);
     expect(initiatingAction.payload).toMatchObject({
       tagsAdded: 0,
@@ -785,7 +801,7 @@ describe("damage core", () => {
     expect(state.runner.tags).toBe(0);
     expect(state.runner.heap).toContain(fallGuyId);
     expect(state.pendingChoice).toBeUndefined();
-    expect(state.runnerTagAvoidanceCredits).toBe(0);
+    expect(runnerTagAvoidanceRemaining(state)).toBe(0);
     expect(state.runner.rig.resources).toEqual([]);
     expect(state.runner.heap).toEqual([fallGuyId]);
   });
@@ -1088,8 +1104,6 @@ function testHost(): DamageCoreHost {
           forgoNextActionsPending: 0,
           runLockActionsPending: 0,
           runnerRunLockCreditCost: 0,
-          valuPakProgramInstallActionsRemaining: 0,
-          valuPakTemporaryProgramInstallCredits: 0,
           delayedInstallStartTurnResolvedSourceIds: [],
           successfulRunExtraRunPending: false,
           successfulRunExtraRunUsedThisTurn: false,

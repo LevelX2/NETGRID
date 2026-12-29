@@ -194,7 +194,7 @@ export type CorpOperationResolutionHost = {
     addRunnerTagsWithPrevention: (
       legalAction: LegalAction,
       amount: number,
-      source: string,
+      sourceDefinitionId: CardDefinitionId,
     ) => void;
   };
   hiddenZone: {
@@ -599,6 +599,9 @@ export function resolveCorpUtilityOperation(
           sourceCardInstanceId: sourceCardId,
           sourceDefinitionId: definition.id,
           actionType: "install_card",
+          allowedCardType: "corp_installable",
+          binding: "consecutive",
+          grantedActions: utility.amount,
           remainingActions: utility.amount,
           costProfile: "extra_click",
           conversions: [
@@ -610,7 +613,6 @@ export function resolveCorpUtilityOperation(
           cleanupTiming: "side_turn_end",
         },
       );
-      flags.edgerunnerTempsInstallActionsRemaining = utility.amount;
       host.state.corp.clicks += utility.amount;
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
@@ -618,8 +620,7 @@ export function resolveCorpUtilityOperation(
         v1922CorpOperationAbility: "install_action_bundle",
         gainedActions: utility.amount,
         restrictedActionSequence: "corp_install",
-        edgerunnerTempsInstallActionsRemaining:
-          flags.edgerunnerTempsInstallActionsRemaining,
+        edgerunnerTempsInstallActionsRemaining: utility.amount,
         corpClicksAfter: host.state.corp.clicks,
       };
       return;
@@ -721,7 +722,7 @@ export function resolveCorpUtilityOperation(
       host.damage.addRunnerTagsWithPrevention(
         legalAction,
         1,
-        "corp_operation_encounter_tag",
+        definition.id,
       );
       return;
     }

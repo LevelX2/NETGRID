@@ -1,3 +1,4 @@
+import { corpArchiveServiceRemovalUnpriced } from "../corp/economy/archive-service-removal";
 import { corpRemovalWouldLeaveSameTrashShield } from "../runner/defense-recovery/installed-trash-shield";
 import { removingAgendaLockWouldGiveRunnerVictory } from "../corp/punish/agenda-lock-removal";
 import { currentScoreWouldLoseOnBadPublicity } from "../actions/corp-score-bad-publicity-outcome";
@@ -319,6 +320,19 @@ function contributeCorpActionDispositionForCandidate(
   const action = input.legalActions.find(
     (entry) => entry.actionId === candidate.actionId,
   );
+  if (
+    corpArchiveServiceRemovalUnpriced(input, candidate) &&
+    !facts.corpOpenEconomyPlanOwnsAction(domain, candidate.actionId) &&
+    !facts.corpExactExecutableNonEconomyPlanOwnsAction(domain, candidate)
+  ) {
+    addUnknown(
+      candidate.actionId,
+      "corp.economy",
+      "corp_archive_service_removal_future_trash_denial_unpriced",
+    );
+    return;
+  }
+
   if (
     (candidate.semanticActionType === "score.agenda" ||
       candidate.semanticActionType === "score.advance_card") &&

@@ -20,6 +20,7 @@ export function choiceContext(
       const {
         preEncounterInstallOriginActionId: _encounter,
         programSwapOriginActionId: _swap,
+        restrictedInstallGrant: _restrictedInstallGrant,
         ...context
       } = continuation;
       return structuredClone(context);

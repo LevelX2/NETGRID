@@ -16,8 +16,8 @@ import {
 import {
   RESTRICTED_ACTION_GRANT_KEYS,
   clearRestrictedActionGrant,
-  restrictedActionGrant,
-  restrictedActionGrantRemaining,
+  currentRestrictedActionGrant,
+  restrictedInstallMatches,
 } from "../state/restricted-action-grants";
 
 export type DrawTaxDecision = "auto" | "pay" | "tag";
@@ -130,19 +130,19 @@ export function handleTurnBasicExecution(
     case "purge_virus_counters": {
       if (legalAction.payload?.v1922EdgerunnerTempsPurgeAction === true) {
         const flags = state.corpTurnFlags;
-        const grant = restrictedActionGrant(
-          flags,
+        const grant = currentRestrictedActionGrant(
+          state,
+          "corp",
           RESTRICTED_ACTION_GRANT_KEYS.edgerunnerTempsInstall,
         );
         const conversion = grant?.conversions?.find(
           (candidate) => candidate.actionType === "purge_virus_counters",
         );
         if (
+          !grant ||
           !conversion ||
-          restrictedActionGrantRemaining(
-            flags,
-            RESTRICTED_ACTION_GRANT_KEYS.edgerunnerTempsInstall,
-          ) !== conversion.requiredActions ||
+          !restrictedInstallMatches(grant, legalAction.payload) ||
+          grant.remainingActions !== conversion.requiredActions ||
           legalAction.payload.actionCapacityConversionRequiredActions !==
             conversion.requiredActions
         )
@@ -154,7 +154,6 @@ export function handleTurnBasicExecution(
           flags,
           RESTRICTED_ACTION_GRANT_KEYS.edgerunnerTempsInstall,
         );
-        flags.edgerunnerTempsInstallActionsRemaining = 0;
       }
       host.turn.spendClicks(state, "corp", 3);
       if (

@@ -73,6 +73,26 @@ import type { TraceState } from "./trace-state";
 
 import type { ArchiveServiceState } from "./archive-service";
 
+/** Captured at the native effect, before later movement or protection choices. */
+export type RunnerTagAvoidanceSource = {
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  sourceCapabilityKey: string;
+  controller: Side;
+  effectIndex: number;
+};
+
+export type RunnerTagAvoidanceGrant = RunnerTagAvoidanceSource & {
+  grantedAtStateVersion: number;
+  ordinal: number;
+};
+
+export type RunnerTagAvoidanceState = {
+  /** Identity only: stock is derived exclusively from the outstanding grants. */
+  lastGrantOrdinal: number;
+  grants: RunnerTagAvoidanceGrant[];
+};
+
 export type GameState = {
   /** Private, oldest caller first. Absent outside a suspended execution. */
   executionStack?: ExecutionFrame[];
@@ -659,6 +679,8 @@ export type GameState = {
     trashedDefinitionIds: CardDefinitionId[];
   };
   pendingBrokenIceVirusCounterChoice?: {
+    /** Actual originating run captured before the assignment choice opens. */
+    runId: RunId;
     counterType: "pattel";
     sources: Array<{
       sourceCardId: CardInstanceId;
@@ -707,7 +729,22 @@ export type GameState = {
       | {
           kind: "card";
           cardId: CardInstanceId;
-          counterType: CounterType;
+          counterType: Exclude<CounterType, "pattel">;
+          successfulRunSource?: never;
+        }
+      | {
+          kind: "card";
+          cardId: CardInstanceId;
+          counterType: "pattel";
+          /** Captured at successful-run assignment, before any prevention suspension. */
+          successfulRunSource: {
+            runId: RunId;
+            sourceCardInstanceId: CardInstanceId;
+            sourceDefinitionId: CardDefinitionId;
+            sourceTitle: string;
+            targetScope: Extract<import("./events").PublicCounterMutationScope, { kind: "installed_corp_card" }>;
+            targetDefinitionId?: CardDefinitionId;
+          };
         }
       | {
           kind: "corp_pool";
@@ -743,7 +780,7 @@ export type GameState = {
   }[];
   eventModificationWindow?: EventModificationWindow;
   replacementWindow?: ReplacementWindow;
-  runnerTagAvoidanceCredits?: number;
+  runnerTagAvoidance?: RunnerTagAvoidanceState;
   runnerActionsPerTurnOverride?: number;
   runnerPermanentMeatDamagePrevention?: boolean;
   eventModificationHarness?: EventModificationTestHarness;
@@ -978,8 +1015,6 @@ export type GameState = {
     }>;
     runLockActionsPending?: number;
     runnerRunLockCreditCost?: number;
-    valuPakProgramInstallActionsRemaining?: number;
-    valuPakTemporaryProgramInstallCredits?: number;
     delayedInstallStartTurnResolvedSourceIds?: CardInstanceId[];
     runnerStartOfTurnResolvedSourceIds?: CardInstanceId[];
     temporaryNamedIceDerez?: {
@@ -1034,7 +1069,6 @@ export type GameState = {
     scoredBlackOpsAgendaThisTurn: boolean;
     scoredBlackOpsAgendaLastTurn: boolean;
     restrictedActionGrants?: RestrictedActionGrantBucket;
-    edgerunnerTempsInstallActionsRemaining?: number;
     counterPreventionUsedSourceIdsThisTurn?: CardInstanceId[];
     corpMandatoryBaseDrawSkipped?: true;
     scoredAgendaStartDrawChoiceResolvedSourceIds?: CardInstanceId[];

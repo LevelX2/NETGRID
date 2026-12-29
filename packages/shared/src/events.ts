@@ -109,12 +109,14 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   agendaPointCostPaid?: number;
   addedCounterAmount?: number;
   counterMutation?: PublicCounterMutation;
-  /** Actual attacked-fort virus receipt for this transition, not the unresolved offer. */
+  /** Actual successful-run virus receipt for this transition (historic field name). */
   fortVirusCounter?: {
     pending: number;
     prevented: number;
     creditsPaid: number;
     chargesSpent: number;
+    /** Installed ICE location even when all assigned counters are pending or prevented. */
+    targetScope?: Extract<PublicCounterMutationScope, { kind: "installed_corp_card" }>;
   };
   /** Public recipient of a continuous strength contribution change. */
   targetCardInstanceId?: CardInstanceId;
@@ -122,11 +124,18 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   targetCardDefinitionId?: CardDefinitionId;
   /** Public intended recipient before a counter placement was redirected. */
   redirectedCounterFromDefinitionId?: CardDefinitionId;
-  /** Ordered tag offer or automatic avoidance in the same action. */
+  /** Ordered tag offer, automatic shield, or actual one-shot grant/consumption. */
   tagPrevention?:
     | { kind: "runner_choice" }
     | { kind: "corp_choice"; shieldDefinitionId: CardDefinitionId; price: number }
-    | { kind: "automatic"; shieldDefinitionId: CardDefinitionId };
+    | { kind: "automatic"; shieldDefinitionId: CardDefinitionId }
+    | { kind: "one_shot_granted"; grantId: string; remaining: number }
+    | {
+        kind: "one_shot_consumed";
+        grantId: string;
+        shieldDefinitionId: CardDefinitionId;
+        remaining: number;
+      };
   tagsAdded?: number;
   runnerTagsAfter?: number;
   redactedKind?: string;
@@ -405,6 +414,8 @@ type PublicRunRootSource = {
  * zones actually changed; a no-op has all flags false and a zero card count.
  */
 export type PublicEventPayload = Partial<AccessProgress> & {
+  /** Native result only; never supplied by a player. */
+  rezzedIceRewind?: import("./run-state").RezzedIceRewindReceipt;
   [field: string]: unknown;
   /** Only on the transition that first establishes success for this run. */
   runBecameSuccessful?: true;

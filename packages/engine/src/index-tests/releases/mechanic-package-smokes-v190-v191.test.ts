@@ -1012,7 +1012,16 @@ describe("V1.9.0 Mechanikpaket I", () => {
         source: "card_implementation.vacuum_link_rewind",
         kind: "select_option",
       });
+      const opening = state.eventLog.at(-1)?.publicPayload.rezzedIceRewind;
+      expect(opening).toMatchObject({
+        stage: "choice_opened", sourceDefinitionId: 487, serverId: "rd", die,
+        sourcePosition: {kind:"installed", iceIndex:0},
+        target: {kind:"installed", iceIndex:1, definitionId:589},
+      });
       state = applyChoice(state, "runner", "resume_from_rezzed_ice_back");
+      expect(state.eventLog.at(-1)?.publicPayload.rezzedIceRewind).toEqual({
+        ...opening, stage:"resolved", outcome:"repositioned",
+      });
       const run = state.run;
       expect(run?.phase).toBe("movement");
       expect(run?.position.kind).toBe("ice");

@@ -376,6 +376,7 @@ describe("encounter special windows boundary", () => {
     });
 
     resolveRezzedIceRewindSubroutine(host, legalAction);
+    const opening = legalAction.rezzedIceRewind;
     const result = resolveRezzedIceRewindChoice(
       host,
       legalAction,
@@ -387,6 +388,7 @@ describe("encounter special windows boundary", () => {
       runnerJacksOut: true,
       runShouldEnd: true,
     });
+    expect(legalAction.rezzedIceRewind).toEqual({...opening, stage:"resolved",outcome:"jack_out"});
     expect(finished).toBe(false);
     expect(state.run).toBeUndefined();
     expect(state.pendingChoice).toBeUndefined();
@@ -394,6 +396,29 @@ describe("encounter special windows boundary", () => {
       rezzedIceRewindChoice: "jack_out",
       rezzedIceRewindApplied: false,
     });
+  });
+
+
+  it.each(["source", "choice"] as const)("rejects a synthetically damaged Vacuum Link %s binding before resolution writes", (field) => {
+    for (const option of ["jack_out", "resume_from_rezzed_ice_back"]) {
+      const state = makeState();
+      let finished = false;
+      const host = encounterSpecialWindowHost(state, {
+        rollDie: () => 1,
+        finishRun: () => { finished = true; delete state.run; },
+      });
+      resolveRezzedIceRewindSubroutine(host, { payload: {} } as LegalAction);
+      // Controlled corruption after a real opening at this mechanic owner.
+      if (field === "source") state.run!.vacuumLinkRewindChoice!.sourceDefinitionId++;
+      else state.pendingChoice!.sourceCardDefinitionId = state.run!.vacuumLinkRewindChoice!.sourceDefinitionId + 1;
+      const before = structuredClone(state);
+      const action = { payload: {} } as LegalAction;
+      expect(() => resolveRezzedIceRewindChoice(host, action, playerChoice(option)))
+        .toThrow("run_rewind_binding_invalid");
+      expect(state).toEqual(before);
+      expect(action).toEqual({ payload: {} });
+      expect(finished).toBe(false);
+    }
   });
 
   it("leaves Vacuum Link in place on die 4 without reposition side effects", () => {

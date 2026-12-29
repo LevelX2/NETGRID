@@ -45,6 +45,31 @@ export function applyPublicRunStartAndAccessContext(
   >,
 ): void {
   const p = legalAction.payload;
+  const rewind = legalAction.rezzedIceRewind;
+  if (rewind) {
+    const { runId, serverId, sourceDefinitionId, sourcePosition, die, stage } = rewind;
+    const binding = {
+      runId, serverId, sourceDefinitionId, die,
+      sourcePosition: sourcePosition.kind === "temporary"
+        ? { kind: "temporary" as const }
+        : { kind: "installed" as const, iceIndex: sourcePosition.iceIndex },
+    };
+    if (stage === "miss") context.rezzedIceRewind = { ...binding, stage };
+    else {
+      const { choiceId, choiceStateVersion, target } = rewind;
+      context.rezzedIceRewind = {
+        ...binding, stage, choiceId, choiceStateVersion,
+        target: target.kind === "no_installed_ice" ? { kind: target.kind } : {
+          kind: target.kind, iceIndex: target.iceIndex,
+          ...(target.definitionId !== undefined ? { definitionId: target.definitionId } : {}),
+        },
+        ...(stage === "resolved" ? { outcome: rewind.outcome } : {}),
+      };
+    }
+  }
+  if (p?.rezzedIceRewindChoice === "jack_out" ||
+      p?.rezzedIceRewindChoice === "resume_from_rezzed_ice_back")
+    context.rezzedIceRewindChoice = p.rezzedIceRewindChoice;
   if (legalAction.runStartReorderWindow) {
     const { runId, serverId, decision, iceCount, sources } = legalAction.runStartReorderWindow;
     context.runStartReorderWindow = {

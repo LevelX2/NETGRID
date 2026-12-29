@@ -1,3 +1,4 @@
+import { runnerTagAvoidanceRemaining } from "../test-fixtures/runner-tag-avoidance-fixture";
 import { expect, it } from "vitest";
 import {
   applyAction,
@@ -100,7 +101,7 @@ it.each([false, true])(
     );
     expect(after.runner.credits - f.before.runner.credits).toBe(1);
     expect(after.runner.tags).toBe(avoidance ? 0 : 1);
-    if (avoidance) expect(after.runnerTagAvoidanceCredits).toBe(0);
+    if (avoidance) expect(runnerTagAvoidanceRemaining(after)).toBe(0);
     expect(after.cardInstances[f.installed[0]!.instanceId]?.definitionId).toBe(
       icepickId,
     );

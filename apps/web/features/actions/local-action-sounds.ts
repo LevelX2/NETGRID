@@ -92,8 +92,11 @@ export function confirmedEventSounds(
   const damage = damageAudioCuesForEvent(p);
   if (damage[0]?.sound === "flatline") return damage;
   // A paid shield or an actual tag can have its own damage consequence.
-  const action = primary && (!damage.length || primary.sound === "shield" || primary.sound === "gain_tag")
-    ? [primary] : [];
+  // A tag sound represents one confirmed source, regardless of its amount.
+  // Queue separate impulses so the playback clock spaces them like separate events.
+  const action = primary?.sound === "gain_tag"
+    ? Array.from({ length: primary.soundCount }, () => ({ sound: "gain_tag" as const, soundCount: 1 }))
+    : primary && (!damage.length || primary.sound === "shield") ? [primary] : [];
   const resources = resourceEffectSounds(event);
   const turn = turnStartAudioCue(p);
   if (!turn) return [...action, ...resources, ...damage];

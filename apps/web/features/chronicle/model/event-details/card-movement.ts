@@ -1,3 +1,4 @@
+import { isValidDrawInstallReceipt } from "@netgrid/shared";
 import { delayedInstallCounterDetail } from "./counters";
 import type { EventDetailContext } from "../event-detail-context";
 import { programMemoryStep } from "../resolved-choices";
@@ -525,6 +526,11 @@ export function programInstallationMemoryDetail(
       cards: titles("returnedCardDefinitionIds").join(", "),
     });
   const step = programMemoryStep(p, ability);
+  // The draw/install sequence owns this private memory continuation; its
+  // completed receipt has already replaced the earlier open result.
+  if (step === "install" && p.drawInstallStatus === "installing" &&
+      facts.event.settledReceipts?.has("drawInstall") &&
+      isValidDrawInstallReceipt(p)) return;
   if (step) {
     if (step === "checkpoint") {
       const count = n("trashedProgramCount");

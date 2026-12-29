@@ -9,7 +9,13 @@ import {
   restrictedActionGrant,
   setRestrictedActionGrant,
   clearRestrictedActionGrant,
+  currentRestrictedActionGrant,
+  consumeRestrictedActionGrant,
+  restrictedInstallPayload,
+  restrictedInstallMatches,
+  restrictedGrantAllowsInstall,
 } from "../game/state/restricted-action-grants";
+import { definitionFor } from "../game/state/card-server-lookup";
 import { ensureRunnerTurnFlags } from "../game/state/turn-flags-counters";
 
 const key = RESTRICTED_ACTION_GRANT_KEYS.runnerHardwareInstall;
@@ -45,6 +51,8 @@ export function grantRunnerHardwareInstallAction(
     sourceDefinitionId: definitionId,
     actionType: "install_card",
     allowedCardType: "hardware",
+    binding: "optional",
+    grantedActions: 1,
     remainingActions: 1,
     costProfile: "no_click",
     cleanupTiming: "side_turn_end",
@@ -52,17 +60,8 @@ export function grantRunnerHardwareInstallAction(
 }
 
 export function availableRunnerHardwareInstallAction(state: GameState) {
-  const grant = restrictedActionGrant(state.runnerTurnFlags, key);
+  const grant = currentRestrictedActionGrant(state, "runner", key);
   if (!grant || grant.remainingActions === 0) return;
-  if (
-    grant.remainingActions !== 1 ||
-    grant.side !== "runner" ||
-    grant.actionType !== "install_card" ||
-    grant.allowedCardType !== "hardware" ||
-    grant.costProfile !== "no_click" ||
-    grant.cleanupTiming !== "side_turn_end"
-  )
-    throw Error("runner_hardware_install_action_grant_invalid");
   return state.activeSide === "runner" &&
     state.timingPoint === "runner_action.main" &&
     !state.run
@@ -75,7 +74,15 @@ export function bindRunnerHardwareInstallAction(
   action: LegalAction,
 ): LegalAction {
   const grant = availableRunnerHardwareInstallAction(state);
-  if (!grant) throw Error("runner_hardware_install_grant_not_ready");
+  if (
+    !grant ||
+    !restrictedGrantAllowsInstall(
+      grant,
+      action,
+      definitionFor(state, action.source).type,
+    )
+  )
+    throw Error("runner_hardware_install_grant_not_ready");
   return {
     ...action,
     actionId: `${action.actionId}:restricted-hardware-install:${grant.sourceCardInstanceId}`,
@@ -85,7 +92,7 @@ export function bindRunnerHardwareInstallAction(
       runnerHardwareInstallGrant: true,
       runnerHardwareInstallGrantSourceId: grant.sourceCardInstanceId,
       runnerHardwareInstallGrantSourceDefinitionId: grant.sourceDefinitionId,
-      restrictedActionGrantRemainingActions: 1,
+      ...restrictedInstallPayload(grant),
     },
   };
 }
@@ -101,15 +108,13 @@ export function assertRunnerHardwareInstallAction(
   const target = state.cardInstances[cardId];
   if (
     !grant ||
-    action.side !== "runner" ||
-    action.type !== "install_card" ||
+    !restrictedGrantAllowsInstall(grant, action, definition.type) ||
     action.source !== cardId ||
-    action.costs.some((c) => (c.clicks ?? 0) !== 0) ||
     action.payload.runnerHardwareInstallGrantSourceId !==
       grant.sourceCardInstanceId ||
     action.payload.runnerHardwareInstallGrantSourceDefinitionId !==
       grant.sourceDefinitionId ||
-    action.payload.restrictedActionGrantRemainingActions !== 1 ||
+    !restrictedInstallMatches(grant, action.payload) ||
     !target ||
     target.owner !== "runner" ||
     target.controller !== "runner" ||
@@ -130,10 +135,7 @@ export function consumeRunnerHardwareInstallAction(
   if (!grant) throw Error("runner_hardware_install_action_grant_already_spent");
   // Keep the exhausted grant as the turn-scoped record. A replacement Unique
   // copy cannot buy a second action before this turn has really ended.
-  setRestrictedActionGrant(ensureRunnerTurnFlags(state), key, {
-    ...grant,
-    remainingActions: 0,
-  });
+  consumeRestrictedActionGrant(ensureRunnerTurnFlags(state), key);
   action.payload = {
     ...action.payload,
     runnerHardwareInstallGrantSpent: true,

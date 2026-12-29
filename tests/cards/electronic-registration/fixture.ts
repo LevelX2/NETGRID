@@ -1,3 +1,4 @@
+import { grantRunnerTagAvoidanceForTest } from "../../../packages/engine/src/test-fixtures/runner-tag-avoidance-fixture";
 import { createGameAfterSetup } from "../../../packages/engine/src/index";
 import {
   apply,
@@ -36,7 +37,7 @@ export function registrationFixture({
   initial.runner.credits = 24;
   initial.runner.clicks = 1 + programs.length + (hardware ? 2 : 0);
   initial.runner.tags = 0;
-  if (avoidance) initial.runnerTagAvoidanceCredits = 1;
+  if (avoidance) grantRunnerTagAvoidanceForTest(initial);
   const source = "electronic-registration-source";
   addRunnerHandCard(initial, source, registrationCardId);
   const installed = programs.map((definitionId, index) => ({

@@ -64,6 +64,24 @@ Neue querschnittliche Semantik darf aber nicht als paralleler, anders benannter
 Vertrag ergänzt werden. Für Ability-Identität, Mengen, Ziele, Sichtbarkeit und
 aufgelöste Effekte sind die gemeinsamen Felder verbindlich.
 
+### Würfelgebundene Run-Rückversetzung
+
+Der Encounter-/Choice-Owner erzeugt `rezzedIceRewind` ausschließlich nach
+dem tatsächlichen Wurf bzw. der aufgelösten Wahl. Der typisierte Beleg bindet
+Run, Fort, öffentliche Quellendefinition und installierte oder temporäre
+Quellposition; 1–3 öffnen die Wahl mit unveränderter Zielposition und
+Choice-ID/-Version, 4–6 belegen keine Wirkung. Der Abschluss bindet dieselbe
+Wahl aus der vorhandenen mechanischen Pending-Bindung (keine zusätzliche
+gehashte RunState-Persistenz) und unterscheidet Abbruch, Rückversetzung und Fortsetzung ohne installiertes
+ICE. Öffentlich bekannte Zieldefinitionen werden am Owner einmal erfasst,
+verdeckte Ziele nur über die Position. Der PublicEvent-Owner projiziert
+ausschließlich diese Felder; keine physischen Quellen-/Ziel-IDs, keine
+Rekonstruktion nach Cleanup/Runende, kein zweiter Würfelwurf.
+Die erforderliche mechanische Choice-Bindung wird vor Auflösung und jedem
+Schreibzugriff geprüft. Fehlt sie oder widerspricht sie Quelle, Wahl oder Ziel,
+scheitert die Auflösung mit der neutralen Diagnose
+`run_rewind_binding_invalid`; sie setzt die Aktion nicht ohne Beleg fort.
+
 ## Aktuelle Discriminatoren
 
 `ABILITY_PAYLOAD_DISCRIMINATOR_FIELDS` ist keine historische
@@ -115,6 +133,22 @@ Aktionen sind nun Teil des Shared-Vertrags; die sieben Casts wurden entfernt.
 Der Engine-Strukturguard verbietet neue Type Assertions auf
 `ResolvedGameEffect`. Ein Effekt muss damit beim Producer vollständig gegen den
 gemeinsamen Vertrag typgeprüft werden.
+
+Beim verzögerten Korp-Kartenabgang am Runner-Zugende meldet der vorhandene
+Zugende-Mutationsowner jeden tatsächlich ausgeführten Archivwechsel über einen
+`ResolvedGameEffect` mit `kind: trash_card`,
+`reason: delayed_corp_installed_trash_at_turn_end`, `side: corp` und
+`amount: 1`.
+Er vergibt die getrennte Effektidentität vor der öffentlichen Projektion.
+Eine erlaubte `cardDefinitionId`/`cardTitle` stammt erst aus der tatsächlichen
+offenen Archivlage; andernfalls bleibt nur der öffentliche redigierte Abgang
+ohne Definition, Titel oder interne Kartenkennung. Die native Regel legt
+auch eine vorher verdeckte Quelle beim tatsächlichen Trash offen. Vormerkung,
+doppelte oder vorher abgegangene Instanz erzeugen keine weitere Quittung.
+Dass der äußere `resolve_choice` statt `end_turn` lautet, ändert den Beleg
+nicht. Bereits erfolgte Schäden und Auszahlungen behalten ihre eigenen
+Effekt-IDs; der Archivdienst bleibt an seine eigene Trash-Attribution gebunden.
+Es gibt keinen zweiten flachen öffentlichen CSV-Ergebnisvertrag.
 
 Eine aufgelöste Trace-Subroutine führt ihren gedruckten Wert `Trace N` als
 `ResolvedGameEffect.traceLimit`. Der gemeinsame Subroutinenowner übernimmt

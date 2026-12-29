@@ -1,4 +1,4 @@
-import { bindChoiceSource } from "@netgrid/shared";
+import { bindChoiceSource, isRunId } from "@netgrid/shared";
 import { releaseRunDestinationLockOnSuccess } from "./run-destination-lock";
 import { recordRunnerEndRunPairResult } from "./runner-end-run-pair";
 import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
@@ -20,6 +20,8 @@ import { icebreakerAbilitiesForDefinition } from "../../ability-engine/icebreake
 import { executeHostedCreditAddition } from "../../ability-engine/hosted-credit-addition";
 import { addHostedCreditsForEffect } from "../../ability-engine/card-implementation-effect-adapters";
 import {
+  addBrokenIceVirusCounterWithPrevention,
+  publicBrokenIceDefinitionId,
   applyV181SuccessfulRunCounterTriggers,
   compactPurgeableRunnerVirusCounters,
   purgeableRunnerVirusCounterAmount,
@@ -836,6 +838,8 @@ export function resolveBrokenIceVirusCounterChoice(
     throw new Error("Es ist keine Broken-ICE-Virus-Counter-Choice offen.");
   if (pending.counterType !== "pattel")
     throw new Error("Der Broken-ICE-Virus-Counter-Typ ist ungueltig.");
+  if (!isRunId(pending.runId))
+    throw Error("installed_ice_virus_counter_run_binding_invalid");
   const selectedIds = host.choices.selectedChoiceIds(
     playerAction.selectedChoices,
   );
@@ -875,21 +879,19 @@ export function resolveBrokenIceVirusCounterChoice(
   delete host.state.pendingBrokenIceVirusCounterChoice;
   let added = 0;
   for (const assignment of assignments)
-    added += host.counters.addVirusCounterWithCounterPrevention(
-      assignment.targetIceId,
-      "pattel",
-      assignment.amount,
-      legalAction,
+    added += addBrokenIceVirusCounterWithPrevention(
+      host, pending.runId, assignment.sourceCardId, assignment.targetIceId,
+      assignment.amount, legalAction,
     );
   const targetDefinitionIds = assignments.map(
-    (assignment) => host.cards.definitionFor(assignment.targetIceId).id,
+    (assignment) => publicBrokenIceDefinitionId(host.state, assignment.targetIceId),
   );
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     abilityId: "broken_ice_virus_counter",
     brokenIceVirusCounterAdded: added,
-    targetCardDefinitionId: targetDefinitionIds[0]!,
-    targetCardDefinitionIds: targetDefinitionIds.join(","),
+    ...(targetDefinitionIds[0] === undefined ? {} : { targetCardDefinitionId: targetDefinitionIds[0] }),
+    ...(targetDefinitionIds.every(id => id !== undefined) ? { targetCardDefinitionIds: targetDefinitionIds.join(",") } : {}),
     brokenIceVirusCounterAssignmentCount: assignments.length,
     remainingCounters: [
       ...new Set(assignments.map((entry) => entry.targetIceId)),

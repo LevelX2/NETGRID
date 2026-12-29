@@ -33,7 +33,10 @@ import { inspectIceSupply } from "./corp-ice-supply";
 import { unconfirmedHqCover } from "./corp-planned-hq-draw";
 import { earlyFortRefusal } from "./corp-early-fort";
 import { fortOpportunity, transferReceipt } from "./corp-fort-opportunity";
-import { isScoreFortLayer, isFortReuse } from "../plans/corp-strategic-offers";
+import {
+  isAgendaTransferLayer,
+  isFortReuse,
+} from "../plans/corp-strategic-offers";
 import {
   assessDrawWindow,
   remainingAgendaInHq,
@@ -56,24 +59,44 @@ export { rankCorpPlans } from "./corp-plan-ranking";
 
 type Entry = ReturnType<typeof describeStrategyLine>;
 
-// The linear price uses the best installed project. D1a may only
-// attribute it to this offer when every endpoint has exactly its agenda.
+function installedAgendas(servers: readonly RootProjection[]) {
+  return servers.flatMap((server) =>
+    visibleInstalledRoot(server)
+      .filter((card) => card.known && card.type === "agenda")
+      .map((card) => ({ id: card.instanceId, site: server.id })),
+  );
+}
+
+// Only an additional copy at the requested site may join the comparison.
+// All previous agendas must still be present at their original sites.
+function agendaPlacement(
+  before: readonly RootProjection[],
+  after: readonly RootProjection[],
+  agenda: string | undefined,
+  target: string | undefined,
+) {
+  const end = installedAgendas(after);
+  const copy = end.find((p) => p.id === agenda);
+  if (!copy || (target === "new_remote"
+    ? before.some((s) => s.id === copy.site)
+    : copy.site !== target)) return;
+  if (end.length === 1) return "sole";
+  const prior = installedAgendas(before);
+  if (end.length === prior.length + 1 &&
+      prior.every((p) => p.id !== agenda &&
+        end.some((e) => e.id === p.id && e.site === p.site)))
+    return "additional";
+}
+
+// The single-project experiment may only use the best installed
+// project's price when that project is the only one at the endpoint.
 export function soleAgendaAtTarget(
   before: readonly RootProjection[],
   after: readonly RootProjection[],
   agenda: string | undefined,
   target: string | undefined,
 ) {
-  const installed = after.flatMap((server) =>
-    visibleInstalledRoot(server)
-      .filter((card) => card.known && card.type === "agenda")
-      .map((card) => ({ id: card.instanceId, site: server.id })),
-  );
-  return installed.length === 1 &&
-    installed[0]!.id === agenda &&
-    (target === "new_remote"
-      ? !before.some((s) => s.id === installed[0]!.site)
-      : target === installed[0]!.site);
+  return agendaPlacement(before, after, agenda, target) === "sole";
 }
 
 function open(reason: string) {
@@ -94,6 +117,7 @@ function finalClick(
   contestedInstall = false,
   transfer = false,
   scoreHorizon = false,
+  independentActions = false,
 ) {
   const { input } = s;
   const view = input.playerView;
@@ -109,16 +133,24 @@ function finalClick(
   const first = entries.findIndex((_, i) => agendaMove(i));
   if (first < 0 || view.own.clicks !== 1) return;
   const agenda = moves[first]!.source;
+  const separateProjects = independentActions && hqHold && contestedInstall &&
+    scoreHorizon && discount !== undefined;
+  const existing = separateProjects ? installedAgendas(view.servers) : [];
   const projects = new Map<number, DrawProject>();
   for (const [i, move] of moves.entries()) {
     if (!agendaMove(i)) {
       if (
         move.type === "gain_credit" ||
+        (move.type === "advance_card" &&
+          existing.some((p) => p.id === move.source) &&
+          entries[i]!.option.provider === "score") ||
         (move.type === "play_operation" &&
           view.own.gripOrHq.some(
             (c) => c.instanceId === move.source && fixedIncome(c),
           )) ||
-        (move.type === "install_card" && move.payload?.placement === "ice")
+        (move.type === "install_card" &&
+          (move.payload?.placement === "ice" ||
+            entries[i]!.option.rootActivation === "included"))
       )
         continue;
       return open("other_effect");
@@ -136,7 +168,8 @@ function finalClick(
         p.agendaInstanceId === move.source &&
         p.serverId === move.payload?.serverId,
     );
-    if (move.source !== agenda) return open("different_projects");
+    if (move.source !== agenda && !separateProjects)
+      return open("different_projects");
     if (
       hqHold &&
       (e.option.immediate.clicks !== 1 || e.option.immediate.credits !== 0)
@@ -152,11 +185,27 @@ function finalClick(
       return open("missing_protection_contract");
     projects.set(i, {
       input,
-      agenda,
+      agenda: move.source,
       target: project.protectionNeed.targetServerId,
       maximum:
         project.protectionNeed.objective.maximumRunnerAccessSuccessProbability,
     });
+  }
+  // A single reserve cannot represent different copies. For separate
+  // projects use the same common-origin comparison as on earlier clicks,
+  // with an individual protection contract for every concrete install.
+  // Even a single choice of new agenda competes with the clocks
+  // already on the board. A one-copy quote would erase these clocks.
+  // A hidden draw has no linear price. Its measured siblings can still
+  // be compared from the common origin, never against a made-up reference.
+  if (
+    !slots.includes(reference) ||
+    existing.length ||
+    [...projects.values()].some((p) => p.agenda !== agenda)
+  ) {
+    const placements = new Map<number, DrawProject>();
+    for (const [i, project] of projects) placements.set(slots[i]!, project);
+    return { placements };
   }
   return compareFinalAgendaPlans(
     projects.get(first)!,
@@ -348,7 +397,6 @@ export function compareFinalAgendaPlans(
             end.runnerWindow.complete
               ? end.runnerWindow.projectedView
               : undefined,
-            price.attack,
             secured === true,
           )
         : {}),
@@ -371,7 +419,25 @@ export function planPriceSlots(
   let conditional = false;
   let unpricedEffect = false;
   options.forEach(
-    ({ outlook, forecast, hand, role, provider, punish, campaign }, index) => {
+    (
+      {
+        outlook,
+        forecast,
+        hand,
+        role,
+        provider,
+        punish,
+        campaign,
+        rootActivation,
+      },
+      index,
+    ) => {
+      // A placement rank is not a measured strategic effect. Keep this
+      // exact legal owner slot unpriced without preventing other comparisons.
+      if (rootActivation === "unpriced") {
+        hidden.push(index);
+        return;
+      }
       // The native first-action forecast accepts only the action ID, not our
       // previous plan's investment target and future mandatory option. Keep the
       // exact bound slot unpriced rather than using a default liquid forecast.
@@ -410,12 +476,27 @@ export function planPriceSlots(
       else slots.push(index);
     },
   );
+  const prior = options[reference];
+  const drawForProtection =
+    prior?.role === "score" &&
+    prior.provider === "defense" &&
+    prior.score?.phase === "install_agenda" &&
+    prior.forecast.steps[0]?.use === "draw_card" &&
+    prior.outlook?.stop === "information_boundary" &&
+    slots.some((index) => {
+      const offer = options[index]!;
+      return (
+        offer.provider === "score" &&
+        offer.score?.phase === "install_agenda" &&
+        offer.investment === "install_card"
+      );
+    });
   const boundary = limited
     ? "limited"
     : hidden.includes(reference) &&
         !(
           allowConditionalDrawReference &&
-          options[reference]?.hand?.drawOpportunity?.preference
+          (prior?.hand?.drawOpportunity?.preference || drawForProtection)
         )
       ? "open_reference"
       : slots.length >= 2
@@ -538,7 +619,13 @@ export function preparePlanCompetition(
         central,
         transfer,
         independentActions,
-      }: { central: boolean; transfer: boolean; independentActions?: boolean },
+        parallelAdvances,
+      }: {
+        central: boolean;
+        transfer: boolean;
+        independentActions?: boolean;
+        parallelAdvances?: boolean;
+      },
     ) {
       const v = s.input.playerView;
       if (
@@ -563,7 +650,9 @@ export function preparePlanCompetition(
             draw: option.hand?.drawOpportunity?.mixedEstimate,
             reason: option.campaign?.investmentAllocation
               ? "exact_allocation_not_in_action_only_forecast"
-              : undefined,
+              : option.rootActivation === "unpriced"
+                ? "root_activation_not_in_native_forecast"
+                : undefined,
           }))
         : undefined;
       const searchCoverage = independentActions
@@ -578,7 +667,8 @@ export function preparePlanCompetition(
       const partial = !!independentActions && outlooks.some((o) => o.limited);
       if (partial) {
         const first = outlooks.map((o) => positionFirstAssessment(o) ?? o);
-        // Only a genuinely complete first measured endpoint can take part.
+        // Start each slot with its first measured path. Additional complete
+        // endpoints are attached to this same slot by completedSiblings.
         // An unknown first draw and exact unforecast allocation keep their
         // slots unpriced. No extra quote or budget is purchased here.
         outlooks = first;
@@ -621,7 +711,12 @@ export function preparePlanCompetition(
         throw Error("corp_competition:missing_transfer_windows");
       const pricedReference = slots.includes(reference);
       const final =
-        pricedReference &&
+        (pricedReference ||
+          (independentActions &&
+            contestedInstall &&
+            hqHold &&
+            scoreHorizon &&
+            facts.alternatives[reference]?.role === "score")) &&
         finalClick(
           s,
           slots.map((i) => entries[i]!),
@@ -634,8 +729,18 @@ export function preparePlanCompetition(
           contestedInstall,
           transfer,
           scoreHorizon,
+          independentActions,
         );
-      if (final) return { receipt: { basis: "agenda", hidden, ...final } };
+      if (final && !("placements" in final))
+        return {
+          receipt: {
+            basis: "agenda",
+            hidden,
+            ...(!pricedReference ? searchEvidence : {}),
+            ...final,
+          },
+        };
+      const placements = final ? final.placements : undefined;
       // Compare all measured continuations already admitted for each start.
       // One executable first step still owns exactly one vote.
       const extra = completedSiblings(
@@ -647,22 +752,78 @@ export function preparePlanCompetition(
         ...first,
         ...extra.map(({ option, outlook }) => ({ ...first[option]!, outlook })),
       ];
-      const earlier = earlierAgenda && v.own.clicks > 1 ? new Set<number>() : undefined;
-      if (earlier) {
+      const reviewEarlier =
+        (earlierAgenda || (independentActions && contestedInstall)) &&
+        v.own.clicks > 1;
+      const checkAdvances =
+        parallelAdvances || entries.some((entry) => entry.recipient?.advanceTrial);
+      const directAdvance = (entry: Entry) =>
+        parallelAdvances ||
+        (checkAdvances &&
+          entry.option.provider === "score" &&
+          entry.option.investment === "advance_card");
+      if (checkAdvances && (!windows || !scoreHorizon || !independentActions))
+        return { receipt: { basis: "turn", hidden, ...open("unknown_protection") } };
+      const installs = placements || reviewEarlier || checkAdvances
+        ? new Map<number, string>()
+        : undefined;
+      const targetClocks = new Map<object, {
+        agenda: string;
+        schedule?: import("./corp-score-schedule").ScoreSchedule;
+      }>();
+      if (installs) {
         for (const [k, offer] of offers.entries()) {
           const sibling = extra[k - first.length];
           const index = slots[sibling ? sibling.option : k]!;
           const entry = entries[index]!;
+          if (directAdvance(entry)) {
+            const recipient = entry.recipient;
+            const end = offer.outlook!.after;
+            const window = windows!.get(end);
+            if (!recipient || !window?.complete ||
+                !installedAgendas(window.projectedView.servers).some(
+                  (p) => p.id === recipient.agenda && p.site === recipient.site,
+                ))
+              return { receipt: { basis: "turn", hidden, ...open("unbound_advance") } };
+            targetClocks.set(end, { agenda: recipient.agenda });
+            continue;
+          }
+          if (placements) {
+            const placement = placements.get(index);
+            if (!placement) continue;
+            const outlook = offer.outlook!;
+            const endpoint = windows!.get(outlook.after);
+            if (outlook.steps.length !== 1 || !endpoint?.complete)
+              return { receipt: { basis: "agenda", hidden, ...open("agenda_site") } };
+            const kind = agendaPlacement(v.servers, endpoint.projectedView.servers,
+              placement.agenda, placement.target);
+            if (!kind || (kind === "sole" && outlook.before.agendas !== 0))
+              return { receipt: { basis: "agenda", hidden, ...open("agenda_site") } };
+            if (kind === "additional")
+              targetClocks.set(outlook.after, { agenda: placement.agenda });
+            const fort = assessDrawWindow(placement, endpoint, 0, undefined, true);
+            if (fort.status !== "reached" || fort.defense.status !== "known" ||
+                fort.scoring.status !== "known" || fort.linear.status !== "known")
+              return { receipt: { basis: "agenda", hidden, ...open("unknown_protection") } };
+            installs.set(index, placement.agenda);
+            continue;
+          }
           const project = sourceFor(entry).domain.scoreProjects.find((p) =>
             p.routeAssessment === "corp_contested_install_trial" &&
             p.actionIds?.includes(entry.binding.action));
           if (!project) continue;
           const endpoint = windows!.get(offer.outlook!.after);
-          if (!endpoint?.complete ||
-              !soleAgendaAtTarget(v.servers, endpoint.projectedView.servers,
-                project.agendaInstanceId, project.serverId))
+          const agenda = project.agendaInstanceId;
+          if (!agenda || !endpoint?.complete)
             return { receipt: { basis: "turn", hidden, ...open("unbound_early_agenda") } };
-          earlier.add(index);
+          const placement = agendaPlacement(v.servers,
+            endpoint.projectedView.servers, agenda, project.serverId);
+          if (!placement || (placement === "additional" &&
+              !(independentActions && scoreHorizon)))
+            return { receipt: { basis: "turn", hidden, ...open("unbound_early_agenda") } };
+          if (placement === "additional")
+            targetClocks.set(offer.outlook!.after, { agenda });
+          installs.set(index, agenda);
         }
       }
       const holding =
@@ -704,7 +865,13 @@ export function preparePlanCompetition(
         discount,
         holding?.values,
         scoreHorizon && windows
-          ? (key, rez) => forecastScoreWindows(s.input, windows.get(key), rez)
+          ? (key, rez) => {
+              const target = targetClocks.get(key);
+              return forecastScoreWindows(s.input, windows.get(key), rez, undefined,
+                target && ((id, plan) => {
+                  if (target.agenda === id) target.schedule = plan;
+                }));
+            }
           : undefined,
       );
       if (!priced.rows)
@@ -717,6 +884,11 @@ export function preparePlanCompetition(
             ...open(priced.reason),
           },
         };
+      for (const target of targetClocks.values()) {
+        if (!target.schedule)
+          return { receipt: { basis: "turn", hidden,
+            ...open(checkAdvances ? "unbound_advance" : "unbound_early_agenda") } };
+      }
       const forts =
         earlyFort && windows
           ? offers.map(({ outlook }, k) =>
@@ -742,7 +914,8 @@ export function preparePlanCompetition(
         const fort = forts?.[slot];
         const displaced =
           transfer &&
-          (isFortReuse(options[index]!) || isScoreFortLayer(options[index]!));
+          (isFortReuse(options[index]!) ||
+            isAgendaTransferLayer(options[index]!));
         const move = displaced
           ? s.input.legalActions.find(
               (a) => a.actionId === entries[index]!.binding.action,
@@ -752,12 +925,28 @@ export function preparePlanCompetition(
           throw Error("corp_competition:unbound_transfer");
         const site = options[index]!.site;
         const end = options[index]!.outlook!.after;
-        const early = earlier?.has(index);
-        const exact = early ? schedule : undefined;
+        const agenda = installs?.get(index);
+        const target = targetClocks.get(end);
+        const exact = target ? target.schedule : agenda ? schedule : undefined;
+        // The schedule object comes from this exact Runner window. A
+        // different project's higher score cannot certify this project.
+        const counted = !hold?.counted && exact === schedule;
+        const secured = !!exact && exact.kind !== "none" && accessBound(exact) === 0;
+        const clocks = agenda ? holding?.byAgenda.get(agenda) : undefined;
+        // The risk review sees only original slots and the clock for
+        // this copy. No agenda identifier enters the price receipt.
+        const holdingWindows = clocks && selected.flatMap((k, j) => {
+          const timing = clocks.get(offers[k]!.outlook!.after);
+          return timing ? [{ index: slots[j]!, window: timing }] : [];
+        });
         const window = move ? windows!.get(end) : undefined;
         // The transferred HQ card must itself be affordable and defended.
         // A more attractive agenda elsewhere cannot supply that receipt.
-        let funded = end.free >= 0;
+        // Without a target-specific score horizon, free cash alone is
+        // insufficient to certify a safe transfer. Only a closed access
+        // window proves it. The live horizon below can distinguish the
+        // defended agenda from residual exposure elsewhere.
+        let funded = end.free >= 0 && end.attack?.maximum === 0;
         if (move && scoreHorizon) {
           const agendas = v.own.gripOrHq.filter(
             (c) => c.known && c.type === "agenda",
@@ -805,19 +994,33 @@ export function preparePlanCompetition(
                 s.input,
                 move,
                 window?.complete ? window.projectedView : undefined,
-                end.attack!,
                 funded,
               )
             : {}),
           ...(development ? { development } : {}),
           ...(schedule ? { schedule } : {}),
           ...(hold ? { hold } : {}),
-          ...(early
+          ...(directAdvance(entries[index]!) && exact
             ? {
-                protected: !!exact && exact.kind !== "none" && accessBound(exact) === 0,
-                ...(exact
+                advanceProject: {
+                  schedule: exact,
+                  counted,
+                  ...(entries[index]!.recipient?.advanceTrial && end.agendas === 1
+                    ? { onlyInstalled: true as const }
+                    : {}),
+                },
+              }
+            : {}),
+          ...(agenda
+            ? {
+                protected: secured,
+                // A more valuable card still in HQ cannot justify exposing
+                // the installed card to gain time.
+                ...(target && exact ? { additionalProject: { schedule: exact, counted } } : {}),
+                ...(exact && counted && !(placements && secured)
                   ? {
                       contested: {
+                        ...(holdingWindows ? { holdingWindows } : {}),
                         next: exact.kind === "next",
                         funded: exact.kind !== "none",
                         theftWins:
@@ -845,13 +1048,35 @@ export function preparePlanCompetition(
             rows,
             reference,
             facts.context.pointsToWin - v.opponent.agendaPoints,
-            central && centralDefense ? options : undefined,
+            (central && centralDefense) || (transfer && independentActions)
+              ? options
+              : undefined,
             (index) =>
               currentLegalActionsById(s.input).get(
                 entries[index]!.binding.action,
               )?.source,
             independentActions,
           );
+      if (checkAdvances && ranked.reason === "change") {
+        const leader = rows.find((row) => row.index === ranked.leaders[0]);
+        const project = leader?.advanceProject;
+        // A better clock on another agenda cannot justify this marker.
+        // Overriding exposure pressure additionally requires protected
+        // conversion of the actual alternative on the next turn.
+        const needsProof =
+          parallelAdvances ||
+          (leader && entries[leader.index]!.recipient?.advanceTrial);
+        if (
+          needsProof &&
+          (!project?.counted ||
+            (parallelAdvances &&
+              (!leader ||
+                leader.attack.terminal ||
+                project.schedule.kind !== "next" ||
+                accessBound(project.schedule) !== 0)))
+        )
+          ranked.reason = "unconfirmed_advance";
+      }
       if (
         pricedReference &&
         plannedHqDraw &&
@@ -864,6 +1089,9 @@ export function preparePlanCompetition(
           basis: priced.origin ? "delta" : "turn",
           hidden,
           ...searchEvidence,
+          ...(partial && extra.length
+            ? { comparisonScope: "measured_paths" as const }
+            : {}),
           ...(priced.origin?.hold ? { originHold: priced.origin.hold } : {}),
           ...(priced.origin?.schedule
             ? { originSchedule: priced.origin.schedule }

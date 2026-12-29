@@ -1,3 +1,4 @@
+import { grantRunnerTagAvoidance } from "../damage/runner-tag-avoidance";
 import type { CardImplementationRuntimeDependencies } from "../../ability-engine/card-implementation-runtime";
 import { runnerCardImplementationAbilityLimitHost } from "../../ability-engine/card-implementation-ability-limits";
 
@@ -125,17 +126,8 @@ function removeRunnerTags(
 
 function avoidNextTag(
   state: RuntimeState,
-  amount: Parameters<
-    CounterLifecycleCardImplementationRuntimeDeps["avoidNextTag"]
-  >[1],
+  amount: Parameters<CounterLifecycleCardImplementationRuntimeDeps["avoidNextTag"]>[1],
+  source: Parameters<CounterLifecycleCardImplementationRuntimeDeps["avoidNextTag"]>[2],
 ): ReturnType<CounterLifecycleCardImplementationRuntimeDeps["avoidNextTag"]> {
-  state.runnerTagAvoidanceCredits =
-    Math.max(0, Math.floor(state.runnerTagAvoidanceCredits ?? 0)) + amount;
-  return {
-    amount,
-    publicPayload: {
-      avoidNextTag: true,
-      tagAvoidanceCreditsAfter: state.runnerTagAvoidanceCredits,
-    },
-  };
+  return grantRunnerTagAvoidance(state, amount, source);
 }

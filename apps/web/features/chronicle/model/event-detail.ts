@@ -1,3 +1,4 @@
+import { runRewindDetail } from "./chronicle-run-rewind";
 import { activatedRun } from "./activated-run";
 import { cardRunOpening } from "./card-run-opening";
 import { runStartEncounter } from "./run-start-movement";
@@ -451,7 +452,7 @@ export function chronicleEventDetail(
   // payload fields. Display order is base, measurement, then next-rez discount.
   const discount = nextApproachRezDiscountDetail(event, context);
   const measurement = iceMeasurementDetail(event, context);
-  const outcome = ldlRunStartRezDetail(facts) ??
+  const outcome = runRewindDetail(facts) ?? ldlRunStartRezDetail(facts) ??
     qualityCounterCashoutDetail(facts) ??
     runnerRunQuotaDetail(facts) ??
     corpHardwareThenDamageDetail(facts) ??

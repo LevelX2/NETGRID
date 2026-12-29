@@ -163,6 +163,56 @@ Das trainierte Modell verarbeitet dieselben Beobachtungen, ohne die vom
 Regelverfahren gewählten Gewichte zu übernehmen. Die normale Partie
 benutzt weiterhin den regulären Zugplaner.
 
+### Frühes Wertungsfort und freie Geldklicks
+
+Maestro H kann zum Schutz einer einzelnen Agenda den Einbau von ICE vor HQ
+mit einem neuen Fort und der anschließenden Auslagerung vergleichen. Für
+den Wechsel müssen die gebundene Agenda, der finanzierbare Schutz und
+das Risiko des gesamten nächsten Runnerfensters geprüft sein. Erst der
+geprüfte Transfer kann die bisherige HQ-Schutzpflicht erfüllen. Kommen für denselben
+Suchplatz mehrere gleichrangige Einnahmen infrage, prüft die Suche vor
+der Begrenzung zuerst die höhere belegte Nettoeinnahme. Nach jedem Schritt
+braucht die Fortsetzung wieder ein gültiges Angebot für die aktuelle Lage.
+
+Auch nach der Eröffnung kann Maestro H ein neues Fort für eine konkrete
+Agenda planen. Muss ein freies Fort erst verstärkt werden, kann die
+Verteidigung für dieselbe Agenda beide Standorte anbieten. Dafür prüft
+sie den neuen Standort in einer eigenen Variante mit unveränderter Hand
+und denselben Kosten und Fristen. Die Zugplanung bindet das installierte
+ICE an das tatsächlich entstandene Fort. Eine Einnahme darf zwischen
+Einbau und Agenda liegen. Für alle Alternativen zusammen gilt weiter
+das gemeinsame Suchbudget von 24 Übergängen.
+
+Bei akuter Verlustgefahr an einer Zentrale bleibt P2 bindend. Der private
+Vergleich `protectedFortReview` zeigt auch hier die erreichbaren
+Fortstellungen und das Risiko des nächsten Runnerzugs. Diese Alternativen
+erhalten keine Rangpunkte und können den Pflichtzug nicht verdrängen.
+Bei gewöhnlichem HQ-Druck kann die nachgewiesene sichere Auslagerung der
+einzigen Agenda die Schutzpflicht erfüllen.
+
+Sind genau zwei solche Auslagerungen besser als der HQ-Schutz und liegen
+sie gleichauf, kann bei identischem ICE der niedrigere Einbaupreis
+entscheiden. Dafür müssen die gemessenen Zugenden in Schutz, Zugriffsrisiko
+und Wertungsfrist übereinstimmen und der Preisunterschied muss vollständig
+als freie Liquidität verbleiben. Der Beleg `fort_install_cost` erhält beide
+ursprünglichen Spitzenwerte. Die Risikoprüfung gegenüber der bisherigen
+Wahl gilt weiterhin.
+
+Sofort verfügbare allgemeine Einnahmen zählen im betroffenen Finanzierungsweg
+einmal mit ihrem Nettozuwachs. Der technische Rang eines allgemeinen
+Upgrade-Einbaus liefert keinen zusätzlichen Ertrag. Fehlt im Vergleich
+ein belegter Aktivierungseffekt, bleibt dessen Wert offen. Der private
+Entscheidungsbeleg `privateMaestroReceipt` ordnet die Wahl im ausführlichen
+Diagnosemodus der tatsächlich ausgeführten Aktion zu.
+
+Entsteht durch eine Aktivierung eine konkrete Anlagemöglichkeit für genau
+den bereits als frei eingeplanten Geldklick, vergleichen Oldboy und Maestro
+beide Verwendungen nochmals. Bereits zugesagte Zahlungen bleiben gebunden.
+Das freiwillige Liquiditätsziel der Klasse P6 hängt unter anderem von den
+aktuellen Kosten weiterer ICE-Schichten ab. Der Planer bindet diese Quote
+und den Einbau von zentralem ICE daher nicht in derselben Zugfolge. Nach
+dem Einbau ermittelt er den Bedarf aus den neuen legalen Aktionen.
+
 ### Stellungsvergleich nach dem ersten Schritt
 
 Für die Zahl installierter Agenden, ihre Fortschrittsmarker und beide
@@ -445,6 +495,8 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl.
    konkurrieren ausführbare Anfänge in P4 bis P6 mit gleichen geforderten,
    erfüllten und zurückgestellten Pflichten. Innerhalb von P3 gibt es
    den [Vergleich der Zentralen](#verteidigung-der-zentralen-und-früher-fortbau).
+   Der Vergleich zwischen [zwei installierten Agenden](#entwicklung-zweier-installierter-agenden)
+   ist auf dieselbe nächste Wertungsfrist begrenzt.
    Für den Tausch einer P3-Zentrale
    gegen das neue Fort gilt allein die [enge ICE-Ausnahme](#ice-ziel-bei-zwei-verbleibenden-klicks).
 2. Der [Portfoliovergleich](../../../packages/ai/src/plans/corp-strategy-choice.ts)
@@ -545,6 +597,30 @@ bleiben bindend. Eine höhere bedingte Punktexposition muss durch den
 bereits berechneten Mehrwert der früheren Wertung gedeckt sein.
 Pflichten und laufende Bindungen bleiben vorrangig.
 
+Hat die Verteidigung für das Wertungsprojekt bereits ein Fort
+vorbereitet, kann Maestro H den Einbau auch beim letzten Klick für den
+zweiten Folgezug prüfen. Die bestehende Bindung gilt dabei für dieselbe
+Agenda im selben konkreten Fort. Der Wertungsplan prüft die verbleibenden
+Marker und die Verteidigungskosten neu. Die gemeinsame Aktivierungssumme
+der Stellung vor Abzug der Marker muss weiter finanzierbar sein. Ein
+günstigerer Teil der Abwehr darf den fehlenden Betrag nicht verdecken.
+
+Das vorbereitete Projekt behält seine Zuordnung. Eine andere Agenda im
+HQ kann beim tatsächlichen letzten Klick einen eigenen Vergleich für
+dasselbe konkrete Fort erhalten. Dafür müssen beide Karten noch im HQ
+liegen. Das andere Projekt hat eine eigene Identität, einen eigenen
+Einbaubefehl und einen vollständigen Nachweis für Kosten, Zugriffe und
+Entwicklung. Es erbt weder den Schutzbeleg noch den Vorrang des
+vorbereiteten Projekts. Ein bereits ausführbarer vorrangiger Auftrag
+behält seine Sperrwirkung.
+
+Ist der bisherige Vorschlag eine verdeckte Kartensuche der Verteidigung
+für den Agendaeinbau, bleibt ihr Wert offen. Ein tatsächlich zugelassener
+Einbau und weitere messbare Alternativen können dennoch eigene Preise
+erhalten. `conditional_reference` benennt den Vergleich unter den bekannten
+Wegen. Die Suche erhält keinen Schätzwert für die verdeckte Karte. Der
+beste bekannte Weg ersetzt die bisherige Wahl in diesem Fall nicht.
+
 Mit zwei verbleibenden Klicks prüft die [Vorschau](../../../packages/ai/src/simulation/corp-projected-plan-check.ts)
 den gleichen Einbau nach einem eigenständigen Geldzug mit positivem
 Ertrag. Der Wertungsplan muss Projekt, Ort und Befehl für den erreichten
@@ -554,6 +630,230 @@ verbleibenden Budget vergleicht sie den Einbau mit dem bereits besuchten
 Geldklick und anderen erreichten Haltewegen desselben Anfangs. Ohne
 belegten Vorteil erhält der Geldzug keinen Fortschritt aus dem offenen
 Einbau. Nur die nächste tatsächliche Wahl kann die Agenda einbauen.
+
+Bei Maestro H umfasst diese Prüfung auch den belegten zweiten Folgezug
+und eine schon vor den Einnahmen vorgeschlagene, gesondert zugelassene
+Installation. Der Wertungsplan prüft die neue Finanzierung und den
+Schutz am tatsächlich erreichten Ort erneut. In der privaten Vorschau
+hält `incomeComparison` bei einem Vergleich derselben Karte den Wert
+des Einbaus, den besten erreichten Haltewert und gegebenenfalls den
+Zeitplan und den Grund eines Risikoeinwands fest. Ein abgelehnter
+Einbau liefert dem Geldzug keinen Fortschritt. Bei mehreren Agenden
+ist dieser Vergleich je Karte auf die jeweilige Kopie beschränkt. Der
+spätere gemeinsame Vergleich kann auch eine andere Karte anrechnen.
+
+Auch nach einem für die Wertung angebotenen ICE kann eine noch
+zugängliche Agenda beim letzten Klick sinnvoll sein. Die private
+Vorschau ordnet dieses ICE im erreichten Zustand seinem konkreten Fort
+zu, einschließlich eines neu entstandenen Außenforts. Sie prüft nur
+die dafür vorgesehene Agenda und verwendet die bereits erreichten
+Haltewege nach genau diesem ersten Klick. Der Vermerk `fortComparison`
+gehört zu dieser Vorschau. Gleichstand oder ein günstigerer Halteweg
+bringen dem Ausbau keinen Fortschritt für den Einbau. Der spätere
+Vergleich am Brett hat einen eigenen Ausgangspunkt. Die Werte sind
+jeweils innerhalb des zugehörigen Vergleichs zu lesen.
+
+Haben zwei bereits angebotene Einbauten nach dem Geldeingang denselben
+Suchrang, prüft die Vorschau bei der zweiten Karte oder dem anderen
+Ort die aktuelle Freigabe. Zusätzliche Wege nutzen nur die verbleibenden
+Übergänge nach den regulären Wegen. Jeder Geldzug behält einen einzigen
+Vergleichsplatz mit seinem besten erreichten Ende.
+
+Wenn am letzten freien Klick mehrere verschiedene Agenden einbaubar
+sind, reicht eine gemeinsame Wertungsreserve für eine einzelne Karte
+nicht aus. Maestro H prüft für jeden vorgeschlagenen Einbau das aktuelle
+Projekt, den Ort und den Schutzauftrag. Bei einem regulären Einbau für
+einen Klick ohne zusätzliche Credits kann der
+[Zugendvergleich](../../../packages/ai/src/simulation/corp-plan-competition.ts)
+dann für jede Kopie die gemeinsame ICE-Rechnung, ihren eigenen Bedarf
+an Markern, den verfügbaren Zeitraum und den möglichen Zugriff ausweisen.
+Die Projektion muss jede Karte auf ihrem Ziel und alle zuvor liegenden
+Agenden unverändert an ihren bisherigen Orten bestätigen. Liegt schon
+eine Agenda aus, verwendet der letzte Klick auch bei nur einer angebotenen
+neuen Karte den gemeinsamen Vergleich. Eine für die bestehende Agenda
+angebotene Entwicklung darf dabei neben dem Einbau antreten. Andere
+ungeklärte Effekte halten den Vergleich weiterhin offen.
+
+Eine im HQ verbleibende Agenda kann die bessere Wertungschance bieten.
+In diesem Fall bleibt der Zeitplan der installierten Karte sichtbar.
+Für den Fortschritt zählt nur die bessere der beiden Chancen. Eine
+andere Karte im HQ kann keine riskante Beschleunigung der eingebauten
+Karte rechtfertigen. Die fehlende Finanzierung einer einzelnen Agenda
+lässt die Vergleichswerte der anderen Agenden bestehen. Unbekannter
+Schutz und eine unklare Zuordnung bleiben offene Befunde.
+
+#### Entwicklung zweier installierter Agenden
+
+Sind beide Wertungen erst im nächsten Corp-Zug möglich, kann der
+[Wertungsplan](../../../packages/ai/src/plans/corp-score-support-comparison.ts)
+zwei eigene Entwicklungen zur selben Frist anbieten. Bei Maestro H darf
+eine geschützte Agenda mit P4 erneut antreten, wenn eine gefährdete
+Agenda allein wegen des offenen Zugriffs P3 erhält. Die Entwicklung der
+gefährdeten Agenda muss der einzige dringende Vorschlag sein. Der
+zusätzliche Vorschlag darf ausschließlich von ihm abhängen. Er behält
+seine Priorität, Planinstanz, Karte, Aktionsbindung und Schutzrechnung.
+Die Vorentscheidung von Oldboy bleibt erhalten.
+
+Beide Wege brauchen eine vollständige Reserve für die Wertung und
+genügend reguläre Klicks bis zur nächsten Wertung. Eine laufende Bindung,
+eine eigene Frist, weitere dringende Aufträge oder eine entscheidende
+Agenda schließen diese Gegenüberstellung aus. Für jeden erreichten
+Zugabschluss ermittelt die Vorschau den Zeitplan der tatsächlich
+entwickelten Karte. In der privaten Diagnose zeigt `advanceProject`,
+ob genau diese Karte den Fortschrittswert liefert. Nur dann und mit
+geschützter Wertung im nächsten Zug darf der zweite Vorschlag bei
+eindeutigem Vorsprung gewinnen. Die gemeinsame Punktexposition darf
+dabei nicht steigen. Ein möglicher sofortiger Sieg des Runners sperrt
+den Wechsel. Der nächste Klick braucht eine neue Entscheidung.
+
+#### Entwickeln vor dem nächsten Runnerzug
+
+Bei freien Entscheidungen von Maestro H kann der Wertungsplan eine
+weitere Einbauvariante zum Vergleich stellen. Sie betrifft Agenden, die
+unmittelbar nach dem Einbau noch zu viele Marker für den nächsten
+Corp-Zug benötigen. Dafür muss die Engine genau diesen Zeitmangel
+bestätigen. Der Vergleich für `score` bleibt in diesem Fall offen.
+
+Die [gesonderte Entwicklung](../../../packages/ai/src/corp/score/score-agenda-window-comparison.ts)
+verlangt eine vollständige Folge für die konkrete Karteninstanz, Aktion,
+Zustandsversion und das tatsächlich entstehende Fort. Installationsfrist
+und Entwicklungsfolge müssen zusammenpassen. Der Wertungsplan prüft die
+Finanzierung aller Marker und den Zugriff für `funded_development`.
+Für eine erhöhte Exposition gelten weiter die Grenzen des offenen
+Einbaus. Eine bereits mögliche Niederlage durch Zugriff sperrt diese
+Zusatzvariante auch dann, wenn der Einbau sie nicht weiter verschärft.
+
+Reichen selbst alle aktuellen Entwicklungen und der nächste Corp-Zug
+nicht aus, ist eine Wertung im zweiten Folgezug gesondert prüfbar.
+Das betrifft die unabhängige Einbauwahl einschließlich des letzten
+Klicks. Die Engine muss den konkreten Zeitmangel bestätigen. Das Ende
+des Entwicklungsausschnitts mit `unproved_next_turn` belegt für sich
+keine spätere Wertung. Für `second_turn_install` braucht die Corp die
+gebundene Einbauprojektion, reguläre Entwicklungskosten, zwei finanzierbare
+Pflichtziehungen und genügend freie Klicks in den beiden Folgezügen
+auch ohne weitere Entwicklung im aktuellen Zug.
+
+Der Wertungsplan reserviert alle Marker und die bedingten Folgekosten.
+Die Verteidigung prüft im selben Fenster die gemeinsam nötigen
+Aktivierungen. Das Vorhaben scheidet bei offenem Zugriffsnachweis,
+unzureichendem gemeinsamem Budget oder einer möglichen Niederlage
+vor oder nach dem Einbau aus. Das tatsächlich erreichte Zugende
+bestimmt die Frist und die Gefährdung auch nach einem möglichen
+Sparzug des Runners. Ein offener Einbau mit dieser längeren Frist
+begründet keinen Wechsel für eine Wertung im nächsten Zug. Die
+Folgeaktionen brauchen weiter eine eigene Freigabe.
+
+Ein bestätigtes Entwicklungsprojekt darf auch bei gleichbleibender oder
+sinkender Punktexposition antreten. Es behält seinen tatsächlichen
+Schutzbefund. Hat die Corp mehrere geeignete Agenden, merkt sich der
+[Vergleich mit dem Halten](../../../packages/ai/src/simulation/corp-agenda-hq.ts)
+die Wertungsfrist je Kopie und Zugende. `holdingWindows` ordnet einer
+Einbauvariante nur die Vergleichsplätze zu, an denen genau ihre Karte
+im HQ bleibt. Eine im HQ verbleibende andere Agenda macht den Einbau
+sonst zu seiner eigenen Alternative. Die beste bewertete Karte des
+Zugendes zählt weiterhin nur einmal.
+
+**Ein Marker am letzten Klick.** Hat die Corp eine gefährdete Agenda
+bereits eingebaut, kann auch ein einzelner Marker als P4-Vorschlag in
+den Vergleich von Maestro H gelangen. Der erste Wertungsplan muss diese
+Entwicklung allein wegen des fehlenden Schutzes abgewiesen haben. Die
+Engine bestätigt für dieselbe Agenda im selben Fort vor der Aktion,
+danach und im Runner-Fenster, dass der nächste Corp-Zug noch nicht
+ausreicht. Der letzte Klick muss genau einen Credit kosten und einen
+Marker setzen. Alle übrigen Marker müssen in die nächsten beiden
+Klickbudgets passen. Die Corp reserviert die restlichen Kosten zusätzlich
+zu den gemeinsamen Aktivierungskosten. Ein möglicher sofortiger Verlust
+durch Zugriff schließt den Vorschlag aus.
+
+Die [Vorschau](../../../packages/ai/src/simulation/corp-projected-plan-check.ts)
+prüft den Schritt nach dem Einbau erneut. Eine vorrangige Verteidigung
+behält ihren Klick. Beim tatsächlichen Vergleich der Entwicklungen führt
+`advanceProject` die Frist der gewählten Karte und kennzeichnet, ob sie den
+Fortschrittswert liefert. Der Zeitplan einer anderen Agenda kann keinen
+Wechsel zu dieser zusätzlichen Entwicklung begründen.
+
+Liegen genau dieser Marker und der freie Geldklick gleichauf vor der
+bisherigen Wahl, kann die [Rangfolge](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+den Geldklick erhalten. Dafür muss die einzige installierte Agenda in beiden
+Fällen unmittelbar zugänglich sein und denselben Wertungstermin im zweiten
+Folgezug haben. Bei gleicher Obergrenze und gleicher Punktexposition müssen
+beide Wege die Exposition gegenüber der bisherigen Wahl senken. Der Geldklick
+muss nach Abzug der Marker und gemeinsamen Aktivierungen mehr Geld übrig
+lassen. Die Diagnose nennt `safer_leader_keeps_liquidity_at_same_score_window`.
+Ein Vorsprung durch einen früheren Wertungstermin bleibt davon unberührt.
+
+Eine bereits vorliegende Engine-Auskunft `information_boundary` für
+den Basiszug einer verdeckten Karte spart die erneute Vorschau derselben
+Aktion. Das Angebot und die Einschätzung des Handmoduls bleiben sichtbar.
+Für diese Grenze wird weder ein Kartenwert eingesetzt noch ein Übergang
+verbraucht. Damit kann der Vergleich bei acht weiteren Einstiegen jeweils
+drei Schritte bis zum Zugende erreichen. Das gemeinsame Limit von 24
+Übergängen bleibt unverändert. Bei einem Entwicklungsangebot untersucht
+die Suche die für die Frist nötigen Marker vor freiwilligem Einkommen.
+Jeder Schritt braucht weiterhin eine aktuelle Freigabe des Wertungsplans.
+
+Kann der Runner auf Agenden im HQ zugreifen und liegt noch keine Agenda
+aus, untersucht die Suche neben einem bestätigten Entwicklungsangebot
+auch den Erhalt der Handgröße. Beim freien Geldklick folgt sie zuerst
+den weiteren Geldklicks. Gibt es unter den unmittelbar spielbaren
+Einkommensoperationen genau eine mit dem höchsten Nettoertrag, prüft sie
+auch nach dieser zuerst den Verzicht auf weitere Handkarten. Die übrigen
+Einstiege behalten ihre Reihenfolge. Das gilt nur für bereits zugelassene
+Fortsetzungen aus freien Geldklicks und gewöhnlichem Einkommen. Eine
+gebundene Finanzierung oder ein anderer Plan hat weiterhin Vorrang.
+Die Reihenfolge verändert weder die Punkte noch die Zahl der Übergänge.
+
+Bei allgemeinen Verteidigungsvorschlägen und beim Abbau einer zu
+großen Hand können auch Nodes und Upgrades zum Einbau anstehen.
+Die Suche prüft die konkrete Karte im Zielfort in der Engine-Projektion
+dieser Aktion. Ist sie dort bereits aktiv, fließen die bezahlten Kosten,
+die neue Handgröße und die sichtbaren Folgen am Zugende in den Vergleich
+ein. Das gilt auch für eine sofort aktivierte Region aus der Handplanung.
+Ein bloß möglicher späterer Rez genügt dafür nicht.
+
+Fehlt dieser Nachweis, bleibt der Einbau an seinem Ort als eigene Option
+ohne Preis sichtbar. Die Diagnose nennt für diese Karte und dieses Ziel
+`root_activation_not_in_native_forecast`. Dieselbe unbelegte Wirkung
+darf auch auf einem späteren Schritt keinen Preis begründen. Belegte
+Alternativen behalten ihren Vergleich, etwa zwei Agenden für dasselbe
+Fort. Ist der bisher bevorzugte Weg selbst offen, beweist dieser
+Teilvergleich keinen Vorsprung gegenüber ihm.
+
+Bei ausgeschöpftem Budget kann ein Einstieg mehrere vollständig gemessene
+Zugenden besitzen. Maestro H vergleicht sie im selben Platz und übernimmt
+den besten belegten Weg samt Folgeaktionen. Gleichstand erhält den ersten
+Weg. Die Diagnose unterscheidet `first_measured_paths` für je einen Weg,
+`measured_paths` für mehrere erreichte Wege und `completed_search` für
+den Abschluss aller Suchzweige innerhalb der Suchregeln. Die beiden
+ersten Fälle bleiben Teilvergleiche. Besuchszahlen und offene Zweige
+stehen in `searchCoverage`. Unfertige Folgen erhalten keinen Endpreis.
+Ein zusätzlicher Weg hat keine eigene Stimme und verlängert die Suche
+nicht.
+
+Liegt schon eine Agenda aus, darf der unabhängige Vergleich pro
+Einbau genau eine weitere am vorgesehenen Ort prüfen. Alle
+bisherigen Agenden müssen in ihren jeweiligen Forts liegen bleiben.
+Die [Wertungsprognose](../../../packages/ai/src/simulation/corp-score-windows.ts)
+ordnet der neuen Karte den Zeitplan aus derselben Runner-Projektion zu.
+Im Beleg `additionalProject` steht ihre eigene Zugriffs- und Finanzierungsrechnung.
+`counted` zeigt, ob genau dieser Zeitplan den Fortschrittswert der
+Endstellung geliefert hat. Die Preisberechnung zählt weiterhin nur
+eine Chance. Eine andere, besser geschützte Agenda kann weder die
+Deckung des neuen Forts noch einen früheren Wertungstermin für die
+zusätzliche Karte belegen. Ohne eindeutige Bindung bleibt der Vergleich
+offen. Der getrennte Versuch D1a verlangt unverändert die Einzelkarte.
+
+Erst nach einem wirklich gewählten Einbau bindet der Wertungsplan den
+Mindestbedarf an Klicks für diesen Zug erneut. Bei fünf nötigen Markern
+und drei garantierten Klicks im Folgezug sind das zwei Klicks, bei vier
+Markern einer. Diese Klicks stehen der Suche nach ICE und dessen
+anschließendem Einbau nicht gleichzeitig zur Verfügung. Beim letzten
+Entwickeln muss der neue Zustand den Übergang in ein finanziertes
+Wertungsfenster belegen. Die Prüfung umfasst die verbleibenden Credits
+und den erreichbaren Punktgewinn des Runners. Eine solche Linie bleibt
+angreifbar. In den [nativen Gegenproben](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+kann der Runner dieselbe Agenda vor der Wertung mit einem einzigen Run
+stehlen. Oldboys Planangebot bleibt unverändert.
 
 #### Verteidigung der Zentralen und früher Fortbau
 
@@ -628,8 +928,8 @@ die allgemeine P3-Verteidigung von HQ mit zwei Wegen vergleichen.
   beschränkt, prüft die Suche denselben Kopf separat als ersten Schritt
   (`reopenedForReuse`). Die Pflichten bleiben am Angebot erhalten.
 - Bei mindestens zwei Klicks kann das Wertungsprojekt eine finanzierte
-  P4-Schutzschicht delegieren. Ein neues Fort kommt in der Eröffnung
-  infrage. Ein vorhandenes freies Fort darf auch später verstärkt werden.
+  P4-Schutzschicht delegieren. Maestro H kann auch im Mittelspiel den
+  Neubau mit der Verstärkung eines freien Forts vergleichen.
   Der aktuelle Einbaupreis und alle Aktivierungen gehen in die
   Vorschau ein. Die folgende Agenda benötigt eine frische Auswahl.
 
@@ -637,19 +937,27 @@ Nur die allgemeine Pflicht `priority-band:P3` darf so erfüllt werden.
 Ein gebundener Halteauftrag, eine Auslosung, harte Planbindungen und
 konkrete Pflichten bleiben maßgeblich. Eine weiche HQ-Fortsetzung wird
 nur bei passendem Gegenangebot zum selben Ausgangsbefehl erneut geprüft.
-Der Wechsel verlangt einen eindeutigen Vorsprung und den
+Der Wechsel verlangt einen Vorsprung gegenüber der bisherigen Wahl,
+einen eindeutig bestimmten Sieger und den
 [Nachweis](../../../packages/ai/src/simulation/corp-fort-opportunity.ts)
 für genau diese Agenda am gewählten Ort hinter dem zugehörigen ICE.
 Ein bereits genutztes Fort muss vorher frei sein und alle bisherigen
 ICE-Instanzen behalten. Im projizierten Runner-Fenster müssen alle
-Aktivierungen finanzierbar, HQ frei von Agenden und die maximale
-Punktausbeute null sein. Der Bericht kennzeichnet den Vergleich mit
+erforderlichen Aktivierungen finanzierbar und HQ frei von Agenden sein.
+Mit Wertungsvorschau prüft Maestro den Schutz der betroffenen Agenda.
+Verbleibende Risiken anderer Ziele gehen in den Vergleich mit der
+bisherigen Wahl ein. Ohne diesen Einzelnachweis darf die mehrstufige
+Vorschau den Transfer nur bei maximal null erreichbaren Punkten als
+gesichert ausweisen. Der Bericht kennzeichnet den Vergleich mit
 `hqTransfer`, den Nachweis mit `secured` oder `unproved` und die
 Wiederverwendung mit `price.reuse` einschließlich vorhandener und schon
 aktiver Schichten. Für die Wiederverwendung gibt es keine Zusatzpunkte.
 
 Nach ICE vor F&E kann die Vorschau den Bau und den anschließenden Einbau
-im selben Fort prüfen. Bei zwei direkt verfügbaren Einbauten vor HQ und
+im selben Fort prüfen. Ein konkretes Angebot für ein Wertungsfort erhält
+einen eigenen Suchplatz neben dem Schutz von HQ. Reichen die Credits für
+beide ICE, den Einbau und die Wertungsreserve, darf dieser Weg zuerst
+bis zum Zugende untersucht werden. Bei zwei direkt verfügbaren Einbauten vor HQ und
 dem neuen Fort entfällt der mittlere Geldklick in dieser Vorschau
 (`opening_installations`). Der letzte Geldklick bleibt vergleichbar.
 Das gemeinsame Budget von 24 Schritten und die erneute Wahl nach jeder
@@ -1330,6 +1638,8 @@ Defense-Aufbau und Runnerantworten erhalten; jede Fortsetzung wird neu quotiert.
 
 Als eigener aktueller Zweck kann `safekeeping` eine noch nicht vollständig
 finanzierte Agenda in ein nachweislich sichereres vorhandenes Remote auslagern.
+Für den letzten Klick vor einer mehrzügigen Entwicklung gilt die enge
+[Ausnahme bei gleicher Sicherheit](corp-agenda-risk-projection.md#agenda-vorsorglich-sichern-wertung-später-finanzieren).
 Aktuelle Schutzmittel bleiben gebunden; spätere Advances erzeugen dafür keinen
 Einbaublocker. `hold_safekept_agenda` hält dieselbe Agenda-/Fortkampagne,
 veranlasst gegebenenfalls weiches mehrzügiges Funding und gibt den gewöhnlichen
@@ -1751,6 +2061,26 @@ gerechnet: Ein zusätzlicher Credit unterhalb der Schwelle bleibt nach dem Score
 nicht erhalten. Der bestehende Score-Owner verlangt nur dann diese Vorbereitung,
 wenn alle Finanzierungsschritte und die vollständige Konversion noch in den Zug
 passen. Ein unmittelbar terminaler Score behält seine vorhandene Ausnahme.
+
+Eine kostenlose ICE-Aktivierung beim Werten kann die aktuelle Reserve für
+genau diese ICE-Instanz erfüllen. Der Wertungsplan muss eine installierte
+Agenda mit vollständig finanzierter Folge gewöhnlicher Entwicklungen im
+laufenden Zug abschließen können. Der Engine-Nachweis für die Entwicklung
+endet vor der Auswahl. Die Verteidigung bestimmt ihr aktuelles Ziel wie bei
+der späteren Wertung. Nur ein fester Aktivierungsmodus ohne Zusatzkosten
+kann einen einzelnen vollständigen Schutzanspruch für dieselbe Zentrale
+decken. Weitere Ansprüche, Teilabsicherung, bezahlte Begegnungseffekte und
+bloße Verteuerung des Zugriffs bleiben außerhalb dieses Nachweises.
+
+Sinkt das Guthaben nach einem Entwicklungsschritt unter den Preis des ICE,
+kann die Verteidigung erneut Mittel anfordern. Bei einem einzigen
+zugelassenen Wertungsprojekt prüft sie dann den konkreten Bedarf mit
+Instanz, Server und Preis gegen das erneut ermittelte Ziel. Eine andere
+Karte am selben Server erfüllt ihn auch bei höheren Kosten nicht. Die
+Wirkung liefert keine liquiden Credits. Die tatsächliche Wertung bindet
+die Auswahl an den aktuellen Plan und die aktuelle Aktion. Erst ihre
+Ausführung aktiviert das ICE. Dieselbe Fachprüfung gilt für Oldboy und
+Maestro.
 
 Ein Score-Finanzierungsbedarf erlaubt einzelne garantierte Teilbeträge nur
 bei der ausdrücklichen Frist `multi_turn`. Für `current_turn` und
@@ -6121,6 +6451,25 @@ und ein Restklick bleiben unterscheidbar. Die allgemeine Schwelle
 verspricht keinen bestimmten Einbau. Bei einer mehrzügigen Wertung
 gilt die aktuelle Bindung des Projekts. Aus dem Geldklick allein folgt
 keine dauerhafte Sperre für andere Ausgaben.
+
+Bei einer endlichen Kampagne mit automatischer Auszahlung zu Zugbeginn
+prüft Economy vor dem tatsächlichen Rez den aktuellen Fortschutz erneut.
+`campaignIceProtection` in Defense verwendet die aktuellen ICE-Kosten,
+das sichtbare Rig, die erkennbaren Vorbereitungsmöglichkeiten des Runners
+und die Schutzreserven der anderen Forts. Nach Abzug des Kampagnenpreises
+muss ein finanzierbarer Weg den Zugriff im betrachteten Modell sicher
+blockieren, ohne Agendapunkte einzusetzen. Erst dann beschreibt `funded_ice`
+einen möglichen späteren ICE-Rez. Die Kampagne bezahlt nur ihren eigenen
+Preis. Künftige Auszahlungen finanzieren diesen Schutz nicht vorab.
+
+Bei bekannter Finanzierungslücke oder überwindbarem ICE prüft Economy
+für einen vollständig inaktiven ICE-Pfad gesondert die ungeschützte
+Investition. Dafür muss die übrige Reserve erhalten bleiben. Der sichtbare
+Aufwand für Zugriff und Trash kann diese Investition rechtfertigen.
+Unbekannte Schutzkosten und Wartung begründen keinen solchen Schluss.
+Der [Controller](turn-campaign-planner.md) kann die Entscheidung bis zum
+letzten bezahlten Runner-Fenster aufschieben. Der tatsächliche ICE-Rez
+bleibt eine eigene Entscheidung im jeweiligen Run.
 
 [Örtliches Einkommen nach erfolglosen Runs](../card-rules/unsuccessful-run-income.md)
 verwendet denselben Aufbauowner mit vollständigen Installations-/Rezkosten und
