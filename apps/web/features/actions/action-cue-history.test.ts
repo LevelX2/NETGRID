@@ -3,22 +3,27 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { PublicGameEvent } from "@netgrid/shared";
 import { useMatchPresentation } from "../match-session/useMatchPresentation";
 import { deriveDamageImpactCues } from "../../app/action-cues";
-import { getPlayerView } from "@netgrid/engine";
+import { createGame, getPlayerView } from "@netgrid/engine";
 import type { ChronicleTranslate } from "../../app/chronicle";
 import { createTranslator } from "use-intl/core";
 import { expect, it, vi } from "vitest";
 import {
   apply,
+  applyChoice,
+  toCorpTurnFromRunnerMain,
   toRunnerTurn,
   v181CardReleaseGame,
 } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { addRezzedCorpRootForTest } from "../../../../packages/engine/src/test-fixtures/index-test-helpers";
 import { assertReplay } from "../../../../tests/maintenance-window/repair-reactive-group/fixture";
 import {
   actionCueWindow,
   deriveEventPresentation,
 } from "../../app/action-cues";
 import {
+  confirmedEventSounds,
   localActionSoundKey,
+  resourceEffectSounds,
   takeConfirmedActionSounds,
 } from "./local-action-sounds";
 import { chronicleContextByEventId } from "../chronicle/ChroniclePanel";
@@ -27,6 +32,57 @@ import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 
 const messages = { de, en, fr };
+
+it.each(["corp", "runner"] as const)("orders two turn changes in one delivery for %s", viewerSide => {
+  const initial = createGame({ seed: "cue-game-test" });
+  const setup = applyChoice(initial, "runner", "keep");
+  const start = applyChoice(setup, "corp", "keep");
+  const runner = toRunnerTurn(start);
+  const corp = toCorpTurnFromRunnerMain(runner);
+  const playerView = getPlayerView(corp, viewerSide);
+  const events = playerView.publicEvents;
+  const baseline = actionCueWindow(getPlayerView(setup, viewerSide).publicEvents, undefined);
+  const batch = actionCueWindow(events, baseline.latest);
+  if (batch.diagnostic) throw Error(batch.diagnostic.code);
+  for (const actionCuesEnabled of [true, false]) {
+    const { cues, actionSound } = deriveEventPresentation({
+      viewerSide, playerView, events, lastPresentedEventId: batch.lastPresentedEventId,
+      contextByEventId: chronicleContextByEventId(events, {}),
+    }, { matchEnded: false, actionCuesEnabled });
+    const played = batch.newEvents.flatMap(event => confirmedEventSounds(event, actionSound(event)));
+    expect(played.map(cue => cue.sound)).toEqual([
+      "corp_turn", "draw", "runner_turn", "corp_turn", "draw",
+    ]);
+    expect(cues.some(cue => cue.sound === "choice")).toBe(false);
+  }
+  // Neither joining this board, a retransmission nor rolling back plays a turn.
+  expect(actionCueWindow(events, undefined).newEvents).toEqual([]);
+  expect(actionCueWindow(events, batch.latest).newEvents).toEqual([]);
+  expect(actionCueWindow(getPlayerView(runner, viewerSide).publicEvents, batch.latest).newEvents).toEqual([]);
+});
+
+it.each([0, 1])("sounds only the credit reaching the pool with %i redirected", (redirect) => {
+  const initial = apply(v181CardReleaseGame("cue-allocation"), "corp", a => a.type === "mandatory_draw");
+  addRezzedCorpRootForTest(initial, 541, "r2", "firm");
+  const opened = apply(initial, "corp", a => a.type === "gain_credit" && a.source === "basic_action");
+  const result = applyChoice(opened, "corp", `redirect_${redirect}`);
+  expect(result.corp.credits).toBe(initial.corp.credits + 1 - redirect);
+  for (const viewerSide of ["corp", "runner"] as const) {
+    const playerView = getPlayerView(result, viewerSide);
+    const events = playerView.publicEvents.slice(-2);
+    const { actionSound, cues } = deriveEventPresentation({
+      viewerSide, playerView, events, includeOwnActions: true,
+      contextByEventId: chronicleContextByEventId(events, {}, {
+        cardPresentationsById: { 541: { title: "Investment Firm" } },
+      }),
+    }, { matchEnded: false, actionCuesEnabled: true });
+    expect(cues.some(cue => cue.sound)).toBe(false);
+    expect(events.map(actionSound)).toEqual([undefined, undefined]);
+    expect(events.map(resourceEffectSounds)).toEqual([
+      [], redirect ? [] : [{ sound: "credit", soundCount: 1 }],
+    ]);
+  }
+});
 
 it("announces only the new credit after replacing a draw at the same event number", () => {
   const initial = toRunnerTurn(v181CardReleaseGame("cue-history"));
@@ -99,7 +155,7 @@ it("announces only the new credit after replacing a draw at the same event numbe
         messages: messages[locale],
         namespace: "Chronicle",
       }) as unknown as ChronicleTranslate;
-      const { cues, damageImpacts } = deriveEventPresentation(
+      const { cues, damageImpacts, actionSound } = deriveEventPresentation(
         {
           viewerSide,
           playerView,
@@ -132,8 +188,9 @@ it("announces only the new credit after replacing a draw at the same event numbe
         ],
         actionUse: { label: "1" },
       });
-      expect(cues[0]!.sound).toBe(
-        viewerSide === "runner" ? undefined : "credit",
+      expect(cues[0]!.sound).toBeUndefined();
+      expect(actionSound(receipt)).toEqual(
+        viewerSide === "runner" ? undefined : { sound: "credit", soundCount: 1 },
       );
       expect(cues[0]!.title).toContain(
         translate("event.creditsGained", {

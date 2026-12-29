@@ -4,7 +4,6 @@ import { readRunRewind } from "../features/chronicle/model/chronicle-run-rewind"
 import { publicAccessConsequence } from "../features/chronicle/model/effect-outcomes";
 import { runStartDecision } from "../features/chronicle/model/run-start-movement";
 import { isEventFollowup, eventFollowups, INSTALLED_ICE_VIRUS_FOLLOWUP, TURN_END_TAG_FOLLOWUP } from "../features/chronicle/model/event-followups";
-import { runStartFunding } from "../features/chronicle/model/run-credit-payment";
 import { deflectionItem } from "../features/chronicle/model/deflection";
 import { breakerPause, breakCostReceiptProblem } from "../features/chronicle/model/breaker-payment";
 import {
@@ -18,7 +17,7 @@ import {
   type PublicEventIdentity,
 } from "@netgrid/shared";
 export { actionCueWindow } from "../features/actions/action-cue-window";
-import type { ActionClip } from "../lib/audio-manifest";
+import { actionCueGap, type ActionClip } from "../lib/audio-manifest";
 import { requirePublicCardTitle } from "../features/cards/public-card-presentation";
 import { cardDefinitionIdValue } from "../features/cards/card-definition-id";
 import type {
@@ -27,6 +26,7 @@ import type {
   PublicCreditChange,
   PublicGameEvent,
   PublicEventPayload,
+  PublicResolvedGameEffect,
   Side,
   VisibleCard,
 } from "@netgrid/shared";
@@ -175,7 +175,6 @@ export type ActionSoundKind =
   | "turn"
   | "runner_turn"
   | "corp_turn"
-  | "advance"
   | "rez"
   | "ice_rez"
   | "run"
@@ -193,19 +192,6 @@ export type ActionSoundKind =
   | "tag_or_damage"
   | "choice"
   | "game_end";
-
-export type TurnStartAudioState = {
-  matchId: string;
-  stateVersion: number;
-  activeSide: Side;
-  phase: PlayerView["phase"];
-};
-
-export type TurnStartAudioCue = {
-  key: string;
-  side: Side;
-  sound: ActionSoundKind;
-};
 
 function cueKey(side: Side, event: PublicGameEvent, itemId?: string) {
   const { historyRevision, eventId } = publicEventIdentity(event);
@@ -235,12 +221,16 @@ function cueAction(input: CueDerivationInput, event: PublicGameEvent, item = for
   const p = event.publicPayload;
   const type = stringValue(p.actionType) ?? event.type;
   const rewind = readRunRewind(event);
-  const sound = rewind && (rewind === "invalid" || rewind.stage !== "resolved" || rewind.outcome !== "jack_out")
-    ? undefined : actionSoundForActionType(type, item.visibility, p, event.stateVersionAfter);
+  const sound = rewind === undefined
+    ? actionSoundForActionType(type, item.visibility, p, event.stateVersionAfter)
+    : rewind !== "invalid" && rewind.stage === "resolved" && rewind.outcome === "jack_out"
+      ? "jack_out"
+      : undefined;
   const emptyChoice = item.hasProjectedOutcome === false &&
     shouldSuppressChronicleEventItem(event, undefined, item.hasProjectedOutcome);
   const soundCount = sound === "draw" ? basicDrawSoundCount(p) : 1;
-  const audible = sound && soundCount > 0 && !(emptyChoice && sound === "choice") &&
+  const audible = sound && soundCount > 0 &&
+    !(sound === "choice" && (emptyChoice || turnStartAudioCue(p))) &&
     !(input.locallySoundedEventIds?.has(event.eventId) && sound === actionSoundForActionType(type, item.visibility));
   return { item, emptyChoice, sound: audible ? sound : undefined, soundCount };
 }
@@ -882,6 +872,11 @@ export function damageAudioCueFromPublicPayload(
       sound: "flatline",
       soundCount: 1,
     };
+  if (
+    payload.damageResolved !== true &&
+    payload.imminentEventType === "damage" &&
+    payload.eventModificationWindowOpened === true
+  ) return null;
   const rootDamageType = damageTypeValue(payload.damageType);
   const resolvedAmount =
     payload.damageResolved === true
@@ -1091,18 +1086,56 @@ function serverHighlight(payload: Record<string, unknown>): BoardHighlight {
   };
 }
 
+// The same confirmed effect that earns a resource sound also replaces the
+// generic ability or choice sound. Costs and balances are not payouts.
+export function publicResourceSound(effect: PublicResolvedGameEffect) {
+  const { amount } = effect;
+  if (
+    effect.visibility !== "public" || effect.awaitingCorpDrawChoice ||
+    typeof amount !== "number" || !Number.isSafeInteger(amount) || amount <= 0
+  ) return;
+  switch (effect.kind) {
+    case "gain_credits":
+    case "take_hosted_credits":
+      return { sound: "credit", soundCount: 1 } as const;
+    case "lose_credits":
+      return { sound: "credit_loss", soundCount: 1 } as const;
+    case "draw_cards":
+      return { sound: "draw", soundCount: Math.min(5, amount) } as const;
+  }
+}
+
+// A prevention window only offers a choice. The receipt for each actual
+// intervention can precede the final amount by several decisions.
+function confirmedProtection(
+  payload: Record<string, unknown>,
+  effects: readonly PublicResolvedGameEffect[],
+): boolean {
+  if (positiveIntegerValue(payload.tagShieldAvoided) || positiveIntegerValue(payload.preventedTags))
+    return true;
+  if (stringValue(payload.automaticDamagePrevention)) return true;
+  if (effects.some(effect => isPublicDamagePacket(effect) && effect.markerOutcome === "prevented"))
+    return true;
+  if (payload.eventModificationDecision === "apply" && positiveIntegerValue(payload.preventedTrashCount))
+    return true;
+  if (!positiveIntegerValue(payload.preventedAmount)) return false;
+  return payload.eventModificationDecision === "apply" ||
+    (payload.damageResolved === true && payload.damageAmount === 0) ||
+    (payload.replacementDecision === "apply" && payload.replacementEventType === "prevent_damage");
+}
+
 export function actionSoundForActionType(
   actionType: string,
   visibility: ChronicleVisibility,
-  payload?: Record<string, unknown> & Pick<PublicEventPayload, "resumedBreaker">,
+  payload?: Record<string, unknown> &
+    Pick<PublicEventPayload, "resumedBreaker" | "creditGainReplacement" | "hostedCreditWithdrawal">,
   stateVersionAfter?: number,
 ): ActionSoundKind | undefined {
   if (payload) {
     if (
       payload.deflectorChoiceOpened === true ||
-      breakerPause(actionType, payload) ||
-      runStartFunding(actionType, payload) ||
-      (actionType === "jack_out" && payload.runnerCostPenaltySupportWindowOpened === true)
+      payload.runnerCostPenaltySupportWindowOpened === true ||
+      breakerPause(actionType, payload)
     )
       return undefined;
     if (actionType === "resolve_choice" && payload.canceledBreaker)
@@ -1117,17 +1150,16 @@ export function actionSoundForActionType(
           return undefined;
       }
     }
-    if (tagGainAmountFromPublicPayload(payload) > 0) return "gain_tag";
-    if (damageAudioCueFromPublicPayload(payload)) return undefined;
-    if (
-      payload.damageResolved === true &&
-      positiveIntegerValue(payload.preventedAmount)
-    )
-      return "shield";
     const effects = resolvedEffectsFromPayload(payload.resolvedEffects).filter(
       (effect) => effect.visibility === "public" &&
         (effect.kind !== "start_run" || effect.runId === stateVersionAfter),
     );
+    if (
+      tagGainAmountFromPublicPayload(payload) > 0 ||
+      effects.some(effect => effect.kind === "add_tags" && positiveIntegerValue(effect.amount))
+    ) return "gain_tag";
+    if (confirmedProtection(payload, effects)) return "shield";
+    if (damageAudioCueFromPublicPayload(payload)) return undefined;
     if (actionType === "jack_out") return "jack_out";
     if (actionType === "start_run" && payload.result === "ended")
       return payload.runBecameSuccessful === true ? "run_success" : "run_stopped";
@@ -1156,6 +1188,8 @@ export function actionSoundForActionType(
     if (isTraceResult(payload))
       return payload.traceSuccessful ? "trace_lock" : "trace_escape";
     if (payload.traceStep === "corp_bid") return "trace";
+    if (payload.traceStep === "runner_bid" || payload.traceStep === "post_bid_link")
+      return undefined;
 
     const installed = payloadBooleanValue(payload, "installed");
     if (
@@ -1199,33 +1233,36 @@ export function actionSoundForActionType(
         ? "install_hidden"
         : "install_known";
     }
+    if (effects.some((effect) => effect.kind === "start_run"))
+      return "run_start";
+    if (
+      positiveIntegerValue(payload.removedTags) ||
+      effects.some(effect => effect.kind === "remove_tags" && positiveIntegerValue(effect.amount))
+    ) return "remove_tag";
+    if (actionType === "gain_credit") {
+      // The public amount may still be awaiting allocation. Some actions
+      // also use this type to spend credits or move cards without a gain.
+      if (payload.creditGainReplacement?.opened) return undefined;
+      if (effects.some(effect => publicResourceSound(effect)?.sound === "credit"))
+        return "credit";
+      if (payload.hiddenZoneAction === "v1917_rescheduler_hq_shuffle_draw") return "draw";
+      if (payload.hiddenZoneAction === "corp_installed_card_to_hq") return "ability";
+      if (!positiveIntegerValue(payload.gainedCredits ?? payload.amount)) return undefined;
+    }
     if (
       actionType === "resolve_choice" ||
       actionType === "activated_card_ability" ||
       actionType === "trigger_ability"
     ) {
-      if (effects.some((effect) => effect.kind === "start_run"))
-        return "run_start";
       if (effects.some((effect) => effect.kind === "rez_card"))
         return "rez_card";
       if (effects.some((effect) => effect.kind === "trash_card"))
         return "trash";
       if (
-        effects.some(
-          (effect) =>
-            effect.kind === "remove_tags" &&
-            positiveIntegerValue(effect.amount),
-        )
-      )
-        return "remove_tag";
-      if (
+        payload.creditGainReplacement ||
+        payload.hostedCreditWithdrawal ||
         payload.strategicPlanningGroupChoiceResolved === true ||
-        effects.some(
-          (effect) =>
-            ["draw_cards", "gain_credits", "lose_credits"].includes(
-              effect.kind,
-            ) && positiveIntegerValue(effect.amount),
-        )
+        effects.some(effect => effect.awaitingCorpDrawChoice || publicResourceSound(effect))
       )
         return undefined;
     }
@@ -1283,24 +1320,19 @@ export function actionSoundForActionType(
   }
 }
 
-export function turnStartAudioCue(
-  current: TurnStartAudioState,
-  previous?: TurnStartAudioState | null,
-): TurnStartAudioCue | null {
-  if (!previous || previous.matchId !== current.matchId) return null;
-  const currentTurnSide = turnPhaseSide(current.phase);
-  if (!currentTurnSide || currentTurnSide !== current.activeSide) return null;
-  if (turnPhaseSide(previous.phase) === currentTurnSide) return null;
-  return {
-    key: `${current.matchId}:${current.stateVersion}:${currentTurnSide}`,
-    side: currentTurnSide,
-    sound: currentTurnSide === "runner" ? "runner_turn" : "corp_turn",
-  };
+// A delivery can span both turns. The public receipt marks the actual
+// handover, including a final discard or the end of the opening choices.
+export function turnStartAudioCue(payload: PublicEventPayload) {
+  if (payload.setupStep === "mulligan" && payload.setupStatus === "complete")
+    return "corp_turn";
+  if (payload.nextTurnSide === "corp") return "corp_turn";
+  if (payload.nextTurnSide === "runner") return "runner_turn";
 }
 
 function basicDrawSoundCount(p: PublicEventPayload): number {
   if (p.corpDrawChoiceOpened || p.corpRdDrawOrderUnresolved) return 0;
-  const count = p.actor === "runner" ? p.drawnCount : p.corpRdDrawnToHqCount;
+  const count = p.actor === "runner" || p.hiddenZoneAction === "v1917_rescheduler_hq_shuffle_draw"
+    ? p.drawnCount : p.corpRdDrawnToHqCount;
   return typeof count === "number" && Number.isSafeInteger(count) && count > 0 ? Math.min(5, count) : 0;
 }
 
@@ -1316,13 +1348,6 @@ function isForcedPublicEffectCue(
 
 function tagPresentation(amount: number) {
   return { presentationKind: "tag_gain" as const, iconBadge: `+${amount}` };
-}
-
-function turnPhaseSide(phase: PlayerView["phase"]): Side | null {
-  if (phase === "corp_draw_phase" || phase === "corp_action_phase")
-    return "corp";
-  if (phase === "runner_action_phase" || phase === "run") return "runner";
-  return null;
 }
 
 function visibleCardsByDefinition(
@@ -1431,13 +1456,25 @@ export function deriveEventPresentation(
   // never a projection from an earlier delivery or a coalesced action.
   const prepared = new Map<PublicGameEvent, ReturnType<typeof cueAction>>();
   const tagCounts = new Map<PublicGameEvent, number>();
-  const cues =
-    !options.matchEnded && options.actionCuesEnabled
-      ? collectActionCues(input, prepared, tagCounts)
-      : [];
-  const overlays = new Set(
-    cues.filter(cueOwnsAction).map((cue) => cue.eventId),
-  );
+  const visual = !options.matchEnded && options.actionCuesEnabled
+    ? collectActionCues(input, prepared, tagCounts) : [];
+  // Finishing a tag decision rewrites the earlier trace overlay. It cannot
+  // suppress the original trace sound when both events arrive together.
+  const overlays = new Set(visual
+    .filter(cue => cueOwnsAction(cue) && cue.traceTagOutcome?.pending !== false)
+    .map(cue => cue.eventId));
+  // Keep the sound with its event even if the overlay appears late,
+  // coalesces several notices or is replaced.
+  const ordered = new Map<MatchEventId, { sound: ActionSoundKind; soundCount: number }>();
+  const cues = visual.map<OpponentActionCue>((cue) => {
+    if (!cue.sound || actionCueGap(cue.sound) === undefined) return cue;
+    const { sound, soundCount = 1, ...silent } = cue;
+    // Independent turn-end receipts share an event id. Their count comes
+    // from the public effects, before any presentation filters.
+    if (cue.actionType !== TURN_END_TAG_FOLLOWUP)
+      ordered.set(cue.eventId, { sound, soundCount });
+    return silent;
+  });
   const acceptsEvent = (event: PublicGameEvent) =>
     !breakCostReceiptProblem(event, {
       cardPresentationsById:
@@ -1450,24 +1487,19 @@ export function deriveEventPresentation(
     actionSound(event: PublicGameEvent) {
       if (!acceptsEvent(event)) return;
       const action = prepared.get(event) ?? cueAction(input, event);
-      if(action.item.diagnostic) return;
+      if (action.item.diagnostic) return;
       const receipts = turnEndTagResults(event);
       if (receipts.size) {
         const count =
           tagCounts.get(event) ??
           turnTagGainCount(publicEffectItems(input, event, action), receipts);
-        const presented = cues.filter(
-          (cue) =>
-            cue.cueId.startsWith(`${cueKey(input.viewerSide,event)}:effect:`) &&
-            cue.actionType === TURN_END_TAG_FOLLOWUP &&
-            cue.sound === "gain_tag",
-        ).length;
-        if (count > 0)
-          return presented >= count
-            ? undefined
-            : { sound: "gain_tag" as const, soundCount: count - presented };
+        if (count > 0) return { sound: "gain_tag" as const, soundCount: count };
+        if ([...receipts.values()].some(receipt => receipt.automatic))
+          return { sound: "shield" as const, soundCount: 1 };
         if (action.sound === "gain_tag") return;
       }
+      const confirmed = ordered.get(event.eventId);
+      if (confirmed) return confirmed;
       if (overlays.has(event.eventId)) return;
       const { sound, soundCount } = action;
       if (sound) return { sound, soundCount };

@@ -1,8 +1,8 @@
 import type { ApiGameResultSummary } from "@netgrid/shared";
 
 import type { ActionSoundKind } from "../app/action-cues";
-import { AudioAssetEngine } from "./audio-assets";
-import { audioOutput } from "./audio-mix";
+import { AudioAssetEngine, type AudioAssetPlayOptions } from "./audio-assets";
+import { audioOutput, lowerMenuForJoin } from "./audio-mix";
 import {
   isActionClip,
   type ActionClip,
@@ -16,6 +16,10 @@ const premiumAudioEngine = new AudioAssetEngine({
   context: audioContext,
   output: audioOutput,
 });
+
+export function resetMatchAudioTimeline(): void {
+  premiumAudioEngine.resetTimeline();
+}
 
 export function seriesAudioOutcome(
   result: GameResultSummary,
@@ -43,19 +47,9 @@ export function playResultSound(
   volume: number,
 ): void {
   if (volume <= 0) return;
-  const premiumCue =
-    outcome === "won"
-      ? "game-won"
-      : outcome === "lost"
-        ? "game-lost"
-        : undefined;
-  if (premiumCue) {
-    playPremiumWithFallback(premiumCue, volume, () =>
-      playSyntheticResultSound(outcome, volume),
-    );
-    return;
-  }
-  playSyntheticResultSound(outcome, volume);
+  playPremiumWithFallback(`game-${outcome}`, volume, () =>
+    playSyntheticResultSound(outcome, volume),
+  );
 }
 
 function playSyntheticResultSound(
@@ -94,6 +88,7 @@ export function playLobbyJoined(volume: number): void {
   if (volume <= 0) return;
   const context = audioContext();
   if (!context) return;
+  lowerMenuForJoin(context);
   const start = context.currentTime;
   // Two calls with a higher, longer final note, distinct from the start jingle.
   const level = Math.min(1, volume);
@@ -103,16 +98,16 @@ export function playLobbyJoined(volume: number): void {
     [0.68, 659.25, 0.34],
     [0.86, 1318.51, 0.76],
   ] as const) {
-    const note = { group: "match-start", start: start + offset } as const;
+    const noteStart = start + offset;
     scheduleTone(context, {
-      ...note,
+      start: noteStart,
       frequency,
       duration,
       gain: level * 0.16,
       type: "sine",
     });
     scheduleTone(context, {
-      ...note,
+      start: noteStart,
       frequency: frequency / 2,
       duration: duration * 0.8,
       gain: level * 0.075,
@@ -126,6 +121,7 @@ export function playMatchStartJingle(volume: number): void {
   playPremiumWithFallback("match-start", volume, () =>
     playSyntheticMatchStartJingle(volume),
   );
+  void premiumAudioEngine.preloadImportant();
 }
 
 function playSyntheticMatchStartJingle(volume: number): void {
@@ -135,7 +131,6 @@ function playSyntheticMatchStartJingle(volume: number): void {
   const now = context.currentTime;
 
   scheduleTone(context, {
-    group: "match-start",
     start: now,
     frequency: 146.83,
     endFrequency: 73.42,
@@ -151,7 +146,6 @@ function playSyntheticMatchStartJingle(volume: number): void {
     { offset: 0.46, frequency: 880, type: "sine" as const },
   ].forEach((note, index) => {
     scheduleTone(context, {
-      group: "match-start",
       start: now + note.offset,
       frequency: note.frequency,
       duration: index === 3 ? 0.34 : 0.2,
@@ -162,7 +156,6 @@ function playSyntheticMatchStartJingle(volume: number): void {
 
   [293.66, 440, 587.33, 880].forEach((frequency, index) => {
     scheduleTone(context, {
-      group: "match-start",
       start: now + 0.74,
       frequency,
       duration: 0.58,
@@ -180,7 +173,7 @@ export function playActionCueSound(
 ): void {
   if (volume <= 0) return;
   if (isActionClip(kind)) {
-    playActionClip(kind, volume, repeatCount, options.delay);
+    playActionClip(kind, volume, { intensity: repeatCount, delay: options.delay ?? 0 });
     return;
   }
   const premiumCue = premiumCueForActionSound(kind);
@@ -189,12 +182,7 @@ export function playActionCueSound(
       premiumCue,
       volume,
       () => playSyntheticActionCueSound(kind, volume, repeatCount),
-      {
-        ...(options.forceFallback !== undefined
-          ? { forceFallback: options.forceFallback }
-          : {}),
-        intensity: repeatCount,
-      },
+      { ...options, intensity: repeatCount },
     );
     return;
   }
@@ -204,11 +192,10 @@ export function playActionCueSound(
 function playActionClip(
   cue: ActionClip,
   volume: number,
-  intensity: number,
-  delay = 0,
+  options: AudioAssetPlayOptions,
 ) {
   void premiumAudioEngine
-    .play(cue, volume, { intensity, delay })
+    .play(cue, volume, options)
     .then((played) => {
       if (!played) console.error("netgrid_audio_clip_unavailable", { cue });
     });
@@ -221,7 +208,7 @@ export function playPremiumAudioCue(
 ): void {
   if (volume <= 0) return;
   if (isActionClip(cue)) {
-    playActionClip(cue, volume, options.intensity ?? 1);
+    playActionClip(cue, volume, { intensity: options.intensity ?? 1, preview: true });
     return;
   }
   const fallback = () => {
@@ -229,8 +216,11 @@ export function playPremiumAudioCue(
       playSyntheticMatchStartJingle(volume);
       return;
     }
-    if (cue === "game-won" || cue === "game-lost") {
-      playSyntheticResultSound(cue === "game-won" ? "won" : "lost", volume);
+    if (cue === "game-won" || cue === "game-lost" || cue === "game-draw") {
+      playSyntheticResultSound(
+        cue === "game-won" ? "won" : cue === "game-lost" ? "lost" : "draw",
+        volume,
+      );
       return;
     }
     playSyntheticActionCueSound(
@@ -239,7 +229,7 @@ export function playPremiumAudioCue(
       options.intensity ?? 1,
     );
   };
-  playPremiumWithFallback(cue, volume, fallback, options);
+  playPremiumWithFallback(cue, volume, fallback, { ...options, preview: true });
 }
 
 function playSyntheticActionCueSound(
@@ -250,10 +240,6 @@ function playSyntheticActionCueSound(
   const context = audioContext();
   if (!context) return;
   const safeVolume = Math.min(1, Math.max(0, volume));
-  if (kind === "advance") {
-    playAdvancementSound(context, safeVolume);
-    return;
-  }
   if (kind === "damage" || kind.startsWith("damage_")) {
     playDamageLaserBursts(context, safeVolume, repeatCount);
     return;
@@ -282,7 +268,7 @@ function playPremiumWithFallback(
   cue: PremiumAudioCueKey,
   volume: number,
   fallback: () => void,
-  options: { forceFallback?: boolean; intensity?: number } = {},
+  options: AudioAssetPlayOptions = {},
 ): void {
   void premiumAudioEngine
     .play(cue, volume, options)
@@ -372,6 +358,7 @@ function actionSoundForPremiumCue(
     case "match-start":
     case "game-won":
     case "game-lost":
+    case "game-draw":
       return "game_end";
   }
 }
@@ -379,7 +366,6 @@ function actionSoundForPremiumCue(
 function scheduleTone(
   context: AudioContext,
   tone: {
-    group: "advance" | "match-start";
     start: number;
     frequency: number;
     endFrequency?: number;
@@ -405,39 +391,9 @@ function scheduleTone(
   );
   gain.gain.exponentialRampToValueAtTime(0.0001, tone.start + tone.duration);
   oscillator.connect(gain);
-  gain.connect(audioOutput(context, tone.group));
+  gain.connect(audioOutput(context, "match-start"));
   oscillator.start(tone.start);
   oscillator.stop(tone.start + tone.duration + 0.02);
-}
-
-function playAdvancementSound(context: AudioContext, volume: number): void {
-  const now = context.currentTime;
-  // A damped mechanical contact settles into two overlapping notes a major third apart.
-  scheduleTone(context, {
-    group: "advance",
-    start: now,
-    frequency: 250,
-    endFrequency: 155,
-    duration: 0.075,
-    gain: volume * 0.14,
-    type: "triangle",
-  });
-  scheduleTone(context, {
-    group: "advance",
-    start: now + 0.075,
-    frequency: 293.66,
-    duration: 0.41,
-    gain: volume * 0.15,
-    type: "triangle",
-  });
-  scheduleTone(context, {
-    group: "advance",
-    start: now + 0.095,
-    frequency: 369.99,
-    duration: 0.46,
-    gain: volume * 0.1,
-    type: "sine",
-  });
 }
 
 function playDamageLaserBursts(

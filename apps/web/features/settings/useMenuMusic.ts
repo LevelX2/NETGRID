@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { audioContext } from "../../lib/audio";
 import { clampAudioVolume } from "../../lib/audio-assets";
-import { audioOutput } from "../../lib/audio-mix";
+import { menuMusicInput } from "../../lib/audio-mix";
 
 export function useMenuMusic(enabled: boolean, volume: number) {
   const audible = enabled && volume > 0;
@@ -14,7 +14,7 @@ export function useMenuMusic(enabled: boolean, volume: number) {
     level.current = clampAudioVolume(volume);
     const node = gain.current;
     if (node)
-      node.gain.setTargetAtTime(level.current, node.context.currentTime, 0.02);
+      node.gain.setTargetAtTime(document.hidden ? 0 : level.current, node.context.currentTime, 0.02);
   }, [volume]);
 
   useEffect(() => {
@@ -40,12 +40,17 @@ export function useMenuMusic(enabled: boolean, volume: number) {
         if (signal.aborted) return;
         const node = context.createGain();
         gain.current = node;
-        node.gain.value = document.hidden ? 0 : level.current;
-        node.connect(audioOutput(context, "menu-music"));
+        node.gain.setValueAtTime(0, context.currentTime);
+        node.gain.setTargetAtTime(document.hidden ? 0 : level.current, context.currentTime, 0.05);
+        node.connect(menuMusicInput(context));
         source = context.createBufferSource();
         source.buffer = buffer;
         source.loop = true;
         source.connect(node);
+        source.onended = () => {
+          source?.disconnect();
+          node.disconnect();
+        };
         source.start();
       } catch (error) {
         if (!signal.aborted) console.error("MENU_MUSIC_PLAYBACK_FAILED", error);
@@ -68,10 +73,12 @@ export function useMenuMusic(enabled: boolean, volume: number) {
     if (navigator.userActivation?.hasBeenActive) void start();
     return () => {
       controller.abort();
-      source?.stop();
-      source?.disconnect();
-      gain.current?.disconnect();
+      const node = gain.current;
       gain.current = null;
+      if (!node || !source) return;
+      const now = node.context.currentTime;
+      node.gain.setTargetAtTime(0, now, 0.032);
+      source.stop(now + 0.2);
     };
   }, [audible]);
 }

@@ -28,9 +28,10 @@ import {
   formatChronicleEffectItems,
   type ChronicleTranslate,
 } from "./chronicle";
-import { deriveOpponentActionCues } from "./action-cues";
+import { deriveEventPresentation, deriveOpponentActionCues } from "./action-cues";
 import { readRunRewind } from "../features/chronicle/model/chronicle-run-rewind";
 import { publicChronicleCardDefinitionIds } from "../features/chronicle/chronicle-public-card-ids";
+import { APP_LOCALES } from "../i18n/locale";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -78,6 +79,7 @@ function encounter(installed: boolean, hit: boolean) {
   throw Error("No matching synthetic native encounter");
 }
 const messages = { de, en, fr };
+const translations = APP_LOCALES.map(locale => [locale, messages[locale]] as const);
 const catalog = { 487: { title: "Vacuum Link", type: "ice" as const } };
 describe("native rewind receipt in the Chronicle", () => {
   it("reports choice separately from resolution and miss for all views and languages", () => {
@@ -165,7 +167,7 @@ describe("native rewind receipt in the Chronicle", () => {
         expect(event.publicPayload.rezzedIceRewind).not.toHaveProperty(
           "target.definitionId",
         );
-        for (const [locale, msg] of Object.entries(messages)) {
+        for (const [locale, msg] of translations) {
           const t = createTranslator({
             locale,
             messages: msg,
@@ -217,7 +219,7 @@ describe("native rewind receipt in the Chronicle", () => {
             expect(html).not.toContain("Simple Barrier ICE");
           }
           if (side !== "observer") {
-            const cues = deriveOpponentActionCues({
+            const input = {
               viewerSide: side,
               playerView: getPlayerView(sample.after, side),
               events: [event],
@@ -225,7 +227,8 @@ describe("native rewind receipt in the Chronicle", () => {
               contextByEventId: {
                 [event.eventId]: { cardPresentationsById: catalog },
               },
-            });
+            };
+            const cues = deriveOpponentActionCues(input);
             if (locale === "de") {
               const direct = deriveOpponentActionCues({
                 viewerSide: side, playerView: getPlayerView(sample.after, side), events: [event],
@@ -241,10 +244,13 @@ describe("native rewind receipt in the Chronicle", () => {
               expect(direct.map(facts)).toEqual(cues.map(facts));
             }
             expect(cues.filter((c) => c.title === item.title)).toHaveLength(1);
-            if (sample.key !== "rewindReceiptJackOut")
-              expect(
-                cues.find((c) => c.title === item.title)?.sound,
-              ).toBeUndefined();
+            const expected = sample.key === "rewindReceiptJackOut" ? "jack_out" : undefined;
+            expect(cues.find(c => c.title === item.title)?.sound).toBe(expected);
+            for (const actionCuesEnabled of [true, false]) {
+              const live = deriveEventPresentation(input, { actionCuesEnabled, matchEnded: false });
+              expect(live.cues.some(cue => cue.sound)).toBe(false);
+              expect(live.actionSound(event)?.sound).toBe(expected);
+            }
           }
         }
       }
@@ -262,7 +268,7 @@ describe("native rewind receipt in the Chronicle", () => {
       toPublicEvent(opened.eventLog.at(-1)!),
       toPublicEvent(repositioned.eventLog.at(-1)!),
     ];
-    for (const [locale, msg] of Object.entries(messages)) {
+    for (const [locale, msg] of translations) {
       const t = createTranslator({
         locale,
         messages: msg,
@@ -339,7 +345,7 @@ describe("native rewind receipt in the Chronicle", () => {
       expect(readRunRewind(damaged)).toBe("invalid");
       expect(publicChronicleCardDefinitionIds(damaged)).toEqual([]);
       for (const side of ["runner", "corp", "observer"] as const) {
-        for (const [locale, msg] of Object.entries(messages)) {
+        for (const [locale, msg] of translations) {
           const t = createTranslator({ locale, messages: msg, namespace: "Chronicle" }) as unknown as ChronicleTranslate;
           const item = formatChronicleEvent(damaged, side, { translate: t, cardPresentationsById: catalog });
           expect(item.diagnostic).toBe("rewind-receipt-invalid");
@@ -365,7 +371,7 @@ describe("native rewind receipt in the Chronicle", () => {
     for (const after of [opened, resolved]) {
       const event = toPublicEvent(after.eventLog.at(-1)!);
       expect(event.publicPayload.rezzedIceRewind).toHaveProperty("target.definitionId", 589);
-      for (const side of ["runner", "corp", "observer"] as const) for (const [locale, msg] of Object.entries(messages)) {
+      for (const side of ["runner", "corp", "observer"] as const) for (const [locale, msg] of translations) {
         const t = createTranslator({ locale, messages: msg, namespace: "Chronicle" }) as unknown as ChronicleTranslate;
         const item = formatChronicleEvent(event, side, { translate: t, cardPresentationsById: catalog });
         expect(item.diagnostic).toBe("rewind-receipt-invalid");

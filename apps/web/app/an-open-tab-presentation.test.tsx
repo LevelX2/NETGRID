@@ -200,10 +200,12 @@ it.each(["de", "en", "fr"] as const)(
         };
         const options = { matchEnded: !!state.winner, actionCuesEnabled: true };
         for (const includeOwnCreditChanges of [true, false]) {
-          const { cues, damageImpacts } = deriveEventPresentation(
+          const { cues, damageImpacts, actionSound } = deriveEventPresentation(
             { ...input, includeOwnCreditChanges }, options,
           );
-          const tags = cues.filter(cue => cue.sound === "gain_tag");
+          const tags = cues.filter(cue => cue.presentationKind === "tag_gain");
+          expect(cues.some(cue => cue.sound === "gain_tag")).toBe(false);
+          expect(actionSound(event)?.sound === "gain_tag").toBe(!!payload.tagsAdded);
           expect(tags).toHaveLength(payload.tagsAdded && !state.winner ? 1 : 0);
           if (tags.length) {
             expect(tags[0]).toMatchObject({
@@ -221,8 +223,9 @@ it.each(["de", "en", "fr"] as const)(
               contextByEventId: input.contextByEventId,
             }, options);
             expect(result.cues).toMatchObject([{
-              sound: "gain_tag", iconBadge: "+1", cardDefinitionId: 734,
+              presentationKind: "tag_gain", iconBadge: "+1", cardDefinitionId: 734,
             }]);
+            expect(result.actionSound(event)).toEqual({ sound: "gain_tag", soundCount: 1 });
             expect(result.cues[0]?.title).toContain(expected);
           }
           if (reaction && !state.replacementWindow)

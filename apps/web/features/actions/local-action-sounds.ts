@@ -11,6 +11,9 @@ import { confirmedCorpDrawReplacement } from "../chronicle/model/chronicle-corp-
 
 import {
   actionSoundForActionType,
+  damageAudioCuesForEvent,
+  publicResourceSound,
+  turnStartAudioCue,
   type ActionSoundKind,
 } from "../../app/action-cues";
 
@@ -65,55 +68,82 @@ export function takeConfirmedActionSounds(
 export function localActionSoundKind(
   action: LegalAction,
 ): ActionSoundKind | undefined {
-  // These acknowledgements are final. Choices, installs, abilities and run
-  // outcomes need the resolved public event, including any deferral.
+  // A card play can open a payment window or cause immediate damage.
+  // Even the Corp's basic credit may still be awaiting allocation.
   switch (action.type) {
-    case "advance_card":
     case "gain_credit":
-    case "play_event":
-    case "play_operation":
+      return action.side === "runner" && action.source === "basic_action"
+        ? "credit"
+        : undefined;
+    case "advance_card":
       return actionSoundForActionType(action.type, "public");
     default:
       return undefined;
   }
 }
 
-export function resourceEffectSounds(event: PublicGameEvent): Array<{
+type ConfirmedSound = { sound: ActionSoundKind; soundCount: number };
+
+export function confirmedEventSounds(
+  event: PublicGameEvent,
+  primary: ConfirmedSound | undefined,
+): ConfirmedSound[] {
+  const p = event.publicPayload;
+  const damage = damageAudioCuesForEvent(p);
+  if (damage[0]?.sound === "flatline") return damage;
+  // A paid shield or an actual tag can have its own damage consequence.
+  // A tag sound represents one confirmed source, regardless of its amount.
+  // Queue separate impulses so the playback clock spaces them like separate events.
+  const action = primary?.sound === "gain_tag"
+    ? Array.from({ length: primary.soundCount }, () => ({ sound: "gain_tag" as const, soundCount: 1 }))
+    : primary && (!damage.length || primary.sound === "shield") ? [primary] : [];
+  const resources = resourceEffectSounds(event);
+  const turn = turnStartAudioCue(p);
+  if (!turn) return [...action, ...resources, ...damage];
+
+  // The closing action and the new turn's automatic effects can share a receipt.
+  const openingHit = p.resolvedEffects?.some(
+    effect => effect.atTurnStart && effect.visibility === "public" && effect.kind === "damage",
+  );
+  return [
+    ...action,
+    ...resources.filter(cue => !cue.atTurnStart),
+    ...(!openingHit ? damage : []),
+    { sound: turn, soundCount: 1 },
+    ...resources.filter(cue => cue.atTurnStart),
+    ...(openingHit ? damage : []),
+  ];
+}
+
+type ResourceSound = {
   sound: "credit" | "draw" | "credit_loss";
   soundCount: number;
-}> {
+  atTurnStart?: true;
+};
+
+export function resourceEffectSounds(event: PublicGameEvent): ResourceSound[] {
   const p = event.publicPayload, action = eventActionType(event);
   const primarySound = actionSoundForActionType(action, "public");
-  const counts = new Map<"credit" | "draw" | "credit_loss", number>();
+  const groups = new Map<ResourceSound["sound"], ResourceSound>();
+  const allocation = p.creditGainReplacement?.resolved;
+  if (allocation && allocation.poolCredits > 0)
+    groups.set("credit", { sound: "credit", soundCount: 1 });
   const replacement = confirmedCorpDrawReplacement(action, p);
   // A bound draw is already in the effect stream, in its original position.
-  if (replacement && !replacement.effect) counts.set("draw", Math.min(5, replacement.count));
+  if (replacement && !replacement.effect)
+    groups.set("draw", { sound: "draw", soundCount: Math.min(5, replacement.count) });
   for (const effect of p.resolvedEffects ?? []) {
-    const amount = effect.amount;
-    if (
-      effect.visibility !== "public" || effect.awaitingCorpDrawChoice ||
-      typeof amount !== "number" ||
-      !Number.isSafeInteger(amount) ||
-      amount <= 0
-    )
-      continue;
-    const sound =
-      effect.kind === "gain_credits"
-        ? "credit"
-        : effect.kind === "draw_cards"
-          ? "draw"
-          : effect.kind === "lose_credits"
-            ? "credit_loss"
-            : undefined;
-    // Basic credit/draw actions already play their primary sound. Card effects
-    // are confirmed separately, even when a local play acknowledgement sounded.
-    if (!sound || sound === primarySound) continue;
-    counts.set(
-      sound,
-      sound !== "draw" ? 1 : Math.min(5, (counts.get(sound) ?? 0) + amount),
-    );
+    const cue = publicResourceSound(effect);
+    if (!cue || cue.sound === primarySound) continue;
+    // Keep one group per kind at its first confirmed position, even across a handover.
+    const group = groups.get(cue.sound);
+    if (!group) {
+      groups.set(cue.sound, effect.atTurnStart ? { ...cue, atTurnStart: true } : cue);
+    } else if (cue.sound === "draw") {
+      group.soundCount = Math.min(5, group.soundCount + cue.soundCount);
+    }
   }
-  return Array.from(counts, ([sound, soundCount]) => ({ sound, soundCount }));
+  return [...groups.values()];
 }
 
 function payloadString(

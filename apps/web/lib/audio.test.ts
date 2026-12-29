@@ -56,6 +56,26 @@ describe("action sound playback", () => {
     vi.unstubAllGlobals();
   });
 
+  it.each([
+    ["won", "game-won-fanfare.wav"],
+    ["lost", "game-lost.wav"],
+    ["draw", "game-draw.wav"],
+  ] as const)("plays the %s result once on the match bus and respects mute", async (outcome, file) => {
+    vi.resetModules();
+    const context = testAudioContext();
+    vi.stubGlobal("window", { AudioContext: context.AudioContext });
+    const fetch = vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }));
+    vi.stubGlobal("fetch", fetch);
+    const { playResultSound } = await import("./audio");
+    playResultSound(outcome, 0);
+    expect(fetch).not.toHaveBeenCalled();
+    playResultSound(outcome, 1);
+    playResultSound(outcome, 1);
+    await vi.waitFor(() => expect(context.sources).toHaveLength(1));
+    expect(fetch.mock.calls[0]).toContain(`/audio/netgrid/results/${file}`);
+    expect(context.oscillators).toHaveLength(0);
+  });
+
   it("plays a single local coin cluster regardless of amount and respects mute", async () => {
     vi.resetModules();
     const context = testAudioContext();
@@ -82,7 +102,17 @@ describe("action sound playback", () => {
     const { playLobbyJoined } = await import("./audio");
     playLobbyJoined(0);
     expect(context.oscillators).toHaveLength(0);
+    expect(context.gains).toHaveLength(0);
     playLobbyJoined(1);
+    const bed = context.gains.find(node => node.gain.setTargetAtTime.mock.calls.length);
+    expect(bed?.gain.cancelScheduledValues).toHaveBeenCalledWith(10);
+    const changes = bed!.gain.setTargetAtTime.mock.calls;
+    expect(changes).toHaveLength(2);
+    const [duck, restore] = changes;
+    expect(duck![1]).toBe(10);
+    expect(restore![1]).toBeGreaterThan(10.86);
+    expect(restore![0]).toBeCloseTo(10 ** (-3 / 20));
+    expect(duck![0] / restore![0]).toBeCloseTo(10 ** (-9 / 20));
     const notes = context.oscillators.filter((note) => note.type === "sine");
     expect(notes).toHaveLength(4);
     expect(notes[1]!.frequency.initial).toBeGreaterThan(
@@ -102,32 +132,29 @@ describe("action sound playback", () => {
     expect(peaks().slice(loud.length)).toEqual(loud.map((peak) => peak / 2));
   });
 
-  it("plays advancement as a damped contact with a warm, overlapping major third", async () => {
+  it("routes the mastered advancement through the action bus and respects mute and volume", async () => {
     vi.resetModules();
     const context = testAudioContext();
     vi.stubGlobal("window", { AudioContext: context.AudioContext });
     const { playActionCueSound } = await import("./audio");
 
+    const fetch = vi.fn(async () => ({
+      ok: true, arrayBuffer: async () => new ArrayBuffer(8),
+    }));
+    vi.stubGlobal("fetch", fetch);
     playActionCueSound("advance", 0);
-    expect(context.oscillators).toHaveLength(0);
+    expect(fetch).not.toHaveBeenCalled();
     playActionCueSound("advance", 0.5);
-
-    expect(context.oscillators).toMatchObject([
-      { type: "triangle", frequency: { initial: 250, ramp: { value: 155 } } },
-      { type: "triangle", frequency: { initial: 293.66 } },
-      { type: "sine", frequency: { initial: 369.99 } },
-    ]);
-    expect(context.oscillators[1]?.startedAt).toBeCloseTo(10.075);
-    expect(context.oscillators[2]?.startedAt).toBeCloseTo(10.095);
-    expect(context.oscillators[2]?.stoppedAt).toBeCloseTo(10.575);
-    const peaks = context.gains.flatMap((gain) =>
-      gain.gain.ramps.slice(0, 1).map((r) => r.value),
-    );
     playActionCueSound("advance", 0.25);
-    const quieterPeaks = context.gains
-      .flatMap((gain) => gain.gain.ramps.slice(0, 1).map((r) => r.value))
-      .slice(3);
-    expect(quieterPeaks).toEqual(peaks.map((peak) => peak / 2));
+    playActionCueSound("advance", 0.25, 1, { delay: 1 });
+    await vi.waitFor(() => expect(context.sources).toHaveLength(3));
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch.mock.calls[0]).toContain("/audio/netgrid/actions/advance.wav");
+    expect(context.oscillators).toHaveLength(0);
+    expect(context.sources.map(s => s.startedAt)).toEqual([10, 10.18, 11]);
+    expect(context.gains[0]?.gain.initial).toBe(0.5);
+    expect(context.gains.at(-2)?.gain.initial).toBeCloseTo(0.25 * 10 ** (-1.5 / 20), 5);
+    expect(context.gains.at(-1)?.gain.initial).toBe(0.25);
   });
 
   it.each([
@@ -159,6 +186,8 @@ describe("action sound playback", () => {
 });
 
 class FakeAudioParam {
+  cancelScheduledValues = vi.fn<(time: number) => void>();
+  setTargetAtTime = vi.fn<(value: number, time: number, constant: number) => void>();
   initial: number | null = null;
   ramp: { value: number; at: number } | null = null;
   ramps: Array<{ value: number; at: number }> = [];
