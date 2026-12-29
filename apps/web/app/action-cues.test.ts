@@ -1,3 +1,4 @@
+import { germanChronicleTranslate } from "../features/chronicle/model/german-chronicle";
 import { poolPump } from "../test-utils/chronicle-pump";
 import { describe, expect, it, vi } from "vitest";
 import { createTranslator } from "use-intl/core";
@@ -445,7 +446,7 @@ describe("deriveOpponentActionCues", () => {
     expect(cues).toHaveLength(1);
     expect(cues[0]?.visibility).toBe("redacted");
     expect(cues[0]?.title).toBe(
-      "Die Korp hat eine verdeckte Karte in Remote 1 installiert.",
+      germanChronicleTranslate("event.corpConcealedInstalledAtServer", { subject: germanChronicleTranslate("actor.corp"), server: "Remote 1" }),
     );
     expect(cues[0]?.highlight).toEqual({
       kind: "server",

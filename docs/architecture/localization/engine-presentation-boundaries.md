@@ -1022,11 +1022,32 @@ Die Kartenmenüzeile ist eine lokalisierte Checkbox mit konstantem Text;
 Aktionslisten unterscheiden Aufbewahren und Freigeben. Der Status liegt im
 Spielzustand und ist auch nach Reconnect oder im Replay verfügbar.
 
-`formatChronicleEvent` verwendet bei gesetztem `context.translate` direkt
-`formatSemanticChronicleEvent`. Die Spezialfälle des älteren deutschen
-Formatters werden dabei nicht automatisch übernommen. Der produktive Pfad
-bindet deshalb `chronicle-detail-presentation.ts` für strukturierte
-Ereignisdetails, Zusatzinformationen und Effektergebnisse ein.
+`formatChronicleEvent` ist der öffentliche Primäreinstieg für direkte
+Aufrufer, Panel und Cues. Er normalisiert den optionalen Translator einmal
+auf den echten deutschen Katalogtranslator `germanChronicleTranslate`.
+Mit oder ohne expliziten Translator gelten dieselben Diagnosegrenzen und
+spezifischen Access-/Trace-/Rig-Owner sowie danach
+`formatSemanticChronicleEvent`. Die strukturierte Ereignis- und
+Effektpräsentation bindet öffentliche Quellen, Ziel, tatsächlich bezahlte
+Beträge und Folgen; fehlende Daten rechtfertigen keinen Ersatzfort oder
+mutmaßlichen Kartentitel. Die alte Inline-Routingliste und der zweite
+deutsche Ausführungspfad sind stillgelegt. Die verbleibenden Legacy-
+Deklarationen und Typaufrufer bleiben bis zur gesonderten Freigabe erhalten.
+
+Verdeckte Korp-Installationen bleiben in der öffentlichen Chronik und im
+Cue verdeckt, auch bei bekanntem Fort ohne belegte Platzierung. Ein
+erfolgreicher Run mit Credit-Verlust statt Karten-Access zeigt den
+tatsächlichen Betrag, den Access-Ersatz und tatsächlich zusätzlich
+gutgeschriebene Credits; Tags werden durch den unabhängigen Effektowner
+ausgegeben. Fehlt die gebundene Quelle, der Fort oder der tatsächliche
+Preis, bleibt der Eintrag neutral (`access-replacement-invalid`) ohne
+Kartenbezug oder Erfolgston.
+Der Fort wird an eine kanonische öffentliche Fort-ID gebunden; ein
+Anzeigelabel ersetzt sie nicht. Bereits vorhandene zusätzliche Gewinn- oder
+Ziehmengen müssen nichtnegative sichere Ganzzahlen sein, einschließlich0.
+Bis zum Ende einer tatsächlichen Unterbrechung dürfen diese Zusatzbelege
+fehlen; ungültige vorhandene Werte ergeben dieselbe neutrale Diagnose. Diese Vereinheitlichung ändert keine
+Spielregeln oder übrigen Mechanikfamilien.
 
 Bei Schlaghund gehören Wurf, Tags und das aktuelle Ergebnis in den
 sichtbaren Titel. Eine offene Schadensentscheidung meldet noch keine

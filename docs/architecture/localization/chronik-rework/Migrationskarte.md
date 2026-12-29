@@ -1474,6 +1474,25 @@ verbleibende deutsche Ereigniseinstieg wird erst in 12.9c.6b umgeschaltet.
   einschließlich verdeckter Zielposition und fehlendem Ziel; native
   Ereignisse durch PlayerViews/Beobachter, DE/EN/FR und simple/full.
 
+
+- **12.9c.6b.5 · Gemeinsamer öffentlicher Primäreinstieg.**
+  `formatChronicleEvent` normalisiert den optionalen Translator einmal
+  auf `germanChronicleTranslate`; die bestehenden Diagnose-/Access-/Trace-
+  und Rig-Owner erhalten diesen Kontext, alle übrigen Ereignisse gehen in
+  denselben semantischen Formatter. Die redundante Inline-Routingliste und
+  zweite deutsche Ausführung sind stillgelegt. Native Gegenproben binden
+  wirkliche Counterentfernung und Zahlung, verdeckte Corp-Installation,
+  Credit-Verlust/Access-Ersatz einschließlich unabhängig gutgeschriebener
+  Runnercredits und zuvor abgenommene offene/abgeschlossene Run-Rückversetzung
+  an vollständige Default-/Explizit-DE-Items und verbleibende Effektitems;
+  DE/EN/FR, beide Seiten/Beobachter, Replay und relevante Panel-/Cue-Fakten
+  bleiben maßgeblich. Eine unvollständige Quittung erhält keine Karte oder
+  einen falschen Erfolgston. Neu hinzukommende Karten liefern die jeweils
+  echte öffentliche mechanische Quittung an die vorhandenen Owner, nicht
+  neue Falllisten am Eintritt. Weitere Fachfamilien, globale Detailmodi und
+  Löschung verbliebener Legacy-Dateien/-Funktionen sind nicht Teil dieses
+  Schrittes und bleiben gesondert offen.
+
 ## Zuordnung der aufgelösten Effekte
 
 Der Ereignisbau vergibt lokale Nummern vor dem Sichtfilter. `chronicleEffectVisibility` unterscheidet öffentlich, eigene Seite und redigiert. Die Tabelle ordnet den gesamten Typ `ResolvedGameEffectKind` den Proben oben zu. Die Dateinamen nennen Einstiegspunkte unter `packages/engine/src`. Nicht jede Karte erzeugt eine eigene Effektzeile. Der Leser kann einen Beleg an eine bestehende Handlung binden.

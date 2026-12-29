@@ -664,12 +664,12 @@ export function formatSemanticChronicleEvent(
     });
   } else if (actionType === "install_card" && actor === "corp") {
     const installPlacement = stringValue(payload.installPlacement);
+    const exposed = payload.corpRootExposedOnInstall === true && cardDefinitionId !== undefined;
+    const concealed = !exposed && (Boolean(stringValue(payload.redactedKind)) || payload.hiddenZoneBarrier === true);
+    if (concealed) category = "hidden";
     if (installPlacement === "ice") titleKey = "event.corpIceInstalled";
     if (installPlacement === "root") {
-      if (
-        payload.corpRootExposedOnInstall === true &&
-        cardDefinitionId !== undefined
-      ) {
+      if (exposed) {
         explicitTitle = translate("event.corpRootInstalledExposed", {
           subject: titleSubject,
           card:
@@ -681,6 +681,10 @@ export function formatSemanticChronicleEvent(
       } else {
         titleKey = "event.corpRootInstalled";
       }
+    } else if (installPlacement !== "ice" && concealed) {
+      titleKey = stringValue(payload.serverId) || stringValue(payload.serverLabel)
+        ? "event.corpConcealedInstalledAtServer"
+        : "event.corpConcealedInstalled";
     }
   } else if (
     actionType === "install_card" &&
@@ -1136,6 +1140,7 @@ export function formatSemanticChronicleEvent(
   const additionalRun = opening && (opening.runOnly || opening.bonus || payload.fortSequenceStart)
     ? additionalRunActionReceipt(payload, context) : undefined;
   let result: ChronicleItem = { ...item, ...fields };
+  if (result.diagnostic) return result;
   if (actionType === "resolve_choice" || context.resultListOwnsAction)
     result.hasProjectedOutcome = fields.title !== undefined || explicitTitle !== undefined ||
       (!context.resultListOwnsAction && titleKey !== "event.choiceResolved");

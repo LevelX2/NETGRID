@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
+import { expectDirectDecision } from "../test-utils/chronicle-direct";
 import { createTranslator } from "use-intl/core";
 import {
   getPlayerView,
@@ -153,6 +154,7 @@ describe("native rewind receipt in the Chronicle", () => {
               : toPublicEventForSide(native, side),
           ),
         );
+        expectDirectDecision(event, side, catalog);
         const receipt = readRunRewind(event);
         expect(receipt, JSON.stringify({ source: event.publicPayload.sourceDefinitionId, server: event.publicPayload.serverId, run: event.publicPayload.runId, rewind: event.publicPayload.rezzedIceRewind })).toMatchObject({
           stage: sample.stage,
@@ -224,6 +226,20 @@ describe("native rewind receipt in the Chronicle", () => {
                 [event.eventId]: { cardPresentationsById: catalog },
               },
             });
+            if (locale === "de") {
+              const direct = deriveOpponentActionCues({
+                viewerSide: side, playerView: getPlayerView(sample.after, side), events: [event],
+                contextByEventId: { [event.eventId]: { cardPresentationsById: catalog } },
+              });
+              // Only the shared entry contract, not the cue's independent
+              // actor-label wording, is in scope for the primary-entry change.
+              const facts = (cue: typeof cues[number]) => ({
+                eventId: cue.eventId, title: cue.title, description: cue.description,
+                cardDefinitionId: cue.cardDefinitionId, cardTitle: cue.cardTitle,
+                visibility: cue.visibility, highlight: cue.highlight, sound: cue.sound,
+              });
+              expect(direct.map(facts)).toEqual(cues.map(facts));
+            }
             expect(cues.filter((c) => c.title === item.title)).toHaveLength(1);
             if (sample.key !== "rewindReceiptJackOut")
               expect(
@@ -290,6 +306,7 @@ describe("native rewind receipt in the Chronicle", () => {
     const falseOutcome = structuredClone(complete[0]!);
     falseOutcome.publicPayload.rezzedIceRewindApplied = true;
     for (const damaged of [missing, wrongVersion, falseOutcome]) {
+      expectDirectDecision(damaged, "runner", catalog);
       expect(
         formatChronicleEvent(damaged, "runner", {
           cardPresentationsById: catalog,
