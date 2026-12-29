@@ -7227,6 +7227,11 @@ bleibt als eigener, niedrigster, zugbegrenzter P6-Modus zulässig. Sie erzeugt
 keinen mehrzügigen Economy-Parent, setzt kein erreichtes Ziel zurück,
 behauptet keinen Fortschritt für Score, Remote oder Defense und darf keinen
 blockierten Vordergrundplan oder fehlenden Provider verdecken.
+Bei `residualCapacityOnly` behält die Restzugsuche die Bewertung von
+`corp.economy` bei. Der Credit erhöht das projizierte Guthaben. Ohne
+Finanzierungsziel erhält die Zugfolge dafür keinen zusätzlichen Geldwert.
+So verdrängt ein vorangestellter freier Geldklick weder eine ausführbare
+Installation noch die anschließende Aktivierung.
 
 ### Wahl der Geldquelle und des Finanzierungszwecks
 

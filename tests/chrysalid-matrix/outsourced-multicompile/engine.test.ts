@@ -235,9 +235,14 @@ it("allows a real on-rez self-shuffle without exposing the new R&D positions", (
     f.copies[0]!,
     "new_remote",
   );
-  next = selectCopy(next, f.copies[1]!, "r1");
+  // The first self-shuffle removes the now empty fort before step two.
+  expect(next.pendingChoice!.options.some((o) =>
+    o.value === f.copies[1] && o.metadata?.targetServerId === "r1",
+  )).toBe(false);
+  next = selectCopy(next, f.copies[1]!, "new_remote");
   const after = choose(next, "commit");
   expect(after.corp.credits).toBe(0);
+  expect(after.corp.servers.map((s) => s.id)).toEqual(f.state.corp.servers.map((s) => s.id));
   expect(after.corp.rd).toEqual(expect.arrayContaining(f.copies));
   expect(after.corp.hq).not.toEqual(expect.arrayContaining(f.copies));
   const evt = getPlayerView(after, "runner").publicEvents.at(-1)?.publicPayload;

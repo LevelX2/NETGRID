@@ -140,12 +140,13 @@ it.each([1, 2])(
         expect(plan.suppressedEventIds.has(progress.eventId)).toBe(true);
         expect(plan.suppressedEventIds.has(result.eventId)).toBe(false);
         const actionUse = plan.actionUseByEventId[result.eventId]!;
-        const originalUse = plan.actionUseByEventId[progress.eventId]!;
-        expect([actionUse.clicks, actionUse.start, actionUse.end]).toEqual([
-          originalUse.clicks,
-          originalUse.start,
-          originalUse.end,
-        ]);
+        expect(plan.actionUseByEventId[progress.eventId]).toBeUndefined();
+        expect(f.pending.runner.clicks - state.runner.clicks).toBe(1);
+        expect(actionUse).toMatchObject({
+          clicks: 1,
+          start: f.installed.length + 1,
+          end: f.installed.length + 1,
+        });
         const item = formatChronicleEvent(result, side, {
           translate, cardPresentationsById: titles,
         });
@@ -353,7 +354,9 @@ it.each([true, false])("keeps the public daemon on replacement (host already bou
       const [opening, outcome] = events as [PublicGameEvent, PublicGameEvent];
       const plan = chronicleEventProjectionPlan(events);
       expect(plan.suppressedEventIds.has(opening.eventId)).toBe(true);
-      expect(plan.actionUseByEventId[outcome.eventId]?.clicks).toBe(1);
+      expect(plan.actionUseByEventId[opening.eventId]).toBeUndefined();
+      expect(state.runner.clicks - after.runner.clicks).toBe(cancelled ? 0 : 1);
+      expect(plan.actionUseByEventId[outcome.eventId]?.clicks).toBe(cancelled ? undefined : 1);
       const shown = plan.eventOverridesById[outcome.eventId] ?? outcome;
       for (const locale of ["de", "en", "fr"] as const) {
         const { translate, titles } = presentation(locale);

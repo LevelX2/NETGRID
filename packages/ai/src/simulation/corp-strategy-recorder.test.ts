@@ -1994,9 +1994,9 @@ describe("same ICE for a central and a scoring remote", () => {
     [
       "standard_corp_ivory_bastion",
       "cec18e01a972da3018b81706fa5777f9",
-      51,
-      [3, 1],
-      "standard_runner_inside_forgery_loop",
+      43,
+      [5, 3],
+      "standard_runner_ice_destruction_runner",
     ],
     [
       "standard_corp_trq25_p3r_1",

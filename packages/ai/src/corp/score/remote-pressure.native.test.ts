@@ -173,7 +173,7 @@ it("takes an exposed, funded attempt before mixed HQ loses its remaining capacit
   expect(game.state.corp.scoreArea).not.toContain(step.action.source);
   expect(game.state.corp.hq).toHaveLength(5);
 });
-it("preserves the new site's defense step when joint rez on the prepared site is unknown", () => {
+it.each(["free", "controlled defense"] as const)("keeps new-site Defense available alongside last-click custody (%s)", (mode) => {
   const game = agendaRiskFixture({
     name: "score-blocked-existing",
     credits: 18,
@@ -205,11 +205,27 @@ it("preserves the new site's defense step when joint rez on the prepared site is
       ),
   );
   expect(offered).toBeDefined();
-  expect(step.trace.route).toMatchObject({
-    actionId: offered!.actionId,
-    stateVersion: step.input.playerView.stateVersion,
+  expect(game.state.corp.clicks).toBe(1);
+  if (mode === "free") {
+    const custody = step.input.legalActions.find(a => a.actionId === step.decision.actionId)!;
+    expect(custody).toMatchObject({ type: "install_card", payload: { placement: "root", serverId: "r1" } });
+    expect(step.trace.selectedPlan).toMatchObject({
+      moduleId: "corp.score_agenda",
+      evidenceCodes: expect.arrayContaining(["corp_agenda_safekeeping_equal_safe_window_later_score_unproved"]),
+    });
+    expect(step.trace.route).toMatchObject({ actionId: custody.actionId, stateVersion: game.state.stateVersion });
+    game.apply(custody, step.decision.selectedChoices);
+    expect(game.state.corp.servers.find(s => s.id === "r1")?.root).toContain(custody.source);
+    expect(game.state.corp.scoreArea).not.toContain(custody.source);
+    return;
+  }
+  // Exercise the competing Defense offer on the identical board, without
+  // borrowing the selected agenda's choice payload.
+  expect(offered).toMatchObject({
+    expiresAtStateVersion: step.input.playerView.stateVersion,
+    type: "install_card",
   });
-  game.apply(offered!, step.decision.selectedChoices);
+  game.apply(offered!);
   expect(game.state.corp.servers.find((s) => s.id === "r2")?.ice).toContain(
     offered!.source,
   );

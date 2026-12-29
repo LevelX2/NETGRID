@@ -28,7 +28,7 @@ ergänzen fünf englische Leitfäden.
 
 ## Aktive Projekte
 
-- [Better Tests](architecture/better-tests.md) bündelt die laufende
+- [Better Tests](architecture/better-tests/better-tests.md) bündelt die laufende
   Testüberarbeitung, stabile Erwartungen, wirtschaftlichen Testaufbau und
   die Nachpflege seit der ursprünglichen Inventur hinzugekommener Tests.
 - [Decklabor](architecture/deck-library/deck-lab.md) verbindet KI-Vergleiche,

@@ -102,18 +102,32 @@ describe("Corp strategic offer review after the choice", () => {
       const initial = "1b06e82190c5d6523990756e8707fbd3";
       const decks = {
         corp: deck("standard_corp_chrome_rush_bureau"),
-        runner: deck("standard_runner_ice_destruction_runner"),
+        runner: deck("standard_runner_inside_forgery_loop"),
       };
-      const previous = run(followUp, initial, decks, 47, "firstFort");
+      // Keep the second HQ layer out of both openings. Otherwise the
+      // additional offer spends a click before the remote comparison.
+      const experiment = {
+        ...followUp,
+        evaluate(input: CorpStrategicInput) {
+          const options = input.alternatives;
+          if (
+            options.length === 2 &&
+            options.some((o) => o.provider === "defense" && o.site === "hq") &&
+            options.some((o) => o.provider === "economy")
+          )
+            return options.map((o) => (o.provider === "economy" ? 100 : 0));
+          return evaluateDeterministicCorpStrategy(input);
+        },
+      };
+      const previous = run(experiment, initial, decks, 45);
       const revised = run(
-        { ...followUp, followUpOffers: true },
+        { ...experiment, followUpOffers: true },
         initial,
         decks,
-        47,
-        "firstFort",
+        45,
       );
       const request = previous.batch.positionReviews!.find(
-        (r) => r.index === 46,
+        (r) => r.index === 44,
       )!;
       expect(request).toMatchObject({
         goal: "remote",
@@ -124,9 +138,17 @@ describe("Corp strategic offer review after the choice", () => {
       const before = previous.choices.find((c) => c.index === request.origin)!;
       const after = revised.choices.find((c) => c.index === request.origin)!;
       expect(before.bindings[before.selected]!.site).toBe("new_remote");
-      expect(revised.game.actionSequence.slice(0, request.origin)).toEqual(
-        previous.game.actionSequence.slice(0, request.origin),
-      );
+      // Reconsidering the HQ offer adds a private planner diagnostic.
+      // All commands and replay hashes before construction must agree.
+      const prefix = (sample: ReturnType<typeof run>) =>
+        sample.game.actionSequence
+          .slice(0, request.origin)
+          .map(({ side, selectedActionId, stateHashAfter }) => [
+            side,
+            selectedActionId,
+            stateHashAfter,
+          ]);
+      expect(prefix(revised)).toEqual(prefix(previous));
       const first = after.bindings.findIndex(
         (b) => b.action === before.bindings[before.selected]!.action,
       );
@@ -156,10 +178,11 @@ describe("Corp strategic offer review after the choice", () => {
           corp: deck("standard_corp_dr_dreffs_letzte_visite"),
           runner: deck("standard_runner_trq19_a2_1"),
         },
-        90,
+        89,
+        "hqFirst",
       );
       const checked = revised.batch.positionReviews!.find(
-        (r) => r.index === 89,
+        (r) => r.index === 88,
       )!;
       expect(checked).toMatchObject({
         goal: "economy",
@@ -440,8 +463,8 @@ describe("Corp strategic offer review after the choice", () => {
       ).toBe(2);
       const targets = choice.options.map((o) => o.funding!.target);
       expect(targets).toEqual(expect.arrayContaining([2, 4, 5]));
-      const small = targets.indexOf(2);
-      expect(targets[choice.reference]).toBe(4);
+      const larger = targets.indexOf(4);
+      expect(targets[choice.reference]).toBe(2);
       expect(choice.selected).toBe(choice.reference);
       expect(choice.values).toEqual([9, 9, 9]);
       expect(choice.options[targets.indexOf(5)]!.funding!.kind).toBe(
@@ -479,7 +502,7 @@ describe("Corp strategic offer review after the choice", () => {
               if (b.fundedCard)
                 expect(JSON.stringify(input)).not.toContain(b.fundedCard.copy);
             }
-            return input.alternatives.map((_, i) => (i === small ? 10 : 0));
+            return input.alternatives.map((_, i) => (i === larger ? 10 : 0));
           },
         },
         initial,
@@ -488,8 +511,8 @@ describe("Corp strategic offer review after the choice", () => {
         "hqFirst",
       );
       const selected = changed.choices.find((c) => c.index === index)!;
-      expect(selected.selected).toBe(small);
-      const recipient = choice.bindings[small]!;
+      expect(selected.selected).toBe(larger);
+      const recipient = choice.bindings[larger]!;
       expect(selected.bindings[selected.selected]).toEqual(recipient);
       const windows = explainCorpDecisions(changed.batch);
       const evaluated = windows.find((w) => w.index === index)!.decision!;
@@ -535,7 +558,7 @@ describe("Corp strategic offer review after the choice", () => {
       // Same command on the next click is no evidence that the old
       // defense order is still offered under that recipient.
       expect(
-        trial.batch.positionReviews!.find((r) => r.origin === index),
+        changed.batch.positionReviews!.find((r) => r.origin === index),
       ).toMatchObject({ reason: "not_offered", offered: null, matched: true });
     },
   );
