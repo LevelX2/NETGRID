@@ -607,6 +607,23 @@ Geldklick und anderen erreichten Haltewegen desselben Anfangs. Ohne
 belegten Vorteil erhält der Geldzug keinen Fortschritt aus dem offenen
 Einbau. Nur die nächste tatsächliche Wahl kann die Agenda einbauen.
 
+Bei Maestro H umfasst diese Prüfung auch den belegten zweiten Folgezug
+und eine schon vor den Einnahmen vorgeschlagene, gesondert zugelassene
+Installation. Der Wertungsplan prüft die neue Finanzierung und den
+Schutz am tatsächlich erreichten Ort erneut. In der privaten Vorschau
+hält `incomeComparison` bei einem Vergleich derselben Karte den Wert
+des Einbaus, den besten erreichten Haltewert und gegebenenfalls den
+Zeitplan und den Grund eines Risikoeinwands fest. Ein abgelehnter
+Einbau liefert dem Geldzug keinen Fortschritt. Bei mehreren Agenden
+ist dieser Vergleich je Karte auf die jeweilige Kopie beschränkt. Der
+spätere gemeinsame Vergleich kann auch eine andere Karte anrechnen.
+
+Haben zwei bereits angebotene Einbauten nach dem Geldeingang denselben
+Suchrang, prüft die Vorschau bei der zweiten Karte oder dem anderen
+Ort die aktuelle Freigabe. Zusätzliche Wege nutzen nur die verbleibenden
+Übergänge nach den regulären Wegen. Jeder Geldzug behält einen einzigen
+Vergleichsplatz mit seinem besten erreichten Ende.
+
 Wenn am letzten freien Klick mehrere verschiedene Agenden einbaubar
 sind, reicht eine gemeinsame Wertungsreserve für eine einzelne Karte
 nicht aus. Maestro H prüft für jeden vorgeschlagenen Einbau das aktuelle

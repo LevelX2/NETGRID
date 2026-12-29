@@ -249,6 +249,9 @@ function details(
       ? {
           agenda: score.agendaInstanceId,
           site: score.serverId,
+          ...(score.routeAssessment === "corp_contested_install_trial"
+            ? { contested: true as const }
+            : {}),
           ...(score.installDevelopment
             ? { development: score.installDevelopment }
             : {}),

@@ -179,6 +179,7 @@ export function projectedPlanReview(
         const binding = contestedInstallCandidates(
           input,
           domain.scoreProjects,
+          developAgenda ? "development" : false,
         ).find((b) => b.actionId === action.actionId);
         if (!binding) return review.reason;
         const frame = contestedScoreFrame(
@@ -216,7 +217,7 @@ export function projectedPlanReview(
         };
         // Price exactly the held endings that the same income head
         // reached. The actual last click must still rebind and compete.
-        afterIncome((end, alternatives) => {
+        afterIncome((end, alternatives, observe) => {
           const holds = alternatives.flatMap(({ step, end }) => {
             const a = exact(input.legalActions, step);
             if (
@@ -246,7 +247,20 @@ export function projectedPlanReview(
             contestedDiscount,
             true,
             true,
+            developAgenda,
           );
+          if (observe && comparison.rows) {
+            const placed = comparison.rows[holds.length]!;
+            observe({
+              scope: "same_copy",
+              ...("risk" in comparison && comparison.risk
+                ? { risk: comparison.risk.reason }
+                : {}),
+              install: placed.total,
+              bestHold: Math.max(...comparison.rows.slice(0, holds.length).map((r) => r.total)),
+              ...(placed.schedule ? { schedule: placed.schedule } : {}),
+            });
+          }
           if (comparison.reason !== "change")
             return "contested_" + comparison.reason;
           return comparison.leaders[0] === holds.length

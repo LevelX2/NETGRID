@@ -224,6 +224,14 @@ export type CorpDecisionObservation = {
     option: number;
     path: string[];
     followUps: { source: string; server: string | null }[];
+    /** Final-click comparison for this precise copy after independent income. */
+    incomeComparison?: {
+      scope: "same_copy";
+      risk?: string;
+      install: number;
+      bestHold: number;
+      schedule?: import("../simulation/corp-score-schedule").ScoreSchedule;
+    };
     stop: string;
     value: number | null;
     position?: {

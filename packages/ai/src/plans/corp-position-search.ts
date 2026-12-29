@@ -45,9 +45,13 @@ type Move = Pick<
 };
 type ReviewStep = Pick<CorpTurnOption, "matches"> & { openingScore?: true };
 type IncomeAlternative = { step: ReviewStep; end: CorpTurnStep };
+type IncomeComparison = NonNullable<
+  import("./corp-decision-observation").CorpDecisionObservation["previews"][number]["incomeComparison"]
+>;
 type IncomeReview = (
   install: CorpTurnStep,
   alternatives: readonly IncomeAlternative[],
+  observe?: (comparison: IncomeComparison) => void,
 ) => string | null;
 export type PlanCheck = (
   head: string,
@@ -422,9 +426,18 @@ export function positionOutlooks(
     // instead of spending more transitions outside the shared budget.
     if (!n.incomeReview && n.path.length === 1)
       incomeEnds.get(n.root)?.push({ step: n.path[0]!, end: q });
+    let incomeComparison: IncomeComparison | undefined;
     const refused =
       n.incomeReview && q.known
-        ? n.incomeReview(q, incomeEnds.get(n.root)!)
+        ? n.incomeReview(
+            q,
+            incomeEnds.get(n.root)!,
+            observation
+              ? (record) => {
+                  incomeComparison = record;
+                }
+              : undefined,
+          )
         : null;
     if (refused)
       b.review!.refused.push({
@@ -439,6 +452,7 @@ export function positionOutlooks(
         option: n.root,
         path: [...n.steps.map((s) => s.type), n.move.type],
         followUps: followUps(n),
+        ...(incomeComparison ? { incomeComparison } : {}),
         stop: q.known ? refused! : q.reason,
         value: null,
         preferred: false,
@@ -745,13 +759,16 @@ export function positionOutlooks(
         // The current score owner can admit an installation only after a
         // receipt. Ask again for the actual projected last click. This does
         // not let a delegated payment switch to another beneficiary.
-        const newAgenda =
+        // A contested first-click install can reappear with better
+        // financing. Its original approval does not carry over.
+        const afterFreeIncome =
           collection === "competition" &&
-          rank === null &&
           !n.path.length &&
           (head.type === "gain_credit" || head.type === "play_operation") &&
           offers[n.root]!.role === "economy" &&
           offers[n.root]!.provider === "economy" &&
+          entries[n.root]!.binding.need === null &&
+          entries[n.root]!.binding.root === entries[n.root]!.binding.plan &&
           view.own.credits > input.playerView.own.credits &&
           view.own.clicks === 1 &&
           type === "install_card" &&
@@ -759,7 +776,17 @@ export function positionOutlooks(
           view.own.gripOrHq.some(
             (c) => c.instanceId === source && c.type === "agenda",
           );
-        if (rank === null && (project?.move === move || newAgenda)) {
+        const offeredAgenda =
+          afterFreeIncome &&
+          fairComparison &&
+          offered >= 0 &&
+          provider === "score" &&
+          entries[offered]!.recipient?.agenda === source;
+        const newAgenda =
+          afterFreeIncome &&
+          (rank === null ||
+            (offeredAgenda && entries[offered]!.recipient?.contested));
+        if (newAgenda || (rank === null && project?.move === move)) {
           if (!planCheck || !b.review || !pendingProjects)
             throw Error("corp_agenda_followup:missing_review");
           inspect ??= planCheck(head.actionId, n.path, view);
@@ -831,6 +858,7 @@ export function positionOutlooks(
             slots,
             build,
             place: directFort,
+            offeredAgenda,
             exposed,
             income,
           },
@@ -845,6 +873,7 @@ export function positionOutlooks(
       );
     // A refused sibling cannot occupy the only branch of its class.
     const branches: typeof options = [];
+    let laterInstalls: typeof options | undefined;
     const skippedReasons = observation
       ? new Map<(typeof options)[number], string>()
       : undefined;
@@ -856,7 +885,7 @@ export function positionOutlooks(
         break;
       }
       const admitted = branches.find((x) => x.rank === option.rank);
-      if (admitted) {
+      if (admitted && !option.offeredAgenda) {
         skippedReasons?.set(
           option,
           admitted.exposed && !option.exposed
@@ -935,7 +964,11 @@ export function positionOutlooks(
           continue;
         }
       }
-      branches.push(option);
+      // Another funded copy or site may share a rank with a different
+      // investment. Keep the original three branches and spend only
+      // residual visits on its separately approved installation.
+      if (admitted) (laterInstalls ??= []).push(option);
+      else branches.push(option);
     }
     // Spend the same bounded search on the two actual installations
     // when both are available now. Keep the final money click under each.
@@ -1054,6 +1087,7 @@ export function positionOutlooks(
         option: n.root,
         path,
         followUps: followUps(n),
+        ...(incomeComparison ? { incomeComparison } : {}),
         stop,
         value: positionValue,
         position: {
@@ -1064,7 +1098,7 @@ export function positionOutlooks(
         preferred: score > quality[n.root]!,
       });
       for (const option of options) {
-        if (!branches.includes(option))
+        if (!branches.includes(option) && !laterInstalls?.includes(option))
           skipped(
             option.move,
             skippedReasons!.get(option) ?? "sale_branch_replaced",
@@ -1123,7 +1157,9 @@ export function positionOutlooks(
         (n.move.type === "rez_card" || q.activation === "payout") &&
         branches[0]?.move.activation === "payout" &&
         branches[0].move.source === head.source;
-      for (const { move, financed, provider, slots } of branches) {
+      const children = laterInstalls ? branches.concat(laterInstalls) : branches;
+      for (const branch of children) {
+        const { move, financed, provider, slots } = branch;
         const child: Node = {
           root: n.root,
           remoteUsed: n.remoteUsed + Number(slots !== undefined),
@@ -1147,7 +1183,11 @@ export function positionOutlooks(
             },
           ],
         };
-        if (move === firstMove || (collectFirst && move === branches[0]!.move))
+        if (laterInstalls?.includes(branch)) afterIncome.push(child);
+        else if (
+          move === firstMove ||
+          (collectFirst && move === branches[0]!.move)
+        )
           queue.unshift(child);
         else queue.push(child);
       }

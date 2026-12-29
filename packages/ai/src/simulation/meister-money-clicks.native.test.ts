@@ -3288,6 +3288,226 @@ it("F prices the exposed route without requiring a switch, even with two agendas
   }
 });
 
+it.each([
+  { cash: 12, multiple: false },
+  { cash: 13, multiple: false },
+  { cash: 16, multiple: true },
+  { cash: 17, multiple: true },
+  { cash: 18, multiple: true },
+])(
+  "N prices the actual last-click window after independent income, per agenda %j",
+  ({ cash, multiple }) => {
+    const opening = meisterEMidgame({
+      cash,
+      cards: [424, multiple ? 405 : 582, 493, 567, 442],
+    });
+    releaseAiMatchRuntime(opening.matchId);
+    try {
+      const covered = diagnose(opening, "Maestro", corp, true, true).state;
+      const second = diagnose(covered, "Maestro", corp, true, true);
+      const c = second.summary.probe.search!.strategicChoice!;
+      const candidates = second.summary.observation!.previews.filter(
+        (p) =>
+          p.path.length === 2 &&
+          ["gain_credit", "play_operation"].includes(p.path[0]!) &&
+          p.path[1] === "install_card" &&
+          p.followUps[0]!.server === "r1" &&
+          second.summary.observation!.hqAgendas.some(
+            (agenda) => agenda.source === p.followUps[0]!.source,
+          ),
+      );
+      const reserve = multiple ? 12 : 7;
+      const expected = multiple ? 2 : 1;
+      expect(candidates).toHaveLength(2 * expected);
+      validateCompetitionPriceReceipt(c);
+      const last = diagnose(second.state, "Maestro", corp, true, true);
+      const next = last.summary.probe.search!.strategicChoice!;
+      const prices = validateCompetitionPriceReceipt(next).rows!;
+      for (const prefix of ["gain_credit", "play_operation"]) {
+        const after = candidates.filter((p) => p.path[0] === prefix);
+        expect(new Set(after.map((p) => p.followUps[0]!.source)).size).toBe(
+          expected,
+        );
+        for (const path of after) {
+          const id = path.followUps[0]!.source;
+          const head = c.bindings[path.option]!;
+          const action = getLegalActions(covered, "corp").find(
+            (a) => a.actionId === head.action,
+          )!;
+          expect(action.type).toBe(prefix);
+          expect(head.need).toBeNull();
+          const available = play(covered, action);
+          const amount = available.corp.credits - reserve;
+          if (amount < 5) {
+            expect(path.visit).toBe("excluded");
+            expect(path.incomeComparison).toBeUndefined();
+            expect(path.stop).toBe("corp_last_click_score_install_deferred");
+            continue;
+          }
+          expect(typeof path.visit).toBe("number");
+          const comparison = path.incomeComparison!;
+          expect(comparison).toMatchObject({
+            scope: "same_copy",
+            schedule: {
+              kind: "second",
+              advance: 5,
+              access: 1,
+              jointRez: reserve,
+              free: amount,
+              points: opening.cardInstances[id]!.definitionId === 424 ? 3 : 2,
+              shortfall: 0,
+              afterSaving: { access: 1 },
+            },
+          });
+          expect(comparison.install).toBeLessThan(comparison.bestHold);
+          expect(path.stop).toBe("contested_reference");
+          // The rejected path has a measured price but cannot inflate the
+          // earlier income command. The held branch still owns its value.
+          expect(
+            c
+              .competition!.rows!.find((p) => p.index === path.option)!
+              .endings!.some((e) => e.path[1] === "install_card"),
+          ).toBe(false);
+          const install = getLegalActions(available, "corp").find(
+            (a) =>
+              a.type === "install_card" &&
+              a.source === id &&
+              a.payload?.serverId === "r1",
+          )!;
+          const installed = play(available, install);
+          expect(
+            installed.corp.servers.find((s) => s.id === "r1")!.root,
+          ).toContain(id);
+          expect(installed.corp.clicks).toBe(0);
+          verifyReplay(opening, installed);
+          if (path.option === c.selected) {
+            expect(hashState(available)).toBe(hashState(second.state));
+            const live = prices.find(
+              (p) => next.bindings[p.index]!.action === install.actionId,
+            )!;
+            expect(comparison.schedule).toEqual(live.schedule);
+            if (!multiple) {
+              expect(comparison.install).toBe(live.total);
+              expect(comparison.bestHold).toBe(
+                prices.find((p) => p.index === next.selected)!.total,
+              );
+            }
+          }
+        }
+      }
+      verifyReplay(opening, last.state);
+    } finally {
+      releaseAiMatchRuntime(opening.matchId);
+    }
+  },
+);
+
+it("N keeps the risk veto when an exposed second-turn project beats its hold price", () => {
+  const state = meisterEMidgame({
+    cash: 13,
+    cards: [424],
+    clicks: 2,
+    installedRd: 442,
+  });
+  const result = diagnose(state, "Maestro");
+  const price = result.summary.observation!.previews.find(
+    (p) => p.incomeComparison,
+  )!;
+  const trial = price.incomeComparison!;
+  expect(trial.install).toBeGreaterThan(trial.bestHold);
+  expect(trial.risk).toBe("no_score_next");
+  expect(trial.schedule).toMatchObject({ kind: "second", access: 1 });
+  expect(price.stop).toBe("contested_increased_risk");
+  expect(price.preferred).toBe(false);
+});
+
+it.each([
+  [424, 405],
+  [405, 424],
+])(
+  "N prices each independently admitted sibling after income in the same fort, starting with %i",
+  (a, b) => {
+    const opening = meisterEMidgame({
+      cash: 15,
+      clicks: 2,
+      installedRd: 442,
+      remote: false,
+      cards: [a, b, 493],
+    });
+    RealEngineFixtureBuilder.forState(opening).withCorpIceOnServer("r1", 451);
+    expect(validateGameState(opening).ok).toBe(true);
+    const projects = opening.corp.hq.filter((x) =>
+      [424, 405].includes(opening.cardInstances[x]!.definitionId),
+    );
+    releaseAiMatchRuntime(opening.matchId);
+    try {
+      const first = diagnose(opening, "Maestro", corp, true, true, a === 405);
+      const c = first.summary.probe.search!.strategicChoice!;
+      const prices = validateCompetitionPriceReceipt(c).rows!;
+      const receipts = first.summary.observation!.previews.filter(
+        (p) => p.stop === "turn_complete" && p.path[1] === "install_card",
+      );
+      expect(receipts).toHaveLength(4);
+      for (const type of ["gain_credit", "play_operation"]) {
+        const paths = receipts.filter((p) => p.path[0] === type);
+        expect(new Set(paths.map((p) => p.followUps[0]!.source))).toEqual(
+          new Set(projects),
+        );
+        const slot = paths[0]!.option;
+        const row = prices.find((r) => r.index === slot)!;
+        const installs = row.endings!.filter(
+          (e) => e.path[1] === "install_card",
+        );
+        expect(installs).toHaveLength(2);
+        expect(row.endings!.some((e) => e.path[1] === "gain_credit")).toBe(
+          true,
+        );
+        expect(row.total).toBe(Math.max(...installs.map((e) => e.total)));
+        for (const path of paths) {
+          const paid = play(
+            opening,
+            getLegalActions(opening, "corp").find(
+              (m) => m.actionId === c.bindings[path.option]!.action,
+            )!,
+          );
+          const offer = path.followUps[0]!;
+          const placed = play(
+            paid,
+            getLegalActions(paid, "corp").find(
+              (m) =>
+                m.type === "install_card" &&
+                m.source === offer.source &&
+                m.payload?.serverId === offer.server,
+            )!,
+          );
+          expect(placed.corp.credits).toBe(path.position!.after.cash);
+          expect(
+            placed.corp.servers.find((s) => s.id === "r1")!.root,
+          ).toContain(offer.source);
+          verifyReplay(opening, placed);
+        }
+      }
+      const last = diagnose(
+        first.state,
+        "Maestro",
+        corp,
+        true,
+        true,
+        a === 405,
+      );
+      expect(
+        first.summary.legal.find((m) => m.id === first.summary.choice),
+      ).toMatchObject({ type: "play_operation", definition: 493 });
+      expect(
+        last.summary.legal.find((m) => m.id === last.summary.choice),
+      ).toMatchObject({ type: "install_card", definition: 424, target: "r1" });
+      verifyReplay(opening, last.state);
+    } finally {
+      releaseAiMatchRuntime(opening.matchId);
+    }
+  },
+);
+
 // Replay all three decisions on the same board. The starting fixture
 // captures the relevant threat and budgets of decision 24. It does not
 // supply a saved historical search or a forced choice to the controller.
