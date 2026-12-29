@@ -1302,11 +1302,11 @@
       "collectorNumber": "100",
       "title": "divers.à-vendre",
       "art": "data/card-assets/runner-preps/art/onr_v1_100_misc-for-sale.png",
-      "artSHA256": "9fd4cebf490b21ebc9900a167ec519f010821c7820cc20ccedf9947cd2af7db5",
+      "artSHA256": "f49c812f2bf51cf9ecfbf88fbf95dd10beb4ed6fb631f2091974c6e4b723bcae",
       "frenchRulesSHA256": "7af69bf55f1f3e094e1ae9e0f11119820d287761b7780402f2fb03a9c6547932",
-      "printedSpecSHA256": "92db0883f311f5c038984e6298b513ecbbe9d925b0b7277e5411de024904307d",
+      "printedSpecSHA256": "5de71527e55f273b4aa206ed2b74bbf6dbcfda736129d527fe1014f5c15119a6",
       "file": "onr_v1_100_misc-for-sale-fr-sans-titre.webp",
-      "sha256": "843981bf02b831f2b7a250d2a70175a573c5216fca4322752189a4bb3ef6d944",
+      "sha256": "5dc7b29cf377f6a47a07cd896529814b97e9fff6f2900d2a7ddae603966f315e",
       "ruleFont": 36
     },
     {
@@ -1692,11 +1692,11 @@
       "collectorNumber": "130",
       "title": "Nanochirurgiens Lifesaver™",
       "art": "data/card-assets/runner-hardware/art/onr_v1_130_lifesaver-nanosurgeons.png",
-      "artSHA256": "ca1fca80bbc2f131d2f5dae342a0665e61d0f2d1e46845bf4f3f4fe49cefa8c6",
+      "artSHA256": "667665e2dbf20702d070897f02611119067ee83c1b085c353c8960fd6f645d5c",
       "frenchRulesSHA256": "35ecc226841623cfde824d04ffc0446620de772b212868af9a983ca0dfc6d69b",
-      "printedSpecSHA256": "e99ebd36eee7c9bdd83a2abeef8696ea271ed213ea4bdf59bc817e27e18c83e5",
+      "printedSpecSHA256": "094c90ebdabddcbe155b02dd0dcda8c7e189d1a6d92a1922723fc40546710278",
       "file": "onr_v1_130_lifesaver-nanosurgeons-fr-sans-titre.webp",
-      "sha256": "b8287d1879b094fa9dbc1601f785685d8e9f5847d4fc634405c4ff000a775d4e",
+      "sha256": "34b8946e9424e3b1f179ab43e1f4c973e0af29e689d7ebc459b32b045c3fc67c",
       "ruleFont": 36
     },
     {
@@ -2043,11 +2043,11 @@
       "collectorNumber": "157",
       "title": "Crash Everett, arrangeur inventif",
       "art": "data/card-assets/runner-resources/art/onr_v1_157_crash-everett-inventive-fixer.png",
-      "artSHA256": "99f09ee3c889eed3cf3939549ec8d29196e44f342e31c206cfe6cfb0bfdb5aab",
+      "artSHA256": "5c0a4d956251705d8855e47a250e674528a99ec19cca95970c0b757fb138e909",
       "frenchRulesSHA256": "e33ad89fc16f267ac6ab275c0466ed7fcc7d10cc9ccf082ded76d0838234bd69",
       "printedSpecSHA256": "bf38371e3ce4c7878921a91a81feb30c1ffa458fa42760267242267ca4e4e55c",
       "file": "onr_v1_157_crash-everett-inventive-fixer-fr-sans-titre.webp",
-      "sha256": "21e252fd167dd33c2eea69a41191bb5ac4fdbdac433026aca3a3c0d03dc1f533",
+      "sha256": "439cc7a5880150d42f700ccf29060a94a188aad17211bce9bb815919d5d8b584",
       "ruleFont": 36
     },
     {
@@ -2290,12 +2290,12 @@
       "collectorNumber": "176",
       "title": "Les marchands de coquilles",
       "art": "data/card-assets/runner-resources/art/onr_v1_176_the-shell-traders.png",
-      "artSHA256": "6e274268a1244af7a2430f6927e05b7cb30ea113a73fd45878b65ac9a827aaaa",
+      "artSHA256": "2efca76661a74e3798255aaf57a0418e860e0f83d9754461d41aa575f411482a",
       "frenchRulesSHA256": "4484dd9ae08539edb2fcaf240883478fa139c3c19dc8f78ffc0691599a67f28d",
       "printedSpecSHA256": "dc463ea0dd133fdd41718703bc679d3b8fb447e25910c0686bf47d9ef1f3a303",
       "file": "onr_v1_176_the-shell-traders-fr-sans-titre.webp",
-      "sha256": "ba66c2fd271b62518e86ef8e76c6d4707dce3820b1a7b611dd95ad6207cea391",
-      "ruleFont": 32.5
+      "sha256": "58431768cc96e46092a47096b938529e970a3baa1c1198da6123e5dad716ca27",
+      "ruleFont": 35
     },
     {
       "cardDefinitionId": 389,
@@ -2888,11 +2888,11 @@
       "collectorNumber": "222",
       "title": "Boulet au pied",
       "art": "data/card-assets/localized/de/art/onr_v1_222_ball-and-chain.png",
-      "artSHA256": "c3e596364694de7c335545e88afe7a659ee1f310efbbfa777385b52bc8700312",
+      "artSHA256": "8640485f060d7b5a6f521d1a09c7728d484914537be442c89be0b4b68a53e64f",
       "frenchRulesSHA256": "a3b35dbc2b47c26ac122d503ccbcc82d647ae5c9b47da86863ee626e8d22eb53",
-      "printedSpecSHA256": "c1d1dcd53b7413fd6e07c447de54fb3d514a54269eff80c2c115b23b3c4b7391",
+      "printedSpecSHA256": "3459c84026bdb5f2130aa32d0a513b3190709c2b204bee202aeb08e520cf4192",
       "file": "onr_v1_222_ball-and-chain-fr-sans-titre.webp",
-      "sha256": "0d9d9c77375b2a9e639027735df366e88d85eaa6d470a66c3fee6642f0eae479",
+      "sha256": "9de7320a997d623722b6ca83652ef8520a84d62a80ed2115ca974649594b172e",
       "ruleFont": 36
     },
     {
@@ -3213,11 +3213,11 @@
       "collectorNumber": "247",
       "title": "Inquisition obsédante",
       "art": "data/card-assets/localized/de/art/onr_v1_247_haunting-inquisition.png",
-      "artSHA256": "d528f4d86c3a9a683dc982f583f07c6aede6952c44ff408faf76807af166e921",
+      "artSHA256": "1e97290f495f877b1648243f79f0a374bea1a8863e650ad5b8e639b423ffa78d",
       "frenchRulesSHA256": "20c73ec780f9f2f4e3d8ac6404a2681d0b8279c7e80f9ad55bf044a1656cc15d",
-      "printedSpecSHA256": "4b1ddbdf2d609b619003c29088315b66601e26ed6a2ab036735d095412538c9f",
+      "printedSpecSHA256": "25a6e6bfb61d179c731e9a11fbc1b25fcf2313911543d4f543616462c4dbfb6a",
       "file": "onr_v1_247_haunting-inquisition-fr-sans-titre.webp",
-      "sha256": "0c84538f59926031fe809960d5bfc27035eafcb45d0bbfee96acba82530851b6",
+      "sha256": "9d3fb23b4aa371179b151c24614682dbd25bf9794ae802b4b20bf756ca929425",
       "ruleFont": 36
     },
     {
@@ -3538,11 +3538,11 @@
       "collectorNumber": "272",
       "title": "Trop de portes",
       "art": "data/card-assets/localized/de/art/onr_v1_272_too-many-doors.png",
-      "artSHA256": "b283a6e20be8a323bd13b289c71d131604ff56ca441ae2735fa98ac799d4c5da",
+      "artSHA256": "7e22616362a6d77e8ced073180637842959e9079b1afdc8e8ed76eaf4e37d320",
       "frenchRulesSHA256": "70f8f39654895e62cfbd680918b2357676d1d0e3365cb09c15f04e685bfdda3a",
-      "printedSpecSHA256": "a32c17d8bf012aedbbd385fe276b93df990ff4e5a3c4c9d0f5f2dee3e7d7469a",
+      "printedSpecSHA256": "2feb15d4314fd2c65b2abf635b7bba0f3d46cbae60f686247b5dabab42b7474a",
       "file": "onr_v1_272_too-many-doors-fr-sans-titre.webp",
-      "sha256": "211ffb2e98391ce61f756f5e9916c71da1c187731592f9ddcc01d03498bbb52c",
+      "sha256": "f3fcf48130ec608fbc37efa47f29b5f2acd0d47584b85d574c2e0a2f15fe54d9",
       "ruleFont": 36
     },
     {

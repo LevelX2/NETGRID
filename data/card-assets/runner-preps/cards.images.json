@@ -1141,7 +1141,7 @@
       "printingId": "onr_v1_100_misc-for-sale",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "100",
-      "printedSpecSHA256": "92db0883f311f5c038984e6298b513ecbbe9d925b0b7277e5411de024904307d",
+      "printedSpecSHA256": "5de71527e55f273b4aa206ed2b74bbf6dbcfda736129d527fe1014f5c15119a6",
       "title": {
         "de": "Diverses zu verkaufen",
         "en": "misc.for-sale",
@@ -1149,11 +1149,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_100_misc-for-sale.png",
-        "sha256": "9fd4cebf490b21ebc9900a167ec519f010821c7820cc20ccedf9947cd2af7db5"
+        "sha256": "f49c812f2bf51cf9ecfbf88fbf95dd10beb4ed6fb631f2091974c6e4b723bcae"
       },
       "de": {
-        "file": "generated-runner-preps/onr_v1_100_misc-for-sale-de-d61e170868f00269.webp",
-        "sha256": "d61e170868f00269ba60ee30157c6dfa5a06770a44b56778fcebe1029900635f",
+        "file": "generated-runner-preps/onr_v1_100_misc-for-sale-de-1a8a2cb49cbf1854.webp",
+        "sha256": "1a8a2cb49cbf1854177979a4dd92f76e1feb533c6fc79d91bc71251a6e0fd569",
+        "byteSize": 614868,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1161,12 +1162,12 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        },
-        "byteSize": 589798
+        }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_100_misc-for-sale-en-5515e9814f8610f8.webp",
-        "sha256": "5515e9814f8610f86d722e9c0ff977f3c6072c8b408973d61dd00085d2060a2e",
+        "file": "generated-runner-preps/onr_v1_100_misc-for-sale-en-b5ac0437d43db8e5.webp",
+        "sha256": "b5ac0437d43db8e591ec83e77d0c53db09d491fc08466e2f1aa193715167b665",
+        "byteSize": 612144,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1174,13 +1175,12 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        },
-        "byteSize": 588114
+        }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_100_misc-for-sale-fr-011508068a45ca0f.webp",
-        "sha256": "011508068a45ca0f0f84020bbad8eb30979066be6f7417dd810f850a5d1431a2",
-        "byteSize": 578982
+        "file": "generated-runner-preps/onr_v1_100_misc-for-sale-fr-2bb3562f3695f0e3.webp",
+        "sha256": "2bb3562f3695f0e3b2ea4c489a8a7b49d29128d8c2827b54bc9124287438bad4",
+        "byteSize": 612230
       }
     },
     {
@@ -2418,11 +2418,12 @@
       },
       "artwork": {
         "file": "art/onr_proteus_109_frame-up.png",
-        "sha256": "40212ebfbab47b75c86f262eca749d04dd7e31a658526f8e309a9e3f9ed1e4eb"
+        "sha256": "0b27f12c9432e8eb09c1ead79e9e40db24e1dabf07a5a4cfa203513839c45860"
       },
       "de": {
-        "file": "generated-runner-preps/onr_proteus_109_frame-up-de-c4db1cc32e016601.webp",
-        "sha256": "c4db1cc32e016601e813649bd028b3ed2d6cfa65253eaec208225fd23357cb7f",
+        "file": "generated-runner-preps/onr_proteus_109_frame-up-de-fc87be8cd573f94d.webp",
+        "sha256": "fc87be8cd573f94d8e152f9d5e02bc2de9a62b9bd0b1542a23d80c7beb4aaa34",
+        "byteSize": 574610,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2430,12 +2431,12 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        },
-        "byteSize": 600988
+        }
       },
       "en": {
-        "file": "generated-runner-preps/onr_proteus_109_frame-up-en-10717cf637f2ae87.webp",
-        "sha256": "10717cf637f2ae87026fe68a7e955151259467e618160351eea673739781bdf7",
+        "file": "generated-runner-preps/onr_proteus_109_frame-up-en-908a5f9bcd194227.webp",
+        "sha256": "908a5f9bcd194227049d71ce874975fac2bda91b84170b6bd47db29c4a81dc2d",
+        "byteSize": 573724,
         "layout": {
           "ruleFont": 33.5,
           "titleFont": 57,
@@ -2443,13 +2444,12 @@
           "bottom": 900.0400000000002,
           "limit": 977,
           "lineCount": 6
-        },
-        "byteSize": 600058
+        }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_109_frame-up-fr-62218ae6670e8e72.webp",
-        "sha256": "62218ae6670e8e727e624bc4f1d2f47441d714051c1e51628067d9b6912c6125",
-        "byteSize": 591634
+        "file": "generated-runner-preps/onr_proteus_109_frame-up-fr-8a73ff193c15b934.webp",
+        "sha256": "8a73ff193c15b93468ca7704fec65121a711cf76e45f363df1547541a4c82ec6",
+        "byteSize": 571380
       }
     },
     {

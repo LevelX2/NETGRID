@@ -5391,11 +5391,12 @@
       },
       "artwork": {
         "file": "art/onr_proteus_098_vienna-22.png",
-        "sha256": "825f932d5cbb45def4dc944216607d744d4c79fc56fdf03a51d147ce033c7d1e"
+        "sha256": "25d81827b1da3c65400be8f9de1c69ae7ddb9cf59f43406e2c83bde3cba8a674"
       },
       "de": {
-        "file": "generated-runner-programs/onr_proteus_098_vienna-22-de-949e178babbd39a9.webp",
-        "sha256": "949e178babbd39a95c780bbee393ba93f0b925f2f348a09333134109bfbe2e30",
+        "file": "generated-runner-programs/onr_proteus_098_vienna-22-de-96442a08b13246ca.webp",
+        "sha256": "96442a08b13246cae615ae0fbfd15dec929d48ad0306ee3b5916851db642c65e",
+        "byteSize": 613988,
         "layout": {
           "ruleFont": 34,
           "titleFont": 57,
@@ -5403,12 +5404,12 @@
           "bottom": 867.4400000000002,
           "limit": 977,
           "lineCount": 5
-        },
-        "byteSize": 611880
+        }
       },
       "en": {
-        "file": "generated-runner-programs/onr_proteus_098_vienna-22-en-650425e2170dd9ad.webp",
-        "sha256": "650425e2170dd9ad06af0ebcab2d1b84fc46a34e97312138c6a0fa90df199ef0",
+        "file": "generated-runner-programs/onr_proteus_098_vienna-22-en-a1b978b450f3d526.webp",
+        "sha256": "a1b978b450f3d5264ad26ab02db69a71fa3062df77e0d8ec32cc36c1102bd113",
+        "byteSize": 613494,
         "layout": {
           "ruleFont": 34,
           "titleFont": 57,
@@ -5416,13 +5417,12 @@
           "bottom": 867.4400000000002,
           "limit": 977,
           "lineCount": 5
-        },
-        "byteSize": 611924
+        }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_098_vienna-22-fr-c9ca8c2fb7f23ce6.webp",
-        "sha256": "c9ca8c2fb7f23ce62d5904d95b4316eb3e3db20d23f5413682faa817826b609c",
-        "byteSize": 611978
+        "file": "generated-runner-programs/onr_proteus_098_vienna-22-fr-b8cb6b031cb51e2a.webp",
+        "sha256": "b8cb6b031cb51e2abbf3ae3b385880ac4df6ed6fd5e4cc44379aa64a275e05d8",
+        "byteSize": 608046
       }
     },
     {
