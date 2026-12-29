@@ -1,6 +1,6 @@
 # CODEX_STATUS
 
-Current state · 27 December 2026
+Current state · 29 December 2026
 
 NETGRID is a private web application for rules-driven play. It supports
 human and computer players, local and private network matches, a card catalogue,
@@ -94,6 +94,12 @@ Oldboy Bot remains the default. Maestro Bot H is experimental.
 The next decision is whether planning across the Runner's turn is the
 main constraint on play. The [review brief](../architecture/ai/projekt-meister.md#auftrag-für-den-neuen-chat)
 leaves that question open.
+
+### Meister Proper
+
+[Project Meister Proper](../architecture/engine/optimierungsplan.md) is the
+single reference for the Rules Engine review, findings and optimization plan.
+It is separate from the Corp bot project Meister.
 
 ### Chronik-Rework
 
