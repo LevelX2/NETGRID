@@ -5,7 +5,7 @@ import type {
   PublicChroniclePart,
   PublicEventPayload,
 } from "@netgrid/shared";
-import { CHRONICLE_START_SLOTS, readPublicChroniclePart, readChoiceBindings, isCardDefinitionId } from "@netgrid/shared";
+import { CHRONICLE_START_SLOTS, DISCARD_PRICE_HQ_SELECT, DISCARD_PRICE_HQ_VIEW, readPublicChroniclePart, readChoiceBindings, isCardDefinitionId } from "@netgrid/shared";
 import { publicCompletionDrawContext } from "./public-completion-draw-context";
 import { publicRunnerDrawInstallContext } from "./public-runner-draw-install-context";
 import { HOSTED_CREDIT_WITHDRAWAL } from "../../ability-engine/hosted-credit-withdrawal";
@@ -179,6 +179,78 @@ function publicBoundContinuationContext(
   return parts.length ? { ...result, chronicleParts: parts } : {};
 }
 
+/** Publish the receipt of the actual applied inspection, never its private selection. */
+function publicDiscardPriceHqContext(before: GameState, state: GameState, action: LegalAction): Pick<PublicEventPayload, "chronicleParts"> {
+  const report = action.discardPriceHqChronicle;
+  if (!report) {
+    if ((action.type === "trigger_ability" && action.payload?.runnerDiscardPriceInspection === true) ||
+        (action.type === "resolve_choice" &&
+          (before.pendingChoice?.source === DISCARD_PRICE_HQ_SELECT || before.pendingChoice?.source === DISCARD_PRICE_HQ_VIEW)))
+      throw Error("public_discard_price_hq_chronicle_missing");
+    return {};
+  }
+  const { cursor, sourceDefinitionId, phase } = report;
+  const payload = action.payload;
+  const price = payload?.discardPriceHqValue;
+  const count = payload?.discardPriceHqCount;
+  const paidDefinitionId = payload?.discardPriceHqPaidDefinitionId;
+  const opened = phase === "choose" || phase === "empty";
+  const previous = before.pendingChoice;
+  const next = state.pendingChoice;
+  const previousReceipt = previous?.discardPriceHqInspection;
+  const nextReceipt = next?.discardPriceHqInspection;
+  const isMatchingCursor = (stored: typeof cursor | undefined, step: number, version: number) =>
+    stored?.originStateVersion === cursor.originStateVersion && stored.startId === cursor.startId &&
+    stored.step === step && stored.lastReportedStateVersion === version;
+  const isMatchingChoice = (choice: typeof previous, source: string, side: "corp" | "runner") =>
+    choice?.source === source && choice.side === side && choice.sourceCardDefinitionId === sourceDefinitionId;
+  if (payload?.discardPriceHqSource !== sourceDefinitionId || payload.discardPriceHqStage !== phase ||
+      !isCardDefinitionId(paidDefinitionId) || typeof price !== "number" || !Number.isSafeInteger(price) || price < 0 ||
+      typeof count !== "number" || !Number.isSafeInteger(count) || count < 0 ||
+      cursor.startId !== CHRONICLE_START_SLOTS.discardPriceHq || cursor.lastReportedStateVersion !== state.stateVersion)
+    throw Error("public_discard_price_hq_chronicle_invalid");
+  if (opened) {
+    const paidId = payload.runnerDiscardPriceInspectionTarget;
+    if (action.type !== "trigger_ability" || action.side !== "runner" || cursor.step !== 0 ||
+        cursor.originStateVersion !== state.stateVersion || previous ||
+        before.cardInstances[action.source]?.definitionId !== sourceDefinitionId ||
+        typeof paidId !== "string" || before.cardInstances[paidId]?.definitionId !== paidDefinitionId ||
+        !before.runner.grip.includes(paidId) || !state.runner.heap.includes(paidId) ||
+        state.runner.grip.includes(paidId) ||
+        count !== Math.min(price, before.corp.hq.length) ||
+        payload.runnerDiscardPriceInspectionQuote !== price ||
+        (phase === "empty" ? count !== 0 || next !== undefined :
+          count <= 0 || !isMatchingChoice(next, DISCARD_PRICE_HQ_SELECT, "corp") ||
+          next?.sourceCardInstanceId !== action.source || nextReceipt?.discardedId !== paidId ||
+          nextReceipt.price !== price || nextReceipt.count !== count ||
+          !isMatchingCursor(nextReceipt.chronicle, 0, state.stateVersion)))
+      throw Error("public_discard_price_hq_opening_invalid");
+  } else {
+    const shown = phase === "shown";
+    if (action.type !== "resolve_choice" || count <= 0 ||
+        action.side !== (shown ? "corp" : "runner") ||
+        !isMatchingChoice(previous, shown ? DISCARD_PRICE_HQ_SELECT : DISCARD_PRICE_HQ_VIEW, shown ? "corp" : "runner") ||
+        !previousReceipt || previousReceipt.price !== price || previousReceipt.count !== count ||
+        before.cardInstances[previousReceipt.discardedId]?.definitionId !== paidDefinitionId ||
+        !before.runner.heap.includes(previousReceipt.discardedId) ||
+        cursor.step !== (shown ? 1 : 2) || !isMatchingCursor(previousReceipt.chronicle, cursor.step - 1, before.stateVersion) ||
+        (shown ? !isMatchingChoice(next, DISCARD_PRICE_HQ_VIEW, "runner") ||
+          next?.sourceCardInstanceId !== previous?.sourceCardInstanceId ||
+          nextReceipt?.originActionId !== previousReceipt.originActionId ||
+          nextReceipt.discardedId !== previousReceipt.discardedId || nextReceipt.price !== price || nextReceipt.count !== count ||
+          !isMatchingCursor(nextReceipt.chronicle, cursor.step, state.stateVersion) : next !== undefined))
+      throw Error("public_discard_price_hq_completion_invalid");
+  }
+  const part = readPublicChroniclePart({
+    originStateVersion: cursor.originStateVersion, startId: cursor.startId, step: cursor.step,
+    owner: "runner", sourceDefinitionId,
+    status: phase === "done" || phase === "empty" ? "completed" : "open",
+    receipt: { kind: "discardPriceHq", phase },
+  });
+  if (!part) throw Error("public_discard_price_hq_chronicle_invalid");
+  return { chronicleParts: [part] };
+}
+
 // One draw/install parent can report alongside the single pending choice.
 // Their source owners reserve distinct public start slots.
 export function publicChoiceContext(
@@ -193,7 +265,8 @@ export function publicChoiceContext(
   const replacement = publicRunnerDrawReplacementContext(before, state, action);
   const continuation = publicBoundContinuationContext(before, state, action);
   const roll = publicTurnStartTagRollContext(before, state, action);
-  const parts = [install, completion, gain, withdrawal, replacement, continuation, roll].flatMap(context => context.chronicleParts ?? []);
+  const inspection = publicDiscardPriceHqContext(before, state, action);
+  const parts = [install, completion, gain, withdrawal, replacement, continuation, roll, inspection].flatMap(context => context.chronicleParts ?? []);
   return {
     ...gain, ...withdrawal, ...replacement, ...continuation,
     ...roll,

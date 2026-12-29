@@ -368,10 +368,12 @@ export function ChroniclePanel({
     () => chronicleDeliveries(events, turnContextEvents),
     [events, turnContextEvents],
   );
+  const sequenceCards = useMemo(() => ({
+    ...catalogCardPresentationsFor(Object.values(cardDetailsById)), ...cardPresentationsById,
+  }), [cardDetailsById, cardPresentationsById]);
   const sequences = useMemo(
-    () =>
-      chronicleSequencePresentation(delivery.diagnostic ? [] : delivery.events, cardPresentationsById),
-    [delivery, cardPresentationsById],
+    () => chronicleSequencePresentation(delivery.diagnostic ? [] : delivery.events, sequenceCards, cardLanguage),
+    [delivery, sequenceCards, cardLanguage],
   );
   const entries = useMemo(() => {
     if (cardPresentationStatus !== "ready" || delivery.diagnostic) return [];
@@ -380,6 +382,7 @@ export function ChroniclePanel({
       delivery.context,
       translate,
       turns,
+      sequences.completedHqReviews,
     );
     const projectEvent = (event: PublicGameEvent) =>
       sequences.present(

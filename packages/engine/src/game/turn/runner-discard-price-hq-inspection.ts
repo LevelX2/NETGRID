@@ -3,6 +3,7 @@ import {
   engineCardByDefinitionId,
 } from "@netgrid/cards/engine";
 import {
+  CHRONICLE_START_SLOTS,
   DISCARD_PRICE_HQ_SELECT,
   DISCARD_PRICE_HQ_VIEW,
   type CardInstanceId,
@@ -15,6 +16,7 @@ import { definitionFor } from "../state/card-server-lookup";
 import { discardHandCard } from "../state/zone-mutation";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import type { buildLegalAction } from "./action-builders";
+import { createChronicleFlowCursor, reportChronicleFlowCursor } from "../../mechanics/chronicle-flow-cursor";
 
 function binding(state: GameState, id: CardInstanceId) {
   const c = state.cardInstances[id];
@@ -126,6 +128,12 @@ export function openDiscardPriceHqInspection(
     discardPriceHqCount: count,
     discardPriceHqStage: count ? "choose" : "empty",
   };
+  const chronicle = createChronicleFlowCursor(state, CHRONICLE_START_SLOTS.discardPriceHq);
+  legal.discardPriceHqChronicle = {
+    cursor: reportChronicleFlowCursor(state, chronicle),
+    sourceDefinitionId: bound.definition.id,
+    phase: count ? "choose" : "empty",
+  };
   if (!count) return;
   state.pendingChoice = {
     choiceId: `discard_price_hq_select.${state.stateVersion + 1}`,
@@ -146,6 +154,7 @@ export function openDiscardPriceHqInspection(
       label: definitionFor(state, id).title,
     })),
     discardPriceHqInspection: {
+      chronicle,
       originActionId: legal.actionId,
       turnSerial,
       discardedId: price.id,
@@ -185,6 +194,20 @@ export function resolveDiscardPriceHqInspection(
     throw Error("discard_price_hq_inspection_choice_unbound");
   const selected = selectedChoiceIds(player.selectedChoices);
   const first = window.source === DISCARD_PRICE_HQ_SELECT;
+  // These two mandatory choices are consecutive committed steps of the paid
+  // opening. Require its existing provenance before consuming either choice.
+  const cursor = receipt.chronicle;
+  if (!cursor) throw Error("discard_price_hq_chronicle_missing");
+  const expectedStep = first ? 0 : 1;
+  if (
+    cursor.startId !== CHRONICLE_START_SLOTS.discardPriceHq ||
+    !Number.isSafeInteger(cursor.originStateVersion) ||
+    cursor.originStateVersion <= 0 ||
+    cursor.step !== expectedStep ||
+    cursor.lastReportedStateVersion !== state.stateVersion ||
+    cursor.originStateVersion !== state.stateVersion - expectedStep
+  )
+    throw Error("discard_price_hq_chronicle_binding_invalid");
   if (first) {
     if (
       window.side !== "corp" ||
@@ -202,6 +225,7 @@ export function resolveDiscardPriceHqInspection(
     });
     state.pendingChoice = {
       ...window,
+      discardPriceHqInspection: { ...receipt, chronicle: cursor },
       source: DISCARD_PRICE_HQ_VIEW,
       side: "runner",
       presentationKey: "discard_price_hq_view",
@@ -232,6 +256,11 @@ export function resolveDiscardPriceHqInspection(
       throw Error("discard_price_hq_confirmation_invalid");
     delete state.pendingChoice;
   }
+  action.discardPriceHqChronicle = {
+    cursor: reportChronicleFlowCursor(state, cursor),
+    sourceDefinitionId: current.definition.id,
+    phase: first ? "shown" : "done",
+  };
   action.payload = {
     ...action.payload,
     hiddenZoneBarrier: true,

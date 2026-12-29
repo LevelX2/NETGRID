@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   projectChronicleSequences,
+  publicEventIdentity,
   readPublicChroniclePart,
   type PublicChroniclePart,
   type PublicGameEvent,
@@ -44,6 +45,21 @@ function event(
   };
 }
 
+/** Synthetic public facts; native paid/choice/privacy proof lives at the Engine entry. */
+function hqEvent(version: number, origin: number, phase: "choose" | "shown" | "done" | "empty", count = 2): PublicGameEvent {
+  const step = phase === "shown" ? 1 : phase === "done" ? 2 : 0;
+  const terminal = phase === "done" || phase === "empty";
+  const opening = phase === "choose" || phase === "empty";
+  const claim: PublicChroniclePart = { originStateVersion: origin, startId: 6, step,
+    status: terminal ? "completed" : "open", owner: "runner", sourceDefinitionId: 1266,
+    receipt: { kind: "discardPriceHq", phase } };
+  const base = event(version, claim);
+  return { ...base, turnSerial: 5, type: opening ? "trigger_ability" : "resolve_choice",
+    publicPayload: { ...base.publicPayload, actor: phase === "shown" ? "corp" : "runner",
+      hiddenZoneBarrier: true, discardPriceHqSource: 1266, discardPriceHqPaidDefinitionId: 1270,
+      discardPriceHqValue: 5, discardPriceHqCount: count, discardPriceHqStage: phase } };
+}
+
 describe("chronicle projection of accepted public event windows (synthetic)", () => {
   it("uses explicit binding for interleaved sequences of one source, without joining their facts", () => {
     const input = [
@@ -66,6 +82,14 @@ describe("chronicle projection of accepted public event windows (synthetic)", ()
     expect(plan.sequences[2]!.steps[0]!.part.status).toBe("declined");
     expect(plan.byEventId.has(13)).toBe(false);
     expect(input).toEqual(before);
+    const hq = projectChronicleSequences([
+      hqEvent(20, 20, "choose"), hqEvent(21, 21, "choose", 1),
+      hqEvent(22, 21, "shown", 1), hqEvent(23, 21, "done", 1),
+      hqEvent(24, 20, "shown"), hqEvent(25, 20, "done"), hqEvent(26, 26, "empty", 0),
+    ]);
+    expect(hq.diagnostics).toEqual([]);
+    expect(hq.sequences.map(g => g.steps.map(s => s.event.eventId))).toEqual([[21,25,26],[22,23,24],[27]]);
+
   });
 
   it("keeps effect ids across visibility gaps, two starts and a replacement on a later revision", () => {
@@ -83,6 +107,16 @@ describe("chronicle projection of accepted public event windows (synthetic)", ()
     expect(plan.history.compare(first, last)).toBe(-1);
     expect(plan.history.continuous(first, last, 5)).toBe(true);
     expect(plan.history.continuous(last, first, 5)).toBe(false);
+    const opening = hqEvent(30, 30, "choose");
+    const shown = { ...hqEvent(31, 30, "shown"), historyRevision: 1 };
+    const done = { ...hqEvent(32, 30, "done"), historyRevision: 2 };
+    const hq = projectChronicleSequences([opening, shown, done]);
+    expect(hq.diagnostics).toEqual([]);
+    expect(hq.sequences[0]?.condition).toBe("continuous");
+    expect(hq.history.continuous(publicEventIdentity(opening), publicEventIdentity(done), 5)).toBe(true);
+    expect(projectChronicleSequences([shown, done]).sequences[0]?.condition).toBe("incomplete");
+    expect(projectChronicleSequences([opening, done]).sequences[0]?.condition).toBe("fragment");
+
     expect(plan.history.eventAt({ ...last, historyRevision: 0 })).toBeUndefined();
     expect(plan.history.continuous(first, { ...last, historyRevision: 0 }, 5)).toBe(false);
     const gapped = { ...end, eventId: end.eventId + 1, stateVersionBefore: 11, stateVersionAfter: 12 };
@@ -115,6 +149,24 @@ describe("chronicle projection of accepted public event windows (synthetic)", ()
   });
 
   it("rejects competing claims on the same receipt and preserves an independent receipt", () => {
+    const hq = hqEvent(40,40,"choose");
+    const independent = part(40,0,"completed",1,0);
+    const conflict = { ...hq, publicPayload: { ...hq.publicPayload,
+      chronicleParts: [...hq.publicPayload.chronicleParts!, ...hq.publicPayload.chronicleParts!, independent] } };
+    const hqPlan = projectChronicleSequences([conflict]);
+    expect(hqPlan.diagnostics.some(d => d.code === "duplicate_receipt")).toBe(true);
+    expect(hqPlan.byEventId.get(hq.eventId)?.map(s => s.part.receipt.kind)).toEqual(["effect"]);
+    const changed = projectChronicleSequences([hq, hqEvent(41,40,"shown",1)]);
+    expect(changed.diagnostics.some(d => d.code === "binding_mismatch")).toBe(true);
+    for (const patch of [{ discardPriceHqSource: 1267 }, { discardPriceHqCount: 6 },
+      { discardPriceHqStage: "empty" }, { actor: "runner" }, { discardPriceHqPaidDefinitionId: 0 }]) {
+      const answer = hqEvent(41,40,"shown");
+      const malformed = { ...answer, publicPayload: { ...answer.publicPayload, ...patch } } as PublicGameEvent;
+      expect(projectChronicleSequences([hq, malformed]).diagnostics.some(d => d.code === "invalid_receipt")).toBe(true);
+    }
+    const wrongOrigin = hqEvent(41, 41, "shown");
+    expect(projectChronicleSequences([hq, wrongOrigin]).diagnostics.some(d => d.code === "binding_mismatch")).toBe(true);
+
     const input = event(
       10,
       part(10, 0, "open", 0, 2),

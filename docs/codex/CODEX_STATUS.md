@@ -149,15 +149,16 @@ behavior, decisions, roadmap, accepted state and remaining checks. The
 and [sequence contract](../architecture/localization/chronik-rework/Ablaufvertrag.md)
 remain the technical authorities.
 
-CHR-11c.2 / FINAL-v4 now uses the shared sequence projection for received
-roll continuity, including an accepted old prefix and a newer revision suffix.
-Its targeted local Engine, Shared and Web/cue checks passed; the project page
-and packet evidence define the accepted scope and integration state.
-The combined candidate preserves later main changes and the consolidated
-documentation. The overall goal remains paused; the separately authorized
-Dot delivery cycle continues. Full family coverage, browser checks, mode
-removal and final acceptance remain open. Runtime and transfer savings have
-not been demonstrated.
+CHR-11c.2 uses the shared sequence projection for received roll continuity.
+CHR-05b.1 / FINAL-v2 connects paid private HQ inspection to the same sequence
+owner. Its current provenance is mandatory; missing or inconsistent data
+rejects the continuation before changing state. Targeted native checks,
+including 20 controlled rejection cases, and 24 explicit strict type roots
+passed locally. Unchanged Shared and Web evidence remains bound separately.
+The project page and packet evidence define acceptance and integration.
+The overall goal remains paused; the separately authorized Dot delivery cycle
+continues. Full family coverage, browser checks, mode removal and final
+acceptance remain open. Runtime and transfer savings have not been demonstrated.
 
 ## Engine and players
 

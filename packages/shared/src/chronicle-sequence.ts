@@ -8,7 +8,7 @@ export type CompletionDrawProfile = keyof typeof COMPLETION_DRAW_PREFIXES;
 export type CompletionDrawPhase = "opened" | "result";
 
 /** Damage rewards may open before income suspends them for a second Choice. */
-export const CHRONICLE_START_SLOTS = { choice: 0, drawInstall: 1, firstDamage: 2, expose: 3, freeMaintenance: 4, turnStartTagRoll: 5 } as const;
+export const CHRONICLE_START_SLOTS = { choice: 0, drawInstall: 1, firstDamage: 2, expose: 3, freeMaintenance: 4, turnStartTagRoll: 5, discardPriceHq: 6 } as const;
 
 /** Private continuation provenance; its public part contains no report clock. */
 export type ChronicleFlowCursor = {
@@ -25,9 +25,11 @@ export type ChronicleSequenceStatus =
   | "aborted";
 
 export type ExposureReceiptPhase = "prevention" | "revealed" | "closed" | "prevented";
+export type DiscardPriceHqReceiptPhase = "choose" | "shown" | "done" | "empty";
 export type FreeMaintenanceReceiptPhase = "pending" | "offered" | "repaired" | "declined" | "unavailable";
 
 export type ChronicleReceipt =
+  | { kind: "discardPriceHq"; phase: DiscardPriceHqReceiptPhase }
   | { kind: "exposure"; phase: ExposureReceiptPhase; measurementIndex?: number }
   | { kind: "freeMaintenance"; phase: FreeMaintenanceReceiptPhase; effectIds: number[] }
   | { kind: "effect"; effectId: number }
@@ -79,6 +81,9 @@ function readReceipt(value: unknown): ChronicleReceipt | undefined {
       Array.isArray(value.effectIds) && value.effectIds.every(integer) &&
       new Set(value.effectIds).size === value.effectIds.length)
     return { kind, phase: value.phase, effectIds: value.effectIds };
+  if (kind === "discardPriceHq" && fields(value, ["kind", "phase"]) &&
+      (value.phase === "choose" || value.phase === "shown" || value.phase === "done" || value.phase === "empty"))
+    return { kind, phase: value.phase };
   if (kind === "turnStartTagRoll") {
     const { phase } = value;
     if (phase === "result" && fields(value, ["kind", "phase", "effectId"]) && integer(effectId))

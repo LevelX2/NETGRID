@@ -36,13 +36,13 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 
 | Gegenstand | Belegter Stand |
 | --- | --- |
-| Produktstand | CHR-11c.2 / FINAL-v4 auf der weiterhin gültigen Vorbasis `c29236255e0507285a6b1f549ab1c8de5afab0f1`; Paketprüfung siehe unten. Andere main-Änderungen werden getrennt erhalten und bewertet |
+| Produktstand | CHR-05b.1 / Nacharbeit 1 / FINAL-v2 auf fester Vorbasis `6902efb364aac3e68e763537170da11c57b14b9d`; gezielte Paketprüfung siehe unten. Andere main-Änderungen werden getrennt erhalten und bewertet |
 | Eigener Arbeitsbereich | `codex/chronik-rework` in `C:/Users/Lui/.codex/worktrees/chronik-rework/NETGRID`; main entwickelt sich durch andere Threads weiter |
 | Gesamtgoal | Pausiert; keine Gesamtabnahme oder automatische Reaktivierung |
 | Gesonderter Paketzyklus | Gesondert freigegebene Lieferprüfung alle 30 Minuten; operative Wiederaufnahme und Schedulerzustand führt das private Journal |
-| Zuletzt geprüftes Produktpaket | [CHR-11c.2 · Nacharbeit 3 · P2](https://chatgpt.com/space/page_d1f05d1a73348191b64c6618b0d58915); FINAL-v4 lokal gezielt geprüft. Der private Nachweis und dieselbe Auftragsseite binden Abnahme, Commit und Integration; Lieferung allein bedeutet keine Abnahme |
-| Nächstes Dot-Paket | [CHR-05b.1 · Private HQ-Durchsicht · P2](https://chatgpt.com/space/page_7c4ed23e62d481918aadf9338dfffcee) ist eingereiht; den Bearbeitungsstatus führt dieselbe Auftragsseite. Feste gesicherte Basis `6902efb364aac3e68e763537170da11c57b14b9d` / Baum `14470f3a5728cf6ee8ecfd3887762ea707699363`. Bestehende Quittungen und private Runner-Choice erhalten; separaten Nachbaralgorithmus durch gemeinsamen Ablaufowner ablösen. Umsetzung und lokale Abnahme stehen aus |
-| Produktumfang | Chronikmodell ohne Tests: 138 Dateien, 26.645 Zeilen auf der festen Paketbasis (+209 gegenüber CHR-09b.2). Nach Abgleich mit main `6e8015dfd5`: 26.757 Zeilen, davon +209 eigenes Paket und +112 fremde Änderungen gegenüber 26.436. Ursprünglich 25.677; keine Einsparung durch dieses Paket |
+| Zuletzt geprüftes Produktpaket | [CHR-05b.1 · Private HQ-Durchsicht · P2](https://chatgpt.com/space/page_7c4ed23e62d481918aadf9338dfffcee) verwendet den gemeinsamen Ablaufowner und verbindliche aktuelle Herkunft. FINAL-v2 lokal gezielt geprüft; dieselbe Auftragsseite und private Evidence binden Abnahme, Commit und Integration. FINAL-A ist kein abgenommener Paketstand |
+| Nächstes Dot-Paket | Nach eigenständiger Abnahme und Integration folgt genau eine weitere belegte kleine Migration aus der Roadmap. Den tatsächlichen Zuschnitt, Bearbeitungsstatus und die feste gesicherte Basis führt der jeweilige verlinkte Eintrag der [Auftragsliste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c); bereits abgenommene Familien werden nicht neu eingereiht |
+| Produktumfang | Chronikmodell ohne Tests: 138 Dateien, feste Paketbasis 26.757 → FINAL-v2 26.749 (−8). Mit den getrennt erhaltenen fremden Änderungen des Eingangsstands `96664234`: 26.752 (+3 fremde Zeilen). Ursprünglich 25.677; diese kleine Modellreduktion ist keine Gesamtreduktion. Produkt im gesamten Paket +265/−112, Tests +262/−20, Kataloge 0, gelieferte Dokumentation +45/−10 |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
 CHR-01 bis CHR-03 haben Bestand, Messbasis, strukturierte Zug-/Runzuordnung,
@@ -61,6 +61,43 @@ gemeinsame Liste für tatsächlichen Creditgewinn, Ziehen und kostenlose
 Wartung, offene Wahl sowie späteres Ziel oder Verzicht. Eine weitere
 Kombination bekannter Folgen ist ohne Kartenzweig nachgewiesen. Diese Fälle
 werden nicht erneut als offene Aufträge eingereiht.
+
+**CHR-05b.1 · Bezahlte private HQ-Durchsicht.** Die tatsächliche
+Klickzahlung und Grip-Ablage eröffnen die öffentliche Herkunft vor der ersten
+Korp-Auswahl. Quelle, bezahlte Definition, Druckpreis, Anzahl und Phase sind
+öffentlich; ausgewählte HQ-Karten sieht ausschließlich der Runner in seiner
+privaten Choice. Die drei Phasen verwenden den bestehenden Ablaufcursor und
+Shared-Sammler samt neutraler history-Auskunft. Die frühere
+Drei-Nachbarn-Prüfung ist abgelöst. Nur eine fachlich vollständige und
+kanonisch darstellbare Folge ersetzt ihre früheren Quittungen und übernimmt
+genau ihre eine Aktionsmarke. Unabhängige Folgen, Ausschnitte und Diagnosen
+bleiben erhalten.
+
+Aktuelle Herkunft ist verpflichtend: Fehlender oder widersprüchlicher
+Ursprung, Slot, Schritt oder Versionsbezug scheitert vor Choice-Verbrauch,
+Offenlegung oder Abschluss über den bestehenden strukturierten Fehlerweg.
+Die frühere Rückgabe, die beschädigte Herkunft still entfernte und für
+historische Restores tolerierte, ist nicht abgenommen. Nur der reine
+Präsentationscursor bleibt außerhalb des mechanischen Hashes; Mengen,
+Kosten und übriger Zustand bleiben darin.
+
+FINAL-v2 (88.462 Bytes, nativer Ergebnisbaum
+`efbc39eaad9f8d777063c008a54a1a65c0b070ba` auf der festen 6902-Basis)
+ist getrennt vom lokalen kombinierten Baum gebunden. Lokal bestanden 5 native
+Varianten mit 20 kontrollierten Ablehnungsunterfällen in beiden Choicephasen
+sowie 24 explizite strikte Typ-Roots/2.706 Programmdateien ohne Diagnose. Bei
+Ablehnung bleiben vollständige Choice, Zustand, Version, Journal und beide
+privaten Sichten erhalten; Hashgleichheit allein genügt nicht. Die
+RED-Ausführung gegen FINAL-A stammt aus der Dot-Rückgabe, die neue native
+GREEN-Prüfung wurde lokal ausgeführt.
+
+Die unveränderten 3 Shared- und 3 Webvarianten aus der lokalen ersten Prüfung
+bleiben über identische Quellen gebunden: DE/EN/FR, beide Spielersichten,
+Beobachter, simple/medium/full, native öffentliche Zwillinge, zwei echte
+Aktivierungen, JSON/Replay sowie kontrollierte Revisionen, Lücken und
+Konflikte. Eine synthetische unabhängige Creditfolge ist ausdrücklich als
+solche gekennzeichnet. Die Proben ersetzen kein Browser-Undo und keine
+weitere Familien- oder Gesamtabnahme. 05c und weitere Familien bleiben offen.
 
 Weitere abgenommene Bausteine umfassen gebundene Runzahlungen und
 Rückversetzungen, den gemeinsamen Primäreinstieg, Ziehinstallation mit

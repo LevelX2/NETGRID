@@ -1,5 +1,7 @@
 import {
   DEFAULT_TRACE_RULES_PROFILE,
+  DISCARD_PRICE_HQ_SELECT,
+  DISCARD_PRICE_HQ_VIEW,
   type CardDefinitionId,
   type GameState,
   type StateHash,
@@ -139,8 +141,19 @@ export function stripEventLogForHash(state: GameState): unknown {
         return { pendingFirstDamageRewards: { ...reward, tagReturn: { ...tagReturn, continuation: mechanics } } };
       })()
     : {};
+  const inspectionChoice = state.pendingChoice;
+  const inspection = inspectionChoice?.discardPriceHqInspection;
+  const inspectionProjection = inspectionChoice &&
+    (inspectionChoice.source === DISCARD_PRICE_HQ_SELECT || inspectionChoice.source === DISCARD_PRICE_HQ_VIEW) &&
+    inspection && Object.hasOwn(inspection, "chronicle")
+    ? (() => {
+        const { chronicle: _presentation, ...mechanics } = inspection;
+        return { pendingChoice: { ...inspectionChoice, discardPriceHqInspection: mechanics } };
+      })()
+    : {};
   return {
     ...stateWithoutTraceProfile,
+    ...inspectionProjection,
     ...rollProjection,
     ...parkedRollProjection,
     ...(normalizedProfile !== DEFAULT_TRACE_RULES_PROFILE

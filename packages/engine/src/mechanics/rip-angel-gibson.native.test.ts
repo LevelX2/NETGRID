@@ -3,7 +3,12 @@ import {
   buildMatchPlayerOffer,
 } from "../game/player-offer";
 import {
+  CHRONICLE_START_SLOTS,
   DISCARD_PRICE_HQ_SELECT,
+  type GameState,
+  type Side,
+  type ChronicleFlowCursor,
+  type DiscardPriceHqReceiptPhase,
   DISCARD_PRICE_HQ_VIEW,
 } from "@netgrid/shared";
 import { expect, it } from "vitest";
@@ -23,6 +28,56 @@ import {
   angelGibsonFixture,
   angelGibsonId,
 } from "../../../../tests/cards/discard-price-hq-inspection/fixture";
+
+function expectReceipt(state: GameState, originStateVersion: number, step: number, phase: DiscardPriceHqReceiptPhase) {
+  const expected = { originStateVersion, startId: CHRONICLE_START_SLOTS.discardPriceHq, step,
+    status: phase === "done" || phase === "empty" ? "completed" : "open",
+    owner: "runner", sourceDefinitionId: angelGibsonId, receipt: { kind: "discardPriceHq", phase } };
+  for (const side of ["corp", "runner"] as const) {
+    const parts = getPlayerView(state, side).publicEvents.at(-1)?.publicPayload.chronicleParts ?? [];
+    expect(parts.filter(part => part.receipt.kind === "discardPriceHq")).toEqual([expected]);
+  }
+}
+
+/** Controlled presentation corruption of a current, otherwise lawful native choice. */
+function expectRejectedCurrentProvenance(state: GameState, side: Side, picks: string[]) {
+  const offered = getLegalActions(state, side).find(a => a.type === "resolve_choice")!;
+  expect(offered).toBeDefined();
+  const alterations: [string, (cursor: ChronicleFlowCursor) => ChronicleFlowCursor | undefined][] = [
+    ["missing", () => undefined],
+    ["origin", cursor => ({ ...cursor, originStateVersion: cursor.originStateVersion - 1 })],
+    ["slot", cursor => ({ ...cursor, startId: cursor.startId + 1 })],
+    ["step", cursor => ({ ...cursor, step: 99 })],
+    ["version", cursor => ({ ...cursor, lastReportedStateVersion: state.stateVersion - 1 })],
+  ];
+  for (const [label, alter] of alterations) {
+    const damaged = structuredClone(state);
+    const receipt = damaged.pendingChoice!.discardPriceHqInspection!;
+    const cursor = alter(receipt.chronicle!);
+    // Runtime damaged-input test; the current producer must never create this.
+    if (cursor) receipt.chronicle = cursor;
+    else Reflect.deleteProperty(receipt, "chronicle");
+    const before = structuredClone(damaged);
+    expect(hashState(damaged)).toBe(hashState(state));
+    const beforeViews = (["corp", "runner"] as const).map(s => getPlayerView(damaged, s));
+    const result = applyAction(damaged, {
+      matchId: damaged.matchId, side, actionId: offered.actionId,
+      clientKnownStateVersion: damaged.stateVersion,
+      selectedChoices: { choiceId: damaged.pendingChoice!.choiceId, selectedOptionIds: picks },
+    });
+    expect.soft(result.ok, `${side}: ${label} provenance`).toBe(false);
+    expect.soft(result.ok ? undefined : result.error).toEqual({
+      code: "ERR_INVALID_TARGET",
+      message: label === "missing" ? "discard_price_hq_chronicle_missing" : "discard_price_hq_chronicle_binding_invalid",
+    });
+    expect.soft(result.state.pendingChoice, `${side}: ${label} choice retained`).toEqual(before.pendingChoice);
+    expect.soft(result.state.stateVersion).toBe(before.stateVersion);
+    expect.soft(result.state.eventLog).toEqual(before.eventLog);
+    expect.soft(result.state).toEqual(before);
+    expect.soft(damaged).toEqual(before);
+    expect.soft((["corp", "runner"] as const).map(s => getPlayerView(result.state, s))).toEqual(beforeViews);
+  }
+}
 
 it.each([0, 1, 2])(
   "binds the paid Grip target but lets the Corp choose what only the Runner sees (%i)",
@@ -51,6 +106,13 @@ it.each([0, 1, 2])(
     expect(played.runner.clicks).toBe(f.before.runner.clicks - 1);
     expect(played.runner.heap).toContain(priced.id);
     expect(played.runner.grip).not.toContain(priced.id);
+    const origin = played.stateVersion;
+    expectReceipt(played, origin, 0, index === 2 ? "empty" : "choose");
+    if (played.pendingChoice?.discardPriceHqInspection) {
+      const historical = structuredClone(played);
+      Reflect.deleteProperty(historical.pendingChoice!.discardPriceHqInspection!, "chronicle");
+      expect(hashState(historical)).toBe(hashState(played));
+    }
     let end = played;
     if (index === 2) {
       expect(played.pendingChoice).toBeUndefined();
@@ -106,6 +168,8 @@ it.each([0, 1, 2])(
       const submission = applyAction(played, numberBinding.action);
       if (!submission.ok) throw Error(submission.error.message);
       const disclosed = submission.state;
+      expectRejectedCurrentProvenance(played, "corp", picks);
+      expectReceipt(disclosed, origin, 1, "shown");
       const runner = getPlayerView(disclosed, "runner").pendingChoice!;
       expect(runner.source).toBe(DISCARD_PRICE_HQ_VIEW);
       expect(getPlayerView(disclosed, "corp").pendingChoice).toBeUndefined();
@@ -122,7 +186,11 @@ it.each([0, 1, 2])(
           for (const id of f.targetIds)
             expect(JSON.stringify(e)).not.toContain(id);
         }
-      end = applyChoices(disclosed, "runner", ["done"]);
+      const restored = JSON.parse(JSON.stringify(disclosed)) as GameState;
+      expect(hashState(restored)).toBe(hashState(disclosed));
+      expectRejectedCurrentProvenance(restored, "runner", ["done"]);
+      end = applyChoices(restored, "runner", ["done"]);
+      expectReceipt(end, origin, 2, "done");
       expect(end.pendingChoice).toBeUndefined();
     }
     expect(end.corp.hq).toEqual(f.before.corp.hq);
@@ -135,18 +203,32 @@ it.each([0, 1, 2])(
 );
 
 it("caps disclosure at remaining HQ size and bounces the installed source for exactly six without trashing it", () => {
+  for (const targetCards of [[493], [493, 432]]) {
   const f = angelGibsonFixture({
     seed: "angel-cap-and-bounce",
-    targetCards: [493],
+    targetCards,
   });
   let s = apply(
     f.before,
     "runner",
     (a) => a.payload?.runnerDiscardPriceInspectionTarget === f.hand[0]!.id,
   );
-  expect(s.pendingChoice?.minSelections).toBe(1);
-  s = applyChoices(s, "corp", [s.pendingChoice!.options[0]!.id]);
+  const origin = s.stateVersion;
+  expectReceipt(s, origin, 0, "choose");
+  expect(s.pendingChoice?.minSelections).toBe(targetCards.length);
+  s = applyChoices(s, "corp", s.pendingChoice!.options.map(option => option.id));
+  expectReceipt(s, origin, 1, "shown");
   s = applyChoices(s, "runner", ["done"]);
+  expectReceipt(s, origin, 2, "done");
+  s = apply(s, "runner", a => a.payload?.runnerDiscardPriceInspectionTarget === f.hand[1]!.id);
+  const secondOrigin = s.stateVersion;
+  expect(secondOrigin).toBeGreaterThan(origin);
+  expectReceipt(s, secondOrigin, 0, "choose");
+  s = applyChoices(s, "corp", s.pendingChoice!.options.map(option => option.id));
+  expectReceipt(s, secondOrigin, 1, "shown");
+  s = applyChoices(s, "runner", ["done"]);
+  expectReceipt(s, secondOrigin, 2, "done");
+  expect(replayEvents(f.before, s.eventLog.slice(f.before.eventLog.length)).actualFinalStateHash).toBe(hashState(s));
   s.runner.maxHandSize = 10;
   const corp = toCorpTurnFromRunnerMain(s);
   corp.corp.credits = 5;
@@ -170,6 +252,7 @@ it("caps disclosure at remaining HQ size and bounces the installed source for ex
     replayEvents(corp, bounced.eventLog.slice(corp.eventLog.length))
       .actualFinalStateHash,
   ).toBe(hashState(bounced));
+  }
 });
 
 it("counts the installed Angel Gibson as a Cop for the existing Hit on HQ", () => {
@@ -215,6 +298,7 @@ it("still spends the click and five-cost card when HQ is empty", () => {
   noClick.runner.clicks = 0;
   expect(getLegalActions(noClick, "runner").some(offer)).toBe(false);
   const next = apply(f.before, "runner", offer);
+  expectReceipt(next, next.stateVersion, 0, "empty");
   expect(next.pendingChoice).toBeUndefined();
   expect(next.runner.clicks).toBe(f.before.runner.clicks - 1);
   expect(next.runner.heap).toContain(f.hand[0]!.id);

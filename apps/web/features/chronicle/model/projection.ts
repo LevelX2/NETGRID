@@ -1,6 +1,8 @@
 import { readRunRewind } from "./chronicle-run-rewind";
 import {
   chronicleTurnContextByEventId,
+  projectChronicleSequences,
+  type ChronicleSequence,
   type MatchEventId,
   type PublicGameEvent,
   isCardDefinitionId,
@@ -122,7 +124,7 @@ export function shouldSuppressChronicleEventItem(
   const actionType = stringValue(payload.actionType) ?? event.type;
   if (readRunRewind(event) !== undefined) return false;
   if (isCardDefinitionId(payload.discardPriceHqSource))
-    return suppressed.has(event.eventId);
+    return suppressed.has(event.eventId) && hasProjectedOutcome !== true;
   if (payload.hiddenResourcePostMeatDamageDecision === "apply") return false;
   // HQ identities stay actor-only, but these dedicated Engine receipts contain
   // only public counts and the printed event source.
@@ -439,6 +441,7 @@ export function chronicleEventProjectionPlan(
   events: PublicGameEvent[],
   translate?: ChronicleTranslate,
   turns = windowTurns(events),
+  completedHqReviews?: readonly ChronicleSequence[],
 ): ChronicleEventProjectionPlan {
   const actionUseByEventId = chronicleActionUseByEventId(
     events,
@@ -450,19 +453,23 @@ export function chronicleEventProjectionPlan(
     chronicleChoiceProgressProjection(events);
   const suppressedEventIds = new Set<MatchEventId>();
 
+  if (!completedHqReviews) {
+    const accepted = projectChronicleSequences(events);
+    completedHqReviews = accepted.sequences.filter(sequence => isCompletedDiscardPriceHqReview(sequence, accepted.history));
+  }
+  for (const review of completedHqReviews) {
+    const [opening, shown, done] = review.steps;
+    if (!opening || !shown || !done) continue;
+    suppressedEventIds.add(opening.event.eventId);
+    suppressedEventIds.add(shown.event.eventId);
+    const actionUse = actionUseByEventId[opening.event.eventId];
+    if (actionUse) {
+      delete actionUseByEventId[opening.event.eventId];
+      actionUseByEventId[done.event.eventId] = actionUse;
+    }
+  }
   for (const [index, event] of events.entries()) {
     const previous = events[index - 1];
-    const reviewOpening = events[index - 2];
-    if (
-      reviewOpening &&
-      previous &&
-      isCompletedDiscardPriceHqReview(reviewOpening, previous, event)
-    ) {
-      suppressedEventIds.add(reviewOpening.eventId);
-      suppressedEventIds.add(previous.eventId);
-      const actionUse = actionUseByEventId[reviewOpening.eventId];
-      if (actionUse) actionUseByEventId[event.eventId] = actionUse;
-    }
     if (
       previous &&
       (supersededByEventId[previous.eventId] === event.eventId ||
