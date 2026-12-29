@@ -1361,6 +1361,9 @@ export function scoreProjectForCandidate(
             }
           : {}),
         deadlinePressure,
+        ...(development && exposedAgendaProgressRoute && !scorelineDeadlinePressure
+          ? { exposureOnlyAdvance: true as const }
+          : {}),
         ...(preventsTerminalSteal ? { preventsTerminalSteal: true } : {}),
         ...(lastViableDeckoutMatchpointWindow
           ? { lastDrawScoreSurvival: true }

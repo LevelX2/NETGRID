@@ -150,6 +150,8 @@ export type CorpScoreProjectSignal = {
   phase: CorpScorePhase;
   sameTurnCloseout: boolean;
   deadlinePressure?: boolean;
+  /** Advance pressure originates only in exposure, with no independent deadline. */
+  exposureOnlyAdvance?: true;
   protectionNeed?: CorpFundedRemoteAccessRiskNeed;
   agendaWindowComparison?: CorpAgendaWindowComparison;
   /** Current, native-quoted custody; never a promise of a funded score. */

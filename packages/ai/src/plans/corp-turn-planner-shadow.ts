@@ -26,6 +26,7 @@ import { compareCorpScoreFollowUp } from "./corp-project-sequence";
 import {
   compareCorpScoreSupport,
   compareFreeScoreOrders,
+  competingAdvances,
   selectedIceDestinationLine,
 } from "./corp-score-support-comparison";
 import { observeDefenseBand, observeStrategySearch } from "./corp-strategy-probe";
@@ -1253,6 +1254,16 @@ export function prepareCorpTurnPlanner(params: {
               free,
               (fortsOnly) => (additional ??= alternatives(fortsOnly)),
               reuseStarts,
+              !scoreSupport && !scoreOrder
+                ? () =>
+                    competingAdvances(
+                      input,
+                      base,
+                      offers,
+                      domain.scoreProjects,
+                      entryFrame,
+                    )
+                : undefined,
             )
           : undefined;
       const strategicChange =

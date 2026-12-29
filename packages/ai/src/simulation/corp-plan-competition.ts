@@ -596,7 +596,13 @@ export function preparePlanCompetition(
         central,
         transfer,
         independentActions,
-      }: { central: boolean; transfer: boolean; independentActions?: boolean },
+        parallelAdvances,
+      }: {
+        central: boolean;
+        transfer: boolean;
+        independentActions?: boolean;
+        parallelAdvances?: boolean;
+      },
     ) {
       const v = s.input.playerView;
       if (
@@ -714,10 +720,12 @@ export function preparePlanCompetition(
       const reviewEarlier =
         (earlierAgenda || (independentActions && contestedInstall)) &&
         v.own.clicks > 1;
-      const installs = placements || reviewEarlier
+      if (parallelAdvances && (!windows || !scoreHorizon || !independentActions))
+        return { receipt: { basis: "turn", hidden, ...open("unknown_protection") } };
+      const installs = placements || reviewEarlier || parallelAdvances
         ? new Map<number, string>()
         : undefined;
-      const additional = new Map<object, {
+      const targetClocks = new Map<object, {
         agenda: string;
         schedule?: import("./corp-score-schedule").ScoreSchedule;
       }>();
@@ -726,6 +734,18 @@ export function preparePlanCompetition(
           const sibling = extra[k - first.length];
           const index = slots[sibling ? sibling.option : k]!;
           const entry = entries[index]!;
+          if (parallelAdvances) {
+            const recipient = entry.recipient;
+            const end = offer.outlook!.after;
+            const window = windows!.get(end);
+            if (!recipient || !window?.complete ||
+                !installedAgendas(window.projectedView.servers).some(
+                  (p) => p.id === recipient.agenda && p.site === recipient.site,
+                ))
+              return { receipt: { basis: "turn", hidden, ...open("unbound_advance") } };
+            targetClocks.set(end, { agenda: recipient.agenda });
+            continue;
+          }
           if (placements) {
             const placement = placements.get(index);
             if (!placement) continue;
@@ -738,7 +758,7 @@ export function preparePlanCompetition(
             if (!kind || (kind === "sole" && outlook.before.agendas !== 0))
               return { receipt: { basis: "agenda", hidden, ...open("agenda_site") } };
             if (kind === "additional")
-              additional.set(outlook.after, { agenda: placement.agenda });
+              targetClocks.set(outlook.after, { agenda: placement.agenda });
             const fort = assessDrawWindow(placement, endpoint, 0, undefined, true);
             if (fort.status !== "reached" || fort.defense.status !== "known" ||
                 fort.scoring.status !== "known" || fort.linear.status !== "known")
@@ -760,7 +780,7 @@ export function preparePlanCompetition(
               !(independentActions && scoreHorizon)))
             return { receipt: { basis: "turn", hidden, ...open("unbound_early_agenda") } };
           if (placement === "additional")
-            additional.set(offer.outlook!.after, { agenda });
+            targetClocks.set(offer.outlook!.after, { agenda });
           installs.set(index, agenda);
         }
       }
@@ -804,7 +824,7 @@ export function preparePlanCompetition(
         holding?.values,
         scoreHorizon && windows
           ? (key, rez) => {
-              const target = additional.get(key);
+              const target = targetClocks.get(key);
               return forecastScoreWindows(s.input, windows.get(key), rez, undefined,
                 target && ((id, plan) => {
                   if (target.agenda === id) target.schedule = plan;
@@ -822,9 +842,10 @@ export function preparePlanCompetition(
             ...open(priced.reason),
           },
         };
-      for (const target of additional.values()) {
+      for (const target of targetClocks.values()) {
         if (!target.schedule)
-          return { receipt: { basis: "turn", hidden, ...open("unbound_early_agenda") } };
+          return { receipt: { basis: "turn", hidden,
+            ...open(parallelAdvances ? "unbound_advance" : "unbound_early_agenda") } };
       }
       const forts =
         earlyFort && windows
@@ -863,10 +884,10 @@ export function preparePlanCompetition(
         const site = options[index]!.site;
         const end = options[index]!.outlook!.after;
         const agenda = installs?.get(index);
-        const added = additional.get(end);
-        const exact = added ? added.schedule : agenda ? schedule : undefined;
+        const target = targetClocks.get(end);
+        const exact = target ? target.schedule : agenda ? schedule : undefined;
         // The schedule object comes from this exact Runner window. A
-        // different project's higher score never certifies this install.
+        // different project's higher score cannot certify this project.
         const counted = !hold?.counted && exact === schedule;
         const secured = !!exact && exact.kind !== "none" && accessBound(exact) === 0;
         const clocks = agenda ? holding?.byAgenda.get(agenda) : undefined;
@@ -937,12 +958,13 @@ export function preparePlanCompetition(
           ...(development ? { development } : {}),
           ...(schedule ? { schedule } : {}),
           ...(hold ? { hold } : {}),
+          ...(parallelAdvances && exact ? { advanceProject: { schedule: exact, counted } } : {}),
           ...(agenda
             ? {
                 protected: secured,
                 // A more valuable card still in HQ cannot justify exposing
                 // the installed card to gain time.
-                ...(added && exact ? { additionalProject: { schedule: exact, counted } } : {}),
+                ...(target && exact ? { additionalProject: { schedule: exact, counted } } : {}),
                 ...(exact && counted && !(placements && secured)
                   ? {
                       contested: {
@@ -983,6 +1005,15 @@ export function preparePlanCompetition(
               )?.source,
             independentActions,
           );
+      // Only a protected conversion of the actual alternative next turn
+      // can replace exposure pressure. An unrelated higher price cannot.
+      if (parallelAdvances && ranked.reason === "change") {
+        const leader = rows.find((row) => row.index === ranked.leaders[0]);
+        const project = leader?.advanceProject;
+        if (!leader || leader.attack.terminal || !project?.counted ||
+            project.schedule.kind !== "next" || accessBound(project.schedule) !== 0)
+          ranked.reason = "unconfirmed_advance";
+      }
       if (
         pricedReference &&
         plannedHqDraw &&

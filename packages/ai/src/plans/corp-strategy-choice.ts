@@ -272,6 +272,7 @@ export function compareCorpStrategies(
     scoreVariant?: true;
   }[],
   reuseStarts?: (hqHead: string) => readonly TurnRemainderSearchLine[],
+  advanceStarts?: () => readonly TurnRemainderSearchLine[],
 ) {
   const { input } = s;
   if (
@@ -343,12 +344,22 @@ export function compareCorpStrategies(
     isMaterialCentralInstall(main) &&
     !allocation.canonicalNearTieCandidateServerIds.length &&
     allocation.evidence.rd.threat === "material";
+  const advances =
+    !locked &&
+    request.independentActions &&
+    request.compete &&
+    first.priorityClass === "P3" &&
+    main.investment === "advance_card" &&
+    advanceStarts
+      ? advanceStarts()
+      : [];
   const restriction = unavailable
     ? "outside_midgame"
     : locked
       ? "retained"
       : !central &&
           !transfer &&
+          !advances.length &&
           !["P4", "P5", "P6"].includes(first.priorityClass)
         ? "priority"
         : main.role === "completion"
@@ -420,6 +431,7 @@ export function compareCorpStrategies(
   );
   const additionalLines =
     portfolio &&
+    !advances.length &&
     (!restriction || protectedCentral) &&
     !referenceHead.ownsCurrentTurnScoreBudget &&
     referenceHead.scoreWindow !== "same_turn_closeout" &&
@@ -435,6 +447,7 @@ export function compareCorpStrategies(
     ...search.lines,
     ...(search.strategicStarts ?? []),
     ...reopened,
+    ...advances,
     ...additionalLines.map((b) => b.line),
   ];
   const selectedLines = new Map<typeof reference, TurnRemainderSearchLine>();
@@ -545,19 +558,21 @@ export function compareCorpStrategies(
           (line !== first && !split && sameReferenceCommand))
           ? "outside_midgame"
           : (
-                transfer || central
-                  ? !candidateTransfer &&
-                    (!central ||
-                      line.priorityClass !== "P3" ||
-                      h.priorityClass !== "P3" ||
-                      !isMaterialCentralInstall(item.option))
-                  : mid
-                    ? ![line.priorityClass, h.priorityClass].every((p) =>
-                        ["P4", "P5", "P6"].includes(p),
-                      )
-                    : !searchOrIncome &&
-                      (line.priorityClass !== first.priorityClass ||
-                        h.priorityClass !== first.priorityClass)
+                advances.length
+                  ? line !== first && !advances.includes(line)
+                  : transfer || central
+                    ? !candidateTransfer &&
+                      (!central ||
+                        line.priorityClass !== "P3" ||
+                        h.priorityClass !== "P3" ||
+                        !isMaterialCentralInstall(item.option))
+                    : mid
+                      ? ![line.priorityClass, h.priorityClass].every((p) =>
+                          ["P4", "P5", "P6"].includes(p),
+                        )
+                      : !searchOrIncome &&
+                        (line.priorityClass !== first.priorityClass ||
+                          h.priorityClass !== first.priorityClass)
               )
             ? "other_priority"
             : !candidateTransfer && !samePlanObligations(first, line, task)
@@ -856,6 +871,7 @@ export function compareCorpStrategies(
             central: !!central,
             transfer: !!transfer,
             independentActions: request.independentActions === true,
+            parallelAdvances: advances.length > 0,
           },
         )
       : undefined;
@@ -982,6 +998,9 @@ export function compareCorpStrategies(
         fromFront: original.has(x.binding.line),
         ...(reopened.includes(selectedLines.get(x)!)
           ? { reopenedForReuse: true as const }
+          : {}),
+        ...(advances.includes(selectedLines.get(x)!)
+          ? { reopenedForAdvance: true as const }
           : {}),
         ...variantBinding(x),
       })),

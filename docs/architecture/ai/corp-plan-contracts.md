@@ -495,6 +495,8 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl.
    konkurrieren ausführbare Anfänge in P4 bis P6 mit gleichen geforderten,
    erfüllten und zurückgestellten Pflichten. Innerhalb von P3 gibt es
    den [Vergleich der Zentralen](#verteidigung-der-zentralen-und-früher-fortbau).
+   Der Vergleich zwischen [zwei installierten Agenden](#entwicklung-zweier-installierter-agenden)
+   ist auf dieselbe nächste Wertungsfrist begrenzt.
    Für den Tausch einer P3-Zentrale
    gegen das neue Fort gilt allein die [enge ICE-Ausnahme](#ice-ziel-bei-zwei-verbleibenden-klicks).
 2. Der [Portfoliovergleich](../../../packages/ai/src/plans/corp-strategy-choice.ts)
@@ -627,6 +629,30 @@ andere Karte im HQ kann keine riskante Beschleunigung der eingebauten
 Karte rechtfertigen. Die fehlende Finanzierung einer einzelnen Agenda
 lässt die Vergleichswerte der anderen Agenden bestehen. Unbekannter
 Schutz und eine unklare Zuordnung bleiben offene Befunde.
+
+#### Entwicklung zweier installierter Agenden
+
+Sind beide Wertungen erst im nächsten Corp-Zug möglich, kann der
+[Wertungsplan](../../../packages/ai/src/plans/corp-score-support-comparison.ts)
+zwei eigene Entwicklungen zur selben Frist anbieten. Bei Maestro H darf
+eine geschützte Agenda mit P4 erneut antreten, wenn eine gefährdete
+Agenda allein wegen des offenen Zugriffs P3 erhält. Die Entwicklung der
+gefährdeten Agenda muss der einzige dringende Vorschlag sein. Der
+zusätzliche Vorschlag darf ausschließlich von ihm abhängen. Er behält
+seine Priorität, Planinstanz, Karte, Aktionsbindung und Schutzrechnung.
+Die Vorentscheidung von Oldboy bleibt erhalten.
+
+Beide Wege brauchen eine vollständige Reserve für die Wertung und
+genügend reguläre Klicks bis zur nächsten Wertung. Eine laufende Bindung,
+eine eigene Frist, weitere dringende Aufträge oder eine entscheidende
+Agenda schließen diese Gegenüberstellung aus. Für jeden erreichten
+Zugabschluss ermittelt die Vorschau den Zeitplan der tatsächlich
+entwickelten Karte. In der privaten Diagnose zeigt `advanceProject`,
+ob genau diese Karte den Fortschrittswert liefert. Nur dann und mit
+geschützter Wertung im nächsten Zug darf der zweite Vorschlag bei
+eindeutigem Vorsprung gewinnen. Die gemeinsame Punktexposition darf
+dabei nicht steigen. Ein möglicher sofortiger Sieg des Runners sperrt
+den Wechsel. Der nächste Klick braucht eine neue Entscheidung.
 
 #### Entwickeln vor dem nächsten Runnerzug
 

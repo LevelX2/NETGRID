@@ -2917,6 +2917,228 @@ it.each([
   },
 );
 
+function firstFortWithSecondSite(
+  cash: number,
+  ice: number,
+  exposed = 424,
+  other = 405,
+) {
+  const opening = meisterEMidgame({
+    cards: [exposed, other, 493, 567, 442],
+    cash,
+  });
+  RealEngineFixtureBuilder.forState(opening).withCorpIceOnServer("r2", ice);
+  expect(validateGameState(opening).ok).toBe(true);
+  const held = (card: number) =>
+    opening.corp.hq.find(
+      (source) => opening.cardInstances[source]!.definitionId === card,
+    )!;
+  let state = opening;
+  for (const [card, site] of [
+    [442, "rd"],
+    [exposed, "r1"],
+  ] as const) {
+    state = play(
+      state,
+      getLegalActions(state, "corp").find(
+        (a) =>
+          a.type === "install_card" &&
+          a.source === held(card) &&
+          a.payload?.serverId === site,
+      )!,
+    );
+  }
+  return { opening, held, start: state };
+}
+
+function stealFirstRemote(state: GameState) {
+  for (const type of [
+    "start_run",
+    "rez_ice",
+    "break_subroutine",
+    "continue_run",
+    "continue_run",
+    "access_card",
+    "steal_agenda",
+  ]) {
+    const action = getLegalActions(
+      state,
+      type === "rez_ice" ? "corp" : "runner",
+    ).find(
+      (a) =>
+        a.type === type &&
+        (type !== "start_run" || a.payload?.serverId === "r1"),
+    )!;
+    state = play(state, action);
+  }
+  return state;
+}
+
+function passRunnerAndDraw(state: GameState) {
+  for (const [side, type] of [
+    ["runner", "end_turn"],
+    ["corp", "mandatory_draw"],
+  ] as const)
+    state = play(
+      state,
+      getLegalActions(state, side).find((a) => a.type === type)!,
+    );
+  return state;
+}
+
+it.each([
+  { exposed: 424, other: 405, reverse: false, steal: false },
+  { exposed: 405, other: 424, reverse: true, steal: false },
+  { exposed: 424, other: 405, reverse: true, steal: true },
+])(
+  "M compares two real advances after a free protected second install %j",
+  ({ exposed, other, reverse, steal }) => {
+    const { opening, held, start } = firstFortWithSecondSite(
+      18,
+      451,
+      exposed,
+      other,
+    );
+    releaseAiMatchRuntime(opening.matchId);
+    try {
+      let state = start;
+      const free = () => {
+        const result = diagnose(state, "Maestro", corp, true, true, reverse);
+        state = result.state;
+        return result.summary;
+      };
+      free();
+      expect(state.corp.servers.find((s) => s.id === "r2")!.root).toContain(
+        held(other),
+      );
+      free();
+      state = passRunnerAndDraw(state);
+      // A real additional defense offer still blocks the comparison.
+      const seek = free();
+      expect(seek.probe.search!.strategicChoice!.block).toBe("priority");
+      expect(seek.legal.find((a) => a.id === seek.choice)?.type).toBe(
+        "draw_card",
+      );
+      const result = free();
+      const c = result.probe.search!.strategicChoice!;
+      const receipt = validateCompetitionPriceReceipt(c);
+      expect(receipt.reason).toBe("change");
+      expect(c.bindings).toHaveLength(2);
+      expect(c.bindings[c.reference]).toMatchObject({
+        site: "r1",
+        priority: "P3",
+      });
+      expect(c.bindings[c.selected]).toMatchObject({
+        site: "r2",
+        priority: "P4",
+        reopenedForAdvance: true,
+        action: result.choice,
+        root: result.plan,
+        plan: result.plan,
+      });
+      expect(result.owner).toBe("corp.score_agenda");
+      for (const row of receipt.rows!) {
+        const chosen = row.index === c.selected;
+        const agenda = chosen ? other : exposed;
+        const id = c.bindings[row.index]!.action;
+        expect(result.legal.find((a) => a.id === id)).toMatchObject({
+          type: "advance_card",
+          source: held(agenda),
+        });
+        expect(row.advanceProject).toMatchObject({
+          counted: true,
+          schedule: {
+            kind: "next",
+            advance: 3,
+            access: chosen ? 0 : 1,
+            points: agenda === 424 ? 3 : 2,
+            free: 4,
+            jointRez: 11,
+          },
+        });
+        expect(c.options[row.index]!.outlook!.steps.map((s) => s.type)).toEqual(
+          ["advance_card", "advance_card"],
+        );
+      }
+      expect(receipt.rows![c.selected]!.attack).toEqual(
+        receipt.rows![c.reference]!.attack,
+      );
+      expect(state.cardInstances[held(other)]!.advancementCounters).toBe(1);
+      free();
+      expect(state.cardInstances[held(other)]!.advancementCounters).toBe(2);
+      expect(state.cardInstances[held(exposed)]!.advancementCounters).toBe(0);
+      free();
+      if (steal) {
+        state = stealFirstRemote(state);
+        expect(state.runner.scoreArea).toContain(held(exposed));
+      }
+      state = passRunnerAndDraw(state);
+      for (let i = 0; i < 4; i++) {
+        const current = free();
+        expect(current.probe.search!.strategicChoice!.block).toBe("priority");
+        expect(
+          current.legal.find((a) => a.id === current.choice),
+        ).toMatchObject({
+          type: i < 3 ? "advance_card" : "score_agenda",
+          source: held(other),
+        });
+      }
+      expect(state.corp.scoreArea).toContain(held(other));
+      verifyReplay(opening, state);
+    } finally {
+      releaseAiMatchRuntime(opening.matchId);
+    }
+  },
+);
+
+it.each([
+  { cash: 17, ice: 451, compare: true },
+  { cash: 16, ice: 451, compare: false },
+  { cash: 18, ice: 449, compare: false },
+])(
+  "M requires the full reserve and real cover to replace exposure pressure %j",
+  ({ cash, ice, compare }) => {
+    const { opening, held, start } = firstFortWithSecondSite(cash, ice);
+    // Force the placement here, including when L would have refused it.
+    let state = play(
+      start,
+      getLegalActions(start, "corp").find(
+        (a) =>
+          a.type === "install_card" &&
+          a.source === held(405) &&
+          a.payload?.serverId === "r2",
+      )!,
+    );
+    releaseAiMatchRuntime(opening.matchId);
+    try {
+      state = passRunnerAndDraw(
+        diagnose(state, "Maestro", corp, true, true).state,
+      );
+      const first = diagnose(state, "Maestro", corp, true, true);
+      const second = diagnose(first.state, "Maestro", corp, true, true);
+      expect(
+        second.summary.legal.filter((a) => a.type === "advance_card"),
+      ).toHaveLength(2);
+      const c = second.summary.probe.search!.strategicChoice!;
+      if (compare) {
+        expect(validateCompetitionPriceReceipt(c).reason).toBe("change");
+        expect(
+          c.competition!.rows!.find((r) => r.index === c.selected)!
+            .advanceProject!.schedule,
+        ).toMatchObject({ free: 3, advance: 3, kind: "next", access: 0 });
+      } else {
+        expect(c.block).toBe("priority");
+        expect(c.competition).toBeUndefined();
+        expect(c.bindings.some((b) => b.reopenedForAdvance)).toBe(false);
+      }
+      expect(c.bindings[c.selected]!.site).toBe(compare ? "r2" : "r1");
+      verifyReplay(opening, second.state);
+    } finally {
+      releaseAiMatchRuntime(opening.matchId);
+    }
+  },
+);
+
 it.each([
   { cash: 18, ice: 451, place: true },
   { cash: 13, ice: 451, place: false },
@@ -2924,28 +3146,8 @@ it.each([
 ])(
   "L requires a funded independent second fort after the first agenda is exposed %j",
   ({ cash, ice, place }) => {
-    const opening = meisterEMidgame({ cards: [424, 405, 493, 567, 442], cash });
-    RealEngineFixtureBuilder.forState(opening).withCorpIceOnServer("r2", ice);
-    expect(validateGameState(opening).ok).toBe(true);
-    const held = (card: number) =>
-      opening.corp.hq.find(
-        (source) => opening.cardInstances[source]!.definitionId === card,
-      )!;
-    let state = opening;
-    for (const [card, site] of [
-      [442, "rd"],
-      [424, "r1"],
-    ] as const) {
-      state = play(
-        state,
-        getLegalActions(state, "corp").find(
-          (a) =>
-            a.type === "install_card" &&
-            a.source === held(card) &&
-            a.payload?.serverId === site,
-        )!,
-      );
-    }
+    const { opening, held, start } = firstFortWithSecondSite(cash, ice);
+    let state = start;
     releaseAiMatchRuntime(opening.matchId);
     try {
       const first = diagnose(state, "Maestro", corp, true, true);
@@ -2978,35 +3180,10 @@ it.each([
         // The Runner steals the first agenda. Maestro must be able to
         // carry the second one to a real score after two access windows.
         state = diagnose(state, "Maestro", corp, true, true).state;
-        for (const type of [
-          "start_run",
-          "rez_ice",
-          "break_subroutine",
-          "continue_run",
-          "continue_run",
-          "access_card",
-          "steal_agenda",
-        ]) {
-          const action = getLegalActions(
-            state,
-            type === "rez_ice" ? "corp" : "runner",
-          ).find(
-            (a) =>
-              a.type === type &&
-              (type !== "start_run" || a.payload?.serverId === "r1"),
-          )!;
-          state = play(state, action);
-        }
+        state = stealFirstRemote(state);
         expect(state.runner.scoreArea).toContain(held(424));
         for (let turn = 0; turn < 2; turn++) {
-          for (const [side, type] of [
-            ["runner", "end_turn"],
-            ["corp", "mandatory_draw"],
-          ] as const)
-            state = play(
-              state,
-              getLegalActions(state, side).find((a) => a.type === type)!,
-            );
+          state = passRunnerAndDraw(state);
           for (
             let i = 0;
             i < 6 &&

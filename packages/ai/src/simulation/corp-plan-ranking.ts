@@ -42,6 +42,11 @@ export type Price = {
     schedule: import("./corp-score-schedule").ScoreSchedule;
     counted: boolean;
   };
+  // Direct progress in a race between two already installed agendas.
+  advanceProject?: {
+    schedule: import("./corp-score-schedule").ScoreSchedule;
+    counted: boolean;
+  };
   contested?: {
     next: boolean;
     funded: boolean;
