@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "c9fdbb153265baa1982555a47f250c65a74dae6ce9a2eb3b58157e669a030077",
+  "frameSHA256": "8e549c492073b714203f0608ef615943b363f6daa79858fbd27cde27f66b1123",
   "cards": [
     {
       "cardId": 622,
@@ -762,21 +762,21 @@
         "en": "Module Swap",
         "fr": "Échange de modules"
       },
-      "artifactHash": "5c9a64ca650610cab14938355c18912ad9cebb6155b02764a4e2fea3c71f07ab",
+      "artworkSHA256": "83228aba74767c806e6f9b85586d1c854f31ac805b15bdf65b9e1a5efae79d17",
       "en": {
-        "file": "generated-maintenance-window/mw_r29_module_swap-en-46953208eb455491.webp",
-        "sha256": "46953208eb4554916b32c492d5cf92bb06c155caa4ae514bf6b5b50ed7b36a6b",
-        "byteSize": 539720
+        "file": "generated-maintenance-window/mw_r29_module_swap-en-e1db6817f9acf33e.webp",
+        "sha256": "e1db6817f9acf33ed0267f9ec744f8f667c7e94a9e9fcacfafd7617afc156d91",
+        "byteSize": 358894
       },
       "de": {
-        "file": "generated-maintenance-window/mw_r29_module_swap-de-2f29efa46014f429.webp",
-        "sha256": "2f29efa46014f4299767b02e0dd1c340fd96cd620242735258e4cd9f087f4602",
-        "byteSize": 542362
+        "file": "generated-maintenance-window/mw_r29_module_swap-de-38065cf0d688c9c3.webp",
+        "sha256": "38065cf0d688c9c3017ed9f6f6ba3b4131d7dc7b6150a93bad081a445ef07ba4",
+        "byteSize": 360630
       },
       "fr": {
-        "file": "generated-maintenance-window/mw_r29_module_swap-fr-372ba091c547279c.webp",
-        "sha256": "372ba091c547279cfc0494463d70f516cad4c467248427db922dc2f2c10ef7b4",
-        "byteSize": 541656
+        "file": "generated-maintenance-window/mw_r29_module_swap-fr-b6694f266797e4b9.webp",
+        "sha256": "b6694f266797e4b9d31b64ca903158d1af11d956db95fdaacf7573b1a4c16963",
+        "byteSize": 358008
       }
     },
     {

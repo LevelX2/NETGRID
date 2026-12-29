@@ -10,16 +10,19 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "Keyboard sold. Yes/no questions only, please.",
     rulesText:
       "Trash any number of your installed cards.\nGain [3] for each card trashed in this way.",
     localizations: {
       fr: {
         title: "divers.à-vendre",
+        flavorText: "Clavier vendu. Questions par oui ou non uniquement.",
         rulesText:
           "Effacez autant de vos cartes installées que vous le souhaitez.\nGagnez [3] pour chaque carte ainsi effacée.",
       },
       de: {
         title: "Diverses zu verkaufen",
+        flavorText: "Tastatur verkauft. Bitte nur noch Ja/Nein-Fragen.",
         rulesText:
           "Trashe beliebig viele deiner installierten Karten.\nErhalte 3 Credits für jede auf diese Weise getrashte Karte.",
       },

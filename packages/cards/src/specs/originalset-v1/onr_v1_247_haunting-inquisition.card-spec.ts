@@ -10,16 +10,19 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
+    flavorText: "“Last question. What was the first one?”",
     rulesText:
       "[Subroutine] Runner cannot make another run during his or her next six actions.\n[Subroutine] End the run.",
     localizations: {
       fr: {
         title: "Inquisition obsédante",
+        flavorText: "« Dernière question. Par quoi avons-nous commencé ? »",
         rulesText:
           "[Subroutine] Le Runner ne peut effectuer aucun autre piratage pendant ses six prochaines actions.\n[Subroutine] Mettez fin au piratage.",
       },
       de: {
         title: "Geisterinquisition",
+        flavorText: "„Letzte Frage. Womit haben wir angefangen?“",
         rulesText:
           "[Subroutine] Der Runner kann während seiner nächsten sechs Aktionen keinen weiteren Run durchführen.\n[Subroutine] Beende den Run.",
       },

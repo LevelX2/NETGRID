@@ -235,14 +235,14 @@
         "en": "Lifesaver™ Nanosurgeons"
       },
       "file": "onr_v1_130_lifesaver-nanosurgeons.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. Delicate coral surgical nanomachines surround a torn blue synthetic nerve like tiny tailors sewing an enormous coat. Oblong ivory microscope field. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "Delicate coral surgical nanomachines surround a torn blue synthetic nerve like tiny tailors sewing an enormous coat. Oblong ivory microscope field.",
+      "artPrompt": "Standalone original painted or printed illustration for a retro cyberpunk collectible game. A future imagined in 1995. Science fiction colorized scanning electron micrograph. Dynamic microscopic view into deepest indigo space. A single thick, textured electric blue nerve fiber torn in two enters from both sides with a narrow gap in the middle. Two tiny bright orange mechanical surgical probes with articulated chrome insect legs and polished round bodies are perched on its tips, pulling the ends together with one shining white zigzag suture. A bright lightning impulse jumps the last millimeter between them. Sharp macro biology texture, tactile velvety structure against the sleek machines, grand sense of scale, high resolution and punchy silhouettes. No gore. Edge-to-edge art only. No letters, typography, captions, numbers, UI, logos, watermarks, borders or card frame. Absolutely no title, no split panels. Make the key idea legible at thumbnail size, sharp edges, no fog, no milkiness, no modern cinematic color grading. Wide horizontal landscape 16:9 format. Keep all key storytelling details in the middle 62 percent of the image height and out of the extreme corners. The setting fills the canvas to all four edges.",
+      "scene": "A nerve impulse crosses the gap as the tiny surgeons stitch it shut.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-29"
       },
-      "sha256": "ca1fca80bbc2f131d2f5dae342a0665e61d0f2d1e46845bf4f3f4fe49cefa8c6",
+      "sha256": "667665e2dbf20702d070897f02611119067ee83c1b085c353c8960fd6f645d5c",
       "width": 1672,
       "height": 941
     },

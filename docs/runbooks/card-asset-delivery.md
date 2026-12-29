@@ -4,7 +4,7 @@ Das versionierte [Bezugsmanifest](../../data/card-assets/delivery-selection.json
 ist die einzige explizite Verbindung des Software-/Textstands zu zwei
 unabhängigen Bildindizes. Es enthält je Bestand Repository, festen Release-Tag,
 Indexname, Bytezahl, SHA-256 und Bildbasis. Die heutigen öffentlich und
-unveränderlich veröffentlichten Spiel- und Produktionsindizes (jeweils v6)
+unveränderlich veröffentlichten Spiel- und Produktionsindizes (jeweils v7)
 sind im [Veröffentlichungsnachweis](card-asset-publication.md#veröffentlichter-und-anonym-geprüfter-bestand)
 belegt. Die Bildbasis ist nicht der HEAD des Software-Repositorys und nicht
 das Tagziel des Asset-Repositorys. Ein reiner Softwarecommit mit unveränderten

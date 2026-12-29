@@ -365,11 +365,11 @@
       "collectorNumber": "P028",
       "title": "Arcanes mineurs",
       "art": "data/card-assets/localized/de/art/onr_proteus_028_lesser-arcana.png",
-      "artSHA256": "bfd9a5744e519ebca7997ff6bbf0d52c4d0f8c42427912657c2b8a31e7f31523",
+      "artSHA256": "6e2a55be842a80454990c9215ba14e6ceee69662d36004f686f6f2f429949078",
       "frenchRulesSHA256": "d93affa165a7a4cf4cbf86c9d1708292aede12d298ac3e49d6a931d297bebe73",
-      "printedSpecSHA256": "e1bd4315f27d063041633b8e77c711d2a8fd86e7dffe4652101b96d53e67ab46",
+      "printedSpecSHA256": "ea9cc13ea34ff268378065ee320c55a4872acd50457f8d35cb579cae761263f3",
       "file": "onr_proteus_028_lesser-arcana-fr-sans-titre.webp",
-      "sha256": "e03bf5443ce945ca2d8018bc2a9e99e76f53dfce5b69624a3d2cad5ec253e1c8",
+      "sha256": "4bb546a23ecbf4710b46adfd2b8714f1a05b68c6759ce06fc9e43727eac0ff66",
       "ruleFont": 36
     },
     {
@@ -417,11 +417,11 @@
       "collectorNumber": "P032",
       "title": "Menus d’accès trompeurs",
       "art": "data/card-assets/localized/de/art/onr_proteus_032_misleading-access-menus.png",
-      "artSHA256": "bdf42cc10d82363747a908481b87bea36f46718df1582f437c0eb820c40aaa9b",
+      "artSHA256": "e5145e15a48601c60178cf3c6b847125fbc3b38c2cd7c9b928e863b179a93b5b",
       "frenchRulesSHA256": "a64fdd12514ee8662853c0130bbfc6eee2eef03dc29405bbcf328dc4407eb8a3",
-      "printedSpecSHA256": "116a7e2676987a2b7aff522d39ff277e9b65b6300fce9d221ab9e36b538d857f",
+      "printedSpecSHA256": "25e90c15c023dec094109ddf704a4b3de7272247eb72bfc79af8b4b7111aace6",
       "file": "onr_proteus_032_misleading-access-menus-fr-sans-titre.webp",
-      "sha256": "c797a15b4997bec6942ce3b7588b38e143c93abec861da72b1fd0df58756c90b",
+      "sha256": "0c1f981feb11ed483451355ef38a0e42f62eb7a08c1e8b73cc1e008a95d54e22",
       "ruleFont": 36
     },
     {
@@ -1275,11 +1275,11 @@
       "collectorNumber": "P098",
       "title": "Vienna 22",
       "art": "data/card-assets/runner-programs/art/onr_proteus_098_vienna-22.png",
-      "artSHA256": "825f932d5cbb45def4dc944216607d744d4c79fc56fdf03a51d147ce033c7d1e",
+      "artSHA256": "25d81827b1da3c65400be8f9de1c69ae7ddb9cf59f43406e2c83bde3cba8a674",
       "frenchRulesSHA256": "5afd9d78393f4fffc7a828ab24d0bee923603f9bd67fbe01b59f18f097f02f5a",
       "printedSpecSHA256": "a66fbe0838af4f47a9b6a21768988b8a8383b99978956f04b5add9cd1b00d8e3",
       "file": "onr_proteus_098_vienna-22-fr-sans-titre.webp",
-      "sha256": "7adba6aed48dea3dfbacfb9e7c18bc5673827ee037efe13ab2cda8cb5c695828",
+      "sha256": "844cd8125eae6813058303e222913d61adf33609022b76654120ee8bc3bcb7a0",
       "ruleFont": 36
     },
     {
@@ -1418,11 +1418,11 @@
       "collectorNumber": "P109",
       "title": "Fausse accusation",
       "art": "data/card-assets/runner-preps/art/onr_proteus_109_frame-up.png",
-      "artSHA256": "40212ebfbab47b75c86f262eca749d04dd7e31a658526f8e309a9e3f9ed1e4eb",
+      "artSHA256": "0b27f12c9432e8eb09c1ead79e9e40db24e1dabf07a5a4cfa203513839c45860",
       "frenchRulesSHA256": "b347b73fceeefdd507464498ac400e2cb609dfffc108e45f668e78c99d9f5141",
       "printedSpecSHA256": "b4b508141101e159c07f32d0e3dc9142d09e433b8cb36b7f6d3b18af15304089",
       "file": "onr_proteus_109_frame-up-fr-sans-titre.webp",
-      "sha256": "0304ef568b5d9ca2bd61a75e647c5fb07c290891c28426ab38ae6b56127a6509",
+      "sha256": "fffb2c973b0c4bb6d9fc0508f575ef02245578e7d1d6de57557db17d1c87eff3",
       "ruleFont": 31
     },
     {

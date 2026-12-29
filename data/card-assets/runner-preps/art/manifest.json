@@ -496,14 +496,14 @@
         "en": "misc.for-sale"
       },
       "file": "onr_v1_100_misc-for-sale.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Absurd social satire, faded European comic watercolours, scratchy fine nib, quaint everyday clutter, sardonic and distinctly human, odd proportions. Laundry line on an urban balcony with bundled cyberdecks and one expensive artificial hand pegged up for sale. Blue washing, apricot dawn. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Standalone original painted or printed illustration for a retro cyberpunk collectible game. A future imagined in 1995. A sly digital classified ad: tactile, irreverent mail art photomontage. A weary adult woman in a battered orange bomber jacket sits in her night apartment at a partly dismantled beige CRT computer workstation, staring at the viewer with one eyebrow raised. Two perfectly rectangular pieces of the photo have been cut away where the computer hardware used to be, exposing featureless bright blue screenprinted paper, leaving a thick loose cable dangling across the blue void. Three large identical shiny brass coins on the desk. A stark warm desk lamp, realistic black-and-white newspaper photos tinted burnt orange, hard-edged collage, view diagonally down the table. The deliberately missing shapes are crucial. Edge-to-edge art only. No letters, typography, captions, numbers, UI, logos, watermarks, borders or card frame. Absolutely no title, no split panels. Make the key idea legible at thumbnail size, sharp edges, no fog, no milkiness, no modern cinematic color grading. Wide horizontal landscape 16:9 format. Keep all key storytelling details in the middle 62 percent of the image height and out of the extreme corners. The setting fills the canvas to all four edges.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-29"
       },
-      "scene": "Laundry line on an urban balcony with bundled cyberdecks and one expensive artificial hand pegged up for sale. Blue washing, apricot dawn.",
-      "sha256": "9fd4cebf490b21ebc9900a167ec519f010821c7820cc20ccedf9947cd2af7db5",
+      "scene": "A keyboard has just sold on the bulletin board. Only the cable and the proceeds remain.",
+      "sha256": "f49c812f2bf51cf9ecfbf88fbf95dd10beb4ed6fb631f2091974c6e4b723bcae",
       "width": 1672,
       "height": 941
     },
@@ -1036,14 +1036,14 @@
         "en": "Frame-Up"
       },
       "file": "onr_proteus_109_frame-up.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Absurd social satire, faded European comic watercolours, scratchy fine nib, quaint everyday clutter, sardonic and distinctly human, odd proportions. A gloved hand plants a small incriminating evidence case between two corporate archives, one headquarters terminal and one research terminal, with an unlit camera positioned to capture the discovery. Geometric overhead composition, red seal wax, slate blue, ivory folders. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Standalone original painted or printed illustration for a retro cyberpunk collectible game. A future imagined in 1995. Cut-and-paste black-and-white tabloid news photo with a forged piece of incriminating evidence collaged into it. Three-quarter view of a 50-year-old woman CEO, short curly white hair, chunky black corporate shoulder pads and pearls, caught by a harsh flash leaving a limousine. A conspicuous vivid red industrial hard case, in a cutout fragment of a DIFFERENT photograph with a white torn paper edge across her sleeve, appears to be dangling from her bent arm. She is shocked. One blazing camera flash behind, silhouettes of press cameras at margins only. Focus close together on her face and the red case as one strong readable gesture; imperfect pasted edges make the forgery obvious. 1990s punk zine photostat, dots and pitch blacks. Edge-to-edge art only. No letters, typography, captions, numbers, UI, logos, watermarks, borders or card frame. Absolutely no title, no split panels. Make the key idea legible at thumbnail size, sharp edges, no fog, no milkiness, no modern cinematic color grading. Wide horizontal landscape 16:9 format. Keep all key storytelling details in the middle 62 percent of the image height and out of the extreme corners. The setting fills the canvas to all four edges.\n\nEdit: Retain the black-and-white cut paper photomontage tabloid satire and red forged case. Recompose as a slightly wider 16:9 horizontal news photo taken from a little farther away with the woman's eyes and expression much LOWER at 40 percent of image height, not near the top. Leave the entire TOP quarter for night sky, flash glints and the dark glass of a corporate office tower. Show all the white hair, top of hair at 24% down. Woman has short curly white hair, pearls, black suit, recoiling from cameras. The black limousine and camera flash remain. A deliberately crooked angular, hand-torn WHITE photo edge all the way around the pasted-in fragment of a red hard case including a different grey suit sleeve, white cuff and a single natural hand gripping the top black handle, pasted over the woman's black suit. It is really obvious someone's fabricated a false scandal. Keep both her face and the entire handle and red briefcase in the center band, side by side. Keep her own hands offscreen. Edge-to-edge art only. No letters, typography, captions, numbers, UI, logos, watermarks, borders or card frame. Absolutely no title, no split panels. Make the key idea legible at thumbnail size, sharp edges, no fog, no milkiness, no modern cinematic color grading. ",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-29"
       },
-      "scene": "A gloved hand plants a small incriminating evidence case between two corporate archives, one headquarters terminal and one research terminal, with an unlit camera positioned to capture the discovery. Geometric overhead composition, red seal wax, slate blue, ivory folders.",
-      "sha256": "40212ebfbab47b75c86f262eca749d04dd7e31a658526f8e309a9e3f9ed1e4eb",
+      "scene": "A torn photographic edge gives away the planted evidence.",
+      "sha256": "0b27f12c9432e8eb09c1ead79e9e40db24e1dabf07a5a4cfa203513839c45860",
       "width": 1672,
       "height": 941
     },

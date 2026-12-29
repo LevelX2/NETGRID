@@ -1915,14 +1915,14 @@
         "en": "Vienna 22"
       },
       "file": "onr_proteus_098_vienna-22.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. A translucent virus shaped like an intricate miniature tram quietly links multiple sealed executive archive drawers with fine copper rails, bringing additional blank memory wafers into reach. Surreal urban-machine miniature, burgundy, cream and pale cyan, no writing. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "A translucent virus shaped like an intricate miniature tram quietly links multiple sealed executive archive drawers with fine copper rails, bringing additional blank memory wafers into reach. Surreal urban-machine miniature, burgundy, cream and pale cyan, no writing.",
+      "artPrompt": "Standalone original painted or printed illustration for a retro cyberpunk collectible game. A future imagined in 1995. Analog architectural night photomontage, straight-on graphic composition. A great ink-blue Vienna Jugendstil apartment block along the Danube Canal at midnight, with ornate stucco and a little futuristic satellite dish. Above the very slightly diagonal waterline, ONE single bright amber office window with human silhouette, all others dark. In the rippled reflection underneath there are MANY adjacent golden windows lit up showing tiny corporate employees at their desks. The reflection is secretly infected. Center the waterline at middle height. The two halves must deliberately disagree. Deep cobalt, indigo black and brilliant cadmium yellow. Silver gelatin cutout photographs, visible scissor seam at waterline, 1980s poster art, strong value blocks and crisply defined window silhouettes. Edge-to-edge art only. No letters, typography, captions, numbers, UI, logos, watermarks, borders or card frame. Absolutely no title, no split panels. Make the key idea legible at thumbnail size, sharp edges, no fog, no milkiness, no modern cinematic color grading. Wide horizontal landscape 16:9 format. Keep all key storytelling details in the middle 62 percent of the image height and out of the extreme corners. The setting fills the canvas to all four edges.",
+      "scene": "Office windows multiply in the reflection, revealing more of HQ with each visit.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-29"
       },
-      "sha256": "825f932d5cbb45def4dc944216607d744d4c79fc56fdf03a51d147ce033c7d1e",
+      "sha256": "25d81827b1da3c65400be8f9de1c69ae7ddb9cf59f43406e2c83bde3cba8a674",
       "width": 1672,
       "height": 941
     },
