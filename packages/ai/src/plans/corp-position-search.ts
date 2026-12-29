@@ -562,14 +562,14 @@ export function positionOutlooks(
             h.source === source &&
             (h.payload?.serverId ?? null) === server,
         );
-        // A later installation of this same upgrade has no native
+        // A later installation of this same root card has no native
         // activation forecast either. Keep its direct slot and show
         // the missing effect instead of pricing it as a money follow-up.
         if (
           fairComparison &&
           collection === "competition" &&
           offered >= 0 &&
-          offers[offered]!.rootActivationUnknown
+          offers[offered]!.rootActivation === "unpriced"
         ) {
           skipped(move, "root_activation_not_in_native_forecast");
           return [];

@@ -303,7 +303,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
       draw: option.hand?.drawOpportunity?.mixedEstimate,
       reason: option.campaign?.investmentAllocation
         ? "exact_allocation_not_in_action_only_forecast"
-        : option.rootActivationUnknown
+        : option.rootActivation === "unpriced"
           ? "root_activation_not_in_native_forecast"
           : undefined,
     }));

@@ -148,7 +148,9 @@ function finalClick(
           view.own.gripOrHq.some(
             (c) => c.instanceId === move.source && fixedIncome(c),
           )) ||
-        (move.type === "install_card" && move.payload?.placement === "ice")
+        (move.type === "install_card" &&
+          (move.payload?.placement === "ice" ||
+            entries[i]!.option.rootActivation === "included"))
       )
         continue;
       return open("other_effect");
@@ -426,13 +428,13 @@ export function planPriceSlots(
         provider,
         punish,
         campaign,
-        rootActivationUnknown,
+        rootActivation,
       },
       index,
     ) => {
       // A placement rank is not a measured strategic effect. Keep this
       // exact legal owner slot unpriced without preventing other comparisons.
-      if (rootActivationUnknown) {
+      if (rootActivation === "unpriced") {
         hidden.push(index);
         return;
       }
@@ -648,7 +650,7 @@ export function preparePlanCompetition(
             draw: option.hand?.drawOpportunity?.mixedEstimate,
             reason: option.campaign?.investmentAllocation
               ? "exact_allocation_not_in_action_only_forecast"
-              : option.rootActivationUnknown
+              : option.rootActivation === "unpriced"
                 ? "root_activation_not_in_native_forecast"
                 : undefined,
           }))

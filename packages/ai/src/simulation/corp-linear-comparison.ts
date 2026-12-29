@@ -7,9 +7,9 @@ import {
 
 type Offer = Pick<
   CorpStrategicInput["alternatives"][number],
-  "role" | "provider" | "outlook"
+  "role" | "provider" | "outlook" | "rootActivation"
 >;
-type EndOffer = Pick<Offer, "role" | "provider"> & {
+type EndOffer = Pick<Offer, "role" | "provider" | "rootActivation"> & {
   outlook?: Pick<
     NonNullable<Offer["outlook"]>,
     "before" | "after" | "stop" | "limited"
@@ -482,8 +482,15 @@ export function compareLinearEndings(
       | "missing_horizon",
   ) => ({ schema, reason, extra, rows: null }) as const;
   if (offers.length < 2) return open("single");
-  if (offers.some((o) => !roles.has(o.role) || !roles.has(o.provider)))
-    return open("outside_scope");
+  // A hand-disposal install already active on the measured board has
+  // its costs, access and hand size in that endpoint. Other hand effects
+  // remain outside the scope of the board comparison.
+  const covered = (o: EndOffer) =>
+    (roles.has(o.role) && roles.has(o.provider)) ||
+    (o.role === "hand" &&
+      o.provider === "hand" &&
+      o.rootActivation === "included");
+  if (!offers.every(covered)) return open("outside_scope");
 
   const before = offers[0]!.outlook?.before;
   if (!before) return open("missing_outlook");

@@ -783,11 +783,21 @@ Fortsetzungen aus freien Geldklicks und gewöhnlichem Einkommen. Eine
 gebundene Finanzierung oder ein anderer Plan hat weiterhin Vorrang.
 Die Reihenfolge verändert weder die Punkte noch die Zahl der Übergänge.
 
-Ein Upgrade ohne belegte Aktivierungswirkung bleibt an seinem Ort als
-eigene Option sichtbar. Die Suche verwendet denselben Einbau auch bei
-späteren Schritten im Zugvergleich nur mit einem Wirkungsnachweis. Die
-Diagnose nennt für die betroffene Karte und das konkrete Ziel weiterhin
-`root_activation_not_in_native_forecast`.
+Bei allgemeinen Verteidigungsvorschlägen und beim Abbau einer zu
+großen Hand können auch Nodes und Upgrades zum Einbau anstehen.
+Die Suche prüft die konkrete Karte im Zielfort in der Engine-Projektion
+dieser Aktion. Ist sie dort bereits aktiv, fließen die bezahlten Kosten,
+die neue Handgröße und die sichtbaren Folgen am Zugende in den Vergleich
+ein. Das gilt auch für eine sofort aktivierte Region aus der Handplanung.
+Ein bloß möglicher späterer Rez genügt dafür nicht.
+
+Fehlt dieser Nachweis, bleibt der Einbau an seinem Ort als eigene Option
+ohne Preis sichtbar. Die Diagnose nennt für diese Karte und dieses Ziel
+`root_activation_not_in_native_forecast`. Dieselbe unbelegte Wirkung
+darf auch auf einem späteren Schritt keinen Preis begründen. Belegte
+Alternativen behalten ihren Vergleich, etwa zwei Agenden für dasselbe
+Fort. Ist der bisher bevorzugte Weg selbst offen, beweist dieser
+Teilvergleich keinen Vorsprung gegenüber ihm.
 
 Bei ausgeschöpftem Budget kann ein Einstieg mehrere vollständig gemessene
 Zugenden besitzen. Maestro H vergleicht sie im selben Platz und übernimmt

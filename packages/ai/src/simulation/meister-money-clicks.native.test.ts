@@ -2270,7 +2270,7 @@ it.each([
     expect(coverage[operation]).toMatchObject({ visits: 3, complete: true });
     expect(coverage[credit]).toMatchObject({ visits: 6, complete: true });
     expect(coverage[install]).toMatchObject({ visits: 9, complete: false });
-    const upgrade = c.options.findIndex((o) => o.rootActivationUnknown);
+    const upgrade = c.options.findIndex((o) => o.rootActivation === "unpriced");
     const target = a.summary.legal.find(
       (l) => l.id === c.bindings[upgrade]!.action,
     )!;
@@ -2995,6 +2995,218 @@ function passRunnerAndDraw(state: GameState) {
     );
   return state;
 }
+
+it.each([
+  { cash: 13, funding: 2, kind: "none" },
+  { cash: 14, funding: 1, kind: "second" },
+  { cash: 15, funding: 0, kind: "second" },
+])(
+  "R keeps both agenda prices beside a deferred defensive asset %j",
+  ({ cash, funding, kind }) => {
+    const opening = developmentPosition({
+      cash,
+      clicks: 2,
+      cards: [424, 405, 567, 529, 451],
+    });
+    opening.turnSerial = 12;
+    opening.corpDevelopment.turnSerial = 12;
+    releaseAiMatchRuntime(opening.matchId);
+    try {
+      const first = diagnose(opening, "Maestro", corp, true, true);
+      expect(
+        first.summary.legal.find((a) => a.id === first.summary.choice),
+      ).toMatchObject({
+        type: "install_card",
+        definition: 451,
+        target: "r1",
+      });
+      const second = diagnose(
+        first.state,
+        "Maestro",
+        corp,
+        true,
+        true,
+        cash === 15,
+      );
+      const { summary } = second;
+      const c = summary.probe.search!.strategicChoice!;
+      const receipt = validateCompetitionPriceReceipt(c);
+      const move = (index: number) =>
+        summary.legal.find((a) => a.id === c.bindings[index]!.action)!;
+      const asset = c.bindings.findIndex((_, i) => move(i).definition === 529);
+      expect(move(asset)).toMatchObject({
+        type: "install_card",
+        target: "new_remote",
+      });
+      expect(c.options[asset]).toMatchObject({
+        provider: "defense",
+        rootActivation: "unpriced",
+      });
+      expect(c.competition).toMatchObject({
+        hidden: expect.arrayContaining([asset]),
+        estimates: expect.arrayContaining([
+          expect.objectContaining({
+            index: asset,
+            reason: "root_activation_not_in_native_forecast",
+          }),
+        ]),
+      });
+      const quote = getLegalActions(first.state, "corp").find(
+        (a) => a.actionId === move(asset).id,
+      )!;
+      const built = play(first.state, quote);
+      expect(built.cardInstances[quote.source!]!.rezzed).toBe(false);
+      expect(built.corp.credits).toBe(first.state.corp.credits);
+      verifyReplay(opening, built);
+      const prices = receipt.rows!;
+      expect(prices).toHaveLength(3);
+      const agendas = prices.filter(
+        (r) => move(r.index).type === "install_card",
+      );
+      expect(agendas).toHaveLength(2);
+      expect(prices.some((r) => move(r.index).type === "gain_credit")).toBe(
+        true,
+      );
+      for (const id of [424, 405]) {
+        const row = agendas.find((r) => move(r.index).definition === id)!;
+        expect(move(row.index).target).toBe("r1");
+        expect(row).toMatchObject({
+          protected: kind === "second",
+          schedule: {
+            kind,
+            points: id === 424 ? 3 : 2,
+            advance: 5,
+            free: cash - 10,
+            jointRez: 9,
+            funding,
+            access: 0,
+          },
+          attack: { maximum: id === 424 ? 2 : 3, terminal: false },
+        });
+      }
+      const card = move(c.selected);
+      expect(card).toMatchObject({
+        type: "install_card",
+        definition: 424,
+        target: "r1",
+        id: summary.choice,
+      });
+      expect(
+        second.state.corp.servers.find((s) => s.id === "r1")!.root,
+      ).toContain(card.source);
+      verifyReplay(opening, second.state);
+      if (cash === 14) {
+        // At the exact funding threshold the Runner actually makes us
+        // spend four of the nine reserved credits. Only the Runner's
+        // actions and that defensive rez are prescribed.
+        let state = diagnose(second.state, "Maestro", corp, true, true).state;
+        for (const [side, type] of [
+          ["runner", "start_run"],
+          ["corp", "rez_ice"],
+          ["runner", "continue_run"],
+        ] as const) {
+          const action = getLegalActions(state, side).find(
+            (a) =>
+              a.type === type &&
+              (type !== "start_run" || a.payload?.serverId === "r1"),
+          )!;
+          if (type === "rez_ice")
+            expect(state.cardInstances[action.source!]!.definitionId).toBe(451);
+          state = play(state, action);
+        }
+        expect(state.corp.credits).toBe(9);
+        expect(state.runner.scoreArea).toHaveLength(0);
+        const moves: string[] = [];
+        for (let turn = 0; turn < 2; turn++) {
+          state = passRunnerAndDraw(state);
+          for (
+            let i = 0;
+            i < 6 &&
+            state.timingPoint === "corp_action.main" &&
+            !state.corp.scoreArea.length;
+            i++
+          ) {
+            const step = diagnose(state, "Maestro", corp, true, true);
+            const move = step.summary.legal.find(
+              (a) => a.id === step.summary.choice,
+            )!;
+            moves.push(move.type);
+            if (move.type === "advance_card" || move.type === "score_agenda")
+              expect(move.source).toBe(card.source);
+            state = step.state;
+          }
+        }
+        expect(moves.filter((m) => m === "gain_credit")).toHaveLength(1);
+        expect(moves.filter((m) => m === "advance_card")).toHaveLength(5);
+        expect(moves.at(-1)).toBe("score_agenda");
+        expect(state.corp.scoreArea).toContain(card.source);
+        expect(state.corp.credits).toBe(5);
+        verifyReplay(opening, state);
+      }
+    } finally {
+      releaseAiMatchRuntime(opening.matchId);
+    }
+  },
+);
+
+it.each([
+  { extra: 582, reverse: false },
+  { extra: 405, reverse: true },
+])(
+  "R measures both immediately active region sites on a full hand %j",
+  ({ extra, reverse }) => {
+    const opening = developmentPosition({
+      cash: 10,
+      cards: [424, extra, 493, 567, 529, 450],
+    });
+    opening.turnSerial = 12;
+    opening.corpDevelopment.turnSerial = 12;
+    const step = diagnose(opening, "Maestro", corp, true, false, reverse);
+    const c = step.summary.probe.search!.strategicChoice!;
+    const { rows } = validateCompetitionPriceReceipt(c);
+    const move = (index: number) =>
+      step.summary.legal.find((a) => a.id === c.bindings[index]!.action)!;
+    const regions = rows!.filter((r) => move(r.index).definition === 567);
+    expect(regions.map((r) => move(r.index).target).sort()).toEqual([
+      "hq",
+      "rd",
+    ]);
+    for (const row of regions) {
+      const option = c.options[row.index]!;
+      expect(option).toMatchObject({
+        role: "hand",
+        provider: "hand",
+        hand: { phase: "resolve_hq_overflow" },
+        rootActivation: "included",
+        immediate: { credits: 5, clicks: 1 },
+      });
+      const action = getLegalActions(opening, "corp").find(
+        (a) => a.actionId === move(row.index).id,
+      )!;
+      const paid = play(opening, action);
+      expect(paid.corp.credits).toBe(5);
+      expect(paid.corp.hq).toHaveLength(5);
+      expect(
+        paid.corp.servers.find((s) => s.id === move(row.index).target)!.root,
+      ).toContain(action.source);
+      expect(paid.cardInstances[action.source!]!.rezzed).toBe(true);
+      verifyReplay(opening, paid);
+    }
+    expect(rows!.some((r) => move(r.index).type === "gain_credit")).toBe(true);
+    expect(rows!.some((r) => move(r.index).type === "draw_card")).toBe(false);
+    expect(
+      rows!.some(
+        (r) =>
+          move(r.index).definition === 450 && move(r.index).target === "r1",
+      ),
+    ).toBe(true);
+    expect(move(c.selected)).toMatchObject({
+      type: "play_operation",
+      definition: 493,
+    });
+    verifyReplay(opening, step.state);
+  },
+);
 
 it.each([
   { cash: 14, extra: 582, layer: 450, offered: true },

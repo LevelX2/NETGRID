@@ -7,6 +7,7 @@ import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import { punishExecutionForAction } from "../corp/punish/punish-route-facts";
 import { currentLegalActionsById } from "../actions/current-legal-action";
+import { readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
 import { currentIceSaleConsequences } from "../corp/defense/corp-ice-liquidation";
 import { isCorpOpeningTurnSerial } from "../runtime/corp-opening-rush";
 import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
@@ -462,6 +463,45 @@ function details(
   };
 }
 
+// A defensive placement or an overflow disposal can install the same
+// root card. Only the exact native projection can tell us whether this
+// installation already activated it. A future rez quote is not activation.
+function rootActivation(
+  input: AiDecisionInput,
+  action: ReturnType<typeof currentStep>,
+): "included" | "unpriced" | undefined {
+  if (
+    action.type !== "install_card" ||
+    action.payload?.placement !== "root" ||
+    !input.playerView.own.gripOrHq.some(
+      (c) =>
+        c.instanceId === action.source &&
+        c.known &&
+        (c.type === "asset" || c.type === "upgrade"),
+    )
+  )
+    return;
+  // Risk quotes are optional outside agenda windows. Missing evidence
+  // leaves the slot explicitly unpriced. A supplied quote must validate.
+  if (action.payload.corpActionRiskProjectionJson === undefined)
+    return "unpriced";
+  const target = action.payload.serverId;
+  const projection = readCorpActionRiskProjection(input, action);
+  const active =
+    projection.complete &&
+    projection.projectedView.servers.some(
+      (site) =>
+        (target === "new_remote"
+          ? isRemoteServerId(site.id) &&
+            !input.playerView.servers.some((s) => s.id === site.id)
+          : site.id === target) &&
+        site.root.some(
+          (card) => card.instanceId === action.source && card.known && card.rezzed,
+        ),
+    );
+  return active ? "included" : "unpriced";
+}
+
 export function describeStrategyLine(
   s: CorpStrategySources,
   line: TurnRemainderSearchLine,
@@ -513,6 +553,13 @@ export function describeStrategyLine(
       : null;
   const role = strategicRole(h.rootPlanModuleId),
     provider = strategicRole(h.moduleId);
+  const activation =
+    (provider === "defense" &&
+      facts.defense?.kind === "generic" &&
+      facts.defense.phase === "install_defense_support") ||
+    (provider === "hand" && facts.hand?.phase === "resolve_hq_overflow")
+      ? rootActivation(s.input, a)
+      : undefined;
   return {
     recipient,
     remoteSlots,
@@ -534,16 +581,7 @@ export function describeStrategyLine(
       site: kind,
       investment: order?.kind ?? a.type,
       installation,
-      ...(provider === "defense" &&
-      facts.defense?.kind === "generic" &&
-      facts.defense.phase === "install_defense_support" &&
-      a.type === "install_card" &&
-      a.payload?.placement === "root" &&
-      s.input.playerView.own.gripOrHq.some(
-        (c) => c.instanceId === a.source && c.known && c.type === "upgrade",
-      )
-        ? { rootActivationUnknown: true as const }
-        : {}),
+      ...(activation ? { rootActivation: activation } : {}),
       immediate: {
         clicks: actionClickCost(a),
         credits: actionCreditCost(a),
