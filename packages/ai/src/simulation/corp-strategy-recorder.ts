@@ -1,7 +1,9 @@
 import type { AiDecisionInputWithDeckCapabilities } from "../runtime/ai-decision-input-types";
 import {
   isMaterialCentralInstall,
-  isScoreFortLayer,
+  isMaterialHqFunding,
+  isAgendaTransferLayer,
+  isOpeningAgendaFort,
   isFortReuse,
 } from "../plans/corp-strategic-offers";
 import type { DrawComparison } from "./corp-draw-comparison";
@@ -267,13 +269,16 @@ function completeFrame(
       choice.options.every(
         (o, i) =>
           (choice.bindings[i]?.priority === "P3" &&
-            isMaterialCentralInstall(o)) ||
-          (choice.bindings[i]?.priority === "P4" && isScoreFortLayer(o)) ||
+            (isMaterialCentralInstall(o) ||
+              (i === choice.reference && isMaterialHqFunding(o)))) ||
+          (choice.bindings[i]?.priority === "P4" && isAgendaTransferLayer(o)) ||
+          (["P5", "P6"].includes(choice.bindings[i]!.priority) &&
+            isOpeningAgendaFort(o)) ||
           (["P3", "P4"].includes(choice.bindings[i]!.priority) &&
             isFortReuse(o)),
       ) &&
       (!(
-        isScoreFortLayer(choice.options[choice.selected]!) ||
+        isAgendaTransferLayer(choice.options[choice.selected]!) ||
         isFortReuse(choice.options[choice.selected]!)
       ) ||
         choice.competition.rows?.find((r) => r.index === choice.selected)

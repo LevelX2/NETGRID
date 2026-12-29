@@ -163,6 +163,32 @@ Das trainierte Modell verarbeitet dieselben Beobachtungen, ohne die vom
 Regelverfahren gewählten Gewichte zu übernehmen. Die normale Partie
 benutzt weiterhin den regulären Zugplaner.
 
+### Frühes Wertungsfort und freie Geldklicks
+
+Maestro H kann zum Schutz einer einzelnen Agenda den Einbau von ICE vor HQ
+mit einem neuen Fort und der anschließenden Auslagerung vergleichen. Für
+den Wechsel müssen die gebundene Agenda, der finanzierbare Schutz und
+das Risiko des gesamten nächsten Runnerfensters geprüft sein. Erst der
+geprüfte Transfer kann die bisherige HQ-Schutzpflicht erfüllen. Kommen für denselben
+Suchplatz mehrere gleichrangige Einnahmen infrage, prüft die Suche vor
+der Begrenzung zuerst die höhere belegte Nettoeinnahme. Nach jedem Schritt
+braucht die Fortsetzung wieder ein gültiges Angebot für die aktuelle Lage.
+
+Sofort verfügbare allgemeine Einnahmen zählen im betroffenen Finanzierungsweg
+einmal mit ihrem Nettozuwachs. Der technische Rang eines allgemeinen
+Upgrade-Einbaus liefert keinen zusätzlichen Ertrag. Fehlt im Vergleich
+ein belegter Aktivierungseffekt, bleibt dessen Wert offen. Der private
+Entscheidungsbeleg `privateMaestroReceipt` ordnet die Wahl im ausführlichen
+Diagnosemodus der tatsächlich ausgeführten Aktion zu.
+
+Entsteht durch eine Aktivierung eine konkrete Anlagemöglichkeit für genau
+den bereits als frei eingeplanten Geldklick, vergleichen Oldboy und Maestro
+beide Verwendungen nochmals. Bereits zugesagte Zahlungen bleiben gebunden.
+Das freiwillige Liquiditätsziel der Klasse P6 hängt unter anderem von den
+aktuellen Kosten weiterer ICE-Schichten ab. Der Planer bindet diese Quote
+und den Einbau von zentralem ICE daher nicht in derselben Zugfolge. Nach
+dem Einbau ermittelt er den Bedarf aus den neuen legalen Aktionen.
+
 ### Stellungsvergleich nach dem ersten Schritt
 
 Für die Zahl installierter Agenden, ihre Fortschrittsmarker und beide
@@ -1330,6 +1356,8 @@ Defense-Aufbau und Runnerantworten erhalten; jede Fortsetzung wird neu quotiert.
 
 Als eigener aktueller Zweck kann `safekeeping` eine noch nicht vollständig
 finanzierte Agenda in ein nachweislich sichereres vorhandenes Remote auslagern.
+Für den letzten Klick vor einer mehrzügigen Entwicklung gilt die enge
+[Ausnahme bei gleicher Sicherheit](corp-agenda-risk-projection.md#agenda-vorsorglich-sichern-wertung-später-finanzieren).
 Aktuelle Schutzmittel bleiben gebunden; spätere Advances erzeugen dafür keinen
 Einbaublocker. `hold_safekept_agenda` hält dieselbe Agenda-/Fortkampagne,
 veranlasst gegebenenfalls weiches mehrzügiges Funding und gibt den gewöhnlichen

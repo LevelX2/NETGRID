@@ -5,7 +5,11 @@ import {
   planPriceSlots,
   type PlanExecution,
 } from "./corp-plan-competition";
-import { compareEconomicTie, leadingPlanPrices } from "./corp-plan-ranking";
+import {
+  compareEconomicTie,
+  leadingPlanPrices,
+  transferRankingRows,
+} from "./corp-plan-ranking";
 import { corpPositionSearchLimit } from "../plans/corp-position-search";
 
 type Frame = CorpStrategyBatch["windows"][number];
@@ -268,7 +272,21 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
     c.values?.some((v, i) => v !== rows?.[i]?.total)
   )
     throw Error("corp_explanation:competition_prices");
-  const top = rows ? leadingPlanPrices(rows).map((r) => r.index) : [];
+  const admissible = rows
+    ? transferRankingRows([...rows], c.reference)
+    : undefined;
+  if (
+    JSON.stringify(admissible?.excluded ?? []) !==
+    JSON.stringify(
+      "transferRiskExcluded" in receipt
+        ? (receipt.transferRiskExcluded ?? [])
+        : [],
+    )
+  )
+    throw Error("corp_explanation:transfer_risk");
+  const top = admissible
+    ? leadingPlanPrices(admissible.eligible).map((r) => r.index)
+    : [];
   if ("searchCoverage" in receipt && receipt.searchCoverage) {
     const coverage = receipt.searchCoverage;
     const expected = c.options.map((option, index) => ({
@@ -277,7 +295,9 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
       draw: option.hand?.drawOpportunity?.mixedEstimate,
       reason: option.campaign?.investmentAllocation
         ? "exact_allocation_not_in_action_only_forecast"
-        : undefined,
+        : option.rootActivationUnknown
+          ? "root_activation_not_in_native_forecast"
+          : undefined,
     }));
     if (
       coverage.length !== c.options.length ||
@@ -309,7 +329,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
     receipt.searchCoverage &&
     !("tieBreak" in receipt && receipt.tieBreak) &&
     top.length > 1
-      ? compareEconomicTie(leadingPlanPrices(rows), prior)
+      ? compareEconomicTie(leadingPlanPrices(admissible!.eligible), prior)
       : undefined;
   if (JSON.stringify(economicTie) !== JSON.stringify(expectedEconomic))
     throw Error("corp_explanation:economic_tie");

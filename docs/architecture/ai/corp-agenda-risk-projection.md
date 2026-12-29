@@ -506,7 +506,7 @@ allgemeinen Entscheidungsweg unabhängig davon.
 ## Agenda vorsorglich sichern, Wertung später finanzieren
 
 `corp.score_agenda` kann eine konkrete Agenda aus HQ in ein bereits vorhandenes,
-nachweislich sichereres Remote installieren, bevor die spätere Wertung vollständig
+in der Regel sichereres Remote installieren, bevor die spätere Wertung vollständig
 finanziert ist. Der Produzent veröffentlicht dafür den typisierten positiven
 Nachweis `safekeeping`; fehlendes Geld oder ein unbekannter späterer Scoreweg
 allein erzeugen diesen Zweck nicht.
@@ -524,7 +524,15 @@ Schutzvertrag. Für den zusätzlichen Sicherungszweck gelten folgende Bedingunge
   Runnerfenster. `maximumAccessiblePoints` und `conditionalPointExposure` dürfen
   nicht steigen, und es darf kein neuer terminaler Zugriff entstehen. Mindestens
   eine Größe muss sinken oder ein bisher möglicher terminaler Zugriff entfallen.
-  Gleiche Sicherheit allein rechtfertigt den zusätzlichen Installationsklick nicht.
+  Eine eng begrenzte Ausnahme gilt für den letzten Klick bei vergleichbarer
+  Exposition (`comparable_contested_window`). Die native Quote muss den
+  Wertungseinbau zurückstellen, jetzt null Advances erlauben und mehr
+  Advances verlangen, als im nächsten Corp-Zug flexible Klicks verfügbar
+  sind. Das leere bestehende Fort muss ICE haben. Im geprüften Folgefenster
+  muss seine Zugriffswahrscheinlichkeit null sein und es darf insgesamt kein
+  terminaler Zugriff möglich sein. Die übrigen Schutz- und Budgetprüfungen
+  gelten weiter. Nur der Einbau ist damit belegt (`last_click_custody_only`).
+  Die spätere Wertung bleibt offen.
 - Installationspreis, tatsächlich ausgewählte Schutz-/Rezmittel, Pflichtzahlungen
   und andere aktuelle Schutzreserven müssen gemeinsam tragfähig sein. Auslaufende
   Credits werden im nativen Runnerfenster entfernt. Spätere Advances und
@@ -547,8 +555,10 @@ Ziel null wird dadurch nicht als erfüllt umbenannt.
 
 Die Familie `safekeeping` tritt im vorhandenen TurnPlanner gegen HQ-Verbleib,
 Credits und konkrete ICEvorbereitung an. Sie trägt keinen Agendapunkt- oder
-Advancement-Ertrag. Ihr Vorteil stammt aus der aktuellen Expositionssenkung;
-Kosten, Restrisiko und Quellenbindung bleiben im bestehenden Bewertungsweg.
+Advancement-Ertrag. Gewöhnlich sinkt die aktuelle Exposition. Im Sonderfall
+des letzten Klicks kann die Corp den Einbau vorziehen, ohne im nächsten
+Runnerfenster mehr zu riskieren. Kosten, Restrisiko und Quellenbindung
+bleiben im bestehenden Bewertungsweg.
 Sie erhält weder `same_turn_closeout` noch `ownsCurrentTurnScoreBudget` oder
 einen angeblichen Abschluss nach einer Runnerantwort.
 

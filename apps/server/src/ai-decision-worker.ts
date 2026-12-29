@@ -41,12 +41,30 @@ export type LiveAiQuoteRequest = {
   };
 }[keyof LiveAiQuotes];
 
+type PrivateMaestroProbe = NonNullable<RuntimeOptions["corpAgendaProbe"]>;
+type PrivateMaestroStrategy = NonNullable<PrivateMaestroProbe["strategy"]>;
+export type PrivateMaestroReceipt = {
+  matchId: string | undefined;
+  decisionId: string;
+  stateVersion: number;
+  selectedActionId: string | undefined;
+  selectionKind: AiDecision["selectionKind"];
+  independentActions: PrivateMaestroStrategy["independentActions"];
+  search: PrivateMaestroStrategy["search"];
+  resolution: PrivateMaestroProbe["resolution"];
+  projects: PrivateMaestroProbe["projects"];
+  regular: NonNullable<AiDecision["decisionDebug"]>["planFirstDecision"];
+};
+export type LiveAiDecision = AiDecision & {
+  privateMaestroReceipt?: PrivateMaestroReceipt;
+};
+
 export function chooseLiveAiAction(
   input: AiDecisionInputWithDeckCapabilities,
   { quoteMaestro, ...quotes }: LiveAiQuotes,
   persistTacticalPlanMemory: boolean,
   choose = chooseAiAction,
-): AiDecision {
+): LiveAiDecision {
   const options = quoteMaestro
     ? maestroDecisionOptions(input, quoteMaestro, (corpAgendaProbe) =>
         choose(input, {
@@ -56,7 +74,28 @@ export function chooseLiveAiAction(
         }),
       )
     : {};
-  return choose(input, { ...quotes, ...options, persistTacticalPlanMemory });
+  const decision = choose(input, {
+    ...quotes,
+    ...options,
+    persistTacticalPlanMemory,
+  });
+  const probe = options.corpAgendaProbe;
+  if (!probe) return decision;
+  return {
+    ...decision,
+    privateMaestroReceipt: structuredClone({
+      matchId: input.matchId,
+      decisionId: input.decisionId,
+      stateVersion: input.playerView.stateVersion,
+      selectedActionId: decision.actionId,
+      selectionKind: decision.selectionKind,
+      independentActions: probe.strategy?.independentActions,
+      search: probe.strategy?.search,
+      resolution: probe.resolution,
+      projects: probe.projects,
+      regular: decision.decisionDebug?.planFirstDecision,
+    }),
+  };
 }
 
 /** Builds the side-filtered input from the authoritative state. This step
@@ -79,7 +118,7 @@ export type AiDecisionWorkerJob = {
 };
 
 export type AiDecisionWorkerResult = {
-  decision: AiDecision;
+  decision: LiveAiDecision;
   runtime: AiRuntimeCheckpointV1;
 };
 

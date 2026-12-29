@@ -237,7 +237,63 @@ export function compareEconomicTie(tied: Price[], prior: Price) {
   };
 }
 
+function contestedRisk(winner: Price, prior: Price, rows: readonly Price[]) {
+  // The actual incumbent and all equally best holds retain their guard.
+  let risk = compareRisk(winner, prior);
+  const holds = rows.filter((r) => r.hold);
+  const bestHold = Math.max(...holds.map((r) => r.total));
+  for (const held of holds) {
+    if (!risk.allowed) break;
+    if (bestHold - held.total <= 1e-9) risk = compareRisk(winner, held);
+  }
+  return risk;
+}
+
 // A switch requires one bound slot and a strict advantage over the incumbent.
+// A proved, strictly superior HQ transfer is an independent admissible
+// purpose. An unexecutable or unsafe high scalar sibling cannot veto it.
+// Preserve every measured row; only the winner pool excludes risk failures.
+export function transferRankingRows(rows: Price[], reference: number) {
+  const prior = rows.find((row) => row.index === reference);
+  const riskIncreased = (row: Price, before: Price) =>
+    row.attack.maximum > before.attack.maximum ||
+    row.attack.exposure > before.attack.exposure ||
+    (row.attack.terminal && !before.attack.terminal);
+  if (
+    !prior ||
+    !rows.some(
+      (row) =>
+        row.hqTransfer === "secured" &&
+        row.total > prior.total + 1e-9 &&
+        row.protected !== false &&
+        !riskIncreased(row, prior),
+    )
+  )
+    return {
+      eligible: rows,
+      excluded: [] as { index: number; reason: string }[],
+    };
+  const excluded: { index: number; reason: string }[] = [];
+  const eligible = rows.filter((row) => {
+    if (row === prior) return true;
+    const reason =
+      row.hqTransfer === "unproved"
+        ? "hq_transfer_unproved"
+        : row.protected === false
+          ? !row.contested
+            ? "unfunded"
+            : contestedRisk(row, prior, rows).allowed
+              ? undefined
+              : "increased_risk"
+          : riskIncreased(row, prior)
+            ? "increased_risk"
+            : undefined;
+    if (reason) excluded.push({ index: row.index, reason });
+    return !reason;
+  });
+  return { eligible, excluded };
+}
+
 export function rankCorpPlans(
   rows: Price[],
   reference: number,
@@ -253,6 +309,7 @@ export function rankCorpPlans(
   tieBreak?: NonNullable<ReturnType<typeof centralTie>>;
   beyondVictory?: { pointsNeeded: number };
   economicTie?: NonNullable<ReturnType<typeof compareEconomicTie>>;
+  transferRiskExcluded?: { index: number; reason: string }[];
 } {
   const prior = rows.find((row) => row.index === reference);
   if (
@@ -269,7 +326,8 @@ export function rankCorpPlans(
     )
   )
     throw Error("corp_competition:invalid_prices");
-  const tied = leadingPlanPrices(rows);
+  const transfer = transferRankingRows(rows, reference);
+  const tied = leadingPlanPrices(transfer.eligible);
   const tieBreak =
     tied.length > 1 && centralOptions && !tied.includes(prior)
       ? centralTie(tied, prior, centralOptions, iceAt)
@@ -286,6 +344,9 @@ export function rankCorpPlans(
   const order = {
     rows,
     leaders,
+    ...(transfer.excluded.length
+      ? { transferRiskExcluded: transfer.excluded }
+      : {}),
     ...(tieBreak ? { tieBreak } : {}),
     ...(economicTie ? { economicTie } : {}),
   };
@@ -296,15 +357,7 @@ export function rankCorpPlans(
     return { reason: "hq_transfer_unproved", ...order };
   if (winner.protected === false) {
     if (!winner.contested) return { reason: "unfunded", ...order };
-    // An incumbent operation can be worse than a credit click. Require
-    // the same guard against every equally best way of keeping the card.
-    let risk = compareRisk(winner, prior);
-    const holds = rows.filter((r) => r.hold);
-    const bestHold = Math.max(...holds.map((r) => r.total));
-    for (const held of holds) {
-      if (!risk.allowed) break;
-      if (bestHold - held.total <= 1e-9) risk = compareRisk(winner, held);
-    }
+    const risk = contestedRisk(winner, prior, rows);
     const reason = risk.allowed
       ? "change"
       : risk.reason === "shortfall"

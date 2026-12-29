@@ -11,6 +11,8 @@ import type {
 } from "./corp-strategic-offers";
 import {
   isMaterialCentralInstall,
+  isAgendaTransferLayer,
+  isFortReuse,
   singleAgendaOpening,
 } from "./corp-strategic-offers";
 import {
@@ -281,6 +283,25 @@ export function positionOutlooks(
     const use = creditUse(c, o, offers);
     return { paths, funded: use?.closes === true };
   });
+  // Ordinary current owner income can complete a transferred agenda's
+  // turn even when its own P4 head was excluded from the P3 comparison.
+  const transferComparison =
+    forecast.openingFort &&
+    singleAgendaOpening(input) &&
+    entries.some(
+      ({ option }) => isAgendaTransferLayer(option) || isFortReuse(option),
+    );
+  const currentIncomeSources = new Map(
+    (transferComparison ? s.offers : []).flatMap(({ head }) => {
+      const order = s.funding.get(head.candidateId);
+      const action = input.legalActions.find(
+        (a) => a.actionId === head.currentBinding.actionId,
+      );
+      return order?.kind === "income" && action?.type === "play_operation"
+        ? [[action.source, order.gain] as const]
+        : [];
+    }),
+  );
   const prepared = new Set(
     [...s.funding.values()].flatMap((f) =>
       f.kind === "prepare_operation" ? [f.operation] : [],
@@ -521,48 +542,80 @@ export function positionOutlooks(
           view.own.gripOrHq.some(
             (c) => c.type === "ice" && c.instanceId === source,
           );
-        const place =
-          chain &&
-          type === "install_card" &&
-          move.clicks === 1 &&
-          view.own.clicks === 1 &&
-          n.path.length === 1 &&
-          n.path[0]?.buildsFort &&
+        const directFort =
+          forecast.openingFort &&
+          planCheck &&
+          collection === "competition" &&
+          head.payload?.serverId === "new_remote" &&
+          head.payload.placement === "ice" &&
+          singleAgendaOpening(input) &&
           view.servers.some(
             (s) =>
               s.id === server &&
-              s.ice.some((c) => c.instanceId === n.path[0]!.source),
+              s.ice.some((c) => c.instanceId === head.source) &&
+              !input.playerView.servers.some((before) => before.id === s.id),
           ) &&
+          input.playerView.own.gripOrHq.some(
+            (c) => c.type === "agenda" && c.instanceId === source,
+          );
+        const place =
+          (directFort || chain) &&
+          type === "install_card" &&
+          move.clicks === 1 &&
+          (directFort ||
+            (view.own.clicks === 1 &&
+              n.path.length === 1 &&
+              n.path[0]?.buildsFort &&
+              view.servers.some(
+                (s) =>
+                  s.id === server &&
+                  s.ice.some((c) => c.instanceId === n.path[0]!.source),
+              ))) &&
           view.own.gripOrHq.some(
             (c) => c.type === "agenda" && c.instanceId === source,
+          );
+        const ordinaryIncome =
+          collection === "competition" &&
+          planCheck &&
+          type === "play_operation" &&
+          currentIncomeSources.has(source) &&
+          view.own.gripOrHq.some(
+            (c) => c.instanceId === source && c.type === "operation",
           );
         const rank =
           type === "score_agenda" && agenda
             ? 0
-            : type === "play_operation" && prepared.has(source) && financed
+            : directFort
               ? 1
-              : type === "advance_card" && agenda
-                ? 2
-                : setup || collect || sell
-                  ? 2.5
-                  : (offered >= 0 || fundedTarget) && type !== "gain_credit"
-                    ? 3
-                    : build || place
-                      ? 3.5
-                      : type === "gain_credit"
-                        ? 4
-                        : null;
+              : (type === "play_operation" &&
+                    prepared.has(source) &&
+                    financed) ||
+                  ordinaryIncome
+                ? 1.5
+                : type === "advance_card" && agenda
+                  ? 2
+                  : setup || collect || sell
+                    ? 2.5
+                    : (offered >= 0 || fundedTarget) && type !== "gain_credit"
+                      ? 3
+                      : build || place
+                        ? 3.5
+                        : type === "gain_credit"
+                          ? 4
+                          : null;
         const provider = build
           ? ("defense" as const)
           : place
             ? ("score" as const)
-            : offered >= 0
-              ? entries[offered]!.option.provider
-              : fundedTarget && fundedTarget.kind === "score"
-                ? ("score" as const)
-                : fundedTarget && fundedTarget.kind === "defense"
-                  ? ("defense" as const)
-                  : undefined;
+            : ordinaryIncome
+              ? ("economy" as const)
+              : offered >= 0
+                ? entries[offered]!.option.provider
+                : fundedTarget && fundedTarget.kind === "score"
+                  ? ("score" as const)
+                  : fundedTarget && fundedTarget.kind === "defense"
+                    ? ("defense" as const)
+                    : undefined;
         // A projected receipt for the shared background project uses
         // its per-turn allowance even when a sibling targets another fort.
         const support =
@@ -649,9 +702,21 @@ export function positionOutlooks(
           centralRisk[server] > 0 &&
           offered >= 0 &&
           isMaterialCentralInstall(offers[offered]!) === true;
-        return [{ move, rank, financed, provider, slots, build, exposed }];
+        // One sibling per rank fits the shared budget. Order ordinary
+        // payouts by their certified net receipt before pruning siblings.
+        // The projected owner and the real step still have to approve it.
+        const income = ordinaryIncome ? currentIncomeSources.get(source)! : 0;
+        return [
+          { move, rank, financed, provider, slots, build, exposed, income },
+        ];
       })
-      .sort((a, b) => a.rank - b.rank || Number(b.exposed) - Number(a.exposed));
+      .sort(
+        (a, b) =>
+          a.rank - b.rank ||
+          Number(b.exposed) - Number(a.exposed) ||
+          b.income - a.income ||
+          (a.income ? a.move.source.localeCompare(b.move.source) : 0),
+      );
     // A refused sibling cannot occupy the only branch of its class.
     const branches: typeof options = [];
     const skippedReasons = observation

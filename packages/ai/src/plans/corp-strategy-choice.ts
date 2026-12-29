@@ -24,7 +24,9 @@ import {
   describeStrategyLine,
   samePlanObligations,
   isMaterialCentralInstall,
-  isScoreFortLayer,
+  isMaterialHqFunding,
+  isAgendaTransferLayer,
+  isOpeningAgendaFort,
   singleAgendaOpening,
   canTransferAgenda,
   isFortReuse,
@@ -302,10 +304,9 @@ export function compareCorpStrategies(
   const material =
     request.compete &&
     first.priorityClass === "P3" &&
-    isMaterialCentralInstall(main) &&
+    (isMaterialCentralInstall(main) || isMaterialHqFunding(main)) &&
     allocation?.status === "known" &&
     allocation.hqHold.status === "ineligible" &&
-    !allocation.canonicalNearTieCandidateServerIds.length &&
     allocation.evidence.hq.threat === "material";
   // Removing the only agenda can discharge ordinary HQ protection.
   // Named obligations cannot be replaced by an install elsewhere.
@@ -323,6 +324,8 @@ export function compareCorpStrategies(
   const central =
     material &&
     request.centralDefense &&
+    isMaterialCentralInstall(main) &&
+    !allocation.canonicalNearTieCandidateServerIds.length &&
     allocation.evidence.rd.threat === "material";
   const restriction = unavailable
     ? "outside_midgame"
@@ -458,8 +461,10 @@ export function compareCorpStrategies(
       line.priorityClass === h.priorityClass &&
       (alternate
         ? !alternate.scoreVariant &&
-          line.priorityClass === "P4" &&
-          isScoreFortLayer(item.option) &&
+          (line.priorityClass === "P4" ||
+            (["P5", "P6"].includes(line.priorityClass) &&
+              isOpeningAgendaFort(item.option))) &&
+          isAgendaTransferLayer(item.option) &&
           (item.option.site === "new"
             ? singleAgendaOpening(input)
             : item.binding.site &&
@@ -894,7 +899,9 @@ export function compareCorpStrategies(
       ...(central && !block ? { centralDefense: true as const } : {}),
       ...(transfer &&
       !block &&
-      entries.some((e) => isScoreFortLayer(e.option) || isFortReuse(e.option))
+      entries.some(
+        (e) => isAgendaTransferLayer(e.option) || isFortReuse(e.option),
+      )
         ? { hqTransfer: true as const }
         : {}),
       ...(request.inspectIceSupply

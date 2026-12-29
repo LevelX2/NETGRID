@@ -522,6 +522,16 @@ export function describeStrategyLine(
       site: kind,
       investment: order?.kind ?? a.type,
       installation,
+      ...(provider === "defense" &&
+      facts.defense?.kind === "generic" &&
+      facts.defense.phase === "install_defense_support" &&
+      a.type === "install_card" &&
+      a.payload?.placement === "root" &&
+      s.input.playerView.own.gripOrHq.some(
+        (c) => c.instanceId === a.source && c.known && c.type === "upgrade",
+      )
+        ? { rootActivationUnknown: true as const }
+        : {}),
       immediate: {
         clicks: actionClickCost(a),
         credits: actionCreditCost(a),
@@ -648,5 +658,67 @@ export function isScoreFortLayer(
     o.protection?.funded === true &&
     o.protection.protectsScore &&
     o.protection.access.numerator === 0
+  );
+}
+
+// An executable independent prebuild remains a Defense/Remote proposal;
+// the comparison may discharge HQ only with an actual agenda transfer.
+export function isOpeningAgendaFort(
+  o: Pick<
+    CorpStrategicOffer,
+    | "role"
+    | "provider"
+    | "site"
+    | "investment"
+    | "defense"
+    | "remote"
+    | "installation"
+  >,
+) {
+  return (
+    o.provider === "defense" &&
+    o.site === "new" &&
+    o.investment === "install_card" &&
+    o.defense?.kind === "generic" &&
+    o.installation !== null &&
+    ((o.role === "remote" &&
+      o.defense.phase === "install_ice" &&
+      o.remote?.available === true) ||
+      (o.role === "defense" && o.defense.phase === "install_defense_support"))
+  );
+}
+
+export function isAgendaTransferLayer(
+  o: Pick<
+    CorpStrategicOffer,
+    | "role"
+    | "provider"
+    | "site"
+    | "investment"
+    | "defense"
+    | "remote"
+    | "installation"
+    | "protection"
+  >,
+) {
+  return isScoreFortLayer(o) || isOpeningAgendaFort(o);
+}
+
+// Funding a named HQ defense service is still ordinary HQ protection,
+// provided its binding and the sole generic obligation are checked by caller.
+export function isMaterialHqFunding(
+  o: Pick<
+    CorpStrategicOffer,
+    "role" | "provider" | "site" | "defense" | "funding"
+  >,
+) {
+  return (
+    o.role === "defense" &&
+    o.provider === "economy" &&
+    o.site === "hq" &&
+    o.defense?.kind === "generic" &&
+    o.defense.phase === "install_ice" &&
+    o.defense.pressure === "material" &&
+    o.funding?.kind === "defense"
   );
 }

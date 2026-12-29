@@ -33,7 +33,10 @@ import { inspectIceSupply } from "./corp-ice-supply";
 import { unconfirmedHqCover } from "./corp-planned-hq-draw";
 import { earlyFortRefusal } from "./corp-early-fort";
 import { fortOpportunity, transferReceipt } from "./corp-fort-opportunity";
-import { isScoreFortLayer, isFortReuse } from "../plans/corp-strategic-offers";
+import {
+  isAgendaTransferLayer,
+  isFortReuse,
+} from "../plans/corp-strategic-offers";
 import {
   assessDrawWindow,
   remainingAgendaInHq,
@@ -348,7 +351,6 @@ export function compareFinalAgendaPlans(
             end.runnerWindow.complete
               ? end.runnerWindow.projectedView
               : undefined,
-            price.attack,
             secured === true,
           )
         : {}),
@@ -371,7 +373,25 @@ export function planPriceSlots(
   let conditional = false;
   let unpricedEffect = false;
   options.forEach(
-    ({ outlook, forecast, hand, role, provider, punish, campaign }, index) => {
+    (
+      {
+        outlook,
+        forecast,
+        hand,
+        role,
+        provider,
+        punish,
+        campaign,
+        rootActivationUnknown,
+      },
+      index,
+    ) => {
+      // A placement rank is not a measured strategic effect. Keep this
+      // exact legal owner slot unpriced without preventing other comparisons.
+      if (rootActivationUnknown) {
+        hidden.push(index);
+        return;
+      }
       // The native first-action forecast accepts only the action ID, not our
       // previous plan's investment target and future mandatory option. Keep the
       // exact bound slot unpriced rather than using a default liquid forecast.
@@ -563,7 +583,9 @@ export function preparePlanCompetition(
             draw: option.hand?.drawOpportunity?.mixedEstimate,
             reason: option.campaign?.investmentAllocation
               ? "exact_allocation_not_in_action_only_forecast"
-              : undefined,
+              : option.rootActivationUnknown
+                ? "root_activation_not_in_native_forecast"
+                : undefined,
           }))
         : undefined;
       const searchCoverage = independentActions
@@ -742,7 +764,8 @@ export function preparePlanCompetition(
         const fort = forts?.[slot];
         const displaced =
           transfer &&
-          (isFortReuse(options[index]!) || isScoreFortLayer(options[index]!));
+          (isFortReuse(options[index]!) ||
+            isAgendaTransferLayer(options[index]!));
         const move = displaced
           ? s.input.legalActions.find(
               (a) => a.actionId === entries[index]!.binding.action,
@@ -805,7 +828,6 @@ export function preparePlanCompetition(
                 s.input,
                 move,
                 window?.complete ? window.projectedView : undefined,
-                end.attack!,
                 funded,
               )
             : {}),

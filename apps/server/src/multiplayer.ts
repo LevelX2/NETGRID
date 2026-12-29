@@ -53,7 +53,11 @@ import { isDeepStrictEqual } from "node:util";
 import { setTimeout as yieldToEventLoop } from "node:timers/promises";
 import { UpdateAdmission } from "./update-admission";
 import type { AiDecisionWorkerPool } from "./ai-decision-worker-pool";
-import { chooseLiveAiAction, type LiveAiQuotes } from "./ai-decision-worker";
+import {
+  chooseLiveAiAction,
+  type LiveAiDecision,
+  type LiveAiQuotes,
+} from "./ai-decision-worker";
 import { probeHistoricalEngineState } from "./maintenance-engine-probe";
 import {
   AiDecisionChronicle,
@@ -10845,6 +10849,24 @@ function aiDecisionTraceFor(
   const traceJson = safeDebug
     ? aiDecisionTraceJson(safeDebug, side, legalAction, mode)
     : minimalAiDecisionTraceJson(side, legalAction, mode);
+  // The actual comparison belongs exclusively to private detailed storage,
+  // never to decisionDebug or replay/public event projection.
+  const privateReceipt = (decision as LiveAiDecision).privateMaestroReceipt;
+  if (
+    mode === "detailed" &&
+    side === "corp" &&
+    privateReceipt &&
+    privateReceipt.matchId === record.match.matchId &&
+    privateReceipt.decisionId === decisionInput.decisionId &&
+    privateReceipt.stateVersion === event.stateVersionBefore &&
+    privateReceipt.selectionKind === decision.selectionKind &&
+    privateReceipt.selectedActionId === decision.actionId
+  ) {
+    traceJson.privateMaestroReceipt = {
+      ...privateReceipt,
+      appliedActionId: legalAction.actionId,
+    };
+  }
   alignRandomizedIceInstallTraceWithReceipt(traceJson, decision, legalAction);
   traceJson.appliedDecision = {
     actionId: legalAction.actionId,
