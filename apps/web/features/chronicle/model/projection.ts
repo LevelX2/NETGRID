@@ -166,7 +166,7 @@ export function shouldSuppressChronicleEventItem(
     if (payload.hiddenZoneAction === "p3_33_private_look")
       return payload.privateLookZone === "runner_stack"
         ? cardDefinitionIdValue(payload.knownRunnerStackTopDefinitionId) === undefined
-        : payload.accessReplacement !== "private_look";
+        : payload.accessReplacement !== "private_look" && payload.privateLookAtTurnStart !== true;
     if (payload.hiddenZoneAction === "runner_start_private_inspection")
       return payload.runnerInspectionZone !== "stack" &&
         payload.runnerInspectionZone !== "rd" && payload.runnerInspectionStatus !== "shown";

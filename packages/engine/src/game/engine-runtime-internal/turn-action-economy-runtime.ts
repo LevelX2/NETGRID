@@ -1,5 +1,6 @@
 import { consumeRestrictedRunGrant } from "../../mechanics/restricted-run-grants";
-import type { RandomPurposeCode } from "@netgrid/shared";
+import { rollDeterministicDie } from "../state/draw-random";
+import type { RandomPurpose, RandomPurposeCode } from "@netgrid/shared";
 import { isRemoteServerId } from "@netgrid/shared";
 import { unusedMandatoryRunnerRunSources } from "../../ability-engine/runner-mandatory-run-action";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
@@ -609,54 +610,123 @@ export function applyFutureExtraActionGrantsAtTurnStart(
   compactActionEconomy(state);
 }
 
+export function openCorpStartTurnRestrictedActionOffers(
+  state: GameState,
+  effects?: AutomaticEffectCollector,
+): void {
+  if (state.actionEconomy?.pendingOffer) return;
+  const sources = state.corp.scoreArea
+    .filter(
+      (id) =>
+        cardImplementationForDefinitionId(definitionFor(state, id).id)
+          ?.scoredAgenda?.kind ===
+        "corp_start_turn_random_restricted_optional_action",
+    )
+    .sort();
+  if (sources.length) openNextCorpStartOffer(state, sources, effects);
+}
+
+function openNextCorpStartOffer(
+  state: GameState,
+  sources: CardInstanceId[],
+  effects?: AutomaticEffectCollector,
+): void {
+  const [sourceId, ...remainingSourceIds] = sources;
+  if (!sourceId || !state.corp.scoreArea.includes(sourceId))
+    throw Error("corp_start_offer_source_missing");
+  const definition = definitionFor(state, sourceId);
+  const randomPurpose: RandomPurpose = [
+    28,
+    1,
+    definition.id,
+    state.stateVersion,
+    sourceId,
+  ];
+  const dieRoll = rollDeterministicDie(state, randomPurpose);
+  const restriction = restrictedActionFamilyForRandomActionRoll(dieRoll);
+  ensureActionEconomy(state).pendingOffer = {
+    side: "corp",
+    sourceCardInstanceId: sourceId,
+    sourceDefinitionId: definition.id,
+    restriction,
+    optional: true,
+    ...(remainingSourceIds.length ? { remainingSourceIds } : {}),
+    dieRoll,
+    randomPurpose: randomPurpose[0],
+    createdAtStateVersion: state.stateVersion,
+  };
+  effects?.push({
+    effectId: `corp.start.action_economy.offer.${sourceId}`,
+    kind: "offer_restricted_action",
+    visibility: "public",
+    side: "corp",
+    amount: 1,
+    reason: "start_of_turn",
+    sourceDefinitionId: definition.id,
+    sourceTitle: definition.title,
+    dieRoll,
+    randomPurpose: randomPurpose[0],
+    restrictedActionFamily: restriction,
+    randomCounterAfter: state.randomCounter,
+  });
+}
+
+function resolveExtraActionOffer(
+  state: GameState,
+  legalAction: LegalAction,
+  accepted: boolean,
+): void {
+  const offer = state.actionEconomy?.pendingOffer;
+  if (
+    !offer ||
+    offer.side !== legalAction.side ||
+    offer.sourceCardInstanceId !== legalAction.payload?.cardId ||
+    offer.sourceDefinitionId !== legalAction.payload.sourceDefinitionId ||
+    offer.restriction !== legalAction.payload.restrictedActionFamily ||
+    offer.dieRoll !== legalAction.payload.dieRoll ||
+    !state.corp.scoreArea.includes(offer.sourceCardInstanceId)
+  )
+    throw Error("corp_start_offer_stale");
+  delete state.actionEconomy!.pendingOffer;
+  if (accepted) {
+    addTurnBoundExtraActionGrant(state, {
+      side: offer.side,
+      sourceCardInstanceId: offer.sourceCardInstanceId,
+      sourceDefinitionId: offer.sourceDefinitionId,
+      restriction: offer.restriction,
+      ...(offer.dieRoll !== undefined ? { dieRoll: offer.dieRoll } : {}),
+      ...(offer.randomPurpose !== undefined
+        ? { randomPurpose: offer.randomPurpose }
+        : {}),
+    });
+  } else compactActionEconomy(state);
+  legalAction.payload = {
+    ...legalAction.payload,
+    extraActionAccepted: accepted,
+    ...(accepted
+      ? { gainedActions: 1, corpClicksAfter: state.corp.clicks }
+      : {}),
+  };
+  if (offer.remainingSourceIds?.length)
+    openNextCorpStartOffer(
+      state,
+      offer.remainingSourceIds,
+      (legalAction.resolvedEffects ??= []),
+    );
+}
+
 export function acceptExtraActionOffer(
   state: GameState,
   legalAction: LegalAction,
 ): void {
-  const offer = state.actionEconomy?.pendingOffer;
-  if (!offer) throw new Error("Es gibt kein Extra-Action-Angebot.");
-  if (offer.side !== legalAction.side)
-    throw new Error("Dieses Extra-Action-Angebot gehört der anderen Seite.");
-  const sourceId = String(legalAction.payload?.cardId ?? "") as CardInstanceId;
-  if (sourceId !== offer.sourceCardInstanceId)
-    throw new Error("Die Extra-Action-Quelle passt nicht mehr.");
-  delete state.actionEconomy!.pendingOffer;
-  addTurnBoundExtraActionGrant(state, {
-    side: offer.side,
-    sourceCardInstanceId: offer.sourceCardInstanceId,
-    sourceDefinitionId: offer.sourceDefinitionId,
-    restriction: offer.restriction,
-    ...(offer.dieRoll !== undefined ? { dieRoll: offer.dieRoll } : {}),
-    ...(offer.randomPurpose !== undefined
-      ? { randomPurpose: offer.randomPurpose }
-      : {}),
-  });
-  legalAction.payload = {
-    ...(legalAction.payload ?? {}),
-    extraActionAccepted: true,
-    gainedActions: 1,
-    restrictedActionFamily: offer.restriction,
-    ...(offer.side === "corp"
-      ? { corpClicksAfter: state.corp.clicks }
-      : { runnerClicksAfter: state.runner.clicks }),
-  };
+  resolveExtraActionOffer(state, legalAction, true);
 }
 
 export function declineExtraActionOffer(
   state: GameState,
   legalAction: LegalAction,
 ): void {
-  const offer = state.actionEconomy?.pendingOffer;
-  if (!offer) throw new Error("Es gibt kein Extra-Action-Angebot.");
-  if (offer.side !== legalAction.side)
-    throw new Error("Dieses Extra-Action-Angebot gehört der anderen Seite.");
-  delete state.actionEconomy!.pendingOffer;
-  compactActionEconomy(state);
-  legalAction.payload = {
-    ...(legalAction.payload ?? {}),
-    extraActionAccepted: false,
-    restrictedActionFamily: offer.restriction,
-  };
+  resolveExtraActionOffer(state, legalAction, false);
 }
 
 export function resolveForcedActionNotPossible(

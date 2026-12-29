@@ -790,7 +790,12 @@ export type RunnerPrivateLookOrigin = {
       paidByActionId: string;
       sourceAbilityId: CanonicalCapabilityId;
     }
-  | { kind: "definition"; sourceDefinitionId: CardDefinitionId }
+  | {
+      kind: "definition";
+      sourceDefinitionId: CardDefinitionId;
+      /** Shared virus counters still due this turn. No sampled cards. */
+      remainingVirusLookSources?: CardDefinitionId[];
+    }
 );
 
 export type CardEffectDiscardContinuation = {

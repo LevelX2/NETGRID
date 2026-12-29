@@ -1,3 +1,4 @@
+import { resumeVirusLooks } from "../turn/runner-start-virus-look";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   type CardDefinitionId,
@@ -169,6 +170,7 @@ export function createChoiceHiddenZoneResolvers(
     } else if (zone !== "rd" && zone !== "hq" && zone !== "runner_stack")
       throw new Error("Die private Look-Zone ist ungueltig.");
     else validateRunnerPrivateLookOrigin(state, choice, legalAction);
+    const origin = choice.runnerPrivateLookOrigin;
     const privateLookCount = choice.options.filter((option) =>
       option.id.startsWith("card_"),
     ).length;
@@ -195,14 +197,28 @@ export function createChoiceHiddenZoneResolvers(
               knownPrivateLookDefinitionIds.join("|"),
           }
         : {}),
-      ...(originId ? { cardId: originId } : {}),
-      ...(originId && state.cardInstances[originId]
+      ...(origin?.kind === "definition"
         ? {
-            sourceDefinitionId: definitionFor(state, originId).id,
-            sourceTitle: definitionFor(state, originId).title,
+            sourceDefinitionId: origin.sourceDefinitionId,
+            privateLookAtTurnStart: true,
           }
-        : {}),
+        : originId && state.cardInstances[originId]
+          ? {
+              cardId: originId,
+              sourceDefinitionId: definitionFor(state, originId).id,
+              sourceTitle: definitionFor(state, originId).title,
+            }
+          : {}),
     };
+    if (
+      origin?.kind === "definition" &&
+      origin.remainingVirusLookSources?.length
+    )
+      resumeVirusLooks(
+        state,
+        origin.remainingVirusLookSources,
+        (legalAction.resolvedEffects ??= []),
+      );
     if (reason === "access_replacement") {
       const run = state.run;
       if (

@@ -626,6 +626,8 @@ export function applyPublicHiddenZoneContext(
       context.runnerPaidAmount = legalAction.payload.runnerPaidAmount;
     if (typeof legalAction.payload.corpLostCredits === "number")
       context.corpLostCredits = legalAction.payload.corpLostCredits;
+    if (legalAction.payload.privateLookAtTurnStart === true)
+      context.privateLookAtTurnStart = true;
     if (typeof legalAction.payload.privateLookZone === "string")
       context.privateLookZone = legalAction.payload.privateLookZone;
     if (typeof legalAction.payload.stackRemainderCount === "number")

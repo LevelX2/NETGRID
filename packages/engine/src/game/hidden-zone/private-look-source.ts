@@ -7,6 +7,7 @@ import {
   type LegalAction,
   type RunnerPrivateLookOrigin,
 } from "@netgrid/shared";
+import { dueVirusLook } from "../turn/runner-start-virus-look";
 import { runnerInstalledCardIds } from "../state/card-server-lookup";
 import { publicInstallationOf } from "../state/public-installation";
 
@@ -85,9 +86,27 @@ export function validateRunnerPrivateLookOrigin(
   )
     throw Error("private_look_origin_binding_invalid");
   if (origin.kind === "definition") {
+    const look = dueVirusLook(state, origin.sourceDefinitionId);
+    const cards = choice.options
+      .filter((option) => option.selectable === false)
+      .map((option) => option.value);
     if (
       binding.reason !== "ability" ||
-      String(origin.sourceDefinitionId) !== binding.originId
+      state.activeSide !== "runner" ||
+      String(origin.sourceDefinitionId) !== binding.originId ||
+      !look ||
+      look.zone !== binding.zone ||
+      cards.length !== look.count ||
+      new Set(cards).size !== cards.length ||
+      cards.some(
+        (id, index) =>
+          typeof id !== "string" ||
+          state.cardInstances[id]?.owner !== "corp" ||
+          state.cardInstances[id]?.zone.zone !== look.zone ||
+          (look.zone === "hq"
+            ? !state.corp.hq.includes(id)
+            : state.corp.rd[index] !== id),
+      )
     )
       throw Error("private_look_definition_origin_invalid");
     return;
