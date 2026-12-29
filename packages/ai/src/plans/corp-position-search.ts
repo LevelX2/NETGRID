@@ -12,6 +12,7 @@ import type {
 import {
   isMaterialCentralInstall,
   isAgendaTransferLayer,
+  isScoreFortLayer,
   isFortReuse,
   singleAgendaOpening,
 } from "./corp-strategic-offers";
@@ -285,12 +286,18 @@ export function positionOutlooks(
   });
   // Ordinary current owner income can complete a transferred agenda's
   // turn even when its own P4 head was excluded from the P3 comparison.
+  const fortProjects = entries.map((entry) =>
+    fairComparison && isScoreFortLayer(entry.option)
+      ? entry.recipient
+      : undefined,
+  );
   const transferComparison =
     forecast.openingFort &&
-    singleAgendaOpening(input) &&
-    entries.some(
-      ({ option }) => isAgendaTransferLayer(option) || isFortReuse(option),
-    );
+    (fortProjects.some(Boolean) ||
+      (singleAgendaOpening(input) &&
+        entries.some(
+          ({ option }) => isAgendaTransferLayer(option) || isFortReuse(option),
+        )));
   const currentIncomeSources = new Map(
     (transferComparison ? s.offers : []).flatMap(({ head }) => {
       const order = s.funding.get(head.candidateId);
@@ -542,18 +549,26 @@ export function positionOutlooks(
           view.own.gripOrHq.some(
             (c) => c.type === "ice" && c.instanceId === source,
           );
+        // Bind the projected fort by the exact installed ICE. A new_remote
+        // request becomes a concrete id only after the actual transition.
+        const projectFort = fortProjects[n.root];
+        const fromNew = head.payload?.serverId === "new_remote";
         const directFort =
           forecast.openingFort &&
           planCheck &&
           collection === "competition" &&
-          head.payload?.serverId === "new_remote" &&
-          head.payload.placement === "ice" &&
-          singleAgendaOpening(input) &&
+          head.payload?.placement === "ice" &&
+          (projectFort
+            ? projectFort.site === head.payload.serverId &&
+              projectFort.agenda === source
+            : fromNew && singleAgendaOpening(input)) &&
           view.servers.some(
             (s) =>
               s.id === server &&
               s.ice.some((c) => c.instanceId === head.source) &&
-              !input.playerView.servers.some((before) => before.id === s.id),
+              (fromNew
+                ? !input.playerView.servers.some((before) => before.id === s.id)
+                : s.id === head.payload?.serverId),
           ) &&
           input.playerView.own.gripOrHq.some(
             (c) => c.type === "agenda" && c.instanceId === source,
@@ -582,6 +597,21 @@ export function positionOutlooks(
           view.own.gripOrHq.some(
             (c) => c.instanceId === source && c.type === "operation",
           );
+        // Once R&D is covered, one remaining gate can either defend HQ or
+        // take the only agenda out of it. With an explicit funded offer,
+        // keep the latter in its own branch even when both are root actions.
+        // This is a search order only. Recheck both projected owners below.
+        const layer = build && offered >= 0 ? offers[offered] : undefined;
+        const transferFirst =
+          layer &&
+          isScoreFortLayer(layer) &&
+          layer.protection &&
+          after.attack?.rd === 0 &&
+          view.own.credits >=
+            after.attack.rez +
+              layer.immediate.credits +
+              layer.protection.rez +
+              layer.protection.requiredCredits;
         const rank =
           type === "score_agenda" && agenda
             ? 0
@@ -596,13 +626,16 @@ export function positionOutlooks(
                   ? 2
                   : setup || collect || sell
                     ? 2.5
-                    : (offered >= 0 || fundedTarget) && type !== "gain_credit"
-                      ? 3
+                    : transferFirst
+                      ? 2.75
                       : build || place
                         ? 3.5
-                        : type === "gain_credit"
-                          ? 4
-                          : null;
+                        : (offered >= 0 || fundedTarget) &&
+                            type !== "gain_credit"
+                          ? 3
+                          : type === "gain_credit"
+                            ? 4
+                            : null;
         const provider = build
           ? ("defense" as const)
           : place
@@ -707,7 +740,17 @@ export function positionOutlooks(
         // The projected owner and the real step still have to approve it.
         const income = ordinaryIncome ? currentIncomeSources.get(source)! : 0;
         return [
-          { move, rank, financed, provider, slots, build, exposed, income },
+          {
+            move,
+            rank,
+            financed,
+            provider,
+            slots,
+            build,
+            place: directFort,
+            exposed,
+            income,
+          },
         ];
       })
       .sort(
@@ -770,7 +813,8 @@ export function positionOutlooks(
           (move.source !== recipient.agenda ||
             (move.type === "install_card" &&
               recipient.site !== undefined &&
-              move.server !== recipient.site));
+              move.server !== recipient.site &&
+              !(recipient.site === "new_remote" && option.place)));
         const otherIce =
           funding?.kind === "defense" &&
           provider === "defense" &&

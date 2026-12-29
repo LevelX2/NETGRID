@@ -174,6 +174,30 @@ Suchplatz mehrere gleichrangige Einnahmen infrage, prüft die Suche vor
 der Begrenzung zuerst die höhere belegte Nettoeinnahme. Nach jedem Schritt
 braucht die Fortsetzung wieder ein gültiges Angebot für die aktuelle Lage.
 
+Auch nach der Eröffnung kann Maestro H ein neues Fort für eine konkrete
+Agenda planen. Muss ein freies Fort erst verstärkt werden, kann die
+Verteidigung für dieselbe Agenda beide Standorte anbieten. Dafür prüft
+sie den neuen Standort in einer eigenen Variante mit unveränderter Hand
+und denselben Kosten und Fristen. Die Zugplanung bindet das installierte
+ICE an das tatsächlich entstandene Fort. Eine Einnahme darf zwischen
+Einbau und Agenda liegen. Für alle Alternativen zusammen gilt weiter
+das gemeinsame Suchbudget von 24 Übergängen.
+
+Bei akuter Verlustgefahr an einer Zentrale bleibt P2 bindend. Der private
+Vergleich `protectedFortReview` zeigt auch hier die erreichbaren
+Fortstellungen und das Risiko des nächsten Runnerzugs. Diese Alternativen
+erhalten keine Rangpunkte und können den Pflichtzug nicht verdrängen.
+Bei gewöhnlichem HQ-Druck kann die nachgewiesene sichere Auslagerung der
+einzigen Agenda die Schutzpflicht erfüllen.
+
+Sind genau zwei solche Auslagerungen besser als der HQ-Schutz und liegen
+sie gleichauf, kann bei identischem ICE der niedrigere Einbaupreis
+entscheiden. Dafür müssen die gemessenen Zugenden in Schutz, Zugriffsrisiko
+und Wertungsfrist übereinstimmen und der Preisunterschied muss vollständig
+als freie Liquidität verbleiben. Der Beleg `fort_install_cost` erhält beide
+ursprünglichen Spitzenwerte. Die Risikoprüfung gegenüber der bisherigen
+Wahl gilt weiterhin.
+
 Sofort verfügbare allgemeine Einnahmen zählen im betroffenen Finanzierungsweg
 einmal mit ihrem Nettozuwachs. Der technische Rang eines allgemeinen
 Upgrade-Einbaus liefert keinen zusätzlichen Ertrag. Fehlt im Vergleich
@@ -654,8 +678,8 @@ die allgemeine P3-Verteidigung von HQ mit zwei Wegen vergleichen.
   beschränkt, prüft die Suche denselben Kopf separat als ersten Schritt
   (`reopenedForReuse`). Die Pflichten bleiben am Angebot erhalten.
 - Bei mindestens zwei Klicks kann das Wertungsprojekt eine finanzierte
-  P4-Schutzschicht delegieren. Ein neues Fort kommt in der Eröffnung
-  infrage. Ein vorhandenes freies Fort darf auch später verstärkt werden.
+  P4-Schutzschicht delegieren. Maestro H kann auch im Mittelspiel den
+  Neubau mit der Verstärkung eines freien Forts vergleichen.
   Der aktuelle Einbaupreis und alle Aktivierungen gehen in die
   Vorschau ein. Die folgende Agenda benötigt eine frische Auswahl.
 
@@ -663,19 +687,27 @@ Nur die allgemeine Pflicht `priority-band:P3` darf so erfüllt werden.
 Ein gebundener Halteauftrag, eine Auslosung, harte Planbindungen und
 konkrete Pflichten bleiben maßgeblich. Eine weiche HQ-Fortsetzung wird
 nur bei passendem Gegenangebot zum selben Ausgangsbefehl erneut geprüft.
-Der Wechsel verlangt einen eindeutigen Vorsprung und den
+Der Wechsel verlangt einen Vorsprung gegenüber der bisherigen Wahl,
+einen eindeutig bestimmten Sieger und den
 [Nachweis](../../../packages/ai/src/simulation/corp-fort-opportunity.ts)
 für genau diese Agenda am gewählten Ort hinter dem zugehörigen ICE.
 Ein bereits genutztes Fort muss vorher frei sein und alle bisherigen
 ICE-Instanzen behalten. Im projizierten Runner-Fenster müssen alle
-Aktivierungen finanzierbar, HQ frei von Agenden und die maximale
-Punktausbeute null sein. Der Bericht kennzeichnet den Vergleich mit
+erforderlichen Aktivierungen finanzierbar und HQ frei von Agenden sein.
+Mit Wertungsvorschau prüft Maestro den Schutz der betroffenen Agenda.
+Verbleibende Risiken anderer Ziele gehen in den Vergleich mit der
+bisherigen Wahl ein. Ohne diesen Einzelnachweis darf die mehrstufige
+Vorschau den Transfer nur bei maximal null erreichbaren Punkten als
+gesichert ausweisen. Der Bericht kennzeichnet den Vergleich mit
 `hqTransfer`, den Nachweis mit `secured` oder `unproved` und die
 Wiederverwendung mit `price.reuse` einschließlich vorhandener und schon
 aktiver Schichten. Für die Wiederverwendung gibt es keine Zusatzpunkte.
 
 Nach ICE vor F&E kann die Vorschau den Bau und den anschließenden Einbau
-im selben Fort prüfen. Bei zwei direkt verfügbaren Einbauten vor HQ und
+im selben Fort prüfen. Ein konkretes Angebot für ein Wertungsfort erhält
+einen eigenen Suchplatz neben dem Schutz von HQ. Reichen die Credits für
+beide ICE, den Einbau und die Wertungsreserve, darf dieser Weg zuerst
+bis zum Zugende untersucht werden. Bei zwei direkt verfügbaren Einbauten vor HQ und
 dem neuen Fort entfällt der mittlere Geldklick in dieser Vorschau
 (`opening_installations`). Der letzte Geldklick bleibt vergleichbar.
 Das gemeinsame Budget von 24 Schritten und die erneute Wahl nach jeder

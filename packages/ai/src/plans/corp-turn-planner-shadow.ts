@@ -287,7 +287,7 @@ export function buildCorpTurnPlannerShadow(
 }
 
 export function prepareCorpTurnPlanner(params: {
-  strategicFrames?: () => StrategicFrame[];
+  strategicFrames?: (fortsOnly: boolean) => StrategicFrame[];
   capture?: (s: StrategicSearch) => void;
   strategyRequest?: CorpStrategyRequest;
   projectTrial?: CorpProjectTrial;
@@ -884,8 +884,8 @@ export function prepareCorpTurnPlanner(params: {
       expandedNodeCount: baseline.expandedNodeCount + extra.expandedNodeCount,
     };
   }
-  function alternatives() {
-    return (params.strategicFrames?.() ?? []).flatMap((frame) => {
+  function alternatives(fortsOnly: boolean) {
+    return (params.strategicFrames?.(fortsOnly) ?? []).flatMap((frame) => {
       let captured: StrategicSearch | undefined;
       const probe: CorpAgendaProbe = { strategy: { ...frame.strategy } };
       const branch = prepareCorpTurnPlanner({
@@ -1251,7 +1251,7 @@ export function prepareCorpTurnPlanner(params: {
               base,
               !!currentStep || !!liveHeadLine,
               free,
-              () => (additional ??= alternatives()),
+              (fortsOnly) => (additional ??= alternatives(fortsOnly)),
               reuseStarts,
             )
           : undefined;

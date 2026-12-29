@@ -125,6 +125,7 @@ import { runnerContext } from "./plan-first/runner";
 import {
   contestedScoreFrame,
   corpContext,
+  newScoreFortCandidates,
   withStrategicDefense,
 } from "./plan-first/corp";
 import { strategicDefenseInvestments } from "../corp/defense/defense-plan-module";
@@ -396,13 +397,46 @@ export function choosePlanFirstLiveAction(
         );
       const prepared = prepareCorpTurnPlanner({
         input,
-        strategicFrames: () => {
+        strategicFrames: (fortsOnly) => {
           const sites = options.corpAgendaProbe?.strategy?.sites;
-          const contexts = [
+          const contexts: Array<{
+            base: PlanSchedulerContext;
+            strategy: import("../plans/corp-strategy-probe").CorpStrategyProbe;
+            fresh?: string;
+          }> = [
             { base: context, strategy: options.corpAgendaProbe!.strategy! },
           ];
           const request = options.corpStrategyRequest;
+          // Use a separate owner portfolio for each alternative. Do not edit
+          // the incumbent's project, defenses or reservation in place.
+          const compareForts = !!(
+            request?.independentActions &&
+            request.earlyFort &&
+            request.compete &&
+            input.playerView.own.clicks >= 2 &&
+            !domain.scoreProjects.some(
+              (p) => p.sameTurnCloseout || p.deadlinePressure,
+            )
+          );
+          if (compareForts) {
+            for (const agenda of newScoreFortCandidates(input, domain)) {
+              const strategy = {};
+              const base = corpContext(
+                input,
+                candidates,
+                previous,
+                dependencies.discardKeepScore,
+                strategy,
+                undefined,
+                undefined,
+                true,
+                { newScoreFortFor: agenda },
+              );
+              contexts.push({ base, strategy, fresh: agenda });
+            }
+          }
           if (
+            !fortsOnly &&
             sites?.gate === "opening" &&
             request?.earlyFort &&
             request.compete &&
@@ -436,6 +470,7 @@ export function choosePlanFirstLiveAction(
               contexts.push({ base: alternate, strategy });
           }
           if (
+            !fortsOnly &&
             sites?.gate === "open" &&
             sites.cadenceOpen &&
             !sites.lease &&
@@ -483,10 +518,10 @@ export function choosePlanFirstLiveAction(
               | "corp.defend_servers"
               | "corp.economy"
               | "corp.hand_and_agenda_management";
-          }> = contexts.flatMap(({ base, strategy }) =>
+          }> = contexts.flatMap(({ base, strategy, fresh }) =>
             strategicDefenseInvestments(
               base,
-              base !== context,
+              base !== context && !fresh,
               review,
               options.corpStrategyRequest?.defenseVariants
                 ? "expanded"
@@ -494,23 +529,38 @@ export function choosePlanFirstLiveAction(
                   ? "opening"
                   : undefined,
               !!options.corpStrategyRequest?.centralDefense,
-              request?.earlyFort &&
-                input.playerView.own.clicks >= 2 &&
-                canTransferAgenda(input)
-                ? singleAgendaOpening(input)
-                  ? "opening"
-                  : "reuse"
-                : undefined,
-            ).map((investment) => ({
-              ...withStrategicDefense(base, strategy, investment),
-              actionId: investment.actionId,
-              alternativeSite: base !== context,
-              scoreVariant: false,
-            })),
+              fresh
+                ? { newScoreFortFor: fresh }
+                : compareForts
+                  ? "project"
+                  : request?.earlyFort &&
+                      input.playerView.own.clicks >= 2 &&
+                      canTransferAgenda(input)
+                    ? singleAgendaOpening(input)
+                      ? "opening"
+                      : "reuse"
+                    : undefined,
+            )
+              .filter((investment) => {
+                if (!fortsOnly) return true;
+                return (base.domain as CorpPlanDomain).defenseNeeds.some(
+                  (d) =>
+                    d.kind === "score_protection_install" &&
+                    d.defenseId === investment.defenseId &&
+                    d.actionId === investment.actionId &&
+                    d.effect === "satisfied",
+                );
+              })
+              .map((investment) => ({
+                ...withStrategicDefense(base, strategy, investment),
+                actionId: investment.actionId,
+                alternativeSite: base !== context && !fresh,
+                scoreVariant: false,
+              })),
           );
           // Keep the incumbent portfolio intact. Each extra action has to
           // qualify again with its own owner, scheduler and native binding.
-          if (request?.contestedInstall && request.compete) {
+          if (!fortsOnly && request?.contestedInstall && request.compete) {
             for (const binding of contestedInstallCandidates(
               input,
               domain.scoreProjects,
@@ -533,7 +583,12 @@ export function choosePlanFirstLiveAction(
                 });
             }
           }
-          if (request?.independentActions && request.compete && result.lane === "plan")
+          if (
+            !fortsOnly &&
+            request?.independentActions &&
+            request.compete &&
+            result.lane === "plan"
+          )
             frames.push(
               ...independentCorpActionFrames(
                 context,

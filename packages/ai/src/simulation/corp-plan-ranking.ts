@@ -1,3 +1,4 @@
+import { isScoreFortLayer } from "../plans/corp-strategic-offers";
 import { centralCover, compareTurnEnds } from "../plans/corp-position-tie";
 import type { Components } from "./corp-draw-linear";
 import type {
@@ -156,6 +157,90 @@ function centralTie(
   return { ...result, ...kept, method: "reference_ice" as const };
 }
 
+// The same transfer can be better than the HQ incumbent at two sites.
+// Compare its placement costs only for the same physical ICE and sole
+// secured agenda. A different defense, timeline or risk is not a cost tie.
+function transferSiteTie(
+  tied: Price[],
+  prior: Price,
+  options: readonly CentralOption[],
+  iceAt?: IceAt,
+) {
+  if (
+    tied.length !== 2 ||
+    options[prior.index]?.site !== "hq" ||
+    !iceAt ||
+    tied.some((row) => row.hqTransfer !== "secured" || row.total <= prior.total)
+  )
+    return;
+  const a = tied[0]!,
+    b = tied[1]!;
+  const ice = iceAt(a.index);
+  if (!ice || ice !== iceAt(b.index)) return;
+  const x = options[a.index],
+    y = options[b.index];
+  if (
+    !x ||
+    !y ||
+    !isScoreFortLayer(x) ||
+    !isScoreFortLayer(y) ||
+    x.site === y.site
+  )
+    return;
+  const u = x.outlook,
+    v = y.outlook;
+  if (
+    !u ||
+    !v ||
+    u.limited ||
+    v.limited ||
+    u.stop !== "turn_complete" ||
+    v.stop !== "turn_complete" ||
+    !u.after.attack ||
+    !v.after.attack ||
+    u.after.attack !== a.attack ||
+    v.after.attack !== b.attack ||
+    u.after.free < 0 ||
+    v.after.free < 0 ||
+    compareTurnEnds({ outlook: u }, { outlook: v }) !== 0 ||
+    u.after.attack.hq !== v.after.attack.hq ||
+    u.after.attack.rd !== v.after.attack.rd ||
+    u.after.attack.remote !== v.after.attack.remote ||
+    u.after.attack.rez !== v.after.attack.rez ||
+    u.after.progress !== v.after.progress ||
+    u.after.nextTurn !== v.after.nextTurn ||
+    u.after.secondTurn !== v.after.secondTurn ||
+    !a.schedule ||
+    !b.schedule ||
+    a.schedule.kind === "none" ||
+    a.schedule.kind !== b.schedule.kind ||
+    a.schedule.points !== b.schedule.points ||
+    a.schedule.access !== 0 ||
+    b.schedule.access !== 0
+  )
+    return;
+  const delta = y.immediate.credits - x.immediate.credits;
+  if (
+    !delta ||
+    u.after.cash - v.after.cash !== delta ||
+    u.after.free - v.after.free !== delta
+  )
+    return;
+  return {
+    linearLeaders: tied.map((r) => r.index),
+    selected: delta > 0 ? a.index : b.index,
+    target: "score_fort" as const,
+    method: "fort_install_cost" as const,
+    comparisons: [
+      {
+        against: delta > 0 ? b.index : a.index,
+        criterion: "install_cost",
+        delta: Math.abs(delta),
+      },
+    ],
+  };
+}
+
 export function leadingPlanPrices<T extends Pick<Price, "total">>(
   rows: readonly T[],
 ) {
@@ -306,7 +391,9 @@ export function rankCorpPlans(
   rows: Price[];
   leaders: number[];
   risk?: ReturnType<typeof compareRisk>;
-  tieBreak?: NonNullable<ReturnType<typeof centralTie>>;
+  tieBreak?: NonNullable<
+    ReturnType<typeof centralTie | typeof transferSiteTie>
+  >;
   beyondVictory?: { pointsNeeded: number };
   economicTie?: NonNullable<ReturnType<typeof compareEconomicTie>>;
   transferRiskExcluded?: { index: number; reason: string }[];
@@ -330,7 +417,8 @@ export function rankCorpPlans(
   const tied = leadingPlanPrices(transfer.eligible);
   const tieBreak =
     tied.length > 1 && centralOptions && !tied.includes(prior)
-      ? centralTie(tied, prior, centralOptions, iceAt)
+      ? (centralTie(tied, prior, centralOptions, iceAt) ??
+        transferSiteTie(tied, prior, centralOptions, iceAt))
       : undefined;
   const economicTie =
     compareFreeEconomy && tied.length > 1 && !tieBreak

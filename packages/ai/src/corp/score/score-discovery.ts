@@ -202,6 +202,7 @@ export function discoverCorpDirectScoreProjects({
 }
 
 export function reconcileCorpScoreProjects({
+  newScoreFortFor,
   agendaWindows,
   observeAlternatives,
   input,
@@ -229,6 +230,7 @@ export function reconcileCorpScoreProjects({
   residentProjectIdentities: ReadonlyMap<string, string>;
   centralDefenseAllocation: CorpCentralDefenseAllocation;
   previous: ResidentPlanPortfolio | undefined;
+  newScoreFortFor?: string;
   agendaWindows?: SafekeepingObserver;
   observeAlternatives?: (alternatives: readonly ScoreAlternative[]) => void;
 }): {
@@ -375,8 +377,21 @@ export function reconcileCorpScoreProjects({
       (p.sameTurnCloseout ||
         (p.phase === "install_agenda" && !sites.needsRequote.has(p))),
   );
-  const siteProjects = proposedScoreProjects.filter(
-    (project) =>
+  // A separate Maestro frame can ask for the same uninstalled agenda
+  // behind fresh ICE. Replace only this card's ordinary site preference.
+  // All deadlines, costs, other projects and actual placements still apply.
+  const siteProjects = proposedScoreProjects.filter((project) => {
+    if (
+      newScoreFortFor &&
+      residentScoreDefenseBinding?.agendaInstanceId !== newScoreFortFor &&
+      project.agendaInstanceId === newScoreFortFor &&
+      project.phase === "install_agenda"
+    )
+      return (
+        project.serverId === "new_remote" &&
+        project.routeAssessment === "corp_score_protection_required"
+      );
+    return (
       (project.routeAssessment !== "corp_uncontested_decoy_bluff" ||
         !hasBetterWindow) &&
       !(
@@ -407,8 +422,9 @@ export function reconcileCorpScoreProjects({
         !assetPreservation.preservingProjectIds.has(project.projectId) &&
         project.agendaInstanceId !== undefined &&
         sites.preparedConversions.has(project.agendaInstanceId)
-      ),
-  );
+      )
+    );
+  });
   const origins = observeAlternatives
     ? trackScoreOrigins(
         discoveredScoreProjects,

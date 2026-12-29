@@ -51,6 +51,7 @@ import {
   applySimulationEngineSelection,
 } from "./engine-selection";
 import { assertAiInputIsSideSafe } from "./side-safe-input";
+import { rankCorpPlans } from "./corp-plan-ranking";
 import { validateCompetitionPriceReceipt } from "./corp-plan-comparison-explanation";
 import { play, verifyReplay } from "./corp-fort.test-support";
 function standardSnapshot(
@@ -233,7 +234,7 @@ function diagnose(
   // remove the new H-only independent-selection flag from the live quote request.
   if (!expanded && mode?.corpStrategyRequest)
     delete mode.corpStrategyRequest.independentActions;
-  const observation = state.matchId.startsWith("meister-D-")
+  const observation = /^meister-[DE]-/.test(state.matchId)
     ? beginCorpObservation(input)
     : undefined;
   if (observation && mode?.corpStrategyRequest)
@@ -1700,6 +1701,323 @@ it("C keeps the same controller scheduling capability across a certified native 
 
 /** D: controlled synthetic starts; all selected and continuation actions are
  * native. The actual opening stock is kept, and no hidden identity is used. */
+// Midgame, after the opening window. A wall breaker can reach R&D.
+// The same code gate could either secure R&D or shelter an agenda.
+function meisterEMidgame({
+  multiAccess = true,
+  runnerCredits = 7,
+  cash = 13,
+  breaker = false,
+  ice = 442,
+  multiple = false,
+  remote = true,
+  clicks = 3,
+} = {}) {
+  let state = createGameAfterSetup({
+    matchId: "meister-E-midgame",
+    seed: "meister-E",
+    rulesFormatId: "unlimited",
+    corpDeck: buildEngineDeck(corp),
+    runnerDeck: buildEngineDeck(runner),
+  });
+  state.traceRulesProfile = "modern_open";
+  state = play(
+    state,
+    getLegalActions(state, "corp").find((a) => a.type === "mandatory_draw")!,
+  );
+  state.turnSerial = 8;
+  state.corpDevelopment.turnSerial = 8;
+  state.corp.clicks = clicks;
+  const board = RealEngineFixtureBuilder.forState(state)
+    .withCorpHqSize(0)
+    .withCorpCredits(cash)
+    .withRunnerCredits(runnerCredits)
+    .withCorpIceOnServer("hq", 457)
+    .withRezzedCorpIceOnServer("rd", 477);
+  if (remote) board.withCorpIceOnServer("r1", 449);
+  if (multiAccess) installRunnerHardwareForTest(state, 351);
+  board.withRunnerProgramInstalled(141);
+  if (breaker) board.withRunnerProgramInstalled(226);
+  state.runner.memoryUsed = breaker ? 2 : 1;
+  for (const id of [424, 582, 493, 567, ice]) board.withCorpCardInHq(id);
+  if (multiple) board.withCorpCardInHq(432);
+  expect(validateGameState(state).ok).toBe(true);
+  return state;
+}
+
+it("measures both midgame score forts without overriding a terminal R&D obligation", () => {
+  const state = meisterEMidgame();
+  const { summary } = diagnose(state, "Maestro");
+  const receipt = summary.probe.search!.strategicChoice!;
+  expect(receipt).toMatchObject({
+    block: "priority",
+    protectedFortReview: true,
+    values: null,
+    selected: receipt.reference,
+  });
+  expect(receipt.competition).toBeUndefined();
+  expect(receipt.bindings[receipt.selected]).toMatchObject({
+    action: summary.choice,
+    priority: "P2",
+    site: "rd",
+  });
+  expect(
+    receipt.options[receipt.selected]!.outlook?.after?.attack,
+  ).toMatchObject({
+    terminal: false,
+    maximum: 3,
+  });
+  const observation = summary.observation!;
+  expect(observation.searchLimit).toBe(24);
+  const own = (definition: number) =>
+    state.corp.hq.find(
+      (id) => state.cardInstances[id]?.definitionId === definition,
+    )!;
+  for (const [site, destination, cash] of [
+    ["r1", "r1", 16],
+    ["new_remote", "r2", 17],
+  ] as const) {
+    const action = summary.legal.find(
+      (a) => a.source === own(442) && a.target === site,
+    )!;
+    const slot = receipt.bindings.findIndex((b) => b.action === action.id);
+    expect(receipt.bindings[slot]).toMatchObject({ site, priority: "P4" });
+    expect(receipt.options[slot]).toMatchObject({
+      role: "score",
+      outlook: {
+        after: { agendas: 1, attack: { terminal: true, maximum: 8 } },
+      },
+    });
+    const path = observation.previews.find(
+      (p) =>
+        p.option === slot &&
+        p.stop === "turn_complete" &&
+        p.path.join("/") === "install_card/play_operation/install_card",
+    );
+    expect(path?.followUps).toEqual([
+      { source: own(493), server: null },
+      { source: own(424), server: destination },
+    ]);
+    expect(path?.position?.after).toMatchObject({
+      cash,
+      clicks: 0,
+      agendas: 1,
+    });
+    // Reproduce the exact three actions independently of the forecast.
+    let actual = state;
+    for (const [source, server] of [
+      [own(442), site],
+      [own(493), undefined],
+      [own(424), destination],
+    ] as const) {
+      actual = play(
+        actual,
+        getLegalActions(actual, "corp").find(
+          (a) => a.source === source && a.payload?.serverId === server,
+        )!,
+      );
+    }
+    expect(actual.corp.credits).toBe(cash);
+    expect(
+      actual.corp.servers.find((s) => s.id === destination)!.root,
+    ).toContain(own(424));
+    verifyReplay(state, actual);
+  }
+  expect(diagnose(state, "Oldboy").summary.choice).toBe(summary.choice);
+  const control = diagnose(state, "Maestro", corp, false).summary;
+  expect(control.choice).toBe(summary.choice);
+  expect(control.probe.search?.strategicChoice?.bindings).toHaveLength(1);
+});
+
+it("retains the delegated agenda across both fort sites when HQ contains another agenda", () => {
+  const state = meisterEMidgame({ multiple: true });
+  const result = diagnose(state, "Maestro").summary;
+  const receipt = result.probe.search!.strategicChoice!;
+  const targets = receipt.bindings.map((b) => b.site);
+  expect(targets.sort()).toEqual(["new_remote", "r1", "rd"]);
+  const transfers = result.observation!.previews.filter(
+    (p) =>
+      p.stop === "turn_complete" &&
+      p.path.join("/") === "install_card/play_operation/install_card",
+  );
+  expect(transfers).toHaveLength(2);
+  expect(new Set(transfers.map((p) => p.followUps[1]!.source)).size).toBe(1);
+  expect(transfers.map((p) => p.followUps[1]!.server).sort()).toEqual([
+    "r1",
+    "r2",
+  ]);
+});
+
+it.each([{ breaker: true }, { cash: 8 }, { ice: 491 }, { clicks: 1 }])(
+  "does not certify a midgame fort without an effective funded route %j",
+  (params) => {
+    const state = meisterEMidgame(params);
+    const review = diagnose(state, "Maestro").summary.probe.search!
+      .strategicChoice!;
+    expect(review.block).toBe("priority");
+    expect(review.bindings.map((x) => x.site)).toEqual(["rd"]);
+    expect(review.protectedFortReview).toBeUndefined();
+  },
+);
+
+it("offers both midgame forts once in a free comparison, independent of legal action order", () => {
+  const state = meisterEMidgame({ multiAccess: false, runnerCredits: 1 });
+  for (const reverse of [false, true]) {
+    const { summary } = diagnose(state, "Maestro", corp, true, false, reverse);
+    const receipt = summary.probe.search!.strategicChoice!;
+    expect(receipt.block).toBeNull();
+    expect(receipt.protectedFortReview).toBeUndefined();
+    const forts = receipt.options.flatMap((o, slot) =>
+      o.role === "score" ? [slot] : [],
+    );
+    expect(forts.map((i) => receipt.bindings[i]!.site).sort()).toEqual([
+      "new_remote",
+      "r1",
+    ]);
+    for (const slot of forts) {
+      const offer = receipt.bindings[slot]!;
+      expect(
+        receipt.bindings.filter((b) => b.action === offer.action),
+      ).toHaveLength(1);
+      expect(receipt.options[slot]!.outlook?.after?.agendas).toBe(1);
+      expect(receipt.competition!.rows!.some((r) => r.index === slot)).toBe(
+        true,
+      );
+    }
+    validateCompetitionPriceReceipt(receipt);
+  }
+});
+
+it.each([1, 7])(
+  "can actually build the first midgame fort at %i runner credits",
+  (runnerCredits) => {
+    const opening = meisterEMidgame({
+      multiAccess: false,
+      runnerCredits,
+      remote: false,
+    });
+    releaseAiMatchRuntime(opening.matchId);
+    try {
+      let state = opening;
+      for (let click = 0; click < 3; click++) {
+        const result = diagnose(state, "Maestro", corp, true, true);
+        const { choice, legal, probe } = result.summary;
+        if (click === 0) {
+          const receipt = probe.search!.strategicChoice!;
+          expect(legal.find((a) => a.id === choice)).toMatchObject({
+            definition: 442,
+            target: "new_remote",
+          });
+          expect(receipt.options[receipt.selected]!.role).toBe("score");
+          expect(validateCompetitionPriceReceipt(receipt)).toMatchObject({
+            reason: "change",
+          });
+        }
+        state = result.state;
+      }
+      const fort = state.corp.servers.find((s) => s.id === "r1")!;
+      expect(
+        fort.root.map((id) => state.cardInstances[id]!.definitionId),
+      ).toContain(424);
+      verifyReplay(opening, state);
+    } finally {
+      releaseAiMatchRuntime(opening.matchId);
+    }
+  },
+);
+
+it("does not lose a strictly superior midgame HQ transfer to a tie between its sites", () => {
+  const opening = meisterEMidgame({ multiAccess: false });
+  for (const reverse of [false, true]) {
+    const { summary } = diagnose(
+      opening,
+      "Maestro",
+      corp,
+      true,
+      false,
+      reverse,
+    );
+    const receipt = summary.probe.search!.strategicChoice!;
+    const { rows, leaders } = validateCompetitionPriceReceipt(receipt);
+    expect(receipt.competition).toMatchObject({
+      reason: "change",
+      tieBreak: {
+        method: "fort_install_cost",
+        target: "score_fort",
+        comparisons: [{ criterion: "install_cost", delta: 1 }],
+      },
+    });
+    const forts = rows!.filter((r) => r.hqTransfer === "secured");
+    expect(forts).toHaveLength(2);
+    expect(forts[0]!.total).toBe(forts[1]!.total);
+    expect(forts[0]!.total).toBeGreaterThan(
+      rows!.find((r) => r.index === receipt.reference)!.total,
+    );
+    expect(leaders).toEqual([receipt.selected]);
+    expect(summary.legal.find((a) => a.id === summary.choice)).toMatchObject({
+      definition: 442,
+      target: "new_remote",
+    });
+    // Equal values alone are insufficient. Changing the bound ICE or the
+    // observed risk must preserve the unresolved tie.
+    const options = receipt.options;
+    expect(
+      rankCorpPlans(rows!, receipt.reference, 7, options, String).reason,
+    ).toBe("tie");
+    const control = structuredClone({ rows: rows!, options });
+    const first = control.rows.find((row) => row.index === forts[0]!.index)!;
+    first.attack.maximum -= 1;
+    expect(
+      rankCorpPlans(
+        control.rows,
+        receipt.reference,
+        7,
+        control.options,
+        () => "same",
+      ).reason,
+    ).toBe("tie");
+  }
+});
+
+it("retains the midgame score owner's reasons after the gate must protect R&D", () => {
+  const opening = meisterEMidgame();
+  releaseAiMatchRuntime(opening.matchId);
+  try {
+    let state = diagnose(opening, "Maestro", corp, true, true).state;
+    for (const clicks of [2, 1]) {
+      const result = diagnose(state, "Maestro", corp, true, true);
+      const { dispositions, legal, probe } = result.summary;
+      const installs = legal.filter(
+        (a) => a.definition === 424 && a.type === "install_card",
+      );
+      expect(installs).toHaveLength(2);
+      for (const install of installs) {
+        const reason = dispositions.find((d) => d.actionId === install.id)!;
+        expect(reason.ownerModuleId).toBe("corp.score_agenda");
+        expect(
+          probe.independentActions!.reviews.find(
+            (r) => r.actionId === install.id,
+          ),
+        ).toMatchObject({
+          owner: "corp.score_agenda",
+          status: "unknown",
+          reason: reason.evidenceCode,
+        });
+        if (install.target === "r1")
+          expect(reason.evidenceCode).toBe(
+            clicks === 2
+              ? "corp_score_protection_required:r1"
+              : "corp_last_click_score_install_deferred:r1",
+          );
+      }
+      state = result.state;
+    }
+    verifyReplay(opening, state);
+  } finally {
+    releaseAiMatchRuntime(opening.matchId);
+  }
+});
+
 function meisterDStartingPosition(
   kind: "early_fort" | "last_click",
   agenda = 424,

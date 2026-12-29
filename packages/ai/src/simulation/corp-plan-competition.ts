@@ -780,7 +780,11 @@ export function preparePlanCompetition(
         const window = move ? windows!.get(end) : undefined;
         // The transferred HQ card must itself be affordable and defended.
         // A more attractive agenda elsewhere cannot supply that receipt.
-        let funded = end.free >= 0;
+        // Without a target-specific score horizon, free cash alone is
+        // insufficient to certify a safe transfer. Only a closed access
+        // window proves it. The live horizon below can distinguish the
+        // defended agenda from residual exposure elsewhere.
+        let funded = end.free >= 0 && end.attack?.maximum === 0;
         if (move && scoreHorizon) {
           const agendas = v.own.gripOrHq.filter(
             (c) => c.known && c.type === "agenda",
@@ -867,7 +871,9 @@ export function preparePlanCompetition(
             rows,
             reference,
             facts.context.pointsToWin - v.opponent.agendaPoints,
-            central && centralDefense ? options : undefined,
+            (central && centralDefense) || (transfer && independentActions)
+              ? options
+              : undefined,
             (index) =>
               currentLegalActionsById(s.input).get(
                 entries[index]!.binding.action,
