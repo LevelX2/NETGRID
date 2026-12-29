@@ -3,6 +3,7 @@
 Wiederholbare lokale Betriebs-, Diagnose-, Wartungs- und Arbeitsabläufe.
 
 - [Tests auswählen und ausführen](testing.md)
+- [Deck-Editor in Firefox prüfen](deck-editor-local-check.md) – persönliche Decks, Standarddecks und Sealed in Liste und Tisch.
 - [Maintenance-Control-Plane betreiben](maintenance-control-plane.md)
 - [Account-Alpha betreiben](account-alpha-operations.md)
 - [Vorlagen für Impressum, Datenschutzerklärung und Nutzungsbedingungen](datenschutz-vorlage.md)

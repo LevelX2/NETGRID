@@ -26,7 +26,7 @@ Stärkeausgleich noch ein Nachziehen bei einem schwachen Pool. Das optionale
 Vital-Paket sichert Grundbausteine vorab. Wer Wert auf einen gemeinsamen
 ersten Blick auf die Karten legt, wählt synchronen Deckbau.
 
-Gespielt wird nach [Unlimited](format-validation.md), Revision
+Gespielt wird nach [Unlimited](../format-validation.md), Revision
 `classic-2026-12-06`. Für beide Seiten gelten mindestens 45 Karten. Die Korp
 benötigt zwei Agendapunkte je angefangene fünf Karten, also 18 bei 45 und
 bereits 20 bei 46 bis 50 Karten. Die Kopienzahl ergibt sich aus dem eigenen
@@ -72,7 +72,7 @@ Ablauf erhalten. Der Server prüft Konto und bestätigte Einstellungen gegen
 die ursprüngliche Einladung. Selbstannahme und nachträgliche Änderungen
 dieser Vereinbarung sind ausgeschlossen.
 
-Die [Startmaske](../../../apps/web/features/match-start/SealedStartPanel.tsx)
+Die [Startmaske](../../../../apps/web/features/match-start/SealedStartPanel.tsx)
 bindet die erweiterten Spieloptionen vor der Zuteilung. Dazu gehören
 Trace-Regel, Spieluhr und Kulanz sowie im Solospiel der verfügbare Spielbot.
 Voreingestellt sind das offene moderne Trace-Profil und eine ausgeschaltete
@@ -132,13 +132,13 @@ die 18 Punkte je Pool.
 
 ### Wie die Zuteilung entsteht
 
-1. Der [Katalog](../../../packages/catalog/src/sealed-catalog.ts) liefert
+1. Der [Katalog](../../../../packages/catalog/src/sealed-catalog.ts) liefert
    spielbare Definitionen und Druckfassungen. Die
-   [Profile](../../../packages/decks/src/sealed-profiles.ts) legen Produkte,
+   [Profile](../../../../packages/decks/src/sealed-profiles.ts) legen Produkte,
    Verteilung und zulässige Zusatztitel fest. Mehrere Druckfassungen erhöhen
    die Ziehchance eines Titels nicht. Classic #57 und #58 bleiben wegen
    fehlender Raritätszuordnung außerhalb der Booster.
-2. Der [Generator](../../../packages/decks/src/sealed.ts) prüft Katalog und
+2. Der [Generator](../../../../packages/decks/src/sealed.ts) prüft Katalog und
    Profilrevisionen. Pro Set, Seite und Rarität mischt er einen gemeinsamen
    virtuellen Bogen mit je einem Exemplar jedes geeigneten Titels. Erst
    nach Verbrauch beginnt ein neuer Zyklus. Beide Personen teilen diese
@@ -160,10 +160,10 @@ die 18 Punkte je Pool.
 
 ## Deckbau
 
-Der [gemeinsame Editor](../../../apps/web/features/decks/SealedDeckEditor.tsx)
+Der [gemeinsame Editor](../../../../apps/web/features/decks/SealedDeckEditor.tsx)
 öffnet die private Kartenbibliothek in Liste oder Tisch. „Meine Decks“
 wechselt in die persönliche Bibliothek. Die
-[Auswahl der Vorbereitungen](../../../apps/web/features/decks/DeckWorkspaceNavigation.tsx)
+[Auswahl der Vorbereitungen](../../../../apps/web/features/decks/DeckWorkspaceNavigation.tsx)
 öffnet andere eigene Begegnungen. Die Kurzkennung am Pool hilft bei der
 Zuordnung. Sie ist kein Einladungscode. Die Rückkehr zur Startseite lässt
 die Vorbereitung bestehen. Bei ungespeicherten Änderungen kann man speichern
@@ -190,15 +190,15 @@ Entwurf offen. Eine laufende Bauuhr läuft auch außerhalb des Editors weiter.
   halbtransparent in der Kartenmitte. Der Stapelzähler zählt alle Exemplare.
   Verschieben zwischen Stapeln verbraucht keine weitere Karte.
 - Unter „Ansicht“ lässt sich nach Typ und Name oder nach gedruckten Kosten
-  auf- und absteigend sortieren. Das [Setsymbol](../../../apps/web/features/cards/CardSetSymbol.tsx)
+  auf- und absteigend sortieren. Das [Setsymbol](../../../../apps/web/features/cards/CardSetSymbol.tsx)
   zeigt das Set durch seine Form und die Rarität durch seine Farbe.
   Häufig ist schwarz, ungewöhnlich silbern, selten golden und Vital violett.
   Eine unbekannte Rarität bleibt neutral. Die Vorschau weicht bei Platzmangel
   seitlich aus.
-- Auf breiten Bildschirmen teilt ein [verschiebbarer Trenner](../../../apps/web/features/decks/DeckTableDivider.tsx)
+- Auf breiten Bildschirmen teilt ein [verschiebbarer Trenner](../../../../apps/web/features/decks/DeckTableDivider.tsx)
   den Platz zwischen Tisch und Bibliothek auf. Er funktioniert in beiden
   Deckmodi per Ziehen und Tastatur. Bei schmaler Ansicht stehen die Bereiche
-  untereinander. Die [UI-Vorgaben](../ui/ui-structure-guide.md#persönliche-und-sealed-editorbereiche)
+  untereinander. Die [UI-Vorgaben](../../ui/ui-structure-guide.md#persönliche-und-sealed-editorbereiche)
   beschreiben Scrollverhalten, Fokus, Filter und Größen.
 
 ### Was ist verbindlich?
@@ -217,9 +217,9 @@ abgelaufene Vorbereitung gibt dabei keine Karten mehr zurück.
 
 ### Prüfung auf dem Server
 
-Die [Kontoschnittstelle](../../../apps/web/features/match-start/sealed-client.ts)
+Die [Kontoschnittstelle](../../../../apps/web/features/match-start/sealed-client.ts)
 unter `/api/account/sealed` trennt Vorschau, Zuteilung, Einladungen, Entwürfe,
-Registrierung und Bauphase. Der [Sitzungsdienst](../../../apps/server/src/sealed-sessions.ts)
+Registrierung und Bauphase. Der [Sitzungsdienst](../../../../apps/server/src/sealed-sessions.ts)
 bindet die Rechte an das angemeldete Konto. Schreibzugriffe erfordern die
 Origin- und CSRF-Prüfung. Das Konto sieht eigene Karten und Entwürfe sowie
 den zulässigen Bereitschaftsstand des Gegenübers. Gegendeck, fremde
@@ -229,7 +229,7 @@ Server.
 - Die Account-Datenbank bindet die Anfrage-ID an Konto und normalisierten
   Inhalt. Ein identischer erneuter Aufruf liefert die vorhandene Zuteilung.
   Abweichende Inhalte unter derselben ID scheitern.
-- Die [Besitzprüfung](../../../packages/decks/src/sealed-session.ts)
+- Die [Besitzprüfung](../../../../packages/decks/src/sealed-session.ts)
   zählt die Exemplare je kanonischer Karten-ID über alle Zeilen und
   Druckfassungen. Zwei Einzelzeilen für dieselbe einmal gezogene Karte
   scheitern genauso wie eine Zeile mit Menge zwei. Ein zugelassenes Set
@@ -244,7 +244,7 @@ Server.
 
 ## Partie und Serie
 
-**Gegen den Computer.** Der [Deckbau-Bot](../../../packages/ai/src/sealed-deckbuild.ts)
+**Gegen den Computer.** Der [Deckbau-Bot](../../../../packages/ai/src/sealed-deckbuild.ts)
 erhält ausschließlich seinen eigenen Pool. Er berücksichtigt unter anderem
 Agenden, Wirtschaft, Kosten, ICE und Breaker-Abdeckung. Gewichtete Auswahl
 sorgt für reproduzierbare Varianten. Die Prüfung deckt weder alle Kombinationen
@@ -263,8 +263,8 @@ der Runner-Bot vorgesehen. Wer durchgehend Korp spielt, braucht keine
 Korp-Bot-Auswahl. Bei zufälliger Seite oder Seitenwechsel gilt die
 vorab gewählte Variante für die Partien, in denen der Mensch Runner ist.
 
-**Gemeinsamer Start.** Für den [synchronen Baubeginn](../../../apps/server/src/sealed-build-phases.ts)
-und den [Spielstart](../../../apps/server/src/http-server.ts) über
+**Gemeinsamer Start.** Für den [synchronen Baubeginn](../../../../apps/server/src/sealed-build-phases.ts)
+und den [Spielstart](../../../../apps/server/src/http-server.ts) über
 `POST /api/matches` holt der Server getrennte Zustimmungen ein.
 Der erste Klick allein startet keine gemeinsame Partie. Beide Konten müssen
 den aktuellen Stand mit einer frischen, bestätigten Verbindung freigeben.
@@ -325,12 +325,12 @@ Aktualisieren, Bearbeiten, Neustart und gescheiterte Wiederaufnahme
 verlängern keine Frist. Erst nach echter Fortsetzung kann eine neue
 bewusste Pause eine neue Zusage auslösen.
 
-Die [Servereinstellungen](../../../apps/server/src/match-interruption-policy.ts)
+Die [Servereinstellungen](../../../../apps/server/src/match-interruption-policy.ts)
 führen `consciousStorageDays` (1 bis 3650), `maxStoredHumanMatchesPerHost`
 (gemeinsame Plätze pro Konto), `maxStoredAiMatchesPerAccount` und
 `maxActiveMatchesPerAccount`. Das sind Vorgabewerte. Für eine konkrete
 Installation zählen die wirksame Konfiguration und die bereits zugesagten
-Termine. Der [gemeinsame Speichervertrag](sealed-persistence-s4.md) erklärt
+Termine. Der [gemeinsame Speichervertrag](../../live-match/encounter-storage.md) erklärt
 die Abfolge bei konkurrierenden Speicher-, Ablauf- und Wiederaufnahmevorgängen.
 
 ## Nachweise und Grenzen
@@ -342,12 +342,12 @@ ist hier berücksichtigt. Für Änderungen sind folgende Nachweise relevant.
 
 | Frage | Befund und wiederholbare Prüfung |
 | --- | --- |
-| Reicht der Pool? | Die [Profil- und Stichprobenreferenz](sealed-generator-s1.md) dokumentiert 5.500 Zuteilungen mit 11.000 paarweise abhängigen Pools. Ohne Paket lagen bei zehn Chrysalid-Boostern 991 von 1.000 Pools unter 18 Punkten, bei neun Original plus zwei Chrysalid fünf, bei zehn plus zwei keiner. Null beobachtete Ausfälle sind keine Garantie. [Generatorprüfungen](../../../packages/decks/src/sealed.test.ts) prüfen die mathematischen Grenzen gesondert. |
-| Bleibt die Zuteilung verbindlich? | [Sitzungsprüfungen](../../../apps/server/src/sealed-sessions.test.ts) decken Besitz, Versionen, getrennte Varianten und verdeckte Pools ab. [Bot-Deckbau](../../../packages/ai/src/sealed-deckbuild.test.ts) und [Solo-Start](../../../apps/server/src/sealed-solo.test.ts) prüfen die getrennten Zuständigkeiten. |
-| Bleibt eine Begegnung über Unterbrechungen konsistent? | [Einladung und gemeinsamer Start](../../../apps/server/src/sealed-s4-http.test.ts), [Serienablauf](../../../apps/server/src/sealed-s5-http.test.ts), [gespeicherte Nachfolger](../../../apps/server/src/sealed-series-storage.test.ts) und [bewusste Pause](../../../apps/server/src/sealed-conscious-lifecycle.test.ts) prüfen die Serverpfade einschließlich Fehlerfällen. |
-| Ist der Editor bedienbar? | Bei der lokalen Firefox-Abnahme wurden schmale und breite Fenster, Scrollen, Wechsel zwischen Vorbereitungen, Abbruch, ein gespeichertes und wieder geöffnetes Runner-Deck mit 45 Karten sowie Registrierung und Start gegen Maestro ohne Uhr geprüft. Die Tischaufteilung ließ sich nach dem Verschieben von Karten ändern, ohne den Entwurf zu verlieren. [Tisch und Tastatur](../../../tests/e2e/deck-editor-selection.spec.ts) sowie [Restbestand](../../../apps/web/features/decks/sealed-restbestand-ui.test.tsx) sichern diese Bereiche ab. |
+| Reicht der Pool? | Die [Profil- und Stichprobenreferenz](sealed-generator.md) dokumentiert 5.500 Zuteilungen mit 11.000 paarweise abhängigen Pools. Ohne Paket lagen bei zehn Chrysalid-Boostern 991 von 1.000 Pools unter 18 Punkten, bei neun Original plus zwei Chrysalid fünf, bei zehn plus zwei keiner. Null beobachtete Ausfälle sind keine Garantie. [Generatorprüfungen](../../../../packages/decks/src/sealed.test.ts) prüfen die mathematischen Grenzen gesondert. |
+| Bleibt die Zuteilung verbindlich? | [Sitzungsprüfungen](../../../../apps/server/src/sealed-sessions.test.ts) decken Besitz, Versionen, getrennte Varianten und verdeckte Pools ab. [Bot-Deckbau](../../../../packages/ai/src/sealed-deckbuild.test.ts) und [Solo-Start](../../../../apps/server/src/sealed-solo.test.ts) prüfen die getrennten Zuständigkeiten. |
+| Bleibt eine Begegnung über Unterbrechungen konsistent? | [Einladung und gemeinsamer Start](../../../../apps/server/src/sealed-s4-http.test.ts), [Serienablauf](../../../../apps/server/src/sealed-s5-http.test.ts), [gespeicherte Nachfolger](../../../../apps/server/src/sealed-series-storage.test.ts) und [bewusste Pause](../../../../apps/server/src/sealed-conscious-lifecycle.test.ts) prüfen die Serverpfade einschließlich Fehlerfällen. |
+| Ist der Editor bedienbar? | Bei der lokalen Firefox-Abnahme wurden schmale und breite Fenster, Scrollen, Wechsel zwischen Vorbereitungen, Abbruch, ein gespeichertes und wieder geöffnetes Runner-Deck mit 45 Karten sowie Registrierung und Start gegen Maestro ohne Uhr geprüft. Die Tischaufteilung ließ sich nach dem Verschieben von Karten ändern, ohne den Entwurf zu verlieren. [Tisch und Tastatur](../../../../tests/e2e/deck-editor-selection.spec.ts) sowie [Restbestand](../../../../apps/web/features/decks/sealed-restbestand-ui.test.tsx) sichern diese Bereiche ab. |
 
-Die [Browserprüfung mit zwei Kontokontexten](../../../apps/web/features/match-start/sealed-ui-browser-check.mjs)
+Die [Browserprüfung mit zwei Kontokontexten](../../../../apps/web/features/match-start/sealed-ui-browser-check.mjs)
 verwendet simulierte Serverantworten. Die Serverprüfungen sind davon
 getrennt. Daraus folgt noch kein Nachweis einer vollständigen gemeinsamen
 Partie zweier Menschen unter Alltagsbedingungen. Die Stichprobe misst
@@ -377,14 +377,14 @@ Diese Seite führt den Projektstand. Die ursprünglichen Konzepte und die
 Entwicklungsschritte sind über die Dateihistorie nachvollziehbar.
 Vier ergänzende Unterlagen haben eine eigene Aufgabe.
 
-- Die [Generatorreferenz](sealed-generator-s1.md) hält die geprüften
+- Die [Generatorreferenz](sealed-generator.md) hält die geprüften
   Kandidaten, die Berechnung der Grenzen und die reproduzierbare Messreihe
   für Vergleiche bei Profiländerungen fest.
-- Der [Speichervertrag](sealed-persistence-s4.md) gilt gemeinsam für
+- Der [Speichervertrag](../../live-match/encounter-storage.md) gilt gemeinsam für
   Constructed und Sealed. Er beschreibt die technische Wiederherstellung.
-- Die [Firefox-Prüfanleitung](../../runbooks/sealed-editor-s6-local-check.md)
+- Die [Prüfanleitung für den Deck-Editor](../../../runbooks/deck-editor-local-check.md#sealed)
   enthält wiederholbare Bedienprüfungen für den gemeinsamen Editor.
-- Die [englische Spielanleitung](../../wiki/Sealed.md) richtet sich an
+- Die [englische Spielanleitung](../../../wiki/Sealed.md) richtet sich an
   Spielende. Technische Vertragsdetails bleiben in der Architektur.
 
 Bei einer Änderung zuerst die betroffene Regel, Schnittstelle oder
