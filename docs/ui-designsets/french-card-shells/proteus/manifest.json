@@ -899,11 +899,11 @@
       "title": "Pavit Bharat",
       "art": "data/card-assets/localized/de/art/onr_proteus_069_pavit-bharat.png",
       "artSHA256": "db5d8b9476848925c66fd0ec4b5759048e88f80a58b3f289bb19bb80bcb597c5",
-      "frenchRulesSHA256": "9868127d86306e5f6f040af61b877e4067922c568451ce3e4147082895a8d312",
-      "printedSpecSHA256": "34c60f44cf42b337f19595eef1d42d388e5c969cae7fc61ec03f15de535b07cb",
+      "frenchRulesSHA256": "d5b0603c42f4d4ee39c76fd93e35c321c77b09cc08374b1911d99d96e959cc0a",
+      "printedSpecSHA256": "d55589ef4d6f3b4a023329ae42cfb688bf228b585455c935ec6ef3d53a348591",
       "file": "onr_proteus_069_pavit-bharat-fr-sans-titre.webp",
-      "sha256": "57778e90a95ef5c19bd959ad6c60d92761cf1a922c1ec702739cccd9e0c96a1c",
-      "ruleFont": 31
+      "sha256": "a31dec93899eb27bc91cf7b244c972e19eedb1c29247b8c178acfd030929d66a",
+      "ruleFont": 33
     },
     {
       "cardDefinitionId": 128,

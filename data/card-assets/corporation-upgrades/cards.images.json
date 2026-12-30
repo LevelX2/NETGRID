@@ -1640,8 +1640,8 @@
         "de": "Pavit Bharat",
         "fr": "Pavit Bharat"
       },
-      "printedSpecSHA256": "34c60f44cf42b337f19595eef1d42d388e5c969cae7fc61ec03f15de535b07cb",
-      "rulesTextSHA256": "e552c7d2b39e181d16bc3fd39d1144909bfbe6052c68b5196fd1de9f291aefb9",
+      "printedSpecSHA256": "d55589ef4d6f3b4a023329ae42cfb688bf228b585455c935ec6ef3d53a348591",
+      "rulesTextSHA256": "11ca6023fb8541300c75f2fddb380c5295b538cc21c5150721a088e2ef2bbf37",
       "subtypes": ["sysop"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
@@ -1658,25 +1658,25 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_069_pavit-bharat.webp",
-        "sha256": "a9cb8daa14b224a43617aa027725d413da1529d583a1334b42659a4f52c5c39c"
+        "sha256": "7cae318c01ef03e64f3be9c84628da37fed860a5533129f29b27c37c20ee4bea"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_proteus_069_pavit-bharat-en-d8c3da24785875d0.webp",
-        "sha256": "d8c3da24785875d0d4f3a22f4c7a4702a8fb0ffd95928692152d9329cbf88678",
+        "file": "generated-corporation-upgrades/onr_proteus_069_pavit-bharat-en-c3b92405da45f5b8.webp",
+        "sha256": "c3b92405da45f5b8952c851a274cd3db07c5d3bac86faf35dd99d59f39008f22",
+        "byteSize": 522868,
         "layout": {
           "ruleFont": 28,
           "titleFont": 57,
           "typeFont": 44,
-          "bottom": 938.2400000000002,
+          "bottom": 972.6800000000003,
           "limit": 977,
-          "lineCount": 7
-        },
-        "byteSize": 520852
+          "lineCount": 8
+        }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_069_pavit-bharat-fr-393214d72c3729dc.webp",
-        "sha256": "393214d72c3729dcf40003d96c4fda2b7eb09d87585d72207cf2713f8164ad68",
-        "byteSize": 497032
+        "file": "generated-corporation-upgrades/onr_proteus_069_pavit-bharat-fr-63314761bef52616.webp",
+        "sha256": "63314761bef526166cea784a8e537c00139423048eab793bae0d9956e6be9289",
+        "byteSize": 519944
       }
     },
     {
