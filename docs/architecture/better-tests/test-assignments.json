@@ -13681,7 +13681,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "cb5bde0028c164b5085e5399833fc5ff4bf60097",
+    "observedMain": "6cf7c26bc86b736d9c49c3eb19ceb4d32c1868ab",
     "activeNewPackets": 13,
     "ready": 10,
     "blocked": 2,
@@ -13691,8 +13691,8 @@
     "protectedMeisterDPackets": 0,
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
-    "originalOpenTQPackets": 7,
-    "activeTestQualityPackets": 20,
+    "originalOpenTQPackets": 6,
+    "activeTestQualityPackets": 19,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13710,8 +13710,8 @@
     "remainingFilesWithUnacceptedScope": 4,
     "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
     "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
-    "acceptedOriginalTQPackets": 324,
-    "acceptedTestQualityPackets": 480,
+    "acceptedOriginalTQPackets": 325,
+    "acceptedTestQualityPackets": 481,
     "partialReturns": 1
   },
   "meisterDRelease": {
@@ -14026,8 +14026,8 @@
   ],
   "oldTQReview": {
     "date": "2026-12-30",
-    "acceptedPackets": 324,
-    "remainingPackets": 7,
+    "acceptedPackets": 325,
+    "remainingPackets": 6,
     "acceptedInThisReconciliation": [
       {
         "code": "TQ-27-F34",
@@ -14061,12 +14061,6 @@
       }
     ],
     "remaining": [
-      {
-        "code": "TQ-30-F18",
-        "url": "https://chatgpt.com/space/page_afa767de09808191bb38c6bd6be548a2",
-        "title": "TQ-30-F18 · Browser · Lokale Bilder und Oberflächenoptionen",
-        "category": "browser_bearbeitung_offen"
-      },
       {
         "code": "TQ-30-F19",
         "url": "https://chatgpt.com/space/page_95893523d6d08191991b7c89fd912c80",
@@ -14134,9 +14128,10 @@
         "TQ-30-F16",
         "TQ-30-F17",
         "TQ-30-F21",
-        "TQ-30-F20"
+        "TQ-30-F20",
+        "TQ-30-F18"
       ],
-      "remainingPackets": 3,
+      "remainingPackets": 2,
       "rounds": [
         "W1",
         "W2",
@@ -14156,7 +14151,8 @@
         "B12",
         "B13",
         "B17",
-        "B16"
+        "B16",
+        "B14"
       ],
       "evidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-29/Abnahmen.json"
     },
@@ -15113,6 +15109,49 @@
         "command": "corepack pnpm exec playwright test tests/e2e/netgrid-fort-columns.spec.ts tests/e2e/netgrid-runner-zone-layout.spec.ts tests/e2e/netgrid-server-layout.spec.ts --project=firefox --workers=1; corepack pnpm test:e2e tests/e2e/match-rail.spec.ts tests/e2e/netgrid-resource-strip.spec.ts --project=firefox --workers=1",
         "commit": "cb5bde0028c164b5085e5399833fc5ff4bf60097",
         "round": "B16",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F18",
+        "url": "https://chatgpt.com/space/page_afa767de09808191bb38c6bd6be548a2",
+        "title": "Browser · Lokale Bilder und Oberflächenoptionen",
+        "passed": 12,
+        "unit": "Browser-Varianten",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/e2e/options.spec.ts",
+            "scope": "Vier ursprüngliche Fälle; neuer Fall Neues Profil startet … ausgeschlossen.",
+            "finalSha256": "bce283f47d1c47528b502f5819830c0a51d7fc5aa35774c2fb6999d6ce7a989c",
+            "gitBlob": "27cd55e730f9b567678da7f48e2a131358ebebbd"
+          },
+          {
+            "path": "tests/e2e/workspace-theme.spec.ts",
+            "finalSha256": "c42d312953c29a187ae5f75ae035f299d6323430074fc1705d3fe85c028a935e",
+            "gitBlob": "1e8db7d46fd4037737fd7d1ebb8e85d50c3dca66"
+          },
+          {
+            "path": "tests/e2e/local-images.spec.ts",
+            "finalSha256": "db543d386576dc7c3a6ec366d10ceaf4076ae9b6e5b475dfef76393d448ec809",
+            "gitBlob": "3aa76c4fcae62a29d98c332a36c2689f97caf297"
+          },
+          {
+            "path": "tests/e2e/player-portraits.spec.ts",
+            "finalSha256": "74e064cace2d2cf79b6fb825873090c58bdebef5680e2cd0d6e85e8984b41a97",
+            "gitBlob": "46ad4eab799dfcef91217b65221f296f2964e6b1"
+          }
+        ],
+        "summary": "Neun App-Varianten und drei Porträtvarianten grün. Benötigte Optionsreiter und Spielbereiche werden einzeln statt über Gesamtzahlen oder Inhaltspositionen geprüft. Tastaturwechsel, gespeicherte Einstellungen, stumme Audioautomation, Originalbilder, lokaler Import, Offline-Wiederherstellung und Kontoisolation bleiben erhalten. Zusätzliche Bedienelemente bestehen; fehlende Pflichtbereiche scheitern in beiden geänderten Fällen. Gegenproben bytegleich zurückgenommen; beide unverfälschten Fälle danach grün.",
+        "evidence": [
+          "B14-native-basis.json",
+          "B14-component-basis.json",
+          "B14-zusaetzliche-Navigation.json",
+          "B14-fehlende-Pflichtnavigation.json",
+          "B14-final.json"
+        ],
+        "command": "corepack pnpm test:e2e tests/e2e/local-images.spec.ts tests/e2e/options.spec.ts tests/e2e/workspace-theme.spec.ts --grep-invert \"Neues Profil startet\" --project=firefox --workers=1; corepack pnpm exec playwright test tests/e2e/player-portraits.spec.ts --project=firefox --workers=1; zwei geänderte Fälle gezielt mit --grep \"Die Optionen trennen|the running game reuses\"",
+        "commit": "6cf7c26bc86b736d9c49c3eb19ceb4d32c1868ab",
+        "round": "B14",
         "date": "2026-12-30"
       }
     ]
