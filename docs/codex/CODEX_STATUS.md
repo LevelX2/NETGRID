@@ -90,9 +90,11 @@ when the installation, both activations and all advances fit the same
 budget. The [second R&D installation](../architecture/ai/projekt-meister.md#zweite-p2-schutzschicht-vor-fe)
 now depends on its effect against affordable runs, including finite
 payouts from a visible Short-Term Contract. A protected installation
-can keep a six-click scoring deadline after a run. Free play still
-needs to choose that fort in the first place. Existing series cannot
-establish a win-rate advantage for H.
+can keep a six-click scoring deadline after a run. In the
+[HQ and remote comparison](../architecture/ai/projekt-meister.md#wertungsfort-oder-hq-schützen),
+protecting HQ prevents a possible theft. With HQ already covered, H
+can miss a scoring deadline by spending one extra credit on the site.
+Existing series cannot establish a win-rate advantage for H.
 
 ### Proper Engine
 
