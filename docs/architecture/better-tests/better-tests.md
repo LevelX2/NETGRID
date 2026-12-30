@@ -175,6 +175,12 @@ bleibt ein gesonderter Engine-Befund. Für BT-149 wurde keine Partie gestartet.
 | [BT-143](https://chatgpt.com/space/page_c73fd7761fd88191af216451a72a152a) | 3/6. Berichtsteile zu Verteidigung, konkurrierenden Wertungsprojekten und einer zunächst abgelehnten Installation an kontrollierte Entscheidungen binden. Neben den Aktionsnummern hat sich die Prioritätsbewertung geändert. |
 | [BT-144](https://chatgpt.com/space/page_3a1c725a12a08191be2ca47002ce34e0) | 7/11. Die vier Eingaben müssen den Einkommensvergleich, Hand- und Wirtschaftshilfe sowie den Teilwechsel mit unbewerteter Ziehung tatsächlich auslösen. |
 
+Die parallele Picasso-Fortschreibung von BT-145 bindet den bewahrten Bildteil
+an den ausdrücklich gewählten Originalpfad. Die bisherigen Herkunfts- und
+Byteprüfungen bleiben erhalten. Alle fünf vorhandenen Studio-Fälle bestanden
+in der gezielten Nachprüfung. Das Register bewahrt die ursprüngliche Abnahme
+und bindet die aktuelle Fassung aus 356263cbcf separat unter `currentReview`.
+
 ### Lokale Abnahme der neuen BT-Rückgaben
 
 Am 30.12.2026 wurden 34 gelieferte Pakete mit 50 unterschiedlichen Testdateien
