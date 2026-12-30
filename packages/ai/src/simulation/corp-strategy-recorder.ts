@@ -320,10 +320,18 @@ function completeFrame(
             choice.competition?.reason !== "change" &&
             !(
               choice.competition?.reason === "conditional_draw" &&
-              "drawOrder" in choice.competition &&
-              choice.competition.drawOrder?.preferred &&
-              choice.competition.drawOrder.draw === choice.selected &&
-              window.actionType === "draw_card"
+              (("drawOrder" in choice.competition &&
+                choice.competition.drawOrder?.preferred &&
+                choice.competition.drawOrder.draw === choice.selected &&
+                window.actionType === "draw_card") ||
+                ("drawReview" in choice.competition &&
+                  choice.competition.drawReview?.preferred === choice.selected &&
+                  choice.competition.drawReview.draws.some(
+                    (d) =>
+                      d.index === choice.selected && d.action === window.actionId,
+                  ) &&
+                  (window.actionType === "draw_card" ||
+                    window.actionType === "play_operation")))
             )) ||
           window.selection !== "direct")) ||
       (choice.values && !comparable) ||
