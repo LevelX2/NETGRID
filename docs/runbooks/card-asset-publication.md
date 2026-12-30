@@ -8,6 +8,19 @@ bindet einen geprüften Stand an eine Softwareversion.
 
 ## Veröffentlichter Bestand
 
+### MW-R22: deutscher Selbsttrash-Preis vom 30.12.2026
+
+[Spielbildkorrektur MW-R22](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-better-tests-f42-20261230) setzt ausschließlich die freigegebene deutsche Kostenformulierung von „Du warst nie hier“ mit genau einem Selbsttrash-Symbol. Die übrigen 2.929 Spielbildbindungen aus v11, alle elf bisherigen Spielarchive und Produktionsstand v10 bleiben erhalten.
+
+| Datei | Byte | SHA-256 |
+| --- | ---: | --- |
+| assets-game-better-tests-f42-20261230.index.json | 2.393.316 | 957355ac6dff995a94f01b8a4270bbdc39ee063f2d24696915e8c754639de6d3 |
+| assets-game-better-tests-f42-20261230-part-0001.zip | 513.574 | fb9dcd81d72d91a1bdba6734fe59ac660a8b5a3b54bbc6c8a9b689893b4800c0 |
+
+Bildbasis ist ffd5bdc0dd8803643cf6d734e76cc9556dec8e32. Release 504301231 wurde am 2026-12-30T17:42:32Z unveränderlich am Asset-Commit 5f71e274a58f2b06aa16bd21da0c0001bfad4ff1 veröffentlicht. Beide serverseitigen Digests und die GitHub-Attestierung stimmen mit den lokalen Dateien überein. Das neue Bild ist bytegleich zur bereits unter Firefox und offline geprüften Korrektur: SHA-256 126142abb442a1daf15cbf30a67e343345ea25022948646f00eeaeb49338eec5, 513.324 Byte, 756 × 1056 Pixel.
+
+Die ausdrücklich freigegebene private OneDrive-Sicherung hat vier Dateien mit insgesamt 3.245.446 Byte ergänzt; alle vier sind synchronisiert. Plan-SHA-256 ist 8e346099ba32d4a103808d8744438dce26e9956e558d5cdc1ebb6e743c4930cb, Sicherungslisten-SHA-256 7bdeafd4ddec26934c5e941f81b9efca0837817f073998780a3352cd29f9468a. Freier Cloudspeicher wurde vor dem Kopieren geprüft. Keine neue vollständige Rücksicherungs- oder Frischabrufprobe; der normale inkrementelle Bezug prüft die aktuelle Auswahl.
+
 ### Spielbilder v11 vom 30.12.2026
 
 [Spielbilder v11](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-v11) aktualisieren ausschließlich Pavit Bharat in DE, EN und FR. Alle drei Texte berücksichtigen den Run auf ein ungeschütztes Fort. Die übrigen 2.927 Zuordnungen, die zehn bisherigen Spielarchive und der Produktionsstand v10 bleiben erhalten.
