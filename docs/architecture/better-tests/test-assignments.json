@@ -13645,7 +13645,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "bd898d5906c9a3ed0316ddb6d089ee1f05fe6e2e",
+    "observedMain": "3c3783f66b1d48568a18842b347159f836914e8f",
     "activeNewPackets": 13,
     "ready": 10,
     "blocked": 2,
@@ -13655,8 +13655,8 @@
     "protectedMeisterDPackets": 0,
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
-    "originalOpenTQPackets": 29,
-    "activeTestQualityPackets": 42,
+    "originalOpenTQPackets": 25,
+    "activeTestQualityPackets": 38,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13674,8 +13674,8 @@
     "remainingFilesWithUnacceptedScope": 4,
     "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
     "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
-    "acceptedOriginalTQPackets": 302,
-    "acceptedTestQualityPackets": 458,
+    "acceptedOriginalTQPackets": 306,
+    "acceptedTestQualityPackets": 462,
     "partialReturns": 1
   },
   "meisterDRelease": {
@@ -13990,8 +13990,8 @@
   ],
   "oldTQReview": {
     "date": "2026-12-30",
-    "acceptedPackets": 302,
-    "remainingPackets": 29,
+    "acceptedPackets": 306,
+    "remainingPackets": 25,
     "acceptedInThisReconciliation": [
       {
         "code": "TQ-27-F34",
@@ -14164,12 +14164,6 @@
         "category": "artefakte_fehlen"
       },
       {
-        "code": "TQ-27-F48",
-        "url": "https://chatgpt.com/space/page_2629dc5364b0819191ea32ca454ab937",
-        "title": "TQ-27-F48 · Werkzeuge und Root-Tests · Windows · Launcher und Prozessbesitz",
-        "category": "windows_bearbeitung_offen"
-      },
-      {
         "code": "TQ-27-F50",
         "url": "https://chatgpt.com/space/page_74bbec01df8c8191b01c0ba1c26595c9",
         "title": "TQ-27-F50 · Werkzeuge und Root-Tests · Windows · Setup-Paket und Installationsfortschritt",
@@ -14180,33 +14174,24 @@
         "url": "https://chatgpt.com/space/page_7787ec4d65988191a034b40e23016a61",
         "title": "TQ-27-F51 · Werkzeuge und Root-Tests · Windows · Setup-Aufruf und erneutes Öffnen",
         "category": "windows_bearbeitung_offen"
-      },
-      {
-        "code": "TQ-27-F52",
-        "url": "https://chatgpt.com/space/page_27b37b0997b08191b71e489112aa2ecf",
-        "title": "TQ-27-F52 · Werkzeuge und Root-Tests · Windows · Update-Daten und Neustart",
-        "category": "windows_bearbeitung_offen"
-      },
-      {
-        "code": "TQ-27-F53",
-        "url": "https://chatgpt.com/space/page_f7b6d55dfbf48191803c3c433e83e43b",
-        "title": "TQ-27-F53 · Werkzeuge und Root-Tests · Windows · Übergabe des Updates",
-        "category": "windows_bearbeitung_offen"
-      },
-      {
-        "code": "TQ-27-F54",
-        "url": "https://chatgpt.com/space/page_5a238db87e588191a90b39c2e89d108f",
-        "title": "TQ-27-F54 · Werkzeuge und Root-Tests · Windows · Wiederherstellung und Setup-Cache",
-        "category": "windows_bearbeitung_offen"
       }
     ],
     "evidence": "docs/Berichte/Better-Tests-Abgleich311/Altauftraege-Abgleich-3012/",
     "reusedEvidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-121/Restauftraege/Pruefstand.md",
     "local29": {
       "requestedPackets": 29,
-      "accepted": ["TQ-27-F33", "TQ-27-F46", "TQ-27-F47", "TQ-27-F49"],
-      "remainingPackets": 25,
-      "rounds": ["W1", "W2"],
+      "accepted": [
+        "TQ-27-F33",
+        "TQ-27-F46",
+        "TQ-27-F47",
+        "TQ-27-F49",
+        "TQ-27-F48",
+        "TQ-27-F52",
+        "TQ-27-F53",
+        "TQ-27-F54"
+      ],
+      "remainingPackets": 21,
+      "rounds": ["W1", "W2", "W3"],
       "evidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-29/Abnahmen.json"
     },
     "localAcceptances": [
@@ -14373,6 +14358,210 @@
         "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.MsiHelperExit.Framework.Tests/Netgrid.MsiHelperExit.Framework.Tests.csproj -c Release -p:RestoreLockedMode=true",
         "commit": "bd898d5906",
         "round": "W2",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-27-F48",
+        "url": "https://chatgpt.com/space/page_2629dc5364b0819191ea32ca454ab937",
+        "title": "TQ-27-F48 · Werkzeuge und Root-Tests · Windows · Launcher und Prozessbesitz",
+        "passed": 1,
+        "unit": "nativer Prüfeinstieg",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/Program.cs",
+            "finalSha256": "25a98e0e708995c88088fbfe6db377ebfc74b6e29fde01ce85ad05fd5a144d7b",
+            "gitBlob": "1be79116ba114e350be30ba484b9782c6984e299"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/HeadlessVerificationTests.cs",
+            "finalSha256": "e4849eb3bb435931136981dd520a4a6f0c4badffec610fb8259e5091923c1c59",
+            "gitBlob": "17224fc75c4af3b468ecea44bef92bed50e383d0"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/InstallationStopTests.cs",
+            "finalSha256": "b9e205601a65cf750d2d0e6ec1b802e88f806808e53685b271587c40ab2897ea",
+            "gitBlob": "23fe386be395a2b46047b71aeda4ae0116feaea6"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/LaunchFenceTests.cs",
+            "finalSha256": "24cc140a63ee6b1fa7fbd18c94bb3866964e9cdb3db72530789e9e3cc2b43b12",
+            "gitBlob": "f89c3d40b5305629fa6343fc1afaafa83a392534"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/NoticesDialogTests.cs",
+            "finalSha256": "8835ccff4df33faff2765d085f14f9bef484b5d62fc4997d254b8bc4825c62c7",
+            "gitBlob": "e69a3c70c1f093c24b50de371dfd1c026b6654e7"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/RuntimeMsiPreparationTests.cs",
+            "finalSha256": "43eff1d3eec613e152286a4711c721fdcd70c58473c61d84cc37a27ffa6deeaf",
+            "gitBlob": "6afd58aa22bc0960092a60ef34f1e8ca98582ed0"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/RuntimeNetworkTests.cs",
+            "finalSha256": "99c06470d900510f124eb4bdfbd0e6349a4cf91f2b96534e764aed2833f0e119",
+            "gitBlob": "acd1a828d0b5ed8e7e9895fa5c13318f05e7b486"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/RuntimePreparationTests.cs",
+            "finalSha256": "90db08743a4e90ba2f32d987ac9a6303bec17c1eb0c901a35b7601b8a27539c0",
+            "gitBlob": "febcedec9ed2543a8f305082aed3a34f136cdfeb"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/RuntimeTransferTests.cs",
+            "finalSha256": "3a3664559d440d6259577b9fcab3adc26ccece543e59e79f6334d8ef8bf704d7",
+            "gitBlob": "1062f992f6f9fbe5276046f0a901c5866f4305b8"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/StagedUpdaterTests.cs",
+            "finalSha256": "94e185fae04633d98bc3df444193d860a2541b110630aea9ebbe5b8e24721517",
+            "gitBlob": "810549ceb828ba54755a4e17648829bdb43e275a"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/StopOwnershipTests.cs",
+            "finalSha256": "1acdf6f171145ff8e0e44a71397fb28a956d76b2446fbb7ff519d581da912670",
+            "gitBlob": "632df521a0c328bb41bb6c3ddf49c42e9f5023f3"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/UpdateFailureTests.cs",
+            "finalSha256": "28c9fdcdc4338d0bdf62a184aa997ec67edcece479c5b435c7327a5d08ef4212",
+            "gitBlob": "6bad276e3f08db669a46f5ef594111938a8fefc4"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/UpdatePreparationTests.cs",
+            "finalSha256": "96134b161d086df27710b53b3472ac566c430281b6d23868a1cc862989597881",
+            "gitBlob": "7733ab7617acfd70a8796101df50bfb077e026c7"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/VerificationOptionsTests.cs",
+            "finalSha256": "b4ba2bbdcdca9ad2af26dcba288e207ad8854fa7ce1bf83e492074d6d082a1fc",
+            "gitBlob": "160ac92f51d1886cbfb88db25496e9dd387cc3ea"
+          }
+        ],
+        "summary": "Launcher-Netzbindung, tatsächlich gebundene Übergabe-/Prüfprozesse, Downloadintegrität und Dialoginhalt unverändert tragfähig; alle nativen Teilprüfungen im vollständigen Projektaufruf grün.",
+        "evidence": ["Netgrid.Launcher.Tests-basis.log"],
+        "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.Launcher.Tests/Netgrid.Launcher.Tests.csproj -c Release",
+        "commit": "67ae935092d2d7be7d8432d6db596ccb25f54936",
+        "round": "W3",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-27-F52",
+        "url": "https://chatgpt.com/space/page_27b37b0997b08191b71e489112aa2ecf",
+        "title": "TQ-27-F52 · Werkzeuge und Root-Tests · Windows · Update-Daten und Neustart",
+        "passed": 123,
+        "unit": "C#-Assertions",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/windows/Netgrid.UpdateData.Tests/Program.cs",
+            "finalSha256": "d2b365f6181752e28cc034f1ff7fd07ecbea23ee4f676a57acf2a0c2adea7545",
+            "gitBlob": "9d934a9690a845c4423b0841a945a84fc21291fb"
+          },
+          {
+            "path": "tests/windows/Netgrid.UpdateData.Tests/ReopenTests.cs",
+            "finalSha256": "a41c4859608916d5fb59ff756e9e6d5fb6b42914fc95a78e40d2b0f6e6047d66",
+            "gitBlob": "b140c7eed1cde619a111457e8f32f667f3f834b2"
+          }
+        ],
+        "summary": "Manifest-Negativfälle wählen feste Fixture-Pfade statt Positionen; zusätzlicher früher Ordner und eingerücktes JSON 123/123 grün, fehlende Elternprüfung rot; vollständiger Rückbau.",
+        "evidence": [
+          "Netgrid.UpdateData.Tests-basis.log",
+          "F52-harmloser-Eintrag-und-JSON-Layout.log",
+          "F52-fehlende-Elternpruefung.log",
+          "Netgrid.UpdateData.Tests-final.log"
+        ],
+        "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.UpdateData.Tests/Netgrid.UpdateData.Tests.csproj -c Release",
+        "commit": "67ae935092d2d7be7d8432d6db596ccb25f54936",
+        "round": "W3",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-27-F53",
+        "url": "https://chatgpt.com/space/page_f7b6d55dfbf48191803c3c433e83e43b",
+        "title": "TQ-27-F53 · Werkzeuge und Root-Tests · Windows · Übergabe des Updates",
+        "passed": 1,
+        "unit": "nativer Prüfeinstieg",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/windows/Netgrid.UpdateHandoff.Tests/Program.cs",
+            "finalSha256": "1b6e7c455ef58b3ae39c37b260ae4feda452185d151022d02b588fd8d57f0c8d",
+            "gitBlob": "7727a6896d2206a8febddd5b68e955e81c54a2aa"
+          },
+          {
+            "path": "tests/windows/Netgrid.UpdateHandoff.Tests/MsiDataTests.cs",
+            "finalSha256": "611c516b9360bb37f3026c5f1687f645c0824f837981c53b218fd353567dd9aa",
+            "gitBlob": "8406565b97bccd72ba689b59243e9fe1b032e8b7"
+          },
+          {
+            "path": "tests/windows/Netgrid.UpdateHandoff.Tests/OriginalUserRestartTests.cs",
+            "finalSha256": "6ac69127fb60c82be28d20ea4fc33dee2ceacdd7d9dacf40119555a9e41feb95",
+            "gitBlob": "b776a8948e160cb986e5427ff17e0d9adb293b6b"
+          },
+          {
+            "path": "tests/windows/Netgrid.UpdateHandoff.Tests/QueriedProcessTests.cs",
+            "finalSha256": "87edf3b0316aeb8e2bced13398227f6a161192a9e5b6d3dda4b3d7f87fdc0f0b",
+            "gitBlob": "e8595feefadb92ec2d0688e03408898f59e8dc3a"
+          },
+          {
+            "path": "tests/windows/Netgrid.UpdateHandoff.Tests/RequestTests.cs",
+            "finalSha256": "f7cc7da11f63f0b87eaad2737ae04ed61f49c9c441af13b284616e34b2ed7d59",
+            "gitBlob": "f88e932fb7192dd556ea7bebeeb0caf2dd9fd4c9"
+          },
+          {
+            "path": "tests/windows/Netgrid.UpdateHandoff.Tests/SessionTests.cs",
+            "finalSha256": "0cfc2585b6f84372bb892e9871dfc57d64a49d0df670d2c63083d05e1a1ea669",
+            "gitBlob": "ffd6acb90973fba26697a806461dddddbd1544aa"
+          },
+          {
+            "path": "tests/windows/Netgrid.UpdateHandoff.Tests/VerificationDiagnosticTests.cs",
+            "finalSha256": "4718211491df4a14accd59e7fc1312b3ef4f7b238231726060d5525047c34e36",
+            "gitBlob": "f79a98416755e7669d88b5086236340b2a6b59ac"
+          },
+          {
+            "path": "tests/windows/Netgrid.UpdateHandoff.Tests/VerificationTests.cs",
+            "finalSha256": "a4357d50cb6975806281dc34f36c352fd76dddcbb892c52c28a1742d60f595c9",
+            "gitBlob": "640fa767a27500b8f333b0bf9e2da7bc86027132"
+          }
+        ],
+        "summary": "Reale eigene Pipes und Kindprozesse prüfen Freigabe, Bestätigung, Session, MSI-Daten und ursprünglichen Benutzer; tatsächliche Ablehnung bei fehlendem Startprivileg bleibt erhalten.",
+        "evidence": ["Netgrid.UpdateHandoff.Tests-basis.log"],
+        "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.UpdateHandoff.Tests/Netgrid.UpdateHandoff.Tests.csproj -c Release",
+        "commit": "67ae935092d2d7be7d8432d6db596ccb25f54936",
+        "round": "W3",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-27-F54",
+        "url": "https://chatgpt.com/space/page_5a238db87e588191a90b39c2e89d108f",
+        "title": "TQ-27-F54 · Werkzeuge und Root-Tests · Windows · Wiederherstellung und Setup-Cache",
+        "passed": 1,
+        "unit": "nativer Prüfeinstieg",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/windows/Netgrid.Updater.Tests/Program.cs",
+            "finalSha256": "8a3549c26f639ad55bc10b7bf85c8bbd843323cf8991d2779765f0f69b2543dc",
+            "gitBlob": "22c9d117fa6033b93e5810173c99b275f10fadd4"
+          },
+          {
+            "path": "tests/windows/Netgrid.Updater.Tests/RecoveryTests.cs",
+            "finalSha256": "005e84c922e72cc4954fad48d9a40f399c39aa19399fa1d8c9ab0e02517deced",
+            "gitBlob": "c3e060a172bfb6c2e827db8e9bd826ee89642c4b"
+          },
+          {
+            "path": "tests/windows/Netgrid.Updater.Tests/SetupCacheTests.cs",
+            "finalSha256": "29732e965f4193469e4357f77b2cbd9632ae6de6678712326d00ca6e31cfb237",
+            "gitBlob": "f70089184772f0d559bea4dbc82e68050781f808"
+          }
+        ],
+        "summary": "Setup-Cache, gebundene Recovery-Ablauffolge und Umgebungs-/Diagnoseverarbeitung unverändert tragfähig; reale eigene Dateien und kontrollierte Callbacks, kein UAC- oder Installerstart.",
+        "evidence": ["Netgrid.Updater.Tests-basis.log"],
+        "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.Updater.Tests/Netgrid.Updater.Tests.csproj -c Release",
+        "commit": "67ae935092d2d7be7d8432d6db596ccb25f54936",
+        "round": "W3",
         "date": "2026-12-30"
       }
     ]

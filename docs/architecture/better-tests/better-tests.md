@@ -117,11 +117,11 @@ belegen für sich keine Zeitersparnis.
 Die Bestandsaufnahme vom 30.12.2026 trennt Aufträge, Dateien und ausgeführte
 Varianten. Diese Einheiten sind nicht gegeneinander austauschbar.
 
-Die bisherige Dot-Liste enthält **29 offene TQ-Fachpakete**. Die verbliebenen Dateien
+Die bisherige Dot-Liste enthält **25 offene TQ-Fachpakete**. Die verbliebenen Dateien
 des Vergleichs bleiben dort zugeordnet. Hinzu kommen **13 offene BT-Pakete**.
-Damit sind **42 Testqualitätspakete offen**. Von den 170 BT-Paketen sind
-156 lokal abgenommen und in `main` integriert. Zusammen mit 302 abgenommenen
-TQ-Aufträgen sind **458 Aufträge abgenommen**. BT-141 entfällt nach der Entfernung seiner beiden
+Damit sind **38 Testqualitätspakete offen**. Von den 170 BT-Paketen sind
+156 lokal abgenommen und in `main` integriert. Zusammen mit 306 abgenommenen
+TQ-Aufträgen sind **462 Aufträge abgenommen**. BT-141 entfällt nach der Entfernung seiner beiden
 Testdateien. Er zählt weder als Abnahme noch als ausführbarer Auftrag.
 
 ### Lokale Prüfung der 122 blockierten BT-Pakete
@@ -272,7 +272,7 @@ Die bestehenden TQ-Pakete verteilen sich wie folgt:
 | Gruppe                                                                                               | Stand und erforderlicher nächster Schritt                                                                                                                                       |
 | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 19 Browserpakete TQ-30 | Lokale Testqualitätsbearbeitung ausstehend; eigener isolierter Browserprüfweg verfügbar. |
-| 6 Windows-/Werkzeugpakete TQ-27 | Noch offene lokale Testqualitätsprüfungen; den aktuellen Auftrag führt das Register. |
+| 2 Windows-/Werkzeugpakete TQ-27 | Noch offene lokale Testqualitätsprüfungen; den aktuellen Auftrag führt das Register. |
 | F44/F45 · Windows-Artefaktprüfungen | BLOCKIERT/P3. Zusammengehörige versions- und hashgebundene Release-, FirstRun-, Launcher- und Updater-Artefakte fehlen weiterhin. |
 | [F34 · Linux-Pakete](https://chatgpt.com/space/page_3e9c3613a11081919cf7ccd70919f8e3)                 | Abgenommen und archiviert: neun Etappen; bestehende DEB-/nginx- und Linux-Release-Nachweise plus lokale Browser-/Setup-Prüfungen gebunden. Historische Linux-Artefakte sind keine neue aktuelle Releaseabnahme. |
 | [F35 · Messwerte und Sicherung](https://chatgpt.com/space/page_f5e1e9467e948191a2910e4dfe49c9b1)      | Abgenommen und archiviert: 21/21 einschließlich der drei zuvor fehlenden Originalbindungen; keine neuen Partien. |
@@ -348,7 +348,7 @@ die zufällige Auswahl aus einem langen Simulationsverlauf. Die harmlose
 Umordnung besteht; eine fehlende Installationsoption scheitert. Zwei gezielte
 aktuelle Tests bestehen, die geänderte Datei samt Imports ist strikt typgeprüft.
 
-Offen bleiben 29 TQ-Pakete: 25 noch zu bearbeitende Browser-/Windowspakete,
+Offen bleiben 25 TQ-Pakete: 21 noch zu bearbeitende Browser-/Windowspakete,
 F44/F45 mit fehlenden Artefaktbindungen sowie F42 und TQ-24-F07 mit offenen
 Restnachweisen. Ein grüner Funktionslauf oder eine Teilübernahme ersetzt keine
 Testqualitätsabnahme. Die 13 offenen BT-Pakete bestehen aus zehn bereiten
@@ -385,7 +385,7 @@ wird nicht archiviert; ein vollständig grüner F42-Stand wird nicht behauptet.
 ### Lokale Bearbeitung der 29 ausführbaren Altaufträge
 
 Der lokale Auftrag umfasst 19 Browser- und zehn Windows-Pakete. Bisher sind
-4 Pakete fachlich geprüft und übernommen; 25 sind noch zu bearbeiten.
+8 Pakete fachlich geprüft und übernommen; 21 sind noch zu bearbeiten.
 Die folgenden Ergebnisse sind Teil der Gesamtzahlen oben. Bestehende Fälle
 und Parametervarianten bleiben erhalten; native Prüffälle und einzelne
 C#-Assertions werden als unterschiedliche Einheiten ausgewiesen.
@@ -396,6 +396,10 @@ C#-Assertions werden als unterschiedliche Einheiten ausgewiesen.
 | [TQ-27-F46](https://chatgpt.com/space/page_1f8fa6ac485481919af9337c6ff4b22a) | 734 C#-Assertions grün | Ersteinrichtung, Sprach-/Geometrieprüfung bei 120 DPI und Installationssperren unverändert tragfähig; kein Runtime- oder Auth-Aufruf. Code `bd898d5906`. |
 | [TQ-27-F47](https://chatgpt.com/space/page_17d7a7800bf48191b0be7adcfc31c3da) | 481 C#-Assertions grün | Echte isolierte HKCU-/Mutex-/Kindprozessbelege binden Lease, PID, Startzeit, Wiederherstellung und Ablehnung; feste MSI-Namen sind Schnittstellenverträge. Code `bd898d5906`. |
 | [TQ-27-F49](https://chatgpt.com/space/page_2bfe0dccd8fc8191a1e9d149fb199f97) | 74 C#-Assertions grün | Der gemeinsam verwendete Rückgabecode-Test prüft reale eigene Kindprozesse auch unter .NET Framework 4.8, korrekten Besitzer und idempotente Freigabe. Code `bd898d5906`. |
+| [TQ-27-F48](https://chatgpt.com/space/page_2629dc5364b0819191ea32ca454ab937) | 1 nativer Prüfeinstieg grün | Launcher-Netzbindung, tatsächlich gebundene Übergabe-/Prüfprozesse, Downloadintegrität und Dialoginhalt unverändert tragfähig; alle nativen Teilprüfungen im vollständigen Projektaufruf grün. Code `67ae935092`. |
+| [TQ-27-F52](https://chatgpt.com/space/page_27b37b0997b08191b71e489112aa2ecf) | 123 C#-Assertions grün | Manifest-Negativfälle wählen feste Fixture-Pfade statt Positionen; zusätzlicher früher Ordner und eingerücktes JSON 123/123 grün, fehlende Elternprüfung rot; vollständiger Rückbau. Code `67ae935092`. |
+| [TQ-27-F53](https://chatgpt.com/space/page_f7b6d55dfbf48191803c3c433e83e43b) | 1 nativer Prüfeinstieg grün | Reale eigene Pipes und Kindprozesse prüfen Freigabe, Bestätigung, Session, MSI-Daten und ursprünglichen Benutzer; tatsächliche Ablehnung bei fehlendem Startprivileg bleibt erhalten. Code `67ae935092`. |
+| [TQ-27-F54](https://chatgpt.com/space/page_5a238db87e588191a90b39c2e89d108f) | 1 nativer Prüfeinstieg grün | Setup-Cache, gebundene Recovery-Ablauffolge und Umgebungs-/Diagnoseverarbeitung unverändert tragfähig; reale eigene Dateien und kontrollierte Callbacks, kein UAC- oder Installerstart. Code `67ae935092`. |
 
 Die Detailbelege liegen unter `docs/Berichte/Better-Tests-Abgleich311/Lokal-29/`.
 Auftragsseite und bestehendes Dot-Archiv führen die gebundenen Einzelabnahmen.
