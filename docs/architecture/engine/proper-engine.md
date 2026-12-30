@@ -22,11 +22,11 @@ Projekt. Der [Optimierungsplan](#optimierungsplan-über-paketgrenzen-hinweg)
 führt dafür eigene Gegenproben. Auch eine fehlerfreie Mechanik kommt für
 eine Vereinfachung infrage.
 
-**Stand vom 29.12.2026.** [RGE-U01](https://chatgpt.com/space/page_d2debf3f78148191a20d76ecb617e92e)
-und die ersten 24 bestätigten HIGH-Befunde einschließlich RGE-12 sind auf
-lokalem `main`. Der [P2-Pilot RGE-U02](#pilot-rge-u02) ist abgenommen.
-Er und die fünf [Korrekturen aus RGE-13](#auswertung-rge-13) liegen im
-Arbeitsbranch. Die [Kartenliste](#karten-und-funktionen-aus-rge-u02)
+**Stand vom 30.12.2026.** [RGE-U01](https://chatgpt.com/space/page_d2debf3f78148191a20d76ecb617e92e), der [Pilot RGE-U02](#pilot-rge-u02)
+und die 29 bestätigten HIGH-Gruppen bis einschließlich RGE-13 sind auf
+lokalem `main` enthalten. Mit `189b505a2c` wurden zuletzt der Pilot und die
+fünf [Korrekturen aus RGE-13](#auswertung-rge-13) integriert. RGE-U03,
+RGE-U04 und RGE-U06 sind im Arbeitsbranch lokal abgenommen. Die [Kartenliste](#karten-und-funktionen-aus-rge-u02)
 ordnet die vier eingesparten Kopien ihren Aufrufern zu.
 Die lokale Auswertung bis RGE-13 umfasst **872 von 1.637** ursprünglichen
 Pfaden. Lieferung, lokale Korrektur und abschließende Abnahme werden
@@ -49,7 +49,7 @@ getrennt geführt.
 - [RGE-13](https://chatgpt.com/space/page_311bd8f6199881918e5781bb02e9760c)
   ist geliefert. Alle 88 Pfade und Git-Objektkennungen stimmen mit der
   Ausgangsversion überein. Die [fünf HIGH-Gruppen](#auswertung-rge-13)
-  sind lokal korrigiert. Der MEDIUM-Hinweis zur Vorschau bleibt offen.
+  sind integriert. RGE-U03 korrigiert die Vorschau im Arbeitsbranch.
 - [RGE-14](https://chatgpt.com/space/page_d9091331ea9c8191b230b447263445b4) bis
   [RGE-22](https://chatgpt.com/space/page_6745b8f4d2388191b20a92ee0538c48e) sowie der
   [Gesamtabgleich RGE-23](https://chatgpt.com/space/page_d50ee2d5a9188191a214b6bb874e7bdc)
@@ -154,26 +154,40 @@ Vergleichstabelle sind als RGE-U05 bis RGE-U08 beauftragt.
 
 ### P2-Aufträge nach dem Piloten
 
-Am 29.12.2026 wurden sechs Umsetzungsaufträge als **BEREIT · P2**
-eingereiht. Die Tabelle hält den freigegebenen Umfang fest. Für Bearbeitung
-und Rückgabe gilt die jeweilige Auftragsseite. Die lokale Abnahme steht aus.
+Von sechs P2-Aufträgen sind drei lokal abgenommen. Für die übrigen
+drei meldet Dot offene Prüfungen. Die zurückgegebenen Teilpatches sind
+noch nicht lokal bestätigt.
 
-| Auftrag | Ziel | Entscheidend für die Abnahme |
+| Auftrag | Ziel | Ergebnis oder nächste Prüfung |
 | --- | --- | --- |
-| [RGE-U03](https://chatgpt.com/space/page_0c8199f80968819193e175013d99a20f) | RGE-13 S1-A · Siren und A Fist in the Jar | Öffentliche Fortbindung bei der Umleitung beachten. Zulässige Umleitungen und reine Startverbote unterscheiden. Vorschau und Bewertung des direkten Zugangs vergleichen. |
-| [RGE-U04](https://chatgpt.com/space/page_3447dbc66e2081919e91aed9adecab9d) | Mehrfachsuche bei Run-Zahlungen | Listenaufbauten und Zeitaufwand getrennt messen. Nur innerhalb derselben Iteration vereinfachen. Quellen, Reihenfolge, Kosten und erneute Prüfung müssen stimmen. |
-| [RGE-U05](https://chatgpt.com/space/page_71ca248dc9a481919a603819dcaf6be0) | Kartenwahl und Gebote | Fünf gleiche Zuordnungen zu Karteninstanzen und drei Leser für Gebote in zwei Etappen prüfen. Reihenfolge, Typen und zulässige Mischformen erhalten. |
-| [RGE-U06](https://chatgpt.com/space/page_1cde239fac4c81919e7db155d7b5a0cf) | Kartenzähler in Zug und Run | Gemeinsame Zustandsfunktionen verwenden. Letzten Marker, fehlende Instanz und Ablehnung ohne Teilzahlung nachweisen. |
-| [RGE-U07](https://chatgpt.com/space/page_05043197d698819187e8348f35013ea5) | Trace-Kosten und Agendapunkte | Zwei getrennt abnehmbare Berechnungen. Bei Trace die Sichtgrenzen wahren. Bei Punkten Restwert, Siegprüfung und Rez-Vorschau vergleichen. |
-| [RGE-U08](https://chatgpt.com/space/page_ff5bd88c74908191896dd2782915730f) | Schaden in Begegnungen zusammenfassen | Nur abgeschlossene Ergebnisse gemeinsam auswerten. Allgemeine Schadensauflösung, Verhinderung und Fortsetzung getrennt lassen. |
+| [RGE-U03](https://chatgpt.com/space/page_0c8199f80968819193e175013d99a20f) · lokal abgenommen | RGE-13 S1-A · Siren und A Fist in the Jar | Zwei zuvor fehlschlagende Gegenproben und sechs Kontrollen bestanden. [Grenzen der Vorschau](#auswertung-rge-13) |
+| [RGE-U04](https://chatgpt.com/space/page_3447dbc66e2081919e91aed9adecab9d) · lokal abgenommen | Mehrfachsuche bei Run-Zahlungen | Eine Liste pro Zahlungsabfrage. [Vergleich und Messwerte](#wiederholte-ausführung-prüfen) |
+| [RGE-U05](https://chatgpt.com/space/page_71ca248dc9a481919a603819dcaf6be0) · blockiert | Kartenwahl und Gebote | Dot konnte die Gleichwertigkeit für die gemischten Auswahlformen nicht getrennt belegen. Kein Patch. Die Karten- und Gebotswerte lokal an den Aufrufern prüfen. |
+| [RGE-U06](https://chatgpt.com/space/page_1cde239fac4c81919e7db155d7b5a0cf) · lokal abgenommen | Kartenzähler in Zug und Run | Zug und Run verwenden die vorhandenen Zählerfunktionen. Virusbereinigung, letzter Marker, Erhalt anderer Typen, Ablehnung und Replay geprüft. |
+| [RGE-U07](https://chatgpt.com/space/page_05043197d698819187e8348f35013ea5) · Teilrückgabe | Trace-Kosten und Agendapunkte | Zwei Teilpatches. Native Trace-Reaktionen, beide Sichten, tatsächliche Zahlung und Replay noch lokal abgleichen. |
+| [RGE-U08](https://chatgpt.com/space/page_ff5bd88c74908191896dd2782915730f) · Teilrückgabe | Schaden in Begegnungen zusammenfassen | Die beiden Zusammenfassungen sind im Patch vereinigt. Native Begegnungen, Verhinderung, Ersatz, Spielende, Sichten und Replay noch prüfen. |
 
-Basis für Dot ist [`4b3d187e4a`](https://github.com/LevelX2/NETGRID/commit/4b3d187e4a3117554532f2da93d444c824080c3a).
-RGE-U04, RGE-U06 und die Trace-Etappe von RGE-U07 setzen zusätzlich
-die abgenommene Rückgabe von RGE-U02 voraus. Nur die jeweiligen Änderungen
-übernehmen. Beim lokalen Abgleich auf gemeinsame Dateien achten, insbesondere
-`run-duration-payment.ts` bei U04 und U06, `trace-orchestration-core.ts`
-bei U05 und U07 und `encounter-resolution.ts` bei U05 und U08. Die lokal
-bereits korrigierten Such- und Fortsetzungspfade erhalten.
+**Lokale Abnahme am 30.12.2026.** Alle vier Patchdateien für U03, U04
+und U06 stimmten mit den angegebenen Prüfsummen überein. U03 liegt in
+`a929960c66`. U04 und U06 ändern unterschiedliche Funktionen in derselben
+Zahlungsdatei und sind zusammen in `a5777ca4e9` geprüft. Die 27 gezielten
+Fälle umfassen sechs KI- und 21 Engine-Tests. Die beiden Varianten der
+[Breaker-Zahlung](../../../packages/engine/src/game/run/run-counter-payment.native.test.ts)
+teilen einen Testaufbau. Sowohl beim letzten Bit als auch bei Restguthaben
+werden Quelle, Kontostand, Ereignis und Replay geprüft. Die gezielte
+Typprüfung der acht Dateien und die Strukturprüfung bestanden.
+
+Der [Zählerzugriff](../../../packages/engine/src/game/state/turn-flags-counters.ts)
+übernimmt zwei lokale Leser, zwei Schreiber und einen Abbucher. Die
+[Virusbereinigung](../../../packages/engine/src/game/turn/turn-counter-purge.native.test.ts)
+erhält andere Marker. Berechtigung und Höhe der Zahlung bleiben am
+jeweiligen Auslöser. Die Tests setzen bereits vorhandene Marker voraus.
+
+Dot nutzte [`4b3d187e4a`](https://github.com/LevelX2/NETGRID/commit/4b3d187e4a3117554532f2da93d444c824080c3a).
+Bei U04, U06 und der Trace-Etappe von U07 kommt der bereits integrierte
+U02-Patch als Grundlage hinzu. Bei U05 mit U07 auf
+`trace-orchestration-core.ts` und mit U08 auf `encounter-resolution.ts`
+achten. Die lokal korrigierten Such- und Fortsetzungspfade erhalten.
 
 ### Karten und Funktionen aus RGE-U02
 
@@ -272,9 +286,9 @@ Er gibt weder die Häufigkeit der Ausführung noch die mögliche Zeitersparnis a
 
 | Reihenfolge | Beleg auf dem Integrationsstand | Kleinste Änderung und Gegenprobe |
 | --- | --- | --- |
-| 1. Installierte Runner-Karten · umgesetzt | Fünf gleiche Funktionen `runnerInstalledCardIds`, darunter der [vorhandene gemeinsame Leser](../../../packages/engine/src/mechanics/runner-installed-cards.ts) und [Run-Zahlungen](../../../packages/engine/src/game/run/run-duration-payment.ts#L158). | [Ergebnis des Piloten](#pilot-rge-u02) mit Gegenproben zu Reihenfolge, Hosts, Sonderzonen und unverändertem Rig. |
+| 1. Installierte Runner-Karten · umgesetzt | Fünf gleiche Funktionen `runnerInstalledCardIds`, darunter der [vorhandene gemeinsame Leser](../../../packages/engine/src/mechanics/runner-installed-cards.ts) und [Run-Zahlungen](../../../packages/engine/src/game/run/run-duration-payment.ts#L159). | [Ergebnis des Piloten](#pilot-rge-u02) mit Gegenproben zu Reihenfolge, Hosts, Sonderzonen und unverändertem Rig. |
 | 2. Kartenwahl und Gebote | Fünfmal [`selectedChoiceCardIds`](../../../packages/engine/src/game/hidden-zone/search-choice-handlers.ts#L1383) und dreimal `selectedBidAmount`. Das ist der Schritt **nach** dem Lesen der Optionskennungen. | Die bestehende [Zuordnung](../../../packages/engine/src/game/choices/hidden-zone-choice.ts#L32) für typisierte Kartenwerte prüfen. Zahlen separat lesen. Fehlende, nicht passende und doppelte Werte sowie die Reihenfolge prüfen. Die [Begegnung](../../../packages/engine/src/game/run/encounter-resolution.ts#L1310) überspringt andersartige Werte. Erst die erlaubten Optionen klären. |
-| 3. Zähler verändern | `setCardCounter` dreimal, `spendCardCounter` zweimal in Zug, Run und [Zustandsverwaltung](../../../packages/engine/src/game/state/turn-flags-counters.ts#L17). | Bestehende Zustandsfunktionen verwenden, wenn Instanzprüfung und Abhängigkeiten passen. Null, letzter Marker, unzureichender Bestand und fehlende Instanz müssen dieselben Folgen haben. |
+| 3. Zähler verändern · umgesetzt | `setCardCounter` dreimal, `spendCardCounter` zweimal in Zug, Run und [Zustandsverwaltung](../../../packages/engine/src/game/state/turn-flags-counters.ts#L17). | RGE-U06 verwendet die gemeinsame Zustandsverwaltung. Null, letzter Marker, unzureichender Bestand und fehlende Instanz sind geprüft. |
 | 4. Kosten und Punkte | Die [Trace-Vorschau](../../../packages/engine/src/game/view/visible-runner-trace-support-quote.ts#L297) wiederholt `costForTraceAbility` aus der [Ausführung](../../../packages/engine/src/game/trace/trace-orchestration-core.ts#L2163). [Anzeige](../../../packages/engine/src/game/view/card-view.ts#L1696) und [Siegprüfung](../../../packages/engine/src/game/win-conditions.ts#L94) enthalten jeweils `agendaPoints` und `agendaPointsForScoredCard`. | Nur die gemeinsamen Berechnungen teilen. Bei Trace Kredit, Erschöpfen und Trash der Quelle kombinieren. Bei Punkten den [Restwertvergleich](#nächster-vergleich-für-rge-09) einbeziehen. Fehlende Daten und die Sichtgrenzen der Vorschau gesondert erhalten. |
 | 5. Schaden zusammenfassen | [Gedruckte Effekte](../../../packages/engine/src/game/run/encounter-printed-effects.ts#L1076) und [Begegnung](../../../packages/engine/src/game/run/encounter-resolution.ts#L1254) implementieren `aggregateDamageSummaries` identisch. Die [allgemeine Schadensauswertung](../../../packages/engine/src/game/damage/damage-event-resolution.ts#L381) unterscheidet sich. | Die beiden Begegnungspfade zuerst vergleichen. Bei leerer Folge, gemischten Schadensarten oder nur früher vorliegendem Kernschaden unterscheiden sich Vorbedingungen und Ergebnisfelder. Den dritten Pfad bis zur fachlichen Klärung getrennt lassen. |
 
@@ -310,15 +324,30 @@ sinngleiche Ausdrücke sind nicht erfasst.
 
 ### Wiederholte Ausführung prüfen
 
-Bei den [zweckgebundenen Credits](../../../packages/engine/src/game/run/run-duration-payment.ts#L158)
-erstellt `restrictedHostedCreditSourceIds` die Liste der installierten Karten.
-`restrictedHostedCreditSourceMatchesUse` baut sie für die Prüfung der
-Zugehörigkeit einzelner Kandidaten erneut auf. RGE-U02 beseitigt die
-Quelltextkopien. Die mehrfache Ausführung bleibt messbar zu prüfen.
-Die private Prüffunktion hat aktuell nur diesen einen Aufrufer.
-Als Gegenprobe die erneute Suche innerhalb desselben Durchlaufs weglassen
-und Angebote, Kosten sowie den Aufwand bei großem Rig vergleichen.
-Bei der Ausführung die aktuelle Installation weiterhin prüfen.
+Bei den [zweckgebundenen Credits](../../../packages/engine/src/game/run/run-duration-payment.ts#L159)
+liest `restrictedHostedCreditSourceIds` die aktuelle Installation einmal je
+Abfrage. Der private Prüfer erhält nur Kandidaten aus genau dieser Liste.
+Während des synchronen Durchlaufs ändert sich das Rig nicht. RGE-U04
+entfernt daher die wiederholte Suche nach demselben Kandidaten. Bei einer
+neuen Abfrage einschließlich der Abbuchung liest die Engine das Rig erneut.
+
+Lokaler Vergleich mit `189b505a2c` am 30.12.2026 nach dem Messaufbau in
+[RGE-U04](https://chatgpt.com/space/page_3447dbc66e2081919e91aed9adecab9d).
+Die Varianten wurden im Speicher geladen. Nach 5.000 Aufwärmabfragen je
+Variante folgten elf Runden in wechselnder Reihenfolge. Die Zeiten sind
+Mediane für jeweils 10.000 synthetische Abfragen. Die Listenzählung lief
+getrennt von der Zeitmessung.
+
+| Karten im Rig | Listen vorher → nachher | Vorher | Mit U04 und U06 | Zeitrückgang |
+| ---: | ---: | ---: | ---: | ---: |
+| 5 | 5 → 1 | 14,03 ms | 13,13 ms | 6,4 % |
+| 17 | 14 → 1 | 56,14 ms | 51,19 ms | 8,8 % |
+| 49 | 38 → 1 | 179,54 ms | 151,84 ms | 15,4 % |
+
+Auch U04 allein reduzierte die Listenanzahl auf eins. Quellenreihenfolge,
+verfügbarer Betrag, Abbuchung und Folgezustand stimmten in beiden Vergleichen
+überein. Die Zeiten gelten nur für diese Abfrage. Die Gesamtlaufzeit von
+Partien oder KI-Entscheidungen wurde nicht gemessen.
 
 Ein konkreter Fall für RGE-05 und RGE-17 liegt in der Korp-Vorschau.
 [`applyExactChoice`](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1149)
@@ -354,11 +383,13 @@ behoben.
 | S4-A · Swiss Bank Account | Die [Zahlungsprüfung](../../../packages/engine/src/game/payment/runner-payment-support.ts) lässt beide gedruckten Varianten zu, wenn sich die Rechnung noch begleichen lässt. Bei drei Credits und sechs fälligen Credits reicht die kleine Auszahlung allein nicht. Mit einer weiteren nutzbaren Quelle wie Chiba Bank Account kann sie genügen. |
 | S4-B · Jayne, Apprentice Cynic und Mateo, Apprentice Incompetent | Der [bezahlte Run](../../../packages/engine/src/game/run/start-run-action-execution.ts) wartet auf die Folgen des Ressourcenabgangs. Die [Regeltests](../../../tests/chrysalid-matrix/group-6-sacrifice-cross.test.ts) prüfen Verhinderung, Verzicht, Flatline, Bindung und Replay. Die [Chronik](../../../apps/web/features/chronicle/chrysalid-matrix-jayne.test.tsx) trennt Zahlung und Start in DE, EN und FR für beide Seiten. |
 
-**S1-A (MEDIUM) ist als RGE-U03 beauftragt.** Die öffentliche Vorschau einer Umleitung
-und die darauf aufbauende Bewertung gegen die fortdauernde Fortbeschränkung
-prüfen. Die native Aktionsauswahl beachtet die Sperre. Ein konkreter
-Fehlzug der KI ist damit nicht belegt. Vor der Abnahme der gesamten
-Rückgabe auch die seit der Ausgangsversion geänderten Pfade abgleichen.
+**S1-A (MEDIUM) ist lokal behoben.** Bei einer dauerhaften Fortbindung
+durch A Fist in the Jar zeigte die [Vorschau](../../../packages/engine/src/game/run/run-start-redirect-facts.ts)
+eine unzulässige Siren-Umleitung. Damit stufte die KI den sonst sicheren
+HQ-Zugriff als bedingt ein. Die [Gegenproben](../../../packages/ai/src/run-analysis/siren-redirect.native.test.ts)
+belegen beides. Die native Zulässigkeit war korrekt. Ein Fehlzug in einer
+gespielten Partie ist damit nicht belegt. Vor der Abnahme des gesamten
+Fachpakets die geänderten Pfade abgleichen.
 
 ## Auswertung RGE-12
 
@@ -708,20 +739,21 @@ nachgewiesen.
 
 Die Dateilisten aus RGE-01 bis RGE-22 enthalten alle **1.637 Pfade** des
 [Ausgangsstands cc7ddd1179](https://github.com/LevelX2/NETGRID/commit/cc7ddd1179dfc29a16dd80fe636469c03d26a5cb)
-genau einmal. Die ursprüngliche Bestandsaufnahme und die Laufzeitmessungen
-beziehen sich auf diese Version. Der Abgleich mit `e26425b459` ergibt
-1.473 unveränderte und 164 geänderte Dateien in allen 22 Fachpaketen.
-Von den 872 ausgewerteten Pfaden haben sich 113 geändert, davon zehn
-in RGE-12 und 14 in RGE-13.
+genau einmal. Die ursprüngliche Bestandsaufnahme bezieht sich auf diese
+Version. Der Abgleich mit `a5777ca4e9` ergibt 1.470 unveränderte und 167
+geänderte Dateien in allen 22 Fachpaketen. Von den 872 ausgewerteten
+Pfaden haben sich 116 geändert, davon zehn in RGE-12 und 16 in RGE-13.
 Für den nächsten Abgleich
 `git diff --name-status cc7ddd1179 HEAD -- packages/engine/src packages/engine/vitest.config.ts`
 verwenden und die Änderungen gegen die Dateiliste jedes Auftrags prüfen.
 
-Die 20 hinzugekommenen Pfade sind in der ursprünglichen Auftragsliste
+Die 22 hinzugekommenen Pfade sind in der ursprünglichen Auftragsliste
 nicht enthalten. Für die lokale Nachprüfung gilt folgende Zuordnung.
 
 | Fachpaket | Neuer Pfad | Entscheidende Gegenprobe |
 | --- | --- | --- |
+| RGE-01 | [Virusbereinigung](../../../packages/engine/src/game/turn/turn-counter-purge.native.test.ts) | Klickverbrauch, entfernte und verbleibende Marker, öffentliches Ergebnis und Replay prüfen. |
+| RGE-13 | [Breaker-Zahlung](../../../packages/engine/src/game/run/run-counter-payment.native.test.ts) | Letzten und vorletzten Bit-Marker mit tatsächlicher Zahlung und Replay vergleichen. |
 | RGE-10 | [Installierte Runner-Karten](../../../packages/engine/src/mechanics/runner-installed-cards.test.ts) | Reihenfolge, Programme auf Hosts, beiseitegelegte Karten und unveränderte Ausgangslisten prüfen. |
 | RGE-12 | [Fortsetzung von Agenden](../../../packages/engine/src/game/corp/scored-agenda-continuations.native.test.ts) | Nach dem Rez die Folgeauswahl oder die nächste Installation einschließlich Kontostand und Replay prüfen. |
 | RGE-20 | [Spielaufbau für Agendafolgen](../../../packages/engine/src/test-fixtures/scored-agenda-continuations.ts) | Reguläre Aktivierung, Wertung und Auswahl aus kontrollierten Ausgangsstellungen prüfen. |

@@ -78,6 +78,48 @@ describe("turn-flags-counters", () => {
     expect(current.cardInstances[CARD_ID]?.advancementCounters).toBe(0);
   });
 
+  it("retains ordinary counter boundaries, other counter types and atomic rejection", () => {
+    const current = state();
+    const missing = "ordinary_missing_counter_card" as CardInstanceId;
+    expect(cardCounter(current, CARD_ID, "bit")).toBe(0);
+    setCardCounter(current, CARD_ID, "power", 3);
+    setCardCounter(current, CARD_ID, "bit", 2);
+    spendCardCounter(current, CARD_ID, "bit", 2);
+    expect(current.cardInstances[CARD_ID]?.counters).toEqual({ power: 3 });
+    setCardCounter(current, CARD_ID, "power", 0);
+    expect(current.cardInstances[CARD_ID]?.counters).toBeUndefined();
+    spendCardCounter(current, CARD_ID, "bit", 0);
+    expect(current.cardInstances[CARD_ID]?.counters).toBeUndefined();
+
+    setCardCounter(current, CARD_ID, "bit", 1);
+    const before = structuredClone(current);
+    for (const amount of [-1, 0.5]) {
+      expect(() => setCardCounter(current, CARD_ID, "bit", amount)).toThrow(
+        "Counter amount ist ungueltig.",
+      );
+      expect(() => spendCardCounter(current, CARD_ID, "bit", amount)).toThrow(
+        "Counter amount ist ungueltig.",
+      );
+      expect(current).toEqual(before);
+    }
+    expect(() => spendCardCounter(current, CARD_ID, "bit", 2)).toThrow(
+      "Nicht genug Counter vorhanden.",
+    );
+    expect(() => cardCounter(current, missing, "bit")).toThrow(
+      "CardInstance fehlt: ordinary_missing_counter_card",
+    );
+    expect(() => setCardCounter(current, missing, "bit", 0)).toThrow(
+      "CardInstance fehlt: ordinary_missing_counter_card",
+    );
+    expect(() => spendCardCounter(current, missing, "bit", 0)).toThrow(
+      "CardInstance fehlt: ordinary_missing_counter_card",
+    );
+    expect(() => setCardCounter(current, missing, "bit", -1)).toThrow(
+      "Counter amount ist ungueltig.",
+    );
+    expect(current).toEqual(before);
+  });
+
   it("ensures turn flags and records runner action spending", () => {
     const current = state();
 

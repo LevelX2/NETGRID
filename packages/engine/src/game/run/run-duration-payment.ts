@@ -15,6 +15,7 @@ import type { RestrictedHostedCreditUse } from "../../ability-engine/definition-
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { limitRunActionSpendingCapacity } from "../payment/run-action-spending-cap";
 import { recordRunCreditPayment } from "../payment/run-credit-receipt";
+import { cardCounter, spendCardCounter } from "../state/turn-flags-counters";
 import { runStartTaxForCorpRootAssets } from "./run-start-cost-facts";
 import {
   closeRunnerCostPenaltySupportWindowForPayment,
@@ -965,7 +966,6 @@ function restrictedHostedCreditSourceMatchesUse(
     instance.hostedCreditsReserved
   )
     return false;
-  if (!runnerInstalledCardIds(state).includes(cardId)) return false;
   const definition = definitionFor(state, cardId);
   const source = restrictedHostedCreditSourceForDefinition(definition);
   if (
@@ -1079,47 +1079,6 @@ function spendRunnerPoolCredits(state: GameState, amount: number): void {
   if (state.runner.credits < amount)
     throw new Error("Der Runner kann die Kosten nicht bezahlen.");
   state.runner.credits -= amount;
-}
-
-function cardCounter(
-  state: GameState,
-  cardId: CardInstanceId,
-  counterType: CounterType,
-): number {
-  return mustInstance(state.cardInstances, cardId).counters?.[counterType] ?? 0;
-}
-
-function spendCardCounter(
-  state: GameState,
-  cardId: CardInstanceId,
-  counterType: CounterType,
-  amount: number,
-): void {
-  if (!Number.isInteger(amount) || amount < 0)
-    throw new Error("Counter amount ist ungueltig.");
-  const current = cardCounter(state, cardId, counterType);
-  if (current < amount) throw new Error("Nicht genug Counter vorhanden.");
-  setCardCounter(state, cardId, counterType, current - amount);
-}
-
-function setCardCounter(
-  state: GameState,
-  cardId: CardInstanceId,
-  counterType: CounterType,
-  amount: number,
-): void {
-  if (!Number.isInteger(amount) || amount < 0)
-    throw new Error("Counter amount ist ungueltig.");
-  const instance = mustInstance(state.cardInstances, cardId);
-  const counters = { ...(instance.counters ?? {}) };
-  if (amount === 0) delete counters[counterType];
-  else counters[counterType] = amount;
-  const { counters: _counters, ...withoutCounters } = instance;
-  void _counters;
-  state.cardInstances[cardId] =
-    Object.keys(counters).length > 0
-      ? { ...withoutCounters, counters }
-      : withoutCounters;
 }
 
 function cardHasSubtype(definition: CardDefinition, subtype: string): boolean {

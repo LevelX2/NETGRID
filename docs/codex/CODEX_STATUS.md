@@ -108,17 +108,18 @@ cannot establish a win-rate advantage for H.
 ### Proper Engine
 
 [Proper Engine](../architecture/engine/proper-engine.md) tracks the Rules
-Engine review, evidence and optimization plan. RGE-U01 and 24 confirmed
-HIGH corrections through RGE-12 are on local `main`. The
+Engine review, evidence and optimization plan. RGE-U01 and 29 confirmed
+HIGH corrections through RGE-13 are on local `main`. The
 [RGE-U02 pilot](../architecture/engine/proper-engine.md#pilot-rge-u02)
 passed local acceptance in `760c797f4c`. Four copies now use the same
 installed-card reader. The [card index](../architecture/engine/proper-engine.md#karten-und-funktionen-aus-rge-u02)
 maps the affected callers. All five [RGE-13 HIGH groups](../architecture/engine/proper-engine.md#auswertung-rge-13)
-were reproduced and fixed in `e26425b459`. Both changes are in the worktree.
-The [six P2 follow-ups](../architecture/engine/proper-engine.md#p2-aufträge-nach-dem-piloten)
-cover the RGE-13 redirect preview (S1-A), repeated payment lookups and
-four consolidation proposals. Verify each return against the local changes
-before acceptance. Local evaluation through RGE-13 covers 872 of 1,637
+were reproduced and fixed in `e26425b459`. Both changes were integrated in `189b505a2c`.
+Of the [six P2 follow-ups](../architecture/engine/proper-engine.md#p2-aufträge-nach-dem-piloten),
+U03 (Siren redirect preview), U04 (payment lookup) and U06 (counters)
+passed local acceptance in `a929960c66` and `a5777ca4e9` on the worktree.
+U05 has no patch. U07 and U08 have partial returns awaiting local review.
+Local evaluation through RGE-13 covers 872 of 1,637
 original paths. RGE-14 through RGE-22 and the RGE-23 synthesis are
 delivered and await local evaluation.
 

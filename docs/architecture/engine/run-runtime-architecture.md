@@ -141,6 +141,17 @@ Klick, Abgabe der Ressource und Aktivierung werden einmal abgerechnet.
 Die Sperre für das Trashen beim Zugriff bleibt wirksam. Bei Spielende
 entfällt der Start. Eine ungültige Bindung ist ein Zustandsfehler.
 
+## Öffentliche Vorschau einer Umleitung
+
+Bei Siren prüft der native Ablauf die Fortbindung und die vorgeschriebene
+Korp-Aktivität. `visibleRunStartRedirects` berücksichtigt die entsprechenden
+öffentlichen Sperrgründe in der Runner-Sicht. Eine dauerhafte Bindung an
+ein anderes Fort schließt das Ziel aus. Ein reines Startverbot bis zum
+Zugende wie bei Remote Retinal Scan lässt eine Umleitung weiterhin zu.
+Die Runbewertung in `packages/ai/src/run-target/path.ts` erhält so nur
+die aus dieser Sicht möglichen Alternativen. Die tatsächliche Entscheidung
+samt Kosten prüft die Engine beim Runstart erneut.
+
 ## Annäherung und letzte Passage
 
 Beim Tausch mit HQ folgt `approachedIceId` genau dann der neuen Karte,

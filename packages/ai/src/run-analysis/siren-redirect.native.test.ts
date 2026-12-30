@@ -102,6 +102,128 @@ describe("Runner run-start redirection", () => {
     expect(started.pendingChoice).toBeUndefined();
   });
 
+  function publiclyLockedHqState(seed: string) {
+    const state = runnerState(seed, 1);
+    addRezzedCorpRootForTest(state, 132, "r1", "siren");
+
+    // Controlled already-resolved public fort marker, not a reconstruction of
+    // the access that established it. Native PlayerView and legality are real.
+    state.runnerRunDestinationLock = {
+      serverId: "hq",
+      sourceDefinitionId: 1011,
+      sourceAbilityId: "access_persistent_fort_run_lock",
+      counterType: "jar",
+      placedDuringRunId: 0,
+    };
+    return state;
+  }
+
+  it("excludes a publicly prohibited persistent redirect and restores it when the public restriction ends", () => {
+    const state = publiclyLockedHqState(
+      "redirect-persistent-public-fort-lock-reader",
+    );
+    const lockedView = runnerInput(state).playerView;
+    expect(
+      lockedView.servers.find((server) => server.id === "r1")?.statuses,
+    ).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: "run_prohibited",
+          reason: "different_fort_has_persistent_run_lock",
+          targetServerId: "r1",
+          permittedServerId: "hq",
+        }),
+      ]),
+    );
+    expect(
+      getLegalActions(state, "runner").some(
+        (action) =>
+          action.type === "start_run" && action.payload?.serverId === "r1",
+      ),
+    ).toBe(false);
+    expect(visibleRunStartRedirects(lockedView, "hq")).toEqual([]);
+
+    // Same controlled public board after the already-resolved restriction ends.
+    delete state.runnerRunDestinationLock;
+    expect(
+      visibleRunStartRedirects(runnerInput(state).playerView, "hq").map(
+        (redirect) => redirect.targetServerId,
+      ),
+    ).toEqual(["r1"]);
+  });
+
+  it("keeps otherwise guaranteed direct access when a public persistent lock forbids the alternative", () => {
+    const state = publiclyLockedHqState(
+      "redirect-persistent-public-fort-lock-consumer",
+    );
+    const route = hqRoute(state);
+    expect(route.routeQuote?.reachability).toBe("guaranteed_access");
+    expect(route.runStartRedirects).toBeUndefined();
+    const started = startHq(state);
+    expect(started.run?.attackedServerId).toBe("hq");
+    expect(started.pendingChoice).toBeUndefined();
+
+    // Controlled state variant for an ended public restriction; no claim that
+    // this fixture exercised the separate native access/release effect.
+    delete state.runnerRunDestinationLock;
+    expect(hqRoute(state).routeQuote?.reachability).toBe("conditional_access");
+  });
+
+  it("retains a legal redirect when only a turn-start prohibition is public", () => {
+    const state = runnerState("redirect-public-turn-start-restriction", 1);
+    addRezzedCorpRootForTest(state, 132, "r1", "siren");
+    const source = addRezzedCorpRootForTest(state, 1017, "r1", "retinal");
+    state.turnServerRunRestrictions = [
+      {
+        turnSerial: state.turnSerial!,
+        serverId: "r1",
+        sourceCardInstanceId: source,
+        sourceDefinitionId: 1017,
+        sourceAbilityId: "access_fort_run_prohibition",
+      },
+    ];
+    const view = runnerInput(state).playerView;
+    expect(view.servers.find((server) => server.id === "r1")?.statuses).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: "run_prohibited",
+          reason: "access_prohibition_until_turn_end",
+          targetServerId: "r1",
+        }),
+      ]),
+    );
+    expect(
+      getLegalActions(state, "runner").some(
+        (action) =>
+          action.type === "start_run" && action.payload?.serverId === "r1",
+      ),
+    ).toBe(false);
+    expect(
+      visibleRunStartRedirects(view, "hq").map(
+        (redirect) => redirect.targetServerId,
+      ),
+    ).toEqual(["r1"]);
+    expect(hqRoute(state).routeQuote?.reachability).toBe("conditional_access");
+  });
+
+  it("keeps the existing public activity gate for a redirect target", () => {
+    const state = runnerState("redirect-public-activity-gate", 1);
+    addRezzedCorpRootForTest(state, 132, "r1", "siren");
+    addRezzedCorpRootForTest(state, 580, "r1", "activity-gate");
+    const view = runnerInput(state).playerView;
+    expect(view.servers.find((server) => server.id === "r1")?.statuses).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: "run_prohibited",
+          reason: "required_corp_activity_during_latest_corp_turn_missing",
+          targetServerId: "r1",
+        }),
+      ]),
+    );
+    expect(visibleRunStartRedirects(view, "hq")).toEqual([]);
+    expect(hqRoute(state).routeQuote?.reachability).toBe("guaranteed_access");
+  });
+
   it("prioritizes an accessible redirect source and trashes it through the access owner", () => {
     const state = runnerState("redirect-trash", 1);
     const source = addRezzedCorpRootForTest(state, 132, "r1", "siren");

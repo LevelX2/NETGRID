@@ -1,6 +1,6 @@
 # Engine-Architektur
 
-Stand: 2026-12-29
+Stand: 2026-12-30
 
 Dieser Ordner enthält die aktuellen Architektur- und Strukturverträge der NETGRID Rules Engine. Abgeschlossene Arbeiten bleiben über Git nachvollziehbar.
 
@@ -9,7 +9,9 @@ Dieser Ordner enthält die aktuellen Architektur- und Strukturverträge der NETG
 [Proper Engine](proper-engine.md) bündelt Auftrag, Prüfergebnisse,
 Optimierungsplan und offene Gegenproben der Regelengine. Die
 [Zugarchitektur](turn-runtime-architecture.md) beschreibt unter anderem
-gebundene Aktionen und die Rückgabe installierter Programme.
+gebundene Aktionen und die Rückgabe installierter Programme. Die
+[Runarchitektur](run-runtime-architecture.md#öffentliche-vorschau-einer-umleitung)
+erklärt, welche Fortbeschränkungen die Vorschau einer Umleitung berücksichtigt.
 
 ## Project Lion
 
