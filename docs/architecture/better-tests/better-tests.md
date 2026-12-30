@@ -365,24 +365,28 @@ keinen Patch. Die übrigen sechs ergeben 58 Testdateien in
 `e60bfa489ed615de378dcda2f8a8ad3790645a3a`: zusammen **72 Testdateien dieser
 Etappe**, keine Gesamtzahl aller bisherigen Projektänderungen.
 
-Bei F42 sind die lokalen Browser-, Originalbild- und Schriftvoraussetzungen
-verfügbar. MW-R22 hat eine freigegebene deutsche Kostenkorrektur mit neuer
-Kartenfläche; 54 Symbolfälle, zwei gezielte Enginefälle, Firefox und die
-Offline-Rekonstruktion von 2.930 Spielbildern sind geprüft. Der Kartencommit
-`e5debe1082d05bf9c917e80e85706896ca780545` bleibt bis zum veröffentlichten,
-geprüften Bildindex außerhalb von `main`. Der öffentliche Bildrelease
-`assets-game-mwr22-20261229` ist freigegeben; für die vorgeschriebene private
-OneDrive-Sicherung wurde eine getrennte Freigabe angefragt und noch nicht
-erteilt. Die damalige Kartenproduktion scheiterte an den
-französischen Flächen MW-C29/C32 mit 25,5/26 statt mindestens 28 Pixeln.
-Die inzwischen beauftragten FR-Entwürfe in e2737a2af2 erreichen 28/29,5 Pixel;
-unabhängige Sprach-/Regelabnahme und Bildübernahme fehlen. Seit v6 änderten
-sich 210 weitere Bildbindungen. Der MW-R22-Index muss deshalb an den aktuellen Veröffentlichungsstand
-gebunden werden; beim jetzigen Abgleich ist das v11. Der alte Index darf
-zwischenzeitliche Bildänderungen nicht zurücksetzen.
-Sicherung und neuer konkreter Veröffentlichungsumfang bleiben getrennt
-freizugeben. F42 bleibt offen und
-wird nicht archiviert; ein vollständig grüner F42-Stand wird nicht behauptet.
+Bei F42 sind Browser, Originalbilder und Schriften verfügbar. Die fünf
+bestehenden Operationsfälle sind gezielt geprüft; ihre Korrektur liegt in
+`955022f5b4` auf `main`. Sie verwendet gebundene Originalbytes und den nativen
+DE/EN-Produktionspfad. Die unveränderten französischen Originaltexte von
+MW-C29/C32 passen im zuständigen FR-Rohlingpfad mit Barlow Condensed bei
+32/32,5 Pixeln. Der frühere 25,5/26-Pixel-Befund gehörte zu einem zusätzlich
+aufgerufenen anderen FR-Pfad; er begründet keine Kartenänderung. Die Entwürfe
+und die dazu gelieferte Dot-Nacharbeit werden nicht übernommen.
+
+MW-R22 behält die ausdrücklich freigegebene deutsche Kostenkorrektur. Die
+unverändert reproduzierte neue Fläche hat SHA-256
+`126142abb442a1daf15cbf30a67e343345ea25022948646f00eeaeb49338eec5`
+und 513.324 Byte. Die früheren Symbol-, Engine-, Firefox- und
+Offline-Nachweise bleiben für diese unveränderte Korrektur gültig; beide
+direkt benannten Symbolfälle sind erneut grün. Der neue lokale Plan
+`assets-game-better-tests-f42-20261230` baut auf dem veröffentlichten v11-Index
+auf, erhält 2.929 andere Bildbindungen und fügt nur diesen einen Hash hinzu.
+Plan-SHA-256: `8e346099ba32d4a103808d8744438dce26e9956e558d5cdc1ebb6e743c4930cb`.
+Genau Index und ZIP mit insgesamt 2.906.890 Byte sind vorbereitet.
+Die konkrete Freigabe für private OneDrive-Sicherung und anschließende
+Veröffentlichung ist angefragt. Erst danach folgen Bildbindung in `main`
+und die vollständige F42-Abnahme. Bis dahin bleibt F42 offen.
 
 ### Lokale Bearbeitung der 29 ausführbaren Altaufträge
 
