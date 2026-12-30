@@ -4,6 +4,7 @@ import {
   type TraceRulesProfile,
   type TraceState,
 } from "@netgrid/shared";
+import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 
 export type TraceRulesDefinition = {
   profile: TraceRulesProfile;
@@ -15,6 +16,21 @@ export type TraceRulesDefinition = {
   runnerLinkSpendMode: "generic_credit_per_link" | "printed_card_modifiers";
   tieWinner: "runner" | "corp";
 };
+
+/** Only trace counters raise the printed limit under the classic rules. */
+export function corpTraceBidMaximum(
+  state: GameState,
+  rules: TraceRulesDefinition,
+  traceLimit: number,
+  counters: number,
+  otherTraceCredits: number,
+): number {
+  const capacity =
+    corpGeneralCreditAvailability(state) + counters + otherTraceCredits;
+  return rules.corpBidLimitMode === "payment_capacity"
+    ? capacity
+    : Math.min(capacity, traceLimit + counters);
+}
 
 const TRACE_RULES_DEFINITIONS: Record<TraceRulesProfile, TraceRulesDefinition> =
   {

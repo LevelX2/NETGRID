@@ -29,9 +29,10 @@ in `189b505a2c` folgten RGE-U03, U04 und U06 in `e8c1746aaa`.
 RGE-U05, U07 und U08 wurden mit `4386aaf856` integriert. Die vier
 [HIGH-Gruppen aus RGE-14](#auswertung-rge-14) sind mit `d2ef581854`
 auf lokalem `main` integriert. Die [HIGH-Gruppe aus RGE-15](#auswertung-rge-15)
-ist an beiden Stellen im Arbeitsbranch behoben. Die [Kartenliste](#karten-und-funktionen-aus-rge-u02)
+ist mit `eeeca861e7` integriert. Die [beiden HIGH-Gruppen aus RGE-16](#auswertung-rge-16)
+sind im Arbeitsbranch behoben. Die [Kartenliste](#karten-und-funktionen-aus-rge-u02)
 ordnet die vier eingesparten Kopien ihren Aufrufern zu.
-Die lokale Auswertung bis RGE-15 umfasst **1.003 von 1.637** ursprünglichen
+Die lokale Auswertung bis RGE-16 umfasst **1.058 von 1.637** ursprünglichen
 Pfaden. Lieferung, lokale Korrektur und abschließende Abnahme werden
 getrennt geführt.
 
@@ -59,16 +60,20 @@ getrennt geführt.
 - [RGE-15](https://chatgpt.com/space/page_60be5a4afbd881919ed18adc03767a3b)
   ist geliefert. Alle 68 Pfade und Git-Objektkennungen stimmen mit
   `cc7ddd1179` überein. Dot meldete eine HIGH-Gruppe und kein MEDIUM.
-- [RGE-16](https://chatgpt.com/space/page_0909730e95348191b57a62eb8ac7f8f9) bis
+- [RGE-16](https://chatgpt.com/space/page_0909730e95348191b57a62eb8ac7f8f9)
+  ist geliefert. Alle 55 Pfade und Git-Objektkennungen stimmen mit
+  `cc7ddd1179` überein. Dot meldete zwei HIGH-Gruppen und kein MEDIUM.
+- [RGE-17](https://chatgpt.com/space/page_1fe7b482b7d48191ba75e0981673f888) bis
   [RGE-22](https://chatgpt.com/space/page_6745b8f4d2388191b20a92ee0538c48e) sowie der
   [Gesamtabgleich RGE-23](https://chatgpt.com/space/page_d50ee2d5a9188191a214b6bb874e7bdc)
   sind geliefert. Dot meldet Einzelbelege für alle 1.637 historischen
   Pfade. Die lokale Auswertung dieser weiteren Rückgaben steht noch aus.
 - Die sechs [P2-Aufträge nach dem Piloten](#p2-aufträge-nach-dem-piloten)
   betreffen die Vorschau aus RGE-13, eine wiederholte Suche und die vier
-  umgesetzten Vorschläge zur Wiederverwendung. Als Nächstes die 55 Pfade und
-  die beiden gemeldeten HIGH-Gruppen aus RGE-16 zu Schaden, Tags,
-  Trace und Verhinderung gegen den aktuellen Stand prüfen.
+  umgesetzten Vorschläge zur Wiederverwendung. Als Nächstes die 70 Pfade
+  aus RGE-17 abgleichen. Für den bedingten MEDIUM-Befund die Vorschauen
+  für temporäre ICE-Stärke und mobile ICE mit den tatsächlichen Zahlungen
+  bei Sterdroid und Glacier vergleichen.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -420,12 +425,61 @@ Geänderte Finanzierung, ein anderes Timing oder ein Zweig gleicher Version
 müssen getrennt bleiben. Die Neuprüfung externer Aktionen in `applyAction`
 bleibt in jedem Fall erhalten.
 
+## Auswertung RGE-16
+
+Beide von Dot gemeldeten HIGH-Gruppen waren auf `eeeca861e7` reproduzierbar.
+`17b7f0a788` behebt sie im Arbeitsbranch. Damit sind **36 HIGH-Gruppen**
+bis RGE-16 bestätigt und korrigiert, davon 34 auf lokalem `main`.
+
+### S2-A · Kosten für die Umgehung von Verhinderung
+
+Bei [TENEBRUM Sidecar](../../../tests/chrysalid-matrix/tenebrum-sidecar/engine.test.ts)
+bot die Engine der Korp nach Datapool an, zwei Tags durchzulassen, obwohl
+nur die drei reservierten Credits aus Government Contract übrig waren.
+Ohne frei verwendbare Credits verhindert Sidecar jetzt beide Tags sofort.
+Mit einem freien Credit kann die Korp null oder einen Tag durchlassen.
+Vor der Zahlung prüft die Engine die verfügbare Summe erneut. Eine
+inzwischen unbezahlbare Wahl lässt den Spielzustand unverändert.
+
+Dasselbe Problem betraf [Full Body Conversion](../../../packages/engine/src/index-tests/originalset/ice-breakers.test.ts).
+Die beiden Schutzwirkungen teilen die [Abbuchung](../../../packages/engine/src/game/payment/corp-run-credit-payment.ts).
+Die Auswahl für körperlichen Schaden behält ihre ausdrückliche Nulloption.
+Bei mehreren Schutzquellen gilt weiterhin der Gesamtpreis pro Schadenspunkt.
+
+### S3-A · Rückgabe von Trace-Credits
+
+Beim Abbruch des Hunter-Effekts durch Back Door to Netwatch behielt die
+Korp nach einem Gebot von zwei aus fünf LDL-Credits die übrigen drei.
+Jetzt rechnet der [gemeinsame Trace-Abschluss](../../../packages/engine/src/game/trace/temporary-trace-credit-lifecycle.ts)
+das Restguthaben vor dem Entfernen des Trace-Zustands ab. Er gilt auch
+für den normalen Abschluss und die Unterbrechung durch Schadensverhinderung.
+Der Runner bezahlt und entsorgt Back Door weiterhin. Die aufgehobene
+Wirkung gibt keinen Tag. Bei Verzicht auf den Abbruch gibt Hunter einen Tag.
+
+### Gemeinsame Berechnung und Nachweis
+
+Auch die Gebotsgrenze berücksichtigte die Installations- und Rezreserve
+fälschlich. [Eine Berechnung](../../../packages/engine/src/game/trace/trace-rules-profile.ts)
+gilt nun für Operationen, ICE und die Aktualisierung eines offenen Gebots.
+Sie wahrt die unterschiedlichen Grenzen für offene und verdeckte Gebote.
+Im [kombinierten Test](../../../packages/engine/src/game/trace/temporary-trace-credit-lifecycle.test.ts)
+verbraucht ein Gebot von sechs die fünf LDL-Credits und einen der beiden
+Run-Credits. Der zweite Run-Credit bezahlt Sidecar. Beide dauerhaften
+Credits bleiben erhalten. Die Teststellung setzt den Run-Vorrat gezielt.
+
+36 gezielte Fälle bestanden, einschließlich beider Sichten vor dem Abbruch,
+verdeckter Gebote, Restbetrag null, unveränderter Reserven und Replay.
+Die Typprüfung der zwölf geänderten Dateien und die Strukturprüfung bestanden.
+Die formale Abnahme der P3-Pakete bleibt separat offen. Für die offene
+Frage zur Wartung von Surge Suppressor gibt es aktuell keine entsprechende
+Wartungsfähigkeit im CardSpec. Bei einer Erweiterung erneut prüfen.
+
 ## Auswertung RGE-15
 
 Sechs neue Tests zeigten auf `d2ef581854` Fehler in der Verwendung
 zweckgebundener Korp-Credits. `54ce0fa792` behebt beide Stellen der
 HIGH-Gruppe S1A-A. Damit sind **34 HIGH-Gruppen** bis RGE-15 bestätigt
-und korrigiert, davon 33 auf lokalem `main`.
+und mit `eeeca861e7` auf lokalem `main` integriert.
 
 - **Zugriff.** Beim Angebot und vor der Zahlung entscheidet das
   [verfügbare Guthaben](../../../packages/engine/src/game/payment/corp-general-credit-availability.ts).
@@ -862,11 +916,11 @@ nachgewiesen.
 Die Dateilisten aus RGE-01 bis RGE-22 enthalten alle **1.637 Pfade** des
 [Ausgangsstands cc7ddd1179](https://github.com/LevelX2/NETGRID/commit/cc7ddd1179dfc29a16dd80fe636469c03d26a5cb)
 genau einmal. Die ursprüngliche Bestandsaufnahme bezieht sich auf diese
-Version. Der Abgleich mit `54ce0fa792` ergibt 1.434 unveränderte und 203
-geänderte Dateien in allen 22 Fachpaketen. Von den 68 ursprünglichen
-Pfaden in RGE-15 haben sich zwölf geändert, davon fünf bereits vor
-der Korrektur. Hinzu kommen bei dieser Korrektur drei Dateien anderer
-Pakete für Vorschau und Regressionstests.
+Version. Der Abgleich mit `17b7f0a788` ergibt 1.427 unveränderte und 210
+geänderte Dateien in allen 22 Fachpaketen. Von den 55 ursprünglichen
+Pfaden in RGE-16 haben sich zwölf geändert, davon acht bereits vor
+der Korrektur. Die Korrektur umfasst sieben Dateien aus RGE-16, vier
+weitere Engine-Dateien und einen paketübergreifenden Test.
 Für den nächsten Abgleich
 `git diff --name-status cc7ddd1179 HEAD -- packages/engine/src packages/engine/vitest.config.ts`
 verwenden und die Änderungen gegen die Dateiliste jedes Auftrags prüfen.

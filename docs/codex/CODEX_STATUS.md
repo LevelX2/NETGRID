@@ -123,10 +123,13 @@ U07 (trace costs and agenda points) and U08 (encounter damage) were
 integrated in `4386aaf856`. All four [RGE-14 HIGH groups](../architecture/engine/proper-engine.md#auswertung-rge-14)
 were fixed in `dbb062e70c` and integrated in `d2ef581854`. Both sites of the
 [RGE-15 HIGH finding](../architecture/engine/proper-engine.md#auswertung-rge-15)
-were reproduced and fixed on the worktree in `54ce0fa792`. All 27 targeted
-cases passed. Local evaluation through RGE-15 covers 1,003 of 1,637 original
-paths. RGE-16 through RGE-22 and the RGE-23 synthesis are delivered and
-await local evaluation. Next, check the 55 paths and two HIGH findings in RGE-16.
+were fixed in `54ce0fa792` and integrated in `eeeca861e7`. Both
+[RGE-16 HIGH findings](../architecture/engine/proper-engine.md#auswertung-rge-16)
+were reproduced and fixed on the worktree in `17b7f0a788`. All 36 targeted
+cases passed. Local evaluation through RGE-16 covers 1,058 of 1,637 original
+paths. RGE-17 through RGE-22 and the RGE-23 synthesis await local evaluation.
+Next, check the 70 paths in RGE-17, including the conditional MEDIUM finding
+on payment forecasts for ICE strength and movement.
 
 ### Better Tests
 

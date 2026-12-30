@@ -9,19 +9,25 @@ export function spendCorpRunTemporaryCreditsForCurrentRunCost(
 ): void {
   if (amount <= 0) return;
   if (!state.run) throw new Error("Run-Kosten brauchen einen laufenden Run.");
-  const spendableCorpCredits = corpGeneralCreditAvailability(state);
-  if (spendableCorpCredits < amount)
-    throw new Error("Die Korp kann die Run-Kosten nicht bezahlen.");
-  const runTemporarySpend = Math.min(
-    amount,
-    Math.max(0, Math.floor(state.run.corpRunTemporaryCredits?.remaining ?? 0)),
-  );
-  if (runTemporarySpend > 0 && state.run.corpRunTemporaryCredits)
-    state.run.corpRunTemporaryCredits.remaining = Math.max(
-      0,
-      state.run.corpRunTemporaryCredits.remaining - runTemporarySpend,
-    );
-  state.corp.credits -= amount;
+  spendCorpGeneralCredits(state, amount);
+}
+
+/** Trace and run grants are included in the pool and expire in that order. */
+export function spendCorpGeneralCredits(
+  state: GameState,
+  amount: number,
+): void {
+  if (amount === 0) return;
+  if (corpGeneralCreditAvailability(state) < amount)
+    throw new Error("Die Korp kann die Kosten nicht bezahlen.");
+  const runCredits = state.run?.corpRunTemporaryCredits;
+  const traceCredits = state.trace?.corpTemporaryTraceCredits;
+  const before = traceCredits?.remaining ?? 0;
+  spendCredits(state, "corp", amount);
+  if (runCredits) {
+    const traceSpent = before - (traceCredits?.remaining ?? 0);
+    runCredits.remaining -= Math.min(runCredits.remaining, amount - traceSpent);
+  }
 }
 
 /** Explicit conditional quote boundary; no fabricated Run or playable action. */

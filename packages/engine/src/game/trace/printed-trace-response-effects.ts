@@ -9,6 +9,7 @@ import {
   definitionFor,
   runnerInstalledCardIds,
 } from "../state/card-server-lookup";
+import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import { credits } from "../state/economy-mutation";
 import {
   createAddTagImminentEvent,
@@ -154,7 +155,10 @@ export function projectTraceEffects(
     createAddTagImminentEvent(seed, tags, "printed_trace_quote"),
   );
   // The trace certificate cannot choose a later independent Corp decision.
-  if (shield && state.corp.credits >= shield.tagAvoidanceBypassCostPerTag)
+  if (
+    shield &&
+    corpGeneralCreditAvailability(seed) >= shield.tagAvoidanceBypassCostPerTag
+  )
     return;
   if (!visit(seed, shield ? 0 : tags, [], 0, 0)) return;
   if (shield) for (const branch of result) branch.tagsBefore = tags;
@@ -200,9 +204,7 @@ export function traceResponseFact(
         state.cardInstances[id]?.tapped === true,
     ),
     runnerFutureActionsForgone: input.effect.actionsForgone,
-    remainingCorpGeneralCredits:
-      state.corp.credits -
-      (state.corpTemporaryInstallRezCredits?.remaining ?? 0),
+    remainingCorpGeneralCredits: corpGeneralCreditAvailability(state),
     remainingRunnerGeneralCredits: state.runner.credits,
     remainingTraceCreditSources: remainingPublicTraceCredits(state, before),
   };

@@ -19,9 +19,9 @@ import {
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { describeTraceResultFromTrace } from "../trace/trace-result";
-import { traceRulesDefinitionForState } from "../trace/trace-rules-profile";
+import { corpTraceBidMaximum, traceRulesDefinitionForState } from "../trace/trace-rules-profile";
 import { validatedEncounterTemporaryTraceCreditRemainder } from "../trace/encounter-temporary-trace-credits";
-import { returnUnusedCorpTraceWindowCredits } from "../trace/temporary-trace-credit-lifecycle";
+import { closeTraceWindow } from "../trace/temporary-trace-credit-lifecycle";
 import { credits, spendCredits } from "../state/economy-mutation";
 import {
   appendResolvedSubroutineEffect,
@@ -453,12 +453,7 @@ export function startTraceFromPrintedSubroutine(
   const fortTraceBits = fortTraceBitPoolSource
     ? host.callbacks.cardCounter(fortTraceBitPoolSource.cardId, "bit")
     : 0;
-  const baseCorpBidMax =
-    state.corp.credits +
-    encounterTemporaryTraceCredits +
-    host.callbacks.corpTraceCounterPoolTotal() +
-    host.callbacks.recurringTraceCreditPoolTotal() +
-    fortTraceBits;
+
   const rabbitTraceLimitReduction =
     host.callbacks.rabbitTraceLimitReductionForIceTrace();
   const effectiveBaseTraceLimit = Math.max(
@@ -467,13 +462,15 @@ export function startTraceFromPrintedSubroutine(
   );
   const corpTraceCounterPool = host.callbacks.corpTraceCounterPoolTotal();
   const rules = traceRulesDefinitionForState(state);
-  const corpBidMax =
-    rules.corpBidLimitMode === "payment_capacity"
-      ? baseCorpBidMax
-      : Math.min(
-          baseCorpBidMax,
-          effectiveBaseTraceLimit + corpTraceCounterPool,
-        );
+  const corpBidMax = corpTraceBidMaximum(
+    state,
+    rules,
+    effectiveBaseTraceLimit,
+    corpTraceCounterPool,
+    encounterTemporaryTraceCredits +
+      host.callbacks.recurringTraceCreditPoolTotal() +
+      fortTraceBits,
+  );
   state.trace = {
     traceId,
     sourceRunId: run.runId,
@@ -710,9 +707,7 @@ export function applyPrintedTraceSuccessFollowups(
       randomSource: ["c", trace.sourceDefinitionId, trace.sourceCardInstanceId],
     });
     if (options.deletePendingChoice) delete state.pendingChoice;
-    temporaryTraceCreditReturnPayload =
-      returnUnusedCorpTraceWindowCredits(state);
-    delete state.trace;
+    temporaryTraceCreditReturnPayload = closeTraceWindow(state);
     if (host.callbacks.openDamageResolutionWindow(event, legalAction)) {
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
@@ -751,10 +746,7 @@ export function applyPrintedTraceSuccessFollowups(
     };
   }
   if (options.deletePendingChoice) delete state.pendingChoice;
-  if (state.trace)
-    temporaryTraceCreditReturnPayload =
-      returnUnusedCorpTraceWindowCredits(state);
-  delete state.trace;
+  if (state.trace) temporaryTraceCreditReturnPayload = closeTraceWindow(state);
   if (state.run) {
     if (trace.subroutineIndex !== undefined) {
       state.run.traceSuccessBySubroutineIndex = {
