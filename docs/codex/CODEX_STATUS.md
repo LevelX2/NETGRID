@@ -140,9 +140,15 @@ matched all 62 original paths and found no new HIGH or MEDIUM issue.
 Vitest listed 604 test files. Eleven focused cases passed. The two
 historical JSON files were checked by Git object ID only. The plan groups
 nine repeated test helpers into three shared operations and identifies
-repeated action searches. Local evaluation covers 1,356 of 1,637 paths.
-Next are the 168 cross-card regression and set paths in RGE-21, followed by
-RGE-22 and the RGE-23 synthesis.
+repeated action searches. The review was integrated in `162fe16f5d`.
+The [RGE-23 synthesis](../architecture/engine/proper-engine.md#auswertung-rge-23)
+matches all 1,637 original paths across 22 assignments. At `b19d0b6857`,
+216 had changed and 26 were new. Local acceptance of RGE-21 through RGE-23
+covered 24 cross-card cases, 42 RIP cases and five checks of fort counters
+and Corp quotes. All 71 passed. No new HIGH or MEDIUM issue was confirmed.
+[Three P2 assignments](../architecture/engine/proper-engine.md#p2-aufträge-aus-rge-18-und-rge-20)
+were queued for Dot on `e0a91791bb`. Review U09 (fixture helpers), U10
+(action searches) and U11 (Runner install previews) separately on return.
 
 ### Better Tests
 
