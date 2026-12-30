@@ -21,17 +21,21 @@ und das [GitHub-Wiki](https://github.com/LevelX2/NETGRID/wiki) sind im Kopf
 erreichbar. Das Wiki öffnet sich in einem neuen Tab. Der Kopf zeigt außerdem,
 wo Änderungen automatisch gespeichert werden.
 Schließen und Tabwechsel erfordern keine Übernahme und verwerfen keine Änderungen.
+In der Partie führt Escape aus den Optionen zurück zum Spielfeld und legt
+den Fokus auf „Optionen öffnen“. Ein geöffnetes Unterfenster hat Vorrang.
+Die Meldung eines Fehlers ist über das Käfersymbol in der Kopfzeile erreichbar,
+wenn die Funktion für die Sitzung verfügbar ist.
 Lokale Änderungen gelten direkt, Profiländerungen nach Bestätigung durch den Server.
 Die gezielten Rücksetzungen betreffen nur die Hinweisposition oder die Lautstärken.
 Ein gemeinsamer Reset könnte ungewollt automatische Spielaktionen aktivieren.
 
 | Bereich | Einstellungen und Abhängigkeiten |
 | --- | --- |
-| Spielablauf | Pflichtkarte ziehen und Zug beenden greifen nur bei eindeutiger Aktion. Abwurf bestätigen greift nach der eigenen vollständigen Auswahl. Bot-Tempo, Detailgrad der Spielchronik und Aktionshinweise stehen daneben. Ohne Hinweise bleiben die zugehörigen Werte erhalten und die Regler gesperrt. |
-| Darstellung | Farbschema, Hintergrund, Kopfzeile, Handposition, Markierungen, Spielfeld, ICE-Überdeckung, Spielerleisten, Spielstandsstreifen und Aktionsfenster. Der Prozentregler erscheint nur für feste ICE-Überdeckung. |
+| Spielablauf | Pflichtkarte ziehen und Zug beenden greifen nur bei eindeutiger Aktion. Abwurf bestätigen greift nach der eigenen vollständigen Auswahl. Bot-Tempo, Detailgrad der Spielchronik und Aktionshinweise stehen daneben. „Hinweisposition“ zeigt die aktuelle Auswahl. Aufklappen öffnet die Positionswahl, das Zurücksetzen und die verschiebbare Vorschau. Ohne Hinweise bleiben die zugehörigen Werte erhalten und die Regler gesperrt. |
+| Darstellung | Farbschema und Hintergrund stehen zusammen. Kartenvorschau und Markierungen bilden eine eigene Gruppe. Zum Spielfeld gehören die Handposition und die ICE-Überdeckung. Kopfzeile, Spielstandsstreifen und Aktionsfenster stehen unter „Leisten und Aktionsfenster“. Der Prozentregler erscheint nur für feste ICE-Überdeckung. |
 | Karten | Karten im Spiel und Kartenvorschau haben getrennte Modi und Sprachen. Unter der Bildquelle lässt sich die [lokale Paketverwaltung](../card-images/personal-card-image-import.md) aufklappen. Die Bildwahl folgt dem Profil, die Pakete bleiben im Browser. Set-Symbole, Vorschauverzögerung und Größen stehen hier zusammen. |
 | Audio | Gesamtlautstärke, Stummschaltung, Hintergrundverhalten, Menümusik und drei Gruppen von Spielsignalen. |
-| System | Versionsdaten und Fehler melden. Nur Admins sehen die beiden Schalter für die [lokale KI-Diagnose](ui-structure-guide.md#ki-entscheidungen-im-spiel). In der Partie wird zusätzlich die festgelegte Trace-Regel angezeigt. |
+| System | Produktversion und Build sind direkt sichtbar. „Technische Details“ zeigt Commit, Quellstand und lokale Änderungen beim Start. Nur Admins sehen die beiden Schalter für die [lokale KI-Diagnose](ui-structure-guide.md#ki-entscheidungen-im-spiel). In der Partie wird zusätzlich die festgelegte Trace-Regel angezeigt. |
 
 ### Aktive Karte in der Vorschau zeigen
 

@@ -30,7 +30,7 @@ function details(snapshot: ApiPlayerClockSnapshot, side: Side, nowMs: number) {
 
 test("distinguishes match duration, current decision and the selected side's time", () => {
   const active = details(timed, "runner", 300_000);
-  expect(active).toContain("Matchdauer 04:59");
+  expect(active).toContain("Partiedauer 04:59");
   expect(active).toContain("Runner entscheidet 00:03");
   expect(active).toContain("Zeitkonto 10:00");
   expect(active).toContain("Verbraucht 0:58");
@@ -49,7 +49,7 @@ test("uses the live budget after grace and freezes a paused decision", () => {
   expect(live).toContain("Verbraucht 1:08");
   expect(live).toContain("Restzeit 8:52");
   const paused = details({ ...timed, paused: true }, "runner", 317_000);
-  expect(paused).toContain("Matchdauer 05:16");
+  expect(paused).toContain("Partiedauer 05:16");
   expect(paused).toContain("Runner entscheidet 00:02");
   expect(paused).toContain("Restzeit 9:02");
   expect(paused).toContain("Spieleruhr pausiert");
@@ -69,7 +69,7 @@ test("unlimited clocks do not show a deadline and match duration stops at the re
     "corp",
     406_000,
   );
-  expect(finished).toContain("Matchdauer 04:57");
+  expect(finished).toContain("Partiedauer 04:57");
   expect(finished).toContain("Korp");
   expect(finished).toContain("Verbraucht 1:10");
   expect(finished).not.toMatch(/Restzeit|Zeitkonto|Kulanz|Zeitablauf|entscheidet/);

@@ -95,6 +95,10 @@ test("Die Optionen trennen Spielablauf, Spielfeld, Karten, Audio und Diagnose", 
     "System",
   ]);
   const area = page.getByRole("tabpanel");
+  const position = area.locator("summary").filter({ hasText: "Hinweisposition" });
+  await expect(position).toBeVisible();
+  await expect(area.getByRole("slider", { name: "Meldungsposition" })).toHaveCount(0);
+  await position.press("Enter");
   const cues = area.getByRole("checkbox", { name: "Hinweise anzeigen" });
   await cues.uncheck();
   await expect(area.getByRole("combobox")).toBeDisabled();
@@ -136,6 +140,11 @@ test("Die Optionen trennen Spielablauf, Spielfeld, Karten, Audio und Diagnose", 
   await expect(
     area.getByRole("heading", { name: "NETGRID-Version" }),
   ).toBeVisible();
+  await expect(area.getByText("Produktversion", { exact: true })).toBeVisible();
+  const commit = area.getByText("Commit", { exact: true });
+  await expect(commit).toBeHidden();
+  await area.getByText("Technische Details", { exact: true }).click();
+  await expect(commit).toBeVisible();
   await tabs.last().press("Home");
   await expect(tabs.first()).toBeFocused();
   await page.reload();
@@ -336,6 +345,13 @@ test("System zeigt im Spiel die feste Trace-Regel ohne Spielzugang", async ({
   await expect(
     area.getByRole("button", { name: "Lokale Sitzung löschen" }),
   ).toHaveCount(0);
-  await page.getByRole("button", { name: "Zurück zum aktiven Spiel" }).click();
+  await page.getByRole("button", { name: "Über NETGRID" }).click();
+  const about = page.getByRole("dialog", { name: "Über NETGRID" });
+  await expect(about).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(about).toBeHidden();
+  await expect(area).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Optionen öffnen" })).toBeFocused();
   await expect(page.getByTestId("active-game")).toBeVisible();
 });

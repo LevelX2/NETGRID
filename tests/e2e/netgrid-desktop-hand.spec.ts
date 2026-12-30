@@ -809,7 +809,7 @@ test("portrait phone uses a temporary playmat, hand and decisions without changi
         const clock = bar.locator(".barClock");
         await clock.hover();
         const tip = page.locator(".clockDetails");
-        await expect(tip).toContainText("Matchdauer");
+        await expect(tip).toContainText("Partiedauer");
         await expect(tip).toContainText("Verbraucht");
         await expect(tip).toBeInViewport({ ratio: 1 });
         await clock.focus();

@@ -79,10 +79,10 @@ export function MatchResumePanel({
               {t("copyLink")}
             </button>
           </span>
-          <span className="resumeActionTooltip" data-tooltip={t("detachHelp")}>
+          <span className="resumeActionTooltip" data-tooltip={t("discardSavedHelp")}>
             <button className="button" onClick={onLeaveMatch} type="button">
               <Trash2 size={15} />
-              {t("detach")}
+              {t("discard")}
             </button>
           </span>
         </div>

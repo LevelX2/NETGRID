@@ -617,7 +617,7 @@ test.describe("Spielablauf im Browser", () => {
     await expect(
       page.getByText(/Spiel aufgegeben|gewinnt/i).first(),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Board ansehen" }).click();
+    await page.getByRole("button", { name: "Spielfeld ansehen" }).click();
     await page.getByRole("button", { name: "Startbildschirm" }).click();
     await expect(page.getByTestId("setup-screen")).toBeVisible();
   });
@@ -647,11 +647,13 @@ test.describe("Spielablauf im Browser", () => {
 
     const result = page.getByRole("dialog");
     await expect(
-      result.getByRole("button", { name: "Board ansehen" }),
+      result.getByRole("button", { name: "Spielfeld ansehen" }),
     ).toBeVisible();
     await result.getByRole("button", { name: "Deckleistung" }).click();
-    await page.getByRole("button", { name: "Deckleistung schließen" }).click();
-    await result.getByRole("button", { name: "Board ansehen" }).click();
+    await expect(page.getByRole("button", { name: "Deckleistung schließen" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(result.getByRole("button", { name: "Deckleistung" })).toBeFocused();
+    await page.keyboard.press("Escape");
     await expect(result).toBeHidden();
     expect(
       await board.evaluate((current, first) => current === first, original),

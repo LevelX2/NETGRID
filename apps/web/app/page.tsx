@@ -212,7 +212,6 @@ import {
   ConfirmationDialog,
   type ConfirmationDialogRequest,
 } from "../features/app-shell/ConfirmationDialog";
-import { OptionsDialog } from "../features/app-shell/OptionsDialog";
 import { UndoPanel } from "../features/app-shell/UndoPanel";
 import { useObservedElementHeight } from "../features/app-shell/useObservedElementHeight";
 import {
@@ -825,7 +824,6 @@ function GamePage({
   const [aiPacingFallbackVisible, setAiPacingFallbackVisible] = useState(false);
   const [seriesTransitioning, setSeriesTransitioning] = useState(false);
   const [aiFailure, setAiFailure] = useState<ApiAiFailureNotice | null>(null);
-  const [optionsDialogOpen, setOptionsDialogOpen] = useState(false);
   const [startupStorageError, setStartupStorageError] = useState(false);
   const startupRecoveryStartedRef = useRef(false);
   useEffect(() => {
@@ -2582,7 +2580,6 @@ function GamePage({
     !betaAccess.seatBlocked &&
     !practice &&
     !confirmationDialog &&
-    !optionsDialogOpen &&
     (!selectedDeckDirty || sealedPvpMenu) &&
     !deckSwitch &&
     (!sealedDirty || sealedPvpMenu) &&
@@ -3390,8 +3387,8 @@ function GamePage({
   );
   const resourceNotices = (
     <>
-      {!optionsDialogOpen ? preferenceNotices : null}
-      {!optionsDialogOpen ? sessionStorageNotice : null}
+      {preferenceNotices}
+      {sessionStorageNotice}
       {startupStorageError &&
       storageSnapshot.issues.length === 0 &&
       !session ? (
@@ -5031,13 +5028,6 @@ function GamePage({
               guide={activeStandardDeckGuide}
               onDismiss={() => setMatchDeckGuideOpen(false)}
             />
-          ) : null}
-          {optionsDialogOpen ? (
-            <OptionsDialog onDismiss={() => setOptionsDialogOpen(false)}>
-              {preferenceNotices}
-              {sessionStorageNotice}
-              <OptionsPanel {...matchOptionsPanelProps} modal />
-            </OptionsDialog>
           ) : null}
           {aiFailure && isCurrentAiFailure(aiFailure, payload) ? (
             <AiFailureDialog

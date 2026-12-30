@@ -1,12 +1,12 @@
 "use client";
 
+import { DialogCloseButton } from "../app-shell/DialogCloseButton";
 import { useId, useRef, useState } from "react";
 import { useTranslations } from "use-intl/react";
 import { deckIconFor, deckIconIds, type DeckIconId } from "@netgrid/shared";
 import {
   type LucideIcon,
   Check,
-  X,
   Dices,
   Pencil,
   Power,
@@ -370,14 +370,10 @@ export function DeckIconPicker({
                 <h3 id={group + "-title"}>{t("choose")}</h3>
                 <span>{name}</span>
               </div>
-              <button
-                className="button iconOnly"
-                type="button"
-                aria-label={t("close")}
-                onClick={() => dialog.current?.close()}
-              >
-                <X size={18} />
-              </button>
+              <DialogCloseButton
+                label={t("close")}
+                onDismiss={() => dialog.current?.close()}
+              />
             </div>
             <p>{t("hint")}</p>
             <div

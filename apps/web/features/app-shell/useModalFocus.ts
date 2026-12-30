@@ -20,6 +20,13 @@ function focusableElements(dialog: HTMLElement) {
         ancestor;
         ancestor = ancestor.parentElement
       ) {
+        // Firefox can report layout boxes even for controls in collapsed details.
+        const parent: HTMLElement | null = ancestor.parentElement;
+        if (
+          parent?.matches("details:not([open])") &&
+          ancestor !== parent.querySelector(":scope > summary")
+        )
+          return false;
         const style =
           ancestor.ownerDocument.defaultView!.getComputedStyle(ancestor);
         if (
@@ -69,11 +76,17 @@ export function useModalFocus({
     focusInitial();
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!isTop() || event.defaultPrevented || nativeDialogOwnsFocus()) return;
+      if (
+        !isTop() ||
+        event.defaultPrevented ||
+        event.isComposing ||
+        nativeDialogOwnsFocus()
+      )
+        return;
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
-        dismiss.current?.();
+        if (!event.repeat) dismiss.current?.();
         return;
       }
       if (event.key !== "Tab") return;

@@ -328,7 +328,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
         .filter({ hasText: "Privathost" })
         .filter({ hasText: "StatsAlpha" });
       await expect(entry).toContainText("Privat");
-      await entry.getByRole("button", { name: "Spiel fortsetzen" }).click();
+      await entry.getByRole("button", { name: "Partie fortsetzen" }).click();
       await expectActiveBoardBasics(fresh.page);
       await expectActiveBoardBasics(page);
     } finally {
@@ -347,31 +347,31 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     await loginStatisticsAdmin(page);
     await expect(summaries).toHaveText([
       "Porträt ändern",
-      "Account",
+      "Konto",
       "Spielstatistik",
       "Sicherheit",
       "Administration",
     ]);
     await expect(open).toHaveCount(0);
-    await summaries.filter({ hasText: "Account" }).click();
+    await summaries.filter({ hasText: "Konto" }).click();
     await summaries.filter({ hasText: "Sicherheit" }).press("Enter");
     await summaries.filter({ hasText: "Administration" }).click();
     await page.getByRole("button", { name: "Neues Spiel", exact: true }).click();
     await expect(summaries).toHaveCount(0);
     await profile.click();
-    await expect(open).toHaveText(["Account", "Sicherheit", "Administration"]);
+    await expect(open).toHaveText(["Konto", "Sicherheit", "Administration"]);
 
     await summaries.filter({ hasText: "Sicherheit" }).click();
     await page.reload();
     await profile.click();
-    await expect(open).toHaveText(["Account", "Administration"]);
+    await expect(open).toHaveText(["Konto", "Administration"]);
 
     await page
       .locator(".accountPanel")
       .getByRole("button", { name: "Abmelden", exact: true })
       .click();
     await expect(
-      page.getByRole("button", { name: "Account", exact: true }),
+      page.getByRole("button", { name: "Konto", exact: true }),
     ).toBeVisible();
     await loginStatisticsAdmin(page);
     await expect(open).toHaveCount(0);
@@ -444,7 +444,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       await openAccountStatistics(alpha.page);
       await expect(statisticCard(alpha.page, "Spiele")).toContainText("2");
       await expect(statisticCard(alpha.page, "Niederlagen")).toContainText("2");
-      await expect(breakdownCard(alpha.page, "Gegen Account")).toContainText(
+      await expect(breakdownCard(alpha.page, "Gegen angemeldete Spieler")).toContainText(
         "1",
       );
       await expect(breakdownCard(alpha.page, "Gegen KI")).toContainText("1");
@@ -452,7 +452,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       await openAccountStatistics(beta.page);
       await expect(statisticCard(beta.page, "Spiele")).toContainText("1");
       await expect(statisticCard(beta.page, "Siege")).toContainText("1");
-      await expect(breakdownCard(beta.page, "Gegen Account")).toContainText(
+      await expect(breakdownCard(beta.page, "Gegen angemeldete Spieler")).toContainText(
         "1",
       );
       await expect(
@@ -467,15 +467,15 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
         .getByRole("button", { name: "Abmelden", exact: true })
         .click();
       await expect(
-        alpha.page.getByRole("button", { name: "Account", exact: true }),
+        alpha.page.getByRole("button", { name: "Konto", exact: true }),
       ).toBeVisible();
 
       await guest.page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
       await guest.page
-        .getByRole("button", { name: "Account", exact: true })
+        .getByRole("button", { name: "Konto", exact: true })
         .click();
       await expect(
-        guest.page.getByRole("region", { name: "Deine Matchstatistik" }),
+        guest.page.getByRole("region", { name: "Deine Spielstatistik" }),
       ).toHaveCount(0);
     } finally {
       await alpha.context.close();
@@ -644,7 +644,7 @@ async function loginStatisticsAdmin(
   page: import("@playwright/test").Page,
 ): Promise<void> {
   await page.goto(BASE_URL);
-  await page.getByRole("button", { name: "Account", exact: true }).click();
+  await page.getByRole("button", { name: "Konto", exact: true }).click();
   await page
     .getByRole("textbox", { name: "Anmeldename", exact: true })
     .fill("stats_alpha");
@@ -717,10 +717,10 @@ async function openAccountStatistics(
   if ((await statistics.getAttribute("open")) === null)
     await statistics.locator("summary").click();
   await expect(
-    page.getByRole("region", { name: "Deine Matchstatistik" }),
+    page.getByRole("region", { name: "Deine Spielstatistik" }),
   ).toBeVisible();
   await expect(
-    page.getByText("Matchstatistik wird geladen …", { exact: true }),
+    page.getByText("Spielstatistik wird geladen …", { exact: true }),
   ).toBeHidden();
 }
 
@@ -748,7 +748,7 @@ async function forfeitAndReturnToStart(
     page.getByText(/Spiel aufgegeben|gewinnt/i).first(),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Board ansehen", exact: true })
+    .getByRole("button", { name: "Spielfeld ansehen", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Startbildschirm", exact: true })
@@ -763,7 +763,7 @@ async function returnToStartAfterOpponentForfeit(
     page.getByText(/Spiel aufgegeben|gewinnt/i).first(),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Board ansehen", exact: true })
+    .getByRole("button", { name: "Spielfeld ansehen", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Startbildschirm", exact: true })

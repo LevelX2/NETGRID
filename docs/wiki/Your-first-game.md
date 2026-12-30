@@ -18,6 +18,17 @@ This example uses a local installation. The public beta requires an account and 
 
 For a surprise opponent, open **Advanced options**, set **Computer decks** to **Deterministically random** and select **Hide the opposing deck’s name and icon**. You can still check your own deck in the player bar and match details. Oldboy 0.9 is the default Corp bot; Maestro 0.1 is experimental. The Runner-Bot plays the Runner side. For the selected deck, [Deck strategy support](Deck-building.md#deck-strategy-support) distinguishes verified strategy from card playability.
 
+## Adjust the display during a game
+
+Open **Options** while playing. Under **Gameplay → Action alerts**, expand
+**Alert position** to move the preview marker or restore its default position.
+Under **Display**, you can change the hand position, card highlights and
+action panel. Your changes are saved automatically.
+
+Press **Escape** to close the top window. Press it again on the options
+page to return to the board. On the result screen, Escape works like
+**View board**. Required game decisions still need your answer.
+
 ## Phones, tablets and desktops
 
 Open the host’s game link in your browser. For a game hosted on a PC at home, use the [host’s LAN address](Installation.md#a-home-network) on your phone or tablet.

@@ -124,10 +124,10 @@ test.describe("Zwei-Browser-Multiplayer", () => {
           .getByRole("dialog")
           .getByRole("region", { name: "Spiel 1 von 2 · Matchpunkte" }),
       ).toBeVisible();
-      await pair.host.getByRole("button", { name: "Board ansehen" }).click();
+      await pair.host.getByRole("button", { name: "Spielfeld ansehen" }).click();
       await pair.host.getByRole("button", { name: "Startbildschirm" }).click();
       await pair.host
-        .getByRole("region", { name: "Gespeichertes Spiel fortsetzen" })
+        .getByRole("region", { name: "Gespeicherte Partie fortsetzen" })
         .getByRole("button", { name: "Fortsetzen", exact: true })
         .click();
       await expect(
@@ -205,7 +205,7 @@ test.describe("Zwei-Browser-Multiplayer", () => {
         pair.host.getByRole("button", { name: "Fortsetzen", exact: true }),
       ).toBeVisible();
 
-      await pair.joiner.getByRole("button", { name: "Board ansehen" }).click();
+      await pair.joiner.getByRole("button", { name: "Spielfeld ansehen" }).click();
       await pair.joiner.getByRole("button", { name: "Startbildschirm" }).click();
       await expect(pair.joiner.getByTestId("create-match")).toBeVisible();
 

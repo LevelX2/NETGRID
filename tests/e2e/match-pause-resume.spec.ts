@@ -313,7 +313,7 @@ test("two accounts decline, withdraw and agree to pause, then both confirm the s
       .getByRole("button", { name: de.Notices.forfeitConfirm })
       .click();
     await guest
-      .getByRole("button", { name: "Board ansehen", exact: true })
+      .getByRole("button", { name: "Spielfeld ansehen", exact: true })
       .click();
     await guest
       .getByRole("button", {

@@ -424,12 +424,9 @@ export function OptionsPanel({
                   checked={cyberspaceBackgroundEnabled}
                   onChange={onCyberspaceBackgroundEnabled}
                 />
-                <Switch
-                  label={g("stickyTopbar")}
-                  data-testid="sticky-topbar-toggle"
-                  checked={topbarStickyEnabled}
-                  onChange={onTopbarStickyEnabled}
-                />
+              </section>
+              <section className="optionGroup">
+                <h3>{g("highlights")}</h3>
                 <Switch
                   label={g("followActionCard")}
                   data-testid="follow-action-card-toggle"
@@ -437,6 +434,25 @@ export function OptionsPanel({
                   onChange={onFollowActionCard}
                   help={g("optionHelp.followActionCard")}
                 />
+                <Switch
+                  label={g("highlightPlayableHandCards")}
+                  data-testid="playable-hand-highlight-toggle"
+                  checked={playableHandHighlightEnabled}
+                  onChange={onPlayableHandHighlightEnabled}
+                  help={g("optionHelp.highlightPlayableHandCards")}
+                />
+                <Switch
+                  label={g("highlightExposed")}
+                  data-testid="exposed-card-highlight-toggle"
+                  checked={exposedCardHighlightEnabled}
+                  onChange={onExposedCardHighlightEnabled}
+                  help={g("optionHelp.highlightExposed")}
+                />
+              </section>
+            </div>
+            <div className="optionStack">
+              <section className="optionGroup">
+                <BoardLayoutSettings />
                 <div className="handPlacementSettings">
                   <span className="settingsTitle">
                     {g("handPlacement.title")}
@@ -465,56 +481,45 @@ export function OptionsPanel({
                 </div>
               </section>
               <section className="optionGroup">
-                <h3>{g("highlights")}</h3>
+                <h3>{g("controls")}</h3>
                 <Switch
-                  label={g("highlightPlayableHandCards")}
-                  data-testid="playable-hand-highlight-toggle"
-                  checked={playableHandHighlightEnabled}
-                  onChange={onPlayableHandHighlightEnabled}
-                  help={g("optionHelp.highlightPlayableHandCards")}
+                  label={g("stickyTopbar")}
+                  data-testid="sticky-topbar-toggle"
+                  checked={topbarStickyEnabled}
+                  onChange={onTopbarStickyEnabled}
                 />
+                <div className="resourceStripSettings">
+                  <span className="settingsTitle">{g("resourceStrip")}</span>
+                  <div
+                    className="segmented resourceStripModeSelector"
+                    role="group"
+                    aria-label={g("resourceStrip")}
+                    aria-describedby="strip-help"
+                  >
+                    {(["auto", "on", "off"] as const).map((mode) => (
+                      <button
+                        type="button"
+                        key={mode}
+                        className={resourceStripMode === mode ? "active" : ""}
+                        aria-pressed={resourceStripMode === mode}
+                        onClick={() => onResourceStripMode(mode)}
+                      >
+                        {g(mode)}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="settingsHelp" id="strip-help">
+                    {g("stripHelp")}
+                  </p>
+                </div>
                 <Switch
-                  label={g("highlightExposed")}
-                  data-testid="exposed-card-highlight-toggle"
-                  checked={exposedCardHighlightEnabled}
-                  onChange={onExposedCardHighlightEnabled}
-                  help={g("optionHelp.highlightExposed")}
+                  label={g("floatingActions")}
+                  data-testid="floating-action-panel-toggle"
+                  checked={actionPanelMode === "floating"}
+                  onChange={(on) => onActionPanelMode(on ? "floating" : "docked")}
                 />
               </section>
             </div>
-            <section className="optionGroup">
-              <BoardLayoutSettings />
-              <div className="resourceStripSettings">
-                <span className="settingsTitle">{g("resourceStrip")}</span>
-                <div
-                  className="segmented resourceStripModeSelector"
-                  role="group"
-                  aria-label={g("resourceStrip")}
-                  aria-describedby="strip-help"
-                >
-                  {(["auto", "on", "off"] as const).map((mode) => (
-                    <button
-                      type="button"
-                      key={mode}
-                      className={resourceStripMode === mode ? "active" : ""}
-                      aria-pressed={resourceStripMode === mode}
-                      onClick={() => onResourceStripMode(mode)}
-                    >
-                      {g(mode)}
-                    </button>
-                  ))}
-                </div>
-                <p className="settingsHelp" id="strip-help">
-                  {g("stripHelp")}
-                </p>
-              </div>
-              <Switch
-                label={g("floatingActions")}
-                data-testid="floating-action-panel-toggle"
-                checked={actionPanelMode === "floating"}
-                onChange={(on) => onActionPanelMode(on ? "floating" : "docked")}
-              />
-            </section>
           </>
         )}
         {activeTab === "cards" && (
@@ -651,12 +656,7 @@ function BuildInfoSettings() {
     : t("unavailable");
   return (
     <div className="buildInfoSettings">
-      <div>
-        <h3>{t("title")}</h3>
-        <span className="meta">
-          {t(NETGRID_BUILD_INFO.dirty ? "sourceDirty" : "sourceClean")}
-        </span>
-      </div>
+      <h3>{t("title")}</h3>
       <dl className="buildInfoDetails">
         <div>
           <dt>{t("productVersion")}</dt>
@@ -666,15 +666,23 @@ function BuildInfoSettings() {
           <dt>{t("build")}</dt>
           <dd>{NETGRID_BUILD_INFO.buildNumber}</dd>
         </div>
-        <div>
-          <dt>{t("commit")}</dt>
-          <dd>{NETGRID_BUILD_INFO.commit}</dd>
-        </div>
-        <div>
-          <dt>{t("sourceDate")}</dt>
-          <dd>{sourceDate}</dd>
-        </div>
       </dl>
+      <details className="optionDetails">
+        <summary>{t("details")}</summary>
+        <p className="meta">
+          {t(NETGRID_BUILD_INFO.dirty ? "sourceDirty" : "sourceClean")}
+        </p>
+        <dl className="buildInfoDetails">
+          <div>
+            <dt>{t("commit")}</dt>
+            <dd>{NETGRID_BUILD_INFO.commit}</dd>
+          </div>
+          <div>
+            <dt>{t("sourceDate")}</dt>
+            <dd>{sourceDate}</dd>
+          </div>
+        </dl>
+      </details>
     </div>
   );
 }
@@ -1338,6 +1346,13 @@ function ActionCueSettings({
   onAutoDismissMs(value: CueAutoDismissMs): void;
 }) {
   const t = useTranslations("Settings.cues");
+  const presetLabels = {
+    "top-right": "topRight",
+    "top-left": "topLeft",
+    "bottom-right": "bottomRight",
+    "bottom-left": "bottomLeft",
+    center: "center",
+  } as const;
   const previewRef = useRef<HTMLDivElement | null>(null);
   const grab = useRef({ x: 0, y: 0 });
   const setPreset = (preset: CuePositionPreset) =>
@@ -1420,105 +1435,113 @@ function ActionCueSettings({
           {t("durationHelp")}
         </p>
       </div>
-      <div className="settingsControlGrid">
-        <label>
-          {t("position")}
-          <select
-            value={position.kind === "preset" ? position.preset : "custom"}
-            onChange={(event) => {
-              if (event.target.value === "custom") return;
-              setPreset(event.target.value as CuePositionPreset);
-            }}
+      <details className="optionDetails">
+        <summary>
+          {t("placement")}
+          <span>
+            {t(position.kind === "custom" ? "custom" : presetLabels[position.preset])}
+          </span>
+        </summary>
+        <div className="settingsControlGrid">
+          <label>
+            {t("position")}
+            <select
+              value={position.kind === "preset" ? position.preset : "custom"}
+              onChange={(event) => {
+                if (event.target.value === "custom") return;
+                setPreset(event.target.value as CuePositionPreset);
+              }}
+              disabled={!enabled}
+            >
+              {Object.entries(presetLabels).map(([value, key]) => (
+                <option key={value} value={value}>
+                  {t(key)}
+                </option>
+              ))}
+              {position.kind === "custom" ? (
+                <option value="custom">{t("custom")}</option>
+              ) : null}
+            </select>
+          </label>
+          <button
+            className="button"
+            onClick={() => onPosition(DEFAULT_CUE_POSITION)}
+            type="button"
             disabled={!enabled}
           >
-            <option value="top-right">{t("topRight")}</option>
-            <option value="top-left">{t("topLeft")}</option>
-            <option value="bottom-right">{t("bottomRight")}</option>
-            <option value="bottom-left">{t("bottomLeft")}</option>
-            <option value="center">{t("center")}</option>
-            {position.kind === "custom" ? (
-              <option value="custom">{t("custom")}</option>
-            ) : null}
-          </select>
-        </label>
-        <button
-          className="button"
-          onClick={() => onPosition(DEFAULT_CUE_POSITION)}
-          type="button"
-          disabled={!enabled}
-        >
-          {t("reset")}
-        </button>
-      </div>
-      <div className="cuePositionPreviewSetting">
-        <div>
-          <span className="settingsTitle">{t("placementPreview")}</span>
-          <span className="meta">{t("placementHelp")}</span>
+            {t("reset")}
+          </button>
         </div>
-        <div className="cuePositionPreview" aria-label={t("placementPreview")}>
-          <div className="cuePositionPreviewBoard" ref={previewRef}>
-            <button
-              className="cuePositionMarker"
-              style={{
-                left: `${anchor.xPercent}%`,
-                top: `${anchor.yPercent}%`,
-              }}
-              type="button"
-              role="slider"
-              aria-label={t("placementMarker")}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(anchor.xPercent)}
-              aria-valuetext={t("placementValue", {
-                x: Math.round(anchor.xPercent),
-                y: Math.round(anchor.yPercent),
-              })}
-              disabled={!enabled}
-              onPointerDown={(event) => {
-                const box = event.currentTarget.getBoundingClientRect();
-                grab.current = {
-                  x: event.clientX - box.left,
-                  y: event.clientY - box.top,
-                };
-                event.currentTarget.setPointerCapture(event.pointerId);
-              }}
-              onPointerMove={(event) => {
-                if (event.currentTarget.hasPointerCapture(event.pointerId))
-                  moveMarkerFromPointer(event.clientX, event.clientY);
-              }}
-              onPointerUp={(event) => {
-                if (event.currentTarget.hasPointerCapture(event.pointerId))
-                  event.currentTarget.releasePointerCapture(event.pointerId);
-              }}
-              onPointerCancel={(event) => {
-                if (event.currentTarget.hasPointerCapture(event.pointerId))
-                  event.currentTarget.releasePointerCapture(event.pointerId);
-              }}
-              onKeyDown={(event) => {
-                const step = event.shiftKey ? 10 : 2;
-                const delta =
-                  event.key === "ArrowLeft"
-                    ? { x: -step, y: 0 }
-                    : event.key === "ArrowRight"
-                      ? { x: step, y: 0 }
-                      : event.key === "ArrowUp"
-                        ? { x: 0, y: -step }
-                        : event.key === "ArrowDown"
-                          ? { x: 0, y: step }
-                          : null;
-                if (!delta) return;
-                event.preventDefault();
-                setCustomPosition(
-                  anchor.xPercent + delta.x,
-                  anchor.yPercent + delta.y,
-                );
-              }}
-            >
-              <span aria-hidden="true" />
-            </button>
+        <div className="cuePositionPreviewSetting">
+          <div>
+            <span className="settingsTitle">{t("placementPreview")}</span>
+            <span className="meta">{t("placementHelp")}</span>
+          </div>
+          <div className="cuePositionPreview" aria-label={t("placementPreview")}>
+            <div className="cuePositionPreviewBoard" ref={previewRef}>
+              <button
+                className="cuePositionMarker"
+                style={{
+                  left: `${anchor.xPercent}%`,
+                  top: `${anchor.yPercent}%`,
+                }}
+                type="button"
+                role="slider"
+                aria-label={t("placementMarker")}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(anchor.xPercent)}
+                aria-valuetext={t("placementValue", {
+                  x: Math.round(anchor.xPercent),
+                  y: Math.round(anchor.yPercent),
+                })}
+                disabled={!enabled}
+                onPointerDown={(event) => {
+                  const box = event.currentTarget.getBoundingClientRect();
+                  grab.current = {
+                    x: event.clientX - box.left,
+                    y: event.clientY - box.top,
+                  };
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                }}
+                onPointerMove={(event) => {
+                  if (event.currentTarget.hasPointerCapture(event.pointerId))
+                    moveMarkerFromPointer(event.clientX, event.clientY);
+                }}
+                onPointerUp={(event) => {
+                  if (event.currentTarget.hasPointerCapture(event.pointerId))
+                    event.currentTarget.releasePointerCapture(event.pointerId);
+                }}
+                onPointerCancel={(event) => {
+                  if (event.currentTarget.hasPointerCapture(event.pointerId))
+                    event.currentTarget.releasePointerCapture(event.pointerId);
+                }}
+                onKeyDown={(event) => {
+                  const step = event.shiftKey ? 10 : 2;
+                  const delta =
+                    event.key === "ArrowLeft"
+                      ? { x: -step, y: 0 }
+                      : event.key === "ArrowRight"
+                        ? { x: step, y: 0 }
+                        : event.key === "ArrowUp"
+                          ? { x: 0, y: -step }
+                          : event.key === "ArrowDown"
+                            ? { x: 0, y: step }
+                            : null;
+                  if (!delta) return;
+                  event.preventDefault();
+                  setCustomPosition(
+                    anchor.xPercent + delta.x,
+                    anchor.yPercent + delta.y,
+                  );
+                }}
+              >
+                <span aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      </details>
     </div>
   );
 }

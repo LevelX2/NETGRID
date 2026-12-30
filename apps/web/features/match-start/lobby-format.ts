@@ -25,7 +25,7 @@ export function matchFormatLabel(
   seriesGamesPlanned?: number,
 ): string {
   if (format === "single_game") return "Einzelspiel";
-  if (format === "quick_match") return "Quick Match";
+  if (format === "quick_match") return "Schnellspiel";
   if (format === "two_game_side_swap")
     return seriesGamesPlanned
       ? `Seitenwechsel · ${seriesGamesPlanned} Spiele`
@@ -60,18 +60,18 @@ export function terminalLobbyTitle(
   status: MatchStatus,
   result?: LifecycleResultSummary,
 ): string {
-  if (status === "cancelled") return "Match abgebrochen";
+  if (status === "cancelled") return "Partie abgebrochen";
   if (status === "forfeited")
     return result?.winner
       ? `${result.winner === "runner" ? "Runner" : "Korp"} gewinnt durch Aufgabe`
-      : "Match aufgegeben";
+      : "Partie aufgegeben";
   if (status === "finished")
     return result?.winner
       ? `${result.winner === "runner" ? "Runner" : "Korp"} gewinnt`
-      : "Match beendet";
-  if (status === "expired") return "Match abgelaufen";
-  if (status === "abandoned") return "Match verlassen";
-  return "Match nicht mehr aktiv";
+      : "Partie beendet";
+  if (status === "expired") return "Partie abgelaufen";
+  if (status === "abandoned") return "Partie verlassen";
+  return "Partie nicht mehr aktiv";
 }
 
 export function terminalLobbyMessage(
@@ -84,7 +84,7 @@ export function terminalLobbyMessage(
   if (status === "expired")
     return "Die Lobby ist abgelaufen und kann nicht mehr betreten werden.";
   if (status === "abandoned") return "Die Gegenseite hat die Lobby verlassen.";
-  return "Dieser Matchstand kann nicht fortgesetzt werden.";
+  return "Diese Partie kann nicht fortgesetzt werden.";
 }
 
 export function isInvalidatingTerminalStatus(status: MatchStatus): boolean {

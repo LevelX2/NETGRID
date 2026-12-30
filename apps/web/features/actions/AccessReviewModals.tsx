@@ -9,7 +9,10 @@ import {
   optionPresentation,
   type SelectionId,
 } from "../../lib/presented-player-view";
-import { Award as AgendaIcon, Check, Eye, Trash2, X } from "lucide-react";
+import { Award as AgendaIcon, Check, Eye, Trash2 } from "lucide-react";
+import { useRef } from "react";
+import { useModalFocus } from "../app-shell/useModalFocus";
+import { DialogCloseButton } from "../app-shell/DialogCloseButton";
 import type {
   AccessProgress,
   CardDefinitionId,
@@ -129,6 +132,13 @@ export function AccessRevealModal({
   onDismiss(): void;
 }) {
   const locale = useLocale();
+  const dialogRef = useRef<HTMLElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useModalFocus({
+    dialogRef,
+    initialFocusRef: closeRef,
+    ...(!damageImpact ? { onDismiss } : {}),
+  });
   const displayText = useCardDisplayTextResolver();
   const cardPresentationsById = useCardDisplayPresentations();
   const t = useTranslations("Actions.access");
@@ -289,7 +299,11 @@ export function AccessRevealModal({
       aria-labelledby="access-reveal-title"
     >
       <div className="accessRevealBackdrop" aria-hidden="true" />
-      <section className={`accessRevealPanel ${accessAmbienceClass}`}>
+      <section
+        ref={dialogRef}
+        tabIndex={-1}
+        className={`accessRevealPanel ${accessAmbienceClass}`}
+      >
         <div className="accessRevealHeader">
           <div className="accessRevealHeadingText">
             <p className="eyebrow">{eyebrow}</p>
@@ -301,14 +315,11 @@ export function AccessRevealModal({
           </div>
           <div className="accessRevealHeaderActions">
             {damageImpact ? null : (
-              <button
-                className="button iconOnly"
-                onClick={onDismiss}
-                aria-label={t("closeWindow")}
-                title={t("close")}
-              >
-                <X size={16} />
-              </button>
+              <DialogCloseButton
+                buttonRef={closeRef}
+                label={t("closeWindow")}
+                onDismiss={onDismiss}
+              />
             )}
           </div>
         </div>
@@ -595,6 +606,13 @@ export function ExposeReviewModal({
   const t = useTranslations("Actions.access");
   const displayText = useCardDisplayTextResolver();
   const outermostIce = review.outermostIce;
+  const dialogRef = useRef<HTMLElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useModalFocus({
+    dialogRef,
+    initialFocusRef: closeRef,
+    ...(!outermostIce ? { onDismiss } : {}),
+  });
   return (
     <div
       className="accessRevealOverlay exposeReviewOverlay"
@@ -604,6 +622,8 @@ export function ExposeReviewModal({
     >
       <div className="accessRevealBackdrop" aria-hidden="true" />
       <section
+        ref={dialogRef}
+        tabIndex={-1}
         className={`accessRevealPanel exposeReviewPanel ${outermostIce ? "outermostIceReviewPanel " : ""}${interactionAmbienceClassName("access")}`}
       >
         <div className="accessRevealHeader">
@@ -626,14 +646,11 @@ export function ExposeReviewModal({
           <div className="accessRevealHeaderActions">
             <WindowEventIcon kind="access" side={review.actorSide} />
             {outermostIce ? null : (
-              <button
-                className="button iconOnly"
-                onClick={onDismiss}
-                aria-label={t("closeView")}
-                title={t("closeView")}
-              >
-                <X size={16} />
-              </button>
+              <DialogCloseButton
+                buttonRef={closeRef}
+                label={t("closeView")}
+                onDismiss={onDismiss}
+              />
             )}
           </div>
         </div>

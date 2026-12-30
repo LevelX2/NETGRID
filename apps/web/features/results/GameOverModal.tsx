@@ -4,6 +4,7 @@ import { useId, useRef, useState } from "react";
 import { useFormatter, useLocale, useTranslations } from "use-intl/react";
 
 import { formatLobbyTime } from "../match-start/lobby-format";
+import { useModalFocus } from "../app-shell/useModalFocus";
 import { ConfirmationDialog } from "../app-shell/ConfirmationDialog";
 import { Stat } from "../game-board/ResourceStrip";
 import { MatchDeckPerformanceDialog } from "./MatchDeckPerformanceDialog";
@@ -59,6 +60,9 @@ export function GameOverModal({
   const performanceT = useTranslations("Decks.performance");
   const [showPerformance, setShowPerformance] = useState(false);
   const [confirmingSeriesExit, setConfirmingSeriesExit] = useState(false);
+  const dialogRef = useRef<HTMLElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  useModalFocus({ dialogRef, initialFocusRef: titleRef, onDismiss });
   const performanceButtonRef = useRef<HTMLButtonElement>(null);
   const exitButtonRef = useRef<HTMLButtonElement>(null);
   const sideName = (value: Side) => t(value);
@@ -167,6 +171,8 @@ export function GameOverModal({
       <div className="gameOverBackdrop" aria-hidden="true" />
       <section
         className={`gameOverPanel ${winnerMotifImage ? "withMotifHero" : ""}`}
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="game-over-title"
@@ -177,7 +183,9 @@ export function GameOverModal({
         >
           <div className="gameOverHeroCopy">
             <p className="eyebrow">{t(`format.${result.matchFormat}`)}</p>
-            <h2 id="game-over-title">{headlineText}</h2>
+            <h2 id="game-over-title" ref={titleRef} tabIndex={-1}>
+              {headlineText}
+            </h2>
             <p>{reasonText}</p>
             {series?.waitingUntil && (
               <p role="status">
@@ -306,7 +314,12 @@ export function GameOverModal({
               <Save size={15} />
               {retentionLabel}
             </button>
-            <button className="button" onClick={onDismiss}>
+            <button
+              className="button"
+              type="button"
+              aria-keyshortcuts="Escape"
+              onClick={onDismiss}
+            >
               {t("viewBoard")}
             </button>
             {onNextSeriesGame ? (

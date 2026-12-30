@@ -1,4 +1,5 @@
 "use client";
+import { DialogCloseButton } from "../app-shell/DialogCloseButton";
 import {
   createContext,
   useContext,
@@ -15,7 +16,6 @@ import {
   ChartColumn,
   Bot,
   UserRound,
-  X,
   ChartNoAxesColumn,
   RotateCw,
 } from "lucide-react";
@@ -179,14 +179,7 @@ export function DeckPerformanceFrame({
       aria-modal="true"
       aria-labelledby={title}
     >
-      <button
-        className="performanceBackdrop"
-        aria-label={t("close")}
-        aria-hidden={result || undefined}
-        type="button"
-        tabIndex={-1}
-        onClick={onDismiss}
-      />
+      <div className="performanceBackdrop" aria-hidden="true" onClick={onDismiss} />
       <section className="performancePanel" ref={dialogRef} tabIndex={-1}>
         <header className="performanceHeader">
           <svg
@@ -223,15 +216,11 @@ export function DeckPerformanceFrame({
             <h2 id={title}>{name}</h2>
             <span>{subtitle}</span>
           </div>
-          <button
-            className="button iconOnly"
-            type="button"
-            aria-label={t("close")}
-            ref={closeRef}
-            onClick={onDismiss}
-          >
-            <X size={18} />
-          </button>
+          <DialogCloseButton
+            buttonRef={closeRef}
+            label={t("close")}
+            onDismiss={onDismiss}
+          />
         </header>
         {children}
       </section>

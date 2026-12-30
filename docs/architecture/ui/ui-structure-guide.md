@@ -161,8 +161,7 @@ KI-Tempo-Einstellungen. Ungültige gespeicherte Werte können ausschließlich
 Eine gescheiterte Speicherung zeigt weiterhin einen Wiederholenknopf.
 Die Spieleinrichtung bleibt ein sichtbarer Formularentwurf; ein fehlgeschlagenes
 Speichern dieser Vorauswahl wird ausdrücklich als Speicherfehler gemeldet.
-`PreferenceStorageNotice` zeigt Fehler im geöffneten Optionsdialog innerhalb
-dessen Fokusbereichs, sonst in der gemeinsamen Oberfläche.
+`PreferenceStorageNotice` zeigt Speicherfehler in der gemeinsamen Oberfläche.
 Erstellen und Beitreten prüfen zusätzlich im Entry-Owner, ob die
 Spielvorbelegungen geladen und fehlerfrei sind. Die Wiederaufnahme eines
 bereits bestehenden Accountspiels benötigt diese Vorbelegungen nicht.
@@ -183,10 +182,20 @@ erneuerte Zugangsdaten, terminale Zustände und das Verlassen ersetzen
 geprüfte, im Speicher gehaltene Sitzungsidentität statt Browserzugriffen
 während des Renderns; bei offenen Speicherfehlern bleibt sie gesperrt.
 
-Options-, Bestätigungs- und Deckleitfadendialog verwenden `useModalFocus` für
-Anfangsfokus, Tab-Begrenzung, Escape und Rückkehr zum Auslöser. Neue Callback-
-Identitäten bewegen den Fokus nicht. Escape betrifft nur den obersten Dialog.
-Regelgebundene Pflichtauswahlen behalten ihre eigene Abschlussbedingung.
+Bestätigung, Deckleitfaden, Deckleistung, Partieergebnis, Zugriff, Kartenansicht
+und erneute Wartungsanmeldung verwenden `useModalFocus` für Anfangsfokus,
+Tab-Begrenzung, Escape und Rückkehr zum Auslöser. Die Tab-Reihenfolge
+überspringt den Inhalt eingeklappter Bereiche. Neue Callback-Identitäten
+bewegen den Fokus nicht. Schließbare Kopfzeilen verwenden `DialogCloseButton`.
+Ein Klick auf den Hintergrund bietet in Deckleitfaden und Deckleistung
+denselben Rückweg, ohne einen zweiten Knopf für Screenreader zu erzeugen.
+
+Escape schließt nur das oberste schließbare Fenster. Im Partieergebnis
+entspricht es „Spielfeld ansehen“. Bei Zugriff und Kartenansicht gilt es
+für Fenster mit Schließknopf. Ausdrückliche Schadensbestätigungen,
+verbindliche Auswahlen und laufende Anfragen zur erneuten Anmeldung
+bleiben bestehen. Für die Optionsseite gilt der
+[Bedienvertrag der Optionen](options-defaults.md#aufbau-und-bedienung).
 
 `features/catalog/catalog-list-resource.ts` besitzt Anfrageidentität und
 Abbruch. Ein expliziter Retry lädt Präsentationsindex, Katalog oder Deckliste
@@ -705,7 +714,7 @@ Anzeige für Match- und Entscheidungszeit mit derselben Zeitbasis.
 Mit Spielerleisten stehen die Angaben zur Gegenseite auf breiten
 Bildschirmen mittig. Die Uhren sitzen rechts, oben für die Gegenseite
 und unten für die eigene Seite. Mauszeiger, Tastaturfokus oder Antippen
-öffnen die Zeitdetails mit Matchdauer, laufender Entscheidung und
+öffnen die Zeitdetails mit Partiedauer, laufender Entscheidung und
 Spielerzeit. Bei Zeitlimit kommen Zeitkonto, Verbrauch und Restzeit
 hinzu. Eine laufende Kulanz zählt nur für die entscheidende Seite zur
 Zeit bis zum Ablauf. Ohne Spielerleisten zeigt `MatchClockCluster` alle
@@ -2023,7 +2032,7 @@ und hält bis dahin die automatische KI-Fortsetzung an.
 - Spielbrett-/Ressourcenanzeige: `features/game-board/`.
 - Action-Buttons, Kostenchips, Floating-/Dock-Controls: `features/actions/`.
 - Kartenbild-Overlays und Regelntext-Segmente: `features/cards/`.
-- „Meine Spiele“ zeigt öffentliche und private Lobbys und laufende Kontopartien vor den Ergebnissen, zuletzt aktualisierte zuerst. Vor Spielbeginn zeigen die Einträge den Lobby-Status und „Zur Lobby“. Nach dem Start lautet die Aktion „Spiel fortsetzen“. Private Partien tragen eine eigene Kennzeichnung. Nur die öffentliche Übersicht filtert standardmäßig auf Mensch gegen Mensch.
+- „Meine Spiele“ zeigt öffentliche und private Lobbys und laufende Kontopartien vor den Ergebnissen, zuletzt aktualisierte zuerst. Vor Spielbeginn zeigen die Einträge den Lobby-Status und „Zur Lobby“. Nach dem Start lautet die Aktion „Partie fortsetzen“. Private Partien tragen eine eigene Kennzeichnung. Nur die öffentliche Übersicht filtert standardmäßig auf Mensch gegen Mensch.
 - Unter „Neues Spiel“ zeigt `features/games/ContinueGames.tsx` nur für die zuletzt aktualisierte eigene Lobby mit freiem Platz (`waitingForJoiner`) einen kompakten Hinweis mit „Zur Lobby“. Ist keine solche Lobby erreichbar, bleibt die Fläche frei. Die verbundene Lobby behält ihre eigene Ansicht.
 - Storage-Key oder LocalStorage-Legacy-Pfad: `lib/storage-keys.ts` oder `lib/local-storage.ts`.
 - Globale Farben, Z-Index und Theme-Tokens: `app/styles/tokens.css`.
@@ -2031,7 +2040,12 @@ und hält bis dahin die automatische KI-Fortsetzung an.
 ## Zentrierung der Ansichten
 
 Die Startnavigation führt zuerst „Spiele finden“, „Neues Spiel“ und „Meine Spiele“,
-dann „Katalog“, „Decks“, „Optionen“ und „Profil“ (für Gäste „Account“).
+dann „Katalog“, „Decks“, „Optionen“ und „Profil“ (für Gäste „Konto“).
+In der Partie stehen dieselben Werkzeuge in derselben Reihenfolge. „Neues
+Spiel“ entfällt dort. Außerhalb des Spielfelds steht „Aktives Spiel“ an
+erster Stelle. Die deutschen Menünamen verwenden „Spiel“, Meldungen über
+eine konkrete Begegnung „Partie“. Bei Serien bleibt „Spiel“ die Bezeichnung
+für ein einzelnes Spiel der Serie. Matchpunkte und Matchserie sind Fachbegriffe.
 Nach der Anmeldung und
 beim Öffnen mit bestehendem Konto erscheint die Spieleliste mit offenen
 Partien zuerst. Gäste starten bei „Neues Spiel“. Direkte Beitritte, die
