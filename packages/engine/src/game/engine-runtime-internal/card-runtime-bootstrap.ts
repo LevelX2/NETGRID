@@ -60,7 +60,7 @@ import {
   hasSuccessfulHqRunThisTurn,
   spendCardCounter,
 } from "../state/turn-flags-counters";
-import { removeFromAllZones } from "../state/zone-mutation";
+import { cleanupEmptyRemotes, removeFromAllZones } from "../state/zone-mutation";
 import { buildLegalAction as action } from "../turn/action-builders";
 import { purgeableRunnerVirusCounterAmount } from "../turn/turn-basic-execution";
 import { addPurgeableRunnerVirusCounter } from "../run/run-end-counter-triggers";
@@ -179,8 +179,12 @@ export function configureCardRuntimeBootstrap() {
       definitionFor,
       runnerInstalledCardIds,
       hiddenRunnerResourceRevealPayload,
-      trashCorpInstalledCardToArchives:
-        runtimePorts.trashCorpInstalledCardToArchives,
+      trashCorpInstalledCardToArchives: (state, source, action) => {
+        runtimePorts.trashCorpInstalledCardToArchives(state, source, action);
+        // Self-trash completes the departure. An install overwriting a root
+        // uses its own transition and still needs the target fort.
+        cleanupEmptyRemotes(state);
+      },
       trashRunnerInstalledCardToHeap:
         runtimePorts.trashRunnerInstalledCardToHeap,
       removeRunnerInstalledCardFromGame:

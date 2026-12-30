@@ -58,6 +58,11 @@ erklärt, welche Fortbeschränkungen die Vorschau einer Umleitung berücksichtig
 - Replay, StateHash und Zufall bleiben deterministisch.
 - Kartenspezifische Autorenwahrheit liegt in der CardSpec; Engine-Verträge interpretieren deren mechanische Projektion generisch.
 - Fehlende oder mehrdeutige Bindungen scheitern fail-closed statt durch Legacy-Fallbacks kaschiert zu werden.
+- Trasht ein Karteneffekt seine eigene installierte Corp-Karte, prüft die
+  Engine sofort, ob das Remote noch eine Root-Karte oder ICE hat. Ein
+  ungebundenes, vollständig leeres Remote entfällt. Andere Forts behalten
+  ihre Nummer. Das nächste Remote erhält die höchste verbliebene Nummer
+  plus eins oder die Nummer 1, wenn kein Remote mehr besteht.
 - Entfernt `game/state/zone-mutation.ts` ein leeres Remote, entfernt derselbe
   Übergang dessen fortgebundene Einträge und Wirkungen aus
   `purgeableRunnerVirusCounters`.

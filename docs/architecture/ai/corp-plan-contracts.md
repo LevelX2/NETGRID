@@ -6325,11 +6325,13 @@ Remote mit freiem Asset-/Agenda-Slot nutzen.
 Die Engine liefert dafür die an Quelle, Ziel und aktuellen Zustand gebundene
 Post-Install-Rez-Kostenquote. Zulassung verlangt passende vorhandene ICE,
 gemeinsame Finanzierung von Installation, Support-Rez und erforderlichen
-Ziel-Rezs sowie den Erhalt des Scorebudgets. Globale Wirkung wird nicht auf
-den Quellfort beschränkt. Ein vorhandener Quellfort benötigt zusätzlich
-mindestens ein nach Install- und Support-Rez-Zahlung weiterhin finanzierbares
-ICE. Bietet dieselbe Quelle eine solche geschützte Route ohne höhere Credit-
-oder Klickkosten, wird ihre ungeschützte neue Remote-Route nicht zugelassen.
+Ziel-Rezs sowie den Erhalt des Scorebudgets. Die globale Wirkung gilt auch
+für ICE in anderen Forts. Hat das Zielfort ICE, muss nach Installation und
+Support-Rez mindestens eines davon finanzierbar bleiben. Bei höchstens
+gleichen Credit- und Klickkosten für dieselbe Karte bevorzugt Defense
+einen solchen Platz vor einem offenen Fort. Unter offenen Forts hat ein
+freier Platz im bestehenden Fort Vorrang vor einem neuen Fort, wenn die
+Wiederverwendung weder mehr Credits noch mehr Klicks kostet.
 Die Prüfung vergleicht aktuelle Engine-Quotes; sie vergibt keinen Kartenbonus
 und behauptet keinen garantierten Run-Schutz. Die Defense-ID bindet das
 konkrete Installationsziel, damit die Signalzusammenführung keine Serverrouten
@@ -6337,8 +6339,11 @@ vermischt. Belegte Asset-/Agenda-Slots werden nicht projiziert oder ersetzt.
 Auch ein noch leerer, aktuell für eine Agenda gebundener Score-Slot bleibt frei:
 Globale Assets müssen ihre Vorbereitung überleben und dürfen nicht unmittelbar
 von derselben Agenda überschrieben werden. Die vorhandene Score-Slotreservierung
-gilt deshalb auch für die Defense-Platzierung. Andere geschützte freie Slots
-bleiben zulässig; andernfalls kann ein neuer Quellfort den globalen Support tragen.
+gilt deshalb auch für die Defense-Platzierung. Ohne ICE hält eine bloß
+aufgeschobene Installation am letzten Klick den Platz nicht frei. Ein
+ausführbares Wertungsvorhaben, eine Wertung im selben Zug oder Fristdruck
+erhalten die Reservierung. In einem mit ICE vorbereiteten Fort kann auch
+eine aufgeschobene Installation den Platz für die Agenda reservieren.
 Fehlende, veraltete oder unfinanzierte Quotes
 und fehlende Ziel-ICE erzeugen keine Installationsroute. Im Folgezustand
 materialisiert derselbe Defense-Owner die tatsächliche neue Rez-LegalAction
