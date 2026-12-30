@@ -907,9 +907,13 @@ export function assessGlobalDefenseEntrance(
   server: AiDecisionInput["playerView"]["servers"][number],
   available: Readonly<{ credits: number; clicks: number }> = input.playerView
     .own,
+  search?: { eligibleRezSources?: ReadonlySet<string> },
 ) {
   const view = input.playerView;
   return assessBestFundedCorpScoreProtection({
+    ...(search?.eligibleRezSources
+      ? { eligibleRezSources: search.eligibleRezSources }
+      : {}),
     serverIce: server.ice,
     serverRoot: visibleInstalledRoot(server),
     runnerRig: view.opponent.rig ?? [],
@@ -927,7 +931,9 @@ export function assessGlobalDefenseEntrance(
     availableCorpClicks: available.clicks,
     availableCorpAgendaPoints: view.own.agendaPoints,
     scoreReserve: GLOBAL_DEFENSE_SCORE_RESERVE,
-    maximumRunnerAccessSuccessProbability: GLOBAL_DEFENSE_ACCESS_TARGET,
+    maximumRunnerAccessSuccessProbability: search
+      ? { numerator: 0, denominator: 1 }
+      : GLOBAL_DEFENSE_ACCESS_TARGET,
   });
 }
 

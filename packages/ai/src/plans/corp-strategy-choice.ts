@@ -283,6 +283,9 @@ function reviewActions(
   drawReview?: ReturnType<
     typeof import("../simulation/corp-hand-outlook").reviewHandDraws
   >,
+  iceSearch?: ReturnType<
+    typeof import("../simulation/corp-ice-search").reviewIceSearch
+  >,
 ) {
   const { input } = source;
   const before = outlooks?.[0]?.before;
@@ -322,6 +325,10 @@ function reviewActions(
             }
           : {}),
       };
+    const iceValue =
+      iceSearch && slots.includes(iceSearch.index)
+        ? iceSearch.estimate.value
+        : undefined;
     const slot = slots[0];
     const value = slot === undefined ? undefined : entries[slot]!.option;
     const outlook = slot === undefined ? undefined : outlooks?.[slot];
@@ -357,7 +364,11 @@ function reviewActions(
         return exclusion ? exclusion.reason : "no_executable_binding";
       if (!outlook) return "admitted";
       if (priced.length) return "priced";
-      if (draw?.best || (drawOrder && slots.includes(drawOrder.draw)))
+      if (
+        draw?.best ||
+        iceValue !== undefined ||
+        (drawOrder && slots.includes(drawOrder.draw))
+      )
         return "conditional_value";
       if (value?.requiresProjectQuote) return "missing_project_quote";
       if (value?.replacesAsset) return "unpriced_asset_loss";
@@ -372,6 +383,7 @@ function reviewActions(
       ...key,
       reason: reason(),
       ...(draw?.best ? { conditionalValue: draw.best.estimate.value } : {}),
+      ...(iceValue !== undefined ? { conditionalValue: iceValue } : {}),
       ...(drawOrder && slots.includes(drawOrder.draw)
         ? { conditionalValue: drawOrder.estimate.early }
         : {}),
@@ -603,9 +615,8 @@ export function compareCorpStrategies(
   const namedObligation = due.requiredObligationIds.some(
     (id) => !id.startsWith("priority-band:"),
   );
-  // Searching blindly for HQ protection is not itself a stop. In an
-  // overflowing mixed hand let the score owner offer concrete transfers.
-  // Never waive a named duty, another urgent action or a retained route.
+  // A speculative draw for a central is an option, not a hard stop.
+  // Keep committed sequences, named obligations and competing urgent plans.
   const searchForCover =
     !locked &&
     !namedObligation &&
@@ -613,30 +624,20 @@ export function compareCorpStrategies(
     request.contestedInstall &&
     input.profileId === "corp-maestro-v0.1-hard" &&
     first.priorityClass === "P2" &&
-    main.site === "hq" &&
+    (main.site === "hq" || main.site === "rd") &&
+    prior?.status !== "active" &&
     main.defense?.kind === "generic" &&
     main.defense.phase === "draw_for_ice" &&
     reference.binding.root === reference.binding.plan &&
     !reference.binding.need &&
     !due.violatedObligationIds.length &&
     !due.deferredObligationIds.length &&
-    input.playerView.own.gripOrHq.length > input.playerView.own.maxHandSize &&
-    input.playerView.own.gripOrHq.filter((c) => c.type === "agenda").length >=
-      2 &&
     !s.offers.some(
       ({ head }) =>
         head.priorityClass === "P1" ||
         (head.priorityClass === "P2" &&
           head.candidateId !== reference.binding.candidate),
     );
-  const mixedOffers = searchForCover && additional ? additional(false) : [];
-  const mixedSearch = mixedOffers.some(
-    ({ source, scoreVariant }) =>
-      scoreVariant &&
-      source.domain.scoreProjects.some(
-        (p) => p.capacityAttempt?.comparisonOnly && p.feasible,
-      ),
-  );
   const restriction = unavailable
     ? "outside_midgame"
     : locked
@@ -644,7 +645,7 @@ export function compareCorpStrategies(
       : (!independent ||
             namedObligation ||
             first.priorityClass === "P1" ||
-            (!mixedSearch &&
+            (!searchForCover &&
               main.defense?.kind === "generic" &&
               main.defense.pressure === "terminal")) &&
           !central &&
@@ -768,9 +769,7 @@ export function compareCorpStrategies(
     !referenceHead.ownsCurrentTurnScoreBudget &&
     referenceHead.scoreWindow !== "same_turn_closeout" &&
     additional
-      ? mixedSearch
-        ? mixedOffers
-        : additional(protectedCentral)
+      ? additional(protectedCentral)
       : [];
   const reopened =
     transfer && !restriction && reuseStarts
@@ -1309,6 +1308,9 @@ export function compareCorpStrategies(
       : undefined;
   let selected =
     drawReview?.preferred ??
+    (competition && "preferredIce" in competition
+      ? competition.preferredIce
+      : undefined) ??
     (drawOrder?.preferred
       ? drawOrder.draw
       : competition?.reason === "change"
@@ -1467,6 +1469,9 @@ export function compareCorpStrategies(
               free ? followUp?.index : undefined,
               drawOrder,
               drawReview,
+              competition && "iceSearch" in competition
+                ? competition.iceSearch
+                : undefined,
             ),
           }
         : {}),

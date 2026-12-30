@@ -10,6 +10,7 @@ import { buildCorpIceDensityProfile } from "./corp-ice-density";
 import { corpScoreDefenseEffectSuitableIceDensity } from "./corp-score-defense-draw-density";
 import type { CorpFundedRemoteAccessRiskNeed } from "../corp-funded-score-protection";
 import type { CorpCentralDefenseAllocation } from "../../corp/defense/corp-central-defense-allocation";
+import { assessGlobalDefenseEntrance } from "../../corp/defense/corp-defense-domain-signals";
 import { knownCorpRdDefinitionCounts } from "../../corp/defense/corp-central-defense-facts-adapter";
 import {
   planningCardByDefinitionId,
@@ -518,12 +519,17 @@ export function corpMissingConcreteDefenseDrawNeed(
       )
         return undefined;
     }
-    // Only the free balance after expiry and the mandatory payment
-    // survives to a Runner approach. An unclaimed counter is separate.
-    const availableAfterFunding =
-      creditsAfterBasicFunding(input.playerView.own.clicks) -
-      (input.playerView.own.installRezOnlyCredits ?? 0) -
-      (currentCorpCreditObligation(input) ?? 0);
+  }
+  // General cash pays for a combination of layers. A reserved payment
+  // below may authorize only the actual receiver, never the entire fort.
+  const availableAfterFunding =
+    input.playerView.own.credits +
+    liquidBasicGain(input.playerView.own.clicks) -
+    (input.playerView.own.installRezOnlyCredits ?? 0) -
+    (currentCorpCreditObligation(input) ?? 0);
+  if (nonNegativeSafeInteger(availableAfterFunding)) {
+    if (installedCentralIceProtectsAfterFunding(input, server, availableAfterFunding))
+      return undefined;
     // Stored payouts belong only to this installed ICE's rez. They cannot
     // finance the draw, a future placement or another receiver as well.
     for (const ice of server.ice) {
@@ -538,16 +544,16 @@ export function corpMissingConcreteDefenseDrawNeed(
         quote.expiresAtStateVersion !== input.playerView.stateVersion ||
         quote.mandatoryAdditionalCosts.agendaPoints !== 0 ||
         !nonNegativeSafeInteger(quote.finalCredits) ||
-        (quote.finalCredits > availableAfterFunding &&
-          !hasSingleStoredRezPayment(input, availableAfterFunding, quote))
+        quote.finalCredits <= availableAfterFunding ||
+        !hasSingleStoredRezPayment(input, availableAfterFunding, quote)
       )
         continue;
       if (
         installedCentralIceProtectsAfterFunding(
           input,
           server,
+          quote.finalCredits,
           ice.instanceId,
-          Math.max(availableAfterFunding, quote.finalCredits),
         )
       )
         return undefined;
@@ -578,8 +584,8 @@ export function corpMissingConcreteDefenseDrawNeed(
       installedCentralIceProtectsAfterFunding(
         input,
         server,
-        preparation.targetIceInstanceId,
         preparation.requiredRezCredits,
+        preparation.targetIceInstanceId,
       )
     )
       return undefined;
@@ -619,24 +625,19 @@ export function corpMissingConcreteDefenseDrawNeed(
 function installedCentralIceProtectsAfterFunding(
   input: AiDecisionInput,
   server: AiDecisionInput["playerView"]["servers"][number],
-  targetIceId: string,
   availableRezCredits: number,
+  targetIceId?: string,
 ): boolean {
-  const protection = assessBestFundedCorpScoreProtection({
-    serverIce: server.ice.filter(
-      (ice) => ice.rezzed || ice.instanceId === targetIceId,
-    ),
-    runnerRig: input.playerView.opponent.rig!,
-    runnerCredits: input.playerView.opponent.credits,
-    targetServerId: server.id,
-    observedAtStateVersion: input.playerView.stateVersion,
-    availableCorpCredits: availableRezCredits,
-    availableCorpClicks: 0,
-    availableCorpAgendaPoints: input.playerView.own.agendaPoints,
-    scoreReserve: { creditBreakdown: [], hardClickReserve: 0 },
-    maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
-  });
-  return protection.knowledge === "known" && protection.fundedProtection;
+  const protection = assessGlobalDefenseEntrance(
+    input,
+    server,
+    { credits: availableRezCredits, clicks: 0 },
+    targetIceId ? { eligibleRezSources: new Set([targetIceId]) } : {},
+  );
+  return protection.knowledge === "known" &&
+    protection.fundedProtection &&
+    !protection.totalSelectedAgendaPointCost &&
+    protection.protection.runnerAccessSuccessProbability.numerator === 0;
 }
 
 function corpLateHqDrawCannotImproveAccess(input: AiDecisionInput): boolean {

@@ -5,6 +5,7 @@ import {
   priceHandDraw,
   preferredHandDraw,
 } from "./corp-hand-outlook";
+import { priceIceSearch, profitableIceSearch } from "./corp-ice-search";
 import { priceDrawOrder } from "./corp-draw-order";
 import { preparedAgendaDeadlines } from "./corp-fort-value";
 import { planInstanceIdForProposal } from "../plans/plan-instance";
@@ -24,6 +25,8 @@ import {
   placementTie,
   scoreRezTie,
   leadingPlanPrices,
+  prefersMeasuredPlan,
+  fundedSearchTie,
   transferRankingRows,
 } from "./corp-plan-ranking";
 import { independentSearchLimit } from "../plans/corp-position-search";
@@ -241,6 +244,78 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
     throw Error("corp_explanation:comparison_coverage");
   const hidden = "hidden" in receipt ? receipt.hidden : [];
   const decided = reason === "change" || reason === "reference";
+  const search =
+    "measuredSearch" in receipt ? receipt.measuredSearch : undefined;
+  const ice = "iceSearch" in receipt ? receipt.iceSearch : undefined;
+  if (ice) {
+    const anchor = rows?.find((r) => r.index === ice.terms.anchor);
+    if (
+      !independent ||
+      c.block ||
+      !hidden.includes(ice.index) ||
+      c.options[ice.index]?.outlook?.stop !== "information_boundary" ||
+      !anchor ||
+      anchor.total !== ice.terms.value ||
+      (ice.estimate.value !== undefined &&
+        !c.actionReviews?.some(
+          (a) =>
+            a.action === c.bindings[ice.index]?.action &&
+            a.reason === "conditional_value" &&
+            "conditionalValue" in a &&
+            a.conditionalValue === ice.estimate.value,
+        )) ||
+      c.options[anchor.index]?.outlook?.after.free !== ice.terms.free ||
+      (search && (search !== ice.terms.site || ice.index !== c.reference)) ||
+      JSON.stringify(priceIceSearch(ice.terms)) !== JSON.stringify(ice.estimate)
+    )
+      throw Error("corp_explanation:ice_search");
+  }
+  const preferredIce =
+    "preferredIce" in receipt ? receipt.preferredIce : undefined;
+  if (
+    preferredIce !== undefined &&
+    (!ice ||
+      !rows ||
+      search ||
+      preferredIce !== ice.index ||
+      c.selected !== preferredIce ||
+      ("drawReview" in receipt &&
+        receipt.drawReview?.draws.some((d) => d.best)) ||
+      ("tieBreak" in receipt && receipt.tieBreak) ||
+      !profitableIceSearch(ice, leaders, rows))
+  )
+    throw Error("corp_explanation:preferred_ice");
+  const paidTie = rows && search ? fundedSearchTie(rows, ice) : undefined;
+  const recordedTie =
+    "tieBreak" in receipt && receipt.tieBreak?.method === "funded_search_anchor"
+      ? receipt.tieBreak
+      : undefined;
+  if (JSON.stringify(paidTie) !== JSON.stringify(recordedTie))
+    throw Error("corp_explanation:funded_search_anchor");
+  if (search) {
+    const source = c.options[c.reference]!;
+    if (
+      (search !== "hq" && search !== "rd") ||
+      !independent ||
+      c.block ||
+      !rows ||
+      !hidden.includes(c.reference) ||
+      source.defense?.kind !== "generic" ||
+      source.defense.phase !== "draw_for_ice" ||
+      source.site !== search ||
+      source.outlook?.stop !== "information_boundary" ||
+      c.bindings[c.reference]?.need ||
+      ("drawReview" in receipt &&
+        receipt.drawReview?.draws.some(
+          (d) => d.index === c.reference && d.best,
+        )) ||
+      reason !==
+        (paidTie || prefersMeasuredPlan(rows, leaders, search, ice?.estimate)
+          ? "change"
+          : "conditional_reference")
+    )
+      throw Error("corp_explanation:unpriced_search");
+  }
   const retained =
     "tieBreak" in receipt && receipt.tieBreak?.method === "retained_plan"
       ? receipt.tieBreak
@@ -291,6 +366,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
                 c.reference,
                 c.selected,
               )) ||
+            (reason === "change" && !!search) ||
             (reason === "change" &&
               !c.block &&
               independent &&
@@ -452,7 +528,9 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
   }
   if (
     (reason === "conditional_draw") !==
-    (!!order?.preferred || drawReview?.preferred !== undefined)
+    (!!order?.preferred ||
+      drawReview?.preferred !== undefined ||
+      preferredIce !== undefined)
   )
     throw Error("corp_explanation:draw_order");
   if (order) {
