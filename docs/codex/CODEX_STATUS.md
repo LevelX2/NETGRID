@@ -119,12 +119,12 @@ were reproduced and fixed in `e26425b459`. Both changes were integrated in `189b
 All [six P2 follow-ups](../architecture/engine/proper-engine.md#p2-aufträge-nach-dem-piloten)
 passed local acceptance. U03 (Siren redirect preview), U04 (payment lookup)
 and U06 (counters) were integrated in `e8c1746aaa`. U05 (card choices and bids),
-U07 (trace costs and agenda points) and U08 (encounter damage) are on
-the worktree through `e3c800e983`. Next, check the four historical RGE-14
-HIGH groups against the current encounter code.
-Local evaluation through RGE-13 covers 872 of 1,637
-original paths. RGE-14 through RGE-22 and the RGE-23 synthesis are
-delivered and await local evaluation.
+U07 (trace costs and agenda points) and U08 (encounter damage) were
+integrated in `4386aaf856`. All four [RGE-14 HIGH groups](../architecture/engine/proper-engine.md#auswertung-rge-14)
+were reproduced and fixed on the worktree in `dbb062e70c`. Local evaluation
+through RGE-14 covers 935 of 1,637 original paths. RGE-15 through RGE-22
+and the RGE-23 synthesis are delivered and await local evaluation. Next,
+check the RGE-15 HIGH finding at both reported sites.
 
 ### Better Tests
 

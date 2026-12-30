@@ -1,3 +1,4 @@
+import { isRunJackOutLocked, jackOutOffer } from "./run-duration-payment";
 import { quotePreventedPaidBreakRetry } from "../../ability-engine/break-subroutine-cost-modifiers";
 import { breakRestrictedByRunnerResources } from "./runner-trace-subroutine-restriction";
 import { hiddenSubroutinePreventionActions } from "./hidden-subroutine-prevention";
@@ -898,11 +899,7 @@ export function buildRunnerMovementActions(
       legalActions: postPassPayOrEndRunActions(host, run),
     };
   const subtypeConversions = passedIceSubtypeConversionActions(host.state);
-  if (
-    run.jackOutLockedUntilEncounterEnds ||
-    run.nextEncounterJackOutLock ||
-    run.jackOutLockedForRun
-  ) {
+  if (isRunJackOutLocked(run)) {
     return {
       handled: true,
       legalActions: [
@@ -919,29 +916,21 @@ export function buildRunnerMovementActions(
   actions.push(...host.run.runnerDuringRunCardImplementationLegalActions());
   actions.push(...host.callbacks.postPassSpecialWindowActions());
   actions.push(...buildRevealedStackProgramInstallRunActions(host, run));
-  const jackOutAdditionalCost = host.payment.runJackOutAdditionalCost(run);
-  if (host.payment.availableRunnerRunCredits() >= jackOutAdditionalCost) {
+  const exit = jackOutOffer(
+    host.payment.runJackOutAdditionalCost(run),
+    host.payment.availableRunnerRunCredits(),
+  );
+  if (exit) {
+    const source = run.activeIceProgramTrashSourceIceId;
     actions.push(
       host.actions.buildLegalAction(
         "jack_out",
-        jackOutAdditionalCost > 0
-          ? `Run abbrechen (${jackOutAdditionalCost} ${jackOutAdditionalCost === 1 ? "Credit" : "Credits"})`
-          : "Run abbrechen",
+        exit.label,
         "game_rule",
-        jackOutAdditionalCost > 0 ? [{ credits: jackOutAdditionalCost }] : [],
-        jackOutAdditionalCost > 0
-          ? {
-              v1922CorpIceAbility: "jack_out_tax_after_passed_rezzed_ice",
-              jackOutAdditionalCost,
-              ...(run.activeIceProgramTrashSourceIceId
-                ? {
-                    sourceDefinitionId: host.cards.definitionFor(
-                      run.activeIceProgramTrashSourceIceId,
-                    ).id,
-                  }
-                : {}),
-            }
-          : undefined,
+        exit.costs,
+        exit.payload && source
+          ? { ...exit.payload, sourceDefinitionId: host.cards.definitionFor(source).id }
+          : exit.payload,
       ),
     );
   }

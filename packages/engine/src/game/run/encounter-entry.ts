@@ -33,7 +33,11 @@ import { printedSubroutinesForCardImplementation } from "../../ability-engine/pr
 import { publicInstallationOf } from "../state/public-installation";
 import { buildLegalAction } from "../turn/action-builders";
 import {
+  availableRunnerRunCredits,
+  isRunJackOutLocked,
+  jackOutOffer,
   payEncounterTaxForFutureIce,
+  runJackOutAdditionalCost,
   runDurationPaymentHost,
 } from "./run-duration-payment";
 
@@ -125,6 +129,8 @@ export function beginEncounter(
   }
   encounteredIceId = resolveEncounterRdExchange(host, encounteredIceId, legalAction);
   const encounteredDefinition = host.cards.definitionFor(encounteredIceId);
+  run.phase = "encounter_ice";
+  run.encounteredIceId = encounteredIceId;
   resolveEncounterRolledIceSubtype(
     host.state,
     encounteredIceId,
@@ -133,8 +139,6 @@ export function beginEncounter(
     legalAction,
   );
   bindOrExpireNextSentryFreeBreak(run, encounteredIceId, host);
-  run.phase = "encounter_ice";
-  run.encounteredIceId = encounteredIceId;
   bindEncounterPassageContext(host.state, encounteredIceId);
   delete run.firstOutermostRewindCurrentSourceId;
   if (encounteredDefinition.subroutines?.some((sub) => sub.type === "first_encounter_outermost_rewind")) {
@@ -602,31 +606,39 @@ export function runnerApproachIceExposeViewingActions(
   if (!sourceCardId || !viewedIceId) return [];
   const definition = host.cards.definitionFor(sourceCardId);
   const viewed = approachedIceReference(host.state, viewedIceId);
+  const finish = buildLegalAction(
+    host.state,
+    "runner",
+    "trigger_ability",
+    `${definition.title}: Ansehen beenden`,
+    sourceCardId,
+    [],
+    {
+      cardId: sourceCardId,
+      ...viewed,
+      approachIceExposeViewDecision: "finish",
+    },
+  );
+  if (isRunJackOutLocked(run)) return [finish];
+  const exit = jackOutOffer(
+    runJackOutAdditionalCost(run, host.state),
+    availableRunnerRunCredits(runDurationPaymentHost(host.state)),
+  );
+  if (!exit) return [finish];
   return [
-    buildLegalAction(
-      host.state,
-      "runner",
-      "trigger_ability",
-      `${definition.title}: Ansehen beenden`,
-      sourceCardId,
-      [],
-      {
-        cardId: sourceCardId,
-        ...viewed,
-        approachIceExposeViewDecision: "finish",
-      },
-    ),
+    finish,
     buildLegalAction(
       host.state,
       "runner",
       "jack_out",
-      "Run abbrechen",
+      exit.label,
       "game_rule",
-      [],
+      exit.costs,
       {
         cardId: sourceCardId,
         ...viewed,
         approachIceExposeJackOut: true,
+        ...exit.payload,
       },
     ),
   ];

@@ -1598,6 +1598,7 @@ export function createPendingChoiceRuntimeHosts(
         resolveCorpPaidRunSubroutineChoice: (state, action, player) => {
           const core = deps.runFlow.runContinuationExecutionHost(state);
           resolveCorpPaidRunSubroutine(state, action, player, {
+            resolutionHost: core.encounter.resolutionHost,
             resumeEncounter: () =>
               resumeRunAfterPrintedFortAdvance(core, action, true),
             finishRun: () => core.callbacks.finishRun(false, action),

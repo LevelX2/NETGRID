@@ -1,3 +1,5 @@
+import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
+import { spendCorpRunTemporaryCreditsForCurrentRunCost } from "../payment/corp-run-credit-payment";
 import { printedIceRezCost } from "../payment/corp-rez-cost";
 import { effectiveIceRunSubroutines } from "./effective-ice-run-subroutines";
 import { effectiveSubtypesForCard } from "../../ability-engine/card-implementation-modifiers";
@@ -82,7 +84,10 @@ export function openEncounterStrengthCopy(
 ): boolean {
   const f = profileFor(state, id);
   if (!f) return false;
-  const possible = targets(state).filter((target) => copyCost(state, target, f.copyProfile, f.fixedCost) <= state.corp.credits);
+  const available = corpGeneralCreditAvailability(state);
+  const possible = targets(state).filter(
+    (target) => copyCost(state, target, f.copyProfile, f.fixedCost) <= available,
+  );
   if (!possible.length) return false;
   if (state.pendingChoice || state.trace)
     throw Error("encounter_strength_copy_window_occupied");
@@ -199,7 +204,8 @@ export function resolveEncounterStrengthCopy(
     const targetDefinition = definitionFor(state, target);
     const strength = currentEffectiveIceStrength(state, target);
     const cost = copyCost(state, target, f.copyProfile, f.fixedCost);
-    if (cost > state.corp.credits) throw Error("encounter_strength_copy_target_or_funds_changed");
+    if (cost > corpGeneralCreditAvailability(state))
+      throw Error("encounter_strength_copy_target_or_funds_changed");
     if (
       selection.metadata?.strength !== strength ||
       selection.metadata.creditCost !== cost ||
@@ -217,7 +223,7 @@ export function resolveEncounterStrengthCopy(
     }
     const before = currentEffectiveIceStrength(state, source);
     const delta = strength - before;
-    state.corp.credits -= cost;
+    spendCorpRunTemporaryCreditsForCurrentRunCost(state, cost);
     if (delta !== 0)
       addEncounterIceStrengthBonus(
         state,

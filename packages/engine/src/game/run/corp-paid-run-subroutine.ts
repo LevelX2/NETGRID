@@ -12,12 +12,13 @@ import {
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import { definitionFor } from "../state/card-server-lookup";
-import { spendCredits } from "../state/economy-mutation";
+import { spendCorpRunTemporaryCreditsForCurrentRunCost } from "../payment/corp-run-credit-payment";
 import { nextRandom } from "../state/draw-random";
 import { effectiveIceRunSubroutines } from "./effective-ice-run-subroutines";
 import {
   appendResolvedSubroutineEffect,
   cleanupEncounterDurationMarkers,
+  type EncounterResolutionHost,
 } from "./encounter-resolution";
 import {
   subroutineIsUnavailable,
@@ -25,6 +26,7 @@ import {
 } from "./trode-set";
 import {
   availableRunnerRunCreditsWithoutSupport,
+  isRunJackOutLocked,
   remainingRunnerRunCreditSpend,
   runDurationPaymentHost,
   runJackOutAdditionalCost,
@@ -37,6 +39,7 @@ export const RANDOM_FORT_OR_JACK_OUT_CHOICE =
 
 type Receipt = NonNullable<ChoiceRequest["corpPaidRunSubroutine"]>;
 type Callbacks = {
+  resolutionHost: () => EncounterResolutionHost;
   resumeEncounter: () => void;
   finishRun: () => void;
   jackOut: () => void;
@@ -52,13 +55,7 @@ function otherForts(state: GameState, receipt: Receipt) {
 
 function randomFortJackOutCost(state: GameState): number | undefined {
   const run = state.run;
-  if (
-    !run ||
-    run.jackOutLockedForRun ||
-    run.jackOutLockedUntilEncounterEnds ||
-    run.nextEncounterJackOutLock
-  )
-    return undefined;
+  if (!run || isRunJackOutLocked(run)) return undefined;
   const price = runJackOutAdditionalCost(run, state);
   const spendCap = remainingRunnerRunCreditSpend(state);
   return price <=
@@ -236,7 +233,7 @@ export function resolveCorpPaidRunSubroutine(
       throw Error("corp_paid_run_subroutine_payment_unavailable");
     delete state.pendingChoice;
     state.activeSide = "runner";
-    if (paid) spendCredits(state, "corp", price);
+    if (paid) spendCorpRunTemporaryCreditsForCurrentRunCost(state, price);
     action.payload = {
       ...payload,
       corpPaidRunSubroutineResolved: true,
@@ -319,7 +316,8 @@ export function resolveCorpPaidRunSubroutine(
   ]);
   const server = candidates[Math.floor(roll * candidates.length)]!;
   delete state.pendingChoice;
-  cleanupEncounterDurationMarkers({ state }, action);
+  action.payload = payload;
+  cleanupEncounterDurationMarkers(callbacks.resolutionHost(), action);
   resetBreakerStrength(state);
   if (run.delayedSuccessfulRun) callbacks.abandonDelayedSuccess();
   redirectRunAttack(run, server.id);
@@ -334,7 +332,7 @@ export function resolveCorpPaidRunSubroutine(
   delete run.ignoredSubroutineIndexes;
   const index = server.ice.length - 1;
   action.payload = {
-    ...payload,
+    ...action.payload,
     randomFortRedirected: true,
     selectedServerId: server.id,
     randomFortHasIce: index >= 0,
