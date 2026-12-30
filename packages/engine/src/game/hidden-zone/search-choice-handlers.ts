@@ -846,7 +846,8 @@ function handleCardImplementationSearchToGripChoice(
         !revealedSearchOnlyOriginMatches(state, choice, host.cards.definitionFor(selection.sourceCardId)) ||
         choice.side !== "runner" || host.legalAction.side !== "runner" || choice.stateVersion !== state.stateVersion ||
         choice.sourceCardInstanceId !== source.instanceId || choice.sourceCardDefinitionId !== source.definitionId ||
-        selection.sourceDefinitionId !== source.definitionId || selection.revealToCorp !== (searchOnly === "public") || !selection.shuffleNeeded ||
+        selection.sourceDefinitionId !== source.definitionId || selection.revealToCorp !== (searchOnly === "public") ||
+        selection.sourceZone !== (searchOnly === "heap" ? "heap" : "stack") || selection.shuffleNeeded !== (searchOnly !== "heap") ||
         choice.cardSearchPresentation?.installFoundCard === true || choice.cardSearchPresentation?.reveal !== (searchOnly === "public" ? "public" : "hidden") ||
         cursor.startId !== CHRONICLE_START_SLOTS.revealedSearchInstall || cursor.step !== 0 ||
         cursor.originStateVersion !== state.stateVersion || cursor.lastReportedStateVersion !== state.stateVersion ||
@@ -965,7 +966,9 @@ function handleCardImplementationSearchToGripChoice(
       sourceDefinitionId: selection.sourceDefinitionId,
       receipt: searchOnly === "private"
         ? { kind: "revealedSearchInstall", phase: "searched", searchVisibility: "private", foundCount: move.results.length }
-        : { kind: "revealedSearchInstall", phase: searchOnly ? "searched" : foundDefinitionIds.length ? "found" : "empty", foundDefinitionIds },
+        : searchOnly === "heap"
+          ? { kind: "revealedSearchInstall", phase: "searched", searchSourceZone: "heap", shuffled: false, foundDefinitionIds }
+          : { kind: "revealedSearchInstall", phase: searchOnly ? "searched" : foundDefinitionIds.length ? "found" : "empty", foundDefinitionIds },
     };
   }
   if (

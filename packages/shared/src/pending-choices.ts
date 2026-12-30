@@ -790,6 +790,8 @@ export type ChoiceRequest = {
     openedAtStateVersion: number;
     maxSelections: number;
     searchVisibility?: "private";
+    searchSourceZone?: "heap";
+    shuffleAfterwards?: false;
     optional?: true;
     selectionCount?: number;
     distinctTitleLimit?: number;

@@ -176,6 +176,9 @@ export function readRevealedSearchInstallReceipt(event: PublicGameEvent, part: P
       !isCardDefinitionId(sourceDefinitionId) || !integer(event.turnSerial)) return;
   const p = event.publicPayload, phase = receipt.phase;
   const type = p.actionType ?? event.type;
+  const heap = receipt.searchSourceZone === "heap";
+  const searchAction = heap ? "p3_37_search_trash_to_grip" : "p3_37_search_stack_to_grip";
+  const searchZone = heap ? "runner_heap" : "runner_stack";
   if (p.revealedSearchInstall !== true || (p.actor !== "corp" && p.actor !== "runner")) return;
   if (phase === "opened") {
     if (receipt.searchOnly === true) {
@@ -185,16 +188,17 @@ export function readRevealedSearchInstallReceipt(event: PublicGameEvent, part: P
         ? (integer(normal) && integer(hosted) ? normal + hosted : undefined)
         : p.revealedSearchActivationPaidCredits;
       if (step !== 0 || status !== "open" || p.actor !== "runner" ||
-          (!played && type !== "activated_card_ability") ||
+          (!played && (heap || type !== "activated_card_ability")) ||
           (played ? p.cardDefinitionId !== sourceDefinitionId : p.cardDefinitionId !== undefined && p.cardDefinitionId !== sourceDefinitionId) ||
           p.sourceDefinitionId !== sourceDefinitionId || p.hiddenZoneBarrier !== true ||
-          p.hiddenZoneAction !== "p3_37_search_stack_to_grip" || p.searchedZone !== "runner_stack" ||
+          p.hiddenZoneAction !== searchAction || p.searchedZone !== searchZone ||
           p.shufflePerformed !== false || p.selectedCount !== undefined ||
           p.drawInstallFromSearch === true || p.drawInstallStatus !== undefined ||
           !integer(paid) || (p.sourceTrashed !== undefined && typeof p.sourceTrashed !== "boolean")) return;
       return { phase, sourceDefinitionId, paidCredits: paid, searchOnly: true as const,
         played, sourceTrashed: p.sourceTrashed === true, foundDefinitionIds: [] as number[],
-        ...(receipt.searchVisibility === "private" ? { searchVisibility: "private" as const } : {}) };
+        ...(heap ? { searchSourceZone: "heap" as const, shuffled: false as const } :
+          receipt.searchVisibility === "private" ? { searchVisibility: "private" as const } : {}) };
     }
     const normal = p.normalCreditsSpent, hosted = p.hostedCreditsSpent ?? 0;
     if (step !== 0 || status !== "open" || p.actor !== "runner" || type !== "play_event" ||
@@ -227,8 +231,9 @@ export function readRevealedSearchInstallReceipt(event: PublicGameEvent, part: P
   if (step === 0 || status !== expected) return;
   if (step === 1) {
     if (p.actor !== "runner" || type !== "resolve_choice" || p.hiddenZoneBarrier !== true ||
-        p.hiddenZoneAction !== "p3_37_search_stack_to_grip" || p.sourceDefinitionId !== sourceDefinitionId ||
-        p.searchedZone !== "runner_stack" || p.searchDestination !== "runner_grip" || p.shufflePerformed !== true ||
+        p.hiddenZoneAction !== searchAction || p.sourceDefinitionId !== sourceDefinitionId ||
+        p.searchedZone !== searchZone || p.searchDestination !== "runner_grip" || p.shufflePerformed !== !heap ||
+        (heap && (phase !== "searched" || foundDefinitionIds.length !== 1)) ||
         p.selectedCount !== foundDefinitionIds.length || p.movedCardCount !== foundDefinitionIds.length ||
         (phase !== "found" && phase !== "offered" && phase !== "unavailable" && phase !== "empty" && phase !== "searched")) return;
     if (foundDefinitionIds.length === 0) {
@@ -245,7 +250,8 @@ export function readRevealedSearchInstallReceipt(event: PublicGameEvent, part: P
     if (step !== 1 || p.drawInstallFromSearch === true || p.drawInstallStatus !== undefined ||
         p.drawInstallSourceDefinitionId !== undefined || p.drawInstallTargetDefinitionId !== undefined ||
         p.drawInstallCredits !== undefined || p.drawInstallThenRun === true || p.drawInstallDrawnCount !== undefined) return;
-    return { phase, sourceDefinitionId, foundDefinitionIds };
+    return { phase, sourceDefinitionId, foundDefinitionIds,
+      ...(heap ? { searchSourceZone: "heap" as const, shuffled: false as const } : {}) };
   }
   if (phase === "empty") {
     if (p.drawInstallFromSearch === true || p.drawInstallStatus !== undefined) return;
@@ -325,7 +331,8 @@ export function chronicleReceiptBinding(
   const { receipt, sourceDefinitionId, owner, status, step } = part;
   if (receipt.kind === "revealedSearchInstall") {
     if (!event || !readRevealedSearchInstallReceipt(event, part)) return;
-    return JSON.stringify(["revealedSearchInstall", sourceDefinitionId, event.turnSerial]);
+    return JSON.stringify(["revealedSearchInstall", sourceDefinitionId, event.turnSerial,
+      ...(receipt.searchSourceZone === "heap" ? ["heap", false] : [])]);
   }
   if (receipt.kind === "discardPriceHq") {
     if (!event) return;
@@ -672,7 +679,8 @@ export function chronicleReceiptTransitionValid(
   if (a.kind === "revealedSearchInstall" || b.kind === "revealedSearchInstall") {
     if (a.kind !== "revealedSearchInstall" || b.kind !== "revealedSearchInstall" || b.phase === "opened") return false;
     if (a.phase === "opened") return a.searchOnly === true
-      ? b.phase === "searched" && a.searchVisibility === b.searchVisibility
+      ? b.phase === "searched" && a.searchVisibility === b.searchVisibility &&
+        a.searchSourceZone === b.searchSourceZone && a.shuffled === b.shuffled
       : b.phase === "found" || b.phase === "offered" || b.phase === "unavailable" || b.phase === "empty";
     if (a.phase === "searched" || b.phase === "searched") return false;
     if (a.foundDefinitionIds.length !== b.foundDefinitionIds.length ||

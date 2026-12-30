@@ -3766,6 +3766,7 @@
   "Chronicle": {
     "resultList": {
       "searchOpen": "Stack-Suche: Auswahl offen",
+      "heapSearchOpen": "Heap-Suche: Auswahl offen",
       "played": "{source} gespielt:",
       "activated": "{source} aktiviert:",
       "source": "{source}:",

@@ -47,16 +47,21 @@ function publicRevealedSearchInstallContext(before: GameState, state: GameState,
   const p = action.payload;
   const previousSearch = before.pendingRunnerDrawInstall?.searchResult;
   const nextSearch = state.pendingRunnerDrawInstall?.searchResult;
-  const openingChoice = next && isChoiceSourceOf(next.source, "p3_37.search_stack_to_grip") &&
+  const openingChoice = next && (isChoiceSourceOf(next.source, "p3_37.search_stack_to_grip") ||
+    isChoiceSourceOf(next.source, "p3_37.search_trash_to_grip")) &&
     next.sourceCardDefinitionId !== undefined && next.cardSearchPresentation?.selectableFilter !== undefined;
   const openingInstall = action.type === "play_event" && openingChoice &&
+    isChoiceSourceOf(next.source, "p3_37.search_stack_to_grip") &&
     revealedSearchInstallEffect(next.sourceCardDefinitionId!, next.cardSearchPresentation!.selectableFilter);
   const openingSearchOnly = (action.type === "play_event" || action.type === "activated_card_ability") && openingChoice &&
     searchOnlyChoiceProfile(next);
   const opening = openingInstall || openingSearchOnly;
-  const resolvingChoice = action.type === "resolve_choice" && previous && isChoiceSourceOf(previous.source, "p3_37.search_stack_to_grip") &&
+  const resolvingChoice = action.type === "resolve_choice" && previous &&
+    (isChoiceSourceOf(previous.source, "p3_37.search_stack_to_grip") ||
+      isChoiceSourceOf(previous.source, "p3_37.search_trash_to_grip")) &&
     previous.sourceCardDefinitionId !== undefined && previous.cardSearchPresentation?.selectableFilter !== undefined;
-  const resolvingInstall = resolvingChoice && revealedSearchInstallEffect(previous.sourceCardDefinitionId!, previous.cardSearchPresentation!.selectableFilter);
+  const resolvingInstall = resolvingChoice && isChoiceSourceOf(previous.source, "p3_37.search_stack_to_grip") &&
+    revealedSearchInstallEffect(previous.sourceCardDefinitionId!, previous.cardSearchPresentation!.selectableFilter);
   const resolvingSearchOnly = resolvingChoice && searchOnlyChoiceProfile(previous);
   const resolving = resolvingInstall || resolvingSearchOnly;
   const continuing = p?.drawInstallFromSearch === true &&
@@ -76,6 +81,10 @@ function publicRevealedSearchInstallContext(before: GameState, state: GameState,
         !matches(next.revealedSearchInstallChronicle) || cursor.step !== 0 ||
         (receipt.searchOnly === true) !== !!openingSearchOnly ||
         (receipt.searchVisibility === "private") !== (openingSearchOnly === "private") ||
+        (receipt.searchSourceZone === "heap") !== (openingSearchOnly === "heap") ||
+        (openingSearchOnly === "heap" && (receipt.shuffled !== false || action.type !== "play_event" ||
+          p?.searchedZone !== "runner_heap" || p?.shufflePerformed !== false ||
+          next.revealedSearchOnlyOrigin?.searchSourceZone !== "heap" || next.revealedSearchOnlyOrigin.shuffleAfterwards !== false)) ||
         (openingSearchOnly && (next.revealedSearchOnlyOrigin?.sourceCardInstanceId !== action.source ||
           next.revealedSearchOnlyOrigin?.sourceActionType !== action.type)) ||
         cursor.originStateVersion !== state.stateVersion)
@@ -84,8 +93,12 @@ function publicRevealedSearchInstallContext(before: GameState, state: GameState,
     if (!resolving || !previous || previous.sourceCardDefinitionId !== sourceDefinitionId ||
         (phase === "searched") !== !!resolvingSearchOnly ||
         (receipt.searchVisibility === "private") !== (resolvingSearchOnly === "private") ||
+        (receipt.searchSourceZone === "heap") !== (resolvingSearchOnly === "heap") ||
+        (resolvingSearchOnly === "heap" && (receipt.shuffled !== false ||
+          p?.searchedZone !== "runner_heap" || previous.revealedSearchOnlyOrigin?.searchSourceZone !== "heap" ||
+          previous.revealedSearchOnlyOrigin.shuffleAfterwards !== false)) ||
         (resolvingSearchOnly && (previous.revealedSearchOnlyOrigin === undefined || nextSearch)) ||
-        !matches(previous.revealedSearchInstallChronicle) || p?.shufflePerformed !== true)
+        !matches(previous.revealedSearchInstallChronicle) || p?.shufflePerformed !== (resolvingSearchOnly !== "heap"))
       throw Error("public_revealed_search_install_result_invalid");
     if (receipt.searchVisibility === "private") {
       if (p.selectedCount !== receipt.foundCount || p.movedCardCount !== receipt.foundCount ||

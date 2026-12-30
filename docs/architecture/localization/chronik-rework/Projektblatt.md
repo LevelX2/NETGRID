@@ -41,8 +41,8 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 | Gesamtgoal | Pausiert; keine Gesamtabnahme oder automatische Reaktivierung |
 | Gesonderter Paketzyklus | Gesondert freigegebene Lieferprüfung alle 30 Minuten; operative Wiederaufnahme und Schedulerzustand führt das private Journal |
 | Zuletzt geprüftes Produktpaket | [CHR-06a.2 · Private Stack-Suche als Sichtparameter · P2](https://chatgpt.com/space/page_ce0d92de31848191b48557d050ca66d3) ergänzt denselben Suchowner und dieselbe Ergebnisliste um private Sicht; aktuelle mechanische Herkunft bleibt hashwirksam. Lokal geprüft und integriert |
-| Aktuelles Dot-Paket | [CHR-06a.3 · Heap→Grip im gemeinsamen Suchablauf · P2](https://chatgpt.com/space/page_0c21bdcb2b208191a576bbbd7702d9e6) ist auf gesicherter fester Produktbasis `cfc1ec88a0c1761f6d38e84f0c0248bcf5284c47` eingereiht. Quellzone und Mischverhalten erweitern denselben Ablauf: öffentlicher Heap-Fund, kein Mischen. Den Bearbeitungsstatus führt die [Auftragsliste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c) |
-| Produktumfang | Chronikmodell ohne Tests: 138 Dateien/27.087 physische TS/TSX-Zeilen. CHR-06a.2: 27.087 → 27.087, keine eigene Modelländerung in der Zeilenzahl. Ursprünglich 25.677, insgesamt +1.410; keine Gesamtreduktion. Rohprodukt 9 Dateien +84/−39; Tests/Hilfen 4 +268/−0; Kataloge 0; gelieferte Dokumentation 3 +37/−3, lokale Dokumentationspflege getrennt |
+| Aktuelles Dot-Paket | [CHR-06a.3 · Heap→Grip im gemeinsamen Suchablauf · P2](https://chatgpt.com/space/page_0c21bdcb2b208191a576bbbd7702d9e6) ist geliefert; unabhängiger Intake bestanden, lokale Abnahme läuft auf fester Basis cfc1ec88a0c1761f6d38e84f0c0248bcf5284c47. Öffentliche Einzelrücknahme ohne Mischen durch denselben Suchowner |
+| Produktumfang | Chronikmodell ohne Tests: 138 Dateien/27.102 physische TS/TSX-Zeilen. CHR-06a.3: 27.087 → 27.102 (+15), ursprünglich 25.677 (+1.425); keine Gesamtreduktion. Rohprodukt 9 Dateien +133/−42; Tests/Hilfen 4 +289/−0; Sprachkataloge 3 +3/−0; gelieferte Dokumentation 3 +28/−4, lokale Dokumentationspflege getrennt |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
 CHR-01 bis CHR-03 haben Bestand, Messbasis, strukturierte Zug-/Runzuordnung,
@@ -165,6 +165,25 @@ Engine behält exakt dieselbe vorbestehende TS2741 in
 Keine vollständige historische Replay-/Choice-Migration, kein Browser-,
 Undo-, Hörnachweis oder neuer autoritativer History-Abgleich.
 
+
+**CHR-06a.3 · Öffentlicher Heap-Fund ohne Mischen.** Die native on-play
+Suchauswahl bindet die aktuelle Quellzone, Fähigkeit, Filter und einzelne
+Pflichtwahl am vorhandenen Suchowner. Nur der tatsächliche erlaubte
+öffentliche Fund wird mit Quelle und Zahlung geführt; kein zusätzlicher
+Tracker und kein neuer Karten-Sonderzweig. Derselbe Slot 7 und Shared-Sammler
+führen den bestehenden Ergebnislistenpfad. Lokal bestanden 28 gezielte
+Varianten: 11 Engine, 3 Shared und 14 Web. Je Pilot sind zwei echte
+Ausspielvorgänge physischer Kopien, die Kosten 0/2, öffentliche Funde ohne
+Mischen, gekürzte aktuelle JSON-/Replay-Fortsetzung und elf kontrollierte
+atomare Herkunftsablehnungen belegt. DE/EN/FR, drei Sichten und drei Modi
+sowie Ausschnitte, Claims, Konflikte und akzeptierte Revisionen sind im
+statisch gerenderten Panel geprüft. Der neue Sprachschlüssel ist in allen
+drei Katalogen isoliert geprüft. Strikte Engine-Prüfung: 11 bestehende →
+13 Roots, 2.442 → 2.444 Programmdateien, exakt dieselbe alte TS2741 in
+search-choice-handlers.test.ts:156. Shared: 5 Roots/388 Dateien ohne Diagnose;
+Web: 7 bestehende → 8 Roots, 2.698 → 2700 Dateien ohne Diagnose.
+Die drei neuen Dateien fehlen in der Baseline. Frischer Intake bestanden;
+lokale Paketabnahme offen. Keine Browser-/Undo-/Hör- oder Gesamtabnahme.
 
 Weitere abgenommene Bausteine umfassen gebundene Runzahlungen und
 Rückversetzungen, den gemeinsamen Primäreinstieg, Ziehinstallation mit

@@ -416,9 +416,25 @@ abgeschnittene oder widersprüchliche Verläufe erfinden weder Zahlung noch
 Aktionsmarke. Mantis bleibt ein Ausspielen mit verpflichtend genau einem
 Fund, kein freiwilliger Nullfund. Der sichtbare gemeinsame Ablauf löst die
 Altprojektion dieses Profils ab, ohne private Choice/Hand auszuweiten.
-Andere Such-, Heap-, Look- und Installationsprofile bleiben getrennt.
+Look- und Installationsprofile bleiben getrennt.
 Aktuelle JSON-Fortsetzung und aktuelles Replay sind geprüft; keine
 Migration alter offener Choices oder historischer Hashes behauptet.
+
+CHR-06a.3 schließt die native on-play Heap→Grip-Suche ohne Installationsgrant
+an denselben Slot 7 an. Die gegenwärtige mechanische Herkunft bindet
+Quellzone Heap und Nichtmischen zusätzlich zu Quelle, tatsächlicher
+Fähigkeit, Filter und genau einer Pflichtauswahl. Der private Choice-
+Sichtparameter bleibt unverändert: Erst die tatsächliche Bewegung aus dem
+öffentlichen Heap liefert die Funddefinition, ohne physische Kennung.
+Öffnung und Abschluss belegen die Zone und das Nichtmischen gemeinsam;
+der Shared-Sammler lehnt eine Fortsetzung mit einem Stack-Beleg ab.
+Die Ergebnisliste verwendet die Heap-Auswahlmeldung und den vorhandenen
+Heap-Rücknahmetext mit tatsächlicher Zahlung (auch null), ohne Stack-
+oder Mischmeldung. Eigenständige Folgen bleiben getrennt. Native Piloten
+299 und 301 sowie deren jeweils zwei echte Ausspielvorgänge sind der
+Beleg; die sofortige Heap-Rücknahme durch Junkyard BBS bleibt unverändert.
+Aktuelle JSON-Fortsetzung, Replay und Hashgrenzen bleiben wie beim
+bestehenden Suchowner; keine historische Migration.
 
 Bei durchgehend belegtem Abschluss markiert `chronicleSequencePresentation`
 alle vorherigen offenen Beiträge als abgelöst. Die Anzeigekopie trägt nur die

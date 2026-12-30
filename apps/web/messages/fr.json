@@ -3766,6 +3766,7 @@
   "Chronicle": {
     "resultList": {
       "searchOpen": "Recherche dans la pile : sélection en attente",
+      "heapSearchOpen": "Recherche dans le Tas : sélection en attente",
       "played": "{source} joué :",
       "activated": "{source} activé :",
       "source": "{source} :",

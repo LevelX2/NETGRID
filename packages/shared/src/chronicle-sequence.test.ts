@@ -143,6 +143,33 @@ describe("chronicle projection of accepted public event windows (synthetic)", ()
     expect(projectChronicleSequences([one,later]).sequences.every(s=>s.condition!=="continuous")).toBe(true);
   });
 
+  it("binds a public Heap search to its own zone and no-shuffle result (synthetic)", () => {
+    const opening = searchEvent(40,40,0,"opened");
+    const start = opening.publicPayload.chronicleParts![0]!;
+    start.receipt = {kind:"revealedSearchInstall",phase:"opened",searchOnly:true,searchSourceZone:"heap",shuffled:false};
+    Object.assign(opening.publicPayload,{hiddenZoneAction:"p3_37_search_trash_to_grip",searchedZone:"runner_heap",normalCreditsSpent:0});
+    const result = searchEvent(41,40,1,"searched",[1241]);
+    const end = result.publicPayload.chronicleParts![0]!;
+    end.receipt = {kind:"revealedSearchInstall",phase:"searched",searchSourceZone:"heap",shuffled:false,foundDefinitionIds:[1241]};
+    Object.assign(result.publicPayload,{hiddenZoneAction:"p3_37_search_trash_to_grip",searchedZone:"runner_heap",shufflePerformed:false});
+    expect(readRevealedSearchInstallReceipt(opening,start)).toMatchObject({paidCredits:0,searchSourceZone:"heap",shuffled:false});
+    expect(readRevealedSearchInstallReceipt(result,end)).toMatchObject({foundDefinitionIds:[1241],searchSourceZone:"heap",shuffled:false});
+    const plan=projectChronicleSequences([opening,result]);
+    expect(plan.diagnostics).toEqual([]);
+    expect(plan.sequences[0]?.condition).toBe("continuous");
+    // A standalone synthetically valid Stack result cannot complete the Heap opening.
+    const stack=searchEvent(41,40,1,"searched",[1241]);
+    expect(readRevealedSearchInstallReceipt(stack,stack.publicPayload.chronicleParts![0]!)).toBeDefined();
+    expect(projectChronicleSequences([opening,stack]).sequences.every(s=>s.condition!=="continuous")).toBe(true);
+    for(const bad of [
+      {...end.receipt,shuffled:true},
+      {...end.receipt,foundDefinitionIds:[]},
+      {...end.receipt,foundDefinitionIds:[1241,1241]},
+      {...end.receipt,searchVisibility:"private"},
+      {...end.receipt,phase:"installed"},
+    ]) expect(readPublicChroniclePart({...end,receipt:bad})).toBeUndefined();
+  });
+
   it("supports a controlled private count-only multi-result parameter without card identities (synthetic)", () => {
     const opening = searchEvent(44,44,0,"opened");
     opening.publicPayload.chronicleParts![0]!.receipt = {
