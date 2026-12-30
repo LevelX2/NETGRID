@@ -4,6 +4,23 @@ import {
 } from "../../packages/card-images/src/full-card-encoding.ts";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import {
+  cpSync,
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  selectSources,
+  makeSnapshot,
+} from "../prepare-maintenance-window-166-render.mjs";
+import { writeCardAssetWorkspaceConfig } from "./card-asset-workspace.mjs";
+import { cardAssetRenderAccess } from "./card-asset-render-paths.mjs";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
@@ -20,7 +37,25 @@ import {
   writeCardFace,
 } from "./corp-card-renderer.mjs";
 
+const repository = fileURLToPath(new URL("../../", import.meta.url));
+const access = cardAssetRenderAccess(repository);
 const root = new URL("../../data/card-assets/localized/de/", import.meta.url);
+const localizedArt = (card) =>
+  access.readArt(
+    fileURLToPath(new URL(card.art, root)),
+    card.artGeneration.sha256,
+    undefined,
+    card.printingId,
+    "art",
+  );
+const localizedFace = (card) =>
+  access.readGame(
+    fileURLToPath(new URL(card.rendered.full, root)),
+    card.rendered.fullSha256,
+    card.rendered.fullByteSize,
+    card.printingId,
+    "de",
+  );
 const skin = JSON.parse(await readFile(new URL("cards.de.json", root), "utf8"));
 const cards = skin.cards.filter((card) => card.type === "operation"),
   catalog = createRuntimeCardsById();
@@ -159,7 +194,7 @@ test("all 38 Operations bind canonical German rules, printed play costs and illu
       !otherTitles.includes(card.localizedTitle),
       `German title collision: ${card.localizedTitle}`,
     );
-    const bytes = await readFile(new URL(card.art, root));
+    const bytes = await localizedArt(card);
     assert.equal(
       createHash("sha256").update(bytes).digest("hex"),
       card.artGeneration.sha256,
@@ -184,7 +219,7 @@ test("complete German Operations fit the approved asymmetric frame with visible 
           locale: "de",
           footer: `${setLabels[card.sourceSetId]} / ${card.collectorNumber}`,
         },
-        await readFile(new URL(card.art, root)),
+        await localizedArt(card),
       );
       assert(face.svg.includes("operation-copper"));
       assert(face.svg.includes('preserveAspectRatio="xMidYMid slice"'));
@@ -234,7 +269,7 @@ test("complete German Operations fit the approved asymmetric frame with visible 
           .replace(/\s/gu, ""),
         card.localizedRulesText.replace(/\s/gu, ""),
       );
-      const png = await readFile(new URL(card.rendered.full, root));
+      const png = await localizedFace(card);
       await validateFullCardImage(png);
       if (card.localizedFlavorText !== undefined) {
         const flavor = page.locator('[data-field="flavor"]');
@@ -288,14 +323,19 @@ test("complete Systempflege rules keep both modes inside the standard frame", as
   const entry = normal.cards.find((card) => card.cardId === 684),
     source = catalog[684];
   const candidates = artwork.assets.filter(
-    (art) => art.artifactHash === entry.artifactHash,
+    (art) => art.sha256 === entry.artworkSHA256,
   );
   assert.equal(candidates.length, 1);
-  const bytes = await readFile(
-    new URL(
-      `../../docs/ui-designsets/maintenance-window-studio/art/${candidates[0].file}`,
-      import.meta.url,
+  const bytes = await access.readArt(
+    path.join(
+      repository,
+      "docs/ui-designsets/maintenance-window-studio/art",
+      candidates[0].file,
     ),
+    candidates[0].sha256,
+    undefined,
+    entry.printingId,
+    "art",
   );
   const browser = await chromium.launch();
   try {
@@ -350,7 +390,7 @@ test("unknown Operation costs are rejected instead of receiving an invented numb
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage(),
-      art = await readFile(new URL(card.art, root));
+      art = await localizedArt(card);
     for (const playCost of [null, "Y", -1])
       await assert.rejects(
         renderOperationCardSvg(
@@ -373,19 +413,7 @@ test("unknown Operation costs are rejected instead of receiving an invented numb
   }
 });
 
-test("published Maintenance Window Operations exactly match canonical type, costs, text and illustration", async () => {
-  const tracked = new Set(
-    execFileSync(
-      "git",
-      [
-        "ls-files",
-        "data/local-assets/card-images/generated-maintenance-window",
-      ],
-      { cwd: new URL("../../", import.meta.url), encoding: "utf8" },
-    )
-      .split(/\r?\n/u)
-      .filter(Boolean),
-  );
+test("published Maintenance Window Operations exactly match canonical type, costs, text and illustration", async (t) => {
   const normal = JSON.parse(
     await readFile(
       new URL(
@@ -404,9 +432,16 @@ test("published Maintenance Window Operations exactly match canonical type, cost
       "utf8",
     ),
   );
-  const entries = normal.cards.filter(
-    (entry) => catalog[entry.cardId].type === "operation",
-  );
+  const entries = normal.cards
+    .filter((entry) => catalog[entry.cardId].type === "operation")
+    .map((entry) => {
+      const bindings = access.workspace.productionBindingsFor(
+        entry.printingId,
+        "art",
+      );
+      assert.equal(bindings.length, 1, entry.printingId);
+      return { ...entry, artworkSHA256: bindings[0].sha256 };
+    });
   assert.deepEqual(
     entries.map((entry) => entry.cardId).sort((a, b) => a - b),
     Object.values(catalog)
@@ -416,61 +451,167 @@ test("published Maintenance Window Operations exactly match canonical type, cost
       .map((card) => card.catalogCardId)
       .sort((a, b) => a - b),
   );
-  const browser = await chromium.launch();
-  try {
-    const page = await browser.newPage();
+  const temporary = mkdtempSync(
+    path.join(tmpdir(), "netgrid-operation-production-"),
+  );
+  t.after(() => {
+    assert.equal(path.dirname(temporary), path.resolve(tmpdir()));
+    assert.ok(
+      path.basename(temporary).startsWith("netgrid-operation-production-"),
+    );
+    rmSync(temporary, { recursive: true });
+  });
+  // An owned fixture runs the unchanged native production CLI and real sources.
+  // It never writes to the caller's package selection or existing drafts.
+  const source = path.join(temporary, "source"),
+    artDirectory = path.join(temporary, "art");
+  for (const relative of ["packages/cards/src", "packages/shared/src"]) {
+    mkdirSync(path.dirname(path.join(source, relative)), { recursive: true });
+    cpSync(path.join(repository, relative), path.join(source, relative), {
+      recursive: true,
+    });
+  }
+  const french = "apps/web/messages/fr.json";
+  mkdirSync(path.dirname(path.join(source, french)), { recursive: true });
+  copyFileSync(path.join(repository, french), path.join(source, french));
+  writeCardAssetWorkspaceConfig({ root: source, mode: "git", profile: "full" });
+  mkdirSync(artDirectory, { recursive: true });
+  writeFileSync(path.join(artDirectory, "manifest.json"), JSON.stringify(art));
+  mkdirSync(path.join(artDirectory, "type-variants"), { recursive: true });
+  copyFileSync(
+    path.join(
+      repository,
+      "docs/ui-designsets/maintenance-window-studio/art/type-variants/manifest.json",
+    ),
+    path.join(artDirectory, "type-variants/manifest.json"),
+  );
+  for (const entry of entries) {
+    const images = art.assets.filter(
+      (image) => image.sha256 === entry.artworkSHA256,
+    );
+    assert.equal(images.length, 1, entry.printingId);
+    const image = images[0];
+    const bytes = await access.readArt(
+      path.join(
+        repository,
+        "docs/ui-designsets/maintenance-window-studio/art",
+        image.file,
+      ),
+      image.sha256,
+      undefined,
+      entry.printingId,
+      "art",
+    );
+    assert.equal(
+      createHash("sha256").update(bytes).digest("hex"),
+      image.sha256,
+    );
+    mkdirSync(path.dirname(path.join(artDirectory, image.file)), {
+      recursive: true,
+    });
+    writeFileSync(path.join(artDirectory, image.file), bytes);
+  }
+  const printings = entries.map((entry) => ({
+    cardId: entry.cardId,
+    printingId: entry.printingId,
+    collectorNumber: getPublicPrintingView(entry.printingId).collectorNumber,
+    title: entry.title,
+  }));
+  const selection = selectSources({
+    requested: printings.map((p) => p.collectorNumber),
+    printings,
+    activeCards: entries,
+    art: art.assets,
+    replacementIds: {},
+  });
+  assert.deepEqual(selection.unresolved, []);
+  writeFileSync(
+    path.join(artDirectory, "manifest.json"),
+    JSON.stringify({
+      ...art,
+      assets: selection.picked.map((entry) => entry.manifestAsset),
+    }),
+  );
+  const snapshot = path.join(temporary, "snapshot.json");
+  writeFileSync(snapshot, JSON.stringify(makeSnapshot(source, selection)));
+  // This regression promises the published DE/EN editions. French has its own
+  // Barlow-based shell/finish pipeline, not the native CLI's default FR layout.
+  for (const locale of ["de", "en"]) {
+    const output = path.join(temporary, locale);
+    execFileSync(
+      process.execPath,
+      [
+        "--import",
+        "tsx",
+        path.join(
+          repository,
+          "studio/app/scripts/render-type-card-previews.mjs",
+        ),
+        "--snapshot",
+        snapshot,
+        "--normal-card-images",
+        "--locale",
+        locale,
+        "--require-impact-title",
+        "--output",
+        output,
+        "--frames-source",
+        path.join(
+          repository,
+          "docs/ui-designsets/maintenance-window/frames.mjs",
+        ),
+        "--art-directory",
+        artDirectory,
+      ],
+      { cwd: repository, encoding: "utf8", windowsHide: true, timeout: 120000 },
+    );
+    const rendered = JSON.parse(
+      await readFile(path.join(output, "manifest.json"), "utf8"),
+    );
+    assert.equal(rendered.records.length, entries.length);
     for (const entry of entries) {
-      const source = catalog[entry.cardId],
-        printing = getPublicPrintingView(entry.printingId),
-        images = art.assets.filter(
-          (image) => image.artifactHash === entry.artifactHash,
-        );
-      assert.equal(images.length, 1);
+      const printing = getPublicPrintingView(entry.printingId);
       assert.equal(printing.setId, normal.setId);
       assert.ok(printing.collectorNumber.trim());
-      const image = images[0],
-        bytes = await readFile(
-          new URL(
-            `../../docs/ui-designsets/maintenance-window-studio/art/${image.file}`,
-            import.meta.url,
-          ),
-        );
-      assert.equal(
-        createHash("sha256").update(bytes).digest("hex"),
-        image.sha256,
+      const text = getPublicCardView(entry.cardId).localizations[locale];
+      const record = rendered.records.find(
+        (r) =>
+          r.cardId === "card:" + printing.collectorNumber.toLowerCase() &&
+          r.locale === locale,
       );
-      for (const locale of ["de", "en"]) {
-        assert(
-          tracked.has(`data/local-assets/card-images/${entry[locale].file}`),
-          `Published image must be versioned: ${entry.cardId} ${locale}`,
-        );
-        const text = getPublicCardView(entry.cardId).localizations[locale];
-        const face = await renderOperationCardSvg(
-          page,
-          {
-            id: `${entry.printingId}-${locale}`,
-            title: text.title,
-            rulesText: text.rulesText,
-            flavorText: text.flavorText,
-            typeLabel: "Operation",
-            playCost: source.playCost.credits,
-            locale,
-            footer: `${locale === "de" ? "WARTUNGSFENSTER" : "MAINTENANCE WINDOW"} / ${printing.collectorNumber}`,
-          },
-          bytes,
-        );
-        await writeCardFace(page, face, undefined);
-        const actual = await encodeFullCardImage(
-          await page.screenshot({ omitBackground: true }),
-        );
-        assert.equal(
-          createHash("sha256").update(actual).digest("hex"),
-          entry[locale].sha256,
-          `Published Operation differs: ${entry.cardId} ${locale}`,
-        );
-      }
+      assert.ok(record, entry.printingId + " " + locale);
+      assert.equal(record.title, text.title);
+      assert.equal(record.completeRules, true);
+      assert.ok(record.layout.ruleFont >= 28);
+      assert.ok(record.layout.bottom <= record.layout.limit);
+      assert.equal(
+        record.layout.lines
+          .map((line) => line.text)
+          .join("")
+          .replace(/\s/gu, ""),
+        text.rulesText.replace(/\s/gu, ""),
+      );
+      assert.ok(
+        record.titlePlatformFonts.every((font) => /^Impact\//u.test(font)),
+      );
+      const binding = {
+        logicalPath: entry[locale].file,
+        printingId: entry.printingId,
+        language: locale,
+        sha256: entry[locale].sha256,
+        byteSize: entry[locale].byteSize,
+      };
+      const published = access.workspace.resolveGameImage(binding).bytes;
+      await validateFullCardImage(published);
+      const actual = await encodeFullCardImage(
+        await readFile(path.join(output, record.file)),
+      );
+      assert.equal(
+        createHash("sha256").update(actual).digest("hex"),
+        binding.sha256,
+        "Published Operation differs: " + entry.cardId + " " + locale,
+      );
+      assert.equal(actual.length, published.length);
     }
-  } finally {
-    await browser.close();
   }
 });
