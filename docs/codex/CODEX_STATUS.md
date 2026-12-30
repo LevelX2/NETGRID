@@ -184,6 +184,9 @@ No random-play series was started for BT-149. Seed 206894 remains a separate
 engine issue. The 25 changed test files through 390601c4c3 were integrated in b19d0b6857. The other 93 scopes were accepted unchanged.
 The three remaining sections alongside BT-021 are now accepted.
 All 152 accepted BT packets are integrated in main.
+Together with 293 accepted older TQ packets, 445 test-quality orders are
+accepted and 55 remain open. The 13 old checked queue entries were reconciled
+with 94b12f6cbe and archived without repeating valid tests.
 BT-091 (draw horizon and two timeouts), BT-137 (native Linux evidence)
 and BT-143/144 (seven unmet decision-report scenarios) remain blocked.
 Local [Meister D acceptance](../architecture/ai/projekt-meister.md#was-sich-seit-der-modulprüfung-geändert-hat)

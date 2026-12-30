@@ -120,7 +120,8 @@ Varianten. Diese Einheiten sind nicht gegeneinander austauschbar.
 Die bisherige Dot-Liste enthält **38 offene TQ-Fachpakete**. Zehn Dateien
 des Vergleichs bleiben dort zugeordnet. Hinzu kommen **17 offene BT-Pakete**.
 Damit sind **55 Testqualitätspakete offen**. Von den 170 BT-Paketen sind
-152 lokal abgenommen. BT-141 entfällt nach der Entfernung seiner beiden
+152 lokal abgenommen und in `main` enthalten. Zusammen mit 293 abgenommenen
+TQ-Aufträgen sind **445 Aufträge abgenommen**. BT-141 entfällt nach der Entfernung seiner beiden
 Testdateien. Er zählt weder als Abnahme noch als ausführbarer Auftrag.
 
 ### Lokale Prüfung der 122 blockierten BT-Pakete
@@ -135,7 +136,14 @@ Abnahmen bleiben erhalten. Die drei zuvor offenen Teilbereiche neben BT-021 in
 
 Das [Register](test-assignments.json) bindet Aufträge, ursprüngliche
 Prüfsummen und geprüfte Fassungen. Die lokalen Einzelbelege liegen unter
-`docs/Berichte/Better-Tests-Abgleich311/Lokal-121/Abnahme.md`. Von 2.316
+`docs/Berichte/Better-Tests-Abgleich311/Lokal-121/Abnahme.md`.
+Die ergänzende Nachprüfung auf `8586158676` umfasst 18 dieser Pakete mit
+353 bestehenden Varianten in 41 Dateien: 84 gezielte Nachtests und 17 strikte
+TypeScript-Einstiege ohne Diagnose. Die gebundenen Originalgegenproben wurden
+wiederverwendet. Dies sind keine zusätzlichen Abnahmen. Nachweis:
+`docs/Berichte/Better-Tests-Abgleich311/Teilpatch-Abnahme-20261230/Abnahme.json`.
+
+Von 2.316
 bestandenen Varianten der abgenommenen Aufträge wurden 2.273 lokal geprüft.
 Darin sind 59 Browserfälle mit getrennten Playwright-IDs enthalten. Für BT-024
 kommt ein [bestehender Linux-Nachweis](https://github.com/LevelX2/NETGRID/actions/runs/52484708188/job/162367676193)
@@ -227,13 +235,14 @@ Die bestehenden TQ-Pakete verteilen sich wie folgt:
 | [TQ-24-F07 · Linux-HTTP](https://chatgpt.com/space/page_0d64648ad8e88191bceaadcb705d6fe8)            | Teilweise lokal geprüft; zwei echte Linux-HTTP-Nachweise offen.                                                                                                                 |
 
 Der ergänzende Statusabgleich vom 29.12.2026 hat das bestehende Archiv und
-alle 38 offenen alten Auftragsseiten erneut gelesen. Das Archiv enthält 280
-als lokal geprüft beziehungsweise abgenommen gekennzeichnete TQ-Aufträge.
-Weitere 13 bereits abgehakte Einträge stehen noch in der Warteschlange:
+alle 38 offenen alten Auftragsseiten erneut gelesen. Das Archiv enthielt dabei
+280 als lokal geprüft beziehungsweise abgenommen gekennzeichnete TQ-Aufträge.
+Die 13 zuvor noch in der Warteschlange abgehakten Einträge
 TQ-25-F91–F101 und TQ-27-F04/F05 sind über `94b12f6cbe` in der heutigen
-`main`-Historie enthalten. Frühere Sätze zu einer noch offenen lokalen Abnahme
-auf denselben Einträgen sind historische Rückgabeangaben. Eine neue vollständige
-Altlieferung ohne lokale Übernahme wurde beim Abgleich nicht gefunden.
+`main`-Historie enthalten und inzwischen ins bestehende Archiv übernommen.
+Damit sind alle 293 abgenommenen TQ-Aufträge dort zugeordnet. Ihre aktuellen
+Auftragsstatus wurden bestätigt; gültige Tests wurden dafür nicht wiederholt.
+Eine neue vollständige Altlieferung ohne lokale Übernahme wurde nicht gefunden.
 
 Die **fünf Teilpatches TQ-27-F34/F35/F37/F38/F43** sind inzwischen nach
 ausdrücklichem Nutzerauftrag lokal geprüft und mit

@@ -9927,7 +9927,9 @@
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
           "sourceSha256": "0f07d8bfadcdab39aa1af17d669cb2a3a7a574d376314bb02dd31cafc83aa7a0",
-          "lines": [1252, 1356, 1418, 1470, 1500, 1545, 1606, 1685, 1751, 1790, 1844]
+          "lines": [
+            1252, 1356, 1418, 1470, 1500, 1545, 1606, 1685, 1751, 1790, 1844
+          ]
         }
       ],
       "scopes": [
@@ -13535,7 +13537,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "9185750bc1eb2b1aed621dd25b846b9b0d1cb11a",
+    "observedMain": "356263cbcf009622b5b093d739e72a492dcf7b83",
     "activeNewPackets": 17,
     "ready": 13,
     "blocked": 4,
@@ -13561,7 +13563,10 @@
     "observedAt": "2026-12-30",
     "acceptedNewPackets": 152,
     "remainingFilesWithUnacceptedScope": 11,
-    "lastAcceptanceCommit": "390601c4c312a85e93ab4929dfae704476825b2d"
+    "lastAcceptanceCommit": "390601c4c312a85e93ab4929dfae704476825b2d",
+    "lastIntegrationCommit": "b19d0b68577eae74b8035d804e278d5558283784",
+    "acceptedOriginalTQPackets": 293,
+    "acceptedTestQualityPackets": 445
   },
   "meisterDRelease": {
     "date": "2026-12-30",
@@ -13600,11 +13605,31 @@
     {
       "commit": "988c9db953d7d4c4ee33f4d63d25da3154aaa416",
       "orders": [
-        { "code": "TQ-27-F34", "files": 3, "passed": 3 },
-        { "code": "TQ-27-F35", "files": 3, "passed": 3 },
-        { "code": "TQ-27-F37", "files": 10, "passed": 10 },
-        { "code": "TQ-27-F38", "files": 8, "passed": 19 },
-        { "code": "TQ-27-F43", "files": 2, "passed": 2 }
+        {
+          "code": "TQ-27-F34",
+          "files": 3,
+          "passed": 3
+        },
+        {
+          "code": "TQ-27-F35",
+          "files": 3,
+          "passed": 3
+        },
+        {
+          "code": "TQ-27-F37",
+          "files": 10,
+          "passed": 10
+        },
+        {
+          "code": "TQ-27-F38",
+          "files": 8,
+          "passed": 19
+        },
+        {
+          "code": "TQ-27-F43",
+          "files": 2,
+          "passed": 2
+        }
       ],
       "files": 26,
       "passed": 37,
@@ -13810,7 +13835,18 @@
       "strictTypecheckRoots": 24,
       "strictTypecheckDiagnostics": 0,
       "noNewTests": true,
-      "openOrders": ["BT-091", "BT-137", "BT-143", "BT-144"]
+      "openOrders": ["BT-091", "BT-137", "BT-143", "BT-144"],
+      "supplementaryReview": {
+        "reviewCommit": "8586158676b04e3f0f5c53b34fb011483c54911a",
+        "packets": 18,
+        "scopeFiles": 41,
+        "existingVariants": 353,
+        "directlyRecheckedVariants": 84,
+        "strictTypecheckRoots": 17,
+        "strictTypecheckDiagnostics": 0,
+        "evidence": "docs/Berichte/Better-Tests-Abgleich311/Teilpatch-Abnahme-20261230/Abnahme.json",
+        "additionalAcceptances": 0
+      }
     }
   ]
 }
