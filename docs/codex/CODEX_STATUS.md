@@ -135,8 +135,14 @@ matched 77 original paths. All 14 focused tests passed. Additional checks
 covered 420 live bindings, two independent game states and ten paired
 lookup cases. No new HIGH or MEDIUM finding was confirmed. The plan covers
 a redundant lookup, breaker strength and repeated virus rule searches.
-Local evaluation covers 1,294 of 1,637 paths. Next are the 62 test setup
-and fixture paths in RGE-20, followed by RGE-21, RGE-22 and the RGE-23 synthesis.
+The review was integrated in `9185750bc1`. The [RGE-20 review](../architecture/engine/proper-engine.md#auswertung-rge-20)
+matched all 62 original paths and found no new HIGH or MEDIUM issue.
+Vitest listed 604 test files. Eleven focused cases passed. The two
+historical JSON files were checked by Git object ID only. The plan groups
+nine repeated test helpers into three shared operations and identifies
+repeated action searches. Local evaluation covers 1,356 of 1,637 paths.
+Next are the 168 cross-card regression and set paths in RGE-21, followed by
+RGE-22 and the RGE-23 synthesis.
 
 ### Better Tests
 

@@ -33,7 +33,7 @@ ist mit `eeeca861e7` integriert. Die [beiden HIGH-Gruppen aus RGE-16](#auswertun
 sind mit `6f65f6102b` integriert. Die [Vorschauen aus RGE-17](#auswertung-rge-17)
 sind mit `47f00288af` integriert. Die [Kartenliste](#karten-und-funktionen-aus-rge-u02)
 ordnet die vier eingesparten Kopien ihren Aufrufern zu.
-Die lokale Auswertung bis RGE-19 umfasst **1.294 von 1.637** ursprünglichen
+Die lokale Auswertung bis RGE-20 umfasst **1.356 von 1.637** ursprünglichen
 Pfaden. Lieferung, lokale Korrektur und abschließende Abnahme werden
 getrennt geführt.
 
@@ -77,16 +77,21 @@ getrennt geführt.
   ist geliefert und [lokal ausgewertet](#auswertung-rge-19). Der
   [Optimierungsplan für die Laufzeit](#optimierungsplan-für-die-laufzeit)
   priorisiert die doppelte Kartenabfrage, die Brecherstärke und die
-  wiederholte Suche nach Virusregeln.
-- [RGE-20](https://chatgpt.com/space/page_096b4f3b1df88191b281d3a275e5aecd) bis
+  wiederholte Suche nach Virusregeln. Die Auswertung ist mit `9185750bc1`
+  auf lokalem `main` integriert.
+- [RGE-20](https://chatgpt.com/space/page_096b4f3b1df88191b281d3a275e5aecd)
+  ist geliefert und [lokal ausgewertet](#auswertung-rge-20). Der
+  [Optimierungsplan für Testhilfen](#optimierungsplan-für-testhilfen)
+  enthält drei Gruppen für gemeinsame Funktionen und eine wiederholte Suche.
+- [RGE-21](https://chatgpt.com/space/page_96f3823d917081918643742d383014b0) bis
   [RGE-22](https://chatgpt.com/space/page_6745b8f4d2388191b20a92ee0538c48e) sowie der
   [Gesamtabgleich RGE-23](https://chatgpt.com/space/page_d50ee2d5a9188191a214b6bb874e7bdc)
   sind geliefert. Dot meldet Einzelbelege für alle 1.637 historischen
   Pfade. Die lokale Auswertung dieser weiteren Rückgaben steht noch aus.
 - Die sechs [P2-Aufträge nach dem Piloten](#p2-aufträge-nach-dem-piloten)
   betreffen die Vorschau aus RGE-13, eine wiederholte Suche und die vier
-  umgesetzten Vorschläge zur Wiederverwendung. Als Nächstes die 62 Pfade
-  aus RGE-20 für Testaufbau, Hilfsdaten und Szenarien abgleichen.
+  umgesetzten Vorschläge zur Wiederverwendung. Als Nächstes die 168 Pfade
+  aus RGE-21 zu kartenübergreifenden Regressionen und Sets abgleichen.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -438,6 +443,92 @@ Geänderte Finanzierung, ein anderes Timing oder ein Zweig gleicher Version
 müssen getrennt bleiben. Die Neuprüfung externer Aktionen in `applyAction`
 bleibt in jedem Fall erhalten.
 
+## Auswertung RGE-20
+
+Alle 62 Einzelbelege aus den vier Abschnitten (11, 8, 19 und 24) stimmen
+in Reihenfolge und Git-Objektkennung mit dem Auftrag auf `cc7ddd1179`
+überein. Auf `9185750bc1` sind 60 unverändert. Neu im
+[Testhelfer](../../../packages/engine/src/test-fixtures/index-test-helpers.ts) ist die Vorbereitung
+zweckgebundener Korp-Credits. Eines der zwei historischen JSON-Objekte hat
+sich ebenfalls geändert. Der lokale Abgleich beider Originale beschränkte
+sich auf die Git-Objektkennungen. Es gab keinen Import und kein Nachspiel.
+Kein neuer HIGH- oder MEDIUM-Befund.
+
+**Testauswahl und Importe.** `corepack pnpm --filter @netgrid/engine exec vitest list --filesOnly`
+ermittelte genau die 604 aktuellen Testdateien. Gegenüber den 593
+Namenskandidaten auf der Ausgangsbasis kamen elf hinzu. Keine der drei
+`.test-support.ts`-Dateien erscheint als Test. Die [Vitest-Konfiguration](../../../packages/engine/vitest.config.ts)
+setzt nur das Zeitlimit von 15 Sekunden. Der [Strukturcheck](engine-source-structure-guard.md#zweck)
+hat einen anderen Umfang. Von 67 Hilfsmodulen unter `src` (59 aus dem
+Auftrag und acht später ergänzte) erfasst er 65. Vom regulären
+[Engine-Einstieg](../../../packages/engine/src/index.ts) war keines über die geprüften statischen
+Importpfade erreichbar. Alle 173 gefundenen Importe der drei expliziten
+[Test-Unterpfade](../../../packages/engine/package.json) verteilen sich auf
+166 Importe in Testdateien und sieben in KI-Testhilfen. Den Importabgleich bei
+Änderungen an den Exporten wiederholen. Die reine Dateiauswahl von Vitest
+würde einen falschen Import im Produktivcode nicht erkennen.
+
+**Aussagekraft.** Elf gezielte Fälle in acht Testdateien bestanden.
+Die [Testinventur TQ-26](https://chatgpt.com/space/page_509387d5794481919c5e627622f56561)
+und [Better Tests](../better-tests/better-tests.md) führen die allgemeine
+Testpflege. Für die Regelengine sind folgende Grenzen wichtig.
+
+- Bei [Marionette](../../../packages/engine/src/index-tests/mechanics/dreff-ice-return.test.ts)
+  legt der Helfer ein vorhandenes Guthaben fest. Er setzt auch den gesamten
+  Kontostand auf den Betrag der gewählten Quelle. Bei zwei Quellen muss
+  der Aufrufer die Summe ausdrücklich herstellen. Die Gegenprobe mit
+  [Government Contract](../../../packages/engine/src/game/payment/corp-general-credit-availability.test.ts)
+  aktiviert die Karte und prüft, dass nur ein zusätzlich verdienter Credit
+  das Entwickeln ermöglicht.
+- Die [Tagvermeidung](../../../packages/engine/src/test-fixtures/runner-tag-avoidance-fixture.ts) erzeugt
+  eine Quelle im Heap. [Emergency Mandate](../../../packages/engine/src/index-tests/mechanics/maintenance-window-emergency-mandate.test.ts)
+  prüft damit den tatsächlichen Tagempfang. Erst das [Ausspielen zweier Kopien](../../../packages/engine/src/index-tests/originalset/runner-events-hardware-programs-resources.test.ts)
+  von *Total Genetic Retrofit* belegt getrennte Quellen und Reihenfolge.
+- Beim [K-2 Socket Adapter](../../../packages/engine/src/test-fixtures/spare-part-memory-fixture.ts)
+  laufen Installation und Bindung über echte Aktionen. Danach werden
+  Programme und Speicherbelegung direkt gesetzt. Der [Test](../../../packages/engine/src/index-tests/mechanics/spare-part-memory.test.ts)
+  belegt Rückgabe, Speicherbereinigung und Replay ab diesem Aufbau.
+  Eine falsche Abbuchung beim Installieren der hinzugefügten Programme
+  könnte er nicht erkennen.
+- [Wrong Address](../../../packages/engine/src/test-fixtures/wrong-address-fixture.ts) begrenzt die Hand
+  auf Kopien desselben Ereignisses. Bei einer weiteren spielbaren Karte
+  die Quelle binden. Bei [All at Once](../../../packages/engine/src/test-fixtures/all-at-once-fixture.ts)
+  reicht das Run-Ende für die geprüfte Wartungsfolge. Wo ausdrücklich
+  der Rückzug entscheidend ist, die gewählte Aktion `jack_out` prüfen.
+
+### Optimierungsplan für Testhilfen
+
+Neun gleichartige Implementierungen lassen sich in drei Gruppen bündeln.
+Die Teststellungen bleiben unabhängig. Die Vorschläge betreffen nur Testcode.
+
+1. **Eine vorhandene Instanz installieren.** `installReserveSource`
+   ([Recovery Thread](../../../packages/engine/src/test-fixtures/program-reserve-fixture.ts)),
+   `installMarket` ([Ring Road Grey Market](../../../packages/engine/src/test-fixtures/reserve-trade-fixture.ts)),
+   `installWorkshop` ([Workshop Under Track Four](../../../packages/engine/src/test-fixtures/reserve-workshop-fixture.ts))
+   und `installMemoryAdapter` ([K-2 Socket Adapter](../../../packages/engine/src/test-fixtures/spare-part-memory-fixture.ts))
+   wählen dieselbe Installation über `payload.cardId`. Ein Helfer mit
+   Spielzustand und Instanz genügt. Host- und Zahlungsvarianten gesondert binden.
+2. **Eine Kopie vorbereiten und installieren.** Die drei lokalen
+   `install`-Funktionen für [All-Night Pharmacy](../../../packages/engine/src/test-fixtures/first-damage-reward-fixture.ts),
+   [Back Online](../../../packages/engine/src/test-fixtures/normal-maintenance-reward-fixture.ts) und
+   [Oskar Lehn, Parts Expert](../../../packages/engine/src/test-fixtures/runner-installation-reward-fixture.ts)
+   holen zuerst eine noch nicht installierte Kopie auf die Hand und wählen über
+   `action.source`. Neuer Zustand und gewählte Instanz müssen gemeinsam
+   zurückkommen. Mit zwei gleichen Kopien prüfen, dass beide getrennt bleiben.
+3. **Eine Handkarte direkt erzeugen.** [addIncomeFixtureGripCard](../../../packages/engine/src/test-fixtures/rip-runner-income.ts)
+   und [addAllAtOnceGripCard](../../../packages/engine/src/test-fixtures/all-at-once-fixture.ts) legen identische
+   verdeckte Instanzen an. Einen Helfer mit expliziter Instanzkennung
+   verwenden. Das Verschieben einer vorhandenen Karte bleibt getrennt.
+
+Zusätzlich sucht [breakCurrentSubroutine](../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures.ts)
+bei fehlender Brechaktion erneut nach einer Verstärkung und lässt die
+gewählte Aktion von `apply` nochmals suchen. Pro Schleifendurchlauf die
+Angebote einmal lesen und die gewählte Kennung an die bestehende
+Ausführung übergeben. Nach jeder Verstärkung die Angebote neu bestimmen.
+Die Prüfung in `applyAction` bleibt erhalten. Vor einem Umbau die Abrufe
+zählen und dieselbe Brecherinstanz, Subroutine, Zahlung und Folge prüfen.
+Ein Laufzeitgewinn wurde nicht gemessen.
+
 ## Auswertung RGE-19
 
 Die 77 Pfade der vier Abschnitte (16, 22, 14 und 25) stimmen in Reihenfolge
@@ -461,8 +552,8 @@ liest den Wert aus der angebotenen Option und prüft Bestand und Ziel.
 
 **Lokale Nachweise.** Elf Laufzeittests und drei Tests zu Cockroach,
 Incubator und Virusbereinigung bestanden. Das [Strukturskript](../../../scripts/check-engine-source-structure.mjs)
-bestand den Selbsttest und erfasste 1.052 Produktionsdateien ohne relativen
-Importzyklus. Seine Liste der 28 Portdateien stimmt mit den Portdateien des
+bestand den Selbsttest und erfasste 1.052 Dateien einschließlich [Testhilfen](#auswertung-rge-20)
+ohne relativen Importzyklus. Seine Liste der 28 Portdateien stimmt mit den Portdateien des
 Auftrags überein. Seit der Beauftragung änderte sich am Skript nur der Selbsttest.
 Zur Wiederholung die fünf Testdateien der RGE-19-Liste und im
 [Mechaniktest](../../../packages/engine/src/index-tests/releases/mechanic-package-smokes-v190-v191.test.ts)
@@ -1108,9 +1199,9 @@ nachgewiesen.
 Die Dateilisten aus RGE-01 bis RGE-22 enthalten alle **1.637 Pfade** des
 [Ausgangsstands cc7ddd1179](https://github.com/LevelX2/NETGRID/commit/cc7ddd1179dfc29a16dd80fe636469c03d26a5cb)
 genau einmal. Die ursprüngliche Bestandsaufnahme bezieht sich auf diese
-Version. Der Abgleich mit `04eae79b26` ergibt 1.424 unveränderte und 213
-geänderte Dateien in allen 22 Fachpaketen. Von den 77 ursprünglichen
-Pfaden in RGE-19 haben sich 13 geändert. Für den nächsten Abgleich
+Version. Der Abgleich mit `9185750bc1` ergibt 1.424 unveränderte und 213
+geänderte Dateien in allen 22 Fachpaketen. Von den 62 ursprünglichen
+Pfaden in RGE-20 haben sich zwei geändert. Für den nächsten Abgleich
 `git diff --name-status cc7ddd1179 HEAD -- packages/engine/src packages/engine/vitest.config.ts`
 verwenden und die Änderungen gegen die Dateiliste jedes Auftrags prüfen.
 

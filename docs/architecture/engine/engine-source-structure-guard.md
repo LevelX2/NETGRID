@@ -1,14 +1,24 @@
 # Engine Source Structure Guard
 
 Status: current  
-Stand: 2026-08-12
+Stand: 2026-12-30
 
 ## Zweck
 
 `corepack pnpm check:engine-source-structure` schützt die produktive Rules Engine gegen neue Importzyklen, untypisierte Runtime-Komposition, rückwärts gerichtete Schichtabhängigkeiten und die Wiedereinführung bereits entfernter Legacy-Strukturen.
 
-Der Guard analysiert TypeScript-Module unter `packages/engine/src` mit dem
-TypeScript-Parser. Testdateien mit der Endung `.test.ts` sind ausgenommen.
+Die [Dateiauswahl](../../../scripts/check-engine-source-structure.mjs) erfasst
+rekursiv `.ts` und `.tsx` unter `packages/engine/src`. Sie überspringt
+`.test.ts`, `.test.tsx`, `.test-support.ts` und `.test-support.tsx`.
+Andere Testhilfen etwa in `src/test-fixtures/` sind enthalten. Die
+ausgegebene Zahl `production` zählt alle so erfassten Dateien. Ob ein
+Modul vom öffentlichen Engine-Einstieg erreichbar ist, erfordert einen
+eigenen Abgleich der Importpfade.
+
+Mit `corepack pnpm --filter @netgrid/engine exec vitest list --filesOnly`
+lässt sich die [Vitest-Auswahl](../../../packages/engine/vitest.config.ts)
+ohne Ausführung der Tests prüfen. Die Regeln für direkte Paketimporte
+stehen im [Paketgrenzencheck](../../../scripts/check-package-boundaries.mjs).
 
 ## Aktuell geschützte Verträge
 
