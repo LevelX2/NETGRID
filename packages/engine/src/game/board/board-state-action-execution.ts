@@ -1,5 +1,8 @@
 import { spendCardCounter } from "../state/turn-flags-counters";
-import { retireScoredAgendaHostedOperations } from "../state/zone-mutation";
+import {
+  ensureSpecialZones,
+  retireScoredAgendaHostedOperations,
+} from "../state/zone-mutation";
 import { basicTagActionCosts } from "../turn/basic-tag-action-costs";
 import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
 import {
@@ -15,7 +18,6 @@ import type {
   ServerId,
   Side,
   SpecialZoneKind,
-  SpecialZoneState,
   SpecialZoneVisibility,
 } from "@netgrid/shared";
 import {
@@ -393,13 +395,6 @@ function placeCardInZone(
         "Nur Runner-Programme, Hardware und Resources koennen in die Rig zurueckkehren.",
       );
   }
-}
-
-function ensureSpecialZones(state: GameState): SpecialZoneState {
-  state.specialZones ??= { setAside: [], removedFromGame: [] };
-  state.specialZones.setAside ??= [];
-  state.specialZones.removedFromGame ??= [];
-  return state.specialZones;
 }
 
 function cardInstanceWithoutCounters(instance: CardInstance): CardInstance {

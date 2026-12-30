@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   applyAction,
   getLegalActions,
+  getPlayerView,
   replayEvents as engineReplayEvents,
 } from "../index";
 import { assertSafeEventPayloadForSurface } from "./view/surface-policy";
@@ -11,6 +12,56 @@ import { hashState } from "./hash";
 import { buildReplayEvents, replayGameEvents, type ReplayHost } from "./replay";
 
 describe("game replay facade", () => {
+  it.each([
+    ["keep", "keep"],
+    ["keep", "mulligan"],
+    ["mulligan", "keep"],
+    ["mulligan", "mulligan"],
+  ] as const)("replays both mulligan decisions (%s, %s)", (runner, corp) => {
+    const initial = createGame({ seed: "setup-choice-replay" });
+    let state = initial;
+    for (const side of ["runner", "corp"] as const) {
+      const other = side === "runner" ? "corp" : "runner";
+      const choiceId = `setup_mulligan_${side}_${state.stateVersion}`;
+      expect(state.pendingChoice).toMatchObject({
+        choiceId,
+        side,
+        stateVersion: state.stateVersion,
+        visibility: "hidden_info_barrier",
+      });
+      expect(getPlayerView(state, side).pendingChoice?.options.map((o) => o.id))
+        .toEqual(["keep", "mulligan"]);
+      expect(getPlayerView(state, other).pendingChoice).toBeUndefined();
+      expect(getLegalActions(state, other)).toHaveLength(0);
+      const [action] = getLegalActions(state, side);
+      expect(action?.type).toBe("resolve_choice");
+      const request = {
+        ...replayAction(state, side, action!.actionId),
+        selectedChoices: {
+          choiceId,
+          selectedOptionIds: [side === "runner" ? runner : corp],
+        },
+      };
+      const before = hashState(state);
+      const stale = applyAction(state, {
+        ...request,
+        clientKnownStateVersion: state.stateVersion - 1,
+      });
+      expect(stale.ok).toBe(false);
+      expect(hashState(state)).toBe(before);
+      const result = applyAction(state, request);
+      if (!result.ok) throw Error(result.error.message);
+      state = result.state;
+      expect(state.eventLog.at(-1)?.visibilityClass).toBe("hidden_info_barrier");
+    }
+    expect(state.setup?.resolved).toEqual({ runner, corp });
+    expect(state.timingPoint).toBe("corp_draw.mandatory_draw");
+    const replay = engineReplayEvents(initial, state.eventLog);
+    expect(replay.ok).toBe(true);
+    expect(replay.state.randomDrawRecords).toEqual(state.randomDrawRecords);
+    expect(hashState(replay.state)).toBe(hashState(state));
+  });
+
   it("replays the server random stream through deal and mulligan with identical hashes", () => {
     const config = {
       seed: "ab".repeat(32),

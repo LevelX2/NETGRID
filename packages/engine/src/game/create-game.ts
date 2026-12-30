@@ -14,7 +14,6 @@ import {
   type CardDefinitionId,
   type CardInstance,
   type CardInstanceId,
-  type ChoiceRequest,
   type CreateGameConfig,
   type GameState,
   type ModifierKind,
@@ -22,6 +21,7 @@ import {
 } from "@netgrid/shared";
 import { cardPoolVersionForDecks, metadataForDeck } from "../card-pool";
 import { hashStateSnapshot } from "../state-hash";
+import { setupMulliganChoice } from "./choices/setup-mulligan-choice";
 import { createCardInstanceNaming } from "./state/card-instance-id";
 
 const STANDARD_AGENDA_POINTS_TO_WIN = 7;
@@ -412,37 +412,6 @@ function recordIdentitySetupAbility(
   });
   if (!sideUsage.setupAbilities.includes(modifierId))
     sideUsage.setupAbilities.push(modifierId);
-}
-
-function setupMulliganChoice(
-  state: GameState,
-  side: Side,
-  stateVersion = state.stateVersion,
-): ChoiceRequest {
-  return {
-    choiceId: `setup_mulligan_${side}_${stateVersion}`,
-    side,
-    source: "setup.mulligan",
-    prompt: side === "runner" ? "Runner-Starthand" : "Korp-Starthand",
-    presentationKey: "setup_mulligan",
-    kind: "select_option",
-    options: [
-      {
-        id: "keep",
-        label: "Starthand behalten",
-        publicLabel: "Setup-Entscheidung",
-      },
-      {
-        id: "mulligan",
-        label: "Mulligan nehmen",
-        publicLabel: "Setup-Entscheidung",
-      },
-    ],
-    minSelections: 1,
-    maxSelections: 1,
-    stateVersion,
-    visibility: "hidden_info_barrier",
-  };
 }
 
 function addCredits(state: GameState, side: Side, amount: number): void {

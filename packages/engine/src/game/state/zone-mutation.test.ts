@@ -152,6 +152,37 @@ describe("zone-mutation", () => {
     expect(current.cardInstances[RUNNER_PROGRAM]?.counters).toBeUndefined();
   });
 
+  it.each(["missing", "setAside", "removedFromGame", "complete"] as const)(
+    "initializes only missing special-zone arrays, preserving references and order (%s)",
+    (kind) => {
+      const current = state();
+      const setAside = [RUNNER_PROGRAM, CORP_ASSET];
+      const removedFromGame = [CORP_ASSET, RUNNER_PROGRAM];
+      if (kind === "missing") delete current.specialZones;
+      else current.specialZones = {
+        ...(kind !== "removedFromGame" ? { setAside } : {}),
+        ...(kind !== "setAside" ? { removedFromGame } : {}),
+      } as NonNullable<GameState["specialZones"]>;
+      const previous = current.specialZones;
+      const result = ensureSpecialZones(current);
+      if (previous) expect(result).toBe(previous);
+      if (kind === "setAside" || kind === "complete") {
+        expect(result.setAside).toBe(setAside);
+        expect(result.setAside).toEqual([RUNNER_PROGRAM, CORP_ASSET]);
+      } else expect(result.setAside).toEqual([]);
+      if (kind === "removedFromGame" || kind === "complete") {
+        expect(result.removedFromGame).toBe(removedFromGame);
+        expect(result.removedFromGame).toEqual([CORP_ASSET, RUNNER_PROGRAM]);
+      } else expect(result.removedFromGame).toEqual([]);
+      const firstSetAside = result.setAside;
+      const firstRemoved = result.removedFromGame;
+      expect(ensureSpecialZones(current)).toBe(result);
+      expect(result.setAside).toBe(firstSetAside);
+      expect(result.removedFromGame).toBe(firstRemoved);
+      expect(result.setAside).not.toBe(result.removedFromGame);
+    },
+  );
+
   it("ensures special zones and uninstalls corp cards to HQ", () => {
     const current = state();
     delete current.specialZones;
