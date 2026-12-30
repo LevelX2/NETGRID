@@ -316,7 +316,7 @@ for (const [mode, width] of [
     await page.setViewportSize({ width, height: 800 });
     await showChoice(page, mode);
     const source = page.getByTestId("choice-source-card");
-    const link = source.getByRole("button", { name: "Spundwand", exact: true });
+    const link = source.getByRole("button").filter({ hasText: /^Spundwand$/ });
     const prompt = page.locator(".genericChoicePrompt");
     await expect(source).not.toContainText("Ausgelöst durch");
     await expect(prompt).toContainText("+4 Stärke");
@@ -404,7 +404,8 @@ for (const failed of [false, true]) {
     page,
   }) => {
     await showChoice(page, "enhanced", false, failed);
-    const link = page.getByRole("button", { name: "Spundwand", exact: true });
+    const link = page.getByTestId("choice-source-card")
+      .getByRole("button").filter({ hasText: /^Spundwand$/ });
     await link.hover();
     await expect(page.getByRole("tooltip")).toBeVisible();
     await expect(page.locator("body")).toHaveAttribute(
@@ -439,10 +440,8 @@ for (const profile of [
       view: fixture.corp,
       card: traceCard,
     });
-    const source = page.getByRole("button", {
-      name: "Menschenjagd",
-      exact: true,
-    });
+    const source = page.getByTestId("choice-source-card")
+      .getByRole("button").filter({ hasText: /^Menschenjagd$/ });
     await expect(source).toBeVisible();
     const context = page.getByTestId("trace-choice-context");
     await expect(context).toContainText(
@@ -504,7 +503,8 @@ for (const profile of [
       card: traceCard,
     });
     await expect(
-      page.getByRole("button", { name: "Menschenjagd", exact: true }),
+      page.getByTestId("choice-source-card")
+        .getByRole("button").filter({ hasText: /^Menschenjagd$/ }),
     ).toBeVisible();
     await expect(page.getByTestId("trace-corp-strength")).toHaveCount(
       profile === "modern_open" ? 1 : 0,
