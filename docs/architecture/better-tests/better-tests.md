@@ -272,7 +272,7 @@ Die bestehenden TQ-Pakete verteilen sich wie folgt:
 
 | Gruppe                                                                                               | Stand und erforderlicher nächster Schritt                                                                                                                                                                                                  |
 | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [F44 · Windows-Gast](https://chatgpt.com/space/page_35d9effa29b8819197531c6a7b87207c) | Lokal in Nacharbeit: beide Artefakte sind gebunden; die echte Gastmatrix findet im Ausgangsstand einen Storage-CLI ohne eingebundene Leistungsmetadaten (performance_build_missing). Ursachenfix und passende neue Artefakte erforderlich. Der gesperrte Alt-Rollback-Harness ersetzt keinen echten Launcher-/GitHub-Kandidaten. |
+| [F44 · Windows-Gast](https://chatgpt.com/space/page_35d9effa29b8819197531c6a7b87207c) | Ursachenfix und MSI-Logbindung in main `00f9d9c3f8`. Die neue saubere Gastmatrix mit 1.0.14117/14118 besteht alle 16 Prüfbereiche; 13 gesicherte MSI-Logs sind hashgeprüft. Sprache, Standardbenutzer und LAN noch in lokaler Prüfung. Zwei echte Updater-Rollbacknachweise benötigen den passenden veröffentlichten GitHub-Kandidaten und den Launcher-Handoff. F44 bleibt offen. |
 | [F45 · Windows-Start und Update](https://chatgpt.com/space/page_4c69dc38e66481919722bd8eecec463e) | Abgenommen in main: vier Originalsmokes grün; Launcher-Handoff und Integrität geprüft, Rollback ausdrücklich nur als Vertrag. Code `38d7c65c5a`. |
 | [F34 · Linux-Pakete](https://chatgpt.com/space/page_3e9c3613a11081919cf7ccd70919f8e3)                | Abgenommen und archiviert: neun Etappen; bestehende DEB-/nginx- und Linux-Release-Nachweise plus lokale Browser-/Setup-Prüfungen gebunden. Historische Linux-Artefakte sind keine neue aktuelle Releaseabnahme.                            |
 | [F35 · Messwerte und Sicherung](https://chatgpt.com/space/page_f5e1e9467e948191a2910e4dfe49c9b1)     | Abgenommen und archiviert: 21/21 einschließlich der drei zuvor fehlenden Originalbindungen; keine neuen Partien.                                                                                                                           |
@@ -442,6 +442,22 @@ Auftragsseite und bestehendes Dot-Archiv führen die gebundenen Einzelabnahmen.
 F45 ist mit vier grünen Originalsmokes in `38d7c65c5a` übernommen. Releaseoutput und native Komponenten stammen aus dem sauberen Stand `d11a53be2e` (1.0.14100). First-Run erhält bestehende synthetische Credentials, der Launcher prüft Recovery und freien Stopp; der Produktsmoke bestätigt 2.930 Bildantworten und 66 Vorschauen. Der Update-Smoke weist falsche Integritätsangaben ab und verlangt den gebundenen Parent-/Proceed-Vertrag. Seine Ausgabe `rollback=contract-only` verhindert eine Verwechslung mit einem ausgeführten Rollback. Nachweise: `docs/Berichte/Better-Tests-Abgleich311/Restarbeiten-3012/F45-Abnahme.json`. Gesamtstand nach F45 und anschließend F42: **485 abgenommen, 15 offen**.
 
 Die frühere FR-Layoutdiagnose von F42 betraf einen zusätzlich aufgerufenen Renderpfad mit anderer Typografie. Die unveränderten Originaltexte von MW-C29/C32 bestehen im zuständigen FR-Rohlingpfad mit Barlow Condensed bei 32/32,5 Pixeln (Minimum 28). Die Textentwürfe und ihre inzwischen gelieferte Dot-Nacharbeit werden deshalb nicht benötigt; Originaltexte und veröffentlichte FR-Bilder bleiben erhalten. Die verbleibende Operationsregression verwendet den unveränderten nativen Produktions-CLI gezielt für ihre zugesagten DE/EN-Fassungen und prüft gebundene Originalbytes. Eine echte Regeltextabweichung wird rot; nach bytegleichem Rückbau ist derselbe Fall grün. Der deutsche MW-R22-Kostenfix erzeugt weiterhin exakt das bereits geprüfte Bild. Sein v11-basierter Release wurde nach konkreter Freigabe gesichert, veröffentlicht, attestiert und nach main übernommen.
+
+F44 deckte einen echten Buildfehler auf: `storage-admin.mjs` fehlte die im
+Server bereits vorhandene Bindung von `__NETGRID_DECK_RELEASE__`. Die echte
+Sicherung scheiterte deshalb mit `performance_build_missing`. Die Bindung am
+CLI-Baueinstieg ist korrigiert, der Sicherungstest bleibt erhalten. Der alte
+Release-CLI scheitert in der gezielten Gegenprobe, die korrigierten tatsächlichen
+Release-CLIs sichern erfolgreich. Beide neuen Artefaktsätze sind mit dem
+unveränderten Builder einschließlich freigegebener, serialisierter Typprüfung
+gebaut; der zweite echte Quellstand ergänzt den dauerhaften Runbook-Vertrag.
+Die Gastmatrix unter `output/windows-sandbox-e2e/f74d65b5cef24667b7d4a5bc0c1a70b0`
+bestätigt alle 16 vorhandenen Prüfbereiche und den Rückbau auf sauberem Windows
+11 ohne Entwicklungswerkzeuge. 13 in den gemeinsamen Ergebnisordner gesicherte
+MSI-Logs sind anhand ihrer Bytezahlen und SHA-256 nachgeprüft. Die unveränderten
+grünen Teilbereiche werden nicht für die noch fehlenden Updater-Rollbacks
+umgedeutet. Integration des Ursachenfixes und der Nachweissicherung:
+`00f9d9c3f8ab44909eeea9dec4144980573cf147`.
 
 ### Seit dem Ausgangsstand hinzugekommene Tests
 
