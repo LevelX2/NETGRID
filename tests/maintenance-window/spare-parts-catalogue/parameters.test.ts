@@ -141,8 +141,23 @@ it.each(
           expect(searched.runner.clicks).toBe(
             initial.runner.clicks - (path === "on_play" ? 1 : 0),
           );
-          if (path === "activated")
+          if (path === "activated") {
             expect(searched.runner.heap).toContain("prep");
+            if (revealToCorp && installFoundCard) {
+              const opened = getPlayerView(searched, "corp").publicEvents.at(
+                -1,
+              )!.publicPayload;
+              expect(opened.revealedSearchActivationPaidCredits).toBe(0);
+              expect(opened.publicRevealDefinitionId).toBeUndefined();
+              expect(opened.chronicleParts).toMatchObject([
+                {
+                  sourceDefinitionId: sourceId,
+                  status: "open",
+                  receipt: { phase: "opened" },
+                },
+              ]);
+            }
+          }
           expect(searched.pendingChoice?.minSelections).toBe(optional ? 0 : 1);
           let state = choose(searched, ["card_found"]);
           expect(state.runner.grip).toContain("found");

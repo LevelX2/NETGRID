@@ -3,6 +3,7 @@ import {
   projectChronicleSequences,
   publicEventIdentity,
   readPublicChroniclePart,
+  readRevealedSearchInstallReceipt,
   type PublicChroniclePart,
   type PublicGameEvent,
 } from "./index";
@@ -140,6 +141,25 @@ describe("chronicle projection of accepted public event windows (synthetic)", ()
     // Controlled synthetic missing event, not an actual game history/undo.
     const later = searchEvent(42,40,1,"searched",[1241]);
     expect(projectChronicleSequences([one,later]).sequences.every(s=>s.condition!=="continuous")).toBe(true);
+  });
+
+  it("supports a controlled private count-only multi-result parameter without card identities (synthetic)", () => {
+    const opening = searchEvent(44,44,0,"opened");
+    opening.publicPayload.chronicleParts![0]!.receipt = {
+      kind:"revealedSearchInstall",phase:"opened",searchOnly:true,searchVisibility:"private",
+    };
+    const terminal = searchEvent(45,44,1,"searched",[]);
+    const close = terminal.publicPayload.chronicleParts![0]!;
+    close.receipt = {kind:"revealedSearchInstall",phase:"searched",searchVisibility:"private",foundCount:2};
+    terminal.publicPayload.selectedCount = 2;
+    terminal.publicPayload.movedCardCount = 2;
+    const plan=projectChronicleSequences([opening,terminal]);
+    expect(plan.diagnostics).toEqual([]);
+    expect(plan.sequences[0]?.condition).toBe("continuous");
+    expect(readRevealedSearchInstallReceipt(terminal,close)).toMatchObject({
+      phase:"searched",searchVisibility:"private",foundCount:2,foundDefinitionIds:[],
+    });
+    expect(close.receipt).not.toHaveProperty("foundDefinitionIds");
   });
 
   it("keeps effect ids across visibility gaps, two starts and a replacement on a later revision", () => {

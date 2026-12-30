@@ -13,40 +13,50 @@ export function revealedSearchInstallEffect(definitionId: CardDefinitionId, filt
     e.kind === "search_stack_to_grip" && (filter === undefined || e.filter === filter) && e.revealToCorp && e.shuffleAfterwards && e.installFoundCard === true);
 }
 
-/** Same public search owner, without a grant to install a found card. */
-export function revealedSearchOnlyEffect(definitionId: CardDefinitionId, filter?: CardToGripSearchFilter | CardSearchPresentation["selectableFilter"]) {
+/** Same search owner, without a grant to install a found card. */
+function searchOnlyEffect(definitionId: CardDefinitionId, filter: CardToGripSearchFilter | CardSearchPresentation["selectableFilter"] | undefined, revealToCorp: boolean) {
   return cardImplementationForDefinitionId(definitionId)?.abilities?.flatMap(a => a.effects ?? []).find(e =>
-    e.kind === "search_stack_to_grip" && (filter === undefined || e.filter === filter) && e.revealToCorp && e.shuffleAfterwards && e.installFoundCard !== true);
+    e.kind === "search_stack_to_grip" && (filter === undefined || e.filter === filter) && e.revealToCorp === revealToCorp && e.shuffleAfterwards && e.installFoundCard !== true);
+}
+export function revealedSearchOnlyEffect(definitionId: CardDefinitionId, filter?: CardToGripSearchFilter | CardSearchPresentation["selectableFilter"]) {
+  return searchOnlyEffect(definitionId, filter, true);
 }
 
 type SearchOrigin = NonNullable<ChoiceRequest["revealedSearchOrigin"]>;
 type SearchProfile = Pick<SearchOrigin, "installFoundCard" | "filter" | "optional" | "selectionCount" | "distinctTitleLimit">;
 type SearchInput = SearchProfile & { revealToCorp: boolean; shuffleAfterwards: boolean };
 
-function samePublicSearchProfile(effect: SearchInput, profile: SearchProfile): boolean {
-  return effect.revealToCorp && effect.shuffleAfterwards && effect.installFoundCard === profile.installFoundCard &&
+function sameSearchProfile(effect: SearchInput, profile: SearchProfile, revealToCorp: boolean): boolean {
+  return effect.revealToCorp === revealToCorp && effect.shuffleAfterwards && effect.installFoundCard === profile.installFoundCard &&
     effect.filter === profile.filter && effect.optional === profile.optional &&
     effect.selectionCount === profile.selectionCount && effect.distinctTitleLimit === profile.distinctTitleLimit;
 }
 
 /** Classify the actual choice profile, not an unrelated capability of the card. */
-export function revealedSearchOnlyChoiceProfile(choice: ChoiceRequest): boolean {
+export function searchOnlyChoiceProfile(choice: ChoiceRequest): "public" | "private" | undefined {
   const bound = readChoiceBindings(choice.source, "p3_37.search_stack_to_grip");
-  return !!bound && bound.sourceDefinitionId !== undefined && bound.filter !== undefined &&
-    bound.reveal === "reveal" && bound.shuffle === "shuffle" &&
-    choice.cardSearchPresentation?.installFoundCard !== true &&
-    !!revealedSearchOnlyEffect(bound.sourceDefinitionId, bound.filter);
+  if (!bound || bound.sourceDefinitionId === undefined || bound.filter === undefined ||
+      bound.shuffle !== "shuffle" || choice.cardSearchPresentation?.installFoundCard === true ||
+      (bound.reveal !== "reveal" && bound.reveal !== "private") ||
+      !searchOnlyEffect(bound.sourceDefinitionId, bound.filter, bound.reveal === "reveal")) return;
+  return bound.reveal === "reveal" ? "public" : "private";
+}
+
+/** Retain the existing public-only reader for callers requiring that scope. */
+export function revealedSearchOnlyChoiceProfile(choice: ChoiceRequest): boolean {
+  return searchOnlyChoiceProfile(choice) === "public";
 }
 
 export function bindRevealedSearchOrigin(definition: CardDefinition, action: LegalAction, input: SearchInput, openedAtStateVersion: number, maxSelections: number): SearchOrigin {
   const binding = action.type === "play_event" ? onPlayAbilityBindingForDefinition(definition) :
     action.type === "activated_card_ability" ? activatedAbilityBindingForLegalAction(definition, action) : undefined;
   if (!binding || (action.type !== "play_event" && action.type !== "activated_card_ability") ||
-      action.side !== "runner" || !input.revealToCorp || !input.shuffleAfterwards ||
-      !binding.ability.effects.some(effect => effect.kind === "search_stack_to_grip" && samePublicSearchProfile(effect, input)))
+      action.side !== "runner" || !input.shuffleAfterwards || (input.installFoundCard && !input.revealToCorp) ||
+      !binding.ability.effects.some(effect => effect.kind === "search_stack_to_grip" && sameSearchProfile(effect, input, input.revealToCorp)))
     throw Error(input.installFoundCard ? "revealed_search_install_origin_invalid" : "revealed_search_only_origin_invalid");
   return { sourceCardInstanceId: action.source, sourceDefinitionId: definition.id, sourceActionType: action.type,
     sourceAbilityId: binding.sourceAbilityId, filter: input.filter, openedAtStateVersion, maxSelections,
+    ...(!input.revealToCorp ? { searchVisibility: "private" as const } : {}),
     ...(input.installFoundCard ? { installFoundCard: true } : {}),
     ...(input.optional ? { optional: true } : {}),
     ...(input.selectionCount !== undefined ? { selectionCount: input.selectionCount } : {}),
@@ -56,7 +66,7 @@ export function bindRevealedSearchOrigin(definition: CardDefinition, action: Leg
 export function revealedSearchOriginMatches(state: Pick<GameState, "runner" | "cardInstances" | "specialZones" | "stateVersion">, choice: ChoiceRequest, definition: CardDefinition): boolean {
   const origin = choice.revealedSearchOrigin;
   const bound = readChoiceBindings(choice.source, "p3_37.search_stack_to_grip");
-  if (!origin || !bound || bound.reveal !== "reveal" || bound.shuffle !== "shuffle" ||
+  if (!origin || !bound || bound.reveal !== (origin.searchVisibility === "private" ? "private" : "reveal") || bound.shuffle !== "shuffle" ||
       choice.cardSearchPresentation?.installFoundCard !== origin.installFoundCard ||
       bound.sourceCardId !== origin.sourceCardInstanceId || bound.sourceDefinitionId !== origin.sourceDefinitionId ||
       bound.filter !== origin.filter || bound.stateVersion !== origin.openedAtStateVersion ||
@@ -74,7 +84,7 @@ export function revealedSearchOriginMatches(state: Pick<GameState, "runner" | "c
   const binding = origin.sourceActionType === "play_event" ? onPlayAbilityBindingForDefinition(definition) :
     origin.sourceActionType === "activated_card_ability" ? activatedAbilityBindingsForDefinition(definition).find(b => b.sourceAbilityId === origin.sourceAbilityId) : undefined;
   if (!binding || binding.sourceAbilityId !== origin.sourceAbilityId ||
-      !binding.ability.effects.some(effect => effect.kind === "search_stack_to_grip" && samePublicSearchProfile(effect, origin))) return false;
+      !binding.ability.effects.some(effect => effect.kind === "search_stack_to_grip" && sameSearchProfile(effect, origin, origin.searchVisibility !== "private"))) return false;
   if (origin.sourceActionType === "play_event") return isPlayedRunnerPrepSource(state, source.instanceId);
   return binding.ability.kind === "activated" && (binding.ability.costs.some(cost => cost.kind === "trash_source")
     ? state.runner.heap.includes(source.instanceId)

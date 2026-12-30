@@ -20,6 +20,7 @@ import * as works from "../../../tests/maintenance-window/prototype-works/fixtur
 import * as reserve from "../../../tests/chrysalid-matrix/lady-butterfield/fixture";
 import * as toll from "../../../tests/maintenance-window/identification-please/fixture";
 import * as tab from "../../../tests/maintenance-window/an-open-tab/fixture";
+import { chronicleSequencePresentation } from "../features/chronicle/model/sequence-presentation";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { chronicleEventProjectionPlan } from "./chronicle";
 import de from "../messages/de.json";
@@ -85,13 +86,24 @@ function singleResult(
     const action = chronicleEventProjectionPlan([events[0]!])
       .actionUseByEventId[events[0]!.eventId];
     const final = chronicleEventProjectionPlan(events);
-    expect(final.actionUseByEventId[events.at(-1)!.eventId]).toEqual(action);
+    const search = events[0]!.publicPayload.revealedSearchInstall === true;
+    if (search) {
+      const plan = chronicleSequencePresentation(events, languages[0]!.cards, "de");
+      expect(plan.diagnostics).toEqual([]);
+      const lists = [...plan.resultLists.listsByAnchor.values()].flat()
+        .filter(list => list.startId === 7);
+      expect(lists).toHaveLength(1);
+      expect(lists[0]!.steps.map(step => step.event.eventId)).toEqual(events.map(event => event.eventId));
+      expect(lists[0]!.anchor.eventId).toBe(events[0]!.eventId);
+    } else {
+      expect(final.actionUseByEventId[events.at(-1)!.eventId]).toEqual(action);
+    }
     for (const lang of languages)
       for (const mode of ["simple", "full"] as const) {
         const { html, titles: entries } = panel(events, side, lang, mode);
         // A withdrawal opens at the next turn's start. Preserve the previous turn's end.
         const crossesTurn = events[0]!.type === "end_turn";
-        expect(entries).toHaveLength(crossesTurn ? 2 : 1);
+        expect(entries, accessibleCreditText(html)).toHaveLength(crossesTurn ? 2 : 1);
         const titles = entries.filter((title) => title.includes(lang.cards[source]!.title));
         expect(titles).toHaveLength(1);
         expect(titles[0]!.split(lang.cards[source]!.title)).toHaveLength(2);
@@ -100,9 +112,14 @@ function singleResult(
         );
         if (action)
           expect(html.match(/class="turnActionBadge /g)).toHaveLength(1);
-        check(titles[0]!, lang);
+        check(search ? accessibleCreditText(html) : titles[0]!, lang);
         const tail = panel(events, side, lang, mode, true);
-        if (source === toll.IDENTIFICATION) {
+        if (search) {
+          expect(tail.titles).toHaveLength(1);
+          expect(tail.titles[0]).toContain(lang.cards[source]!.title);
+          if (length === 2) expect(accessibleCreditText(tail.html)).toContain(lang.messages.Chronicle.details.searchShuffled);
+          expect(accessibleCreditText(html).split(lang.messages.Chronicle.details.searchShuffled)).toHaveLength(2);
+        } else if (source === toll.IDENTIFICATION) {
           // The run header supplies the fort only in the grouped view.
           const card = lang.cards[source]!.title;
           const { server, details } = lang.messages.Chronicle;

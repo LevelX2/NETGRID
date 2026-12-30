@@ -3232,7 +3232,7 @@ describe.each(Object.keys(locales) as Locale[])(
     it("preserves economy, MU, trace locks and installed-target details", () => {
       const cases: Array<[number, string[]]> = [
         [133, ["Simple Decoder", "4/4", "1"]],
-        [197, ["Coyote", "HQ", "2"]],
+        [197, ["Coyote", locales[locale].Chronicle.server.hq, "2"]],
         [215, ["0", "3", "6"]],
         [360, ["2", "1", testCardTitle(537, locale)]],
         [381, ["Garbage", "Highlighter", "2", "1"]],
