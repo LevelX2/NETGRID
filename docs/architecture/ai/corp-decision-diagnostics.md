@@ -2100,6 +2100,16 @@ an, wenn beide Wege die spätere Abwehr bezahlen können. Die Zahlen
 verändern den linearen Wert nicht. Die Nachrechnung prüft Auswahl und
 Abstände gegen die ursprüngliche Spitzengruppe.
 
+#### Gemeinsames Geld für die Abwehr
+
+Bei nicht gemeinsam finanzierbaren Schichten weist `defenseBudget`
+am bewerteten Brett oder in `closingRez` die verfügbaren und die
+ursprünglich benötigten Credits aus. `eligible` nennt die zugelassenen
+Quellen. Der erste Eintrag unter `alternatives` führt. `paid` enthält
+die tatsächlich berechneten Kosten je Quelle. Die Werte der Alternativen
+dienen der Auswahl innerhalb dieses Fensters. Sie werden nicht auf
+den Preis des Zuges addiert. [Verfahren und Grenzen](corp-plan-contracts.md#bezahlbare-schutzvarianten).
+
 #### Schätzung für den Nachzug und den Handplatz
 
 `projectionLimit` begrenzt die Summe der Besuche in `searchCoverage`.
@@ -2111,6 +2121,13 @@ den gemessenen Anfang, `slot` dessen Platz in der erweiterten Endauswahl.
 `best` nennt die beste Schätzung. Ohne geeigneten Geldweg fehlt dieser
 Wert. `actionReviews.conditionalValue` ist ein Erwartungswert. Erst
 `reason: conditional_draw` und die konkrete Auswahl belegen den Wechsel.
+
+Bei einer Agenda auf der Hand nennt `terms.held` die gehaltenen Punkte
+und die bereits eingerechnete Exposition. `iceChance` gilt für jedes ICE,
+`stopChance` nur für die im Szenario bezahlbaren Stopps. `installChance`
+erfasst den Teil, der ohne konkurrierende Einnahme einen Abwurf spart.
+Bei `change` kann die Referenz ein geschätzter Nachzug sein. Dann müssen
+die gemessene Spitze und sämtliche Schätzungen den Wechsel belegen.
 
 `handTempo` nennt Handgröße, Pflichtzug, weitere Kartenaktionen, Restbestand
 und die Finanzierungslücken vor und nach Abwehr. Der Beitrag steht genau

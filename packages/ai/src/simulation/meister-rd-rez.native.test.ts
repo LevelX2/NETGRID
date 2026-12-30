@@ -120,6 +120,20 @@ it.each([3, 4])(
         expect(summary.legal.find((a) => a.id === summary.choice)?.source).toBe(
           source,
         );
+        if (source === income && runner === 3) {
+          const choice = summary.probe.search!.strategicChoice!;
+          const { rows } = validateCompetitionPriceReceipt(choice);
+          const funded = choice.options[choice.selected]!.outlook!;
+          expect(funded.steps.map((s) => s.type)).toEqual([
+            "play_operation", "install_card", "install_card",
+          ]);
+          expect(funded.after).toMatchObject({
+            cash: 14, free: 3, defenseBudget: { required: 16 },
+            attack: { rd: 0, rez: 11, terminal: false },
+          });
+          expect(rows!.find((r) => r.index === choice.selected)!.attack)
+            .toMatchObject({ rd: 0, terminal: false });
+        }
         board = state;
       }
       const last = diagnose(board, "Maestro", corp, true, true);

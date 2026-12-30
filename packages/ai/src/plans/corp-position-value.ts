@@ -52,23 +52,26 @@ export function positionBoard(
   goalPressure = false,
   observe?: (window: AgendaWindowObservation) => void,
   measureDevelopment = false,
+  compareDefense?: import("../simulation/corp-funded-window").DefenseComparison,
 ) {
   const next = window.complete ? window.projectedView : undefined;
-  const risk = next
-    ? assessCorpAgendaWindowRisk({
-        ...input,
-        playerView: { ...next, legalActions: [], publicEvents: [] },
-        legalActions: [],
-      })
-    : undefined;
+  const choice =
+    next && compareDefense ? compareDefense(input, window) : undefined;
+  const risk =
+    choice?.risk ??
+    (next
+      ? assessCorpAgendaWindowRisk({
+          ...input,
+          playerView: { ...next, legalActions: [], publicEvents: [] },
+          legalActions: [],
+        })
+      : undefined);
   const attack = risk ? threats(risk) : null;
   if (observe && next && risk)
     observe(observeAgendaWindow(input.playerView, next, risk));
   const own = v.own;
   const cash = corpGeneralCredits(own);
-  const spendable = next
-    ? corpGeneralCredits(next.own)
-    : cash;
+  const spendable = next ? corpGeneralCredits(next.own) : cash;
   const free = spendable - (attack?.rez ?? 0);
   const budget = own.corpFutureFlexibleClicks;
   const projects:
@@ -154,6 +157,7 @@ export function positionBoard(
     pressureHQ: own.gripOrHq.filter((c) => c.type === "agenda").length,
     overload: Math.max(0, own.gripOrHq.length - own.maxHandSize),
     attack,
+    ...(choice?.comparison ? { defenseBudget: choice.comparison } : {}),
     window: attack
       ? "measured"
       : window.complete === false

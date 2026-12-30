@@ -236,7 +236,7 @@ export function priceScheduledScore(
   };
 }
 
-function bestScore(
+export function bestScore(
   plans: ScoreSchedule[],
   needed: number,
   terminal: boolean,

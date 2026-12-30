@@ -1,4 +1,5 @@
 import {
+  beatsHeldDraw,
   handTempoValue,
   priceHandDraw,
   preferredHandDraw,
@@ -272,7 +273,13 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
     (rows &&
       (rows.length < 2 ||
         rows.length !== slots.length ||
-        slots.includes(c.reference) === (reason === "conditional_reference") ||
+        slots.includes(c.reference) ===
+          (reason === "conditional_reference" ||
+            (reason === "change" &&
+              !c.block &&
+              independent &&
+              "drawReview" in receipt &&
+              beatsHeldDraw(receipt.drawReview, c.reference, leaders, rows))) ||
         rows.some((row, j) => {
           const sum = Object.values(row.components).reduce((a, b) => a + b, 0);
           return (

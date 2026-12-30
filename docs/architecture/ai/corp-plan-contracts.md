@@ -1122,6 +1122,33 @@ den möglichen Zeitgewinn und knappen ICE-Nachschub. Schon vorhandener
 ausreichender Schutz, ein belegtes Fort oder ein bereits bewerteter
 Agendaweg erhalten keinen zweiten Nutzungswert.
 
+#### Bezahlbare Schutzvarianten
+
+Wenn nur die gemeinsame Rechnung scheitert, verwendet H in der freien
+Zugplanung und für den freiwilligen Rez am Zugende denselben
+[Vergleich](../../../packages/ai/src/simulation/corp-funded-window.ts).
+Defense berechnet bis zu sieben inaktive ICE in allen erlaubten Teilmengen
+neu. Die Erlaubnis gibt keinen Rez vor. Die tatsächliche Rechnung,
+Zugriffsexposition, möglicher Spielverlust, Restgeld und das beste finanzierte
+Wertungsfenster gehören jeweils zusammen. Gleich bezahlte Kombinationen
+mit identischen Risikodaten zählen einmal. Die Suche übernimmt genau
+eine Variante je Stellung. Der spätere Vergleich des Wertungstermins bindet
+dieselben zulässigen Quellen. Nach einer Aktion mit zusätzlichen Klicks
+zählt der abgeschlossene Verlauf. Unterschiedliche Schutzbudgets gehen
+auch am letzten Klick in den gemeinsamen Vergleich der Zugenden ein.
+
+Bleiben nach einer Einnahme mindestens zwei Klicks, sind zwei ICE
+bekannt und droht bei offenem F&E ein Verlust, darf die Suche die
+Verteidigung zu bisher nicht angebotenen Schichten vor F&E neu befragen.
+Jeder Schritt braucht die Freigabe am projizierten Brett. Bereits
+angebotene Einbauten behalten ihre Reihenfolge und der Vergleich bleibt
+an das gemeinsame Suchbudget gebunden.
+
+Andere offene Risiken, ungeklärte Sonderzahlungen und mehr als sieben
+Quellen bleiben bei fehlender Gesamtdeckung offen. Eine Auswahl setzt
+keine Sperre für den tatsächlichen Run. H muss dann neu entscheiden.
+Oldboys Planauswahl und die Engine-Freigaben bleiben unverändert.
+
 #### Handplatz und frühes Ziehen
 
 Bei mindestens drei Klicks, voller oder übervoller Hand ohne Agenda,
@@ -1133,7 +1160,7 @@ Gruppe in das Restbudget passt. Jeder Schritt verbraucht eine Projektion.
 Ein anderer Anbieter desselben Befehls erzeugt keinen weiteren Anfang.
 
 Der [Handvergleich](../../../packages/ai/src/simulation/corp-hand-outlook.ts)
-verwendet im freien Vergleich ohne gehaltene Agenda den
+verwendet im freien Vergleich den
 [abgeglichenen Restbestand](../../../packages/ai/src/corp/hand-management/stock-draw-terms.ts)
 ohne Kartenreihenfolge. Der spezielle Vergleich der Ziehreihenfolge bei
 einem ICE bleibt vorrangig. Für eine bedingte Alternative ersetzt ein
@@ -1151,6 +1178,22 @@ ICE kann den Zugriff auf null senken. Ein bedingter Wechsel verlangt
 einen eindeutigen Vorsprung vor allen gemessenen Enden, einen positiven
 Nutzungseffekt, keinen nötigen Abwurf und keine mögliche Gewinnsumme im
 gezogenen Paket. Nach dem Aufdecken wird neu entschieden.
+
+Bei bereits gehaltener Agenda gelten engere Nachweise für den Vergleich.
+Er verlangt gedecktes F&E und einen belegten einfachen oder geschlossenen
+HQ-Zugriff. Die gehaltenen Punkte senken die noch gefährliche Paketsumme.
+Die Exposition des gemessenen Ausgangswegs wird ersetzt. Eine feste
+kostenlose Soforteinnahme am Anfang darf zum belegten Weg gehören.
+Die Alternative muss den gewählten Schutz weiter finanzieren können.
+Ein zusätzliches, nach gedrucktem Preis bezahlbares ICE mit Stoppwirkung
+gegen das sichtbare Rig kann einen Abwurf vermeiden. Nur ein weiterer
+freier Geldklick darf dafür entfallen. Ein Paket mit bereits genutzter
+Einnahme erhält diesen Vorteil kein zweites Mal. Der Einbau bleibt eine
+Schätzung ohne zugesicherten Schutz. Wenn die ursprüngliche Empfehlung
+selbst ein solcher Nachzug ist, darf ein eindeutiger gemessener Sieger
+sie ablösen. Er muss alle betrachteten Nachzüge mit Preis übertreffen,
+F&E schützen und darf das geprüfte Risiko nicht erhöhen. Bei fehlender
+Schätzung bleibt die Empfehlung bestehen.
 
 Die Vorbereitung von HQ kann einen mit der Trefferchance gewichteten Klick
 beitragen, wenn das erste ICE dort nach einem Rez den sichtbaren Angriff
