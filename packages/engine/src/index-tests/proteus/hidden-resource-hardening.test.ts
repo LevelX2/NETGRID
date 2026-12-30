@@ -1,3 +1,4 @@
+import { expectReplayStable } from "./proteus-replay-assertion";
 import { serializedDefinitionReferences } from "../../test-fixtures/serialized-definition-references";
 import { describe, expect, it } from "vitest";
 import {
@@ -193,15 +194,6 @@ function applyLegal(
     actionId: action.actionId,
     clientKnownStateVersion: state.stateVersion,
   });
-}
-
-function expectReplayStable(before: GameState, after: GameState): void {
-  const replay = replayEvents(
-    before,
-    after.eventLog.slice(before.eventLog.length),
-  );
-  expect(replay.ok).toBe(true);
-  expect(hashState(replay.state)).toBe(hashState(after));
 }
 
 function resolveChoice(

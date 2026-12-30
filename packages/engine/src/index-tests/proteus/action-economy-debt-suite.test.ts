@@ -1,3 +1,4 @@
+import { expectReplayStable } from "./proteus-replay-assertion";
 import { RandomPurposeCode } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import {
@@ -321,15 +322,6 @@ function expectSingleInstallClick(before: GameState, after: GameState): void {
       expect(publicPayload).not.toHaveProperty("actionCostClicks");
     expect(JSON.stringify(events)).not.toContain("installActionGrant");
   }
-}
-
-function expectReplayStable(before: GameState, after: GameState): void {
-  const replay = replayEvents(
-    before,
-    after.eventLog.slice(before.eventLog.length),
-  );
-  expect(replay.ok).toBe(true);
-  expect(hashState(replay.state)).toBe(hashState(after));
 }
 
 function startEncounterWithRezzedIce(

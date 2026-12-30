@@ -1,3 +1,4 @@
+import { expectReplayStable } from "./proteus-replay-assertion";
 import { describe, expect, it } from "vitest";
 import { publicInstallationOf } from "../../game/state/public-installation";
 import {
@@ -6,7 +7,6 @@ import {
   getLegalActions,
   getPlayerView,
   hashState,
-  replayEvents,
 } from "../../index";
 import {
   ONR_V1_1_2K_CORP_DECK,
@@ -199,15 +199,6 @@ function applyLegal(state: GameState, side: Side, actionId: string): GameState {
   });
   if (!result.ok) throw new Error(result.error.message);
   return result.state;
-}
-
-function expectReplayStable(before: GameState, after: GameState): void {
-  const replay = replayEvents(
-    before,
-    after.eventLog.slice(before.eventLog.length),
-  );
-  expect(replay.ok).toBe(true);
-  expect(hashState(replay.state)).toBe(hashState(after));
 }
 
 function passCorpRunWindows(state: GameState): GameState {
