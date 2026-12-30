@@ -155,6 +155,10 @@ export type CorpScoreProjectSignal = {
   exposureOnlyAdvance?: true;
   protectionNeed?: CorpFundedRemoteAccessRiskNeed;
   agendaWindowComparison?: CorpAgendaWindowComparison;
+  capacityDevelopment?: true;
+  capacityAttempt?: ReturnType<
+    typeof import("../corp/score/score-hq-capacity-conversion").congestedScoreAttempt
+  >;
   /** Current, native-quoted custody; never a promise of a funded score. */
   safekeeping?: {
     kind: "agenda_safekeeping";

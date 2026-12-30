@@ -1022,6 +1022,17 @@ reichen und in Zugriff auf die Zentralen und das gefährdetste Fort,
 Verlustrisiko, Punktausbeute, Wertungsfenstern und Handüberfüllung
 übereinstimmen. Das Geld erhält keinen zweiten linearen Bonus.
 
+Im privaten Beleg beschreibt [`runEconomy`](../../../packages/ai/src/simulation/corp-run-economy-review.ts)
+bei vollständig gemessenen Zugenden den Angriff aus Corp-Sicht. Die
+Messung gehört zum selben Abwehrbudget wie die Punktgrenze. Ein Pfad
+für maximale Punkte und einer für die Exposition können sich unterscheiden.
+Die Schritte nennen die für diesen Fall gewählten ICE. Dieselbe Aktivierung
+wird bei einem zweiten Run nicht erneut bezahlt. Der Vergleich mit
+Geldnehmen und die Rechnung bei späterer Aktivierung dienen der Diagnose.
+Sie ändern weder Rangfolge noch Abwehrbefehle. Die
+[Kontrollstellungen](projekt-meister.md#was-ein-erfolgreicher-run-den-runner-kostet)
+beschreiben die Annahmen für die Folgekosten.
+
 Zwischen Einstiegen gehen die fachlichen Vergleiche etwa zur Wertung,
 Wirtschaft und bereits geprüften Fortsetzung vor. Bleiben mehrere
 Spitzenwege über der Empfehlung, vergleicht
@@ -1287,20 +1298,24 @@ Kosten dieselbe Karte besser platzieren oder eine belegte rentable
 Auszahlung ermöglichen. Ein für die Wertung reservierter Platz scheidet
 für diesen Wechsel aus. Ein möglicher Rückgang der Agendagefahr durch
 passiven Schutz hat Vorrang. Ungeklärte Schutzwirkung reicht für den
-Wechsel nicht aus.
+Wechsel nicht aus. Bei derselben passiven Karte zählt der kleinere
+belegte Brecheraufwand vor und nach ihrer Aktivierung. Der Einbau darf
+den Schutz der Agenden nach Aktivierung nicht verschlechtern. Bei gleichen
+Brecherkosten entscheidet der geringere erforderliche Rez-Aufwand.
 
 [Defense](../../../packages/ai/src/corp/defense/optional-root-rez.ts)
 vergleicht nach dem letzten Klick freiwillige Aktivierungen mit dem
 legalen Zugende. Aufschub betrifft nur reine passive ICE-Modifikatoren,
 die der Runner sofort günstig entfernen kann. Der Vergleich verlangt
-vollständige Preise für noch verdecktes ICE, genügend Geld auch zum
-vollen Einzelpreis samt Aktivierung und eine ungebundene Abwehrempfehlung.
-Neben gleichen Zugriffsrisiken kann ein offenes Fort den Aufschub erlauben,
-wenn erst der Anlauf entscheidet, ob die Unterstützung gebraucht wird.
-Dafür muss die gemeinsame Reserve reichen, jede betroffene Schicht netto
-günstiger werden und der Schutz bei rechtzeitiger Aktivierung erhalten
-bleiben. Die passive Quelle selbst darf keine der Schichten schützen,
-die ein Runner vor dem Trash dieser Quelle passieren muss. Pflichten und die Prüfung des Zugendes
+vollständige Preise und eine ungebundene Abwehrempfehlung. Bereits
+aktiviertes ICE kostet keinen weiteren Rez. Für jede durch den Rabatt
+bezahlbare verdeckte Schicht muss auch der volle Einzelpreis samt
+Aktivierung finanzierbar sein. Eine selbst mit Rabatt unbezahlbare
+Schicht begründet keinen vorzeitigen Kauf. Bei verbessertem Schutz
+durch eine spätere Aktivierung muss die gemeinsame Reserve reichen,
+der Runner darf dadurch keine neue unmittelbare Gewinnmöglichkeit
+erhalten und bezahlbare verdeckte Schichten müssen netto günstiger
+werden. Pflichten und die Prüfung des Zugendes
 bleiben bestehen. Beim Anlaufen des ICE kann eine eindeutig passende,
 netto günstige Vorbereitung vor dem bereits geprüften ICE-Rez erfolgen.
 Danach führt wieder das aktuelle Engine-Angebot. Am Server selbst ist die
@@ -1777,6 +1792,31 @@ Kreditreserve und einen kostenlosen Einbau für einen Klick. Eine Agenda im
 Archiv oder einem anderen Fort sowie ein unmittelbar spielentscheidender
 Diebstahl dieser Agenda schließen diesen zusätzlichen Weg aus. Das ist
 keine Aussage über die Sicherheit weiterer Runner-Aktionen.
+
+Bei vollständig sichtbarer Ausrüstung prüft Maestro H einen weiteren
+Weg, wenn die Agenden allein das Handlimit erreichen. Das vorbereitete
+leere Fort braucht wirksames aktives oder zum aktuellen Preis bezahlbares
+ICE. Einbau, Entwicklungsbedarf, Restreserve und ein oder zwei kommende
+Corp-Züge müssen belegt sein. Reicht das Geld nach der Entwicklungsreserve
+nur für einen Teil der Abwehr, zählt das Risiko mit dieser finanzierbaren
+Auswahl. Ist das Zugriffsrisiko unbekannt oder kann der Runner bereits
+im nächsten Zug durch Zugriff gewinnen, entfällt dieser Versuch. Bei zwei verbleibenden Klicks und genau einem fehlenden
+Credit für die gemeinsame Reserve hat die Suche nach unbekanntem ICE
+für den Einbau keinen Vorrang vor dem verfügbaren Geldklick. Erst die
+Folgestellung belegt die tatsächliche Zulassung zum Einbau.
+Einen bereits belegten Fortschritt zur Wertung im nächsten
+Zug darf die Suche nach unbekanntem ICE bei anhaltendem Stau nicht als
+Pflicht verdrängen. Nach jedem Klick gelten die neuen Angebote.
+
+[Reservierungen](../../../packages/ai/src/runtime/corp-scoreline/score-hand-support.ts)
+behalten gebundene Projekte und aktuelle Abschlüsse. Ohne Bindung
+reserviert H aus alternativen Standorten nur einen. Er vergleicht
+Ausführbarkeit, finanzierten Schutz, bezahlbares ICE, verbleibende
+Runner-Credits und Rez-Aufwand. Zur Vorbereitung derselben Agenda
+empfiehlt die Abwehr bei sicherem Durchkommen des Runners kein weiteres
+leeres Fort, wenn ein vorhandenes Fort ihn stoppt oder der zusätzliche
+Brecheraufwand höchstens die Mehrkosten der Corp deckt. Die Engine bietet
+alle legalen Orte weiterhin an.
 
 Bei der regulären [Abwurfwahl](../../../packages/ai/src/runtime/corp-discard-choice-selection.ts)
 unter verdeckter Rig-Information minimiert die Corp im übervollen HQ die

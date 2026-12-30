@@ -1,3 +1,5 @@
+import type { RunEconomy } from "../corp/defense/agenda-run-economy";
+import { reviewRunEconomy } from "./corp-run-economy-review";
 import { compareFundedDefense, type DefenseComparison } from "./corp-funded-window";
 import { drawInventory } from "../corp/hand-management/stock-draw-terms";
 import { beatsHeldDraw, preparedHand, reviewHandDraws } from "./corp-hand-outlook";
@@ -688,6 +690,7 @@ export function preparePlanCompetition(
     plannedHqDraw,
     earlierAgenda,
   } = options;
+  const runs = new WeakMap<ReturnType<CorpTurnForecast["wait"]>, RunEconomy>();
   const roots = new Map<string, CorpTurnStep>();
   const windows: HoldWindows | undefined =
     hqHold || earlyFort ? new WeakMap() : undefined;
@@ -697,7 +700,7 @@ export function preparePlanCompetition(
     compareDefense?: DefenseComparison;
   } = {
     ...(discount !== undefined && scoreHorizon
-      ? { compareDefense: compareFundedDefense(discount) }
+      ? { compareDefense: compareFundedDefense(discount, runs) }
       : {}),
     ...(windows ? { windows } : {}),
     ...(earlyFort ? { openingFort: true as const } : {}),
@@ -1346,6 +1349,10 @@ export function preparePlanCompetition(
             : {}),
         };
       });
+      // Only measured, selected endings. This observation does not add
+      // votes, extend the search, or change any action's primary price.
+      if (independentActions && windows)
+        reviewRunEconomy(s.input, rows, options, windows, runs);
       // Show measured siblings even when their incumbent is conditional.
       // No risk comparison or switch can be certified against an unpriced path.
       const ranked = !pricedReference

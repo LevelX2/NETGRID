@@ -1,3 +1,4 @@
+import { runEconomy, type RunEconomy } from "./agenda-run-economy";
 import { legalActionResourceCost } from "../../runtime/action-cost";
 import { readCorpIceInstallFacts } from "./ice-install-facts";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
@@ -89,6 +90,7 @@ export type AgendaRiskNotes = WeakMap<CorpAgendaWindowRisk, AgendaRiskObstacle> 
   // Only for the private install/wait comparison. Other users of
   // obstacle notes (including draw pricing) need no path recording.
   access?: WeakMap<CorpAgendaWindowRisk, AgendaAccessObservation>;
+  economy?: WeakMap<CorpAgendaWindowRisk, RunEconomy>;
 };
 // Optional receipt for private re-pricing. This is the union actually used
 // in the upper bound, not a plan to activate every eligible ICE.
@@ -752,9 +754,17 @@ function assessBudget(
     if (!closing.complete && !closing.runnerWindow)
       return unknown(`wait_window:${closing.reason}`);
     if (!corpRunnerRiskWindowViews(closing.runnerWindow).length)
-      return unknown(`wait_window:${closing.runnerWindow && !closing.runnerWindow.complete ? closing.runnerWindow.reason : "runner_window_unknown"}`);
+      return unknown(
+        `wait_window:${closing.runnerWindow && !closing.runnerWindow.complete ? closing.runnerWindow.reason : "runner_window_unknown"}`,
+      );
     return assessBoundCorpRunnerWindowRisk(
-      input, closing.runnerWindow, reservedScoreCredits, eligibleRezSources, notes, ledger, vacantSite,
+      input,
+      closing.runnerWindow,
+      reservedScoreCredits,
+      eligibleRezSources,
+      notes,
+      ledger,
+      vacantSite,
     );
   }
   if (view.activeSide !== "runner" || view.timingPoint !== "runner_action.main")
@@ -817,6 +827,9 @@ function assessBudget(
         maximumPoints: exposure.maximumPoints,
       });
   }
+  const economy = notes?.economy
+    ? runEconomy(saving ? saving.credits : view.opponent.credits, runnerClicks)
+    : undefined;
   const recorder = notes?.access ? agendaAccessRecorder() : undefined;
   const crossRunLimits = new Set<string>();
   let maximumAccessiblePoints = 0;
@@ -838,6 +851,7 @@ function assessBudget(
       : view.opponent.credits +
         visibleRunnerNextTurnPreparationCreditGain(rig, preparationClicks);
     const runSlots = runnerClicks - preparationClicks;
+    if (economy && runSlots === 2) economy.result.twoClickCash = cash;
     const prepared =
       preparationClicks === creditClicks
         ? publicPreparations
@@ -995,11 +1009,36 @@ function assessBudget(
             pointExposure: exposure.expectedPoints,
           });
         if (probability.numerator === 0) continue;
+        const rezPlan = economy
+          ? quote.selectedRezCosts.map((cost) => ({
+              source: cost.iceInstanceId,
+              credits: cost.credits,
+            }))
+          : [];
         for (const path of pathsToEntry) {
           if (!Number.isSafeInteger(path.remaining) || path.remaining < 0)
             return unknown("invalid_runner_path_balance");
           attacks.push({
             route,
+            ...(economy
+              ? {
+                  charge: {
+                    status:
+                      !prepared.length &&
+                      (variants || !quote.protection.spentBreakerIds?.length) &&
+                      path.probability.numerator ===
+                        path.probability.denominator &&
+                      (path.pay || path.remaining <= available)
+                        ? ("measured" as const)
+                        : ("uncertain" as const),
+                    runOnly: protection.runnerRunOnlyCredits ?? 0,
+                    rezPlan,
+                    ...(path.initialPools
+                      ? { initial: path.initialPools }
+                      : {}),
+                  },
+                }
+              : {}),
             consumed: path.consumed,
             ...(path.actionsLost ? { actionsLost: path.actionsLost } : {}),
             ...(path.lastRunOnly ? { lastRunOnly: true } : {}),
@@ -1020,7 +1059,14 @@ function assessBudget(
       }
     }
     const sample = recorder?.sample();
-    const bound = boundAgendaAccess(attacks, runSlots, cash, rig, sample);
+    const bound = boundAgendaAccess(
+      attacks,
+      runSlots,
+      cash,
+      rig,
+      sample,
+      economy,
+    );
     if (!bound) return unknown("access_combination_search_bound_exceeded");
     if (bound.reason !== undefined) return unknown(bound.reason);
     if (recorder && sample)
@@ -1104,6 +1150,7 @@ function assessBudget(
       ...crossRunLimits,
     ],
   };
+  if (economy) notes!.economy!.set(result, economy.result);
   if (recorder) notes?.access?.set(result, recorder.finish(view));
   ledger?.set(result, rezCosts);
   return result;

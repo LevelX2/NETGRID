@@ -494,6 +494,8 @@ für [Enemy](projekt-enemy.md).
    prüfen die tatsächliche Belastung, weitere Runs, den [ICE-Einbau](../../../packages/ai/src/runtime/corp-funded-score-protection.ts)
    und die Rez-Wahl. Für die spätere Verwendung der Restmittel gilt
    der konkrete Weg einschließlich verbrauchter Quellen und Klicks.
+   [Kosten eines erfolgreichen Runs](#was-ein-erfolgreicher-run-den-runner-kostet)
+   zeigen die Grenze zwischen einmaliger Belastung und einem verhinderten Folgerun.
 2. **Einbau und Aktivierung (W-12).** Der [Zugplaner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
    führt eine vertretene Aktion nur einmal. Das [allgemeine Angebot](../../../packages/ai/src/runtime/plan-first-live-runtime.ts)
    ergänzt fehlende Aktionen. In der Eröffnung stammt der Einbau der
@@ -1500,6 +1502,79 @@ dritte Schicht den Zugriff und H installiert sie. Das ist eine Aussage
 über die geprüfte Abwehr im nächsten Runner-Zug. Künftige Kosten für
 weitere Runs und der Wert eines unbekannten Nachzugs bleiben unsicher.
 
+### Was ein erfolgreicher Run den Runner kostet
+
+**Kontrollstellung.** Ausgehend von `secondTurn` in der
+[Eröffnungsprobe](../../../packages/ai/src/simulation/meister-opening-hand.native.test.ts)
+liegt Korrosion aus. Die Corp ergänzt vor F&E gegebenenfalls Kristallwall
+und Datenwall 2.0, verwendet übrige Klicks für Credits und beendet den Zug.
+Der Runner startet mit sieben Credits direkt einen Run und bricht jede
+Mauer. Die Tabelle gilt am Beginn des Zugriffs, vor etwaigen Kartenfolgen.
+In den lokalen Engine-Gegenproben mit Replay aktivierte H in allen drei
+Aufbauten jedes ICE. Eine vorgegebene vollständige Aktivierung ergab
+dieselben Beträge.
+
+| Vor F&E von innen nach außen | Corp vor → nach Rez | Runner vor → nach Durchbruch | Übrige Runner-Klicks |
+| --- | ---: | ---: | ---: |
+| Rauschwall | 15 → 12 | 7 → 5 | 3 |
+| Dazu Kristallwall | 13 → 6 | 7 → 2 | 3 |
+| Dazu Datenwall 2.0 | 10 → 1 | 7 → 1 | 3 |
+
+Der letzte Einbau kostet die Corp gegenüber Geldnehmen zwei Credits
+für den Einbau, einen entgangenen Geldklick und zwei Credits bei
+Aktivierung. Das sind fünf Credits für eine Mehrbelastung von einem
+Credit beim ersten Run. Ist die Karte bereits eingebaut, stehen nur
+noch die zwei Rez-Credits zur Entscheidung. Bei einem vorgegebenen
+Verzicht auf diesen Rez bleiben der Corp drei und dem Runner zwei
+Credits. Das äußere ICE bleibt für den nächsten Run verfügbar.
+
+Mit fünf Startcredits scheitert der sofortige Run an drei aktivierten
+Mauern. Ein vorheriger Geldklick ermöglicht den Zugriff und lässt zwei
+Klicks übrig. Für zwei Mauern reichen die fünf Credits sofort, drei
+Klicks bleiben frei. Mit zwei Startcredits und drei Geldklicks erreicht
+der Runner bei zwei Mauern den Zugriff ohne Restmittel, bei drei scheitert er.
+
+**Wann der Rez fällig wird.** Mit drei eingebauten Mauern und zwei
+Geldklicks vor zwei Runs gibt die Teststellung über `lethalRdPair` zwei
+Agenden in F&E vor. Nur der Prüfaufbau kennt die Reihenfolge. Der Runner
+stiehlt nach dem ersten Durchbruch die erste Agenda und versucht sofort
+einen zweiten Run. Bei vorgegebenem Verzicht auf den äußeren Rez im ersten
+Run aktiviert H den Datenwall beim zweiten. Die inneren Mauern sind
+bereits aktiv. Mit sieben oder acht Startcredits scheitert der zweite
+Versuch. Bei neun erreicht der Runner die zweite Agenda und gewinnt.
+Aktiviert H den Datenwall schon beim ersten Run, reichen die elf Credits
+nach Vorbereitung für sechs plus sechs nicht aus. Bei zehn Startcredits
+und zwei Geldklicks gelingen dem Runner wieder beide Zugriffe.
+Wer bei sieben Startcredits im ersten Run zwei Rez-Credits spart,
+behält sie nur, solange der spätere Rez ausbleibt. Bei vier Restcredits
+vor dem zweiten Run hätten bereits die inneren Mauern gereicht. Hier
+aktivierte H trotzdem den Datenwall. Das ist ein weiterer Prüffall für die
+Rez-Entscheidung, auch weil der fortdauernde Schutz später nützlich sein kann.
+
+**Messung für V-07.** Der [private Zugvergleich](../../../packages/ai/src/simulation/corp-run-economy-review.ts)
+übernimmt aus der [Zugriffsrechnung](../../../packages/ai/src/corp/defense/agenda-access-budget.ts)
+je einen vollständigen Angriffspfad für maximale und erwartete Punkte.
+Er trennt Vorbereitung, ausgegebene und verbleibende Credits, Klicks,
+Sondermittel und verbrauchte Quellen. Ein Verbot weiterer Runs lässt
+andere Aktionen offen. Ein belegter Weg kann teurer sein als ein anderer.
+Bei einer unsicheren Zahlung bleibt der Vergleich offen.
+
+Gibt es genau ein gemessenes Zugende mit bloßen Geldklicks, dient es als
+Vergleich für den direkten Angriff auf F&E. Die Corp sieht den Unterschied
+bei Kasse, Reserve und freien Mitteln. Bei zwei, acht und neun Startcredits
+wählt H im Kontrollfall die dritte Schicht, bei fünf, sieben und zehn Geld.
+Bei acht kann H mit der Aktivierung bis zum zweiten Run warten, bei neun
+entscheidet der Zeitpunkt. Die [Gegenrechnung](../../../packages/ai/src/corp/defense/run-payment-review.ts)
+setzt für beide Runs unveränderte Brecherpreise und dieselbe innere Abwehr
+voraus. Die Engine-Gegenproben prüfen diese Annahme separat.
+
+Die Messung verändert keine Gewichte. Ein verhinderter Zugriff steckt
+bereits im Punktrisiko. Bei gleichem Risiko bleibt zu prüfen, welcher
+weitere Aufbau oder Angriff dem Runner tatsächlich entfällt. Ohne Angriff
+entstehen keine Brecherkosten. Ein Abbruch hat eigene Folgen. Die Wahl des
+Angriffsziels gehört zu [Enemy](projekt-enemy.md). Ein möglicher Sieg bleibt
+auch bei hohen Kosten als Gefahr sichtbar.
+
 ### Früh ziehen und nach dem Aufdecken weiterplanen
 
 H vergleicht bei freier Eröffnung mit einem ICE den sicheren Weg aus
@@ -1706,6 +1781,75 @@ selbst die vollständige Abwehr noch einen Zugriff. H aktiviert in der
 Kontrolle nur die beiden inneren Mauern. Der Runner zahlt sieben Credits.
 Der Test gibt den direkten Run und die Brecherbedienung vor. Die Corp
 entscheidet an jedem Aktivierungsfenster selbst.
+
+**Einbauort und Zeitpunkt gemeinsam prüfen.** In einem späteren
+Kontrollspiel galten drei leere Außenforts mit ICE als reserviert. Bei
+Entscheidung 114 waren acht Angebote punktgleich. Die Rechnung ohne
+Aktivierung der ICE ergab überall null Brecherkosten. Die Datenmaurer
+kamen in ein neues offenes Fort. Bei 115 sank die berechnete Exposition
+durch den Rez von 10,4 auf 5,2 Punkte. Der Vergleich ließ offen, was ein
+erster Run auf die Datenmaurer oder eine Aktivierung erst am ICE bewirkt.
+
+Die [Einbauprüfung](../../../packages/ai/src/corp/defense/root-placement-value.ts)
+weist die Entfernung ohne ICE-Rez und bei finanzierter Abwehr getrennt
+aus. In der synthetischen Gegenprobe mit Karl kostet die Entfernung im
+offenen Fort zunächst einen Credit. Der Runner erhält ihn erst nach dem
+erfolgreichen Run zurück. Den Klick verliert er. Hinter der Mauer bleiben
+ihm netto zwei Credits weniger, bei bereits aktiven Datenmaurern drei.
+Die Mauer kostet die Corp dann einen statt drei Credits. Das gilt für die
+geprüfte Mauer und den sichtbaren Brecher. Ein tatsächlicher Angriff oder
+die Verfügbarkeit dieser Mittel in der Originalpartie folgt daraus nicht.
+
+### Agenda-Stau und reservierte Außenforts
+
+Im selben Spiel stieg die Zahl der Agenden im HQ von zwei in Zug 17 auf
+fünf in Zug 25. Bei den neun Klicks in den Zügen 27, 29 und 31 blieben
+je 15 legale Einbauten ohne Preis (`missing_project_quote`). Die
+[Angebote](../../../packages/ai/src/plans/corp-strategic-offers.ts)
+verlangen bei Agenden eine Bewertung des konkreten Wertungsprojekts.
+Fehlt sie, sucht der [Planer](../../../packages/ai/src/plans/corp-position-search.ts)
+keine Fortsetzung. Erst bei Entscheidung 96 wurden drei von 20 Einbauten
+bewertet. H legte den Konzernputsch in das erste Außenfort. Zwei ICE
+bedeuteten dort bei neun Credits nur eine bezahlbare Aktivierung.
+Hilfe von innen konnte diese erste Begegnung umgehen.
+
+**Wann der Versuch beginnt.** Die [Wertung](../../../packages/ai/src/corp/score/score-hq-capacity-conversion.ts)
+prüft bei vollem Agenda-HQ auch einen bezahlbaren, angreifbaren Weg.
+Mit acht Credits und zwei Klicks kann H erst den fehlenden Credit
+nehmen und dann den Konzernputsch einbauen. Bei neun Credits decken
+fünf die Entwicklung und vier die ausgewählte Abwehr. Die Feuerwall in
+Fort 2 wäre für fünf aktivierbar, das ICE in Fort 1 für 13 nicht.
+Der Rez der Feuerwall käme zu dieser Abwehrrechnung hinzu.
+Ein Angriff kann also die weitere Entwicklung verzögern. Zwei Punkte
+aus diesem Fort allein reichen dem Runner bei vier Punkten nicht zum Sieg.
+
+Bei den getrennt wiederhergestellten Entscheidungen 86 und 87 wählt
+die Modulauswahl jetzt diese Agenda in Fort 2. Die historische Engine
+bestätigt bei 86 noch einen Entwicklungsmarker. Bei 93 entfällt der
+Vorschlag für das dritte Fort. Bei 98 und 114 nutzt die Handauswahl
+vorhandene Forts. Bei 99 und 115 empfiehlt die H-Prüfung, mit dem
+Rez der offenen Datenmaurer bis zum Anlauf zu warten. Die gespeicherten
+KI-Eingaben enthalten keine interaktive Vorschau des ganzen Zuges.
+Die Einzelprüfungen bilden daher keinen neuen gemeinsamen Spielverlauf.
+
+Die [eigenständige Kontrollstellung](../../../packages/ai/src/simulation/meister-capacity.native.test.ts)
+prüft den ganzen H-Planer ab acht und neun Credits. Er baut den
+Konzernputsch jeweils bis zum letzten Klick hinter der Feuerwall ein.
+Passt der Runner zweimal, entwickelt H erst dreimal und dann zweimal
+und wertet. In der Gegenprobe mit zehn Credits und direktem Angriff
+auf das Fort aktiviert H die Feuerwall für fünf Credits. Fehlt am letzten
+Klick die gemeinsame Reserve oder würde der Diebstahl das Spiel sofort
+entscheiden, unterbleibt der Einbau.
+Die [Fortwahl und die Aktivierung](corp-plan-contracts.md#offene-forts-und-späte-aktivierung)
+bleiben getrennte Entscheidungen. Ob diese Entscheidungen die
+Gewinnquote verbessern, bleibt offen.
+
+**Offene Kontrolle.** In den älteren Stellungen G, Q, R und T weichen
+16 Erwartungen schon vor dieser Änderung ab. Bei G wechselt H die
+Empfehlung. Bei den übrigen Fällen beginnt H meist mit HQ-Schutz,
+einmal mit einem neuen Fort. Damit erreichen diese Tests die geplante
+Folgeentscheidung nicht. Diese Ausgangslagen getrennt von der Bewertung
+des erzwungenen zweiten Klicks prüfen.
 
 ### Frühere Versuche nachprüfen
 
