@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Révision complète",
         rulesText:
-          "Choisissez :\n• Pour 1 de vos cartes installées surchargées, payez la Maintenance imprimée − 2 crédits (min. 0, sans autre modificateur). Retirez son pion Surcharge.\n• Réparation : retirez 1 ou 2 marqueurs de tension de 1 de vos glaces installées.",
+          "Choisissez :\n• Pour 1 carte installée surchargée que vous contrôlez, payez son coût de Maintenance imprimé en crédits, moins 2 (minimum 0, aucun autre modificateur). Retirez ensuite son pion Surcharge.\n• Réparation : Retirez 1 ou 2 marqueurs de tension de 1 glace installée que vous contrôlez.",
       },
       de: {
         title: "Generalüberholung",

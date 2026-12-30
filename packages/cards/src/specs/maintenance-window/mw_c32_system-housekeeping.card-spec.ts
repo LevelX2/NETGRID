@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Grand nettoyage",
         rulesText:
-          "Choisissez :\n• Retirez tous les pions Virus de vous-même, de 1 de vos glaces installées ou de 1 de vos forts de données, même sans pion. Piochez 1 carte.\n• Piochez 2 cartes, puis placez 1 carte du HQ face cachée sous la R&D.",
+          "Choisissez 1 option :\n\n• Retirez tous les pions Virus de 1 des emplacements suivants : vous-même, 1 de vos glaces installées ou 1 de vos forts de données, même s’il n’y a aucun pion. Piochez 1 carte.\n\n• Piochez 2 cartes, puis placez 1 carte du HQ face cachée sous la R&D.",
       },
       de: {
         title: "Einmal durchwischen",
