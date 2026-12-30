@@ -6,7 +6,7 @@
   "languages": ["en", "fr"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "502d221d93e4d06bbfc24770e4ca985bb1cd5ec2f0687cb53b7bec70a9278146",
+  "frameSHA256": "3a5cc7d2e90d08a60fbfa0c50ac43df6d435ed7101321f2bc0fbf3e6ac71c79f",
   "rendererSHA256": "3d7c33608b546f98646f488d575af442d565b191477b04865775e2aef6d0af15",
   "cards": [
     {
@@ -2150,15 +2150,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_002_superserum.png",
-        "sha256": "c29dc1fe6ae94afe8cc501f9deed0595fea7dc3c2c780efeb26cc0c403bb1bdf"
+        "sha256": "7e3b7473d69bdae71d30d8d6710b20aeb10dd43ad2a707c9ed6343b1ebc64302"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_002_superserum.webp",
-        "sha256": "f571cde3639b8de3b15a7d93f85612f5bc6a7951dea44b304f2514846a0ff506"
+        "sha256": "d522cf498621c15ed1228091656a0dc7b31825419d9b6df01071cb87c12e4be1"
       },
       "en": {
-        "file": "generated-corporation-agendas/onr_classic_002_superserum-en-74d6032da58c2ba7.webp",
-        "sha256": "74d6032da58c2ba7b16ab31601de1440c6e6b1baf80f14df2e095daea9edf1ad",
+        "file": "generated-corporation-agendas/onr_classic_002_superserum-en-3b19ba221c1f6657.webp",
+        "sha256": "3b19ba221c1f6657be27f89a2bc3c02cd89ff30d93a4f45e3171e18e4704ee49",
+        "byteSize": 537008,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2166,13 +2167,12 @@
           "bottom": 849.4799999999999,
           "limit": 977,
           "lineCount": 4
-        },
-        "byteSize": 693216
+        }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_classic_002_superserum-fr-bad26d3c02619c3e.webp",
-        "sha256": "bad26d3c02619c3e014892f8700a998eb014cfd730f10ff1c44940a262bf2867",
-        "byteSize": 691498
+        "file": "generated-corporation-agendas/onr_classic_002_superserum-fr-34d11ef327526c2a.webp",
+        "sha256": "34d11ef327526c2a883e813dc3156eb34fb1f90cc314ce02b6671ef7913ba7c6",
+        "byteSize": 531158
       }
     },
     {

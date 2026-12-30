@@ -156,6 +156,17 @@ isolierten Auftragsordner. Der Controller prüft PNG, Prompt, Kartenrevision
 und Titel und übernimmt sie ausschließlich in den eigenen Entwurf
 samt Motivmanifest. Die geprüfte Auswahl bleibt lesend.
 
+**Offener Textabgleich für Korp-Upgrades**
+
+Der [Familienrenderer](../../scripts/render-corporation-upgrade-card-assets.mjs)
+prüft die Quelltexte aller 44 Upgrades vor der Auswahl per `--card`. Bei
+[Pavit Bharat](../../packages/cards/src/specs/proteus/onr_proteus_069_pavit-bharat.card-spec.ts)
+nennt die CardSpec auch den Run auf ein ungeschütztes Fort. Dieser Fall fehlt
+in `sourceText` der [deutschen Bildquelle](../../data/card-assets/localized/de/cards.de.json).
+Bis zum Abgleich bricht der Familienlauf hier ab. Für v10 wurden nur Turbeau
+Delacroix und Lesley Major mit den Quelltext- und Layoutprüfungen des Renderers
+gesetzt. Die drei Drucke von Pavit Bharat blieben unverändert.
+
 Für einen seitlichen Ausschnitt bei Runner-Preps und Korp-Upgrades
 die Einstellung `artFit` am Motiv hinterlegen. Bei Preps steht es im
 Eintrag des Motivmanifests, bei Upgrades in `artGeneration` der deutschen

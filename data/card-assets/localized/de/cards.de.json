@@ -5470,12 +5470,12 @@
       "trashCost": 2,
       "sourceText": "For each card the Runner draws, give the Runner a tag unless the Runner pays [1] in addition to any other costs to avoid that tag.\n\nYou may rez City Surveillance just before the card is drawn.",
       "localizedRulesText": "Für jede Karte, die der Runner zieht, erhält er einen Tag, falls er nicht zusätzlich zu allen anderen Kosten [1] zahlt, um diesen Tag zu vermeiden.\n\nDu darfst City Surveillance unmittelbar vor dem Ziehen der Karte rezzen.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Experimental retro computer print. Radial tessellation, wireframe and dithered gradients, flat graphic geometry and mathematical rhythms. Stark, artificial, no paint. Tiny watching lenses replace streetlights on a vast radiating aerial plan of a city. All converge on a single bright pink crossing, navy ground. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Paint ONE original full-bleed illustration only, for the fictional NETGRID tabletop game. Wide landscape 16:9 horizontal composition. Top fifth will be under a title later so use it as continuous background. Keep all essential action LARGE in the middle and lower two thirds, away from outside 15% left and right for cropping. Future dreamed up in 1995. Clever grotesque visual wit, arresting silhouette, readable as a tiny printed image. No text at all, no letters, digits, UI, logos, signatures, borders, captions or card frame. No modern movie gloss. City Surveillance. Extreme low-angle close-up from inside a coin-operated newspaper rack. A punk pulls a folded black-and-white newspaper out of the metal slot with one gloved hand; an enormous aggressive mechanical camera eye with an attached magnesium flash springs out underneath on a scissor arm to photograph her astonished face. A giant copper coin held by its rim is about to cover the lens. Exaggerated physical perspective. Wet neon alley behind. French graphic novel in chunky ink, cold bottle green and salmon orange with hard white flash. Papers carry only photo blocks, no type.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "6a9a8d7e1820cced172eb83ac2a27484cef2b3dbac949d37220d7ef6e2d35da8",
+        "generatedOn": "2026-12-30",
+        "sha256": "d7ab5c846a8554943b2d5925072768781fddc10382fb8fdaf17e0ca18edb4db1",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -5488,8 +5488,8 @@
       "art": "art/onr_v1_313_city-surveillance.png",
       "rendered": {
         "full": "rendered/full/onr_v1_313_city-surveillance.webp",
-        "fullSha256": "d447677b19a09df07035219624cbb3cd65e1ee5d94a841f0ad5089da4e9490f1",
-        "fullByteSize": 635158
+        "fullSha256": "64aa9e449cf8abdfea325747029e93d2474857de266f03ac20ff1b427ab7d52a",
+        "fullByteSize": 573924
       }
     },
     {
@@ -7837,12 +7837,12 @@
       "trashCost": 2,
       "sourceText": "Trace 10 – If successful, give the Runner a tag.\n\nUse only when the Runner accesses Turbeau Delacroix and only once per run on this fort.",
       "localizedRulesText": "Trace 10 – Gib dem Runner bei Erfolg 1 Tag.\n\nNur beim Zugriff auf Turbeau Delacroix und nur einmal pro Run auf dieses Datenfort.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Low-key neo-noir lithograph with ink wash. Chiaroscuro, heavy velvet shadows and shafts of dull light, restraint and unease. Turbeau Delacroix, a tired elegant investigator with a thin moustache, holds a tiny gold signal tag up to a streak of French blue light from the blinds. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Paint ONE original full-bleed illustration only, for the fictional NETGRID tabletop game. Wide landscape 16:9 horizontal composition. Top fifth will be under a title later so use it as continuous background. Keep all essential action LARGE in the middle and lower two thirds, away from outside 15% left and right for cropping. Future dreamed up in 1995. Clever grotesque visual wit, arresting silhouette, readable as a tiny printed image. No text at all, no letters, digits, UI, logos, signatures, borders, captions or card frame. No modern movie gloss. Turbeau Delacroix, a cunning ambush sysop tracking the intruder who accesses him. Extreme macro. An elegant adult male with a pencil mustache, wavy black hair, sharp suit, cocked eyebrow and a malicious tiny smile holds a polished crystal sphere against one eye like a jeweler's loupe. In the glass an utterly startled DIFFERENT punk runner with neural sockets, face greatly enlarged and a tiny red target reflection on the nose. A brass aperture iris surrounds the sphere like a mechanical trap. Lush 90s painted noir paperback cover, extravagant bottle greens with orange side light, shadowy server cabinets. Keep the two faces distinct.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "ce6c02635ab13b0d70b8cd5aa4636a930cabf66cc1e015e2b0c0216f55c83f01",
+        "generatedOn": "2026-12-30",
+        "sha256": "124870e9065953379af5535e46783871c8e9c0ab9927f9ae9eea21dc7892397f",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -7855,8 +7855,8 @@
       "art": "art/onr_v1_372_turbeau-delacroix.png",
       "rendered": {
         "full": "rendered/full/onr_v1_372_turbeau-delacroix.webp",
-        "fullSha256": "6ac193c0e1f4c22f7f74602c196be3ff1de2da5010151b0ed46ab60796d85fc0",
-        "fullByteSize": 469992
+        "fullSha256": "90286f4d7ea38708d77cb715e0564cb0d534a5d8e4c78606e59d3ccd6f0943a0",
+        "fullByteSize": 537336
       }
     },
     {
@@ -9473,12 +9473,12 @@
       "trashCost": null,
       "sourceText": "*End the run.\n\nWhen Runner encounters Roadblock, roll a die. On a 6, derez Roadblock, and Runner automatically passes it; otherwise, add the result to Roadblock's strength for that encounter.",
       "localizedRulesText": "*Beende den Run.\n\nWirf bei einer Begegnung mit Roadblock einen Würfel. Bei einer 6 derezze es; der Runner passiert es automatisch. Sonst erhöht das Ergebnis seine Stärke für diese Begegnung.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Hand-painted narrative realism on board. Small observed human details, strange light on skin, rubbed oil paint, crisp foreground, muted distance. No modern concept art. A colossal rising red and white industrial bollard filling a street between tall dark apartment blocks. Tiny stationary headlights in yellow rain below. Tall narrow portrait 1:3. Stack essentials inside the central 45% of width from 26% to 82% down. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Paint ONE original full-bleed illustration only, for the fictional NETGRID tabletop game. Very tall narrow portrait 1:2.7. The usable crop is a slim vertical column. Stack main shapes down the middle 48% of width. Keep vital detail between 23% and 80% of height, atmospheric setting extends to every edge. Future dreamed up in 1995. Clever grotesque visual wit, arresting silhouette, readable as a tiny printed image. No text at all, no letters, digits, UI, logos, signatures, borders, captions or card frame. No modern movie gloss. Roadblock is a random virtual gate: on rolling six the road opens. Under a deep ultramarine artificial sky in a tall dark street canyon, a gigantic yellow concrete DIE blocks the road. Six dark round tunnels as die pips on the frontal face, arranged exactly TWO columns of THREE. One small red motorcycle and its helmeted rider squeeze through the lower right pip towards camera, white tire streaks on road. Entire die lies within central strip, seen head-on from below, striped construction barriers and red signal beacons above and below. Bizarre mid-nineties low polygon racing game art, hard shadows and saturated gradients.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "6d6ea3bba7c66039e38a88cc65ba2c3d1640c79e9e443e769216abb6842ef63d",
+        "generatedOn": "2026-12-30",
+        "sha256": "23e4dd919b183a6a52c3ec96453291dc979ddecc9b56d6c1ea87dd89da962bd4",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -9491,8 +9491,8 @@
       "art": "art/onr_proteus_035_roadblock.png",
       "rendered": {
         "full": "rendered/full/onr_proteus_035_roadblock.webp",
-        "fullSha256": "91eb327a75154377b2db6004184a0b1cb004b123c1d9fc212a493210c0873a2e",
-        "fullByteSize": 560552
+        "fullSha256": "7f1e67c0a2131ecde7dca0286651f1835e3bd8e7cd5c2c4206bc2c02b370c772",
+        "fullByteSize": 504440
       }
     },
     {
@@ -9565,12 +9565,12 @@
       "trashCost": null,
       "sourceText": "*End the run.\n\nIf Runner passes Scaffolding, you may choose to uninstall it, store it in HQ, and gain [1].",
       "localizedRulesText": "*Beende den Run.\n\nPassiert der Runner Scaffolding, darfst du es auf HQ zurücknehmen und [1] erhalten.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. A tall impossible tangle of ivory scaffolding ascending into the grey fog, minute worker figures climb glowing vermilion rungs. Vertigo. Tall narrow portrait 1:3. Stack essentials inside the central 45% of width from 26% to 82% down. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Paint ONE original full-bleed illustration only, for the fictional NETGRID tabletop game. Very tall narrow portrait 1:2.7. The usable crop is a slim vertical column. Stack main shapes down the middle 48% of width. Keep vital detail between 23% and 80% of height, atmospheric setting extends to every edge. Future dreamed up in 1995. Clever grotesque visual wit, arresting silhouette, readable as a tiny printed image. No text at all, no letters, digits, UI, logos, signatures, borders, captions or card frame. No modern movie gloss. Scaffolding, a wall of ICE that packs itself up after a runner passes. Hard graphic very tall black folding scissor scaffold of crossed steel bars with bright rivets like a collapsible pantograph. In the center the X bars are concertina-folding with impossible perspective DOWN INTO a tiny open orange attaché case with one large gold coin rolling off the lip below, while a little black-silhouette runner escapes around the side. Glowing lemon yellow sky, sparse towering black virtual construction site, vibrant shadows, clean bold vertical 1930s industrial poster, printed on mustard paper. The case is just below center.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "23960f363bc3a0952073eb5e8ba3bc7932ab04ede9abaabada9ae7650e230e6d",
+        "generatedOn": "2026-12-30",
+        "sha256": "7d6d1f9f472c0bc15674603ac25a092be5314c25c998edc55667d6dc0f2339b7",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -9583,8 +9583,8 @@
       "art": "art/onr_proteus_037_scaffolding.png",
       "rendered": {
         "full": "rendered/full/onr_proteus_037_scaffolding.webp",
-        "fullSha256": "5bc965353a54823c3de09a9a7d91a68908fdabff6822009428b36b578996e0b9",
-        "fullByteSize": 525394
+        "fullSha256": "293c15c2aadbe9fb3c68be8ba4c347672686ace13b05d9128d22fcb911d86ad4",
+        "fullByteSize": 610334
       }
     },
     {
@@ -10623,12 +10623,12 @@
       "trashCost": 0,
       "sourceText": "Install Lesley Major only in a subsidiary data fort.\n\n[5]: Add two advancement counters, at no cost, to a card installed in this data fort. Use this ability only when Runner passes the last piece of ice on this fort, and only once per run.",
       "localizedRulesText": "Installiere Lesley Major nur in einem Neben-Datenfort.\n\n[5]: Lege kostenlos zwei Entwicklungsmarker auf eine in diesem Datenfort installierte Karte. Nur wenn der Runner das letzte ICE an diesem Datenfort passiert, und nur einmal pro Run.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Hand-painted narrative realism on board. Small observed human details, strange light on skin, rubbed oil paint, crisp foreground, muted distance. No modern concept art. Lesley Major, tall middle aged Black systems engineer with long braids pinned up above a white collar, behind the glass of a remote data fort. Fog and electric yellow. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Paint ONE original full-bleed illustration only, for the fictional NETGRID tabletop game. Wide landscape 16:9 horizontal composition. Top fifth will be under a title later so use it as continuous background. Keep all essential action LARGE in the middle and lower two thirds, away from outside 15% left and right for cropping. Future dreamed up in 1995. Clever grotesque visual wit, arresting silhouette, readable as a tiny printed image. No text at all, no letters, digits, UI, logos, signatures, borders, captions or card frame. No modern movie gloss. Lesley Major, veteran Black woman sysop with short twisting braids swept back and one brass neural plug, on duty during a break-in. She smirks as she slams both big red levers forward together on an olive industrial console. Two extra orange floors telescope rapidly out of a mechanical model skyscraper, throwing the tiny black avatar of an intruder off balance on the roof. Model and levers dominate front, her expressive sharp eyes behind at center. Vigorous 1990s gouache editorial caricature, deep aubergine and mustard, dusty side light, tube monitors and a cooling fan.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "f37e0fe9851864cecfc8ddb4941abe05c1765fc887710cfcf9cf10a9cb17e4c8",
+        "generatedOn": "2026-12-30",
+        "sha256": "192efb04e9323849192c55442d9c30c59445f9d05616a7e32373d1cbd94d895f",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -10641,8 +10641,8 @@
       "art": "art/onr_proteus_062_lesley-major.png",
       "rendered": {
         "full": "rendered/full/onr_proteus_062_lesley-major.webp",
-        "fullSha256": "d5ab08362e2a16ff5b4de91b2990063354f77574c81fa1ff886994aa185907ff",
-        "fullByteSize": 498950
+        "fullSha256": "b6c606bb2a230a65debcf4261f952d15a097bc6a923be85333716c44041f8a8b",
+        "fullByteSize": 587062
       }
     },
     {
@@ -11303,12 +11303,12 @@
       "trashCost": null,
       "sourceText": "When you score Superserum, remove all Virus counters, and avoid receiving the next two Virus counters Runner gives to you.",
       "localizedRulesText": "Wenn du diese Agenda wertest, entferne alle Virusmarker. Vermeide außerdem die nächsten zwei Virusmarker, die der Runner dir gibt.",
-      "artPrompt": "Single borderless original artwork for a mid-1990s speculative cyberpunk card. Landscape wide 16:9. The sides can bleed away. The top strip is part of the picture but has no crucial detail. No letters, no readable type, no branding or numbers, no captions or card frame. Absolutely no painterly fantasy game look, no modern UI, no neon city. Severe late-twentieth-century scientific magazine photomontage. Enormous pink thumbprint like a labyrinth, skin whorls clearly visible. A startlingly clean circular island in the whorls is spreading from a single drop of white serum at the centre, erasing dozens of tiny black beetle shapes like specks of ink. No vial or hands. An abstract two-dimensional pattern printed in dark claret and arterial red on dusty coral paper, brilliant white centre. Halftone etching, sharp precise image with distressed edges.",
+      "artPrompt": "Paint ONE original full-bleed illustration only, for the fictional NETGRID tabletop game. Wide landscape 4:3 horizontal composition. Top fifth will be under a title later so use it as continuous background. Keep all essential action LARGE in the middle and lower two thirds, away from outside 15% left and right for cropping. Future dreamed up in 1995. Clever grotesque visual wit, arresting silhouette, readable as a tiny printed image. No text at all, no letters, digits, UI, logos, signatures, borders, captions or card frame. No modern movie gloss. Superserum antivirus program. Two anthropomorphic antibody shaped letter-Y white proteins in big golden boxing gloves, feet braced, face off against a striking red spiked virus monster with goofy angry eyes. Behind them a tilted transparent test tube pours out a wave of turquoise water on a dark plum circuit board. Tight triangular center cluster containing BOTH boxers and the viral creature. Vivid medical pop-art caricature in clean screen-printed flat shapes and rich graphic shadows like a vintage fight poster. Keep all characters in middle two thirds.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "c29dc1fe6ae94afe8cc501f9deed0595fea7dc3c2c780efeb26cc0c403bb1bdf",
+        "generatedOn": "2026-12-30",
+        "sha256": "7e3b7473d69bdae71d30d8d6710b20aeb10dd43ad2a707c9ed6343b1ebc64302",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -11321,8 +11321,8 @@
       "art": "art/onr_classic_002_superserum.png",
       "rendered": {
         "full": "rendered/full/onr_classic_002_superserum.webp",
-        "fullSha256": "f571cde3639b8de3b15a7d93f85612f5bc6a7951dea44b304f2514846a0ff506",
-        "fullByteSize": 692278
+        "fullSha256": "d522cf498621c15ed1228091656a0dc7b31825419d9b6df01071cb87c12e4be1",
+        "fullByteSize": 536370
       }
     },
     {

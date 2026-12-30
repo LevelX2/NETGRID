@@ -6,7 +6,7 @@
   "languages": ["en", "fr"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "502d221d93e4d06bbfc24770e4ca985bb1cd5ec2f0687cb53b7bec70a9278146",
+  "frameSHA256": "3a5cc7d2e90d08a60fbfa0c50ac43df6d435ed7101321f2bc0fbf3e6ac71c79f",
   "rendererSHA256": "14abfd03ffc59738b6b6c57dc711ceb1fe24c1f59bf79f236d6ae10177f98686",
   "cards": [
     {
@@ -4509,15 +4509,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_035_roadblock.png",
-        "sha256": "6d6ea3bba7c66039e38a88cc65ba2c3d1640c79e9e443e769216abb6842ef63d"
+        "sha256": "23e4dd919b183a6a52c3ec96453291dc979ddecc9b56d6c1ea87dd89da962bd4"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_035_roadblock.webp",
-        "sha256": "91eb327a75154377b2db6004184a0b1cb004b123c1d9fc212a493210c0873a2e"
+        "sha256": "7f1e67c0a2131ecde7dca0286651f1835e3bd8e7cd5c2c4206bc2c02b370c772"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_proteus_035_roadblock-en-4b4aa039a7fcd38b.webp",
-        "sha256": "4b4aa039a7fcd38b83cf3519cc62dc050bfa28dc267254c5e4fae3abb0c5965b",
+        "file": "generated-corporation-ice/onr_proteus_035_roadblock-en-6ece4fe4d36eb8e2.webp",
+        "sha256": "6ece4fe4d36eb8e214beaef4882c8398e97c3979bf6ac74e05a4a10881a9e531",
+        "byteSize": 502948,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -4525,13 +4526,12 @@
           "bottom": 677.4399999999998,
           "limit": 746,
           "lineCount": 11
-        },
-        "byteSize": 559116
+        }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_035_roadblock-fr-5355e90d71366de4.webp",
-        "sha256": "5355e90d71366de4c39b5f99073fab5f0c763ef5dfc949911ec04b3c6585f079",
-        "byteSize": 565250
+        "file": "generated-corporation-ice/onr_proteus_035_roadblock-fr-1ee11efbafa8fb53.webp",
+        "sha256": "1ee11efbafa8fb530ee356f6737675409af62ef8d926911b4e80777be574c7cc",
+        "byteSize": 501800
       }
     },
     {
@@ -4615,15 +4615,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_037_scaffolding.png",
-        "sha256": "23960f363bc3a0952073eb5e8ba3bc7932ab04ede9abaabada9ae7650e230e6d"
+        "sha256": "7d6d1f9f472c0bc15674603ac25a092be5314c25c998edc55667d6dc0f2339b7"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_037_scaffolding.webp",
-        "sha256": "5bc965353a54823c3de09a9a7d91a68908fdabff6822009428b36b578996e0b9"
+        "sha256": "293c15c2aadbe9fb3c68be8ba4c347672686ace13b05d9128d22fcb911d86ad4"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_proteus_037_scaffolding-en-afef5f864fd30e6a.webp",
-        "sha256": "afef5f864fd30e6a568e398c5685743fc1b64982a9a324f1576b2a52667fa34b",
+        "file": "generated-corporation-ice/onr_proteus_037_scaffolding-en-8c2aa3d23ad1c667.webp",
+        "sha256": "8c2aa3d23ad1c667d98dc456bacb1bff5b05679b1e4c15a807b473e1f7a6d457",
+        "byteSize": 610628,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -4631,13 +4632,12 @@
           "bottom": 470.4399999999999,
           "limit": 746,
           "lineCount": 6
-        },
-        "byteSize": 526202
+        }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_037_scaffolding-fr-d37bbaaf643dac8e.webp",
-        "sha256": "d37bbaaf643dac8ec603bc016185d1855b65d40c685fccdb4dead7f84ef2e37d",
-        "byteSize": 532524
+        "file": "generated-corporation-ice/onr_proteus_037_scaffolding-fr-1f5e84e141b28500.webp",
+        "sha256": "1f5e84e141b28500c49f6252190f1d75e6cad9e261762bb1420c02ed655a49f1",
+        "byteSize": 613352
       }
     },
     {

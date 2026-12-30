@@ -6,7 +6,7 @@
   "languages": ["en", "fr"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "502d221d93e4d06bbfc24770e4ca985bb1cd5ec2f0687cb53b7bec70a9278146",
+  "frameSHA256": "3a5cc7d2e90d08a60fbfa0c50ac43df6d435ed7101321f2bc0fbf3e6ac71c79f",
   "rendererSHA256": "d2a4b3a416b71d1b85fa2b9507005df76849219c8f5121789d3b5d95511e7207",
   "cards": [
     {
@@ -278,15 +278,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_313_city-surveillance.png",
-        "sha256": "6a9a8d7e1820cced172eb83ac2a27484cef2b3dbac949d37220d7ef6e2d35da8"
+        "sha256": "d7ab5c846a8554943b2d5925072768781fddc10382fb8fdaf17e0ca18edb4db1"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_313_city-surveillance.webp",
-        "sha256": "d447677b19a09df07035219624cbb3cd65e1ee5d94a841f0ad5089da4e9490f1"
+        "sha256": "64aa9e449cf8abdfea325747029e93d2474857de266f03ac20ff1b427ab7d52a"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_313_city-surveillance-en-6ad9c4085c9ebfc9.webp",
-        "sha256": "6ad9c4085c9ebfc953e3039aa373e840282af6486b8bf9312649073bb998917c",
+        "file": "generated-corporation-nodes/onr_v1_313_city-surveillance-en-f94d105f0cca5ee1.webp",
+        "sha256": "f94d105f0cca5ee12fdaec0700163817cf012ca8e89f78c069bb1ee6d5253f44",
+        "byteSize": 573322,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -294,13 +295,12 @@
           "bottom": 940.5999999999998,
           "limit": 977,
           "lineCount": 6
-        },
-        "byteSize": 634430
+        }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_313_city-surveillance-fr-53199af0739a2767.webp",
-        "sha256": "53199af0739a2767c599d699bca01cb236a077a1d2cdeb014c41a0ac223ed388",
-        "byteSize": 629416
+        "file": "generated-corporation-nodes/onr_v1_313_city-surveillance-fr-1f1da8a324caf268.webp",
+        "sha256": "1f1da8a324caf268d797a43566c5a9852cd0c355235c077f19c6ead13bb5ff59",
+        "byteSize": 569510
       }
     },
     {

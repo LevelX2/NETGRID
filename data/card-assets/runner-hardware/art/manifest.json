@@ -495,16 +495,16 @@
         "en": "Techtronica™ Utility Suit"
       },
       "file": "onr_v1_143_techtronica-utility-suit.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Hand-painted narrative realism on board. Small observed human details, strange light on skin, rubbed oil paint, crisp foreground, muted distance. No modern concept art. An empty cobalt utility suit hangs beside a battered locker, tool pockets bulge with tangled data cords. Low sun filtering through grimy factory windows. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "An empty cobalt utility suit hangs beside a battered locker, tool pockets bulge with tangled data cords. Low sun filtering through grimy factory windows.",
+      "artPrompt": "Paint ONE original full-bleed illustration only, for the fictional NETGRID tabletop game. Landscape aspect ratio 4:3, almost square. Top fifth will be under a title later so use it as continuous background. Keep all essential action LARGE in the middle and lower two thirds, away from outside 15% left and right for cropping. Future dreamed up in 1995. Clever grotesque visual wit, arresting silhouette, readable as a tiny printed image. No text at all, no letters, digits, UI, logos, signatures, borders, captions or card frame. No modern movie gloss. Techtronica utility suit is simultaneously a protective work overall and a wearable cyberdeck. Close action view from high on a utility pole, an sideways wiry adult repairwoman hanging by safety webbing, cheerful face in middle of image clearly visible to right of center leaning past the cables, well away from edges, operating a thick beige fold-out 1990s keyboard strapped to her armored orange belly. Coiled multicore patchcords spring out of belt pouches into a junction box. A bent steel bolt caught in shoulder padding. Far below toy cars crawl through dirty green city fog. Vertiginous, bold foreshortening, chunky Franco-Belgian comic inks, industrial tangerine vs charcoal green. Frame her head, torso, chunky keys and wiring large. Keep the entire face within 20 percent of the exact middle of the canvas. Restrained size, show some negative space left and right. Ensure two arms, two gloved hands with excellent anatomy.",
+      "scene": "A technician’s deck harness doubles as armour.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-30"
       },
-      "sha256": "1bf56fd74a75078d8b6dc0dc51a891a1210d969d5303a81d4fb59dec330c4b72",
-      "width": 1672,
-      "height": 941
+      "sha256": "332a99f8b47870f8c5b308fa2fe2878a548a222fb2b08fa92aca5be19aa62d62",
+      "width": 1448,
+      "height": 1086
     },
     {
       "cardId": 356,
@@ -615,14 +615,14 @@
         "en": "Cortical Stimulators"
       },
       "file": "onr_proteus_135_cortical-stimulators.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Vintage hard airbrush magazine illustration. Smooth synthetic gradient fields, startling juxtaposition, flat cast shadows, saturated vinyl and razor thin reflected light. Two small polished cortical stimulation modules rest on either side of an artificial violet neural crystal, smoothing a jagged red signal into gentle pale ripples. No living brain or surgery. Minimal protective-device still life, silver, lavender and deep charcoal. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "Two small polished cortical stimulation modules rest on either side of an artificial violet neural crystal, smoothing a jagged red signal into gentle pale ripples. No living brain or surgery. Minimal protective-device still life, silver, lavender and deep charcoal.",
+      "artPrompt": "Paint ONE original full-bleed illustration only, for the fictional NETGRID tabletop game. Wide landscape 16:9 horizontal composition. Top fifth will be under a title later so use it as continuous background. Keep all essential action LARGE in the middle and lower two thirds, away from outside 15% left and right for cropping. Future dreamed up in 1995. Clever grotesque visual wit, arresting silhouette, readable as a tiny printed image. No text at all, no letters, digits, UI, logos, signatures, borders, captions or card frame. No modern movie gloss. Cortical stimulators intercept neural shock. Stark profile bust of an unimpressed elderly street hacker with a sharp nose, round 1990s spectacles and acupuncture-like small copper spark gaps strapped directly to temples with an ivory implant band. One bright forked cyan lightning arc jumps across two copper balls away from his scalp. His thin hair stands comically straight up, a tiny wisp of smoke. A witty medical safety poster in precise 3-color silkscreen, deep claret background, cream, turquoise, flat shadow shapes, exaggerated profile and absolutely deadpan eye. No writing.",
+      "scene": "A jolt passes through the temple contacts and leaves the runner’s hair on end.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-30"
       },
-      "sha256": "f16e890d3ff2f60e8eaacc071af5ad8d94ca6e54895a6148c75946e488de40e6",
+      "sha256": "f016956f029a997153722329ad95088dfdcb12b42023b7466a347161993aa25b",
       "width": 1672,
       "height": 941
     },

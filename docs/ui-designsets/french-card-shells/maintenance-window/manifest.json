@@ -808,13 +808,13 @@
       "printingId": "maintenance_window_mw-c63",
       "collectorNumber": "MW-C63",
       "title": "Remplacement sur nomenclature",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/ersatz-laut-stueckliste-5481c767.png",
-      "artSHA256": "06fd5b44debc3a0bb3ec8b047e97e7425bc9581a7bf84dd8a06b1db0bb597625",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c63-b33b3b84d46c.png",
+      "artSHA256": "b33b3b84d46c40d6ce6e5ccb7854cf4ab329426fb9c52ada0bdb265b4f4d11fe",
       "frenchRulesSHA256": "f4f3c924ea66cbc984ed4b8249d1af82e446d0d5abc3896de41aff7dd6744af4",
       "printedSpecSHA256": "a836b2b21064358395e21ef1d3d82e327966eb3ca38bcc272f9ae45786205b31",
       "file": "maintenance_window_mw-c63-fr-sans-titre.webp",
-      "sha256": "b885299b54969dfea67e5a3d773acac06a9660c458fbb836978a6ffa31f25d9e",
-      "ruleFont": 30.5
+      "sha256": "605adaafb21319089403899e604cf220a0dfdb56de8a404c1f2b1815d8bde3f4",
+      "ruleFont": 33
     },
     {
       "cardDefinitionId": 1233,
@@ -964,12 +964,12 @@
       "printingId": "maintenance_window_mw-c75",
       "collectorNumber": "MW-C75",
       "title": "Réserve de maintenance",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c75-1996.png",
-      "artSHA256": "9dcd458be8daa65ceb1f1fb6edd9f50c2ba8a704d9db049d05e80ce635dce057",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c75-99dfd4d22d14.png",
+      "artSHA256": "99dfd4d22d1419c09cc183228c07937250312e911badf518da56d898fdf98921",
       "frenchRulesSHA256": "ac628971bbab8f2110f87face5134d9161c5afdf8182356bb6fd83f58634a718",
       "printedSpecSHA256": "afbaea0c4b6d1f013cbe9611fad4fffffaf724451867422b37d4bc33ec872d39",
       "file": "maintenance_window_mw-c75-fr-sans-titre.webp",
-      "sha256": "c4bc168fcbbd4f692bf40bddedb8f5f010f73915544466b0823663be1b991860",
+      "sha256": "9f607151ad7c581282048b7b764e9d6df7e57a8a0254e20df199797d52eff552",
       "ruleFont": 36
     },
     {
@@ -2095,13 +2095,13 @@
       "printingId": "maintenance_window_mw-r79",
       "collectorNumber": "MW-R79",
       "title": "Ville fantôme",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r79-1996.png",
-      "artSHA256": "49bfa146551c6b6aa2ba57b37ef7955670d976bdcef389b134a59594ab362025",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r79-25bd9dc36b29.png",
+      "artSHA256": "25bd9dc36b298365180764ed4c5d34a8550031f8d7b2cc0c312a0b0fc777db8d",
       "frenchRulesSHA256": "43fcfc76f4c412cfc86607861aacbbe1dbb6fa5131500223173bba47b782deb0",
       "printedSpecSHA256": "dbbe5479de4d7f64b15b8508f2020202003a511a0ab7dfeb8c948bb908a458a1",
       "file": "maintenance_window_mw-r79-fr-sans-titre.webp",
-      "sha256": "ac9c260df7b7bf601d58ab0d09aff92bc6976b70c9289e7b4bf8fe26a886887c",
-      "ruleFont": 35
+      "sha256": "2f0e9b79a35804146b77e9ff501f9007554b7b71d05b82dfa6a87432059073e5",
+      "ruleFont": 36
     },
     {
       "cardDefinitionId": 1324,
