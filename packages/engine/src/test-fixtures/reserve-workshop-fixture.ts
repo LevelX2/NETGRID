@@ -1,3 +1,4 @@
+import { installPreparedRunnerFixtureCard } from "./runner-fixture-setup";
 import { DEMO_DECKS, type GameState } from "@netgrid/shared";
 import {
   createMechanicFixtureGameAfterSetup,
@@ -61,13 +62,7 @@ export function reserveWorkshopFixture(
   });
   return { state, source, material, target };
 }
-export function installWorkshop(state: GameState, source: string) {
-  return apply(
-    state,
-    "runner",
-    (a) => a.type === "install_card" && a.payload?.cardId === source,
-  );
-}
+export const installWorkshop = installPreparedRunnerFixtureCard;
 export function prepareWorkshop(
   state: GameState,
   source: string,

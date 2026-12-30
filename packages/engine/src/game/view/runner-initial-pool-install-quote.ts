@@ -2,6 +2,7 @@ import type { GameState, LegalAction } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { visibleRunnerRunContinuationBoard } from "./runner-run-continuation-board";
+import { preservesRunnerInstallQuoteBoard } from "./runner-install-quote-board-comparison";
 
 /** Shared paid installation quote for initial pools and installation-dependent
  * strength, plus Cyberpunk crew used by breach events. The callback executes
@@ -89,38 +90,8 @@ export function visibleRunnerInitialPoolInstallQuote(
     ...after,
     stateVersion: state.stateVersion,
   });
-  const geometry = (b: typeof beforeBoard) =>
-    b.servers.map((s) => ({
-      id: s.id,
-      ice: s.ice.map((c) => c.instanceId),
-      root: s.root.map((c) => c.instanceId),
-    }));
-  const knownCorp = new Map(
-    beforeBoard.servers
-      .flatMap((s) => [...s.ice, ...s.root])
-      .filter((c) => c.known)
-      .map((c) => [c.instanceId, c.definitionId]),
-  );
-  const knownRunner = new Map(
-    [
-      ...state.runner.grip,
-      ...state.runner.heap,
-      ...state.runner.rig.programs,
-      ...state.runner.rig.hardware,
-      ...state.runner.rig.resources,
-    ].map((id) => [id, state.cardInstances[id]!.definitionId]),
-  );
   if (
-    JSON.stringify(geometry(beforeBoard)) !==
-      JSON.stringify(geometry(afterBoard)) ||
-    afterBoard.servers.some((s) =>
-      [...s.ice, ...s.root].some(
-        (c) => c.known && knownCorp.get(c.instanceId) !== c.definitionId,
-      ),
-    ) ||
-    afterBoard.own.rig?.some(
-      (c) => knownRunner.get(c.instanceId) !== c.definitionId,
-    ) ||
+    !preservesRunnerInstallQuoteBoard(state, beforeBoard, afterBoard) ||
     !afterBoard.own.rig?.some((c) => c.instanceId === target.instanceId)
   )
     return { ...frame, complete: false, reason: "unresolved_transition" };

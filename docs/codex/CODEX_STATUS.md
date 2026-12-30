@@ -152,9 +152,16 @@ matches all 1,637 original paths across 22 assignments. At `b19d0b6857`,
 216 had changed and 26 were new. Local acceptance of RGE-21 through RGE-23
 covered 24 cross-card cases, 42 RIP cases and five checks of fort counters
 and Corp quotes. All 71 passed. No new HIGH or MEDIUM issue was confirmed.
-[Three P2 assignments](../architecture/engine/proper-engine.md#p2-aufträge-aus-rge-18-und-rge-20)
-were queued for Dot on `e0a91791bb`. Review U09 (fixture helpers), U10
-(action searches) and U11 (Runner install previews) separately on return.
+The review was integrated in `d3c797d7d5`. Local acceptance of
+[U09 to U11](../architecture/engine/proper-engine.md#p2-aufträge-aus-rge-18-und-rge-20)
+covered 69 passing cases and two focused strict type checks. U09 shares
+fixture setup (`553d0315c5`). A separate test correction (`bf7e3862d1`)
+binds both Swiss Bank payouts. U10 (`d9b930e4b4`) reduced offer reads in
+the two-pump fixture from eight to three. U11 (`7e77ef9f90`) shares the
+Runner install preview board check. These changes are on the work branch.
+[U12 to U14](../architecture/engine/proper-engine.md#p2-aufträge-aus-rge-21-und-rge-23)
+were queued on `e0a91791bb` for installed cards, fort counters and Proteus
+replay checks.
 
 ### Better Tests
 

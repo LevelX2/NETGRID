@@ -1,3 +1,4 @@
+import { installPreparedRunnerFixtureCard } from "./runner-fixture-setup";
 import { DEMO_DECKS, type GameState, type ServerId } from "@netgrid/shared";
 import { getLegalActions } from "../index";
 import {
@@ -54,13 +55,7 @@ export function programReserveFixture(
   return { state, source, target };
 }
 
-export function installReserveSource(state: GameState, source: string) {
-  return apply(
-    state,
-    "runner",
-    (a) => a.type === "install_card" && a.payload?.cardId === source,
-  );
-}
+export const installReserveSource = installPreparedRunnerFixtureCard;
 
 export function runToReserveChoice(
   state: GameState,

@@ -5,6 +5,7 @@ import type {
 } from "@netgrid/shared";
 import { preEncounterInstallSources } from "../run/pre-encounter-install-window";
 import { visibleRunnerRunContinuationBoard } from "./runner-run-continuation-board";
+import { preservesRunnerInstallQuoteBoard } from "./runner-install-quote-board-comparison";
 
 /** The injected installer is the execution owner, not a second card interpreter. */
 export function visibleRunnerPreEncounterInstallQuote(
@@ -108,41 +109,9 @@ export function visibleRunnerPreEncounterInstallQuote(
     ...after,
     stateVersion: state.stateVersion,
   });
-  const geometry = (board: typeof beforeBoard) =>
-    board.servers.map((s) => ({
-      id: s.id,
-      ice: s.ice.map((c) => c.instanceId),
-      root: s.root.map((c) => c.instanceId),
-    }));
-  const knownCorp = new Map(
-    beforeBoard.servers
-      .flatMap((s) => [...s.ice, ...s.root])
-      .filter((c) => c.known)
-      .map((c) => [c.instanceId, c.definitionId]),
-  );
-  const knownRunner = new Map(
-    [
-      ...state.runner.grip,
-      ...state.runner.heap,
-      ...state.runner.rig.programs,
-      ...state.runner.rig.hardware,
-      ...state.runner.rig.resources,
-    ].map((id) => [id, state.cardInstances[id]!.definitionId]),
-  );
   // An offer may describe deterministic effects on current knowledge, never
   // reveal identities that the native action would teach only after submission.
-  if (
-    JSON.stringify(geometry(beforeBoard)) !==
-      JSON.stringify(geometry(afterBoard)) ||
-    afterBoard.servers.some((s) =>
-      [...s.ice, ...s.root].some(
-        (c) => c.known && knownCorp.get(c.instanceId) !== c.definitionId,
-      ),
-    ) ||
-    afterBoard.own.rig?.some(
-      (c) => knownRunner.get(c.instanceId) !== c.definitionId,
-    )
-  )
+  if (!preservesRunnerInstallQuoteBoard(state, beforeBoard, afterBoard))
     return { ...frame, complete: false, reason: "unresolved_transition" };
   return {
     ...frame,

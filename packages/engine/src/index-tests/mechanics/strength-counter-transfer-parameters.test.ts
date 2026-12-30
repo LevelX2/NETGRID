@@ -175,9 +175,14 @@ it.each(combinations)(
     assertReplay(before, accepted);
   },
 );
-it.each([3, 5])(
-  "preserves price %s and source/target bindings through hidden payment support",
-  (price) => {
+it.each([
+  [3, 2, 5],
+  [3, 6, 6],
+  [5, 2, 5],
+  [5, 6, 6],
+] as const)(
+  "preserves price %i and source/target bindings through hidden payment support (Swiss payout %i)",
+  (price, payout, balance) => {
     const original = transferRules.strengthTransferRule,
       rule = original(1021)!;
     vi.spyOn(transferRules, "strengthTransferRule").mockImplementation((id) =>
@@ -231,10 +236,10 @@ it.each([3, 5])(
         s,
         "runner",
         "activated_card_ability",
-        (a) => a.source === swiss || a.payload?.cardId === swiss,
+        (a) => a.source === swiss && a.payload?.gainCreditsAmount === payout,
       ),
     );
-    expect(s.runner.credits).toBe(6);
+    expect(s.runner.credits).toBe(balance);
     const continuation = getLegalActions(s, "runner").find(
       (a) => a.actionId === pay.actionId,
     )!;
@@ -245,7 +250,7 @@ it.each([3, 5])(
       payment: { normalCreditsSpent: price },
     });
     s = apply(s, continuation);
-    expect(s.runner.credits).toBe(6 - price);
+    expect(s.runner.credits).toBe(balance - price);
     expect(s.runnerCostPenaltySupportWindow).toBeUndefined();
     expect(s.strengthCounterTransfer).toBeUndefined();
     expect(s.runner.heap).toContain(swiss);
