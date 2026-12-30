@@ -394,17 +394,27 @@ Spundwand und ihre Kombination einschließlich des Stärkeschubendes.
 für Hochformat bis einschließlich 600 CSS-Pixel. Das gilt auch im Replay.
 Der Wechsel der Fenstergröße schreibt keine Einstellungen zurück.
 `ActiveServerGrid` verwendet für die Spielmatte in beiden Sichten die
-Reihenfolge HQ, F&E, Archiv, numerisch sortierte Remotes. Die eigene Seite
-liegt unten. ICE 1 liegt am nächsten am Fort. Die Bildfläche dreht sich
+Reihenfolge Archiv, F&E, HQ, numerisch sortierte Remotes. Die eigene Seite
+liegt unten. Das ICE liegt vor dem Fort auf der Seite des Runners.
+ICE 1 liegt am nächsten am Fort. Die Bildfläche dreht sich
 90° nach links, Positionsnummern, Menüs und Textkarten bleiben aufrecht.
 Die ICE-Nummer sitzt in beiden Sichten rechts oben mit gleichem Überstand
 nach oben und rechts. Das Augensymbol für betrachtetes ICE steht darunter.
 So bleibt die Rez-Kostenangabe der gedrehten Karte links oben sichtbar.
 Die Fortreihe steht mittig, solange sie vollständig ins Fenster passt.
-Vor jedem Fortnamen steht das gemeinsame `ZoneIdentityIcon` des Forts.
-Aus Korp-Sicht schließen die Forts unten bündig ab. Fortname, Kartenanzahl
-und Einklappknopf stehen unter dem Fortinhalt. Aus Runner-Sicht sind die
-Forts oben bündig und die Bedienelemente stehen über dem Inhalt.
+Archiv, F&E und HQ tragen je eine eigene Form, Farbe und ein eigenes Muster
+sowie das gemeinsame `ZoneIdentityIcon`. Remotes zeigen ihre Nummer groß in
+einem gestrichelten Rahmen. Die Farben stehen als `--fort-*` in `tokens.css`
+und `theme.css`. Gelb bleibt dem laufenden Run und Violett dem Runner
+vorbehalten.
+Ein Fort besteht aus Überschrift, Root und einer Mauer mit Tor zum ICE.
+Bei den zentralen Forts liegt hinter dem Tor der Stapel, also HQ-Karten
+und F&E als Rückseiten (`FortPile`) oder die Vorschau der Ablage. Der Root
+liegt dahinter und erscheint dort nur mit installierten Karten.
+Die Mauern aller Forts stehen auf einer Linie. Forts mit mehr Inhalt wachsen
+vom ICE weg. Aus Korp-Sicht stehen Fortname, Kartenanzahl und Einklappknopf
+unter dem Fortinhalt, aus Runner-Sicht darüber. Aus Korp-Sicht verdeckt
+inneres ICE die äußere Karte, damit Rez-Kosten und Nummer sichtbar bleiben.
 Bei Überbreite bleibt der Anfang der Reihe erreichbar. Nur wenn die Reihe
 horizontal scrollbar ist, erscheint „Fort anzeigen“. Der Fortname im
 Run-Fenster führt per Klick oder Tastatur zurück zum aktuellen ICE oder
@@ -412,15 +422,17 @@ zum Root des angegriffenen Forts. Die übrige Kopfzeile des schwebenden
 Fensters bleibt zum Verschieben nutzbar.
 Bei verändertem Ziel oder ICE-Index rückt die aktuelle Position ins Bild.
 
-Im aktiven Spiel zeigt die Spielmatte dem Runner vor einem Run den
-Run-Knopf neben jedem Fortnamen. Ein einzelnes `start_run`-Angebot für
-dieses Fort startet den Run direkt, einschließlich eines Bonus-Runs.
+Im aktiven Spiel ist die Fortüberschrift (`FortHeader`) vor einem Run der
+Run-Knopf des Runners. Das Run-Symbol erscheint nur mit einem Angebot. Ein
+einzelnes `start_run`-Angebot für dieses Fort startet den Run direkt,
+einschließlich eines Bonus-Runs. Auf Geräten mit grobem Zeiger verlangt der
+direkte Start einen zweiten Tipp auf dieselbe Überschrift.
 Das Aktionssymbol erscheint nur für einen angebotenen Klickpreis.
-Bei mehreren Angeboten öffnet der Knopf die Fortauswahl im Aktionsbereich.
-Ohne Angebot bleibt der Knopf deaktiviert. Die Fortzuordnung folgt
+Bei mehreren Angeboten öffnet die Überschrift die Fortauswahl im
+Aktionsbereich. Ohne Angebot wählt sie das Fort aus. Die Fortzuordnung folgt
 `serverTargetIdForAction`. Die Fortsetzung einer unterbrochenen Zahlung
-bleibt im Aktionsbereich. Korp, Replay und KI-Beobachtung zeigen keine
-Run-Knöpfe an den Forts.
+bleibt im Aktionsbereich. Korp, Replay und KI-Beobachtung zeigen kein
+Run-Symbol an den Forts.
 
 Bis zu zwei installierte Karten stehen direkt im Fort. Ab drei Karten
 öffnet die gezählte Vorschau einen Dialog mit allen Karten in der für die

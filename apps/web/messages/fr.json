@@ -3323,6 +3323,7 @@
       "currentIce": "Glace actuelle",
       "startAction": "Démarrer {action}",
       "runShort": "Pirater",
+      "confirmRun": "Touchez encore pour lancer",
       "chooseRun": "Choisir le piratage de {server}",
       "runUnavailable": "Piratage de {server} indisponible pour le moment",
       "hiddenCorpHq": "QG de la Corp, cartes cachées ({count})",

@@ -413,7 +413,7 @@ async function renderFortColumns(page: Page, minimum = 70) {
 
 async function renderScrolledCorpBoard(page: Page) {
   await renderFortColumns(page);
-  await page.setViewportSize({ width: 1920, height: 720 });
+  await page.setViewportSize({ width: 1920, height: 880 });
   // Leave the usual space below the board for the fixed hand.
   await page.addStyleTag({ content: "body { padding-bottom: 240px; }" });
   for (const name of ["Plan", "Corp", "Fit"])
@@ -523,7 +523,7 @@ test("Corp agenda menu and advancement keep the playmat at the scroll limit", as
   expect(await position()).toEqual(before);
 });
 
-test("Small forts fit together without shrinking the run controls", async ({
+test("Small forts fit together and keep usable run controls", async ({
   page,
 }) => {
   await renderFortColumns(page, 25);
@@ -531,8 +531,9 @@ test("Small forts fit together without shrinking the run controls", async ({
   const chooser = page.locator(".fortNav select");
   await expect(chooser).toBeVisible();
   await page.getByRole("button", { name: "Plan", exact: true }).click();
-  const run = scroller.locator(".serverRunButton").first();
-  const initial = await run.boundingBox();
+  const run = scroller.locator(
+    '[data-server-id="hq"][data-testid="server-run-action"]',
+  );
   await page.getByRole("button", { name: "Fit", exact: true }).click();
   await page.setViewportSize({ width: 1080, height: 740 });
   await expect(chooser).toHaveCount(0);
@@ -546,7 +547,9 @@ test("Small forts fit together without shrinking the run controls", async ({
       .poll(async () => (await ice.boundingBox())!.width)
       .toBeCloseTo(151 * 0.25, 0);
   }
-  expect((await run.boundingBox())!.height).toBeCloseTo(initial!.height, 1);
+  const { width, height } = (await run.boundingBox())!;
+  expect(height).toBeGreaterThanOrEqual(43);
+  expect(width).toBeGreaterThanOrEqual(60);
   const overflowing = await forts.evaluateAll((items) =>
     items.flatMap((fort) => {
       const bounds = fort.getBoundingClientRect();
@@ -574,6 +577,11 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   await renderFortColumns(page);
   const row = page.locator(".fortScroller");
   await expect(row.locator("article")).toHaveCount(9);
+  expect(
+    await row
+      .locator("article")
+      .evaluateAll((forts) => forts.map((fort) => fort.dataset.serverId)),
+  ).toEqual(["archives", "rd", "hq", "r1", "r2", "r3", "r4", "r5", "r6"]);
   const checkOverlap = async (fixed?: number) => {
     for (const [id, ratio] of [
       ["rd", 0],
@@ -630,7 +638,10 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   const checkFortAlignment = async (side: "runner" | "corp") => {
     const forts = await row.locator("article.server").evaluateAll((servers) =>
       servers.map((server) => {
-        const { top, bottom } = server.getBoundingClientRect();
+        const { top, bottom } = server
+          .querySelector(".fortBox")!
+          .getBoundingClientRect();
+        const ice = server.querySelector(".iceLane")!.getBoundingClientRect();
         const lead = server
           .querySelector(".serverLead")!
           .getBoundingClientRect();
@@ -640,13 +651,14 @@ test("Fort columns preserve positions, focus and separate installed Archives car
         return {
           top,
           bottom,
-          leadAbove: lead.bottom <= body.top,
-          leadBelow: lead.top >= body.bottom,
+          leadAbove: lead.bottom <= body.top && bottom <= ice.top + 0.01,
+          leadBelow: lead.top >= body.bottom && top >= ice.bottom - 0.01,
         };
       }),
     );
     expect(forts).toHaveLength(9);
-    const edge = side === "corp" ? "bottom" : "top";
+    // The walls facing the ICE are level, whatever a fort holds behind them.
+    const edge = side === "corp" ? "top" : "bottom";
     const edges = forts.map((fort) => fort[edge]);
     expect(Math.max(...edges) - Math.min(...edges)).toBeLessThan(0.01);
     for (const fort of forts) {
@@ -683,12 +695,21 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   );
   await expect(
     row.locator(".serverContextButton > .zoneIdentityIcon"),
-  ).toHaveCount(9);
+  ).toHaveCount(3);
+  await expect(row.locator(".fortNumber")).toHaveText([
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+  ]);
+  await expect(row.locator(".fortPile.hq .cardSlot")).toHaveCount(5);
+  await expect(row.locator(".fortPile.rd .cardSlot")).toHaveCount(5);
   for (const [server, icon] of [
     ["hq", "building-2"],
     ["rd", "flask-conical"],
     ["archives", "clipboard"],
-    ["r1", "shield"],
   ]) {
     await expect(
       row.locator(
@@ -703,9 +724,12 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   const plan = page.getByRole("button", { name: "Plan", exact: true });
   await plan.click();
   const start = (id: string) =>
-    row.locator(`[data-server-id="${id}"] .serverRunButton`);
+    row.locator(`[data-server-id="${id}"] .fortHeader`);
   const resultLabel = page.getByTestId("run-result");
-  await expect(start("archives")).toBeDisabled();
+  await expect(row.getByTestId("server-run-action")).toHaveCount(3);
+  await expect(start("archives").locator(".fortRunIcon")).toHaveCount(0);
+  await start("archives").click();
+  await expect(page.getByTestId("run-result")).toHaveText("select-archives");
   await expect(start("hq").locator(".costActionIcon")).toBeVisible();
   await start("hq").click();
   await expect(resultLabel).toHaveText("direct");
@@ -908,4 +932,33 @@ test("Fort columns preserve positions, focus and separate installed Archives car
       ).toBeLessThanOrEqual(width);
     }
   }
+});
+
+test("Touch screens confirm a direct Run with a second tap", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ hasTouch: true });
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    const matchMedia = window.matchMedia.bind(window);
+    window.matchMedia = (query) =>
+      query === "(pointer: coarse)"
+        ? ({ matches: true } as MediaQueryList)
+        : matchMedia(query);
+  });
+  await renderFortColumns(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Plan", exact: true }).click();
+  const header = (id: string) =>
+    page.locator(`article[data-server-id="${id}"] .fortHeader`);
+  const result = page.getByTestId("run-result");
+  await header("rd").click();
+  await expect(header("rd")).toHaveAccessibleName(/Zum Starten erneut tippen/);
+  await expect(result).toHaveText("");
+  await header("hq").click();
+  await expect(header("rd")).not.toHaveAccessibleName(/erneut tippen/);
+  await expect(result).toHaveText("");
+  await header("hq").click();
+  await expect(result).toHaveText("direct");
+  await context.close();
 });

@@ -3323,6 +3323,7 @@
       "currentIce": "Aktuelles ICE",
       "startAction": "{action} starten",
       "runShort": "Run",
+      "confirmRun": "Zum Starten erneut tippen",
       "chooseRun": "Run auf {server} auswählen",
       "runUnavailable": "Run auf {server} derzeit nicht möglich",
       "hiddenCorpHq": "Korp-HQ: {count}, verdeckte Karten",

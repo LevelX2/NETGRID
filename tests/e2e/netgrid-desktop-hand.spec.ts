@@ -23,11 +23,10 @@ test("Runner starts a legal HQ run directly from the playmat", async ({
   await page.getByRole("checkbox", { name: /Spielerleisten/ }).check();
   await returnToGame(page);
   const run = (id: string) =>
-    page.locator(`article[data-server-id="${id}"] .serverRunButton`);
+    page.locator(`article[data-server-id="${id}"] .fortHeader.canRun`);
   for (const id of ["hq", "rd", "archives"]) {
     await expect(run(id)).toBeEnabled();
-    await expect(run(id).locator(".serverRunGlyph svg")).toBeVisible();
-    await expect(run(id)).toHaveText("Run");
+    await expect(run(id).locator(".fortRunIcon svg")).toBeVisible();
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(run("hq")).toHaveAccessibleName(/Run auf HQ starten/);

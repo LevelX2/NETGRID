@@ -904,7 +904,7 @@ test.describe("Spielablauf im Browser", () => {
       `[data-testid="server"][data-server-id="${targetId}"]`,
     );
     const targetLabel = await target
-      .locator(".serverContextButton")
+      .locator(".fortName, .serverContextButton:not(.fortHeader)")
       .first()
       .textContent();
     await runAction.evaluate((button) =>
@@ -955,7 +955,7 @@ test.describe("Spielablauf im Browser", () => {
       `[data-testid="server"][data-server-id="${targetId}"]`,
     );
     const targetLabel = await target
-      .locator(".serverContextButton")
+      .locator(".fortName, .serverContextButton:not(.fortHeader)")
       .first()
       .textContent();
     await runAction.click();

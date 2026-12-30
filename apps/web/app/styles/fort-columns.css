@@ -1,3 +1,11 @@
+/* Without "&": its form in this typeface reads as an 8 in "F&E" and "R&D". */
+@font-face {
+  font-family: "Chakra Petch";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/chakra-petch-latin-700.woff2") format("woff2");
+  unicode-range: U+0-25, U+27-FF;
+}
 .fortColumns {
   min-width: 0;
   display: grid;
@@ -28,143 +36,495 @@
   padding: 5px 0 9px;
   min-width: 0;
 }
+/* Every fort spans two rows: the fort itself and the ICE in front of it. The
+   shared grid line keeps all walls level when a fort holds more cards. */
 .fortColumns .serverRow.columns {
-  flex-wrap: nowrap;
-  align-items: flex-start;
-  gap: 10px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: max-content;
+  grid-template-rows: auto auto;
+  align-items: stretch;
+  gap: 0 10px;
 }
 .fortColumns .serverRow .server {
+  --fort: var(--fort-remote);
+  --fort-fill: color-mix(in srgb, var(--fort) 9%, var(--fort-base));
+  --fort-pattern: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--fort) 13%, transparent) 0 7px,
+    transparent 7px 14px
+  );
+  --fort-shape: none;
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
   /* Leave room for the controls even when ICE is only a thumbnail. */
   width: max(
     min(154px, calc(88px + 80px * var(--lane-card-scale))),
     calc(151px * var(--lane-card-scale) + 26px)
   );
   max-width: none;
-  flex: none;
-  padding: 5px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
   scroll-snap-align: start;
 }
-.fortColumns .server .serverLayout,
-.fortColumns .server .serverBody,
-.fortColumns .server .pairedServerLanes {
-  width: 100%;
+.fortColumns .serverRow .server[data-server-id="hq"] {
+  --fort: var(--fort-hq);
+  --fort-shape: polygon(
+    14px 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    0 100%,
+    0 14px
+  );
+}
+.fortColumns .serverRow .server[data-server-id="rd"] {
+  --fort: var(--fort-rd);
+  --fort-shape: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
+}
+.fortColumns .serverRow .server[data-server-id="archives"] {
+  --fort: var(--fort-archives);
+  --fort-shape: polygon(0 0, 55% 0, 62% 8px, 100% 8px, 100% 100%, 0 100%);
+}
+.fortColumns[data-viewer="corp"] .server[data-server-id="hq"] {
+  --fort-shape: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    14px 100%,
+    0 calc(100% - 14px)
+  );
+}
+.fortColumns[data-viewer="corp"] .server[data-server-id="rd"] {
+  --fort-shape: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 22px),
+    calc(100% - 22px) 100%,
+    0 100%
+  );
+}
+.fortColumns[data-viewer="corp"] .server[data-server-id="archives"] {
+  --fort-shape: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 8px),
+    62% calc(100% - 8px),
+    55% 100%,
+    0 100%
+  );
+}
+.fortColumns .serverRow .server.activeRunTarget {
+  --fort: var(--cue);
+  box-shadow: none;
+}
+.fortColumns .serverRow .server.selectedActionSource {
+  outline: 0;
+}
+.fortColumns .server.selectedActionSource .fortBox {
+  outline: 2px solid color-mix(in srgb, var(--runner), white 18%);
+  outline-offset: 2px;
+}
+.fortBox {
+  position: relative;
+  grid-row: 1;
+  align-self: end;
   display: flex;
   flex-direction: column;
-  gap: 6px;
   min-width: 0;
+}
+.fortColumns .server > .pairedServerLane {
+  grid-row: 2;
+  align-self: start;
+}
+.fortColumns[data-viewer="corp"] .fortBox {
+  grid-row: 2;
+  align-self: start;
+  flex-direction: column-reverse;
+}
+.fortColumns[data-viewer="corp"] .server > .pairedServerLane {
+  grid-row: 1;
+  align-self: end;
+}
+/* The outline is a filled shape behind the content, so markers and menus are
+   never clipped by it. */
+.fortShape,
+.fortShape::before {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--fort-shape);
+  pointer-events: none;
+}
+.fortShape {
+  background: var(--fort);
+}
+.fortShape::before {
+  content: "";
+  inset: 1.5px;
+  background: var(--fort-fill);
+}
+.fortColumns
+  .server:not(
+    [data-server-id="hq"],
+    [data-server-id="rd"],
+    [data-server-id="archives"]
+  )
+  .fortShape {
+  border: 1.5px dashed var(--fort);
+  background: none;
+}
+.fortColumns
+  .server:not(
+    [data-server-id="hq"],
+    [data-server-id="rd"],
+    [data-server-id="archives"]
+  )
+  .fortShape::before {
+  inset: 0;
+}
+/* The wall facing the ICE, with its gate. */
+.fortBox::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 5px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    var(--fort) 34%,
+    transparent 34% 66%,
+    var(--fort) 66%
+  );
+}
+.fortColumns[data-viewer="corp"] .fortBox::after {
+  inset: 0 0 auto;
 }
 .fortColumns .server .serverLead {
+  position: relative;
+  container-type: inline-size;
   display: flex;
-  flex-flow: row wrap;
-  justify-content: space-between;
-  align-items: center;
-  border: 0;
-  gap: 4px;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0;
+  min-height: max(44px, calc(66px * var(--lane-card-scale)));
   padding: 0;
-}
-.fortColumns .serverLeadTop {
-  flex: 1 1 68px;
-  display: grid;
-  grid-auto-flow: row;
-  justify-items: start;
-  min-width: 0;
-}
-.fortColumns .serverLeadTop :is(.rigGroupSideLabel, .serverCountSideLabel) {
-  writing-mode: horizontal-tb;
-  transform: none;
-  white-space: normal;
-  text-align: start;
-  justify-self: start;
-  max-width: 100%;
-  height: auto;
-  min-height: 0;
-  line-height: 1.2;
-  padding: 3px;
-  overflow-wrap: anywhere;
-}
-.fortColumns .serverLead .serverLeadBottom,
-.fortColumns .serverLead .serverRunButton {
-  margin: 0;
-  align-self: center;
-}
-.fortColumns .serverLeadTop .serverContextButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  font-size: 13px;
-  font-weight: 700;
-}
-.fortColumns .serverContextButton .zoneIdentityIcon {
-  flex: none;
-  width: 16px;
-  height: 16px;
   border: 0;
-  background: transparent;
 }
-.fortColumns .serverRunButton.serverRunButtonSide {
-  min-width: 42px;
-  min-height: 44px;
-  padding: 3px;
-  gap: 2px;
-  color: var(--text);
-  border-color: var(--runner-zone-accent);
-  background: color-mix(in srgb, var(--runner-zone-accent) 15%, var(--panel));
+.fortColumns .serverLead::before {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  clip-path: var(--fort-shape);
+  pointer-events: none;
+  background: var(--fort-pattern, none)
+    color-mix(in srgb, var(--fort) 26%, var(--fort-base));
+  background-size: var(--fort-pattern-size, auto);
 }
-.fortColumns .serverRunButton:enabled:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, var(--runner-zone-accent) 32%, var(--panel));
+.fortColumns .serverRow .server[data-server-id="hq"] {
+  --fort-pattern: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--fort) 16%, transparent) 0 1px,
+    transparent 1px 6px
+  );
 }
-.fortColumns .serverRunButton .serverRunActionIcon {
-  display: inline-flex;
+.fortColumns .serverRow .server[data-server-id="rd"] {
+  --fort-pattern: radial-gradient(
+    color-mix(in srgb, var(--fort) 32%, transparent) 1.1px,
+    transparent 1.6px
+  );
+  --fort-pattern-size: 9px 9px;
+}
+.fortColumns .serverRow .server[data-server-id="archives"] {
+  --fort-pattern: repeating-linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--fort) 20%, transparent) 0 1px,
+    transparent 1px 6px
+  );
+}
+.fortColumns .server .fortHeader {
+  position: relative;
+  flex: 1 1 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: center;
+  gap: 2px 5px;
+  min-width: 0;
+  padding: 4px 0 4px 8px;
+  overflow: visible;
+  color: var(--fort);
+  text-align: start;
+}
+/* Keep the text clear of the angled corners. */
+.fortColumns
+  .server[data-server-id="archives"]
+  :is(.fortHeader, .zoneCollapseButton) {
+  margin-top: 6px;
+}
+.fortColumns[data-viewer="corp"]
+  .server[data-server-id="archives"]
+  :is(.fortHeader, .zoneCollapseButton) {
+  margin-block: 0 6px;
+}
+.fortHeader .zoneIdentityIcon.corpZoneSideLabel {
   width: auto;
   height: auto;
-  gap: 2px;
-  font-size: 11px;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+.fortHeader .zoneIdentityIcon svg {
+  width: clamp(13px, 11cqi, 20px);
+  height: auto;
+}
+.fortName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "Chakra Petch", Arial, Helvetica, sans-serif;
+  font-size: clamp(12px, 12.5cqi, 26px);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.1;
 }
-.fortColumns .serverRunButton .costActionIcon {
-  width: 10px;
-  height: 10px;
+.fortNumber {
+  display: grid;
+  place-items: center;
+  min-width: 1.05em;
+  padding: 0 0.12em;
+  grid-row: span 2;
+  background: var(--fort);
+  color: var(--fort-ink);
+  font-family: "Chakra Petch", Arial, Helvetica, sans-serif;
+  font-size: clamp(22px, 21cqi, 44px);
+  font-weight: 700;
+  line-height: 1.12;
 }
-.fortColumns .serverRunButton[data-tooltip]::before {
-  display: none;
+.fortHeader:not(:has(.fortDetail)) .fortNumber {
+  grid-row: auto;
 }
-.fortColumns .serverLead .serverRunButton[data-tooltip]::after {
-  inset: calc(100% + 4px) 0 auto auto;
-  width: max-content;
-  max-width: 120px;
-  white-space: normal;
-  transform: none;
+.fortNumber ~ .fortName {
+  font-size: clamp(11px, 9cqi, 18px);
+}
+.fortDetail {
+  grid-column: 1 / -1;
+  min-width: 0;
+  color: var(--text);
+  font-size: clamp(11px, 7.4cqi, 15px);
+  font-weight: 700;
+  line-height: 1.15;
+}
+.fortNumber ~ .fortDetail {
+  grid-column: 2 / -1;
+}
+.fortRunIcon {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  color: var(--fort-run);
+}
+.fortRunIcon svg {
+  width: clamp(15px, 12cqi, 24px);
+  height: auto;
+}
+.fortRunIcon .costActionIcon {
+  width: 9px;
+  height: 9px;
+}
+@container (max-width: 125px) {
+  .fortNumber ~ .fortName {
+    font-size: 0;
+  }
+}
+.fortColumns .serverLead .zoneCollapseButton {
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  width: 24px;
+  height: auto;
+  border: 0;
+  background: none;
+  color: var(--fort);
+}
+.fortColumns
+  .server:has(.fortHeader.canRun:is(:hover, :focus-visible, .confirmRun)) {
+  --fort: var(--runner-zone-accent);
+}
+.fortColumns .fortHeader:is(:hover, :focus-visible) {
+  color: var(--text);
+}
+.fortColumns
+  .fortHeader.canRun:is(:hover, :focus-visible, .confirmRun)
+  :is(.fortRunIcon, .fortName) {
+  color: var(--text);
+}
+.fortColumns .server .serverBody {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+}
+.fortColumns[data-viewer="corp"] .server .serverBody {
+  flex-direction: column-reverse;
+}
+.fortColumns .serverBody > :is(.serverCounterStrip, .serverStatusStrip) {
+  justify-content: center;
+  padding: 4px 6px 0;
 }
 .fortColumns .server .pairedServerLane,
-.fortColumns .server .pairedServerLane .lane {
+.fortColumns .server .lane {
   min-width: 0;
   width: 100%;
   flex: none;
   padding: 0;
 }
-.fortColumns .server .pairedServerLane .lane {
-  padding: 5px;
+.fortColumns .server .lane {
   justify-content: center;
   align-items: center;
+  align-content: center;
   gap: 5px;
   min-height: 0;
+  padding: 7px 5px;
+  border: 0;
+  background: none;
   overflow: visible;
+}
+.fortColumns .server .fortPileLane,
+.fortColumns .server .rootLane:last-child {
+  /* All forts keep the same depth behind the wall. */
+  min-height: calc(100px * var(--lane-card-scale) + 60px);
+  padding-block: 7px 12px;
+}
+.fortColumns[data-viewer="corp"] .server .fortPileLane,
+.fortColumns[data-viewer="corp"] .server .rootLane:last-child {
+  padding-block: 12px 7px;
+}
+.fortColumns .rootLane:has(+ .fortPileLane) {
+  border-bottom: 1.5px dashed color-mix(in srgb, var(--fort) 45%, transparent);
+}
+.fortColumns[data-viewer="corp"] .rootLane:has(+ .fortPileLane) {
+  border-width: 1.5px 0 0;
+  border-top: 1.5px dashed color-mix(in srgb, var(--fort) 45%, transparent);
+}
+.fortPile {
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.fortColumns .server .fortPile .cardSlot {
+  width: calc(74px * var(--lane-card-scale));
+  min-width: 0;
+  max-width: none;
+}
+.fortColumns .server .fortPile .cardSlot > .card {
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 5/7;
+}
+.fortPile.hq .fortPileCard {
+  transform: translateY(
+      calc(max(var(--pile-offset), -1 * var(--pile-offset)) * 3px)
+    )
+    rotate(calc(var(--pile-offset) * 7deg));
+}
+.fortPile.hq .fortPileCard + .fortPileCard {
+  margin-inline-start: calc(-58px * var(--lane-card-scale));
+}
+.fortPile.rd {
+  display: grid;
+  padding: 0 8px 8px 0;
+}
+.fortPile.rd .fortPileCard {
+  grid-area: 1/1;
+  transform: translate(
+    calc(6px - 3px * var(--pile-offset)),
+    calc(6px - 3px * var(--pile-offset))
+  );
 }
 .fortColumns .server .lane .laneEmptyPlaceholder {
   min-height: 30px;
   width: auto;
   flex: 1 1 auto;
   padding: 2px;
+  border-color: color-mix(in srgb, var(--fort) 34%, transparent);
+  background: none;
 }
-.fortColumns[data-viewer="corp"] .serverRow.columns {
-  align-items: flex-end;
+/* Cards behind a stored pile stay smaller, so the fort remains compact. */
+.fortColumns .server .rootLane:has(+ .fortPileLane) .cardSlot {
+  width: calc(56px * var(--lane-card-scale));
+  flex-basis: calc(56px * var(--lane-card-scale));
 }
-.fortColumns[data-viewer="corp"] .server .serverLayout,
-.fortColumns[data-viewer="corp"] .server .pairedServerLanes,
+/* The path from the Runner through the ICE to the gate. */
+.fortColumns .server .iceLane {
+  padding: 14px 0 24px;
+}
+.fortColumns[data-viewer="corp"] .server .iceLane {
+  padding: 24px 0 14px;
+}
+.fortColumns .iceLane::before {
+  content: "";
+  position: absolute;
+  inset: 0 34% 14px;
+  border: solid var(--fort);
+  border-width: 0 1.5px;
+  background: repeating-linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--fort) 60%, transparent) 0 2px,
+    transparent 2px 9px
+  );
+}
+.fortColumns .iceLane::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 34%;
+  height: 14px;
+  translate: -50%;
+  background: var(--fort);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.fortColumns[data-viewer="corp"] .iceLane::before {
+  inset: 14px 34% 0;
+}
+.fortColumns[data-viewer="corp"] .iceLane::after {
+  inset: 2px auto auto 50%;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.fortColumns .iceLane .laneEmptyPlaceholder {
+  position: relative;
+  flex: 0 0 60%;
+  background: var(--fort-base);
+}
+.fortColumns .iceLane {
+  position: relative;
+}
+.fortColumns .iceLane .iceStack {
+  position: relative;
+}
 .fortColumns[data-viewer="corp"] .iceLane .iceStack {
   flex-direction: column-reverse;
+}
+/* From the Corp side, inner ICE covers the outer card, so the strip with the
+   Rez cost and the position stays visible on every piece. */
+.fortColumns[data-viewer="corp"] .iceLane .iceCardSlot {
+  z-index: calc(20 - var(--ice-index));
+}
+.fortColumns .iceLane .iceCardSlot:has(.runPositionFrame) {
+  z-index: 21;
+}
+.fortColumns
+  .iceLane
+  .iceCardSlot:is(:hover, :has(:focus-visible, .actionMenuOpen)) {
+  z-index: 22;
 }
 .fortColumns .iceLane .iceStack {
   display: flex;
@@ -284,6 +644,23 @@
 .fortPreview .cardSlot + .cardSlot {
   margin-inline-start: calc(-44px * var(--lane-card-scale));
 }
+.fortPileLane .fortPreview {
+  align-items: center;
+  gap: calc(8px * var(--lane-card-scale));
+}
+.fortColumns .fortPileLane .fortPreview .cardSlot {
+  width: calc(58px * var(--lane-card-scale));
+  flex-basis: calc(58px * var(--lane-card-scale));
+  margin: 0;
+}
+.fortPileLane .fortPreview .card {
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 5/7;
+}
+.fortPileLane .fortPreviewFacedown {
+  rotate: 90deg;
+}
 .fortExpand.button {
   width: 100%;
   min-height: 36px;
@@ -350,14 +727,14 @@
 }
 @media (max-width: 600px) and (orientation: portrait) {
   .fortColumns .serverRow.columns {
-    gap: 6px;
+    grid-auto-columns: max(
+      calc(50% - 3px),
+      calc(145px * var(--lane-card-scale) + 10px)
+    );
+    column-gap: 6px;
   }
   .fortColumns .serverRow .server {
-    width: max(calc(50% - 3px), calc(145px * var(--lane-card-scale) + 10px));
-    padding: 3px;
-  }
-  .fortColumns .server .pairedServerLane .lane {
-    padding: 4px;
+    width: 100%;
   }
   .fortColumns .rootLane:has(> .cardSlot + .cardSlot) > .cardSlot {
     width: calc(50% - 3px);
