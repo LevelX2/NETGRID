@@ -8,6 +8,23 @@ bindet einen geprüften Stand an eine Softwareversion.
 
 ## Veröffentlichter und anonym geprüfter Bestand
 
+### Zehnte Auswahl vom 30.12.2026
+
+[Spielbilder v10](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-v10) und [Produktionsbilder v10](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-production-v10) ersetzen 30 Illustrationen und die zugehörigen 90 Kartenansichten in DE, EN und FR. Beim französischen Neusatz ändern sich teilweise Schriftbild und Umbruch. Alle Texte und Spielwerte bleiben gleich. Die 19 Archive aus v1 bis v9 werden weiterhin benötigt.
+
+| Datei | Byte | SHA-256 |
+| --- | ---: | --- |
+| `assets-game-v10.index.json` | 2.392.341 | `ba1a7343a78f546182179fab1b4d8a1b009fec7157882fc8e7cf3b004c4fd940` |
+| `assets-game-v10-part-0001.zip` | 52.730.392 | `5fdcc0f09f4c3b186f1edaa884e6d554cc7c3eabda857f30b141b18fd8d30a19` |
+| `assets-production-v10.index.json` | 1.109.820 | `84eeb12c7dcf3e407c864245fe4cd4af00c2061f15c288f0b94e2b61869b520a` |
+| `assets-production-v10-part-0001.zip` | 87.135.338 | `9ecd6136a59624d9dbf2736bc65021c1778735da712eb0a16563bfddbdad7e0b` |
+
+Die Bildbasis ist `f3f836d7111208f5d74c846cba8d9a0f30eba3a3`. Der Plan hat SHA-256 `c97228319c737f75ef89f937ed9ad8005059db28ba43c0c8348848b6812572d2`. Beide unveränderlichen Tags zeigen auf den Asset-Commit `5f71e274a58f2b06aa16bd21da0c0001bfad4ff1`. GitHub veröffentlichte die Releases 504037803 am 2026-12-30T14:22:40Z und 504039241 am 2026-12-30T14:22:47Z. Der Rückdownload der vier Entwurfsdateien, die Prüfung aller 21 Archive und beide GitHub-Attestierungen waren erfolgreich.
+
+Der anonyme Erstbezug übertrug 1.946.851.049 Byte für das Spiel und 3.317.894.550 Byte für die Produktion. Die Offline-Prüfung bestätigte 2.930 Spielbilder und 979 Produktionsquellen. Die Aktualisierung aus v9 übertrug einschließlich beider Indizes 143.367.891 Byte, der erneute Bezug 0 Byte.
+
+Nach automatischer Prüfung des freien Cloudspeichers kamen in OneDrive sechs Dateien mit 143.822.890 Byte hinzu. Die Synchronisierung aller 25 Dateien wurde vor und nach der Rücksicherung bestätigt. Die Rücksicherung aus dem synchronisierten OneDrive-Ordner in leere lokale Speicher gelang ohne erzwungenen Cloud-Download. Für `assets:backup --verify-only` gelten der oben genannte Planhash und die SHA-256 der Sicherungsliste `bea8dd6c16d54de988f5d61d223b2fd4f9a8f2d282330e1ecb9ba3fb99cff174`.
+
 ### Neunte Auswahl vom 30.12.2026
 
 [Spielbilder v9](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-v9) und [Produktionsbilder v9](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-production-v9) ersetzen 30 Illustrationen und 90 Kartenansichten in DE, EN und FR. Bei Nuri Fenn lautet der deutsche Untertyp jetzt „Kontakt“ statt „Connection“. Im Französischen ändern sich teilweise Schriftbild und Umbruch. Regeltexte und Spielwerte bleiben gleich. MW-C69 und MW-C72 verwenden jetzt eigene Originale. Die 17 Archive aus v1 bis v8 werden weiterhin benötigt.
