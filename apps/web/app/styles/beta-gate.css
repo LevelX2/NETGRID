@@ -241,3 +241,72 @@
       0 1px 15px #001019;
   }
 }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .app.betaGate {
+    --queue-image-top: 40px;
+    padding: 10px 4vw;
+    gap: 12px;
+  }
+  .betaGateBrand {
+    width: 140px;
+  }
+  .betaGate .betaGateControls .button {
+    font-size: 13px;
+    padding: 6px 10px;
+    --portrait-size: 24px;
+  }
+  .betaGateImage {
+    top: var(--queue-image-top);
+    height: calc(100dvh - var(--queue-image-top));
+    object-fit: contain;
+    object-position: right top;
+  }
+  .betaGate::before {
+    background:
+      linear-gradient(90deg, #041820 22%, #041820e0 40%, transparent 68%),
+      linear-gradient(
+        #041820 var(--queue-image-top),
+        transparent 21dvh,
+        transparent 78dvh,
+        #041820 100dvh
+      );
+  }
+  .betaGate .betaPlayerAccess {
+    width: 49vw;
+    margin: 0;
+    padding: 0;
+    gap: 12px;
+    font-size: 1rem;
+  }
+  .betaGate .betaPlayerAccess h1 {
+    font-size: clamp(28px, 4.1vw, 36px);
+    margin: 0.14em 0;
+    text-wrap: balance;
+  }
+  .betaGate .betaPlayerAccess .button {
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+}
+@media (orientation: portrait) and (max-width: 500px) {
+  .app.betaGate {
+    --queue-image-top: 48px;
+  }
+  .betaGateImage {
+    top: var(--queue-image-top);
+    height: min(43vh, 100vw);
+    object-position: 68% 40%;
+  }
+  .betaGate::before {
+    background: linear-gradient(
+      #041820 var(--queue-image-top),
+      transparent 16vh,
+      transparent 28vh,
+      #041820 min(48vh, 110vw)
+    );
+  }
+  .betaGate .betaPlayerAccess {
+    padding-top: max(20vh, 5rem);
+  }
+}
