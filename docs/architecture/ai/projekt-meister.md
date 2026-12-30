@@ -275,6 +275,18 @@ prüfen die Module die Angebote und Kosten erneut.
 Die Übernahmen `1fbed6f033` und `f45db2cca7` enthalten A bis T
 (letzter Teilstand `8e513008a0`). Die Buchstaben ordnen die Nachweise zu.
 
+**Meister D-v3 ist seit dem 30.12.2026 lokal abgenommen.** Für den Stand
+`37d95e8c6e` sind die sechs ursprünglichen Korp-Entscheidungen 3–5 und
+9–11 jeweils mit ihrem vorherigen Plangedächtnis zugeordnet. In 3 und 9
+beginnt H mit dem Schutz eines neuen Forts, in 11 legt H die Agenda
+statt des Geldklicks hinein. In 4, 5 und 10 bleibt die erste Wahl erhalten.
+Die beiden unabhängig geprüften Züge beginnen im jeweiligen Originalzustand.
+Die archivierte und die neu erzeugte Eingabe führten über 18 Schritte zu
+denselben Aktionen, Zufallszählern und Zustandsprüfsummen. Der private
+Nachweis liegt unter `docs/Berichte/Projekt-Meister/Abnahme-D-v3/`.
+Die [Testpflege](../better-tests/better-tests.md) darf die zugehörigen
+Teilbereiche bearbeiten.
+
 | Entscheidung | Umgesetzte Regel und wichtigste Grenze |
 | --- | --- |
 | Freies Geld, Ziehen und Kampagnen (A bis C) | H kann Grundgeld, einen [eigenständig begründeten Nachzug](../../../packages/ai/src/corp/hand-management/independent-draw.ts) und weitere Einbauten prüfen. Es zählen eigener Restbestand, Platz in HQ und öffentlich erkennbarer Zugriff. Erst das Ziehen zeigt die Karte. Beide Bots können eine Kampagne verdeckt installieren und die [Aktivierung gesondert beurteilen](corp-plan-contracts.md#aufbaupfad-für-bedingtes-zugbeginn-einkommen). |
