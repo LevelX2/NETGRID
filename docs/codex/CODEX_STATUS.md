@@ -87,10 +87,12 @@ deadline. Two single accesses after saving can win even without R&D
 Interface. In a free tie, H can now
 [keep a second ICE for R&D](../architecture/ai/projekt-meister.md#zwei-ice-schon-beim-ersten-klick)
 when the installation, both activations and all advances fit the same
-budget. A [second R&D installation](../architecture/ai/projekt-meister.md#zweite-p2-schutzschicht-vor-fe)
-can still take priority despite an affordable stop. Repeated payouts
-from a visible Short-Term Contract can also fund a run that the forecast
-misses. Existing series cannot establish a win-rate advantage for H.
+budget. The [second R&D installation](../architecture/ai/projekt-meister.md#zweite-p2-schutzschicht-vor-fe)
+now depends on its effect against affordable runs, including finite
+payouts from a visible Short-Term Contract. A protected installation
+can keep a six-click scoring deadline after a run. Free play still
+needs to choose that fort in the first place. Existing series cannot
+establish a win-rate advantage for H.
 
 ### Proper Engine
 

@@ -9,10 +9,62 @@ import {
 import { sanitizeCounterDisplay } from "./counter-display";
 import { sanitizeCorpRemoteRezPlanningFields } from "./install-quotes";
 
+function currentRezPair(
+  view: AiPlayerView,
+  server: AiPlayerView["servers"][number],
+) {
+  const pair = server.corpApproachRezPair;
+  const run = view.run;
+  if (
+    view.side !== "corp" ||
+    !pair ||
+    !run ||
+    view.timingPoint !== "run.approach_ice" ||
+    pair.stateVersion !== view.stateVersion ||
+    pair.runId !== run.runId ||
+    run.phase !== "approach_ice" ||
+    run.bypassFirstIceRemaining ||
+    run.attackedServerId !== server.id ||
+    pair.serverId !== server.id ||
+    run.position?.serverId !== server.id ||
+    server.ice.length < 2 ||
+    run.position?.kind !== "ice" ||
+    run.position.iceIndex !== server.ice.length - 1 ||
+    pair.outer !== server.ice.at(-1)?.instanceId ||
+    pair.inner !== server.ice.at(-2)?.instanceId ||
+    !Number.isSafeInteger(pair.outerCredits) ||
+    pair.outerCredits < 0 ||
+    !Number.isSafeInteger(pair.innerCredits) ||
+    pair.innerCredits < 0
+  )
+    return {};
+  const {
+    stateVersion,
+    runId,
+    serverId,
+    inner,
+    outer,
+    innerCredits,
+    outerCredits,
+  } = pair;
+  return {
+    corpApproachRezPair: {
+      stateVersion,
+      runId,
+      serverId,
+      inner,
+      outer,
+      innerCredits,
+      outerCredits,
+    },
+  };
+}
+
 export function sanitizeServers(view: AiPlayerView): PlayerView["servers"] {
   return view.servers.map((server) => ({
     id: server.id,
     label: server.label,
+    ...(server.corpApproachRezPair ? currentRezPair(view, server) : {}),
     ...(view.side === "corp"
       ? sanitizeCorpRemoteRezPlanningFields(server, view.stateVersion)
       : {}),

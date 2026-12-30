@@ -1762,6 +1762,15 @@ Die Tests prüfen die ausgeführten Aktionen und den StateHash des Replays.
 
 ## 2. `corp.score_agenda`
 
+**Ablaufende Einbaufrist.** Neben dem letzten Klick berücksichtigt die
+[Projektabstimmung](../../../packages/ai/src/corp/score/score-discovery.ts)
+ein exakt ausgeschöpftes Fenster bis zum Ende des nächsten Corp-Zugs.
+Der Einbau und alle noch nötigen Entwicklungen müssen die verfügbaren
+Klicks vollständig belegen. Die Finanzierung nach der Abwehr, Zugriff
+null und die konkrete installierbare Agenda müssen belegt sein. Dann
+kann die Vorbereitung eines noch ungeschützten zweiten Standorts für
+dieselbe Karte keine Zeit gewinnen. Der Nachweis wird nach einem Run
+aus der neuen Sicht gebildet.
 
 Ein aktuelles, an Quelle und StateVersion gebundenes Engine-Angebot kann
 trotz erreichter Agendapunkte am Bad-Publicity-Checkpoint verlieren. Der
@@ -3611,6 +3620,27 @@ Projektionsdienst. Das Remote-Modul besitzt weiterhin keine eigene ICE-,
 Agenda- oder Assetaktion. Sein Step fordert den gebundenen Provider an.
 
 ## 4. `corp.defend_servers`
+
+**Zusätzliche zentrale Schicht.** Vor einem weiteren dringenden Einbau
+auf F&E oder HQ vergleicht die [Verteidigung](../../../packages/ai/src/corp/defense/corp-terminal-agenda-defense.ts)
+die erreichbaren Zugriffschancen. Sie berücksichtigt verfügbare Geldklicks
+nach Einbau und die sichtbaren Auszahlungen vor dem Run. Ein bereits
+finanzierter Stopp oder eine nachweislich wirkungslose zusätzliche
+Schicht begründet für sich keine weitere Pflicht. Unbekannte Preise,
+unvollständige Suche und terminale Umwege zum Server erlauben diese
+Freigabe nicht. Die legale Aktion bleibt im Angebot.
+
+**Zwei Aktivierungen im Run.** Bei festem Preis und gleicher sicherer
+Abwehr kann die Corp den teureren äußeren Stopp auslassen. Der innere
+Stopp muss im tatsächlichen Ablehnungszweig finanziert und wirksam sein.
+Nur ein gesonderter Engine-Nachweis `corpApproachRezPair` in der Corp-Sicht
+belegt zusätzlich, dass die beiden äußeren festen Schichten im ersten
+gewöhnlichen Anlauf zusammenwirken können. Die KI bindet ihn an Version,
+Run, Fort, Reihenfolge und beide Preise. Gemeinsam bezahlte sichere Abwehr
+geht einer nur teilweise wirksamen inneren Alternative vor. Die isolierte
+`unrezzedOuterContinuation` bleibt an das Auslassen der genannten ICE
+gebunden. Die Engine bietet jeden tatsächlichen Rez separat an. Siehe
+[Kontrollstellungen](projekt-meister.md#zweite-p2-schutzschicht-vor-fe).
 
 Bei `end_the_run_unless_runner_pays` prüft die
 [gemeinsame Schutzrechnung](../../../packages/ai/src/runtime/corp-score-protection-assessment.ts)

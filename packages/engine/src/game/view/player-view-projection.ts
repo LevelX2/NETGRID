@@ -81,7 +81,10 @@ import {
   quoteCorpCentralAccesses,
   quoteCorpCurrentCentralAccess,
 } from "./corp-central-access-quotes";
-import { quoteCorpArchivesFixedRezComposition } from "./post-install-rez-composition";
+import {
+  quoteCorpApproachRezPair,
+  quoteCorpArchivesFixedRezComposition,
+} from "./post-install-rez-composition";
 import { quoteCorpRemoteRezPlanning } from "./corp-remote-rez-planning";
 import { corpRemoteCanReceiveAgenda } from "../install/corp-root-placement";
 import { definitionFor } from "../state/card-server-lookup";
@@ -377,6 +380,10 @@ export function buildPlayerViewProjection(
           : {}),
       };
     });
+    const corpApproachRezPair =
+      side === "corp" && state.run?.attackedServerId === server.id
+        ? quoteCorpApproachRezPair(state, ice)
+        : undefined;
     const corpArchivesFixedRezComposition =
       side === "corp" && server.id === "archives"
         ? quoteCorpArchivesFixedRezComposition(state, ice)
@@ -435,6 +442,7 @@ export function buildPlayerViewProjection(
     return {
       id: server.id,
       label: server.label,
+      ...(corpApproachRezPair ? { corpApproachRezPair } : {}),
       ...(corpArchivesFixedRezComposition
         ? { corpArchivesFixedRezComposition }
         : {}),

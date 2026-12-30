@@ -233,14 +233,16 @@ export function buildCorpRezDefenseSignals(
           : {}),
         value: 0,
         evidenceCode:
-          scoreReserveAdmission?.opportunity.reason ===
-          "terminal_access_unchanged"
-            ? "corp_paid_ice_rez_keeps_terminal_steal_affordable"
-            : exactIceRezRoute
-              ? `corp_ice_rez_preserves_score_reserve_required:${scoreReserveAdmission?.requiredCreditsAfterRez ?? "unknown"}:opportunity:${scoreReserveAdmission?.opportunity.reason}:protected_servers:${scoreReserveAdmission?.opportunity.claims.map((c) => `${c.serverId}=${c.credits}`).join(",")}:unknown:${scoreReserveAdmission?.opportunity.unknownServerIds.join(",")}`
-              : currentRunBypassesIce(input.playerView.run, targetId)
-                ? "corp_ice_rez_current_encounter_automatically_passed"
-                : "corp_ice_rez_resource_exchange_unknown",
+          scoreReserveAdmission?.opportunity.reason === "cheaper_inner_stop"
+            ? `corp_ice_rez_cheaper_inner_stop:${scoreReserveAdmission.currentRunFollowupIceId}:${scoreReserveAdmission.requiredCreditsAfterRez}`
+            : scoreReserveAdmission?.opportunity.reason ===
+                "terminal_access_unchanged"
+              ? "corp_paid_ice_rez_keeps_terminal_steal_affordable"
+              : exactIceRezRoute
+                ? `corp_ice_rez_preserves_score_reserve_required:${scoreReserveAdmission?.requiredCreditsAfterRez ?? "unknown"}:opportunity:${scoreReserveAdmission?.opportunity.reason}:protected_servers:${scoreReserveAdmission?.opportunity.claims.map((c) => `${c.serverId}=${c.credits}`).join(",")}:unknown:${scoreReserveAdmission?.opportunity.unknownServerIds.join(",")}`
+                : currentRunBypassesIce(input.playerView.run, targetId)
+                  ? "corp_ice_rez_current_encounter_automatically_passed"
+                  : "corp_ice_rez_resource_exchange_unknown",
       },
     ];
   }
