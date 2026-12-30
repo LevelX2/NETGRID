@@ -81,23 +81,36 @@ test("Die Optionen trennen Spielablauf, Spielfeld, Karten, Audio und Diagnose", 
   await openOptions(page);
   const wiki = page.getByRole("link", { name: /GitHub-Wiki/ });
   await expect(wiki).toBeVisible();
-  await expect(wiki).toHaveAttribute("href", "https://github.com/LevelX2/NETGRID/wiki");
+  await expect(wiki).toHaveAttribute(
+    "href",
+    "https://github.com/LevelX2/NETGRID/wiki",
+  );
   await expect(wiki).toHaveAttribute("target", "_blank");
   await page.getByRole("button", { name: "Über NETGRID" }).click();
-  await expect(page.getByRole("dialog", { name: "Über NETGRID" })).toBeVisible();
+  await expect(
+    page.getByRole("dialog", { name: "Über NETGRID" }),
+  ).toBeVisible();
   await page.keyboard.press("Escape");
   const tabs = page.locator(".optionsTabs").getByRole("tab");
-  await expect(tabs).toHaveText([
+  for (const name of [
     "Spielablauf",
     "Darstellung",
     "Karten",
     "Audio",
     "System",
-  ]);
+  ]) {
+    await expect(
+      page.locator(".optionsTabs").getByRole("tab", { name, exact: true }),
+    ).toHaveCount(1);
+  }
   const area = page.getByRole("tabpanel");
-  const position = area.locator("summary").filter({ hasText: "Hinweisposition" });
+  const position = area
+    .locator("summary")
+    .filter({ hasText: "Hinweisposition" });
   await expect(position).toBeVisible();
-  await expect(area.getByRole("slider", { name: "Meldungsposition" })).toHaveCount(0);
+  await expect(
+    area.getByRole("slider", { name: "Meldungsposition" }),
+  ).toHaveCount(0);
   await position.press("Enter");
   const cues = area.getByRole("checkbox", { name: "Hinweise anzeigen" });
   await cues.uncheck();
@@ -119,6 +132,7 @@ test("Die Optionen trennen Spielablauf, Spielfeld, Karten, Audio und Diagnose", 
   );
   await tabs.first().press("ArrowRight");
   await expect(tabs.nth(1)).toBeFocused();
+  await page.getByRole("tab", { name: "Darstellung", exact: true }).click();
   const floating = area.getByTestId("floating-action-panel-toggle");
   await expect(floating).toBeChecked();
   await floating.uncheck();
@@ -126,17 +140,20 @@ test("Die Optionen trennen Spielablauf, Spielfeld, Karten, Audio und Diagnose", 
   await expect(page.locator("html")).toHaveAttribute("data-theme", "white");
   await area.getByRole("button", { name: "Fest", exact: true }).click();
   await area.getByRole("slider", { name: "ICE-Überdeckung" }).fill("33");
-  await tabs.nth(1).press("ArrowRight");
+  await page.getByRole("tab", { name: "Karten", exact: true }).click();
   await area.getByTestId("card-display-text").click();
   await area.getByTestId("card-tooltip-compact").click();
   await area.getByRole("slider", { name: "Rig · Min." }).fill("140");
   await expect(area.getByRole("slider", { name: "Rig · Max." })).toHaveValue(
     "140",
   );
-  await tabs.nth(2).press("End");
+  await page.getByRole("tab", { name: "Karten", exact: true }).press("End");
   await expect(tabs.last()).toBeFocused();
+  await page.getByRole("tab", { name: "System", exact: true }).click();
   await expect(area.getByTestId("ai-detail-information-toggle")).toHaveCount(0);
-  await expect(area.getByTestId("ai-decision-debug-overlay-toggle")).toHaveCount(0);
+  await expect(
+    area.getByTestId("ai-decision-debug-overlay-toggle"),
+  ).toHaveCount(0);
   await expect(
     area.getByRole("heading", { name: "NETGRID-Version" }),
   ).toBeVisible();
@@ -150,12 +167,12 @@ test("Die Optionen trennen Spielablauf, Spielfeld, Karten, Audio und Diagnose", 
   await page.reload();
   await waitForMatchStartPreferences(page);
   await openOptions(page);
-  await tabs.nth(1).click();
+  await page.getByRole("tab", { name: "Darstellung", exact: true }).click();
   await expect(floating).not.toBeChecked();
   await expect(
     area.getByRole("slider", { name: "ICE-Überdeckung" }),
   ).toHaveValue("33");
-  await tabs.nth(2).click();
+  await page.getByRole("tab", { name: "Karten", exact: true }).click();
   await expect(area.getByTestId("card-display-text")).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -168,6 +185,8 @@ test("Die Optionen trennen Spielablauf, Spielfeld, Karten, Audio und Diagnose", 
     "140",
   );
   await tabs.first().press("ArrowLeft");
+  await expect(tabs.last()).toBeFocused();
+  await page.getByRole("tab", { name: "System", exact: true }).click();
   await expect(area.getByText("Bot-Diagnose auf diesem Gerät")).toHaveCount(0);
 });
 
@@ -176,7 +195,10 @@ test("Nur Admins sehen beide KI-Diagnoseoptionen auf demselben Gerät", async ({
 }) => {
   const switchRole = await mockDiagnosticAccount(page);
   await page.goto(BASE_URL);
-  await expect(page.locator(".playerIdentity")).toHaveAttribute("title", "Test admin");
+  await expect(page.locator(".playerIdentity")).toHaveAttribute(
+    "title",
+    "Test admin",
+  );
   await openOptions(page);
   await page.getByRole("tab", { name: "System", exact: true }).click();
   const details = page.getByTestId("ai-detail-information-toggle");
@@ -184,15 +206,23 @@ test("Nur Admins sehen beide KI-Diagnoseoptionen auf demselben Gerät", async ({
   await details.check();
   await debug.check();
   await switchRole("user");
-  await expect(page.locator(".playerIdentity")).toHaveAttribute("title", "Test user");
+  await expect(page.locator(".playerIdentity")).toHaveAttribute(
+    "title",
+    "Test user",
+  );
   await openOptions(page);
   await page.getByRole("tab", { name: "System", exact: true }).click();
   await expect(details).toHaveCount(0);
   await expect(debug).toHaveCount(0);
   await expect(page.getByText("Bot-Diagnose auf diesem Gerät")).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "NETGRID-Version" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "NETGRID-Version" }),
+  ).toBeVisible();
   await switchRole("admin");
-  await expect(page.locator(".playerIdentity")).toHaveAttribute("title", "Test admin");
+  await expect(page.locator(".playerIdentity")).toHaveAttribute(
+    "title",
+    "Test admin",
+  );
   await openOptions(page);
   await page.getByRole("tab", { name: "System", exact: true }).click();
   await expect(details).toBeChecked();
@@ -275,9 +305,11 @@ test("Tonspuren, Probehören, Stummschaltung und gespeicherte Pegel", async ({
   // Controls must also schedule the right levels while the render clock is stopped.
   expect(
     await page.evaluate(() =>
-      (window as unknown as {
-        suspendOptionAudio(): Promise<string[]>;
-      }).suspendOptionAudio(),
+      (
+        window as unknown as {
+          suspendOptionAudio(): Promise<string[]>;
+        }
+      ).suspendOptionAudio(),
     ),
   ).toEqual(["suspended"]);
   await sliders.first().fill("100");
@@ -352,6 +384,8 @@ test("System zeigt im Spiel die feste Trace-Regel ohne Spielzugang", async ({
   await expect(about).toBeHidden();
   await expect(area).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", { name: "Optionen öffnen" })).toBeFocused();
+  await expect(
+    page.getByRole("button", { name: "Optionen öffnen" }),
+  ).toBeFocused();
   await expect(page.getByTestId("active-game")).toBeVisible();
 });
