@@ -456,11 +456,11 @@
       "collectorNumber": "P035",
       "title": "Barrage routier",
       "art": "data/card-assets/localized/de/art/onr_proteus_035_roadblock.png",
-      "artSHA256": "6d6ea3bba7c66039e38a88cc65ba2c3d1640c79e9e443e769216abb6842ef63d",
+      "artSHA256": "23e4dd919b183a6a52c3ec96453291dc979ddecc9b56d6c1ea87dd89da962bd4",
       "frenchRulesSHA256": "f56c8288de33a66e7e849f7fce7bf682bad885f3929c4a4ddef8a1f618dd10a4",
       "printedSpecSHA256": "63f8f6f41eb39136d53d73ddc8bb41e8534cb38809787ee61dd8648d61f4c678",
       "file": "onr_proteus_035_roadblock-fr-sans-titre.webp",
-      "sha256": "fb8b5567cd5c43f3788dcb21c30dd6c6cccfb8d9bf9df24821bb04c6ca0f37f1",
+      "sha256": "1818cde1c716899a3afd022f637d4c4c27ca6a3dd5e6f19f05c4b77baf481262",
       "ruleFont": 35.5
     },
     {
@@ -482,11 +482,11 @@
       "collectorNumber": "P037",
       "title": "Échafaudage",
       "art": "data/card-assets/localized/de/art/onr_proteus_037_scaffolding.png",
-      "artSHA256": "23960f363bc3a0952073eb5e8ba3bc7932ab04ede9abaabada9ae7650e230e6d",
+      "artSHA256": "7d6d1f9f472c0bc15674603ac25a092be5314c25c998edc55667d6dc0f2339b7",
       "frenchRulesSHA256": "2de9fa1cf0ad11ed8abb07609a45bc20fb9615d1e277da93f97da58b786e12e5",
       "printedSpecSHA256": "8fb2f5ee0d40d73a47cc549679835640323db5f52c7d0bc5d31437524653ac18",
       "file": "onr_proteus_037_scaffolding-fr-sans-titre.webp",
-      "sha256": "8877645b4f6dbe9f4caaac2ff8aec122deaac55efae5effb4f7ed23660560fd6",
+      "sha256": "87834d8edf14ba445181f3d061113b1c66e89179e9299ba270faee49a3d1b397",
       "ruleFont": 36
     },
     {
@@ -807,11 +807,11 @@
       "collectorNumber": "P062",
       "title": "Lesley Major",
       "art": "data/card-assets/localized/de/art/onr_proteus_062_lesley-major.png",
-      "artSHA256": "f37e0fe9851864cecfc8ddb4941abe05c1765fc887710cfcf9cf10a9cb17e4c8",
+      "artSHA256": "192efb04e9323849192c55442d9c30c59445f9d05616a7e32373d1cbd94d895f",
       "frenchRulesSHA256": "8f66c6be26f5265d5765608bc3570d3088124f6bce24dc2c52251a5f89146192",
       "printedSpecSHA256": "5cb0d87ecdab7ca83e17a176dfe56b93e1e33393886272623d9f7e23546fa7e9",
       "file": "onr_proteus_062_lesley-major-fr-sans-titre.webp",
-      "sha256": "59c8766c9af581df17f00b813d7d5e4f915396abb66f84045626579996f0ce0c",
+      "sha256": "80f3385a42aa635abd885fbe3d91e8d950b7fa98142b8ad3b3dd7cc6aca3de92",
       "ruleFont": 35.5
     },
     {
@@ -1171,12 +1171,12 @@
       "collectorNumber": "P090",
       "title": "Surligneur",
       "art": "data/card-assets/runner-programs/art/onr_proteus_090_highlighter.png",
-      "artSHA256": "21f9d4634ed7a209cdcaad45c97f62e4f6b614b7163c5fa4edbd80c87c204cf9",
+      "artSHA256": "5260b866d716b2865100e26857a7c86d97996153475e0a48db35edcd249f854b",
       "frenchRulesSHA256": "74840f546974c9235249cbd4053819ef9452e21c4d084fa13b5ebc70944f4a16",
       "printedSpecSHA256": "b6ac075530378ac95f9ab06c7925bb6aa59f76475074135db6e1358378a32b04",
       "file": "onr_proteus_090_highlighter-fr-sans-titre.webp",
-      "sha256": "3fedc189afeddde65de0efb15f4864d5a9015425885acc855e6ff4849d216564",
-      "ruleFont": 32.5
+      "sha256": "90078cd21bd10a0423b9d61d1fdd7e0f4cb11f7735318bfd0770b9c46b6185b4",
+      "ruleFont": 36
     },
     {
       "cardDefinitionId": 149,
@@ -1353,11 +1353,11 @@
       "collectorNumber": "P104",
       "title": "Signal-leurre",
       "art": "data/card-assets/runner-preps/art/onr_proteus_104_decoy-signal.png",
-      "artSHA256": "410b64ac29cab5e6a7dc6896f7b9022902912d37727c7787827b9fc1156d1c36",
+      "artSHA256": "53e968cd493b0accc13a4d8a2910a79355f9d2c251bb9278d2c1b20f8ddc23eb",
       "frenchRulesSHA256": "91ca78ffdb1c086e50d0fa93b3ca4719e88a8e32121613926cfe38733c4cfe25",
       "printedSpecSHA256": "5bb1c89648e69cdf49ba7006e54a7086cf9aa7015c0b1d09778d6cc60f810df5",
       "file": "onr_proteus_104_decoy-signal-fr-sans-titre.webp",
-      "sha256": "b503541ae3d8466d13e911b75ede1efad94c3fe83ca5c02ee67e0bd331811803",
+      "sha256": "2fc5fd2f4ea06ab48514ff9acc367d9a4f26e39aa3349a19092069eaa64123fd",
       "ruleFont": 36
     },
     {
@@ -1756,11 +1756,11 @@
       "collectorNumber": "P135",
       "title": "Stimulateurs corticaux",
       "art": "data/card-assets/runner-hardware/art/onr_proteus_135_cortical-stimulators.png",
-      "artSHA256": "f16e890d3ff2f60e8eaacc071af5ad8d94ca6e54895a6148c75946e488de40e6",
+      "artSHA256": "f016956f029a997153722329ad95088dfdcb12b42023b7466a347161993aa25b",
       "frenchRulesSHA256": "7173439bdc66c26941a2093518503d6fbb2f0eabbdf96da553a6300e71772fd0",
       "printedSpecSHA256": "ef6503c0be0876927985787d3a1e0f8b65587cdc90604757181339bd1deccd4d",
       "file": "onr_proteus_135_cortical-stimulators-fr-sans-titre.webp",
-      "sha256": "b943c5ea56a480a3236fc3673f554592365dc6d6ee1b61b0f22db2c4dbe1e350",
+      "sha256": "0e06aab50cb24073fcbee14a294f2a1cf2c4b97a215844585fac67a276ccf4a1",
       "ruleFont": 36
     },
     {

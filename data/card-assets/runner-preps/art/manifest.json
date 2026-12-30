@@ -936,14 +936,14 @@
         "en": "Decoy Signal"
       },
       "file": "onr_proteus_104_decoy-signal.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Minimal optical video art circa 1994. A single vivid phosphor image, harsh line breakup and analogue feedback in great expanses of black. No room or TV casing. A small palm-sized false transmitter emits a vivid coral pulse from an empty alley while an imposing unseen security system's translucent searchlight reveals its own hidden architecture behind a wall. Cinematic wide scene, lavender mist, coral beacon, cobalt brick. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Paint ONE original full-bleed illustration only, for the fictional NETGRID tabletop game. Wide landscape 16:9 horizontal composition. Top fifth will be under a title later so use it as continuous background. Keep all essential action LARGE in the middle and lower two thirds, away from outside 15% left and right for cropping. Future dreamed up in 1995. Clever grotesque visual wit, arresting silhouette, readable as a tiny printed image. No text at all, no letters, digits, UI, logos, signatures, borders, captions or card frame. No modern movie gloss. Decoy Signal. A big daffodil-yellow clockwork toy duck in a netrunner's black leather jacket, huge windup key in its back, rides on tiny red wheels down a dark virtual corridor looking absurdly self-important. Secret apertures in the wall snap open and a row of suspicious, different eyeballs on jointed wire stalks turn to track the duck. Near the corner a small gloved hand quietly tugs free a plug. Wide cinematic low angle. Retro 1990s Amiga raytracing: glossy geometric plastic, sharp shadows on a checkerboard, artificial cobalt-to-magenta gradient sky in the distance. Central duck dominates.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-30"
       },
-      "scene": "A small palm-sized false transmitter emits a vivid coral pulse from an empty alley while an imposing unseen security system's translucent searchlight reveals its own hidden architecture behind a wall. Cinematic wide scene, lavender mist, coral beacon, cobalt brick.",
-      "sha256": "410b64ac29cab5e6a7dc6896f7b9022902912d37727c7787827b9fc1156d1c36",
+      "scene": "ICE pursues a wind-up duck in a leather jacket.",
+      "sha256": "53e968cd493b0accc13a4d8a2910a79355f9d2c251bb9278d2c1b20f8ddc23eb",
       "width": 1672,
       "height": 941
     },

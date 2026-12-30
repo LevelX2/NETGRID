@@ -2757,6 +2757,54 @@
       "brief": "Drei Antennen spitzen die Ohren für ein einziges Telefon. Die Überlastung hört man förmlich.",
       "source": "card-spec",
       "printingId": "maintenance_window_mw-c55"
+    },
+    {
+      "id": "mw-r79-25bd9dc36b29",
+      "cardId": "card:mw-r79",
+      "title": {
+        "de": "Geisterstadt",
+        "en": "Ghost Town"
+      },
+      "artifactHash": "25bd9dc36b298365180764ed4c5d34a8550031f8d7b2cc0c312a0b0fc777db8d",
+      "status": "draft",
+      "file": "mw-r79-25bd9dc36b29.png",
+      "sha256": "25bd9dc36b298365180764ed4c5d34a8550031f8d7b2cc0c312a0b0fc777db8d",
+      "promptFile": "mw-r79-25bd9dc36b29.prompt.txt",
+      "brief": "Zwei Archivgeister heben einen Zebrastreifen aus der Straße und tragen den Runner am verdutzten Wächter vorbei.",
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-r79"
+    },
+    {
+      "id": "mw-c63-b33b3b84d46c",
+      "cardId": "card:mw-c63",
+      "title": {
+        "de": "Ersatz laut Stückliste",
+        "en": "Replacement by Parts List"
+      },
+      "artifactHash": "b33b3b84d46c40d6ce6e5ccb7854cf4ab329426fb9c52ada0bdb265b4f4d11fe",
+      "status": "draft",
+      "file": "mw-c63-b33b3b84d46c.png",
+      "sha256": "b33b3b84d46c40d6ce6e5ccb7854cf4ab329426fb9c52ada0bdb265b4f4d11fe",
+      "promptFile": "mw-c63-b33b3b84d46c.prompt.txt",
+      "brief": "Der rote Wachautomat geht, der grüne kommt. Der Konzern hat den Betrieb im Obergeschoss keine Sekunde unterbrochen.",
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-c63"
+    },
+    {
+      "id": "mw-c75-99dfd4d22d14",
+      "cardId": "card:mw-c75",
+      "title": {
+        "de": "Wartungsrücklage",
+        "en": "Maintenance Reserve"
+      },
+      "artifactHash": "99dfd4d22d1419c09cc183228c07937250312e911badf518da56d898fdf98921",
+      "status": "draft",
+      "file": "mw-c75-99dfd4d22d14.png",
+      "sha256": "99dfd4d22d1419c09cc183228c07937250312e911badf518da56d898fdf98921",
+      "promptFile": "mw-c75-99dfd4d22d14.prompt.txt",
+      "brief": "Der Roboter leuchtet dem Mechaniker bei der eigenen Wartung. Das Sparschwein in seiner Brust spuckt Geld und den passenden Plan aus.",
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-c75"
     }
   ]
 }
