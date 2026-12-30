@@ -8,6 +8,7 @@ import type {
   PlayerAction,
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
+import { setCorpRunBudgetForTest } from "../../test-fixtures/index-test-helpers";
 import { buildLegalAction } from "../turn/action-builders";
 import {
   buildCorpFortPassWindowActions,
@@ -252,6 +253,35 @@ describe("fort pass window", () => {
     const host = hostFor(state);
 
     expect(buildCorpFortPassWindowActions(host)).toEqual([]);
+  });
+
+  it("excludes install and rez credits from advancement and same-fort movement", () => {
+    const post = makeState();
+    setCorpRunBudgetForTest(post, "install_rez", 3);
+    post.corp.credits += 4;
+    expect(buildCorpFortPassWindowActions(hostFor(post))).toEqual([]);
+    post.corp.credits += 1;
+    const funded = buildCorpFortPassWindowActions(hostFor(post));
+    expect(funded.map((action) => action.payload?.targetCardId)).toEqual([
+      "source_root",
+      "target_root",
+    ]);
+
+    const state = makeState({
+      timingPoint: "run.approach_ice",
+      phase: "approach_ice",
+      positionKind: "ice",
+      positionIceIndex: 1,
+    });
+    state.run!.startOfRunIceRepositionOpen = true;
+    setCorpRunBudgetForTest(state, "install_rez", 3);
+    const host = hostFor(state);
+    const server = host.servers.mustServer("rd");
+    const actions = () =>
+      buildStartRunIceRepositionActions(host, state.run!, server);
+    expect(actions()).toEqual([]);
+    state.corp.credits += 1;
+    expect(actions()).toHaveLength(1);
   });
 
   it("builds and resolves fort pass advancement actions with stable payload", () => {

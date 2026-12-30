@@ -147,6 +147,7 @@ export type {
   VisibleCorpIcePostInstallSourceRezReceipt,
   VisibleCorpIcePostInstallSourceRezBranchesQuote,
   CorpTemporaryIceStrengthPulseQuote,
+  CorpMobileIceMoveQuote,
 } from "./ice-install-projections";
 export {
   type VisibleCorpScoreContinuationQuote,

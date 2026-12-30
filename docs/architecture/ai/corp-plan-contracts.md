@@ -5856,6 +5856,15 @@ veraltete Bindungen scheitern strukturiert. Reale Enginekontrollen belegen
 zwei verhinderte unmittelbare terminale Zugriffslinien, keinen garantierten
 alternativen Gesamtsieger und keine vollständige Folgerunprojektion.
 
+Für Stärkepuls und mobile ICE verwendet die Verteidigung aus der privaten
+[Enginevorschau](../engine/README.md#sichtbare-zweckgebundene-corp-credits)
+`corpGeneralCreditsAfterDefense` für die weitere Bewertung des ICE-Pfads.
+Vor der Bewegung gilt `corpGeneralCreditsBeforeMove`. Unmittelbar vor dem
+Puls sind dessen Kosten noch verfügbar. Der gesamte Restbetrag
+`corpCreditsAfterDefense` umfasst auch zweckgebundene Credits und dient
+dem Zahlungsabgleich. Eine offene Zahlungswahl belegt keine finanzierte
+Verteidigung.
+
 `decline_rez` wird nur dann als unproduktiv zurückgewiesen, wenn derselbe
 Defense-Modus eine exakte, aktuell produktive Rez-Action als Route
 materialisiert. Gibt es keine solche Rez-Route, ist Decline die regelkonforme

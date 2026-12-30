@@ -18,6 +18,7 @@ import type {
 import type { CardFortRunWindowImplementation } from "../../ability-engine/definition-types";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { buildLegalAction } from "../turn/action-builders";
+import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import { visibleMobileIceMoveQuote } from "../view/visible-mobile-ice-move-quote";
 import { selectedChoiceCardIds } from "./encounter-resolution";
 import { afterPassingLastIceWindowContext } from "./windows/after-passing-last-ice-window";
@@ -75,7 +76,7 @@ export function buildCorpFortPassWindowActions(
     );
     if (!implementation) continue;
     const cost = Math.max(0, Math.floor(implementation.cost.amount));
-    if (host.state.corp.credits < cost) continue;
+    if (corpGeneralCreditAvailability(host.state) < cost) continue;
     const targets = installedCardTargetsInsideServer(host, server.id);
     for (const targetCardId of targets) {
       const sourceDefinition = host.cards.definitionFor(sourceCardId);
@@ -170,6 +171,7 @@ export function buildStartRunIceRepositionActions(
   } else if (server.ice.length !== 0 || run.position.serverId !== server.id)
     return [];
   const used = new Set(run.iceRepositionUsedSourceIdsThisRun ?? []);
+  const available = corpGeneralCreditAvailability(host.state);
   const sameFortActions =
     server.ice.length < 2
       ? []
@@ -179,15 +181,6 @@ export function buildStartRunIceRepositionActions(
             sourceIceIndex,
           }))
           .filter(({ sourceCardId }) => !used.has(sourceCardId))
-          .filter(({ sourceCardId }) =>
-            Boolean(
-              fortRunWindowImplementationForCard(
-                host,
-                sourceCardId,
-                "move_self_to_different_position_on_same_fort",
-              ),
-            ),
-          )
           .flatMap(({ sourceCardId, sourceIceIndex }) => {
             const implementation = fortRunWindowImplementationForCard(
               host,
@@ -196,7 +189,7 @@ export function buildStartRunIceRepositionActions(
             );
             if (!implementation) return [];
             const cost = Math.max(0, Math.floor(implementation.cost.amount));
-            if (host.state.corp.credits < cost) return [];
+            if (available < cost) return [];
             const definition = host.cards.definitionFor(sourceCardId);
             return server.ice
               .map((_cardId, targetIceIndex) => targetIceIndex)
@@ -239,7 +232,7 @@ export function buildStartRunIceRepositionActions(
         )
           return [];
         const cost = Math.max(0, Math.floor(implementation.cost.amount));
-        if (host.state.corp.credits < cost) return [];
+        if (available < cost) return [];
         const definition = host.cards.definitionFor(sourceCardId);
         return host.state.corp.servers
           .filter((targetServer) => targetServer.id !== sourceServer.id)

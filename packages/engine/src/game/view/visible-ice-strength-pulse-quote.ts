@@ -12,9 +12,10 @@ import { activatedAbilityBindingsForDefinition } from "../../ability-engine/card
 import { temporaryIceStrengthPulseBonus } from "../../ability-engine/temporary-ice-strength-pulse";
 import { agendaPoints, visibleCorpCard } from "./card-view";
 import { visibleEffectiveIceRunQuote } from "./visible-run-quote";
-import { visibleCorpIcePostRezRunQuote } from "./visible-post-rez-run-quote";
-import { projectInstalledCorpIceRezCost } from "../payment";
-import { projectFixedCorpIcePostRezState } from "./fixed-ice-post-rez-state";
+import { projectFixedDefenseIceRez } from "./visible-post-rez-run-quote";
+import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
+import { spendCorpInstallRezCredits } from "../payment/corp-install-rez-payment";
+import { spendCorpGeneralCredits } from "../payment/corp-run-credit-payment";
 import { agendaPointsForScoredCard } from "../win-conditions";
 
 /** Current approached ICE only. Unprojected lifecycle/cost work is explicit,
@@ -152,47 +153,26 @@ export function visibleTemporaryIceStrengthPulseQuote(
     throw new Error("temporary_ice_strength_pulse_action_cost_mismatch");
   const targetInstance = state.cardInstances[targetId];
   if (!targetInstance) return incomplete("missing_installed_target");
+  if (state.corp.credits < sourceRezCredits)
+    return incomplete("defense_sequence_not_funded");
+  let projected = cloneGameStateForAction(state);
+  if (action.type === "rez_card") {
+    spendCorpInstallRezCredits(projected, sourceRezCredits);
+    const prepared = projected.cardInstances[action.source]!;
+    prepared.rezzed = true;
+    prepared.faceup = true;
+  }
   let iceRezCredits = 0;
-  let beforeState: GameState =
-    action.type === "rez_card"
-      ? {
-          ...state,
-          cardInstances: {
-            ...state.cardInstances,
-            [action.source]: { ...source, rezzed: true, faceup: true },
-          },
-        }
-      : state;
   if (!targetInstance.rezzed) {
     if (action.type !== "rez_card") return incomplete("target_not_rezzed");
-    const rez = projectInstalledCorpIceRezCost(beforeState, targetId);
-    const card = visibleCorpCard(beforeState, targetId, "corp", "ice");
-    const postRez = visibleCorpIcePostRezRunQuote(beforeState, targetId, card);
-    if (
-      !rez?.complete ||
-      rez.costKind !== "fixed" ||
-      rez.mandatoryAdditionalCosts.agendaPoints !== 0 ||
-      !postRez?.complete
-    )
-      return incomplete("target_rez_projection_required");
-    iceRezCredits = rez.finalCredits;
-    const projected = projectFixedCorpIcePostRezState(beforeState, targetId);
-    if (!projected)
-      throw new Error(
-        "temporary_ice_strength_pulse_fixed_rez_projection_missing",
-      );
-    beforeState = projected;
+    const rez = projectFixedDefenseIceRez(projected, targetId);
+    if (!rez.complete) return incomplete(rez.reason);
+    if (rez.points !== 0) return incomplete("target_rez_projection_required");
+    iceRezCredits = rez.credits;
+    projected = rez.state;
   }
-  const total = sourceRezCredits + iceRezCredits + pulseCredits;
-  if (state.corp.credits < total)
+  if (corpGeneralCreditAvailability(projected) < pulseCredits)
     return incomplete("defense_sequence_not_funded");
-  beforeState = {
-    ...beforeState,
-    corp: {
-      ...beforeState.corp,
-      credits: state.corp.credits - sourceRezCredits - iceRezCredits,
-    },
-  };
   const visible = (current: GameState): VisibleCard => {
     const card = visibleCorpCard(current, targetId, "corp", "ice");
     const effectiveRunQuote = visibleEffectiveIceRunQuote(
@@ -206,30 +186,30 @@ export function visibleTemporaryIceStrengthPulseQuote(
       );
     return { ...card, effectiveRunQuote };
   };
-  const beforeIce = visible(beforeState);
-  const afterState = cloneGameStateForAction(beforeState);
-  afterState.corp.credits = state.corp.credits - total;
-  for (const s of afterState.corp.servers)
+  const beforeIce = visible(projected);
+  spendCorpGeneralCredits(projected, pulseCredits);
+  for (const s of projected.corp.servers)
     s.root = s.root.filter((id) => id !== action.source);
-  afterState.cardInstances[action.source] = {
+  projected.cardInstances[action.source] = {
     ...source,
     rezzed: false,
     faceup: true,
     zone: { side: "corp", zone: "archives" },
   };
-  afterState.corp.archives.push(action.source);
-  const afterSourceTrash = visible(afterState);
+  projected.corp.archives.push(action.source);
+  const afterSourceTrash = visible(projected);
   const bonus = temporaryIceStrengthPulseBonus(
     afterSourceTrash.effectiveRunQuote!.effectiveStrength,
     effect.maxStrength,
   );
-  afterState.cardInstances[targetId]!.strengthModifier += bonus;
+  projected.cardInstances[targetId]!.strengthModifier += bonus;
   return {
     ...binding,
     complete: true,
     iceRezCredits,
-    corpCreditsAfterDefense: afterState.corp.credits,
-    corpAgendaPointsAfterDefense: agendaPoints(afterState, "corp"),
+    corpCreditsAfterDefense: projected.corp.credits,
+    corpGeneralCreditsAfterDefense: corpGeneralCreditAvailability(projected),
+    corpAgendaPointsAfterDefense: agendaPoints(projected, "corp"),
     remoteProgramAgendaCanEndGameAfterAccess:
       remoteProgramAgendaCanEndGameAfterAccess(
         state,
@@ -237,7 +217,7 @@ export function visibleTemporaryIceStrengthPulseQuote(
         canInstallAgendaProgram,
       ),
     beforeIce,
-    afterIce: visible(afterState),
+    afterIce: visible(projected),
   };
 }
 
@@ -264,8 +244,9 @@ function remoteProgramAgendaCanEndGameAfterAccess(
       agendaPointsForScoredCard(state, cardId) < pointsToWin
     )
       return false;
-    const replacement =
-      cardImplementationForDefinitionId(definition.id)?.agendaAccessReplacement;
+    const replacement = cardImplementationForDefinitionId(
+      definition.id,
+    )?.agendaAccessReplacement;
     if (
       replacement?.kind !== "install_as_runner_program" ||
       !replacement.scoreAsAgendaAction
@@ -285,6 +266,8 @@ function remoteProgramAgendaCanEndGameAfterAccess(
         ability.costs[0].amount > 0 &&
         ability.costs[0].amount <= remainingActions,
     );
-    return hasAffordableScore && canInstallAgendaProgram(replacement.memoryCost);
+    return (
+      hasAffordableScore && canInstallAgendaProgram(replacement.memoryCost)
+    );
   });
 }

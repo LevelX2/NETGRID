@@ -30,6 +30,8 @@ import { applyCreditGain } from "../economy/credit-gain";
 import { addSourceCountersForEffect } from "../../ability-engine/card-implementation-effect-adapters";
 import { addCardCounter, cardCounter } from "../state/turn-flags-counters";
 import { projectInstalledCorpIceRezCost } from "../payment";
+import { corpIceRezPaymentSources } from "../payment/corp-ice-rez-payment";
+import { spendCorpInstallRezCredits } from "../payment/corp-install-rez-payment";
 import { nextCanonicalRemoteServerId } from "../state/remote-server-id";
 import {
   insertCorpIceAtPosition,
@@ -171,6 +173,42 @@ export function visibleInstalledFirstPaidStopRunQuote(
   return branch?.complete && branch.quote.targetServerId === cost.targetServerId
     ? branch.quote.effectiveRunQuote
     : undefined;
+}
+
+/** The caller owns an isolated board after all preceding payments.
+ * An unresolved payment choice or income cannot certify a fixed cash balance. */
+export function projectFixedDefenseIceRez(
+  projected: GameState,
+  iceId: CardInstanceId,
+) {
+  const rez = projectInstalledCorpIceRezCost(projected, iceId);
+  if (!rez?.complete || rez.costKind !== "fixed")
+    return {
+      complete: false,
+      reason: "target_rez_projection_required",
+    } as const;
+  const credits = rez.finalCredits;
+  const points = rez.mandatoryAdditionalCosts.agendaPoints;
+  if (credits > 0 && corpIceRezPaymentSources(projected, credits).length)
+    return { complete: false, reason: "target_rez_payment_required" } as const;
+  if (
+    projected.corp.credits < credits ||
+    agendaPoints(projected, "corp") < points
+  )
+    return { complete: false, reason: "defense_sequence_not_funded" } as const;
+  spendCorpInstallRezCredits(projected, credits);
+  if (points > 0) spendCorpAgendaPoints(projected, points);
+  const post = projectCorpIcePostRezRunState(
+    projected,
+    iceId,
+    visibleCorpCard(projected, iceId, "corp", "ice"),
+  );
+  if (!post?.complete || post.quote.creditGainOnRez)
+    return {
+      complete: false,
+      reason: "target_rez_projection_required",
+    } as const;
+  return { complete: true, state: post.state, credits, points } as const;
 }
 
 export function projectCorpIcePostRezRunQuote(

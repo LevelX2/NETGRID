@@ -26,7 +26,6 @@ import {
   type GameState,
   type LegalAction,
   type PlayerAction,
-  type Side,
   bindChoiceSource,
   isChoiceSourceOf,
   readCompleteChoiceBindings,
@@ -47,6 +46,7 @@ import {
   runnerInstalledCardIds,
 } from "../state/card-server-lookup";
 import { drawCorpCards } from "../state/draw-random";
+import { spendCorpGeneralCredits } from "../payment/corp-run-credit-payment";
 import { spendClick, spendCredits } from "../state/economy-mutation";
 import {
   applyCreditGain,
@@ -666,19 +666,6 @@ export function configureCardRuntimeBootstrap() {
   }
 
   function gameCardImplementationRuntimeDepsHost(): GameCardImplementationRuntimeDepsHost {
-    const spendCardImplementationCredits = (
-      state: GameState,
-      side: Side,
-      amount: number,
-    ): void => {
-      spendCredits(state, side, amount);
-      const temporaryCredits = state.run?.corpRunTemporaryCredits;
-      if (side !== "corp" || amount <= 0 || !temporaryCredits) return;
-      temporaryCredits.remaining = Math.max(
-        0,
-        Math.floor(temporaryCredits.remaining ?? 0) - amount,
-      );
-    };
     return {
       cards: {
         definitionFor,
@@ -688,7 +675,10 @@ export function configureCardRuntimeBootstrap() {
       },
       credits: {
         spendClick,
-        spendCredits: spendCardImplementationCredits,
+        spendCredits: (state, side, amount) =>
+          side === "corp"
+            ? spendCorpGeneralCredits(state, amount)
+            : spendCredits(state, side, amount),
         syncPendingChoiceAfterRunnerCostPenaltySupport,
         gainCredits: gainCreditsForCardImplementation,
       },
