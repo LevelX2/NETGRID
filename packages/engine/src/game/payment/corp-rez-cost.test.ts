@@ -223,26 +223,45 @@ describe("corp rez costs", () => {
     });
   });
 
+  function glacierWithScoredAgenda(spent: number) {
+    const state = makeState(false);
+    state.run!.approachedIceId = GLACIER_ID;
+    state.corp.servers[0]!.ice = [GLACIER_ID];
+    const agendaId = "scored-agenda" as CardInstanceId;
+    expect(CARD_DEFINITIONS_BY_ID[5]?.agendaPoints).toBe(2);
+    state.cardInstances[agendaId] = {
+      instanceId: agendaId,
+      definitionId: 5,
+      owner: "corp",
+      controller: "corp",
+      zone: { side: "corp", zone: "scoreArea" },
+      faceup: true,
+      rezzed: true,
+      counters: { agenda: 1 },
+      agendaPointsSpent: spent,
+    } as CardInstance;
+    state.corp.scoreArea = [agendaId];
+    return { state, agendaId };
+  }
+
+  it.each(["missing", "overspent", "fractional"])(
+    "leaves Glacier's payment projection incomplete for %s scored data",
+    (reason) => {
+      const { state, agendaId } = glacierWithScoredAgenda(reason === "fractional" ? 0.5 : 4);
+      if (reason === "missing") delete state.cardInstances[agendaId];
+      state.corpBonusAgendaPoints = 1;
+      const before = hashState(state);
+      expect(projectInstalledCorpSequenceRezPayment(state, GLACIER_ID, 0)).toEqual({
+        complete: false,
+      });
+      expect(hashState(state)).toBe(before);
+    },
+  );
+
   it.each([0, 2, 3])(
     "agrees on Glacier's public payment at %s available points",
     (available) => {
-      const state = makeState(false);
-      state.run!.approachedIceId = GLACIER_ID;
-      state.corp.servers[0]!.ice = [GLACIER_ID];
-      const agendaId = "scored-agenda" as CardInstanceId;
-      expect(CARD_DEFINITIONS_BY_ID[5]?.agendaPoints).toBe(2);
-      state.cardInstances[agendaId] = {
-        instanceId: agendaId,
-        definitionId: 5,
-        owner: "corp",
-        controller: "corp",
-        zone: { side: "corp", zone: "scoreArea" },
-        faceup: true,
-        rezzed: true,
-        counters: { agenda: 1 },
-        agendaPointsSpent: 3 - available,
-      } as CardInstance;
-      state.corp.scoreArea = [agendaId];
+      const { state, agendaId } = glacierWithScoredAgenda(3 - available);
       const before = hashState(state);
       const quote = quoteCorpRezCost(state, GLACIER_ID);
       expect(quote.canPay).toBe(available > 0);
