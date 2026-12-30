@@ -420,7 +420,7 @@ zweimaliges Anrechnen desselben Rangs von 850. Die reguläre Zugplanung
 und der zusätzliche Vergleich von H haben verschiedene Maßstäbe. Aus
 diesem Rang folgt kein Geldwert für H. Im kontrollierten Run hinter dem
 Datenwall kostet die Aktivierung des Ausbaus die Corp zwei weitere
-Credits. Die [Kontrolle](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+Credits. Die [Kontrolle](../../../packages/ai/src/simulation/meister-transfer.native.test.ts)
 `D_tesseract_native` misst die folgenden Werte in Credits.
 
 | Brecher | Run ohne / mit Ausbau | Laut Schutzrechnung verbleiben dem Runner ohne / mit Ausbau |
@@ -615,7 +615,7 @@ allein diesen Preis übersteigen. Zusätzlich muss die gesamte Bewertung
 besser werden und die mittlere Punktexposition darf nicht steigen.
 Die Gewichtung ist eine prüfbare Heuristik.
 
-**Gegenproben mit der Engine.** Die [Teststellung `rdRaceStart`](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+**Gegenproben mit der Engine.** Die [Teststellung `rdRaceStart`](../../../packages/ai/src/simulation/meister-score-race.native.test.ts)
 beginnt bei 4 zu 2 mit der Tycho-Erweiterung in HQ. Sie ist eine
 Abwandlung der Mittelspielstellung ohne installierten Kurzzeitvertrag.
 Die folgende Grenze von acht Credits gilt für einfache Geldklicks.
@@ -932,18 +932,26 @@ neu bewerten. Serienberichte und zentrale Evidence-Registry gesondert schützen.
 
 ### Aktuelle Stellungsprüfungen
 
-Die gezielten Prüfungen zum Stellungswissen stehen in
-[`meister-money-clicks.native.test.ts`](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
-und [`corp-score-protection-assessment.test.ts`](../../../packages/ai/src/runtime/corp-score-protection-assessment.test.ts).
-Sie prüfen die gebundene Bezahlung, die Vergleichswerte und den gewählten
-Befehl. Die nativen Kontrollen prüfen zusätzlich Replay und StateHash.
-Die früheren Serien beantworten die Spielstärkefrage für diesen Stand
-nicht.
+Die nativen Kontrollen sind auf 22 Dateien im
+[Simulationsverzeichnis](../../../packages/ai/src/simulation/) aufgeteilt.
+Die [gemeinsamen Vorlagen](../../../packages/ai/src/simulation/meister-money-clicks.test-support.ts)
+liefern getrennte Spielzustände für die Varianten. Namen und Prüfungen
+der einzelnen Fälle bleiben erhalten. Zur Auswahl einer Stellung den
+Testnamen unter `meister-*.native.test.ts` suchen.
 
-Auf dem Dokumentationsstand `aa0d36b9c1` bestanden am 29.12.2026
-**177 Tests** in den beiden unten genannten Dateien. Die Prüfungen
-umfassen freie Botentscheidungen und gezielt hergestellte Fortsetzungen.
-Sie messen keine Siegquote. Der folgende Aufruf wählt nur diese Fälle aus.
+- Eröffnung und Geldklicks stehen in `opening-hand`, `draw-order`, `money-clicks`,
+  `stock` und `campaign`.
+- Rennen um F&E und vorbereitete Wertung stehen in `score-race`, `scanner`,
+  `prepared-score` und den Dateien mit `rd-rez`, `rd-reserve`, `rd-funding`,
+  `rd-access` und `rd-pressure`.
+- Die Folgezüge prüfen `midgame`, `development`, `last-click`, `two-forts`,
+  `bound-agenda`, `funded-stop`, `exposure`, `install-window` und `transfer`.
+
+Die Kontrollen prüfen die gebundene Bezahlung, die Vergleichswerte,
+den gewählten Befehl, Replay und StateHash. Ergänzend prüft
+[die Schutzbewertung](../../../packages/ai/src/runtime/corp-score-protection-assessment.test.ts)
+das Stellungswissen. Die Prüfungen messen keine Siegquote.
+Für die beiden Kampagnen und die Agendawerkstatt genügt beispielsweise
 
 ```powershell
 corepack pnpm --filter @netgrid/ai exec vitest run src/simulation/meister-money-clicks.native.test.ts src/corp/score/agenda-workshop-window.native.test.ts --maxWorkers=1 --testTimeout=30000
@@ -1038,7 +1046,7 @@ Verzicht auf die Operation kostete gegenüber der bestätigten Geldfolge
 drei sofort verfügbare Credits, hielt dafür eine weitere Karte in HQ
 und ließ die Operation für später verfügbar.
 
-**Kontrollpaar im heutigen H.** Der [Engine-Test](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+**Kontrollpaar im heutigen H.** Der [Engine-Test](../../../packages/ai/src/simulation/meister-money-clicks.test-support.ts)
 `offensiveMidgame` stellt Hand, Forts, öffentliche Runner-Ausstattung,
 Credits und den bekannten Restbestand nach. Er beginnt mit eigenem Seed
 und frischem Plangedächtnis. In der zweiten Variante fehlt nur die
@@ -1115,7 +1123,7 @@ diesen Nachweis nicht.
 
 #### Folgeabwehr vor dem zweiten Runner-Zug
 
-Die [Kontrollstellungen](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+Die [Kontrollstellungen](../../../packages/ai/src/simulation/meister-midgame.native.test.ts)
 setzen die Variante von Entscheidung 24 **ohne F&E-Schnittstelle und
 mit fünf Runner-Credits** fort. Bei sieben Credits ist die Bedrohung
 [schon im ersten Zeitfenster](#entscheidung-24-im-gesamtkatalog) größer.
@@ -1167,7 +1175,7 @@ nichts über die Häufigkeit dieses Ausgangs aus.
 
 #### Zwei ICE schon beim ersten Klick
 
-Die [Kontrollstellung `pairedIce`](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+Die [Kontrollstellung `pairedIce`](../../../packages/ai/src/simulation/meister-money-clicks.test-support.ts)
 ersetzt in der Variante ohne F&E-Schnittstelle das Stationsnetz Crystal
 Palace durch den Endlosen Korridor. Die Hand bleibt bei fünf Karten.
 Bei sechs oder sieben Runner-Credits und gefülltem Kurzzeitvertrag
@@ -1246,7 +1254,7 @@ lässt die Vorschau unverändert. Ein späterer Spielsieg ist offen.
 **Entscheidung.** Vor einem weiteren ICE zählt, was die Installation
 am Zugang zum bedrohten Zentralserver ändert. Eine stehlbare Punktemenge
 begründet die Gefahr. Die konkrete Abwehr muss zusätzlich zeigen, was
-sie dagegen ausrichtet. Der [Kontrollfall](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+sie dagegen ausrichtet. Der [Kontrollfall](../../../packages/ai/src/simulation/meister-rd-reserve.native.test.ts)
 ersetzt das Stationsnetz in der Stellung zu Entscheidung 24 durch den
 Endlosen Korridor. „Fels ist stark“ liegt bereits aktiviert vor F&E.
 
@@ -1336,7 +1344,7 @@ Ist HQ bereits gedeckt, kann derselbe Scanner an einem neuen Fort die
 Wertung in zwei eigenen Zügen ermöglichen. Ein einziger Credit Einbaukosten entscheidet
 in der knappsten erfolgreichen Variante über drei Agendapunkte.
 
-Die [Gegenproben](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+Die [Gegenproben](../../../packages/ai/src/simulation/meister-prepared-score.native.test.ts)
 geben den Korridor vor F&E und Forderungseinzug vor. Im Ausgangsfall
 wählt H beides auch frei. Die Varianten zu Entscheidung 24 haben eine
 eigene Vorgeschichte. Nur die Testvorgabe kennt die Kartenfolge und die
@@ -1445,7 +1453,7 @@ frühen Ziehens.
 
 ### Ziehen und Platz für die nächste Hand
 
-Die [native Kontrolle](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+Die [native Kontrolle](../../../packages/ai/src/simulation/meister-opening-hand.native.test.ts)
 beginnt mit sechs Karten, fünf Credits und drei Klicks. Eine Agenda fehlt.
 Nach dem Feuerwall vor F&E erreichte früher nur der Weg mit einem weiteren
 Einbau und einem Credit die Bewertung. Beim zweiten Klick entschied sich H
@@ -1487,7 +1495,7 @@ neu gezogenes ICE an jedem Ziel wert wäre.
 Im Kontrollspiel wählte H bei Entscheidung 17 unter sechs führenden
 Alternativen mit je −288 Punkten die Datenmaurer im neuen Fort. Danach
 gab H bei Entscheidung 18 sofort einen Credit für die Aktivierung aus.
-Die [native Kontrollstellung](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+Die [native Kontrollstellung](../../../packages/ai/src/simulation/meister-opening-hand.native.test.ts)
 bildet Hand, Brett, sichtbare Mittel und Aktionsfenster nach. Sie reproduziert
 beide früheren Entscheidungen. Sie ist kein vollständiges Replay der Partie.
 

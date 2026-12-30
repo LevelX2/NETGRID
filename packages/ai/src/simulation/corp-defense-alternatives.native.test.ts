@@ -25,7 +25,8 @@ const corp = deck("standard_corp_rent_to_own_war_engine");
 const cheap = deck("standard_corp_cheap_bag_tricks");
 const runner = deck("standard_runner_ice_destruction_runner");
 
-function opening(snapshot: typeof corp, credits: number, hand: number[]) {
+const openings = new Map<typeof corp, GameState>();
+function afterDraw(snapshot: typeof corp) {
   const opening = createGameAfterSetup({
     matchId: "defense-comparison",
     seed: "defense-7125",
@@ -33,10 +34,16 @@ function opening(snapshot: typeof corp, credits: number, hand: number[]) {
     corpDeck: buildEngineDeck(snapshot),
     runnerDeck: buildEngineDeck(runner),
   });
-  const state = apply(
+  return apply(
     opening,
     offered(opening, "corp", (a) => a.type === "mandatory_draw"),
   );
+}
+
+function opening(snapshot: typeof corp, credits: number, hand: number[]) {
+  const template = openings.get(snapshot) ?? afterDraw(snapshot);
+  openings.set(snapshot, template);
+  const state = structuredClone(template);
   const board = RealEngineFixtureBuilder.forState(state)
     .withCorpHqSize(0)
     .withCorpCredits(credits);

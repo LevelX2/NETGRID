@@ -517,6 +517,11 @@ Von den 169 nach BT-141 verbliebenen Paketen für 275 vorhandene Dateien sind
 | --------------------- | -----: | --------------------------------------------------------------------------------------------------------------------- |
 | BEREIT/P3 · Meister D |     13 | BT-003, BT-093 und BT-095 bis BT-105 sind nach der lokalen Abnahme von D-v3 und erneutem Quellenabgleich freigegeben. |
 
+Die Dateipfade der Meister-Aufträge beziehen sich auf den gebundenen
+Ausgangsstand. Bei der lokalen Abnahme die Testnamen in den
+[aufgeteilten Stellungsprüfungen](../ai/projekt-meister.md#aktuelle-stellungsprüfungen)
+zuordnen. Das Register behält die ursprünglichen Pfade und Prüfsummen.
+
 Für die **13 freigegebenen Pakete** führen im [Register](test-assignments.json)
 `meisterDRelease` und je Auftrag `currentScopes`. Der private Patch
 `BT-Meister-b880cb4b59.patch.txt` rekonstruiert aus `e0a91791bb` den Stand

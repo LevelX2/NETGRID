@@ -992,7 +992,7 @@ anschließendem Einbau nicht gleichzeitig zur Verfügung. Beim letzten
 Entwickeln muss der neue Zustand den Übergang in ein finanziertes
 Wertungsfenster belegen. Die Prüfung umfasst die verbleibenden Credits
 und den erreichbaren Punktgewinn des Runners. Eine solche Linie bleibt
-angreifbar. In den [nativen Gegenproben](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+angreifbar. In den [nativen Gegenproben](../../../packages/ai/src/simulation/meister-install-window.native.test.ts)
 kann der Runner dieselbe Agenda vor der Wertung mit einem einzigen Run
 stehlen. Oldboys Planangebot bleibt unverändert.
 
