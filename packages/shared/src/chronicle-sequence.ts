@@ -28,8 +28,9 @@ export type ExposureReceiptPhase = "prevention" | "revealed" | "closed" | "preve
 export type DiscardPriceHqReceiptPhase = "choose" | "shown" | "done" | "empty";
 export type RevealedSearchInstallReceiptPhase = "opened" | "found" | "offered" | "installing" | "installed" | "declined" | "unavailable" | "empty" | "searched";
 export type RevealedSearchInstallReceipt =
-  | { kind: "revealedSearchInstall"; phase: "opened"; searchOnly?: true }
-  | { kind: "revealedSearchInstall"; phase: Exclude<RevealedSearchInstallReceiptPhase, "opened">; foundDefinitionIds: CardDefinitionId[] };
+  | { kind: "revealedSearchInstall"; phase: "opened"; searchOnly?: true; searchVisibility?: "private" }
+  | { kind: "revealedSearchInstall"; phase: Exclude<RevealedSearchInstallReceiptPhase, "opened">; foundDefinitionIds: CardDefinitionId[]; searchVisibility?: never }
+  | { kind: "revealedSearchInstall"; phase: "searched"; searchVisibility: "private"; foundCount: number };
 export type FreeMaintenanceReceiptPhase = "pending" | "offered" | "repaired" | "declined" | "unavailable";
 
 export type ChronicleReceipt =
@@ -89,6 +90,12 @@ function readReceipt(value: unknown): ChronicleReceipt | undefined {
   if (kind === "revealedSearchInstall") {
     const { phase, foundDefinitionIds } = value;
     if (phase === "opened" && fields(value, ["kind", "phase"])) return { kind, phase };
+    if (phase === "opened" && value.searchOnly === true && value.searchVisibility === "private" &&
+        fields(value, ["kind", "phase", "searchOnly", "searchVisibility"]))
+      return { kind, phase, searchOnly: true, searchVisibility: "private" };
+    if (phase === "searched" && value.searchVisibility === "private" &&
+        fields(value, ["kind", "phase", "searchVisibility", "foundCount"]) && integer(value.foundCount))
+      return { kind, phase, searchVisibility: "private", foundCount: value.foundCount };
     if (phase === "opened" && value.searchOnly === true && fields(value, ["kind", "phase", "searchOnly"]))
       return { kind, phase, searchOnly: true };
     if ((phase === "found" || phase === "offered" || phase === "installing" || phase === "installed" ||

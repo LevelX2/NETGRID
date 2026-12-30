@@ -3,7 +3,7 @@ import { bindChoiceSource, CHRONICLE_START_SLOTS } from "@netgrid/shared";
 import { createChronicleFlowCursor, reportChronicleFlowCursor } from "../../mechanics/chronicle-flow-cursor";
 import type { CardToGripSearchFilter, RandomPurpose } from "@netgrid/shared";
 import { searchToGripCardMatches } from "../../mechanics/search-to-grip-filter";
-import { bindRevealedSearchOnlyOrigin, revealedSearchOnlyChoiceProfile } from "../install/runner-draw-install-state";
+import { bindRevealedSearchOnlyOrigin, searchOnlyChoiceProfile } from "../install/runner-draw-install-state";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -230,13 +230,13 @@ export function startSearchStackToGripActivation(
       };
     }),
   });
-  const searchOnly = revealedSearchOnlyChoiceProfile(host.state.pendingChoice);
-  if (input.revealToCorp && input.shuffleAfterwards && (input.installFoundCard || searchOnly)) {
+  const searchOnly = searchOnlyChoiceProfile(host.state.pendingChoice);
+  if (input.shuffleAfterwards && ((input.revealToCorp && input.installFoundCard) || searchOnly)) {
     const cursor = createChronicleFlowCursor(host.state, CHRONICLE_START_SLOTS.revealedSearchInstall);
     host.legalAction.revealedSearchInstallChronicle = {
       cursor: reportChronicleFlowCursor(host.state, cursor),
       sourceDefinitionId: input.sourceDefinitionId,
-      receipt: { kind: "revealedSearchInstall", phase: "opened", ...(searchOnly ? { searchOnly: true as const } : {}) },
+      receipt: { kind: "revealedSearchInstall", phase: "opened", ...(searchOnly ? { searchOnly: true as const, ...(searchOnly === "private" ? { searchVisibility: "private" as const } : {}) } : {}) },
     };
     host.state.pendingChoice.revealedSearchInstallChronicle = cursor;
     if (searchOnly) host.state.pendingChoice.revealedSearchOnlyOrigin =

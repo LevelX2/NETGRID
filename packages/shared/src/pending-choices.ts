@@ -789,6 +789,7 @@ export type ChoiceRequest = {
     filter: NonNullable<CardSearchPresentation["selectableFilter"]>;
     openedAtStateVersion: number;
     maxSelections: number;
+    searchVisibility?: "private";
     optional?: true;
     selectionCount?: number;
     distinctTitleLimit?: number;

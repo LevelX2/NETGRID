@@ -128,7 +128,7 @@ export function revealedSearchInstallStandaloneTitle(event: PublicGameEvent, car
   const parts: string[] = [];
   if (part.step === 1) {
     const ids = facts.foundDefinitionIds.filter(isCardDefinitionId);
-    parts.push(ids.length ? t("details.searchRevealed",{target:ids.map(id=>cardName(id,cards,t)).join(", ")}) : t("details.searchPrivate",{count:0}), t("details.searchShuffled"));
+    parts.push(ids.length ? t("details.searchRevealed",{target:ids.map(id=>cardName(id,cards,t)).join(", ")}) : t("details.searchPrivate",{count:"foundCount" in facts ? facts.foundCount : 0}), t("details.searchShuffled"));
   }
   if (facts.phase === "searched") parts.unshift(t("resultList.source",{source}));
   else if (facts.phase !== "empty") {
@@ -307,7 +307,7 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
       } else {
         if (step.part.step === 1) {
           const ids = facts.foundDefinitionIds.filter(isCardDefinitionId);
-          add("search:found", [ids.length ? t("details.searchRevealed",{target:ids.map(id=>cardName(id,cards,t)).join(", ")}) : t("details.searchPrivate",{count:0}), t("details.searchShuffled")].join(" · "), ids);
+          add("search:found", [ids.length ? t("details.searchRevealed",{target:ids.map(id=>cardName(id,cards,t)).join(", ")}) : t("details.searchPrivate",{count:"foundCount" in facts ? facts.foundCount : 0}), t("details.searchShuffled")].join(" · "), ids);
           rows.delete("search:progress");
         }
         if (phase === "offered") add("search:progress",t("details.searchOffered"),[],true);

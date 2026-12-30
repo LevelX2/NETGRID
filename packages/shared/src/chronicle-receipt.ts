@@ -193,7 +193,8 @@ export function readRevealedSearchInstallReceipt(event: PublicGameEvent, part: P
           p.drawInstallFromSearch === true || p.drawInstallStatus !== undefined ||
           !integer(paid) || (p.sourceTrashed !== undefined && typeof p.sourceTrashed !== "boolean")) return;
       return { phase, sourceDefinitionId, paidCredits: paid, searchOnly: true as const,
-        played, sourceTrashed: p.sourceTrashed === true, foundDefinitionIds: [] as number[] };
+        played, sourceTrashed: p.sourceTrashed === true, foundDefinitionIds: [] as number[],
+        ...(receipt.searchVisibility === "private" ? { searchVisibility: "private" as const } : {}) };
     }
     const normal = p.normalCreditsSpent, hosted = p.hostedCreditsSpent ?? 0;
     if (step !== 0 || status !== "open" || p.actor !== "runner" || type !== "play_event" ||
@@ -203,6 +204,22 @@ export function readRevealedSearchInstallReceipt(event: PublicGameEvent, part: P
         p.selectedCount !== undefined || p.drawInstallFromSearch === true ||
         !integer(normal) || !integer(hosted) || !integer(normal + hosted)) return;
     return { phase, sourceDefinitionId, paidCredits: normal + hosted, foundDefinitionIds: [] as number[] };
+  }
+  // Private searches may publish the actual count and shuffle only, never
+  // identities or a reveal compactly encoded in the public receipt.
+  if (receipt.searchVisibility === "private") {
+    const { foundCount } = receipt;
+    if (phase !== "searched" || step !== 1 || status !== "completed" ||
+        p.actor !== "runner" || type !== "resolve_choice" || p.hiddenZoneBarrier !== true ||
+        p.hiddenZoneAction !== "p3_37_search_stack_to_grip" || p.sourceDefinitionId !== sourceDefinitionId ||
+        p.searchedZone !== "runner_stack" || p.searchDestination !== "runner_grip" || p.shufflePerformed !== true ||
+        p.selectedCount !== foundCount || p.movedCardCount !== foundCount ||
+        p.publicRevealKind !== undefined || p.publicRevealDefinitionId !== undefined ||
+        p.publicRevealDefinitionIds !== undefined || (p.revealedCount !== undefined && p.revealedCount !== 0) ||
+        p.drawInstallFromSearch === true || p.drawInstallStatus !== undefined ||
+        p.drawInstallSourceDefinitionId !== undefined || p.drawInstallTargetDefinitionId !== undefined ||
+        p.drawInstallCredits !== undefined || p.drawInstallThenRun === true || p.drawInstallDrawnCount !== undefined) return;
+    return { phase, sourceDefinitionId, foundDefinitionIds: [] as number[], foundCount, searchVisibility: "private" as const };
   }
   const foundDefinitionIds = receipt.foundDefinitionIds;
   const expected = phase === "declined" ? "declined" : phase === "empty" || phase === "unavailable" ||
@@ -655,7 +672,7 @@ export function chronicleReceiptTransitionValid(
   if (a.kind === "revealedSearchInstall" || b.kind === "revealedSearchInstall") {
     if (a.kind !== "revealedSearchInstall" || b.kind !== "revealedSearchInstall" || b.phase === "opened") return false;
     if (a.phase === "opened") return a.searchOnly === true
-      ? b.phase === "searched"
+      ? b.phase === "searched" && a.searchVisibility === b.searchVisibility
       : b.phase === "found" || b.phase === "offered" || b.phase === "unavailable" || b.phase === "empty";
     if (a.phase === "searched" || b.phase === "searched") return false;
     if (a.foundDefinitionIds.length !== b.foundDefinitionIds.length ||
