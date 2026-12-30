@@ -41,7 +41,7 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 | Gesamtgoal | Aktiv; fortlaufende lokale Umsetzung CHR-01 bis CHR-15 bis zur unabhängigen Gesamtabnahme |
 | Gesonderter Paketzyklus | 30-Minuten-Dot-Zyklus pausiert. Der aktuelle Zielauftrag arbeitet lokal weiter; keine neuen Dot-Aufträge oder automatische Reaktivierung |
 | Zuletzt geprüftes Produktpaket | CHR-06a.5: Engine/Shared und Präsentation jeweils frisch unabhängig bestanden; bestätigte Befunde korrigiert und gezielt nachgeprüft |
-| Aktuelles Arbeitspaket | CHR-06a.5: vorhandene Longtail-Vorstufe an denselben Suchowner, Slot 7 und Ergebnisliste angeschlossen, einschließlich direktem Nullmengenabschluss. Nächste Such-/Look-Ownergrenze aus der Migrationskarte bleibt zu schneiden |
+| Aktuelles Arbeitspaket | CHR-06b.1: gemeinsame begrenzte Stack-Inspektion einschließlich Pico und privatem Restordnen. Zuschnitt unabhängig geprüft; Produktumsetzung offen. CHR-06a.5 bleibt die letzte lokal abgenommene Produktfassung |
 | Produktumfang | Chronikmodell ohne Tests: 138 Dateien/27.113 physische TS/TSX-Zeilen; gegenüber CHR-06a.4 +12 Zeilen, keine neue Modelldatei. Ausgang 25.677, insgesamt +1.436; keine Gesamtreduktion. Dieses Paket: 8 Produktdateien +142/−29, Sprachkataloge +3, Tests/Hilfen +322; Dokumentation getrennt. Messbasis und offene Rückbauten bleiben erhalten |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
@@ -238,6 +238,15 @@ und Replay sind nativ geprüft. Gezielte strikte Typprüfung:
 UI-Nachreview 4 Web-Roots/2.689 Dateien ohne Diagnose.
 `chr065_owner_recheck` und `chr065_presentation_recheck` bestätigen
 die korrigierte Fassung. Keine Browser-/Undo-/Hör- oder Gesamtabnahme.
+
+**CHR-06b.1 · Nächster gemeinsamer Anschluss.** Der unabhängig geprüfte
+[Zuschnitt der Inspektion](Migrationskarte.md#gemeinsame-suche-in-stack-und-heap)
+hält die vier vorhandenen CardSpecs am bereits gemeinsamen Mutationsowner
+zusammen. Ein eigener typisierter Belegplatz vermeidet die Kollision mit
+einer im selben Ereignis abgeschlossenen Suchinstallation auf Slot 7.
+Shared-Sammler, Cursor und Ergebnisliste bleiben gemeinsam. Automatische
+Installation und vollständiges privates Restordnen gehören dazu. Dies
+ist Architekturvorbereitung; noch keine Produktumsetzung oder Teilabnahme.
 
 Weitere abgenommene Bausteine umfassen gebundene Runzahlungen und
 Rückversetzungen, den gemeinsamen Primäreinstieg, Ziehinstallation mit

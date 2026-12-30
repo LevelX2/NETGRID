@@ -116,10 +116,43 @@ ist keine vollständige Such-/Look- oder Gesamtabnahme.
 | Weitere Ownergrenze | Begründete Behandlung |
 | --- | --- |
 | Grip-Trash vor privater Suche (aktuell Boostergang Connections 38) | In CHR-06a.5 an denselben Suchowner angeschlossen. Kanonische Longtail-Capability, tatsächliche Trashmenge und Pflichtauswahl bleiben aktuell hashwirksam; leerer Stack oder null Gripkarten schließen ohne Choice in Slot 7/Schritt 0 ab. Native Gegenproben und gemeinsame Ergebnisliste belegt; keine Karten-ID-Regel |
-| Bounded Top-N 363/381/387 | Gemeinsamer handleCardImplementationLookTopStackTakeMatchingChoice/topn-move-intents.ts mit Zahlung je Fund; eigener Mutationsowner, in dieser Teilabnahme nicht in Slot 7 eingebaut |
-| Pico, Restordnen und weitere Installationsprofile | Ihre eigenen Entscheidungen, Zahlungen und Verbleibe bleiben separat zugeordnet; nicht aus dem normalen Stack-/Heap-Bestand als abgeschlossen ableiten |
+| Begrenzte Stack-Inspektion: aktiviert 363/381/387 und on_install 1236 | Derselbe `startLookTopStackTakeMatchingActivation` / `handleCardImplementationLookTopStackTakeMatchingChoice` / `topn-move-intents.ts`; `stack-inspection-remainder.ts` ordnet den privaten Rest. Vier aktuelle CardSpecs: drei Aktivierungen mit Zahlung je Fund und Mischen, Pico mit maximal einem kostenlosen Hardwarefund und Rest unten. Gemeinsamer Anschluss in CHR-06b.1 offen, keine separate Pico-Implementierung |
+| Weitere Installationsprofile | Andere Entscheidungen, Zahlungen und Verbleibe bleiben getrennt zugeordnet; sie sind nicht durch die normale Suche oder die begrenzte Stack-Inspektion abgenommen |
 | Junkyard BBS | Sofortige öffentliche Rücknahme mit eigenem Owner; kein neuer Suchablauf dieser Teilabnahme |
 | projectSearch | Migrierte native Stack-/Heap-Ereignisse sind durch vorhandenen Marker oder Receipt-Claim von alter Paarverdichtung ausgeschlossen, auch bei beschädigtem Marker. Look-Zweig und ungebundene Altprofile bleiben als Restbestand benannt; keine Entfernung und kein historischer Fallback hinzugefügt |
+
+**Nächster gemeinsamer Inspektionsanschluss (CHR-06b.1).** Der geprüfte
+Bestand nach `4d67b4a4b8` umfasst genau die vier vorstehenden CardSpecs.
+`on_play` ist ein unterstützter synthetischer Parameterpfad in
+`stack-inspection-parameters.native.test.ts`, keine fünfte aktuelle
+Karte. Die native Installation öffnet denselben Owner direkt, durch ein
+Ereignis oder bei Shell Traders; `paid` und `turn_start` sind bereits
+mechanisch vorhandene Testpfade. Aktivierungen bei leerem Stack bleiben
+nach aktueller Legalität unzulässig; den zulässigen direkten Leerabschluss
+über die Installation prüfen.
+
+Der unabhängige Zuschnittreview `chr066_design_review` bestätigt einen
+eigenen typisierten Belegplatz des bestehenden Inspektionsowners im selben
+Shared-Sammler und derselben Ergebnisliste. Im selben Ereignis kann Slot 7
+die Suchinstallation eines Picos abschließen und die Inspektion beginnen.
+Ein zweiter Gruppierer oder eine zweite Suchimplementierung ist dafür
+nicht erforderlich. Quelle und kanonische Fähigkeit der Aktivierung
+beziehungsweise echte `on_install`-Autorität mit Effektposition bleiben
+aktuell mechanisch gebunden; es wird keine gewöhnliche Fähigkeits-ID für
+Pico erfunden.
+
+Öffnung, tatsächlicher Fund/Verzicht, Preis je Fund, Mischen oder vollständiger
+Restordnungsabschluss sind gemeinsam umzusetzen. Automatische Ausgaben
+ohne `LegalAction` verwenden den vorhandenen Effektkanal. Auch mehrere
+automatische Leerabschlüsse in einer Transition müssen lokal unterscheidbar
+bleiben; die Ein-Inspektion-Annahme ist nicht belegt. Private Top-/Restkarten
+und Reihenfolge dürfen nicht veröffentlicht werden. Native Gegenproben
+müssen die vier Profile, unabhängige Parameter, Stacklängen 0/1/2/4,
+direkte/indirekte/automatische Installation, den gleichzeitigen Slot-7-
+Abschluss, aktuelle Snapshotfortsetzung, Herkunftsablehnung und Twin
+abdecken. DE/EN/FR, drei Sichten, Ausschnitte und unabhängige Folgen folgen
+demselben Panelpfad. Diese Entscheidung ist ein geprüfter Zuschnitt,
+keine umgesetzte oder abgenommene Chronikfunktion.
 
 Die vorhandene Vorstufe `trash_grip_search_stack_to_grip_equal_count`
 ist seit CHR-06a.5 ebenfalls im gemeinsamen Suchablauf. Native Proben in
