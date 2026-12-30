@@ -99,9 +99,12 @@ bleiben vom historischen Prüfumfang getrennt.
   Korp-Testaufbau sind mit `c33b1e991f` in lokalem `main` integriert.
 - [O6](#o6-doppelte-abfragen-in-der-korp-vorschau) ist mit `a9a1d97f23`
   in lokalem `main` integriert. Die [vier weiteren Doppelabfragen](#weitere-doppelabfragen-in-vorschauen)
-  sind mit den Rückgaben O6-A und O6-B lokal geprüft. Die Versuchsvarianten
-  sind noch nicht produktiv. Die [vier weiteren P2-Prüfungen](#weitere-prüfaufträge-für-dot)
-  liegen zur lokalen Abnahme vor.
+  sind mit O6-A und O6-B lokal geprüft. Die P2-Umsetzungen
+  [U17 und U18](#weitere-doppelabfragen-in-vorschauen) liegen zur lokalen Abnahme vor.
+- Die [Prüfungen P01 bis P04](#weitere-prüfaufträge-für-dot) sind abgenommen.
+  P01 korrigiert die Meldung von Agenda-Einnahmen. Als nächste Schritte
+  empfehlen sich zuerst die doppelte Kopie beim Ziehen und danach die
+  wiederholten Antwortfolgen beim Selbstschaden.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -148,23 +151,45 @@ vergleichbare Messungen. Bereits übernommene Änderungen nur einmal zählen.
 
 ### Weitere Prüfaufträge für Dot
 
-Am 30.12.2026 nach RGE-O6-A und RGE-O6-B im Netgrid-Space mit P2
-eingereiht. Alle vier Prüfungen verwenden den [GitHub-Stand fb1e49caee](https://github.com/LevelX2/NETGRID/commit/fb1e49caee68898ddaa8b6804a86c3fa64e6c67b).
-Die zentralen Prüfpfade stimmen mit dem lokalen Stand `bf30200f6b` überein.
-Für diese Prüfungen ist der O6-Diff nicht erforderlich.
+Am 30.12.2026 wurden alle vier P2-Prüfungen auf Basis von
+[fb1e49caee](https://github.com/LevelX2/NETGRID/commit/fb1e49caee68898ddaa8b6804a86c3fa64e6c67b)
+lokal abgenommen. Die 13 Anlagen stimmen in Größe und SHA-256. Die
+Gegenproben zu P02 bis P04 liefen auf `ee09b7132b` jeweils mit und ohne
+Versuchsänderung im Speicher. Keine dieser Varianten ist produktiv.
+Zeitangaben stammen aus Dots Messreihen für einzelne Vorschauen.
 
-| Auftrag | Frage für die lokale Abnahme |
-| --- | --- |
-| [RGE-P01](https://chatgpt.com/space/page_8fefffddc1808191a1af1205d811ed13) · Gutschriften | Wann stehen bei Corporate War, Corporate Retreat und dem Aufdecken eines ICE-Subtyps die tatsächlich erhaltenen Credits fest? Eine offene Verteilung und eine abgeschlossene Gutschrift von null unterscheiden. |
-| [RGE-P02](https://chatgpt.com/space/page_6a87cba8a59c8191a0c7aa503ad1f491) · Runner-Zugbeginn | Berücksichtigen Fälligkeit und Reihenfolge dieselben Quellen? Lars Dali ist einzigartig. Mehrere gleichzeitig aktive Kopien dürfen keinen regulären Fehlerfall begründen. |
-| [RGE-P03](https://chatgpt.com/space/page_99b96495ccd08191ac70b81c557d5ebc) · Fortgesetzte Ziehzahlung | Wie oft wird nach dem Schließen des Kostenfensters erneut kopiert? Die [Ziehvorschau](#optimierungsplan-für-runner-vorschauen) mit null und drei Steuerquellen vergleichen. |
-| [RGE-P04](https://chatgpt.com/space/page_e02fc0c367e4819181c91658000e74d1) · Selbstschaden | Wie häufig wiederholt die [Vorschau](#weitere-doppelabfragen-in-vorschauen) denselben Ablauf vor unterschiedlichen Antworten? Bereits bezahlten Schutz, fehlende Mittel und Spielende berücksichtigen. |
+**[RGE-P01](https://chatgpt.com/space/page_8fefffddc1808191a1af1205d811ed13) · Gutschriften.**
+Corporate War meldete zwölf erhaltene Credits, obwohl bei vollständiger
+Umleitung null in den Pool und 24 auf Investment Firm gingen. Auch
+Corporate Retreat und Encryption Breakthrough veröffentlichten den
+angeforderten Betrag zu früh. Die Konten waren korrekt. Bei direkter
+Anrechnung auf eine offene Schuld meldete Corporate War ebenfalls den
+Bruttobetrag. Die Korrektur `0bfdec854a` bindet die Agenda an den
+[gemeinsamen Buchungsauftrag](../../../packages/engine/src/game/corp/scored-agenda/score-credit-gain.ts).
+Solange die Verteilung offen ist, gibt es weder eine gemeldete Gutschrift
+noch einen abgeschlossenen Gewinneffekt. Nach Abschluss zählt der
+tatsächliche Zugang zum Pool, auch wenn er null beträgt.
 
-Die Auftragsliste meldet P01 bis P04 als geliefert. Die lokale Abnahme
-steht aus. P01 zuerst prüfen. Dot berichtet bei vollständiger Umleitung
-der Gutschrift von Corporate War über eine weiterhin angezeigte Gutschrift
-von zwölf Credits bei korrektem Konto. Den tatsächlichen Zahlungsfluss
-und beide Chronikansichten gegen den aktuellen Stand prüfen.
+Die [native Chronikprüfung](../../../apps/web/features/chronicle/model/scored-agenda-credit-gain.native.test.ts)
+umfasst zusätzlich The Next Big Contract als Gutschrift je Agendapunkt.
+21 Fälle prüfen Sofortzahlung, keine, teilweise und vollständige
+Umleitung, Schwelle und Schulden samt Replay. Verdecktes ICE bleibt bei
+Verzicht und bei Teilaufdeckung in der Runner-Sicht unbekannt.
+Beide Sichten zeigen die Quelle und die Verteilung in DE, EN und FR.
+Mit 26 bestehenden Enginefällen und einer weiteren Chronikprüfung
+bestanden 48 verschiedene Fälle. Die strikte Typprüfung mit vier
+Einstiegen blieb ohne Diagnose.
+
+| Prüfung | Lokaler Befund | Weiteres Vorgehen |
+| --- | --- | --- |
+| [RGE-P02](https://chatgpt.com/space/page_6a87cba8a59c8191a1af1205d811ed13) · Runner-Zugbeginn | Je neun Fälle mit identischen Ergebnissen. Ein verdeckter Lars Dali erreicht die Reihenfolgeprüfung nicht. Zwei Mateo sind zulässig. Die Wahl der Reihenfolge von Lars und Mateo bleibt wirksam. | Den Runner-Filter bei der nächsten Änderung vereinheitlichen. Die Korp-Bedingungen bleiben eigenständig. |
+| [RGE-P03](https://chatgpt.com/space/page_99b96495ccd08191ac70b81c557d5ebc) · Fortgesetzte Ziehzahlung | Je fünf Fälle. Alle 44 Messabschnitte und sieben nativen Belege stimmen überein. Pro gebundener Fortsetzung entfallen je eine Zustands- und Aktionskopie. | [Isolierte Kopie weiterverwenden](#optimierungsplan-für-runner-vorschauen). Bei null und drei Steuerquellen sank die Zeit der direkten Vorschau um rund 39–56 %. |
+| [RGE-P04](https://chatgpt.com/space/page_e02fc0c367e4819181c91658000e74d1) · Selbstschaden | Je sieben Fälle. Mit Shield und Crash Cart sinken die Durchläufe ab dem Ausgangszustand von zehn auf einen und die Antwortübergänge von 18 auf neun. Die vollständigen Ergebnisse und Zufallszweige bleiben gleich. | [Gemeinsame Antwortfolgen](#weitere-doppelabfragen-in-vorschauen) bis zur Verzweigung einmal ausführen. Rund 24 % weniger Zeit bei kostenlosem Schutz und 27 % im Mehrfachfall. |
+
+P03 verwendete den oberen der beiden mittleren Werte aus zehn Blöcken
+und meldete 28–56 %. Mit dem Mittel der beiden mittleren Werte wie bei
+P04 ergeben die vier Rohreihen rund 45, 39, 56 und 47 %. Eine Aussage
+über die Laufzeit ganzer Partien ist daraus nicht möglich.
 
 ### Gemeinsame Regelentscheidungen
 
@@ -182,20 +207,12 @@ eine abgeschlossene Zahlung können verschieden sein.
   vereinheitlicht. Die [gemeinsame Zielauswahl](../../../packages/engine/src/game/install/runner-program-install-targets.ts)
   gilt inzwischen auch für die private Suche und die verzögerte
   Installation. WNS License verwendet die vorhandene Prävention.
-- **Nächster Vergleich.** RGE-08 S2B-A und RGE-12 S1-A betreffen
-  dieselbe Frage. Wann darf eine begonnene Gutschrift als erhalten
-  erscheinen? [Corporate War](../../../packages/engine/src/game/corp/scored-agenda/score-credit-swing-sequence.ts)
-  und Corporate Retreat mit direkter Zahlung, offener Verteilung und
-  tatsächlichem Nullergebnis vergleichen. Bei Abweichung die verbuchte
-  Menge an der gemeinsamen Abrechnung ermitteln. Die Auslöser bleiben
-  kartenspezifisch. Der Zwischenstand belegt keinen falschen Kontostand.
-- **Einheitlichkeit prüfen.** Bei [Fälligkeit und Reihenfolge zum Zugbeginn](../../../packages/engine/src/ability-engine/card-implementation-runtime-lifecycle-start.ts#L105)
-  prüft `isRunnerStartAbilityDue` für bestimmte Fähigkeiten zusätzlich
-  die offene Kartenlage. Die Prüfung der [Reihenfolge gleichartiger Kopien](../../../packages/engine/src/ability-engine/card-implementation-runtime-lifecycle-start.ts#L141)
-  filtert unmittelbar nach der Bedingung. RGE-07 belegt eine vorgelagerte
-  Fälligkeitsprüfung. Mit offener und verdeckter Kopie prüfen, ob der
-  gemeinsame Filter die gleiche Menge liefert. Eine Abweichung im Spiel
-  ist bisher unbelegt.
+- **Gutschriften und Zugbeginn.** [P01 und P02](#weitere-prüfaufträge-für-dot)
+  klären die offenen Vergleiche aus RGE-08 S2B-A, RGE-12 S1-A und RGE-07.
+  Ein Gewinn darf erst nach der Buchung als erhalten erscheinen. Beim
+  [Runner-Zugbeginn](../../../packages/engine/src/ability-engine/card-implementation-runtime-lifecycle-start.ts)
+  entscheidet die vorgelagerte Fälligkeit, welche Quellen die spätere
+  Reihenfolgeprüfung überhaupt erreichen.
 
 ### Pilot RGE-U02
 
@@ -574,7 +591,15 @@ Zählungen unten isolieren die einzelnen Suchstellen. Ohne Rahmen sinkt
 die Zahl der Neuberechnungen, im Rahmen die Zahl der Trefferkopien.
 Ein Zeitgewinn für eine Partie ist daraus nicht ableitbar.
 
-Für A zuerst die Bindung der Korp-Angebote pro Wahlfenster umsetzen.
+Dot hat beide P2-Umsetzungen geliefert. [RGE-U17 · O6-A](https://chatgpt.com/space/page_4201807f90488191a0a36f2d52a47664)
+teilt das gebundene Angebot im jeweiligen Wahlfenster.
+[RGE-U18 · O6-B](https://chatgpt.com/space/page_33ddbf3166c081919f148db3db3ea200)
+betrifft Auszahlung und Hardware. Beide verwenden den
+[GitHub-Stand mit O6](https://github.com/LevelX2/NETGRID/commit/42e8619f396d62668b92415ca8e448d71d915288).
+Beide Produktpatches liegen mit getrennten Messhilfen und Nachweisen
+vor. Die lokale Abnahme steht für beide aus. Zuerst einzeln gegen die
+gemeinsame Basis prüfen, dann zusammen gegen den aktuellen Engine-Stand.
+
 Der Runner braucht das Angebot erst für die erste tatsächlich
 wählbare Schutzoption. Bei fehlender Bindung bleibt die Korp-Vorschau
 unvollständig, die Runner-Vorschau meldet einen Fehler. Die Bank-Zahlung
@@ -616,8 +641,11 @@ Vorschau unvollständig.
    erhalten. X = 0 erzeugte in dieser Probe keine vollständige Vorschau.
 
 Die [Selbstschaden-Vorschau](../../../packages/engine/src/game/view/runner-self-damage-economy-quote.ts#L68)
-spielt Antwortfolgen ab dem Anfang durch. Den Aufwand für gemeinsame
-Präfixe separat messen. Verschiedene projizierte Zustände, etwa
+spielt Antwortfolgen ab dem Anfang durch. Nach [P04](#weitere-prüfaufträge-für-dot)
+den bereits erreichten Zustand nur innerhalb desselben Antwortbaums
+weiterverwenden. Vor jeder abweichenden Antwort isoliert verzweigen.
+Zufallsziehungen, Bezahlung und Spielende pro Zweig erhalten.
+Verschiedene projizierte Zustände, etwa
 [Rez oder Verzicht](../../../packages/engine/src/game/view/corp-aardvark-interception-quote.ts#L96),
 bleiben getrennt. Aus der Anzahl der Abrufe allein folgt kein Zeitgewinn.
 
@@ -728,9 +756,9 @@ Die 36 HIGH-Befunde sind bereits auf lokalem `main` behoben.
   alternative Antworten](#weitere-doppelabfragen-in-vorschauen) innerhalb
   einer unveränderten Wahl teilen. Die Reichweite des Entscheidungsrahmens
   bleibt unverändert.
-- **Regelfragen getrennt weiterführen.** Bei Auszahlungen mit offener
-  Verteilung zuerst die [tatsächliche Gutschrift](#gemeinsame-regelentscheidungen)
-  prüfen. Bei RGE-09 S4A-A und RGE-15 bleiben die Auslegung von
+- **Regelfragen getrennt weiterführen.** Die [Gutschrift bei offener
+  Verteilung](#weitere-prüfaufträge-für-dot) ist mit P01 geklärt.
+  Bei RGE-09 S4A-A und RGE-15 bleiben die Auslegung von
   Credit-Verlust und Rückgabe sowie der Vorrang des Spielendes zu klären.
   Die statische Rückgabe allein begründet dort keine Verhaltensänderung.
 
@@ -1042,15 +1070,16 @@ Die Laufzeitprüfungen betreffen die genannten Gegenfälle.
    benötigt die eigene Kartensicht. Sie bleibt getrennt. Die beiden
    Gebotszweige schließen einander aus. Hier sinkt der Pflegeaufwand,
    die Anzahl der Aufrufe pro Gebot bleibt gleich.
-3. **Zweite Kopie bei fortgesetztem Ziehen messen.**
+3. **Zweite Kopie bei fortgesetztem Ziehen vermeiden.**
    `resumedPrintedDrawPayment` kopiert Zustand und Aktion zum Schließen
    des Kostenfensters. Die [Ressourcenvorschau](../../../packages/engine/src/ability-engine/runner-draw-tax-quote.ts)
-   kopiert beides für die Zahlung erneut. Zuerst die Häufigkeit dieses
-   Pfads zählen. Bei relevantem Aufwand dieselbe isolierte Kopie für
-   beide Schritte verwenden. Ausgangszustand, Angebot, Reihenfolge der
-   Steuern und tatsächlicher Endbetrag müssen unverändert bleiben.
-   Der [Zahlungstest](../../../packages/engine/src/game/payment/runner-payment-support.test.ts)
-   deckt auch veraltete Bindungen ab. Ein Zeitgewinn wurde nicht gemessen.
+   kopiert beides für die Zahlung erneut. [P03](#weitere-prüfaufträge-für-dot)
+   bestätigt den Aufwand. Nur die bereits isolierte Kopie für die
+   gebundene Fortsetzung weiterreichen. Direkte Aufrufe ohne Fenster
+   benötigen weiterhin ihre eigene Kopie. Ausgangszustand, Angebot,
+   Steuerreihenfolge und Endbetrag müssen unverändert bleiben. Der
+   [Zahlungstest](../../../packages/engine/src/game/payment/runner-payment-support.test.ts)
+   deckt veraltete Bindungen ab.
 
 ## Auswertung RGE-17
 

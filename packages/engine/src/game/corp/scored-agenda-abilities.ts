@@ -13,6 +13,7 @@ import {
 import { abilityUsageSourceUsed } from "../../ability-engine/card-implementation-ability-limits";
 import type { CardScoredAgendaImplementation } from "../../ability-engine/definition-types";
 import { cardImplementationPrimitivePayload } from "../../ability-engine/card-implementation-primitives";
+import type { ScoredAgendaCreditGain } from "./scored-agenda/score-credit-gain";
 
 type ScoredAgendaAbilityPayload = Record<string, string | number | boolean>;
 
@@ -46,7 +47,7 @@ export type ScoredAgendaAbilityHost = {
     ) => number;
   };
   credits: {
-    gainCorpCredits: (amount: number) => void;
+    gainCorpCredits: ScoredAgendaCreditGain;
   };
   damage?: {
     dealRunnerMeatDamage: (
@@ -371,10 +372,11 @@ function resolveScoredAgendaInstallRezCreditAction(
     throw new Error(
       "Die Install/Rez-Credit-Agenda gewaehrt in diesem Scope genau 2 Credits.",
     );
-  host.credits.gainCorpCredits(gainAmount);
+  const credited = host.credits.gainCorpCredits(sourceCardId, gainAmount);
+  const gain = credited === undefined ? {} : { gainedCredits: credited };
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
-    gainedCredits: gainAmount,
+    ...gain,
     corpCreditsAfter: host.state.corp.credits,
   };
   return {
@@ -382,7 +384,7 @@ function resolveScoredAgendaInstallRezCreditAction(
     stateChanged: true,
     sourceCardId,
     sourceDefinitionId: definition.id,
-    gainedCredits: gainAmount,
+    ...gain,
     resolvedPayload: legalAction.payload as ScoredAgendaAbilityPayload,
   };
 }

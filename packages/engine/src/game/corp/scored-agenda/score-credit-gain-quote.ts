@@ -2,7 +2,10 @@ import type { CorpScoreCreditGainQuote, GameState } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../../card-definitions";
 import { cardImplementationForDefinitionId } from "../../../card-implementations/registry";
 import { cloneGameStateForAction } from "../../apply-action-state";
-import { directScoreCreditGain } from "./score-credit-gain";
+import {
+  directScoreCreditGain,
+  scoredAgendaCreditRequest,
+} from "./score-credit-gain";
 import {
   applyCreditGain,
   type CreditGainRequest,
@@ -53,11 +56,7 @@ export function deriveCorpScoreCreditGainQuotes(
       return [{ ...binding, complete: false, reason: "compound_score_effect" }];
     const requests: CreditGainRequest[] = [];
     if (direct !== undefined)
-      requests.push({
-        side: "corp",
-        baseAmount: direct,
-        source: { kind: "rule_effect", reason: "economy_mutation_credit_gain" },
-      });
+      requests.push(scoredAgendaCreditRequest(state, id, direct));
     let gainOrdinal = 0;
     for (const effect of lifecycle) {
       if (effect.kind !== "gain_credits") continue;

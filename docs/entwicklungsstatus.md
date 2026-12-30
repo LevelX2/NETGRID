@@ -35,10 +35,12 @@ Engine for errors and repeated work. The static review is complete.
 The shared installed-card lookup, fort counters and Proteus replay checks are integrated.
 The Broker assertions and shared Corp test setup are integrated.
 The Corp preview passes each bound choice directly to the projection.
-Local review of O6-A and O6-B confirmed four opportunities to reduce
-repeated lookups. The experimental changes have not been integrated.
-P01 through P04 are ready for local review. Check the reported Corporate War
-credit display first.
+Dot delivered both P2 implementations for O6-A and O6-B. RGE-U17 and
+RGE-U18 await local review.
+P01 through P04 passed local review. Scored agendas now report the actual
+pool gain only after allocation. The Runner turn-start checks found no
+rules error. The next candidates are reusing the isolated payment copy
+when a draw resumes and sharing the steps before self-damage responses diverge.
 
 ### Better Tests
 
