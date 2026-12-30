@@ -121,10 +121,12 @@ passed local acceptance. U03 (Siren redirect preview), U04 (payment lookup)
 and U06 (counters) were integrated in `e8c1746aaa`. U05 (card choices and bids),
 U07 (trace costs and agenda points) and U08 (encounter damage) were
 integrated in `4386aaf856`. All four [RGE-14 HIGH groups](../architecture/engine/proper-engine.md#auswertung-rge-14)
-were reproduced and fixed on the worktree in `dbb062e70c`. Local evaluation
-through RGE-14 covers 935 of 1,637 original paths. RGE-15 through RGE-22
-and the RGE-23 synthesis are delivered and await local evaluation. Next,
-check the RGE-15 HIGH finding at both reported sites.
+were fixed in `dbb062e70c` and integrated in `d2ef581854`. Both sites of the
+[RGE-15 HIGH finding](../architecture/engine/proper-engine.md#auswertung-rge-15)
+were reproduced and fixed on the worktree in `54ce0fa792`. All 27 targeted
+cases passed. Local evaluation through RGE-15 covers 1,003 of 1,637 original
+paths. RGE-16 through RGE-22 and the RGE-23 synthesis are delivered and
+await local evaluation. Next, check the 55 paths and two HIGH findings in RGE-16.
 
 ### Better Tests
 

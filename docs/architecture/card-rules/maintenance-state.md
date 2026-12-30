@@ -1,6 +1,6 @@
 # Überlastung und Wartung
 
-Stand: 19.12.2026
+Stand: 30.12.2026
 
 Dieser Vertrag definiert die gemeinsame Kartenmechanik für Runner und Korp.
 Er ist die führende Quelle für ihre Bedeutung und kurze Schreibweise; einzelne
@@ -344,8 +344,11 @@ prüft `apps/web/app/for-the-next-breakdown-presentation.test.tsx`.
 ## Normale Korpwartung
 
 Jede bezahlbare Kombination aus Wartungsziel und höchstens einer aktiven
-Wartungsrücklage bildet eine eigene Aktion. Die Engine prüft den reduzierten
-Preis vor dem Bezahlen. Der Marker senkt den Creditanteil um 2 bis auf 0.
+Wartungsrücklage bildet eine eigene Aktion. Der Marker senkt den Creditanteil
+um 2 bis auf 0. Beim Angebot und vor der Zahlung prüft die Engine den
+verbleibenden Preis gegen das allgemein verfügbare Guthaben der Korp.
+Ausschließlich für Installation oder Rez reservierte Credits aus
+Government Contract bleiben bei der Wartung unberührt.
 Die Aktion bleibt erforderlich. Nach Abschluss kommt zuerst die optionale
 Ziehwahl der bezahlenden Rücklage. Beim ersten normalen Abschluss des Zuges
 folgen aktive Exemplare von Notbetrieb in stabiler Instanzreihenfolge.
