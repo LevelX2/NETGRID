@@ -130,10 +130,13 @@ HIGH groups are on local `main`. Both [RGE-17 forecasts](../architecture/engine/
 were corrected in `e6cdcb287d` and integrated in `47f00288af` after 61 focused cases.
 The [RGE-18 review](../architecture/engine/proper-engine.md#auswertung-rge-18)
 matched 89 original paths and found no new HIGH or MEDIUM issue. All 24 focused
-cases passed. The review identified two opportunities to share projection logic
-and one repeated copy to measure. Local evaluation covers 1,217 of 1,637 paths.
-Next are the 77 runtime and interface paths in RGE-19, followed by RGE-20
-through RGE-22 and the RGE-23 synthesis.
+cases passed. The review was integrated in `04eae79b26`. The [RGE-19 review](../architecture/engine/proper-engine.md#auswertung-rge-19)
+matched 77 original paths. All 14 focused tests passed. Additional checks
+covered 420 live bindings, two independent game states and ten paired
+lookup cases. No new HIGH or MEDIUM finding was confirmed. The plan covers
+a redundant lookup, breaker strength and repeated virus rule searches.
+Local evaluation covers 1,294 of 1,637 paths. Next are the 62 test setup
+and fixture paths in RGE-20, followed by RGE-21, RGE-22 and the RGE-23 synthesis.
 
 ### Better Tests
 
