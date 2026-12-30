@@ -13681,7 +13681,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "8584df5f5a2503976afc4797f76d056dc6544df3",
+    "observedMain": "2d4bb7280a66633f30e381bea9d8a9d05d3c56d0",
     "activeNewPackets": 13,
     "ready": 10,
     "blocked": 2,
@@ -13691,8 +13691,8 @@
     "protectedMeisterDPackets": 0,
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
-    "originalOpenTQPackets": 10,
-    "activeTestQualityPackets": 23,
+    "originalOpenTQPackets": 9,
+    "activeTestQualityPackets": 22,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13710,8 +13710,8 @@
     "remainingFilesWithUnacceptedScope": 4,
     "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
     "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
-    "acceptedOriginalTQPackets": 321,
-    "acceptedTestQualityPackets": 477,
+    "acceptedOriginalTQPackets": 322,
+    "acceptedTestQualityPackets": 478,
     "partialReturns": 1
   },
   "meisterDRelease": {
@@ -14026,8 +14026,8 @@
   ],
   "oldTQReview": {
     "date": "2026-12-30",
-    "acceptedPackets": 321,
-    "remainingPackets": 10,
+    "acceptedPackets": 322,
+    "remainingPackets": 9,
     "acceptedInThisReconciliation": [
       {
         "code": "TQ-27-F34",
@@ -14061,12 +14061,6 @@
       }
     ],
     "remaining": [
-      {
-        "code": "TQ-30-F17",
-        "url": "https://chatgpt.com/space/page_c28e431bd08481918dba231033204399",
-        "title": "TQ-30-F17 · Browser · Katalog und Deckvorschau",
-        "category": "browser_bearbeitung_offen"
-      },
       {
         "code": "TQ-30-F18",
         "url": "https://chatgpt.com/space/page_afa767de09808191bb38c6bd6be548a2",
@@ -14149,9 +14143,10 @@
         "TQ-30-F12",
         "TQ-30-F13",
         "TQ-30-F15",
-        "TQ-30-F16"
+        "TQ-30-F16",
+        "TQ-30-F17"
       ],
-      "remainingPackets": 6,
+      "remainingPackets": 5,
       "rounds": [
         "W1",
         "W2",
@@ -14168,7 +14163,8 @@
         "B8",
         "B9",
         "B11",
-        "B12"
+        "B12",
+        "B13"
       ],
       "evidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-29/Abnahmen.json"
     },
@@ -15024,6 +15020,41 @@
         "command": "corepack pnpm test:e2e tests/e2e/card-display-languages.spec.ts tests/e2e/card-set-selection.spec.ts --project=firefox --workers=1; Symbol-/Set-Hüllenfälle direkt in Playwright",
         "commit": "507dbc2993964a24356108f84528135f9e2aca02",
         "round": "B12",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F17",
+        "url": "https://chatgpt.com/space/page_c28e431bd08481918dba231033204399",
+        "title": "Browser · Katalog und Deckvorschau",
+        "passed": 12,
+        "unit": "Firefox-Varianten",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/e2e/catalog-layout.spec.ts",
+            "finalSha256": "a1f11be1a861adb70bc58a72352674a76024ce0dc9eb0002735e940e489f7ff6",
+            "gitBlob": "a86fe43898743f3c6686275632e05fb0749f90c8"
+          },
+          {
+            "path": "tests/e2e/deck-card-tooltip.spec.ts",
+            "finalSha256": "17e1889291b38e8e84d9297399e9675103273b2a55c12336fcb4e61583871f96",
+            "gitBlob": "abd49c8c69b81e6ce9aaf3c26398963fae710194"
+          },
+          {
+            "path": "tests/e2e/deck-icons.spec.ts",
+            "finalSha256": "613eecdc465031a1487daa0ba9cafe31300b477b0c700514381141ff817a1e1e",
+            "gitBlob": "9cc5a4159193ba412d9749c85178dcfc858aeca8"
+          }
+        ],
+        "summary": "Neun eigenständige Katalog-/Motivvarianten und drei echte Deckeditor-Tooltipfälle grün. Dokumentierte Katalogbreiten, unabhängiges Scrollen, Bildbindung, genau eine angeheftete Vorschau sowie Maus, Tastatur und Touch bleiben erhalten. Ein falsches Motiv bei gleicher Boxgröße wird rot erkannt; Gegenprobe bytegleich zurückgenommen. Kein Testpatch erforderlich.",
+        "evidence": [
+          "B13-component-basis.json",
+          "B13-native-basis.json",
+          "B13-falsches-Motiv-in-gleicher-Box.json"
+        ],
+        "command": "corepack pnpm exec playwright test tests/e2e/catalog-layout.spec.ts tests/e2e/deck-icons.spec.ts --project=firefox --workers=1; corepack pnpm test:e2e tests/e2e/deck-card-tooltip.spec.ts --project=firefox --workers=1",
+        "commit": "507dbc2993964a24356108f84528135f9e2aca02",
+        "round": "B13",
         "date": "2026-12-30"
       }
     ]
