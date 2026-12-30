@@ -1,24 +1,30 @@
 # Projekt Enemy – Den gegnerischen Spielplan erkennen
 
-**Was versucht die Gegenseite, wie weit ist sie und wann könnte sie
-handeln?** Enemy soll vor einer noch offenen Entscheidung aus den
-Beobachtungen der handelnden Seite mögliche Siegwege und die nächste
-Reaktion der Gegenseite ableiten. Was der eigene Bot daraufhin tut,
-entscheiden die jeweiligen Planer.
+Ein Runner ohne sichtbaren Eisbrecher könnte auf einen Run verzichten,
+weil er über Bad Publicity gewinnen will. Er könnte aber auch auf Geld
+warten oder das ICE umgehen. Für die Korp macht das einen Unterschied,
+wenn sie jetzt eine Agenda hinter einem einzigen ICE auslegen kann.
+
+Enemy soll für beide Seiten prüfen, ob die bisher sichtbaren Karten und
+Handlungen die **nächste Reaktion der Gegenseite** besser vorhersagen
+als die aktuelle Stellung und eine einfache Zählung früherer Gelegenheiten.
+Dazu werden mögliche Siegwege, Fortschritt und Zeitdruck eingeschätzt.
+Über den eigenen Zug entscheiden weiterhin die zuständigen Planer.
 
 ## Arbeitsstand und offene Fragen
 
-**Stand 29.12.2026 · Planung nach dem Konzeptreview.** Die bisherigen
-Bots verwenden bereits Kartenwissen und Ereignisse. Eine zusätzliche
-Enemy-Prognose ist bislang weder implementiert noch im Spiel erprobt.
+**Stand 30.12.2026 · Planung nach dem Konzeptreview.** EN-01 ist noch
+offen. Es gibt keine implementierte Enemy-Prognose und keine Messung
+ihres Nutzens im Spiel. Die Bots verwenden bereits Kartenwissen und
+Ereignisse.
 
-**Geprüft** wurden die Informationswege im Code, die Zuständigkeiten und
-die [Kartenbeispiele](#signalkarten-und-gegenbeispiele) am Stand
-`e40ab77c8f8`. Die Prüfung ergab zwei unterschiedliche Ausgangslagen.
-Die Korp zählt Runstarts und Zugriffe gemeinsam. Daraus ergibt sich
-keine Angriffshäufigkeit je angebotenem Fort. Die Runner-Verteidigung
-nutzt frühere Schadenshinweise bereits. Für beide Seiten ist offen, wie viel
-die zeitliche Folge der Hinweise zusätzlich erklärt.
+**Geprüfte Grundlage.** Die [Kartenbeispiele](#signalkarten-und-gegenbeispiele)
+und die erste Prüfung der Informationswege stammen vom Stand
+`e40ab77c8f8`. Der Abgleich mit `71c378f11a` bestätigt die Unterscheidung
+zwischen Ereignisanteil und Fortangriff sowie die bereits vorhandene
+[Runner-Verteidigung](#was-die-bots-bereits-wissen). Ob diese Informationen
+in einer bestimmten historischen Entscheidung vorlagen und wie der Bot
+sie nutzte, ist anhand des damaligen Verlaufs zu prüfen.
 
 **Als Nächstes** in [EN-01](#drei-rekonstruktionen-für-en-01) an vorhandenen
 Verläufen den ersten Hinweis und die letzte offene Wahl rekonstruieren.
@@ -27,6 +33,14 @@ Originalpartien und die Zahl unabhängiger Gelegenheiten. Davon hängen
 die [Vergleichsfälle und Mindestanforderungen](#en-02--reichen-die-vergleichsfälle-aus)
 ab. Eine neue Spielserie oder eine Änderung des Spielverhaltens ist
 damit nicht verbunden.
+
+**Wann ist die Untersuchung abgeschlossen?** Für Fortangriff und
+Tag-Schaden jeweils ein [eigenes Urteil](#abschluss-je-seite-und-frage)
+festhalten. Reichen die Fälle nicht aus oder genügt die einfache Zählung,
+endet die Untersuchung für diese Frage mit dem begründeten Befund.
+Bei einem belastbaren Vorteil und einer echten Wahl endet sie mit der
+Übergabe an die Planung. Eine bessere Prognose allein belegt noch
+keinen besseren Spielzug.
 
 [Zuständigkeiten](#zuständigkeiten) ·
 [Informationsgrenzen und Übergabe](#informationsgrenzen-und-übergabe) ·
@@ -70,17 +84,29 @@ die Ableitung. Erkennt der Bot den Zeitdruck und fehlt trotzdem ein
 finanzierbares Angebot oder dessen Vergleich, untersuchen die jeweiligen
 Planmodule den Fall.
 
+**Beispiel für die Übergabe an Meister.** Der Vergleich zwischen HQ und
+Außenfort gehört zum [Prüfauftrag von Meister](projekt-meister.md#strategisches-stellungswissen).
+Dort sind die Kosten eines Durchbruchs, die verbleibenden Mittel und der
+mögliche Punkteverlust zu klären. Ob ein attraktives HQ den Runner vom Außenfort
+ablenkt, ist eine Vermutung zur Zielwahl. Enemy könnte dafür einen Hinweis
+liefern. Ein ausgelassener Angriff belegt weder die Wirkung des Köders
+noch die Sicherheit eines schwächer geschützten Forts.
+
 ## Was die Bots bereits wissen
 
 - **Korp.** Das [Wissensmodell](../../../packages/ai/src/belief-state.ts)
   zählt `start_run` und `access_card` gemeinsam. Die
   [Stellungsprognose](../../../packages/ai/src/simulation/corp-position-features.ts)
-  führt den Anteil für Außenforts als `remoteEventShare`. Ohne jegliche
-  Run- oder Zugriffsereignisse bleibt er unbekannt. Ein Beispiel zeigt
-  den Unterschied zur Zielwahl. Ein Außenfort-Run mit einem Zugriff und
-  ein HQ-Run ohne Zugriff ergeben zwei Außenfortereignisse unter drei
-  Ereignissen. Wenn der Runner das Fort bei vier vergleichbaren Angeboten
-  einmal angriff, beträgt die Angriffshäufigkeit dagegen 1/4.
+  erfasst Runstarts auch separat als `runnerRunStarts`. Ohne Runstarts
+  und Zugriffe liefert das Wissensmodell `remoteContestProbability = 0`.
+  Die Prognose weist den Anteil der Außenforte (`remoteEventShare`) dann
+  als unbekannt (`null`) aus. Die Null im Wissensmodell gibt keinen Grund,
+  eine Agenda schwächer zu schützen.
+
+  Ein Außenfort-Run mit einem Zugriff und ein HQ-Run ohne Zugriff
+  ergeben einen Außenfortanteil von 2/3. Griff der Runner das Fort bei
+  vier vergleichbaren Angeboten einmal an, beträgt die Angriffshäufigkeit
+  dagegen 1/4.
 - **Korp-Planung.** [Frühes Werten](corp-plan-contracts.md#frühe-wertung-und-wechsel-zum-wettlauf),
   [begrenztes Eröffnungsrisiko](../../../packages/ai/src/runtime/corp-opening-rush.ts)
   und [unbehelligte Köder](corp-plan-contracts.md#deckstrategie-für-finanzierte-wertungsforts-und-markentransfer)
@@ -93,8 +119,12 @@ Planmodule den Fall.
   berücksichtigt auch eine früher beobachtete Schadensoperation ohne
   gesicherten Platz in HQ. Unter bestimmten Bedingungen sucht die
   [Verteidigung eine kostenlose Ziehaktion](../../../packages/ai/src/runner/defense-recovery/defense-signals.ts).
-  EN-01 hält fest, ob dieser Befund im jeweiligen Fall vorlag und welche
-  Reaktion er bereits auslöste.
+  Bei einem vorhandenen Tag prüft sie außerdem, ob der Abbau direkt
+  möglich ist. Fehlen Credits und bleibt mehr als ein Klick, kann sie
+  einen Finanzierungsweg für diesen Zug suchen. Der
+  [Verteidigungsplan](../../../packages/ai/src/runner/defense-recovery/defense-plan-module.ts)
+  verarbeitet den Bedarf. EN-01 unterscheidet den erkannten Schaden,
+  das tatsächlich verfügbare Schutzangebot und die gewählte Aktion.
 - Der [Kampagnenplaner](turn-campaign-planner.md#45-gegnerische-reaktion)
   sieht mehrere mögliche gegnerische Reaktionen vor. Dort liegt ein
   möglicher späterer Übergabepunkt. Zuerst klären, welche vorhandenen
@@ -244,6 +274,7 @@ Tag ’n’ Bag](../deck-library/first-blood/first-blood.md#tag-und-schaden).
   Geld, andere Verwendung des Tags, kurze Wertung trotz Schadensplan,
   Mischdeck und bewusst verzögerte Wertung. Ein sichtbarer zwingender
   Schadensfall behält Vorrang vor jeder Häufigkeitsschätzung.
+
 **Wie ist ausgebliebener Schaden zu werten?** [Scorched Earth](../../../packages/cards/src/specs/originalset-v1/onr_v1_302_scorched-earth.card-spec.ts)
 setzt einen Tag voraus und kostet drei Credits. Entfernt der Runner seinen
 einzigen Tag und erhält keinen neuen, kann gerade die richtige Warnung
@@ -300,6 +331,18 @@ Chance eines **erfolgreichen Zugriffs bei diesem Versuch** unterscheiden.
 Keine pauschale Multiplikation getrennter Schätzungen. Ein ausbleibender
 Run sagt wenig darüber aus, ob ein möglicher Durchbruch funktioniert
 hätte. Offene Einschätzungen liefern keinen Abschlag auf den Schutzbedarf.
+
+## Wo die Ergebnisse festgehalten werden
+
+Diese Seite führt den Plan und die Entscheidungen für beide Seiten.
+Je Frage den Softwarestand, die damals sichtbaren Hinweise, den Vergleich,
+seine Grenzen und die Entscheidung hier festhalten. Fehlt ein Beleg,
+die betroffene Frage und die fehlende Beobachtung benennen.
+
+Für private Auswertungen unter `docs/Berichte/` gelten die
+[Vorgaben für Berichte](../../../AGENTS.md#paarungsberichte-und-ablage).
+Den Fundort hier vermerken. Die für EN-05 zurückgehaltenen Verläufe
+und Ergebnisse erst zur unabhängigen Schlussprüfung öffnen.
 
 ## Arbeitspakete und Entscheidungspunkte
 
