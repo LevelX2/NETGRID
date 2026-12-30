@@ -63,7 +63,9 @@
           "reason": "Nur die nach F06 ergänzte privateMaestroReceipt-/SQLite-Prüfung im gemeinsamen play-Helper und im Maestro-Fall; die übrigen abgenommenen Worker-/Hidden-Twin-Fälle bleiben außerhalb."
         }
       ],
-      "orders": ["BT-003"]
+      "orders": [
+        "BT-003"
+      ]
     },
     {
       "path": "apps/server/src/ai-failure-site.test.ts",
@@ -72,12 +74,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-001"],
+      "orders": [
+        "BT-001"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-001"],
+        "orders": [
+          "BT-001"
+        ],
         "finalSha256": "223af1a50f26773077aa0c4d8f57302307bb5b7ae62994e92e3cee58cb5976b1",
         "remainingOrders": []
       }
@@ -89,12 +95,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-001"],
+      "orders": [
+        "BT-001"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-001"],
+        "orders": [
+          "BT-001"
+        ],
         "finalSha256": "887748d96c57ab3ab8bfeee1d9a86acef80d0ba7eed931cd4fbab8519342fe88",
         "remainingOrders": []
       }
@@ -106,12 +116,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-004"],
+      "orders": [
+        "BT-004"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-004"],
+        "orders": [
+          "BT-004"
+        ],
         "finalSha256": "5b841459f817b7512ce359a2665c1ea921b74c5fe1a72133cc6cca2b2d0f7e97",
         "remainingOrders": []
       }
@@ -123,12 +137,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-002"],
+      "orders": [
+        "BT-002"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-002"],
+        "orders": [
+          "BT-002"
+        ],
         "finalSha256": "4e6883d8cb0d4b34ce1b44efa18b9f575621e1e8cff87091a5329e4fa669b5a9",
         "remainingOrders": []
       }
@@ -140,12 +158,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-007"],
+      "orders": [
+        "BT-007"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-007"],
+        "orders": [
+          "BT-007"
+        ],
         "finalSha256": "c4d765a548caf52a1d61d048c0c0493c8afaf73c70f2c94b88b39372592013e2",
         "remainingOrders": []
       }
@@ -157,12 +179,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-007"],
+      "orders": [
+        "BT-007"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-007"],
+        "orders": [
+          "BT-007"
+        ],
         "finalSha256": "5dad5a70befdc20c10db76428aefee286e5248c7e7ff2bb97c9b97c6f512e173",
         "remainingOrders": []
       }
@@ -174,12 +200,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-006"],
+      "orders": [
+        "BT-006"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-006"],
+        "orders": [
+          "BT-006"
+        ],
         "finalSha256": "9dfc5c6225caf6c19beaf756c90beff2dc029ea6b9970169f9c0223a78b10f24",
         "remainingOrders": []
       }
@@ -191,12 +221,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-005"],
+      "orders": [
+        "BT-005"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-005"],
+        "orders": [
+          "BT-005"
+        ],
         "finalSha256": "1d81f49a90301ce27ac2c6f0be4344756565c7023bac8683badcdf5f98af0c3a",
         "remainingOrders": []
       }
@@ -208,12 +242,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-009"],
+      "orders": [
+        "BT-009"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-009"],
+        "orders": [
+          "BT-009"
+        ],
         "finalSha256": "b25787f54dad01003dd7046d0142229e15f0b555359b7bd479d427407ed18b28",
         "remainingOrders": []
       }
@@ -225,12 +263,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-008"],
+      "orders": [
+        "BT-008"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-008"],
+        "orders": [
+          "BT-008"
+        ],
         "finalSha256": "fe4fd940f63ab5c2284cbc2c8f2cabce13d5eaa4210a6ebc6dd101412ba1f949",
         "remainingOrders": []
       }
@@ -242,12 +284,22 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-019", "BT-020", "BT-021", "BT-022"],
+      "orders": [
+        "BT-019",
+        "BT-020",
+        "BT-021",
+        "BT-022"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-019", "BT-020", "BT-021", "BT-022"],
+        "orders": [
+          "BT-019",
+          "BT-020",
+          "BT-021",
+          "BT-022"
+        ],
         "finalSha256": "1d792ddaf0c314417d47e63831841940959f1e6fdb0a1e04c18a517bcacfefd8",
         "remainingOrders": []
       }
@@ -259,12 +311,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-011"],
+      "orders": [
+        "BT-011"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-011"],
+        "orders": [
+          "BT-011"
+        ],
         "finalSha256": "177c93672eff4dfde2a47ed0d58864726c5611d5530da9cf557e9461a187a2c6",
         "remainingOrders": []
       }
@@ -292,12 +348,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-010"],
+      "orders": [
+        "BT-010"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-010"],
+        "orders": [
+          "BT-010"
+        ],
         "finalSha256": "cfc76e4047ee07de1c50639c708a8e043dbf4e261ec2d0ce9d0687e4c15df715",
         "remainingOrders": []
       }
@@ -309,12 +369,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-023"],
+      "orders": [
+        "BT-023"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-023"],
+        "orders": [
+          "BT-023"
+        ],
         "finalSha256": "e128e9a2be171621c50c1e0d6fb52616edd67c6ec7633248e1f4689ca2a6bde4",
         "remainingOrders": []
       }
@@ -326,12 +390,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-012"],
+      "orders": [
+        "BT-012"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-012"],
+        "orders": [
+          "BT-012"
+        ],
         "finalSha256": "a22cd117fc2257402bbe4827fa64bb4ec1f41c62b7a5e2d114436388aee12413",
         "remainingOrders": []
       }
@@ -343,12 +411,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-009"],
+      "orders": [
+        "BT-009"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-009"],
+        "orders": [
+          "BT-009"
+        ],
         "finalSha256": "b000619d5c492f2a25d0b110816c41206e355340f938a9e640e3139e55e89312",
         "remainingOrders": []
       }
@@ -360,12 +432,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-017"],
+      "orders": [
+        "BT-017"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-017"],
+        "orders": [
+          "BT-017"
+        ],
         "finalSha256": "bbc9a8a18c7ec62f338b20de8986a71525aa5fc4f77b9c971926d3d5e72a0971",
         "remainingOrders": []
       }
@@ -377,12 +453,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-017"],
+      "orders": [
+        "BT-017"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-017"],
+        "orders": [
+          "BT-017"
+        ],
         "finalSha256": "b65d88797d9045836071cf121e917277876f08a1bc565ba52968de86bbcfc060",
         "remainingOrders": []
       }
@@ -394,12 +474,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-018"],
+      "orders": [
+        "BT-018"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-018"],
+        "orders": [
+          "BT-018"
+        ],
         "finalSha256": "b3cefa5d1e44448868f61f350f4c40dc84743bd89255d5906db9d6383e5d4524",
         "remainingOrders": []
       }
@@ -411,12 +495,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-018"],
+      "orders": [
+        "BT-018"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-018"],
+        "orders": [
+          "BT-018"
+        ],
         "finalSha256": "73758e1fdeffa138ef38bea92fb50a9620a48b76b7d319a2e51b320f738b12a4",
         "remainingOrders": []
       }
@@ -428,12 +516,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-018"],
+      "orders": [
+        "BT-018"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-018"],
+        "orders": [
+          "BT-018"
+        ],
         "finalSha256": "7b4611cb46d2e40f8ad8fbfac87f9d810c4dafe6c5bec46d2862934ec5bfa1a2",
         "remainingOrders": []
       }
@@ -445,12 +537,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-015"],
+      "orders": [
+        "BT-015"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-015"],
+        "orders": [
+          "BT-015"
+        ],
         "finalSha256": "5e951aed61e76af9722e62783630d005cc8b3503d4971e7a59fe321eb23f4ba8",
         "remainingOrders": []
       }
@@ -462,12 +558,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-016"],
+      "orders": [
+        "BT-016"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-016"],
+        "orders": [
+          "BT-016"
+        ],
         "finalSha256": "617f86cd395cda44572a28b2f43bbb503d83e541da37a7e253c3715ff659bd52",
         "remainingOrders": []
       }
@@ -479,12 +579,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-013"],
+      "orders": [
+        "BT-013"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-013"],
+        "orders": [
+          "BT-013"
+        ],
         "finalSha256": "47126c1dcbae704e21c2f5399e383edf56324ccabc1aa64c637145481a407945",
         "remainingOrders": []
       }
@@ -496,12 +600,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-014"],
+      "orders": [
+        "BT-014"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-014"],
+        "orders": [
+          "BT-014"
+        ],
         "finalSha256": "bff9c886f5c151a1e350147f3ed79f6ad04d528acfdedf530d502c716cfa0913",
         "remainingOrders": []
       }
@@ -513,12 +621,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-005"],
+      "orders": [
+        "BT-005"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-005"],
+        "orders": [
+          "BT-005"
+        ],
         "finalSha256": "98ecd6c72fffc12e532063fb55c33b605f00a02c393fdff84e7c7d3c79027ac6",
         "remainingOrders": []
       }
@@ -546,12 +658,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-026"],
+      "orders": [
+        "BT-026"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-026"],
+        "orders": [
+          "BT-026"
+        ],
         "finalSha256": "b428d056ace551a85169391aa3aefc687c53ca4296d8695994596ff6a33e21d5",
         "remainingOrders": []
       }
@@ -563,12 +679,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-024"],
+      "orders": [
+        "BT-024"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-024"],
+        "orders": [
+          "BT-024"
+        ],
         "finalSha256": "88141adb68f760d8fe7e095ccf6e4fc442ca4a0befbe533f8ed7e1c4e63240f3",
         "remainingOrders": []
       }
@@ -580,12 +700,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-024"],
+      "orders": [
+        "BT-024"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-024"],
+        "orders": [
+          "BT-024"
+        ],
         "finalSha256": "26f92413fedb43a84d82a6dfaaf5134f599efd50a91522a0be4fe2e4fd2d0938",
         "remainingOrders": []
       }
@@ -597,12 +721,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-024"],
+      "orders": [
+        "BT-024"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-024"],
+        "orders": [
+          "BT-024"
+        ],
         "finalSha256": "d8746147c96ffbd6e37e8c54a9d4dfe2241352ec11c4f38052a25e8fd523b50a",
         "remainingOrders": []
       }
@@ -614,12 +742,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-025"],
+      "orders": [
+        "BT-025"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-025"],
+        "orders": [
+          "BT-025"
+        ],
         "finalSha256": "8a1ceda37651599eaafbf7a249fab2232cc1414435744f0a25d5e348c0147a4f",
         "remainingOrders": []
       }
@@ -631,12 +763,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-025"],
+      "orders": [
+        "BT-025"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-025"],
+        "orders": [
+          "BT-025"
+        ],
         "finalSha256": "f0a3208da5f8340e66c4d573ad2f519ebde9ff1faee6c4a76175ca44e078604f",
         "remainingOrders": []
       }
@@ -648,12 +784,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-027"],
+      "orders": [
+        "BT-027"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-027"],
+        "orders": [
+          "BT-027"
+        ],
         "finalSha256": "725772e266269ad8a453bf31a3537d44a4ba8e67b6aa6020c6eb321b9c077487",
         "remainingOrders": []
       }
@@ -665,12 +805,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-027"],
+      "orders": [
+        "BT-027"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-027"],
+        "orders": [
+          "BT-027"
+        ],
         "finalSha256": "17aedd2952b0393c3fbc5ae6a05f21cdd05a0fc1d25f148a5fc5f6f54d84f32f",
         "remainingOrders": []
       }
@@ -682,12 +826,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-028"],
+      "orders": [
+        "BT-028"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-028"],
+        "orders": [
+          "BT-028"
+        ],
         "finalSha256": "3e1daecfd9cb43eb3e0d2ef70892025fa720b6db9e20c068fef147c9d4c4b1ba",
         "remainingOrders": []
       }
@@ -699,12 +847,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-030"],
+      "orders": [
+        "BT-030"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-030"],
+        "orders": [
+          "BT-030"
+        ],
         "finalSha256": "5f7a21e4cbdf5df117022279c2b5117d3968bdfb419a271958134a05999bc0c7",
         "remainingOrders": []
       }
@@ -716,12 +868,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-029"],
+      "orders": [
+        "BT-029"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-029"],
+        "orders": [
+          "BT-029"
+        ],
         "finalSha256": "3bc5bad174e82ee68fbb04589b28c46a478f24a1188ba0a1b81a519bf76b18d2",
         "remainingOrders": []
       }
@@ -733,12 +889,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-027"],
+      "orders": [
+        "BT-027"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-027"],
+        "orders": [
+          "BT-027"
+        ],
         "finalSha256": "494a85b84de3b6f68d3da769edbea51a6f76c69a7fd0f20ea65b8a5c723f0862",
         "remainingOrders": []
       }
@@ -750,12 +910,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-030"],
+      "orders": [
+        "BT-030"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-030"],
+        "orders": [
+          "BT-030"
+        ],
         "finalSha256": "e336f39a971cec65ea6661334614f6563792c4457267a78f45c693cbe008df6b",
         "remainingOrders": []
       }
@@ -767,12 +931,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-030"],
+      "orders": [
+        "BT-030"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-030"],
+        "orders": [
+          "BT-030"
+        ],
         "finalSha256": "981fd053bebed258ba606beeda4bba76042c6736413d59f33c17fd0016f60119",
         "remainingOrders": []
       }
@@ -784,12 +952,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-032"],
+      "orders": [
+        "BT-032"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-032"],
+        "orders": [
+          "BT-032"
+        ],
         "finalSha256": "16cca3e0eb93d23702519a256b4e701e9387ae89f05e2f686547f16c6473f319",
         "remainingOrders": []
       }
@@ -801,12 +973,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-032"],
+      "orders": [
+        "BT-032"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-032"],
+        "orders": [
+          "BT-032"
+        ],
         "finalSha256": "9dfe2f715c81a0f6609ce790b8fa2e557b284ad2f6f54b8121038d6dc1a7cc1e",
         "remainingOrders": []
       }
@@ -818,12 +994,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-031"],
+      "orders": [
+        "BT-031"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-031"],
+        "orders": [
+          "BT-031"
+        ],
         "finalSha256": "6e890dc08060da8d22310d815c3911080cbb0440e283dab1d773d2d2ad62b984",
         "remainingOrders": []
       }
@@ -835,12 +1015,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-031"],
+      "orders": [
+        "BT-031"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-031"],
+        "orders": [
+          "BT-031"
+        ],
         "finalSha256": "2150e53defbec389128d19c1c9f7cde21861519f681b5c4d614033610ad7fbef",
         "remainingOrders": []
       }
@@ -852,12 +1036,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-029"],
+      "orders": [
+        "BT-029"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-029"],
+        "orders": [
+          "BT-029"
+        ],
         "finalSha256": "eebb64c53fcbcad10980d7342b0e7a6adc527f4a12f126e471a09ca54f9b95e3",
         "remainingOrders": []
       }
@@ -869,12 +1057,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-031"],
+      "orders": [
+        "BT-031"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-031"],
+        "orders": [
+          "BT-031"
+        ],
         "finalSha256": "bae9abd884fb7b51ba3cb629e636e285f93d3ff5a1c8cba899e61d9fc08c1a79",
         "remainingOrders": []
       }
@@ -886,12 +1078,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-031"],
+      "orders": [
+        "BT-031"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-031"],
+        "orders": [
+          "BT-031"
+        ],
         "finalSha256": "f628494bbfbfa67ec44e6091d5ed9947c3f144b65fac25543a8b694de6a31350",
         "remainingOrders": []
       }
@@ -903,12 +1099,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-026"],
+      "orders": [
+        "BT-026"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-026"],
+        "orders": [
+          "BT-026"
+        ],
         "finalSha256": "1e089ae8d88de3750b32765d66613ad2fd7a76d359414781af715ef724b08dd0",
         "remainingOrders": []
       }
@@ -920,12 +1120,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-029"],
+      "orders": [
+        "BT-029"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-029"],
+        "orders": [
+          "BT-029"
+        ],
         "finalSha256": "7926c2d7cba8b34b1c012e882358874740b5ac2dafca598568edb6091432a95a",
         "remainingOrders": []
       }
@@ -937,12 +1141,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-029"],
+      "orders": [
+        "BT-029"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-029"],
+        "orders": [
+          "BT-029"
+        ],
         "finalSha256": "9f2436a078282fecae557331324957138ac81b1216c66680feff59b51786ba4f",
         "remainingOrders": []
       }
@@ -970,12 +1178,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-033"],
+      "orders": [
+        "BT-033"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-033"],
+        "orders": [
+          "BT-033"
+        ],
         "finalSha256": "da688327037c2bcfeba2336353e6a964c2336478e73f4c4f0afae9b87c18c8dd",
         "remainingOrders": []
       }
@@ -987,12 +1199,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-033"],
+      "orders": [
+        "BT-033"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-033"],
+        "orders": [
+          "BT-033"
+        ],
         "finalSha256": "f496df59930ace4bb1f857c89801eab9f355616602286b4964dfe5b4967c5472",
         "remainingOrders": []
       }
@@ -1004,12 +1220,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-033"],
+      "orders": [
+        "BT-033"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-033"],
+        "orders": [
+          "BT-033"
+        ],
         "finalSha256": "3cab47146c87de9d52c239822db5500927df1614c399856033010849f1c53f3c",
         "remainingOrders": []
       }
@@ -1021,12 +1241,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-034"],
+      "orders": [
+        "BT-034"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-034"],
+        "orders": [
+          "BT-034"
+        ],
         "finalSha256": "df2cc1cd60e9bc4a3df966cfdc2997d5f59aea541d4f85d983d3b770d2cf7c93",
         "remainingOrders": []
       }
@@ -1038,12 +1262,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-035"],
+      "orders": [
+        "BT-035"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-035"],
+        "orders": [
+          "BT-035"
+        ],
         "finalSha256": "f8fca2b2ff6a2fb5de85f216a534b34342c6c3c8aac8c0fd3b357b535f3d5f87",
         "remainingOrders": []
       }
@@ -1055,12 +1283,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-026"],
+      "orders": [
+        "BT-026"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-026"],
+        "orders": [
+          "BT-026"
+        ],
         "finalSha256": "b5b157b58aaf6bd9b38c09b33d35f662c83200fa8f9ec6675f2c67da4835f79c",
         "remainingOrders": []
       }
@@ -1072,12 +1304,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-036"],
+      "orders": [
+        "BT-036"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-036"],
+        "orders": [
+          "BT-036"
+        ],
         "finalSha256": "acde124540704f5b9dde8a83248b9e92f92fb61ece07964a2f2a92f17a095a93",
         "remainingOrders": []
       }
@@ -1089,12 +1325,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-037"],
+      "orders": [
+        "BT-037"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-037"],
+        "orders": [
+          "BT-037"
+        ],
         "finalSha256": "460e5f7e2bde74e6d06daffcdc51f6a8c5bcf3aa07d4a2b718c35189f3a6beec",
         "remainingOrders": []
       }
@@ -1106,12 +1346,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-036"],
+      "orders": [
+        "BT-036"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-036"],
+        "orders": [
+          "BT-036"
+        ],
         "finalSha256": "6a47d075c281f7bf547671c2b0645a4f8ba308b3039fbf5a5d5f73bef191081c",
         "remainingOrders": []
       }
@@ -1123,12 +1367,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-037"],
+      "orders": [
+        "BT-037"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-037"],
+        "orders": [
+          "BT-037"
+        ],
         "finalSha256": "9e9f2d65a76489ce0bba2a07eeae2149c6e566145b674b1f0167ca656e1539c3",
         "remainingOrders": []
       }
@@ -1140,12 +1388,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-040"],
+      "orders": [
+        "BT-040"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-040"],
+        "orders": [
+          "BT-040"
+        ],
         "finalSha256": "760403f43d2d24af29b7f54343bbff990db81ecf119a044daf4dbdf7c8c58809",
         "remainingOrders": []
       }
@@ -1157,12 +1409,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-040"],
+      "orders": [
+        "BT-040"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-040"],
+        "orders": [
+          "BT-040"
+        ],
         "finalSha256": "dec95b13239b87e48af04b8de0d99be08bd72d6aacc6e244eeb3b382c359ec1f",
         "remainingOrders": []
       }
@@ -1174,12 +1430,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-040"],
+      "orders": [
+        "BT-040"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-040"],
+        "orders": [
+          "BT-040"
+        ],
         "finalSha256": "4bc22702057f0254ea610350e18bd099a0a580dae58e27232e7f6b30f34a81c0",
         "remainingOrders": []
       }
@@ -1191,12 +1451,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-041"],
+      "orders": [
+        "BT-041"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-041"],
+        "orders": [
+          "BT-041"
+        ],
         "finalSha256": "0f45cce495894c6236615c206d13bd20e6cee9b5fc87993d774d1db2299bd7e5",
         "remainingOrders": []
       }
@@ -1208,12 +1472,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-042"],
+      "orders": [
+        "BT-042"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-042"],
+        "orders": [
+          "BT-042"
+        ],
         "finalSha256": "de221f744f62f20bca18419f2025faf0dda2d204afb8af33efcc4f378d8fe2d2",
         "remainingOrders": []
       }
@@ -1225,12 +1493,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-042"],
+      "orders": [
+        "BT-042"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-042"],
+        "orders": [
+          "BT-042"
+        ],
         "finalSha256": "0f8ba9c6360aa837f4d001352549bad0b1008557079e833198389891ae8b279e",
         "remainingOrders": []
       }
@@ -1242,12 +1514,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-041"],
+      "orders": [
+        "BT-041"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-041"],
+        "orders": [
+          "BT-041"
+        ],
         "finalSha256": "86760e88be2c064188940a5a125e762fd8f35e9335c98eb1a628ce224c9bd921",
         "remainingOrders": []
       }
@@ -1259,12 +1535,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-044"],
+      "orders": [
+        "BT-044"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-044"],
+        "orders": [
+          "BT-044"
+        ],
         "finalSha256": "ec2a03c11b28fb16ced608ce5bee1da42a396cc43bc2e76a358d854da3dfffae",
         "remainingOrders": []
       }
@@ -1276,12 +1556,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-044"],
+      "orders": [
+        "BT-044"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-044"],
+        "orders": [
+          "BT-044"
+        ],
         "finalSha256": "2dd3d9a9d562db4a2550ce3a706fc23eb6d4b7890e5c9fddbcdc7e18608b7c12",
         "remainingOrders": []
       }
@@ -1293,12 +1577,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-044"],
+      "orders": [
+        "BT-044"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-044"],
+        "orders": [
+          "BT-044"
+        ],
         "finalSha256": "2108acd9669cbed982512704f9a90397a856eef6d6526bcac1eb4aadff4373f5",
         "remainingOrders": []
       }
@@ -1310,12 +1598,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-043"],
+      "orders": [
+        "BT-043"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-043"],
+        "orders": [
+          "BT-043"
+        ],
         "finalSha256": "4cb7b45363a7cae648eee8ebe15a0f7f32d899921acc5118afe1ea7c4ea3f983",
         "remainingOrders": []
       }
@@ -1327,12 +1619,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-043"],
+      "orders": [
+        "BT-043"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-043"],
+        "orders": [
+          "BT-043"
+        ],
         "finalSha256": "c9a436fde38b51adf54fb0aa6c33bc400dcbfa613e575fcffadf6897955c8afb",
         "remainingOrders": []
       }
@@ -1344,12 +1640,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-043"],
+      "orders": [
+        "BT-043"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-043"],
+        "orders": [
+          "BT-043"
+        ],
         "finalSha256": "66e4b6beb543bd66f549677f04e45132cedf852ef69f23b750c9e3be9408d767",
         "remainingOrders": []
       }
@@ -1361,12 +1661,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-043"],
+      "orders": [
+        "BT-043"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-043"],
+        "orders": [
+          "BT-043"
+        ],
         "finalSha256": "2a8d118e61640d73dfb572e67e3eb2b65e693e4ba1459978bbaa2a00d44d0515",
         "remainingOrders": []
       }
@@ -1378,12 +1682,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-042"],
+      "orders": [
+        "BT-042"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-042"],
+        "orders": [
+          "BT-042"
+        ],
         "finalSha256": "307cd34021dda7f7ff4a9fe0a7db62f7dbec1c7692e47a382f6e3ff3f94859e7",
         "remainingOrders": []
       }
@@ -1395,12 +1703,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-045"],
+      "orders": [
+        "BT-045"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-045"],
+        "orders": [
+          "BT-045"
+        ],
         "finalSha256": "2d443147c4a3653e271087212250f98d207d834f41e0b972d6aadb4a3b7ff85f",
         "remainingOrders": []
       }
@@ -1412,12 +1724,20 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-046", "BT-047", "BT-048"],
+      "orders": [
+        "BT-046",
+        "BT-047",
+        "BT-048"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-046", "BT-047", "BT-048"],
+        "orders": [
+          "BT-046",
+          "BT-047",
+          "BT-048"
+        ],
         "finalSha256": "27bee4562f2d22e3db5e13747be294fa2bc16e81fb91269a6a79cccd6dd7130b",
         "remainingOrders": []
       }
@@ -1429,12 +1749,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-043"],
+      "orders": [
+        "BT-043"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-043"],
+        "orders": [
+          "BT-043"
+        ],
         "finalSha256": "0548a64d28dcae06ca7164606243ed2e87b105a7768a95f180ebe7836403f7f7",
         "remainingOrders": []
       }
@@ -1446,12 +1770,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-040"],
+      "orders": [
+        "BT-040"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-040"],
+        "orders": [
+          "BT-040"
+        ],
         "finalSha256": "aaabcfbc926d9aba413ac41ed15faf3ef0f3f5c2c06a9b593ffdf9e8a6584c43",
         "remainingOrders": []
       }
@@ -1463,12 +1791,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-038"],
+      "orders": [
+        "BT-038"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-038"],
+        "orders": [
+          "BT-038"
+        ],
         "finalSha256": "3a23bd369115836ee2ef9c0efaa528729b2398e21c2567303fe7d8eb23f0aa71",
         "remainingOrders": []
       }
@@ -1480,12 +1812,24 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-049", "BT-050", "BT-051", "BT-052", "BT-053"],
+      "orders": [
+        "BT-049",
+        "BT-050",
+        "BT-051",
+        "BT-052",
+        "BT-053"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-049", "BT-050", "BT-051", "BT-052", "BT-053"],
+        "orders": [
+          "BT-049",
+          "BT-050",
+          "BT-051",
+          "BT-052",
+          "BT-053"
+        ],
         "finalSha256": "a3cb3bfdabeb7437882141f257c37af32ed6041bd1befb8c3d80b5788edd41ad",
         "remainingOrders": []
       }
@@ -1497,12 +1841,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-039"],
+      "orders": [
+        "BT-039"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-039"],
+        "orders": [
+          "BT-039"
+        ],
         "finalSha256": "dabd04694704d55e819d5ee420db255abe50136c6ec55adecfc02c8554fe2fe3",
         "remainingOrders": []
       }
@@ -1514,12 +1862,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-037"],
+      "orders": [
+        "BT-037"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-037"],
+        "orders": [
+          "BT-037"
+        ],
         "finalSha256": "191ff4a6c35eff0454a7233da61e34a28c668aa9a3ad28d7a9c750909e81a36f",
         "remainingOrders": []
       }
@@ -1531,12 +1883,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-044"],
+      "orders": [
+        "BT-044"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-044"],
+        "orders": [
+          "BT-044"
+        ],
         "finalSha256": "91613c9e545f539cea4d2db7d043a05999e5bd16092a13b2b868b8ac79e9e061",
         "remainingOrders": []
       }
@@ -1548,12 +1904,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-037"],
+      "orders": [
+        "BT-037"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-037"],
+        "orders": [
+          "BT-037"
+        ],
         "finalSha256": "b8f897c889fd056688df01404dbaa8a3b30c2a070f9e2722ef7c93a22c4f9de0",
         "remainingOrders": []
       }
@@ -1565,12 +1925,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-041"],
+      "orders": [
+        "BT-041"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-041"],
+        "orders": [
+          "BT-041"
+        ],
         "finalSha256": "660a2545aa490d3bad52400460d8d72b436390d0f155cb6d9cac7a888eef292f",
         "remainingOrders": []
       }
@@ -1582,12 +1946,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-041"],
+      "orders": [
+        "BT-041"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-041"],
+        "orders": [
+          "BT-041"
+        ],
         "finalSha256": "d1ecc0db87034b95b7964798fa873e9c3e90cf08dd71b54f044b75399e7c0674",
         "remainingOrders": []
       }
@@ -1599,12 +1967,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-040"],
+      "orders": [
+        "BT-040"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-040"],
+        "orders": [
+          "BT-040"
+        ],
         "finalSha256": "51aedbda03b32ffdb3dafff77e9bee8e94c4bce51827041f794ea195c857082b",
         "remainingOrders": []
       }
@@ -1616,12 +1988,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-042"],
+      "orders": [
+        "BT-042"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-042"],
+        "orders": [
+          "BT-042"
+        ],
         "finalSha256": "4807e4ff0c33182d28a4171e3f8c87c5e81192f50e6521d43b389f4c112202bd",
         "remainingOrders": []
       }
@@ -1633,12 +2009,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-042"],
+      "orders": [
+        "BT-042"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-042"],
+        "orders": [
+          "BT-042"
+        ],
         "finalSha256": "b459ff10d79699ce572525c529de28399cedba02ff0358284c7842a8873ae112",
         "remainingOrders": []
       }
@@ -1650,12 +2030,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-036"],
+      "orders": [
+        "BT-036"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-036"],
+        "orders": [
+          "BT-036"
+        ],
         "finalSha256": "44199e14ded2969f99b25d51f1a39b3fddf4ec28c68b330427d36d0fd8b4169c",
         "remainingOrders": []
       }
@@ -1667,12 +2051,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-045"],
+      "orders": [
+        "BT-045"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-045"],
+        "orders": [
+          "BT-045"
+        ],
         "finalSha256": "c068d6775d9a7cc6bca7c0dc5810d8b04c6f13f0e374c01f420babfe4cb292e3",
         "remainingOrders": []
       }
@@ -1684,12 +2072,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-054"],
+      "orders": [
+        "BT-054"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-054"],
+        "orders": [
+          "BT-054"
+        ],
         "finalSha256": "cbe78ceee5d2fc504e357e104569c9a37b8295c3f58b61d1d3acdcf6512f6449",
         "remainingOrders": []
       }
@@ -1701,12 +2093,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-054"],
+      "orders": [
+        "BT-054"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-054"],
+        "orders": [
+          "BT-054"
+        ],
         "finalSha256": "8b2aa6482083b6c74b51f96fcc5368db60de72a9292727d0941dadde56a79e2c",
         "remainingOrders": []
       }
@@ -1718,12 +2114,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-054"],
+      "orders": [
+        "BT-054"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-054"],
+        "orders": [
+          "BT-054"
+        ],
         "finalSha256": "a07bf469bebcb2bb821054ecf2133e8cff7105fb1b79ab96c18ab3dbfd5a2e12",
         "remainingOrders": []
       }
@@ -1735,12 +2135,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-055"],
+      "orders": [
+        "BT-055"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-055"],
+        "orders": [
+          "BT-055"
+        ],
         "finalSha256": "ec61b7c22b3f06506a84c5fa3a93dbea335bbb0a72b9e4e73505737a4b74e00c",
         "remainingOrders": []
       }
@@ -1752,12 +2156,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-054"],
+      "orders": [
+        "BT-054"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-054"],
+        "orders": [
+          "BT-054"
+        ],
         "finalSha256": "0b794f4f99361cb426f9b9f345ee8fed70ff242639ff6d94167f87a0745902b1",
         "remainingOrders": []
       }
@@ -1769,12 +2177,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-055"],
+      "orders": [
+        "BT-055"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-055"],
+        "orders": [
+          "BT-055"
+        ],
         "finalSha256": "522b75656a68cc921b38e9c3de696f2e8f97c039843c33b5b59bd8a4d4d4438c",
         "remainingOrders": []
       }
@@ -1786,12 +2198,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-056"],
+      "orders": [
+        "BT-056"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-056"],
+        "orders": [
+          "BT-056"
+        ],
         "finalSha256": "3274e7299e52e1fe28d45ac7669ddca6b088eb1be01c28dffd735a14f5315d57",
         "remainingOrders": []
       }
@@ -1803,12 +2219,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-056"],
+      "orders": [
+        "BT-056"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-056"],
+        "orders": [
+          "BT-056"
+        ],
         "finalSha256": "c8487a79b9f6595ab7a2a079a0d124d01d801fe6873c158e9a50da17a582f078",
         "remainingOrders": []
       }
@@ -1820,12 +2240,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-055"],
+      "orders": [
+        "BT-055"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-055"],
+        "orders": [
+          "BT-055"
+        ],
         "finalSha256": "ade3bc1c8d585f2f07b22bbec92c1f9be16fa49041247934d2cd6fb7f047a220",
         "remainingOrders": []
       }
@@ -1837,12 +2261,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-057"],
+      "orders": [
+        "BT-057"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-057"],
+        "orders": [
+          "BT-057"
+        ],
         "finalSha256": "1f7ebe9a2a316a58f1f5ca30fd16dd29be134ef702153f1f88e683f73893d244",
         "remainingOrders": []
       }
@@ -1854,12 +2282,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-061"],
+      "orders": [
+        "BT-061"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-061"],
+        "orders": [
+          "BT-061"
+        ],
         "finalSha256": "c22b04225d4a2774d3a995cfc7b8996f2e7ee6b7e09d9716c079332bc446312f",
         "remainingOrders": []
       }
@@ -1887,12 +2319,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-061"],
+      "orders": [
+        "BT-061"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-061"],
+        "orders": [
+          "BT-061"
+        ],
         "finalSha256": "00b73d3184cf69d01efad19ed05058bd3820f20c362c8aaf18cbace8b231aa21",
         "remainingOrders": []
       }
@@ -1904,12 +2340,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-063"],
+      "orders": [
+        "BT-063"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-063"],
+        "orders": [
+          "BT-063"
+        ],
         "finalSha256": "e48da67e52d77300dfe24cc0742717fb93ecb7405d44950fc41042ceb3324613",
         "remainingOrders": []
       }
@@ -1921,12 +2361,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-063"],
+      "orders": [
+        "BT-063"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-063"],
+        "orders": [
+          "BT-063"
+        ],
         "finalSha256": "94a10542f41867ec9d71d5802c10dd530a078dcb58d432f3a2ed41b6f1e010bc",
         "remainingOrders": []
       }
@@ -1938,12 +2382,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-064"],
+      "orders": [
+        "BT-064"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-064"],
+        "orders": [
+          "BT-064"
+        ],
         "finalSha256": "880d9731a096eb5355a0d19789f144d71362a01ec58ce9353559e1e06b5e4144",
         "remainingOrders": []
       }
@@ -1955,12 +2403,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-064"],
+      "orders": [
+        "BT-064"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-064"],
+        "orders": [
+          "BT-064"
+        ],
         "finalSha256": "5445bd01b3439f35ede9987f0a49ac32e7bfbfd36304831e820a854f5efd6660",
         "remainingOrders": []
       }
@@ -1972,12 +2424,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-064"],
+      "orders": [
+        "BT-064"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-064"],
+        "orders": [
+          "BT-064"
+        ],
         "finalSha256": "ce3e704349960b5c64b208cbc3f862e61a79b7fb3666d4c5fde61f59917f4524",
         "remainingOrders": []
       }
@@ -1995,12 +2451,16 @@
           "reason": "Nur die zwei nach F04 ergänzten Deklarationen für Spielartnamen und Verbergen des Bot-Decks; bestehende Planner-/Oldboy-/Rückfallfälle bleiben erhalten."
         }
       ],
-      "orders": ["BT-057"],
+      "orders": [
+        "BT-057"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-057"],
+        "orders": [
+          "BT-057"
+        ],
         "finalSha256": "8225442bc964e705ff153beeae8b81cbb1e053eccb5b54233f4512fa9c171e7c",
         "remainingOrders": []
       }
@@ -2012,12 +2472,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-057"],
+      "orders": [
+        "BT-057"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-057"],
+        "orders": [
+          "BT-057"
+        ],
         "finalSha256": "5e610aec80b1a7a2f7058138593e262bccb0b0306d25ca9bac0c49deb6cc61ac",
         "remainingOrders": []
       }
@@ -2029,12 +2493,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-025"],
+      "orders": [
+        "BT-025"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-025"],
+        "orders": [
+          "BT-025"
+        ],
         "finalSha256": "a9992922acaf8d951314fdda26b3d52051ae7a18624aac0ebb30494854b0e290",
         "remainingOrders": []
       }
@@ -2046,12 +2514,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-058"],
+      "orders": [
+        "BT-058"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-058"],
+        "orders": [
+          "BT-058"
+        ],
         "finalSha256": "84ffa2500fb92c74b227baf8dc534ffde56d3cde5bdffb92ed97902ee8a0222b",
         "remainingOrders": []
       }
@@ -2063,12 +2535,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-059"],
+      "orders": [
+        "BT-059"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-059"],
+        "orders": [
+          "BT-059"
+        ],
         "finalSha256": "c0996e275b7bbad6eb41591868638db62ce0f9d5c2f8e667a8757075c477c5b4",
         "remainingOrders": []
       }
@@ -2080,12 +2556,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-060"],
+      "orders": [
+        "BT-060"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-060"],
+        "orders": [
+          "BT-060"
+        ],
         "finalSha256": "1dd9893ce4b2411bdc2dfad0287edb024f2bc447126f3f0e81f1de330371a7d8",
         "remainingOrders": []
       }
@@ -2097,12 +2577,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-058"],
+      "orders": [
+        "BT-058"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-058"],
+        "orders": [
+          "BT-058"
+        ],
         "finalSha256": "25586b75c22f6379ec3e6a0dd04d9356d519a02fb65237590086e22b33d5a7c2",
         "remainingOrders": []
       }
@@ -2114,12 +2598,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-062"],
+      "orders": [
+        "BT-062"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-062"],
+        "orders": [
+          "BT-062"
+        ],
         "finalSha256": "2f0036a9a2cde4ecddf71d196bee7bf23381774c4dedb1ee57fce6a8ba2c615f",
         "remainingOrders": []
       }
@@ -2163,12 +2651,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-067"],
+      "orders": [
+        "BT-067"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-067"],
+        "orders": [
+          "BT-067"
+        ],
         "finalSha256": "120a49c4cc1dfb77c9f449ff693e45929fdfd72d9e32193aad82b567404d8ceb",
         "remainingOrders": []
       }
@@ -2180,12 +2672,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-065"],
+      "orders": [
+        "BT-065"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-065"],
+        "orders": [
+          "BT-065"
+        ],
         "finalSha256": "f6162eec47d0304a691e00598073d0cca2d6150e77184a120ff31653fd8ca815",
         "remainingOrders": []
       }
@@ -2197,12 +2693,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-066"],
+      "orders": [
+        "BT-066"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-066"],
+        "orders": [
+          "BT-066"
+        ],
         "finalSha256": "e6fa3013f5b78b638694d543935acfa7aeb3d4ba36722d82559b97edf7738828",
         "remainingOrders": []
       }
@@ -2214,12 +2714,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-067"],
+      "orders": [
+        "BT-067"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-067"],
+        "orders": [
+          "BT-067"
+        ],
         "finalSha256": "9d4432fb5228904f5924bd77ba0bdf369482e67275655942ff5ea3fc863aa971",
         "remainingOrders": []
       }
@@ -2231,12 +2735,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-068"],
+      "orders": [
+        "BT-068"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-068"],
+        "orders": [
+          "BT-068"
+        ],
         "finalSha256": "6f9d380d08aa792be1aed8dff2e964f69df67fbd446e3c5618a762e3d7849475",
         "remainingOrders": []
       }
@@ -2248,12 +2756,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-065"],
+      "orders": [
+        "BT-065"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-065"],
+        "orders": [
+          "BT-065"
+        ],
         "finalSha256": "b4bce56f7466620f9c0b52215b23fb5875ba15f6008af550f88e9d17668855c0",
         "remainingOrders": []
       }
@@ -2265,12 +2777,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-068"],
+      "orders": [
+        "BT-068"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-068"],
+        "orders": [
+          "BT-068"
+        ],
         "finalSha256": "e84733578e2718048ba1c4650fc3c899ad20faa0f1f0a7ebd8bd6f1f1303815d",
         "remainingOrders": []
       }
@@ -2282,12 +2798,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-067"],
+      "orders": [
+        "BT-067"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-067"],
+        "orders": [
+          "BT-067"
+        ],
         "finalSha256": "2230b9943bbc595d109e4756162b96ee0e2ff6f35d46822d93c2dc4743f6841e",
         "remainingOrders": []
       }
@@ -2299,12 +2819,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-069"],
+      "orders": [
+        "BT-069"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-069"],
+        "orders": [
+          "BT-069"
+        ],
         "finalSha256": "5ab4c6a24e2215bd8968a448151ffa52bdabbcb4789212aba777c557d4a9d4b3",
         "remainingOrders": []
       }
@@ -2316,12 +2840,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-069"],
+      "orders": [
+        "BT-069"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-069"],
+        "orders": [
+          "BT-069"
+        ],
         "finalSha256": "170b848bb78e1854d200a376adf9e31b0893b81124e34d1f353981178094a3c7",
         "remainingOrders": []
       }
@@ -2333,12 +2861,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-069"],
+      "orders": [
+        "BT-069"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-069"],
+        "orders": [
+          "BT-069"
+        ],
         "finalSha256": "a08bded2a9ce747cb46b5171c9fac98e3c0d6fb0c95ef13ebc229a535191b965",
         "remainingOrders": []
       }
@@ -2381,12 +2913,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-069"],
+      "orders": [
+        "BT-069"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-069"],
+        "orders": [
+          "BT-069"
+        ],
         "finalSha256": "0c7cac124d00d595cc2af1152ef360b72ec4461a34302364c61f2135806f8876",
         "remainingOrders": []
       }
@@ -2398,12 +2934,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-070"],
+      "orders": [
+        "BT-070"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-070"],
+        "orders": [
+          "BT-070"
+        ],
         "finalSha256": "f48aac97ab47b53e2fe0280a491ec61342162d3ec95c3eb47fd271282b162684",
         "remainingOrders": []
       }
@@ -2415,12 +2955,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-070"],
+      "orders": [
+        "BT-070"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-070"],
+        "orders": [
+          "BT-070"
+        ],
         "finalSha256": "79ea525b342f885d95d1c5680d461d515eded56d4a82f779ef6e9b3c09b63a49",
         "remainingOrders": []
       }
@@ -2432,12 +2976,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-070"],
+      "orders": [
+        "BT-070"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-070"],
+        "orders": [
+          "BT-070"
+        ],
         "finalSha256": "7119585d7985c5aef5f90506ed9850e9c9b210d870426d86acdb629debb35844",
         "remainingOrders": []
       }
@@ -2449,12 +2997,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-071"],
+      "orders": [
+        "BT-071"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-071"],
+        "orders": [
+          "BT-071"
+        ],
         "finalSha256": "88a7c2670091b7a0ef4747b9655514ab0148e2dfb0f427f9cfe1698e6639b5f5",
         "remainingOrders": []
       }
@@ -2466,12 +3018,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-071"],
+      "orders": [
+        "BT-071"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-071"],
+        "orders": [
+          "BT-071"
+        ],
         "finalSha256": "a11184b729885eaa5e7a5c3d8f4d0fe0d2166f83afd9b4be467163d304b75fdd",
         "remainingOrders": []
       }
@@ -2483,12 +3039,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-072"],
+      "orders": [
+        "BT-072"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-072"],
+        "orders": [
+          "BT-072"
+        ],
         "finalSha256": "50c39f29e94463c202e1145e84154b8c9c81e44c1ecfdde86dfb5229489b7022",
         "remainingOrders": []
       }
@@ -2500,12 +3060,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-072"],
+      "orders": [
+        "BT-072"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-072"],
+        "orders": [
+          "BT-072"
+        ],
         "finalSha256": "a7afd888eb9e4f055af821da0cffe263470f6c34822719e5613f09e6b7d780be",
         "remainingOrders": []
       }
@@ -2517,12 +3081,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-073"],
+      "orders": [
+        "BT-073"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-073"],
+        "orders": [
+          "BT-073"
+        ],
         "finalSha256": "9cd875d143bfe87fdcc05bfd39d1a1ee59d68b9be9cf6eb3cc8b9204cdb7677c",
         "remainingOrders": []
       }
@@ -2534,12 +3102,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-083"],
+      "orders": [
+        "BT-083"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-083"],
+        "orders": [
+          "BT-083"
+        ],
         "finalSha256": "f44d68683d0390e3fb012d62d9c9eeeaf5cf22f7d366e96e7d789780f5990384",
         "remainingOrders": []
       }
@@ -2551,12 +3123,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-074"],
+      "orders": [
+        "BT-074"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-074"],
+        "orders": [
+          "BT-074"
+        ],
         "finalSha256": "03f613dc32b60ed82f5a09ae00b5129138cc6beec7f9a13b4df2efacc3a8890a",
         "remainingOrders": []
       }
@@ -2568,12 +3144,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-075"],
+      "orders": [
+        "BT-075"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-075"],
+        "orders": [
+          "BT-075"
+        ],
         "finalSha256": "1b14574e43b91bd119c618a16532ffe67d2493224ed8777992cfe47dfa47fbf4",
         "remainingOrders": []
       }
@@ -2585,12 +3165,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-076"],
+      "orders": [
+        "BT-076"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-076"],
+        "orders": [
+          "BT-076"
+        ],
         "finalSha256": "ed846f499177d1b99ee1f806a4caec3e79b53fab8f6a1d5a90ab2249ce96114c",
         "remainingOrders": []
       }
@@ -2602,12 +3186,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-077"],
+      "orders": [
+        "BT-077"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-077"],
+        "orders": [
+          "BT-077"
+        ],
         "finalSha256": "2e975d3b616fa79cc90e84d336abe52b5b364549955c463d5ec5c31cf0bdce79",
         "remainingOrders": []
       }
@@ -2619,12 +3207,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-077"],
+      "orders": [
+        "BT-077"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-077"],
+        "orders": [
+          "BT-077"
+        ],
         "finalSha256": "e8f031fd51c7bcbdf13b1b1f96e8121bedf653968f02d602ad3d5c1e3368e62c",
         "remainingOrders": []
       }
@@ -2636,12 +3228,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-084"],
+      "orders": [
+        "BT-084"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-084"],
+        "orders": [
+          "BT-084"
+        ],
         "finalSha256": "d445381bc8420c85fce2c399081e0570eb9c6343aee7dcea909bd238d87e2154",
         "remainingOrders": []
       }
@@ -2653,12 +3249,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-079"],
+      "orders": [
+        "BT-079"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-079"],
+        "orders": [
+          "BT-079"
+        ],
         "finalSha256": "e920323ed91b6f97223e7308a7bbf3b218d24c3ff488727074a8a133645f256e",
         "remainingOrders": []
       }
@@ -2670,12 +3270,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-078"],
+      "orders": [
+        "BT-078"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-078"],
+        "orders": [
+          "BT-078"
+        ],
         "finalSha256": "2dcdaa81d869bee0f24b65476309e3dd582ed18ca87b7aa3f025de1b83009e1c",
         "remainingOrders": []
       }
@@ -2687,12 +3291,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-078"],
+      "orders": [
+        "BT-078"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-078"],
+        "orders": [
+          "BT-078"
+        ],
         "finalSha256": "dcf834682dedb30a164a9e67b26f1b2999f2ee69e4e9e0bbee3a55f470c30969",
         "remainingOrders": []
       }
@@ -2704,12 +3312,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-078"],
+      "orders": [
+        "BT-078"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-078"],
+        "orders": [
+          "BT-078"
+        ],
         "finalSha256": "a5a8c02d23222e1f565bb2dd226670b216484c5be53bcc809ce1153fd95d7836",
         "remainingOrders": []
       }
@@ -2721,12 +3333,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-079"],
+      "orders": [
+        "BT-079"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-079"],
+        "orders": [
+          "BT-079"
+        ],
         "finalSha256": "29ff1159c655ba46c192788c26013df8d80c0d2e4f376ddb38ed64fda157d6cb",
         "remainingOrders": []
       }
@@ -2744,12 +3360,16 @@
           "reason": "Nur die seit F28 ergänzten Angebots-/Kostenfenster-, stale-action-, Einmalzahlungs- und Root-Plan-Bindungen sowie deren geänderte Helper. Der frühere Finanzierungsnachweis wird nicht erneut als offen behandelt."
         }
       ],
-      "orders": ["BT-079"],
+      "orders": [
+        "BT-079"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-079"],
+        "orders": [
+          "BT-079"
+        ],
         "finalSha256": "c004a829474780cb6bad0aee8c77bcf95c6a095c98712e455cfccb8dd6bdea29",
         "remainingOrders": []
       }
@@ -2761,12 +3381,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-080"],
+      "orders": [
+        "BT-080"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-080"],
+        "orders": [
+          "BT-080"
+        ],
         "finalSha256": "248879930c5eefd524bcd01011bcf161450e06cd73f7a45c2afb53c13245632d",
         "remainingOrders": []
       }
@@ -2778,12 +3402,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-080"],
+      "orders": [
+        "BT-080"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-080"],
+        "orders": [
+          "BT-080"
+        ],
         "finalSha256": "2a1de045a50746b4e0a5059fdea3a245cb9f6f0207af5555194bbeb1e4e43668",
         "remainingOrders": []
       }
@@ -2795,12 +3423,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-081"],
+      "orders": [
+        "BT-081"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-081"],
+        "orders": [
+          "BT-081"
+        ],
         "finalSha256": "d3b77032fd5982153ea7f86b09af2e71cf6b066b3d75960b55d850dd0dbf9186",
         "remainingOrders": []
       }
@@ -2812,12 +3444,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-081"],
+      "orders": [
+        "BT-081"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-081"],
+        "orders": [
+          "BT-081"
+        ],
         "finalSha256": "708e5f2233bd2c0b3aadd068cf991a25b1c51104b077ddb4d06dc1a4081db602",
         "remainingOrders": []
       }
@@ -2845,12 +3481,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-082"],
+      "orders": [
+        "BT-082"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-082"],
+        "orders": [
+          "BT-082"
+        ],
         "finalSha256": "2c6894d67ff523f37f3d91ace2898573c42cc4363345c5eaa53e2ebef6b6c519",
         "remainingOrders": []
       }
@@ -2862,12 +3502,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-081"],
+      "orders": [
+        "BT-081"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-081"],
+        "orders": [
+          "BT-081"
+        ],
         "finalSha256": "c868e358ef0389c1fd46b127e5f97d19d59c055a1fd9f922fb8da42d2f028f2e",
         "remainingOrders": []
       }
@@ -2879,12 +3523,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-082"],
+      "orders": [
+        "BT-082"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-082"],
+        "orders": [
+          "BT-082"
+        ],
         "finalSha256": "0b039982cfa9a8a79cfbe61eff42d30a13e062b549e0cc87782be19c17fc737f",
         "remainingOrders": []
       }
@@ -2896,12 +3544,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-082"],
+      "orders": [
+        "BT-082"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-082"],
+        "orders": [
+          "BT-082"
+        ],
         "finalSha256": "1e52eda694065fd292b092bc45a3e2ab4082e59c7f7f169e6e619a5cea1d201c",
         "remainingOrders": []
       }
@@ -2913,12 +3565,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-082"],
+      "orders": [
+        "BT-082"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-082"],
+        "orders": [
+          "BT-082"
+        ],
         "finalSha256": "581bf12f673739c5b83f89c441e2f7a345cd3a3ae9f59e4d16a0879a3ba2c353",
         "remainingOrders": []
       }
@@ -2930,12 +3586,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-085"],
+      "orders": [
+        "BT-085"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-085"],
+        "orders": [
+          "BT-085"
+        ],
         "finalSha256": "c6d8fb57ca79dbce8bb295a00b5b8f6ac88e71d0c785863169122f93efff8a2d",
         "remainingOrders": []
       }
@@ -2947,12 +3607,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-086"],
+      "orders": [
+        "BT-086"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-086"],
+        "orders": [
+          "BT-086"
+        ],
         "finalSha256": "8ffe0e63f93b286f35163596552ee599df660879e90ecd4473dfd0958a77219e",
         "remainingOrders": []
       }
@@ -2964,12 +3628,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-087"],
+      "orders": [
+        "BT-087"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-087"],
+        "orders": [
+          "BT-087"
+        ],
         "finalSha256": "5ea0292e24c4f76c6a092fc9ac1216533f433b98606b4430e33b0e4cbf7c4fb8",
         "remainingOrders": []
       }
@@ -2997,12 +3665,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-088"],
+      "orders": [
+        "BT-088"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-088"],
+        "orders": [
+          "BT-088"
+        ],
         "finalSha256": "5388ac3ef2f4a215698a7f74344bae039385dfa7511c7f0da43f991b9e55c781",
         "remainingOrders": []
       }
@@ -3030,12 +3702,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-089"],
+      "orders": [
+        "BT-089"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-089"],
+        "orders": [
+          "BT-089"
+        ],
         "finalSha256": "1dec739b1d46983840845f4e67d41b889ca28e6f28c1420c1ab1de65b0b0d8ce",
         "remainingOrders": []
       }
@@ -3062,12 +3738,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-090"],
+      "orders": [
+        "BT-090"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-090"],
+        "orders": [
+          "BT-090"
+        ],
         "finalSha256": "c17fdfaef3d980d4fe65dfbef0a24d4e842b748faae847a67ef602e5e265569d",
         "remainingOrders": []
       }
@@ -3079,12 +3759,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-090"],
+      "orders": [
+        "BT-090"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-090"],
+        "orders": [
+          "BT-090"
+        ],
         "finalSha256": "582d565467e34d7f10ddc2ef1c00bc5605df12dde793244fd20de39ce2db3a62",
         "remainingOrders": []
       }
@@ -3096,12 +3780,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-091"],
+      "orders": [
+        "BT-091"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "e36de3f8a58dc0fd9ab15551d08c5fa3ce829383",
-        "orders": ["BT-091"],
+        "orders": [
+          "BT-091"
+        ],
         "finalSha256": "0c522c1c9a1ef4bbe7bc9e7242b57712535b8ee0ad3a3c726b08f73b20665709",
         "remainingOrders": []
       }
@@ -3113,12 +3801,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-092"],
+      "orders": [
+        "BT-092"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-092"],
+        "orders": [
+          "BT-092"
+        ],
         "finalSha256": "adbb9cbc3c265b84f6143b7befef912b1660e93ed44fe814ab006fe2f8721bd3",
         "remainingOrders": []
       }
@@ -3130,12 +3822,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-091"],
+      "orders": [
+        "BT-091"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "e36de3f8a58dc0fd9ab15551d08c5fa3ce829383",
-        "orders": ["BT-091"],
+        "orders": [
+          "BT-091"
+        ],
         "finalSha256": "a87d48b2e73e55312452ed34162265704bfddd9ea3dca0ebbe7b419f30b44e2d",
         "remainingOrders": []
       }
@@ -3147,12 +3843,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-090"],
+      "orders": [
+        "BT-090"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-090"],
+        "orders": [
+          "BT-090"
+        ],
         "finalSha256": "e5d29bccd233ce53f72941c40e5947a4fb256e53a733b051809ec1f81c1cdd9a",
         "remainingOrders": []
       }
@@ -3164,12 +3864,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-091"],
+      "orders": [
+        "BT-091"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "e36de3f8a58dc0fd9ab15551d08c5fa3ce829383",
-        "orders": ["BT-091"],
+        "orders": [
+          "BT-091"
+        ],
         "finalSha256": "815c226dfb6e1ea43416f550fc3aa500096bf5ff31964733ae88ef8803494b66",
         "remainingOrders": []
       }
@@ -3181,12 +3885,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-091"],
+      "orders": [
+        "BT-091"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "e36de3f8a58dc0fd9ab15551d08c5fa3ce829383",
-        "orders": ["BT-091"],
+        "orders": [
+          "BT-091"
+        ],
         "finalSha256": "276d722186d5ac091494e5434d4b6c7ee7c4f3e2fd31228329391947328271e3",
         "remainingOrders": []
       }
@@ -3198,12 +3906,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-092"],
+      "orders": [
+        "BT-092"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-092"],
+        "orders": [
+          "BT-092"
+        ],
         "finalSha256": "b1a370bfbe608f4fe0dd62505aa278f9b073806a9657fbae4241d43f326f947b",
         "remainingOrders": []
       }
@@ -3215,12 +3927,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-090"],
+      "orders": [
+        "BT-090"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-090"],
+        "orders": [
+          "BT-090"
+        ],
         "finalSha256": "e20719e431072648947f571dd7d4cb295b292827eeb7ecc34f0ab20146271a89",
         "remainingOrders": []
       }
@@ -3232,12 +3948,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-092"],
+      "orders": [
+        "BT-092"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-092"],
+        "orders": [
+          "BT-092"
+        ],
         "finalSha256": "1c764659380e9a73f5bb0ff9a3db2bf15ecd95d3b97ca28dd11c28fc7d8a57be",
         "remainingOrders": []
       }
@@ -3249,12 +3969,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-092"],
+      "orders": [
+        "BT-092"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-092"],
+        "orders": [
+          "BT-092"
+        ],
         "finalSha256": "44fa13e50a7fd4e1b7338e0957b6d7252211ce562dc908856d751f0cf1c62405",
         "remainingOrders": []
       }
@@ -3282,12 +4006,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-092"],
+      "orders": [
+        "BT-092"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-092"],
+        "orders": [
+          "BT-092"
+        ],
         "finalSha256": "8e87369395a03b40adaa27e2795ec990d8f9b6da76d22730dbb09c8bfbee13a4",
         "remainingOrders": []
       }
@@ -3335,7 +4063,9 @@
           "reason": "Nur die nach F73 hinzugekommene Vorbereitungspreis-/HQ-Mehrfachzugriffsprüfung. Die acht von F73 übernommenen aktuellen Deklarationen sind ausgeschlossen."
         }
       ],
-      "orders": ["BT-093"]
+      "orders": [
+        "BT-093"
+      ]
     },
     {
       "path": "packages/ai/src/simulation/corp-strategy-choice-routes.native.test.ts",
@@ -3350,7 +4080,9 @@
           "reason": "Nur die nach F73 geänderte sekundäre ICE-Linie samt fortgesetzter Parent-/Wertungsfort-Bindung. Die übrigen sieben F73-Deklarationen sind ausgeschlossen."
         }
       ],
-      "orders": ["BT-093"]
+      "orders": [
+        "BT-093"
+      ]
     },
     {
       "path": "packages/ai/src/simulation/last-call-at-rd-historical-window-regressions.test.ts",
@@ -3365,12 +4097,16 @@
           "reason": "Nur die nach der F69-Abnahme veränderte Cheap-Bag-/Jack-n-Joe-Prüfung mit historischem Checkpoint und erhöhtem Aktionsfenster. Der unverändert übernommene Siren-Fall ist ausgeschlossen."
         }
       ],
-      "orders": ["BT-094"],
+      "orders": [
+        "BT-094"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-094"],
+        "orders": [
+          "BT-094"
+        ],
         "finalSha256": "6adf63a89d54534ab7c1c1675ab6d8ec407b07a34c2b1effab34c5a916e5cfc4",
         "remainingOrders": []
       }
@@ -3454,12 +4190,16 @@
           "reason": "Nur spätere Änderungen des ausgegliederten F72-Falls (zusätzliche Ergebnisprüfungen, Zeitfenster und zugehöriger Aufbau). Unveränderten 286-Aktions-/Seed-/Replay-Nachweis wiederverwenden; kein erneutes Vollspiel allein zur Bestätigung des Dateiumzugs."
         }
       ],
-      "orders": ["BT-094"],
+      "orders": [
+        "BT-094"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-094"],
+        "orders": [
+          "BT-094"
+        ],
         "finalSha256": "34201bc0fb500ccb3b87ead68b96aea3d7ea5df22837193c00496facda573dff",
         "remainingOrders": []
       }
@@ -3487,12 +4227,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-123"],
+      "orders": [
+        "BT-123"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-123"],
+        "orders": [
+          "BT-123"
+        ],
         "finalSha256": "d5a0dc25653ab733afb5317969f56161cc268c8488a334a6202406431af7de0c",
         "remainingOrders": []
       }
@@ -3504,12 +4248,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-106"],
+      "orders": [
+        "BT-106"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-106"],
+        "orders": [
+          "BT-106"
+        ],
         "finalSha256": "e517ea3799162078bb203c8d649728fbd24b90dc911e9e951374f8f990bfaca8",
         "remainingOrders": []
       }
@@ -3521,12 +4269,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-106"],
+      "orders": [
+        "BT-106"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-106"],
+        "orders": [
+          "BT-106"
+        ],
         "finalSha256": "9fe326bc2b1d447c4345ba974f00e81fcad535eca3307e333a8d6e667a4a43ad",
         "remainingOrders": []
       }
@@ -3538,12 +4290,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-106"],
+      "orders": [
+        "BT-106"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-106"],
+        "orders": [
+          "BT-106"
+        ],
         "finalSha256": "cbbde741092b8fb1f653fb78ced1687ba3e6251d20753b65e7a9b6ab007ac5b6",
         "remainingOrders": []
       }
@@ -3555,12 +4311,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-108"],
+      "orders": [
+        "BT-108"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-108"],
+        "orders": [
+          "BT-108"
+        ],
         "finalSha256": "93de2e41699982907ae43730c5f85ac7b0324395daeff3931fea56127c741c99",
         "remainingOrders": []
       }
@@ -3572,12 +4332,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-107"],
+      "orders": [
+        "BT-107"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-107"],
+        "orders": [
+          "BT-107"
+        ],
         "finalSha256": "9d4b86d7986f092cd899014cefd5d02371451e66479d633dda122ca9bfa149a2",
         "remainingOrders": []
       }
@@ -3589,12 +4353,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-107"],
+      "orders": [
+        "BT-107"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-107"],
+        "orders": [
+          "BT-107"
+        ],
         "finalSha256": "bda7bea2d2cbc2e3e3c9a62cdf3bddfa0d85f3d2e2c2ded8dd79ffd6113d8f93",
         "remainingOrders": []
       }
@@ -3606,12 +4374,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-107"],
+      "orders": [
+        "BT-107"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-107"],
+        "orders": [
+          "BT-107"
+        ],
         "finalSha256": "ef4a658a0d4bbf08e635a716f13739baf84f7fd4cb6a05ed8db1660a36d5340b",
         "remainingOrders": []
       }
@@ -3623,12 +4395,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-108"],
+      "orders": [
+        "BT-108"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-108"],
+        "orders": [
+          "BT-108"
+        ],
         "finalSha256": "ad5ada92fc70f31e584ff48f3e9200a801f3b2aab41dbacf017041a102eb2786",
         "remainingOrders": []
       }
@@ -3640,12 +4416,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-108"],
+      "orders": [
+        "BT-108"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-108"],
+        "orders": [
+          "BT-108"
+        ],
         "finalSha256": "f8e4cc971ef65534865b036a91b2f8a9be4603ec32b2f189652c4d04c7b6d5ad",
         "remainingOrders": []
       }
@@ -3657,12 +4437,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-109"],
+      "orders": [
+        "BT-109"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-109"],
+        "orders": [
+          "BT-109"
+        ],
         "finalSha256": "7c6b271773a3d4b497da3c2a0b89337a7561e4eb75a88be968b1b1445ba5644a",
         "remainingOrders": []
       }
@@ -3674,12 +4458,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-109"],
+      "orders": [
+        "BT-109"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-109"],
+        "orders": [
+          "BT-109"
+        ],
         "finalSha256": "099bf2b34dee7af97cced9b98d3ea5cb8357bc19a7b1b51238f511d75a3987d7",
         "remainingOrders": []
       }
@@ -3691,12 +4479,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-109"],
+      "orders": [
+        "BT-109"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-109"],
+        "orders": [
+          "BT-109"
+        ],
         "finalSha256": "8ad85d2a0ec05c1ed9c60cb964b4f91558c3f3203eff6c6a99d87bda9b2b3f3e",
         "remainingOrders": []
       }
@@ -3708,12 +4500,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-110"],
+      "orders": [
+        "BT-110"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-110"],
+        "orders": [
+          "BT-110"
+        ],
         "finalSha256": "d8eb5a8a27a0bf5908b176ffb222bd3aca07f26b1a20fd216e4faac906c636f2",
         "remainingOrders": []
       }
@@ -3725,12 +4521,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-114"],
+      "orders": [
+        "BT-114"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-114"],
+        "orders": [
+          "BT-114"
+        ],
         "finalSha256": "a0243e7a9046275f5aeee627549b7f876def47083455ceb017dee7c1c317c0e6",
         "remainingOrders": []
       }
@@ -3742,12 +4542,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-112"],
+      "orders": [
+        "BT-112"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-112"],
+        "orders": [
+          "BT-112"
+        ],
         "finalSha256": "3ab9c0e24d2127cc4952df0e993a174065eac81e341d708789ba9bbf29236ba7",
         "remainingOrders": []
       }
@@ -3759,12 +4563,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-112"],
+      "orders": [
+        "BT-112"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-112"],
+        "orders": [
+          "BT-112"
+        ],
         "finalSha256": "354667da549220a86d1a1f341bc61eca52176fb8ffa3390b997e556588847f6c",
         "remainingOrders": []
       }
@@ -3776,12 +4584,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-113"],
+      "orders": [
+        "BT-113"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-113"],
+        "orders": [
+          "BT-113"
+        ],
         "finalSha256": "9068d0cf9e36f31c55d4fc51bf22b53ba1ca627a6b333b1a98414e90b71c3b63",
         "remainingOrders": []
       }
@@ -3793,12 +4605,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-113"],
+      "orders": [
+        "BT-113"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-113"],
+        "orders": [
+          "BT-113"
+        ],
         "finalSha256": "0569691e71fb9df3a2ae1b4de893a8042bba6bc31b97f24f07cef9ac5c1ac495",
         "remainingOrders": []
       }
@@ -3810,12 +4626,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-112"],
+      "orders": [
+        "BT-112"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-112"],
+        "orders": [
+          "BT-112"
+        ],
         "finalSha256": "5a15061fd64495c1b070412d48034bc00ff026ba2240823fdb774fe0ef582d8d",
         "remainingOrders": []
       }
@@ -3827,12 +4647,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-115"],
+      "orders": [
+        "BT-115"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-115"],
+        "orders": [
+          "BT-115"
+        ],
         "finalSha256": "7380447548e4ff547982bcf2a88218aec61f63d0760315b59b9554f065183ef4",
         "remainingOrders": []
       }
@@ -3844,12 +4668,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-114"],
+      "orders": [
+        "BT-114"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-114"],
+        "orders": [
+          "BT-114"
+        ],
         "finalSha256": "7347de3cd7b3649da7f7f1d9e75b416ebcc3b9c08ce54b1ff1891e4aea7fbd67",
         "remainingOrders": []
       }
@@ -3861,12 +4689,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-114"],
+      "orders": [
+        "BT-114"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-114"],
+        "orders": [
+          "BT-114"
+        ],
         "finalSha256": "4b0a99cb388a7c7c59877a7e80b1219b4d7133309862d5d98789228720e97998",
         "remainingOrders": []
       }
@@ -3878,12 +4710,20 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-117", "BT-118", "BT-119"],
+      "orders": [
+        "BT-117",
+        "BT-118",
+        "BT-119"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-117", "BT-118", "BT-119"],
+        "orders": [
+          "BT-117",
+          "BT-118",
+          "BT-119"
+        ],
         "finalSha256": "c424743d9cd20b7d066668e935a6ae94380cdbad9647b1c07290f1fe7e03233a",
         "remainingOrders": []
       }
@@ -3895,12 +4735,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-115"],
+      "orders": [
+        "BT-115"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-115"],
+        "orders": [
+          "BT-115"
+        ],
         "finalSha256": "5ce246faa5f5e30e013d552cd876f121ea44f65c6049a9cfc516fbf2053fbb9b",
         "remainingOrders": []
       }
@@ -3912,12 +4756,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-115"],
+      "orders": [
+        "BT-115"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-115"],
+        "orders": [
+          "BT-115"
+        ],
         "finalSha256": "19fd48d4701a149067a44b50ca008970f65238e16a58734803e4348109927fc7",
         "remainingOrders": []
       }
@@ -3929,12 +4777,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-116"],
+      "orders": [
+        "BT-116"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-116"],
+        "orders": [
+          "BT-116"
+        ],
         "finalSha256": "2335261eee8eee75699135d171cfd8a0dd7eddbbe5015bd5be3c456011270b47",
         "remainingOrders": []
       }
@@ -3946,12 +4798,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-116"],
+      "orders": [
+        "BT-116"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-116"],
+        "orders": [
+          "BT-116"
+        ],
         "finalSha256": "1a8b8ab1d682d3e4bf5c498c3c6d08fb7f8abf212f9e2e4ed0bfb5d6235257cc",
         "remainingOrders": []
       }
@@ -3963,12 +4819,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-111"],
+      "orders": [
+        "BT-111"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-111"],
+        "orders": [
+          "BT-111"
+        ],
         "finalSha256": "c1d597ab38cb1424624777ca5d5e55dbd3a109385599f788fef6449ee10d2b45",
         "remainingOrders": []
       }
@@ -3980,12 +4840,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-111"],
+      "orders": [
+        "BT-111"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-111"],
+        "orders": [
+          "BT-111"
+        ],
         "finalSha256": "41d3c04405004562e0b3da1a1fceab9f79b4fc372d7411f7152b8f982e6d1760",
         "remainingOrders": []
       }
@@ -3997,12 +4861,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-125"],
+      "orders": [
+        "BT-125"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-125"],
+        "orders": [
+          "BT-125"
+        ],
         "finalSha256": "eb7c0512e05c25a235689fde529651d67a56144dd67757e69ce562c5f7c2f7a8",
         "remainingOrders": []
       }
@@ -4014,12 +4882,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-124"],
+      "orders": [
+        "BT-124"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-124"],
+        "orders": [
+          "BT-124"
+        ],
         "finalSha256": "6fdc98bc09d1f052d8485e51ddb03a2d169b35ee0b3a4719847144c76d44c1ad",
         "remainingOrders": []
       }
@@ -4031,12 +4903,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-120"],
+      "orders": [
+        "BT-120"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-120"],
+        "orders": [
+          "BT-120"
+        ],
         "finalSha256": "0299c8f62b80a925bb63982d0a65d0a4f6d8daffee1a014ffd7c9ae64c8416f1",
         "remainingOrders": []
       }
@@ -4048,12 +4924,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-120"],
+      "orders": [
+        "BT-120"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-120"],
+        "orders": [
+          "BT-120"
+        ],
         "finalSha256": "13c0f96438ce4958ea3b2f45b50df9881601d3da5aa2b0d290ce2c4c2481ec65",
         "remainingOrders": []
       }
@@ -4065,12 +4945,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-121"],
+      "orders": [
+        "BT-121"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-121"],
+        "orders": [
+          "BT-121"
+        ],
         "finalSha256": "25855ede3691615e62cd1844307be67f4b327cbe4a8a270947873d298a71f7aa",
         "remainingOrders": []
       }
@@ -4082,7 +4966,9 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-122"],
+      "orders": [
+        "BT-122"
+      ],
       "currentStatus": "abgenommen",
       "currentStateEvidence": {
         "commit": "cb14b6ba60741acf072e8ee639668344eccb9e5e",
@@ -4093,7 +4979,9 @@
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-122"],
+        "orders": [
+          "BT-122"
+        ],
         "finalSha256": "8b97fdfb7a459f348c90624cc48d5d2344fc355e7c1955a5c7995f9630ef24c5",
         "remainingOrders": []
       }
@@ -4105,12 +4993,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-121"],
+      "orders": [
+        "BT-121"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-121"],
+        "orders": [
+          "BT-121"
+        ],
         "finalSha256": "672a604f6e7d62e5f00c3f0b59a0bc3a63b156aa7f0f999adc11b97f66c79a01",
         "remainingOrders": []
       }
@@ -4138,12 +5030,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-126"],
+      "orders": [
+        "BT-126"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-126"],
+        "orders": [
+          "BT-126"
+        ],
         "finalSha256": "217ac7a9efca8739aa24afd97729bdb28a0e69129324b952448717ab18cfc94a",
         "remainingOrders": []
       }
@@ -4155,12 +5051,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-134"],
+      "orders": [
+        "BT-134"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-134"],
+        "orders": [
+          "BT-134"
+        ],
         "finalSha256": "c5d2127ceb5b0f66f143d15eb11b44ce5f2889e21e5c230150946409af87b84f",
         "remainingOrders": []
       }
@@ -4172,12 +5072,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-135"],
+      "orders": [
+        "BT-135"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-135"],
+        "orders": [
+          "BT-135"
+        ],
         "finalSha256": "f621ab625d8bd549dcd1a6546e16966d83333ea27bfe88aed4f757fcbf62e061",
         "remainingOrders": []
       }
@@ -4189,12 +5093,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-127"],
+      "orders": [
+        "BT-127"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-127"],
+        "orders": [
+          "BT-127"
+        ],
         "finalSha256": "b3721a6adf5d7607088fade02104facd82d7140db20e87e902ec2d48b39cf4fd",
         "remainingOrders": []
       }
@@ -4206,12 +5114,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-130"],
+      "orders": [
+        "BT-130"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-130"],
+        "orders": [
+          "BT-130"
+        ],
         "finalSha256": "13b3f7ceda8dfa7a84e3bac6bb57307281c05aac277d047e3513c996db205600",
         "remainingOrders": []
       }
@@ -4223,12 +5135,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-131"],
+      "orders": [
+        "BT-131"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-131"],
+        "orders": [
+          "BT-131"
+        ],
         "finalSha256": "cff02c57b106226e9334caf838447d3ae5869173b20cb10daa2f8302a9daa81d",
         "remainingOrders": []
       }
@@ -4240,12 +5156,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-131"],
+      "orders": [
+        "BT-131"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-131"],
+        "orders": [
+          "BT-131"
+        ],
         "finalSha256": "ff082a8f64216c4d225d5a037762f3cd179931981eac04e54709e3faf4ffa5a5",
         "remainingOrders": []
       }
@@ -4257,12 +5177,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-130"],
+      "orders": [
+        "BT-130"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-130"],
+        "orders": [
+          "BT-130"
+        ],
         "finalSha256": "90d1d1780ce9a11e9cf8de0c6d34e75ba010b111fd050c7f9eae71f5f96a4972",
         "remainingOrders": []
       }
@@ -4274,12 +5198,18 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-143", "BT-144"],
+      "orders": [
+        "BT-143",
+        "BT-144"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
-        "orders": ["BT-143", "BT-144"],
+        "orders": [
+          "BT-143",
+          "BT-144"
+        ],
         "finalSha256": "1e255081e303a1b359648127d667ee1550ac29e9e90ee6d63607adb714447d13",
         "remainingOrders": []
       }
@@ -4291,12 +5221,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-142"],
+      "orders": [
+        "BT-142"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-142"],
+        "orders": [
+          "BT-142"
+        ],
         "finalSha256": "0f1751b969c7944ac85555a7cda422f3e1c50155a23d9e50ffe8134767766ce7",
         "remainingOrders": []
       }
@@ -4318,7 +5252,9 @@
       "currentStatus": "abgenommen",
       "currentTQAcceptance": {
         "date": "2026-12-30",
-        "orders": ["TQ-27-F38"],
+        "orders": [
+          "TQ-27-F38"
+        ],
         "testPatchCommit": "ad77b963fd"
       }
     },
@@ -4350,7 +5286,9 @@
       },
       "currentTQAcceptance": {
         "date": "2026-12-30",
-        "orders": ["TQ-27-F38"],
+        "orders": [
+          "TQ-27-F38"
+        ],
         "testPatchCommit": "ad77b963fd"
       }
     },
@@ -4361,12 +5299,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-139"],
+      "orders": [
+        "BT-139"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-139"],
+        "orders": [
+          "BT-139"
+        ],
         "finalSha256": "dcb9134720d42a056c3462b6e5a4a48d35f5a8bdc5881c61eb13f5cdd8d9c1c2",
         "remainingOrders": []
       }
@@ -4378,12 +5320,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-140"],
+      "orders": [
+        "BT-140"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-140"],
+        "orders": [
+          "BT-140"
+        ],
         "finalSha256": "fda11e651a70855fc20f7d8ccdd110a6f1e0e0d969068796185ddc707e18e9e6",
         "remainingOrders": []
       }
@@ -4425,12 +5371,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-136"],
+      "orders": [
+        "BT-136"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-136"],
+        "orders": [
+          "BT-136"
+        ],
         "finalSha256": "b143f4ae3ea7637d73a41643ca4654f9e8e0eeb586afc5a6ad7d802f3fbf1a60",
         "remainingOrders": []
       }
@@ -4442,12 +5392,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-137"],
+      "orders": [
+        "BT-137"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "f3457b2254e343a8d0e2f4d777fef8629a5947fc",
-        "orders": ["BT-137"],
+        "orders": [
+          "BT-137"
+        ],
         "finalSha256": "fe98ea474b30fbfb0d25c756fd486dd668aafd00df3679445cf8e4580d4e4e42",
         "remainingOrders": []
       }
@@ -4459,12 +5413,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-138"],
+      "orders": [
+        "BT-138"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-138"],
+        "orders": [
+          "BT-138"
+        ],
         "finalSha256": "6c35d03a77cfb53390cf1a2ac5a103db0b2508d284b38665296d7fb2fdf99217",
         "remainingOrders": []
       }
@@ -4476,12 +5434,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-137"],
+      "orders": [
+        "BT-137"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "f3457b2254e343a8d0e2f4d777fef8629a5947fc",
-        "orders": ["BT-137"],
+        "orders": [
+          "BT-137"
+        ],
         "finalSha256": "6ab325fd087b81f39f7cf067b5b0c1829e658f0ca555cf2b26b28c8d0e7535b8",
         "remainingOrders": []
       }
@@ -4493,7 +5455,9 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-141"],
+      "orders": [
+        "BT-141"
+      ],
       "currentStatus": "entfallen",
       "currentStateEvidence": {
         "commit": "e7ccf17ab01d5b92e4b6cfde3a8163e2686b3af2",
@@ -4508,7 +5472,9 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-141"],
+      "orders": [
+        "BT-141"
+      ],
       "currentStatus": "entfallen",
       "currentStateEvidence": {
         "commit": "e7ccf17ab01d5b92e4b6cfde3a8163e2686b3af2",
@@ -4523,12 +5489,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-128"],
+      "orders": [
+        "BT-128"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-128"],
+        "orders": [
+          "BT-128"
+        ],
         "finalSha256": "13c51c101e15b655399f7c51c2bd9b505a60d1a0fba39ba5692ce5db17fc039a",
         "remainingOrders": []
       }
@@ -4540,12 +5510,18 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-132", "BT-133"],
+      "orders": [
+        "BT-132",
+        "BT-133"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-132", "BT-133"],
+        "orders": [
+          "BT-132",
+          "BT-133"
+        ],
         "finalSha256": "eeb1935ef61f8e7f3817dca144666c3de2eefc165b086f112d1f96873439543d",
         "remainingOrders": []
       }
@@ -4557,12 +5533,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-134"],
+      "orders": [
+        "BT-134"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-134"],
+        "orders": [
+          "BT-134"
+        ],
         "finalSha256": "5b7d918e3cd4d4ab6a8d75e9063e87e33d1eb182d6414416c0ebd6fd36059bc4",
         "remainingOrders": []
       }
@@ -4574,12 +5554,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-129"],
+      "orders": [
+        "BT-129"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-129"],
+        "orders": [
+          "BT-129"
+        ],
         "finalSha256": "9237435ec7b8eff6365f8fbdfb598e6f0003747ce7dc260c4cf5e080c79a5225",
         "remainingOrders": []
       }
@@ -4591,12 +5575,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-145"],
+      "orders": [
+        "BT-145"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-145"],
+        "orders": [
+          "BT-145"
+        ],
         "finalSha256": "539ed3dd66c543455c0b9577a545bb7fb5ccb5dab62a4d744db06f8a993bdcd2",
         "remainingOrders": []
       },
@@ -4624,12 +5612,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-149"],
+      "orders": [
+        "BT-149"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-149"],
+        "orders": [
+          "BT-149"
+        ],
         "finalSha256": "a68e86adb12c0595a7e904197326c7952b464872336d568b1d2d9dd063116892",
         "remainingOrders": []
       }
@@ -4641,12 +5633,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-146"],
+      "orders": [
+        "BT-146"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-146"],
+        "orders": [
+          "BT-146"
+        ],
         "finalSha256": "a68c1829092d1c00c56a3588da97fc6b595844aeb11f7962c862bb2354cf585c",
         "remainingOrders": []
       }
@@ -4668,7 +5664,9 @@
       "currentStatus": "abgenommen",
       "currentTQAcceptance": {
         "date": "2026-12-30",
-        "orders": ["TQ-30-F08"],
+        "orders": [
+          "TQ-30-F08"
+        ],
         "commit": "5e294ad400334fd9a6ac5f4d52e4be3f3b4e4483"
       }
     },
@@ -4679,12 +5677,22 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-167", "BT-168", "BT-169", "BT-170"],
+      "orders": [
+        "BT-167",
+        "BT-168",
+        "BT-169",
+        "BT-170"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-167", "BT-168", "BT-169", "BT-170"],
+        "orders": [
+          "BT-167",
+          "BT-168",
+          "BT-169",
+          "BT-170"
+        ],
         "finalSha256": "60126d7077c10fd383fc2f9b281090af20a11a3fb6c622451b64738b49e012e4",
         "remainingOrders": []
       }
@@ -4696,12 +5704,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-160"],
+      "orders": [
+        "BT-160"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-160"],
+        "orders": [
+          "BT-160"
+        ],
         "finalSha256": "1dddd0e59ffff091da2dc979e1230e6f0de594cbb4cff27f9b8093d5d34b8228",
         "remainingOrders": []
       }
@@ -4713,12 +5725,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-161"],
+      "orders": [
+        "BT-161"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-161"],
+        "orders": [
+          "BT-161"
+        ],
         "finalSha256": "f27d71c8c5fb62ab516590c9eb369dba71a2a7bdc79a38132cf23015a83e19dc",
         "remainingOrders": []
       }
@@ -4746,12 +5762,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-162"],
+      "orders": [
+        "BT-162"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-162"],
+        "orders": [
+          "BT-162"
+        ],
         "finalSha256": "d41ff1201f2ba7bbc1e03b2acea0a76b551248c320eea9ebb56c800f51624bff",
         "remainingOrders": []
       }
@@ -4763,12 +5783,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-163"],
+      "orders": [
+        "BT-163"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-163"],
+        "orders": [
+          "BT-163"
+        ],
         "finalSha256": "e70030b85767969d12136a86723410821b30f1f9d2e256951699fbcb14ff29dc",
         "remainingOrders": []
       }
@@ -4805,7 +5829,9 @@
       "currentStatus": "abgenommen",
       "currentTQAcceptance": {
         "date": "2026-12-30",
-        "orders": ["TQ-30-F14"],
+        "orders": [
+          "TQ-30-F14"
+        ],
         "commit": "19dd9c9661f85c1682ecc4fe1d2315cf8b64477a"
       }
     },
@@ -4826,7 +5852,9 @@
       "currentStatus": "abgenommen",
       "currentTQAcceptance": {
         "date": "2026-12-30",
-        "orders": ["TQ-30-F15"],
+        "orders": [
+          "TQ-30-F15"
+        ],
         "commit": "118db091c47fa8e28ca91bc07093662d044a8407"
       }
     },
@@ -4847,7 +5875,9 @@
       "currentStatus": "abgenommen",
       "currentTQAcceptance": {
         "date": "2026-12-30",
-        "orders": ["TQ-30-F12"],
+        "orders": [
+          "TQ-30-F12"
+        ],
         "commit": "994a13acb32fb17b4623b4d56e229c267d36dfbf"
       }
     },
@@ -4868,7 +5898,9 @@
       "currentStatus": "abgenommen",
       "currentTQAcceptance": {
         "date": "2026-12-30",
-        "orders": ["TQ-30-F13"],
+        "orders": [
+          "TQ-30-F13"
+        ],
         "commit": "59271c3a9b6b88f0e04b74b756e4ffe290ae1d53"
       }
     },
@@ -4879,12 +5911,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-165"],
+      "orders": [
+        "BT-165"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-165"],
+        "orders": [
+          "BT-165"
+        ],
         "finalSha256": "250fea529e35b1b5cb47ccb28b7aba36ee527e174da71781c20e3949e77ad97a",
         "remainingOrders": []
       }
@@ -4896,12 +5932,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-165"],
+      "orders": [
+        "BT-165"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-165"],
+        "orders": [
+          "BT-165"
+        ],
         "finalSha256": "5adaa247f8f1b4dc3d49da37bf06873393a348dc049e8a86141ed5b737de8d74",
         "remainingOrders": []
       }
@@ -4923,7 +5963,9 @@
       "currentStatus": "abgenommen",
       "currentTQAcceptance": {
         "date": "2026-12-30",
-        "orders": ["TQ-30-F05"],
+        "orders": [
+          "TQ-30-F05"
+        ],
         "commit": "1d6fa519d68697179b04933d7bea7087f5fcb7d2"
       }
     },
@@ -4934,12 +5976,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-164"],
+      "orders": [
+        "BT-164"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-164"],
+        "orders": [
+          "BT-164"
+        ],
         "finalSha256": "8b1c6bb85e390f414a869d38fcc6161b39c8d5e5ca41ca2b3590c80a23753495",
         "remainingOrders": []
       }
@@ -4951,12 +5997,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-161"],
+      "orders": [
+        "BT-161"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-161"],
+        "orders": [
+          "BT-161"
+        ],
         "finalSha256": "2f560d265e3f628bf955a69909773209b528ae0e1a34cf631041e61010d22784",
         "remainingOrders": []
       }
@@ -4984,12 +6034,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-166"],
+      "orders": [
+        "BT-166"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-166"],
+        "orders": [
+          "BT-166"
+        ],
         "finalSha256": "4b23377fa787e4d85a85dabf0e98c0ae883b017657c52d63fa26c55acdb5df75",
         "remainingOrders": []
       }
@@ -5001,12 +6055,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-147"],
+      "orders": [
+        "BT-147"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-147"],
+        "orders": [
+          "BT-147"
+        ],
         "finalSha256": "a793edc343ecaf5b0ff33b96ac42f8df8c483cb9209dd5fef3a01850b6cf0e14",
         "remainingOrders": []
       }
@@ -5018,12 +6076,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-148"],
+      "orders": [
+        "BT-148"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-148"],
+        "orders": [
+          "BT-148"
+        ],
         "finalSha256": "86a7fa1f704a223caf59fb951332d20738eb120d44409810e59fdb9d9c8a473c",
         "remainingOrders": []
       }
@@ -5035,12 +6097,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-148"],
+      "orders": [
+        "BT-148"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-148"],
+        "orders": [
+          "BT-148"
+        ],
         "finalSha256": "09dd4d7f65780c930b71f54b057d854d9dc2b4a0f07fc76a95ee38c8e7bca981",
         "remainingOrders": []
       }
@@ -5052,12 +6118,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-148"],
+      "orders": [
+        "BT-148"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-148"],
+        "orders": [
+          "BT-148"
+        ],
         "finalSha256": "101dc77e5ca0e3989901d9dd8fce72add07f172a3560d3e25794829bcc31e5e4",
         "remainingOrders": []
       }
@@ -5069,12 +6139,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-150"],
+      "orders": [
+        "BT-150"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-150"],
+        "orders": [
+          "BT-150"
+        ],
         "finalSha256": "20fbe407301b538c036121d2b9add66615ce065c1bd9fd5d29e708fe712e8215",
         "remainingOrders": []
       }
@@ -5086,12 +6160,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-150"],
+      "orders": [
+        "BT-150"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-150"],
+        "orders": [
+          "BT-150"
+        ],
         "finalSha256": "06ffef61cf51433cdb68d405c69bf90e0acd86a31f5b33dbfa00d3c9882a62b7",
         "remainingOrders": []
       }
@@ -5103,12 +6181,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-151"],
+      "orders": [
+        "BT-151"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-151"],
+        "orders": [
+          "BT-151"
+        ],
         "finalSha256": "b700fbcebc451f5f4cf75abe44afc53d70f0b2d7f06fa6d5acc0ece6da036f37",
         "remainingOrders": []
       }
@@ -5120,12 +6202,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-152"],
+      "orders": [
+        "BT-152"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-152"],
+        "orders": [
+          "BT-152"
+        ],
         "finalSha256": "e979d6eb35c399935d5d9de01cdb65de302ec2048975650c962b7bb0427ce5f2",
         "remainingOrders": []
       }
@@ -5137,12 +6223,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-151"],
+      "orders": [
+        "BT-151"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-151"],
+        "orders": [
+          "BT-151"
+        ],
         "finalSha256": "1722f80b6bb214aee936a5c143354502c1bf212f14cb08aae012f28f5a4d70ce",
         "remainingOrders": []
       }
@@ -5154,12 +6244,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-155"],
+      "orders": [
+        "BT-155"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-155"],
+        "orders": [
+          "BT-155"
+        ],
         "finalSha256": "6ef5900540ae26ca08a80ad9bd09546139a751b1a7937aeb3cb31b7ea974fd30",
         "remainingOrders": []
       }
@@ -5171,12 +6265,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-153"],
+      "orders": [
+        "BT-153"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-153"],
+        "orders": [
+          "BT-153"
+        ],
         "finalSha256": "567133fd2db7e0197cf65a91425db387459cf007a8e6e5194ee83daed57b64d6",
         "remainingOrders": []
       }
@@ -5188,12 +6286,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-154"],
+      "orders": [
+        "BT-154"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-154"],
+        "orders": [
+          "BT-154"
+        ],
         "finalSha256": "b9fc7573cdaf5efaaf3734a2b24573f664179ce0621b8155993970ddd739e771",
         "remainingOrders": []
       }
@@ -5205,12 +6307,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-155"],
+      "orders": [
+        "BT-155"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-155"],
+        "orders": [
+          "BT-155"
+        ],
         "finalSha256": "40f603dd90221c7fdfe7e75e3434e6274beb139f04b9283fcbed848b3ef4e9e7",
         "remainingOrders": []
       }
@@ -5222,12 +6328,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-155"],
+      "orders": [
+        "BT-155"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-155"],
+        "orders": [
+          "BT-155"
+        ],
         "finalSha256": "0952d344c3a0cc6f49e63931f7401271f5f66f92e4e6693dfc424205eb8c07e3",
         "remainingOrders": []
       }
@@ -5239,12 +6349,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-151"],
+      "orders": [
+        "BT-151"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-151"],
+        "orders": [
+          "BT-151"
+        ],
         "finalSha256": "43e0c8a9b9cdb969278db72d48add1fab2e20294b8b6176d85916b6e97815ddd",
         "remainingOrders": []
       }
@@ -5256,12 +6370,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-151"],
+      "orders": [
+        "BT-151"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-151"],
+        "orders": [
+          "BT-151"
+        ],
         "finalSha256": "e80a6a0792b4d71ee5642d50d7e5852b3c23bf508eb722e47bdcccdf0deb5af0",
         "remainingOrders": []
       }
@@ -5273,12 +6391,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-150"],
+      "orders": [
+        "BT-150"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "orders": ["BT-150"],
+        "orders": [
+          "BT-150"
+        ],
         "finalSha256": "74a887ea1af6a2825a2c716d9aa94f11042ff6d1e2b775f71ce2ea0da11e7492",
         "remainingOrders": []
       }
@@ -5290,12 +6412,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-156"],
+      "orders": [
+        "BT-156"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-156"],
+        "orders": [
+          "BT-156"
+        ],
         "finalSha256": "5b75dfb903956f19b828cc416c4087bb8f9e168ec6048ca06a9932d5a0623bf8",
         "remainingOrders": []
       }
@@ -5307,12 +6433,20 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-157", "BT-158", "BT-159"],
+      "orders": [
+        "BT-157",
+        "BT-158",
+        "BT-159"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-157", "BT-158", "BT-159"],
+        "orders": [
+          "BT-157",
+          "BT-158",
+          "BT-159"
+        ],
         "finalSha256": "e4f7fa8a01b9311ae5fd5c6e4eb82f165939ff4f818a833965aaa44ab1d96715",
         "remainingOrders": []
       }
@@ -5324,12 +6458,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-156"],
+      "orders": [
+        "BT-156"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-156"],
+        "orders": [
+          "BT-156"
+        ],
         "finalSha256": "276b02058b604b97b8e34f1bf1e51597047da72a697382d3633cad7c9e3b1db3",
         "remainingOrders": []
       }
@@ -5341,12 +6479,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-156"],
+      "orders": [
+        "BT-156"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-156"],
+        "orders": [
+          "BT-156"
+        ],
         "finalSha256": "34437bc7f45c9f117541e0b4a25b8247185d210cecdc27e54d9240db620c376f",
         "remainingOrders": []
       }
@@ -5358,12 +6500,16 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-156"],
+      "orders": [
+        "BT-156"
+      ],
       "currentStatus": "abgenommen",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "d852351f6734326833fddd2dd09895b39368f856",
-        "orders": ["BT-156"],
+        "orders": [
+          "BT-156"
+        ],
         "finalSha256": "2a4d894da551ac549e5f306d18849f70a063b9ae4db86699a9b8967edeb6c407",
         "remainingOrders": []
       }
@@ -5456,7 +6602,9 @@
         {
           "path": "apps/server/src/ai-decision-input-worker.native.test.ts",
           "sourceSha256": "8e2f0a879f36158f65eb2545d9aebb4acb6b11da5cc1e7f2ca79fb771edc9cd3",
-          "lines": [126]
+          "lines": [
+            126
+          ]
         }
       ],
       "scopes": [
@@ -9876,12 +11024,16 @@
         {
           "path": "packages/ai/src/simulation/corp-strategy-choice-review.native.test.ts",
           "sourceSha256": "5e7c6a555961221c68edec38868ef222f35ff917a8201c12c4ce4df17bff73af",
-          "lines": [57]
+          "lines": [
+            57
+          ]
         },
         {
           "path": "packages/ai/src/simulation/corp-strategy-choice-routes.native.test.ts",
           "sourceSha256": "fd471a4593f07fe0097edecdb24734a22a44dfd1e609781afb5f91ced29749e0",
-          "lines": [27]
+          "lines": [
+            27
+          ]
         }
       ],
       "scopes": [
@@ -9991,7 +11143,16 @@
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
           "sourceSha256": "0f07d8bfadcdab39aa1af17d669cb2a3a7a574d376314bb02dd31cafc83aa7a0",
-          "lines": [790, 799, 931, 954, 965, 994, 1034, 1058]
+          "lines": [
+            790,
+            799,
+            931,
+            954,
+            965,
+            994,
+            1034,
+            1058
+          ]
         }
       ],
       "scopes": [
@@ -10065,7 +11226,17 @@
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
           "sourceSha256": "0f07d8bfadcdab39aa1af17d669cb2a3a7a574d376314bb02dd31cafc83aa7a0",
           "lines": [
-            1252, 1356, 1418, 1470, 1500, 1545, 1606, 1685, 1751, 1790, 1844
+            1252,
+            1356,
+            1418,
+            1470,
+            1500,
+            1545,
+            1606,
+            1685,
+            1751,
+            1790,
+            1844
           ]
         }
       ],
@@ -10154,7 +11325,14 @@
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
           "sourceSha256": "0f07d8bfadcdab39aa1af17d669cb2a3a7a574d376314bb02dd31cafc83aa7a0",
-          "lines": [1924, 2002, 2019, 2069, 2151, 2183]
+          "lines": [
+            1924,
+            2002,
+            2019,
+            2069,
+            2151,
+            2183
+          ]
         }
       ],
       "scopes": [
@@ -10217,7 +11395,15 @@
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
           "sourceSha256": "0f07d8bfadcdab39aa1af17d669cb2a3a7a574d376314bb02dd31cafc83aa7a0",
-          "lines": [2302, 2386, 2405, 2417, 2474, 2512, 2565]
+          "lines": [
+            2302,
+            2386,
+            2405,
+            2417,
+            2474,
+            2512,
+            2565
+          ]
         }
       ],
       "scopes": [
@@ -10285,7 +11471,13 @@
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
           "sourceSha256": "0f07d8bfadcdab39aa1af17d669cb2a3a7a574d376314bb02dd31cafc83aa7a0",
-          "lines": [2636, 2755, 2940, 2994, 3134]
+          "lines": [
+            2636,
+            2755,
+            2940,
+            2994,
+            3134
+          ]
         }
       ],
       "scopes": [
@@ -10343,7 +11535,12 @@
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
           "sourceSha256": "0f07d8bfadcdab39aa1af17d669cb2a3a7a574d376314bb02dd31cafc83aa7a0",
-          "lines": [3165, 3260, 3364, 3408]
+          "lines": [
+            3165,
+            3260,
+            3364,
+            3408
+          ]
         }
       ],
       "scopes": [
@@ -10396,7 +11593,13 @@
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
           "sourceSha256": "0f07d8bfadcdab39aa1af17d669cb2a3a7a574d376314bb02dd31cafc83aa7a0",
-          "lines": [3587, 3753, 3821, 3920, 3978]
+          "lines": [
+            3587,
+            3753,
+            3821,
+            3920,
+            3978
+          ]
         }
       ],
       "scopes": [
@@ -10454,7 +11657,13 @@
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
           "sourceSha256": "0f07d8bfadcdab39aa1af17d669cb2a3a7a574d376314bb02dd31cafc83aa7a0",
-          "lines": [4156, 4330, 4380, 4446, 4598]
+          "lines": [
+            4156,
+            4330,
+            4380,
+            4446,
+            4598
+          ]
         }
       ],
       "scopes": [
@@ -10512,7 +11721,16 @@
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
           "sourceSha256": "0f07d8bfadcdab39aa1af17d669cb2a3a7a574d376314bb02dd31cafc83aa7a0",
-          "lines": [4663, 4775, 4823, 4886, 4931, 4972, 5086, 5105]
+          "lines": [
+            4663,
+            4775,
+            4823,
+            4886,
+            4931,
+            4972,
+            5086,
+            5105
+          ]
         }
       ],
       "scopes": [
@@ -10585,7 +11803,16 @@
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
           "sourceSha256": "0f07d8bfadcdab39aa1af17d669cb2a3a7a574d376314bb02dd31cafc83aa7a0",
-          "lines": [5198, 5358, 5430, 5451, 5519, 5578, 5638, 5680]
+          "lines": [
+            5198,
+            5358,
+            5430,
+            5451,
+            5519,
+            5578,
+            5638,
+            5680
+          ]
         }
       ],
       "scopes": [
@@ -10658,7 +11885,16 @@
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
           "sourceSha256": "0f07d8bfadcdab39aa1af17d669cb2a3a7a574d376314bb02dd31cafc83aa7a0",
-          "lines": [5734, 5829, 5865, 5889, 6038, 6194, 6441, 6474]
+          "lines": [
+            5734,
+            5829,
+            5865,
+            5889,
+            6038,
+            6194,
+            6441,
+            6474
+          ]
         }
       ],
       "scopes": [
@@ -13772,7 +15008,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "e6b572cdd92802f2d4528536c30127449d85d190",
+    "observedMain": "38d7c65c5a10de2cfe835905fbb2642bc5cc7c89",
     "activeNewPackets": 13,
     "ready": 13,
     "blocked": 0,
@@ -13782,8 +15018,8 @@
     "protectedMeisterDPackets": 0,
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
-    "originalOpenTQPackets": 4,
-    "activeTestQualityPackets": 17,
+    "originalOpenTQPackets": 3,
+    "activeTestQualityPackets": 16,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13793,7 +15029,7 @@
       "packages/engine/src/index-tests/mechanics/delayed-agenda-installation.test.ts",
       "packages/engine/src/index-tests/mechanics/territory-trash.test.ts"
     ],
-    "note": "483 Aufträge abgenommen, 17 offen. Alle 13 BT-Pakete sind mit gebundenen Importdaten und eindeutiger Fallauswahl für Dot bereit. BT-096 bleibt eine Teilrückgabe mit offener lokaler Abnahme. TQ-24-F07 erhält die zwei nativen Linux-HTTP-Restfälle zur begrenzten Umgebungsprüfung; TQ-27-F42 erhält nur den unabhängigen FR-Textreview. F44/F45 bleiben wegen fehlender versionsgebundener Windows-Artefakte blockiert. Für diese Materialübergabe wurden keine Tests, Spiele, Builds oder Typechecks ausgeführt.",
+    "note": "484 Aufträge abgenommen, 16 offen. F45 ist nach vier grünen Originalsmokes in main. F44 wird mit gebundenen Windows-Artefakten lokal bearbeitet; der alte Rollback-Harness ist für den echten Launcher-Handoff gesperrt. F42: native Operationsprüfung korrigiert, FR-Originaltexte im richtigen Produktionspfad mit 32/32,5 Pixeln bestätigt; nur der deutsche MW-R22-Bildrelease bleibt zur konkreten Sicherungs-/Veröffentlichungsfreigabe vorbereitet. Die 13 bestehenden BT-Aufträge und Linux-HTTP bleiben getrennt.",
     "previousObservedMain": "d3c797d7d5be881350e88c6c9fc63e803c71031f",
     "sourceReconciliationPackets": 0,
     "observedAt": "2026-12-30",
@@ -13801,8 +15037,8 @@
     "remainingFilesWithUnacceptedScope": 4,
     "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
     "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
-    "acceptedOriginalTQPackets": 327,
-    "acceptedTestQualityPackets": 483,
+    "acceptedOriginalTQPackets": 328,
+    "acceptedTestQualityPackets": 484,
     "partialReturns": 1
   },
   "meisterDRelease": {
@@ -14072,7 +15308,12 @@
       "strictTypecheckRoots": 24,
       "strictTypecheckDiagnostics": 0,
       "noNewTests": true,
-      "openOrders": ["BT-091", "BT-137", "BT-143", "BT-144"],
+      "openOrders": [
+        "BT-091",
+        "BT-137",
+        "BT-143",
+        "BT-144"
+      ],
       "supplementaryReview": {
         "reviewCommit": "8586158676b04e3f0f5c53b34fb011483c54911a",
         "packets": 18,
@@ -14099,7 +15340,12 @@
       "tests": 76,
       "localTests": 69,
       "existingEvidence": 7,
-      "orders": ["BT-091", "BT-137", "BT-143", "BT-144"],
+      "orders": [
+        "BT-091",
+        "BT-137",
+        "BT-143",
+        "BT-144"
+      ],
       "strictTypecheckRoots": 3,
       "strictTypecheckDiagnostics": 6,
       "newDiagnostics": 0,
@@ -14117,8 +15363,8 @@
   ],
   "oldTQReview": {
     "date": "2026-12-30",
-    "acceptedPackets": 327,
-    "remainingPackets": 4,
+    "acceptedPackets": 328,
+    "remainingPackets": 3,
     "acceptedInThisReconciliation": [
       {
         "code": "TQ-27-F34",
@@ -14167,10 +15413,10 @@
         "code": "TQ-27-F42",
         "url": "https://chatgpt.com/space/page_753233f54d508191aa83af5f0790ddb5",
         "title": "TQ-27-F42 · Werkzeuge und Root-Tests · Kartenrahmen und Satz",
-        "category": "teilabnahme_rest_offen",
+        "category": "bildrelease_freigabe_offen",
         "dotSubstepReady": {
           "date": "2026-12-30",
-          "scope": "nur unabhängiger MW-C29/C32-FR-Textreview",
+          "scope": "Review geliefert; unnötige Entwürfe nicht übernommen, Original-FR-Produktion bestätigt",
           "overallAcceptance": false
         }
       },
@@ -14178,13 +15424,7 @@
         "code": "TQ-27-F44",
         "url": "https://chatgpt.com/space/page_35d9effa29b8819197531c6a7b87207c",
         "title": "TQ-27-F44 · Werkzeuge und Root-Tests · Windows-Gast und Wiederherstellung",
-        "category": "artefakte_fehlen"
-      },
-      {
-        "code": "TQ-27-F45",
-        "url": "https://chatgpt.com/space/page_4c69dc38e66481919722bd8eecec463e",
-        "title": "TQ-27-F45 · Werkzeuge und Root-Tests · Windows-Start und Update",
-        "category": "artefakte_fehlen"
+        "category": "lokale_bearbeitung_artefakte_hergestellt"
       }
     ],
     "evidence": "docs/Berichte/Better-Tests-Abgleich311/Altauftraege-Abgleich-3012/",
@@ -14315,7 +15555,9 @@
           }
         ],
         "summary": "Ersteinrichtung, Sprach-/Geometrieprüfung bei 120 DPI und Installationssperren unverändert tragfähig; kein Runtime- oder Auth-Aufruf.",
-        "evidence": ["Netgrid.FirstRun.Tests-basis.log"],
+        "evidence": [
+          "Netgrid.FirstRun.Tests-basis.log"
+        ],
         "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.FirstRun.Tests/Netgrid.FirstRun.Tests.csproj -c Release",
         "commit": "bd898d5906",
         "round": "W2",
@@ -14391,7 +15633,9 @@
           }
         ],
         "summary": "Echte isolierte HKCU-/Mutex-/Kindprozessbelege binden Lease, PID, Startzeit, Wiederherstellung und Ablehnung; feste MSI-Namen sind Schnittstellenverträge.",
-        "evidence": ["Netgrid.InstallerLifecycle.Tests-basis.log"],
+        "evidence": [
+          "Netgrid.InstallerLifecycle.Tests-basis.log"
+        ],
         "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.InstallerLifecycle.Tests/Netgrid.InstallerLifecycle.Tests.csproj -c Release",
         "commit": "bd898d5906",
         "round": "W2",
@@ -14412,7 +15656,9 @@
           }
         ],
         "summary": "Der gemeinsam verwendete Rückgabecode-Test prüft reale eigene Kindprozesse auch unter .NET Framework 4.8, korrekten Besitzer und idempotente Freigabe.",
-        "evidence": ["Netgrid.MsiHelperExit.Framework.Tests-basis.log"],
+        "evidence": [
+          "Netgrid.MsiHelperExit.Framework.Tests-basis.log"
+        ],
         "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.MsiHelperExit.Framework.Tests/Netgrid.MsiHelperExit.Framework.Tests.csproj -c Release -p:RestoreLockedMode=true",
         "commit": "bd898d5906",
         "round": "W2",
@@ -14498,7 +15744,9 @@
           }
         ],
         "summary": "Launcher-Netzbindung, tatsächlich gebundene Übergabe-/Prüfprozesse, Downloadintegrität und Dialoginhalt unverändert tragfähig; alle nativen Teilprüfungen im vollständigen Projektaufruf grün.",
-        "evidence": ["Netgrid.Launcher.Tests-basis.log"],
+        "evidence": [
+          "Netgrid.Launcher.Tests-basis.log"
+        ],
         "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.Launcher.Tests/Netgrid.Launcher.Tests.csproj -c Release",
         "commit": "67ae935092d2d7be7d8432d6db596ccb25f54936",
         "round": "W3",
@@ -14585,7 +15833,9 @@
           }
         ],
         "summary": "Reale eigene Pipes und Kindprozesse prüfen Freigabe, Bestätigung, Session, MSI-Daten und ursprünglichen Benutzer; tatsächliche Ablehnung bei fehlendem Startprivileg bleibt erhalten.",
-        "evidence": ["Netgrid.UpdateHandoff.Tests-basis.log"],
+        "evidence": [
+          "Netgrid.UpdateHandoff.Tests-basis.log"
+        ],
         "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.UpdateHandoff.Tests/Netgrid.UpdateHandoff.Tests.csproj -c Release",
         "commit": "67ae935092d2d7be7d8432d6db596ccb25f54936",
         "round": "W3",
@@ -14616,7 +15866,9 @@
           }
         ],
         "summary": "Setup-Cache, gebundene Recovery-Ablauffolge und Umgebungs-/Diagnoseverarbeitung unverändert tragfähig; reale eigene Dateien und kontrollierte Callbacks, kein UAC- oder Installerstart.",
-        "evidence": ["Netgrid.Updater.Tests-basis.log"],
+        "evidence": [
+          "Netgrid.Updater.Tests-basis.log"
+        ],
         "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.Updater.Tests/Netgrid.Updater.Tests.csproj -c Release",
         "commit": "67ae935092d2d7be7d8432d6db596ccb25f54936",
         "round": "W3",
@@ -14637,7 +15889,9 @@
           }
         ],
         "summary": "Binärformat, Längen, unabhängige Inhaltsintegrität und ungültige Randfälle sind echte Bündelverträge; synthetische Quellen bleiben bytegleich, keine Installation.",
-        "evidence": ["Netgrid.SetupBundle.Tests-basis.log"],
+        "evidence": [
+          "Netgrid.SetupBundle.Tests-basis.log"
+        ],
         "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.SetupBundle.Tests/Netgrid.SetupBundle.Tests.csproj -c Release",
         "commit": "5213421a91",
         "round": "W4",
@@ -14693,7 +15947,9 @@
           }
         ],
         "summary": "Native Sprach-, DPI-, Geometrie-, Fortschritts- und Fehlerprüfungen in DE/EN/FR unverändert tragfähig; feste Binär-/DPI-Bezugswerte gehören zum jeweiligen Prüfkern, kein Installerstart.",
-        "evidence": ["Netgrid.SetupHost.Tests-basis.log"],
+        "evidence": [
+          "Netgrid.SetupHost.Tests-basis.log"
+        ],
         "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.SetupHost.Tests/Netgrid.SetupHost.Tests.csproj -c Release",
         "commit": "5213421a91",
         "round": "W4",
@@ -14846,7 +16102,10 @@
           }
         ],
         "summary": "Neun Firefox-Varianten und eine Datenschutzvariante mit dem bestehenden getrennten Chromium-Paar grün. Seed-Ausschluss im tatsächlichen POST, gespeicherte gesperrte KI-Paarung, PIN vor Deckwahl, Reconnect, Listenfilter und DE/EN/FR sind bereits am Verhalten gebunden. Ein absichtlich tatsächlich mitgesendeter Seed bei reiner Menschenpartie wird rot erkannt; Eingriff bytegleich zurückgenommen. Kein Testpatch erforderlich.",
-        "evidence": ["B2-basis.json", "B2-unerlaubter-Seed-im-Versand.json"],
+        "evidence": [
+          "B2-basis.json",
+          "B2-unerlaubter-Seed-im-Versand.json"
+        ],
         "command": "corepack pnpm test:e2e tests/e2e/match-seed.spec.ts tests/e2e/match-start-advanced.spec.ts tests/e2e/match-start-ai-switch.spec.ts --project=firefox --workers=1",
         "commit": "1d6fa519d68697179b04933d7bea7087f5fcb7d2",
         "round": "B2",
@@ -14872,7 +16131,10 @@
           }
         ],
         "summary": "Die aktuellen 14 Varianten prüfen echte synthetische Requestpfade, CSRF-/Tokenbindung, Mailmodi, abgelehnten Versand mit identischem Wiederholungslink und Namenskollisionen. Eine im Browser tatsächlich versandte fremde Bestätigungskennung wird am Requestvergleich rot erkannt; Eingriff bytegleich zurückgenommen. Kein echter Versand und kein Testpatch erforderlich.",
-        "evidence": ["B5-basis.json", "B5-fremde-Mailbestaetigung.json"],
+        "evidence": [
+          "B5-basis.json",
+          "B5-fremde-Mailbestaetigung.json"
+        ],
         "command": "corepack pnpm exec playwright test tests/e2e/account-email.spec.ts tests/e2e/invitation-mail.spec.ts --project=firefox --workers=1",
         "commit": "1d6fa519d68697179b04933d7bea7087f5fcb7d2",
         "round": "B5",
@@ -15156,7 +16418,10 @@
           }
         ],
         "summary": "13 Varianten prüfen öffentliche Meldung und private Diagnose getrennt, Metadatenbindung, Fehler-/Duplikatrückgabe, Sitzungsheader, erneute eigene Einwilligung, technischen Ersatz und späten Widerruf. Ein tatsächlich ohne Zustimmung angehängter Diagnoseverweis wird am versandten Inhalt rot erkannt; Gegenprobe bytegleich zurückgenommen. Alle Anfragen synthetisch abgefangen, kein externer Versand. Kein Testpatch erforderlich.",
-        "evidence": ["B17-basis.json", "B17-Diagnose-ohne-Einwilligung.json"],
+        "evidence": [
+          "B17-basis.json",
+          "B17-Diagnose-ohne-Einwilligung.json"
+        ],
         "command": "corepack pnpm exec playwright test tests/e2e/issue-report.spec.ts --project=firefox --workers=1",
         "commit": "507dbc2993964a24356108f84528135f9e2aca02",
         "round": "B17",
@@ -15324,6 +16589,72 @@
         "commit": "ad63746300fd8d00612f1ca0d53927545ddac162",
         "round": "B18",
         "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-27-F45",
+        "url": "https://chatgpt.com/space/page_4c69dc38e66481919722bd8eecec463e",
+        "date": "2026-12-30",
+        "passed": 4,
+        "unit": "Original-Smoke-Etappen",
+        "commit": "8c5e3d215019f2d95ceb68a9c7c0f30ced6890aa",
+        "mainCommit": "38d7c65c5a10de2cfe835905fbb2642bc5cc7c89",
+        "buildSource": "d11a53be2ec81e2dd7a0b722ba7e08232888cbfe",
+        "build": {
+          "startedUtc": "2026-12-30T16:56:59.1664511Z",
+          "endedUtc": "2026-12-30T17:01:34.1348904Z",
+          "source": "d11a53be2ec81e2dd7a0b722ba7e08232888cbfe",
+          "exitCode": 0,
+          "output": "output/w",
+          "mutex": "Local\\NETGRID-Studio-TypeScript"
+        },
+        "files": [
+          {
+            "path": "scripts/smoke-windows-first-run.mjs",
+            "finalSha256": "d4fc2a53240725f067ad1e36416d54cfda704b9109a525c188f3faa72dec18a8",
+            "gitBlob": "38f5e67c9bc60f19a493be87e340efc11ee8956b"
+          },
+          {
+            "path": "scripts/smoke-windows-launcher.mjs",
+            "finalSha256": "48ddcc8151fa02463076e1979190f6cff03b3077de22564446e29da89a6ae090",
+            "gitBlob": "42ec5cebbec73c4eb0b4ff4a157d0bce49a23521"
+          },
+          {
+            "path": "scripts/smoke-windows-release-output.mjs",
+            "finalSha256": "9647a57f128fd856f9e4d5dc42839f423ef77d510b04a41b66c3e2779f5d44b5",
+            "gitBlob": "45bb420d76b610a30d506aea0636822fd3201ecc"
+          },
+          {
+            "path": "scripts/smoke-windows-updater.mjs",
+            "finalSha256": "e51ae5b2eb54c6c4ba21b9931955fe47f8feaccdae33ecd167d2483ab8051490",
+            "gitBlob": "5905491f6b79c4595754de072e9c98d982a830ee"
+          }
+        ],
+        "productIdentity": {
+          "displayVersion": "V1.0",
+          "productVersion": "1.0",
+          "installerVersion": "1.0.14100",
+          "buildNumber": 14100,
+          "commit": "d11a53be2ec81e2dd7a0b722ba7e08232888cbfe",
+          "commitShort": "d11a53be2e",
+          "commitTimestamp": "2026-12-30T17:33:00+01:00",
+          "sourceDirty": false
+        },
+        "results": {
+          "firstRun": "existingCredentialPreserved=true",
+          "launcher": "recoveryAttempts=1 diagnostics=redacted",
+          "product": "2930 image HTTP hashes and 66 previews; isolated data root and free nonstandard ports",
+          "updater": "stable/prerelease selection, disagreeing integrity sources and altered artifact rejected, offline nonfatal, real audit requiresBoundParentAndProceed=true"
+        },
+        "summary": "Vier Originalsmokes vollständig grün. Unveränderter Releasebuild mit freigegebenem Web-Typecheck unter gemeinsamer Sperre. Update-Smoke bindet den tatsächlichen Launcher-Handoff; Rollback wird korrekt nur als Vertragsprüfung bezeichnet. Keine Behauptung einer nativen Rollbackausführung.",
+        "evidence": [
+          "output/f45-release-build.json",
+          "output/f44-installer-base.log",
+          "output/f45-product-smoke.log",
+          "output/f45-updater-reviewed.log"
+        ],
+        "evidenceRoot": "C:/Users/Lui/.codex/worktrees/better-tests-windows-3012/NETGRID",
+        "changed": true,
+        "noNewTests": true
       }
     ]
   },
