@@ -3096,7 +3096,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-091"]
+      "orders": ["BT-091"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "e36de3f8a58dc0fd9ab15551d08c5fa3ce829383",
+        "orders": ["BT-091"],
+        "finalSha256": "0c522c1c9a1ef4bbe7bc9e7242b57712535b8ee0ad3a3c726b08f73b20665709",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/simulation/corp-decision-details.native.test.ts",
@@ -3122,7 +3130,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-091"]
+      "orders": ["BT-091"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "e36de3f8a58dc0fd9ab15551d08c5fa3ce829383",
+        "orders": ["BT-091"],
+        "finalSha256": "a87d48b2e73e55312452ed34162265704bfddd9ea3dca0ebbe7b419f30b44e2d",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/simulation/corp-earlier-agenda.native.test.ts",
@@ -3148,7 +3164,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-091"]
+      "orders": ["BT-091"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "e36de3f8a58dc0fd9ab15551d08c5fa3ce829383",
+        "orders": ["BT-091"],
+        "finalSha256": "815c226dfb6e1ea43416f550fc3aa500096bf5ff31964733ae88ef8803494b66",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/simulation/corp-ice-installation.native.test.ts",
@@ -3157,7 +3181,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-091"]
+      "orders": ["BT-091"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "e36de3f8a58dc0fd9ab15551d08c5fa3ce829383",
+        "orders": ["BT-091"],
+        "finalSha256": "276d722186d5ac091494e5434d4b6c7ee7c4f3e2fd31228329391947328271e3",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/simulation/corp-maestro-explanation.native.test.ts",
@@ -4242,7 +4274,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-143", "BT-144"]
+      "orders": ["BT-143", "BT-144"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
+        "orders": ["BT-143", "BT-144"],
+        "finalSha256": "1e255081e303a1b359648127d667ee1550ac29e9e90ee6d63607adb714447d13",
+        "remainingOrders": []
+      }
     },
     {
       "path": "scripts/lib/corp-decision-series.test.mts",
@@ -4391,7 +4431,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-137"]
+      "orders": ["BT-137"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "f3457b2254e343a8d0e2f4d777fef8629a5947fc",
+        "orders": ["BT-137"],
+        "finalSha256": "fe98ea474b30fbfb0d25c756fd486dd668aafd00df3679445cf8e4580d4e4e42",
+        "remainingOrders": []
+      }
     },
     {
       "path": "scripts/linux/update-access.test.mjs",
@@ -4417,7 +4465,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-137"]
+      "orders": ["BT-137"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "f3457b2254e343a8d0e2f4d777fef8629a5947fc",
+        "orders": ["BT-137"],
+        "finalSha256": "6ab325fd087b81f39f7cf067b5b0c1829e658f0ca555cf2b26b28c8d0e7535b8",
+        "remainingOrders": []
+      }
     },
     {
       "path": "scripts/meister-prognose/capture.test.mts",
@@ -9635,14 +9691,13 @@
           "sourceSha256": "276d722186d5ac091494e5434d4b6c7ee7c4f3e2fd31228329391947328271e3"
         }
       ],
-      "currentStatus": "BLOCKIERT",
-      "currentPrerequisite": "49 von 52 im regulären Lauf bestanden. Zwei Verteidigungsfälle überschreiten isoliert fünf Sekunden und bestehen mit zusätzlicher Diagnosezeit. Beim letzten Pflichtzug meldet die Handsuche draw_horizon. H bietet die Basisaktion draw_card dennoch als eigene Alternative an und nimmt Geld. Den Widerspruch bei der Erzeugung der Alternativen prüfen. Laufzeit getrennt untersuchen und das Zeitlimit beibehalten.",
-      "localReview": {
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "currentPrerequisite": null,
+      "localAcceptance": {
         "date": "2026-12-30",
-        "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "passed": 49,
-        "failed": 3,
-        "skipped": 0,
+        "commit": "e36de3f8a58dc0fd9ab15551d08c5fa3ce829383",
+        "tests": 52,
+        "changed": true,
         "scopes": [
           {
             "path": "packages/ai/src/simulation/corp-ambush-alternatives.native.test.ts",
@@ -9655,17 +9710,15 @@
             "path": "packages/ai/src/simulation/corp-defense-alternatives.native.test.ts",
             "kind": "whole",
             "sourceSha256": "49d165e940e499213f1ef96123da7ff4f94809ec94639e50465cde70c4c6a440",
-            "finalSha256": "49d165e940e499213f1ef96123da7ff4f94809ec94639e50465cde70c4c6a440",
-            "tests": 13,
-            "failed": 2
+            "finalSha256": "a87d48b2e73e55312452ed34162265704bfddd9ea3dca0ebbe7b419f30b44e2d",
+            "tests": 13
           },
           {
             "path": "packages/ai/src/simulation/corp-hand-search.native.test.ts",
             "kind": "whole",
             "sourceSha256": "fc4c14e074e36ffaecc92a763f908e66216d4a8643bcbbe59a6fc051f716b6c5",
-            "finalSha256": "fc4c14e074e36ffaecc92a763f908e66216d4a8643bcbbe59a6fc051f716b6c5",
-            "tests": 16,
-            "failed": 1
+            "finalSha256": "815c226dfb6e1ea43416f550fc3aa500096bf5ff31964733ae88ef8803494b66",
+            "tests": 16
           },
           {
             "path": "packages/ai/src/simulation/corp-ice-installation.native.test.ts",
@@ -11991,31 +12044,32 @@
           "sourceSha256": "6ab325fd087b81f39f7cf067b5b0c1829e658f0ca555cf2b26b28c8d0e7535b8"
         }
       ],
-      "currentStatus": "BLOCKIERT",
-      "currentPrerequisite": "Vier Einzel- und Teilprüfungen bestehen unter Windows. Die Eigentümerprüfung entfällt dort plattformbedingt. Das Anlegen des symbolischen Links und die Unix-Rechte scheitern in den beiden weiteren Fällen. Der [Linux-Nachweis](https://chatgpt.com/space/page_ffe68e368db48191bf2d049ed97e3f9d) auf 91badd3a50 umfasst die unveränderten Tests. Seitdem hat sich die Bildlieferung geändert. Beide Dateien mit echtem Store und Warmstart auf aktuellem Linux prüfen.",
-      "localReview": {
+      "currentStatus": "LOKAL ABGENOMMEN · UNVERÄNDERT",
+      "currentPrerequisite": null,
+      "localAcceptance": {
         "date": "2026-12-30",
-        "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "passed": 4,
-        "failed": 2,
-        "skipped": 1,
+        "commit": "f3457b2254e343a8d0e2f4d777fef8629a5947fc",
+        "tests": 7,
+        "changed": false,
         "scopes": [
           {
             "path": "scripts/linux/prepare-game-index.test.mjs",
             "kind": "whole",
             "sourceSha256": "fe98ea474b30fbfb0d25c756fd486dd668aafd00df3679445cf8e4580d4e4e42",
             "finalSha256": "fe98ea474b30fbfb0d25c756fd486dd668aafd00df3679445cf8e4580d4e4e42",
-            "tests": 4
+            "tests": 5
           },
           {
             "path": "scripts/linux/update-game-assets.test.mjs",
             "kind": "whole",
             "sourceSha256": "6ab325fd087b81f39f7cf067b5b0c1829e658f0ca555cf2b26b28c8d0e7535b8",
             "finalSha256": "6ab325fd087b81f39f7cf067b5b0c1829e658f0ca555cf2b26b28c8d0e7535b8",
-            "tests": 2,
-            "failed": 2
+            "tests": 2
           }
-        ]
+        ],
+        "sourceCommit": "63d04ca667be34fa230d30e542665c3b8ad6bcbc",
+        "evidence": "https://github.com/LevelX2/NETGRID/actions/runs/52408066967/job/162112937173",
+        "testsExecuted": false
       }
     },
     {
@@ -12215,23 +12269,28 @@
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
       ],
-      "currentStatus": "BLOCKIERT",
-      "currentPrerequisite": "Drei von sechs Fällen bestehen. Die Abschnitte zu den Aktionen 122 und 170 fehlen. Das Projekt an r1 wird wegen konkurrierender Wertungsprojekte zurückgestellt. Corporate Downsizing wird bei H in Aktion 29 installiert. Die alte Berichtserwartung zu Aktion 28 trifft daher eine andere Entscheidung. Die drei Berichtsverträge an kontrollierte Entscheidungssituationen binden.",
-      "localReview": {
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "currentPrerequisite": null,
+      "localAcceptance": {
         "date": "2026-12-30",
-        "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "passed": 3,
-        "failed": 3,
-        "skipped": 0,
+        "commit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
+        "tests": 6,
+        "changed": true,
         "scopes": [
           {
             "path": "scripts/lib/corp-decision-control.test.mts",
             "kind": "cases",
             "sourceSha256": "473e59c3e151dab86e1854d30f957fa426aa8cdb0a10ee497067439f65a9206f",
-            "finalSha256": "473e59c3e151dab86e1854d30f957fa426aa8cdb0a10ee497067439f65a9206f",
-            "tests": 6,
-            "failed": 3
+            "finalSha256": "1e255081e303a1b359648127d667ee1550ac29e9e90ee6d63607adb714447d13",
+            "tests": 6
           }
+        ],
+        "fixtureSource": "f7d920c020666507a70f2ab3aa8a2d694a4c9b1b",
+        "fixtureDirectory": "scripts/lib/fixtures/corp-decision/",
+        "fixtures": [
+          "advance-score.json.gz",
+          "ivory-defense.json.gz",
+          "ivory-safekeeping.json.gz"
         ]
       }
     },
@@ -12302,23 +12361,29 @@
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
       ],
-      "currentStatus": "BLOCKIERT",
-      "currentPrerequisite": "Sieben von elf Fällen bestehen. Bei Aktion 59 endet der Referenzzug. Der geforderte Einkommensvergleich, die zwei Wertungsziele der Hand- und Wirtschaftshilfe sowie der Teilwechsel von Weg 1 auf 3 sind mit den bisherigen Eingaben nicht belegt. Für diese vier Fälle gezielte Eingaben mit genau den geforderten Angeboten bereitstellen.",
-      "localReview": {
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "currentPrerequisite": null,
+      "localAcceptance": {
         "date": "2026-12-30",
-        "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
-        "passed": 7,
-        "failed": 4,
-        "skipped": 0,
+        "commit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
+        "tests": 11,
+        "changed": true,
         "scopes": [
           {
             "path": "scripts/lib/corp-decision-control.test.mts",
             "kind": "cases",
             "sourceSha256": "473e59c3e151dab86e1854d30f957fa426aa8cdb0a10ee497067439f65a9206f",
-            "finalSha256": "473e59c3e151dab86e1854d30f957fa426aa8cdb0a10ee497067439f65a9206f",
-            "tests": 11,
-            "failed": 4
+            "finalSha256": "1e255081e303a1b359648127d667ee1550ac29e9e90ee6d63607adb714447d13",
+            "tests": 11
           }
+        ],
+        "fixtureSource": "f7d920c020666507a70f2ab3aa8a2d694a4c9b1b",
+        "fixtureDirectory": "scripts/lib/fixtures/corp-decision/",
+        "fixtures": [
+          "advance-income.json.gz",
+          "ice-switch.json.gz",
+          "support-economy.json.gz",
+          "support-hand.json.gz"
         ]
       }
     },
@@ -13569,19 +13634,20 @@
     }
   ],
   "currentState": {
-    "observedMain": "42e4b4fda4af5aefb6216e974895c70656b2b674",
-    "activeNewPackets": 17,
+    "observedMain": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
+    "activeNewPackets": 13,
     "ready": 13,
-    "blocked": 4,
+    "blocked": 0,
     "withdrawn": 1,
     "activeNewlyAssignedFiles": 275,
     "removedFiles": 2,
     "protectedMeisterDPackets": 0,
-    "additionalBlockedAfterBT122": 4,
+    "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
     "originalOpenTQPackets": 38,
-    "activeTestQualityPackets": 55,
+    "activeTestQualityPackets": 51,
     "newerTestPathsOutsideScope": [
+      "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
       "apps/web/features/chronicle/delayed-agenda-installation.test.tsx",
       "apps/web/features/chronicle/territory-trash.test.tsx",
@@ -13589,16 +13655,16 @@
       "packages/engine/src/index-tests/mechanics/delayed-agenda-installation.test.ts",
       "packages/engine/src/index-tests/mechanics/territory-trash.test.ts"
     ],
-    "note": "Die lokale Prüfung umfasst 121 Aufträge und separat BT-149 anhand vorhandener Nachweise. 118 zusätzliche Abnahmen, davon 25 mit Teständerungen in main seit b19d0b6857. BT-091, BT-137, BT-143 und BT-144 bleiben offen. Die 13 Meister-Aufträge sind davon unabhängig.",
-    "previousObservedMain": "b880cb4b59c54e045d0f6406f6bcbd98f7d560d3",
+    "note": "Alle 122 zuvor blockierten Aufträge sind lokal abgenommen und integriert. Auf die 118 Abnahmen mit b19d0b6857 folgen BT-091, BT-137, BT-143 und BT-144 mit 754f91e7de. Die 13 Meister-Aufträge bleiben bereit.",
+    "previousObservedMain": "d3c797d7d5be881350e88c6c9fc63e803c71031f",
     "sourceReconciliationPackets": 0,
     "observedAt": "2026-12-30",
-    "acceptedNewPackets": 152,
-    "remainingFilesWithUnacceptedScope": 11,
-    "lastAcceptanceCommit": "390601c4c312a85e93ab4929dfae704476825b2d",
-    "lastIntegrationCommit": "b19d0b68577eae74b8035d804e278d5558283784",
+    "acceptedNewPackets": 156,
+    "remainingFilesWithUnacceptedScope": 4,
+    "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
+    "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
     "acceptedOriginalTQPackets": 293,
-    "acceptedTestQualityPackets": 445
+    "acceptedTestQualityPackets": 449
   },
   "meisterDRelease": {
     "date": "2026-12-30",
@@ -13637,31 +13703,11 @@
     {
       "commit": "988c9db953d7d4c4ee33f4d63d25da3154aaa416",
       "orders": [
-        {
-          "code": "TQ-27-F34",
-          "files": 3,
-          "passed": 3
-        },
-        {
-          "code": "TQ-27-F35",
-          "files": 3,
-          "passed": 3
-        },
-        {
-          "code": "TQ-27-F37",
-          "files": 10,
-          "passed": 10
-        },
-        {
-          "code": "TQ-27-F38",
-          "files": 8,
-          "passed": 19
-        },
-        {
-          "code": "TQ-27-F43",
-          "files": 2,
-          "passed": 2
-        }
+        { "code": "TQ-27-F34", "files": 3, "passed": 3 },
+        { "code": "TQ-27-F35", "files": 3, "passed": 3 },
+        { "code": "TQ-27-F37", "files": 10, "passed": 10 },
+        { "code": "TQ-27-F38", "files": 8, "passed": 19 },
+        { "code": "TQ-27-F43", "files": 2, "passed": 2 }
       ],
       "files": 26,
       "passed": 37,
@@ -13878,6 +13924,35 @@
         "strictTypecheckDiagnostics": 0,
         "evidence": "docs/Berichte/Better-Tests-Abgleich311/Teilpatch-Abnahme-20261230/Abnahme.json",
         "additionalAcceptances": 0
+      }
+    },
+    {
+      "date": "2026-12-30",
+      "commit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
+      "base": "f3457b2254e343a8d0e2f4d777fef8629a5947fc",
+      "branch": "codex/bt-lokal-121",
+      "integrated": false,
+      "packets": 4,
+      "changedPackets": 3,
+      "unchangedPackets": 1,
+      "distinctFiles": 7,
+      "changedFiles": 3,
+      "tests": 76,
+      "localTests": 69,
+      "existingEvidence": 7,
+      "orders": ["BT-091", "BT-137", "BT-143", "BT-144"],
+      "strictTypecheckRoots": 3,
+      "strictTypecheckDiagnostics": 6,
+      "newDiagnostics": 0,
+      "noNewTests": true,
+      "fixtureSHA256": {
+        "advance-income.json.gz": "6207c0f6672b50144e46279a2bcdb789455dbfaf2c0200a3066ed6540af6bde3",
+        "advance-score.json.gz": "dfddc33443ec5c2ceb522878c6865674c9372cc03d19bf14a5c0b302abcfa55c",
+        "ice-switch.json.gz": "bbf7fd4b504afbf51050c3273dc4e920966b2ad506ea2ba424250941213b5a47",
+        "ivory-defense.json.gz": "93df5fa9de691ab16e0c6c1fe810e71d05d030ee4e83ec5c260d708322799aba",
+        "ivory-safekeeping.json.gz": "178a3a6373c14e678e2fe51762b705ba7972f1b83e2c219e177f10ec12a8231b",
+        "support-economy.json.gz": "077fd5f968559fe3e87e1a53984c65fd06676bc0cdc8d7d9d3ae850da0958f4c",
+        "support-hand.json.gz": "a9bee700a44b3a3867d26ed802496ee596d4e3172d66f660d3e2616d7a9ef139"
       }
     }
   ]

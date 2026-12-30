@@ -19,16 +19,23 @@ mehrere Agenden getrennt vergleichen und vom Vorschlag der Module abweichen.
 Ein allgemeiner Spielstärkevorteil bleibt offen. Die bisherigen Serien
 zum Vergleich von Oldboy und H liegen vor diesen Änderungen.
 
-Im Arbeitsstand für [strategisches Stellungswissen](#strategisches-stellungswissen)
-teilen beide Bots die korrigierte Schutzrechnung. H vergleicht zusätzlich
-den verdeckten Einbau unabhängig von der späteren Aktivierung und kann
+Seit `e0a91791bb` teilen beide Bots die
+[korrigierte Schutzrechnung](#strategisches-stellungswissen).
+H vergleicht zusätzlich den verdeckten Einbau unabhängig von der späteren Aktivierung und kann
 bei einem wirtschaftlichen Gleichstand den Aufwand für den Runner
 berücksichtigen. Die allgemeinen Gewichte sind unverändert.
 
-**Als Nächstes** die Zuordnung der Entscheidung 24 und die damaligen
-[Agendawege](#nächste-gegenproben) prüfen. Die Angebotsbreite und die
-Wahl unter messbaren Angeboten bleiben getrennte Fragen.
+**Offensive Bewertung seit `b480771973`.** Im
+[Kontrollpaar zu Entscheidung 24](#entscheidung-24-im-gesamtkatalog)
+sperrt P2 beide Fortwege vor der freien Wahl. Auch preislich führt
+der Schutz von F&E. Ohne F&E-Schnittstelle baut H das Wertungsfort.
+Die [erste Änderung an der Wahl](#geprüfter-umfang-des-ersten-schritts)
+betrifft einen Gleichstand, bei dem der sofortige ICE-Einbau die
+kostenlose Aktivierung bei der nächsten Wertung ermöglicht.
+Bei [einem unmittelbar erreichbaren Sieg](#verhältnismäßigkeit-des-fe-schutzes)
+kann H inzwischen auch eine allgemeine F&E-Pflicht zurückstellen.
 
+[Strategischer Gesamtkatalog](#strategischer-gesamtkatalog-als-zentrales-arbeitsprinzip) ·
 [Frühere Ergebnisse](#was-bisher-erreicht-wurde) ·
 [Maestro H](#fortsetzung-mit-maestro) ·
 [Kontrollstellungen](#kontrollstellungen) ·
@@ -49,6 +56,51 @@ vorbehalten. Die [Variantenwahl](controller-contract.md#corporation-ki)
 und die [Einstellungen von H](../../../packages/ai/src/runtime/maestro.ts)
 bestimmen, was im Spiel aktiv ist. Die Paketbuchstaben A bis T bezeichnen
 Arbeitsschritte. Sie sind keine wählbaren Bot-Versionen.
+
+### Strategischer Gesamtkatalog als zentrales Arbeitsprinzip
+
+**Jede auffällige Entscheidung dient dazu, Maestros Stellungswissen zu
+prüfen und gezielt zu verbessern.** Ausgangspunkt sind der gewählte
+Befehl und die stärkste damals legale Alternative. Für beide gelten
+dieselbe Spielersicht, Version und Vorgeschichte einschließlich
+Plangedächtnis. Die vollständige Partie hilft bei der Nachprüfung.
+Später bekannt gewordene Karten und Absichten dürfen die damalige
+Beurteilung nicht bestimmen.
+
+Der Gesamtkatalog führt die Fragen für den Vergleich der erreichbaren
+Folgestellungen. Je nach Entscheidung können einzelne Bereiche ohne
+Einfluss sein. Für einen Bereich gibt es keinen pauschalen Punktebonus.
+
+| Bereich | Prüffrage für die konkrete Wahl |
+| --- | --- |
+| 1. Spielzustand | Welche Aktion ist jetzt legal, welche Pflicht oder Bindung schränkt die Wahl ein? |
+| 2. Eigene Deckstrategie | Welche Siegwege und benötigten Karten stehen aus dem eigenen Deck noch zur Verfügung? |
+| 3. Handqualität | Was lässt sich aus der Hand verwerten, was bringt ein Nachzug und was bleibt in HQ gefährdet? |
+| 4. Wirtschaft | Was ist nach Kosten und Reserven frei, wann wird ein bedingter Ertrag tatsächlich nutzbar? |
+| 5. Agenden und Wertung | Wann sind wie viele Punkte an welchem Ort finanzierbar? Welche Fähigkeit wirkt ab der Wertung mit welchen Zielen, wie oft und wie viel früher als beim Warten? |
+| 6. Forts und Infrastruktur | Was schützt der Aufbau heute? Welches Fort bleibt nach der Wertung für welches weitere Vorhaben nutzbar und wo fehlt das eingesetzte ICE? |
+| 7. Verteidigung | Welche Durchbrüche und Folgeruns sind bezahlbar? Wie lange bleibt eine Schwäche vertretbar, welche Abwehr ist bis wann verfügbar und was kann vorher verloren gehen? |
+| 8. Gegnerische Fähigkeiten | Welche sichtbaren Brecher und Vorbereitungen ermöglichen den Zugriff, was bleibt unbekannt? |
+| 9. Gegnerische Absichten | Welche Antwort erzwingt die Drohung, welche kann der Runner auslassen? Wie gut stützen beobachtete Runs die Vermutung, dass er gerade dieses Ziel wählt? |
+| 10. Informationslage und Täuschung | Was bleibt nach dem Einbau in HQ angreifbar, was weiß der Runner davon? Wie teuer wäre ein ergebnisloser Run für beide Seiten und was verrät der neue Einbau? |
+| 11. Tempo und Initiative | Wie viele gegnerische Züge bleiben bis zur Wertung? Was ermöglicht der frühere Punktestand, welcher Folgeklick wird frei und welchen Aufbau müsste der Runner für eine Antwort aufgeben? |
+| 12. Alternative Siegwege und besondere Gefahren | Kann eine Seite vorher gewinnen und bleibt die geplante Gegenaktion dann überhaupt möglich? |
+
+Für jeden entscheidenden Wert die Kette bis zur Wahl verfolgen.
+
+1. **Bedarf.** Welche Auskunft könnte die Reihenfolge der beiden Wege ändern?
+2. **Kenntnis.** Was wusste die handelnde Seite zum Entscheidungszeitpunkt? Quelle, Karte, Ort und Zeitpunkt festhalten.
+3. **Berechnung und Weitergabe.** Welches Modul berechnet den Wert, mit welcher Einheit und Frist, und erreicht er den Vergleich des richtigen Wegs?
+4. **Wirkung.** Wo verändert er Angebot, Kosten, Risikogrenze, Punktwert oder Gleichstand? Dieselben Mittel und Effekte nur einmal anrechnen.
+5. **Konsequenz.** Die erste belegte Lücke benennen und mit einem Gegenfall prüfen. Fehlende Angebote, fehlendes Wissen, abgebrochene Vorschau und falsche Gewichtung getrennt behandeln.
+
+Beobachtete Tatsachen, berechnete Möglichkeiten, bedingte Prognosen und
+strategisches Urteil getrennt ausweisen. Ein unbekannter Wert bleibt offen.
+Er zählt weder als null noch als Beleg für Gleichwertigkeit. Den Befund
+mit Wahl, Gegenweg, Beleg und verbleibender Unsicherheit bei den
+[Stellungsprüfungen](#aktuelle-stellungsprüfungen) festhalten.
+[Allgemeine Gewichte](#wann-lohnt-sich-eine-größere-serie) erst ändern,
+wenn sich derselbe Bewertungsfehler an unabhängigen Stellungen bestätigt.
 
 ### Wie weit die Planung reicht
 
@@ -397,13 +449,11 @@ dieser einzelnen Korrektur noch einen Vorteil von H.
 
 ### Strategisches Stellungswissen
 
-Die Quellenprüfung vom 30.12.2026 unterscheidet für jede Entscheidung
-vier Fragen. Was sieht die handelnde Seite? Welcher Weg ist mit den
-verfügbaren Mitteln bis zur Frist möglich? Welche Folgen hängen vom
-Gegner oder einer späteren Zahlung ab? Welche Alternative ist unter
-diesen Bedingungen vorzuziehen? Ein fehlender sichtbarer Brecher ist
-kein Beleg für Sicherheit. Ob der Runner einen möglichen Angriff wählt,
-bleibt eine eigene Frage für [Enemy](projekt-enemy.md).
+Der [Gesamtkatalog](#strategischer-gesamtkatalog-als-zentrales-arbeitsprinzip)
+trennt die sichtbare Fähigkeit zum Angriff von der vermuteten Absicht.
+Ein fehlender sichtbarer Brecher ist kein Beleg für Sicherheit.
+Ob der Runner einen möglichen Angriff wählt, bleibt eine eigene Frage
+für [Enemy](projekt-enemy.md).
 
 1. **Durchbruch und Restmittel (V-07).** Die [Pfadauswahl](../../../packages/ai/src/runtime/corp-score-protection-assessment.ts)
    bevorzugt die Zugriffschance. Ein finanzierter Durchbruch ist kein
@@ -451,11 +501,216 @@ Run auf F&E bestätigt den Verbrauch der sechs Credits. Auch die
 Effizienzexperten sind keine freie Restgeldaktion für den wirtschaftlichen
 Gleichstand.
 
+### Umsetzungsplan für die offensive Bewertung
+
+**Ziel ist die früheste tragfähige Wertung.** Eine frühere Wertung
+verkürzt die Zeit zum Eingreifen, bringt die Corp näher an ihr Siegziel
+und kann eine Fähigkeit schon vor dem nächsten Run verfügbar machen.
+Verglichen wird mit dem besten anderen Weg, auch mit Abwarten.
+Bei gleichem Termin kann ein freier Klick für den nächsten Aufbau
+den Ausschlag geben. Ein zusätzlicher Marker allein belegt keinen
+Zeitgewinn. Die Auswahl bleibt deterministisch. Der Zufallsfaktor
+ist zurückgestellt.
+
+#### Wo eine Verbesserung ansetzen kann
+
+Die [lineare Bewertung](../../../packages/ai/src/simulation/corp-linear-comparison.ts)
+honoriert frühe Wertung bereits. Für eine installierte Drei-Punkte-Agenda
+ohne direkten Sieg setzt sie vor dem Abschlag für das Zugriffsrisiko
+23 Bewertungspunkte im nächsten eigenen Zug an (14 + 3 × 3), im
+übernächsten 9 (6 + 3). Auch das Halten in HQ kann Wert haben. Die
+[Risikoprüfung](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+kann einen rechnerisch führenden Weg noch ausschließen. Bei
+[akuter Zentralgefahr](corp-plan-contracts.md#frühes-wertungsfort-und-freie-geldklicks)
+prüft H die Fortwege zunächst getrennt. Nur die unten beschriebene
+Abwägung für einen finanzierten Sieg kann hier die allgemeine P2-Pflicht
+für F&E zurückstellen. Die Rechenbeispiele sind keine Messwerte aus
+Entscheidung 24.
+
+#### Geprüfter Umfang des ersten Schritts
+
+* **Angebot und Wahl.** In [Entscheidung 24](#entscheidung-24-im-gesamtkatalog)
+  sind historische Belege und das heutige Kontrollpaar getrennt. Die
+  Schutzpflicht greift vor dem freien Vergleich. H kann die erreichten
+  Zugenden jetzt auch unter dieser Pflicht privat beziffern. Wo die
+  Suche begrenzt ist, gilt das Ergebnis nur für die gemessenen Wege.
+* **Zeit und Risiko.** Bei gleicher Ausgangskasse und fünf nötigen
+  Entwicklungen bedeuten null und ein vorhandener Marker jeweils noch
+  zwei Runner-Züge. Im Wertungszug bleiben ein bzw. zwei Klicks übrig.
+  Zwei Marker verkürzen die Frist auf einen Runner-Zug. H weist für
+  ein einzelnes Projekt Restmittel, Punkte bis zum Sieg, HQ-Bestand
+  und die erreichbaren Angriffe aus. Ohne eigenen Sieg im nächsten Zug
+  gibt eine unbekannte oder zu späte Antwort auf F&E keinen zusätzlichen
+  Spielraum.
+* **Erste wirksame Änderung.** In einer eigenen Kontrollstellung mit
+  fünf Credits, einem Klick und zwei Markern auf Priorisierte Anforderung
+  führt der [Gleichstand](corp-plan-contracts.md#aktivierung-durch-die-nächste-wertung)
+  zum Kortexscanner vor F&E. Der Geldklick ließe vor der Wertung keinen
+  Einbauklick mehr. Nach dem Einbau bleiben vier Credits. Bei vorgegebenem
+  Verzicht des Runners entwickelt H nach dem Pflichtziehen dreimal,
+  wertet für drei Punkte und aktiviert den Scanner kostenlos. Ein Credit
+  bleibt. Der anschließende F&E-Run scheitert. In der Gegenprobe mit
+  vorgegebenem Geldklick wertet H zum selben Termin und behält drei
+  Credits. Der Scanner ist noch in HQ. Korrosion überwindet „Fels ist
+  stark“ für fünf Credits und der Runner greift auf F&E zu. Beide Folgen
+  sind bis zu diesem Unterschied mit Replay und Zustands-Hash belegt.
+  Ein sichtbarer passender Brecher, eine zu späte Wertung oder eine
+  schon finanzierte Aktivierung verhindern diesen Wechselgrund.
+  Eine andere Agenda ohne diesen Effekt erhält ihn ebenfalls nicht.
+* **Geltungsgrenzen.** Bei Zielen an mehreren Forts wird die Wahl
+  bis zur tatsächlichen Wertung offengehalten. Einnahmen aus wiederkehrenden
+  Fähigkeiten, andere wertvolle HQ-Ziele, die spätere Wiederverwendung
+  eines Forts und weitere Abwehrwege nach dem nächsten Pflichtziehen
+  bleiben offen. Für 15/160 und 045/39 weicht der heutige Hash
+  des Befehls einschließlich Eingabe und Ergebnis bereits an Index 2
+  beim Pflichtziehen ab. Beide Prüfungen endeten dort. Ihre früheren
+  Ergebnisse bleiben Gegenbeispiele und liefern keinen aktuellen
+  Leistungsvergleich.
+
+#### Verhältnismäßigkeit des F&E-Schutzes
+
+Seit `c58acd9a31` darf Maestro H eine allgemeine P2-Pflicht für F&E
+zugunsten eines geschützten Siegs im nächsten eigenen Zug zurückstellen. Das gilt nur
+für [diese begrenzte Abwägung](corp-plan-contracts.md#frühes-wertungsfort-und-freie-geldklicks).
+Die einzige Agenda in HQ und den Forts muss aus HQ ins Fort wechseln. Der Runner darf im Modell ausschließlich durch mehrere
+Karten bei **einem** direkten F&E-Run gewinnen können. Die Prüfung
+umfasst sein öffentlich bekanntes Budget einschließlich Vorbereitung.
+Sie kennt weder die Reihenfolge in F&E noch die Runner-Hand.
+
+**Welchen Preis hat das Wagnis?** H zählt im eigenen Restbestand,
+wie viele gleich große Kartenauswahlen genug gedruckte Punkte liefern.
+Der Anteil gilt unter der Annahme gleichverteilter Auswahl bei
+erfolgreichem Zugriff. Er beziffert weder die Bereitschaft zum Run noch
+die Wahrscheinlichkeit eines tatsächlichen Diebstahls oder Siegs. H
+multipliziert den bisherigen Verlustabzug von 238 nur im belegten
+Siegfenster mit diesem Anteil. Der bereits reduzierte Zeitgewinn muss
+allein diesen Preis übersteigen. Zusätzlich muss die gesamte Bewertung
+besser werden und die mittlere Punktexposition darf nicht steigen.
+Die Gewichtung ist eine prüfbare Heuristik.
+
+**Gegenproben mit der Engine.** Die [Teststellung `rdRaceStart`](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+beginnt bei 4 zu 2 mit der Tycho-Erweiterung in HQ. Sie ist eine
+Abwandlung der Mittelspielstellung und keine historische Partie.
+
+| Veränderung | Beobachtung |
+| --- | --- |
+| Sieben Runner-Credits, vier Drei-Punkte-Agenden unter 42 Karten | 6 von 861 Paaren reichen für fünf Punkte. Der Abzug sinkt auf 1,66 gegenüber 13 Punkten Zeitgewinn. H baut den Kortexscanner vor ein neues Fort, installiert die Agenda und entwickelt sie einmal. Oldboy schützt F&E. |
+| Kontrollierter Run auf das neue Fort | H aktiviert den Scanner für sieben Credits und behält fünf. Der Run scheitert. Nach Ende des Runnerzugs und Pflichtziehen entwickelt H dreimal und gewinnt mit der Wertung. |
+| Nur die verdeckte Reihenfolge ändert sich | H trifft dieselbe erste Wahl zu denselben Preisen. Bei zwei passenden Agenden oben durchbricht der Runner den F&E-Schutz für fünf Credits und gewinnt durch beide Diebstähle. |
+| Acht Runner-Credits | Zwei Geldklicks und zwei bezahlbare Runs sind möglich. Eine einzelne Paarquote genügt nicht mehr. H schützt F&E. |
+| Vier Drei-Punkte-Agenden unter zwölf Karten | 6 von 66 Paaren kosten 21,64 Bewertungspunkte. Der Zeitgewinn reicht nicht mehr. H schützt F&E. |
+| Eine einzelne Agenda in HQ genügt zum Runner-Sieg | H schützt HQ. Die Ausnahme für F&E greift nicht. |
+
+Der zweite Klick braucht eine eigene Prüfung. Ohne sie verdrängte die
+Suche nach weiterem ICE den Agendaeinbau. H prüft am gerade gebauten
+Fort erneut die Entwicklung, die Kosten und das verbleibende Zeitfenster.
+Die unbekannte Nachziehkarte bleibt unbewertet. Fehlt bei gleichem
+Brett der vorausgegangene Fortplan, bleibt die P2-Suche vorrangig.
+Replay und Zustands-Hash sichern beide kontrollierten Spielausgänge.
+Die Ergebnisse belegen keine Verbesserung der Gewinnquote. Für frühere
+Wertungen ohne unmittelbaren Sieg fehlt weiter eine belastbare Bewertung
+der Folgeabwehr.
+
+#### Reihenfolge und Abnahme
+
+1. **Den Weg bis zur Entscheidung sichtbar machen.** Die
+   [Gegenprobe](#entscheidung-24-im-gesamtkatalog) mit und ohne F&E-Schnittstelle
+   ausführen. Für den Schutz von F&E bei Verbleib der Agenda in HQ,
+   den Ausbau des vorhandenen Forts und den Neubau jeweils das beste
+   belegte Zugende ermitteln. Im privaten
+   [Vergleich](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+   Angebot, Suchgrenze, `protectedFortReview`, Punktvergleich und
+   abschließende Risikoprüfung auseinanderhalten. Für jeden Weg muss
+   die erste Grenze oder der entscheidende Wert benennbar sein. Fehlt
+   das frühere Plangedächtnis, bleibt die heutige Wahl im Original offen.
+   Ein eigenes synthetisches Paar kann die Ursache isolieren.
+
+2. **Den Zeitgewinn je Agenda und Fort messen.** Die
+   [Wertungsvorschau](../../../packages/ai/src/simulation/corp-score-windows.ts)
+   für installierte Agenden mit der Rechnung für Halten in HQ abgleichen.
+   Bei gleichem Anfangsbudget Termin, Punkte bis zum Sieg, verbleibende
+   Runner-Züge sowie freie Klicks und Credits nach Entwicklung und Schutz
+   ausweisen. In [Entscheidung 24](#entscheidung-24-im-gesamtkatalog)
+   reichen erst zwei heutige Marker für die Wertung im nächsten Zug.
+   Bei null und einem Marker muss die Vorschau denselben späteren
+   Termin und die unterschiedlichen Restmittel ausweisen.
+
+3. **Den Nutzen der Agenda ab der Wertung nachweisen.** Zuerst die
+   Priorisierte Anforderung über die vorhandene
+   [Reserverechnung](../../../packages/ai/src/corp/score/score-reserve-restoration.ts)
+   und die [Zielwahl der Verteidigung](../../../packages/ai/src/corp/defense/scored-agenda-free-rez-defense-target.ts)
+   verfolgen. Welcher sonst bezahlte Rez entfällt? Welchen Zugriff
+   verhindert er rechtzeitig? In Stellung 24 kommen etwa der Feuerwall
+   oder der Datenwall infrage, falls sie dann noch verdeckt und zulässig
+   sind. Mit einem, zwei und keinem gültigen
+   Ziel sowie mit einem schon aktivierten ICE prüfen.
+   Höchstens einen Rez anrechnen. Die Ersparnis finanziert keine frühere
+   Entwicklung und zählt neben einer bereits aufgelösten Reserve kein
+   zweites Mal. Für wiederkehrende Fähigkeiten später die bis zum
+   gemeinsamen Vergleichszeitpunkt zusätzlich nutzbaren Auslösungen prüfen.
+
+4. **HQ und Außenfort gemeinsam beurteilen.** Vor und nach dem Einbau
+   Punkte im Zugriff, andere wertvolle Ziele und Kosten für beide Seiten
+   ermitteln. Die letzte Agenda aus HQ zu entfernen senkt dort das
+   Diebstahlrisiko. Hinter einem überwindbaren Datenwall kann dieselbe
+   Agenda leichter erreichbar sein. Mit einer zweiten Agenda in HQ und
+   mit einem bezahlbaren Brecher gegen das stärkere ICE gegenprüfen.
+   Für die Weiternutzung des Forts ein konkretes Folgevorhaben und
+   eingesparte Schritte verlangen. Einen Run auf HQ, einen Angriff auf das
+   Außenfort und den ungestörten Aufbau des Runners vergleichen.
+   Nur der Aufwand für den jeweiligen Weg ist berechenbar. Ob HQ als
+   Köder wirkt, bleibt eine Hypothese für [Enemy](projekt-enemy.md).
+
+5. **Das Risiko für F&E zeitlich begrenzen.** Für jeden Aufbau die
+   bezahlbaren Runs bis zur nächsten eigenen Eingriffsmöglichkeit,
+   den maximalen Punkteverlust und den mittleren Verlust bei erfolgreichem
+   Zugriff getrennt ausweisen, soweit aus Corp-Sicht berechenbar. Die
+   Verteidigung benennt die nächste wirksame Maßnahme samt Kosten und
+   Frist. Im ersten Versuch muss sie vor dem zweiten Runner-Zug möglich
+   sein. Nach jedem Run und Pflichtziehen neu prüfen. Besteht die Lücke
+   fort, darf der Plan die Frist nicht erneut verschieben. Beim Neubau
+   mit Forderungseinzug in Stellung 24 bleiben nach Rez und Entwicklung
+   fünf Credits (17 − 7 − 5). Das belegt kein weiteres ICE für F&E.
+   Mit und ohne finanzierbare Folgeabwehr sowie gegen einen vor der
+   Wertung möglichen Runner-Sieg prüfen.
+
+6. **Die Wahl von H schrittweise ändern.** Zunächst die neuen Folgen
+   parallel zur bisherigen Wahl protokollieren. Gemeinsame Sachfehler
+   im zuständigen Planmodul korrigieren und mit beiden Bots prüfen.
+   Im [Vergleich von H](../../../packages/ai/src/simulation/corp-plan-competition.ts)
+   zuerst bei gleichem Risiko und Wert die frühere Nutzbarkeit einer
+   Fähigkeit entscheiden lassen, wenn sie einen konkreten Folgezug
+   ermöglicht. Entfällt das Ziel oder steckt der gesamte Vorteil schon
+   im Vergleichswert, muss der Wechsel ausbleiben. Oldboys Auswahlregeln
+   bleiben erhalten.
+
+   Einen riskanteren Wechsel zunächst nur in der Analyse prüfen.
+   Dafür den Zugewinn durch eine frühere, finanzierte Wertung mit den
+   zusätzlichen Abzügen für Punkterisiko und gebundene Mittel in der
+   bestehenden Bewertung vergleichen. Der Vorteil muss überwiegen und
+   die Folgeabwehr belegt sein. Steigt der Höchstverlust oder entsteht
+   eine neue Sieggefahr für den Runner, entfällt der Wechsel im ersten
+   Versuch. Für P2 ist die [Abwägung beim unmittelbaren Sieg](#verhältnismäßigkeit-des-fe-schutzes)
+   umgesetzt. Eine Ausweitung auf weitere Runnerzüge setzt eine dort
+   belegte Folgeabwehr voraus.
+
+7. **Die Prognose am weiteren Spiel prüfen.** Für beide Wege den
+   erwarteten und erreichten Wertungszug, Punkte, tatsächlich genutzte
+   Fähigkeit, Verluste bis zur Abwehr und den Einsatz der reservierten
+   Mittel vergleichen. Auch ausbleibende Wechsel erklären. Die
+   [Gegenfälle 15/160 und 045/39](#was-die-neubewertung-geändert-hat)
+   zeigen, warum die Prüfung in beide Richtungen nötig ist. Früheres
+   Entwickeln half bei 15/160, sofortiger Einbau schadete bei 045/39.
+   Bei doppelter Anrechnung, verfehlter Schutzfrist oder einem Vorteil
+   allein durch unterstelltes Verhalten des Runners die Änderung
+   zurückstellen. Für allgemeine Gewichte
+   und Spielstärke gelten die [Kriterien für größere Serien](#wann-lohnt-sich-eine-größere-serie).
+
 ### Nächste Gegenproben
 
 | Reihenfolge | Vergleich und Gegenfall | Woran die Entscheidung hängt |
 | --- | --- | --- |
-| 1. Bestehende Agendawege prüfen | In der Partie mit Feuerwall und Priorisierter Anforderung zuerst die Zuordnung von Entscheidung 24 und das damalige Plangedächtnis sichern. Halten, Einbau, Verstärkung und weitere Agenda nach Karte und Fort trennen. Kontrollfall mit einem tatsächlich bezahlbaren Durchbruch. | Fehlt noch ein finanzierter Weg, bleibt die Auskunft offen oder verliert ein gemessener Weg? Die synthetische Fortprobe ersetzt den Nachweis für die Originalstellung nicht. |
+| 1. Folgeabwehr nach dem Neubau | In der [Variante ohne Schnittstelle](#entscheidung-24-im-gesamtkatalog) eine konkrete Antwort für F&E vor dem zweiten Runner-Zug gegen fehlendes ICE und einen sichtbaren Brecher prüfen. | Reichen Klicks und Credits noch für den Wertungstermin? Nach einem Run und dem Pflichtziehen die Abwehr neu belegen. Die ursprüngliche Frist bleibt bestehen. |
 | 2. Verwendung des Geldes verfolgen | Bei 15/160 und 004/22 erwartete Abwehr gegen tatsächliche Rez-Wahl und Ausgaben prüfen. Bei 004 trennen, ob ein Diebstahl ausbleibt, eine Gegenaktion ermöglicht oder sofort das Spiel beendet. | Nur eine noch mögliche Gegenaktion darf als zweiter Siegweg gelten. Schutz und Gegenaktion dürfen dieselben Credits nicht zugleich ausgeben. |
 | 3. Fortsetzung über den Runner-Zug prüfen | Für ein bekanntes Wertungsziel die Absicht vor dem Run und die neue Lage danach vergleichen. Bei 047/269–270 den Folgeklick, bei 069/39 das Risiko und bei 077/156 den erfolgreichen Entwicklungsweg kontrollieren. | Ging das Ziel verloren, machte eine neue Information den Wechsel sinnvoll oder endete die Vorschau zu früh? Nur der erste Fall spricht für zusätzliches Gedächtnis, der letzte für eine gezielt tiefere Suche. |
 
@@ -491,7 +746,7 @@ bleiben Deckpassung und gemeinsame Aufbaufehler mögliche Erklärungen.
 
 ## Zusammenarbeit mit First Blood
 
-[First Blood](../deck-library/projekt-first-blood-phase-2.md#zuständigkeit-für-die-mehrzügige-planung)
+[First Blood](../deck-library/first-blood/first-blood.md#zuständigkeiten)
 beschreibt die eigene Liste, Siegwege, Partner, Ersatz und Engpässe.
 Die Bots verantworten aktuelle Verfügbarkeit, Fristen, Finanzierung und
 Wahl. Das frühere FB-13 gehört zur Corp-Planung und zu Meister, FB-12
@@ -499,7 +754,7 @@ zur Runner-Planung.
 
 ### Vapor Ops als Referenzfall für die Vorschau
 
-Bei der [Prüfung des Deckwissens](../deck-library/first-blood-fb-14-deckwissen.md)
+Bei der [Prüfung des Deckwissens](../deck-library/first-blood/nachweise.md#vapor-ops)
 übertrugen beide Bots Marker auf *Corporate War*. H sah nur eine Option
 ohne Bewertung (`priority`). Die Vorschau konnte Entwickeln berechnen,
 für Auszahlung und Übertragung meldete sie `outside_forecast`.
@@ -674,6 +929,145 @@ Für die Laborserie 43 liegen Ausgangsdiagnose und Abnahme im
 Hauptcheckout unter `docs/Berichte/Decklabor/` in
 `Einzelanalysen/2026-12-29-P2-15/Befund.md` und
 `Betreuung/2026-12-29/Lokal-1041/Bericht.md`.
+
+#### Entscheidung 24 im Gesamtkatalog
+
+**Urteil.** Der Kortexscanner vor F&E war vertretbar. Im belegten
+Zugplan fehlte aber ein Vergleich mit dem finanzierbaren Aufbau für
+die einzige Agenda. Das ist zunächst eine Frage der Weitergabe und
+Auswahl von Wegen. Eine zu hohe Gewichtung der Verteidigung ist offen.
+
+**Zuordnung und Grenzen.** In der Partie vom 28.12.2026 mit Feuerwall und
+Priorisierter Anforderung ist der [Entscheidungsindex](../../runbooks/maintenance-control-plane.md#begrenzte-historische-engine-gegenprobe)
+24 der erste freie Corp-Klick in Zug 9 unmittelbar nach dem Pflichtziehen.
+Der Zustand vor Ereignis 67 hat Version 65. Der gebundene Analysepunkt
+bestätigt die damalige Corp-Sicht, die 19 legalen Aktionen und den
+Zustands-Hash. Er enthält das gespeicherte Plangedächtnis. Das Agendaprojekt
+bestand seit Version 17 und zielte schon bei Entscheidung 23 auf das
+vorhandene Fort. Der neue Verteidigungsplan entstand bei Version 65.
+Die Aufzeichnung zu 24 enthält damit bereits diese Wahl. Für eine
+Neuentscheidung darf man sie nicht als Gedächtnis vor dem Klick einsetzen.
+
+| Bereich | Kenntnis und Wirkung auf die Wahl |
+| --- | --- |
+| 1. Spielzustand | 0 zu 0 Punkte, sieben zum Sieg, 13 Credits, drei Klicks. Die Engine bestätigte den Einbau vor F&E für einen Credit. |
+| 2. Eigene Deckstrategie | Die Corp verfolgte eine auf teure Runs ausgerichtete Strategie. Die gewählte Verteidigung meldete keinen eigenen Bonus für Strategiepassung. |
+| 3. Handqualität | Eine Priorisierte Anforderung unter fünf Karten. Das Ziehen schied wegen des Handlimits aus. Ein Einbau der Agenda hätte das aktuelle Diebstahlrisiko in HQ beseitigt. Eine zweite Agenda gab es nicht. |
+| 4. Wirtschaft | Der Scanner am bestehenden Fort kostet einen Credit für den Einbau und sieben für den Rez. Fünf bleiben für die Entwicklung. Der Schutzweg war bereits als finanzierbar belegt. |
+| 5. Agenden und Wertung | Die Drei-Punkte-Agenda braucht fünf Marker. Zwei heutige Marker ermöglichen die Wertung im nächsten eigenen Zug. Nach Scanner und Einbau reicht es heute höchstens für einen Marker. |
+| 6. Forts und Infrastruktur | Der Feuerwall lag vor HQ, der Datenwall vor dem vorhandenen Außenfort. Das Wertungsprojekt war an dieses Fort gebunden. Der Scanner vor einem neuen Fort war legal, hatte im Fachmodul aber keinen zugeordneten Auftrag. |
+| 7. Verteidigung | Für F&E und das verstärkte Außenfort senkte der finanzierte Scanner den modellierten Zugriff jeweils von 1 auf 0. Das Modul gab F&E wegen möglicher sofortiger Niederlage die Planpriorität P2, dem Agendaschutz P4. |
+| 8. Gegnerische Fähigkeiten | Der Runner hatte sieben Credits und vier kommende Klicks. Korrosion überwand den Datenwall kostenlos und „Fels ist stark“ für fünf Credits. Für das Code-Gate war kein passender Brecher sichtbar. Die F&E-Schnittstelle erlaubte zwei Zugriffe. |
+| 9. Gegnerische Absichten | Die Verteidigung kannte jüngste Zugriffe auf F&E. Daraus folgt keine gesicherte Wahl des nächsten Runziels. |
+| 10. Informationslage und Täuschung | Der verdeckte Einbau verrät den Kartentyp nicht. Ein unnötiger HQ-Run des Runners ist möglich, ein daraus folgender Tempogewinn bleibt hypothetisch. |
+| 11. Tempo und Initiative | Beim geschützten Aufbau bleiben dem Runner regulär zwei Züge bis zur frühesten Wertung. Ein sofortiger Marker verkürzt diese Frist gegenüber Forderungseinzug hier nicht. |
+| 12. Alternative Siegwege und Gefahren | Die Agenda allein gewinnt das Spiel nicht. Ein erfolgreicher F&E-Run konnte dagegen bereits sieben oder acht Punkte liefern. Das erklärt den Vorrang als Gefahrenabwehr. |
+
+**Wo der Weg verloren ging.** Der Auftrag für den Scanner am Datenwall
+war als `score_protection_satisfied` belegt. Das [Verteidigungsmodul](../../../packages/ai/src/corp/defense/defense-discovery.ts)
+lieferte für die Zugplanung als eigenen Start nur den Scanner vor F&E.
+Die beiden anderen Starts waren Forderungseinzug und Grundgeld.
+Alle drei betrachteten Zugfolgen begannen mit dem Scanner vor F&E.
+Die ausgewählte Folge erhielt 191 Punkte, davon 31 für Verteidigung
+und 160 für Wirtschaft. Diese Summe gehört zur gemeinsamen Planung.
+Der private Vergleich von H fehlt im damaligen Protokoll. Seine
+Speicherung kam erst mit `37d95e8c6e`. Die heutige [Ergänzung legaler
+Anfänge](../../../packages/ai/src/runtime/plan-first-live-runtime.ts)
+lässt sich im folgenden Kontrollpaar getrennt prüfen.
+
+**Risiko bei F&E.** Die [Einstufung als mögliche Niederlage](../../../packages/ai/src/corp/defense/corp-central-defense-facts-adapter.ts)
+verwendet den maximal erreichbaren Punktewert. Der bekannte Restbestand
+von 42 Karten enthielt sechs Agenden mit 2, 3, 3, 3, 4 und 4 Punkten.
+Unter der Annahme gleich wahrscheinlicher Paare erreichen sieben von
+861 Paaren das Siegziel, rund 0,81 Prozent bei einem erfolgreichen
+Doppelzugriff. Der mittlere Verlust beträgt 19/21 Punkte. Das ist
+keine Verlustwahrscheinlichkeit für den ganzen Runner-Zug. Reihenfolge
+und spätere Ereignisse gingen nicht in die Rechnung ein.
+
+**Gegenproben.** Die Engine bestätigte die folgenden Folgen auf Kopien
+desselben Zustands. Die Endbeträge gelten vor späteren Rez-Zahlungen. Bei der
+Originalfolge stimmen alle drei Zwischenstände mit den
+gespeicherten Hashes überein. Die übrigen Wege waren vorgegeben.
+
+| Folge der drei Klicks | Credits | Agenda und frühestes reguläres Wertungsfenster |
+| --- | ---: | --- |
+| Scanner vor F&E, zweimal Geld nehmen | 14 | In HQ. Tatsächlicher Verlauf. |
+| Scanner vor F&E, Forderungseinzug, Geld nehmen | 17 | In HQ. Eine von drei statt einer von vier Handkarten ist die Agenda. |
+| Scanner vor den Datenwall, Agenda dort einbauen, Forderungseinzug | 16 | Verdeckt, null Marker, im übernächsten eigenen Zug |
+| Scanner vor ein neues Fort, Agenda dort einbauen, Forderungseinzug | 17 | Verdeckt, null Marker, im übernächsten eigenen Zug |
+| Scanner vor den Datenwall oder vor ein neues Fort, Agenda dort einbauen, einmal entwickeln | 11 bzw. 12 | Ein Marker, im übernächsten eigenen Zug |
+| Agenda hinter den Datenwall, zweimal entwickeln | 11 | Zwei Marker, im nächsten eigenen Zug, aber mit Korrosion sofort erreichbar |
+| Scanner vor F&E, Agenda hinter den Datenwall, einmal entwickeln | 11 | Ein Marker, im übernächsten eigenen Zug, ebenfalls sofort erreichbar |
+
+Der stärkste Gegenweg ist der Neubau mit Forderungseinzug. Er entlastet
+HQ und lässt nach sieben Credits für den Scanner und fünf für die Agenda
+noch fünf Credits. Dafür bleibt F&E angreifbar. Die historische Planung
+sah im zweiten Klick Forderungseinzug vor. Bei Entscheidung 25 wechselte
+sie mit `material_choice_drift` zu Grundgeld, bei 26 nach
+`phase_entry_invalid` erneut. Die Operation war jeweils legal.
+Die Codes allein erklären die wirtschaftliche Wahl nicht. Der
+Verzicht auf die Operation kostete gegenüber der bestätigten Geldfolge
+drei sofort verfügbare Credits, hielt dafür eine weitere Karte in HQ
+und ließ die Operation für später verfügbar.
+
+**Kontrollpaar im heutigen H.** Der [Engine-Test](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+`offensiveMidgame` stellt Hand, Forts, öffentliche Runner-Ausstattung,
+Credits und den bekannten Restbestand nach. Er beginnt mit eigenem Seed
+und frischem Plangedächtnis. In der zweiten Variante fehlt nur die
+F&E-Schnittstelle. Auch dort hat der Runner sieben Credits.
+
+| Variante | Zugang zum Vergleich | Ergebnis der drei freien Klicks mit fortgeschriebenem Plangedächtnis |
+| --- | --- | --- |
+| Doppelzugriff | Beide Fortwege erreichen als P4 die Vorschau. Die P2-Pflicht für F&E sperrt die Auswahl vor der numerischen Abstimmung. | Kortexscanner vor F&E, zweimal Grundgeld. 14 Credits und eine Agenda unter vier Karten in HQ. |
+| Einfacher Zugriff | Die P2-Sperre entfällt. Beide sicheren Fortwege liegen drei Bewertungspunkte vor der vorgeschlagenen HQ-Verteidigung. Der Neubau kostet einen Credit weniger als die Verstärkung. | Kortexscanner vor ein neues Fort, Forderungseinzug, Priorisierte Anforderung hinter den Scanner. 17 Credits und keine Agenda unter den zwei Karten in HQ. |
+
+**Die Sperre allein erklärt die Wahl nicht.** Der getrennte private
+[Preisvergleich](corp-plan-contracts.md#frühes-wertungsfort-und-freie-geldklicks)
+erfasst die Zugenden der begrenzten Suche. Bei Doppelzugriff erreicht der
+Schutz von F&E 223,66 Bewertungspunkte, jeder Fortweg 2,40.
+Der Schutz senkt den möglichen Höchstverlust von acht auf drei Punkte.
+Das Vermeiden einer möglichen Niederlage macht 238 Bewertungspunkte
+Unterschied aus. Entfiele nur dieser Summand, lägen die Fortwege
+rechnerisch um 16,74 vorn. Auch dann bliebe die gesonderte Risikoprüfung
+zu beachten. Unter gleichverteiltem Doppelzugriff genügen sieben
+von 861 Paaren. Der anteilige Abzug von 1,93 ließe rechnerisch rund
+14,80 Punkte Vorsprung. Diese Gegenrechnung bleibt privat. Priorisierte
+Anforderung braucht noch zwei Runnerzüge bis zur Wertung und liefert
+keinen Sieg im nächsten Zug. Die Abwehr für das zweite Fenster ist
+nicht belegt. H behält hier den vollen Abzug und die Schutzpflicht.
+Die Werte gelten innerhalb der jeweiligen Stellung. Die 191 Punkte aus
+der damaligen Planung folgen einer anderen Rechnung.
+
+**Klicks zwei und drei.** In der Variante mit Schnittstelle gibt es
+bei beiden Folgeentscheidungen einen freien Vergleich. Der Vorschlag
+Forderungseinzug bringt drei Credits mehr als der Geldklick. Dafür
+steigt die modellierte Punktexposition in HQ von 1,5 auf 2. Die bessere
+Finanzierung der gehaltenen Agenda bringt fünf Bewertungspunkte, das
+zusätzliche Zugriffsrisiko kostet 6,5. Deshalb gewinnt Grundgeld
+jeweils mit 1,5 Bewertungspunkten Vorsprung.
+Das erklärt die heutige Wahl im Kontrollpaar. Die damaligen Wechselgründe
+bei 25 und 26 bleiben davon getrennt.
+
+**Folgen des Neubaus.** Beim einfachen Zugriff sinkt der Höchstverlust
+an F&E auf vier Punkte, der Mittelwert bei erfolgreichem Zugriff auf
+19/42 Punkte. Mit der neuen Agenda im Fort bleibt F&E angreifbar.
+Bei einer kontrollierten Fortsetzung kostet der HQ-Run einen Runner-Klick.
+Die Corp verzichtet auf den Rez, die Agenda ist dort nicht mehr erreichbar.
+Beim Angriff auf das neue Fort stoppt der Scanner den Run für sieben
+Credits. Bleibt der Runner stattdessen beim Aufbau, gewinnt er mit einem
+Geldklick einen Credit. Keiner der Wege belegt eine Ablenkungswirkung.
+Nach Rez und fünf Entwicklungen verbleiben beim Neubau fünf Credits,
+beim Ausbau vier. Für beide fehlt ein belegter Schutz von F&E vor dem
+zweiten Runner-Zug. Eine mögliche spätere Aktivierung durch die Agenda
+kommt dafür zu spät.
+
+**Grenze des Originalnachweises.** Für eine freie Neuentscheidung am
+Original ist eine Erweiterung der lokalen Analyse-API nötig. Sie muss
+Portfolio und Bindung unmittelbar **vor** der Wahl sowie die an diesen
+Zustand gebundenen nativen H-Vorschauen liefern. Der vorhandene
+Analysepunkt bestätigt die Ausgangslage und enthält bereits die neue
+Bindung. Die Übereinstimmung der drei Aktionen bei Doppelzugriff ersetzt
+diesen Nachweis nicht.
 
 ### Frühere Versuche nachprüfen
 

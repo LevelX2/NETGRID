@@ -183,10 +183,41 @@ ICE an das tatsächlich entstandene Fort. Eine Einnahme darf zwischen
 Einbau und Agenda liegen. Alle Alternativen teilen sich das
 [Suchbudget des Vergleichs](#freie-pläne-gemeinsam-bewerten).
 
-Bei akuter Verlustgefahr an einer Zentrale bleibt P2 bindend. Der private
-Vergleich `protectedFortReview` zeigt auch hier die erreichbaren
-Fortstellungen und das Risiko des nächsten Runnerzugs. Diese Alternativen
-erhalten keine Rangpunkte und können den Pflichtzug nicht verdrängen.
+Bei akuter Verlustgefahr an einer Zentrale sperrt P2 die freie Auswahl.
+Die private Prüfung `protectedFortReview` zeigt erreichbare Fortstellungen.
+H misst mit `protectedFortPrices` die Preise der bereits erreichten
+Zugenden in der begrenzten Suche. `currentRdBreach` zählt Kombinationen
+für einen erfolgreichen F&E-Run auf den jetzigen Bestand. Für die
+Wahl zählt der Restbestand am **prognostizierten Zugende**.
+
+H darf nur eine alleinige generische P2-Pflicht für F&E gegen den
+P4-Einbau desselben ICE für das einzige Wertungsprojekt abwägen. Benannte
+Pflichten, konkurrierende dringende Aufgaben und feste Fortsetzungen
+bleiben bindend. Der Schutz von F&E muss die unmittelbare Niederlage
+abwenden, ohne denselben Wertungstermin zu halten. Das Fort muss einen
+geschützten Sieg im nächsten eigenen Zug auch nach den gemeinsamen
+Rez-Kosten ohne neue Einnahme ermöglichen.
+
+Die [Zugriffsrechnung](../../../packages/ai/src/corp/defense/agenda-access-budget.ts)
+prüft alle erreichten Vorbereitungsbudgets. Nur ein einzelner direkter
+F&E-Zugriff mit mehreren Karten kommt infrage. Reicht eine Karte allein,
+sind weitere Angriffe auf Punkte möglich oder fehlt der Nachweis, entfällt
+die Ausnahme. H gewichtet den Verlustabzug vor der Wahl des besten
+Zugendes mit dem Anteil ausreichender Kartenauswahlen. Die
+[Rangfolge](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+verlangt einen strikt besseren Gesamtwert, höchstens gleiche mittlere
+Punktexposition und mehr Zeitgewinn als Risikoabzug.
+
+`block: priority` und ein leerer freier Wertevektor bleiben erhalten.
+Nur bei belegtem Wechsel enthält `competition` den eingeschränkten
+Vergleich mit `rdRace`. Beim folgenden Klick kann H eine P2-Suche
+nach unbekanntem ICE zurückstellen, wenn die aktive Planung genau
+dieselbe Agenda im eben geschützten Fort vorsieht und Einbau plus
+Entwicklung die Siegfrist erneut belegen. `protectedFortPrices.followUp`
+dokumentiert die neue Prüfung. Die unbekannte Ziehaktion erhält keinen
+Vergleichspreis. [Kontrollstellungen und Grenzen](projekt-meister.md#verhältnismäßigkeit-des-fe-schutzes)
+stehen im Meister-Dokument.
+
 Bei gewöhnlichem HQ-Druck kann die nachgewiesene sichere Auslagerung der
 einzigen Agenda die Schutzpflicht erfüllen.
 
@@ -591,6 +622,38 @@ kostet die gehaltene Agenda noch einen Einbauklick. Der bedingte Zugriff
 auf genau diese Karte mindert nur ihren Entwicklungswert. Die bisherige
 Gesamtexposition, die Wertungsreserve am letzten Klick und die Bedingungen
 für einen Wechsel bleiben bestehen.
+
+#### Aktivierung durch die nächste Wertung
+
+Bei genau einer Agenda in HQ oder im Spiel ergänzt H die
+[Wertungsvorschau](../../../packages/ai/src/simulation/corp-score-windows.ts)
+für erreichbare Termine um `opportunity`. Die Angaben gelten nach
+gemeinsamer Rez-Reserve und den erforderlichen Entwicklungen. Die
+Verteidigung liefert getrennt die Angriffswege für den Höchstverlust
+und die mittlere Punktexposition. Die beiden Grenzen können auf
+verschiedenen Runs beruhen. Der private Vergleich `offense` stellt
+Zeitgewinn, Risikokosten und Folgeabwehr dem ursprünglichen Vorschlag
+gegenüber. `withoutThreat` ist die Differenz ohne den Term für drohende
+Niederlage. Kein Diagnosewert berechtigt zu einem Wechsel.
+
+Nur im freien Vergleich kann [H den Gleichstand auflösen](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+(`prepare_score_rez`). Der bisher führende Geldklick lässt für die
+geschützte, bereits eingebaute Agenda im nächsten eigenen Zug keinen
+Klick vor der Wertung und kein verdecktes ICE als Ziel übrig. Alle
+gleichauf liegenden Wege müssen dieselbe Wertung ohne Geldklick
+finanzieren, die Agenda sichern und in Punktexposition, Höchstverlust,
+Zentralzugriff und Rez-Reserve übereinstimmen. Eine mögliche Niederlage,
+konkurrierende Wirtschaftsvorteile oder eine ungeklärte Zielwahl schließen
+den Wechsel aus.
+
+Genau ein gleichwertiger Einbau muss die
+[spätere kostenlose Aktivierung](../../../packages/ai/src/corp/defense/score-rez-outlook.ts)
+eines sonst zu teuren ICE ermöglichen. Dieses ICE muss nach den sichtbaren
+Möglichkeiten des Runners selbst einen offenen F&E-Zugriff stoppen können.
+Schon reservierter Schutz zählt nicht erneut. Das laufende Risiko bleibt
+voll erhalten. Die Wertung gibt vorab weder Geld noch einen Folgeauftrag.
+Die Verteidigung entscheidet am wirklichen Wahlfenster mit den dann
+gültigen Zielen und Kosten erneut. Oldboy und P2 bleiben unverändert.
 
 #### Vergleich der Punktexposition
 

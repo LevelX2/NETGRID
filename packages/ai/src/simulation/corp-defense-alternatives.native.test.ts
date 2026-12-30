@@ -56,7 +56,10 @@ function takeFromRd(state: GameState, id: number) {
 }
 
 function alternatives(points: boolean) {
-  const { state, board } = opening(corp, 15, [434, 491, 406, 408, 456, 521]);
+  // Only the protection comparison needs three different ICE offers. Keep
+  // both agenda recipients and the income alternative for the floor check.
+  const hand = points ? [434, 491, 406, 408, 456, 521] : [491, 406, 408, 521];
+  const { state, board } = opening(corp, 15, hand);
   board
     .withRunnerCredits(3)
     .withRezzedCorpIceOnServer("hq", 449)

@@ -505,6 +505,9 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
   return {
     block: c.block,
     evaluated: !!values || !!prices,
+    ...(c.protectedFortPrices
+      ? { protectedFortPrices: c.protectedFortPrices }
+      : {}),
     ...(competition ? { competition } : {}),
     ...(firstClick ? { firstClick } : {}),
     ...(c.agendaAfterIce

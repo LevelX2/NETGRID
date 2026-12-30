@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import assert from "node:assert/strict";
 import { showRemote } from "./corp-remote-report.mjs";
 import { test } from "node:test";
@@ -202,6 +204,53 @@ function fastAdvance(maxActions: number) {
   };
 }
 
+// Native inputs from the two replay-checked control passes at f7d920c020.
+// Feed the raw decision windows to today's explanation and report. This
+// isolates report coverage from later changes to either bot's strategy.
+function reportSample(
+  name: "ivory-defense" | "ivory-safekeeping" | "advance-score" | "advance-income"
+    | "support-hand" | "support-economy" | "ice-switch",
+  mode: "reference" | "maestro",
+  start: Omit<typeof dev, "seed"> & { seed: string },
+) {
+  const file = new URL(`./fixtures/corp-decision/${name}.json.gz`, import.meta.url);
+  const { standard, batch, base, detailed }: {
+    standard: boolean;
+    batch: CorpStrategyBatch;
+    base: ReturnType<typeof decisionControl>;
+    detailed: ReturnType<typeof decisionControl>;
+  } = JSON.parse(gunzipSync(readFileSync(file)).toString("utf8"));
+  assert.equal(standard, mode === "reference");
+  assert.equal(batch.study.source.seed, start.seed);
+  assert.equal(batch.study.source.simulationRngSeed, start.simulationRngSeed);
+  assert.equal(detailed.steps.length, start.maxActions);
+  compareDecisionControls(base, detailed);
+  const windows = explainCorpDecisions(batch);
+  assert.equal(windows.length, detailed.windows.length);
+  for (const [k, w] of windows.entries()) {
+    const command = detailed.windows[k]!.executed;
+    assert.equal(w.index, command.index);
+    assert.equal(w.version, command.version);
+    assert.equal(w.execution.action, command.action);
+    assert.equal(w.execution.command, command.type);
+  }
+  checkProcedures(standard, windows, detailed);
+  const markdown = renderCorpDecisions({
+    standard,
+    ...(!standard ? { maestro: maestroPlanCompetition } : {}),
+    start: batch.study.matchId,
+    version: "f7d920c020",
+    actions: detailed.steps.length,
+    windows,
+    audit: detailed,
+    termination: batch.study.termination,
+  });
+  assert.doesNotMatch(markdown, /undefined|NaN|#null/);
+  assert.match(markdown, /Angebot · .*Journal · .*Kasse .*Klicks/);
+  assert.match(markdown, /Danach · Aktion/);
+  return { markdown, windows, batch };
+}
+
 function ivoryBastion(maxActions: number) {
   const seed = "meister-observation-ivory-20261226-01";
   return {
@@ -238,7 +287,7 @@ function checkIceDraw(markdown: string) {
 }
 
 test("the private report distinguishes an unfunded defense, a rejected preparation and an actual installation", () => {
-  const { markdown } = sample("reference", ivoryBastion(172));
+  const { markdown } = reportSample("ivory-defense", "reference", ivoryBastion(172));
   checkIceDraw(markdown);
   assert.match(markdown, /P3 · Sonstige Dringlichkeit · Agendarisiko nach Angriffen auf HQ/);
   assert.match(markdown, /P2 · Drohende Niederlage · Entscheidender Zugriff auf eine Zentrale droht .*Verteidigung über Wirtschaft/);
@@ -328,7 +377,7 @@ test("the private report distinguishes an unfunded defense, a rejected preparati
 });
 
 test("the private report keeps early stops separate from the three safekeeping checks", () => {
-  const { markdown, windows } = sample("maestro", ivoryBastion(238));
+  const { markdown, windows } = reportSample("ivory-safekeeping", "maestro", ivoryBastion(238));
   const reserve = windows.find((w) => w.index === 5)!.investments[0]!;
   assert.equal(reserve.check.result, "campaign_consumes_rez_reserve");
   assert.equal(reserve.check.payback, undefined);
@@ -551,7 +600,7 @@ test("the private report counts a decision once across two agenda offers and a p
 });
 
 test("the report distinguishes the route that survived from an earlier refusal and an extra offer", () => {
-  const { markdown, windows } = sample("maestro", fastAdvance(62));
+  const { markdown, windows } = reportSample("advance-score", "maestro", fastAdvance(62));
   const review = (index: number) =>
     reviewDecision(windows.find(w => w.index === index)!, windows);
   const score = review(28);
@@ -669,7 +718,7 @@ test("the report distinguishes the route that survived from an earlier refusal a
 });
 
 test("standalone income distinguishes a comparison from a priority exclusion", () => {
-  const { markdown } = sample("reference", fastAdvance(62));
+  const { markdown } = reportSample("advance-income", "reference", fastAdvance(62));
   const section = markdown.split("### Aktion 59\n")[1]!.split("### Aktion")[0]!;
   assert.match(section, /Accounts Receivable .*Kasse 5 → 9 .*P4 ausgeführt/);
   assert.match(
@@ -815,7 +864,7 @@ for (const { provider, target, indices, start } of [
   },
 ] as const) {
   test(`${provider} support keeps its own install command and its beneficiary's scoring fort`, () => {
-    const { batch, windows, markdown } = sample("maestro", start);
+    const { batch, windows, markdown } = reportSample(`support-${provider}`, "maestro", start);
     assert(markdown.includes("Wertungsziel " + target));
     for (const index of indices) {
       const w = windows.find((x) => x.index === index)!;
@@ -968,7 +1017,7 @@ test("a paid jack-out binds the extra price only at resolution", () => {
 });
 
 test("H keeps original slots and the real switch even when a draw has no price", () => {
-  const { markdown } = sample("maestro", iceOpening(1, true));
+  const { markdown } = reportSample("ice-switch", "maestro", iceOpening(1, true));
   assert.match(
     markdown,
     /Vollständige Bewertung · Wechsel\. Vorauswahl #0 → Auswahl \*\*#2/,

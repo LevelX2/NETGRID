@@ -1,26 +1,9 @@
+import { addRunnerFixtureGripCard } from "./runner-fixture-setup";
 import type { GameState } from "@netgrid/shared";
 import { getLegalActions } from "../index";
 import { apply, onrV1Game, toRunnerTurn } from "./mechanic-smoke-fixtures";
 
-export function addAllAtOnceGripCard(
-  state: GameState,
-  definitionId: number,
-  id: string,
-) {
-  state.runner.grip.push(id);
-  state.cardInstances[id] = {
-    instanceId: id,
-    definitionId,
-    owner: "runner",
-    controller: "runner",
-    zone: { side: "runner", zone: "grip" },
-    faceup: false,
-    rezzed: false,
-    advancementCounters: 0,
-    strengthModifier: 0,
-  };
-  return id;
-}
+export const addAllAtOnceGripCard = addRunnerFixtureGripCard;
 
 export function allAtOnceFixture() {
   let state = toRunnerTurn(onrV1Game("all-at-once"));

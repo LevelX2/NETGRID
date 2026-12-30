@@ -40,56 +40,27 @@ reviews, selection, production and cleanup. Start there for the current round.
 review identified two questions for the bots. Will the Runner attack a
 specific remote? Will the Corp use a tag for damage if the Runner keeps
 it? [EN-01](../architecture/ai/projekt-enemy.md#drei-rekonstruktionen-für-en-01)
-would reconstruct three decisions from existing games. The availability
-of independent comparison cases and any improvement over current
-predictions remain open. Bot decisions are unchanged.
+is the next step. Start with the Corp and check whether existing records
+support all three reconstructions. Distinguish the first observable signal
+from the last decision with viable alternatives. The number of independent
+cases and the benefit over existing estimates remain open. No Enemy
+prediction is implemented.
 
 ### First Blood
 
-[Phase 1](../architecture/deck-library/projekt-first-blood.md) is complete
-through [FB-06](../architecture/deck-library/first-blood-fb-06.md).
-The analysis covers 139 standard decks, 65 Runner and 74 Corp. The editor
-uses the same card facts for account, guest and imported lists. It shows
-victory paths, competing approaches and constraints in German, English
-and French. [Match setup](../architecture/deck-library/first-blood-fb-05.md)
-shows four levels of deck strategy support for each leading route of a
-selected computer-controlled deck. A sole `immediateHit` profile observation
-leaves the overall Faked Hit route unverified, including Alpha / 14 Mantis;
-the prepared single-hit wins remain visible as evidence details. Publicity
-through runs or Connections remains unverified absent further bound evidence.
-The technical `aiPlayable` contract remains independent. The display does not
-change bot decisions or block a legally playable start. The
-[UI terminology contract](../architecture/localization/translatable-ui.md#computer-player-terminology)
-separates humans, computer players and bots; the
-[local Firefox/screenshot matrix](../architecture/ui/bot-terminologie-abnahme.md)
-describes the checks for translated labels, strategy details and reference images.
+[First Blood](../architecture/deck-library/first-blood/first-blood.md)
+is paused after Phase 1 and the first part of Phase 2. The same analysis
+serves 139 standard decks and custom lists. [Match setup](../architecture/deck-library/first-blood/deckauswahl.md)
+shows four levels of support per leading route for explicitly selected
+bot decks. This leaves technical playability and bot decisions unchanged.
 
-The first section of [Phase 2](../architecture/deck-library/projekt-first-blood-phase-2.md)
-is integrated locally. [FB-07](../architecture/deck-library/first-blood-fb-07.md)
-identified the missing Runner signal and the limits of Maestro's Vapor Ops
-comparison. In [FB-08 and the first FB-14 assessment](../architecture/deck-library/first-blood-fb-08-fb-14.md)
-the Runner took the immediate victory in all six winning cases across
-two difficulty levels. R07-U1 is now a regression case.
-
-[FB-09](../architecture/deck-library/first-blood-fb-09.md) identified
-the missing link between two Runner search tools. In the opt-in
-[FB-10 study](../architecture/deck-library/first-blood-fb-10.md),
-Development read the indirect path to the MRAM Chip and the competing
-uses of one search. The Runner still lacks a bound acquisition route.
-Live play is unchanged. The Corp already has the relevant deck facts for Vapor Ops.
-No additional FB-11 calculation is warranted for this case. Meister owns
-admission and forecasting. [FB-14](../architecture/deck-library/first-blood-fb-14-deckwissen.md)
-closed the scoped assessment with two new pairs of custom lists. The
-Runner distinguished a possible spare chip. Maestro received the correct
-stock but only one unvalued option. The impact of additional deck facts
-on play remains open. Phase 3 has not started.
-Turn funding and campaign planning belong to the Runner and Corp planners.
-FB-12 and FB-13 are outside First Blood. The funding trial and Maestro's
-Vapor Ops comparison remain deferred.
-
-The 39 reference lists in the analysis and the open cases in the
-[deck-purpose inventory](../architecture/deck-library/deck-purpose-classification.md)
-answer different questions.
+The Runner took six prepared immediate Faked Hit wins across two levels.
+The full route remains unverified. In the [separate study](../architecture/deck-library/first-blood/nachweise.md)
+the Runner recognized a possible spare chip but lacked an acquisition plan.
+Runner planning owns that decision and funding. The Corp already has the
+Vapor Ops deck facts. [Meister](../architecture/ai/projekt-meister.md#vapor-ops-als-referenzfall-für-die-vorschau)
+owns the pending comparison of payout and transfer. No additional benefit
+from deck information has been established. Phase 3 has not started.
 
 ### Meister
 
@@ -103,8 +74,14 @@ the same protection.
 [Position checks](../architecture/ai/projekt-meister.md#strategisches-stellungswissen)
 match paid and free breaks to the credits left for later runs. H can price
 an inactive installation separately from its rez and compare conditional
-campaign returns against a free credit. The next check concerns competing
-agenda routes. Existing series cannot establish a win-rate advantage for H.
+campaign returns against a free credit. The
+[decision 24 controls](../architecture/ai/projekt-meister.md#entscheidung-24-im-gesamtkatalog)
+isolate mandatory R&D protection from the prices of competing forts.
+H can [prioritize a funded win next turn](../architecture/ai/projekt-meister.md#verhältnismäßigkeit-des-fe-schutzes)
+when the only immediate threat requires a combination of cards in one
+R&D breach. Decision 24 still calls for protection. In a free tie H can
+prepare a defensive activation earned by scoring next turn. Existing
+series cannot establish a win-rate advantage for H.
 
 ### Proper Engine
 
@@ -146,9 +123,16 @@ matches all 1,637 original paths across 22 assignments. At `b19d0b6857`,
 216 had changed and 26 were new. Local acceptance of RGE-21 through RGE-23
 covered 24 cross-card cases, 42 RIP cases and five checks of fort counters
 and Corp quotes. All 71 passed. No new HIGH or MEDIUM issue was confirmed.
-[Three P2 assignments](../architecture/engine/proper-engine.md#p2-aufträge-aus-rge-18-und-rge-20)
-were queued for Dot on `e0a91791bb`. Review U09 (fixture helpers), U10
-(action searches) and U11 (Runner install previews) separately on return.
+The review was integrated in `d3c797d7d5`. Local acceptance of
+[U09 to U11](../architecture/engine/proper-engine.md#p2-aufträge-aus-rge-18-und-rge-20)
+covered 69 passing cases and two focused strict type checks. U09 shares
+fixture setup (`553d0315c5`). A separate test correction (`bf7e3862d1`)
+binds both Swiss Bank payouts. U10 (`d9b930e4b4`) reduced offer reads in
+the two-pump fixture from eight to three. U11 (`7e77ef9f90`) shares the
+Runner install preview board check. These changes are on the work branch.
+[U12 to U14](../architecture/engine/proper-engine.md#p2-aufträge-aus-rge-21-und-rge-23)
+were queued on `e0a91791bb` for installed cards, fort counters and Proteus
+replay checks.
 
 ### Better Tests
 
@@ -189,18 +173,22 @@ one existing Linux result for BT-024 and 42 existing random-play results.
 No random-play series was started for BT-149. Seed 206894 remains a separate
 engine issue. The 25 changed test files through 390601c4c3 were integrated in b19d0b6857. The other 93 scopes were accepted unchanged.
 The three remaining sections alongside BT-021 are now accepted.
-All 152 accepted BT packets are integrated in main.
-Together with 293 accepted older TQ packets, 445 test-quality orders are
-accepted and 55 remain open. The 13 old checked queue entries were reconciled
+All 156 accepted BT packets are integrated in main.
+Together with 293 accepted older TQ packets, 449 test-quality orders are
+accepted and 51 remain open. The 13 old checked queue entries were reconciled
 with 94b12f6cbe and archived without repeating valid tests.
-BT-091 (draw horizon and two timeouts), BT-137 (native Linux evidence)
-and BT-143/144 (seven unmet decision-report scenarios) remain blocked.
+The four remaining packets passed 76 variants. BT-091 distinguishes a legal
+command without a price from a recommended draw. BT-137 reuses seven Linux
+checks on 63d04ca667. BT-143/144 cover 17 report cases, seven with controlled
+native inputs. Four missing labels in the decision and economy reports
+were added after acceptance. The targeted type check including the series
+report now passes. The final four acceptances were integrated in 754f91e7de. All 69
+local cases passed again and the 21 Linux source files still match.
 Local [Meister D acceptance](../architecture/ai/projekt-meister.md#was-sich-seit-der-modulprüfung-geändert-hat)
 and a fresh comparison of 78 declarations on b880cb4b59 released BT-003,
-BT-093 and BT-095 through BT-105. These 13 ready packets and the four
-blocked packets leave open scopes in 11 files.
+BT-093 and BT-095 through BT-105. Only these 13 ready packets remain open across four files.
 The project register binds all source hashes, old acceptances and task links;
-six newer paths and new cases in older files remain outside this fixed scope.
+seven newer paths and new cases in older files remain outside this fixed scope.
 The original inventory records assignment evidence; runtime acceptance is
 limited to the scoped packets above. No CI speedup has been measured.
 F42 retains the MW-R22 asset-publication

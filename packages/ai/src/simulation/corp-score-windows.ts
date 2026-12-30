@@ -4,7 +4,10 @@ import {
   assessAccessAfterSaving,
   assessCorpAgendaWindowRisk,
   type AgendaRezLedger,
+  type AgendaRiskNotes,
 } from "../corp/defense/corp-agenda-window-risk";
+import { singleRdCombination } from "../corp/defense/rd-point-window";
+import { forecastScoreRez } from "../corp/defense/score-rez-outlook";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import { agendaTerms, restrictedRezSource } from "./corp-draw-runner-window";
 import {
@@ -21,6 +24,7 @@ export function forecastScoreWindows(
   jointRez: number,
   only?: string,
   observe?: (agenda: string, schedule: ScoreSchedule) => void,
+  reviewOffense = false,
 ): ScoreSchedule[] | null {
   if (!window?.complete) return null;
   const view = window.projectedView;
@@ -42,13 +46,11 @@ export function forecastScoreWindows(
     eventTail: [],
   };
   const ledger: AgendaRezLedger = new WeakMap();
-  const risk = assessCorpAgendaWindowRisk(
-    current,
-    0,
-    undefined,
-    undefined,
-    ledger,
-  );
+  const notes: AgendaRiskNotes | undefined = reviewOffense
+    ? new WeakMap()
+    : undefined;
+  if (notes) notes.access = new WeakMap();
+  const risk = assessCorpAgendaWindowRisk(current, 0, undefined, notes, ledger);
   if (risk.knowledge !== "known" || risk.jointRezCredits !== jointRez)
     return null;
   const free = view.own.credits - risk.jointRezCredits;
@@ -90,13 +92,57 @@ export function forecastScoreWindows(
           access: p.numerator / p.denominator,
         };
       }
-      const schedule = {
+      const schedule: ScoreSchedule = {
         ...plan,
         points: terms.points,
         jointRez,
         access: first.numerator / first.denominator,
         afterSaving,
       };
+      if (reviewOffense && plan.kind !== "none") {
+        const last = plan.turns.at(-1)!;
+        const hq = view.own.gripOrHq;
+        const reward =
+          view.own.agendaPoints + terms.points < view.agendaPointsToWin
+            ? forecastScoreRez(current, card, risk, ledger.get(risk)!)
+            : undefined;
+        const routes = notes?.access?.get(risk);
+        const rdCombination =
+          risk.terminalAccessPossible && routes?.singleRdDepth
+            ? singleRdCombination(current, routes.singleRdDepth)
+            : undefined;
+        schedule.opportunity = {
+          ...(rdCombination ? { rdCombination } : {}),
+          ...(routes
+            ? {
+                attacks: { maximum: routes.maximum, exposure: routes.exposure },
+              }
+            : {}),
+          sameInstalledAgenda:
+            view.servers.every((s) =>
+              visibleInstalledRoot(s).every(
+                (c) => c.type !== "agenda" || c.instanceId === card.instanceId,
+              ),
+            ) &&
+            input.playerView.servers.some(
+              (s) =>
+                s.id === site.id &&
+                visibleInstalledRoot(s).some(
+                  (c) => c.instanceId === card.instanceId,
+                ),
+            ),
+          runnerTurns: plan.turns.length,
+          spareClicks: last.budget - last.money - last.counters,
+          spareCredits: last.cash - terms.afterScore,
+          remainingPoints: Math.max(
+            0,
+            view.agendaPointsToWin - view.own.agendaPoints - terms.points,
+          ),
+          hqAgendas: hq.filter((c) => c.known && c.type === "agenda").length,
+          hqCards: hq.length,
+          ...(reward ? { reward } : {}),
+        };
+      }
       forecasts.push(schedule);
       observe?.(card.instanceId, schedule);
     }
