@@ -383,10 +383,21 @@ Siegquote noch die Zahl unabhängiger Trainingsbeispiele.
 
 Die [Auswertung menschlicher Partien](play-strength-patterns.md) beschreibt,
 wie eine KI Vorbereitungen treffen und trotzdem den Zeitpunkt für die
-Wertung verpassen kann. Der [Befund SP-968](../../entwicklungsstatus.md#specific-limits)
-liefert dafür eine Prüffrage. In einer Serie mit 40 Partien blieb die Corp
-19-mal ohne Wertung. Ob fehlende Pläne, eine ungünstige Bewertung, die
-Deckpaarung oder ein anderer Grund ausschlaggebend waren, ist offen.
+Wertung verpassen kann. Zwei Beobachtungen aus der Registry liefern
+Prüffragen für die Auswertung.
+
+- **SP-968.** In Paarung 1009 mit den [Playtestdecks](../card-rules/maintenance-window-pilot-contract.md#standarddecks-und-frühere-playtestdecks)
+  „Mobile Werkstatt“ und „Geplanter Verschleiß“ in Version 0.2.0 blieb
+  die Corp in 19 von 40 Partien ohne Wertung. Der Runner stahl später
+  zehn Agenden, die die KI für die Wertungsplanung zugelassen hatte.
+  Das gilt für diese Listen und die damalige KI-Fassung. Ob Pläne fehlten,
+  die KI Alternativen ungünstig bewertete oder die Paarung ausschlaggebend
+  war, bleibt offen.
+- **Express Shutdown.** Bei den Paarungen 387, 395 und 396 ist zu prüfen,
+  ob die Corp geschützt werten konnte, ob sie bei sichtbarer
+  HQ-Umleitung die Archive ausreichend schützte und ob der Runner sich
+  rechtzeitig vorbereitete. Eine mögliche verdeckte Abwehr gegen Tags
+  allein erklärt den Ausgang nicht.
 
 Die [Zugplanung](turn-campaign-planner.md#14-nicht-ziele) enthält bisher
 kein lernendes Stellungsmodell. Dieser Plan beschreibt ein Experiment.

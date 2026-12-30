@@ -2,7 +2,7 @@
 
 - Status: `accepted_current`
 - Ursprüngliche Entscheidung: 2026-05-18
-- Fortgeschriebener Stand: 2026-12-29
+- Fortgeschriebener Stand: 2026-12-30
 - Primärer Agent: `architecture-review-agent`
 
 Diese Richtlinie legt fest, wo Wissen über NETGRID und seine Projekte
@@ -13,8 +13,12 @@ regelt, wie es aktuell bleibt und wann Unterlagen entfallen dürfen.
 
 - Die [Dokumentationsübersicht](../README.md) erschließt die Fachbereiche
   und verweist auf den [Entwicklungsstatus](../entwicklungsstatus.md).
-- Der Projektstatus nennt den aktuellen Stand, offene Entscheidungen und
-  den nächsten sinnvollen Einstieg. Er verweist auf die führende Projektseite.
+- Der Entwicklungsstatus beschreibt je Projekt in höchstens drei Sätzen
+  das Ziel, den Stand und den nächsten Schritt und verlinkt die führende
+  Projektseite. Er ändert sich nur, wenn ein Projekt beginnt, pausiert
+  oder endet oder wenn sich sein nächster Schritt grundlegend ändert.
+  Einzelne Pakete, Abnahmen und Integrationen stehen ausschließlich auf
+  der Projektseite.
 - Die jeweilige Bereichsübersicht verlinkt die dort geführten Projekte und
   gemeinsamen Verträge. Sie bleibt auch nach dem Projektabschluss der
   Einstieg in das Fachgebiet.
