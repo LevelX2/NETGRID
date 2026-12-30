@@ -33,9 +33,10 @@ ist mit `eeeca861e7` integriert. Die [beiden HIGH-Gruppen aus RGE-16](#auswertun
 sind mit `6f65f6102b` integriert. Die [Vorschauen aus RGE-17](#auswertung-rge-17)
 sind mit `47f00288af` integriert. Die [Kartenliste](#karten-und-funktionen-aus-rge-u02)
 ordnet die vier eingesparten Kopien ihren Aufrufern zu.
-Die lokale Auswertung bis RGE-20 umfasst **1.356 von 1.637** ursprünglichen
-Pfaden. Lieferung, lokale Korrektur und abschließende Abnahme werden
-getrennt geführt.
+Die [lokale Auswertung der P3-Serie](#auswertung-rge-23) umfasst alle
+**1.637 ursprünglichen Pfade**. Die 36 bestätigten HIGH-Gruppen sind
+behoben. Die Einzelabnahmen im Space und der [Abgleich späterer Änderungen](#abdeckung-und-änderungen-seit-der-beauftragung)
+bleiben vom historischen Prüfumfang getrennt.
 
 - [RGE-01](https://chatgpt.com/space/page_4614352b73c08191acb5fb6269c6b395)
   ist **geliefert**. Der lokale Abgleich der sieben Etappen mit dem
@@ -83,15 +84,17 @@ getrennt geführt.
   ist geliefert und [lokal ausgewertet](#auswertung-rge-20). Der
   [Optimierungsplan für Testhilfen](#optimierungsplan-für-testhilfen)
   enthält drei Gruppen für gemeinsame Funktionen und eine wiederholte Suche.
-- [RGE-21](https://chatgpt.com/space/page_96f3823d917081918643742d383014b0) bis
-  [RGE-22](https://chatgpt.com/space/page_6745b8f4d2388191b20a92ee0538c48e) sowie der
-  [Gesamtabgleich RGE-23](https://chatgpt.com/space/page_d50ee2d5a9188191a214b6bb874e7bdc)
-  sind geliefert. Dot meldet Einzelbelege für alle 1.637 historischen
-  Pfade. Die lokale Auswertung dieser weiteren Rückgaben steht noch aus.
-- Die sechs [P2-Aufträge nach dem Piloten](#p2-aufträge-nach-dem-piloten)
-  betreffen die Vorschau aus RGE-13, eine wiederholte Suche und die vier
-  umgesetzten Vorschläge zur Wiederverwendung. Als Nächstes die 168 Pfade
-  aus RGE-21 zu kartenübergreifenden Regressionen und Sets abgleichen.
+  Die Auswertung ist mit `162fe16f5d` auf lokalem `main` integriert.
+- [RGE-21](https://chatgpt.com/space/page_96f3823d917081918643742d383014b0),
+  [RGE-22](https://chatgpt.com/space/page_6745b8f4d2388191b20a92ee0538c48e)
+  und [RGE-23](https://chatgpt.com/space/page_d50ee2d5a9188191a214b6bb874e7bdc)
+  schließen die statische Prüfung ab. [Kartenübergreifende Regressionen](#auswertung-rge-21),
+  [RIP](#auswertung-rge-22) und [Gesamtabgleich](#auswertung-rge-23)
+  ergaben keinen weiteren bestätigten HIGH- oder MEDIUM-Befund.
+- Nach den [sechs umgesetzten P2-Aufträgen](#p2-aufträge-nach-dem-piloten)
+  folgen [drei eigenständige Aufträge](#p2-aufträge-aus-rge-18-und-rge-20).
+  Als Nächstes Rückgaben gegen den jeweiligen Ausgangsstand und die
+  betroffenen aktuellen Aufrufer prüfen.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -442,6 +445,146 @@ Angebot, Kosten, Spielersichten, Zufallsfolge und StateHash übereinstimmen.
 Geänderte Finanzierung, ein anderes Timing oder ein Zweig gleicher Version
 müssen getrennt bleiben. Die Neuprüfung externer Aktionen in `applyAction`
 bleibt in jedem Fall erhalten.
+
+### P2-Aufträge aus RGE-18 und RGE-20
+
+Am 30.12.2026 auf [GitHub-Stand e0a91791bb](https://github.com/LevelX2/NETGRID/commit/e0a91791bb0d75aa811fe02d6277f92474810523)
+als **BEREIT · P2** im Netgrid-Space eingereiht. Jeder Auftrag liefert
+einen eigenen Patch und gezielte Gegenproben. Kein Paket setzt ein anderes
+voraus. Der aktuelle Bearbeitungsstand steht auf der jeweiligen Seite.
+
+| Auftrag | Eingriff | Entscheidende Grenze |
+| --- | --- | --- |
+| [RGE-U09](https://chatgpt.com/space/page_c3d203d9bb6081919f66a231107a3acb) | [Neun Testhilfen](#optimierungsplan-für-testhilfen) in drei Gruppen bündeln. | Vorhandene Instanz installieren, zweite Kopie vorbereiten und Handkarte erzeugen sind verschiedene Vorgänge. |
+| [RGE-U10](https://chatgpt.com/space/page_083988b1edb8819183de1a14d007a74f) | Bei `breakCurrentSubroutine` die Angebote pro Durchlauf einmal lesen und die Abfragen vorher und nachher zählen. | Nach Verstärkung neu lesen. Die Validierung in `applyAction` bleibt bestehen. |
+| [RGE-U11](https://chatgpt.com/space/page_9b2c53581ad08191851bf1b5b12f5582) | [Looking Glass und Hot Plug Bay](#optimierungsplan-für-runner-vorschauen) vergleichen Forts, ICE und bekannte Karten gemeinsam. | Neue Information, Zufall und offene Wahl begrenzen beide Vorschauen. R&D und Run-Geometrie bleiben beim jeweiligen Aufrufer. |
+
+## Auswertung RGE-23
+
+Die lokale Abnahme der drei statischen Rückgaben RGE-21 bis RGE-23
+bestätigt den [historischen Umfang](#abdeckung-und-änderungen-seit-der-beauftragung).
+Alle 22 Verweise, Paketgrößen und Testdateizahlen stimmen mit den
+Auftragslisten und dem Git-Bestand überein. Für 1.583 Einträge ließ sich
+der historische Git-Hash direkt in der jeweiligen Belegzeile abgleichen.
+Für die ersten 54 aus RGE-01 führen die Dateiverweise und Fundstellen.
+Die dortige Belegform erlaubt keine gleichartige Hashprüfung.
+Die früheren Einzelabnahmen im Space bleiben separat.
+
+Die acht Gruppen erklären, wo eine Regeländerung ansetzen muss.
+Die 36 HIGH-Befunde sind bereits auf lokalem `main` behoben.
+
+| Regelbereich | HIGH | Entscheidend bei der nächsten Änderung |
+| --- | ---: | --- |
+| Installation | 3 | Instanz, Ziel und Host auch nach einer Zwischenwahl erhalten. |
+| Zusatzaktionen und Zugstart | 4 | Jede Kopie getrennt binden, verbrauchen und auslaufen lassen. |
+| Unterbrechung und Abrechnung | 10 | Am offenen Schritt fortsetzen und nur tatsächlich eingetretene Folgen abrechnen. |
+| Position und Zeitpunkt | 3 | Fort, ICE und aktuellen Zeitpunkt beim Ausführen erneut bestimmen. |
+| Effektparameter | 2 | Die von der Regel vorgegebenen Werte vollständig weiterreichen. |
+| Wahlmöglichkeiten | 2 | Jede bezahlbare Alternative anbieten und nur die gewählte ausführen. |
+| Schutz und Zulässigkeit | 5 | Verhinderung, Verbote und die Sicht jedes Empfängers erhalten. |
+| Zweckgebundene Kosten | 7 | Verfügbare Mittel für den konkreten Zweck bestimmen und einmal belasten. |
+
+### Entscheidungen zum Optimierungsplan
+
+- **O0 bis O4 sind berücksichtigt.** RGE-U01 und U02 vereinheitlichen
+  Auswahlwerte und installierte Karten, U06 die Kartenzähler, U07
+  Agendapunkte und Trace-Kosten, U08 abgeschlossene Schadenssummen.
+  Die [lokalen Integrationsnachweise](#auftrag-und-stand) ersetzen die
+  älteren Annahmen der Rückgabe zum Übernahmestand.
+- **O5 zuerst in zwei kleinen Schritten prüfen.** Die
+  [beiden Abfragen installierter Karten](../../../packages/engine/src/game/engine-runtime-internal/lookup-runtime-services.ts#L140)
+  haben auch heute denselben Körper. Die [zweite Funktion](../../../packages/engine/src/game/engine-runtime-internal/lookup-runtime-services.ts#L250)
+  akzeptiert trotz seines Namens beide Seiten. Nur die physische Suche
+  teilen. Einzigartigkeit und Aktivität bleiben eigene Entscheidungen.
+  Danach die Fortzähler prüfen. [Zone](../../../packages/engine/src/game/engine-runtime-internal/zone-runtime-services.ts#L20)
+  und [Sicht](../../../packages/engine/src/game/view/card-view.ts#L1869)
+  verwenden für Pox und I Spy jeweils dieselbe Formel. Für I Spy gibt
+  es eine [dritte Implementierung](../../../packages/engine/src/game/run/successful-run-followups.ts#L565).
+  Pro Zählertyp einen Leser verwenden. Steuer, Aufdecken und Entfernen
+  bleiben getrennt. Drei gezielte Fälle zu Fortbindung, Installationssteuer
+  und Entfernen bestanden.
+- **O6 zuerst messen.** Zwei [Lesestellen in der Korp-Vorschau](#wiederholte-ausführung-prüfen)
+  sind bestätigt. Ob daraus zwei Berechnungen entstehen, ist offen.
+  Zwei Gegenproben für eine aktivierte Trace-Folge und eine verdeckte
+  Antwort bestanden. Die Messung betrifft die Laufzeit der Engine.
+  RGE-U10 zählt separat nur die Abfragen in der Testhilfe.
+- **Regelfragen getrennt weiterführen.** Bei Auszahlungen mit offener
+  Verteilung zuerst die [tatsächliche Gutschrift](#gemeinsame-regelentscheidungen)
+  prüfen. Bei RGE-09 S4A-A und RGE-15 bleiben die Auslegung von
+  Credit-Verlust und Rückgabe sowie der Vorrang des Spielendes zu klären.
+  Die statische Rückgabe allein begründet dort keine Verhaltensänderung.
+
+## Auswertung RGE-21
+
+Alle 168 Pfade und Git-Objektkennungen stimmen mit `cc7ddd1179` überein.
+167 Dateien registrieren Tests. Die [Aufbauhilfe](../../../packages/engine/src/index-tests/maintenance-window/from-prototype-to-production.test-support.ts)
+für From Prototype to Production setzt die Ausgangslage künstlich.
+Die Wertung selbst, veraltete Eingaben und das gespeicherte Ergebnis
+lassen sich über echte Aktionen prüfen. 18 Originaldateien haben sich
+bis `b19d0b6857` geändert.
+
+Die zwei Registrierungsdateien für [Tenebrum Jukebox](../../../tests/chrysalid-matrix/tenebrum-jukebox/native-engine-regressions.ts)
+und [Surge Suppressor](../../../tests/chrysalid-matrix/surge-suppressor/native-engine-regressions.ts)
+verweisen auf externe Tests. Beide Ziele wurden separat abgeglichen.
+Sie prüfen inzwischen die Zahlung von genau fünf Credits bzw. die
+Identität der behaltenen Hardware. Sie zählen nicht als weitere
+Originalpfade.
+
+**24 gezielte Fälle bestanden.** Auf `162fe16f5d` liefen 21 Fälle zu
+den drei genannten Karten, Valu-Pak und Club bei vollem Speicher,
+Edgerunner, Swiss Bank, Rez-Reserven, Brecherwahl und verdeckten Zielen.
+Auf `b19d0b6857` kamen drei Fälle hinzu. Die [Angebotsprüfung](../../../packages/engine/src/index-tests/mechanics/offered-actions-stay-executable.test.ts)
+bindet die Installation aus dem Heap und die mehrmodige Archivaktion
+an fachliche Merkmale. [TRAP](../../../packages/engine/src/index-tests/mechanics/trap-damage-return.test.ts)
+wählt die tatsächliche Fall-Guy-Instanz statt ihres Anzeigetexts.
+
+## Auswertung RGE-22
+
+Alle 113 Testpfade und Git-Objektkennungen stimmen mit `cc7ddd1179`
+überein. Acht Dateien haben sich geändert. **42 Fälle in sechs Dateien**
+bestanden auf `162fe16f5d`. Diese Quellen blieben auf `b19d0b6857`
+unverändert.
+
+- [RIP-Marker](../../../packages/engine/src/index-tests/mechanics/rip-access-markers.test.ts)
+  hängen von der jeweiligen Installation, dem tatsächlichen Zugriff
+  und dem Rez-Zustand ab. Ein gemeinsamer Zähler entscheidet nicht,
+  welche Instanzen den Effekt erhalten.
+- [House of Wax](../../../packages/engine/src/mechanics/rip-house-of-wax.native.test.ts)
+  kopiert Stärke. [House of Mirrors](../../../packages/engine/src/mechanics/rip-house-of-mirrors.native.test.ts)
+  übernimmt ein Begegnungsprofil. Die Zahlung anhand von Rez-Kosten
+  ist keine Rez-Zahlung. Die Kopierregeln bleiben getrennt.
+- [Bootstrap](../../../packages/engine/src/mechanics/rip-bootstrap.native.test.ts),
+  [WNS License](../../../packages/engine/src/mechanics/rip-wns-license.native.test.ts)
+  und [Lingering Brain Death](../../../packages/engine/src/mechanics/rip-lingering-brain-death.native.test.ts)
+  prüfen Schutz, zulässige Finanzierung und die Fortsetzung nach einer
+  Wahl. Die vorhandenen Korrekturen zählen nur einmal.
+
+### Weitere gemeinsame Testhilfen
+
+Der TypeScript-Abgleich auf `b19d0b6857` über alle 281 Pfade ergab
+**24 Gruppen mit 63 Funktionsdeklarationen**, davon 20 Gruppen in
+RGE-21 und vier in RGE-22. Die Suche vergleicht Funktionskörper ab 120
+Zeichen nach Zusammenziehen von Leerraum über mindestens zwei Dateien.
+Sie ignoriert Signaturen, Standardwerte und äußere Bindungen. Die Treffer
+sind Kandidaten für die nächste Runde nach RGE-U09.
+
+1. In [Runner-Karten](../../../packages/engine/src/index-tests/originalset/runner-events-hardware-programs-resources.test.ts#L193)
+   und [Trace und Ressourcen](../../../packages/engine/src/index-tests/mechanics/trace-tags-resources.test.ts#L190)
+   wiederholen sich `isBrokerCapabilityAction` und
+   `expectCanonicalBrokerCapability`. Je eine gemeinsame Auswahl und
+   Prüfung für Einzahlen und Abheben verwenden. Eine zweite Broker-Kopie
+   darf nicht denselben Nachweis erfüllen.
+2. [Korp-Aufbau](../../../packages/engine/src/index-tests/proteus/corp-asset-upgrade-utility.test.ts#L118)
+   und [Regeltests](../../../packages/engine/src/index-tests/proteus/rule-contract-baseline-utilities.test.ts#L134)
+   verwenden denselben Körper für `addCorpIce`. Der erste setzt
+   `rezzed = true`, der zweite `false`. Bei gemeinsamer Funktion den
+   Zustand ausdrücklich übergeben und die ICE-Reihenfolge prüfen.
+3. 12 Gruppen mit 37 Deklarationen betreffen Replay. Zuerst die sieben
+   identischen [Proteus-Prüfungen](../../../packages/engine/src/index-tests/proteus/agenda-suite.test.ts#L254)
+   für `expectReplayStable` vergleichen. Ereignisse nach Loglänge
+   abzuschneiden setzt einen gemeinsamen Anfang voraus. Eine Auswahl
+   nach Zustandsversion und zusätzliche Prüfungen von `validateGameState`,
+   Replay-Erfolg oder Endhash haben jeweils eigene Aussagekraft.
 
 ## Auswertung RGE-20
 
@@ -1199,9 +1342,13 @@ nachgewiesen.
 Die Dateilisten aus RGE-01 bis RGE-22 enthalten alle **1.637 Pfade** des
 [Ausgangsstands cc7ddd1179](https://github.com/LevelX2/NETGRID/commit/cc7ddd1179dfc29a16dd80fe636469c03d26a5cb)
 genau einmal. Die ursprüngliche Bestandsaufnahme bezieht sich auf diese
-Version. Der Abgleich mit `9185750bc1` ergibt 1.424 unveränderte und 213
-geänderte Dateien in allen 22 Fachpaketen. Von den 62 ursprünglichen
-Pfaden in RGE-20 haben sich zwei geändert. Für den nächsten Abgleich
+Version. Der Abgleich mit `b19d0b6857` ergibt 1.421 unveränderte und 216
+geänderte Dateien, keine Abgänge und 26 neue Pfade. Das sind 1.663 Pfade
+einschließlich der Konfiguration, davon 604 Testdateien. Gegenüber
+`162fe16f5d` änderten sich ausschließlich drei Engine-Tests. Zwei gehören
+zu RGE-21. In RGE-06 prüft [moveCard](../../../packages/engine/src/game/state/move-card.test.ts)
+die exakte Zielzone und das Entfernen der Zähler und reservierten Credits
+jetzt ausdrücklich. Für den nächsten Abgleich
 `git diff --name-status cc7ddd1179 HEAD -- packages/engine/src packages/engine/vitest.config.ts`
 verwenden und die Änderungen gegen die Dateiliste jedes Auftrags prüfen.
 
@@ -1235,11 +1382,9 @@ nicht enthalten. Für die lokale Nachprüfung gilt folgende Zuordnung.
 | RGE-01 | [Installation und Fort-Rez](../../../packages/engine/src/game/turn/hosted-install-and-fort.native.test.ts) | Die ausführbaren Zielvarianten auf freien und vollen Hosts sowie den Zeitpunkt der Run-Erklärung mit dem letzten ICE vergleichen. |
 | RGE-20 | [Spielaufbau für Daemon und Pavit](../../../packages/engine/src/test-fixtures/hosted-install-and-fort.ts) | Zwei verdeckte Positionen, keinen installierten Schutz und verschiedene HQ-Ersatzkarten mit regulären Aktionen prüfen. |
 
-Beim Eingang eines Fachpakets die belegten Pfade mit seiner Liste
-vergleichen. Bei einer geänderten Datei zuerst prüfen, ob der betreffende
-Regelpfad noch existiert und die Gegenprobe auf dem aktuellen Stand
-dieselbe Wirkung hat. Bis zum Abschluss neu hinzugekommene Dateien separat
-erfassen. Regelverstöße, unspielbare Folgen, Sichtfehler und abweichende
+Für jede spätere Änderung prüfen, ob der betreffende Regelpfad noch
+existiert und die Gegenprobe auf dem aktuellen Stand dieselbe Wirkung
+hat. Neu hinzugekommene Dateien weiter separat erfassen. Regelverstöße, unspielbare Folgen, Sichtfehler und abweichende
 Replays haben Vorrang vor Vereinheitlichung und Laufzeitoptimierung.
 
 ## Auswertung von RGE-U01
