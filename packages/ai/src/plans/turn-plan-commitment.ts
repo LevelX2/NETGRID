@@ -108,6 +108,8 @@ export type TurnPlanCommitment = {
   commitmentId: string;
   sourcePlanId: string;
   sourceLineHash: string;
+  // Private tie preference only. No command, lease or phase authority.
+  corpForecastTie?: { position: string; step: string; head: string };
   /** Required by v2; optional in the structural type so v1 checkpoint evidence can be rejected at runtime. */
   sequenceRootPlanInstanceId?: string;
   predecessorCommitmentId?: string;

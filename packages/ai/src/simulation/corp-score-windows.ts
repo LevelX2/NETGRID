@@ -101,6 +101,19 @@ export function forecastScoreWindows(
         access: first.numerator / first.denominator,
         afterSaving,
       };
+      if (
+        input.profileId === "corp-maestro-v0.1-hard" &&
+        plan.kind !== "none" &&
+        !first.numerator &&
+        (plan.kind === "next" || afterSaving?.access === 0)
+      ) {
+        schedule.progress = {
+          counters: card.advancementCounters ?? 0,
+          remainingInHq: view.own.gripOrHq.filter(
+            (c) => c.known && c.type === "agenda",
+          ).length,
+        };
+      }
       if (reviewOffense && plan.kind !== "none") {
         const last = plan.turns.at(-1)!;
         const hq = view.own.gripOrHq;

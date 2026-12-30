@@ -928,6 +928,8 @@ function createCurrentCommitment(
     runtimeInstanceId: params.runtimeInstanceId,
     nodeExpectations: expectations,
   });
+  if ("forecastTie" in params.planner && params.planner.forecastTie)
+    commitment.corpForecastTie = params.planner.forecastTie;
   const rematerialized = rematerializeCommittedTurnStep({
     commitment,
     rulesContext: params.rulesContext,

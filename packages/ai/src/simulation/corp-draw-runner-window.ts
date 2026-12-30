@@ -147,7 +147,7 @@ export function remainingAgendaInHq(
   const { current, info, hq, turns, draws } = held;
   return {
     hq,
-    ...(inspectHq ? { holdTerms: { ...info, turns, draws } } : {}),
+    ...(inspectHq ? { holdTerms: { ...info, turns, draws, current } } : {}),
     linear: priceDrawPosition(
       current,
       "hq",

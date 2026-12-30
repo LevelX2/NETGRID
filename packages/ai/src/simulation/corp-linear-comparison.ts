@@ -118,8 +118,9 @@ export function marginalCredit(cash: number, target: number) {
 
 export const terminalThreatCost = 238;
 
+const ordinaryPointRisk = 13;
 export function linearExposurePrice(pointsNeededByRunner: number) {
-  return pointsNeededByRunner <= 2 ? 22 : 13;
+  return pointsNeededByRunner <= 2 ? 22 : ordinaryPointRisk;
 }
 
 export function linearPositionValue(
@@ -198,6 +199,7 @@ export function priceDevelopment(
 type ScheduleLookup = (key: object, rez: number) => ScoreSchedule[] | null;
 
 type EndPrice = ReturnType<typeof linearPositionValue> & {
+  demand?: { target: number; free: number; shortfall: number; price: number };
   schedule?: ScoreSchedule;
   development?: ReturnType<typeof priceDevelopment>["development"];
 };
@@ -224,6 +226,24 @@ export function priceScheduledScore(
         potential: 0,
       }
     : ordinary(plan.kind, plan.points);
+  // Pay for one defended project only. With another agenda waiting for
+  // capacity, compare conversion at the ordinary point-risk rate less
+  // outstanding click costs. Do not stack this with the progress price.
+  if (plan.progress && !terminal && accessBound(plan) === 0) {
+    const click = linearResources(0, 1, 0).clicks;
+    const committed = click * (1 + plan.progress.counters);
+    const conversion = plan.progress.remainingInHq
+      ? ordinaryPointRisk * plan.points - click * plan.effort
+      : 0;
+    const ordinaryValue = ordinary(plan.kind, plan.points);
+    const protectedValue =
+      ordinaryValue.timing +
+      Math.max(ordinaryValue.potential + committed, conversion);
+    bonus.potential += Math.max(
+      0,
+      protectedValue - bonus.timing - bonus.potential,
+    );
+  }
   const kind = win
     ? plan.kind === "next"
       ? ("win_next" as const)
@@ -343,13 +363,15 @@ export function priceHeldAgenda(
   },
   discount: number,
   budget: "reserved" | "future_clicks",
+  siteQuote?: () =>
+    | { status: "unproved" }
+    | { status: "protected"; extra: number },
 ) {
-  const { cards, accesses, reach, points, advance, draws, turns, balance } =
-    facts;
+  const { cards, accesses, reach, points, advance, draws, turns } = facts;
   if (
     !Number.isSafeInteger(cards) ||
     cards < 1 ||
-    !Number.isSafeInteger(balance) ||
+    !Number.isSafeInteger(facts.balance) ||
     turns.length !== 2 ||
     points <= 0 ||
     typeof facts.delay !== "boolean" ||
@@ -363,8 +385,7 @@ export function priceHeldAgenda(
   const access = reach * (sampled / cards);
   const install = 1;
   const gainDebt = facts.gainDebt ?? 0;
-  const funding = fundingClicks(Math.max(0, -balance), gainDebt);
-  const required = advance + install + funding;
+
   function horizon(shortfall: number) {
     if ((budget === "reserved" && shortfall > 0) || !draws) return "none";
     const effort = advance + install + shortfall;
@@ -372,6 +393,12 @@ export function priceHeldAgenda(
     if (facts.delay && turns[0]! < install) return "none";
     return draws >= 2 && effort <= turns[0]! + turns[1]! ? "second" : "none";
   }
+  const nominal = horizon(fundingClicks(Math.max(0, -facts.balance), gainDebt));
+  const site = nominal === "second" ? siteQuote?.() : undefined;
+  const balance =
+    facts.balance - (site?.status === "protected" ? site.extra : 0);
+  const funding = fundingClicks(Math.max(0, -balance), gainDebt);
+  const required = advance + install + funding;
   const window = horizon(funding);
   // A diagnostic at a fixed defense bill. The extra credit is not awarded.
   const oneMoreCreditWindow = horizon(
@@ -388,6 +415,7 @@ export function priceHeldAgenda(
     ...(gainDebt ? { gainDebt } : {}),
     funding,
     required,
+    ...(site ? { site } : {}),
     scoreBlockedOnInstallTurn: facts.delay,
     nextClicks: turns[0]!,
     secondClicks: turns[1]!,
@@ -397,7 +425,7 @@ export function priceHeldAgenda(
     balance,
     budget,
   } as const;
-  if (window === "none")
+  if (window === "none" || site?.status === "unproved")
     return {
       timing: 0,
       potential: 0,
@@ -463,6 +491,7 @@ export function compareLinearEndings(
   discount?: number,
   holds?: ReadonlyMap<object, Held>,
   lookup?: ScheduleLookup,
+  demand?: (key: object) => number | undefined,
 ) {
   if (
     !Number.isSafeInteger(target) ||
@@ -524,20 +553,44 @@ export function compareLinearEndings(
     if (!measured(b) || !b.horizon.draws) return open("missing_horizon");
     ends.push(b);
   }
+  function price(b: Measured) {
+    const value = withHold(
+      endValue(b, target, extra, discount, lookup),
+      holds?.get(b),
+    );
+    if (value && demand && !value.hold?.counted) {
+      // A paid defense can push an installed project out of reach.
+      // Charge only the part that additional credits can actually fix.
+      // With multiple installed projects the cheapest is not established.
+      const plan = value.schedule;
+      const need = !b.agendas
+        ? demand(b)
+        : b.agendas === 1 &&
+            plan?.kind === "none" &&
+            !plan.gainDebt &&
+            plan.funding > 0 &&
+            plan.shortfall > 0 &&
+            plan.shortfall <= plan.funding &&
+            plan.reason === "outside_horizon"
+          ? b.free + plan.shortfall
+          : undefined;
+      if (need !== undefined && need > 2) {
+        // Below two the base buffer already prices liquidity. With no
+        // certified route, price at most one future income click.
+        const shortfall = Math.max(0, need - Math.max(2, b.free));
+        const price = linearResources(0, Math.min(1, shortfall), 0).clicks;
+        value.components.liquidity -= price;
+        value.demand = { target: need, free: b.free, shortfall, price };
+      }
+    }
+    return value;
+  }
   const origin =
-    measured(before) && before.horizon.draws > 0
-      ? withHold(
-          endValue(before, target, extra, discount, lookup),
-          holds?.get(before),
-        )
-      : undefined;
+    measured(before) && before.horizon.draws > 0 ? price(before) : undefined;
   if (origin === null) return open("unknown_protection");
   const rows = [];
   for (const [index, end] of ends.entries()) {
-    const value = withHold(
-      endValue(end, target, extra, discount, lookup),
-      holds?.get(end),
-    );
+    const value = price(end);
     if (!value) return open("unknown_protection");
     const { components } = value;
     if (origin)

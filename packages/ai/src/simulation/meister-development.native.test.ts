@@ -26,17 +26,31 @@ it.each([
     const ordinary = diagnose(developmentPosition(params), "Maestro");
     const free = ordinary.summary.probe.search!.strategicChoice!;
     const priced = validateCompetitionPriceReceipt(free).rows!;
-    const kept = priced.find((r) => r.index === free.selected)!;
+    const kept = priced.find((r) =>
+      free.options[r.index]!.outlook!.steps.every(
+        (s) => s.type === "gain_credit",
+      ),
+    )!;
     const project = priced.find(
       (r) => free.bindings[r.index]!.additionalScore,
     )!;
     expect(kept.hold?.cards).toBe(3);
     expect(kept.attack.exposure).toBeLessThan(project.attack.exposure);
-    expect(kept.total).toBeGreaterThan(project.total);
+    expect(kept.hold).toMatchObject({
+      counted: false,
+      site: { status: "unproved" },
+    });
+    if (card === 405) {
+      expect(project.total).toBeGreaterThan(kept.total);
+      expect(free.selected).toBe(project.index);
+    } else {
+      expect(kept.total).toBeGreaterThan(project.total);
+      expect(free.selected).toBe(kept.index);
+    }
     expect(project.contested).toMatchObject({ funded: true, next: true });
-    expect(
-      free.options[free.selected]!.outlook!.steps.map((s) => s.type),
-    ).toEqual(["gain_credit", "gain_credit", "gain_credit"]);
+    expect(free.options[kept.index]!.outlook!.steps.map((s) => s.type)).toEqual(
+      ["gain_credit", "gain_credit", "gain_credit"],
+    );
     const opening = developmentPosition({ ...params, hqMulti: true });
     const agenda = opening.corp.hq.find(
       (id) => opening.cardInstances[id]!.definitionId === card,
@@ -246,7 +260,8 @@ it.each([
     ).toBe(true);
     const paid = rows!.find((r) => r.index === operation)!;
     const full = rows!.find((r) => r.index === credit)!;
-    expect(paid.total).toBeGreaterThan(agenda.total);
+    expect(agenda.total > paid.total).toBe(card === 405);
+    expect(full.total).toBeGreaterThan(agenda.total);
     expect(full.total).toBeGreaterThan(paid.total);
     expect(paid.attack.exposure).toBeLessThan(agenda.attack.exposure);
     expect(full.attack.exposure).toBeLessThan(paid.attack.exposure);
@@ -340,7 +355,7 @@ it.each([[424], [424, 493]].map((cards) => ({ cards })))(
     });
     const { rows } = validateCompetitionPriceReceipt(receipt);
     if (cards.length === 1) {
-      expect(receipt.competition!.reason).toBe("conditional_reference");
+      expect(receipt.competition!.reason).toBe("change");
       expect(rows).toHaveLength(2);
       expect(rows!.some((r) => r.index === receipt.reference)).toBe(false);
       expect(rows!.find((r) => r.index === slot)).toMatchObject({
@@ -350,9 +365,20 @@ it.each([[424], [424, 493]].map((cards) => ({ cards })))(
       expect(rows!.find((r) => r.index === slot)!.total).toBeGreaterThan(
         rows!.find((r) => r.index !== slot)!.total,
       );
-      expect(receipt.selected).toBe(receipt.reference);
-      expect(summary.legal.find((a) => a.id === summary.choice)?.type).toBe(
-        "draw_card",
+      expect(receipt.selected).toBe(slot);
+      expect(summary.legal.find((a) => a.id === summary.choice)).toMatchObject({
+        type: "install_card",
+        target: "r1",
+        definition: 424,
+      });
+      const draw =
+        receipt.competition && "drawReview" in receipt.competition
+          ? receipt.competition.drawReview?.draws.find(
+              (d) => d.index === receipt.reference,
+            )?.best
+          : undefined;
+      expect(draw!.estimate.value).toBeLessThan(
+        rows!.find((r) => r.index === slot)!.total,
       );
     } else {
       expect(receipt.competition).toMatchObject({
@@ -416,7 +442,7 @@ it.each([582, 502])(
         theftWins: false,
       });
     }
-    const full = rows!.find((r) => r.hold?.cards === 5 && r.hold.counted)!;
+    const full = rows!.find((r) => r.hold?.cards === 5 && !r.hold.counted)!;
     const winner = rows!.find((r) => r.index === c.selected)!;
     expect(winner.total).toBeGreaterThanOrEqual(full.total);
     if (winner !== full) {
@@ -427,9 +453,17 @@ it.each([582, 502])(
       expect(first.summary.choice).toBe(c.bindings[winner.index]!.action);
     }
     const single = rows!.find((r) => r.index === c.reference)!;
-    expect(full.hold).toMatchObject({ cards: 5, counted: true });
+    expect(full.hold).toMatchObject({
+      cards: 5,
+      counted: false,
+      site: { status: "unproved" },
+    });
     expect(full.attack.exposure).toBe(2);
-    expect(single.hold).toMatchObject({ cards: 4, counted: true });
+    expect(single.hold).toMatchObject({
+      cards: 4,
+      counted: false,
+      site: { status: "unproved" },
+    });
     expect(single.attack.exposure).toBe(2.5);
     expect(c.options[full.index]!.outlook!.after.cash).toBe(16);
     expect(c.options[single.index]!.outlook!.after.cash).toBe(19);
@@ -457,7 +491,22 @@ it.each([582, 502])(
     );
     expect(best.total).toBeGreaterThan(double.total);
     const former = [double, ...candidates].sort((a, b) => a.index - b.index);
-    const result = rankCorpPlans(former, double.index);
+    const combined = rankCorpPlans(former, double.index);
+    const smaller = candidates.find((row) => row.schedule!.points === 2)!;
+    const larger = candidates.find((row) => row.schedule!.points === 3)!;
+    expect(combined.leaders).toEqual([smaller.index]);
+    expect(combined.risk).toMatchObject({
+      allowed: true,
+      against: larger.index,
+      reason: "no_extra_exposure",
+      extra: -0.5,
+    });
+    // The sibling now outranks double income. Check the original
+    // risk trade-off separately, once more with only the paid hold.
+    const result = rankCorpPlans(
+      former.filter((r) => r !== larger),
+      double.index,
+    );
     expect(result).toMatchObject({
       reason: "change",
       risk: { allowed: true, reason: "earlier_score" },
@@ -467,7 +516,7 @@ it.each([582, 502])(
     const risk = result.risk!;
     expect(installs).not.toContain(risk.against);
     const held = former.find((r) => r.index === risk.against)!;
-    expect(held.hold!.counted).toBe(true);
+    expect(held.hold).toMatchObject({ counted: false, credited: 0 });
     expect(risk.extra).toBeCloseTo(
       elected.attack.exposure - held.attack.exposure,
       8,

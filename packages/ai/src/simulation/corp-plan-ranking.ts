@@ -31,6 +31,7 @@ export type EconomicOpportunity = {
 export type Price = {
   index: number;
   components: Components & { fort?: number; handTempo?: number };
+  demand?: { target: number; free: number; shortfall: number; price: number };
   handTempo?: ReturnType<typeof import("./corp-hand-outlook").preparedHand>;
   total: number;
   rdRace?: NonNullable<ReturnType<typeof scoreRaceAdjustment>>;
@@ -80,6 +81,7 @@ export type Price = {
   development?: ReturnType<typeof priceDevelopment>["development"];
   endings?: {
     visit?: number;
+    demand?: Price["demand"];
     path: string[];
     free: number;
     handTempo?: ReturnType<typeof import("./corp-hand-outlook").preparedHand>;
