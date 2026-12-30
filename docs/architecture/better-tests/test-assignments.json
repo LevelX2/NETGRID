@@ -5473,7 +5473,14 @@
           ],
           "scopeNote": "Nur die nach F06 ergänzte privateMaestroReceipt-/SQLite-Prüfung im gemeinsamen play-Helper und im Maestro-Fall; die übrigen abgenommenen Worker-/Hidden-Twin-Fälle bleiben außerhalb."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-004",
@@ -9864,7 +9871,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "BLOCKIERT",
+      "currentStatus": "BEREIT",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/corp-strategy-choice-review.native.test.ts",
@@ -9904,7 +9911,14 @@
           ],
           "scopeNote": "Nur die nach F73 geänderte sekundäre ICE-Linie samt fortgesetzter Parent-/Wertungsfort-Bindung. Die übrigen sieben F73-Deklarationen sind ausgeschlossen."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-094",
@@ -10029,7 +10043,14 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-096",
@@ -10038,7 +10059,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "TEILRÜCKGABE · LOKALE ABNAHME OFFEN",
+      "currentStatus": "BEREIT · FORTSETZUNG · TEILRÜCKGABE · LOKALE ABNAHME OFFEN",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10112,7 +10133,14 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-097",
@@ -10168,7 +10196,14 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-098",
@@ -10229,7 +10264,14 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-099",
@@ -10280,7 +10322,14 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-100",
@@ -10326,7 +10375,14 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-101",
@@ -10377,7 +10433,14 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-102",
@@ -10428,7 +10491,14 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-103",
@@ -10494,7 +10564,14 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-104",
@@ -10560,7 +10637,14 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-105",
@@ -10569,7 +10653,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "BLOCKIERT",
+      "currentStatus": "BEREIT",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10626,7 +10710,14 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-106",
@@ -13681,10 +13772,10 @@
     }
   ],
   "currentState": {
-    "observedMain": "5a57e01c99e2f88fcabcd9f4b7caf15462d1f744",
+    "observedMain": "e6b572cdd92802f2d4528536c30127449d85d190",
     "activeNewPackets": 13,
-    "ready": 10,
-    "blocked": 2,
+    "ready": 13,
+    "blocked": 0,
     "withdrawn": 1,
     "activeNewlyAssignedFiles": 275,
     "removedFiles": 2,
@@ -13702,7 +13793,7 @@
       "packages/engine/src/index-tests/mechanics/delayed-agenda-installation.test.ts",
       "packages/engine/src/index-tests/mechanics/territory-trash.test.ts"
     ],
-    "note": "156 BT-Pakete sind lokal abgenommen und in main. Von 13 offenen BT-Paketen sind zehn bereit; BT-093 und BT-105 sind blockiert, BT-096 hat nur eine Teilrückgabe ohne Gesamt-Abnahme. Alle 29 beauftragten lokalen Altaufträge (19 Browser-, zehn Windows-Pakete) sind geprüft und in main. Damit sind 327 TQ-Aufträge abgenommen; außerhalb dieser Runde bleiben F44/F45 wegen fehlender Artefaktbindungen sowie F42 und TQ-24-F07 wegen offener Restnachweise offen. Insgesamt 483 Abnahmen und 17 offene Testqualitätspakete.",
+    "note": "483 Aufträge abgenommen, 17 offen. Alle 13 BT-Pakete sind mit gebundenen Importdaten und eindeutiger Fallauswahl für Dot bereit. BT-096 bleibt eine Teilrückgabe mit offener lokaler Abnahme. TQ-24-F07 erhält die zwei nativen Linux-HTTP-Restfälle zur begrenzten Umgebungsprüfung; TQ-27-F42 erhält nur den unabhängigen FR-Textreview. F44/F45 bleiben wegen fehlender versionsgebundener Windows-Artefakte blockiert. Für diese Materialübergabe wurden keine Tests, Spiele, Builds oder Typechecks ausgeführt.",
     "previousObservedMain": "d3c797d7d5be881350e88c6c9fc63e803c71031f",
     "sourceReconciliationPackets": 0,
     "observedAt": "2026-12-30",
@@ -14065,13 +14156,23 @@
         "code": "TQ-24-F07",
         "url": "https://chatgpt.com/space/page_0d64648ad8e88191bceaadcb705d6fe8",
         "title": "TQ-24-F07 · Server · Diagnosedaten und Einwilligung",
-        "category": "teilabnahme_rest_offen"
+        "category": "teilabnahme_rest_offen",
+        "dotSubstepReady": {
+          "date": "2026-12-30",
+          "scope": "zwei native Linux-HTTP-Varianten; Umgebung zunächst bestätigen",
+          "overallAcceptance": false
+        }
       },
       {
         "code": "TQ-27-F42",
         "url": "https://chatgpt.com/space/page_753233f54d508191aa83af5f0790ddb5",
         "title": "TQ-27-F42 · Werkzeuge und Root-Tests · Kartenrahmen und Satz",
-        "category": "teilabnahme_rest_offen"
+        "category": "teilabnahme_rest_offen",
+        "dotSubstepReady": {
+          "date": "2026-12-30",
+          "scope": "nur unabhängiger MW-C29/C32-FR-Textreview",
+          "overallAcceptance": false
+        }
       },
       {
         "code": "TQ-27-F44",
@@ -15225,5 +15326,45 @@
         "date": "2026-12-30"
       }
     ]
+  },
+  "prerequisiteDelivery": {
+    "date": "2026-12-30",
+    "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+    "sourceTree": "f023efedae6b0847a8335ee13b67276116a245bc",
+    "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+    "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+    "payloadSha256": "bac71faa328b7caed6653e7c36559082f27e96c6b4b207585dd9671b375c13d6",
+    "metadataFiles": 20,
+    "btPackets": 13,
+    "btDeclarations": 78,
+    "frReviewSha256": "6f7b8f6622b7e95c06833fbfbb9c82774fac714f67524df97c70506e59ff4ed8",
+    "preparedCodes": [
+      "TQ-24-F07",
+      "TQ-27-F42",
+      "BT-003",
+      "BT-093",
+      "BT-095",
+      "BT-096",
+      "BT-097",
+      "BT-098",
+      "BT-099",
+      "BT-100",
+      "BT-101",
+      "BT-102",
+      "BT-103",
+      "BT-104",
+      "BT-105"
+    ],
+    "localRemaining": [
+      "TQ-27-F44: versionsgebundene Release-/Gastartefakte und Windows-Ausführung",
+      "TQ-27-F45: vollständiger Releasebestand und Windows-Lifecycle-Nachweis",
+      "TQ-27-F42: nativer Satz, aktuelle Bildbindung und konkrete Sicherungs-/Veröffentlichungsschritte",
+      "Lokale Abnahme und gezielte Integration der späteren Dot-Rückgaben"
+    ],
+    "conditional": [
+      "TQ-24-F07: zuerst nativen Linux-/OpenSSL-/Listener-Prüfweg auf Dot bestätigen; bei Scheitern bleibt Linux-Ziel erforderlich"
+    ],
+    "testsExecutedForDelivery": 0,
+    "preparedAtMain": "e6b572cdd92802f2d4528536c30127449d85d190"
   }
 }

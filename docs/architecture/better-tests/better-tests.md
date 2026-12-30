@@ -276,9 +276,9 @@ Die bestehenden TQ-Pakete verteilen sich wie folgt:
 | [F35 · Messwerte und Sicherung](https://chatgpt.com/space/page_f5e1e9467e948191a2910e4dfe49c9b1)     | Abgenommen und archiviert: 21/21 einschließlich der drei zuvor fehlenden Originalbindungen; keine neuen Partien.                                                                                                                           |
 | [F37 · Korp-Studien](https://chatgpt.com/space/page_e56306dbb80c81919634083bf43452dc)                | Abgenommen und archiviert: 75/75 einschließlich Laufzeit-Freeze und Experimentbindung; kein Training.                                                                                                                                      |
 | [F38 · Korp-Bewertung](https://chatgpt.com/space/page_cf66d7fe79408191884ed32c01f562e7)              | Abgenommen und archiviert: 120/120 einschließlich korrigiertem Dreiwegevergleich in ad77b963fd. Zwei betroffene Fälle erneut grün; fehlender Installationsvergleich wird rot, vollständiger Rückbau und gezielte Typprüfung ohne Diagnose. |
-| [F42 · Rahmen und Kartenproduktion](https://chatgpt.com/space/page_753233f54d508191aa83af5f0790ddb5) | Teilweise in main; Karten- und Veröffentlichungsrestpunkte siehe unten.                                                                                                                                                                    |
+| [F42 · Rahmen und Kartenproduktion](https://chatgpt.com/space/page_753233f54d508191aa83af5f0790ddb5) | Teilweise in main; nur FR-Textreview für Dot bereit. Native Karten-/Bild- und Veröffentlichungsreste bleiben lokal.                                                                                                                        |
 | [F43 · Windows-Installation](https://chatgpt.com/space/page_b80186a1a3b081918a3457c200bc1078)        | Abgenommen und archiviert: alle fünf Etappen; 14 Node-Fälle, aktueller x64-Exportnachweis und Laufzeitprüfung sowie gebundene MSI-/CAB-/Programmdateien 12985. Kein Installer auf dem Host ausgeführt.                                     |
-| [TQ-24-F07 · Linux-HTTP](https://chatgpt.com/space/page_0d64648ad8e88191bceaadcb705d6fe8)            | Teilweise lokal geprüft; zwei echte Linux-HTTP-Nachweise offen.                                                                                                                                                                            |
+| [TQ-24-F07 · Linux-HTTP](https://chatgpt.com/space/page_0d64648ad8e88191bceaadcb705d6fe8)            | Zwei native Linux-HTTP-Restfälle für Dot bereit; tatsächliche Linux-/OpenSSL-/Listener-Ausführbarkeit dort zuerst bestätigen.                                                                                                              |
 
 Der ergänzende Statusabgleich vom 29.12.2026 hat das bestehende Archiv und
 alle 38 offenen alten Auftragsseiten erneut gelesen. Das Archiv enthielt dabei
@@ -349,10 +349,12 @@ aktuelle Tests bestehen, die geänderte Datei samt Imports ist strikt typgeprüf
 Außerhalb der 29 lokalen Pakete bleiben vier TQ-Aufträge offen:
 F44/F45 mit fehlenden Artefaktbindungen sowie F42 und TQ-24-F07 mit offenen
 Restnachweisen. Ein grüner Funktionslauf oder eine Teilübernahme ersetzt keine
-Testqualitätsabnahme. Die 13 offenen BT-Pakete bestehen aus zehn bereiten
-Aufträgen, den Import-/Prüfumfangsblockaden BT-093 und BT-105 sowie BT-096 mit
-einem gelieferten Teilpatch für eine von elf Deklarationen. Dieser Teilpatch
-ist noch nicht lokal abgenommen; der Auftrag wird nicht archiviert.
+Testqualitätsabnahme. Alle 13 offenen BT-Pakete sind nach Bereitstellung der
+gebundenen Importdaten und eindeutigen Fallauswahl für Dot bereit. BT-093 hat
+seine vier fehlenden Benchmark-Dateien erhalten. BT-105 kann die acht vorhandenen
+D-Kontroll-Deklarationen einzeln prüfen. BT-096 bleibt eine Teilrückgabe: Ein
+Teilpatch ist geliefert, zehn weitere Deklarationen sind offen; lokale Abnahme
+und Archivierung stehen aus.
 
 Die vorige vollständige Paketabnahme umfasst sieben abgenommene und archivierte
 Pakete: TQ-27-F32, TQ-30-F01/F10, TQ-23-F18/F27/F36 und TQ-27-F41. F32 benötigte
@@ -374,8 +376,9 @@ erteilt. Die damalige Kartenproduktion scheiterte an den
 französischen Flächen MW-C29/C32 mit 25,5/26 statt mindestens 28 Pixeln.
 Die inzwischen beauftragten FR-Entwürfe in e2737a2af2 erreichen 28/29,5 Pixel;
 unabhängige Sprach-/Regelabnahme und Bildübernahme fehlen. Seit v6 änderten
-sich 210 weitere Bildbindungen. Der MW-R22-Index muss deshalb auf v9 neu
-gebunden werden; der alte Index darf diese Änderungen nicht zurücksetzen.
+sich 210 weitere Bildbindungen. Der MW-R22-Index muss deshalb an den aktuellen Veröffentlichungsstand
+gebunden werden; beim jetzigen Abgleich ist das v11. Der alte Index darf
+zwischenzeitliche Bildänderungen nicht zurücksetzen.
 Sicherung und neuer konkreter Veröffentlichungsumfang bleiben getrennt
 freizugeben. F42 bleibt offen und
 wird nicht archiviert; ein vollständig grüner F42-Stand wird nicht behauptet.
@@ -540,6 +543,33 @@ ausgeführt. Die späteren lokalen Abnahmen sind oben getrennt ausgewiesen.
 Neue Fälle in älteren Dateien und weitere nach
 dem festen Vergleich hinzugekommene Tests bleiben Aufgabe der laufenden Pflege.
 
+### Für Dot bereitgestellte Voraussetzungen
+
+Für BT-003, BT-093 und BT-095 bis BT-105 sind 20 originale JSON-Importdateien
+aus dem bereits gebundenen Tree bereitgestellt. Die komprimierte Anlage hat
+511.964 Byte. Manifest, sicheres Materialisierungsskript und die eindeutige
+Zuordnung aller 78 Deklarationen in vier Dateien sind auf der bestehenden
+[Quellseite](https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096) verlinkt.
+Alle fünf Anlagen einschließlich des gesonderten FR-Pakets wurden vollständig
+privat zurückgelesen; Dateigrößen und SHA-256 stimmen. Der Code-Ausgangsstand
+bleibt unverändert. Spätere Änderungen auf main werden bei der lokalen
+Abnahme abgeglichen. Die Lieferung belegt Quellenverfügbarkeit, keine neue
+Testausführung oder Abnahme.
+
+TQ-24-F07 ist für Dot auf genau die zwei offenen nativen Linux-HTTP-Varianten
+begrenzt. Dot prüft zuerst seine tatsächliche Linux-/Node-/OpenSSL-Umgebung
+und verwendet den vorhandenen Vitest-Pfad. Ob die nativen Listener dort
+zulässig sind, ist noch nicht belegt. Bei einem Plattform- oder Importfehler
+bleibt diese Restetappe offen; der Windows-Host bietet weiterhin kein Linux.
+
+Für F42 erhält Dot nur den unabhängigen Text-/Regelgleichheitsreview der
+vorhandenen französischen Entwürfe MW-C29/C32. Die neun gebundenen Quellen
+enthalten aktuelle CardSpecs, Entwürfe und die maßgeblichen Sprachverträge.
+Nativer Satz, Originalschriften, aktuelle Bildbindung und konkrete Sicherungs-/
+Veröffentlichungsschritte bleiben lokal. F44/F45 benötigen weiterhin ihre
+zusammengehörigen Windows-Release-/Gastartefakte. Die lokale Codex-Abnahme und
+gezielte Integration aller späteren Dot-Rückgaben bleiben getrennte Schritte.
+
 ## Fortsetzung und Abnahme
 
 1. Vor dem nächsten Paket diese Seite, die aktuelle Dot-Liste und die betroffene
@@ -596,6 +626,9 @@ prüfen. Die 29 lokalen Abnahmen enthalten 100 solche Dateibindungen;
 der vollständige Abschlussabgleich bestätigt alle Bindungen.
 
 Für offene Abnahmen bleiben derzeit insbesondere folgende lokale Quellen nötig:
+Die aktuelle Materialübergabe liegt unter `Better-Tests-Abgleich311/Dot-Voraussetzungen-3012/`.
+Sie enthält gebundene Eingabedateien, keine zusätzliche fortlaufende Berichtsfassung.
+Nach Abschluss der betroffenen Aufträge ihre weitere Referenznutzung prüfen.
 
 | Quelle unter `docs/Berichte/`                    | Fortbestehender Zweck und Ende des Bedarfs                                                                                                                                                                                                                           |
 | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
