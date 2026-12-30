@@ -72,8 +72,8 @@ export function BetaGate({
 }
 
 const backgrounds = [
-  "/backgrounds/netgrid-queue-1.1e021a295c4a.webp",
-  "/backgrounds/netgrid-queue-2.71ddae349fad.webp",
+  "/backgrounds/netgrid-queue-1.bca85cd887e0.webp",
+  "/backgrounds/netgrid-queue-2.26b2892025a7.webp",
   "/backgrounds/netgrid-queue-3.d334fb129bab.webp",
 ] as const;
 
