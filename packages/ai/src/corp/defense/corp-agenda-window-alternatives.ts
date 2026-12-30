@@ -120,6 +120,25 @@ export function quoteAgendaDefenseSets(
   return { ...base, kind: "enumerated" as const, rows };
 }
 
+// A protected transfer from HQ may compete against a *payable* hold
+// even when all individual requests together exceed cash. Keep one
+// complete budget, never independent minima from different subsets.
+export function safestFundedHold(input: AiDecisionInput, bill: JointBill) {
+  const sets = quoteAgendaDefenseSets(input, bill);
+  if (sets.kind === "limit" || sets.rows.some((row) => row.kind === "open"))
+    return;
+  return sets.rows
+    .filter((row) => row.kind === "quoted")
+    .sort(
+      (a, b) =>
+        Number(a.terminal) - Number(b.terminal) ||
+        a.maximum - b.maximum ||
+        a.exposure - b.exposure ||
+        a.rez - b.rez ||
+        a.mask - b.mask,
+    )[0]?.risk;
+}
+
 export function inspectAgendaDefenseSets(
   input: AiDecisionInput,
   target: string,

@@ -258,7 +258,7 @@ export function assessCorpExactIceRezAgainstScoreReserves(params: {
       };
     }
 
-    // A certified full stop from paying both ICE beats a partial inner
+    // A certified full stop from paying several ICE beats a partial inner
     // tax. Without that independent proof, a skipped-outer quote can only
     // compete as an alternative and cannot buy both encounters.
     const defense =
@@ -271,7 +271,7 @@ export function assessCorpExactIceRezAgainstScoreReserves(params: {
     const jointStop =
       defense?.best.fundedProtection &&
       defense.best.protection.runnerAccessSuccessProbability.numerator === 0 &&
-      defense.best.selectedRezCosts.length === 2 &&
+      defense.best.selectedRezCosts.length >= 2 &&
       defense.best.selectedRezCosts.some(
         (cost) => cost.iceInstanceId === route.sourceCardInstanceId,
       );

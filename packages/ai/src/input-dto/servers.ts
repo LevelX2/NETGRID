@@ -1,4 +1,8 @@
-import { type AiPlayerView, isRemoteServerId, type PlayerView } from "@netgrid/shared";
+import {
+  type AiPlayerView,
+  isRemoteServerId,
+  type PlayerView,
+} from "@netgrid/shared";
 import { sanitizeVisibleCardWithOptions } from "./visible-card";
 import { sanitizeArchivesInstalledRootCard } from "./archives-installed-root";
 import {
@@ -9,53 +13,51 @@ import {
 import { sanitizeCounterDisplay } from "./counter-display";
 import { sanitizeCorpRemoteRezPlanningFields } from "./install-quotes";
 
-function currentRezPair(
+function currentRezComposition(
   view: AiPlayerView,
   server: AiPlayerView["servers"][number],
 ) {
-  const pair = server.corpApproachRezPair;
+  const proof = server.corpApproachRezComposition;
   const run = view.run;
   if (
     view.side !== "corp" ||
-    !pair ||
+    !proof ||
     !run ||
     view.timingPoint !== "run.approach_ice" ||
-    pair.stateVersion !== view.stateVersion ||
-    pair.runId !== run.runId ||
+    proof.stateVersion !== view.stateVersion ||
+    proof.runId !== run.runId ||
     run.phase !== "approach_ice" ||
     run.bypassFirstIceRemaining ||
     run.attackedServerId !== server.id ||
-    pair.serverId !== server.id ||
-    run.position?.serverId !== server.id ||
-    server.ice.length < 2 ||
+    proof.serverId !== server.id ||
     run.position?.kind !== "ice" ||
-    run.position.iceIndex !== server.ice.length - 1 ||
-    pair.outer !== server.ice.at(-1)?.instanceId ||
-    pair.inner !== server.ice.at(-2)?.instanceId ||
-    !Number.isSafeInteger(pair.outerCredits) ||
-    pair.outerCredits < 0 ||
-    !Number.isSafeInteger(pair.innerCredits) ||
-    pair.innerCredits < 0
+    run.position.serverId !== server.id ||
+    !Array.isArray(proof.layers) ||
+    proof.layers.length < 2 ||
+    proof.layers.length !== run.position.iceIndex + 1 ||
+    proof.layers.some((layer, i) => {
+      const card = server.ice[i];
+      if (!layer || !card?.known || card.instanceId !== layer.ice) return true;
+      if (card.rezzed) return layer.credits !== null;
+      const price = card.effectiveRezCostQuote;
+      return (
+        !price?.complete ||
+        price.costKind !== "fixed" ||
+        price.expiresAtStateVersion !== view.stateVersion ||
+        price.finalCredits !== layer.credits ||
+        !Number.isSafeInteger(layer.credits) ||
+        layer.credits < 0
+      );
+    })
   )
     return {};
-  const {
-    stateVersion,
-    runId,
-    serverId,
-    inner,
-    outer,
-    innerCredits,
-    outerCredits,
-  } = pair;
+  const { stateVersion, runId, serverId, layers } = proof;
   return {
-    corpApproachRezPair: {
+    corpApproachRezComposition: {
       stateVersion,
       runId,
       serverId,
-      inner,
-      outer,
-      innerCredits,
-      outerCredits,
+      layers: layers.map(({ ice, credits }) => ({ ice, credits })),
     },
   };
 }
@@ -64,7 +66,7 @@ export function sanitizeServers(view: AiPlayerView): PlayerView["servers"] {
   return view.servers.map((server) => ({
     id: server.id,
     label: server.label,
-    ...(server.corpApproachRezPair ? currentRezPair(view, server) : {}),
+    ...currentRezComposition(view, server),
     ...(view.side === "corp"
       ? sanitizeCorpRemoteRezPlanningFields(server, view.stateVersion)
       : {}),

@@ -1,5 +1,9 @@
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { CorpTurnForecast } from "@netgrid/engine";
+import { visibleInstalledRoot } from "../visible-installed-root";
+import { agendaTerms } from "./corp-draw-runner-window";
+import { readCorpAgendaInstallTiming } from "../actions/corp-agenda-install-score-horizon";
+import { scoreSchedule } from "./corp-score-schedule";
 import { spareIce } from "./corp-ice-supply";
 import { fixedIncomeOpportunity } from "../corp/hand-management/independent-draw";
 import { knownCorpRdDefinitionCounts } from "../corp/defense/corp-central-defense-facts-adapter";
@@ -11,6 +15,7 @@ import {
   type Inventory,
 } from "../corp/hand-management/stock-draw-terms";
 import {
+  ordinary,
   linearResources,
   linearExposurePrice,
   terminalThreatCost,
@@ -183,6 +188,124 @@ export function winningPacketChance(
   return wins / choose(stock, count);
 }
 
+// A distribution of possible effects, never an installation offer. Once the
+// draw is observed, Score and Defense must rebind the actual card and fort.
+function scoringDraw(
+  input: AiDecisionInput,
+  counts: ReadonlyMap<number, number>,
+  count: number,
+  cost: number,
+) {
+  const view = input.playerView,
+    own = view.own;
+  const hand = own.gripOrHq;
+  const agendas = hand.filter((c) => c.type === "agenda");
+  const agenda = agendas[0];
+  const rd = view.servers.find((s) => s.id === "rd");
+  const turns = own.corpFutureFlexibleClicks;
+  const mandatory = view.corpMandatoryGrossDrawCount;
+  if (
+    own.clicks !== 3 ||
+    !turns ||
+    !mandatory ||
+    agendas.length !== 1 ||
+    !agenda ||
+    !rd ||
+    rd.ice.length !== 1 ||
+    !rd.ice[0] ||
+    hand.some((c) => c.type === "ice") ||
+    view.servers.some(
+      (s) =>
+        visibleInstalledRoot(s).length ||
+        (s.id !== "rd" && s.id !== "hq" && s.ice.length),
+    ) ||
+    own.scoreArea.length ||
+    view.opponent.rig?.some((c) => c.type === "program") ||
+    own.credits < cost
+  )
+    return;
+  const install = input.legalActions.find(
+    (a) =>
+      a.type === "install_card" &&
+      a.source === agenda.instanceId &&
+      a.payload?.serverId === "new_remote" &&
+      a.costs.length === 1 &&
+      a.costs[0]?.clicks === 1 &&
+      !a.costs[0].credits &&
+      !a.targetRequirements.length &&
+      !a.choiceRequirements?.length,
+  );
+  const timing = install && readCorpAgendaInstallTiming(input, install);
+  const terms = agendaTerms(input, agenda);
+  if (
+    install?.payload?.agendaInstallScoreHorizonQuoteScoreTimingBlockedThisTurn
+  )
+    return;
+  const layer = assessInstalledIceLayer(input, rd, rd.ice[0]);
+  if (
+    !timing ||
+    terms.status !== "known" ||
+    !layer?.payment?.blocked ||
+    terms.advance !== timing.advancementRequirement ||
+    turns[0] !== timing.nextCorpTurnFlexibleClicks ||
+    !terms.points ||
+    terms.points >= view.agendaPointsToWin - own.agendaPoints
+  )
+    return;
+  const stock = own.stackOrRdCount;
+  const draws = Math.floor((stock - count) / mandatory);
+  const cash = own.credits - cost;
+  const prices = new Map<number, number>();
+  const supply = spareIce(
+    input,
+    counts,
+    own.credits + own.clicks,
+    (copies, price) => prices.set(price, (prices.get(price) ?? 0) + copies),
+  );
+  if (!supply) return;
+  const options = Array.from(prices)
+    .sort(([a], [b]) => a - b)
+    .map(([rez, copies]) => {
+      const free = cash - rez - layer.rez;
+      const schedule =
+        free >= 0
+          ? scoreSchedule(terms.advance, terms.afterScore, free, turns, draws)
+          : undefined;
+      // Waiting for the mandatory draw still needs two installations next
+      // turn. Give that alternative all three of today's income clicks.
+      const later =
+        turns[0] >= 2 && free + own.clicks + cost >= 0
+          ? scoreSchedule(
+              terms.advance,
+              terms.afterScore,
+              free + own.clicks + cost,
+              [turns[0] - 2, turns[1]],
+              Math.floor(stock / mandatory),
+            )
+          : undefined;
+      return {
+        rez,
+        copies,
+        free,
+        window: schedule?.kind ?? ("none" as const),
+        afterMandatory: later?.kind ?? ("none" as const),
+      };
+    });
+  const hits = options.reduce(
+    (n, x) => n + (x.window === "none" ? 0 : x.copies),
+    0,
+  );
+  return {
+    rd: layer.rez,
+    advance: terms.advance,
+    hits,
+    chance: hitChance(stock, hits, count),
+    options,
+  };
+}
+
+type ScoreDraw = NonNullable<ReturnType<typeof scoringDraw>>;
+
 type DrawTerms = {
   stock: number;
   count: number;
@@ -203,6 +326,7 @@ type DrawTerms = {
   value: number;
   incomes: Inventory["incomes"];
   access: number;
+  fort?: ScoreDraw & { credited: number; mandatory: number };
   held?: { points: number; exposure: number; stops?: number };
 };
 
@@ -270,10 +394,14 @@ export function priceHandDraw(t: DrawTerms) {
   const stops = t.held?.stops;
   const stopChance =
     stops === undefined ? undefined : hitChance(t.stock, stops, t.count);
-  const remaining = linearResources(free - 1, 0, Math.max(0, discards - 1));
+  const remainingResources = linearResources(
+    free - 1,
+    0,
+    Math.max(0, discards - 1),
+  );
   const improvement =
-    remaining.liquidity +
-    remaining.overload -
+    remainingResources.liquidity +
+    remainingResources.overload -
     resources.liquidity -
     resources.overload;
   const installChance =
@@ -281,7 +409,63 @@ export function priceHandDraw(t: DrawTerms) {
       ? hitChance(t.stock, stops + incomeCopies, t.count) - incomeChance
       : 0;
   benefit += installChance * improvement;
+  // Compare only packets without another agenda or income opportunity.
+  // Partition them by the cheapest useful ICE. The other packets keep the
+  // ordinary hand price, including its full terminal-risk allowance.
+  let offense = 0,
+    transferred = 0,
+    discardRelief = 0;
+  if (t.fort && t.held) {
+    const pool =
+      t.stock - t.agendas - t.incomes.reduce((n, x) => n + x.copies, 0);
+    const packets = choose(t.stock, t.count);
+    // Cheapest hit in the mandatory packet, including layers that only
+    // become affordable if all three income clicks are taken now.
+    let waitingValue = 0,
+      misses = t.stock;
+    for (const o of t.fort.options) {
+      if (o.afterMandatory === "none") continue;
+      const weight =
+        (choose(misses, t.fort.mandatory) -
+          choose(misses - o.copies, t.fort.mandatory)) /
+        choose(t.stock, t.fort.mandatory);
+      misses -= o.copies;
+      const future = ordinary(o.afterMandatory, held);
+      waitingValue += weight * (future.timing + future.potential);
+    }
+    let remaining = pool;
+    for (const o of t.fort.options) {
+      const chance =
+        (choose(remaining, t.count) - choose(remaining - o.copies, t.count)) /
+        packets;
+      remaining -= o.copies;
+      if (o.window === "none" || !chance) continue;
+      const bonus = ordinary(o.window, held);
+      const progress =
+        bonus.timing +
+        bonus.potential -
+        Math.max(t.fort.credited, waitingValue);
+      // If the generic one-install estimate already credited this packet,
+      // replace it rather than selling the same hand space twice.
+      const wasInstall = installChance > 0 && o.rez <= t.free - 2 - t.cost;
+      const alternative = wasInstall ? remainingResources : resources;
+      const release = linearResources(o.free, 0, Math.max(0, discards - 2));
+      const increment =
+        progress +
+        linearExposurePrice(t.target) * held * exposure +
+        release.liquidity +
+        release.overload -
+        alternative.liquidity -
+        alternative.overload;
+      if (increment <= 0) continue;
+      transferred += chance;
+      offense += chance * increment;
+      discardRelief += chance * (Math.min(2, discards) - Number(wasInstall));
+    }
+    benefit += offense;
+  }
   return {
+    ...(t.fort ? { offense, transferred } : {}),
     ...(stopChance === undefined ? {} : { stopChance, installChance }),
     hand,
     discards,
@@ -291,7 +475,9 @@ export function priceHandDraw(t: DrawTerms) {
     incomeCopies,
     incomeChance,
     expectedDiscards:
-      discards - Math.min(1, discards) * (incomeChance + installChance),
+      discards -
+      Math.min(1, discards) * (incomeChance + installChance) -
+      discardRelief,
     base,
     benefit,
     value: base + benefit,
@@ -299,6 +485,7 @@ export function priceHandDraw(t: DrawTerms) {
 }
 
 export type CashEnding = {
+  credited?: number;
   head?: LegalAction;
   index: number;
   slot: number;
@@ -311,6 +498,7 @@ export function reviewHandDraws(
   hidden: { index: number; action: LegalAction }[],
   ends: CashEnding[],
   best: number | undefined,
+  conditionalReference?: number,
 ) {
   const v = input.playerView,
     own = v.own;
@@ -347,80 +535,83 @@ export function reviewHandDraws(
       stopsByFunds.set(funds, spareIce(input, counts, funds)?.inDeck ?? null);
     return stopsByFunds.get(funds) ?? undefined;
   }
-  const routes = ends.flatMap(({ index, slot, path, value, head }) => {
-    const { steps, after } = path,
-      attack = after.attack;
-    if (
-      !attack ||
-      attack.terminal ||
-      attack.rd !== 0 ||
-      (!heldPoints && (attack.exposure || attack.maximum)) ||
-      after.overload ||
-      after.agendas ||
-      after.clicks ||
-      path.stop !== "turn_complete" ||
-      steps.length !== own.clicks
-    )
-      return [];
-    const source =
-      heldPoints && head?.type === "play_operation"
-        ? own.gripOrHq.find((c) => c.known && c.instanceId === head.source)
-        : undefined;
-    const gain = source?.definitionId
-      ? fixedIncomeOpportunity(source.definitionId)
-      : undefined;
-    if (
-      steps.some(
-        (s, i) =>
-          s.clicks !== 1 ||
-          s.credits ||
-          s.financed ||
-          s.activation ||
-          (s.type !== "install_card" &&
-            s.type !== "gain_credit" &&
-            !(i === 0 && s.type === "play_operation" && gain?.cost === 0)),
+  const routes = ends.flatMap(
+    ({ index, slot, path, value, head, credited }) => {
+      const { steps, after } = path,
+        attack = after.attack;
+      if (
+        !attack ||
+        attack.terminal ||
+        attack.rd !== 0 ||
+        (!heldPoints && (attack.exposure || attack.maximum)) ||
+        after.overload ||
+        after.agendas ||
+        after.clicks ||
+        path.stop !== "turn_complete" ||
+        steps.length !== own.clicks
       )
-    )
-      return [];
-    const credits = steps.filter((s) => s.type === "gain_credit").length;
-    if (
-      !credits ||
-      after.cash !== own.credits + credits + (gain?.net ?? 0) ||
-      after.free !== after.cash - attack.rez
-    )
-      return [];
-    // The substitution leaves the funded defense intact. For a held
-    // agenda accept only a simple, reproducible HQ access model.
-    const hand = own.gripOrHq.length - (steps.length - credits);
-    const sealed = heldPoints ? attack.hq === 0 : !!protectedHq;
-    if (
-      heldPoints &&
-      (attack.remote ||
-        !v.runnerNextTurnBasicClicks ||
-        attack.hq !== (sealed ? 0 : 1) ||
-        attack.maximum !== (sealed ? 0 : heldPoints) ||
-        Math.abs(
-          attack.exposure -
-            (sealed
-              ? 0
-              : heldPoints * Math.min(1, v.runnerNextTurnBasicClicks / hand)),
-        ) > 1e-9)
-    )
-      return [];
-    return [
-      {
-        index,
-        slot,
-        sealed,
-        baseline: attack.exposure,
-        credits,
-        plays: steps.length - credits,
-        free: after.free,
-        cash: after.cash,
-        value,
-      },
-    ];
-  });
+        return [];
+      const source =
+        heldPoints && head?.type === "play_operation"
+          ? own.gripOrHq.find((c) => c.known && c.instanceId === head.source)
+          : undefined;
+      const gain = source?.definitionId
+        ? fixedIncomeOpportunity(source.definitionId)
+        : undefined;
+      if (
+        steps.some(
+          (s, i) =>
+            s.clicks !== 1 ||
+            s.credits ||
+            s.financed ||
+            s.activation ||
+            (s.type !== "install_card" &&
+              s.type !== "gain_credit" &&
+              !(i === 0 && s.type === "play_operation" && gain?.cost === 0)),
+        )
+      )
+        return [];
+      const credits = steps.filter((s) => s.type === "gain_credit").length;
+      if (
+        !credits ||
+        after.cash !== own.credits + credits + (gain?.net ?? 0) ||
+        after.free !== after.cash - attack.rez
+      )
+        return [];
+      // The substitution leaves the funded defense intact. For a held
+      // agenda accept only a simple, reproducible HQ access model.
+      const hand = own.gripOrHq.length - (steps.length - credits);
+      const sealed = heldPoints ? attack.hq === 0 : !!protectedHq;
+      if (
+        heldPoints &&
+        (attack.remote ||
+          !v.runnerNextTurnBasicClicks ||
+          attack.hq !== (sealed ? 0 : 1) ||
+          attack.maximum !== (sealed ? 0 : heldPoints) ||
+          Math.abs(
+            attack.exposure -
+              (sealed
+                ? 0
+                : heldPoints * Math.min(1, v.runnerNextTurnBasicClicks / hand)),
+          ) > 1e-9)
+      )
+        return [];
+      return [
+        {
+          index,
+          slot,
+          sealed,
+          baseline: attack.exposure,
+          credited,
+          credits,
+          plays: steps.length - credits,
+          free: after.free,
+          cash: after.cash,
+          value,
+        },
+      ];
+    },
+  );
   // Keep each distinct economic endpoint once, with its native example.
   // The underlying board evaluations and their order remain unchanged.
   const seen = new Set<string>();
@@ -432,6 +623,7 @@ export function reviewHandDraws(
       r.cash,
       r.value,
       r.baseline,
+      r.credited,
       r.sealed,
     ].join("/");
     if (seen.has(key)) return false;
@@ -460,10 +652,20 @@ export function reviewHandDraws(
             draw.count,
             target - heldPoints,
           );
+    const fort = counts
+      ? scoringDraw(input, counts, draw.count, draw.cost)
+      : undefined;
     const trials = distinct.flatMap((route) => {
       if (route.free < 1 + draw.cost || !single || !v.runnerNextTurnBasicClicks)
         return [];
-      const { index: anchor, slot, sealed, baseline, ...budget } = route;
+      const {
+        index: anchor,
+        slot,
+        sealed,
+        baseline,
+        credited,
+        ...budget
+      } = route;
       const stops =
         heldPoints && budget.credits >= 2 && budget.free >= 2 + draw.cost
           ? availableStops(budget.free - 2 - draw.cost)
@@ -477,6 +679,18 @@ export function reviewHandDraws(
         points,
         incomes,
         access: sealed ? 0 : v.runnerNextTurnBasicClicks,
+        ...(fort &&
+        budget.credits === 3 &&
+        !budget.plays &&
+        budget.cash - budget.free >= fort.rd
+          ? {
+              fort: {
+                ...fort,
+                credited: credited ?? 0,
+                mandatory: v.corpMandatoryGrossDrawCount!,
+              },
+            }
+          : {}),
         ...(heldPoints
           ? {
               held: {
@@ -510,6 +724,7 @@ export function reviewHandDraws(
         stock,
         agendas,
         ice,
+        ...(fort ? { fort } : {}),
         agendaChance: hitChance(stock, agendas, draw.count),
         iceChance: hitChance(stock, ice, draw.count),
         incomeChance: hitChance(
@@ -523,8 +738,13 @@ export function reviewHandDraws(
     ];
   });
   if (!draws.length) return;
-  const preferred =
+  const candidate =
     best === undefined ? undefined : preferredHandDraw(draws, best);
+  const preferred =
+    conditionalReference === undefined ||
+    beatsOtherDraw(draws, conditionalReference, candidate)
+      ? candidate
+      : undefined;
   return { draws, ...(preferred !== undefined ? { preferred } : {}) };
 }
 
@@ -558,6 +778,20 @@ export function beatsHeldDraw(
   );
 }
 
+// A conditional reference has no measured terminal price. Replace it
+// only after comparing both draw estimates against every priced ending.
+export function beatsOtherDraw(
+  draws: readonly {index:number; best?:{terms: DrawTerms; estimate:ReturnType<typeof priceHandDraw>}}[],
+  reference: number, preferred: number|undefined,
+) {
+  const better=draws.find(d=>d.index===preferred)?.best;
+  return !!better && preferred!==reference &&
+    (better.estimate.offense??0)>0 && better.terms.access===0 &&
+    draws.some(d=>d.index===reference) &&
+    draws.every(d=>d.best && (d.index===preferred ||
+      d.best.estimate.value + 1e-9 < better.estimate.value));
+}
+
 export function preferredHandDraw(
   draws: readonly {
     index: number;
@@ -569,7 +803,8 @@ export function preferredHandDraw(
     (d) =>
       d.best &&
       d.best.estimate.value > best + 1e-9 &&
-      d.best.terms.maxAtRisk < d.best.terms.target &&
+      (d.best.terms.maxAtRisk < d.best.terms.target ||
+        (d.best.terms.access === 0 && (d.best.estimate.offense ?? 0) > 0)) &&
       !d.best.estimate.discards &&
       d.best.estimate.benefit > 0,
   );

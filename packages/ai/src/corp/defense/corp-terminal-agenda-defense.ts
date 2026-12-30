@@ -196,8 +196,8 @@ function terminalDefenseRoutes(
               runId: view.run.runId,
               targetServerId: server.id,
               currentIceIndex: position.iceIndex,
-              ...(server.corpApproachRezPair
-                ? { pair: server.corpApproachRezPair }
+              ...(server.corpApproachRezComposition
+                ? { composition: server.corpApproachRezComposition }
                 : {}),
             },
           }
