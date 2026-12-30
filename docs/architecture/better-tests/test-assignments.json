@@ -4532,6 +4532,22 @@
         "orders": ["BT-145"],
         "finalSha256": "539ed3dd66c543455c0b9577a545bb7fb5ccb5dab62a4d744db06f8a993bdcd2",
         "remainingOrders": []
+      },
+      "currentReview": {
+        "date": "2026-12-30",
+        "commit": "356263cbcf009622b5b093d739e72a492dcf7b83",
+        "tests": 5,
+        "changedBy": "Picasso",
+        "reason": "Explizite Bindung des bewahrten Bildteils an den ausgewählten Originalpfad; fremde Originalpfade liefern keinen bewahrten Bildteil. Sämtliche bestehenden Fehler-, Byte- und Herkunftsprüfungen bleiben erhalten.",
+        "scopes": [
+          {
+            "path": "studio/app/tests/asset-workspace-step6.test.ts",
+            "kind": "whole",
+            "finalSha256": "f37d28ec6ef5b6fb5add9725761884d3c877767c818be8fbb42f811114e4f8b0",
+            "tests": 5
+          }
+        ],
+        "evidence": "docs/Berichte/Better-Tests-Abgleich311/Teilpatch-Abnahme-20261230/BT145-Picasso-bereitgestellt.log"
       }
     },
     {
@@ -12335,6 +12351,22 @@
             "tests": 5
           }
         ]
+      },
+      "currentReview": {
+        "date": "2026-12-30",
+        "commit": "356263cbcf009622b5b093d739e72a492dcf7b83",
+        "tests": 5,
+        "changedBy": "Picasso",
+        "reason": "Explizite Bindung des bewahrten Bildteils an den ausgewählten Originalpfad; fremde Originalpfade liefern keinen bewahrten Bildteil. Sämtliche bestehenden Fehler-, Byte- und Herkunftsprüfungen bleiben erhalten.",
+        "scopes": [
+          {
+            "path": "studio/app/tests/asset-workspace-step6.test.ts",
+            "kind": "whole",
+            "finalSha256": "f37d28ec6ef5b6fb5add9725761884d3c877767c818be8fbb42f811114e4f8b0",
+            "tests": 5
+          }
+        ],
+        "evidence": "docs/Berichte/Better-Tests-Abgleich311/Teilpatch-Abnahme-20261230/BT145-Picasso-bereitgestellt.log"
       }
     },
     {
@@ -13537,7 +13569,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "356263cbcf009622b5b093d739e72a492dcf7b83",
+    "observedMain": "42e4b4fda4af5aefb6216e974895c70656b2b674",
     "activeNewPackets": 17,
     "ready": 13,
     "blocked": 4,
