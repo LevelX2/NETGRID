@@ -14,6 +14,7 @@ import {
 import { contestedScoreCandidates } from "../corp/score/score-discovery";
 import { contestedScoreFrame, corpContext } from "../runtime/plan-first/corp";
 import { compareFinalAgendaPlans } from "./corp-plan-competition";
+import { compareFundedDefense } from "./corp-funded-window";
 import { fixedIncome } from "./corp-funding-paths";
 import { residentPlanPortfolioSnapshot } from "../plans/resident-plan-portfolio-memory";
 import {
@@ -71,7 +72,14 @@ export function projectedPlanReview(
       undefined,
       undefined,
       (view.turnSerial ?? 0) > 0,
-      developAgenda ? { developAgenda: true } : undefined,
+      developAgenda
+        ? {
+            developAgenda: true,
+            compareDefense: contestedDiscount === undefined
+              ? undefined
+              : compareFundedDefense(contestedDiscount),
+          }
+        : undefined,
     );
     const domain = context.domain as CorpPlanDomain;
     const claims = corpHandDomainRouteClaims(domain);

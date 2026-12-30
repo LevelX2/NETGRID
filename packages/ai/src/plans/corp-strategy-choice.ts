@@ -124,7 +124,9 @@ export type CorpStrategyRequest = {
   compete?: ReturnType<
     typeof import("../simulation/corp-plan-competition").preparePlanCompetition
   >["compete"];
-  forecast?: import("@netgrid/engine").CorpTurnForecast;
+  forecast?: import("@netgrid/engine").CorpTurnForecast & {
+    compareDefense?: import("../simulation/corp-funded-window").DefenseComparison;
+  };
   clickQuote?: import("../simulation/corp-first-click").ClickQuote;
   plan?: import("./corp-position-plan").CorpPositionPlan;
   independentActions?: true;

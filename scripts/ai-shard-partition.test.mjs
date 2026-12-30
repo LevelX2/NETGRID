@@ -1,3 +1,4 @@
+import { updateAiTimings } from "./update-ai-timings.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -327,6 +328,14 @@ test("real Vitest discovery has the same complete suite in six disjoint runtime 
       longCases.filter((key) => partKeys.has(key)).length <= 1,
       "Schedule Vacuum Link and the remaining Manhunt cases separately",
     );
+    assert.ok(
+      [...partKeys].some(
+        (key) =>
+          key.startsWith("src/simulation/meister-") &&
+          key !== "src/simulation/meister-rd-history.native.test.ts",
+      ),
+      "Distribute the Meister cases across all six CI shards",
+    );
     selected.push(...part);
     loads.push(
       part.reduce(
@@ -359,4 +368,53 @@ test("real Vitest discovery has the same complete suite in six disjoint runtime 
   t.diagnostic(
     `Discovery: ${specs.length} files; 6 estimated shard times: ${loads.map((n) => (n / 60000).toFixed(2)).join(", ")} minutes. No test bodies executed.`,
   );
+});
+
+test("refreshes only complete, disjoint reports from the pinned six-way plan", () => {
+  const keys = Array.from(
+    { length: 180 },
+    (_, i) => "src/test-" + i + ".test.ts",
+  );
+  const previous = fixture(Object.fromEntries(keys.map((key) => [key, 1000])));
+  previous.source.workerStartupMs = 6000;
+  previous.files["src/removed.test.ts"] = 123;
+  previous.files[keys[0]] = 18000;
+  delete previous.files[keys[1]];
+  const run = { runId: 2, commit: "b".repeat(40) };
+  const reports = partitionAiTests(entries(keys), 6, previous).shards.map(
+    (part, i) => ({
+      ...run,
+      shard: { index: i + 1, count: 6 },
+      measurements: part.entries.map(({ key }) => ({
+        key,
+        project:
+          key === keys[0] ? "bundled" : key === keys[2] ? "source" : "shared",
+        ms: key === keys[0] ? 24000 : key === keys[1] ? 40000 : 2000,
+      })),
+    }),
+  );
+  const next = updateAiTimings(previous, keys, reports, run);
+  assert.deepEqual(Object.keys(next.files).sort(), [...keys].sort());
+  assert.equal(next.source.runId, 2);
+  assert.equal(next.files[keys[0]], 18000);
+  assert.equal(next.files[keys[1]], 26000);
+  assert.equal(next.files[keys[2]], 7000);
+  assert.equal(next.newFileDurationMs, 1000);
+  for (const damage of [
+    (parts) => parts.pop(),
+    (parts) => parts[1].runId++,
+    (parts) => (parts[0].commit = "c".repeat(40)),
+    (parts) => parts[1].shard.index++,
+    (parts) => parts[2].measurements.pop(),
+    (parts) => parts[3].measurements.push(parts[4].measurements[0]),
+    (parts) => parts[4].measurements.push(parts[4].measurements[0]),
+    (parts) => (parts[5].measurements[0].ms = 0),
+  ]) {
+    const copy = structuredClone(reports);
+    damage(copy);
+    assert.throws(
+      () => updateAiTimings(previous, keys, copy, run),
+      /ai_timing_/,
+    );
+  }
 });

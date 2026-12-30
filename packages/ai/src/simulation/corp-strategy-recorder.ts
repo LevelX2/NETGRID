@@ -1,3 +1,4 @@
+import { beatsHeldDraw } from "./corp-hand-outlook";
 import type { AiDecisionInputWithDeckCapabilities } from "../runtime/ai-decision-input-types";
 import {
   isMaterialCentralInstall,
@@ -339,8 +340,15 @@ function completeFrame(
         (!changed ||
           choice.competition.leaders.length !== 1 ||
           choice.competition.leaders[0] !== choice.selected ||
-          !choice.competition.rows?.some((r) => r.index === choice.reference) ||
-          !choice.competition.rows.some((r) => r.index === choice.selected))) ||
+          !choice.competition.rows?.some((r) => r.index === choice.selected) ||
+          (!choice.competition.rows.some((r) => r.index === choice.reference) &&
+            !("drawReview" in choice.competition &&
+              beatsHeldDraw(
+                choice.competition.drawReview,
+                choice.reference,
+                choice.competition.leaders,
+                choice.competition.rows,
+              ))))) ||
       (comparable &&
         (link.candidate !== winner.candidate ||
           link.root !== winner.rootPlan ||

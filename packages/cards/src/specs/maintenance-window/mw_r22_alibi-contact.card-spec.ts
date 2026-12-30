@@ -23,7 +23,7 @@ export const cardSpec = {
       de: {
         title: "Du warst nie hier",
         rulesText:
-          "Wenn du während deines Runs einen oder mehrere Tags erhältst, darfst du diese Ressource trashen, um genau 1 Tag zu entfernen.",
+          "Wenn du während deines Runs einen oder mehrere Tags erhältst, darfst du diese Ressource als Kosten trashen: Entferne genau 1 Tag.",
         flavorText: "Dein Glas war schon weg.",
       },
     },

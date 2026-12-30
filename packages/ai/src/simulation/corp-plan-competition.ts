@@ -1,5 +1,6 @@
+import { compareFundedDefense, type DefenseComparison } from "./corp-funded-window";
 import { drawInventory } from "../corp/hand-management/stock-draw-terms";
-import { preparedHand, reviewHandDraws } from "./corp-hand-outlook";
+import { beatsHeldDraw, preparedHand, reviewHandDraws } from "./corp-hand-outlook";
 import { assessRootPlacement } from "../corp/defense/root-placement-value";
 import type { CorpTurnForecast, CorpTurnStep } from "@netgrid/engine";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
@@ -129,6 +130,7 @@ function finalClick(
   scoreHorizon = false,
   independentActions = false,
   preparationFor?: (index: number) => Price["preparation"],
+  separateBudgets = false,
 ) {
   const { input } = s;
   const view = input.playerView;
@@ -147,9 +149,18 @@ function finalClick(
   const separateProjects = independentActions && hqHold && contestedInstall &&
     scoreHorizon && discount !== undefined;
   const existing = separateProjects ? installedAgendas(view.servers) : [];
+  let extendedTurn = false;
   const projects = new Map<number, DrawProject>();
   for (const [i, move] of moves.entries()) {
     if (!agendaMove(i)) {
+      // An operation granting extra clicks is not a last-click endpoint.
+      // Compare its completed path alongside the bound agenda placements.
+      const root = roots.get(move.actionId);
+      if (separateProjects && move.type === "play_operation" &&
+          root?.known && !root.terminal && root.view.own.clicks > 0) {
+        extendedTurn = true;
+        continue;
+      }
       if (
         move.type === "gain_credit" ||
         (move.type === "advance_card" &&
@@ -214,6 +225,8 @@ function finalClick(
   // be compared from the common origin, never against a made-up reference.
   if (
     !slots.includes(reference) ||
+    extendedTurn ||
+    separateBudgets ||
     existing.length ||
     [...projects.values()].some((p) => p.agenda !== agenda)
   ) {
@@ -674,7 +687,11 @@ export function preparePlanCompetition(
   const forecast: CorpTurnForecast & {
     windows?: HoldWindows;
     openingFort?: true;
+    compareDefense?: DefenseComparison;
   } = {
+    ...(discount !== undefined && scoreHorizon
+      ? { compareDefense: compareFundedDefense(discount) }
+      : {}),
     ...(windows ? { windows } : {}),
     ...(earlyFort ? { openingFort: true as const } : {}),
     ...engine,
@@ -896,6 +913,9 @@ export function preparePlanCompetition(
           scoreHorizon,
           independentActions,
           preparationFor,
+          // A joint invoice resolved for one endpoint must not be sent
+          // back through the single-reserve last-click comparator.
+          independentActions && slots.some((i) => !!outlooks[i]!.after.defenseBudget),
         );
       if (final && !("placements" in final))
         return {
@@ -1023,6 +1043,14 @@ export function preparePlanCompetition(
             ...open(holding.reason),
           },
         };
+      const permitted = new Map<object, ReadonlySet<string>>();
+      for (const { outlook } of offers) {
+        for (const board of [outlook!.before, outlook!.after]) {
+          if (board.defenseBudget)
+            permitted.set(board, new Set(board.defenseBudget.eligible));
+        }
+      }
+      const eligibleFor = (key: object) => permitted.get(key);
       const priced = compareLinearEndings(
         facts.context.pointsToWin,
         offers,
@@ -1042,6 +1070,7 @@ export function preparePlanCompetition(
                     if (target.agenda === id) target.schedule = plan;
                   }),
                 singleProject,
+                eligibleFor(key),
               );
             }
           : undefined,
@@ -1096,8 +1125,7 @@ export function preparePlanCompetition(
         independentActions &&
         !transfer &&
         !soleRd &&
-        hidden.length &&
-        !v.own.gripOrHq.some((card) => card.type === "agenda")
+        hidden.length
           ? drawInventory(s.input)
           : undefined;
       const tempo =
@@ -1187,6 +1215,9 @@ export function preparePlanCompetition(
                   window,
                   end.attack.rez,
                   agendas[0]!.instanceId,
+                  undefined,
+                  false,
+                  eligibleFor(end),
                 )?.[0]
               : undefined;
           funded =
@@ -1389,22 +1420,24 @@ export function preparePlanCompetition(
                 if (!action) throw Error("corp_competition:unbound");
                 return [{ index, action }];
               }),
-              offers.map(({ outlook }, slot) => ({
-                index:
-                  slots[
-                    slot < first.length
-                      ? slot
-                      : extra[slot - first.length]!.option
-                  ]!,
-                slot,
-                path: outlook!,
-                value: priced.rows[slot]!.total,
-              })),
+              offers.map(({ outlook }, slot) => {
+                const index = slots[slot < first.length ? slot : extra[slot - first.length]!.option]!;
+                return {
+                  index,
+                  head: currentLegalActionsById(s.input).get(entries[index]!.binding.action)!,
+                  slot,
+                  path: outlook!,
+                  value: priced.rows[slot]!.total,
+                };
+              }),
               ["reference", "change", "tie"].includes(ranked.reason)
                 ? Math.max(...rows.map((r) => r.total))
                 : undefined,
             )
           : undefined;
+      if (!pricedReference && ranked.reason === "conditional_reference" &&
+          beatsHeldDraw(drawReview, reference, ranked.leaders, rows))
+        ranked.reason = "change";
       const offense = singleProject
         ? reviewOffense(rows, reference)
         : undefined;

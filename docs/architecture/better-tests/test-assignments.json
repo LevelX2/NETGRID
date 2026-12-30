@@ -13772,7 +13772,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "e6b572cdd92802f2d4528536c30127449d85d190",
+    "observedMain": "5c8bb1403f934f832d951df35a32f963b748f24a",
     "activeNewPackets": 13,
     "ready": 13,
     "blocked": 0,
@@ -13782,8 +13782,8 @@
     "protectedMeisterDPackets": 0,
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
-    "originalOpenTQPackets": 4,
-    "activeTestQualityPackets": 17,
+    "originalOpenTQPackets": 2,
+    "activeTestQualityPackets": 15,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13793,7 +13793,7 @@
       "packages/engine/src/index-tests/mechanics/delayed-agenda-installation.test.ts",
       "packages/engine/src/index-tests/mechanics/territory-trash.test.ts"
     ],
-    "note": "483 Aufträge abgenommen, 17 offen. Alle 13 BT-Pakete sind mit gebundenen Importdaten und eindeutiger Fallauswahl für Dot bereit. BT-096 bleibt eine Teilrückgabe mit offener lokaler Abnahme. TQ-24-F07 erhält die zwei nativen Linux-HTTP-Restfälle zur begrenzten Umgebungsprüfung; TQ-27-F42 erhält nur den unabhängigen FR-Textreview. F44/F45 bleiben wegen fehlender versionsgebundener Windows-Artefakte blockiert. Für diese Materialübergabe wurden keine Tests, Spiele, Builds oder Typechecks ausgeführt.",
+    "note": "485 Aufträge abgenommen, 15 offen. F42 und F45 sind vollständig in main. F42 verändert nur das freigegebene deutsche MW-R22-Bild; FR-Originale unverändert, gesicherter und attestierter Bildrelease sowie inkrementeller Bezug abgeschlossen. F44 ist nach einem echten performance_build_missing im installierten Storage-CLI offen; Ursache ist die fehlende Einbindung der Leistungsmetadaten im Release-CLI. Keine Testabschwächung oder falsche Gastabnahme. Zwei weitere Rollbackfälle benötigen echten Launcher-Handoff mit passendem veröffentlichtem Kandidaten. 13 BT-Aufträge und Linux-HTTP bleiben getrennt.",
     "previousObservedMain": "d3c797d7d5be881350e88c6c9fc63e803c71031f",
     "sourceReconciliationPackets": 0,
     "observedAt": "2026-12-30",
@@ -13801,8 +13801,8 @@
     "remainingFilesWithUnacceptedScope": 4,
     "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
     "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
-    "acceptedOriginalTQPackets": 327,
-    "acceptedTestQualityPackets": 483,
+    "acceptedOriginalTQPackets": 329,
+    "acceptedTestQualityPackets": 485,
     "partialReturns": 1
   },
   "meisterDRelease": {
@@ -14117,8 +14117,8 @@
   ],
   "oldTQReview": {
     "date": "2026-12-30",
-    "acceptedPackets": 327,
-    "remainingPackets": 4,
+    "acceptedPackets": 329,
+    "remainingPackets": 2,
     "acceptedInThisReconciliation": [
       {
         "code": "TQ-27-F34",
@@ -14164,27 +14164,10 @@
         }
       },
       {
-        "code": "TQ-27-F42",
-        "url": "https://chatgpt.com/space/page_753233f54d508191aa83af5f0790ddb5",
-        "title": "TQ-27-F42 · Werkzeuge und Root-Tests · Kartenrahmen und Satz",
-        "category": "teilabnahme_rest_offen",
-        "dotSubstepReady": {
-          "date": "2026-12-30",
-          "scope": "nur unabhängiger MW-C29/C32-FR-Textreview",
-          "overallAcceptance": false
-        }
-      },
-      {
         "code": "TQ-27-F44",
         "url": "https://chatgpt.com/space/page_35d9effa29b8819197531c6a7b87207c",
         "title": "TQ-27-F44 · Werkzeuge und Root-Tests · Windows-Gast und Wiederherstellung",
-        "category": "artefakte_fehlen"
-      },
-      {
-        "code": "TQ-27-F45",
-        "url": "https://chatgpt.com/space/page_4c69dc38e66481919722bd8eecec463e",
-        "title": "TQ-27-F45 · Werkzeuge und Root-Tests · Windows-Start und Update",
-        "category": "artefakte_fehlen"
+        "category": "release_cli_performance_bindung_fehlt"
       }
     ],
     "evidence": "docs/Berichte/Better-Tests-Abgleich311/Altauftraege-Abgleich-3012/",
@@ -15324,6 +15307,223 @@
         "commit": "ad63746300fd8d00612f1ca0d53927545ddac162",
         "round": "B18",
         "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-27-F45",
+        "url": "https://chatgpt.com/space/page_4c69dc38e66481919722bd8eecec463e",
+        "date": "2026-12-30",
+        "passed": 4,
+        "unit": "Original-Smoke-Etappen",
+        "commit": "8c5e3d215019f2d95ceb68a9c7c0f30ced6890aa",
+        "mainCommit": "38d7c65c5a10de2cfe835905fbb2642bc5cc7c89",
+        "buildSource": "d11a53be2ec81e2dd7a0b722ba7e08232888cbfe",
+        "build": {
+          "startedUtc": "2026-12-30T16:56:59.1664511Z",
+          "endedUtc": "2026-12-30T17:01:34.1348904Z",
+          "source": "d11a53be2ec81e2dd7a0b722ba7e08232888cbfe",
+          "exitCode": 0,
+          "output": "output/w",
+          "mutex": "Local\\NETGRID-Studio-TypeScript"
+        },
+        "files": [
+          {
+            "path": "scripts/smoke-windows-first-run.mjs",
+            "finalSha256": "d4fc2a53240725f067ad1e36416d54cfda704b9109a525c188f3faa72dec18a8",
+            "gitBlob": "38f5e67c9bc60f19a493be87e340efc11ee8956b"
+          },
+          {
+            "path": "scripts/smoke-windows-launcher.mjs",
+            "finalSha256": "48ddcc8151fa02463076e1979190f6cff03b3077de22564446e29da89a6ae090",
+            "gitBlob": "42ec5cebbec73c4eb0b4ff4a157d0bce49a23521"
+          },
+          {
+            "path": "scripts/smoke-windows-release-output.mjs",
+            "finalSha256": "9647a57f128fd856f9e4d5dc42839f423ef77d510b04a41b66c3e2779f5d44b5",
+            "gitBlob": "45bb420d76b610a30d506aea0636822fd3201ecc"
+          },
+          {
+            "path": "scripts/smoke-windows-updater.mjs",
+            "finalSha256": "e51ae5b2eb54c6c4ba21b9931955fe47f8feaccdae33ecd167d2483ab8051490",
+            "gitBlob": "5905491f6b79c4595754de072e9c98d982a830ee"
+          }
+        ],
+        "productIdentity": {
+          "displayVersion": "V1.0",
+          "productVersion": "1.0",
+          "installerVersion": "1.0.14100",
+          "buildNumber": 14100,
+          "commit": "d11a53be2ec81e2dd7a0b722ba7e08232888cbfe",
+          "commitShort": "d11a53be2e",
+          "commitTimestamp": "2026-12-30T17:33:00+01:00",
+          "sourceDirty": false
+        },
+        "results": {
+          "firstRun": "existingCredentialPreserved=true",
+          "launcher": "recoveryAttempts=1 diagnostics=redacted",
+          "product": "2930 image HTTP hashes and 66 previews; isolated data root and free nonstandard ports",
+          "updater": "stable/prerelease selection, disagreeing integrity sources and altered artifact rejected, offline nonfatal, real audit requiresBoundParentAndProceed=true"
+        },
+        "summary": "Vier Originalsmokes vollständig grün. Unveränderter Releasebuild mit freigegebenem Web-Typecheck unter gemeinsamer Sperre. Update-Smoke bindet den tatsächlichen Launcher-Handoff; Rollback wird korrekt nur als Vertragsprüfung bezeichnet. Keine Behauptung einer nativen Rollbackausführung.",
+        "evidence": [
+          "output/f45-release-build.json",
+          "output/f44-installer-base.log",
+          "output/f45-product-smoke.log",
+          "output/f45-updater-reviewed.log"
+        ],
+        "evidenceRoot": "C:/Users/Lui/.codex/worktrees/better-tests-windows-3012/NETGRID",
+        "changed": true,
+        "noNewTests": true
+      },
+      {
+        "code": "TQ-27-F42",
+        "url": "https://chatgpt.com/space/page_753233f54d508191aa83af5f0790ddb5",
+        "date": "2026-12-30",
+        "status": "abgenommen_in_main",
+        "mainCommit": "5c8bb1403f934f832d951df35a32f963b748f24a",
+        "priorTestCommit": "e60bfa489ed615de378dcda2f8a8ad3790645a3a",
+        "additionalTestCommit": "955022f5b410a53b39572d542d92fab489387402",
+        "files": [
+          {
+            "path": "scripts/lib/localized-operation-card-renderer.test.mjs",
+            "finalSha256": "b9694b3bb6b53cb9be1ad43073db397ccc80ebec2e76d4d1660f73bd3388e954",
+            "gitBlob": "20e0a2ecb762c3841400a3f676695cc5661ceb20"
+          },
+          {
+            "path": "packages/cards/src/specs/maintenance-window/mw_r22_alibi-contact.card-spec.ts",
+            "finalSha256": "bbee334070c96ded770a5c6bdac3043c963668792c022a83f9565164046af459",
+            "gitBlob": "869008ccfd46c9879ab9c9f9b532b86bceed3843"
+          },
+          {
+            "path": "data/card-assets/maintenance-window/cards.images.json",
+            "finalSha256": "b546d1fbcb9cc2a66fff21e1bacb022584431b3496a435434f34fb59dc75eaa0",
+            "gitBlob": "19c40eb644585ce335101c43fa058d6af3b73d4b"
+          },
+          {
+            "path": "data/card-assets/browser-display-assets.json",
+            "finalSha256": "93211acd39499dc1d9d520ff1775952051b988125c86d0def83f50b8ab8ad9f6",
+            "gitBlob": "f4f9d68c7f735952e19ca1ce1dacd5e343ff2bed"
+          },
+          {
+            "path": "data/card-assets/delivery-selection.json",
+            "finalSha256": "5f83a1bdd1dc549f430f324b03032007ca51cf992144ca88e6bf1a2fad9b74cd",
+            "gitBlob": "eb2063639a727f62c6e60147a8b4b0311eca9d07"
+          }
+        ],
+        "changedTestFilesInTotal": 15,
+        "remainingOriginalOperationCases": 5,
+        "remainingOriginalOperationCasesPassed": 5,
+        "directSymbolCasesPassed": 2,
+        "newTestDeclarations": 0,
+        "reusedEvidence": "14 previously integrated test files / 96 original cases, two Engine cases, exact same Firefox-delivered and decoded MW-R22 bytes and prior offline reconstruction; unchanged API and workspace code confirmed between e5debe1082d and d11a53be2e",
+        "originalFrench": {
+          "result": "Original French texts and published images retained",
+          "actualProduction": "scripts/render-french-card-shells.mjs maintenance-window --render --printings mw_c29_overhaul,maintenance_window_mw-c32",
+          "originalFonts": {
+            "mw_c29_overhaul": 32,
+            "maintenance_window_mw-c32": 32.5
+          },
+          "minimum": 28,
+          "originalTextsAndEngineUnchanged": true,
+          "temporaryDraftsNotAccepted": true,
+          "reason": "The DE/EN published-face regression must select DE/EN in its actual native renderer; an unrequested FR run used another typography path."
+        },
+        "counterprobe": {
+          "source": "C:/Users/Lui/.codex/worktrees/better-tests-rest-3012/NETGRID/packages/cards/src/specs/maintenance-window/mw_c26_bridge-funding.card-spec.ts",
+          "restoredSha256": "c4d554eb87e1d6c4fa756d02af80d1dc5ecbaa5d5ec0f2e124f5bf4401cdff96",
+          "negativeExit": 1,
+          "expectedFailure": "Published Operation differs: 627 de",
+          "restoredExit": 0,
+          "temporaryChangeRestoredExactly": true
+        },
+        "publication": {
+          "id": 504301231,
+          "url": "https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-better-tests-f42-20261230",
+          "tag": "assets-game-better-tests-f42-20261230",
+          "immutable": true,
+          "publishedAt": "2026-12-30T17:42:32Z",
+          "target": "5f71e274a58f2b06aa16bd21da0c0001bfad4ff1",
+          "planSha256": "8e346099ba32d4a103808d8744438dce26e9956e558d5cdc1ebb6e743c4930cb",
+          "backup": {
+            "basisCommit": "ffd5bdc0dd8803643cf6d734e76cc9556dec8e32",
+            "planSha256": "8e346099ba32d4a103808d8744438dce26e9956e558d5cdc1ebb6e743c4930cb",
+            "manifestSha256": "7bdeafd4ddec26934c5e941f81b9efca0837817f073998780a3352cd29f9468a",
+            "folder": "paket-8e346099ba32d4a103808d8744438dce26e9956e558d5cdc1ebb6e743c4930cb",
+            "synchronizedFiles": 4,
+            "copiedFiles": 4,
+            "copiedBytes": 3245446,
+            "cloudSpace": {
+              "requiredBytes": 3245446,
+              "availableBytes": 1047757271859
+            },
+            "restoredFrom": null,
+            "results": [
+              {
+                "kind": "game",
+                "tag": "assets-game-better-tests-f42-20261230",
+                "indexSha256": "957355ac6dff995a94f01b8a4270bbdc39ee063f2d24696915e8c754639de6d3",
+                "bindings": 2930,
+                "hashes": 2930
+              }
+            ],
+            "verifiedAt": "2026-12-30T17:40:37.387Z",
+            "report": "C:\\Users\\Lui\\.codex\\worktrees\\better-tests-rest-3012\\NETGRID\\output\\asset-backup\\8e346099ba32d4a103808d8744438dce26e9956e558d5cdc1ebb6e743c4930cb-1798652437388.json"
+          },
+          "assets": [
+            {
+              "name": "assets-game-better-tests-f42-20261230-part-0001.zip",
+              "size": 513574,
+              "digest": "sha256:fb9dcd81d72d91a1bdba6734fe59ac660a8b5a3b54bbc6c8a9b689893b4800c0",
+              "id": 973127738
+            },
+            {
+              "name": "assets-game-better-tests-f42-20261230.index.json",
+              "size": 2393316,
+              "digest": "sha256:957355ac6dff995a94f01b8a4270bbdc39ee063f2d24696915e8c754639de6d3",
+              "id": 973127472
+            }
+          ],
+          "attestationVerified": true
+        },
+        "delivery": {
+          "mode": "packages",
+          "results": [
+            {
+              "kind": "game",
+              "repository": "LevelX2/NETGRID-Assets",
+              "releaseTag": "assets-game-better-tests-f42-20261230",
+              "indexFile": "C:\\Users\\Lui\\.netgrid\\card-assets\\packages\\game\\assets-game-better-tests-f42-20261230.index.json",
+              "indexSha": "957355ac6dff995a94f01b8a4270bbdc39ee063f2d24696915e8c754639de6d3",
+              "basis": "ffd5bdc0dd8803643cf6d734e76cc9556dec8e32",
+              "target": "C:\\Users\\Lui\\.codex\\worktrees\\better-tests-rest-3012\\NETGRID\\output\\card-asset-selection",
+              "consumer": "C:\\Users\\Lui\\.codex\\worktrees\\better-tests-rest-3012\\NETGRID\\output\\card-asset-selection\\game\\957355ac6dff995a94f01b8a4270bbdc39ee063f2d24696915e8c754639de6d3",
+              "bindings": 2930,
+              "hashes": 2930,
+              "downloadedIndexBytes": 2393316,
+              "downloadedImageBytes": 513574,
+              "downloadedArchives": [
+                {
+                  "releaseTag": "assets-game-better-tests-f42-20261230",
+                  "name": "assets-game-better-tests-f42-20261230-part-0001.zip",
+                  "byteSize": 513574,
+                  "sha256": "fb9dcd81d72d91a1bdba6734fe59ac660a8b5a3b54bbc6c8a9b689893b4800c0"
+                }
+              ],
+              "cachedArchives": [],
+              "archiveReads": [
+                {
+                  "name": "assets-game-better-tests-f42-20261230-part-0001.zip",
+                  "byteSize": 513574
+                }
+              ],
+              "archiveBytes": 513574,
+              "errors": [],
+              "elapsedMs": 52754
+            }
+          ]
+        },
+        "noNewGames": true,
+        "fullyAccepted": true,
+        "summary": "Native Operationsprüfung auf den tatsächlichen DE/EN-Produktionspfad gebunden, fünf bestehende Fälle grün und echte Drucktextabweichung rot. Unveränderte FR-Originale im zuständigen Barlow-Pfad mit 32/32,5 Pixeln bestätigt. Freigegebener MW-R22-Kostenwortlaut, exakt unverändert reproduziertes neues DE-Bild, private synchronisierte Sicherung, unveränderlicher öffentlicher Index und normaler unabhängiger inkrementeller Bezug abgeschlossen; nur ein Bildhash geändert."
       }
     ]
   },
@@ -15366,5 +15566,39 @@
     ],
     "testsExecutedForDelivery": 0,
     "preparedAtMain": "e6b572cdd92802f2d4528536c30127449d85d190"
+  },
+  "localRemainderReview": {
+    "date": "2026-12-30",
+    "f45": {
+      "accepted": true,
+      "mainCommit": "38d7c65c5a10de2cfe835905fbb2642bc5cc7c89",
+      "originalSmokes": 4,
+      "archive": "https://chatgpt.com/space/page_6b28008d67c48191b58190902db1f19e",
+      "archiveVerified": true,
+      "proofSha256": "ac2e8300341f757a421a1e34a74bd9c26a27be31abe9b913d00c91be91b4a927"
+    },
+    "f42": {
+      "accepted": true,
+      "mainCommit": "5c8bb1403f934f832d951df35a32f963b748f24a",
+      "testMainCommit": "955022f5b410a53b39572d542d92fab489387402",
+      "archiveVerified": false,
+      "release": "https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-better-tests-f42-20261230",
+      "releaseId": 504301231,
+      "planSha256": "8e346099ba32d4a103808d8744438dce26e9956e558d5cdc1ebb6e743c4930cb",
+      "indexSha256": "957355ac6dff995a94f01b8a4270bbdc39ee063f2d24696915e8c754639de6d3",
+      "originalFrenchSourcesUnchanged": true,
+      "changedImageHashes": 1,
+      "unchangedOtherGameBindings": 2929
+    },
+    "f44": {
+      "accepted": false,
+      "artifactSource": "d11a53be2ec81e2dd7a0b722ba7e08232888cbfe",
+      "baseVersion": "1.0.12985",
+      "updateVersion": "1.0.14100",
+      "verifiedPayloadFiles": 14691,
+      "sandboxRunId": "4b2959c74bde480eb4cd3f7072381c31",
+      "status": "matrix failed at pre_update_backup_failed / performance_build_missing; cleanup complete; root fix in progress",
+      "oldRollbackHarness": "requires actual launcher-owned handoff and genuine GitHub candidate; synthetic parent is not an allowed substitute"
+    }
   }
 }

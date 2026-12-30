@@ -212,7 +212,10 @@ type StrategicVariant =
   | { alternativeSite: string }
   | { earlyFort: true }
   | { contestedAction: string }
-  | { developAgenda: true }
+  | {
+      developAgenda: true;
+      compareDefense: import("../../simulation/corp-funded-window").DefenseComparison | undefined;
+    }
   | { newScoreFortFor: string };
 
 export function corpContext(
@@ -484,7 +487,7 @@ function assembleCorpContext(
   );
   const closingRez =
     variant && "developAgenda" in variant
-      ? reviewClosingRezs(input)
+      ? reviewClosingRezs(input, variant.compareDefense)
       : undefined;
   const arbitratedDomain = closingRez
     ? {

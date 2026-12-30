@@ -269,7 +269,24 @@ jobs:
       - name: Require every static check
         run: test "${{ needs.typecheck.result }}" = success && test "${{ needs.game-images.result }}" = success && test "${{ needs.production-images.result }}" = success && test "${{ needs.contracts.result }}" = success
 
+  # Resolve one immutable cache key for the whole matrix, including partial reruns.
+  ai-timing-plan:
+    name: AI timing plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      key: ${{ steps.profile.outputs.cache-matched-key }}
+    steps:
+      - id: profile
+        uses: actions/cache/restore@v4
+        with:
+          path: .netgrid-ci/ai-timings.json
+          key: netgrid-ai-timings-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: netgrid-ai-timings-v1-
+          lookup-only: true
+
   package-tests:
+    needs: ai-timing-plan
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -341,8 +358,30 @@ jobs:
       - name: Prepare bound game images for Web tests
         if: matrix.suite == 'web'
         uses: ./.github/actions/game-assets
+      - name: Load pinned AI timings
+        if: matrix.suite == 'ai' && needs.ai-timing-plan.outputs.key != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: .netgrid-ci/ai-timings.json
+          key: ${{ needs.ai-timing-plan.outputs.key }}
+          fail-on-cache-miss: true
+      - name: Select pinned AI timings
+        if: matrix.suite == 'ai' && needs.ai-timing-plan.outputs.key != ''
+        run: echo "NETGRID_AI_TIMINGS_FILE=$GITHUB_WORKSPACE/.netgrid-ci/ai-timings.json" >> "$GITHUB_ENV"
+      - name: Enable AI file measurements
+        if: matrix.suite == 'ai' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: echo "NETGRID_AI_TIMING_DIR=$RUNNER_TEMP/ai-timings" >> "$GITHUB_ENV"
       - name: Run tests
         run: ${{ matrix.command }}
+      - name: Record AI file measurements
+        if: matrix.suite == 'ai' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-timings-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/ai-timings/part-*.json
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
 
   regression-comparison:
     name: CI regression comparison
@@ -371,12 +410,51 @@ jobs:
   tests:
     name: Test suite
     if: ${{ !cancelled() }}
-    needs: package-tests
+    needs: [package-tests, ai-timing-plan]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Require every test group to pass
         run: test "${{ needs.package-tests.result }}" = "success"
+
+      - uses: actions/checkout@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            packages/ai/src
+      - uses: actions/setup-node@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          node-version: 24
+      - name: Load pinned AI timings
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.ai-timing-plan.outputs.key != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: .netgrid-ci/ai-timings.json
+          key: ${{ needs.ai-timing-plan.outputs.key }}
+          fail-on-cache-miss: true
+      - name: Select pinned AI timings
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.ai-timing-plan.outputs.key != ''
+        run: echo "NETGRID_AI_TIMINGS_FILE=$GITHUB_WORKSPACE/.netgrid-ci/ai-timings.json" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          pattern: ai-timings-*
+          path: ${{ runner.temp }}/ai-timings
+          merge-multiple: true
+      - name: Verify the six selections and refresh AI timings
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          NETGRID_AI_TIMING_DIR: ${{ runner.temp }}/ai-timings
+        run: node scripts/update-ai-timings.mjs
+      - name: Save AI timings for the next run
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/cache/save@v4
+        with:
+          path: .netgrid-ci/ai-timings.json
+          key: netgrid-ai-timings-v1-${{ github.run_id }}-${{ github.run_attempt }}
 
   # The Linux software archive binds only the public text index. Image bytes
   # are prepared and verified separately before activation.

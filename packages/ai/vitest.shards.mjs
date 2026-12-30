@@ -1,3 +1,4 @@
+import { AiTimingReporter } from "../../scripts/ai-timing-reporter.mjs";
 import path from "node:path";
 import AiTestSequencer from "../../scripts/ai-test-sequencer.mjs";
 import { readFileSync } from "node:fs";
@@ -25,6 +26,9 @@ const plugins = [
 ];
 export default defineConfig({
   test: {
+    ...(process.env.NETGRID_AI_TIMING_DIR
+      ? { reporters: ["default", new AiTimingReporter()] }
+      : {}),
     sequence: { sequencer: AiTestSequencer },
     projects: [
       {

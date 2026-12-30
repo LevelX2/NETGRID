@@ -2,12 +2,16 @@ import { readFileSync } from "node:fs";
 import { validateAiTimings } from "./ai-shard-partition.mjs";
 
 // Long files gain little from a warm worker and keep the most memory.
-const ISOLATED_FROM_MS = 10_000;
+export const ISOLATED_FROM_MS = 10_000;
 
 export function readAiTimings() {
   return validateAiTimings(
     JSON.parse(
-      readFileSync(new URL("../ai-test-timings.json", import.meta.url), "utf8"),
+      readFileSync(
+        process.env.NETGRID_AI_TIMINGS_FILE ??
+          new URL("../ai-test-timings.json", import.meta.url),
+        "utf8",
+      ),
     ),
   );
 }

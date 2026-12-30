@@ -60,6 +60,18 @@ Die Paketmatrix verteilt die KI auf sechs Shards, die Engine auf drei
 und Web und Server auf jeweils zwei. Root mit Testfindung und der übrige
 Workspace laufen getrennt. Alle 15 Jobs müssen für `Test suite` bestehen.
 Der vollständige Nachtlauf nutzt dieselbe Aufteilung.
+
+`AI timing plan` legt für die Matrix einen gemeinsamen Messstand fest.
+Nach einer grünen Paketmatrix auf `main` prüft `Test suite` die sechs
+Messberichte und speichert das neue Profil im Actions-Cache. Die Zeile
+`AI timings` nennt die bisherige und die neue Run-ID. Im nächsten Lauf
+müssen die sechs Zeilen `AI runtime partition` dieselbe neue ID nennen,
+sofern inzwischen kein weiterer Messstand hinzugekommen ist. Bei leerem
+Cache beginnt die [Gewichtung](../architecture/test-tiers-and-package-boundaries-2026-07-10.md#laufzeitgewichtete-ci-shards)
+mit den eingecheckten Zeiten. Bei einem während des Laufs verlorenen
+Messstand die gesamte CI neu starten. Ein Teilwiederholungslauf benötigt
+auch die sieben Tage aufbewahrten Messberichte der erfolgreichen Jobs.
+
 Der Regressionsvergleich akzeptiert als Vorgänger auch eine vollständige
 Matrix mit fünf KI-Shards. Ein fehlender Shard macht den Vergleich mit
 dem betreffenden Lauf unmöglich.

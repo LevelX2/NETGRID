@@ -55,6 +55,7 @@ function members(jobs) {
   return jobs.filter(
     ({ name }) =>
       !(split && name === "Static checks and contracts") &&
+      name !== "AI timing plan" &&
       name !== "Test suite" &&
       name !== "CI regression comparison" &&
       name !== packageJob &&

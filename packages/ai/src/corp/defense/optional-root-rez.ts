@@ -16,6 +16,8 @@ import { campaignTrashEffort } from "../economy/deferred-start-campaign";
 import { campaignIceProtection } from "./corp-server-protection-reserve";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
 
+import type { DefenseComparison } from "../../simulation/corp-funded-window";
+
 type View = AiDecisionInput["playerView"];
 type Server = View["servers"][number];
 
@@ -132,16 +134,23 @@ export function supportImpact(
   return changes;
 }
 
-function closingWindow(input: AiDecisionInput, action: LegalAction) {
+function closingWindow(
+  input: AiDecisionInput,
+  action: LegalAction,
+  compareDefense?: DefenseComparison,
+) {
   if (!action.payload?.corpActionRiskProjectionJson) return;
   const q = readCorpActionRiskProjection(input, action);
   if (!q.complete || !q.runnerWindow.complete) return;
-  const risk = assessBoundCorpRunnerWindowRisk(input, q.runnerWindow, 0);
+  const choice = compareDefense?.(input, q.runnerWindow);
+  const risk =
+    choice?.risk ?? assessBoundCorpRunnerWindowRisk(input, q.runnerWindow, 0);
   if (risk.knowledge !== "known") return;
   const view = q.runnerWindow.projectedView;
   return {
     view: { ...view, legalActions: [], publicEvents: [] },
     price: {
+      ...(choice?.comparison ? { defenseBudget: choice.comparison } : {}),
       cash: view.own.credits,
       reserve: risk.jointRezCredits,
       maximum: risk.maximumAccessiblePoints,
@@ -154,7 +163,10 @@ function closingWindow(input: AiDecisionInput, action: LegalAction) {
 
 // Compare all voluntary root activations at the closing window with
 // the actual legal turn exit. Only Defense can release its own route.
-export function reviewClosingRezs(input: AiDecisionInput) {
+export function reviewClosingRezs(
+  input: AiDecisionInput,
+  compareDefense?: DefenseComparison,
+) {
   const v = input.playerView;
   if (
     v.own.clicks !== 0 ||
@@ -173,13 +185,13 @@ export function reviewClosingRezs(input: AiDecisionInput) {
     (a) => a.type === "rez_card" && a.payload?.rootRez === true,
   );
   if (!exit || !offers.length) return;
-  const wait = closingWindow(input, exit);
+  const wait = closingWindow(input, exit, compareDefense);
   const reviews = offers.map((action) => {
     const site = v.servers.find((s) => s.id === action.payload?.serverId);
     const card = site?.root.find(
       (c) => c.instanceId === action.source && c.known && !c.rezzed,
     );
-    const rez = closingWindow(input, action);
+    const rez = closingWindow(input, action, compareDefense);
     const active = rez?.view.servers
       .find((s) => s.id === site?.id)
       ?.root.find((c) => c.instanceId === action.source);

@@ -1,7 +1,6 @@
-import { readFileSync } from "node:fs";
 import { BaseSequencer } from "vitest/node";
 import { aiTestPath, partitionAiTests } from "./lib/ai-shard-partition.mjs";
-import { orderAiTests } from "./lib/ai-shared-tests.mjs";
+import { orderAiTests, readAiTimings } from "./lib/ai-shared-tests.mjs";
 
 export default class AiTestSequencer extends BaseSequencer {
   async sort(specs) {
@@ -27,9 +26,7 @@ export default class AiTestSequencer extends BaseSequencer {
       shard.index > shard.count
     )
       throw new Error("ai_shard_index_invalid");
-    const timings = JSON.parse(
-      readFileSync(new URL("./ai-test-timings.json", import.meta.url), "utf8"),
-    );
+    const timings = readAiTimings();
     const plan = partitionAiTests(
       specs.map((spec) => ({
         key: aiTestPath(root, spec.moduleId),

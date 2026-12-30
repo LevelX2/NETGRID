@@ -178,6 +178,11 @@ test("compares Vitest groups independently of concurrent or completed update job
           },
         ]
       : [
+          {
+            name: "AI timing plan",
+            status: "completed",
+            conclusion: "success",
+          },
           { name: packages + " / linux", status: "in_progress" },
           { name: packages + " / windows", status: "queued" },
           { name: packages, status: "completed", conclusion: "skipped" },
