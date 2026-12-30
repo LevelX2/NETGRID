@@ -7,6 +7,7 @@ import {
   isCardDefinitionId,
   isRunnerPaymentWindowId,
   type AiDecisionInput,
+  type LegalAction,
   type RunnerPaymentWindowId,
 } from "@netgrid/shared";
 import {
@@ -19,6 +20,7 @@ import type {
 } from "../defense-recovery/defense-types";
 import { runnerDrawProjectionFor } from "../../actions/action-economy-projection";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import { legalActionResourceCost } from "../../runtime/action-cost";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { runnerBreakerCapabilityCoversRole } from "../rig-coverage/coverage-card-facts";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input-types";
@@ -161,6 +163,60 @@ function paymentOriginHasResidentOwner(
   return false;
 }
 
+// Compare mutually exclusive cash payouts only when they consume the same
+// installed source and settle the same current obligation.
+function bestBoundPaymentSupport(
+  input: AiDecisionInput,
+  offers: readonly LegalAction[],
+): LegalAction | undefined {
+  const first = offers[0];
+  if (!first || offers.length === 1) return first;
+  const source = input.playerView.own.rig?.find(
+    (c) => c.instanceId === first.source,
+  );
+  const target = first.payload?.costPenaltySupportRunnerCreditTarget;
+  const cash = input.playerView.own.credits;
+  if (
+    !source ||
+    typeof target !== "number" ||
+    !Number.isSafeInteger(target) ||
+    target <= cash
+  )
+    return undefined;
+  let best: LegalAction | undefined;
+  let bestNet = 0;
+  for (const offer of offers) {
+    const p = offer.payload;
+    const ability = source.runnerPaymentSupportAbilities?.find(
+      (a) => a.sourceAbilityId === offer.abilityRef?.sourceAbilityId,
+    );
+    if (
+      !actionMatchesCurrentDecision(input, offer) ||
+      offer.source !== first.source ||
+      offer.abilityRef?.sourceCardInstanceId !== first.source ||
+      p?.costPenaltySupportWindowId !==
+        first.payload?.costPenaltySupportWindowId ||
+      p?.costPenaltySupportRunnerCreditTarget !== target ||
+      p.costPenaltySupportKind !== first.payload?.costPenaltySupportKind ||
+      p.costPenaltySupportAmountDue !==
+        first.payload?.costPenaltySupportAmountDue ||
+      p.effectKind !== "gain_credits" ||
+      !ability?.trashesSource ||
+      ability.gainCredits !== p.gainCreditsAmount ||
+      ability.creditCost !== legalActionResourceCost(offer, "credits") ||
+      ability.creditCost > cash ||
+      legalActionResourceCost(offer, "clicks") !== 0
+    )
+      return undefined;
+    const net = ability.gainCredits - ability.creditCost;
+    if (net > bestNet) {
+      bestNet = net;
+      best = offer;
+    } else if (net === bestNet) best = undefined;
+  }
+  return cash + bestNet >= target ? best : undefined;
+}
+
 export function resolvePlanBoundRunnerCostPenaltyContinuation(
   context: PlanSchedulerContext,
   previous: ResidentPlanPortfolio | undefined,
@@ -179,8 +235,8 @@ export function resolvePlanBoundRunnerCostPenaltyContinuation(
         origin?.originalActionId,
   );
   if (continuationActions.length === 0) {
-    if (boundSupportActions.length !== 1) return undefined;
-    const action = boundSupportActions[0]!;
+    const action = bestBoundPaymentSupport(context.input, boundSupportActions);
+    if (!action) return undefined;
     const candidateWindowId = action.payload?.costPenaltySupportWindowId;
     const windowId = isRunnerPaymentWindowId(candidateWindowId)
       ? candidateWindowId
@@ -210,7 +266,7 @@ export function resolvePlanBoundRunnerCostPenaltyContinuation(
         ...(origin ? { planInstanceId: origin.executorInstanceId } : {}),
         ...(origin ? { stepId: origin.sourceStepId } : {}),
         removalCondition:
-          "Use the sole current Runner payment-support action only while preserving the exact original plan action and Engine support-window id.",
+          "Use current Runner payment support only while preserving the exact original plan action and Engine support-window id.",
       });
     }
     return {

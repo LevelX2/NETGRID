@@ -7257,7 +7257,10 @@ Choice, ihre angebotenen Optionen, die Trace-ID und die aktuelle StateVersion
 werden vor einem möglichen Engine-Zahlungsfenster gesichert. Bankauszahlung
 und Fortsetzung behalten diesen Ursprung; sie übernehmen keinen ruhenden
 freiwilligen Runner-Plan. Ein fehlender oder fremder Ursprung wird auch dann
-nicht rekonstruiert, wenn nur eine Bankaktivierung legal ist. Paarung 561
+nicht rekonstruiert, wenn nur eine Bankaktivierung legal ist. Bei mehreren
+Auszahlungen derselben zu opfernden Quelle wählt der Owner den eindeutig
+höchsten Nettoertrag, der das aktuelle Zahlungsziel deckt. Die Angebote
+müssen an dasselbe Fenster und dieselbe Verpflichtung gebunden sein. Paarung 561
 prüft die vollständige native Folge Gebot sieben → Swiss-Auszahlung →
 derselbe bezahlte Gebotskopf sowie fremde Trace-/Optionsbindungen.
 
