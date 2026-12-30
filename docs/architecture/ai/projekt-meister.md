@@ -640,8 +640,12 @@ Die folgende Grenze von acht Credits gilt für einfache Geldklicks.
 Der zweite Klick braucht eine eigene Prüfung. Ohne sie verdrängte die
 Suche nach weiterem ICE den Agendaeinbau. H prüft am gerade gebauten
 Fort erneut die Entwicklung, die Kosten und das verbleibende Zeitfenster.
-Die unbekannte Nachziehkarte bleibt unbewertet. Fehlt bei gleichem
-Brett der vorausgegangene Fortplan, bleibt die P2-Suche vorrangig.
+Ohne vorausgegangenen Fortplan gibt es keine gebundene Fortsetzung.
+Im freien Vergleich verdrängt die Tycho-Erweiterung mit einer Entwicklung
+jetzt die unbewertete P2-Suche. Sie gewinnt bei gleichem gemessenem
+Risiko sieben Bewertungspunkte gegenüber dem besten anderen Zugende
+und erreicht das nächste Wertungsfenster. Die konkrete Nachziehkarte
+bleibt unbekannt.
 Replay und Zustands-Hash sichern beide kontrollierten Spielausgänge.
 Die Ergebnisse belegen keine Verbesserung der Gewinnquote. Die
 [Gegenproben zur Folgeabwehr](#folgeabwehr-vor-dem-zweiten-runner-zug)
@@ -1067,7 +1071,7 @@ Run gelten für diese knappere Lage.
 | --- | --- | --- |
 | Doppelzugriff | Beide Fortwege erreichen als P4 die Vorschau. Die P2-Pflicht für F&E sperrt die Auswahl vor der numerischen Abstimmung. | Kortexscanner vor F&E, zweimal Grundgeld. 14 Credits und eine Agenda unter vier Karten in HQ. |
 | Einfacher Zugriff, sieben Credits | Beide gesicherten Fortwege liegen drei Punkte vor HQ. Zwei sofortige Runs sind möglich. | Kortexscanner vor ein neues Fort, Stationsnetz Crystal Palace vor F&E, Priorisierte Anforderung hinter den Scanner. Acht Credits. |
-| Einfacher Zugriff, fünf Credits | Der Neubau kostet einen Credit weniger als die Verstärkung. Der zweite sofortige Run ist zu teuer. | Kortexscanner vor ein neues Fort, Forderungseinzug, Priorisierte Anforderung hinter den Scanner. 17 Credits. |
+| Einfacher Zugriff, fünf Credits | Der Neubau kostet einen Credit weniger als die Verstärkung. Der zweite sofortige Run ist zu teuer. | Kortexscanner vor ein neues Fort, Priorisierte Anforderung hinter den Scanner, einmal entwickeln. Zwölf Credits. |
 
 **Die Sperre allein erklärt die Wahl nicht.** Der getrennte private
 [Preisvergleich](corp-plan-contracts.md#frühes-wertungsfort-und-freie-geldklicks)
@@ -1106,7 +1110,16 @@ jeweils mit 1,5 Bewertungspunkten Vorsprung.
 Das erklärt die heutige Wahl im Kontrollpaar. Die damaligen Wechselgründe
 bei 25 und 26 bleiben davon getrennt.
 
-**Folgen des Neubaus mit Forderungseinzug.** Bei fünf Startcredits
+**Frühe Entwicklung und Geldreserve.** Beim einfachen Zugriff und fünf
+Runner-Credits liegt der sofortige Einbau mit einer Entwicklung drei
+Bewertungspunkte vor Forderungseinzug mit anschließendem Einbau.
+Der Scanner stoppt den Angriff auf das Fort für sieben Credits.
+Bei anschließend passivem Runner wertet H im zweiten Folgezug mit
+einem Credit Rest. Der Marker zieht den Wertungstermin gegenüber dem
+Geldweg nicht vor. Ob die zusätzliche Flexibilität eines freien Klicks
+vier Credits Reserve wert ist, bleibt zu prüfen.
+
+**Kontrollweg mit vorgegebenem Forderungseinzug.** Bei fünf Startcredits
 und einfachem Zugriff beträgt der Höchstverlust an F&E vier Punkte,
 der Mittelwert bei erfolgreichem Zugriff 19/42 Punkte. Mit der neuen
 Agenda im Fort bleibt F&E angreifbar.
@@ -2013,12 +2026,47 @@ vorzeitigem Verlust oder 19 nach der Aktivierung. Oldboy H nutzt in
 59 den Kristallwall. Unabhängig davon verschiebt er in der ursprünglichen
 Stellung 61 den Rez bis zu einem Angriff.
 
+**Abwehr und Nachzug bei 81.** Im wiederhergestellten Original decken
+die installierten HQ-Schichten gemeinsam für zehn Credits den betrachteten
+Angriff. Ein einzelnes ICE genügt dafür nicht. Die zusätzliche generische
+Suche entfällt. Die Einträge bei 82 bis 84 erinnern an den historischen
+Nachzug und enthalten keine neue Ziehaktion. Unter den 22 übrigen Karten
+sind sieben ICE. Drei können das sichtbare Rig einzeln stoppen. Das
+beweist noch keinen finanzierbaren Einbau. Der Konzernputsch bleibt
+als Vergleichsangebot erhalten. Für die damalige Stellung ist der
+vollständige freie H-Vergleich aus den gespeicherten KI-Eingaben allein
+nicht rekonstruierbar.
+
 Die [nativen Kontrollstellungen](../../../packages/ai/src/simulation/meister-mixed-hq.native.test.ts)
-prüfen den vollständigen Planer mit eigener Kartenfolge. In der frühen
-Variante bewertet H Einbau und zwei Entwicklungen, wählt aber weiterhin
-die Suche nach ICE. Ein unbekannter Nachzug hat keinen gesicherten
-Endwert. Am letzten Klick rechnet H bis zum zweiten Folgezug und wählt
-in dieser Stellung die Braindance-Kampagne hinter ICE. Für die
+prüfen den vollständigen Planer mit eigener Kartenfolge und 32 Karten in F&E.
+Bei 21 Credits führen die folgenden drei Alternativen zu diesen Preisen.
+
+| Plan | Wert | Ausschlaggebender Befund |
+| --- | ---: | --- |
+| Rauschwall vor HQ und zweimal Grundgeld | −700,125 | Die verbleibende Punktexposition beträgt 1,625. |
+| Konzernputsch in Fort 1 und zweimal entwickeln | −705 | Zehn Punkte für das nächste Wertungsfenster. Von 3,625 gefährdeten Punkten kosten höchstens die drei bis zum Runner-Sieg jeweils 13. |
+| Basiskarte auf weiteres ICE ziehen | −709,1125 | Bedingte Schätzung mit einem Abwurf. Nach Abwehrreserve, zwei entfallenen Einnahmen und vier Credits Einbaukosten bleiben nur drei für den Rez. |
+
+HQ gewinnt damit um 4,875 Punkte gegen die Offensive. Die Möglichkeit
+der sofortigen Niederlage kostet beide Wege gleich viel. Das Modell
+bewertet die Exposition bei einem Angriff und kennt die Angriffswahl des
+Runners nicht. Bei 30 Credits sind drei von 32 Karten bezahlbare Treffer.
+Die Schätzung steigt auf −706,6125. Mit sechs Credits reicht das Geld
+beim Tausch eines Geldklicks gegen Ziehen nicht für dieselbe Abwehr.
+Ohne sichtbaren Mauerbrecher aktiviert H dagegen die Braindance-Kampagne,
+installiert die Sicherheitsnetz-Optimierung in Fort 1 und entwickelt sie
+zweimal. Das belegt einen situationsabhängigen Offensivversuch.
+
+**Offene Gegenprobe.** Liegt der zweite Rauschwall bereits vor Fort 1
+und befinden sich dafür die Datenmaurer auf der Hand, baut H bei drei
+Klicks die Braindance-Kampagne in Fort 1 ein, zieht und legt die
+Datenmaurer in ein neues offenes Fort. Hier ändern sich zugleich Hand
+und Brett. Die Folge belegt weder einen sofortigen Rez noch den Grund
+für den Verzicht auf die Agenda. Vor einer Gewichtsänderung die Nutzung
+des vorbereiteten Forts mit dem Agendaeinbau an diesem Ort vergleichen.
+
+Am letzten Klick der getrennten späten Variante rechnet H bis zum
+zweiten Folgezug und wählt die Braindance-Kampagne hinter ICE. Für die
 Datenmaurer kann der Brecheraufwand nach Aktivierung von null auf zwei
 Credits steigen. Das ist eine Option der Abwehr. Ein Run und dessen
 Kosten sind nicht garantiert. Bei vorgegebenem offenem Einbau warten
@@ -2033,9 +2081,10 @@ bleibt der finanzierte Konzernputsch trotz anderer Einbauangebote
 ausführbar. Diese Kontrollen belegen die Planbarkeit. Sie erlauben
 keine Aussage über die Gewinnquote gegen aktive Gegenwehr.
 
-**Nächste Prüfung.** Den Nutzen der unbekannten Schutzkarte mit dem
-Wert zweier sicher ausführbarer Entwicklungen vergleichen. Außerdem
-prüfen, welche aktuell legalen Handentlastungen bei noch ausstehender
+**Nächste Prüfung.** Den tatsächlichen Gewinn an Wertungstempo von
+bloß vorgezogenen Markern trennen. Für den frei werdenden Klick und die
+Geldreserve jeweils die beste realisierbare Verwendung vergleichen. Außerdem prüfen,
+welche aktuell legalen Handentlastungen bei noch ausstehender
 Abwurfwahl einen belegbaren Zugabschluss ermöglichen. Das erfordert
 eine Folgeprojektion bis nach der Wahl.
 

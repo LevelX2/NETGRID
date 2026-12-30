@@ -1277,7 +1277,8 @@ gezogenen Paket sperrt den Wechsel, außer der Geldweg deckt HQ auch nach
 dem Tausch und ein offensiver Fortnutzen ist belegt. Ist die Empfehlung
 selbst ein Nachzug, muss der geschützte Wechsel zusätzlich jede andere
 bewertete Ziehalternative schlagen. Bei einer offenen Ziehbewertung
-bleibt die Empfehlung bestehen. Nach dem Aufdecken wird neu entschieden.
+bleibt die Empfehlung außerhalb des unten beschriebenen freien
+Vergleichs der generischen Abwehrsuche bestehen. Nach dem Aufdecken wird neu entschieden.
 
 Bei bereits gehaltener Agenda gelten engere Nachweise für den Vergleich.
 Er verlangt gedecktes F&E und einen belegten einfachen oder geschlossenen
@@ -1293,7 +1294,46 @@ Schätzung ohne zugesicherten Schutz. Wenn die ursprüngliche Empfehlung
 selbst ein solcher Nachzug ist, darf ein eindeutiger gemessener Sieger
 sie ablösen. Er muss alle betrachteten Nachzüge mit Preis übertreffen,
 F&E schützen und darf das geprüfte Risiko nicht erhöhen. Bei fehlender
-Schätzung bleibt die Empfehlung bestehen.
+Schätzung gilt für die allgemeine Abwehrsuche der folgende Vergleich.
+
+**Suche nach zentralem ICE.** Bei Maestro H darf eine alleinige freie
+P2-Suche für HQ oder F&E auch ohne gemischten Agendastau gegen gemessene
+Zugenden antreten. Ein aktiver Plan, konkrete Pflichten, konkurrierende
+dringende Aufträge und gebundene Wertungshilfe behalten ihre Regeln.
+Ohne eigenen Preis kann die Empfehlung einem eindeutigen belegten
+Sieger weichen. Neue unmittelbare Niederlage, unbelegter HQ-Transfer
+und unfinanzierter Agendaeinbau bleiben gesperrt. Ein ungeschützter
+Versuch braucht zusätzlich ein finanziertes nächstes Wertungsfenster,
+einen für sich nicht siegreichen Diebstahl und keinen Risikoanstieg.
+Ein Gleichstand löst allein keinen Wechsel aus. Würde der Nachzug
+allerdings einen nötigen Geldklick verbrauchen, kann der gleichauf
+liegende finanzierte Vergleichsweg ohne zusätzliche Gefahr übernehmen.
+
+Bei unmittelbarer zentraler Gefahr schätzt
+[die ICE-Suche](../../../packages/ai/src/simulation/corp-ice-search.ts)
+den Tausch eines von zwei abschließenden Geldklicks gegen eine Basiskarte.
+Davor ist höchstens ein kostenloser Einbau an anderer Stelle zulässig.
+Ein passender Treffer kann den zweiten Geldklick für den Einbau verwenden.
+Die Rechnung trennt alle ICE, allein gegen das sichtbare Rig wirksame
+Exemplare und nach Einbauuntergrenze, gedrucktem Rez und gemeinsamer
+Abwehrreserve bezahlbare Exemplare. Sie berücksichtigt Handüberlauf,
+weitere Agendapunkte im HQ und eine mögliche Finanzierungslücke. Kein
+Zugriff auf die Kartenreihenfolge. Der Vorteil umfasst höchstens den
+angesetzten Zugriff und einen vermiedenen Abwurf. Die Suchschätzung
+entfernt keine Sieggefahr. Ohne geeigneten Vergleichsweg bleibt sie offen.
+Die ICE-Suche kann einen bereits bewerteten Plan nur überholen, wenn
+sie auf dem eindeutig besten Vergleichsweg aufbaut und mehr Wert hat. Dafür müssen
+alle gemessenen Wege die unmittelbare Gefahr behalten. Es darf kein
+nächstes Wertungsfenster, kein notwendiger Abwurf und keine zusätzliche
+zugängliche Agenda aus dem Nachzug vorliegen. Andere bepreiste Nachzüge
+haben ihren eigenen Vergleich.
+
+Im freien H-Vergleich mit Wertungshorizont wird bei akuter Sieggefahr
+der Punktpreis auf die noch zum Sieg fehlenden Punkte begrenzt. Das
+ergibt eine Obergrenze für den mittleren wirksamen Verlust. Maximum,
+ungekürzte Exposition und der eigene Preis für die unmittelbare
+Sieggefahr bleiben getrennt. Das Modell kennt keine Wahrscheinlichkeit,
+mit der ein Mensch diesen Angriff wählen würde.
 
 Bei drei Geldklicks als Vergleichsweg kann H einen Nachzug mit zwei
 Einbauten schätzen. Derzeit gilt das für eine einzelne Agenda, kein
@@ -5754,8 +5794,12 @@ Economy-Support an; weiterer gezielter Draw ist unzulässig. Unbekannte oder
 unvollständige Quotes werden nicht als Effektlücke umgedeutet.
 
 Diese Unterscheidung gilt für den jeweils gebundenen Schutzeffekt und Server.
-Ein bereits finanzierbarer HQ-Blocker verhindert eine redundante zentrale
-HQ-Suche. Er erfüllt keinen unabhängigen Score-Schutzbedarf auf einem anderen
+Der gemeinsame Abwehrvergleich prüft für den zentralen Suchbedarf
+auch Kombinationen der installierten ICE mit dem verfügbaren Geld
+einschließlich möglicher Basiseinnahmen nach Schuld und Pflichtzahlung.
+Nur ein belegter vollständiger Stopp ohne Punktzahlung unterdrückt so die
+Suche. Zweckgebundene Zahlungen dürfen nur ihr jeweiliges Ziel finanzieren.
+Der Stopp erfüllt keinen unabhängigen Score-Schutzbedarf auf einem anderen
 Server und sperrt dessen delegierte ICE-Suche nicht. Gleichlautende
 Ziehaktionen werden über Parent, Need und Zielserver auseinandergehalten.
 
