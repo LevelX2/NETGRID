@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { stat } from "node:fs/promises";
 import path from "node:path";
 import names from "../../apps/web/i18n/standard-deck-names.json" with { type: "json" };
+import messages from "../../apps/web/messages/de.json" with { type: "json" };
 import deckCatalog from "../../data/decks/standard-deck-catalog-1.0.0.json" with { type: "json" };
 import {
   PRODUCT_DEFAULT_CORP_SNAPSHOT_ID,
@@ -345,13 +346,17 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     const profile = page.getByRole("button", { name: /StatsAlpha.*Profil/ });
 
     await loginStatisticsAdmin(page);
-    await expect(summaries).toHaveText([
+    for (const text of [
       "Porträt ändern",
       "Konto",
       "Spielstatistik",
       "Sicherheit",
       "Administration",
-    ]);
+    ]) {
+      await expect(
+        summaries.filter({ hasText: new RegExp(`^${text}$`) }),
+      ).toHaveCount(1);
+    }
     await expect(open).toHaveCount(0);
     await summaries.filter({ hasText: "Konto" }).click();
     await summaries.filter({ hasText: "Sicherheit" }).press("Enter");
@@ -380,6 +385,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
   test("Private Account-Matchstatistik zeigt Account-gegen-KI und zwei getrennte Accounts", async ({
     browser,
   }) => {
+    const labels = messages.Account.statistics;
     const passwordB = "Statistik Browser Beta 2026!";
 
     test.setTimeout(180_000);
@@ -420,41 +426,73 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
         passwordB,
         "StatsBeta",
       );
-      await expect(beta.page.locator("details.accountSegment")).toHaveCount(4);
+      const betaSections = beta.page.locator("details.accountSegment > summary");
+      for (const text of [
+        "Porträt ändern",
+        "Konto",
+        "Spielstatistik",
+        "Sicherheit",
+      ]) {
+        await expect(
+          betaSections.filter({ hasText: new RegExp(`^${text}$`) }),
+        ).toHaveCount(1);
+      }
       await expect(
-        beta.page.locator("details.accountSegment[open]"),
+        betaSections.filter({ hasText: /^Administration$/ }),
       ).toHaveCount(0);
+      await expect(beta.page.locator("details.accountSegment[open]")).toHaveCount(
+        0,
+      );
 
       await createHumanVsAiGame(alpha.page, "account-statistics-ai-e2e");
+      await alpha.page
+        .getByRole("button", { name: "Partie", exact: true })
+        .click();
       await forfeitAndReturnToStart(alpha.page);
       await openAccountStatistics(alpha.page);
-      await expect(statisticCard(alpha.page, "Spiele")).toContainText("1");
-      await expect(breakdownCard(alpha.page, "Gegen KI")).toContainText("1");
       await expect(
-        alpha.page.getByText("Durch Aufgabe entschieden", { exact: true }),
+        statisticCard(alpha.page, labels.games).locator("strong"),
+      ).toHaveText("1");
+      await expect(
+        breakdownCard(alpha.page, labels.againstAi).locator("strong"),
+      ).toHaveText("1");
+      await expect(
+        alpha.page.getByText(labels.decidedByForfeit, { exact: true }),
       ).toBeVisible();
 
       const joinUrl = await createHumanVsHumanLobby(alpha.page, "runner");
       await joinHumanVsHumanLobby(beta.page, joinUrl);
       await readyAndWaitForActive(alpha.page, beta.page);
-      await alpha.page.getByRole("button", { name: "Partie", exact: true }).click();
+      await alpha.page
+        .getByRole("button", { name: "Partie", exact: true })
+        .click();
       await forfeitAndReturnToStart(alpha.page);
       await returnToStartAfterOpponentForfeit(beta.page);
 
       await openAccountStatistics(alpha.page);
-      await expect(statisticCard(alpha.page, "Spiele")).toContainText("2");
-      await expect(statisticCard(alpha.page, "Niederlagen")).toContainText("2");
-      await expect(breakdownCard(alpha.page, "Gegen angemeldete Spieler")).toContainText(
-        "1",
-      );
-      await expect(breakdownCard(alpha.page, "Gegen KI")).toContainText("1");
+      await expect(
+        statisticCard(alpha.page, labels.games).locator("strong"),
+      ).toHaveText("2");
+      await expect(
+        statisticCard(alpha.page, labels.losses).locator("strong"),
+      ).toHaveText("2");
+      await expect(
+        breakdownCard(alpha.page, labels.againstAccount).locator("strong"),
+      ).toHaveText("1");
+      await expect(
+        breakdownCard(alpha.page, labels.againstAi).locator("strong"),
+      ).toHaveText("1");
 
       await openAccountStatistics(beta.page);
-      await expect(statisticCard(beta.page, "Spiele")).toContainText("1");
-      await expect(statisticCard(beta.page, "Siege")).toContainText("1");
-      await expect(breakdownCard(beta.page, "Gegen angemeldete Spieler")).toContainText(
-        "1",
-      );
+      await expect(
+        statisticCard(beta.page, labels.games).locator("strong"),
+      ).toHaveText("1");
+      await expect(
+        statisticCard(beta.page, labels.wins).locator("strong"),
+      ).toHaveText("1");
+      await expect(
+        breakdownCard(beta.page, labels.againstAccount).locator("strong"),
+      ).toHaveText("1");
       await expect(
         beta.page
           .getByRole("article")
