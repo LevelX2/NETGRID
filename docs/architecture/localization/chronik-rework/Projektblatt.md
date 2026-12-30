@@ -36,12 +36,12 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 
 | Gegenstand | Belegter Stand |
 | --- | --- |
-| Produktstand | CHR-06a.2 ist unabhängig abgenommen und mit `cfc1ec88a0c1761f6d38e84f0c0248bcf5284c47` nach main übernommen und normal auf origin/main gesichert; exakte Remote-SHA bestätigt. Neuere fremde main-Änderungen bleiben erhalten. Frühere abgelehnte Rückgaben bleiben geschützt |
+| Produktstand | CHR-06a.3 ist lokal unabhängig abgenommen und bis `a537fadda594636567c358fc4e1b8392003a4cee` im eigenen Branch gesichert, einschließlich main `0b7cafc3ff`. Dieser lokale Stand ist nicht nach main übernommen oder gepusht; letzter eigener veröffentlichter Produktstand bleibt CHR-06a.2 in `cfc1ec88a0` |
 | Eigener Arbeitsbereich | `codex/chronik-rework` in `C:/Users/Lui/.codex/worktrees/chronik-rework/NETGRID`; main entwickelt sich durch andere Threads weiter |
-| Gesamtgoal | Pausiert; keine Gesamtabnahme oder automatische Reaktivierung |
-| Gesonderter Paketzyklus | Gesondert freigegebene Lieferprüfung alle 30 Minuten; operative Wiederaufnahme und Schedulerzustand führt das private Journal |
-| Zuletzt geprüftes Produktpaket | [CHR-06a.2 · Private Stack-Suche als Sichtparameter · P2](https://chatgpt.com/space/page_ce0d92de31848191b48557d050ca66d3) ergänzt denselben Suchowner und dieselbe Ergebnisliste um private Sicht; aktuelle mechanische Herkunft bleibt hashwirksam. Lokal geprüft und integriert |
-| Aktuelles Dot-Paket | [CHR-06a.3 · Heap→Grip im gemeinsamen Suchablauf · P2](https://chatgpt.com/space/page_0c21bdcb2b208191a576bbbd7702d9e6) ist geliefert; unabhängiger Intake bestanden, lokale Abnahme läuft auf fester Basis cfc1ec88a0c1761f6d38e84f0c0248bcf5284c47. Öffentliche Einzelrücknahme ohne Mischen durch denselben Suchowner |
+| Gesamtgoal | Aktiv; fortlaufende lokale Umsetzung CHR-01 bis CHR-15 bis zur unabhängigen Gesamtabnahme |
+| Gesonderter Paketzyklus | 30-Minuten-Dot-Zyklus pausiert. Der aktuelle Zielauftrag arbeitet lokal weiter; keine neuen Dot-Aufträge oder automatische Reaktivierung |
+| Zuletzt geprüftes Produktpaket | CHR-06a.3: Intake, Paket-, Integrations- und späterer main-Abgleich unabhängig bestanden; nur lokal übernommen |
+| Aktuelles Arbeitspaket | CHR-06a.4: vorhandene Suchparameter zuordnen und native Ressourcen-/Hardwareprobe ergänzen. Gemeinsamer Owner und Ergebnisliste unverändert; aktuelle Prüfung lokal |
 | Produktumfang | Chronikmodell ohne Tests: 138 Dateien/27.101 physische TS/TSX-Zeilen. Eigenes CHR-06a.3-Rohpaket: 27.087 → 27.102 (+15). Incoming main 786e30186e: 27.086 (−1 fremde Modellzeile); kombiniert 27.101, weiter +15 eigene Zeilen zum incoming main. Ursprünglich 25.677, insgesamt +1.424; keine Gesamtreduktion. Rohprodukt 9 Dateien +133/−42; Tests/Hilfen 4 +289/−0; Sprachkataloge 3 +3/−0; Rohdoku 3 +28/−4, lokale Integration/Dokumentationspflege getrennt |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
@@ -196,6 +196,20 @@ kombinierten Produkt ohne Diagnose. Die alte TS2741 ist durch die bereits
 auf main ergänzte Testfixture geschlossen; das ist keine eigene Heap-Korrektur.
 Keine Browser-/Undo-/Hör- oder Gesamtabnahme.
 
+**CHR-06a.4 · Vorhandene Suchparameter und Restzuordnung.** Die zehn
+aktuellen Stack-/Heap-CardSpecs sind als Parameter derselben nativen Suche
+zugeordnet. Die beiden Territory-Profile benötigen keinen Produktzweig.
+Eine gemeinsame native Probe ergänzt Treffer und zulässige leere Auswahl,
+einen tatsächlichen Aktionspunkt ohne Suchcredits, Fähigkeitsbindung,
+Mischen, Replay-Endhash und die Ergebnisliste. DE/EN/FR, Runner, Korp,
+Beobachter und drei Modi sind geprüft. Der ungewählte Gegenkandidat ist
+jeweils ein tatsächlich zulässiger weiterer Fund. Die zwei Fälle sind grün;
+3 strikte Roots der neuen Datei samt echten Ambient-Einstiegen umfassen
+2.689 Programmdateien ohne Diagnose, gebunden an Test-SHA und Kandidatenbaum.
+Die [Profilmatrix](Migrationskarte.md#gemeinsame-suche-in-stack-und-heap)
+trennt offene Vorstufen und Mutationsowner von dieser Teilabnahme.
+Produktmodell unverändert: 138 Dateien/27.101 Zeilen; nur Tests und Doku.
+
 Weitere abgenommene Bausteine umfassen gebundene Runzahlungen und
 Rückversetzungen, den gemeinsamen Primäreinstieg, Ziehinstallation mit
 Speicherwahl, Marker je öffentlichem ICE-Ziel, FIFO-Tagprävention,
@@ -289,7 +303,8 @@ Die Kennungen bezeichnen fachliche Arbeit, keine chronologische
 Fertigstellungszusage. Innerhalb der noch offenen Familien werden kleine
 zusammenhängende Teilpakete mit festem Stand, Gegenprobe und eigener
 Abnahme geschnitten. Der aktuelle Einzelzuschnitt steht in der
-Migrationskarte und auf dem jeweils einen laufenden Dot-Auftrag.
+Migrationskarte; bei Cloud-Bearbeitung ergänzt die jeweilige Auftragsseite
+die feste Übergabebasis und Rückgabe.
 
 | Bereich | Verbindliches Ergebnis und Abschlussgrenze |
 | --- | --- |
@@ -323,7 +338,7 @@ von CHR-04 sowie die Pilotabnahmen CHR-05b/c bleiben eigenständig.
 CHR-12.9 bezeichnet Hinweise; `04a.12.9` ist ein eigener Zahlungsfall.
 
 Nach jeder Teilabnahme die nächste offene Aufgabe anhand der Migrationskarte
-und der laufenden Dot-Aufträge auswählen. Bekannte Varianten verwenden
+und des aktuellen Paketstands auswählen. Bekannte Varianten verwenden
 ihren gemeinsamen Owner. Die Reihenfolge darf keinen noch offenen Pfad
 durch eine globale Fertigmeldung verdecken. Weitere bei der Bestandsaufnahme
 belegte Wege gehören als Teilpakete in denselben Gesamtumfang.
@@ -405,7 +420,8 @@ weniger übertragene Daten noch kürzere Laufzeit.
 - Abgenommenen Paketstand lokal committen und mit seinem geprüften Baum
   sichern. Prüfergebnis, Scope, Grenzen und nächste Handlung müssen ohne
   Ursprungsdialog nachvollziehbar sein.
-- Der freigegebene Dot-Zyklus umfasst Lieferung prüfen, gezielt testen,
+- Der gesonderte Dot-Zyklus ist aktuell pausiert. Sein beauftragter Umfang
+  bei ausdrücklicher Fortsetzung lautet: Lieferung prüfen, gezielt testen,
   unabhängig abnehmen, lokal nach main übernehmen, normal origin/main
   pushen und genau ein nächstes kleines P2-Paket einreihen. Eine
   Dot-Lieferung ist noch keine lokale Abnahme. Ungeprüfte Kandidaten
@@ -417,6 +433,11 @@ weniger übertragene Daten noch kürzere Laufzeit.
   Deployment, Wiki-Push, breiten Lauf oder unbestätigten Löschvorgang.
   Dot erhält keine eigenen Integrations-, Push-, Zeitplan- oder
   Folgeauftragsrechte. Ein Nutzerstopp hat Vorrang.
+
+Der aktuell aktive Goalauftrag führt die restliche Umsetzung lokal aus.
+Main-Übernahme, Push, PR, neue Dot-Aufträge und Zeitpläne bleiben bis zu
+einem entsprechenden späteren Auftrag ausgesetzt. Die Worktree- und
+Reviewregeln gelten weiter.
 
 ## Offene Entscheidungen und Abschluss
 
