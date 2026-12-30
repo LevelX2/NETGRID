@@ -275,9 +275,10 @@ it.each([
         stop ? "maintenance" : "normal",
       ]);
       game.apply(action, decision.selectedChoices);
-      expect(game.state.pendingChoice?.options[0]?.metadata?.creditCost).toBe(
-        stop ? 4 : 1,
-      );
+      expect(
+        game.state.pendingChoice?.options.find((option) => option.id === "pay")
+          ?.metadata?.creditCost,
+      ).toBe(stop ? 4 : 1);
       game.apply(
         getLegalActions(game.state, "runner").find(
           (a) => a.type === "resolve_choice",

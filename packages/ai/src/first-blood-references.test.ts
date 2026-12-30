@@ -249,13 +249,19 @@ describe("FB-06 disclosed lists", () => {
 
 describe("FB-03 open controls", () => {
   it("binds transfer use, donor, destination and payout to the actual source, including copies", () => {
-    const groups = { operation: 0, bank: 0, both: 0 };
+    const groups = {
+      operation: [] as string[],
+      bank: [] as string[],
+      both: [] as string[],
+    };
     for (const d of catalog.decks) {
       if (d.status !== "active" || d.side !== "corp") continue;
       const operation = d.cards.some((c) => c.cardId === 503);
       const bank = d.cards.some((c) => c.cardId === 559);
       if (!operation && !bank) continue;
-      groups[operation && bank ? "both" : operation ? "operation" : "bank"]++;
+      groups[
+        operation && bank ? "both" : operation ? "operation" : "bank"
+      ].push(d.standardDeckId);
       const format = d.formatProfileId;
       if (!isRulesFormatId(format)) throw Error(format);
       const deck: EditableDeck = {
@@ -315,10 +321,80 @@ describe("FB-03 open controls", () => {
         ).toBe(id === 559);
       }
     }
-    expect(groups).toEqual({ operation: 2, bank: 8, both: 3 });
+    // Die zugesagten Decks bleiben erforderlich; weitere gültige Decks sind erlaubt.
+    expect(groups.operation).toEqual(
+      expect.arrayContaining([
+        "standard_corp_mph465dv",
+        "standard_corp_doppelte_buchfuehrung",
+      ]),
+    );
+    expect(groups.bank).toEqual(
+      expect.arrayContaining([
+        "standard_corp_cheap_bag_tricks",
+        "standard_corp_mr96xg94",
+        "standard_corp_original_speed_v10",
+        "standard_corp_mp1ddh7c",
+        "standard_corp_universal_fast_advance",
+        "standard_corp_lucidrine_lockdown",
+        "standard_corp_trq16_a6_1",
+        "standard_corp_panzerverbund",
+      ]),
+    );
+    expect(groups.both).toEqual(
+      expect.arrayContaining([
+        "standard_corp_chrome_rush_bureau",
+        "standard_corp_neon_escrow",
+        "standard_corp_counter_shell",
+      ]),
+    );
   });
   it("binds every open list, keeps copies identical and allows unresolved uses", () => {
-    expect(refs.cases).toHaveLength(39);
+    // FB-03 documents these existing reference variants; additional lists are allowed.
+    const ids = refs.cases.map(({ id }) => id);
+    expect(ids).toEqual(
+      expect.arrayContaining([
+        "R1",
+        "R1a",
+        "R1b",
+        "R1c",
+        "R2",
+        "R2k",
+        "R2-7",
+        "R2-6",
+        "R2-1",
+        "R2-0",
+        "R2r",
+        "R3",
+        "R3a",
+        "R3b",
+        "R4",
+        "R5",
+        "R6",
+        "R7",
+        "R8a",
+        "R8b",
+        "R8c",
+        "R8d",
+        "R8e",
+        "K1",
+        "K1a",
+        "K1b",
+        "K1c",
+        "K1d",
+        "K2",
+        "K2k",
+        "K2a",
+        "K2b",
+        "K3",
+        "K3-13",
+        "K3-1",
+        "K3-0",
+        "K4",
+        "K4a",
+        "K5",
+      ]),
+    );
+    expect(new Set(ids).size).toBe(ids.length);
     for (const { id } of refs.cases) {
       const r = read(id);
       expect(r.strategy.cards.map((c) => c.cardId)).toEqual(

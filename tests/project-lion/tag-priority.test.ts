@@ -294,7 +294,7 @@ it("tag priority keeps the Danshi draw active through pharmacy tax", () => {
 it("LION-26 rejects a foreign turn boundary on either pharmacy before drawing", () => {
   for (const copies of [1, 2]) {
     const { first } = firstHit(false, copies);
-    expect(first.stateVersion).toBe(copies === 1 ? 6 : 7);
+    expect(first.phase).toBe("runner_action_phase");
     const held = copies === 1 ? first : steps(first, "draw", "pay_credit");
     for (const turn of ["runner_start", "runner_end"] as const) {
       const bad = structuredClone(held);

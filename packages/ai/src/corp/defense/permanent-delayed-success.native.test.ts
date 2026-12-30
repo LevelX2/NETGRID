@@ -104,14 +104,17 @@ it("quotes and binds the real innermost placement, selects proven funded protect
   expect(
     JSON.stringify(buildMatchPlayerOffer(getPlayerView(f.state, "corp"))),
   ).not.toContain("permanentEncounterInstallQuoteJson");
-  expect(
-    permanentEncounterInstallPreference(f.input, f.action, f.choice, binding, [
-      f.offer,
-    ]),
-  ).toEqual(f.offer);
+  const selected = permanentEncounterInstallPreference(
+    f.input,
+    f.action,
+    f.choice,
+    binding,
+    [f.offer],
+  );
+  expect(selected?.id).toBe(f.offer.id);
   const after = apply(f.state, f.action, {
     choiceId: f.choice.choiceId,
-    selectedOptionIds: [f.offer.id],
+    selectedOptionIds: [selected!.id],
   });
   expect(after.corp.servers.find((s) => s.id === f.server)?.ice[0]).toBe(f.ice);
   expect(after.corp.credits).toBe(f.state.corp.credits);

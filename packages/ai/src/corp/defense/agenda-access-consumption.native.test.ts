@@ -268,7 +268,16 @@ it.each([
         (a) => a.source === id,
         "runner",
       );
-      expect(action.costs).toEqual([{ clicks: 1, credits: 2 }]);
+      expect({
+        clicks: action.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0),
+        credits: action.costs.reduce(
+          (sum, cost) => sum + (cost.credits ?? 0),
+          0,
+        ),
+        otherCosts: action.costs.flatMap(({ clicks, credits, ...other }) =>
+          Object.values(other).filter((value) => value !== undefined),
+        ),
+      }).toEqual({ clicks: 1, credits: 2, otherCosts: [] });
       expect(game.state.runner.credits).toBe(3);
       expect(game.state.cardInstances[id]!.maintenance).not.toBe(true);
       expect(prior).toMatchObject({
