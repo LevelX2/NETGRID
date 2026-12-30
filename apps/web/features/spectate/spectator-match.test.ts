@@ -1,6 +1,7 @@
 import { createGameAfterSetup, getPlayerView } from "@netgrid/engine";
 import {
   DEMO_DECKS,
+  SIDE_PAYLOAD_EVENT_TAIL_LIMIT,
   type ApiSpectatorView,
   type PublicGameEvent,
 } from "@netgrid/shared";
@@ -78,13 +79,14 @@ describe("spectator polling", () => {
   });
 
   it("adds new events to the ones it holds and keeps the visible limit", () => {
+    const limit = SIDE_PAYLOAD_EVENT_TAIL_LIMIT;
     const events = (from: number, to: number) =>
       Array.from({ length: to - from + 1 }, (_, index) => ({
         eventId: from + index,
       })) as PublicGameEvent[];
     const next = (publicEvents: PublicGameEvent[], onlyNewEvents: boolean) =>
       nextSpectatorState(
-        { status: "live", view: { ...view, publicEvents: events(1, 79) } },
+        { status: "live", view: { ...view, publicEvents: events(1, limit - 1) } },
         {
           version: "b",
           status: "active",
@@ -92,7 +94,7 @@ describe("spectator polling", () => {
           onlyNewEvents,
         },
       ).view?.publicEvents;
-    expect(next(events(80, 82), true)).toEqual(events(3, 82));
+    expect(next(events(limit, limit + 2), true)).toEqual(events(3, limit + 2));
     expect(next(events(40, 60), false)).toEqual(events(40, 60));
   });
 

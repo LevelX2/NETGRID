@@ -8,6 +8,7 @@ import { freeBankSupport } from "../../test-utils/chronicle-support";
 import { poolPump } from "../../test-utils/chronicle-pump";
 import { getPlayerView } from "@netgrid/engine";
 import type { PublicGameEvent, Side } from "@netgrid/shared";
+import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
@@ -26,7 +27,6 @@ import { assertReplay } from "../../../../tests/maintenance-window/repair-reacti
 import {
   markupAttributes,
   markupText,
-  markupElementTexts,
 } from "../../test-utils/markup";
 import type { CatalogCardDetail } from "../catalog/catalog-types";
 import { ReadingPosition } from "../match-rail/reading-position";
@@ -69,6 +69,34 @@ function detail(cardId: number): CatalogCardDetail {
     numeric: { rezCost: 1, strength: 1 },
     engineCardId: cardId,
   };
+}
+
+function elementsWithClasses(html: string, tag: string, ...classes: string[]) {
+  type Element = DefaultTreeAdapterTypes.Element;
+  const result: Element[] = [];
+  function visit(node: DefaultTreeAdapterTypes.ChildNode) {
+    if (!("tagName" in node)) return;
+    if (node.tagName === tag) {
+      const tokens = node.attrs.find((a) => a.name === "class")?.value.split(/\s+/u);
+      if (classes.every((name) => tokens?.includes(name))) result.push(node);
+    }
+    node.childNodes.forEach(visit);
+  }
+  parseFragment(html).childNodes.forEach(visit);
+  return result;
+}
+
+function runnerClickLabels(html: string) {
+  return elementsWithClasses(html, "span", "turnActionBadge", "side-runner").map((badge) => {
+    const labels = badge.childNodes.filter(
+      (child): child is DefaultTreeAdapterTypes.Element =>
+        "tagName" in child &&
+        child.attrs.some((a) => a.name === "aria-hidden" && a.value === "true") &&
+        child.childNodes.some((n) => "value" in n && /^\d+$/u.test(n.value)),
+    );
+    expect(labels).toHaveLength(1);
+    return labels[0]!.childNodes.map((n) => ("value" in n ? n.value : "")).join("");
+  });
 }
 
 function render(
@@ -525,7 +553,7 @@ it("binds support and an ICE reaction to the actual start across revisions and l
         new Set(),
         loaded,
       );
-      expect(unopened).not.toMatch(/<button class="chronicleGroup run\b/u);
+      expect(elementsWithClasses(unopened, "button", "chronicleGroup", "run")).toHaveLength(0);
     }
   }
 });
@@ -600,7 +628,7 @@ it("waits for the natively funded HQ run and collapses the support together with
         new Set(),
         false,
       );
-      expect(during).not.toMatch(/<button class="chronicleGroup run\b/u);
+      expect(elementsWithClasses(during, "button", "chronicleGroup", "run")).toHaveLength(0);
       expect(ids(during)).toEqual([
         String(payment!.eventId),
         String(pending!.eventId),
@@ -705,7 +733,7 @@ it.each(["gap", "turn", "versions"] as const)(
           String(abort.eventId),
         ]);
         expect(
-          html.match(/<button class="chronicleGroup run\b/gu),
+          elementsWithClasses(html, "button", "chronicleGroup", "run"),
         ).toHaveLength(1);
       }
   },
@@ -753,11 +781,7 @@ it.each([
     for (const locale of ["de", "en", "fr"] as const)
       for (const side of ["runner", "corp"] as const) {
         const html = render(events, events, locale, side, new Set(), false);
-        const labels = markupElementTexts(html, "span", {
-          name: "class",
-          value: "turnActionBadge side-runner",
-        });
-        expect(labels.map((l) => l[0])).toEqual(["1", "1"]);
+        expect(runnerClickLabels(html)).toEqual(["1", "1"]);
       }
   },
 );
@@ -800,11 +824,7 @@ it("starts counting again after an inferred turn and a later explicit turn", () 
   const last = windowEvent(12, "gain_credit", 4, click);
   const events = [end, first, last];
   const html = render(events, events, "en", "runner", new Set(), false);
-  const labels = markupElementTexts(html, "span", {
-    name: "class",
-    value: "turnActionBadge side-runner",
-  });
-  expect(labels.map((label) => label[0])).toEqual(["1", "1"]);
+  expect(runnerClickLabels(html)).toEqual(["1", "1"]);
 });
 
 // Synthetic split directly after an unnumbered change of turn.

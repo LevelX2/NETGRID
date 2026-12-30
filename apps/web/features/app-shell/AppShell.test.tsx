@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
+import { markupElementTexts } from "../../test-utils/markup";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
@@ -28,8 +29,11 @@ it.each(["de", "en", "fr"] as const)(
     const profile = nav("account", true);
     expect(profile).toContain(t.profileHelp);
     expect(profile).toContain(`aria-label="${t.backToActiveGame}"`);
-    expect(profile).toMatch(
-      /<button[^>]*workspace-nav-tooltip-account[^>]*aria-current="page"/,
-    );
+    expect(
+      markupElementTexts(profile, "button", {
+        name: "aria-current",
+        value: "page",
+      }),
+    ).toEqual([expect.stringContaining(t.profileHelp)]);
   },
 );
