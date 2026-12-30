@@ -183,13 +183,15 @@ one existing Linux result for BT-024 and 42 existing random-play results.
 No random-play series was started for BT-149. Seed 206894 remains a separate
 engine issue. The 25 changed test files through 390601c4c3 were integrated in b19d0b6857. The other 93 scopes were accepted unchanged.
 The three remaining sections alongside BT-021 are now accepted.
-All 152 accepted BT packets are integrated in main.
-BT-091 (draw horizon and two timeouts), BT-137 (native Linux evidence)
-and BT-143/144 (seven unmet decision-report scenarios) remain blocked.
+The four remaining packets passed 76 variants. BT-091 distinguishes a legal
+command without a price from a recommended draw. BT-137 reuses seven Linux
+checks on 63d04ca667. BT-143/144 cover 17 report cases, seven with controlled
+native inputs. Six existing type diagnostics in the two report modules remain
+unchanged. Of 156 accepted BT packets, the first 152 are integrated and BT-137
+needs no change. Commits e36de3f8a5 and b74a4522b3 await integration.
 Local [Meister D acceptance](../architecture/ai/projekt-meister.md#was-sich-seit-der-modulprüfung-geändert-hat)
 and a fresh comparison of 78 declarations on b880cb4b59 released BT-003,
-BT-093 and BT-095 through BT-105. These 13 ready packets and the four
-blocked packets leave open scopes in 11 files.
+BT-093 and BT-095 through BT-105. Only these 13 ready packets remain open across four files.
 The project register binds all source hashes, old acceptances and task links;
 six newer paths and new cases in older files remain outside this fixed scope.
 The original inventory records assignment evidence; runtime acceptance is

@@ -118,14 +118,14 @@ Die Bestandsaufnahme vom 30.12.2026 trennt Aufträge, Dateien und ausgeführte
 Varianten. Diese Einheiten sind nicht gegeneinander austauschbar.
 
 Die bisherige Dot-Liste enthält **38 offene TQ-Fachpakete**. Zehn Dateien
-des Vergleichs bleiben dort zugeordnet. Hinzu kommen **17 offene BT-Pakete**.
-Damit sind **55 Testqualitätspakete offen**. Von den 170 BT-Paketen sind
-152 lokal abgenommen. BT-141 entfällt nach der Entfernung seiner beiden
+des Vergleichs bleiben dort zugeordnet. Hinzu kommen **13 offene BT-Pakete**.
+Damit sind **51 Testqualitätspakete offen**. Von den 170 BT-Paketen sind
+156 lokal abgenommen. BT-141 entfällt nach der Entfernung seiner beiden
 Testdateien. Er zählt weder als Abnahme noch als ausführbarer Auftrag.
 
 ### Lokale Prüfung der 122 blockierten BT-Pakete
 
-Am 30.12.2026 wurden 117 von 121 Aufträgen lokal abgenommen. Für BT-149
+Im ersten Durchgang am 30.12.2026 wurden 117 von 121 Aufträgen lokal abgenommen. Für BT-149
 genügten die vorhandenen Nachweise. Diese 118 Abnahmen betreffen 215
 unterschiedliche Dateien. 93 Aufträge bleiben unverändert. In 25 Aufträgen
 wurden 25 Testdateien geändert. Die Änderungen in `b89934395e`,
@@ -160,12 +160,48 @@ Erfolge im ersten Lauf. 204472 bestand nach der Korrektur.
 [206894](https://chatgpt.com/space/page_c6f8ba59b72c819197a9d4d39a6166cb)
 bleibt ein gesonderter Engine-Befund. Für BT-149 wurde keine Partie gestartet.
 
-| Offener Auftrag | Stand und nächster Prüfschritt |
-| --- | --- |
-| [BT-091](https://chatgpt.com/space/page_3146aa13e0fc8191b6875b0831ad3e18) | 49/52. H bietet trotz der Ablehnung durch die Handsuche das Ziehen der letzten Karte im Vergleich an und wählt Geld. Anbieter prüfen. Zwei Verteidigungsfälle überschreiten isoliert fünf Sekunden und bestehen mit zusätzlicher Diagnosezeit. |
-| [BT-137](https://chatgpt.com/space/page_18a4264f4ae881919c1c48fb8e4bc589) | Vier Prüfungen einschließlich Unterfällen bestanden, zwei Windows-Fehler, eine plattformbedingte Auslassung. Beide Dateien auf aktuellem Linux mit Bildbestand, Eigentümerprüfung und Warmstart prüfen. Die Bildlieferung hat sich seit dem Linux-Beleg auf `91badd3a50` geändert. |
-| [BT-143](https://chatgpt.com/space/page_c73fd7761fd88191af216451a72a152a) | 3/6. Berichtsteile zu Verteidigung, konkurrierenden Wertungsprojekten und einer zunächst abgelehnten Installation an kontrollierte Entscheidungen binden. Neben den Aktionsnummern hat sich die Prioritätsbewertung geändert. |
-| [BT-144](https://chatgpt.com/space/page_3a1c725a12a08191be2ca47002ce34e0) | 7/11. Die vier Eingaben müssen den Einkommensvergleich, Hand- und Wirtschaftshilfe sowie den Teilwechsel mit unbewerteter Ziehung tatsächlich auslösen. |
+### Abnahme der vier verbleibenden Aufträge
+
+Die letzten vier Aufträge ergänzen 76 bestandene Varianten. 69 wurden lokal
+geprüft, sieben stammen aus einem passenden Linux-Lauf. Die Teständerungen
+liegen in `e36de3f8a5` und `b74a4522b3` auf `codex/bt-lokal-121`.
+Ihre Übernahme steht aus. Die vier Aufträge ändern keine Produktlogik.
+
+**BT-091** umfasst 52 Varianten. Die Handsuche verweigert den letzten
+freiwilligen Zug aus F&E. Für Oldboy fehlt die Aktion im Planvergleich.
+[Maestro H](../ai/projekt-meister.md) erfasst sie als legalen Befehl, lässt
+die unbekannte Ziehung ohne Preis und wählt Geld. Die Wertungsprüfung
+verwendet beide Agenden mit einer kleineren Hand. Der Verteidigungsfall
+behält alle drei ICE-Angebote. Die vorherigen Zeitüberschreitungen entstanden
+beim direkten Vitest-Aufruf mit fünf Sekunden. Der reguläre Paketbefehl
+verwendet unverändert 30 Sekunden.
+
+**BT-137** ist ohne Änderung abgenommen. Der [Linux-Lauf auf 63d04ca667](https://github.com/LevelX2/NETGRID/actions/runs/52408066967/job/162112937173)
+enthält fünf Testfälle und zwei Unterfälle. 21 relevante Dateien stimmen
+überein. Das belegt den Quell- und Teilauszug, Eigentümerrechte, die
+unveränderte Wiederverwendung einer vorbereiteten Auswahl und den Abbruch
+ohne Veröffentlichung. Die synthetische Bildauswahl prüft keine späteren
+realen Bildbestände.
+
+**BT-143 und BT-144** umfassen sechs und elf Fälle in
+`scripts/lib/corp-decision-control.test.mts`. Sieben davon lesen je einen
+frischen JSON-Ausschnitt aus `scripts/lib/fixtures/corp-decision/`. Die
+Eingaben stammen aus den jeweiligen synthetischen Testfällen auf
+`f7d920c020` mit erfolgreichem Replay und übereinstimmenden Kontrollläufen.
+Zur Neuerzeugung die beiden Kontrollbelege und den rohen Strategieblock
+aus `sample` vor der Berichtsausgabe übernehmen. Die durch den Test
+benannten Fenster mit ihren Agendabelegen, Kostenfolgen, Prioritäten und
+den jeweils zugehörigen Kontrollfenstern zusammenhalten. Das Register
+bindet die sieben komprimierten Dateien an die Prüffälle.
+
+Die heutige Erklärung prüft Befehle und Zuordnungen und erzeugt den Bericht
+neu. Umgeordnete Angebote bestehen. Sieben falsche Befehle scheitern.
+Die Eingaben belegen die Berichtslogik für die vorgegebenen Situationen.
+Welchen Weg die heutige KI in einer freien Partie wählt, wird daraus nicht
+abgeleitet. Die übrigen zehn Fälle verwenden weiter ihren bisherigen Aufbau.
+Die gezielte Typprüfung meldet vor und nach der Anpassung dieselben sechs
+Diagnosen in `corp-decision-markdown.mts` und `corp-economy-report.mts`.
+Die fehlenden Zuordnungen für neuere Fachwerte bleiben separat zu klären.
 
 ### Lokale Abnahme der neuen BT-Rückgaben
 
@@ -389,12 +425,11 @@ wurde einschließlich CHR-11c.2 abgeglichen. Die 46 Varianten bestanden
 unverändert. Der ursprüngliche Quellbeleg bleibt im Register erhalten.
 
 Von den 169 nach BT-141 verbliebenen Paketen für 275 vorhandene Dateien sind
-152 abgenommen. 17 Pakete umfassen noch offene Bereiche in elf Dateien.
+156 abgenommen. Die 13 offenen Pakete betreffen vier Dateien.
 
 | Status | Pakete | Voraussetzung |
 | --- | ---: | --- |
 | BEREIT/P3 · Meister D | 13 | BT-003, BT-093 und BT-095 bis BT-105 sind nach der lokalen Abnahme von D-v3 und erneutem Quellenabgleich freigegeben. |
-| BLOCKIERT/P3 | 4 | BT-091, BT-137, BT-143 und BT-144 mit den oben beschriebenen offenen Prüfungen. |
 
 Für die **13 freigegebenen Pakete** führen im [Register](test-assignments.json)
 `meisterDRelease` und je Auftrag `currentScopes`. Der private Patch
@@ -476,7 +511,7 @@ Für offene Abnahmen bleiben derzeit insbesondere folgende lokale Quellen nötig
 
 | Quelle unter `docs/Berichte/`                    | Fortbestehender Zweck und Ende des Bedarfs                                                                                                                                                                                                            |
 | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Better-Tests-Abgleich311/Lokal-121/` | Einzelbericht, Zuordnung, Gegenproben und Laufdaten bis zur Integration und Klärung der vier offenen Aufträge. Danach Hilfsskripte und doppelte Diagnoseausgaben auf weiteren Bedarf prüfen. |
+| `Better-Tests-Abgleich311/Lokal-121/` | Einzelbericht, Zuordnung, Gegenproben und Laufdaten bis zur Integration der drei noch ausstehenden Teständerungen. Danach Hilfsskripte und doppelte Diagnoseausgaben auf weiteren Bedarf prüfen. |
 | `Better-Tests-Abgleich311/`                      | Originalinventar, Quellenpatch und Rücklesebelege für die aktiven BT-Aufträge. Bis zur passenden lokalen Abnahme beziehungsweise bestätigten Ablösung ihrer Quellbindung erhalten; Register und führende Seite ersetzen dauerhaft die Zwischenstände. |
 | `Dot-Blockaden-2026-12-29/MW-R22/` und `Rahmen/` | Bildfreigabe, Rücksicherung, native Layoutfehler und unübernommener Testentwurf. Bis Veröffentlichung/Integration und Klärung der F42-Restpunkte erhalten; notwendige Wiederherstellungsnachweise danach nach dem Bildvertrag sichern.                |
 | `Dot-Testreview-2026-12-27-F34-F43/`             | Originalquellen und Diagnosen für die noch offenen Plattform-/Datenpakete. Je abgeschlossener Abnahme prüfen, welche Einzeldatei weiter gebraucht wird.                                                                                               |
