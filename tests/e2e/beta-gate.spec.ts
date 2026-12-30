@@ -219,7 +219,17 @@ for (const role of ["user", "admin"] as const) {
     const info = page.getByRole("dialog");
     await page.getByRole("button", { name: de.About.link }).click();
     await expect(info).toContainText("Richard Garfield");
-    await expect(info.getByRole("listitem")).toHaveCount(5);
+    for (const description of [
+      de.About.setOriginal,
+      de.About.setSilent,
+      de.About.setChrysalid,
+      de.About.setPatterns,
+      de.About.setMaintenance,
+    ]) {
+      await expect(
+        info.getByRole("listitem").filter({ hasText: description }),
+      ).toHaveCount(1);
+    }
     await page.keyboard.press("Escape");
     await expect(info).not.toBeVisible();
     // Without a German version an available one is shown.
