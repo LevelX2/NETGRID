@@ -15581,7 +15581,7 @@
       "accepted": true,
       "mainCommit": "5c8bb1403f934f832d951df35a32f963b748f24a",
       "testMainCommit": "955022f5b410a53b39572d542d92fab489387402",
-      "archiveVerified": false,
+      "archiveVerified": true,
       "release": "https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-better-tests-f42-20261230",
       "releaseId": 504301231,
       "planSha256": "8e346099ba32d4a103808d8744438dce26e9956e558d5cdc1ebb6e743c4930cb",
