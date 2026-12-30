@@ -43,6 +43,7 @@ import {
 import { compareExactProbabilities } from "../../runtime/corp-score-protection-assessment";
 import { scorePreservesHqAccessProtection } from "./score-hq-access-protection";
 import { corpServerProtectionClaims } from "./corp-server-protection-reserve";
+import { terminalLayerImpact } from "./corp-terminal-agenda-defense";
 import { terminalOffServerTraceBudget } from "./terminal-off-server-trace";
 import { visibleCorpIceDefenseProfile } from "../../runtime/semantic-runtime-corp-effective-defense";
 import {
@@ -465,6 +466,14 @@ export function corpQualitativeIceStagingSignal(
     : isCentral && centralAllocation?.status === "known"
       ? centralAllocation.evidence[serverId].threat
       : undefined;
+  const impact =
+    terminalCentralAdditionalLayer &&
+    !options?.paymentBudget &&
+    readCorpPublicOffServerAccessThreat(input, serverId)?.threat !== "terminal"
+      ? terminalLayerImpact(input, serverId, action.actionId)
+      : undefined;
+  const discretionary =
+    impact === "already_stopped" || impact === "no_reduction";
   const defenseId = `${independent ? "independent-ice-staging" : "qualitative-ice-staging"}:${serverId}:${candidate.actionId}`;
   if (observe && budget)
     observe({
@@ -492,7 +501,7 @@ export function corpQualitativeIceStagingSignal(
           sourceCardInstanceId: sourceCard.instanceId,
         }
       : {}),
-    urgent: centralPressure === "terminal",
+    urgent: centralPressure === "terminal" && !discretionary,
     ...(independent
       ? {
           independentIceComparison: {
@@ -509,21 +518,24 @@ export function corpQualitativeIceStagingSignal(
       ? { centralPressure }
       : {}),
     // A discretionary central investment does not continue a locked payment sequence.
-    immediateInstallSupport: !extraCentral && !independent,
-    value: terminalCentralAdditionalLayer
-      ? 18
-      : layeredRemoteValue !== undefined
-        ? layeredRemoteValue
-        : sourceDefense.hasImmediateStop
-          ? 11
-          : 9,
+    immediateInstallSupport: !extraCentral && !independent && !discretionary,
+    value:
+      terminalCentralAdditionalLayer && !discretionary
+        ? 18
+        : layeredRemoteValue !== undefined
+          ? layeredRemoteValue
+          : sourceDefense.hasImmediateStop
+            ? 11
+            : 9,
     evidenceCode: independent
       ? `corp_independent_ice_staging:${serverId}:${candidate.actionId}`
-      : terminalCentralAdditionalLayer
-        ? `corp_terminal_central_additional_layer_staging:${serverId}:${candidate.actionId}:rez_gap_${rezFundingGap}`
-        : layeredParent
-          ? `corp_layered_remote_ice_staging:${layeredParent.kind}:${layeredParent.parentProjectId}:${serverId}:${candidate.actionId}:layers_${serverIce.length}:unrezzed_${unrezzedLayerCount}:rez_gap_${rezFundingGap}`
-          : `corp_qualitative_ice_staging:${serverId}:${candidate.actionId}:rez_gap_${rezFundingGap}`,
+      : discretionary
+        ? `corp_central_layer_${impact}:${serverId}:${candidate.actionId}`
+        : terminalCentralAdditionalLayer
+          ? `corp_terminal_central_additional_layer_staging:${serverId}:${candidate.actionId}:rez_gap_${rezFundingGap}`
+          : layeredParent
+            ? `corp_layered_remote_ice_staging:${layeredParent.kind}:${layeredParent.parentProjectId}:${serverId}:${candidate.actionId}:layers_${serverIce.length}:unrezzed_${unrezzedLayerCount}:rez_gap_${rezFundingGap}`
+            : `corp_qualitative_ice_staging:${serverId}:${candidate.actionId}:rez_gap_${rezFundingGap}`,
   };
 }
 

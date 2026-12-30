@@ -22,6 +22,7 @@ import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import {
   type LegalAction,
   type CorpIceInstallChoiceQuote,
+  type PlayerView,
   type ServerId,
   type VisibleCard,
   type VisibleCorpRezCostQuote,
@@ -239,12 +240,13 @@ export type CorpBestFundedScoreProtectionInput = Readonly<{
   installSourceCardId?: string;
   preferPostInstallSourceProgress?: boolean;
   requireCompleteRezAssessment?: true;
-  /** Current approach only. Conditional native inner quotes are valid for
-   * subsets that leave every declared skipped outer source unrezzed. */
+  /** Current approach only. A skipped-outer quote alone cannot be combined
+   * with paying that outer ICE. A separate Engine proof can certify a pair. */
   currentRunContinuation?: Readonly<{
     runId: number;
     targetServerId: string;
     currentIceIndex: number;
+    pair?: PlayerView["servers"][number]["corpApproachRezPair"];
   }>;
   runnerRig: readonly VisibleCard[];
   runnerDeckCount?: number;
@@ -638,9 +640,28 @@ export function assessBestFundedCorpScoreProtection(
     const selectedById = new Map(
       selection.map((candidate) => [candidate.ice.instanceId, candidate.ice]),
     );
-    // These are conditional alternatives, never a quote for rezing an outer
-    // source and an inner source together. Evaluate only compatible subsets.
+    // Never combine a skip assumption with its opposite. Only the exact
+    // pair separately certified at this approach can be paid together.
+    const pair = continuation?.pair;
+    const jointPair =
+      pair &&
+      selection.length === 2 &&
+      pair.stateVersion === input.observedAtStateVersion &&
+      pair.serverId === input.targetServerId &&
+      pair.runId === continuation.runId &&
+      pair.outer === input.serverIce.at(-1)?.instanceId &&
+      pair.inner === input.serverIce.at(-2)?.instanceId &&
+      selection.every(
+        ({ selectedCost: cost }) =>
+          !cost.agendaPoints &&
+          !cost.variableRezChoice &&
+          (cost.iceInstanceId === pair.outer
+            ? cost.credits === pair.outerCredits
+            : cost.iceInstanceId === pair.inner &&
+              cost.credits === pair.innerCredits),
+      );
     if (
+      !jointPair &&
       selection.some(
         ({ ice }) =>
           ice.effectivePostRezRunQuote?.complete &&

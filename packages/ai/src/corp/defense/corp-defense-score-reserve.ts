@@ -72,6 +72,56 @@ export function assessCorpExactIceRezAgainstScoreReserves(params: {
     : input.playerView.own.credits -
       (route.iceRezPayment?.regularCredits ?? route.totalRezCredits) +
       (route.immediateCorpCreditGain ?? 0);
+  // Price the real pass branch separately. Paying for the outer ICE can
+  // invalidate the very continuation that made the cheaper stop possible.
+  const view = input.playerView;
+  const run = view.run;
+  if (
+    route.routeKind === "access_reduction" &&
+    route.totalRezCredits > 0 &&
+    route.quote.costKind === "fixed" &&
+    route.quote.mandatoryAdditionalCosts.agendaPoints === 0 &&
+    !route.iceRezPayment &&
+    !params.restrictedCreditFunding &&
+    !route.immediateCorpCreditGain &&
+    !route.stateCostOpportunity &&
+    !route.continuationRezCredits &&
+    !route.bluffDefenseNeed &&
+    !view.own.installRezOnlyCredits &&
+    run?.phase === "approach_ice" &&
+    !run.bypassFirstIceRemaining &&
+    run.position?.kind === "ice" &&
+    run.position.iceIndex > 0 &&
+    run.attackedServerId === route.targetServerId &&
+    run.position.serverId === run.attackedServerId &&
+    view.servers.find((s) => s.id === run.attackedServerId)?.ice[
+      run.position.iceIndex
+    ]?.instanceId === route.sourceCardInstanceId &&
+    routePreventsImmediateAccess(route)
+  ) {
+    const inner = exactCurrentRunFollowupStoppingRez(
+      input,
+      route.sourceCardInstanceId,
+      true,
+    );
+    if (inner && inner.credits < route.totalRezCredits) {
+      return {
+        preservesReserve: false,
+        requiredCreditsAfterRez: inner.credits,
+        availableCreditsAfterRez,
+        scoreProjectIds: [],
+        immediateRezIceIds: [inner.iceId],
+        currentRunFollowupIceId: inner.iceId,
+        opportunity: {
+          reason: "cheaper_inner_stop",
+          preservesReserve: false,
+          requiredCredits: inner.credits,
+          claims: [],
+          unknownServerIds: [],
+        },
+      };
+    }
+  }
   const exposure = corpCurrentRunAgendaExposure(input, route.targetServerId);
   if (
     !routePreventsImmediateAccess(route) &&
@@ -115,10 +165,25 @@ export function assessCorpExactIceRezAgainstScoreReserves(params: {
       };
     }
 
-    // Compare the actual current rez with a separately certified inner route
-    // whose outer ICE stay unrezzed. This reserves cash, never promotes that
-    // conditional branch to a simultaneous rez composition.
+    // A certified full stop from paying both ICE beats a partial inner
+    // tax. Without that independent proof, a skipped-outer quote can only
+    // compete as an alternative and cannot buy both encounters.
+    const defense =
+      fundedDefense ??
+      assessCorpTerminalAgendaDefense(
+        input,
+        route.targetServerId,
+        "current-terminal-run",
+      );
+    const jointStop =
+      defense?.best.fundedProtection &&
+      defense.best.protection.runnerAccessSuccessProbability.numerator === 0 &&
+      defense.best.selectedRezCosts.length === 2 &&
+      defense.best.selectedRezCosts.some(
+        (cost) => cost.iceInstanceId === route.sourceCardInstanceId,
+      );
     const betterInner =
+      !jointStop &&
       route.after &&
       currentRunFollowupRezAssessments(
         input,
@@ -169,11 +234,7 @@ export function assessCorpExactIceRezAgainstScoreReserves(params: {
         },
       };
     }
-    const defense = fundedDefense ?? assessCorpTerminalAgendaDefense(
-      input,
-      route.targetServerId,
-      "current-terminal-run",
-    );
+
     if (
       defense &&
       (defense.best.protection.runnerAccessSuccessProbability.numerator <
@@ -484,8 +545,9 @@ function exactStoppingRezForServer(
 export function exactCurrentRunFollowupStoppingRez(
   input: AiDecisionInput,
   currentIceId: string,
+  fixedOnly = false,
 ): { iceId: string; credits: number } | undefined {
-  return currentRunFollowupRezAssessments(input, currentIceId)
+  return currentRunFollowupRezAssessments(input, currentIceId, fixedOnly)
     .filter(
       (route) => route.after.runnerAccessSuccessProbability.numerator === 0,
     )
@@ -496,6 +558,7 @@ export function exactCurrentRunFollowupStoppingRez(
 function currentRunFollowupRezAssessments(
   input: AiDecisionInput,
   currentIceId: string,
+  fixedOnly = false,
 ): Array<{
   iceId: string;
   credits: number;
@@ -522,6 +585,7 @@ function currentRunFollowupRezAssessments(
       // cash from an independently productive current encounter.
       if (
         !quote ||
+        (fixedOnly && quote.quote.costKind !== "fixed") ||
         quote.quote.mandatoryAdditionalCosts.agendaPoints !== 0 ||
         quote.totalRezCredits > input.playerView.own.credits
       )

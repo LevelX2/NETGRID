@@ -1,5 +1,5 @@
 import type { ServerId, RemoteServerId } from "./server-ids";
-import type { CardInstanceId, CardDefinitionId } from "./identifiers";
+import type { CardInstanceId, CardDefinitionId, RunId } from "./identifiers";
 import type { Side } from "./game-types";
 import type { VisibleEffectiveIceRunQuote } from "./ice-quotes";
 import type { VisibleCard } from "./visible-card";
@@ -130,6 +130,17 @@ export type VisibleServers = Array<{
   };
   counterDisplays?: CounterDisplay[];
   statuses?: VisibleServerStatus[];
+  /** Corp-only independence of the two outer fixed rez branches at this approach.
+   * Neither the money nor any later rez action is promised. */
+  corpApproachRezPair?: {
+    stateVersion: number;
+    runId: RunId;
+    serverId: Exclude<ServerId, "new_remote">;
+    outer: CardInstanceId;
+    inner: CardInstanceId;
+    outerCredits: number;
+    innerCredits: number;
+  };
   /** Corp-private proof that fixed rez branches compose in this Archives window. */
   corpArchivesFixedRezComposition?: {
     stateVersion: number;
