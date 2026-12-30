@@ -1,4 +1,4 @@
-import { selectedChoiceIds } from "../choices/choice-validation";
+import { selectedChoiceCardIds } from "../choices/choice-validation";
 import {
   bindChoiceSource,
   readChoiceBindings,
@@ -371,7 +371,7 @@ function resolveCorpHqAgendaRevealChoice(
     )
   )
     throw new Error("Die HQ-Agenda-Reveal-Quelle ist nicht mehr aktiv.");
-  const selectedIds = selectedChoiceCardIds(host, choice);
+  const selectedIds = selectedCorpCardIds(host, choice);
   assertSelectedHqAgendas(
     host,
     selectedIds,
@@ -433,7 +433,7 @@ function resolveShowHqAgendasForCreditsChoice(
     creditPerAgenda !== expectedCreditPerAgenda
   )
     throw new Error("Die HQ-Agenda-Reveal-Quelle ist nicht mehr aktiv.");
-  const selectedIds = selectedChoiceCardIds(host, choice);
+  const selectedIds = selectedCorpCardIds(host, choice);
   assertSelectedHqAgendas(
     host,
     selectedIds,
@@ -497,7 +497,7 @@ function resolveScoredAgendaHqShuffleCreditsChoice(
     creditPerAgendaPoint !== expectedCreditPerAgendaPoint
   )
     throw new Error("Die Scored-Agenda-HQ-Choice ist nicht mehr aktiv.");
-  const selectedIds = selectedChoiceCardIds(host, choice);
+  const selectedIds = selectedCorpCardIds(host, choice);
   assertSelectedHqAgendas(
     host,
     selectedIds,
@@ -664,19 +664,10 @@ function refreshCorpRndZones(
   }
 }
 
-function selectedChoiceCardIds(
+function selectedCorpCardIds(
   host: CorpZoneChoiceHandlerHost,
   choice: ChoiceRequest,
 ): CardInstanceId[] {
   if (!host.playerAction) throw new Error("Diese Choice hat keine Auswahl.");
-  return selectedChoiceIds(host.playerAction.selectedChoices).map(
-    (optionId) => {
-      const option = choice.options.find(
-        (candidate) => candidate.id === optionId,
-      );
-      if (typeof option?.value !== "string")
-        throw new Error("Die gewaehlte Kartenoption ist ungueltig.");
-      return option.value;
-    },
-  );
+  return selectedChoiceCardIds(choice, host.playerAction);
 }

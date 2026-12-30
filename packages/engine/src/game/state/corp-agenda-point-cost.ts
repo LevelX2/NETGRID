@@ -3,6 +3,7 @@ import type {
   CardInstance,
   CardDefinitionId,
   GameState,
+  Side,
 } from "@netgrid/shared";
 import { definitionFor, mustInstance } from "./card-server-lookup";
 
@@ -14,6 +15,21 @@ export function scoredAgendaPointValue(
   return remainingScoredAgendaPoints(
     definitionFor(state, cardId).agendaPoints,
     card,
+  );
+}
+
+/** Aggregate public scored values while leaving card definition resolution to the caller. */
+export function agendaPointTotalForSide(
+  state: GameState,
+  side: Side,
+  valueFor: (state: GameState, cardId: CardInstanceId) => number,
+): number {
+  const ids = side === "corp" ? state.corp.scoreArea : state.runner.scoreArea;
+  const bonus =
+    side === "corp" ? state.corpBonusAgendaPoints : state.runnerBonusAgendaPoints;
+  return (
+    ids.reduce((sum, id) => sum + valueFor(state, id), 0) +
+    Math.max(0, Math.floor(bonus ?? 0))
   );
 }
 

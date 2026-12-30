@@ -1,4 +1,7 @@
-import { selectedChoiceIds } from "../choices/choice-validation";
+import {
+  selectedBidAmount,
+  selectedChoiceIds,
+} from "../choices/choice-validation";
 import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-encounter";
 import { startCorpHostedIceTrashSubroutine } from "./corp-hosted-ice-trash-subroutine";
 import { cleanupEncounterDurationMarkers } from "./encounter-resolution";
@@ -1296,22 +1299,6 @@ function secretSpendChoice(
     stateVersion: state.stateVersion + 1,
     visibility: "hidden_info_barrier",
   };
-}
-
-function selectedBidAmount(
-  choice: ChoiceRequest | undefined,
-  playerAction: PlayerAction,
-): number {
-  if (!choice) throw new Error("Es ist keine Bid-Choice offen.");
-  const selectedOptionId = selectedChoiceIds(playerAction.selectedChoices)[0];
-  const selected = choice.options.find(
-    (option) => option.id === selectedOptionId,
-  );
-  const amount =
-    typeof selected?.value === "number" ? selected.value : Number.NaN;
-  if (!Number.isInteger(amount) || amount < 0)
-    throw new Error("Der Trace-Bid ist ungueltig.");
-  return amount;
 }
 
 

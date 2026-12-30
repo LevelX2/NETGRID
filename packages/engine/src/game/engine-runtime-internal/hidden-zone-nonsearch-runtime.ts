@@ -1,3 +1,4 @@
+import { cardIdsForOptions } from "../choices/choice-validation";
 import { runnerSaleRate } from "../install/runner-sale";
 import {
   createRunnerInstalledTrashImminentEvent,
@@ -970,16 +971,10 @@ export function createHiddenZoneNonSearchRuntime(
     choice: ChoiceRequest,
     playerAction: PlayerAction,
   ): CardInstanceId[] {
-    return deps
-      .selectedChoiceIds(playerAction.selectedChoices)
-      .map((optionId) => {
-        const option = choice.options.find(
-          (candidate) => candidate.id === optionId,
-        );
-        if (typeof option?.value !== "string")
-          throw new Error("Die gewaehlte Kartenoption ist ungueltig.");
-        return option.value;
-      });
+    return cardIdsForOptions(
+      choice,
+      deps.selectedChoiceIds(playerAction.selectedChoices),
+    );
   }
 
   function iceChoiceLabelForSide(
@@ -1092,22 +1087,6 @@ export function createHiddenZoneNonSearchRuntime(
     };
   }
 
-  function selectedChoiceCardIdsForChoice(
-    choice: ChoiceRequest,
-    playerAction: PlayerAction,
-  ): CardInstanceId[] {
-    return deps
-      .selectedChoiceIds(playerAction.selectedChoices)
-      .map((optionId) => {
-        const option = choice.options.find(
-          (candidate) => candidate.id === optionId,
-        );
-        if (typeof option?.value !== "string")
-          throw new Error("Die gewaehlte Kartenoption ist ungueltig.");
-        return option.value as CardInstanceId;
-      });
-  }
-
   function installRunnerGripCardWithTemporaryCredits(
     state: GameState,
     cardId: CardInstanceId,
@@ -1193,7 +1172,7 @@ export function createHiddenZoneNonSearchRuntime(
     if (!bindings)
       throw new Error("Die Temporary-Install-Choice ist ungültig.");
     const { sourceDefinitionId, temporaryCredits } = bindings;
-    const selectedIds = selectedChoiceCardIdsForChoice(choice, playerAction);
+    const selectedIds = selectedChoiceCardIds(choice, playerAction);
     if (selectedIds.length !== 1)
       throw new Error("Genau eine Karte muss gewaehlt werden.");
     const selectedId = selectedIds[0];
@@ -1252,7 +1231,7 @@ export function createHiddenZoneNonSearchRuntime(
     if (!bindings)
       throw new Error("Die Temporary-Install-Choice ist ungültig.");
     const { sourceCardId, sourceDefinitionId, serverId } = bindings;
-    const selectedIds = selectedChoiceCardIdsForChoice(choice, playerAction);
+    const selectedIds = selectedChoiceCardIds(choice, playerAction);
     if (selectedIds.length !== 1)
       throw new Error("Genau ein Programm muss gewaehlt werden.");
     const selectedId = selectedIds[0];
@@ -1363,7 +1342,7 @@ export function createHiddenZoneNonSearchRuntime(
         "Die Runner-Connection-Trash-Choice gehoert nicht zur gespielten Karte.",
       );
 
-    const selectedIds = selectedChoiceCardIdsForChoice(choice, playerAction);
+    const selectedIds = selectedChoiceCardIds(choice, playerAction);
     if (
       selectedIds.length !== count ||
       new Set(selectedIds).size !== selectedIds.length
@@ -1450,7 +1429,7 @@ export function createHiddenZoneNonSearchRuntime(
     resolveStackInstallRunCleanupChoice,
     resolveTrashInstalledRunnerConnectionsThenAddBadPublicityEvent,
     selectedChoiceCardIds,
-    selectedChoiceCardIdsForChoice,
+    selectedChoiceCardIdsForChoice: selectedChoiceCardIds,
     startDerezRezzedBlackIceChoice,
     startPayRezCostToTrashRezzedIceChoice,
     startCorpChoiceRezOrTrashIceChoice,
