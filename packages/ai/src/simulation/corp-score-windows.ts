@@ -26,6 +26,7 @@ export function forecastScoreWindows(
   only?: string,
   observe?: (agenda: string, schedule: ScoreSchedule) => void,
   reviewOffense = false,
+  eligible?: ReadonlySet<string>,
 ): ScoreSchedule[] | null {
   if (!window?.complete) return null;
   const view = window.projectedView;
@@ -51,7 +52,7 @@ export function forecastScoreWindows(
     ? new WeakMap()
     : undefined;
   if (notes) notes.access = new WeakMap();
-  const risk = assessCorpAgendaWindowRisk(current, 0, undefined, notes, ledger);
+  const risk = assessCorpAgendaWindowRisk(current, 0, eligible, notes, ledger);
   if (risk.knowledge !== "known" || risk.jointRezCredits !== jointRez)
     return null;
   const free = view.own.credits - risk.jointRezCredits;

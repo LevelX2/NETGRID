@@ -227,6 +227,7 @@ export function positionOutlooks(
     // Opt-in comparison evidence, local to this forecast. Never serialized.
     windows?: WeakMap<object, ReturnType<CorpTurnForecast["wait"]>>;
     openingFort?: true;
+    compareDefense?: import("../simulation/corp-funded-window").DefenseComparison;
   },
   s: CorpStrategySources,
   c: Frozen<CorpStrategicContext>,
@@ -299,6 +300,7 @@ export function positionOutlooks(
         }
       : undefined,
     collection === "competition",
+    fairComparison ? forecast.compareDefense : undefined,
   );
   forecast.windows?.set(before, wait);
   const heads = entries.map((e) => {
@@ -561,6 +563,7 @@ export function positionOutlooks(
           }
         : undefined,
       collection === "competition",
+      fairComparison ? forecast.compareDefense : undefined,
     );
     // Spend the shared branch on the still exposed central first. Only the
     // projected owner review can admit the move. Its own endpoint prices
@@ -581,6 +584,16 @@ export function positionOutlooks(
     const rootOffer = offers[n.root]!;
     const noContinuationValue =
       rootOffer.replacesAsset || rootOffer.requiresProjectQuote;
+    const reviewDoubleLayer =
+      fairComparison &&
+      collection === "competition" &&
+      planCheck &&
+      head.type === "play_operation" &&
+      steps[0]!.cashAfter > before.cash &&
+      steps[0]!.clicksAfter >= 2 &&
+      after.attack?.terminal &&
+      after.attack.rd > 0 &&
+      input.playerView.own.gripOrHq.filter((c) => c.type === "ice").length >= 2;
     const options = (noContinuationValue ? [] : q.continuations)
       .flatMap((move) => {
         const { source, type, server } = move;
@@ -780,6 +793,19 @@ export function positionOutlooks(
           offered >= 0 &&
           isMaterialCentralInstall(offers[offered]!) &&
           offers[offered]!.protection?.funded;
+        // Income can open a previously unoffered two-layer defense.
+        // In a losing window ask Defense again at the actual projected
+        // cash level before an unrelated installation takes the branch.
+        const renewedCover =
+          reviewDoubleLayer &&
+          offered < 0 &&
+          !fundedTarget &&
+          server === "rd" &&
+          type === "install_card" &&
+          move.clicks === 1 &&
+          view.own.gripOrHq.some(
+            (card) => card.instanceId === source && card.type === "ice",
+          );
         const rank =
           type === "score_agenda" && agenda
             ? 0
@@ -794,7 +820,7 @@ export function positionOutlooks(
                   ? 2
                   : setup || collect || sell
                     ? 2.5
-                    : transferFirst || pairedCentral
+                    : transferFirst || pairedCentral || renewedCover
                       ? 2.75
                       : build || place
                         ? 3.5
@@ -804,7 +830,7 @@ export function positionOutlooks(
                           : type === "gain_credit"
                             ? 4
                             : null;
-        const provider = build
+        const provider = build || renewedCover
           ? ("defense" as const)
           : place
             ? ("score" as const)

@@ -1,5 +1,8 @@
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { CorpTurnForecast } from "@netgrid/engine";
+import { spareIce } from "./corp-ice-supply";
+import { fixedIncomeOpportunity } from "../corp/hand-management/independent-draw";
+import { knownCorpRdDefinitionCounts } from "../corp/defense/corp-central-defense-facts-adapter";
 import { vacantFortStopCost } from "../corp/defense/corp-server-protection-reserve";
 import { assessInstalledIceLayer } from "../corp/defense/optional-root-rez";
 import {
@@ -200,6 +203,7 @@ type DrawTerms = {
   value: number;
   incomes: Inventory["incomes"];
   access: number;
+  held?: { points: number; exposure: number; stops?: number };
 };
 
 // A sample without replacement can pay for *one* alternative to a
@@ -212,7 +216,8 @@ export function priceHandDraw(t: DrawTerms) {
   const kept = Math.max(1, Math.min(hand, t.limit));
   const points = (t.points * t.count) / t.stock;
   const exposure = Math.min(1, t.access / kept);
-  const exposed = points * exposure;
+  const held = t.held?.points ?? 0;
+  const exposed = (points + held) * exposure;
   const agendaChance = hitChance(t.stock, t.agendas, t.count);
   const lost = t.access ? terminalThreatCost * t.winningPacket : 0;
   const resources = linearResources(free, 0, discards);
@@ -221,7 +226,7 @@ export function priceHandDraw(t: DrawTerms) {
     linearResources(t.free, 0, 0).liquidity +
     resources.liquidity +
     resources.overload -
-    linearExposurePrice(t.target) * exposed -
+    linearExposurePrice(t.target) * (exposed - (t.held?.exposure ?? 0)) -
     lost;
   const extraExposure =
     Math.min(1, t.access / Math.max(1, Math.min(hand - 1, t.limit))) - exposure;
@@ -248,6 +253,7 @@ export function priceHandDraw(t: DrawTerms) {
       // Condition on one particular agenda being in the packet. Its other
       // slots can still contain an income card, but it cannot be one itself.
       const pointsWithIncome =
+        held * chance +
         points * hitChance(t.stock - 1, incomeCopies, t.count - 1);
       benefit +=
         (chance - incomeChance) * increment -
@@ -258,7 +264,25 @@ export function priceHandDraw(t: DrawTerms) {
       incomeChance = chance;
     }
   }
+  // A useful, affordable first layer can use the same remaining click
+  // as income. Only count packets without the preferred income hit.
+  // This buys space, never a guaranteed stop or a new score window.
+  const stops = t.held?.stops;
+  const stopChance =
+    stops === undefined ? undefined : hitChance(t.stock, stops, t.count);
+  const remaining = linearResources(free - 1, 0, Math.max(0, discards - 1));
+  const improvement =
+    remaining.liquidity +
+    remaining.overload -
+    resources.liquidity -
+    resources.overload;
+  const installChance =
+    stops && t.credits >= 2 && discards && improvement > 0
+      ? hitChance(t.stock, stops + incomeCopies, t.count) - incomeChance
+      : 0;
+  benefit += installChance * improvement;
   return {
+    ...(stopChance === undefined ? {} : { stopChance, installChance }),
     hand,
     discards,
     exposed,
@@ -266,7 +290,8 @@ export function priceHandDraw(t: DrawTerms) {
     iceChance: hitChance(t.stock, t.ice, t.count),
     incomeCopies,
     incomeChance,
-    expectedDiscards: discards - Math.min(1, discards) * incomeChance,
+    expectedDiscards:
+      discards - Math.min(1, discards) * (incomeChance + installChance),
     base,
     benefit,
     value: base + benefit,
@@ -274,6 +299,7 @@ export function priceHandDraw(t: DrawTerms) {
 }
 
 export type CashEnding = {
+  head?: LegalAction;
   index: number;
   slot: number;
   path: Path;
@@ -305,41 +331,88 @@ export function reviewHandDraws(
     hq.ice[0]!.rezzed &&
     !hq.root.length &&
     vacantFortStopCost(input, hq, 0) === 0;
-  const routes = ends.flatMap(({ index, slot, path, value }) => {
+  let heldPoints = 0;
+  for (const card of own.gripOrHq) {
+    if (card.type !== "agenda") continue;
+    if (!card.known || !card.agendaPoints) return;
+    heldPoints += card.agendaPoints;
+  }
+  const target = v.agendaPointsToWin - v.opponent.agendaPoints;
+  if (heldPoints >= target) return;
+  const counts = heldPoints ? knownCorpRdDefinitionCounts(input) : undefined;
+  const stopsByFunds = new Map<number, number | null>();
+  function availableStops(funds: number) {
+    if (!counts) return;
+    if (!stopsByFunds.has(funds))
+      stopsByFunds.set(funds, spareIce(input, counts, funds)?.inDeck ?? null);
+    return stopsByFunds.get(funds) ?? undefined;
+  }
+  const routes = ends.flatMap(({ index, slot, path, value, head }) => {
     const { steps, after } = path,
       attack = after.attack;
     if (
       !attack ||
       attack.terminal ||
       attack.rd !== 0 ||
-      attack.exposure ||
-      attack.maximum ||
+      (!heldPoints && (attack.exposure || attack.maximum)) ||
       after.overload ||
       after.agendas ||
       after.clicks ||
       path.stop !== "turn_complete" ||
-      steps.length !== own.clicks ||
+      steps.length !== own.clicks
+    )
+      return [];
+    const source =
+      heldPoints && head?.type === "play_operation"
+        ? own.gripOrHq.find((c) => c.known && c.instanceId === head.source)
+        : undefined;
+    const gain = source?.definitionId
+      ? fixedIncomeOpportunity(source.definitionId)
+      : undefined;
+    if (
       steps.some(
-        (s) =>
+        (s, i) =>
           s.clicks !== 1 ||
           s.credits ||
           s.financed ||
           s.activation ||
-          (s.type !== "install_card" && s.type !== "gain_credit"),
+          (s.type !== "install_card" &&
+            s.type !== "gain_credit" &&
+            !(i === 0 && s.type === "play_operation" && gain?.cost === 0)),
       )
     )
       return [];
     const credits = steps.filter((s) => s.type === "gain_credit").length;
     if (
       !credits ||
-      after.cash !== own.credits + credits ||
+      after.cash !== own.credits + credits + (gain?.net ?? 0) ||
       after.free !== after.cash - attack.rez
+    )
+      return [];
+    // The substitution leaves the funded defense intact. For a held
+    // agenda accept only a simple, reproducible HQ access model.
+    const hand = own.gripOrHq.length - (steps.length - credits);
+    const sealed = heldPoints ? attack.hq === 0 : !!protectedHq;
+    if (
+      heldPoints &&
+      (attack.remote ||
+        !v.runnerNextTurnBasicClicks ||
+        attack.hq !== (sealed ? 0 : 1) ||
+        attack.maximum !== (sealed ? 0 : heldPoints) ||
+        Math.abs(
+          attack.exposure -
+            (sealed
+              ? 0
+              : heldPoints * Math.min(1, v.runnerNextTurnBasicClicks / hand)),
+        ) > 1e-9)
     )
       return [];
     return [
       {
         index,
         slot,
+        sealed,
+        baseline: attack.exposure,
         credits,
         plays: steps.length - credits,
         free: after.free,
@@ -352,7 +425,15 @@ export function reviewHandDraws(
   // The underlying board evaluations and their order remain unchanged.
   const seen = new Set<string>();
   const distinct = routes.filter((r) => {
-    const key = [r.credits, r.plays, r.free, r.cash, r.value].join("/");
+    const key = [
+      r.credits,
+      r.plays,
+      r.free,
+      r.cash,
+      r.value,
+      r.baseline,
+      r.sealed,
+    ].join("/");
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -367,23 +448,26 @@ export function reviewHandDraws(
       access?.complete &&
       access.effectiveAccessCount === 1 &&
       !access.serverBoundEffects.length;
-    const target = v.agendaPointsToWin - v.opponent.agendaPoints;
     const maxAtRisk = agendaValues
       .slice(0, draw.count)
-      .reduce((a, b) => a + b, 0);
+      .reduce((a, b) => a + b, heldPoints);
     const winningPacket =
       maxAtRisk < target
         ? 0
-        : winningPacketChance(stock, agendaValues, draw.count, target);
+        : winningPacketChance(
+            stock,
+            agendaValues,
+            draw.count,
+            target - heldPoints,
+          );
     const trials = distinct.flatMap((route) => {
-      if (
-        route.free < 1 + draw.cost ||
-        !single ||
-        !v.runnerNextTurnBasicClicks ||
-        own.gripOrHq.some((c) => c.type === "agenda")
-      )
+      if (route.free < 1 + draw.cost || !single || !v.runnerNextTurnBasicClicks)
         return [];
-      const { index: anchor, slot, ...budget } = route;
+      const { index: anchor, slot, sealed, baseline, ...budget } = route;
+      const stops =
+        heldPoints && budget.credits >= 2 && budget.free >= 2 + draw.cost
+          ? availableStops(budget.free - 2 - draw.cost)
+          : undefined;
       const terms = {
         ...budget,
         ...draw,
@@ -392,7 +476,16 @@ export function reviewHandDraws(
         agendas,
         points,
         incomes,
-        access: protectedHq ? 0 : v.runnerNextTurnBasicClicks,
+        access: sealed ? 0 : v.runnerNextTurnBasicClicks,
+        ...(heldPoints
+          ? {
+              held: {
+                points: heldPoints,
+                exposure: baseline,
+                ...(stops === undefined ? {} : { stops }),
+              },
+            }
+          : {}),
         target,
         maxAtRisk,
         winningPacket,
@@ -433,6 +526,36 @@ export function reviewHandDraws(
   const preferred =
     best === undefined ? undefined : preferredHandDraw(draws, best);
   return { draws, ...(preferred !== undefined ? { preferred } : {}) };
+}
+
+// A hidden incumbent is never a measured endpoint. Allow a switch only
+// to one strictly better, safer measured line, with the held points bound
+// and every ordinary draw priced against an actual completion.
+export function beatsHeldDraw(
+  review: Frozen<ReturnType<typeof reviewHandDraws>>,
+  reference: number,
+  leaders: readonly number[],
+  rows:
+    | readonly Pick<
+        import("./corp-plan-ranking").Price,
+        "index" | "attack" | "total"
+      >[]
+    | null,
+) {
+  const leader = rows?.find((r) => r.index === leaders[0]);
+  const incumbent = review?.draws.find((d) => d.index === reference)?.best;
+  return !!(
+    leader &&
+    leaders.length === 1 &&
+    !leader.attack.terminal &&
+    leader.attack.rd === 0 &&
+    incumbent?.terms.held &&
+    leader.attack.maximum <= incumbent.terms.held.points &&
+    leader.attack.exposure <= incumbent.estimate.exposed &&
+    review?.draws.every(
+      (d) => d.best && d.best.estimate.value + 1e-9 < leader.total,
+    )
+  );
 }
 
 export function preferredHandDraw(
