@@ -1296,7 +1296,7 @@ describe("exact Corp ICE rez route", () => {
     ).toBe(fixture.engineAction.actionId);
   });
 
-  it("uses a canonical pay-or-end subroutine as qualitative encounter defense without inventing access prevention [legacy_compare]", () => {
+  it("binds the immediate rez gain and the exact stop when the Runner cannot pay [legacy_compare]", () => {
     const fixture = engineIceRezWindow(
       90,
       0,
@@ -1310,14 +1310,15 @@ describe("exact Corp ICE rez route", () => {
         targetServerId: "rd",
       }),
     ).toMatchObject({
-      routeKind: "qualitative_encounter_defense",
+      routeKind: "costless_immediate_credit_gain",
+      immediateCorpCreditGain: 3,
       effect: "progress",
       totalRezCredits: 0,
       before: {
         runnerAccessSuccessProbability: { numerator: 1, denominator: 1 },
       },
       after: {
-        runnerAccessSuccessProbability: { numerator: 1, denominator: 1 },
+        runnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
       },
     });
     expect(

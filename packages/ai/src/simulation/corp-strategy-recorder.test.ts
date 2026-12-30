@@ -999,6 +999,21 @@ describe("private strategic Corp observation", () => {
       expect(decision.selectionKind).toBe("direct");
       const domain = requireCorpDomain(probe.strategy!);
       const { trace } = corpPlanOffers(domain, next.stateVersion, index);
+      // Verify the live response in the same branch as the funding trace.
+      if (!decision.actionId) throw Error("Missing C4 response");
+      const response = applyAction(next, {
+        matchId: next.matchId,
+        side: "corp",
+        actionId: decision.actionId,
+        clientKnownStateVersion: next.stateVersion,
+        ...(decision.selectedChoices ? { selectedChoices: decision.selectedChoices } : {}),
+      });
+      if (!response.ok) throw Error(response.error.message);
+      const played = replayEvents(
+        state,
+        response.state.eventLog.slice(state.eventLog.length),
+      );
+      expect(played.ok && played.actualFinalStateHash).toBe(hashState(response.state));
       expect(trace.some((t) => t.outcome === "unresolved")).toBe(false);
       return trace;
     } finally {
@@ -1296,7 +1311,7 @@ describe("private strategic Corp observation", () => {
     90000,
   );
 
-  it("observes the C4 funding deadline on the played line after a fixed Runner opening", () => {
+  it("does not report a C4 funding deadline for the agenda stolen from HQ", () => {
     const seed = "technical-strategy-C4-v1";
     const batches: CorpStrategyBatch[] = [];
     const game = simulateCorpProbe(
@@ -1304,7 +1319,7 @@ describe("private strategic Corp observation", () => {
         ...config,
         seed,
         matchId: seed,
-        maxActions: 46,
+        maxActions: 43,
         deckSnapshots: {
           ...config.deckSnapshots,
           corp: deck("standard_corp_universal_fast_advance"),
@@ -1318,26 +1333,27 @@ describe("private strategic Corp observation", () => {
     const windows = batches[0]!.windows;
     const rows = windows.flatMap((w) => w.planOffers?.trace ?? []);
     expect(rows.some((t) => t.outcome === "unresolved")).toBe(false);
+    // The alternate opening now steals the original agenda before the next
+    // Corp turn. The positive deadline and exhausted-click traces above
+    // follow replay-verified installs from the undisturbed C4 position.
+    expect(game.actionSequence[32]).toMatchObject({
+      actionType: "steal_agenda",
+      targetServerId: "hq",
+    });
+    const afterSteal = windows.filter((w) => w.index > 32);
+    expect(afterSteal.map(w => w.index)).toEqual([39, 40, 41, 42]);
     expect(
-      windows.find((w) => w.index === 43)?.planOffers?.trace,
-    ).toContainEqual(
-      expect.objectContaining({
-        stage: "economy_route",
-        outcome: "waiting",
-        reason: "score_funding_deadline_unreachable",
-      }),
-    );
+      afterSteal.flatMap((w) => w.planOffers?.trace ?? []).filter(
+        (t) => t.reason === "score_funding_deadline_unreachable" ||
+          t.reason === "no_funding_candidate",
+      ),
+    ).toEqual([]);
     expect(rows).toContainEqual(
       expect.objectContaining({
         outcome: "waiting",
-        consolidation: "same_project",
+        stage: "score_discovery",
+        scoreOrigin: 0,
         reason: "corp_score_protection_required",
-      }),
-    );
-    expect(rows).toContainEqual(
-      expect.objectContaining({
-        outcome: "waiting",
-        reason: "no_funding_candidate",
       }),
     );
   }, 90000);

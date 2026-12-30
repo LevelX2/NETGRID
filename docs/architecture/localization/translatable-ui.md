@@ -47,7 +47,7 @@ for actual AI systems or appropriate technical explanations. Technical keys,
 API/database values (including `human_vs_ai`, `ai_vs_ai` and `hideAiDeck`),
 profile IDs, card titles, subtypes (including AI) and historical evidence
 must stay unchanged. Displaying an older replay in a new language changes no
-stored event, match state or hash. See [FB-05](../deck-library/first-blood-fb-05.md)
+stored event, match state or hash. See [deck strategy support](../deck-library/first-blood/deckauswahl.md)
 for the four strategy support levels and the evidence boundary.
 
 ## Card and tooltip languages

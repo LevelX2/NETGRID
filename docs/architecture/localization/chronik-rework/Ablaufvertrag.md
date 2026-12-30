@@ -403,6 +403,23 @@ Hashkompatibilität sind nicht als migriert belegt. Private Suchvarianten
 und die bestehende installFoundCard-Fortsetzung bleiben getrennt. Der vorhandene Shared-Sammler bleibt die einzige Quelle
 für Identität, Kontinuität und Revision.
 
+CHR-06a.2 erweitert denselben Suchowner um den privaten Sichtparameter
+für Stack→Griff ohne Installationsgrant und mit Mischen. Die aktuelle
+mechanische Bindung enthält die tatsächlich laufende Fähigkeit, das
+Suchprofil und die Sicht; nur der Präsentationscursor bleibt außerhalb
+des Hashs. Der private Abschluss auf Slot 7 belegt ausschließlich die
+tatsächlich öffentlich erlaubte Anzahl bewegter Karten und das Mischen,
+niemals Funddefinitionen, physische Kennungen oder verdeckte Reihenfolge.
+Die bezahlte Quelle wird nur aus der tatsächlichen öffentlichen Öffnung
+abgeleitet. Öffnung und Abschluss müssen dieselbe Sichtvariante tragen;
+abgeschnittene oder widersprüchliche Verläufe erfinden weder Zahlung noch
+Aktionsmarke. Mantis bleibt ein Ausspielen mit verpflichtend genau einem
+Fund, kein freiwilliger Nullfund. Der sichtbare gemeinsame Ablauf löst die
+Altprojektion dieses Profils ab, ohne private Choice/Hand auszuweiten.
+Andere Such-, Heap-, Look- und Installationsprofile bleiben getrennt.
+Aktuelle JSON-Fortsetzung und aktuelles Replay sind geprüft; keine
+Migration alter offener Choices oder historischer Hashes behauptet.
+
 Bei durchgehend belegtem Abschluss markiert `chronicleSequencePresentation`
 alle vorherigen offenen Beiträge als abgelöst. Die Anzeigekopie trägt nur die
 Belegarten in `settledReceipts`; Originalereignisse bleiben unverändert.

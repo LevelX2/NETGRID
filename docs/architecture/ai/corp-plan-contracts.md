@@ -3623,6 +3623,12 @@ auch nach vorbereitenden Geldklicks. Über sechs unabhängig brechbare
 Gebühren an einem ICE würden mehr als 64 Kombinationen erfordern.
 Die Schutzwirkung bleibt in diesem Fall ausdrücklich unbekannt.
 
+Beim ICE-Einbau genügt eine reine, direkt zahlbare Gebühr für sich allein
+nicht als Schutzfortschritt, wenn der Runner sicher zugreift und Geld übrig
+behält. Der berechnete Restbetrag bleibt für weitere ICE und Runs erhalten.
+Erschöpft die Gebühr das Guthaben, zählt der Ressourcenverlust als
+Fortschritt. Ein Stopp setzt einen entsprechend belegten Zugriffspfad voraus.
+
 Bei [schlechter Publicity durch den Runner](../card-rules/runner-bad-publicity.md)
 bindet [Defense](../../../packages/ai/src/corp/defense/runner-bad-publicity-response.ts)
 auch einen allein angebotenen Verzicht an die aktuelle Wahl. Dieser

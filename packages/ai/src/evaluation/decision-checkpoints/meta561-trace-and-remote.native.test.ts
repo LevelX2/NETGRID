@@ -63,81 +63,97 @@ function fixture() {
 beforeEach(resetResidentPlanPortfolioMemory);
 
 describe("pairing 561 native Trace payment and installed-source memory", () => {
-  it("finishes the original operation Trace through bank activation and the same rules choice", () => {
-    const f = fixture();
-    expect(f.originalPrefixProof).toMatchObject({
-      checkedStates: 20,
-      originalAppliedPrefix: 19,
-    });
-    let state = f.engineBeforeBid;
-    expect(hashGameState(state)).toBe(f.bid.stateHash);
-    const snapshot = f.bid.input.ownDeckSnapshot!;
-    restoreAiRuntimeCheckpoint(
-      f.bid.input,
-      snapshot.deckSnapshotId,
-      f.bid.runtime,
-    );
-    const actions: string[] = [];
-    let lastInput = f.bid.input;
-    for (let step = 0; step < 3; step++) {
-      const input =
-        step === 0
-          ? f.bid.input
-          : buildAiDecisionInput(state, "runner", {
-              difficulty: "hard",
-              profileId: f.bid.input.profileId,
-              ownDeckSnapshot: snapshot,
-            });
-      lastInput = input;
-      const before = JSON.stringify(input);
-      const decision = chooseAiAction(input);
-      if (!decision.actionId)
-        throw Error("Expected a direct current Trace action");
-      expect(JSON.stringify(input)).toBe(before);
-      expect(decision.fallbackUsed).toBe(false);
-      expect(decision.timeoutUsed).toBe(false);
+  it.each(["native", "reversed"])(
+    "finishes the original operation Trace through bank activation and the same rules choice (%s offers)",
+    (order) => {
+      const f = fixture();
+      expect(f.originalPrefixProof).toMatchObject({
+        checkedStates: 20,
+        originalAppliedPrefix: 19,
+      });
+      let state = f.engineBeforeBid;
+      expect(hashGameState(state)).toBe(f.bid.stateHash);
+      const snapshot = f.bid.input.ownDeckSnapshot!;
+      restoreAiRuntimeCheckpoint(
+        f.bid.input,
+        snapshot.deckSnapshotId,
+        f.bid.runtime,
+      );
+      const actions: string[] = [];
+      let lastInput = f.bid.input;
+      for (let step = 0; step < 3; step++) {
+        const input =
+          step === 0
+            ? f.bid.input
+            : buildAiDecisionInput(state, "runner", {
+                difficulty: "hard",
+                profileId: f.bid.input.profileId,
+                ownDeckSnapshot: snapshot,
+              });
+        if (step === 1) {
+          expect(
+            input.legalActions.map((a) => a.payload?.gainCreditsAmount).sort(),
+          ).toEqual([2, 6]);
+          if (order === "reversed") {
+            input.legalActions.reverse();
+            input.planningStateIdentity = buildPlanningStateIdentity(input);
+          }
+        }
+        lastInput = input;
+        const before = JSON.stringify(input);
+        const decision = chooseAiAction(input);
+        if (!decision.actionId)
+          throw Error("Expected a direct current Trace action");
+        expect(JSON.stringify(input)).toBe(before);
+        expect(decision.fallbackUsed).toBe(false);
+        expect(decision.timeoutUsed).toBe(false);
+        expect(
+          input.legalActions.some((a) => a.actionId === decision.actionId),
+        ).toBe(true);
+        expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
+          lane: "engine_window",
+          rootPlanInstanceId: "rules",
+          leafExecutorInstanceId: "rules.window_resolution",
+        });
+        actions.push(decision.actionId);
+        if (step === 0)
+          expect(decision.selectedChoices?.selectedOptionIds).toEqual([
+            "bid_7",
+          ]);
+        const applied = applyAction(state, {
+          matchId: state.matchId,
+          side: "runner",
+          actionId: decision.actionId,
+          clientKnownStateVersion: state.stateVersion,
+          ...(decision.selectedChoices
+            ? { selectedChoices: decision.selectedChoices }
+            : {}),
+        });
+        expect(applied.ok).toBe(true);
+        if (!applied.ok) throw Error(applied.error.message);
+        state = applied.state;
+        // The next payment window is derived from this native bid transition;
+        // the separately captured later frame is not its state binding.
+        if (step === 1) expect(state.runner.credits).toBe(9);
+      }
+      expect(actions[0]).toBe(
+        currentOffer(f.bid.input, "resolve_choice").actionId,
+      );
+      expect(actions[1]).toBe(
+        f.payment.input.legalActions.find(
+          (action) => action.payload?.cardImplementationAbilityId === 272,
+        )?.actionId,
+      );
+      expect(actions[2]).toBe(actions[0]);
+      expect(state.runner.credits).toBe(2);
+      expect(state.runner.tags).toBe(0);
+      expect(state.trace).toBeUndefined();
       expect(
-        input.legalActions.some((a) => a.actionId === decision.actionId),
-      ).toBe(true);
-      expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-        lane: "engine_window",
-        rootPlanInstanceId: "rules",
-        leafExecutorInstanceId: "rules.window_resolution",
-      });
-      actions.push(decision.actionId);
-      if (step === 0)
-        expect(decision.selectedChoices?.selectedOptionIds).toEqual(["bid_7"]);
-      const applied = applyAction(state, {
-        matchId: state.matchId,
-        side: "runner",
-        actionId: decision.actionId,
-        clientKnownStateVersion: state.stateVersion,
-        ...(decision.selectedChoices
-          ? { selectedChoices: decision.selectedChoices }
-          : {}),
-      });
-      expect(applied.ok).toBe(true);
-      if (!applied.ok) throw Error(applied.error.message);
-      state = applied.state;
-      // The next payment window is derived from this native bid transition;
-      // the separately captured later frame is not its state binding.
-      if (step === 1) expect(state.runner.credits).toBe(9);
-    }
-    expect(actions[0]).toBe(currentOffer(f.bid.input, "resolve_choice").actionId);
-    expect(actions[1]).toBe(
-      f.payment.input.legalActions.find(
-        (action) => action.payload?.cardImplementationAbilityId === 272,
-      )?.actionId,
-    );
-    expect(actions[2]).toBe(actions[0]);
-    expect(state.runner.credits).toBe(2);
-    expect(state.runner.tags).toBe(0);
-    expect(state.trace).toBeUndefined();
-    expect(
-      residentPlanPortfolioSnapshot(lastInput)
-        ?.pendingRunnerCostPenaltySupportOrigin,
-    ).toBeUndefined();
-  });
+        residentPlanPortfolioSnapshot(lastInput)
+          ?.pendingRunnerCostPenaltySupportOrigin,
+      ).toBeUndefined();
+    },
+  );
 
   it("does not invent the missing original rule origin in the old failed checkpoint", () => {
     const { payment } = fixture();

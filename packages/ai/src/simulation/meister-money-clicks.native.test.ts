@@ -1474,6 +1474,8 @@ it.each(["last_click", "full_hand", "reserve", "deck_end"] as const)(
   "keeps current money versus independent draw with %s",
   (mode) => {
     const state = drawOpportunityFixture();
+    // Keep an inactive campaign immediately trashable without funding clicks.
+    state.runner.credits = 12;
     if (mode === "last_click") state.corp.clicks = 1;
     if (mode === "full_hand")
       RealEngineFixtureBuilder.forState(state)
@@ -1771,6 +1773,16 @@ it("prefers the known credit when mixed lawful stock has insufficient income den
     });
   }
   expect(validateGameState(state).ok).toBe(true);
+  // The same stock still favors the campaign if trashing it costs a funding click.
+  const campaign = diagnose(state, "Maestro");
+  expect(campaign.summary.legal.find(a => a.id === campaign.summary.choice)).toMatchObject({
+    type: "install_card",
+    definition: 523,
+  });
+  expect(campaign.summary.probe.search?.strategicChoice?.competition).toMatchObject({
+    economicTie: { reason: "conditional_net_credit_advantage_on_equal_board" },
+  });
+  state.runner.credits = 12;
   const chosen = diagnose(state, "Maestro");
   expect(chosen.summary.choice).toBe("cb");
   expect(

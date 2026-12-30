@@ -21,7 +21,7 @@ konkreten Begegnung entstehen, erklären die [Deckmodi](../deck-modes/README.md)
 
 ## Deckanalyse
 
-- [Deckbau](deckbuilding.md) und [First Blood](projekt-first-blood-phase-2.md)
+- [Deckbau](deckbuilding.md) und [First Blood](first-blood/first-blood.md)
   erklären die Strategie und das Zusammenspiel der Karten einer Liste.
 - Das [Decklabor](deck-lab.md) ist der Einstieg für KI-Messreihen,
   Referenzgegner und die Untersuchung von Fehlpartien. Das
@@ -95,29 +95,12 @@ zusätzlichen Freigabeprozess.
 
 ### Deckzweck und Strategie
 
-[Projekt First Blood](projekt-first-blood.md) dokumentiert die Bestandsaufnahme
-für Runner und Korp. [FB-01](first-blood-fb-01.md) ordnet die bestehenden
-Ziele ein und legt die Referenzfälle fest. [FB-02](projekt-first-blood.md#erster-auswertungsschritt)
-wertet Kartenfakten für Standarddecks und eigene Listen nach denselben
-Kriterien aus. [FB-03](first-blood-fb-03.md) ordnet Siegwege und
-Kartenrollen ein. [FB-04](first-blood-fb-04.md) prüft, welche Teile
-eines Siegwegs für eine bestimmte KI belegt sind. [FB-05](first-blood-fb-05.md)
-beschreibt die Anzeige in Standardanleitung und Editor sowie den KI-Hinweis vor dem Start.
-Die [Abnahme in FB-06](first-blood-fb-06.md) schließt Phase 1 ab.
-Zugriffsersatz und ICE-Unterstützung sind korrigiert. Phase 1 ließ die KI unverändert.
-Anleitungen bleiben Standarddecks vorbehalten.
-
-[FB-07](first-blood-fb-07.md) und [FB-08 mit der ersten Abnahme in
-FB-14](first-blood-fb-08-fb-14.md) sind abgeschlossen. Der
-[Arbeitsplan für Phase 2, Fassung 3](projekt-first-blood-phase-2.md)
-grenzt die Aufgaben der Deckanalyse ein. [FB-09](first-blood-fb-09.md)
-belegt den Bedarf des Runners bei der indirekten Suche und zeigt,
-welche Informationen zur Korp bereits vorliegen. [FB-10](first-blood-fb-10.md)
-zeigt, wie die Handentwicklung den möglichen Zugang zum Chip im Versuch
-liest. Die [Abnahme des Deckwissens](first-blood-fb-14-deckwissen.md)
-führt die Gegenproben und die offenen Fragen zur Spielwirkung zusammen.
-Den Einsatz im Spiel verantworten die Runner-KI und die
-Korp-Planung mit [Meister](../ai/projekt-meister.md#zusammenarbeit-mit-first-blood).
+[First Blood](first-blood/first-blood.md) beschreibt die Siegwege,
+Kartenrollen und Grenzen der eigenen Liste für Runner und Korp. Die
+[Deckauswahl](first-blood/deckauswahl.md) zeigt für jeden führenden Weg,
+welche Unterstützung durch den gewählten Bot belegt ist. Die
+[Nachweise](first-blood/nachweise.md) trennen den Sofortsieg mit Faked Hit
+von der offenen Frage, wie die Bots zusätzliches Deckwissen nutzen können.
 
 Die [interne Übersicht](deck-purpose-classification.md) unterscheidet Turnier-,
 Allround-, Einsteiger-, Fun-, Experimental- und Kartentestdecks. Bei unklarer

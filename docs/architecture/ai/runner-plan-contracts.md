@@ -3124,7 +3124,7 @@ Erwerbsroute erfasst die Handentwicklung das Angebot als nicht produktiv.
 Die Sichtung begründet weder einen garantierten Kartenzuwachs noch
 Breaker-Coverage. Die übrigen legalen Routen stehen weiter zur Wahl.
 
-Im privaten [Versuch aus FB-10](../deck-library/first-blood-fb-10.md)
+Im privaten [Versuch aus FB-10](../deck-library/first-blood/nachweise.md#indirekte-suche)
 liest die Handentwicklung bei der Plansuche, ob eine gefilterte Auswahl
 über eine einmalige Suche eine Karte für das Handlimit erreichen könnte.
 Sie trennt die Ziele dieser Suche von bekannten Kartenorten und aktuellen
@@ -7257,7 +7257,10 @@ Choice, ihre angebotenen Optionen, die Trace-ID und die aktuelle StateVersion
 werden vor einem möglichen Engine-Zahlungsfenster gesichert. Bankauszahlung
 und Fortsetzung behalten diesen Ursprung; sie übernehmen keinen ruhenden
 freiwilligen Runner-Plan. Ein fehlender oder fremder Ursprung wird auch dann
-nicht rekonstruiert, wenn nur eine Bankaktivierung legal ist. Paarung 561
+nicht rekonstruiert, wenn nur eine Bankaktivierung legal ist. Bei mehreren
+Auszahlungen derselben zu opfernden Quelle wählt der Owner den eindeutig
+höchsten Nettoertrag, der das aktuelle Zahlungsziel deckt. Die Angebote
+müssen an dasselbe Fenster und dieselbe Verpflichtung gebunden sein. Paarung 561
 prüft die vollständige native Folge Gebot sieben → Swiss-Auszahlung →
 derselbe bezahlte Gebotskopf sowie fremde Trace-/Optionsbindungen.
 
@@ -8207,7 +8210,7 @@ belegt aus Runner-Sicht den siebten Punkt vor der gleichzeitigen Flatline.
 Nur bei ausgeschlossener Prävention erhält diese Aktion P1 mit
 `rules_proven`. Unbekannte Wurzelkarten und bereits die Möglichkeit,
 eine bekannte Abwehr zu rezzen, sperren den Beleg. Die
-[aktuelle Projektion](../deck-library/first-blood-fb-08-fb-14.md)
+[aktuelle Projektion](../deck-library/first-blood/nachweise.md#sofortsieg-mit-faked-hit)
 verlangt ein nichtnegatives Handlimit nach dem Schaden. Die Revalidierung bindet Aktion,
 Zustandsversion, Quelle, Fähigkeit, Kosten und Wirkung erneut. Nur dieser
 Abschluss darf die sonst erforderliche Bindung des Selbstschadens ersetzen.

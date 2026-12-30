@@ -7,7 +7,7 @@ import {
   type LegalAction,
   type PublicEventPayload,
 } from "@netgrid/shared";
-import { revealedSearchInstallEffect, revealedSearchOnlyChoiceProfile } from "../install/runner-draw-install-state";
+import { revealedSearchInstallEffect, searchOnlyChoiceProfile } from "../install/runner-draw-install-state";
 
 /** The canonical draw/install facts remain in their existing payload fields. */
 export function publicRunnerDrawInstallContext(
@@ -49,15 +49,16 @@ function publicRevealedSearchInstallContext(before: GameState, state: GameState,
   const nextSearch = state.pendingRunnerDrawInstall?.searchResult;
   const openingChoice = next && isChoiceSourceOf(next.source, "p3_37.search_stack_to_grip") &&
     next.sourceCardDefinitionId !== undefined && next.cardSearchPresentation?.selectableFilter !== undefined;
-  const openingInstall = action.type === "play_event" && openingChoice &&
+  const openingInstall = (action.type === "play_event" || action.type === "activated_card_ability") && openingChoice &&
+    next.cardSearchPresentation!.installFoundCard === true &&
     revealedSearchInstallEffect(next.sourceCardDefinitionId!, next.cardSearchPresentation!.selectableFilter);
   const openingSearchOnly = (action.type === "play_event" || action.type === "activated_card_ability") && openingChoice &&
-    revealedSearchOnlyChoiceProfile(next);
+    searchOnlyChoiceProfile(next);
   const opening = openingInstall || openingSearchOnly;
   const resolvingChoice = action.type === "resolve_choice" && previous && isChoiceSourceOf(previous.source, "p3_37.search_stack_to_grip") &&
     previous.sourceCardDefinitionId !== undefined && previous.cardSearchPresentation?.selectableFilter !== undefined;
   const resolvingInstall = resolvingChoice && revealedSearchInstallEffect(previous.sourceCardDefinitionId!, previous.cardSearchPresentation!.selectableFilter);
-  const resolvingSearchOnly = resolvingChoice && revealedSearchOnlyChoiceProfile(previous);
+  const resolvingSearchOnly = resolvingChoice && searchOnlyChoiceProfile(previous);
   const resolving = resolvingInstall || resolvingSearchOnly;
   const continuing = p?.drawInstallFromSearch === true &&
     previousSearch !== undefined && before.pendingRunnerDrawInstall !== undefined &&
@@ -75,24 +76,31 @@ function publicRevealedSearchInstallContext(before: GameState, state: GameState,
     if (!opening || !next || next.sourceCardDefinitionId !== sourceDefinitionId ||
         !matches(next.revealedSearchInstallChronicle) || cursor.step !== 0 ||
         (receipt.searchOnly === true) !== !!openingSearchOnly ||
-        (openingSearchOnly && (next.revealedSearchOnlyOrigin?.sourceCardInstanceId !== action.source ||
-          next.revealedSearchOnlyOrigin?.sourceActionType !== action.type)) ||
+        (receipt.searchVisibility === "private") !== (openingSearchOnly === "private") ||
+        (next.revealedSearchOrigin?.sourceCardInstanceId !== action.source ||
+          next.revealedSearchOrigin?.sourceActionType !== action.type) ||
         cursor.originStateVersion !== state.stateVersion)
       throw Error("public_revealed_search_install_open_invalid");
   } else if (cursor.step === 1) {
     if (!resolving || !previous || previous.sourceCardDefinitionId !== sourceDefinitionId ||
         (phase === "searched") !== !!resolvingSearchOnly ||
-        (resolvingSearchOnly && (previous.revealedSearchOnlyOrigin === undefined || nextSearch)) ||
-        !matches(previous.revealedSearchInstallChronicle) ||
-        p?.selectedCount !== receipt.foundDefinitionIds.length || p.movedCardCount !== receipt.foundDefinitionIds.length ||
-        p.shufflePerformed !== true ||
+        (receipt.searchVisibility === "private") !== (resolvingSearchOnly === "private") ||
+        (resolvingSearchOnly && (previous.revealedSearchOrigin === undefined || nextSearch)) ||
+        !matches(previous.revealedSearchInstallChronicle) || p?.shufflePerformed !== true)
+      throw Error("public_revealed_search_install_result_invalid");
+    if (receipt.searchVisibility === "private") {
+      if (p.selectedCount !== receipt.foundCount || p.movedCardCount !== receipt.foundCount ||
+          p.publicRevealKind !== undefined || p.publicRevealDefinitionId !== undefined ||
+          p.publicRevealDefinitionIds !== undefined || (p.revealedCount !== undefined && p.revealedCount !== 0))
+        throw Error("public_revealed_search_install_result_invalid");
+    } else if (p.selectedCount !== receipt.foundDefinitionIds.length || p.movedCardCount !== receipt.foundDefinitionIds.length ||
         (receipt.foundDefinitionIds.length > 0 &&
           (p.publicRevealKind !== "reveal" || p.revealedCount !== receipt.foundDefinitionIds.length ||
            p.publicRevealDefinitionId !== receipt.foundDefinitionIds[0] ||
            (receipt.foundDefinitionIds.length > 1 && p.publicRevealDefinitionIds !== receipt.foundDefinitionIds.join(",")))))
       throw Error("public_revealed_search_install_result_invalid");
   } else {
-    if (!continuing || before.pendingRunnerDrawInstall?.sourceDefinitionId !== sourceDefinitionId ||
+    if (receipt.searchVisibility === "private" || !continuing || before.pendingRunnerDrawInstall?.sourceDefinitionId !== sourceDefinitionId ||
         !matches(previousSearch?.chronicle) ||
         JSON.stringify(previousSearch?.targetCardIds.map(id => before.cardInstances[id]?.definitionId)) !== JSON.stringify(receipt.foundDefinitionIds) ||
         (nextSearch && !matches(nextSearch.chronicle)))
@@ -105,9 +113,9 @@ function publicRevealedSearchInstallContext(before: GameState, state: GameState,
     receipt,
   });
   if (!part) throw Error("public_revealed_search_install_receipt_invalid");
-  const activationPayment = phase === "opened" && receipt.searchOnly === true && action.type === "activated_card_ability"
+  const activationPayment = phase === "opened" && action.type === "activated_card_ability"
     ? p?.revealedSearchActivationPaidCredits : undefined;
-  if (phase === "opened" && receipt.searchOnly === true && action.type === "activated_card_ability" &&
+  if (phase === "opened" && action.type === "activated_card_ability" &&
       (typeof activationPayment !== "number" || !Number.isSafeInteger(activationPayment) || activationPayment < 0))
     throw Error("public_revealed_search_activation_payment_missing");
   return { revealedSearchInstall: true, chronicleParts: [part],

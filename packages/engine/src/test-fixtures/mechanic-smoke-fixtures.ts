@@ -1762,35 +1762,23 @@ export function breakCurrentSubroutine(
   if (!breakerId) throw new Error(`Missing breaker ${breakerDefinitionId}`);
   let next = state;
   for (let attempt = 0; attempt < 10; attempt += 1) {
-    const breakerAction = getLegalActions(next, "runner").find(
+    const offers = getLegalActions(next, "runner");
+    const breakerAction = offers.find(
       (action) =>
         action.type === "break_subroutine" &&
         String(action.payload?.breakerId) === breakerId &&
         action.payload?.subroutineIndex === subroutineIndex,
     );
     if (breakerAction) {
-      return apply(
-        next,
-        "runner",
-        (action) =>
-          action.type === "break_subroutine" &&
-          String(action.payload?.breakerId) === breakerId &&
-          action.payload?.subroutineIndex === subroutineIndex,
-      );
+      return applySelectedAction(next, "runner", breakerAction);
     }
-    const pumpAction = getLegalActions(next, "runner").find(
+    const pumpAction = offers.find(
       (action) =>
         action.type === "pump_breaker" &&
         String(action.payload?.breakerId) === breakerId,
     );
     if (!pumpAction) break;
-    next = apply(
-      next,
-      "runner",
-      (action) =>
-        action.type === "pump_breaker" &&
-        String(action.payload?.breakerId) === breakerId,
-    );
+    next = applySelectedAction(next, "runner", pumpAction);
   }
   throw new Error(
     `Missing break action for ${breakerDefinitionId} subroutine ${subroutineIndex}`,
@@ -1802,7 +1790,16 @@ export function apply(
   side: Side,
   predicate: (action: LegalAction) => boolean,
 ): GameState {
-  const selected = mustAction(state, side, predicate);
+  return applySelectedAction(state, side, mustAction(state, side, predicate));
+}
+
+// The already selected native offer is submitted through the same applyAction
+// path; its current side/version/legality is still validated there.
+function applySelectedAction(
+  state: GameState,
+  side: Side,
+  selected: LegalAction,
+): GameState {
   const result = applyAction(state, {
     matchId: state.matchId,
     side,

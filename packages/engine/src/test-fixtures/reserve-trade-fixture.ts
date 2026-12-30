@@ -1,3 +1,4 @@
+import { installPreparedRunnerFixtureCard } from "./runner-fixture-setup";
 import { DEMO_DECKS, type GameState, isChoiceSourceOf } from "@netgrid/shared";
 import {
   apply,
@@ -37,13 +38,7 @@ export function reserveTradeFixture(
     target = moveRunnerCardToGrip(state, targetDefinitionId);
   return { state, source, target };
 }
-export function installMarket(state: GameState, source: string) {
-  return apply(
-    state,
-    "runner",
-    (a) => a.type === "install_card" && a.payload?.cardId === source,
-  );
-}
+export const installMarket = installPreparedRunnerFixtureCard;
 export function prepareTrade(state: GameState, source: string, target: string) {
   return apply(
     state,

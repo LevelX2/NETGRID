@@ -91,10 +91,10 @@ bleiben vom historischen Prüfumfang getrennt.
   schließen die statische Prüfung ab. [Kartenübergreifende Regressionen](#auswertung-rge-21),
   [RIP](#auswertung-rge-22) und [Gesamtabgleich](#auswertung-rge-23)
   ergaben keinen weiteren bestätigten HIGH- oder MEDIUM-Befund.
-- Nach den [sechs umgesetzten P2-Aufträgen](#p2-aufträge-nach-dem-piloten)
-  folgen [drei eigenständige Aufträge](#p2-aufträge-aus-rge-18-und-rge-20).
-  Als Nächstes Rückgaben gegen den jeweiligen Ausgangsstand und die
-  betroffenen aktuellen Aufrufer prüfen.
+  Die Auswertung ist mit `d3c797d7d5` auf lokalem `main` integriert.
+- [RGE-U09 bis U11](#p2-aufträge-aus-rge-18-und-rge-20) sind im Arbeitsbranch
+  lokal geprüft. Die nächste [P2-Runde U12 bis U14](#p2-aufträge-aus-rge-21-und-rge-23)
+  betrifft Kartenabfragen, Fortzähler und Replay-Hilfen.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -449,15 +449,49 @@ bleibt in jedem Fall erhalten.
 ### P2-Aufträge aus RGE-18 und RGE-20
 
 Am 30.12.2026 auf [GitHub-Stand e0a91791bb](https://github.com/LevelX2/NETGRID/commit/e0a91791bb0d75aa811fe02d6277f92474810523)
-als **BEREIT · P2** im Netgrid-Space eingereiht. Jeder Auftrag liefert
-einen eigenen Patch und gezielte Gegenproben. Kein Paket setzt ein anderes
-voraus. Der aktuelle Bearbeitungsstand steht auf der jeweiligen Seite.
+von Dot bearbeitet. Alle drei Patches wurden anhand von SHA-256 und
+Bytezahl geprüft und auf dem Arbeitsstand ab `d3c797d7d5` lokal abgenommen.
+69 gezielte Testfälle bestanden. Die strikten Typprüfungen mit 33
+Einstiegen für U09/U10 und vier für U11 ergaben keine Diagnosen.
 
 | Auftrag | Eingriff | Entscheidende Grenze |
 | --- | --- | --- |
 | [RGE-U09](https://chatgpt.com/space/page_c3d203d9bb6081919f66a231107a3acb) | [Neun Testhilfen](#optimierungsplan-für-testhilfen) in drei Gruppen bündeln. | Vorhandene Instanz installieren, zweite Kopie vorbereiten und Handkarte erzeugen sind verschiedene Vorgänge. |
 | [RGE-U10](https://chatgpt.com/space/page_083988b1edb8819183de1a14d007a74f) | Bei `breakCurrentSubroutine` die Angebote pro Durchlauf einmal lesen und die Abfragen vorher und nachher zählen. | Nach Verstärkung neu lesen. Die Validierung in `applyAction` bleibt bestehen. |
 | [RGE-U11](https://chatgpt.com/space/page_9b2c53581ad08191851bf1b5b12f5582) | [Looking Glass und Hot Plug Bay](#optimierungsplan-für-runner-vorschauen) vergleichen Forts, ICE und bekannte Karten gemeinsam. | Neue Information, Zufall und offene Wahl begrenzen beide Vorschauen. R&D und Run-Geometrie bleiben beim jeweiligen Aufrufer. |
+
+**RGE-U09** ist in `553d0315c5` umgesetzt. Von den 58 gezielten Fällen
+prüfen vier die [verdeckte Zahlungsunterstützung](../../../packages/engine/src/index-tests/mechanics/strength-counter-transfer-parameters.test.ts)
+für Chinese Finger Puzzle. Auf der unveränderten Basis scheiterten beide
+Preise, da der Test die erste Bankaktion auswählte und die größere Auszahlung
+erwartete. [Swiss Bank Account](../../../packages/cards/src/specs/proteus/onr_proteus_152_swiss-bank-account.card-spec.ts)
+bietet bei drei Credits beide Varianten an. Zwei Credits ohne Einsatz
+ergeben fünf, sechs Credits bei drei Einsatz ergeben sechs. `bf7e3862d1`
+prüft beide Auszahlungen mit den Preisen drei und fünf, jeweils an derselben
+Quelle, einschließlich Restbetrag und Replay. Die Spielregel blieb gleich.
+
+**RGE-U10** ist in `d9b930e4b4` umgesetzt. Juniper und Mule bestanden.
+Der [Vorher-/Nachher-Vergleich](#optimierungsplan-für-testhilfen) bestätigt
+die geringere Zahl von Abfragen in der Testhilfe.
+
+**RGE-U11** ist in `7e77ef9f90` umgesetzt. Sechs Engine-Fälle und drei
+native Hot-Plug-Bay-Fälle bestanden. Beide Vorschauen lieferten auch
+nach Vertauschen zweier unbekannter ICE dieselbe Runner-Sicht und
+dieselbe Vorschau. Die lokale Zusatzprüfung bestätigt, dass eine neue
+Offenlegung oder eine geänderte sichtbare Reihenfolge die vollständige
+Vorschau verhindert. Der Ausgangszustand bleibt unverändert.
+
+### P2-Aufträge aus RGE-21 und RGE-23
+
+Am 30.12.2026 auf derselben GitHub-Basis als **BEREIT · P2** eingereiht.
+Die Auftragsseiten führen Bearbeitung und Rückgabe. Die einzelnen
+Patches sind unabhängig voneinander gegen den lokalen Stand zu prüfen.
+
+| Auftrag | Gemeinsame Aufgabe | Entscheidende Gegenprobe |
+| --- | --- | --- |
+| [RGE-U12](https://chatgpt.com/space/page_4b847cb86f7881919bfc5e30e8536b9f) | Die beiden Abfragen für installierte Karten in [O5](#entscheidungen-zum-optimierungsplan) zusammenführen. | Beide Seiten und eine installierte inaktive Karte unterscheiden. Einzigartigkeit bleibt beim Aufrufer. |
+| [RGE-U13](https://chatgpt.com/space/page_c085874d91ec8191bd709c7afe80bc48) | Für Pox und I Spy je einen Leser für den Zählerstand im Fort nutzen. | Zwei Forts, Entfernen und fehlender Bestand. Kosten, Aufdecken und Sichtrechte getrennt prüfen. |
+| [RGE-U14](https://chatgpt.com/space/page_1b4397486bb881918c143e0be44f56e6) | Die sieben identischen [Proteus-Replay-Prüfungen](#weitere-gemeinsame-testhilfen) bündeln. | Gleicher Loganfang, erfolgreicher Nachvollzug und Endhash. Ein abweichender Endzustand muss weiterhin auffallen. |
 
 ## Auswertung RGE-23
 
@@ -641,8 +675,8 @@ Testpflege. Für die Regelengine sind folgende Grenzen wichtig.
 
 ### Optimierungsplan für Testhilfen
 
-Neun gleichartige Implementierungen lassen sich in drei Gruppen bündeln.
-Die Teststellungen bleiben unabhängig. Die Vorschläge betreffen nur Testcode.
+RGE-U09 führt neun Implementierungen in [drei Testhilfen](../../../packages/engine/src/test-fixtures/runner-fixture-setup.ts)
+zusammen. Die Teststellungen bleiben unabhängig.
 
 1. **Eine vorhandene Instanz installieren.** `installReserveSource`
    ([Recovery Thread](../../../packages/engine/src/test-fixtures/program-reserve-fixture.ts)),
@@ -663,14 +697,20 @@ Die Teststellungen bleiben unabhängig. Die Vorschläge betreffen nur Testcode.
    verdeckte Instanzen an. Einen Helfer mit expliziter Instanzkennung
    verwenden. Das Verschieben einer vorhandenen Karte bleibt getrennt.
 
-Zusätzlich sucht [breakCurrentSubroutine](../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures.ts)
-bei fehlender Brechaktion erneut nach einer Verstärkung und lässt die
-gewählte Aktion von `apply` nochmals suchen. Pro Schleifendurchlauf die
-Angebote einmal lesen und die gewählte Kennung an die bestehende
-Ausführung übergeben. Nach jeder Verstärkung die Angebote neu bestimmen.
-Die Prüfung in `applyAction` bleibt erhalten. Vor einem Umbau die Abrufe
-zählen und dieselbe Brecherinstanz, Subroutine, Zahlung und Folge prüfen.
-Ein Laufzeitgewinn wurde nicht gemessen.
+[breakCurrentSubroutine](../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures.ts)
+liest mit RGE-U10 die Angebote einmal pro Schleifendurchlauf.
+`applySelectedAction` reicht die ausgewählte Aktion direkt ein. Nach
+jeder Verstärkung wird neu gelesen. Drei isolierte Messfälle aus der
+Dot-Rückgabe wurden vor und nach dem Patch lokal wiederholt.
+
+| Juniper-Stellung mit zwei Brecherkopien | Angebotsabfragen vorher → nachher | Interne Validierungen vorher und nachher |
+| --- | ---: | ---: |
+| Sofort brechen | 2 → 1 | 1 |
+| Zweimal verstärken, dann brechen | 8 → 3 | 3 |
+| Kein passendes Angebot | 2 → 1 | 0 |
+
+Brecherinstanz, Routine, Aktionsfolge, Zahlung, Fehler und Hash stimmten
+überein. Gemessen wurden ausschließlich Aufrufzahlen in der Testhilfe.
 
 ## Auswertung RGE-19
 
@@ -787,8 +827,8 @@ Die Laufzeitprüfungen betreffen die genannten Gegenfälle.
    [Looking Glass](../../../packages/engine/src/game/view/runner-initial-pool-install-quote.ts)
    und [Hot Plug Bay](../../../packages/engine/src/game/view/runner-pre-encounter-install-quote.ts)
    vergleichen Forts, ICE-Reihenfolge und vorher bekannte Karten im Fort
-   und im Rig nahezu gleich. Diesen Vergleich einmal im Bereich der
-   Runner-Sicht implementieren. Eingaben sind der Ausgangszustand und
+   und im Rig mit [demselben Vergleich](../../../packages/engine/src/game/view/runner-install-quote-board-comparison.ts).
+   Eingaben sind der Ausgangszustand und
    die beiden bereits erzeugten Sichten. Offene Wahl, Zufall und neue
    Information müssen weiterhin zu einer unvollständigen Vorschau führen.
    R&D und Ziel im Rig bleiben beim ersten Aufrufer, laufender Run,

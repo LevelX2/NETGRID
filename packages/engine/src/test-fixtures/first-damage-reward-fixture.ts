@@ -1,3 +1,4 @@
+import { installRunnerFixtureCopy } from "./runner-fixture-setup";
 import type { GameState } from "@netgrid/shared";
 import { createGameAfterSetup, getLegalActions } from "../index";
 import {
@@ -6,7 +7,6 @@ import {
   apply,
   applyChoices,
   encounterIce,
-  moveRunnerCardCopyToGrip,
   putCorpIceOnServer,
   toRunnerTurn,
 } from "./mechanic-smoke-fixtures";
@@ -74,13 +74,9 @@ export function firstDamageRewardFixture(
   state.runner.clicks = 20;
   state.corp.credits = 40;
   const install = (definitionId: number) => {
-    const id = moveRunnerCardCopyToGrip(state, definitionId);
-    state = apply(
-      state,
-      "runner",
-      (a) => a.type === "install_card" && a.source === id,
-    );
-    return id;
+    const installed = installRunnerFixtureCopy(state, definitionId);
+    state = installed.state;
+    return installed.instanceId;
   };
   const sources = Array.from({ length: copies }, () => install(PHARMACY));
   const box = options.box ? install(51) : undefined;

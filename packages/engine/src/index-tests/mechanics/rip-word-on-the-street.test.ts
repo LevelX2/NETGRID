@@ -107,12 +107,12 @@ it("takes up to three exact cyberpunk copies, publicly reveals only moved result
   const damaged = structuredClone(offered);
   damaged.pendingChoice!.revealedSearchInstallChronicle!.lastReportedStateVersion = 0;
   const unrelated = structuredClone(offered);
-  unrelated.pendingChoice!.revealedSearchOnlyOrigin!.sourceDefinitionId = derek;
+  unrelated.pendingChoice!.revealedSearchOrigin!.sourceDefinitionId = derek;
   // Controlled inconsistent current continuations, independently of any prior journal.
   const missingAuthority = structuredClone(offered);
-  delete missingAuthority.pendingChoice!.revealedSearchOnlyOrigin;
+  delete missingAuthority.pendingChoice!.revealedSearchOrigin;
   const wrongProfile = structuredClone(offered);
-  wrongProfile.pendingChoice!.revealedSearchOnlyOrigin!.maxSelections = 2;
+  wrongProfile.pendingChoice!.revealedSearchOrigin!.maxSelections = 2;
   const wrongSource = structuredClone(offered);
   wrongSource.pendingChoice!.sourceCardInstanceId = f.control;
   wrongSource.pendingChoice!.sourceCardDefinitionId = wrongSource.cardInstances[f.control]!.definitionId;
@@ -121,7 +121,7 @@ it("takes up to three exact cyberpunk copies, publicly reveals only moved result
     filter: "cyberpunk_resource", reveal: "reveal", shuffle: "shuffle", stateVersion: offered.stateVersion,
   });
   const wrongAbility = structuredClone(offered);
-  wrongAbility.pendingChoice!.revealedSearchOnlyOrigin!.sourceActionType = "activated_card_ability";
+  wrongAbility.pendingChoice!.revealedSearchOrigin!.sourceActionType = "activated_card_ability";
   expect(hashState(unrelated)).not.toBe(hashState(offered));
   expect(hashState(wrongProfile)).not.toBe(hashState(offered));
   for (const invalid of [incomplete, damaged, unrelated, missingAuthority, wrongProfile, wrongSource, wrongAbility]) {
