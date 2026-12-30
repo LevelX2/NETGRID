@@ -81,10 +81,11 @@ import { traceAutoSuccessSource } from "./trace-auto-success";
 import { describeTraceResultFromTrace } from "./trace-result";
 import {
   traceCorpBaseStrength,
+  corpTraceBidMaximum,
   traceRulesDefinitionForState,
   traceRulesDefinitionForTrace,
 } from "./trace-rules-profile";
-import { returnUnusedCorpTraceWindowCredits } from "./temporary-trace-credit-lifecycle";
+import { closeTraceWindow } from "./temporary-trace-credit-lifecycle";
 import {
   requireTracePhase,
   traceIsInPhase,
@@ -220,18 +221,17 @@ export function startTraceFromOperation(
   const traceId = state.stateVersion + 1;
   const fortTraceBitPoolSource = host.fort.fortTraceBitPoolSource();
   const corpTraceCounterPool = host.counters.corpTraceCounterPoolTotal();
-  const paymentCapacity =
-    state.corp.credits +
-    corpTraceCounterPool +
-    host.counters.recurringTraceCreditPoolTotal() +
-    (fortTraceBitPoolSource
-      ? host.counters.cardCounter(fortTraceBitPoolSource.cardId, "bit")
-      : 0);
   const rules = traceRulesDefinitionForState(state);
-  const corpBidMax =
-    rules.corpBidLimitMode === "payment_capacity"
-      ? paymentCapacity
-      : Math.min(paymentCapacity, traceLimit + corpTraceCounterPool);
+  const corpBidMax = corpTraceBidMaximum(
+    state,
+    rules,
+    traceLimit,
+    corpTraceCounterPool,
+    host.counters.recurringTraceCreditPoolTotal() +
+      (fortTraceBitPoolSource
+        ? host.counters.cardCounter(fortTraceBitPoolSource.cardId, "bit")
+        : 0),
+  );
   state.trace = {
     traceId,
     sourceCardInstanceId,
@@ -426,27 +426,23 @@ export function refreshCorpTraceBidChoice(host: TraceOrchestrationHost): void {
     throw new Error("trace_corp_bid_refresh_binding_invalid");
   const counterPool = host.counters.corpTraceCounterPoolTotal();
   const temporary = state.run?.encounterTemporaryTraceCredits;
-  const capacity =
-    state.corp.credits +
+  trace.corpBidMax = corpTraceBidMaximum(
+    state,
+    traceRulesDefinitionForTrace(trace),
+    trace.effectiveTraceLimit ?? trace.traceLimit,
+    counterPool,
     (temporary &&
     temporary.sourceIceId === trace.encounterTemporaryTraceCreditSourceIceId
       ? validatedEncounterTemporaryTraceCreditRemainder(temporary)
       : 0) +
-    counterPool +
-    host.counters.recurringTraceCreditPoolTotal() +
-    (trace.fortTraceBitPoolSourceCardInstanceId
-      ? host.counters.cardCounter(
-          trace.fortTraceBitPoolSourceCardInstanceId,
-          "bit",
-        )
-      : 0);
-  trace.corpBidMax =
-    traceRulesDefinitionForTrace(trace).corpBidLimitMode === "payment_capacity"
-      ? capacity
-      : Math.min(
-          capacity,
-          (trace.effectiveTraceLimit ?? trace.traceLimit) + counterPool,
-        );
+      host.counters.recurringTraceCreditPoolTotal() +
+      (trace.fortTraceBitPoolSourceCardInstanceId
+        ? host.counters.cardCounter(
+            trace.fortTraceBitPoolSourceCardInstanceId,
+            "bit",
+          )
+        : 0),
+  );
   state.pendingChoice = {
     ...traceBidChoice(
       state,
@@ -1698,10 +1694,8 @@ function completeTraceWithoutRun(
           trace.successEffect.targetCardInstanceId,
         )
       : {};
-  const temporaryTraceCreditReturnPayload =
-    returnUnusedCorpTraceWindowCredits(state);
+  const temporaryTraceCreditReturnPayload = closeTraceWindow(state);
   if (options.deletePendingChoice) delete state.pendingChoice;
-  delete state.trace;
   if (trace.returnTimingPoint && trace.returnActiveSide && trace.returnPhase) {
     state.timingPoint = trace.returnTimingPoint;
     state.activeSide = trace.returnActiveSide;
@@ -1936,7 +1930,7 @@ function resolveTraceSuccessCancelChoice(
       };
     return;
   }
-  delete host.state.trace;
+  const temporaryTraceCreditReturnPayload = closeTraceWindow(host.state);
   if (trace.returnTimingPoint && trace.returnActiveSide && trace.returnPhase) {
     host.state.timingPoint = trace.returnTimingPoint;
     host.state.activeSide = trace.returnActiveSide;
@@ -1954,6 +1948,7 @@ function resolveTraceSuccessCancelChoice(
     traceSuccessful: true,
     traceSuccessCancelCostPaid: candidate.creditCost,
     ...sourceCostPayload,
+    ...temporaryTraceCreditReturnPayload,
     ...(badPublicityAdded > 0
       ? {
           badPublicityAdded,

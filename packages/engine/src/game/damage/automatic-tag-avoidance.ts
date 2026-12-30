@@ -9,11 +9,9 @@ import type {
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { selectedChoiceIds } from "../choices/choice-validation";
-import {
-  definitionFor,
-  numberPayload,
-  spendCredits,
-} from "./damage-runtime-context";
+import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
+import { spendCorpGeneralCredits } from "../payment/corp-run-credit-payment";
+import { definitionFor, numberPayload } from "./damage-runtime-context";
 
 export function automaticTagAvoidanceCandidate(
   state: GameState,
@@ -70,7 +68,7 @@ function maxPassableTags(
 ) {
   return Math.min(
     numberPayload(event, "amount"),
-    Math.floor(state.corp.credits / price),
+    Math.floor(corpGeneralCreditAvailability(state) / price),
   );
 }
 
@@ -175,7 +173,7 @@ export function resolveAutomaticTagAvoidanceChoice(
     selected.metadata?.creditCost !== amount * price
   )
     throw Error("automatic_tag_avoidance_choice_stale_or_unaffordable");
-  if (amount > 0) spendCredits(state, "corp", amount * price);
+  if (amount > 0) spendCorpGeneralCredits(state, amount * price);
   action.payload = {
     ...action.payload,
     ...automaticTagAvoidanceReceipt(event, candidate, amount),

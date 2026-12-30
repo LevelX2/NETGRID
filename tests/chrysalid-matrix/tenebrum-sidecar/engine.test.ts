@@ -1,3 +1,4 @@
+import { addRezzedCorpRootForTest } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
 import { runnerTagAvoidanceRemaining } from "../../../packages/engine/src/test-fixtures/runner-tag-avoidance-fixture";
 import { expect, it } from "vitest";
 import {
@@ -31,6 +32,71 @@ function buyThroughOption(
 ) {
   return state.pendingChoice!.options.find((o) => o.value === amount)!.id;
 }
+
+it.each([0, 1])(
+  "excludes Government Contract when Sidecar has %i free credits after Datapool",
+  (free) => {
+    const { state: initial, taggedOperation } = sidecarFixture({
+      connections: false,
+      includeUnrelated: false,
+    });
+    initial.runner.tags = 1;
+    initial.corp.credits = 1 + free;
+    const contract = addRezzedCorpRootForTest(initial, 117, "r1", "government");
+    initial.cardInstances[contract]!.advancementCounters = 1;
+    const funded = apply(
+      initial,
+      offer(
+        initial,
+        "corp",
+        (a) => a.type === "activated_card_ability" && a.source === contract,
+      ),
+    );
+    const state = apply(
+      funded,
+      offer(
+        funded,
+        "corp",
+        (a) => a.type === "play_operation" && a.source === taggedOperation,
+      ),
+    );
+    expect(state.corpTemporaryInstallRezCredits?.remaining).toBe(3);
+    if (!free) {
+      expect(state.pendingChoice).toBeUndefined();
+      expect(state.runner.tags).toBe(1);
+      expect(state.corp.credits).toBe(3);
+      expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
+        tagShieldAvoided: 2,
+        tagShieldCreditsPaid: 0,
+      });
+      assertReplay(initial, state);
+      return;
+    }
+    expect(state.pendingChoice?.options.map((o) => o.value)).toEqual([0, 1]);
+    const paid = choose(state, buyThroughOption(state, 1));
+    expect(paid.corp.credits).toBe(3);
+    expect(paid.corpTemporaryInstallRezCredits?.remaining).toBe(3);
+    expect(paid.runner.tags).toBe(2);
+    expect(choose(state, buyThroughOption(state, 0)).corp.credits).toBe(4);
+    assertReplay(initial, paid);
+    const stale = structuredClone(state);
+    stale.corp.credits = 3;
+    const before = hashState(stale);
+    const action = offer(state, "corp", (a) => a.type === "resolve_choice");
+    const denied = applyAction(stale, {
+      matchId: stale.matchId,
+      side: "corp",
+      actionId: action.actionId,
+      clientKnownStateVersion: stale.stateVersion,
+      selectedChoices: {
+        choiceId: stale.pendingChoice!.choiceId,
+        selectedOptionIds: ["buy_through_1"],
+      },
+    });
+    expect(denied.ok).toBe(false);
+    expect(hashState(stale)).toBe(before);
+  },
+);
 
 it("charges 1 printed credit per unavoided tag, never removing existing tags", () => {
   const f = tagPacket(2); // 1 Datapool credit, leaving exactly 1 for the two-tag packet.
