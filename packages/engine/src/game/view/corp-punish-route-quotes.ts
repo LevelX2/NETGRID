@@ -870,11 +870,13 @@ function certifyExactTraceTagResponse(
       }
     | undefined;
   let reactivePrintedLimitAttempt: typeof selected;
+  let projectCorpBid: ReturnType<typeof exactChoiceProjector>;
   for (const bid of corpBidOptions
     .filter((option) => !automaticSuccess || option.value === 0)
     .sort((left, right) => left.value - right.value)) {
-    const corpChoice = applyExactChoice(verifiedAfterHead, "corp", bid.id);
-    if (!corpChoice) return undefined;
+    projectCorpBid ??= exactChoiceProjector(verifiedAfterHead, "corp");
+    if (!projectCorpBid) return undefined;
+    const corpChoice = projectCorpBid(bid.id);
     const afterBid = corpChoice.state;
     if (
       afterBid.trace?.status !== "runner_bid" ||
@@ -887,12 +889,13 @@ function certifyExactTraceTagResponse(
     const maximumBid = runnerOptions.sort((a, b) => b.value - a.value)[0];
     const zeroBid = runnerOptions.find((option) => option.value === 0);
     if (!maximumBid || !zeroBid) return undefined;
-    const zeroResponse = applyExactChoice(afterBid, "runner", zeroBid.id);
+    const projectRunnerBid = exactChoiceProjector(afterBid, "runner");
+    if (!projectRunnerBid) return undefined;
+    const zeroResponse = projectRunnerBid(zeroBid.id);
     const maximumResponse =
       maximumBid.id === zeroBid.id
         ? zeroResponse
-        : applyExactChoice(afterBid, "runner", maximumBid.id);
-    if (!zeroResponse || !maximumResponse) return undefined;
+        : projectRunnerBid(maximumBid.id);
     const { traceId } = afterBid.trace;
     const blind =
       traceRulesDefinitionForTrace(afterBid.trace).resolutionMode ===
@@ -1005,7 +1008,7 @@ function startOptionalTraceForQuote(state: GameState): GameState | undefined {
     !choice.options.some((o) => o.id === "trace" && o.value === "trace")
   )
     return undefined;
-  return applyExactChoice(state, "corp", "trace")?.state;
+  return exactChoiceProjector(state, "corp")?.("trace").state;
 }
 
 function exactCorpTracePaymentCredits(
@@ -1051,6 +1054,7 @@ function exactTagApplicationOutcomes(
     return undefined;
   }
   const states: GameState[] = [];
+  let projectChoice: ReturnType<typeof exactChoiceProjector>;
   for (const option of choice.options) {
     const candidate = state.eventModificationWindow?.candidates.find(
       (c) => c.candidateId === option.id,
@@ -1063,8 +1067,9 @@ function exactTagApplicationOutcomes(
       )?.onAvoid
     )
       return undefined;
-    const resolved = applyExactChoice(state, "runner", option.id);
-    if (!resolved) return undefined;
+    projectChoice ??= exactChoiceProjector(state, "runner");
+    if (!projectChoice) return undefined;
+    const resolved = projectChoice(option.id);
     const branch = exactTagApplicationOutcomes(resolved.state, depth + 1);
     if (!branch) return undefined;
     states.push(...branch.states);
@@ -1119,21 +1124,20 @@ function numericBidOptions(
   );
 }
 
-function applyExactChoice(
-  state: GameState,
-  side: "corp" | "runner",
-  optionId: string,
-): ReturnType<typeof projectPunishAction> | undefined {
+/** Each projector closes over exactly one unchanged native window. A successor
+ * state must obtain its own offer, even when its version happens to match. */
+function exactChoiceProjector(state: GameState, side: "corp" | "runner") {
   const choice = state.pendingChoice;
   if (!choice || choice.side !== side) return undefined;
   const action = getLegalActions(state, side).find(
     (candidate) => candidate.type === "resolve_choice",
   );
   if (!action) return undefined;
-  return projectPunishAction(state, action, {
-    choiceId: choice.choiceId,
-    selectedOptionIds: [optionId],
-  });
+  return (optionId: string) =>
+    projectPunishAction(state, action, {
+      choiceId: choice.choiceId,
+      selectedOptionIds: [optionId],
+    });
 }
 
 /** Rebind on the public simulation, where concealed responses are absent.

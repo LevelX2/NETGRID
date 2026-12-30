@@ -808,15 +808,17 @@ describe("Corp punish-route quote request", () => {
     state.cardInstances[fallGuy]!.faceup = true;
     const before = structuredClone(state);
 
+    const request = routeRequest(state, [
+      step(state, "direct-tag", 0, "tag", tag),
+      step(state, "damage-after-direct-tag", 1, "meat_damage", damage),
+    ]);
+    const result = quoteCorpPunishRoute(state, request);
     expect(
-      quoteCorpPunishRoute(
-        state,
-        routeRequest(state, [
-          step(state, "direct-tag", 0, "tag", tag),
-          step(state, "damage-after-direct-tag", 1, "meat_damage", damage),
-        ]),
+      withEngineFactFrameForState(state, (source) =>
+        quoteCorpPunishRoute(source, request),
       ),
-    ).toMatchObject({
+    ).toEqual(result);
+    expect(result).toMatchObject({
       ok: true,
       quote: {
         complete: true,
@@ -1036,6 +1038,11 @@ describe("Corp punish-route quote request", () => {
     const before = structuredClone(state);
 
     const clean = quoteCorpPunishRoute(state, request);
+    expect(
+      withEngineFactFrameForState(state, (source) =>
+        quoteCorpPunishRoute(source, request),
+      ),
+    ).toEqual(clean);
 
     expect(clean).toMatchObject({
       ok: true,
@@ -1261,29 +1268,31 @@ describe("Corp punish-route quote request", () => {
     state.cardInstances[fallGuy]!.faceup = true;
     const before = structuredClone(state);
 
-    expect(
-      quoteCorpPunishRoute(
-        state,
-        routeRequest(state, [
-          canonicalStep(
-            "trace-tag-visible-prevention",
-            0,
-            "trace_tag",
-            chance,
-            496,
-            "abilities_on_play_trace",
-          ),
-          canonicalStep(
-            "damage-visible-prevention",
-            1,
-            "meat_damage",
-            scorched,
-            514,
-            "abilities_on_play_damage",
-          ),
-        ]),
+    const request = routeRequest(state, [
+      canonicalStep(
+        "trace-tag-visible-prevention",
+        0,
+        "trace_tag",
+        chance,
+        496,
+        "abilities_on_play_trace",
       ),
-    ).toMatchObject({
+      canonicalStep(
+        "damage-visible-prevention",
+        1,
+        "meat_damage",
+        scorched,
+        514,
+        "abilities_on_play_damage",
+      ),
+    ]);
+    const result = quoteCorpPunishRoute(state, request);
+    expect(
+      withEngineFactFrameForState(state, (source) =>
+        quoteCorpPunishRoute(source, request),
+      ),
+    ).toEqual(result);
+    expect(result).toMatchObject({
       ok: true,
       quote: {
         complete: true,
