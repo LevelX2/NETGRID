@@ -130,16 +130,13 @@ export type VisibleServers = Array<{
   };
   counterDisplays?: CounterDisplay[];
   statuses?: VisibleServerStatus[];
-  /** Corp-only independence of the two outer fixed rez branches at this approach.
-   * Neither the money nor any later rez action is promised. */
-  corpApproachRezPair?: {
+  /** Corp-only independence of the remaining fixed rez branches.
+   * In server order through the approached ICE. No future action is promised. */
+  corpApproachRezComposition?: {
     stateVersion: number;
     runId: RunId;
     serverId: Exclude<ServerId, "new_remote">;
-    outer: CardInstanceId;
-    inner: CardInstanceId;
-    outerCredits: number;
-    innerCredits: number;
+    layers: { ice: CardInstanceId; credits: number | null }[];
   };
   /** Corp-private proof that fixed rez branches compose in this Archives window. */
   corpArchivesFixedRezComposition?: {

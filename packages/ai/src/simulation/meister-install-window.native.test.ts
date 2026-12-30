@@ -118,9 +118,18 @@ it.each([
             )!;
             expect(comparison.schedule).toEqual(live.schedule);
             if (!multiple) {
-              expect(comparison.install).toBe(live.total);
+              // The preview prices the whole endpoint. A last click with
+              // competing defense budgets quotes changes from one origin.
+              const receipt = next.competition!;
+              let origin = 0;
+              if (receipt.basis === "delta") {
+                if (!("originValue" in receipt) || receipt.originValue == null)
+                  throw Error("Missing origin for a measured delta");
+                origin = receipt.originValue;
+              }
+              expect(comparison.install).toBe(live.total + origin);
               expect(comparison.bestHold).toBe(
-                prices.find((p) => p.index === next.selected)!.total,
+                prices.find((p) => p.index === next.selected)!.total + origin,
               );
             }
           }

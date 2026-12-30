@@ -1,5 +1,6 @@
 import {
   beatsHeldDraw,
+  beatsOtherDraw,
   handTempoValue,
   priceHandDraw,
   preferredHandDraw,
@@ -275,6 +276,16 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
         rows.length !== slots.length ||
         slots.includes(c.reference) ===
           (reason === "conditional_reference" ||
+            (reason === "conditional_draw" &&
+              !c.block &&
+              independent &&
+              "drawReview" in receipt &&
+              !!receipt.drawReview &&
+              beatsOtherDraw(
+                receipt.drawReview.draws,
+                c.reference,
+                c.selected,
+              )) ||
             (reason === "change" &&
               !c.block &&
               independent &&
@@ -308,7 +319,8 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
               !row.endings.some(
                 (end) =>
                   end.total === row.total &&
-                  JSON.stringify(end.handTempo) === JSON.stringify(row.handTempo) &&
+                  JSON.stringify(end.handTempo) ===
+                    JSON.stringify(row.handTempo) &&
                   JSON.stringify(end.path) ===
                     JSON.stringify(
                       c.options[row.index]!.outlook?.steps.map((s) => s.type),

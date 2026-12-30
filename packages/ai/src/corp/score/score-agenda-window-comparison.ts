@@ -21,6 +21,9 @@ import {
 } from "../../actions/corp-agenda-install-score-horizon";
 import { scoringTurns } from "./score-funding-windows";
 
+import { safestFundedHold } from "../defense/corp-agenda-window-alternatives";
+
+const custodyRiskKey = Symbol("corp-agenda-funded-hold");
 const waitWindowRiskKey = Symbol("corp-agenda-wait-window-risk");
 
 type KnownRisk = Extract<CorpAgendaWindowRisk, { knowledge: "known" }>;
@@ -598,19 +601,66 @@ export function compareCorpAgendaInstallWindow(
   if (observation) observation.notes.access ??= new WeakMap();
   // A later pass may carry a different observer. Bind the private
   // receipt to the cached evaluation, never reconstruct a missing path.
+  const after = assessBoundCorpRunnerWindowRisk(
+    input,
+    projection.runnerWindow,
+    reservedScoreCredits,
+    undefined,
+    observation?.notes,
+  );
+  // Only release the last-click hold for a fully protected destination.
+  // An exposed installation still requires its own contested comparison.
+  const priceHold =
+    purpose === "safekeeping" &&
+    after.knowledge === "known" &&
+    after.maximumAccessiblePoints === 0 &&
+    after.servers.some(
+      (s) =>
+        s.serverId === projection.projectedServerId &&
+        s.accessProbability.numerator === 0,
+    ) &&
+    input.profileId === "corp-maestro-v0.1-hard" &&
+    input.playerView.own.clicks === 1;
   const { risk: before, receipt } = decisionDerivedValue(
     input,
-    waitWindowRiskKey,
+    priceHold ? custodyRiskKey : waitWindowRiskKey,
     () => {
-      const risk = assessCorpAgendaWindowRisk(input, 0, undefined, observation?.notes);
+      const notes =
+        observation?.notes ??
+        (priceHold ? (new WeakMap() as AgendaRiskNotes) : undefined);
+      let risk = assessCorpAgendaWindowRisk(input, 0, undefined, notes);
+      const bill = notes?.get(risk);
+      if (
+        priceHold &&
+        risk.knowledge === "unknown" &&
+        bill?.kind === "joint_budget"
+      ) {
+        const exit = input.legalActions.find((a) => a.type === "end_turn")!;
+        const q = readCorpActionRiskProjection(input, exit);
+        const views = corpRunnerRiskWindowViews(q.runnerWindow);
+        if (
+          views.length === 1 &&
+          views[0]!.stateVersion === risk.stateVersion
+        ) {
+          const funded = safestFundedHold(
+            {
+              ...input,
+              playerView: { ...views[0]!, legalActions: [], publicEvents: [] },
+              legalActions: [],
+              eventTail: [],
+            },
+            bill,
+          );
+          if (funded) risk = funded;
+        }
+      }
       return {
         risk,
-        receipt: observation ? describeWindow(risk, observation.notes) : undefined,
+        receipt: observation
+          ? describeWindow(risk, observation.notes)
+          : undefined,
       };
     },
-  );
-  const after = assessBoundCorpRunnerWindowRisk(
-    input, projection.runnerWindow, reservedScoreCredits, undefined, observation?.notes,
   );
   if (
     purpose === "second_turn_install" &&

@@ -110,20 +110,26 @@ export function visibleCorpIceRezResourceExchangeQuote(
       count,
     );
   }
+  // Strength modifiers can start applying only once the ICE is active.
+  // Use the same receiver and state for the encounter and the breaker.
+  const projectedState = projectFixedCorpIcePostRezState(state, iceId);
+  if (!projectedState)
+    return {
+      ...binding,
+      complete: false,
+      reason: "effective_run_projection_unavailable",
+    };
   const projectedVisibleIce: VisibleCard = {
-    ...visibleIce,
-    known: true,
-    rezzed: true,
+    ...visibleCorpCard(projectedState, iceId, "corp", "ice"),
     ...(options.subtypesAfterRez
       ? { subtypes: [...options.subtypesAfterRez] }
       : {}),
   };
-  // Passive subroutine providers inspect the actual source's active state,
-  // not just VisibleCard.rezzed. Share the fixed post-rez flags with run quotes.
-  const projectedState = projectFixedCorpIcePostRezState(state, iceId);
-  const projectedRunQuote = projectedState
-    ? visibleEffectiveIceRunQuote(projectedState, iceId, projectedVisibleIce)
-    : undefined;
+  const projectedRunQuote = visibleEffectiveIceRunQuote(
+    projectedState,
+    iceId,
+    projectedVisibleIce,
+  );
   if (!projectedRunQuote)
     return {
       ...binding,
@@ -148,7 +154,7 @@ export function visibleCorpIceRezResourceExchangeQuote(
     };
   }
   return visibleCurrentIceBreakExchange(
-    state,
+    projectedState,
     iceId,
     projectedVisibleIce,
     projectedRunQuote,
