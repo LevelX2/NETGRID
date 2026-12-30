@@ -68,9 +68,14 @@ it.each([
     expect(assessment.evidence).toContain(`opening_economy:${economy}`);
     expect(assessment.decision).toBe(choice);
     const decision = chooseRunnerAction(input);
-    expect(decision.actionId).toBe(
-      getLegalActions(state, "runner")[0]?.actionId,
+    const setupAction = getLegalActions(state, "runner").find((action) =>
+      action.choiceRequirements?.some(
+        (requirement) =>
+          requirement.choiceId === input.playerView.pendingChoice?.choiceId &&
+          requirement.optionIds?.includes(choice),
+      ),
     );
+    expect(decision.actionId).toBe(setupAction?.actionId);
     expect(decision.selectedChoices).toEqual({
       choiceId: input.playerView.pendingChoice?.choiceId,
       selectedOptionIds: [choice],

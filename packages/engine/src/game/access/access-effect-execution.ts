@@ -6,6 +6,7 @@ import { isCapturingDamageForQuote } from "../action-quote-projection";
 import { faceupRunnerControlledProgramIds } from "../../mechanics/runner-program-targets";
 import { executeCreditLoss } from "../../ability-engine/credit-loss";
 import { publicCounterMutation } from "../../mechanics/public-counter-mutations";
+import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import { accessDamagePackageOptions } from "./access-damage-package-options";
 import { isRunnerAccessTrashCounterTarget } from "./access-trash-counter-target";
 import { mutatePublicIcebreakerCounter } from "../../mechanics/encounter-icebreaker-counter";
@@ -408,19 +409,21 @@ export function startCardImplementationAccessPaymentChoice(
   const legalAction = requireLegalAction(host);
   const cost = effect.cost;
   if (!cost) return;
-  if (
-    cost.kind === "corp_may_pay_credits" &&
-    host.state.corp.credits < cost.amount
-  ) {
-    legalAction.payload = {
-      ...(legalAction.payload ?? {}),
-      ambushPaymentAvailable: false,
-      ...(cost.repeat ? { ambushPaymentScaled: true } : {}),
-      ambushPaymentAmount: cost.amount,
-      ambushPaidCost: 0,
-      corpCreditsAfter: host.state.corp.credits,
-    };
-    return;
+  let packages: ReturnType<typeof accessDamagePackageOptions> | undefined;
+  if (cost.kind === "corp_may_pay_credits") {
+    const available = corpGeneralCreditAvailability(host.state);
+    if (available < cost.amount) {
+      legalAction.payload = {
+        ...(legalAction.payload ?? {}),
+        ambushPaymentAvailable: false,
+        ...(cost.repeat ? { ambushPaymentScaled: true } : {}),
+        ambushPaymentAmount: cost.amount,
+        ambushPaidCost: 0,
+        corpCreditsAfter: host.state.corp.credits,
+      };
+      return;
+    }
+    if (cost.repeat) packages = accessDamagePackageOptions(effect, available);
   }
   if (host.state.pendingChoice)
     throw new Error("Es ist bereits eine Choice offen.");
@@ -454,45 +457,46 @@ export function startCardImplementationAccessPaymentChoice(
     presentationKey: "access_ability",
     kind: "select_option",
     options: [
-      ...(cost.kind === "corp_may_pay_credits" && cost.repeat
-        ? accessDamagePackageOptions(effect, host.state.corp.credits)
-        : [
-            {
-              id: paymentChoice ? "pay" : "use",
-              label:
-                advancementCost
-                  ? "Alle Entwicklungsmarker entfernen"
-                  : cost.kind === "corp_may_pay_credits"
-                    ? `${cost.amount} Credits zahlen`
-                  : cost.kind === "trash_source"
-                    ? "Fähigkeit nutzen und Quelle trashen"
-                    : "Fähigkeit nutzen und Quelle tappen",
-              publicLabel: "Access-Ambush nutzen",
-              value: paymentChoice ? "pay" : "use",
-              metadata:
-                advancementCost
-                  ? { ...markerCost, creditCost: 0, optionKind: "pay_credits", accessPaymentNoOpCertified: host.state.runner.credits === 0 }
-                  : cost.kind === "corp_may_pay_credits"
-                    ? {
-                      creditCost: cost.amount,
-                      optionKind: "pay_credits",
-                      accessPaymentNoOpCertified:
-                        effect.effects.length > 0 &&
-                        effect.effects.every(
-                          (step) =>
-                            step.kind ===
-                            "add_counter_to_all_installed_runner_icebreakers",
-                        ) &&
-                        !host.state.runner.rig.programs.some((id) =>
-                          host.cards.cardHasSubtype(
-                            host.cards.definitionFor(id),
-                            "icebreaker",
-                          ),
-                        ),
-                    }
-                  : { optionKind: cost.kind },
-            },
-          ]),
+      ...(packages ?? [
+        {
+          id: paymentChoice ? "pay" : "use",
+          label: advancementCost
+            ? "Alle Entwicklungsmarker entfernen"
+            : cost.kind === "corp_may_pay_credits"
+              ? `${cost.amount} Credits zahlen`
+              : cost.kind === "trash_source"
+                ? "Fähigkeit nutzen und Quelle trashen"
+                : "Fähigkeit nutzen und Quelle tappen",
+          publicLabel: "Access-Ambush nutzen",
+          value: paymentChoice ? "pay" : "use",
+          metadata: advancementCost
+            ? {
+                ...markerCost,
+                creditCost: 0,
+                optionKind: "pay_credits",
+                accessPaymentNoOpCertified: host.state.runner.credits === 0,
+              }
+            : cost.kind === "corp_may_pay_credits"
+              ? {
+                  creditCost: cost.amount,
+                  optionKind: "pay_credits",
+                  accessPaymentNoOpCertified:
+                    effect.effects.length > 0 &&
+                    effect.effects.every(
+                      (step) =>
+                        step.kind ===
+                        "add_counter_to_all_installed_runner_icebreakers",
+                    ) &&
+                    !host.state.runner.rig.programs.some((id) =>
+                      host.cards.cardHasSubtype(
+                        host.cards.definitionFor(id),
+                        "icebreaker",
+                      ),
+                    ),
+                }
+              : { optionKind: cost.kind },
+        },
+      ]),
       {
         id: "decline",
         label: "Nicht zahlen",

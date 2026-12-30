@@ -126,7 +126,16 @@ it.each(roles)(
     const offers = input.legalActions.filter(
       (a) => a.type === "install_card" && a.payload?.selectedSubtype,
     );
-    expect(offers).toHaveLength(3);
+    const source = state.runner.grip.find(
+      (id) => state.cardInstances[id]?.definitionId === 150,
+    );
+    expect(
+      offers
+        .map((offer) => [offer.source, offer.payload?.selectedSubtype])
+        .sort(),
+    ).toEqual(
+      ["code_gate", "sentry", "wall"].map((subtype) => [source, subtype]),
+    );
     for (const offer of offers) {
       const head = planner.heads.find((h) => h.actionId === offer.actionId)!;
       expect(

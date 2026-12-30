@@ -1,5 +1,6 @@
 import { playerOutput } from "../../test-fixtures/hidden-information-twin";
 import { describe, expect, it } from "vitest";
+import { readRevealedSearchInstallReceipt } from "@netgrid/shared";
 import {
   applyAction,
   checkWinConditions,
@@ -1061,6 +1062,9 @@ describe("V1.7.1 Mechanikpaket E", () => {
     );
     state = search(state);
     const other = search(reversed);
+    const opened = getPlayerView(state, "corp").publicEvents.at(-1)!;
+    const openedPart = opened.publicPayload.chronicleParts?.find(p => p.receipt.kind === "revealedSearchInstall");
+    expect(openedPart && readRevealedSearchInstallReceipt(opened, openedPart)).toMatchObject({ phase: "opened", searchOnly: true, played: true, paidCredits: 1 });
     expect(state.runner.stack).toEqual(original);
     expect(other.runner.stack).toEqual([...original].reverse());
     expect(playerOutput(other, "runner")).toEqual(playerOutput(state, "runner"));
@@ -1085,6 +1089,10 @@ describe("V1.7.1 Mechanikpaket E", () => {
       hiddenZoneAction: "p3_37_search_stack_to_grip",
       publicRevealDefinitionId: 248,
     });
+    const terminal = getPlayerView(state, "corp").publicEvents.at(-1)!;
+    const terminalPart = terminal.publicPayload.chronicleParts?.find(p => p.receipt.kind === "revealedSearchInstall");
+    expect(terminalPart && readRevealedSearchInstallReceipt(terminal, terminalPart)).toMatchObject({ phase: "searched", foundDefinitionIds: [248] });
+    expect(terminalPart?.status).toBe("completed");
   });
 
   it("runs Private LDL Access on HQ and accesses R&D instead", () => {

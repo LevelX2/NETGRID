@@ -269,6 +269,10 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
     state.run?.encounterInstalledCardSnapshot?.sourceCardInstanceId === cardId
   )
     delete state.run.encounterInstalledCardSnapshot;
+  // A rolled subtype survives a pass, but not a zone change, including
+  // departure from a temporary HQ encounter that was never installed.
+  if (instanceBeforeMove.encounterRolledIceSubtype !== undefined)
+    delete instanceBeforeMove.encounterRolledIceSubtype;
   if (wasInstalledCard) {
     // A delayed score follows one uninterrupted installation, even on a return to the same fort.
     if (state.delayedAccessEffects?.length && instanceBeforeMove.zone.zone === "serverRoot") {
@@ -299,7 +303,6 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
     delete instanceBeforeMove.installedAtTurnSerial;
     delete instanceBeforeMove.publicInstallation;
     delete instanceBeforeMove.runnerCentralRunCreditBanks;
-    delete instanceBeforeMove.encounterRolledIceSubtype;
     delete instanceBeforeMove.installedIceSubtypeConversions;
     if (
       cardImplementationForDefinitionId(instanceBeforeMove.definitionId)

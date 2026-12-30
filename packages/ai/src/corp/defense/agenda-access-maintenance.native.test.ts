@@ -11,6 +11,18 @@ import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-
 import { verifyReplay } from "../../simulation/corp-fort.test-support";
 import { assessCorpAgendaWindowRisk } from "./corp-agenda-window-risk";
 
+function repairCost(
+  costs: ReturnType<typeof getLegalActions>[number]["costs"],
+) {
+  return {
+    clicks: costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0),
+    credits: costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+    otherCosts: costs.flatMap(({ clicks, credits, ...other }) =>
+      Object.values(other).filter((value) => value !== undefined),
+    ),
+  };
+}
+
 function windowWithRepair(options: {
   cash: number;
   firstRun?: boolean;
@@ -103,7 +115,11 @@ it("restores a public run only after paying both normal maintenance costs", () =
     conditionalPointExposure: 6,
     servers: [expect.objectContaining({ serverId: "hq", maximumPoints: 6 })],
   });
-  expect(repair().costs).toEqual([{ clicks: 1, credits: 2 }]);
+  expect(repairCost(repair().costs)).toEqual({
+    clicks: 1,
+    credits: 2,
+    otherCosts: [],
+  });
   expect(game.state.runner.credits).toBe(0);
   expect(game.state.runner.clicks).toBe(1);
   expect(risk()).toMatchObject({
@@ -219,7 +235,11 @@ it("requires a fresh price when a visible modifier discounts the normal repair",
     knowledge: "unknown",
     reason: "run_source_repair_requires_quote",
   });
-  expect(repair().costs).toEqual([{ clicks: 1, credits: 1 }]);
+  expect(repairCost(repair().costs)).toEqual({
+    clicks: 1,
+    credits: 1,
+    otherCosts: [],
+  });
   expect(risk()).toMatchObject({
     knowledge: "known",
     maximumAccessiblePoints: 6,
@@ -304,9 +324,10 @@ it.each([
         maximumAccessiblePoints: 6,
       });
     } else {
-      expect(game.state.pendingChoice?.options[0]?.metadata?.creditCost).toBe(
-        4,
-      );
+      expect(
+        game.state.pendingChoice?.options.find((option) => option.id === "pay")
+          ?.metadata?.creditCost,
+      ).toBe(4);
       const choice = getLegalActions(game.state, "runner").find(
         (a) => a.type === "resolve_choice",
       )!;

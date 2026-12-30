@@ -283,10 +283,9 @@ describe("First Blood – phase directives without a playing AI", () => {
     expect(need.plays + 4 * selection.effect.actions + 1).toBe(
       4 + 5 * extra.effect.actions,
     );
-    expect(hit?.requirements?.[0]?.cardsIfFinalCreditWinsDespiteFlatline).toBe(
-      1,
-    );
-    expect(hit?.requirements?.[0]?.cardsToSurvive).toBe(3);
+    const one = hit?.requirements?.find((row) => row.plays === 1);
+    expect(one?.cardsIfFinalCreditWinsDespiteFlatline).toBe(1);
+    expect(one?.cardsToSurvive).toBe(3);
   });
   it("estimates selection only from remaining counts, not a known order", () => {
     for (const hits of [9, 10]) {

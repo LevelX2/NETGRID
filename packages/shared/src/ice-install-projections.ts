@@ -184,6 +184,28 @@ export type VisibleCorpIcePostInstallSourceRezBranchesQuote = {
 );
 
 /** Corp-private current-action projection. Never forwarded into PublicEvents. */
+export type CorpMobileIceMoveQuote = {
+  schemaVersion: "corp-mobile-ice-move-v2";
+  stateVersion: number;
+  actionId: string;
+  sourceIceInstanceId: string;
+  sourceServerId: string;
+  targetServerId: string;
+  corpGeneralCreditsBeforeMove: number;
+  corpCreditsAfterMove: number;
+  continuation: {
+    requiresRez: boolean;
+    rezCredits: number;
+    mandatoryAgendaPoints: number;
+    corpCreditsAfterDefense: number;
+    corpGeneralCreditsAfterDefense: number;
+    corpAgendaPointsAfterDefense: number;
+  };
+  beforeIce: VisibleCard[];
+  afterIce: VisibleCard[];
+};
+
+/** Corp-private current-action projection. Never forwarded into PublicEvents. */
 export type CorpTemporaryIceStrengthPulseQuote = {
   schemaVersion: 1;
   kind: "prepare_rez" | "activate";
@@ -205,6 +227,7 @@ export type CorpTemporaryIceStrengthPulseQuote = {
       complete: true;
       iceRezCredits: number;
       corpCreditsAfterDefense: number;
+      corpGeneralCreditsAfterDefense: number;
       corpAgendaPointsAfterDefense: number;
       remoteProgramAgendaCanEndGameAfterAccess: boolean;
       beforeIce: VisibleCard;

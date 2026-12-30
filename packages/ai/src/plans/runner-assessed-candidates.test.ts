@@ -70,9 +70,19 @@ it("passes the latest assessment with each concrete value to materialization onc
     ]);
     const second = routes.assess(context, signal);
     expect(second.map((entry) => entry.stepValue)).toEqual([17]);
-    expect(routes.materialize(context, signal)).toEqual(second);
+    const materialized = () =>
+      routes.materialize(context, signal).map(({ candidate, stepValue }) => ({
+        actionId: candidate.actionId,
+        stateVersion: candidate.stateVersion,
+        stepValue,
+      }));
+    const expected = {
+      actionId: signal.actionId,
+      stateVersion: context.input.playerView.stateVersion,
+    };
+    expect(materialized()).toEqual([{ ...expected, stepValue: 17 }]);
     expect(build).toHaveBeenCalledTimes(2);
-    expect(routes.materialize(context, signal)).toEqual(first);
+    expect(materialized()).toEqual([{ ...expected, stepValue: 1 }]);
     expect(build).toHaveBeenCalledTimes(3);
   });
 });

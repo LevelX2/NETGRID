@@ -738,15 +738,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_296_off-site-backups.png",
-        "sha256": "77957ed97954791e512f2a9cb75d4c8f9ab7cda3bde350bc83a31c3ec33c98ac"
+        "sha256": "a6e8de8b22ac55bbe80e7486db6bf4ad3d73819f2d130c2c32ce16e75dce65d1"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_296_off-site-backups.webp",
-        "sha256": "12afcea25b746c70a412ae02289d421f5d3b7dd6a3c603ce2dce6567eb44852d"
+        "sha256": "acc1dcfa785375a953c5ea38b662582a8daee87a1212e7210b618e195372a0e4"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_296_off-site-backups-en-49080e641616441a.webp",
-        "sha256": "49080e641616441ab51c2ee7fbd9ac85c38b9fdd6c9a1fb5f905695ba4972924",
+        "file": "generated-corporation-operations/onr_v1_296_off-site-backups-en-248350942ecdb93a.webp",
+        "sha256": "248350942ecdb93a4eaabb462d558baba561d918c3c64b52e66afbf7e5eb1ea5",
+        "byteSize": 655164,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -754,13 +755,12 @@
           "bottom": 769.92,
           "limit": 957,
           "lineCount": 2
-        },
-        "byteSize": 578720
+        }
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_v1_296_off-site-backups-fr-10abe015290020f0.webp",
-        "sha256": "10abe015290020f061fd02822fa20b80d1105256b7f2107a36f053cb49cc4e4d",
-        "byteSize": 585692
+        "file": "generated-corporation-operations/onr_v1_296_off-site-backups-fr-cdffda01f906c390.webp",
+        "sha256": "cdffda01f906c3908c3da2ada0b8f49bb4b2ab44865740eed4fc35f1a587f5c7",
+        "byteSize": 659914
       }
     },
     {

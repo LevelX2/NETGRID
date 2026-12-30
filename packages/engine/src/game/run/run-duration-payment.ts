@@ -705,6 +705,30 @@ export function recordRunnerRunCreditSpend(
   };
 }
 
+export function isRunJackOutLocked(run: ActiveRun): boolean {
+  return Boolean(
+    run.jackOutLockedUntilEncounterEnds ||
+    run.nextEncounterJackOutLock ||
+    run.jackOutLockedForRun,
+  );
+}
+
+export function jackOutOffer(
+  amount: number,
+  available: number,
+): Pick<LegalAction, "label" | "costs" | "payload"> | undefined {
+  if (available < amount) return undefined;
+  if (amount === 0) return { label: "Run abbrechen", costs: [] };
+  return {
+    label: `Run abbrechen (${amount} ${amount === 1 ? "Credit" : "Credits"})`,
+    costs: [{ credits: amount }],
+    payload: {
+      v1922CorpIceAbility: "jack_out_tax_after_passed_rezzed_ice",
+      jackOutAdditionalCost: amount,
+    },
+  };
+}
+
 export function runJackOutAdditionalCost(
   run: ActiveRun,
   state?: GameState,

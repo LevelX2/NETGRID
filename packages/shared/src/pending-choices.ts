@@ -778,8 +778,21 @@ export type ChoiceRequest = {
   visibility: EventVisibilityClass;
   stackSearchResolution?: StackSearchResolution;
   cardSearchPresentation?: CardSearchPresentation;
-  /** Current public search-install presentation provenance only. */
+  /** Current public search presentation provenance only. */
   revealedSearchInstallChronicle?: import("./chronicle-sequence").ChronicleFlowCursor;
+  /** Current native paid search authority; hashed as mechanics, never a public receipt. */
+  revealedSearchOnlyOrigin?: {
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    sourceActionType: "play_event" | "activated_card_ability";
+    sourceAbilityId: CanonicalCapabilityId;
+    filter: NonNullable<CardSearchPresentation["selectableFilter"]>;
+    openedAtStateVersion: number;
+    maxSelections: number;
+    optional?: true;
+    selectionCount?: number;
+    distinctTitleLimit?: number;
+  };
   traceCorpPayment?: TraceCorpPaymentChoice;
   corpStartDrawQuote?: {
     sourceCardInstanceId: CardInstanceId;

@@ -354,7 +354,7 @@ Installation und Verzicht terminal. Suchinstallation, Hardwarebündel und
 Installation mit anschließendem Run erhalten damit keinen erfundenen Abschluss.
 
 CHR-05c.1 hat dafür den eigenen geschlossenen Beleg
-`revealedSearchInstall` auf Startslot 7 ausschließlich für öffentlich
+`revealedSearchInstall` auf Startslot 7 zunächst für öffentlich
 vorgezeigte Stack-Suche auf die Hand mit installFoundCard. Der echte
 Sucherzeuger bindet vor der ersten Auswahl die aktuelle Herkunft. Der
 Suchabschluss belegt tatsächliche öffentliche Funde (einschließlich
@@ -381,6 +381,27 @@ Kontinuität sind Voraussetzungen für Ablösung. Ein Ausschnitt darf
 tatsächliche Terminalfakten, aber nicht eine erfundene frühere Zahlung
 oder Fundbewegung zeigen. Unabhängige Effekte und Picos getrennte private
 Durchsicht bzw. tatsächlich öffentliche Folge bleiben erhalten.
+
+CHR-06a.1 erweitert denselben Beleg und Cursor als Parameterfall ohne
+Installationsgrant: `opened` mit `searchOnly` bindet die aktuelle
+native Quelle und Fähigkeit, `searched` ist der tatsächliche terminale
+Suchabschluss. Ausspielen verwendet die vorhandenen Zahlungseigentümer;
+bei Aktivierung liefert deren nativer Kostenowner den tatsächlichen
+Creditbetrag, auch null. Quellentrash bleibt am zuständigen Effektowner.
+Die bestehende Ergebnisliste führt null/einen/mehrere öffentlich bewegte
+Funde, einschließlich Wiederholungen einer Definition, und das tatsächliche
+Mischen; kein erfundener Installationsschritt. Nacharbeit 1 trennt die
+aktuelle native Herkunft (tatsächliche Quelle, gebundene Fähigkeit,
+Suchparameter und erzeugtes Auswahlmaximum) vom reinen Präsentationscursor.
+Die Herkunft ist mechanisch hashwirksam; allein der Präsentationscursor
+des ausdrücklich öffentlichen Profils wird vom Hash ausgenommen. Die
+Profilwahl folgt der tatsächlich gebundenen Suche, nicht irgendeiner
+anderen Fähigkeit derselben Definition. Aktuelles JSON und Replay ab
+regulär gebundener Öffnung benötigen kein früheres Journal; historische
+bereits geöffnete Zustände ohne neue mechanische Bindung oder historische
+Hashkompatibilität sind nicht als migriert belegt. Private Suchvarianten
+und die bestehende installFoundCard-Fortsetzung bleiben getrennt. Der vorhandene Shared-Sammler bleibt die einzige Quelle
+für Identität, Kontinuität und Revision.
 
 Bei durchgehend belegtem Abschluss markiert `chronicleSequencePresentation`
 alle vorherigen offenen Beiträge als abgelöst. Die Anzeigekopie trägt nur die

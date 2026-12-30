@@ -26,9 +26,9 @@ export type ChronicleSequenceStatus =
 
 export type ExposureReceiptPhase = "prevention" | "revealed" | "closed" | "prevented";
 export type DiscardPriceHqReceiptPhase = "choose" | "shown" | "done" | "empty";
-export type RevealedSearchInstallReceiptPhase = "opened" | "found" | "offered" | "installing" | "installed" | "declined" | "unavailable" | "empty";
+export type RevealedSearchInstallReceiptPhase = "opened" | "found" | "offered" | "installing" | "installed" | "declined" | "unavailable" | "empty" | "searched";
 export type RevealedSearchInstallReceipt =
-  | { kind: "revealedSearchInstall"; phase: "opened" }
+  | { kind: "revealedSearchInstall"; phase: "opened"; searchOnly?: true }
   | { kind: "revealedSearchInstall"; phase: Exclude<RevealedSearchInstallReceiptPhase, "opened">; foundDefinitionIds: CardDefinitionId[] };
 export type FreeMaintenanceReceiptPhase = "pending" | "offered" | "repaired" | "declined" | "unavailable";
 
@@ -89,10 +89,12 @@ function readReceipt(value: unknown): ChronicleReceipt | undefined {
   if (kind === "revealedSearchInstall") {
     const { phase, foundDefinitionIds } = value;
     if (phase === "opened" && fields(value, ["kind", "phase"])) return { kind, phase };
+    if (phase === "opened" && value.searchOnly === true && fields(value, ["kind", "phase", "searchOnly"]))
+      return { kind, phase, searchOnly: true };
     if ((phase === "found" || phase === "offered" || phase === "installing" || phase === "installed" ||
-        phase === "declined" || phase === "unavailable" || phase === "empty") &&
+        phase === "declined" || phase === "unavailable" || phase === "empty" || phase === "searched") &&
         fields(value, ["kind", "phase", "foundDefinitionIds"]) && Array.isArray(foundDefinitionIds) &&
-        foundDefinitionIds.every(isCardDefinitionId) && (phase === "empty" ? foundDefinitionIds.length === 0 : foundDefinitionIds.length > 0))
+        foundDefinitionIds.every(isCardDefinitionId) && (phase === "searched" || (phase === "empty" ? foundDefinitionIds.length === 0 : foundDefinitionIds.length > 0)))
       return { kind, phase, foundDefinitionIds: [...foundDefinitionIds] };
     return;
   }

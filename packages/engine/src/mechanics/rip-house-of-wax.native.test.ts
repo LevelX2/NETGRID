@@ -1,3 +1,4 @@
+import { setCorpRunBudgetForTest } from "../test-fixtures/index-test-helpers";
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -71,6 +72,24 @@ describe("RIP-C023 House of Wax", () => {
       );
     },
   );
+  it("debits run credits once and refuses a newly restricted copy price", () => {
+    const { encounter, copyTarget } = waxEncounter();
+    const id = `copy_ice_${copyTarget}`;
+    const restricted = structuredClone(encounter);
+    setCorpRunBudgetForTest(restricted, "install_rez", 2);
+    const before = hashState(restricted);
+    expect(() => applyChoice(restricted, "corp", id)).toThrow(
+      "encounter_strength_copy_target_or_funds_changed",
+    );
+    expect(hashState(restricted)).toBe(before);
+    setCorpRunBudgetForTest(encounter, "run", 2);
+    const paid = applyChoice(encounter, "corp", id);
+    expect(paid.corp.credits).toBe(0);
+    expect(paid.run?.corpRunTemporaryCredits?.remaining).toBe(0);
+    expect(replayEvents(encounter, paid.eventLog.slice(encounter.eventLog.length))
+      .actualFinalStateHash).toBe(hashState(paid));
+  });
+
   it("does not offer a paid window at one credit and revalidates the rezzed copy target", () => {
     expect(waxEncounter({ funds: 1 }).encounter.pendingChoice).toBeUndefined();
     const f = waxEncounter({ funds: 2 });

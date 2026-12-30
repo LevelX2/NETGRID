@@ -1,3 +1,4 @@
+import { setCorpRunBudgetForTest } from "../test-fixtures/index-test-helpers";
 import { getPlayerView, hashState, replayEvents, validateGameState } from "../index";
 import { expect, it } from "vitest";
 import { mirrorsFixture } from "../../../../tests/cards/house-of-mirrors/fixture";
@@ -6,6 +7,18 @@ import { definitionFor } from "../game/state/card-server-lookup";
 import { currentEffectiveIceStrength } from "../game/state/current-effective-ice-strength";
 import { effectiveSubtypesForCard } from "../ability-engine/card-implementation-modifiers";
 import { effectiveIceRunSubroutines } from "../game/run/effective-ice-run-subroutines";
+
+it("does not treat a copy priced by rez cost as a rez payment", () => {
+  const f = mirrorsFixture(false, 12, (state) => {
+    setCorpRunBudgetForTest(state, "install_rez", 12);
+    return state;
+  });
+  const targets = f.offered.pendingChoice?.options ?? [];
+  expect(targets.some((o) => Number(o.metadata?.creditCost) > 0)).toBe(false);
+  expect(f.offered.corpTemporaryInstallRezCredits?.remaining).toBe(12);
+  expect(replayEvents(f.state, f.offered.eventLog.slice(f.state.eventLog.length))
+    .actualFinalStateHash).toBe(hashState(f.offered));
+});
 
 it("quotes each public target separately and copies the live ICE profile without copying another card", () => {
   // Synthetic board modifier distinguishes the same-definition physical target.

@@ -6,6 +6,7 @@ import {
   type LegalAction,
   type RandomPurpose,
 } from "@netgrid/shared";
+import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-encounter";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 
 export function resolveEncounterRolledIceSubtype(
@@ -20,8 +21,12 @@ export function resolveEncounterRolledIceSubtype(
   const ice = state.cardInstances[iceId];
   const run = state.run;
   if (
-    !ice?.rezzed ||
-    !run ||
+    !ice ||
+    run?.phase !== "encounter_ice" ||
+    run.encounteredIceId !== iceId ||
+    !(ice.rezzed
+      ? ice.zone.side === "corp" && ice.zone.zone === "serverIce"
+      : isCurrentTemporaryIceEncounter(state, iceId)) ||
     !roll ||
     rule.dieFaces !== 6 ||
     rule.visibility !== "public"

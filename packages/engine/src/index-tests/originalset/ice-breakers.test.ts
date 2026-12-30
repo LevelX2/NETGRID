@@ -178,6 +178,7 @@ import {
   addRezzedCorpRootForTest,
   addRezzedCorpIceForTest,
   addInstalledRunnerProgramForTest,
+  setCorpRunBudgetForTest,
 } from "../../test-fixtures/index-test-helpers";
 
 describe("Originalset Spotcheck 2026-05-15 Tagged/Wall/Breaker hardening", () => {
@@ -2164,6 +2165,28 @@ describe("Originalset Spotcheck 2026-05-16 Runner Breaker/Prevention Resolvers",
     preventAll.corp.credits = 0;
     installRunnerHardwareForTest(preventAll, 339);
     moveCorpCardToHq(preventAll, 513);
+    const reserved = structuredClone(preventAll);
+    setCorpRunBudgetForTest(reserved, "install_rez", 3);
+    reserved.corp.credits += 1;
+    const restricted = apply(
+      reserved,
+      "corp",
+      (a) =>
+        a.type === "play_operation" && sourceDefinition(reserved, a) === 513,
+    );
+    expect(restricted.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "damage_prevention_bypass_pay_0",
+      "damage_prevention_bypass_pay_1",
+    ]);
+    const partial = applyChoice(
+      restricted,
+      "corp",
+      "damage_prevention_bypass_pay_1",
+    );
+    expect(partial.corp.credits).toBe(3);
+    expect(partial.corpTemporaryInstallRezCredits?.remaining).toBe(3);
+    expect(partial.runner.grip).toHaveLength(reserved.runner.grip.length - 1);
+
     const preventAllGrip = preventAll.runner.grip.length;
     preventAll = apply(
       preventAll,

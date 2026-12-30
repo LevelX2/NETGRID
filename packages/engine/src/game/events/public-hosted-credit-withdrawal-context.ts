@@ -271,6 +271,7 @@ export function publicChoiceContext(
     ...gain, ...withdrawal, ...replacement, ...continuation,
     ...roll,
     ...(install.revealedSearchInstall === true && { revealedSearchInstall: true as const }),
+    ...(install.revealedSearchActivationPaidCredits !== undefined && { revealedSearchActivationPaidCredits: install.revealedSearchActivationPaidCredits }),
     ...(parts.length && {
       // Only one pending choice is owned before and after the action.
       // Keep producer order for equal origins.

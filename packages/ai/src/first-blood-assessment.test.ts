@@ -92,7 +92,9 @@ function playingProfile(list: EditableDeck, standard: boolean) {
   const snapshot = createDeckSnapshot(
     list,
     { profile: classicFormatProfile(format), cardsById: RUNTIME_CARDS },
-    standard ? { snapshotId: `standard_${list.deckId}_${list.deckVersion}` } : {},
+    standard
+      ? { snapshotId: `standard_${list.deckId}_${list.deckVersion}` }
+      : {},
   );
   const profile = buildDeckStrategyProfile(snapshot);
   return {
@@ -110,7 +112,8 @@ it("FB-06 preserves playing profiles and preferences on each standard and its pr
     if (!isRulesFormatId(format)) throw Error(format);
     const context = { ...rules, format, pool: null, traceRules: null };
     const original = deck(source.standardDeckId);
-    const controllers = original.side === "runner" ? [runner] : [oldboy, maestro];
+    const controllers =
+      original.side === "runner" ? [runner] : [oldboy, maestro];
     for (const standard of [true, false]) {
       const input = structuredClone(standard ? original : copy(original));
       const before = structuredClone(playingProfile(input, standard));
@@ -391,9 +394,11 @@ describe("FB-04 – controlled alternatives only, never registered for display",
     expect(finish(scope(ok, execution("a", missed))).reason).toBe(
       "conflicting_situations",
     );
-    expect(assess(scope(ok), scope(fail)).stages[2]?.reason).toBe(
-      "conflicting_scopes",
-    );
+    expect(
+      assess(scope(ok), scope(fail)).stages.find(
+        (stage) => stage.capability === "finish",
+      )?.reason,
+    ).toBe("conflicting_scopes");
     for (const outcome of ["not_offered", "effect_only"] as const) {
       const step = {
         ...passed,

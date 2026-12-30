@@ -1,5 +1,6 @@
 import { serializedDefinitionReferences } from "../../test-fixtures/serialized-definition-references";
 import { describe, expect, it } from "vitest";
+import { projectChronicleSequences, readRevealedSearchInstallReceipt } from "@netgrid/shared";
 import {
   applyAction,
   checkWinConditions,
@@ -889,6 +890,7 @@ describe("Originalset Spotcheck 2026-05-15 Ramming/Galveston Nachtest", () => {
         389,
     );
     expect(shortCircuitId).toBeDefined();
+    const beforeFirstSearch = state;
     const creditsBeforeAbility = state.runner.credits;
     const shortCircuitAction = getLegalActions(state, "runner").find(
       (action) =>
@@ -907,6 +909,9 @@ describe("Originalset Spotcheck 2026-05-15 Ramming/Galveston Nachtest", () => {
     );
     expect(state.runner.credits).toBe(creditsBeforeAbility - 1);
     expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
+    const searchOpened = getPlayerView(state, "corp").publicEvents.at(-1)!;
+    const openedPart = searchOpened.publicPayload.chronicleParts?.find(p => p.receipt.kind === "revealedSearchInstall");
+    expect(openedPart && readRevealedSearchInstallReceipt(searchOpened, openedPart)).toMatchObject({ phase: "opened", searchOnly: true, played: false, paidCredits: 1 });
     const optionId = getPlayerView(state, "runner").pendingChoice?.options.find(
       (option) => option.value === targetProgramId,
     )?.id;
@@ -929,6 +934,19 @@ describe("Originalset Spotcheck 2026-05-15 Ramming/Galveston Nachtest", () => {
     expect(JSON.stringify(state.eventLog.at(-1)?.publicPayload)).not.toContain(
       "trashOnUse",
     );
+    const searchClosed = getPlayerView(state, "corp").publicEvents.at(-1)!;
+    const closedPart = searchClosed.publicPayload.chronicleParts?.find(p => p.receipt.kind === "revealedSearchInstall");
+    expect(closedPart && readRevealedSearchInstallReceipt(searchClosed, closedPart)).toMatchObject({ phase: "searched", foundDefinitionIds: [591] });
+    expect(closedPart?.status).toBe("completed");
+    const secondOpen = apply(state, "runner", a => a.type === "activated_card_ability" && a.source === shortCircuitId);
+    const nextOption = secondOpen.pendingChoice!.options.find(o => o.selectable !== false)!;
+    const second = applyChoice(secondOpen, "runner", nextOption.id);
+    expect(second.runner.credits).toBe(creditsBeforeAbility - 2);
+    const projection = projectChronicleSequences(getPlayerView(second,"corp").publicEvents.filter(e=>e.stateVersionAfter>beforeFirstSearch.stateVersion));
+    expect(projection.diagnostics).toEqual([]);
+    const searches=projection.sequences.filter(s=>s.steps[0]?.part.receipt.kind==="revealedSearchInstall");
+    expect(searches.map(s=>s.steps.map(step=>step.part.step))).toEqual([[0,1],[0,1]]);
+    expect(replayEvents(beforeFirstSearch,second.eventLog.slice(beforeFirstSearch.eventLog.length)).actualFinalStateHash).toBe(hashState(second));
   });
 
   it("enforces the immediate Bodyweight Data Creche window and only uses it on bonus-run start", () => {

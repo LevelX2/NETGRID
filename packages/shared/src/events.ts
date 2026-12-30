@@ -722,6 +722,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   chronicleParts?: PublicChroniclePart[];
   /** Native public Stack-to-Grip search with an optional found-card install. */
   revealedSearchInstall?: true;
+  /** Actual validated activation price for the revealed search without an install grant. */
+  revealedSearchActivationPaidCredits?: number;
   /** Public progress of a turn-start ordering; contains no private source identities. */
   turnStartOrderOpened?: { side: Side; stateVersion: number };
   turnStartOrderResolved?: { side: Side; stateVersion: number };

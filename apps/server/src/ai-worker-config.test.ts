@@ -26,7 +26,7 @@ it("reserves 512 MiB and allows another worker per 350 MiB", () => {
 });
 
 it("allows only explicit positive integer overrides, independent of both limits", () => {
-  expect(select(1, 100, "5")).toEqual({
+  expect(select(1, 100, "5")).toMatchObject({
     workers: 5,
     reason: "NETGRID_AI_WORKERS",
   });

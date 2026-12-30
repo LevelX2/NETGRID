@@ -178,6 +178,23 @@ export function readRevealedSearchInstallReceipt(event: PublicGameEvent, part: P
   const type = p.actionType ?? event.type;
   if (p.revealedSearchInstall !== true || (p.actor !== "corp" && p.actor !== "runner")) return;
   if (phase === "opened") {
+    if (receipt.searchOnly === true) {
+      const played = type === "play_event";
+      const normal = p.normalCreditsSpent, hosted = p.hostedCreditsSpent ?? 0;
+      const paid = played
+        ? (integer(normal) && integer(hosted) ? normal + hosted : undefined)
+        : p.revealedSearchActivationPaidCredits;
+      if (step !== 0 || status !== "open" || p.actor !== "runner" ||
+          (!played && type !== "activated_card_ability") ||
+          (played ? p.cardDefinitionId !== sourceDefinitionId : p.cardDefinitionId !== undefined && p.cardDefinitionId !== sourceDefinitionId) ||
+          p.sourceDefinitionId !== sourceDefinitionId || p.hiddenZoneBarrier !== true ||
+          p.hiddenZoneAction !== "p3_37_search_stack_to_grip" || p.searchedZone !== "runner_stack" ||
+          p.shufflePerformed !== false || p.selectedCount !== undefined ||
+          p.drawInstallFromSearch === true || p.drawInstallStatus !== undefined ||
+          !integer(paid) || (p.sourceTrashed !== undefined && typeof p.sourceTrashed !== "boolean")) return;
+      return { phase, sourceDefinitionId, paidCredits: paid, searchOnly: true as const,
+        played, sourceTrashed: p.sourceTrashed === true, foundDefinitionIds: [] as number[] };
+    }
     const normal = p.normalCreditsSpent, hosted = p.hostedCreditsSpent ?? 0;
     if (step !== 0 || status !== "open" || p.actor !== "runner" || type !== "play_event" ||
         p.cardDefinitionId !== sourceDefinitionId || p.sourceDefinitionId !== sourceDefinitionId ||
@@ -189,14 +206,14 @@ export function readRevealedSearchInstallReceipt(event: PublicGameEvent, part: P
   }
   const foundDefinitionIds = receipt.foundDefinitionIds;
   const expected = phase === "declined" ? "declined" : phase === "empty" || phase === "unavailable" ||
-    phase === "installed" ? "completed" : "open";
+    phase === "installed" || phase === "searched" ? "completed" : "open";
   if (step === 0 || status !== expected) return;
   if (step === 1) {
     if (p.actor !== "runner" || type !== "resolve_choice" || p.hiddenZoneBarrier !== true ||
         p.hiddenZoneAction !== "p3_37_search_stack_to_grip" || p.sourceDefinitionId !== sourceDefinitionId ||
         p.searchedZone !== "runner_stack" || p.searchDestination !== "runner_grip" || p.shufflePerformed !== true ||
         p.selectedCount !== foundDefinitionIds.length || p.movedCardCount !== foundDefinitionIds.length ||
-        (phase !== "found" && phase !== "offered" && phase !== "unavailable" && phase !== "empty")) return;
+        (phase !== "found" && phase !== "offered" && phase !== "unavailable" && phase !== "empty" && phase !== "searched")) return;
     if (foundDefinitionIds.length === 0) {
       if (p.publicRevealKind !== undefined || p.publicRevealDefinitionId !== undefined ||
           p.publicRevealDefinitionIds !== undefined || p.revealedCount !== undefined && p.revealedCount !== 0) return;
@@ -207,6 +224,12 @@ export function readRevealedSearchInstallReceipt(event: PublicGameEvent, part: P
   } else if (phase === "empty" || p.actor !== "runner" ||
       (type !== "resolve_choice" && !(phase === "installed" && type === "install_card")) ||
       p.hiddenZoneAction === "p3_37_search_stack_to_grip") return;
+  if (phase === "searched") {
+    if (step !== 1 || p.drawInstallFromSearch === true || p.drawInstallStatus !== undefined ||
+        p.drawInstallSourceDefinitionId !== undefined || p.drawInstallTargetDefinitionId !== undefined ||
+        p.drawInstallCredits !== undefined || p.drawInstallThenRun === true || p.drawInstallDrawnCount !== undefined) return;
+    return { phase, sourceDefinitionId, foundDefinitionIds };
+  }
   if (phase === "empty") {
     if (p.drawInstallFromSearch === true || p.drawInstallStatus !== undefined) return;
   } else if (phase === "found" && step === 1 && p.drawInstallStatus === undefined) {
@@ -631,7 +654,10 @@ export function chronicleReceiptTransitionValid(
   const a = prior.receipt, b = part.receipt;
   if (a.kind === "revealedSearchInstall" || b.kind === "revealedSearchInstall") {
     if (a.kind !== "revealedSearchInstall" || b.kind !== "revealedSearchInstall" || b.phase === "opened") return false;
-    if (a.phase === "opened") return b.phase === "found" || b.phase === "offered" || b.phase === "unavailable" || b.phase === "empty";
+    if (a.phase === "opened") return a.searchOnly === true
+      ? b.phase === "searched"
+      : b.phase === "found" || b.phase === "offered" || b.phase === "unavailable" || b.phase === "empty";
+    if (a.phase === "searched" || b.phase === "searched") return false;
     if (a.foundDefinitionIds.length !== b.foundDefinitionIds.length ||
         a.foundDefinitionIds.some((id, i) => id !== b.foundDefinitionIds[i])) return false;
     return a.phase === "found" ? b.phase === "found" || b.phase === "offered" || b.phase === "unavailable" :

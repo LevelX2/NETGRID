@@ -704,12 +704,12 @@
       "printingId": "maintenance_window_mw-c55",
       "collectorNumber": "MW-C55",
       "title": "Centre de radiogoniométrie",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c55-1996.png",
-      "artSHA256": "5942f35e66144f952ade4d9bf42ae454419a54bdd70b75148cfd1f7cf1b5dbfa",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c55-70e589905079.png",
+      "artSHA256": "70e5899050794268160a0f6f01eab92fd9d2ed29e952097911e06bb59466ffa3",
       "frenchRulesSHA256": "68b07d35c05ae5122ebbc76522df9edcd33a54937b2ff1c6c0423d1b3aac635f",
       "printedSpecSHA256": "cbb7d1ea79b24fd9e6759a24bcfe40acdf73bccd824b1f651faa3d0e50599d08",
       "file": "maintenance_window_mw-c55-fr-sans-titre.webp",
-      "sha256": "13d8183996ce1e294b84d0a6418570e7f72b6540e21f0c3f5c22efe3cbc1fd75",
+      "sha256": "fa5640c6d1d8efd11b06cb92cbf9fb1ffa7e2237bfd98534cf85c474977c8157",
       "ruleFont": 36
     },
     {
@@ -795,12 +795,12 @@
       "printingId": "maintenance_window_mw-c62",
       "collectorNumber": "MW-C62",
       "title": "Baie de maintenance",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/servicebucht-0888a509.png",
-      "artSHA256": "18bc1101f9eb2cb52e10ebc6eb59b541b74fa3233029166eab7d158f8b485c60",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c62-6c007d8ca6b7.png",
+      "artSHA256": "6c007d8ca6b7422296966f10f5e81b33b2f032c3ef7f49f2ee0524f66c3c0202",
       "frenchRulesSHA256": "5938e472017868a43ed1a56da1bfe757090daa81d2345e813b0cfe171569ee77",
       "printedSpecSHA256": "eaf27a7c73e1db13bb5f4a004061797ae38cc45fb198b1182f7cb08facd52c87",
       "file": "maintenance_window_mw-c62-fr-sans-titre.webp",
-      "sha256": "fc9d01a9f232182fd8962cb9fbe0abf634b2a93aa997347436ac982937a3c5f9",
+      "sha256": "c18ff76e5675dcaaa8d57446d170693d2d6a2c2aa313479f8039f1afeefa19d0",
       "ruleFont": 28
     },
     {
@@ -834,12 +834,12 @@
       "printingId": "maintenance_window_mw-c65",
       "collectorNumber": "MW-C65",
       "title": "Une à la fois",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/einzelabfertigung.png",
-      "artSHA256": "6eb792f17ee055e339d844f77cdf98b11bb72957d9bc2a0705ef3d534f22b07a",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c65-0e9e94a8b290.png",
+      "artSHA256": "0e9e94a8b29008465e31041706590de017cd9570e8802c960c72377c5c8f8118",
       "frenchRulesSHA256": "53a8f33d513bc0b83c4caeaf8f1d22aebd023b0eae1fca490a72a07ce5245ed9",
       "printedSpecSHA256": "3c1a4a70e79e1bc4e09598053fbbf1e70891e3754884ccaf6d62e5ce4a4201d3",
       "file": "maintenance_window_mw-c65-fr-sans-titre.webp",
-      "sha256": "5491ddbf447b2ef3be36b3f5bc0606f6ccd355bf635807ee8eb158ff509cfd68",
+      "sha256": "6a7f02b3826db495c65e623348056a4fd62d4805b96aee2b80c4ecc9b007055f",
       "ruleFont": 34
     },
     {
@@ -886,13 +886,13 @@
       "printingId": "maintenance_window_mw-c69",
       "collectorNumber": "MW-C69",
       "title": "Halle de réserve Delta",
-      "art": "data/card-assets/french-card-shells/maintenance-window/art/maintenance_window_mw-c69.png",
-      "artSHA256": "28f1029db0edd40a77a8042058ba08fb8f4c66015017b3093866f0de5e4adff9",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c69-ee9643fe5120.png",
+      "artSHA256": "ee9643fe512092ccb555e45c3d13374edf21fa9c476d84cefef55167d9534a42",
       "frenchRulesSHA256": "30f8eadc4ff849269cf84698f3a11834fc48348e61bd24a990cdc0264451378e",
       "printedSpecSHA256": "4481f569abedcdafe1891e6f6525ba5979c009c495efb6389cb1c10bf013f180",
       "file": "maintenance_window_mw-c69-fr-sans-titre.webp",
-      "sha256": "2428e958cf69ed9836ac92bae6c91f6f7728b1eefc540f5b7176e5f8f4709167",
-      "ruleFont": 28.5
+      "sha256": "ca9fceab8974d605fe99c558aa08d86f2d37d2c76824e0a7c2da5b4ebbc21940",
+      "ruleFont": 30.5
     },
     {
       "cardDefinitionId": 1245,
@@ -925,13 +925,13 @@
       "printingId": "maintenance_window_mw-c72",
       "collectorNumber": "MW-C72",
       "title": "Relais de prépositionnement",
-      "art": "data/card-assets/french-card-shells/maintenance-window/art/maintenance_window_mw-c72.png",
-      "artSHA256": "21c1590fcbb8d94202c8bd6165e9512994b2d0a1a94b796bbaa17432ba092aad",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c72-55de08f942ae.png",
+      "artSHA256": "55de08f942ae4df295770fde0c2a43987043d911c3033165871c48d3ab50e953",
       "frenchRulesSHA256": "4edf61579036f3bb4b28b25e03d5b7596224e63d0f087bed72aea9b0031fdce7",
       "printedSpecSHA256": "96f5d35be85bf987762a0d42bec0256fc79a463c1c7155eeffaac32dc3a3f5c0",
       "file": "maintenance_window_mw-c72-fr-sans-titre.webp",
-      "sha256": "57fe29123be4973108557e6a0ecc0470ad68c53d55305fae61fbf928d91e36c0",
-      "ruleFont": 28.5
+      "sha256": "43a00555a221b6aacf5a1f1db48da30e22c9b8bfc858a390b5c120c1a096a861",
+      "ruleFont": 29.5
     },
     {
       "cardDefinitionId": 1250,
@@ -1003,13 +1003,13 @@
       "printingId": "maintenance_window_mw-c78",
       "collectorNumber": "MW-C78",
       "title": "Jormungand",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c78-166.png",
-      "artSHA256": "e2f9044277834f68972b0e3c77d828c7694c31241999902e2185117eabb3e12a",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c78-c1c11bc680f6.png",
+      "artSHA256": "c1c11bc680f69ab7f595d616511f47c0f6e42b4c4f0e4a82fed7e2fb8bb847da",
       "frenchRulesSHA256": "b3f011b19a38d4974ec68c5ca7d16d69b8baf604510aa4fd1102ff6a9afc419e",
       "printedSpecSHA256": "9c9c24c258a9d25f09485eef44e68a9ef825ec42b75d65fdf5335f7280ec3710",
       "file": "maintenance_window_mw-c78-fr-sans-titre.webp",
-      "sha256": "ce882eba3a916ec521b19c1928f13488997957114d925ff2e8fde0e6f5987758",
-      "ruleFont": 28
+      "sha256": "4e719f074f5c7dccc9afb583899745dd9c2439703852b1255802730fbf35b625",
+      "ruleFont": 29.5
     },
     {
       "cardDefinitionId": 1317,
@@ -1250,12 +1250,12 @@
       "printingId": "maintenance_window_mw-r14",
       "collectorNumber": "MW-R14",
       "title": "Vesper H-4",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r14-1996.png",
-      "artSHA256": "0e26a9eaa556ce457cf6aef368ae877bb78b9ea6700a4458c1893699c96caf91",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r14-463ac7462a4e.png",
+      "artSHA256": "463ac7462a4ea4205c162799486695af80baffa21dc541ee602e606887470cc9",
       "frenchRulesSHA256": "6ff3b849af97c9f7119dcba84c8a1f94205fdf073504218f79c605417e4f1aaa",
       "printedSpecSHA256": "64a1d498c0d7f6bb7a88d2a93ccf778dd51a2a6bece63526aebc60b72acf9531",
       "file": "maintenance_window_mw-r14-fr-sans-titre.webp",
-      "sha256": "8cfb678a49c7cb4507ab730db083abdca3b9ea76bae4a90fc473f15f2c9836c6",
+      "sha256": "977a8e40df1a1e7c5dda04e25205f82480f1f039d259e5e25330fa9624d7b2d7",
       "ruleFont": 36
     },
     {
@@ -2004,12 +2004,12 @@
       "printingId": "maintenance_window_mw-r72",
       "collectorNumber": "MW-R72",
       "title": "Nuri Fenn, inspecteur des pièces",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/nuri-fenn-parts-inspector-2d4261886fc9.png",
-      "artSHA256": "d0f0ba235fe8a1b6a1318efacd615774a6502777110c77f0bc08318bf6eb8b0c",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r72-2d2bb870689e.png",
+      "artSHA256": "2d2bb870689ebe600591bc03cb5fe65be60ed868a5bad80e44149cb42b21a28c",
       "frenchRulesSHA256": "4684a80048617c2ea8ca5ee6a19847594903c6de472dcb30bcde067c9b31e2c2",
       "printedSpecSHA256": "189d74ea2524869d47d93c33d2d24e30121ca7789fde707b35d32b58caae860c",
       "file": "maintenance_window_mw-r72-fr-sans-titre.webp",
-      "sha256": "6cac528945eb28c88f6b9cfdfae2651babd70c68c8685739c1ba45bd2f4e87cb",
+      "sha256": "6cd48cc4f96d17a5da864e758c5660b5491793c0b14555fce04be13a447a9dd8",
       "ruleFont": 36
     },
     {

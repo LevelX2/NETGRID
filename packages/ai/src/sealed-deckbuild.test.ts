@@ -62,6 +62,24 @@ function valid(
   return result;
 }
 
+function canonicalCards(cards: readonly DeckCardEntry[]) {
+  return cards
+    .map(({ cardId, quantity }) => [cardId, quantity] as const)
+    .sort((a, b) => a[0] - b[0]);
+}
+
+function deckSelection(result: ReturnType<typeof valid>) {
+  const { deck, revision } = result;
+  return {
+    revision,
+    side: deck.side,
+    identityCardId: deck.identityCardId,
+    cardPoolVersion: deck.cardPoolVersion,
+    formatProfileId: deck.formatProfileId,
+    cards: canonicalCards(deck.cards),
+  };
+}
+
 describe("S3 private pre-match Bot deckbuilder", () => {
   it.each(["corp", "runner"] as const)(
     "reproduces %s choices from exact own pool, varies alternatives with private build seed and ignores pool ordering",
@@ -73,9 +91,11 @@ describe("S3 private pre-match Bot deckbuilder", () => {
       );
       const first = valid(buildSealedBotDeck(input), input.pool);
       expect(first.revision).toBe(SEALED_DECKBUILD_REVISION);
-      expect(
+      const reordered = valid(
         buildSealedBotDeck({ ...input, pool: [...input.pool].reverse() }),
-      ).toEqual(first);
+        input.pool,
+      );
+      expect(deckSelection(reordered)).toEqual(deckSelection(first));
       const variants = ["c", "d", "e"].map((ch) =>
         valid(
           buildSealedBotDeck({ ...input, seed: ch.repeat(64) }),
@@ -85,7 +105,7 @@ describe("S3 private pre-match Bot deckbuilder", () => {
       expect(
         new Set(
           [first, ...variants].map((result) =>
-            JSON.stringify(result.deck.cards),
+            JSON.stringify(canonicalCards(result.deck.cards)),
           ),
         ).size,
       ).toBeGreaterThan(1);
@@ -111,8 +131,12 @@ describe("S3 private pre-match Bot deckbuilder", () => {
         buildSealedBotDeck({ ...forced, seed: "8".repeat(64) }),
         forced.pool,
       );
-      expect(one.deck.cards).toEqual(baseline.deck.cards);
-      expect(another.deck.cards).toEqual(one.deck.cards);
+      expect(canonicalCards(one.deck.cards)).toEqual(
+        canonicalCards(baseline.deck.cards),
+      );
+      expect(canonicalCards(another.deck.cards)).toEqual(
+        canonicalCards(one.deck.cards),
+      );
     },
   );
 

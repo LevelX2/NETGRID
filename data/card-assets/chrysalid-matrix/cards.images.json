@@ -12,22 +12,22 @@
         "en": "Project Metaframe",
         "fr": "Projet Metaframe"
       },
-      "artworkSHA256": "25e1a577a1ac088a203ad34cdc6173e262ed7d6d20b6227259072fde96dee541",
+      "artworkSHA256": "bd7ec62b1e647ad335e67149ed1b1d7e5da6a8f7b6c442ce1981f8bd46840b22",
       "printedSpecSHA256": "b31e9687d4b9da3146825711ef1f10e9d5e8fdfd5a401ec39e853c9215a9bb6f",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c001-de-67c2f50cbe49a532.webp",
-        "sha256": "67c2f50cbe49a53204cd9344063c1562ec2d25c66856149e1feedd3173efa8ff",
-        "byteSize": 509524
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c001-de-9b32185822706139.webp",
+        "sha256": "9b3218582270613923d095ece7dd9100ad83df00fd3503ed609ca9177fbb6c04",
+        "byteSize": 348500
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c001-en-5acc8aff6a627e4f.webp",
-        "sha256": "5acc8aff6a627e4f953500daa5be9ea66e0dd992cf7de79bbdee788eeac00df9",
-        "byteSize": 510064
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c001-en-45313456982ec85b.webp",
+        "sha256": "45313456982ec85bcb8d06b63645c6c6ccc4610421fd14c297ad264f8b1514bb",
+        "byteSize": 348474
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c001-fr-18687a18bf61c23d.webp",
-        "sha256": "18687a18bf61c23d6d13503e40f5386e98ffc07f89a36ebb0c57396571f3d275",
-        "byteSize": 510980
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c001-fr-10f688a539b103e0.webp",
+        "sha256": "10f688a539b103e0ea5647ec3e8d9918796ce22393511b77548b4c14c550f215",
+        "byteSize": 347188
       }
     },
     {
@@ -220,22 +220,22 @@
         "en": "Interleaved Data Integrity",
         "fr": "Intégrité des données entrelacées"
       },
-      "artworkSHA256": "c18e7695743d25968f3029c621754458acb3f7413393cd297c195fc86b1e00ba",
+      "artworkSHA256": "27ecf257cec279be1958e4dc696029d4f386cfcd08622af991171da40307ecd6",
       "printedSpecSHA256": "352363282d63191aae6da609f528615d6fe7af882151f46150b3f97ff45233c2",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c009-de-7c7302d0fa568c8c.webp",
-        "sha256": "7c7302d0fa568c8cfb41ad12fb29effc9429d839ad58a281e9b528ff77b973ee",
-        "byteSize": 534886
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c009-de-acf13ae5096a11f4.webp",
+        "sha256": "acf13ae5096a11f4a1358673d9f3cead264ac4c4d107d54f40fcbc790190491d",
+        "byteSize": 610012
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c009-en-43f7271bf242d2b5.webp",
-        "sha256": "43f7271bf242d2b58fda6381d6524c42ed085d332713d688ba68b9ac21166f11",
-        "byteSize": 532986
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c009-en-c27705604fb06e9a.webp",
+        "sha256": "c27705604fb06e9af7682349124123494eab9c21d551973f6d90ffadd67243fa",
+        "byteSize": 607960
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c009-fr-f188742b3c637a1a.webp",
-        "sha256": "f188742b3c637a1a7dbf6f15e7770892d5cbe2f705b2647edbb06c259a1ef191",
-        "byteSize": 531992
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c009-fr-3a6a85482e209818.webp",
+        "sha256": "3a6a85482e20981832c212831918be96719358818d57503d293c4b10b1d3b5a8",
+        "byteSize": 606580
       }
     },
     {
@@ -1104,22 +1104,22 @@
         "en": "Rainmaker",
         "fr": "Faiseur de pluie"
       },
-      "artworkSHA256": "d692f366e6f3a9fc2a40c5a662b51ef37a49ff6e69d70dc3af5a46875f6174be",
+      "artworkSHA256": "3c41d8b9774d68997b33e499de8b13cd0c05f3c055f2750e5ea3546f55397ff2",
       "printedSpecSHA256": "8e0155f5a2153b8eb752f44adc7204383f66eadb841915b2eefe0e0118a72a74",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r006-de-297df019b139fda7.webp",
-        "sha256": "297df019b139fda72b7391e944af93c6a8c9122e1eb4e5d6acc41a7616d79423",
-        "byteSize": 500336
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r006-de-f4a4a0c6fa35d768.webp",
+        "sha256": "f4a4a0c6fa35d7680b095734c518c95284b13e775b18bc19696b72444dd710f1",
+        "byteSize": 642346
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r006-en-c108b201260beef7.webp",
-        "sha256": "c108b201260beef77310c4d0f243bb2c50969db2bbe50541346f2456ac5619c1",
-        "byteSize": 499276
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r006-en-a5385a6773c5d830.webp",
+        "sha256": "a5385a6773c5d830b3ef5ca13004233f014f6479dbccea251e67cfcad5894562",
+        "byteSize": 641686
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r006-fr-25ede44f85b918b3.webp",
-        "sha256": "25ede44f85b918b3224ddd8255d51a34b7a9cd568ca8e4b63c159a80d0dfb5d3",
-        "byteSize": 492058
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r006-fr-78aec124512d8721.webp",
+        "sha256": "78aec124512d872149007c6bc6f9c43b107c5670e8906c106c08f735bb40ea06",
+        "byteSize": 638158
       }
     },
     {
@@ -1858,22 +1858,22 @@
         "en": "Requisition Form Rebuild",
         "fr": "Reconstitution du bon de réquisition"
       },
-      "artworkSHA256": "869ab76a3a5c4e871ea65627c94c70f7e076d6f59d3a6d563fe252e6b68305d0",
+      "artworkSHA256": "aabcb59f2508bfe324221521d9b376deae5e430595514113d7a18e0399f1531a",
       "printedSpecSHA256": "0be7fc03b17b78b2ade932a4496fcf362c6467c3dc9f5350a5e4387373846503",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r035-de-1f0a659d1c900c2e.webp",
-        "sha256": "1f0a659d1c900c2ed8dbcd05821c8654cac596415b3c37bcc34cef11e6efb41b",
-        "byteSize": 507464
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r035-de-17ec779fbc465688.webp",
+        "sha256": "17ec779fbc4656887d367f7dc5994e5f2a8d6db82e57ea3a35a19828570f1442",
+        "byteSize": 649458
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r035-en-cd15e6f6dbcf2cec.webp",
-        "sha256": "cd15e6f6dbcf2cecd46e2de0fedf6167fa960d8bad680a3eda5bb2c74db70578",
-        "byteSize": 502200
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r035-en-c6d934a1418a691e.webp",
+        "sha256": "c6d934a1418a691ee01f098f7b3f6cefe7822dc52ecf199fb25f60644e85de96",
+        "byteSize": 644152
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r035-fr-4de161c2b638034d.webp",
-        "sha256": "4de161c2b638034dde206d66e3c9d9e38850a31607c4c45735dbd50910445783",
-        "byteSize": 505096
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r035-fr-84dcabd245319236.webp",
+        "sha256": "84dcabd245319236d50c5a4a60451a6d5f701b1607b676e914ab4658e8755fb2",
+        "byteSize": 642410
       }
     },
     {

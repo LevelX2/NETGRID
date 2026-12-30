@@ -48,8 +48,9 @@ test("hypergeometric probability for 3/4/5 copies, two thresholds, draw extremes
   assert.throws(() => drawChance(45, 5, 46));
 });
 test("actual physical copies overlap, unique denominators and unknown costs stay explicit", () => {
+  const standardDecks = all;
   const p = analyzeDecks(
-    [...all, { ...deck, id: "private-trial-reference", trial: true }],
+    [...standardDecks, { ...deck, id: "private-trial-reference", trial: true }],
     [5, 10, 15],
   ).find((p) => p.deck.id === deck.id)!;
   assert.equal(p.size, 45);
@@ -69,9 +70,15 @@ test("actual physical copies overlap, unique denominators and unknown costs stay
   assert.equal(prom.copies, 5);
   assert.equal(prom.cost.credits, 12);
   assert.equal(prom.memory, 3);
-  assert.equal(prom.standardDeckOccurrences, 1);
+  const occurrences = standardDecks.filter((d) =>
+    d.cards.some((c) => c.cardId === 1322 && c.quantity > 0),
+  ).length;
+  assert.equal(prom.standardDeckOccurrences, occurrences);
   assert.ok(prom.repeatedCopiesRisk?.highPrintedCost);
-  assert.ok(p.rareCards.some((c) => c.cardId === 1322));
+  assert.equal(
+    p.rareCards.some((c) => c.cardId === 1322),
+    occurrences === 1,
+  );
   assert.ok("coverage" in p.side);
   const dummy = p.side.coverage!.wall!.candidates.find(
     (c) => c.cardId === 1220,

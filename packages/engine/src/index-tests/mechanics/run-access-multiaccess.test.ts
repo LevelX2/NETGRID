@@ -520,6 +520,43 @@ describe("V1.9.15 Run/Access/Multiaccess WIP", () => {
     expect(state.cardInstances[dupreId]?.selectedServerId).toBe("hq");
   });
 
+  it("quotes and pays the current Jack-out surcharge while viewing with Smarteye", () => {
+    const start = toRunnerTurn(MECHANIC_SMOKE_GAMES.runAccess("smarteye-jack-out-tax"));
+    start.runner.credits = 1;
+    installRunnerProgramForTest(start, 277);
+    putCorpIceOnServer(start, "rd", 439);
+    const approached = apply(start, "runner", (a) =>
+      a.type === "start_run" && a.payload?.serverId === "rd",
+    );
+    approached.run!.jackOutAdditionalCostForRun = 1;
+    const viewed = apply(approached, "runner", (a) =>
+      a.payload?.approachIceExposeDecision === "expose",
+    );
+    const exit = getLegalActions(viewed, "runner").find((a) => a.type === "jack_out")!;
+    expect(exit.costs).toEqual([{ credits: 1 }]);
+    expect(exit.payload?.jackOutAdditionalCost).toBe(1);
+    const paid = apply(viewed, "runner", (a) => a.type === "jack_out");
+    expect(paid.runner.credits).toBe(0);
+    expect(paid.run).toBeUndefined();
+    expect(replayEvents(approached, paid.eventLog.slice(approached.eventLog.length))
+      .actualFinalStateHash).toBe(hashState(paid));
+
+    for (const reason of ["unfunded", "locked"]) {
+      const blocked = structuredClone(viewed);
+      if (reason === "locked") blocked.run!.jackOutLockedForRun = true;
+      else blocked.runner.credits = 0;
+      expect(getLegalActions(blocked, "runner").map((a) => a.type)).toEqual([
+        "trigger_ability",
+      ]);
+      const before = hashState(blocked);
+      expect(applyAction(blocked, {
+        side: "runner", matchId: blocked.matchId, actionId: exit.actionId,
+        clientKnownStateVersion: blocked.stateVersion,
+      }).ok).toBe(false);
+      expect(hashState(blocked)).toBe(before);
+    }
+  });
+
   it("opens Smarteye before the Corp can rez approached unrezzed ICE", () => {
     let state = toRunnerTurn(
       MECHANIC_SMOKE_GAMES.runAccess("v1915-smarteye-before-rez"),

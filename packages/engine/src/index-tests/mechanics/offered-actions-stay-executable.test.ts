@@ -564,7 +564,7 @@ describe("offers match their execution", () => {
       (a) =>
         a.type === "install_card" &&
         a.source === fromHeap &&
-        a.label.includes("Programmtrash"),
+        a.payload?.runnerProgramTrashBeforeInstall === true,
     );
     state = applyChoices(state, "runner", [
       state.pendingChoice!.options.find((o) => o.value === old)!.id,
@@ -607,8 +607,14 @@ describe("offers match their execution", () => {
       }
     }
     expect(
-      state.eventLog.some((e) => e.publicPayload.chronicleParts?.some(p =>
-        p.receipt.kind === "completionDraw" && p.receipt.profile === "damage" && p.receipt.phase === "result")),
+      state.eventLog.some((e) =>
+        e.publicPayload.chronicleParts?.some(
+          (p) =>
+            p.receipt.kind === "completionDraw" &&
+            p.receipt.profile === "damage" &&
+            p.receipt.phase === "result",
+        ),
+      ),
     ).toBe(true);
     expect(state.activeSide).toBe("runner");
     expect(actionTypes(state, "runner")).toContain("end_turn");
@@ -771,17 +777,22 @@ describe("offers match their execution", () => {
   });
 
   it("keeps the Corp's turn open with a multi-mode operation in Archives", () => {
+    let source: CardInstanceId = "";
     const start = runnerTurn(
       [OFF_SITE_BACKUPS, FIELD_OPERATIONS_BUDGET],
       [],
       (state) => {
-        moveCorpCardCopyToHq(state, OFF_SITE_BACKUPS);
+        source = moveCorpCardCopyToHq(state, OFF_SITE_BACKUPS);
         moveCorpCardToArchives(state, FIELD_OPERATIONS_BUDGET);
       },
     );
     let state = apply(start, "runner", (a) => a.type === "end_turn");
     state = apply(state, "corp", (a) => a.type === "mandatory_draw");
-    expect(actionTypes(state, "corp")).toContain("play_operation");
+    expect(
+      offersFrom(state, "corp", source).some(
+        (a) => a.type === "play_operation",
+      ),
+    ).toBe(true);
   });
 
   it.each(["pass", "use"] as const)(

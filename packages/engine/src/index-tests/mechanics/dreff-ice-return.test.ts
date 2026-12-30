@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { GameState } from "@netgrid/shared";
+import { RandomPurposeCode, type GameState } from "@netgrid/shared";
+import { resolveEncounterRolledIceSubtype } from "../../game/run/encounter-rolled-ice-subtype";
 import {
   applyAction,
   CARD_DEFINITIONS_BY_ID,
@@ -18,6 +19,7 @@ import {
 import {
   addCorpCardToHqForTest,
   addInstalledRunnerProgramForTest,
+  setCorpRunBudgetForTest,
   addRezzedCorpRootForTest,
 } from "../../test-fixtures/index-test-helpers";
 
@@ -62,6 +64,35 @@ function assertReplay(initial: GameState, state: GameState) {
 }
 
 describe("Dr. Dreff temporary ICE pass lifecycle", () => {
+  it("rolls Hecate once for a real unrezzed Dr. Dreff encounter", () => {
+    const { state, iceId } = setup(1020);
+    const rolled = encounter(state, iceId);
+    expect(rolled.run?.encounteredIceId).toBe(iceId);
+    expect(rolled.cardInstances[iceId]!.rezzed).toBe(false);
+    expect(rolled.randomCounter).toBe(state.randomCounter + 1);
+    const draw = rolled.randomDrawRecords!.at(-1)!;
+    expect(draw.purpose).toEqual([
+      RandomPurposeCode.IceEncounterDie, 1020, rolled.run!.runId, iceId,
+    ]);
+    const subtype = ["sentry", "wall", "code_gate"][Math.floor(draw.value * 3)];
+    expect(rolled.cardInstances[iceId]!.encounterRolledIceSubtype).toBe(subtype);
+    for (const side of ["runner", "corp"] as const) {
+      expect(getPlayerView(rolled, side).run?.encounteredIce?.subtypes).toContain(subtype);
+    }
+    const unbound = structuredClone(rolled);
+    delete unbound.run!.delayedSuccessfulRun;
+    expect(() => resolveEncounterRolledIceSubtype(
+      unbound, iceId, CARD_DEFINITIONS_BY_ID[1020]!, () => {
+        throw Error("unexpected roll");
+      },
+    )).toThrow("ice_encounter_subtype_roll_unbound");
+    const done = apply(rolled, "runner", (a) => a.type === "continue_run");
+    expect(done.randomCounter).toBe(rolled.randomCounter);
+    expect(done.cardInstances[iceId]!.encounterRolledIceSubtype).toBeUndefined();
+    expect(done.corp.archives.filter((id) => id === iceId)).toHaveLength(1);
+    assertReplay(state, done);
+  });
+
   it("returns Marionette before trash through real breaks, hides other HQ ICE and permits reuse", () => {
     const setupState = setup();
     let { state } = setupState;
@@ -206,31 +237,8 @@ describe("Dr. Dreff temporary ICE pass lifecycle", () => {
     (restricted) => {
       const { state, iceId } = setup();
       const initial = encounter(state, iceId);
-      const source = addRezzedCorpRootForTest(
-        initial,
-        restricted ? 117 : 116,
-        "r2",
-        "budget",
-      );
       initial.run!.brokenSubroutineIndexes = [0, 1];
-      initial.corp.credits = 1;
-      const pool = {
-        sourceCardInstanceId: source,
-        sourceDefinitionId: initial.cardInstances[source]!.definitionId,
-        remaining: 1,
-      };
-      if (restricted)
-        initial.corpTemporaryInstallRezCredits = {
-          ...pool,
-          usableFor: "corp_install_or_rez",
-          returnUnusedAtTurnEnd: true,
-        };
-      else
-        initial.run!.corpRunTemporaryCredits = {
-          ...pool,
-          usableFor: "corp_costs_during_this_run",
-          returnUnusedAtRunEnd: true,
-        };
+      setCorpRunBudgetForTest(initial, restricted ? "install_rez" : "run", 1);
       const passed = apply(initial, "runner", (a) => a.type === "continue_run");
       const decisions = getLegalActions(passed, "corp").map(
         (a) => a.payload?.decision,

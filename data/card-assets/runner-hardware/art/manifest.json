@@ -95,16 +95,16 @@
         "en": "Bodyweight™ Data Crèche"
       },
       "file": "onr_v1_123_bodyweight-data-creche.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Low-key neo-noir lithograph with ink wash. Chiaroscuro, heavy velvet shadows and shafts of dull light, restraint and unease. A single vacant sprung neural recliner in a smoky arcade, membranes and cradle shaped like an empty chrysalis. One cold pool of red. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "A single vacant sprung neural recliner in a smoky arcade, membranes and cradle shaped like an empty chrysalis. One cold pool of red.",
+      "artPrompt": "Create a single original, striking full-bleed illustration only, for NETGRID, wide 16:9 horizontal landscape. Printed title will later cover the upper 22%, keep the top fifth continuous scenery only. Place essential features together centrally in the lower two thirds, away from outermost 15% left and right for cropping. Future as imagined in a punk tabletop game in 1995, punchy visual storytelling at tiny scale, cheeky grotesque wit. Absolutely NO written words, letters, digits, logos, borders, card frame, captions, signature or watermark. No modern UI, no photorealistic movie gloss. Bodyweight Data Crèche, a full-body cyberdeck enabling an immediate second run. Wide sideways view in a cluttered squat. Huge curved bright yellow padded rocking cradle with worn vinyl restraints, clumsy beige cyberdeck keyboard mounted across the edge, bundled cables. Inside lies an adult punk runner with a green mohawk, legs in combat boots flung up in astonishment as the entire rocking machine catapults him back toward the second of two electric blue portals. The portals are seen in the wired tank's virtual backdrop, swing motion implied with a bold double arc. Rich gestural acrylics, ultramarine blue shadows and traffic yellow, slapstick 1990s speculative book cover.",
+      "scene": "A yellow cyberdeck cradle rocks its user into a second run.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-29"
       },
-      "sha256": "b5f51441300fb860c9f98f1d29c44551f416efb7f5714b0a01feda7068b06911",
+      "sha256": "065bf30b6229fcc056b33b0630ba00d0df52d7c66649a4932afe92e90ab9074c",
       "width": 1672,
-      "height": 941
+      "height": 940
     },
     {
       "cardId": 336,

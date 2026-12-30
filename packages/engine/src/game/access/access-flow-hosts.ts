@@ -121,6 +121,10 @@ export type AccessFlowCompositionHost = {
   };
   payment: {
     spendCredits: (state: GameState, side: Side, amount: number) => void;
+    spendCorpRunTemporaryCreditsForCurrentRunCost: (
+      state: GameState,
+      amount: number,
+    ) => void;
     hostedPaymentCredits: (state: GameState, cardId: CardInstanceId) => number;
     restrictedHostedCreditSourceIds: (
       state: GameState,
@@ -514,7 +518,7 @@ export function createAccessFlowAdapters(
       },
       payment: {
         spendCorpCredits: (amount) =>
-          host.payment.spendCredits(state, "corp", amount),
+          host.payment.spendCorpRunTemporaryCreditsForCurrentRunCost(state, amount),
       },
       trash: {
         trashRunnerInstalledCardToHeap: (cardId) =>

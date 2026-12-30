@@ -355,14 +355,14 @@
         "en": "Junkyard BBS"
       },
       "file": "onr_v1_165_junkyard-bbs.png",
-      "scene": "A salvaged communications booth on a sprawling cybernetic scrapyard, a small crane retrieving a glowing intact program wafer from a heap of discarded machine parts. Moss, rust, rain and muted green cathode light; no people.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Absurd social satire, faded European comic watercolours, scratchy fine nib, quaint everyday clutter, sardonic and distinctly human, odd proportions. A salvaged communications booth on a sprawling cybernetic scrapyard, a small crane retrieving a glowing intact program wafer from a heap of discarded machine parts. Moss, rust, rain and muted green cathode light; no people. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "scene": "A dial-up scrap terminal retrieves a red chip with its cursor claw.",
+      "artPrompt": "Create a single original, striking full-bleed illustration only, for NETGRID, wide 16:9 horizontal landscape. Printed title will later cover the upper 22%, keep the top fifth continuous scenery only. Place essential features together centrally in the lower two thirds, away from outermost 15% left and right for cropping. Future as imagined in a punk tabletop game in 1995, punchy visual storytelling at tiny scale, cheeky grotesque wit. Absolutely NO written words, letters, digits, logos, borders, card frame, captions, signature or watermark. No modern UI, no photorealistic movie gloss. Junkyard BBS, a dial-up bulletin board retrieves discarded gear. A battered beige CRT terminal in a scrap heap, off center and tilted toward us, shows the top of a pile of broken expansion boards in phosphor green. A giant white pixelated arrow cursor reaches PHYSICALLY OUT of the glass as a chunky crane claw and pinches the uppermost brilliant red memory chip from the real heap. A coiled telephone handset and modem sit against the case. Close three quarter view, readable silhouette. Night junkyard fence against peach dawn. Ink and dry brush gouache, verdigris green and vermilion, wry worn detail.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-29"
       },
-      "sha256": "8856589b7a87f473f8217e6f34106f43564c21b673309e06f20344f0cbea859e",
+      "sha256": "2fa995e5f4b6c5fad4f2f5ce643be2f7c238d196724b0bf5680049ab2d5becbd",
       "width": 1672,
       "height": 941
     },
@@ -1175,14 +1175,14 @@
         "en": "Swiss Bank Account"
       },
       "file": "onr_proteus_152_swiss-bank-account.png",
-      "scene": "An austere futuristic private bank vault perched high above a snowy valley, its central glass escrow mechanism holding two small blank coin discs and a separate six-disc tray behind polished metal. No real bank identity or national emblem, no people, icy white and subdued gold.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Hand-painted narrative realism on board. Small observed human details, strange light on skin, rubbed oil paint, crisp foreground, muted distance. No modern concept art. An austere futuristic private bank vault perched high above a snowy valley, its central glass escrow mechanism holding two small blank coin discs and a separate six-disc tray behind polished metal. No real bank identity or national emblem, no people, icy white and subdued gold. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "scene": "A tiny private banker pays a fine from a safe in a trench coat.",
+      "artPrompt": "Create a single original, striking full-bleed illustration only, for NETGRID, wide 16:9 horizontal landscape. Printed title will later cover the upper 22%, keep the top fifth continuous scenery only. Place essential features together centrally in the lower two thirds, away from outermost 15% left and right for cropping. Future as imagined in a punk tabletop game in 1995, punchy visual storytelling at tiny scale, cheeky grotesque wit. Absolutely NO written words, letters, digits, logos, borders, card frame, captions, signature or watermark. No modern UI, no photorealistic movie gloss. Swiss Bank Account pays an unexpected fine. Tight street noir crop from collar to waist. A rain-soaked runner pulls open a dark tartan-lined trench coat, exposing a tiny round STEEL BANK VAULT built inside the inner breast pocket, door swung open. A tiny self-important banker in a pinstripe suit leans out of it offering a fistful of money toward an officer's black glove holding a pink parking ticket at right. Little alpine snowcaps and red flag with white Swiss cross just visible INSIDE the safe. Forced scale, elegant satirical oil painting, rich petrol shadows, coral highlights, rain and blurry street lamps. Blank notes.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-29"
       },
-      "sha256": "573c2c7999b85d55c0eebb12434d63fdccc3dc653ae88e8b15a504216b7215ad",
+      "sha256": "377ac704c72efc3761277588a1faf9660668509b11b54733e41d44a73967089a",
       "width": 1672,
       "height": 941
     },

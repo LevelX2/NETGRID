@@ -34,8 +34,9 @@ import {
   runnerInstalledCardIds,
   numberPayload,
   spendCorpAgendaPointCost,
-  spendCredits,
 } from "./damage-runtime-context";
+import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
+import { spendCorpGeneralCredits } from "../payment/corp-run-credit-payment";
 import {
   addTagPublicContextFromPayload,
   tagContinuationCause,
@@ -227,7 +228,7 @@ export function openEventModificationWindow(
   if (
     tagShield &&
     (event.controller !== "corp" ||
-      state.corp.credits < tagShield.tagAvoidanceBypassCostPerTag!)
+      corpGeneralCreditAvailability(state) < tagShield.tagAvoidanceBypassCostPerTag!)
   ) {
     if (!recordEndTurnTagPrevention(state, event, legalAction, tagShield, true)) {
       legalAction.payload = {
@@ -380,7 +381,9 @@ export function eventModificationChoice(
     const costPerDamage = totalBypassCostPerDamage(bypassCandidates);
     const maxBypass = Math.min(
       amount,
-      costPerDamage > 0 ? Math.floor(state.corp.credits / costPerDamage) : 0,
+      costPerDamage > 0
+        ? Math.floor(corpGeneralCreditAvailability(state) / costPerDamage)
+        : 0,
     );
     const options: ChoiceRequest["options"] = [];
     for (
@@ -850,13 +853,13 @@ export function resolveEventModificationChoice(
       bypassDamageAllowed < 0 ||
       bypassDamageAllowed > originalAmount ||
       bypassCostPerDamage <= 0 ||
-      bypassPaid > state.corp.credits
+      bypassPaid > corpGeneralCreditAvailability(state)
     ) {
       throw new Error("Damage-Prevention-Bypass ist nicht bezahlbar.");
     }
     for (const bypassCandidate of bypassCandidates)
       revalidateDamagePreventionCandidateSource(state, bypassCandidate);
-    spendCredits(state, "corp", bypassPaid);
+    spendCorpGeneralCredits(state, bypassPaid);
     const preventedAmount = Math.max(0, originalAmount - bypassDamageAllowed);
     const finalAmount = bypassDamageAllowed;
     const finalEvent = {
