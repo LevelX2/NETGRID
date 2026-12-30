@@ -128,9 +128,42 @@ for (const player of ["Oldboy", "H"] as const) {
         (r) => r.reason === "draw_horizon" && r.action === basic.actionId,
       ),
     ).toBe(true);
-    expect(choice.bindings.some((b) => b.action === basic.actionId)).toBe(
-      false,
+    const slots = choice.bindings.flatMap((b, i) =>
+      b.action === basic.actionId ? [i] : [],
     );
+    if (player === "Oldboy") {
+      expect(slots).toEqual([]);
+    } else {
+      // H also records legal commands without a plan recommendation. The
+      // unknown card must not turn a refused search into a priced option.
+      expect(slots).toHaveLength(1);
+      const slot = slots[0]!;
+      expect(choice.bindings[slot]).toMatchObject({
+        directAction: true,
+        priority: "P6",
+      });
+      expect(choice.options[slot]).toMatchObject({
+        provider: "action",
+        investment: "draw_card",
+        hand: null,
+        outlook: { stop: "information_boundary" },
+      });
+      expect(
+        choice.actionReviews?.filter((r) => r.action === basic.actionId),
+      ).toMatchObject([
+        {
+          slots: [slot],
+          reason: "information_boundary",
+          boundary: "information_boundary",
+        },
+      ]);
+      expect(choice.competition).toMatchObject({
+        reason: "single_known",
+        hidden: [slot],
+        rows: null,
+      });
+      expect(choice.selected).not.toBe(slot);
+    }
     expect(action.type).toBe("gain_credit");
   });
 
