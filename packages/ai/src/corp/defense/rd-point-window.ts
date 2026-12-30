@@ -8,6 +8,12 @@ import { readCorpRdPointSample } from "./corp-central-defense-facts-adapter";
 export function priceRdPointWindow(input: AiDecisionInput) {
   const sample = readCorpRdPointSample(input);
   if (!sample) return;
+  return countRdOutcomes(sample);
+}
+
+function countRdOutcomes(
+  sample: NonNullable<ReturnType<typeof readCorpRdPointSample>>,
+) {
   const { population, accesses, needed, agendaPointCounts } = sample;
   // Row k counts k-card subsets by their point total capped at match point.
   // Descending k prevents a card from contributing twice to the same subset.
@@ -38,6 +44,33 @@ export function priceRdPointWindow(input: AiDecisionInput) {
     needed,
     sufficient: row.get(needed) ?? 0n,
     combinations: [...row.values()].reduce((a, b) => a + b, 0n),
+  };
+}
+
+// Price only one public, affordable R&D breach. Neither a witness for
+// maximum points nor the current position proves the complete turn budget.
+export function singleRdCombination(input: AiDecisionInput, depth: number) {
+  const stock = readCorpRdPointSample(input);
+  if (
+    !stock ||
+    depth < 2 ||
+    stock.accesses !== depth ||
+    [...stock.agendaPointCounts.keys()].some((points) => points >= stock.needed)
+  )
+    return;
+  const counts = countRdOutcomes(stock);
+  if (
+    !counts.sufficient ||
+    counts.sufficient >= counts.combinations ||
+    counts.combinations > BigInt(Number.MAX_SAFE_INTEGER)
+  )
+    return;
+  return {
+    population: counts.population,
+    accesses: counts.accesses,
+    needed: counts.needed,
+    sufficient: Number(counts.sufficient),
+    combinations: Number(counts.combinations),
   };
 }
 

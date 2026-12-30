@@ -26,6 +26,7 @@ import { scoringTurns, accessBound } from "./corp-score-schedule";
 import {
   rankCorpPlans,
   reviewOffense,
+  scoreRaceAdjustment,
   leadingPlanPrices,
   type Hold,
   type Price,
@@ -586,6 +587,56 @@ export function economicOpportunityForOffer(option: CorpStrategicInput["alternat
     };
 }
 
+// A search for an unknown ICE has no end price before the draw.
+// Recheck the exact fort and score deadline against the new Runner window.
+function protectedScoreInstall(
+  input: AiDecisionInput,
+  ice: string,
+  action: string,
+  end: CorpPositionOutlook,
+  windows: HoldWindows,
+) {
+  const view = input.playerView;
+  const move = currentLegalActionsById(input).get(action);
+  const attack = end.after.attack;
+  const window = windows.get(end.after);
+  if (
+    move?.type !== "install_card" ||
+    move.payload?.placement !== "root" ||
+    !view.servers.some(
+      (site) =>
+        site.id === move.payload?.serverId &&
+        site.ice.some((card) => card.instanceId === ice),
+    ) ||
+    view.own.gripOrHq.filter((c) => c.type === "agenda").length !== 1 ||
+    installedAgendas(view.servers).length ||
+    !attack?.terminal ||
+    attack.rd !== 1 ||
+    attack.hq !== 0 ||
+    attack.remote !== 0 ||
+    end.stop !== "turn_complete" ||
+    end.steps.length !== 2 ||
+    end.steps[1]?.type !== "advance_card" ||
+    !window?.complete ||
+    !installedAgendas(window.projectedView.servers).some(
+      (p) => p.id === move.source && p.site === move.payload?.serverId,
+    )
+  )
+    return;
+  const schedule = forecastScoreWindows(
+    input,
+    window,
+    attack.rez,
+    move.source,
+    undefined,
+    true,
+  )?.[0];
+  const adjustment = scoreRaceAdjustment(schedule);
+  if (!schedule || !adjustment || adjustment.timing <= adjustment.price + 1e-9)
+    return;
+  return { schedule, price: adjustment.price, timing: adjustment.timing };
+}
+
 // Reuse the engine projections already visited by the bounded portfolio
 // search. No extra starts, speculative command or future binding escape.
 export function preparePlanCompetition(
@@ -645,11 +696,15 @@ export function preparePlanCompetition(
         transfer,
         independentActions,
         parallelAdvances,
+        soleRd,
+        rdDraw,
       }: {
         central: boolean;
         transfer: boolean;
         independentActions?: boolean;
         parallelAdvances?: boolean;
+        soleRd?: boolean;
+        rdDraw?: string;
       },
     ) {
       const v = s.input.playerView;
@@ -719,7 +774,35 @@ export function preparePlanCompetition(
         reference,
         independentActions,
       );
-      if (boundary)
+      if (boundary) {
+        const index = slots[0];
+        const proof =
+          rdDraw &&
+          independentActions &&
+          boundary === "single_known" &&
+          hidden.includes(reference) &&
+          slots.length === 1 &&
+          index !== undefined &&
+          windows &&
+          scoreHorizon
+            ? protectedScoreInstall(
+                s.input,
+                rdDraw,
+                entries[index]!.binding.action,
+                outlooks[index]!,
+                windows,
+              )
+            : undefined;
+        if (proof && index !== undefined)
+          return {
+            followUp: { index, ...proof },
+            receipt: {
+              basis: "turn",
+              hidden,
+              ...searchEvidence,
+              ...open("single_known"),
+            },
+          };
         return {
           ...comparisonOptions,
           receipt: {
@@ -729,6 +812,7 @@ export function preparePlanCompetition(
             ...open(boundary),
           },
         };
+      }
       // Only the planner can attest that removing the agenda discharges
       // the sole generic HQ obligation. A site name alone cannot do so.
       if (transfer && (!earlyFort || !windows))
@@ -938,8 +1022,29 @@ export function preparePlanCompetition(
               ),
             )
           : undefined;
+      // Price each completed continuation before choosing the best ending
+      // for a first action. Preserve the linear price of every other ending.
+      const adjustments =
+        soleRd && singleProject && pricedReference
+          ? priced.rows.map((row, k) => {
+              const offer = offers[k]!;
+              const end = offer.outlook!.after;
+              return offer.defense?.kind === "score_protection_install" &&
+                end.agendas === 1 &&
+                end.attack?.terminal &&
+                end.attack.rd === 1 &&
+                end.attack.hq === 0 &&
+                end.attack.remote === 0 &&
+                !row.hold?.counted
+                ? scoreRaceAdjustment(row.schedule)
+                : undefined;
+            })
+          : undefined;
       const scores = priced.rows.map(
-        (row, k) => row.total + (forts?.[k]?.total ?? 0),
+        (row, k) =>
+          row.total +
+          (forts?.[k]?.total ?? 0) +
+          (adjustments?.[k]?.credit ?? 0),
       );
 
       const selected = bestEndingSlots(first.length, extra, scores);
@@ -1036,7 +1141,14 @@ export function preparePlanCompetition(
             ? { optionalPlacement: true as const }
             : {}),
           ...(economy ? { economicOpportunity: economy } : {}),
-          components: fort ? { ...components, fort: fort.total } : components,
+          components: {
+            ...components,
+            ...(fort ? { fort: fort.total } : {}),
+            ...(adjustments?.[slot]
+              ? { threat: components.threat + adjustments[slot].credit }
+              : {}),
+          },
+          ...(adjustments?.[slot] ? { rdRace: adjustments[slot] } : {}),
           ...(fort ? { fort } : {}),
           ...(move
             ? transferReceipt(
@@ -1097,7 +1209,7 @@ export function preparePlanCompetition(
             rows,
             reference,
             facts.context.pointsToWin - v.opponent.agendaPoints,
-            (central && centralDefense) || (transfer && independentActions)
+            soleRd || (central && centralDefense) || (transfer && independentActions)
               ? options
               : undefined,
             (index) =>
@@ -1105,6 +1217,7 @@ export function preparePlanCompetition(
                 entries[index]!.binding.action,
               )?.source,
             independentActions,
+            soleRd,
           );
       if (checkAdvances && ranked.reason === "change") {
         const leader = rows.find((row) => row.index === ranked.leaders[0]);

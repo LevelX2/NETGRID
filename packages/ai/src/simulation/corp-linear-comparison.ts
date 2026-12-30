@@ -51,7 +51,7 @@ type LinearBoard = Pick<
   attack: Pick<Measured["attack"], "rez" | "maximum" | "exposure" | "terminal">;
 };
 
-function winTiming(next: boolean, draws: number, terminal: boolean) {
+export function winTiming(next: boolean, draws: number, terminal: boolean) {
   const urgent = draws <= 2;
   const prize = next ? (urgent ? 94 : 52) : urgent ? 48 : 24;
   return prize * (terminal ? 0.25 : 1);
@@ -116,6 +116,8 @@ export function marginalCredit(cash: number, target: number) {
   };
 }
 
+export const terminalThreatCost = 238;
+
 export function linearExposurePrice(pointsNeededByRunner: number) {
   return pointsNeededByRunner <= 2 ? 22 : 13;
 }
@@ -154,7 +156,7 @@ export function linearPositionValue(
     timing,
     potential,
     exposure: -linearExposurePrice(target - b.runnerPoints) * b.attack.exposure,
-    threat: b.attack.terminal ? -238 : 0,
+    threat: b.attack.terminal ? -terminalThreatCost : 0,
     ...linearResources(funds, b.clicks, b.overload),
   };
   if (!Object.values(components).every(Number.isFinite))

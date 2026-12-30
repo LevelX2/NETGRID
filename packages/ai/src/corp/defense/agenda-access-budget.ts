@@ -244,6 +244,17 @@ export function boundAgendaAccess(
       const next = addExposure(sum, error, exposureGain);
       if (sample && path) {
         sample.reached.add(access);
+        const rd = sample.directRd;
+        if (rd) {
+          if (
+            path.length ||
+            route.entry !== "rd" ||
+            access !== "rd" ||
+            !cumulative
+          )
+            rd.single = false;
+          else rd.depth = Math.max(rd.depth, route.count);
+        }
         path.push({
           entry: route.entry,
           target: access,

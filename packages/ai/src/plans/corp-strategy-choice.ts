@@ -269,6 +269,7 @@ function reviewActions(
   forecast: CorpStrategyRequest["forecast"],
   outlooks: CorpPositionOutlook[] | undefined,
   rows: readonly { index: number; total: number }[] | null | undefined,
+  protectedInstall?: number,
 ) {
   const { input } = source;
   const before = outlooks?.[0]?.before;
@@ -324,7 +325,9 @@ function reviewActions(
         }
       : undefined;
     function reason() {
-      if (block) return block;
+      if (protectedInstall !== undefined && slots.includes(protectedInstall))
+        return "protected_score";
+      if (block && !priced.length) return block;
       if (!slots.length)
         return exclusion ? exclusion.reason : "no_executable_binding";
       if (!outlook) return "admitted";
@@ -362,6 +365,7 @@ export function compareCorpStrategies(
   }[],
   reuseStarts?: (hqHead: string) => readonly TurnRemainderSearchLine[],
   advanceStarts?: () => readonly TurnRemainderSearchLine[],
+  prior?: import("./turn-plan-commitment").TurnPlanCommitment,
 ) {
   const { input } = s;
   if (
@@ -501,7 +505,7 @@ export function compareCorpStrategies(
   const commands = new Map<typeof reference, string>();
   const alternatives = new Map<string, typeof reference>();
   // Admission runs before the scheduler decides whether to reopen a
-  // single-command comparison. Only the free pass may call the evaluator.
+  // single-command comparison. Only the free pass may change the choice.
   const purposes =
     request.fundingPurposes && portfolio && !restriction
       ? new Map<typeof reference, string>()
@@ -514,7 +518,7 @@ export function compareCorpStrategies(
   )!.head;
   // A central obligation can forbid switching even when a score project
   // has an executable competing use for this ICE. Measure the opportunity
-  // through the normal owner search without giving it a vote over P2.
+  // through the normal owner search before testing the narrow R&D race.
   const protectedCentral = !!(
     restriction === "priority" &&
     scoreFort &&
@@ -527,6 +531,48 @@ export function compareCorpStrategies(
     main.defense.phase === "install_ice" &&
     main.defense.pressure === "terminal"
   );
+  const rdPriority =
+    independent &&
+    restriction === "priority" &&
+    first.priorityClass === "P2" &&
+    main.provider === "defense" &&
+    main.site === "rd" &&
+    main.defense?.kind === "generic" &&
+    main.defense.pressure === "terminal" &&
+    reference.binding.root === reference.binding.plan &&
+    !reference.binding.need &&
+    due.requiredObligationIds.length === 1 &&
+    due.requiredObligationIds[0] === "priority-band:P2" &&
+    due.satisfiedObligationIds.length === 1 &&
+    due.satisfiedObligationIds[0] === "priority-band:P2" &&
+    !due.violatedObligationIds.length &&
+    !due.deferredObligationIds.length &&
+    !s.offers.some(
+      ({ head }) =>
+        head.priorityClass === "P1" ||
+        (head.priorityClass === "P2" &&
+          head.candidateId !== reference.binding.candidate),
+    );
+  // After paying for a scoring fort, an unknown ICE draw would consume
+  // the installation click. Re-open only this turn's exact score owner.
+  const previousFort =
+    rdPriority &&
+    main.defense?.phase === "draw_for_ice" &&
+    input.playerView.own.clicks === 2 &&
+    prior?.status === "active" &&
+    prior.createdAtStateIdentity.stateVersion + 1 ===
+      input.playerView.stateVersion
+      ? prior.phases.find(
+          (p) =>
+            p.root.moduleId === "corp.score_agenda" &&
+            p.root.planInstanceId === prior.sequenceRootPlanInstanceId &&
+            p.nodes[0]?.expectation.actionType === "install_card" &&
+            p.supportLeaves.some(
+              (leaf) => leaf.moduleId === "corp.defend_servers",
+            ),
+        )
+      : undefined;
+  const rdDraw = previousFort?.nodes[0]?.invocation.sourceCardInstanceId;
   const additionalLines =
     portfolio &&
     (independent || !advances.length) &&
@@ -638,13 +684,20 @@ export function compareCorpStrategies(
       ["P4", "P5", "P6"].includes(line.priorityClass) &&
       samePlanObligations(first, line, true);
     const reviewOnly =
-      protectedCentral &&
-      alternate &&
-      isScoreFortLayer(item.option) &&
-      item.recipient &&
-      line.priorityClass === "P4" &&
-      h.priorityClass === "P4" &&
-      !line.priorityCoverage.violatedObligationIds.length;
+      (rdDraw &&
+        h.moduleId === "corp.score_agenda" &&
+        h.priorityClass === "P3" &&
+        item.option.investment === "install_card" &&
+        h.rootPlanInstanceId === previousFort.root.planInstanceId &&
+        h.executorPlanInstanceId === previousFort.root.planInstanceId &&
+        !line.priorityCoverage.violatedObligationIds.length) ||
+      (protectedCentral &&
+        alternate &&
+        isScoreFortLayer(item.option) &&
+        item.recipient &&
+        line.priorityClass === "P4" &&
+        h.priorityClass === "P4" &&
+        !line.priorityCoverage.violatedObligationIds.length);
     const why =
       independent && !restriction
         ? !split && sameReferenceCommand && line !== first
@@ -901,7 +954,9 @@ export function compareCorpStrategies(
       : request.fundedInstallations
         ? "funded"
         : undefined;
-  const guarded = protectedCentral && entries.length > 1;
+  const guarded =
+    (protectedCentral && entries.length > 1) ||
+    (!!rdDraw && entries.length === 2);
   const outlooks =
     portfolio &&
     request.forecast &&
@@ -964,11 +1019,23 @@ export function compareCorpStrategies(
     free && !block && request.evaluate
       ? evaluatePaths(facts, request.evaluate, outlooks, collection)
       : null;
-  // Reuse the same bounded forecasts for an isolated diagnostic. An
-  // obligation never consumes these prices as a vote, tie or continuation.
-  const reviewOnly = guarded && independent;
+  // A single generic R&D installation may compete with the score owner's
+  // use of the same ICE. No named obligation or other urgent head is waived.
+  const reviewForts = guarded && independent;
+  const sourceCard = (entry: typeof reference) =>
+    currentLegalActionsById(input).get(entry.binding.action)?.source;
+  const soleRd =
+    reviewForts &&
+    protectedCentral &&
+    rdPriority &&
+    entries.every(
+      (entry) =>
+        entry === reference ||
+        (isScoreFortLayer(entry.option) &&
+          sourceCard(entry) === sourceCard(reference)),
+    );
   const measuredPlans =
-    ((free && !block) || reviewOnly) && request.compete
+    ((free && !block) || reviewForts) && request.compete
       ? request.compete(
           s,
           entries,
@@ -981,11 +1048,26 @@ export function compareCorpStrategies(
             transfer: !!transfer,
             independentActions: request.independentActions === true,
             parallelAdvances: advances.length > 0,
+            soleRd,
+            ...(guarded && rdDraw ? { rdDraw } : {}),
           },
         )
       : undefined;
-  const trialPlans = !block ? measuredPlans : undefined;
-  const reviewed = reviewOnly ? measuredPlans?.receipt : undefined;
+  const reviewed = reviewForts ? measuredPlans?.receipt : undefined;
+  const followUp =
+    rdDraw && measuredPlans && "followUp" in measuredPlans
+      ? measuredPlans.followUp
+      : undefined;
+  const race =
+    soleRd &&
+    reviewed &&
+    "rdRace" in reviewed &&
+    reviewed.rdRace &&
+    reviewed.reason === "change";
+  // A score race remains a restricted priority decision, never a free vote.
+  // The cutover checks a retained command before it re-enters this
+  // comparison as free. A diagnostic pass must never finish a branch.
+  const trialPlans = free && (!block || race) ? measuredPlans : undefined;
   const rdSample =
     reviewed && main.site === "rd" ? priceRdPointWindow(input) : undefined;
   const competition = trialPlans?.receipt;
@@ -1000,7 +1082,8 @@ export function compareCorpStrategies(
   // Partial prices keep the original slots. The full evaluator vector
   // stays absent whenever a first action crossed an information boundary.
   const values = competition
-    ? competition.rows?.length === entries.length &&
+    ? !block &&
+      competition.rows?.length === entries.length &&
       (!("comparisonScope" in competition) ||
         competition.comparisonScope === "completed_search") &&
       !("economicTie" in competition && competition.economicTie) &&
@@ -1009,7 +1092,11 @@ export function compareCorpStrategies(
       : null
     : (evaluated?.values ?? null);
   let selected =
-    competition?.reason === "change" ? competition.leaders[0]! : referenceIndex;
+    competition?.reason === "change"
+      ? competition.leaders[0]!
+      : free && followUp
+        ? followUp.index
+        : referenceIndex;
   let trial: import("./corp-measured-choice").MeasuredTrial | undefined;
   if (values && !competition) {
     const best = Math.max(...values);
@@ -1085,6 +1172,9 @@ export function compareCorpStrategies(
         ? {
             protectedFortPrices: {
               reason: reviewed.reason,
+              soleRd,
+              ...(race || followUp ? { scoreRace: true as const } : {}),
+              ...(followUp ? { followUp } : {}),
               basis: reviewed.basis,
               ...("comparisonScope" in reviewed
                 ? { comparisonScope: reviewed.comparisonScope }
@@ -1141,6 +1231,7 @@ export function compareCorpStrategies(
               free || block ? request.forecast : undefined,
               outlooks,
               competition?.rows,
+              free ? followUp?.index : undefined,
             ),
           }
         : {}),

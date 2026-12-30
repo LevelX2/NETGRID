@@ -7,6 +7,7 @@ import {
   isFortReuse,
 } from "../plans/corp-strategic-offers";
 import type { DrawComparison } from "./corp-draw-comparison";
+import { provesRdPriorityChange } from "./corp-rd-priority-receipt";
 import type { CorpRankingProbe } from "../runtime/corp-ranking-probe";
 import type { CorpStrategyProbe } from "../plans/corp-strategy-probe";
 import {
@@ -283,17 +284,27 @@ function completeFrame(
       ) ||
         choice.competition.rows?.find((r) => r.index === choice.selected)
           ?.hqTransfer === "secured");
+    const race =
+      changed &&
+      provesRdPriorityChange(choice) &&
+      winner.priority === link?.priority &&
+      winner.module ===
+        (choice.protectedFortPrices?.followUp
+          ? "corp.score_agenda"
+          : "corp.defend_servers");
     const comparable = choice.hqTransfer
       ? transfer
-      : kind === "plan" || central;
+      : kind === "plan" || central || race;
     if (
       !link ||
       choice.index !== index ||
       choice.version !== before.stateVersion ||
       (changed &&
-        (choice.block ||
+        ((choice.block && !race) ||
           !comparable ||
-          (!choice.values && choice.competition?.reason !== "change") ||
+          (!race &&
+            !choice.values &&
+            choice.competition?.reason !== "change") ||
           window.selection !== "direct")) ||
       (choice.values && !comparable) ||
       (choice.competition?.reason === "change" &&

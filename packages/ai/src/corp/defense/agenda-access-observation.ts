@@ -18,19 +18,22 @@ type Line = {
 
 export type AccessSample = {
   reached: Set<string>;
+  // Shared over *all* preparation budgets, not only the two winning lines.
+  directRd?: { single: boolean; depth: number };
   maximum?: AccessStep[];
   exposure?: AccessStep[];
 };
 
-/** Private receipts for an existing calculation, never a new choice.
- * The two bounds need not have been reached on the same path. */
+/** The two bounds can come from different lines. A single R&D breach
+ * must hold across every affordable line in the score comparison. */
 export function agendaAccessRecorder() {
   const reached = new Set<string>();
+  const directRd = { single: true, depth: 0 };
   let maximum: Line | null = null;
   let exposure: Line | null = null;
   return {
     sample(): AccessSample {
-      return { reached };
+      return { reached, directRd };
     },
     keep(
       sample: AccessSample,
@@ -72,7 +75,15 @@ export function agendaAccessRecorder() {
           ];
         });
       });
-      return { maximum, exposure, agendas, rd: reached.has("rd") };
+      return {
+        maximum,
+        exposure,
+        agendas,
+        rd: reached.has("rd"),
+        ...(directRd.single && directRd.depth
+          ? { singleRdDepth: directRd.depth }
+          : {}),
+      };
     },
   };
 }

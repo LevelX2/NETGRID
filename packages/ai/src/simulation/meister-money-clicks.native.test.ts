@@ -77,6 +77,7 @@ import {
   completedSiblings,
   positionFirstAssessment,
 } from "../plans/corp-position-search";
+import { provesRdPriorityChange } from "./corp-rd-priority-receipt";
 import { validateCompetitionPriceReceipt } from "./corp-plan-comparison-explanation";
 import { compareLinearEndings } from "./corp-linear-comparison";
 import { planPriceSlots } from "./corp-plan-competition";
@@ -2324,6 +2325,227 @@ function offensiveMidgame(multiAccess: boolean) {
   return state;
 }
 
+function rdRaceStart(runnerCredits: number, stolen = 405) {
+  const state = meisterEMidgame({
+    runnerCredits,
+    cards: [432, 582, 493, 567, 442],
+  });
+  for (const [side, definition] of [
+    ["corp", 432],
+    ["runner", stolen],
+  ] as const) {
+    const scored = state.corp.rd.find(
+      (id) => state.cardInstances[id]!.definitionId === definition,
+    )!;
+    removeFromAllZones(state, scored);
+    state[side].scoreArea.push(scored);
+    Object.assign(state.cardInstances[scored]!, {
+      zone: { side, zone: "scoreArea" },
+      faceup: true,
+      rezzed: false,
+    });
+  }
+  expect(validateGameState(state).errors).toEqual([]);
+  return state;
+}
+
+it.each([7, 8])(
+  "compares the immediate score race against R&D at %i credits",
+  (credits) => {
+    const start = rdRaceStart(credits);
+    releaseAiMatchRuntime(start.matchId);
+    try {
+      const a = diagnose(start, "Maestro", corp, true, true);
+      expect(a.summary.owner).toBe("corp.defend_servers");
+      const c = a.summary.probe.search!.strategicChoice!;
+      expect(c.bindings[c.selected]?.site).toBe(
+        credits === 7 ? "new_remote" : "rd",
+      );
+      expect(c.block).toBe("priority");
+      expect(c.values).toBeNull();
+      expect(c.protectedFortPrices?.currentRdBreach).toMatchObject({
+        sufficient: "6",
+        combinations: "861",
+      });
+      if (credits === 8) {
+        expect(c.protectedFortPrices?.scoreRace).toBeUndefined();
+        expect(c.offense?.[0]?.reason).toBe("runner_can_win");
+        verifyReplay(start, a.state);
+        return;
+      }
+      const result = validateCompetitionPriceReceipt(c);
+      expect(result.reason).toBe("change");
+      expect(c.offense?.find((row) => row.index === c.selected)).toMatchObject({
+        reason: "score_race",
+        response: "win_next",
+      });
+      const winner = result.rows!.find((row) => row.index === c.selected)!;
+      expect(winner.rdRace?.price).toBeCloseTo((238 * 6) / 861);
+      expect(winner.schedule?.opportunity?.remainingPoints).toBe(0);
+      const tampered = structuredClone(c);
+      tampered.competition!.rows!.find(
+        (row) => row.index === c.selected,
+      )!.rdRace!.price = 0;
+      expect(() => validateCompetitionPriceReceipt(tampered)).toThrow(
+        "corp_explanation:rd_priority",
+      );
+      const install = diagnose(a.state, "Maestro", corp, true, true);
+      const next = install.summary.probe.search!.strategicChoice!;
+      expect(next.protectedFortPrices?.followUp).toMatchObject({
+        index: next.selected,
+        timing: 13,
+        price: winner.rdRace!.price,
+      });
+      expect(next.competition).toBeUndefined();
+      expect(provesRdPriorityChange(next)).toBe(true);
+      const invalid = structuredClone(next);
+      invalid.protectedFortPrices!.followUp!.schedule.funding = 1;
+      expect(provesRdPriorityChange(invalid)).toBe(false);
+      let state = diagnose(install.state, "Maestro", corp, true, true).state;
+      const agenda = state.corp.servers.find((s) => s.id === "r2")!.root[0]!;
+      expect(state.cardInstances[agenda]?.advancementCounters).toBe(1);
+      state = play(state, read(state, "corp", "end_turn"));
+      const scanner = state.corp.servers.find((s) => s.id === "r2")!.ice[0]!;
+      state = play(state, read(state, "runner", "start_run", undefined, "r2"));
+      const input = buildAiDecisionInput(state, "corp", {
+        difficulty: "hard",
+        ownDeckSnapshot: corp,
+        profileId: "corp-maestro-v0.1-hard",
+        actionNumber: state.stateVersion,
+        decisionId: `${state.matchId}:${state.stateVersion}:corp`,
+      });
+      expect(assertAiInputIsSideSafe(input)).toBe(true);
+      const rez = chooseAiAction(
+        input,
+        simulationEngineRuntimeOptions(state, "corp"),
+      );
+      const command = read(state, "corp", "rez_ice", scanner);
+      expect(rez.actionId).toBe(command.actionId);
+      expect(rez.fallbackUsed || rez.timeoutUsed).toBe(false);
+      state = play(state, command);
+      state = play(state, read(state, "runner", "continue_run"));
+      expect(state.run).toBeUndefined();
+      expect(state.corp.credits).toBe(5);
+      state = passRunnerAndDraw(state);
+      for (let i = 0; i < 4; ++i)
+        state = diagnose(state, "Maestro", corp, true, true).state;
+      expect(state.winner).toBe("corp");
+      expect(state.corp.scoreArea).toContain(agenda);
+      verifyReplay(start, state);
+    } finally {
+      releaseAiMatchRuntime(start.matchId);
+    }
+  },
+);
+
+it("does not bypass P2 for a fort without the preceding score commitment", () => {
+  const start = rdRaceStart(7);
+  const scanner = start.corp.hq.find(
+    (id) => start.cardInstances[id]!.definitionId === 442,
+  )!;
+  const placed = play(
+    start,
+    read(start, "corp", "install_card", scanner, "new_remote"),
+  );
+  const { summary, state } = diagnose(placed, "Maestro");
+  const c = summary.probe.search!.strategicChoice!;
+  expect(c.options[c.reference]!.defense?.phase).toBe("draw_for_ice");
+  expect(c.selected).toBe(c.reference);
+  expect(c.protectedFortPrices?.followUp).toBeUndefined();
+  verifyReplay(start, state);
+});
+
+function raceAgendas(state: GameState) {
+  return state.corp.rd.filter(
+    (id) =>
+      planningCardFactsByDefinitionId(state.cardInstances[id]!.definitionId)
+        ?.type === "agenda",
+  );
+}
+
+it("keeps central priority for lethal HQ or when the R&D double hit costs more than the tempo", () => {
+  const single = rdRaceStart(7, 424);
+  const dense = rdRaceStart(7);
+  const agendas = raceAgendas(dense);
+  for (const id of dense.corp.rd
+    .filter((id) => !agendas.includes(id))
+    .slice(0, 30)) {
+    removeFromAllZones(dense, id);
+    dense.corp.archives.push(id);
+    Object.assign(dense.cardInstances[id]!, {
+      zone: { side: "corp", zone: "archives" },
+      faceup: true,
+    });
+  }
+  for (const start of [single, dense]) {
+    expect(validateGameState(start).errors).toEqual([]);
+    const a = diagnose(start, "Maestro");
+    const c = a.summary.probe.search!.strategicChoice!;
+    expect(c.selected).toBe(c.reference);
+    expect(c.bindings[c.selected]?.site).toBe(start === single ? "hq" : "rd");
+    expect(c.bindings[c.selected]?.priority).toBe("P2");
+    expect(c.protectedFortPrices?.scoreRace).toBeUndefined();
+    if (start === dense) {
+      expect(c.offense?.[0]?.conditionalThreat).toBeCloseTo((238 * 6) / 66);
+      expect(c.offense?.[0]?.reason).toBe("race_veto");
+    }
+    verifyReplay(start, a.state);
+  }
+});
+
+it("takes the same immediate score race even when the concealed top pair actually wins for the Runner", () => {
+  const start = rdRaceStart(7);
+  const old = diagnose(start, "Oldboy");
+  const original = diagnose(start, "Maestro");
+  const c = original.summary.probe.search!.strategicChoice!;
+  expect(old.summary.choice).toBe(c.bindings[c.reference]?.action);
+  expect(old.summary.probe.independentActions).toBeUndefined();
+  const agendas = raceAgendas(start);
+  start.corp.rd.sort(
+    (a, b) => Number(agendas.includes(b)) - Number(agendas.includes(a)),
+  );
+  expect(validateGameState(start).errors).toEqual([]);
+  releaseAiMatchRuntime(start.matchId);
+  try {
+    const first = diagnose(start, "Maestro", corp, true, true);
+    expect(first.summary.choice).toBe(original.summary.choice);
+    expect(
+      first.summary.probe.search?.strategicChoice?.competition?.rows,
+    ).toEqual(
+      original.summary.probe.search?.strategicChoice?.competition?.rows,
+    );
+    let state = first.state;
+    for (let i = 0; i < 2; i++)
+      state = diagnose(state, "Maestro", corp, true, true).state;
+    state = play(state, read(state, "corp", "end_turn"));
+    state = play(state, read(state, "runner", "start_run", undefined, "rd"));
+    for (
+      let i = 0;
+      i < 5 &&
+      !getLegalActions(state, "runner").some(
+        (a) => a.type === "break_subroutine",
+      );
+      i++
+    )
+      state = play(state, read(state, "runner", "pump_breaker"));
+    for (const action of [
+      "break_subroutine",
+      "continue_run",
+      "continue_run",
+      "access_card",
+      "steal_agenda",
+      "access_card",
+      "steal_agenda",
+    ] as const)
+      state = play(state, read(state, "runner", action));
+    expect(state.runner.credits).toBe(2);
+    expect(state.winner).toBe("runner");
+    verifyReplay(start, state);
+  } finally {
+    releaseAiMatchRuntime(start.matchId);
+  }
+});
+
 it.each([true, false])(
   "diagnoses the offensive midgame before the priority gate (multi-access %s)",
   (multiAccess) => {
@@ -2408,7 +2630,10 @@ it.each([true, false])(
       const review = c.offense!.find((x) => x.index === slot)!;
       expect(review.response).toBe("unproved");
       if (multiAccess) {
-        expect(review.reason).toBe("runner_can_win");
+        expect(review.reason).toBe("no_next_turn_win");
+        expect(review.conditionalThreat).toBeCloseTo(238*7/861);
+        expect(review.conditionalMargin).toBeGreaterThan(0);
+        expect(c.protectedFortPrices?.scoreRace).toBeUndefined();
         expect(review.threat).toBeLessThan(0);
         expect(review.withoutThreat).toBeGreaterThan(0);
         expect(row.total).toBeLessThan(

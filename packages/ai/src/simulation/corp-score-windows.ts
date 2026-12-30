@@ -6,6 +6,7 @@ import {
   type AgendaRezLedger,
   type AgendaRiskNotes,
 } from "../corp/defense/corp-agenda-window-risk";
+import { singleRdCombination } from "../corp/defense/rd-point-window";
 import { forecastScoreRez } from "../corp/defense/score-rez-outlook";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import { agendaTerms, restrictedRezSource } from "./corp-draw-runner-window";
@@ -106,7 +107,12 @@ export function forecastScoreWindows(
             ? forecastScoreRez(current, card, risk, ledger.get(risk)!)
             : undefined;
         const routes = notes?.access?.get(risk);
+        const rdCombination =
+          risk.terminalAccessPossible && routes?.singleRdDepth
+            ? singleRdCombination(current, routes.singleRdDepth)
+            : undefined;
         schedule.opportunity = {
+          ...(rdCombination ? { rdCombination } : {}),
           ...(routes
             ? {
                 attacks: { maximum: routes.maximum, exposure: routes.exposure },

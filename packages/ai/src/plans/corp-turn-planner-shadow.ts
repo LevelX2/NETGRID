@@ -1357,6 +1357,7 @@ export function prepareCorpTurnPlanner(params: {
                       entryFrame,
                     )
                 : undefined,
+              params.runtimeResult.portfolio.turnPlanCommitment,
             )
           : undefined;
       const strategicChange =
@@ -1450,7 +1451,8 @@ export function prepareCorpTurnPlanner(params: {
           !currentStep &&
           (params.strategyRequest?.evaluate ||
             params.strategyRequest?.compete) &&
-          !strategic?.receipt.block
+          (!strategic?.receipt.block ||
+            strategic.receipt.protectedFortPrices?.scoreRace)
         )
           confirmSearch = record;
         else record();
@@ -1617,7 +1619,7 @@ export function prepareCorpTurnPlanner(params: {
             if (!receipt) throw Error("corp_strategy:missing_comparison");
             if (continued) receipt.block = "retained";
             else if (
-              !receipt.block &&
+              (!receipt.block || receipt.protectedFortPrices?.scoreRace) &&
               (params.strategyRequest?.evaluate ||
                 params.strategyRequest?.compete)
             )

@@ -86,6 +86,11 @@ export type ScoreSchedule = ReturnType<typeof scoreSchedule> & {
       import("../corp/defense/agenda-access-observation").AgendaAccessObservation,
       "maximum" | "exposure"
     >;
+    rdCombination?: NonNullable<
+      ReturnType<
+        typeof import("../corp/defense/rd-point-window").singleRdCombination
+      >
+    >;
     sameInstalledAgenda: boolean;
     runnerTurns: number;
     spareClicks: number;
