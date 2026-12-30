@@ -1,5 +1,12 @@
 "use strict";
 const messages = {
+  stable: ["Stabil", "Stable", "Stable"],
+  beta: ["Beta", "Beta", "Bêta"],
+  development: [
+    "Entwicklungsstand",
+    "Development build",
+    "Version de développement",
+  ],
   pageTitle: [
     "NETGRID · Anmeldung",
     "NETGRID · Sign in",
@@ -346,8 +353,11 @@ const messages = {
   ],
 };
 const byId = (id) => document.getElementById(id);
+const motifs = document.querySelectorAll('meta[name="netgrid-login-image"]');
 const world = new Image();
-world.src = byId("worldImage").href;
+world.fetchPriority = "high";
+world.src =
+  motifs[crypto.getRandomValues(new Uint32Array(1))[0] % motifs.length].content;
 void world.decode().then(
   () =>
     document.body.style.setProperty(
@@ -383,6 +393,8 @@ const validToken = /^[A-Za-z0-9_-]{43}$/;
 let mode;
 let emailMode;
 let selfRegistrationOpen = false;
+let serverVersion;
+let releaseChannel;
 const language = byId("language");
 const languages = byId("languages");
 const languageOptions = [...languages.querySelectorAll("button")];
@@ -459,6 +471,12 @@ function setStatus(...keys) {
 }
 function renderLabels() {
   document.documentElement.lang = locale;
+  if (serverVersion) {
+    const { productVersion, buildNumber } = serverVersion;
+    byId("version").textContent =
+      "V" + productVersion + (buildNumber ? " · Build " + buildNumber : "");
+    byId("channel").textContent = releaseChannel ? t(releaseChannel) : "";
+  }
   const selected = languageOptions.find((option) => option.lang === locale);
   const name = selected.textContent.trim();
   language.replaceChildren(selected.querySelector("svg").cloneNode(true), name);
@@ -674,6 +692,8 @@ async function start() {
     });
     if (!response.ok) throw Error("policy_unavailable");
     const policy = await response.json();
+    serverVersion = policy.serverVersion;
+    releaseChannel = policy.releaseChannel;
     emailMode = policy.accountEmailMode;
     if (!["off", "optional", "required"].includes(emailMode))
       throw Error("invalid_email_mode");

@@ -166,8 +166,8 @@ def build(args):
             raise ValueError("Unerwartete Dateien in der Release-Wurzel")
         login = (release / "private-access/_netgrid_login.html").read_text()
         proxy = (DEB / "proxy-template.conf").read_text()
-        assets = set(re.findall(r'(?:src|href)="(/(?:brand|backgrounds)/[^"]+)"', login))
-        if (len(assets) != 2 or any(
+        assets = set(re.findall(r'(?:src|content)="(/(?:brand|backgrounds)/[^"]+)"', login))
+        if (len(assets) != 4 or any(
             not (release / "apps/web/public" / asset[1:]).is_file()
             or f"location = {asset} {{" not in proxy for asset in assets
         )):

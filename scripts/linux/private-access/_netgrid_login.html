@@ -5,25 +5,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title data-text="pageTitle">NETGRID · Anmeldung</title>
     <link rel="icon" href="data:," />
-    <link
-      id="worldImage"
-      rel="preload"
-      as="image"
-      fetchpriority="high"
-      href="/backgrounds/netgrid-startscreen-cyberworld.8ff593bf1baa.webp"
+    <meta
+      name="netgrid-login-image"
+      content="/backgrounds/netgrid-login-eye-contact.1a66276dbe52.webp"
+    />
+    <meta
+      name="netgrid-login-image"
+      content="/backgrounds/netgrid-login-trace.775b254c535b.webp"
+    />
+    <meta
+      name="netgrid-login-image"
+      content="/backgrounds/netgrid-login-breaker.124128642934.webp"
     />
     <link rel="stylesheet" href="/access.css" />
     <script src="/access.js" defer></script>
   </head>
   <body>
     <main>
-      <img
-        id="wordmark"
-        width="1000"
-        height="185"
-        src="/brand/netgrid-wordmark-cyber-v1.749dbd0d16d6.webp"
-        alt="NETGRID"
-      />
+      <div class="brand">
+        <img
+          id="wordmark"
+          width="1000"
+          height="185"
+          src="/brand/netgrid-wordmark-cyber-v1.749dbd0d16d6.webp"
+          alt="NETGRID"
+        />
+        <p id="release">
+          <span id="version"></span> <span id="channel"></span>
+        </p>
+      </div>
       <section>
         <header>
           <p class="label" data-text="server">Kartenspiel im Browser</p>

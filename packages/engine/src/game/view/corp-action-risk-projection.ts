@@ -14,7 +14,8 @@ import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import { isConcealedRunnerResource } from "../../mechanics/concealed-runner-resource-state";
 import { runnerInstalledCardIds } from "../../mechanics/runner-installed-cards";
 import { applyAction } from "../apply-action";
-import { getLegalActions } from "../legal-actions";
+import { getLegalActions, quoteSingleHqIcePlacement } from "../legal-actions";
+import { projectCorpIcePostInstallState } from "./visible-post-rez-run-quote";
 import { publicCardReferences } from "./public-card-references";
 import { visibleCorpRestrictedCreditBankQuote } from "./visible-corp-restricted-credit-bank-quote";
 import { runnerTraceCounterEffectDefinitions } from "../trace/runner-counter-effects";
@@ -244,6 +245,7 @@ function projectCorpActionRisk(
     actions: readonly LegalAction[],
     known: ReadonlyMap<string, VisibleCard["definitionId"]>,
   ) => void,
+  collectClosingState?: (after: GameState) => void,
 ): CorpActionRiskProjection | undefined {
   if (action.side !== "corp" || action.timingPoint !== "corp_action.main")
     return undefined;
@@ -325,7 +327,13 @@ function projectCorpActionRisk(
   } else {
     const end = _actions.find((item) => item.type === "end_turn");
     const closing = end
-      ? projectCorpActionRisk(after, end, false, knownAfter)
+      ? projectCorpActionRisk(
+          after,
+          end,
+          false,
+          knownAfter,
+          collectClosingState,
+        )
       : undefined;
     runnerWindow =
       closing?.complete && closing.runnerWindow.complete
@@ -812,9 +820,42 @@ function singleDiscardRiskWindow(
 
 // Branches stay inside the engine. A caller can inspect known consequences,
 // but cannot obtain or dispatch a future command or read the hidden state.
+type ForecastWindow = CorpRunnerWindowRiskProjection & {
+  heldRdIce?: ReturnType<typeof heldRdIcePlacement>;
+};
+
+// Static sensitivity on a closed branch. No draw, turn transition, command,
+// future legality or access to the Runner's hand. Keep the extra projection
+// private to the turn forecast, outside PlayerView and action payloads.
+function heldRdIcePlacement(
+  state: GameState,
+  view: Omit<PlayerView, "legalActions" | "publicEvents">,
+) {
+  const ice = view.own.gripOrHq.filter((c) => c.known && c.type === "ice");
+  if (
+    ice.length !== 1 ||
+    !view.servers.some((s) =>
+      s.root.some((c) => c.known && c.type === "agenda"),
+    )
+  )
+    return;
+  const source = ice[0]!.instanceId;
+  const install = quoteSingleHqIcePlacement(state, source, "rd");
+  if (install === undefined) return;
+  const placed = projectCorpIcePostInstallState(state, source, "rd", "rd");
+  if (!placed) throw Error("corp_turn_forecast:unbound_ice_placement");
+  placed.corp.credits -= install;
+  const {
+    legalActions: _actions,
+    publicEvents: _events,
+    ...projectedView
+  } = projectCurrentPlayerView(placed, "corp", { publicEventLimit: 0 });
+  return { source, install, projectedView };
+}
+
 export type CorpTurnForecast = {
   version: number;
-  wait: () => CorpRunnerWindowRiskProjection;
+  wait: () => ForecastWindow;
   start: (id: string) => CorpTurnStep;
 };
 // A forecast may only extend into a known, deterministic income action.
@@ -897,7 +938,7 @@ export type CorpTurnStep =
   | {
       known: true;
       view: Omit<PlayerView, "legalActions" | "publicEvents">;
-      runnerWindow: CorpRunnerWindowRiskProjection;
+      runnerWindow: ForecastWindow;
       activation?: Receipt;
       continuations: readonly CorpTurnOption[];
       terminal: boolean;
@@ -953,6 +994,7 @@ function branch(
     return { known: false, reason: "outside_forecast" };
   const continuations: CorpTurnOption[] = [];
   let terminal = false;
+  let closing: GameState | undefined;
   const q = projectCorpActionRisk(
     state,
     action,
@@ -1019,14 +1061,23 @@ function branch(
         });
       }
     },
+    includeIncome
+      ? (after) => {
+          closing = after;
+        }
+      : undefined,
   );
   if (!q) throw Error("corp_turn_forecast:timing");
   if (!q.complete) return { known: false, reason: q.reason };
+  const heldRdIce =
+    closing && q.runnerWindow.complete && q.projectedView.own.clicks === 0
+      ? heldRdIcePlacement(closing, q.runnerWindow.projectedView)
+      : undefined;
   return {
     known: true,
     ...(receipt ? { activation: receipt } : {}),
     view: q.projectedView,
-    runnerWindow: q.runnerWindow,
+    runnerWindow: heldRdIce ? { ...q.runnerWindow, heldRdIce } : q.runnerWindow,
     continuations,
     terminal,
   };

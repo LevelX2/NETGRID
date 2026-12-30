@@ -262,19 +262,23 @@ verwerfen. Es verwendet das gemeinsame
 `netgrid.locale`-Cookie der Spieloberfläche. Sprache und Kontodaten anderer
 Browser bleiben unberührt. HTML, CSS und JS wechseln zusammen mit `current`.
 
-Für Startmotiv und Schriftzug verwenden Anmeldung und Webclient exakt
-dieselben [versionierten Adressen](../../apps/web/lib/shell-images.json).
-Bei Änderungen dieser beiden Dateien die Verweise in `_netgrid_login.html`
-und die exakten `location =`-Pfade in beiden nginx-Vorlagen gemeinsam anpassen.
-Nur diese beiden Bilder liefert nginx vor der Anmeldung als `image/webp` mit
-einem Jahr Cache-Laufzeit aus. Die Spielfeldbilder bleiben hinter der
-Sitzungsprüfung. Next.js erlaubt für die versionierten Bilder ein Jahr
-privaten Browsercache. Die Anmeldeseite selbst behält `no-store`.
+Vor der Anmeldung liefert nginx den [Schriftzug](../../apps/web/lib/shell-images.json)
+und die drei in [`_netgrid_login.html`](../../scripts/linux/private-access/_netgrid_login.html)
+aufgeführten Anmeldemotive als WebP mit einem Jahr Cache-Laufzeit aus.
+Bei einem Bildwechsel die versionierten Pfade in der HTML-Datei und die
+exakten `location =`-Pfade in [contabo.conf](../../scripts/linux/private-access/contabo.conf),
+[nginx.conf](../../scripts/linux/private-access/nginx.conf) und der
+[Debian-Vorlage](../../scripts/linux/deb/proxy-template.conf) gemeinsam
+ändern. Beim Wechsel die passende Proxyfassung aktivieren und die
+Kennung `X-Netgrid-Proxy` prüfen. Die Anmeldeseite selbst behält `no-store`.
+Next.js erlaubt für die versionierten Bilder ein Jahr privaten Browsercache.
 
-Nach dem Wechsel in einem frischen Firefox-Profil mit aktivem Cache prüfen,
-dass Startmotiv und Schriftzug beim Anmelden je einmal übertragen werden
-und das gewählte Spielfeld nach dem Laden vollständig erscheint.
-Ohne Sitzung müssen die Spielfeldbilder weiterhin gesperrt sein.
+In einem frischen Firefox-Profil mit aktivem Cache prüfen, dass vor der
+Anmeldung genau ein Hintergrund und der Schriftzug geladen werden.
+Produktversion, Buildnummer und gegebenenfalls Release-Kanal unter dem
+Schriftzug mit dem laufenden Server vergleichen. Das Startmotiv und
+die Spielfeldbilder bleiben bis zur Anmeldung gesperrt. Danach müssen
+Startmotiv und gewähltes Spielfeld vollständig erscheinen.
 
 Bei Änderungen an der [nginx-Konfiguration](../../scripts/linux/private-access/contabo.conf)
 die Zuordnung in `map $uri $target` prüfen. Selbst unter `/api/decks/`

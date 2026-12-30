@@ -91,6 +91,34 @@ export type ScoreSchedule = ReturnType<typeof scoreSchedule> & {
         typeof import("../corp/defense/rd-point-window").singleRdCombination
       >
     >;
+    // Same board and paid ICE as the first window. No future Corp actions.
+    rdAfterSaving?: {
+      access: number;
+      maximum: number;
+      exposure: number;
+      terminal: boolean;
+    };
+    rdFollowUp?: {
+      install: number;
+      rez: number;
+      margin: number;
+      status: "funded" | "short";
+    };
+    // Counterfactual at the same endpoint, keeping the Engine's next-score
+    // reserve instead of committing it to the full activation bill.
+    scoreFirst?:
+      | { status: "unknown"; reason: string }
+      | {
+          status: "known";
+          reserved: number;
+          shortfall: number;
+          rez: number;
+          access: number;
+          rd: number;
+          maximum: number;
+          exposure: number;
+          terminal: boolean;
+        };
     sameInstalledAgenda: boolean;
     runnerTurns: number;
     spareClicks: number;
