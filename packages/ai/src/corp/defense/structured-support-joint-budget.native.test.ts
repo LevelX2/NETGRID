@@ -100,7 +100,13 @@ function fixture(
     },
   });
   const rez = input.legalActions.find((a) => a.type === "rez_card")!;
-  expect(rez.costs).toEqual([{ credits: sourceDef === 529 ? 1 : 2 }]);
+  expect({
+    credits: rez.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+    clicks: rez.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0),
+    otherCosts: rez.costs.flatMap(({ credits, clicks, ...other }) =>
+      Object.values(other).filter((value) => value !== undefined),
+    ),
+  }).toEqual({ credits: sourceDef === 529 ? 1 : 2, clicks: 0, otherCosts: [] });
   const wait = input.legalActions.find((a) => a.type === "end_turn")!;
   const q = readCorpActionRiskProjection(input, rez),
     w = readCorpActionRiskProjection(input, wait);

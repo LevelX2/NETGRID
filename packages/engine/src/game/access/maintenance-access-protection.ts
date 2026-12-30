@@ -7,6 +7,7 @@ import {
 import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { definitionFor } from "../state/card-server-lookup";
+import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import { spendClicks, spendCredits } from "../state/economy-mutation";
 import {
   expandRunnerMaintenancePayments,
@@ -167,61 +168,59 @@ export function maintenanceRepairActions(state: GameState): LegalAction[] {
           ...state.runner.rig.hardware,
           ...state.runner.rig.resources,
         ];
-  return sourceIds
-    .slice()
-    .sort()
-    .flatMap((sourceId) => {
-      const source = state.cardInstances[sourceId];
-      if (
-        !source?.maintenance ||
-        source.controller !== side ||
-        !isInstalledMaintenanceSource(state, sourceId)
-      )
-        return [];
-      const repair = normalMaintenanceRepairCost(state, sourceId);
-      if (state[side].clicks < repair.actions) return [];
-      const variants =
-        side === "corp"
-          ? [undefined, ...maintenanceDiscounts(state)]
-          : [undefined];
-      return variants.flatMap((reserve) => {
-        const credits = reserve
-          ? Math.max(0, repair.credits - reserve.discount)
-          : repair.credits;
-        if (side === "corp" && state.corp.credits < credits) return [];
-        const action = buildLegalAction(
-          state,
-          side,
-          "repair_card",
-          `${definitionFor(state, sourceId).title}: reparieren`,
-          sourceId,
-          [{ clicks: repair.actions, credits }],
-          {
-            cardId: sourceId,
-            ...(reserve
-              ? {
-                  maintenanceReserveId: reserve.id,
-                  maintenanceReserveServerId: state.corp.servers.find((s) =>
-                    s.root.includes(reserve.id),
-                  )!.id,
-                  maintenanceReserveDefinitionId: definitionFor(
-                    state,
-                    reserve.id,
-                  ).id,
-                }
-              : {}),
-            ...(source.zone.side === "corp" &&
-            (source.zone.zone === "serverRoot" ||
-              source.zone.zone === "serverIce")
-              ? { serverId: source.zone.serverId }
-              : {}),
-          },
-        );
-        return side === "runner"
-          ? expandRunnerMaintenancePayments(state, action)
-          : [action];
-      });
+  const sources = sourceIds.filter((id) => {
+    const source = state.cardInstances[id];
+    return (
+      source?.maintenance &&
+      source.controller === side &&
+      isInstalledMaintenanceSource(state, id)
+    );
+  });
+  if (!sources.length) return [];
+  const available =
+    side === "corp" ? corpGeneralCreditAvailability(state) : undefined;
+  const variants =
+    side === "corp" ? [undefined, ...maintenanceDiscounts(state)] : [undefined];
+  return sources.sort().flatMap((sourceId) => {
+    const source = state.cardInstances[sourceId]!;
+    const repair = normalMaintenanceRepairCost(state, sourceId);
+    if (state[side].clicks < repair.actions) return [];
+    return variants.flatMap((reserve) => {
+      const credits = reserve
+        ? Math.max(0, repair.credits - reserve.discount)
+        : repair.credits;
+      if (available !== undefined && available < credits) return [];
+      const action = buildLegalAction(
+        state,
+        side,
+        "repair_card",
+        `${definitionFor(state, sourceId).title}: reparieren`,
+        sourceId,
+        [{ clicks: repair.actions, credits }],
+        {
+          cardId: sourceId,
+          ...(reserve
+            ? {
+                maintenanceReserveId: reserve.id,
+                maintenanceReserveServerId: state.corp.servers.find((s) =>
+                  s.root.includes(reserve.id),
+                )!.id,
+                maintenanceReserveDefinitionId: definitionFor(state, reserve.id)
+                  .id,
+              }
+            : {}),
+          ...(source.zone.side === "corp" &&
+          (source.zone.zone === "serverRoot" ||
+            source.zone.zone === "serverIce")
+            ? { serverId: source.zone.serverId }
+            : {}),
+        },
+      );
+      return side === "runner"
+        ? expandRunnerMaintenancePayments(state, action)
+        : [action];
     });
+  });
 }
 
 export function executeMaintenanceAction(

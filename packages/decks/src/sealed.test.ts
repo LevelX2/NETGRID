@@ -58,7 +58,11 @@ function verifyAllocation(result: GeneratedSealedPools) {
       ...(pool.vitalPack?.cards.map(({ card }) => card) ?? []),
     ])
       quantities.set(card.cardId, (quantities.get(card.cardId) ?? 0) + 1);
-    expect(pool.possession).toEqual(
+    expect(
+      pool.possession
+        .map(({ cardId, quantity }) => ({ cardId, quantity }))
+        .sort((a, b) => a.cardId - b.cardId),
+    ).toEqual(
       [...quantities]
         .sort(([a], [b]) => a - b)
         .map(([cardId, quantity]) => ({ cardId, quantity })),

@@ -1,6 +1,6 @@
 # Better Tests
 
-Stand: 29.12.2026 · Laufende Testpflege mit Priorität **P3 – Hintergrund**.
+Stand: 30.12.2026 · Laufende Testpflege mit Priorität **P3 – Hintergrund**.
 
 Diese Seite führt Ziel, Entscheidungen, Arbeitsstand und nächste Schritte der
 NETGRID-Testüberarbeitung. Bei einer Fortsetzung zuerst hier lesen. Die
@@ -114,16 +114,117 @@ belegen für sich keine Zeitersparnis.
 
 ## Aktueller Bearbeitungsstand
 
-Die Bestandsaufnahme vom 29.12.2026 trennt Aufträge, Dateien und ausgeführte
+Die Bestandsaufnahme vom 30.12.2026 trennt Aufträge, Dateien und ausgeführte
 Varianten. Diese Einheiten sind nicht gegeneinander austauschbar.
 
-Die bisherige Dot-Liste enthält weiterhin **38 offene TQ-Fachpakete**.
-Der unten dokumentierte Zuwachs ist damit abgeglichen; seine zehn schon
-beauftragten Dateien bleiben in diesen bestehenden Paketen. Zusätzlich sind
-**169 aktive BT-Pakete** eingereiht. BT-141 ist wegen der parallelen Entfernung
-seiner zwei Testdateien zurückgezogen, keine Abnahme und keine Archivierung.
-Damit bleiben **207 aktive Testqualitätspakete**; die 208 verlinkten offenen
-Testzeilen enthalten zusätzlich den ausdrücklich nicht ausführbaren BT-141.
+Die bisherige Dot-Liste enthält **38 offene TQ-Fachpakete**. Zehn Dateien
+des Vergleichs bleiben dort zugeordnet. Hinzu kommen **17 offene BT-Pakete**.
+Damit sind **55 Testqualitätspakete offen**. Von den 170 BT-Paketen sind
+152 lokal abgenommen und in `main` enthalten. Zusammen mit 293 abgenommenen
+TQ-Aufträgen sind **445 Aufträge abgenommen**. BT-141 entfällt nach der Entfernung seiner beiden
+Testdateien. Er zählt weder als Abnahme noch als ausführbarer Auftrag.
+
+### Lokale Prüfung der 122 blockierten BT-Pakete
+
+Am 30.12.2026 wurden 117 von 121 Aufträgen lokal abgenommen. Für BT-149
+genügten die vorhandenen Nachweise. Diese 118 Abnahmen betreffen 215
+unterschiedliche Dateien. 93 Aufträge bleiben unverändert. In 25 Aufträgen
+wurden 25 Testdateien geändert. Die Änderungen in `b89934395e`,
+`d71cf32673` und `390601c4c3` wurden mit `b19d0b6857` lokal nach `main` übernommen. Die vorherigen 34
+Abnahmen bleiben erhalten. Die drei zuvor offenen Teilbereiche neben BT-021 in
+`human-ai-interruption.test.ts` sind jetzt ebenfalls abgenommen.
+
+Das [Register](test-assignments.json) bindet Aufträge, ursprüngliche
+Prüfsummen und geprüfte Fassungen. Die lokalen Einzelbelege liegen unter
+`docs/Berichte/Better-Tests-Abgleich311/Lokal-121/Abnahme.md`.
+Die ergänzende Nachprüfung auf `8586158676` umfasst 18 dieser Pakete mit
+353 bestehenden Varianten in 41 Dateien: 84 gezielte Nachtests und 17 strikte
+TypeScript-Einstiege ohne Diagnose. Die gebundenen Originalgegenproben wurden
+wiederverwendet. Dies sind keine zusätzlichen Abnahmen. Nachweis:
+`docs/Berichte/Better-Tests-Abgleich311/Teilpatch-Abnahme-20261230/Abnahme.json`.
+
+Von 2.316
+bestandenen Varianten der abgenommenen Aufträge wurden 2.273 lokal geprüft.
+Darin sind 59 Browserfälle mit getrennten Playwright-IDs enthalten. Für BT-024
+kommt ein [bestehender Linux-Nachweis](https://github.com/LevelX2/NETGRID/actions/runs/52484708188/job/162367676193)
+hinzu. Die gezielte Typprüfung über 24 geänderte TypeScript-Dateien blieb
+ohne Diagnose. Es gab keine neuen Testdeklarationen oder Produktänderungen.
+
+Die Übernahme enthält 15 geprüfte Teilpatches. Lokale Korrekturen betreffen
+unter anderem die Ereignisgrenze, die Profilmarkierung, den Zahlungsbeleg,
+die vollständige Klickzahl und die Menüfolge beim Aufgeben. BT-092 prüft
+beide erwarteten Operationen trotz eines zusätzlichen Grundgeldangebots
+und verfolgt den Einbau bis zur Wertung derselben Agenda. Umordnung bleibt
+zulässig. Eine fehlende Operation oder eine falsche Zuordnung schlägt fehl.
+
+[BT-149](https://chatgpt.com/space/page_687227474e888191ae4e562830c508fc)
+ist für die Testqualität abgenommen. Die unveränderte Datei bestand im
+[Root-Job auf c29236255e](https://github.com/LevelX2/NETGRID/actions/runs/52484708188/job/162367676470)
+mit 42 Fällen. Der Gesamtjob scheiterte anderweitig. Die 20 Standardpartien,
+20 gemischten Partien und beide gemeinsamen Kontrollen bleiben erhalten.
+Der Filter für gemischte Decks allein lässt beide Kontrollen aus.
+Die vier vorhandenen Tagesberichte zu 203000 bis 206999 enthalten 3.998
+Erfolge im ersten Lauf. 204472 bestand nach der Korrektur.
+[206894](https://chatgpt.com/space/page_c6f8ba59b72c819197a9d4d39a6166cb)
+bleibt ein gesonderter Engine-Befund. Für BT-149 wurde keine Partie gestartet.
+
+| Offener Auftrag | Stand und nächster Prüfschritt |
+| --- | --- |
+| [BT-091](https://chatgpt.com/space/page_3146aa13e0fc8191b6875b0831ad3e18) | 49/52. H bietet trotz der Ablehnung durch die Handsuche das Ziehen der letzten Karte im Vergleich an und wählt Geld. Anbieter prüfen. Zwei Verteidigungsfälle überschreiten isoliert fünf Sekunden und bestehen mit zusätzlicher Diagnosezeit. |
+| [BT-137](https://chatgpt.com/space/page_18a4264f4ae881919c1c48fb8e4bc589) | Vier Prüfungen einschließlich Unterfällen bestanden, zwei Windows-Fehler, eine plattformbedingte Auslassung. Beide Dateien auf aktuellem Linux mit Bildbestand, Eigentümerprüfung und Warmstart prüfen. Die Bildlieferung hat sich seit dem Linux-Beleg auf `91badd3a50` geändert. |
+| [BT-143](https://chatgpt.com/space/page_c73fd7761fd88191af216451a72a152a) | 3/6. Berichtsteile zu Verteidigung, konkurrierenden Wertungsprojekten und einer zunächst abgelehnten Installation an kontrollierte Entscheidungen binden. Neben den Aktionsnummern hat sich die Prioritätsbewertung geändert. |
+| [BT-144](https://chatgpt.com/space/page_3a1c725a12a08191be2ca47002ce34e0) | 7/11. Die vier Eingaben müssen den Einkommensvergleich, Hand- und Wirtschaftshilfe sowie den Teilwechsel mit unbewerteter Ziehung tatsächlich auslösen. |
+
+Die parallele Picasso-Fortschreibung von BT-145 bindet den bewahrten Bildteil
+an den ausdrücklich gewählten Originalpfad. Die bisherigen Herkunfts- und
+Byteprüfungen bleiben erhalten. Alle fünf vorhandenen Studio-Fälle bestanden
+in der gezielten Nachprüfung. Das Register bewahrt die ursprüngliche Abnahme
+und bindet die aktuelle Fassung aus 356263cbcf separat unter `currentReview`.
+
+### Lokale Abnahme der neuen BT-Rückgaben
+
+Am 30.12.2026 wurden 34 gelieferte Pakete mit 50 unterschiedlichen Testdateien
+gegen den aktuellen lokalen Stand geprüft. Sämtliche Originalquellen entsprachen
+noch exakt den gebundenen Auftrags-Hashes. 14 private, vollständig rückgelesene
+Patches waren konfliktfrei anwendbar. Die lokale Nacharbeit ergänzt BT-075,
+BT-155 und BT-156: Statt einer globalen Gruppenanzahl bleiben 13 ausdrücklich
+benannte Decks erforderlich; drei absolute Zustandsnummern sind durch die
+tatsächliche Fortsetzungsphase ersetzt.
+
+| Bereich                             | Pakete | Grüne bestehende Varianten |
+| ----------------------------------- | -----: | -------------------------: |
+| Server                              |      6 |                         38 |
+| KI                                  |     13 |                        183 |
+| Engine                              |      1 |                         16 |
+| Gemeinsame Pakete und Laufzeitdaten |      5 |                         57 |
+| Werkzeuge                           |      4 |                         37 |
+| Lion                                |      5 |                         90 |
+| **Gesamt**                          | **34** |                    **421** |
+
+Codecommit: `d852351f6734326833fddd2dd09895b39368f856`. 15 Pakete erfordern Änderungen
+in 18 Testdateien, 19 bleiben fachlich begründet unverändert. Die Abnahme
+erhält sämtliche bestehenden Deklarationen und Parametertabellen. 49 Dateien
+sind vollständig abgenommen; in `human-ai-interruption.test.ts` ausschließlich
+die drei BT-021-Varianten. Die anderen dort reservierten Aufträge bleiben offen.
+Die drei Lion-Persistenzpakete teilen sich eine Datei mit zusammen 40 Varianten.
+
+Für alle 18 geänderten Dateien blieb eine fachlich harmlose Beobachtungsvariation
+grün, während eine gezielte Vertragsverletzung rot wurde. Nach dem bytegenauen
+Rückbau sind die 234 bestehenden Varianten dieser Dateien wieder grün. Die
+übrigen gültigen Ergebnisse wurden wiederverwendet. Eine gezielte strikte
+Typprüfung der 16 `.ts`- und zwei `.mts`-Einstiege samt Imports meldet keine
+Diagnose. Nach der parallelen RGE-14-Integration auf `594f57cd3b` sind
+die 200 betroffenen nativen Varianten in 25 Dateien erneut grün; die berührte
+strikte Typprüfung ist ebenfalls ohne Diagnose grün. Es gab keine Produktänderungen, neuen Fälle, Skips, Wiederholungen
+gültiger Originalpartien oder vollständigen Paket-/Workspace-/E2E-Läufe. Eine
+CI-Beschleunigung ist damit nicht gemessen.
+
+Die Auftragsseiten enthalten die konkrete lokale Abnahme, der bestehende
+Dot-Archivbestand die 34 bestätigten Einträge. Das Zuordnungsregister bindet
+je Paket Commit, Prüfumfang und endgültige Dateihashes; seine aktuelle Fassung
+steht auch auf der Quellseite im Space bereit. Originalrückgaben, native Logs,
+Gegenproben und Rückbau- sowie Typnachweise liegen unter
+`docs/Berichte/Better-Tests-Abgleich311/Rueckgaben-20261230/`.
 
 Die bestehenden TQ-Pakete verteilen sich wie folgt:
 
@@ -140,13 +241,14 @@ Die bestehenden TQ-Pakete verteilen sich wie folgt:
 | [TQ-24-F07 · Linux-HTTP](https://chatgpt.com/space/page_0d64648ad8e88191bceaadcb705d6fe8)            | Teilweise lokal geprüft; zwei echte Linux-HTTP-Nachweise offen.                                                                                                                 |
 
 Der ergänzende Statusabgleich vom 29.12.2026 hat das bestehende Archiv und
-alle 38 offenen alten Auftragsseiten erneut gelesen. Das Archiv enthält 280
-als lokal geprüft beziehungsweise abgenommen gekennzeichnete TQ-Aufträge.
-Weitere 13 bereits abgehakte Einträge stehen noch in der Warteschlange:
+alle 38 offenen alten Auftragsseiten erneut gelesen. Das Archiv enthielt dabei
+280 als lokal geprüft beziehungsweise abgenommen gekennzeichnete TQ-Aufträge.
+Die 13 zuvor noch in der Warteschlange abgehakten Einträge
 TQ-25-F91–F101 und TQ-27-F04/F05 sind über `94b12f6cbe` in der heutigen
-`main`-Historie enthalten. Frühere Sätze zu einer noch offenen lokalen Abnahme
-auf denselben Einträgen sind historische Rückgabeangaben. Eine neue vollständige
-Altlieferung ohne lokale Übernahme wurde beim Abgleich nicht gefunden.
+`main`-Historie enthalten und inzwischen ins bestehende Archiv übernommen.
+Damit sind alle 293 abgenommenen TQ-Aufträge dort zugeordnet. Ihre aktuellen
+Auftragsstatus wurden bestätigt; gültige Tests wurden dafür nicht wiederholt.
+Eine neue vollständige Altlieferung ohne lokale Übernahme wurde nicht gefunden.
 
 Die **fünf Teilpatches TQ-27-F34/F35/F37/F38/F43** sind inzwischen nach
 ausdrücklichem Nutzerauftrag lokal geprüft und mit
@@ -203,7 +305,7 @@ bei TQ-24-F07 ist der Testpatch bereits integriert, nur die Linux-Abnahme offen.
 Diese sieben alten Restpakete sind zusätzlich zu den 22 neuen BT-Blockaden zu
 betrachten. Die Abnahme dieser Teilpatches hebt ihre sonstigen Sperren nicht auf.
 
-Die letzte vollständige Paketabnahme umfasst sieben abgenommene und archivierte
+Die vorige vollständige Paketabnahme umfasst sieben abgenommene und archivierte
 Pakete: TQ-27-F32, TQ-30-F01/F10, TQ-23-F18/F27/F36 und TQ-27-F41. F32 benötigte
 keinen Patch. Die übrigen sechs ergeben 58 Testdateien in
 `c34d8d61a0363768ef5c828cd3b72e5aa65d93fa`, integriert über
@@ -274,9 +376,9 @@ SHA-256, Abnahmebezug und genau abgegrenzten neuen Schreibbereich fest.
 | Neuer Prüfumfang                    |     277 | BT-001 bis BT-170. Bei sieben Dateien ausschließlich neue oder später veränderte Teilbereiche; abgenommene Altbereiche bleiben ausgeschlossen. |
 
 Die 170 neuen Seiten sind gespeichert, sämtliche Pfade, Prüfsummen,
-Teilbereichszeilen und Status wurden rückgelesen. Jeder Link steht genau
-einmal in der bestehenden Warteschlange; deren bisherige Blöcke und Reihenfolge
-sind erhalten. Die vollständige
+Teilbereichszeilen und Status wurden rückgelesen. Bei der Ersteinreihung stand jeder Link genau
+einmal in der Warteschlange. Die bisherigen Blöcke und ihre Reihenfolge
+blieben erhalten. Die vollständige
 [Zuordnung und Quellbereitstellung im Space](https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096)
 verknüpft bestehende Abnahmen, laufende Aufträge und neue Pakete.
 
@@ -289,43 +391,50 @@ Meister-Versuchswerkzeuge. Deshalb ist
 [BT-141](https://chatgpt.com/space/page_01bd5aac2218819190cbea5de2d88232)
 auf Auftragsseite und Liste **ENTFALLEN · P3 · nicht ausführen** gesetzt.
 Die alten Dateien werden für Better Tests nicht wiederhergestellt.
-Die anderen 309 der 311 Pfade sind gegenüber dem gebundenen Quellstand gleich.
+Auf diesem Stand waren die anderen 309 der 311 Pfade gegenüber dem gebundenen Quellstand gleich.
 Sechs später hinzugekommene Testpfade stehen außerhalb dieses festen Umfangs
 und sind im Register als nächste Nachpflegegrenze benannt.
 
 Eine weitere Paralleländerung bis zum Abschlussstand
 `1de074ee2b` betrifft `packages/shared/src/chronicle-sequence.test.ts`:
 `cb14b6ba60741acf072e8ee639668344eccb9e5e` ergänzt dort CHR-11c.2-Nachweise.
-Deshalb ist [BT-122](https://chatgpt.com/space/page_8d4375309cfc8191909ad54ba3c1c807)
-auf derselben Auftragsseite und in der Liste bis zum aktuellen Quell-/Abnahme-
-abgleich **BLOCKIERT/P3**. Der alte Stand darf die jüngeren Prüfungen nicht
-überschreiben. Der neue Blob und SHA-256 sind im Register und Auftrag gebunden;
-der vollständige aktuelle Quellstand muss vor Ausführung bereitgestellt werden.
-Zum Abschluss sind damit 308 Vergleichspfade unverändert, einer später geändert
-und zwei entfernt. Die Erstzuordnung bleibt nachvollziehbar erhalten.
+Die vollständige lokale Fassung von
+[BT-122](https://chatgpt.com/space/page_8d4375309cfc8191909ad54ba3c1c807)
+wurde einschließlich CHR-11c.2 abgeglichen. Die 46 Varianten bestanden
+unverändert. Der ursprüngliche Quellbeleg bleibt im Register erhalten.
 
-Für die **169 aktiven neuen Pakete mit 275 vorhandenen Dateien** gilt:
+Von den 169 nach BT-141 verbliebenen Paketen für 275 vorhandene Dateien sind
+152 abgenommen. 17 Pakete umfassen noch offene Bereiche in elf Dateien.
 
-| Status                       | Pakete | Voraussetzung                                                                                                                                                                                              |
-| ---------------------------- | -----: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| BEREIT/P3                    |    147 | Gebundene Quellen und gezielte Prüfaufträge stehen bereit.                                                                                                                                                 |
-| BLOCKIERT/P3 · Meister D     |     13 | Bestätigte lokale D-Abnahme und erneuter Abgleich von Quellstand und Schreibbereich. Keine erneute C-Implementierung oder D-Vorwegnahme.                                                                   |
-| BLOCKIERT/P3 · Browser       |      8 | Ein tatsächlich funktionierender isolierter E2E-Prüfweg; der dokumentierte Dot-Cloud-Starter scheitert an `tsx`-CLI-IPC mit `listen EPERM`. Lokale Browserverfügbarkeit ersetzt diese Voraussetzung nicht. |
-| BLOCKIERT/P3 · Quellabgleich |      1 | BT-122 mit der parallelen CHR-11c.2-Integration abgleichen und aktuell neu binden.                                                                                                                         |
+| Status | Pakete | Voraussetzung |
+| --- | ---: | --- |
+| BEREIT/P3 · Meister D | 13 | BT-003, BT-093 und BT-095 bis BT-105 sind nach der lokalen Abnahme von D-v3 und erneutem Quellenabgleich freigegeben. |
+| BLOCKIERT/P3 | 4 | BT-091, BT-137, BT-143 und BT-144 mit den oben beschriebenen offenen Prüfungen. |
 
-Der vollständige private Quellpatch rekonstruiert den festen Prüfstand aus dem
+Für die **13 freigegebenen Pakete** führen im [Register](test-assignments.json)
+`meisterDRelease` und je Auftrag `currentScopes`. Der private Patch
+`BT-Meister-b880cb4b59.patch.txt` rekonstruiert aus `e0a91791bb` den Stand
+`b880cb4b59`. Git-Tree, Dateiprüfsummen und 78 eindeutige Deklarationen
+in vier Dateien sind abgeglichen. In BT-097 wurde der Vergleich der
+Kampagnenfortsetzung umbenannt und fachlich geändert. Die sechs zusätzlich
+angelegten Tests in der Meister-Datei und die früheren Abnahmen F06 und F73
+bleiben ausgeschlossen. Die [Abnahme von D](../ai/projekt-meister.md#was-sich-seit-der-modulprüfung-geändert-hat)
+gibt die Testpflege frei. Die 13 Testaufträge bleiben offen.
+
+Der ursprüngliche private Quellpatch rekonstruiert den festen Prüfstand aus dem
 für Dot erreichbaren GitHub-Commit
 `c29236255e0507285a6b1f549ab1c8de5afab0f1`. Seine 1.192.682 Byte und SHA-256
 `c0abbb5f3e2ac208dfdedd7bf98a8ab2331271e5dd80b90b712b88e6224b10f0` sowie der
 erwartete Git-Tree `1288769dd60da2c4755838e5de6712d27aa3db48` sind im Register
-und auf jeder Auftragsseite gebunden. Der Patch wurde mit einem separaten
+und auf den übrigen Auftragsseiten gebunden. Der Patch wurde mit einem separaten
 Git-Index rekonstruiert und vollständig aus dem Space zurückgelesen. Das ist
 keine Freigabe, alte Quellen über neuere Änderungen zu spielen. Vor der
 Bearbeitung und lokalen Übernahme Quellstand und Status erneut abgleichen.
 
-Dieser Abschluss belegt die Zuordnung und Übergabe, keine fachliche Abnahme
-der neuen Prüfumfänge. Dafür wurden keine Tests, Typechecks, Partien oder
-Trainingsserien ausgeführt. Neue Fälle in älteren Dateien und weitere nach
+Die ursprüngliche Übergabe belegt die Zuordnung, keine fachliche Abnahme.
+Für diese Übergabe wurden keine Tests, Typechecks, Partien oder Trainingsserien
+ausgeführt. Die späteren lokalen Abnahmen sind oben getrennt ausgewiesen.
+Neue Fälle in älteren Dateien und weitere nach
 dem festen Vergleich hinzugekommene Tests bleiben Aufgabe der laufenden Pflege.
 
 ## Fortsetzung und Abnahme
@@ -382,6 +491,7 @@ Für offene Abnahmen bleiben derzeit insbesondere folgende lokale Quellen nötig
 
 | Quelle unter `docs/Berichte/`                    | Fortbestehender Zweck und Ende des Bedarfs                                                                                                                                                                                                            |
 | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Better-Tests-Abgleich311/Lokal-121/` | Einzelbericht, Zuordnung, Gegenproben und Laufdaten bis zur Integration und Klärung der vier offenen Aufträge. Danach Hilfsskripte und doppelte Diagnoseausgaben auf weiteren Bedarf prüfen. |
 | `Better-Tests-Abgleich311/`                      | Originalinventar, Quellenpatch und Rücklesebelege für die aktiven BT-Aufträge. Bis zur passenden lokalen Abnahme beziehungsweise bestätigten Ablösung ihrer Quellbindung erhalten; Register und führende Seite ersetzen dauerhaft die Zwischenstände. |
 | `Dot-Blockaden-2026-12-29/MW-R22/` und `Rahmen/` | Bildfreigabe, Rücksicherung, native Layoutfehler und unübernommener Testentwurf. Bis Veröffentlichung/Integration und Klärung der F42-Restpunkte erhalten; notwendige Wiederherstellungsnachweise danach nach dem Bildvertrag sichern.                |
 | `Dot-Testreview-2026-12-27-F34-F43/`             | Originalquellen und Diagnosen für die noch offenen Plattform-/Datenpakete. Je abgeschlossener Abnahme prüfen, welche Einzeldatei weiter gebraucht wird.                                                                                               |

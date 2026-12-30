@@ -1,5 +1,6 @@
 import {
   addRezzedCorpRootForTest,
+  setCorpRunBudgetForTest,
   addCorpCardToHqForTest,
 } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
 import {
@@ -31,6 +32,19 @@ it("gains exactly one bad publicity when the Runner approaches and the Corp actu
   expect(result.corp.badPublicity).toBe(f.s.corp.badPublicity + 1);
   expect(result.cardInstances[f.ice]?.rezzed).toBe(true);
   assertReplay(f.s, result);
+});
+
+it("spends the run credit on the first Voicemail payment before redirect", () => {
+  const f = voicemail();
+  const encountered = enter(f.s, f.ice);
+  setCorpRunBudgetForTest(encountered, "run", 1);
+  const corp = proceed(encountered);
+  const paid = choose(corp, "pay");
+  expect(paid.corp.credits).toBe(0);
+  expect(paid.run?.corpRunTemporaryCredits?.remaining).toBe(0);
+  const moved = choose(paid, "redirect");
+  expect(moved.run?.corpRunTemporaryCredits?.remaining).toBe(0);
+  assertReplay(encountered, moved);
 });
 
 it("charges exactly once to offer Jack-out or a seeded other-fort approach; does not reveal the outer ICE", () => {

@@ -1,9 +1,79 @@
 import type { ChoiceRequest, LegalAction, PlayerAction } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { applyAction, createGame, getLegalActions } from "../../index";
-import { validateChoiceAction } from "./choice-validation";
+import {
+  selectedBidAmount,
+  selectedChoiceCardIds,
+  validateChoiceAction,
+} from "./choice-validation";
+import { selectedHiddenCardChoiceIds } from "./hidden-zone-choice";
+import { selectedChoiceCardIds as encounterCardIds } from "../run/encounter-resolution";
 
 describe("choice validation", () => {
+  function answer(...selectedOptionIds: string[]) {
+    return playerChoiceAction({ choiceId: "choice_1", selectedOptionIds });
+  }
+
+  it("reads card values in selection order for public and hidden choices", () => {
+    const choice = testChoice({
+      maxSelections: 2,
+      options: [
+        { id: "one", label: "First", value: "card_A" },
+        { id: "two", label: "Second", value: "card_B" },
+      ],
+    });
+    const action = answer("two", "one");
+    expect(validateChoiceAction(choice, resolveChoiceAction(), action)).toBeUndefined();
+    expect(selectedChoiceCardIds(choice, action)).toEqual(["card_B", "card_A"]);
+    expect(selectedHiddenCardChoiceIds(action.selectedChoices, choice)).toEqual([
+      "card_B",
+      "card_A",
+    ]);
+    expect(validateChoiceAction(choice, resolveChoiceAction(), answer())).toBeDefined();
+    expect(selectedChoiceCardIds(choice, answer())).toEqual([]);
+    expect(() => selectedChoiceCardIds(choice, answer("absent"))).toThrow(
+      "Die gewaehlte Kartenoption ist ungueltig.",
+    );
+  });
+
+  it("keeps strict card choices separate from encounter filtering", () => {
+    const choice = testChoice({
+      maxSelections: 2,
+      options: [
+        { id: "number", label: "Number", value: 1 },
+        { id: "card", label: "Card", value: "card_A" },
+      ],
+    });
+    const action = answer("number", "card");
+    expect(() => selectedChoiceCardIds(choice, action)).toThrow(
+      "Die gewaehlte Kartenoption ist ungueltig.",
+    );
+    expect(encounterCardIds(choice, action)).toEqual(["card_A"]);
+  });
+
+  it("reads zero and positive bids only from the selected option", () => {
+    const choice = testChoice({
+      options: [
+        { id: "low", label: "Low", value: 0 },
+        { id: "high", label: "High", value: 3 },
+      ],
+    });
+    expect(selectedBidAmount(choice, answer("low"))).toBe(0);
+    expect(selectedBidAmount(choice, answer("high"))).toBe(3);
+    expect(() => selectedBidAmount(undefined, answer("low"))).toThrow(
+      "Es ist keine Bid-Choice offen.",
+    );
+    expect(() => selectedBidAmount(choice, answer())).toThrow("Der Trace-Bid ist ungueltig.");
+    expect(() => selectedBidAmount(choice, answer("wrong"))).toThrow("Der Trace-Bid ist ungueltig.");
+  });
+
+  it.each(["1", -1, 0.5, NaN, Infinity])("rejects malformed bid %s", (value) => {
+    const choice = testChoice({ options: [{ id: "bid", label: "Bid", value }] });
+    expect(() => selectedBidAmount(choice, answer("bid"))).toThrow(
+      "Der Trace-Bid ist ungueltig.",
+    );
+  });
+
   it("accepts valid selectedChoices without mutating the choice", () => {
     const choice = testChoice();
     const before = JSON.stringify(choice);

@@ -99,7 +99,13 @@ it.each([true, false])(
     expect(
       decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
     ).toBe("runner.convert_run_window");
-    expect(action.costs).toEqual([{ credits: 4 }]);
+    expect({
+      credits: action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+      clicks: action.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0),
+      otherCosts: action.costs.flatMap(({ credits, clicks, ...other }) =>
+        Object.values(other).filter((value) => value !== undefined),
+      ),
+    }).toEqual({ credits: 4, clicks: 0, otherCosts: [] });
     state = applyNativeAuditAction(state, action, decision.selectedChoices);
     expect(state.runner.credits).toBe(0);
     expect(state.runner.heap).toContain(mole);

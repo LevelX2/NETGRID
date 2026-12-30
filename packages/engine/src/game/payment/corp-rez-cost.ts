@@ -1,3 +1,7 @@
+import {
+  agendaPointTotalForSide,
+  remainingScoredAgendaPoints,
+} from "../state/corp-agenda-point-cost";
 import { corpOperationOrigin } from "../../mechanics/corp-operation-origin";
 import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
 import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
@@ -1353,23 +1357,22 @@ function selfRezAgendaPointCostForIce(definition: CardDefinition): number {
 }
 
 function corpAgendaPointTotalForRezCost(state: GameState): number {
-  const bonusPoints = Math.max(0, Math.floor(state.corpBonusAgendaPoints ?? 0));
-  const scoredPoints = state.corp.scoreArea.reduce((sum, cardId) => {
-    const instance = state.cardInstances[cardId];
-    const definitionId = instance?.definitionId;
-    if (!definitionId) return sum;
-    const printedPoints =
-      CARD_DEFINITIONS_BY_ID[definitionId]?.agendaPoints ?? 0;
-    const counterPoints = Number(instance.counters?.agenda ?? 0);
-    const spentPoints = Math.max(
-      0,
-      Math.floor(instance.agendaPointsSpent ?? 0),
-    );
-    return (
-      sum + Math.max(0, Math.floor(printedPoints + counterPoints - spentPoints))
-    );
-  }, 0);
-  return bonusPoints + scoredPoints;
+  return agendaPointTotalForSide(state, "corp", rezAgendaPointValue);
+}
+
+function rezAgendaPointValue(
+  state: GameState,
+  cardId: CardInstanceId,
+): number {
+  const instance = state.cardInstances[cardId];
+  const definitionId = instance?.definitionId;
+  if (!instance || !definitionId) return 0;
+  return Math.floor(
+    remainingScoredAgendaPoints(
+      CARD_DEFINITIONS_BY_ID[definitionId]?.agendaPoints,
+      instance,
+    ),
+  );
 }
 
 function exactCorpAgendaPointTotalForRezCost(

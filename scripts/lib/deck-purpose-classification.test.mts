@@ -42,7 +42,8 @@ test("rejects a missing or duplicated active mapping and a changed version", () 
     ),
   );
   const changed = structuredClone(catalog);
-  changed.decks[0]!.version = "different";
+  changed.decks.find((d) => d.standardDeckId === first.deckId)!.version =
+    "different";
   assert.ok(
     validatePurposeClassification(
       changed,

@@ -17,6 +17,8 @@ import {
   type RunnerTracePaymentDependencies,
 } from "../payment";
 import { definitionFor, mustInstance } from "../state/card-server-lookup";
+import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
+import { spendCorpGeneralCredits } from "../payment/corp-run-credit-payment";
 import { spendCredits } from "../state/economy-mutation";
 import {
   cardCounter,
@@ -371,8 +373,8 @@ export const corpTracePaymentDeps: CorpTracePaymentDependencies = {
       serverId,
       amount,
     ),
-  corpCreditsAvailable: (state) => state.corp.credits,
-  spendCorpCredits: (state, amount) => spendCredits(state, "corp", amount),
+  corpCreditsAvailable: corpGeneralCreditAvailability,
+  spendCorpCredits: spendCorpGeneralCredits,
   corpTraceBitPoolTotal: recurringTraceCreditPoolTotal,
   spendCorpTraceBitPool: (state, amount) =>
     runtimePorts.spendRecurringTraceCreditPool(state, amount),

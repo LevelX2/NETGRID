@@ -1,4 +1,8 @@
-import { selectedChoiceIds } from "../choices/choice-validation";
+import {
+  selectedBidAmount,
+  selectedChoiceCardIds,
+  selectedChoiceIds,
+} from "../choices/choice-validation";
 import {
   bindChoiceSource,
   isChoiceSourceOf,
@@ -1338,36 +1342,6 @@ function corpArchivesToHqFilterMatches(
   );
 }
 
-function selectedChoiceCardIds(
-  choice: ChoiceRequest,
-  playerAction: PlayerAction,
-): CardInstanceId[] {
-  return selectedChoiceIds(playerAction.selectedChoices).map((optionId) => {
-    const option = choice.options.find(
-      (candidate) => candidate.id === optionId,
-    );
-    if (typeof option?.value !== "string")
-      throw new Error("Die gewaehlte Kartenoption ist ungueltig.");
-    return option.value;
-  });
-}
-
-
-function selectedBidAmount(
-  choice: ChoiceRequest | undefined,
-  playerAction: PlayerAction,
-): number {
-  if (!choice) throw new Error("Es ist keine Bid-Choice offen.");
-  const selectedOptionId = selectedChoiceIds(playerAction.selectedChoices)[0];
-  const selected = choice.options.find(
-    (option) => option.id === selectedOptionId,
-  );
-  const amount =
-    typeof selected?.value === "number" ? selected.value : Number.NaN;
-  if (!Number.isInteger(amount) || amount < 0)
-    throw new Error("Der Trace-Bid ist ungueltig.");
-  return amount;
-}
 
 function requirePlayerAction(
   host: HiddenZoneNonSearchChoiceHandlerHost,

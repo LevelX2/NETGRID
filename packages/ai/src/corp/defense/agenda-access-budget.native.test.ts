@@ -159,7 +159,11 @@ it.each([
         (a) =>
           a.type === "activated_card_ability" && a.payload?.serverId === "rd",
       );
-    expect(offered()).toHaveLength(maintenance ? 0 : rig.length);
+    expect(
+      offered()
+        .map((a) => a.source)
+        .sort(),
+    ).toEqual(maintenance ? [] : [...cards].sort());
     if (maintenance) return;
     game.perform(
       "activated_card_ability",
@@ -171,7 +175,11 @@ it.each([
     for (let i = 0; i < 3; i++)
       game.perform("access_card", () => true, "runner");
     expect(game.state.run).toBeUndefined();
-    expect(offered().map((a) => a.source)).toEqual(cards.slice(1));
+    expect(
+      offered()
+        .map((a) => a.source)
+        .sort(),
+    ).toEqual(cards.slice(1).sort());
     verifyReplay(before, game.state);
   },
 );

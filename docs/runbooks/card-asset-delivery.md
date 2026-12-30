@@ -4,7 +4,7 @@ Das versionierte [Bezugsmanifest](../../data/card-assets/delivery-selection.json
 ist die einzige explizite Verbindung des Software-/Textstands zu zwei
 unabhängigen Bildindizes. Es enthält je Bestand Repository, festen Release-Tag,
 Indexname, Bytezahl, SHA-256 und Bildbasis. Die heutigen öffentlich und
-unveränderlich veröffentlichten Spiel- und Produktionsindizes (jeweils v8)
+unveränderlich veröffentlichten Spiel- und Produktionsindizes (jeweils v9)
 sind im [Veröffentlichungsnachweis](card-asset-publication.md#veröffentlichter-und-anonym-geprüfter-bestand)
 belegt. Die Bildbasis ist nicht der HEAD des Software-Repositorys und nicht
 das Tagziel des Asset-Repositorys. Ein reiner Softwarecommit mit unveränderten
@@ -18,8 +18,10 @@ vorhandenen Collectors gegen den ausgewählten, versionierten Index: keine
 zusätzliche Kartenliste, keine freie URL, kein latest, kein Ersatz aus Git.
 Der Spielbezug braucht keine Produktionsbilder und keinen Produktionsindex.
 Basisillustrationen werden nur bei tatsächlichem Produktionsbedarf separat
-bezogen. Die ursprünglichen PNG-/WebP-Bytes samt Herkunft, Ausschnittquellen
-und MW-C69-Renderquellen bleiben maßgeblich.
+bezogen. Die ursprünglichen PNG-/WebP-Bytes samt Herkunft und den im Index
+gebundenen Ausschnittquellen bleiben maßgeblich. Seit v9 verwenden MW-C69
+und MW-C72 eigene Illustrationen. Die früheren Renderquellen von MW-C69
+bleiben für ältere Auswahlen erhalten.
 
 Beispiel PowerShell im eigenen Worktree; die drei Verzeichnisse müssen
 voneinander und von anderen Worktrees getrennt sein. Der gemeinsame

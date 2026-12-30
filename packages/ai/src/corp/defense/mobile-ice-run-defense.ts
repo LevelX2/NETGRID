@@ -4,6 +4,7 @@ import {
 } from "../../run-analysis/current-run-path-context";
 import type {
   AiDecisionInput,
+  CorpMobileIceMoveQuote,
   LegalAction,
   VisibleCard,
 } from "@netgrid/shared";
@@ -15,25 +16,6 @@ import {
 import { quoteCorpRemotePath } from "../../runtime/corp-remote-maturity-assessment";
 import { isRemoteServerTarget } from "../../runtime/server-target";
 import type { CorpRunDefenseAbilityAssessment } from "./defense-runtime-types";
-
-type Quote = {
-  schemaVersion: string;
-  stateVersion: number;
-  actionId: string;
-  sourceIceInstanceId: string;
-  sourceServerId: string;
-  targetServerId: string;
-  corpCreditsAfterMove: number;
-  continuation: {
-    requiresRez: boolean;
-    rezCredits: number;
-    mandatoryAgendaPoints: number;
-    corpCreditsAfterDefense: number;
-    corpAgendaPointsAfterDefense: number;
-  };
-  beforeIce: VisibleCard[];
-  afterIce: VisibleCard[];
-};
 
 export function assessMobileIceRunDefense(
   input: AiDecisionInput,
@@ -67,7 +49,7 @@ export function assessMobileIceRunDefense(
         "Supply a complete current action-bound Engine mobile-ICE movement quote.",
     });
   };
-  let q: Quote;
+  let q: CorpMobileIceMoveQuote;
   try {
     if (typeof raw !== "string") return fail();
     q = JSON.parse(raw);
@@ -112,7 +94,16 @@ export function assessMobileIceRunDefense(
     payment.requiresRez !== (source.rezzed !== true) ||
     !exactNonNegative(payment.rezCredits) ||
     !exactNonNegative(payment.mandatoryAgendaPoints) ||
+    !exactNonNegative(q.corpGeneralCreditsBeforeMove) ||
+    q.corpGeneralCreditsBeforeMove > input.playerView.own.credits ||
+    q.corpGeneralCreditsBeforeMove < cost ||
     !exactNonNegative(payment.corpCreditsAfterDefense) ||
+    !exactNonNegative(payment.corpGeneralCreditsAfterDefense) ||
+    payment.corpGeneralCreditsAfterDefense > payment.corpCreditsAfterDefense ||
+    payment.corpGeneralCreditsAfterDefense >
+      q.corpGeneralCreditsBeforeMove - cost ||
+    payment.corpGeneralCreditsAfterDefense <
+      q.corpGeneralCreditsBeforeMove - cost - payment.rezCredits ||
     !exactNonNegative(payment.corpAgendaPointsAfterDefense) ||
     (source.rezzed === true &&
       (payment.rezCredits !== 0 || payment.mandatoryAgendaPoints !== 0)) ||
@@ -180,7 +171,7 @@ export function assessMobileIceRunDefense(
     rig,
     budget(),
     target.root,
-    input.playerView.own.credits,
+    q.corpGeneralCreditsBeforeMove,
     currentRunPathContext(input),
   );
   const before = quoteCorpRemotePath({
@@ -193,7 +184,7 @@ export function assessMobileIceRunDefense(
     rig,
     budget(),
     target.root,
-    payment.corpCreditsAfterDefense,
+    payment.corpGeneralCreditsAfterDefense,
     currentRunPathContext(input),
   );
   // The path assessor stops at a proven unaffordable ETR. Its assessed prefix

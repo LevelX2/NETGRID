@@ -194,13 +194,19 @@ export function studioSelectedCrop(
   return { binding, image };
 }
 
-/** A normal renderer keeps the explicitly required upper card region from the
- * exact selected original, never from a current game-image path. */
+/** Preserve the old upper region only when rendering the bound crop itself.
+ * A new Studio original can replace that crop even on a draft based on it. */
 export function studioPreservedUpper(
   workspace: StudioAssetWorkspace,
   printingId: string,
   locale: string,
+  artworkPath: string,
 ) {
+  if (
+    artworkPath !==
+    `data/card-assets/french-card-shells/maintenance-window/art/${printingId}.png`
+  )
+    return null;
   const sources = workspace.productionBindingsFor(printingId, "render-source");
   if (!sources.length) {
     ensure(

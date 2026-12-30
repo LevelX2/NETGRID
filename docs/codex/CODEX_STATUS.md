@@ -100,10 +100,11 @@ Oldboy remains the default.
 compare funded agenda and fort alternatives. Both bots now retain protected
 installs when both public choices for _Workshop Under Track Four_ preserve
 the same protection.
-The [next check](../architecture/ai/projekt-meister.md#offene-entscheidungen-und-prüfkriterien)
-compares the predicted and actual cost of breaking the wall with and without
-_Tesseract Fort Construction_. The earlier series predate these changes and
-cannot establish a win-rate advantage for H.
+[Position checks](../architecture/ai/projekt-meister.md#strategisches-stellungswissen)
+match paid and free breaks to the credits left for later runs. H can price
+an inactive installation separately from its rez and compare conditional
+campaign returns against a free credit. The next check concerns competing
+agenda routes. Existing series cannot establish a win-rate advantage for H.
 
 ### Proper Engine
 
@@ -115,13 +116,39 @@ passed local acceptance in `760c797f4c`. Four copies now use the same
 installed-card reader. The [card index](../architecture/engine/proper-engine.md#karten-und-funktionen-aus-rge-u02)
 maps the affected callers. All five [RGE-13 HIGH groups](../architecture/engine/proper-engine.md#auswertung-rge-13)
 were reproduced and fixed in `e26425b459`. Both changes were integrated in `189b505a2c`.
-Of the [six P2 follow-ups](../architecture/engine/proper-engine.md#p2-aufträge-nach-dem-piloten),
-U03 (Siren redirect preview), U04 (payment lookup) and U06 (counters)
-passed local acceptance in `a929960c66` and `a5777ca4e9` on the worktree.
-U05 has no patch. U07 and U08 have partial returns awaiting local review.
-Local evaluation through RGE-13 covers 872 of 1,637
-original paths. RGE-14 through RGE-22 and the RGE-23 synthesis are
-delivered and await local evaluation.
+All [six P2 follow-ups](../architecture/engine/proper-engine.md#p2-aufträge-nach-dem-piloten)
+passed local acceptance. U03 (Siren redirect preview), U04 (payment lookup)
+and U06 (counters) were integrated in `e8c1746aaa`. U05 (card choices and bids),
+U07 (trace costs and agenda points) and U08 (encounter damage) were
+integrated in `4386aaf856`. All four [RGE-14 HIGH groups](../architecture/engine/proper-engine.md#auswertung-rge-14)
+were fixed in `dbb062e70c` and integrated in `d2ef581854`. Both sites of the
+[RGE-15 HIGH finding](../architecture/engine/proper-engine.md#auswertung-rge-15)
+were fixed in `54ce0fa792` and integrated in `eeeca861e7`. Both
+[RGE-16 HIGH findings](../architecture/engine/proper-engine.md#auswertung-rge-16)
+were fixed in `17b7f0a788` and integrated in `6f65f6102b`. All 36 confirmed
+HIGH groups are on local `main`. Both [RGE-17 forecasts](../architecture/engine/proper-engine.md#auswertung-rge-17)
+were corrected in `e6cdcb287d` and integrated in `47f00288af` after 61 focused cases.
+The [RGE-18 review](../architecture/engine/proper-engine.md#auswertung-rge-18)
+matched 89 original paths and found no new HIGH or MEDIUM issue. All 24 focused
+cases passed. The review was integrated in `04eae79b26`. The [RGE-19 review](../architecture/engine/proper-engine.md#auswertung-rge-19)
+matched 77 original paths. All 14 focused tests passed. Additional checks
+covered 420 live bindings, two independent game states and ten paired
+lookup cases. No new HIGH or MEDIUM finding was confirmed. The plan covers
+a redundant lookup, breaker strength and repeated virus rule searches.
+The review was integrated in `9185750bc1`. The [RGE-20 review](../architecture/engine/proper-engine.md#auswertung-rge-20)
+matched all 62 original paths and found no new HIGH or MEDIUM issue.
+Vitest listed 604 test files. Eleven focused cases passed. The two
+historical JSON files were checked by Git object ID only. The plan groups
+nine repeated test helpers into three shared operations and identifies
+repeated action searches. The review was integrated in `162fe16f5d`.
+The [RGE-23 synthesis](../architecture/engine/proper-engine.md#auswertung-rge-23)
+matches all 1,637 original paths across 22 assignments. At `b19d0b6857`,
+216 had changed and 26 were new. Local acceptance of RGE-21 through RGE-23
+covered 24 cross-card cases, 42 RIP cases and five checks of fort counters
+and Corp quotes. All 71 passed. No new HIGH or MEDIUM issue was confirmed.
+[Three P2 assignments](../architecture/engine/proper-engine.md#p2-aufträge-aus-rge-18-und-rge-20)
+were queued for Dot on `e0a91791bb`. Review U09 (fixture helpers), U10
+(action searches) and U11 (Runner install previews) separately on return.
 
 ### Better Tests
 
@@ -147,15 +174,35 @@ The 311 added JS/TS paths are reconciled with previous scopes and acceptances:
 24 already accepted, ten covered by existing assignments and 277 initially
 assigned to 170 small P3 packets. A final check against concurrent main removed
 BT-141 from execution because its two test files were retired in e7ccf17ab01.
-The 169 active new packets cover 275 remaining files: 147 ready and 22 blocked
-(13 awaiting separate Meister-D acceptance and scope reconciliation, eight
-awaiting a working isolated Cloud E2E executor, BT-122 awaiting a fresh source
-and acceptance reconciliation after concurrent CHR-11c.2 changes in cb14b6ba607).
-Seven files have only limited
-follow-up scopes. Every new link occurs exactly once in the existing queue.
+On 30 December, 34 of the 169 new packets covering 275 existing files were
+locally accepted and archived. Their 50 test files passed 421 scoped variants.
+Commit d852351f67 adopts 18 changed test files across 15 packets; 19 packets
+remain unchanged. Local corrections remove three absolute state-version checks
+and require 13 named decks instead of fixed global group counts. All 18 harmless
+counterprobes pass, all 18 deliberately broken observations fail, and the 234
+restored variants pass. The 18-root strict typecheck has no diagnostics.
+Existing declarations and parameters are preserved; production code is unchanged.
+The 30 December local review accepted 117 of the 121 assigned packets and
+BT-149 separately from existing evidence. The 118 acceptances cover 215
+distinct files and 2,316 passing variants. These include 2,273 local results,
+one existing Linux result for BT-024 and 42 existing random-play results.
+No random-play series was started for BT-149. Seed 206894 remains a separate
+engine issue. The 25 changed test files through 390601c4c3 were integrated in b19d0b6857. The other 93 scopes were accepted unchanged.
+The three remaining sections alongside BT-021 are now accepted.
+All 152 accepted BT packets are integrated in main.
+Together with 293 accepted older TQ packets, 445 test-quality orders are
+accepted and 55 remain open. The 13 old checked queue entries were reconciled
+with 94b12f6cbe and archived without repeating valid tests.
+BT-091 (draw horizon and two timeouts), BT-137 (native Linux evidence)
+and BT-143/144 (seven unmet decision-report scenarios) remain blocked.
+Local [Meister D acceptance](../architecture/ai/projekt-meister.md#was-sich-seit-der-modulprüfung-geändert-hat)
+and a fresh comparison of 78 declarations on b880cb4b59 released BT-003,
+BT-093 and BT-095 through BT-105. These 13 ready packets and the four
+blocked packets leave open scopes in 11 files.
 The project register binds all source hashes, old acceptances and task links;
 six newer paths and new cases in older files remain outside this fixed scope.
-This is assignment evidence, not new runtime validation or a CI speedup.
+The original inventory records assignment evidence; runtime acceptance is
+limited to the scoped packets above. No CI speedup has been measured.
 F42 retains the MW-R22 asset-publication
 prerequisite and two native French card-layout findings. Read the project
 page for current decisions and the separate local evidence requirements.

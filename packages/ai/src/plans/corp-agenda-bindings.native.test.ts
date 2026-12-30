@@ -125,7 +125,11 @@ it("distinguishes every legal score effect target from the agenda site and ordin
     stateVersion: state.stateVersion,
   });
   const servers = state.corp.servers.map((s) => s.id);
-  expect(actions).toHaveLength(servers.length + 1);
+  expect(
+    actions
+      .map((action) => action.payload?.selectedServerId ?? "ordinary")
+      .sort(),
+  ).toEqual([...servers, "ordinary"].sort());
   const seen = new Set<string>();
   for (const action of actions) {
     const candidate = candidates.find((c) => c.actionId === action.actionId)!;

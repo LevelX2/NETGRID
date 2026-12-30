@@ -1,3 +1,4 @@
+import { costForTraceAbility } from "../trace/trace-ability-cost";
 import { runnerInstalledCardIds } from "../../mechanics/runner-installed-cards";
 import { runnerBaseLinkAfterResourceRestrictions } from "../run/runner-trace-subroutine-restriction";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
@@ -233,7 +234,7 @@ function visibleTraceWindowOptions(
     for (const ability of implementation?.abilities ?? []) {
       if (ability.kind !== "activated") continue;
       if (ability.timing === "trace_post_bid_link_window") {
-        const cost = traceWindowAbilityCost(ability);
+        const cost = costForTraceAbility(ability);
         if (cost.tapSource && instance.tapped === true) continue;
         const effect = singlePublicTraceLinkEffect(ability);
         if (!effect) continue;
@@ -270,7 +271,7 @@ function visibleTraceWindowOptions(
         continue;
       }
       if (ability.timing === "trace_success_cancel_window") {
-        const cost = traceWindowAbilityCost(ability);
+        const cost = costForTraceAbility(ability);
         if (cost.tapSource && instance.tapped === true) continue;
         if (!(cost.tapSource || cost.trashSource)) continue;
         traceSuccessCancelOptions.push({
@@ -285,40 +286,6 @@ function visibleTraceWindowOptions(
     }
   }
   return { postBidLinkOptions, traceSuccessCancelOptions };
-}
-
-function traceWindowAbilityCost(ability: ActivatedCardAbilityImplementation): {
-  creditCost: number;
-  tapSource: boolean;
-  trashSource: boolean;
-} {
-  const creditCosts = ability.costs.filter((cost) => cost.kind === "credit");
-  const tapCosts = ability.costs.filter((cost) => cost.kind === "tap_source");
-  const trashCosts = ability.costs.filter(
-    (cost) => cost.kind === "trash_source",
-  );
-  if (
-    ability.costs.length !==
-      creditCosts.length + tapCosts.length + trashCosts.length ||
-    creditCosts.length > 1 ||
-    tapCosts.length + trashCosts.length > 1 ||
-    (creditCosts.length === 0 &&
-      tapCosts.length === 0 &&
-      trashCosts.length === 0) ||
-    !Number.isInteger(creditCosts[0]?.amount ?? 0) ||
-    (creditCosts[0]?.amount ?? 0) < 0 ||
-    (tapCosts[0] && tapCosts[0].amount !== 1) ||
-    (trashCosts[0] && trashCosts[0].amount !== 1)
-  ) {
-    throw new Error(
-      "Trace CardImplementation ability supports nonnegative credit and optional source costs.",
-    );
-  }
-  return {
-    creditCost: creditCosts[0]?.amount ?? 0,
-    tapSource: tapCosts.length === 1,
-    trashSource: trashCosts.length === 1,
-  };
 }
 
 function singlePublicTraceLinkEffect(

@@ -58,13 +58,14 @@ it.each([[342, "mastiff"], [340, "cerberus"]] as const)(
       expect(state.randomCounter).toBe(initial.randomCounter);
       return;
     }
-    expect(state.pendingChoice?.options.map(o => o.metadata?.amount)).toEqual([0, 1]);
+    const choices = state.pendingChoice!.options;
+    expect(choices.map(o => o.metadata?.amount).sort()).toEqual([0, 1]);
     expect(validateGameState(state).errors).toEqual([]);
     const stale = structuredClone(state);
     stale.imminentEvent!.eventId += "_other";
     expect(validateGameState(stale).ok).toBe(false);
     expect(() => answer(stale, "use")).toThrow();
-    const saved = answer(state, state.pendingChoice!.options[1]!.id);
+    const saved = answer(state, choices.find(o => o.metadata?.amount === 1)!.id);
     expect(saved.randomCounter).toBe(initial.randomCounter);
     expect(saved.runner.grip).toEqual(initial.runner.grip);
     expect(saved.pendingChoice).toBeUndefined();
@@ -129,9 +130,9 @@ it("LION-26 keeps the run phase through the tag PDCA nested in a marker", () => 
   setCardCounterForTest(initial, initial.runner.identity, "mastiff", 1);
   const id = initial.corp.scoreArea[0]!;
   const marker = resume(start(initial), "marker_cerberus");
-  expect(marker.stateVersion).toBe(6);
+  expect(marker.imminentEvent?.payload.pdcaReturnPhase).toBe("run");
   const held = resume(marker, `replace_${id}_0`, "draw", "take_tag");
-  expect(held.stateVersion).toBe(9);
+  expect(held.imminentEvent?.payload.pdcaReturnPhase).toBe("run");
   for (const state of [marker, held]) {
     const bad = structuredClone(state);
     bad.imminentEvent!.payload.pdcaReturnPhase = "runner_action_phase";

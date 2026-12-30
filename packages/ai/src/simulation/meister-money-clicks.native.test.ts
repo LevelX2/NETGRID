@@ -15,6 +15,18 @@ import {
   lastAdvanceFitsSecondTurn,
 } from "../corp/score/score-agenda-window-comparison";
 import { assessCorpAgendaProtectionWindow } from "../corp/defense/agenda-install-risk-projection";
+import {
+  assessBestFundedCorpScoreProtection,
+  projectCorpFundedIceInstallRoute,
+} from "../runtime/corp-funded-score-protection";
+import {
+  assessCorpScoreProtection,
+  type CorpAccessPathLedger,
+} from "../runtime/corp-score-protection-assessment";
+import {
+  boundAgendaAccess,
+  type AccessAttack,
+} from "../corp/defense/agenda-access-budget";
 import { knownCorpRdDefinitionCounts } from "../corp/defense/corp-central-defense-facts-adapter";
 import { residentPlanPortfolioSnapshot } from "../plans/resident-plan-portfolio-memory";
 import type { EconomyState } from "../corp/economy/economy-types";
@@ -65,6 +77,8 @@ import {
   positionFirstAssessment,
 } from "../plans/corp-position-search";
 import { validateCompetitionPriceReceipt } from "./corp-plan-comparison-explanation";
+import { compareLinearEndings } from "./corp-linear-comparison";
+import { planPriceSlots } from "./corp-plan-competition";
 import { play, verifyReplay } from "./corp-fort.test-support";
 function standardSnapshot(
   id: string,
@@ -193,13 +207,13 @@ function fixture(position: Position, campaign = 523, snapshot = corp) {
   return state;
 }
 
-function campaignOpening() {
+function campaignOpening(opposing = runner) {
   let state = createGameAfterSetup({
     matchId: "meister-campaign-opening",
     seed: "two-campaigns",
     rulesFormatId: "unlimited",
     corpDeck: buildEngineDeck(corp),
-    runnerDeck: buildEngineDeck(runner),
+    runnerDeck: buildEngineDeck(opposing),
   });
   state.traceRulesProfile = "modern_open";
   state = play(
@@ -269,6 +283,15 @@ it("compares the two campaigns across an opening P3 recommendation", () => {
   expect(rd.total).toBeGreaterThan(price(477, "hq").total);
   expect(price(502).total).toBe(rd.total);
   expect(price(523, "new_remote").total).toBe(rd.total);
+  expect(price(523, "new_remote").economicOpportunity).toMatchObject({
+    status: "unpriced",
+    netCreditAdvantage: 1,
+    inactiveCampaign: {
+      fundingGapAfterDefense: 4,
+      fundedClickAdvantage: false,
+    },
+    runnerEffort: { totalClicks: 3, paymentIfRetained: 0 },
+  });
   const bbs = price(521, "new_remote");
   expect(bbs.total).toBeLessThan(rd.total);
   expect(bbs.endings).toContainEqual(
@@ -301,7 +324,7 @@ it("compares the two campaigns across an opening P3 recommendation", () => {
   );
 });
 
-it("keeps measured alternatives when the last-click recommendation has an unpriced activation", () => {
+it("prices the same inactive root on the last click independently of the provider", () => {
   const opening = campaignOpening();
   releaseAiMatchRuntime(opening.matchId);
   try {
@@ -318,12 +341,97 @@ it("keeps measured alternatives when the last-click recommendation has an unpric
     const c = summary.probe.search!.strategicChoice!;
     const reference = c.bindings[c.reference]!.action;
     expect(summary.legal.find((a) => a.id === reference)?.definition).toBe(529);
-    expect(c.actionReviews!.find((r) => r.action === reference)?.reason).toBe(
-      "unpriced_activation",
-    );
+    const review = c.actionReviews!.find((r) => r.action === reference)!;
+    expect(review).toMatchObject({
+      reason: "priced",
+      effect: { credits: 8, clicks: 0, handCount: 3 },
+      slots: [c.reference],
+    });
     const result = validateCompetitionPriceReceipt(c);
-    expect(result.reason).toBe("conditional_reference");
-    expect(c.selected).toBe(c.reference);
+    const row = result.rows!.find((price) => price.index === c.reference)!;
+    expect(review).toMatchObject({ value: row.total });
+    expect(row.total).toBe(-3);
+    expect(summary.choice).toBe(reference);
+    const defense = c.options[c.reference]!;
+    expect(defense).toMatchObject({
+      provider: "defense",
+      rootActivation: "unpriced",
+      outlook: { steps: [{ type: "install_card", inactiveRoot: true }] },
+    });
+    const install = getLegalActions(second.state, "corp").find(
+      (a) => a.actionId === reference,
+    )!;
+    expect(c.bindings.filter((b) => b.action === reference)).toHaveLength(1);
+    // The scheduler covers an already represented action only once. Use
+    // the real general offer for this same card and site, but give both
+    // providers only the current native endpoint for this price check.
+    const earlier = first.summary.probe.search!.strategicChoice!;
+    const start = first.summary.legal.find(
+      (a) =>
+        a.source === install.source && a.target === install.payload?.serverId,
+    )!;
+    const general =
+      earlier.options[
+        earlier.bindings.findIndex((b) => b.action === start.id)
+      ]!;
+    expect(general.provider).toBe("action");
+    expect(general.immediate).toEqual(defense.immediate);
+    const direct = { ...general, outlook: defense.outlook! };
+    const pair = [defense, direct];
+    expect(planPriceSlots(pair, 0, true).slots).toEqual([0, 1]);
+    expect(planPriceSlots([defense], 0, false).hidden).toEqual([0]);
+    const measured = compareLinearEndings(7, pair, 0);
+    expect(measured.rows?.map((price) => price.total)).toEqual([
+      row.total,
+      row.total,
+    ]);
+    const built = play(second.state, install);
+    expect(built.cardInstances[install.source]!.rezzed).toBe(false);
+    expect(review).toMatchObject({
+      effect: { credits: built.corp.credits, handCount: built.corp.hq.length },
+    });
+    const rez = getLegalActions(built, "corp").find(
+      (a) => a.type === "rez_card" && a.source === install.source,
+    )!;
+    const active = play(built, rez);
+    expect(active.cardInstances[install.source]!.rezzed).toBe(true);
+    expect(active.corp.credits).toBe(built.corp.credits - 1);
+    verifyReplay(second.state, active);
+    // The alternative campaign can be built, but cannot spend the same
+    // credits as Rock. Force the actual defense against a run on R&D.
+    const campaign = getLegalActions(second.state, "corp").find(
+      (a) =>
+        a.type === "install_card" &&
+        a.payload?.serverId === "new_remote" &&
+        second.state.cardInstances[a.source]?.definitionId === 523,
+    )!;
+    const staged = play(second.state, campaign);
+    const window = play(
+      staged,
+      getLegalActions(staged, "corp").find((a) => a.type === "end_turn")!,
+    );
+    const attack = play(
+      window,
+      getLegalActions(window, "runner").find(
+        (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+      )!,
+    );
+    const defended = play(
+      attack,
+      getLegalActions(attack, "corp").find(
+        (a) =>
+          a.type === "rez_ice" &&
+          attack.cardInstances[a.source]?.definitionId === 477,
+      )!,
+    );
+    expect(defended.corp.credits).toBe(2);
+    expect(defended.cardInstances[campaign.source]?.rezzed).toBe(false);
+    expect(
+      getLegalActions(defended, "corp").some(
+        (a) => a.type === "rez_card" && a.source === campaign.source,
+      ),
+    ).toBe(false);
+    verifyReplay(opening, defended);
     for (const move of summary.legal.filter(
       (a) => a.type === "gain_credit" || [521, 523].includes(a.definition!),
     )) {
@@ -717,6 +825,109 @@ it.each(positions)(
   },
 );
 
+it.each([
+  { cash: 2, effort: null, route: "not_visible_payable" },
+  { cash: 4, effort: 4, route: "full_turn_paid_trash" },
+  { cash: 5, effort: 3, route: "readily_paid_trash" },
+  { cash: 12, effort: 1, route: "readily_paid_trash" },
+])(
+  "compares inactive campaign removal with a free credit at $cash Runner credits",
+  ({ cash, effort, route }) => {
+    const state = campaignOpening();
+    RealEngineFixtureBuilder.forState(state)
+      .withCorpHqSize(0)
+      .withCorpCardInHq(523);
+    state.corp.clicks = 1;
+    state.corp.credits = 12;
+    state.runner.credits = cash;
+    const { summary, state: next } = diagnose(state, "Maestro");
+    const trace = summary.probe.search!.strategicChoice!;
+    const install = summary.legal.find((a) => a.definition === 523)!;
+    const credit = summary.legal.find((a) => a.type === "gain_credit")!;
+    const index = trace.bindings.findIndex((b) => b.action === install.id);
+    const row = trace.competition!.rows!.find((r) => r.index === index)!;
+    expect(row.economicOpportunity).toMatchObject({
+      kind: "deferred_campaign",
+      status: cash === 12 ? "unpriced" : "conditional",
+      netCreditAdvantage: 1,
+      lossIfTrashed: -7,
+      inactiveCampaign: {
+        lossBeforeRez: -1,
+        payouts: 4,
+        netBeforePayback: -1,
+        fundingGapAfterDefense: 0,
+        fundedClickAdvantage: cash === 4 || cash === 5,
+      },
+      runnerEffort: {
+        route,
+        totalClicks: effort,
+        paymentIfTrashed: 7,
+        paymentIfRetained: 0,
+      },
+    });
+    validateCompetitionPriceReceipt(trace);
+    expect(summary.choice).toBe(cash === 12 ? credit.id : install.id);
+    if (cash === 5) {
+      expect(trace.bindings[trace.reference]!.action).toBe(credit.id);
+      expect(trace.competition).toMatchObject({
+        reason: "change",
+        economicTie: {
+          selected: index,
+          reason: "conditional_net_credit_advantage_on_equal_board",
+        },
+      });
+    }
+    expect(next.corp.credits).toBe(cash === 12 ? 13 : 12);
+    verifyReplay(state, next);
+    if (cash === 5) {
+      expect(diagnose(state, "Oldboy").summary.choice).toBe(credit.id);
+      expect(
+        diagnose(state, "Maestro", corp, true, false, true).summary.choice,
+      ).toBe(install.id);
+    }
+  },
+);
+
+it("checks actual campaign payouts after a separately forced rez against keeping the credit", () => {
+  const opening = campaignOpening();
+  RealEngineFixtureBuilder.forState(opening)
+    .withCorpHqSize(0)
+    .withCorpCardInHq(523);
+  opening.corp.clicks = 1;
+  opening.corp.credits = 12;
+  opening.runner.credits = 5;
+  const { state: built, summary } = diagnose(opening, "Maestro");
+  const source = summary.legal.find((a) => a.id === summary.choice)!.source;
+  expect(built.cardInstances[source]!).toMatchObject({
+    definitionId: 523,
+    rezzed: false,
+  });
+  const credit = play(
+    opening,
+    getLegalActions(opening, "corp").find((a) => a.type === "gain_credit")!,
+  );
+  const active = play(
+    built,
+    getLegalActions(built, "corp").find(
+      (a) => a.type === "rez_card" && a.source === source,
+    )!,
+  );
+  expect(active.corp.credits - credit.corp.credits).toBe(-7);
+  let current = active;
+  for (let turn = 1; turn <= 4; turn++) {
+    current = passRunnerAndDraw(
+      play(
+        current,
+        getLegalActions(current, "corp").find((a) => a.type === "end_turn")!,
+      ),
+    );
+    expect(current.corp.credits - credit.corp.credits).toBe(2 * turn - 7);
+    expect(current.cardInstances[source]!.counters?.bit).toBe(12 - 2 * turn);
+    expect(current.runner.credits).toBe(opening.runner.credits);
+  }
+  verifyReplay(opening, current);
+});
+
 it("places the deferred campaign face down when visible deterrence supports the conditional investment", () => {
   const state = fixture(positions[0]);
   state.runner.credits = 0;
@@ -849,6 +1060,7 @@ it.each([
   { trash: true, runnerCash: 7, rezFirst: true },
   { trash: true, runnerCash: 4, rezFirst: true },
   { trash: true, runnerCash: 4, rezFirst: false },
+  { trash: true, runnerCash: 5, rezFirst: false },
   { trash: false, runnerCash: 4, rezFirst: false },
 ])(
   "proves access with retained or paid-trash campaign (trash=$trash, Runner $runnerCash, early rez=$rezFirst)",
@@ -2627,7 +2839,14 @@ it.each([
         ?.filter((r) => !c.bindings[r.index]!.directAction)
         .map((r) => r.index)
         .sort(),
-    ).toEqual([credit, operation, install].sort());
+    ).toEqual([credit, operation, install, upgrade].sort());
+    expect(c.options[upgrade]!.outlook!.steps[0]).toMatchObject({
+      type: "install_card",
+      inactiveRoot: true,
+    });
+    expect(rows!.find((r) => r.index === upgrade)).toMatchObject({
+      optionalPlacement: true,
+    });
     expect(coverage[byType("draw_card")]).toMatchObject({
       visits: 0,
       firstMeasured: false,
@@ -2839,9 +3058,15 @@ it.each([582, 502])(
     expect(c.options[single.index]!.outlook!.after.cash).toBe(19);
     expect(candidates.every((r) => r.total < single.total)).toBe(true);
     if (support === 582) {
-      expect(
-        rows!.filter((r) => !c.bindings[r.index]!.directAction),
-      ).toHaveLength(4);
+      const owned = rows!.filter((r) => !c.bindings[r.index]!.directAction);
+      expect(owned).toHaveLength(5);
+      const placement = owned.find(
+        (r) => c.options[r.index]!.rootActivation === "unpriced",
+      )!;
+      expect(placement.optionalPlacement).toBe(true);
+      expect(c.options[placement.index]!.outlook!.steps[0]?.inactiveRoot).toBe(
+        true,
+      );
       return;
     }
     // With two approved receipts the other head must still reach both
@@ -3408,7 +3633,7 @@ it.each([
         rootActivation: "unpriced",
       });
       expect(c.competition).toMatchObject({
-        hidden: expect.arrayContaining([asset]),
+        hidden: expect.not.arrayContaining([asset]),
         estimates: expect.arrayContaining([
           expect.objectContaining({
             index: asset,
@@ -3424,9 +3649,16 @@ it.each([
       expect(built.corp.credits).toBe(first.state.corp.credits);
       verifyReplay(opening, built);
       const prices = receipt.rows!;
+      const placement = prices.find((r) => r.index === asset)!;
+      expect(placement).toMatchObject({ optionalPlacement: true });
+      expect(c.options[asset]!.outlook!.steps[0]).toMatchObject({
+        inactiveRoot: true,
+        cashAfter: built.corp.credits,
+        clicksAfter: built.corp.clicks,
+      });
       expect(
         prices.filter((r) => !c.bindings[r.index]!.directAction),
-      ).toHaveLength(3);
+      ).toHaveLength(4);
       const agendas = prices.filter(
         (r) =>
           c.options[r.index]!.role === "score" &&
@@ -5818,6 +6050,147 @@ it("D does not displace HQ protection by transferring only one of two held agend
   verifyReplay(initial, choice.state);
 });
 
+it.each([
+  { breaker: 233, cash: 1, effect: "satisfied", rez: 1 },
+  { breaker: 233, cash: 2, effect: "progress", rez: 1 },
+  { breaker: 141, cash: 1, effect: "no_progress", rez: 0 },
+])(
+  "binds the Tesseract fee to the funded ICE install and rez choice %j",
+  ({ breaker, cash, effect, rez }) => {
+    const opening = campaignOpening(
+      breaker === 233
+        ? standardSnapshot("standard_runner_rd_express", 233)
+        : runner,
+    );
+    RealEngineFixtureBuilder.forState(opening)
+      .withCorpHqSize(0)
+      .withCorpCardInHq(424)
+      .withCorpCardInHq(449)
+      .withCorpCardInHq(582)
+      .withRunnerProgramInstalled(breaker)
+      .withRunnerCredits(cash);
+    const install = getLegalActions(opening, "corp").find(
+      (a) =>
+        a.type === "install_card" &&
+        a.payload?.placement === "root" &&
+        a.payload?.serverId === "hq" &&
+        opening.cardInstances[a.source]?.definitionId === 582,
+    )!;
+    const built = play(opening, install);
+    const active = play(
+      built,
+      getLegalActions(built, "corp").find(
+        (a) => a.type === "rez_card" && a.source === install.source,
+      )!,
+    );
+    const input = buildAiDecisionInput(active, "corp", {
+      difficulty: "hard",
+      ownDeckSnapshot: corp,
+    });
+    const { own, opponent, servers, stateVersion } = input.playerView;
+    const hq = servers.find((site) => site.id === "hq")!;
+    const action = input.legalActions.find(
+      (a) =>
+        a.type === "install_card" &&
+        a.payload?.placement === "ice" &&
+        a.payload?.serverId === "hq",
+    )!;
+    const scoreReserve = { creditBreakdown: [], hardClickReserve: 0 };
+    const threshold = { numerator: 0, denominator: 1 };
+    const baseline = assessBestFundedCorpScoreProtection({
+      serverIce: hq.ice,
+      serverRoot: hq.root,
+      runnerRig: opponent.rig!,
+      runnerCredits: cash,
+      targetServerId: "hq",
+      observedAtStateVersion: stateVersion,
+      availableCorpCredits: own.credits,
+      availableCorpClicks: own.clicks,
+      availableCorpAgendaPoints: own.agendaPoints,
+      scoreReserve,
+      maximumRunnerAccessSuccessProbability: threshold,
+    });
+    const route = projectCorpFundedIceInstallRoute({
+      action,
+      currentStateVersion: stateVersion,
+      currentCorpCredits: own.credits,
+      currentCorpClicks: own.clicks,
+      currentCorpAgendaPoints: own.agendaPoints,
+      visibleCorpHand: own.gripOrHq,
+      currentServer: hq,
+      runnerRig: opponent.rig!,
+      runnerCredits: cash,
+      projectedInstallCredits: 0,
+      projectedInstallClicks: 1,
+      need: {
+        needId: "test-hq",
+        parentProjectId: "test",
+        targetServerId: "hq",
+        observedAtStateVersion: stateVersion,
+        baseline,
+        scoreReserve,
+        objective: {
+          kind: "funded_remote_access_risk",
+          maximumRunnerAccessSuccessProbability: threshold,
+          policySource: "test",
+        },
+      },
+    });
+    expect(route).toMatchObject({
+      knowledge: "known",
+      effect,
+      after: {
+        totalSelectedRezCost: rez,
+        protection: { protectsScore: effect === "satisfied" },
+      },
+    });
+    const placed = play(
+      active,
+      getLegalActions(active, "corp").find(
+        (candidate) => candidate.actionId === action.actionId,
+      )!,
+    );
+    expect(placed.corp.credits).toBe(own.credits);
+    expect(placed.corp.servers.find((site) => site.id === "hq")!.ice).toContain(
+      action.source,
+    );
+    verifyReplay(opening, placed);
+    const window = play(
+      placed,
+      getLegalActions(placed, "corp").find((a) => a.type === "end_turn")!,
+    );
+    const run = play(
+      window,
+      getLegalActions(window, "runner").find(
+        (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+      )!,
+    );
+    for (const bot of ["Oldboy", "Maestro"] as const) {
+      releaseAiMatchRuntime(run.matchId);
+      const view = buildAiDecisionInput(run, "corp", {
+        difficulty: "hard",
+        ownDeckSnapshot: corp,
+        profileId:
+          bot === "Oldboy" ? "corp-ai-v0.9-hard" : "corp-maestro-v0.1-hard",
+      });
+      expect(assertAiInputIsSideSafe(view)).toBe(true);
+      const decision = chooseAiAction(
+        view,
+        simulationEngineRuntimeOptions(run, "corp"),
+      );
+      releaseAiMatchRuntime(run.matchId);
+      expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+      const chosen = getLegalActions(run, "corp").find(
+        (a) => a.actionId === decision.actionId,
+      )!;
+      const next = play(run, chosen);
+      expect(chosen.type).toBe(rez ? "rez_ice" : "decline_rez");
+      expect(next.corp.credits).toBe(run.corp.credits - rez);
+      verifyReplay(opening, next);
+    }
+  },
+);
+
 it.each([233, 141])(
   "D checks native Tesseract activation and real paid/free breaker tax (%i)",
   (breaker) => {
@@ -5900,13 +6273,21 @@ it.each([233, 141])(
     const beforeCost =
       initial.protection.runnerCreditsRemainingOnBestAccessPath;
     const afterCost = after.protection.runnerCreditsRemainingOnBestAccessPath;
-    // The static protection assessor does not distinguish this dynamic
-    // extra subroutine in the paid-breaker path. Actual native play does.
+    // Mirror the same three basic preparation actions as the forecast.
     const actualRun = (s: GameState) => {
       let next = play(
         s,
         getLegalActions(s, "corp").find((a) => a.type === "end_turn")!,
       );
+      for (let click = 0; click < 3; click++)
+        next = play(
+          next,
+          getLegalActions(next, "runner").find(
+            (a) => a.type === "gain_credit",
+          )!,
+        );
+      expect(next.runner.clicks).toBe(1);
+      expect(next.runner.credits).toBe(8);
       const startCredits = next.runner.credits;
       const corpStart = next.corp.credits;
       next = play(
@@ -5964,6 +6345,72 @@ it.each([233, 141])(
     );
     expect(without.corpCost).toBe(1);
     expect(withUpgrade.corpCost + 2).toBe(3);
+    expect(beforeCost).toBe(8 - without.runnerCost);
+    expect(afterCost).toBe(8 - withUpgrade.runnerCost);
+
+    // Independent two-run window. No saving clicks, same native wall quote.
+    const wall = input.playerView.servers.find((site) => site.id === "hq")!
+      .ice[0]!;
+    const assessRun = (cash: number, ledger?: CorpAccessPathLedger) =>
+      assessCorpScoreProtection(
+        {
+          serverIce: [
+            { ...wall, rezzed: true, effectiveRunQuote: nativeQuote },
+          ],
+          runnerRig: input.playerView.opponent.rig!,
+          runnerCredits: cash,
+          runnerActionsAfterRunStart: 1,
+          maximumRunnerAccessSuccessProbability: {
+            numerator: 0,
+            denominator: 1,
+          },
+        },
+        ledger,
+      );
+    expect(assessRun(1)).toMatchObject({
+      knowledge: "known",
+      runnerAccessSuccessProbability: {
+        numerator: breaker === 233 ? 0 : 1,
+        denominator: 1,
+      },
+    });
+    const ledger: CorpAccessPathLedger = new WeakMap();
+    const route = assessRun(2, ledger);
+    if (route.knowledge !== "known") throw Error(route.unknownReason);
+    expect(route.runnerAccessSuccessProbability.numerator).toBe(1);
+    expect(route.runnerCreditsRemainingOnBestAccessPath).toBe(
+      2 - withUpgrade.runnerCost,
+    );
+    const paths = ledger.get(route);
+    if (!paths || typeof paths === "string")
+      throw Error("Missing priced access paths");
+    const attack = (access: string, cost: number): AccessAttack => ({
+      route: {
+        entry: access,
+        access,
+        clicks: 1,
+        count: 1,
+        exposure: { expectedPoints: 1, maximumPoints: 1 },
+      },
+      cost,
+      pointExposure: 1,
+      consumed: [],
+    });
+    const attacks = paths.map((path) => {
+      if (!path.pay) throw Error("Expected a repricable payment");
+      return { ...attack("hq", 0), pay: path.pay, consumed: path.consumed };
+    });
+    // The second known route needs one credit, in either visit order.
+    const points = (cash: number, clicks: number) =>
+      boundAgendaAccess(
+        [...attacks, attack("rd", 1)],
+        clicks,
+        cash,
+        input.playerView.opponent.rig!,
+      );
+    expect(points(2, 2)).toMatchObject({ maximum: breaker === 233 ? 1 : 2 });
+    expect(points(3, 2)).toMatchObject({ maximum: 2 });
+    expect(points(3, 1)).toMatchObject({ maximum: 1 });
     if (process.env.MEISTER_AUDIT)
       appendFileSync(
         process.env.MEISTER_AUDIT,

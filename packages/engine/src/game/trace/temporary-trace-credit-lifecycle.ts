@@ -1,5 +1,12 @@
 import type { GameState } from "@netgrid/shared";
 
+/** Finalize the grant while the source and remaining balance are still bound. */
+export function closeTraceWindow(state: GameState) {
+  const receipt = returnUnusedCorpTraceWindowCredits(state);
+  delete state.trace;
+  return receipt;
+}
+
 export function returnUnusedCorpTraceWindowCredits(
   state: GameState,
 ): Record<string, string | number | boolean> {

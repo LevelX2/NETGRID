@@ -534,6 +534,13 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl.
    die erwartete Punktexposition senken, ohne den anderen Wert zu erhöhen.
    Die Risikoprüfung gegenüber der bisherigen Wahl bleibt bestehen.
    Unbekannte Folgen bleiben separat sichtbar.
+   Bei einer verdeckten Einrichtung oder einem Ausbau kann der
+   [erste native Schritt](../../../packages/ai/src/plans/corp-position-search.ts)
+   die inaktive Karte am Ziel belegen. H vergleicht dann die messbaren
+   Folgen des Einbaus auch bei offener späterer Aktivierung. Derselbe
+   Befehl erhält unabhängig vom Anbieter nur einen Platz. Ein Austausch
+   mit unbekanntem Verlust bleibt ohne Preis. Eine spätere Ermäßigung
+   oder Schutzwirkung braucht einen eigenen Nachweis.
 4. Beim [Einbau am letzten Klick](#einbau-am-letzten-klick) tragen Einbau,
    Geld und ICE für dieselbe Agenda dieselbe Entwicklungsreserve. Für
    mehrere Projekte prüft H Kosten, Frist und Schutz je Karte und Ort.
@@ -3485,6 +3492,17 @@ Agenda- oder Assetaktion. Sein Step fordert den gebundenen Provider an.
 
 ## 4. `corp.defend_servers`
 
+Bei `end_the_run_unless_runner_pays` prüft die
+[gemeinsame Schutzrechnung](../../../packages/ai/src/runtime/corp-score-protection-assessment.ts)
+für die konkrete Begegnung sowohl das Brechen als auch die Zahlung.
+Gemeinsam gebrochene Routinen gehen in dieselbe Brecherrechnung ein.
+Nur ungebrochene Gebühren belasten danach das verfügbare Runbudget.
+Die Auswahl bevorzugt die Zugriffschance. Für weitere Runs bleiben
+der konkrete Zahlungsweg und verbrauchte Quellen aneinander gebunden,
+auch nach vorbereitenden Geldklicks. Über sechs unabhängig brechbare
+Gebühren an einem ICE würden mehr als 64 Kombinationen erfordern.
+Die Schutzwirkung bleibt in diesem Fall ausdrücklich unbekannt.
+
 Bei [schlechter Publicity durch den Runner](../card-rules/runner-bad-publicity.md)
 bindet [Defense](../../../packages/ai/src/corp/defense/runner-bad-publicity-response.ts)
 auch einen allein angebotenen Verzicht an die aktuelle Wahl. Dieser
@@ -5838,6 +5856,15 @@ veraltete Bindungen scheitern strukturiert. Reale Enginekontrollen belegen
 zwei verhinderte unmittelbare terminale Zugriffslinien, keinen garantierten
 alternativen Gesamtsieger und keine vollständige Folgerunprojektion.
 
+Für Stärkepuls und mobile ICE verwendet die Verteidigung aus der privaten
+[Enginevorschau](../engine/README.md#sichtbare-zweckgebundene-corp-credits)
+`corpGeneralCreditsAfterDefense` für die weitere Bewertung des ICE-Pfads.
+Vor der Bewegung gilt `corpGeneralCreditsBeforeMove`. Unmittelbar vor dem
+Puls sind dessen Kosten noch verfügbar. Der gesamte Restbetrag
+`corpCreditsAfterDefense` umfasst auch zweckgebundene Credits und dient
+dem Zahlungsabgleich. Eine offene Zahlungswahl belegt keine finanzierte
+Verteidigung.
+
 `decline_rez` wird nur dann als unproduktiv zurückgewiesen, wenn derselbe
 Defense-Modus eine exakte, aktuell produktive Rez-Action als Route
 materialisiert. Gibt es keine solche Rez-Route, ist Decline die regelkonforme
@@ -6517,6 +6544,21 @@ Replay mit veralteten StateHashes nachzuladen.
 ## 6. `corp.economy`
 
 Die Implementierung liegt unter `packages/ai/src/corp/economy/`.
+
+Für eine [verdeckt eingebaute Kampagne](../../../packages/ai/src/corp/economy/deferred-start-campaign.ts)
+unterscheidet H den Verlust vor dem Rez, den Verlust nach dem Rez vor
+der ersten Auszahlung und den ersten bedingt positiven Rückfluss.
+Der ausgewählte Zugendpfad liefert das freie Geld nach Abwehr. Der
+Runner bezahlt den Trashpreis nur bei tatsächlicher Entsorgung.
+
+Bei wirtschaftlichem Gleichstand ohne schlechteres Risiko darf H auch
+einen in weniger als einem Runner-Zug bezahlbaren Trash als aufwendig
+einordnen. Der Einbau muss ohne Creditausgabe möglich sein. Der sichtbare
+Weg für Zugriff und Trash muss mehr Klicks und Credits als der Einbau
+verlangen. Der Rez muss sowohl nach den aktuellen Reserven als auch am
+gemessenen Ende finanzierbar sein. Diese zusätzliche Heuristik gilt nur
+für den vollständig gemessenen inaktiven Einbau ohne Rez im Ausblick.
+Sie ändert weder die allgemeinen Gewichte noch die spätere Rez-Freigabe.
 
 Die [Geldaufträge](../../../packages/ai/src/plans/corp-funding-orders.ts)
 führen beim gemeinsamen Vergleich den garantierten Nettoertrag und

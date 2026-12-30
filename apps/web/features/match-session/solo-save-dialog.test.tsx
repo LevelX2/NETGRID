@@ -1,5 +1,6 @@
 import type { ApiAccountMatchCapacity } from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
+import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
 import { beforeEach, expect, it, vi } from "vitest";
@@ -66,7 +67,30 @@ function dialog(locale: "de" | "en" | "fr" = "de") {
   };
 }
 
-const disabled = /<button[^>]*class="button primary[^"]*"[^>]*disabled/;
+function confirmDisabled(html: string | null, label: string) {
+  type Node = DefaultTreeAdapterTypes.ChildNode;
+  const text = (node: Node): string =>
+    "value" in node
+      ? node.value
+      : "childNodes" in node
+        ? node.childNodes.map(text).join("")
+        : "";
+  const buttons: DefaultTreeAdapterTypes.Element[] = [];
+  function visit(node: Node) {
+    if (
+      "tagName" in node &&
+      node.tagName === "button" &&
+      text(node).trim() === label
+    ) {
+      buttons.push(node);
+    }
+    if ("childNodes" in node) node.childNodes.forEach(visit);
+  }
+  if (html === null) throw new Error("Missing save dialog");
+  parseFragment(html).childNodes.forEach(visit);
+  expect(buttons).toHaveLength(1);
+  return buttons[0]!.attrs.some(({ name }) => name === "disabled");
+}
 
 it.each([
   ["de", "eine Partie gegen den Computer"],
@@ -77,10 +101,20 @@ it.each([
   async (locale, text) => {
     const ui = dialog(locale);
     const check = ui.open({ ...free, storedAi: { used: 1, limit: 1 } });
-    expect(ui.render()).toMatch(disabled);
+    expect(
+      confirmDisabled(
+        ui.render(),
+        { de, en, fr }[locale].MatchInterruption.saveConscious,
+      ),
+    ).toBe(true);
     await check;
     const html = ui.render();
-    expect(html).toMatch(disabled);
+    expect(
+      confirmDisabled(
+        html,
+        { de, en, fr }[locale].MatchInterruption.saveConscious,
+      ),
+    ).toBe(true);
     expect(html).toContain(text);
     expect(html).toContain("1/1");
     expect(html).not.toContain(
@@ -95,11 +129,15 @@ it("checks the configured limit on each opening and prioritizes the solo limit",
   const ui = dialog();
   await ui.open({ ...sharedFull, storedAi: { used: 3, limit: 2 } });
   expect(ui.render()).toContain("3 Partien gegen den Computer");
-  expect(ui.render()).toMatch(disabled);
+  expect(confirmDisabled(ui.render(), de.MatchInterruption.saveConscious)).toBe(
+    true,
+  );
   expect(listSealed).not.toHaveBeenCalled();
   await ui.open({ ...free, storedAi: { used: 1, limit: 2 } });
   expect(ui.render()).toContain(de.MatchInterruption.saveConsciousConfirm);
-  expect(ui.render()).not.toMatch(disabled);
+  expect(confirmDisabled(ui.render(), de.MatchInterruption.saveConscious)).toBe(
+    false,
+  );
 });
 
 it("requires a free shared slot only for a match without its own reservation", async () => {
@@ -117,10 +155,14 @@ it("requires a free shared slot only for a match without its own reservation", a
   expect(ui.render()).toContain(
     "Alle gemeinsamen Speicherplätze sind belegt (5/5)",
   );
-  expect(ui.render()).toMatch(disabled);
+  expect(confirmDisabled(ui.render(), de.MatchInterruption.saveConscious)).toBe(
+    true,
+  );
   await ui.open(sharedFull);
   expect(ui.render()).toContain(de.MatchInterruption.saveConsciousConfirm);
-  expect(ui.render()).not.toMatch(disabled);
+  expect(confirmDisabled(ui.render(), de.MatchInterruption.saveConscious)).toBe(
+    false,
+  );
 });
 
 it("keeps saving disabled when capacity or the reservation cannot be checked", async () => {
@@ -129,7 +171,9 @@ it("keeps saving disabled when capacity or the reservation cannot be checked", a
   for (const capacity of [undefined, sharedFull]) {
     await ui.open(capacity);
     expect(ui.render()).toContain(de.MatchInterruption.saveCheckFailed);
-    expect(ui.render()).toMatch(disabled);
+    expect(
+      confirmDisabled(ui.render(), de.MatchInterruption.saveConscious),
+    ).toBe(true);
   }
 });
 
@@ -142,5 +186,7 @@ it("does not reopen a cancelled dialog or overwrite a newer check", async () => 
   vi.mocked(listSealed).mockResolvedValueOnce({ sessions: [] });
   await Promise.all([ui.open(sharedFull), ui.open(free)]);
   expect(ui.render()).toContain(de.MatchInterruption.saveConsciousConfirm);
-  expect(ui.render()).not.toMatch(disabled);
+  expect(confirmDisabled(ui.render(), de.MatchInterruption.saveConscious)).toBe(
+    false,
+  );
 });

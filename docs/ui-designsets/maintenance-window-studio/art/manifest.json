@@ -2629,6 +2629,134 @@
       "brief": "Vom blauen Knoten führen genau drei Wege zu Büros, Labor und Archiv. Auf jedem Weg liegen zwei Credits. Die Ente hat sich für keinen entschieden.",
       "source": "card-spec",
       "printingId": "maintenance_window_mw-r83"
+    },
+    {
+      "id": "mw-c69-ee9643fe5120",
+      "cardId": "card:mw-c69",
+      "title": {
+        "de": "Reservehalle Delta",
+        "en": "Delta Reserve Hall"
+      },
+      "artifactHash": "ee9643fe512092ccb555e45c3d13374edf21fa9c476d84cefef55167d9534a42",
+      "status": "draft",
+      "file": "mw-c69-ee9643fe5120.png",
+      "sha256": "ee9643fe512092ccb555e45c3d13374edf21fa9c476d84cefef55167d9534a42",
+      "promptFile": "mw-c69-ee9643fe5120.prompt.txt",
+      "brief": "Zwei Wachprogramme hängen an der Garderobe. Eines ist schon wach, als der Kran es vom Haken nimmt.",
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-c69"
+    },
+    {
+      "id": "mw-c72-55de08f942ae",
+      "cardId": "card:mw-c72",
+      "title": {
+        "de": "Vorschaltrelais",
+        "en": "Prestage Relay"
+      },
+      "artifactHash": "55de08f942ae4df295770fde0c2a43987043d911c3033165871c48d3ab50e953",
+      "status": "draft",
+      "file": "mw-c72-55de08f942ae.png",
+      "sha256": "55de08f942ae4df295770fde0c2a43987043d911c3033165871c48d3ab50e953",
+      "promptFile": "mw-c72-55de08f942ae.prompt.txt",
+      "brief": "Der Schalter weckt den nächsten Wächter mit einem Stromstoß unters Kinn.",
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-c72"
+    },
+    {
+      "id": "mw-c62-6c007d8ca6b7",
+      "cardId": "card:mw-c62",
+      "title": {
+        "de": "Servicebucht",
+        "en": "Service Bay"
+      },
+      "artifactHash": "6c007d8ca6b7422296966f10f5e81b33b2f032c3ef7f49f2ee0524f66c3c0202",
+      "status": "draft",
+      "file": "mw-c62-6c007d8ca6b7.png",
+      "sha256": "6c007d8ca6b7422296966f10f5e81b33b2f032c3ef7f49f2ee0524f66c3c0202",
+      "promptFile": "mw-c62-6c007d8ca6b7.prompt.txt",
+      "brief": "Der Runner jubelt über die Ziellinie. Genau dahinter klappt das frisch installierte Ersatz-ICE aus dem Boden.",
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-c62"
+    },
+    {
+      "id": "mw-r72-2d2bb870689e",
+      "cardId": "card:mw-r72",
+      "title": {
+        "de": "Nuri Fenn, Teileprüfer",
+        "en": "Nuri Fenn, Parts Inspector"
+      },
+      "artifactHash": "2d2bb870689ebe600591bc03cb5fe65be60ed868a5bad80e44149cb42b21a28c",
+      "status": "draft",
+      "file": "mw-r72-2d2bb870689e.png",
+      "sha256": "2d2bb870689ebe600591bc03cb5fe65be60ed868a5bad80e44149cb42b21a28c",
+      "promptFile": "mw-r72-2d2bb870689e.prompt.txt",
+      "brief": "Nuris Prüflupe ist größer als sein Kopf. Was bei ihm durchfällt, bringt immer noch eine Münze.",
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-r72"
+    },
+    {
+      "id": "mw-r14-463ac7462a4e",
+      "cardId": "card:mw-r14",
+      "title": {
+        "de": "Vesper H-4",
+        "en": "Vesper H-4"
+      },
+      "artifactHash": "463ac7462a4ea4205c162799486695af80baffa21dc541ee602e606887470cc9",
+      "status": "draft",
+      "file": "mw-r14-463ac7462a4e.png",
+      "sha256": "463ac7462a4ea4205c162799486695af80baffa21dc541ee602e606887470cc9",
+      "promptFile": "mw-r14-463ac7462a4e.prompt.txt",
+      "brief": "Vier Speicherplätze werden zum Blitzschirm. Das Vesper knackt, die Kaugummiblase hält.",
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-r14"
+    },
+    {
+      "id": "mw-c65-0e9e94a8b290",
+      "cardId": "card:mw-c65",
+      "title": {
+        "de": "Einzelabfertigung",
+        "en": "One at a Time"
+      },
+      "artifactHash": "0e9e94a8b29008465e31041706590de017cd9570e8802c960c72377c5c8f8118",
+      "status": "draft",
+      "file": "mw-c65-0e9e94a8b290.png",
+      "sha256": "0e9e94a8b29008465e31041706590de017cd9570e8802c960c72377c5c8f8118",
+      "promptFile": "mw-c65-0e9e94a8b290.prompt.txt",
+      "brief": "Eine Akte rückt der Schalterbeamte heraus. Für alle übrigen Schubladen hat er vorsorglich weitere Arme.",
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-c65"
+    },
+    {
+      "id": "mw-c78-c1c11bc680f6",
+      "cardId": "card:mw-c78",
+      "title": {
+        "de": "Jormungand",
+        "en": "Jormungand"
+      },
+      "artifactHash": "c1c11bc680f69ab7f595d616511f47c0f6e42b4c4f0e4a82fed7e2fb8bb847da",
+      "status": "draft",
+      "file": "mw-c78-c1c11bc680f6.png",
+      "sha256": "c1c11bc680f69ab7f595d616511f47c0f6e42b4c4f0e4a82fed7e2fb8bb847da",
+      "promptFile": "mw-c78-c1c11bc680f6.prompt.txt",
+      "brief": "Die Mauer schlängelt sich zum nächsten Fort und schleppt ein zweites ICE mit. Die losen Schrauben zeigen, was das kostet.",
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-c78"
+    },
+    {
+      "id": "mw-c55-70e589905079",
+      "cardId": "card:mw-c55",
+      "title": {
+        "de": "Peilzentrale",
+        "en": "Direction-Finding Hub"
+      },
+      "artifactHash": "70e5899050794268160a0f6f01eab92fd9d2ed29e952097911e06bb59466ffa3",
+      "status": "draft",
+      "file": "mw-c55-70e589905079.png",
+      "sha256": "70e5899050794268160a0f6f01eab92fd9d2ed29e952097911e06bb59466ffa3",
+      "promptFile": "mw-c55-70e589905079.prompt.txt",
+      "brief": "Drei Antennen spitzen die Ohren für ein einziges Telefon. Die Überlastung hört man förmlich.",
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-c55"
     }
   ]
 }

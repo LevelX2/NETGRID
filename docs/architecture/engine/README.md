@@ -134,6 +134,15 @@ einen zweiten Ressourcenleser ersetzen. Die native Auszahlungsregression prüft
 beide Sichten; die KI-Sequenz zusätzlich zweckgebundene Finanzierung, tatsächliches
 Rezzen und die anschließende Einnahme.
 
+Die privaten Vorschauen für mobile ICE und den temporären Stärkepuls
+führen Bewegung, Rez und Aktivierung in der jeweiligen Reihenfolge aus.
+`projectFixedDefenseIceRez` erhält den isolierten Zustand nach den bisherigen
+Zahlungen, zieht feste Rezkosten und erforderliche Agendapunkte ab und
+liefert den Zustand nach dem Rez. Offene Zahlungsalternativen und nicht
+abgebildete Einnahmen erlauben keine feste Restprognose. Das aktuelle
+Aktionsangebot bleibt davon unabhängig. Die privaten Beträge gehören
+weder in öffentliche Ereignisse noch in die Runner-Sicht.
+
 ## PlayerView-Stealquotes
 
 Die Runner-PlayerView veröffentlicht vollständige aktuelle Steal-Creditquotes

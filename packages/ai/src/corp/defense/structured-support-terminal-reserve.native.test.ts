@@ -97,7 +97,13 @@ function fixture(runnerCredits: number) {
     },
   });
   const rez = input.legalActions.find((a) => a.type === "rez_card")!;
-  expect(rez.costs).toEqual([{ credits: 1 }]);
+  expect({
+    credits: rez.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+    clicks: rez.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0),
+    otherCosts: rez.costs.flatMap(({ credits, clicks, ...other }) =>
+      Object.values(other).filter((value) => value !== undefined),
+    ),
+  }).toEqual({ credits: 1, clicks: 0, otherCosts: [] });
   const quote = readCorpActionRiskProjection(input, rez);
   if (!quote.complete || !quote.runnerWindow.complete)
     throw Error("expected complete native support quote");

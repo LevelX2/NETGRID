@@ -4,6 +4,8 @@ import {
   getLegalActions,
   getPlayerView,
   applyAction,
+  hashState,
+  replayEvents,
   validateGameState,
 } from "@netgrid/engine";
 import {
@@ -11,6 +13,7 @@ import {
   type GameState,
   type LegalAction,
 } from "@netgrid/shared";
+import { setCorpRunBudgetForTest } from "../../../../engine/src/test-fixtures/index-test-helpers";
 import { removeEverywhere } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { buildAiDecisionInputDto } from "../../input-dto";
@@ -406,6 +409,65 @@ describe("SP-431 Defense-owned current terminal mobile-ICE route", () => {
       productive: false,
     });
   });
+  it("requires a non-reserved credit to offer the Glacier move", () => {
+    const { state, source } = terminalHqFixture();
+    setCorpRunBudgetForTest(state, "install_rez", 3);
+    const before = hashState(state);
+    expect(
+      getLegalActions(state, "corp").some(
+        (a) => a.source === source && a.payload?.targetServerId === "hq",
+      ),
+    ).toBe(false);
+    expect(hashState(state)).toBe(before);
+  });
+
+  it("funds Glacier movement from run credits and preserves the install/rez reserve", () => {
+    const { state, source } = terminalHqFixture();
+    setCorpRunBudgetForTest(state, "run", 1);
+    setCorpRunBudgetForTest(state, "install_rez", 3);
+    state.corp.credits += 1;
+    const before = hashState(state);
+    const input = inputFor(state);
+    const action = input.legalActions.find(
+      (a) => a.source === source && a.payload?.targetServerId === "hq",
+    )!;
+    const quote = JSON.parse(
+      action.payload!.corpMobileIceMoveQuoteJson as string,
+    );
+    expect(hashState(state)).toBe(before);
+    const moved = apply(state, action);
+    const rez = getLegalActions(moved, "corp").find(
+      (a) => a.type === "rez_ice" && a.source === source,
+    )!;
+    const paid = apply(moved, rez);
+    expect(paid.run?.corpRunTemporaryCredits?.remaining).toBe(0);
+    expect(paid.corpTemporaryInstallRezCredits?.remaining).toBe(3);
+    expect(paid.corp.credits).toBe(3);
+    expect(quote).toMatchObject({
+      corpGeneralCreditsBeforeMove: 1,
+      corpCreditsAfterMove: moved.corp.credits,
+      continuation: {
+        mandatoryAgendaPoints: 1,
+        corpAgendaPointsAfterDefense: 3,
+        corpCreditsAfterDefense: paid.corp.credits,
+        corpGeneralCreditsAfterDefense: 0,
+      },
+    });
+    const publicEvents = paid.eventLog
+      .slice(state.eventLog.length)
+      .map((e) => e.publicPayload);
+    for (const visible of [publicEvents, getPlayerView(paid, "runner")]) {
+      expect(JSON.stringify(visible)).not.toMatch(
+        /corpMobileIceMoveQuoteJson|corpGeneralCreditsAfterDefense|corpGeneralCreditsBeforeMove/,
+      );
+    }
+    expect(assessMobileIceRunDefense(input, action)?.productive).toBe(true);
+    expect(
+      replayEvents(state, paid.eventLog.slice(state.eventLog.length))
+        .actualFinalStateHash,
+    ).toBe(hashState(paid));
+  });
+
   it("keeps unfunded movement unavailable", () => {
     const { state } = fixture(0),
       input = inputFor(state);
@@ -440,7 +502,7 @@ describe("SP-431 Defense-owned current terminal mobile-ICE route", () => {
       evidenceCode: "corp_mobile_ice_has_no_bound_current_terminal_agenda",
     });
   });
-  it.each(["state", "action", "target", "json", "payment", "ice"])(
+  it.each(["state", "action", "target", "json", "payment", "reserve", "ice"])(
     "fails closed on a broken quote binding: %s",
     (broken) => {
       const { state } = fixture(),
@@ -451,6 +513,7 @@ describe("SP-431 Defense-owned current terminal mobile-ICE route", () => {
       if (broken === "action") q.actionId = "another-action";
       if (broken === "target") q.targetServerId = "hq";
       if (broken === "payment") q.continuation.corpAgendaPointsAfterDefense--;
+      if (broken === "reserve") q.continuation.corpGeneralCreditsAfterDefense = q.corpCreditsAfterMove + 1;
       if (broken === "ice")
         q.afterIce[0] = { known: true, rezzed: true, type: "ice" };
       action.payload!.corpMobileIceMoveQuoteJson =

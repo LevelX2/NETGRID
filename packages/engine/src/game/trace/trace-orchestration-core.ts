@@ -1,3 +1,4 @@
+import { costForTraceAbility } from "./trace-ability-cost";
 import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
 import {
   RandomPurposeCode,
@@ -27,7 +28,10 @@ import type {
   CancelSuccessfulTraceEffectImplementation,
   IncreaseTraceLinkEffectImplementation,
 } from "../../ability-engine/definition-types";
-import { selectedChoiceIds } from "../choices/choice-validation";
+import {
+  selectedBidAmount,
+  selectedChoiceIds,
+} from "../choices/choice-validation";
 import { limitRunActionSpendingCapacity } from "../payment/run-action-spending-cap";
 import { credits } from "../state/economy-mutation";
 import {
@@ -77,10 +81,11 @@ import { traceAutoSuccessSource } from "./trace-auto-success";
 import { describeTraceResultFromTrace } from "./trace-result";
 import {
   traceCorpBaseStrength,
+  corpTraceBidMaximum,
   traceRulesDefinitionForState,
   traceRulesDefinitionForTrace,
 } from "./trace-rules-profile";
-import { returnUnusedCorpTraceWindowCredits } from "./temporary-trace-credit-lifecycle";
+import { closeTraceWindow } from "./temporary-trace-credit-lifecycle";
 import {
   requireTracePhase,
   traceIsInPhase,
@@ -216,18 +221,17 @@ export function startTraceFromOperation(
   const traceId = state.stateVersion + 1;
   const fortTraceBitPoolSource = host.fort.fortTraceBitPoolSource();
   const corpTraceCounterPool = host.counters.corpTraceCounterPoolTotal();
-  const paymentCapacity =
-    state.corp.credits +
-    corpTraceCounterPool +
-    host.counters.recurringTraceCreditPoolTotal() +
-    (fortTraceBitPoolSource
-      ? host.counters.cardCounter(fortTraceBitPoolSource.cardId, "bit")
-      : 0);
   const rules = traceRulesDefinitionForState(state);
-  const corpBidMax =
-    rules.corpBidLimitMode === "payment_capacity"
-      ? paymentCapacity
-      : Math.min(paymentCapacity, traceLimit + corpTraceCounterPool);
+  const corpBidMax = corpTraceBidMaximum(
+    state,
+    rules,
+    traceLimit,
+    corpTraceCounterPool,
+    host.counters.recurringTraceCreditPoolTotal() +
+      (fortTraceBitPoolSource
+        ? host.counters.cardCounter(fortTraceBitPoolSource.cardId, "bit")
+        : 0),
+  );
   state.trace = {
     traceId,
     sourceCardInstanceId,
@@ -422,27 +426,23 @@ export function refreshCorpTraceBidChoice(host: TraceOrchestrationHost): void {
     throw new Error("trace_corp_bid_refresh_binding_invalid");
   const counterPool = host.counters.corpTraceCounterPoolTotal();
   const temporary = state.run?.encounterTemporaryTraceCredits;
-  const capacity =
-    state.corp.credits +
+  trace.corpBidMax = corpTraceBidMaximum(
+    state,
+    traceRulesDefinitionForTrace(trace),
+    trace.effectiveTraceLimit ?? trace.traceLimit,
+    counterPool,
     (temporary &&
     temporary.sourceIceId === trace.encounterTemporaryTraceCreditSourceIceId
       ? validatedEncounterTemporaryTraceCreditRemainder(temporary)
       : 0) +
-    counterPool +
-    host.counters.recurringTraceCreditPoolTotal() +
-    (trace.fortTraceBitPoolSourceCardInstanceId
-      ? host.counters.cardCounter(
-          trace.fortTraceBitPoolSourceCardInstanceId,
-          "bit",
-        )
-      : 0);
-  trace.corpBidMax =
-    traceRulesDefinitionForTrace(trace).corpBidLimitMode === "payment_capacity"
-      ? capacity
-      : Math.min(
-          capacity,
-          (trace.effectiveTraceLimit ?? trace.traceLimit) + counterPool,
-        );
+      host.counters.recurringTraceCreditPoolTotal() +
+      (trace.fortTraceBitPoolSourceCardInstanceId
+        ? host.counters.cardCounter(
+            trace.fortTraceBitPoolSourceCardInstanceId,
+            "bit",
+          )
+        : 0),
+  );
   state.pendingChoice = {
     ...traceBidChoice(
       state,
@@ -1694,10 +1694,8 @@ function completeTraceWithoutRun(
           trace.successEffect.targetCardInstanceId,
         )
       : {};
-  const temporaryTraceCreditReturnPayload =
-    returnUnusedCorpTraceWindowCredits(state);
+  const temporaryTraceCreditReturnPayload = closeTraceWindow(state);
   if (options.deletePendingChoice) delete state.pendingChoice;
-  delete state.trace;
   if (trace.returnTimingPoint && trace.returnActiveSide && trace.returnPhase) {
     state.timingPoint = trace.returnTimingPoint;
     state.activeSide = trace.returnActiveSide;
@@ -1932,7 +1930,7 @@ function resolveTraceSuccessCancelChoice(
       };
     return;
   }
-  delete host.state.trace;
+  const temporaryTraceCreditReturnPayload = closeTraceWindow(host.state);
   if (trace.returnTimingPoint && trace.returnActiveSide && trace.returnPhase) {
     host.state.timingPoint = trace.returnTimingPoint;
     host.state.activeSide = trace.returnActiveSide;
@@ -1950,6 +1948,7 @@ function resolveTraceSuccessCancelChoice(
     traceSuccessful: true,
     traceSuccessCancelCostPaid: candidate.creditCost,
     ...sourceCostPayload,
+    ...temporaryTraceCreditReturnPayload,
     ...(badPublicityAdded > 0
       ? {
           badPublicityAdded,
@@ -2096,22 +2095,6 @@ function openRunnerBidPaymentChoice(host: TraceOrchestrationHost): void {
   state.activeSide = "runner";
 }
 
-function selectedBidAmount(
-  choice: ChoiceRequest | undefined,
-  playerAction: PlayerAction,
-): number {
-  if (!choice) throw new Error("Es ist keine Bid-Choice offen.");
-  const selectedOptionId = selectedChoiceIds(playerAction.selectedChoices)[0];
-  const selected = choice.options.find(
-    (option) => option.id === selectedOptionId,
-  );
-  const amount =
-    typeof selected?.value === "number" ? selected.value : Number.NaN;
-  if (!Number.isInteger(amount) || amount < 0)
-    throw new Error("Der Trace-Bid ist ungueltig.");
-  return amount;
-}
-
 export function calculateRunnerLinkCore(host: TraceOrchestrationHost): number {
   const { state } = host;
   const identity = host.cards.definitionFor(state.runner.identity);
@@ -2158,40 +2141,6 @@ export function calculateRunnerLink(host: TraceOrchestrationHost): number {
   if (!Number.isInteger(effectiveLink) || effectiveLink < 0)
     throw new Error("Runner-Link ist ungueltig.");
   return effectiveLink;
-}
-
-function costForTraceAbility(ability: ActivatedCardAbilityImplementation): {
-  creditCost: number;
-  tapSource: boolean;
-  trashSource: boolean;
-} {
-  const creditCosts = ability.costs.filter((cost) => cost.kind === "credit");
-  const tapCosts = ability.costs.filter((cost) => cost.kind === "tap_source");
-  const trashCosts = ability.costs.filter(
-    (cost) => cost.kind === "trash_source",
-  );
-  if (
-    ability.costs.length !==
-      creditCosts.length + tapCosts.length + trashCosts.length ||
-    creditCosts.length > 1 ||
-    tapCosts.length + trashCosts.length > 1 ||
-    (creditCosts.length === 0 &&
-      tapCosts.length === 0 &&
-      trashCosts.length === 0) ||
-    !Number.isInteger(creditCosts[0]?.amount ?? 0) ||
-    (creditCosts[0]?.amount ?? 0) < 0 ||
-    (tapCosts[0] && tapCosts[0].amount !== 1) ||
-    (trashCosts[0] && trashCosts[0].amount !== 1)
-  ) {
-    throw new Error(
-      "Trace CardImplementation ability supports nonnegative credit and optional source costs.",
-    );
-  }
-  return {
-    creditCost: creditCosts[0]?.amount ?? 0,
-    tapSource: tapCosts.length === 1,
-    trashSource: trashCosts.length === 1,
-  };
 }
 
 function payTraceSourceCost(

@@ -72,9 +72,11 @@ export function BetaGate({
 }
 
 const backgrounds = [
-  "/backgrounds/netgrid-queue-1.1e021a295c4a.webp",
-  "/backgrounds/netgrid-queue-2.71ddae349fad.webp",
+  "/backgrounds/netgrid-queue-1.bca85cd887e0.webp",
+  "/backgrounds/netgrid-queue-2.26b2892025a7.webp",
   "/backgrounds/netgrid-queue-3.d334fb129bab.webp",
+  "/backgrounds/netgrid-queue-4.4c0efdb5c5f2.webp",
+  "/backgrounds/netgrid-queue-5.3d84dce67ddf.webp",
 ] as const;
 
 function WaitingRoom({
@@ -89,7 +91,7 @@ function WaitingRoom({
   const [image] = useState(
     () =>
       backgrounds[
-        crypto.getRandomValues(new Uint8Array(1))[0]! % backgrounds.length
+        crypto.getRandomValues(new Uint32Array(1))[0]! % backgrounds.length
       ],
   );
   const [profile, setProfile] = useState(false);

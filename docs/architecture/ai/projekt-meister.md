@@ -12,18 +12,22 @@ Wie gut stimmen ihre erwarteten Folgen mit dem tatsächlichen Spiel überein?
 [Proper Engine](../engine/proper-engine.md) behandelt die Optimierung der
 Regelengine als eigenes Vorhaben.
 
-**Stand 29.12.2026.** In `main` sind die Korrekturen der zehn Planmodule,
+**Stand 30.12.2026.** In `main` sind die Korrekturen der zehn Planmodule,
 die Erweiterungen bis S/T und die [Werkstattkorrektur](#eine-offene-entscheidung-des-runners)
 enthalten. H kann in geprüften Stellungen früher ein Wertungsfort bauen,
 mehrere Agenden getrennt vergleichen und vom Vorschlag der Module abweichen.
 Ein allgemeiner Spielstärkevorteil bleibt offen. Die bisherigen Serien
 zum Vergleich von Oldboy und H liegen vor diesen Änderungen.
 
-**Als Nächstes** klären, warum die Schutzrechnung den Aufpreis für
-den Runner am Datenwall mit Tesserakt-Fortbau übersieht.
-Die [Prüfreihenfolge](#offene-entscheidungen-und-prüfkriterien)
-trennt Fehler im Angebot von Fehlern bei der Bewertung. Die Gewichte
-bleiben für diesen Abgleich unverändert.
+Im Arbeitsstand für [strategisches Stellungswissen](#strategisches-stellungswissen)
+teilen beide Bots die korrigierte Schutzrechnung. H vergleicht zusätzlich
+den verdeckten Einbau unabhängig von der späteren Aktivierung und kann
+bei einem wirtschaftlichen Gleichstand den Aufwand für den Runner
+berücksichtigen. Die allgemeinen Gewichte sind unverändert.
+
+**Als Nächstes** die Zuordnung der Entscheidung 24 und die damaligen
+[Agendawege](#nächste-gegenproben) prüfen. Die Angebotsbreite und die
+Wahl unter messbaren Angeboten bleiben getrennte Fragen.
 
 [Frühere Ergebnisse](#was-bisher-erreicht-wurde) ·
 [Maestro H](#fortsetzung-mit-maestro) ·
@@ -55,8 +59,10 @@ für eine einzelne Karte würde auch dann wirken, wenn die nötige Zeit
 oder das Geld fehlt.
 
 Einzelne [Kampagnen](turn-campaign-planner.md#4-fortsetzungswert-mehrzügiger-kampagnen)
-überdauern den Runner-Zug. Im Restzug prüft H pro Vergleich bis zu 24
-Projektionen mit höchstens vier Schritten je Weg. Für installierte Agenden
+überdauern den Runner-Zug. Die [unabhängige Suche](../../../packages/ai/src/plans/corp-position-search.ts)
+von H hat für alle Anfänge zusammen höchstens `max(24, 4 × Vergleichsplätze)`
+Projektionen. In den übrigen Suchmodi sind es höchstens 24. Je Weg sind
+bis zu vier Schritte möglich. Für installierte Agenden
 schätzt die [Wertungsvorschau](../../../packages/ai/src/simulation/corp-score-windows.ts)
 auch Termine in den nächsten beiden eigenen Zügen. Ob der Runner den
 erwarteten Weg nimmt und ob die Corp den vorgesehenen Schutz bezahlt,
@@ -245,16 +251,14 @@ oder der zusätzliche freie Credit wertvoller ist, bleibt eine Frage
 für die Bewertung. Ein Gleichstand in diesem Fall belegt keine gleiche
 Spielstärke.
 
-**Offene Bewertung am dritten Klick.** Nach Effizienzexperten und
-„Fels ist stark“ vor F&E wählt H bei erneuter Prüfung die Datenmaurer
-für ein neues Fort. Der erste Ausblick hatte einen Geldklick vorgesehen.
-Die Empfehlung des Verteidigungsmoduls setzt eine spätere Aktivierung
-voraus. Der Einbau allein belegt deren Wirkung nicht. Der Vergleich
-weist `unpriced_activation` aus und zeigt die Werte der übrigen Wege.
-H behält hier die Empfehlung mangels vergleichbarem Wert bei. Als
-nächste Gegenprobe sind der verdeckte Einbau und die spätere Aktivierung
-getrennt zu bewerten. Der Einbau sollte unabhängig vom vorschlagenden
-Modul denselben Wert für die nachweisbaren Folgen erhalten.
+**Datenmaurer am dritten Klick.** Nach Effizienzexperten und „Fels ist
+stark“ vor F&E wählt H bei erneuter Prüfung die Datenmaurer für ein neues
+Fort. Der frühere Ausblick sah einen Geldklick vor. Der verdeckte Einbau
+lässt acht Credits, null Klicks und drei Handkarten. Er erreicht wie
+Geld und die beiden Kampagnen −3 Punkte. Die bisherige Empfehlung
+bleibt bei Gleichstand bestehen. Der gesondert ausgeführte Rez kostet
+einen weiteren Credit. Der Einbau allein verdient keinen Rabatt für
+spätere ICE-Kosten.
 
 **Beispiel Kartenziehen.** Die Handplanung kann aus dem bekannten
 Restbestand abschätzen, ob Ziehen und eine bezahlbare Einnahme mehr
@@ -270,6 +274,18 @@ prüfen die Module die Angebote und Kosten erneut.
 
 Die Übernahmen `1fbed6f033` und `f45db2cca7` enthalten A bis T
 (letzter Teilstand `8e513008a0`). Die Buchstaben ordnen die Nachweise zu.
+
+**Meister D-v3 ist seit dem 30.12.2026 lokal abgenommen.** Für den Stand
+`37d95e8c6e` sind die sechs ursprünglichen Korp-Entscheidungen 3–5 und
+9–11 jeweils mit ihrem vorherigen Plangedächtnis zugeordnet. In 3 und 9
+beginnt H mit dem Schutz eines neuen Forts, in 11 legt H die Agenda
+statt des Geldklicks hinein. In 4, 5 und 10 bleibt die erste Wahl erhalten.
+Die beiden unabhängig geprüften Züge beginnen im jeweiligen Originalzustand.
+Die archivierte und die neu erzeugte Eingabe führten über 18 Schritte zu
+denselben Aktionen, Zufallszählern und Zustandsprüfsummen. Der private
+Nachweis liegt unter `docs/Berichte/Projekt-Meister/Abnahme-D-v3/`.
+Die [Testpflege](../better-tests/better-tests.md) darf die zugehörigen
+Teilbereiche bearbeiten.
 
 | Entscheidung | Umgesetzte Regel und wichtigste Grenze |
 | --- | --- |
@@ -330,11 +346,29 @@ Credits. Die [Kontrolle](../../../packages/ai/src/simulation/meister-money-click
 
 | Brecher | Run ohne / mit Ausbau | Laut Schutzrechnung verbleiben dem Runner ohne / mit Ausbau |
 | --- | ---: | ---: |
-| Zwerg | 1 / 2 | 7 / 7 |
+| Zwerg | 1 / 2 | 7 / 6 |
 | Korrosion | 0 / 0 | 8 / 8 |
 
-Beim Zwerg fehlt der zusätzliche Credit in der Prognose. Für Korrosion
-stimmt die Differenz. Ein pauschaler Aufschlag würde diesen Fall verfälschen.
+Die [Schutzrechnung](../../../packages/ai/src/runtime/corp-score-protection-assessment.ts)
+prüft für `end_the_run_unless_runner_pays` das Brechen zusammen mit den
+übrigen nötigen Routinen und die Zahlung bei ungebrochener Routine.
+Jeder Weg verbraucht seine Mittel einmal. Die Kontrolle gleicht für
+beide Brecher fünf Startcredits plus drei Geldklicks mit der Ausführung
+ab. Danach reicht die Zeit nur für einen Run.
+
+In der separaten Gegenprobe mit zwei Klicks konkurrieren der belegte
+HQ-Weg und ein modellierter F&E-Weg für einen Credit. Bei zwei Credits
+erreicht Zwerg höchstens eines der beiden Ziele, Korrosion beide. Bei
+drei Credits erreichen beide Brecher beide Ziele. Mit nur einem Klick
+bleibt es bei einem Ziel.
+
+Beim aktiven Ausbau und einem neuen Datenwall vor HQ erfüllt der für
+einen Credit finanzierte ICE-Rez gegen Zwerg mit einem Credit das
+Schutzziel. Gegen Zwerg mit zwei Credits sinkt das Restgeld, der Zugriff
+bleibt möglich. Gegen Korrosion mit einem Credit verbessert sich der
+Schutz nicht. Im tatsächlichen Run rezzen beide Bots in den ersten
+beiden Fällen und verzichten im dritten. Die Kontrolle unterscheidet
+den Wert des angebotenen Einbauwegs von einer freien Einbauentscheidung.
 
 ### Eine offene Entscheidung des Runners
 
@@ -361,14 +395,69 @@ dieser einzelnen Korrektur noch einen Vorteil von H.
 
 ## Offene Entscheidungen und Prüfkriterien
 
+### Strategisches Stellungswissen
+
+Die Quellenprüfung vom 30.12.2026 unterscheidet für jede Entscheidung
+vier Fragen. Was sieht die handelnde Seite? Welcher Weg ist mit den
+verfügbaren Mitteln bis zur Frist möglich? Welche Folgen hängen vom
+Gegner oder einer späteren Zahlung ab? Welche Alternative ist unter
+diesen Bedingungen vorzuziehen? Ein fehlender sichtbarer Brecher ist
+kein Beleg für Sicherheit. Ob der Runner einen möglichen Angriff wählt,
+bleibt eine eigene Frage für [Enemy](projekt-enemy.md).
+
+1. **Durchbruch und Restmittel (V-07).** Die [Pfadauswahl](../../../packages/ai/src/runtime/corp-score-protection-assessment.ts)
+   bevorzugt die Zugriffschance. Ein finanzierter Durchbruch ist kein
+   Nachweis für den billigsten Durchbruch. Die [Kontrollen am Datenwall](#kontrollstellungen)
+   prüfen die tatsächliche Belastung, weitere Runs, den [ICE-Einbau](../../../packages/ai/src/runtime/corp-funded-score-protection.ts)
+   und die Rez-Wahl. Für die spätere Verwendung der Restmittel gilt
+   der konkrete Weg einschließlich verbrauchter Quellen und Klicks.
+2. **Einbau und Aktivierung (W-12).** Der [Zugplaner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
+   führt eine vertretene Aktion nur einmal. Das [allgemeine Angebot](../../../packages/ai/src/runtime/plan-first-live-runtime.ts)
+   ergänzt fehlende Aktionen. In der Eröffnung stammt der Einbau der
+   Datenmaurer zunächst aus dem allgemeinen Angebot und am letzten
+   Klick aus der Verteidigung. Deshalb isoliert der Test die Herkunft
+   im Preisvergleich. Er verwendet für dieselbe Karte am selben Ziel
+   bei beiden Anbietern ausschließlich die native Folge des letzten
+   Klicks. Im Livevergleich gibt es keine zwei Stimmen für diesen Einbau.
+   Ohne Nachweis des Einbaus bleibt die offene Aktivierung eine Grenze.
+
+**Braindance-Kampagne.** Die [Wirtschaftsplanung](../../../packages/ai/src/corp/economy/deferred-start-campaign.ts)
+trennt die Kosten des Einbaus vom späteren Rez. Bei einem entgangenen
+Geldklick kostet ein Trash vor dem Rez die Corp netto einen Credit,
+unmittelbar nach dem Rez sieben. Bleibt die aktivierte Kampagne liegen,
+ergeben drei Auszahlungen zu je zwei netto −1, vier Auszahlungen +1.
+Die Kontrolle erzwingt den Rez und verfolgt die tatsächlichen Gutschriften.
+Weder ein Zugriff noch das Liegenlassen verspricht eine Zahlung des Runners.
+
+| Runner-Credits | Mindestaufwand für Zugriff und Trash im offenen Fort | Wahl von H bei zwölf Corp-Credits und einem Klick |
+| ---: | --- | --- |
+| 2 | Mit den sichtbaren Geldklicks nicht bezahlbar | Verdeckter Einbau |
+| 4 | Drei Geldklicks und ein Run | Verdeckter Einbau |
+| 5 | Zwei Geldklicks und ein Run | Verdeckter Einbau, Oldboy nimmt Geld |
+| 12 | Ein Run | Geld |
+
+Die Tabelle gilt für vier verfügbare Runner-Klicks und einen Credit je
+Geldklick. Die [Gleichstandsentscheidung](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+darf bei einem kostenfreien Einbau den zusätzlichen Klickaufwand für
+eine mögliche Entsorgung berücksichtigen, wenn der spätere Rez finanziert
+ist. Das ist eine Heuristik. Ob der Runner den Aufwand auf sich nimmt
+und die Kampagne viermal auszahlt, bleibt offen.
+
+In der Eröffnung mit fünf Corp-Credits führt die zusätzliche Möglichkeit
+zu keinem Wechsel. Braindance und Effizienzexperten erreichen je +2.
+Nach der Abwehrreserve für „Fels ist stark“ bleiben bei der Kampagne
+zwei Credits, vier fehlen zum Rez. Die Gegenprobe mit einem tatsächlichen
+Run auf F&E bestätigt den Verbrauch der sechs Credits. Auch die
+Effizienzexperten sind keine freie Restgeldaktion für den wirtschaftlichen
+Gleichstand.
+
 ### Nächste Gegenproben
 
 | Reihenfolge | Vergleich und Gegenfall | Woran die Entscheidung hängt |
 | --- | --- | --- |
-| 1. Schutzkosten nachrechnen | Beim Tesserakt-Fortbau die zusätzliche Subroutine bis zum tatsächlichen Brechen verfolgen. Zwerg und Korrosion getrennt prüfen. | Erfasst die Vorschau den zusätzlichen Credit nur beim kostenpflichtigen Brecher? Ändert sich dadurch Erreichbarkeit, Reserve oder Wahl? Den Fehler an der ersten falschen Berechnung beheben. |
-| 2. Bestehende Agendawege prüfen | In der Partie mit Feuerwall und Priorisierter Anforderung zuerst die Zuordnung von Entscheidung 24 und das damalige Plangedächtnis sichern. Halten, Einbau, Verstärkung und weitere Agenda nach Karte und Fort trennen. Kontrollfall mit einem tatsächlich bezahlbaren Durchbruch. | Fehlt noch ein finanzierter Weg, bleibt die Auskunft offen oder verliert ein gemessener Weg? Die synthetische Fortprobe ersetzt den Nachweis für die Originalstellung nicht. |
-| 3. Verwendung des Geldes verfolgen | Bei 15/160 und 004/22 erwartete Abwehr gegen tatsächliche Rez-Wahl und Ausgaben prüfen. Bei 004 trennen, ob ein Diebstahl ausbleibt, eine Gegenaktion ermöglicht oder sofort das Spiel beendet. | Nur eine noch mögliche Gegenaktion darf als zweiter Siegweg gelten. Schutz und Gegenaktion dürfen dieselben Credits nicht zugleich ausgeben. |
-| 4. Fortsetzung über den Runner-Zug prüfen | Für ein bekanntes Wertungsziel die Absicht vor dem Run und die neue Lage danach vergleichen. Bei 047/269–270 den Folgeklick, bei 069/39 das Risiko und bei 077/156 den erfolgreichen Entwicklungsweg kontrollieren. | Ging das Ziel verloren, machte eine neue Information den Wechsel sinnvoll oder endete die Vorschau zu früh? Nur der erste Fall spricht für zusätzliches Gedächtnis, der letzte für eine gezielt tiefere Suche. |
+| 1. Bestehende Agendawege prüfen | In der Partie mit Feuerwall und Priorisierter Anforderung zuerst die Zuordnung von Entscheidung 24 und das damalige Plangedächtnis sichern. Halten, Einbau, Verstärkung und weitere Agenda nach Karte und Fort trennen. Kontrollfall mit einem tatsächlich bezahlbaren Durchbruch. | Fehlt noch ein finanzierter Weg, bleibt die Auskunft offen oder verliert ein gemessener Weg? Die synthetische Fortprobe ersetzt den Nachweis für die Originalstellung nicht. |
+| 2. Verwendung des Geldes verfolgen | Bei 15/160 und 004/22 erwartete Abwehr gegen tatsächliche Rez-Wahl und Ausgaben prüfen. Bei 004 trennen, ob ein Diebstahl ausbleibt, eine Gegenaktion ermöglicht oder sofort das Spiel beendet. | Nur eine noch mögliche Gegenaktion darf als zweiter Siegweg gelten. Schutz und Gegenaktion dürfen dieselben Credits nicht zugleich ausgeben. |
+| 3. Fortsetzung über den Runner-Zug prüfen | Für ein bekanntes Wertungsziel die Absicht vor dem Run und die neue Lage danach vergleichen. Bei 047/269–270 den Folgeklick, bei 069/39 das Risiko und bei 077/156 den erfolgreichen Entwicklungsweg kontrollieren. | Ging das Ziel verloren, machte eine neue Information den Wechsel sinnvoll oder endete die Vorschau zu früh? Nur der erste Fall spricht für zusätzliches Gedächtnis, der letzte für eine gezielt tiefere Suche. |
 
 ### Wann lohnt sich eine größere Serie?
 
@@ -559,6 +648,14 @@ neu bewerten. Serienberichte und zentrale Evidence-Registry gesondert schützen.
   Daten verwenden. Ältere Worktree-Links bezeichnen den damaligen Messort.
 
 ### Aktuelle Stellungsprüfungen
+
+Die gezielten Prüfungen zum Stellungswissen stehen in
+[`meister-money-clicks.native.test.ts`](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+und [`corp-score-protection-assessment.test.ts`](../../../packages/ai/src/runtime/corp-score-protection-assessment.test.ts).
+Sie prüfen die gebundene Bezahlung, die Vergleichswerte und den gewählten
+Befehl. Die nativen Kontrollen prüfen zusätzlich Replay und StateHash.
+Die früheren Serien beantworten die Spielstärkefrage für diesen Stand
+nicht.
 
 Auf dem Dokumentationsstand `aa0d36b9c1` bestanden am 29.12.2026
 **177 Tests** in den beiden unten genannten Dateien. Die Prüfungen

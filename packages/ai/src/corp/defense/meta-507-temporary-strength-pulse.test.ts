@@ -1,3 +1,4 @@
+import { addRezzedCorpRootForTest, setCorpRunBudgetForTest } from "../../../../engine/src/test-fixtures/index-test-helpers";
 import { printedRez } from "../../test-fixtures/printed-card.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -63,6 +64,80 @@ const ready = () => {
   )!;
   return apply(s, ice).state;
 };
+it("keeps a Sterdroid forecast incomplete while an ICE rez payment choice is open", () => {
+  const state = fresh();
+  const rack = addRezzedCorpRootForTest(state, 657, "r3", "old_server_rack");
+  state.cardInstances[rack]!.counters = { bit: 3 };
+  const before = hashState(state);
+  const action = sourceRez(state);
+  expect(quote(action)).toMatchObject({
+    complete: false,
+    reason: "target_rez_payment_required",
+  });
+  expect(
+    assessCorpTemporaryIceStrengthPulse(input(state), action)?.productive,
+  ).toBe(false);
+  expect(hashState(state)).toBe(before);
+});
+
+it.each([
+  { reserve: 3, run: 0, free: 2, funded: false },
+  { reserve: 2, run: 0, free: 3, funded: true },
+  { reserve: 1, run: 2, free: 2, funded: false },
+  { reserve: 1, run: 2, free: 3, funded: true },
+])(
+  "prices Sterdroid after Puzzle rez with $reserve reserved, $run run and $free free credits",
+  ({ reserve, run, free, funded }) => {
+    const state = fresh();
+    if (run) setCorpRunBudgetForTest(state, "run", run);
+    setCorpRunBudgetForTest(state, "install_rez", reserve);
+    state.corp.credits += run + free;
+    const before = hashState(state);
+    const rez = sourceRez(state);
+    const preparation = quote(rez);
+    expect(hashState(state)).toBe(before);
+    const installed = apply(state, rez).state;
+    const ice = getLegalActions(installed, "corp").find(
+      (a) => a.type === "rez_ice" && a.source === target,
+    )!;
+    const active = apply(installed, ice).state;
+    const pulse = getLegalActions(active, "corp").find(
+      (a) =>
+        a.type === "activated_card_ability" &&
+        a.source === source &&
+        a.payload?.targetCardId === target,
+    );
+    expect(Boolean(pulse)).toBe(funded);
+    expect(
+      assessCorpTemporaryIceStrengthPulse(input(state), rez)?.productive,
+    ).toBe(funded);
+    if (!funded) {
+      expect(preparation).toMatchObject({
+        complete: false,
+        reason: "defense_sequence_not_funded",
+      });
+      return;
+    }
+    const paid = apply(active, pulse!).state;
+    expect(paid.corp.credits).toBe(run ? 1 : 0);
+    expect(paid.corpTemporaryInstallRezCredits?.remaining).toBe(
+      paid.corp.credits,
+    );
+    expect(paid.run?.corpRunTemporaryCredits?.remaining ?? 0).toBe(0);
+    for (const q of [preparation, quote(pulse!)]) {
+      expect(q).toMatchObject({
+        complete: true,
+        corpCreditsAfterDefense: paid.corp.credits,
+        corpGeneralCreditsAfterDefense: 0,
+      });
+    }
+    expect(
+      replayEvents(state, paid.eventLog.slice(state.eventLog.length))
+        .actualFinalStateHash,
+    ).toBe(hashState(paid));
+  },
+);
+
 it("binds the real funded source-rez preparation to the current approached ICE", () => {
   const s = fresh(),
     a = sourceRez(s);

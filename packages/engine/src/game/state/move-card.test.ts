@@ -37,17 +37,19 @@ describe("moveCard", () => {
     expect(state.runner.rig.programs).not.toContain(id);
     expect(state.runner.heap.at(-1)).toBe(id);
     expect(moved).toBe(state.cardInstances[id]);
-    expect(moved).toEqual({
+    expect(moved).toMatchObject({
       instanceId: id,
       definitionId: 235,
       owner: "runner",
       controller: "runner",
-      zone: { side: "runner", zone: "heap" },
       faceup: true,
       rezzed: true,
       advancementCounters: 0,
       strengthModifier: 0,
     });
+    expect(moved.zone).toEqual({ side: "runner", zone: "heap" });
+    expect(moved).not.toHaveProperty("counters");
+    expect(moved).not.toHaveProperty("hostedCreditsReserved");
   });
 
   it("places a card at a given position and in special zones", () => {

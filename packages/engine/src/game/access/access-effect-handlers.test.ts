@@ -1,3 +1,4 @@
+import { setCorpRunBudgetForTest } from "../../test-fixtures/index-test-helpers";
 import { recordPendingTagReceipt } from "../damage/damage-event-resolution";
 import { advanceExecutionStack } from "../../mechanics/execution-stack";
 import type {
@@ -568,6 +569,20 @@ describe("access effect handlers", () => {
     expect(result.handled).toBe(false);
     expect(calls.damages).toEqual([]);
     expect(action.payload).toEqual({ serverId: "r1" });
+  });
+
+  it("rechecks the spendable balance before charging TRAP!", () => {
+    const action = accessAction("trap");
+    const { host, calls, state } = makeHost(action);
+    handleAccessEffectsForCard(host, "trap" as CardInstanceId);
+    setCorpRunBudgetForTest(state, "install_rez", 3);
+    state.corp.credits += 3;
+    expect(() => resolveAccessPaymentChoice(host, "pay")).toThrow(
+      /Access-Ambush-Kosten/,
+    );
+    expect(calls.spentCredits).toEqual([]);
+    expect(calls.damages).toEqual([]);
+    expect(state.pendingChoice).toBeDefined();
   });
 
   it("keeps TRAP! access payment choice and pay path stable", () => {

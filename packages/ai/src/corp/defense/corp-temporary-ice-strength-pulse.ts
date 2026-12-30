@@ -27,8 +27,7 @@ export function assessCorpTemporaryIceStrengthPulse(
     .flatMap((s) => s.root)
     .find((c) => c.instanceId === action.source);
   const planning =
-    source?.definitionId &&
-    planningCardByDefinitionId(source.definitionId);
+    source?.definitionId && planningCardByDefinitionId(source.definitionId);
   const pulse =
     planning &&
     (planning.engine.abilities ?? []).some(
@@ -129,6 +128,8 @@ export function assessCorpTemporaryIceStrengthPulse(
     currentIce?.instanceId !== q.targetIceInstanceId ||
     !isFiniteNonNegativeInteger(q.iceRezCredits) ||
     !isFiniteNonNegativeInteger(q.corpCreditsAfterDefense) ||
+    !isFiniteNonNegativeInteger(q.corpGeneralCreditsAfterDefense) ||
+    q.corpGeneralCreditsAfterDefense > q.corpCreditsAfterDefense ||
     q.corpCreditsAfterDefense !==
       input.playerView.own.credits -
         q.sourceRezCredits -
@@ -151,11 +152,12 @@ export function assessCorpTemporaryIceStrengthPulse(
               c.known &&
               c.type === "agenda" &&
               c.definitionId &&
-              !planningCardByDefinitionId(c.definitionId)?.engine.agendaAccessReplacement,
+              !planningCardByDefinitionId(c.definitionId)?.engine
+                .agendaAccessReplacement,
           )
           .reduce((n, c) => n + (c.agendaPoints ?? 0), 0) +
           input.playerView.opponent.agendaPoints >=
-        input.playerView.agendaPointsToWin;
+          input.playerView.agendaPointsToWin;
   if (!terminal) return reject("has_no_known_current_terminal_agenda");
   const rig = input.playerView.opponent.rig ?? [];
   const budget = runnerRunPathCreditBudgetWithVisiblePools(
@@ -184,7 +186,7 @@ export function assessCorpTemporaryIceStrengthPulse(
       rig,
       budget,
       root,
-      input.playerView.own.credits - q.sourceRezCredits - q.iceRezCredits,
+      q.corpGeneralCreditsAfterDefense + q.pulseCredits,
       pathContext,
     ),
     expectedKnownIceCount: 1,
@@ -195,7 +197,7 @@ export function assessCorpTemporaryIceStrengthPulse(
     rig,
     budget,
     root,
-    q.corpCreditsAfterDefense,
+    q.corpGeneralCreditsAfterDefense,
     pathContext,
   );
   if (

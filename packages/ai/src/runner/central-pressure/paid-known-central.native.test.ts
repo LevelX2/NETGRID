@@ -476,6 +476,18 @@ it("retains a cheaper competing remote as a possible free winner", () => {
   assertReplay(state, next);
 });
 
+function observedStartCost(
+  costs: ReturnType<typeof getLegalActions>[number]["costs"],
+) {
+  return {
+    clicks: costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0),
+    credits: costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+    otherCosts: costs.flatMap(({ clicks, credits, ...other }) =>
+      Object.values(other).filter((value) => value !== undefined),
+    ),
+  };
+}
+
 it("does not extend paid-probe admission to separately quoted native start loss or toll", () => {
   // Native producers: a visible Street Enforcer and a scored Net Matrix
   // Technology independently quote start costs outside the basic click cost.
@@ -486,7 +498,11 @@ it("does not extend paid-probe admission to separately quoted native start loss 
   const lossOffer = getLegalActions(lossSource, "runner").find(
     (a) => a.type === "start_run" && a.payload?.serverId === "hq",
   )!;
-  expect(lossOffer.costs).toEqual([{ clicks: 1 }]);
+  expect(observedStartCost(lossOffer.costs)).toEqual({
+    clicks: 1,
+    credits: 0,
+    otherCosts: [],
+  });
   expect(lossOffer.payload?.runStartLossCredits).toBe(2);
 
   const tollSource = position();
@@ -508,7 +524,11 @@ it("does not extend paid-probe admission to separately quoted native start loss 
   const tollOffer = getLegalActions(tollSource, "runner").find(
     (a) => a.type === "start_run" && a.payload?.serverId === "hq",
   )!;
-  expect(tollOffer.costs).toEqual([{ clicks: 1 }]);
+  expect(observedStartCost(tollOffer.costs)).toEqual({
+    clicks: 1,
+    credits: 0,
+    otherCosts: [],
+  });
   expect(tollOffer.payload).toMatchObject({
     scoredRunStartTollForecastCredits: 2,
     scoredRunStartTollForecastUnpayable: false,

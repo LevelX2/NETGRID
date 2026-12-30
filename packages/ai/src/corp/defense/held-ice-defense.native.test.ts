@@ -161,13 +161,16 @@ it("keeps the funded last-click HQ defense and pays its actual rez before the re
     if (!action) throw Error(`No Corp continuation at ${s.timingPoint}`);
     s = play(s, action, decision.selectedChoices);
   }
-  expect(s.run?.attackedServerId).toMatch(/^r/);
+  expect(
+    s.corp.servers.find((server) => server.id === s.run?.attackedServerId)
+      ?.kind,
+  ).toBe("remote");
   expect(getPlayerView(s, "runner").own.agendaPoints).toBe(2);
   expect(
     s.corp.servers
       .find((x) => x.id === "hq")!
       .ice.filter((id) => s.cardInstances[id]?.rezzed),
-  ).toHaveLength(1);
+  ).toEqual([a.source]);
   expect(
     replayEvents(initial, s.eventLog.slice(initial.eventLog.length)),
   ).toMatchObject({ ok: true, actualFinalStateHash: hashState(s) });
