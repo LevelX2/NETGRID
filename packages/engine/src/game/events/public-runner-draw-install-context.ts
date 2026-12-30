@@ -7,7 +7,7 @@ import {
   type LegalAction,
   type PublicEventPayload,
 } from "@netgrid/shared";
-import { revealedSearchInstallEffect, searchOnlyChoiceProfile } from "../install/runner-draw-install-state";
+import { gripTrashSearchCapability, revealedSearchInstallEffect, searchOnlyChoiceProfile } from "../install/runner-draw-install-state";
 
 /** The canonical draw/install facts remain in their existing payload fields. */
 export function publicRunnerDrawInstallContext(
@@ -47,36 +47,68 @@ function publicRevealedSearchInstallContext(before: GameState, state: GameState,
   const p = action.payload;
   const previousSearch = before.pendingRunnerDrawInstall?.searchResult;
   const nextSearch = state.pendingRunnerDrawInstall?.searchResult;
-  const openingChoice = next && isChoiceSourceOf(next.source, "p3_37.search_stack_to_grip") &&
+  const openingChoice = next && (isChoiceSourceOf(next.source, "p3_37.search_stack_to_grip") ||
+    isChoiceSourceOf(next.source, "p3_37.search_trash_to_grip")) &&
     next.sourceCardDefinitionId !== undefined && next.cardSearchPresentation?.selectableFilter !== undefined;
   const openingInstall = (action.type === "play_event" || action.type === "activated_card_ability") && openingChoice &&
-    next.cardSearchPresentation!.installFoundCard === true &&
+    isChoiceSourceOf(next.source, "p3_37.search_stack_to_grip") && next.cardSearchPresentation!.installFoundCard === true &&
     revealedSearchInstallEffect(next.sourceCardDefinitionId!, next.cardSearchPresentation!.selectableFilter);
   const openingSearchOnly = (action.type === "play_event" || action.type === "activated_card_ability") && openingChoice &&
     searchOnlyChoiceProfile(next);
   const opening = openingInstall || openingSearchOnly;
-  const resolvingChoice = action.type === "resolve_choice" && previous && isChoiceSourceOf(previous.source, "p3_37.search_stack_to_grip") &&
+  const source = before.cardInstances[action.source];
+  const gripTrashSearch = action.type === "play_event" && p?.runnerCostPenaltySupportWindowOpened !== true &&
+    source && gripTrashSearchCapability(source.definitionId);
+  const trashedIds = gripTrashSearch ? before.runner.grip.filter(id => id !== action.source) : [];
+  const searchCount = Math.min(trashedIds.length, before.runner.stack.length);
+  const direct = gripTrashSearch && searchCount === 0;
+  if (gripTrashSearch && (action.side !== "runner" || p?.sourceDefinitionId !== source!.definitionId ||
+      p.trashedCount !== trashedIds.length || p.searchedCount !== searchCount ||
+      p.movedToGripCount !== 0 || p.stackShuffled !== !!direct ||
+      trashedIds.some(id => !state.runner.heap.includes(id))))
+    throw Error("public_revealed_search_prerequisite_invalid");
+  const resolvingChoice = action.type === "resolve_choice" && previous &&
+    (isChoiceSourceOf(previous.source, "p3_37.search_stack_to_grip") ||
+      isChoiceSourceOf(previous.source, "p3_37.search_trash_to_grip")) &&
     previous.sourceCardDefinitionId !== undefined && previous.cardSearchPresentation?.selectableFilter !== undefined;
-  const resolvingInstall = resolvingChoice && revealedSearchInstallEffect(previous.sourceCardDefinitionId!, previous.cardSearchPresentation!.selectableFilter);
+  const resolvingInstall = resolvingChoice && isChoiceSourceOf(previous.source, "p3_37.search_stack_to_grip") &&
+    revealedSearchInstallEffect(previous.sourceCardDefinitionId!, previous.cardSearchPresentation!.selectableFilter);
   const resolvingSearchOnly = resolvingChoice && searchOnlyChoiceProfile(previous);
   const resolving = resolvingInstall || resolvingSearchOnly;
   const continuing = p?.drawInstallFromSearch === true &&
     previousSearch !== undefined && before.pendingRunnerDrawInstall !== undefined &&
     revealedSearchInstallEffect(before.pendingRunnerDrawInstall.sourceDefinitionId, previousSearch.filter);
   if (!report) {
-    if (opening || resolving || continuing) throw Error("public_revealed_search_install_report_missing");
+    if (opening || resolving || continuing || direct) throw Error("public_revealed_search_install_report_missing");
     return {};
   }
   const { cursor, sourceDefinitionId, receipt } = report;
   const { phase } = receipt;
+  const gripTrashedCount = "gripTrashedCount" in receipt ? receipt.gripTrashedCount : undefined;
   if (cursor.startId !== CHRONICLE_START_SLOTS.revealedSearchInstall || cursor.lastReportedStateVersion !== state.stateVersion)
     throw Error("public_revealed_search_install_origin_invalid");
   const matches = (stored: typeof cursor | undefined) => stored?.originStateVersion === cursor.originStateVersion && stored.startId === cursor.startId;
-  if (phase === "opened") {
+  if (phase === "searched" && cursor.step === 0) {
+    if (!direct || next || source!.definitionId !== sourceDefinitionId ||
+        cursor.originStateVersion !== state.stateVersion || receipt.searchVisibility !== "private" ||
+        receipt.foundCount !== 0 || receipt.gripTrashedCount !== trashedIds.length ||
+        p?.hiddenZoneAction !== "p3_37_search_stack_to_grip" || p.searchedZone !== "runner_stack" ||
+        p.searchDestination !== "runner_grip" || p.selectedCount !== 0 || p.movedCardCount !== 0 ||
+        p.shufflePerformed !== true || p.shuffled !== true ||
+        p.publicRevealKind !== undefined || p.publicRevealDefinitionId !== undefined ||
+        p.publicRevealDefinitionIds !== undefined || p.revealedCount !== undefined)
+      throw Error("public_revealed_search_install_result_invalid");
+  } else if (phase === "opened") {
     if (!opening || !next || next.sourceCardDefinitionId !== sourceDefinitionId ||
         !matches(next.revealedSearchInstallChronicle) || cursor.step !== 0 ||
+        gripTrashedCount !== (gripTrashSearch ? trashedIds.length : undefined) ||
+        next.revealedSearchOrigin?.gripTrashedCount !== gripTrashedCount ||
         (receipt.searchOnly === true) !== !!openingSearchOnly ||
         (receipt.searchVisibility === "private") !== (openingSearchOnly === "private") ||
+        (receipt.searchSourceZone === "heap") !== (openingSearchOnly === "heap") ||
+        (openingSearchOnly === "heap" && (receipt.shuffled !== false || action.type !== "play_event" ||
+          p?.searchedZone !== "runner_heap" || p?.shufflePerformed !== false ||
+          next.revealedSearchOrigin?.searchSourceZone !== "heap" || next.revealedSearchOrigin.shuffleAfterwards !== false)) ||
         (next.revealedSearchOrigin?.sourceCardInstanceId !== action.source ||
           next.revealedSearchOrigin?.sourceActionType !== action.type) ||
         cursor.originStateVersion !== state.stateVersion)
@@ -85,11 +117,15 @@ function publicRevealedSearchInstallContext(before: GameState, state: GameState,
     if (!resolving || !previous || previous.sourceCardDefinitionId !== sourceDefinitionId ||
         (phase === "searched") !== !!resolvingSearchOnly ||
         (receipt.searchVisibility === "private") !== (resolvingSearchOnly === "private") ||
+        (receipt.searchSourceZone === "heap") !== (resolvingSearchOnly === "heap") ||
+        (resolvingSearchOnly === "heap" && (receipt.shuffled !== false ||
+          p?.searchedZone !== "runner_heap" || previous.revealedSearchOrigin?.searchSourceZone !== "heap" ||
+          previous.revealedSearchOrigin.shuffleAfterwards !== false)) ||
         (resolvingSearchOnly && (previous.revealedSearchOrigin === undefined || nextSearch)) ||
-        !matches(previous.revealedSearchInstallChronicle) || p?.shufflePerformed !== true)
+        !matches(previous.revealedSearchInstallChronicle) || p?.shufflePerformed !== (resolvingSearchOnly !== "heap"))
       throw Error("public_revealed_search_install_result_invalid");
     if (receipt.searchVisibility === "private") {
-      if (p.selectedCount !== receipt.foundCount || p.movedCardCount !== receipt.foundCount ||
+      if (receipt.gripTrashedCount !== undefined || p.selectedCount !== receipt.foundCount || p.movedCardCount !== receipt.foundCount ||
           p.publicRevealKind !== undefined || p.publicRevealDefinitionId !== undefined ||
           p.publicRevealDefinitionIds !== undefined || (p.revealedCount !== undefined && p.revealedCount !== 0))
         throw Error("public_revealed_search_install_result_invalid");

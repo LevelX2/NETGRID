@@ -26,7 +26,9 @@ export function stackInspectionFixture(
           { id: 381, quantity: 3 },
           { id: 227, quantity: 3 },
           { id: 591, quantity: 30 - extraRunnerCards.length },
-          ...extraRunnerCards.map((id) => ({ id, quantity: 1 })),
+          ...[...new Set(extraRunnerCards)].map((id) => ({
+            id, quantity: extraRunnerCards.filter(card => card === id).length,
+          })),
         ],
       },
       corpDeck: {

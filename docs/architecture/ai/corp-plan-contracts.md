@@ -553,6 +553,20 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl.
    Wertungsmodul bestätigter Einbau gelangt in das verbleibende Suchbudget.
    Ein zweckgebundener Geldzug kann auf diesem Weg keinen anderen
    Empfänger wählen.
+   Im unabhängigen Vergleich prüft die Suche nach jedem bekannten
+   Zwischenschritt, welche Zentrale bei einem Zugende jetzt offen wäre.
+   Bei gleichem Rang kommt der passende, finanzierbare Schutz zuerst.
+   Konkurrieren mehrere eigenständige Geldoperationen mit einem solchen
+   Einbau, bleiben Auszahlung und Einbau getrennte Fortsetzungen. Am
+   letzten Klick kann das Schließen einer möglichen Verlustlinie vor der
+   weiteren Auszahlung geprüft werden. Jeder Schritt benötigt die frische
+   Engine-Projektion und die Zustimmung des Fachmoduls. Für den Endpreis
+   zählen nur die erreichten Zugenden mit ihrem jeweiligen Schutz.
+   Die private Diagnose ordnet den Preis über `endings[].visit` der
+   konkreten Projektion zu. `valueScope: best_measured` kennzeichnet bei
+   offenen oder aus Rang- und Platzgründen ausgelassenen Zweigen den
+   besten erreichten Wert. Er ist keine Obergrenze für den ersten Klick.
+   Siehe [Eröffnungsprobe](projekt-meister.md#erst-geld-oder-erst-ice).
 3. Ein unmittelbar verdeckter Kartenzug behält seinen Platz ohne gemessenen
    Endwert. Eine bedingte Schätzung wird gesondert ausgewiesen.
    Eine Teilwahl setzt eine messbare bisherige Wahl und mindestens eine
@@ -962,8 +976,10 @@ Teilvergleich keinen Vorsprung gegenüber ihm.
 
 Bei ausgeschöpftem Budget kann ein Einstieg mehrere vollständig gemessene
 Zugenden besitzen. Maestro H vergleicht sie im selben Platz und übernimmt
-den besten belegten Weg samt Folgeaktionen. Gleichstand erhält den ersten
-Weg. Die Diagnose unterscheidet `first_measured_paths` für je einen Weg,
+den besten belegten Weg samt Folgeaktionen. Bei gleichem Wert gilt die
+[freie Wahl](#freie-wahl-bei-gleichen-zugwerten), sonst bleibt bei
+Gleichstand der erste Weg erhalten. Die Diagnose unterscheidet
+`first_measured_paths` für je einen Weg,
 `measured_paths` für mehrere erreichte Wege und `completed_search` für
 den Abschluss aller Suchzweige innerhalb der Suchregeln. Die beiden
 ersten Fälle bleiben Teilvergleiche. Besuchszahlen und offene Zweige
@@ -995,6 +1011,35 @@ und den erreichbaren Punktgewinn des Runners. Eine solche Linie bleibt
 angreifbar. In den [nativen Gegenproben](../../../packages/ai/src/simulation/meister-install-window.native.test.ts)
 kann der Runner dieselbe Agenda vor der Wertung mit einem einzigen Run
 stehlen. Oldboys Planangebot bleibt unverändert.
+
+#### Freie Wahl bei gleichen Zugwerten
+
+Maestro H betrachtet im freien Vergleich die Mittel nach gemeinsamer
+Abwehr. Der Beleg nennt für jedes gemessene Zugende die freien Credits
+(`endings[].free`). Bei gleichem Gesamtwert kann ein anderer Weg desselben
+Einstiegs mehr davon erhalten. Dafür müssen beide Wege bis zum Zugende
+reichen und in Zugriff auf die Zentralen und das gefährdetste Fort,
+Verlustrisiko, Punktausbeute, Wertungsfenstern und Handüberfüllung
+übereinstimmen. Das Geld erhält keinen zweiten linearen Bonus.
+
+Zwischen Einstiegen gehen die fachlichen Vergleiche etwa zur Wertung,
+Wirtschaft und bereits geprüften Fortsetzung vor. Bleiben mehrere
+Spitzenwege über der Empfehlung, vergleicht
+[`fundedTurnTie`](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+die finanzierten Zugenden ohne erhöhtes Risiko. Es gelten zuerst die
+Kriterien von `compareTurnEnds`, dann die freien Credits. Bei weiterem
+Gleichstand kommt eine Kartenaktion vor einem einfachen Geldklick.
+Zuletzt entscheidet die gebundene Aktionskennung stabil. Der Beleg
+`funded_turn` nennt die ursprüngliche Spitze und je Alternative das
+entscheidende Merkmal.
+
+Liegt die Empfehlung selbst an der Spitze, darf dieser Vergleich nur
+einen Geldklick, eine unmittelbare Einnahme oder eine bezahlte zusätzliche
+ICE-Schicht zugunsten eines vergleichbaren Zugendes mit mehr freien
+Credits verdrängen. Die Schutzpriorität, der besondere Vergleich bei
+einer einzigen F&E-Pflicht und der Transfer aus HQ bleiben eigenständig.
+Ohne bewertete Referenz gibt es hier keinen Wechsel. Ein unbekannter
+Nachzug ist kein gemessenes Zugende.
 
 #### Verteidigung der Zentralen und früher Fortbau
 

@@ -1,5 +1,6 @@
 import type {
   CardToGripSearchFilter,
+  StackInspectionAuthority,
   CardDefinition,
   CardInstanceId,
   GameState,
@@ -10,6 +11,8 @@ import type {
   CardEffectHiddenInfoResult,
   CardEffectPrivateLookResult,
 } from "./effect-execution-types";
+
+import type { ChronicleOutputContext } from "../mechanics/chronicle-output-context";
 
 export type CardImplementationRuntimeHiddenDependencies = {
   shuffleRunnerPile: (
@@ -173,7 +176,9 @@ export type CardImplementationRuntimeHiddenDependencies = {
     costPerTaken: number,
     revealTakenToCorp: true,
     shuffleRemainder: boolean,
-    maxTaken?: number,
+    maxTaken: number | undefined,
+    authority: StackInspectionAuthority,
+    output?: ChronicleOutputContext,
   ) => CardEffectHiddenInfoResult;
   startLookTopStackTakeOneArrangeRestChoice: (
     state: GameState,

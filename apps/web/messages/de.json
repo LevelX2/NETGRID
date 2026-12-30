@@ -3776,7 +3776,9 @@
   },
   "Chronicle": {
     "resultList": {
+      "gripTrashed": "{count, plural, one {# Karte aus dem Grip getrasht} other {# Karten aus dem Grip getrasht}}",
       "searchOpen": "Stack-Suche: Auswahl offen",
+      "heapSearchOpen": "Heap-Suche: Auswahl offen",
       "played": "{source} gespielt:",
       "activated": "{source} aktiviert:",
       "source": "{source}:",

@@ -1,3 +1,5 @@
+import type { ChronicleOutputContext } from "../mechanics/chronicle-output-context";
+
 import { refillBasicAdvanceCreditBank } from "../mechanics/corp-development";
 import type {
   CardCreditGainContinuation,
@@ -55,6 +57,7 @@ export function executeCardImplementationLifecycleEffects(
     CardCreditGainContinuation,
     { kind: "card_effect_immediate_lifecycle" }
   >,
+  output?: ChronicleOutputContext,
 ): void {
   if (lifecycle === "on_rez" && !continuation) {
     const refill = refillBasicAdvanceCreditBank(state, cardId);
@@ -177,7 +180,9 @@ export function executeCardImplementationLifecycleEffects(
         revealTakenToCorp,
         shuffleRemainder,
         maxTaken,
+        effectIndex,
       ) => {
+        if (lifecycle !== "on_install") throw Error("stack_inspection_lifecycle_unsupported");
         return deps.startLookTopStackTakeMatchingChoice(
           state,
           legalAction,
@@ -189,6 +194,8 @@ export function executeCardImplementationLifecycleEffects(
           revealTakenToCorp,
           shuffleRemainder,
           maxTaken,
+          { kind: "on_install", effectIndex },
+          output,
         );
       },
       addHostedCredits: (sourceCardId, amount) =>
@@ -276,6 +283,7 @@ export function resumeCardImplementationLifecycleAfterCreditGain(
     CardCreditGainContinuation,
     { kind: "card_effect_immediate_lifecycle" }
   >,
+  output?: ChronicleOutputContext,
 ): void {
   if (state.pendingChoice || state.pendingCorpCreditGainReplacement)
     throw new Error("Der Credit-Gain ist noch nicht abgeschlossen.");
@@ -291,5 +299,6 @@ export function resumeCardImplementationLifecycleAfterCreditGain(
     continuation.lifecycle,
     undefined,
     continuation,
+    output,
   );
 }

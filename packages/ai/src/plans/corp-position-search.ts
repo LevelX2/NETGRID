@@ -69,7 +69,10 @@ export type PlanCheck = (
   compareWithHold?: (review: InstallReview) => void,
 ) => string | null;
 export type CorpPositionOutlook = {
+  // Private index of the actual Engine projection, not a plan or action ID.
+  endVisit?: number;
   review?: {
+    pruned?: number;
     checked: number;
     refused: {
       depth: number;
@@ -111,7 +114,10 @@ export function projectReviews(roots: CorpPositionOutlook[]) {
 }
 // Only complete endpoints are collected. Their exact action matchers
 // remain private even when the search still has unexplored branches.
-type CompletedEnd = Pick<CorpPositionOutlook, "steps" | "after" | "income"> & {
+type CompletedEnd = Pick<
+  CorpPositionOutlook,
+  "steps" | "after" | "income" | "endVisit"
+> & {
   path: readonly VerifiedNext[];
 };
 const completed = new WeakMap<CorpPositionOutlook, CompletedEnd[]>();
@@ -155,17 +161,22 @@ export function completedSiblings(
   );
 }
 
-// Each sibling belongs to its original executable head. Equal prices
-// preserve the original continuation, independently of other plans.
+// Each sibling belongs to its original executable head. The price owner
+// may separate equal totals using the measured consequences of that head.
 export function bestEndingSlots(
   count: number,
   extra: readonly { option: number }[],
   scores: readonly number[],
+  preferEqual?: (next: number, current: number) => boolean,
 ) {
   const selected = Array.from({ length: count }, (_, i) => i);
   extra.forEach(({ option }, i) => {
     const slot = count + i;
-    if (scores[slot]! > scores[selected[option]!]!) selected[option] = slot;
+    const current = selected[option]!;
+    if (
+      scores[slot]! > scores[current]! ||
+      (scores[slot] === scores[current] && preferEqual?.(slot, current))
+    ) selected[option] = slot;
   });
   return selected;
 }
@@ -353,6 +364,24 @@ export function positionOutlooks(
         entries.some(
           ({ option }) => isAgendaTransferLayer(option) || isFortReuse(option),
         )));
+  // An ordinary payment and a central installation compete for different
+  // jobs. Keep both orders inside the existing search, with a new owner
+  // check after each step. No score, state or permission travels with it.
+  const independentIncome = new Map<string, number>();
+  if (fairComparison && collection === "competition" && planCheck) {
+    for (const [i, { binding, option }] of entries.entries()) {
+      const action = heads[i]!;
+      if (
+        action.type === "play_operation" &&
+        option.provider === "economy" &&
+        option.role === "economy" &&
+        binding.need === null &&
+        option.funding?.kind === "income" &&
+        option.funding.gain > 0
+      )
+        independentIncome.set(action.source, option.funding.gain);
+    }
+  }
   const currentIncomeSources = new Map(
     (transferComparison ? s.offers : []).flatMap(({ head }) => {
       const order = s.funding.get(head.candidateId);
@@ -570,10 +599,15 @@ export function positionOutlooks(
     // the joint reserve and access after both installations.
     const centralRisk =
       collection === "competition" &&
-      !n.path.length &&
-      isMaterialCentralInstall(offers[n.root]!)
+      (fairComparison ||
+        (!n.path.length && isMaterialCentralInstall(offers[n.root]!)))
         ? after.attack
         : null;
+    const incomeOrders =
+      independentIncome.size >= 2 &&
+      (independentIncome.has(head.source) ||
+        isMaterialCentralInstall(offers[n.root]!)) &&
+      !entries[n.root]!.recipient;
     const chain =
       forecast.openingFort &&
       planCheck &&
@@ -737,7 +771,8 @@ export function positionOutlooks(
           collection === "competition" &&
           planCheck &&
           type === "play_operation" &&
-          currentIncomeSources.has(source) &&
+          (currentIncomeSources.has(source) ||
+            (incomeOrders && independentIncome.has(source))) &&
           view.own.gripOrHq.some(
             (c) => c.instanceId === source && c.type === "operation",
           );
@@ -971,10 +1006,16 @@ export function positionOutlooks(
             centralRisk[server] > 0 &&
             offered >= 0 &&
             isMaterialCentralInstall(offers[offered]!) === true);
-        // One sibling per rank fits the shared budget. Order ordinary
-        // payouts by their certified net receipt before pruning siblings.
-        // The projected owner and the real step still have to approve it.
-        const income = ordinaryIncome ? currentIncomeSources.get(source)! : 0;
+        // On competing income paths prefer the cheaper up-front payment
+        // to keep the second operation feasible. Neither ordering nor a
+        // printed price can substitute for the projected owner review.
+        const income = ordinaryIncome
+          ? (currentIncomeSources.get(source) ?? independentIncome.get(source)!)
+          : 0;
+        const coverCost =
+          exposed && offered >= 0
+            ? offers[offered]!.protection?.rez
+            : undefined;
         return [
           {
             move,
@@ -986,6 +1027,7 @@ export function positionOutlooks(
             place: directFort,
             offeredAgenda,
             exposed,
+            coverCost,
             fundedCentral,
             income,
           },
@@ -995,6 +1037,14 @@ export function positionOutlooks(
         (a, b) =>
           a.rank - b.rank ||
           Number(b.exposed) - Number(a.exposed) ||
+          (fairComparison &&
+          a.coverCost !== undefined &&
+          b.coverCost !== undefined
+            ? a.coverCost - b.coverCost
+            : 0) ||
+          (incomeOrders && a.income && b.income
+            ? a.move.credits - b.move.credits
+            : 0) ||
           b.income - a.income ||
           (a.income ? a.move.source.localeCompare(b.move.source) : 0),
       );
@@ -1006,6 +1056,9 @@ export function positionOutlooks(
       : undefined;
     for (const option of options) {
       if (branches.length === 3) {
+        if (fairComparison && b.review)
+          b.review.pruned =
+            (b.review.pruned ?? 0) + options.length - options.indexOf(option);
         if (skippedReasons)
           for (const rest of options.slice(options.indexOf(option)))
             skippedReasons.set(rest, "branch_limit");
@@ -1013,6 +1066,8 @@ export function positionOutlooks(
       }
       const admitted = branches.find((x) => x.rank === option.rank);
       if (admitted && !option.offeredAgenda) {
+        if (fairComparison && b.review)
+          b.review.pruned = (b.review.pruned ?? 0) + 1;
         skippedReasons?.set(
           option,
           admitted.exposed && !option.exposed
@@ -1132,6 +1187,14 @@ export function positionOutlooks(
             ? "expanded"
             : "no_successor";
     if (stop === "turn_complete") forecast.windows?.set(after, q.runnerWindow);
+    const measurement =
+      fairComparison &&
+      collection === "competition" &&
+      stop === "turn_complete" &&
+      after.attack &&
+      after.window === "measured"
+        ? { endVisit: limit - budget }
+        : undefined;
     // A closed turn takes precedence over an unresolved prefix. Never
     // use paid income as if it still remained in the treasury.
     const income = purposeCredits
@@ -1175,6 +1238,7 @@ export function positionOutlooks(
       ) {
         const ends = completed.get(b) ?? [];
         ends.push({
+          ...measurement,
           steps,
           after,
           path: n.path,
@@ -1190,6 +1254,7 @@ export function positionOutlooks(
       if (fairComparison && !measurableEnd.has(n.root)) {
         const first = {
           ...b,
+          ...measurement,
           steps,
           after,
           stop,
@@ -1235,7 +1300,13 @@ export function positionOutlooks(
     }
     if (score > quality[n.root]!) {
       quality[n.root] = score;
-      Object.assign(b, { steps, after, stop, ...(income ? { income } : {}) });
+      Object.assign(b, {
+        ...measurement,
+        steps,
+        after,
+        stop,
+        ...(income ? { income } : {}),
+      });
       nextSteps.set(b, n.path);
     }
     if (stop === "expanded") {
@@ -1271,11 +1342,26 @@ export function positionOutlooks(
         );
       const hold =
         finishHold && branches.find((x) => x.move.type === "gain_credit");
+      // A prefix that spent its free click on protection still needs its
+      // payout (and vice versa). Complete the alternative before opening
+      // a third prefix. Each visit still spends one projection.
+      const next = branches[0]!;
+      const finishOrder =
+        incomeOrders &&
+        view.own.clicks === 1 &&
+        next.move.clicks === 1 &&
+        (next.exposed || next.income > 0);
+      const lastCover =
+        finishOrder && after.attack?.terminal && next.income
+          ? branches.find((b) => b.exposed && b.move.clicks === 1)
+          : undefined;
       const firstMove = hold
         ? hold.move
-        : finish && (!extraProject || branches[0]!.rank < 3)
-          ? branches[0]!.move
-          : undefined;
+        : finishOrder && !extraProject
+          ? (lastCover ?? next).move
+          : finish && (!extraProject || next.rank < 3)
+            ? next.move
+            : undefined;
       // Finish the paid campaign within its own fair share before
       // trying unrelated siblings. Score and advancement retain priority.
       const collectFirst =

@@ -1,3 +1,4 @@
+import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 import {
   delayedAgendaAccessStartSourceIds,
   delayedAgendaAccessEntryIsDue,
@@ -121,6 +122,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     state: GameState,
     effects?: AutomaticEffectCollector,
     legalAction?: LegalAction,
+    output?: ChronicleOutputContext,
   ): void {
     expireTurnBoundExtraActionGrants(state);
     requireRunnerTurnRunHistory(state).current = [];
@@ -201,7 +203,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     resolveCorpAdvancementDebitsAtRunnerStart(state, effects);
     untapRunnerCardsAtTurnStart(state);
     refillCentralRunCreditBanks(state, effects);
-    applyRunnerStartOfTurnEffects(state, effects, "begin", legalAction);
+    applyRunnerStartOfTurnEffects(state, effects, "begin", legalAction, undefined, output);
   }
 
   function returnCorpTemporaryInstallRezCredits(
@@ -248,9 +250,10 @@ export function createTurnRunnerStartRuntimeResolvers(
     resumePoint: "begin" | "after_delayed_install_choice" = "begin",
     legalAction?: LegalAction,
     counterEffectStartIndex = 0,
+    output?: ChronicleOutputContext,
   ): void {
     if (resumePoint === "after_delayed_install_choice") {
-      resumeRunnerStartOfTurnOrdering(state, effects);
+      resumeRunnerStartOfTurnOrdering(state, effects, output);
       return;
     }
     if (state.delayedAccessEffects) {
@@ -346,12 +349,13 @@ export function createTurnRunnerStartRuntimeResolvers(
       }
       flags.startOfTurnFloatingCreditsApplied = true;
     }
-    resumeRunnerStartOfTurnOrdering(state, effects);
+    resumeRunnerStartOfTurnOrdering(state, effects, output);
   }
 
   function resumeRunnerStartOfTurnOrdering(
     state: GameState,
     effects?: AutomaticEffectCollector,
+    output?: ChronicleOutputContext,
   ): void {
     if (
       state.pendingChoice ||
@@ -379,9 +383,9 @@ export function createTurnRunnerStartRuntimeResolvers(
         ...resolved,
         automaticSourceId,
       ].sort();
-      resolveRunnerStartOfTurnSource(state, automaticSourceId, effects);
+      resolveRunnerStartOfTurnSource(state, automaticSourceId, effects, output);
       if (state.pendingChoice) return;
-      resumeRunnerStartOfTurnOrdering(state, effects);
+      resumeRunnerStartOfTurnOrdering(state, effects, output);
       return;
     }
     if (remaining.length > 1) {
@@ -391,9 +395,9 @@ export function createTurnRunnerStartRuntimeResolvers(
     if (remaining.length === 1) {
       const sourceId = remaining[0]!;
       flags.runnerStartOfTurnResolvedSourceIds = [...resolved, sourceId].sort();
-      resolveRunnerStartOfTurnSource(state, sourceId, effects);
+      resolveRunnerStartOfTurnSource(state, sourceId, effects, output);
       if (state.pendingChoice) return;
-      resumeRunnerStartOfTurnOrdering(state, effects);
+      resumeRunnerStartOfTurnOrdering(state, effects, output);
       return;
     }
     if (queueIncubatorStartOfTurnTransforms(state)) return;
@@ -497,6 +501,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     state: GameState,
     legalAction: LegalAction,
     playerAction: import("@netgrid/shared").PlayerAction,
+    output?: ChronicleOutputContext,
   ): void {
     const choice = state.pendingChoice;
     if (!isChoiceSourceOf(choice?.source, "runner_start.order"))
@@ -524,8 +529,8 @@ export function createTurnRunnerStartRuntimeResolvers(
     delete state.pendingChoice;
     flags.runnerStartOfTurnResolvedSourceIds = [...resolved, sourceId].sort();
     const effects: ResolvedGameEffect[] = [];
-    resolveRunnerStartOfTurnSource(state, sourceId, effects);
-    if (!state.pendingChoice) resumeRunnerStartOfTurnOrdering(state, effects);
+    resolveRunnerStartOfTurnSource(state, sourceId, effects, output);
+    if (!state.pendingChoice) resumeRunnerStartOfTurnOrdering(state, effects, output);
     links.appendResolvedEffectsToPayload(legalAction, effects);
   }
 
@@ -533,6 +538,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     state: GameState,
     sourceId: CardInstanceId,
     effects?: AutomaticEffectCollector,
+    output?: ChronicleOutputContext,
   ): void {
     if (delayedAgendaAccessStartSourceIds(state).includes(sourceId)) {
       resolveDelayedAgendaAccessStartSource(state, sourceId, effects);
@@ -578,7 +584,7 @@ export function createTurnRunnerStartRuntimeResolvers(
       "delayed_install_with_counter_countdown"
     ) {
       applyDelayedInstallStartOfTurn(
-        deps.runnerSpecialTriggerExecutionHost(state),
+        deps.runnerSpecialTriggerExecutionHost(state, output),
         effects,
         sourceId,
       );

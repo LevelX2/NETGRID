@@ -169,10 +169,27 @@ export function startSearchTrashToGripActivation(
       };
     }),
   });
-  const payload = buildSearchTrashToGripPayload({
-    sourceDefinitionId: input.sourceDefinitionId,
-    filter: input.filter,
-  });
+  const heap = searchOnlyChoiceProfile(host.state.pendingChoice) === "heap";
+  if (heap) {
+    const cursor = createChronicleFlowCursor(host.state, CHRONICLE_START_SLOTS.revealedSearchInstall);
+    host.legalAction.revealedSearchInstallChronicle = {
+      cursor: reportChronicleFlowCursor(host.state, cursor),
+      sourceDefinitionId: input.sourceDefinitionId,
+      receipt: { kind: "revealedSearchInstall", phase: "opened", searchOnly: true, searchSourceZone: "heap", shuffled: false },
+    };
+    host.state.pendingChoice.revealedSearchInstallChronicle = cursor;
+    host.state.pendingChoice.revealedSearchOrigin =
+      bindRevealedSearchOrigin(host.cards.definitionFor(input.sourceCardId), host.legalAction,
+        { sourceZone: "heap", filter: input.filter, revealToCorp: false, shuffleAfterwards: false },
+        host.state.pendingChoice.stateVersion, host.state.pendingChoice.maxSelections);
+  }
+  const payload = {
+    ...buildSearchTrashToGripPayload({
+      sourceDefinitionId: input.sourceDefinitionId,
+      filter: input.filter,
+    }),
+    ...(heap ? { shufflePerformed: false } : {}),
+  };
   host.legalAction.payload = {
     ...(host.legalAction.payload ?? {}),
     ...payload,
@@ -189,6 +206,7 @@ export function startSearchStackToGripActivation(
     revealToCorp: boolean;
     shuffleAfterwards: true;
     selectionCount?: number;
+    gripTrashedCount?: number;
     optional?: true;
     installFoundCard?: true;
     distinctTitleLimit?: number;
@@ -236,7 +254,8 @@ export function startSearchStackToGripActivation(
     host.legalAction.revealedSearchInstallChronicle = {
       cursor: reportChronicleFlowCursor(host.state, cursor),
       sourceDefinitionId: input.sourceDefinitionId,
-      receipt: { kind: "revealedSearchInstall", phase: "opened", ...(searchOnly ? { searchOnly: true as const, ...(searchOnly === "private" ? { searchVisibility: "private" as const } : {}) } : {}) },
+      receipt: { kind: "revealedSearchInstall", phase: "opened", ...(searchOnly ? { searchOnly: true as const, ...(searchOnly === "private" ? { searchVisibility: "private" as const,
+        ...(input.gripTrashedCount === undefined ? {} : { gripTrashedCount: input.gripTrashedCount }) } : {}) } : {}) },
     };
     host.state.pendingChoice.revealedSearchInstallChronicle = cursor;
     host.state.pendingChoice.revealedSearchOrigin =

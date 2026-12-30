@@ -1,3 +1,4 @@
+import { createChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 import type {
   CardInstanceId,
   GameState,
@@ -302,12 +303,14 @@ describe("perform-action dispatcher", () => {
     const { host: performHost, calls } = host();
     const state = { stateVersion: 1 } as GameState;
     const action = legalAction("gain_credit");
-    const executor = createPerformActionExecutor((receivedState) => {
+    const output = createChronicleOutputContext(state);
+    const executor = createPerformActionExecutor((receivedState, receivedOutput) => {
       expect(receivedState).toBe(state);
+      expect(receivedOutput).toBe(output);
       return performHost;
     });
 
-    executor(state, action, playerAction(action.actionId));
+    executor(state, action, playerAction(action.actionId), output);
 
     expect(calls.economy).toHaveBeenCalledWith(action);
   });

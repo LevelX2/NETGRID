@@ -1,3 +1,4 @@
+import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 import { resolveStoredAccessTrashAbility } from "../run/stored-access-trash-run";
 import { bankHardwareTrashRun } from "../run/hardware-trash-restricted-run";
 import { bankStrengthMarkerCentralRun } from "../run/strength-marker-central-run";
@@ -19,6 +20,7 @@ import type {
   GameState,
   LegalAction,
   PlayerAction,
+  TurnBoundExtraActionGrant,
 } from "@netgrid/shared";
 import {
   handleTriggerAbilityExecution,
@@ -135,7 +137,7 @@ export type PerformActionExecutionHost = {
 
 export type PerformActionExecutionDependencies = {
   turn: {
-    turnBasicExecutionHost: (state: GameState) => TurnBasicExecutionHost;
+    turnBasicExecutionHost: (state: GameState, output: ChronicleOutputContext) => TurnBasicExecutionHost;
   };
   economy: {
     creditEconomyExecutionHost: (
@@ -149,19 +151,25 @@ export type PerformActionExecutionDependencies = {
     ) => boolean;
     triggerAbilityExecutionHost: (
       state: GameState,
+      output: ChronicleOutputContext,
     ) => TriggerAbilityExecutionHost;
   };
   cardImplementation: {
     activatedCardImplementationExecutionHost: (
       state: GameState,
       legalAction: LegalAction,
+      output: ChronicleOutputContext,
     ) => ActivatedCardImplementationExecutionHost;
   };
   play: {
-    playCardExecutionHost: (state: GameState) => PlayCardExecutionHost;
+    playCardExecutionHost: (state: GameState, output: ChronicleOutputContext) => PlayCardExecutionHost;
   };
   install: {
-    installCardHost: (state: GameState) => InstallCardHost;
+    installCardHost: (
+      state: GameState,
+      resumedGrant: TurnBoundExtraActionGrant | undefined,
+      output: ChronicleOutputContext,
+    ) => InstallCardHost;
   };
   board: {
     boardStateActionExecutionHost: (
@@ -202,21 +210,23 @@ export type PerformActionExecutionDependencies = {
   choices: {
     pendingChoiceResolutionHost: (
       state: GameState,
+      output: ChronicleOutputContext,
     ) => PendingChoiceResolutionHost;
   };
 };
 
 export function createPerformActionExecutor(
-  hostForState: (state: GameState) => PerformActionExecutionHost,
+  hostForState: (state: GameState, output: ChronicleOutputContext) => PerformActionExecutionHost,
 ): (
   state: GameState,
   legalAction: LegalAction,
   playerAction: PlayerAction,
+  output: ChronicleOutputContext,
 ) => void {
-  return (state, legalAction, playerAction) => {
+  return (state, legalAction, playerAction, output) => {
     if (executeMaintenanceAction(state, legalAction)) return;
     holdMovementRootRezWindowForPass(state, legalAction);
-    performAction(hostForState(state), legalAction, playerAction);
+    performAction(hostForState(state, output), legalAction, playerAction);
   };
 }
 
@@ -226,12 +236,13 @@ export function createPerformActionExecutorFromDependencies(
   state: GameState,
   legalAction: LegalAction,
   playerAction: PlayerAction,
+  output: ChronicleOutputContext,
 ) => void {
-  return createPerformActionExecutor((state) => ({
+  return createPerformActionExecutor((state, output) => ({
     turn: {
       handleTurnBasicExecution: (legalAction) =>
         handleTurnBasicExecution(
-          dependencies.turn.turnBasicExecutionHost(state),
+          dependencies.turn.turnBasicExecutionHost(state, output),
           legalAction,
         ),
     },
@@ -251,12 +262,12 @@ export function createPerformActionExecutorFromDependencies(
           )
         )
           return;
-        const trigger = dependencies.abilities.triggerAbilityExecutionHost(state);
+        const trigger = dependencies.abilities.triggerAbilityExecutionHost(state, output);
         if (resolveStoredAccessTrashAbility(state,legalAction,{
           spendClick:()=>trigger.actions.spendClick(state,"runner"),
           spendCredits:(amount)=>trigger.credits.spend(state,"runner",amount),
           drawCards:(amount)=>{
-            const draw=dependencies.turn.turnBasicExecutionHost(state).draw;
+            const draw=dependencies.turn.turnBasicExecutionHost(state, output).draw;
             const summary=draw.drawRunnerCards(state,amount,"auto");
             draw.applyRunnerDrawSummaryPayload(state,legalAction,summary);
             return summary.drawnCount;
@@ -271,7 +282,7 @@ export function createPerformActionExecutorFromDependencies(
         if (
           beginRunnerDeckHostSwitch(state, legalAction, (id) => {
             const leave =
-              dependencies.install.installCardHost(state).lifecycle
+              dependencies.install.installCardHost(state, undefined, output).lifecycle
                 .executeOnLeavePlay;
             if (!leave) throw Error("deck_host_leave_play_handler_missing");
             leave(legalAction, id);
@@ -284,7 +295,7 @@ export function createPerformActionExecutorFromDependencies(
           executeRunnerProgramSwap(
             state,
             legalAction,
-            dependencies.play.playCardExecutionHost(state).programSwap,
+            dependencies.play.playCardExecutionHost(state, output).programSwap,
           )
         )
           return;
@@ -292,6 +303,7 @@ export function createPerformActionExecutorFromDependencies(
           dependencies.cardImplementation.activatedCardImplementationExecutionHost(
             state,
             legalAction,
+            output,
           ),
         );
       },
@@ -299,14 +311,14 @@ export function createPerformActionExecutorFromDependencies(
     play: {
       handlePlayCardExecution: (legalAction) =>
         handlePlayCardExecution(
-          dependencies.play.playCardExecutionHost(state),
+          dependencies.play.playCardExecutionHost(state, output),
           legalAction,
         ),
     },
     install: {
       executeInstallCard: (legalAction) =>
         executeInstallCard(
-          dependencies.install.installCardHost(state),
+          dependencies.install.installCardHost(state, undefined, output),
           legalAction,
         ),
     },
@@ -384,7 +396,7 @@ export function createPerformActionExecutorFromDependencies(
     choices: {
       resolvePendingChoice: (legalAction, playerAction) =>
         resolvePendingChoice(
-          dependencies.choices.pendingChoiceResolutionHost(state),
+          dependencies.choices.pendingChoiceResolutionHost(state, output),
           legalAction,
           playerAction,
         ),

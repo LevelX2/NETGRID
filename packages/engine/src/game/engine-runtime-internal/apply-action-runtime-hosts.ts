@@ -1,3 +1,4 @@
+import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 import { type GameState } from "@netgrid/shared";
 import {
   corpInstalledCardIds,
@@ -36,7 +37,7 @@ export function createApplyActionRuntimeHosts(
   import("./action-runtime-port").ActionRuntimePort,
   "turnBasicExecutionHost" | "creditEconomyExecutionHost"
 > {
-  function turnBasicExecutionHost(state: GameState): TurnBasicExecutionHost {
+  function turnBasicExecutionHost(state: GameState, output: ChronicleOutputContext): TurnBasicExecutionHost {
     return {
       state,
       draw: {
@@ -50,7 +51,7 @@ export function createApplyActionRuntimeHosts(
         spendClicks,
         stopRunnerRestrictedActionSequence:
           deps.stopValuPakProgramInstallSequence,
-        endTurn: deps.endTurn,
+        endTurn: (state, side, action) => deps.endTurn(state, side, action, output),
       },
       credits: {
         spendRunnerTagRemovalCredits: deps.spendRunnerTagRemovalCredits,

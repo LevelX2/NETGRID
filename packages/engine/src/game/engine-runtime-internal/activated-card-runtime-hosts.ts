@@ -23,6 +23,7 @@ import { cardImplementationForDefinitionId } from "../../card-implementations/re
 import { resolveActivatedCardImplementationAbility } from "../../ability-engine/card-implementation-runtime";
 import type { ActivatedCardAbilityImplementation } from "../../ability-engine/definition-types";
 import { activatedAbilityAtTiming } from "../../ability-engine/definition-types";
+import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 import type { RuntimeDeps } from "./runtime-shared";
 
 export function createActivatedCardRuntimeHosts(
@@ -142,6 +143,7 @@ export function createActivatedCardRuntimeHosts(
   function activatedCardImplementationExecutionHost(
     state: GameState,
     legalAction: LegalAction,
+    output: ChronicleOutputContext,
   ) {
     return {
       state,
@@ -164,6 +166,8 @@ export function createActivatedCardRuntimeHosts(
             deps.cardImplementationRuntimeDeps,
             state,
             actionToResolve,
+            undefined,
+            output,
           ),
       },
     };

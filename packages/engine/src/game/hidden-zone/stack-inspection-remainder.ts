@@ -1,3 +1,4 @@
+import { assertStackInspectionOrigin } from "./stack-inspection-origin";
 import { isChoiceSourceOf, bindChoiceSource } from "@netgrid/shared";
 import type {
   CardDefinition,
@@ -10,7 +11,7 @@ import type {
 import { selectedHiddenCardChoiceIds } from "../choices/hidden-zone-choice";
 
 type StackInspectionRemainderHost = {
-  state: Pick<GameState, "runner" | "pendingChoice" | "stateVersion">;
+  state: Pick<GameState, "runner" | "pendingChoice" | "stateVersion" | "cardInstances" | "specialZones">;
   cards: { definitionFor: (cardId: CardInstanceId) => CardDefinition };
   choice: ChoiceRequest;
   playerAction: PlayerAction;
@@ -39,6 +40,8 @@ export function finishStackInspectionRemainder(
     }),
     sourceCardInstanceId: source.sourceCardId,
     sourceCardDefinitionId: source.sourceDefinitionId,
+    ...(host.choice.stackInspectionOrigin ? { stackInspectionOrigin: host.choice.stackInspectionOrigin } : {}),
+    ...(host.choice.stackInspectionChronicle ? { stackInspectionChronicle: host.choice.stackInspectionChronicle } : {}),
     side: "runner",
     prompt: "Angesehene Karten unter dem Stack anordnen",
     kind: "select_cards",
@@ -85,6 +88,7 @@ export function resolveStackInspectionRemainder(
   const { choice } = host;
   if (!isChoiceSourceOf(choice.source, "p3_37.look_top_stack_order_remainder"))
     return { handled: false };
+  assertStackInspectionOrigin(host.state, choice, host.cards.definitionFor);
   if (
     choice.side !== "runner" ||
     choice.sourceCardDefinitionId === undefined ||

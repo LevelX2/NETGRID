@@ -8,6 +8,9 @@ export type CompletionDrawProfile = keyof typeof COMPLETION_DRAW_PREFIXES;
 export type CompletionDrawPhase = "opened" | "result";
 
 /** Damage rewards may open before income suspends them for a second Choice. */
+/** New multi-start producers share this reserved per-transition namespace. */
+export const CHRONICLE_DYNAMIC_START_BASE = 32;
+
 export const CHRONICLE_START_SLOTS = { choice: 0, drawInstall: 1, firstDamage: 2, expose: 3, freeMaintenance: 4, turnStartTagRoll: 5, discardPriceHq: 6, revealedSearchInstall: 7 } as const;
 
 /** Private continuation provenance; its public part contains no report clock. */
@@ -28,9 +31,11 @@ export type ExposureReceiptPhase = "prevention" | "revealed" | "closed" | "preve
 export type DiscardPriceHqReceiptPhase = "choose" | "shown" | "done" | "empty";
 export type RevealedSearchInstallReceiptPhase = "opened" | "found" | "offered" | "installing" | "installed" | "declined" | "unavailable" | "empty" | "searched";
 export type RevealedSearchInstallReceipt =
-  | { kind: "revealedSearchInstall"; phase: "opened"; searchOnly?: true; searchVisibility?: "private" }
-  | { kind: "revealedSearchInstall"; phase: Exclude<RevealedSearchInstallReceiptPhase, "opened">; foundDefinitionIds: CardDefinitionId[]; searchVisibility?: never }
-  | { kind: "revealedSearchInstall"; phase: "searched"; searchVisibility: "private"; foundCount: number };
+  | { kind: "revealedSearchInstall"; phase: "opened"; searchOnly?: true; searchVisibility?: "private"; gripTrashedCount?: number; searchSourceZone?: never; shuffled?: never }
+  | { kind: "revealedSearchInstall"; phase: Exclude<RevealedSearchInstallReceiptPhase, "opened">; foundDefinitionIds: CardDefinitionId[]; searchVisibility?: never; searchSourceZone?: never; shuffled?: never }
+  | { kind: "revealedSearchInstall"; phase: "searched"; searchVisibility: "private"; foundCount: number; gripTrashedCount?: number; searchSourceZone?: never; shuffled?: never }
+  | { kind: "revealedSearchInstall"; phase: "opened"; searchOnly: true; searchSourceZone: "heap"; shuffled: false; searchVisibility?: never }
+  | { kind: "revealedSearchInstall"; phase: "searched"; searchSourceZone: "heap"; shuffled: false; foundDefinitionIds: CardDefinitionId[]; searchVisibility?: never };
 export type FreeMaintenanceReceiptPhase = "pending" | "offered" | "repaired" | "declined" | "unavailable";
 
 export type ChronicleReceipt =
@@ -89,6 +94,25 @@ function readReceipt(value: unknown): ChronicleReceipt | undefined {
     return { kind, phase: value.phase, effectIds: value.effectIds };
   if (kind === "revealedSearchInstall") {
     const { phase, foundDefinitionIds } = value;
+    if (value.searchSourceZone === "heap" && value.shuffled === false) {
+      if (phase === "opened" && value.searchOnly === true &&
+          fields(value, ["kind", "phase", "searchOnly", "searchSourceZone", "shuffled"]))
+        return { kind, phase, searchOnly: true, searchSourceZone: "heap", shuffled: false };
+      if (phase === "searched" && fields(value, ["kind", "phase", "searchSourceZone", "shuffled", "foundDefinitionIds"]) &&
+          Array.isArray(foundDefinitionIds) && foundDefinitionIds.length === 1 && foundDefinitionIds.every(isCardDefinitionId))
+        return { kind, phase, searchSourceZone: "heap", shuffled: false, foundDefinitionIds: [...foundDefinitionIds] };
+      return;
+    }
+    if (value.gripTrashedCount !== undefined) {
+      if (!integer(value.gripTrashedCount) || value.searchVisibility !== "private") return;
+      if (phase === "opened" && value.searchOnly === true &&
+          fields(value, ["kind", "phase", "searchOnly", "searchVisibility", "gripTrashedCount"]))
+        return { kind, phase, searchOnly: true, searchVisibility: "private", gripTrashedCount: value.gripTrashedCount };
+      if (phase === "searched" && value.foundCount === 0 &&
+          fields(value, ["kind", "phase", "searchVisibility", "foundCount", "gripTrashedCount"]))
+        return { kind, phase, searchVisibility: "private", foundCount: 0, gripTrashedCount: value.gripTrashedCount };
+      return;
+    }
     if (phase === "opened" && fields(value, ["kind", "phase"])) return { kind, phase };
     if (phase === "opened" && value.searchOnly === true && value.searchVisibility === "private" &&
         fields(value, ["kind", "phase", "searchOnly", "searchVisibility"]))

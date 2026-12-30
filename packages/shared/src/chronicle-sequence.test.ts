@@ -143,6 +143,33 @@ describe("chronicle projection of accepted public event windows (synthetic)", ()
     expect(projectChronicleSequences([one,later]).sequences.every(s=>s.condition!=="continuous")).toBe(true);
   });
 
+  it("binds a public Heap search to its own zone and no-shuffle result (synthetic)", () => {
+    const opening = searchEvent(40,40,0,"opened");
+    const start = opening.publicPayload.chronicleParts![0]!;
+    start.receipt = {kind:"revealedSearchInstall",phase:"opened",searchOnly:true,searchSourceZone:"heap",shuffled:false};
+    Object.assign(opening.publicPayload,{hiddenZoneAction:"p3_37_search_trash_to_grip",searchedZone:"runner_heap",normalCreditsSpent:0});
+    const result = searchEvent(41,40,1,"searched",[1241]);
+    const end = result.publicPayload.chronicleParts![0]!;
+    end.receipt = {kind:"revealedSearchInstall",phase:"searched",searchSourceZone:"heap",shuffled:false,foundDefinitionIds:[1241]};
+    Object.assign(result.publicPayload,{hiddenZoneAction:"p3_37_search_trash_to_grip",searchedZone:"runner_heap",shufflePerformed:false});
+    expect(readRevealedSearchInstallReceipt(opening,start)).toMatchObject({paidCredits:0,searchSourceZone:"heap",shuffled:false});
+    expect(readRevealedSearchInstallReceipt(result,end)).toMatchObject({foundDefinitionIds:[1241],searchSourceZone:"heap",shuffled:false});
+    const plan=projectChronicleSequences([opening,result]);
+    expect(plan.diagnostics).toEqual([]);
+    expect(plan.sequences[0]?.condition).toBe("continuous");
+    // A standalone synthetically valid Stack result cannot complete the Heap opening.
+    const stack=searchEvent(41,40,1,"searched",[1241]);
+    expect(readRevealedSearchInstallReceipt(stack,stack.publicPayload.chronicleParts![0]!)).toBeDefined();
+    expect(projectChronicleSequences([opening,stack]).sequences.every(s=>s.condition!=="continuous")).toBe(true);
+    for(const bad of [
+      {...end.receipt,shuffled:true},
+      {...end.receipt,foundDefinitionIds:[]},
+      {...end.receipt,foundDefinitionIds:[1241,1241]},
+      {...end.receipt,searchVisibility:"private"},
+      {...end.receipt,phase:"installed"},
+    ]) expect(readPublicChroniclePart({...end,receipt:bad})).toBeUndefined();
+  });
+
   it("supports a controlled private count-only multi-result parameter without card identities (synthetic)", () => {
     const opening = searchEvent(44,44,0,"opened");
     opening.publicPayload.chronicleParts![0]!.receipt = {
@@ -880,4 +907,39 @@ it("checks actual exposure phase and position, not merely its source (synthetic)
   const duplicate=structuredClone(open);
   duplicate.publicPayload.chronicleParts!.push({...duplicate.publicPayload.chronicleParts![0]!,startId:1});
   expect(projectChronicleSequences([duplicate,shown,closed]).diagnostics.map(d=>d.code)).toContain("duplicate_receipt");
+});
+
+it("binds the private prerequisite search obligation across its shared history (synthetic)",()=>{
+  const opening=searchEvent(44,44,0,"opened");
+  opening.publicPayload.chronicleParts![0]!.receipt={kind:"revealedSearchInstall",phase:"opened",
+    searchOnly:true,searchVisibility:"private",gripTrashedCount:2};
+  Object.assign(opening.publicPayload,{runnerEventAbility:"trash_grip_search_stack_to_grip_equal_count",
+    trashedCount:2,searchedCount:2,movedToGripCount:0,stackShuffled:false});
+  const terminal=searchEvent(45,44,1,"searched",[]);
+  terminal.publicPayload.chronicleParts![0]!.receipt={kind:"revealedSearchInstall",phase:"searched",searchVisibility:"private",foundCount:2};
+  terminal.publicPayload.selectedCount=terminal.publicPayload.movedCardCount=2;
+  expect(projectChronicleSequences([opening,terminal]).diagnostics).toEqual([]);
+  const wrong=structuredClone(terminal);
+  wrong.publicPayload.chronicleParts![0]!.receipt={kind:"revealedSearchInstall",phase:"searched",searchVisibility:"private",foundCount:1};
+  wrong.publicPayload.selectedCount=wrong.publicPayload.movedCardCount=1;
+  expect(readRevealedSearchInstallReceipt(wrong,wrong.publicPayload.chronicleParts![0]!)).toBeDefined();
+  expect(projectChronicleSequences([opening,wrong]).diagnostics.length).toBeGreaterThan(0);
+});
+
+it.each([0,2])("accepts only the closed direct zero-find private search receipt with actual grip trash %i (synthetic)",count=>{
+  const direct=searchEvent(44,44,0,"opened");
+  const part=direct.publicPayload.chronicleParts![0]!;
+  part.status="completed";
+  part.receipt={kind:"revealedSearchInstall",phase:"searched",searchVisibility:"private",foundCount:0,gripTrashedCount:count};
+  Object.assign(direct.publicPayload,{runnerEventAbility:"trash_grip_search_stack_to_grip_equal_count",
+    trashedCount:count,searchedCount:0,movedToGripCount:0,stackShuffled:true,
+    searchDestination:"runner_grip",selectedCount:0,movedCardCount:0,shufflePerformed:true,shuffled:true});
+  expect(readRevealedSearchInstallReceipt(direct,part)).toMatchObject({phase:"searched",foundCount:0,gripTrashedCount:count,paidCredits:1,played:true});
+  expect(projectChronicleSequences([direct]).diagnostics).toEqual([]);
+  for(const payload of [{selectedCount:1},{trashedCount:count+1},{shufflePerformed:false},{publicRevealDefinitionId:1241}]){
+    const changed={...direct,publicPayload:{...direct.publicPayload,...payload}};
+    expect(readRevealedSearchInstallReceipt(changed,part)).toBeUndefined();
+  }
+  expect(readPublicChroniclePart({...part,receipt:{...part.receipt,foundDefinitionIds:[]}})).toBeUndefined();
+  expect(readPublicChroniclePart({...part,receipt:{...part.receipt,foundCount:1}})).toBeUndefined();
 });

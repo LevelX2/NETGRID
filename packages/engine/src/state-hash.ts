@@ -153,12 +153,21 @@ export function stripEventLogForHash(state: GameState): unknown {
       })()
     : {};
   const searchChoice = state.pendingChoice;
-  const searchChoiceProjection = searchChoice && isChoiceSourceOf(searchChoice.source, "p3_37.search_stack_to_grip") &&
-    ((searchChoice.cardSearchPresentation?.reveal === "public" &&
-      (searchChoice.cardSearchPresentation.installFoundCard === true || searchChoice.revealedSearchOrigin !== undefined)) ||
-      (searchChoice.cardSearchPresentation?.reveal === "hidden" && searchChoice.revealedSearchOrigin?.searchVisibility === "private")) &&
+  const searchChoiceProjection = searchChoice &&
+    ((isChoiceSourceOf(searchChoice.source, "p3_37.search_stack_to_grip") &&
+      ((searchChoice.cardSearchPresentation?.reveal === "public" &&
+        (searchChoice.cardSearchPresentation.installFoundCard === true || searchChoice.revealedSearchOrigin !== undefined)) ||
+        (searchChoice.cardSearchPresentation?.reveal === "hidden" && searchChoice.revealedSearchOrigin?.searchVisibility === "private"))) ||
+      (isChoiceSourceOf(searchChoice.source, "p3_37.search_trash_to_grip") &&
+        searchChoice.revealedSearchOrigin?.searchSourceZone === "heap")) &&
     Object.hasOwn(searchChoice, "revealedSearchInstallChronicle")
     ? (() => { const { revealedSearchInstallChronicle: _presentation, ...mechanics } = searchChoice; return { pendingChoice: mechanics }; })() : {};
+  const stackInspectionChoice = state.pendingChoice;
+  const stackInspectionProjection = stackInspectionChoice?.stackInspectionOrigin &&
+    (isChoiceSourceOf(stackInspectionChoice.source, "p3_37.look_top_stack_take_matching") ||
+      isChoiceSourceOf(stackInspectionChoice.source, "p3_37.look_top_stack_order_remainder")) &&
+    Object.hasOwn(stackInspectionChoice, "stackInspectionChronicle")
+    ? (() => { const { stackInspectionChronicle: _presentation, ...mechanics } = stackInspectionChoice; return { pendingChoice: mechanics }; })() : {};
   const pendingSearchInstall = state.pendingRunnerDrawInstall;
   const search = pendingSearchInstall?.searchResult;
   const searchInstallProjection = pendingSearchInstall && search && (Object.hasOwn(search, "chronicle") || Object.hasOwn(search, "resolvedAtStateVersion"))
@@ -174,6 +183,7 @@ export function stripEventLogForHash(state: GameState): unknown {
   return {
     ...stateWithoutTraceProfile,
     ...searchChoiceProjection,
+    ...stackInspectionProjection,
     ...searchInstallProjection,
     ...installWindowProjection,
     ...inspectionProjection,

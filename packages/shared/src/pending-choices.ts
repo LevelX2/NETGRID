@@ -532,7 +532,30 @@ export type AdvancementDistributionParameters = {
   sameServerAsSource?: true;
 };
 
+/** The current native authority of a bounded inspection, independent of presentation. */
+export type StackInspectionAuthority =
+  | { kind: "activated" | "on_play"; sourceAbilityId: CanonicalCapabilityId; effectIndex: number }
+  | { kind: "on_install"; effectIndex: number };
+export type StackInspectionProfile = {
+  count: number;
+  allowedTypes: readonly ("program" | "event" | "hardware" | "resource")[];
+  costPerTaken: number;
+  maxTaken?: number;
+  shuffleRemainder: boolean;
+};
+export type StackInspectionOrigin = StackInspectionProfile & {
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  authority: StackInspectionAuthority;
+  openedAtStateVersion: number;
+  lookedCount: number;
+};
+
 export type ChoiceRequest = {
+  /** Current mechanical binding; retained across the private remainder choice. */
+  stackInspectionOrigin?: StackInspectionOrigin;
+  /** Presentation-only cursor of the actual native inspection; never a live output context. */
+  stackInspectionChronicle?: import("./chronicle-sequence").ChronicleFlowCursor;
   /** Private program selected before the mandatory install target. */
   installProgramId?: CardInstanceId;
   advancementRunCredits?: {
@@ -780,7 +803,7 @@ export type ChoiceRequest = {
   cardSearchPresentation?: CardSearchPresentation;
   /** Current public search presentation provenance only. */
   revealedSearchInstallChronicle?: import("./chronicle-sequence").ChronicleFlowCursor;
-  /** Current native paid search authority; hashed as mechanics, never a public receipt. */
+  /** Current native search authority; hashed as mechanics, never a public receipt. */
   revealedSearchOrigin?: {
     installFoundCard?: true;
     sourceCardInstanceId: CardInstanceId;
@@ -790,7 +813,11 @@ export type ChoiceRequest = {
     filter: NonNullable<CardSearchPresentation["selectableFilter"]>;
     openedAtStateVersion: number;
     maxSelections: number;
+    /** Actual prerequisite movement, produced before the dependent search. */
+    gripTrashedCount?: number;
     searchVisibility?: "private";
+    searchSourceZone?: "heap";
+    shuffleAfterwards?: false;
     optional?: true;
     selectionCount?: number;
     distinctTitleLimit?: number;

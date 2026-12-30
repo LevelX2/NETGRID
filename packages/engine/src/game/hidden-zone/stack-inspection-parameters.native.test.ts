@@ -11,7 +11,9 @@ vi.mock("@netgrid/cards/engine", async (importOriginal) => {
 const originalEngineCard = vi
   .mocked(engineCards.engineCardByDefinitionId)
   .getMockImplementation()!;
+const originalProjection = engineCards.cardSpecImplementationById;
 import type { CardEffectImplementation } from "../../ability-engine/definition-types";
+import { CHRONICLE_DYNAMIC_START_BASE } from "@netgrid/shared";
 import {
   apply,
   applyChoices,
@@ -69,19 +71,24 @@ it.each(["install", "activated", "on_play"] as const)(
       vi.mocked(engineCards.engineCardByDefinitionId).mockImplementation(
         (id) => {
           const card = originalEngineCard(id);
-          if (id !== definitionId || path === "install") return card;
+          if (id !== definitionId) return card;
           return {
             ...card!,
             engine: {
               ...card!.engine,
-              abilities: card!.engine.abilities!.map((a) => ({
-                ...a,
-                effects: [effect],
-              })),
+              ...(path === "install" ? { lifecycle: { ...card!.engine.lifecycle, on_install: [effect] } } : {
+                abilities: card!.engine.abilities!.map((a) => ({ ...a, effects: [effect] })),
+              }),
             },
           };
         },
       );
+      // A synthetic CardSpec must agree in its canonical and projected views.
+      const projectionSpy = vi.spyOn(engineCards,"cardSpecImplementationById").mockImplementation(id => {
+        const projected=originalProjection(id);
+        if(id!==definitionId || path!=="activated") return projected;
+        return {...projected!, abilities:projected!.abilities!.map(ability => ({...ability,effects:[effect]}))};
+      });
       let { state, sourceId } = stackInspectionFixture(
         "inspection-parameters",
         [718],
@@ -114,6 +121,7 @@ it.each(["install", "activated", "on_play"] as const)(
       expect(state.pendingChoice).toMatchObject({
         minSelections: 0,
         maxSelections: maximum,
+        stackInspectionChronicle: { originStateVersion: state.stateVersion, startId: CHRONICLE_DYNAMIC_START_BASE, step: 0 },
       });
       expect(state.pendingChoice!.options.map((o) => o.value)).toEqual(
         beforeStack.slice(0, 4),
@@ -166,6 +174,7 @@ it.each(["install", "activated", "on_play"] as const)(
         expect(state.randomCounter).toBe(random);
       }
       spy.mockRestore();
+      projectionSpy.mockRestore();
     }
   },
 );

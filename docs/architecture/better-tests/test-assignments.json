@@ -15597,7 +15597,12 @@
       "updateVersion": "1.0.14100",
       "verifiedPayloadFiles": 14691,
       "sandboxRunId": "4b2959c74bde480eb4cd3f7072381c31",
-      "status": "matrix failed at pre_update_backup_failed / performance_build_missing; cleanup complete; root fix in progress",
+      "status": "root fix integrated after corrected native matrix passed; language, standard user and LAN follow; actual launcher rollback remains blocked",
+      "mainCommit": "00f9d9c3f8ab44909eeea9dec4144980573cf147",
+      "correctedSandboxRunId": "f74d65b5cef24667b7d4a5bc0c1a70b0",
+      "correctedMatrixPassed": true,
+      "correctedMatrixChecks": 16,
+      "verifiedMsiLogs": 13,
       "rootFixCommit": "d918adc5fe857612e6c5625ea406aea8fc0bed9d",
       "targetedRootFixEvidence": "output/f44-cli-probe/proof.json; output/f44-built-cli-base/proof.json",
       "targetedHarnessContractsPassed": 7,
@@ -15605,7 +15610,7 @@
       "correctedBaseArtifactBuildPassed": true,
       "correctedUpdateSource": "bbc5096e9b63127593aaac4f8bfb67cc86f0f6c6",
       "correctedUpdateVersion": "1.0.14118",
-      "correctedUpdateArtifactBuildPassed": false,
+      "correctedUpdateArtifactBuildPassed": true,
       "oldRollbackHarness": "requires actual launcher-owned handoff and genuine GitHub candidate; synthetic parent is not an allowed substitute"
     }
   }

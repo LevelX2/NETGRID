@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { readRevealedSearchInstallReceipt } from "../../../packages/shared/src/index";
+import { CHRONICLE_DYNAMIC_START_BASE, readRevealedSearchInstallReceipt } from "../../../packages/shared/src/index";
 import { cardSpec as pico } from "../../../packages/cards/src/specs/maintenance-window/mw_r67_pico-t-5-component-tester.card-spec";
 import {
   applyAction,
@@ -393,6 +393,7 @@ it("offers only affordable finds and completes the search before Pico inspects",
   expectSearchReceipt(result, search.stateVersion, 1, "offered", [1236, 351]);
   expect(result.pendingChoice!.options.map((o) => o.value)).toEqual(["pico"]);
   const next = choose(result, [installOption(result, "pico")]);
+  expect(next.pendingChoice!.stackInspectionChronicle).toEqual({ originStateVersion: next.stateVersion, startId: CHRONICLE_DYNAMIC_START_BASE, step: 0 });
   expectSearchReceipt(next, search.stateVersion, 2, "installed", [1236, 351]);
   expect(next.runner.grip).toContain("found");
   expect(next.pendingChoice?.source).toMatch(

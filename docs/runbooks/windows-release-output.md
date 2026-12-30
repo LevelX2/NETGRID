@@ -46,6 +46,21 @@ Ein grüner Audit bestätigt positive Pfade, Manifestvollständigkeit, Hashes,
 Windows-Sharp-Runtime und das Fehlen verbotener Daten. Er ist noch kein
 Codesigning- oder Installer-Nachweis.
 
+### Leistungsmetadaten im Storage-CLI
+
+Server und `app/storage-admin.mjs` müssen beim Build denselben aus dem sauberen
+Quellstand ermittelten Wert für `__NETGRID_DECK_RELEASE__` erhalten. Der
+Storage-CLI öffnet für Sicherung und Optimierung ebenfalls den Release-
+Leistungsdatenbestand. Ohne diese Bindung scheitert bereits eine echte
+`backup-update`-Sicherung mit `performance_build_missing`. Deshalb die
+Metadaten am CLI-Baueinstieg einbetten; den Sicherungstest beibehalten und
+keinen Ersatzwert oder veränderten installierten CLI verwenden.
+
+Die native Installationsmatrix sichert ihre eigenen MSI-Logs auch im
+Fehlerfall neben der Ergebnisdatei unter `msi-logs-<Test-ID>`. Das Ergebnis
+bindet Dateinamen, Bytezahlen und SHA-256. Ein Fehler bei dieser Sicherung
+verhindert die Abnahme; ein bloßer Prozessabschluss ist kein gültiger Nachweis.
+
 ### Pflichtbestand der NETGRID-Bilder
 
 `WINDOWS_CARD_IMAGES_OK` meldet die Zahl der mitgelieferten WebP-Dateien.

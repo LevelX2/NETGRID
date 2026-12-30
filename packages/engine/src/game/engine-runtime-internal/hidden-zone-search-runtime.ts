@@ -1,3 +1,4 @@
+import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 import {
   programInstallTargets,
   assertProgramInstallSelection,
@@ -36,6 +37,7 @@ export function createHiddenZoneSearchRuntime(
   function hiddenZoneSearchHandlerHostBase(
     state: GameState,
     legalAction: LegalAction,
+    output?: ChronicleOutputContext,
   ): HiddenZoneSearchActivationHandlerHost {
     return {
       state,
@@ -89,7 +91,7 @@ export function createHiddenZoneSearchRuntime(
       spendRunnerCredits: (amount) =>
         deps.spendCredits(state, "runner", amount),
       installRunnerProgramFromStackWithoutClick: (cardId) =>
-        installRunnerProgramFromStackWithoutClick(state, cardId, legalAction),
+        installRunnerProgramFromStackWithoutClick(state, cardId, legalAction, output),
       startRunnerProgramFreeMemoryChoice: (cardId, sourceCardId) =>
         startRunnerProgramFreeMemoryChoice(state, cardId, sourceCardId),
       availableRunnerProgramInstallCredits: () =>
@@ -116,9 +118,10 @@ export function createHiddenZoneSearchRuntime(
             installCost,
             legalAction,
             selection,
+            output,
           ),
         installRunnerProgramForFree: (cardId, options) =>
-          installRunnerProgramForFree(state, cardId, legalAction, options),
+          installRunnerProgramForFree(state, cardId, legalAction, options, output),
         searchStackInstallTargets: (filter, installCost) =>
           deps.searchStackInstallTargets(
             hiddenZoneSearchActivationTargetHost(state),
@@ -178,10 +181,11 @@ export function createHiddenZoneSearchRuntime(
     state: GameState,
     legalAction: LegalAction,
     playerAction: PlayerAction,
+    output?: ChronicleOutputContext,
   ): HiddenZoneSearchChoiceHandlerHost {
     if (!state.pendingChoice) throw new Error("Diese Choice ist nicht offen.");
     return {
-      ...hiddenZoneSearchHandlerHostBase(state, legalAction),
+      ...hiddenZoneSearchHandlerHostBase(state, legalAction, output),
       choice: state.pendingChoice,
       playerAction,
     };
@@ -190,8 +194,9 @@ export function createHiddenZoneSearchRuntime(
   function hiddenZoneSearchActivationHandlerHost(
     state: GameState,
     legalAction: LegalAction,
+    output?: ChronicleOutputContext,
   ): HiddenZoneSearchActivationHandlerHost {
-    return hiddenZoneSearchHandlerHostBase(state, legalAction);
+    return hiddenZoneSearchHandlerHostBase(state, legalAction, output);
   }
 
   function completeHiddenZoneRunnerProgramInstall(
@@ -223,6 +228,7 @@ export function createHiddenZoneSearchRuntime(
     state: GameState,
     cardId: CardInstanceId,
     legalAction: LegalAction,
+    output?: ChronicleOutputContext,
   ): boolean {
     if (!state.runner.stack.includes(cardId)) return false;
     const definition = deps.definitionFor(state, cardId);
@@ -252,6 +258,9 @@ export function createHiddenZoneSearchRuntime(
       definition,
       cardId,
       "on_install",
+      undefined,
+      undefined,
+      output,
     );
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
@@ -307,6 +316,7 @@ export function createHiddenZoneSearchRuntime(
     installCost: "normal" | "free" | "two_reserved_credits",
     legalAction: LegalAction,
     selection?: InstallSelection,
+    output?: ChronicleOutputContext,
   ): boolean {
     if (!canInstallRunnerProgramFromZone(state, cardId, zone, installCost))
       return false;
@@ -335,6 +345,9 @@ export function createHiddenZoneSearchRuntime(
       definition,
       cardId,
       "on_install",
+      undefined,
+      undefined,
+      output,
     );
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
@@ -394,6 +407,7 @@ export function createHiddenZoneSearchRuntime(
       typeError?: string;
       memoryError?: string;
     } = {},
+    output?: ChronicleOutputContext,
   ): CardInstanceId {
     const definition = deps.definitionFor(state, cardId);
     if (definition.type !== "program")
@@ -418,6 +432,9 @@ export function createHiddenZoneSearchRuntime(
       definition,
       cardId,
       "on_install",
+      undefined,
+      undefined,
+      output,
     );
     return cardId;
   }

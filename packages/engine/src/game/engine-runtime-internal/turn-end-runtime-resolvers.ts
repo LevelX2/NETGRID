@@ -1,3 +1,4 @@
+import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 import { discardRunAtGameEnd } from "../../mechanics/discard-run-at-game-end";
 import { holdsEmptyWindows } from "../window-hold";
 import { resolveTaggedRunnerEndSourceTrash } from "../turn/tagged-runner-end-source-trash";
@@ -80,9 +81,10 @@ export function createTurnEndRuntimeResolvers(
   function resolveEndTurnTagIfRunnerReceivedTag(
     state: GameState,
     legalAction: LegalAction,
+    output?: ChronicleOutputContext,
   ): boolean {
     return resolveEndTurnTagSequence(
-      endTurnTagContinuationHost(state),
+      endTurnTagContinuationHost(state, output),
       legalAction,
     );
   }
@@ -274,6 +276,7 @@ export function createTurnEndRuntimeResolvers(
     state: GameState,
     side: Side,
     legalAction: LegalAction,
+    output?: ChronicleOutputContext,
   ): void {
     if (side === "runner") {
       // The server can confirm a new hold setting between offer and execution.
@@ -319,7 +322,7 @@ export function createTurnEndRuntimeResolvers(
         return;
       }
       resolveFieldReporterEndOfRunnerTurn(state, legalAction);
-      resumeRunnerEndTurnAfterDamage(state, legalAction);
+      resumeRunnerEndTurnAfterDamage(state, legalAction, output);
       return;
     }
     if (
@@ -328,8 +331,8 @@ export function createTurnEndRuntimeResolvers(
       )
     )
       return;
-    if (resolveEndTurnTagIfRunnerReceivedTag(state, legalAction)) return;
-    finishEndTurnAfterTagPrevention(state, side, legalAction);
+    if (resolveEndTurnTagIfRunnerReceivedTag(state, legalAction, output)) return;
+    finishEndTurnAfterTagPrevention(state, side, legalAction, output);
   }
 
   function waitForRunnerEndDamageRewards(state: GameState): boolean {
@@ -342,11 +345,12 @@ export function createTurnEndRuntimeResolvers(
   function resumeRunnerEndTurnAfterDamage(
     state: GameState,
     legalAction: LegalAction,
+    output?: ChronicleOutputContext,
   ): void {
     if (
       state.runnerTurnFlags?.runnerEndProgramRollResolvedSourceIds !== undefined
     ) {
-      finishEndTurnAfterTagPrevention(state, "runner", legalAction);
+      finishEndTurnAfterTagPrevention(state, "runner", legalAction, output);
       return;
     }
     resolveDelayedEndTurnDamageEffects(state, legalAction);
@@ -356,15 +360,16 @@ export function createTurnEndRuntimeResolvers(
     if (state.winner) return;
     if (waitForRunnerEndDamageRewards(state)) return;
     resolveDelayedCorpInstalledTrashAtEndOfRunnerTurn(state, legalAction);
-    if (resolveEndTurnTagIfRunnerReceivedTag(state, legalAction)) return;
+    if (resolveEndTurnTagIfRunnerReceivedTag(state, legalAction, output)) return;
     resolveTemporaryProgramInstallReturns(state, legalAction);
-    finishEndTurnAfterTagPrevention(state, "runner", legalAction);
+    finishEndTurnAfterTagPrevention(state, "runner", legalAction, output);
   }
 
   function finishEndTurnAfterTagPrevention(
     state: GameState,
     side: Side,
     legalAction: LegalAction,
+    output?: ChronicleOutputContext,
   ): void {
     if (
       side === "runner" &&
@@ -435,7 +440,7 @@ export function createTurnEndRuntimeResolvers(
     expireRunnerCountersAtTurnEnd(state, legalAction);
     if (side === "runner" && advanceTemporaryNamedIceRez(state, legalAction))
       return;
-    startDiscardPhase(state, side, legalAction);
+    startDiscardPhase(state, side, legalAction, output);
   }
 
   function resolveTurnEndDeferredDamage(
@@ -472,7 +477,7 @@ export function createTurnEndRuntimeResolvers(
     return false;
   }
 
-  function resumeTurnEndDeferredDamage(state: GameState, action: LegalAction) {
+  function resumeTurnEndDeferredDamage(state: GameState, action: LegalAction, output?: ChronicleOutputContext) {
     const side = state.deferredRunnerDamage?.endingSide;
     if (!side || state.pendingChoice || state.pendingFirstDamageRewards) return;
     if (state.winner) {
@@ -480,18 +485,20 @@ export function createTurnEndRuntimeResolvers(
       return;
     }
     state.activeSide = side;
-    finishEndTurnAfterTagPrevention(state, side, action);
+    finishEndTurnAfterTagPrevention(state, side, action, output);
   }
 
   function resumeEndTurnAfterTagPrevention(
     state: GameState,
     legalAction: LegalAction,
+    output?: ChronicleOutputContext,
   ): void {
-    resumeEndTurnTagSequence(endTurnTagContinuationHost(state), legalAction);
+    resumeEndTurnTagSequence(endTurnTagContinuationHost(state, output), legalAction);
   }
 
   function endTurnTagContinuationHost(
     state: GameState,
+    output?: ChronicleOutputContext,
   ): EndTurnTagContinuationHost {
     return {
       state,
@@ -515,7 +522,7 @@ export function createTurnEndRuntimeResolvers(
       finishEndTurn: (side, legalAction) => {
         if (side === "runner")
           resolveTemporaryProgramInstallReturns(state, legalAction);
-        finishEndTurnAfterTagPrevention(state, side, legalAction);
+        finishEndTurnAfterTagPrevention(state, side, legalAction, output);
       },
     };
   }
@@ -688,6 +695,7 @@ export function createTurnEndRuntimeResolvers(
     state: GameState,
     side: Side,
     legalAction?: LegalAction,
+    output?: ChronicleOutputContext,
   ): void {
     state.activeSide = side;
     if (side === "runner") {
@@ -702,24 +710,25 @@ export function createTurnEndRuntimeResolvers(
         discardRunAtGameEnd(state);
         return;
       }
-      processDiscardStep(state, "runner", legalAction);
+      processDiscardStep(state, "runner", legalAction, output);
       return;
     }
 
     state.phase = "corp_discard_phase";
     state.timingPoint = "corp_discard.select_cards";
-    processDiscardStep(state, "corp", legalAction);
+    processDiscardStep(state, "corp", legalAction, output);
   }
 
   function processDiscardStep(
     state: GameState,
     side: Side,
     legalAction?: LegalAction,
+    output?: ChronicleOutputContext,
   ): void {
     const hand = deps.handForSide(state, side);
     const requiredDiscardCount = hand.length - maxHandSize(state, side);
     if (requiredDiscardCount <= 0) {
-      completeDiscardPhase(state, side, legalAction);
+      completeDiscardPhase(state, side, legalAction, output);
       return;
     }
     state.timingPoint =
@@ -738,6 +747,7 @@ export function createTurnEndRuntimeResolvers(
     state: GameState,
     side: Side,
     legalAction?: LegalAction,
+    output?: ChronicleOutputContext,
   ): void {
     const effects: AutomaticEffectCollector = [];
     const firstEffect = legalAction?.resolvedEffects?.length ?? 0;
@@ -756,7 +766,7 @@ export function createTurnEndRuntimeResolvers(
       }
       links.startCorpTurn(state, effects, legalAction);
     } else {
-      links.startRunnerTurn(state, effects, legalAction);
+      links.startRunnerTurn(state, effects, legalAction, output);
     }
     links.appendResolvedEffectsToPayload(legalAction, effects);
     if (legalAction) {

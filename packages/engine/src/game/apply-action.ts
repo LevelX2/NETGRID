@@ -1,3 +1,4 @@
+import { createChronicleOutputContext, type ChronicleOutputContext } from "../mechanics/chronicle-output-context";
 import { publicityBindingError, publicityProgress } from "../mechanics/runner-bad-publicity";
 import { departureBindingError, departureProgress } from "./install/runner-sale";
 import { damageExecutionBindingError } from "./damage/damage-execution-binding";
@@ -89,16 +90,19 @@ export type ApplyActionCoreHost = {
       state: GameState,
       legalAction: LegalAction,
       playerAction: PlayerAction,
+      output: ChronicleOutputContext,
     ) => void;
-    afterPerformAction?: (state: GameState, legalAction: LegalAction) => void;
+    afterPerformAction?: (state: GameState, legalAction: LegalAction, output: ChronicleOutputContext) => void;
     afterRunEndCheckpoints?: (
       state: GameState,
       legalAction: LegalAction,
+      output: ChronicleOutputContext,
     ) => boolean;
     resolveDeparturePayment?: import("./install/runner-departure-order").ResolveDeparturePayment;
     afterRunnerDepartureReactions?: (
       state: GameState,
       legalAction: LegalAction,
+      output: ChronicleOutputContext,
     ) => void;
     quoteRunnerInstallPoolCost?: (
       state: GameState,
@@ -115,7 +119,11 @@ export function configureApplyActionCoreHost(
   const previous = defaultApplyActionCoreHost;
   defaultApplyActionCoreHost = host;
   invalidateEngineFactFrame();
-  configureCorpRepairOperationQuoteExecutor(host?.actions.performAction);
+  configureCorpRepairOperationQuoteExecutor(host
+    ? (state, action, playerAction) => host.actions.performAction(
+        state, action, playerAction, createChronicleOutputContext(state),
+      )
+    : undefined);
   configureActionQuoteProjector(
     host
       ? (state, action, choices, options) => {
@@ -301,6 +309,7 @@ function performLegalActionTransition(
   quoteOnly = false,
 ): void {
   const before = next.stateVersion;
+  const output = createChronicleOutputContext(next);
   // Counterfactual rule projections do not simulate a human's pacing policy.
   if (quoteOnly) delete next.reinforcedWindowHold;
   beginRunnerDepartureJournal(next);
@@ -313,7 +322,7 @@ function performLegalActionTransition(
       if (error) throw Error(error);
     }
     if (legalAction.type === "set_hosted_credit_reservation") {
-      host.actions.performAction(next, legalAction, playerAction);
+      host.actions.performAction(next, legalAction, playerAction, output);
     } else {
       if (legalAction.side === "runner" && next.run?.phase === "encounter_ice")
         delete next.run.encounterStartSources;
@@ -321,7 +330,7 @@ function performLegalActionTransition(
         next,
         legalAction,
       );
-      host.actions.performAction(next, legalAction, playerAction);
+      host.actions.performAction(next, legalAction, playerAction, output);
       recordCompletedMurphyProgramPayment(next, legalAction, murphyPayment);
       const resumedChoice = resolveMaintenanceEntryCreditRewards(
         next,
@@ -333,7 +342,7 @@ function performLegalActionTransition(
       // its next effect. Rez alone does not consume an attempted point.
       if (next.pendingRunnerOnPlay && next.runnerBadPublicityAttempts)
         advanceRunnerBadPublicityResponse(next, legalAction);
-      host.actions.afterPerformAction?.(next, legalAction);
+      host.actions.afterPerformAction?.(next, legalAction, output);
       // Resumed ordered effects can start another draw in the post-action hook.
       if (next.runnerDrawSequence?.originActionId.length === 0) {
         next.runnerDrawSequence.originActionId = legalAction.actionId;
@@ -356,7 +365,7 @@ function performLegalActionTransition(
       if (!quoteOnly) resumePaidMurphyProgramChecks(next, legalAction);
       resolveRunnerDepartureReactions(next, legalAction);
       resumeRunnerOwnDepartureDamage(next, legalAction, host.actions.resolveDeparturePayment);
-      host.actions.afterRunnerDepartureReactions?.(next, legalAction);
+      host.actions.afterRunnerDepartureReactions?.(next, legalAction, output);
       resumeRunnerDeckHostSwitchChoice(next, legalAction);
       appendResourceControlDrawReceipts(next, legalAction);
     }
@@ -392,13 +401,13 @@ function performLegalActionTransition(
     if (!quoteOnly) beginTrashedProgramReserveJournal(next);
     let ended = false;
     try {
-      ended = host.actions.afterRunEndCheckpoints(next, legalAction);
+      ended = host.actions.afterRunEndCheckpoints(next, legalAction, output);
       if (ended) {
         trashEmptyRunnerCreditSources(next, legalAction);
         resumeFirstDamageRewards(next, legalAction);
         resolveRunnerDepartureReactions(next, legalAction);
         resumeRunnerOwnDepartureDamage(next, legalAction, host.actions.resolveDeparturePayment);
-        host.actions.afterRunnerDepartureReactions?.(next, legalAction);
+        host.actions.afterRunnerDepartureReactions?.(next, legalAction, output);
         cleanupUninstalledMaintenance(next);
         appendResourceControlDrawReceipts(next, legalAction);
       }

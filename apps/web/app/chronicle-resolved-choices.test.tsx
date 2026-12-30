@@ -117,8 +117,11 @@ function singleResult(
         if (search) {
           expect(tail.titles).toHaveLength(1);
           expect(tail.titles[0]).toContain(lang.cards[source]!.title);
-          if (length === 2) expect(accessibleCreditText(tail.html)).toContain(lang.messages.Chronicle.details.searchShuffled);
-          expect(accessibleCreditText(html).split(lang.messages.Chronicle.details.searchShuffled)).toHaveLength(2);
+          const shuffled = events.some(event => event.publicPayload.shufflePerformed === true);
+          const shuffleText = lang.messages.Chronicle.details.searchShuffled;
+          if (length === 2 && shuffled) expect(accessibleCreditText(tail.html)).toContain(shuffleText);
+          if (!shuffled) expect(accessibleCreditText(tail.html)).not.toContain(shuffleText);
+          expect(accessibleCreditText(html).split(shuffleText)).toHaveLength(shuffled ? 2 : 1);
         } else if (source === toll.IDENTIFICATION) {
           // The run header supplies the fort only in the grouped view.
           const card = lang.cards[source]!.title;

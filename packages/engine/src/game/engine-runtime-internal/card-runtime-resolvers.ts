@@ -1,3 +1,6 @@
+import { bindRevealedSearchOrigin } from "../install/runner-draw-install-state";
+import { createChronicleFlowCursor, reportChronicleFlowCursor } from "../../mechanics/chronicle-flow-cursor";
+import { CHRONICLE_START_SLOTS } from "@netgrid/shared";
 import { deckSearchOrder } from "../hidden-zone/deck-search-order";
 import { fixedPlayCostCredits } from "../payment/play-cost";
 import {
@@ -788,6 +791,12 @@ export function createCardRuntimeResolvers(
   ): void {
     const sourceCardId = runnerEventSourceCardId(state, legalAction);
     const trashedIds = state.runner.grip.slice();
+    const selectionCount = Math.min(trashedIds.length, state.runner.stack.length);
+    // Authorize the current canonical prerequisite before moving any cards.
+    bindRevealedSearchOrigin(definitionFor(state, sourceCardId), legalAction, {
+      filter: "any_card", revealToCorp: false, shuffleAfterwards: true,
+      selectionCount, gripTrashedCount: trashedIds.length,
+    }, state.stateVersion + 1, selectionCount);
     for (const cardId of trashedIds) {
       removeFromAllZones(state, cardId);
       state.runner.heap.push(cardId);
@@ -797,10 +806,6 @@ export function createCardRuntimeResolvers(
         zone: { side: "runner", zone: "heap" },
       };
     }
-    const selectionCount = Math.min(
-      trashedIds.length,
-      state.runner.stack.length,
-    );
     if (selectionCount > 0) {
       startSearchStackToGripActivation(
         deps.hiddenZoneSearchActivationHandlerHost(state, legalAction),
@@ -811,10 +816,15 @@ export function createCardRuntimeResolvers(
           revealToCorp: false,
           shuffleAfterwards: true,
           selectionCount,
+          gripTrashedCount: trashedIds.length,
         },
       );
     } else {
       deps.shuffleRunnerStack(state, [50, sourceDefinitionId]);
+      const cursor = createChronicleFlowCursor(state, CHRONICLE_START_SLOTS.revealedSearchInstall);
+      legalAction.revealedSearchInstallChronicle = { cursor: reportChronicleFlowCursor(state, cursor),
+        sourceDefinitionId, receipt: { kind: "revealedSearchInstall", phase: "searched",
+          searchVisibility: "private", foundCount: 0, gripTrashedCount: trashedIds.length } };
     }
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
@@ -827,7 +837,11 @@ export function createCardRuntimeResolvers(
       stackShuffled: selectionCount === 0,
       hiddenZoneBarrier: true,
       randomCounterAfter: state.randomCounter,
-      ...(selectionCount > 0 ? { choiceVisibility: "runner_private" } : {}),
+      ...(selectionCount > 0 ? { choiceVisibility: "runner_private" } : {
+        hiddenZoneAction: "p3_37_search_stack_to_grip", searchedZone: "runner_stack",
+        searchDestination: "runner_grip", selectedCount: 0, movedCardCount: 0,
+        shufflePerformed: true, shuffled: true,
+      }),
     };
   }
 

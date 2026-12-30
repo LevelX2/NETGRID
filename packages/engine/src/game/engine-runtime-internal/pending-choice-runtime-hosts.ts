@@ -1,3 +1,4 @@
+import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 import { reportChronicleFlowCursor } from "../../mechanics/chronicle-flow-cursor";
 import { boundTurnStartTagRollOffer } from "../events/public-choice-context";
 import { redirectRunAttack } from "../run/run-server-identities";
@@ -714,6 +715,7 @@ export function createPendingChoiceRuntimeHosts(
   function resumeAddTagContinuation(
     state: GameState,
     legalAction: LegalAction,
+    output?: ChronicleOutputContext,
   ): void {
     const continuation = state.pendingAddTagContinuation;
     if (!continuation)
@@ -732,12 +734,13 @@ export function createPendingChoiceRuntimeHosts(
           deps.cardImplementationRuntimeDeps,
           state,
           legalAction,
+          output,
         );
         return;
       case "runner_connection_upkeep": {
         resumeRunnerConnectionUpkeep(state, legalAction);
         const effects: ResolvedGameEffect[] = [];
-        deps.resumeRunnerStartOfTurnOrdering(state, effects);
+        deps.resumeRunnerStartOfTurnOrdering(state, effects, output);
         deps.appendResolvedEffectsToPayload(legalAction, effects);
         return;
       }
@@ -785,11 +788,11 @@ export function createPendingChoiceRuntimeHosts(
         );
         return;
       case "end_turn_tag":
-        resumeEndTurnAfterTagPrevention(state, legalAction);
+        resumeEndTurnAfterTagPrevention(state, legalAction, output);
         return;
       case "corp_start_turn":
       case "runner_start_turn":
-        resumeStartOfTurnAfterTagPrevention(state, legalAction);
+        resumeStartOfTurnAfterTagPrevention(state, legalAction, output);
         return;
       case "trace_lose_credits": {
         delete state.pendingAddTagContinuation;
@@ -838,6 +841,7 @@ export function createPendingChoiceRuntimeHosts(
     legalAction: LegalAction,
     continuation: CorpDrawContinuation,
     receipt: CorpDrawCompletionReceipt,
+    output?: ChronicleOutputContext,
   ): void {
     switch (continuation.kind) {
       case "public_draw_result":
@@ -871,6 +875,7 @@ export function createPendingChoiceRuntimeHosts(
           state,
           legalAction,
           continuation,
+          output,
         );
         return;
       case "card_effect_activated":
@@ -879,6 +884,7 @@ export function createPendingChoiceRuntimeHosts(
           state,
           legalAction,
           continuation,
+          output,
         );
         return;
       case "effect_commands":
@@ -898,6 +904,7 @@ export function createPendingChoiceRuntimeHosts(
     state: GameState,
     legalAction: LegalAction,
     continuation: CardCreditGainContinuation,
+    output?: ChronicleOutputContext,
   ): void {
     switch (continuation.kind) {
       case "card_effect_on_play":
@@ -906,6 +913,7 @@ export function createPendingChoiceRuntimeHosts(
           state,
           legalAction,
           continuation,
+          output,
         );
         return;
       case "card_effect_activated":
@@ -914,6 +922,7 @@ export function createPendingChoiceRuntimeHosts(
           state,
           legalAction,
           continuation,
+          output,
         );
         return;
       case "card_effect_immediate_lifecycle":
@@ -922,6 +931,7 @@ export function createPendingChoiceRuntimeHosts(
           state,
           legalAction,
           continuation,
+          output,
         );
         return;
       case "corp_discard_gain_draw":
@@ -964,9 +974,73 @@ export function createPendingChoiceRuntimeHosts(
 
   function pendingChoiceResolutionHost(
     state: GameState,
+    output?: ChronicleOutputContext,
   ): PendingChoiceResolutionHost {
-    pendingChoiceServices ??= createPendingChoiceServices();
-    return { state, ...pendingChoiceServices };
+    const services = pendingChoiceServices ??= createPendingChoiceServices();
+    const bindChoice = <T>(fn: (s: GameState, a: LegalAction, p: PlayerAction, o?: ChronicleOutputContext) => T) =>
+      (s: GameState, a: LegalAction, p: PlayerAction) => fn(s, a, p, output);
+    const bindResume = <T>(fn: (s: GameState, a: LegalAction, o?: ChronicleOutputContext) => T) =>
+      (s: GameState, a: LegalAction) => fn(s, a, output);
+    return { state, ...services,
+      lifecycle: { ...services.lifecycle,
+        resolveFortCapacityCleanupChoice: bindChoice(services.lifecycle.resolveFortCapacityCleanupChoice!),
+      },
+      setup: { ...services.setup,
+        resolveDiscardChoice: bindChoice(services.setup.resolveDiscardChoice!),
+      },
+      hiddenZone: { ...services.hiddenZone,
+        handleHiddenZoneNonSearchChoice: bindChoice(services.hiddenZone.handleHiddenZoneNonSearchChoice!),
+        handleHiddenZoneSearchChoice: bindChoice(services.hiddenZone.handleHiddenZoneSearchChoice!),
+        resolveIceReserveLifecycle: bindChoice(services.hiddenZone.resolveIceReserveLifecycle!),
+        resolveReserveTrade: bindChoice(services.hiddenZone.resolveReserveTrade!),
+        resolveRunnerDrawInstall: bindChoice(services.hiddenZone.resolveRunnerDrawInstall!),
+        resolveUpgradeExchange: bindChoice(services.hiddenZone.resolveUpgradeExchange!),
+        resolveHqUpgradeInstall: bindChoice(services.hiddenZone.resolveHqUpgradeInstall!),
+        resolveGripInstallTemporaryCreditChoice: bindChoice(services.hiddenZone.resolveGripInstallTemporaryCreditChoice!),
+        resolveNonSearchProgramInstallMemoryChoice: bindChoice(services.hiddenZone.resolveNonSearchProgramInstallMemoryChoice!),
+        resolveStackInstallRunCleanupChoice: bindChoice(services.hiddenZone.resolveStackInstallRunCleanupChoice!),
+        resolveIncubatorTransformChoice: bindChoice(services.hiddenZone.resolveIncubatorTransformChoice!),
+      },
+      corp: { ...services.corp,
+        resolveMulticompile: bindChoice(services.corp.resolveMulticompile!),
+        resolveCorpArchivesIceHostRez: bindChoice(services.corp.resolveCorpArchivesIceHostRez!),
+        resumeMulticompileSubtype: bindResume(services.corp.resumeMulticompileSubtype!),
+      },
+      runner: { ...services.runner,
+        resolveRunnerDeckHostSwitch: bindChoice(services.runner.resolveRunnerDeckHostSwitch!),
+        resolveRunnerLicenseHardwareInstallChoice: bindChoice(services.runner.resolveRunnerLicenseHardwareInstallChoice!),
+        resolveRunnerTemporaryConnectionChoice: bindChoice(services.runner.resolveRunnerTemporaryConnectionChoice!),
+        resolveRunnerUninstallForStackInstall: bindChoice(services.runner.resolveRunnerUninstallForStackInstall!),
+        resolveRunnerProgramTrashBeforeInstallChoice: bindChoice(services.runner.resolveRunnerProgramTrashBeforeInstallChoice!),
+        resolveDelayedInstallPlacementChoice: bindChoice(services.runner.resolveDelayedInstallPlacementChoice!),
+        resolveDelayedInstallStartTurnChoice: bindChoice(services.runner.resolveDelayedInstallStartTurnChoice!),
+      },
+      run: { ...services.run,
+        resolveAccessedIceInstallation: bindChoice(services.run.resolveAccessedIceInstallation!),
+        resolveCorpRootSupportChoice: bindChoice(services.run.resolveCorpRootSupportChoice!),
+      },
+      access: { ...services.access,
+        resolveRunHardwareSearch: bindChoice(services.access.resolveRunHardwareSearch!),
+      },
+      turn: { ...services.turn,
+        resolveTemporaryNamedIceRez: bindChoice(services.turn.resolveTemporaryNamedIceRez!),
+        resolveRunnerStartOfTurnOrderChoice: bindChoice(services.turn.resolveRunnerStartOfTurnOrderChoice!),
+        resolveCorpStartOfTurnOrderChoice: bindChoice(services.turn.resolveCorpStartOfTurnOrderChoice!),
+        resolveCorpStartOfTurnRezChoice: bindChoice(services.turn.resolveCorpStartOfTurnRezChoice!),
+        resumeRunnerStartOfTurnOrdering: bindResume(services.turn.resumeRunnerStartOfTurnOrdering!),
+        resumeRunnerEndTurnAfterDamage: bindResume(services.turn.resumeRunnerEndTurnAfterDamage!),
+        resumeTurnEndDeferredDamage: bindResume(services.turn.resumeTurnEndDeferredDamage!),
+        resumeCorpStartOfTurnOrdering: bindResume(services.turn.resumeCorpStartOfTurnOrdering!),
+      },
+      replacement: { ...services.replacement,
+        resumeAddTagContinuation: bindResume(services.replacement.resumeAddTagContinuation!),
+        resumeCorpDrawContinuation: (s, a, c, r) => services.replacement.resumeCorpDrawContinuation(s, a, c, r, output),
+        resumeCardCreditGainContinuation: (s, a, c) => services.replacement.resumeCardCreditGainContinuation(s, a, c, output),
+      },
+      cardImplementation: { ...services.cardImplementation,
+        resumeOnPlayAfterDamage: (s, a, c) => services.cardImplementation.resumeOnPlayAfterDamage(s, a, c, output),
+      },
+    };
   }
 
   function installedIceTrashCallbacks(
@@ -1089,7 +1163,7 @@ export function createPendingChoiceRuntimeHosts(
             installedIceTrashCallbacks(state),
           ),
         resumeDamageControlEncounter,
-        resolveFortCapacityCleanupChoice: (state, action, playerAction) => {
+        resolveFortCapacityCleanupChoice: (state, action, playerAction, output) => {
           const continuation = state.pendingChoice?.continuation;
           const paid =
             continuation?.family === "corp_fort_capacity_cleanup"
@@ -1102,6 +1176,7 @@ export function createPendingChoiceRuntimeHosts(
               state,
               action,
               paid,
+              output,
             );
           resumeBreachAfterFortCleanup(deps.accessFlow.accessFlowHost(state), action);
         },
@@ -1145,26 +1220,27 @@ export function createPendingChoiceRuntimeHosts(
               playerAction,
             ),
           ),
-        handleHiddenZoneNonSearchChoice: (state, legalAction, playerAction) =>
+        handleHiddenZoneNonSearchChoice: (state, legalAction, playerAction, output) =>
           deps.handleHiddenZoneNonSearchChoice(
             hiddenZoneNonSearchChoiceHandlerHost(
               state,
               legalAction,
               playerAction,
+              output,
             ),
           ),
-        resolveIceReserveLifecycle: (state, action, player) =>
+        resolveIceReserveLifecycle: (state, action, player, output) =>
           resolveIceReserveLifecycle(
             {
-              install: deps.installCardHost(state),
+              install: deps.installCardHost(state, undefined, output),
               iceInstallCost: (id, server) =>
                 deps.corpIceInstallTotalCost(state, id, server).totalCost,
             },
             action,
             player,
           ),
-        resolveReserveTrade: (state, action, player) =>
-          resolveReserveTrade(deps.installCardHost(state), action, player),
+        resolveReserveTrade: (state, action, player, output) =>
+          resolveReserveTrade(deps.installCardHost(state, undefined, output), action, player),
         resolveInstallThenCentralRun: (state, action, player) =>
           resolveInstallThenCentralRunChoice(
             state,
@@ -1180,12 +1256,12 @@ export function createPendingChoiceRuntimeHosts(
                 action,
               ),
           ),
-        resolveRunnerDrawInstall: (state, action, player) =>
-          resolveRunnerDrawInstall(deps.installCardHost(state), action, player),
-        resolveUpgradeExchange: (state, action, player) =>
-          resolveUpgradeExchange(state, action, player, deps.installCardHost),
-        resolveHqUpgradeInstall: (state, action, player) =>
-          resolveHqUpgradeInstall(deps.installCardHost(state), action, player),
+        resolveRunnerDrawInstall: (state, action, player, output) =>
+          resolveRunnerDrawInstall(deps.installCardHost(state, undefined, output), action, player),
+        resolveUpgradeExchange: (state, action, player, output) =>
+          resolveUpgradeExchange(state, action, player, (s) => deps.installCardHost(s, undefined, output)),
+        resolveHqUpgradeInstall: (state, action, player, output) =>
+          resolveHqUpgradeInstall(deps.installCardHost(state, undefined, output), action, player),
         resolveCorpSuccessfulRunIceStrain: (state, action, player) =>
           resolveCorpSuccessfulRunIceStrain(
             state, action, player,
@@ -1213,9 +1289,9 @@ export function createPendingChoiceRuntimeHosts(
           deps.handleCorpZoneChoice(
             corpZoneChoiceHandlerHost(state, legalAction, playerAction),
           ),
-        handleHiddenZoneSearchChoice: (state, legalAction, playerAction) =>
+        handleHiddenZoneSearchChoice: (state, legalAction, playerAction, output) =>
           deps.handleHiddenZoneSearchChoice(
-            hiddenZoneSearchChoiceHandlerHost(state, legalAction, playerAction),
+            hiddenZoneSearchChoiceHandlerHost(state, legalAction, playerAction, output),
           ),
         resolveMultiExposeInstalledCorpCardsChoice,
         resolveExposeInstalledCorpCardsChoice,
@@ -1280,21 +1356,21 @@ export function createPendingChoiceRuntimeHosts(
         resolveFortHqReplacementChoice: deps.resolveFortHqReplacementChoice,
       },
       corp: {
-        resumeMulticompileSubtype: (state, action) =>
+        resumeMulticompileSubtype: (state, action, output) =>
           resumeMulticompileSubtype(
             state,
             {
-              install: deps.installCardHost,
+              install: (s) => deps.installCardHost(s, undefined, output),
               rez: deps.rezCardHost,
               runRez: deps.runRezWindowHostForState,
             },
             action,
           ),
-        resolveMulticompile: (state, action, player) =>
+        resolveMulticompile: (state, action, player, output) =>
           resolveMulticompile(
             state,
             {
-              install: deps.installCardHost,
+              install: (s) => deps.installCardHost(s, undefined, output),
               rez: deps.rezCardHost,
               runRez: deps.runRezWindowHostForState,
             },
@@ -1348,13 +1424,13 @@ export function createPendingChoiceRuntimeHosts(
             },
           });
         },
-        resolveCorpArchivesIceHostRez: (state, action, player) => {
+        resolveCorpArchivesIceHostRez: (state, action, player, output) => {
           const outcome = resolveCorpArchivesIceHostRez(state, action, player);
           if (outcome.resumeTemporaryNamedIceRez) {
             if (state.winner) return;
             state.activeSide = "runner";
             if (!advanceTemporaryNamedIceRez(state, action))
-              startDiscardPhase(state, "runner", action);
+              startDiscardPhase(state, "runner", action, output);
             return;
           }
           if (!outcome.resumeApproached) return;
@@ -1439,29 +1515,29 @@ export function createPendingChoiceRuntimeHosts(
           ),
       },
       runner: {
-        resolveRunnerDeckHostSwitch: (state, action, player) =>
+        resolveRunnerDeckHostSwitch: (state, action, player, output) =>
           resolveRunnerDeckHostSwitchChoice(state, action, player, (route) =>
-            executeDeckHostInstallCard(deps.installCardHost(state), route),
+            executeDeckHostInstallCard(deps.installCardHost(state, undefined, output), route),
           ),
-        resolveRunnerLicenseHardwareInstallChoice: (state, action, player) =>
+        resolveRunnerLicenseHardwareInstallChoice: (state, action, player, output) =>
           resolveRunnerLicenseHardwareInstallChoice(
-            deps.installCardHost(state),
+            deps.installCardHost(state, undefined, output),
             action,
             player,
           ),
-        resolveRunnerTemporaryConnectionChoice: (state, action, player) =>
+        resolveRunnerTemporaryConnectionChoice: (state, action, player, output) =>
           resolveRunnerTemporaryConnectionChoice(
-            deps.installCardHost(state),
+            deps.installCardHost(state, undefined, output),
             action,
             player,
           ),
-        resolveRunnerUninstallForStackInstall: (state, action, player) =>
+        resolveRunnerUninstallForStackInstall: (state, action, player, output) =>
           resolveRunnerUninstallForStackInstall(state, action, player, {
             returnInstalledProgramsToGrip: (ids) => {
               deps.returnRunnerInstalledProgramsToGripForAccess(state, ids);
             },
             searchActivationHost: () =>
-              deps.hiddenZoneSearchActivationHandlerHost(state, action),
+              deps.hiddenZoneSearchActivationHandlerHost(state, action, output),
           }),
         resolveRunnerEndProgramRoll: (state, action, player) =>
           resolveRunnerEndProgramRoll(state, action, player, (ids) =>
@@ -1491,6 +1567,7 @@ export function createPendingChoiceRuntimeHosts(
           state,
           legalAction,
           playerAction,
+          output,
         ) => {
           const resumesStartOfTurn =
             readChoiceBindings(
@@ -1499,7 +1576,7 @@ export function createPendingChoiceRuntimeHosts(
             )?.reason === "start_turn";
           const effects: ResolvedGameEffect[] = [];
           deps.resolveDelayedInstallPlacementChoice(
-            deps.runnerSpecialTriggerExecutionHost(state),
+            deps.runnerSpecialTriggerExecutionHost(state, output),
             legalAction,
             playerAction,
             effects,
@@ -1509,6 +1586,9 @@ export function createPendingChoiceRuntimeHosts(
               state,
               effects,
               "after_delayed_install_choice",
+              undefined,
+              undefined,
+              output,
             );
           deps.appendResolvedEffectsToPayload(legalAction, effects);
         },
@@ -1516,10 +1596,11 @@ export function createPendingChoiceRuntimeHosts(
           state,
           legalAction,
           playerAction,
+          output,
         ) => {
           const effects: ResolvedGameEffect[] = [];
           deps.resolveDelayedInstallStartTurnChoice(
-            deps.runnerSpecialTriggerExecutionHost(state),
+            deps.runnerSpecialTriggerExecutionHost(state, output),
             legalAction,
             playerAction,
             effects,
@@ -1529,14 +1610,17 @@ export function createPendingChoiceRuntimeHosts(
               state,
               effects,
               "after_delayed_install_choice",
+              undefined,
+              undefined,
+              output,
             );
           deps.appendResolvedEffectsToPayload(legalAction, effects);
         },
       },
       run: {
-        resolveAccessedIceInstallation: (state, action, player) => {
+        resolveAccessedIceInstallation: (state, action, player, output) => {
           resolveAccessedIceInstallation(
-            deps.installCardHost(state),
+            deps.installCardHost(state, undefined, output),
             () => deps.rezCardHost(state),
             action,
             player,
@@ -1552,9 +1636,9 @@ export function createPendingChoiceRuntimeHosts(
           )
             access.run.finishRun(true, action);
         },
-        resolveCorpRootSupportChoice: (state, action, player) =>
+        resolveCorpRootSupportChoice: (state, action, player, output) =>
           resolveCorpRootSupportChoice(state, action, player, {
-            install: () => deps.installCardHost(state),
+            install: () => deps.installCardHost(state, undefined, output),
             rez: () => deps.rezCardHost(state),
             trashSource: (id) =>
               deps.trashCorpInstalledCardToArchives(state, id, action),
@@ -1794,9 +1878,9 @@ export function createPendingChoiceRuntimeHosts(
             playerAction,
           );
         },
-        resolveRunHardwareSearch: (state, action, player) =>
+        resolveRunHardwareSearch: (state, action, player, output) =>
           resolveRunHardwareSearch(
-            deps.installCardHost(state),
+            deps.installCardHost(state, undefined, output),
             action,
             player,
             links.shuffleRunnerStack,
@@ -1896,12 +1980,13 @@ export function createPendingChoiceRuntimeHosts(
             action,
             deps.selectedChoiceIds(playerAction.selectedChoices),
           ),
-        resumeOnPlayAfterDamage: (state, legalAction, caller) =>
+        resumeOnPlayAfterDamage: (state, legalAction, caller, output) =>
           resumeOnPlayCardImplementationAfterDamage(
             deps.cardImplementationRuntimeDeps,
             state,
             legalAction,
             caller,
+            output,
           ),
         resumePreventableTrashCostContinuation,
         resolveCardImplementationAccessPaymentChoice,
@@ -1911,7 +1996,7 @@ export function createPendingChoiceRuntimeHosts(
           deps.resolveCardImplementationMoveAdvancementChoice,
       },
       turn: {
-        resolveTemporaryNamedIceRez: (state, action, player) => {
+        resolveTemporaryNamedIceRez: (state, action, player, output) => {
           if (
             !resolveTemporaryNamedIceRez(
               state,
@@ -1925,14 +2010,14 @@ export function createPendingChoiceRuntimeHosts(
                 }),
             )
           )
-            startDiscardPhase(state, "runner", action);
+            startDiscardPhase(state, "runner", action, output);
         },
         resumeRunnerEndTurnAfterDamage,
         resumeTurnEndDeferredDamage,
         resolveCorpStartOfTurnOrderChoice:
           deps.resolveCorpStartOfTurnOrderChoice,
         resolveCorpStartOfTurnRezChoice: deps.resolveCorpStartOfTurnRezChoice,
-        resumeCorpStartOfTurnOrdering: (state, legalAction) => {
+        resumeCorpStartOfTurnOrdering: (state, legalAction, output) => {
           const effects: ResolvedGameEffect[] = [];
           deps.resumeCorpStartOfTurnOrdering(state, effects, legalAction);
           deps.appendResolvedEffectsToPayload(legalAction, effects);
@@ -1952,9 +2037,9 @@ export function createPendingChoiceRuntimeHosts(
           ),
         resolveRunnerStartOfTurnOrderChoice:
           deps.resolveRunnerStartOfTurnOrderChoice,
-        resumeRunnerStartOfTurnOrdering: (state, legalAction) => {
+        resumeRunnerStartOfTurnOrdering: (state, legalAction, output) => {
           const effects: ResolvedGameEffect[] = [];
-          deps.resumeRunnerStartOfTurnOrdering(state, effects);
+          deps.resumeRunnerStartOfTurnOrdering(state, effects, output);
           deps.appendResolvedEffectsToPayload(legalAction, effects);
         },
         resolveSatelliteMonitorsStartChoice,
@@ -2023,6 +2108,7 @@ export function createPendingChoiceRuntimeHosts(
     state: GameState,
     legalAction: LegalAction,
     playerAction: PlayerAction,
+    output?: ChronicleOutputContext,
   ): void {
     const choice = state.pendingChoice;
     if (!choice || choice.source !== "discard_phase")
@@ -2083,7 +2169,7 @@ export function createPendingChoiceRuntimeHosts(
       hiddenZoneAction: "discard_phase",
     };
     delete state.pendingChoice;
-    deps.completeDiscardPhase(state, side, legalAction);
+    deps.completeDiscardPhase(state, side, legalAction, output);
   }
 
   function resolveSetupMulliganChoice(

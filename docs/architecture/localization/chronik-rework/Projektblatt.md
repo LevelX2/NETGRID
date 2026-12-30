@@ -36,13 +36,13 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 
 | Gegenstand | Belegter Stand |
 | --- | --- |
-| Produktstand | CHR-06a.2 ist unabhängig abgenommen und mit `cfc1ec88a0c1761f6d38e84f0c0248bcf5284c47` nach main übernommen und normal auf origin/main gesichert; exakte Remote-SHA bestätigt. Neuere fremde main-Änderungen bleiben erhalten. Frühere abgelehnte Rückgaben bleiben geschützt |
+| Produktstand | CHR-06a.5 ist lokal fachlich abgenommen (`4d67b4a4b8`). Zusätzlich sind Herkunft, Root, Dispatcher und die native Kontextweiterleitung CHR-06b.1a einschließlich der Hijack-Installationskorrektur unabhängig abgenommen. Die vollständige Inspektionschronik fehlt noch. Der feste erreichbare Ausgangscommit des nächsten Dot-Pakets steht auf dessen Auftragsseite; eine Branchbereitstellung ist keine Übernahme nach main |
 | Eigener Arbeitsbereich | `codex/chronik-rework` in `C:/Users/Lui/.codex/worktrees/chronik-rework/NETGRID`; main entwickelt sich durch andere Threads weiter |
-| Gesamtgoal | Pausiert; keine Gesamtabnahme oder automatische Reaktivierung |
-| Gesonderter Paketzyklus | Gesondert freigegebene Lieferprüfung alle 30 Minuten; operative Wiederaufnahme und Schedulerzustand führt das private Journal |
-| Zuletzt geprüftes Produktpaket | [CHR-06a.2 · Private Stack-Suche als Sichtparameter · P2](https://chatgpt.com/space/page_ce0d92de31848191b48557d050ca66d3) ergänzt denselben Suchowner und dieselbe Ergebnisliste um private Sicht; aktuelle mechanische Herkunft bleibt hashwirksam. Lokal geprüft und integriert |
-| Aktuelles Dot-Paket | [CHR-06a.3 · Heap→Grip im gemeinsamen Suchablauf · P2](https://chatgpt.com/space/page_0c21bdcb2b208191a576bbbd7702d9e6) ist auf gesicherter fester Produktbasis `cfc1ec88a0c1761f6d38e84f0c0248bcf5284c47` eingereiht. Quellzone und Mischverhalten erweitern denselben Ablauf: öffentlicher Heap-Fund, kein Mischen. Den Bearbeitungsstatus führt die [Auftragsliste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c) |
-| Produktumfang | Chronikmodell ohne Tests: 138 Dateien/27.087 physische TS/TSX-Zeilen. CHR-06a.2: 27.087 → 27.087, keine eigene Modelländerung in der Zeilenzahl. Ursprünglich 25.677, insgesamt +1.410; keine Gesamtreduktion. Rohprodukt 9 Dateien +84/−39; Tests/Hilfen 4 +268/−0; Kataloge 0; gelieferte Dokumentation 3 +37/−3, lokale Dokumentationspflege getrennt |
+| Gesamtgoal | Das persistente Gesamtgoal wurde vom Nutzer gelöscht. Die weitere Umsetzung erfolgt über den ausdrücklich neu beauftragten Dot-Paketzyklus; kein paralleles lokales Umsetzungsgoal |
+| Gesonderter Paketzyklus | Vom Nutzer erneut beauftragt: P2-Paket an Dot, alle 30 Minuten Rückgabe prüfen, unabhängig lokal abnehmen, nach main übernehmen und normal pushen, danach die nächste abnehmbare Einheit einreihen. Tatsächlicher Zeitplan- und Auftragsstatus im privaten Wiederaufnahmejournal und im Space |
+| Letzte vollständig abgenommene sichtbare Chronikfunktion | CHR-06a.5: Engine/Shared und Präsentation jeweils frisch unabhängig bestanden; bestätigte Befunde korrigiert und gezielt nachgeprüft |
+| Aktuelles Arbeitspaket | CHR-06b.1a ist lokal abgenommen. Nächstes Dot-Paket CHR-06b.1b: öffentliche Belege und Shared-Leser; danach abhängig CHR-06b.1c: gemeinsame Ergebnisliste und Familienabnahme. Jeweils nur ein ausführbares eigenes Dot-Paket. CHR-06a.5 bleibt die letzte vollständig abgenommene Chronikfunktion |
+| Produktumfang | Chronikmodell ohne Tests: 138 Dateien/27.113 physische TS/TSX-Zeilen; gegenüber CHR-06a.4 +12 Zeilen, keine neue Modelldatei. Ausgang 25.677, insgesamt +1.436; keine Gesamtreduktion. CHR-06a.5: 8 Produktdateien +142/−29, Sprachkataloge +3, Tests/Hilfen +322; Dokumentation getrennt. Messbasis und offene Rückbauten bleiben erhalten |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
 CHR-01 bis CHR-03 haben Bestand, Messbasis, strukturierte Zug-/Runzuordnung,
@@ -166,6 +166,198 @@ Keine vollständige historische Replay-/Choice-Migration, kein Browser-,
 Undo-, Hörnachweis oder neuer autoritativer History-Abgleich.
 
 
+**CHR-06a.3 · Öffentlicher Heap-Fund ohne Mischen.** Die native on-play
+Suchauswahl bindet die aktuelle Quellzone, Fähigkeit, Filter und einzelne
+Pflichtwahl am vorhandenen Suchowner. Nur der tatsächliche erlaubte
+öffentliche Fund wird mit Quelle und Zahlung geführt; kein zusätzlicher
+Tracker und kein neuer Karten-Sonderzweig. Derselbe Slot 7 und Shared-Sammler
+führen den bestehenden Ergebnislistenpfad. Lokal bestanden 28 gezielte
+Varianten: 11 Engine, 3 Shared und 14 Web. Je Pilot sind zwei echte
+Ausspielvorgänge physischer Kopien, die Kosten 0/2, öffentliche Funde ohne
+Mischen, gekürzte aktuelle JSON-/Replay-Fortsetzung und elf kontrollierte
+atomare Herkunftsablehnungen belegt. DE/EN/FR, drei Sichten und drei Modi
+sowie Ausschnitte, Claims, Konflikte und akzeptierte Revisionen sind im
+statisch gerenderten Panel geprüft. Der neue Sprachschlüssel ist in allen
+drei Katalogen isoliert geprüft. Strikte Engine-Prüfung: 11 bestehende →
+13 Roots, 2.442 → 2.444 Programmdateien, exakt dieselbe alte TS2741 in
+search-choice-handlers.test.ts:156. Shared: 5 Roots/388 Dateien ohne Diagnose;
+Web: 7 bestehende → 8 Roots, 2.698 → 2700 Dateien ohne Diagnose.
+Die drei neuen Dateien fehlen in der Baseline. Frischer Intake bestanden;
+Paketreview bestanden. Beim main-Abgleich 786e30186e wurden acht gemeinsame
+Pfade kombiniert, darunter sechs echte Konflikte. Die neuere allgemeine
+revealedSearchOrigin für Aktivierung und Installation trägt auch Heap;
+kein zweiter Herkunftsowner. Ein gemeinsamer Testhelfer prüft Mischen anhand
+des tatsächlichen öffentlichen Fakts, einschließlich explizitem Nichtmischen.
+Final bestanden 40 gezielte Varianten: 14 Engine, 3 Shared, 2 aktivierte
+Suchinstallations-Parameterproben und 21 Webvarianten. Die erste Titelauswahl
+der zwei Parameterproben wählte nichts aus; erst die korrigierte Auswahl
+belegt ihre Ausführung. Dieselben eigenen strikten Typ-Roots sind im
+kombinierten Produkt ohne Diagnose. Die alte TS2741 ist durch die bereits
+auf main ergänzte Testfixture geschlossen; das ist keine eigene Heap-Korrektur.
+Keine Browser-/Undo-/Hör- oder Gesamtabnahme.
+
+**CHR-06a.4 · Vorhandene Suchparameter und Restzuordnung.** Die zehn
+aktuellen Stack-/Heap-CardSpecs sind als Parameter derselben nativen Suche
+zugeordnet. Die beiden Territory-Profile benötigen keinen Produktzweig.
+Eine gemeinsame native Probe ergänzt Treffer und zulässige leere Auswahl,
+einen tatsächlichen Aktionspunkt ohne Suchcredits, Fähigkeitsbindung,
+Mischen, Replay-Endhash und die Ergebnisliste. DE/EN/FR, Runner, Korp,
+Beobachter und drei Modi sind geprüft. Der ungewählte Gegenkandidat ist
+jeweils ein tatsächlich zulässiger weiterer Fund. Die zwei Fälle sind grün;
+3 strikte Roots der neuen Datei samt echten Ambient-Einstiegen umfassen
+2.689 Programmdateien ohne Diagnose, gebunden an Test-SHA und Kandidatenbaum.
+Die [Profilmatrix](Migrationskarte.md#gemeinsame-suche-in-stack-und-heap)
+trennt offene Vorstufen und Mutationsowner von dieser Teilabnahme.
+Produktmodell unverändert: 138 Dateien/27.101 Zeilen; nur Tests und Doku.
+
+**CHR-06a.5 · Tatsächlicher Grip-Trash vor privater Suche.** Die vorhandene
+Longtail-Capability wird an denselben nativen Suchowner angeschlossen.
+Ihre tatsächliche vorgelagerte Trashmenge und Pflichtauswahl bleiben in
+der aktuellen Herkunft hashwirksam. Private Funddefinitionen werden nicht
+veröffentlicht. Bei null verbleibenden Gripkarten oder leerem Stack
+schließt derselbe Slot 7 unmittelbar in Schritt 0 ab, ohne künstliche
+Choice. Kosten und bestehende RNG-Zwecke bleiben unverändert.
+
+Der echte Beginn eines Zahlungsfensters löst die Vorstufe noch nicht aus.
+Der Shared-Übergang bindet die Abschlussmenge an die eröffnete Pflichtmenge.
+Die Ergebnisliste zeigt Quelle, Zahlung, Grip-Trash, Fundanzahl und Mischen
+einmal. Abschlussausschnitte rekonstruieren weder Zahlung noch Trash.
+Ein Suchclaim beansprucht Mischen nur auf dem tatsächlich belegten
+Suchschritt; unabhängige Folgen und spätere Installationsfolgen bleiben.
+
+Gezielt bestanden 14 Enginefälle, 5 Sharedfälle und 24 unterschiedliche
+Webfälle einschließlich benachbarter Ressourcen-/Hardware-, privater,
+öffentlicher, Heap- und Suchinstallationsprofile. Darunter sind 8 neue
+native Enginefälle, 3 neue synthetische Shared-Vertragsfälle und 7 neue
+Webfälle. Die vier Mengenprofile werden in DE/EN/FR aus drei Sichten und
+drei Modi gerendert; drei Webfälle verändern öffentliche
+native Daten kontrolliert, ohne sie als gespielte Partien auszugeben.
+Serialisierung ohne Journal, Herkunftsablehnung vor Bewegung/RNG, Twin
+und Replay sind nativ geprüft. Gezielte strikte Typprüfung:
+7 Engine-Roots/2.431 Dateien, 4 Shared-Roots/388 Dateien und nach dem
+UI-Nachreview 4 Web-Roots/2.689 Dateien ohne Diagnose.
+`chr065_owner_recheck` und `chr065_presentation_recheck` bestätigen
+die korrigierte Fassung. Keine Browser-/Undo-/Hör- oder Gesamtabnahme.
+
+**CHR-06b.1 · Nächster gemeinsamer Anschluss.** Der unabhängig geprüfte
+[Zuschnitt der Inspektion](Migrationskarte.md#gemeinsame-suche-in-stack-und-heap)
+hält die vier vorhandenen CardSpecs am bereits gemeinsamen Mutationsowner
+zusammen. Ein eigener typisierter Belegplatz vermeidet die Kollision mit
+einer im selben Ereignis abgeschlossenen Suchinstallation auf Slot 7.
+Shared-Sammler, Cursor und Ergebnisliste bleiben gemeinsam. Automatische
+Installation und vollständiges privates Restordnen gehören dazu. Dies
+ist ein geprüfter Gesamtzuschnitt; die Chronikumstellung bleibt offen.
+
+Der erste native Schritt bindet die echte Fähigkeit beziehungsweise
+Installationsautorität samt Effektposition, Mengen, erlaubten Typen,
+Preis und Restpolitik in der aktuellen Choice. Dieselbe mechanische
+Herkunft wird in die private Restordnungswahl übernommen und vor Entnahme,
+Zahlung und Ordnen gegen aktuelle Quelle und Parameter geprüft. Die
+Restchoice gehört exakt zur folgenden Transition. Fehlende Parameter
+scheitern strukturiert; die vorhandenen Auswahl- und Restmutationsowner
+behalten ihre Stack- und Permutationsprüfung ohne duplizierten Pfad.
+Alle Herkunftsdaten
+bleiben hashwirksam; es gibt noch keinen neuen Präsentationscursor.
+Gezielt bestehen 20 native Fälle und eine Ablehnungsprobe für ungebundene
+Choices. Die vier aktuellen Profile setzen außerdem jeweils aus einem
+Snapshot ohne Journal fort; Restordnen und Replay sind separat belegt.
+Die synthetische Parameterprobe variiert dieselbe CardSpec konsistent in
+ihrer kanonischen und projizierten Ansicht. Der frühere ungebundene
+Unit-Positivfall prüft jetzt die ursächliche Ablehnung vor Mutation;
+positive Ownerpfade sind durch die nativen Proben abgedeckt.
+Dies ist ein Herkunftsschritt, keine vollständige Abnahme von CHR-06b.1.
+
+Für die folgenden Belege entsteht je nativer Transition ein eigener
+engineinterner `ChronicleOutputContext`. Er reserviert neue öffentliche
+Starts ab dem getrennten Namensraum 32. Derselbe Kontext erreicht die
+Aktionswurzel und deren nachgelagerte Checkpoints; Quote-Only-Übergänge
+und der separate Reparatur-Projektionsadapter erzeugen jeweils ihren
+eigenen Kontext. Die Reservierung liegt weder im Spielzustand noch an
+einer speicherbaren `LegalAction` und verwendet keinen globalen Zähler.
+Fünf gezielte Kontextproben, darunter kontrollierte Root-/Projektionshooks,
+sowie fünf direkte Root-Nachbarn bestehen. Diese Proben belegen keine
+gespielte Runfolge oder mehrere reale automatische Pico-Starts.
+
+Der Aktionsdispatcher reicht denselben Kontext jetzt pro Ausführung an
+Turn-, Trigger-, Aktivierungs-, Play-, Installations- und Choicehostfabriken
+weiter. Seine wiederverwendbare Komposition speichert keinen Übergangskontext.
+Die Kompositionsoberfläche verwendet die tatsächlichen Rootsignaturen;
+auch der After-perform-Hook verliert den Kontext nicht mehr in seinem Typ.
+44 direkt ausgewählte Fälle bestehen: 39 Dispatcher-/Rootfälle und fünf
+native Installations-/Wiederaufnahmefälle. Die neue kontrollierte
+Fähigkeitsprobe verwendet den echten Dispatcher und dessen Aktivierungshandler,
+aber einen gebundenen Testcallback; sie belegt keine gespielte Inspektion.
+Sechs strikte Einstiegspunkte samt 2.435 importierten Programmdateien bleiben
+ohne Diagnose. Beim Installationshost bleibt der bereits bestehende zweite
+Parameter für den Wiederaufnahmegrant erhalten; der Dispatcher reicht den
+Kontext getrennt als drittes Argument. Der kanonische Port benennt den Grant
+jetzt ausdrücklich. Die native Viacox-Probe prüft zusätzlich den tatsächlichen
+Grantverbrauch nach der Installation. Die inneren Produktionshosts binden
+den Kontext seit CHR-06b.1a an ihre Erzeuger.
+
+Die Produktionshostfabriken reichen denselben Kontext über Aktivierung,
+On-play-Fortsetzung, Installation und automatische Zugstart-/Wiederaufnahmewege
+weiter. Gecachte Choice-Services speichern ihn nicht; frische Kindcollector
+verwenden denselben Allocator. Native Reportcarrier, öffentliche Belegleser
+und die sichtbare Ergebnisliste bleiben in b/c offen.
+
+**Kontextvertrag der Dot-Einheiten.** CHR-06b.1a verbindet denselben kurzlebigen
+Übergangskontext mit sämtlichen nativen Erzeuger- und Fortsetzungswegen der
+begrenzten Stack-Inspektion. Mechanische Herkunft bleibt hashwirksam; reine
+Cursor bleiben von Spielersichten und Regelhash getrennt. Die Abnahme
+unterscheidet die native Shell-Wahl mit weiterer automatischer Quelle von
+der kontrollierten Doppel-Owner-Probe; die unten beschriebene Stock-Shell-Grenze
+bleibt ausdrücklich erhalten. Slot-7-Installation mit Inspektionsbeginn ist nativ geprüft.
+
+**Abgenommene Kontextweiterleitung CHR-06b.1a.** Der aktuelle
+Übergangskontext wird durch die ausführenden Aktivierungs-, On-play-, Installations-,
+Zugstart- und Auswahlfortsetzungshosts bis an den gemeinsamen nativen
+Inspektionserzeuger weitergereicht. Die gecachten Choice-Services bleiben
+zustandslos; nur ihre auf diesen Aufruf gebundenen betroffenen Callbacks erhalten
+den Kontext. Der zweite Installationshostparameter bleibt der mechanische Grant,
+der dritte ist der kurzlebige Ausgabekontext. Der Erzeuger reserviert nach einem
+erfolgreichen tatsächlichen Start genau einmal, auch beim leeren Stack. Bei offener
+Auswahl und Restordnung bleibt nur der Präsentationscursor erhalten. Die aktuelle
+mechanische Herkunft bleibt hashwirksam; der reine Cursor beeinflusst weder
+Spielersichten noch den Regelhash. Diese Einheit führt keine neue sichtbare
+Inspektionsmeldung und keinen öffentlichen Reportcarrier ein.
+
+Die gezielten nativen Prüfungen unterscheiden den gespielten Ablauf mit zwei
+realen Shell-Traders-Installationen in einer Auswahltransition (eine gewählte,
+eine anschließende automatische Leerinspektion, Startnummern 32/33) vom
+kontrollierten nativen Owner-Aufruf mit getrennten Kindcollectoren. Zwei zugleich
+wählbare Shell-Ziele erfordern im unveränderten Regelpfad eine Zielwahl; daher
+ist der kontrollierte zweite Nachweis keine Behauptung zweier vollautomatisch
+begonnener Stock-Spielabläufe. Slot 7 schließt die native Suchinstallation von
+Pico ab, während dessen Inspektion eine eigene dynamische Startnummer erhält.
+Die vier aktuellen CardSpec-Profile und der ausdrücklich synthetische On-play-Pfad
+sind geprüft; keine neue Kartenregel oder sichtbare Familie. Fortsetzung, Grant,
+Replay und Sichten bleiben getrennt. Codex hat auf der exakten N1-Fassung 84 gezielte native Varianten und 45 strikte
+Roots mit 2.464 Importdateien ohne Diagnose geprüft. Produkt- und Testdelta
+sind frisch unabhängig bestanden; die vollständige sichtbare Familienabnahme bleibt offen.
+
+Nacharbeit 1: Die abgeschlossene, verifizierte und bezahlte Handinstallationswahl
+wird im nativen Installationsowner vor dem Lifecycle konsumiert. Dadurch
+reserviert Hijack→Pico bei leerem und nichtleerem Stack seinen tatsächlichen
+dynamischen Start; eine neue private Auswahl bleibt bis zu ihrer eigenen
+Auflösung erhalten. Keine Änderung der Installationskosten oder Kartenregeln.
+Test Spin ist auf Programme gebunden, nicht auf Pico-Hardware; kein belegter
+gleichartiger aktueller Inspektions-Choice-Verlust in diesem Pfad.
+
+CHR-06b.1b folgt auf der von Codex abgenommenen und bereitgestellten Basis:
+native Reportcarrier ausdrücklich vom öffentlichen Effekttyp abtrennen,
+öffentliche Öffnungs-/Fund-/Leer-/Restbelege in den gemeinsamen Shared-Leser
+einordnen und verdeckte Top-/Restkarten schützen. CHR-06b.1c verwendet danach
+dieselben Belege in der vorhandenen Ergebnisliste, ersetzt nur belegte
+alte Meldungen und prüft DE/EN/FR, drei Sichten, Ausschnitte, Wiederholungen,
+Revisionen und unabhängige Folgen. Die Folgeeinheiten sind vor ihrer
+jeweiligen Übergabe anhand des tatsächlich abgenommenen Vorgängers zu
+konkretisieren; sie starten nicht parallel auf einer erfundenen Lieferbasis.
+
+Ein unterbrochener lokaler Consumer-Entwurf ist separat und vollständig
+gesichert. Er ist ungeprüft, gehört nicht zur Produktbasis und wird weder
+automatisch auf Dot-Ergebnisse angewendet noch integriert.
+
 Weitere abgenommene Bausteine umfassen gebundene Runzahlungen und
 Rückversetzungen, den gemeinsamen Primäreinstieg, Ziehinstallation mit
 Speicherwahl, Marker je öffentlichem ICE-Ziel, FIFO-Tagprävention,
@@ -259,7 +451,8 @@ Die Kennungen bezeichnen fachliche Arbeit, keine chronologische
 Fertigstellungszusage. Innerhalb der noch offenen Familien werden kleine
 zusammenhängende Teilpakete mit festem Stand, Gegenprobe und eigener
 Abnahme geschnitten. Der aktuelle Einzelzuschnitt steht in der
-Migrationskarte und auf dem jeweils einen laufenden Dot-Auftrag.
+Migrationskarte; bei Cloud-Bearbeitung ergänzt die jeweilige Auftragsseite
+die feste Übergabebasis und Rückgabe.
 
 | Bereich | Verbindliches Ergebnis und Abschlussgrenze |
 | --- | --- |
@@ -293,7 +486,7 @@ von CHR-04 sowie die Pilotabnahmen CHR-05b/c bleiben eigenständig.
 CHR-12.9 bezeichnet Hinweise; `04a.12.9` ist ein eigener Zahlungsfall.
 
 Nach jeder Teilabnahme die nächste offene Aufgabe anhand der Migrationskarte
-und der laufenden Dot-Aufträge auswählen. Bekannte Varianten verwenden
+und des aktuellen Paketstands auswählen. Bekannte Varianten verwenden
 ihren gemeinsamen Owner. Die Reihenfolge darf keinen noch offenen Pfad
 durch eine globale Fertigmeldung verdecken. Weitere bei der Bestandsaufnahme
 belegte Wege gehören als Teilpakete in denselben Gesamtumfang.
@@ -375,9 +568,12 @@ weniger übertragene Daten noch kürzere Laufzeit.
 - Abgenommenen Paketstand lokal committen und mit seinem geprüften Baum
   sichern. Prüfergebnis, Scope, Grenzen und nächste Handlung müssen ohne
   Ursprungsdialog nachvollziehbar sein.
-- Der freigegebene Dot-Zyklus umfasst Lieferung prüfen, gezielt testen,
-  unabhängig abnehmen, lokal nach main übernehmen, normal origin/main
-  pushen und genau ein nächstes kleines P2-Paket einreihen. Eine
+- Der Nutzer hat den Dot-Zyklus erneut beauftragt: Dot setzt die jeweilige
+  kleine P2-Einheit um. Codex prüft alle 30 Minuten auf Rückgabe, testet
+  gezielt, nimmt unabhängig ab, übernimmt lokal nach main, pusht normal
+  origin/main und reiht genau eine nächste ausführbare P2-Einheit ein.
+  Der benötigte geprüfte Cloud-Ausgangsstand wird auf dem eigenen
+  Chronikbranch am bestehenden origin bereitgestellt. Eine
   Dot-Lieferung ist noch keine lokale Abnahme. Ungeprüfte Kandidaten
   werden weder übernommen noch als Fortschritt gezählt.
 - Vor Integration prüfen, ob der Commit bereits in main enthalten ist.
@@ -387,6 +583,13 @@ weniger übertragene Daten noch kürzere Laufzeit.
   Deployment, Wiki-Push, breiten Lauf oder unbestätigten Löschvorgang.
   Dot erhält keine eigenen Integrations-, Push-, Zeitplan- oder
   Folgeauftragsrechte. Ein Nutzerstopp hat Vorrang.
+
+Das gelöschte Gesamtgoal wird nicht als lokaler Direktauftrag fortgeführt.
+Es gilt der erneut beauftragte Dot-Zyklus mit der oben genannten lokalen
+Abnahme und Integration durch Codex. Dot erhält nur die jeweilige
+Einheit; PRs und Veröffentlichungen außerhalb der genannten normalen
+GitHub-Sicherung bleiben ausgeschlossen. Die Worktree- und Reviewregeln
+gelten weiter.
 
 ## Offene Entscheidungen und Abschluss
 
@@ -418,7 +621,7 @@ erfüllt diese Grenze nicht.
 | [Laufende Dot-Aufträge](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c) | Auftrag, Rückgabe und lokale Abnahme des jeweiligen Pakets; nach Abschluss verwertbare Erkenntnisse hier beziehungsweise im zuständigen Vertrag pflegen |
 | Privates `docs/Berichte/Chronik-Rework/Arbeitsstand.md` im Worktree | Detaillierte Abnahme- und Wiederherstellungsnachweise; aktueller Wiederaufnahmekopf statt vollständiger Chronik lesen |
 | Private Originalpatches, gesicherte Entwürfe und Integritäts-/Prüf-/Übergabenachweise | Unabgenommene Arbeit, eindeutige Rückgaben und noch benötigte Abnahmen erhalten; vor späterer Entfernung aktuellen Bedarf prüfen |
-| Privates ursprüngliches Auftragsbündel im Hauptcheckout | Der pausierte Goaltext verweist noch auf diese Eingangsunterlagen; bis zur Ablösung dieses Lesepfads erhalten. Für aktuelle Entscheidungen führt diese Projektseite |
+| Privates ursprüngliches Auftragsbündel im Hauptcheckout | Ursprüngliche Auftragseingaben und gegebenenfalls noch benötigte Gegenproben bis zur gesonderten Bestandsprüfung erhalten. Der Goaltext ist gelöscht; für aktuelle Entscheidungen führen diese Projektseite und ihre technischen Referenzen. Keine Löschfreigabe |
 | Private Architekturprüfung `Architekturpruefung-78e01b64bb.md` | Eigenständige Vergleichsmessung und Abhängigkeitsanalyse mit dokumentierten Grenzen; keine automatische Entfernung |
 
 Die fortgeltenden Anforderungen und Gegenproben aus früheren Plan-,

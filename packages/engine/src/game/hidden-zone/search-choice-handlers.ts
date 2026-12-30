@@ -8,6 +8,7 @@ import {
   selectedChoiceCardIds,
   selectedChoiceIds,
 } from "../choices/choice-validation";
+import { assertStackInspectionOrigin } from "./stack-inspection-origin";
 import { deckSearchOrder } from "./deck-search-order";
 import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
 import { CHRONICLE_START_SLOTS, isChoiceSourceOf, readChoiceBindings } from "@netgrid/shared";
@@ -847,8 +848,9 @@ function handleCardImplementationSearchToGripChoice(
         !source || !cursor || !revealedSearchOriginMatches(state, choice, host.cards.definitionFor(selection.sourceCardId)) ||
         choice.side !== "runner" || host.legalAction.side !== "runner" ||
         choice.sourceCardInstanceId !== source.instanceId || selection.sourceDefinitionId !== source.definitionId ||
-        selection.revealToCorp !== (searchOnly !== "private") || !selection.shuffleNeeded ||
-        choice.cardSearchPresentation?.reveal !== (searchOnly === "private" ? "hidden" : "public") ||
+        selection.revealToCorp !== (searchOnly !== "private" && searchOnly !== "heap") ||
+        selection.sourceZone !== (searchOnly === "heap" ? "heap" : "stack") || selection.shuffleNeeded !== (searchOnly !== "heap") ||
+        choice.cardSearchPresentation?.reveal !== (searchOnly === "private" || searchOnly === "heap" ? "hidden" : "public") ||
         cursor.startId !== CHRONICLE_START_SLOTS.revealedSearchInstall || cursor.step !== 0 ||
         cursor.originStateVersion !== state.stateVersion || cursor.lastReportedStateVersion !== state.stateVersion ||
         !Number.isSafeInteger(cursor.originStateVersion) || cursor.originStateVersion <= 0)
@@ -956,7 +958,9 @@ function handleCardImplementationSearchToGripChoice(
       sourceDefinitionId: selection.sourceDefinitionId,
       receipt: searchOnly === "private"
         ? { kind: "revealedSearchInstall", phase: "searched", searchVisibility: "private", foundCount: move.results.length }
-        : { kind: "revealedSearchInstall", phase: searchOnly ? "searched" : foundDefinitionIds.length ? "found" : "empty", foundDefinitionIds },
+        : searchOnly === "heap"
+          ? { kind: "revealedSearchInstall", phase: "searched", searchSourceZone: "heap", shuffled: false, foundDefinitionIds }
+          : { kind: "revealedSearchInstall", phase: searchOnly ? "searched" : foundDefinitionIds.length ? "found" : "empty", foundDefinitionIds },
     };
   }
   if (
@@ -1066,6 +1070,7 @@ function handleCardImplementationLookTopStackTakeMatchingChoice(
   const { choice, state } = host;
   if (!isChoiceSourceOf(choice.source, "p3_37.look_top_stack_take_matching"))
     throw new Error("Es ist keine Stack-Look-Choice offen.");
+  assertStackInspectionOrigin(state, choice, host.cards.definitionFor);
   const selection = resolveLookTopStackTakeMatchingSelection({
     choice,
     selectedCardIds: selectedChoiceCardIds(choice, host.playerAction),

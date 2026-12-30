@@ -45,7 +45,7 @@ Paketnummern tragen das Präfix CHR-. In der Spalte Erzeuger steht der fachliche
 | 05a | Ereignisbau, Choice und Effekte · Aktion, unabhängige Zusatzfolgen, Quelle und Reihenfolge | Vorgezogen 05a.1 für gebundene Entnahmen und Gewinne in sequence-presentation und event-detail. Danach Gesamtprüfung über localized-event, resolved-choice-detail, event-supplements, effects. C1/D1/D2 an jeder Position und ohne Ablaufbindung, je ein Gewinn und eine fremde Reaktion. |
 | 05b | `turn/runner-discard-price-hq-inspection.ts`, vorhandener Cursor/öffentlicher Belegowner · Preis/Anzahl öffentlich, Einsicht nur Runner | 05b.1: `discardPriceHq` im gemeinsamen Sammler und fachlichen Leser; alte Nachbarverdichtung ersetzt. Thane Kent mit Druckpreis 5 bei 0/1/2 HQ-Karten, offene und bestätigte Ansicht. FINAL-v2 lokal unabhängig abgenommen und integriert; aktuelle Herkunft vor Mutation verbindlich. |
 | 05c | `hidden-zone/search-choice-activations.ts`, `search-choice-handlers.ts`, `install/runner-draw-install*.ts` · Suche, Vorzeigen, Hand, Mischen, Angebot, Installation | search-reveal, draws, resolved-choices. Ersatzteilkatalog mit Pico, zweiter Fund bleibt auf der Hand, private Folge nur Runner. Alle Fensterschnitte, leer, unmöglich, behalten. CHR-05c.1: genau öffentlich vorgezeigte Stack→Grip-Suche mit installFoundCard in Nacharbeit 1 / FINAL-v2 migriert und lokal gezielt geprüft; übrige Suchprofile bleiben unverändert. |
-| 06a | hidden-zone und Suchauswahl · Stack, Heap, Grip, erlaubte Funde und Rest | search-reveal, choice-search, chronicle-runner-title-recall. `chronicle-stack-search.test.ts`, null/ein/mehrere, zurückgelegter Rest und verdeckter Fund. CHR-06a.1 Paket: öffentliche Stack→Grip-Suche ohne Installationsgrant über denselben Slot 7, `opened(searchOnly)` → `searched`; native `search-choice-activations`/`search-choice-handlers` und `publicRunnerDrawInstallContext`, gemeinsamer Receipt-Leser und `result-list`. Gezielte native Temple/Tool Index/Short Circuit/Word-on-the-Street-Einstiege und `chronicle-stack-search-native.test.tsx`. N1: tatsächliches öffentliches Suchprofil; native aktuelle Herkunft hashwirksam, Cursor reine Darstellung. Native zwei bezahlte Aktivierungen, Ausschnitt und kontrollierte Konflikt-/Revisionsprobe im Panel; lokal unabhängig abgenommen und mit `54ca7e5438abb1ee3752d0c90de602d4388ad1cc` integriert. CHR-06a.2: privater Stack→Grip-Parameter ohne Installationsgrant, Count-only-Abschluss und tatsächliches Mischen im bestehenden Slot 7. Mantis native zwei Ausspielvorgänge; private Zwillinge, Ausschnitt und Konflikt-/Revisionsprobe im Panel; lokal unabhängig abgenommen und mit `cfc1ec88a0c1761f6d38e84f0c0248bcf5284c47` integriert. Übrige Profile nicht migriert. |
+| 06a | Gemeinsame native Stack-/Heap-Suche mit aktueller Herkunft, Slot 7, geschlossenem Beleg und Ergebnisliste | CHR-06a.1 bis .5 lokal fachlich abgenommen; .5 ergänzt den tatsächlichen Grip-Trash als Vorstufe derselben privaten Suche. [Profilmatrix und Restzuordnung](#gemeinsame-suche-in-stack-und-heap) ordnen alle zehn aktuellen CardSpecs und getrennte Vorstufen zu. Ressourcen-/Hardwareparameter nativ ergänzt; keine neue Mechanik im Produktpfad |
 | 06b | hidden-zone, choice, run · Vorzeigen, Aufdecken, Reihenfolge, Mischvorgang | search-reveal, choice-reveal-and-run, projection, chronicle-hq-operation-review. Eine Enthüllung mit Aktivierung, private Durchsicht, Abbruch und zweite Quelle. |
 | 07a | install, hidden-zone, installed-position · Installation, Fort/Position, Abgang und Rückkehr | card-movement, installation, accessed-ice-installation, central-pile-shunt-receipt, local-install-die-receipt. Sichtbarer Ortswechsel, verdecktes Root und Suche ohne Vorzeigen aus `spare-parts-catalogue/parameters.test.ts`. |
 | 07b | install, ordered-program-host, runner-deck-host, program-reserve und ice-reserve · Speicher, Ersatz, Hosting und Reserve | card-movement, chronicle-deck-host, ordered-program-host-outcome, chronicle-program-reserve, chronicle-ice-reserve, chronicle-hosted-operations. MU-Wahl, Abbruch, Tausch und ersetzte Decks mit Kosten. |
@@ -68,6 +68,164 @@ Paketnummern tragen das Präfix CHR-. In der Spalte Erzeuger steht der fachliche
 | 12.8 | `create-game.ts` für game_created, Server `multiplayer.ts` mit `timeExpiredEventRecord` für time_expired (gleiche StateVersion, eventId = StateVersion + 2), beide außerhalb applyAction. Sonst Ereignisbau, Zugende, runner-connection-programme · Vorbereitung, Mulligan, Uhr, Aktionsschuld, Zusatzaktionen und Spielende | turn-actions, action-turn, choice-setup-and-bid, runner-connection-programme, terminalFlatlineChronicleItem. `chronicle-system-grouping.test.ts`, Aktion aussetzen, Zeitablauf und letzte Folge. |
 | 12.9 | Öffentliche Meldungen und Effekte der vorigen Zeilen · Aktionshinweise und deutscher Direktaufruf | Vorgezogen gemäß [Projektseite](Projektblatt.md#vorgezogene-arbeiten-während-chr-04a) in 12.9a (Korpus), 12.9b (erzwungene Hinweise) und 12.9c (Direktaufrufe und Auswahlfilter). Verbleibende Aufrufer aus der Stationstabelle abschließend prüfen. `chronicle-actor-prefix.test.tsx`, `action-cues.test.ts` und deutscher Aufruf mit identischer Eingabe. |
 | 13 | Erlaubte Fakten aller Zeilen, `messages/{de,en,fr}.json` | `Chronicle`, Menü und Kartentexte. Französische Titel für Zug, Run, Agenda sowie Anzahl 0/1/mehrere prüfen. |
+
+### Gemeinsame Suche in Stack und Heap
+
+Der Bestand in `a537fadda594636567c358fc4e1b8392003a4cee` enthält acht CardSpecs mit
+`search_stack_to_grip` und zwei mit `search_trash_to_grip`. Das ist
+die Bestandsaufnahme dieses Stands, keine Obergrenze für neue Karten.
+Definitionen benennen Quellen und Proben; der produktive Anschluss folgt
+der tatsächlichen Fähigkeit und ihren Parametern, keinen Karten-IDs oder
+fertigen Texten.
+
+| CardSpec / Definition | Native Parameter | Gültiger Anschluss und Nachweis |
+| --- | --- | --- |
+| [Temple 326](../../../../packages/cards/src/specs/originalset-v1/onr_v1_114_temple-microcode-outlet.card-spec.ts) | Ausspielen, 1 Credit; Stack/Programm, Pflichtfund 1, öffentlich, Mischen | CHR-06a.1; aktueller nativer Web-Verbraucher Suche 326 |
+| [Short Circuit 389](../../../../packages/cards/src/specs/originalset-v1/onr_v1_177_the-short-circuit.card-spec.ts) | Aktivieren, 1 Aktion + 1 Credit; Stack/Programm, Pflichtfund 1, öffentlich, Mischen | CHR-06a.1, zwei echte bezahlte Aktivierungen; aktuelle native Web-Suche 389 |
+| [Tool Index 661](../../../../packages/cards/src/specs/maintenance-window/mw_r09_tool-index.card-spec.ts) | Aktivieren durch Quellentrash; Stack/Nicht-Icebreaker-Programm, optional 1, öffentlich, Mischen | CHR-06a.1; aktueller nativer Web-Verbraucher 661 mit einmaligem Quellentrash |
+| [Word on the Street 1213](../../../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r036_word-on-the-street.card-spec.ts) | Ausspielen, 1 Credit; Stack/Cyberpunk-Ressource, optional bis 3 Kopien, öffentlich, Mischen | Native rip-word-on-the-street.test.ts: tatsächliche Kopien, leere Auswahl und Herkunftsablehnungen |
+| [EuroTheater 1271](../../../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r070_the-eurotheater.card-spec.ts) | Aktivieren, 1 Aktion/0 Suchcredits, einmal je Quelle/Zug; Stack/Ressource, optional 1, öffentlich, Mischen | CHR-06a.4: Treffer und leer, gemeinsame Herkunft/Beleg/Liste; Unterhalt bleibt eigenständig |
+| [Rustbelt 1272](../../../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r071_the-rustbelt.card-spec.ts) | Aktivieren, 1 Aktion/0 Suchcredits, einmal je Quelle/Zug; Stack/Hardware, optional 1, öffentlich, Mischen | Dieselbe CHR-06a.4-Probe; der ungewählte Gegenkandidat ist eine tatsächlich auswählbare zweite Hardware |
+| [Mantis 311](../../../../packages/cards/src/specs/originalset-v1/onr_v1_099_mantis-fixer-at-large.card-spec.ts) | Ausspielen, 3 Credits; Stack/beliebig, Pflichtfund 1, privat, Mischen | CHR-06a.2; aktuelle native Zwillinge und zwei Ausspielvorgänge; nur Fundanzahl öffentlich |
+| [Ersatzteilkatalog 1247](../../../../packages/cards/src/specs/maintenance-window/mw_r73_spare-parts-catalogue.card-spec.ts) | Ausspielen, 1 Credit; Stack/Hardware, optional bis 2 verschiedene Titel, öffentlich, Mischen, optionaler Installationsgrant | CHR-05c.1; native Entscheidung/Zahlung und kontrollierte aktivierte Grant-Parameter über denselben Herkunftsowner |
+| [Backup-Chip 299](../../../../packages/cards/src/specs/originalset-v1/onr_v1_087_forgotten-backup-chip.card-spec.ts) | Ausspielen, 0 Credits; Heap/Programm, Pflichtfund 1, öffentlicher Fund, kein Mischen | CHR-06a.3: zwei echte Ausspielvorgänge, JSON/Replay, atomare Herkunftsablehnungen und Panel |
+| [Gideon 301](../../../../packages/cards/src/specs/originalset-v1/onr_v1_089_gideons-pawnshop.card-spec.ts) | Ausspielen, 2 Credits; Heap/beliebig, Pflichtfund 1, öffentlicher Fund, kein Mischen | Derselbe CHR-06a.3-Parameterpfad als unabhängige Gegenprobe für den zweiten Filter |
+
+Der gemeinsame Effektadapter in `game/card-implementation/hidden-zone-runtime-deps.ts`
+öffnet `search-choice-activations`. Derselbe
+`handleCardImplementationSearchToGripChoice` und die vorhandenen
+Auswahl-/Bewegungsowner führen aus. `revealedSearchOrigin` bindet aktuelle
+Quelle, Fähigkeit, Filter, Menge und Zone mechanisch. Geschlossener Beleg,
+`readRevealedSearchInstallReceipt` und Shared-Sammler führen in dieselbe
+Ergebnisliste. Nur der reine Ablaufcursor ist vom mechanischen Hash
+ausgenommen; kein zweiter Verlaufsscan wird eingeführt.
+
+Die neue `chronicle-search-parameters-native.test.tsx` prüft beide
+Territory-Parameter über echte LegalActions und tatsächliche Auswahl:
+Treffer und zulässiges Leerresultat, Aktionspunkt ohne Suchcredits,
+Fähigkeitsbindung, Mischen, Once-per-turn und Replay-Endhash.
+DE/EN/FR, Runner/Korp/Beobachter sowie simple/medium/full zeigen Quelle,
+Ergebnis und Aktionsmarke einmal und keinen ungewählten zulässigen Fund.
+Die bestehenden 40 gebundenen Integrationsvarianten bleiben für die
+unveränderten übrigen Owner gültig. Ausschnitt, Konflikte, Revisionen,
+JSON-/Replay-Fortsetzungen und unabhängige Folgen wurden dort geprüft;
+sie wurden hier nicht wegen der Paketnummer erneut ausgeführt. Die privaten
+Detailnachweise binden Logs und relevante Quellenhashes. Diese Zuordnung
+ist keine vollständige Such-/Look- oder Gesamtabnahme.
+
+| Weitere Ownergrenze | Begründete Behandlung |
+| --- | --- |
+| Grip-Trash vor privater Suche (aktuell Boostergang Connections 38) | In CHR-06a.5 an denselben Suchowner angeschlossen. Kanonische Longtail-Capability, tatsächliche Trashmenge und Pflichtauswahl bleiben aktuell hashwirksam; leerer Stack oder null Gripkarten schließen ohne Choice in Slot 7/Schritt 0 ab. Native Gegenproben und gemeinsame Ergebnisliste belegt; keine Karten-ID-Regel |
+| Begrenzte Stack-Inspektion: aktiviert 363/381/387 und on_install 1236 | Derselbe `startLookTopStackTakeMatchingActivation` / `handleCardImplementationLookTopStackTakeMatchingChoice` / `topn-move-intents.ts`; `stack-inspection-remainder.ts` ordnet den privaten Rest. Vier aktuelle CardSpecs: drei Aktivierungen mit Zahlung je Fund und Mischen, Pico mit maximal einem kostenlosen Hardwarefund und Rest unten. Gemeinsamer Anschluss in CHR-06b.1 offen, keine separate Pico-Implementierung |
+| Weitere Installationsprofile | Andere Entscheidungen, Zahlungen und Verbleibe bleiben getrennt zugeordnet; sie sind nicht durch die normale Suche oder die begrenzte Stack-Inspektion abgenommen |
+| Junkyard BBS | Sofortige öffentliche Rücknahme mit eigenem Owner; kein neuer Suchablauf dieser Teilabnahme |
+| projectSearch | Migrierte native Stack-/Heap-Ereignisse sind durch vorhandenen Marker oder Receipt-Claim von alter Paarverdichtung ausgeschlossen, auch bei beschädigtem Marker. Look-Zweig und ungebundene Altprofile bleiben als Restbestand benannt; keine Entfernung und kein historischer Fallback hinzugefügt |
+
+**Nächster gemeinsamer Inspektionsanschluss (CHR-06b.1).** Der geprüfte
+Bestand nach `4d67b4a4b8` umfasst genau die vier vorstehenden CardSpecs.
+`on_play` ist ein unterstützter synthetischer Parameterpfad in
+`stack-inspection-parameters.native.test.ts`, keine fünfte aktuelle
+Karte. Die native Installation öffnet denselben Owner direkt, durch ein
+Ereignis oder bei Shell Traders; `paid` und `turn_start` sind bereits
+mechanisch vorhandene Testpfade. Aktivierungen bei leerem Stack bleiben
+nach aktueller Legalität unzulässig; den zulässigen direkten Leerabschluss
+über die Installation prüfen.
+
+Der unabhängige Zuschnittreview `chr066_design_review` bestätigt einen
+eigenen typisierten Belegplatz des bestehenden Inspektionsowners im selben
+Shared-Sammler und derselben Ergebnisliste. Im selben Ereignis kann Slot 7
+die Suchinstallation eines Picos abschließen und die Inspektion beginnen.
+Ein zweiter Gruppierer oder eine zweite Suchimplementierung ist dafür
+nicht erforderlich. Die unabhängige Transportgegenprüfung bestätigt,
+dass Startnummern aus einem ausdrücklich weitergereichten, nur für diese
+Transition bestehenden Outputkontext reserviert werden müssen. Frische
+Kindcollector sehen frühere Geschwister nicht; ihr eigener Prefix reicht
+nicht aus. Kein globaler Zähler, keine WeakMap und kein GameState-Tracker.
+Der lokale Belegplatz muss zusätzlich die geprüfte Ablaufidentität tragen,
+zum Beispiel `stackInspection:<originStateVersion>:<startId>`, und beim
+Öffnungs-/Leerbeleg den tatsächlichen `effect:<effectId>` beanspruchen.
+Native Reportcarrier bleiben außerhalb des öffentlichen Effekttyps und
+werden im Ereignisbau ausdrücklich abgetrennt. Der kurzlebige Rootkontext und seine Checkpoint-/Projektionsoberfläche
+und die Erzeugerweiterleitung sind abgenommen; die öffentlichen Belege sind noch
+umzusetzen. Quelle und kanonische Fähigkeit der Aktivierung
+beziehungsweise echte `on_install`-Autorität mit Effektposition bleiben
+aktuell mechanisch gebunden; es wird keine gewöhnliche Fähigkeits-ID für
+Pico erfunden.
+
+Öffnung, tatsächlicher Fund/Verzicht, Preis je Fund, Mischen oder vollständiger
+Restordnungsabschluss sind gemeinsam umzusetzen. Automatische Ausgaben
+ohne `LegalAction` verwenden den vorhandenen Effektkanal. Auch mehrere
+automatische Leerabschlüsse in einer Transition müssen lokal unterscheidbar
+bleiben; die Ein-Inspektion-Annahme ist nicht belegt. Private Top-/Restkarten
+und Reihenfolge dürfen nicht veröffentlicht werden. Native Gegenproben
+müssen die vier Profile, unabhängige Parameter, Stacklängen 0/1/2/4,
+direkte/indirekte/automatische Installation, den gleichzeitigen Slot-7-
+Abschluss, aktuelle Snapshotfortsetzung, Herkunftsablehnung und Twin
+abdecken. DE/EN/FR, drei Sichten, Ausschnitte und unabhängige Folgen folgen
+demselben Panelpfad. Diese Entscheidung ist ein geprüfter Zuschnitt,
+keine vollständige Chronikabnahme.
+
+Der erste Herkunftsschritt trägt die tatsächliche kanonische Fähigkeit
+beziehungsweise on_install-Autorität mit Effektposition und unabhängigem
+Profil über dieselben drei Runtime-Einstiege in die aktuelle Choice und
+Restordnungswahl. Fehlende, veränderte oder zeitlich falsche Herkunft wird
+vor deren Mutation abgewiesen. Vier reale Profile, vorhandene synthetische
+Parameter, direkte/indirekte/automatische Installation, Journal-freie
+Fortsetzungen und Replay sind eng nativ geprüft. Startreservierung und Kontextweiterleitung auch bei mehreren Leerstarts sind in a
+abgenommen. Öffentlicher Belegkanal (b) und gemeinsame Ergebnisliste (c)
+bleiben in den nachfolgenden Teilpaketen offen.
+
+Die vorhandene Vorstufe `trash_grip_search_stack_to_grip_equal_count`
+ist seit CHR-06a.5 ebenfalls im gemeinsamen Suchablauf. Native Proben in
+`grip-trash-search-chronicle.test.ts` belegen tatsächliches Trashen,
+Pflichtmenge bis zur Stackkapazität, beide direkten Nullabschlüsse,
+echtes Zahlungsfenster, aktuelle Herkunft ohne Journal, Twin und Replay.
+Die gleichnamige Webprobe belegt DE/EN/FR, drei Sichten und Modi,
+Abschlussausschnitt und Schonung unabhängiger Folgen. Der geschlossene
+Shared-Beleg erlaubt den direkten privaten Nullabschluss mit tatsächlicher
+Zahlung und Trashmenge; positive Fortsetzungen müssen die eröffnete
+Pflichtmenge erfüllen. Herkunfts- und Präsentationsverantwortung bleiben
+beim bestehenden Owner, Cursor und Sammler. Die übrigen Grenzen der
+Tabelle bleiben offen; keine vollständige Such-/Look-Abnahme.
+
+Der unabhängige Routennachweis `chr06b1_context_route` bindet die weitere
+Weiterleitung an die vorhandenen pro Aufruf erzeugten Hostfabriken.
+`createPerformActionExecutor` verwendet jetzt `hostForState(state, output)`
+und reicht denselben Kontext an die betroffenen ausführenden Hostfabriken.
+Die wiederverwendete Komposition ist mit zwei getrennten eingehenden
+Übergängen und demselben Zustandsinput geprüft. Das ist eine kontrollierte
+Dispatcher-/Callbackprobe, kein nativer Inspektionsnachweis. Die bestehenden
+Produktionshosts binden den Kontext seit CHR-06b.1a an ihre inneren Erzeuger.
+Der Installationshost hat bereits einen zweiten Parameter für einen
+Wiederaufnahmegrant. Dieser bleibt an seinem Platz; der Dispatcher reicht
+den Kontext separat im dritten Slot und benutzt im normalen Einstieg keinen
+Wiederaufnahmegrant. Der kanonische Port führt den vorhandenen Grantparameter.
+Aktivierungs- und Playhosts können den Kontext im aktuellen Aufruf binden.
+Die Singleton-Komposition in `runtime-bootstrap.ts` darf ihn nicht speichern.
+`pendingChoiceServices` in `pending-choice-runtime-hosts.ts` bleibt gecacht;
+betroffene Callbacks erhalten ein explizites Aufrufargument oder einen kleinen
+pro Aufruf gebundenen Anteil, keinen Neubau des gesamten Serviceobjekts.
+
+Der Zugstartast reicht von End Turn über Tagprävention/Abwerfen und
+`startRunnerTurn` bis zu `applyRunnerStartOfTurnEffects`,
+`resumeRunnerStartOfTurnOrdering` und Shell Traders. Beide rekursiven
+Wiederaufnahmen sowie Startreihenfolgenwahl, Shell-Traders-Platzierungs-/
+Zielwahl und spätere automatische Quellen müssen den aktuellen Kontext
+behalten. Das gilt auch für Grip-Installation am Zugstart, Reserve Trade,
+den automatischen Zugabschluss nach dem Run und
+`turn-start-tag-continuation.ts`. Direkter/indirekter Installationspfad und
+Slot-7-Koexistenz sind in CHR-06b.1a zusätzlich nativ nachgewiesen. Die
+Abnahme stützt sich auf diese Ausführung und die unabhängigen Codeprüfungen;
+der frühere Rootkontext allein war dafür kein vollständiger Nachweis.
+
+**Aktueller Anschlussstand nach CHR-06b.1a.** Die vorstehend beschriebenen
+Host-, Choice-, Automatik- und Fortsetzungswege reichen denselben aktuellen
+Kontext bis zum nativen Inspektionsowner. Der Installationsgrant bleibt separat.
+Die abgeschlossene Hijack-Handinstallationswahl wird vor dem Lifecycle
+konsumiert; dessen neue Choice bleibt erhalten. 84 enge native Varianten,
+45 strikte Roots und frische unabhängige Reviews bestanden.
+Öffentliche Reportcarrier/Shared-Belege (b) und Ergebnisliste/Familienabnahme
+(c) bleiben offen; Einzelheiten führt das [Projektblatt](Projektblatt.md).
 
 ### Freiwillige und automatische Entnahmen
 

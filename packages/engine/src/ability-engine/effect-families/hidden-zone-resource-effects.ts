@@ -74,6 +74,7 @@ export function executeHiddenZoneResourceEffect(
         effect.revealTakenToCorp,
         effect.shuffleRemainder,
         effect.maxTaken,
+        input.index,
       );
       mergePublicPayload(publicPayload, lookResult.publicPayload);
       return true;

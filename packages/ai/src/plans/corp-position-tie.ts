@@ -2,7 +2,7 @@ import type { CorpPositionOutlook } from "./corp-position-search";
 import type { CorpStrategicOffer, Frozen } from "./corp-strategic-offers";
 
 // Only separate equal primary values with complete, comparable consequences.
-// A high bank balance above the reserve is deliberately not a tiebreaker.
+// Surplus is a separate consideration in Maestro’s free comparison only.
 type Entry = {
   outlook: Frozen<CorpPositionOutlook>;
   cover?: ReturnType<typeof centralCover>;
@@ -74,6 +74,20 @@ export function compareTurnEnds(
   }
   record?.("equal", 0);
   return 0;
+}
+
+// A paid layer has no immediate defensive premium if it leaves every
+// access, scoring window and loss bound unchanged. Use the joint reserve
+// already computed by the Engine, never an isolated rez estimate.
+export function freesCredits(next: Entry["outlook"], current: Entry["outlook"]) {
+  const a = next.after, b = current.after;
+  return next.stop === "turn_complete" && current.stop === "turn_complete" &&
+    !!a.attack && !!b.attack &&
+    a.free > b.free && a.free >= 0 &&
+    a.attack.rd === b.attack.rd && a.attack.hq === b.attack.hq &&
+    a.attack.remote === b.attack.remote &&
+    a.nextTurn === b.nextTurn && a.secondTurn === b.secondTurn &&
+    compareTurnEnds({ outlook: next }, { outlook: current }) === 0;
 }
 
 export function preferEqualTurn(

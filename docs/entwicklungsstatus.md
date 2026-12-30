@@ -54,6 +54,17 @@ must remain paused** with their successful games intact. Reconcile match
 IDs with the registry before any separately authorized import and check
 all retry restrictions before replaying a case.
 
+### Chronik-Rework
+
+The [history redesign](architecture/localization/chronik-rework/Projektblatt.md)
+is moving live play and replay to shared event sequences. Dot implements one
+P2 package at a time; Codex checks deliveries every 30 minutes, independently
+reviews and integrates accepted changes. CHR-06b.1a now carries the native
+inspection context through action, choice and automatic routes, including the
+Hijack installation fix. Public inspection receipts and Shared readers are next;
+the visible family migration and overall acceptance remain open. The former
+overall Goal stays deleted.
+
 ## Paused projects
 
 ### First Blood
@@ -62,13 +73,6 @@ all retry restrictions before replaying a case.
 deck strategies and shows which routes a bot can play. The display is in
 use and does not change the bot's decisions. If work resumes, first decide
 whether the Runner should identify a need before searching for a card.
-
-### Chronik-Rework
-
-The [history redesign](architecture/localization/chronik-rework/Projektblatt.md)
-is moving live play and replay to shared event sequences. The overall
-project is paused, while separately authorized reviews continue. Next,
-check the public return of a card from Heap to Grip without shuffling.
 
 ## Open questions
 
