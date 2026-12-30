@@ -13645,7 +13645,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "9c4e0b22aea722c0b2902631571817c4b46c9cef",
+    "observedMain": "efa772ce129e62d30a35f062d9649a2a771e9c80",
     "activeNewPackets": 13,
     "ready": 10,
     "blocked": 2,
@@ -13655,8 +13655,8 @@
     "protectedMeisterDPackets": 0,
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
-    "originalOpenTQPackets": 33,
-    "activeTestQualityPackets": 46,
+    "originalOpenTQPackets": 32,
+    "activeTestQualityPackets": 45,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13674,8 +13674,8 @@
     "remainingFilesWithUnacceptedScope": 4,
     "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
     "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
-    "acceptedOriginalTQPackets": 298,
-    "acceptedTestQualityPackets": 454,
+    "acceptedOriginalTQPackets": 299,
+    "acceptedTestQualityPackets": 455,
     "partialReturns": 1
   },
   "meisterDRelease": {
@@ -13990,8 +13990,8 @@
   ],
   "oldTQReview": {
     "date": "2026-12-30",
-    "acceptedPackets": 298,
-    "remainingPackets": 33,
+    "acceptedPackets": 299,
+    "remainingPackets": 32,
     "acceptedInThisReconciliation": [
       {
         "code": "TQ-27-F34",
@@ -14146,12 +14146,6 @@
         "category": "teilabnahme_rest_offen"
       },
       {
-        "code": "TQ-27-F33",
-        "url": "https://chatgpt.com/space/page_c11c8871a8048191807c55891485a533",
-        "title": "TQ-27-F33 · Werkzeuge und Root-Tests · Start- und Neustartverhalten",
-        "category": "windows_bearbeitung_offen"
-      },
-      {
         "code": "TQ-27-F42",
         "url": "https://chatgpt.com/space/page_753233f54d508191aa83af5f0790ddb5",
         "title": "TQ-27-F42 · Werkzeuge und Root-Tests · Kartenrahmen und Satz",
@@ -14225,6 +14219,57 @@
       }
     ],
     "evidence": "docs/Berichte/Better-Tests-Abgleich311/Altauftraege-Abgleich-3012/",
-    "reusedEvidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-121/Restauftraege/Pruefstand.md"
+    "reusedEvidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-121/Restauftraege/Pruefstand.md",
+    "local29": {
+      "requestedPackets": 29,
+      "accepted": ["TQ-27-F33"],
+      "remainingPackets": 28,
+      "rounds": ["W1"],
+      "evidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-29/Abnahmen.json"
+    },
+    "localAcceptances": [
+      {
+        "code": "TQ-27-F33",
+        "url": "https://chatgpt.com/space/page_c11c8871a8048191807c55891485a533",
+        "title": "TQ-27-F33 · Werkzeuge und Root-Tests · Start- und Neustartverhalten",
+        "passed": 64,
+        "unit": "Pester-Fälle",
+        "changed": true,
+        "files": [
+          {
+            "path": "scripts/tests/netgrid-start-build-retry.Tests.ps1",
+            "finalSha256": "a80966496b308f5f13a9f7a0f6ea67fe62835111c6ebf7878cc48bffeb1848ac",
+            "gitBlob": "af6ebdcc251e91baae59a0840e37d77011384d8b"
+          },
+          {
+            "path": "scripts/tests/netgrid-start-preflight.Tests.ps1",
+            "finalSha256": "fa49f76a59501eba11c471765b043838d206e484a2c4869f6151af3f506d7866",
+            "gitBlob": "4009da362f5cea931455caabfa1bc45f8999031a"
+          },
+          {
+            "path": "scripts/tests/netgrid-start-status.Tests.ps1",
+            "finalSha256": "672ace2666a973d081282bc783306d0258648b55417796fcc49eeaa27391c896",
+            "gitBlob": "c7a18f7237b636532587ff684924381b961547f3"
+          },
+          {
+            "path": "scripts/tests/netgrid-web-restart.Tests.ps1",
+            "finalSha256": "68408cbc5cf67f3ed9e889dbd4d91c2a70365c59be84e9c0b9e471ab53de58bc",
+            "gitBlob": "dc1462126c457c81452854445a271a178f81e8c7"
+          }
+        ],
+        "summary": "Bereitschaftszeit und Status statt fester Meldungszahl; 45-s-Statusrhythmus 8/8 grün, falsche Startfreigabe 2/8 rot, Produktquelle bytegenau zurückgebaut.",
+        "evidence": [
+          "netgrid-start-build-retry-basis.json",
+          "netgrid-start-preflight-final.json",
+          "netgrid-start-status-basis.json",
+          "netgrid-web-restart-basis.json",
+          "F33-harmloser-Statusrhythmus.json",
+          "F33-falsche-Startfreigabe.json"
+        ],
+        "commit": "9f2d4b07f2dab55fd9afe10a05896f000f049ce3",
+        "round": "W1",
+        "date": "2026-12-30"
+      }
+    ]
   }
 }
