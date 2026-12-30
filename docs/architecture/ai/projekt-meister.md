@@ -746,7 +746,7 @@ bleiben Deckpassung und gemeinsame Aufbaufehler mögliche Erklärungen.
 
 ## Zusammenarbeit mit First Blood
 
-[First Blood](../deck-library/projekt-first-blood-phase-2.md#zuständigkeit-für-die-mehrzügige-planung)
+[First Blood](../deck-library/first-blood/first-blood.md#zuständigkeiten)
 beschreibt die eigene Liste, Siegwege, Partner, Ersatz und Engpässe.
 Die Bots verantworten aktuelle Verfügbarkeit, Fristen, Finanzierung und
 Wahl. Das frühere FB-13 gehört zur Corp-Planung und zu Meister, FB-12
@@ -754,7 +754,7 @@ zur Runner-Planung.
 
 ### Vapor Ops als Referenzfall für die Vorschau
 
-Bei der [Prüfung des Deckwissens](../deck-library/first-blood-fb-14-deckwissen.md)
+Bei der [Prüfung des Deckwissens](../deck-library/first-blood/nachweise.md#vapor-ops)
 übertrugen beide Bots Marker auf *Corporate War*. H sah nur eine Option
 ohne Bewertung (`priority`). Die Vorschau konnte Entwickeln berechnen,
 für Auszahlung und Übertragung meldete sie `outside_forecast`.

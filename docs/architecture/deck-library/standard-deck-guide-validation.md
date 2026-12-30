@@ -41,7 +41,7 @@ genügen Deck-ID, Listenfassung und Seite für die Zuordnung zur geöffneten
 Anleitung. Das Öffnen löst keine Anfrage und keine neue Analyse aus.
 Die bestehenden Prüfungen der Anleitung bleiben erhalten.
 
-Die [Auswertung aus FB-03](first-blood-fb-03.md) liefert die Hauptwege
+Die [Deckanalyse](first-blood/first-blood.md#siegwege) liefert die Hauptwege
 und gleichrangigen Kandidaten. Der Dialog bündelt Spielweisen mit demselben
 Ziel. Er kennzeichnet auch dann die Unsicherheit, wenn mehrere Ziele nur
 bedingt erkennbar sind. Einzelbeiträge und Nebenwege zählen hier nicht als
@@ -54,7 +54,7 @@ deren Anzahl und Kartennamen, sofern die Anleitung sie als Schlüsselkarte
 führt. Bei TRQ 14 sind das zwölf Faked Hit. Die Möglichkeit, Punkte ohne
 Run zu erzielen, gilt für diesen Weg. Sie sagt nichts darüber aus, ob der
 Runner die Kosten und den Schaden der ganzen Folge tragen kann. Die
-[KI-Hinweise für die konkrete Partie](first-blood-fb-05.md)
+[KI-Hinweise für die konkrete Partie](first-blood/deckauswahl.md)
 stehen in der Deckauswahl vor dem Startknopf.
 
 ## Pflege-Gate
@@ -65,12 +65,13 @@ Strategieprofile und vergleicht weiterhin deren Ausgaben mit
 bleibt auch eine vergessene Revisionserhöhung im Gate sichtbar.
 
 Der Befehl prüft vorab mit `corepack pnpm check:first-blood` die
-[getrennten Kartenbefunde](projekt-first-blood.md#erster-auswertungsschritt)
+[getrennten Kartenbefunde](first-blood/first-blood.md#kartenfakten)
 aller aktiven Listen. Bei Änderungen der Faktenlogik
 `FIRST_BLOOD_REVISION` erhöhen. Nach Änderungen an Listen, Regeln,
 Karten oder Hints die betroffenen Befunde prüfen und bei Abweichungen
 mit `corepack pnpm generate:first-blood` neu erzeugen. Das Skript schreibt
-ausschließlich `data/decks/first-blood-v1.json`. Die Guide-Hashes und
+`data/decks/first-blood-v1.json` und
+`apps/web/features/decks/standard-deck-plans.generated.ts`. Die Guide-Hashes und
 die redaktionelle Freigabe bleiben davon unabhängig.
 
 Bei einer semantischen Änderung von `buildDeckStrategyProfile` oder einer

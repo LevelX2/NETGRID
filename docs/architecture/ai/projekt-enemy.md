@@ -55,7 +55,7 @@ zugleich bestehen. Die Runner-Planung wägt Schutz, Reserve und Run ab.
 
 | Frage | Zuständig | Übergabe und Grenze |
 | --- | --- | --- |
-| Was kann eine Karte leisten, welche Partner gehören zu einem Siegweg? | Kartenregeln, vorhandene Kartenrollen und [First Blood](../deck-library/projekt-first-blood-phase-2.md) | Gemeinsame Begriffe und belegte Zusammenhänge wiederverwenden. First Blood analysiert die **eigene** vollständige Liste. Dessen Deckanalyse, Listenbindung und KI-Hinweise bleiben dort. Aus beobachteten Karten keine gegnerische Liste ergänzen. |
+| Was kann eine Karte leisten, welche Partner gehören zu einem Siegweg? | Kartenregeln, vorhandene Kartenrollen und [First Blood](../deck-library/first-blood/first-blood.md) | Gemeinsame Begriffe und belegte Zusammenhänge wiederverwenden. First Blood analysiert die **eigene** vollständige Liste. Dessen Deckanalyse, Listenbindung und KI-Hinweise bleiben dort. Aus beobachteten Karten keine gegnerische Liste ergänzen. |
 | Was hat diese Seite wann erfahren und was weiß sie noch? | [KI-Eingabe](controller-contract.md#ai-input), [Ereignisverlauf](../../../packages/ai/src/decision-event-history.ts) und [bestehendes Wissensmodell](../../../packages/ai/src/belief-state.ts) | Sichtbarkeit, Erinnerung, bekannte Positionen und deren Verfall bleiben bei den bisherigen Modulen. Enemy verwendet ihre Ergebnisse. |
 | Wie gut erklären mögliche gegnerische Pläne diese Beobachtungen? | **Enemy** | Liefert konkurrierende Vermutungen, Hinweise dafür und dagegen, Unsicherheit, beobachteten Fortschritt und begrenzte Vorhersagen. Keine Kartenidentifikation aus Decknamen, keine Aktionsgewichte. |
 | Ist ein Zugriff, eine Verteidigung oder Wertung möglich und bezahlbar? | Engine und [zuständige Planmodule](planning-architecture.md) | Legale Aktionen, Kosten, erreichbare Ziele, konkrete Durchbrüche und gesicherte Abschlüsse bleiben dort. Die [Agenda-Risikoprojektion](corp-agenda-risk-projection.md) bestimmt keine gegnerische Zielwahl. |
@@ -166,7 +166,7 @@ lässt sich daraus noch nicht ableiten.
 
 ### 1 · Korp vor dem ersten Faked Hit
 
-In der [Fixer-Partie](../deck-library/first-blood-phasendirektiven.md#was-die-fixer-partie-gezeigt-hat)
+In der [Fixer-Partie](../deck-library/first-blood/kartenrollen.md#was-die-fixer-partie-gezeigt-hat)
 spielte der menschliche Runner nach sechs Aufbauzügen drei Faked Hits im
 siebten und vier im achten Zug. Er gewann ohne Run. Vor dem ersten Treffer
 nahm er über acht N.E.T.O.-Aktivierungen 16 Karten auf, darunter keinen
@@ -228,7 +228,7 @@ erhalten. Für die historische Partie belegen, was bei der Korp ankam.
 Zugriff eine Schadensoperation. Später wird er markiert, während die
 Korp zugleich eine verdeckte Karte entwickelt. Welche Gefahr ist jetzt
 dringlich? Als Entwicklungsfälle dienen [Express Shutdown und Classic
-Tag ’n’ Bag](../deck-library/projekt-first-blood.md#beispiel-korp--welche-lage-soll-entstehen).
+Tag ’n’ Bag](../deck-library/first-blood/first-blood.md#tag-und-schaden).
 
 - Gesehene Schadensquelle, öffentlich gewordene Tagquelle, Geld und
   tatsächliche Verwendung verbinden. Eine früher in HQ gesehene Karte

@@ -1,6 +1,8 @@
-# First Blood · Kartendirektiven für Aufbau, Vorbereitung und Abschluss
+# First Blood · Kartenrollen nach Spielphase
 
-[FB-03 im Projektplan](projekt-first-blood.md#erste-muster-in-fb-03)
+[First Blood](first-blood.md) beschreibt, wie die Analyse aus Kartenfakten
+Siegwege ableitet. Die folgenden Beispiele erklären die Bedingungen und
+Grenzen einzelner Empfehlungen. Sie dienen der Diagnose.
 
 Eine Direktive verbindet **eine Verwendung einer Karte** mit einem erkannten
 Spielweg. Dieselbe Karte kann in einer Phase beim Installieren helfen und
@@ -21,7 +23,7 @@ zutreffen. `conditional` verlangt einen konkreten Anlass. `hold` empfiehlt
 Zurückhalten. Jede Priorität lässt Raum für andere Spielwege. Auch eine
 vorrangige Verwendung kann unfinanzierbar oder gefährlich sein.
 
-[Die Auswertung](../../../packages/ai/src/first-blood.ts) liefert alle drei
+[Die Auswertung](../../../../packages/ai/src/first-blood.ts) liefert alle drei
 Phasen nebeneinander. Sie kennt weder die aktuelle Hand noch einen Gegner.
 Sie bestimmt keine aktive Phase, vergibt keine Punkte für Spielaktionen und
 verändert keine LegalActions. Erst eine spätere KI-Anbindung könnte prüfen,
@@ -34,7 +36,7 @@ einen Run. Auf sechs eigene Aufbauzüge folgten drei Faked Hits im siebten
 und vier im achten Zug. Der letzte Treffer ließ eine Handkarte übrig.
 Die Partie belegt diesen Ablauf. Sie belegt weder eine optimale Aufteilung
 noch einen Sieg bei gleichzeitiger Flatline. Zur Gutschrift gilt die
-[Reihenfolge der Prävention vor dem Hirnschaden](../card-rules/runner-bad-publicity.md).
+[Reihenfolge der Prävention vor dem Hirnschaden](../../card-rules/runner-bad-publicity.md).
 
 **Karten auswählen.** Vor dem ersten Angriff nahm der Runner über acht
 N.E.T.O.-Aktivierungen 16 Karten auf, darunter keinen Faked Hit. Dadurch
@@ -85,7 +87,7 @@ damit gesucht hat, bleibt im Protokoll offen.
 
 ### Was kostet ein Run?
 
-Elf [Top Runners’ Conferences](../../../packages/cards/src/specs/originalset-v1/onr_v1_184_top-runners-conference.card-spec.ts)
+Elf [Top Runners’ Conferences](../../../../packages/cards/src/specs/originalset-v1/onr_v1_184_top-runners-conference.card-spec.ts)
 stehen in der Liste. Sechs waren installiert. Insgesamt lieferten sie
 70 Credits. Bereits der Beginn eines Runs trasht die installierten Exemplare.
 Ob der Run erfolgreich ist, spielt dafür keine Rolle.
@@ -100,7 +102,7 @@ begründet eine Abwägung und kein allgemeines Run-Verbot.
 ### Welche Punkte kann die Gegenseite ermöglichen?
 
 Zwölf Faked Hits liefern je einen direkten Versuch. Die vier Exemplare von
-[Back Door to Netwatch](../../../packages/cards/src/specs/proteus/onr_proteus_129_back-door-to-netwatch.card-spec.ts)
+[Back Door to Netwatch](../../../../packages/cards/src/specs/proteus/onr_proteus_129_back-door-to-netwatch.card-spec.ts)
 liefern **keinen unabhängig verfügbaren Punkt**. Ein eigener Run ist für
 die Reaktion nicht erforderlich. Der Runner muss die Ressource vorab
 verdeckt installieren, dann bei einem erfolgreichen Trace drei Credits
@@ -112,7 +114,7 @@ zahlen und die Ressource verbrauchen.
 | Die Folge besteht nur aus Tags | Der Runner kann die Wirkung aufheben. Das bringt keinen Punkt. |
 | Die Folge enthält mindestens einen anderen Effekt | Das Aufheben löst einen Versuch aus, der Korp einen Publicity-Punkt zu geben. Das gilt auch bei zusätzlichen Tags. |
 
-Zum Beispiel kann [Underworld Mole](../../../packages/cards/src/specs/proteus/onr_proteus_053_underworld-mole.card-spec.ts)
+Zum Beispiel kann [Underworld Mole](../../../../packages/cards/src/specs/proteus/onr_proteus_053_underworld-mole.card-spec.ts)
 nach einer Ressourceninstallation einen passenden Trace ohne Run auslösen.
 Der konkrete Gegner hatte keine Trace-Quelle. Das ist eine nachträgliche
 Feststellung aus dem gespeicherten Deck. First Blood liest keine
@@ -144,11 +146,11 @@ weder die nötigen Ziehungen noch die Gutschrift der Punkte.
 
 ## Wie die Auswertung den Befund überträgt
 
-[Die Kartenfakten](../../../packages/ai/src/first-blood-support.ts)
+[Die Kartenfakten](../../../../packages/ai/src/first-blood-support.ts)
 beschreiben Wirkungen, erlaubte Kartentypen, Kosten und Fristen.
-[Die Spielwege](../../../packages/ai/src/first-blood-paths.ts) bestimmen,
+[Die Spielwege](../../../../packages/ai/src/first-blood-paths.ts) bestimmen,
 welche Aufgaben dafür infrage kommen. Die
-[Direktiven](../../../packages/ai/src/first-blood-directives.ts) nennen
+[Direktiven](../../../../packages/ai/src/first-blood-directives.ts) nennen
 Karten-ID, Weg, Verwendung, Zweck, Priorität je Phase und Bedingungen.
 Kosten und Auslöser bleiben mit der zugehörigen Karte verknüpft.
 
@@ -201,19 +203,17 @@ Zugriffsbedingungen.
 
 ## Gegenproben und Grenzen
 
-Die [Prüfungen](../../../packages/ai/src/first-blood.test.ts) verwenden
+Die [Prüfungen](../../../../packages/ai/src/first-blood.test.ts) verwenden
 aggregierte Größen aus der Partie. Sie prüfen außerdem einen anderen
 Handlimitbonus, eine Auswahl ohne passende Ziele, den Wegfall der
 direkten Treffer und die beiden Hälften der Korp-Kombination. Die Analyse
 braucht weder Protokoll noch gespeicherte Kartenreihenfolge.
 
-Beim Abgleich der 139 Standardlisten ergaben sich mit `fb03-paths-v4`
+Beim damaligen Abgleich der 139 Standardlisten ergaben sich mit `fb03-paths-v4`
 52 Direktiven für sieben Runner-Listen und 78 für 27 Korp-Listen.
 Acht Listen enthalten Einkommen, das bei Run-Beginn entfällt. In zwei
 davon stützt es den untersuchten direkten Publicity-Plan. Zwei Listen
 enthalten die bedingte Trace-Reaktion.
 Die übrigen Listen sind durch diese Verwendungsmuster noch nicht
 beschrieben. Fehlende Direktiven erlauben keine Aussage über die
-Spielstärke oder die Eignung einer KI. [FB-03](first-blood-fb-03.md)
-ordnet auch Verwendungen ohne Phasenvorgabe ein und trennt Rückholung,
-Verbrauch und konkurrierende Ziele.
+Spielstärke oder die Eignung einer KI.

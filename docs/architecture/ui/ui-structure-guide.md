@@ -559,7 +559,7 @@ Possessivformen folgen Sprache und Rolle statt Namensendungen. Der
 führt die DE/EN/FR-Namen. Computer A/B bleiben bei Serien identisch, wenn
 die Teilnehmer die Seiten tauschen. Ein sichtbarer Strategiehinweis bewertet
 keine Spielstärke und bleibt von Startfreigabe und Diagnose getrennt
-([FB-05](../deck-library/first-blood-fb-05.md)).
+([Bot-Hinweise in der Deckauswahl](../deck-library/first-blood/deckauswahl.md)).
 
 Das Decksymbol neben dem Porträt zeigt bei Maus- oder Tastaturfokus den
 zugewiesenen Namen aus `PlayerView.deckMetadata.own.deckName`. Das gilt
