@@ -1339,8 +1339,12 @@ Auszahlung ermöglichen. Ein für die Wertung reservierter Platz scheidet
 für diesen Wechsel aus. Ein möglicher Rückgang der Agendagefahr durch
 passiven Schutz hat Vorrang. Ungeklärte Schutzwirkung reicht für den
 Wechsel nicht aus. Bei derselben passiven Karte zählt der kleinere
-belegte Brecheraufwand vor und nach ihrer Aktivierung. Der Einbau darf
-den Schutz der Agenden nach Aktivierung nicht verschlechtern. Bei gleichen
+belegte Brecheraufwand vor und nach ihrer Aktivierung. Wenn er vorher null
+ist, zählt der Aufwand nach der Aktivierung als bedingter Vorteil, sofern
+die Karte das ICE am Ziel tatsächlich verändert, dessen Rez aus der
+Restkasse nach der Agendaabwehr bezahlbar ist und der Brecheraufwand
+mindestens diesen Rez kostet. Der Einbau darf den Schutz der Agenden
+nach Aktivierung nicht verschlechtern. Bei gleichen
 Brecherkosten entscheidet der geringere erforderliche Rez-Aufwand.
 
 [Defense](../../../packages/ai/src/corp/defense/optional-root-rez.ts)
@@ -1354,10 +1358,13 @@ Aktivierung finanzierbar sein. Eine selbst mit Rabatt unbezahlbare
 Schicht begründet keinen vorzeitigen Kauf. Bei verbessertem Schutz
 durch eine spätere Aktivierung muss die gemeinsame Reserve reichen,
 der Runner darf dadurch keine neue unmittelbare Gewinnmöglichkeit
-erhalten und bezahlbare verdeckte Schichten müssen netto günstiger
-werden. Pflichten und die Prüfung des Zugendes
-bleiben bestehen. Beim Anlaufen des ICE kann eine eindeutig passende,
-netto günstige Vorbereitung vor dem bereits geprüften ICE-Rez erfolgen.
+erhalten und der Rabatt muss mindestens die Aktivierung decken.
+Bei bereits kostenlosen verdeckten Schichten muss derselbe erfolgreiche
+Durchgang zum selben Preis belegt sein. Maestro H und Oldboy H prüfen
+den Aufschub in ihrem jeweiligen Planverfahren. Pflichten bleiben bestehen.
+Beim Anlaufen des ICE kann eine eindeutig passende Vorbereitung vor
+dem bereits geprüften ICE-Rez erfolgen, auch wenn der Rabatt das ICE
+kostenlos macht und beide Zahlungen zusammen den alten Preis ergeben.
 Danach führt wieder das aktuelle Engine-Angebot. Am Server selbst ist die
 passive Verstärkung für bereits passierte Schichten zu spät.
 
@@ -1848,9 +1855,29 @@ Einen bereits belegten Fortschritt zur Wertung im nächsten
 Zug darf die Suche nach unbekanntem ICE bei anhaltendem Stau nicht als
 Pflicht verdrängen. Nach jedem Klick gelten die neuen Angebote.
 
+Bei einem übervollen gemischten HQ mit mindestens zwei Agenden kann
+Maestro H den belegten Einbau als eigene Alternative vergleichen. Der
+Diebstahl dieser Agenda darf das Spiel nicht entscheiden. Der Vergleich
+darf eine Gefahr an anderer Stelle enthalten. Er erhält weder den
+Vorrang des vollständigen Agendastaus noch eine Schutzgarantie. Eine
+alleinige P2-Suche nach unbekanntem ICE für HQ lässt diese Prüfung bei
+einem ausführbaren Angebot zu. Gebundene Pflichten haben Vorrang.
+Nur bei einer solchen konkret gebundenen Vergleichsoption dürfen
+verdeckte Einbauten und freiwillige Aktivierungen am letzten Klick
+den Vergleich mit getrennten Reserven eröffnen. Bei einem bereits
+finanzierten Stauversuch bleibt die gemeinsame Reserve verbindlich. Ein
+letzter Marker zur Wertung im nächsten Zug darf bei verbleibender Agenda
+im HQ eine bereits bestehende Gewinngefahr nur bei belegtem, höchstens
+gleichem Maximalverlust und höchstens gleicher Exposition fortbestehen
+lassen. Der Vergleich verwendet das tatsächliche Abwarten.
+
 [Reservierungen](../../../packages/ai/src/runtime/corp-scoreline/score-hand-support.ts)
-behalten gebundene Projekte und aktuelle Abschlüsse. Ohne Bindung
-reserviert H aus alternativen Standorten nur einen. Er vergleicht
+behalten ausführbare Projekte und aktuelle Abschlüsse. Ein verschobener
+Einbau, eine Schutzanforderung oder eine Finanzierungslücke allein sperren
+den Platz nicht. Eine gebundene Fortsetzung, ein konkreter Aufbau,
+kurzfristige Finanzierung oder aktuell belegter Schutz können ihn sichern.
+Die Anforderung an die Abwehr bleibt separat bestehen. Ohne feste Bindung
+reserviert H von den verbleibenden Standorten höchstens einen. Er vergleicht
 Ausführbarkeit, finanzierten Schutz, bezahlbares ICE, verbleibende
 Runner-Credits und Rez-Aufwand. Zur Vorbereitung derselben Agenda
 empfiehlt die Abwehr bei sicherem Durchkommen des Runners kein weiteres

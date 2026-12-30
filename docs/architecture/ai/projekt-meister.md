@@ -1946,7 +1946,7 @@ beschreiben denselben kleinen Satz an Varianten.
   Ein zweiter Folgetermin im HQ ohne belegbaren sicheren Einbauort
   liefert keinen Bewertungsbonus. Die Frist bleibt zur Diagnose sichtbar.
   Die Gewichte sind Arbeitshypothesen.
-- Achtmal bleibt Datenwall 2.0 vor HQ, wo er den zweiten Run verteuert.
+- In neun Stellungen bleibt Datenwall 2.0 vor HQ, wo er den zweiten Run verteuert.
   Bei sechs Handkarten kostet die Lücke von vier auf fünf freie Credits
   drei Bewertungspunkte. Mit einer Agenda führen Forderungseinzug und
   ICE in beiden Reihenfolgen zum gleichen Preis. H beginnt mit der
@@ -1957,6 +1957,10 @@ beschreiben denselben kleinen Satz an Varianten.
   lässt aber keinen freien Credit für die bereits installierte Agenda.
   Vier Credits fehlen, um die Frist zu halten. Hier zählt der bezahlbare
   Wertungsweg auch dann, wenn das Fort angreifbar bleibt.
+  Die [Gegenprobe mit Überlegenen Netzbarrieren](../../../packages/ai/src/simulation/meister-bound-agenda.native.test.ts)
+  isoliert den Effekt. Mit den drei Punkten für den fehlenden Geldklick
+  liegt der Credit vor dem HQ-Ausbau (−3 gegenüber −6). Ohne diesen
+  Abzug gewinnt bei Gleichstand der geringere erwartete Verlust im HQ.
 - Der Nachzugvergleich berücksichtigt am letzten Klick auch eine
   kürzere, von der Abwehr belegte Folge einzelner HQ-Zugriffe. Im
   Korridor-Beispiel sind zwei bezahlbar. Bei zwei gleichwertigen
@@ -1982,8 +1986,7 @@ Stauversuch nicht. Die reguläre Einbauquote deckt die fünf erforderlichen
 Entwicklungen bei drei garantierten Klicks im nächsten Zug nicht ab.
 Unter den sechs punktgleichen besten Einbauten war auch dieselbe
 Kopie der Datenmaurer in Fort 1. H baute sie bei 83 in ein neues
-Fort ohne ICE ein und aktivierte sie bei 84. Die erneut geprüften Fachmodule liefern weiterhin
-keinen ausführbaren Agendaeinbau und erlauben die sofortige Aktivierung.
+Fort ohne ICE ein und aktivierte sie bei 84.
 
 **Vergleich mit Oldboy H.** Im zweiten Zusatzspiel blieb ein seit
 Zug 3 mit Kristallwall vorbereitetes Fort leer. Bei Entscheidung 9
@@ -1998,14 +2001,43 @@ Wertung. Das gleiche sichtbare Ergebnis hat damit zwei verschiedene
 Ursachen. Bei Oldboy fehlte der geschützte Einbau in der Auswahl,
 bei Maestro lag er mit dem ungeschützten gleichauf.
 
-**Nächste Prüfung.** Bei zwei Agenden, einem vorbereiteten Fort und
-einem belegten Weg über zwei Folgezüge den Einbau vor der Auswahl
-anbieten und gegen die reale Angriffsgefahr prüfen. Den Gewinn durch
-Diebstahl je Agenda, die gemeinsame Reserve und den Einbau vor dem
-letzten Klick getrennt untersuchen. Ohne Angebot erreicht die neue
-Gewichtung diesen Fall nicht. Die weitere Prüfung der Datenmaurer
-braucht einen Vergleich zwischen sofortiger und späterer Aktivierung
-bei mehreren bereits geschützten Zentralen.
+**Was die Korrektur bewirkt.** Die wiederhergestellten KI-Eingaben
+erlauben einen Vergleich der realen Fachmodule. In 81 und 83 gelangt
+der Konzernputsch als eigene Alternative in den Vergleich. Fünf Credits
+sind für Entwicklungen und 14 für gemeinsame Abwehr eingeplant.
+Die Sicherheitsnetz-Optimierung scheidet wegen des spielentscheidenden
+Diebstahls aus. Bei 82 lässt die ausstehende Auflösung des Handüberlaufs
+keine vollständige Risikoprojektion zu. Bei 84 empfiehlt H, die offenen
+Datenmaurer erst bei Bedarf zu aktivieren. Dann bleiben 20 Credits bei
+vorzeitigem Verlust oder 19 nach der Aktivierung. Oldboy H nutzt in
+59 den Kristallwall. Unabhängig davon verschiebt er in der ursprünglichen
+Stellung 61 den Rez bis zu einem Angriff.
+
+Die [nativen Kontrollstellungen](../../../packages/ai/src/simulation/meister-mixed-hq.native.test.ts)
+prüfen den vollständigen Planer mit eigener Kartenfolge. In der frühen
+Variante bewertet H Einbau und zwei Entwicklungen, wählt aber weiterhin
+die Suche nach ICE. Ein unbekannter Nachzug hat keinen gesicherten
+Endwert. Am letzten Klick rechnet H bis zum zweiten Folgezug und wählt
+in dieser Stellung die Braindance-Kampagne hinter ICE. Für die
+Datenmaurer kann der Brecheraufwand nach Aktivierung von null auf zwei
+Credits steigen. Das ist eine Option der Abwehr. Ein Run und dessen
+Kosten sind nicht garantiert. Bei vorgegebenem offenem Einbau warten
+beide Bots und aktivieren die Karte bei einem passenden Anlauf vor
+dem ICE. Der tatsächliche Spielverlauf nach einem anderen ersten Klick
+bleibt offen.
+
+Alle 16 bisherigen Kontrollstellungen behalten mit dieser Erweiterung
+ihren ersten Klick. Die fünf Korridor-Fortsetzungen erreichen weiterhin
+ihre Wertung bei passivem Runner. Bei [vollem Agenda-HQ](../../../packages/ai/src/simulation/meister-capacity.native.test.ts)
+bleibt der finanzierte Konzernputsch trotz anderer Einbauangebote
+ausführbar. Diese Kontrollen belegen die Planbarkeit. Sie erlauben
+keine Aussage über die Gewinnquote gegen aktive Gegenwehr.
+
+**Nächste Prüfung.** Den Nutzen der unbekannten Schutzkarte mit dem
+Wert zweier sicher ausführbarer Entwicklungen vergleichen. Außerdem
+prüfen, welche aktuell legalen Handentlastungen bei noch ausstehender
+Abwurfwahl einen belegbaren Zugabschluss ermöglichen. Das erfordert
+eine Folgeprojektion bis nach der Wahl.
 
 ### Frühere Versuche nachprüfen
 
