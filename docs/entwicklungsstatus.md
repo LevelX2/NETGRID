@@ -35,12 +35,16 @@ Engine for errors and repeated work. The static review is complete.
 The shared installed-card lookup, fort counters and Proteus replay checks are integrated.
 The Broker assertions and shared Corp test setup are integrated.
 The Corp preview passes each bound choice directly to the projection.
-U17 and U18 passed local review. Each unchanged response window or
+U17 and U18 are integrated. Each unchanged response window or
 funding step reuses its current offer. Each transition binds a fresh one.
 The scored agenda credit fix is integrated. The Runner turn-start checks
-found no rules error. Dot has two P2 implementation tasks. U19 reuses
-the isolated payment copy when a draw resumes. U20 shares the steps
-before self-damage responses diverge.
+found no rules error. U19 awaits local review of the resumed draw payment.
+Dot is working on U20 for shared steps in self-damage previews.
+The [next ten reviews](architecture/engine/proper-engine.md#prüfserie-p05-bis-p14)
+include seven P2 and three P3 tasks. They cover shared rules, repeated work
+per decision, test helpers, outstanding findings and changes since the
+original review. Reconcile the 18 paths that differ between the GitHub
+baseline and local `2d432f69e9` before accepting the file review.
 
 ### Better Tests
 

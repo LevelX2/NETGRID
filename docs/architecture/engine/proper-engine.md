@@ -100,10 +100,15 @@ bleiben vom historischen Prüfumfang getrennt.
 - [O6](#o6-doppelte-abfragen-in-der-korp-vorschau) ist mit `a9a1d97f23`
   in lokalem `main` integriert. Die [vier weiteren Doppelabfragen](#weitere-doppelabfragen-in-vorschauen)
   sind mit [U17 und U18](#weitere-doppelabfragen-in-vorschauen) umgesetzt
-  und lokal abgenommen.
+  und mit `2d432f69e9` auf lokalem `main` integriert.
 - [P01 bis P04](#weitere-prüfaufträge-für-dot) sind geprüft. Die Korrektur
   der Agenda-Einnahmen ist mit `4529db89a2` in lokalem `main` integriert.
-  Die Umsetzungen von P03 und P04 sind als U19 und U20 an Dot vergeben.
+  [U19](https://chatgpt.com/space/page_dd6e3511204c8191814d051e0aaa34f8) ist geliefert und wartet
+  auf lokale Abnahme. [U20](https://chatgpt.com/space/page_152ffc79f5fc819181c20b57eb197c4d) ist bei Dot aktiv.
+- Die [Prüfserie P05 bis P14](#prüfserie-p05-bis-p14) ist mit sieben
+  P2- und drei P3-Aufträgen eingereiht. Sie ergänzt die Erstprüfung um
+  die Suche nach gemeinsamen Regelschritten, Messungen je Entscheidung
+  und den Abgleich offener Befunde und geänderter Pfade.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -202,6 +207,81 @@ und die betroffenen nativen Pfade auf dem aktuellen Stand prüfen.
    soll identische Schritte bis zur nächsten Antwortwahl einmal ausführen.
    Zahlungen, Zufallszweige und Folgen verschiedener Antworten bleiben
    voneinander getrennt.
+
+### Prüfserie P05 bis P14
+
+Am 30.12.2026 wurden zehn Prüfaufträge in der
+[Dot-Auftragsliste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
+als **BEREIT** eingereiht. Für P2 gilt innerhalb der Serie die Reihenfolge
+P05 bis P10, dann P13. Bei freier Kapazität folgen P11, P12 und P14 als P3.
+Die Auftragsseiten führen den aktuellen Bearbeitungsstand. Die Erteilung
+umfasst Analyse und gezielte Gegenproben. Über produktive Änderungen wird
+nach der lokalen Abnahme entschieden.
+
+| Auftrag | Priorität | Was die Rückgabe belegen muss |
+| --- | --- | --- |
+| [RGE-P05](https://chatgpt.com/space/page_ff6ef598cd0081919eee63d758823e04) | P2 | 26 Gruppen bewerten und gemeinsame Funktionen mit Gegenfällen begründen. |
+| [RGE-P06](https://chatgpt.com/space/page_332d0ef575688191b83f7fc425345356) | P2 | Karten mit demselben Regelschritt bei abweichendem Code und wenigen Parametern zuordnen. |
+| [RGE-P07](https://chatgpt.com/space/page_dc762273b3f881918db9ee937ba008c6) | P2 | Doppelte Berechnungen von Stärke, Subtypen und Modifikatoren je Zustand messen. |
+| [RGE-P08](https://chatgpt.com/space/page_d26de19e2dbc819195695a9dd5906df5) | P2 | Kartensuchen bei Cockroach, Incubator sowie im Rig und in Forts zählen. |
+| [RGE-P09](https://chatgpt.com/space/page_bd2f31bfcba08191879b15c837d7a779) | P2 | Kopien, Simulationen, Zeit und Speicher je vollständiger Entscheidung vergleichen. |
+| [RGE-P10](https://chatgpt.com/space/page_71d554bbd25c8191bc24914bb1a46f84) | P2 | Angebot, Vorschau und Ausführung auf gemeinsame Berechnungen und notwendige Neuprüfungen prüfen. |
+| [RGE-P11](https://chatgpt.com/space/page_47a1b04dd5b08191a6f112ef5ce716dd) | P3 | Verbraucher ungenutzter Parameter, mehrfacher Übergaben und paralleler Schnittstellen ermitteln. |
+| [RGE-P12](https://chatgpt.com/space/page_9987f39a807c8191862de53c5a32d61b) | P3 | Verbleibende Testhilfen für Aufbau, Auswahl und Replay nach ihrer Aussagekraft gruppieren. |
+| [RGE-P13](https://chatgpt.com/space/page_9568b836478c8191a8c391f457931f13) | P2 | Offene MEDIUM- und LOW-Hinweise mit Gegenproben und späteren Abnahmen abgleichen. |
+| [RGE-P14](https://chatgpt.com/space/page_85165ce452d481919f185862b35f51cb) | P3 | Geänderte und neue Pfade mit Objektkennungen und Einzelnachweisen je Fachpaket prüfen. |
+
+#### Prüfbasis und lokale Abnahme
+
+Dot arbeitet auf dem erreichbaren
+[GitHub-Stand 42e8619f39](https://github.com/LevelX2/NETGRID/commit/42e8619f396d62668b92415ca8e448d71d915288).
+Der lokale Vergleichsstand `2d432f69e9` enthält zusätzlich die
+Gutschriftenkorrektur P01 sowie U17 und U18. Bei der Abnahme zuerst
+die betroffenen Dateifassungen abgleichen. Bereits erledigte Befunde nur
+einmal zählen. Die beiden Umsetzungen U19 und U20 separat prüfen.
+
+**P05 und P06.** Das [bisherige Verfahren](#wo-sich-gemeinsame-funktionen-lohnen-können)
+findet lokal in 991 produktiven Dateien mit 5.067 benannten Deklarationen
+15 Gruppen mit 34 Funktionen. Ein zweiter Durchgang gibt die Körper vor
+dem Vergleich mit `ts.createPrinter({ removeComments: true })` und
+`printNode(ts.EmitHint.Unspecified, body, source)` aus. Ab 120 Zeichen
+und über mindestens zwei Dateien ergeben sich 26 Gruppen mit 68 Funktionen
+in 45 Dateien. Die 15 exakten Gruppen sind darin enthalten. Auf GitHub
+sind es 16 bzw. 27 Gruppen. Dort kommt noch `appendScoreCreditEffect`
+hinzu. P01 hat diese Doppelung lokal beseitigt.
+
+Für P05 etwa die Stärkeberechnung gehosteter Programme in
+[Regelausführung](../../../packages/engine/src/game/engine-runtime-internal/lookup-runtime-services.ts)
+und [Kartenansicht](../../../packages/engine/src/game/view/card-view.ts)
+sowie die Hardwareabfrage für [Trode Set](../../../packages/engine/src/game/run/trode-set.ts)
+vergleichen. P06 sucht zusätzlich fachlich gleiche Schritte mit anderem
+Code. Vor einer Zusammenführung Aufrufer, äußere Bindungen und den
+abweichenden Fall prüfen. Die Trefferzahl ist kein Einsparziel.
+
+**P07 bis P10.** Aufrufe, tatsächliche Neuberechnungen und Kopien getrennt
+zählen. Für Zeitvergleiche dieselben Eingaben, Seeds und Messgrenzen nutzen.
+Die vollständige Entscheidung in P09 ergänzt die bisherigen Einzelmessungen.
+Nach Zustandsänderungen, bei anderen Sichtrechten und in unabhängigen
+Zweigen bleibt eine neue Prüfung erforderlich.
+
+**P13 und P14.** Bei widersprüchlichen Zwischenständen die spätere
+belegte Abnahme der jeweiligen Ursache zuordnen. P01 klärt damit auch
+RGE-08 S2B-A und RGE-12 S1-A. Die übrigen Hinweise je nach Nachweis
+als behoben, widerlegt, reproduziert, auslegungsbedürftig, Optimierung
+oder ungeprüft führen. Für P14 gilt der Vergleich zum ursprünglichen
+Bestand auf `cc7ddd1179` einschließlich Vitest-Konfiguration.
+
+| Stand | Unverändert | Geändert | Neu | Gesamt | Abzugleichende Pfade |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GitHub `42e8619f39` | 1.357 | 280 | 45 | 1.682 | 325 |
+| Lokal `2d432f69e9` | 1.345 | 292 | 46 | 1.683 | 338 |
+
+Von den 325 Pfaden auf GitHub stimmen 320 mit der lokalen Fassung überein.
+Für fünf liegen weitere lokale Änderungen vor. Dazu kommen zwölf erst
+lokal geänderte Dateien und eine neue Testdatei. Codex gleicht diese
+18 Pfade mit den Nachweisen zu P01, U17 und U18 ab. Bei einer späteren
+Abnahme auch die seit `2d432f69e9` hinzugekommenen Änderungen ermitteln.
+Ein geänderter Pfad kann bereits gezielt geprüft sein.
 
 ### Gemeinsame Regelentscheidungen
 
@@ -1282,9 +1362,9 @@ zeigt Quelle, tatsächlich eingetretene Folge und zulässige Ziele aus
 beiden Spielersichten in DE, EN und FR. Zwei parallele Projektionen der
 Rez-Auswahl sind in einer Funktion zusammengeführt.
 
-Zwei MEDIUM-Gruppen bleiben offen. S1-A gemeinsam mit RGE-08 S2B-A
-[an der Gutschrift prüfen](#gemeinsame-regelentscheidungen). Den
-Aufdeckungseffekt mit Subtyp als weiteren Einstieg einbeziehen.
+Von den beiden MEDIUM-Gruppen ist S1-A gemeinsam mit RGE-08 S2B-A
+durch [P01](#weitere-prüfaufträge-für-dot) geklärt. Die Gegenproben
+umfassen auch den Aufdeckungseffekt mit Subtyp.
 Für S4B-A bei Insider Trading einen vollständigen Verlauf mit einem
 Snapshot mit gekürztem Journal vergleichen. Wertungszeitpunkt, Punkte,
 Subtyp und bereits genutzte Aktion müssen dieselbe Legalität ergeben.
@@ -1346,15 +1426,16 @@ offenem Vorzeigen und temporäre Programme aus Stack oder Heap.
 
 ### Weitere Prüfungen zu RGE-02 bis RGE-10
 
-Die sieben MEDIUM-Hinweise einschließlich der bedingten Fälle sind
-noch offen. Für diese Rückgaben gilt folgende Reihenfolge.
+Von den ursprünglich sieben MEDIUM-Hinweisen einschließlich bedingter
+Fälle ist RGE-08 S2B-A durch [P01](#weitere-prüfaufträge-für-dot) geklärt.
+[P13](#prüfserie-p05-bis-p14) gleicht die übrigen Hinweise ab.
 
 1. RGE-04 S1-A mit Chiba und Cascade vom Öffnen der Zahlungshilfe bis
    zur Installation verfolgen. Den öffentlichen Klickbeleg und den
    tatsächlichen Verbrauch über beide Ereignisse getrennt zählen.
 2. RGE-06 S2-A mit Entfernung und Wiederverwendung des Forts nachstellen.
    Bei S1-A reguläre und gezielt beschädigte importierte Folgen vergleichen.
-3. RGE-08 S2B-A an einer offenen Zuteilung prüfen. Bei RGE-05 S1-A,
+3. Bei RGE-05 S1-A,
    RGE-08 S2C-A und RGE-09 S4A-A zuerst die garantierte Aussage des
    jeweiligen Angebots klären. Keine Änderung allein aufgrund einer Prognose.
 4. Vor der Abnahme geänderte und neue Pfade mit den Rückgaben abgleichen.
