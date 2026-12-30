@@ -209,9 +209,12 @@ neu. Umgeordnete Angebote bestehen. Sieben falsche Befehle scheitern.
 Die Eingaben belegen die Berichtslogik für die vorgegebenen Situationen.
 Welchen Weg die heutige KI in einer freien Partie wählt, wird daraus nicht
 abgeleitet. Die übrigen zehn Fälle verwenden weiter ihren bisherigen Aufbau.
-Die gezielte Typprüfung meldet vor und nach der Anpassung dieselben sechs
-Diagnosen in `corp-decision-markdown.mts` und `corp-economy-report.mts`.
-Die fehlenden Zuordnungen für neuere Fachwerte bleiben separat zu klären.
+Bei der Abnahme waren sechs Typdiagnosen in `corp-decision-markdown.mts` und
+`corp-economy-report.mts` bekannt. Die Berichtstexte decken jetzt auch den
+Einbau für den zweiten Folgezug, die Entwicklung vor der Virenbereinigung,
+den aufgeschobenen Rez im Runner-Zug und den Ertrag umgeleiteter Credits ab.
+Die gezielte Typprüfung einschließlich Serienbericht und die 17 Berichtsvarianten
+bestanden. Die vier Textzuordnungen sind auf Vollständigkeit typgeprüft.
 
 Die parallele Picasso-Fortschreibung von BT-145 bindet den bewahrten Bildteil
 an den ausdrücklich gewählten Originalpfad. Die bisherigen Herkunfts- und
