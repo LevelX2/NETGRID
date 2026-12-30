@@ -651,11 +651,11 @@
       "collectorNumber": "050",
       "title": "Fichiers de protocole de R&D",
       "art": "data/card-assets/runner-programs/art/onr_v1_050_r-and-d-protocol-files.png",
-      "artSHA256": "141d7bf5b64605e9b65e9df936299096abaf2f48dcd3dafeff50cc19f1fb4786",
+      "artSHA256": "bef72a111f78fd9b64cfd4e4ed1e5a6db94a4a3d0045c354ed86d9ed5db62580",
       "frenchRulesSHA256": "489f6f0be7ed10f02553df3db44edd40d98d509c86a37294f05c2f6adbc3f320",
       "printedSpecSHA256": "222aa4291133456a79b80f5e9977ff4a3b29eb24728825dc860b09a869b1b92d",
       "file": "onr_v1_050_r-and-d-protocol-files-fr-sans-titre.webp",
-      "sha256": "0fe5958b8bbe7ff10573f25e28df1bacdc5877c35c5858d15737445b7603ba4b",
+      "sha256": "d299bf0a9820ec7188664f94dafc20ee355ee1b282220af483a611d270ae1595",
       "ruleFont": 36
     },
     {
@@ -1601,11 +1601,11 @@
       "collectorNumber": "123",
       "title": "Berceau de données Bodyweight™",
       "art": "data/card-assets/runner-hardware/art/onr_v1_123_bodyweight-data-creche.png",
-      "artSHA256": "b5f51441300fb860c9f98f1d29c44551f416efb7f5714b0a01feda7068b06911",
+      "artSHA256": "065bf30b6229fcc056b33b0630ba00d0df52d7c66649a4932afe92e90ab9074c",
       "frenchRulesSHA256": "203e12a265d83f915eb8f0cf9e1c15b2f7b1ec49785142f816637c710517ebd6",
       "printedSpecSHA256": "3ef60511e912bd5c5e7cb20ae6e5b248c4d376c180cffe217fd567cdc1c59574",
       "file": "onr_v1_123_bodyweight-data-creche-fr-sans-titre.webp",
-      "sha256": "83ad298ca1a18884c6b92835962162fb6a9bdc5331a6c032ad10f2937ff178e0",
+      "sha256": "7850d039aa106eba49cd63f17b4f1831cd19d8ebd34ce954616423521b9fd82e",
       "ruleFont": 36
     },
     {
@@ -2147,11 +2147,11 @@
       "collectorNumber": "165",
       "title": "BBS de la casse",
       "art": "data/card-assets/runner-resources/art/onr_v1_165_junkyard-bbs.png",
-      "artSHA256": "8856589b7a87f473f8217e6f34106f43564c21b673309e06f20344f0cbea859e",
+      "artSHA256": "2fa995e5f4b6c5fad4f2f5ce643be2f7c238d196724b0bf5680049ab2d5becbd",
       "frenchRulesSHA256": "879785e63bca4e360904efcb2709604446aa0867fe07915137f6d0d8d87cf223",
       "printedSpecSHA256": "90c755afaacdd1e0239feae9355e1ebb483929dfb31710a157ae17355ead45ba",
       "file": "onr_v1_165_junkyard-bbs-fr-sans-titre.webp",
-      "sha256": "d936c2fd4e480a307f710c41a3c02affeb3bd0b57a060f10c50f08b8d0e12f30",
+      "sha256": "bf9499b79e61963335bc5a93adb8637dbfb9b36725c8f1ba5c2d1dd58ffc736f",
       "ruleFont": 36
     },
     {
@@ -2693,11 +2693,11 @@
       "collectorNumber": "207",
       "title": "Bureau des opérations de Netwatch",
       "art": "data/card-assets/localized/de/art/onr_v1_207_netwatch-operations-office.png",
-      "artSHA256": "874bc2a17760bbc6145b4541b1bda85e45b5af2e71e1c06bed9bb83429f5a55e",
+      "artSHA256": "59f25558c7a2892b45cd1407b5295ea50a090f65103c6961f535e6fd0e9b05bc",
       "frenchRulesSHA256": "2a0aec3bcc32ba3b6ed9c68a0790bc1a7c9a2f9441aad75f6d3c0b6d9ecd9c7c",
       "printedSpecSHA256": "0981a0faaf3de5a74fdcfbecfacf9da3dc1decf41a47f0d9b690517d98c68ba9",
       "file": "onr_v1_207_netwatch-operations-office-fr-sans-titre.webp",
-      "sha256": "be9751a01785ae4e4a4559066b5703778ffaac98ea1d94b642a6369f2f0326a6",
+      "sha256": "5a5f690d69ec47d5bae6a4dfbaa5d4985394fc391cf8e47382f11627d41248a0",
       "ruleFont": 36
     },
     {
@@ -3850,11 +3850,11 @@
       "collectorNumber": "296",
       "title": "Sauvegardes hors site",
       "art": "data/card-assets/localized/de/art/onr_v1_296_off-site-backups.png",
-      "artSHA256": "77957ed97954791e512f2a9cb75d4c8f9ab7cda3bde350bc83a31c3ec33c98ac",
+      "artSHA256": "a6e8de8b22ac55bbe80e7486db6bf4ad3d73819f2d130c2c32ce16e75dce65d1",
       "frenchRulesSHA256": "14ff81becdf1b7a6adfb93891a9460e0570ffce3707da27d3ce58073afe3d5d9",
       "printedSpecSHA256": "d290dfa8e75b900e096a9e2a3e7594c73e2a276ac9bb192d97b4f7878b571d06",
       "file": "onr_v1_296_off-site-backups-fr-sans-titre.webp",
-      "sha256": "74c5a6e932282bdba2e3a5c711826066fc9b84bdeff6dec2b433a01b199fdb27",
+      "sha256": "d6ae2e08c47581ebdc4da5b59b94b120615f15f28d213660d6163843f3c2c7e3",
       "ruleFont": 36
     },
     {

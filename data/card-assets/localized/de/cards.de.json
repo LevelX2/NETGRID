@@ -835,12 +835,12 @@
       "trashCost": null,
       "sourceText": "A: Trace 2 - If trace is successful, give Runner a tag.",
       "localizedRulesText": "1 Aktion: Trace 2 – Bei Erfolg erhält der Runner 1 Tag.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Hand-painted narrative realism on board. Small observed human details, strange light on skin, rubbed oil paint, crisp foreground, muted distance. No modern concept art. An exhausted watch chief surveys a ring of curved glass surveillance displays. Extreme wide view from ceiling, their light makes his shirt glow ice blue. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Create a single original, striking full-bleed illustration only, for NETGRID, almost square 4:3 landscape image. Printed title will later cover the upper 22%, keep the top fifth continuous scenery only. Wide camera view. Fit the entire action in the middle 55 percent of the canvas, small and well below the top third, leaving lots of background on every side. Future as imagined in a punk tabletop game in 1995, punchy visual storytelling at tiny scale, cheeky grotesque wit. Absolutely NO written words, letters, digits, logos, borders, card frame, captions, signature or watermark. No modern UI, no photorealistic movie gloss. Netwatch tracking center. Large side profile of alarmed young adult male punk with green spikes, eyebrow stud, and leather jacket, looking RIGHT, his angular nose at 65 percent width, jaw dropped. His wide shocked eye is in the EXACT CENTER of the canvas. A mechanical chunky pricing gun shoots out of a beige CRT screen behind him from the left and plants a giant yellow barcode sticker on the SIDE of his neck. The barcode only has black vertical stripes. High on the wall rows of little green surveillance monitors showing his identical face. Leave empty background pipes on right. 1994 vicious editorial caricature painted in acrylic and gouache with blunt brushstrokes, green CRT glow and bright yellow punch against burgundy.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "874bc2a17760bbc6145b4541b1bda85e45b5af2e71e1c06bed9bb83429f5a55e",
+        "generatedOn": "2026-12-29",
+        "sha256": "59f25558c7a2892b45cd1407b5295ea50a090f65103c6961f535e6fd0e9b05bc",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -853,8 +853,8 @@
       "art": "art/onr_v1_207_netwatch-operations-office.png",
       "rendered": {
         "full": "rendered/full/onr_v1_207_netwatch-operations-office.webp",
-        "fullSha256": "a7917829095cb20ee009c0cc9263d2205d19b6d5bc55afbe23751fb945066338",
-        "fullByteSize": 550040
+        "fullSha256": "c9da40a4fe971da90c2631b524ddbccbea1768524217ce113a5bd93f3b467b35",
+        "fullByteSize": 481086
       }
     },
     {
@@ -4779,12 +4779,12 @@
       "playCost": 0,
       "sourceText": "Bring any card from the Archives into HQ.",
       "localizedRulesText": "Nimm eine beliebige Karte aus dem Archiv ins HQ.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Mechanical surrealism. Meticulous 1990s painted paperback illustration, tangible late-20th century plastics and dull worn metal, strange ambient colour, off-kilter perspective. A sealed ornate steel cylinder surrounded by finned disk packs inside a mountain cavern, thin snow at the door, blue sunlight. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Create a single original, striking full-bleed illustration only, for NETGRID, wide 16:9 horizontal landscape. Printed title will later cover the upper 22%, keep the top fifth continuous scenery only. Place essential features together centrally in the lower two thirds, away from outermost 15% left and right for cropping. Future as imagined in a punk tabletop game in 1995, punchy visual storytelling at tiny scale, cheeky grotesque wit. Absolutely NO written words, letters, digits, logos, borders, card frame, captions, signature or watermark. No modern UI, no photorealistic movie gloss. Off-Site Backups. A transparent bullet-sized pneumatic post capsule bursts from a giant tube into a company boardroom bringing back a crumpled formerly shredded folder with bulging terrified eyes mashed flat against its glass. Strips of yellow folder caught in the seal. A stunned executive in miniature at the side ducks spilling his coffee as it shoots across his desk. Tilted diagonal extreme foreshortening. Outside thick window behind: remote blue glacier and a vault embedded into a mountainside. Old-school painted pulp gouache on board, vivid warm yellow and red against ice blue.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "77957ed97954791e512f2a9cb75d4c8f9ab7cda3bde350bc83a31c3ec33c98ac",
+        "generatedOn": "2026-12-29",
+        "sha256": "a6e8de8b22ac55bbe80e7486db6bf4ad3d73819f2d130c2c32ce16e75dce65d1",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -4797,8 +4797,8 @@
       "art": "art/onr_v1_296_off-site-backups.png",
       "rendered": {
         "full": "rendered/full/onr_v1_296_off-site-backups.webp",
-        "fullSha256": "12afcea25b746c70a412ae02289d421f5d3b7dd6a3c603ce2dce6567eb44852d",
-        "fullByteSize": 580442
+        "fullSha256": "acc1dcfa785375a953c5ea38b662582a8daee87a1212e7210b618e195372a0e4",
+        "fullByteSize": 657038
       }
     },
     {
@@ -10863,12 +10863,12 @@
       "trashCost": 0,
       "sourceText": "When Runner accesses Pattel Antibody, you may pay [3] to put a Pattel counter on all installed icebreakers, even if Pattel Antibody is not installed. Ignore this effect if Runner accesses Pattel Antibody from the Archives. Each Pattel counter on an icebreaker reduces its strength by 1. If Pattel Antibody is accessed from R&D, Runner must show it to you.",
       "localizedRulesText": "Greift der Runner auf Pattel Antibody zu, darfst du [3] zahlen, um auf jeden installierten Icebreaker einen Pattel-Counter zu legen, auch wenn die Karte nicht installiert ist. Aus dem Archiv gilt dieser Effekt nicht. Jeder Pattel-Counter verringert die Stärke seines Icebreakers um 1. Bei Zugriff aus F&E muss der Runner dir die Karte zeigen.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. A star-shaped antibody with green filaments woven around the dull edge of a captured data crystal. Ochre shadows, chalky microscope detail. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Create a single original, striking full-bleed illustration only, for NETGRID, wide 16:9 horizontal landscape. Printed title will later cover the upper 22%, keep the top fifth continuous scenery only. Place essential features together centrally in the lower two thirds, away from outermost 15% left and right for cropping. Future as imagined in a punk tabletop game in 1995, punchy visual storytelling at tiny scale, cheeky grotesque wit. Absolutely NO written words, letters, digits, logos, borders, card frame, captions, signature or watermark. No modern UI, no photorealistic movie gloss. Pattel Antibody is a software ambush that weakens intruding icebreakers. Magnified microcosm in a network: two vicious little lemon-yellow spiny burr creatures with absurdly smug eyelids and pincer jaws bite onto the sharp cutting edge of a giant silver silicon circuit-board blade. Clearly show their pinching jaws denting the bright blade, its reflection warping. Extreme diagonal macro, lipid bubbles floating in deep violet background, glowing chartreuse back light, tenderly painted sinister biological surrealism, colored pencil and acrylic.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "bdaaee037d212fa83cc4d93336b69fbab47dba20b08e135e2c562f7f86b3d7d8",
+        "generatedOn": "2026-12-29",
+        "sha256": "96325779b485d7efdd88c47c4cd1bf984753e86fc3021edf5756d4f387627bbc",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -10881,8 +10881,8 @@
       "art": "art/onr_proteus_068_pattel-antibody.png",
       "rendered": {
         "full": "rendered/full/onr_proteus_068_pattel-antibody.webp",
-        "fullSha256": "c969076e056fe219e104d5fe61d7bd5ecae68aac5faa1541672099a295400357",
-        "fullByteSize": 519890
+        "fullSha256": "284e96f7aebd9ba2c06a01d7222d6e3d2f153bb828fb45394586ed32f7cca6c1",
+        "fullByteSize": 578780
       }
     },
     {

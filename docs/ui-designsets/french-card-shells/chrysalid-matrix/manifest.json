@@ -14,11 +14,11 @@
       "collectorNumber": "CM-C001",
       "title": "Projet Metaframe",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c001.png",
-      "artSHA256": "25e1a577a1ac088a203ad34cdc6173e262ed7d6d20b6227259072fde96dee541",
+      "artSHA256": "bd7ec62b1e647ad335e67149ed1b1d7e5da6a8f7b6c442ce1981f8bd46840b22",
       "frenchRulesSHA256": "3d7787807098c93f08acb57d78c524f4bbb10d1b49b724295325df737f4c1301",
       "printedSpecSHA256": "b31e9687d4b9da3146825711ef1f10e9d5e8fdfd5a401ec39e853c9215a9bb6f",
       "file": "chrysalid_matrix_cm-c001-fr-sans-titre.webp",
-      "sha256": "bc765885452ee6320fc613c5aa4276487ef23671c73fd41207184b6b8c8d2c8b",
+      "sha256": "b975609e41245250ba7d1cf248498bc6435cb2c90fb4dd2df3b5a9b7e1c7c1c1",
       "ruleFont": 36
     },
     {
@@ -118,11 +118,11 @@
       "collectorNumber": "CM-C009",
       "title": "Intégrité des données entrelacées",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c009.png",
-      "artSHA256": "c18e7695743d25968f3029c621754458acb3f7413393cd297c195fc86b1e00ba",
+      "artSHA256": "27ecf257cec279be1958e4dc696029d4f386cfcd08622af991171da40307ecd6",
       "frenchRulesSHA256": "9fb16e86f530c9622b9ea9b45337a937a85f823188e0d84eaff0d1b6165afc2b",
       "printedSpecSHA256": "352363282d63191aae6da609f528615d6fe7af882151f46150b3f97ff45233c2",
       "file": "chrysalid_matrix_cm-c009-fr-sans-titre.webp",
-      "sha256": "5502bc8a1f561ecbca475764ef37c172a6c371f8980c2904bfb514de48c7f280",
+      "sha256": "cbee06ff63307c6cf2a7c84fd4c94b797ab4a8d4a665141df00728c77ae62e97",
       "ruleFont": 36
     },
     {
@@ -560,11 +560,11 @@
       "collectorNumber": "CM-R006",
       "title": "Faiseur de pluie",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r006.png",
-      "artSHA256": "d692f366e6f3a9fc2a40c5a662b51ef37a49ff6e69d70dc3af5a46875f6174be",
+      "artSHA256": "3c41d8b9774d68997b33e499de8b13cd0c05f3c055f2750e5ea3546f55397ff2",
       "frenchRulesSHA256": "a67a6580e24066856a0f80fcc6cf833be0443210900e55d3533ead06935f3656",
       "printedSpecSHA256": "8e0155f5a2153b8eb752f44adc7204383f66eadb841915b2eefe0e0118a72a74",
       "file": "chrysalid_matrix_cm-r006-fr-sans-titre.webp",
-      "sha256": "9166b9300060987096cd2c2d6fe85538d1a920f1f5da82eff9e87ab4427dcec5",
+      "sha256": "990620fefd32b1add62edf5ec0619df0a25bcbcaae4488add9f54e0476f57d7f",
       "ruleFont": 35
     },
     {
@@ -937,11 +937,11 @@
       "collectorNumber": "CM-R035",
       "title": "Reconstitution du bon de réquisition",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r035.png",
-      "artSHA256": "869ab76a3a5c4e871ea65627c94c70f7e076d6f59d3a6d563fe252e6b68305d0",
+      "artSHA256": "aabcb59f2508bfe324221521d9b376deae5e430595514113d7a18e0399f1531a",
       "frenchRulesSHA256": "f24eec5db6392bbf5e0d676cd11482054042c2b8aa73435f07e84f7a16745577",
       "printedSpecSHA256": "0be7fc03b17b78b2ade932a4496fcf362c6467c3dc9f5350a5e4387373846503",
       "file": "chrysalid_matrix_cm-r035-fr-sans-titre.webp",
-      "sha256": "bae08eb3d1b606d07d5cc2670b0d9fcaadaeb28ed0daf7150aa30c60dbe80de8",
+      "sha256": "78b065d3b0bd11f827da39706a6634a428777ad8c7c9cefcae311eb1e483e140",
       "ruleFont": 36
     },
     {

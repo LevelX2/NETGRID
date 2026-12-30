@@ -733,7 +733,12 @@ try {
       assetWorkspace.mode !== "git" &&
       card.printingId &&
       ["de", "en"].includes(card.locale)
-        ? studioPreservedUpper(assetWorkspace, card.printingId, card.locale)
+        ? studioPreservedUpper(
+            assetWorkspace,
+            card.printingId,
+            card.locale,
+            sourcePath,
+          )
         : null;
     const box = illustrationBox(card.geometry.art, artPlacement);
     const retainedWidth = Math.min(

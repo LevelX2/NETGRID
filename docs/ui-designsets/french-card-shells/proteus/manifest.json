@@ -885,12 +885,12 @@
       "collectorNumber": "P068",
       "title": "Anticorps Pattel",
       "art": "data/card-assets/localized/de/art/onr_proteus_068_pattel-antibody.png",
-      "artSHA256": "bdaaee037d212fa83cc4d93336b69fbab47dba20b08e135e2c562f7f86b3d7d8",
+      "artSHA256": "96325779b485d7efdd88c47c4cd1bf984753e86fc3021edf5756d4f387627bbc",
       "frenchRulesSHA256": "3de5df5723efc95ed5a275266bbfdaba9eb3342255595251890371d6b69db81e",
       "printedSpecSHA256": "639d7719d5a8204dccf1f3c4bffd8b18c21e656004f2bf3d51e3a83828380227",
       "file": "onr_proteus_068_pattel-antibody-fr-sans-titre.webp",
-      "sha256": "34496506a0bf92221d30b049350faf813cc1344d57633641f6845cb2a46918df",
-      "ruleFont": 33
+      "sha256": "991783e9fee69132f34cff7abb5be84caa2bf3a7cfceece2c2c937b87ff00c4a",
+      "ruleFont": 34
     },
     {
       "cardDefinitionId": 127,
@@ -1977,11 +1977,11 @@
       "collectorNumber": "P152",
       "title": "Compte bancaire suisse",
       "art": "data/card-assets/runner-resources/art/onr_proteus_152_swiss-bank-account.png",
-      "artSHA256": "573c2c7999b85d55c0eebb12434d63fdccc3dc653ae88e8b15a504216b7215ad",
+      "artSHA256": "377ac704c72efc3761277588a1faf9660668509b11b54733e41d44a73967089a",
       "frenchRulesSHA256": "762eaa08df12e6023bc6fe9c36584f2e5d655812fb704f07539940a8f93386ad",
       "printedSpecSHA256": "4bea63d74363320617962d9c5a6f7cce411c36d5724e58541248e680c98dc94d",
       "file": "onr_proteus_152_swiss-bank-account-fr-sans-titre.webp",
-      "sha256": "1e64cc6d2ec37e5c4f0b2514376f60d27300600d7378e02fd88f029063bfcb16",
+      "sha256": "3089d3b17006c603664ea7d97fff763db33b66e84a3f4c16253c7d1bc83def6a",
       "ruleFont": 36
     },
     {

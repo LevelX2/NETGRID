@@ -946,15 +946,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_207_netwatch-operations-office.png",
-        "sha256": "874bc2a17760bbc6145b4541b1bda85e45b5af2e71e1c06bed9bb83429f5a55e"
+        "sha256": "59f25558c7a2892b45cd1407b5295ea50a090f65103c6961f535e6fd0e9b05bc"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_207_netwatch-operations-office.webp",
-        "sha256": "a7917829095cb20ee009c0cc9263d2205d19b6d5bc55afbe23751fb945066338"
+        "sha256": "c9da40a4fe971da90c2631b524ddbccbea1768524217ce113a5bd93f3b467b35"
       },
       "en": {
-        "file": "generated-corporation-agendas/onr_v1_207_netwatch-operations-office-en-5e736b388a559de6.webp",
-        "sha256": "5e736b388a559de66bcc7810286dfd6d79b5a1a9d29a2548d9defab4c8b1b671",
+        "file": "generated-corporation-agendas/onr_v1_207_netwatch-operations-office-en-60c6742f3057aad0.webp",
+        "sha256": "60c6742f3057aad0b7772af475113a82a07f55971f9a6c13c730e9240632ef9f",
+        "byteSize": 482918,
         "layout": {
           "ruleFont": 36,
           "titleFont": 46,
@@ -962,13 +963,12 @@
           "bottom": 760.92,
           "limit": 977,
           "lineCount": 2
-        },
-        "byteSize": 551756
+        }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_v1_207_netwatch-operations-office-fr-1e9f0dd984763ab3.webp",
-        "sha256": "1e9f0dd984763ab3dd58476fdee462621892d4fb3318c640ab85422cd67018e2",
-        "byteSize": 550814
+        "file": "generated-corporation-agendas/onr_v1_207_netwatch-operations-office-fr-4d8800bb6cbf24d8.webp",
+        "sha256": "4d8800bb6cbf24d8e7a784dd59b7e5b00b064b8702a31ffa70801ef243d7f5f4",
+        "byteSize": 481022
       }
     },
     {
