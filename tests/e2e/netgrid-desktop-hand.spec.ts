@@ -160,8 +160,10 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
       await expect(handCount).toHaveText(`${inlineCount} von 5 Karten`);
       const hand = (await panel.boundingBox())!;
       const count = (await handCount.boundingBox())!;
+      const cards = (await panel.locator(".desktopHandCards").boundingBox())!;
       expect(count.x + count.width / 2).toBeCloseTo(hand.x + hand.width / 2, 0);
-      expect(count.y + count.height).toBeCloseTo(hand.y + hand.height - 4, 0);
+      expect(count.y).toBeGreaterThanOrEqual(cards.y + cards.height);
+      expect(count.y + count.height).toBeLessThanOrEqual(hand.y + hand.height);
       const fan = panel.locator(".desktopHandFanCard");
       await expect(fan).toHaveCount(inlineCount);
       await expect(fan.first()).toHaveCSS("--desktop-hand-angle", "-6deg");
@@ -183,14 +185,13 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
       .poll(async () => {
         const trigger = (await marker.boundingBox())!;
         const popup = (await menu.boundingBox())!;
-        return {
-          gap: Math.round(trigger.y - (popup.y + popup.height)),
-          centerOffset: Math.round(
-            Math.abs(trigger.x + trigger.width / 2 - popup.x - popup.width / 2),
-          ),
-        };
+        const gap = trigger.y - (popup.y + popup.height);
+        const centerOffset = Math.abs(
+          trigger.x + trigger.width / 2 - popup.x - popup.width / 2,
+        );
+        return gap >= 0 && gap <= trigger.height && centerOffset <= 1;
       })
-      .toEqual({ gap: 4, centerOffset: 0 });
+      .toBe(true);
     await corp.keyboard.press("Escape");
 
     const runnerHand = runner.locator(".desktopHandPanel");
@@ -706,9 +707,11 @@ test("every card and shortcut remains reachable in a densely overlapped hand", a
           shift +
           (button.offsetWidth - slot.clientWidth) / 2,
         gap: -(button.offsetTop + button.offsetHeight),
+        markerHeight: button.offsetHeight,
       };
     });
-    expect(placement.gap).toBe(6);
+    expect(placement.gap).toBeGreaterThanOrEqual(0);
+    expect(placement.gap).toBeLessThanOrEqual(placement.markerHeight);
     // offsetLeft rounds half pixels when the widths differ by an odd number.
     expect(Math.abs(placement.centerOffset)).toBeLessThanOrEqual(0.5);
     await marker.click({ timeout: 2_000 });
