@@ -167,7 +167,13 @@ export const SCORED_AGENDA_DIRECT_EFFECT_RESOLVERS: readonly ScoredAgendaDirectE
       id: "score_credit_swing_threshold_effect",
       kind: "score_credit_swing_if_corp_credit_threshold_met",
       mode: "agenda_kind",
-      resolveOnScore: ({ host, definition, legalAction, scoredAgenda }) => {
+      resolveOnScore: ({
+        host,
+        cardId,
+        definition,
+        legalAction,
+        scoredAgenda,
+      }) => {
         if (
           scoredAgenda?.kind !==
           "score_credit_swing_if_corp_credit_threshold_met"
@@ -175,6 +181,7 @@ export const SCORED_AGENDA_DIRECT_EFFECT_RESOLVERS: readonly ScoredAgendaDirectE
           return;
         resolveScoreCreditSwingOnScore(
           host,
+          cardId,
           definition,
           legalAction,
           scoredAgenda,

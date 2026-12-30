@@ -622,6 +622,16 @@ das Ergebnis nennt liquide, umgeleitete, gehostete und zur Schuldentilgung
 einbehaltene Credits sowie das bekannte Anlageziel. Verdeckte Quellidentitäten
 und die ICE-Bedingung von Sicherheit zahlt sich aus werden nicht veröffentlicht.
 
+Bei gewerteten Agenden verwenden Vorschau und Ausführung dieselbe
+Quellbindung. Eine offene Verteilung hat noch keinen Wert für
+`gainedCredits` oder `onScoreGainCredits` und keinen abgeschlossenen
+Gewinneffekt. Der endgültige Poolzugang kann auch null betragen.
+Bei einer Aufdeckaktion bleibt die Zahl der aufgedeckten ICE zusammen
+mit der öffentlichen Agenda sichtbar, auch wenn die Chronik die
+Verteilungsfrage nach der Abrechnung ausblendet. Die native Prüfung
+[Agenda-Gutschriften](../../../apps/web/features/chronicle/model/scored-agenda-credit-gain.native.test.ts)
+verfolgt diese Fälle in beiden Spielersichten und allen drei Sprachen.
+
 Der semantische Chronikformatter und das gerenderte ChroniclePanel zeigen
 Beginn, Verzicht, Teil- und Vollumleitung in DE/EN/FR aus beiden Sichten.
 Eine offene Verteilung ist keine Gutschrift. Nach dem Lieferabgleich

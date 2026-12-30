@@ -40,7 +40,6 @@ import {
   rollDeterministicDie,
 } from "../state/draw-random";
 import {
-  credits,
   loseAllCorpCredits,
   spendClick,
   spendCredits,
@@ -90,6 +89,11 @@ import {
   startScoredAgendaFreeRezChoice,
   type CorpInstallRezSequenceHandlerHost,
 } from "../corp/install-rez-sequence-handlers";
+import { applyCreditGain } from "../economy/credit-gain";
+import {
+  scoredAgendaCreditRequest,
+  type ScoredAgendaCreditGain,
+} from "../corp/scored-agenda/score-credit-gain";
 import { type ScoredAgendaFlowHost } from "../corp/scored-agenda-flow";
 import { corpVirusRezSurchargeCredits } from "../counters/corp-virus-rez-cost";
 import { type ScoredAgendaAbilityHost } from "../corp/scored-agenda-abilities";
@@ -751,6 +755,18 @@ export function createScoredEconomyRuntimeHosts(
     };
   }
 
+  function scoredAgendaGain(state: GameState): ScoredAgendaCreditGain {
+    return (id, amount) => {
+      const result = applyCreditGain(
+        state,
+        scoredAgendaCreditRequest(state, id, amount),
+      );
+      return state.pendingCorpCreditGainReplacement
+        ? undefined
+        : result.creditedAmount;
+    };
+  }
+
   function scoredAgendaFlowHost(
     state: GameState,
     legalAction?: LegalAction,
@@ -827,7 +843,7 @@ export function createScoredEconomyRuntimeHosts(
           cardCounter(state, cardId, counterType),
       },
       credits: {
-        gainCredits: (side, amount) => credits(state, side, amount),
+        gainCorpCredits: scoredAgendaGain(state),
         loseAllCorpCredits: () => loseAllCorpCredits(state),
       },
       flags: {
@@ -988,7 +1004,7 @@ export function createScoredEconomyRuntimeHosts(
           cardCounter(state, cardId, counterType),
       },
       credits: {
-        gainCorpCredits: (amount) => credits(state, "corp", amount),
+        gainCorpCredits: scoredAgendaGain(state),
       },
       damage: {
         dealRunnerMeatDamage: (sourceCardId, amount) => {

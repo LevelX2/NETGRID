@@ -42,7 +42,14 @@ export function startScoredSubtypeRevealChoiceOrResolve(
     return !instance.rezzed && !instance.faceup;
   });
   if (hiddenCandidates.length === 0) {
-    resolveScoredSubtypeReveal(host, subtype, validatedCreditPerCountedIce, []);
+    resolveScoredSubtypeReveal(
+      host,
+      agendaId,
+      agendaDefinition.id,
+      subtype,
+      validatedCreditPerCountedIce,
+      [],
+    );
     return;
   }
   const choiceStateVersion = host.state.stateVersion + 1;
@@ -141,7 +148,14 @@ export function resolveScoredSubtypeRevealChoice(
     }
   }
   delete host.state.pendingChoice;
-  resolveScoredSubtypeReveal(host, subtype, creditPerCountedIce, selectedIds);
+  resolveScoredSubtypeReveal(
+    host,
+    agendaId,
+    agendaDefinition.id,
+    subtype,
+    creditPerCountedIce,
+    selectedIds,
+  );
 }
 
 function validatedScoredSubtypeRevealCreditRate(
@@ -206,6 +220,8 @@ function installedIceIdsWithSubtype(
 
 function resolveScoredSubtypeReveal(
   host: ScoredAgendaFlowHost,
+  agendaId: CardInstanceId,
+  sourceDefinitionId: CardDefinition["id"],
   subtype: ScoredSubtypeRevealSubtype,
   creditPerCountedIce: number,
   selectedRevealIds: CardInstanceId[],
@@ -224,13 +240,15 @@ function resolveScoredSubtypeReveal(
     const instance = host.cards.mustInstance(iceId);
     return selectedSet.has(iceId) || instance.rezzed || instance.faceup;
   });
-  const gainedCredits = countedIds.length * creditPerCountedIce;
-  if (gainedCredits > 0) host.credits.gainCredits("corp", gainedCredits);
+  const amount = countedIds.length * creditPerCountedIce;
+  const gainedCredits =
+    amount > 0 ? host.credits.gainCorpCredits(agendaId, amount) : 0;
   const publicRevealDefinitionIds = countedIds.map(
     (iceId) => host.cards.definitionFor(iceId).id,
   );
   applySequencePayloadPatch(legalAction, {
     agendaAbility: scoredSubtypeRevealAgendaAbility(),
+    sourceDefinitionId,
     hiddenZoneBarrier: true,
     hiddenZoneAction: scoredSubtypeRevealHiddenZoneAction(subtype),
     revealedCount: selectedRevealIds.length,
@@ -239,7 +257,7 @@ function resolveScoredSubtypeReveal(
       : {}),
     rezzedMatchingIceCount,
     countedMatchingIceCount: countedIds.length,
-    gainedCredits,
+    ...(gainedCredits !== undefined ? { gainedCredits } : {}),
     corpCreditsAfter: host.state.corp.credits,
     publicRevealDefinitionIds: publicRevealDefinitionIds.join(","),
   });

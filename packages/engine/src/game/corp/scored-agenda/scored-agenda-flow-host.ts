@@ -9,6 +9,7 @@ import type {
   ServerId,
 } from "@netgrid/shared";
 import type { CardScoredAgendaImplementation } from "../../../ability-engine/definition-types";
+import type { ScoredAgendaCreditGain } from "./score-credit-gain";
 
 export type ScoredAgendaPayload = Record<string, string | number | boolean>;
 
@@ -80,7 +81,7 @@ export type ScoredAgendaFlowHost = {
     ) => number;
   };
   credits: {
-    gainCredits: (side: "corp", amount: number) => void;
+    gainCorpCredits: ScoredAgendaCreditGain;
     loseAllCorpCredits: () => number;
   };
   flags: {

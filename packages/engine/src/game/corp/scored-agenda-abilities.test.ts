@@ -138,8 +138,9 @@ function makeHost(input: HostInput = {}) {
         counters.get(`${cardId}:${counterType}`) ?? 0,
     },
     credits: {
-      gainCorpCredits: (amount) => {
+      gainCorpCredits: (_source, amount) => {
         state.corp.credits += amount;
+        return amount;
       },
     },
     callbacks: {

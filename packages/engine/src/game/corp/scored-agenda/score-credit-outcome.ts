@@ -9,6 +9,7 @@ import { cardImplementationForDefinitionId } from "../../../card-implementations
 import { deriveCorpScoreCreditGainQuotes } from "./score-credit-gain-quote";
 import { cloneGameStateForAction } from "../../apply-action-state";
 import { applyCreditGain } from "../../economy/credit-gain";
+import { scoredAgendaCreditRequest } from "./score-credit-gain";
 
 export function scoreCreditSwingOutcome(
   creditsBefore: number,
@@ -63,11 +64,14 @@ export function corpScoreCreditOutcomeQuotePayload(
     creditsAfter = outcome.creditsAfter;
     if (outcome.thresholdMet) {
       const projected = cloneGameStateForAction(state);
-      applyCreditGain(projected, {
-        side: "corp",
-        baseAmount: profile.gainAmount,
-        source: { kind: "rule_effect", reason: "economy_mutation_credit_gain" },
-      });
+      applyCreditGain(
+        projected,
+        scoredAgendaCreditRequest(
+          state,
+          sourceCardInstanceId,
+          profile.gainAmount,
+        ),
+      );
       if (projected.pendingCorpCreditGainReplacement)
         return {
           ...binding,

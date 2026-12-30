@@ -240,6 +240,22 @@ export function agendaRevealIncomeDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { p, hidden, n, known, name, say, detail } = facts;
+  const revealed = facts.ability === "scored_subtype_reveal"
+    ? n("revealedCount")
+    : undefined;
+  const activated = facts.action === "gain_credit" &&
+    facts.ability === "scored_agenda_credit_until_install_or_rez";
+  if (activated || revealed !== undefined) {
+    const amount = n("gainedCredits");
+    // The allocation window has its own receipt. Keep the public reveal
+    // visible even after the allocation question has been grouped away.
+    const gain = amount === undefined
+      ? undefined
+      : say("mergedGain", { amount }, undefined, "economy");
+    if (revealed === undefined) return gain;
+    const shown = say("revealedCount", { count: revealed }, undefined, "agenda");
+    return { ...shown, title: [gain ? gain.title : facts.source, shown.title].join(" · ") };
+  }
   if (
     hidden === "corp_hq_agenda_reveal" ||
     hidden === "v1917_corporate_negotiating_center_hq_agenda_reveal"
