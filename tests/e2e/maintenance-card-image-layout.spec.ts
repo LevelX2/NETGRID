@@ -219,7 +219,7 @@ for (const [locale, width, messages, maintenance] of [
     const mapping = page.getByRole("tab", { name: t.tabs.mapping });
     const build = page.getByRole("tab", { name: t.tabs.build });
     await expect(
-      page.getByRole("tabpanel").getByRole("combobox").first(),
+      page.getByRole("tabpanel").getByRole("combobox", { name: t.m039, exact: true }),
     ).toHaveValue(longPack);
     const dir = process.env.NETGRID_BE_CAPTURE,
       phase = process.env.NETGRID_BE_STAGE ?? "after";
@@ -255,8 +255,8 @@ for (const [locale, width, messages, maintenance] of [
     await page.keyboard.press("End");
     await expect(build).toBeFocused();
     await expect(panel.getByText(t.workflow.buildOutput)).toBeVisible();
-    await expect(panel.getByRole("combobox").first()).toHaveValue("classic");
-    await panel.getByRole("combobox").nth(2).selectOption("zip");
+    await expect(panel.getByRole("combobox", { name: t.m051, exact: true })).toHaveValue("classic");
+    await panel.getByRole("combobox", { name: t.m056, exact: true }).selectOption("zip");
     await mapping.click();
     await panel.getByRole("button", { name: t.m031, exact: true }).click();
     await expect(
@@ -287,7 +287,7 @@ for (const [locale, width, messages, maintenance] of [
       ).toBe(true);
     }
     await build.click();
-    await expect(panel.getByRole("combobox").nth(2)).toHaveValue("zip");
+    await expect(panel.getByRole("combobox", { name: t.m056, exact: true })).toHaveValue("zip");
     await mapping.click();
     finish = false;
     failed = true;
