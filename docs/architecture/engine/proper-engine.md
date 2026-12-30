@@ -97,8 +97,9 @@ bleiben vom historischen Prüfumfang getrennt.
   [RGE-U12 bis U14](#p2-aufträge-aus-rge-21-und-rge-23) sind mit `d40e929d79` integriert.
   [U15 und U16](#weitere-gemeinsame-testhilfen) für Broker und den
   Korp-Testaufbau sind mit `c33b1e991f` in lokalem `main` integriert.
-- [O6](#o6-doppelte-abfragen-in-der-korp-vorschau) ist gemessen. Die
-  interne Weitergabe des ausgewählten Angebots steht zur Umsetzung an.
+- [O6](#o6-doppelte-abfragen-in-der-korp-vorschau) ist im Arbeitsbranch
+  umgesetzt und geprüft. Die [Folgeprüfung der Vorschauen](#weitere-doppelabfragen-in-vorschauen)
+  ergab vier reproduzierbare Fälle.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -434,12 +435,12 @@ Partien oder KI-Entscheidungen wurde nicht gemessen.
 
 ### O6 Doppelte Abfragen in der Korp-Vorschau
 
-In der Vorschau für Tag- und Schadensfolgen sucht
-[`applyExactChoice`](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1149)
-das aktuelle Angebot für `resolve_choice`. Unmittelbar danach liest
-[`projectPunishAction`](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1175)
-im selben Zustand für dieselbe Seite die Liste erneut und sucht darin dieselbe
-Aktionskennung. Die [Korp-KI](../../../packages/ai/src/runtime/ai-decision-input.ts#L171)
+In der Vorschau für Tag- und Schadensfolgen wählte
+[`applyExactChoice`](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1122)
+das aktuelle Angebot für `resolve_choice`. Unmittelbar danach suchte
+[`projectPunishAction`](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1153)
+im selben Zustand für dieselbe Seite erneut nach derselben Aktionskennung.
+Die [Korp-KI](../../../packages/ai/src/runtime/ai-decision-input.ts#L171)
 verwendet im Hauptaktionsfenster `withEngineFactFrameForState`.
 
 Am 30.12.2026 auf `c33b1e991f` erfassten temporäre Messpunkte in
@@ -491,13 +492,75 @@ ergaben dieselbe Vorschau. Bei gleicher Version unterschied der Rahmen
 abweichende Finanzierung auch nach einer Änderung am selben Zustandsobjekt.
 Falsches Timing wurde abgewiesen.
 
-Als nächsten Schritt die Projektion einer bereits gebundenen
-`LegalAction` samt Auswahl in eine private Funktion auslagern und aus
-`applyExactChoice` unmittelbar aufrufen. Aufrufer mit bloßer Kennung
-müssen die Startaktion im jeweiligen Simulationszustand weiter neu binden.
-Das gilt auch bei geänderter Finanzierung oder ausgeblendeten Karten.
-Die externe Prüfung in `applyAction` bleibt vollständig erhalten.
-Die Messvarianten existierten nur im Testprozess.
+**Produktive Umsetzung in `5e36643546` auf Basis von `52a65c3944`.**
+Die Vorschau übergibt die gebundene `LegalAction` samt Auswahl direkt an
+die Projektion. [`bindSimulatedHead`](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1141)
+bindet die Startaktion nach dem Ausblenden verdeckter Karten neu. Beim
+Finanzierungsversuch erhält nur die Simulationskopie die benötigten
+Credits. Die dort neu bestimmte Aktion gilt nur in diesem Zweig.
+[Die Projektion](../../../packages/engine/src/game/apply-action.ts#L119)
+prüft weiterhin Seite und Auswahl und kopiert die Aktion vor der Ausführung.
+Die erneute Validierung externer Einreichungen blieb unverändert.
+
+Der Vorher-Nachher-Vergleich umfasst 14 gezielte Tests mit 28 Aufrufen
+einschließlich abgewiesener Anfragen. Die 173 projizierten Auswahlen
+benötigten 173 statt 346 Angebotsabrufe. Außerhalb offener Auswahlen
+sank die Zahl von 41 auf 39. Für alle 28 Aufrufe stimmten die Prüfsummen
+über Vorschau, Aktionen, Auswahl, Zustands- und Zufallsdaten und beide
+Ausgangssichten überein. Mit und ohne Rahmen waren die Ergebnisse gleich.
+Der [Regressionstest](../../../packages/engine/src/game/view/corp-punish-route-quotes.test.ts#L1092)
+ändert die Finanzierung bei gleicher Version im selben Rahmen. Acht
+weitere Tests zu Trace-Profilen, Tag-Folgen, Timing und Version bestanden
+ohne Messpunkte. Strikte Typprüfung beider Dateien ohne Diagnose.
+Die Laufzeiten oben stammen aus dem Vorversuch.
+
+### Weitere Doppelabfragen in Vorschauen
+
+Am Stand `5e36643546` ergab die TypeScript-Suche 42 Abrufstellen in 22 von
+166 untersuchten Dateien. Umfang unter `packages/engine/src/game` waren
+`view/`, Pfade mit `quote`, `preview` oder `projection` und die
+`randomized-*-selection`-Module ohne `*.test.ts`. Die Suche erfasste
+`getLegalActions`, `findCurrentLegalAction`, `legalActionsFor`,
+`legalActionsForState`, `runnerOffers` und `legalActions`. Temporäre
+Messpunkte ordneten die Abrufe nach Aufrufstelle, Zustandsobjekt und
+Seite. Die folgenden Punkte sind noch offen, in empfohlener Reihenfolge.
+
+1. **Alternative Antworten derselben Wahl.** Nach O6 liest
+   [die Korp-Vorschau](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L876)
+   bei Chance Observation 18-mal aus sieben Zustandsobjekten. Mit
+   [sichtbarer Tag-Verhinderung](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1066)
+   sind es 77 Abrufe aus 34 Objekten. Pro unverändertem Wahlfenster
+   das Angebot einmal vor der Schleife ermitteln. Jede Option weiterhin
+   einzeln projizieren. Nach Gebot, Zahlung oder neuer Wahl neu binden.
+   [Die Runner-Tag-Vorschau](../../../packages/engine/src/game/view/runner-tag-action-quote.ts#L90)
+   zeigt dieses Muster bereits. Änderungen an Optionsreihenfolge,
+   Kosten und verdeckten Antworten durch Gegenproben ausschließen.
+2. **Runner-Schutz vor Trash.** [Die Optionsschleife](../../../packages/engine/src/game/view/choice-view.ts#L225)
+   ruft [die Schutzvorschau](../../../packages/engine/src/game/view/runner-trash-prevention-quote.ts#L61)
+   je auswählbarer Option auf. Mit einem bzw. zwei Bodyguards ergaben
+   sich zwei bzw. drei Abrufe im Ausgangszustand. Die erste Bindung
+   je Wahl teilen. Bei der [Zielauswahl](../../../packages/engine/src/game/view/runner-trash-prevention-quote.ts#L132)
+   dasselbe Prinzip separat prüfen. Pass, Zahlungsunterstützung und
+   Folgeziele müssen unabhängig bleiben.
+3. **Zweckgebundene Korp-Credits.** Bei zwei Auszahlungen von Government
+   Contract für einen Rez zu vier Credits las die [Finanzierungsvorschau](../../../packages/engine/src/game/view/corp-restricted-credit-route-quote.ts#L77)
+   nach der ersten Auszahlung zweimal dieselbe Liste, mit einem freien
+   Credit nur einmal. Pro Zwischenstand dieselbe Liste für Ziel und
+   weitere Auszahlung verwenden. Nach jedem erfolgreichen `applyAction`
+   eine neue Liste lesen und dessen eigene Prüfung beibehalten.
+4. **Hardware mit variablen Kosten.** Bei Karte 511 und X = 1 lasen
+   [Kostenprüfung](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1749)
+   und [Startprüfung](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1906)
+   mit expliziter Aktionskennung zweimal dieselbe Liste, ohne Kennung
+   nur einmal. Das gebundene Angebot für beide Prüfungen nutzen.
+   Die unabhängigen Prüfungen von X, Kosten, Zielmenge und Fähigkeit
+   erhalten. X = 0 erzeugte in dieser Probe keine vollständige Vorschau.
+
+Die [Selbstschaden-Vorschau](../../../packages/engine/src/game/view/runner-self-damage-economy-quote.ts#L68)
+spielt Antwortfolgen ab dem Anfang durch. Den Aufwand für gemeinsame
+Präfixe separat messen. Verschiedene projizierte Zustände, etwa
+[Rez oder Verzicht](../../../packages/engine/src/game/view/corp-aardvark-interception-quote.ts#L96),
+bleiben getrennt. Aus der Anzahl der Abrufe allein folgt kein Zeitgewinn.
 
 ### P2-Aufträge aus RGE-18 und RGE-20
 
@@ -601,9 +664,11 @@ Die 36 HIGH-Befunde sind bereits auf lokalem `main` behoben.
   vereinheitlichen die reine Suche und das Lesen der Fortzähler.
   Einzigartigkeit, Aktivität, Steuer, Aufdecken und Entfernen bleiben
   bei der jeweils zuständigen Regel.
-- **O6 ist gemessen.** Die [Korp-Vorschau](#o6-doppelte-abfragen-in-der-korp-vorschau)
-  soll die aktuelle Auswahl direkt weitergeben. Der Entscheidungsrahmen
-  bleibt auf denselben Bereich begrenzt. RGE-U10 betrifft nur die Testhilfe.
+- **O6 ist lokal geprüft.** Die [Korp-Vorschau](#o6-doppelte-abfragen-in-der-korp-vorschau)
+  reicht gebundene Aktionen direkt weiter. Als Nächstes [Angebote für
+  alternative Antworten](#weitere-doppelabfragen-in-vorschauen) innerhalb
+  einer unveränderten Wahl teilen. Die Reichweite des Entscheidungsrahmens
+  bleibt unverändert.
 - **Regelfragen getrennt weiterführen.** Bei Auszahlungen mit offener
   Verteilung zuerst die [tatsächliche Gutschrift](#gemeinsame-regelentscheidungen)
   prüfen. Bei RGE-09 S4A-A und RGE-15 bleiben die Auslegung von
@@ -1466,7 +1531,7 @@ jetzt ausdrücklich. Für den nächsten Abgleich
 `git diff --name-status cc7ddd1179 HEAD -- packages/engine/src packages/engine/vitest.config.ts`
 verwenden und die Änderungen gegen die Dateiliste jedes Auftrags prüfen.
 
-Am Prüfstand `79b92b443c` stehen 1.386 unveränderten und 251 geänderten
+Am Prüfstand `5e36643546` stehen 1.383 unveränderten und 254 geänderten
 Originalpfaden 37 neue Pfade gegenüber. Die 1.674 Pfade einschließlich
 Konfiguration enthalten 608 Testdateien. Dieser Vergleich ist ein
 Inventar. Die Einzelprüfung der ursprünglichen Serie bleibt an ihre Basis
