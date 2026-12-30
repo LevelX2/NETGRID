@@ -99,12 +99,11 @@ bleiben vom historischen Prüfumfang getrennt.
   Korp-Testaufbau sind mit `c33b1e991f` in lokalem `main` integriert.
 - [O6](#o6-doppelte-abfragen-in-der-korp-vorschau) ist mit `a9a1d97f23`
   in lokalem `main` integriert. Die [vier weiteren Doppelabfragen](#weitere-doppelabfragen-in-vorschauen)
-  sind mit O6-A und O6-B lokal geprüft. Die P2-Umsetzungen
-  [U17 und U18](#weitere-doppelabfragen-in-vorschauen) liegen zur lokalen Abnahme vor.
-- Die [Prüfungen P01 bis P04](#weitere-prüfaufträge-für-dot) sind abgenommen.
-  P01 korrigiert die Meldung von Agenda-Einnahmen. Als nächste Schritte
-  empfehlen sich zuerst die doppelte Kopie beim Ziehen und danach die
-  wiederholten Antwortfolgen beim Selbstschaden.
+  sind mit [U17 und U18](#weitere-doppelabfragen-in-vorschauen) umgesetzt
+  und lokal abgenommen.
+- [P01 bis P04](#weitere-prüfaufträge-für-dot) sind geprüft. Die Korrektur
+  der Agenda-Einnahmen ist mit `4529db89a2` in lokalem `main` integriert.
+  Die Umsetzungen von P03 und P04 sind als U19 und U20 an Dot vergeben.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -190,6 +189,19 @@ P03 verwendete den oberen der beiden mittleren Werte aus zehn Blöcken
 und meldete 28–56 %. Mit dem Mittel der beiden mittleren Werte wie bei
 P04 ergeben die vier Rohreihen rund 45, 39, 56 und 47 %. Eine Aussage
 über die Laufzeit ganzer Partien ist daraus nicht möglich.
+
+**P2-Umsetzungen bei Dot.** Beide Aufträge verwenden getrennte Patches
+auf [42e8619f39](https://github.com/LevelX2/NETGRID/commit/42e8619f396d62668b92415ca8e448d71d915288).
+Bei der Abnahme die jeweiligen Messungen mit und ohne Änderung nachstellen
+und die betroffenen nativen Pfade auf dem aktuellen Stand prüfen.
+
+1. [RGE-U19 · P03](https://chatgpt.com/space/page_dd6e3511204c8191814d051e0aaa34f8)
+   soll nur die bereits isolierte Kopie beim Fortsetzen der Ziehzahlung
+   weiterverwenden. Der direkte Aufruf behält seine eigene Kopie.
+2. [RGE-U20 · P04](https://chatgpt.com/space/page_152ffc79f5fc819181c20b57eb197c4d)
+   soll identische Schritte bis zur nächsten Antwortwahl einmal ausführen.
+   Zahlungen, Zufallszweige und Folgen verschiedener Antworten bleiben
+   voneinander getrennt.
 
 ### Gemeinsame Regelentscheidungen
 
@@ -474,11 +486,11 @@ Partien oder KI-Entscheidungen wurde nicht gemessen.
 
 ### O6 Doppelte Abfragen in der Korp-Vorschau
 
-In der Vorschau für Tag- und Schadensfolgen wählte
-[`applyExactChoice`](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1122)
-das aktuelle Angebot für `resolve_choice`. Unmittelbar danach suchte
-[`projectPunishAction`](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1153)
-im selben Zustand für dieselbe Seite erneut nach derselben Aktionskennung.
+Die Vorschau für Tag- und Schadensfolgen ermittelt das aktuelle
+Angebot für `resolve_choice` und reicht es direkt an
+[`projectPunishAction`](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1163)
+weiter. Vor O6 suchte die Projektion im selben Zustand für dieselbe
+Seite erneut nach derselben Aktionskennung.
 Die [Korp-KI](../../../packages/ai/src/runtime/ai-decision-input.ts#L171)
 verwendet im Hauptaktionsfenster `withEngineFactFrameForState`.
 
@@ -586,59 +598,51 @@ Messhilfen und Versuchsvarianten liefen nur im Testprozess.
 | B · Hardware mit expliziter Aktionskennung und X = 1 | 2 → 1 | 1 → 1 |
 
 Die Tabelle zählt die gesamte jeweilige Vorschau einschließlich der
-Startabfragen und gegebenenfalls der erneuten Aktionsprüfung. Die
-Zählungen unten isolieren die einzelnen Suchstellen. Ohne Rahmen sinkt
-die Zahl der Neuberechnungen, im Rahmen die Zahl der Trefferkopien.
+Startabfragen und gegebenenfalls der erneuten Aktionsprüfung. Ohne Rahmen
+sinkt die Zahl der Neuberechnungen, im Rahmen die Zahl der Trefferkopien.
 Ein Zeitgewinn für eine Partie ist daraus nicht ableitbar.
 
-Dot hat beide P2-Umsetzungen geliefert. [RGE-U17 · O6-A](https://chatgpt.com/space/page_4201807f90488191a0a36f2d52a47664)
-teilt das gebundene Angebot im jeweiligen Wahlfenster.
-[RGE-U18 · O6-B](https://chatgpt.com/space/page_33ddbf3166c081919f148db3db3ea200)
-betrifft Auszahlung und Hardware. Beide verwenden den
-[GitHub-Stand mit O6](https://github.com/LevelX2/NETGRID/commit/42e8619f396d62668b92415ca8e448d71d915288).
-Beide Produktpatches liegen mit getrennten Messhilfen und Nachweisen
-vor. Die lokale Abnahme steht für beide aus. Zuerst einzeln gegen die
-gemeinsame Basis prüfen, dann zusammen gegen den aktuellen Engine-Stand.
+**Lokale Abnahme der Umsetzungen am 30.12.2026.** Beide P2-Rückgaben
+beruhen auf [42e8619f39](https://github.com/LevelX2/NETGRID/commit/42e8619f396d62668b92415ca8e448d71d915288).
+Die acht Anlagen stimmen in Größe und SHA-256. Die betroffenen Dateien
+waren auf `4529db89a2` gegenüber der Basis unverändert. Beide Diffs
+ergaben einzeln die von Dot benannten Git-Bäume. Für die Kombination
+wurden die Messungen nach den lokalen Anpassungen wiederholt.
+Die Ergebnisse und Projektionsprüfsummen blieben in allen 90 Vergleichen
+gleich. 23 gezielte Tests bestanden, die strikte Typprüfung der sieben
+betroffenen Dateien samt Abhängigkeiten blieb ohne Diagnose. Die
+Messhilfen liefen ausschließlich im Testprozess.
 
-Der Runner braucht das Angebot erst für die erste tatsächlich
-wählbare Schutzoption. Bei fehlender Bindung bleibt die Korp-Vorschau
-unvollständig, die Runner-Vorschau meldet einen Fehler. Die Bank-Zahlung
-und die nächste Zielwahl benötigen eigene Bindungen. Für B die erneute
-Prüfung durch `applyAction` und das vollständige Hardware-Prädikat behalten.
-Bei derselben Kennung und zwei statt einem zulässigen Ziel zählt das neu
-erzeugte Angebot. Ohne Ziel oder ohne erforderliche Credits bleibt die
-Vorschau unvollständig.
+**[RGE-U17 · O6-A](https://chatgpt.com/space/page_4201807f90488191a0a36f2d52a47664) · `c6376eea0b`.**
+Die 66 Vergleiche umfassen 382 native Projektionen.
 
-1. **Alternative Antworten derselben Wahl.** Nach O6 liest
-   [die Korp-Vorschau](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L876)
-   bei Chance Observation 18-mal aus sieben Zustandsobjekten. Mit
-   [sichtbarer Tag-Verhinderung](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1066)
-   sind es 77 Abrufe aus 34 Objekten. Pro unverändertem Wahlfenster
-   das Angebot einmal vor der Schleife ermitteln. Jede Option weiterhin
-   einzeln projizieren. Nach Gebot, Zahlung oder neuer Wahl neu binden.
-   [Die Runner-Tag-Vorschau](../../../packages/engine/src/game/view/runner-tag-action-quote.ts#L90)
-   zeigt dieses Muster bereits. Änderungen an Optionsreihenfolge,
-   Kosten und verdeckten Antworten durch Gegenproben ausschließen.
-2. **Runner-Schutz vor Trash.** [Die Optionsschleife](../../../packages/engine/src/game/view/choice-view.ts#L225)
-   ruft [die Schutzvorschau](../../../packages/engine/src/game/view/runner-trash-prevention-quote.ts#L61)
-   je auswählbarer Option auf. Mit einem bzw. zwei Bodyguards ergaben
-   sich zwei bzw. drei Abrufe im Ausgangszustand. Die erste Bindung
-   je Wahl teilen. Bei der [Zielauswahl](../../../packages/engine/src/game/view/runner-trash-prevention-quote.ts#L132)
-   dasselbe Prinzip separat prüfen. Pass, Zahlungsunterstützung und
-   Folgeziele müssen unabhängig bleiben.
-3. **Zweckgebundene Korp-Credits.** Bei zwei Auszahlungen von Government
-   Contract für einen Rez zu vier Credits las die [Finanzierungsvorschau](../../../packages/engine/src/game/view/corp-restricted-credit-route-quote.ts#L77)
-   nach der ersten Auszahlung zweimal dieselbe Liste, mit einem freien
-   Credit nur einmal. Pro Zwischenstand dieselbe Liste für Ziel und
-   weitere Auszahlung verwenden. Nach jedem erfolgreichen `applyAction`
-   eine neue Liste lesen und dessen eigene Prüfung beibehalten.
-4. **Hardware mit variablen Kosten.** Bei Karte 511 und X = 1 lasen
-   [Kostenprüfung](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1749)
-   und [Startprüfung](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1906)
-   mit expliziter Aktionskennung zweimal dieselbe Liste, ohne Kennung
-   nur einmal. Das gebundene Angebot für beide Prüfungen nutzen.
-   Die unabhängigen Prüfungen von X, Kosten, Zielmenge und Fähigkeit
-   erhalten. X = 0 erzeugte in dieser Probe keine vollständige Vorschau.
+- [Korp-Gebote und Tag-Verhinderung](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1135)
+  binden ein Angebot je unverändertem Wahlfenster. Jede Alternative
+  startet beim selben Ausgangszustand. Gebote, Reaktionen und Folgeziele
+  erhalten eigene Bindungen. Fehlt das Angebot, bleibt die Vorschau
+  unvollständig. Bei direkten Tags sinkt die Zahl der Abrufe von vier auf drei.
+- [Runner-Schutz](../../../packages/engine/src/game/view/runner-trash-prevention-quote.ts)
+  prüft einmal pro Wahl, ob der Runner Trash verhindern kann. Erst
+  die erste wählbare Option benötigt das Angebot. Fehlt es, bleibt
+  `trash_prevention_quote_action_missing` erhalten. [Bodyguard mit Bank](../../../tests/maintenance-window/bodyguard/quote-window-reuse.test.ts)
+  benötigt acht statt zuvor zehn Abrufe. Zielwahl und Zahlungsfenster
+  bleiben unabhängig.
+
+**[RGE-U18 · O6-B](https://chatgpt.com/space/page_33ddbf3166c081919f148db3db3ea200) · `c76a1a28cd`.**
+Die 24 Vergleiche umfassen zwölf native Projektionen.
+
+- [Government Contract](../../../packages/engine/src/game/view/corp-restricted-credit-route-quote.ts)
+  verwendet dieselbe aktuelle Angebotsliste für die Suche nach Ziel und
+  weiterer Auszahlung. Jede Zahlung durchläuft `applyAction` und führt
+  zu neuen Angeboten. Bei fehlendem zweiten Marker sinken die Abrufe
+  von vier auf drei, bei unerreichbarem Ziel von sieben auf fünf.
+- Die [Startprüfung für Hardware](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1915)
+  verwendet das bereits gebundene Angebot direkt. Die Einzelliste aus dem
+  Dot-Patch entfällt. Mit und ohne vorgebundene Aktion gelten dieselben
+  Bedingungen für Fähigkeit, Kosten, X und aktuelle Zielzahl. Bei
+  geänderter Finanzierung oder Zielmenge zählt das aktuelle Angebot.
+  X = 0 erzeugt hier keine vollständige Vorschau. Die Regressionen teilen
+  sich den Aufbau der sichtbaren Hardware.
 
 Die [Selbstschaden-Vorschau](../../../packages/engine/src/game/view/runner-self-damage-economy-quote.ts#L68)
 spielt Antwortfolgen ab dem Anfang durch. Nach [P04](#weitere-prüfaufträge-für-dot)
@@ -751,11 +755,10 @@ Die 36 HIGH-Befunde sind bereits auf lokalem `main` behoben.
   vereinheitlichen die reine Suche und das Lesen der Fortzähler.
   Einzigartigkeit, Aktivität, Steuer, Aufdecken und Entfernen bleiben
   bei der jeweils zuständigen Regel.
-- **O6 ist lokal geprüft.** Die [Korp-Vorschau](#o6-doppelte-abfragen-in-der-korp-vorschau)
-  reicht gebundene Aktionen direkt weiter. Als Nächstes [Angebote für
-  alternative Antworten](#weitere-doppelabfragen-in-vorschauen) innerhalb
-  einer unveränderten Wahl teilen. Die Reichweite des Entscheidungsrahmens
-  bleibt unverändert.
+- **O6 und Folgearbeiten.** Die [Korp-Vorschau](#o6-doppelte-abfragen-in-der-korp-vorschau)
+  reicht gebundene Aktionen direkt weiter. [U17 und U18](#weitere-doppelabfragen-in-vorschauen)
+  teilen Angebote innerhalb einer unveränderten Wahl oder Zahlungsstufe.
+  Die Reichweite des Entscheidungsrahmens bleibt unverändert.
 - **Regelfragen getrennt weiterführen.** Die [Gutschrift bei offener
   Verteilung](#weitere-prüfaufträge-für-dot) ist mit P01 geklärt.
   Bei RGE-09 S4A-A und RGE-15 bleiben die Auslegung von
