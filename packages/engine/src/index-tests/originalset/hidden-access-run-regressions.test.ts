@@ -4204,6 +4204,7 @@ describe("Originalset Spotcheck 2026-05-15 Virus/Link/Archives Nachtest", () => 
       (server) => server.id === "r1",
     );
     expect(remote?.ice[0]).toBe(hqIceId);
+    expect(state.run?.approachedIceId).toBe(hqIceId);
     expect(state.corp.hq).toContain(installedIceId);
     expect(state.corp.hq).not.toContain(hqIceId);
     expect(state.cardInstances[hqIceId]).toMatchObject({
@@ -4323,6 +4324,7 @@ describe("Originalset Spotcheck 2026-05-15 Virus/Link/Archives Nachtest", () => 
       (server) => server.id === "r1",
     );
     expect(remote?.ice[0]).toBe(hqIceId);
+    expect(state.run?.approachedIceId).toBe(hqIceId);
     expect(state.corp.hq).toContain(installedIceId);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "resolve_choice",

@@ -409,6 +409,12 @@ beide Arten von Folgen anstehen, fragt die Engine erneut. Die
 sperrt den Verkaufserlös für die Rückzahlung. Einen Gewinn aus einer
 bereits abgeschlossenen Ersatzwahl darf der Runner dagegen einsetzen.
 
+Wenn Jayne Mateo für einen direkten Run ablegt, löst die Engine zuerst
+beide Schadenspakete einschließlich Verhinderung auf. Die Zahlung hält
+das Ziel fest. Der [Runbeginn](run-runtime-architecture.md#bezahlte-runs-und-folgen-eines-ressourcenabgangs)
+wartet auf das Ende der Pflichtfolgen. Ein Flatline beendet die Partie
+ohne Run.
+
 Nur ausdrücklich gleichwertige Mateo-Kopien (`simultaneousResolution`)
 laufen ohne weitere Wahl. Ihre Reihenfolge im Rig vor dem Abgang bestimmt
 die Zuordnung zur Zufallsquelle. So kann die Ablagereihenfolge im Heap

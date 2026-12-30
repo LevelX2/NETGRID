@@ -5501,6 +5501,7 @@
       "breakerCounterResult": "{source} : {target} reçoit {amount} pions de force −1 ({total} au total).",
       "breakerCounterNoTarget": "{source} : aucun brise-glace installé à cibler ; aucun pion de force placé.",
       "counter_cam": "pions Caméra",
+      "resourceSacrificeRemoteRunPaid": "Le Runner a effacé {resource} pour payer l’action supplémentaire de {source}.",
       "resourceSacrificeRemoteRunBanked": "{source} : {resource} effacée pour gagner une action de piratage d’un fort de données secondaire ce tour-ci.",
       "groupedResourceSacrificeRemoteRunSpent": "{source} – action de piratage préparée utilisée. Impossible d’effacer les cartes auxquelles le Runner accède, mais les Agendas peuvent être volés.",
       "groupedResourceSacrificeRemoteRunDirect": "{source} – {resource} effacée et action de piratage supplémentaire utilisée. Impossible d’effacer les cartes auxquelles le Runner accède, mais les Agendas peuvent être volés.",

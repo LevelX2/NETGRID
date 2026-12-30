@@ -85,13 +85,41 @@ function reachableCredits(credits: number, sources: SupportOption[][]): number {
   return best;
 }
 
+// A cheaper payout is still legal if the unpaid cost remains reachable.
+// Consuming the source removes all its alternative abilities together.
+export function paymentSupportCanFinish(state: GameState, action: LegalAction): boolean {
+  const window = state.runnerCostPenaltySupportWindow;
+  if (!window || action.payload?.cardImplementationTrashSourceCost !== true)
+    return true;
+  const cost = action.costs.reduce((sum, item) => sum + (item.credits ?? 0), 0);
+  const gain = action.payload.gainCreditsAmount;
+  if (typeof gain !== "number") throw Error("payment_support_gain_missing");
+  if (cost > state.runner.credits) return false;
+  const balance = state.runner.credits - cost + gain;
+  const due = window.runnerCreditTarget ?? window.amountDue;
+  if (balance >= due) return true;
+  const remaining = runnerInstalledCardIds(state).filter((id) => id !== action.source);
+  return reachableCredits(balance, availableSupportOptions(state, remaining)) >= due;
+}
+
+function availableSupportOptions(
+  state: GameState,
+  ids: readonly string[],
+  sources?: CardCapabilityAuthoritySources,
+): SupportOption[][] {
+  return ids.map((id) => supportOptions(state, id, sources))
+    .filter((options) => options.length > 0);
+}
+
 export function runnerCostPenaltySupportCreditCapacity(
   state: GameState,
   sources?: CardCapabilityAuthoritySources,
 ): number {
-  const available = runnerInstalledCardIds(state)
-    .map((id) => supportOptions(state, id, sources))
-    .filter((options) => options.length > 0);
+  const available = availableSupportOptions(
+    state,
+    runnerInstalledCardIds(state),
+    sources,
+  );
   return (
     reachableCredits(state.runner.credits, available) - state.runner.credits
   );

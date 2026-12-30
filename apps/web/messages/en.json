@@ -5501,6 +5501,7 @@
       "breakerCounterResult": "{source}: {target} receives {amount} −1 strength counters ({total} total).",
       "breakerCounterNoTarget": "{source}: No installed icebreaker to target; no strength counters placed.",
       "counter_cam": "Cam counters",
+      "resourceSacrificeRemoteRunPaid": "The Runner trashed {resource} to pay for the extra action from {source}.",
       "resourceSacrificeRemoteRunBanked": "{source}: Trashed {resource} to gain a subsidiary-fort run action this turn.",
       "groupedResourceSacrificeRemoteRunSpent": "{source} – Used the prepared run action. Accessed cards cannot be trashed, but agendas can still be stolen.",
       "groupedResourceSacrificeRemoteRunDirect": "{source} – Trashed {resource} and used the extra run action. Accessed cards cannot be trashed, but agendas can still be stolen.",

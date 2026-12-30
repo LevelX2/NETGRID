@@ -5501,6 +5501,7 @@
       "breakerCounterResult": "{source}: {target} erhält {amount} −1-Stärkemarker ({total} insgesamt).",
       "breakerCounterNoTarget": "{source}: Kein installierter Icebreaker als Ziel; keine Stärkemarker gelegt.",
       "counter_cam": "Kameramarker",
+      "resourceSacrificeRemoteRunPaid": "Der Runner hat {resource} für die Zusatzaktion von {source} getrasht.",
       "resourceSacrificeRemoteRunBanked": "{source}: {resource} getrasht. Die Zusatzaktion gilt in diesem Zug für ein Neben-Datenfort.",
       "groupedResourceSacrificeRemoteRunSpent": "{source} – Vorbereitete Run-Aktion genutzt. Zugegriffene Karten dürfen nicht getrasht, Agenden aber gestohlen werden.",
       "groupedResourceSacrificeRemoteRunDirect": "{source} – {resource} getrasht und die zusätzliche Run-Aktion genutzt. Zugegriffene Karten dürfen nicht getrasht, Agenden aber gestohlen werden.",

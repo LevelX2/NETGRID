@@ -110,6 +110,8 @@ export type PublicNextApproachRezDiscountChange = {
 export type IcePassageReceipt = {
   runId: RunId;
   passageNumber: number;
+  /** Physical innermost slot at passage, before mandatory encounter cleanup. */
+  innermostServerId?: Exclude<ServerId, "new_remote">;
   iceId: CardInstanceId;
   stateVersion: number;
   kind: "encounter" | "unrezzed" | "bypassed";

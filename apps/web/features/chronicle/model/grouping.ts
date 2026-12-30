@@ -131,6 +131,7 @@ export function chronicleRunGroupFromEvent(event: PublicGameEvent) {
   if (
     !startsRun ||
     event.publicPayload.prepaidRunPaymentPending === true ||
+    event.publicPayload.resourceSacrificeRemoteRun?.stage === "paid" ||
     event.publicPayload.runnerCostPenaltySupportWindowOpened === true
   )
     return null;

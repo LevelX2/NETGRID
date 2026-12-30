@@ -1,3 +1,4 @@
+import { runnerInstalledCardIds } from "../mechanics/runner-installed-cards";
 import { projectedIceSubtypeSet } from "./encounter-rolled-ice-subtype";
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 /**
@@ -216,13 +217,7 @@ export function rezzedCorpInstalledCardIds(state: GameState): CardInstanceId[] {
   return ids;
 }
 
-export function runnerInstalledCardIds(state: GameState): CardInstanceId[] {
-  return [
-    ...state.runner.rig.programs,
-    ...state.runner.rig.hardware,
-    ...state.runner.rig.resources,
-  ];
-}
+export { runnerInstalledCardIds } from "../mechanics/runner-installed-cards";
 
 export function scoredCorpAgendaIds(state: GameState): CardInstanceId[] {
   return state.corp.scoreArea.slice();

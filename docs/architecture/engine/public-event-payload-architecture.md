@@ -622,6 +622,21 @@ Die Chronik bindet daran die aufgedeckte und getrashte Quelle. Nur diese
 im Eröffnungsereignis unbekannt. Die spätere Bezahlung der ursprünglichen
 Aktion ist eine eigene Buchung.
 
+Ob eine Variante angeboten wird, hängt vom erreichbaren Restbetrag ab.
+Swiss Bank Account darf auch die kleinere Auszahlung anbieten, wenn sie
+zusammen mit den übrigen Quellen reicht. Nach dem Trash stehen weitere
+Varianten derselben Karte nicht mehr zur Verfügung. Die Chronik zeigt
+nur die gewählte Variante.
+
+## Zahlung vor dem direkten Run
+
+Bei noch offenen Abgangsfolgen meldet `resourceSacrificeRemoteRun` mit
+`stage: "paid"` die Zahlung für Jayne ohne einen gestarteten Run.
+Erst das Ereignis des tatsächlichen Starts belegt das Fort und meldet
+`spent`. Bei sofortigem Start bleibt es bei `direct`. Bei Flatline fehlt
+ein Startereignis. Die Chronik darf die Zahlung weder als Run gruppieren
+noch die Ressource beim späteren Beginn ein zweites Mal abbuchen.
+
 ## Normale Wartung
 
 Bei `repair_card` weist `normalMaintenancePayment` den tatsächlich gezahlten

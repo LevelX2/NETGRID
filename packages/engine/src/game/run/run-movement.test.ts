@@ -14,6 +14,7 @@ import {
   continueFromMovement,
   handleRunMovementAction,
   movePastCurrentIce,
+  movePastRemovedEncounterIce,
   type RunMovementHost,
 } from "./run-movement";
 
@@ -287,6 +288,19 @@ describe("run movement execution", () => {
     expect(state.run?.encounteredIceId).toBeUndefined();
     expect(state.timingPoint).toBe("run.jack_out_window");
     expect(state.activeSide).toBe("runner");
+  });
+
+  it("never revives the previous passage when the inner ICE leaves before being passed", () => {
+    const state = makeState();
+    const { host } = hostFor(state);
+    movePastCurrentIce(host, action(state, "continue_run"));
+    expect(state.run?.lastPassedIceId).toBe("ice_outer");
+    const server = host.servers.mustServer("rd");
+    server.ice.splice(0, 1);
+    movePastRemovedEncounterIce(host, action(state, "continue_run"));
+    expect(state.run?.position.kind).toBe("server");
+    expect(state.run?.lastPassedIceId).toBeUndefined();
+    expect(state.run?.lastIcePassage?.iceId).toBe("ice_outer");
   });
 
   it("continues from movement to the next approach without starting access", () => {

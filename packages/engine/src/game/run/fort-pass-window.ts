@@ -806,6 +806,13 @@ export function resolveHqIceSwapChoice(
     rezzed: false,
     zone: { side: "corp", zone: "serverIce", serverId },
   };
+  if (
+    run.position.kind === "ice" &&
+    run.position.serverId === serverId &&
+    run.position.iceIndex === iceIndex &&
+    run.approachedIceId === targetIceId
+  )
+    run.approachedIceId = hqIceId;
   run.hqIceSwapUsedSourceIdsThisRun = [
     ...(run.hqIceSwapUsedSourceIdsThisRun ?? []),
     sourceCardId,

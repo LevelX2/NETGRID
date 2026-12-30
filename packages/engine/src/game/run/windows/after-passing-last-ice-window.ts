@@ -20,7 +20,8 @@ export function afterPassingLastIceWindowContext(
   const server = state.corp.servers.find(
     (candidate) => candidate.id === run.position.serverId,
   );
-  if (!server || !server.ice.includes(passedIceId)) return undefined;
+  if (!server || !runIsAtServerAfterPassingLastIce(run, server))
+    return undefined;
   return {
     run,
     server,
@@ -49,6 +50,9 @@ export function runIsAtServerAfterPassingLastIce(
     run.position.serverId === server.id &&
     run.attackedServerId === server.id &&
     typeof passedIceId === "string" &&
-    server.ice.includes(passedIceId)
+    (server.ice.includes(passedIceId) ||
+      (run.lastIcePassage?.runId === run.runId &&
+        run.lastIcePassage.iceId === passedIceId &&
+        run.lastIcePassage.innermostServerId === server.id))
   );
 }
