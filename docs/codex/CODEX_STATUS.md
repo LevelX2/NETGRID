@@ -126,11 +126,14 @@ were fixed in `dbb062e70c` and integrated in `d2ef581854`. Both sites of the
 were fixed in `54ce0fa792` and integrated in `eeeca861e7`. Both
 [RGE-16 HIGH findings](../architecture/engine/proper-engine.md#auswertung-rge-16)
 were fixed in `17b7f0a788` and integrated in `6f65f6102b`. All 36 confirmed
-HIGH groups are on local `main`. The [RGE-17 MEDIUM finding](../architecture/engine/proper-engine.md#auswertung-rge-17)
-covers two ICE defense forecasts. The worktree fix in `e6cdcb287d` passed
-61 focused cases. Local evaluation covers 1,128 of 1,637 original paths.
-Next are the 89 Runner and encounter projection paths in RGE-18, followed
-by RGE-19 through RGE-22 and the RGE-23 synthesis.
+HIGH groups are on local `main`. Both [RGE-17 forecasts](../architecture/engine/proper-engine.md#auswertung-rge-17)
+were corrected in `e6cdcb287d` and integrated in `47f00288af` after 61 focused cases.
+The [RGE-18 review](../architecture/engine/proper-engine.md#auswertung-rge-18)
+matched 89 original paths and found no new HIGH or MEDIUM issue. All 24 focused
+cases passed. The review identified two opportunities to share projection logic
+and one repeated copy to measure. Local evaluation covers 1,217 of 1,637 paths.
+Next are the 77 runtime and interface paths in RGE-19, followed by RGE-20
+through RGE-22 and the RGE-23 synthesis.
 
 ### Better Tests
 
