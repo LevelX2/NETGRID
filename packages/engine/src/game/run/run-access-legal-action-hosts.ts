@@ -235,6 +235,8 @@ export function createRunAccessLegalActionHostComposition(
     },
     payment: {
       spendCredits: payment.spendCredits,
+      spendCorpRunTemporaryCreditsForCurrentRunCost:
+        payment.spendCorpRunTemporaryCreditsForCurrentRunCost,
       hostedPaymentCredits: payment.hostedPaymentCredits,
       restrictedHostedCreditSourceIds: payment.restrictedHostedCreditSourceIds,
       isRestrictedHostedCreditSource: payment.isRestrictedHostedCreditSource,

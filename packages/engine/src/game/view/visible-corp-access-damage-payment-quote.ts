@@ -8,6 +8,8 @@ import type {
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { projectLegalActionTransitionForQuote } from "../action-quote-projection";
+import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
+import { selectedAccessDamagePackage } from "../access/access-damage-package-options";
 import { quoteDamagePacketSequence } from "../damage/damage-packet-quote";
 import { runnerInstalledCardIds } from "../../mechanics/runner-installed-cards";
 import { isConcealedRunnerResource } from "./card-view";
@@ -62,19 +64,15 @@ export function visibleCorpAccessDamagePaymentQuote(
     throw Error("corp_access_damage_payment_quote_source_invalid");
   const variable = effect.cost.repeat === "per_damage_increment";
   if (variable !== (paymentOptionId !== "pay")) return undefined;
-  const option = choice.options.find((entry) => entry.id === paymentOptionId);
-  const packages = variable ? Number(option?.value) : 1;
   if (
-    !Number.isSafeInteger(packages) ||
-    packages <= 0 ||
-    (variable &&
-      (option?.metadata?.creditCost !== packages * effect.cost.amount ||
-        option.id !== `pay_${packages}`)) ||
-    (!variable &&
-      (requirement.optionIds.length !== 2 ||
-        !requirement.optionIds.includes("pay")))
+    !variable &&
+    (requirement.optionIds.length !== 2 ||
+      !requirement.optionIds.includes("pay"))
   )
     throw Error("corp_access_damage_payment_option_invalid");
+  const paidCredits = variable
+    ? selectedAccessDamagePackage(effect, choice, paymentOptionId).creditCost
+    : effect.cost.amount;
   if (effect.effects.length !== 1 || effect.effects[0]?.kind !== "damage")
     return undefined;
   const binding = {
@@ -86,10 +84,10 @@ export function visibleCorpAccessDamagePaymentQuote(
     choiceSource: choice.source,
     sourceCardInstanceId,
     sourceDefinitionId,
-    paidCredits: effect.cost.amount * packages,
+    paidCredits,
     ...(variable ? { paymentOptionId } : {}),
   };
-  if (state.corp.credits < binding.paidCredits)
+  if (corpGeneralCreditAvailability(state) < binding.paidCredits)
     return {
       ...binding,
       complete: false,
@@ -162,8 +160,8 @@ export function visibleCorpAccessDamagePaymentQuote(
     outcomes.set(JSON.stringify(outcome), outcome);
   }
   const temporaryCreditsSpent =
-    (declined.trace?.corpTemporaryTraceCredits?.remaining ?? 0) -
-    (paid.trace?.corpTemporaryTraceCredits?.remaining ?? 0);
+    (declined.run?.corpRunTemporaryCredits?.remaining ?? 0) -
+    (paid.run?.corpRunTemporaryCredits?.remaining ?? 0);
   return {
     ...binding,
     complete: true,

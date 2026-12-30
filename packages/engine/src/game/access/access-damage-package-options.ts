@@ -1,10 +1,7 @@
+import type { GameState } from "@netgrid/shared";
 import type { CardAccessEffectImplementation } from "../../ability-engine/definition-types";
 
-/** Every affordable positive amount is explicit; declining is the zero package. */
-export function accessDamagePackageOptions(
-  effect: CardAccessEffectImplementation,
-  available: number,
-) {
+function accessDamageTerms(effect: CardAccessEffectImplementation) {
   const cost = effect.cost;
   const [damage] = effect.effects;
   if (
@@ -19,20 +16,38 @@ export function accessDamagePackageOptions(
     damage.amount <= 0
   )
     throw Error("access_damage_package_definition_invalid");
-  const unitDamage = damage.amount;
+  return { price: cost.amount, damage: damage.amount };
+}
+
+function damagePackage(
+  terms: ReturnType<typeof accessDamageTerms>,
+  count: number,
+) {
+  return {
+    id: `pay_${count}`,
+    value: count,
+    creditCost: count * terms.price,
+    amount: count * terms.damage,
+  };
+}
+
+/** Every affordable positive amount is explicit; declining is the zero package. */
+export function accessDamagePackageOptions(
+  effect: CardAccessEffectImplementation,
+  available: number,
+) {
+  const terms = accessDamageTerms(effect);
   return Array.from(
-    { length: Math.floor(available / cost.amount) },
+    { length: Math.floor(available / terms.price) },
     (_, index) => {
-      const count = index + 1;
-      const amount = count * unitDamage;
-      const credits = count * cost.amount;
+      const { id, value, creditCost, amount } = damagePackage(terms, index + 1);
       return {
-        id: `pay_${count}`,
-        value: count,
-        label: `${credits} Credits für ${amount} Schaden zahlen`,
+        id,
+        value,
+        label: `${creditCost} Credits für ${amount} Schaden zahlen`,
         publicLabel: "Access-Ambush nutzen",
         metadata: {
-          creditCost: credits,
+          creditCost,
           amount,
           optionKind: "pay_credits",
           accessPaymentNoOpCertified: false,
@@ -40,4 +55,26 @@ export function accessDamagePackageOptions(
       };
     },
   );
+}
+
+/** Rebuild only the selected packet from the definition, never trust quoted totals. */
+export function selectedAccessDamagePackage(
+  effect: CardAccessEffectImplementation,
+  choice: NonNullable<GameState["pendingChoice"]>,
+  id: string,
+) {
+  const option = choice.options.find(
+    (o) => o.id === id && o.selectable !== false,
+  );
+  const count = option?.value;
+  if (typeof count !== "number" || !Number.isSafeInteger(count) || count <= 0)
+    throw Error("access_damage_package_quote_stale");
+  const packet = damagePackage(accessDamageTerms(effect), count);
+  if (
+    packet.id !== id ||
+    packet.creditCost !== option?.metadata?.creditCost ||
+    packet.amount !== option?.metadata?.amount
+  )
+    throw Error("access_damage_package_quote_stale");
+  return packet;
 }

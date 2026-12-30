@@ -7,7 +7,8 @@ import {
   replayEvents,
   validateGameState,
 } from "../index";
-import { applyChoice } from "../test-fixtures/mechanic-smoke-fixtures";
+import { setCorpRunBudgetForTest } from "../test-fixtures/index-test-helpers";
+import { apply, applyChoice } from "../test-fixtures/mechanic-smoke-fixtures";
 import {
   brainDeath,
   lingeringAccess,
@@ -69,6 +70,86 @@ it.each([0, 3, 4, 7, 8, 12])(
     expect(stale.ok).toBe(false);
   },
 );
+
+it("charges run credits first for paid damage and preserves them on decline", () => {
+  const { before } = lingeringAccess({ credits: 6, hand: 3 });
+  setCorpRunBudgetForTest(before, "run", 2);
+  before.corp.credits += 4;
+  const access = apply(before, "runner", (a) => a.type === "access_card");
+  const action = getLegalActions(access, "corp").find(
+    (a) => a.type === "resolve_choice",
+  );
+  expect(action?.corpAccessDamagePaymentOptionQuotes?.[0]).toMatchObject({
+    complete: true,
+    paidCredits: 4,
+    durableCorpCreditsSpent: 2,
+  });
+  const paid = applyChoice(access, "corp", "pay_1");
+  const declined = applyChoice(access, "corp", "decline");
+  expect(paid.corp.credits).toBe(2);
+  expect(paid.run?.corpRunTemporaryCredits?.remaining).toBe(0);
+  expect(paid.runner.coreDamage).toBe(1);
+  expect(declined.corp.credits).toBe(6);
+  expect(declined.run?.corpRunTemporaryCredits?.remaining).toBe(2);
+  expect(declined.runner.coreDamage).toBe(0);
+  const end = apply(paid, "runner", (a) => a.type === "decline_trash");
+  expect(end.run).toBeUndefined();
+  expect(end.corp.credits).toBe(2);
+  expect(
+    replayEvents(before, end.eventLog.slice(before.eventLog.length))
+      .actualFinalStateHash,
+  ).toBe(hashState(end));
+});
+
+it.each([1, 5])(
+  "offers damage with %i free credits plus an install/rez reserve",
+  (free) => {
+    const { before } = lingeringAccess({ credits: 8, hand: 3 });
+    setCorpRunBudgetForTest(before, "install_rez", 3);
+    before.corp.credits += free;
+    const access = apply(before, "runner", (a) => a.type === "access_card");
+    const choice = getPlayerView(access, "corp").pendingChoice;
+    if (free < 4) {
+      expect(choice).toBeUndefined();
+      return;
+    }
+    expect(choice?.options.map((o) => o.id)).toEqual(["pay_1", "decline"]);
+    expect(
+      getPlayerView(access, "runner").pendingChoice?.options ?? [],
+    ).toEqual([]);
+    const paid = applyChoice(access, "corp", "pay_1");
+    expect(paid.corp.credits).toBe(4);
+    expect(paid.corpTemporaryInstallRezCredits?.remaining).toBe(3);
+  },
+);
+
+it("refuses a stale damage package when credits become reserved", () => {
+  const { access } = lingeringAccess({ credits: 8, hand: 3 });
+  setCorpRunBudgetForTest(access, "install_rez", 3);
+  access.corp.credits += 5;
+  const before = hashState(access);
+  const action = getLegalActions(access, "corp").find(
+    (a) => a.type === "resolve_choice",
+  )!;
+  expect(action.corpAccessDamagePaymentOptionQuotes?.[1]).toMatchObject({
+    paymentOptionId: "pay_2",
+    complete: false,
+    reason: "payment_transition_boundary",
+  });
+  const result = applyAction(access, {
+    matchId: access.matchId,
+    side: "corp",
+    actionId: action.actionId,
+    clientKnownStateVersion: access.stateVersion,
+    idempotencyKey: "reserved-credits",
+    selectedChoices: {
+      choiceId: access.pendingChoice!.choiceId,
+      selectedOptionIds: ["pay_2"],
+    },
+  });
+  expect(result.ok).toBe(false);
+  expect(hashState(access)).toBe(before);
+});
 
 it("does not trigger from Archives and remains active before rez when installed", () => {
   const archiveFixture = lingeringAccess({ credits: 12, zone: "archives" });

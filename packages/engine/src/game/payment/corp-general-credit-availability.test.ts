@@ -1,7 +1,13 @@
 import type { GameState } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { corpGeneralCreditAvailability } from "./corp-general-credit-availability";
-import { createGameAfterSetup, getLegalActions } from "../../index";
+import {
+  createGameAfterSetup,
+  getLegalActions,
+  hashState,
+  replayEvents,
+} from "../../index";
+import { addRezzedCorpIceForTest } from "../../test-fixtures/index-test-helpers";
 import {
   apply,
   putCorpRootInRemote,
@@ -25,6 +31,31 @@ function state(total: number, reserved?: number): GameState {
   } as GameState;
 }
 
+function governmentContractFixture() {
+  const governmentContract = 117;
+  const initial = apply(
+    createGameAfterSetup({
+      seed: "native-corp-general-credit-reserve",
+      corpDeck: {
+        ...ORIGINALSET_DEFAULT_DECKS.corp,
+        cards: [
+          ...ORIGINALSET_DEFAULT_DECKS.corp.cards,
+          { id: governmentContract, quantity: 1 },
+        ],
+      },
+    }),
+    "corp",
+    (action) => action.type === "mandatory_draw",
+  );
+  const contract = putCorpRootInRemote(initial, governmentContract);
+  const card = initial.cardInstances[contract]!;
+  card.rezzed = true;
+  card.faceup = true;
+  card.advancementCounters = 1;
+  initial.corp.credits = 0;
+  return { initial, contract };
+}
+
 describe("Corp general credit availability", () => {
   it("subtracts the included reserve exactly without mutating either pool", () => {
     const current = state(4, 3);
@@ -36,28 +67,7 @@ describe("Corp general credit availability", () => {
   });
 
   it("keeps native Government Contract funding out of advancement", () => {
-    const governmentContract = 117;
-    const initial = apply(
-      createGameAfterSetup({
-        seed: "native-corp-general-credit-reserve",
-        corpDeck: {
-          ...ORIGINALSET_DEFAULT_DECKS.corp,
-          cards: [
-            ...ORIGINALSET_DEFAULT_DECKS.corp.cards,
-            { id: governmentContract, quantity: 1 },
-          ],
-        },
-      }),
-      "corp",
-      (action) => action.type === "mandatory_draw",
-    );
-    const contract = putCorpRootInRemote(initial, governmentContract);
-    const card = initial.cardInstances[contract]!;
-    card.rezzed = true;
-    card.faceup = true;
-    card.advancementCounters = 1;
-    initial.corp.credits = 0;
-
+    const { initial, contract } = governmentContractFixture();
     const funded = apply(
       initial,
       "corp",
@@ -89,6 +99,38 @@ describe("Corp general credit availability", () => {
     expect(advanced.cardInstances[contract]?.advancementCounters).toBe(
       generalCredit.cardInstances[contract]!.advancementCounters + 1,
     );
+  });
+
+  it("keeps Government Contract credits out of Iris repairs", () => {
+    const { initial, contract } = governmentContractFixture();
+    const iris = addRezzedCorpIceForTest(initial, 659, "rd", "iris");
+    initial.cardInstances[iris]!.maintenance = true;
+    const funded = apply(
+      initial,
+      "corp",
+      (a) => a.type === "activated_card_ability" && a.source === contract,
+    );
+    const repair = (current: GameState) =>
+      getLegalActions(current, "corp").find(
+        (a) => a.type === "repair_card" && a.source === iris,
+      );
+    expect(repair(funded)).toBeUndefined();
+    const one = apply(funded, "corp", (a) => a.type === "gain_credit");
+    expect(repair(one)).toBeUndefined();
+    const two = apply(one, "corp", (a) => a.type === "gain_credit");
+    const repaired = apply(
+      two,
+      "corp",
+      (a) => a.type === "repair_card" && a.source === iris,
+    );
+    expect(repaired.corp.clicks).toBe(two.corp.clicks - 1);
+    expect(repaired.corp.credits).toBe(3);
+    expect(repaired.corpTemporaryInstallRezCredits?.remaining).toBe(3);
+    expect(repaired.cardInstances[iris]?.maintenance).toBeFalsy();
+    expect(
+      replayEvents(initial, repaired.eventLog.slice(initial.eventLog.length))
+        .actualFinalStateHash,
+    ).toBe(hashState(repaired));
   });
 
   it.each([
