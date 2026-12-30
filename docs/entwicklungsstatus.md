@@ -41,9 +41,12 @@ The scored agenda credit fix is integrated. The Runner turn-start checks
 found no rules error. [U19](architecture/engine/proper-engine.md#lokale-abnahme-der-ziehzahlung)
 is integrated. A resumed draw payment uses one copy each of the state
 and action. [U20](architecture/engine/proper-engine.md#lokale-abnahme-der-selbstschadensvorschau)
-passed local review in the worktree. Self-damage previews reuse the steps
-before a prevention choice and isolate each response and random outcome.
-The [next ten reviews](architecture/engine/proper-engine.md#prüfserie-p05-bis-p14)
+is integrated. Self-damage previews reuse the steps before a prevention
+choice and isolate each response and random outcome.
+[P05](architecture/engine/proper-engine.md#p05-und-die-umsetzungen-u21-bis-u25)
+passed local review. Five P2 implementation tasks cover the 15 confirmed
+groups. Seven groups need further checks and four stay separate.
+The [ten review tasks](architecture/engine/proper-engine.md#prüfserie-p05-bis-p14)
 include seven P2 and three P3 tasks. They cover shared rules, repeated work
 per decision, test helpers, outstanding findings and changes since the
 original review. Reconcile the 18 paths that differ between the GitHub
