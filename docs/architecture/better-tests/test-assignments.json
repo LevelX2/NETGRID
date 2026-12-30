@@ -13657,7 +13657,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "1d6fa519d68697179b04933d7bea7087f5fcb7d2",
+    "observedMain": "6eedf29571cb5cd7121667bb1acf141543f1fcac",
     "activeNewPackets": 13,
     "ready": 10,
     "blocked": 2,
@@ -13667,8 +13667,8 @@
     "protectedMeisterDPackets": 0,
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
-    "originalOpenTQPackets": 17,
-    "activeTestQualityPackets": 30,
+    "originalOpenTQPackets": 16,
+    "activeTestQualityPackets": 29,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13686,8 +13686,8 @@
     "remainingFilesWithUnacceptedScope": 4,
     "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
     "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
-    "acceptedOriginalTQPackets": 314,
-    "acceptedTestQualityPackets": 470,
+    "acceptedOriginalTQPackets": 315,
+    "acceptedTestQualityPackets": 471,
     "partialReturns": 1
   },
   "meisterDRelease": {
@@ -14002,8 +14002,8 @@
   ],
   "oldTQReview": {
     "date": "2026-12-30",
-    "acceptedPackets": 314,
-    "remainingPackets": 17,
+    "acceptedPackets": 315,
+    "remainingPackets": 16,
     "acceptedInThisReconciliation": [
       {
         "code": "TQ-27-F34",
@@ -14041,12 +14041,6 @@
         "code": "TQ-30-F06",
         "url": "https://chatgpt.com/space/page_3dc31aaa99988191884323ec215a2af2",
         "title": "TQ-30-F06 · Browser · Mehrspieler und getrennte Sichten",
-        "category": "browser_bearbeitung_offen"
-      },
-      {
-        "code": "TQ-30-F11",
-        "url": "https://chatgpt.com/space/page_ab90c086d4d48191b66b66a7c785535f",
-        "title": "TQ-30-F11 · Browser · Updateauswahl in der Verwaltung",
         "category": "browser_bearbeitung_offen"
       },
       {
@@ -14160,10 +14154,11 @@
         "TQ-30-F07",
         "TQ-30-F08",
         "TQ-30-F05",
-        "TQ-30-F09"
+        "TQ-30-F09",
+        "TQ-30-F11"
       ],
-      "remainingPackets": 13,
-      "rounds": ["W1", "W2", "W3", "W4", "B1", "B3", "B4", "B2", "B5"],
+      "remainingPackets": 12,
+      "rounds": ["W1", "W2", "W3", "W4", "B1", "B3", "B4", "B2", "B5", "B6"],
       "evidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-29/Abnahmen.json"
     },
     "localAcceptances": [
@@ -14790,6 +14785,31 @@
         "command": "corepack pnpm exec playwright test tests/e2e/account-email.spec.ts tests/e2e/invitation-mail.spec.ts --project=firefox --workers=1",
         "commit": "1d6fa519d68697179b04933d7bea7087f5fcb7d2",
         "round": "B5",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F11",
+        "url": "https://chatgpt.com/space/page_ab90c086d4d48191b66b66a7c785535f",
+        "title": "Browser · Updateauswahl in der Verwaltung",
+        "passed": 5,
+        "unit": "Firefox-Varianten",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/e2e/server-update-admin.spec.ts",
+            "finalSha256": "9874fe33eeb8b57d9096f52d19e77fec5cd2c2fc5bc046d1b5ba1eadac58c3de",
+            "gitBlob": "9da9d1522117bcc9ccd293a6ca5e9cf31b7d9126"
+          }
+        ],
+        "summary": "Die Prüfung auf ausbleibendes Polling in einer verlassenen Ansicht verwendet die kontrollierte Browseruhr statt 3,3 Sekunden realer Wartezeit je Sprache. Exakte Paket-/Buildbindung, inkompatible Auswahl, Berechtigungsentzug, Zeitplanung und Layout bleiben erhalten. Drei geänderte Sprachvarianten sowie zwei unveränderte Layoutvarianten grün. Ein tatsächlich versandtes fremdes Paket trotz richtiger Auswahl wird rot erkannt; Gegenprobe bytegleich zurückgenommen.",
+        "evidence": [
+          "B6-basis.json",
+          "B6-final.json",
+          "B6-falsche-Paketbindung.json"
+        ],
+        "command": "corepack pnpm exec playwright test tests/e2e/server-update-admin.spec.ts --project=firefox --workers=1; nach Änderung nur die drei Bindungsvarianten",
+        "commit": "78234019ba710d91a2ff6bc67a8c83ee589d0fe1",
+        "round": "B6",
         "date": "2026-12-30"
       }
     ]
