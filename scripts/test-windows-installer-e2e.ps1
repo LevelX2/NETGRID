@@ -290,6 +290,22 @@ try {
     $result.cleanupErrors = $cleanupErrors
     if (-not $result.error) { $result.error = "e2e_cleanup_failed" }
   }
+  # Retain this run's native MSI diagnostics before the disposable guest ends,
+  # including failed matrices. A guest-only path is not a host evidence record.
+  if (Test-Path -LiteralPath $logRoot -PathType Container) {
+    try {
+      $retainedLogs = Join-Path (Split-Path -Parent $resultFile) ('msi-logs-' + $testId)
+      Copy-Item -LiteralPath $logRoot -Destination $retainedLogs -Recurse -ErrorAction Stop
+      $result.logRoot = $retainedLogs
+      $result.logFiles = @(Get-ChildItem -LiteralPath $retainedLogs -File -Filter '*.log' | ForEach-Object {
+        [ordered]@{ name = $_.Name; byteSize = $_.Length; sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
+      })
+    } catch {
+      $result.ok = $false
+      $result.evidenceError = $_.Exception.Message
+      if (-not $result.error) { $result.error = 'e2e_msi_evidence_copy_failed' }
+    }
+  }
   $result | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $resultFile -Encoding utf8
 }
 if (-not $result.ok) { exit 2 }
