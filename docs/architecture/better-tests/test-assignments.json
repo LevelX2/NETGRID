@@ -13645,7 +13645,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "5213421a912975c081225c85f5e14bd88ca2fb09",
+    "observedMain": "5dcc6ffcd7bf385463930e22e87d82e301fc1eb5",
     "activeNewPackets": 13,
     "ready": 10,
     "blocked": 2,
@@ -13655,8 +13655,8 @@
     "protectedMeisterDPackets": 0,
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
-    "originalOpenTQPackets": 23,
-    "activeTestQualityPackets": 36,
+    "originalOpenTQPackets": 21,
+    "activeTestQualityPackets": 34,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13674,8 +13674,8 @@
     "remainingFilesWithUnacceptedScope": 4,
     "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
     "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
-    "acceptedOriginalTQPackets": 308,
-    "acceptedTestQualityPackets": 464,
+    "acceptedOriginalTQPackets": 310,
+    "acceptedTestQualityPackets": 466,
     "partialReturns": 1
   },
   "meisterDRelease": {
@@ -13990,8 +13990,8 @@
   ],
   "oldTQReview": {
     "date": "2026-12-30",
-    "acceptedPackets": 308,
-    "remainingPackets": 23,
+    "acceptedPackets": 310,
+    "remainingPackets": 21,
     "acceptedInThisReconciliation": [
       {
         "code": "TQ-27-F34",
@@ -14025,18 +14025,6 @@
       }
     ],
     "remaining": [
-      {
-        "code": "TQ-30-F02",
-        "url": "https://chatgpt.com/space/page_563006e20f5881919821d19937252c16",
-        "title": "TQ-30-F02 · Browser · Mobile Deckwahl: gültigen Runner-Slot wiederherstellen",
-        "category": "browser_bearbeitung_offen"
-      },
-      {
-        "code": "TQ-30-F04",
-        "url": "https://chatgpt.com/space/page_9628499f089c8191a2f9ba9958de370d",
-        "title": "TQ-30-F04 · Browser · Deckgruppen und Spielstart",
-        "category": "browser_bearbeitung_offen"
-      },
       {
         "code": "TQ-30-F05",
         "url": "https://chatgpt.com/space/page_8b84acf976d88191827543b42e1b4c7d",
@@ -14178,10 +14166,12 @@
         "TQ-27-F53",
         "TQ-27-F54",
         "TQ-27-F50",
-        "TQ-27-F51"
+        "TQ-27-F51",
+        "TQ-30-F02",
+        "TQ-30-F04"
       ],
-      "remainingPackets": 19,
-      "rounds": ["W1", "W2", "W3", "W4"],
+      "remainingPackets": 17,
+      "rounds": ["W1", "W2", "W3", "W4", "B1"],
       "evidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-29/Abnahmen.json"
     },
     "localAcceptances": [
@@ -14629,6 +14619,60 @@
         "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.SetupHost.Tests/Netgrid.SetupHost.Tests.csproj -c Release",
         "commit": "5213421a91",
         "round": "W4",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F02",
+        "url": "https://chatgpt.com/space/page_563006e20f5881919821d19937252c16",
+        "title": "Browser · Mobile Deckwahl",
+        "passed": 1,
+        "unit": "Firefox-Fall",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/e2e/match-start-deck-groups.spec.ts",
+            "scope": "Nur „Runner-Deck direkt am Feld öffnen und per Touch ersetzen“; 390 × 750, Touch, beide Aufklapprichtungen.",
+            "finalSha256": "9c7be1d35a8b83cb340a315ad0ca770f996d603d55e10c41e5fc5fc0db554754",
+            "gitBlob": "e417126ff5a261dc7dfbb8bcf46b1587f8886166"
+          }
+        ],
+        "summary": "Popup-Richtung, Nähe zum eigenen Feld und vollständige Sichtbarkeit ersetzen den zufälligen Abstand von exakt fünf Pixeln. Startsperre bei leerem Deck, gültige Auswahl und unabhängiger Corp-Slot bleiben geprüft. Gegenprobe: drei Pixel mehr Abstand grün; vorzeitige Startfreigabe rot, vollständig zurückgenommen.",
+        "evidence": [
+          "B1-basis.json",
+          "B1-final.json",
+          "B1-harmloser-Abstand-und-Erweiterung.json",
+          "B1-falsche-Startfreigabe-und-Auswahl.json"
+        ],
+        "command": "corepack pnpm test:e2e tests/e2e/match-start-deck-groups.spec.ts --project=firefox --workers=1 --grep \"Runner-Deck direkt am Feld öffnen und per Touch ersetzen\"",
+        "commit": "eebd47fd437301f838770b129113b4557c554cf4",
+        "round": "B1",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F04",
+        "url": "https://chatgpt.com/space/page_9628499f089c8191a2f9ba9958de370d",
+        "title": "Browser · Deckgruppen und Spielstart",
+        "passed": 8,
+        "unit": "Firefox-Varianten",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/e2e/match-start-deck-groups.spec.ts",
+            "scope": "Alle ursprünglichen Fälle außer dem gesondert an F02 gebundenen Touchfall; Deckgruppen in DE/EN/FR sowie fünf weitere Spielstartfälle.",
+            "finalSha256": "9c7be1d35a8b83cb340a315ad0ca770f996d603d55e10c41e5fc5fc0db554754",
+            "gitBlob": "e417126ff5a261dc7dfbb8bcf46b1587f8886166"
+          }
+        ],
+        "summary": "Zugesagte Serienwerte werden einzeln statt über eine feste Gesamtzahl geprüft. Nach Wiederöffnen muss die konkrete persönliche Deckoption ausgewählt bleiben. Acht Varianten grün; unveränderte Fälle aus der Basis wiederverwendet. Zusätzliche Serienoption grün, falsche Deckmarkierung rot; alle temporären Änderungen zurückgenommen.",
+        "evidence": [
+          "B1-basis.json",
+          "B1-final.json",
+          "B1-harmloser-Abstand-und-Erweiterung.json",
+          "B1-falsche-Startfreigabe-und-Auswahl.json"
+        ],
+        "command": "corepack pnpm test:e2e tests/e2e/match-start-deck-groups.spec.ts --project=firefox --workers=1; nach Änderung nur die vier betroffenen Touch-/Sprachvarianten",
+        "commit": "eebd47fd437301f838770b129113b4557c554cf4",
+        "round": "B1",
         "date": "2026-12-30"
       }
     ]
