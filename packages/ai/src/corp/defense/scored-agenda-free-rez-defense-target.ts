@@ -454,6 +454,7 @@ export function currentScoredAgendaServerDefenseNeeds(
           : server.root.filter((card) => card.instanceId !== sourceAgendaId),
       runnerRig: input.playerView.opponent.rig!,
       runnerCredits: input.playerView.opponent.credits,
+      runnerDeckCount: input.playerView.opponent.deckCount,
       ...(input.playerView.opponent.memoryUsed !== undefined
         ? { runnerMemoryUsed: input.playerView.opponent.memoryUsed }
         : {}),
