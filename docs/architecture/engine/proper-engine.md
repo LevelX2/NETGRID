@@ -103,9 +103,9 @@ bleiben vom historischen Prüfumfang getrennt.
   und mit `2d432f69e9` auf lokalem `main` integriert.
 - [P01 bis P04](#weitere-prüfaufträge-für-dot) sind geprüft. Die Korrektur
   der Agenda-Einnahmen ist mit `4529db89a2` in lokalem `main` integriert.
-  [U19](https://chatgpt.com/space/page_dd6e3511204c8191814d051e0aaa34f8) ist im Worktree
-  [lokal abgenommen](#lokale-abnahme-der-ziehzahlung).
-  [U20](https://chatgpt.com/space/page_152ffc79f5fc819181c20b57eb197c4d) ist geliefert und wartet auf lokale Abnahme.
+  [U19](#lokale-abnahme-der-ziehzahlung) ist mit `ea4a29bd4a` auf lokalem
+  `main` integriert. [U20](#lokale-abnahme-der-selbstschadensvorschau)
+  ist im Worktree lokal abgenommen.
 - Die [Prüfserie P05 bis P14](#prüfserie-p05-bis-p14) ist mit sieben
   P2- und drei P3-Aufträgen eingereiht. Sie ergänzt die Erstprüfung um
   die Suche nach gemeinsamen Regelschritten, Messungen je Entscheidung
@@ -238,10 +238,51 @@ Aufwärmaufrufe und zehn Blöcke mit je 200 Aufrufen in wechselnder
 Reihenfolge. Die 50 bis 63 % weniger Zeit gelten für die direkte
 gebundene Vorschau in diesen vier Stellungen.
 
+### Lokale Abnahme der Selbstschadensvorschau
+
 [RGE-U20](https://chatgpt.com/space/page_152ffc79f5fc819181c20b57eb197c4d)
-zu P04 ist geliefert. Bei der noch offenen lokalen Abnahme die
-gemeinsamen Schritte vor der ersten Antwortwahl nachmessen. Zahlungen,
-Zufallszweige und Folgen verschiedener Antworten müssen getrennt bleiben.
+setzt P04 in `b1027470b9` um. Die
+[Vorschau](../../../packages/engine/src/game/view/runner-self-damage-economy-quote.ts)
+führt die gemeinsame Folge bis zur Schutzwahl einmal aus. Alle Antworten
+desselben Fensters verwenden dasselbe Angebot. Der
+[Projektor](../../../packages/engine/src/game/apply-action.ts)
+kopiert Zustand und Aktion für jede Antwort. Das nächste Fenster ermittelt
+sein eigenes Angebot. Für die
+[möglichen Zufallsverläufe](../../../packages/engine/src/game/view/known-access-damage-outcomes.ts)
+beginnt die Ausführung jeweils neu. Die spätere Auszahlung kann keinen
+vorherigen Schutz finanzieren. Eine nicht unterstützte Ersatzwahl bleibt
+ausdrücklich unvollständig.
+
+Am 30.12.2026 stimmten Größe und SHA-256 aller sieben Anlagen. Der Patch
+ergab auf `42e8619f39` den angegebenen Git-Baum. Die betroffenen Pfade
+waren auf `ea4a29bd4a` unverändert. Die lokalen Messungen mit und ohne
+Patch bestätigten sieben Vergleiche und sechs native Belege einschließlich
+beider Spielersichten, Ereignissen, Zufallsfolge und Replay. Mit Shield und
+Crash Cart hat die Stichprobe weiterhin sechs Antwortwege. Sie benötigt
+einen statt zehn Starts, neun statt 18 Antwortübergänge und vier statt
+18 Angebotsabfragen. Für die gesonderte Auswertung aller Zufallszweige
+blieben die sechs Starts und 14 Antwortübergänge unverändert.
+
+| Schutz | Median vorher in ms | Median nachher in ms |
+| --- | ---: | ---: |
+| Ohne Schutz | 1,400 | 1,295 |
+| Shield | 6,864 | 5,176 |
+| Crash Cart | 3,666 | 3,136 |
+| Beide | 19,330 | 12,492 |
+
+Lokale Einzelvorschauen unter Node 24.22.3 mit je 30 Aufwärmaufrufen
+und zehn Blöcken zu je 30 Aufrufen in wechselnder Reihenfolge.
+Ohne Schutz entfällt kein Schritt. Aus dem Zeitunterschied in diesem
+Fall lässt sich kein verlässlicher Vorteil ableiten. Die Messhilfen
+liefen nur im Testprozess.
+
+Der Produktionscode wurde lokal nur formatiert. Die
+[neuen Gegenproben](../../../packages/engine/src/game/view/runner-self-damage-economy-prefix.native.test.ts)
+verwenden die Metadaten der angebotenen Schutzoption und die gemeinsame
+Testhilfe `applyChoice`. So prüfen sie Quelle und Betrag unabhängig von
+der Zuordnung im Vorschaucode. Alle 15 gezielten Fälle bestanden.
+Die strikte Typprüfung der drei Einstiege und ihrer Abhängigkeiten blieb
+ohne Diagnose.
 
 ### Prüfserie P05 bis P14
 
@@ -273,7 +314,8 @@ Dot arbeitet auf dem erreichbaren
 Der lokale Vergleichsstand `2d432f69e9` enthält zusätzlich die
 Gutschriftenkorrektur P01 sowie U17 und U18. Bei der Abnahme zuerst
 die betroffenen Dateifassungen abgleichen. Bereits erledigte Befunde nur
-einmal zählen. Die beiden Umsetzungen U19 und U20 separat prüfen.
+einmal zählen. Die lokalen Abnahmen von U19 und U20 beim Abgleich
+späterer Vorschauänderungen berücksichtigen.
 
 **P05 und P06.** Das [bisherige Verfahren](#wo-sich-gemeinsame-funktionen-lohnen-können)
 findet lokal in 991 produktiven Dateien mit 5.067 benannten Deklarationen
@@ -292,6 +334,13 @@ sowie die Hardwareabfrage für [Trode Set](../../../packages/engine/src/game/run
 vergleichen. P06 sucht zusätzlich fachlich gleiche Schritte mit anderem
 Code. Vor einer Zusammenführung Aufrufer, äußere Bindungen und den
 abweichenden Fall prüfen. Die Trefferzahl ist kein Einsparziel.
+
+**P05 ist geliefert, die lokale Abnahme steht aus.** Dot empfiehlt auf
+der GitHub-Basis 15 Gruppen zur Zusammenführung. Dabei könnten 20
+Funktionskörper entfallen. Sieben Gruppen benötigen zuerst fachliche
+Gegenproben, vier sollen getrennt bleiben. Der Bericht ist eine statische
+Bewertung. Die Vorschläge und ihre Aufrufer vor einer Umsetzung gegen
+den aktuellen lokalen Stand prüfen.
 
 **P07 bis P10.** Aufrufe, tatsächliche Neuberechnungen und Kopien getrennt
 zählen. Für Zeitvergleiche dieselben Eingaben, Seeds und Messgrenzen nutzen.
@@ -759,11 +808,10 @@ Die 24 Vergleiche umfassen zwölf native Projektionen.
   X = 0 erzeugt hier keine vollständige Vorschau. Die Regressionen teilen
   sich den Aufbau der sichtbaren Hardware.
 
-Die [Selbstschaden-Vorschau](../../../packages/engine/src/game/view/runner-self-damage-economy-quote.ts#L68)
-spielt Antwortfolgen ab dem Anfang durch. Nach [P04](#weitere-prüfaufträge-für-dot)
-den bereits erreichten Zustand nur innerhalb desselben Antwortbaums
-weiterverwenden. Vor jeder abweichenden Antwort isoliert verzweigen.
-Zufallsziehungen, Bezahlung und Spielende pro Zweig erhalten.
+Die [Selbstschadensvorschau](#lokale-abnahme-der-selbstschadensvorschau)
+teilt seit U20 den Ausgangszustand der Antworten innerhalb eines
+Wahlfensters. Zufallsziehungen, Bezahlung und Spielende bleiben je Zweig
+getrennt.
 Verschiedene projizierte Zustände, etwa
 [Rez oder Verzicht](../../../packages/engine/src/game/view/corp-aardvark-interception-quote.ts#L96),
 bleiben getrennt. Aus der Anzahl der Abrufe allein folgt kein Zeitgewinn.

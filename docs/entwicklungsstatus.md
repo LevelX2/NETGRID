@@ -39,9 +39,10 @@ U17 and U18 are integrated. Each unchanged response window or
 funding step reuses its current offer. Each transition binds a fresh one.
 The scored agenda credit fix is integrated. The Runner turn-start checks
 found no rules error. [U19](architecture/engine/proper-engine.md#lokale-abnahme-der-ziehzahlung)
-passed local review in the worktree. A resumed draw payment now uses one
-copy each of the state and action. U20 for shared steps in self-damage
-previews has been delivered and awaits local review.
+is integrated. A resumed draw payment uses one copy each of the state
+and action. [U20](architecture/engine/proper-engine.md#lokale-abnahme-der-selbstschadensvorschau)
+passed local review in the worktree. Self-damage previews reuse the steps
+before a prevention choice and isolate each response and random outcome.
 The [next ten reviews](architecture/engine/proper-engine.md#prüfserie-p05-bis-p14)
 include seven P2 and three P3 tasks. They cover shared rules, repeated work
 per decision, test helpers, outstanding findings and changes since the
