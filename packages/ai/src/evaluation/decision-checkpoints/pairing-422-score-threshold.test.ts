@@ -1,3 +1,5 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { terminalLayerImpact } from "../../corp/defense/corp-terminal-agenda-defense";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
@@ -9,9 +11,7 @@ import {
 } from "../../plans/resident-plan-portfolio-memory";
 import { corpConditionalScoreCreditProfile } from "../../runtime/corp-canonical-credit-facts";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
-import {
-  restoreAiRuntimeCheckpoint,
-} from "./runtime-checkpoint";
+import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
 
 const checkpointJson = readCompactReplay(
   new URL(
@@ -25,7 +25,7 @@ function isolateScoreThreshold(input: AiDecisionInputWithDeckCapabilities) {
     missingVisibility: "standard_installation",
   }).input;
   Object.assign(input, current);
-  // The native position also has an independent P2 terminal R&D defense.
+  // Isolate the funding threshold from optional R&D reinforcement.
   // This control tests funding versus the free Score head itself.
   input.legalActions = input.legalActions.filter(
     (action) => action.type !== "install_card",
@@ -134,7 +134,7 @@ it("binds a two-credit gap only when both basic credits fit in the current turn"
   ).toBe("corp.score_agenda");
 });
 
-it("keeps actual terminal R&D defense ahead of the native nonwinning score payoff", () => {
+it("funds the score threshold when the existing R&D stop already prevents access", () => {
   const { input: captured, runtime } = structuredClone(checkpointJson);
   const { input } = corpVisibleBoardCompanion(captured, {
     missingVisibility: "standard_installation",
@@ -146,19 +146,39 @@ it("keeps actual terminal R&D defense ahead of the native nonwinning score payof
     runtime,
   );
   const decision = chooseAiAction(input);
-  const action = input.legalActions.find(a => a.actionId === decision.actionId)!;
-  const ballAndChainIds = input.playerView.own.gripOrHq
-    .filter(card => card.definitionId === 434).map(card => card.instanceId);
-  expect(ballAndChainIds).toContain(action.source);
-  expect(action).toMatchObject({
-    type: "install_card",
-    expiresAtStateVersion: input.playerView.stateVersion,
-    costs: [{ clicks: 1, credits: 1 }],
-    payload: { serverId: "rd", placement: "ice", cardId: action.source },
-  });
-  expect(
-    decision.decisionDebug?.planFirstDecision?.priority?.effectiveClass,
-  ).toBe("P2");
+  const { root, executor, action, plan } = expectCurrentPlanBinding(
+    input,
+    decision,
+    { root: "corp.score_agenda", executor: "corp.economy" },
+  );
+  expect(action.actionId).toBe(currentOffer(input, "gain_credit").actionId);
+  expect(executor.parentNeedId).toBe(`score-support:${root.dedupeKey}`);
+  expect(plan.priority?.effectiveClass).toBe("P3");
+  expect(plan.assessmentEvidenceCodes).toContain(
+    "corp_conditional_score_credit_funding:12:1",
+  );
+  const rd = input.playerView.servers.find((s) => s.id === "rd")!;
+  expect(rd.ice).toMatchObject([{ definitionId: 449, rezzed: true }]);
+  const cards = input.playerView.own.gripOrHq.filter(
+    (c) => c.definitionId === 434,
+  );
+  expect(cards).toHaveLength(2);
+  for (const card of cards) {
+    const install = input.legalActions.find(
+      (a) =>
+        a.type === "install_card" &&
+        a.source === card.instanceId &&
+        a.payload?.serverId === "rd",
+    )!;
+    expect(install).toMatchObject({
+      expiresAtStateVersion: input.playerView.stateVersion,
+      costs: [{ clicks: 1, credits: 1 }],
+      payload: { placement: "ice", cardId: card.instanceId },
+    });
+    expect(terminalLayerImpact(input, "rd", install.actionId)).toBe(
+      "already_stopped",
+    );
+  }
   expect(residentPlanPortfolioSnapshot(input)!.instances).toContainEqual(
     expect.objectContaining({
       moduleId: "corp.score_agenda",

@@ -559,11 +559,21 @@ describe("private strategic Corp observation", () => {
       });
       const interruption = full.atFour.domain!.binding.interruption;
       expect(interruption).toMatchObject({
-        candidate: full.atFour.applied!.candidate, fort: "hq", credits: 8,
+        candidate: full.atFour.applied!.candidate,
+        fort: "hq",
+        credits: 8,
       });
-      const cause = () => priorityCause(full.atFour.domain!, full.atFour.applied!, full.atFour.view.stateVersion);
-      expect(cause()).toMatchObject({ category: "deadline", reason: "second_central" });
-      interruption!.service="other";
+      const cause = () =>
+        priorityCause(
+          full.atFour.domain!,
+          full.atFour.applied!,
+          full.atFour.view.stateVersion,
+        );
+      expect(cause()).toMatchObject({
+        category: "deadline",
+        reason: "second_central",
+      });
+      interruption!.service = "other";
       expect(cause).toThrow("interruption_binding");
       expect(short.atFour.domain!.binding.interruption).toBeUndefined();
       expect(full.atFour.continuation?.evidenceCodes).toEqual(
@@ -698,7 +708,19 @@ describe("private strategic Corp observation", () => {
     it("retains the binding with existing coverage or enough time to install afterwards", () => {
       for (const scenario of ["covered", "time_left"] as const) {
         const safe = openingLine(cases.get(3)!, cases.get(7)!, scenario);
-        expect(safe.atFour.searched!.priority).toBe("P2");
+        // With coverage in place another layer cannot avert an access.
+        // With time left the P2 install remains available after funding.
+        expect(safe.atFour.searched!.priority).toBe(
+          scenario === "covered" ? "P4" : "P2",
+        );
+        expect(safe.atFour.applied!.priority).toBe("P4");
+        if (scenario === "covered")
+          expect(safe.atFour.applied).toEqual(safe.atFour.searched);
+        else
+          expect(safe.rows[2]).toMatchObject({
+            action: "install_card",
+            fort: "rd",
+          });
         expect(safe.atFour.action).toBe("play_operation");
         expect(safe.atFour.resolution).toMatchObject({ continuation: true });
         expect(safe.rows.some((x) => x.action === "rez_ice")).toBe(true);
@@ -1006,14 +1028,18 @@ describe("private strategic Corp observation", () => {
         side: "corp",
         actionId: decision.actionId,
         clientKnownStateVersion: next.stateVersion,
-        ...(decision.selectedChoices ? { selectedChoices: decision.selectedChoices } : {}),
+        ...(decision.selectedChoices
+          ? { selectedChoices: decision.selectedChoices }
+          : {}),
       });
       if (!response.ok) throw Error(response.error.message);
       const played = replayEvents(
         state,
         response.state.eventLog.slice(state.eventLog.length),
       );
-      expect(played.ok && played.actualFinalStateHash).toBe(hashState(response.state));
+      expect(played.ok && played.actualFinalStateHash).toBe(
+        hashState(response.state),
+      );
       expect(trace.some((t) => t.outcome === "unresolved")).toBe(false);
       return trace;
     } finally {
@@ -1341,12 +1367,15 @@ describe("private strategic Corp observation", () => {
       targetServerId: "hq",
     });
     const afterSteal = windows.filter((w) => w.index > 32);
-    expect(afterSteal.map(w => w.index)).toEqual([39, 40, 41, 42]);
+    expect(afterSteal.map((w) => w.index)).toEqual([39, 40, 41, 42]);
     expect(
-      afterSteal.flatMap((w) => w.planOffers?.trace ?? []).filter(
-        (t) => t.reason === "score_funding_deadline_unreachable" ||
-          t.reason === "no_funding_candidate",
-      ),
+      afterSteal
+        .flatMap((w) => w.planOffers?.trace ?? [])
+        .filter(
+          (t) =>
+            t.reason === "score_funding_deadline_unreachable" ||
+            t.reason === "no_funding_candidate",
+        ),
     ).toEqual([]);
     expect(rows).toContainEqual(
       expect.objectContaining({
@@ -1433,19 +1462,24 @@ describe("private strategic Corp observation", () => {
   it("keeps a preparation separate from the direct route with the very same milestone", () => {
     const trial = vary(0, 7, 3, "hq");
     const resources = trial.domain.resources;
-    const service = resources.services.find((s) => s.kind === "score_protection_install")!;
+    const service = resources.services.find(
+      (s) => s.kind === "score_protection_install",
+    )!;
     expect(service).toBeDefined();
     service.kind = "score_protection_staging_install";
     const offers = collect(trial);
-    const matches = offers.trace.filter((_, i) =>
-      offers.bindings[i]?.actionId === service.actions[0] &&
-      offers.bindings[i]?.need === service.need &&
-      offers.offers[i]?.purpose.module === "corp.defend_servers",
+    const matches = offers.trace.filter(
+      (_, i) =>
+        offers.bindings[i]?.actionId === service.actions[0] &&
+        offers.bindings[i]?.need === service.need &&
+        offers.offers[i]?.purpose.module === "corp.defend_servers",
     );
     expect(matches).toEqual([
       expect.objectContaining({ stage: "protection_scan", outcome: "removed" }),
       expect.objectContaining({
-        stage: "defense_service", outcome: "retained", reason: service.kind,
+        stage: "defense_service",
+        outcome: "retained",
+        reason: service.kind,
         defenseService: resources.services.indexOf(service),
       }),
     ]);
@@ -1813,9 +1847,9 @@ describe("private strategic Corp observation", () => {
         runnerControllerMode: "random_legal_bot",
       }),
     ).toThrow("incompatible_controller");
-    expect(() => simulateAiGame({ replayPolicy: "always", corpStrategyCapture: sink })).toThrow(
-      "missing_corp_snapshot",
-    );
+    expect(() =>
+      simulateAiGame({ replayPolicy: "always", corpStrategyCapture: sink }),
+    ).toThrow("missing_corp_snapshot");
   });
 });
 
@@ -2111,7 +2145,9 @@ describe("same ICE for a central and a scoring remote", () => {
       corpStrategyCapture: (b) => batches.push(b),
     });
     expect(r.replayOk).toBe(true);
-    expect(r.actionSequence).toEqual(simulateAiGame({ ...setup, replayPolicy: "always" }).actionSequence);
+    expect(r.actionSequence).toEqual(
+      simulateAiGame({ ...setup, replayPolicy: "always" }).actionSequence,
+    );
     const { allocations, windows } = batches[0]!;
     expect(allocations).toHaveLength(2);
     expect(allocations.map((x) => x.reason).sort()).toEqual([

@@ -1,3 +1,4 @@
+import { terminalLayerImpact } from "../../corp/defense/corp-terminal-agenda-defense";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { describe, expect, it } from "vitest";
 import type { ScoreState } from "../../plans/corp-core-plan-contracts";
@@ -128,26 +129,39 @@ describe("match 3bb14 Corp remediation decision checkpoints", () => {
     expect(after.state.corp.servers).toEqual(state.corp.servers);
   });
 
-  it("installs Shock.r outside the existing R&D ICE before developing Strike Force Kali", () => {
+  it("funds HQ protection when another Shock.r cannot reduce R&D access", () => {
     const checkpoint = fixture(realisticScoreHorizonJson);
     const result = runAiDecisionCheckpoint(checkpoint);
     expect(result.ok, result.message).toBe(true);
     const { root, executor, action, plan } = expectCurrentPlanBinding(
       result.input,
       result.decision!,
-      { root: "corp.defend_servers" },
+      { root: "corp.defend_servers", executor: "corp.economy" },
     );
-    expect(executor.instanceId).toBe(root.instanceId);
-    expect(plan.selectedPlan).toMatchObject({
-      moduleId: root.moduleId,
-      instanceId: root.instanceId,
+    const hq = result.input.playerView.servers.find((s) => s.id === "hq")!;
+    const blocker = hq.ice[0]!;
+    expect(blocker).toMatchObject({
+      definitionId: 471,
+      rezzed: false,
+      effectiveRezCostQuote: { complete: true, finalCredits: 5 },
     });
-    expect(result.decision!.evidence).toEqual(
-      expect.arrayContaining([
-        "plan_priority_class:P2",
-        "plan_module:corp.defend_servers",
-        "plan_assessment_evidence:engine_certified_global_defense_access_probability_reduced",
-      ]),
+    expect(plan.priority?.effectiveClass).toBe("P2");
+    expect(action.type).toBe("gain_credit");
+    expect(root.openNeedIds).toContain(executor.parentNeedId);
+    expect(executor.moduleState).toMatchObject({
+      signal: {
+        kind: "parent_funding",
+        gap: 2,
+        parentPlanInstanceId: root.instanceId,
+        incrementalDefenseReserve: {
+          targetCredits: 5,
+          serverId: hq.id,
+          iceInstanceId: blocker.instanceId,
+        },
+      },
+    });
+    expect(plan.assessmentEvidenceCodes).toContain(
+      `corp_terminal_central_rez_reserve_required:hq:${blocker.instanceId}:gap_2`,
     );
     const state = structuredClone(checkpoint.engine.testOnlyGameState);
     state.eventLog = structuredClone(checkpoint.engine.eventPrefix);
@@ -160,7 +174,16 @@ describe("match 3bb14 Corp remediation decision checkpoints", () => {
     const shock = state.corp.hq.find(
       (id) => state.cardInstances[id]?.definitionId === 480,
     )!;
-    expect(action).toMatchObject({
+    const alternative = result.input.legalActions.find(
+      (a) =>
+        a.type === "install_card" &&
+        a.source === shock &&
+        a.payload?.serverId === "rd",
+    )!;
+    expect(terminalLayerImpact(result.input, "rd", alternative.actionId)).toBe(
+      "no_reduction",
+    );
+    expect(alternative).toMatchObject({
       type: "install_card",
       source: shock,
       costs: [{ clicks: 1, credits: 1 }],
@@ -172,16 +195,6 @@ describe("match 3bb14 Corp remediation decision checkpoints", () => {
         postInstallRezQuoteFinalCredits: 1,
       },
     });
-    expect(root.moduleState).toMatchObject({
-      signals: expect.arrayContaining([
-        expect.objectContaining({
-          serverId: "rd",
-          phase: "install_ice",
-          actionIds: [action.actionId],
-          sourceDefinitionIds: [480],
-        }),
-      ]),
-    });
     const after = applyAction(state, {
       matchId: state.matchId,
       side: "corp",
@@ -189,14 +202,9 @@ describe("match 3bb14 Corp remediation decision checkpoints", () => {
       clientKnownStateVersion: state.stateVersion,
     });
     if (!after.ok) throw Error(after.error.message);
-    expect(after.state.corp.servers.find((s) => s.id === "rd")!.ice).toEqual([
-      ...rd.ice,
-      shock,
-    ]);
-    expect(after.state.corp.hq).toEqual(
-      state.corp.hq.filter((id) => id !== shock),
-    );
-    expect(after.state.corp).toMatchObject({ credits: 2, clicks: 0 });
+    expect(after.state.corp).toMatchObject({ credits: 4, clicks: 0 });
+    expect(after.state.corp.hq).toEqual(state.corp.hq);
+    expect(after.state.corp.servers).toEqual(state.corp.servers);
   });
 
   it("counts a public Shell-Traders breaker when it is reachable before scoring", () => {

@@ -6583,6 +6583,11 @@
   "expectation": {
     "acceptableActions": [
       {
+        "type": "gain_credit"
+      }
+    ],
+    "forbiddenActions": [
+      {
         "type": "install_card",
         "sourceDefinitionId": 480,
         "targetServerId": "rd"
@@ -6590,13 +6595,13 @@
     ],
     "planExecution": {
       "acceptablePlanKinds": [
-        "corp.defend_servers"
+        "corp.economy"
       ],
       "acceptableCapabilities": [
-        "allocate_server_defense"
+        "develop_or_convert_corp_economy"
       ],
       "requiredAssessmentEvidence": [
-        "engine_certified_global_defense_access_probability_reduced"
+        "corp_terminal_central_rez_reserve_required:hq:c2wt:gap_2"
       ]
     }
   },

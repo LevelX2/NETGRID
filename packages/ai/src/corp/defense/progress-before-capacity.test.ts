@@ -1,3 +1,4 @@
+import { terminalLayerImpact } from "./corp-terminal-agenda-defense";
 import { printedRez } from "../../test-fixtures/printed-card.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
@@ -38,32 +39,46 @@ function position() {
     (c) => c.type === "ice" && c.subtypes?.includes("code_gate"),
   )!;
   expect(gate).toBeDefined();
-  const install = input.legalActions.find(
+  const hq = input.legalActions.find(
     (a) =>
       a.type === "install_card" &&
       a.source === gate.instanceId &&
       a.payload?.serverId === "hq",
   )!;
+  expect(hq).toBeDefined();
+  const install = input.legalActions.find(
+    (a) =>
+      a.type === "install_card" &&
+      a.source === gate.instanceId &&
+      a.payload?.serverId === "new_remote",
+  )!;
   expect(install).toBeDefined();
-  const installCredits = install.costs.reduce(
-    (sum, cost) => sum + (cost.credits ?? 0),
-    0,
+  expect(hq.costs).toEqual([
+    {
+      clicks: 1,
+      credits: saved.state.corp.servers.find((s) => s.id === "hq")!.ice.length,
+    },
+  ]);
+  expect(hq.payload).toMatchObject({
+    postInstallRezQuoteComplete: true,
+    postInstallRezQuoteFinalCredits: printedRez(473),
+  });
+  expect(input.playerView.own.credits).toBeGreaterThanOrEqual(
+    1 + printedRez(473),
   );
+  // The affordable HQ layer cannot reduce access. Quandary can instead
+  // protect the agenda's new fort without a second-layer installation fee.
+  expect(terminalLayerImpact(input, "hq", hq.actionId)).toBe("no_reduction");
+  expect(install.costs).toEqual([{ clicks: 1 }]);
   expect(install.payload).toMatchObject({
     postInstallRezQuoteComplete: true,
     postInstallRezQuoteCardId: gate.instanceId,
-    postInstallRezQuoteTargetServerId: "hq",
+    postInstallRezQuoteTargetServerId: "new_remote",
     postInstallRezQuoteExpiresAtStateVersion: saved.state.stateVersion,
   });
-  const rezCredits = install.payload!.postInstallRezQuoteFinalCredits;
-  // Quandary has a fixed printed rez price; installing outside the single
-  // existing HQ ICE charges for that physical layer. Neither expectation
-  // derives from the quote whose affordable defense is being tested.
   expect(gate.definitionId).toBe(473);
-  expect(installCredits).toBe(saved.state.corp.servers.find((fort) => fort.id === "hq")!.ice.length);
-  expect(rezCredits).toBe(printedRez(473));
-  expect(input.playerView.own.credits).toBeGreaterThanOrEqual(
-    installCredits + Number(rezCredits),
+  expect(install.payload!.postInstallRezQuoteFinalCredits).toBe(
+    printedRez(473),
   );
   restoreAiRuntimeCheckpoint(
     input,
@@ -85,7 +100,15 @@ function choose(order: "original" | "reverse" | "gate_first" = "original") {
   const result = scoreCheckpointDecision(p.input);
   expect(p.input).toEqual(before);
   expect(result.action.actionId).toBe(p.install.actionId);
-  expect(result.root.moduleId).toBe("corp.defend_servers");
+  const agenda = p.input.playerView.own.gripOrHq.find(
+    (c) => c.type === "agenda",
+  )!;
+  expect(result.root.moduleId).toBe("corp.score_agenda");
+  expect(result.plan.priority?.effectiveClass).toBe("P3");
+  expect(result.executor.parentInstanceId).toBe(result.root.instanceId);
+  expect(result.executor.parentNeedId).toBe(
+    `score-protection:agenda:${agenda.instanceId}:new_remote`,
+  );
   expect(result.executor.moduleId).toBe("corp.defend_servers");
   expect(result.plan.selectedPlan).toMatchObject({
     moduleId: "corp.defend_servers",
@@ -106,9 +129,10 @@ describe("Native defensive progress before zero-tax capacity release", () => {
   it("executes the current bound defense install and preserves deterministic replay", () => {
     const p = choose();
     const after = applyScoreCheckpointDecision(p.state, p.decision);
-    expect(
-      after.corp.servers.find((s) => s.id === p.install.payload?.serverId)!.ice,
-    ).toContain(p.gate.instanceId);
+    const previousIds = new Set(p.state.corp.servers.map((s) => s.id));
+    const created = after.corp.servers.filter((s) => !previousIds.has(s.id));
+    expect(created).toHaveLength(1);
+    expect(created[0]!.ice).toEqual([p.gate.instanceId]);
     expect(after.corp.hq).not.toContain(p.gate.instanceId);
     expect(after.corp.credits).toBe(
       p.state.corp.credits -
