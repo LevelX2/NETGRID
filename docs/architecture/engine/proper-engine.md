@@ -96,7 +96,9 @@ bleiben vom historischen Prüfumfang getrennt.
   sind mit `1106eef80f` in lokalem `main` integriert.
   [RGE-U12 bis U14](#p2-aufträge-aus-rge-21-und-rge-23) sind mit `d40e929d79` integriert.
   [U15 und U16](#weitere-gemeinsame-testhilfen) für Broker und den
-  Korp-Testaufbau sind im Arbeitsbranch lokal abgenommen.
+  Korp-Testaufbau sind mit `c33b1e991f` in lokalem `main` integriert.
+- [O6](#o6-doppelte-abfragen-in-der-korp-vorschau) ist gemessen. Die
+  interne Weitergabe des ausgewählten Angebots steht zur Umsetzung an.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -430,23 +432,72 @@ verfügbarer Betrag, Abbuchung und Folgezustand stimmten in beiden Vergleichen
 überein. Die Zeiten gelten nur für diese Abfrage. Die Gesamtlaufzeit von
 Partien oder KI-Entscheidungen wurde nicht gemessen.
 
-Ein konkreter Fall für RGE-05 und RGE-17 liegt in der Korp-Vorschau.
-[`applyExactChoice`](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1149)
-sucht das Angebot für die Auswahl. Unmittelbar danach sucht
-[`projectPunishAction`](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1175)
-im selben Zustand für dieselbe Seite erneut nach dessen Kennung. Beide
-lesen die vollständige Liste. Bei aktivem Entscheidungsrahmen kann das
-zweite Lesen eine Kopie statt einer Neuberechnung sein.
+### O6 Doppelte Abfragen in der Korp-Vorschau
 
-Zuerst die beiden Lesevorgänge nach dem [Messplan](#aufwand-je-entscheidung-messen)
-getrennt zählen. Dann die interne Weitergabe des bereits gebundenen
-Angebots mit dem [selektiven Abruf](../../../packages/engine/src/game/legal-actions.ts#L268)
-vergleichen. Andere Aufrufer mit bloßer Kennung brauchen weiter die
-aktuelle Bindung. Einen vollständigen Listenabruf nur einsparen, wenn
-Angebot, Kosten, Spielersichten, Zufallsfolge und StateHash übereinstimmen.
-Geänderte Finanzierung, ein anderes Timing oder ein Zweig gleicher Version
-müssen getrennt bleiben. Die Neuprüfung externer Aktionen in `applyAction`
-bleibt in jedem Fall erhalten.
+In der Vorschau für Tag- und Schadensfolgen sucht
+[`applyExactChoice`](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1149)
+das aktuelle Angebot für `resolve_choice`. Unmittelbar danach liest
+[`projectPunishAction`](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1175)
+im selben Zustand für dieselbe Seite die Liste erneut und sucht darin dieselbe
+Aktionskennung. Die [Korp-KI](../../../packages/ai/src/runtime/ai-decision-input.ts#L171)
+verwendet im Hauptaktionsfenster `withEngineFactFrameForState`.
+
+Am 30.12.2026 auf `c33b1e991f` erfassten temporäre Messpunkte in
+[acht gezielten Tests](../../../packages/engine/src/game/view/corp-punish-route-quotes.test.ts)
+elf vollständige Vorschauen einschließlich Varianten. Gezählt sind nur
+die beiden Abrufe pro projizierter Auswahl. Die separate Prüfung der
+Startaktion ist ausgenommen.
+
+| Vorschau | Auswahlen pro Vorschau | Erster Abruf im Rahmen, neu / kopiert | Zweiter Abruf im Rahmen, kopiert |
+| --- | ---: | ---: | ---: |
+| Aktivierte Trace-Folge | 3 | 2 / 1 | 3 |
+| Direkte Tag-Verhinderung | 2 | 1 / 1 | 2 |
+| Chance Observation, vier Varianten einzeln | 18 | 7 / 11 | 18 |
+| Manhunt, Runner mit 3, 6 oder 7 Credits | 3, 6, 9 | 2 / 1, 3 / 3, 4 / 5 | 3, 6, 9 |
+| Sichtbare Tag-Verhinderung nach Trace | 77 | 34 / 43 | 77 |
+| Closed Accounts bei vorhandenem Tag | 0 | 0 / 0 | 0 |
+
+Ohne Rahmen entstanden 344 Listen. Mit Rahmen ergaben die ersten Abrufe
+74 Berechnungen und 98 Kopien. Die zweiten Abrufe lösten in allen 172
+Fällen einen weiteren Zustandsvergleich und eine Kopie aus. Der
+[selektive Abruf](../../../packages/engine/src/game/legal-actions.ts#L295)
+kopiert beim Treffer nur die einzelne Aktion, behält aber die zweite
+Abfrage. Die direkte Weitergabe spart alle 172 zweiten Abrufe.
+
+**Laufzeit pro vollständiger Vorschau.** Median in Millisekunden je Prozess
+(Lauf 1 / Lauf 2). Node 24.22.3, Vitest 4.1.12 unter Windows. Sechs
+Varianten rotierten in 18 Blöcken mit je zwei Vorschauen pro Variante.
+Nach vier bzw. acht Aufwärmrunden lief die Rotation im zweiten Prozess
+rückwärts. Jeder Rahmen galt für eine Vorschau. Die Zähler und der
+Ergebnisvergleich lagen außerhalb der Zeitmessung.
+
+| Fall | Bisher | Selektiver Abruf | Direkte Weitergabe |
+| --- | ---: | ---: | ---: |
+| Chance Observation mit Rahmen | 6,50 / 7,56 | 6,43 / 6,98 | 5,50 / 7,05 |
+| Sichtbare Verhinderung mit Rahmen | 22,72 / 22,44 | 19,81 / 21,31 | 17,67 / 18,68 |
+| Chance Observation ohne Rahmen | 5,25 / 6,56 | 4,79 / 5,97 | 5,01 / 5,67 |
+| Sichtbare Verhinderung ohne Rahmen | 15,75 / 13,83 | 15,20 / 14,17 | 13,75 / 14,35 |
+
+Im Rahmen sank der Median bei direkter Weitergabe um 7 bis 15 Prozent
+bzw. 17 bis 22 Prozent. Ohne Rahmen schwankte der zweite Fall bis zu
+einer Verlangsamung um vier Prozent. Die Messung erlaubt keine Aussage
+zur Gesamtdauer einer KI-Entscheidung oder Partie.
+
+**Gegenproben und Umsetzung.** Im isolierten Testprozess blieben Angebote,
+Auswahlbindungen, Vorschauen einschließlich Kosten, beide Spielersichten
+des Ausgangszustands, Zufallsprotokolle und Hashes der projizierten
+Zustände gleich. Die Eingaben blieben unverändert. Verdeckte Zwillinge
+ergaben dieselbe Vorschau. Bei gleicher Version unterschied der Rahmen
+abweichende Finanzierung auch nach einer Änderung am selben Zustandsobjekt.
+Falsches Timing wurde abgewiesen.
+
+Als nächsten Schritt die Projektion einer bereits gebundenen
+`LegalAction` samt Auswahl in eine private Funktion auslagern und aus
+`applyExactChoice` unmittelbar aufrufen. Aufrufer mit bloßer Kennung
+müssen die Startaktion im jeweiligen Simulationszustand weiter neu binden.
+Das gilt auch bei geänderter Finanzierung oder ausgeblendeten Karten.
+Die externe Prüfung in `applyAction` bleibt vollständig erhalten.
+Die Messvarianten existierten nur im Testprozess.
 
 ### P2-Aufträge aus RGE-18 und RGE-20
 
@@ -550,11 +601,9 @@ Die 36 HIGH-Befunde sind bereits auf lokalem `main` behoben.
   vereinheitlichen die reine Suche und das Lesen der Fortzähler.
   Einzigartigkeit, Aktivität, Steuer, Aufdecken und Entfernen bleiben
   bei der jeweils zuständigen Regel.
-- **O6 zuerst messen.** Zwei [Lesestellen in der Korp-Vorschau](#wiederholte-ausführung-prüfen)
-  sind bestätigt. Ob daraus zwei Berechnungen entstehen, ist offen.
-  Zwei Gegenproben für eine aktivierte Trace-Folge und eine verdeckte
-  Antwort bestanden. Die Messung betrifft die Laufzeit der Engine.
-  RGE-U10 zählt separat nur die Abfragen in der Testhilfe.
+- **O6 ist gemessen.** Die [Korp-Vorschau](#o6-doppelte-abfragen-in-der-korp-vorschau)
+  soll die aktuelle Auswahl direkt weitergeben. Der Entscheidungsrahmen
+  bleibt auf denselben Bereich begrenzt. RGE-U10 betrifft nur die Testhilfe.
 - **Regelfragen getrennt weiterführen.** Bei Auszahlungen mit offener
   Verteilung zuerst die [tatsächliche Gutschrift](#gemeinsame-regelentscheidungen)
   prüfen. Bei RGE-09 S4A-A und RGE-15 bleiben die Auslegung von
@@ -1616,8 +1665,9 @@ bezahlt beim ersten Lesen für Snapshot und Kopie. Wiederverwendung kann
 diesen Aufwand ausgleichen. Aus einer Stellung lässt sich keine
 Beschleunigung für ganze Partien ableiten.
 
-**Nächste Messung mit kleinem Umfang.** In einem isolierten Prüfprozess
-die tatsächliche Zahl identischer Abfragen pro Entscheidung erfassen.
+**Weitere Messungen.** [O6](#o6-doppelte-abfragen-in-der-korp-vorschau)
+erfasst die Abrufe innerhalb einer konkreten Vorschau. Offen ist die
+Häufigkeit identischer Abfragen über eine gesamte Entscheidung hinweg.
 Hauptphase, große ICE-Auswahl, unterbrochene Zahlung sowie kurze und
 lange Historie getrennt messen. Laufzeitverteilung und Speicheraufwand
 für Erzeugung, Vergleich, Kopie und Ereignisprojektion vergleichen.
