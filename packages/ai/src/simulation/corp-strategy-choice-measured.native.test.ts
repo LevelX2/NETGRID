@@ -568,27 +568,25 @@ describe("Corp measured strategic comparison", () => {
           (s) => s.activation ?? s.type,
         ),
       ).toEqual(["rez_card", "payout", "payout"]);
-      // The installation must displace one projected payout. Check the
-      // review at the actual installation, whichever click it occupies.
-      const actions = revised.game.actionSequence.slice(97, 99);
-      expect(actions.map((a) => a.actionType).sort()).toEqual([
-        "activated_card_ability",
-        "install_card",
-      ]);
-      const installation = actions.findIndex(
-        (a) => a.actionType === "install_card",
+      // One competing installation has no measured successor. The projected
+      // payouts therefore never become a binding order for the next click.
+      expect(c.options.some((o) => o.outlook?.stop === "no_successor")).toBe(
+        true,
       );
-      expect(actions[installation]!.corpNewRemoteCreated).toBe(true);
       expect(
-        revised.batch.positionReviews!.find(
-          (r) => r.index === 97 + installation,
-        ),
-      ).toMatchObject({
-        origin: 96,
-        type: "activated_card_ability",
-        reason: "protected",
-        matched: false,
-      });
+        revised.batch.positionReviews!.filter((r) => r.origin === c.index),
+      ).toEqual([]);
+      const next = revised.choices.find((x) => x.index === c.index + 1)!;
+      expect(next.block).toBe("retained");
+      const actions = revised.game.actionSequence.slice(
+        c.index + 1,
+        c.index + 3,
+      );
+      expect(actions.map((a) => a.actionType)).toEqual([
+        "install_card",
+        "activated_card_ability",
+      ]);
+      expect(actions[0]!.corpNewRemoteCreated).toBe(true);
     },
   );
   it(
@@ -720,7 +718,7 @@ describe("Corp measured strategic comparison", () => {
     },
   );
   it(
-    "uses only operation variants that have an owner after the credit step",
+    "excludes unowned operation variants and reviews the following credit step",
     { timeout: 240000 },
     () => {
       const r = run(
@@ -735,9 +733,13 @@ describe("Corp measured strategic comparison", () => {
           corp: deck("standard_corp_syds_ice_pfandhaus_2026_07_09"),
           runner: deck("standard_runner_ice_destruction_runner"),
         },
-        195,
+        82,
       );
-      const c = r.choices.find((x) => x.index === 192)!;
+      const c = r.choices.find((x) => x.index === 80)!;
+      expect(c.options[c.selected]!.outlook!.steps.map((s) => s.type)).toEqual([
+        "play_operation",
+        "gain_credit",
+      ]);
       expect(
         c.options.some((o) =>
           o.outlook!.review!.refused.some(
@@ -745,9 +747,14 @@ describe("Corp measured strategic comparison", () => {
           ),
         ),
       ).toBe(true);
-      const follow = r.batch.positionReviews!.find((q) => q.index === 193);
-      expect(follow).toBeDefined();
-      expect(follow!.reason).not.toBe("not_offered");
+      const follow = r.batch.positionReviews!.find(
+        (q) => q.index === c.index + 1,
+      );
+      expect(follow).toMatchObject({
+        origin: c.index,
+        type: "gain_credit",
+        reason: "protected",
+      });
     },
   );
   it("requires bound follow-up offers for the equal-value comparison", () => {
