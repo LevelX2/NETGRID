@@ -203,6 +203,9 @@ try {
     format: "esm",
     platform: "node",
     target: "node24",
+    define: {
+      __NETGRID_DECK_RELEASE__: JSON.stringify(performanceRelease),
+    },
     banner: {
       js: 'import { createRequire as __netgridCreateRequire } from "node:module"; const require = __netgridCreateRequire(import.meta.url);',
     },
