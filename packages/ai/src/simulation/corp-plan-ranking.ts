@@ -562,6 +562,27 @@ export function acceptsRdRace(winner: Price, prior: Price) {
   return progress > adjustment.price + 1e-9;
 }
 
+function rdResponse(
+  row: Price,
+  plan: NonNullable<Price["schedule"]>,
+  after: NonNullable<typeof plan.opportunity>,
+) {
+  if (row.rdRace) return "win_next";
+  if (row.attack.rd === undefined) return "unknown";
+  if (row.attack.rd === 0) {
+    if (after.scoreFirst?.status === "unknown") return "unknown";
+    if (after.scoreFirst?.rd) return "score_conflict";
+    if (plan.kind === "second" && after.rdAfterSaving?.access !== 0)
+      return "unproved";
+    return "covered";
+  }
+  return after.reward?.status === "conditional_rd_stop" &&
+    plan.kind === "next" &&
+    !plan.access
+    ? "on_next_score"
+    : "unproved";
+}
+
 // Private comparison only. Compare one physical project with holding it
 // or continuing that same project. Never pay for a hypothetical HQ run.
 // Report the conditional price even when the score deadline is too late.
@@ -589,18 +610,7 @@ export function reviewOffense(rows: readonly Price[], reference: number) {
       row.components.liquidity;
     const threat = row.components.threat - prior.components.threat;
     const faster = plan.kind === "next" ? before !== "next" : before === "none";
-    const rd = row.attack.rd;
-    const response = row.rdRace
-      ? "win_next"
-      : rd === 0
-        ? "covered"
-        : rd === undefined
-          ? "unknown"
-          : after.reward?.status === "conditional_rd_stop" &&
-              plan.kind === "next" &&
-              !plan.access
-            ? "on_next_score"
-            : "unproved";
+    const response = rdResponse(row, plan, after);
     const conditional = combinationPrice(plan);
     const terminalReason = () => {
       if (row.rdRace)

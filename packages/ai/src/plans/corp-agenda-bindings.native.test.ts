@@ -79,7 +79,27 @@ it("keeps the existing recipient behind its ICE and refuses a missing or displac
   const check = (e = entry, view = q.view) =>
     agendaAfterIce(input, e, head, view, q.continuations);
   expect(check()).toBeUndefined();
+  const advancing = {
+    ...entry,
+    option: {
+      ...entry.option,
+      score: { ...entry.option.score!, phase: "advance_agenda" as const },
+    },
+  };
+  expect(check(advancing)).toBeUndefined();
   const fail = "corp_agenda_followup:unbound_project";
+  expect(() =>
+    check({ ...advancing, recipient: { agenda: agendaAt("r2"), site: "r1" } }),
+  ).toThrow(fail);
+  expect(() =>
+    check({
+      ...entry,
+      option: {
+        ...entry.option,
+        score: { ...entry.option.score!, phase: "install_agenda" },
+      },
+    }),
+  ).toThrow(fail);
   expect(
     check({
       ...entry,

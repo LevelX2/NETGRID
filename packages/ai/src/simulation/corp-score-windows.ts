@@ -1,5 +1,5 @@
 import type { CorpTurnForecast } from "@netgrid/engine";
-import type { AiDecisionInput } from "@netgrid/shared";
+import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import {
   assessAccessAfterSaving,
   assessCorpAgendaWindowRisk,
@@ -111,7 +111,18 @@ export function forecastScoreWindows(
           risk.terminalAccessPossible && routes?.singleRdDepth
             ? singleRdCombination(current, routes.singleRdDepth)
             : undefined;
+        const scoreFirst =
+          plan.kind === "second" &&
+          plan.funding > 0 &&
+          jointRez > 0 &&
+          plan.advance <= turns[0]!
+            ? nextScoreDefense(current, card, site.id, terms, free)
+            : undefined;
         schedule.opportunity = {
+          ...(plan.kind === "second" && savings?.rdAfterSaving
+            ? { rdAfterSaving: savings.rdAfterSaving }
+            : {}),
+          ...(scoreFirst ? { scoreFirst } : {}),
           ...(rdCombination ? { rdCombination } : {}),
           ...(routes
             ? {
@@ -149,4 +160,48 @@ export function forecastScoreWindows(
   }
   if (only !== undefined && forecasts.length !== 1) return null;
   return forecasts;
+}
+
+// Preserve the same certified next-turn reserve used during the actual
+// Run. This is a second quote, not an instruction to decline activation.
+function nextScoreDefense(
+  current: AiDecisionInput,
+  card: VisibleCard,
+  site: string,
+  terms: { advance: number; afterScore: number },
+  free: number,
+) {
+  const unknown = (reason: string) => ({ status: "unknown" as const, reason });
+  if (terms.afterScore) return unknown("post_score_reserve");
+  const quote = card.scoreContinuationQuote;
+  const view = current.playerView;
+  if (
+    !quote?.complete ||
+    quote.agendaCardId !== card.instanceId ||
+    quote.serverId !== site ||
+    quote.expiresAtStateVersion !== view.stateVersion ||
+    quote.remainingAdvancementCounters !== terms.advance ||
+    quote.scoreTimingBlockedThisTurn
+  )
+    return unknown("next_score_quote");
+  const reserved = quote.creditsRequiredBeforeNextCorpTurn;
+  if (reserved <= free || reserved > view.own.credits) return;
+  const risk = assessCorpAgendaWindowRisk(current, reserved);
+  if (risk.knowledge !== "known") return unknown(risk.reason);
+  const at = (id: string) =>
+    risk.servers.find((s) => s.serverId === id)?.accessProbability;
+  const rd = at("rd"),
+    fort = at(site);
+  if (!rd || !fort) return unknown("score_defense_target");
+  return {
+    status: "known" as const,
+    reserved,
+    shortfall: reserved - free,
+    rez: risk.jointRezCredits,
+    access: fort.numerator / fort.denominator,
+    rd: rd.numerator / rd.denominator,
+    maximum: risk.maximumAccessiblePoints,
+    exposure: risk.conditionalPointExposure,
+    terminal: risk.terminalAccessPossible,
+  };
 }

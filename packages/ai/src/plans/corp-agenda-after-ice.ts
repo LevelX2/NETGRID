@@ -91,15 +91,18 @@ export function agendaAfterIce(
     moves,
     recipient.agenda,
   );
-  // A second layer of ICE can protect an agenda already in this fort.
-  // Only an HQ project can generate a follow-up installation.
+  // Both safekeeping and development can request another layer for
+  // an installed agenda. Neither is a new installation from HQ.
+  const alreadyInstalled =
+    option.score.phase === "hold_safekept_agenda" ||
+    option.score.phase === "advance_agenda";
   if (!agenda) {
     const installed = (v: View) =>
       visibleInstalledRoot(v.servers.find((s) => s.id === fort)).find(
         (c) => c.instanceId === recipient.agenda && c.type === "agenda",
       );
     if (
-      option.score.phase === "hold_safekept_agenda" &&
+      alreadyInstalled &&
       !move &&
       installed(input.playerView) &&
       installed(view)
@@ -107,7 +110,7 @@ export function agendaAfterIce(
       return;
     throw Error("corp_agenda_followup:unbound_project");
   }
-  if (!agenda.title || option.score.phase === "hold_safekept_agenda")
+  if (!agenda.title || alreadyInstalled)
     throw Error("corp_agenda_followup:unbound_project");
   return {
     move,

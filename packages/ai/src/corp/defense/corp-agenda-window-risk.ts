@@ -622,7 +622,22 @@ export function assessAccessAfterSaving(
     )
   )
     return;
-  return { saved, clicks, servers: probe.servers };
+  const rd = probe.servers.find((s) => s.serverId === "rd")?.accessProbability;
+  return {
+    saved,
+    clicks,
+    servers: probe.servers,
+    ...(rd
+      ? {
+          rdAfterSaving: {
+            access: rd.numerator / rd.denominator,
+            maximum: probe.maximumAccessiblePoints,
+            exposure: probe.conditionalPointExposure,
+            terminal: probe.terminalAccessPossible,
+          },
+        }
+      : {}),
+  };
 }
 
 function assessBudget(
