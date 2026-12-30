@@ -36,12 +36,12 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 
 | Gegenstand | Belegter Stand |
 | --- | --- |
-| Produktstand | CHR-06a.1 / Nacharbeit1 ist unabhängig abgenommen und mit `54ca7e5438abb1ee3752d0c90de602d4388ad1cc` nach main übernommen und normal auf origin/main gesichert. Neuere fremde main-Änderungen sind erhalten; R1 bleibt nicht abgenommen |
+| Produktstand | CHR-06a.2 ist unabhängig abgenommen und mit `cfc1ec88a0c1761f6d38e84f0c0248bcf5284c47` nach main übernommen und normal auf origin/main gesichert; exakte Remote-SHA bestätigt. Neuere fremde main-Änderungen bleiben erhalten. Frühere abgelehnte Rückgaben bleiben geschützt |
 | Eigener Arbeitsbereich | `codex/chronik-rework` in `C:/Users/Lui/.codex/worktrees/chronik-rework/NETGRID`; main entwickelt sich durch andere Threads weiter |
 | Gesamtgoal | Pausiert; keine Gesamtabnahme oder automatische Reaktivierung |
 | Gesonderter Paketzyklus | Gesondert freigegebene Lieferprüfung alle 30 Minuten; operative Wiederaufnahme und Schedulerzustand führt das private Journal |
-| Zuletzt geprüftes Produktpaket | [CHR-06a.1 · Öffentliche Stack-Suche ohne Installationsgrant · P2](https://chatgpt.com/space/page_2779180d33888191883196e20987fbb9) verwendet denselben Suchowner und dieselbe Ergebnisliste mit aktueller mechanischer Herkunft; N1 lokal geprüft und integriert |
-| Aktuelles Dot-Paket | [CHR-06a.2 · Private Stack-Suche als Sichtparameter · P2](https://chatgpt.com/space/page_ce0d92de31848191b48557d050ca66d3) ist geliefert; unabhängiger Intake bestanden, lokale Abnahme läuft auf fester Basis 54ca7e5438abb1ee3752d0c90de602d4388ad1cc. Derselbe Suchowner führt öffentliche Fundanzahl und Mischen ohne private Fundidentitäten |
+| Zuletzt geprüftes Produktpaket | [CHR-06a.2 · Private Stack-Suche als Sichtparameter · P2](https://chatgpt.com/space/page_ce0d92de31848191b48557d050ca66d3) ergänzt denselben Suchowner und dieselbe Ergebnisliste um private Sicht; aktuelle mechanische Herkunft bleibt hashwirksam. Lokal geprüft und integriert |
+| Aktuelles Dot-Paket | [CHR-06a.3 · Heap→Grip im gemeinsamen Suchablauf · P2](https://chatgpt.com/space/page_0c21bdcb2b208191a576bbbd7702d9e6) ist auf gesicherter fester Produktbasis `cfc1ec88a0c1761f6d38e84f0c0248bcf5284c47` eingereiht. Quellzone und Mischverhalten erweitern denselben Ablauf: öffentlicher Heap-Fund, kein Mischen. Den Bearbeitungsstatus führt die [Auftragsliste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c) |
 | Produktumfang | Chronikmodell ohne Tests: 138 Dateien/27.087 physische TS/TSX-Zeilen. CHR-06a.2: 27.087 → 27.087, keine eigene Modelländerung in der Zeilenzahl. Ursprünglich 25.677, insgesamt +1.410; keine Gesamtreduktion. Rohprodukt 9 Dateien +84/−39; Tests/Hilfen 4 +268/−0; Kataloge 0; gelieferte Dokumentation 3 +37/−3, lokale Dokumentationspflege getrennt |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
@@ -151,11 +151,15 @@ Zustand verbindlich. Mantis wurde nativ zweimal ausgespielt; der gemeinsame
 Ergebnisowner verwendet den vorhandenen lokalisierten Count-only-Text.
 Kontrollierte synthetische Konflikte, Sichtwechsel und Revisionsprobe
 bleiben beim Shared-History-Owner. Lokal bestanden gezielte 39/39: 14 Engine, 3 Shared,
-3 benachbarte Suchinstallations- und 19 Webvarianten. Der frische unabhängige Intake ist bestanden; die Paketabnahme ist noch offen.
+3 benachbarte Suchinstallations- und 19 Webvarianten. Frischer unabhängiger Intake, Produktreview, Dokumentationsnachprüfung und
+Integrationsreview sind bestanden; das Paket ist lokal integriert und gepusht.
 Strikte Shared-Prüfung: 5 Roots/388 Programmdateien ohne Diagnose.
 Engine: 11 bestehende → 13 Roots, 2.443 → 2.446 Programmdateien;
 Web: 6 bestehende → 7 Roots, 2.691 → 2.694 Programmdateien ohne Diagnose.
 Die neuen Test-/Fixturedateien fehlen erwartungsgemäß vor dem Patch.
+Nach Abgleich mit main 5182d4ea0e bestanden 36 betroffene Varianten erneut;
+die 3 unveränderten Shared-Nachweise gelten weiter. Dieselben eigenen
+Typ-Roots ergeben Engine 2.448 und Web 2.696 Programmdateien.
 Engine behält exakt dieselbe vorbestehende TS2741 in
 `search-choice-handlers.test.ts:156`, nicht als Engine-Vollgrün ausgegeben.
 Keine vollständige historische Replay-/Choice-Migration, kein Browser-,

@@ -216,6 +216,11 @@ provenance belongs to the native payment suspension; cropped-history replay
 needs no older journal. Local targeted checks cover 18 variants and 27
 controlled rejection cases. The same 36 explicit strict type roots retain
 ten identical pre-existing locale diagnostics, with no new diagnostics.
+CHR-06a.1 and CHR-06a.2 extend that same owner to public and private Stack
+search without installation. CHR-06a.2 is locally accepted and published in
+`cfc1ec88a0c1761f6d38e84f0c0248bcf5284c47`; CHR-06a.3 (Heap-to-Grip)
+is the next small P2 packet. Private findings remain count-only; mechanical
+provenance remains hash-relevant. The model stays at 138 files/27,087 lines.
 The project page and packet evidence define acceptance and integration.
 The overall goal remains paused; the separately authorized Dot delivery cycle
 continues. Full family coverage, browser checks, mode removal and final
