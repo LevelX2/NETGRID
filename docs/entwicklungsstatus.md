@@ -34,9 +34,9 @@ schedule after paying to defend its servers.
 Engine for errors and repeated work. The static review is complete.
 The shared installed-card lookup, fort counters and Proteus replay checks are integrated.
 The Broker assertions and shared Corp test setup are integrated.
-The Corp preview now passes a bound choice directly to the projection on
-the work branch. Four further repeated lookups were reproduced. Next,
-share one offer across alternatives of the same pending choice.
+The Corp preview passes each bound choice directly to the projection.
+Dot has two P2 review assignments covering four further repeated lookups.
+Local acceptance of those results is pending.
 
 ### Better Tests
 

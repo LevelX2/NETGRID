@@ -97,9 +97,9 @@ bleiben vom historischen Prüfumfang getrennt.
   [RGE-U12 bis U14](#p2-aufträge-aus-rge-21-und-rge-23) sind mit `d40e929d79` integriert.
   [U15 und U16](#weitere-gemeinsame-testhilfen) für Broker und den
   Korp-Testaufbau sind mit `c33b1e991f` in lokalem `main` integriert.
-- [O6](#o6-doppelte-abfragen-in-der-korp-vorschau) ist im Arbeitsbranch
-  umgesetzt und geprüft. Die [Folgeprüfung der Vorschauen](#weitere-doppelabfragen-in-vorschauen)
-  ergab vier reproduzierbare Fälle.
+- [O6](#o6-doppelte-abfragen-in-der-korp-vorschau) ist mit `a9a1d97f23`
+  in lokalem `main` integriert. Die [vier weiteren Doppelabfragen](#weitere-doppelabfragen-in-vorschauen)
+  sind zur Gegenprüfung an Dot übergeben.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -523,7 +523,15 @@ Am Stand `5e36643546` ergab die TypeScript-Suche 42 Abrufstellen in 22 von
 `getLegalActions`, `findCurrentLegalAction`, `legalActionsFor`,
 `legalActionsForState`, `runnerOffers` und `legalActions`. Temporäre
 Messpunkte ordneten die Abrufe nach Aufrufstelle, Zustandsobjekt und
-Seite. Die folgenden Punkte sind noch offen, in empfohlener Reihenfolge.
+Seite. Die folgenden vier Punkte sind zur Prüfung eingereiht.
+
+Am 30.12.2026 gingen die Punkte 1 und 2 als [RGE-O6-A](https://chatgpt.com/space/page_08053b74a80c819197d2e85536eb085e)
+und 3 und 4 als [RGE-O6-B](https://chatgpt.com/space/page_bb6ce9a679c48191a0b20915b5e66851)
+mit P2 an Dot. Beide Seiten enthalten den geprüften Diff der beiden
+O6-Dateien für den [erreichbaren GitHub-Stand](https://github.com/LevelX2/NETGRID/commit/fb1e49caee68898ddaa8b6804a86c3fa64e6c67b).
+Die übrigen lokalen Änderungen sind in dieser Prüfbasis nicht enthalten.
+Bei der Abnahme deshalb die tatsächlich verwendeten Quellen vergleichen.
+Die Aufträge umfassen Messungen, Gegenproben und Änderungsvorschläge.
 
 1. **Alternative Antworten derselben Wahl.** Nach O6 liest
    [die Korp-Vorschau](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L876)
@@ -1745,6 +1753,11 @@ anderem Geschwisterzweig muss verschiedene Ergebnisse erlauben.
 1. Zuerst diese Seite, den [Entwicklungsstatus](../../entwicklungsstatus.md#proper-engine)
    und die zugehörige Dot-Seite lesen. Prüfstand, offene Pfade und Ausgangscommit
    vergleichen. Bei abweichenden Angaben die konkreten Dateinachweise zählen.
+   Für Proper Engine übernimmt Dot die eigenständig in der Cloud
+   ausführbaren Prüfserien und Gegenproben. Codex grenzt die Aufträge ab,
+   stellt die Quellen bereit und prüft die Rückgaben gezielt gegen den
+   aktuellen lokalen Stand. Gültige Nachweise wiederverwenden. Lokal
+   verbleiben insbesondere nicht übertragbare Messungen und die Integration.
 2. Die Regel aus CardSpec und Errata gegen das aktuelle Angebot, die
    Zustandsänderung und die sichtbare Folge prüfen. Eine Vermutung bleibt
    bis zur Reproduktion als solche gekennzeichnet. Die
