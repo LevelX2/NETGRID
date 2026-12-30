@@ -15598,6 +15598,14 @@
       "verifiedPayloadFiles": 14691,
       "sandboxRunId": "4b2959c74bde480eb4cd3f7072381c31",
       "status": "matrix failed at pre_update_backup_failed / performance_build_missing; cleanup complete; root fix in progress",
+      "rootFixCommit": "d918adc5fe857612e6c5625ea406aea8fc0bed9d",
+      "targetedRootFixEvidence": "output/f44-cli-probe/proof.json; output/f44-built-cli-base/proof.json",
+      "targetedHarnessContractsPassed": 7,
+      "correctedBaseVersion": "1.0.14117",
+      "correctedBaseArtifactBuildPassed": true,
+      "correctedUpdateSource": "bbc5096e9b63127593aaac4f8bfb67cc86f0f6c6",
+      "correctedUpdateVersion": "1.0.14118",
+      "correctedUpdateArtifactBuildPassed": false,
       "oldRollbackHarness": "requires actual launcher-owned handoff and genuine GitHub candidate; synthetic parent is not an allowed substitute"
     }
   }
