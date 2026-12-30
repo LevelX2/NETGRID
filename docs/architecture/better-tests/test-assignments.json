@@ -4822,7 +4822,13 @@
           "reason": "Vorhandener offener TQ-Schreibbereich; kein neuer Auftrag."
         }
       ],
-      "orders": []
+      "orders": [],
+      "currentStatus": "abgenommen",
+      "currentTQAcceptance": {
+        "date": "2026-12-30",
+        "orders": ["TQ-30-F15"],
+        "commit": "118db091c47fa8e28ca91bc07093662d044a8407"
+      }
     },
     {
       "path": "tests/e2e/maintenance-invitations-layout.spec.ts",
@@ -13675,7 +13681,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "af0623577680de0821a6de7fa4eac495a37bdf53",
+    "observedMain": "5eb37b95ebcf0def55eb233d92d5ad3e09976d63",
     "activeNewPackets": 13,
     "ready": 10,
     "blocked": 2,
@@ -13685,8 +13691,8 @@
     "protectedMeisterDPackets": 0,
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
-    "originalOpenTQPackets": 12,
-    "activeTestQualityPackets": 25,
+    "originalOpenTQPackets": 11,
+    "activeTestQualityPackets": 24,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13704,8 +13710,8 @@
     "remainingFilesWithUnacceptedScope": 4,
     "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
     "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
-    "acceptedOriginalTQPackets": 319,
-    "acceptedTestQualityPackets": 475,
+    "acceptedOriginalTQPackets": 320,
+    "acceptedTestQualityPackets": 476,
     "partialReturns": 1
   },
   "meisterDRelease": {
@@ -14020,8 +14026,8 @@
   ],
   "oldTQReview": {
     "date": "2026-12-30",
-    "acceptedPackets": 319,
-    "remainingPackets": 12,
+    "acceptedPackets": 320,
+    "remainingPackets": 11,
     "acceptedInThisReconciliation": [
       {
         "code": "TQ-27-F34",
@@ -14055,12 +14061,6 @@
       }
     ],
     "remaining": [
-      {
-        "code": "TQ-30-F15",
-        "url": "https://chatgpt.com/space/page_d9b8882a3c6c8191b888b90cad03d477",
-        "title": "TQ-30-F15 · Browser · Bilderverwaltung und Reiterwechsel",
-        "category": "browser_bearbeitung_offen"
-      },
       {
         "code": "TQ-30-F16",
         "url": "https://chatgpt.com/space/page_207d9d10899081918cb9cc936997b7e3",
@@ -14153,9 +14153,10 @@
         "TQ-30-F06",
         "TQ-30-F14",
         "TQ-30-F12",
-        "TQ-30-F13"
+        "TQ-30-F13",
+        "TQ-30-F15"
       ],
-      "remainingPackets": 8,
+      "remainingPackets": 7,
       "rounds": [
         "W1",
         "W2",
@@ -14170,7 +14171,8 @@
         "B7",
         "B10",
         "B8",
-        "B9"
+        "B9",
+        "B11"
       ],
       "evidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-29/Abnahmen.json"
     },
@@ -14951,6 +14953,39 @@
         "command": "corepack pnpm test:e2e tests/e2e/maintenance-loading.spec.ts tests/e2e/maintenance-navigation.spec.ts --project=firefox --workers=1; Statuslayout separat direkt in Playwright",
         "commit": "59271c3a9b6b88f0e04b74b756e4ffe290ae1d53",
         "round": "B9",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F15",
+        "url": "https://chatgpt.com/space/page_d9b8882a3c6c8191b888b90cad03d477",
+        "title": "Browser · Bilderverwaltung und Reiterwechsel",
+        "passed": 3,
+        "unit": "Firefox-Varianten",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/e2e/maintenance-card-image-layout.spec.ts",
+            "finalSha256": "850da5998bffbbefd9e94acd6b1c136c90e9a2180f1a661c4fbbc58ba88d2a57",
+            "gitBlob": "03fcf0a3f67974b6f30cf98cb5dd89a7d1f65c44"
+          },
+          {
+            "path": "tests/e2e/maintenance-card-image-tabs.spec.ts",
+            "finalSha256": "78ad3c922da8a8a58e576772bc15250819ae1726d44f18fef6dd2d6cb3af4629",
+            "gitBlob": "d65dea2b62d695fa59d777eee693b20595e647fc"
+          }
+        ],
+        "summary": "Profil, Quellmodus, Bildpaket und Ausgabeformat werden über ihre zugängliche Bedeutung statt über erste/zweite/dritte Kombobox gebunden. Beide Layoutvarianten und der reale Reiterwechsel grün. Zusätzliche Formularfelder bleiben grün; ein tatsächlich zweiter Job-POST wird an der Doppelstartprüfung rot erkannt. Eingabeerhalt, Upload, laufender Job, Ergebnis und Fehlerzustände bleiben geprüft; Gegenproben bytegleich zurückgenommen.",
+        "evidence": [
+          "B11-component-basis.json",
+          "B11-component-korrigiert.json",
+          "B8-B9-B11-native-basis.json",
+          "B9-B11-native-final.json",
+          "B9-B11-harmlose-Erweiterung.json",
+          "B9-B11-falscher-Erfolg-und-Doppelstart.json"
+        ],
+        "command": "corepack pnpm exec playwright test tests/e2e/maintenance-card-image-layout.spec.ts --project=firefox --workers=1; Reiterwechsel mit corepack pnpm test:e2e tests/e2e/maintenance-card-image-tabs.spec.ts --project=firefox --workers=1",
+        "commit": "118db091c47fa8e28ca91bc07093662d044a8407",
+        "round": "B11",
         "date": "2026-12-30"
       }
     ]
