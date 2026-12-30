@@ -1,9 +1,8 @@
+import { installRunnerFixtureCopy } from "./runner-fixture-setup";
 import { createGameAfterSetup } from "../index";
 import {
   ONR_V1_1_2K_CORP_DECK,
   ONR_V1_1_2K_RUNNER_DECK,
-  apply,
-  moveRunnerCardCopyToGrip,
   toRunnerTurn,
 } from "./mechanic-smoke-fixtures";
 
@@ -45,13 +44,9 @@ export function normalMaintenanceRewardFixture(
   state.runner.credits = 40;
   state.runner.clicks = 20;
   const install = (definitionId: number) => {
-    const id = moveRunnerCardCopyToGrip(state, definitionId);
-    state = apply(
-      state,
-      "runner",
-      (a) => a.type === "install_card" && a.source === id,
-    );
-    return id;
+    const installed = installRunnerFixtureCopy(state, definitionId);
+    state = installed.state;
+    return installed.instanceId;
   };
   const targets = [install(689), install(689)];
   const sources = Array.from({ length: copies }, () => install(694));

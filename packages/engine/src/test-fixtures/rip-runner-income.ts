@@ -1,26 +1,8 @@
-import type { GameState } from "@netgrid/shared";
+import { addRunnerFixtureGripCard } from "./runner-fixture-setup";
 import { createGameAfterSetup } from "../index";
 import { apply, toRunnerTurnFromCorpMain } from "./mechanic-smoke-fixtures";
 
-export function addIncomeFixtureGripCard(
-  state: GameState,
-  definitionId: number,
-  id: string,
-): string {
-  state.runner.grip.push(id);
-  state.cardInstances[id] = {
-    instanceId: id,
-    definitionId,
-    owner: "runner",
-    controller: "runner",
-    zone: { side: "runner", zone: "grip" },
-    faceup: false,
-    rezzed: false,
-    advancementCounters: 0,
-    strengthModifier: 0,
-  };
-  return id;
-}
+export const addIncomeFixtureGripCard = addRunnerFixtureGripCard;
 
 /** Only the opening resources/hand are controlled; card play and payout are native. */
 export function ripRunnerIncomeFixture(

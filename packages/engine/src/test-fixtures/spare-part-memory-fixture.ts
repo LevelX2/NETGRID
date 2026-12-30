@@ -1,3 +1,4 @@
+import { installPreparedRunnerFixtureCard } from "./runner-fixture-setup";
 import { DEMO_DECKS, type GameState } from "@netgrid/shared";
 import {
   apply,
@@ -85,13 +86,7 @@ export function attachSparePart(
         "reserve_heap_card_for_memory",
   );
 }
-export function installMemoryAdapter(state: GameState, source: string) {
-  return apply(
-    state,
-    "runner",
-    (a) => a.type === "install_card" && a.payload?.cardId === source,
-  );
-}
+export const installMemoryAdapter = installPreparedRunnerFixtureCard;
 
 /** Legal full rig after native installation and binding; the following removal is native. */
 export function loadedMemoryAdapterFixture() {
