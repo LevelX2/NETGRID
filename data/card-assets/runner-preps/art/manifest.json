@@ -876,14 +876,14 @@
         "en": "All-Hands"
       },
       "file": "onr_proteus_101_all-hands.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Hand-painted narrative realism on board. Small observed human details, strange light on skin, rubbed oil paint, crisp foreground, muted distance. No modern concept art. A diverse four-person runner crew silently coordinates around an improvised shared table, each operating a small quiet cyberdeck while a central headquarters vault model opens into four trays. Wide group scene, white task lights, deep green, red accents; no repeated faces. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. One original full bleed illustration for NETGRID, a sardonic 1996 cyberpunk card game. Art only. Widescreen landscape 16:9. The illustration will be cropped on each side and covered by a title across its top fifth. Compose the focal action large and clearly inside the middle 60 percent of width, BELOW the top quarter, with generous surroundings. Continue the natural setting to all edges. No actual title, lettering, digits, symbols of brands, logos, signatures, watermarks, borders, panels, diagrams, card design, modern holographic UI or photographic gloss. Distinct bold shapes and strong contrast legible at thumbnail size. All-Hands. A silent heist at corporate HQ. Squat sleeping uniformed doorman with deeply drooping mustache and head tilted back is snoozing behind a compact wooden card catalog. Four mismatched gloved hands from off screen, left and right, each quietly draw a yellow dossier out of one of FOUR little file drawers. A fifth unique hand in a pink glove reaches down to pinch the hammer of a very large red twin bell alarm clock still, to keep it silent. Place clock directly beside sleeping face, hands and folders below. No other people visible. No numbers. Strong round graphic shapes, exaggerated expressive gestures, amber low light, navy and muted raspberry. Richly shadowed classic animation cel with delicate background gouache.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-30"
       },
-      "scene": "A diverse four-person runner crew silently coordinates around an improvised shared table, each operating a small quiet cyberdeck while a central headquarters vault model opens into four trays. Wide group scene, white task lights, deep green, red accents; no repeated faces.",
-      "sha256": "0b00dbd0e82abc152de1876730ce80b5aae20173bcd8ab9719f2552ebb7d5043",
+      "scene": "Four gloved hands lift files while a fifth silences the alarm clock.",
+      "sha256": "36de8ec0088a551c87fa59791e378b0a636317b5629927311ba1fba9418bb4ae",
       "width": 1672,
       "height": 941
     },
@@ -896,14 +896,14 @@
         "en": "Blackmail"
       },
       "file": "onr_proteus_102_blackmail.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Staged 1990s documentary photograph cut into a graphic collage. Grainy flash, imperfect focus, tilted framing and sharp single-colour printed interruptions. A single dark glove pushes an incriminating blank photo envelope across a spotless corporate desk toward a nervous executive's hand holding a metal reward token. Focus on exchange, rich walnut, cold silver, hard strip of warm morning sun; no readable photos. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. One original full bleed illustration for NETGRID, a sardonic 1996 cyberpunk card game. Art only. Widescreen landscape 16:9. The illustration will be cropped on each side and covered by a title across its top fifth. Compose the focal action large and clearly inside the middle 60 percent of width, BELOW the top quarter, with generous surroundings. Continue the natural setting to all edges. No actual title, lettering, digits, symbols of brands, logos, signatures, watermarks, borders, panels, diagrams, card design, modern holographic UI or photographic gloss. Distinct bold shapes and strong contrast legible at thumbnail size. Blackmail. Top THIRD is empty dark green wall of a corporate office with venetian blinds, all action placed LOW. Arrange TWO big matching faces side by side at half height. Left: balding corporate CEO with round glasses and purple suit squats low behind a green glowing photocopier, peering over it, nervously offering a little gold trophy from behind it towards us. Right: black gloved hand holds up a huge instant photo of the SAME balding CEO with identical glasses, at the company party in a humiliating pink rabbit costume and buckteeth, big floppy pink ears, looking ridiculous. Photo shows his face and collar only. Matching profiles and small golden trophy in center. Irreverent political caricature, acidic green and hot pink with inky plum shadows and cream halftones.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-30"
       },
-      "scene": "A single dark glove pushes an incriminating blank photo envelope across a spotless corporate desk toward a nervous executive's hand holding a metal reward token. Focus on exchange, rich walnut, cold silver, hard strip of warm morning sun; no readable photos.",
-      "sha256": "a2d6a13160ddd881a0eec7956feee5aa00e8bf9a7a5034b6459c525e5f6dbb62",
+      "scene": "The director offers a trophy in exchange for an embarrassing rabbit portrait.",
+      "sha256": "7b6a772220554686436c2a84b4b4dff76483a04be45600a0a92194d0983a999a",
       "width": 1672,
       "height": 941
     },

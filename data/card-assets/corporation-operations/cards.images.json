@@ -6,7 +6,7 @@
   "languages": ["en", "fr"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "502d221d93e4d06bbfc24770e4ca985bb1cd5ec2f0687cb53b7bec70a9278146",
+  "frameSHA256": "3a5cc7d2e90d08a60fbfa0c50ac43df6d435ed7101321f2bc0fbf3e6ac71c79f",
   "rendererSHA256": "f59214004e2278f6468bb83fd15db8cb116bd6d5efd1ae599477926f0cc416ad",
   "cards": [
     {
@@ -926,15 +926,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_300_project-consultants.png",
-        "sha256": "7644f239609c66c8d9c529de2f7c3020772033b1d914bb742bf5e86ec365832c"
+        "sha256": "71697af1514a4d4f1d1fc99d5a70d15b4d2cea9575a8b48ea31d4f11de3c78b1"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_300_project-consultants.webp",
-        "sha256": "28639bb94195ebcc45fe0ae2802a0d48b0f4483d351b8e3cdf9a0289225c62b0"
+        "sha256": "dfca8b203108a7304a96a8af63394af2429cf535ebc000517f789ac098b7af03"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_300_project-consultants-en-d9b5ad51928f76b8.webp",
-        "sha256": "d9b5ad51928f76b87910f7c442c47340643aa07c2f95fdde144cad92ce47526c",
+        "file": "generated-corporation-operations/onr_v1_300_project-consultants-en-e0fe904b750b8ee2.webp",
+        "sha256": "e0fe904b750b8ee2be926c19e9e0f01dc2bb169d28d819d6119d2b936564e15b",
+        "byteSize": 556656,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -942,13 +943,12 @@
           "bottom": 814.1999999999999,
           "limit": 957,
           "lineCount": 3
-        },
-        "byteSize": 549158
+        }
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_v1_300_project-consultants-fr-0a9e69c4a3826d3e.webp",
-        "sha256": "0a9e69c4a3826d3e1ad878f9060311df66d11d14f857a26ae9599adf503d173d",
-        "byteSize": 551700
+        "file": "generated-corporation-operations/onr_v1_300_project-consultants-fr-26bcdfd9b0005631.webp",
+        "sha256": "26bcdfd9b0005631dae526a50008404e80fdfe7b29d5c1b48ff7720ab4c17fc2",
+        "byteSize": 556846
       }
     },
     {
