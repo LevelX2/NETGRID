@@ -44,13 +44,16 @@ and action. [U20](architecture/engine/proper-engine.md#lokale-abnahme-der-selbst
 is integrated. Self-damage previews reuse the steps before a prevention
 choice and isolate each response and random outcome.
 [P05](architecture/engine/proper-engine.md#p05-und-die-umsetzungen-u21-bis-u25)
-passed local review. Five P2 implementation tasks cover the 15 confirmed
-groups. Seven groups need further checks and four stay separate.
-The [ten review tasks](architecture/engine/proper-engine.md#prüfserie-p05-bis-p14)
-include seven P2 and three P3 tasks. They cover shared rules, repeated work
-per decision, test helpers, outstanding findings and changes since the
-original review. Reconcile the 18 paths that differ between the GitHub
-baseline and local `2d432f69e9` before accepting the file review.
+documents 15 groups approved for consolidation. [U21 and U22](architecture/engine/proper-engine.md#lokale-abnahme-von-u21-und-u22)
+passed local review in the worktree. Four of the 15 approved groups now
+share subtype, hardware, special-zone and mulligan helpers. U23 awaits local review.
+U24 is active and U25 is queued. Seven other groups need checks and four
+stay separate.
+[Reviews P06 through P10 and P13](architecture/engine/proper-engine.md#auswertung-von-p06-bis-p10-und-p13)
+led to three P2 implementation tasks for strength contributions, virus rules
+and program memory. Private choice paths and several rule questions remain
+open. P11, P12 and P14 remain P3. Reconcile P14 against changes since
+the original comparison with local `2d432f69e9` and the subsequent fixes.
 
 ### Better Tests
 
