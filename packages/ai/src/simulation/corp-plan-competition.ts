@@ -311,6 +311,12 @@ export function compareFinalAgendaPlans(
             end.runnerWindow,
             price.attack.rez,
             project.agenda,
+            undefined,
+            held.input.profileId === "corp-maestro-v0.1-hard" &&
+              held.input.playerView.own.gripOrHq.filter(
+                (c) => c.known && c.type === "agenda",
+              ).length === 1 &&
+              installedAgendas(held.input.playerView.servers).length === 0,
           )?.[0]
         : undefined;
     if (scoreHorizon && project && !schedule) return open("unknown_protection");
@@ -1421,18 +1427,31 @@ export function preparePlanCompetition(
                 return [{ index, action }];
               }),
               offers.map(({ outlook }, slot) => {
-                const index = slots[slot < first.length ? slot : extra[slot - first.length]!.option]!;
+                const index =
+                  slots[
+                    slot < first.length
+                      ? slot
+                      : extra[slot - first.length]!.option
+                  ]!;
                 return {
                   index,
-                  head: currentLegalActionsById(s.input).get(entries[index]!.binding.action)!,
+                  head: currentLegalActionsById(s.input).get(
+                    entries[index]!.binding.action,
+                  )!,
                   slot,
                   path: outlook!,
                   value: priced.rows[slot]!.total,
+                  credited: priced.rows[slot]!.hold?.counted
+                    ? priced.rows[slot]!.hold!.credited
+                    : 0,
                 };
               }),
-              ["reference", "change", "tie"].includes(ranked.reason)
+              ["reference", "change", "tie", "conditional_reference"].includes(
+                ranked.reason,
+              )
                 ? Math.max(...rows.map((r) => r.total))
                 : undefined,
+              !pricedReference ? reference : undefined,
             )
           : undefined;
       if (!pricedReference && ranked.reason === "conditional_reference" &&
@@ -1449,6 +1468,16 @@ export function preparePlanCompetition(
           ...searchEvidence,
           ...(partial && extra.length
             ? { comparisonScope: "measured_paths" as const }
+            : {}),
+          // Preserve the common zero point for comparison with the
+          // absolute single-project quote from the preceding click.
+          ...(priced.origin
+            ? {
+                originValue: Object.values(priced.origin.components).reduce(
+                  (sum, n) => sum + n,
+                  0,
+                ),
+              }
             : {}),
           ...(priced.origin?.hold ? { originHold: priced.origin.hold } : {}),
           ...(priced.origin?.schedule

@@ -51,8 +51,9 @@ Bei [voller Hand](#ziehen-und-platz-für-die-nächste-hand) vergleicht H
 auch die Geldfolge mit einem vorbereiteten HQ und schätzt den Nutzen
 eines frühen Nachzugs aus dem eigenen Restbestand. Wenn das Geld für
 HQ und F&E zusammen fehlt, vergleicht H [bezahlbare Kombinationen](#wenn-das-geld-für-beide-zentralen-fehlt).
-Auch der Nachzug bei gehaltener Agenda lässt sich unter diesen Bedingungen
-mit der Geldfolge vergleichen.
+H schätzt, ob ein Nachzug noch im laufenden Zug zu einem geschützten
+Wertungsfort führen kann. Im Run prüft Defense an jeder Schicht erneut,
+welche Kombination der verbleibenden ICE den Zugriff verhindern kann.
 
 [Strategischer Gesamtkatalog](#strategischer-gesamtkatalog-als-zentrales-arbeitsprinzip) ·
 [Frühere Ergebnisse](#was-bisher-erreicht-wurde) ·
@@ -1277,10 +1278,10 @@ Endlosen Korridor. „Fels ist stark“ liegt bereits aktiviert vor F&E.
 3. **Aktivierung im Run.** Bei zwei einzeln sicheren Stopps wählt H in
    der geprüften Lage den günstigeren. Bei zwei nur zusammen ausreichenden
    ICE braucht die Corp einen [gemeinsamen Nachweis der Engine](../../../packages/engine/src/game/view/post-install-rez-composition.ts).
-   Dieser gilt für zwei feste, voneinander unabhängige Schichten beim
-   ersten gewöhnlichen Anlauf. Bei der nächsten Begegnung wählt der Bot
-   erneut. Die Annahme eines ausgelassenen äußeren ICE allein berechtigt
-   nie dazu, beide Wirkungen zu addieren.
+   Dieser gilt für feste, voneinander unabhängige Schichten vom aktuellen
+   ICE bis zum Fort. Bei der nächsten Annäherung wählt der Bot erneut.
+   Eine Vorschau, die das Auslassen äußerer ICE voraussetzt, genügt allein
+   für die gemeinsame Abwehr nicht.
 4. **Frist nach dem Run.** Der [Wertungsplan](../../../packages/ai/src/corp/score/score-discovery.ts)
    prüft die aktuelle Hand, das konkrete Fort, die verbleibenden Klicks
    und das Geld nach der Abwehr. Passt der sichere Einbau mit allen
@@ -1532,18 +1533,51 @@ gehaltenen Agenda mindestens sieben Punkte. Das kostet in der Schätzung
 rund 10,58 Punkte. Die zusätzliche Exposition kostet weitere 4,39 Punkte.
 Der Runner müsste die betreffenden Agenden tatsächlich erreichen und stehlen.
 Die 2/45 sind keine Siegwahrscheinlichkeit. Selbst ohne den gesamten
-Abzug von 10,58 bliebe der Nachzug hinter dem Geldweg. Für einen offensiveren
-Vergleich fehlt vor allem der Wert eines dadurch erreichbaren Wertungsforts.
-Der Agendaeinbau selbst hat hier noch keinen bestätigten Projektpreis.
+Abzug von 10,58 bliebe der Nachzug hinter dem Geldweg.
 
-Die Schätzung zählt die bereits gehaltenen Punkte einmal. Sie betrachtet
-gemeinsam gezogene Agenden, den Platz nach weiteren Kartenaktionen und
-die nutzbaren Einnahmen. Bei 8 enthalten knapp 74 Prozent der Dreierpakete
-mindestens ein ICE. Ob es auf dem betrachteten Weg bezahlbar ist, gegen
-die sichtbare Ausrüstung hilft und rechtzeitig eingebaut werden kann,
-ist eine engere Frage. Der Wert des künftigen Forts bleibt offen.
-Die mögliche Gewinnsumme im Paket ist eine konservative Obergrenze.
-Sie kann H beim Ziehen weiter zu vorsichtig machen.
+**Wann eröffnet Ziehen eine Wertung?** In 16 von 45 Fällen zieht H ein
+ICE. Bei den Jahresgesprächen enthalten rund 74 Prozent der Dreierpakete
+mindestens ein ICE. Für den geprüften Weg müssen nach dem Ziehen noch
+zwei Klicks für das ICE und die Priorisierte Anforderung frei sein.
+Der Feuerwall vor F&E kostet fünf Credits. Für fünf Entwicklungen in sechs
+späteren Klicks braucht H nach beiden Aktivierungen noch vier Credits.
+Der sechste Klick kann den fehlenden Credit beschaffen.
+
+| Geld vor dem Ziehen | Passende Exemplare im Restbestand | Chance beim Basisnachzug |
+| --- | ---: | ---: |
+| 6 oder 9 | 0 | 0 % |
+| 10 | 2 | 4,44 % |
+| 11 | 4 | 8,89 % |
+
+Mit zehn Credits liegt die Trefferchance bei den Jahresgesprächen bei
+13,03 Prozent. Nur der Teil ohne zusätzliche Agenda und ohne konkurrierende
+Soforteinnahme erhält hier den offensiven Zuschlag. Der Hinweis auf ein
+mögliches Fort sagt weder einen Zugriff noch eine Wertung voraus.
+Der [Handvergleich](../../../packages/ai/src/simulation/corp-hand-outlook.ts)
+berücksichtigt den Pflichtnachzug und vermeidet eine doppelte Gutschrift
+für Handplatz oder Wertungstempo.
+
+Nach vorgegebenem Nachzug eines Datenwalls mit zehn Credits wählt H in
+der [Kontrollstellung](../../../packages/ai/src/simulation/meister-joint-defense.native.test.ts)
+das neue Fort und danach die Agenda. Vorher scheiterte die Bewertung am
+unbezahlbaren Schutz beider Zentralen für zwölf Credits. Defense prüft
+nun für die sichere Auslagerung die tatsächlich bezahlbaren Möglichkeiten
+beim Warten. Nach dem Einbau beträgt die gemeinsame Reserve sechs Credits.
+Die Wertung im zweiten Folgezug bleibt bedingt. Der Runner kann zwischen
+den Zügen neue Mittel beschaffen.
+
+Eine Gegenprobe mit vier Handkarten lässt einen Platz für den Nachzug.
+Bei zehn Credits führt Geldnehmen mit 29 gegenüber 28,76 Punkten. Bei
+elf Credits führt der einfache Nachzug mit 30,02 gegenüber 30 Punkten.
+Ohne den möglichen Wertungsweg reicht es auch dort nicht. H vergleicht
+den einfachen Nachzug dabei auch direkt mit den Jahresgesprächen.
+Der knappe Abstand belegt eine Entscheidung an der Bewertungsgrenze.
+Wie gut die Gewichte das tatsächliche Spiel abbilden, bleibt offen.
+
+Beim Abgleich der Vorschau mit dem letzten Klick gilt derselbe
+Ausgangspunkt. Die Vorschau nennt den Gesamtwert. Weist der letzte
+Klick nur die Veränderung aus, ergibt erst die Summe aus Ausgangswert
+(`originValue`) und Veränderung den vergleichbaren Wert.
 
 ### Datenmaurer im offenen Fort
 
@@ -1587,15 +1621,22 @@ führt nun das Stadtnetz Jerusalem in F&E mit +5,20 vor Geld mit −2 und
 dem offenen Einbau mit −3. Die Region kostet zwei Credits. Die drei
 Mauern kosten zusammen noch fünf statt elf und erhalten je eine Stärke.
 
-Nach vorgegebenem Einbau der Datenmaurer bleibt bei 47 der sofortige Rez
-bestehen. Das alte Wartefenster hatte keinen Preis. Jetzt sinkt die
-berechnete Exposition von 2,73 ohne Aktivierung auf 2,25 mit Aktivierung.
-Der Runner kann die Karte im offenen Fort für einen Credit entfernen.
-Bei einem direkten Angriff auf F&E nach vorgegebenem Warten aktiviert H
-die Karte rechtzeitig und erreicht denselben ICE-Preis und Kassenstand
-wie mit sofortigem Rez. Das spricht dafür, künftig das Warten mit
-Reaktion auf das tatsächliche Ziel gesondert zu bewerten. Der heutige
-Vergleich kennt diese bedingte Fortsetzung noch nicht.
+Bei 47 geht der Test vom tatsächlich gewählten Einbau der Datenmaurer aus.
+H wartet jetzt. Die errechnete Exposition beträgt 2,73 ohne Aktivierung
+und 2,25 mit Aktivierung. Beim direkten Angriff auf F&E kann H den zweiten
+Wert noch am ersten ICE erreichen. Die Reserve beträgt einschließlich
+der Datenmaurer 13 Credits. Entfernt der Runner die Karte zuerst für einen
+Credit, behält die Corp ihre 16 Credits. Der Schutz entfällt in diesem Fall.
+
+Die Engine berechnet die Brecherkosten aus der Stärke nach dem Rez.
+Beim direkten Run kosten Kristallwall, Datenwall 2.0 und Feuerwall den
+Runner mit den Datenmaurern 4, 2 und 5 Credits. Die Corp zahlt für die
+Mauern 2, 0 und 3. In der Gegenprobe mit zehn Runner-Credits aktiviert H
+alle drei und stoppt den Run. Bei den ursprünglichen 20 Credits erlaubt
+selbst die vollständige Abwehr noch einen Zugriff. H aktiviert in der
+Kontrolle nur die beiden inneren Mauern. Der Runner zahlt sieben Credits.
+Der Test gibt den direkten Run und die Brecherbedienung vor. Die Corp
+entscheidet an jedem Aktivierungsfenster selbst.
 
 ### Frühere Versuche nachprüfen
 

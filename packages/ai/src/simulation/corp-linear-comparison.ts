@@ -164,7 +164,7 @@ export function linearPositionValue(
   return { kind, components };
 }
 
-function ordinary(kind: "next" | "second", points: number) {
+export function ordinary(kind: "next" | "second", points: number) {
   return kind === "next"
     ? { kind, timing: 14, potential: 3 * points }
     : { kind, timing: 6, potential: points };

@@ -1176,8 +1176,12 @@ gemeinsam gezogene Agenden. Bei einfachem HQ-Zugriff gilt die Zahl der
 Runner-Klicks als Obergrenze. Nur ein belegter Stopp durch bereits aktives
 ICE kann den Zugriff auf null senken. Ein bedingter Wechsel verlangt
 einen eindeutigen Vorsprung vor allen gemessenen Enden, einen positiven
-Nutzungseffekt, keinen nötigen Abwurf und keine mögliche Gewinnsumme im
-gezogenen Paket. Nach dem Aufdecken wird neu entschieden.
+Nutzungseffekt und keinen nötigen Abwurf. Eine mögliche Gewinnsumme im
+gezogenen Paket sperrt den Wechsel, außer der Geldweg deckt HQ auch nach
+dem Tausch und ein offensiver Fortnutzen ist belegt. Ist die Empfehlung
+selbst ein Nachzug, muss der geschützte Wechsel zusätzlich jede andere
+bewertete Ziehalternative schlagen. Bei einer offenen Ziehbewertung
+bleibt die Empfehlung bestehen. Nach dem Aufdecken wird neu entschieden.
 
 Bei bereits gehaltener Agenda gelten engere Nachweise für den Vergleich.
 Er verlangt gedecktes F&E und einen belegten einfachen oder geschlossenen
@@ -1194,6 +1198,18 @@ selbst ein solcher Nachzug ist, darf ein eindeutiger gemessener Sieger
 sie ablösen. Er muss alle betrachteten Nachzüge mit Preis übertreffen,
 F&E schützen und darf das geprüfte Risiko nicht erhöhen. Bei fehlender
 Schätzung bleibt die Empfehlung bestehen.
+
+Bei drei Geldklicks als Vergleichsweg kann H einen Nachzug mit zwei
+Einbauten schätzen. Derzeit gilt das für eine einzelne Agenda, kein
+gehaltenes ICE, eine bekannte F&E-Schicht, keine weiteren Fortprojekte
+und keine sichtbaren Programme. Maßgeblich sind der gedruckte ICE-Preis,
+der sichtbare Stopp, die gemeinsame Reserve und die Frist nach beiden
+Aktivierungen. Das Modell zählt je Paket das günstigste passende ICE
+und trennt Handplatz, Exposition und Wertungstempo. Erst nach dem Ziehen
+prüfen die Fachmodule die wirklichen Angebote. Beim letzten Klick darf
+ein voll geschützter Agendaeinbau gegen die sicherste bezahlbare
+Verteidigung beim Warten antreten. Ungeklärte Alternativen sperren
+diesen Vergleich.
 
 Die Vorbereitung von HQ kann einen mit der Trefferchance gewichteten Klick
 beitragen, wenn das erste ICE dort nach einem Rez den sichtbaren Angriff
@@ -1232,9 +1248,14 @@ Wechsel nicht aus.
 vergleicht nach dem letzten Klick freiwillige Aktivierungen mit dem
 legalen Zugende. Aufschub betrifft nur reine passive ICE-Modifikatoren,
 die der Runner sofort günstig entfernen kann. Der Vergleich verlangt
-vollständige Preise für noch verdecktes ICE, gleiche Zugriffsrisiken,
-genügend Geld auch zum vollen Einzelpreis samt Aktivierung und eine
-ungebundene Abwehrempfehlung. Pflichten und die Prüfung des Zugendes
+vollständige Preise für noch verdecktes ICE, genügend Geld auch zum
+vollen Einzelpreis samt Aktivierung und eine ungebundene Abwehrempfehlung.
+Neben gleichen Zugriffsrisiken kann ein offenes Fort den Aufschub erlauben,
+wenn erst der Anlauf entscheidet, ob die Unterstützung gebraucht wird.
+Dafür muss die gemeinsame Reserve reichen, jede betroffene Schicht netto
+günstiger werden und der Schutz bei rechtzeitiger Aktivierung erhalten
+bleiben. Die passive Quelle selbst darf keine der Schichten schützen,
+die ein Runner vor dem Trash dieser Quelle passieren muss. Pflichten und die Prüfung des Zugendes
 bleiben bestehen. Beim Anlaufen des ICE kann eine eindeutig passende,
 netto günstige Vorbereitung vor dem bereits geprüften ICE-Rez erfolgen.
 Danach führt wieder das aktuelle Engine-Angebot. Am Server selbst ist die
@@ -3785,11 +3806,14 @@ Freigabe nicht. Die legale Aktion bleibt im Angebot.
 **Zwei Aktivierungen im Run.** Bei festem Preis und gleicher sicherer
 Abwehr kann die Corp den teureren äußeren Stopp auslassen. Der innere
 Stopp muss im tatsächlichen Ablehnungszweig finanziert und wirksam sein.
-Nur ein gesonderter Engine-Nachweis `corpApproachRezPair` in der Corp-Sicht
-belegt zusätzlich, dass die beiden äußeren festen Schichten im ersten
-gewöhnlichen Anlauf zusammenwirken können. Die KI bindet ihn an Version,
-Run, Fort, Reihenfolge und beide Preise. Gemeinsam bezahlte sichere Abwehr
-geht einer nur teilweise wirksamen inneren Alternative vor. Die isolierte
+Der Engine-Nachweis `corpApproachRezComposition` bleibt in der Corp-Sicht.
+Er belegt, welche festen Schichten bis zum aktuellen ICE unabhängig
+voneinander aktivierbar sind. Die KI bindet ihn an Version, Run, Fort,
+Reihenfolge und Einzelpreise. Bereits aktive Schichten tragen keinen
+erneuten Preis. Der Nachweis erlischt mit dem nächsten Schritt. Defense
+prüft beim nächsten ICE den Restweg mit den verbliebenen Mitteln.
+Gemeinsam bezahlte sichere Abwehr geht einer nur teilweise wirksamen
+inneren Alternative vor. Die isolierte
 `unrezzedOuterContinuation` bleibt an das Auslassen der genannten ICE
 gebunden. Die Engine bietet jeden tatsächlichen Rez separat an. Siehe
 [Kontrollstellungen](projekt-meister.md#zweite-p2-schutzschicht-vor-fe).

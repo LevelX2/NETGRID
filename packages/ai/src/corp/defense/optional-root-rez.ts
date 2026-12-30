@@ -216,13 +216,43 @@ export function reviewClosingRezs(
             card.trashCost,
             campaignIceProtection(input, site, Math.max(0, cost)),
           );
+    // Compare three branches. A direct run can buy the same passive
+    // effect at approach, before any of the covered layers is used.
+    // A prior trash removes the effect in both branches, but only the
+    // up-front purchase spends cash. Never assume another asset or a
+    // later payment can repair a shortfall.
     const comparable =
       wait.price.cash === v.own.credits &&
-      rez.view.opponent.credits === wait.view.opponent.credits &&
+      rez.view.opponent.credits === wait.view.opponent.credits;
+    const equivalent =
       wait.price.terminal === rez.price.terminal &&
       wait.price.maximum === rez.price.maximum &&
       wait.price.exposure === rez.price.exposure &&
       JSON.stringify(wait.price.servers) === JSON.stringify(rez.price.servers);
+    const reactive =
+      impact?.length &&
+      !site.ice.length &&
+      wait.price.terminal === rez.price.terminal &&
+      rez.price.maximum <= wait.price.maximum &&
+      rez.price.exposure <= wait.price.exposure &&
+      rez.price.reserve + cost <= wait.price.cash &&
+      impact.every(
+        (x) =>
+          x.site !== site.id &&
+          x.before.rez - x.after.rez > cost &&
+          x.after.strength !== undefined &&
+          x.before.strength !== undefined &&
+          x.after.strength >= x.before.strength &&
+          x.before.payment &&
+          x.after.payment,
+      )
+        ? {
+            reserve: rez.price.reserve + cost,
+            exposureOnApproach: rez.price.exposure,
+            cashIfRemoved: wait.price.cash,
+            cashIfUsed: rez.price.cash,
+          }
+        : undefined;
     const exposed =
       trash?.route === "readily_paid_trash" &&
       trash.fundingClicks === 0 &&
@@ -230,6 +260,7 @@ export function reviewClosingRezs(
     const defer =
       !!impact?.length &&
       comparable &&
+      (equivalent || !!reactive) &&
       exposed &&
       cost > 0 &&
       !action.targetRequirements.length &&
@@ -246,6 +277,7 @@ export function reviewClosingRezs(
       price: rez.price,
       cost,
       impact,
+      ...(defer && reactive ? { reactive } : {}),
       trash,
       reason: defer ? ("wait_for_approach" as const) : ("compare_now" as const),
     };
