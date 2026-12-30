@@ -7,7 +7,10 @@ import {
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { encounterIce } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  encounterIce,
+  toCorpTurnFromRunnerMain,
+} from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
   apply,
   offer,
@@ -18,6 +21,7 @@ import { fixture as bodyguardFixture } from "../../../../tests/maintenance-windo
 import {
   choiceOptionPresentationTooltip,
   runBreakerActionHint,
+  splitLegalActions,
 } from "../../app/action-board-ui";
 import type { AppLocale } from "../../i18n/locale";
 import type { PlayerView } from "../../lib/presented-player-view";
@@ -76,12 +80,17 @@ function renderChoice(
             <LegalActionsPanel
               cardPreview={{
                 cardDetailsById: {},
-                cardDetailRequests: { failedDetailIds: new Set(), requestCardDetail: () => {} },
+                cardDetailRequests: {
+                  failedDetailIds: new Set(),
+                  requestCardDetail: () => {},
+                },
                 displayMode: "placeholder",
                 onFocusCard: () => {},
               }}
               view={view}
-              primaryActions={view.legalActions}
+              primaryActions={
+                splitLegalActions(view.legalActions).primaryActions
+              }
               contextualActions={[]}
               selectedContext={null}
               hasHiddenContextActions={false}
@@ -229,8 +238,32 @@ describe("encounter decision presentation", () => {
     },
   );
 
+  it.each(["runner", "corp"] as const)(
+    "puts early turn end first and the repeatable basic credit last for %s",
+    (side) => {
+      const start = bodyguardFixture([]).state;
+      const state = side === "runner" ? start : toCorpTurnFromRunnerMain(start);
+      const native = getPlayerView(state, side);
+      for (const view of [native, buildMatchPlayerOffer(native)]) {
+        const before = structuredClone(view);
+        const markup = renderChoice(view, "de", "panel");
+        const buttons = [
+          ...markup.matchAll(/<button[^>]*data-action-type="([^"]+)"[^>]*>/g),
+        ];
+        expect(buttons[0]?.[1]).toBe("end_turn");
+        expect(buttons[0]?.[0]).toContain('data-action-tone="danger"');
+        expect(buttons.slice(-2).map((button) => button[1])).toEqual([
+          "draw_card",
+          "gain_credit",
+        ]);
+        expect(buttons.at(-1)?.[0]).toContain('data-preferred-action="true"');
+        expect(view).toEqual(before);
+      }
+    },
+  );
+
   it.each(["de", "en", "fr"] as const)(
-    "omits the runner hint while pumping, breaking and passing in %s",
+    "keeps the next break at the bottom, then offers passage in %s",
     (locale) => {
       const setup = bodyguardFixture([712]);
       let state = choose(encounterIce(setup.state, "rd", 691), "decline");
@@ -244,7 +277,22 @@ describe("encounter decision presentation", () => {
         const runner = getPlayerView(state, "runner");
         for (const view of [runner, buildMatchPlayerOffer(runner)]) {
           const markup = renderChoice(view, locale, "run");
-          expect(markup).toContain(`data-action-type="${type}"`);
+          const buttons = [
+            ...markup.matchAll(/<button[^>]*data-action-type="([^"]+)"[^>]*>/g),
+          ];
+          expect(buttons.at(-1)?.[1]).toBe(type);
+          expect(buttons.at(-1)?.[0]).toContain('data-preferred-action="true"');
+          expect(markup.indexOf('class="encounterFocus"')).toBeLessThan(
+            markup.indexOf('class="runActionBar"'),
+          );
+          if (type === "break_subroutine") {
+            expect(buttons[0]?.[1]).toBe("continue_run");
+            expect(buttons[1]?.[0]).toContain('data-action-tone="warning"');
+            if (buttons.length === 4) {
+              expect(buttons[2]?.[0]).toMatch(/aria-label="[^"]*2/);
+              expect(buttons[3]?.[0]).toMatch(/aria-label="[^"]*1/);
+            }
+          }
           expect(markup).not.toContain("runBreakerHint");
         }
         if (type === "continue_run") {
@@ -264,7 +312,10 @@ describe("encounter decision presentation", () => {
       const state = choose(encounterIce(setup.state, "rd", 691), "decline");
       const runner = getPlayerView(state, "runner");
       for (const view of [runner, buildMatchPlayerOffer(runner)]) {
-        expect(renderChoice(view, locale, "run")).toContain(
+        const markup = renderChoice(view, locale, "run");
+        expect(markup).toContain('data-reserve-action="true"');
+        expect(markup).not.toContain("data-preferred-action");
+        expect(markup).toContain(
           `<p class="runHint runBreakerHint">${expected[locale].unavailable}</p>`,
         );
       }

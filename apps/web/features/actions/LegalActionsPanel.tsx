@@ -1,10 +1,8 @@
 "use client";
 
 import { useContext } from "react";
-import {
-  groupAmountActions,
-  isAmountChoice,
-} from "../../app/action-board/amount-actions";
+import { isAmountChoice } from "../../app/action-board/amount-actions";
+import { orderedActionGroups } from "../../app/action-board/run-actions";
 import { AmountActions } from "./AmountActions";
 import { useBoardLayout } from "../game-board/BoardLayout";
 import {
@@ -29,7 +27,6 @@ import {
   choiceOptionPresentationLabel,
   choiceOptionPresentationTooltip,
   choicePromptPresentationLabel,
-  actionButtonTone,
   actionSlotDisplay,
   actionsInteractionAmbience,
   choiceInteractionAmbience,
@@ -512,8 +509,9 @@ export function LegalActionsPanel({
       </section>
     );
   }
-  const renderActions = (actions: LegalAction[], primary: boolean) =>
-    groupAmountActions(menuActions(actions)).map((entry) => {
+  const ordered = orderedActionGroups(view, menuActions(primaryActions));
+  const renderActions = (groups: typeof ordered, primary: boolean) =>
+    groups.entries.map(({ entry, tone }) => {
       if (entry.kind === "amount") {
         const first = entry.options[0]!.action;
         return (
@@ -541,10 +539,11 @@ export function LegalActionsPanel({
           }
           key={action.actionId}
           {...actionLabels(action)}
-          tone={actionButtonTone(view, action)}
+          tone={tone}
           onClick={() => selectAction(action)}
           disabled={disabled}
           data-testid="action-button"
+          data-preferred-action={action === ordered.preferred || undefined}
           data-action-type={action.type}
         />
       );
@@ -570,8 +569,10 @@ export function LegalActionsPanel({
         actionCapacities={actionCapacities}
         activeAiSide={activeAiSide}
       />
-      <div className="actions">
-        {renderActions(primaryActions, true)}
+      <div
+        className="actions"
+        data-reserve-action={ordered.reserve || undefined}
+      >
         {selectedContext ? (
           <div className="actionGroup selectedActionGroup">
             <div className="selectedActionTitle">
@@ -586,7 +587,10 @@ export function LegalActionsPanel({
                 <X size={14} />
               </button>
             </div>
-            {renderActions(contextualActions, false)}
+            {renderActions(
+              orderedActionGroups(view, menuActions(contextualActions)),
+              false,
+            )}
             {contextualActions.length === 0 ? (
               <p className="meta">{t("noActionForSelection")}</p>
             ) : null}
@@ -594,6 +598,7 @@ export function LegalActionsPanel({
         ) : hasHiddenContextActions ? (
           <p className="meta">{hiddenContextHint ?? t("chooseActionHint")}</p>
         ) : null}
+        {renderActions(ordered, true)}
         {!botControlVisible && empty ? (
           <p className="meta">{t("noAction")}</p>
         ) : null}

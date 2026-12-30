@@ -242,6 +242,29 @@
   gap: 8px;
 }
 
+/* Leave the usual click target empty when only risky offers remain. */
+:is(.actions, .runActionBar)[data-reserve-action]::after {
+  content: "";
+  min-height: 52px;
+  pointer-events: none;
+}
+
+.actionButton[data-preferred-action] {
+  box-shadow: inset 4px 0 var(--ok);
+}
+
+@media (min-width: 1181px) {
+  .actionDock .actionButton[data-preferred-action] {
+    /* Keep a two-line label and a single-line label at the same height. */
+    min-height: 52px;
+  }
+
+  .actionDock .runTimeline.overlay {
+    /* Match the regular section's 12px inset, including the run border. */
+    padding-bottom: 11px;
+  }
+}
+
 .legalActionsHeader {
   display: flex;
   align-items: center;
