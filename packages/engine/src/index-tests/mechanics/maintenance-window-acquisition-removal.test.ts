@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { readRevealedSearchInstallReceipt } from "@netgrid/shared";
 import * as registry from "../../card-implementations/registry";
 import { publicInstallationOf } from "../../game/state/public-installation";
 import { cardSpec as friends } from "../../../../cards/src/specs/maintenance-window/mw_c30_forced-divestment.card-spec";
@@ -70,6 +71,15 @@ describe("Tool Index normal Stack search", () => {
     const after = choose(opened, target);
     expect(after.runner.grip).toContain(target);
     expect(after.runner.rig.programs).not.toContain(target);
+    for (const side of ["runner", "corp"] as const) {
+      const a = getPlayerView(opened, side).publicEvents.at(-1)!;
+      const b = getPlayerView(after, side).publicEvents.at(-1)!;
+      const origin = a.publicPayload.chronicleParts?.find(p => p.receipt.kind === "revealedSearchInstall");
+      const result = b.publicPayload.chronicleParts?.find(p => p.receipt.kind === "revealedSearchInstall");
+      expect(origin && readRevealedSearchInstallReceipt(a, origin)).toMatchObject({ phase: "opened", searchOnly: true, played: false, paidCredits: 0, sourceTrashed: true });
+      expect(result && readRevealedSearchInstallReceipt(b, result)).toMatchObject({ phase: "searched", foundDefinitionIds: [223] });
+      expect(result?.status).toBe("completed");
+    }
     expect(after.randomCounter).toBeGreaterThan(before.randomCounter);
     replay(before, after);
     const publicText = JSON.stringify(getPlayerView(after, "corp"));
@@ -102,6 +112,10 @@ describe("Tool Index normal Stack search", () => {
         selectedCount: 0,
         shufflePerformed: true,
       });
+      const e = getPlayerView(after, "corp").publicEvents.at(-1)!;
+      const part = e.publicPayload.chronicleParts?.find(p => p.receipt.kind === "revealedSearchInstall");
+      expect(part && readRevealedSearchInstallReceipt(e, part)).toMatchObject({ phase: "searched", foundDefinitionIds: [] });
+      expect(part?.status).toBe("completed");
       replay(before, after);
     },
   );

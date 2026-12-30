@@ -66,22 +66,47 @@ export function revealedSearchInstallRenderable(event: PublicGameEvent, cards?: 
     ...("targetDefinitionId" in facts && facts.targetDefinitionId !== undefined ? [facts.targetDefinitionId] : [])];
   return ids.every(id => isCardDefinitionId(id) && !!publicCardTitle(id, cards, language));
 }
+function ownsSearchOnlySourceTrash(event: PublicGameEvent) {
+  const local = revealedSearchInstallPart(event);
+  return local?.facts.phase === "opened" && "searchOnly" in local.facts && local.facts.searchOnly === true &&
+    local.facts.sourceTrashed === true && !event.publicPayload.resolvedEffects?.some(effect =>
+      effect.visibility === "public" && effect.sourceDefinitionId === local.facts.sourceDefinitionId &&
+      (effect.kind === "trash_source" || effect.kind === "trash_source_when_empty"));
+}
+
 /** Remove only the migrated primary facts; independent effects/choices remain. */
 export function withoutRevealedSearchInstallPrimary(event: ChoiceEvent): ChoiceEvent {
   const p = { ...event.publicPayload };
-  if (p.hiddenZoneAction === "p3_37_search_stack_to_grip") {
-    delete p.hiddenZoneAction;
-    delete p.publicRevealKind;
-    delete p.publicRevealDefinitionId;
-    delete p.publicRevealDefinitionIds;
-    delete p.revealedCount;
-    delete p.selectedCount;
-    delete p.movedCardCount;
-    delete p.shufflePerformed;
-    delete p.searchedZone;
-    delete p.searchDestination;
-  }
   const local = revealedSearchInstallPart(event);
+  const searchOnly = local?.facts.phase === "searched" || local?.facts.phase === "opened" && "searchOnly" in local.facts && local.facts.searchOnly === true;
+  // The canonical public ability envelope mirrors flat facts in targets/amounts.
+  // Consume the same verified fact through both representations, not an
+  // unrelated nested result or a separate set of presentation rules.
+  const claim = (key: keyof PublicGameEvent["publicPayload"]) => {
+    const value = p[key];
+    if (searchOnly && value !== undefined && typeof key === "string") {
+      if (p.targets?.[key] === value) { p.targets = { ...p.targets }; delete p.targets[key]; }
+      if (p.amounts?.[key] === value) { p.amounts = { ...p.amounts }; delete p.amounts[key]; }
+    }
+    delete p[key];
+  };
+  if (p.hiddenZoneAction === "p3_37_search_stack_to_grip") {
+    claim("hiddenZoneAction");
+    claim("publicRevealKind");
+    claim("publicRevealDefinitionId");
+    claim("publicRevealDefinitionIds");
+    claim("revealedCount");
+    claim("selectedCount");
+    claim("movedCardCount");
+    claim("shufflePerformed");
+    claim("searchedZone");
+    claim("searchDestination");
+  }
+  if (ownsSearchOnlySourceTrash(event)) {
+    claim("sourceTrashed");
+    if (p.trashedCardDefinitionId === local?.facts.sourceDefinitionId) claim("trashedCardDefinitionId");
+  }
+  if (local?.facts.phase === "searched" && p.shuffled === true) claim("shuffled");
   if (p.drawInstallFromSearch === true && local?.facts.phase !== "installed") {
     delete p.drawInstallFromSearch;
     delete p.drawInstallSourceDefinitionId;
@@ -97,13 +122,16 @@ export function revealedSearchInstallStandaloneTitle(event: PublicGameEvent, car
   if (!local || !revealedSearchInstallRenderable(event, cards)) return;
   const {part, facts} = local;
   const source = cardName(facts.sourceDefinitionId,cards,t);
-  if (facts.phase === "opened") return [t("resultList.played",{source}), ...("paidCredits" in facts && typeof facts.paidCredits === "number" && facts.paidCredits > 0 ? [t("resultList.paid",{amount:facts.paidCredits})] : []),t("resultList.searchOpen")].join(" ");
+  if (facts.phase === "opened") return [t("searchOnly" in facts && !facts.played ? "resultList.activated" : "resultList.played",{source}),
+    ...("paidCredits" in facts && typeof facts.paidCredits === "number" && facts.paidCredits > 0 ? [t("resultList.paid",{amount:facts.paidCredits})] : []),
+    ...(ownsSearchOnlySourceTrash(event) ? [t("details.sourceTrashed",{source})] : []),t("resultList.searchOpen")].join(" ");
   const parts: string[] = [];
   if (part.step === 1) {
     const ids = facts.foundDefinitionIds.filter(isCardDefinitionId);
     parts.push(ids.length ? t("details.searchRevealed",{target:ids.map(id=>cardName(id,cards,t)).join(", ")}) : t("details.searchPrivate",{count:0}), t("details.searchShuffled"));
   }
-  if (facts.phase !== "empty") {
+  if (facts.phase === "searched") parts.unshift(t("resultList.source",{source}));
+  else if (facts.phase !== "empty") {
     if (facts.phase === "installed" && "targetDefinitionId" in facts && isCardDefinitionId(facts.targetDefinitionId) && "installCredits" in facts && typeof facts.installCredits === "number")
       parts.push(t("details.searchInstall_installed",{source,target:cardName(facts.targetDefinitionId,cards,t),credits:facts.installCredits}));
     else parts.push(t(`details.searchInstall_${facts.phase === "found" ? "drawing" : facts.phase}`,{source}));
@@ -274,6 +302,7 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
       const phase = facts.phase;
       if (phase === "opened") {
         if ("paidCredits" in facts && typeof facts.paidCredits === "number" && facts.paidCredits > 0) add(`${prefix}:search-cost`,t("resultList.paid",{amount:facts.paidCredits}));
+        if (ownsSearchOnlySourceTrash(event)) add(`${prefix}:search-source-trash`,t("details.sourceTrashed",{source}));
         add("search:progress",t("resultList.searchOpen"),[],true);
       } else {
         if (step.part.step === 1) {
@@ -288,7 +317,7 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
         else if (phase === "installed" && "targetDefinitionId" in facts && isCardDefinitionId(facts.targetDefinitionId) && "installCredits" in facts && typeof facts.installCredits === "number") {
           const id = facts.targetDefinitionId;
           add("search:progress",`${cardName(id,cards,t)} ${t("details.searchInstalled",{credits:facts.installCredits})}`,[id]);
-        } else if (phase === "empty") rows.delete("search:progress");
+        } else if (phase === "empty" || phase === "searched") rows.delete("search:progress");
       }
     }
     if (receipt.kind==="effect") addEffects([receipt.effectId]);
@@ -330,8 +359,9 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
   const action=plan.anchor.publicPayload.actionType??plan.anchor.type;
   const actionUse=plan.ownsAction ? actionUseFromPayload(plan.anchor.publicPayload,t):undefined;
   const only=plan.steps.length===1 ? plan.steps[0] : undefined;
-  const standaloneTitle=only && !plan.ownsAction && only.step.part.step>1 &&
+  const standaloneTitle=only && !plan.ownsAction &&
     only.step.part.receipt.kind==="revealedSearchInstall" &&
+    (only.step.part.step>1 || only.step.part.receipt.phase === "searched") &&
     only.step.part.status!=="open" && rows.size===1
       ? revealedSearchInstallStandaloneTitle(only.event,cards,t) : undefined;
   return {

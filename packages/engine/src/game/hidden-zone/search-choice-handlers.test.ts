@@ -1,4 +1,4 @@
-import { type RandomPurpose } from "@netgrid/shared";
+import { bindChoiceSource, type RandomPurpose } from "@netgrid/shared";
 import type {
   ChoiceSource,
   CardDefinition,
@@ -309,6 +309,31 @@ describe("hidden-zone search choice handlers", () => {
     expect(testHost.legalAction.payload).not.toHaveProperty(
       "publicRevealDefinitionId",
     );
+  });
+
+  it("keeps a controlled alternate private parameter profile separate from the public profile of the same definition", () => {
+    // Synthetic multi-profile continuation, not a new card or a claimed native capability.
+    // The existing public capability of the definition is exercised natively in per-card-followups.
+    const definitionId = 389 as CardDefinitionId;
+    const search = (reveal: "reveal" | "private") => {
+      const current = choice({ source: bindChoiceSource("p3_37.search_stack_to_grip", {
+        sourceCardId, sourceDefinitionId: definitionId, filter: "program", reveal,
+        shuffle: "shuffle", stateVersion: 1,
+      }) });
+      return host({
+        ...current, sourceCardInstanceId: sourceCardId, sourceCardDefinitionId: definitionId,
+      }, playerAction(`card_${programId}`), {
+        stack: [programId, secondProgramId],
+        definitions: { [sourceCardId]: definition(definitionId, "resource") },
+      });
+    };
+    const ordinary = search("private");
+    const result = handleHiddenZoneSearchChoice(ordinary);
+    expect(result).toMatchObject({ handled: true, movedCardIds: [programId], shufflePerformed: true });
+    expect(ordinary.state.runner.grip).toContain(programId);
+    expect(ordinary.legalAction.payload).not.toHaveProperty("publicRevealDefinitionId");
+    const migrated = search("reveal");
+    expect(() => handleHiddenZoneSearchChoice(migrated)).toThrow("revealed_search_only_origin_invalid");
   });
 
   it("handles trash search-to-grip choices without stack shuffle", () => {

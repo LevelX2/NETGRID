@@ -428,6 +428,9 @@ export function payActivatedCardImplementationCosts(
     deps.spendClick(state, side);
   }
   if (creditCost > 0) deps.spendCredits(state, side, creditCost);
+  if (side === "runner" && ability.effects.some(effect => effect.kind === "search_stack_to_grip" &&
+      effect.revealToCorp && effect.shuffleAfterwards && effect.installFoundCard !== true))
+    publicPayload.revealedSearchActivationPaidCredits = creditCost;
   if (ability.effects.some(effect => effect.kind === "prepare_ice_encounter_strength" || effect.kind === "expose_installed_card"))
     publicPayload.exposureActivationPaidCredits = creditCost;
   if (legalAction.runEncounterProjectionQuote)

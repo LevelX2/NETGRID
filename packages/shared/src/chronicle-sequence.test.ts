@@ -63,7 +63,7 @@ function hqEvent(version: number, origin: number, phase: "choose" | "shown" | "d
 /** Synthetic public search receipts; actual native payment and disclosure are tested at their owners. */
 function searchEvent(version: number, origin: number, step: number, phase: string, found: number[] = [1241, 1241]): PublicGameEvent {
   const opening = phase === "opened";
-  const terminal = ["empty", "unavailable", "installed", "declined"].includes(phase);
+  const terminal = ["empty", "unavailable", "installed", "declined", "searched"].includes(phase);
   const claim = { originStateVersion: origin, startId: 7, step, owner: "runner", sourceDefinitionId: 1221,
     status: phase === "declined" ? "declined" : terminal ? "completed" : "open",
     receipt: { kind: "revealedSearchInstall", phase, ...(!opening && { foundDefinitionIds: found }) } } as PublicChroniclePart;
@@ -77,7 +77,7 @@ function searchEvent(version: number, origin: number, step: number, phase: strin
       ...(step === 1 && { searchDestination: "runner_grip", selectedCount: found.length, movedCardCount: found.length,
         ...(found.length && { publicRevealKind: "reveal", publicRevealDefinitionId: found[0], revealedCount: found.length,
           ...(found.length > 1 && { publicRevealDefinitionIds: found.join(",") }) }) }),
-      ...(!opening && phase !== "empty" && { drawInstallFromSearch: true, drawInstallSourceDefinitionId: 1221,
+      ...(!opening && phase !== "empty" && phase !== "searched" && { drawInstallFromSearch: true, drawInstallSourceDefinitionId: 1221,
         drawInstallDrawnCount: 0, drawInstallStatus: phase === "found" ? "drawing" : phase }),
       ...(phase === "installed" && { drawInstallTargetDefinitionId: found[0], drawInstallCredits: 0 }) } };
 }
@@ -118,6 +118,28 @@ describe("chronicle projection of accepted public event windows (synthetic)", ()
     expect(hq.diagnostics).toEqual([]);
     expect(hq.sequences.map(g => g.steps.map(s => s.event.eventId))).toEqual([[21,25,26],[22,23,24],[27]]);
 
+  });
+
+  it("keeps search-only completion and the existing installation variant on the same slot (synthetic)", () => {
+    const begin = (version: number) => {
+      const e = searchEvent(version, version, 0, "opened");
+      e.publicPayload.chronicleParts![0]!.receipt = { kind: "revealedSearchInstall", phase: "opened", searchOnly: true };
+      return e;
+    };
+    const one = begin(40), finish = searchEvent(41,40,1,"searched",[1241,1241]);
+    const two = begin(42), empty = searchEvent(43,42,1,"searched",[]);
+    const complete = projectChronicleSequences([one,finish,two,empty]);
+    expect(complete.diagnostics).toEqual([]);
+    expect(complete.sequences.map(s=>s.steps.map(step=>step.part.step))).toEqual([[0,1],[0,1]]);
+    expect(complete.sequences.map(s=>s.steps.at(-1)!.part.status)).toEqual(["completed","completed"]);
+    const clipped = projectChronicleSequences([finish]);
+    expect(clipped.sequences.every(s=>s.condition!=="continuous")).toBe(true);
+    const install = searchEvent(41,40,1,"offered");
+    expect(projectChronicleSequences([one,install]).diagnostics.length).toBeGreaterThan(0);
+    expect(projectChronicleSequences([searchEvent(40,40,0,"opened"),finish]).diagnostics.length).toBeGreaterThan(0);
+    // Controlled synthetic missing event, not an actual game history/undo.
+    const later = searchEvent(42,40,1,"searched",[1241]);
+    expect(projectChronicleSequences([one,later]).sequences.every(s=>s.condition!=="continuous")).toBe(true);
   });
 
   it("keeps effect ids across visibility gaps, two starts and a replacement on a later revision", () => {
