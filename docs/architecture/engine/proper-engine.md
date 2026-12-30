@@ -31,9 +31,9 @@ RGE-U05, U07 und U08 wurden mit `4386aaf856` integriert. Die vier
 auf lokalem `main` integriert. Die [HIGH-Gruppe aus RGE-15](#auswertung-rge-15)
 ist mit `eeeca861e7` integriert. Die [beiden HIGH-Gruppen aus RGE-16](#auswertung-rge-16)
 sind mit `6f65f6102b` integriert. Die [Vorschauen aus RGE-17](#auswertung-rge-17)
-sind im Arbeitsbranch korrigiert. Die [Kartenliste](#karten-und-funktionen-aus-rge-u02)
+sind mit `47f00288af` integriert. Die [Kartenliste](#karten-und-funktionen-aus-rge-u02)
 ordnet die vier eingesparten Kopien ihren Aufrufern zu.
-Die lokale Auswertung bis RGE-17 umfasst **1.128 von 1.637** ursprünglichen
+Die lokale Auswertung bis RGE-18 umfasst **1.217 von 1.637** ursprünglichen
 Pfaden. Lieferung, lokale Korrektur und abschließende Abnahme werden
 getrennt geführt.
 
@@ -68,15 +68,19 @@ getrennt geführt.
   ist geliefert. Alle 70 Pfade und Git-Objektkennungen stimmen mit
   `cc7ddd1179` überein. Dot meldete eine bedingte MEDIUM-Gruppe
   mit zwei Stellen und kein HIGH.
-- [RGE-18](https://chatgpt.com/space/page_72818661fdfc8191aadcaf64eb63cb32) bis
+- [RGE-18](https://chatgpt.com/space/page_72818661fdfc8191aadcaf64eb63cb32)
+  ist geliefert und [lokal ausgewertet](#auswertung-rge-18). Alle 89 Pfade
+  sind zugeordnet. Der [Optimierungsplan für Runner-Vorschauen](#optimierungsplan-für-runner-vorschauen)
+  enthält zwei Vorschläge für gemeinsame Funktionen und eine Messaufgabe.
+- [RGE-19](https://chatgpt.com/space/page_dd226e4d9f6c81918cbb9722b7b39a8e) bis
   [RGE-22](https://chatgpt.com/space/page_6745b8f4d2388191b20a92ee0538c48e) sowie der
   [Gesamtabgleich RGE-23](https://chatgpt.com/space/page_d50ee2d5a9188191a214b6bb874e7bdc)
   sind geliefert. Dot meldet Einzelbelege für alle 1.637 historischen
   Pfade. Die lokale Auswertung dieser weiteren Rückgaben steht noch aus.
 - Die sechs [P2-Aufträge nach dem Piloten](#p2-aufträge-nach-dem-piloten)
   betreffen die Vorschau aus RGE-13, eine wiederholte Suche und die vier
-  umgesetzten Vorschläge zur Wiederverwendung. Als Nächstes die 89 Pfade
-  aus RGE-18 für Runner- und Begegnungsvorschauen abgleichen.
+  umgesetzten Vorschläge zur Wiederverwendung. Als Nächstes die 77 Pfade
+  aus RGE-19 für Laufzeit, Schnittstellen und Verdrahtung abgleichen.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -427,6 +431,72 @@ Angebot, Kosten, Spielersichten, Zufallsfolge und StateHash übereinstimmen.
 Geänderte Finanzierung, ein anderes Timing oder ein Zweig gleicher Version
 müssen getrennt bleiben. Die Neuprüfung externer Aktionen in `applyAction`
 bleibt in jedem Fall erhalten.
+
+## Auswertung RGE-18
+
+Auf `47f00288af` sind von 89 Quellen 86 unverändert. Alle 89 Einzelnachweise
+und die sieben Referenzdateien stimmen mit ihren Git-Objekten auf
+`cc7ddd1179` überein. Die vier Abschnitte umfassen 25, 27, 22 und 15 Pfade.
+Die lokale Prüfung der Änderungen und der offenen Frage ergab keinen
+neuen HIGH- oder MEDIUM-Befund.
+
+**Lastregler (Load Regulator).** Der Name *Pressure Valve* in der Rückgabe
+stammt aus dem [Dateinamen der Karte 624](../../../packages/cards/src/specs/maintenance-window/mw_c21_pressure-valve.card-spec.ts).
+Der Rez kostet zwei Credits. Die Verstärkung um vier in der Begegnung
+kostet keine Credits. Erst die getrennte Reparatur in der Hauptphase
+kostet einen Klick und einen Credit. Die [Vorbereitung](../../../packages/engine/src/game/view/visible-encounter-strength-preparation-quote.ts)
+darf die Reparatur nicht in die Begegnung einrechnen. Dots LOW-Hinweis
+wird erst bei einem weiteren passenden Upgrade mit kostenpflichtiger
+Stärkeaktivierung relevant. Dann nach dem Rez die frei verwendbaren
+Credits wie bei [RGE-17](#auswertung-rge-17) prüfen und eine reine
+Installationsreserve als Gegenfall verwenden.
+
+**Drei Änderungen seit dem Auftrag.** Die [Trace-Vorschau](../../../packages/engine/src/game/view/visible-runner-trace-support-quote.ts)
+verwendet die gemeinsamen Leser aus RGE-U02 und RGE-U07. Der
+[Tag-Test](../../../packages/engine/src/game/view/tag-credit-exchange.native.test.ts)
+bindet die Vermeidung an eine Quelle. Die [Ziehkosten](../../../packages/engine/src/game/view/runner-draw-tax-quote.ts)
+berücksichtigen die Fortsetzung einer bereits finanzierbaren, gebundenen
+Aktion. Nur deren passendes Kostenfenster wird auf der Kopie geschlossen.
+
+**Nachweis.** Neun Engine- und 15 KI-Fälle bestanden. Geprüft wurden
+unter anderem die tatsächlichen Kosten von Rez und Reparatur, Stoppwirkung
+bei verschiedenen Runner-Guthaben, neue Informationen bei Installationen,
+Trace-Unterstützung, Tagvermeidung und Ziehkosten mit null oder drei
+Steuerquellen. Die 89 Dateinachweise belegen die statische Abdeckung.
+Die Laufzeitprüfungen betreffen die genannten Gegenfälle.
+
+### Optimierungsplan für Runner-Vorschauen
+
+1. **Gemeinsame Prüfung nach einer Installation.** Die Vorschauen für
+   [Looking Glass](../../../packages/engine/src/game/view/runner-initial-pool-install-quote.ts)
+   und [Hot Plug Bay](../../../packages/engine/src/game/view/runner-pre-encounter-install-quote.ts)
+   vergleichen Forts, ICE-Reihenfolge und vorher bekannte Karten im Fort
+   und im Rig nahezu gleich. Diesen Vergleich einmal im Bereich der
+   Runner-Sicht implementieren. Eingaben sind der Ausgangszustand und
+   die beiden bereits erzeugten Sichten. Offene Wahl, Zufall und neue
+   Information müssen weiterhin zu einer unvollständigen Vorschau führen.
+   R&D und Ziel im Rig bleiben beim ersten Aufrufer, laufender Run,
+   angegriffenes ICE und Klickstand beim zweiten. Als Gegenproben dienen
+   die Tests zu [Looking Glass](../../../packages/engine/src/game/view/runner-initial-pool-install-quote.test.ts)
+   und [Hot Plug Bay](../../../packages/ai/src/runner/run-window/hot-plug-bay.native.test.ts).
+2. **Automatischen Trace-Erfolg aus sichtbaren Karten bestimmen.** Zwei
+   Zweige der [Gebotswirkung](../../../packages/engine/src/game/view/visible-trace-bid-effect.ts)
+   und die [Startverstärkung](../../../packages/engine/src/game/view/visible-trace-start-boost.ts)
+   übergeben denselben Filter für offene Runner-Karten an
+   `traceAutoSuccessSource`. Den Aufruf einmal kapseln. Die
+   [eigene Reaktion des Runners](../../../packages/engine/src/game/view/trace-start-reaction-quote.ts)
+   benötigt die eigene Kartensicht. Sie bleibt getrennt. Die beiden
+   Gebotszweige schließen einander aus. Hier sinkt der Pflegeaufwand,
+   die Anzahl der Aufrufe pro Gebot bleibt gleich.
+3. **Zweite Kopie bei fortgesetztem Ziehen messen.**
+   `resumedPrintedDrawPayment` kopiert Zustand und Aktion zum Schließen
+   des Kostenfensters. Die [Ressourcenvorschau](../../../packages/engine/src/ability-engine/runner-draw-tax-quote.ts)
+   kopiert beides für die Zahlung erneut. Zuerst die Häufigkeit dieses
+   Pfads zählen. Bei relevantem Aufwand dieselbe isolierte Kopie für
+   beide Schritte verwenden. Ausgangszustand, Angebot, Reihenfolge der
+   Steuern und tatsächlicher Endbetrag müssen unverändert bleiben.
+   Der [Zahlungstest](../../../packages/engine/src/game/payment/runner-payment-support.test.ts)
+   deckt auch veraltete Bindungen ab. Ein Zeitgewinn wurde nicht gemessen.
 
 ## Auswertung RGE-17
 
@@ -956,10 +1026,9 @@ nachgewiesen.
 Die Dateilisten aus RGE-01 bis RGE-22 enthalten alle **1.637 Pfade** des
 [Ausgangsstands cc7ddd1179](https://github.com/LevelX2/NETGRID/commit/cc7ddd1179dfc29a16dd80fe636469c03d26a5cb)
 genau einmal. Die ursprüngliche Bestandsaufnahme bezieht sich auf diese
-Version. Der Abgleich mit `e6cdcb287d` ergibt 1.424 unveränderte und 213
-geänderte Dateien in allen 22 Fachpaketen. Von den 70 ursprünglichen
-Pfaden in RGE-17 haben sich sechs geändert, davon vier bereits vor
-der Korrektur. Für den nächsten Abgleich
+Version. Der Abgleich mit `47f00288af` ergibt 1.424 unveränderte und 213
+geänderte Dateien in allen 22 Fachpaketen. Von den 89 ursprünglichen
+Pfaden in RGE-18 haben sich drei geändert. Für den nächsten Abgleich
 `git diff --name-status cc7ddd1179 HEAD -- packages/engine/src packages/engine/vitest.config.ts`
 verwenden und die Änderungen gegen die Dateiliste jedes Auftrags prüfen.
 
