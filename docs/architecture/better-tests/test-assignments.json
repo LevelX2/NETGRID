@@ -4664,7 +4664,13 @@
           "reason": "Vorhandener offener TQ-Schreibbereich; kein neuer Auftrag."
         }
       ],
-      "orders": []
+      "orders": [],
+      "currentStatus": "abgenommen",
+      "currentTQAcceptance": {
+        "date": "2026-12-30",
+        "orders": ["TQ-30-F08"],
+        "commit": "5e294ad400334fd9a6ac5f4d52e4be3f3b4e4483"
+      }
     },
     {
       "path": "tests/e2e/browser-match.spec.ts",
@@ -13645,7 +13651,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "5dcc6ffcd7bf385463930e22e87d82e301fc1eb5",
+    "observedMain": "77ca4f0d7fbbcfd0a84278290eb7b4dc825acda8",
     "activeNewPackets": 13,
     "ready": 10,
     "blocked": 2,
@@ -13655,8 +13661,8 @@
     "protectedMeisterDPackets": 0,
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
-    "originalOpenTQPackets": 21,
-    "activeTestQualityPackets": 34,
+    "originalOpenTQPackets": 19,
+    "activeTestQualityPackets": 32,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13674,8 +13680,8 @@
     "remainingFilesWithUnacceptedScope": 4,
     "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
     "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
-    "acceptedOriginalTQPackets": 310,
-    "acceptedTestQualityPackets": 466,
+    "acceptedOriginalTQPackets": 312,
+    "acceptedTestQualityPackets": 468,
     "partialReturns": 1
   },
   "meisterDRelease": {
@@ -13990,8 +13996,8 @@
   ],
   "oldTQReview": {
     "date": "2026-12-30",
-    "acceptedPackets": 310,
-    "remainingPackets": 21,
+    "acceptedPackets": 312,
+    "remainingPackets": 19,
     "acceptedInThisReconciliation": [
       {
         "code": "TQ-27-F34",
@@ -14035,18 +14041,6 @@
         "code": "TQ-30-F06",
         "url": "https://chatgpt.com/space/page_3dc31aaa99988191884323ec215a2af2",
         "title": "TQ-30-F06 · Browser · Mehrspieler und getrennte Sichten",
-        "category": "browser_bearbeitung_offen"
-      },
-      {
-        "code": "TQ-30-F07",
-        "url": "https://chatgpt.com/space/page_5253ddb4986c8191b7fef9eedd25138c",
-        "title": "TQ-30-F07 · Browser · Menü, Entscheidung und Kartenquelle",
-        "category": "browser_bearbeitung_offen"
-      },
-      {
-        "code": "TQ-30-F08",
-        "url": "https://chatgpt.com/space/page_71e2b6f91a088191802f971792d21ebc",
-        "title": "TQ-30-F08 · Browser · Beta-Zugang und Wartesaal",
         "category": "browser_bearbeitung_offen"
       },
       {
@@ -14168,10 +14162,12 @@
         "TQ-27-F50",
         "TQ-27-F51",
         "TQ-30-F02",
-        "TQ-30-F04"
+        "TQ-30-F04",
+        "TQ-30-F07",
+        "TQ-30-F08"
       ],
-      "remainingPackets": 17,
-      "rounds": ["W1", "W2", "W3", "W4", "B1"],
+      "remainingPackets": 15,
+      "rounds": ["W1", "W2", "W3", "W4", "B1", "B3", "B4"],
       "evidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-29/Abnahmen.json"
     },
     "localAcceptances": [
@@ -14673,6 +14669,74 @@
         "command": "corepack pnpm test:e2e tests/e2e/match-start-deck-groups.spec.ts --project=firefox --workers=1; nach Änderung nur die vier betroffenen Touch-/Sprachvarianten",
         "commit": "eebd47fd437301f838770b129113b4557c554cf4",
         "round": "B1",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F07",
+        "url": "https://chatgpt.com/space/page_5253ddb4986c8191b7fef9eedd25138c",
+        "title": "Browser · Menü, Entscheidung und Kartenquelle",
+        "passed": 27,
+        "unit": "Firefox-Varianten",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/e2e/decision-source-card.spec.ts",
+            "finalSha256": "3ddb061c9219d46b8a9984831503ccd50476f3beecce5bb8a66c743270c989be",
+            "gitBlob": "9ed8f19de8e21b4322d97858437c6c1cc2a2465b"
+          },
+          {
+            "path": "tests/e2e/prepaid-run-menu.spec.ts",
+            "finalSha256": "afad09ecdcb905ea2fee2f4b7f981713afd28597e87d394a0cc9222cade42a9d",
+            "gitBlob": "0a17363be0dfe78ff96b4fc3289aa05f6ad69043"
+          }
+        ],
+        "summary": "Quellkarten werden innerhalb ihrer gebundenen Fläche am sichtbaren Titel ausgewählt; ergänzte zugängliche Raritätsangaben dürfen die Bedienprüfung nicht brechen. Karten-ID, Tooltip, Optionen, Auswahlreihenfolge und native/nummerierte Aktionsbindung bleiben erhalten. Sechs unveränderte Basisfälle und 21 weitere Varianten grün. Eine fremde Choice-ID wird rot erkannt; Gegenprobe bytegleich zurückgenommen.",
+        "evidence": [
+          "B3-basis.json",
+          "B3-final.json",
+          "B3-fremde-Auswahlbindung.json"
+        ],
+        "command": "corepack pnpm exec playwright test tests/e2e/decision-source-card.spec.ts tests/e2e/prepaid-run-menu.spec.ts --project=firefox --workers=1; eigenständige Originalkomponenten ohne Server",
+        "commit": "fdbe3951b5318d79b62f329eb3d9f7516c68df98",
+        "round": "B3",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F08",
+        "url": "https://chatgpt.com/space/page_71e2b6f91a088191802f971792d21ebc",
+        "title": "Browser · Beta-Zugang und Wartesaal",
+        "passed": 8,
+        "unit": "Firefox-Varianten",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/e2e/beta-administration.spec.ts",
+            "scope": "Drei Sprachvarianten der Verwaltung und LAN-Ankündigung.",
+            "finalSha256": "c9f80918332896f7fcff1cc03826be0a7cdfe2a8c11926a9ff4322ada065488d",
+            "gitBlob": "699591670eb9e452ec9c08f20ddabe965d3e2b01"
+          },
+          {
+            "path": "tests/e2e/beta-gate.spec.ts",
+            "scope": "Nur die beiden ursprünglichen Warteraumvarianten für user/admin; jüngere Wartungslinkfälle unverändert.",
+            "finalSha256": "bc122094ecc9b354af1762c9bcead40cc54420b5ddebf67025aa048abb983203",
+            "gitBlob": "72b3052e56353c006b0998d28e8497625133b2aa"
+          },
+          {
+            "path": "tests/e2e/beta-player-access.spec.ts",
+            "finalSha256": "fe1f0e0582b13d602ea19481d740b302a25e1b7a2f1b20438934a09a634a0736",
+            "gitBlob": "66cf3e6857c8592b30c942c2848bd2c3116cfa66"
+          }
+        ],
+        "summary": "Die fünf bestehenden Setbeschreibungen werden einzeln statt über eine feste Gesamtzahl geprüft. Acht ursprüngliche Varianten grün; zusätzliche Setbeschreibung bleibt grün. Eine veraltete positive Freigabe nach Platzverlust wird am weiter sichtbaren Spielfeld rot erkannt. Berechtigungen, Polling, Entwurfserhalt und fehlende Beta-Freigabe bleiben geprüft; Gegenproben bytegleich zurückgenommen.",
+        "evidence": [
+          "B4-basis.json",
+          "B4-final.json",
+          "B4-zusaetzlicher-Seteintrag.json",
+          "B4-veraltete-positive-Freigabe.json"
+        ],
+        "command": "corepack pnpm exec playwright test tests/e2e/beta-administration.spec.ts tests/e2e/beta-gate.spec.ts tests/e2e/beta-player-access.spec.ts --project=firefox --workers=1 --grep \"beta administration controls|LAN maintenance can change|waiting room for|beta play access fixture\"",
+        "commit": "5e294ad400334fd9a6ac5f4d52e4be3f3b4e4483",
+        "round": "B4",
         "date": "2026-12-30"
       }
     ]
