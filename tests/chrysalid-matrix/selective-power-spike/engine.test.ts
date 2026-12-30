@@ -21,6 +21,36 @@ import {
   spikeFixture,
 } from "./fixture";
 
+it("settles Selective Power Spike once when Voicemail redirects the run", () => {
+  const f = spikeFixture(20, 1024);
+  let boosted = f.encountered;
+  for (let pumps = 0; pumps < 2 && !breaks(boosted, f.breaker).length; pumps++) {
+    boosted = apply(boosted, offer(boosted, "runner", (a) =>
+      a.type === "pump_breaker" && a.source === f.breaker,
+    ));
+  }
+  const attempt = breaks(boosted, f.breaker)[0];
+  expect(attempt).toBeDefined();
+  const paid = apply(boosted, attempt!);
+  const settled = finishTrace(choose(paid, f.source), 1, 0);
+  expect(settled.run?.paidBreakerTracePrevention?.iceId).toBe(f.ice);
+  const corp = apply(settled, offer(settled, "runner", (a) => a.type === "continue_run"));
+  const redirect = choose(corp, "pay");
+  expect(redirect.corp.archives).not.toContain(f.ice);
+  const moved = choose(redirect, "redirect");
+  expect(moved.run?.attackedServerId).not.toBe("hq");
+  expect(moved.run?.paidBreakerTracePrevention).toBeUndefined();
+  expect(moved.corp.archives.filter((id) => id === f.ice)).toHaveLength(1);
+  expect(moved.corpActionDebt?.forgoActionsPending).toBe(1);
+  expect(moved.randomCounter).toBe(redirect.randomCounter + 1);
+  expect(moved.eventLog.at(-1)?.publicPayload).toMatchObject({
+    randomFortRedirected: true,
+    paidBreakerCountertraceTrashedIce: true,
+    paidBreakerCountertraceCorpActionDebtAfter: 1,
+  });
+  assertReplay(f.initial, moved);
+});
+
 it("opens only after paying, prevents the chosen break and applies the exact retry surcharge", () => {
   const f = spikeFixture();
   expect(

@@ -26,9 +26,11 @@ eine Vereinfachung infrage.
 und die 29 bestätigten HIGH-Gruppen bis einschließlich RGE-13 sind auf
 lokalem `main` enthalten. Auf den Pilot und die fünf [Korrekturen aus RGE-13](#auswertung-rge-13)
 in `189b505a2c` folgten RGE-U03, U04 und U06 in `e8c1746aaa`.
-RGE-U05, U07 und U08 sind im Arbeitsbranch lokal abgenommen. Die [Kartenliste](#karten-und-funktionen-aus-rge-u02)
+RGE-U05, U07 und U08 wurden mit `4386aaf856` integriert. Die vier
+[HIGH-Gruppen aus RGE-14](#auswertung-rge-14) sind im Arbeitsbranch
+behoben. Die [Kartenliste](#karten-und-funktionen-aus-rge-u02)
 ordnet die vier eingesparten Kopien ihren Aufrufern zu.
-Die lokale Auswertung bis RGE-13 umfasst **872 von 1.637** ursprünglichen
+Die lokale Auswertung bis RGE-14 umfasst **935 von 1.637** ursprünglichen
 Pfaden. Lieferung, lokale Korrektur und abschließende Abnahme werden
 getrennt geführt.
 
@@ -50,16 +52,19 @@ getrennt geführt.
   ist geliefert. Alle 88 Pfade und Git-Objektkennungen stimmen mit der
   Ausgangsversion überein. Die [fünf HIGH-Gruppen](#auswertung-rge-13)
   sind integriert. Die Vorschau aus RGE-U03 ist ebenfalls integriert.
-- [RGE-14](https://chatgpt.com/space/page_d9091331ea9c8191b230b447263445b4) bis
+- [RGE-14](https://chatgpt.com/space/page_d9091331ea9c8191b230b447263445b4)
+  ist geliefert. Alle 63 Pfade und Git-Objektkennungen stimmen mit
+  `cc7ddd1179` überein. Alle vier HIGH-Gruppen sind lokal bestätigt.
+- [RGE-15](https://chatgpt.com/space/page_60be5a4afbd881919ed18adc03767a3b) bis
   [RGE-22](https://chatgpt.com/space/page_6745b8f4d2388191b20a92ee0538c48e) sowie der
   [Gesamtabgleich RGE-23](https://chatgpt.com/space/page_d50ee2d5a9188191a214b6bb874e7bdc)
   sind geliefert. Dot meldet Einzelbelege für alle 1.637 historischen
   Pfade. Die lokale Auswertung dieser weiteren Rückgaben steht noch aus.
 - Die sechs [P2-Aufträge nach dem Piloten](#p2-aufträge-nach-dem-piloten)
   betreffen die Vorschau aus RGE-13, eine wiederholte Suche und die vier
-  umgesetzten Vorschläge zur Wiederverwendung. Nächster Schritt ist der
-  lokale Abgleich der vier von Dot gemeldeten HIGH-Gruppen in RGE-14
-  mit der aktuellen Begegnungslogik einschließlich RGE-U08.
+  umgesetzten Vorschläge zur Wiederverwendung. Als Nächstes die
+  von Dot gemeldete HIGH-Gruppe an zwei Stellen in RGE-15 anhand
+  der aktuellen Zugriffs- und Runende-Abläufe prüfen.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -157,17 +162,18 @@ Vergleichstabelle sind mit RGE-U05 bis RGE-U08 umgesetzt.
 ### P2-Aufträge nach dem Piloten
 
 Alle sechs P2-Aufträge sind lokal abgenommen. U03, U04 und U06 sind in
-`e8c1746aaa` integriert. Bei U07 und U08 ergänzte Codex die Teilrückgaben
+`e8c1746aaa` integriert, U05, U07 und U08 in `4386aaf856`.
+Bei U07 und U08 ergänzte Codex die Teilrückgaben
 von Dot. U05 wurde vollständig lokal umgesetzt.
 
 | Auftrag | Ziel | Ergebnis oder nächste Prüfung |
 | --- | --- | --- |
 | [RGE-U03](https://chatgpt.com/space/page_0c8199f80968819193e175013d99a20f) · auf `main` | RGE-13 S1-A · Siren und A Fist in the Jar | Zwei zuvor fehlschlagende Gegenproben und sechs Kontrollen bestanden. [Grenzen der Vorschau](#auswertung-rge-13) |
 | [RGE-U04](https://chatgpt.com/space/page_3447dbc66e2081919e91aed9adecab9d) · auf `main` | Mehrfachsuche bei Run-Zahlungen | Eine Liste pro Zahlungsabfrage. [Vergleich und Messwerte](#wiederholte-ausführung-prüfen) |
-| [RGE-U05](https://chatgpt.com/space/page_71ca248dc9a481919a603819dcaf6be0) · lokal abgenommen | Kartenwahl und Gebote | Zehn Zuordnungen von Optionskennungen zu Kartenwerten und drei Gebotsleser teilen jeweils eine Implementierung. Filter und Zielprüfung bleiben getrennt. |
+| [RGE-U05](https://chatgpt.com/space/page_71ca248dc9a481919a603819dcaf6be0) · auf `main` | Kartenwahl und Gebote | Zehn Zuordnungen von Optionskennungen zu Kartenwerten und drei Gebotsleser teilen jeweils eine Implementierung. Filter und Zielprüfung bleiben getrennt. |
 | [RGE-U06](https://chatgpt.com/space/page_1cde239fac4c81919e7db155d7b5a0cf) · auf `main` | Kartenzähler in Zug und Run | Zug und Run verwenden die vorhandenen Zählerfunktionen. Virusbereinigung, letzter Marker, Erhalt anderer Typen, Ablehnung und Replay geprüft. |
-| [RGE-U07](https://chatgpt.com/space/page_05043197d698819187e8348f35013ea5) · lokal abgenommen | Trace-Kosten und Agendapunkte | Ein Durchlauf für deklarierte Trace-Kosten. Sieg, Anzeige und reguläres Rez-Angebot teilen die Punktesumme. Die exakte Vorschau prüft die Rohwerte. |
-| [RGE-U08](https://chatgpt.com/space/page_ff5bd88c74908191896dd2782915730f) · lokal abgenommen | Schaden in Begegnungen zusammenfassen | Die beiden Begegnungspfade teilen eine Auswertung. Eine Gegenprobe sichert den Unterschied zur allgemeinen Schadensauflösung. |
+| [RGE-U07](https://chatgpt.com/space/page_05043197d698819187e8348f35013ea5) · auf `main` | Trace-Kosten und Agendapunkte | Ein Durchlauf für deklarierte Trace-Kosten. Sieg, Anzeige und reguläres Rez-Angebot teilen die Punktesumme. Die exakte Vorschau prüft die Rohwerte. |
+| [RGE-U08](https://chatgpt.com/space/page_ff5bd88c74908191896dd2782915730f) · auf `main` | Schaden in Begegnungen zusammenfassen | Die beiden Begegnungspfade teilen eine Auswertung. Eine Gegenprobe sichert den Unterschied zur allgemeinen Schadensauflösung. |
 
 **Lokale Abnahme am 30.12.2026.** Alle vier Patchdateien für U03, U04
 und U06 stimmten mit den angegebenen Prüfsummen überein. U03 liegt in
@@ -409,6 +415,27 @@ Angebot, Kosten, Spielersichten, Zufallsfolge und StateHash übereinstimmen.
 Geänderte Finanzierung, ein anderes Timing oder ein Zweig gleicher Version
 müssen getrennt bleiben. Die Neuprüfung externer Aktionen in `applyAction`
 bleibt in jedem Fall erhalten.
+
+## Auswertung RGE-14
+
+Auf `4386aaf856` waren alle vier HIGH-Gruppen an den fünf von Dot
+genannten Stellen reproduzierbar. `dbb062e70c` korrigiert sie. Damit sind
+bis RGE-14 insgesamt **33 HIGH-Gruppen** bestätigt und behoben.
+Zwei zusätzliche Fehler in denselben Abläufen sind unten mit erfasst.
+
+| Befund | Korrektur und Gegenprobe |
+| --- | --- |
+| S1-A · Smarteye und Viral-15 | Das [Ansehen](../../../packages/engine/src/game/run/encounter-entry.ts#L600) und die Bewegung teilen [Sperre und Rückzugspreis](../../../packages/engine/src/game/run/run-duration-payment.ts#L708). Smarteye erlaubt einen früheren Rückzug. Ein bereits fälliger Zuschlag bleibt zahlbar. Die [Probe](../../../packages/engine/src/index-tests/mechanics/run-access-multiaccess.test.ts) setzt einen Credit Zuschlag vor dem Aufdecken. Bei fehlendem Geld oder Sperre bleibt nur das Beenden der Ansicht. |
+| S2-A · House of Wax, House of Mirrors und Perpetual Motion Machine | [ICE kopieren](../../../packages/engine/src/game/run/encounter-strength-copy.ts) und [eine Karte im Fort entwickeln](../../../packages/engine/src/game/run/printed-fort-advance.ts) verwenden die allgemeinen verfügbaren Korp-Credits und dieselbe [Run-Zahlung](../../../packages/engine/src/game/payment/corp-run-credit-payment.ts). Der halbe Rezpreis bei House of Mirrors bestimmt nur den Betrag. Government Contract bleibt gesperrt. Guthaben aus Executive Boot Camp wird genau einmal verbraucht. Dies gilt auch für die zusätzlich geprüfte [Zahlung bei Voicemail](../../../tests/chrysalid-matrix/voicemail/engine.test.ts), deren Restguthaben zuvor zu hoch blieb. |
+| S2-B · Hecate und Dr. Dreff | Der Begegnungsbeginn bindet die ICE vor dem [Untertypwurf](../../../packages/engine/src/game/run/encounter-rolled-ice-subtype.ts). Eine aktuelle temporäre HQ-Begegnung benötigt kein Rez. Ohne Bindung gibt es keinen Wurf. Der Untertyp bleibt nach einer normalen Passage erhalten. Beim [Zonenwechsel](../../../packages/engine/src/game/state/zone-mutation.ts) verfällt er auch für temporäre ICE. Die [Gegenprobe](../../../packages/engine/src/index-tests/mechanics/dreff-ice-return.test.ts) prüft genau eine Zufallsziehung, beide Sichten, Archiv und Replay. |
+| S3-A · Voicemail und Selective Power Spike | Die [bezahlte Umleitung](../../../packages/engine/src/game/run/corp-paid-run-subroutine.ts) verwendet den vollständigen Begegnungsabschluss. Vor dem Fortwechsel landet die betroffene installierte ICE einmal im Archiv. Die Korp verliert eine künftige Aktion. Das öffentliche Ereignis enthält die Folgen und die Umleitung. Die [Kombinationsprobe](../../../tests/chrysalid-matrix/selective-power-spike/engine.test.ts) beginnt mit einem bezahlten Break-Versuch und einem erfolgreichen Trace. |
+
+43 gezielte Fälle bestanden einschließlich der regulären und temporären
+Begegnungen, Abbruch, Verzicht, veränderter Zahlungsberechtigung und
+Replay. Die gezielte Typprüfung der 17 Dateien und die Engine-Strukturprüfung
+bestanden. Die acht Prüfungen zum gemeinsamen Suchpfad bei der Integration
+von U05 zählen separat. Die formale Abnahme des gesamten P3-Pakets
+bleibt vom Abschluss der HIGH-Korrekturen getrennt.
 
 ## Auswertung RGE-13
 
@@ -783,9 +810,10 @@ nachgewiesen.
 Die Dateilisten aus RGE-01 bis RGE-22 enthalten alle **1.637 Pfade** des
 [Ausgangsstands cc7ddd1179](https://github.com/LevelX2/NETGRID/commit/cc7ddd1179dfc29a16dd80fe636469c03d26a5cb)
 genau einmal. Die ursprüngliche Bestandsaufnahme bezieht sich auf diese
-Version. Der Abgleich mit `e3c800e983` ergibt 1.458 unveränderte und 179
-geänderte Dateien in allen 22 Fachpaketen. Von den 872 ausgewerteten
-Pfaden haben sich 125 geändert, davon zehn in RGE-12 und 16 in RGE-13.
+Version. Der Abgleich mit `dbb062e70c` ergibt 1.444 unveränderte und 193
+geänderte Dateien in allen 22 Fachpaketen. Von den 63 ursprünglichen
+Pfaden in RGE-14 haben sich zehn geändert. Vier waren bereits vor
+der Korrektur geändert, darunter die beiden Aufrufer aus RGE-U08.
 Für den nächsten Abgleich
 `git diff --name-status cc7ddd1179 HEAD -- packages/engine/src packages/engine/vitest.config.ts`
 verwenden und die Änderungen gegen die Dateiliste jedes Auftrags prüfen.

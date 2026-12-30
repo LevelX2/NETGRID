@@ -160,6 +160,34 @@ export function addRezzedCorpRootForTest(
   return cardId;
 }
 
+/** Both temporary balances are already included in the Corp pool. */
+export function setCorpRunBudgetForTest(
+  state: GameState,
+  source: "install_rez" | "run",
+  amount: number,
+): void {
+  const definitionId = source === "install_rez" ? 117 : 116;
+  const pool = {
+    sourceCardInstanceId: addRezzedCorpRootForTest(state, definitionId, "r3", "budget"),
+    sourceDefinitionId: definitionId,
+    remaining: amount,
+  };
+  state.corp.credits = amount;
+  if (source === "install_rez") {
+    state.corpTemporaryInstallRezCredits = {
+      ...pool,
+      usableFor: "corp_install_or_rez",
+      returnUnusedAtTurnEnd: true,
+    };
+  } else {
+    state.run!.corpRunTemporaryCredits = {
+      ...pool,
+      usableFor: "corp_costs_during_this_run",
+      returnUnusedAtRunEnd: true,
+    };
+  }
+}
+
 export function addRezzedCorpIceForTest(
   state: GameState,
   definitionId: CardDefinitionId,
