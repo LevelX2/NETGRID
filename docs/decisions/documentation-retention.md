@@ -133,6 +133,23 @@ Sie bleibt trotz der auslaufenden Ablage unter `docs/derived/` so lange
 erhalten, wie der [Decktest](../../packages/decks/src/index.test.ts)
 sie einliest.
 
+## Private Dokumentation sichern
+
+Für die [private Ablage](documentation-structure.md#private-dokumentation)
+gelten dieselben Regeln für führende Seite, Nachweise, Pflege und
+Löschfreigaben. Der lokale Einstieg übernimmt die Funktion von
+Bereichsübersicht und Projektstatus. Git enthält für diese Seiten keine
+Historie.
+
+Nach Änderungen einen eigenen, datierten Stand auf einem zweiten lokalen
+Datenträger sichern. Den relativen Aufbau erhalten, die Kopie anhand der
+Dateiliste und Prüfsummen mit der Quelle vergleichen und den Einstieg vom
+Ziel lesen. Fundort, Verfahren und Grenzen im lokalen Einstieg festhalten.
+Bei einer Wiederherstellung zuerst separat prüfen und neuere Fassungen
+erhalten. Vor Rechnerwechsel oder Bereinigung die Sicherung nachweisen.
+Vor Einbindung in bestehende Aufgaben auch deren weitere Ziele prüfen.
+Eine lokale Sicherung gibt keine Übertragung in die Cloud frei.
+
 ## Berichte
 
 Paarungs-, Metaserien- und Selbstspielberichte sowie zugehörige

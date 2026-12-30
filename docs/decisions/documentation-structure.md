@@ -75,11 +75,37 @@ für jedes Vorhaben ist entbehrlich.
 | [codex/](../codex/CODEX_STATUS.md) | Kompakter Projektstatus und aktuell benötigte Arbeitssteuerung |
 | `ui-designsets/` und `screenshots/` | Gültige Gestaltungsreferenzen und verwendete Bildschirmabbildungen |
 | `Berichte/` | Lokale, unversionierte [Spiel- und Analyseberichte](documentation-retention.md#berichte) |
+| `local/` | [Private Dokumentation](#private-dokumentation) im Hauptcheckout |
 | [derived/](../derived/README.md) | Ausschließlich noch benötigte Altbestände bis zur Ablösung ihrer technischen Nutzung |
 
 Für das Wiki die technische Quelle verlinken, soweit sie der Zielgruppe
-zugänglich ist. Lokale Betriebsdetails bleiben in der technischen Dokumentation.
+zugänglich ist. Private Betriebsdetails bleiben im lokalen Bereich.
 Die Veröffentlichung im GitHub-Wiki benötigt einen ausdrücklichen Auftrag.
+
+## Private Dokumentation
+
+Für nicht öffentliche Unterlagen gilt im **primären Checkout** dieselbe
+fachliche Gliederung unter `docs/local/`. Eine Betriebsanleitung liegt
+beispielsweise unter `docs/local/runbooks/`. Nur benötigte Ordner anlegen.
+`docs/local/README.md` führt zu den privaten Projektseiten und nennt den
+Sicherungsweg. Bei Arbeit in einem Worktree die Seite im Hauptcheckout
+weiterführen. Dort auch den privaten Stand und offene Punkte pflegen.
+
+Allgemeine Anleitungen bleiben im gemeinsamen Fachbereich. Private Seiten
+verlinken sie und ergänzen die tatsächliche Installation, Prüfergebnisse und
+lokale Entscheidungen. Versionierte Einstiege verweisen nur auf diese
+Ablageregel. Sie müssen auch in einem frischen Klon funktionieren.
+Zugangsdaten, Schlüssel, personenbezogene Daten und rohe Protokolle gehören
+auch nicht in die private Dokumentation. Für Originalscans und Berichte
+gelten ihre bisherigen Ablageorte.
+
+Vor der ersten Ablage den Git-Ausschluss prüfen. `git check-ignore -v` muss
+den vorgesehenen Dateipfad erfassen und `git ls-files -- docs/local` leer
+bleiben. Der Ausschluss schützt weder bereits versionierte Inhalte noch
+manuell zusammengestellte Archive. Private Unterlagen aus GitHub, Wiki,
+Cloud-Übergaben und Releasepaketen heraushalten. Die
+[lokale Sicherung](documentation-retention.md#private-dokumentation-sichern)
+getrennt prüfen.
 
 ## Benennung
 

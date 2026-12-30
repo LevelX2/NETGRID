@@ -23,6 +23,10 @@ Das Export-Script `scripts/export-local-transfer.ps1` sammelt kuratiert:
 - `data/local-assets/`.
 - `docs/source/PrivateScans/`.
 
+Die [private Dokumentation](../decisions/documentation-structure.md#private-dokumentation)
+unter `docs/local/` ist separat zu sichern und beim Rechnerwechsel aus der
+geprüften lokalen Kopie wiederherzustellen. Sie fehlt im Transferarchiv.
+
 Nicht enthalten sind `node_modules/`, `.next/`, Build-Artefakte, Testreports, Logs, `data/runtime/logs/`, pnpm-Store und sonstige Caches.
 
 ## Export auf dem Quellrechner

@@ -22,7 +22,8 @@ explains the distinction between the displayed version and a specific build.
 | How do I verify a change?           | [Test selection](../runbooks/testing.md), the relevant contract and the executable checks                                                                       |
 | How is NETGRID operated?            | [Runbooks](../runbooks/README.md) and [release policy](../runbooks/github-releases.md)                                                                          |
 
-Use the [repository rules](../../AGENTS.md) and any applicable local
+For host-specific records, follow the [private documentation policy](../decisions/documentation-structure.md#private-dokumentation)
+in the primary checkout. Use the [repository rules](../../AGENTS.md) and any applicable local
 instructions. A status entry records a decision or a dated observation.
 Check the current contract and code before acting on a snapshot.
 
