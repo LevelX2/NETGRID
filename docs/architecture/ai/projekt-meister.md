@@ -494,6 +494,8 @@ für [Enemy](projekt-enemy.md).
    prüfen die tatsächliche Belastung, weitere Runs, den [ICE-Einbau](../../../packages/ai/src/runtime/corp-funded-score-protection.ts)
    und die Rez-Wahl. Für die spätere Verwendung der Restmittel gilt
    der konkrete Weg einschließlich verbrauchter Quellen und Klicks.
+   [Kosten eines erfolgreichen Runs](#was-ein-erfolgreicher-run-den-runner-kostet)
+   zeigen die Grenze zwischen einmaliger Belastung und einem verhinderten Folgerun.
 2. **Einbau und Aktivierung (W-12).** Der [Zugplaner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
    führt eine vertretene Aktion nur einmal. Das [allgemeine Angebot](../../../packages/ai/src/runtime/plan-first-live-runtime.ts)
    ergänzt fehlende Aktionen. In der Eröffnung stammt der Einbau der
@@ -1499,6 +1501,83 @@ Wege bei −6. Hat der Runner dagegen nur zwei Credits, verhindert die
 dritte Schicht den Zugriff und H installiert sie. Das ist eine Aussage
 über die geprüfte Abwehr im nächsten Runner-Zug. Künftige Kosten für
 weitere Runs und der Wert eines unbekannten Nachzugs bleiben unsicher.
+
+### Was ein erfolgreicher Run den Runner kostet
+
+**Kontrollstellung.** Ausgehend von `secondTurn` in der
+[Eröffnungsprobe](../../../packages/ai/src/simulation/meister-opening-hand.native.test.ts)
+liegt Korrosion aus. Die Corp ergänzt vor F&E gegebenenfalls Kristallwall
+und Datenwall 2.0, verwendet übrige Klicks für Credits und beendet den Zug.
+Der Runner startet mit sieben Credits direkt einen Run und bricht jede
+Mauer. Die Tabelle gilt am Beginn des Zugriffs, vor etwaigen Kartenfolgen.
+In den lokalen Engine-Gegenproben mit Replay aktivierte H in allen drei
+Aufbauten jedes ICE. Eine vorgegebene vollständige Aktivierung ergab
+dieselben Beträge.
+
+| Vor F&E von innen nach außen | Corp vor → nach Rez | Runner vor → nach Durchbruch | Übrige Runner-Klicks |
+| --- | ---: | ---: | ---: |
+| Rauschwall | 15 → 12 | 7 → 5 | 3 |
+| Dazu Kristallwall | 13 → 6 | 7 → 2 | 3 |
+| Dazu Datenwall 2.0 | 10 → 1 | 7 → 1 | 3 |
+
+Der letzte Einbau kostet die Corp gegenüber Geldnehmen zwei Credits
+für den Einbau, einen entgangenen Geldklick und zwei Credits bei
+Aktivierung. Das sind fünf Credits für eine Mehrbelastung von einem
+Credit beim ersten Run. Ist die Karte bereits eingebaut, stehen nur
+noch die zwei Rez-Credits zur Entscheidung. Bei einem vorgegebenen
+Verzicht auf diesen Rez bleiben der Corp drei und dem Runner zwei
+Credits. Das äußere ICE bleibt für den nächsten Run verfügbar.
+
+Mit fünf Startcredits scheitert der sofortige Run an drei aktivierten
+Mauern. Ein vorheriger Geldklick ermöglicht den Zugriff und lässt zwei
+Klicks übrig. Für zwei Mauern reichen die fünf Credits sofort, drei
+Klicks bleiben frei. Mit zwei Startcredits und drei Geldklicks erreicht
+der Runner bei zwei Mauern den Zugriff ohne Restmittel, bei drei scheitert er.
+
+**Wann der Rez fällig wird.** Mit drei eingebauten Mauern und zwei
+Geldklicks vor zwei Runs gibt die Teststellung über `lethalRdPair` zwei
+Agenden in F&E vor. Nur der Prüfaufbau kennt die Reihenfolge. Der Runner
+stiehlt nach dem ersten Durchbruch die erste Agenda und versucht sofort
+einen zweiten Run. Bei vorgegebenem Verzicht auf den äußeren Rez im ersten
+Run aktiviert H den Datenwall beim zweiten. Die inneren Mauern sind
+bereits aktiv. Mit sieben oder acht Startcredits scheitert der zweite
+Versuch. Bei neun erreicht der Runner die zweite Agenda und gewinnt.
+Aktiviert H den Datenwall schon beim ersten Run, reichen die elf Credits
+nach Vorbereitung für sechs plus sechs nicht aus. Bei zehn Startcredits
+und zwei Geldklicks gelingen dem Runner wieder beide Zugriffe.
+Wer bei sieben Startcredits im ersten Run zwei Rez-Credits spart,
+behält sie nur, solange der spätere Rez ausbleibt. Bei vier Restcredits
+vor dem zweiten Run hätten bereits die inneren Mauern gereicht. Hier
+aktivierte H trotzdem den Datenwall. Das ist ein weiterer Prüffall für die
+Rez-Entscheidung, auch weil der fortdauernde Schutz später nützlich sein kann.
+
+**Bewertungsvorschlag für V-07.** Die
+[Zugriffsrechnung](../../../packages/ai/src/corp/defense/agenda-access-budget.ts)
+verbraucht Credits, Klicks und Sondermittel bereits für Folgeruns. Die
+[Risikoprojektion](../../../packages/ai/src/corp/defense/corp-agenda-window-risk.ts)
+verdichtet die Ergebnisse auf Zugriffe und Punktrisiken. Im
+[Vergleich der Zugenden](../../../packages/ai/src/plans/corp-position-value.ts)
+fehlt damit die wirtschaftliche Folge des konkreten Angriffspfads.
+
+1. Zunächst bei einem sicheren direkten Durchbruch die Vorbereitung,
+   tatsächlich verbrauchte Mittel, verbleibende Klicks und frei verfügbare
+   Credits vor Kartenfolgen am selben Pfad ausweisen. Ein Verbot weiterer
+   Runs lässt andere Aktionen offen. Erneuerbare Runmittel getrennt führen.
+   Pfade für maximale und erwartete Punkte getrennt erhalten. Bei gleich
+   gefährlichen Wegen die für den Runner günstigsten Möglichkeiten prüfen.
+   Ein Weg mit mehr Geld und weniger Klicks ist nicht eindeutig besser.
+2. Einbau, Rez jetzt und späteren Rez jeweils gegen die ausführbare
+   Alternative prüfen. Punktrisiko und mögliche weitere Zugriffe zuerst
+   vergleichen. Einen bereits eingerechneten verhinderten Run nicht
+   nochmals als wirtschaftlichen Gewinn werten. Bei gleichem Risiko prüfen,
+   ob ein weiterer sichtbarer Aufbau, eine Zahlung oder eine Aktion entfällt
+   und welchen eigenen Plan die Corp dafür aufgeben müsste. Ungeklärte
+   Kosten bleiben offen. Zunächst nur messen.
+3. Ohne Angriff gibt es keine Ausgabe des Runners. Ein Abbruch nach
+   einem Rez hat eigene Kosten. Die Wahrscheinlichkeit der Zielwahl
+   gehört zu [Enemy](projekt-enemy.md). Ein möglicher Sieg durch Zugriff
+   bleibt auch bei hohen Kosten als Gefahr sichtbar. Vor einer Gewichtung
+   weitere Stellungen mit anderen Brechern und Einkommensquellen prüfen.
 
 ### Früh ziehen und nach dem Aufdecken weiterplanen
 
