@@ -26,6 +26,13 @@ import {
   type ServerId,
 } from "@netgrid/shared";
 
+import {
+  insertPreparedCorpHq,
+  insertPreparedCorpRd,
+  insertPreparedCorpRoot,
+  insertPreparedCorpIce,
+} from "./prepared-corp-zone-fixtures";
+
 const EMERGENCY_RIG = 107;
 const RENT_TO_OWN = 109;
 const ICE_AND_DATA = 169;
@@ -94,19 +101,7 @@ function addCorpHq(
 ): CardInstanceId {
   const cardId = id as CardInstanceId;
   removeEverywhere(state, cardId);
-  state.corp.hq.unshift(cardId);
-  state.cardInstances[cardId] = {
-    instanceId: cardId,
-    definitionId: definitionId as CardDefinitionId,
-    owner: "corp",
-    controller: "corp",
-    zone: { side: "corp", zone: "hq" },
-    faceup: false,
-    rezzed: false,
-    advancementCounters: 0,
-    strengthModifier: 0,
-  };
-  return cardId;
+  return insertPreparedCorpHq(state, definitionId as CardDefinitionId, cardId);
 }
 
 function addRunnerGrip(
@@ -140,32 +135,14 @@ function addCorpIce(
 ): CardInstanceId {
   const cardId = id as CardInstanceId;
   removeEverywhere(state, cardId);
-  let server = state.corp.servers.find(
-    (candidate) => candidate.id === serverId,
-  );
-  if (!server) {
-    server = {
-      id: serverId,
-      kind: "remote",
-      label: "Remote 1",
-      ice: [],
-      root: [],
-    };
-    state.corp.servers.push(server);
-  }
-  server.ice.push(cardId);
-  state.cardInstances[cardId] = {
-    instanceId: cardId,
-    definitionId: definitionId as CardDefinitionId,
-    owner: "corp",
-    controller: "corp",
-    zone: { side: "corp", zone: "serverIce", serverId },
-    faceup: rezzed,
+  return insertPreparedCorpIce(
+    state,
+    definitionId as CardDefinitionId,
+    cardId,
+    serverId,
     rezzed,
-    advancementCounters: 0,
-    strengthModifier: 0,
-  };
-  return cardId;
+    "Remote 1",
+  );
 }
 
 function addCorpRoot(
@@ -177,32 +154,14 @@ function addCorpRoot(
 ): CardInstanceId {
   const cardId = id as CardInstanceId;
   removeEverywhere(state, cardId);
-  let server = state.corp.servers.find(
-    (candidate) => candidate.id === serverId,
-  );
-  if (!server) {
-    server = {
-      id: serverId,
-      kind: "remote",
-      label: "Remote 1",
-      ice: [],
-      root: [],
-    };
-    state.corp.servers.push(server);
-  }
-  server.root.push(cardId);
-  state.cardInstances[cardId] = {
-    instanceId: cardId,
-    definitionId: definitionId as CardDefinitionId,
-    owner: "corp",
-    controller: "corp",
-    zone: { side: "corp", zone: "serverRoot", serverId },
-    faceup: rezzed,
+  return insertPreparedCorpRoot(
+    state,
+    definitionId as CardDefinitionId,
+    cardId,
+    serverId,
     rezzed,
-    advancementCounters: 0,
-    strengthModifier: 0,
-  };
-  return cardId;
+    "Remote 1",
+  );
 }
 
 function addCorpRd(
@@ -212,19 +171,7 @@ function addCorpRd(
 ): CardInstanceId {
   const cardId = id as CardInstanceId;
   removeEverywhere(state, cardId);
-  state.corp.rd.unshift(cardId);
-  state.cardInstances[cardId] = {
-    instanceId: cardId,
-    definitionId: definitionId as CardDefinitionId,
-    owner: "corp",
-    controller: "corp",
-    zone: { side: "corp", zone: "rd" },
-    faceup: false,
-    rezzed: false,
-    advancementCounters: 0,
-    strengthModifier: 0,
-  };
-  return cardId;
+  return insertPreparedCorpRd(state, definitionId as CardDefinitionId, cardId);
 }
 
 function clearCorpHq(state: GameState): void {
