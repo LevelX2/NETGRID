@@ -100,10 +100,11 @@ Oldboy remains the default.
 compare funded agenda and fort alternatives. Both bots now retain protected
 installs when both public choices for _Workshop Under Track Four_ preserve
 the same protection.
-The [next check](../architecture/ai/projekt-meister.md#offene-entscheidungen-und-prüfkriterien)
-compares the predicted and actual cost of breaking the wall with and without
-_Tesseract Fort Construction_. The earlier series predate these changes and
-cannot establish a win-rate advantage for H.
+[Position checks](../architecture/ai/projekt-meister.md#strategisches-stellungswissen)
+match paid and free breaks to the credits left for later runs. H can price
+an inactive installation separately from its rez and compare conditional
+campaign returns against a free credit. The next check concerns competing
+agenda routes. Existing series cannot establish a win-rate advantage for H.
 
 ### Proper Engine
 

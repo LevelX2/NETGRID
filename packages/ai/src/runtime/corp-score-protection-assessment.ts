@@ -408,7 +408,17 @@ type RandomBreakChoice = Readonly<{
   combinedSuccessProbability: Rational;
 }>;
 
-type AccessPayment = BreakAssessment | NonNullable<SupportedIce["modalPressure"]>;
+type EncounterCharge = Readonly<
+  {
+    printed: CardPlanningSubroutine | VisibleEffectiveSubroutine;
+    amount: number;
+  } & (
+    | { kind: "credit_loss" }
+    | { kind: "end_run" }
+    | { kind: "pay_or_end_run"; maximumFee: number }
+  )
+>;
+type AccessPayment = BreakAssessment | EncounterCharge;
 
 type AccessPathState = {
   payments?: readonly AccessPayment[];
@@ -441,16 +451,8 @@ type SupportedIce = Readonly<{
   effectiveSubtypes: readonly string[];
   additionalBreakCostPerSubroutine: number;
   encounterPassProbability?: Rational;
-  modalPressure?: Readonly<
-    {
-      printed: VisibleEffectiveSubroutine;
-      amount: number;
-    } & (
-      | { kind: "credit_loss" }
-      | { kind: "end_run" }
-      | { kind: "pay_or_end_run"; maximumFee: number }
-    )
-  >;
+  modalPressure?: EncounterCharge;
+  directFees: readonly EncounterCharge[];
 }>;
 
 type EngineRandomBreakRiskProfile = Readonly<{
@@ -467,6 +469,9 @@ type IceReadResult =
         | "unsupported_access_relevant_ice_effect";
     }>;
 
+// At most 64 choices to pay or break, before breaker-specific paths.
+const MAX_DIRECT_FEES_PER_ENCOUNTER = 6;
+const NO_CHARGES = [{ broken: [], unbroken: [] }] as const;
 const ZERO: Rational = { numerator: 0n, denominator: 1n };
 const ONE: Rational = { numerator: 1n, denominator: 1n };
 const MAX_SAFE_BIGINT = BigInt(Number.MAX_SAFE_INTEGER);
@@ -541,14 +546,23 @@ export function assessCorpScoreProtection(
     const prepared = assessCorpScoreProtection({
       ...currentRun,
       runnerCredits: input.runnerCredits + runnerPreparationCreditClicks,
-    });
-    return {
+    }, paths);
+    const result = {
       ...prepared,
       evidence: [
         ...prepared.evidence,
         `runnerPreparationCreditClicks:${runnerPreparationCreditClicks}`,
       ],
     };
+    if (
+      paths &&
+      prepared.knowledge === "known" &&
+      result.knowledge === "known"
+    ) {
+      const ledger = paths.get(prepared);
+      if (ledger) paths.set(result, ledger);
+    }
+    return result;
   }
   const threshold = rationalFromExactProbability(
     input.maximumRunnerAccessSuccessProbability,
@@ -724,7 +738,7 @@ export function assessCorpScoreProtection(
     initial.nonNoisyIcebreakerCredits > 0 ||
     initial.killerCredits > 0 ||
     Object.keys(initial.hostedIcebreakerCreditsByBreakerInstanceId).length > 0 ||
-    supportedIce.some((ice) => ice.modalPressure)
+    supportedIce.some((ice) => ice.modalPressure || ice.directFees.length)
   );
   let states: AccessPathState[] = [
     {
@@ -752,6 +766,12 @@ export function assessCorpScoreProtection(
   for (const ice of supportedIce) {
     const nextStates: AccessPathState[] = [];
     const actionLimit = input.runnerActionsAfterRunStart ?? 0;
+    const charges = ice.modalPressure
+      ? [...ice.directFees, ice.modalPressure]
+      : ice.directFees;
+    const variants = charges.length
+      ? encounterChargeVariants(charges)
+      : NO_CHARGES;
     // A ban on further runs leaves basic actions intact. Price the
     // subroutine that prevents a follow-up separately from the hard stop.
     const restrictions = actionLimit === 0 ? [] : ice.subroutines.filter(
@@ -771,7 +791,7 @@ export function assessCorpScoreProtection(
       const enteringState = { ...state, nextEncounterCannotBreak: false };
       if (state.nextEncounterCannotBreak) {
         nextStates.push(
-          applyUnbrokenModalPressure(
+          applyUnbrokenCharges(
             {
               ...enteringState,
               actionsLost: Math.min(actionLimit, state.actionsLost + loss),
@@ -779,7 +799,7 @@ export function assessCorpScoreProtection(
               probability: ice.endTheRunCount > 0 ? ZERO : state.probability,
               nextEncounterCannotBreak: ice.nextBreakLockSubroutines.length > 0,
             },
-            ice,
+            charges,
           ),
         );
         continue;
@@ -794,9 +814,7 @@ export function assessCorpScoreProtection(
         for (const breakLock of ice.nextBreakLockSubroutines.length > 0
           ? [false, true]
           : [false]) {
-          for (const breakModal of ice.modalPressure
-            ? [false, true]
-            : [false]) {
+          for (const variant of variants) {
             const canProtectNextRun =
               restrictions.length > 0 && state.actionsLost < actionLimit &&
               (state.runLock ?? 0) < actionLimit;
@@ -810,7 +828,7 @@ export function assessCorpScoreProtection(
                   ...(protectNext ? restrictions : []),
                   ...ice.endTheRunSubroutines,
                   ...(breakLock ? ice.nextBreakLockSubroutines : []),
-                  ...(breakModal ? [ice.modalPressure!.printed] : []),
+                  ...variant.broken,
                 ],
               });
               if (breakStates.knowledge === "unknown") {
@@ -831,9 +849,7 @@ export function assessCorpScoreProtection(
                   : [{ ...encounter.state, probability: ZERO }];
               nextStates.push(
                 ...branches.map((branch) => ({
-                  ...(breakModal
-                    ? branch
-                    : applyUnbrokenModalPressure(branch, ice)),
+                  ...applyUnbrokenCharges(branch, variant.unbroken),
                   actionsLost: Math.min(
                     actionLimit,
                     branch.actionsLost + (protectNext ? 0 : loss),
@@ -1060,7 +1076,7 @@ function chargeAccess(
       if ("breakerInstanceId" in payment) {
         if (!projectBreakerCreditPayment(budget, payment).affordable) return;
         spendBreakerCreditsAndApplySideEffects(budget, payment);
-      } else if (!payModalPressure(budget, payment)) return;
+      } else if (!payEncounterCharge(budget, payment)) return;
     }
     return budget;
   };
@@ -1219,7 +1235,13 @@ function readSupportedIce(
         modifier.repeat?.kind === "for_each_rezzed_installed_ice" &&
         modifier.subroutine.kind === "end_the_run",
     );
+  const fees = subroutines.filter(
+    (sub) => sub.type === "end_the_run_unless_runner_pays",
+  );
+  // Each independently breakable fee doubles the set of encounter routes.
+  // Leave unsupported packets open instead of certifying a partial search.
   if (
+    fees.length > MAX_DIRECT_FEES_PER_ENCOUNTER ||
     subroutines.some((subroutine) => !validSubroutineIdentity(subroutine)) ||
     new Set(subroutines.map((subroutine) => subroutine.id)).size !==
       subroutines.length ||
@@ -1252,6 +1274,12 @@ function readSupportedIce(
     ice: {
       card,
       subroutines,
+      directFees: fees.map((printed) => ({
+        printed,
+        kind: "pay_or_end_run",
+        amount: printed.amount!,
+        maximumFee: printed.amount!,
+      })),
       endTheRunCount: subroutines.filter(isAccessStop).length,
       endTheRunSubroutines: subroutines.filter(isAccessStop),
       nextBreakLockSubroutines: subroutines.filter(isNextEncounterBreakLock),
@@ -1347,6 +1375,7 @@ function catalogMechanicsContradictDirectSubroutines(
   const directCanEndRun = subroutines.some(
     (subroutine) =>
       isAccessStop(subroutine) ||
+      subroutine.type === "end_the_run_unless_runner_pays" ||
       (subroutine.type === "choose_mode" &&
         ["pay_or_end_run", "action_loss_or_end_run", "credit_loss_or_end_run"].includes(
           readVisiblePrintedModeFamily(subroutine)?.family ?? "",
@@ -1387,6 +1416,7 @@ function supportedSubroutine(
       typeof subroutine.firstOutermostRewindAvailable === "boolean"
     );
   if (
+    subroutine.type === "end_the_run_unless_runner_pays" ||
     subroutine.type === "runner_lose_actions" ||
     subroutine.type === "set_runner_run_lock_actions"
   )
@@ -1429,31 +1459,46 @@ function supportedSubroutine(
   );
 }
 
-/** Conditional on not breaking the ONE printed subroutine. An unaffordable
- * stronger fee can stop here. Otherwise reserve only the repeatable ordinary
- * tax: source shutdown is not promised merely to maximize Runner spending.
- * Additional layered/trace pressure is valued at the actual mode window.
- */
-function applyUnbrokenModalPressure(
+// A broken charge is part of the same breaker quote as the hard stops.
+// Only the remaining charges resolve, in order, against general run funds.
+function encounterChargeVariants(charges: readonly EncounterCharge[]) {
+  type Variant = {
+    broken: EncounterCharge["printed"][];
+    unbroken: EncounterCharge[];
+  };
+  let variants: Variant[] = [{ broken: [], unbroken: [] }];
+  for (const charge of charges) {
+    variants = variants.flatMap(({ broken, unbroken }) => [
+      { broken, unbroken: [...unbroken, charge] },
+      { broken: [...broken, charge.printed], unbroken },
+    ]);
+  }
+  return variants;
+}
+
+function applyUnbrokenCharges(
   state: AccessPathState,
-  ice: SupportedIce,
+  charges: readonly EncounterCharge[],
 ): AccessPathState {
-  const pressure = ice.modalPressure;
-  if (!pressure || compareRational(state.probability, ZERO) === 0) return state;
+  if (!charges.length || !state.probability.numerator) return state;
   const creditBudget = cloneRunnerRunPathCreditBudget(state.creditBudget);
-  if (!payModalPressure(creditBudget, pressure))
-    return { ...state, probability: ZERO };
+  for (const charge of charges) {
+    if (!payEncounterCharge(creditBudget, charge))
+      return { ...state, probability: ZERO };
+  }
   return {
     ...state,
-    ...(state.payments ? { payments: [...state.payments, pressure] } : {}),
+    ...(state.payments ? { payments: [...state.payments, ...charges] } : {}),
     creditBudget,
     credits: creditBudget.credits,
   };
 }
 
-function payModalPressure(
+// A stronger optional mode may stop this encounter, but only the ordinary
+// fee is repeatable without shutdown. Direct fees have one exact amount.
+function payEncounterCharge(
   creditBudget: MutableRunnerRunPathCreditBudget,
-  pressure: NonNullable<SupportedIce["modalPressure"]>,
+  pressure: EncounterCharge,
 ) {
   if (pressure.kind === "end_run") return false;
   if (pressure.kind === "pay_or_end_run") {
@@ -1484,7 +1529,6 @@ const CONSERVATIVE_NON_ACCESS_PREVENTING_SUBROUTINE_TYPES = new Set<
   "corp_gain_credit",
   // Both die outcomes reward the Corp. Neither stops access by itself.
   "roll_die_credit_or_optional_draw",
-  "end_the_run_unless_runner_pays",
   "runner_lose_credits",
   "give_runner_tag",
   "do_damage",

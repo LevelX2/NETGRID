@@ -41,6 +41,7 @@ type Move = Pick<
 > & {
   cashAfter: number;
   clicksAfter: number;
+  inactiveRoot?: true;
   financed: boolean;
 };
 type ReviewStep = Pick<CorpTurnOption, "matches"> & { openingScore?: true };
@@ -480,10 +481,26 @@ export function positionOutlooks(
       if (q.activation === "ice_sale") b.receipts.sales++;
       else b.receipts.payouts++;
     }
+    // Bind only the native result of this command. A deferred activation
+    // remains a separate decision and gives this placement no protection.
+    const inactiveRoot =
+      fairComparison && !n.steps.length && head.type === "install_card" &&
+      head.payload?.placement === "root" &&
+      view.servers.some((site) =>
+        (head.payload?.serverId === "new_remote"
+          ? !input.playerView.servers.some((before) => before.id === site.id)
+          : site.id === head.payload?.serverId) &&
+        visibleInstalledRoot(site).some((card) =>
+          card.instanceId === head.source && card.known &&
+          (card.type === "asset" || card.type === "upgrade") &&
+          card.rezzed === false,
+        ),
+      );
     const steps = [
       ...n.steps,
       {
         type: n.move.type,
+        ...(inactiveRoot ? { inactiveRoot: true as const } : {}),
         ...(q.activation ? { activation: q.activation } : {}),
         clicks: n.move.clicks,
         credits: n.move.credits,

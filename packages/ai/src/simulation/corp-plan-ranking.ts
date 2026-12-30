@@ -16,6 +16,9 @@ export type EconomicOpportunity = {
   netCreditAdvantage?: number;
   lossIfTrashed?: number;
   payoffTurns?: number;
+  inactiveCampaign?: ReturnType<
+    typeof import("../corp/economy/deferred-start-campaign").inactiveCampaignTerms
+  >;
   runnerEffort?: ReturnType<
     typeof import("../corp/economy/deferred-start-campaign").campaignTrashEffort
   >;
