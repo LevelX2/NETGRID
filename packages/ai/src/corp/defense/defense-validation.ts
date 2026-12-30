@@ -1036,6 +1036,7 @@ function validRezReserveAssessment(value: unknown): boolean {
       [
         "no_followup_click_run",
         "current_terminal_access",
+        "defer_empty_fort",
         "cheaper_inner_stop",
         "terminal_access_unchanged",
         "current_access_preferred",

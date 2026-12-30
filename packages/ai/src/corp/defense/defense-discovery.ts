@@ -1164,6 +1164,8 @@ export function buildCorpDefenseNeeds({
                         need.rezReserveAssessment?.opportunity.reason ===
                           "assessment_unknown" ||
                         need.rezReserveAssessment?.opportunity.reason ===
+                          "defer_empty_fort" ||
+                        need.rezReserveAssessment?.opportunity.reason ===
                           "cheaper_inner_stop" ||
                         need.rezReserveAssessment?.opportunity.reason ===
                           "terminal_access_unchanged")

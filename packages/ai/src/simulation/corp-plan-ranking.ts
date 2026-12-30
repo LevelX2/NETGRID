@@ -45,6 +45,7 @@ export type Price = {
   hqTransfer?: "secured" | "unproved";
   reuse?: { layers: number; active: number; added: boolean };
   fort?: import("./corp-fort-opportunity").FortReceipt;
+  preparation?: import("./corp-fort-opportunity").PreparedAgendaSite;
   protected?: boolean;
   // Only for a new project alongside an already installed agenda.
   additionalProject?: {
@@ -802,6 +803,71 @@ export function fundedRdTie(tied: Price[]) {
   };
 }
 
+// The existing hold price can already include the entire agenda. Keep it
+// unchanged. A tie can only turn on a protected deadline saved by this ICE.
+// A missing deadline within the two-turn horizon is not a third-turn claim.
+export function preparedFortTie(tied: Price[], prior: Price) {
+  if (
+    tied.length < 2 ||
+    !tied.includes(prior) ||
+    !tied.some((r) => r.preparation?.status === "known") ||
+    tied.some(
+      (r) =>
+        r.attack.terminal ||
+        r.attack.exposure !== 0 ||
+        r.attack.maximum !== 0 ||
+        r.schedule ||
+        r.development ||
+        r.hqTransfer ||
+        r.fort ||
+        r.components.scored !== prior.components.scored ||
+        (r.economicOpportunity &&
+          r.economicOpportunity.kind !== "residual_credit") ||
+        (r.preparation?.status === "open" &&
+          r.preparation.reason !== "no_stop"),
+    )
+  )
+    return;
+
+  const contenders = tied.flatMap((row) => {
+    const p = row.preparation;
+    if (p?.status !== "known" || !p.hqSafe || !p.rdSafe) return [];
+    const earlier = (turn: number | null) =>
+      turn !== null && (p.deferred === null || turn < p.deferred);
+    if (!earlier(p.siteOnly)) return [];
+    return [{ row, p }];
+  });
+  // Require a unique improvement without trading one response for another.
+  // Never prefer surplus cash, or let iteration order resolve a residual tie.
+  const cases = [
+    "defended",
+    "hqAndSite",
+    "rdAndSite",
+    "siteOnly",
+    "unopposed",
+  ] as const;
+  const winners = contenders.filter((a) =>
+    contenders.every((b) => {
+      if (a === b) return true;
+      const earlier = (k: (typeof cases)[number]) =>
+        (a.p[k] ?? Infinity) < (b.p[k] ?? Infinity);
+      return (
+        cases.every((k) => a.p[k] === b.p[k] || earlier(k)) &&
+        cases.some(earlier)
+      );
+    }),
+  );
+  if (winners.length !== 1) return;
+  const { row, p } = winners[0]!;
+  return {
+    linearLeaders: tied.map((r) => r.index),
+    selected: row.index,
+    target: "score_fort" as const,
+    method: "prepared_fort_deadline" as const,
+    deadline: p,
+  };
+}
+
 export function rankCorpPlans(
   rows: Price[],
   reference: number,
@@ -822,6 +888,7 @@ export function rankCorpPlans(
       | typeof transferSiteTie
       | typeof scoreRezTie
       | typeof fundedRdTie
+      | typeof preparedFortTie
     >
   >;
   beyondVictory?: { pointsNeeded: number };
@@ -849,6 +916,7 @@ export function rankCorpPlans(
     independentActions && !soleRd ? fundedRdTie(tied) : undefined;
   const tieBreak =
     followUp ??
+    preparedFortTie(tied, prior) ??
     (tied.length > 1 && centralOptions && !tied.includes(prior)
       ? (centralTie(
           tied,
