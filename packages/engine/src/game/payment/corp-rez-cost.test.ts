@@ -1,3 +1,4 @@
+import { spendCorpAgendaPoints } from "../state/corp-agenda-point-cost";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   type CardInstance,
@@ -10,6 +11,7 @@ import { hashState } from "../hash";
 import {
   assertCorpRootRezCostQuoteValid,
   projectInstalledCorpIceRezCost,
+  projectInstalledCorpSequenceRezPayment,
   quoteCorpRezCost,
   quoteCorpRootRezCost,
   rezCostForCard,
@@ -221,6 +223,49 @@ describe("corp rez costs", () => {
     });
   });
 
+  it.each([0, 2, 3])(
+    "agrees on Glacier's public payment at %s available points",
+    (available) => {
+      const state = makeState(false);
+      state.run!.approachedIceId = GLACIER_ID;
+      state.corp.servers[0]!.ice = [GLACIER_ID];
+      const agendaId = "scored-agenda" as CardInstanceId;
+      expect(CARD_DEFINITIONS_BY_ID[5]?.agendaPoints).toBe(2);
+      state.cardInstances[agendaId] = {
+        instanceId: agendaId,
+        definitionId: 5,
+        owner: "corp",
+        controller: "corp",
+        zone: { side: "corp", zone: "scoreArea" },
+        faceup: true,
+        rezzed: true,
+        counters: { agenda: 1 },
+        agendaPointsSpent: 3 - available,
+      } as CardInstance;
+      state.corp.scoreArea = [agendaId];
+      const before = hashState(state);
+      const quote = quoteCorpRezCost(state, GLACIER_ID);
+      expect(quote.canPay).toBe(available > 0);
+      const projected = projectInstalledCorpSequenceRezPayment(
+        state,
+        GLACIER_ID,
+        0,
+      );
+      expect(projected).toMatchObject({
+        complete: true,
+        additionalCostsPayable: available > 0,
+        mandatoryAdditionalCosts: { agendaPoints: 1 },
+      });
+      expect(hashState(state)).toBe(before);
+      if (available === 0) {
+        expect(() => spendCorpAgendaPoints(state, 1)).toThrow("nicht genug");
+        expect(hashState(state)).toBe(before);
+      } else {
+        expect(spendCorpAgendaPoints(state, 1).paidPoints).toBe(1);
+        expect(state.cardInstances[agendaId]?.agendaPointsSpent).toBe(4 - available);
+      }
+    },
+  );
   it("quotes ACME root rez credits and agenda points without mutating StateHash", () => {
     const state = makeRootRezState();
     const beforeHash = hashState(state);

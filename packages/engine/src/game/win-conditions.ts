@@ -1,10 +1,13 @@
+import {
+  agendaPointTotalForSide,
+  remainingScoredAgendaPoints,
+} from "./state/corp-agenda-point-cost";
 import { discardRunAtGameEnd } from "../mechanics/discard-run-at-game-end";
 import { runnerAgendaWinBlocked } from "./install/runner-agenda-score-license";
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 import {
   BAD_PUBLICITY_LOSS_THRESHOLD,
   type CardInstanceId,
-  type CounterType,
   type GameState,
   type LegalAction,
   type Side,
@@ -92,15 +95,7 @@ function clearTerminalChoices(
 }
 
 export function agendaPoints(state: GameState, side: Side): number {
-  const ids = side === "corp" ? state.corp.scoreArea : state.runner.scoreArea;
-  const scoredPoints = ids.reduce(
-    (sum, id) => sum + agendaPointsForScoredCard(state, id),
-    0,
-  );
-  return side === "corp"
-    ? scoredPoints + Math.max(0, Math.floor(state.corpBonusAgendaPoints ?? 0))
-    : scoredPoints +
-        Math.max(0, Math.floor(state.runnerBonusAgendaPoints ?? 0));
+  return agendaPointTotalForSide(state, side, agendaPointsForScoredCard);
 }
 
 export function agendaPointsForScoredCard(
@@ -108,21 +103,10 @@ export function agendaPointsForScoredCard(
   cardId: CardInstanceId,
 ): number {
   const definition = definitionFor(state, cardId);
-  const basePoints = definition.agendaPoints ?? 0;
-  const bonusPoints = cardCounter(state, cardId, "agenda");
-  const spentPoints = Math.max(
-    0,
-    Math.floor(state.cardInstances[cardId]?.agendaPointsSpent ?? 0),
+  return remainingScoredAgendaPoints(
+    definition.agendaPoints,
+    state.cardInstances[cardId]!,
   );
-  return Math.max(0, basePoints + bonusPoints - spentPoints);
-}
-
-function cardCounter(
-  state: Pick<GameState, "cardInstances">,
-  cardId: CardInstanceId,
-  counterType: CounterType,
-): number {
-  return state.cardInstances[cardId]?.counters?.[counterType] ?? 0;
 }
 
 function definitionFor(

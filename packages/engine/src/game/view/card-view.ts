@@ -1,3 +1,7 @@
+import {
+  agendaPointTotalForSide,
+  scoredAgendaPointValue,
+} from "../state/corp-agenda-point-cost";
 import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
 import { copiedEncounterIceSubtypes, normalizeSubtypeLabel } from "../../ability-engine/card-implementation-modifiers";
 import { isConcealedRunnerResource } from "../../mechanics/concealed-runner-resource-state";
@@ -1694,29 +1698,7 @@ function canSeeSpecialZoneCard(instance: CardInstance, viewer: Side): boolean {
 }
 
 export function agendaPoints(state: GameState, side: Side): number {
-  const ids = side === "corp" ? state.corp.scoreArea : state.runner.scoreArea;
-  const scoredPoints = ids.reduce(
-    (sum, id) => sum + agendaPointsForScoredCard(state, id),
-    0,
-  );
-  return side === "corp"
-    ? scoredPoints + Math.max(0, Math.floor(state.corpBonusAgendaPoints ?? 0))
-    : scoredPoints +
-        Math.max(0, Math.floor(state.runnerBonusAgendaPoints ?? 0));
-}
-
-function agendaPointsForScoredCard(
-  state: GameState,
-  cardId: CardInstanceId,
-): number {
-  const definition = definitionFor(state, cardId);
-  const basePoints = definition.agendaPoints ?? 0;
-  const bonusPoints = cardCounter(state, cardId, "agenda");
-  const spentPoints = Math.max(
-    0,
-    Math.floor(state.cardInstances[cardId]?.agendaPointsSpent ?? 0),
-  );
-  return Math.max(0, basePoints + bonusPoints - spentPoints);
+  return agendaPointTotalForSide(state, side, scoredAgendaPointValue);
 }
 
 function cloneCounters(
