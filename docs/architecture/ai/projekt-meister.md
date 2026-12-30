@@ -44,7 +44,9 @@ Fort mit genau sechs verbleibenden Klicks beginnt H die Wertung rechtzeitig.
 Im [Vergleich mit dem Wertungsfort](#wertungsfort-oder-hq-schützen)
 verhindert der Scanner vor einem angreifbaren HQ einen möglichen Diebstahl.
 Ist HQ bereits gedeckt, kann eine frühere Wertung den Gleichstand zugunsten
-eines neuen Forts entscheiden.
+eines neuen Forts entscheiden. Bei einem [offenen Fort am Zugende](#datenmaurer-im-offenen-fort)
+trennt H die Kosten des Einbaus, den Zeitpunkt der Aktivierung und den
+Aufwand für den Runner, die Karte zu entfernen.
 
 [Strategischer Gesamtkatalog](#strategischer-gesamtkatalog-als-zentrales-arbeitsprinzip) ·
 [Frühere Ergebnisse](#was-bisher-erreicht-wurde) ·
@@ -319,7 +321,7 @@ stark“ vor F&E wählt H bei erneuter Prüfung die Datenmaurer für ein neues
 Fort. Der frühere Ausblick sah einen Geldklick vor. Der verdeckte Einbau
 lässt acht Credits, null Klicks und drei Handkarten. Er erreicht wie
 Geld und die beiden Kampagnen −3 Punkte. Die bisherige Empfehlung
-bleibt bei Gleichstand bestehen. Der gesondert ausgeführte Rez kostet
+bleibt in dieser Eröffnung bestehen. Der im Test erzwungene Rez kostet
 einen weiteren Credit. Der Einbau allein verdient keinen Rabatt für
 spätere ICE-Kosten.
 
@@ -1424,14 +1426,51 @@ Ziehen nach festgelegtem ICE-Ziel mit bestenfalls −79,71. Der kleine Vorsprung
 hängt von der Schätzung der Antworten ab. Die Prüfung umfasst vier verschiedene
 Nachzüge, umgekehrte Angebotsreihenfolge und eine knappe Kasse.
 
-Nach dem Nachzug entscheidet H anhand der neuen Hand. Eine aktualisierte
-Risikoprojektion des Bretts allein entwertet die gewählte Folgeaktion nicht.
+Nach dem Nachzug entscheidet H anhand der neuen Hand. Nur bei Maestro H
+darf sich die Risikoprojektion des Bretts aktualisieren,
+ohne allein dadurch die Folgeaktion zu verwerfen. Oldboy öffnet in der
+Kontrolle mit zufälliger ICE-Wahl die Entscheidung wie bisher erneut.
 Bei gleicher Spitzenbewertung und gleichen Zugriffsgrenzen kann der erneut
 ausführbare Plan einen offenen Gleichstand entscheiden. Geänderte Kosten,
 Pflichten und abweichende Ziele werden weiterhin geprüft. Der Fall mit dem
 teuren ICE behält die Effizienzexperten, der bezahlbare zweite Schutz
 ermöglicht den Wechsel. Die Tests belegen keine allgemeine Überlegenheit
 frühen Ziehens.
+
+### Datenmaurer im offenen Fort
+
+Im Kontrollspiel wählte H bei Entscheidung 17 unter sechs führenden
+Alternativen mit je −288 Punkten die Datenmaurer im neuen Fort. Danach
+gab H bei Entscheidung 18 sofort einen Credit für die Aktivierung aus.
+Die [native Kontrollstellung](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+bildet Hand, Brett, sichtbare Mittel und Aktionsfenster nach. Sie reproduziert
+beide früheren Entscheidungen. Sie ist kein vollständiges Replay der Partie.
+
+Mit acht eigenen und drei gegnerischen Credits entscheidet jetzt der
+[Aufwand des Runners](corp-plan-contracts.md#offene-forts-und-späte-aktivierung)
+den Gleichstand. Die BBS-Flüsterkampagne kommt verdeckt ins neue Fort.
+Das Fort mit Rauschwall bleibt für eine Agenda frei. Um die Kampagne
+sofort zu entfernen, muss der Runner auf dem geprüften Weg einen Credit
+nehmen, laufen und vier Credits bezahlen. Ihm bleiben zwei Klicks und
+null Credits. Er kann die Karte auch ignorieren. Eine Auszahlung ist
+deshalb ebenso wenig sicher wie die Ausgabe des Runners. Mit vier
+Runner-Credits entfällt der zusätzliche Geldklick. H behält dann die
+Datenmaurer als erste Wahl und wartet mit dem Rez.
+
+**Was bringt Warten bei bereits eingebauten Datenmaurern?** In der
+nachgestellten zweiten Entscheidung bleiben acht Credits. Ein Run auf
+die Datenmaurer kostet den Runner beim Trash einen Credit und die Corp
+keinen. Beim Angriff auf F&E aktiviert H erst die Datenmaurer für einen
+Credit, dann „Fels ist stark“ für vier statt sechs. Die Mauer hat Stärke
+sechs statt fünf. Von acht Credits bleiben drei. Die Ersparnis gegenüber
+dem alleinigen Rez der Mauer beträgt **einen** Credit.
+
+Die stärkere Mauer hält den sofortigen Angriff mit den sichtbaren Mitteln
+auf. Über den ganzen Runner-Zug kann der Runner aber vorher Geld nehmen.
+Die berechnete Gefährdung bleibt in dieser Stellung gleich. Hat der
+Runner gar kein frei verfügbares Geld, bleibt im Gegenversuch der
+sofortige Rez der eingebauten Datenmaurer bestehen. Diese Fälle begründen
+weder ein Verbot offener Forts noch neue allgemeine Gewichte.
 
 ### Frühere Versuche nachprüfen
 

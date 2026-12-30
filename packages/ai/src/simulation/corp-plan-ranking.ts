@@ -33,6 +33,11 @@ export type Price = {
   // A placement may tie on the measured board while having no priced
   // activation or future use. It must not restore a strictly worse prior.
   optionalPlacement?: true;
+  placement?: NonNullable<
+    ReturnType<
+      typeof import("../corp/defense/root-placement-value").assessRootPlacement
+    >
+  >;
   attack: {
     maximum: number;
     exposure: number;
@@ -911,6 +916,89 @@ function continuationTie(tied: Price[], prior: Price, index?: number) {
   };
 }
 
+// Compare the cost of removing useful investments only on otherwise
+// equivalent turn ends. A vacant score slot is not free storage.
+export function placementTie(tied: Price[], prior: Price) {
+  const old = prior.placement;
+  if (
+    !old ||
+    tied.length < 2 ||
+    !tied.includes(prior) ||
+    old.effort.route !== "readily_paid_trash" ||
+    old.effort.fundingClicks !== 0 ||
+    old.activation === undefined ||
+    old.effort.trashCredits > old.spent + old.activation ||
+    !tied.every(
+      (r) =>
+        r.attack.terminal === prior.attack.terminal &&
+        r.attack.exposure === prior.attack.exposure &&
+        r.attack.maximum === prior.attack.maximum &&
+        r.attack.hq === prior.attack.hq &&
+        r.attack.rd === prior.attack.rd &&
+        r.attack.remote === prior.attack.remote &&
+        !r.advanceProject &&
+        !r.hqTransfer &&
+        !r.schedule &&
+        !r.fort?.total &&
+        !r.preparation,
+    )
+  )
+    return;
+  // Retain a defense whose activation can prevent a loss or lower
+  // exposure. A cheaper trash alone must not overrule it.
+  if (
+    !old.income &&
+    (!old.impact ||
+      (old.impact.length &&
+        (!old.supportRisk ||
+          old.supportRisk.maximum < prior.attack.maximum ||
+          old.supportRisk.exposure < prior.attack.exposure ||
+          (prior.attack.terminal && !old.supportRisk.terminal))))
+  )
+    return;
+  const better = tied.filter((row) => {
+    const p = row.placement;
+    if (
+      !p ||
+      p.reserved ||
+      p.spent > old.spent ||
+      p.activation === undefined ||
+      p.spent + p.activation > old.spent + old.activation! ||
+      p.effort.route === "unknown"
+    )
+      return false;
+    const useful =
+      p.source === old.source ||
+      (p.income?.cadence === "finite_pool" &&
+        p.income.payoutCreditsPerExecution >
+          p.income.payoutActionCost + p.activation &&
+        p.income.finitePoolCredits >= p.income.payoutCreditsPerExecution);
+    return (
+      useful &&
+      (p.effort.route === "funded_ice" ||
+        p.effort.route === "visible_protected" ||
+        (p.effort.trashCredits > old.effort.trashCredits &&
+          (p.effort.route === "not_visible_payable" ||
+            (p.effort.fundingClicks !== null && p.effort.fundingClicks > 0))))
+    );
+  });
+  if (better.length !== 1) return;
+  const winner = better[0]!;
+  return {
+    linearLeaders: tied.map((r) => r.index),
+    selected: winner.index,
+    target: "asset" as const,
+    method: "trash_effort" as const,
+    comparisons: [
+      {
+        against: prior.index,
+        criterion: "trash_credits",
+        delta: winner.placement!.effort.trashCredits - old.effort.trashCredits,
+      },
+    ],
+  };
+}
+
 export function rankCorpPlans(
   rows: Price[],
   reference: number,
@@ -935,6 +1023,7 @@ export function rankCorpPlans(
       | typeof fundedRdTie
       | typeof preparedFortTie
       | typeof continuationTie
+      | typeof placementTie
     >
   >;
   beyondVictory?: { pointsNeeded: number };
@@ -982,7 +1071,8 @@ export function rankCorpPlans(
   const tieBreak =
     strategicTie ??
     (!economicTie && freeComparison && independentActions && !soleRd
-      ? continuationTie(tied, prior, reviewedIndex)
+      ? (continuationTie(tied, prior, reviewedIndex) ??
+        placementTie(tied, prior))
       : undefined);
   const leaders = tieBreak
     ? [tieBreak.selected]

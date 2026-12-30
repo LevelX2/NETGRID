@@ -12,6 +12,7 @@ import {
   compareEconomicTie,
   fundedRdTie,
   preparedFortTie,
+  placementTie,
   scoreRezTie,
   leadingPlanPrices,
   transferRankingRows,
@@ -395,6 +396,23 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
       throw Error("corp_explanation:draw_order");
   }
   const prior = rows?.find((row) => row.index === c.reference);
+  if ("tieBreak" in receipt && receipt.tieBreak?.method === "trash_effort") {
+    const expected =
+      prior && admissible && c.independentComparison && !c.block
+        ? placementTie(leadingPlanPrices(admissible.eligible), prior)
+        : undefined;
+    if (
+      !expected ||
+      JSON.stringify(receipt.tieBreak) !== JSON.stringify(expected) ||
+      expected.selected !== c.selected ||
+      rows?.some(
+        (row) =>
+          row.placement &&
+          row.placement.action !== c.bindings[row.index]?.action,
+      )
+    )
+      throw Error("corp_explanation:trash_effort");
+  }
   const followUp =
     "tieBreak" in receipt && receipt.tieBreak?.method === "funded_rd_followup"
       ? receipt.tieBreak

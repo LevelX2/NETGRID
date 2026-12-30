@@ -244,6 +244,7 @@ function resolveSearchedTurnPlannerCutover(
     // Never carry a stale phase, another owner or an unvalidated action.
     const selected = selection.selectedHead;
     if (
+      params.input.profileId === "corp-maestro-v0.1-hard" &&
       revalidated &&
       selected &&
       selected.candidateId === revalidated.head.candidateId &&
@@ -1187,6 +1188,7 @@ function nodeExpectations(
       return executionExpectationFromLegalAction({
         nodeId: node.nodeId,
         legalAction,
+        refreshCorpProjection: input.profileId === "corp-maestro-v0.1-hard",
         expectedStateDeltaCodes: node.expectedStateDeltaCodes,
       });
     }),

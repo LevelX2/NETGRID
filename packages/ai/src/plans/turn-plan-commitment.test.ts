@@ -399,7 +399,7 @@ describe("turn plan commitment", () => {
       postInstallRezQuoteExpiresAtStateVersion: 10,
       postInstallRezQuoteFinalCredits: 8,
     };
-    const commitment = createCommitment(setup);
+    const commitment = createCommitment(setup, true);
     const refreshedAction: LegalAction = {
       ...setup.firstAction,
       payload: {
@@ -409,9 +409,9 @@ describe("turn plan commitment", () => {
       },
     };
 
-    expect(
+    const check = (plan: typeof commitment) =>
       rematerializeCommittedTurnStep({
-        commitment,
+        commitment: plan,
         rulesContext: setup.rules,
         runtimeInstanceId: "runtime:a",
         turnKey: "corp:1",
@@ -419,8 +419,12 @@ describe("turn plan commitment", () => {
         heads: [head(setup.plan, refreshedAction, identity(10, "safe:10"))],
         legalActions: [refreshedAction],
         continuationEvidence: validContinuationEvidence(),
-      }),
-    ).toMatchObject({ kind: "executable" });
+      });
+    expect(check(commitment)).toMatchObject({ kind: "executable" });
+    expect(check(createCommitment(setup))).toMatchObject({
+      kind: "replan_required",
+      reason: "material_choice_drift",
+    });
 
     const changedQuote: LegalAction = {
       ...refreshedAction,
@@ -967,7 +971,10 @@ function scenario(
   return { rules, plan, firstAction, installAction };
 }
 
-function createCommitment(setup: ReturnType<typeof scenario>) {
+function createCommitment(
+  setup: ReturnType<typeof scenario>,
+  refreshCorpProjection = false,
+) {
   const nodeIds = new Set(
     setup.plan.phases.flatMap((phase) =>
       phase.nodes.map((node) => node.nodeId),
@@ -981,6 +988,7 @@ function createCommitment(setup: ReturnType<typeof scenario>) {
       executionExpectationFromLegalAction({
         nodeId: "node:credit",
         legalAction: setup.firstAction,
+        refreshCorpProjection,
         expectedStateDeltaCodes: ["credits:+1", "clicks:-1"],
       }),
       executionExpectationFromLegalAction({

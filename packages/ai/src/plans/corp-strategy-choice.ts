@@ -288,10 +288,17 @@ function reviewActions(
     const id = action.actionId;
     const slots = slotsByAction.get(id) ?? [];
     const key = { action: id, slots };
+    const closing = source.domain.closingRez;
+    const comparison = closing?.reviews.find((review) => review.action === id);
     if (action.type === "end_turn")
       return {
         ...key,
-        reason: input.playerView.own.clicks ? "unused_capacity" : "completion",
+        reason:
+          closing?.exit === id && closing.wait
+            ? "compared_wait"
+            : input.playerView.own.clicks
+              ? "unused_capacity"
+              : "completion",
         ...(before
           ? {
               wait: {
@@ -330,6 +337,8 @@ function reviewActions(
     function reason() {
       if (protectedInstall !== undefined && slots.includes(protectedInstall))
         return "protected_score";
+      if (comparison && comparison.reason !== "open" && !priced.length)
+        return comparison.reason;
       if (block && !priced.length) return block;
       if (!slots.length)
         return exclusion ? exclusion.reason : "no_executable_binding";
@@ -1239,6 +1248,7 @@ export function compareCorpStrategies(
       ...(competition ? { competition } : {}),
       ...(independent
         ? {
+            ...(s.domain.closingRez ? { closingRez: s.domain.closingRez } : {}),
             actionReviews: reviewActions(
               s,
               entries,

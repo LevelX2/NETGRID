@@ -1,3 +1,4 @@
+import { assessRootPlacement } from "../corp/defense/root-placement-value";
 import type { CorpTurnForecast, CorpTurnStep } from "@netgrid/engine";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { currentLegalActionsById } from "../actions/current-legal-action";
@@ -13,6 +14,7 @@ import type {
 } from "../plans/corp-strategy-choice";
 import {
   bestEndingSlots,
+  independentSearchLimit,
   positionContinuation,
   positionFirstAssessment,
   type VerifiedNext,
@@ -1090,6 +1092,16 @@ export function preparePlanCompetition(
 
       const selected = bestEndingSlots(first.length, extra, scores);
       const options = [...facts.alternatives];
+      // Only spend unused search capacity on conditional root activations.
+      // Reserve a complete round or abstain for all sites, regardless of order.
+      const reviewRoots =
+        freeComparison && searchCoverage && !partial && !transfer && !soleRd &&
+        v.own.clicks === 1 &&
+        searchCoverage.reduce((count, row) => count + row.visits, 0) +
+          selected.filter((slot) => {
+            const path = offers[slot]!.outlook?.steps;
+            return path?.length === 1 && path[0]?.inactiveRoot;
+          }).length <= independentSearchLimit(entries.length);
       const rows = selected.map<Price>((slot, i) => {
         const index = slots[i]!;
         options[index] = offers[slot]!;
@@ -1158,6 +1170,15 @@ export function preparePlanCompetition(
           ? economicOpportunityForOffer(options[index]!)
           : undefined;
         if (estimates) estimates[index]!.economy = economy;
+        const root =
+          reviewRoots &&
+          options[index]!.outlook?.steps.length === 1 &&
+          options[index]!.outlook?.steps[0]?.inactiveRoot
+            ? currentLegalActionsById(s.input).get(entries[index]!.binding.action)
+            : undefined;
+        const placement = root
+          ? assessRootPlacement(s.input, root, forecast, s.domain.scoreProjects)
+          : undefined;
         return {
           index,
           endings: [
@@ -1186,6 +1207,7 @@ export function preparePlanCompetition(
             ? { optionalPlacement: true as const }
             : {}),
           ...(economy ? { economicOpportunity: economy } : {}),
+          ...(placement ? { placement } : {}),
           components: {
             ...components,
             ...(fort ? { fort: fort.total } : {}),
