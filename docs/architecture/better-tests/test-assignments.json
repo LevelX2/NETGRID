@@ -4895,7 +4895,13 @@
           "reason": "Vorhandener offener TQ-Schreibbereich; kein neuer Auftrag."
         }
       ],
-      "orders": []
+      "orders": [],
+      "currentStatus": "abgenommen",
+      "currentTQAcceptance": {
+        "date": "2026-12-30",
+        "orders": ["TQ-30-F05"],
+        "commit": "1d6fa519d68697179b04933d7bea7087f5fcb7d2"
+      }
     },
     {
       "path": "tests/e2e/menu-logout.spec.ts",
@@ -13651,7 +13657,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "77ca4f0d7fbbcfd0a84278290eb7b4dc825acda8",
+    "observedMain": "1d6fa519d68697179b04933d7bea7087f5fcb7d2",
     "activeNewPackets": 13,
     "ready": 10,
     "blocked": 2,
@@ -13661,8 +13667,8 @@
     "protectedMeisterDPackets": 0,
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
-    "originalOpenTQPackets": 19,
-    "activeTestQualityPackets": 32,
+    "originalOpenTQPackets": 17,
+    "activeTestQualityPackets": 30,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13680,8 +13686,8 @@
     "remainingFilesWithUnacceptedScope": 4,
     "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
     "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
-    "acceptedOriginalTQPackets": 312,
-    "acceptedTestQualityPackets": 468,
+    "acceptedOriginalTQPackets": 314,
+    "acceptedTestQualityPackets": 470,
     "partialReturns": 1
   },
   "meisterDRelease": {
@@ -13996,8 +14002,8 @@
   ],
   "oldTQReview": {
     "date": "2026-12-30",
-    "acceptedPackets": 312,
-    "remainingPackets": 19,
+    "acceptedPackets": 314,
+    "remainingPackets": 17,
     "acceptedInThisReconciliation": [
       {
         "code": "TQ-27-F34",
@@ -14032,21 +14038,9 @@
     ],
     "remaining": [
       {
-        "code": "TQ-30-F05",
-        "url": "https://chatgpt.com/space/page_8b84acf976d88191827543b42e1b4c7d",
-        "title": "TQ-30-F05 · Browser · Spielart, Seed und Listenfilter",
-        "category": "browser_bearbeitung_offen"
-      },
-      {
         "code": "TQ-30-F06",
         "url": "https://chatgpt.com/space/page_3dc31aaa99988191884323ec215a2af2",
         "title": "TQ-30-F06 · Browser · Mehrspieler und getrennte Sichten",
-        "category": "browser_bearbeitung_offen"
-      },
-      {
-        "code": "TQ-30-F09",
-        "url": "https://chatgpt.com/space/page_1546cfb869348191accb5f55597069a6",
-        "title": "TQ-30-F09 · Browser · Konto und Einladung",
         "category": "browser_bearbeitung_offen"
       },
       {
@@ -14164,10 +14158,12 @@
         "TQ-30-F02",
         "TQ-30-F04",
         "TQ-30-F07",
-        "TQ-30-F08"
+        "TQ-30-F08",
+        "TQ-30-F05",
+        "TQ-30-F09"
       ],
-      "remainingPackets": 15,
-      "rounds": ["W1", "W2", "W3", "W4", "B1", "B3", "B4"],
+      "remainingPackets": 13,
+      "rounds": ["W1", "W2", "W3", "W4", "B1", "B3", "B4", "B2", "B5"],
       "evidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-29/Abnahmen.json"
     },
     "localAcceptances": [
@@ -14737,6 +14733,63 @@
         "command": "corepack pnpm exec playwright test tests/e2e/beta-administration.spec.ts tests/e2e/beta-gate.spec.ts tests/e2e/beta-player-access.spec.ts --project=firefox --workers=1 --grep \"beta administration controls|LAN maintenance can change|waiting room for|beta play access fixture\"",
         "commit": "5e294ad400334fd9a6ac5f4d52e4be3f3b4e4483",
         "round": "B4",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F05",
+        "url": "https://chatgpt.com/space/page_8b84acf976d88191827543b42e1b4c7d",
+        "title": "Browser · Spielart, Seed und Listenfilter",
+        "passed": 10,
+        "unit": "Browser-Varianten",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/e2e/match-seed.spec.ts",
+            "finalSha256": "49eae739b8b7a177e9f98e8b5fe71cde2380aec358adcfac3f9d200bd7a74bdd",
+            "gitBlob": "32cc09ac43ec4c9edeb4b3e764d9da99c0952dc9"
+          },
+          {
+            "path": "tests/e2e/match-start-advanced.spec.ts",
+            "finalSha256": "fa5dae545aa786e6965bbfd54224b51e747df8c97822712afa637a042eb7cf14",
+            "gitBlob": "fe65c8a304df5cf35679bc656e749a09eaaa110c"
+          },
+          {
+            "path": "tests/e2e/match-start-ai-switch.spec.ts",
+            "finalSha256": "1ba0993ec87e2e119e2dfa18f52fe64ab56bfdf85eff73b4d96bc21738e12260",
+            "gitBlob": "cb8d8e8e8e709249b42411e8c2f6844d4cf65722"
+          }
+        ],
+        "summary": "Neun Firefox-Varianten und eine Datenschutzvariante mit dem bestehenden getrennten Chromium-Paar grün. Seed-Ausschluss im tatsächlichen POST, gespeicherte gesperrte KI-Paarung, PIN vor Deckwahl, Reconnect, Listenfilter und DE/EN/FR sind bereits am Verhalten gebunden. Ein absichtlich tatsächlich mitgesendeter Seed bei reiner Menschenpartie wird rot erkannt; Eingriff bytegleich zurückgenommen. Kein Testpatch erforderlich.",
+        "evidence": ["B2-basis.json", "B2-unerlaubter-Seed-im-Versand.json"],
+        "command": "corepack pnpm test:e2e tests/e2e/match-seed.spec.ts tests/e2e/match-start-advanced.spec.ts tests/e2e/match-start-ai-switch.spec.ts --project=firefox --workers=1",
+        "commit": "1d6fa519d68697179b04933d7bea7087f5fcb7d2",
+        "round": "B2",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F09",
+        "url": "https://chatgpt.com/space/page_1546cfb869348191accb5f55597069a6",
+        "title": "Browser · Konto und Einladung",
+        "passed": 14,
+        "unit": "Firefox-Varianten",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/e2e/account-email.spec.ts",
+            "finalSha256": "489886dbb3d448666d1c6ee14302a6fbb67ec9e8448d1e71d949cc745ec58bda",
+            "gitBlob": "1ccb28e99609e452ffa584b6220d497ae510b834"
+          },
+          {
+            "path": "tests/e2e/invitation-mail.spec.ts",
+            "finalSha256": "6f46d2cad617cc7a165828015ef387bf39cb12c248bd2eac3675eb331fde54cc",
+            "gitBlob": "e5b603c4e8079d9d92695daac812ac3b7128e43f"
+          }
+        ],
+        "summary": "Die aktuellen 14 Varianten prüfen echte synthetische Requestpfade, CSRF-/Tokenbindung, Mailmodi, abgelehnten Versand mit identischem Wiederholungslink und Namenskollisionen. Eine im Browser tatsächlich versandte fremde Bestätigungskennung wird am Requestvergleich rot erkannt; Eingriff bytegleich zurückgenommen. Kein echter Versand und kein Testpatch erforderlich.",
+        "evidence": ["B5-basis.json", "B5-fremde-Mailbestaetigung.json"],
+        "command": "corepack pnpm exec playwright test tests/e2e/account-email.spec.ts tests/e2e/invitation-mail.spec.ts --project=firefox --workers=1",
+        "commit": "1d6fa519d68697179b04933d7bea7087f5fcb7d2",
+        "round": "B5",
         "date": "2026-12-30"
       }
     ]
