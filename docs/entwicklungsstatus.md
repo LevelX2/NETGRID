@@ -1,4 +1,4 @@
-# CODEX_STATUS
+# NETGRID – Entwicklungsstatus
 
 Current state · 29 December 2026
 
@@ -7,23 +7,23 @@ human and computer players, local and private network matches, a card catalogue,
 a deck library, SQLite storage, replay, undo and private game analysis.
 The visible product version is **V1.0**. A build uses `1.0.<count>` where
 `git rev-list --count HEAD` supplies the count. The
-[version policy](../decisions/product-version-and-build-identification-2026-07-17.md)
+[version policy](decisions/product-version-and-build-identification-2026-07-17.md)
 explains the distinction between the displayed version and a specific build.
 
 ## Where to start
 
 | Question                            | Current source                                                                                                                                                  |
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| What is being worked on?            | [Active projects](#active-projects), [deck lab](#deck-lab-and-evidence), [open activities](../activities/inbox/) and [claimed work](../activities/in-progress/) |
-| Who owns a change?                  | [Architecture](../architecture/README.md), [engine](../architecture/engine/README.md), [AI](../architecture/ai/README.md) and the affected package rules        |
-| What may a player see or choose?    | [Player isolation](../architecture/engine/player-contract.md)                                                                                                   |
-| How do players reconnect?           | [Player management](../architecture/live-match/spielerverwaltung.md)                                                                                            |
-| How does a card effect resume?      | [Execution stack](../architecture/engine/execution-stack.md)                                                                                                    |
-| How do I verify a change?           | [Test selection](../runbooks/testing.md), the relevant contract and the executable checks                                                                       |
-| How is NETGRID operated?            | [Runbooks](../runbooks/README.md) and [release policy](../runbooks/github-releases.md)                                                                          |
+| What is being worked on?            | [Active projects](#active-projects), [deck lab](#deck-lab-and-evidence), [open activities](activities/inbox/) and [claimed work](activities/in-progress/) |
+| Who owns a change?                  | [Architecture](architecture/README.md), [engine](architecture/engine/README.md), [AI](architecture/ai/README.md) and the affected package rules        |
+| What may a player see or choose?    | [Player isolation](architecture/engine/player-contract.md)                                                                                                   |
+| How do players reconnect?           | [Player management](architecture/live-match/spielerverwaltung.md)                                                                                            |
+| How does a card effect resume?      | [Execution stack](architecture/engine/execution-stack.md)                                                                                                    |
+| How do I verify a change?           | [Test selection](runbooks/testing.md), the relevant contract and the executable checks                                                                       |
+| How is NETGRID operated?            | [Runbooks](runbooks/README.md) and [release policy](runbooks/github-releases.md)                                                                          |
 
-For host-specific records, follow the [private documentation policy](../decisions/documentation-structure.md#private-dokumentation)
-in the primary checkout. Use the [repository rules](../../AGENTS.md) and any applicable local
+For host-specific records, follow the [private documentation policy](decisions/documentation-structure.md#private-dokumentation)
+in the primary checkout. Use the [repository rules](../AGENTS.md) and any applicable local
 instructions. A status entry records a decision or a dated observation.
 Check the current contract and code before acting on a snapshot.
 
@@ -31,15 +31,15 @@ Check the current contract and code before acting on a snapshot.
 
 ### Picasso
 
-[Picasso](../architecture/card-images/projekt-picasso.md) covers card artwork
+[Picasso](architecture/card-images/projekt-picasso.md) covers card artwork
 reviews, selection, production and cleanup. Start there for the current round.
 
 ### Enemy
 
-[Enemy](../architecture/ai/projekt-enemy.md) is in planning. The concept
+[Enemy](architecture/ai/projekt-enemy.md) is in planning. The concept
 review identified two questions for the bots. Will the Runner attack a
 specific remote? Will the Corp use a tag for damage if the Runner keeps
-it? [EN-01](../architecture/ai/projekt-enemy.md#drei-rekonstruktionen-für-en-01)
+it? [EN-01](architecture/ai/projekt-enemy.md#drei-rekonstruktionen-für-en-01)
 is the next step. Start with the Corp and check whether existing records
 support all three reconstructions. Distinguish the first observable signal
 from the last decision with viable alternatives. The number of independent
@@ -48,46 +48,46 @@ prediction is implemented.
 
 ### First Blood
 
-[First Blood](../architecture/deck-library/first-blood/first-blood.md)
+[First Blood](architecture/deck-library/first-blood/first-blood.md)
 is paused after Phase 1 and the first part of Phase 2. The same analysis
-serves 139 standard decks and custom lists. [Match setup](../architecture/deck-library/first-blood/deckauswahl.md)
+serves 139 standard decks and custom lists. [Match setup](architecture/deck-library/first-blood/deckauswahl.md)
 shows four levels of support per leading route for explicitly selected
 bot decks. This leaves technical playability and bot decisions unchanged.
 
 The Runner took six prepared immediate Faked Hit wins across two levels.
-The full route remains unverified. In the [separate study](../architecture/deck-library/first-blood/nachweise.md)
+The full route remains unverified. In the [separate study](architecture/deck-library/first-blood/nachweise.md)
 the Runner recognized a possible spare chip but lacked an acquisition plan.
 Runner planning owns that decision and funding. The Corp already has the
-Vapor Ops deck facts. [Meister](../architecture/ai/projekt-meister.md#vapor-ops-als-referenzfall-für-die-vorschau)
+Vapor Ops deck facts. [Meister](architecture/ai/projekt-meister.md#vapor-ops-als-referenzfall-für-die-vorschau)
 owns the pending comparison of payout and transfer. No additional benefit
 from deck information has been established. Phase 3 has not started.
 
 ### Meister
 
-[Project Meister](../architecture/ai/projekt-meister.md) guides development of
+[Project Meister](architecture/ai/projekt-meister.md) guides development of
 the Corporation bots and records the evidence for their decisions.
 Oldboy remains the default.
-[Maestro H](../architecture/ai/projekt-meister.md#fortsetzung-mit-maestro) can
+[Maestro H](architecture/ai/projekt-meister.md#fortsetzung-mit-maestro) can
 compare funded agenda and fort alternatives. Both bots now retain protected
 installs when both public choices for _Workshop Under Track Four_ preserve
 the same protection.
-[Position checks](../architecture/ai/projekt-meister.md#strategisches-stellungswissen)
+[Position checks](architecture/ai/projekt-meister.md#strategisches-stellungswissen)
 match paid and free breaks to the credits left for later runs. H can price
 an inactive installation separately from its rez and compare conditional
 campaign returns against a free credit. The
-[decision 24 controls](../architecture/ai/projekt-meister.md#entscheidung-24-im-gesamtkatalog)
+[decision 24 controls](architecture/ai/projekt-meister.md#entscheidung-24-im-gesamtkatalog)
 isolate mandatory R&D protection from the prices of competing forts.
-H can [prioritize a funded win next turn](../architecture/ai/projekt-meister.md#verhältnismäßigkeit-des-fe-schutzes)
+H can [prioritize a funded win next turn](architecture/ai/projekt-meister.md#verhältnismäßigkeit-des-fe-schutzes)
 when the only immediate threat requires a combination of cards in one
 R&D breach. Decision 24 still calls for protection. In a free tie H can
 prepare a defensive activation earned by scoring next turn.
-[Follow-up checks](../architecture/ai/projekt-meister.md#folgeabwehr-vor-dem-zweiten-runner-zug)
+[Follow-up checks](architecture/ai/projekt-meister.md#folgeabwehr-vor-dem-zweiten-runner-zug)
 distinguish a stop that delays scoring from one that preserves the
 deadline. Two single accesses after saving can win even without R&D
 Interface. In a free tie, H can now
-[keep a second ICE for R&D](../architecture/ai/projekt-meister.md#zwei-ice-schon-beim-ersten-klick)
+[keep a second ICE for R&D](architecture/ai/projekt-meister.md#zwei-ice-schon-beim-ersten-klick)
 when the installation, both activations and all advances fit the same
-budget. The [second R&D installation](../architecture/ai/projekt-meister.md#zweite-p2-schutzschicht-vor-fe)
+budget. The [second R&D installation](architecture/ai/projekt-meister.md#zweite-p2-schutzschicht-vor-fe)
 now depends on its effect against affordable runs, including finite
 payouts from a visible Short-Term Contract. A protected installation
 can keep a six-click scoring deadline after a run. Free play still
@@ -96,58 +96,58 @@ establish a win-rate advantage for H.
 
 ### Proper Engine
 
-[Proper Engine](../architecture/engine/proper-engine.md) tracks the Rules
+[Proper Engine](architecture/engine/proper-engine.md) tracks the Rules
 Engine review, evidence and optimization plan. RGE-U01 and 29 confirmed
 HIGH corrections through RGE-13 are on local `main`. The
-[RGE-U02 pilot](../architecture/engine/proper-engine.md#pilot-rge-u02)
+[RGE-U02 pilot](architecture/engine/proper-engine.md#pilot-rge-u02)
 passed local acceptance in `760c797f4c`. Four copies now use the same
-installed-card reader. The [card index](../architecture/engine/proper-engine.md#karten-und-funktionen-aus-rge-u02)
-maps the affected callers. All five [RGE-13 HIGH groups](../architecture/engine/proper-engine.md#auswertung-rge-13)
+installed-card reader. The [card index](architecture/engine/proper-engine.md#karten-und-funktionen-aus-rge-u02)
+maps the affected callers. All five [RGE-13 HIGH groups](architecture/engine/proper-engine.md#auswertung-rge-13)
 were reproduced and fixed in `e26425b459`. Both changes were integrated in `189b505a2c`.
-All [six P2 follow-ups](../architecture/engine/proper-engine.md#p2-aufträge-nach-dem-piloten)
+All [six P2 follow-ups](architecture/engine/proper-engine.md#p2-aufträge-nach-dem-piloten)
 passed local acceptance. U03 (Siren redirect preview), U04 (payment lookup)
 and U06 (counters) were integrated in `e8c1746aaa`. U05 (card choices and bids),
 U07 (trace costs and agenda points) and U08 (encounter damage) were
-integrated in `4386aaf856`. All four [RGE-14 HIGH groups](../architecture/engine/proper-engine.md#auswertung-rge-14)
+integrated in `4386aaf856`. All four [RGE-14 HIGH groups](architecture/engine/proper-engine.md#auswertung-rge-14)
 were fixed in `dbb062e70c` and integrated in `d2ef581854`. Both sites of the
-[RGE-15 HIGH finding](../architecture/engine/proper-engine.md#auswertung-rge-15)
+[RGE-15 HIGH finding](architecture/engine/proper-engine.md#auswertung-rge-15)
 were fixed in `54ce0fa792` and integrated in `eeeca861e7`. Both
-[RGE-16 HIGH findings](../architecture/engine/proper-engine.md#auswertung-rge-16)
+[RGE-16 HIGH findings](architecture/engine/proper-engine.md#auswertung-rge-16)
 were fixed in `17b7f0a788` and integrated in `6f65f6102b`. All 36 confirmed
-HIGH groups are on local `main`. Both [RGE-17 forecasts](../architecture/engine/proper-engine.md#auswertung-rge-17)
+HIGH groups are on local `main`. Both [RGE-17 forecasts](architecture/engine/proper-engine.md#auswertung-rge-17)
 were corrected in `e6cdcb287d` and integrated in `47f00288af` after 61 focused cases.
-The [RGE-18 review](../architecture/engine/proper-engine.md#auswertung-rge-18)
+The [RGE-18 review](architecture/engine/proper-engine.md#auswertung-rge-18)
 matched 89 original paths and found no new HIGH or MEDIUM issue. All 24 focused
-cases passed. The review was integrated in `04eae79b26`. The [RGE-19 review](../architecture/engine/proper-engine.md#auswertung-rge-19)
+cases passed. The review was integrated in `04eae79b26`. The [RGE-19 review](architecture/engine/proper-engine.md#auswertung-rge-19)
 matched 77 original paths. All 14 focused tests passed. Additional checks
 covered 420 live bindings, two independent game states and ten paired
 lookup cases. No new HIGH or MEDIUM finding was confirmed. The plan covers
 a redundant lookup, breaker strength and repeated virus rule searches.
-The review was integrated in `9185750bc1`. The [RGE-20 review](../architecture/engine/proper-engine.md#auswertung-rge-20)
+The review was integrated in `9185750bc1`. The [RGE-20 review](architecture/engine/proper-engine.md#auswertung-rge-20)
 matched all 62 original paths and found no new HIGH or MEDIUM issue.
 Vitest listed 604 test files. Eleven focused cases passed. The two
 historical JSON files were checked by Git object ID only. The plan groups
 nine repeated test helpers into three shared operations and identifies
 repeated action searches. The review was integrated in `162fe16f5d`.
-The [RGE-23 synthesis](../architecture/engine/proper-engine.md#auswertung-rge-23)
+The [RGE-23 synthesis](architecture/engine/proper-engine.md#auswertung-rge-23)
 matches all 1,637 original paths across 22 assignments. At `b19d0b6857`,
 216 had changed and 26 were new. Local acceptance of RGE-21 through RGE-23
 covered 24 cross-card cases, 42 RIP cases and five checks of fort counters
 and Corp quotes. All 71 passed. No new HIGH or MEDIUM issue was confirmed.
 The review was integrated in `d3c797d7d5`. Local acceptance of
-[U09 to U11](../architecture/engine/proper-engine.md#p2-aufträge-aus-rge-18-und-rge-20)
+[U09 to U11](architecture/engine/proper-engine.md#p2-aufträge-aus-rge-18-und-rge-20)
 covered 69 passing cases and two focused strict type checks. U09 shares
 fixture setup (`553d0315c5`). A separate test correction (`bf7e3862d1`)
 binds both Swiss Bank payouts. U10 (`d9b930e4b4`) reduced offer reads in
 the two-pump fixture from eight to three. U11 (`7e77ef9f90`) shares the
 Runner install preview board check. These changes are on the work branch.
-[U12 to U14](../architecture/engine/proper-engine.md#p2-aufträge-aus-rge-21-und-rge-23)
+[U12 to U14](architecture/engine/proper-engine.md#p2-aufträge-aus-rge-21-und-rge-23)
 were queued on `e0a91791bb` for installed cards, fort counters and Proteus
 replay checks.
 
 ### Better Tests
 
-[Better Tests](../architecture/better-tests/better-tests.md) is the single project reference
+[Better Tests](architecture/better-tests/better-tests.md) is the single project reference
 for focused, stable and economical tests. The original P3 Dot review remains
 in progress. On 29 December, 38 original test packages remained open: 31 queued browser
 and Windows packages, six blocked packages and one partial Linux HTTP check.
@@ -195,7 +195,7 @@ native inputs. Four missing labels in the decision and economy reports
 were added after acceptance. The targeted type check including the series
 report now passes. The final four acceptances were integrated in 754f91e7de. All 69
 local cases passed again and the 21 Linux source files still match.
-Local [Meister D acceptance](../architecture/ai/projekt-meister.md#was-sich-seit-der-modulprüfung-geändert-hat)
+Local [Meister D acceptance](architecture/ai/projekt-meister.md#was-sich-seit-der-modulprüfung-geändert-hat)
 and a fresh comparison of 78 declarations on b880cb4b59 released BT-003,
 BT-093 and BT-095 through BT-105. Only these 13 ready packets remain open across four files.
 The project register binds all source hashes, old acceptances and task links;
@@ -208,11 +208,11 @@ page for current decisions and the separate local evidence requirements.
 
 ### Chronik-Rework
 
-The [history redesign](../architecture/localization/chronik-rework/Projektblatt.md)
+The [history redesign](architecture/localization/chronik-rework/Projektblatt.md)
 is partly implemented. That page is the single project reference for its
 behavior, decisions, roadmap, accepted state and remaining checks. The
-[event presentation contract](../architecture/localization/engine-presentation-boundaries.md)
-and [sequence contract](../architecture/localization/chronik-rework/Ablaufvertrag.md)
+[event presentation contract](architecture/localization/engine-presentation-boundaries.md)
+and [sequence contract](architecture/localization/chronik-rework/Ablaufvertrag.md)
 remain the technical authorities.
 
 CHR-11c.2 uses the shared sequence projection for received roll continuity.
@@ -242,11 +242,11 @@ acceptance remain open. Runtime and transfer savings have not been demonstrated.
 Project Lion, also called Engine Lion, Lion 2 and Lion 3, is complete.
 Two contracts explain the remaining design choices.
 
-- [Player isolation](../architecture/engine/player-contract.md) separates
+- [Player isolation](architecture/engine/player-contract.md) separates
   rendering, decision making and the authority to change the game.
   A human controller, AI or test player chooses from the actions offered
   to its side. A board can be rendered without granting control.
-- [Execution stack](../architecture/engine/execution-stack.md) describes
+- [Execution stack](architecture/engine/execution-stack.md) describes
   how interrupted work resumes once. It includes the five-credit payout,
   damage and tag reactions. An outstanding choice, an ordered group of
   equal-priority effects and progress through a run have different jobs.
@@ -272,43 +272,43 @@ where relevant.
 
 ## Cards and presentation
 
-The [six playable sets](../spoiler/README.md) contain **976 cards**, 488
+The [six playable sets](spoiler/README.md) contain **976 cards**, 488
 per side. The internal `testset` and the unlisted `/tutorial` prototype
 require `NETGRID_ENABLE_TEST_CARDS=true`. Technical identities belong to
 a separate system set. Normal matches use real decks.
 
 | Set                                  | Cards | Reference                                                                 |
 | ------------------------------------ | ----: | ------------------------------------------------------------------------- |
-| Original                             |   374 | [Original set](../spoiler/originalset-v1.md)                              |
-| Proteus                              |   154 | [Proteus](../spoiler/proteus.md)                                          |
-| Classic                              |    54 | [Classic](../spoiler/classic.md)                                          |
-| Maintenance Window / Wartungsfenster |   166 | [Set brief and mechanics](../set-design/sets/maintenance-window/brief.md) |
-| Chrysalid Matrix                     |    74 | [Expansion integration](../runbooks/imported-expansion-cards.md)          |
-| Repeat Intrusion Patterns            |   154 | [Expansion integration](../runbooks/imported-expansion-cards.md)          |
+| Original                             |   374 | [Original set](spoiler/originalset-v1.md)                              |
+| Proteus                              |   154 | [Proteus](spoiler/proteus.md)                                          |
+| Classic                              |    54 | [Classic](spoiler/classic.md)                                          |
+| Maintenance Window / Wartungsfenster |   166 | [Set brief and mechanics](set-design/sets/maintenance-window/brief.md) |
+| Chrysalid Matrix                     |    74 | [Expansion integration](runbooks/imported-expansion-cards.md)          |
+| Repeat Intrusion Patterns            |   154 | [Expansion integration](runbooks/imported-expansion-cards.md)          |
 
 ### Card definitions
 
-The [CardSpec registry](../architecture/central-card-specification-and-registry-target-state-2026-08-09.md)
+The [CardSpec registry](architecture/central-card-specification-and-registry-target-state-2026-08-09.md)
 is the source for card-specific data. `@netgrid/cards/engine` projects
 mechanics and `@netgrid/cards/planning` projects immutable facts and AI
 hints. Engine registration consumes this output. Coverage metadata
 describes implementation and checks. It cannot confer legality.
 
-Use the [authoring sources](../architecture/card-rules/card-authoring-sources.json)
-for both ordinary work and Studio. Check [shared rules](../architecture/card-rules/README.md)
-before adding new behavior. The [Maintenance Window contract](../architecture/card-rules/maintenance-window-pilot-contract.md)
-contains the individual rulings. The [expansion guide](../runbooks/imported-expansion-cards.md)
+Use the [authoring sources](architecture/card-rules/card-authoring-sources.json)
+for both ordinary work and Studio. Check [shared rules](architecture/card-rules/README.md)
+before adding new behavior. The [Maintenance Window contract](architecture/card-rules/maintenance-window-pilot-contract.md)
+contains the individual rulings. The [expansion guide](runbooks/imported-expansion-cards.md)
 explains source numbers, printing IDs, private originals and the public
 illustrations for all 228 CM and RIP cards.
 
 ### What the player sees
 
-The [language guide](../architecture/localization/translatable-ui.md)
+The [language guide](architecture/localization/translatable-ui.md)
 separates interface, card and tooltip languages. All three support German,
 English and French. Keep names and targets consistent across the board,
 action list, card menu, history and replay.
 
-Use the [shared action presentation](../architecture/ui/ui-structure-guide.md#kartenaktionsmenüs)
+Use the [shared action presentation](architecture/ui/ui-structure-guide.md#kartenaktionsmenüs)
 for card menus. Keep modes, variants and targets distinct. Installed ICE
 uses the fort, position, known name and any bound variant visible to the
 player. For a new rule follow the action to the public event and rendered
@@ -316,43 +316,43 @@ entry from both sides in all three languages.
 
 ## Decks and formats
 
-[Deckbuilding](../architecture/deck-library/deckbuilding.md) connects a
+[Deckbuilding](architecture/deck-library/deckbuilding.md) connects a
 deck's purpose to availability, affordability and observed decisions.
-The [library](../architecture/deck-library/README.md) includes 62 historical
+The [library](architecture/deck-library/README.md) includes 62 historical
 TRQ lists, six Maintenance Window decks in Revised Constructed and two
 Model Cup winners. Preserve quantities, version and provenance. The
-[periodical guide](../runbooks/netrunner-periodical-sources.md) documents
+[periodical guide](runbooks/netrunner-periodical-sources.md) documents
 the original sources.
 
-The [format validator](../architecture/deck-library/format-validation.md)
+The [format validator](architecture/deck-library/format-validation.md)
 covers Unlimited, Revised Constructed and 1/15 in both editors, selection,
 lobby and match setup. Invalid drafts remain editable. Check the requested
 format and pool at match creation. Under the original uniqueness rule,
 resolve the surviving copy after paying and installing.
 
-[Deck modes](../architecture/deck-modes/README.md) describe how decks
+[Deck modes](architecture/deck-modes/README.md) describe how decks
 are acquired, independently of opponent type and series format.
-[Constructed](../architecture/deck-modes/constructed/constructed.md) uses
+[Constructed](architecture/deck-modes/constructed/constructed.md) uses
 existing deck lists. Booster Draft is a concept only.
 
-[SEALD 1 – Sealed](../architecture/deck-modes/sealed/sealed.md) is the
+[SEALD 1 – Sealed](architecture/deck-modes/sealed/sealed.md) is the
 project reference for the integrated solo and two-player mode. It covers
 pool ownership, invitations, deck registration, series and shared storage.
 Use it for the scope of the Firefox and server checks and the remaining
 questions about playability.
 
-Curated guides require an exact snapshot. The [guide contract](../architecture/deck-library/standard-deck-guide-validation.md)
+Curated guides require an exact snapshot. The [guide contract](architecture/deck-library/standard-deck-guide-validation.md)
 covers victory paths and the pre-match display. Preserve the visibility
 of a random deck choice. Display language does not alter deck identity.
 
 ## Deck lab and evidence
 
-Start with the [deck lab](../architecture/deck-library/deck-lab.md) and
-[check the current jobs and ratings](../runbooks/deck-lab.md#bestand-prüfen).
+Start with the [deck lab](architecture/deck-library/deck-lab.md) and
+[check the current jobs and ratings](runbooks/deck-lab.md#bestand-prüfen).
 The daily job targets 48 hours of playable AI matches. Its separate
 1,000 mixed-deck engine tests never contribute to deck ratings.
 
-The [reference matrix](../architecture/deck-library/deck-performance.md#auswertung-der-vollständigen-referenzmatrix)
+The [reference matrix](architecture/deck-library/deck-performance.md#auswertung-der-vollständigen-referenzmatrix)
 contains 1,440 unique games across 144 pairings. Keep the existing fields
 and results. The proposed four core and two stress opponents per side
 still need a decision. Investigate the 56 unresolved Runner income
@@ -362,25 +362,25 @@ attributions from existing records.
 
 - On 29 December, paused series 26 and 44 had 230 and 131 verified games
   absent from the central registry by match ID. Recheck the bindings before
-  a separately authorized [partial import](../runbooks/deck-lab.md#manuelle-teilübernahme).
+  a separately authorized [partial import](runbooks/deck-lab.md#manuelle-teilübernahme).
   Neither `sync` nor `adopt` accepts paused jobs. Keep both series paused
   and preserve their successful games.
-- The [series 43 regression](../architecture/deck-library/deck-lab.md#geprüfter-fall-aus-serie-43)
+- The [series 43 regression](architecture/deck-library/deck-lab.md#geprüfter-fall-aus-serie-43)
   is closed on build 13834. The original game finished and was rated once.
   A historical job in `review` can therefore overstate the backlog.
-- Before any retry, check the [original case and legacy holds](../runbooks/deck-lab.md#fehlerkorrektur-durch-dot-und-gezielte-nachspiele)
-  and the [mixed-test reservations and holds](../runbooks/deck-lab.md#täglich-1000-engine-zufallspartien-mit-gemischten-decks).
-  The [evidence registry](../runbooks/ai-selfplay-evidence-registry.md)
+- Before any retry, check the [original case and legacy holds](runbooks/deck-lab.md#fehlerkorrektur-durch-dot-und-gezielte-nachspiele)
+  and the [mixed-test reservations and holds](runbooks/deck-lab.md#täglich-1000-engine-zufallspartien-mit-gemischten-decks).
+  The [evidence registry](runbooks/ai-selfplay-evidence-registry.md)
   and the latest job records determine what is still open. Keep local
   evidence and backups outside Git.
 
 ## AI decisions and open questions
 
-The playing AI is plan-first. Start with the [AI rules](../../packages/ai/AGENTS.md)
-before changing production behavior. The [architecture](../architecture/ai/README.md)
-maps decisions to modules. Use the [planning contract](../architecture/ai/planning-architecture.md),
-[turn planner](../architecture/ai/turn-campaign-planner.md) and
-[change guide](../architecture/ai/change-compass.md) to locate a change.
+The playing AI is plan-first. Start with the [AI rules](../packages/ai/AGENTS.md)
+before changing production behavior. The [architecture](architecture/ai/README.md)
+maps decisions to modules. Use the [planning contract](architecture/ai/planning-architecture.md),
+[turn planner](architecture/ai/turn-campaign-planner.md) and
+[change guide](architecture/ai/change-compass.md) to locate a change.
 
 Trace a candidate from the engine's offer through the owning module,
 selection, payment and actual command. Separate a missing opportunity
@@ -391,11 +391,11 @@ fund a plan through an available withdrawal.
 
 ### Specific limits
 
-- [Global ICE repair](../architecture/ai/corp-plan-contracts.md#offener-vorbereitungspfad-für-globale-ice-zählerreparatur)
+- [Global ICE repair](architecture/ai/corp-plan-contracts.md#offener-vorbereitungspfad-für-globale-ice-zählerreparatur)
   has a known preparation gap. A useful repair target does not reliably
   lead to installation and rez of Mara Voss. Distinguish preparation
   from use of an already active card.
-- [Hidden Node](../architecture/ai/hidden-node-capability-review.md)
+- [Hidden Node](architecture/ai/hidden-node-capability-review.md)
   separates proven funding paths from initial investment, multi-turn
   setup from HQ and consumers without evidence. Retain the original
   list when investigating the AI.
@@ -411,23 +411,23 @@ fund a plan through an available withdrawal.
 
 ### Learning experiments
 
-The [Corp learning pilot](../architecture/ai/corp-learning-plan.md)
+The [Corp learning pilot](architecture/ai/corp-learning-plan.md)
 changed the winner in seven of 80 starts. The threshold for main
 training was eight. The existing AI remains active. All 80 measured
 income decisions had only one candidate at strategic selection.
-The [evaluation analysis](../architecture/ai/corp-linear-evaluation.md)
+The [evaluation analysis](architecture/ai/corp-linear-evaluation.md)
 locates earlier filtering across ten modules.
 
 The private simulator can compare income, drawing and operations before
-the first click. [Diagnostics](../architecture/ai/corp-decision-diagnostics.md)
+the first click. [Diagnostics](architecture/ai/corp-decision-diagnostics.md)
 separate affordable protection from the deadline to score. Experimental
 forecasts and training results require their own evaluation before any
 change in play.
 
 ## Studio and card production
 
-The [Studio contract](../set-design/studio-contract.md) and
-[operator guide](../runbooks/set-design-studio.md) cover the local
+The [Studio contract](set-design/studio-contract.md) and
+[operator guide](runbooks/set-design-studio.md) cover the local
 installation, data and controller under `studio/`. The card view reads
 the active definitions from local `main`. The development view adds
 production commits and drafts.
@@ -438,16 +438,16 @@ independently. Layout needs both. A production pause lets started steps
 finish and withholds new assignments. Inspect blocked items individually.
 Integration into `main` requires a separate instruction.
 
-[Card image management](../architecture/card-images/README.md) explains the
-[package design](../architecture/card-images/netgrid-asset-management.md). The software
+[Card image management](architecture/card-images/README.md) explains the
+[package design](architecture/card-images/netgrid-asset-management.md). The software
 revision pins separate game and production indexes. Game packages contain
 2,928 localized card images and two system identities. Production images
-are needed for rendering and [offline galleries](../runbooks/card-asset-workspaces.md#statische-bildverweise-und-galerien).
+are needed for rendering and [offline galleries](runbooks/card-asset-workspaces.md#statische-bildverweise-und-galerien).
 
 Use an isolated Full draft for image changes. Register each family,
 render it through `corepack pnpm assets:render <family>` and follow the
-[image contract](../architecture/card-asset-retention-2026-07-10.md).
-Keep [personal imports](../architecture/card-images/personal-card-image-import.md)
+[image contract](architecture/card-asset-retention-2026-07-10.md).
+Keep [personal imports](architecture/card-images/personal-card-image-import.md)
 separate from public assets and game traffic.
 
 ## Platform and releases
@@ -455,34 +455,34 @@ separate from public assets and game traffic.
 - Start the normal local installation with `scripts/start-netgrid.ps1`
   from the main checkout. Ports 3100 and 8787 belong to that instance.
   For isolated tests use separate ports, URLs, origins and databases.
-  The [local guide](../runbooks/netgrid-local-transfer.md) covers IP changes.
-- [Player management](../architecture/live-match/spielerverwaltung.md)
+  The [local guide](runbooks/netgrid-local-transfer.md) covers IP changes.
+- [Player management](architecture/live-match/spielerverwaltung.md)
   covers account access, player slots and saved games. Constructed and
   Sealed share storage per account. Agreed pauses require both players
-  to confirm their return. The [beta guide](../runbooks/closed-beta-player-access.md)
+  to confirm their return. The [beta guide](runbooks/closed-beta-player-access.md)
   explains how to adjust limits and deadlines.
-- [Account operations](../runbooks/account-alpha-operations.md) and
-  [maintenance](../runbooks/maintenance-control-plane.md) govern local
-  administration. [Bug reporting](../architecture/live-match/github-bug-reporting-plan.md)
+- [Account operations](runbooks/account-alpha-operations.md) and
+  [maintenance](runbooks/maintenance-control-plane.md) govern local
+  administration. [Bug reporting](architecture/live-match/github-bug-reporting-plan.md)
   requires the enabled private internet profile, a permitted session and
   manual approval. A proposed ZIP export is separate.
-- [Windows output](../runbooks/windows-release-output.md) includes the
-  verified game assets for offline use. The [installer contract](../architecture/windows/windows-installer-product-contract.md)
-  and [updater](../runbooks/windows-updates.md) govern data snapshots,
+- [Windows output](runbooks/windows-release-output.md) includes the
+  verified game assets for offline use. The [installer contract](architecture/windows/windows-installer-product-contract.md)
+  and [updater](runbooks/windows-updates.md) govern data snapshots,
   health checks and recovery. Check the starting updater's capabilities
   before relying on automatic rollback.
-- [Linux output](../runbooks/linux-release-output.md) uses local read-only
+- [Linux output](runbooks/linux-release-output.md) uses local read-only
   images. Check data compatibility before switching application and images
-  back together. The [platform evidence](../runbooks/netgrid-asset-migration.md#abnahme-der-paketumstellung)
+  back together. The [platform evidence](runbooks/netgrid-asset-migration.md#abnahme-der-paketumstellung)
   is specific to its tested builds.
-- Follow the [release runbook](../runbooks/github-releases.md). Beta and
+- Follow the [release runbook](runbooks/github-releases.md). Beta and
   stable releases receive English release notes and a
-  [release history](../wiki/Release-History.md) entry. A local integration
+  [release history](wiki/Release-History.md) entry. A local integration
   does not authorize publication, wiki updates or deployment to the VPS.
 
 ## Verification and maintenance
 
-Read the [testing rules](../runbooks/testing.md) before choosing or
+Read the [testing rules](runbooks/testing.md) before choosing or
 evaluating tests. Select checks for the affected behavior and package.
 Local full suites and broad runs require an explicit request. Historical
 test counts cannot establish the state of a later build.
@@ -498,6 +498,6 @@ test counts cannot establish the state of a later build.
 
 Keep this page focused on current decisions, unresolved issues and where
 to continue. Put reusable technical detail in the responsible contract
-or runbook. Follow the [documentation structure](../decisions/documentation-structure.md)
-when placing project material. Use the [retention policy](../decisions/documentation-retention.md)
+or runbook. Follow the [documentation structure](decisions/documentation-structure.md)
+when placing project material. Use the [retention policy](decisions/documentation-retention.md)
 when consolidating results and reviewing the need for additional files.

@@ -14,7 +14,7 @@ liefern. Dafür braucht es je nach Frage unterschiedliche Gegner und Nachweise.
 | Warum gerät eine Seite ins Stocken? | Zugmessungen, konkrete Angebote und die Entscheidung aus der damaligen Spielersicht | Eine Pause ist ein Anhaltspunkt. Auch Abwarten kann zum Sieg führen. |
 | Hält die Engine zufälligen Aktionsfolgen stand? | Separater Tagesblock mit 1.000 gemischten Zufallsfällen | Diese Tests liefern keine KI-Partien und keine Deckwertung. |
 
-Für die Fortsetzung zuerst den [Projektstatus](../../codex/CODEX_STATUS.md#deck-lab-and-evidence)
+Für die Fortsetzung zuerst den [Entwicklungsstatus](../../entwicklungsstatus.md#deck-lab-and-evidence)
 und den [aktuellen Laborbestand](../../runbooks/deck-lab.md#bestand-prüfen)
 abgleichen. Die [Deckleistung](deck-performance.md) erklärt die fünf
 Kennzahlen und ihre Aussagekraft. Der [Leitfaden zum Deckbau](deckbuilding.md)
@@ -220,7 +220,7 @@ unter `docs/Berichte/Decklabor/Betreuung/2026-12-29/Lokal-1041/Bericht.md`.
 
 - Im laufenden Betrieb zuerst bestätigte, noch fehlende Messungen von
   echten Fehlstarts unterscheiden. Bewusst pausierte Serien und
-  Nachspielsperren erhalten. Der [Status](../../codex/CODEX_STATUS.md#operations-and-open-cases)
+  Nachspielsperren erhalten. Der [Status](../../entwicklungsstatus.md#operations-and-open-cases)
   nennt die noch zu prüfenden Bestände.
 - Für den Deckvergleich die [Gegnerauswahl und Messlücken](deck-performance.md#offene-arbeit-nach-priorität)
   klären. Insbesondere fehlen in der Matrix 56 Zuordnungen von

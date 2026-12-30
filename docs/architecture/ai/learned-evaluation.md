@@ -383,7 +383,7 @@ Siegquote noch die Zahl unabhängiger Trainingsbeispiele.
 
 Die [Auswertung menschlicher Partien](play-strength-patterns.md) beschreibt,
 wie eine KI Vorbereitungen treffen und trotzdem den Zeitpunkt für die
-Wertung verpassen kann. Der [Befund SP-968](../../codex/CODEX_STATUS.md#specific-limits)
+Wertung verpassen kann. Der [Befund SP-968](../../entwicklungsstatus.md#specific-limits)
 liefert dafür eine Prüffrage. In einer Serie mit 40 Partien blieb die Corp
 19-mal ohne Wertung. Ob fehlende Pläne, eine ungünstige Bewertung, die
 Deckpaarung oder ein anderer Grund ausschlaggebend waren, ist offen.

@@ -15,7 +15,7 @@ geprüft werden. **Sie erteilt keine Löschfreigabe.**
 
 Für jedes Vorhaben mit eigenem Schwerpunkt von Anfang an genau eine
 führende Seite bestimmen. Eine geeignete vorhandene Seite weiterführen.
-Bereichsübersicht und [Projektstatus](../codex/CODEX_STATUS.md) verweisen
+Bereichsübersicht und [Entwicklungsstatus](../entwicklungsstatus.md) verweisen
 darauf. Bei jeder Fortsetzung zuerst diese Seite lesen. Das gilt auch bei
 einem Wechsel des Chats, des Worktrees oder des ausführenden Agenten.
 

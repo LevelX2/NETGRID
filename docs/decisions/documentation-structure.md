@@ -12,7 +12,7 @@ regelt, wie es aktuell bleibt und wann Unterlagen entfallen dürfen.
 ## Einstieg und Zuständigkeit
 
 - Die [Dokumentationsübersicht](../README.md) erschließt die Fachbereiche
-  und verweist auf den [Projektstatus](../codex/CODEX_STATUS.md).
+  und verweist auf den [Entwicklungsstatus](../entwicklungsstatus.md).
 - Der Projektstatus nennt den aktuellen Stand, offene Entscheidungen und
   den nächsten sinnvollen Einstieg. Er verweist auf die führende Projektseite.
 - Die jeweilige Bereichsübersicht verlinkt die dort geführten Projekte und
@@ -72,7 +72,7 @@ für jedes Vorhaben ist entbehrlich.
 | [activities/](../activities/README.md) | Offene und laufende Arbeitspakete. `done/` dient dem kurzen Übergang beim Abschluss. |
 | `reviews/` und `diagnostics/` | Aktuell benötigte Prüfberichte, Untersuchungen und Nachweise |
 | `releases/` | Noch benötigte Releaseanforderungen, Freigaben, Prüfgrundlagen und Pläne |
-| [codex/](../codex/CODEX_STATUS.md) | Kompakter Projektstatus und aktuell benötigte Arbeitssteuerung |
+| [entwicklungsstatus.md](../entwicklungsstatus.md) | Aktuelle Projekte, nächste Schritte und Links zu den führenden Seiten |
 | `ui-designsets/` und `screenshots/` | Gültige Gestaltungsreferenzen und verwendete Bildschirmabbildungen |
 | `Berichte/` | Lokale, unversionierte [Spiel- und Analyseberichte](documentation-retention.md#berichte) |
 | `local/` | [Private Dokumentation](#private-dokumentation) im Hauptcheckout |

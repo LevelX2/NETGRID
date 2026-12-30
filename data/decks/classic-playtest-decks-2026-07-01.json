@@ -14,7 +14,7 @@
     "packages/cards/src/specs/classic/",
     "docs/reviews/cards/classic-card-spec-migration-report.json",
     "data/decks/deck-format-profiles-1.3.0.json",
-    "docs/codex/CODEX_STATUS.md"
+    "docs/entwicklungsstatus.md"
   ],
   "constraints": {
     "minimumCardCountPerDeck": 45,

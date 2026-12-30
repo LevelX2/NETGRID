@@ -1593,7 +1593,7 @@ anderem Geschwisterzweig muss verschiedene Ergebnisse erlauben.
 
 ## Fortsetzung und Aufbewahrung
 
-1. Zuerst diese Seite, den [Projektstatus](../../codex/CODEX_STATUS.md#proper-engine)
+1. Zuerst diese Seite, den [Entwicklungsstatus](../../entwicklungsstatus.md#proper-engine)
    und die zugehörige Dot-Seite lesen. Prüfstand, offene Pfade und Ausgangscommit
    vergleichen. Bei abweichenden Angaben die konkreten Dateinachweise zählen.
 2. Die Regel aus CardSpec und Errata gegen das aktuelle Angebot, die

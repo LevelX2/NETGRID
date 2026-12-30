@@ -14,7 +14,7 @@
     "packages/cards/src/generated/card-spec-import-index.ts",
     "packages/cards/src/specs/originalset-v1",
     "packages/cards/src/specs/proteus",
-    "docs/codex/CODEX_STATUS.md"
+    "docs/entwicklungsstatus.md"
   ],
   "constraints": {
     "minimumCardCountPerDeck": 45,
