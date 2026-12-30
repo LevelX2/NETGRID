@@ -855,6 +855,7 @@ function factsFor(
     serverIce: server.ice,
     runnerRig,
     runnerCredits: input.playerView.opponent.credits,
+    runnerDeckCount: input.playerView.opponent.deckCount,
     maximumRunnerAccessSuccessProbability: FULL_ACCESS_PROBABILITY,
   };
   const assessment = assessCorpScoreProtection(protectionInput);

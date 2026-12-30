@@ -5076,6 +5076,13 @@ identische, vollständig bekannte Zugriffschancen ergeben einen exakten Wert.
 Es wird weder ein tatsächlicher Wurf angenommen noch ein Restbudget aus
 einem der Zweige übernommen. Abweichende oder unvollständige Zweige bleiben
 unbekannt; die exakte Zielbindung und das Fail-closed-Verhalten bleiben bestehen.
+Beim Gratis-Rez erhält die Schutzbewertung für zentrale und andere
+Zielserver die öffentliche Zahl der Karten im Runner-Stapel. Bei null
+Karten kann auch ein sichtbarer Self-Modifying Code im Run kein Programm
+aus dem Stapel holen. Alle übrigen Zugriffswege werden weiter geprüft.
+Bei unbekanntem oder positivem Bestand bleibt ein unquotierter
+Installationsweg offen.
+
 Eine eng begrenzte Gratis-Rez-Ausnahme beweist ausschließlich die unveränderte
 Rangfolge, nicht die unbekannte Zugriffswahrscheinlichkeit: Bei genau einem
 Zentrum mit aktuell gebundener positiver Agendaexposition und ausdrücklich

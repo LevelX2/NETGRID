@@ -1,3 +1,4 @@
+import { isCurrentProgramInstallGrantAction } from "../../actions/action-capacity-projection";
 import { coverageKindForAssessment } from "../../plans/tactical-plan-coverage-kinds";
 import {
   runnerCostlyCentralRunIsBelowHandBuffer,
@@ -159,6 +160,14 @@ export function uniqueCoverageGaps(
   >,
   services: RunnerCoverageServices,
 ): RunnerCoverageGapSignal[] {
+  // Development owns the whole committed grant, including alternatives and stop.
+  if (
+    input.legalActions.length > 0 &&
+    input.legalActions.every((action) =>
+      isCurrentProgramInstallGrantAction(input, action),
+    )
+  )
+    return [];
   const result = new Map<string, RunnerCoverageGapSignal>();
   const runTargets = runFacts?.runTargets ?? [];
   const runEntries = runFacts

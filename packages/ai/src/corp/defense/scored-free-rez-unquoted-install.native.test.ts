@@ -147,6 +147,13 @@ it("binds and resolves the original free rez when an unquoted public Stack-insta
     corpScoredAgendaFreeRezDefenseTarget(input, agenda.instanceId)?.card
       .instanceId,
   ).toBe(target.instanceId);
+  expectFreeRez({ state, agenda, options, input }, target.instanceId);
+});
+
+function expectFreeRez(
+  { state, agenda, options, input }: ReturnType<typeof position>,
+  targetId: string,
+) {
   const score = chooseAiAction(input);
   const offer = input.legalActions.find((a) => a.actionId === score.actionId)!;
   expect(offer).toMatchObject({
@@ -167,7 +174,7 @@ it("binds and resolves the original free rez when an unquoted public Stack-insta
   )!;
   expect(rezOffer.type).toBe("resolve_choice");
   expect(choice.selectedChoices?.selectedOptionIds).toEqual([
-    `rez_${target.instanceId}_fixed`,
+    `rez_${targetId}_fixed`,
   ]);
   expect(residentPlanPortfolioSnapshot(next)?.executorInstanceId).toBe(
     score.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
@@ -180,13 +187,58 @@ it("binds and resolves the original free rez when an unquoted public Stack-insta
     selectedChoices: choice.selectedChoices!,
   });
   if (!rez.ok) throw Error(rez.error.message);
-  expect(rez.state.cardInstances[target.instanceId]!.rezzed).toBe(true);
+  expect(rez.state.cardInstances[targetId]!.rezzed).toBe(true);
   expect(rez.state.corp.credits).toBe(state.corp.credits);
   expect(rez.state.corp.scoreArea).toContain(agenda.instanceId);
   expect(
     replayEvents(state, rez.state.eventLog.slice(state.eventLog.length)),
   ).toMatchObject({ ok: true, actualFinalStateHash: hashState(rez.state) });
+}
+
+function withEmptyRunnerStack(
+  state: ReturnType<typeof position>["state"],
+  options: ReturnType<typeof position>["options"],
+) {
+  for (const id of state.runner.stack.splice(0)) {
+    state.runner.heap.push(id);
+    state.cardInstances[id] = {
+      ...state.cardInstances[id]!,
+      zone: { side: "runner", zone: "heap" },
+      faceup: true,
+      rezzed: true,
+    };
+  }
+  expect(validateGameState(state).ok).toBe(true);
+  const input = buildAiDecisionInput(state, "corp", options);
+  expect(input.playerView.opponent.deckCount).toBe(0);
+  return input;
+}
+
+it("uses the empty public Stack for a protected remote with a remaining agenda", () => {
+  const { state, agenda, options } = position("positive");
+  RealEngineFixtureBuilder.forState(state)
+    .withRezzedCorpIceOnServer("r2", 450)
+    .withRezzedCorpIceOnServer("r2", 18);
+  const input = withEmptyRunnerStack(state, options);
+  expect(
+    currentScoredAgendaServerDefenseNeeds(input, agenda.instanceId, ["r2"]).get(
+      "r2",
+    )?.numerator,
+  ).toBe(0);
 });
+
+it("uses the empty public Stack to compare HQ against a more expensive rival", () => {
+  const { state, agenda, options } = position("higher");
+  const input = withEmptyRunnerStack(state, options);
+  expect(readCorpCentralDefenseAgendaLoss(input, "hq")?.numerator).toBe(0);
+  expect(hasBoundScoredFreeRezUnquotedStackInstallLoss(input, "hq")).toBe(
+    false,
+  );
+  const target = corpScoredAgendaFreeRezDefenseTarget(input, agenda.instanceId);
+  expect(target?.card.definitionId).toBe(490);
+  expectFreeRez({ state, agenda, options, input }, target!.card.instanceId);
+});
+
 it.each(["equal", "higher", "positive", "unknown"] as const)(
   "keeps the existing strict failure when rival=%s prevents a proved comparison",
   (rival) => {
