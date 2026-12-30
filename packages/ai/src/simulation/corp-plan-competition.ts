@@ -1,6 +1,7 @@
 import type { CorpTurnForecast, CorpTurnStep } from "@netgrid/engine";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { currentLegalActionsById } from "../actions/current-legal-action";
+import { inactiveCampaignTerms } from "../corp/economy/deferred-start-campaign";
 import type {
   CorpStrategySources,
   describeStrategyLine,
@@ -151,7 +152,9 @@ function finalClick(
         (move.type === "install_card" &&
           (move.payload?.placement === "ice" ||
             entries[i]!.option.rootActivation === "included" ||
-            (independentActions && entries[i]!.option.provider === "action")))
+            (independentActions &&
+              (entries[i]!.option.provider === "action" ||
+                entries[i]!.option.rootActivation === "unpriced"))))
       )
         continue;
       return open("other_effect");
@@ -435,10 +438,11 @@ export function planPriceSlots(
       },
       index,
     ) => {
-      // A placement rank is not a measured strategic effect. Keep this
-      // exact legal owner slot unpriced without preventing other comparisons.
+      // Only a native endpoint can price the inactive placement. A rank
+      // or a quote for a future rez proves no activation or protection.
       if (
-        rootActivation === "unpriced" ||
+        (rootActivation === "unpriced" &&
+          !(independentActions && outlook?.steps[0]?.inactiveRoot)) ||
         requiresProjectQuote ||
         replacesAsset
       ) {
@@ -526,16 +530,31 @@ export function economicOpportunityForOffer(option: CorpStrategicInput["alternat
     option.campaign?.deferredStart ?? independent?.campaign;
   const investment =
     option.campaign?.deferredInvestment ?? independent?.investment;
-  if (campaign)
+  if (campaign) {
+    const end = option.outlook;
+    const inactiveCampaign =
+      end?.steps[0]?.inactiveRoot &&
+      end.stop === "turn_complete" &&
+      !end.limited &&
+      end.after.attack &&
+      end.after.window === "measured" &&
+      !end.steps.some((step) => step.type === "rez_card")
+        ? inactiveCampaignTerms(campaign, option.immediate, end.after.free)
+        : undefined;
     return {
       kind: "deferred_campaign",
-      status: campaign.recommendable ? "conditional" : "unpriced",
+      status:
+        campaign.recommendable || inactiveCampaign?.fundedClickAdvantage
+          ? "conditional"
+          : "unpriced",
       reason: campaign.trashEffort.route,
       netCreditAdvantage: campaign.conditionalNetCredits,
       lossIfTrashed: campaign.ifTrashedAfterRezNet,
       payoffTurns: campaign.fundingDelayTurns + campaign.requiredPayouts,
       runnerEffort: campaign.trashEffort,
+      ...(inactiveCampaign ? { inactiveCampaign } : {}),
     };
+  }
   if (investment)
     return {
       kind: "credit_diversion_setup",
@@ -647,19 +666,6 @@ export function preparePlanCompetition(
         return { receipt: { basis: "turn", ...open("restricted_credits") } };
       // An unknown first draw gets no synthetic price. It must not
       // veto the comparison of two known plans, or lose as incumbent.
-      const economicOpportunity = (index:number) => independentActions ? economicOpportunityForOffer(facts.alternatives[index]!) : undefined;
-      const estimates = independentActions
-        ? facts.alternatives.map((option, index) => ({
-            index,
-            economy: economicOpportunity(index),
-            draw: option.hand?.drawOpportunity?.mixedEstimate,
-            reason: option.campaign?.investmentAllocation
-              ? "exact_allocation_not_in_action_only_forecast"
-              : option.rootActivation === "unpriced"
-                ? "root_activation_not_in_native_forecast"
-                : undefined,
-          }))
-        : undefined;
       const searchCoverage = independentActions
         ? outlooks.map((o, index) => ({
             index,
@@ -685,6 +691,18 @@ export function preparePlanCompetition(
           })),
         };
       }
+      const estimates = independentActions
+        ? facts.alternatives.map((option, index) => ({
+            index,
+            economy: economicOpportunityForOffer(option),
+            draw: option.hand?.drawOpportunity?.mixedEstimate,
+            reason: option.campaign?.investmentAllocation
+              ? "exact_allocation_not_in_action_only_forecast"
+              : option.rootActivation === "unpriced"
+                ? "root_activation_not_in_native_forecast"
+                : undefined,
+          }))
+        : undefined;
       const searchEvidence = searchCoverage
         ? {
             searchCoverage,
@@ -969,7 +987,12 @@ export function preparePlanCompetition(
             transferred.kind !== "none" &&
             accessBound(transferred) === 0;
         }
-        const economy = economicOpportunity(index);
+        // A selected sibling can reserve different amounts for defense.
+        // Price and explain the same endpoint, including on partial searches.
+        const economy = independentActions
+          ? economicOpportunityForOffer(options[index]!)
+          : undefined;
+        if (estimates) estimates[index]!.economy = economy;
         return {
           index,
           endings: [
@@ -991,7 +1014,9 @@ export function preparePlanCompetition(
           })),
           total: scores[slot]!,
           ...(options[index]!.investment === "install_card" &&
-          options[index]!.provider === "action" &&
+          (options[index]!.provider === "action" ||
+            (independentActions && options[index]!.rootActivation === "unpriced" &&
+              options[index]!.outlook?.steps[0]?.inactiveRoot)) &&
           !entries[index]!.recipient
             ? { optionalPlacement: true as const }
             : {}),

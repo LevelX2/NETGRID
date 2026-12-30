@@ -15,6 +15,71 @@ import {
 const QUARTER: ExactProbability = { numerator: 1, denominator: 4 };
 
 describe("assessCorpScoreProtection", () => {
+  it("charges unbroken direct pay-or-stop routines once and reuses only run-only funds", () => {
+    const card = ice("gate", 18);
+    const quote = effectiveQuote(card);
+    const check = (
+      amount: number,
+      cash: number,
+      runOnly: number,
+      paths?: CorpAccessPathLedger,
+      prep = 0,
+    ) =>
+      assessCorpScoreProtection(
+        {
+          serverIce: [
+            {
+              ...card,
+              effectiveRunQuote: {
+                ...quote,
+                subroutines: [
+                  ...quote.subroutines,
+                  {
+                    id: "first",
+                    type: "end_the_run_unless_runner_pays",
+                    amount,
+                  },
+                  {
+                    id: "second",
+                    type: "end_the_run_unless_runner_pays",
+                    amount: 1,
+                  },
+                ],
+              },
+            },
+          ],
+          runnerRig: [],
+          runnerCredits: cash,
+          runnerRunOnlyCredits: runOnly,
+          ...(prep ? { runnerPreparationCreditClicks: prep } : {}),
+          maximumRunnerAccessSuccessProbability: QUARTER,
+        },
+        paths,
+      );
+    expect(check(2, 1, 1)).toMatchObject({
+      knowledge: "known",
+      protectsScore: true,
+    });
+    expect(check(-1, 5, 0)).toMatchObject({ knowledge: "unknown" });
+    const paths: CorpAccessPathLedger = new WeakMap();
+    const result = check(2, 4, 1, paths);
+    if (result.knowledge !== "known") throw Error(result.unknownReason);
+    expect(result.protectsScore).toBe(false);
+    expect(result.runnerCreditsRemainingOnBestAccessPath).toBe(2);
+    const ledger = paths.get(result);
+    if (!ledger || typeof ledger === "string") throw Error("missing charge");
+    const debit = ledger[0]!.pay!;
+    const after = debit(4);
+    expect(after?.traceEligibleCredits).toBe(2);
+    expect(debit(2, after)?.traceEligibleCredits).toBe(0);
+    expect(debit(1, after)).toBeUndefined();
+    const prepared = check(2, 1, 1, paths, 3);
+    if (prepared.knowledge !== "known") throw Error(prepared.unknownReason);
+    const preparedLedger = paths.get(prepared);
+    if (!preparedLedger || typeof preparedLedger === "string")
+      throw Error("missing prepared payments");
+    expect(preparedLedger[0]!.pay!(4)?.traceEligibleCredits).toBe(2);
+  });
   it.each([undefined, 0, 1])(
     "only certifies Scrap Eater's non-payable program trash with zero quoted hosted ICE: %s",
     (hosted) => {

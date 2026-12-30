@@ -164,6 +164,9 @@ export function deferredStartCampaign(params: {
       fundingDelayTurns,
       conditionalCredits,
       conditionalNetCredits: conditionalCredits - totalSetup,
+      netBeforePayback:
+        settleCorpCreditGainDebt(Math.min(pool, (turns - 1) * payout), debt)
+          .poolGain - totalSetup,
       requiredPayouts: turns,
       maximumPayouts: maxPayouts,
       trashCredits,
@@ -187,4 +190,34 @@ export function deferredStartCampaign(params: {
       ifTrashedBeforePayoutCredits: 0 as const,
     };
   }
+}
+
+// An exposed installation may trade a single setup click for more Runner
+// clicks, but only if the Runner actually trashes it. Leaving it alone costs
+// the Runner nothing. Neither branch promises a future payment to the Corp.
+export function inactiveCampaignTerms(
+  campaign: NonNullable<ReturnType<typeof deferredStartCampaign>>,
+  setup: { clicks: number; credits: number },
+  freeAfterDefense: number,
+) {
+  const effort = campaign.trashEffort;
+  const fundingGapAfterDefense = Math.max(
+    0,
+    campaign.futureRezCredits - freeAfterDefense,
+  );
+  return {
+    fundingGapAfterDefense,
+    lossBeforeRez: campaign.ifTrashedBeforeRezNet,
+    payouts: campaign.requiredPayouts,
+    netBeforePayback: campaign.netBeforePayback,
+    fundedClickAdvantage:
+      (effort.route === "readily_paid_trash" || effort.route === "full_turn_paid_trash") &&
+      effort.totalClicks !== null &&
+      effort.totalClicks > setup.clicks &&
+      effort.paymentIfTrashed > setup.credits &&
+      setup.credits === 0 &&
+      setup.clicks > 0 &&
+      fundingGapAfterDefense === 0 &&
+      campaign.futureRezFundingGap === 0,
+  };
 }

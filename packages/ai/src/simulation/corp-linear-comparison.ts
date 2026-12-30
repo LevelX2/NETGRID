@@ -13,7 +13,7 @@ type EndOffer = Pick<Offer, "role" | "provider" | "rootActivation"> & {
   outlook?: Pick<
     NonNullable<Offer["outlook"]>,
     "before" | "after" | "stop" | "limited"
-  >;
+  > & { steps?: NonNullable<Offer["outlook"]>["steps"] };
 };
 type Board = NonNullable<Offer["outlook"]>["after"];
 type Measured = Board & {
@@ -484,14 +484,13 @@ export function compareLinearEndings(
       | "missing_horizon",
   ) => ({ schema, reason, extra, rows: null }) as const;
   if (offers.length < 2) return open("single");
-  // A hand-disposal install already active on the measured board has
-  // its costs, access and hand size in that endpoint. Other hand effects
-  // remain outside the scope of the board comparison.
+  // A measured installation counts its board effects even when a
+  // separate future activation has no price.
   const covered = (o: EndOffer) =>
     (roles.has(o.role) && roles.has(o.provider)) ||
     (o.role === "hand" &&
       o.provider === "hand" &&
-      o.rootActivation === "included");
+      (o.rootActivation === "included" || o.outlook?.steps?.[0]?.inactiveRoot));
   if (!offers.every(covered)) return open("outside_scope");
 
   const before = offers[0]!.outlook?.before;
