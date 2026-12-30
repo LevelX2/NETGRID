@@ -15,6 +15,7 @@ import { hasExactNonNegativeCostProfile } from "../../runtime/exact-action-cost-
 import { isCorpInstallServerId } from "../../runtime/visible-action-facts";
 import {
   corpReservedScoreServerIds,
+  corpScoreProjectNeedsSlot,
   corpScoreProjectReservesSlotAfterCampaign,
 } from "../../runtime/corp-scoreline/score-hand-support";
 import type { CorpCentralDefenseAllocation } from "./corp-central-defense-allocation";
@@ -40,43 +41,40 @@ export function corpGlobalIceSupportAssetInstallSignal(
     candidate,
     scoreProjects,
   );
-  if (!placement || placement.serverId !== "new_remote") return placement;
-  const action = input.legalActions.find(
-    (a) => a.actionId === candidate.actionId,
-  )!;
-  const totalCost =
-    candidate.costProfile.creditCost! +
-    Number(action.payload!.postInstallRezQuoteFinalCredits);
-  const protectedEquivalent = currentCandidates.some((other) => {
+  if (!placement || placement.fundedIce) return placement?.signal;
+  // At equal or lower cost, prefer funded protection, then reuse an open
+  // slot before creating another unprotected fort.
+  const betterSite = currentCandidates.some((other) => {
     if (
       other.sourceCardInstanceId !== candidate.sourceCardInstanceId ||
       other.actionId === candidate.actionId
     )
       return false;
-    const supported = corpGlobalIceSupportPlacementSignal(
+    const alternative = corpGlobalIceSupportPlacementSignal(
       input,
       other,
       scoreProjects,
     );
-    if (!supported || supported.serverId === "new_remote") return false;
-    const otherAction = input.legalActions.find(
-      (a) => a.actionId === other.actionId,
-    )!;
     return (
-      other.costProfile.creditCost! +
-        Number(otherAction.payload!.postInstallRezQuoteFinalCredits) <=
-        totalCost &&
+      alternative !== undefined &&
+      alternative.signal.serverId !== "new_remote" &&
+      (alternative.fundedIce || placement.signal.serverId === "new_remote") &&
+      alternative.totalCredits <= placement.totalCredits &&
       other.costProfile.clickCost! <= candidate.costProfile.clickCost!
     );
   });
-  return protectedEquivalent ? undefined : placement;
+  return betterSite ? undefined : placement.signal;
 }
 
 function corpGlobalIceSupportPlacementSignal(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
   scoreProjects: readonly CorpScoreProjectSignal[],
-): CorpGenericDefenseSignal | undefined {
+): {
+  signal: CorpGenericDefenseSignal;
+  fundedIce: boolean;
+  totalCredits: number;
+} | undefined {
   if (input.side !== "corp" || candidate.semanticActionType !== "install.card")
     return undefined;
   const action = input.legalActions.find(
@@ -131,7 +129,10 @@ function corpGlobalIceSupportPlacementSignal(
     corpReservedScoreServerIds(
       input,
       scoreProjects.filter((project) =>
-        corpScoreProjectReservesSlotAfterCampaign(input, project),
+        // A deferred last-click install alone cannot reserve every open fort.
+        existing.ice.length === 0
+          ? corpScoreProjectNeedsSlot(project)
+          : corpScoreProjectReservesSlotAfterCampaign(input, project),
       ),
     ).has(existing.id)
   )
@@ -174,9 +175,10 @@ function corpGlobalIceSupportPlacementSignal(
     target,
     hint || undefined,
   );
+  const hasIce = existing !== undefined && existing.ice.length > 0;
   if (
     !support?.productive ||
-    (existing &&
+    (hasIce &&
       !corpSupportRetainsFundedIce(input, preparation, [existing], 1)) ||
     !corpCardRoutePreservesScoreReserve(
       input,
@@ -187,15 +189,19 @@ function corpGlobalIceSupportPlacementSignal(
   )
     return undefined;
   return {
-    kind: "generic",
-    defenseId: `install-global-ice-support:${source.instanceId}:${target}`,
-    serverId: target,
-    phase: "install_defense_support",
-    sourceDefinitionIds: [source.definitionId!],
-    actionIds: [action.actionId],
-    urgent: false,
-    value: support.value,
-    evidenceCode: `corp_global_ice_support_install_bound_to_existing_targets:${support.evidenceCode}:rez_credits:${p.postInstallRezQuoteFinalCredits}`,
+    fundedIce: hasIce,
+    totalCredits: preparation.costProfile.creditCost,
+    signal: {
+      kind: "generic",
+      defenseId: `install-global-ice-support:${source.instanceId}:${target}`,
+      serverId: target,
+      phase: "install_defense_support",
+      sourceDefinitionIds: [source.definitionId!],
+      actionIds: [action.actionId],
+      urgent: false,
+      value: support.value,
+      evidenceCode: `corp_global_ice_support_install_bound_to_existing_targets:${support.evidenceCode}:rez_credits:${p.postInstallRezQuoteFinalCredits}`,
+    },
   };
 }
 

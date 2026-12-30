@@ -1283,6 +1283,83 @@ describe("Originalset Spotcheck 2026-05-15 Trace/Prevention/Asset hardening", ()
     ).toBe(false);
   });
 
+  it.each([
+    { keepIce: false, higherFort: false, nextId: "r1" },
+    { keepIce: true, higherFort: false, nextId: "r2" },
+    { keepIce: false, higherFort: true, nextId: "r3" },
+  ])(
+    "closes only an empty BBS fort after the last payout (ICE: $keepIce, higher fort: $higherFort)",
+    ({ keepIce, higherFort, nextId }) => {
+      const decks = MECHANIC_SMOKE_DECKS.assetNodeEffects;
+      let state = createGameAfterSetup({
+        seed: "bbs-final-payout",
+        runnerDeck: decks.runner,
+        corpDeck: {
+          ...decks.corp,
+          cards: [...decks.corp.cards, { id: 589, quantity: 1 }],
+        },
+        agendaPointsToWin: 7,
+      });
+      state = apply(state, "corp", (a) => a.type === "mandatory_draw");
+      const bbs = putCorpRootInRemote(state, 521);
+      if (keepIce) putCorpIceOnServer(state, "r1", 589);
+      state = apply(
+        state,
+        "corp",
+        (a) => a.type === "rez_card" && a.source === bbs,
+      );
+      setCardCounterForTest(state, bbs, "bit", 2);
+      const next = moveCorpCardToHq(state, 523);
+      const other = higherFort ? moveCorpCardToHq(state, 538) : undefined;
+      if (other) {
+        state = apply(
+          state,
+          "corp",
+          (a) =>
+            a.type === "install_card" &&
+            a.source === other &&
+            a.payload?.serverId === "new_remote",
+        );
+        expect(state.corp.servers.find((s) => s.id === "r2")?.root).toEqual([other]);
+      }
+      const paid = apply(
+        state,
+        "corp",
+        (a) => a.type === "activated_card_ability" && a.source === bbs,
+      );
+      expect(paid.corp.archives).toContain(bbs);
+      expect(paid.corp.credits).toBe(state.corp.credits + 2);
+      for (const side of ["corp", "runner"] as const) {
+        const fort = getPlayerView(paid, side).servers.find(
+          (s) => s.id === "r1",
+        );
+        if (keepIce) {
+          expect(fort?.ice).toHaveLength(1);
+          expect(fort?.root).toEqual([]);
+        } else expect(fort).toBeUndefined();
+      }
+      const installed = apply(
+        paid,
+        "corp",
+        (a) =>
+          a.type === "install_card" &&
+          a.source === next &&
+          a.payload?.serverId === "new_remote",
+      );
+      expect(
+        installed.corp.servers.find((s) => s.root.includes(next))?.id,
+      ).toBe(nextId);
+      if (other)
+        expect(installed.corp.servers.find((s) => s.id === "r2")?.root).toEqual([other]);
+      const replay = replayEvents(
+        state,
+        installed.eventLog.slice(state.eventLog.length),
+      );
+      expect(replay.ok).toBe(true);
+      expect(hashState(replay.state)).toBe(hashState(installed));
+    },
+  );
+
   it("executes P3.17 Department manual hosted-credit abilities", () => {
     let state = MECHANIC_SMOKE_GAMES.assetNodeEffects(
       "p317-department-manual-hosted-credits",

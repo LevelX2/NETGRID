@@ -1,4 +1,4 @@
-import { isRemoteServerId } from "@netgrid/shared";
+import { moveCard } from "../../../../engine/src/game/state/move-card";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta520-g3d213.json";
 import nativeState from "./fixtures/meta520-g3d213-state.json";
 import { afterEach, expect, it } from "vitest";
@@ -70,6 +70,15 @@ it("quotes protected placement but keeps the native scoring slot free, rezzes gl
     input.ownDeckSnapshot!.deckSnapshotId,
     cp.runtime,
   );
+  verifySupport(state, input, "new_remote");
+  expect(hashGameState(state)).toBe(checkpoint.stateHash);
+});
+
+function verifySupport(
+  state: GameState,
+  input: ReturnType<typeof buildAiDecisionInput>,
+  expectedTarget: "new_remote" | "r2",
+) {
   const chosen = chooseAiAction(input);
   const selectedAction = input.legalActions.find(
     (a) => a.actionId === chosen.actionId,
@@ -77,8 +86,10 @@ it("quotes protected placement but keeps the native scoring slot free, rezzes gl
   expect(selectedAction).toMatchObject({
     type: "install_card",
     source,
-    payload: { serverId: "new_remote" },
+    payload: { serverId: expectedTarget, postInstallRezQuoteFinalCredits: 1 },
   });
+  expect(chosen.decisionDebug?.planFirstDecision?.selectedStep?.stepId)
+    .toMatch(/:allocate$/);
   expect(chosen.fallbackUsed).toBe(false);
   expect(
     chosen.decisionDebug?.planFirstDecision?.portfolio.find(
@@ -146,8 +157,8 @@ it("quotes protected placement but keeps the native scoring slot free, rezzes gl
   );
   expect(replay.errors).toEqual([]);
   expect(hashGameState(replay.state)).toBe(hashGameState(result.state));
-  expect(hashGameState(state)).toBe(checkpoint.stateHash);
-});
+  return result.state;
+}
 it.each([
   "missing",
   "stale",
@@ -156,7 +167,7 @@ it.each([
   "projected",
   "additional",
   "unfunded",
-  "no_ice",
+  "no_funded_local_ice",
   "occupied",
 ] as const)(
   "rejects an unbound or unsupported protected placement: %s",
@@ -176,7 +187,11 @@ it.each([
       p.postInstallRezQuoteMandatoryAgendaPointCost = 1;
     if (variant === "unfunded") input.playerView.own.credits = 0;
     const fort = input.playerView.servers.find((s) => s.id === "r1")!;
-    if (variant === "no_ice") fort.ice = [];
+    if (variant === "no_funded_local_ice")
+      for (const ice of fort.ice) {
+        ice.rezzed = false;
+        delete ice.effectiveRezCostQuote;
+      }
     if (variant === "occupied")
       fort.root = [
         input.playerView.own.gripOrHq.find((c) => c.type === "agenda")!,
@@ -186,12 +201,9 @@ it.each([
     ).toBeUndefined();
   },
 );
-it("does not suppress an admitted new remote when no existing empty fort has funded protection", () => {
-  const { input, candidates } = fixture();
-  for (const server of input.playerView.servers.filter((s) =>
-    isRemoteServerId(s.id),
-  ))
-    server.ice = [];
+it("reuses a bare remote at equal cost but retains the new route when reuse costs more", () => {
+  const { input, candidates, candidate, action } = fixture();
+  input.playerView.servers.find((s) => s.id === "r1")!.ice = [];
   const fresh = candidates.find(
     (c) =>
       input.legalActions.find((a) => a.actionId === c.actionId)?.source ===
@@ -199,9 +211,87 @@ it("does not suppress an admitted new remote when no existing empty fort has fun
       input.legalActions.find((a) => a.actionId === c.actionId)?.payload
         ?.serverId === "new_remote",
   )!;
+  const placement = (site: typeof candidate) =>
+    corpGlobalIceSupportAssetInstallSignal(input, site, [], candidates);
+  expect(placement(candidate)).toMatchObject({ serverId: "r1" });
+  expect(placement(fresh)).toBeUndefined();
+  const agenda = input.playerView.own.gripOrHq.find(
+    (c) => c.type === "agenda",
+  )!;
   expect(
-    corpGlobalIceSupportAssetInstallSignal(input, fresh, [], candidates),
-  ).toMatchObject({ serverId: "new_remote" });
+    corpGlobalIceSupportAssetInstallSignal(
+      input,
+      candidate,
+      [
+        {
+          projectId: "deadline",
+          agendaInstanceId: agenda.instanceId,
+          agendaPoints: agenda.agendaPoints!,
+          serverId: "r1",
+          phase: "install_agenda",
+          routeAssessment: "corp_last_click_score_install_deferred",
+          sameTurnCloseout: false,
+          terminalScore: false,
+          feasible: false,
+          deadlinePressure: true,
+          evidenceCode: "deadline",
+        },
+      ],
+      candidates,
+    ),
+  ).toBeUndefined();
+  action.payload!.postInstallRezQuoteFinalCredits = 2;
+  expect(placement(fresh)).toMatchObject({ serverId: "new_remote" });
+});
+it("reuses an open upgrade fort for global support while preserving the scoring fort", () => {
+  const { state, input } = fixture();
+  // Last click, five cards in HQ, no overflow. A deferred agenda can use
+  // either fort, but only the first one has a prepared ICE position.
+  const duplicate = state.corp.hq.find(
+    (id) => id !== source && state.cardInstances[id]?.definitionId === 529,
+  )!;
+  moveCard(
+    state,
+    duplicate,
+    { side: "corp", zone: "rd" },
+    { faceup: false, rezzed: false },
+  );
+  state.corp.clicks = 1;
+  const upgrade = state.corp.rd.find(
+    (id) => state.cardInstances[id]?.definitionId === 578,
+  )!;
+  state.corp.rd = state.corp.rd.filter((id) => id !== upgrade);
+  state.cardInstances[upgrade]!.zone = {
+    side: "corp",
+    zone: "serverRoot",
+    serverId: "r2",
+  };
+  state.corp.servers.push({
+    id: "r2",
+    label: "Remote 2",
+    kind: "remote",
+    ice: [],
+    root: [upgrade],
+  });
+  const current = buildAiDecisionInput(state, "corp", {
+    ownDeckSnapshot: input.ownDeckSnapshot!,
+    difficulty: input.difficulty,
+  });
+  expect(current.legalActions).toContainEqual(
+    expect.objectContaining({
+      type: "install_card",
+      source,
+      payload: expect.objectContaining({
+        serverId: "new_remote",
+        postInstallRezQuoteFinalCredits: 1,
+      }),
+    }),
+  );
+  const rezzed = verifySupport(state, current, "r2");
+  expect(rezzed.corp.servers.find((s) => s.id === "r2")?.root).toEqual(
+    expect.arrayContaining([upgrade, source]),
+  );
+  expect(rezzed.corp.servers.find((s) => s.id === "r1")?.root).toEqual([]);
 });
 it("fails closed at the producer for existing central, missing and occupied asset slots", () => {
   const { state } = fixture();
