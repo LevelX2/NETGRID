@@ -81,6 +81,7 @@ export function scoreSchedule(
 export type ScoreSchedule = ReturnType<typeof scoreSchedule> & {
   points: number;
   jointRez: number;
+  progress?: { counters: number; remainingInHq: number };
   opportunity?: {
     attacks?: Pick<
       import("../corp/defense/agenda-access-observation").AgendaAccessObservation,

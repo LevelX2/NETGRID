@@ -1844,12 +1844,168 @@ Die [Fortwahl und die Aktivierung](corp-plan-contracts.md#offene-forts-und-spät
 bleiben getrennte Entscheidungen. Ob diese Entscheidungen die
 Gewinnquote verbessern, bleibt offen.
 
-**Offene Kontrolle.** In den älteren Stellungen G, Q, R und T weichen
-16 Erwartungen schon vor dieser Änderung ab. Bei G wechselt H die
-Empfehlung. Bei den übrigen Fällen beginnt H meist mit HQ-Schutz,
-einmal mit einem neuen Fort. Damit erreichen diese Tests die geplante
-Folgeentscheidung nicht. Diese Ausgangslagen getrennt von der Bewertung
-des erzwungenen zweiten Klicks prüfen.
+### Wann der Schutz von HQ die Wertung verdrängt
+
+Die 16 abweichenden Erwartungen aus [G](../../../packages/ai/src/simulation/meister-development.native.test.ts),
+[Q](../../../packages/ai/src/simulation/meister-bound-agenda.native.test.ts)
+sowie [R und T](../../../packages/ai/src/simulation/meister-two-forts.native.test.ts)
+bestehen schon vor der Änderung zum Agenda-Stau. Auf dem Integrationsstand
+`e811fe413b` ergeben die Startstellungen folgende freie Entscheidungen.
+Mehrere Tests variieren nur Geld, Kartenkopie oder Angebotsreihenfolge.
+Die Häufigkeit erlaubt keine Aussage über gewöhnliche Partien.
+
+| Fälle | Erster Klick von H | Entscheidender Unterschied |
+| --- | --- | --- |
+| G, einmal | Priorisierte Anforderung in Fort 1 | Einbau und zwei Entwicklungen erreichen bei gleicher Exposition das nächste Wertungsfenster. Der [Vergleich mit dem Nachzug](../../../packages/ai/src/simulation/corp-hand-outlook.ts) erlaubt den Wechsel. |
+| Q, sechsmal, und T, zweimal | Datenwall 2.0 vor HQ | Bei sieben Runner-Credits entfällt der zweite finanzierbare HQ-Run. |
+| Q, einmal | Endloser Korridor vor einem neuen Fort | Beide Standorte erreichen mit Einbau der Agenda 13,2 Punkte. Der Neubau lässt einen Credit mehr frei. |
+| R, dreimal, und T, einmal | Endloser Korridor vor HQ | HQ ist mit den sichtbaren Mitteln dicht. Eine gut geschützte Agenda im Fort konkurriert mit der Aussicht, später aus HQ zu werten. |
+| R, zweimal mit sechs Handkarten | Datenwall 2.0 vor HQ | Forderungseinzug und dasselbe ICE sind ebenfalls möglich. Das Modell bevorzugt die fünfte Handkarte vor drei zusätzlichen Credits. |
+
+**Ein echter Unterschied beim zweiten Run.** Bei 14 Corp-Credits und
+einer Agenda für drei Punkte unter vier Handkarten kostet die Feuerwall
+den Runner vier. Ein Geldklick ermöglicht zwei Runs für acht Credits.
+Mit Datenwall 2.0 kostet ein Run fünf. Zwei Runs für zehn sind selbst
+mit zwei Geldklicks nicht bezahlbar. Die [Zugriffsrechnung](../../../packages/ai/src/corp/defense/agenda-access-budget.ts)
+senkt die bedingte Exposition von 1,5 auf 0,75. In beiden Fällen kann der
+Runner bis zu drei Punkte stehlen. Mit Priorisierter Anforderung und
+Tycho-Erweiterung fällt das Maximum von sieben auf vier. Nur hier entfällt
+gegenüber der getesteten Fortverstärkung ein möglicher sofortiger Sieg.
+Die Rechnung unterstellt gezielte Angriffe und misst keine Angriffshäufigkeit.
+
+**Zwei getrennte Bewertungsfragen.** Im [Stellungswert](../../../packages/ai/src/simulation/corp-linear-comparison.ts)
+erhöhen freie Credits über zwei die unmittelbare Liquiditätswertung
+nicht weiter. Bei sechs Karten enden beide Linien mit derselben
+HQ-Abwehr für sieben Credits in der Vorschau. Mit zwei Geldklicks bleiben vier Credits
+frei, mit Forderungseinzug und einem Geldklick sieben. Die fünfte statt
+vierte Handkarte senkt die Exposition um 0,15 oder 0,25. Das entscheidet
+mit 1,95 oder 3,25 Punkten. Die zusätzlichen drei Credits können erst
+über einen konkreten künftigen Bedarf oder bei einem Gleichstand wirken.
+
+In R mit 14 Credits und Endlosem Korridor erhält die im HQ gehaltene
+Priorisierte Anforderung sechs Punkte für die rechnerische Möglichkeit,
+in sechs Klicks einzubauen und fünfmal zu entwickeln. Die Rechnung
+belegt weder einen sicheren späteren Einbauort noch die Bereitschaft,
+diesen Plan tatsächlich zu beginnen. Mit Korridor und Agenda in Fort 1
+bleibt der Konzernputsch im HQ gefährdet. Der Preis dafür beträgt
+rund 17,33 Punkte. Der bereits erfolgte Einbau gewinnt nur drei Punkte
+beim Zeitvergleich. H wählt HQ mit 20,6 vor Fort 1 mit rund 6,27.
+
+**Gegenproben.** Bei unveränderten Zugfolgen bleibt die [Rangfolge an der Spitze](../../../packages/ai/src/simulation/corp-plan-ranking.ts) in allen
+14 HQ-Fällen gleich, wenn allein die Exposition statt 13 nur 6,5 oder
+drei Punkte je gefährdetem Agendapunkt kostet. Das ist eine erneute
+Rangbildung ohne neue Suche. Ohne sichtbaren Mauerbrecher wählt H in
+drei neu berechneten Beispielen direkt Priorisierte Anforderung im Fort.
+In zwei Varianten ohne Agenda wechselt das ICE zu F&E. Ein pauschaler
+Abschlag für HQ ist aus diesen Ergebnissen nicht abzuleiten.
+
+**Tatsächlich gespielte Fortsetzungen.** In sechs Paaren lief der
+H-Planer mit der Engine bis zur Wertung oder bis zum Ende des zweiten
+Folgezugs. Im Vergleichszweig war nur der erste Klick vorgegeben.
+Der Runner passte zweimal. Das isoliert die Umsetzung des Plans und
+begünstigt den offensiven Weg. Unterschiedliche Nachzüge sind ab der
+ersten abweichenden Ziehentscheidung möglich.
+
+- In R mit 14 Credits und in T mit zwei Exemplaren der Agenda
+  „Priorisierte Anforderung“ wählte H den Endlosen Korridor vor HQ. Die Vorschau
+  rechnete danach mit einem Geldklick. H zog stattdessen eine Karte
+  und behielt beide ursprünglichen Agenden bis zum Ende der Probe.
+  Die Verteidigung empfahl beim zweiten Klick den Nachzug. Seine
+  Schätzung lag mit −3 gleichauf mit dem Geldklick. Bei Gleichstand
+  blieb die Empfehlung bestehen (`conditional_reference`). Der Bot
+  kannte die gezogene Karte zu diesem Zeitpunkt noch nicht.
+  Mit vorgegebenem Korridor vor Fort 1 baute H die Agenda sofort ein,
+  nahm im Folgezug einen Credit und entwickelte zweimal. Drei weitere
+  Entwicklungen brachten im zweiten Folgezug drei Punkte. Der Vergleich
+  endet vor der optionalen kostenlosen ICE-Aktivierung.
+- In Q mit Korridor und nur einer Agenda führten Neubau und Verstärkung
+  zur Wertung. Beim Neubau blieb ein Credit mehr. Mit Datenwall 2.0
+  und 14 Credits brachte keiner der beiden Standorte die Wertung.
+- Mit sechs Handkarten und einer Agenda spielte H nach dem Datenwall
+  doch Forderungseinzug und zog. Die umgekehrte Reihenfolge erreichte
+  dasselbe Ergebnis. Bei zwei Agenden nahm H nach dem ICE tatsächlich
+  zweimal Geld. Keine der vier Fortsetzungen erreichte die Wertung.
+
+**Ergebnis der Überarbeitung.** Im freien Vergleich ändern fünf der
+16 Stellungen ihren ersten Klick. Der HQ-Schutz sinkt von 14 auf neun
+Eröffnungen. Die übrigen sieben beginnen mit fünf Wertungsforts, einem
+unmittelbaren Agendaeinbau und einmal Forderungseinzug. Die Zahlen
+beschreiben denselben kleinen Satz an Varianten.
+
+- In allen vier früheren HQ-Eröffnungen mit Endlosem Korridor baut H
+  jetzt ein neues Fort und legt dort mit dem nächsten Klick Priorisierte
+  Anforderung ab. Der bisherige fünfte Korridor-Fall bleibt offensiv.
+  Die fünf unabhängigen Fortsetzungen erzielen bei passivem Runner drei
+  Punkte im zweiten Folgezug. Bei 13 Credits ist ein Geldklick nötig.
+  Ein zusätzlicher ICE-Einbau vor dem bestehenden Fort hätte in dieser
+  Variante einen weiteren Credit gekostet und die Frist verfehlt.
+- Bei 14 Credits und zwei verschiedenen Agenden kommt der Neubau
+  auf 32,67 gegenüber 20 für HQ. Das Risiko für den Konzernputsch
+  bleibt im Preis. Der [Vergleich](corp-plan-contracts.md#freie-pläne-gemeinsam-bewerten)
+  bewertet einen geschützten Einbau mit erreichbarem Termin höher.
+  Ein zweiter Folgetermin im HQ ohne belegbaren sicheren Einbauort
+  liefert keinen Bewertungsbonus. Die Frist bleibt zur Diagnose sichtbar.
+  Die Gewichte sind Arbeitshypothesen.
+- Achtmal bleibt Datenwall 2.0 vor HQ, wo er den zweiten Run verteuert.
+  Bei sechs Handkarten kostet die Lücke von vier auf fünf freie Credits
+  drei Bewertungspunkte. Mit einer Agenda führen Forderungseinzug und
+  ICE in beiden Reihenfolgen zum gleichen Preis. H beginnt mit der
+  Operation. Mit zwei Agenden gewinnt die fünfte Handkarte noch um
+  0,25 Punkte. Für eine pauschale Abwertung von HQ fehlt der Beleg.
+  In einer [weiteren Kontrolle](../../../packages/ai/src/simulation/meister-last-click.native.test.ts)
+  senkt der Ausbau von HQ die Exposition um einen halben Punkt,
+  lässt aber keinen freien Credit für die bereits installierte Agenda.
+  Vier Credits fehlen, um die Frist zu halten. Hier zählt der bezahlbare
+  Wertungsweg auch dann, wenn das Fort angreifbar bleibt.
+- Der Nachzugvergleich berücksichtigt am letzten Klick auch eine
+  kürzere, von der Abwehr belegte Folge einzelner HQ-Zugriffe. Im
+  Korridor-Beispiel sind zwei bezahlbar. Bei zwei gleichwertigen
+  Agendakopien gibt die neu bestätigte Vorschau den Ausschlag.
+  Ohne den vorherigen Plan zieht H in derselben Folgestellung.
+  Die Tests zum vorgegebenen Einbau in Fort 1 beginnen ausdrücklich
+  ohne das Gedächtnis der abweichenden freien Wahl.
+
+**Gegenprobe mit zwei Agenden unter sechs Handkarten.** Im zusätzlichen
+Kontrollspiel auf Build 14167 stand es in Zug 29 aus Corp-Sicht 0 zu 4.
+Bei Entscheidung 81 bestätigt die historische Engine für den Konzernputsch
+den Einbau hinter einem Rauschwall und zwei Entwicklungen. 19 Credits
+und fünf Handkarten bleiben. Der Gegner hat einen sichtbaren Mauerbrecher.
+Der Versuch belegt die drei Aktionen der Corp, keine sichere
+Wertung. Ein Diebstahl der Sicherheitsnetz-Optimierung würde dem Runner
+sofort den Sieg geben. Der Konzernputsch allein bringt ihm zwei Punkte.
+
+H zog stattdessen eine Karte und installierte bei 82 einen zweiten
+Rauschwall. Bei 83 blieben alle sechs legalen Agendaeinbauten ohne
+Projektpreis. Der Einbau des Konzernputsches in Fort 1 war auch dann
+legal. Zwei Agenden erreichen die Schwelle von fünf für den besonderen
+Stauversuch nicht. Die reguläre Einbauquote deckt die fünf erforderlichen
+Entwicklungen bei drei garantierten Klicks im nächsten Zug nicht ab.
+Unter den sechs punktgleichen besten Einbauten war auch dieselbe
+Kopie der Datenmaurer in Fort 1. H baute sie bei 83 in ein neues
+Fort ohne ICE ein und aktivierte sie bei 84. Die erneut geprüften Fachmodule liefern weiterhin
+keinen ausführbaren Agendaeinbau und erlauben die sofortige Aktivierung.
+
+**Vergleich mit Oldboy H.** Im zweiten Zusatzspiel blieb ein seit
+Zug 3 mit Kristallwall vorbereitetes Fort leer. Bei Entscheidung 9
+verlangte der Plan für Überlegene Netzbarrieren mehr Schutz und ließ
+Oldboy nach ICE ziehen. Bei 59 waren die Datenmaurer sowohl dort als
+auch in einem neuen Fort legal. Die Handverwaltung schloss Fort 1 wegen
+der Reservierung für die Agenda aus. Der Agendaeinbau selbst scheiterte
+weiter an der Schutzanforderung. Oldboy baute ein ungeschütztes Fort
+und aktivierte die Datenmaurer bei 61 wegen dreier passender Mauern.
+In 74 Corp-Entscheidungen gab es weder eine Entwicklung noch eine
+Wertung. Das gleiche sichtbare Ergebnis hat damit zwei verschiedene
+Ursachen. Bei Oldboy fehlte der geschützte Einbau in der Auswahl,
+bei Maestro lag er mit dem ungeschützten gleichauf.
+
+**Nächste Prüfung.** Bei zwei Agenden, einem vorbereiteten Fort und
+einem belegten Weg über zwei Folgezüge den Einbau vor der Auswahl
+anbieten und gegen die reale Angriffsgefahr prüfen. Den Gewinn durch
+Diebstahl je Agenda, die gemeinsame Reserve und den Einbau vor dem
+letzten Klick getrennt untersuchen. Ohne Angebot erreicht die neue
+Gewichtung diesen Fall nicht. Die weitere Prüfung der Datenmaurer
+braucht einen Vergleich zwischen sofortiger und späterer Aktivierung
+bei mehreren bereits geschützten Zentralen.
 
 ### Frühere Versuche nachprüfen
 

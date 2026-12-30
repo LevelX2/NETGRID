@@ -1,5 +1,11 @@
 import type { CorpTurnForecast } from "@netgrid/engine";
-import type { AiDecisionInput } from "@netgrid/shared";
+import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
+import {
+  assessAccessAfterSaving,
+  assessCorpAgendaWindowRisk,
+  type AgendaRezLedger,
+} from "../corp/defense/corp-agenda-window-risk";
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import {
   positionContinuation,
   type CorpPositionOutlook,
@@ -26,6 +32,119 @@ export function scoreDelayOnInstall(input: AiDecisionInput, agenda: string) {
     delay = blocked === true;
   }
   return delay;
+}
+
+// A second-turn transfer has to survive another Runner window. The
+// original offer establishes standard placement only, never future legality.
+export function holdSiteQuote(
+  input: AiDecisionInput,
+  current: AiDecisionInput,
+  agenda: string,
+  reserved: number,
+) {
+  if (input.profileId !== "corp-maestro-v0.1-hard") return;
+  return () => {
+    let extra: number | undefined;
+    for (const site of current.playerView.servers) {
+      if (
+        !isRemoteServerId(site.id) ||
+        !site.ice.length ||
+        visibleInstalledRoot(site).length
+      )
+        continue;
+      const target = input.playerView.servers.some((s) => s.id === site.id)
+        ? site.id
+        : "new_remote";
+      if (
+        !input.legalActions.some(
+          (a) =>
+            a.type === "install_card" &&
+            a.source === agenda &&
+            a.payload?.placement === "root" &&
+            a.payload.serverId === target &&
+            !a.payload.rootReplacement &&
+            a.costs.length === 1 &&
+            a.costs[0]!.clicks === 1 &&
+            (a.costs[0]!.credits ?? 0) === 0,
+        )
+      )
+        continue;
+      const ledger: AgendaRezLedger = new WeakMap();
+      const risk = assessCorpAgendaWindowRisk(
+        current,
+        0,
+        undefined,
+        undefined,
+        ledger,
+        site.id,
+      );
+      if (
+        risk.knowledge !== "known" ||
+        risk.servers.find((s) => s.serverId === site.id)?.accessProbability
+          .numerator !== 0
+      )
+        continue;
+      const saved = assessAccessAfterSaving(current, risk, ledger, site.id);
+      if (
+        saved?.servers.find((s) => s.serverId === site.id)?.accessProbability
+          .numerator !== 0
+      )
+        continue;
+      const cost = Math.max(0, risk.jointRezCredits - reserved);
+      if (extra === undefined || cost < extra) extra = cost;
+      if (!extra) break;
+    }
+    return extra === undefined
+      ? { status: "unproved" as const }
+      : { status: "protected" as const, extra };
+  };
+}
+
+// Price the cheapest concrete project, not the sum of competing budgets.
+// This is a demand for funds, not proof of a safe future installation.
+export function agendaDemand(
+  input: AiDecisionInput,
+  window: ReturnType<CorpTurnForecast["wait"]> | undefined,
+) {
+  if (!window?.complete || input.profileId !== "corp-maestro-v0.1-hard") return;
+  const view = window.projectedView;
+  const draws = scoringTurns(view);
+  if (
+    !draws ||
+    view.own.corpEndTurnCreditObligation?.creditsDue ||
+    view.own.corpCreditGainDebt
+  )
+    return;
+  let target: number | undefined;
+  for (const card of view.own.gripOrHq) {
+    if (!card.known || card.type !== "agenda") continue;
+    const agenda = card.instanceId;
+    if (
+      !input.legalActions.some(
+        (a) =>
+          a.type === "install_card" &&
+          a.source === agenda &&
+          a.payload?.placement === "root" &&
+          !a.payload.rootReplacement &&
+          a.costs.length === 1 &&
+          a.costs[0]!.clicks === 1 &&
+          (a.costs[0]!.credits ?? 0) === 0,
+      )
+    )
+      continue;
+    const facts = heldAgendaFacts({ input, agenda }, window);
+    const delay = scoreDelayOnInstall(input, agenda);
+    if (facts.status !== "known" || !facts.turns || delay === undefined) return;
+    if (
+      (delay && draws < 2) ||
+      1 + facts.info.advance >
+        facts.turns.slice(0, draws).reduce((a, b) => a + b, 0)
+    )
+      continue;
+    const need = facts.info.advance + facts.info.afterScore;
+    if (target === undefined || need < target) target = need;
+  }
+  return target;
 }
 
 // Only a standard installation actually reached by an admitted alternative
@@ -114,6 +233,9 @@ export function compareHolding(
         },
         discount,
         "future_clicks",
+        scoreHorizon
+          ? holdSiteQuote(input, facts.current, agenda, end.attack.rez)
+          : undefined,
       );
       clocks?.set(end, held.hold.window);
       const previous = values.get(end);

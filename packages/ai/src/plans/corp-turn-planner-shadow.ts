@@ -198,6 +198,7 @@ type StrategicSearch = {
 
 export type CorpTurnPlannerShadowResult = {
   strategyFrame?: StrategicFrame;
+  forecastTie?: import("./turn-plan-commitment").TurnPlanCommitment["corpForecastTie"];
   schemaVersion: typeof CORP_TURN_PLANNER_SHADOW_SCHEMA_VERSION;
   debug: AiTurnPlanningDebug;
   coverage: CorpTurnPlanningCoverageReport;
@@ -1399,6 +1400,10 @@ export function prepareCorpTurnPlanner(params: {
       const selectedLine = comparison
         ? search.lines.find((l) => l.lineId === comparison.lineId)
         : (liveHeadLine ?? selectedSearchLine);
+      const forecastTie =
+        strategic?.line.lineId === selectedLine?.lineId
+          ? strategic?.forecastTie
+          : undefined;
       if (params.agendaProbe && samples && headLines) {
         if (params.agendaProbe.strategy)
           params.agendaProbe.strategy.search = observeStrategySearch(
@@ -1437,7 +1442,11 @@ export function prepareCorpTurnPlanner(params: {
         const branch =
           strategicChange &&
           additional?.find((b) => b.line === strategicChange);
-        if (branch) return branch.finish();
+        if (branch)
+          return {
+            ...branch.finish(),
+            ...(forecastTie ? { forecastTie } : {}),
+          };
         const probe = params.agendaProbe;
         const record = () =>
           observeCorpAgendaSearch({
@@ -1510,6 +1519,7 @@ export function prepareCorpTurnPlanner(params: {
       return {
         schemaVersion: CORP_TURN_PLANNER_SHADOW_SCHEMA_VERSION,
         ...(deadline ? { bindingDeadline: deadline } : {}),
+        ...(forecastTie ? { forecastTie } : {}),
         fundingOrders,
         defenseInstallNeeds,
         debug,
