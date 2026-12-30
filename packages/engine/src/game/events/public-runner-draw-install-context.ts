@@ -49,7 +49,8 @@ function publicRevealedSearchInstallContext(before: GameState, state: GameState,
   const nextSearch = state.pendingRunnerDrawInstall?.searchResult;
   const openingChoice = next && isChoiceSourceOf(next.source, "p3_37.search_stack_to_grip") &&
     next.sourceCardDefinitionId !== undefined && next.cardSearchPresentation?.selectableFilter !== undefined;
-  const openingInstall = action.type === "play_event" && openingChoice &&
+  const openingInstall = (action.type === "play_event" || action.type === "activated_card_ability") && openingChoice &&
+    next.cardSearchPresentation!.installFoundCard === true &&
     revealedSearchInstallEffect(next.sourceCardDefinitionId!, next.cardSearchPresentation!.selectableFilter);
   const openingSearchOnly = (action.type === "play_event" || action.type === "activated_card_ability") && openingChoice &&
     revealedSearchOnlyChoiceProfile(next);
@@ -75,14 +76,14 @@ function publicRevealedSearchInstallContext(before: GameState, state: GameState,
     if (!opening || !next || next.sourceCardDefinitionId !== sourceDefinitionId ||
         !matches(next.revealedSearchInstallChronicle) || cursor.step !== 0 ||
         (receipt.searchOnly === true) !== !!openingSearchOnly ||
-        (openingSearchOnly && (next.revealedSearchOnlyOrigin?.sourceCardInstanceId !== action.source ||
-          next.revealedSearchOnlyOrigin?.sourceActionType !== action.type)) ||
+        (next.revealedSearchOrigin?.sourceCardInstanceId !== action.source ||
+          next.revealedSearchOrigin?.sourceActionType !== action.type) ||
         cursor.originStateVersion !== state.stateVersion)
       throw Error("public_revealed_search_install_open_invalid");
   } else if (cursor.step === 1) {
     if (!resolving || !previous || previous.sourceCardDefinitionId !== sourceDefinitionId ||
         (phase === "searched") !== !!resolvingSearchOnly ||
-        (resolvingSearchOnly && (previous.revealedSearchOnlyOrigin === undefined || nextSearch)) ||
+        (resolvingSearchOnly && (previous.revealedSearchOrigin === undefined || nextSearch)) ||
         !matches(previous.revealedSearchInstallChronicle) ||
         p?.selectedCount !== receipt.foundDefinitionIds.length || p.movedCardCount !== receipt.foundDefinitionIds.length ||
         p.shufflePerformed !== true ||
@@ -105,9 +106,9 @@ function publicRevealedSearchInstallContext(before: GameState, state: GameState,
     receipt,
   });
   if (!part) throw Error("public_revealed_search_install_receipt_invalid");
-  const activationPayment = phase === "opened" && receipt.searchOnly === true && action.type === "activated_card_ability"
+  const activationPayment = phase === "opened" && action.type === "activated_card_ability"
     ? p?.revealedSearchActivationPaidCredits : undefined;
-  if (phase === "opened" && receipt.searchOnly === true && action.type === "activated_card_ability" &&
+  if (phase === "opened" && action.type === "activated_card_ability" &&
       (typeof activationPayment !== "number" || !Number.isSafeInteger(activationPayment) || activationPayment < 0))
     throw Error("public_revealed_search_activation_payment_missing");
   return { revealedSearchInstall: true, chronicleParts: [part],

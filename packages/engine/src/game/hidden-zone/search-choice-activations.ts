@@ -3,7 +3,7 @@ import { bindChoiceSource, CHRONICLE_START_SLOTS } from "@netgrid/shared";
 import { createChronicleFlowCursor, reportChronicleFlowCursor } from "../../mechanics/chronicle-flow-cursor";
 import type { CardToGripSearchFilter, RandomPurpose } from "@netgrid/shared";
 import { searchToGripCardMatches } from "../../mechanics/search-to-grip-filter";
-import { bindRevealedSearchOnlyOrigin, revealedSearchOnlyChoiceProfile } from "../install/runner-draw-install-state";
+import { bindRevealedSearchOrigin, revealedSearchOnlyChoiceProfile } from "../install/runner-draw-install-state";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -239,8 +239,8 @@ export function startSearchStackToGripActivation(
       receipt: { kind: "revealedSearchInstall", phase: "opened", ...(searchOnly ? { searchOnly: true as const } : {}) },
     };
     host.state.pendingChoice.revealedSearchInstallChronicle = cursor;
-    if (searchOnly) host.state.pendingChoice.revealedSearchOnlyOrigin =
-      bindRevealedSearchOnlyOrigin(host.cards.definitionFor(input.sourceCardId), host.legalAction, input,
+    host.state.pendingChoice.revealedSearchOrigin =
+      bindRevealedSearchOrigin(host.cards.definitionFor(input.sourceCardId), host.legalAction, input,
         host.state.pendingChoice.stateVersion, host.state.pendingChoice.maxSelections);
   }
   const payload = buildSearchStackToGripPayload({

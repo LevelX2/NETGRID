@@ -12,7 +12,7 @@ import { deckSearchOrder } from "./deck-search-order";
 import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
 import { CHRONICLE_START_SLOTS, isChoiceSourceOf, readChoiceBindings } from "@netgrid/shared";
 import { reportChronicleFlowCursor } from "../../mechanics/chronicle-flow-cursor";
-import { revealedSearchInstallEffect, revealedSearchOnlyChoiceProfile, revealedSearchOnlyOriginMatches } from "../install/runner-draw-install-state";
+import { revealedSearchInstallEffect, revealedSearchOnlyChoiceProfile, revealedSearchOriginMatches } from "../install/runner-draw-install-state";
 import {
   choiceResolverFor,
   type ChoiceResolverTable,
@@ -841,27 +841,17 @@ function handleCardImplementationSearchToGripChoice(
     revealedSearchInstallEffect(source.definitionId);
   const cursor = choice.revealedSearchInstallChronicle;
   const searchOnly = revealedSearchOnlyChoiceProfile(choice);
-  if (searchOnly || choice.revealedSearchOnlyOrigin) {
-    if (!searchOnly || !source || !cursor || !choice.revealedSearchOnlyOrigin ||
-        !revealedSearchOnlyOriginMatches(state, choice, host.cards.definitionFor(selection.sourceCardId)) ||
-        choice.side !== "runner" || host.legalAction.side !== "runner" || choice.stateVersion !== state.stateVersion ||
-        choice.sourceCardInstanceId !== source.instanceId || choice.sourceCardDefinitionId !== source.definitionId ||
-        selection.sourceDefinitionId !== source.definitionId || !selection.revealToCorp || !selection.shuffleNeeded ||
-        choice.cardSearchPresentation?.installFoundCard === true || choice.cardSearchPresentation?.reveal !== "public" ||
+  if (searchOnly || migrated || cursor || choice.revealedSearchOrigin) {
+    const install = choice.cardSearchPresentation?.installFoundCard === true;
+    if (!(install ? migrated && revealedSearchInstallEffect(source!.definitionId, selection.filter) : searchOnly) ||
+        !source || !cursor || !revealedSearchOriginMatches(state, choice, host.cards.definitionFor(selection.sourceCardId)) ||
+        choice.side !== "runner" || host.legalAction.side !== "runner" ||
+        choice.sourceCardInstanceId !== source.instanceId || selection.sourceDefinitionId !== source.definitionId ||
+        !selection.revealToCorp || !selection.shuffleNeeded || choice.cardSearchPresentation?.reveal !== "public" ||
         cursor.startId !== CHRONICLE_START_SLOTS.revealedSearchInstall || cursor.step !== 0 ||
         cursor.originStateVersion !== state.stateVersion || cursor.lastReportedStateVersion !== state.stateVersion ||
         !Number.isSafeInteger(cursor.originStateVersion) || cursor.originStateVersion <= 0)
-      throw Error("revealed_search_only_origin_invalid");
-  } else if (migrated || cursor) {
-    if (!migrated || !revealedSearchInstallEffect(source!.definitionId, selection.filter) || !cursor || choice.side !== "runner" || host.legalAction.side !== "runner" ||
-        choice.stateVersion !== state.stateVersion || choice.sourceCardInstanceId !== source?.instanceId ||
-        choice.sourceCardDefinitionId !== source?.definitionId || selection.sourceDefinitionId !== source?.definitionId ||
-        !isPlayedRunnerPrepSource(state, selection.sourceCardId) || !selection.revealToCorp || !selection.shuffleNeeded ||
-        choice.cardSearchPresentation?.installFoundCard !== true || choice.cardSearchPresentation.reveal !== "public" ||
-        cursor.startId !== CHRONICLE_START_SLOTS.revealedSearchInstall || cursor.step !== 0 ||
-        cursor.originStateVersion !== state.stateVersion || cursor.lastReportedStateVersion !== state.stateVersion ||
-        !Number.isSafeInteger(cursor.originStateVersion) || cursor.originStateVersion <= 0)
-      throw Error("revealed_search_install_origin_invalid");
+      throw Error(install || migrated ? "revealed_search_install_origin_invalid" : "revealed_search_only_origin_invalid");
   }
   const limit = choice.cardSearchPresentation?.distinctTitleLimit;
   if (limit !== undefined) {

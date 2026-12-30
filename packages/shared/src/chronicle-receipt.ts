@@ -178,31 +178,21 @@ export function readRevealedSearchInstallReceipt(event: PublicGameEvent, part: P
   const type = p.actionType ?? event.type;
   if (p.revealedSearchInstall !== true || (p.actor !== "corp" && p.actor !== "runner")) return;
   if (phase === "opened") {
-    if (receipt.searchOnly === true) {
-      const played = type === "play_event";
-      const normal = p.normalCreditsSpent, hosted = p.hostedCreditsSpent ?? 0;
-      const paid = played
-        ? (integer(normal) && integer(hosted) ? normal + hosted : undefined)
-        : p.revealedSearchActivationPaidCredits;
-      if (step !== 0 || status !== "open" || p.actor !== "runner" ||
-          (!played && type !== "activated_card_ability") ||
-          (played ? p.cardDefinitionId !== sourceDefinitionId : p.cardDefinitionId !== undefined && p.cardDefinitionId !== sourceDefinitionId) ||
-          p.sourceDefinitionId !== sourceDefinitionId || p.hiddenZoneBarrier !== true ||
-          p.hiddenZoneAction !== "p3_37_search_stack_to_grip" || p.searchedZone !== "runner_stack" ||
-          p.shufflePerformed !== false || p.selectedCount !== undefined ||
-          p.drawInstallFromSearch === true || p.drawInstallStatus !== undefined ||
-          !integer(paid) || (p.sourceTrashed !== undefined && typeof p.sourceTrashed !== "boolean")) return;
-      return { phase, sourceDefinitionId, paidCredits: paid, searchOnly: true as const,
-        played, sourceTrashed: p.sourceTrashed === true, foundDefinitionIds: [] as number[] };
-    }
+    const played = type === "play_event";
     const normal = p.normalCreditsSpent, hosted = p.hostedCreditsSpent ?? 0;
-    if (step !== 0 || status !== "open" || p.actor !== "runner" || type !== "play_event" ||
-        p.cardDefinitionId !== sourceDefinitionId || p.sourceDefinitionId !== sourceDefinitionId ||
-        p.hiddenZoneBarrier !== true || p.hiddenZoneAction !== "p3_37_search_stack_to_grip" ||
-        p.searchedZone !== "runner_stack" || p.shufflePerformed !== false ||
-        p.selectedCount !== undefined || p.drawInstallFromSearch === true ||
-        !integer(normal) || !integer(hosted) || !integer(normal + hosted)) return;
-    return { phase, sourceDefinitionId, paidCredits: normal + hosted, foundDefinitionIds: [] as number[] };
+    const paid = played
+      ? (integer(normal) && integer(hosted) ? normal + hosted : undefined)
+      : p.revealedSearchActivationPaidCredits;
+    if (step !== 0 || status !== "open" || p.actor !== "runner" ||
+        (!played && type !== "activated_card_ability") ||
+        (played ? p.cardDefinitionId !== sourceDefinitionId : p.cardDefinitionId !== undefined && p.cardDefinitionId !== sourceDefinitionId) ||
+        p.sourceDefinitionId !== sourceDefinitionId || p.hiddenZoneBarrier !== true ||
+        p.hiddenZoneAction !== "p3_37_search_stack_to_grip" || p.searchedZone !== "runner_stack" ||
+        p.shufflePerformed !== false || p.selectedCount !== undefined ||
+        p.drawInstallFromSearch === true || p.drawInstallStatus !== undefined ||
+        !integer(paid) || (p.sourceTrashed !== undefined && typeof p.sourceTrashed !== "boolean")) return;
+    return { phase, sourceDefinitionId, paidCredits: paid, searchOnly: receipt.searchOnly === true,
+      played, sourceTrashed: p.sourceTrashed === true, foundDefinitionIds: [] as number[] };
   }
   const foundDefinitionIds = receipt.foundDefinitionIds;
   const expected = phase === "declined" ? "declined" : phase === "empty" || phase === "unavailable" ||

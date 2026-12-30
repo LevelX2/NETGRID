@@ -781,7 +781,8 @@ export type ChoiceRequest = {
   /** Current public search presentation provenance only. */
   revealedSearchInstallChronicle?: import("./chronicle-sequence").ChronicleFlowCursor;
   /** Current native paid search authority; hashed as mechanics, never a public receipt. */
-  revealedSearchOnlyOrigin?: {
+  revealedSearchOrigin?: {
+    installFoundCard?: true;
     sourceCardInstanceId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
     sourceActionType: "play_event" | "activated_card_ability";
