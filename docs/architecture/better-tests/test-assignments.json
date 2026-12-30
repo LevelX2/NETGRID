@@ -13681,7 +13681,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "ea85bccdaf00cd6305fa4d607c4918290a26273e",
+    "observedMain": "cb5bde0028c164b5085e5399833fc5ff4bf60097",
     "activeNewPackets": 13,
     "ready": 10,
     "blocked": 2,
@@ -13691,8 +13691,8 @@
     "protectedMeisterDPackets": 0,
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
-    "originalOpenTQPackets": 8,
-    "activeTestQualityPackets": 21,
+    "originalOpenTQPackets": 7,
+    "activeTestQualityPackets": 20,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13710,8 +13710,8 @@
     "remainingFilesWithUnacceptedScope": 4,
     "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
     "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
-    "acceptedOriginalTQPackets": 323,
-    "acceptedTestQualityPackets": 479,
+    "acceptedOriginalTQPackets": 324,
+    "acceptedTestQualityPackets": 480,
     "partialReturns": 1
   },
   "meisterDRelease": {
@@ -14026,8 +14026,8 @@
   ],
   "oldTQReview": {
     "date": "2026-12-30",
-    "acceptedPackets": 323,
-    "remainingPackets": 8,
+    "acceptedPackets": 324,
+    "remainingPackets": 7,
     "acceptedInThisReconciliation": [
       {
         "code": "TQ-27-F34",
@@ -14071,12 +14071,6 @@
         "code": "TQ-30-F19",
         "url": "https://chatgpt.com/space/page_95893523d6d08191991b7c89fd912c80",
         "title": "TQ-30-F19 · Browser · Kartenreihenfolge und Handbedienung",
-        "category": "browser_bearbeitung_offen"
-      },
-      {
-        "code": "TQ-30-F20",
-        "url": "https://chatgpt.com/space/page_a88291802fcc8191aef5718411da5c06",
-        "title": "TQ-30-F20 · Browser · Spielfeldgeometrie und Ebenen",
         "category": "browser_bearbeitung_offen"
       },
       {
@@ -14139,9 +14133,10 @@
         "TQ-30-F15",
         "TQ-30-F16",
         "TQ-30-F17",
-        "TQ-30-F21"
+        "TQ-30-F21",
+        "TQ-30-F20"
       ],
-      "remainingPackets": 4,
+      "remainingPackets": 3,
       "rounds": [
         "W1",
         "W2",
@@ -14160,7 +14155,8 @@
         "B11",
         "B12",
         "B13",
-        "B17"
+        "B17",
+        "B16"
       ],
       "evidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-29/Abnahmen.json"
     },
@@ -15072,6 +15068,51 @@
         "command": "corepack pnpm exec playwright test tests/e2e/issue-report.spec.ts --project=firefox --workers=1",
         "commit": "507dbc2993964a24356108f84528135f9e2aca02",
         "round": "B17",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F20",
+        "url": "https://chatgpt.com/space/page_a88291802fcc8191aef5718411da5c06",
+        "title": "Browser · Spielfeldgeometrie und Ebenen",
+        "passed": 31,
+        "unit": "Browser-Varianten",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/e2e/match-rail.spec.ts",
+            "finalSha256": "917ac3fbedfc6c9e8b00007274396f7cdd13e1393c47ef77fca1142efa5b5195",
+            "gitBlob": "75d4e5bea52c813d622b13ac263ca84cbd6c9285"
+          },
+          {
+            "path": "tests/e2e/netgrid-resource-strip.spec.ts",
+            "finalSha256": "20c25eb779209a4d0804fe6a167196a399134d2d9c1cc3334badfd51e0f5117e",
+            "gitBlob": "ac26a3570ea5b56bb5151bb3bbb654f304b2e3db"
+          },
+          {
+            "path": "tests/e2e/netgrid-fort-columns.spec.ts",
+            "finalSha256": "c0fc5c14abc40512e97d07c9c2c96593fbe2f5011944547038433635c6cc4c1a",
+            "gitBlob": "1bcf6a891d80a28fb0462b80dfbbe90eb8ee6c98"
+          },
+          {
+            "path": "tests/e2e/netgrid-runner-zone-layout.spec.ts",
+            "finalSha256": "fb72ea19d54bd3d724ae2d85f1f6a3d03cc6600ee7b7fecd00997380fae99904",
+            "gitBlob": "82555fc508b31531ac308b9dbd1c255f95d33080"
+          },
+          {
+            "path": "tests/e2e/netgrid-server-layout.spec.ts",
+            "finalSha256": "440a2d61d0aba32296bd2ef893bf075083e42b5c1d8d63dca56d6e247eca4202",
+            "gitBlob": "679ebb41a2c1d8996a512d29e764383d6de8b480"
+          }
+        ],
+        "summary": "27 eigenständige Geometrievarianten und vier echte Fenster-/Ressourcenstreifenfälle grün. Fortspalten, Rig-Zeilen, Auswahl, Klickdurchleitung, Viewport-Bindung, zwei Spielersichten, Fensterablösung und Wiederherstellung sichern echte Verträge. Ein bei gleichem Motiv blockiertes Klickziel wird rot erkannt; Gegenprobe bytegleich zurückgenommen. Kein Testpatch erforderlich.",
+        "evidence": [
+          "B16-component-basis.json",
+          "B16-native-basis.json",
+          "B16-blockiertes-Klickziel.json"
+        ],
+        "command": "corepack pnpm exec playwright test tests/e2e/netgrid-fort-columns.spec.ts tests/e2e/netgrid-runner-zone-layout.spec.ts tests/e2e/netgrid-server-layout.spec.ts --project=firefox --workers=1; corepack pnpm test:e2e tests/e2e/match-rail.spec.ts tests/e2e/netgrid-resource-strip.spec.ts --project=firefox --workers=1",
+        "commit": "cb5bde0028c164b5085e5399833fc5ff4bf60097",
+        "round": "B16",
         "date": "2026-12-30"
       }
     ]

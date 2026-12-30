@@ -117,11 +117,11 @@ belegen für sich keine Zeitersparnis.
 Die Bestandsaufnahme vom 30.12.2026 trennt Aufträge, Dateien und ausgeführte
 Varianten. Diese Einheiten sind nicht gegeneinander austauschbar.
 
-Die bisherige Dot-Liste enthält **8 offene TQ-Fachpakete**. Die verbliebenen Dateien
+Die bisherige Dot-Liste enthält **7 offene TQ-Fachpakete**. Die verbliebenen Dateien
 des Vergleichs bleiben dort zugeordnet. Hinzu kommen **13 offene BT-Pakete**.
-Damit sind **21 Testqualitätspakete offen**. Von den 170 BT-Paketen sind
-156 lokal abgenommen und in `main` integriert. Zusammen mit 323 abgenommenen
-TQ-Aufträgen sind **479 Aufträge abgenommen**. BT-141 entfällt nach der Entfernung seiner beiden
+Damit sind **20 Testqualitätspakete offen**. Von den 170 BT-Paketen sind
+156 lokal abgenommen und in `main` integriert. Zusammen mit 324 abgenommenen
+TQ-Aufträgen sind **480 Aufträge abgenommen**. BT-141 entfällt nach der Entfernung seiner beiden
 Testdateien. Er zählt weder als Abnahme noch als ausführbarer Auftrag.
 
 ### Lokale Prüfung der 122 blockierten BT-Pakete
@@ -271,7 +271,7 @@ Die bestehenden TQ-Pakete verteilen sich wie folgt:
 
 | Gruppe                                                                                               | Stand und erforderlicher nächster Schritt                                                                                                                                       |
 | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 4 Browserpakete TQ-30 | Lokale Testqualitätsbearbeitung ausstehend; eigener isolierter Browserprüfweg verfügbar. |
+| 3 Browserpakete TQ-30 | Lokale Testqualitätsbearbeitung ausstehend; eigener isolierter Browserprüfweg verfügbar. |
 | 0 Windows-/Werkzeugpakete TQ-27 | Noch offene lokale Testqualitätsprüfungen; den aktuellen Auftrag führt das Register. |
 | F44/F45 · Windows-Artefaktprüfungen | BLOCKIERT/P3. Zusammengehörige versions- und hashgebundene Release-, FirstRun-, Launcher- und Updater-Artefakte fehlen weiterhin. |
 | [F34 · Linux-Pakete](https://chatgpt.com/space/page_3e9c3613a11081919cf7ccd70919f8e3)                 | Abgenommen und archiviert: neun Etappen; bestehende DEB-/nginx- und Linux-Release-Nachweise plus lokale Browser-/Setup-Prüfungen gebunden. Historische Linux-Artefakte sind keine neue aktuelle Releaseabnahme. |
@@ -348,7 +348,7 @@ die zufällige Auswahl aus einem langen Simulationsverlauf. Die harmlose
 Umordnung besteht; eine fehlende Installationsoption scheitert. Zwei gezielte
 aktuelle Tests bestehen, die geänderte Datei samt Imports ist strikt typgeprüft.
 
-Offen bleiben 8 TQ-Pakete: 4 noch zu bearbeitende Browser-/Windowspakete,
+Offen bleiben 7 TQ-Pakete: 3 noch zu bearbeitende Browser-/Windowspakete,
 F44/F45 mit fehlenden Artefaktbindungen sowie F42 und TQ-24-F07 mit offenen
 Restnachweisen. Ein grüner Funktionslauf oder eine Teilübernahme ersetzt keine
 Testqualitätsabnahme. Die 13 offenen BT-Pakete bestehen aus zehn bereiten
@@ -385,7 +385,7 @@ wird nicht archiviert; ein vollständig grüner F42-Stand wird nicht behauptet.
 ### Lokale Bearbeitung der 29 ausführbaren Altaufträge
 
 Der lokale Auftrag umfasst 19 Browser- und zehn Windows-Pakete. Bisher sind
-25 Pakete fachlich geprüft und übernommen; 4 sind noch zu bearbeiten.
+26 Pakete fachlich geprüft und übernommen; 3 sind noch zu bearbeiten.
 Die folgenden Ergebnisse sind Teil der Gesamtzahlen oben. Bestehende Fälle
 und Parametervarianten bleiben erhalten; native Prüffälle und einzelne
 C#-Assertions werden als unterschiedliche Einheiten ausgewiesen.
@@ -417,6 +417,7 @@ C#-Assertions werden als unterschiedliche Einheiten ausgewiesen.
 | [TQ-30-F16](https://chatgpt.com/space/page_207d9d10899081918cb9cc936997b7e3) | 21 Firefox-Varianten grün | Sprach- und Bildquellenoptionen werden einzeln statt über feste Gesamtzahlen geprüft. Die überlappungsfreie Kartensteuerung erlaubt die aktuelle gestapelte Anordnung; die alte erzwungene Links-rechts-Position war überholt. 17 App-Varianten und vier eigenständige Symbol-/Set-Hüllenvarianten grün. Zusätzliche Optionen bleiben grün; gekoppelte gespeicherte Tooltip-/Kartensprache wird rot erkannt. Aktuelle Originalbilder aus assets-game-v10 gebunden; Gegenproben bytegleich zurückgenommen. Code `507dbc2993`. |
 | [TQ-30-F17](https://chatgpt.com/space/page_c28e431bd08481918dba231033204399) | 12 Firefox-Varianten grün | Neun eigenständige Katalog-/Motivvarianten und drei echte Deckeditor-Tooltipfälle grün. Dokumentierte Katalogbreiten, unabhängiges Scrollen, Bildbindung, genau eine angeheftete Vorschau sowie Maus, Tastatur und Touch bleiben erhalten. Ein falsches Motiv bei gleicher Boxgröße wird rot erkannt; Gegenprobe bytegleich zurückgenommen. Kein Testpatch erforderlich. Code `507dbc2993`. |
 | [TQ-30-F21](https://chatgpt.com/space/page_19437323f1488191ae351459279e6856) | 13 Firefox-Varianten grün | 13 Varianten prüfen öffentliche Meldung und private Diagnose getrennt, Metadatenbindung, Fehler-/Duplikatrückgabe, Sitzungsheader, erneute eigene Einwilligung, technischen Ersatz und späten Widerruf. Ein tatsächlich ohne Zustimmung angehängter Diagnoseverweis wird am versandten Inhalt rot erkannt; Gegenprobe bytegleich zurückgenommen. Alle Anfragen synthetisch abgefangen, kein externer Versand. Kein Testpatch erforderlich. Code `507dbc2993`. |
+| [TQ-30-F20](https://chatgpt.com/space/page_a88291802fcc8191aef5718411da5c06) | 31 Browser-Varianten grün | 27 eigenständige Geometrievarianten und vier echte Fenster-/Ressourcenstreifenfälle grün. Fortspalten, Rig-Zeilen, Auswahl, Klickdurchleitung, Viewport-Bindung, zwei Spielersichten, Fensterablösung und Wiederherstellung sichern echte Verträge. Ein bei gleichem Motiv blockiertes Klickziel wird rot erkannt; Gegenprobe bytegleich zurückgenommen. Kein Testpatch erforderlich. Code `cb5bde0028`. |
 
 Die Detailbelege liegen unter `docs/Berichte/Better-Tests-Abgleich311/Lokal-29/`.
 Auftragsseite und bestehendes Dot-Archiv führen die gebundenen Einzelabnahmen.
