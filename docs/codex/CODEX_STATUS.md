@@ -40,9 +40,11 @@ reviews, selection, production and cleanup. Start there for the current round.
 review identified two questions for the bots. Will the Runner attack a
 specific remote? Will the Corp use a tag for damage if the Runner keeps
 it? [EN-01](../architecture/ai/projekt-enemy.md#drei-rekonstruktionen-für-en-01)
-would reconstruct three decisions from existing games. The availability
-of independent comparison cases and any improvement over current
-predictions remain open. Bot decisions are unchanged.
+is the next step. Start with the Corp and check whether existing records
+support all three reconstructions. Distinguish the first observable signal
+from the last decision with viable alternatives. The number of independent
+cases and the benefit over existing estimates remain open. No Enemy
+prediction is implemented.
 
 ### First Blood
 
