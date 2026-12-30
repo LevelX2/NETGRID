@@ -4858,7 +4858,13 @@
           "reason": "Vorhandener offener TQ-Schreibbereich; kein neuer Auftrag."
         }
       ],
-      "orders": []
+      "orders": [],
+      "currentStatus": "abgenommen",
+      "currentTQAcceptance": {
+        "date": "2026-12-30",
+        "orders": ["TQ-30-F13"],
+        "commit": "59271c3a9b6b88f0e04b74b756e4ffe290ae1d53"
+      }
     },
     {
       "path": "tests/e2e/match-interruption.spec.ts",
@@ -13669,7 +13675,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "994a13acb32fb17b4623b4d56e229c267d36dfbf",
+    "observedMain": "af0623577680de0821a6de7fa4eac495a37bdf53",
     "activeNewPackets": 13,
     "ready": 10,
     "blocked": 2,
@@ -13679,8 +13685,8 @@
     "protectedMeisterDPackets": 0,
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
-    "originalOpenTQPackets": 13,
-    "activeTestQualityPackets": 26,
+    "originalOpenTQPackets": 12,
+    "activeTestQualityPackets": 25,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13698,8 +13704,8 @@
     "remainingFilesWithUnacceptedScope": 4,
     "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
     "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
-    "acceptedOriginalTQPackets": 318,
-    "acceptedTestQualityPackets": 474,
+    "acceptedOriginalTQPackets": 319,
+    "acceptedTestQualityPackets": 475,
     "partialReturns": 1
   },
   "meisterDRelease": {
@@ -14014,8 +14020,8 @@
   ],
   "oldTQReview": {
     "date": "2026-12-30",
-    "acceptedPackets": 318,
-    "remainingPackets": 13,
+    "acceptedPackets": 319,
+    "remainingPackets": 12,
     "acceptedInThisReconciliation": [
       {
         "code": "TQ-27-F34",
@@ -14049,12 +14055,6 @@
       }
     ],
     "remaining": [
-      {
-        "code": "TQ-30-F13",
-        "url": "https://chatgpt.com/space/page_f779d8b669d0819186d59c861ba81d74",
-        "title": "TQ-30-F13 · Browser · Wartungsnavigation und Status",
-        "category": "browser_bearbeitung_offen"
-      },
       {
         "code": "TQ-30-F15",
         "url": "https://chatgpt.com/space/page_d9b8882a3c6c8191b888b90cad03d477",
@@ -14152,9 +14152,10 @@
         "TQ-30-F11",
         "TQ-30-F06",
         "TQ-30-F14",
-        "TQ-30-F12"
+        "TQ-30-F12",
+        "TQ-30-F13"
       ],
-      "remainingPackets": 9,
+      "remainingPackets": 8,
       "rounds": [
         "W1",
         "W2",
@@ -14168,7 +14169,8 @@
         "B6",
         "B7",
         "B10",
-        "B8"
+        "B8",
+        "B9"
       ],
       "evidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-29/Abnahmen.json"
     },
@@ -14912,6 +14914,43 @@
         "command": "corepack pnpm exec playwright test tests/e2e/maintenance-invitations-layout.spec.ts tests/e2e/maintenance-player-tabs.spec.ts --project=firefox --workers=1; Kontorouten mit corepack pnpm test:e2e tests/e2e/maintenance-accounts.spec.ts --project=firefox --workers=1",
         "commit": "994a13acb32fb17b4623b4d56e229c267d36dfbf",
         "round": "B8",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F13",
+        "url": "https://chatgpt.com/space/page_f779d8b669d0819186d59c861ba81d74",
+        "title": "Browser · Wartungsnavigation und Status",
+        "passed": 5,
+        "unit": "Firefox-Varianten",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/e2e/maintenance-loading.spec.ts",
+            "finalSha256": "9745731b5fe8302b2fcc74d5a14f555cccecb585d2fa30e3cb8f2ba00a0a6d6f",
+            "gitBlob": "31be1a5a77dfdb3e623185be4d52f6c5284b783d"
+          },
+          {
+            "path": "tests/e2e/maintenance-navigation.spec.ts",
+            "finalSha256": "1ee3adc792121745300428bada9486a23587449be672301ce94c470cd56f7e58",
+            "gitBlob": "598d10665be656dc641cd7d6886511a138255f0d"
+          },
+          {
+            "path": "tests/e2e/maintenance-status-layout.spec.ts",
+            "finalSha256": "91bafda36abc34c06dffc92ee58135f6571add3a3b83a019477ee03a055ab5be",
+            "gitBlob": "ed8b048e50e1a9c92331ffbd2ce20d90c298007b"
+          }
+        ],
+        "summary": "Die angebotenen Wartungssprachen DE/EN/FR werden einzeln und eindeutig geprüft; eine weitere Sprache darf hinzukommen. Alle fünf vorhandenen Varianten grün. Verzögerter Status, fehlende Berechtigung, Navigation, lokale Filter und nutzbare Teilbereiche bleiben geprüft. Zusätzlicher Menüeintrag grün; eine fälschliche Fertigmeldung bei unvollständigem Status rot. Temporäre Eingriffe bytegleich zurückgenommen.",
+        "evidence": [
+          "B8-B9-B11-native-basis.json",
+          "B9-component-basis.json",
+          "B9-B11-native-final.json",
+          "B9-B11-harmlose-Erweiterung.json",
+          "B9-B11-falscher-Erfolg-und-Doppelstart.json"
+        ],
+        "command": "corepack pnpm test:e2e tests/e2e/maintenance-loading.spec.ts tests/e2e/maintenance-navigation.spec.ts --project=firefox --workers=1; Statuslayout separat direkt in Playwright",
+        "commit": "59271c3a9b6b88f0e04b74b756e4ffe290ae1d53",
+        "round": "B9",
         "date": "2026-12-30"
       }
     ]
