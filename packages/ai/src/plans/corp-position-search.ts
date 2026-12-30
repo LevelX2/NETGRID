@@ -161,17 +161,22 @@ export function completedSiblings(
   );
 }
 
-// Each sibling belongs to its original executable head. Equal prices
-// preserve the original continuation, independently of other plans.
+// Each sibling belongs to its original executable head. The price owner
+// may separate equal totals using the measured consequences of that head.
 export function bestEndingSlots(
   count: number,
   extra: readonly { option: number }[],
   scores: readonly number[],
+  preferEqual?: (next: number, current: number) => boolean,
 ) {
   const selected = Array.from({ length: count }, (_, i) => i);
   extra.forEach(({ option }, i) => {
     const slot = count + i;
-    if (scores[slot]! > scores[selected[option]!]!) selected[option] = slot;
+    const current = selected[option]!;
+    if (
+      scores[slot]! > scores[current]! ||
+      (scores[slot] === scores[current] && preferEqual?.(slot, current))
+    ) selected[option] = slot;
   });
   return selected;
 }

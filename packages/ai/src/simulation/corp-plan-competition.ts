@@ -15,6 +15,7 @@ import type {
   CorpStrategicInput,
   compareCorpStrategies,
 } from "../plans/corp-strategy-choice";
+import { freesCredits } from "../plans/corp-position-tie";
 import {
   bestEndingSlots,
   independentSearchLimit,
@@ -1153,7 +1154,13 @@ export function preparePlanCompetition(
           (adjustments?.[k]?.credit ?? 0),
       );
 
-      const selected = bestEndingSlots(first.length, extra, scores);
+      const compareTurns = freeComparison && independentActions && !transfer && !soleRd;
+      const selected = bestEndingSlots(
+        first.length, extra, scores,
+        compareTurns
+          ? (a, b) => freesCredits(offers[a]!.outlook!, offers[b]!.outlook!)
+          : undefined,
+      );
       const options = [...facts.alternatives];
       // Only spend unused search capacity on conditional root activations.
       // Reserve a complete round or abstain for all sites, regardless of order.
@@ -1258,6 +1265,7 @@ export function preparePlanCompetition(
               ? { visit: offers[k]!.outlook!.endVisit }
               : {}),
             path: offers[k]!.outlook!.steps.map((step) => step.type),
+            free: offers[k]!.outlook!.after.free,
             total: scores[k]!,
             ...(tempo?.[k] ? { handTempo: tempo[k] } : {}),
             ...(priced.rows[k]!.schedule
@@ -1370,6 +1378,7 @@ export function preparePlanCompetition(
                 )
               : undefined,
             freeComparison,
+            compareTurns ? { options, bindings: entries.map((e) => e.binding) } : undefined,
           );
       if (checkAdvances && ranked.reason === "change") {
         const leader = rows.find((row) => row.index === ranked.leaders[0]);

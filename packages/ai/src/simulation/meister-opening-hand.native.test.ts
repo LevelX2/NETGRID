@@ -71,9 +71,11 @@ function checkOpeningOrders(start: GameState, reverse: boolean) {
     const end = found[0]!;
     expect(head.row.endings?.find((e) => e.visit === end.visit)).toMatchObject({
       path: [head.action.type, second.action.type, third.action.type],
+      free: 9,
       total: 2,
     });
     expect(head.row.total).toBe(2);
+    expect(c.options[head.slot]!.outlook!.after.free).toBe(9);
     expect(end.position!.after).toMatchObject({
       cash: 12,
       free: 9,
@@ -115,6 +117,9 @@ function checkOpeningOrders(start: GameState, reverse: boolean) {
   }
   expect(finalBoards[1]).toEqual(finalBoards[0]);
   expect(finalBoards[2]).toEqual(finalBoards[0]);
+  expect(wall.row.endings).toContainEqual(
+    expect.objectContaining({ total: 2, free: 4 }),
+  );
   // An HQ opening must still get a funded R&D continuation.
   for (const id of [444, 491])
     expect(rowsByAction(id, "hq").row.attack.rd).toBe(0);
@@ -149,6 +154,145 @@ it("keeps the attack price when the affordable walls no longer stop the Runner",
   expect(price.attack.rd).toBe(1);
   expect(price.attack.terminal).toBe(true);
   expect(price.total).toBeLessThan(0);
+});
+
+function secondTurn(credits: number) {
+  let state = orderOpening();
+  state = play(
+    state,
+    read(state, "corp", "install_card", openingCard(state, 491), "rd"),
+  );
+  for (const id of [493, 502])
+    state = play(
+      state,
+      read(state, "corp", "play_operation", openingCard(state, id)),
+    );
+  state = passRunnerAndDraw(play(state, read(state, "corp", "end_turn")));
+  const board = RealEngineFixtureBuilder.forState(state)
+    .withRunnerProgramInstalled(141)
+    .withRunnerCredits(credits)
+    .withCorpHqSize(0);
+  for (const id of [582, 444, 536, 450]) board.withCorpCardInHq(id);
+  state.runner.memoryUsed = 1;
+  expect(validateGameState(state).errors).toEqual([]);
+  return state;
+}
+
+it("keeps the second R&D layer that removes an immediate loss", () => {
+  const state = secondTurn(7);
+  const { summary } = diagnose(state, "Maestro");
+  const c = summary.probe.search!.strategicChoice!;
+  const { rows } = validateCompetitionPriceReceipt(c);
+  const chosen = summary.legal.find((a) => a.id === summary.choice)!;
+  expect(chosen).toMatchObject({ definition: 444, target: "rd" });
+  expect(rows!.find((r) => r.index === c.selected)!.attack).toMatchObject({
+    terminal: false,
+    maximum: 4,
+    rez: 7,
+  });
+  const credit = summary.legal.find((a) => a.type === "gain_credit")!;
+  const slot = c.bindings.findIndex((b) => b.action === credit.id);
+  expect(rows!.find((r) => r.index === slot)!.attack).toMatchObject({
+    terminal: true,
+    maximum: 11,
+  });
+});
+
+it.each([
+  { runner: 7, bank: 11, reverse: false },
+  { runner: 7, bank: 11, reverse: true },
+  { runner: 7, bank: 15, reverse: false },
+  { runner: 2, bank: 11, reverse: false },
+])(
+  "prices the marginal R&D layer with Runner $runner, Corp $bank, reversed $reverse",
+  ({ runner, bank, reverse }) => {
+    const start = secondTurn(runner);
+    const state = play(
+      start,
+      read(start, "corp", "install_card", openingCard(start, 444), "rd"),
+    );
+    RealEngineFixtureBuilder.forState(state).withCorpCredits(bank);
+    expect(validateGameState(state).errors).toEqual([]);
+    const { summary } = diagnose(state, "Maestro", corp, true, false, reverse);
+    const c = summary.probe.search!.strategicChoice!;
+    const { rows, reason } = validateCompetitionPriceReceipt(c);
+    const slot = (action: string) =>
+      c.bindings.findIndex((b) => b.action === action);
+    const wall = slot(
+      summary.legal.find((a) => a.definition === 450 && a.target === "rd")!.id,
+    );
+    const cash = slot(summary.legal.find((a) => a.type === "gain_credit")!.id);
+    const price = (i: number) => rows!.find((r) => r.index === i)!;
+    const end = (i: number) => c.options[i]!.outlook!.after;
+    expect(end(cash)).toMatchObject({
+      cash: bank + 2,
+      free: bank - 5,
+      attack: { maximum: 4, rd: 1, rez: 7 },
+    });
+    expect(end(wall)).toMatchObject({
+      cash: bank - 1,
+      free: bank - 10,
+      attack: { rez: 9 },
+    });
+    expect(reason).toBe("change");
+    if (runner === 2) {
+      expect(end(wall).attack).toMatchObject({
+        maximum: 0,
+        exposure: 0,
+        rd: 0,
+      });
+      expect(price(wall).total).toBeGreaterThan(price(cash).total);
+      expect(c.selected).toBe(wall);
+      return;
+    }
+    expect(c.reference).toBe(wall);
+    expect(end(wall).attack).toMatchObject({
+      maximum: 4,
+      exposure: end(cash).attack!.exposure,
+      rd: 1,
+    });
+    expect(price(wall).total).toBe(bank === 11 ? -7 : -6);
+    expect(rows!.filter((r) => r.total === -6)).toHaveLength(
+      bank === 11 ? 8 : 9,
+    );
+    expect(c.competition).toMatchObject({
+      tieBreak: { method: "funded_turn", selected: cash },
+    });
+    expect(c.selected).toBe(cash);
+    expect(c.options[cash]!.outlook!.steps.map((s) => s.type)).toEqual([
+      "gain_credit",
+      "gain_credit",
+    ]);
+    expect(price(cash).endings!.map((e) => e.free)).toContain(bank - 6);
+    const next = play(state, read(state, "corp", "gain_credit"));
+    const finish = play(next, read(next, "corp", "gain_credit"));
+    expect(finish.corp.credits).toBe(end(cash).cash);
+    verifyReplay(state, finish);
+  },
+);
+
+it("rechecks the whole second turn with the retained plan", () => {
+  const start = secondTurn(7);
+  releaseAiMatchRuntime(start.matchId);
+  try {
+    let board = start;
+    const actions = [];
+    for (let click = 0; click < 3; click++) {
+      const { state, summary } = diagnose(board, "Maestro", corp, true, true);
+      const chosen = summary.legal.find((a) => a.id === summary.choice)!;
+      actions.push(chosen.type);
+      board = state;
+    }
+    expect(actions).toEqual(["install_card", "gain_credit", "gain_credit"]);
+    const rd = board.corp.servers.find((s) => s.id === "rd")!;
+    expect(rd.ice.map((id) => board.cardInstances[id]!.definitionId)).toEqual([
+      491, 444,
+    ]);
+    expect(board.corp.credits).toBe(13);
+    verifyReplay(start, board);
+  } finally {
+    releaseAiMatchRuntime(start.matchId);
+  }
 });
 
 function supportPosition() {

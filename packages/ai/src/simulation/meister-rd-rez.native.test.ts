@@ -115,11 +115,25 @@ it.each([3, 4])(
     releaseAiMatchRuntime(start.matchId);
     try {
       let board = start;
-      for (const source of [income, scanner]) {
+      for (const source of [runner === 3 ? income : corridor, scanner]) {
         const { summary, state } = diagnose(board, "Maestro", corp, true, true);
         expect(summary.legal.find((a) => a.id === summary.choice)?.source).toBe(
           source,
         );
+        if (source === corridor) {
+          const choice = summary.probe.search!.strategicChoice!;
+          const { rows } = validateCompetitionPriceReceipt(choice);
+          expect(choice.competition).toMatchObject({
+            tieBreak: { method: "funded_turn", selected: choice.selected },
+          });
+          expect(choice.options[choice.selected]!.site).toBe("hq");
+          const price = (i: number) => rows!.find((r) => r.index === i)!;
+          expect(price(choice.selected).total).toBeGreaterThan(
+            price(choice.reference).total,
+          );
+          expect(price(choice.reference).attack.exposure).toBe(3);
+          expect(price(choice.selected).attack.exposure).toBe(1);
+        }
         if (source === income && runner === 3) {
           const choice = summary.probe.search!.strategicChoice!;
           const { rows } = validateCompetitionPriceReceipt(choice);
@@ -144,6 +158,22 @@ it.each([3, 4])(
       const last = diagnose(board, "Maestro", corp, true, true);
       const c = last.summary.probe.search!.strategicChoice!;
       expect(c.block).toBe(runner === 3 ? "priority" : null);
+      if (runner === 4) {
+        expect(
+          last.summary.legal.find((a) => a.id === last.summary.choice)?.type,
+        ).toBe("gain_credit");
+        expect(
+          last.state.corp.servers.find((s) => s.id === "hq")!.ice.at(-1),
+        ).toBe(corridor);
+        expect(last.state.corp.credits).toBe(12);
+        const { rows } = validateCompetitionPriceReceipt(c);
+        expect(
+          rows!.find((r) => r.index === c.reference)!.attack.exposure,
+        ).toBe(1.5);
+        expect(rows!.find((r) => r.index === c.selected)!.attack.exposure).toBe(
+          1,
+        );
+      }
       const layers = last.state.corp.servers
         .find((s) => s.id === "rd")!
         .ice.slice(1);
