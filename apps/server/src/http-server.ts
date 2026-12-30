@@ -3290,6 +3290,10 @@ async function routeHttp(
         ...(deploymentConfig.profile === "private_internet" &&
         policy.mode === "invite_only"
           ? {
+              serverVersion: {
+                productVersion: SERVER_BUILD_INFO.productVersion,
+                buildNumber: SERVER_BUILD_INFO.buildNumber,
+              },
               accountEmailMode: accountAuth.email?.mode ?? "off",
               selfRegistrationOpen: selfRegistrationOpen(),
             }

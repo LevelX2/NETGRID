@@ -43,6 +43,7 @@ export type LegalPages = Record<
 >;
 
 export type AccountAccessPolicy = {
+  serverVersion?: { productVersion: string; buildNumber: string | null };
   betaAdmissionEnabled?: boolean;
   /** null until GitHub or an administrator has confirmed the channel. */
   releaseChannel?: ReleaseChannel | null;
