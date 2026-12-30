@@ -158,10 +158,15 @@ covered 69 passing cases and two focused strict type checks. U09 shares
 fixture setup (`553d0315c5`). A separate test correction (`bf7e3862d1`)
 binds both Swiss Bank payouts. U10 (`d9b930e4b4`) reduced offer reads in
 the two-pump fixture from eight to three. U11 (`7e77ef9f90`) shares the
-Runner install preview board check. These changes are on the work branch.
-[U12 to U14](../architecture/engine/proper-engine.md#p2-aufträge-aus-rge-21-und-rge-23)
-were queued on `e0a91791bb` for installed cards, fort counters and Proteus
-replay checks.
+Runner install preview board check. These changes were integrated in
+`1106eef80f`. Local acceptance of [U12 to U14](../architecture/engine/proper-engine.md#p2-aufträge-aus-rge-21-und-rge-23)
+covered the installed-card lookup (`63a01013aa`), fort counters
+(`de5fe26a36`) and Proteus replay checks (`f06be306aa`). All 15 focused
+tests and a separate replay counterexample passed. The strict check of
+20 entry points passed. These changes remain on the work branch.
+[U15 and U16](../architecture/engine/proper-engine.md#weitere-gemeinsame-testhilfen)
+were queued on `bc776aff0e` for Broker assertions and Corp test setup.
+Check the two shared Proteus files against U14 when reviewing U16.
 
 ### Better Tests
 

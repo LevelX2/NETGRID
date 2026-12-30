@@ -92,9 +92,11 @@ bleiben vom historischen Prüfumfang getrennt.
   [RIP](#auswertung-rge-22) und [Gesamtabgleich](#auswertung-rge-23)
   ergaben keinen weiteren bestätigten HIGH- oder MEDIUM-Befund.
   Die Auswertung ist mit `d3c797d7d5` auf lokalem `main` integriert.
-- [RGE-U09 bis U11](#p2-aufträge-aus-rge-18-und-rge-20) sind im Arbeitsbranch
-  lokal geprüft. Die nächste [P2-Runde U12 bis U14](#p2-aufträge-aus-rge-21-und-rge-23)
-  betrifft Kartenabfragen, Fortzähler und Replay-Hilfen.
+- [RGE-U09 bis U11](#p2-aufträge-aus-rge-18-und-rge-20) und die Swiss-Bank-Korrektur
+  sind mit `1106eef80f` in lokalem `main` integriert.
+  [RGE-U12 bis U14](#p2-aufträge-aus-rge-21-und-rge-23) sind im Arbeitsbranch
+  geprüft. [U15 und U16](#weitere-gemeinsame-testhilfen) betreffen Broker
+  und den gemeinsamen Korp-Testaufbau.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -483,15 +485,34 @@ Vorschau verhindert. Der Ausgangszustand bleibt unverändert.
 
 ### P2-Aufträge aus RGE-21 und RGE-23
 
-Am 30.12.2026 auf derselben GitHub-Basis als **BEREIT · P2** eingereiht.
-Die Auftragsseiten führen Bearbeitung und Rückgabe. Die einzelnen
-Patches sind unabhängig voneinander gegen den lokalen Stand zu prüfen.
+Dot lieferte drei unabhängige Patches auf `e0a91791bb`. Die lokale
+Prüfung ab `1106eef80f` bestätigte alle drei Prüfsummen und alle 15
+Ergebnisdateien. 15 gezielte Fälle in 14 Dateien und eine separate
+Replay-Gegenprobe bestanden. Die strikte Typprüfung mit 20 Einstiegen
+ergab keine Diagnose.
 
 | Auftrag | Gemeinsame Aufgabe | Entscheidende Gegenprobe |
 | --- | --- | --- |
 | [RGE-U12](https://chatgpt.com/space/page_4b847cb86f7881919bfc5e30e8536b9f) | Die beiden Abfragen für installierte Karten in [O5](#entscheidungen-zum-optimierungsplan) zusammenführen. | Beide Seiten und eine installierte inaktive Karte unterscheiden. Einzigartigkeit bleibt beim Aufrufer. |
 | [RGE-U13](https://chatgpt.com/space/page_c085874d91ec8191bd709c7afe80bc48) | Für Pox und I Spy je einen Leser für den Zählerstand im Fort nutzen. | Zwei Forts, Entfernen und fehlender Bestand. Kosten, Aufdecken und Sichtrechte getrennt prüfen. |
 | [RGE-U14](https://chatgpt.com/space/page_1b4397486bb881918c143e0be44f56e6) | Die sieben identischen [Proteus-Replay-Prüfungen](#weitere-gemeinsame-testhilfen) bündeln. | Gleicher Loganfang, erfolgreicher Nachvollzug und Endhash. Ein abweichender Endzustand muss weiterhin auffallen. |
+
+- **U12** (`63a01013aa`) bindet beide bisherigen Zugänge an
+  [hasInstalledCardDefinition](../../../packages/engine/src/game/engine-runtime-internal/lookup-runtime-services.ts#L140).
+  Auch der historisch mit `runner` benannte Zugang akzeptiert beide Seiten.
+  Drei Fälle prüfen Seitenbindung, die zweite Kopie, verdecktes ICE
+  und die getrennte Entscheidung über einzigartige Karten.
+- **U13** (`de5fe26a36`) ersetzt fünf Implementierungen durch
+  [zwei Leser](../../../packages/engine/src/game/state/fort-counter-readers.ts).
+  Sie unterscheiden Pox und I Spy und lesen nur das angegebene Fort.
+  Fünf Fälle prüfen getrennte Bestände, die Wirkung der Installationssteuer,
+  das Entfernen und die Anzeige für beide Seiten.
+- **U14** (`f06be306aa`) teilt [expectReplayStable](../../../packages/engine/src/index-tests/proteus/proteus-replay-assertion.ts)
+  zwischen sieben Testdateien. Der TypeScript-Vergleich bestätigt alle
+  60 Aufrufe mit identischen Argumenten. Je ein echter Aufruf pro Datei
+  bestand. Die isolierte Gegenprobe aus der Rückgabe prüft einen leeren
+  und einen erhaltenen Loganfang. Ein zusätzlicher Korp-Credit nur im
+  erwarteten Endzustand lässt die Hashprüfung wie vorgesehen scheitern.
 
 ## Auswertung RGE-23
 
@@ -525,18 +546,10 @@ Die 36 HIGH-Befunde sind bereits auf lokalem `main` behoben.
   Agendapunkte und Trace-Kosten, U08 abgeschlossene Schadenssummen.
   Die [lokalen Integrationsnachweise](#auftrag-und-stand) ersetzen die
   älteren Annahmen der Rückgabe zum Übernahmestand.
-- **O5 zuerst in zwei kleinen Schritten prüfen.** Die
-  [beiden Abfragen installierter Karten](../../../packages/engine/src/game/engine-runtime-internal/lookup-runtime-services.ts#L140)
-  haben auch heute denselben Körper. Die [zweite Funktion](../../../packages/engine/src/game/engine-runtime-internal/lookup-runtime-services.ts#L250)
-  akzeptiert trotz seines Namens beide Seiten. Nur die physische Suche
-  teilen. Einzigartigkeit und Aktivität bleiben eigene Entscheidungen.
-  Danach die Fortzähler prüfen. [Zone](../../../packages/engine/src/game/engine-runtime-internal/zone-runtime-services.ts#L20)
-  und [Sicht](../../../packages/engine/src/game/view/card-view.ts#L1869)
-  verwenden für Pox und I Spy jeweils dieselbe Formel. Für I Spy gibt
-  es eine [dritte Implementierung](../../../packages/engine/src/game/run/successful-run-followups.ts#L565).
-  Pro Zählertyp einen Leser verwenden. Steuer, Aufdecken und Entfernen
-  bleiben getrennt. Drei gezielte Fälle zu Fortbindung, Installationssteuer
-  und Entfernen bestanden.
+- **O5 ist lokal geprüft.** [U12 und U13](#p2-aufträge-aus-rge-21-und-rge-23)
+  vereinheitlichen die reine Suche und das Lesen der Fortzähler.
+  Einzigartigkeit, Aktivität, Steuer, Aufdecken und Entfernen bleiben
+  bei der jeweils zuständigen Regel.
 - **O6 zuerst messen.** Zwei [Lesestellen in der Korp-Vorschau](#wiederholte-ausführung-prüfen)
   sind bestätigt. Ob daraus zwei Berechnungen entstehen, ist offen.
   Zwei Gegenproben für eine aktivierte Trace-Folge und eine verdeckte
@@ -599,23 +612,32 @@ Der TypeScript-Abgleich auf `b19d0b6857` über alle 281 Pfade ergab
 **24 Gruppen mit 63 Funktionsdeklarationen**, davon 20 Gruppen in
 RGE-21 und vier in RGE-22. Die Suche vergleicht Funktionskörper ab 120
 Zeichen nach Zusammenziehen von Leerraum über mindestens zwei Dateien.
-Sie ignoriert Signaturen, Standardwerte und äußere Bindungen. Die Treffer
-sind Kandidaten für die nächste Runde nach RGE-U09.
+Sie ignoriert Signaturen, Standardwerte und äußere Bindungen.
+U15 und U16 wurden am 30.12.2026 als **P2** auf [bc776aff0e](https://github.com/LevelX2/NETGRID/commit/bc776aff0e9208f8848339ddec07fee2ad34d0bd)
+eingereiht. Die Auftragsseiten führen den jeweils aktuellen Stand.
 
-1. In [Runner-Karten](../../../packages/engine/src/index-tests/originalset/runner-events-hardware-programs-resources.test.ts#L193)
+1. [RGE-U15 · Broker](https://chatgpt.com/space/page_b0e3ec4113ec8191b4c97e142bf2972d). In [Runner-Karten](../../../packages/engine/src/index-tests/originalset/runner-events-hardware-programs-resources.test.ts#L193)
    und [Trace und Ressourcen](../../../packages/engine/src/index-tests/mechanics/trace-tags-resources.test.ts#L190)
    wiederholen sich `isBrokerCapabilityAction` und
    `expectCanonicalBrokerCapability`. Je eine gemeinsame Auswahl und
    Prüfung für Einzahlen und Abheben verwenden. Eine zweite Broker-Kopie
-   darf nicht denselben Nachweis erfüllen.
-2. [Korp-Aufbau](../../../packages/engine/src/index-tests/proteus/corp-asset-upgrade-utility.test.ts#L118)
+   darf nicht denselben Nachweis erfüllen. Das Filtern nach einem
+   undefinierten Index und die Prüfung auf ein vollständig fehlendes
+   Feld haben unterschiedliche Aussagekraft.
+2. [RGE-U16 · Korp](https://chatgpt.com/space/page_17243b201ea08191a1d50bd768cacffb). [Korp-Aufbau](../../../packages/engine/src/index-tests/proteus/corp-asset-upgrade-utility.test.ts#L118)
    und [Regeltests](../../../packages/engine/src/index-tests/proteus/rule-contract-baseline-utilities.test.ts#L134)
    verwenden denselben Körper für `addCorpIce`. Der erste setzt
    `rezzed = true`, der zweite `false`. Bei gemeinsamer Funktion den
    Zustand ausdrücklich übergeben und die ICE-Reihenfolge prüfen.
-3. 12 Gruppen mit 37 Deklarationen betreffen Replay. Zuerst die sieben
-   identischen [Proteus-Prüfungen](../../../packages/engine/src/index-tests/proteus/agenda-suite.test.ts#L254)
-   für `expectReplayStable` vergleichen. Ereignisse nach Loglänge
+   Zusammen mit [Zufallsbegegnungen](../../../packages/engine/src/index-tests/proteus/random-dice-encounter-suite.test.ts)
+   gibt es 73 Aufrufe für Root, 47 für ICE, 47 für HQ und fünf für R&D.
+   Die drei Varianten von `removeEverywhere` behandeln Grip, Heap,
+   Programme und Instanzregister unterschiedlich. Auch die Bezeichnungen
+   „Remote“ und „Remote 1“ bleiben erhalten. Bei der Abnahme die zwei
+   gemeinsam mit U14 geänderten Dateien auf die Replay-Aufrufe prüfen.
+3. 12 Gruppen mit 37 Deklarationen betreffen Replay. Die sieben
+   identischen Proteus-Prüfungen sind [mit U14 zusammengeführt](#p2-aufträge-aus-rge-21-und-rge-23).
+   Ereignisse nach Loglänge
    abzuschneiden setzt einen gemeinsamen Anfang voraus. Eine Auswahl
    nach Zustandsversion und zusätzliche Prüfungen von `validateGameState`,
    Replay-Erfolg oder Endhash haben jeweils eigene Aussagekraft.
@@ -1392,8 +1414,14 @@ jetzt ausdrücklich. Für den nächsten Abgleich
 `git diff --name-status cc7ddd1179 HEAD -- packages/engine/src packages/engine/vitest.config.ts`
 verwenden und die Änderungen gegen die Dateiliste jedes Auftrags prüfen.
 
-Die 26 hinzugekommenen Pfade sind in der ursprünglichen Auftragsliste
-nicht enthalten. Für die lokale Nachprüfung gilt folgende Zuordnung.
+Am Prüfstand `f06be306aa` stehen 1.394 unveränderten und 243 geänderten
+Originalpfaden 33 neue Pfade gegenüber. Die 1.670 Pfade einschließlich
+Konfiguration enthalten 607 Testdateien. Dieser Vergleich ist ein
+Inventar. Die Einzelprüfung der ursprünglichen Serie bleibt an ihre Basis
+gebunden. Sieben neue Pfade seit `b19d0b6857` gehören zu den
+[Testhilfen und Vorschauen aus U09 und U11](#p2-aufträge-aus-rge-18-und-rge-20)
+sowie [U12 bis U14](#p2-aufträge-aus-rge-21-und-rge-23).
+Die folgenden 26 Pfade kamen bis `b19d0b6857` hinzu.
 
 | Fachpaket | Neuer Pfad | Entscheidende Gegenprobe |
 | --- | --- | --- |
