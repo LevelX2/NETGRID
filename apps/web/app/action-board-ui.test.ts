@@ -1,3 +1,4 @@
+import { orderedActionGroups } from "./action-board/run-actions";
 import { testCardTitle } from "../../../tests/fixtures/card-title";
 import { submitAutomaticAction } from "../features/actions/useAutomaticActions";
 import { describe, expect, it, vi } from "vitest";
@@ -2852,6 +2853,8 @@ describe("V1.0.5 action board UI helpers", () => {
 
       const spent = { ...board, own: { ...board.own, clicks: 0 } };
       expect(actionButtonTone(spent, endTurn)).toBe("default");
+      expect(orderedActionGroups(spent, [endTurn]).preferred).toBe(endTurn);
+      expect(orderedActionGroups(board, [endTurn]).reserve).toBe(true);
     },
   );
 
@@ -2963,6 +2966,21 @@ describe("V1.0.5 action board UI helpers", () => {
     expect(actionButtonTone(running, payWithDamage)).toBe("danger");
     expect(actionButtonTone(running, pump)).toBe("warning");
     expect(actionButtonTone(underStrengthRunning, pump)).toBe("default");
+
+    const mismatch = {
+      ...underStrengthRunning,
+      run: { ...running.run!, mismatchedPumpBreakerIds: ["breaker_1"] },
+    };
+    expect(actionButtonTone(mismatch, pump)).toBe("warning");
+    const risky = orderedActionGroups(mismatch, [pump, continueRun, jackOut]);
+    expect(
+      risky.entries.map(({ entry }) => entry.kind === "action" && entry.action),
+    ).toEqual([jackOut, continueRun, pump]);
+    expect(risky.reserve).toBe(true);
+    expect(risky.preferred).toBeUndefined();
+    const advance = orderedActionGroups(running, [passIce, pump]);
+    expect(advance.preferred).toBe(passIce);
+    expect(advance.reserve).toBe(false);
   });
 
   it("keeps breaker actions on the breaker card, not the encountered ICE", () => {

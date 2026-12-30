@@ -4821,6 +4821,7 @@ function GamePage({
               matchClock={matchClock}
               pacing={isAiVsAiMatch ? pacingControls : null}
               runWindow={runWindow}
+              offerKey={offerKey}
               actionStatus={statusHost === "dock" ? turnStatus : null}
               actions={actionPanelMode === "docked" ? boardActions : null}
               specialZones={

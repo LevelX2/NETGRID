@@ -71,12 +71,9 @@ import {
   useCardDisplayPresentations,
   useCardDisplayTextResolver,
 } from "../cards/card-display-settings";
-import { breakerIdFromAction } from "../../app/action-board/breakers";
+import { orderedActionGroups } from "../../app/action-board/run-actions";
 import { OverflowAwareActionButton } from "../actions/ActionControls";
-import {
-  groupAmountActions,
-  isAmountChoice,
-} from "../../app/action-board/amount-actions";
+import { isAmountChoice } from "../../app/action-board/amount-actions";
 import { AmountActions } from "../actions/AmountActions";
 import { requirePublicCardTitle } from "../../app/public-card-presentation";
 import { printedSubroutineModeOptionPresentation } from "../actions/printed-subroutine-mode-presentation";
@@ -256,6 +253,7 @@ export function RunTimelineOverlay({
   );
   const { currentServerActions, otherServerRezActions } =
     splitRunWindowActionsByServer(view, abilityRunActions);
+  const ordered = orderedActionGroups(view, currentServerActions);
   const canEnableCorpRunAutoPass =
     view.side === "corp" &&
     regularRunActions.some(isAutomaticCorpRunPassAction);
@@ -357,6 +355,53 @@ export function RunTimelineOverlay({
             );
           })}
         </div>
+        {runFocusIce ? (
+          <div className="encounterFocus">
+            {runFocusIce.known ? (
+              <div className="encounterFocusBody">
+                <strong>{runFocusIceText.title}</strong>
+                {runFocusIceText.rulesText ? (
+                  <div className="encounterFocusRules">
+                    {rulesTextLines(runFocusIceText.rulesText).map(
+                      (line, index) => {
+                        const subroutine = line.startsWith("[Subroutine]");
+                        return (
+                          <p
+                            key={index}
+                            className={
+                              subroutine ? "subroutineLine" : undefined
+                            }
+                          >
+                            {subroutine ? <SubroutineIcon /> : null}
+                            <span>
+                              {renderRuleTextSegments(
+                                subroutine
+                                  ? line
+                                      .slice("[Subroutine]".length)
+                                      .trimStart()
+                                  : line,
+                                `run-focus-rule-${index}`,
+                              )}
+                            </span>
+                          </p>
+                        );
+                      },
+                    )}
+                  </div>
+                ) : null}
+              </div>
+            ) : (
+              <strong>{t("hiddenIce")}</strong>
+            )}
+          </div>
+        ) : null}
+        {breachProgress ? <p className="runHint">{breachProgress}</p> : null}
+        {breachHighlighterHint ? (
+          <p className="runHint">{breachHighlighterHint}</p>
+        ) : null}
+        {breakerHint ? (
+          <p className="runHint runBreakerHint">{breakerHint}</p>
+        ) : null}
         {runChoice && choiceAction ? (
           <div
             className={`runActionBar${numericChoice ? " amountRunChoice" : ""}${runChoice.presentationKey === "printed_subroutine_mode" ? " subroutineModeChoice" : ""}`}
@@ -426,8 +471,9 @@ export function RunTimelineOverlay({
             className="runActionBar"
             aria-label={t("runActions")}
             data-testid="run-action-bar"
+            data-reserve-action={ordered.reserve || undefined}
           >
-            {groupAmountActions(currentServerActions).map((entry) => {
+            {ordered.entries.map(({ entry, tone }) => {
               if (entry.kind === "amount")
                 return (
                   <AmountActions
@@ -473,21 +519,6 @@ export function RunTimelineOverlay({
               const fullLabel = tooltipDetail
                 ? `${baseFullLabel}. ${tooltipDetail}`
                 : baseFullLabel;
-              const tone = actionButtonTone(view, action);
-              const pumpAmount =
-                action.payload?.pumpAmount ??
-                action.payload?.pumpStrengthAmount;
-              const pumpBreakerId =
-                action.type === "pump_breaker" &&
-                typeof pumpAmount === "number" &&
-                pumpAmount > 0 &&
-                view.side === "runner" &&
-                action.payload?.iceId === run.encounteredIce?.instanceId
-                  ? breakerIdFromAction(action)
-                  : null;
-              const mistypedPump =
-                pumpBreakerId &&
-                run.mismatchedPumpBreakerIds?.includes(pumpBreakerId);
               return (
                 <OverflowAwareActionButton
                   action={action}
@@ -496,7 +527,10 @@ export function RunTimelineOverlay({
                   label={fullLabel}
                   displayLabel={compactLabel}
                   {...(tooltipDetail ? { tooltipLabel: tooltipDetail } : {})}
-                  tone={tone === "default" && mistypedPump ? "warning" : tone}
+                  tone={tone}
+                  data-preferred-action={
+                    action === ordered.preferred || undefined
+                  }
                   onClick={() => onAction(action)}
                   disabled={actionDisabled}
                   type="button"
@@ -586,13 +620,6 @@ export function RunTimelineOverlay({
             )}
           </div>
         ) : null}
-        {breachProgress ? <p className="runHint">{breachProgress}</p> : null}
-        {breachHighlighterHint ? (
-          <p className="runHint">{breachHighlighterHint}</p>
-        ) : null}
-        {breakerHint ? (
-          <p className="runHint runBreakerHint">{breakerHint}</p>
-        ) : null}
         {encounterPassActions.length > 0 ? (
           <div
             className="runContinuationBar"
@@ -626,46 +653,6 @@ export function RunTimelineOverlay({
                 />
               );
             })}
-          </div>
-        ) : null}
-        {runFocusIce ? (
-          <div className="encounterFocus">
-            {runFocusIce.known ? (
-              <div className="encounterFocusBody">
-                <strong>{runFocusIceText.title}</strong>
-                {runFocusIceText.rulesText ? (
-                  <div className="encounterFocusRules">
-                    {rulesTextLines(runFocusIceText.rulesText).map(
-                      (line, index) => {
-                        const subroutine = line.startsWith("[Subroutine]");
-                        return (
-                          <p
-                            key={index}
-                            className={
-                              subroutine ? "subroutineLine" : undefined
-                            }
-                          >
-                            {subroutine ? <SubroutineIcon /> : null}
-                            <span>
-                              {renderRuleTextSegments(
-                                subroutine
-                                  ? line
-                                      .slice("[Subroutine]".length)
-                                      .trimStart()
-                                  : line,
-                                `run-focus-rule-${index}`,
-                              )}
-                            </span>
-                          </p>
-                        );
-                      },
-                    )}
-                  </div>
-                ) : null}
-              </div>
-            ) : (
-              <strong>{t("hiddenIce")}</strong>
-            )}
           </div>
         ) : null}
       </div>
