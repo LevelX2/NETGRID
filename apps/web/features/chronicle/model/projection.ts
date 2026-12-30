@@ -145,6 +145,11 @@ export function shouldSuppressChronicleEventItem(
     typeof payload.archivesIceHostedCount === "number"
   )
     return false;
+  if (
+    isCardDefinitionId(payload.handSizeReductionSourceDefinitionId) ||
+    isCardDefinitionId(payload.scoredAgendaFreeRezSourceDefinitionId)
+  )
+    return false;
   if (isCardDefinitionId(payload.namedIceRezResolvedSourceDefinitionId))
     return false;
   if (typeof payload.runnerTrashRewardCreditsGained === "number") return false;

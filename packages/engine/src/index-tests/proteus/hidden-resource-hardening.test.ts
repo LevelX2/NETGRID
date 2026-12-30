@@ -812,7 +812,50 @@ describe("PRO011 hidden resource timing hardening", () => {
     );
   });
 
-  it("removes a dominated lower-net bank action when both would trash the same source", () => {
+  it("offers both payable Swiss Bank alternatives and settles only the selected source", () => {
+    const state = runnerState("swiss-both-affordable");
+    const swiss = installHiddenResource(state, 210, "swiss");
+    const score = addRunnerGripCard(state, 320, "score");
+    state.runner.credits = 5;
+    const play = getLegalActions(state, "runner").find(
+      (a) => a.type === "play_event" && a.payload?.cardId === score,
+    )!;
+    const opened = applyLegal(state, "runner", play).state;
+    const options = getLegalActions(opened, "runner").filter((a) => a.source === swiss);
+    expect(options.map((a) => a.payload?.gainCreditsAmount).sort()).toEqual([2, 6]);
+    expect(new Set(options.map((a) => a.actionId)).size).toBe(2);
+    for (const option of options) {
+      const paid = applyLegal(opened, "runner", option);
+      expect(paid.ok).toBe(true);
+      const balance = option.payload?.gainCreditsAmount === 2 ? 7 : 8;
+      expect(paid.state.runner.credits).toBe(balance);
+      expectHiddenResourceTrashed(paid.state, swiss, 210);
+      const resume = getLegalActions(paid.state, "runner").find((a) => a.actionId === play.actionId)!;
+      const done = applyLegal(paid.state, "runner", resume);
+      expect(done.ok).toBe(true);
+      expect(done.state.runnerCostPenaltySupportWindow).toBeUndefined();
+      expectReplayStable(state, done.state);
+    }
+  });
+
+  it("keeps the smaller Swiss payout when another bank can cover the remainder", () => {
+    const state = runnerState("swiss-remaining-support");
+    const swiss = installHiddenResource(state, 210, "swiss");
+    installHiddenResource(state, 191, "chiba");
+    state.runner.credits = 3;
+    state.runnerCostPenaltySupportWindow = {
+      windowId: state.stateVersion + 1,
+      originalActionId: "runner.install.test",
+      amountDue: 6,
+      kind: "cost",
+      createdAtStateVersion: state.stateVersion,
+      runnerCreditTarget: 6,
+    };
+    expect(getLegalActions(state, "runner").filter((a) => a.source === swiss)
+      .map((a) => a.payload?.gainCreditsAmount).sort()).toEqual([2, 6]);
+  });
+
+  it("excludes a Swiss payout that cannot finish the payment after trashing its last source", () => {
     const state = runnerState("pro011-bank-dominance");
     state.runner.credits = 3;
     const swissId = installHiddenResource(
@@ -1092,9 +1135,12 @@ describe("PRO011 hidden resource timing hardening", () => {
         paymentContext: "runner_pool",
       });
       expect(state.runner.credits).toBe(20);
-      const support = supportActionFor(state, bankId);
+      const support = getLegalActions(state, "runner").find(
+        (a) =>
+          a.source === bankId &&
+          (a.costs[0]?.credits ?? 0) === expectedCreditCost,
+      );
       expect(support).toBeDefined();
-      expect(support?.costs[0]?.credits ?? 0).toBe(expectedCreditCost);
       const continuation = getLegalActions(state, "runner").find(
         (candidate) => candidate.actionId === playScore!.actionId,
       );

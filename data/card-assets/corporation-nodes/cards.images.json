@@ -721,15 +721,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_322_euromarket-consortium.png",
-        "sha256": "535e106bda5680f76de444059184befd99d5d9203bf976b24c9b3232dcb3a6e6"
+        "sha256": "4eaa5a727c2f8ccfa7997b7f95339f9c14bb94b42b28529bca21831613c4f185"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_322_euromarket-consortium.webp",
-        "sha256": "c63686c4bcc2cac2daa46e486cffa578550e42977a0261fd8e10e131df19990e"
+        "sha256": "5c78d55524cb5b441c6508beae7c50df891327e307028b67cf772f8027a810b5"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_322_euromarket-consortium-en-b047e2a51c359cdc.webp",
-        "sha256": "b047e2a51c359cdc50147c610f1d2e3edf28c01d0d6e078e244557624e5bfb05",
+        "file": "generated-corporation-nodes/onr_v1_322_euromarket-consortium-en-30a55ca408624d48.webp",
+        "sha256": "30a55ca408624d486f6d54fe6d25b9080d970f13be902ae90e7c9fe668f9c0a0",
+        "byteSize": 571460,
         "layout": {
           "ruleFont": 36,
           "titleFont": 52.5,
@@ -737,13 +738,12 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        },
-        "byteSize": 515702
+        }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_322_euromarket-consortium-fr-4a94b404f89f281b.webp",
-        "sha256": "4a94b404f89f281b5a2bafdce74e26fbec56580ef52e0e1b3cdce907b518bb83",
-        "byteSize": 511742
+        "file": "generated-corporation-nodes/onr_v1_322_euromarket-consortium-fr-3e5ee918de0ecb88.webp",
+        "sha256": "3e5ee918de0ecb8879dd27ef5562f3a8d2d66918b1c8845c5c3483341b694113",
+        "byteSize": 573250
       }
     },
     {
@@ -2638,15 +2638,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_021_satellite-monitors.png",
-        "sha256": "a443c83f44e80fd55a6de880657d22b5caf8dfc6d8555626e6a3fde7570637db"
+        "sha256": "89fa5c683938a4ba3ded3100e00da9f3633a384bcf3a31c55641e17c195d1b48"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_021_satellite-monitors.webp",
-        "sha256": "c8b72fe0f2a148e3991b56340eaf1523804f6be1e7c89abe7dca3237512416b5"
+        "sha256": "0da987745d4e0eb0b40914e15e7ac941ac2d9a68e0704cd9f1db941f6bd83d4a"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_classic_021_satellite-monitors-en-9603953f0e7f675f.webp",
-        "sha256": "9603953f0e7f675fc3164265662063f0e22d947a950c02a43cc3e4a6b6650317",
+        "file": "generated-corporation-nodes/onr_classic_021_satellite-monitors-en-e07495fc4b2e6713.webp",
+        "sha256": "e07495fc4b2e67132d658dac9513ecf3d0c01fd9fbc20e2791fa0c16bd26188c",
+        "byteSize": 473314,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2654,13 +2655,12 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        },
-        "byteSize": 398104
+        }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_classic_021_satellite-monitors-fr-9cbc72eee059b0b7.webp",
-        "sha256": "9cbc72eee059b0b78df39b00c99337eb9d6c67d2627ede919dfc7cc936de4ec3",
-        "byteSize": 402910
+        "file": "generated-corporation-nodes/onr_classic_021_satellite-monitors-fr-b8e28cb421f779e3.webp",
+        "sha256": "b8e28cb421f779e38a9d85b74771fc3204f0960fb66349b623e0b7d7438b5ca0",
+        "byteSize": 473706
       }
     },
     {

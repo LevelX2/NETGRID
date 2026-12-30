@@ -1,6 +1,6 @@
 # Chronik-Rework
 
-Stand: 29.12.2026 · Status: teilweise umgesetzt, Gesamtabnahme offen
+Stand: 30.12.2026 · Status: teilweise umgesetzt, Gesamtabnahme offen
 
 Diese Seite führt Ziel, Entscheidungen, Umsetzungsstand, offene Arbeit und
 Abnahme des Chronik-Reworks. Sie gilt für alle beteiligten Chats, den
@@ -42,7 +42,7 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 | Gesonderter Paketzyklus | Gesondert freigegebene Lieferprüfung alle 30 Minuten; operative Wiederaufnahme und Schedulerzustand führt das private Journal |
 | Zuletzt geprüftes Produktpaket | [CHR-05c.1 · Öffentliche Suchfunde und optionale Installation · P2](https://chatgpt.com/space/page_08152f6c85b88191847555fee81ca317) verwendet den gemeinsamen Ablaufowner und die aktuelle native Zahlungsherkunft. FINAL-v2 lokal gezielt geprüft; dieselbe Auftragsseite und private Evidence binden Abnahme, Commit und Integration. FINAL-A ist kein abgenommener Paketstand |
 | Aktuelles Dot-Paket | [CHR-05c.1 · Öffentliche Suchfunde und optionale Installation](https://chatgpt.com/space/page_08152f6c85b88191847555fee81ca317); nach eigenständiger Abnahme und Integration folgt genau eine weitere belegte kleine Migration aus der Roadmap. Den tatsächlichen Zuschnitt, Bearbeitungsstatus und die feste gesicherte Basis führt der jeweilige verlinkte Eintrag der [Auftragsliste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c); bereits abgenommene Familien werden nicht neu eingereiht |
-| Produktumfang | Chronikmodell ohne Tests: 138 Dateien. Feste Paketbasis 26.752 → FINAL-v2 26.877 (+125); aktueller incoming main 44e950fc35: 26866 → integriert 26991 (+125 eigenes Paket). Ursprünglich 25.677; 1314 zusätzliche Modellzeilen insgesamt. Fremde main-Änderungen gegenüber der festen Basis: 114 Zeilen. Keine Gesamtreduktion. Rohprodukt 23 Dateien +524/−68, Tests 3 +341/−2, Kataloge 3 +3/−0; Dokumentation getrennt |
+| Produktumfang | Chronikmodell ohne Tests: 138 Dateien. Feste Paketbasis 26.752 → FINAL-v2 26.877 (+125); incoming main 59a34717e3: 26.932 → integriert 27.057 (+125 eigenes Paket). Ursprünglich 25.677; 1.380 zusätzliche Modellzeilen insgesamt. Fremde main-Änderungen gegenüber der festen Basis: 180 Zeilen. Keine Gesamtreduktion. Rohprodukt 23 Dateien +524/−68, Tests 3 +341/−2, Kataloge 3 +3/−0; Dokumentation getrennt |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
 CHR-01 bis CHR-03 haben Bestand, Messbasis, strukturierte Zug-/Runzuordnung,
@@ -132,6 +132,12 @@ grün. I18n lokal erneut bestanden: 5.910 übereinstimmende Meldungen,
 3 Sprachen, 74 Oberflächen. Nach Abgleich mit main: dieselben 36 Typ-Einstiege
 mit 2.781 Programmdateien und identischen zehn Diagnosen, I18n mit
 5.922 übereinstimmenden Meldungen; alle 18 gezielten Varianten erneut grün.
+Beim späteren konfliktfreien Abgleich mit main `59a34717e3` wurden die
+9 nativen und 6 Webvarianten wegen geänderter Zahlungs- und Projektionspfade
+erneut gezielt geprüft; alle grün. Die unveränderten 3 Sharedvarianten
+bleiben über identische Quellen gebunden. I18n: 5.930 Meldungen/3 Sprachen/
+74 Oberflächen. Dieselben 36 Typ-Einstiege mit 2.781 Programmdateien
+behalten exakt dieselben zehn vorbestehenden Diagnosen, keine neue Diagnose.
 Keine breiten Paketprüfungen. Weitere Familien
 bleiben offen.
 

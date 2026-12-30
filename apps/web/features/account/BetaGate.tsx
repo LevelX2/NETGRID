@@ -14,6 +14,7 @@ import { AboutLinks } from "../app-shell/AboutLinks";
 import { ServerNotice } from "../app-shell/ServerNotice";
 import { UpdateHistoryLink } from "../app-shell/UpdateHistoryLink";
 import { AccountPanel } from "./AccountPanel";
+import { maintenanceStatusHref } from "./account-client";
 import { PlayerIdentity } from "./PlayerPortrait";
 import { useProfilePortrait } from "../settings/ProfilePreferences";
 import {
@@ -115,7 +116,7 @@ function WaitingRoom({
             accountSession.session?.authStrength === "password" && (
               <a
                 className="button"
-                href="/maintenance/status"
+                href={maintenanceStatusHref()}
                 target="_blank"
                 rel="noopener"
               >

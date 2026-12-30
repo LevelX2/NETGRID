@@ -29,7 +29,8 @@ export type CorpTurnPlanningModuleCoverage = {
     | "punish"
     | "ambush"
     | "hand"
-    | "turn_completion";
+    | "turn_completion"
+    | "maestro_action";
 };
 
 export type TurnPlanningCoverageConfiguration = {
@@ -42,7 +43,7 @@ export type TurnPlanningCoverageConfiguration = {
   completeTurnModuleId: PlanModuleId;
 };
 
-export const CORP_TURN_PLANNING_MODULE_COVERAGE: readonly CorpTurnPlanningModuleCoverage[] =
+const corpPlanOwners: readonly CorpTurnPlanningModuleCoverage[] =
   [
     {
       moduleId: "corp.score_agenda",
@@ -198,6 +199,25 @@ export const CORP_TURN_PLANNING_MODULE_COVERAGE: readonly CorpTurnPlanningModule
       semanticActionPatterns: ["turn_flow.end_turn"],
     },
   ] as const;
+
+export const CORP_TURN_PLANNING_MODULE_COVERAGE: readonly CorpTurnPlanningModuleCoverage[] =
+  [
+    ...corpPlanOwners,
+    {
+      moduleId: "corp.maestro_action",
+      horizonCapability: "current_turn_only",
+      ownerKind: "maestro_action",
+      semanticActionPatterns: [
+        ...new Set(
+          corpPlanOwners.flatMap((owner) =>
+            owner.ownerKind === "turn_completion"
+              ? []
+              : owner.semanticActionPatterns,
+          ),
+        ),
+      ],
+    },
+  ];
 
 export const CORP_ENGINE_WINDOW_SEMANTIC_PATTERNS = [
   "choice.resolve",

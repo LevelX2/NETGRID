@@ -1002,11 +1002,11 @@
       "collectorNumber": "P077",
       "title": "Dépôt d’armes",
       "art": "data/card-assets/localized/de/art/onr_proteus_077_weapons-depot.png",
-      "artSHA256": "594263a0dd14d63ac1626eb095b5ca0358dd9c0ad3961ea23f21c5b76c1792d1",
+      "artSHA256": "d2f97fa7d36ebf90b0f6feaad4092c71f51b7d3a882f30f7cb46d6403510b86d",
       "frenchRulesSHA256": "c90418945dae5d9bc2527b555239646c653bb28475073afa0f3f66be24d86b16",
       "printedSpecSHA256": "0a5377c56b85969f2d1648a9e1e6bbb7dfed5d5fb6d421fe3f04fc681adb3712",
       "file": "onr_proteus_077_weapons-depot-fr-sans-titre.webp",
-      "sha256": "897aebec209b52f0d3d7f9f6422cffa0dace487a047dad98f37624a89799e183",
+      "sha256": "685905e8dfe6844c37da30f99ff4b7236a35ac84a76dd34e2e099f63d930610b",
       "ruleFont": 35.5
     },
     {
@@ -1691,11 +1691,11 @@
       "collectorNumber": "P130",
       "title": "Porte dérobée des rivaux",
       "art": "data/card-assets/runner-resources/art/onr_proteus_130_back-door-to-rivals.png",
-      "artSHA256": "627ce044832a76cffc9dce9f440381351e6a040a12f310fb768c8be8e56fb817",
+      "artSHA256": "9aeb19f66cb55e5353b7a72054c647d3e2b949fad364dbd15ae4a186c79aa2e8",
       "frenchRulesSHA256": "3bb915fc042f9796e0af863f53faeb91ca3649cc9deae272aa367aaa9ca86ab0",
       "printedSpecSHA256": "6fdfddaea9f19d93e21fcf70c5ef7d8d98126dafd4cf3a632b134d26bfda8204",
       "file": "onr_proteus_130_back-door-to-rivals-fr-sans-titre.webp",
-      "sha256": "8c7fde0638d8d5aff5678db95de9414a3946cd16ffe53af9efd9ada5852a45fe",
+      "sha256": "aa5dfda2bc36aea0876b16b35199029d6fa05d05d604f3b46cbedac983d23499",
       "ruleFont": 36
     },
     {

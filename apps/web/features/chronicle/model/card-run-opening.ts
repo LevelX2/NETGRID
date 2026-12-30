@@ -7,6 +7,7 @@ import { payloadBooleanValue, payloadNumberValue } from "./payload";
 export function cardRunOpening(event: PublicGameEvent) {
   const p = event.publicPayload;
   const action = p.actionType ?? event.type;
+  if (p.resourceSacrificeRemoteRun?.stage === "paid") return;
   const direct = action === "start_run";
   const played = action === "play_event" && p.runnerEventRun === true;
   if (!direct && !played) {

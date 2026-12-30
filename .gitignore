@@ -75,6 +75,7 @@ yarn-error.log*
 *.tsbuildinfo
 
 docs/source/PrivateScans/
+/docs/local/
 /docs/Berichte/
 /studio/runtime/
 /studio/data/

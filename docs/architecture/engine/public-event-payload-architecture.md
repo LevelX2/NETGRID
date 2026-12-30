@@ -209,6 +209,15 @@ eine weitere Pflichtwahl öffnet. Unvollständige Quellenbindungen scheitern
 im Ereignisprojektor; die Chronik benennt beide Schritte in DE/EN/FR.
 
 Eine offene Auswahl veröffentlicht noch kein abgeschlossenes Effektergebnis.
+Bei Priority Requisition bleiben die Identitäten der möglichen ICE
+privat. Nach der Entscheidung nennt der öffentliche Beleg die Agenda
+und den Verzicht oder das gerezzte ICE mit Fort, Position, zusätzlichen
+Kosten und gegebenenfalls der neuen Archivwahl. Die interne Zielkennung
+bleibt in der Engine. Bei Data Fort Reclamation zählt
+`temporaryCreditsSpent` den bisherigen Verbrauch des Agendabudgets.
+`corpCreditsSpent` erfasst die zusätzlichen Kosten der aktuellen Aktion
+einschließlich einer unmittelbar folgenden Installation.
+
 Beim Werten von Corporate Downsizing kennzeichnet
 `hiddenZoneAction: scored_agenda_hq_agenda_shuffle_credits_choice` ausschließlich
 den Auswahlbeginn. Der Chronikeintrag meldet die bereits erfolgte Wertung.
@@ -612,6 +621,21 @@ Die Chronik bindet daran die aufgedeckte und getrashte Quelle. Nur diese
 `hidden_info_barrier`. Die vor der Aktivierung verdeckte Karte bleibt
 im Eröffnungsereignis unbekannt. Die spätere Bezahlung der ursprünglichen
 Aktion ist eine eigene Buchung.
+
+Ob eine Variante angeboten wird, hängt vom erreichbaren Restbetrag ab.
+Swiss Bank Account darf auch die kleinere Auszahlung anbieten, wenn sie
+zusammen mit den übrigen Quellen reicht. Nach dem Trash stehen weitere
+Varianten derselben Karte nicht mehr zur Verfügung. Die Chronik zeigt
+nur die gewählte Variante.
+
+## Zahlung vor dem direkten Run
+
+Bei noch offenen Abgangsfolgen meldet `resourceSacrificeRemoteRun` mit
+`stage: "paid"` die Zahlung für Jayne ohne einen gestarteten Run.
+Erst das Ereignis des tatsächlichen Starts belegt das Fort und meldet
+`spent`. Bei sofortigem Start bleibt es bei `direct`. Bei Flatline fehlt
+ein Startereignis. Die Chronik darf die Zahlung weder als Run gruppieren
+noch die Ressource beim späteren Beginn ein zweites Mal abbuchen.
 
 ## Normale Wartung
 

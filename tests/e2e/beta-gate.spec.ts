@@ -18,11 +18,12 @@ const client = build({
 import {createRoot} from "react-dom/client";
 import {IntlProvider} from "use-intl/react";
 import {BetaGate} from "./features/account/BetaGate";
+import {AccountPanel} from "./features/account/AccountPanel";
 import {useEffect} from "react";
 import {ProfilePreferences} from "./features/settings/ProfilePreferences";
 const accountSession = {
   status: "authenticated", account: { accountId:"test", displayName: "Rin", role: window.role }, session: { sessionId: "test-session", authStrength: "password" },
-  accessPolicy: { betaAdmissionEnabled: true, legalPages: { imprint: "## Betreiber\\nRin Beispiel\\nMusterweg 1\\n\\nKontakt: <b>rin</b>", privacyDe: "", privacyEn: "English text", privacyFr: "Texte français", termsDe: "Fair spielen", termsEn: "", termsFr: "" } }, csrfToken: "test-csrf", required: true,
+  accessPolicy: { mode: window.lan ? "protected" : "invite_only", betaAdmissionEnabled: !window.lan, legalPages: { imprint: "## Betreiber\\nRin Beispiel\\nMusterweg 1\\n\\nKontakt: <b>rin</b>", privacyDe: "", privacyEn: "English text", privacyFr: "Texte français", termsDe: "Fair spielen", termsEn: "", termsFr: "" } }, csrfToken: "test-csrf", required: true,
 };
 function Game() {
   useEffect(() => {
@@ -34,7 +35,9 @@ function Game() {
 createRoot(document.querySelector("#root")).render(
   <IntlProvider locale="de" timeZone="Europe/Berlin" messages={window.messages}>
     <ProfilePreferences session={accountSession}>
-      <BetaGate accountSession={accountSession}>{() => <Game/>}</BetaGate>
+      <BetaGate accountSession={accountSession}>
+        {() => window.lan ? <AccountPanel accountSession={accountSession}/> : <Game/>}
+      </BetaGate>
     </ProfilePreferences>
   </IntlProvider>
 );
@@ -50,6 +53,44 @@ createRoot(document.querySelector("#root")).render(
     "process.env": "{}",
   },
 });
+
+for (const [lan, origin, statusUrl] of [
+  [true, "http://192.168.1.20:13100", "http://127.0.0.1:13100/maintenance/status"],
+  [false, "https://netgrid.test", "https://netgrid.test/maintenance/status"],
+] as const) {
+  test("maintenance links from " + origin, async ({ page }) => {
+    await page.route("**/*", (route) => {
+      const path = new URL(route.request().url()).pathname;
+      if (path === "/")
+        return route.fulfill({
+          contentType: "text/html",
+          body: '<!doctype html><html data-netgrid-server-origin="' +
+            origin + '"><body><div id="root"></div></body></html>',
+        });
+      if (path === "/api/account/beta")
+        return route.fulfill({
+          json: { state: "outside", serverTime: Date.now(), maintenance: "off" },
+        });
+      if (path === "/api/account/ui-preferences")
+        return route.fulfill({ json: { options: {} } });
+      return route.abort();
+    });
+    await page.goto(origin + "/?matchId=example#game");
+    await page.addScriptTag({
+      content:
+        'window.role="admin";window.lan=' + lan + ";window.messages=" +
+        JSON.stringify(de) + ";" + (await client).outputFiles[0]!.text,
+    });
+    if (!lan) await page.getByRole("button", { name: /Rin.*Profil/ }).click();
+    await page.getByText(de.Account.panel.administration, { exact: true }).click();
+    const links = page.getByRole("link", { name: de.Account.panel.backend });
+    await expect(links).toHaveCount(lan ? 1 : 2);
+    for (const link of await links.all()) {
+      await expect(link).toHaveJSProperty("href", statusUrl);
+      await expect(link).toHaveAttribute("target", "_blank");
+    }
+  });
+}
 
 for (const role of ["user", "admin"] as const) {
   test(`waiting room for ${role} limits polling and only runs the game with a slot`, async ({

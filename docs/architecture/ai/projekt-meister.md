@@ -191,29 +191,70 @@ Mittel und Ergebnis getrennt zu prüfen.
 
 ### Wer entscheidet über einen freien Klick?
 
-**Zuerst die Möglichkeiten prüfen, dann ihre Bewertung.** Die Engine
-liefert alle legalen Aktionen. Bei einer freien Corp-Hauptaktion erfasst
-[Maestro H](../../../packages/ai/src/runtime/maestro.ts) auch Befehle,
-die kein Modul bevorzugt hat. Er kann den zuständigen Plan um eine
-eigenständige Alternative bitten. Die [fachliche Prüfung](../../../packages/ai/src/runtime/plan-first/corp.ts)
-muss für diese Karte und diesen Ort einen ausführbaren Weg liefern.
-Ein legaler Befehl kann deshalb im Bericht stehen, ohne bewertet zu werden.
+**Maestro H vergleicht bei einem freien Klick die legalen Aktionen der
+Engine.** Oldboy wählt aus den Plänen nach Vorrang, Präferenz und Wert.
+Für H ist diese Vorauswahl eine Empfehlung. Eine normale P3-Verteidigung
+darf zum Beispiel weder eine Kampagne noch den freiwilligen Nachzug aus
+dem Vergleich entfernen. Auch ein geplanter nächster Klick wird nach
+der nächsten Beobachtung neu geprüft. Bindende Folgen, fällige Zahlungen,
+gesicherte Endspiele und akute Verlustgefahr behalten ihren Schutz.
 
-Oldboy wählt aus den zugelassenen Plänen nach Vorrang, Präferenz und
-Bewertung. Die Prioritäten und Rangwerte sind keine Gewinnprozente.
-H übernimmt diese Vorauswahl als Referenz. Er vergleicht im Regelfall
-freie Pläne der Klassen P4 bis P6 mit gleichen Pflichten. Die Ausnahmen
-bei gewöhnlichem Zentralendruck und konkurrierenden Wertungszielen sind
-[eng begrenzt](corp-plan-contracts.md#freie-pläne-gemeinsam-bewerten).
-Akute Verlustgefahr hat Vorrang. Ein im Bericht gezeigter Gegenweg kann
-daher zur Diagnose dienen, ohne zur Wahl zu stehen.
+Der [Zugplaner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
+nutzt die Fachmodule für Vorschläge, Kosten, Risiken und Zweckbindungen.
+Fehlt ein Vorschlag, bindet [Maestros Ausführer](../../../packages/ai/src/plans/maestro-action-module.ts)
+den Befehl für genau diesen Spielstand. Er vergibt keinen eigenen Bonus.
+Kopien und Ziele bleiben unterscheidbar. Stimmen mehrere Pläne für
+denselben ausführbaren Befehl, erhält er dadurch kein zusätzliches Gewicht.
 
-Für einen ersten Schritt zählt das beste belegte Zugende einmal.
-Gleiche Aktionen mit verschiedenen Empfängern behalten ihre Bindung.
-Die unbekannte Karte eines verdeckten Nachzugs bleibt unbewertet.
-H kann unter den messbaren Wegen wechseln, wenn auch die bisherige
-Wahl messbar ist. Bleibt diese offen, zeigt der Vergleich die bekannten
-Alternativen, ohne daraus einen Wechsel abzuleiten.
+**Bei der Diagnose drei Fragen unterscheiden.** Was war legal? Was lässt
+sich mit dem Wissen der Corporation vorhersagen? Welche Zugenden sind
+miteinander vergleichbar? Im privaten Entscheidungsprotokoll stehen die
+legalen Aktionen und die Fachurteile unter `independentActions`. Die
+`actionReviews` der strategischen Wahl ordnen diesen Aktionen ihre
+Vergleichsplätze, belegten Wirkungen und Grenzen zu. Auch das Zugende wird
+mit den verfallenden Klicks und dem Handlimit geprüft. Die Corporation
+darf einen produktiven Zug nicht über einen vorzeitigen Abschluss umgehen.
+
+Der [Vergleich](corp-plan-contracts.md#freie-pläne-gemeinsam-bewerten)
+verwendet je Anfang das beste gemessene Zugende. Die unbekannte nächste
+Karte, ein ungeklärter Verlust beim Austausch einer Einrichtung und ein
+fehlender Nachweis der Wertungsfrist erhalten keinen erfundenen Preis.
+Eine offene Alternative soll messbare Geschwister nicht blockieren. Bleibt
+die Referenz selbst offen, ist ein Wechsel durch Punktvergleich unbelegt.
+
+**Gegenprobe mit zwei Kampagnen.** Der [native Test](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+beginnt mit fünf Credits, drei Klicks und sechs Handkarten. Vor der Korrektur
+ließ die P3-Finanzierung von F&E nur die Effizienzexperten durch. Nun sind
+beide Kampagnen, vier ICE-Ziele, drei Orte für Stadtnetz Jerusalem,
+Datenmaurer, Effizienzexperten, Geld und Ziehen im Vergleich. Das Zugende
+würde alle drei Klicks aufgeben und eine Karte über dem Handlimit lassen.
+Wichtig ist die Reihenfolge der Folgezüge. Effizienzexperten und der
+Einbau vor F&E können die Plätze tauschen. Mit einem letzten Geldklick
+ergeben beide neun Credits und dasselbe Brett. Eine Vorschau, die bei
+gleichem Rang zuerst HQ belegt und F&E verwirft, unterschätzt die
+Einnahme und auch die Kampagnen.
+
+Mit sechs Credits für den Rez von „Fels ist stark“ bleiben bei dieser
+Folge drei Credits übrig. Nach verdecktem Einbau der Braindance-Kampagne,
+Effizienzexperten und demselben ICE bleiben zwei, nach Einbau, Rez und
+einer Auszahlung der BBS-Flüsterkampagne sowie demselben ICE einer.
+Die [Liquiditätsbewertung](../../../packages/ai/src/simulation/corp-linear-comparison.ts)
+zählt höchstens zwei freie Credits. Darum liegen die ersten beiden
+Wege hier gleichauf. Ob die verdeckte Kampagne mit ihrem späteren Ertrag
+oder der zusätzliche freie Credit wertvoller ist, bleibt eine Frage
+für die Bewertung. Ein Gleichstand in diesem Fall belegt keine gleiche
+Spielstärke.
+
+**Offene Bewertung am dritten Klick.** Nach Effizienzexperten und
+„Fels ist stark“ vor F&E wählt H bei erneuter Prüfung die Datenmaurer
+für ein neues Fort. Der erste Ausblick hatte einen Geldklick vorgesehen.
+Die Empfehlung des Verteidigungsmoduls setzt eine spätere Aktivierung
+voraus. Der Einbau allein belegt deren Wirkung nicht. Der Vergleich
+weist `unpriced_activation` aus und zeigt die Werte der übrigen Wege.
+H behält hier die Empfehlung mangels vergleichbarem Wert bei. Als
+nächste Gegenprobe sind der verdeckte Einbau und die spätere Aktivierung
+getrennt zu bewerten. Der Einbau sollte unabhängig vom vorschlagenden
+Modul denselben Wert für die nachweisbaren Folgen erhalten.
 
 **Beispiel Kartenziehen.** Die Handplanung kann aus dem bekannten
 Restbestand abschätzen, ob Ziehen und eine bezahlbare Einnahme mehr

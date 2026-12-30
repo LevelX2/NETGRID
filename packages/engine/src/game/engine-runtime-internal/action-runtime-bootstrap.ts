@@ -1,5 +1,6 @@
 import { executeCardImplementationLifecycleEffects } from "../../ability-engine/card-implementation-runtime";
 import { bindChoiceSource } from "@netgrid/shared";
+import { resumeResourceSacrificeRun } from "../run/start-run-action-execution";
 import { resumeRunnerStartGripInstall } from "../install/runner-start-grip-install";
 import { advanceFortTrashDamage } from "../run/fort-trash-damage";
 import { resumeRunEndAfterPrevention } from "../run/run-end-after-prevention";
@@ -578,6 +579,11 @@ export function configureActionRuntimeBootstrap({
           legalAction,
           runtimePorts.trashCorpInstalledCardToArchives,
         );
+        if (state.pendingResourceSacrificeRun)
+          resumeResourceSacrificeRun(
+            runtimePorts.startRunActionExecutionHost(state),
+            legalAction,
+          );
         const swap = state.pendingRunnerProgramSwap;
         if (!swap || swap.returnedProgramId !== swap.programCardId) return;
         const route = resumeExactFreeProgramReinstall(

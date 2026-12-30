@@ -201,6 +201,56 @@ describe("Dr. Dreff temporary ICE pass lifecycle", () => {
     },
   );
 
+  it.each([true, false])(
+    "binds Marionette payments to the available run budget (restricted %s)",
+    (restricted) => {
+      const { state, iceId } = setup();
+      const initial = encounter(state, iceId);
+      const source = addRezzedCorpRootForTest(
+        initial,
+        restricted ? 117 : 116,
+        "r2",
+        "budget",
+      );
+      initial.run!.brokenSubroutineIndexes = [0, 1];
+      initial.corp.credits = 1;
+      const pool = {
+        sourceCardInstanceId: source,
+        sourceDefinitionId: initial.cardInstances[source]!.definitionId,
+        remaining: 1,
+      };
+      if (restricted)
+        initial.corpTemporaryInstallRezCredits = {
+          ...pool,
+          usableFor: "corp_install_or_rez",
+          returnUnusedAtTurnEnd: true,
+        };
+      else
+        initial.run!.corpRunTemporaryCredits = {
+          ...pool,
+          usableFor: "corp_costs_during_this_run",
+          returnUnusedAtRunEnd: true,
+        };
+      const passed = apply(initial, "runner", (a) => a.type === "continue_run");
+      const decisions = getLegalActions(passed, "corp").map(
+        (a) => a.payload?.decision,
+      );
+      expect(decisions).toEqual(
+        restricted ? ["return_to_hq"] : ["pay", "return_to_hq"],
+      );
+      const done = apply(
+        passed,
+        "corp",
+        (a) => a.payload?.decision === (restricted ? "return_to_hq" : "pay"),
+      );
+      expect(done.corp.credits).toBe(restricted ? 1 : 0);
+      if (restricted)
+        expect(done.corpTemporaryInstallRezCredits?.remaining).toBe(1);
+      else expect(done.run?.corpRunTemporaryCredits?.remaining).toBe(0);
+      assertReplay(initial, done);
+    },
+  );
+
   it("offers only return when the Corp cannot pay Marionette's pass cost", () => {
     let { state, iceId } = setup();
     state.corp.credits = 1;

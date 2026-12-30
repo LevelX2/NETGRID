@@ -766,7 +766,9 @@ it.each([
         preview,
       );
       const decision = chooseAiAction(input, { ...options, ...maestro });
-      expect(swaps).toBe(reverse ? 6 : 0);
+      // The three unprotected servers and a new fort are distinct for
+      // both ICE. The free credit and the agenda also receive forecasts.
+      expect(swaps).toBe(reverse ? 10 : 0);
       expect(decision.actionId).toBe(reference.action.actionId);
       const resolution = maestro.corpAgendaProbe?.resolution;
       expect(resolution).toMatchObject({
@@ -780,10 +782,18 @@ it.each([
       const choice = domain.search.strategicChoice!;
       const selected = expectOpeningChoice(choice, reference.action);
       if (bothOpen) {
-        // The live comparison adds both score-site starts to the four
-        // central actions. Every original action must still get its price.
+        // Compare every legal start, including both Archives layers
+        // and the free credit. Keep all four original central prices.
         const rows = choice.competition!.rows!;
-        expect(rows).toHaveLength(6);
+        expect(rows).toHaveLength(9);
+        expect(choice.actionReviews?.map((row) => row.action)).toEqual(
+          input.legalActions.map((a) => a.actionId),
+        );
+        const moves = rows.map((r) =>
+          input.legalActions.find((a) => a.actionId === choice.bindings[r.index]!.action)!,
+        );
+        expect(moves.filter((m) => m.type === "gain_credit")).toHaveLength(1);
+        expect(moves.filter((m) => m.payload?.serverId === "archives")).toHaveLength(2);
         for (const priced of reference.choice.competition!.rows!) {
           const id = reference.choice.bindings[priced.index]!.action;
           const same = rows.filter(
@@ -803,7 +813,7 @@ it.each([
         }
         expect(
           choice.options.reduce((n, o) => n + (o.outlook?.nodes ?? 0), 0),
-        ).toBeLessThanOrEqual(24);
+        ).toBeLessThanOrEqual(Math.max(24, 4 * choice.options.length));
         expect(
           choice.competition!.rows!.map((row) => row.centralTarget),
         ).toEqual(expect.arrayContaining(["hq", "rd"]));

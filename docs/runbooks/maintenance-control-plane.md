@@ -25,6 +25,10 @@ mit eigener Admin-Origin.
 - `scripts/start-netgrid.ps1` startet den normalen lokalen Spielbetrieb unverändert.
 - In den Produktprofilen `local` und `private_lan` ist Maintenance standardmäßig aktiviert, aber unverschlüsselt ausschließlich über Loopback (`http://127.0.0.1:3100/maintenance`) erreichbar.
 - Eine private LAN-Adresse allein gewährt keinen Zugriff.
+- „Backend öffnen“ im Profil und im Warteraum führt zu `/maintenance/status`.
+  Bei HTTP verwendet der Link `127.0.0.1` mit dem Webport der Partie. Das
+  funktioniert auf dem Rechner, auf dem NETGRID läuft. Bei HTTPS bleibt
+  der Link auf der Spieladresse und nutzt dort die bestehende Admin-Sitzung.
 - Im Profil `private_internet` ist Maintenance standardmäßig deaktiviert.
 - Remote-/Tablet-Zugriff verlangt eine explizite HTTPS-Origin und einen exakt benannten Reverse Proxy.
 - Das Adminpasswort und die Adminsitzung gehören nie in URL, Bookmark, `localStorage` oder `sessionStorage`.

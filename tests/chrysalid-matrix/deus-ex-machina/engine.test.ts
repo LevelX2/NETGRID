@@ -6,6 +6,7 @@ import {
 } from "../../../packages/engine/src/index";
 import { addRezzedCorpRootForTest } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
 import { moveCorpCardToHq } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { afterPassingLastIceWindowContext } from "../../../packages/engine/src/game/run/windows/after-passing-last-ice-window";
 import { RandomPurposeCode } from "../../../packages/shared/src/index";
 import {
   apply,
@@ -102,6 +103,38 @@ it.each([{ seed: "cm-c019-main-v2-0", rolls: [6, 2] }])(
     assertReplay(f.state, third);
   },
 );
+
+it("keeps the actual last passage after mandatory Deus Ex Machina removal", () => {
+  const f = deusExMachina({ credits: 3, seed: "cm-c019-clear-3" });
+  const ready = approach(f.state, f.ice);
+  let state = apply(
+    ready,
+    offer(
+      ready,
+      "corp",
+      (a) => a.type === "rez_ice" && a.payload?.variableRezValue === 2,
+    ),
+  );
+  for (let i = 0; i < 5 && !state.pendingChoice; i++)
+    state = apply(
+      state,
+      offer(state, state.activeSide, (a) => a.type === "continue_run"),
+    );
+  expect(state.pendingChoice?.source).toBe("printed_subroutine.corp_paid_run");
+  // Start at the final response of an encounter with an exhausted reserve.
+  delete state.cardInstances[f.ice]!.counters!.deus;
+  const passed = choose(state, "decline");
+  expect(passed.corp.archives).toContain(f.ice);
+  expect(passed.run?.lastIcePassage?.iceId).toBe(f.ice);
+  expect(afterPassingLastIceWindowContext(passed)?.passedIceId).toBe(f.ice);
+  const stale = structuredClone(passed);
+  stale.run!.lastIcePassage!.innermostServerId = "rd";
+  expect(afterPassingLastIceWindowContext(stale)).toBeUndefined();
+  const noPass = structuredClone(passed);
+  delete noPass.run!.lastIcePassage;
+  expect(afterPassingLastIceWindowContext(noPass)).toBeUndefined();
+  assertReplay(state, passed);
+});
 
 it("only pays for the separate printed subroutine if the Corp chooses to stop a surviving run", () => {
   const f = deusExMachina({ credits: 3, seed: "cm-c019-clear-3" });

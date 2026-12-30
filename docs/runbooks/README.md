@@ -19,6 +19,7 @@ Wiederholbare lokale Betriebs-, Diagnose-, Wartungs- und Arbeitsabläufe.
 - [KI-Selbstspiel-Evidenzregistrierung](ai-selfplay-evidence-registry.md)
 - [KI-Paarungsmatrix aus vorhandener Evidence](ai-pairing-matrix.md)
 - [NETGRID auf GitHub veröffentlichen und die Release History pflegen](github-releases.md)
+- [Linux-Spielserver betreiben und prüfen](linux-release-output.md#betrieb-prüfen) und [private Betriebsunterlagen ablegen](../decisions/documentation-structure.md#private-dokumentation)
 - [Windows-Releaseoutput erzeugen und prüfen](windows-release-output.md)
 - [Windows-Updates](windows-updates.md)
 - [Windows-Diagnosepakete](windows-diagnostics.md)

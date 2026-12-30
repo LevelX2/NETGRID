@@ -98,6 +98,24 @@ export function chronicleEventSupplement(
       ),
     );
   const outcomes: string[] = trashProtectionOutcomes(p, context);
+  if (p.scoredAgendaFreeRezChoiceOpened === true)
+    outcomes.push(t("details.agendaFreeRezOffered"));
+  if (p.pdcaDamageReplacementWindowOpened === true && p.actionType === "activated_card_ability") {
+    const source = name(firstDefinitionId(p, ["sourceDefinitionId"]));
+    const amount = n("originalDamageAmount");
+    if (!source || amount === undefined) throw Error("pdca_window_unbound");
+    outcomes.push(t("details.agendaDamagePending", { source, amount }));
+  }
+  if (isCardDefinitionId(p.handSizeReductionSourceDefinitionId) && !p.flatline) {
+    const source = name(p.handSizeReductionSourceDefinitionId);
+    const amount = n("damageAmount");
+    const after = n("runnerMaxHandSizeAfter");
+    const type = s("damageType");
+    if (!source || amount === undefined || after === undefined || !type)
+      throw Error("scored_damage_outcome_unbound");
+    const damage = t(`damageType.${type}`);
+    outcomes.push(t("details.agendaDamageResult", { source, amount, damage, after }));
+  }
   const trade = publicityTradeItem(event, context.cardPresentationsById, t);
   const keepOutcomes = !!trade || hasCreditDecision(event);
   if (trade) {

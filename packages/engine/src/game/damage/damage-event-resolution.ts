@@ -424,6 +424,12 @@ export function setDamagePayload(
     damageAmount: summary.amount,
     cardsTrashed: summary.cardsTrashed,
     flatline: summary.flatline,
+    ...(summary.handSizeReduction !== undefined
+      ? {
+          handSizeReduction: summary.handSizeReduction,
+          handSizeReductionSourceDefinitionId: summary.handSizeReductionSourceDefinitionId,
+        }
+      : {}),
     ...(summary.runnerGripBefore !== undefined
       ? { runnerGripBefore: summary.runnerGripBefore }
       : {}),
@@ -650,6 +656,30 @@ export function recordPendingTagReceipt(
   pending.receivedTags = amount;
 }
 
+/** A scored source's success effect belongs to the final packet, after
+ * replacement and prevention. No second activation or click is required. */
+function applyScoredDamageOutcome(
+  state: GameState,
+  event: ImminentEvent,
+  summary: DamageSummary,
+): void {
+  const { kind, instanceId, definitionId } = event.source;
+  if (kind !== "card" || definitionId === undefined || event.controller !== "corp")
+    return;
+  const rule = cardImplementationForDefinitionId(definitionId)?.scoredAgenda;
+  if (rule?.kind !== "tagged_runner_meat_damage_reduce_hand_size_on_success")
+    return;
+  if (!instanceId || state.cardInstances[instanceId]?.definitionId !== definitionId)
+    throw Error("scored_damage_source_unbound");
+  const reduction = !summary.flatline && summary.cardsTrashed > 0
+    ? Math.min(state.runner.maxHandSize, rule.handSizeReduction)
+    : 0;
+  state.runner.maxHandSize -= reduction;
+  summary.handSizeReduction = reduction;
+  summary.handSizeReductionSourceDefinitionId = definitionId;
+  summary.runnerMaxHandSizeAfter = maxHandSize(state, "runner");
+}
+
 export function resolveDamageImminentEvent(
   state: GameState,
   event: ImminentEvent,
@@ -662,8 +692,9 @@ export function resolveDamageImminentEvent(
   if (!isDamageRandomSource(randomSource))
     throw new Error("runtime_damage_random_source_missing");
   const deferred = deferResidualRunnerDamage(state, event, true);
+  let summary: DamageSummary;
   if (amount <= 0 || deferred) {
-    const summary: DamageSummary = {
+    summary = {
       damageType,
       amount: 0,
       cardsTrashed: 0,
@@ -673,23 +704,21 @@ export function resolveDamageImminentEvent(
         : {}),
     };
     if (deferred) summary.deferred = true;
-    recordMarkerResult(state, event, summary);
-    recordDeferredDamageRepayment(state, event, summary);
-    recordRunnerOwnDepartureDamageReceipt(state, event, summary);
-    return summary;
+  } else {
+    summary = doDamage(state, {
+      damageId: stringPayload(event, "damageId"),
+      damageType,
+      amount,
+      source: stringPayload(event, "source"),
+      randomSource,
+      ...(numberPayload(event, "runnerActionOrdinal") > 0
+        ? {
+            runnerActionOrdinal: numberPayload(event, "runnerActionOrdinal"),
+          }
+        : {}),
+    });
   }
-  const summary = doDamage(state, {
-    damageId: stringPayload(event, "damageId"),
-    damageType,
-    amount,
-    source: stringPayload(event, "source"),
-    randomSource,
-    ...(numberPayload(event, "runnerActionOrdinal") > 0
-      ? {
-          runnerActionOrdinal: numberPayload(event, "runnerActionOrdinal"),
-        }
-      : {}),
-  });
+  applyScoredDamageOutcome(state, event, summary);
   recordMarkerResult(state, event, summary);
   recordDeferredDamageRepayment(state, event, summary);
   recordRunnerOwnDepartureDamageReceipt(state, event, summary);

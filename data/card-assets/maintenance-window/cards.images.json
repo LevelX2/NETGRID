@@ -3437,21 +3437,21 @@
         "en": "Night Operations Concession",
         "fr": "Concession de nuit"
       },
-      "artifactHash": "04c98b262e876369ae901b37efd1fa8ad781d2a1256bf2a6e13feaea072aa00f",
-      "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c68-de-563e2e618dde3e1f.webp",
-        "sha256": "563e2e618dde3e1f16e82bc82d58034f8a602f1b97932d2f2b930d6bf9803dc9",
-        "byteSize": 539830
-      },
+      "artworkSHA256": "468674858c940a54ac58de726bf185961c8394f92262f3d18fcd4e48da6a9d5a",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c68-en-c101c8ca8ad280da.webp",
-        "sha256": "c101c8ca8ad280da52af1de6eb02ea13fcffb3947c899e21d8b1b64d53e9a9f8",
-        "byteSize": 536114
+        "file": "generated-maintenance-window/maintenance_window_mw-c68-en-4423c3e5fd6c79ae.webp",
+        "sha256": "4423c3e5fd6c79ae0ba16a5939067f30e9f237a3e6d8e09099503674a62adad6",
+        "byteSize": 544472
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c68-de-a8de5d7c86649da1.webp",
+        "sha256": "a8de5d7c86649da1c0a98984b2e05aacca80b653460725e9a25da4021f024d25",
+        "byteSize": 548186
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c68-fr-3daf3be902273c4e.webp",
-        "sha256": "3daf3be902273c4e45f8c15ae762bf46b0e1cd7cb56ea6a8e1e1229f23e1aeff",
-        "byteSize": 539152
+        "file": "generated-maintenance-window/maintenance_window_mw-c68-fr-4a8089002e6d34c8.webp",
+        "sha256": "4a8089002e6d34c815413f6986641520aa832b3464c1d0bae87ffe8d99604a58",
+        "byteSize": 543108
       }
     },
     {
@@ -4112,21 +4112,21 @@
         "en": "The Second Spine",
         "fr": "La Seconde Épine"
       },
-      "artworkSHA256": "3499c16f4512eface33487ad5870656010852607eefae12dfde742c6f61d4ccc",
+      "artworkSHA256": "243df599bb8e1c5276884d30a4e5c3bfa8aee9c181f66c227095c1c375cf6e80",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r82-en-a7ec41a7112a9a6f.webp",
-        "sha256": "a7ec41a7112a9a6fd1ca7c92804baadcdb58d5cd5881a6e4d58c2c0df02c308c",
-        "byteSize": 557254
+        "file": "generated-maintenance-window/maintenance_window_mw-r82-en-7f88e4a1c7b89288.webp",
+        "sha256": "7f88e4a1c7b8928804bba4b1ab2869721d35c0585f683af1c9f2768fe1c29fff",
+        "byteSize": 643342
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r82-de-bce57e61e44d6465.webp",
-        "sha256": "bce57e61e44d64654fe546d946aeadc561804aef3290448f28c44f940786ec7e",
-        "byteSize": 556914
+        "file": "generated-maintenance-window/maintenance_window_mw-r82-de-b3d5577337ee77e8.webp",
+        "sha256": "b3d5577337ee77e8ddd1fb5bf67228eeb387739a0f501eaf86df4a4a4378a69b",
+        "byteSize": 643556
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r82-fr-08f9a8e6a1c104cf.webp",
-        "sha256": "08f9a8e6a1c104cf9657b2f7a648520c2838e8fdbda8c7d7a3958eb7b0de5b4c",
-        "byteSize": 533112
+        "file": "generated-maintenance-window/maintenance_window_mw-r82-fr-e0194f9d3c40d051.webp",
+        "sha256": "e0194f9d3c40d051aef382d591622db4e4b664c16b100fddf1ac018f4d6df455",
+        "byteSize": 640914
       }
     },
     {
@@ -4137,21 +4137,21 @@
         "en": "Three Bridges",
         "fr": "Trois Ponts"
       },
-      "artworkSHA256": "384628c3f9488ec472784bd739346140ffea351a72d70b69dbe061461e5057dd",
+      "artworkSHA256": "362315edae72c5a75f984ddce0bc8c1e25becc2435833202bf06f20bae3c395a",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r83-en-59d88e9652bfc4cc.webp",
-        "sha256": "59d88e9652bfc4cc052ffd3b0bddc80a3435ef24280f2d60e3ca965b40257359",
-        "byteSize": 641850
+        "file": "generated-maintenance-window/maintenance_window_mw-r83-en-1d4c3b5d27a57920.webp",
+        "sha256": "1d4c3b5d27a57920d7a71a5a23e5317a1bd62a2d151e9d97d6b92cc073ac06d8",
+        "byteSize": 378954
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r83-de-1f9f5a83efba13bb.webp",
-        "sha256": "1f9f5a83efba13bb211737052e05cfdb50d63efee160d885d34d6c691e44d960",
-        "byteSize": 639674
+        "file": "generated-maintenance-window/maintenance_window_mw-r83-de-bcb1f898f35c9390.webp",
+        "sha256": "bcb1f898f35c9390d2220c8d5b90e54793d6128228fa61a92437334e34ed79d4",
+        "byteSize": 377166
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r83-fr-62472034e0966000.webp",
-        "sha256": "62472034e0966000c38074b05ac0a4a28f137bcf095ccff39c913161d03ce325",
-        "byteSize": 621606
+        "file": "generated-maintenance-window/maintenance_window_mw-r83-fr-f438494d2a46f7e2.webp",
+        "sha256": "f438494d2a46f7e2b203e9bcd0aee6884e0dd9e2065cbeadc098b2c5f364bef3",
+        "byteSize": 375314
       }
     }
   ]

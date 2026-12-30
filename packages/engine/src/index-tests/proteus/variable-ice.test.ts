@@ -2217,6 +2217,37 @@ describe("Proteus PRO006 Simple Corp ICE Resolver", () => {
     expect(hashState(replay.state)).toBe(hashState(state));
   });
 
+  it("quotes Coyote from usable run funds and respects a binding spending limit", () => {
+    const { state, iceId } = startEncounterAndRezIce(
+      proteusSimpleCorpIceGame("proteus-coyote-run-funds"),
+      COYOTE,
+    );
+    state.runner.credits = 0;
+    state.run!.badPublicityCredits = 2;
+    const passed = apply(state, "runner", (a) => a.type === "continue_run");
+    const limited = structuredClone(passed);
+    limited.run!.runCreditSpendCap = {
+      sourceCardInstanceId: iceId,
+      sourceDefinitionId: COYOTE,
+      announcedSpendCap: 1,
+      spentDuringRun: 0,
+    };
+    limited.runner.credits = 2;
+    expect(
+      getLegalActions(limited, "runner").map((a) => a.payload?.decision),
+    ).toEqual(["continue"]);
+    const paid = apply(passed, "runner", (a) => a.payload?.decision === "pay");
+    expect(paid.run?.futureEncounterIceStrengthBonus).toBe(0);
+    expect(paid.run?.badPublicityCredits).toBe(0);
+    expect(paid.runner.credits).toBe(0);
+    const replay = replayEvents(
+      state,
+      paid.eventLog.slice(state.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(paid));
+  });
+
   it("PRO010 lets Runner pay while passing Coyote to cancel future ICE strength", () => {
     const setup = startEncounterAndRezIce(
       proteusSimpleCorpIceGame("proteus-pro010-coyote-cancel"),

@@ -34,6 +34,7 @@ export const corpStrategicRoles = {
   "corp.ambush_and_bluff": "ambush",
   "corp.hand_and_agenda_management": "hand",
   "corp.complete_turn": "completion",
+  "corp.maestro_action": "action",
 } as const;
 export type Frozen<T> = T extends object
   ? { readonly [K in keyof T]: Frozen<T[K]> }
@@ -580,6 +581,19 @@ export function describeStrategyLine(
       provider,
       site: kind,
       investment: order?.kind ?? a.type,
+      // The board model does not value losing a previously installed asset.
+      // Keep that loss explicit rather than rewarding a free overwrite.
+      ...(a.payload?.rootReplacement === "asset_to_asset"
+        ? { replacesAsset: true as const }
+        : {}),
+      ...(provider === "action" &&
+      (a.type === "advance_card" ||
+        (a.type === "install_card" &&
+          s.input.playerView.own.gripOrHq.some(
+            (c) => c.instanceId === a.source && c.type === "agenda",
+          )))
+        ? { requiresProjectQuote: true as const }
+        : {}),
       installation,
       ...(activation ? { rootActivation: activation } : {}),
       immediate: {

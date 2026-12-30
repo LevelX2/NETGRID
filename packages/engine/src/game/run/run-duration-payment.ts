@@ -1,3 +1,4 @@
+import { runnerInstalledCardIds } from "../../mechanics/runner-installed-cards";
 import { totalPublicRunnerIcebreakerCounters } from "../../ability-engine/public-runner-icebreaker-counters";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
@@ -1071,14 +1072,6 @@ function remainingReplacementLongtailKindForCard(
 ) {
   return cardImplementationForDefinitionId(definitionFor(state, cardId).id)
     ?.remainingReplacementLongtail?.kind;
-}
-
-function runnerInstalledCardIds(state: GameState): CardInstanceId[] {
-  return [
-    ...state.runner.rig.programs,
-    ...state.runner.rig.hardware,
-    ...state.runner.rig.resources,
-  ];
 }
 
 function spendRunnerPoolCredits(state: GameState, amount: number): void {

@@ -492,29 +492,6 @@ export function publicContextForAction(
       legalAction.payload?.corpActionDebtTotalAfter;
     context.corpClicksAfter = legalAction.payload?.corpClicksAfter;
   }
-  if (typeof legalAction.payload?.scoredAgendaFreeRezFreeRez === "boolean")
-    context.scoredAgendaFreeRezFreeRez =
-      legalAction.payload.scoredAgendaFreeRezFreeRez;
-  if (typeof legalAction.payload?.scoredAgendaFreeRezChoiceOpened === "boolean")
-    context.scoredAgendaFreeRezChoiceOpened =
-      legalAction.payload.scoredAgendaFreeRezChoiceOpened;
-  if (
-    typeof legalAction.payload?.scoredAgendaFreeRezCandidateCount === "number"
-  )
-    context.scoredAgendaFreeRezCandidateCount =
-      legalAction.payload.scoredAgendaFreeRezCandidateCount;
-  if (typeof legalAction.payload?.scoredAgendaFreeRezDeclined === "boolean")
-    context.scoredAgendaFreeRezDeclined =
-      legalAction.payload.scoredAgendaFreeRezDeclined;
-  if (typeof legalAction.payload?.scoredAgendaFreeRezTarget === "string")
-    context.scoredAgendaFreeRezTarget =
-      legalAction.payload.scoredAgendaFreeRezTarget;
-  if (
-    typeof legalAction.payload?.scoredAgendaFreeRezTargetDefinitionId ===
-    "number"
-  )
-    context.scoredAgendaFreeRezTargetDefinitionId =
-      legalAction.payload.scoredAgendaFreeRezTargetDefinitionId;
   applyPublicHiddenZoneContext(legalAction, context, state);
   if (typeof legalAction.payload?.archivesAutoAccessedCount === "number")
     context.archivesAutoAccessedCount =

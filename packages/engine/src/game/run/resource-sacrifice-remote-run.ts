@@ -233,6 +233,7 @@ function payResource(state: GameState, action: LegalAction) {
     sourceCardId: source.id,
     sourceDefinitionId: source.card.definitionId,
     paidResourceDefinitionId: definition.id,
+    paidResourceId: targetId as CardInstanceId,
   };
 }
 
@@ -294,6 +295,23 @@ export function payResourceSacrificeRemoteRun(
   }
   const receipt = payResource(state, action);
   recordRunnerActionCapacityConsumed(state, 1);
+  if (
+    state.pendingRunnerOwnDepartureDamage ||
+    state.pendingRunnerDeparturePayments
+  ) {
+    if (state.turnSerial === undefined || state.pendingResourceSacrificeRun)
+      throw Error("resource_sacrifice_run_payment_unbound");
+    state.pendingResourceSacrificeRun = {
+      ...receipt,
+      serverId,
+      turnSerial: state.turnSerial,
+    };
+    action.payload = {
+      ...action.payload,
+      resourceSacrificeRemoteRunStage: "paid",
+    };
+    return receipt.sourceDefinitionId;
+  }
   action.payload = {
     ...action.payload,
     resourceSacrificeRemoteRunStage: "direct",
@@ -301,13 +319,59 @@ export function payResourceSacrificeRemoteRun(
   return receipt.sourceDefinitionId;
 }
 
+export function paidResourceRunBindingError(
+  state: GameState,
+): string | undefined {
+  const pending = state.pendingResourceSacrificeRun;
+  if (!pending) return;
+  const {
+    sourceCardId,
+    sourceDefinitionId,
+    paidResourceId,
+    paidResourceDefinitionId,
+    serverId,
+  } = pending;
+  if (
+    state.run ||
+    state.winner ||
+    state.turnSerial !== pending.turnSerial ||
+    !isRemoteServerId(serverId) ||
+    !state.corp.servers.some((s) => s.id === serverId) ||
+    state.cardInstances[sourceCardId]?.definitionId !== sourceDefinitionId ||
+    state.cardInstances[paidResourceId]?.definitionId !==
+      paidResourceDefinitionId ||
+    !state.runnerTurnFlags?.resourceSacrificeRemoteRunUsedSourceIds?.includes(
+      sourceCardId,
+    ) ||
+    !state.runner.heap.includes(paidResourceId) ||
+    cardImplementationForDefinitionId(sourceDefinitionId)?.runnerUtilityLongtail
+      ?.kind !== "resource_sacrifice_remote_run_no_access_trash"
+  )
+    return "paid_resource_run_binding_invalid";
+}
+
 export function publicResourceSacrificeRemoteRunResult(
   action: RunPaymentAction,
 ): Pick<PublicEventPayload, "resourceSacrificeRemoteRun"> {
+  if (action.resumedResourceRun) {
+    const serverId = action.cardRunStart?.declaredServerId;
+    if (!serverId || !isRemoteServerId(serverId))
+      throw Error("resource_sacrifice_resumed_run_missing");
+    return {
+      resourceSacrificeRemoteRun: {
+        ...action.resumedResourceRun,
+        stage: "spent",
+        serverId,
+      },
+    };
+  }
   const p = action.payload;
   const stage = p?.resourceSacrificeRemoteRunStage;
   if (
-    (stage !== "banked" && stage !== "spent" && stage !== "direct") ||
+    (stage !== "banked" &&
+      stage !== "spent" &&
+      stage !== "direct" &&
+      stage !== "paid") ||
     typeof p?.sourceDefinitionId !== "number" ||
     typeof p.targetDefinitionId !== "number"
   )

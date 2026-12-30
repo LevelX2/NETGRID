@@ -176,6 +176,7 @@ export function positionContinuation(o: Frozen<CorpPositionOutlook>) {
   return path;
 }
 type Node = {
+  finishesDefense?: true;
   installReview?: InstallReview;
   remoteUsed: number;
   path: VerifiedNext[];
@@ -190,7 +191,11 @@ function followUps(n: Node, extra?: CorpTurnOption) {
   return targets;
 }
 export const corpPositionSearchLimit = 24;
-const limit = corpPositionSearchLimit;
+// Give each current command room for one path to depth four. The normal
+// budget covers smaller sets and remains shared across their continuations.
+export function independentSearchLimit(size: number) {
+  return Math.max(corpPositionSearchLimit, size * 4);
+}
 // Offline experiment only. Visit order never changes offer indexes or ranking.
 type SearchExperiment = Readonly<{
   mode: "breadth_first" | "first_end" | "agenda_first_end";
@@ -230,6 +235,9 @@ export function positionOutlooks(
     throw Error("corp_position:stale");
   if (experiment?.mode === "agenda_first_end" && (!reviewProject || !planCheck))
     throw Error("corp_position:missing_experiment_review");
+  const limit = fairComparison
+    ? independentSearchLimit(entries.length)
+    : corpPositionSearchLimit;
   const firstEnd =
     fairComparison || (experiment && experiment.mode !== "breadth_first");
   const agendaFirst = experiment?.mode === "agenda_first_end";
@@ -538,7 +546,10 @@ export function positionOutlooks(
       head.payload?.serverId === "rd" &&
       head.payload.placement === "ice" &&
       singleAgendaOpening(input);
-    const options = q.continuations
+    const rootOffer = offers[n.root]!;
+    const noContinuationValue =
+      rootOffer.replacesAsset || rootOffer.requiresProjectQuote;
+    const options = (noContinuationValue ? [] : q.continuations)
       .flatMap((move) => {
         const { source, type, server } = move;
         // A second new_remote opens another fort. The original owner
@@ -562,8 +573,11 @@ export function positionOutlooks(
             (a) => a.instanceId === source && a.type === "agenda",
           ),
         );
+        // A direct command is bound only at the current decision. A
+        // projected follow-up needs a new, independently justified route.
         const offered = heads.findIndex(
-          (h) =>
+          (h, i) =>
+            offers[i]!.provider !== "action" &&
             h.type === type &&
             h.source === source &&
             (h.payload?.serverId ?? null) === server,
@@ -866,12 +880,22 @@ export function positionOutlooks(
           skipped(move, "no_continuation_rank");
           return [];
         }
-        const exposed =
-          centralRisk !== null &&
+        // Re-evaluate the exact ICE and site that the funding order
+        // was meant to enable, before merging equal-rank continuations.
+        const fundedCentral =
+          fairComparison &&
           (server === "hq" || server === "rd") &&
-          centralRisk[server] > 0 &&
-          offered >= 0 &&
-          isMaterialCentralInstall(offers[offered]!) === true;
+          !!fundedTarget &&
+          fundedTarget.kind === "defense" &&
+          input.playerView.own.credits < fundedTarget.target &&
+          after.cash >= fundedTarget.target;
+        const exposed =
+          fundedCentral ||
+          (centralRisk !== null &&
+            (server === "hq" || server === "rd") &&
+            centralRisk[server] > 0 &&
+            offered >= 0 &&
+            isMaterialCentralInstall(offers[offered]!) === true);
         // One sibling per rank fits the shared budget. Order ordinary
         // payouts by their certified net receipt before pruning siblings.
         // The projected owner and the real step still have to approve it.
@@ -887,6 +911,7 @@ export function positionOutlooks(
             place: directFort,
             offeredAgenda,
             exposed,
+            fundedCentral,
             income,
           },
         ];
@@ -1012,7 +1037,7 @@ export function positionOutlooks(
       }
     }
     // Reserve room for the no-sale line, then a second protected target
-    // when it fits. The entire comparison still shares 24 transitions.
+    // when it fits. Both share the same search budget.
     if (branches.some((x) => x.move.activation === "ice_sale")) {
       const keep = options.find((x) => x.move.type === "gain_credit");
       if (keep && !branches.includes(keep) && branches.at(-1)!.rank > 2.5)
@@ -1188,6 +1213,9 @@ export function positionOutlooks(
       for (const branch of children) {
         const { move, financed, provider, slots } = branch;
         const child: Node = {
+          ...(branch.fundedCentral && view.own.clicks === move.clicks
+            ? { finishesDefense: true as const }
+            : {}),
           root: n.root,
           remoteUsed: n.remoteUsed + Number(slots !== undefined),
           steps,
@@ -1227,10 +1255,13 @@ export function positionOutlooks(
       }
     }
   }
-  function drain(firstPass = false) {
+  function drain(firstPass = false, recommendedOnly = false) {
     while (budget > 0) {
       const active = visitOrder.filter(
-        (q) => q.length && (!firstPass || !measurableEnd!.has(q[0]!.root)),
+        (q) =>
+          q.length &&
+          (!firstPass || !measurableEnd!.has(q[0]!.root)) &&
+          (!recommendedOnly || offers[q[0]!.root]!.provider !== "action"),
       );
       if (!active.length) break;
       // Do not let an incomplete last round give a different root an extra
@@ -1247,8 +1278,22 @@ export function positionOutlooks(
   if (
     !fairComparison ||
     !queues.some((q) => q.length && !measurableEnd!.has(q[0]!.root))
-  )
+  ) {
+    if (fairComparison) {
+      // After one path per start, finish the funded defensive alternative
+      // before deepening a different prefix. A repeatable payout can spend
+      // the same last click. Both compete on their measured turn ends.
+      const ready = visitOrder.filter((q) => q.some((n) => n.finishesDefense));
+      if (ready.length <= budget) {
+        for (const q of ready) {
+          const index = q.findIndex((n) => n.finishesDefense);
+          visit(q.splice(index, 1)[0]!);
+        }
+      }
+      drain(false, true);
+    }
     drain();
+  }
   if (pendingProjects?.size) {
     for (const [option, node] of pendingProjects) queues[option]!.push(node);
     drain();

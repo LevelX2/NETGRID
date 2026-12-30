@@ -116,6 +116,7 @@ export type CorpAmbushSignal = {
 };
 
 export type CorpTacticalPlanDomain = {
+  maestroActionIds?: ReadonlySet<string>;
   strategicDefenseId?: string;
   virusPressure: CorpVirusPressureSignal[];
   punishCampaigns: CorpPunishCampaignSignal[];

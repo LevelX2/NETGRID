@@ -1,4 +1,7 @@
-import { payResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
+import {
+  paidResourceRunBindingError,
+  payResourceSacrificeRemoteRun,
+} from "./resource-sacrifice-remote-run";
 import { spendStoredAccessTrashRunAction } from "./stored-access-trash-run";
 import { unusedMandatoryRunnerRunSources } from "../../ability-engine/runner-mandatory-run-action";
 import {
@@ -27,7 +30,11 @@ import {
 } from "./required-install-run";
 import { assertRunStartEligible } from "./run-start-eligibility";
 import { scoredRunStartTagTollTotal } from "./scored-run-start-tag-toll";
-import { applyRunStartCreditLoss } from "./run-start-cost-facts";
+import {
+  applyRunStartCreditLoss,
+  runStartCreditLossForServer,
+} from "./run-start-cost-facts";
+import type { RunPaymentAction } from "../payment/run-credit-receipt";
 
 export type StartRunActionExecutionHost = {
   state: GameState;
@@ -178,6 +185,7 @@ export function executeStartRunAction(
     legalAction,
     serverId,
   );
+  if (host.state.pendingResourceSacrificeRun) return;
   const storedAccessTrashRunGrant = spendStoredAccessTrashRunAction(
     host.state,
     legalAction,
@@ -222,26 +230,16 @@ export function executeStartRunAction(
             : nontraceDamageBreakRestriction
               ? { nontraceDamageBreakRestriction }
               : undefined;
-  const payScoredToll = scoredRunStartTagTollTotal(host.state) > 0;
-  const runStartLossCredits = Math.max(
-    0,
-    Math.floor(Number(legalAction.payload?.runStartLossCredits ?? 0)),
+  startPaidRun(
+    host,
+    legalAction,
+    serverId,
+    startRunOptions,
+    Math.max(
+      0,
+      Math.floor(Number(legalAction.payload?.runStartLossCredits ?? 0)),
+    ),
   );
-  if (runStartLossCredits > 0 && payScoredToll)
-    applyRunStartCreditLoss(
-      host.state,
-      legalAction,
-      serverId,
-      runStartLossCredits,
-    );
-  host.run.startRun(serverId, legalAction, startRunOptions);
-  if (runStartLossCredits > 0 && !payScoredToll)
-    applyRunStartCreditLoss(
-      host.state,
-      legalAction,
-      serverId,
-      runStartLossCredits,
-    );
   if (
     legalAction.payload?.runOnlyAction === true &&
     !mandatory &&
@@ -263,6 +261,62 @@ export function executeStartRunAction(
       runActionSpendingCapActive: true,
     };
   }
+}
+
+/** Finish only the paid suffix. Never re-enter tax, click or sacrifice payment. */
+export function resumeResourceSacrificeRun(
+  host: StartRunActionExecutionHost,
+  action: RunPaymentAction,
+): void {
+  const { state } = host;
+  const pending = state.pendingResourceSacrificeRun;
+  if (!pending) return;
+  if (state.winner) {
+    delete state.pendingResourceSacrificeRun;
+    return;
+  }
+  if (
+    state.pendingRunnerOwnDepartureDamage || state.pendingRunnerDeparturePayments ||
+    state.pendingRunnerDepartureReactions || state.pendingChoice ||
+    state.eventModificationWindow || state.replacementWindow || state.imminentEvent || state.pendingFirstDamageRewards
+  ) return;
+  const error = paidResourceRunBindingError(state);
+  if (error) throw Error(error);
+  const { sourceDefinitionId, paidResourceDefinitionId, serverId } = pending;
+  // The shared run core revalidates the current fort and all start locks.
+  delete state.pendingResourceSacrificeRun;
+  if (action.payload?.resourceSacrificeRemoteRunStage === "paid")
+    action.payload.resourceSacrificeRemoteRunStage = "direct";
+  else
+    action.resumedResourceRun = { sourceDefinitionId, paidResourceDefinitionId };
+  startPaidRun(host, action, serverId, { accessedCardTrashProhibitedBy: sourceDefinitionId },
+    runStartCreditLossForServer(state, serverId).amount,
+  );
+}
+
+function startPaidRun(
+  host: StartRunActionExecutionHost,
+  legalAction: LegalAction,
+  serverId: Exclude<ServerId, "new_remote">,
+  startRunOptions: StartRunOptions | undefined,
+  runStartLossCredits: number,
+): void {
+  const payScoredToll = scoredRunStartTagTollTotal(host.state) > 0;
+  if (runStartLossCredits > 0 && payScoredToll)
+    applyRunStartCreditLoss(
+      host.state,
+      legalAction,
+      serverId,
+      runStartLossCredits,
+    );
+  host.run.startRun(serverId, legalAction, startRunOptions);
+  if (runStartLossCredits > 0 && !payScoredToll)
+    applyRunStartCreditLoss(
+      host.state,
+      legalAction,
+      serverId,
+      runStartLossCredits,
+    );
 }
 
 function nextMultiServerSuccessSequence(

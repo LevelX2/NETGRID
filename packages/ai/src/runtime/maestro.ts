@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "./action-cost";
 import type { CorpStrategyProbe } from "../plans/corp-strategy-probe";
 import type {
   CorpTurnForecast,
@@ -121,6 +122,22 @@ export function maestroDecisionOptions(
         actionId: action.actionId,
         type: action.type,
         source: action.source,
+        cost: {
+          clicks: actionClickCost(action),
+          credits: actionCreditCost(action),
+        },
+        ...(action.type === "end_turn"
+          ? {
+              completion: {
+                unusedClicks: input.playerView.own.clicks,
+                excessCards: Math.max(
+                  0,
+                  input.playerView.own.gripOrHq.length -
+                    input.playerView.own.maxHandSize,
+                ),
+              },
+            }
+          : {}),
         ...(typeof action.payload?.serverId === "string"
           ? { target: action.payload.serverId }
           : {}),
@@ -132,16 +149,13 @@ export function maestroDecisionOptions(
     },
   };
   const corpAgendaProbe = { strategy };
-  if (input.playerView.own.clicks === 2) {
-    const corpProtectionOrder = prepareIceDestinationTrial(
-      input,
-      forecast,
-      preview,
-    );
-    if (corpProtectionOrder) return { corpAgendaProbe, corpProtectionOrder };
-  }
+  const corpProtectionOrder =
+    input.playerView.own.clicks === 2
+      ? prepareIceDestinationTrial(input, forecast, preview)
+      : undefined;
   return {
     corpAgendaProbe,
+    ...(corpProtectionOrder ? { corpProtectionOrder } : {}),
     corpStrategyRequest: {
       ...context.value,
       independentActions: true,

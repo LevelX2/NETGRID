@@ -50,6 +50,15 @@ Verträge direkt.
 - `openDamageResolutionWindow` prüft vollständige Replacements vor
   Event-Modification/Prevention und PDCA zuletzt. Die Reihenfolge darf nicht
   beiläufig umgestellt werden.
+- Eine gewertete Agenda bindet ihren Schaden an Karteninstanz und
+  Definition des drohenden Ereignisses. Für
+  `tagged_runner_meat_damage_reduce_hand_size_on_success` wertet
+  `resolveDamageImminentEvent` das endgültige Paket aus. Ein oder mehrere
+  tatsächliche Abwürfe ohne Flatline senken das Handlimit genau einmal.
+  Bei vollständigem Ersatz oder vollständiger Prävention entfällt die
+  Senkung. Eine offene Reaktion verbraucht keinen weiteren Klick und
+  veröffentlicht noch kein `damageResolved`. Der endgültige Beleg nennt
+  die Agenda, die tatsächliche Senkung und das wirksame Handlimit.
 - `doDamage` ist ein Finalresolver. Sein erster Zufallszug darf erst nach allen
   Fenstern stattfinden; dadurch bleiben Seed, `RandomCounter`,
   `RandomDrawRecords`, Replay und StateHash deterministisch.
@@ -399,6 +408,12 @@ beide Arten von Folgen anstehen, fragt die Engine erneut. Die
 [Chiba-Regel](../../source/Netrunner%20Errata%201.70.md#L2058-L2060)
 sperrt den Verkaufserlös für die Rückzahlung. Einen Gewinn aus einer
 bereits abgeschlossenen Ersatzwahl darf der Runner dagegen einsetzen.
+
+Wenn Jayne Mateo für einen direkten Run ablegt, löst die Engine zuerst
+beide Schadenspakete einschließlich Verhinderung auf. Die Zahlung hält
+das Ziel fest. Der [Runbeginn](run-runtime-architecture.md#bezahlte-runs-und-folgen-eines-ressourcenabgangs)
+wartet auf das Ende der Pflichtfolgen. Ein Flatline beendet die Partie
+ohne Run.
 
 Nur ausdrücklich gleichwertige Mateo-Kopien (`simultaneousResolution`)
 laufen ohne weitere Wahl. Ihre Reihenfolge im Rig vor dem Abgang bestimmt
