@@ -16,12 +16,12 @@ export const cardSpec = {
       fr: {
         title: "Pavit Bharat",
         rulesText:
-          "N’installez Pavit Bharat que dans un fort de données secondaire.\n\nLorsque vous rezzez Pavit Bharat, désinstallez toutes les cartes installées dans ce fort et placez-les dans le HQ. Installez dans ce fort un nombre égal de cartes du HQ.\n\nNe rezzez Pavit Bharat que lorsque le Runner a passé la dernière glace de ce fort ou déclaré un piratage sur ce fort alors qu’il n’avait aucune glace.",
+          "Installez Pavit Bharat uniquement dans un fort secondaire. Ne le rezzez que si le Runner vient de passer la dernière glace du fort ou de déclarer un piratage sur ce fort sans glace.\n\nAu rez, renvoyez au QG toutes les cartes installées dans ce fort. Installez-y autant de cartes du QG.",
       },
       de: {
         title: "Pavit Bharat",
         rulesText:
-          "Installiere Pavit Bharat nur in einem Neben-Datenfort. Rezze ihn nur, wenn der Runner das letzte ICE an diesem Datenfort passiert oder einen Run auf dieses Datenfort erklärt, während dort kein ICE installiert ist.\n\nWenn du Pavit Bharat rezzst, nimm alle in diesem Datenfort installierten Karten ins HQ. Installiere gleich viele Karten aus dem HQ in diesem Datenfort.",
+          "Nur in einem Neben-Datenfort installieren. Rezze Pavit Bharat nur, wenn der Runner das letzte ICE dieses Forts passiert oder einen Run darauf erklärt, während dort kein ICE liegt.\n\nBeim Rezzen nimm alle in diesem Fort installierten Karten ins HQ. Installiere dort gleich viele Karten aus dem HQ.",
       },
     },
   },
