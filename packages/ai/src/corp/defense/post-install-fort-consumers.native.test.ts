@@ -172,7 +172,9 @@ describe("Defense consumes fresh complete install-fort projections", () => {
     const funded = projectCorpFundedIceInstallRoute(setup.fundedInput);
     expect(funded).toMatchObject({
       knowledge: "known",
-      effect: "progress",
+      effect: "no_progress",
+      before: { protection: { protectsScore: true } },
+      after: { protection: { protectsScore: false, runnerCreditsRemainingOnBestAccessPath: 0 } },
       funded: false,
     });
     if (funded.knowledge !== "known") throw new Error(JSON.stringify(funded));
