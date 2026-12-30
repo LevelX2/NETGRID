@@ -10,6 +10,7 @@ import {
 } from "./account-password";
 import { InMemoryAccountStorage } from "./account-session";
 import { AccountMatchStatisticsService } from "./account-statistics";
+import { SERVER_BUILD_INFO } from "./server-build-info";
 import { createNetgridHttpServer } from "./http-server";
 import { StorageError } from "./storage-sqlite";
 import { BetaAdministrationStore } from "./beta-administration";
@@ -938,9 +939,13 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
   it("publishes a manual release channel only on an administrator's request", async () => {
     const f = await fixture();
     try {
-      const shown = async () =>
-        (await (await fetch(f.base + "/api/account/access-policy")).json())
-          .releaseChannel;
+      const policy = async () =>
+        (await fetch(f.base + "/api/account/access-policy")).json();
+      const shown = async () => (await policy()).releaseChannel;
+      expect((await policy()).serverVersion).toEqual({
+        productVersion: SERVER_BUILD_INFO.productVersion,
+        buildNumber: SERVER_BUILD_INFO.buildNumber,
+      });
       const choose = async (channel: unknown, actor = f.admin) =>
         (
           await f.call("/api/account/beta/admin", actor, {

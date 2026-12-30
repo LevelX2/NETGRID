@@ -1247,11 +1247,27 @@ Spielfeld. Bei ausgeschaltetem Cyberspace-Hintergrund entfällt der
 Spielfeldabruf. Das Replay lädt nur das eingestellte Spielfeld. Erst nach
 erfolgreichem `decode()` erhält die passende CSS-Variable die Bildadresse.
 Eine verspätete Antwort für ein abgewähltes Thema darf das aktuelle Bild
-nicht ersetzen. Anmeldung und Startseite teilen sich Motiv und Schriftzug.
+nicht ersetzen. Anmeldung und Startseite teilen sich den Schriftzug.
 
-Die [Bildadressen](../../../apps/web/lib/shell-images.json) verweisen auf
+Die [Anmeldeseite](../../../scripts/linux/private-access/_netgrid_login.html)
+führt drei eigene Motive als `netgrid-login-image`. Beim Öffnen wählt
+[access.js](../../../scripts/linux/private-access/access.js) eines zufällig
+aus und lädt nur dieses Bild. Es bleibt beim Sprachwechsel, beim Einlösen
+einer Einladung und beim Drehen des Geräts erhalten. Im Querformat
+rahmen die Motive das Formular ein. Auf schmalen und hohen Bildschirmen
+stehen Schriftzug und Versionsangabe zwischen den beiden Bildhälften
+über dem Formular.
+
+Die Internet-Anmeldung erhält vom laufenden Server über
+`GET /api/account/access-policy` in `serverVersion` ausschließlich
+`productVersion` und `buildNumber`. Ist die Buildnummer unbekannt,
+steht dort nur die Produktversion. Die Kennzeichnung für `releaseChannel`
+folgt in der gewählten Sprache, sobald der Kanal beim Abruf feststeht.
+Für die Herkunft gilt dieselbe Regel wie in der Kopfzeile nach der Anmeldung.
+
+Die Anmeldemotive und die [Bildadressen der App](../../../apps/web/lib/shell-images.json) verweisen auf
 WebP-Dateien mit den ersten zwölf Hexstellen des SHA-256 der ausgelieferten
-Bytes im Namen. PNG-Quellen und Auflösung bleiben erhalten. Für die drei
+Bytes im Namen. PNG-Quellen und Auflösung bleiben erhalten. Für die
 Hintergründe verwendet Sharp `webp({ quality: 95, smartSubsample: true, effort: 6 })`,
 für den Schriftzug `webp({ lossless: true, effort: 6 })`. Bei einem Bildwechsel
 auch die [Zugangsschicht](../../runbooks/linux-release-output.md#dauerbetrieb-auf-dem-ubuntu-vps)
