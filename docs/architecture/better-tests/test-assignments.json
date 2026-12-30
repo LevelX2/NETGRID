@@ -4837,7 +4837,13 @@
           "reason": "Vorhandener offener TQ-Schreibbereich; kein neuer Auftrag."
         }
       ],
-      "orders": []
+      "orders": [],
+      "currentStatus": "abgenommen",
+      "currentTQAcceptance": {
+        "date": "2026-12-30",
+        "orders": ["TQ-30-F12"],
+        "commit": "994a13acb32fb17b4623b4d56e229c267d36dfbf"
+      }
     },
     {
       "path": "tests/e2e/maintenance-status-layout.spec.ts",
@@ -13663,7 +13669,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "707528d693df7bd0883ae58b95e66ee339ab68cb",
+    "observedMain": "994a13acb32fb17b4623b4d56e229c267d36dfbf",
     "activeNewPackets": 13,
     "ready": 10,
     "blocked": 2,
@@ -13673,8 +13679,8 @@
     "protectedMeisterDPackets": 0,
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
-    "originalOpenTQPackets": 14,
-    "activeTestQualityPackets": 27,
+    "originalOpenTQPackets": 13,
+    "activeTestQualityPackets": 26,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13692,8 +13698,8 @@
     "remainingFilesWithUnacceptedScope": 4,
     "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
     "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
-    "acceptedOriginalTQPackets": 317,
-    "acceptedTestQualityPackets": 473,
+    "acceptedOriginalTQPackets": 318,
+    "acceptedTestQualityPackets": 474,
     "partialReturns": 1
   },
   "meisterDRelease": {
@@ -14008,8 +14014,8 @@
   ],
   "oldTQReview": {
     "date": "2026-12-30",
-    "acceptedPackets": 317,
-    "remainingPackets": 14,
+    "acceptedPackets": 318,
+    "remainingPackets": 13,
     "acceptedInThisReconciliation": [
       {
         "code": "TQ-27-F34",
@@ -14043,12 +14049,6 @@
       }
     ],
     "remaining": [
-      {
-        "code": "TQ-30-F12",
-        "url": "https://chatgpt.com/space/page_f79598dc46a8819193444217589c1a7d",
-        "title": "TQ-30-F12 · Browser · Verwaltung von Spielenden und Einladungen",
-        "category": "browser_bearbeitung_offen"
-      },
       {
         "code": "TQ-30-F13",
         "url": "https://chatgpt.com/space/page_f779d8b669d0819186d59c861ba81d74",
@@ -14151,9 +14151,10 @@
         "TQ-30-F09",
         "TQ-30-F11",
         "TQ-30-F06",
-        "TQ-30-F14"
+        "TQ-30-F14",
+        "TQ-30-F12"
       ],
-      "remainingPackets": 10,
+      "remainingPackets": 9,
       "rounds": [
         "W1",
         "W2",
@@ -14166,7 +14167,8 @@
         "B5",
         "B6",
         "B7",
-        "B10"
+        "B10",
+        "B8"
       ],
       "evidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-29/Abnahmen.json"
     },
@@ -14875,6 +14877,41 @@
         "command": "corepack pnpm exec playwright test tests/e2e/maintenance-announcement-layout.spec.ts tests/e2e/maintenance-server-views.spec.ts --project=firefox --workers=1 --grep-invert \"legal texts have their own page\"",
         "commit": "19dd9c9661f85c1682ecc4fe1d2315cf8b64477a",
         "round": "B10",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F12",
+        "url": "https://chatgpt.com/space/page_f79598dc46a8819193444217589c1a7d",
+        "title": "Browser · Verwaltung von Spielenden und Einladungen",
+        "passed": 12,
+        "unit": "Firefox-Varianten",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/e2e/maintenance-accounts.spec.ts",
+            "finalSha256": "00b4d3a917b501a4506dabaaff0390326c61ee64a619589e29ca910ef30e1543",
+            "gitBlob": "8e71c94822bb245d79a91777e912b9a035aa89e4"
+          },
+          {
+            "path": "tests/e2e/maintenance-invitations-layout.spec.ts",
+            "finalSha256": "2230e6751360ef791f30bc5d58a68d295c5a6288a95000d95c5f934827d39a2a",
+            "gitBlob": "63c229fb715f804d87fe61e500fbb3715c25bc9f"
+          },
+          {
+            "path": "tests/e2e/maintenance-player-tabs.spec.ts",
+            "finalSha256": "68620859becac957f7bc9f3321e7773f80e3dfe7070e75c8040a77f31e3e6005",
+            "gitBlob": "7d67c30430a5a500b005c4eab78fd77351b0c4fb"
+          }
+        ],
+        "summary": "Zehn eigenständige Komponentenvarianten und beide realen Kontorouten grün. Benannte Identitäten, deduplizierte Konten, Reauthentifizierung, tatsächliche Requests, abgelehnte Änderungen, Entwurfserhalt und schmale Tabellen werden bereits fachlich geprüft. Eine fälschlich erfolgreiche Bestätigung des abgelehnten Kontoschreibens wird rot erkannt; Gegenprobe bytegleich zurückgenommen. Kein Testpatch erforderlich.",
+        "evidence": [
+          "B8-component-basis.json",
+          "B8-B9-B11-native-basis.json",
+          "B8-abgelehnte-Aenderung-als-Erfolg.json"
+        ],
+        "command": "corepack pnpm exec playwright test tests/e2e/maintenance-invitations-layout.spec.ts tests/e2e/maintenance-player-tabs.spec.ts --project=firefox --workers=1; Kontorouten mit corepack pnpm test:e2e tests/e2e/maintenance-accounts.spec.ts --project=firefox --workers=1",
+        "commit": "994a13acb32fb17b4623b4d56e229c267d36dfbf",
+        "round": "B8",
         "date": "2026-12-30"
       }
     ]

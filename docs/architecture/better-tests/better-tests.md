@@ -117,11 +117,11 @@ belegen für sich keine Zeitersparnis.
 Die Bestandsaufnahme vom 30.12.2026 trennt Aufträge, Dateien und ausgeführte
 Varianten. Diese Einheiten sind nicht gegeneinander austauschbar.
 
-Die bisherige Dot-Liste enthält **14 offene TQ-Fachpakete**. Die verbliebenen Dateien
+Die bisherige Dot-Liste enthält **13 offene TQ-Fachpakete**. Die verbliebenen Dateien
 des Vergleichs bleiben dort zugeordnet. Hinzu kommen **13 offene BT-Pakete**.
-Damit sind **27 Testqualitätspakete offen**. Von den 170 BT-Paketen sind
-156 lokal abgenommen und in `main` integriert. Zusammen mit 317 abgenommenen
-TQ-Aufträgen sind **473 Aufträge abgenommen**. BT-141 entfällt nach der Entfernung seiner beiden
+Damit sind **26 Testqualitätspakete offen**. Von den 170 BT-Paketen sind
+156 lokal abgenommen und in `main` integriert. Zusammen mit 318 abgenommenen
+TQ-Aufträgen sind **474 Aufträge abgenommen**. BT-141 entfällt nach der Entfernung seiner beiden
 Testdateien. Er zählt weder als Abnahme noch als ausführbarer Auftrag.
 
 ### Lokale Prüfung der 122 blockierten BT-Pakete
@@ -271,7 +271,7 @@ Die bestehenden TQ-Pakete verteilen sich wie folgt:
 
 | Gruppe                                                                                               | Stand und erforderlicher nächster Schritt                                                                                                                                       |
 | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 10 Browserpakete TQ-30 | Lokale Testqualitätsbearbeitung ausstehend; eigener isolierter Browserprüfweg verfügbar. |
+| 9 Browserpakete TQ-30 | Lokale Testqualitätsbearbeitung ausstehend; eigener isolierter Browserprüfweg verfügbar. |
 | 0 Windows-/Werkzeugpakete TQ-27 | Noch offene lokale Testqualitätsprüfungen; den aktuellen Auftrag führt das Register. |
 | F44/F45 · Windows-Artefaktprüfungen | BLOCKIERT/P3. Zusammengehörige versions- und hashgebundene Release-, FirstRun-, Launcher- und Updater-Artefakte fehlen weiterhin. |
 | [F34 · Linux-Pakete](https://chatgpt.com/space/page_3e9c3613a11081919cf7ccd70919f8e3)                 | Abgenommen und archiviert: neun Etappen; bestehende DEB-/nginx- und Linux-Release-Nachweise plus lokale Browser-/Setup-Prüfungen gebunden. Historische Linux-Artefakte sind keine neue aktuelle Releaseabnahme. |
@@ -348,7 +348,7 @@ die zufällige Auswahl aus einem langen Simulationsverlauf. Die harmlose
 Umordnung besteht; eine fehlende Installationsoption scheitert. Zwei gezielte
 aktuelle Tests bestehen, die geänderte Datei samt Imports ist strikt typgeprüft.
 
-Offen bleiben 14 TQ-Pakete: 10 noch zu bearbeitende Browser-/Windowspakete,
+Offen bleiben 13 TQ-Pakete: 9 noch zu bearbeitende Browser-/Windowspakete,
 F44/F45 mit fehlenden Artefaktbindungen sowie F42 und TQ-24-F07 mit offenen
 Restnachweisen. Ein grüner Funktionslauf oder eine Teilübernahme ersetzt keine
 Testqualitätsabnahme. Die 13 offenen BT-Pakete bestehen aus zehn bereiten
@@ -385,7 +385,7 @@ wird nicht archiviert; ein vollständig grüner F42-Stand wird nicht behauptet.
 ### Lokale Bearbeitung der 29 ausführbaren Altaufträge
 
 Der lokale Auftrag umfasst 19 Browser- und zehn Windows-Pakete. Bisher sind
-19 Pakete fachlich geprüft und übernommen; 10 sind noch zu bearbeiten.
+20 Pakete fachlich geprüft und übernommen; 9 sind noch zu bearbeiten.
 Die folgenden Ergebnisse sind Teil der Gesamtzahlen oben. Bestehende Fälle
 und Parametervarianten bleiben erhalten; native Prüffälle und einzelne
 C#-Assertions werden als unterschiedliche Einheiten ausgewiesen.
@@ -411,6 +411,7 @@ C#-Assertions werden als unterschiedliche Einheiten ausgewiesen.
 | [TQ-30-F11](https://chatgpt.com/space/page_ab90c086d4d48191b66b66a7c785535f) | 5 Firefox-Varianten grün | Die Prüfung auf ausbleibendes Polling in einer verlassenen Ansicht verwendet die kontrollierte Browseruhr statt 3,3 Sekunden realer Wartezeit je Sprache. Exakte Paket-/Buildbindung, inkompatible Auswahl, Berechtigungsentzug, Zeitplanung und Layout bleiben erhalten. Drei geänderte Sprachvarianten sowie zwei unveränderte Layoutvarianten grün. Ein tatsächlich versandtes fremdes Paket trotz richtiger Auswahl wird rot erkannt; Gegenprobe bytegleich zurückgenommen. Code `78234019ba`. |
 | [TQ-30-F06](https://chatgpt.com/space/page_3dc31aaa99988191884323ec215a2af2) | 3 Zwei-Browser-Varianten grün | Creditgewinn und akzeptierte Zurücknahme werden relativ zum synchronen Anfangsbestand geprüft. Chat, getrennte Sichten, Hidden Info, Reconnect, Serienfortsetzung und Deckpool bleiben erhalten. Alle drei Varianten mit dem bestehenden getrennten Chromium-Paar grün; nur die geänderte erste Variante erneut geprüft. Eine zusätzliche zulässige Voraktion bleibt grün, eine doppelte Creditaktion wird rot erkannt. Gegenproben bytegleich zurückgenommen; kein neuer Spieltest. Code `19dd9c9661`. |
 | [TQ-30-F14](https://chatgpt.com/space/page_d83a5aae16448191af0f8fb933ce7ae2) | 9 Firefox-Varianten grün | Neun ursprüngliche Varianten prüfen veröffentlichte und verworfene Entwürfe, Rücknahme, Zeitzone, getrennte Serveransichten, verworfene Navigation, bestätigte Einstellungen und schmale Layouts am Verhalten. Eine nach bestätigter Rücknahme stehengebliebene Meldung wird rot erkannt; Gegenprobe bytegleich zurückgenommen. Kontrollierte Listen-/Requestmengen sind echte Fixture-Verträge. Kein Testpatch erforderlich. Code `19dd9c9661`. |
+| [TQ-30-F12](https://chatgpt.com/space/page_f79598dc46a8819193444217589c1a7d) | 12 Firefox-Varianten grün | Zehn eigenständige Komponentenvarianten und beide realen Kontorouten grün. Benannte Identitäten, deduplizierte Konten, Reauthentifizierung, tatsächliche Requests, abgelehnte Änderungen, Entwurfserhalt und schmale Tabellen werden bereits fachlich geprüft. Eine fälschlich erfolgreiche Bestätigung des abgelehnten Kontoschreibens wird rot erkannt; Gegenprobe bytegleich zurückgenommen. Kein Testpatch erforderlich. Code `994a13acb3`. |
 
 Die Detailbelege liegen unter `docs/Berichte/Better-Tests-Abgleich311/Lokal-29/`.
 Auftragsseite und bestehendes Dot-Archiv führen die gebundenen Einzelabnahmen.
