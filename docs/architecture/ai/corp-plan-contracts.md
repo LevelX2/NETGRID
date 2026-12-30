@@ -655,6 +655,29 @@ voll erhalten. Die Wertung gibt vorab weder Geld noch einen Folgeauftrag.
 Die Verteidigung entscheidet am wirklichen Wahlfenster mit den dann
 gültigen Zielen und Kosten erneut. Oldboy und P2 bleiben unverändert.
 
+#### Abwehr bis zur Wertung
+
+Für ein einzelnes Vorhaben mit Wertung im zweiten Folgezug zeigt die
+[Wertungsvorschau](../../../packages/ai/src/simulation/corp-score-windows.ts)
+unter `opportunity.rdAfterSaving` den Zugriff auf F&E nach einem Sparzug.
+Höchstverlust, mittlere Punktexposition und möglicher Runner-Sieg gelten
+für das ganze Brett. Die Verteidigung verwendet das sichtbare Brett und
+dieselben finanzierten ICE. Künftige Ziehkarten und Einbauten bleiben
+offen. Ein heute geschlossener F&E-Zugang zählt im privaten Vergleich
+nur als `covered`, wenn er auch dann geschlossen bleibt.
+
+Passen die fehlenden Marker schon in den nächsten Zug, kann die volle
+Aktivierungsrechnung die Wertung um einen Zug verschieben. Liefert die
+Engine für dieselbe Agenda, dasselbe Fort und dieselbe Zustandsversion
+eine noch bezahlbare Wertungsreserve, prüft die Verteidigung das Fenster
+mit dieser Reserve erneut. `opportunity.scoreFirst` zeigt den Fehlbetrag,
+die verbleibenden Aktivierungen und das Risiko. Öffnet sich dadurch F&E,
+meldet der Vergleich `score_conflict`. Bei ungeklärten Zusatzkosten oder
+fehlendem Nachweis bleibt diese Rechnung offen. Die ursprüngliche Zeile
+mit bezahlter Abwehr und späterem Termin bleibt erhalten. Die [Gegenproben](projekt-meister.md#folgeabwehr-vor-dem-zweiten-runner-zug)
+prüfen beide Wege gegen die wirkliche Rez-Wahl. Die Diagnose verändert
+weder die Gewichtung noch die P2-Ausnahme.
+
 #### Vergleich der Punktexposition
 
 Für wiederholte Zugriffe addieren Bewertung und Diagnose die einzelnen
@@ -2850,10 +2873,11 @@ Die Ausnahme verspricht keinen sicheren Score über den Runnerzug.
 
 Die Vorschau nach einem ICE-Einbau sucht eine Einbaufolge für eine
 HQ-Agenda nur im tatsächlich geschützten Fort. Bei
-`hold_safekept_agenda` liegt die Empfängerin bereits dort. Die identische
-Kopie muss vor und nach dem ICE-Einbau im installierten Root desselben
-Forts nachweisbar sein. Ein früheres `new_remote` in der Bedarfskennung
-ist keine Ortsangabe für den Folgeschritt.
+`hold_safekept_agenda` und `advance_agenda` liegt die Empfängerin bereits
+dort. Die identische Kopie muss vor und nach dem ICE-Einbau im
+installierten Root desselben Forts nachweisbar sein. Ein erneuter
+Einbauauftrag wäre widersprüchlich. Ein früheres `new_remote` in der
+Bedarfskennung ist keine Ortsangabe für den Folgeschritt.
 
 Bei einer Wertung mit Fortwahl bezeichnet `selectedServerId` das Ziel
 des Effekts. Es kann vom Wertungsort abweichen. Zielprojektion und
