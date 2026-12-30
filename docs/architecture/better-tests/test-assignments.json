@@ -13681,7 +13681,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "7f9aeea5dd38e5824031995c1a28e92fba5cb2b6",
+    "observedMain": "5a57e01c99e2f88fcabcd9f4b7caf15462d1f744",
     "activeNewPackets": 13,
     "ready": 10,
     "blocked": 2,
@@ -13702,7 +13702,7 @@
       "packages/engine/src/index-tests/mechanics/delayed-agenda-installation.test.ts",
       "packages/engine/src/index-tests/mechanics/territory-trash.test.ts"
     ],
-    "note": "156 BT-Pakete in main abgenommen. Von 13 offenen BT-Paketen sind zehn bereit, BT-093 und BT-105 blockiert; BT-096 hat nur eine Teilrückgabe ohne Gesamt-Abnahme. Nach dem lokalen Altauftragsabgleich sind 298 TQ-Aufträge abgenommen und 33 offen: 19 Browser-, zehn Windows-Prüfaufträge, zwei Artefaktbindungen und zwei Teilabnahmen mit Restpunkten.",
+    "note": "156 BT-Pakete sind lokal abgenommen und in main. Von 13 offenen BT-Paketen sind zehn bereit; BT-093 und BT-105 sind blockiert, BT-096 hat nur eine Teilrückgabe ohne Gesamt-Abnahme. Alle 29 beauftragten lokalen Altaufträge (19 Browser-, zehn Windows-Pakete) sind geprüft und in main. Damit sind 327 TQ-Aufträge abgenommen; außerhalb dieser Runde bleiben F44/F45 wegen fehlender Artefaktbindungen sowie F42 und TQ-24-F07 wegen offener Restnachweise offen. Insgesamt 483 Abnahmen und 17 offene Testqualitätspakete.",
     "previousObservedMain": "d3c797d7d5be881350e88c6c9fc63e803c71031f",
     "sourceReconciliationPackets": 0,
     "observedAt": "2026-12-30",
@@ -14146,7 +14146,10 @@
         "B15",
         "B18"
       ],
-      "evidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-29/Abnahmen.json"
+      "evidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-29/Abnahmen.json",
+      "status": "abgenommen_in_main",
+      "completedAt": "2026-12-30",
+      "reviewedMain": "5a57e01c99e2f88fcabcd9f4b7caf15462d1f744"
     },
     "localAcceptances": [
       {
