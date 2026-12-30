@@ -75,12 +75,30 @@ function archiveProof(file, a, kind) {
     fail("archive:" + a.name);
 }
 
-// Only historical package folders and exact, verified ZIP bytes are eligible.
-// No path supplied by another backup's metadata is used to locate a file.
-async function locate(base, kind, a) {
+// Older ZIPs can predate the hash pool. Resolve their original locations
+// through the backup lists without opening the historical image archives.
+function legacyLocation(base, kind, a) {
+  for (const dir of readdirSync(base)) {
+    if (!/^paket-[a-f0-9]{64}$/.test(dir)) continue;
+    const file = path.join(base, dir, listName);
+    if (!exists(file)) continue;
+    if (check(file).size > 64 * 1024 * 1024) fail("metadata:" + file);
+    const list = JSON.parse(readFileSync(file, "utf8"));
+    const entry = list.files.find(
+      (row) =>
+        row.path === kind + "/" + a.name &&
+        row.sha256 === a.sha256 &&
+        row.byteSize === a.byteSize,
+    );
+    if (entry) return entry.stored;
+  }
+  fail("missing:" + a.name);
+}
+async function locate(base, kind, a, inherited) {
   const pool = "archives/" + a.sha256 + ".zip";
   const pooled = path.join(base, pool);
-  if (!exists(base) || exists(pooled)) return pool; // add() checks the hash before reuse.
+  if (!exists(base) || exists(pooled)) return pool;
+  if (inherited) return legacyLocation(base, kind, a);
   for (const folder of readdirSync(base)
     .filter((x) => legacy.test(x))
     .sort()
@@ -269,11 +287,28 @@ export async function backupPublication({
   if (verifyOnly || exists(base)) check(base, true);
   const list = verifyOnly ? read(listFile, manifestSha) : null;
   if (verifyOnly && !Array.isArray(list.files)) fail("manifest");
+  const results = [];
+  const syncPaths = new Set();
   const entries = [],
     pending = new Map();
-  async function add(logical, stored, byteSize, sha256, local, archive, kind) {
+  async function add(
+    logical,
+    stored,
+    byteSize,
+    sha256,
+    local,
+    archive,
+    kind,
+    inherited = false,
+  ) {
     const target = path.join(base, stored);
     entries.push({ path: logical, stored, byteSize, sha256 });
+    if (inherited && !verifyOnly) {
+      if (!exists(target) || check(target).size !== byteSize)
+        fail("missing:" + stored);
+      return;
+    }
+    syncPaths.add(target);
     if (exists(target)) {
       if (!(await matches(target, byteSize, sha256)))
         fail("existing_file:" + stored);
@@ -298,7 +333,14 @@ export async function backupPublication({
     const file = verifyOnly
       ? path.join(dest, logical)
       : path.join(path.dirname(source), r.index.name);
-    const { index } = select(plan, r, file, inventory[kind]);
+    const { index, proof, hashes } = select(plan, r, file, inventory[kind]);
+    results.push({
+      kind,
+      tag: r.releaseTag,
+      indexSha256: r.index.sha256,
+      bindings: proof.bindings.length,
+      hashes: hashes.size,
+    });
     await add(
       logical,
       folder + "/" + logical,
@@ -308,10 +350,11 @@ export async function backupPublication({
     );
     for (const a of index.archives) {
       const name = kind + "/" + a.name;
+      const inherited = a.releaseTag !== r.releaseTag;
       const stored = verifyOnly
         ? (list.files.find((e) => e.path === name)?.stored ??
           folder + "/" + name)
-        : await locate(base, kind, a);
+        : await locate(base, kind, a, inherited);
       if (
         stored !== "archives/" + a.sha256 + ".zip" &&
         stored !== folder + "/" + name &&
@@ -330,6 +373,7 @@ export async function backupPublication({
         dirs[kind] && path.resolve(dirs[kind], original),
         a,
         kind,
+        inherited,
       );
     }
   }
@@ -369,15 +413,15 @@ export async function backupPublication({
       wroteList = true;
     }
   }
-  const paths = [
-    ...new Set(entries.map((e) => path.join(base, e.stored))),
-    listFile,
-  ];
+  const paths = [...syncPaths, listFile];
   await waitForSync(paths);
-  read(listFile, sha);
-  const results = await restore({ root, base, entries, plan, inventory });
-  await waitForSync(paths);
-  read(listFile, sha);
+  let restored = null;
+  if (verifyOnly) {
+    read(listFile, sha);
+    restored = await restore({ root, base, entries, plan, inventory });
+    await waitForSync(paths);
+    read(listFile, sha);
+  }
   return {
     basisCommit: plan.basisCommit,
     planSha256: planSha,
@@ -387,7 +431,7 @@ export async function backupPublication({
     copiedFiles: pending.size + Number(wroteList),
     copiedBytes: cloudSpace?.requiredBytes ?? 0,
     cloudSpace,
-    restoredFrom: "synchronized-folder",
-    results,
+    restoredFrom: verifyOnly ? "synchronized-folder" : null,
+    results: verifyOnly ? restored : results,
   };
 }

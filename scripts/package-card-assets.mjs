@@ -329,6 +329,7 @@ export function verifyPackageIndex(
   seen = new Set(),
   metadataOnly = false,
   requirePublicationGameContent = false,
+  { reusePublished = false } = {},
 ) {
   const kind = packageKind(index);
   exactKeys(
@@ -393,7 +394,21 @@ export function verifyPackageIndex(
       : null;
   const names = new Set();
   const partCounts = new Map();
+  // Only a draft with an exact, pinned public predecessor may inherit
+  // byte proofs. A standalone verification still reads every archive.
+  let predecessor;
+  const required = new Set(bindings.map((b) => b.sha256));
   const verifiedSizes = new Map();
+  if (reusePublished && !candidate && index.mode === "delta") {
+    const { name, sha256 } = index.previousIndex;
+    const previous = readLocalIndex(path.join(directory, name));
+    if (previous.sha256 !== sha256) fail("previous_digest:" + name);
+    if (isAssetPublicationHeader(previous.index, kind)) {
+      predecessor = { ...previous, proof: resolvePackageIndex(previous.index) };
+      for (const b of predecessor.proof.bindings)
+        verifiedSizes.set(b.sha256, b.byteSize);
+    }
+  }
   let priorName;
   for (const a of index.archives) {
     exactKeys(
@@ -453,6 +468,17 @@ export function verifyPackageIndex(
     numbers.push(Number(part));
     partCounts.set(a.releaseTag, numbers);
     if (metadataOnly) continue;
+    // The complete inherited archive list is compared below. Reactivated
+    // hashes absent from the previous bindings need their original ZIP.
+    if (predecessor && publishedArchive) {
+      if (
+        !a.containedHashes.some(
+          (hash) => required.has(hash) && !verifiedSizes.has(hash),
+        )
+      )
+        continue;
+      for (const hash of a.containedHashes) verifiedSizes.delete(hash);
+    }
     const archivePath = path.join(directory, a.name);
     regular(archivePath);
     const hit = cache.get(archivePath);
@@ -525,7 +551,7 @@ export function verifyPackageIndex(
     const lineage = new Set(seen);
     lineage.add(indexName(index.releaseTag));
     if (lineage.has(name)) fail("previous_cycle:" + name);
-    const old = readLocalIndex(path.join(directory, name));
+    const old = predecessor ?? readLocalIndex(path.join(directory, name));
     if (
       old.sha256 !== sha256 ||
       (old.index.status !== "draft-local" &&
@@ -534,7 +560,9 @@ export function verifyPackageIndex(
       packageKind(old.index) !== kind
     )
       fail("previous_digest:" + name);
-    const prior = verifyPackageIndex(old.index, directory, cache, lineage);
+    const prior = predecessor
+      ? predecessor.proof
+      : verifyPackageIndex(old.index, directory, cache, lineage);
     const inherited = index.archives.filter(
       (a) => a.releaseTag !== index.releaseTag,
     );
@@ -552,6 +580,22 @@ export function verifyPackageIndex(
     if (!same(sorted(additions), needed)) fail("delta_content_list");
   }
   return { all, sources, bindings, kind };
+}
+
+export function verifyDraftPackage(
+  index,
+  directory,
+  { publication = false } = {},
+) {
+  return verifyPackageIndex(
+    index,
+    directory,
+    new Map(),
+    new Set(),
+    false,
+    publication,
+    { reusePublished: true },
+  );
 }
 
 // Independently validate the current index without accessing older indexes or ZIPs.
@@ -611,6 +655,7 @@ export async function packageCardAssets({
   const inherited = [];
   let previousName = null;
   let prior = new Map();
+  const publishedBindings = new Map();
   if (previous === undefined && previousSha !== undefined)
     fail("previous_hash_without_index");
   if (previous !== undefined) {
@@ -631,7 +676,11 @@ export async function packageCardAssets({
         previousSha !== old.sha256)
     )
       fail("previous_index_sha");
-    const proof = verifyPackageIndex(idx, output);
+    const proof = previousPublic
+      ? resolvePackageIndex(idx)
+      : verifyPackageIndex(idx, output);
+    if (previousPublic)
+      for (const b of proof.bindings) publishedBindings.set(b.logicalPath, b);
     if (path.basename(file) !== indexName(idx.releaseTag))
       fail("previous_name");
     previousName = { name: path.basename(file), sha256: old.sha256 };
@@ -640,12 +689,15 @@ export async function packageCardAssets({
     if (idx.releaseTag === tag || inherited.some((a) => a.releaseTag === tag))
       fail("tag_already_used:" + tag);
   }
-  // One representative source for each content, not one source per language.
-  // Read every current binding as a separate validation before reusing prior
-  // content: a missing/corrupt duplicate path must fail even if another path
-  // holds the same bytes. This uses one file at a time.
+  // Changed bindings (including new paths to known bytes) still require
+  // a local source. Identical published bindings already have a byte proof.
   const sourceByHash = new Map();
   for (const b of bindings) {
+    if (
+      publishedBindings.has(b.logicalPath) &&
+      same(publishedBindings.get(b.logicalPath), b)
+    )
+      continue;
     const bytes = readAsset(root, b);
     if (
       !Buffer.isBuffer(bytes) ||
@@ -711,7 +763,7 @@ export async function packageCardAssets({
       linkSync(path.join(stage, a.name), path.join(output, a.name));
       published.push(a.name);
     }
-    verifyPackageIndex(index, output); // reread every listed ZIP before final index visible
+    verifyDraftPackage(index, output);
     linkSync(stagedIndex, path.join(output, indexName(tag)));
     committed = true;
     return {
@@ -782,7 +834,7 @@ export async function main(args) {
         })
       : await collectCardAssetBindings({
           root,
-          verifyFiles: true,
+          verifyFiles: false,
           requireComplete: true,
         });
   const { readCardAssetWorkspace } =

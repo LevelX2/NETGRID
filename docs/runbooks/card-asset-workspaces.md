@@ -7,11 +7,11 @@ bestimmt die Git-Dateien. Die Bilder werden erst für den Arbeitsbereich
 bereitgestellt, der sie benötigt. Nach der Installation der Abhängigkeiten
 im jeweiligen Checkout einen der folgenden Befehle verwenden.
 
-| Aufgabe | Befehl |
-| --- | --- |
-| Standard, AI und reine Textarbeit | Kein Bildbezug |
-| Web, Anzeige und Windows-Bau | `corepack pnpm assets:prepare web` |
-| Quellen und Spielbilder prüfen | `corepack pnpm assets:prepare full` |
+| Aufgabe                                                 | Befehl                               |
+| ------------------------------------------------------- | ------------------------------------ |
+| Standard, AI und reine Textarbeit                       | Kein Bildbezug                       |
+| Web, Anzeige und Windows-Bau                            | `corepack pnpm assets:prepare web`   |
+| Quellen und Spielbilder prüfen                          | `corepack pnpm assets:prepare full`  |
 | Studio, Neurender und Kartenproduktion im Full-Worktree | `corepack pnpm assets:prepare draft` |
 
 `scripts/start-netgrid.ps1` bereitet beim normalen Entwicklungsstart fehlende
@@ -156,16 +156,13 @@ isolierten Auftragsordner. Der Controller prüft PNG, Prompt, Kartenrevision
 und Titel und übernimmt sie ausschließlich in den eigenen Entwurf
 samt Motivmanifest. Die geprüfte Auswahl bleibt lesend.
 
-**Offener Textabgleich für Korp-Upgrades**
+**Textabgleich für Korp-Upgrades**
 
 Der [Familienrenderer](../../scripts/render-corporation-upgrade-card-assets.mjs)
-prüft die Quelltexte aller 44 Upgrades vor der Auswahl per `--card`. Bei
-[Pavit Bharat](../../packages/cards/src/specs/proteus/onr_proteus_069_pavit-bharat.card-spec.ts)
-nennt die CardSpec auch den Run auf ein ungeschütztes Fort. Dieser Fall fehlt
-in `sourceText` der [deutschen Bildquelle](../../data/card-assets/localized/de/cards.de.json).
-Bis zum Abgleich bricht der Familienlauf hier ab. Für v10 wurden nur Turbeau
-Delacroix und Lesley Major mit den Quelltext- und Layoutprüfungen des Renderers
-gesetzt. Die drei Drucke von Pavit Bharat blieben unverändert.
+prüft die Quelltexte aller 44 Upgrades vor der Auswahl per `--card`.
+Bei [Pavit Bharat](../../packages/cards/src/specs/proteus/onr_proteus_069_pavit-bharat.card-spec.ts)
+umfassen die CardSpec, die [deutsche Bildquelle](../../data/card-assets/localized/de/cards.de.json)
+und die drei Spielbilder ab v11 auch den Run auf ein ungeschütztes Fort.
 
 Für einen seitlichen Ausschnitt bei Runner-Preps und Korp-Upgrades
 die Einstellung `artFit` am Motiv hinterlegen. Bei Preps steht es im

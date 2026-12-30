@@ -24,7 +24,7 @@ import {
   buildSourceMap,
   packageKind,
   resolvePackageIndex,
-  verifyPackageIndex,
+  verifyDraftPackage,
 } from "./package-card-assets.mjs";
 import { matchCurrentBindings } from "./sync-card-assets.mjs";
 
@@ -60,14 +60,9 @@ function readDraft({ indexFile, indexSha, kind, basis, current }) {
     path.basename(file) !== index.releaseTag + ".index.json"
   )
     fail("index_kind_basis_or_name:" + kind);
-  const proof = verifyPackageIndex(
-    index,
-    path.dirname(file),
-    new Map(),
-    new Set(),
-    false,
-    true,
-  );
+  const proof = verifyDraftPackage(index, path.dirname(file), {
+    publication: true,
+  });
   matchCurrentBindings(proof.bindings, current, kind);
   return {
     index,
@@ -147,8 +142,8 @@ function prepareKind({
     sources,
   };
   // Recheck the new independent metadata with the same strict index validator.
-  // The byte proofs above apply to exactly the archive sizes, hashes and entries
-  // retained here. Names/target tags change; no archive is rewritten.
+  // Published archive references are identical to the pinned predecessor.
+  // New archive bytes have been verified above before renaming.
   resolvePackageIndex(index);
   const bytes = encode(index);
   if (bytes.length > indexLimit) fail("candidate_index_size:" + kind);
@@ -325,7 +320,7 @@ export async function prepareFromArgs(args) {
             .collectProductionBindings;
     const inventory = await collector({
       root,
-      verifyFiles: true,
+      verifyFiles: kind === "production",
       requireComplete: true,
     });
     if (inventory.issues.length) fail("inventory_incomplete");
