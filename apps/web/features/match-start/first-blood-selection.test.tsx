@@ -231,6 +231,8 @@ describe("visible First Blood selections", () => {
       );
       expect(direct).toContain(text.advice.unverified);
       expect(direct).toContain(text.advice.technical);
+      expect(direct).toContain("<details><summary>");
+      expect(direct.split("</summary>")[0]).toContain(text.advice.unverified);
       expect(direct).toContain(text.advice.immediateHitUnknown);
       expect(direct).toContain(text.advice.immediateHit);
       expect(direct).toContain(text.advice.immediateHitScope);
@@ -308,9 +310,10 @@ describe("visible First Blood selections", () => {
       expect(markup).not.toContain("disabled");
       expect(markup).toContain(text.purpose.plan.goals.agenda_points);
       expect(markup).toContain(text.purpose.plan.goals.flatline);
-      expect(
-        render({ ...result, warnings: [{ ...warning, secondary: true }] }),
-      ).toMatch(/<details>.*<summary>.*<\/summary>.*<p>.*<\/details>/);
+      expect(markup.split("</details>").at(-1)).toContain(text.advice.finish);
+      const secondary = render({ ...result, warnings: [{ ...warning, secondary: true }] });
+      expect(secondary.split("</details>").at(-1)).toContain(text.advice.secondary);
+      expect(secondary.split("</details>").at(-1)).toContain(text.advice.finish);
     },
   );
 });

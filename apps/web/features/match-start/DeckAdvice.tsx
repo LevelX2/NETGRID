@@ -91,7 +91,19 @@ export function AdviceText({
       </p>
     );
 
+  const levels = new Set(result.support.map(({ level }) => level));
+  const summary = levels.size > 1 ? "mixed" : (result.support[0]?.level ?? "unverified");
+  const needsAttention = (item: RouteSupport) =>
+    item.level === "unsupported" || item.level === "partial" ||
+    result.warnings.some((warning) => !warning.secondary && warning.method === item.method);
+  const explanations = result.support.filter((item) => !needsAttention(item));
+  const limitations = result.support.filter(needsAttention);
   const secondary = result.warnings.filter((w) => w.secondary);
+  const overview = (
+    <>
+      {heading} · {t("technical")} · {t("strategy")} ({t(summary)})
+    </>
+  );
   const route = ({ goal, method, level, scope }: RouteSupport) => {
     return (
       <div key={method} className="deckAdviceRoute" data-support={level}>
@@ -131,38 +143,31 @@ export function AdviceText({
   };
   return (
     <div className="deckAdvice" role="status">
-      <div>
-        {t("support")} · {heading}
-        {result.plan.conditional && (
-          <>
-            {" "}
-            ·{" "}
-            {plan(
-              result.support.length > 1 ? "conditionalChoices" : "conditional",
-            )}
-          </>
-        )}
-      </div>
-      <p className="meta">{t("technical")}</p>
-      {result.support.map(route)}
-      {!result.support.length && (
-        <div className="deckAdviceRoute" data-support="unverified">
-          <strong className="deckAdviceLevel">{t("unverified")}</strong>
-          {" · "}
-          {plan("open")}
-          <p>{t("unknown")}</p>
-        </div>
-      )}
-      {secondary.length > 0 && (
+      {explanations.length || !result.support.length || result.plan.conditional ? (
         <details>
-          <summary>{t("secondary")}</summary>
-          {secondary.map((w) => (
-            <p key={w.method + w.reason}>
-              <strong>{methods(w.method)}</strong> {t(w.reason)}
+          <summary>{overview}</summary>
+          {result.plan.conditional && (
+            <p>
+              {plan(result.support.length > 1 ? "conditionalChoices" : "conditional")}
             </p>
-          ))}
+          )}
+          {explanations.map(route)}
+          {!result.support.length && (
+            <div className="deckAdviceRoute" data-support="unverified">
+              {plan("open")}
+              <p>{t("unknown")}</p>
+            </div>
+          )}
         </details>
+      ) : (
+        <div>{overview}</div>
       )}
+      {limitations.map(route)}
+      {secondary.map((w) => (
+        <p key={w.method + w.reason}>
+          <strong>{t("secondary")} · {methods(w.method)}</strong> {t(w.reason)}
+        </p>
+      ))}
     </div>
   );
 }

@@ -296,8 +296,7 @@ type PreparationsProps = {
   csrf: string;
   accountId: string | undefined;
   onOpen(view: SealedSessionView): void;
-  /** Present only within the Sealed start area. The My Games access uses the
-   * same account-scoped list and invite actions without a new-game form. */
+  /** My Games shows only the account list. Setup and code entry belong to Play. */
   renderSetup?(onCreated: (proposal: SealedProposalView) => void): ReactNode;
   setupBusy?: boolean;
 };
@@ -534,13 +533,8 @@ function SealedAccountPreparationsScope({
       {listState === "ready" && count === 0 ? (
         <p className="meta">{t("emptyPreparations")}</p>
       ) : null}
-      {renderSetup ? errorMessage : null}
-      {pending
-        .filter(
-          (proposal) =>
-            renderSetup || preview?.proposalId !== proposal.proposalId,
-        )
-        .map(showProposal)}
+      {errorMessage}
+      {pending.map(showProposal)}
       {available.map((session) => (
         <div key={session.sessionId} className="continueGame">
           <div>
@@ -590,6 +584,23 @@ function SealedAccountPreparationsScope({
   ) : (
     notSignedIn
   );
+  if (!renderSetup)
+    return (
+      <details className="sealedPreparations">
+        <summary>
+          <strong>
+            <Package size={17} aria-hidden="true" />
+            {t("statusMode")}
+          </strong>
+          <span className="sealedListCount" role="status">
+            {listCount}
+          </span>
+          <ChevronDown size={18} aria-hidden="true" />
+        </summary>
+        <div className="sealedAccountContent">{resume}</div>
+      </details>
+    );
+
   const requestPreview = () => {
     if (busy || !code.trim()) return;
     const generation = ++previewGeneration.current;
@@ -644,7 +655,7 @@ function SealedAccountPreparationsScope({
       <p className="meta" id={invitationHelpId}>
         {t("invitationHelp")}
       </p>
-      {renderSetup ? errorMessage : null}
+      {errorMessage}
       {preview ? (
         <div
           className="sealedInvitePreview"
@@ -674,31 +685,6 @@ function SealedAccountPreparationsScope({
   ) : (
     notSignedIn
   );
-  if (!renderSetup)
-    return (
-      <details
-        className="sealedPreparations"
-        onToggle={(event) => {
-          if (!event.currentTarget.open) clearInvite();
-        }}
-      >
-        <summary>
-          <strong>
-            <Package size={17} aria-hidden="true" />
-            {t("statusMode")}
-          </strong>
-          <span className="sealedListCount" role="status">
-            {listCount}
-          </span>
-          <ChevronDown size={18} aria-hidden="true" />
-        </summary>
-        <div className="sealedAccountContent">
-          {errorMessage}
-          {resume}
-          {invite}
-        </div>
-      </details>
-    );
   return (
     <SealedEntryPaths
       panelId={panelId}

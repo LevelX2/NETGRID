@@ -17,7 +17,7 @@ import {
 } from "@netgrid/shared";
 import de from "../../messages/de.json";
 import { deriveMatchStart } from "../../app/match-start";
-import { type SessionInfo } from "../../app/session-recovery";
+import type { RecentSessionInfo, SessionInfo } from "../../app/session-recovery";
 import { matchEntry } from "./match-entry";
 import { matchTransitions } from "./match-transitions";
 import { matchRecovery } from "./match-recovery";
@@ -132,6 +132,7 @@ function setup(
   view = active,
   canStartNextSeriesGame = true,
   authenticated = false,
+  recentSession: RecentSessionInfo | null = null,
 ) {
   const sessionState = createMatchSessionState();
   const binding = sessionState.setSession(initial);
@@ -184,7 +185,7 @@ function setup(
     setJoinMatchId: vi.fn(),
     setJoinToken,
     setDisplayName: vi.fn(),
-    recentSession: null,
+    recentSession,
     reconnectInFlightRef: { current: false },
     ...(authenticated
       ? { accountRecovery: { requests, displayName: "Lui" } }
@@ -483,6 +484,20 @@ describe("entering a match", () => {
 });
 
 describe("recovering a match", () => {
+  it("stays out of the join form if the saved session disappears before resume", async () => {
+    const ui = setup(null, active, true, false, {
+      matchId: session.matchId,
+      side: session.side,
+      displayName: session.displayName,
+      savedAt: "2026-12-30T12:00:00Z",
+    });
+    await ui.recovery.resumeRecentSession();
+    expect(ui.setNotice).toHaveBeenCalledWith(de.Notices.recentSessionUnavailable);
+    expect(ui.selectStartTab).not.toHaveBeenCalled();
+    expect(io.bootstrap).not.toHaveBeenCalled();
+    expect(io.postJson).not.toHaveBeenCalled();
+  });
+
   it.each([
     ["display-name", "readLocalStorage"],
     ["session", "loadStoredSession"],

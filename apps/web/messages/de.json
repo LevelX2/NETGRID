@@ -761,7 +761,7 @@
     "navigation": {
       "catalog": "Katalog",
       "decks": "Decks",
-      "games": "Spiele",
+      "games": "Spiele finden",
       "recent": "Meine Spiele",
       "options": "Optionen",
       "activeGame": "Aktives Spiel",
@@ -781,8 +781,7 @@
       "profileHelp": "Sieh dir deine Spielstatistik an und verwalte dein Porträt und dein Konto.",
       "ariaLabel": "Aktives Spiel und Werkzeuge",
       "startAriaLabel": "Startbereiche",
-      "play": "Spiel",
-      "deckEditor": "Deck-Editor",
+      "play": "Neues Spiel",
       "profile": "Profil",
       "account": "Account"
     },
@@ -1225,7 +1224,7 @@
       "loading": "Öffentliche Spiele werden geladen …",
       "empty": {
         "all": "Keine öffentlichen Spiele gefunden.",
-        "open": "Keine offenen Spiele gefunden.",
+        "open": "Gerade ist keine offene Partie verfügbar.",
         "active": "Keine laufenden Spiele gefunden.",
         "finished": "Keine abgeschlossenen Spiele gefunden."
       },
@@ -1303,7 +1302,8 @@
       },
       "details": "Spieldetails",
       "ownMatch": "Deine Partie",
-      "constructed": "Constructed"
+      "constructed": "Constructed",
+      "createGame": "Eigenes Spiel erstellen"
     },
     "recent": {
       "title": "Meine Spiele",
@@ -1509,13 +1509,10 @@
         "saved": "Gespeichert"
       },
       "resumeAvailable": "Fortsetzen verfügbar",
-      "enterTokenAgain": "Token neu eintragen",
+      "sessionUnavailable": "In diesem Tab nicht verfügbar",
       "showMatchId": "Match-ID anzeigen",
       "resumeSavedHelp": "Gespeicherte Sitzung fortsetzen",
-      "noUsableToken": "Für dieses Spiel liegt kein verwertbares Session-Token mehr vor.",
       "resume": "Fortsetzen",
-      "connectWithTokenHelp": "Öffnet Beitreten mit dieser Match-ID. Den Token musst du aus dem Link ergänzen.",
-      "connectWithToken": "Über Token verbinden",
       "discardSavedHelp": "Entfernt nur dieses gespeicherte Spiel aus diesem Browser. Das serverseitige Match bleibt unverändert.",
       "discard": "Verwerfen"
     },
@@ -1582,14 +1579,14 @@
       "recoveryHint": "Wenn der Fehler nach einem Seitenreload bleibt, starte den lokalen Webclient über den regulären NETGRID-Startpfad neu."
     },
     "join": {
-      "byLink": "Einladungslink eingeben",
+      "byLink": "Mit Einladungslink beitreten",
       "checkPin": "PIN prüfen",
       "preselected": "Der Gastgeber hat beide Deckpaare festgelegt.",
       "loadingRules": "Spielregeln werden geladen …",
       "eligible": "Passende Standarddecks · Runner {runner} · Korp {corp}",
       "checking": "Decks werden geprüft …",
       "joinOnly": "Beitreten",
-      "joinLink": "Join-Link",
+      "joinLink": "Einladungslink",
       "playerProfile": "Spielerprofil",
       "guestName": "Gastname",
       "account": "Account",
@@ -1598,9 +1595,10 @@
       "guestNameHelp": "Der frei gewählte Gastname wird für dieses Spiel verwendet.",
       "runnerDeck": "Dein Runner-Deck",
       "corpDeck": "Dein Korp-Deck",
-      "manual": "Manuell eingeben",
       "joinWithDecks": "Mit Decks beitreten",
-      "joining": "Beitritt läuft …"
+      "joining": "Beitritt läuft …",
+      "linkPlaceholder": "Vollständigen Einladungslink einfügen",
+      "invalidLink": "Der Einladungslink ist ungültig oder unvollständig. Kopiere den ganzen Link aus der Lobby."
     },
     "host": {
       "aiMatchesFull": "Alle Plätze für Partien mit Computer sind gerade belegt. Sobald einer frei wird, kannst du hier starten.",
@@ -1627,11 +1625,11 @@
       "matchCorpDeck": "Korp-Deck für dieses Spiel",
       "yourRunnerDeck": "Dein Runner-Deck",
       "yourCorpDeck": "Dein Korp-Deck",
-      "participantBDeckHelp": "Teilnehmer B wählt eigene Decks beim Beitritt.",
+      "participantBDeckHelp": "Dein Gegenüber wählt beim Beitritt eigene Decks.",
       "catalogBlocksStart": "Standarddecks konnten nicht geladen werden. Wähle zwei persönliche Decks oder lade den Katalog erneut.",
-      "watchSimulation": "Simulation beobachten",
+      "watchSimulation": "Simulation starten",
       "createLobby": "Lobby erstellen",
-      "createMatch": "Match erstellen",
+      "createMatch": "Spiel starten",
       "startsRunner": "Du beginnst als Runner.",
       "startsCorp": "Du beginnst als Korp.",
       "sideRandomized": "Die erste Seite wird beim Start ausgelost.",
@@ -1656,7 +1654,7 @@
         "fixedPairingRepeat": "{count} Spiele mit gleichen Seiten und Decks",
         "rulesMatch": "Einzelspiel bis 7 Agendapunkte",
         "testSetup": "Testkonstellation mit beiden Deckpaaren",
-        "joinerDecks": "Teilnehmer B wählt Decks beim Beitritt",
+        "joinerDecks": "Dein Gegenüber wählt die Decks beim Beitritt",
         "aiPolicy": {
           "fixed": "Computer-Decks: Standard",
           "selected": "Computer-Decks: ausgewählt",
@@ -1720,10 +1718,10 @@
       "aiDeckPairHelp": "Die beiden Computer-Decks wählst du oben direkt unter deinen Decks aus.",
       "aiBRunnerDeck": "Computer B · Runner-Deck",
       "aiRunnerDeck": "Computer · Runner-Deck",
-      "participantBRunnerDeck": "Teilnehmer B · Runner-Deck",
+      "participantBRunnerDeck": "Gegnerisches Runner-Deck",
       "aiBCorpDeck": "Computer B · Korp-Deck",
       "aiCorpDeck": "Computer · Korp-Deck",
-      "participantBCorpDeck": "Teilnehmer B · Korp-Deck"
+      "participantBCorpDeck": "Gegnerisches Korp-Deck"
     },
     "lobby": {
       "waitingForOpponent": "Wartet auf Gegenüber",
@@ -1823,6 +1821,17 @@
       },
       "rulesFormat": "Regelformat",
       "deckFormatInvalid": "Die Decks erfüllen das gewählte Regelformat oder die Spielbarkeit nicht. Öffne den Editor für die genauen Gründe."
+    },
+    "visibility": {
+      "spectators": "Zuschauer erlaubt",
+      "noReplay": "Kein öffentliches Replay",
+      "replay": "Replay",
+      "yourReplay": "Deine Replay-Freigabe",
+      "private": "aus",
+      "view": "nur ansehen",
+      "download": "mit Download",
+      "edit": "Ändern",
+      "editLabel": "Sichtbarkeit ändern"
     }
   },
   "Decks": {
@@ -1854,8 +1863,10 @@
       "supportedExplanation": "Der Bot kann die wesentlichen Schritte dieser Strategie selbstständig umsetzen.",
       "immediateHitUnknown": "Ob der Runner-Bot die erforderliche Folge von Faked Hits vorbereiten und ausführen kann, ist ungeprüft.",
       "evidence": "Was wurde bisher nachgewiesen?",
-      "technical": "Technisch spielbar",
-      "immediateHitScope": "Diese Beobachtung betrifft den Runner-Bot. Ob er die nötigen Karten und Credits für eine ganze Folge von Treffern beschafft, ist offen."
+      "technical": "Deck spielbar",
+      "immediateHitScope": "Diese Beobachtung betrifft den Runner-Bot. Ob er die nötigen Karten und Credits für eine ganze Folge von Treffern beschafft, ist offen.",
+      "mixed": "Unterschiedlich je nach Strategie",
+      "strategy": "Strategie"
     },
     "purpose": {
       "filter": "Deckklasse filtern",
@@ -3356,7 +3367,7 @@
       "markSelectionCount": "Für Auswahl markieren ({selected}/{total})",
       "selectedCount": "{selected}/{total} ausgewählt",
       "removeSelection": "Aus Auswahl entfernen",
-      "createMatch": "Match erstellen",
+      "createMatch": "Spiel vorbereiten",
       "join": "Beitreten",
       "reconnect": "Wieder verbinden",
       "resume": "Fortsetzen",
@@ -3581,10 +3592,9 @@
     "joinStartFailed": "Beitritt konnte nicht gestartet werden.",
     "lanMatchClosed": "Das ausgewählte Spiel ist nicht mehr offen. Die Spieleliste wurde aktualisiert.",
     "joined": "Beigetreten. Du startest als {side}.",
-    "recentNeedsToken": "Fortsetzen braucht ein Token aus diesem Tab. Für die Wiederverbindung bitte den Link oder Token erneut eintragen.",
+    "recentSessionUnavailable": "Für dieses Spiel ist in diesem Tab keine passende Sitzung mehr verfügbar.",
     "recentResuming": "Letzte Sitzung wird fortgesetzt.",
     "recentLoadFailed": "Letzte Sitzung konnte nicht geladen werden.",
-    "joinPrepared": "Beitreten ist vorbereitet. Die Match-ID ist eingetragen; bitte den aktuellen Join- oder Wiederverbindungs-Token aus dem Link ergänzen.",
     "storedDiscardedNext": "Gespeichertes Spiel verworfen. Ein weiteres gespeichertes Spiel ist verfügbar.",
     "storedDiscardedNone": "Gespeichertes Spiel verworfen. Es gibt kein Spiel zum Fortsetzen.",
     "paymentUnavailable": "Die vorgemerkte Bankfähigkeit ist nicht mehr verfügbar.",

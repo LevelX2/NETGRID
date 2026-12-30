@@ -51,7 +51,7 @@ async function openDeckCard(
   await page.goto(BASE_URL);
   await (await presentations).finished();
   await waitForMatchStartPreferences(page);
-  await page.getByRole("button", { name: "Deck-Editor", exact: true }).click();
+  await page.getByRole("button", { name: "Decks", exact: true }).click();
   await page
     .getByRole("button", { name: "Neues Runner-Deck", exact: true })
     .click();

@@ -213,6 +213,7 @@ export function parseJoinLinkInput(
   if (!trimmed) return null;
   try {
     const url = new URL(trimmed, "http://netgrid.local");
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
     const matchId = url.searchParams.get("matchId")?.trim();
     const joinToken = url.searchParams.get("joinToken")?.trim();
     if (!matchId || !joinToken) return null;

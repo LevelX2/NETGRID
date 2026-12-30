@@ -103,7 +103,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
         response.ok(),
     );
     await page
-      .getByRole("button", { name: "Deck-Editor", exact: true })
+      .getByRole("button", { name: "Decks", exact: true })
       .click();
     await deckCatalog;
     await page
@@ -119,7 +119,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     await expect(page.locator(".deckBuilderPreview")).toContainText(
       "hosting capacity",
     );
-    await page.getByRole("button", { name: "Spiel", exact: true }).click();
+    await page.getByRole("button", { name: "Neues Spiel", exact: true }).click();
     expect([...new Set(requests)]).toEqual([
       "/api/cards/catalog/presentation",
       "/api/cards/catalog/decks",
@@ -131,7 +131,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     expect(profileRequests).toBe(0);
 
     await page
-      .getByRole("button", { name: "Deck-Editor", exact: true })
+      .getByRole("button", { name: "Decks", exact: true })
       .click();
     await page
       .getByRole("button", { name: "KI-Deckprofil ausklappen" })
@@ -356,7 +356,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     await summaries.filter({ hasText: "Account" }).click();
     await summaries.filter({ hasText: "Sicherheit" }).press("Enter");
     await summaries.filter({ hasText: "Administration" }).click();
-    await page.getByRole("button", { name: "Spiel", exact: true }).click();
+    await page.getByRole("button", { name: "Neues Spiel", exact: true }).click();
     await expect(summaries).toHaveCount(0);
     await profile.click();
     await expect(open).toHaveText(["Account", "Sicherheit", "Administration"]);
@@ -652,7 +652,7 @@ async function loginStatisticsAdmin(
     .getByLabel("Passwort", { exact: true })
     .fill("Statistik Browser Alpha 2026!");
   await page.getByRole("button", { name: "Anmelden", exact: true }).click();
-  await expect(page.locator('.entryTabs [aria-current="page"]')).toHaveText("Spiele");
+  await expect(page.locator('.entryTabs [aria-current="page"]')).toHaveText("Spiele finden");
   await page.getByRole("button", { name: /StatsAlpha.*Profil/ }).click();
   await expect(
     page.getByRole("heading", { name: "StatsAlpha", exact: true }),

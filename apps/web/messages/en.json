@@ -761,7 +761,7 @@
     "navigation": {
       "catalog": "Catalog",
       "decks": "Decks",
-      "games": "Games",
+      "games": "Find games",
       "recent": "My games",
       "options": "Options",
       "activeGame": "Active game",
@@ -781,8 +781,7 @@
       "profileHelp": "View your match statistics and manage your portrait and account.",
       "ariaLabel": "Active game and tools",
       "startAriaLabel": "Start sections",
-      "play": "Play",
-      "deckEditor": "Deck editor",
+      "play": "New game",
       "profile": "Profile",
       "account": "Account"
     },
@@ -1225,7 +1224,7 @@
       "loading": "Loading public games …",
       "empty": {
         "all": "No public games found.",
-        "open": "No open games found.",
+        "open": "No open games right now.",
         "active": "No active games found.",
         "finished": "No completed games found."
       },
@@ -1303,7 +1302,8 @@
       },
       "details": "Game details",
       "ownMatch": "Your game",
-      "constructed": "Constructed"
+      "constructed": "Constructed",
+      "createGame": "Create a game"
     },
     "recent": {
       "title": "My games",
@@ -1509,13 +1509,10 @@
         "saved": "Saved"
       },
       "resumeAvailable": "Resume available",
-      "enterTokenAgain": "Enter token again",
+      "sessionUnavailable": "Unavailable in this tab",
       "showMatchId": "Show match ID",
       "resumeSavedHelp": "Resume saved session",
-      "noUsableToken": "This game no longer has a usable session token.",
       "resume": "Resume",
-      "connectWithTokenHelp": "Opens Join with this match ID. Add the token from the link.",
-      "connectWithToken": "Connect with token",
       "discardSavedHelp": "Only removes this saved game from this browser. The server-side match remains unchanged.",
       "discard": "Discard"
     },
@@ -1582,14 +1579,14 @@
       "recoveryHint": "If the error remains after reloading the page, restart the local web client through the regular NETGRID start path."
     },
     "join": {
-      "byLink": "Enter invitation link",
+      "byLink": "Join via invitation link",
       "checkPin": "Check PIN",
       "preselected": "The host selected both deck pairs.",
       "loadingRules": "Loading game rules …",
       "eligible": "Eligible standard decks · Runner {runner} · Corp {corp}",
       "checking": "Checking decks …",
       "joinOnly": "Join",
-      "joinLink": "Join link",
+      "joinLink": "Invitation link",
       "playerProfile": "Player profile",
       "guestName": "Guest name",
       "account": "Account",
@@ -1598,9 +1595,10 @@
       "guestNameHelp": "The guest name you choose is used for this game.",
       "runnerDeck": "Your Runner deck",
       "corpDeck": "Your Corp deck",
-      "manual": "Enter manually",
       "joinWithDecks": "Join with decks",
-      "joining": "Joining match …"
+      "joining": "Joining match …",
+      "linkPlaceholder": "Paste the full invitation link",
+      "invalidLink": "This invitation link is invalid or incomplete. Copy the full link from the lobby."
     },
     "host": {
       "aiMatchesFull": "All places for computer matches are currently taken. You can start here as soon as one becomes available.",
@@ -1627,11 +1625,11 @@
       "matchCorpDeck": "Corp deck for this game",
       "yourRunnerDeck": "Your Runner deck",
       "yourCorpDeck": "Your Corp deck",
-      "participantBDeckHelp": "Participant B chooses their own decks when joining.",
+      "participantBDeckHelp": "Your opponent chooses their decks when joining.",
       "catalogBlocksStart": "Standard decks could not be loaded. Choose two personal decks or reload the catalog.",
-      "watchSimulation": "Watch simulation",
+      "watchSimulation": "Start simulation",
       "createLobby": "Create lobby",
-      "createMatch": "Create match",
+      "createMatch": "Start game",
       "startsRunner": "You start as Runner.",
       "startsCorp": "You start as Corp.",
       "sideRandomized": "The first side is randomized when the game starts.",
@@ -1656,7 +1654,7 @@
         "fixedPairingRepeat": "{count} games with the same sides and decks",
         "rulesMatch": "Single game to 7 agenda points",
         "testSetup": "Test setup with both deck pairs",
-        "joinerDecks": "Participant B chooses decks when joining",
+        "joinerDecks": "Your opponent chooses decks when joining",
         "aiPolicy": {
           "fixed": "Computer decks: standard",
           "selected": "Computer decks: selected",
@@ -1720,10 +1718,10 @@
       "aiDeckPairHelp": "Choose both computer decks above, directly below your own decks.",
       "aiBRunnerDeck": "Computer B · Runner deck",
       "aiRunnerDeck": "Computer · Runner deck",
-      "participantBRunnerDeck": "Participant B · Runner deck",
+      "participantBRunnerDeck": "Opponent’s Runner deck",
       "aiBCorpDeck": "Computer B · Corp deck",
       "aiCorpDeck": "Computer · Corp deck",
-      "participantBCorpDeck": "Participant B · Corp deck"
+      "participantBCorpDeck": "Opponent’s Corp deck"
     },
     "lobby": {
       "waitingForOpponent": "Waiting for opponent",
@@ -1823,6 +1821,17 @@
       },
       "rulesFormat": "Rules format",
       "deckFormatInvalid": "The decks do not meet the selected format or playability requirements. Open the editor for details."
+    },
+    "visibility": {
+      "spectators": "Spectators allowed",
+      "noReplay": "No public replay",
+      "replay": "Replay",
+      "yourReplay": "Your replay setting",
+      "private": "off",
+      "view": "view only",
+      "download": "with download",
+      "edit": "Edit",
+      "editLabel": "Edit visibility"
     }
   },
   "Decks": {
@@ -1854,8 +1863,10 @@
       "supportedExplanation": "The bot can carry out the essential steps of this strategy independently.",
       "immediateHitUnknown": "Whether the Runner bot can prepare and execute the required sequence of Faked Hits is unverified.",
       "evidence": "What has been demonstrated so far?",
-      "technical": "Technically playable",
-      "immediateHitScope": "This was a test of the Runner bot. Whether it can gather the cards and credits for a full sequence of hits is still unknown."
+      "technical": "Deck playable",
+      "immediateHitScope": "This was a test of the Runner bot. Whether it can gather the cards and credits for a full sequence of hits is still unknown.",
+      "mixed": "Varies by strategy",
+      "strategy": "Strategy"
     },
     "purpose": {
       "filter": "Filter by deck class",
@@ -3356,7 +3367,7 @@
       "markSelectionCount": "Mark for selection ({selected}/{total})",
       "selectedCount": "{selected}/{total} selected",
       "removeSelection": "Remove from selection",
-      "createMatch": "Create match",
+      "createMatch": "Set up game",
       "join": "Join",
       "reconnect": "Reconnect",
       "resume": "Resume",
@@ -3581,10 +3592,9 @@
     "joinStartFailed": "Joining could not be started.",
     "lanMatchClosed": "The selected game is no longer open. The games list was refreshed.",
     "joined": "Joined. You start as {side}.",
-    "recentNeedsToken": "Resuming requires a token from this tab. Enter the link or token again to reconnect.",
+    "recentSessionUnavailable": "There is no longer a matching session for this game in this tab.",
     "recentResuming": "Resuming the last session.",
     "recentLoadFailed": "The last session could not be loaded.",
-    "joinPrepared": "Joining is ready. The match ID has been filled in; add the current join or reconnect token from the link.",
     "storedDiscardedNext": "Saved game discarded. Another saved game is available.",
     "storedDiscardedNone": "Saved game discarded. There is no game to resume.",
     "paymentUnavailable": "The reserved payment ability is no longer available.",

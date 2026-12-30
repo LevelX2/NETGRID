@@ -761,7 +761,7 @@
     "navigation": {
       "catalog": "Catalogue",
       "decks": "Decks",
-      "games": "Parties",
+      "games": "Trouver une partie",
       "recent": "Mes parties",
       "options": "Options",
       "activeGame": "Partie en cours",
@@ -781,8 +781,7 @@
       "profileHelp": "Consultez vos statistiques et gérez votre portrait et votre compte.",
       "ariaLabel": "Partie en cours et outils",
       "startAriaLabel": "Sections de démarrage",
-      "play": "Jouer",
-      "deckEditor": "Éditeur de deck",
+      "play": "Nouvelle partie",
       "profile": "Profil",
       "account": "Compte"
     },
@@ -1225,7 +1224,7 @@
       "loading": "Chargement des jeux publics…",
       "empty": {
         "all": "Aucun jeu public trouvé.",
-        "open": "Aucun jeu ouvert trouvé.",
+        "open": "Aucune partie ouverte pour le moment.",
         "active": "Aucun jeu actif trouvé.",
         "finished": "Aucun jeu terminé trouvé."
       },
@@ -1303,7 +1302,8 @@
       },
       "details": "Détails de la partie",
       "ownMatch": "Votre partie",
-      "constructed": "Constructed"
+      "constructed": "Constructed",
+      "createGame": "Créer une partie"
     },
     "recent": {
       "title": "Mes parties",
@@ -1509,13 +1509,10 @@
         "saved": "Enregistré"
       },
       "resumeAvailable": "CV disponible",
-      "enterTokenAgain": "Entrez à nouveau le jeton",
+      "sessionUnavailable": "Indisponible dans cet onglet",
       "showMatchId": "Afficher l'identifiant de la match",
       "resumeSavedHelp": "Reprendre la session enregistrée",
-      "noUsableToken": "Ce jeu n'a plus de jeton de session utilisable.",
       "resume": "CV",
-      "connectWithTokenHelp": "Ouvre Rejoindre avec cet ID de match. Ajoutez le jeton à partir du lien.",
-      "connectWithToken": "Connectez-vous avec un jeton",
       "discardSavedHelp": "Supprime uniquement cette partie sauvegardée de ce navigateur. Le match côté serveur reste inchangé.",
       "discard": "Jeter"
     },
@@ -1582,14 +1579,14 @@
       "recoveryHint": "Si l'erreur persiste après le rechargement de la page, redémarrez le client Web local via le chemin de démarrage standard NETGRID."
     },
     "join": {
-      "byLink": "Saisir un lien d’invitation",
+      "byLink": "Rejoindre avec un lien d’invitation",
       "checkPin": "Vérifier le code PIN",
       "preselected": "L’hôte a choisi les decks des deux joueurs.",
       "loadingRules": "Chargement des règles …",
       "eligible": "Decks standard autorisés · Runner {runner} · Corpo {corp}",
       "checking": "Vérification des decks …",
       "joinOnly": "Rejoindre",
-      "joinLink": "Rejoindre le lien",
+      "joinLink": "Lien d’invitation",
       "playerProfile": "Profil du joueur",
       "guestName": "Nom de l'invité",
       "account": "Compte",
@@ -1598,9 +1595,10 @@
       "guestNameHelp": "Le nom d'invité que vous choisissez est utilisé pour ce jeu.",
       "runnerDeck": "Votre deck Runner",
       "corpDeck": "Votre deck Corp",
-      "manual": "Entrez manuellement",
       "joinWithDecks": "Rejoignez les decks",
-      "joining": "Connexion à la partie…"
+      "joining": "Connexion à la partie…",
+      "linkPlaceholder": "Collez le lien d’invitation complet",
+      "invalidLink": "Ce lien d’invitation est invalide ou incomplet. Copiez le lien entier depuis le salon."
     },
     "host": {
       "aiMatchesFull": "Toutes les places pour les parties avec ordinateur sont occupées. Vous pourrez commencer ici dès qu’une place se libère.",
@@ -1627,11 +1625,11 @@
       "matchCorpDeck": "Deck Corp pour cette partie",
       "yourRunnerDeck": "Votre deck Runner",
       "yourCorpDeck": "Votre deck Corp",
-      "participantBDeckHelp": "Le joueur B choisit ses decks en rejoignant la partie.",
+      "participantBDeckHelp": "Votre adversaire choisit ses decks en rejoignant la partie.",
       "catalogBlocksStart": "Les decks standard n'ont pas pu être chargés. Choisissez deux decks personnels ou rechargez le catalogue.",
-      "watchSimulation": "Regarder la simulation",
+      "watchSimulation": "Lancer la simulation",
       "createLobby": "Créer un lobby",
-      "createMatch": "Créer un match",
+      "createMatch": "Lancer la partie",
       "startsRunner": "Vous commencez sous le nom de Runner.",
       "startsCorp": "Vous commencez sous le nom de Corp.",
       "sideRandomized": "Le premier côté est randomisé au début du jeu.",
@@ -1656,7 +1654,7 @@
         "fixedPairingRepeat": "{count} parties avec les mêmes camps et decks",
         "rulesMatch": "Partie unique en 7 points d’agenda",
         "testSetup": "Partie test avec les deux paires de decks",
-        "joinerDecks": "Le participant B choisit les decks lors de son adhésion",
+        "joinerDecks": "Votre adversaire choisit ses decks en rejoignant la partie",
         "aiPolicy": {
           "fixed": "Decks de l’ordinateur : standard",
           "selected": "Decks de l’ordinateur : sélectionnés",
@@ -1720,10 +1718,10 @@
       "aiDeckPairHelp": "Choisissez les deux decks de l’ordinateur plus haut, juste sous les vôtres.",
       "aiBRunnerDeck": "Ordinateur B · Deck Runner",
       "aiRunnerDeck": "Ordinateur · Deck Runner",
-      "participantBRunnerDeck": "Participant B · Deck Runner",
+      "participantBRunnerDeck": "Deck Runner adverse",
       "aiBCorpDeck": "Ordinateur B · Deck Corpo",
       "aiCorpDeck": "Ordinateur · Deck Corpo",
-      "participantBCorpDeck": "Participant B · Deck Corp"
+      "participantBCorpDeck": "Deck Corp adverse"
     },
     "lobby": {
       "waitingForOpponent": "En attendant l'adversaire",
@@ -1823,6 +1821,17 @@
       },
       "rulesFormat": "Format de règles",
       "deckFormatInvalid": "Les decks ne respectent pas le format choisi ou les conditions de jeu. Consulter l’éditeur pour les détails."
+    },
+    "visibility": {
+      "spectators": "Spectateurs autorisés",
+      "noReplay": "Pas de replay public",
+      "replay": "Replay",
+      "yourReplay": "Votre choix de partage",
+      "private": "désactivé",
+      "view": "lecture seule",
+      "download": "avec téléchargement",
+      "edit": "Modifier",
+      "editLabel": "Modifier la visibilité"
     }
   },
   "Decks": {
@@ -1854,8 +1863,10 @@
       "supportedExplanation": "Le bot sait réaliser seul les étapes essentielles de cette stratégie.",
       "immediateHitUnknown": "On n’a pas vérifié que le bot du Runner sait préparer et exécuter la séquence de Faked Hits nécessaire.",
       "evidence": "Qu’a-t-on démontré jusqu’ici ?",
-      "technical": "Techniquement jouable",
-      "immediateHitScope": "Cette observation concerne le bot du Runner. On ignore encore s’il sait réunir les cartes et les crédits nécessaires à toute une série de coups."
+      "technical": "Deck jouable",
+      "immediateHitScope": "Cette observation concerne le bot du Runner. On ignore encore s’il sait réunir les cartes et les crédits nécessaires à toute une série de coups.",
+      "mixed": "Variable selon la stratégie",
+      "strategy": "Stratégie"
     },
     "purpose": {
       "filter": "Filtrer par classe de deck",
@@ -3356,7 +3367,7 @@
       "markSelectionCount": "Marque pour la sélection ({selected}/{total})",
       "selectedCount": "{selected}/{total} sélectionné",
       "removeSelection": "Supprimer de la sélection",
-      "createMatch": "Créer un match",
+      "createMatch": "Préparer la partie",
       "join": "Rejoindre",
       "reconnect": "Reconnecter",
       "resume": "CV",
@@ -3581,10 +3592,9 @@
     "joinStartFailed": "L'adhésion n'a pas pu démarrer.",
     "lanMatchClosed": "Le jeu sélectionné n'est plus ouvert. La liste des parties a été actualisée.",
     "joined": "Rejoint. Vous commencez sous le nom de {side}.",
-    "recentNeedsToken": "La reprise nécessite un jeton de cet onglet. Saisissez à nouveau le lien ou le jeton pour vous reconnecter.",
+    "recentSessionUnavailable": "Cet onglet ne contient plus de session correspondant à cette partie.",
     "recentResuming": "Reprise de la dernière séance.",
     "recentLoadFailed": "La dernière session n'a pas pu être chargée.",
-    "joinPrepared": "L'adhésion est prête. L'identifiant du match a été renseigné ; ajoutez le jeton de jointure ou de reconnexion actuel à partir du lien.",
     "storedDiscardedNext": "Partie sauvegardée rejetée. Une autre partie sauvegardée est disponible.",
     "storedDiscardedNone": "Partie sauvegardée rejetée. Il n'y a pas de match à reprendre.",
     "paymentUnavailable": "La capacité de paiement réservée n'est plus disponible.",

@@ -69,8 +69,8 @@ function render(
 ) {
   return elements(parseFragment(renderToStaticMarkup(createElement(IntlProvider, {
     messages, locale, timeZone: "UTC", children: createElement(PublicGamesPanel, {
-      settings, onSettings: () => {}, matches, loading: false, error: "", updatedAt: null, canJoinOpen: true,
-      rejoinableMatchIds, rejoiningMatchId: null, onRefresh: () => {}, onJoinOpen: () => {}, onRejoin: () => {},
+      settings, onSettings: () => {}, matches, loading: false, error: "", updatedAt: "2026-12-30T12:00:00Z", canJoinOpen: true,
+      rejoinableMatchIds, rejoiningMatchId: null, onRefresh: () => {}, onCreateGame: () => {}, onJoinOpen: () => {}, onRejoin: () => {},
     }),
   }))));
 }
@@ -84,6 +84,19 @@ function links(nodes: Element[]) {
 }
 
 describe("grouped public games list", () => {
+  it("omits empty groups and keeps a filtered list visible even if collapsed in All", () => {
+    const all = render([active]);
+    expect(all.filter(node => hasClass(node, "publicGamesGroupToggle"))).toHaveLength(1);
+    expect(text(find(all, "publicGamesCreate"))).toContain(de.Games.public.createGame);
+    const filtered = render([active], {
+      kind: "all", filter: "active", collapsedStatuses: ["active"],
+    });
+    expect(filtered.some(node => hasClass(node, "publicGamesGroupToggle"))).toBe(false);
+    expect(attr(find(filtered, "publicGamesList"), "hidden")).toBeUndefined();
+    expect(filtered.some(node => hasClass(node, "publicGamesCreate"))).toBe(false);
+    expect(render([open]).some(node => hasClass(node, "publicGamesCreate"))).toBe(false);
+  });
+
   it("groups open, active and completed matches in order and keeps counts under participant filtering", () => {
     const nodes = render([finished, active, open, {...active, matchId: "ai", matchMode: "ai_vs_ai"}],
       { kind: "human_vs_human", filter: "all", collapsedStatuses: ["finished"] });

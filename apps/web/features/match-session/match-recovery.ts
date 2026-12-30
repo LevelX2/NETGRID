@@ -350,26 +350,13 @@ export function matchRecovery({
       nextSession.matchId !== recentSession.matchId ||
       nextSession.side !== recentSession.side
     ) {
-      setEntryTab("play");
-      selectStartTab("join");
-      setJoinMatchId(recentSession.matchId);
-      setJoinToken("");
-      setNotice(noticeT("recentNeedsToken"));
+      setNotice(noticeT("recentSessionUnavailable"));
       return;
     }
     setRecentSession(null);
     setNotice(noticeT("recentResuming"));
     await restore(nextSession, "recent");
   };
-  const reconnectFromRecentSession = () => {
-    if (!recentSession) return;
-    setEntryTab("play");
-    selectStartTab("join");
-    setJoinMatchId(recentSession.matchId);
-    setJoinToken("");
-    setNotice(noticeT("joinPrepared"));
-  };
-
   const discardRecentSession = () => {
     if (!recentSession) return;
     const discardedSession = recentSession;
@@ -391,7 +378,6 @@ export function matchRecovery({
     restoreOnStart,
     reconnect,
     resumeRecentSession,
-    reconnectFromRecentSession,
     discardRecentSession,
   };
 }

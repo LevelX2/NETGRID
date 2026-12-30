@@ -2381,7 +2381,6 @@ function GamePage({
     restoreOnStart,
     reconnect,
     resumeRecentSession,
-    reconnectFromRecentSession,
     discardRecentSession,
   } = matchRecovery({
     feedback,
@@ -3742,6 +3741,7 @@ function GamePage({
               mode={mode}
               recoverySelected={recoveryTabSelected}
               selectStartTab={selectStartTab}
+              onJoinLink={setup.openJoinLink}
               waitingLobby={continueGames(true)}
               hasRecentSession={Boolean(
                 recentSession &&
@@ -3767,7 +3767,6 @@ function GamePage({
                   onCopyReconnectLink={copyReconnectLink}
                   onLeaveMatch={leaveMatch}
                   onResumeRecentSession={resumeRecentSession}
-                  onReconnectFromRecentSession={reconnectFromRecentSession}
                   onDiscardRecentSession={discardRecentSession}
                 />
               }
@@ -3925,12 +3924,8 @@ function GamePage({
                   pin={joinPin}
                   setPin={setJoinPin}
                   joinLinkInput={joinLinkInput}
-                  joinMatchId={joinMatchId}
-                  joinToken={joinToken}
                   canSubmitJoin={canSubmitJoin}
                   onJoinLinkInput={updateJoinLinkInput}
-                  onJoinMatchId={setJoinMatchId}
-                  onJoinToken={setJoinToken}
                   onJoinMatch={joinMatch}
                 />
               }
@@ -3941,10 +3936,9 @@ function GamePage({
               {...publicGamesPanelProps}
               key={accountSession.account?.accountId}
               canJoinOpen={!session && !practice}
-              onJoinLink={() => {
-                updateJoinLinkInput("");
+              onCreateGame={() => {
+                selectStartTab("host");
                 setEntryTab("play");
-                selectStartTab("join");
               }}
             />
           ),

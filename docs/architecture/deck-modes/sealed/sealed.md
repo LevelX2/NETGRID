@@ -44,9 +44,10 @@ mit Constructed in der bestehenden Validierung und der Rules Engine.
 
 ## Start und Einladung
 
-Unter **Spiel → Sealed** stehen „Neues Spiel“, „Einladung annehmen“ und
-„Vorbereitung fortsetzen“ zur Wahl. **Meine Spiele** bietet ebenfalls
-Zugang zu eigenen Vorbereitungen und Einladungen. „Liste aktualisieren“
+Unter **Neues Spiel → Sealed** stehen „Neues Spiel“, „Einladung annehmen“ und
+„Vorbereitung fortsetzen“ zur Wahl. Einen neuen Code gibt man nur unter
+**Neues Spiel → Sealed → Einladung annehmen** ein. **Meine Spiele** zeigt
+bestehende Vorbereitungen und offene Einladungen. „Liste aktualisieren“
 liest den Serverstand erneut. Eine leere Liste bedeutet, dass es für dieses
 Konto gerade keine passende Vorbereitung gibt. Für die Teilnahme ist ein
 dauerhaftes Konto erforderlich.

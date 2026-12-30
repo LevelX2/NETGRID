@@ -3,7 +3,7 @@ import { ReplaySharingChoice, type ReplayChoice } from "./ReplaySharingChoice";
 import type { PlayerClockGraceReset, RulesFormatId } from "@netgrid/shared";
 
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
-import { useId, type ReactNode } from "react";
+import { useId, type ReactNode, type Ref } from "react";
 import type { TraceRulesProfile } from "@netgrid/shared";
 import { useTranslations } from "use-intl/react";
 
@@ -37,6 +37,7 @@ type MatchStartLocalDeck = {
 };
 
 export function MatchStartAdvancedOptions({
+  detailsRef,
   rulesFormatId,
   useSecondaryDeckSlots,
   showAiDeckPair,
@@ -95,6 +96,7 @@ export function MatchStartAdvancedOptions({
   onOpenStandardDeck,
   onOpenLocalDeck,
 }: {
+  detailsRef: Ref<HTMLDetailsElement>;
   rulesFormatId: RulesFormatId | undefined;
   isHumanVsHuman: boolean;
   useSecondaryDeckSlots: boolean;
@@ -162,6 +164,7 @@ export function MatchStartAdvancedOptions({
   const resetHelp = useId();
   return (
     <details
+      ref={detailsRef}
       className="advancedMatchOptions"
       data-testid="advanced-match-options"
     >

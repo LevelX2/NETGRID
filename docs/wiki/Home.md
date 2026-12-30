@@ -8,7 +8,7 @@ Play on a **phone, tablet or desktop**. Use touch controls to arrange your cards
 
 **New to the beta?** Click **Play online** above and choose **Register**. If prompted, follow the link in your email. Then pick a username, display name and password. You’re signed in automatically. You don’t need an invitation code or a download. If all slots are taken, you can still register and [wait for a slot](FAQ-and-troubleshooting.md#what-if-the-beta-server-is-full).
 
-**Playing solo?** Open **Play → Human vs Computer** as the Runner or the Corp. You can [review your game afterwards](AI-and-replays.md#review-a-finished-game). A [local Windows installation](Installation.md#one-windows-pc) also lets you [watch two computer players](AI-and-replays.md#watch-a-game).
+**Playing solo?** Open **New game → Human vs Computer** as the Runner or the Corp. You can [review your game afterwards](AI-and-replays.md#review-a-finished-game). A [local Windows installation](Installation.md#one-windows-pc) also lets you [watch two computer players](AI-and-replays.md#watch-a-game).
 
 **Playing with a friend?** [Create a private lobby and share its link](Your-first-game.md#invite-a-friend). If you’ve received a link, open it in your browser and sign in on the same server.
 

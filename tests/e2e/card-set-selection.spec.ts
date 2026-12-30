@@ -68,7 +68,7 @@ test("Eine ungültige Account-Setauswahl gelangt nicht in den Seitenzustand", as
   });
   await page.goto(BASE_URL);
   await expect(page.locator(".entryTabs .playerIdentity")).toBeVisible();
-  await page.getByRole("button", { name: "Spiel", exact: true }).click();
+  await page.getByRole("button", { name: "Neues Spiel", exact: true }).click();
   await expect(
     page
       .getByRole("alert")
@@ -91,7 +91,7 @@ test("Eine ungültige Account-Setauswahl gelangt nicht in den Seitenzustand", as
   await page.unroute("**/api/account/match-start-preferences");
   await page.reload();
   await expect(page.locator(".entryTabs .playerIdentity")).toBeVisible();
-  await page.getByRole("button", { name: "Spiel", exact: true }).click();
+  await page.getByRole("button", { name: "Neues Spiel", exact: true }).click();
   await waitForMatchStartPreferences(page);
   await expect(page.getByTestId("setup-screen")).toBeVisible();
   await expect(disclosure.locator("summary")).toHaveText(
@@ -237,7 +237,7 @@ for (const locale of ["de", "en", "fr"] as const) {
 
     await page
       .getByRole("button", {
-        name: /^(Deck-Editor|Deck editor|Éditeur de deck)$/,
+        name: "Decks", exact: true,
       })
       .click();
     await page
@@ -265,7 +265,7 @@ for (const locale of ["de", "en", "fr"] as const) {
       await catalogPicker.screenshot({
         path: testInfo.outputPath("set-filter-desktop.png"),
       });
-      await page.getByRole("button", { name: "Spiel", exact: true }).click();
+      await page.getByRole("button", { name: "Neues Spiel", exact: true }).click();
       await expectContained(matchPicker, 1280);
       await matchPicker.screenshot({
         path: testInfo.outputPath("set-pool-desktop.png"),

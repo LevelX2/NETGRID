@@ -408,13 +408,14 @@ test("Spielstart zeigt den Account kompakt und erklärt die Startseiten der KI-S
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(BASE_URL);
   const navigation = page.locator(".entryTabs");
-  await expect(navigation.getByRole("button").first()).toHaveText("Spiele");
-  await expect(navigation.locator('[aria-current="page"]')).toHaveText("Spiele");
+  await expect(navigation.getByRole("button").first()).toHaveText("Spiele finden");
+  await expect(navigation.locator('[aria-current="page"]')).toHaveText("Spiele finden");
   await expect(page.getByTestId("public-games-panel")).toBeVisible();
+  await expect(page.getByTestId("join-by-link")).toHaveCount(0);
   const identity = navigation.locator(".playerIdentity");
   await expect(identity).toHaveAttribute("title", displayName);
   const profileTab = navigation.getByRole("button", { name: /Profil/ });
-  const playTab = navigation.getByRole("button", { name: "Spiel", exact: true });
+  const playTab = navigation.getByRole("button", { name: "Neues Spiel", exact: true });
   await expect(profileTab).toBeVisible();
   expect(
     await profileTab.evaluate(
@@ -437,6 +438,7 @@ test("Spielstart zeigt den Account kompakt und erklärt die Startseiten der KI-S
   expect(accountBox?.height).toBeLessThanOrEqual(44);
 
   await page.getByTestId("play-mode-ai-vs-ai").click();
+  await expect(page.getByTestId("create-match")).toHaveText(de.MatchStart.host.watchSimulation);
   await page.getByTestId("match-format-two-game-side-swap").click();
   await expect(page.getByTestId("rules-format-select")).toBeVisible();
   await expect(
@@ -449,11 +451,17 @@ test("Spielstart zeigt den Account kompakt und erklärt die Startseiten der KI-S
   await expect(
     page.getByRole("button", { name: "Beitreten", exact: true }),
   ).toHaveCount(0);
-  await page
-    .getByRole("button", { name: de.AppShell.navigation.games, exact: true })
-    .click();
-  await page.getByTestId("join-by-link").click();
-  await expect(page.getByTestId("join-link-input")).toBeVisible();
+  const invitation = page.getByTestId("join-by-link");
+  await expect(invitation).toHaveAccessibleName(de.MatchStart.join.byLink);
+  await invitation.click();
+  await expect(invitation).toHaveCount(0);
+  const link = page.getByTestId("join-link-input");
+  await expect(link).toBeFocused();
+  await expect(page.locator(".joinConsole input")).toHaveCount(1);
+  await link.fill("https://example.invalid/?matchId=incomplete");
+  await expect(link).toHaveAccessibleDescription(de.MatchStart.join.invalidLink);
+  await link.clear();
+  await expect(link).toHaveAttribute("aria-invalid", "false");
   await expect(page.locator(".joinConsole .deckSlotTrigger")).toHaveCount(0);
 });
 

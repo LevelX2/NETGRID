@@ -56,8 +56,8 @@ export function PublicGamesPanel({
   rejoinableMatchIds,
   rejoiningMatchId,
   onRefresh,
+  onCreateGame,
   onJoinOpen,
-  onJoinLink,
   onRejoin,
 }: {
   settings: PublicGamesSettings;
@@ -71,12 +71,11 @@ export function PublicGamesPanel({
   rejoiningMatchId: string | null;
   onRefresh(): void;
   onJoinOpen(entry: PublicMatchEntry, pin?: string): void;
-  onJoinLink?(): void;
+  onCreateGame?(): void;
   onRejoin(entry: PublicMatchEntry): void;
 }) {
   const locale = useLocale();
   const t = useTranslations("Games.public");
-  const joinT = useTranslations("MatchStart.join");
   const { kind, filter, collapsedStatuses } = settings;
   const groupId = useId();
   const [pinMatch, setPinMatch] = useState<string | null>(null);
@@ -87,14 +86,14 @@ export function PublicGamesPanel({
     }));
   }, [matches, kind]);
   const total = groups.reduce((count, group) => count + group.entries.length, 0);
-  const visibleGroups = groups.filter((group) => filter === "all" || group.status === filter);
-  const visibleCount = visibleGroups.reduce((count, group) => count + group.entries.length, 0);
-  function chooseFilter(candidate: PublicGamesSettings["filter"]) {
-    onSettings({
-      ...settings, filter: candidate,
-      collapsedStatuses: collapsedStatuses.filter((status) => status !== candidate),
-    });
-  }
+  const grouped = filter === "all";
+  const visibleGroups = groups.filter(
+    ({ status, entries }) => entries.length > 0 && (grouped || status === filter),
+  );
+  const offerCreation =
+    canJoinOpen && onCreateGame && updatedAt !== null && !loading && !error &&
+    (grouped || filter === "open") &&
+    !matches.some((entry) => entry.status === "open");
   function toggleGroup(status: PublicGamesStatus) {
     onSettings({
       ...settings,
@@ -132,17 +131,6 @@ export function PublicGamesPanel({
       </div>
 
       <div className="publicGamesToolbar">
-        {canJoinOpen && onJoinLink && (
-          <button
-            type="button"
-            className="button"
-            data-testid="join-by-link"
-            onClick={onJoinLink}
-          >
-            <LogIn size={15} />
-            {joinT("byLink")}
-          </button>
-        )}
         <label>
           {t("kind")}{" "}
           <select
@@ -167,7 +155,7 @@ export function PublicGamesPanel({
             <button
               className={`button ${filter === candidate ? "active" : ""}`}
               key={candidate}
-              onClick={() => chooseFilter(candidate)}
+              onClick={() => onSettings({ ...settings, filter: candidate })}
               type="button"
               data-testid={`public-games-filter-${candidate}`}
               aria-pressed={filter === candidate}
@@ -184,30 +172,39 @@ export function PublicGamesPanel({
           {error}
         </p>
       ) : null}
-      {!error && visibleCount === 0 && (
+      {offerCreation ? (
+        <div className="publicGamesCreate">
+          <span>{t("empty.open")}</span>
+          <button type="button" className="button" onClick={onCreateGame}>
+            {t("createGame")}
+          </button>
+        </div>
+      ) : !error && !visibleGroups.length && (
         <p className="publicGamesEmpty">
           {loading ? t("loading") : t(`empty.${filter}`)}
         </p>
       )}
-      {(!error || visibleCount > 0) && visibleGroups.map(({ status, entries }) => {
-        const expanded = !collapsedStatuses.includes(status);
+      {visibleGroups.map(({ status, entries }) => {
+        const expanded = !grouped || !collapsedStatuses.includes(status);
         const id = `${groupId}-${status}`;
         return (
-          <section className={`publicGamesGroup ${status}`} key={status} aria-labelledby={`${id}-heading`}>
-            <h3 id={`${id}-heading`}>
-              <button
-                type="button"
-                className="button publicGamesGroupToggle"
-                data-testid={`public-games-group-${status}`}
-                aria-expanded={expanded}
-                aria-controls={id}
-                onClick={() => toggleGroup(status)}
-              >
-                <span className="publicGamesGroupMarker" aria-hidden="true" />
-                {t(`group.${status}`)} <span className="publicGamesCount">{entries.length}</span>
-                <ChevronDown size={16} aria-hidden="true" />
-              </button>
-            </h3>
+          <section className={`publicGamesGroup ${status}`} key={status} aria-label={t(`group.${status}`)}>
+            {grouped && (
+              <h3>
+                <button
+                  type="button"
+                  className="button publicGamesGroupToggle"
+                  data-testid={`public-games-group-${status}`}
+                  aria-expanded={expanded}
+                  aria-controls={id}
+                  onClick={() => toggleGroup(status)}
+                >
+                  <span className="publicGamesGroupMarker" aria-hidden="true" />
+                  {t(`group.${status}`)} <span className="publicGamesCount">{entries.length}</span>
+                  <ChevronDown size={16} aria-hidden="true" />
+                </button>
+              </h3>
+            )}
             <ol className="publicGamesList" id={id} hidden={!expanded}>
               {entries.map((entry) => (
                 <li key={entry.matchId}>

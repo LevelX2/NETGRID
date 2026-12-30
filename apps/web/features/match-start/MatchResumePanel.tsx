@@ -19,7 +19,6 @@ export function MatchResumePanel({
   onCopyReconnectLink,
   onLeaveMatch,
   onResumeRecentSession,
-  onReconnectFromRecentSession,
   onDiscardRecentSession,
 }: {
   showingSessionRecovery: boolean;
@@ -32,7 +31,6 @@ export function MatchResumePanel({
   onCopyReconnectLink(): void;
   onLeaveMatch(): void;
   onResumeRecentSession(): void;
-  onReconnectFromRecentSession(): void;
   onDiscardRecentSession(): void;
 }) {
   const t = useTranslations("MatchStart.resume");
@@ -113,7 +111,7 @@ export function MatchResumePanel({
             : t("status.saved")}
           {canResumeRecentSession
             ? ` · ${t("resumeAvailable")}`
-            : ` · ${t("enterTokenAgain")}`}
+            : ` · ${t("sessionUnavailable")}`}
         </p>
         <details className="matchIdDetails">
           <summary>{t("showMatchId")}</summary>
@@ -124,7 +122,7 @@ export function MatchResumePanel({
         <span
           className="resumeActionTooltip"
           data-tooltip={
-            canResumeRecentSession ? t("resumeSavedHelp") : t("noUsableToken")
+            canResumeRecentSession ? t("resumeSavedHelp") : t("sessionUnavailable")
           }
         >
           <button
@@ -135,19 +133,6 @@ export function MatchResumePanel({
           >
             <Cable size={15} />
             {t("resume")}
-          </button>
-        </span>
-        <span
-          className="resumeActionTooltip"
-          data-tooltip={t("connectWithTokenHelp")}
-        >
-          <button
-            className="button"
-            onClick={onReconnectFromRecentSession}
-            type="button"
-          >
-            <Link2 size={15} />
-            {t("connectWithToken")}
           </button>
         </span>
         <span

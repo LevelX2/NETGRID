@@ -203,7 +203,7 @@ test("an open game page refreshes mode and profile selection on return", async (
     page.getByRole("button", { name: "Lui", exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Lui", exact: true }).click();
-  await expect(page.locator('.entryTabs [aria-current="page"]')).toHaveText("Spiele");
+  await expect(page.locator('.entryTabs [aria-current="page"]')).toHaveText("Spiele finden");
   await page.getByRole("button", { name: /Lui.*Profil/ }).click();
   await expect(
     page

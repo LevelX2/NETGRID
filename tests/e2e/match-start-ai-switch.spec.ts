@@ -70,7 +70,7 @@ test("Gespeichertes KI gegen KI wechselt bei gesperrter Spielart auf Mensch gege
     expect(response.ok()).toBe(true);
     if (!aiVsAiOpen)
       expect((await response.json()).preferences.playMode).toBe("ai_vs_ai");
-    await page.getByRole("button", { name: "Spiel", exact: true }).click();
+    await page.getByRole("button", { name: "Neues Spiel", exact: true }).click();
     await expect(page.getByTestId("match-start-account-name")).toBeVisible();
     await waitForMatchStartPreferences(page);
   }

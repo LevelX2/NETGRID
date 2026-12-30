@@ -221,6 +221,7 @@ describe("V1.0.4 match start derivation", () => {
       joinToken: "local_token",
     });
     expect(parseJoinLinkInput("not a join link")).toBeNull();
+    expect(parseJoinLinkInput("ftp://example.invalid/?matchId=m&joinToken=t")).toBeNull();
     expect(parseJoinLinkInput("?matchId=missing-token")).toBeNull();
   });
 

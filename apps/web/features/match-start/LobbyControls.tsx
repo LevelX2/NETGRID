@@ -5,6 +5,7 @@ import {
   type LobbyTag,
 } from "@netgrid/shared";
 import { Check, EyeOff, Globe, Link2, LockKeyhole } from "lucide-react";
+import type { Ref } from "react";
 import { useTranslations } from "use-intl/react";
 
 const accessIcons = { public: Globe, pin: LockKeyhole, private: Link2 };
@@ -94,7 +95,8 @@ export function LobbyControls({
   setOptions,
   pin,
   setPin,
-}: LobbySetup) {
+  accessRef,
+}: LobbySetup & { accessRef?: Ref<HTMLButtonElement> }) {
   const t = useTranslations("MatchStart.access");
   const { access, tags } = options;
   return (
@@ -109,6 +111,7 @@ export function LobbyControls({
                 key={value}
                 type="button"
                 className="button"
+                ref={access === value ? accessRef : undefined}
                 aria-pressed={access === value}
                 onClick={() => {
                   if (value !== access) {

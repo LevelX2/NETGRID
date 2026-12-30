@@ -4,7 +4,7 @@ Suppose the Runner can afford to start a run but might run out of credits at the
 
 ## Choosing a Corporation opponent
 
-When playing Runner against the computer, open **Advanced options → Corp bot** in **Play**. Choose **Oldboy 0.9** (default) or **Maestro 0.1** (experimental). Maestro compares competing plans, such as protecting HQ or using the same ICE to build a new fort. The choice carries over when you switch sides in a series. Both options use the same Runner-Bot. The versions are shown in the selector. The Sealed deck-building bot builds a list from its own pool; the selected playing bot then plays that list.
+When playing Runner against the computer, open **Advanced options → Corp bot** in **New game**. Choose **Oldboy 0.9** (default) or **Maestro 0.1** (experimental). Maestro compares competing plans, such as protecting HQ or using the same ICE to build a new fort. The choice carries over when you switch sides in a series. Both options use the same Runner-Bot. The versions are shown in the selector. The Sealed deck-building bot builds a list from its own pool; the selected playing bot then plays that list.
 
 ## A plan can span several clicks
 

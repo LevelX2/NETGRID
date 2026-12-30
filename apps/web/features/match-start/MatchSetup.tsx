@@ -1,4 +1,5 @@
 "use client";
+import { Link2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslations } from "use-intl/react";
 type StartTab = "host" | "join" | "resume";
@@ -7,6 +8,7 @@ export function MatchSetup({
   mode,
   recoverySelected,
   selectStartTab,
+  onJoinLink,
   hasRecentSession,
   showingSessionRecovery,
   formatError,
@@ -22,6 +24,7 @@ export function MatchSetup({
   practice?: boolean;
   recoverySelected: boolean;
   selectStartTab: (tab: StartTab) => void;
+  onJoinLink: (() => void) | null;
   hasRecentSession: boolean;
   showingSessionRecovery: boolean;
   formatError: ReactNode;
@@ -37,6 +40,7 @@ export function MatchSetup({
   const activeStartTab =
     recoverySelected && hasRecoveryStartTab ? "resume" : mode;
   const gameT = useTranslations("Board.page"),
+    joinT = useTranslations("MatchStart.join"),
     noticeT = useTranslations("Notices"),
     deckFormatsT = useTranslations("Decks.formats");
   return (
@@ -91,6 +95,17 @@ export function MatchSetup({
               {gameT("preferencesLoading")}
             </p>
           ) : null}
+          {onJoinLink && (
+            <button
+              type="button"
+              className="matchInviteLink"
+              data-testid="join-by-link"
+              onClick={onJoinLink}
+            >
+              <Link2 size={15} aria-hidden="true" />
+              {joinT("byLink")}
+            </button>
+          )}
         </>
       ) : (
         join
