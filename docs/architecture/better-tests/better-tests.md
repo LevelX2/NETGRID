@@ -351,21 +351,32 @@ Zum Abschluss sind damit 308 Vergleichspfade unverändert, einer später geände
 und zwei entfernt. Die Erstzuordnung bleibt nachvollziehbar erhalten.
 
 Von den 169 nach BT-141 verbliebenen Paketen für 275 vorhandene Dateien sind
-34 abgenommen; für die **135 noch offenen neuen Pakete** gilt:
+34 abgenommen. Die Auftragsliste zeigte am 30.12.2026 um 07:55 MEZ für
+die **135 noch offenen neuen Pakete** folgenden Stand.
 
 | Status                       | Pakete | Voraussetzung                                                                                                                                                                                              |
 | ---------------------------- | -----: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| BEREIT/P3                    |    113 | Gebundene Quellen und gezielte Prüfaufträge stehen bereit.                                                                                                                                                 |
-| BLOCKIERT/P3 · Meister D     |     13 | Bestätigte lokale D-Abnahme und erneuter Abgleich von Quellstand und Schreibbereich. Keine erneute C-Implementierung oder D-Vorwegnahme.                                                                   |
+| BEREIT/P3 · Meister D       |     13 | BT-003, BT-093 und BT-095 bis BT-105 sind nach der lokalen Abnahme von D-v3 und erneutem Quellenabgleich freigegeben. |
+| BLOCKIERT/P3 · weitere Pakete |   113 | Bei der Einreihung bereit, inzwischen mit eigenen Sperrgründen auf den Auftragsseiten. Diese Pakete bleiben unverändert. |
 | BLOCKIERT/P3 · Browser       |      8 | Ein tatsächlich funktionierender isolierter E2E-Prüfweg; der dokumentierte Dot-Cloud-Starter scheitert an `tsx`-CLI-IPC mit `listen EPERM`. Lokale Browserverfügbarkeit ersetzt diese Voraussetzung nicht. |
 | BLOCKIERT/P3 · Quellabgleich |      1 | BT-122 mit der parallelen CHR-11c.2-Integration abgleichen und aktuell neu binden.                                                                                                                         |
 
-Der vollständige private Quellpatch rekonstruiert den festen Prüfstand aus dem
+Für die **13 freigegebenen Pakete** führen im [Register](test-assignments.json)
+`meisterDRelease` und je Auftrag `currentScopes`. Der private Patch
+`BT-Meister-b880cb4b59.patch.txt` rekonstruiert aus `e0a91791bb` den Stand
+`b880cb4b59`. Git-Tree, Dateiprüfsummen und 78 eindeutige Deklarationen
+in vier Dateien sind abgeglichen. In BT-097 wurde der Vergleich der
+Kampagnenfortsetzung umbenannt und fachlich geändert. Die sechs zusätzlich
+angelegten Tests in der Meister-Datei und die früheren Abnahmen F06 und F73
+bleiben ausgeschlossen. Die [Abnahme von D](../ai/projekt-meister.md#was-sich-seit-der-modulprüfung-geändert-hat)
+gibt die Testpflege frei. Die 13 Testaufträge bleiben offen.
+
+Der ursprüngliche private Quellpatch rekonstruiert den festen Prüfstand aus dem
 für Dot erreichbaren GitHub-Commit
 `c29236255e0507285a6b1f549ab1c8de5afab0f1`. Seine 1.192.682 Byte und SHA-256
 `c0abbb5f3e2ac208dfdedd7bf98a8ab2331271e5dd80b90b712b88e6224b10f0` sowie der
 erwartete Git-Tree `1288769dd60da2c4755838e5de6712d27aa3db48` sind im Register
-und auf jeder Auftragsseite gebunden. Der Patch wurde mit einem separaten
+und auf den übrigen Auftragsseiten gebunden. Der Patch wurde mit einem separaten
 Git-Index rekonstruiert und vollständig aus dem Space zurückgelesen. Das ist
 keine Freigabe, alte Quellen über neuere Änderungen zu spielen. Vor der
 Bearbeitung und lokalen Übernahme Quellstand und Status erneut abgleichen.

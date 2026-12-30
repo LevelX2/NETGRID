@@ -160,10 +160,11 @@ and require 13 named decks instead of fixed global group counts. All 18 harmless
 counterprobes pass, all 18 deliberately broken observations fail, and the 234
 restored variants pass. The 18-root strict typecheck has no diagnostics.
 Existing declarations and parameters are preserved; production code is unchanged.
-There are now 135 open BT packets: 113 ready and 22 blocked
-(13 awaiting separate Meister-D acceptance and scope reconciliation, eight
-awaiting a working isolated Cloud E2E executor, BT-122 awaiting a fresh source
-and acceptance reconciliation after concurrent CHR-11c.2 changes in cb14b6ba607).
+At 07:55 CET on 30 December the queue showed 13 ready and 122 blocked
+among 135 open BT packets. Local [Meister D acceptance](../architecture/ai/projekt-meister.md#was-sich-seit-der-modulprüfung-geändert-hat)
+and a fresh comparison of 78 declarations on b880cb4b59 released BT-003,
+BT-093 and BT-095 through BT-105. The 122 holds include eight Cloud E2E
+prerequisites, BT-122 and 113 holds recorded since the initial handoff.
 Seven files have only limited
 follow-up scopes. The accepted BT-021 slice leaves three other assignments
 in human-ai-interruption.test.ts open. Accepted links are in the existing

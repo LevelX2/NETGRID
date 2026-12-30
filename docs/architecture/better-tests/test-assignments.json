@@ -3621,6 +3621,14 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
+      "currentStatus": "BEREIT",
+      "currentScopes": [
+        {
+          "path": "apps/server/src/ai-decision-input-worker.native.test.ts",
+          "sourceSha256": "8e2f0a879f36158f65eb2545d9aebb4acb6b11da5cc1e7f2ca79fb771edc9cd3",
+          "lines": [126]
+        }
+      ],
       "scopes": [
         {
           "path": "apps/server/src/ai-decision-input-worker.native.test.ts",
@@ -6271,6 +6279,19 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
+      "currentStatus": "BEREIT",
+      "currentScopes": [
+        {
+          "path": "packages/ai/src/simulation/corp-strategy-choice-review.native.test.ts",
+          "sourceSha256": "5e7c6a555961221c68edec38868ef222f35ff917a8201c12c4ce4df17bff73af",
+          "lines": [57]
+        },
+        {
+          "path": "packages/ai/src/simulation/corp-strategy-choice-routes.native.test.ts",
+          "sourceSha256": "fd471a4593f07fe0097edecdb24734a22a44dfd1e609781afb5f91ced29749e0",
+          "lines": [27]
+        }
+      ],
       "scopes": [
         {
           "path": "packages/ai/src/simulation/corp-strategy-choice-review.native.test.ts",
@@ -6343,6 +6364,14 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
+      "currentStatus": "BEREIT",
+      "currentScopes": [
+        {
+          "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
+          "sourceSha256": "0f07d8bfadcdab39aa1af17d669cb2a3a7a574d376314bb02dd31cafc83aa7a0",
+          "lines": [790, 799, 931, 954, 965, 994, 1034, 1058]
+        }
+      ],
       "scopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -6401,6 +6430,14 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
+      "currentStatus": "BEREIT",
+      "currentScopes": [
+        {
+          "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
+          "sourceSha256": "0f07d8bfadcdab39aa1af17d669cb2a3a7a574d376314bb02dd31cafc83aa7a0",
+          "lines": [1252, 1356, 1418, 1470, 1500, 1545, 1606, 1685, 1751, 1790, 1844]
+        }
+      ],
       "scopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -6474,6 +6511,14 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
+      "currentStatus": "BEREIT",
+      "currentScopes": [
+        {
+          "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
+          "sourceSha256": "0f07d8bfadcdab39aa1af17d669cb2a3a7a574d376314bb02dd31cafc83aa7a0",
+          "lines": [1924, 2002, 2019, 2069, 2151, 2183]
+        }
+      ],
       "scopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -6522,6 +6567,14 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
+      "currentStatus": "BEREIT",
+      "currentScopes": [
+        {
+          "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
+          "sourceSha256": "0f07d8bfadcdab39aa1af17d669cb2a3a7a574d376314bb02dd31cafc83aa7a0",
+          "lines": [2302, 2386, 2405, 2417, 2474, 2512, 2565]
+        }
+      ],
       "scopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -6575,6 +6628,14 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
+      "currentStatus": "BEREIT",
+      "currentScopes": [
+        {
+          "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
+          "sourceSha256": "0f07d8bfadcdab39aa1af17d669cb2a3a7a574d376314bb02dd31cafc83aa7a0",
+          "lines": [2636, 2755, 2940, 2994, 3134]
+        }
+      ],
       "scopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -6618,6 +6679,14 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
+      "currentStatus": "BEREIT",
+      "currentScopes": [
+        {
+          "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
+          "sourceSha256": "0f07d8bfadcdab39aa1af17d669cb2a3a7a574d376314bb02dd31cafc83aa7a0",
+          "lines": [3165, 3260, 3364, 3408]
+        }
+      ],
       "scopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -6656,6 +6725,14 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
+      "currentStatus": "BEREIT",
+      "currentScopes": [
+        {
+          "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
+          "sourceSha256": "0f07d8bfadcdab39aa1af17d669cb2a3a7a574d376314bb02dd31cafc83aa7a0",
+          "lines": [3587, 3753, 3821, 3920, 3978]
+        }
+      ],
       "scopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -6699,6 +6776,14 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
+      "currentStatus": "BEREIT",
+      "currentScopes": [
+        {
+          "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
+          "sourceSha256": "0f07d8bfadcdab39aa1af17d669cb2a3a7a574d376314bb02dd31cafc83aa7a0",
+          "lines": [4156, 4330, 4380, 4446, 4598]
+        }
+      ],
       "scopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -6742,6 +6827,14 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
+      "currentStatus": "BEREIT",
+      "currentScopes": [
+        {
+          "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
+          "sourceSha256": "0f07d8bfadcdab39aa1af17d669cb2a3a7a574d376314bb02dd31cafc83aa7a0",
+          "lines": [4663, 4775, 4823, 4886, 4931, 4972, 5086, 5105]
+        }
+      ],
       "scopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -6800,6 +6893,14 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
+      "currentStatus": "BEREIT",
+      "currentScopes": [
+        {
+          "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
+          "sourceSha256": "0f07d8bfadcdab39aa1af17d669cb2a3a7a574d376314bb02dd31cafc83aa7a0",
+          "lines": [5198, 5358, 5430, 5451, 5519, 5578, 5638, 5680]
+        }
+      ],
       "scopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -6858,6 +6959,14 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
+      "currentStatus": "BEREIT",
+      "currentScopes": [
+        {
+          "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
+          "sourceSha256": "0f07d8bfadcdab39aa1af17d669cb2a3a7a574d376314bb02dd31cafc83aa7a0",
+          "lines": [5734, 5829, 5865, 5889, 6038, 6194, 6441, 6474]
+        }
+      ],
       "scopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -8933,14 +9042,15 @@
     }
   ],
   "currentState": {
-    "observedMain": "e0a91791bb0d75aa811fe02d6277f92474810523",
+    "observedMain": "b880cb4b59c54e045d0f6406f6bcbd98f7d560d3",
     "activeNewPackets": 135,
-    "ready": 113,
-    "blocked": 22,
+    "ready": 13,
+    "blocked": 122,
     "withdrawn": 1,
     "activeNewlyAssignedFiles": 275,
     "removedFiles": 2,
-    "protectedMeisterDPackets": 13,
+    "protectedMeisterDPackets": 0,
+    "additionalBlockedAfterBT122": 113,
     "missingE2EExecutorPackets": 8,
     "originalOpenTQPackets": 38,
     "activeTestQualityPackets": 173,
@@ -8952,13 +9062,46 @@
       "packages/engine/src/index-tests/mechanics/delayed-agenda-installation.test.ts",
       "packages/engine/src/index-tests/mechanics/territory-trash.test.ts"
     ],
-    "note": "34 BT-Rückgaben am 30.12.2026 lokal abgenommen: 15 Pakete mit Änderungen, 19 begründet unverändert; 50 unterschiedliche Testdateien mit 421 gebundenen Varianten geprüft. 49 Dateien vollständig, human-ai-interruption.test.ts nur im BT-021-Teilbereich. 135 neue Pakete bleiben offen (113 BEREIT/P3, 22 BLOCKIERT/P3); dazu 38 ursprüngliche offene TQ-Pakete. BT-141 entfällt weiterhin. Unveränderte Erstzuordnung und Quellbindungen bleiben erhalten.",
-    "previousObservedMain": "1de074ee2b40aa8b2c82e0b892f7d0743b499518",
+    "note": "Die Liste am 30.12.2026 um 07:55 MEZ enthält 13 nach Abnahme von Meister D freigegebene und 122 blockierte BT-Pakete. Neben BT-122 und acht E2E-Paketen stehen weitere 113 Pakete in der Liste auf BLOCKIERT. Die 34 abgenommenen Pakete und BT-141 bleiben unverändert. Die Einzelaufträge im Space führen die laufenden Rückmeldungen.",
+    "previousObservedMain": "e0a91791bb0d75aa811fe02d6277f92474810523",
     "sourceReconciliationPackets": 1,
     "observedAt": "2026-12-30",
     "acceptedNewPackets": 34,
     "remainingFilesWithUnacceptedScope": 226,
     "lastAcceptanceCommit": "d852351f6734326833fddd2dd09895b39368f856"
+  },
+  "meisterDRelease": {
+    "date": "2026-12-30",
+    "commit": "b880cb4b59c54e045d0f6406f6bcbd98f7d560d3",
+    "tree": "f023efedae6b0847a8335ee13b67276116a245bc",
+    "githubBase": "e0a91791bb0d75aa811fe02d6277f92474810523",
+    "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+    "sourcePatch": "BT-Meister-b880cb4b59.patch.txt",
+    "sourcePatchBytes": 151588,
+    "sourcePatchSha256": "f5bcc7164c893d49177c528fb7e8fbeaa5288acdf115e2c84c7bffee7c59bd59",
+    "acceptedCommit": "37d95e8c6e",
+    "orders": [
+      "BT-003",
+      "BT-093",
+      "BT-095",
+      "BT-096",
+      "BT-097",
+      "BT-098",
+      "BT-099",
+      "BT-100",
+      "BT-101",
+      "BT-102",
+      "BT-103",
+      "BT-104",
+      "BT-105"
+    ],
+    "declarations": 78,
+    "note": "Die aktuelle Bindung der 13 Pakete ersetzt für die Ausführung den ursprünglichen Stand. Namen und Reihenfolge der Deklarationen bleiben erhalten, außer der unten genannten Umbenennung. Sechs zusätzliche Deklarationen sind ausgeschlossen.",
+    "renamed": {
+      "order": "BT-097",
+      "previous": "C binds strict top leaders to the carried native choice and keeps it under reverse offers",
+      "current": "C compares the carried campaign with all measured leaders in both offer orders"
+    }
   },
   "partialIntegrations": [
     {
