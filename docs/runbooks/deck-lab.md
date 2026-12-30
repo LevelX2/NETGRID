@@ -515,18 +515,23 @@ Endmatrizen. Der ausdrücklich gestoppte Langfall
 Die [Einzelsperren der gemischten Engine-Tests](#täglich-1000-engine-zufallspartien-mit-gemischten-decks)
 gelten unabhängig davon.
 
-**Aktuelle Nachlaufsperre für Legacy-Pläne:** Der aktuelle Simulator ersetzt
-explizite seedhaltige Match-IDs, während die registrierten v1-Pläne ihre
-ursprüngliche Match-ID weiterhin verbindlich erwarten. Das führt beim
-neuen Nachlauf zu `lab_match_binding`. Vor weiteren Originalnachspielen
-diese Grenze ursächlich klären; weder IDs noch Seeds oder Messwerte
-umschreiben und die Validierung nicht lockern. Neue v2-Pläne und bereits
-erfolgreiche Beobachtungen bleiben unverändert. Der private P3-Auftrag
-[Legacy-Messbindung](https://chatgpt.com/space/page_b73f8da90624819185f3286446252b53)
-führt die Klärung. Ein bereits ausgeführter Versuch ohne erhaltenes,
-vollständiges Rohresultat bleibt ungewertet und wird nicht automatisch
-wiederholt. Abnahme und Wiederfreigabe der Nachläufe ausdrücklich
-dokumentieren, bevor diese Sperre aufgehoben wird.
+**Nachlaufsperre für Legacy-Pläne.** Die [geprüfte Diagnose](https://chatgpt.com/space/page_b73f8da90624819185f3286446252b53)
+bestätigt die Ursache von `lab_match_binding`. Bei v1 enthält die
+[Match-ID des Originalslots](../../scripts/deck-lab/plan.mjs) den Seed.
+Der [Simulator](../../packages/ai/src/simulation/ai-game-simulator.ts)
+ersetzt diese ID vor der Zustandsbildung. Die ID gehört zur Bindung der
+KI-Entscheidungen, des StateHash und des Replays. Gleiche Seeds reichen
+daher für eine identische Fortsetzung nicht aus. Die [Messprüfung](../../scripts/deck-lab/store.mjs)
+verlangt zu Recht die ursprüngliche ID.
+
+Die Abnahme der Diagnose gibt keinen Nachlauf frei. Keine IDs, Seeds oder
+Messwerte umschreiben und die Validierung nicht lockern. v2-Pläne und
+erfolgreiche Beobachtungen unverändert lassen. Ein bereits ausgeführter
+Versuch ohne vollständiges Rohresultat bleibt ungewertet und für automatische
+Wiederholungen gesperrt. Eine neue Zuordnung müsste den Originalslot über
+alle Revisionen gegen Erfolge und Sperren prüfen und die tatsächliche
+native Identität getrennt belegen. Sie braucht eine eigene fachliche
+Entscheidung und Abnahme. Eine Wiederfreigabe ausdrücklich dokumentieren.
 
 Nach erfolgreichem Abgleich die [Projektseite](../architecture/deck-library/deck-lab.md)
 und betroffene Fachverträge bei neuen belastbaren Erkenntnissen fortschreiben.
