@@ -117,11 +117,11 @@ belegen für sich keine Zeitersparnis.
 Die Bestandsaufnahme vom 30.12.2026 trennt Aufträge, Dateien und ausgeführte
 Varianten. Diese Einheiten sind nicht gegeneinander austauschbar.
 
-Die bisherige Dot-Liste enthält **38 offene TQ-Fachpakete**. Zehn Dateien
+Die bisherige Dot-Liste enthält **33 offene TQ-Fachpakete**. Zehn Dateien
 des Vergleichs bleiben dort zugeordnet. Hinzu kommen **13 offene BT-Pakete**.
-Damit sind **51 Testqualitätspakete offen**. Von den 170 BT-Paketen sind
-156 lokal abgenommen und in `main` integriert. Zusammen mit 293 abgenommenen
-TQ-Aufträgen sind **449 Aufträge abgenommen**. BT-141 entfällt nach der Entfernung seiner beiden
+Damit sind **46 Testqualitätspakete offen**. Von den 170 BT-Paketen sind
+156 lokal abgenommen und in `main` integriert. Zusammen mit 298 abgenommenen
+TQ-Aufträgen sind **454 Aufträge abgenommen**. BT-141 entfällt nach der Entfernung seiner beiden
 Testdateien. Er zählt weder als Abnahme noch als ausführbarer Auftrag.
 
 ### Lokale Prüfung der 122 blockierten BT-Pakete
@@ -271,14 +271,15 @@ Die bestehenden TQ-Pakete verteilen sich wie folgt:
 
 | Gruppe                                                                                               | Stand und erforderlicher nächster Schritt                                                                                                                                       |
 | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 19 Browserpakete TQ-30                                                                               | BEREIT/P3, noch keine abnehmbare Rückgabe. Lokaler Prüfweg vorhanden; die bisherige Dot-Cloud-Sperre bleibt getrennt davon.                                                     |
-| 12 Windows-/Werkzeugpakete TQ-27                                                                     | BEREIT/P3. Je Paket native Ausführbarkeit prüfen; insbesondere F44/F45 benötigen noch exakt gebundene Artefakte. Windows auf dem lokalen Rechner ersetzt keinen Cloud-Nachweis. |
-| [F34 · Linux-Pakete](https://chatgpt.com/space/page_3e9c3613a11081919cf7ccd70919f8e3)                | Drei Testdateien lokal geprüft und in main. Gesamtpaket BLOCKIERT: tatsächliche Linux-/DEB-/nginx- und Release-Nachweise fehlen.                                                |
-| [F35 · Messwerte und Sicherung](https://chatgpt.com/space/page_f5e1e9467e948191a2910e4dfe49c9b1)     | Drei Testdateien lokal geprüft und in main. Gesamtpaket BLOCKIERT: drei Daten-/Herkunftsbindungen noch nicht bestätigt.                                                         |
-| [F37 · Korp-Studien](https://chatgpt.com/space/page_e56306dbb80c81919634083bf43452dc)                | Zehn Testdateien lokal geprüft und in main. Gesamtpaket BLOCKIERT: echte Experimentdaten und Freeze-Bindung fehlen. Keine neue Trainingsserie als Ersatz.                       |
-| [F38 · Korp-Bewertung](https://chatgpt.com/space/page_cf66d7fe79408191884ed32c01f562e7)              | Acht Testdateien lokal geprüft und in main. Gesamtpaket BLOCKIERT: historischer 89-Aktionsfall fachlich ungeklärt; Baselinefehler nicht durch Erwartungslockerung übernehmen.   |
+| 19 Browserpakete TQ-30 | Noch nicht vollständig bearbeitet. Lokale Browserprüfung offen; die Dot-Cloud-Ausführung scheiterte vor Testbeginn. Keine abgeschlossene Rückgabe und kein Archiv. |
+| Zehn Windows-/Werkzeugpakete TQ-27 | F33 und F46–F54: lokale Testqualitätsprüfung ausstehend; keine abgeschlossene Rückgabe. |
+| F44/F45 · Windows-Artefaktprüfungen | BLOCKIERT/P3. Zusammengehörige versions- und hashgebundene Release-, FirstRun-, Launcher- und Updater-Artefakte fehlen weiterhin. |
+| [F34 · Linux-Pakete](https://chatgpt.com/space/page_3e9c3613a11081919cf7ccd70919f8e3)                 | Abgenommen und archiviert: neun Etappen; bestehende DEB-/nginx- und Linux-Release-Nachweise plus lokale Browser-/Setup-Prüfungen gebunden. Historische Linux-Artefakte sind keine neue aktuelle Releaseabnahme. |
+| [F35 · Messwerte und Sicherung](https://chatgpt.com/space/page_f5e1e9467e948191a2910e4dfe49c9b1)      | Abgenommen und archiviert: 21/21 einschließlich der drei zuvor fehlenden Originalbindungen; keine neuen Partien. |
+| [F37 · Korp-Studien](https://chatgpt.com/space/page_e56306dbb80c81919634083bf43452dc)                 | Abgenommen und archiviert: 75/75 einschließlich Laufzeit-Freeze und Experimentbindung; kein Training. |
+| [F38 · Korp-Bewertung](https://chatgpt.com/space/page_cf66d7fe79408191884ed32c01f562e7)               | Abgenommen und archiviert: 120/120 einschließlich korrigiertem Dreiwegevergleich in ad77b963fd. Zwei betroffene Fälle erneut grün; fehlender Installationsvergleich wird rot, vollständiger Rückbau und gezielte Typprüfung ohne Diagnose. |
 | [F42 · Rahmen und Kartenproduktion](https://chatgpt.com/space/page_753233f54d508191aa83af5f0790ddb5) | Teilweise in main; Karten- und Veröffentlichungsrestpunkte siehe unten.                                                                                                         |
-| [F43 · Windows-Installation](https://chatgpt.com/space/page_b80186a1a3b081918a3457c200bc1078)        | Zwei Testdateien lokal geprüft und in main. Gesamtpaket BLOCKIERT: tatsächlich zusammengehörige MSI-/PE-Artefakte und native Installationsnachweise fehlen.                     |
+| [F43 · Windows-Installation](https://chatgpt.com/space/page_b80186a1a3b081918a3457c200bc1078)         | Abgenommen und archiviert: alle fünf Etappen; 14 Node-Fälle, aktueller x64-Exportnachweis und Laufzeitprüfung sowie gebundene MSI-/CAB-/Programmdateien 12985. Kein Installer auf dem Host ausgeführt. |
 | [TQ-24-F07 · Linux-HTTP](https://chatgpt.com/space/page_0d64648ad8e88191bceaadcb705d6fe8)            | Teilweise lokal geprüft; zwei echte Linux-HTTP-Nachweise offen.                                                                                                                 |
 
 Der ergänzende Statusabgleich vom 29.12.2026 hat das bestehende Archiv und
@@ -338,15 +339,7 @@ Formatprüfung und Diffprüfung sind grün. Die Quellenbindungen der Teilpatches
 Selektoren, Logs und Rückbau-/Baselinevergleiche liegen unter
 `docs/Berichte/Better-Tests-Abgleich311/Altpakete-Abnahme/`.
 
-Die oben genannten Linux-/Artefakt-/Daten-/Baseline-Restpunkte sind damit
-weiterhin offen. Alle fünf Aufträge bleiben als **Teilpatch in main,
-Gesamtpaket blockiert** ohne Abschlusshaken und ohne Archivierung erhalten.
-F42 hat bereits 14 Testdateien in `main` und weitere offene Korrekturen;
-bei TQ-24-F07 ist der Testpatch bereits integriert, nur die Linux-Abnahme offen.
-Diese sieben alten Restpakete sind zusätzlich zu den 22 neuen BT-Blockaden zu
-betrachten. Die Abnahme dieser Teilpatches hebt ihre sonstigen Sperren nicht auf.
-
-Die vorige vollständige Paketabnahme umfasst sieben abgenommene und archivierte
+Der Abgleich am 30.12.2026 bestätigt F34/F35/F37/F38/F43 als vollständig\nabgenommene Testqualitätsaufträge. F35 und F37 waren bereits archiviert;\nF34, F38 und F43 hatten fertige lokale Nachweise, aber noch keinen entsprechenden\nSpace-Abschluss. Vor dem Archivieren wurden die Git-Zuordnung und die nativen\nBelege geprüft. Bei F38 ersetzt ein kontrollierter legaler Dreiwegevergleich\ndie zufällige Auswahl aus einem langen Simulationsverlauf. Die harmlose\nUmordnung besteht; eine fehlende Installationsoption scheitert. Zwei gezielte\naktuelle Tests bestehen, die geänderte Datei samt Imports ist strikt typgeprüft.\n\nOffen bleiben 33 TQ-Pakete: 29 noch zu bearbeitende Browser-/Windowspakete,\nF44/F45 mit fehlenden Artefaktbindungen sowie F42 und TQ-24-F07 mit offenen\nRestnachweisen. Ein grüner Funktionslauf oder eine Teilübernahme ersetzt keine\nTestqualitätsabnahme. Die 13 offenen BT-Pakete bestehen aus zehn bereiten\nAufträgen, den Import-/Prüfumfangsblockaden BT-093 und BT-105 sowie BT-096 mit\neinem gelieferten Teilpatch für eine von elf Deklarationen. Dieser Teilpatch\nist noch nicht lokal abgenommen; der Auftrag wird nicht archiviert.\n\nDie vorige vollständige Paketabnahme umfasst sieben abgenommene und archivierte
 Pakete: TQ-27-F32, TQ-30-F01/F10, TQ-23-F18/F27/F36 und TQ-27-F41. F32 benötigte
 keinen Patch. Die übrigen sechs ergeben 58 Testdateien in
 `c34d8d61a0363768ef5c828cd3b72e5aa65d93fa`, integriert über
@@ -364,7 +357,7 @@ geprüften Bildindex außerhalb von `main`. Der öffentliche Bildrelease
 OneDrive-Sicherung wurde eine getrennte Freigabe angefragt und noch nicht
 erteilt. Außerdem scheitert die tatsächliche Kartenproduktion an den
 französischen Flächen MW-C29/C32 mit 25,5/26 statt mindestens 28 Pixeln.
-Diese Kartenkorrekturen sind noch nicht beauftragt. F42 bleibt offen und
+Die inzwischen beauftragten FR-Entwürfe in e2737a2af2 erreichen 28/29,5 Pixel;\nunabhängige Sprach-/Regelabnahme und Bildübernahme fehlen. Seit v6 änderten\nsich 210 weitere Bildbindungen. Der MW-R22-Index muss deshalb auf v9 neu\ngebunden werden; der alte Index darf diese Änderungen nicht zurücksetzen.\nSicherung und neuer konkreter Veröffentlichungsumfang bleiben getrennt\nfreizugeben. F42 bleibt offen und
 wird nicht archiviert; ein vollständig grüner F42-Stand wird nicht behauptet.
 
 ### Seit dem Ausgangsstand hinzugekommene Tests

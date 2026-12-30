@@ -4314,7 +4314,13 @@
           "reason": "Vorhandener offener TQ-Schreibbereich; kein neuer Auftrag."
         }
       ],
-      "orders": []
+      "orders": [],
+      "currentStatus": "abgenommen",
+      "currentTQAcceptance": {
+        "date": "2026-12-30",
+        "orders": ["TQ-27-F38"],
+        "testPatchCommit": "ad77b963fd"
+      }
     },
     {
       "path": "scripts/lib/corp-linear-score-race.test.mts",
@@ -4330,7 +4336,7 @@
         }
       ],
       "orders": [],
-      "currentStatus": "teilpruefung_in_main",
+      "currentStatus": "abgenommen",
       "currentStateEvidence": {
         "commit": "988c9db953d7d4c4ee33f4d63d25da3154aaa416",
         "order": "TQ-27-F38",
@@ -4341,6 +4347,11 @@
         "passed": 1,
         "wholeFileOrPacketAccepted": false,
         "remaining": "Gesamtpaket F38: historischer 89-Aktionsfall weiterhin offen; keine neue Vergabe."
+      },
+      "currentTQAcceptance": {
+        "date": "2026-12-30",
+        "orders": ["TQ-27-F38"],
+        "testPatchCommit": "ad77b963fd"
       }
     },
     {
@@ -9817,7 +9828,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "BEREIT",
+      "currentStatus": "BLOCKIERT",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/corp-strategy-choice-review.native.test.ts",
@@ -9991,7 +10002,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "BEREIT",
+      "currentStatus": "TEILRÜCKGABE · LOKALE ABNAHME OFFEN",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10522,7 +10533,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "BEREIT",
+      "currentStatus": "BLOCKIERT",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -13634,18 +13645,18 @@
     }
   ],
   "currentState": {
-    "observedMain": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
+    "observedMain": "9c4e0b22aea722c0b2902631571817c4b46c9cef",
     "activeNewPackets": 13,
-    "ready": 13,
-    "blocked": 0,
+    "ready": 10,
+    "blocked": 2,
     "withdrawn": 1,
     "activeNewlyAssignedFiles": 275,
     "removedFiles": 2,
     "protectedMeisterDPackets": 0,
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
-    "originalOpenTQPackets": 38,
-    "activeTestQualityPackets": 51,
+    "originalOpenTQPackets": 33,
+    "activeTestQualityPackets": 46,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13655,7 +13666,7 @@
       "packages/engine/src/index-tests/mechanics/delayed-agenda-installation.test.ts",
       "packages/engine/src/index-tests/mechanics/territory-trash.test.ts"
     ],
-    "note": "Alle 122 zuvor blockierten Aufträge sind lokal abgenommen und integriert. Auf die 118 Abnahmen mit b19d0b6857 folgen BT-091, BT-137, BT-143 und BT-144 mit 754f91e7de. Die 13 Meister-Aufträge bleiben bereit.",
+    "note": "156 BT-Pakete in main abgenommen. Von 13 offenen BT-Paketen sind zehn bereit, BT-093 und BT-105 blockiert; BT-096 hat nur eine Teilrückgabe ohne Gesamt-Abnahme. Nach dem lokalen Altauftragsabgleich sind 298 TQ-Aufträge abgenommen und 33 offen: 19 Browser-, zehn Windows-Prüfaufträge, zwei Artefaktbindungen und zwei Teilabnahmen mit Restpunkten.",
     "previousObservedMain": "d3c797d7d5be881350e88c6c9fc63e803c71031f",
     "sourceReconciliationPackets": 0,
     "observedAt": "2026-12-30",
@@ -13663,8 +13674,9 @@
     "remainingFilesWithUnacceptedScope": 4,
     "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
     "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
-    "acceptedOriginalTQPackets": 293,
-    "acceptedTestQualityPackets": 449
+    "acceptedOriginalTQPackets": 298,
+    "acceptedTestQualityPackets": 454,
+    "partialReturns": 1
   },
   "meisterDRelease": {
     "date": "2026-12-30",
@@ -13703,11 +13715,31 @@
     {
       "commit": "988c9db953d7d4c4ee33f4d63d25da3154aaa416",
       "orders": [
-        { "code": "TQ-27-F34", "files": 3, "passed": 3 },
-        { "code": "TQ-27-F35", "files": 3, "passed": 3 },
-        { "code": "TQ-27-F37", "files": 10, "passed": 10 },
-        { "code": "TQ-27-F38", "files": 8, "passed": 19 },
-        { "code": "TQ-27-F43", "files": 2, "passed": 2 }
+        {
+          "code": "TQ-27-F34",
+          "files": 3,
+          "passed": 3
+        },
+        {
+          "code": "TQ-27-F35",
+          "files": 3,
+          "passed": 3
+        },
+        {
+          "code": "TQ-27-F37",
+          "files": 10,
+          "passed": 10
+        },
+        {
+          "code": "TQ-27-F38",
+          "files": 8,
+          "passed": 19
+        },
+        {
+          "code": "TQ-27-F43",
+          "files": 2,
+          "passed": 2
+        }
       ],
       "files": 26,
       "passed": 37,
@@ -13955,5 +13987,244 @@
         "support-hand.json.gz": "a9bee700a44b3a3867d26ed802496ee596d4e3172d66f660d3e2616d7a9ef139"
       }
     }
-  ]
+  ],
+  "oldTQReview": {
+    "date": "2026-12-30",
+    "acceptedPackets": 298,
+    "remainingPackets": 33,
+    "acceptedInThisReconciliation": [
+      {
+        "code": "TQ-27-F34",
+        "url": "https://chatgpt.com/space/page_3e9c3613a11081919cf7ccd70919f8e3",
+        "alreadyInArchive": false,
+        "testPatchCommit": "988c9db953d7d4c4ee33f4d63d25da3154aaa416"
+      },
+      {
+        "code": "TQ-27-F35",
+        "url": "https://chatgpt.com/space/page_f5e1e9467e948191a2910e4dfe49c9b1",
+        "alreadyInArchive": true,
+        "testPatchCommit": "988c9db953d7d4c4ee33f4d63d25da3154aaa416"
+      },
+      {
+        "code": "TQ-27-F37",
+        "url": "https://chatgpt.com/space/page_e56306dbb80c81919634083bf43452dc",
+        "alreadyInArchive": true,
+        "testPatchCommit": "988c9db953d7d4c4ee33f4d63d25da3154aaa416"
+      },
+      {
+        "code": "TQ-27-F38",
+        "url": "https://chatgpt.com/space/page_cf66d7fe79408191884ed32c01f562e7",
+        "alreadyInArchive": false,
+        "testPatchCommit": "ad77b963fd"
+      },
+      {
+        "code": "TQ-27-F43",
+        "url": "https://chatgpt.com/space/page_b80186a1a3b081918a3457c200bc1078",
+        "alreadyInArchive": false,
+        "testPatchCommit": "988c9db953d7d4c4ee33f4d63d25da3154aaa416"
+      }
+    ],
+    "remaining": [
+      {
+        "code": "TQ-30-F02",
+        "url": "https://chatgpt.com/space/page_563006e20f5881919821d19937252c16",
+        "title": "TQ-30-F02 · Browser · Mobile Deckwahl: gültigen Runner-Slot wiederherstellen",
+        "category": "browser_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-30-F04",
+        "url": "https://chatgpt.com/space/page_9628499f089c8191a2f9ba9958de370d",
+        "title": "TQ-30-F04 · Browser · Deckgruppen und Spielstart",
+        "category": "browser_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-30-F05",
+        "url": "https://chatgpt.com/space/page_8b84acf976d88191827543b42e1b4c7d",
+        "title": "TQ-30-F05 · Browser · Spielart, Seed und Listenfilter",
+        "category": "browser_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-30-F06",
+        "url": "https://chatgpt.com/space/page_3dc31aaa99988191884323ec215a2af2",
+        "title": "TQ-30-F06 · Browser · Mehrspieler und getrennte Sichten",
+        "category": "browser_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-30-F07",
+        "url": "https://chatgpt.com/space/page_5253ddb4986c8191b7fef9eedd25138c",
+        "title": "TQ-30-F07 · Browser · Menü, Entscheidung und Kartenquelle",
+        "category": "browser_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-30-F08",
+        "url": "https://chatgpt.com/space/page_71e2b6f91a088191802f971792d21ebc",
+        "title": "TQ-30-F08 · Browser · Beta-Zugang und Wartesaal",
+        "category": "browser_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-30-F09",
+        "url": "https://chatgpt.com/space/page_1546cfb869348191accb5f55597069a6",
+        "title": "TQ-30-F09 · Browser · Konto und Einladung",
+        "category": "browser_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-30-F11",
+        "url": "https://chatgpt.com/space/page_ab90c086d4d48191b66b66a7c785535f",
+        "title": "TQ-30-F11 · Browser · Updateauswahl in der Verwaltung",
+        "category": "browser_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-30-F12",
+        "url": "https://chatgpt.com/space/page_f79598dc46a8819193444217589c1a7d",
+        "title": "TQ-30-F12 · Browser · Verwaltung von Spielenden und Einladungen",
+        "category": "browser_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-30-F13",
+        "url": "https://chatgpt.com/space/page_f779d8b669d0819186d59c861ba81d74",
+        "title": "TQ-30-F13 · Browser · Wartungsnavigation und Status",
+        "category": "browser_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-30-F14",
+        "url": "https://chatgpt.com/space/page_d83a5aae16448191af0f8fb933ce7ae2",
+        "title": "TQ-30-F14 · Browser · Ankündigungen und Serversichten",
+        "category": "browser_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-30-F15",
+        "url": "https://chatgpt.com/space/page_d9b8882a3c6c8191b888b90cad03d477",
+        "title": "TQ-30-F15 · Browser · Bilderverwaltung und Reiterwechsel",
+        "category": "browser_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-30-F16",
+        "url": "https://chatgpt.com/space/page_207d9d10899081918cb9cc936997b7e3",
+        "title": "TQ-30-F16 · Browser · Kartensprache, Sets und Symbole",
+        "category": "browser_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-30-F17",
+        "url": "https://chatgpt.com/space/page_c28e431bd08481918dba231033204399",
+        "title": "TQ-30-F17 · Browser · Katalog und Deckvorschau",
+        "category": "browser_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-30-F18",
+        "url": "https://chatgpt.com/space/page_afa767de09808191bb38c6bd6be548a2",
+        "title": "TQ-30-F18 · Browser · Lokale Bilder und Oberflächenoptionen",
+        "category": "browser_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-30-F19",
+        "url": "https://chatgpt.com/space/page_95893523d6d08191991b7c89fd912c80",
+        "title": "TQ-30-F19 · Browser · Kartenreihenfolge und Handbedienung",
+        "category": "browser_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-30-F20",
+        "url": "https://chatgpt.com/space/page_a88291802fcc8191aef5718411da5c06",
+        "title": "TQ-30-F20 · Browser · Spielfeldgeometrie und Ebenen",
+        "category": "browser_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-30-F21",
+        "url": "https://chatgpt.com/space/page_19437323f1488191ae351459279e6856",
+        "title": "TQ-30-F21 · Browser · Fehlerbericht und Einwilligung",
+        "category": "browser_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-30-F22",
+        "url": "https://chatgpt.com/space/page_dc16f88be9488191aeee789dc22c9839",
+        "title": "TQ-30-F22 · Browser · Spielabläufe der Browserreferenz",
+        "category": "browser_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-24-F07",
+        "url": "https://chatgpt.com/space/page_0d64648ad8e88191bceaadcb705d6fe8",
+        "title": "TQ-24-F07 · Server · Diagnosedaten und Einwilligung",
+        "category": "teilabnahme_rest_offen"
+      },
+      {
+        "code": "TQ-27-F33",
+        "url": "https://chatgpt.com/space/page_c11c8871a8048191807c55891485a533",
+        "title": "TQ-27-F33 · Werkzeuge und Root-Tests · Start- und Neustartverhalten",
+        "category": "windows_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-27-F42",
+        "url": "https://chatgpt.com/space/page_753233f54d508191aa83af5f0790ddb5",
+        "title": "TQ-27-F42 · Werkzeuge und Root-Tests · Kartenrahmen und Satz",
+        "category": "teilabnahme_rest_offen"
+      },
+      {
+        "code": "TQ-27-F44",
+        "url": "https://chatgpt.com/space/page_35d9effa29b8819197531c6a7b87207c",
+        "title": "TQ-27-F44 · Werkzeuge und Root-Tests · Windows-Gast und Wiederherstellung",
+        "category": "artefakte_fehlen"
+      },
+      {
+        "code": "TQ-27-F45",
+        "url": "https://chatgpt.com/space/page_4c69dc38e66481919722bd8eecec463e",
+        "title": "TQ-27-F45 · Werkzeuge und Root-Tests · Windows-Start und Update",
+        "category": "artefakte_fehlen"
+      },
+      {
+        "code": "TQ-27-F46",
+        "url": "https://chatgpt.com/space/page_1f8fa6ac485481919af9337c6ff4b22a",
+        "title": "TQ-27-F46 · Werkzeuge und Root-Tests · Windows · Ersteinrichtung",
+        "category": "windows_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-27-F47",
+        "url": "https://chatgpt.com/space/page_17d7a7800bf48191b0be7adcfc31c3da",
+        "title": "TQ-27-F47 · Werkzeuge und Root-Tests · Windows · Installationssperren und Wiederanlauf",
+        "category": "windows_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-27-F48",
+        "url": "https://chatgpt.com/space/page_2629dc5364b0819191ea32ca454ab937",
+        "title": "TQ-27-F48 · Werkzeuge und Root-Tests · Windows · Launcher und Prozessbesitz",
+        "category": "windows_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-27-F49",
+        "url": "https://chatgpt.com/space/page_2bfe0dccd8fc8191a1e9d149fb199f97",
+        "title": "TQ-27-F49 · Werkzeuge und Root-Tests · Windows · Rückgabecodes unter .NET Framework",
+        "category": "windows_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-27-F50",
+        "url": "https://chatgpt.com/space/page_74bbec01df8c8191b01c0ba1c26595c9",
+        "title": "TQ-27-F50 · Werkzeuge und Root-Tests · Windows · Setup-Paket und Installationsfortschritt",
+        "category": "windows_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-27-F51",
+        "url": "https://chatgpt.com/space/page_7787ec4d65988191a034b40e23016a61",
+        "title": "TQ-27-F51 · Werkzeuge und Root-Tests · Windows · Setup-Aufruf und erneutes Öffnen",
+        "category": "windows_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-27-F52",
+        "url": "https://chatgpt.com/space/page_27b37b0997b08191b71e489112aa2ecf",
+        "title": "TQ-27-F52 · Werkzeuge und Root-Tests · Windows · Update-Daten und Neustart",
+        "category": "windows_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-27-F53",
+        "url": "https://chatgpt.com/space/page_f7b6d55dfbf48191803c3c433e83e43b",
+        "title": "TQ-27-F53 · Werkzeuge und Root-Tests · Windows · Übergabe des Updates",
+        "category": "windows_bearbeitung_offen"
+      },
+      {
+        "code": "TQ-27-F54",
+        "url": "https://chatgpt.com/space/page_5a238db87e588191a90b39c2e89d108f",
+        "title": "TQ-27-F54 · Werkzeuge und Root-Tests · Windows · Wiederherstellung und Setup-Cache",
+        "category": "windows_bearbeitung_offen"
+      }
+    ],
+    "evidence": "docs/Berichte/Better-Tests-Abgleich311/Altauftraege-Abgleich-3012/",
+    "reusedEvidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-121/Restauftraege/Pruefstand.md"
+  }
 }
