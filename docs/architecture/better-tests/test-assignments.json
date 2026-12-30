@@ -13681,7 +13681,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "5cd94e234532e1630fe36a161ac81b52d555e34e",
+    "observedMain": "7f9aeea5dd38e5824031995c1a28e92fba5cb2b6",
     "activeNewPackets": 13,
     "ready": 10,
     "blocked": 2,
@@ -13691,8 +13691,8 @@
     "protectedMeisterDPackets": 0,
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
-    "originalOpenTQPackets": 5,
-    "activeTestQualityPackets": 18,
+    "originalOpenTQPackets": 4,
+    "activeTestQualityPackets": 17,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13710,8 +13710,8 @@
     "remainingFilesWithUnacceptedScope": 4,
     "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
     "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
-    "acceptedOriginalTQPackets": 326,
-    "acceptedTestQualityPackets": 482,
+    "acceptedOriginalTQPackets": 327,
+    "acceptedTestQualityPackets": 483,
     "partialReturns": 1
   },
   "meisterDRelease": {
@@ -14026,8 +14026,8 @@
   ],
   "oldTQReview": {
     "date": "2026-12-30",
-    "acceptedPackets": 326,
-    "remainingPackets": 5,
+    "acceptedPackets": 327,
+    "remainingPackets": 4,
     "acceptedInThisReconciliation": [
       {
         "code": "TQ-27-F34",
@@ -14061,12 +14061,6 @@
       }
     ],
     "remaining": [
-      {
-        "code": "TQ-30-F22",
-        "url": "https://chatgpt.com/space/page_dc16f88be9488191aeee789dc22c9839",
-        "title": "TQ-30-F22 · Browser · Spielabläufe der Browserreferenz",
-        "category": "browser_bearbeitung_offen"
-      },
       {
         "code": "TQ-24-F07",
         "url": "https://chatgpt.com/space/page_0d64648ad8e88191bceaadcb705d6fe8",
@@ -14124,9 +14118,10 @@
         "TQ-30-F21",
         "TQ-30-F20",
         "TQ-30-F18",
-        "TQ-30-F19"
+        "TQ-30-F19",
+        "TQ-30-F22"
       ],
-      "remainingPackets": 1,
+      "remainingPackets": 0,
       "rounds": [
         "W1",
         "W2",
@@ -14148,7 +14143,8 @@
         "B17",
         "B16",
         "B14",
-        "B15"
+        "B15",
+        "B18"
       ],
       "evidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-29/Abnahmen.json"
     },
@@ -15186,6 +15182,43 @@
         "command": "corepack pnpm test:e2e tests/e2e/netgrid-card-order.spec.ts tests/e2e/netgrid-desktop-hand.spec.ts --grep-invert \"docked actions keep keyboard focus|floating actions keep the dropped corner|docked actions and runs grow upward|every card and shortcut remains reachable\" --project=firefox --workers=1; drei ursprüngliche eigenständige Handfälle direkt mit playwright; geänderte Fälle gezielt mit --grep \"Corp and Runner can pin\" beziehungsweise \"every card and shortcut remains reachable\"",
         "commit": "36ee837beacd0a10a967c31cf029a9a874ab8e14",
         "round": "B15",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F22",
+        "url": "https://chatgpt.com/space/page_dc16f88be9488191aeee789dc22c9839",
+        "title": "Browser · Spielabläufe der Browserreferenz",
+        "passed": 23,
+        "unit": "Browser-Varianten",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/e2e/netgrid-v1-0-7.spec.ts",
+            "scope": "Neun ursprüngliche Fälle; neuer Fall Profil im laufenden Spiel … ausgeschlossen.",
+            "finalSha256": "4133c5cadbf7be8ab4bfafd31d49e64f415a30b61c5f9d656afcff4a10f58430",
+            "gitBlob": "d267282e5c87a20410f4492526ac1d9d5a87ad1d"
+          },
+          {
+            "path": "tests/e2e/browser-match.spec.ts",
+            "scope": "14 ursprüngliche F22-Fälle: zwölf unveränderte Abnahmen aus BT-167 bis BT-170 wiederverwendet, zwei veränderte Fälle aktuell geprüft. Andere Fälle ausgeschlossen.",
+            "finalSha256": "f0e351190e313030bc19df2b82d7adeef01bd023629491e31ceb37fa3ac2527e",
+            "gitBlob": "d71b3842ba631cd38337bcf3719420e4f2d67fa9"
+          }
+        ],
+        "summary": "Alle 23 ursprünglichen Varianten sind abgedeckt: elf aktuelle Fälle grün (zehn im Browserlauf, Deckvalidierung gezielt separat), zwölf unveränderte Fälle aus BT-167 bis BT-170 mit einzelnen nativen Ergebnissen wiederverwendet. Profilbereiche werden einzeln gebunden; Kontostatistik prüft exakte Einzelwerte und verwendet aktuelle Sprachschlüssel. Der Test öffnet die Aufgabe bei Kontospielenden im aktuellen Partie-Menü. Zusätzliche Profilbereiche bestehen; falsche 11 statt 1 und eine gesperrte Aufgabe scheitern. Gegenproben bytegleich zurückgenommen, alle unverfälschten Fälle danach grün. Der parallele main-Stand ist abgeglichen; neue Testdeklarationen wurden nicht eingeführt.",
+        "evidence": [
+          "F22-Abgleich.json",
+          "F22-Vollstaendigkeit.json",
+          "B18-zusaetzliche-Profilbereiche.json",
+          "B18-zusaetzlicher-Statistikbereich-aktuell.json",
+          "B18-falsche-Folge-und-Ziel.json",
+          "B18-native-final.json",
+          "B18-Deckvalidierung.json",
+          "Deklarationsabgleich.json"
+        ],
+        "command": "corepack pnpm test:e2e tests/e2e/netgrid-v1-0-7.spec.ts tests/e2e/browser-match.spec.ts --grep <zehn gebundene Originalfälle> --project=firefox --workers=1; corepack pnpm test:e2e tests/e2e/netgrid-v1-0-7.spec.ts --grep Deckvalidierung --project=firefox --workers=1; exakte Selektoren und Ergebnisse in B18-*-run.json, zwölf native Altnachweise in F22-Abgleich.json",
+        "commit": "ad63746300fd8d00612f1ca0d53927545ddac162",
+        "round": "B18",
         "date": "2026-12-30"
       }
     ]

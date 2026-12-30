@@ -117,11 +117,11 @@ belegen für sich keine Zeitersparnis.
 Die Bestandsaufnahme vom 30.12.2026 trennt Aufträge, Dateien und ausgeführte
 Varianten. Diese Einheiten sind nicht gegeneinander austauschbar.
 
-Die bisherige Dot-Liste enthält **5 offene TQ-Fachpakete**. Die verbliebenen Dateien
+Die bisherige Dot-Liste enthält **4 offene TQ-Fachpakete**. Die verbliebenen Dateien
 des Vergleichs bleiben dort zugeordnet. Hinzu kommen **13 offene BT-Pakete**.
-Damit sind **18 Testqualitätspakete offen**. Von den 170 BT-Paketen sind
-156 lokal abgenommen und in `main` integriert. Zusammen mit 326 abgenommenen
-TQ-Aufträgen sind **482 Aufträge abgenommen**. BT-141 entfällt nach der Entfernung seiner beiden
+Damit sind **17 Testqualitätspakete offen**. Von den 170 BT-Paketen sind
+156 lokal abgenommen und in `main` integriert. Zusammen mit 327 abgenommenen
+TQ-Aufträgen sind **483 Aufträge abgenommen**. BT-141 entfällt nach der Entfernung seiner beiden
 Testdateien. Er zählt weder als Abnahme noch als ausführbarer Auftrag.
 
 ### Lokale Prüfung der 122 blockierten BT-Pakete
@@ -271,7 +271,7 @@ Die bestehenden TQ-Pakete verteilen sich wie folgt:
 
 | Gruppe                                                                                               | Stand und erforderlicher nächster Schritt                                                                                                                                       |
 | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 Browserpakete TQ-30 | Lokale Testqualitätsbearbeitung ausstehend; eigener isolierter Browserprüfweg verfügbar. |
+| 0 Browserpakete TQ-30 | Lokale Testqualitätsbearbeitung ausstehend; eigener isolierter Browserprüfweg verfügbar. |
 | 0 Windows-/Werkzeugpakete TQ-27 | Noch offene lokale Testqualitätsprüfungen; den aktuellen Auftrag führt das Register. |
 | F44/F45 · Windows-Artefaktprüfungen | BLOCKIERT/P3. Zusammengehörige versions- und hashgebundene Release-, FirstRun-, Launcher- und Updater-Artefakte fehlen weiterhin. |
 | [F34 · Linux-Pakete](https://chatgpt.com/space/page_3e9c3613a11081919cf7ccd70919f8e3)                 | Abgenommen und archiviert: neun Etappen; bestehende DEB-/nginx- und Linux-Release-Nachweise plus lokale Browser-/Setup-Prüfungen gebunden. Historische Linux-Artefakte sind keine neue aktuelle Releaseabnahme. |
@@ -348,7 +348,7 @@ die zufällige Auswahl aus einem langen Simulationsverlauf. Die harmlose
 Umordnung besteht; eine fehlende Installationsoption scheitert. Zwei gezielte
 aktuelle Tests bestehen, die geänderte Datei samt Imports ist strikt typgeprüft.
 
-Offen bleiben 5 TQ-Pakete: 1 noch zu bearbeitende Browser-/Windowspakete,
+Offen bleiben 4 TQ-Pakete: 0 noch zu bearbeitende Browser-/Windowspakete,
 F44/F45 mit fehlenden Artefaktbindungen sowie F42 und TQ-24-F07 mit offenen
 Restnachweisen. Ein grüner Funktionslauf oder eine Teilübernahme ersetzt keine
 Testqualitätsabnahme. Die 13 offenen BT-Pakete bestehen aus zehn bereiten
@@ -385,7 +385,7 @@ wird nicht archiviert; ein vollständig grüner F42-Stand wird nicht behauptet.
 ### Lokale Bearbeitung der 29 ausführbaren Altaufträge
 
 Der lokale Auftrag umfasst 19 Browser- und zehn Windows-Pakete. Bisher sind
-28 Pakete fachlich geprüft und übernommen; 1 sind noch zu bearbeiten.
+29 Pakete fachlich geprüft und übernommen; 0 sind noch zu bearbeiten.
 Die folgenden Ergebnisse sind Teil der Gesamtzahlen oben. Bestehende Fälle
 und Parametervarianten bleiben erhalten; native Prüffälle und einzelne
 C#-Assertions werden als unterschiedliche Einheiten ausgewiesen.
@@ -420,6 +420,7 @@ C#-Assertions werden als unterschiedliche Einheiten ausgewiesen.
 | [TQ-30-F20](https://chatgpt.com/space/page_a88291802fcc8191aef5718411da5c06) | 31 Browser-Varianten grün | 27 eigenständige Geometrievarianten und vier echte Fenster-/Ressourcenstreifenfälle grün. Fortspalten, Rig-Zeilen, Auswahl, Klickdurchleitung, Viewport-Bindung, zwei Spielersichten, Fensterablösung und Wiederherstellung sichern echte Verträge. Ein bei gleichem Motiv blockiertes Klickziel wird rot erkannt; Gegenprobe bytegleich zurückgenommen. Kein Testpatch erforderlich. Code `cb5bde0028`. |
 | [TQ-30-F18](https://chatgpt.com/space/page_afa767de09808191bb38c6bd6be548a2) | 12 Browser-Varianten grün | Neun App-Varianten und drei Porträtvarianten grün. Benötigte Optionsreiter und Spielbereiche werden einzeln statt über Gesamtzahlen oder Inhaltspositionen geprüft. Tastaturwechsel, gespeicherte Einstellungen, stumme Audioautomation, Originalbilder, lokaler Import, Offline-Wiederherstellung und Kontoisolation bleiben erhalten. Zusätzliche Bedienelemente bestehen; fehlende Pflichtbereiche scheitern in beiden geänderten Fällen. Gegenproben bytegleich zurückgenommen; beide unverfälschten Fälle danach grün. Code `86ae74f88a`. |
 | [TQ-30-F19](https://chatgpt.com/space/page_95893523d6d08191991b7c89fd912c80) | 13 Browser-Varianten grün | Zehn App-/Touchvarianten und drei eigenständige Hand-/Aktionsvarianten grün. Menü und Aktionsmarker prüfen Nähe, Zentrierung und Überlappungsfreiheit statt zufälliger Vier-/Sechs-Pixel-Abstände; die Handkartenzahl muss unter dem Kartenbereich und innerhalb der eigenen Hand stehen. Dokumentierte Sechs-Grad-Fächer, Zehn-Pixel-Dockbindung und kontrollierte Kartenmengen bleiben streng. Größere harmlose Abstände bestehen; eine falsche Kartenaktion und ein überlappendes Menü scheitern. Gegenproben bytegleich zurückgenommen, beide geänderten Fälle anschließend grün. Code `36ee837bea`. |
+| [TQ-30-F22](https://chatgpt.com/space/page_dc16f88be9488191aeee789dc22c9839) | 23 Browser-Varianten grün | Alle 23 ursprünglichen Varianten sind abgedeckt: elf aktuelle Fälle grün (zehn im Browserlauf, Deckvalidierung gezielt separat), zwölf unveränderte Fälle aus BT-167 bis BT-170 mit einzelnen nativen Ergebnissen wiederverwendet. Profilbereiche werden einzeln gebunden; Kontostatistik prüft exakte Einzelwerte und verwendet aktuelle Sprachschlüssel. Der Test öffnet die Aufgabe bei Kontospielenden im aktuellen Partie-Menü. Zusätzliche Profilbereiche bestehen; falsche 11 statt 1 und eine gesperrte Aufgabe scheitern. Gegenproben bytegleich zurückgenommen, alle unverfälschten Fälle danach grün. Der parallele main-Stand ist abgeglichen; neue Testdeklarationen wurden nicht eingeführt. Code `ad63746300`. |
 
 Die Detailbelege liegen unter `docs/Berichte/Better-Tests-Abgleich311/Lokal-29/`.
 Auftragsseite und bestehendes Dot-Archiv führen die gebundenen Einzelabnahmen.
