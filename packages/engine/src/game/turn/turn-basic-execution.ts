@@ -1,5 +1,4 @@
 import type {
-  CardInstance,
   CardInstanceId,
   CounterType,
   GameState,
@@ -19,6 +18,7 @@ import {
   currentRestrictedActionGrant,
   restrictedInstallMatches,
 } from "../state/restricted-action-grants";
+import { cardCounter, setCardCounter } from "../state/turn-flags-counters";
 
 export type DrawTaxDecision = "auto" | "pay" | "tag";
 
@@ -496,43 +496,6 @@ function totalCounters(state: GameState, counterType: CounterType): number {
     faitTotal += Math.max(0, Math.floor(Number(amount ?? 0)));
   }
   return cardCounterTotal + poxTotal + faitTotal;
-}
-
-function cardCounter(
-  state: GameState,
-  cardId: CardInstanceId,
-  counterType: CounterType,
-): number {
-  return mustInstance(state.cardInstances, cardId).counters?.[counterType] ?? 0;
-}
-
-function setCardCounter(
-  state: GameState,
-  cardId: CardInstanceId,
-  counterType: CounterType,
-  amount: number,
-): void {
-  if (!Number.isInteger(amount) || amount < 0)
-    throw new Error("Counter amount ist ungueltig.");
-  const instance = mustInstance(state.cardInstances, cardId);
-  const counters = { ...(instance.counters ?? {}) };
-  if (amount === 0) delete counters[counterType];
-  else counters[counterType] = amount;
-  const { counters: _counters, ...withoutCounters } = instance;
-  void _counters;
-  state.cardInstances[cardId] =
-    Object.keys(counters).length > 0
-      ? { ...withoutCounters, counters }
-      : withoutCounters;
-}
-
-function mustInstance(
-  instances: GameState["cardInstances"],
-  cardId: CardInstanceId,
-): CardInstance {
-  const instance = instances[cardId];
-  if (!instance) throw new Error(`CardInstance fehlt: ${cardId}`);
-  return instance;
 }
 
 function handled(legalAction: LegalAction): TurnBasicExecutionResult {
