@@ -736,6 +736,12 @@ export function runnerDefenseDeferredHandBufferDispositions(params: {
         ]
       : [],
   );
+  const deferredForNextCorpTagProtection = new Set(
+    phase === "install_defense_support" &&
+      (params.signals.nextCorpTurnTagProtectionActionIds?.length ?? 0) > 0
+      ? params.signals.defenseSupportInstallActionIds ?? []
+      : [],
+  );
   const deferredTagClear = new Set(
     phase === "install_runner_trash_shield"
       ? defenseCandidates(
@@ -772,13 +778,15 @@ export function runnerDefenseDeferredHandBufferDispositions(params: {
       ? `runner_hand_buffer_deferred_for_current_defense_phase:${phase}`
       : deferredDefenseSupport.has(actionId)
         ? "runner_defense_support_install_deferred_for_current_trash_shield"
-        : deferredTagClear.has(actionId)
-          ? "runner_tag_clear_deferred_for_current_trash_shield"
-          : deferredHazardClear.has(actionId)
-            ? "runner_persistent_hazard_counter_deferred_for_current_rip_shield"
-            : actionId === params.signals.trashShieldInstallActionId
-              ? `runner_trash_shield_install_deferred_for_current_defense_phase:${phase}`
-              : undefined;
+        : deferredForNextCorpTagProtection.has(actionId)
+          ? "runner_defense_support_install_deferred_for_next_corp_turn_tag_protection"
+          : deferredTagClear.has(actionId)
+            ? "runner_tag_clear_deferred_for_current_trash_shield"
+            : deferredHazardClear.has(actionId)
+              ? "runner_persistent_hazard_counter_deferred_for_current_rip_shield"
+              : actionId === params.signals.trashShieldInstallActionId
+                ? `runner_trash_shield_install_deferred_for_current_defense_phase:${phase}`
+                : undefined;
     return evidenceCode
       ? [
           {

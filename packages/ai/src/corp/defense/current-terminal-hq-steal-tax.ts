@@ -54,7 +54,22 @@ export function certifyCurrentTerminalHqStealTaxRez(
     !actionMatchesCurrentDecision(input, action) ||
     action.type !== "rez_card" ||
     action.source !== sourceCard.instanceId ||
+    action.payload?.cardId !== sourceCard.instanceId ||
+    action.payload?.serverId !== "hq" ||
+    action.payload?.rootRez !== true ||
+    !sourceCard.known ||
+    sourceCard.owner !== "corp" ||
+    sourceCard.controller !== "corp" ||
     sourceCard.rezzed !== false ||
+    !hq.root.some(
+      (card) =>
+        card.instanceId === sourceCard.instanceId &&
+        card.definitionId === sourceCard.definitionId &&
+        card.known &&
+        card.owner === "corp" &&
+        card.controller === "corp" &&
+        card.rezzed === false,
+    ) ||
     hq.root.some(
       (card) => card.rezzed && persistentAgendaStealTaxes(card).length,
     )

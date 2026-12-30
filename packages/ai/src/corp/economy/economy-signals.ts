@@ -1,7 +1,8 @@
 import { ambushFundingNeedId } from "../ambush/ambush-install-facts";
-import { currentLegalActionsById } from "../../actions/current-legal-action";
+import { actionMatchesCurrentDecision, currentLegalActionsById } from "../../actions/current-legal-action";
 import { punishCampaignPriority } from "../punish/punish-priority";
-import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
+import { corpGeneralCredits, currentCorpCreditObligation } from "../../plans/corp-credit-obligation";
+import { corpAgendaSafekeepingCreditReserve } from "../defense/agenda-safekeeping-reserve";
 import { visibleCorpOperationSource, visibleCorpOperationSources } from "../../runtime/corp-operation-origin";
 import {
   currentCorpRenewableCounterPayout,
@@ -1277,12 +1278,49 @@ export function corpEconomyDevelopmentCampaigns(
         actionPriorityClass,
         scoreProjects,
       });
+      // A deferred campaign's future income cannot replace already committed
+      // agenda protection before the Runner turn. Check the same current
+      // custody floor here, before a speculative paid rez owns the only
+      // productive head and prevents a normal turn completion.
+      const own = input.playerView.own;
+      const cost = candidate.costProfile;
+      const action = actionsById.get(actionId);
+      const projection = candidate.economyProjection;
+      const closingDeferredRez =
+        signal.phase === "rez" && signal.deferredStart !== undefined &&
+        signal.cadence.kind === "automatic_start_of_turn" && signal.startRezChoiceBinding === undefined &&
+        input.playerView.activeSide === "corp" && input.playerView.timingPoint === "corp_action.main" &&
+        !input.playerView.pendingChoice && !input.playerView.run && own.clicks === 0 &&
+        (own.installRezOnlyCredits ?? 0) === 0 && (own.corpCreditGainDebt ?? 0) === 0 &&
+        currentCorpCreditObligation(input) === undefined &&
+        candidate.actorSide === "corp" && candidate.stateVersion === input.playerView.stateVersion &&
+        candidate.actionType === "rez_card" && candidate.semanticActionType === "corp_window.rez" &&
+        actionMatchesCurrentDecision(input, action) && action?.type === "rez_card" && action.payload?.rootRez === true &&
+        action.source === signal.sourceInstanceId && action.source === candidate.sourceCardInstanceId && action.payload.cardId === action.source &&
+        candidate.sourceDefinitionId === signal.sourceDefinitionId && action.targetRequirements.length === 0 &&
+        (action.choiceRequirements?.length ?? 0) === 0 && cost.costKnownStatus === "known" && cost.paidBy === "corp" &&
+        cost.clickCost === 0 && cost.additionalCosts.length === 0 && typeof actionCreditCost === "number" &&
+        Number.isSafeInteger(actionCreditCost) && actionCreditCost > 0 && actionCreditCost <= own.credits &&
+        signal.payback.setupCreditCost === actionCreditCost && action.costs.length === 1 &&
+        Object.keys(action.costs[0]!).length === 1 && action.costs[0]!.credits === actionCreditCost &&
+        projection?.kind === "non_economy" && projection.creditRestriction === "general" &&
+        projection.creditCost === actionCreditCost && projection.clickCost === 0 &&
+        (projection.grossLiquidCreditGain ?? 0) === 0 && (projection.netLiquidCreditGain ?? 0) === 0 &&
+        projection.restrictedCreditPayout === undefined && exactCreditDelta(candidate, undefined, 0) === -actionCreditCost;
+      const custody = closingDeferredRez
+        ? corpAgendaSafekeepingCreditReserve(input, scoreProjects, actionPriorityClass)
+        : undefined;
+      const custodyBlocked = custody !== undefined && typeof actionCreditCost === "number" &&
+        own.credits - actionCreditCost < Math.min(own.credits, custody);
       const check = observed?.get(signal);
       if (check) {
         check.score = { ...assessment, spend: actionCreditCost! };
-        check.result = assessment.preservesMilestone ? "campaign_admitted" : "campaign_score_reserve";
+        if (custody !== undefined && typeof actionCreditCost === "number")
+          check.custody = { required: custody, remaining: own.credits - actionCreditCost };
+        check.result = !assessment.preservesMilestone ? "campaign_score_reserve" :
+          custodyBlocked ? "campaign_agenda_custody_reserve" : "campaign_admitted";
       }
-      return assessment.preservesMilestone;
+      return assessment.preservesMilestone && !custodyBlocked;
     });
     if (actionIds.length > 0) admitted.push({ ...signal, actionIds });
   }

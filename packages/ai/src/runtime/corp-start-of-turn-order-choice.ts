@@ -228,6 +228,15 @@ function boundCorpStartOption(
       card.known !== false &&
       typeof card.definitionId === "number",
   );
+  if (source?.definitionId !== undefined &&
+      corpStartOfTurnPureCreditProfile(source.definitionId, "scored"))
+    return {
+      optionId: option.id,
+      sourceCardInstanceId: source.instanceId,
+      definitionId: source.definitionId,
+      drawCount: 0,
+      orderClass: "pure_credit_gain",
+    };
   const reserveSource = installed ?? source;
   const reserve = iceReserveProfile(reserveSource?.definitionId);
   if (

@@ -32,6 +32,7 @@ import { validKnownInstallProjection } from "./defense-validation";
 import {
   readCorpCentralAgendaExposure,
   readCorpCentralDefenseAgendaLoss,
+  readScoredInstallCentralAgendaLossUpperBound,
 } from "./corp-central-defense-facts-adapter";
 import { currentScoredAgendaServerDefenseNeeds } from "./scored-agenda-free-rez-defense-target";
 
@@ -499,6 +500,18 @@ it("binds the scored ICE choice without pricing an unknown approach to an agenda
   expect(() =>
     currentScoredAgendaServerDefenseNeeds(exposedInput, f.agenda, ["hq"]),
   ).toThrow(/missing_plan_module_coverage/);
+  // Native current inventory bounds the uncertainty but does not turn it
+  // into an exact loss. Losing the access binding invalidates even the bound.
+  const upper = readScoredInstallCentralAgendaLossUpperBound(exposedInput, "hq")!;
+  const exposedAgenda = exposedInput.playerView.own.gripOrHq.find(
+    (card) => card.instanceId === agenda,
+  )!;
+  expect(upper.numerator * exposed.corp.hq.length).toBe(
+    upper.denominator * exposedAgenda.agendaPoints!,
+  );
+  const unbound = structuredClone(exposedInput);
+  delete unbound.playerView.corpCentralAccessQuotes;
+  expect(readScoredInstallCentralAgendaLossUpperBound(unbound, "hq")).toBeUndefined();
   const decision = chooseCorpAction(input);
   expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
   expect(

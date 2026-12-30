@@ -240,21 +240,53 @@ function isValidFacts(facts: CorpCentralDefenseFacts): boolean {
   );
 }
 
+function conditionalLoss(
+  population: number,
+  accessible: number,
+  lossValue: number,
+): Fraction {
+  if (population === 0) return { numerator: 0n, denominator: 1n };
+  return {
+    numerator: BigInt(Math.min(accessible, population)) * BigInt(lossValue),
+    denominator: BigInt(population),
+  };
+}
+
 function expectedLoss(
   facts: CorpCentralDefenseFacts,
   lossValue: number,
 ): Fraction {
-  if (facts.cards.populationCardCount === 0)
-    return { numerator: 0n, denominator: 1n };
-  const probability = toFraction(facts.access.successfulAccessProbability)!;
-  const exposed = Math.min(
-    facts.access.accessibleCardCount,
-    facts.cards.populationCardCount,
+  return multiply(
+    toFraction(facts.access.successfulAccessProbability)!,
+    conditionalLoss(
+      facts.cards.populationCardCount,
+      facts.access.accessibleCardCount,
+      lossValue,
+    ),
   );
-  return multiply(probability, {
-    numerator: BigInt(exposed) * BigInt(lossValue),
-    denominator: BigInt(facts.cards.populationCardCount),
-  });
+}
+
+/** A mathematical ceiling, not an estimate of an unquoted access probability. */
+export function centralDefenseAgendaLossUpperBound(
+  cards: CorpCentralDefenseCardFacts,
+  accessibleCardCount: number,
+): CorpCentralDefenseFraction | undefined {
+  if (
+    !isSafeWhole(cards.populationCardCount) ||
+    !isSafeWhole(cards.agendaCardCount) ||
+    !isSafeWhole(cards.agendaPointValue) ||
+    !isSafeWhole(accessibleCardCount, 1) ||
+    cards.agendaCardCount > cards.populationCardCount ||
+    (cards.agendaCardCount === 0 && cards.agendaPointValue !== 0)
+  )
+    return undefined;
+  return publicFraction(
+    conditionalLoss(
+      cards.populationCardCount,
+      accessibleCardCount,
+      cards.agendaPointValue,
+    ),
+  );
 }
 
 /** A bound free rez may concern just one of the two central servers. */

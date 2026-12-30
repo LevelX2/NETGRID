@@ -312,18 +312,25 @@ export type CorpScoredAgendaHqShuffleProfile = Readonly<{
  */
 export function corpStartOfTurnPureCreditProfile(
   definitionId: number | undefined,
+  sourceZone: "installed" | "scored" = "installed",
 ): boolean {
   const card = planningCard(definitionId);
   if (
     !card ||
     card.side !== "corp" ||
-    card.cardType !== "asset" ||
+    card.cardType !== (sourceZone === "scored" ? "agenda" : "asset") ||
     Object.keys(card.engine).some(
       (key) => !["schemaVersion", "characteristics", "lifecycle"].includes(key),
     )
   )
     return false;
   const abilities = card.engine.lifecycle?.start_of_corp_turn;
+  // A scored source has no installed fort. Admit only its unconditional,
+  // ordinary gain, not an installed-source condition or another lifecycle.
+  if (sourceZone === "scored" && (
+    Object.keys(card.engine.lifecycle ?? {}).some(key => key !== "start_of_corp_turn") ||
+    abilities?.some(ability => ability.condition !== undefined || ability.chooseHostedCreditAmount === true)
+  )) return false;
   if (card.engine.lifecycle?.on_runner_start_corp_fort_income_bank)
     return Boolean(
       Object.keys(card.engine.lifecycle).every((key) =>

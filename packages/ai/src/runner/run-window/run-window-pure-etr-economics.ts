@@ -47,6 +47,7 @@ import {
   sourceConsumptionCost,
 } from "../../run-analysis/breaker-wear";
 import { assessRunnerVisibleEncounterResponses } from "../../run-analysis/runner-corp-encounter-response";
+import { assessStealthTrash } from "./stealth-trash-assessment";
 
 /** Quote the access-only payment before testing the bound continuation reserve.
  * Safety mitigation and mixed-effect encounters keep their existing owners.
@@ -68,6 +69,9 @@ export function pureEndRunEncounterPayment(
     action.payload?.runnerCostPenaltySupportContinuation === true
   )
     return undefined;
+  // Strength-bound stealth-trash has its own native preparation and
+  // sacrifice contract, not an ordinary breaker pump horizon.
+  if (assessStealthTrash(input, action) !== undefined) return undefined;
   const continuation = input.legalActions.find(
     (a) => a.type === "continue_run" && a.payload?.encounterContinue === true,
   );

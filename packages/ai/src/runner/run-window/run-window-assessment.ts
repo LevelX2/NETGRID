@@ -2044,6 +2044,10 @@ function runnerExactPayOrEndRunAccessRouteActionIds(
   const completeAccessRoutes = input.legalActions.filter((action) => {
     if (!admissibleActionIds.has(action.actionId)) return false;
     if (action.actionId === paidContinuation.action.actionId) return true;
+    // Keep a separately assessed native stealth-trash route in the window;
+    // do not pass its pump through ordinary break-payment pricing.
+    const stealthTrash = assessStealthTrash(input, action);
+    if (stealthTrash !== undefined) return stealthTrash.admissible === true;
     if (
       guaranteed &&
       action.type === "break_subroutine" &&

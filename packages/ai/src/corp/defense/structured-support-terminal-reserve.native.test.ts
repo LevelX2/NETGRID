@@ -226,6 +226,24 @@ it("does not release the same terminal reserve when the stronger native wall rem
     ),
   ).toMatchObject({ server: "rd", claimCredits: 10, gap: 1 });
   expect(hashState(state)).toBe(before);
+  const decision = chooseAiAction(input);
+  const close = input.legalActions.find((a) => a.type === "end_turn")!;
+  expect(decision).toMatchObject({
+    actionId: close.actionId,
+    fallbackUsed: false,
+  });
+  expect(hashState(state)).toBe(before);
+  const result = applyAction(state, {
+    matchId: state.matchId,
+    side: "corp",
+    actionId: close.actionId,
+    clientKnownStateVersion: state.stateVersion,
+  });
+  if (!result.ok) throw Error(result.error.code);
+  expect(result.state.cardInstances[rez.source]!.rezzed).toBe(false);
+  expect(
+    replayEvents(state, result.state.eventLog.slice(state.eventLog.length)),
+  ).toMatchObject({ ok: true, actualFinalStateHash: hashState(result.state) });
 });
 it("requires the current native support and complete matching exposure of every funded terminal fort", () => {
   const { state, input, rez, quote } = fixture(2);

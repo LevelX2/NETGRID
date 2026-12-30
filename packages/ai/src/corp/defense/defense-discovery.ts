@@ -1015,6 +1015,7 @@ export function buildCorpDefenseNeeds({
             candidate,
             scoreProjects,
             ambushes,
+            centralDefenseAllocation,
           );
         }
         if (candidate.semanticActionType === "corp_window.decline_rez") {

@@ -3095,6 +3095,15 @@ Reserveprüfung; ein leeres Claim-Array allein beweist keine Entlastung.
 gewählten Rez, den veränderten Wall-Schutz, die native Zahlung und den
 Gegenfall mit ausreichendem sichtbarem Runner-Budget.
 
+Bei null verbleibenden Klicks und ohne laufende oder verpflichtende Zahlung
+prüft der Defense-Owner bereits die Zulassung eines optionalen festen
+Root-Rez-Kandidaten gegen dieselbe aktuelle terminale Creditreserve. Nur
+wenn die exakte vorhandene Repricing-Probe die Reserve nachweisbar erhält,
+darf ein sie sonst verbrauchender Support als produktiver Routenkopf gelten.
+Ein nicht finanzierbarer Support darf die reguläre Zugabschluss-Route nicht
+verdrängen; die eigentliche Verpflichtungsprüfung im TurnPlanner bleibt
+unverändert. Kein Abschluss als Ersatzaktion außerhalb eines Plans.
+
 Ein zusätzlich enger Repricing-Fall betrifft die weiterhin nicht vollständig
 finanzierte gemeinsame Rezmenge: Der tatsächliche native Rez darf eine schon
 finanzierte einzelne terminale Vollstopp-Reserve günstiger machen, wenn der
@@ -4604,7 +4613,15 @@ Schutzfortschritt oder gebundener Mindestfinanzierung belegte Routen verlangt.
 Eine offene Installationswirkung, etwa bei einer möglichen verdeckten
 Breaker-Suche mitten im Run, bleibt offen und ist kein Vergleichswert von null.
 Ohne solche Route darf Defense die genau dafür angebotene Null-Auswahl
-binden. Der Pflichtnachweis für eine gebundene Gratis-Rez bleibt unverändert. Ein explizit quotierter
+binden. Bei einer an die aktuelle Agenda gebundenen optionalen HQ-ICE-
+Installationswahl darf Defense eine sonst vergleichbare Route mit
+unquotiertem öffentlichem Stack-Installationspfad ausschließen, wenn ihr
+exakt gebundener bedingter Agenda-Verlust selbst bei sicherem Zugriff
+strikt unter dem bekannten positiven Verlust eines gleich- oder höher-
+rangigen Fortschrittskandidaten liegt. Die Obergrenze ist kein tatsächlicher
+Verlustwert; Gleichstand, größere Obergrenze und fehlende Bestands- oder
+Aktionsbindung bleiben unbekannt. Der Pflichtnachweis für eine gebundene
+Gratis-Rez bleibt unverändert. Ein explizit quotierter
 Mindestfinanzierungsbedarf darf Aufbau begründen, behauptet aber keinen bereits
 finanzierten Schutz. Fehlende Bindungen scheitern sichtbar; eine unvollständige
 Projektion wird nicht durch billigstes ICE ersetzt. Die eigenständige
@@ -4913,7 +4930,11 @@ wenn sie trotz eines möglichen Root-Trashs weiterwirkt, den bei sichtbarer
 optimaler Breakerwahl verbleibenden Creditbetrag überschreitet und die
 angebotene ICE-Rez einen terminalen Steal weiterhin zulässt. Dazu gehören
 eine aktuelle HQ-Zugriffsquote, bekannte eigene Agenda-Effekte und die an
-StateVersion und ICE gebundenen Rez- und Encounter-Quotes. Bezahlbare
+StateVersion und ICE gebundenen Rez- und Encounter-Quotes. Die Stehlsteuer
+ist nur durch die exakte bekannte ungerezzte Korp-Quelle in der HQ-Root und
+deren aktuelle, auf diese Instanz und HQ gebundene Root-Rez-Aktion
+zertifiziert. Eine gleichzeitig angebotene R&D- oder Remote-Quelle kann den
+HQ-Steal nicht verhindern, auch bei identischem Kartenprofil. Bezahlbare
 Kombinationen bewahren die letzte relevante Rez-Phase. Paarung 930 G25
 D273 belegt den Tausch von Wall of Static gegen Red Herrings im laufenden Run.
 
@@ -6736,6 +6757,15 @@ muss ein finanzierbarer Weg den Zugriff im betrachteten Modell sicher
 blockieren, ohne Agendapunkte einzusetzen. Erst dann beschreibt `funded_ice`
 einen möglichen späteren ICE-Rez. Die Kampagne bezahlt nur ihren eigenen
 Preis. Künftige Auszahlungen finanzieren diesen Schutz nicht vorab.
+Beim Zugabschluss ohne Restklicks prüft Economy die Zulassung eines exakt
+gebundenen, bezahlten Root-Rez für aufgeschobenes Zugbeginn-Einkommen auch
+gegen dieselbe aktuelle Agenda-Safekeeping-Reserve des Score/Defense-Owners.
+Eine vorhandene oder teilweise finanzierte Schutzpflicht darf durch den
+aktuellen Preis nicht verschlechtert werden. Der abgelehnte Aufbau erhält
+keinen produktiven Routenkopf; der reguläre Abschluss bleibt über seine
+bestehende Zertifizierung möglich. Der Scheduler prüft dieselbe Pflicht
+weiterhin unverändert. Die native Gegenprobe in `agenda-safekeeping.native.test.ts`
+unterscheidet den gleichen legalen Preis mit und ohne verbleibende Reserve.
 
 Bei bekannter Finanzierungslücke oder überwindbarem ICE prüft Economy
 für einen vollständig inaktiven ICE-Pfad gesondert die ungeschützte
@@ -6803,16 +6833,22 @@ Nach der nächsten Engine-Aktion werden Fakten und Kandidaten neu abgeleitet.
 Die bestehende `corp-start-of-turn-order-choice.ts` löst die aktuelle
 Engine-Reihenfolge vollständig angebotener reiner Zugbeginn-Gutschriften
 unter `rules.window_resolution` auf. Der kanonische Profilnachweis verlangt
-aktive bekannte Nodes mit ausschließlich öffentlichen positiven Creditgewinnen
-oder geschlossene, kostenlose Kartenreserve-Entnahmen ohne Nebenwirkungen;
-eine Bedingung über den letzten Runnerzug bleibt unter diesen Gewinnen
-unverändert. Bei Reserven ordnet dieser Helfer nur die Quellen. Die spätere
+aktive bekannte Quellen mit ausschließlich öffentlichen positiven Creditgewinnen
+(einschließlich unbedingter Lifecycle-Gewinne aus der eigenen ScoreArea)
+oder geschlossene, kostenlose Kartenreserve-Entnahmen. Ein fester nativer
+Startzug-Cashout mit anschließendem eigenen Leer-Trash ist ebenfalls bindbar,
+wenn der aktuelle rezzte Vorrat positiv ist und keine weitere Wirkung vorliegt.
+Eine Bedingung über den letzten Runnerzug bleibt unter den reinen Gewinnen
+unverändert. Der Helfer ordnet nur die Quellen; die Engine führt die tatsächliche
+Zahlung und einen etwaigen Quellentrash aus. Eine spätere optionale
 Mengenentscheidung bleibt im Wirtschaftsowner. Choice-ID, StateVersion, Aktion, Optionen und Quellen müssen
 exakt passen. Andere oder gemischte strategische Wirkungen erhalten dadurch
 keine Auswahlbefugnis. Dieser begrenzte Kommutativitätsnachweis ersetzt keine
 Economy-Route und prognostiziert keinen künftigen Ertrag.
 Native Ausführung und Bindungsgrenzen stehen unter
-`tests/maintenance-window/cycles-for-lease/ai.native.test.ts`.
+`tests/maintenance-window/cycles-for-lease/ai.native.test.ts` sowie die native
+Kombination bewertete Agenda und endlicher Kampagnenvorrat in
+`packages/ai/src/runtime/corp-start-income-order.native.test.ts`.
 Den davon getrennten funktionalen Aufbauanschluss führt
 [bedingtes Zugbeginn-Einkommen](#aufbaupfad-für-bedingtes-zugbeginn-einkommen).
 

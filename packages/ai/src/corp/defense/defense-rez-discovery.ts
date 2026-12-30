@@ -11,6 +11,7 @@ import type { CorpDefenseSignal } from "../../plans/corp-defense-contracts";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import type { CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
+import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { projectExactCorpIceRezRoute } from "../../runtime/corp-exact-ice-rez-route";
 import {
   isServerId,
@@ -20,6 +21,11 @@ import {
 } from "../../runtime/visible-action-facts";
 import { assessCorpExactIceRezAgainstScoreReserves } from "./corp-defense-score-reserve";
 import { corpCardRoutePreservesScoreReserve } from "./defense-discovery-support";
+import { corpAgendaSafekeepingCreditReserve } from "./agenda-safekeeping-reserve";
+import { corpCentralRezShortfall } from "./corp-defense-domain-signals";
+import { corpPersistentRezTerminalReserveAfterAction } from "./corp-agenda-window-risk";
+import { currentCorpCreditObligation } from "../../plans/corp-credit-obligation";
+import type { CorpCentralDefenseAllocation } from "./corp-central-defense-allocation";
 import {
   corpExactCardRezSupportAssessment,
   corpFutureEncounterRezSupportAssessment,
@@ -71,11 +77,92 @@ export function accessInsteadOfIce(
   if (conflict) return { source: source.instanceId, price };
 }
 
+/** Complete the existing Defense admission check for a discretionary root rez
+ * at turn close. A reserve-invalid support must not suppress the real close
+ * route and then fail only at the TurnPlanner's obligation gate. Reuse its
+ * existing terminal-claim and exact repricing proofs, never an action fallback. */
+function closingRootRezConsumesTerminalReserve(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
+  scoreProjects: readonly CorpScoreProjectSignal[],
+  allocation: CorpCentralDefenseAllocation | undefined,
+): boolean {
+  const view = input.playerView;
+  const own = view.own;
+  const cost = candidate.costProfile;
+  const action = input.legalActions.find(
+    (a) => a.actionId === candidate.actionId,
+  );
+  if (
+    view.activeSide !== "corp" ||
+    view.timingPoint !== "corp_action.main" ||
+    view.run ||
+    view.pendingChoice ||
+    own.clicks !== 0 ||
+    (own.installRezOnlyCredits ?? 0) !== 0 ||
+    (own.corpCreditGainDebt ?? 0) !== 0 ||
+    currentCorpCreditObligation(input) !== undefined ||
+    candidate.actorSide !== "corp" ||
+    candidate.stateVersion !== view.stateVersion ||
+    candidate.semanticActionType !== "corp_window.rez" ||
+    candidate.actionType !== "rez_card" ||
+    !actionMatchesCurrentDecision(input, action) ||
+    action?.type !== "rez_card" ||
+    action.payload?.rootRez !== true ||
+    action.source !== candidate.sourceCardInstanceId ||
+    action.payload.cardId !== action.source ||
+    action.targetRequirements.length !== 0 ||
+    (action.choiceRequirements?.length ?? 0) !== 0 ||
+    cost.costKnownStatus !== "known" ||
+    cost.clickCost !== 0 ||
+    cost.paidBy !== "corp" ||
+    cost.additionalCosts.length !== 0 ||
+    cost.creditCost === undefined ||
+    !Number.isSafeInteger(cost.creditCost) ||
+    cost.creditCost <= 0 ||
+    own.credits < cost.creditCost ||
+    action.costs.length !== 1 ||
+    Object.keys(action.costs[0]!).length !== 1 ||
+    action.costs[0]!.credits !== cost.creditCost ||
+    candidate.economyProjection?.kind !== "non_economy" ||
+    candidate.economyProjection.creditRestriction !== "general" ||
+    candidate.economyProjection.creditCost !== cost.creditCost ||
+    candidate.economyProjection.clickCost !== 0 ||
+    (candidate.economyProjection.grossLiquidCreditGain ?? 0) > 0 ||
+    (candidate.economyProjection.netLiquidCreditGain ?? 0) > 0 ||
+    candidate.economyProjection.restrictedCreditPayout
+  )
+    return false;
+  const afterCredits = own.credits - cost.creditCost;
+  const loss = corpCentralRezShortfall(
+    input,
+    allocation,
+    { credits: afterCredits, clicks: 0, corpCreditGainDebt: 0 },
+    {
+      kind: "discretionary_head",
+      protectTax: false,
+      paidIceInstanceId: candidate.sourceCardInstanceId,
+    },
+  );
+  if (!loss) return false;
+  const protection =
+    corpAgendaSafekeepingCreditReserve(input, scoreProjects, "P5") ?? 0;
+  const repriced = corpPersistentRezTerminalReserveAfterAction(
+    input,
+    candidate,
+    protection,
+  );
+  return (
+    repriced === undefined || afterCredits < Math.max(protection, repriced)
+  );
+}
+
 export function buildCorpRezDefenseSignals(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
   scoreProjects: CorpScoreProjectSignal[],
   ambushes: CorpPlanDomain["ambushes"],
+  centralDefenseAllocation?: CorpCentralDefenseAllocation,
 ): CorpDefenseSignal[] {
   const visibleSource = requireVisibleCandidateSource(input, candidate);
   const targetId = candidate.sourceCardInstanceId;
@@ -168,6 +255,9 @@ export function buildCorpRezDefenseSignals(
         evidenceCode: futureEncounterDefenseSupport.evidenceCode,
       },
     ];
+  if (exactCardRezSupport?.productive &&
+      closingRootRezConsumesTerminalReserve(input, candidate, scoreProjects, centralDefenseAllocation))
+    return [];
   if (exactCardRezSupport?.productive)
     return [
       {

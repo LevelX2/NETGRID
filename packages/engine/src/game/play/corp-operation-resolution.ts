@@ -25,6 +25,7 @@ import {
   resolvePartitionCounterOperation,
 } from "./corp-operation-partition-counters";
 import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
+import { requiresPaidCounterReserveRezReceipt } from "../../mechanics/ice-counter-reserve";
 import {
   canGrantRunnerRunQuota,
   grantRunnerRunQuota,
@@ -1232,6 +1233,7 @@ export function cardImplementationOperationLegalActions(
       )
         continue;
       const targetDefinition = definitionFor(host.state, targetCardId);
+      if (requiresPaidCounterReserveRezReceipt(targetDefinition.id)) continue;
       const targetRezCost = host.cards.rezCostForCard?.(targetCardId) ?? 0;
       if (freeRezEffect.counterType === "kludge") {
         const xUpperBound =

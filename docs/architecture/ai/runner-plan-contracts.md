@@ -4962,6 +4962,13 @@ geeignete, in dieser Phase aufgeschobene Schutzinstallation. Die Disposition
 gehört zur aktuellen LegalAction. Eine unabhängig gebundene Route bleibt
 ausführbar. Nach dem Ziehen bewertet Defense die Installation erneut.
 
+Beschränkt die aktuelle Installationsphase ihre Köpfe auf konkret gebundenen
+Tagschutz für den nächsten Korpzug, klassifiziert derselbe Owner andere
+bereits bedarfsgerecht bewertete Schutzinstallationen als derzeit aufgeschoben.
+Die tatsächlichen Phasenköpfe, unabhängig produktiv gebundene Angebote und
+bestehende Dispositionen bleiben unverändert. Ohne diese Tagschutzbindung
+werden die gewöhnlichen Schutzangebote wieder normal revalidiert.
+
 Im eigenen Runnerzug begründet eine durch Zugriffsbeobachtungen bestätigte
 Schadensstrategie mit einer öffentlich finanzierbaren tagabhängigen
 Schadensoperation einen Vierkartenpuffer für die nächste Corpantwort. Unter
@@ -9035,6 +9042,14 @@ Eine Pump-Aktion löst den ausschließlich an Brechen gebundenen Verbrauch nicht
 aus. Fehlende aktuelle Fähigkeitsbindungen scheitern sichtbar. Die Regression
 `meta-509-run-end-consumption.test.ts` vergleicht native gleich teure Zahlwege,
 neue und bereits gebundene Quellen sowie den bekannten Restpfad.
+
+Eine nativ gebundene stärkeabhängige Tarnkartenopferung bleibt beim eigenen
+Run-Window-Assessment. Ihr Vorbereitungspump ist kein gewöhnlicher Bruch und
+wird deshalb nicht über den normalen Pump-Horizont für feste ETR-Zahlungen
+projiziert. Im gemeinsamen Entscheidungsfenster bleiben sowohl die reguläre
+bezahlbare ETR-Auflösung als auch die separat bewertete Opferungsroute
+gebunden. `stealth-trash-pay-or-end-run.native.test.ts` prüft die tatsächliche
+Zahlalternative, den Erhalt der Ausrüstung und den Replay-Hash.
 
 Kehrt ein Breaker nach dem Bruch auf die Hand zurück, prüft die Engine
 markerabhängige Runende-Bedingungen am tatsächlichen Folgezustand erneut.

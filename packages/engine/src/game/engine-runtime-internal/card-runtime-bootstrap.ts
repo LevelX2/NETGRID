@@ -7,6 +7,7 @@ import {
   startCorpHqInstallSequence,
 } from "../install/corp-hq-install-sequence";
 import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
+import { requiresPaidCounterReserveRezReceipt } from "../../mechanics/ice-counter-reserve";
 import { trashCorpRdTopFacedown } from "../hidden-zone/corp-rd-trash";
 import { heapProgramInstallActionsForEffect } from "../legal-actions";
 import { cloneGameStateForAction } from "../apply-action-state";
@@ -378,6 +379,7 @@ export function configureCardRuntimeBootstrap() {
       target.zone.side !== "corp" ||
       target.zone.zone !== "serverIce" ||
       definition.type !== "ice" ||
+      requiresPaidCounterReserveRezReceipt(definition.id) ||
       target.rezzed === true ||
       isTurnDerezLocked(state, targetCardId) ||
       iceIsBugRezLocked(target)

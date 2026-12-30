@@ -13,6 +13,8 @@ import {
   currentScoredAgendaServerDefenseNeeds,
 } from "./scored-agenda-free-rez-defense-target";
 import { scoredIceInstallProtection } from "./scored-ice-install-protection";
+import { readCorpCentralDefenseAgendaLoss, readScoredInstallCentralAgendaLossUpperBound } from "./corp-central-defense-facts-adapter";
+import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { compareExactProbabilities } from "../../runtime/corp-score-protection-assessment";
 import type { ScoredIceInstallSelection } from "./scored-ice-install-types";
 export type { ScoredIceInstallSelection } from "./scored-ice-install-types";
@@ -112,6 +114,20 @@ export function currentScoredIceInstallSelection(
   );
 }
 
+/** A ceiling is used only to prove strict dominance within the existing ranking. */
+export function scoredInstallKnownRouteDominatesBound(
+  known: { numerator: number; denominator: number },
+  upper: { numerator: number; denominator: number },
+  knownProgress: boolean,
+  uncertainProgress: boolean,
+): boolean {
+  return (
+    known.numerator > 0 &&
+    Number(knownProgress) >= Number(uncertainProgress) &&
+    compareDefenseNeed(known, upper) > 0
+  );
+}
+
 /** Defense owns allocation even when another domain offers a draw alternative. */
 export function selectScoredHqIceInstall(
   input: AiDecisionInput,
@@ -140,10 +156,55 @@ export function selectScoredHqIceInstall(
             !entry.route.before.fundedProtection &&
             entry.route.after.minimumSatisfyingProtection !== undefined)),
     );
-  const needs = currentScoredAgendaServerDefenseNeeds(input, sourceId, [
-    ...new Set(possibleProgress.map(({ option }) => option.serverId)),
-  ]);
-  const selected = possibleProgress
+  const targets = new Set(possibleProgress.map(({ option }) => option.serverId));
+  const unknownBounds = new Map<string, { numerator: number; denominator: number }>();
+  const choice = input.playerView.pendingChoice;
+  if (choice?.sourceCardInstanceId === sourceId && isBoundChoiceSource(
+    choice.source,
+    "card_implementation.score_install_hq_ice_on_distinct_forts",
+    { sourceCardId: sourceId },
+  )) {
+    for (const id of targets) {
+      if (id !== "hq" && id !== "rd") continue;
+      if (readCorpCentralDefenseAgendaLoss(input, id)) continue;
+      const upper = readScoredInstallCentralAgendaLossUpperBound(input, id);
+      if (upper) unknownBounds.set(id, upper);
+    }
+  }
+  const needs = currentScoredAgendaServerDefenseNeeds(
+    input, sourceId, [...targets].filter((id) => !unknownBounds.has(id)),
+  );
+  // The actual loss of an unquoted center stays unknown. Exclude its offer
+  // only if a known positive-loss offer in the same or earlier ranking tier
+  // strictly beats even the mathematical ceiling. Ties remain unresolved.
+  const comparableProgress = possibleProgress.filter(({ option, route }) => {
+    const unknown = unknownBounds.get(option.serverId);
+    if (!unknown) return true;
+    if (
+      !possibleProgress.some((candidate) => {
+        const known = needs.get(candidate.option.serverId);
+        return (
+          known &&
+          scoredInstallKnownRouteDominatesBound(
+            known,
+            unknown,
+            candidate.route.effect !== "no_progress",
+            route.effect !== "no_progress",
+          )
+        );
+      })
+    )
+      throw new PlanResolutionFailure("missing_plan_module_coverage", {
+        side: input.side,
+        stateVersion: input.playerView.stateVersion,
+        timingPoint: input.playerView.timingPoint,
+        legalActionTypes: input.legalActions.map((action) => action.type),
+        owner: "plan_module",
+        removalCondition: "Establish exact loss or strict dominance for scored ICE installation on " + option.serverId + ".",
+      });
+    return false;
+  });
+  const selected = comparableProgress
     .filter(({ option }) => needs.get(option.serverId)!.numerator > 0)
     .sort(
       (a, b) =>

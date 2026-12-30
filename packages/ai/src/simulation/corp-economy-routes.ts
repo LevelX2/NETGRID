@@ -86,6 +86,7 @@ function deferredInvestmentBound(check: CampaignCheck, clicks: number) {
     !!check.need && future.recommendable &&
     check.income.cadence === "automatic_start_of_turn" &&
     (result === "campaign_grouped" || result === "campaign_score_reserve" ||
+      result === "campaign_agenda_custody_reserve" ||
       result === "campaign_admitted") &&
     future.futureRezCredits === rez &&
     Number.isSafeInteger(future.futureRezFundingGap) &&
