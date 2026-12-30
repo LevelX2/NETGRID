@@ -1,6 +1,7 @@
 import { currentLegalActionsById } from "../actions/current-legal-action";
 import { visibleOwnCardByInstanceId } from "../runtime/runner-action-source-facts";
 import { centralCover } from "./corp-position-tie";
+import { priceRdPointWindow } from "../corp/defense/rd-point-window";
 import { basicCreditPurpose, fundedCard } from "./corp-funding-orders";
 import { observeHead, observeLine } from "./corp-decision-observation";
 import {
@@ -963,8 +964,11 @@ export function compareCorpStrategies(
     free && !block && request.evaluate
       ? evaluatePaths(facts, request.evaluate, outlooks, collection)
       : null;
-  const trialPlans =
-    free && !block && request.compete
+  // Reuse the same bounded forecasts for an isolated diagnostic. An
+  // obligation never consumes these prices as a vote, tie or continuation.
+  const reviewOnly = guarded && independent;
+  const measuredPlans =
+    ((free && !block) || reviewOnly) && request.compete
       ? request.compete(
           s,
           entries,
@@ -980,7 +984,15 @@ export function compareCorpStrategies(
           },
         )
       : undefined;
+  const trialPlans = !block ? measuredPlans : undefined;
+  const reviewed = reviewOnly ? measuredPlans?.receipt : undefined;
+  const rdSample =
+    reviewed && main.site === "rd" ? priceRdPointWindow(input) : undefined;
   const competition = trialPlans?.receipt;
+  const offense =
+    measuredPlans && "offense" in measuredPlans
+      ? measuredPlans.offense
+      : undefined;
   const completed =
     trialPlans && "options" in trialPlans ? trialPlans : undefined;
   const paths: ReturnType<typeof evaluatePaths>["paths"] =
@@ -1067,7 +1079,41 @@ export function compareCorpStrategies(
       index: request.index,
       version: request.version,
       block,
+      ...(offense ? { offense } : {}),
       ...(guarded && outlooks ? { protectedFortReview: true as const } : {}),
+      ...(reviewed
+        ? {
+            protectedFortPrices: {
+              reason: reviewed.reason,
+              basis: reviewed.basis,
+              ...("comparisonScope" in reviewed
+                ? { comparisonScope: reviewed.comparisonScope }
+                : {}),
+              rows: reviewed.rows,
+              ...(measuredPlans && "options" in measuredPlans && reviewed.rows
+                ? {
+                    endings: reviewed.rows.map(({ index }) => {
+                      const end = measuredPlans.options[index]!.outlook!;
+                      return {
+                        index,
+                        path: end.steps.map((step) => step.type),
+                        cash: end.after.cash,
+                      };
+                    }),
+                  }
+                : {}),
+              ...(rdSample
+                ? {
+                    currentRdBreach: {
+                      ...rdSample,
+                      sufficient: rdSample.sufficient.toString(),
+                      combinations: rdSample.combinations.toString(),
+                    },
+                  }
+                : {}),
+            },
+          }
+        : {}),
       ...(central && !block ? { centralDefense: true as const } : {}),
       ...(transfer &&
       !block &&

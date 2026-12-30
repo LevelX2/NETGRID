@@ -25,6 +25,7 @@ import { forecastScoreWindows } from "./corp-score-windows";
 import { scoringTurns, accessBound } from "./corp-score-schedule";
 import {
   rankCorpPlans,
+  reviewOffense,
   leadingPlanPrices,
   type Hold,
   type Price,
@@ -880,6 +881,13 @@ export function preparePlanCompetition(
             ...open(holding.reason),
           },
         };
+      // Only a unique project can be compared with the HQ clock without
+      // carrying a card identity into the numerical comparison.
+      const singleProject =
+        independentActions === true &&
+        v.own.gripOrHq.filter((c) => c.known && c.type === "agenda").length +
+          installedAgendas(v.servers).length ===
+          1;
       const priced = compareLinearEndings(
         facts.context.pointsToWin,
         offers,
@@ -889,10 +897,17 @@ export function preparePlanCompetition(
         scoreHorizon && windows
           ? (key, rez) => {
               const target = targetClocks.get(key);
-              return forecastScoreWindows(s.input, windows.get(key), rez, undefined,
-                target && ((id, plan) => {
-                  if (target.agenda === id) target.schedule = plan;
-                }));
+              return forecastScoreWindows(
+                s.input,
+                windows.get(key),
+                rez,
+                undefined,
+                target &&
+                  ((id, plan) => {
+                    if (target.agenda === id) target.schedule = plan;
+                  }),
+                singleProject,
+              );
             }
           : undefined,
       );
@@ -1118,7 +1133,11 @@ export function preparePlanCompetition(
         v.own.gripOrHq.some((card) => card.known && card.type === "agenda")
       )
         ranked.reason = "unconfirmed_hq_cover";
+      const offense = singleProject
+        ? reviewOffense(rows, reference)
+        : undefined;
       return {
+        ...(offense ? { offense } : {}),
         receipt: {
           basis: priced.origin ? "delta" : "turn",
           hidden,

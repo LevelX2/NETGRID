@@ -81,6 +81,24 @@ export function scoreSchedule(
 export type ScoreSchedule = ReturnType<typeof scoreSchedule> & {
   points: number;
   jointRez: number;
+  opportunity?: {
+    attacks?: Pick<
+      import("../corp/defense/agenda-access-observation").AgendaAccessObservation,
+      "maximum" | "exposure"
+    >;
+    sameInstalledAgenda: boolean;
+    runnerTurns: number;
+    spareClicks: number;
+    spareCredits: number;
+    remainingPoints: number;
+    hqAgendas: number;
+    hqCards: number;
+    reward?: NonNullable<
+      ReturnType<
+        typeof import("../corp/defense/score-rez-outlook").forecastScoreRez
+      >
+    >;
+  };
   access: number;
   afterSaving: { creditsGained: number; clicks: number; access: number } | null;
 };

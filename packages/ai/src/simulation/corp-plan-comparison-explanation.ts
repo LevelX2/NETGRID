@@ -7,6 +7,7 @@ import {
 } from "./corp-plan-competition";
 import {
   compareEconomicTie,
+  scoreRezTie,
   leadingPlanPrices,
   transferRankingRows,
 } from "./corp-plan-ranking";
@@ -338,6 +339,23 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
       throw Error("corp_explanation:comparison_coverage");
   }
   const prior = rows?.find((row) => row.index === c.reference);
+  const scoreTie =
+    "tieBreak" in receipt && receipt.tieBreak?.method === "prepare_score_rez"
+      ? receipt.tieBreak
+      : undefined;
+  if (
+    scoreTie &&
+    (!prior ||
+      !admissible ||
+      !c.independentComparison ||
+      leaders.length !== 1 ||
+      leaders[0] !== scoreTie.selected ||
+      JSON.stringify(scoreTie) !==
+        JSON.stringify(
+          scoreRezTie(leadingPlanPrices(admissible.eligible), prior),
+        ))
+  )
+    throw Error("corp_explanation:score_rez_tie");
   const expectedEconomic =
     rows &&
     prior &&
