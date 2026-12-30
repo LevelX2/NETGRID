@@ -36,6 +36,38 @@ export function runnerDrawTaxQuote(
   deps: RunnerDrawTaxQuoteDependencies,
   activation?: { ability: ActivatedCardAbilityImplementation },
 ): RunnerDrawTaxQuote | undefined {
+  return quoteOrderedResourceEffects(state, action, deps, activation);
+}
+
+/** A matching printed payment window must be closed on a private working copy.
+ * This entry point owns both copies; callers cannot opt their input into mutation. */
+export function runnerDrawTaxQuoteAfterClosingPrintedPayment(
+  state: GameState,
+  action: LegalAction,
+  deps: RunnerDrawTaxQuoteDependencies,
+  closePayment: (state: GameState, action: LegalAction) => void,
+): RunnerDrawTaxQuote | undefined {
+  const working = {
+    state: deps.cloneStateForQuote(state),
+    action: structuredClone(action),
+  };
+  closePayment(working.state, working.action);
+  return quoteOrderedResourceEffects(
+    working.state,
+    working.action,
+    deps,
+    undefined,
+    working,
+  );
+}
+
+function quoteOrderedResourceEffects(
+  state: GameState,
+  action: LegalAction,
+  deps: RunnerDrawTaxQuoteDependencies,
+  activation?: { ability: ActivatedCardAbilityImplementation },
+  working?: { state: GameState; action: LegalAction },
+): RunnerDrawTaxQuote | undefined {
   if (action.side !== "runner" || (action.type !== "play_event" && !activation))
     return;
   const source = state.cardInstances[action.source];
@@ -137,9 +169,10 @@ export function runnerDrawTaxQuote(
     )
   )
     return { ...base, complete: false, reason: "unsupported_effect_sequence" };
-  const projected = deps.cloneStateForQuote(state);
+  const projected = working?.state ?? deps.cloneStateForQuote(state);
+  const paymentAction = working?.action ?? structuredClone(action);
   if (
-    !deps.payCosts(projected, structuredClone(action), cost) ||
+    !deps.payCosts(projected, paymentAction, cost) ||
     projected.pendingChoice ||
     projected.runnerCostPenaltySupportWindow
   )

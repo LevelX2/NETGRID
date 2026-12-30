@@ -1,5 +1,9 @@
 import type { GameState, LegalAction } from "@netgrid/shared";
-import { runnerDrawTaxQuote as quoteOrderedResources } from "../../ability-engine/runner-draw-tax-quote";
+import {
+  runnerDrawTaxQuote as quoteOrderedResources,
+  runnerDrawTaxQuoteAfterClosingPrintedPayment,
+  type RunnerDrawTaxQuoteDependencies,
+} from "../../ability-engine/runner-draw-tax-quote";
 import { cloneGameStateForAction } from "../apply-action-state";
 import { gainCreditsForCardImplementation } from "../card-implementation/card-effect-credit-gain";
 import { spendCredits } from "../state/economy-mutation";
@@ -81,27 +85,29 @@ function resumedPrintedDrawPayment(state: GameState, action: LegalAction) {
     ) !== action.actionId
   )
     return;
-  const quoteState = cloneGameStateForAction(state);
-  const quoteAction = structuredClone(action);
-  closeRunnerCostPenaltySupportWindowForPayment(
-    quoteState,
-    quoteAction,
-    credits,
-  );
-  return { quoteState, quoteAction };
+  return credits;
 }
 
 export function runnerDrawTaxQuote(state: GameState, action: LegalAction) {
-  const resumed = resumedPrintedDrawPayment(state, action);
-  return quoteOrderedResources(
-    resumed?.quoteState ?? state,
-    resumed?.quoteAction ?? action,
-    {
-      cloneStateForQuote: cloneGameStateForAction,
-      gainCredits: gainCreditsForCardImplementation,
-      spendCredits,
-      payCosts: (projected, offered) =>
-        payRunnerPrintedAndInstalledCardCosts(projected, offered),
-    },
-  );
+  const resumedCredits = resumedPrintedDrawPayment(state, action);
+  const deps: RunnerDrawTaxQuoteDependencies = {
+    cloneStateForQuote: cloneGameStateForAction,
+    gainCredits: gainCreditsForCardImplementation,
+    spendCredits,
+    payCosts: (projected, offered) =>
+      payRunnerPrintedAndInstalledCardCosts(projected, offered),
+  };
+  if (resumedCredits !== undefined)
+    return runnerDrawTaxQuoteAfterClosingPrintedPayment(
+      state,
+      action,
+      deps,
+      (projected, offered) =>
+        closeRunnerCostPenaltySupportWindowForPayment(
+          projected,
+          offered,
+          resumedCredits,
+        ),
+    );
+  return quoteOrderedResources(state, action, deps);
 }
