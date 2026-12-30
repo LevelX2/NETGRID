@@ -13681,7 +13681,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "5eb37b95ebcf0def55eb233d92d5ad3e09976d63",
+    "observedMain": "8584df5f5a2503976afc4797f76d056dc6544df3",
     "activeNewPackets": 13,
     "ready": 10,
     "blocked": 2,
@@ -13691,8 +13691,8 @@
     "protectedMeisterDPackets": 0,
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
-    "originalOpenTQPackets": 11,
-    "activeTestQualityPackets": 24,
+    "originalOpenTQPackets": 10,
+    "activeTestQualityPackets": 23,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13710,8 +13710,8 @@
     "remainingFilesWithUnacceptedScope": 4,
     "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
     "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
-    "acceptedOriginalTQPackets": 320,
-    "acceptedTestQualityPackets": 476,
+    "acceptedOriginalTQPackets": 321,
+    "acceptedTestQualityPackets": 477,
     "partialReturns": 1
   },
   "meisterDRelease": {
@@ -14026,8 +14026,8 @@
   ],
   "oldTQReview": {
     "date": "2026-12-30",
-    "acceptedPackets": 320,
-    "remainingPackets": 11,
+    "acceptedPackets": 321,
+    "remainingPackets": 10,
     "acceptedInThisReconciliation": [
       {
         "code": "TQ-27-F34",
@@ -14061,12 +14061,6 @@
       }
     ],
     "remaining": [
-      {
-        "code": "TQ-30-F16",
-        "url": "https://chatgpt.com/space/page_207d9d10899081918cb9cc936997b7e3",
-        "title": "TQ-30-F16 · Browser · Kartensprache, Sets und Symbole",
-        "category": "browser_bearbeitung_offen"
-      },
       {
         "code": "TQ-30-F17",
         "url": "https://chatgpt.com/space/page_c28e431bd08481918dba231033204399",
@@ -14154,9 +14148,10 @@
         "TQ-30-F14",
         "TQ-30-F12",
         "TQ-30-F13",
-        "TQ-30-F15"
+        "TQ-30-F15",
+        "TQ-30-F16"
       ],
-      "remainingPackets": 7,
+      "remainingPackets": 6,
       "rounds": [
         "W1",
         "W2",
@@ -14172,7 +14167,8 @@
         "B10",
         "B8",
         "B9",
-        "B11"
+        "B11",
+        "B12"
       ],
       "evidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-29/Abnahmen.json"
     },
@@ -14986,6 +14982,48 @@
         "command": "corepack pnpm exec playwright test tests/e2e/maintenance-card-image-layout.spec.ts --project=firefox --workers=1; Reiterwechsel mit corepack pnpm test:e2e tests/e2e/maintenance-card-image-tabs.spec.ts --project=firefox --workers=1",
         "commit": "118db091c47fa8e28ca91bc07093662d044a8407",
         "round": "B11",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F16",
+        "url": "https://chatgpt.com/space/page_207d9d10899081918cb9cc936997b7e3",
+        "title": "Browser · Kartensprache, Sets und Symbole",
+        "passed": 21,
+        "unit": "Firefox-Varianten",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/e2e/card-display-languages.spec.ts",
+            "finalSha256": "5d5875ca321cc5db489077b52802a9eccf6885db802b3dbed3d53fbcfab99249",
+            "gitBlob": "6cfa49685a1e334e10d8975307217a9ab5747fd2"
+          },
+          {
+            "path": "tests/e2e/card-set-selection.spec.ts",
+            "finalSha256": "bec217b495337b312656c7e3d092d006f5a7d4c95950c59a329fccbb512160f0",
+            "gitBlob": "1d9de91dd52b3d0f288484963aa77a971b04af00"
+          },
+          {
+            "path": "tests/e2e/card-set-symbols.spec.ts",
+            "finalSha256": "e4182c85b498bd555089874e1c7f44224e2f813bee6c04a8efe29462a1af97cd",
+            "gitBlob": "f6e6cb6a28da933bd6080e3c24382b9ae68c9269"
+          },
+          {
+            "path": "tests/e2e/set-covers.spec.ts",
+            "finalSha256": "8df4481a5a4d8bff6db0afe7d0a520a355965072523b88295ed66ca19184e7f8",
+            "gitBlob": "f71084e18312a346c534f961692310fb249bf041"
+          }
+        ],
+        "summary": "Sprach- und Bildquellenoptionen werden einzeln statt über feste Gesamtzahlen geprüft. Die überlappungsfreie Kartensteuerung erlaubt die aktuelle gestapelte Anordnung; die alte erzwungene Links-rechts-Position war überholt. 17 App-Varianten und vier eigenständige Symbol-/Set-Hüllenvarianten grün. Zusätzliche Optionen bleiben grün; gekoppelte gespeicherte Tooltip-/Kartensprache wird rot erkannt. Aktuelle Originalbilder aus assets-game-v10 gebunden; Gegenproben bytegleich zurückgenommen.",
+        "evidence": [
+          "B12-native-basis.json",
+          "B12-native-final.json",
+          "B12-component-basis.json",
+          "B12-zusaetzliche-Sprach-und-Quellenoption.json",
+          "B12-gekopppelte-Tooltip-Sprache.json"
+        ],
+        "command": "corepack pnpm test:e2e tests/e2e/card-display-languages.spec.ts tests/e2e/card-set-selection.spec.ts --project=firefox --workers=1; Symbol-/Set-Hüllenfälle direkt in Playwright",
+        "commit": "507dbc2993964a24356108f84528135f9e2aca02",
+        "round": "B12",
         "date": "2026-12-30"
       }
     ]
