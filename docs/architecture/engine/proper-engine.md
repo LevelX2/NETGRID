@@ -27,10 +27,11 @@ und die 29 bestätigten HIGH-Gruppen bis einschließlich RGE-13 sind auf
 lokalem `main` enthalten. Auf den Pilot und die fünf [Korrekturen aus RGE-13](#auswertung-rge-13)
 in `189b505a2c` folgten RGE-U03, U04 und U06 in `e8c1746aaa`.
 RGE-U05, U07 und U08 wurden mit `4386aaf856` integriert. Die vier
-[HIGH-Gruppen aus RGE-14](#auswertung-rge-14) sind im Arbeitsbranch
-behoben. Die [Kartenliste](#karten-und-funktionen-aus-rge-u02)
+[HIGH-Gruppen aus RGE-14](#auswertung-rge-14) sind mit `d2ef581854`
+auf lokalem `main` integriert. Die [HIGH-Gruppe aus RGE-15](#auswertung-rge-15)
+ist an beiden Stellen im Arbeitsbranch behoben. Die [Kartenliste](#karten-und-funktionen-aus-rge-u02)
 ordnet die vier eingesparten Kopien ihren Aufrufern zu.
-Die lokale Auswertung bis RGE-14 umfasst **935 von 1.637** ursprünglichen
+Die lokale Auswertung bis RGE-15 umfasst **1.003 von 1.637** ursprünglichen
 Pfaden. Lieferung, lokale Korrektur und abschließende Abnahme werden
 getrennt geführt.
 
@@ -55,16 +56,19 @@ getrennt geführt.
 - [RGE-14](https://chatgpt.com/space/page_d9091331ea9c8191b230b447263445b4)
   ist geliefert. Alle 63 Pfade und Git-Objektkennungen stimmen mit
   `cc7ddd1179` überein. Alle vier HIGH-Gruppen sind lokal bestätigt.
-- [RGE-15](https://chatgpt.com/space/page_60be5a4afbd881919ed18adc03767a3b) bis
+- [RGE-15](https://chatgpt.com/space/page_60be5a4afbd881919ed18adc03767a3b)
+  ist geliefert. Alle 68 Pfade und Git-Objektkennungen stimmen mit
+  `cc7ddd1179` überein. Dot meldete eine HIGH-Gruppe und kein MEDIUM.
+- [RGE-16](https://chatgpt.com/space/page_0909730e95348191b57a62eb8ac7f8f9) bis
   [RGE-22](https://chatgpt.com/space/page_6745b8f4d2388191b20a92ee0538c48e) sowie der
   [Gesamtabgleich RGE-23](https://chatgpt.com/space/page_d50ee2d5a9188191a214b6bb874e7bdc)
   sind geliefert. Dot meldet Einzelbelege für alle 1.637 historischen
   Pfade. Die lokale Auswertung dieser weiteren Rückgaben steht noch aus.
 - Die sechs [P2-Aufträge nach dem Piloten](#p2-aufträge-nach-dem-piloten)
   betreffen die Vorschau aus RGE-13, eine wiederholte Suche und die vier
-  umgesetzten Vorschläge zur Wiederverwendung. Als Nächstes die
-  von Dot gemeldete HIGH-Gruppe an zwei Stellen in RGE-15 anhand
-  der aktuellen Zugriffs- und Runende-Abläufe prüfen.
+  umgesetzten Vorschläge zur Wiederverwendung. Als Nächstes die 55 Pfade und
+  die beiden gemeldeten HIGH-Gruppen aus RGE-16 zu Schaden, Tags,
+  Trace und Verhinderung gegen den aktuellen Stand prüfen.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -415,6 +419,54 @@ Angebot, Kosten, Spielersichten, Zufallsfolge und StateHash übereinstimmen.
 Geänderte Finanzierung, ein anderes Timing oder ein Zweig gleicher Version
 müssen getrennt bleiben. Die Neuprüfung externer Aktionen in `applyAction`
 bleibt in jedem Fall erhalten.
+
+## Auswertung RGE-15
+
+Sechs neue Tests zeigten auf `d2ef581854` Fehler in der Verwendung
+zweckgebundener Korp-Credits. `54ce0fa792` behebt beide Stellen der
+HIGH-Gruppe S1A-A. Damit sind **34 HIGH-Gruppen** bis RGE-15 bestätigt
+und korrigiert, davon 33 auf lokalem `main`.
+
+- **Zugriff.** Beim Angebot und vor der Zahlung entscheidet das
+  [verfügbare Guthaben](../../../packages/engine/src/game/payment/corp-general-credit-availability.ts).
+  Die [Run-Zahlung](../../../packages/engine/src/game/payment/corp-run-credit-payment.ts)
+  verbraucht zuerst die für diesen Run gewährten Credits. Bei
+  [Lingering Brain-Death](../../../packages/engine/src/mechanics/rip-lingering-brain-death.native.test.ts)
+  kosten vier Credits aus einem Vorrat von sechs mit zwei Run-Credits
+  genau zwei dauerhafte Credits. Zwei bleiben auch nach Runende übrig.
+  Die [Vorschau](../../../packages/engine/src/game/view/visible-corp-access-damage-payment-quote.ts)
+  ermittelt den temporären Anteil jetzt aus dem Run. Sie hatte zuvor
+  den Trace-Vorrat verglichen. Ablehnen lässt beide Beträge unverändert.
+  Die Reserve für Installation und Rez ist beim Zugriff eine gezielt
+  gesetzte Testbedingung. Auch [TRAP!](../../../packages/engine/src/game/access/access-effect-handlers.test.ts)
+  mit festem Preis lehnt eine nachträglich ungedeckte Zahlung ab.
+- **Normale Korpwartung.** Nach der Aktivierung von Government Contract
+  stehen drei Credits ausschließlich für Installation und Rez bereit.
+  [Iris](../../../packages/engine/src/game/payment/corp-general-credit-availability.test.ts)
+  lässt sich erst mit zwei freien Credits regulär warten. Die drei
+  reservierten Credits bleiben erhalten. Bei einer
+  [Ermäßigung](../../../tests/maintenance-window/extension-154.test.ts)
+  gilt der reduzierte Preis gemäß [Wartungsvertrag](../card-rules/maintenance-state.md#normale-korpwartung).
+
+**Wiederverwendung.** [Vorschau und Auflösung](../../../packages/engine/src/game/access/access-damage-package-options.ts)
+berechnen für die gewählte Menge denselben Preis und Schaden aus der
+Kartendefinition und prüfen sie gegen das Angebot. Die vollständige
+Paketliste entsteht nur beim Öffnen der Auswahl. Die
+[Wartungsaktionen](../../../packages/engine/src/game/access/maintenance-access-protection.ts)
+sortieren nur wartbare Ziele und bestimmen Guthaben und mögliche
+Ermäßigungen einmal je Abfrage. Eine neue Abfrage prüft den aktuellen Zustand.
+
+27 gezielte Fälle bestanden, darunter 23 Engine-Fälle mit beiden Sichten,
+Ablehnung, Runende und Replay, ein Wartungsfall und drei KI-Fälle.
+Die Typprüfung der elf geänderten Dateien und die Strukturprüfung bestanden.
+Die abschließende Abnahme des P3-Pakets bleibt offen.
+
+**Offene Regelfrage mit niedriger Priorität.** Nach einem entscheidenden
+Schaden stoppt die [Abrechnung am Runende](../../../packages/engine/src/game/run/run-end-credit-repayment.ts)
+weitere Schadenspakete. Bereits fällige Credits aus Celeritine Booster
+und Auto-Inject werden weiter abgerechnet. Vor einer Änderung ist zu klären,
+ob das Spielende auch diese reine Abrechnung beendet. Ein Regelverstoß
+ist bislang nicht belegt.
 
 ## Auswertung RGE-14
 
@@ -810,10 +862,11 @@ nachgewiesen.
 Die Dateilisten aus RGE-01 bis RGE-22 enthalten alle **1.637 Pfade** des
 [Ausgangsstands cc7ddd1179](https://github.com/LevelX2/NETGRID/commit/cc7ddd1179dfc29a16dd80fe636469c03d26a5cb)
 genau einmal. Die ursprüngliche Bestandsaufnahme bezieht sich auf diese
-Version. Der Abgleich mit `dbb062e70c` ergibt 1.444 unveränderte und 193
-geänderte Dateien in allen 22 Fachpaketen. Von den 63 ursprünglichen
-Pfaden in RGE-14 haben sich zehn geändert. Vier waren bereits vor
-der Korrektur geändert, darunter die beiden Aufrufer aus RGE-U08.
+Version. Der Abgleich mit `54ce0fa792` ergibt 1.434 unveränderte und 203
+geänderte Dateien in allen 22 Fachpaketen. Von den 68 ursprünglichen
+Pfaden in RGE-15 haben sich zwölf geändert, davon fünf bereits vor
+der Korrektur. Hinzu kommen bei dieser Korrektur drei Dateien anderer
+Pakete für Vorschau und Regressionstests.
 Für den nächsten Abgleich
 `git diff --name-status cc7ddd1179 HEAD -- packages/engine/src packages/engine/vitest.config.ts`
 verwenden und die Änderungen gegen die Dateiliste jedes Auftrags prüfen.

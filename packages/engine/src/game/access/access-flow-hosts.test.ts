@@ -145,6 +145,8 @@ function hostFor(calls: string[]): AccessFlowCompositionHost {
       traceSuccessEffectForCardImplementation: () => undefined,
     },
     payment: {
+      spendCorpRunTemporaryCreditsForCurrentRunCost: (_state, amount) =>
+        calls.push(`spendCorpRunCredits:${amount}`),
       spendCredits: (_state, side, amount) =>
         calls.push(`spendCredits:${side}:${amount}`),
       hostedPaymentCredits: () => 0,
@@ -267,7 +269,7 @@ describe("access-flow-hosts", () => {
       "mustServer:hq",
       "randomHqAccess",
       "ensureRunnerTurnFlags",
-      "spendCredits:corp:2",
+      "spendCorpRunCredits:2",
     ]);
   });
 

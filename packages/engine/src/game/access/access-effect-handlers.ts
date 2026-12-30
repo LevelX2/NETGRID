@@ -6,7 +6,8 @@ import {
 } from "@netgrid/shared";
 import { mutatePublicMurphyCounter } from "../../mechanics/murphy-program-markers";
 import { faceupRunnerControlledProgramIds } from "../../mechanics/runner-program-targets";
-import { accessDamagePackageOptions } from "./access-damage-package-options";
+import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
+import { selectedAccessDamagePackage } from "./access-damage-package-options";
 import { mutatePublicIcebreakerCounter } from "../../mechanics/encounter-icebreaker-counter";
 import { visibleRunnerIcebreaker } from "../../ability-engine/public-runner-icebreaker-counters";
 import type { AccessDamageFrame, CardInstanceId, LegalAction } from "@netgrid/shared";
@@ -130,30 +131,26 @@ export function resolveAccessPaymentChoice(
   const advancementCost = effect.cost.kind === "remove_all_source_advancement";
   const useOption = priced || advancementCost ? "pay" : "use";
   const scaled = priced?.repeat === "per_damage_increment";
-  const packageOption = scaled
-    ? accessDamagePackageOptions(effect, host.state.corp.credits).find(
-        (option) => option.id === selectedOptionId,
-      )
-    : undefined;
-  if (
-    selectedOptionId !== "decline" &&
-    (scaled ? !packageOption : selectedOptionId !== useOption)
-  )
+  const accepted = selectedOptionId !== "decline";
+  if (accepted && !scaled && selectedOptionId !== useOption)
     throw new Error("Die Access-Payment-Auswahl ist ungueltig.");
-  if (scaled && packageOption) {
-    const quoted = choice.options.find(
-      (option) => option.id === packageOption.id && option.selectable !== false,
-    );
-    if (
-      quoted?.metadata?.creditCost !== packageOption.metadata.creditCost ||
-      quoted?.metadata?.amount !== packageOption.metadata.amount ||
-      quoted?.value !== packageOption.value ||
-      choice.stateVersion !== host.state.stateVersion ||
-      legalAction.expiresAtStateVersion !== host.state.stateVersion
-    )
-      throw Error("access_damage_package_quote_stale");
-  }
-  const paidAmount = packageOption?.metadata.creditCost ?? priced?.amount ?? 0;
+  const packageOption =
+    accepted && scaled
+      ? selectedAccessDamagePackage(effect, choice, selectedOptionId)
+      : undefined;
+  if (
+    packageOption &&
+    (choice.stateVersion !== host.state.stateVersion ||
+      legalAction.expiresAtStateVersion !== host.state.stateVersion)
+  )
+    throw Error("access_damage_package_quote_stale");
+  const paidAmount = packageOption?.creditCost ?? priced?.amount ?? 0;
+  if (
+    accepted &&
+    priced &&
+    corpGeneralCreditAvailability(host.state) < paidAmount
+  )
+    throw new Error("Die Korp kann die Access-Ambush-Kosten nicht bezahlen.");
   setAccessEffectBasePayload(legalAction, definition, accessZone, effect);
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
@@ -164,7 +161,7 @@ export function resolveAccessPaymentChoice(
       ? { ambushPaymentAmount: priced?.amount ?? 0 }
       : {}),
   };
-  if (selectedOptionId === "decline") {
+  if (!accepted) {
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       ambushPaymentDeclined: true,
@@ -183,8 +180,6 @@ export function resolveAccessPaymentChoice(
     };
   }
   if (effect.cost.kind === "corp_may_pay_credits") {
-    if (host.state.corp.credits < paidAmount)
-      throw new Error("Die Korp kann die Access-Ambush-Kosten nicht bezahlen.");
     host.payment.spendCorpCredits(paidAmount);
   } else {
     const source = host.cards.mustInstance(sourceId);
@@ -211,7 +206,7 @@ export function resolveAccessPaymentChoice(
       ? {
           ambushPaidCost: paidAmount,
           ...(packageOption
-            ? { ambushPaidDamage: packageOption.metadata.amount }
+            ? { ambushPaidDamage: packageOption.amount }
             : {}),
         }
       : effect.cost.kind === "tap_source"
@@ -229,7 +224,7 @@ export function resolveAccessPaymentChoice(
           ...effect,
           effects: effect.effects.map((step) =>
             step.kind === "damage"
-              ? { ...step, amount: packageOption.metadata.amount }
+              ? { ...step, amount: packageOption.amount }
               : step,
           ),
         }
