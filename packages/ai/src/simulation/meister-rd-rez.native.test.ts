@@ -125,14 +125,19 @@ it.each([3, 4])(
           const { rows } = validateCompetitionPriceReceipt(choice);
           const funded = choice.options[choice.selected]!.outlook!;
           expect(funded.steps.map((s) => s.type)).toEqual([
-            "play_operation", "install_card", "install_card",
+            "play_operation",
+            "install_card",
+            "install_card",
           ]);
           expect(funded.after).toMatchObject({
-            cash: 14, free: 3, defenseBudget: { required: 16 },
+            cash: 14,
+            free: 3,
+            defenseBudget: { required: 16 },
             attack: { rd: 0, rez: 11, terminal: false },
           });
-          expect(rows!.find((r) => r.index === choice.selected)!.attack)
-            .toMatchObject({ rd: 0, terminal: false });
+          expect(
+            rows!.find((r) => r.index === choice.selected)!.attack,
+          ).toMatchObject({ rd: 0, terminal: false });
         }
         board = state;
       }
@@ -152,7 +157,7 @@ it.each([3, 4])(
       if (runner === 3) {
         expect(
           getPlayerView(state, "runner").servers.find((s) => s.id === "rd")
-            ?.corpApproachRezPair,
+            ?.corpApproachRezComposition,
         ).toBeUndefined();
         const input = buildAiDecisionInput(state, "corp", {
           difficulty: "hard",
@@ -161,15 +166,16 @@ it.each([3, 4])(
         });
         const pair = input.playerView.servers.find(
           (s) => s.id === "rd",
-        )!.corpApproachRezPair!;
+        )!.corpApproachRezComposition!;
         expect(pair).toMatchObject({
           stateVersion: state.stateVersion,
           serverId: "rd",
           runId: state.run!.runId,
-          outer: corridor,
-          inner: scanner,
-          outerCredits: 4,
-          innerCredits: 7,
+          layers: [
+            { ice: expect.any(String), credits: null },
+            { ice: scanner, credits: 7 },
+            { ice: corridor, credits: 4 },
+          ],
         });
         const stops = (decision: typeof input) =>
           assessCorpTerminalAgendaDefense(decision, "rd", "native-pair")?.best
@@ -178,13 +184,17 @@ it.each([3, 4])(
         for (const change of [
           { runId: pair.runId + 1 },
           { stateVersion: pair.stateVersion - 1 },
-          { inner: pair.outer, outer: pair.inner },
-          { outerCredits: pair.outerCredits - 1 },
+          { layers: [...pair.layers].reverse() },
+          {
+            layers: pair.layers.map((l) =>
+              l.ice === corridor ? { ...l, credits: 3 } : l,
+            ),
+          },
         ]) {
           const copy = structuredClone(input);
           Object.assign(
             copy.playerView.servers.find((s) => s.id === "rd")!
-              .corpApproachRezPair!,
+              .corpApproachRezComposition!,
             change,
           );
           expect(stops(copy)).not.toBe(true);
