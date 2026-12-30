@@ -11,7 +11,8 @@ import { isInstalledCorpCardAdvanceable } from "../../mechanics/corp-development
 import { definitionFor } from "../state/card-server-lookup";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { placeAdvancementCounters } from "../counters/place-advancement-counters";
-import { spendCredits } from "../state/economy-mutation";
+import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
+import { spendCorpRunTemporaryCreditsForCurrentRunCost } from "../payment/corp-run-credit-payment";
 import { effectiveIceRunSubroutines } from "./effective-ice-run-subroutines";
 
 export const PRINTED_FORT_ADVANCE_CHOICE =
@@ -55,8 +56,9 @@ export function openPrintedFortAdvance(
     state.pendingChoice
   )
     throw Error("printed_fort_advance_source_invalid");
+  const price = subroutine.creditAmount;
   const candidates = targets(state, zone.serverId);
-  if (!candidates.length || state.corp.credits < subroutine.creditAmount)
+  if (!candidates.length || corpGeneralCreditAvailability(state) < price)
     return false;
   run.resolvedSubroutineIndexes.push(index);
   state.pendingChoice = {
@@ -83,7 +85,7 @@ export function openPrintedFortAdvance(
         metadata: {
           targetDefinitionId: definitionFor(state, id).id,
           amount: 1,
-          creditCost: 1,
+          creditCost: price,
         },
       })),
     ],
@@ -139,6 +141,16 @@ export function resolvePrintedFortAdvance(
     JSON.stringify(current) !== JSON.stringify(receipt.originalSubroutine)
   )
     throw Error("printed_fort_advance_subroutine_stale");
+  const targetId = picked as CardInstanceId;
+  if (picked !== "decline") {
+    if (
+      !targets(state, receipt.fortId).includes(targetId) ||
+      current.creditAmount !== 1 ||
+      corpGeneralCreditAvailability(state) < current.creditAmount
+    )
+      throw Error("printed_fort_advance_target_stale");
+    spendCorpRunTemporaryCreditsForCurrentRunCost(state, current.creditAmount);
+  }
   delete state.pendingChoice;
   state.activeSide = "runner";
   action.payload = {
@@ -147,14 +159,6 @@ export function resolvePrintedFortAdvance(
     printedFortAdvanceResolved: picked !== "decline",
   };
   if (picked === "decline") return;
-  const targetId = picked as CardInstanceId;
-  if (
-    !targets(state, receipt.fortId).includes(targetId) ||
-    current.creditAmount !== 1 ||
-    state.corp.credits < 1
-  )
-    throw Error("printed_fort_advance_target_stale");
-  spendCredits(state, "corp", current.creditAmount);
   placeAdvancementCounters(
     state,
     action,
