@@ -1022,6 +1022,17 @@ reichen und in Zugriff auf die Zentralen und das gefährdetste Fort,
 Verlustrisiko, Punktausbeute, Wertungsfenstern und Handüberfüllung
 übereinstimmen. Das Geld erhält keinen zweiten linearen Bonus.
 
+Im privaten Beleg beschreibt [`runEconomy`](../../../packages/ai/src/simulation/corp-run-economy-review.ts)
+bei vollständig gemessenen Zugenden den Angriff aus Corp-Sicht. Die
+Messung gehört zum selben Abwehrbudget wie die Punktgrenze. Ein Pfad
+für maximale Punkte und einer für die Exposition können sich unterscheiden.
+Die Schritte nennen die für diesen Fall gewählten ICE. Dieselbe Aktivierung
+wird bei einem zweiten Run nicht erneut bezahlt. Der Vergleich mit
+Geldnehmen und die Rechnung bei späterer Aktivierung dienen der Diagnose.
+Sie ändern weder Rangfolge noch Abwehrbefehle. Die
+[Kontrollstellungen](projekt-meister.md#was-ein-erfolgreicher-run-den-runner-kostet)
+beschreiben die Annahmen für die Folgekosten.
+
 Zwischen Einstiegen gehen die fachlichen Vergleiche etwa zur Wertung,
 Wirtschaft und bereits geprüften Fortsetzung vor. Bleiben mehrere
 Spitzenwege über der Empfehlung, vergleicht

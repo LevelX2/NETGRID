@@ -10,6 +10,8 @@ import { play, read, verifyReplay } from "./corp-fort.test-support";
 import {
   corp,
   campaignOpening,
+  breakRdLayer,
+  lethalRdPair,
   diagnose,
   retainHandStock,
   chooseRunDefense,
@@ -295,7 +297,198 @@ it("rechecks the whole second turn with the retained plan", () => {
   }
 });
 
-function supportPosition() {
+it.each([2, 5, 7, 8, 9, 10])(
+  "compares the runner's cash, preparation and repeated access at %i credits",
+  (cash) => {
+    const start = secondTurn(cash);
+    const state = play(
+      start,
+      read(start, "corp", "install_card", openingCard(start, 444), "rd"),
+    );
+    const { summary } = diagnose(state, "Maestro");
+    const c = summary.probe.search!.strategicChoice!;
+    const { rows } = validateCompetitionPriceReceipt(c);
+    const wall = summary.legal.find(
+      (a) => a.definition === 450 && a.target === "rd",
+    )!;
+    const slot = c.bindings.findIndex((b) => b.action === wall.id);
+    const row = rows!.find((r) => r.index === slot)!;
+    const e = row.runEconomy!;
+    expect(e.versusCredit?.rd).toMatchObject({
+      corpCashCost: 3,
+      extraReserve: 2,
+      corpFreeCost: 5,
+      effect:
+        cash === 2
+          ? "no_common_breach"
+          : cash === 8 || cash === 9
+            ? "risk_already_priced"
+            : "less_runner_capacity",
+    });
+    const credit = rows!.find((r) => r.index === e.versusCredit!.index)!;
+    expect(credit.runEconomy!.direct[0]).toMatchObject({
+      preparationClicks: cash === 2 ? 3 : 0,
+      creditsLeft: Math.max(cash - 5, 0),
+      steps: [{ cashSpent: 5, entry: "rd", target: "rd" }],
+    });
+    expect(summary.choice === wall.id).toBe([2, 8, 9].includes(cash));
+    if (cash === 2) {
+      expect(e.direct).toEqual([]);
+      expect(e.outerRez).toMatchObject({ status: "single_window" });
+      return;
+    }
+    expect(e.versusCredit?.rd).toMatchObject({
+      runnerCreditsLost: cash === 5 ? 0 : 1,
+      runnerClicksLost: cash === 5 ? 1 : 0,
+    });
+    expect(e.direct[0]).toMatchObject({
+      steps: [{ cashSpent: 6, runOnlySpent: 0 }],
+      preparationClicks: cash === 5 ? 1 : 0,
+      clicksLeft: cash === 5 ? 2 : 3,
+      creditsLeft: Math.max(cash - 6, 0),
+    });
+    expect(e.maximum!.maximum).toBe(row.attack.maximum);
+    expect(e.exposure!.exposure).toBe(row.attack.exposure);
+    expect(e.repeatedRd !== undefined).toBe(cash >= 10);
+    expect(e.outerRez).toMatchObject({
+      status: "fixed_prices",
+      outerCredits: 2,
+      now: 6,
+      later: 5,
+      available: cash + 2,
+      secondIfImmediate: cash >= 10,
+      secondIfDeferred: cash >= 9,
+      effect: cash === 9 ? "immediate_blocks_repeat" : "same_repeat_access",
+    });
+  },
+);
+
+it.each([
+  [7, false],
+  [8, false],
+  [9, false],
+  [9, true],
+  [10, true],
+] as const)(
+  "checks the economic timing quote against two real breaches at %i credits, immediate %s",
+  (cash, immediate) => {
+    const start = secondTurn(cash);
+    lethalRdPair(start);
+    releaseAiMatchRuntime(start.matchId);
+    try {
+      let state = start;
+      for (const id of [444, 450])
+        state = play(
+          state,
+          read(state, "corp", "install_card", openingCard(state, id), "rd"),
+        );
+      state = play(state, read(state, "corp", "gain_credit"));
+      state = play(state, read(state, "corp", "end_turn"));
+      for (let i = 0; i < 2; i++)
+        state = play(state, read(state, "runner", "gain_credit"));
+      for (let run = 0; run < 2; run++) {
+        state = play(
+          state,
+          read(state, "runner", "start_run", undefined, "rd"),
+        );
+        if (!immediate && run === 0) {
+          state = play(state, read(state, "corp", "decline_rez"));
+          state = play(state, read(state, "runner", "continue_run"));
+        } else {
+          if (!immediate || !run) state = play(state, chooseRunDefense(state));
+          state = breakRdLayer(state, 141, 1);
+        }
+        for (const pump of [3, 2]) {
+          if (!state.run) break;
+          if (!run) state = play(state, chooseRunDefense(state));
+          state = breakRdLayer(state, 141, pump);
+        }
+        const access = getLegalActions(state, "runner").some(
+          (a) => a.type === "access_card",
+        );
+        expect(access).toBe(run === 0 || cash >= (immediate ? 10 : 9));
+        if (access) {
+          state = play(state, read(state, "runner", "access_card"));
+          state = play(state, read(state, "runner", "steal_agenda"));
+        }
+      }
+      expect(state.winner === "runner").toBe(cash >= (immediate ? 10 : 9));
+      verifyReplay(start, state);
+    } finally {
+      releaseAiMatchRuntime(start.matchId);
+    }
+  },
+);
+
+it("distinguishes exposed trash from a funded path and a later successful-run reward", () => {
+  const start = supportPosition(false);
+  RealEngineFixtureBuilder.forState(start)
+    .withCorpCredits(18)
+    .withRunnerResourceInstalled(378)
+    .withRunnerCredits(14);
+  const { summary } = diagnose(start, "Maestro");
+  const { rows } = validateCompetitionPriceReceipt(
+    summary.probe.search!.strategicChoice!,
+  );
+  const sites = rows!.flatMap((r) =>
+    r.placement?.effort.trashCredits === 1 ? [r.placement] : [],
+  );
+  expect(sites).toHaveLength(2);
+  expect(sites.find((p) => p.server === "r1")?.removal.funded).toMatchObject({
+    rez: 3,
+    cashSpent: 2,
+    netCostIfTrashed: 2,
+  });
+  expect(
+    sites.find((p) => p.server === "r1")?.removal.afterActivation,
+  ).toMatchObject({
+    rez: 1,
+    cashSpent: 3,
+    netCostIfTrashed: 3,
+  });
+  expect(sites.find((p) => p.server === "r2")?.removal).toMatchObject({
+    successfulRunEndIncome: 1,
+    withoutRez: { payable: true, netCostIfTrashed: 0 },
+  });
+  const asset = sites.find((p) => p.server === "r2")!.source;
+  let state = play(
+    start,
+    read(start, "corp", "install_card", asset, "new_remote"),
+  );
+  state = play(state, read(state, "corp", "rez_card", asset));
+  state = play(state, read(state, "corp", "end_turn"));
+  state = play(state, read(state, "runner", "start_run", undefined, "r2"));
+  releaseAiMatchRuntime(start.matchId);
+  try {
+    state = accessOpenSupport(state);
+    const trash = read(state, "runner", "trash_accessed_card");
+    expect(trash.costs).toEqual([{ credits: 1 }]);
+    state = play(state, trash);
+    expect(state.runner.credits).toBe(14);
+    expect(state.corp.credits).toBe(17);
+    verifyReplay(start, state);
+  } finally {
+    releaseAiMatchRuntime(start.matchId);
+  }
+});
+
+function accessOpenSupport(state: ReturnType<typeof supportPosition>) {
+  for (
+    let i = 0;
+    i < 5 &&
+    !getLegalActions(state, "runner").some((a) => a.type === "access_card");
+    i++
+  ) {
+    const next =
+      getLegalActions(state, "runner").find((a) => a.type === "continue_run") ??
+      chooseRunDefense(state);
+    expect(next.type).not.toBe("rez_card");
+    state = play(state, next);
+  }
+  return play(state, read(state, "runner", "access_card"));
+}
+
+function supportPosition(withPool = true) {
   const state = campaignOpening();
   state.matchId = "meister-wall-support";
   state.turnSerial = state.corpDevelopment.turnSerial = 4;
@@ -308,13 +501,15 @@ function supportPosition() {
     .withCorpIceOnServer("rd", 477)
     .withCorpRemoteRoot("rd", 578)
     .withCorpIceOnServer("r1", 491)
-    .withRunnerProgramInstalled(141)
-    .withRunnerProgramInstalled(283);
-  state.runner.memoryUsed = 2;
-  const pool = state.runner.rig.programs.find(
-    (i) => state.cardInstances[i]!.definitionId === 283,
-  )!;
-  state.cardInstances[pool]!.counters = { bit: 2 };
+    .withRunnerProgramInstalled(141);
+  state.runner.memoryUsed = withPool ? 2 : 1;
+  if (withPool) {
+    board.withRunnerProgramInstalled(283);
+    const pool = state.runner.rig.programs.find(
+      (i) => state.cardInstances[i]!.definitionId === 283,
+    )!;
+    state.cardInstances[pool]!.counters = { bit: 2 };
+  }
   for (const id of [424, 521, 529, 405, 509, 475]) board.withCorpCardInHq(id);
   const spent = state.corp.rd.find(
     (i) => state.cardInstances[i]!.definitionId === 502,
@@ -516,20 +711,7 @@ it("checks closing wall support against a run on the support itself", () => {
   let state = play(wait, read(wait, "runner", "start_run", undefined, "r2"));
   releaseAiMatchRuntime(start.matchId);
   try {
-    for (
-      let i = 0;
-      i < 5 &&
-      !getLegalActions(state, "runner").some((a) => a.type === "access_card");
-      i++
-    ) {
-      const next =
-        getLegalActions(state, "runner").find(
-          (a) => a.type === "continue_run",
-        ) ?? chooseRunDefense(state);
-      expect(next.type).not.toBe("rez_card");
-      state = play(state, next);
-    }
-    state = play(state, read(state, "runner", "access_card"));
+    state = accessOpenSupport(state);
     state = play(state, read(state, "runner", "trash_accessed_card"));
     expect(state.corp.archives).toContain(support);
     expect(state.runner.credits).toBe(2);

@@ -685,12 +685,21 @@ function nextTurnFortProtection(
   });
 }
 
+export type FortBreachCost = {
+  rez: number;
+  preparationClicks: number;
+  income: number;
+  cashSpent: number;
+  cashLeft: number;
+};
+
 /** A possible later ICE payment, never an active stop or an instruction to rez.
  * Keep the asset's immediate price and the other funded forts disjoint. */
 export function campaignIceProtection(
   input: AiDecisionInput,
   server: Fort,
   campaignCost: number,
+  observe?: (route: FortBreachCost) => void,
 ) {
   const view = input.playerView;
   const available = corpGeneralCredits(view.own) - campaignCost;
@@ -715,14 +724,46 @@ export function campaignIceProtection(
   };
   if (unknownServerIds.some((id) => id !== server.id))
     return { ...budget, status: "unknown" as const };
+  const incomePerClick = visibleRunnerPreparationIncomePerClick(
+    view.opponent.rig,
+  );
   const path = nextTurnFortProtection(input, server, {
     available,
     reserved,
     reserveId: "defense_other_forts",
-    incomePerClick: visibleRunnerPreparationIncomePerClick(view.opponent.rig),
+    incomePerClick,
   });
   if (!path || path.knowledge !== "known")
     return { ...budget, status: "unknown" as const };
+  // This is the funded response with the full preparation budget.
+  // Contestable does not imply a free path through the ICE.
+  const prep = view.runnerNextTurnCreditClicks;
+  if (
+    observe &&
+    prep !== undefined &&
+    !path.rezSearchIncomplete &&
+    !path.totalSelectedAgendaPointCost &&
+    path.creditsAfterDefense >= reserved &&
+    path.protection.runnerAccessSuccessProbability.numerator ===
+      path.protection.runnerAccessSuccessProbability.denominator &&
+    !visibleRunnerHeapBreakerPreparations(input).length
+  ) {
+    const income = visibleRunnerNextTurnPreparationCreditGain(
+      view.opponent.rig,
+      prep,
+      incomePerClick,
+    );
+    const cashLeft = path.protection.runnerCreditsRemainingOnBestAccessPath;
+    const cashSpent = view.opponent.credits + income - cashLeft;
+    if (cashSpent >= 0)
+      observe({
+        rez: path.totalSelectedRezCost,
+        preparationClicks: prep,
+        income,
+        cashSpent,
+        cashLeft,
+      });
+  }
   if (
     path.fundedProtection &&
     path.totalSelectedAgendaPointCost === 0 &&

@@ -35,6 +35,7 @@ export type Price = {
   total: number;
   rdRace?: NonNullable<ReturnType<typeof scoreRaceAdjustment>>;
   economicOpportunity?: EconomicOpportunity;
+  runEconomy?: import("./corp-run-economy-review").RunReview;
   // A placement may tie on the measured board while having no priced
   // activation or future use. It must not restore a strictly worse prior.
   optionalPlacement?: true;

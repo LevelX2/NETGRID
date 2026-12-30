@@ -15,6 +15,7 @@ const sourceLimit = 7;
 export function quoteAgendaDefenseSets(
   input: AiDecisionInput,
   bill: JointBill,
+  economy?: AgendaRiskNotes["economy"],
 ) {
   const view = input.playerView;
   if (
@@ -45,6 +46,7 @@ export function quoteAgendaDefenseSets(
     return { ...base, kind: "limit" as const, sourceLimit };
 
   const notes: AgendaRiskNotes = new WeakMap();
+  if (economy) notes.economy = economy;
   const ledger: AgendaRezLedger = new WeakMap();
   const count = 2 ** sources.length;
   const rows = Array.from({ length: count }, (_, mask) => {

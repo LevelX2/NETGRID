@@ -1551,33 +1551,29 @@ vor dem zweiten Run hätten bereits die inneren Mauern gereicht. Hier
 aktivierte H trotzdem den Datenwall. Das ist ein weiterer Prüffall für die
 Rez-Entscheidung, auch weil der fortdauernde Schutz später nützlich sein kann.
 
-**Bewertungsvorschlag für V-07.** Die
-[Zugriffsrechnung](../../../packages/ai/src/corp/defense/agenda-access-budget.ts)
-verbraucht Credits, Klicks und Sondermittel bereits für Folgeruns. Die
-[Risikoprojektion](../../../packages/ai/src/corp/defense/corp-agenda-window-risk.ts)
-verdichtet die Ergebnisse auf Zugriffe und Punktrisiken. Im
-[Vergleich der Zugenden](../../../packages/ai/src/plans/corp-position-value.ts)
-fehlt damit die wirtschaftliche Folge des konkreten Angriffspfads.
+**Messung für V-07.** Der [private Zugvergleich](../../../packages/ai/src/simulation/corp-run-economy-review.ts)
+übernimmt aus der [Zugriffsrechnung](../../../packages/ai/src/corp/defense/agenda-access-budget.ts)
+je einen vollständigen Angriffspfad für maximale und erwartete Punkte.
+Er trennt Vorbereitung, ausgegebene und verbleibende Credits, Klicks,
+Sondermittel und verbrauchte Quellen. Ein Verbot weiterer Runs lässt
+andere Aktionen offen. Ein belegter Weg kann teurer sein als ein anderer.
+Bei einer unsicheren Zahlung bleibt der Vergleich offen.
 
-1. Zunächst bei einem sicheren direkten Durchbruch die Vorbereitung,
-   tatsächlich verbrauchte Mittel, verbleibende Klicks und frei verfügbare
-   Credits vor Kartenfolgen am selben Pfad ausweisen. Ein Verbot weiterer
-   Runs lässt andere Aktionen offen. Erneuerbare Runmittel getrennt führen.
-   Pfade für maximale und erwartete Punkte getrennt erhalten. Bei gleich
-   gefährlichen Wegen die für den Runner günstigsten Möglichkeiten prüfen.
-   Ein Weg mit mehr Geld und weniger Klicks ist nicht eindeutig besser.
-2. Einbau, Rez jetzt und späteren Rez jeweils gegen die ausführbare
-   Alternative prüfen. Punktrisiko und mögliche weitere Zugriffe zuerst
-   vergleichen. Einen bereits eingerechneten verhinderten Run nicht
-   nochmals als wirtschaftlichen Gewinn werten. Bei gleichem Risiko prüfen,
-   ob ein weiterer sichtbarer Aufbau, eine Zahlung oder eine Aktion entfällt
-   und welchen eigenen Plan die Corp dafür aufgeben müsste. Ungeklärte
-   Kosten bleiben offen. Zunächst nur messen.
-3. Ohne Angriff gibt es keine Ausgabe des Runners. Ein Abbruch nach
-   einem Rez hat eigene Kosten. Die Wahrscheinlichkeit der Zielwahl
-   gehört zu [Enemy](projekt-enemy.md). Ein möglicher Sieg durch Zugriff
-   bleibt auch bei hohen Kosten als Gefahr sichtbar. Vor einer Gewichtung
-   weitere Stellungen mit anderen Brechern und Einkommensquellen prüfen.
+Gibt es genau ein gemessenes Zugende mit bloßen Geldklicks, dient es als
+Vergleich für den direkten Angriff auf F&E. Die Corp sieht den Unterschied
+bei Kasse, Reserve und freien Mitteln. Bei zwei, acht und neun Startcredits
+wählt H im Kontrollfall die dritte Schicht, bei fünf, sieben und zehn Geld.
+Bei acht kann H mit der Aktivierung bis zum zweiten Run warten, bei neun
+entscheidet der Zeitpunkt. Die [Gegenrechnung](../../../packages/ai/src/corp/defense/run-payment-review.ts)
+setzt für beide Runs unveränderte Brecherpreise und dieselbe innere Abwehr
+voraus. Die Engine-Gegenproben prüfen diese Annahme separat.
+
+Die Messung verändert keine Gewichte. Ein verhinderter Zugriff steckt
+bereits im Punktrisiko. Bei gleichem Risiko bleibt zu prüfen, welcher
+weitere Aufbau oder Angriff dem Runner tatsächlich entfällt. Ohne Angriff
+entstehen keine Brecherkosten. Ein Abbruch hat eigene Folgen. Die Wahl des
+Angriffsziels gehört zu [Enemy](projekt-enemy.md). Ein möglicher Sieg bleibt
+auch bei hohen Kosten als Gefahr sichtbar.
 
 ### Früh ziehen und nach dem Aufdecken weiterplanen
 
@@ -1785,6 +1781,45 @@ selbst die vollständige Abwehr noch einen Zugriff. H aktiviert in der
 Kontrolle nur die beiden inneren Mauern. Der Runner zahlt sieben Credits.
 Der Test gibt den direkten Run und die Brecherbedienung vor. Die Corp
 entscheidet an jedem Aktivierungsfenster selbst.
+
+**Einbauort und Zeitpunkt gemeinsam prüfen.** In einem späteren
+Kontrollspiel galten drei leere Außenforts mit ICE als reserviert. Bei
+Entscheidung 114 waren acht Angebote punktgleich. Die Rechnung ohne
+Aktivierung der ICE ergab überall null Brecherkosten. Die Datenmaurer
+kamen in ein neues offenes Fort. Bei 115 sank die berechnete Exposition
+durch den Rez von 10,4 auf 5,2 Punkte. Der Vergleich ließ offen, was ein
+erster Run auf die Datenmaurer oder eine Aktivierung erst am ICE bewirkt.
+
+Die [Einbauprüfung](../../../packages/ai/src/corp/defense/root-placement-value.ts)
+weist die Entfernung ohne ICE-Rez und bei finanzierter Abwehr getrennt
+aus. In der synthetischen Gegenprobe mit Karl kostet die Entfernung im
+offenen Fort zunächst einen Credit. Der Runner erhält ihn erst nach dem
+erfolgreichen Run zurück. Den Klick verliert er. Hinter der Mauer bleiben
+ihm netto zwei Credits weniger, bei bereits aktiven Datenmaurern drei.
+Die Mauer kostet die Corp dann einen statt drei Credits. Das gilt für die
+geprüfte Mauer und den sichtbaren Brecher. Ein tatsächlicher Angriff oder
+die Verfügbarkeit dieser Mittel in der Originalpartie folgt daraus nicht.
+
+### Agenda-Stau und reservierte Außenforts
+
+Im selben Spiel stieg die Zahl der Agenden im HQ von zwei in Zug 17 auf
+fünf in Zug 25. Bei den neun Klicks in den Zügen 27, 29 und 31 blieben
+je 15 legale Einbauten ohne Preis (`missing_project_quote`). Die
+[Angebote](../../../packages/ai/src/plans/corp-strategic-offers.ts)
+verlangen bei Agenden eine Bewertung des konkreten Wertungsprojekts.
+Fehlt sie, sucht der [Planer](../../../packages/ai/src/plans/corp-position-search.ts)
+keine Fortsetzung. Erst bei Entscheidung 96 wurden drei von 20 Einbauten
+bewertet. H legte den Konzernputsch in das erste Außenfort. Zwei ICE
+bedeuteten dort bei neun Credits nur eine bezahlbare Aktivierung.
+Hilfe von innen konnte diese erste Begegnung umgehen.
+
+**Nächste Gegenprobe.** Für dieselbe Agenda die Fortsetzung im besten
+vorhandenen Fort, den Verbleib im HQ und einen weiteren Fortbau bis zur
+frühesten Wertung vergleichen. Für ein angreifbares Projekt Kosten,
+Entwicklungsfrist, gemeinsame Rez-Reserve und Folgen eines Diebstahls
+offenlegen. Eine drohende Niederlage gesondert prüfen. Nur gleichzeitig
+verfolgbare Projekte sollten eigene Forts blockieren. Erst bei vergleichbar
+bewerteten Wegen lässt sich die Risikoneigung beurteilen.
 
 ### Frühere Versuche nachprüfen
 

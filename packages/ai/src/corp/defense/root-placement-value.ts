@@ -9,8 +9,12 @@ import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { readCampaignIncome } from "../economy/campaign-income-facts";
 import { corpUnsuccessfulRunIncomeProfile } from "../economy/unsuccessful-run-income";
 import { campaignTrashEffort } from "../economy/deferred-start-campaign";
-import { campaignIceProtection } from "./corp-server-protection-reserve";
+import {
+  campaignIceProtection,
+  type FortBreachCost,
+} from "./corp-server-protection-reserve";
 import { assessBoundCorpRunnerWindowRisk } from "./corp-agenda-window-risk";
+import { successfulRunIncome } from "./run-payment-review";
 import { supportImpact } from "./optional-root-rez";
 
 // Price the investment at risk and the current visible path separately.
@@ -53,13 +57,44 @@ export function assessRootPlacement(
     playerView: { ...step.view, legalActions: [], publicEvents: [] },
     legalActions: [],
   };
-  const protectedBy = campaignIceProtection(projected, site, 0);
+  let funded: FortBreachCost | undefined;
+  const protectedBy = campaignIceProtection(projected, site, 0, (path) => {
+    funded = path;
+  });
   const effort = campaignTrashEffort(
     projected,
     site.id,
     card.trashCost,
     protectedBy,
   );
+  const reward = successfulRunIncome(v.opponent.rig);
+  const trash = card.trashCost;
+  function trashCost(path: FortBreachCost) {
+    const payable = path.cashLeft >= trash;
+    return {
+      ...path,
+      payable,
+      // A credit awarded on successful run end cannot pay for trash now.
+      netCostIfTrashed:
+        payable && reward !== null ? path.cashSpent + trash - reward : null,
+    };
+  }
+  const exposed = effort.breakCredits === 0 && effort.fundingClicks === 0;
+  const removal = {
+    successfulRunEndIncome: reward,
+    ...(exposed && (site.ice.length === 0 || site.ice.every((c) => !c.rezzed))
+      ? {
+          withoutRez: trashCost({
+            rez: 0,
+            preparationClicks: 0,
+            income: 0,
+            cashSpent: 0,
+            cashLeft: v.opponent.credits,
+          }),
+        }
+      : {}),
+    ...(funded ? { funded: trashCost(funded) } : {}),
+  };
   const reserved =
     target !== "new_remote" &&
     corpReservedScoreServerIds(
@@ -102,6 +137,21 @@ export function assessRootPlacement(
         card,
       )
     : undefined;
+  let afterActivation: FortBreachCost | undefined;
+  if (exact && impact?.length && site.ice.some((c) => !c.rezzed)) {
+    const activeSite = activated.view.servers.find((s) => s.id === site.id)!;
+    campaignIceProtection(
+      {
+        ...projected,
+        playerView: { ...activated.view, legalActions: [], publicEvents: [] },
+      },
+      activeSite,
+      0,
+      (path) => {
+        afterActivation = path;
+      },
+    );
+  }
   const risk =
     impact?.length && exact
       ? assessBoundCorpRunnerWindowRisk(input, activated.runnerWindow, 0)
@@ -120,6 +170,12 @@ export function assessRootPlacement(
     server: site.id,
     reserved,
     effort,
+    removal: {
+      ...removal,
+      ...(afterActivation
+        ? { afterActivation: trashCost(afterActivation) }
+        : {}),
+    },
     spent: v.own.credits - step.view.own.credits,
     activationVisits: rez ? 1 : 0,
     ...(exact ? { activation: rez!.credits, impact, supportRisk, income } : {}),
