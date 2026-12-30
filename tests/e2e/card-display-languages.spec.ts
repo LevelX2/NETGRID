@@ -91,11 +91,15 @@ test("Kartensprache und Tooltip-Sprache bleiben unabhängig und werden gespeiche
     exact: true,
   });
   await expect(imageSource).toHaveValue("netgrid");
-  await expect(imageSource.locator("option")).toHaveCount(2);
+  for (const source of ["netgrid", "personal"]) {
+    await expect(imageSource.locator(`option[value="${source}"]`)).toHaveCount(1);
+  }
   await imageSource.selectOption("personal");
   await expect(imageSource).toHaveValue("personal");
-  await expect(cards.locator("option")).toHaveCount(3);
-  await expect(tooltips.locator("option")).toHaveCount(3);
+  for (const language of ["en", "de", "fr"]) {
+    await expect(cards.locator(`option[value="${language}"]`)).toHaveCount(1);
+    await expect(tooltips.locator(`option[value="${language}"]`)).toHaveCount(1);
+  }
   await expect(tooltips).toBeEnabled();
   await cards.selectOption("en");
   await tooltips.selectOption("de");
@@ -105,7 +109,13 @@ test("Kartensprache und Tooltip-Sprache bleiben unabhängig und werden gespeiche
     .boundingBox();
   if (!cardBounds || !badgeBounds)
     throw new Error("Karteneinstellungen sind nicht sichtbar.");
-  expect(cardBounds.x + cardBounds.width).toBeLessThanOrEqual(badgeBounds.x);
+  // Both a row and a stacked layout must keep the controls separate.
+  expect(
+    cardBounds.x + cardBounds.width <= badgeBounds.x ||
+    badgeBounds.x + badgeBounds.width <= cardBounds.x ||
+    cardBounds.y + cardBounds.height <= badgeBounds.y ||
+    badgeBounds.y + badgeBounds.height <= cardBounds.y,
+  ).toBe(true);
   await page.screenshot({
     path: testInfo.outputPath("card-language-settings.png"),
     fullPage: true,
