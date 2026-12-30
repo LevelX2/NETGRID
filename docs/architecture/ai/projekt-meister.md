@@ -32,6 +32,8 @@ der Schutz von F&E. Ohne F&E-Schnittstelle baut H das Wertungsfort.
 Die [erste Änderung an der Wahl](#geprüfter-umfang-des-ersten-schritts)
 betrifft einen Gleichstand, bei dem der sofortige ICE-Einbau die
 kostenlose Aktivierung bei der nächsten Wertung ermöglicht.
+Bei [einem unmittelbar erreichbaren Sieg](#verhältnismäßigkeit-des-fe-schutzes)
+kann H inzwischen auch eine allgemeine F&E-Pflicht zurückstellen.
 
 [Strategischer Gesamtkatalog](#strategischer-gesamtkatalog-als-zentrales-arbeitsprinzip) ·
 [Frühere Ergebnisse](#was-bisher-erreicht-wurde) ·
@@ -508,8 +510,9 @@ ohne direkten Sieg setzt sie vor dem Abschlag für das Zugriffsrisiko
 [Risikoprüfung](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
 kann einen rechnerisch führenden Weg noch ausschließen. Bei
 [akuter Zentralgefahr](corp-plan-contracts.md#frühes-wertungsfort-und-freie-geldklicks)
-bleibt P2 bindend. Dann kann H die Fortwege privat prüfen, ohne sie
-zur Wahl zu stellen. Die Rechenbeispiele sind keine Messwerte aus
+prüft H die Fortwege zunächst getrennt. Nur die unten beschriebene
+Abwägung für einen finanzierten Sieg kann hier die allgemeine P2-Pflicht
+für F&E zurückstellen. Die Rechenbeispiele sind keine Messwerte aus
 Entscheidung 24.
 
 #### Geprüfter Umfang des ersten Schritts
@@ -524,9 +527,9 @@ Entscheidung 24.
   zwei Runner-Züge. Im Wertungszug bleiben ein bzw. zwei Klicks übrig.
   Zwei Marker verkürzen die Frist auf einen Runner-Zug. H weist für
   ein einzelnes Projekt Restmittel, Punkte bis zum Sieg, HQ-Bestand
-  und die erreichbaren Angriffe aus. Ein möglicher zeitlicher Vorteil
-  gegen höheres Risiko wird nur untersucht. Eine unbekannte oder zu
-  späte Antwort auf F&E gibt keinen zusätzlichen Spielraum.
+  und die erreichbaren Angriffe aus. Ohne eigenen Sieg im nächsten Zug
+  gibt eine unbekannte oder zu späte Antwort auf F&E keinen zusätzlichen
+  Spielraum.
 * **Erste wirksame Änderung.** In einer eigenen Kontrollstellung mit
   fünf Credits, einem Klick und zwei Markern auf Priorisierte Anforderung
   führt der [Gleichstand](corp-plan-contracts.md#aktivierung-durch-die-nächste-wertung)
@@ -551,6 +554,50 @@ Entscheidung 24.
   beim Pflichtziehen ab. Beide Prüfungen endeten dort. Ihre früheren
   Ergebnisse bleiben Gegenbeispiele und liefern keinen aktuellen
   Leistungsvergleich.
+
+#### Verhältnismäßigkeit des F&E-Schutzes
+
+Seit `c58acd9a31` darf Maestro H eine allgemeine P2-Pflicht für F&E
+zugunsten eines geschützten Siegs im nächsten eigenen Zug zurückstellen. Das gilt nur
+für [diese begrenzte Abwägung](corp-plan-contracts.md#frühes-wertungsfort-und-freie-geldklicks).
+Die einzige Agenda in HQ und den Forts muss aus HQ ins Fort wechseln. Der Runner darf im Modell ausschließlich durch mehrere
+Karten bei **einem** direkten F&E-Run gewinnen können. Die Prüfung
+umfasst sein öffentlich bekanntes Budget einschließlich Vorbereitung.
+Sie kennt weder die Reihenfolge in F&E noch die Runner-Hand.
+
+**Welchen Preis hat das Wagnis?** H zählt im eigenen Restbestand,
+wie viele gleich große Kartenauswahlen genug gedruckte Punkte liefern.
+Der Anteil gilt unter der Annahme gleichverteilter Auswahl bei
+erfolgreichem Zugriff. Er beziffert weder die Bereitschaft zum Run noch
+die Wahrscheinlichkeit eines tatsächlichen Diebstahls oder Siegs. H
+multipliziert den bisherigen Verlustabzug von 238 nur im belegten
+Siegfenster mit diesem Anteil. Der bereits reduzierte Zeitgewinn muss
+allein diesen Preis übersteigen. Zusätzlich muss die gesamte Bewertung
+besser werden und die mittlere Punktexposition darf nicht steigen.
+Die Gewichtung ist eine prüfbare Heuristik.
+
+**Gegenproben mit der Engine.** Die [Teststellung `rdRaceStart`](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+beginnt bei 4 zu 2 mit der Tycho-Erweiterung in HQ. Sie ist eine
+Abwandlung der Mittelspielstellung und keine historische Partie.
+
+| Veränderung | Beobachtung |
+| --- | --- |
+| Sieben Runner-Credits, vier Drei-Punkte-Agenden unter 42 Karten | 6 von 861 Paaren reichen für fünf Punkte. Der Abzug sinkt auf 1,66 gegenüber 13 Punkten Zeitgewinn. H baut den Kortexscanner vor ein neues Fort, installiert die Agenda und entwickelt sie einmal. Oldboy schützt F&E. |
+| Kontrollierter Run auf das neue Fort | H aktiviert den Scanner für sieben Credits und behält fünf. Der Run scheitert. Nach Ende des Runnerzugs und Pflichtziehen entwickelt H dreimal und gewinnt mit der Wertung. |
+| Nur die verdeckte Reihenfolge ändert sich | H trifft dieselbe erste Wahl zu denselben Preisen. Bei zwei passenden Agenden oben durchbricht der Runner den F&E-Schutz für fünf Credits und gewinnt durch beide Diebstähle. |
+| Acht Runner-Credits | Zwei Geldklicks und zwei bezahlbare Runs sind möglich. Eine einzelne Paarquote genügt nicht mehr. H schützt F&E. |
+| Vier Drei-Punkte-Agenden unter zwölf Karten | 6 von 66 Paaren kosten 21,64 Bewertungspunkte. Der Zeitgewinn reicht nicht mehr. H schützt F&E. |
+| Eine einzelne Agenda in HQ genügt zum Runner-Sieg | H schützt HQ. Die Ausnahme für F&E greift nicht. |
+
+Der zweite Klick braucht eine eigene Prüfung. Ohne sie verdrängte die
+Suche nach weiterem ICE den Agendaeinbau. H prüft am gerade gebauten
+Fort erneut die Entwicklung, die Kosten und das verbleibende Zeitfenster.
+Die unbekannte Nachziehkarte bleibt unbewertet. Fehlt bei gleichem
+Brett der vorausgegangene Fortplan, bleibt die P2-Suche vorrangig.
+Replay und Zustands-Hash sichern beide kontrollierten Spielausgänge.
+Die Ergebnisse belegen keine Verbesserung der Gewinnquote. Für frühere
+Wertungen ohne unmittelbaren Sieg fehlt weiter eine belastbare Bewertung
+der Folgeabwehr.
 
 #### Reihenfolge und Abnahme
 
@@ -631,9 +678,9 @@ Entscheidung 24.
    bestehenden Bewertung vergleichen. Der Vorteil muss überwiegen und
    die Folgeabwehr belegt sein. Steigt der Höchstverlust oder entsteht
    eine neue Sieggefahr für den Runner, entfällt der Wechsel im ersten
-   Versuch. Bei P2 separat untersuchen, wann allein eine seltene
-   Kartenkombination die Pflicht auslöst. Die Schutzregel bleibt während
-   dieser Untersuchung wirksam.
+   Versuch. Für P2 ist die [Abwägung beim unmittelbaren Sieg](#verhältnismäßigkeit-des-fe-schutzes)
+   umgesetzt. Eine Ausweitung auf weitere Runnerzüge setzt eine dort
+   belegte Folgeabwehr voraus.
 
 7. **Die Prognose am weiteren Spiel prüfen.** Für beide Wege den
    erwarteten und erreichten Wertungszug, Punkte, tatsächlich genutzte
@@ -970,7 +1017,12 @@ Der Schutz senkt den möglichen Höchstverlust von acht auf drei Punkte.
 Das Vermeiden einer möglichen Niederlage macht 238 Bewertungspunkte
 Unterschied aus. Entfiele nur dieser Summand, lägen die Fortwege
 rechnerisch um 16,74 vorn. Auch dann bliebe die gesonderte Risikoprüfung
-zu beachten. Die Messung ändert weder die Priorität noch die Gewichte.
+zu beachten. Unter gleichverteiltem Doppelzugriff genügen sieben
+von 861 Paaren. Der anteilige Abzug von 1,93 ließe rechnerisch rund
+14,80 Punkte Vorsprung. Diese Gegenrechnung bleibt privat. Priorisierte
+Anforderung braucht noch zwei Runnerzüge bis zur Wertung und liefert
+keinen Sieg im nächsten Zug. Die Abwehr für das zweite Fenster ist
+nicht belegt. H behält hier den vollen Abzug und die Schutzpflicht.
 Die Werte gelten innerhalb der jeweiligen Stellung. Die 191 Punkte aus
 der damaligen Planung folgen einer anderen Rechnung.
 

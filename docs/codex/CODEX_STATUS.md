@@ -106,8 +106,11 @@ an inactive installation separately from its rez and compare conditional
 campaign returns against a free credit. The
 [decision 24 controls](../architecture/ai/projekt-meister.md#entscheidung-24-im-gesamtkatalog)
 isolate mandatory R&D protection from the prices of competing forts.
-In a free tie H can prepare a defensive activation earned by scoring next
-turn. Existing series cannot establish a win-rate advantage for H.
+H can [prioritize a funded win next turn](../architecture/ai/projekt-meister.md#verhältnismäßigkeit-des-fe-schutzes)
+when the only immediate threat requires a combination of cards in one
+R&D breach. Decision 24 still calls for protection. In a free tie H can
+prepare a defensive activation earned by scoring next turn. Existing
+series cannot establish a win-rate advantage for H.
 
 ### Proper Engine
 

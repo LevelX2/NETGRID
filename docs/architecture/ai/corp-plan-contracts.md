@@ -183,14 +183,41 @@ ICE an das tatsächlich entstandene Fort. Eine Einnahme darf zwischen
 Einbau und Agenda liegen. Alle Alternativen teilen sich das
 [Suchbudget des Vergleichs](#freie-pläne-gemeinsam-bewerten).
 
-Bei akuter Verlustgefahr an einer Zentrale bleibt P2 bindend. Die private
-Prüfung `protectedFortReview` zeigt die erreichbaren Fortstellungen und
-das Risiko des nächsten Runnerzugs. H misst mit `protectedFortPrices`
-die Preise der bereits erreichten Zugenden in der begrenzten Suche.
-Bei F&E zählt `currentRdBreach` die Kartenkombinationen bei einem
-erfolgreichen Run auf den jetzigen Bestand. Die Preise und die
-Kombinationszahlen bleiben von Wahl, Rangliste und Fortsetzung getrennt.
-Bei gesperrter Wahl bleiben `competition` und der Wertevektor leer.
+Bei akuter Verlustgefahr an einer Zentrale sperrt P2 die freie Auswahl.
+Die private Prüfung `protectedFortReview` zeigt erreichbare Fortstellungen.
+H misst mit `protectedFortPrices` die Preise der bereits erreichten
+Zugenden in der begrenzten Suche. `currentRdBreach` zählt Kombinationen
+für einen erfolgreichen F&E-Run auf den jetzigen Bestand. Für die
+Wahl zählt der Restbestand am **prognostizierten Zugende**.
+
+H darf nur eine alleinige generische P2-Pflicht für F&E gegen den
+P4-Einbau desselben ICE für das einzige Wertungsprojekt abwägen. Benannte
+Pflichten, konkurrierende dringende Aufgaben und feste Fortsetzungen
+bleiben bindend. Der Schutz von F&E muss die unmittelbare Niederlage
+abwenden, ohne denselben Wertungstermin zu halten. Das Fort muss einen
+geschützten Sieg im nächsten eigenen Zug auch nach den gemeinsamen
+Rez-Kosten ohne neue Einnahme ermöglichen.
+
+Die [Zugriffsrechnung](../../../packages/ai/src/corp/defense/agenda-access-budget.ts)
+prüft alle erreichten Vorbereitungsbudgets. Nur ein einzelner direkter
+F&E-Zugriff mit mehreren Karten kommt infrage. Reicht eine Karte allein,
+sind weitere Angriffe auf Punkte möglich oder fehlt der Nachweis, entfällt
+die Ausnahme. H gewichtet den Verlustabzug vor der Wahl des besten
+Zugendes mit dem Anteil ausreichender Kartenauswahlen. Die
+[Rangfolge](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+verlangt einen strikt besseren Gesamtwert, höchstens gleiche mittlere
+Punktexposition und mehr Zeitgewinn als Risikoabzug.
+
+`block: priority` und ein leerer freier Wertevektor bleiben erhalten.
+Nur bei belegtem Wechsel enthält `competition` den eingeschränkten
+Vergleich mit `rdRace`. Beim folgenden Klick kann H eine P2-Suche
+nach unbekanntem ICE zurückstellen, wenn die aktive Planung genau
+dieselbe Agenda im eben geschützten Fort vorsieht und Einbau plus
+Entwicklung die Siegfrist erneut belegen. `protectedFortPrices.followUp`
+dokumentiert die neue Prüfung. Die unbekannte Ziehaktion erhält keinen
+Vergleichspreis. [Kontrollstellungen und Grenzen](projekt-meister.md#verhältnismäßigkeit-des-fe-schutzes)
+stehen im Meister-Dokument.
+
 Bei gewöhnlichem HQ-Druck kann die nachgewiesene sichere Auslagerung der
 einzigen Agenda die Schutzpflicht erfüllen.
 
