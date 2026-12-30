@@ -436,6 +436,26 @@ Beleg; die sofortige Heap-Rücknahme durch Junkyard BBS bleibt unverändert.
 Aktuelle JSON-Fortsetzung, Replay und Hashgrenzen bleiben wie beim
 bestehenden Suchowner; keine historische Migration.
 
+Die bestehende semantische Vorstufe „Grip trashen, dann privat suchen“
+verwendet denselben Suchowner und Slot 7. Die aktuelle mechanische Herkunft
+bindet die kanonische Longtail-Capability, tatsächliche vorgelagerte
+Trashmenge und daraus folgende Pflichtmenge. Zahlung und Trash stammen
+aus dem ausgeführten Übergang; der bloße Beginn eines Zahlungsfensters
+eröffnet die Suche noch nicht. Der öffentliche Öffnungsbeleg enthält
+`gripTrashedCount`; der Sammler vergleicht den privaten Abschluss mit
+der tatsächlich eröffneten Suchpflicht `searchedCount`.
+
+Bei null Suchmenge gibt es keine Choice. Derselbe geschlossene private
+`searched`-Beleg schließt in Schritt 0 ab und enthält `foundCount: 0`
+sowie die tatsächliche Trashmenge. Das echte Ausspielen liefert Zahlung
+und Aktionsmarke. Es entstehen weder künstliche Öffnung noch
+`resolve_choice`. Bestehende RNG-Zwecke bleiben erhalten. Positive
+Abschlüsse nennen weiterhin nur die öffentlich erlaubte Fundanzahl.
+Ein Ausschnitt ab Schritt 1 ergänzt keine frühere Zahlung oder Trashmenge.
+Die Ergebnisliste beansprucht eine Mischmeldung nur mit gültigem
+lokalem Beleg auf dem tatsächlichen Suchschritt; unabhängige spätere
+Installationsfolgen und Effekte bleiben bestehen.
+
 Bei durchgehend belegtem Abschluss markiert `chronicleSequencePresentation`
 alle vorherigen offenen Beiträge als abgelöst. Die Anzeigekopie trägt nur die
 Belegarten in `settledReceipts`; Originalereignisse bleiben unverändert.

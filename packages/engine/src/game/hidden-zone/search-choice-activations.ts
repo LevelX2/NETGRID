@@ -206,6 +206,7 @@ export function startSearchStackToGripActivation(
     revealToCorp: boolean;
     shuffleAfterwards: true;
     selectionCount?: number;
+    gripTrashedCount?: number;
     optional?: true;
     installFoundCard?: true;
     distinctTitleLimit?: number;
@@ -253,7 +254,8 @@ export function startSearchStackToGripActivation(
     host.legalAction.revealedSearchInstallChronicle = {
       cursor: reportChronicleFlowCursor(host.state, cursor),
       sourceDefinitionId: input.sourceDefinitionId,
-      receipt: { kind: "revealedSearchInstall", phase: "opened", ...(searchOnly ? { searchOnly: true as const, ...(searchOnly === "private" ? { searchVisibility: "private" as const } : {}) } : {}) },
+      receipt: { kind: "revealedSearchInstall", phase: "opened", ...(searchOnly ? { searchOnly: true as const, ...(searchOnly === "private" ? { searchVisibility: "private" as const,
+        ...(input.gripTrashedCount === undefined ? {} : { gripTrashedCount: input.gripTrashedCount }) } : {}) } : {}) },
     };
     host.state.pendingChoice.revealedSearchInstallChronicle = cursor;
     host.state.pendingChoice.revealedSearchOrigin =

@@ -229,7 +229,12 @@ CHR-06a.3 and the later main reconciliation are locally accepted through
 `a537fadda594636567c358fc4e1b8392003a4cee`; this branch is not transferred
 to main or pushed. The last published own product remains CHR-06a.2.
 CHR-06a.4 maps the ten current CardSpecs and adds the missing activated
-resource/hardware parameter checks. The model stays at 138 files/27,101 lines.
+resource/hardware parameter checks. CHR-06a.5 connects the existing grip-trash prerequisite and direct zero-choice
+private search completion to the same owner, Slot 7 and result list. Actual
+trash and mandatory count are bound; payment openings remain separate.
+Native, Shared and multilingual panel checks and fresh independent reviews
+passed locally. The model now has 138 files/27,113 lines (+12); this is not
+a reduction of the full model.
 The project page defines individual evidence and remaining owner boundaries.
 The full goal is active for local implementation; the separate Dot timer stays
 paused. Full family coverage, browser checks, mode removal and final acceptance

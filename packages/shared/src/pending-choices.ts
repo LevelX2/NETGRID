@@ -780,7 +780,7 @@ export type ChoiceRequest = {
   cardSearchPresentation?: CardSearchPresentation;
   /** Current public search presentation provenance only. */
   revealedSearchInstallChronicle?: import("./chronicle-sequence").ChronicleFlowCursor;
-  /** Current native paid search authority; hashed as mechanics, never a public receipt. */
+  /** Current native search authority; hashed as mechanics, never a public receipt. */
   revealedSearchOrigin?: {
     installFoundCard?: true;
     sourceCardInstanceId: CardInstanceId;
@@ -790,6 +790,8 @@ export type ChoiceRequest = {
     filter: NonNullable<CardSearchPresentation["selectableFilter"]>;
     openedAtStateVersion: number;
     maxSelections: number;
+    /** Actual prerequisite movement, produced before the dependent search. */
+    gripTrashedCount?: number;
     searchVisibility?: "private";
     searchSourceZone?: "heap";
     shuffleAfterwards?: false;

@@ -36,13 +36,13 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 
 | Gegenstand | Belegter Stand |
 | --- | --- |
-| Produktstand | CHR-06a.3 ist lokal unabhängig abgenommen und bis `a537fadda594636567c358fc4e1b8392003a4cee` im eigenen Branch gesichert, einschließlich main `0b7cafc3ff`. Dieser lokale Stand ist nicht nach main übernommen oder gepusht; letzter eigener veröffentlichter Produktstand bleibt CHR-06a.2 in `cfc1ec88a0` |
+| Produktstand | CHR-06a.5 ist lokal fachlich abgenommen; aktueller Produktkandidat `94c873c4da29718a310d0d79b15201fc00b77f90`. Ausgang ist CHR-06a.4 in `45326c1315`, einschließlich des früheren main-Abgleichs `0b7cafc3ff`. Keine Übernahme oder Veröffentlichung dieser lokalen Pakete; letzter eigener veröffentlichter Produktstand bleibt CHR-06a.2 in `cfc1ec88a0` |
 | Eigener Arbeitsbereich | `codex/chronik-rework` in `C:/Users/Lui/.codex/worktrees/chronik-rework/NETGRID`; main entwickelt sich durch andere Threads weiter |
 | Gesamtgoal | Aktiv; fortlaufende lokale Umsetzung CHR-01 bis CHR-15 bis zur unabhängigen Gesamtabnahme |
 | Gesonderter Paketzyklus | 30-Minuten-Dot-Zyklus pausiert. Der aktuelle Zielauftrag arbeitet lokal weiter; keine neuen Dot-Aufträge oder automatische Reaktivierung |
-| Zuletzt geprüftes Produktpaket | CHR-06a.3: Intake, Paket-, Integrations- und späterer main-Abgleich unabhängig bestanden; nur lokal übernommen |
-| Aktuelles Arbeitspaket | CHR-06a.4: vorhandene Suchparameter zuordnen und native Ressourcen-/Hardwareprobe ergänzen. Gemeinsamer Owner und Ergebnisliste unverändert; aktuelle Prüfung lokal |
-| Produktumfang | Chronikmodell ohne Tests: 138 Dateien/27.101 physische TS/TSX-Zeilen. Eigenes CHR-06a.3-Rohpaket: 27.087 → 27.102 (+15). Incoming main 786e30186e: 27.086 (−1 fremde Modellzeile); kombiniert 27.101, weiter +15 eigene Zeilen zum incoming main. Ursprünglich 25.677, insgesamt +1.424; keine Gesamtreduktion. Rohprodukt 9 Dateien +133/−42; Tests/Hilfen 4 +289/−0; Sprachkataloge 3 +3/−0; Rohdoku 3 +28/−4, lokale Integration/Dokumentationspflege getrennt |
+| Zuletzt geprüftes Produktpaket | CHR-06a.5: Engine/Shared und Präsentation jeweils frisch unabhängig bestanden; bestätigte Befunde korrigiert und gezielt nachgeprüft |
+| Aktuelles Arbeitspaket | CHR-06a.5: vorhandene Longtail-Vorstufe an denselben Suchowner, Slot 7 und Ergebnisliste angeschlossen, einschließlich direktem Nullmengenabschluss. Nächste Such-/Look-Ownergrenze aus der Migrationskarte bleibt zu schneiden |
+| Produktumfang | Chronikmodell ohne Tests: 138 Dateien/27.113 physische TS/TSX-Zeilen; gegenüber CHR-06a.4 +12 Zeilen, keine neue Modelldatei. Ausgang 25.677, insgesamt +1.436; keine Gesamtreduktion. Dieses Paket: 8 Produktdateien +142/−29, Sprachkataloge +3, Tests/Hilfen +322; Dokumentation getrennt. Messbasis und offene Rückbauten bleiben erhalten |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
 CHR-01 bis CHR-03 haben Bestand, Messbasis, strukturierte Zug-/Runzuordnung,
@@ -209,6 +209,35 @@ jeweils ein tatsächlich zulässiger weiterer Fund. Die zwei Fälle sind grün;
 Die [Profilmatrix](Migrationskarte.md#gemeinsame-suche-in-stack-und-heap)
 trennt offene Vorstufen und Mutationsowner von dieser Teilabnahme.
 Produktmodell unverändert: 138 Dateien/27.101 Zeilen; nur Tests und Doku.
+
+**CHR-06a.5 · Tatsächlicher Grip-Trash vor privater Suche.** Die vorhandene
+Longtail-Capability wird an denselben nativen Suchowner angeschlossen.
+Ihre tatsächliche vorgelagerte Trashmenge und Pflichtauswahl bleiben in
+der aktuellen Herkunft hashwirksam. Private Funddefinitionen werden nicht
+veröffentlicht. Bei null verbleibenden Gripkarten oder leerem Stack
+schließt derselbe Slot 7 unmittelbar in Schritt 0 ab, ohne künstliche
+Choice. Kosten und bestehende RNG-Zwecke bleiben unverändert.
+
+Der echte Beginn eines Zahlungsfensters löst die Vorstufe noch nicht aus.
+Der Shared-Übergang bindet die Abschlussmenge an die eröffnete Pflichtmenge.
+Die Ergebnisliste zeigt Quelle, Zahlung, Grip-Trash, Fundanzahl und Mischen
+einmal. Abschlussausschnitte rekonstruieren weder Zahlung noch Trash.
+Ein Suchclaim beansprucht Mischen nur auf dem tatsächlich belegten
+Suchschritt; unabhängige Folgen und spätere Installationsfolgen bleiben.
+
+Gezielt bestanden 14 Enginefälle, 5 Sharedfälle und 24 unterschiedliche
+Webfälle einschließlich benachbarter Ressourcen-/Hardware-, privater,
+öffentlicher, Heap- und Suchinstallationsprofile. Darunter sind 8 neue
+native Enginefälle, 3 neue synthetische Shared-Vertragsfälle und 7 neue
+Webfälle. Die vier Mengenprofile werden in DE/EN/FR aus drei Sichten und
+drei Modi gerendert; drei Webfälle verändern öffentliche
+native Daten kontrolliert, ohne sie als gespielte Partien auszugeben.
+Serialisierung ohne Journal, Herkunftsablehnung vor Bewegung/RNG, Twin
+und Replay sind nativ geprüft. Gezielte strikte Typprüfung:
+7 Engine-Roots/2.431 Dateien, 4 Shared-Roots/388 Dateien und nach dem
+UI-Nachreview 4 Web-Roots/2.689 Dateien ohne Diagnose.
+`chr065_owner_recheck` und `chr065_presentation_recheck` bestätigen
+die korrigierte Fassung. Keine Browser-/Undo-/Hör- oder Gesamtabnahme.
 
 Weitere abgenommene Bausteine umfassen gebundene Runzahlungen und
 Rückversetzungen, den gemeinsamen Primäreinstieg, Ziehinstallation mit

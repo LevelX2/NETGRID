@@ -106,7 +106,11 @@ export function withoutRevealedSearchInstallPrimary(event: ChoiceEvent): ChoiceE
     claim("sourceTrashed");
     if (p.trashedCardDefinitionId === local?.facts.sourceDefinitionId) claim("trashedCardDefinitionId");
   }
-  if (local?.part.step === 1 && (p.shuffled === true || heap && p.shuffled === false)) claim("shuffled");
+  if (local && "gripTrashedCount" in local.facts && local.facts.gripTrashedCount !== undefined) {
+    for (const key of ["runnerEventAbility", "trashedCount", "searchedCount", "movedToGripCount", "stackShuffled"] as const) claim(key);
+  }
+  if (local && (local.part.step === 1 || local.part.step === 0 && local.facts.phase === "searched") &&
+      (p.shuffled === true || heap && p.shuffled === false)) claim("shuffled");
   if (p.drawInstallFromSearch === true && local?.facts.phase !== "installed") {
     delete p.drawInstallFromSearch;
     delete p.drawInstallSourceDefinitionId;
@@ -139,12 +143,17 @@ export function revealedSearchInstallStandaloneTitle(event: PublicGameEvent, car
   if (facts.phase === "opened") return [t(!facts.played ? "resultList.activated" : "resultList.played",{source}),
     ...("paidCredits" in facts && typeof facts.paidCredits === "number" && (facts.paidCredits > 0 || "searchSourceZone" in facts && facts.searchSourceZone === "heap") ? [t("resultList.paid",{amount:facts.paidCredits})] : []),
     ...(ownsSearchSourceTrash(event) ? [t("details.sourceTrashed",{source})] : []),
+    ...("gripTrashedCount" in facts ? [t("resultList.gripTrashed",{count:facts.gripTrashedCount!})] : []),
     t("searchSourceZone" in facts && facts.searchSourceZone === "heap" ? "resultList.heapSearchOpen" : "resultList.searchOpen")].join(" ");
   const parts: string[] = [];
-  if (part.step === 1) {
+  if (part.step <= 1) {
     parts.push(searchResultText(facts, cards, t));
   }
-  if (facts.phase === "searched") parts.unshift(t("resultList.source",{source}));
+  if (part.step === 0 && "paidCredits" in facts) {
+    parts.unshift(t("resultList.paid", {amount:facts.paidCredits!}),
+      ...("gripTrashedCount" in facts ? [t("resultList.gripTrashed", {count:facts.gripTrashedCount!})] : []));
+  }
+  if (facts.phase === "searched") parts.unshift(t(part.step === 0 ? "resultList.played" : "resultList.source",{source}));
   else if (facts.phase !== "empty") {
     if (facts.phase === "installed" && "targetDefinitionId" in facts && isCardDefinitionId(facts.targetDefinitionId) && "installCredits" in facts && typeof facts.installCredits === "number")
       parts.push(t("details.searchInstall_installed",{source,target:cardName(facts.targetDefinitionId,cards,t),credits:facts.installCredits}));
@@ -233,7 +242,7 @@ export function chronicleResultListPresentation(
       const source = local.facts.sourceDefinitionId;
       const plan: ResultListPlan = {
         sourceDefinitionId: source, owner:"runner", anchor:event, startId:local.part.startId,
-        ownsAction:local.part.receipt.kind === "revealedSearchInstall" && local.part.receipt.phase === "opened",
+        ownsAction:local.part.step === 0,
         steps:[{ step:{event:publicEventIdentity(event),part:local.part,slot:"revealedSearchInstall"}, event }],
       };
       const anchored = listsByAnchor.get(event.eventId) ?? [];
@@ -314,12 +323,15 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
       const facts = readRevealedSearchInstallReceipt(event, step.part);
       if (!facts) throw Error("chronicle_search_install_receipt_invalid");
       const phase = facts.phase;
-      if (phase === "opened") {
+      if (step.part.step === 0) {
         if ("paidCredits" in facts && typeof facts.paidCredits === "number" && (facts.paidCredits > 0 || "searchSourceZone" in facts && facts.searchSourceZone === "heap")) add(`${prefix}:search-cost`,t("resultList.paid",{amount:facts.paidCredits}));
         if (ownsSearchSourceTrash(event)) add(`${prefix}:search-source-trash`,t("details.sourceTrashed",{source}));
-        add("search:progress",t("searchSourceZone" in facts && facts.searchSourceZone === "heap" ? "resultList.heapSearchOpen" : "resultList.searchOpen"),[],true);
-      } else {
-        if (step.part.step === 1) {
+        if ("gripTrashedCount" in facts && typeof facts.gripTrashedCount === "number")
+          add(`${prefix}:search-grip-trash`,t("resultList.gripTrashed",{count:facts.gripTrashedCount}));
+        if (phase === "opened") add("search:progress",t("searchSourceZone" in facts && facts.searchSourceZone === "heap" ? "resultList.heapSearchOpen" : "resultList.searchOpen"),[],true);
+      }
+      if (phase !== "opened") {
+        if (step.part.step <= 1) {
           const ids = facts.foundDefinitionIds.filter(isCardDefinitionId);
           add("search:found", searchResultText(facts, cards, t), ids);
           rows.delete("search:progress");

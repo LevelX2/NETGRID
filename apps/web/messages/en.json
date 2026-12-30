@@ -3765,6 +3765,7 @@
   },
   "Chronicle": {
     "resultList": {
+      "gripTrashed": "{count, plural, one {# card from grip trashed} other {# cards from grip trashed}}",
       "searchOpen": "Stack search: selection pending",
       "heapSearchOpen": "Heap search: selection pending",
       "played": "{source} played:",

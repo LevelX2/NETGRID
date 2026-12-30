@@ -2,7 +2,7 @@ import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-sou
 import { reportChronicleFlowCursor } from "../../mechanics/chronicle-flow-cursor";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { activeRunnerStartGripInstallRule } from "./runner-start-grip-install";
-import { engineCardByDefinitionId } from "@netgrid/cards/engine";
+import { canonicalCapabilityId, engineCardByDefinitionId } from "@netgrid/cards/engine";
 import { runnerInstalledCardIds } from "../../mechanics/runner-installed-cards";
 import { CHRONICLE_START_SLOTS, readChoiceBindings } from "@netgrid/shared";
 import { activatedAbilityBindingForLegalAction, activatedAbilityBindingsForDefinition, onPlayAbilityBindingForDefinition } from "../../ability-engine/card-capability-binding";
@@ -22,8 +22,14 @@ export function revealedSearchOnlyEffect(definitionId: CardDefinitionId, filter?
   return searchOnlyEffect(definitionId, filter, true);
 }
 
+/** Existing canonical event capability, not a second search owner. */
+export function gripTrashSearchCapability(definitionId: CardDefinitionId) {
+  const capability = engineCardByDefinitionId(definitionId)?.engine.runnerEventLongtail;
+  return capability?.kind === "trash_grip_search_stack_to_grip_equal_count" ? capability : undefined;
+}
+
 type SearchOrigin = NonNullable<ChoiceRequest["revealedSearchOrigin"]>;
-type SearchProfile = Pick<SearchOrigin, "installFoundCard" | "filter" | "optional" | "selectionCount" | "distinctTitleLimit">;
+type SearchProfile = Pick<SearchOrigin, "installFoundCard" | "filter" | "optional" | "selectionCount" | "distinctTitleLimit" | "gripTrashedCount">;
 type SearchInput = SearchProfile & { sourceZone?: "heap"; revealToCorp: boolean; shuffleAfterwards: boolean };
 
 function sameSearchProfile(effect: SearchInput, profile: SearchProfile, revealToCorp: boolean): boolean {
@@ -42,7 +48,8 @@ export function searchOnlyChoiceProfile(choice: ChoiceRequest): "public" | "priv
   if (!bound || bound.sourceDefinitionId === undefined || bound.filter === undefined ||
       bound.shuffle !== "shuffle" || choice.cardSearchPresentation?.installFoundCard === true ||
       (bound.reveal !== "reveal" && bound.reveal !== "private") ||
-      !searchOnlyEffect(bound.sourceDefinitionId, bound.filter, bound.reveal === "reveal")) return;
+      !(searchOnlyEffect(bound.sourceDefinitionId, bound.filter, bound.reveal === "reveal") ||
+        bound.filter === "any_card" && bound.reveal === "private" && gripTrashSearchCapability(bound.sourceDefinitionId))) return;
   return bound.reveal === "reveal" ? "public" : "private";
 }
 
@@ -52,6 +59,21 @@ export function revealedSearchOnlyChoiceProfile(choice: ChoiceRequest): boolean 
 }
 
 export function bindRevealedSearchOrigin(definition: CardDefinition, action: LegalAction, input: SearchInput, openedAtStateVersion: number, maxSelections: number): SearchOrigin {
+  const longtail = gripTrashSearchCapability(definition.id);
+  if (longtail) {
+    if (action.type !== "play_event" || action.side !== "runner" ||
+        input.filter !== "any_card" || input.revealToCorp || !input.shuffleAfterwards ||
+        input.sourceZone !== undefined || input.optional !== undefined || input.installFoundCard !== undefined ||
+        input.distinctTitleLimit !== undefined || !Number.isSafeInteger(input.gripTrashedCount) || input.gripTrashedCount! < 0 ||
+        !Number.isSafeInteger(input.selectionCount) || input.selectionCount! < 0 ||
+        input.selectionCount! > input.gripTrashedCount! || maxSelections !== input.selectionCount)
+      throw Error("revealed_search_only_origin_invalid");
+    return { sourceCardInstanceId: action.source, sourceDefinitionId: definition.id, sourceActionType: "play_event",
+      sourceAbilityId: canonicalCapabilityId(definition.id, longtail.capabilityKey), filter: input.filter,
+      openedAtStateVersion, maxSelections, searchVisibility: "private",
+      selectionCount: input.selectionCount, gripTrashedCount: input.gripTrashedCount! };
+  }
+  if (input.gripTrashedCount !== undefined) throw Error("revealed_search_only_origin_invalid");
   const binding = action.type === "play_event" ? onPlayAbilityBindingForDefinition(definition) :
     action.type === "activated_card_ability" ? activatedAbilityBindingForLegalAction(definition, action) : undefined;
   const heap = input.sourceZone === "heap";
@@ -99,6 +121,15 @@ export function revealedSearchOriginMatches(state: Pick<GameState, "runner" | "c
       choice.maxSelections !== origin.maxSelections) return false;
   const source = state.cardInstances[origin.sourceCardInstanceId];
   if (!source || source.definitionId !== definition.id || source.owner !== "runner" || source.controller !== "runner") return false;
+  const longtail = gripTrashSearchCapability(definition.id);
+  if (longtail) return origin.sourceActionType === "play_event" &&
+    origin.sourceAbilityId === canonicalCapabilityId(definition.id, longtail.capabilityKey) &&
+    origin.filter === "any_card" && origin.searchVisibility === "private" &&
+    origin.installFoundCard === undefined && origin.optional === undefined && origin.distinctTitleLimit === undefined &&
+    Number.isSafeInteger(origin.gripTrashedCount) && origin.gripTrashedCount! > 0 &&
+    origin.selectionCount === Math.min(origin.gripTrashedCount!, state.runner.stack.length) &&
+    origin.selectionCount! > 0 && isPlayedRunnerPrepSource(state, source.instanceId);
+  if (origin.gripTrashedCount !== undefined) return false;
   const binding = origin.sourceActionType === "play_event" ? onPlayAbilityBindingForDefinition(definition) :
     origin.sourceActionType === "activated_card_ability" ? activatedAbilityBindingsForDefinition(definition).find(b => b.sourceAbilityId === origin.sourceAbilityId) : undefined;
   if (!binding || binding.sourceAbilityId !== origin.sourceAbilityId ||

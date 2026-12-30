@@ -167,7 +167,7 @@ export function readDiscardPriceHqReceipt(event: PublicGameEvent, part: PublicCh
   return { sourceDefinitionId, paidDefinitionId, price, count, phase };
 }
 
-/** Only public results of the revealed Stack-to-Grip search with an install grant.
+/** Public, private-count and Heap results from the same native search owner.
  * Actual draw/install results retain their own existing fields and receipt family. */
 export function readRevealedSearchInstallReceipt(event: PublicGameEvent, part: PublicChroniclePart) {
   const { receipt, owner, sourceDefinitionId, status, step } = part;
@@ -180,7 +180,14 @@ export function readRevealedSearchInstallReceipt(event: PublicGameEvent, part: P
   const searchAction = heap ? "p3_37_search_trash_to_grip" : "p3_37_search_stack_to_grip";
   const searchZone = heap ? "runner_heap" : "runner_stack";
   if (p.revealedSearchInstall !== true || (p.actor !== "corp" && p.actor !== "runner")) return;
+  const gripTrashedCount = "gripTrashedCount" in receipt ? receipt.gripTrashedCount : undefined;
+  const prerequisite = p.runnerEventAbility === "trash_grip_search_stack_to_grip_equal_count";
+  if (gripTrashedCount !== undefined && (!prerequisite || p.trashedCount !== gripTrashedCount ||
+      p.movedToGripCount !== 0)) return;
+  if (prerequisite && gripTrashedCount === undefined) return;
   if (phase === "opened") {
+    if (gripTrashedCount !== undefined && (gripTrashedCount === 0 || !integer(p.searchedCount) || p.searchedCount <= 0 ||
+        p.searchedCount > gripTrashedCount || p.stackShuffled !== false)) return;
     const played = type === "play_event";
     const normal = p.normalCreditsSpent, hosted = p.hostedCreditsSpent ?? 0;
     const paid = played
@@ -196,6 +203,7 @@ export function readRevealedSearchInstallReceipt(event: PublicGameEvent, part: P
         !integer(paid) || (p.sourceTrashed !== undefined && typeof p.sourceTrashed !== "boolean")) return;
     return { phase, sourceDefinitionId, paidCredits: paid, searchOnly: receipt.searchOnly === true,
       played, sourceTrashed: p.sourceTrashed === true, foundDefinitionIds: [] as number[],
+      ...(gripTrashedCount === undefined ? {} : { gripTrashedCount }),
       ...(heap ? { searchSourceZone: "heap" as const, shuffled: false as const } :
         receipt.searchVisibility === "private" ? { searchVisibility: "private" as const } : {}) };
   }
@@ -203,8 +211,15 @@ export function readRevealedSearchInstallReceipt(event: PublicGameEvent, part: P
   // identities or a reveal compactly encoded in the public receipt.
   if (receipt.searchVisibility === "private") {
     const { foundCount } = receipt;
-    if (phase !== "searched" || step !== 1 || status !== "completed" ||
-        p.actor !== "runner" || type !== "resolve_choice" || p.hiddenZoneBarrier !== true ||
+    const direct = step === 0 && gripTrashedCount !== undefined;
+    const normal = p.normalCreditsSpent, hosted = p.hostedCreditsSpent ?? 0;
+    const paid = integer(normal) && integer(hosted) ? normal + hosted : undefined;
+    if (direct ? type !== "play_event" || p.cardDefinitionId !== sourceDefinitionId ||
+        foundCount !== 0 || p.searchedCount !== 0 || p.stackShuffled !== true ||
+        !integer(paid) || p.shuffled !== true :
+        step !== 1 || type !== "resolve_choice" || gripTrashedCount !== undefined) return;
+    if (phase !== "searched" || status !== "completed" ||
+        p.actor !== "runner" || p.hiddenZoneBarrier !== true ||
         p.hiddenZoneAction !== "p3_37_search_stack_to_grip" || p.sourceDefinitionId !== sourceDefinitionId ||
         p.searchedZone !== "runner_stack" || p.searchDestination !== "runner_grip" || p.shufflePerformed !== true ||
         p.selectedCount !== foundCount || p.movedCardCount !== foundCount ||
@@ -213,7 +228,8 @@ export function readRevealedSearchInstallReceipt(event: PublicGameEvent, part: P
         p.drawInstallFromSearch === true || p.drawInstallStatus !== undefined ||
         p.drawInstallSourceDefinitionId !== undefined || p.drawInstallTargetDefinitionId !== undefined ||
         p.drawInstallCredits !== undefined || p.drawInstallThenRun === true || p.drawInstallDrawnCount !== undefined) return;
-    return { phase, sourceDefinitionId, foundDefinitionIds: [] as number[], foundCount, searchVisibility: "private" as const };
+    return { phase, sourceDefinitionId, foundDefinitionIds: [] as number[], foundCount, searchVisibility: "private" as const,
+      ...(direct ? { paidCredits: paid!, played: true as const, gripTrashedCount } : {}) };
   }
   const foundDefinitionIds = receipt.foundDefinitionIds;
   const expected = phase === "declined" ? "declined" : phase === "empty" || phase === "unavailable" ||
@@ -670,7 +686,9 @@ export function chronicleReceiptTransitionValid(
     if (a.kind !== "revealedSearchInstall" || b.kind !== "revealedSearchInstall" || b.phase === "opened") return false;
     if (a.phase === "opened") return a.searchOnly === true
       ? b.phase === "searched" && a.searchVisibility === b.searchVisibility &&
-        a.searchSourceZone === b.searchSourceZone && a.shuffled === b.shuffled
+        a.searchSourceZone === b.searchSourceZone && a.shuffled === b.shuffled &&
+        (!("gripTrashedCount" in a) || a.gripTrashedCount === undefined ||
+          b.searchVisibility === "private" && b.foundCount === before.searchedCount)
       : b.phase === "found" || b.phase === "offered" || b.phase === "unavailable" || b.phase === "empty";
     if (a.phase === "searched" || b.phase === "searched") return false;
     if (a.foundDefinitionIds.length !== b.foundDefinitionIds.length ||

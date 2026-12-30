@@ -45,7 +45,7 @@ Paketnummern tragen das Präfix CHR-. In der Spalte Erzeuger steht der fachliche
 | 05a | Ereignisbau, Choice und Effekte · Aktion, unabhängige Zusatzfolgen, Quelle und Reihenfolge | Vorgezogen 05a.1 für gebundene Entnahmen und Gewinne in sequence-presentation und event-detail. Danach Gesamtprüfung über localized-event, resolved-choice-detail, event-supplements, effects. C1/D1/D2 an jeder Position und ohne Ablaufbindung, je ein Gewinn und eine fremde Reaktion. |
 | 05b | `turn/runner-discard-price-hq-inspection.ts`, vorhandener Cursor/öffentlicher Belegowner · Preis/Anzahl öffentlich, Einsicht nur Runner | 05b.1: `discardPriceHq` im gemeinsamen Sammler und fachlichen Leser; alte Nachbarverdichtung ersetzt. Thane Kent mit Druckpreis 5 bei 0/1/2 HQ-Karten, offene und bestätigte Ansicht. FINAL-v2 lokal unabhängig abgenommen und integriert; aktuelle Herkunft vor Mutation verbindlich. |
 | 05c | `hidden-zone/search-choice-activations.ts`, `search-choice-handlers.ts`, `install/runner-draw-install*.ts` · Suche, Vorzeigen, Hand, Mischen, Angebot, Installation | search-reveal, draws, resolved-choices. Ersatzteilkatalog mit Pico, zweiter Fund bleibt auf der Hand, private Folge nur Runner. Alle Fensterschnitte, leer, unmöglich, behalten. CHR-05c.1: genau öffentlich vorgezeigte Stack→Grip-Suche mit installFoundCard in Nacharbeit 1 / FINAL-v2 migriert und lokal gezielt geprüft; übrige Suchprofile bleiben unverändert. |
-| 06a | Gemeinsame native Stack-/Heap-Suche mit aktueller Herkunft, Slot 7, geschlossenem Beleg und Ergebnisliste | CHR-06a.1/2/3 lokal abgenommen. [Profilmatrix und Restzuordnung](#gemeinsame-suche-in-stack-und-heap) ordnen alle zehn aktuellen CardSpecs und getrennte Vorstufen zu. Ressourcen-/Hardwareparameter nativ ergänzt; keine neue Mechanik im Produktpfad |
+| 06a | Gemeinsame native Stack-/Heap-Suche mit aktueller Herkunft, Slot 7, geschlossenem Beleg und Ergebnisliste | CHR-06a.1 bis .5 lokal fachlich abgenommen; .5 ergänzt den tatsächlichen Grip-Trash als Vorstufe derselben privaten Suche. [Profilmatrix und Restzuordnung](#gemeinsame-suche-in-stack-und-heap) ordnen alle zehn aktuellen CardSpecs und getrennte Vorstufen zu. Ressourcen-/Hardwareparameter nativ ergänzt; keine neue Mechanik im Produktpfad |
 | 06b | hidden-zone, choice, run · Vorzeigen, Aufdecken, Reihenfolge, Mischvorgang | search-reveal, choice-reveal-and-run, projection, chronicle-hq-operation-review. Eine Enthüllung mit Aktivierung, private Durchsicht, Abbruch und zweite Quelle. |
 | 07a | install, hidden-zone, installed-position · Installation, Fort/Position, Abgang und Rückkehr | card-movement, installation, accessed-ice-installation, central-pile-shunt-receipt, local-install-die-receipt. Sichtbarer Ortswechsel, verdecktes Root und Suche ohne Vorzeigen aus `spare-parts-catalogue/parameters.test.ts`. |
 | 07b | install, ordered-program-host, runner-deck-host, program-reserve und ice-reserve · Speicher, Ersatz, Hosting und Reserve | card-movement, chronicle-deck-host, ordered-program-host-outcome, chronicle-program-reserve, chronicle-ice-reserve, chronicle-hosted-operations. MU-Wahl, Abbruch, Tausch und ersetzte Decks mit Kosten. |
@@ -113,13 +113,26 @@ sie wurden hier nicht wegen der Paketnummer erneut ausgeführt. Die privaten
 Detailnachweise binden Logs und relevante Quellenhashes. Diese Zuordnung
 ist keine vollständige Such-/Look- oder Gesamtabnahme.
 
-| Verbleibender Weg | Begründete Behandlung |
+| Weitere Ownergrenze | Begründete Behandlung |
 | --- | --- |
-| Boostergang Connections 38 | Eigener Longtail-Einstieg mit 7 Credits, vorherigem tatsächlichem Grip-Trash, daraus abgeleiteter Menge und Nullmengenabschluss ohne Choice. resolveTrashGripSearchStackToGripEvent ist eine offene Vorstufe, kein weiterer normaler Suchparameter |
+| Grip-Trash vor privater Suche (aktuell Boostergang Connections 38) | In CHR-06a.5 an denselben Suchowner angeschlossen. Kanonische Longtail-Capability, tatsächliche Trashmenge und Pflichtauswahl bleiben aktuell hashwirksam; leerer Stack oder null Gripkarten schließen ohne Choice in Slot 7/Schritt 0 ab. Native Gegenproben und gemeinsame Ergebnisliste belegt; keine Karten-ID-Regel |
 | Bounded Top-N 363/381/387 | Gemeinsamer handleCardImplementationLookTopStackTakeMatchingChoice/topn-move-intents.ts mit Zahlung je Fund; eigener Mutationsowner, in dieser Teilabnahme nicht in Slot 7 eingebaut |
 | Pico, Restordnen und weitere Installationsprofile | Ihre eigenen Entscheidungen, Zahlungen und Verbleibe bleiben separat zugeordnet; nicht aus dem normalen Stack-/Heap-Bestand als abgeschlossen ableiten |
 | Junkyard BBS | Sofortige öffentliche Rücknahme mit eigenem Owner; kein neuer Suchablauf dieser Teilabnahme |
 | projectSearch | Migrierte native Stack-/Heap-Ereignisse sind durch vorhandenen Marker oder Receipt-Claim von alter Paarverdichtung ausgeschlossen, auch bei beschädigtem Marker. Look-Zweig und ungebundene Altprofile bleiben als Restbestand benannt; keine Entfernung und kein historischer Fallback hinzugefügt |
+
+Die vorhandene Vorstufe `trash_grip_search_stack_to_grip_equal_count`
+ist seit CHR-06a.5 ebenfalls im gemeinsamen Suchablauf. Native Proben in
+`grip-trash-search-chronicle.test.ts` belegen tatsächliches Trashen,
+Pflichtmenge bis zur Stackkapazität, beide direkten Nullabschlüsse,
+echtes Zahlungsfenster, aktuelle Herkunft ohne Journal, Twin und Replay.
+Die gleichnamige Webprobe belegt DE/EN/FR, drei Sichten und Modi,
+Abschlussausschnitt und Schonung unabhängiger Folgen. Der geschlossene
+Shared-Beleg erlaubt den direkten privaten Nullabschluss mit tatsächlicher
+Zahlung und Trashmenge; positive Fortsetzungen müssen die eröffnete
+Pflichtmenge erfüllen. Herkunfts- und Präsentationsverantwortung bleiben
+beim bestehenden Owner, Cursor und Sammler. Die übrigen Grenzen der
+Tabelle bleiben offen; keine vollständige Such-/Look-Abnahme.
 
 ### Freiwillige und automatische Entnahmen
 

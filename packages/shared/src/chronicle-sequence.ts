@@ -28,9 +28,9 @@ export type ExposureReceiptPhase = "prevention" | "revealed" | "closed" | "preve
 export type DiscardPriceHqReceiptPhase = "choose" | "shown" | "done" | "empty";
 export type RevealedSearchInstallReceiptPhase = "opened" | "found" | "offered" | "installing" | "installed" | "declined" | "unavailable" | "empty" | "searched";
 export type RevealedSearchInstallReceipt =
-  | { kind: "revealedSearchInstall"; phase: "opened"; searchOnly?: true; searchVisibility?: "private"; searchSourceZone?: never; shuffled?: never }
+  | { kind: "revealedSearchInstall"; phase: "opened"; searchOnly?: true; searchVisibility?: "private"; gripTrashedCount?: number; searchSourceZone?: never; shuffled?: never }
   | { kind: "revealedSearchInstall"; phase: Exclude<RevealedSearchInstallReceiptPhase, "opened">; foundDefinitionIds: CardDefinitionId[]; searchVisibility?: never; searchSourceZone?: never; shuffled?: never }
-  | { kind: "revealedSearchInstall"; phase: "searched"; searchVisibility: "private"; foundCount: number; searchSourceZone?: never; shuffled?: never }
+  | { kind: "revealedSearchInstall"; phase: "searched"; searchVisibility: "private"; foundCount: number; gripTrashedCount?: number; searchSourceZone?: never; shuffled?: never }
   | { kind: "revealedSearchInstall"; phase: "opened"; searchOnly: true; searchSourceZone: "heap"; shuffled: false; searchVisibility?: never }
   | { kind: "revealedSearchInstall"; phase: "searched"; searchSourceZone: "heap"; shuffled: false; foundDefinitionIds: CardDefinitionId[]; searchVisibility?: never };
 export type FreeMaintenanceReceiptPhase = "pending" | "offered" | "repaired" | "declined" | "unavailable";
@@ -98,6 +98,16 @@ function readReceipt(value: unknown): ChronicleReceipt | undefined {
       if (phase === "searched" && fields(value, ["kind", "phase", "searchSourceZone", "shuffled", "foundDefinitionIds"]) &&
           Array.isArray(foundDefinitionIds) && foundDefinitionIds.length === 1 && foundDefinitionIds.every(isCardDefinitionId))
         return { kind, phase, searchSourceZone: "heap", shuffled: false, foundDefinitionIds: [...foundDefinitionIds] };
+      return;
+    }
+    if (value.gripTrashedCount !== undefined) {
+      if (!integer(value.gripTrashedCount) || value.searchVisibility !== "private") return;
+      if (phase === "opened" && value.searchOnly === true &&
+          fields(value, ["kind", "phase", "searchOnly", "searchVisibility", "gripTrashedCount"]))
+        return { kind, phase, searchOnly: true, searchVisibility: "private", gripTrashedCount: value.gripTrashedCount };
+      if (phase === "searched" && value.foundCount === 0 &&
+          fields(value, ["kind", "phase", "searchVisibility", "foundCount", "gripTrashedCount"]))
+        return { kind, phase, searchVisibility: "private", foundCount: 0, gripTrashedCount: value.gripTrashedCount };
       return;
     }
     if (phase === "opened" && fields(value, ["kind", "phase"])) return { kind, phase };
