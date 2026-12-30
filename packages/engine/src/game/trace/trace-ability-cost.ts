@@ -8,31 +8,27 @@ export function costForTraceAbility(
   tapSource: boolean;
   trashSource: boolean;
 } {
-  const creditCosts = ability.costs.filter((cost) => cost.kind === "credit");
-  const tapCosts = ability.costs.filter((cost) => cost.kind === "tap_source");
-  const trashCosts = ability.costs.filter(
-    (cost) => cost.kind === "trash_source",
-  );
-  if (
-    ability.costs.length !==
-      creditCosts.length + tapCosts.length + trashCosts.length ||
-    creditCosts.length > 1 ||
-    tapCosts.length + trashCosts.length > 1 ||
-    (creditCosts.length === 0 &&
-      tapCosts.length === 0 &&
-      trashCosts.length === 0) ||
-    !Number.isInteger(creditCosts[0]?.amount ?? 0) ||
-    (creditCosts[0]?.amount ?? 0) < 0 ||
-    (tapCosts[0] && tapCosts[0].amount !== 1) ||
-    (trashCosts[0] && trashCosts[0].amount !== 1)
-  ) {
-    throw new Error(
-      "Trace CardImplementation ability supports nonnegative credit and optional source costs.",
-    );
+  const invalidCost =
+    "Trace CardImplementation ability supports nonnegative credit and optional source costs.";
+  if (ability.costs.length === 0) throw new Error(invalidCost);
+
+  let credits: number | undefined;
+  let source: "tap_source" | "trash_source" | undefined;
+  for (const cost of ability.costs) {
+    if (cost.kind === "credit") {
+      if (credits !== undefined || !Number.isInteger(cost.amount) || cost.amount < 0)
+        throw new Error(invalidCost);
+      credits = cost.amount;
+    } else if (cost.kind === "tap_source" || cost.kind === "trash_source") {
+      if (source !== undefined || cost.amount !== 1) throw new Error(invalidCost);
+      source = cost.kind;
+    } else {
+      throw new Error(invalidCost);
+    }
   }
   return {
-    creditCost: creditCosts[0]?.amount ?? 0,
-    tapSource: tapCosts.length === 1,
-    trashSource: trashCosts.length === 1,
+    creditCost: credits ?? 0,
+    tapSource: source === "tap_source",
+    trashSource: source === "trash_source",
   };
 }

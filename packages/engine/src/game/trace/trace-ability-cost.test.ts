@@ -41,6 +41,17 @@ describe("declared trace ability costs", () => {
   });
 
   it.each([
+    { kind: "credit" },
+    { kind: "tap_source", amount: 0 },
+    { kind: "trash_source", amount: 2 },
+  ])("rejects a malformed $kind amount outside the typed contract", (cost) => {
+    const costs = [cost] as unknown as Costs;
+    expect(() => costForTraceAbility({ costs })).toThrow(
+      "Trace CardImplementation ability supports nonnegative credit and optional source costs.",
+    );
+  });
+
+  it.each([
     { costs: [] },
     { costs: [credit(1), credit(2)] },
     { costs: [tap, trash] },
