@@ -97,6 +97,8 @@ import {
 } from "./score-flood-exposure";
 import { corpInstalledScoreResourceCost } from "./score-reserve-restoration";
 import {
+  congestedScoreAttempt,
+  capacityAdvanceWindow,
   corpHqAgendaCapacityPressure,
   corpHqCapacityScoreAttempt,
 } from "./score-hq-capacity-conversion";
@@ -637,16 +639,36 @@ export function scoreProjectForCandidate(
         candidate,
         serverId,
       );
-    const hqCapacityScoreAttempt =
+    const continuesDefense =
+      residentScoreDefenseBinding !== undefined &&
+      candidate.sourceCardInstanceId ===
+        residentScoreDefenseBinding.agendaInstanceId &&
+      serverId === residentScoreDefenseBinding.serverId;
+    const capacityAttempt =
       !sameTurnCloseout &&
-      corpHqCapacityScoreAttempt(
-        input,
-        candidate,
-        agenda,
-        serverId,
-        protectionNeed,
-        certifiedNearTermScoreHorizon,
-      );
+      !preparedScoreContinuationAvailable &&
+      scoreActionSemanticsKnown
+        ? congestedScoreAttempt(
+            input,
+            candidate,
+            agenda,
+            serverId,
+            protectionNeed,
+            contestedAction === candidate.actionId &&
+              (!residentScoreDefenseBinding || continuesDefense),
+          )
+        : undefined;
+    const hqCapacityScoreAttempt =
+      !!capacityAttempt ||
+      (!sameTurnCloseout &&
+        corpHqCapacityScoreAttempt(
+          input,
+          candidate,
+          agenda,
+          serverId,
+          protectionNeed,
+          certifiedNearTermScoreHorizon,
+        ));
     // Preserve the first satisfied condition, including the original short circuit.
     const pressure =
       scorelineFeasibility?.deadline === "last_draw_window" ||
@@ -680,11 +702,6 @@ export function scoreProjectForCandidate(
         reason: forcedAgendaDiscardRelief && pressure!=="current_turn_only" &&
           pressure!=="last_draw_window" ? "forced_discard" : pressure,
       });
-    const continuesDefense =
-      residentScoreDefenseBinding !== undefined &&
-      candidate.sourceCardInstanceId ===
-        residentScoreDefenseBinding.agendaInstanceId &&
-      serverId === residentScoreDefenseBinding.serverId;
     const residentBoundedStagedScoreWindow =
       serverId !== undefined &&
       serverId !== "new_remote" &&
@@ -800,6 +817,7 @@ export function scoreProjectForCandidate(
       fundedProtectionSupportsExtendedScoreHorizon ||
       matureRemoteScoreHorizonCertification !== undefined;
     const boundedScoreHorizon =
+      !!capacityAttempt ||
       forcedAgendaDiscardRelief ||
       certifiedNearTermScoreHorizon ||
       certifiedMatureRemoteScoreHorizon ||
@@ -982,7 +1000,8 @@ export function scoreProjectForCandidate(
       );
     const developmentClickAvailable =
       input.playerView.own.clicks >=
-        (boundedStagedScoreWindow ||
+        (capacityAttempt?.comparisonOnly ||
+        boundedStagedScoreWindow ||
         earlyProtectedInstall ||
         protectedNearTermScoreWindow ||
         comparableContestedScoreWindow ||
@@ -1061,8 +1080,10 @@ export function scoreProjectForCandidate(
               ? "corp_last_draw_hq_agenda_recycle_install"
               : deckoutAgendaFloodScoreWindow
                 ? "corp_deckout_agenda_flood_score_install"
-                : hqCapacityScoreAttempt
-                  ? "corp_hq_capacity_score_conversion_attempt"
+                : capacityAttempt?.comparisonOnly
+                  ? "corp_contested_install_trial"
+                  : hqCapacityScoreAttempt
+                    ? "corp_hq_capacity_score_conversion_attempt"
                   : accessPunishingScoreDeceptionWindow
                     ? "corp_access_punishing_agenda_deception_score_install"
                     : bluffWindow
@@ -1113,6 +1134,14 @@ export function scoreProjectForCandidate(
           : {}),
         ...(protectionNeed ? { protectionNeed } : {}),
         ...(agendaWindowComparison ? { agendaWindowComparison } : {}),
+        ...(capacityAttempt && feasible
+          ? {
+              capacityAttempt,
+              ...(capacityAttempt.development
+                ? { installDevelopment: capacityAttempt.development }
+                : {}),
+            }
+          : {}),
         ...(trialInstall && developmentTrial && feasible
           ? { installDevelopment: developmentTrial }
           : {}),
@@ -1286,6 +1315,23 @@ export function scoreProjectForCandidate(
       protectionNeed !== undefined &&
       !fundedWindowProtected &&
       !certifiedMatureRemoteScoreHorizon;
+    const capacityDevelopment =
+      !sameTurnCloseout &&
+      !scorelineDeadlinePressure &&
+      scoreActionSemanticsKnown &&
+      candidate.semanticActionType === "score.advance_card" &&
+      serverId &&
+      capacityAdvanceWindow(
+        input,
+        candidate.actionId,
+        installedCard,
+        serverId,
+        corpConditionalScoreCreditReserve(
+          input,
+          installedCard,
+          matchpointTarget,
+        ),
+      );
     const canSpendLastClick =
       exposedInstalledAgenda &&
       input.playerView.own.clicks === 1 &&
@@ -1333,6 +1379,7 @@ export function scoreProjectForCandidate(
     const exposedAgendaProgressRoute =
       exposedInstalledAgenda &&
       (input.playerView.own.clicks >= 2 ||
+        !!capacityDevelopment ||
         advanceTrial ||
         (development &&
           canSpendLastClick &&
@@ -1407,7 +1454,12 @@ export function scoreProjectForCandidate(
             }
           : {}),
         deadlinePressure,
-        ...(development && exposedAgendaProgressRoute && !scorelineDeadlinePressure
+        ...(capacityDevelopment && feasible
+          ? { capacityDevelopment: true as const }
+          : {}),
+        ...(development &&
+        exposedAgendaProgressRoute &&
+        !scorelineDeadlinePressure
           ? { exposureOnlyAdvance: true as const }
           : {}),
         ...(preventsTerminalSteal ? { preventsTerminalSteal: true } : {}),

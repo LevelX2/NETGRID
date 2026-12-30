@@ -1,5 +1,11 @@
 "use client";
-import type { FocusEvent, ReactNode, Ref } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  type FocusEvent,
+  type ReactNode,
+  type Ref,
+} from "react";
 import type { ChronicleWidth } from "@netgrid/shared";
 import { observeMatchViewport } from "../app-shell/ActiveMatchChrome";
 import { BoardCardTable, type BoardCardTableState } from "./board-card-order";
@@ -71,6 +77,7 @@ type GameScreenProps = {
   runWindow: ReactNode;
   actions: ReactNode;
   actionStatus?: ReactNode;
+  offerKey?: string | undefined;
   specialZones: ReactNode;
   children: ReactNode;
   railRef: Ref<HTMLElement>;
@@ -93,12 +100,26 @@ export function GameScreen({
   runWindow,
   actions,
   actionStatus,
+  offerKey,
   specialZones,
   children,
   railRef,
   phoneBar,
   desktopHand,
 }: GameScreenProps) {
+  const dockRef = useRef<HTMLDivElement>(null);
+  // Start a new offer at its bottom edge, without following subsequent
+  // manual scrolling, stealing keyboard focus or scrolling the page.
+  useLayoutEffect(() => {
+    const dock = dockRef.current;
+    if (!dock || !offerKey || !window.matchMedia("(min-width: 1181px)").matches)
+      return;
+    if (
+      dock.querySelector("[data-preferred-action], [data-reserve-action]") &&
+      !dock.querySelector(":focus-visible")
+    )
+      dock.scrollTop = dock.scrollHeight;
+  }, [offerKey, phoneBoard, inlineRun]);
   const screen = (
     <div
       className={`main chronicle-${chronicleWidth}${rightRailCollapsed ? " rightRailCollapsed" : ""}`}
@@ -112,7 +133,11 @@ export function GameScreen({
           {specialZones}
         </div>
         {!phoneBoard && (
-          <div className="panel actionDock" onFocus={revealDockAction}>
+          <div
+            ref={dockRef}
+            className="panel actionDock"
+            onFocus={revealDockAction}
+          >
             {actionStatus}
             {inlineRun && runWindow}
             {actions}

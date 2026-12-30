@@ -1,0 +1,233 @@
+import { expect, it } from "vitest";
+import { validateGameState } from "@netgrid/engine";
+import { removeFromAllZones } from "../../../engine/src/game/state/zone-mutation";
+import {
+  installRunnerHardwareForTest,
+  installRunnerProgramCopyForTest,
+} from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
+import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
+import {
+  campaignOpening,
+  chooseRunDefense,
+  corp,
+  diagnose,
+} from "./meister-money-clicks.test-support";
+import { play, read, verifyReplay } from "./corp-fort.test-support";
+import { placementTie } from "./corp-plan-ranking";
+import { validateCompetitionPriceReceipt } from "./corp-plan-comparison-explanation";
+
+// Synthetic visible forks. The opponent's hand and deck order are independent.
+function mixedHand(stage: "early" | "late" | "oldboy") {
+  const state = campaignOpening();
+  const old = stage === "oldboy";
+  state.matchId = "meister-mixed-" + stage;
+  state.turnSerial = state.corpDevelopment.turnSerial = old ? 18 : 28;
+  state.corp.clicks = old ? 2 : stage === "early" ? 3 : 1;
+  const b = RealEngineFixtureBuilder.forState(state)
+    .withCorpHqSize(0)
+    .withCorpCredits(old ? 5 : stage === "early" ? 21 : 20)
+    .withRunnerCredits(old ? 1 : 11);
+  function take(def: number) {
+    const id = state.corp.rd.find(
+      (i) => state.cardInstances[i]!.definitionId === def,
+    )!;
+    expect(id, String(def)).toBeDefined();
+    removeFromAllZones(state, id);
+    return id;
+  }
+  function addIceCopy(def: number, site: "hq" | "r1" | "rd") {
+    const id = take(def);
+    state.corp.servers.find((s) => s.id === site)!.ice.push(id);
+    Object.assign(state.cardInstances[id]!, {
+      zone: { side: "corp", zone: "serverIce", serverId: site },
+      faceup: false,
+      rezzed: false,
+    });
+  }
+  for (const def of old ? [427, 405] : [432]) {
+    const id = take(def);
+    state.runner.scoreArea.push(id);
+    Object.assign(state.cardInstances[id]!, {
+      controller: "runner",
+      zone: { side: "runner", zone: "scoreArea" },
+      faceup: true,
+      rezzed: true,
+    });
+  }
+  for (const def of old ? [141, 226] : [141, 283, 283]) {
+    const id = installRunnerProgramCopyForTest(state, def);
+    if (def === 283) state.cardInstances[id]!.counters = { bit: 2 };
+  }
+  for (const def of [341, 336, 351]) {
+    const id = installRunnerHardwareForTest(state, def);
+    if (def === 336) state.cardInstances[id]!.counters = { bit: 1 };
+  }
+  if (old) {
+    b.withRezzedCorpIceOnServer("hq", 451)
+      .withRezzedCorpIceOnServer("rd", 491)
+      .withCorpIceOnServer("rd", 457)
+      .withCorpIceOnServer("r1", 444);
+  } else {
+    const active = { faceup: true, rezzed: true };
+    b.withRunnerResourceInstalled(390, { bit: 12 })
+      .withRezzedCorpIceOnServer("hq", 450)
+      .withCorpRemoteRoot("hq", 562, 0, active)
+      .withCorpRemoteRoot("hq", 572, 0, active)
+      .withRezzedCorpIceOnServer("rd", 477)
+      .withCorpIceOnServer("rd", 444)
+      .withCorpIceOnServer("rd", 449)
+      .withCorpIceOnServer("archives", 457)
+      .withCorpIceOnServer("r1", 491)
+      .withCorpIceOnServer("r2", 490)
+      .withCorpRemoteRoot("r2", 523);
+    for (const def of [450, 477, 475]) addIceCopy(def, "hq");
+    if (stage === "late") addIceCopy(491, "r1");
+  }
+  for (const def of old
+    ? [431, 572, 475, 477, 451, 529]
+    : [427, 405, 494, 541, 523, stage === "late" ? 529 : 491]) {
+    const id = take(def);
+    state.corp.hq.push(id);
+    Object.assign(state.cardInstances[id]!, {
+      zone: { side: "corp", zone: "hq" },
+      faceup: false,
+      rezzed: false,
+    });
+  }
+  expect(validateGameState(state).errors).toEqual([]);
+  return state;
+}
+
+it.each(["early", "late"] as const)(
+  "prices the funded nonwinning steal in a mixed hand (%s)",
+  (stage) => {
+    const start = mixedHand(stage);
+    const { summary: s, state } = diagnose(start, "Maestro");
+    const c = s.probe.search!.strategicChoice!;
+    const { rows } = validateCompetitionPriceReceipt(c);
+    function quote(def: number) {
+      const move = s.legal.find(
+        (a) => a.definition === def && a.target === "r1",
+      )!;
+      return c.actionReviews!.find((r) => r.action === move.id)!;
+    }
+    const safe = quote(405);
+    expect(safe.reason).toBe("priced");
+    const row = rows!.find((r) => safe.slots.includes(r.index))!;
+    expect(row.contested).toMatchObject({
+      next: stage === "early",
+      funded: true,
+      theftWins: false,
+    });
+    expect(row.attack.terminal).toBe(true);
+    expect(quote(427).reason).toBe("missing_project_quote");
+    expect(c.block).toBeNull();
+    if (stage === "early") {
+      expect(c.options[row.index]!.outlook!.steps.map((x) => x.type)).toEqual([
+        "install_card",
+        "advance_card",
+        "advance_card",
+      ]);
+      expect(s.legal.find((a) => a.id === s.choice)?.type).toBe("draw_card");
+    }
+    if (stage === "late") {
+      const sites = rows!.filter((r) => r.placement?.effort.trashCredits === 1);
+      const exposed = sites.find((r) => r.placement!.server !== "r1")!;
+      const guarded = sites.find((r) => r.placement!.server === "r1")!;
+      expect(guarded.total).toBe(exposed.total);
+      expect(guarded.placement).toMatchObject({
+        reserved: false,
+        removal: {
+          funded: { cashSpent: 0 },
+          afterActivation: { cashSpent: 2, rez: 2, netCostIfTrashed: 3 },
+        },
+      });
+      expect(placementTie(sites, exposed)).toMatchObject({
+        selected: guarded.index,
+        comparisons: [{ criterion: "activated_break", delta: 2 }],
+      });
+      expect(s.legal.find((a) => a.id === s.choice)).toMatchObject({
+        definition: 523,
+        target: "r1",
+      });
+      const short = sites.map((r) =>
+        r === guarded
+          ? {
+              ...r,
+              placement: {
+                ...guarded.placement!,
+                supportRisk: {
+                  ...guarded.placement!.supportRisk!,
+                  freeAfterDefense: 1,
+                },
+              },
+            }
+          : r,
+      );
+      expect(placementTie(short, exposed)).toBeUndefined();
+      expect(guarded.total).toBeGreaterThan(row.total);
+    }
+    verifyReplay(start, state);
+  },
+);
+
+it("releases a stalled agenda slot to Oldboy's support installation", () => {
+  const start = mixedHand("oldboy");
+  const result = diagnose(start, "Oldboy");
+  expect(
+    result.summary.legal.find((a) => a.id === result.summary.choice),
+  ).toMatchObject({ type: "install_card", definition: 529, target: "r1" });
+  verifyReplay(start, result.state);
+});
+
+it.each(["late", "oldboy"] as const)(
+  "revalidates the delayed wall support on approach (%s)",
+  (stage) => {
+    const start = mixedHand(stage);
+    const bot = stage === "oldboy" ? "Oldboy" : "Maestro";
+    const card = start.corp.hq.find(
+      (i) => start.cardInstances[i]!.definitionId === 529,
+    )!;
+    // Fix the exposed placement to isolate the original activation decision.
+    let placed = play(
+      start,
+      read(start, "corp", "install_card", card, "new_remote"),
+    );
+    if (stage === "oldboy")
+      placed = play(placed, read(placed, "corp", "gain_credit"));
+    const end = diagnose(placed, bot);
+    expect(end.summary.choice).toBe(read(placed, "corp", "end_turn").actionId);
+    expect(end.state.cardInstances[card]!.rezzed).toBe(false);
+    if (stage === "late") {
+      const review = end.summary.probe.search!.strategicChoice!.closingRez!;
+      expect(
+        review.reviews.find(
+          (x) => x.action === read(placed, "corp", "rez_card", card).actionId,
+        ),
+      ).toMatchObject({
+        reason: "wait_for_approach",
+        reactive: { cashIfRemoved: 20, cashIfUsed: 19 },
+      });
+    }
+    const site = stage === "oldboy" ? "rd" : "r1";
+    const run = play(
+      end.state,
+      read(end.state, "runner", "start_run", undefined, site),
+    );
+    releaseAiMatchRuntime(start.matchId);
+    try {
+      const first = chooseRunDefense(run, bot);
+      expect(first).toMatchObject({ type: "rez_card", source: card });
+      const ready = play(run, first);
+      const second = chooseRunDefense(ready, bot);
+      expect(second).toMatchObject({
+        type: "rez_ice",
+        costs: [{ credits: stage === "oldboy" ? 3 : 1 }],
+      });
+      verifyReplay(start, play(ready, second));
+    } finally {
+      releaseAiMatchRuntime(start.matchId);
+    }
+  },
+);

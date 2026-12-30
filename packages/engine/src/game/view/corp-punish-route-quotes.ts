@@ -68,6 +68,7 @@ type CertifiedStep = {
   effects: readonly CardEffectImplementation[];
   condition?: CardConditionImplementation;
   currentLegalActionId?: string;
+  checkedHardwareAction?: LegalAction;
 };
 
 type CertifiedTraceTagResponse = {
@@ -177,7 +178,12 @@ export function quoteCorpPunishRoute(
     };
   }
   const currentHeadAction = head
-    ? exactCurrentHeadAction(state, head.quote, head.currentLegalActionId)
+    ? exactCurrentHeadAction(
+        state,
+        head.quote,
+        head.currentLegalActionId,
+        head.checkedHardwareAction,
+      )
     : undefined;
   const fundingOnlyHead =
     head && !currentHeadAction && head.currentLegalActionId === undefined
@@ -870,11 +876,13 @@ function certifyExactTraceTagResponse(
       }
     | undefined;
   let reactivePrintedLimitAttempt: typeof selected;
+  let projectCorpBid: ReturnType<typeof exactChoiceProjector>;
   for (const bid of corpBidOptions
     .filter((option) => !automaticSuccess || option.value === 0)
     .sort((left, right) => left.value - right.value)) {
-    const corpChoice = applyExactChoice(verifiedAfterHead, "corp", bid.id);
-    if (!corpChoice) return undefined;
+    projectCorpBid ??= exactChoiceProjector(verifiedAfterHead, "corp");
+    if (!projectCorpBid) return undefined;
+    const corpChoice = projectCorpBid(bid.id);
     const afterBid = corpChoice.state;
     if (
       afterBid.trace?.status !== "runner_bid" ||
@@ -887,12 +895,13 @@ function certifyExactTraceTagResponse(
     const maximumBid = runnerOptions.sort((a, b) => b.value - a.value)[0];
     const zeroBid = runnerOptions.find((option) => option.value === 0);
     if (!maximumBid || !zeroBid) return undefined;
-    const zeroResponse = applyExactChoice(afterBid, "runner", zeroBid.id);
+    const projectRunnerBid = exactChoiceProjector(afterBid, "runner");
+    if (!projectRunnerBid) return undefined;
+    const zeroResponse = projectRunnerBid(zeroBid.id);
     const maximumResponse =
       maximumBid.id === zeroBid.id
         ? zeroResponse
-        : applyExactChoice(afterBid, "runner", maximumBid.id);
-    if (!zeroResponse || !maximumResponse) return undefined;
+        : projectRunnerBid(maximumBid.id);
     const { traceId } = afterBid.trace;
     const blind =
       traceRulesDefinitionForTrace(afterBid.trace).resolutionMode ===
@@ -1005,7 +1014,7 @@ function startOptionalTraceForQuote(state: GameState): GameState | undefined {
     !choice.options.some((o) => o.id === "trace" && o.value === "trace")
   )
     return undefined;
-  return applyExactChoice(state, "corp", "trace")?.state;
+  return exactChoiceProjector(state, "corp")?.("trace").state;
 }
 
 function exactCorpTracePaymentCredits(
@@ -1051,6 +1060,7 @@ function exactTagApplicationOutcomes(
     return undefined;
   }
   const states: GameState[] = [];
+  let projectChoice: ReturnType<typeof exactChoiceProjector>;
   for (const option of choice.options) {
     const candidate = state.eventModificationWindow?.candidates.find(
       (c) => c.candidateId === option.id,
@@ -1063,8 +1073,9 @@ function exactTagApplicationOutcomes(
       )?.onAvoid
     )
       return undefined;
-    const resolved = applyExactChoice(state, "runner", option.id);
-    if (!resolved) return undefined;
+    projectChoice ??= exactChoiceProjector(state, "runner");
+    if (!projectChoice) return undefined;
+    const resolved = projectChoice(option.id);
     const branch = exactTagApplicationOutcomes(resolved.state, depth + 1);
     if (!branch) return undefined;
     states.push(...branch.states);
@@ -1119,21 +1130,20 @@ function numericBidOptions(
   );
 }
 
-function applyExactChoice(
-  state: GameState,
-  side: "corp" | "runner",
-  optionId: string,
-): ReturnType<typeof projectPunishAction> | undefined {
+/** Each projector closes over exactly one unchanged native window. A successor
+ * state must obtain its own offer, even when its version happens to match. */
+function exactChoiceProjector(state: GameState, side: "corp" | "runner") {
   const choice = state.pendingChoice;
   if (!choice || choice.side !== side) return undefined;
   const action = getLegalActions(state, side).find(
     (candidate) => candidate.type === "resolve_choice",
   );
   if (!action) return undefined;
-  return projectPunishAction(state, action, {
-    choiceId: choice.choiceId,
-    selectedOptionIds: [optionId],
-  });
+  return (optionId: string) =>
+    projectPunishAction(state, action, {
+      choiceId: choice.choiceId,
+      selectedOptionIds: [optionId],
+    });
 }
 
 /** Rebind on the public simulation, where concealed responses are absent.
@@ -1724,6 +1734,9 @@ function certifyHardwareTrashStep(
         },
       },
       effects: [],
+      ...(currentActionProjection
+        ? { checkedHardwareAction: currentActionProjection.action }
+        : {}),
       ...(request.currentLegalActionId
         ? { currentLegalActionId: request.currentLegalActionId }
         : {}),
@@ -1741,6 +1754,7 @@ function exactRequestedHardwareTrashAction(
   eligibleTargetCount: number,
 ):
   | {
+      action: LegalAction;
       selectedX: number;
       legalMaximumX: number;
       credits: number;
@@ -1783,7 +1797,7 @@ function exactRequestedHardwareTrashAction(
   ) {
     return undefined;
   }
-  return { selectedX, legalMaximumX, credits };
+  return { action, selectedX, legalMaximumX, credits };
 }
 
 function onPlayCapability(
@@ -1902,43 +1916,45 @@ function exactCurrentHeadAction(
   state: GameState,
   step: CorpPunishRouteStepQuote,
   currentLegalActionId?: string,
+  checkedHardwareAction?: LegalAction,
 ): LegalAction | undefined {
-  return getLegalActions(state, "corp").find(
-    (action) =>
-      (currentLegalActionId === undefined ||
-        action.actionId === currentLegalActionId) &&
-      action.side === "corp" &&
-      (step.agendaPointCost !== undefined
-        ? action.type === "gain_credit" &&
-          action.payload?.v1920AssetAbility === "tagged_meat_damage" &&
-          action.payload.damageRecipient === "runner" &&
-          action.payload.agendaPointCost === step.agendaPointCost
-        : (action.type === "play_operation" &&
-            (onPlayCapability(
-              CARD_DEFINITIONS_BY_ID[step.sourceCardDefinitionId]!,
-              step.sourceCapabilityBindingKind,
-              step.sourceCapabilityId,
-            ) === undefined ||
-              (action.abilityRef?.sourceAbilityId === step.sourceCapabilityId &&
-                action.abilityRef.sourceCardInstanceId ===
-                  step.sourceCardInstanceId &&
-                action.payload?.cardImplementationAbilityId ===
-                  step.sourceCapabilityId))) ||
-          (action.type === "activated_card_ability" &&
-            action.payload?.cardImplementationAbilityId ===
-              step.sourceCapabilityId &&
-            action.payload?.cardImplementationCapabilityBindingKind ===
-              step.sourceCapabilityBindingKind)) &&
-      action.source === step.sourceCardInstanceId &&
-      action.payload?.cardId === step.sourceCardInstanceId &&
-      action.timingPoint === state.timingPoint &&
-      action.expiresAtStateVersion === state.stateVersion &&
-      action.targetRequirements.length === 0 &&
-      (action.choiceRequirements?.length ?? 0) === 0 &&
-      sumActionCost(action, "clicks") === step.clicks &&
-      sumActionCost(action, "credits") === step.credits &&
-      exactHardwareTrashActionBinding(action, step),
-  );
+  const matches = (action: LegalAction) =>
+    (currentLegalActionId === undefined ||
+      action.actionId === currentLegalActionId) &&
+    action.side === "corp" &&
+    (step.agendaPointCost !== undefined
+      ? action.type === "gain_credit" &&
+        action.payload?.v1920AssetAbility === "tagged_meat_damage" &&
+        action.payload.damageRecipient === "runner" &&
+        action.payload.agendaPointCost === step.agendaPointCost
+      : (action.type === "play_operation" &&
+          (onPlayCapability(
+            CARD_DEFINITIONS_BY_ID[step.sourceCardDefinitionId]!,
+            step.sourceCapabilityBindingKind,
+            step.sourceCapabilityId,
+          ) === undefined ||
+            (action.abilityRef?.sourceAbilityId === step.sourceCapabilityId &&
+              action.abilityRef.sourceCardInstanceId ===
+                step.sourceCardInstanceId &&
+              action.payload?.cardImplementationAbilityId ===
+                step.sourceCapabilityId))) ||
+        (action.type === "activated_card_ability" &&
+          action.payload?.cardImplementationAbilityId ===
+            step.sourceCapabilityId &&
+          action.payload?.cardImplementationCapabilityBindingKind ===
+            step.sourceCapabilityBindingKind)) &&
+    action.source === step.sourceCardInstanceId &&
+    action.payload?.cardId === step.sourceCardInstanceId &&
+    action.timingPoint === state.timingPoint &&
+    action.expiresAtStateVersion === state.stateVersion &&
+    action.targetRequirements.length === 0 &&
+    (action.choiceRequirements?.length ?? 0) === 0 &&
+    sumActionCost(action, "clicks") === step.clicks &&
+    sumActionCost(action, "credits") === step.credits &&
+    exactHardwareTrashActionBinding(action, step);
+  if (checkedHardwareAction)
+    return matches(checkedHardwareAction) ? checkedHardwareAction : undefined;
+  return getLegalActions(state, "corp").find(matches);
 }
 
 function exactHardwareTrashActionBinding(

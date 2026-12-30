@@ -488,7 +488,9 @@ function assembleCorpContext(
   const closingRez =
     variant && "developAgenda" in variant
       ? reviewClosingRezs(input, variant.compareDefense)
-      : undefined;
+      : input.profileId === "corp-ai-v0.9-hard"
+        ? reviewClosingRezs(input)
+        : undefined;
   const arbitratedDomain = closingRez
     ? {
         ...developed,

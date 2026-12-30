@@ -1,6 +1,10 @@
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { CorpTurnForecast } from "@netgrid/engine";
 import { visibleInstalledRoot } from "../visible-installed-root";
+import {
+  assessCorpAgendaWindowRisk,
+  type AgendaRiskNotes,
+} from "../corp/defense/corp-agenda-window-risk";
 import { agendaTerms } from "./corp-draw-runner-window";
 import { readCorpAgendaInstallTiming } from "../actions/corp-agenda-install-score-horizon";
 import { scoreSchedule } from "./corp-score-schedule";
@@ -327,6 +331,7 @@ type DrawTerms = {
   incomes: Inventory["incomes"];
   access: number;
   fort?: ScoreDraw & { credited: number; mandatory: number };
+  demand?: number;
   held?: { points: number; exposure: number; stops?: number };
 };
 
@@ -350,6 +355,9 @@ export function priceHandDraw(t: DrawTerms) {
     linearResources(t.free, 0, 0).liquidity +
     resources.liquidity +
     resources.overload -
+    (t.demand !== undefined && t.free >= t.demand && free < t.demand
+      ? linearResources(0, 1, 0).clicks
+      : 0) -
     linearExposurePrice(t.target) * (exposed - (t.held?.exposure ?? 0)) -
     lost;
   const extraExposure =
@@ -484,7 +492,27 @@ export function priceHandDraw(t: DrawTerms) {
   };
 }
 
+// A last-click draw replaces one credit on the same board. Require
+// Defense's actual paid HQ accesses before pricing a smaller packet.
+function paidHqDepth(input: AiDecisionInput, end: Path["after"], window?: Window) {
+  if (!window?.complete || !end.attack || input.playerView.own.clicks !== 1) return;
+  const notes: AgendaRiskNotes = new WeakMap();
+  notes.access = new WeakMap();
+  const risk = assessCorpAgendaWindowRisk({
+    ...input, playerView: {...window.projectedView, legalActions: [], publicEvents: []},
+    legalActions: [], eventTail: [],
+  }, 0, end.defenseBudget && new Set(end.defenseBudget.eligible), notes);
+  if (risk.knowledge !== "known" || risk.jointRezCredits !== end.attack.rez ||
+      risk.conditionalPointExposure !== end.attack.exposure ||
+      risk.maximumAccessiblePoints !== end.attack.maximum) return;
+  const steps = notes.access.get(risk)?.exposure?.steps;
+  if (steps?.length && steps.every(s => s.entry === "hq" && s.target === "hq" && s.depth === 1))
+    return steps.length;
+}
+
 export type CashEnding = {
+  window?: Window | undefined;
+  demand?: number | undefined;
   credited?: number;
   head?: LegalAction;
   index: number;
@@ -536,7 +564,7 @@ export function reviewHandDraws(
     return stopsByFunds.get(funds) ?? undefined;
   }
   const routes = ends.flatMap(
-    ({ index, slot, path, value, head, credited }) => {
+    ({ index, slot, path, value, head, credited, window, demand }) => {
       const { steps, after } = path,
         attack = after.attack;
       if (
@@ -582,17 +610,24 @@ export function reviewHandDraws(
       // agenda accept only a simple, reproducible HQ access model.
       const hand = own.gripOrHq.length - (steps.length - credits);
       const sealed = heldPoints ? attack.hq === 0 : !!protectedHq;
+      const access = sealed
+        ? 0
+        : heldPoints &&
+            v.runnerNextTurnBasicClicks &&
+            attack.exposure !==
+              heldPoints * Math.min(1, v.runnerNextTurnBasicClicks / hand)
+          ? paidHqDepth(input, after, window)
+          : v.runnerNextTurnBasicClicks;
       if (
         heldPoints &&
         (attack.remote ||
           !v.runnerNextTurnBasicClicks ||
           attack.hq !== (sealed ? 0 : 1) ||
+          access === undefined ||
           attack.maximum !== (sealed ? 0 : heldPoints) ||
           Math.abs(
             attack.exposure -
-              (sealed
-                ? 0
-                : heldPoints * Math.min(1, v.runnerNextTurnBasicClicks / hand)),
+              (sealed ? 0 : heldPoints * Math.min(1, access / hand)),
           ) > 1e-9)
       )
         return [];
@@ -600,7 +635,8 @@ export function reviewHandDraws(
         {
           index,
           slot,
-          sealed,
+          access,
+          ...(demand !== undefined ? { demand } : {}),
           baseline: attack.exposure,
           credited,
           credits,
@@ -624,7 +660,8 @@ export function reviewHandDraws(
       r.value,
       r.baseline,
       r.credited,
-      r.sealed,
+      r.access,
+      r.demand,
     ].join("/");
     if (seen.has(key)) return false;
     seen.add(key);
@@ -656,12 +693,17 @@ export function reviewHandDraws(
       ? scoringDraw(input, counts, draw.count, draw.cost)
       : undefined;
     const trials = distinct.flatMap((route) => {
-      if (route.free < 1 + draw.cost || !single || !v.runnerNextTurnBasicClicks)
+      if (
+        route.access === undefined ||
+        route.free < 1 + draw.cost ||
+        !single ||
+        !v.runnerNextTurnBasicClicks
+      )
         return [];
       const {
         index: anchor,
         slot,
-        sealed,
+        access,
         baseline,
         credited,
         ...budget
@@ -678,7 +720,7 @@ export function reviewHandDraws(
         agendas,
         points,
         incomes,
-        access: sealed ? 0 : v.runnerNextTurnBasicClicks,
+        access,
         ...(fort &&
         budget.credits === 3 &&
         !budget.plays &&
@@ -749,7 +791,7 @@ export function reviewHandDraws(
 }
 
 // A hidden incumbent is never a measured endpoint. Allow a switch only
-// to one strictly better, safer measured line, with the held points bound
+// to a better measured line (equal only for a revalidated plan), with the held points bound
 // and every ordinary draw priced against an actual completion.
 export function beatsHeldDraw(
   review: Frozen<ReturnType<typeof reviewHandDraws>>,
@@ -761,6 +803,7 @@ export function beatsHeldDraw(
         "index" | "attack" | "total"
       >[]
     | null,
+  retained?: number,
 ) {
   const leader = rows?.find((r) => r.index === leaders[0]);
   const incumbent = review?.draws.find((d) => d.index === reference)?.best;
@@ -773,7 +816,11 @@ export function beatsHeldDraw(
     leader.attack.maximum <= incumbent.terms.held.points &&
     leader.attack.exposure <= incumbent.estimate.exposed &&
     review?.draws.every(
-      (d) => d.best && d.best.estimate.value + 1e-9 < leader.total,
+      (d) =>
+        d.best &&
+        (d.best.estimate.value + 1e-9 < leader.total ||
+          (leader.index === retained &&
+            Math.abs(d.best.estimate.value - leader.total) <= 1e-9)),
     )
   );
 }

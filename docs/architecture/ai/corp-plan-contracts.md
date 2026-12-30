@@ -594,8 +594,8 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl.
    mehrere Projekte prüft H Kosten, Frist und Schutz je Karte und Ort.
    Für einen ungeschützten Einbau gelten die zusätzlichen Bedingungen von
    `contestedInstall`. Eine ungeklärte Zuordnung bleibt offen.
-5. Der erste Schritt darf sich nur bei einem Vorsprung gegenüber der
-   bisherigen Wahl und einer eindeutigen Bindung ändern. Beim
+5. Ein Wechsel braucht einen belegten Vorsprung oder einen begründeten
+   Gleichstand und eine eindeutige Bindung. Beim
    [Zentralenschutz](#verteidigung-der-zentralen-und-früher-fortbau)
    können mehrere ICE denselben Zielvorsprung belegen. Die maximale
    und die erwartete Punktexposition dürfen dabei nicht steigen. Ein neu
@@ -604,6 +604,22 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl.
    der Simulator jeden weiteren Schritt gegen ein frisches eindeutiges
    Angebot derselben Partie und desselben Zuges. Eine folgende Planwahl
    kann die Prognose bestätigen oder von ihr abweichen.
+
+   Bei Maestro H darf eine neu bestätigte Fortsetzung einen Gleichstand
+   entscheiden. Hat der bisherige Plan nur einen Schritt, speichert
+   [der Vergleich](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+   für den nächsten Klick Prüfsummen von Kopf, sichtbarer Folgestellung
+   und dem vorgeschlagenen Geldklick, Einbau oder Entwicklungsmarker.
+   Ein beobachteter Befehl, genau eine Version Fortschritt, die bestätigte
+   Stellung und ein eindeutiges frisches Angebot sind erforderlich. Die
+   aktuelle Bewertung liefert alle Preise und Risiken erneut. Eine
+   ausgeführte Aktion mit Zufallsauswahl oder ein unbekannter Kartenzug
+   unterbricht diese Vorschau. Die Empfehlung erzeugt keine Ausführungsrechte.
+   Gegen einen verdeckten Nachzug muss jeder Nachzug geschätzt sein.
+   Der bestätigte Weg muss vorne liegen oder gleichauf sein und die
+   Risikoprüfung bestehen. Bei einfachem HQ-Zugriff kann die Schätzung
+   am letzten Klick die Zahl der von Defense nachgewiesenen bezahlbaren
+   HQ-Runs verwenden, sofern Aktivierungskosten und Exposition übereinstimmen.
 
 Der [private Bericht](corp-decision-diagnostics.md#konkurrierende-pläne-im-simulator)
 trennt die Rangfolge, die tatsächlichen Befehle und die erneute Bindung.
@@ -621,7 +637,7 @@ kürzt Zeit- und Punktebeitrag proportional zum bedingten Zugriff auf
 dieses Fort. Ausgangsstellung und alle Zugenden erhalten denselben
 Maßstab. Von mehreren erreichbaren Agenden zählt die beste einzeln
 bewertete Aussicht. Fehlt der Zielbezug, bleibt die Rechnung offen.
-Die Prämien für mögliche Siege, die allgemeine Punktexposition und
+Die allgemeine Punktexposition und
 die Sperren für einen Planwechsel bleiben unverändert. Der
 [Versuch zum Entwicklungsbonus](corp-decision-diagnostics.md#entwicklungsbonus-und-schutz-der-agenda)
 ist nur im privaten Planvergleich wählbar.
@@ -639,6 +655,30 @@ kostet die gehaltene Agenda noch einen Einbauklick. Der bedingte Zugriff
 auf genau diese Karte mindert nur ihren Entwicklungswert. Die bisherige
 Gesamtexposition, die Wertungsreserve am letzten Klick und die Bedingungen
 für einen Wechsel bleiben bestehen.
+
+Bei H bleibt ein Termin im zweiten Folgezug eine reine Zeitangabe,
+wenn der [HQ-Vergleich](../../../packages/ai/src/simulation/corp-agenda-hq.ts)
+kein freies, mit ICE verteidigtes Fort nachweisen kann. Die aktuelle
+Einbauquote muss den Zieltyp decken. Defense prüft den unmittelbaren
+Angriff und den Angriff nach dem Sparen. Zusätzliche Rez-Kosten gehen
+einmal in den Geldbedarf ein. Einbau und Wertung im selben Folgezug
+brauchen kein dazwischenliegendes Abwehrfenster.
+
+Für eine installierte Agenda ohne Zugriff bis zum Termin und ohne
+akute Niederlage zählt H den Einbau und jeden vorhandenen Marker
+mit dem Wert eines Klicks. Wartet im HQ eine weitere Agenda, gilt als
+Alternative der normale Risikopreis je Agendapunkt abzüglich der noch
+fehlenden Arbeits- und Geldklicks. H nimmt den höheren Fortschrittswert.
+Eine mögliche Gewinnwertung erhält mindestens ihren üblichen Zeitwert.
+Ohne laufendes Projekt und ohne angerechnete Aussicht in HQ vergleicht H
+die freien Credits im freien Zugvergleich mit dem kleinsten belegten
+Entwicklungsbedarf einschließlich Restreserve. Oberhalb des normalen
+Zwei-Credit-Puffers kostet eine Lücke höchstens einen Geldklick.
+Für genau ein installiertes Projekt außerhalb der Frist zählt stattdessen
+der belegte Betrag, mit dem sich die Frist noch erreichen ließe.
+Fehlende Entwicklungsklicks lassen sich so nicht kaufen. Bei mehreren
+installierten Projekten oder einem bereits erreichbaren Termin entfällt
+dieser Zusatzpreis. Mehr Geld als benötigt bringt keinen Zusatzwert.
 
 #### Aktivierung durch die nächste Wertung
 
@@ -1022,6 +1062,17 @@ reichen und in Zugriff auf die Zentralen und das gefährdetste Fort,
 Verlustrisiko, Punktausbeute, Wertungsfenstern und Handüberfüllung
 übereinstimmen. Das Geld erhält keinen zweiten linearen Bonus.
 
+Im privaten Beleg beschreibt [`runEconomy`](../../../packages/ai/src/simulation/corp-run-economy-review.ts)
+bei vollständig gemessenen Zugenden den Angriff aus Corp-Sicht. Die
+Messung gehört zum selben Abwehrbudget wie die Punktgrenze. Ein Pfad
+für maximale Punkte und einer für die Exposition können sich unterscheiden.
+Die Schritte nennen die für diesen Fall gewählten ICE. Dieselbe Aktivierung
+wird bei einem zweiten Run nicht erneut bezahlt. Der Vergleich mit
+Geldnehmen und die Rechnung bei späterer Aktivierung dienen der Diagnose.
+Sie ändern weder Rangfolge noch Abwehrbefehle. Die
+[Kontrollstellungen](projekt-meister.md#was-ein-erfolgreicher-run-den-runner-kostet)
+beschreiben die Annahmen für die Folgekosten.
+
 Zwischen Einstiegen gehen die fachlichen Vergleiche etwa zur Wertung,
 Wirtschaft und bereits geprüften Fortsetzung vor. Bleiben mehrere
 Spitzenwege über der Empfehlung, vergleicht
@@ -1287,22 +1338,33 @@ Kosten dieselbe Karte besser platzieren oder eine belegte rentable
 Auszahlung ermöglichen. Ein für die Wertung reservierter Platz scheidet
 für diesen Wechsel aus. Ein möglicher Rückgang der Agendagefahr durch
 passiven Schutz hat Vorrang. Ungeklärte Schutzwirkung reicht für den
-Wechsel nicht aus.
+Wechsel nicht aus. Bei derselben passiven Karte zählt der kleinere
+belegte Brecheraufwand vor und nach ihrer Aktivierung. Wenn er vorher null
+ist, zählt der Aufwand nach der Aktivierung als bedingter Vorteil, sofern
+die Karte das ICE am Ziel tatsächlich verändert, dessen Rez aus der
+Restkasse nach der Agendaabwehr bezahlbar ist und der Brecheraufwand
+mindestens diesen Rez kostet. Der Einbau darf den Schutz der Agenden
+nach Aktivierung nicht verschlechtern. Bei gleichen
+Brecherkosten entscheidet der geringere erforderliche Rez-Aufwand.
 
 [Defense](../../../packages/ai/src/corp/defense/optional-root-rez.ts)
 vergleicht nach dem letzten Klick freiwillige Aktivierungen mit dem
 legalen Zugende. Aufschub betrifft nur reine passive ICE-Modifikatoren,
 die der Runner sofort günstig entfernen kann. Der Vergleich verlangt
-vollständige Preise für noch verdecktes ICE, genügend Geld auch zum
-vollen Einzelpreis samt Aktivierung und eine ungebundene Abwehrempfehlung.
-Neben gleichen Zugriffsrisiken kann ein offenes Fort den Aufschub erlauben,
-wenn erst der Anlauf entscheidet, ob die Unterstützung gebraucht wird.
-Dafür muss die gemeinsame Reserve reichen, jede betroffene Schicht netto
-günstiger werden und der Schutz bei rechtzeitiger Aktivierung erhalten
-bleiben. Die passive Quelle selbst darf keine der Schichten schützen,
-die ein Runner vor dem Trash dieser Quelle passieren muss. Pflichten und die Prüfung des Zugendes
-bleiben bestehen. Beim Anlaufen des ICE kann eine eindeutig passende,
-netto günstige Vorbereitung vor dem bereits geprüften ICE-Rez erfolgen.
+vollständige Preise und eine ungebundene Abwehrempfehlung. Bereits
+aktiviertes ICE kostet keinen weiteren Rez. Für jede durch den Rabatt
+bezahlbare verdeckte Schicht muss auch der volle Einzelpreis samt
+Aktivierung finanzierbar sein. Eine selbst mit Rabatt unbezahlbare
+Schicht begründet keinen vorzeitigen Kauf. Bei verbessertem Schutz
+durch eine spätere Aktivierung muss die gemeinsame Reserve reichen,
+der Runner darf dadurch keine neue unmittelbare Gewinnmöglichkeit
+erhalten und der Rabatt muss mindestens die Aktivierung decken.
+Bei bereits kostenlosen verdeckten Schichten muss derselbe erfolgreiche
+Durchgang zum selben Preis belegt sein. Maestro H und Oldboy H prüfen
+den Aufschub in ihrem jeweiligen Planverfahren. Pflichten bleiben bestehen.
+Beim Anlaufen des ICE kann eine eindeutig passende Vorbereitung vor
+dem bereits geprüften ICE-Rez erfolgen, auch wenn der Rabatt das ICE
+kostenlos macht und beide Zahlungen zusammen den alten Preis ergeben.
 Danach führt wieder das aktuelle Engine-Angebot. Am Server selbst ist die
 passive Verstärkung für bereits passierte Schichten zu spät.
 
@@ -1777,6 +1839,51 @@ Kreditreserve und einen kostenlosen Einbau für einen Klick. Eine Agenda im
 Archiv oder einem anderen Fort sowie ein unmittelbar spielentscheidender
 Diebstahl dieser Agenda schließen diesen zusätzlichen Weg aus. Das ist
 keine Aussage über die Sicherheit weiterer Runner-Aktionen.
+
+Bei vollständig sichtbarer Ausrüstung prüft Maestro H einen weiteren
+Weg, wenn die Agenden allein das Handlimit erreichen. Das vorbereitete
+leere Fort braucht wirksames aktives oder zum aktuellen Preis bezahlbares
+ICE. Einbau, Entwicklungsbedarf, Restreserve und ein oder zwei kommende
+Corp-Züge müssen belegt sein. Reicht das Geld nach der Entwicklungsreserve
+nur für einen Teil der Abwehr, zählt das Risiko mit dieser finanzierbaren
+Auswahl. Ist das Zugriffsrisiko unbekannt oder kann der Runner bereits
+im nächsten Zug durch Zugriff gewinnen, entfällt dieser Versuch. Bei zwei verbleibenden Klicks und genau einem fehlenden
+Credit für die gemeinsame Reserve hat die Suche nach unbekanntem ICE
+für den Einbau keinen Vorrang vor dem verfügbaren Geldklick. Erst die
+Folgestellung belegt die tatsächliche Zulassung zum Einbau.
+Einen bereits belegten Fortschritt zur Wertung im nächsten
+Zug darf die Suche nach unbekanntem ICE bei anhaltendem Stau nicht als
+Pflicht verdrängen. Nach jedem Klick gelten die neuen Angebote.
+
+Bei einem übervollen gemischten HQ mit mindestens zwei Agenden kann
+Maestro H den belegten Einbau als eigene Alternative vergleichen. Der
+Diebstahl dieser Agenda darf das Spiel nicht entscheiden. Der Vergleich
+darf eine Gefahr an anderer Stelle enthalten. Er erhält weder den
+Vorrang des vollständigen Agendastaus noch eine Schutzgarantie. Eine
+alleinige P2-Suche nach unbekanntem ICE für HQ lässt diese Prüfung bei
+einem ausführbaren Angebot zu. Gebundene Pflichten haben Vorrang.
+Nur bei einer solchen konkret gebundenen Vergleichsoption dürfen
+verdeckte Einbauten und freiwillige Aktivierungen am letzten Klick
+den Vergleich mit getrennten Reserven eröffnen. Bei einem bereits
+finanzierten Stauversuch bleibt die gemeinsame Reserve verbindlich. Ein
+letzter Marker zur Wertung im nächsten Zug darf bei verbleibender Agenda
+im HQ eine bereits bestehende Gewinngefahr nur bei belegtem, höchstens
+gleichem Maximalverlust und höchstens gleicher Exposition fortbestehen
+lassen. Der Vergleich verwendet das tatsächliche Abwarten.
+
+[Reservierungen](../../../packages/ai/src/runtime/corp-scoreline/score-hand-support.ts)
+behalten ausführbare Projekte und aktuelle Abschlüsse. Ein verschobener
+Einbau, eine Schutzanforderung oder eine Finanzierungslücke allein sperren
+den Platz nicht. Eine gebundene Fortsetzung, ein konkreter Aufbau,
+kurzfristige Finanzierung oder aktuell belegter Schutz können ihn sichern.
+Die Anforderung an die Abwehr bleibt separat bestehen. Ohne feste Bindung
+reserviert H von den verbleibenden Standorten höchstens einen. Er vergleicht
+Ausführbarkeit, finanzierten Schutz, bezahlbares ICE, verbleibende
+Runner-Credits und Rez-Aufwand. Zur Vorbereitung derselben Agenda
+empfiehlt die Abwehr bei sicherem Durchkommen des Runners kein weiteres
+leeres Fort, wenn ein vorhandenes Fort ihn stoppt oder der zusätzliche
+Brecheraufwand höchstens die Mehrkosten der Corp deckt. Die Engine bietet
+alle legalen Orte weiterhin an.
 
 Bei der regulären [Abwurfwahl](../../../packages/ai/src/runtime/corp-discard-choice-selection.ts)
 unter verdeckter Rig-Information minimiert die Corp im übervollen HQ die
@@ -5036,6 +5143,13 @@ identische, vollständig bekannte Zugriffschancen ergeben einen exakten Wert.
 Es wird weder ein tatsächlicher Wurf angenommen noch ein Restbudget aus
 einem der Zweige übernommen. Abweichende oder unvollständige Zweige bleiben
 unbekannt; die exakte Zielbindung und das Fail-closed-Verhalten bleiben bestehen.
+Beim Gratis-Rez erhält die Schutzbewertung für zentrale und andere
+Zielserver die öffentliche Zahl der Karten im Runner-Stapel. Bei null
+Karten kann auch ein sichtbarer Self-Modifying Code im Run kein Programm
+aus dem Stapel holen. Alle übrigen Zugriffswege werden weiter geprüft.
+Bei unbekanntem oder positivem Bestand bleibt ein unquotierter
+Installationsweg offen.
+
 Eine eng begrenzte Gratis-Rez-Ausnahme beweist ausschließlich die unveränderte
 Rangfolge, nicht die unbekannte Zugriffswahrscheinlichkeit: Bei genau einem
 Zentrum mit aktuell gebundener positiver Agendaexposition und ausdrücklich

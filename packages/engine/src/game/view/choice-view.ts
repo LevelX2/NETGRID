@@ -14,7 +14,7 @@ import {
   readChoiceBindings,
 } from "@netgrid/shared";
 import { SUCCESSFUL_RUN_HQ_OPERATION_REVIEW } from "@netgrid/shared";
-import { runnerTrashPreventionOptionQuote } from "./runner-trash-prevention-quote";
+import { runnerTrashPreventionQuotes } from "./runner-trash-prevention-quote";
 import { corpRunStartOptionQuote } from "./corp-run-start-option-quote";
 // ARCH-6 read-only View-Helfer.
 // Keine State-Mutation, keine LegalAction-Erzeugung, kein Import aus index.ts,
@@ -50,6 +50,7 @@ export function visibleChoice(
   if (actorView.side !== choice.side)
     throw Error("CHOICE_VIEW_ACTOR_SIDE_MISMATCH");
   const caller = currentExecution(state);
+  const trashQuote = runnerTrashPreventionQuotes(state, choice, actorView);
   const knownCards = knownChoiceCards(actorView);
   const context = choiceContext(state, choice.continuation);
   const stackSearchResolution =
@@ -282,12 +283,7 @@ export function visibleChoice(
             return quote ? { runnerPreventionQuote: quote } : {};
           })(),
           ...(() => {
-            const quote = runnerTrashPreventionOptionQuote(
-              state,
-              choice,
-              option,
-              actorView,
-            );
+            const quote = trashQuote?.(option);
             return quote ? { runnerTrashPreventionQuote: quote } : {};
           })(),
           ...(iceInstallQuote ? { corpIceInstallQuote: iceInstallQuote } : {}),

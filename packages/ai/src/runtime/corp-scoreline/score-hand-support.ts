@@ -1,3 +1,4 @@
+import { corpRemoteHasEngineQuotedReusableScoreFriction } from "../../corp/score/corp-score-defense-continuity";
 import { isRemoteServerId } from "@netgrid/shared";
 import { type CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { type AiDecisionInput } from "@netgrid/shared";
@@ -9,33 +10,103 @@ export function corpReservedScoreServerIds(
 ): ReadonlySet<string> {
   if (input.side !== "corp") return new Set();
   const scoreline = corpScorelineFeasibilityForDecisionInput(input);
-  return new Set(
-    scoreProjects.flatMap((project) => {
-      // A prepared server does not keep an impossible Score continuation
-      // alive. Current executable closeouts and merely blocked future paths
-      // retain their existing claims.
-      if (
-        !project.feasible &&
-        !project.sameTurnCloseout &&
-        (scoreline?.feasible === false ||
-          scoreline?.deadline === "current_turn_only")
+  const claims = scoreProjects.flatMap((project) => {
+    // A request for better ICE is not an exclusive claim on the root.
+    // Keep funded routes and bound preparations. Re-evaluate the slot
+    // after each change to the actual protection or available credits.
+    if (
+      !project.feasible &&
+      !project.sameTurnCloseout &&
+      (scoreline?.feasible === false ||
+        scoreline?.deadline === "current_turn_only")
+    )
+      return [];
+    const server = input.playerView.servers.find(
+      (candidate) => candidate.id === project.serverId,
+    );
+    const exactLastClickContinuation =
+      project.routeAssessment === "corp_last_click_score_install_deferred";
+    const protection = project.protectionNeed?.agendaInstallProtection;
+    const funding = project.fundingMilestone;
+    if (
+      !project.feasible &&
+      !project.sameTurnCloseout &&
+      (exactLastClickContinuation ||
+        project.routeAssessment === "corp_score_protection_required" ||
+        project.routeAssessment === "corp_score_protection_funding_gap") &&
+      !project.continuationReserve &&
+      !project.setupNeed &&
+      !(
+        funding &&
+        funding.remainingGap > 0 &&
+        funding.deadline !== "multi_turn"
+      ) &&
+      !(
+        protection?.observedAtStateVersion === input.playerView.stateVersion &&
+        project.actionIds?.includes(protection.actionId) &&
+        protection.assessment.knowledge === "known" &&
+        !protection.assessment.rezSearchIncomplete &&
+        protection.assessment.fundedProtection
       )
-        return [];
-      const server = input.playerView.servers.find(
-        (candidate) => candidate.id === project.serverId,
-      );
-      const exactLastClickContinuation =
-        project.routeAssessment === "corp_last_click_score_install_deferred";
-      const preparedScoreServer = (server?.ice.length ?? 0) > 0;
-      return server !== undefined &&
-        project.agendaInstanceId !== undefined &&
-        project.phase === "install_agenda" &&
-        isRemoteServerId(project.serverId) === true &&
-        (exactLastClickContinuation || preparedScoreServer)
-        ? [project.serverId]
-        : [];
-    }),
+    )
+      return [];
+    const preparedScoreServer = (server?.ice.length ?? 0) > 0;
+    return server !== undefined &&
+      project.agendaInstanceId !== undefined &&
+      project.phase === "install_agenda" &&
+      isRemoteServerId(project.serverId) === true &&
+      (exactLastClickContinuation || preparedScoreServer)
+      ? [{ project, site: server.id }]
+      : [];
+  });
+  const sites = new Set(claims.map((c) => c.site));
+  if (input.profileId !== "corp-maestro-v0.1-hard" || sites.size <= 1)
+    return sites;
+  // A list of alternative installations is not a set of simultaneous
+  // commitments. Preserve actual commitments. For an unassigned project
+  // hold only the strongest current option until a route is chosen.
+  const committed = claims.filter(
+    ({ project: p }) =>
+      p.conversion?.residentParent ||
+      p.continuationReserve ||
+      p.sameTurnCloseout,
   );
+  if (committed.length) return new Set(committed.map((c) => c.site));
+  const options = claims.map(({ project: p, site }) => {
+    const need = p.protectionNeed;
+    const q = need?.agendaInstallProtection?.assessment ?? need?.baseline;
+    const known =
+      q?.knowledge === "known" &&
+      !q.rezSearchIncomplete &&
+      need?.observedAtStateVersion === input.playerView.stateVersion;
+    return {
+      site,
+      ready: Number(p.feasible),
+      funded: Number(known && q.fundedProtection),
+      payable: Number(
+        corpRemoteHasEngineQuotedReusableScoreFriction(
+          input,
+          site,
+          input.playerView.own.credits,
+        ),
+      ),
+      quote: known ? q : undefined,
+    };
+  });
+  options.sort(
+    (a, b) =>
+      b.ready - a.ready ||
+      b.funded - a.funded ||
+      b.payable - a.payable ||
+      Number(!!b.quote) - Number(!!a.quote) ||
+      (a.quote && b.quote
+        ? a.quote.protection.runnerCreditsRemainingOnBestAccessPath -
+            b.quote.protection.runnerCreditsRemainingOnBestAccessPath ||
+          a.quote.totalSelectedRezCost - b.quote.totalSelectedRezCost
+        : 0) ||
+      (a.site < b.site ? -1 : a.site > b.site ? 1 : 0),
+  );
+  return new Set([options[0]!.site]);
 }
 
 /** A known score blocker must outlast the immediately profitable occupation of the slot. */

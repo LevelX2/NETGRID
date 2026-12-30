@@ -116,10 +116,25 @@ it.each([
           kind: "plan",
           continuation: true,
         });
-        if (top === 477)
-          expect(third.comparison.competition).toMatchObject({
-            tieBreak: { method: "retained_plan" },
+        if (top === 477) {
+          // The confirmed continuation now closes an actual cash gap.
+          const c = third.comparison;
+          const rows = c.competition!.rows!;
+          const selected = rows.find((row) => row.index === c.selected)!;
+          const previous = rows.find((row) => row.index === c.reference)!;
+          expect(selected.demand).toMatchObject({
+            target: 5,
+            free: 7,
+            price: 0,
           });
+          expect(previous.demand).toMatchObject({
+            target: 5,
+            free: 4,
+            price: 3,
+          });
+          expect(selected.total - previous.total).toBe(3);
+          expect(c.competition).not.toHaveProperty("tieBreak");
+        }
       }
       expect(third.after.corp.clicks).toBe(0);
       expect(third.after.corp.credits).toBe(top === 451 ? 5 : 8);

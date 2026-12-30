@@ -73,6 +73,12 @@ export function scoreInstallExposurePenalty(
     project.sameTurnCloseout
   )
     return 0;
+  const capacity = project.capacityAttempt;
+  if (
+    capacity?.version === stateVersion &&
+    project.actionIds?.includes(capacity.action)
+  )
+    return Math.round(capacity.exposure * 24);
   const comparison = project.agendaWindowComparison;
   if (comparison && comparison.stateVersion === stateVersion) {
     if (comparison.knowledge === "unknown") return 400;

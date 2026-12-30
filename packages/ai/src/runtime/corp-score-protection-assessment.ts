@@ -120,15 +120,17 @@ type CrossRunIssue =
 
 export type CorpAccessPathLedger = WeakMap<
   KnownCorpScoreProtectionAssessment,
-  readonly {
-    probability: ExactProbability;
-    remaining: number;
-    consumed: readonly string[];
-    actionsLost?: number;
-    lastRunOnly?: true;
-    breakerUses?: ReadonlyMap<string, boolean>;
-    pay?: CorpAccessPayment;
-  }[] | CrossRunIssue
+  | readonly {
+      probability: ExactProbability;
+      remaining: number;
+      consumed: readonly string[];
+      actionsLost?: number;
+      lastRunOnly?: true;
+      breakerUses?: ReadonlyMap<string, boolean>;
+      pay?: CorpAccessPayment;
+      initialPools?: MutableRunnerRunPathCreditBudget;
+    }[]
+  | CrossRunIssue
 >;
 
 export type UnknownCorpScoreProtectionAssessment =
@@ -1048,11 +1050,16 @@ export function assessCorpScoreProtection(
         ...(breakerUses.size ? { breakerUses } : {}),
         remaining: state.creditBudget.traceEligibleCredits,
         ...(state.payments?.length
-          ? { pay: chargeAccess(state.payments, initial, runOnlyCredits) }
+          ? {
+              pay: chargeAccess(state.payments, initial, runOnlyCredits),
+              initialPools: initial,
+            }
           : {}),
         consumed: [
           ...state.spentBreakerIds,
-          ...strengthStock.filter((id) => !state.remainingStrengthStock.includes(id)),
+          ...strengthStock.filter(
+            (id) => !state.remainingStrengthStock.includes(id),
+          ),
         ],
       });
     }

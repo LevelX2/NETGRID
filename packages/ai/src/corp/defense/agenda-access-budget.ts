@@ -1,4 +1,5 @@
 import type { AiDecisionInput } from "@netgrid/shared";
+import type { RunCharge, RunEconomyRecorder } from "./agenda-run-economy";
 import type { AccessStep, AccessSample } from "./agenda-access-observation";
 import type { CorpAccessPayment } from "../../runtime/corp-score-protection-assessment";
 import {
@@ -33,6 +34,7 @@ export type AccessAttack = {
   lastRunOnly?: true;
   breakerUses?: ReadonlyMap<string, boolean>;
   pay?: CorpAccessPayment;
+  charge?: RunCharge;
 };
 
 // Quote protection once per physical entry, including an empty server
@@ -144,6 +146,7 @@ export function boundAgendaAccess(
   cash: number,
   rig: NonNullable<AiDecisionInput["playerView"]["opponent"]["rig"]>,
   sample?: AccessSample,
+  economy?: RunEconomyRecorder,
 ) {
   const path: AccessStep[] | undefined = sample ? [] : undefined;
   let maximum = 0;
@@ -263,6 +266,29 @@ export function boundAgendaAccess(
           exposureGain,
         });
       }
+      const balance = paid ? paid.traceEligibleCredits : cashLeft;
+      const lost = Math.min(remaining, actionsLost ?? 0);
+      if (economy) {
+        economy.push(
+          attacks[i]!,
+          credits,
+          balance,
+          slots - remaining,
+          lost,
+          pools,
+          paid,
+          after,
+        );
+        // A run lock closes the attack search, not the turn.
+        economy.observe(
+          clicks,
+          cash,
+          balance,
+          remaining - lost,
+          points + maximumGain,
+          next.sum + next.error,
+        );
+      }
       if (
         !visit(
           // A first use can unlock a paid route to an earlier pile.
@@ -274,8 +300,8 @@ export function boundAgendaAccess(
           // The run has already begun. Only remaining actions can be
           // lost, so an otherwise costly encounter can be left until last.
           // A run ban closes only this search for more attacks.
-          lastRunOnly ? 0 : Math.max(0, remaining - (actionsLost ?? 0)),
-          paid ? paid.traceEligibleCredits : cashLeft,
+          lastRunOnly ? 0 : remaining - lost,
+          balance,
           points + maximumGain,
           next.sum,
           next.error,
@@ -284,6 +310,7 @@ export function boundAgendaAccess(
         )
       )
         return false;
+      economy?.pop();
       path?.pop();
       if (firstUse) spent.delete(overload.slot);
       for (const id of consumed) unavailable.delete(id);

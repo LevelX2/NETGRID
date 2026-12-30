@@ -1,12 +1,13 @@
 import type {
   CardDefinition,
+  CardInstanceId,
   LegalAction,
-  ResolvedGameEffect,
 } from "@netgrid/shared";
 import type { CardScoredAgendaImplementation } from "../../../ability-engine/definition-types";
 import { applySequencePayloadPatch } from "./scored-agenda-sequence-types";
 import type { ScoredAgendaFlowHost } from "./scored-agenda-flow-host";
 import { scoreCreditSwingOutcome } from "./score-credit-outcome";
+import { appendScoreCreditEffect } from "./score-credit-gain";
 
 type ScoreCreditSwingScoredAgenda = Extract<
   CardScoredAgendaImplementation,
@@ -15,6 +16,7 @@ type ScoreCreditSwingScoredAgenda = Extract<
 
 export function resolveScoreCreditSwingOnScore(
   host: ScoredAgendaFlowHost,
+  cardId: CardInstanceId,
   definition: CardDefinition,
   legalAction: LegalAction | undefined,
   scoredAgenda: ScoreCreditSwingScoredAgenda,
@@ -26,25 +28,25 @@ export function resolveScoreCreditSwingOnScore(
     corpCreditsBefore,
     scoredAgenda,
   );
-  if (thresholdMet) {
-    host.credits.gainCredits("corp", gainAmount);
-  } else {
-    host.credits.loseAllCorpCredits();
-  }
+  const credited = thresholdMet
+    ? host.credits.gainCorpCredits(cardId, gainAmount)
+    : 0;
+  if (!thresholdMet) host.credits.loseAllCorpCredits();
   if (legalAction) {
     applySequencePayloadPatch(legalAction, {
       scoreCreditSwingThreshold: threshold,
       scoreCreditSwingCreditsBefore: corpCreditsBefore,
       scoreCreditSwingThresholdMet: thresholdMet,
-      onScoreGainCredits: thresholdMet ? gainAmount : 0,
+      ...(credited !== undefined ? { onScoreGainCredits: credited } : {}),
       onScoreLostAllCredits: !thresholdMet,
       corpCreditsAfter: host.state.corp.credits,
     });
+    if (credited === undefined) return;
     if (thresholdMet) {
       appendScoreCreditEffect(legalAction, {
         effectId: `${definition.id}.score.credit_swing.gain_credits`,
         kind: "gain_credits",
-        amount: gainAmount,
+        amount: credited,
         definition,
       });
     } else if (corpCreditsBefore > 0) {
@@ -56,29 +58,4 @@ export function resolveScoreCreditSwingOnScore(
       });
     }
   }
-}
-
-function appendScoreCreditEffect(
-  legalAction: LegalAction,
-  effect: {
-    effectId: string;
-    kind: Extract<ResolvedGameEffect["kind"], "gain_credits" | "lose_credits">;
-    amount: number;
-    definition: CardDefinition;
-  },
-): void {
-  const resolvedEffect: ResolvedGameEffect = {
-    effectId: effect.effectId,
-    kind: effect.kind,
-    visibility: "public",
-    side: "corp",
-    amount: effect.amount,
-    reason: "card_resolver",
-    sourceDefinitionId: effect.definition.id,
-    sourceTitle: effect.definition.title,
-  };
-  legalAction.resolvedEffects = [
-    ...(legalAction.resolvedEffects ?? []),
-    resolvedEffect,
-  ];
 }

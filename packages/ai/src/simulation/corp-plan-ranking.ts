@@ -31,10 +31,12 @@ export type EconomicOpportunity = {
 export type Price = {
   index: number;
   components: Components & { fort?: number; handTempo?: number };
+  demand?: { target: number; free: number; shortfall: number; price: number };
   handTempo?: ReturnType<typeof import("./corp-hand-outlook").preparedHand>;
   total: number;
   rdRace?: NonNullable<ReturnType<typeof scoreRaceAdjustment>>;
   economicOpportunity?: EconomicOpportunity;
+  runEconomy?: import("./corp-run-economy-review").RunReview;
   // A placement may tie on the measured board while having no priced
   // activation or future use. It must not restore a strictly worse prior.
   optionalPlacement?: true;
@@ -79,6 +81,7 @@ export type Price = {
   development?: ReturnType<typeof priceDevelopment>["development"];
   endings?: {
     visit?: number;
+    demand?: Price["demand"];
     path: string[];
     free: number;
     handTempo?: ReturnType<typeof import("./corp-hand-outlook").preparedHand>;
@@ -818,11 +821,13 @@ export function fundedRdTie(tied: Price[]) {
     selected: winner.index,
     target: "rd" as const,
     method: "funded_rd_followup" as const,
-    comparisons: tied.filter((r) => r !== winner).map((r) => ({
-      against: r.index,
-      criterion: funded.includes(r) ? "first_window_rez" : "funded_stop",
-      delta: funded.includes(r) ? r.schedule!.jointRez - best : 1,
-    })),
+    comparisons: tied
+      .filter((r) => r !== winner)
+      .map((r) => ({
+        against: r.index,
+        criterion: funded.includes(r) ? "first_window_rez" : "funded_stop",
+        delta: funded.includes(r) ? r.schedule!.jointRez - best : 1,
+      })),
   };
 }
 
@@ -952,6 +957,75 @@ export function placementTie(tied: Price[], prior: Price) {
     )
   )
     return;
+  // A passive effect survives a move of the same card only if its
+  // projected benefit is preserved. Compare the affordable break both
+  // before and after activation. No runner expenditure is guaranteed.
+  if (
+    old.removal.withoutRez &&
+    !old.removal.funded &&
+    old.supportRisk &&
+    old.impact?.length
+  ) {
+    const alternatives = tied.flatMap((row) => {
+      const p = row.placement;
+      if (
+        !p ||
+        p.source !== old.source ||
+        p.reserved ||
+        p.spent > old.spent ||
+        p.activation !== old.activation ||
+        !p.supportRisk ||
+        p.supportRisk.terminal !== old.supportRisk!.terminal ||
+        p.supportRisk.maximum > old.supportRisk!.maximum ||
+        p.supportRisk.exposure > old.supportRisk!.exposure
+      )
+        return [];
+      const cold = p.removal.funded,
+        active = p.removal.afterActivation;
+      if (!cold || !active) return [];
+      // The same passive support can make its own walls worth rezzing.
+      // Compare the funded response, not a guaranteed payment. A cold
+      // wall the Runner breaks for free has no independent deterrent.
+      const certain = Math.min(cold.cashSpent, active.cashSpent);
+      const assisted =
+        certain === 0 &&
+        active.rez <= p.supportRisk.freeAfterDefense &&
+        active.cashSpent >= active.rez &&
+        p.impact?.some((x) => x.site === p.server)
+          ? active.cashSpent
+          : 0;
+      const extra = Math.max(certain, assisted);
+      return extra > 0
+        ? [
+            {
+              row,
+              extra,
+              cost: Math.max(cold.rez, active.rez),
+              assisted: extra > certain,
+            },
+          ]
+        : [];
+    });
+    alternatives.sort(
+      (a, b) =>
+        b.extra - a.extra || a.cost - b.cost || a.row.index - b.row.index,
+    );
+    const best = alternatives[0];
+    if (best)
+      return {
+        linearLeaders: tied.map((r) => r.index),
+        selected: best.row.index,
+        target: "asset" as const,
+        method: "trash_effort" as const,
+        comparisons: [
+          {
+            against: prior.index,
+            criterion: best.assisted ? "activated_break" : "funded_break",
+            delta: best.extra,
+          },
+        ],
+      };
+  }
   // Retain a defense whose activation can prevent a loss or lower
   // exposure. A cheaper trash alone must not overrule it.
   if (

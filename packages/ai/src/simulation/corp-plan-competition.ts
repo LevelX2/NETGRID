@@ -1,3 +1,5 @@
+import type { RunEconomy } from "../corp/defense/agenda-run-economy";
+import { reviewRunEconomy } from "./corp-run-economy-review";
 import { compareFundedDefense, type DefenseComparison } from "./corp-funded-window";
 import { drawInventory } from "../corp/hand-management/stock-draw-terms";
 import { beatsHeldDraw, preparedHand, reviewHandDraws } from "./corp-hand-outlook";
@@ -56,6 +58,8 @@ import {
 } from "./corp-draw-runner-window";
 import {
   compareHolding,
+  holdSiteQuote,
+  agendaDemand,
   scoreDelayOnInstall,
   type HoldWindows,
 } from "./corp-agenda-hq";
@@ -149,6 +153,14 @@ function finalClick(
   const agenda = moves[first]!.source;
   const separateProjects = independentActions && hqHold && contestedInstall &&
     scoreHorizon && discount !== undefined;
+  // A mixed-hand trial quotes its own budget. A committed conversion
+  // on a full agenda hand still needs the common reserve on every path.
+  const mixedOffer = separateProjects && entries.some((entry, i) =>
+    agendaMove(i) && sourceFor(entry).domain.scoreProjects.some(
+      (p) => p.capacityAttempt?.comparisonOnly &&
+        p.capacityAttempt.action === entry.binding.action,
+    ),
+  );
   const existing = separateProjects ? installedAgendas(view.servers) : [];
   let extendedTurn = false;
   const projects = new Map<number, DrawProject>();
@@ -157,6 +169,26 @@ function finalClick(
       // An operation granting extra clicks is not a last-click endpoint.
       // Compare its completed path alongside the bound agenda placements.
       const root = roots.get(move.actionId);
+      // A face-down installation has a measured end like any other
+      // independent placement. Its economic owner need not activate it.
+      if (
+        mixedOffer && move.type === "install_card" &&
+        move.payload?.placement === "root" &&
+        root?.known && !root.terminal && root.view.own.clicks === 0 &&
+        root.view.servers.some(s => s.root.some(
+          c => c.instanceId === move.source && c.rezzed === false,
+        ))
+      ) {
+        separateBudgets = true;
+        continue;
+      }
+      // A voluntary root rez has its own measured Runner window and
+      // defense invoice. Keep it alongside the contested installation.
+      if (mixedOffer && move.type === "rez_card" &&
+          move.payload?.rootRez === true && root?.known && !root.terminal) {
+        separateBudgets = true;
+        continue;
+      }
       if (separateProjects && move.type === "play_operation" &&
           root?.known && !root.terminal && root.view.own.clicks > 0) {
         extendedTurn = true;
@@ -365,6 +397,14 @@ export function compareFinalAgendaPlans(
         },
         discount,
         scoreHorizon ? "future_clicks" : "reserved",
+        scoreHorizon
+          ? holdSiteQuote(
+              held.input,
+              kept.holdTerms.current,
+              held.agenda,
+              price.attack.rez,
+            )
+          : undefined,
       );
       components.timing = value.timing;
       components.potential = value.potential;
@@ -688,6 +728,7 @@ export function preparePlanCompetition(
     plannedHqDraw,
     earlierAgenda,
   } = options;
+  const runs = new WeakMap<ReturnType<CorpTurnForecast["wait"]>, RunEconomy>();
   const roots = new Map<string, CorpTurnStep>();
   const windows: HoldWindows | undefined =
     hqHold || earlyFort ? new WeakMap() : undefined;
@@ -697,7 +738,7 @@ export function preparePlanCompetition(
     compareDefense?: DefenseComparison;
   } = {
     ...(discount !== undefined && scoreHorizon
-      ? { compareDefense: compareFundedDefense(discount) }
+      ? { compareDefense: compareFundedDefense(discount, runs) }
       : {}),
     ...(windows ? { windows } : {}),
     ...(earlyFort ? { openingFort: true as const } : {}),
@@ -1081,6 +1122,10 @@ export function preparePlanCompetition(
               );
             }
           : undefined,
+        independentActions && freeComparison && scoreHorizon && windows &&
+        s.input.profileId === "corp-maestro-v0.1-hard"
+          ? (key) => agendaDemand(s.input, windows.get(key))
+          : undefined,
       );
       if (!priced.rows)
         return {
@@ -1267,6 +1312,9 @@ export function preparePlanCompetition(
             path: offers[k]!.outlook!.steps.map((step) => step.type),
             free: offers[k]!.outlook!.after.free,
             total: scores[k]!,
+            ...(priced.rows[k]!.demand
+              ? { demand: priced.rows[k]!.demand }
+              : {}),
             ...(tempo?.[k] ? { handTempo: tempo[k] } : {}),
             ...(priced.rows[k]!.schedule
               ? { schedule: priced.rows[k]!.schedule }
@@ -1278,10 +1326,14 @@ export function preparePlanCompetition(
               : {}),
           })),
           total: scores[slot]!,
+          ...(priced.rows[slot]!.demand
+            ? { demand: priced.rows[slot]!.demand }
+            : {}),
           ...(tempo?.[slot] ? { handTempo: tempo[slot] } : {}),
           ...(options[index]!.investment === "install_card" &&
           (options[index]!.provider === "action" ||
-            (independentActions && options[index]!.rootActivation === "unpriced" &&
+            (independentActions &&
+              options[index]!.rootActivation === "unpriced" &&
               options[index]!.outlook?.steps[0]?.inactiveRoot)) &&
           !entries[index]!.recipient
             ? { optionalPlacement: true as const }
@@ -1315,7 +1367,8 @@ export function preparePlanCompetition(
                 advanceProject: {
                   schedule: exact,
                   counted,
-                  ...(entries[index]!.recipient?.advanceTrial && end.agendas === 1
+                  ...(entries[index]!.recipient?.advanceTrial &&
+                  end.agendas === 1
                     ? { onlyInstalled: true as const }
                     : {}),
                 },
@@ -1326,7 +1379,9 @@ export function preparePlanCompetition(
                 protected: secured,
                 // A more valuable card still in HQ cannot justify exposing
                 // the installed card to gain time.
-                ...(target && exact ? { additionalProject: { schedule: exact, counted } } : {}),
+                ...(target && exact
+                  ? { additionalProject: { schedule: exact, counted } }
+                  : {}),
                 ...(exact && counted && !(placements && secured)
                   ? {
                       contested: {
@@ -1334,7 +1389,8 @@ export function preparePlanCompetition(
                         next: exact.kind === "next",
                         funded: exact.kind !== "none",
                         theftWins:
-                          v.opponent.agendaPoints + exact.points >= v.agendaPointsToWin,
+                          v.opponent.agendaPoints + exact.points >=
+                          v.agendaPointsToWin,
                       },
                     }
                   : {}),
@@ -1346,9 +1402,21 @@ export function preparePlanCompetition(
             : {}),
         };
       });
+      // Only measured, selected endings. This observation does not add
+      // votes, extend the search, or change any action's primary price.
+      if (independentActions && windows)
+        reviewRunEconomy(s.input, rows, options, windows, runs);
       // Show measured siblings even when their incumbent is conditional.
       // No risk comparison or switch can be certified against an unpriced path.
-      const ranked = !pricedReference
+      const reviewedIndex =
+        freeComparison &&
+        independentActions &&
+        !transfer &&
+        !soleRd &&
+        reviewedCandidate
+          ? entries.findIndex((e) => e.binding.candidate === reviewedCandidate)
+          : undefined;
+      const ranked: ReturnType<typeof rankCorpPlans> = !pricedReference
         ? {
             rows,
             leaders: leadingPlanPrices(rows).map((row) => row.index),
@@ -1358,7 +1426,9 @@ export function preparePlanCompetition(
             rows,
             reference,
             facts.context.pointsToWin - v.opponent.agendaPoints,
-            soleRd || (central && centralDefense) || (transfer && independentActions)
+            soleRd ||
+              (central && centralDefense) ||
+              (transfer && independentActions)
               ? options
               : undefined,
             (index) =>
@@ -1367,18 +1437,11 @@ export function preparePlanCompetition(
               )?.source,
             independentActions,
             soleRd,
-            freeComparison &&
-              independentActions &&
-              !transfer &&
-              !soleRd &&
-              !priced.origin &&
-              reviewedCandidate
-              ? entries.findIndex(
-                  (e) => e.binding.candidate === reviewedCandidate,
-                )
-              : undefined,
+            reviewedIndex,
             freeComparison,
-            compareTurns ? { options, bindings: entries.map((e) => e.binding) } : undefined,
+            compareTurns
+              ? { options, bindings: entries.map((e) => e.binding) }
+              : undefined,
           );
       if (checkAdvances && ranked.reason === "change") {
         const leader = rows.find((row) => row.index === ranked.leaders[0]);
@@ -1453,6 +1516,8 @@ export function preparePlanCompetition(
                   slot,
                   path: outlook!,
                   value: priced.rows[slot]!.total,
+                  window: windows?.get(outlook!.after),
+                  demand: priced.rows[slot]!.demand?.target,
                   credited: priced.rows[slot]!.hold?.counted
                     ? priced.rows[slot]!.hold!.credited
                     : 0,
@@ -1466,9 +1531,47 @@ export function preparePlanCompetition(
               !pricedReference ? reference : undefined,
             )
           : undefined;
-      if (!pricedReference && ranked.reason === "conditional_reference" &&
-          beatsHeldDraw(drawReview, reference, ranked.leaders, rows))
+      if (
+        !pricedReference &&
+        ranked.reason === "conditional_reference" &&
+        beatsHeldDraw(drawReview, reference, ranked.leaders, rows)
+      )
         ranked.reason = "change";
+      else if (
+        !pricedReference &&
+        ranked.reason === "conditional_reference" &&
+        reviewedIndex !== undefined &&
+        ranked.leaders.includes(reviewedIndex)
+      ) {
+        const kept = rows.find((row) => row.index === reviewedIndex)!;
+        if (
+          kept.protected !== false &&
+          kept.hqTransfer !== "unproved" &&
+          beatsHeldDraw(
+            drawReview,
+            reference,
+            [reviewedIndex],
+            rows,
+            reviewedIndex,
+          )
+        ) {
+          ranked.tieBreak = {
+            method: "retained_plan",
+            target: "continuation",
+            selected: reviewedIndex,
+            linearLeaders: ranked.leaders,
+            comparisons: [...ranked.leaders, reference]
+              .filter((i) => i !== reviewedIndex)
+              .map((against) => ({
+                against,
+                criterion: "revalidated",
+                delta: 1,
+              })),
+          };
+          ranked.leaders = [reviewedIndex];
+          ranked.reason = "change";
+        }
+      }
       const offense = singleProject
         ? reviewOffense(rows, reference)
         : undefined;
@@ -1490,6 +1593,9 @@ export function preparePlanCompetition(
                   0,
                 ),
               }
+            : {}),
+          ...(priced.origin?.demand
+            ? { originDemand: priced.origin.demand }
             : {}),
           ...(priced.origin?.hold ? { originHold: priced.origin.hold } : {}),
           ...(priced.origin?.schedule

@@ -10,7 +10,10 @@ import type { GameState } from "@netgrid/shared";
 import { agendaRiskFixture } from "../score/agenda-risk.native.test-support";
 import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-heap-breaker-preparation";
 import { verifyReplay } from "../../simulation/corp-fort.test-support";
-import { assessCorpAgendaWindowRisk } from "./corp-agenda-window-risk";
+import {
+  assessCorpAgendaWindowRisk,
+  type AgendaRiskNotes,
+} from "./corp-agenda-window-risk";
 
 it.each(
   [233, 591].flatMap((breaker) => [
@@ -83,7 +86,28 @@ it.each(
     expect(pool()).toBe(3);
     expect(game.state.runner.clicks).toBe(2);
     expect(game.state.runner.credits).toBe(liquid);
-    const initial = risk();
+    const notes: AgendaRiskNotes = new WeakMap();
+    notes.economy = new WeakMap();
+    const initial = assessCorpAgendaWindowRisk(
+      game.input(),
+      0,
+      undefined,
+      notes,
+    );
+    expect(initial).toEqual(risk());
+    const measured = notes.economy.get(initial)!;
+    if (active) {
+      const first = measured.direct.get("hq")!;
+      expect(first.steps[0]!.pools?.nonNoisy).toBe(2);
+      expect(measured.maximum?.steps).toHaveLength(liquid ? 2 : 1);
+      if (liquid)
+        expect(measured.maximum!.steps[1]).toMatchObject({
+          cashSpent: 1,
+          pools: { nonNoisy: 1 },
+        });
+      expect(first.creditsLeft).toBe(liquid);
+      expect(first.steps[0]!.cashSpent).toBe(0);
+    }
     if (!active) {
       expect(initial).toMatchObject({ jointRezCredits: 0 });
       for (let attack = 0; attack < 2; attack++) {

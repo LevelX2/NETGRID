@@ -1,9 +1,11 @@
 import { expect, it } from "vitest";
+import { scoreSchedule } from "./corp-score-schedule";
 import {
   compareKnownLinearEndings,
   compareLinearEndings,
   marginalCredit,
   priceHeldAgenda,
+  priceScheduledScore,
 } from "./corp-linear-comparison";
 
 it("prices exactly one credit against a single stated target and locates its thresholds", () => {
@@ -129,6 +131,63 @@ const heldProject = {
   turns: [3, 3],
   balance: 0,
 };
+
+it("distinguishes a nominal HQ clock from a defended and jointly funded site", () => {
+  const held = { ...heldProject, advance: 5, balance: 4 };
+  const missing = priceHeldAgenda(held, 0.5, "future_clicks", () => ({
+    status: "unproved",
+  }));
+  expect(missing.hold).toMatchObject({
+    credited: 0,
+    window: "second",
+    site: { status: "unproved" },
+  });
+  const priced = (extra: number) =>
+    priceHeldAgenda(held, 0.5, "future_clicks", () => ({
+      status: "protected",
+      extra,
+    })).hold;
+  expect(priced(4)).toMatchObject({
+    balance: 0,
+    funding: 0,
+    required: 6,
+    window: "second",
+  });
+  expect(priced(4).credited).toBeGreaterThan(0);
+  expect(priced(5)).toMatchObject({
+    balance: -1,
+    funding: 1,
+    required: 7,
+    window: "none",
+    credited: 0,
+  });
+  expect(
+    priceHeldAgenda(heldProject, 0.5, "future_clicks", () => {
+      throw Error("no intervening Runner");
+    }).hold.window,
+  ).toBe("next");
+});
+
+it("credits progress only once and withdraws it when saving buys access", () => {
+  const quote = (counters: number, access = 0, terminal = false) =>
+    priceScheduledScore(
+      {
+        ...scoreSchedule(5 - counters, 0, 5, [3, 3], 3),
+        points: 3,
+        jointRez: 4,
+        access: 0,
+        afterSaving: { creditsGained: 4, clicks: 4, access },
+        progress: { counters, remainingInHq: 1 },
+      },
+      7,
+      terminal,
+      0.5,
+    ).development!.credited;
+  expect(quote(0)).toBe(30);
+  expect(quote(1)).toBe(33);
+  expect(quote(1, 1)).toBe(4.5);
+  expect(quote(1, 0, true)).toBe(9);
+});
 
 it("separates a missing credit from a missing install click and respects mandatory draws", () => {
   const price = (

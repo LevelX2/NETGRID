@@ -65,61 +65,86 @@ export function visibleRunnerSelfDamageEconomyQuote(
     reason:
       | Extract<RunnerSelfDamageEconomyQuote, { complete: false }>["reason"]
       | undefined;
+  type Executed = { state: GameState; gain: number };
+  const sourceGain = (a: LegalAction) =>
+    (a.resolvedEffects ?? []).reduce(
+      (n, e) =>
+        n +
+        (e.kind === "gain_credits" &&
+        e.side === "runner" &&
+        e.sourceDefinitionId === sourceDefinitionId
+          ? Number(e.amount)
+          : 0),
+      0,
+    );
+  function start(before: GameState): Executed {
+    const first = projectLegalActionTransitionForQuote(before, action);
+    return { state: first.state, gain: sourceGain(first.action) };
+  }
+  function responseOffer(parent: Executed): LegalAction | undefined {
+    return legalActions(parent.state, "runner").find(
+      (a) => a.type === "resolve_choice",
+    );
+  }
+  function advance(
+    parent: Executed,
+    response: RunnerDamageFundingResponse,
+    offer: () => LegalAction | undefined,
+  ): Executed | undefined {
+    const next = parent.state;
+    const choice = next.pendingChoice,
+      window = next.eventModificationWindow;
+    if (choice?.source !== "v120.event_modification.prevent" || !window) return;
+    const option = choice.options.find((o) => {
+      if (!response.sourceCardInstanceId) return o.id === "pass";
+      const candidate = eventModificationStageCandidates(window).find(
+        (c) =>
+          o.id === c.candidateId ||
+          o.id === `${c.candidateId}__prevent_amount_${o.metadata?.amount}`,
+      );
+      return (
+        candidate?.sourceRef.instanceId === response.sourceCardInstanceId &&
+        o.metadata?.amount === response.amount
+      );
+    });
+    const select = offer();
+    if (!option || !select) return;
+    // The native projection clones its parent and offer; siblings never
+    // advance the same mutable state.
+    const result = projectLegalActionTransitionForQuote(next, select, {
+      choiceId: choice.choiceId,
+      selectedOptionIds: [option.id],
+    });
+    return {
+      state: result.state,
+      gain: parent.gain + sourceGain(result.action),
+    };
+  }
   function execute(
     before: GameState,
     responses: RunnerDamageFundingResponse[],
-  ) {
-    const first = projectLegalActionTransitionForQuote(before, action);
-    let next = first.state;
-    const sourceGain = (a: LegalAction) =>
-      (a.resolvedEffects ?? []).reduce(
-        (n, e) =>
-          n +
-          (e.kind === "gain_credits" &&
-          e.side === "runner" &&
-          e.sourceDefinitionId === sourceDefinitionId
-            ? Number(e.amount)
-            : 0),
-        0,
-      );
-    let gain = sourceGain(first.action);
+  ): Executed | undefined {
+    // Every all-outcome branch starts fresh from its own input. No sampled
+    // state, offer or random result is reused across those branches.
+    let next = start(before);
     for (const response of responses) {
-      const choice = next.pendingChoice,
-        window = next.eventModificationWindow;
-      if (choice?.source !== "v120.event_modification.prevent" || !window)
-        return;
-      const option = choice.options.find((o) => {
-        if (!response.sourceCardInstanceId) return o.id === "pass";
-        const candidate = eventModificationStageCandidates(window).find(
-          (c) =>
-            o.id === c.candidateId ||
-            o.id === `${c.candidateId}__prevent_amount_${o.metadata?.amount}`,
-        );
-        return (
-          candidate?.sourceRef.instanceId === response.sourceCardInstanceId &&
-          o.metadata?.amount === response.amount
-        );
-      });
-      const select = legalActions(next, "runner").find(
-        (a) => a.type === "resolve_choice",
-      );
-      if (!option || !select) return;
-      const result = projectLegalActionTransitionForQuote(next, select, {
-        choiceId: choice.choiceId,
-        selectedOptionIds: [option.id],
-      });
-      next = result.state;
-      gain += sourceGain(result.action);
+      const parent = next;
+      const advanced = advance(parent, response, () => responseOffer(parent));
+      if (!advanced) return;
+      next = advanced;
     }
-    return { state: next, gain };
+    return next;
   }
-  function visit(responses: RunnerDamageFundingResponse[]) {
+  function visit(
+    responses: RunnerDamageFundingResponse[],
+    project: () => Executed | undefined,
+  ) {
     if (reason) return;
     if (++visits > 128) {
       reason = "projection_budget_exhausted";
       return;
     }
-    const executed = execute(state, responses);
+    const executed = project();
     if (!executed) {
       reason = "response_required";
       return;
@@ -128,11 +153,25 @@ export function visibleRunnerSelfDamageEconomyQuote(
     const choice = sampled.pendingChoice,
       window = sampled.eventModificationWindow;
     if (choice?.source === "v120.event_modification.prevent" && window) {
+      // Share a current legal offer only among immediate siblings of this
+      // unchanged parent. A newly reached window binds a new offer.
+      let bound = false;
+      let currentOffer: LegalAction | undefined;
+      const offer = () => {
+        if (!bound) {
+          currentOffer = responseOffer(executed);
+          bound = true;
+        }
+        return currentOffer;
+      };
       for (const option of choice.options.filter(
         (o) => o.selectable !== false,
       )) {
         if (option.id === "pass") {
-          visit([...responses, { amount: 0 }]);
+          const response = { amount: 0 };
+          visit([...responses, response], () =>
+            advance(executed, response, offer),
+          );
           continue;
         }
         const candidate = eventModificationStageCandidates(window).find(
@@ -147,7 +186,10 @@ export function visibleRunnerSelfDamageEconomyQuote(
           reason = "response_required";
           return;
         }
-        visit([...responses, { sourceCardInstanceId: source, amount }]);
+        const response = { sourceCardInstanceId: source, amount };
+        visit([...responses, response], () =>
+          advance(executed, response, offer),
+        );
       }
       return;
     }
@@ -210,7 +252,7 @@ export function visibleRunnerSelfDamageEconomyQuote(
       after: boards[0]!,
     });
   }
-  visit([]);
+  visit([], () => start(state));
   return reason
     ? { ...scope, complete: false, reason }
     : { ...scope, complete: true, outcomes };

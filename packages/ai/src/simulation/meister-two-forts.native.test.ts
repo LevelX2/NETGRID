@@ -10,12 +10,112 @@ import {
   passRunnerAndDraw,
 } from "./meister-money-clicks.test-support";
 
+// A controlled continuation must not inherit the commitment of the
+// independently chosen first action, even when both use the same ICE.
+function prescribedLayer(
+  opening: ReturnType<typeof developmentPosition>,
+  layer: number,
+) {
+  releaseAiMatchRuntime(opening.matchId);
+  const action = getLegalActions(opening, "corp").find(
+    (a) =>
+      a.type === "install_card" &&
+      a.payload?.serverId === "r1" &&
+      opening.cardInstances[a.source]?.definitionId === layer,
+  )!;
+  return play(opening, action);
+}
+
+it.each([13, 14, 15])(
+  "R freely funds a protected destination and scores the selected copy with %i credits",
+  (cash) => {
+    const opening = developmentPosition({
+      cash,
+      clicks: 2,
+      cards: [424, 405, 567, 529, 451],
+    });
+    opening.turnSerial = opening.corpDevelopment.turnSerial = 12;
+    releaseAiMatchRuntime(opening.matchId);
+    try {
+      const first = diagnose(opening, "Maestro", corp, true, true);
+      const c = first.summary.probe.search!.strategicChoice!;
+      const rows = validateCompetitionPriceReceipt(c).rows!;
+      const selected = rows.find((row) => row.index === c.selected)!;
+      const hq = rows.find((row) => {
+        const move = first.summary.legal.find(
+          (a) => a.id === c.bindings[row.index]!.action,
+        )!;
+        return move.definition === 451 && move.target === "hq";
+      })!;
+      expect(hq.hold).toMatchObject({
+        site: { status: "unproved" },
+        counted: false,
+        credited: 0,
+      });
+      expect(selected.total).toBeGreaterThan(hq.total);
+      expect(selected.schedule).toMatchObject({
+        kind: "second",
+        access: 0,
+        afterSaving: { access: 0 },
+        funding: cash === 13 ? 1 : 0,
+        progress: { counters: 0, remainingInHq: 1 },
+      });
+      expect(
+        first.summary.legal.find((a) => a.id === first.summary.choice),
+      ).toMatchObject({
+        type: "install_card",
+        target: "new_remote",
+        definition: 451,
+      });
+      const next = diagnose(
+        first.state,
+        "Maestro",
+        corp,
+        true,
+        true,
+        cash === 15,
+      );
+      const second = next.summary.probe.search!.strategicChoice!;
+      validateCompetitionPriceReceipt(second);
+      const install = next.summary.legal.find(
+        (a) => a.id === next.summary.choice,
+      )!;
+      expect(install).toMatchObject({
+        type: "install_card",
+        definition: 424,
+        target: "r2",
+      });
+      expect(next.summary.owner).toBe("corp.score_agenda");
+      const quote = second.competition!;
+      if (!("drawReview" in quote))
+        throw Error("missing comparison against drawing");
+      expect(quote.drawReview!.draws[0]!.best!.terms.access).toBe(2);
+      let state = next.state;
+      const steps: string[] = [];
+      for (let n = 0; n < 12 && !state.corp.scoreArea.length; n++) {
+        if (state.activeSide === "runner") state = passRunnerAndDraw(state);
+        const result = diagnose(state, "Maestro", corp, true, true);
+        const action = result.summary.legal.find(
+          (a) => a.id === result.summary.choice,
+        )!;
+        if (action.source === install.source) steps.push(action.type);
+        state = result.state;
+      }
+      expect(steps).toEqual([...Array(5).fill("advance_card"), "score_agenda"]);
+      expect(state.corp.scoreArea).toContain(install.source);
+      verifyReplay(opening, state);
+    } finally {
+      releaseAiMatchRuntime(opening.matchId);
+    }
+  },
+);
+
 it.each([
   { cash: 13, funding: 2, kind: "none" },
   { cash: 14, funding: 1, kind: "second" },
   { cash: 15, funding: 0, kind: "second" },
 ])(
-  "R keeps both agenda prices beside a deferred defensive asset %j",
+  "R compares both agendas after a prescribed installation in the existing fort %j",
   ({ cash, funding, kind }) => {
     const opening = developmentPosition({
       cash,
@@ -26,16 +126,9 @@ it.each([
     opening.corpDevelopment.turnSerial = 12;
     releaseAiMatchRuntime(opening.matchId);
     try {
-      const first = diagnose(opening, "Maestro", corp, true, true);
-      expect(
-        first.summary.legal.find((a) => a.id === first.summary.choice),
-      ).toMatchObject({
-        type: "install_card",
-        definition: 451,
-        target: "r1",
-      });
+      const prepared = prescribedLayer(opening, 451);
       const second = diagnose(
-        first.state,
+        prepared,
         "Maestro",
         corp,
         true,
@@ -67,12 +160,12 @@ it.each([
           }),
         ]),
       });
-      const quote = getLegalActions(first.state, "corp").find(
+      const quote = getLegalActions(prepared, "corp").find(
         (a) => a.actionId === move(asset).id,
       )!;
-      const built = play(first.state, quote);
+      const built = play(prepared, quote);
       expect(built.cardInstances[quote.source!]!.rezzed).toBe(false);
-      expect(built.corp.credits).toBe(first.state.corp.credits);
+      expect(built.corp.credits).toBe(prepared.corp.credits);
       verifyReplay(opening, built);
       const prices = receipt.rows!;
       const placement = prices.find((r) => r.index === asset)!;
@@ -180,7 +273,7 @@ it.each([
   { extra: 582, reverse: false },
   { extra: 405, reverse: true },
 ])(
-  "R measures both immediately active region sites on a full hand %j",
+  "R measures central and released remote region sites on a full hand %j",
   ({ extra, reverse }) => {
     const opening = developmentPosition({
       cash: 10,
@@ -203,8 +296,10 @@ it.each([
     const recommended = regions.filter(
       (r) => !c.bindings[r.index]!.directAction,
     );
+    // An unfunded request for ICE no longer reserves the remote root.
     expect(recommended.map((r) => move(r.index).target).sort()).toEqual([
       "hq",
+      "r1",
       "rd",
     ]);
     for (const row of recommended) {
@@ -236,10 +331,24 @@ it.each([
           move(r.index).definition === 450 && move(r.index).target === "r1",
       ),
     ).toBe(true);
-    expect(move(c.selected)).toMatchObject({
-      type: "play_operation",
-      definition: 493,
-    });
+    const operation = rows!.find((r) => move(r.index).definition === 493)!;
+    const cover = rows!.find(
+      (r) => move(r.index).definition === 450 && move(r.index).target === "hq",
+    )!;
+    expect(operation.demand).toMatchObject({ target: 5, free: 7, price: 0 });
+    const basic = cover.endings!.find(
+      (e) => e.path.slice(1).join() === "gain_credit,gain_credit",
+    )!;
+    expect(basic.demand).toMatchObject({ target: 5, free: 4, price: 3 });
+    expect(cover.total).toBe(Math.max(basic.total, operation.total));
+    expect(move(c.selected)).toMatchObject(
+      extra === 405
+        ? { type: "install_card", definition: 450, target: "hq" }
+        : { type: "play_operation", definition: 493 },
+    );
+    expect(basic.total - operation.total).toBeCloseTo(
+      extra === 405 ? 0.25 : -1.05,
+    );
     verifyReplay(opening, step.state);
   },
 );
@@ -283,21 +392,46 @@ it.each([
       ).toMatchObject({
         type: "install_card",
         definition: layer,
-        target: "r1",
+        target: layer === 450 ? "hq" : "new_remote",
       });
-      const second = diagnose(
-        first.state,
-        "Maestro",
-        corp,
-        true,
-        true,
-        reverse,
-      );
+      const free = first.summary.probe.search!.strategicChoice!;
+      validateCompetitionPriceReceipt(free);
+      verifyReplay(opening, first.state);
+      if (layer === 451) {
+        const next = diagnose(
+          first.state,
+          "Maestro",
+          corp,
+          true,
+          true,
+          reverse,
+        );
+        const picked = next.summary.probe.search!.strategicChoice!;
+        validateCompetitionPriceReceipt(picked);
+        const kept = next.summary.legal.find(
+          (a) => a.id === next.summary.choice,
+        )!;
+        expect(kept).toMatchObject({ definition: 424, target: "r2" });
+        expect(picked.competition).toMatchObject({
+          reason: "change",
+          tieBreak: { method: "retained_plan", selected: picked.selected },
+        });
+        expect(first.summary.previousCommitment).toBeUndefined();
+        expect(next.summary.previousCommitment?.corpForecastTie).toBeDefined();
+        verifyReplay(opening, next.state);
+        // Same legal agenda copies, but no confirmed plan history.
+        const fresh = diagnose(first.state, "Maestro");
+        expect(
+          fresh.summary.legal.find((a) => a.id === fresh.summary.choice)!.type,
+        ).toBe("draw_card");
+      }
+      const prepared = prescribedLayer(opening, layer);
+      const second = diagnose(prepared, "Maestro", corp, true, true, reverse);
       const c = second.summary.probe.search!.strategicChoice!;
       const { rows } = validateCompetitionPriceReceipt(c);
       const actions = copies.map(
         (id) =>
-          getLegalActions(first.state, "corp").find(
+          getLegalActions(prepared, "corp").find(
             (a) =>
               a.type === "install_card" &&
               a.source === id &&
@@ -316,7 +450,7 @@ it.each([
           schedule: { advance: 5, points: 3, access: layer === 451 ? 0 : 1 },
         });
       for (const a of actions) {
-        const placed = play(first.state, a);
+        const placed = play(prepared, a);
         expect(placed.corp.servers.find((s) => s.id === "r1")!.root).toContain(
           a.source,
         );
@@ -331,8 +465,10 @@ it.each([
         const bound = reviews[0]!.followUps[0]!.source;
         const offered = slots[actions.findIndex((a) => a.source === bound)]!;
         expect(c.bindings[offered]!.root).toBe(c.bindings[c.reference]!.root);
-        expect(c.competition?.reason).toBe("conditional_reference");
-        expect(c.selected).toBe(c.reference);
+        expect(c.competition?.reason).toBe("change");
+        expect(
+          second.summary.legal.find((a) => a.id === second.summary.choice),
+        ).toMatchObject({ definition: 567, target: "hq" });
       } else {
         expect(slots).toContain(c.selected);
       }
@@ -345,7 +481,7 @@ it.each([
 
 it.each([
   { remote: false, hqMulti: false, reason: "contested_reference" },
-  { remote: true, hqMulti: true, reason: "contested_tie" },
+  { remote: true, hqMulti: true, reason: "contested_increased_risk" },
 ])(
   "S prices only the agenda inside the fort built with this ICE %j",
   ({ remote, hqMulti, reason }) => {
@@ -384,7 +520,7 @@ it.each([
       jointRez: 2,
       access: 1,
     });
-    expect(path.fortComparison!.install === path.fortComparison!.bestHold).toBe(
+    expect(path.fortComparison!.install > path.fortComparison!.bestHold).toBe(
       hqMulti,
     );
     const legal = getLegalActions(built, "corp").find(

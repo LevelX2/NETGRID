@@ -35,18 +35,21 @@ export function corpScoreHasCurrentContestedInstallAdmission(
     actionIds?: string[];
     routeAssessment?: string;
     agendaWindowComparison?: CorpAgendaWindowComparison;
+    capacityAttempt?: { version: number; action: string } | undefined;
   },
 ): boolean {
   const comparison = project.agendaWindowComparison;
   return (
     project.phase === "install_agenda" &&
     project.feasible &&
-    comparison?.knowledge === "known" &&
-    comparison.stateVersion === input.playerView.stateVersion &&
-    project.actionIds?.includes(comparison.actionId) === true &&
-    (comparison.disposition !== "increases_access_exposure" ||
-      project.routeAssessment === "corp_uncontested_decoy_bluff" ||
-      project.routeAssessment === "corp_contested_install_trial")
+    ((project.capacityAttempt?.version === input.playerView.stateVersion &&
+      project.actionIds?.includes(project.capacityAttempt.action) === true) ||
+      (comparison?.knowledge === "known" &&
+        comparison.stateVersion === input.playerView.stateVersion &&
+        project.actionIds?.includes(comparison.actionId) === true &&
+        (comparison.disposition !== "increases_access_exposure" ||
+          project.routeAssessment === "corp_uncontested_decoy_bluff" ||
+          project.routeAssessment === "corp_contested_install_trial")))
   );
 }
 
@@ -519,7 +522,20 @@ export function lastAdvanceOpensScoreWindow(
     view,
     next.creditsRequiredBeforeNextCorpTurn,
   );
-  return risk.knowledge === "known" && !risk.terminalAccessPossible;
+  if (risk.knowledge !== "known") return false;
+  if (!risk.terminalAccessPossible) return true;
+  // A nonwinning target can already coexist with a winning HQ/R&D
+  // access. Compare the actual wait before allowing this last marker.
+  // Never claim that it protects the target or discharges a defense.
+  if (input.profileId !== "corp-maestro-v0.1-hard" ||
+      !agenda.agendaPoints ||
+      input.playerView.opponent.agendaPoints + agenda.agendaPoints >=
+        input.playerView.agendaPointsToWin ||
+      !own.gripOrHq.some(c => c.type === "agenda")) return false;
+  const wait = assessCorpAgendaWindowRisk(input, 0);
+  return wait.knowledge === "known" && wait.terminalAccessPossible &&
+    risk.maximumAccessiblePoints <= wait.maximumAccessiblePoints &&
+    risk.conditionalPointExposure <= wait.conditionalPointExposure;
 }
 
 /** Score interprets Defense's access facts; this is neither a protection

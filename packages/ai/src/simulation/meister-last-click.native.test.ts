@@ -107,11 +107,11 @@ it.each([
 );
 
 it.each([
-  { cards: [424, 405, 493, 582, 567], first: 424, counted: true },
-  { cards: [405, 432, 493], first: 432, counted: false },
+  { cards: [424, 405, 493, 582, 567], first: 424, points: 3, remaining: 5 },
+  { cards: [405, 432, 493], first: 432, points: 4, remaining: 4 },
 ])(
   "I compares another exposed install without borrowing the occupied fort's protection %j",
-  ({ cards, first, counted }) => {
+  ({ cards, first, points, remaining }) => {
     const opening = finalChoice(cards);
     const existing = opening.corp.hq.find(
       (id) => opening.cardInstances[id]!.definitionId === first,
@@ -178,7 +178,7 @@ it.each([
       protected: false,
       attack: { maximum: 2, terminal: false },
       additionalProject: {
-        counted,
+        counted: false,
         schedule: { kind: "next", points: 2, advance: 3, access: 1 },
       },
     });
@@ -187,18 +187,14 @@ it.each([
       "advance_card",
       "advance_card",
     ]);
-    if (counted) {
-      expect(challenge.contested).toMatchObject({ next: true, funded: true });
-      expect(challenge.schedule).toEqual(challenge.additionalProject!.schedule);
-    } else {
-      expect(challenge.schedule).toMatchObject({
-        kind: "second",
-        points: 4,
-        advance: 4,
-        access: 0,
-      });
-      expect(challenge.contested).toBeUndefined();
-    }
+    expect(challenge.schedule).toMatchObject({
+      kind: "second",
+      points,
+      advance: remaining,
+      access: 0,
+      progress: { counters: 0, remainingInHq: 0 },
+    });
+    expect(challenge.contested).toBeUndefined();
     expect(challenge.total).toBeLessThan(
       rows!.find((r) => r.index === c.selected)!.total,
     );
@@ -216,8 +212,8 @@ it("H keeps both last-click schedules when only one agenda fits the joint reserv
   const c = summary.probe.search!.strategicChoice!;
   const { rows } = validateCompetitionPriceReceipt(c);
   const rejected = rows!.find((r) => r.schedule?.points === 3)!;
-  // This line keeps the four-point agenda. Its better HQ credit must
-  // neither erase nor fund the actual five-counter project.
+  // A nominal four-point clock has no vacant defended site. It cannot
+  // fund the five-counter project or erase its real shortfall.
   expect(rejected).toMatchObject({
     protected: false,
     schedule: {
@@ -229,10 +225,10 @@ it("H keeps both last-click schedules when only one agenda fits the joint reserv
       funding: 2,
       jointRez: 6,
     },
-    hold: { points: 4, counted: true },
+    hold: { points: 4, counted: false, site: { status: "unproved" } },
   });
   expect(rejected.development).toBeUndefined();
-  expect(rejected.contested).toBeUndefined();
+  expect(rejected.contested).toMatchObject({ funded: false });
   expect(rows!.find((r) => r.index === c.selected)).toMatchObject({
     protected: true,
     schedule: {
@@ -326,17 +322,21 @@ it.each([
     const elected = rows!.find((r) => r.index === c.selected)!;
     expect(elected).toMatchObject({
       schedule: { points: before, advance: corrosion ? 5 : 4, kind: "second" },
-      // When the two-point agenda is exposed, the three-point agenda
-      // in HQ supplies the better clock. Its value must count only once.
-      hold: { points: after, counted: corrosion && after > before },
+      hold: {
+        points: after,
+        counted: false,
+        credited: 0,
+        site: { status: "unproved" },
+      },
     });
-    if (elected.hold!.counted) {
-      expect(elected.hold!.credited).toBe(5);
-      expect(elected.development).toBeUndefined();
-    } else {
-      expect(elected.development!.credited).toBeGreaterThan(
-        elected.hold!.credited,
-      );
+    expect(elected.development!.credited).toBeGreaterThan(0);
+    if (corrosion && after > before) {
+      const cover = rows!.find(
+        (r) => c.options[r.index]!.site === "hq" && r.schedule?.free === 0,
+      )!;
+      expect(cover.schedule).toMatchObject({ kind: "none", shortfall: 4 });
+      expect(cover.demand).toMatchObject({ target: 4, price: 3 });
+      expect(cover.total).toBeLessThan(elected.total);
     }
     expect(elected.total).toBeGreaterThan(extra.total);
     const chosen = a.summary.legal.find((l) => l.id === a.summary.choice)!;

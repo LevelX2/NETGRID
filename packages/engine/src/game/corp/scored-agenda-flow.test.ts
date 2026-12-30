@@ -283,8 +283,9 @@ function makeHost(input: MakeHostInput = {}): ScoredAgendaFlowHost {
         counters.get(`${cardId}:${counterType}`) ?? 0,
     },
     credits: {
-      gainCredits: (_side, amount) => {
+      gainCorpCredits: (_source, amount) => {
         state.corp.credits += amount;
+        return amount;
       },
       loseAllCorpCredits: () => {
         const lost = state.corp.credits;

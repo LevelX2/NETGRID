@@ -21,9 +21,22 @@ import { visibleInstalledRoot } from "../visible-installed-root";
 import { restrictedRezSource } from "./corp-draw-runner-window";
 
 export type DefenseComparison = ReturnType<typeof compareFundedDefense>;
-export function compareFundedDefense(discount: number) {
+export function compareFundedDefense(
+  discount: number,
+  receipts?: WeakMap<
+    CorpRunnerWindowRiskProjection,
+    import("../corp/defense/agenda-run-economy").RunEconomy
+  >,
+) {
   return (input: AiDecisionInput, window: CorpRunnerWindowRiskProjection) => {
     const notes: AgendaRiskNotes = new WeakMap();
+    if (receipts) notes.economy = new WeakMap();
+    const record = (
+      selected: ReturnType<typeof assessBoundCorpRunnerWindowRisk>,
+    ) => {
+      const economy = notes.economy?.get(selected);
+      if (economy) receipts!.set(window, economy);
+    };
     const risk = assessBoundCorpRunnerWindowRisk(
       input,
       window,
@@ -43,9 +56,20 @@ export function compareFundedDefense(discount: number) {
         legalActions: [],
         eventTail: [],
       };
-      const result = fundedWindow(input, window, current, bill, discount);
-      if (result) return result;
+      const result = fundedWindow(
+        input,
+        window,
+        current,
+        bill,
+        discount,
+        notes.economy,
+      );
+      if (result) {
+        record(result.risk);
+        return result;
+      }
     }
+    record(risk);
     return { risk, comparison: undefined };
   };
 }
@@ -58,6 +82,7 @@ function fundedWindow(
   current: AiDecisionInput,
   bill: JointBill,
   discount: number,
+  economy?: AgendaRiskNotes["economy"],
 ) {
   const v = current.playerView;
   if (
@@ -66,7 +91,7 @@ function fundedWindow(
     v.own.corpEndTurnCreditObligation?.creditsDue
   )
     return;
-  const sets = quoteAgendaDefenseSets(current, bill);
+  const sets = quoteAgendaDefenseSets(current, bill, economy);
   if (sets.kind === "limit") return;
   const installed = v.servers.some((s) =>
     visibleInstalledRoot(s).some((c) => c.type === "agenda"),

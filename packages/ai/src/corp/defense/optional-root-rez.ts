@@ -67,6 +67,11 @@ export function assessInstalledIceLayer(
     !bound?.effectiveRunQuote
   )
     return;
+  return layerPrice(v, bound, cost.totalRezCredits);
+}
+
+function layerPrice(v: View, bound: VisibleCard, rez: number) {
+  if (!v.opponent.rig || !bound.effectiveRunQuote || bound.maintenance) return;
   // Isolated visible run now. The turn-wide access bound below additionally
   // includes preparation and shared payments across different servers.
   const breach = assessCorpScoreProtection({
@@ -91,7 +96,7 @@ export function assessInstalledIceLayer(
             }
           : null;
   return {
-    rez: cost.totalRezCredits,
+    rez,
     strength: bound.effectiveRunQuote.encounterStrength,
     payment,
   };
@@ -115,17 +120,21 @@ export function supportImpact(
       if (
         projected.instanceId !== ice.instanceId ||
         projected.definitionId !== ice.definitionId ||
-        ice.rezzed ||
-        projected.rezzed
+        ice.rezzed !== projected.rezzed
       )
         return;
-      const a = assessInstalledIceLayer(current, site, ice),
-        b = assessInstalledIceLayer(next, destination, projected);
+      const a = ice.rezzed
+          ? layerPrice(before, ice, 0)
+          : assessInstalledIceLayer(current, site, ice),
+        b = projected.rezzed
+          ? layerPrice(after, projected, 0)
+          : assessInstalledIceLayer(next, destination, projected);
       if (!a || !b) return;
       if (a.rez !== b.rez || a.strength !== b.strength)
         changes.push({
           site: site.id,
           ice: ice.instanceId,
+          ...(ice.rezzed ? { active: true as const } : {}),
           before: a,
           after: b,
         });
@@ -231,15 +240,24 @@ export function reviewClosingRezs(
       JSON.stringify(wait.price.servers) === JSON.stringify(rez.price.servers);
     const reactive =
       impact?.length &&
-      !site.ice.length &&
       wait.price.terminal === rez.price.terminal &&
       rez.price.maximum <= wait.price.maximum &&
       rez.price.exposure <= wait.price.exposure &&
       rez.price.reserve + cost <= wait.price.cash &&
       impact.every(
         (x) =>
-          x.site !== site.id &&
-          x.before.rez - x.after.rez > cost &&
+          (x.active ||
+            x.after.rez > rez.price.cash ||
+            // A one-credit wall can become free. Equal combined
+            // cost also preserves the stronger encounter on approach.
+            (x.before.rez - x.after.rez >= cost && cost > 0) ||
+            // A free layer absorbs no discount. Its separate payment
+            // quote must show that delaying will not lose a stop or tax.
+            (x.before.rez === 0 &&
+              x.after.rez === 0 &&
+              x.before.payment?.blocked === false &&
+              x.after.payment?.blocked === false &&
+              x.before.payment.cash === x.after.payment.cash)) &&
           x.after.strength !== undefined &&
           x.before.strength !== undefined &&
           x.after.strength >= x.before.strength &&
@@ -269,8 +287,13 @@ export function reviewClosingRezs(
       action.costs[0]?.credits === cost &&
       Object.keys(action.costs[0]).length === 1 &&
       !action.corpRezStateCostQuote &&
+      // A layer which cannot be bought even after the discount cannot
+      // force an early purchase. A newly affordable layer still needs
+      // an approach policy that can actually prepare it.
       impact.every(
-        (x) => Math.max(x.before.rez, x.after.rez) + cost <= wait.price.cash,
+        (x) =>
+          x.after.rez > rez.price.cash ||
+          Math.max(x.before.rez, x.after.rez) + cost <= wait.price.cash,
       );
     return {
       ...key,
@@ -311,7 +334,8 @@ export function noRemainingIceTarget(
 ) {
   const v = input.playerView;
   return (
-    input.profileId === "corp-maestro-v0.1-hard" &&
+    (input.profileId === "corp-maestro-v0.1-hard" ||
+      input.profileId === "corp-ai-v0.9-hard") &&
     v.run?.position?.kind === "server" &&
     !!passive(card)
   );
@@ -328,7 +352,8 @@ export function prepareDiscount(
   const v = input.playerView,
     run = v.run;
   if (
-    input.profileId !== "corp-maestro-v0.1-hard" ||
+    (input.profileId !== "corp-maestro-v0.1-hard" &&
+      input.profileId !== "corp-ai-v0.9-hard") ||
     v.timingPoint !== "run.approach_ice" ||
     !run ||
     run.position?.kind !== "ice" ||
@@ -365,7 +390,7 @@ export function prepareDiscount(
     a.choiceRequirements?.length ||
     a.corpRezStateCostQuote ||
     cost + route.totalRezCredits > v.own.credits ||
-    route.totalRezCredits <= cost
+    route.totalRezCredits < cost
   )
     return false;
   return !!passive(source)?.some(

@@ -3639,16 +3639,19 @@ ihrer Alternativen und die Verteidigung erkennen die gebundenen Angebote
 Zustandsversion, Zeitpunkt, Installationsart, das Kostenprofil für
 temporäre Credits und die positive Restkapazität. Die Verteidigung
 nimmt diese Angebote weder als eigene Installation noch als abgelehnte
-Alternative auf.
-Sobald das normale Aktionsfenster zurückkehrt, bewertet sie die
-Schutzprogramme wieder selbst. Ein fehlender Plan für eine geöffnete
+Alternative auf. Besteht das gesamte Aktionsfenster aus solchen Angeboten,
+eröffnet die Rig-Planung keine eigene Vorbereitung für einen Breaker aus
+der Folge. Im normalen Aktionsfenster bewerten beide Module ihre
+Installationen wieder selbst. Ein fehlender Plan für eine geöffnete
 Folge bleibt ein Fehler.
 
 `runner-program-bundle.native.test.ts` prüft die freie Entscheidung
 mit zwei gleichen Programmen sowie die Ausführung mit zwei verschiedenen
 Programmen und einer weiteren Kopie. Eine kontrollierte Handvariante
 prüft zusätzlich die Zuständigkeit für eine legal installierbare
-Schutzkarte vor und während der Folge.
+Schutzkarte vor und während der Folge. Eine zweite Stellung prüft
+den Wechsel der Zuständigkeit für Wizard’s Book von der Rig-Planung zur
+Handentwicklung beim Öffnen von Valu-Pak.
 
 Das persistente Funktionsprofil übernimmt Tag-Prävention aus den kanonischen
 strukturierten Hints als eigene funktionale Abdeckung. Dadurch verliert eine

@@ -800,6 +800,40 @@ behalten Vorrang. Der zugängliche Kartenname ergänzt den lokalisierten Hinweis
 „Jetzt spielbar“. Ablagezonen, installierte Karten und gegnerische Karten
 erhalten diese Handkartenmarkierung nicht.
 
+## Reihenfolge im Aktionsbereich
+
+Die unterste Schaltfläche ist für häufige Folgeaktionen vorgesehen.
+`orderedActionGroups` in `app/action-board/run-actions.ts` sortiert die
+bereits gruppierten Angebote für die Aktionsliste und das Runfenster.
+Maßgeblich sind Aktionstyp, sichtbare Kosten, Stärke und die von der Engine
+angebotenen Folgen. Die Reihenfolge ist eine Bedienhilfe. Sie löst keine
+Aktion aus. Die ursprünglichen LegalActions, Zahlenreihen, Auswahloptionen
+und Kartenmenüs bleiben erhalten.
+
+- Bei Korp und Runner steht ein vorzeitiges Zugende oben. Unten folgen
+  Karte ziehen und als letzte Aktion einen Credit nehmen. Bei aufgebrauchten
+  Aktionen rückt das angebotene Zugende nach unten.
+- Im Run stehen Abbruch und das Auslösen offener Subroutinen oben, danach
+  Warnungen wie das Stärken eines unpassenden oder bereits starken Brechers.
+  Ein passendes Stärken steht unter den übrigen Alternativen. Einzelne
+  Brechaktionen stehen absteigend nach Subroutinennummer darunter. Dadurch
+  bleibt die kleinste angebotene Nummer unten. Nach dem letzten Brechen
+  folgt das angebotene Passieren. Bei gleichem Rang und Ziel bleibt die
+  Angebotsreihenfolge erhalten.
+- Der ICE-Text und die Hinweise stehen über den Aktionen. Ab 1181 Pixel
+  Breite zeigt die angedockte Leiste bei einem neuen Angebot die untere
+  Folgeaktion auch in einer langen Liste. Die grüne Kante kennzeichnet den
+  Knopf. Bleiben nur Gefahren oder Warnungen, bleibt an der gewohnten
+  Klickposition Platz frei. Manuelles Scrollen und Tastaturfokus bleiben
+  während desselben Angebots erhalten.
+
+Die Tests in `encounter-choice-presentation.test.tsx` prüfen die gerenderte
+Reihenfolge mit nativen und nummerierten Angeboten. Für die Mausprüfung in
+Firefox dieselbe Position im angedockten Fenster bei normaler Höhe und mit
+scrollender Aktionsliste verwenden. Nach Stärken, Brechen von Subroutine 1
+und 2 sowie Passieren muss der Klick jeweils die passende Aktion treffen.
+Ohne bezahlbare Alternative darf dort kein Knopf zum Auslösen liegen.
+
 ## Kartenaktionsmenüs
 
 Das Kartenmenü erhält seine berechnete Breite vor `showPopover()` und vor

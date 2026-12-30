@@ -241,6 +241,10 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
     throw Error("corp_explanation:comparison_coverage");
   const hidden = "hidden" in receipt ? receipt.hidden : [];
   const decided = reason === "change" || reason === "reference";
+  const retained =
+    "tieBreak" in receipt && receipt.tieBreak?.method === "retained_plan"
+      ? receipt.tieBreak
+      : undefined;
   const {
     slots,
     boundary,
@@ -291,7 +295,13 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
               !c.block &&
               independent &&
               "drawReview" in receipt &&
-              beatsHeldDraw(receipt.drawReview, c.reference, leaders, rows))) ||
+              beatsHeldDraw(
+                receipt.drawReview,
+                c.reference,
+                leaders,
+                rows,
+                retained?.selected,
+              ))) ||
         rows.some((row, j) => {
           const sum = Object.values(row.components).reduce((a, b) => a + b, 0);
           return (
@@ -485,6 +495,25 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
       throw Error("corp_explanation:draw_order");
   }
   const prior = rows?.find((row) => row.index === c.reference);
+  if (retained) {
+    const kept = rows?.find((r) => r.index === retained.selected);
+    if (
+      !independent ||
+      c.block ||
+      !kept ||
+      reason !== "change" ||
+      kept.protected === false ||
+      kept.hqTransfer === "unproved" ||
+      leaders.length !== 1 ||
+      leaders[0] !== kept.index ||
+      !top.includes(kept.index) ||
+      JSON.stringify(retained.linearLeaders) !== JSON.stringify(top) ||
+      (!prior &&
+        (!drawReview ||
+          !beatsHeldDraw(drawReview, c.reference, leaders, rows, kept.index)))
+    )
+      throw Error("corp_explanation:retained_plan");
+  }
   if (
     "tieBreak" in receipt &&
     receipt.tieBreak?.method === "same_hq_preparation"
@@ -658,7 +687,7 @@ export function explainPlanCompetition(
     JSON.stringify(tie?.linearLeaders ?? (economicTie ? top : leaders)) !==
       JSON.stringify(top) ||
     (tie &&
-      (top.length < 2 ||
+      ((top.length < 2 && tie.method !== "retained_plan") ||
         !top.includes(tie.selected) ||
         leaders.length !== 1 ||
         leaders[0] !== tie.selected)) ||

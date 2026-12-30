@@ -23,7 +23,7 @@ it.each([
   { cash: 7, extra: 582, layer: 450, offered: false },
   { cash: 14, extra: 582, layer: 451, offered: true },
 ])(
-  "Q compares the bound project after its real defense step %j",
+  "Q distinguishes free placement from the controlled project behind layer one %j",
   ({ cash, extra, layer, offered }) => {
     const opening = developmentPosition({
       cash,
@@ -40,18 +40,37 @@ it.each([
         first.summary.legal.find((a) => a.id === first.summary.choice),
       ).toMatchObject({
         type: "install_card",
-        target: "r1",
+        target: layer === 450 ? "hq" : "new_remote",
         definition: layer,
       });
       const prep = first.summary.probe.search!.strategicChoice!;
-      validateCompetitionPriceReceipt(prep);
+      const free = validateCompetitionPriceReceipt(prep).rows!;
+      const chosen = free.find((row) => row.index === prep.selected)!;
+      const fort = first.summary.legal.find(
+        (a) => a.definition === layer && a.target === "r1",
+      )!;
+      const slotOne = prep.bindings.findIndex((b) => b.action === fort.id);
+      const alternative = free.find((row) => row.index === slotOne)!;
+      if (layer === 450) {
+        expect(chosen.attack.exposure).toBeLessThan(
+          alternative.attack.exposure,
+        );
+        if (extra === 432)
+          expect([chosen.attack.terminal, alternative.attack.terminal]).toEqual(
+            [false, true],
+          );
+      } else {
+        expect(chosen.total).toBe(alternative.total);
+        expect(chosen.schedule!.free).toBe(alternative.schedule!.free + 1);
+      }
+      verifyReplay(opening, first.state);
       const preview = first.summary.observation!;
       const agenda = opening.corp.hq.find(
         (id) => opening.cardInstances[id]!.definitionId === 424,
       )!;
       const path = preview.previews.find(
         (p) =>
-          p.option === prep.selected &&
+          p.option === slotOne &&
           p.followUps[0]?.source === agenda &&
           p.followUps[0]?.server === "r1",
       )!;
@@ -67,7 +86,12 @@ it.each([
         expect(typeof path.visit).toBe("number");
         expect(path.visit).toBeLessThanOrEqual(preview.searchLimit!);
       }
-      const second = diagnose(first.state, "Maestro", corp, true, true);
+      releaseAiMatchRuntime(opening.matchId);
+      const prepared = play(
+        opening,
+        getLegalActions(opening, "corp").find((a) => a.actionId === fort.id)!,
+      );
+      const second = diagnose(prepared, "Maestro", corp, true, true);
       verifyReplay(opening, second.state);
       const { summary } = second;
       const c = summary.probe.search!.strategicChoice!;
@@ -95,8 +119,17 @@ it.each([
         });
         return;
       }
-      expect(actual.type).toBe("draw_card");
-      expect(c.selected).toBe(c.reference);
+      if (cash >= 12 && extra !== 432) {
+        expect(actual).toMatchObject({
+          type: "install_card",
+          definition: 567,
+          target: "hq",
+        });
+        expect(reason).toBe("change");
+      } else {
+        expect(actual.type).toBe("draw_card");
+        expect(c.selected).toBe(c.reference);
+      }
       if (!offered) {
         expect(
           rows?.some((row) => c.bindings[row.index]!.action === installed.id) ??
@@ -110,7 +143,7 @@ it.each([
         site: "r1",
       });
       const slot = c.bindings.indexOf(actions[0]!);
-      expect(reason).toBe("conditional_reference");
+      expect(reason).toBe("change");
       expect(
         rows!.filter((r) => c.bindings[r.index]!.additionalScore),
       ).toHaveLength(extra === 405 ? 2 : 1);
@@ -176,10 +209,10 @@ it.each([
               p.fortComparison && p.followUps[0]?.source === sibling.source,
           ),
         ).toBe(false);
-        const legal = getLegalActions(first.state, "corp").find(
+        const legal = getLegalActions(prepared, "corp").find(
           (a) => a.actionId === sibling.id,
         )!;
-        const placed = play(first.state, legal);
+        const placed = play(prepared, legal);
         expect(placed.corp.servers.find((s) => s.id === "r1")!.root).toContain(
           sibling.source,
         );
@@ -243,7 +276,7 @@ it.each([
       )!;
       expect(credit.schedule).toMatchObject({ kind: "second", advance: 5 });
       const selected = summary.legal.find((a) => a.id === summary.choice)!;
-      if (extra === 431 || extra === 432) {
+      if (extra === 432) {
         expect(selected).toMatchObject({
           type: "install_card",
           definition: 567,
@@ -300,14 +333,39 @@ it.each([
           selected: credit.index,
           reason: "safer_leader_keeps_liquidity_at_same_score_window",
         });
+        expect(receipt.economicTie).toEqual(priorRanking.economicTie);
+        expect(c.selected).toBe(credit.index);
+        expect(summary.choice).toBe(c.bindings[credit.index]!.action);
         if (extra === 431) {
-          expect(receipt.economicTie?.reason).toBe(
-            "safer_measured_leader_over_credit",
+          // The HQ upgrade reduces exposure but loses the second-turn
+          // score. Isolate the actual cost that broke the former tie.
+          const upgrade = receipt.rows!.find((r) => {
+            const move = summary.legal.find(
+              (a) => a.id === c.bindings[r.index]!.action,
+            )!;
+            return move.definition === 567 && move.target === "hq";
+          })!;
+          expect(upgrade).toMatchObject({
+            optionalPlacement: true,
+            schedule: { kind: "none", free: 0, shortfall: 4, jointRez: 12 },
+            demand: { target: 4, free: 0, price: 3 },
+          });
+          expect(upgrade.attack.exposure).toBeLessThan(credit.attack.exposure);
+          expect(upgrade.total + upgrade.demand!.price).toBe(credit.total);
+          const withoutDemand = rankCorpPlans(
+            receipt.rows!.map((r) =>
+              r === upgrade ? { ...r, total: r.total + r.demand!.price } : r,
+            ),
+            c.reference,
+            undefined,
+            undefined,
+            undefined,
+            true,
           );
-        } else {
-          expect(receipt.economicTie).toEqual(priorRanking.economicTie);
-          expect(c.selected).toBe(credit.index);
-          expect(summary.choice).toBe(c.bindings[credit.index]!.action);
+          expect(withoutDemand.economicTie).toEqual({
+            selected: upgrade.index,
+            reason: "safer_measured_leader_over_credit",
+          });
         }
         const invalid = structuredClone(c);
         delete invalid.bindings[index]!.additionalScore;

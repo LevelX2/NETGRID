@@ -1,5 +1,6 @@
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { afterEach, expect, it } from "vitest";
+import { hashState, replayEvents, validateGameState } from "@netgrid/engine";
 import { buildEngineDeck } from "@netgrid/decks";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import { nativeStep } from "../evaluation/decision-checkpoints/terminal-score-horizon.native.test-support";
@@ -147,6 +148,88 @@ it("installs two distinct programs and closes rather than consuming another copy
   expect(
     steps[4]!.input.legalActions.some((a) => a.type === "gain_credit"),
   ).toBe(true);
+});
+
+it("assigns the breaker install to Coverage only outside the program grant", () => {
+  const opening = play(25, 25, 25)[0]!;
+  const template: AiDecisionInputWithDeckCapabilities = opening.input;
+  const decide = (state: typeof opening.stateBefore) => {
+    const input = buildAiDecisionInput(state, "runner", {
+      difficulty: template.difficulty,
+      ownDeckSnapshot: template.ownDeckSnapshot!,
+    });
+    const decision = chooseAiAction(input);
+    const legalAction = input.legalActions.find(
+      (a) => a.actionId === decision.actionId,
+    )!;
+    const plan = assertRoute({ input, decision, legalAction });
+    return { input, decision, legalAction, plan };
+  };
+  // Same affordable Wizard's Book and unrevealed ICE in both windows.
+  const offerBreaker = (state: typeof opening.stateBefore) => {
+    RealEngineFixtureBuilder.forState(state)
+      .withRunnerCardInGrip(285)
+      .withRunnerCredits(10)
+      .withCorpIceOnServer("hq", 73);
+    expect(validateGameState(state).ok).toBe(true);
+    return state;
+  };
+  const bookDispositions = ({ input, plan }: ReturnType<typeof decide>) => {
+    const book = input.playerView.own.gripOrHq.find(
+      (c) => c.definitionId === 285,
+    )!;
+    const install = input.legalActions.find(
+      (a) => a.type === "install_card" && a.source === book.instanceId,
+    )!;
+    expect(install).toBeDefined();
+    return plan.dispositions.filter((d) => d.actionId === install.actionId);
+  };
+  resetResidentPlanPortfolioMemory();
+  const ordinary = decide(offerBreaker(structuredClone(opening.stateBefore)));
+  expect(bookDispositions(ordinary)).toMatchObject([
+    {
+      ownerModuleId: "runner.rig_and_coverage",
+      evidenceCode:
+        "runner_coverage_install_deferred_for_current_preparation_phase",
+    },
+  ]);
+
+  resetResidentPlanPortfolioMemory();
+  const entry = decide(opening.stateBefore);
+  expect(entry.legalAction.type).toBe("play_event");
+  const start = offerBreaker(
+    nativeStep(
+      opening.stateBefore,
+      entry.legalAction,
+      entry.decision.selectedChoices,
+    ),
+  );
+  let state = start;
+  for (const type of [
+    "install_card",
+    "install_card",
+    "stop_restricted_action_sequence",
+  ]) {
+    const step = decide(state);
+    expect(step.legalAction.type).toBe(type);
+    expect(step.plan.selectedPlan?.moduleId).toBe(
+      "runner.develop_board_and_hand",
+    );
+    expect(step.plan.leafExecutorInstanceId).toBe(
+      entry.plan.leafExecutorInstanceId,
+    );
+    expect(bookDispositions(step)).toMatchObject([
+      {
+        ownerModuleId: "runner.develop_board_and_hand",
+        evidenceCode:
+          "runner_restricted_program_sequence_action_not_next_committed_target",
+      },
+    ]);
+    state = nativeStep(state, step.legalAction, step.decision.selectedChoices);
+  }
+  expect(
+    replayEvents(start, state.eventLog.slice(start.eventLog.length)),
+  ).toMatchObject({ ok: true, actualFinalStateHash: hashState(state) });
 });
 
 it("assigns an unused defense install only to Development during the committed sequence", () => {
