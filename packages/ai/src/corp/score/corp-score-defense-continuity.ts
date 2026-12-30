@@ -103,6 +103,7 @@ export function corpResidentScoreProjectIdentities(
 export function corpRemoteHasEngineQuotedReusableScoreFriction(
   input: AiDecisionInput,
   serverId: string,
+  availableCredits?: number,
 ): boolean {
   const server = input.playerView.servers.find(
     (candidate) => candidate.id === serverId && isRemoteServerId(candidate.id),
@@ -110,10 +111,16 @@ export function corpRemoteHasEngineQuotedReusableScoreFriction(
   if (!server || server.root.length > 0 || server.ice.length === 0) {
     return false;
   }
+  function payable(ice: VisibleCard, cash: number) {
+    const quote = corpInstalledIceInteractionRezQuote(input, ice, serverId);
+    return !!quote && quote.finalCredits <= cash;
+  }
   return server.ice.some((ice) =>
     ice.rezzed === true
       ? (ice.effectiveRunQuote?.subroutines.length ?? 0) > 0
-      : corpIceHasExactPostRezRunFriction(input, ice, serverId),
+      : availableCredits === undefined
+        ? corpIceHasExactPostRezRunFriction(input, ice, serverId)
+        : payable(ice, availableCredits),
   );
 }
 

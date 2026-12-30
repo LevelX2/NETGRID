@@ -35,18 +35,21 @@ export function corpScoreHasCurrentContestedInstallAdmission(
     actionIds?: string[];
     routeAssessment?: string;
     agendaWindowComparison?: CorpAgendaWindowComparison;
+    capacityAttempt?: { version: number; action: string } | undefined;
   },
 ): boolean {
   const comparison = project.agendaWindowComparison;
   return (
     project.phase === "install_agenda" &&
     project.feasible &&
-    comparison?.knowledge === "known" &&
-    comparison.stateVersion === input.playerView.stateVersion &&
-    project.actionIds?.includes(comparison.actionId) === true &&
-    (comparison.disposition !== "increases_access_exposure" ||
-      project.routeAssessment === "corp_uncontested_decoy_bluff" ||
-      project.routeAssessment === "corp_contested_install_trial")
+    ((project.capacityAttempt?.version === input.playerView.stateVersion &&
+      project.actionIds?.includes(project.capacityAttempt.action) === true) ||
+      (comparison?.knowledge === "known" &&
+        comparison.stateVersion === input.playerView.stateVersion &&
+        project.actionIds?.includes(comparison.actionId) === true &&
+        (comparison.disposition !== "increases_access_exposure" ||
+          project.routeAssessment === "corp_uncontested_decoy_bluff" ||
+          project.routeAssessment === "corp_contested_install_trial")))
   );
 }
 

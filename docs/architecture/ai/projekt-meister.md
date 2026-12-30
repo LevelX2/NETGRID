@@ -1813,13 +1813,43 @@ bewertet. H legte den Konzernputsch in das erste Außenfort. Zwei ICE
 bedeuteten dort bei neun Credits nur eine bezahlbare Aktivierung.
 Hilfe von innen konnte diese erste Begegnung umgehen.
 
-**Nächste Gegenprobe.** Für dieselbe Agenda die Fortsetzung im besten
-vorhandenen Fort, den Verbleib im HQ und einen weiteren Fortbau bis zur
-frühesten Wertung vergleichen. Für ein angreifbares Projekt Kosten,
-Entwicklungsfrist, gemeinsame Rez-Reserve und Folgen eines Diebstahls
-offenlegen. Eine drohende Niederlage gesondert prüfen. Nur gleichzeitig
-verfolgbare Projekte sollten eigene Forts blockieren. Erst bei vergleichbar
-bewerteten Wegen lässt sich die Risikoneigung beurteilen.
+**Wann der Versuch beginnt.** Die [Wertung](../../../packages/ai/src/corp/score/score-hq-capacity-conversion.ts)
+prüft bei vollem Agenda-HQ auch einen bezahlbaren, angreifbaren Weg.
+Mit acht Credits und zwei Klicks kann H erst den fehlenden Credit
+nehmen und dann den Konzernputsch einbauen. Bei neun Credits decken
+fünf die Entwicklung und vier die ausgewählte Abwehr. Die Feuerwall in
+Fort 2 wäre für fünf aktivierbar, das ICE in Fort 1 für 13 nicht.
+Der Rez der Feuerwall käme zu dieser Abwehrrechnung hinzu.
+Ein Angriff kann also die weitere Entwicklung verzögern. Zwei Punkte
+aus diesem Fort allein reichen dem Runner bei vier Punkten nicht zum Sieg.
+
+Bei den getrennt wiederhergestellten Entscheidungen 86 und 87 wählt
+die Modulauswahl jetzt diese Agenda in Fort 2. Die historische Engine
+bestätigt bei 86 noch einen Entwicklungsmarker. Bei 93 entfällt der
+Vorschlag für das dritte Fort. Bei 98 und 114 nutzt die Handauswahl
+vorhandene Forts. Bei 99 und 115 empfiehlt die H-Prüfung, mit dem
+Rez der offenen Datenmaurer bis zum Anlauf zu warten. Die gespeicherten
+KI-Eingaben enthalten keine interaktive Vorschau des ganzen Zuges.
+Die Einzelprüfungen bilden daher keinen neuen gemeinsamen Spielverlauf.
+
+Die [eigenständige Kontrollstellung](../../../packages/ai/src/simulation/meister-capacity.native.test.ts)
+prüft den ganzen H-Planer ab acht und neun Credits. Er baut den
+Konzernputsch jeweils bis zum letzten Klick hinter der Feuerwall ein.
+Passt der Runner zweimal, entwickelt H erst dreimal und dann zweimal
+und wertet. In der Gegenprobe mit zehn Credits und direktem Angriff
+auf das Fort aktiviert H die Feuerwall für fünf Credits. Fehlt am letzten
+Klick die gemeinsame Reserve oder würde der Diebstahl das Spiel sofort
+entscheiden, unterbleibt der Einbau.
+Die [Fortwahl und die Aktivierung](corp-plan-contracts.md#offene-forts-und-späte-aktivierung)
+bleiben getrennte Entscheidungen. Ob diese Entscheidungen die
+Gewinnquote verbessern, bleibt offen.
+
+**Offene Kontrolle.** In den älteren Stellungen G, Q, R und T weichen
+16 Erwartungen schon vor dieser Änderung ab. Bei G wechselt H die
+Empfehlung. Bei den übrigen Fällen beginnt H meist mit HQ-Schutz,
+einmal mit einem neuen Fort. Damit erreichen diese Tests die geplante
+Folgeentscheidung nicht. Diese Ausgangslagen getrennt von der Bewertung
+des erzwungenen zweiten Klicks prüfen.
 
 ### Frühere Versuche nachprüfen
 

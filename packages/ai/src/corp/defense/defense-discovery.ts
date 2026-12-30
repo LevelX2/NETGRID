@@ -1,3 +1,4 @@
+import { capacityFundingWindow } from "../score/score-hq-capacity-conversion";
 import { knownExactInstallRouteCreditCost } from "./ice-install-facts";
 import { markerOrderSignals } from "./marker-order";
 import {
@@ -1432,6 +1433,7 @@ export function buildCorpDefenseProtectionSignals({
       candidates,
       centralDefenseAllocation,
     );
+  const fundingWindow = capacityFundingWindow(input, scoreProjects);
   const selectedScoreProtectionSignals: CorpDefenseSignal[] =
     scoreProjects.flatMap((project) => {
       const defense = project.terminalDefense;
@@ -1475,9 +1477,62 @@ export function buildCorpDefenseProtectionSignals({
       continue;
     }
     resources?.examine(project, "examined");
-    if (scan.productiveRoutes.length > 0) {
+    // A tax on a hypothetical empty server is measured against the
+    // best available destination for this agenda, not an empty board.
+    // Keep an actual stop or an improvement that pays for its extra cost.
+    const routes = scan.productiveRoutes.filter(({ projection }) => {
+      if (
+        input.profileId !== "corp-maestro-v0.1-hard" ||
+        project.serverId !== "new_remote" ||
+        project.phase !== "install_agenda" ||
+        projection.effect !== "progress" ||
+        !project.agendaInstanceId
+      )
+        return true;
+      const next = projection.after.protection;
+      if (
+        next.runnerAccessSuccessProbability.numerator !==
+        next.runnerAccessSuccessProbability.denominator
+      )
+        return true;
+      return !scoreProjects.some((p) => {
+        if (
+          p.phase !== "install_agenda" ||
+          p.agendaInstanceId !== project.agendaInstanceId ||
+          !p.serverId ||
+          !isRemoteServerId(p.serverId) ||
+          !input.playerView.servers.some(
+            (s) => s.id === p.serverId && !s.root.length && s.ice.length,
+          ) ||
+          p.routeAssessment ===
+            "corp_recently_compromised_score_remote_requires_reprotection"
+        )
+          return false;
+        const quote = p.protectionNeed?.agendaInstallProtection;
+        const old = quote?.assessment;
+        if (
+          !quote ||
+          quote.observedAtStateVersion !== input.playerView.stateVersion ||
+          old?.knowledge !== "known" ||
+          old.rezSearchIncomplete ||
+          !old.preservesHardClickReserve ||
+          !old.preservesScoreCreditReserve ||
+          old.totalSelectedAgendaPointCost
+        )
+          return false;
+        const extraCost =
+          knownExactInstallRouteCreditCost(projection) -
+          old.totalSelectedRezCost;
+        const extraTax =
+          old.protection.runnerCreditsRemainingOnBestAccessPath -
+          next.runnerCreditsRemainingOnBestAccessPath;
+        return old.fundedProtection || extraTax <= extraCost;
+      });
+    });
+    if (scan.productiveRoutes.length && !routes.length) continue;
+    if (routes.length > 0) {
       selectedScoreProtectionSignals.push(
-        ...scan.productiveRoutes.map(({ candidate, projection }) => ({
+        ...routes.map(({ candidate, projection }) => ({
           kind: "score_protection_install" as const,
           defenseId: `score-protection-install:${project.projectId}:${candidate.actionId}`,
           serverId: projection.targetServerId,
@@ -1525,7 +1580,7 @@ export function buildCorpDefenseProtectionSignals({
       break;
     }
     const protectionNeed = project.protectionNeed;
-    if (!protectionNeed) continue;
+    if (!protectionNeed || project.capacityDevelopment || fundingWindow) continue;
     const drawSignals: CorpDefenseSignal[] = candidates.flatMap((candidate) => {
       if (!corpDefenseCandidateProjectsCardDraw(candidate)) return [];
       // The exact draw need and admission own follow-up capacity, including
