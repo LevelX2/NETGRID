@@ -1,3 +1,4 @@
+import { expectReplayStable } from "./proteus-replay-assertion";
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -414,15 +415,6 @@ function executeRunScopedBlackOpsRezHook(
     true,
     legalAction,
   );
-}
-
-function expectReplayStable(before: GameState, after: GameState): void {
-  const replay = replayEvents(
-    before,
-    after.eventLog.slice(before.eventLog.length),
-  );
-  expect(replay.ok).toBe(true);
-  expect(hashState(replay.state)).toBe(hashState(after));
 }
 
 describe("Proteus PRO015 Bad-Publicity Run/Replacement Suite", () => {

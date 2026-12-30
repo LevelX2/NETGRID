@@ -32,8 +32,8 @@ schedule after paying to defend its servers.
 
 [Proper Engine](architecture/engine/proper-engine.md) reviews the Rules
 Engine for errors and repeated work. The static review is complete.
-Check the proposed simplifications for installed cards, fort counters and
-replay against current behavior.
+The shared installed-card lookup, fort counters and Proteus replay checks are integrated.
+Next, verify the Broker assertions and Corp test setup against the current tests.
 
 ### Better Tests
 

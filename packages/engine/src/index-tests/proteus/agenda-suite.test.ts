@@ -1,3 +1,4 @@
+import { expectReplayStable } from "./proteus-replay-assertion";
 import { describe, expect, it } from "vitest";
 import {
   addCorpCardToHqForTest,
@@ -249,15 +250,6 @@ function accessTopCard(
 ): GameState {
   openAccess(state, serverId);
   return apply(state, "runner", (action) => action.type === "access_card");
-}
-
-function expectReplayStable(before: GameState, after: GameState): void {
-  const replay = replayEvents(
-    before,
-    after.eventLog.slice(before.eventLog.length),
-  );
-  expect(replay.ok).toBe(true);
-  expect(hashState(replay.state)).toBe(hashState(after));
 }
 
 describe("Proteus PRO013 agenda suite behavior", () => {

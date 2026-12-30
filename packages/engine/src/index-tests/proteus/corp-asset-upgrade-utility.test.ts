@@ -1,3 +1,4 @@
+import { expectReplayStable } from "./proteus-replay-assertion";
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -265,15 +266,6 @@ function applyLegal(state: GameState, side: Side, actionId: string): GameState {
   });
   if (!result.ok) throw new Error(result.error.message);
   return result.state;
-}
-
-function expectReplayStable(before: GameState, after: GameState): void {
-  const replay = replayEvents(
-    before,
-    after.eventLog.slice(before.eventLog.length),
-  );
-  expect(replay.ok).toBe(true);
-  expect(hashState(replay.state)).toBe(hashState(after));
 }
 
 function openCorpTraceBidWindow(

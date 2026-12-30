@@ -1,3 +1,4 @@
+import { poxCountersForServer, spyCountersForServer } from "../state/fort-counter-readers";
 import { corpIceInstallBaseCost } from "../payment/central-ice-install-floor";
 import {
   type CardDefinition,
@@ -15,20 +16,6 @@ import { fortVirusCounterEffectCount } from "../../mechanics/fort-virus-counter-
 export function createZoneRuntimeServices(): import("./zone-runtime-port").ZoneRuntimePort {
   function outermostIceIndex(server: CorpServer): number {
     return server.ice.length - 1;
-  }
-
-  function poxCountersForServer(
-    state: GameState,
-    serverId: Exclude<ServerId, "new_remote">,
-  ): number {
-    return Math.max(0, Math.floor(state.poxCountersByServer?.[serverId] ?? 0));
-  }
-
-  function spyCountersForServer(
-    state: GameState,
-    serverId: Exclude<ServerId, "new_remote">,
-  ): number {
-    return Math.max(0, Math.floor(state.spyCountersByServer?.[serverId] ?? 0));
   }
 
   function poxInstallTax(
