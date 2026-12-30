@@ -1075,6 +1075,7 @@ describe("Proteus PRO017 action economy and debt suite", () => {
       const before = structuredClone(state) as GameState;
       const after = applyLegal(state, "runner", actions[0]!);
       expect(after.runner.clicks).toBe(before.runner.clicks - 1);
+      if (roll === 6) expect(after.actionEconomy?.grants ?? []).toHaveLength(0);
       expectReplayStable(before, after);
     }
   });

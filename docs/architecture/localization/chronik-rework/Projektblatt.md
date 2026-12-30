@@ -278,7 +278,24 @@ Fünf gezielte Kontextproben, darunter kontrollierte Root-/Projektionshooks,
 sowie fünf direkte Root-Nachbarn bestehen. Diese Proben belegen keine
 gespielte Runfolge oder mehrere reale automatische Pico-Starts.
 
-Die vorhandenen Hostfabriken müssen denselben Kontext noch über
+Der Aktionsdispatcher reicht denselben Kontext jetzt pro Ausführung an
+Turn-, Trigger-, Aktivierungs-, Play-, Installations- und Choicehostfabriken
+weiter. Seine wiederverwendbare Komposition speichert keinen Übergangskontext.
+Die Kompositionsoberfläche verwendet die tatsächlichen Rootsignaturen;
+auch der After-perform-Hook verliert den Kontext nicht mehr in seinem Typ.
+44 direkt ausgewählte Fälle bestehen: 39 Dispatcher-/Rootfälle und fünf
+native Installations-/Wiederaufnahmefälle. Die neue kontrollierte
+Fähigkeitsprobe verwendet den echten Dispatcher und dessen Aktivierungshandler,
+aber einen gebundenen Testcallback; sie belegt keine gespielte Inspektion.
+Sechs strikte Einstiegspunkte samt 2.435 importierten Programmdateien bleiben
+ohne Diagnose. Beim Installationshost bleibt der bereits bestehende zweite
+Parameter für den Wiederaufnahmegrant erhalten; der Dispatcher reicht den
+Kontext getrennt als drittes Argument. Der kanonische Port benennt den Grant
+jetzt ausdrücklich. Die native Viacox-Probe prüft zusätzlich den tatsächlichen
+Grantverbrauch nach der Installation. Die inneren Produktionshosts binden
+den Kontext weiterhin erst im folgenden Schritt an ihre Erzeuger.
+
+Die Produktionshostfabriken müssen denselben Kontext noch über
 Aktivierung, On-play-Fortsetzung, Installation und alle automatischen
 Zugstart-/Wiederaufnahmewege weiterreichen. Insbesondere dürfen gecachte
 Choice-Services ihn nicht einmalig capturen und frische Kindcollector

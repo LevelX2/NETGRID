@@ -59,7 +59,7 @@ export type ApplyActionHostCompositionHost = {
       command: EngineRandomizedTraceBidSelectionCommand,
       options?: ApplyActionOptions,
     ) => EngineRandomizedTraceBidSelectionResult;
-    afterPerformAction?: (state: GameState, legalAction: LegalAction) => void;
+    afterPerformAction?: ApplyActionCoreHost["actions"]["afterPerformAction"];
     afterRunEndCheckpoints?: ApplyActionCoreHost["actions"]["afterRunEndCheckpoints"];
     resolveDeparturePayment?: ApplyActionCoreHost["actions"]["resolveDeparturePayment"];
     afterRunnerDepartureReactions?: ApplyActionCoreHost["actions"]["afterRunnerDepartureReactions"];
@@ -72,11 +72,7 @@ export type ApplyActionHostCompositionHost = {
 };
 
 export type ApplyActionHostComposition = {
-  performAction: (
-    state: GameState,
-    legalAction: LegalAction,
-    playerAction: PlayerAction,
-  ) => void;
+  performAction: ApplyActionCoreHost["actions"]["performAction"];
   applyActionCoreHost: ApplyActionCoreHost;
   applyGameActionHost?: ApplyGameActionHost;
   replayHost?: ReplayHost;

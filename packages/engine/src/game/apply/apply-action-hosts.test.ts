@@ -1,3 +1,4 @@
+import { type ChronicleOutputContext, createChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 import type { GameState, LegalAction, PlayerAction } from "@netgrid/shared";
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
@@ -105,6 +106,55 @@ function hostFor(calls: string[]): ApplyActionHostCompositionHost {
 }
 
 describe("apply-action-hosts", () => {
+  // Actual dispatcher and handlers, controlled capability callback: this proves
+  // per-call host binding, not a played inspection or automatic-install flow.
+  it("keeps a reused composition bound to each incoming transition through precheck and capability hosts", () => {
+    const currentState = state();
+    const before = structuredClone(currentState);
+    const action = { ...legalAction("activated_card_ability"), side: "runner" as const };
+    const calls: string[] = [];
+    const definition = hostFor(calls);
+    const frames: ChronicleOutputContext[] = [];
+    const cursors: ReturnType<ChronicleOutputContext["reserveStart"]>[] = [];
+    definition.perform.turn.turnBasicExecutionHost = (targetState, output) => {
+      expect(targetState).toBe(currentState);
+      frames.push(output);
+      return { state: targetState } as never;
+    };
+    definition.perform.play.playCardExecutionHost = (targetState, output) => {
+      expect(targetState).toBe(currentState);
+      frames.push(output);
+      return { state: targetState } as never;
+    };
+    definition.perform.cardImplementation.activatedCardImplementationExecutionHost = (targetState, receivedAction, output) => ({
+      state: targetState,
+      action: { legalAction: receivedAction },
+      callbacks: {
+        handleCorpTraceDamageActivatedAbility: () => false,
+        handleScoredAgendaActivatedAbilityAction: () => false,
+        resolveActivatedCardImplementationAbility: (received) => {
+          expect(received).toBe(action);
+          frames.push(output);
+          cursors.push(output.reserveStart(), output.reserveStart());
+          return true;
+        },
+      },
+    });
+    const composition = createApplyActionHostComposition(definition);
+    const first = createChronicleOutputContext(currentState);
+    const second = createChronicleOutputContext(currentState);
+    composition.performAction(currentState, action, playerAction(action.actionId), first);
+    composition.performAction(currentState, action, playerAction(action.actionId), second);
+    expect(frames).toHaveLength(6);
+    for (const frame of frames.slice(0, 3)) expect(frame).toBe(first);
+    for (const frame of frames.slice(3)) expect(frame).toBe(second);
+    expect(first).not.toBe(second);
+    expect(cursors.slice(0, 2)).toEqual(cursors.slice(2));
+    expect(cursors[0]!.startId).not.toBe(cursors[1]!.startId);
+    expect(currentState).toEqual(before);
+    expect(action).not.toHaveProperty("chronicleOutput");
+  });
+
   it("does not import from index or contain public context field logic", () => {
     const source = readFileSync(
       new URL("./apply-action-hosts.ts", import.meta.url),
@@ -128,6 +178,7 @@ describe("apply-action-hosts", () => {
       currentState,
       action,
       playerAction(action.actionId),
+      createChronicleOutputContext(currentState),
     );
 
     expect(composition.applyActionCoreHost.actions.performAction).toBe(

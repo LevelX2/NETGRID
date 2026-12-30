@@ -190,7 +190,16 @@ Tabelle bleiben offen; keine vollständige Such-/Look-Abnahme.
 
 Der unabhängige Routennachweis `chr06b1_context_route` bindet die weitere
 Weiterleitung an die vorhandenen pro Aufruf erzeugten Hostfabriken.
-`createPerformActionExecutor` muss `hostForState(state, output)` verwenden;
+`createPerformActionExecutor` verwendet jetzt `hostForState(state, output)`
+und reicht denselben Kontext an die betroffenen ausführenden Hostfabriken.
+Die wiederverwendete Komposition ist mit zwei getrennten eingehenden
+Übergängen und demselben Zustandsinput geprüft. Das ist eine kontrollierte
+Dispatcher-/Callbackprobe, kein nativer Inspektionsnachweis. Die bestehenden
+Produktionshosts binden den Kontext noch nicht an ihre inneren Erzeuger.
+Der Installationshost hat bereits einen zweiten Parameter für einen
+Wiederaufnahmegrant. Dieser bleibt an seinem Platz; der Dispatcher reicht
+den Kontext separat im dritten Slot und benutzt im normalen Einstieg keinen
+Wiederaufnahmegrant. Der kanonische Port führt den vorhandenen Grantparameter.
 Aktivierungs- und Playhosts können den Kontext im aktuellen Aufruf binden.
 Die Singleton-Komposition in `runtime-bootstrap.ts` darf ihn nicht speichern.
 `pendingChoiceServices` in `pending-choice-runtime-hosts.ts` bleibt gecacht;

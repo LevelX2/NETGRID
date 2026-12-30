@@ -18,6 +18,7 @@ import type {
   PlayerAction,
   ServerId,
   Side,
+  TurnBoundExtraActionGrant,
 } from "@netgrid/shared";
 
 export type CardRuntimeHostPort = {
@@ -154,7 +155,10 @@ export type CardRuntimeHostPort = {
   triggerAbilityExecutionHost: (
     state: GameState,
   ) => TriggerAbilityExecutionHost;
-  installCardHost: (state: GameState) => InstallCardHost;
+  installCardHost: (
+    state: GameState,
+    resumedGrant?: TurnBoundExtraActionGrant,
+  ) => InstallCardHost;
   rezCardHost: (state: GameState) => RezCardHost;
   traceOrchestrationHost: (state: GameState) => TraceOrchestrationHost;
   activatedCardImplementationExecutionHost: (
