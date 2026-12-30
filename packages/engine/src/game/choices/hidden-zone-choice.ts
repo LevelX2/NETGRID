@@ -3,7 +3,7 @@ import type {
   ChoiceRequest,
   PlayerAction,
 } from "@netgrid/shared";
-import { selectedChoiceIds } from "./choice-validation";
+import { cardIdsForOptions, selectedChoiceIds } from "./choice-validation";
 
 export type HiddenZoneChoicePayload = {
   hiddenZoneBarrier: true;
@@ -33,14 +33,7 @@ export function selectedHiddenCardChoiceIds(
   selectedChoices: PlayerAction["selectedChoices"],
   choice: ChoiceRequest,
 ): CardInstanceId[] {
-  return selectedChoiceIds(selectedChoices).map((optionId) => {
-    const option = choice.options.find(
-      (candidate) => candidate.id === optionId,
-    );
-    if (typeof option?.value !== "string")
-      throw new Error("Die gewaehlte Kartenoption ist ungueltig.");
-    return option.value as CardInstanceId;
-  });
+  return cardIdsForOptions(choice, selectedChoiceIds(selectedChoices));
 }
 
 export function hiddenZoneChoicePayload(

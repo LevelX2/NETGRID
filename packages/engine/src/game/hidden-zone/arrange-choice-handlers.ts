@@ -1,4 +1,4 @@
-import { selectedChoiceIds } from "../choices/choice-validation";
+import { selectedChoiceCardIds } from "../choices/choice-validation";
 import { bindChoiceSource, readChoiceBindings } from "@netgrid/shared";
 import {
   choiceResolverFor,
@@ -902,20 +902,6 @@ function isCorpRdTopReorderSource(
   sourceCardId: CardInstanceId,
 ): boolean {
   return host.cards.hasCorpUtilityKind(sourceCardId, "corp_rd_top_reorder");
-}
-
-function selectedChoiceCardIds(
-  choice: ChoiceRequest,
-  playerAction: PlayerAction,
-): CardInstanceId[] {
-  return selectedChoiceIds(playerAction.selectedChoices).map((optionId) => {
-    const option = choice.options.find(
-      (candidate) => candidate.id === optionId,
-    );
-    if (typeof option?.value !== "string")
-      throw new Error("Die gewaehlte Kartenoption ist ungueltig.");
-    return option.value;
-  });
 }
 
 

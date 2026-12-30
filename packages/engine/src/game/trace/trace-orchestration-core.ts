@@ -28,7 +28,10 @@ import type {
   CancelSuccessfulTraceEffectImplementation,
   IncreaseTraceLinkEffectImplementation,
 } from "../../ability-engine/definition-types";
-import { selectedChoiceIds } from "../choices/choice-validation";
+import {
+  selectedBidAmount,
+  selectedChoiceIds,
+} from "../choices/choice-validation";
 import { limitRunActionSpendingCapacity } from "../payment/run-action-spending-cap";
 import { credits } from "../state/economy-mutation";
 import {
@@ -2095,22 +2098,6 @@ function openRunnerBidPaymentChoice(host: TraceOrchestrationHost): void {
         : "public",
   };
   state.activeSide = "runner";
-}
-
-function selectedBidAmount(
-  choice: ChoiceRequest | undefined,
-  playerAction: PlayerAction,
-): number {
-  if (!choice) throw new Error("Es ist keine Bid-Choice offen.");
-  const selectedOptionId = selectedChoiceIds(playerAction.selectedChoices)[0];
-  const selected = choice.options.find(
-    (option) => option.id === selectedOptionId,
-  );
-  const amount =
-    typeof selected?.value === "number" ? selected.value : Number.NaN;
-  if (!Number.isInteger(amount) || amount < 0)
-    throw new Error("Der Trace-Bid ist ungueltig.");
-  return amount;
 }
 
 export function calculateRunnerLinkCore(host: TraceOrchestrationHost): number {

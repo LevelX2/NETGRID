@@ -1,4 +1,4 @@
-import { selectedChoiceIds } from "../../choices/choice-validation";
+import { selectedChoiceCardIds } from "../../choices/choice-validation";
 import {
   isChoiceSourceOf,
   bindChoiceSource,
@@ -6,7 +6,6 @@ import {
 } from "@netgrid/shared";
 import type {
   CardInstanceId,
-  ChoiceRequest,
   LegalAction,
   PlayerAction,
 } from "@netgrid/shared";
@@ -217,19 +216,4 @@ function requireLegalAction(host: ScoredAgendaFlowHost): LegalAction {
 function requirePlayerAction(host: ScoredAgendaFlowHost): PlayerAction {
   if (!host.playerAction) throw new Error("Scored-Agenda PlayerAction fehlt.");
   return host.playerAction;
-}
-
-
-function selectedChoiceCardIds(
-  choice: ChoiceRequest,
-  playerAction: PlayerAction,
-): CardInstanceId[] {
-  return selectedChoiceIds(playerAction.selectedChoices).map((optionId) => {
-    const option = choice.options.find(
-      (candidate) => candidate.id === optionId,
-    );
-    if (typeof option?.value !== "string")
-      throw new Error("Die gewaehlte Kartenoption ist ungueltig.");
-    return option.value;
-  });
 }

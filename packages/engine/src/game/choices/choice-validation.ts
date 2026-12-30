@@ -2,6 +2,7 @@ import {
   isPositiveSafeInteger,
   traceCorpPaymentBalance,
   corpIceRezPaymentBalance,
+  type CardInstanceId,
   type ChoiceRequest,
   type LegalAction,
   type PlayerAction,
@@ -135,6 +136,39 @@ export function selectedChoiceIds(
   const raw = selectedChoiceIdsValue(selectedChoices);
   if (!Array.isArray(raw)) return [];
   return raw.filter((value): value is string => typeof value === "string");
+}
+
+// Only for choices whose selected options all carry card IDs. Selection
+// bounds, uniqueness and eligibility belong to validateChoiceAction.
+export function cardIdsForOptions(
+  choice: ChoiceRequest,
+  optionIds: readonly string[],
+): CardInstanceId[] {
+  return optionIds.map((optionId) => {
+    const option = choice.options.find((candidate) => candidate.id === optionId);
+    if (typeof option?.value !== "string")
+      throw new Error("Die gewaehlte Kartenoption ist ungueltig.");
+    return option.value;
+  });
+}
+
+export function selectedChoiceCardIds(
+  choice: ChoiceRequest,
+  playerAction: PlayerAction,
+): CardInstanceId[] {
+  return cardIdsForOptions(choice, selectedChoiceIds(playerAction.selectedChoices));
+}
+
+export function selectedBidAmount(
+  choice: ChoiceRequest | undefined,
+  playerAction: PlayerAction,
+): number {
+  if (!choice) throw new Error("Es ist keine Bid-Choice offen.");
+  const [optionId] = selectedChoiceIds(playerAction.selectedChoices);
+  const amount = choice.options.find((option) => option.id === optionId)?.value;
+  if (typeof amount !== "number" || !Number.isInteger(amount) || amount < 0)
+    throw new Error("Der Trace-Bid ist ungueltig.");
+  return amount;
 }
 
 function selectedChoiceIdsValue(

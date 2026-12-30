@@ -4,7 +4,10 @@ import {
   programInstallChoiceSelection,
   type InstallSelection,
 } from "../install/runner-program-install-targets";
-import { selectedChoiceIds } from "../choices/choice-validation";
+import {
+  selectedChoiceCardIds,
+  selectedChoiceIds,
+} from "../choices/choice-validation";
 import { deckSearchOrder } from "./deck-search-order";
 import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
 import { isChoiceSourceOf, readChoiceBindings } from "@netgrid/shared";
@@ -1379,20 +1382,6 @@ function parseRunnerProgramInstallMemoryTarget(
   return continuation.targetCardId;
 }
 
-
-function selectedChoiceCardIds(
-  choice: ChoiceRequest,
-  playerAction: PlayerAction,
-): CardInstanceId[] {
-  return selectedChoiceIds(playerAction.selectedChoices).map((optionId) => {
-    const option = choice.options.find(
-      (candidate) => candidate.id === optionId,
-    );
-    if (typeof option?.value !== "string")
-      throw new Error("Die gewaehlte Kartenoption ist ungueltig.");
-    return option.value;
-  });
-}
 
 function searchStackToGripTargets(
   host: HiddenZoneSearchChoiceHandlerHost,

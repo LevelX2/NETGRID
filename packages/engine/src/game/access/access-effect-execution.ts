@@ -1,4 +1,5 @@
 import { accessRigOrigin, captureRigTrash, recordAccessRigTrash } from "./rig-trash-receipt";
+import { cardIdsForOptions } from "../choices/choice-validation";
 import { accessSourceActive } from "./access-source-activation";
 import { suspendDamageCaller } from "../../mechanics/suspend-damage-caller";
 import { isCapturingDamageForQuote } from "../action-quote-projection";
@@ -1393,14 +1394,7 @@ export function selectedCardIdsFromChoice(
     throw new Error("Die gewaehlte Kartenoption ist ungueltig.");
   if (new Set(selectedOptionIds).size !== selectedOptionIds.length)
     throw new Error("Kartenoptionen duerfen nicht doppelt gewaehlt werden.");
-  return selectedOptionIds.map((optionId) => {
-    const option = choice.options.find(
-      (candidate) => candidate.id === optionId,
-    );
-    if (typeof option?.value !== "string")
-      throw new Error("Die gewaehlte Kartenoption ist ungueltig.");
-    return option.value as CardInstanceId;
-  });
+  return cardIdsForOptions(choice, selectedOptionIds);
 }
 
 export function runnerInstalledTrashCandidatesForAccessEffect(
