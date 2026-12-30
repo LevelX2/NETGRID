@@ -391,10 +391,11 @@ describe("turn plan commitment", () => {
     }
   });
 
-  it("rematerializes a future action when only its quote expiry advances", () => {
+  it("rematerializes a future action when expiry and board risk preview refresh", () => {
     const setup = scenario({ samePhase: true });
     setup.firstAction.payload = {
       ...setup.firstAction.payload,
+      corpActionRiskProjectionJson: JSON.stringify({ stateVersion: 10 }),
       postInstallRezQuoteExpiresAtStateVersion: 10,
       postInstallRezQuoteFinalCredits: 8,
     };
@@ -403,6 +404,7 @@ describe("turn plan commitment", () => {
       ...setup.firstAction,
       payload: {
         ...setup.firstAction.payload,
+        corpActionRiskProjectionJson: JSON.stringify({ stateVersion: 11 }),
         postInstallRezQuoteExpiresAtStateVersion: 11,
       },
     };

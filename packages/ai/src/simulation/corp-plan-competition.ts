@@ -33,6 +33,7 @@ import {
   type Price,
   type EconomicOpportunity,
 } from "./corp-plan-ranking";
+import { compareDrawOrder } from "./corp-draw-order";
 import { inspectIceSupply } from "./corp-ice-supply";
 import { unconfirmedHqCover } from "./corp-planned-hq-draw";
 import { earlyFortRefusal } from "./corp-early-fort";
@@ -701,6 +702,7 @@ export function preparePlanCompetition(
         transfer,
         independentActions,
         freeComparison,
+        reviewedCandidate,
         parallelAdvances,
         soleRd,
         rdDraw,
@@ -709,6 +711,7 @@ export function preparePlanCompetition(
         transfer: boolean;
         independentActions?: boolean;
         freeComparison?: boolean;
+        reviewedCandidate?: string;
         parallelAdvances?: boolean;
         soleRd?: boolean;
         rdDraw?: string;
@@ -1261,6 +1264,17 @@ export function preparePlanCompetition(
               )?.source,
             independentActions,
             soleRd,
+            freeComparison &&
+              independentActions &&
+              !transfer &&
+              !soleRd &&
+              !priced.origin &&
+              reviewedCandidate
+              ? entries.findIndex(
+                  (e) => e.binding.candidate === reviewedCandidate,
+                )
+              : undefined,
+            freeComparison,
           );
       if (checkAdvances && ranked.reason === "change") {
         const leader = rows.find((row) => row.index === ranked.leaders[0]);
@@ -1289,6 +1303,23 @@ export function preparePlanCompetition(
         v.own.gripOrHq.some((card) => card.known && card.type === "agenda")
       )
         ranked.reason = "unconfirmed_hq_cover";
+      const drawOrder =
+        freeComparison &&
+        independentActions &&
+        central &&
+        !transfer &&
+        !priced.origin &&
+        (ranked.reason === "change" || ranked.reason === "reference") &&
+        ranked.leaders.length === 1 &&
+        v.own.clicks === 3
+          ? compareDrawOrder(
+              s.input,
+              options,
+              entries.map((e) => e.binding.action),
+              rows,
+              ranked.leaders[0]!,
+            )
+          : undefined;
       const offense = singleProject
         ? reviewOffense(rows, reference)
         : undefined;
@@ -1309,6 +1340,12 @@ export function preparePlanCompetition(
             ? { originDevelopment: priced.origin.development }
             : {}),
           ...ranked,
+          ...(drawOrder
+            ? {
+                drawOrder,
+                ...(drawOrder.preferred ? { reason: "conditional_draw" } : {}),
+              }
+            : {}),
         },
         options,
         ...(extra.length && slots.length === entries.length

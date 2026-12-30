@@ -149,7 +149,11 @@ function centralTie(
         offer.outlook &&
         offer.outlook.after.free >= 0 &&
         !row.attack.terminal &&
-        row.attack.maximum === 0
+        (row.attack.maximum === 0 ||
+          (prior.attack.maximum > row.attack.maximum &&
+            row.attack[target] === 0 &&
+            row.attack.remote === 0 &&
+            offer.outlook.stop === "turn_complete"))
       );
     });
   const ends = new Map<number, CentralEnd>();
@@ -201,7 +205,13 @@ function centralTie(
     const other = ends.get(selected)!.outlook.after;
     if (
       other.free < 0 ||
-      other.attack!.rez !== end.attack!.rez ||
+      (other.attack!.rez !== end.attack!.rez &&
+        !(
+          securedEnds &&
+          end.attack!.maximum > 0 &&
+          end.free >= other.free &&
+          end.attack!.rez < other.attack!.rez
+        )) ||
       other.attack!.hq !== end.attack!.hq ||
       other.attack!.rd !== end.attack!.rd ||
       other.attack!.remote !== end.attack!.remote ||
@@ -868,6 +878,39 @@ export function preparedFortTie(tied: Price[], prior: Price) {
   };
 }
 
+// A revalidated soft continuation may settle an otherwise unresolved
+// tie with the current recommendation, never rescue an inferior line.
+function continuationTie(tied: Price[], prior: Price, index?: number) {
+  if (
+    index === undefined ||
+    index === prior.index ||
+    tied.length < 2 ||
+    !tied.includes(prior)
+  )
+    return;
+  const kept = tied.find((r) => r.index === index);
+  if (
+    !kept ||
+    kept.protected === false ||
+    kept.attack.terminal !== prior.attack.terminal ||
+    kept.attack.maximum !== prior.attack.maximum ||
+    kept.attack.exposure !== prior.attack.exposure ||
+    kept.attack.hq !== prior.attack.hq ||
+    kept.attack.rd !== prior.attack.rd ||
+    kept.attack.remote !== prior.attack.remote
+  )
+    return;
+  return {
+    linearLeaders: tied.map((row) => row.index),
+    selected: index,
+    target: "continuation" as const,
+    method: "retained_plan" as const,
+    comparisons: tied
+      .filter((r) => r !== kept)
+      .map((r) => ({ against: r.index, criterion: "revalidated", delta: 1 })),
+  };
+}
+
 export function rankCorpPlans(
   rows: Price[],
   reference: number,
@@ -876,6 +919,8 @@ export function rankCorpPlans(
   iceAt?: IceAt,
   independentActions = false,
   soleRd = false,
+  reviewedIndex?: number,
+  freeComparison = false,
 ): {
   reason: string;
   rdRace?: true;
@@ -889,9 +934,11 @@ export function rankCorpPlans(
       | typeof scoreRezTie
       | typeof fundedRdTie
       | typeof preparedFortTie
+      | typeof continuationTie
     >
   >;
   beyondVictory?: { pointsNeeded: number };
+  removesCentralLoss?: { pointsNeeded: number };
   economicTie?: NonNullable<ReturnType<typeof compareEconomicTie>>;
   transferRiskExcluded?: { index: number; reason: string }[];
 } {
@@ -914,7 +961,7 @@ export function rankCorpPlans(
   const tied = leadingPlanPrices(transfer.eligible);
   const followUp =
     independentActions && !soleRd ? fundedRdTie(tied) : undefined;
-  const tieBreak =
+  const strategicTie =
     followUp ??
     preparedFortTie(tied, prior) ??
     (tied.length > 1 && centralOptions && !tied.includes(prior)
@@ -929,9 +976,14 @@ export function rankCorpPlans(
         ? scoreRezTie(tied, prior)
         : undefined);
   const economicTie =
-    independentActions && tied.length > 1 && !tieBreak
+    independentActions && tied.length > 1 && !strategicTie
       ? compareEconomicTie(tied, prior)
       : undefined;
+  const tieBreak =
+    strategicTie ??
+    (!economicTie && freeComparison && independentActions && !soleRd
+      ? continuationTie(tied, prior, reviewedIndex)
+      : undefined);
   const leaders = tieBreak
     ? [tieBreak.selected]
     : economicTie
@@ -982,6 +1034,41 @@ export function rankCorpPlans(
     before.maximum >= pointsNeeded &&
     after.maximum > before.maximum &&
     after.exposure < before.exposure - 1e-9;
+  // In a free comparison of two funded central stops, a lower maximum
+  // below the victory threshold removes the immediate loss. Exposure
+  // already contributed to the ranking and cannot veto that same gain.
+  const removesLoss =
+    freeComparison &&
+    independentActions &&
+    !soleRd &&
+    pointsNeeded !== undefined &&
+    pointsNeeded > 0 &&
+    prior.centralTarget !== winner.centralTarget &&
+    secured(prior) &&
+    secured(winner) &&
+    before.terminal &&
+    before.maximum >= pointsNeeded &&
+    !after.terminal &&
+    after.maximum < pointsNeeded &&
+    winner.total > prior.total &&
+    centralOptions &&
+    [winner, prior].every((row) => {
+      const offer = centralOptions[row.index];
+      return (
+        offer?.provider === "defense" &&
+        offer.investment === "install_card" &&
+        offer.site === row.centralTarget &&
+        offer.outlook?.stop === "turn_complete" &&
+        offer.outlook.after.free >= 0 &&
+        offer.outlook.after.attack === row.attack
+      );
+    });
+  if (removesLoss && after.exposure > before.exposure)
+    return {
+      reason: "change",
+      removesCentralLoss: { pointsNeeded: pointsNeeded! },
+      ...order,
+    };
   const increased =
     (after.maximum > before.maximum && !beyondVictory) ||
     after.exposure > before.exposure ||

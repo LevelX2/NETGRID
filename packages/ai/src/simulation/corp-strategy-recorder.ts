@@ -292,9 +292,22 @@ function completeFrame(
         (choice.protectedFortPrices?.followUp
           ? "corp.score_agenda"
           : "corp.defend_servers");
+    // A soft continuation and a free defense choice both retain their
+    // real execution class even after a new independent comparison.
+    const reviewed =
+      choice.independentComparison &&
+      !choice.block &&
+      !!choice.competition &&
+      (kind === "priority" || kind === "committed") &&
+      window.selection === "direct" &&
+      link?.priority === winner.priority &&
+      choice.actionReviews?.some(
+        (row) =>
+          row.action === window.actionId && row.slots.includes(choice.selected),
+      );
     const comparable = choice.hqTransfer
       ? transfer
-      : kind === "plan" || central || race;
+      : kind === "plan" || central || race || reviewed;
     if (
       !link ||
       choice.index !== index ||
@@ -304,7 +317,14 @@ function completeFrame(
           !comparable ||
           (!race &&
             !choice.values &&
-            choice.competition?.reason !== "change") ||
+            choice.competition?.reason !== "change" &&
+            !(
+              choice.competition?.reason === "conditional_draw" &&
+              "drawOrder" in choice.competition &&
+              choice.competition.drawOrder?.preferred &&
+              choice.competition.drawOrder.draw === choice.selected &&
+              window.actionType === "draw_card"
+            )) ||
           window.selection !== "direct")) ||
       (choice.values && !comparable) ||
       (choice.competition?.reason === "change" &&

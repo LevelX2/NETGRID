@@ -269,7 +269,7 @@ export function executionExpectationFromLegalAction(params: {
     ),
     payloadFingerprint: legalActionPartFingerprint(
       "turn-step-payload",
-      materialExecutionPayload(params.legalAction.payload ?? {}),
+      executionPayload(params.legalAction),
     ),
     expectedStateDeltaCodes: sortedUnique(params.expectedStateDeltaCodes),
     ...(params.expectedNextPlanningFingerprint
@@ -1172,12 +1172,23 @@ function legalActionExpectationDrift(
     expectation.payloadFingerprint !==
       legalActionPartFingerprint(
         "turn-step-payload",
-        materialExecutionPayload(legalAction.payload ?? {}),
+        executionPayload(legalAction),
       )
   ) {
     return "material_choice_drift";
   }
   return undefined;
+}
+
+// A Corp risk projection describes the whole board at the time of the
+// quote. The planner rebuilds it at the next decision. It is not a choice
+// submitted to the engine. Keep every material cost, target and effect.
+function executionPayload(action: LegalAction) {
+  const payload = action.payload ?? {};
+  if (action.side !== "corp" || !("corpActionRiskProjectionJson" in payload))
+    return materialExecutionPayload(payload);
+  const { corpActionRiskProjectionJson: _projection, ...terms } = payload;
+  return materialExecutionPayload(terms);
 }
 
 function materialExecutionPayload(value: unknown): unknown {

@@ -1087,6 +1087,7 @@ export function prepareCorpTurnPlanner(params: {
     finish(
       currentStep?: TurnRemainderSearchResult,
       free = false,
+      reviewed?: TurnPlanningHeadCandidate,
     ): CorpTurnPlannerShadowResult {
       const ranked = currentStep ?? (fullSearch ??= searchWithPreparations());
       const scoreSupport =
@@ -1358,6 +1359,9 @@ export function prepareCorpTurnPlanner(params: {
                     )
                 : undefined,
               params.runtimeResult.portfolio.turnPlanCommitment,
+              independent && !scoreSupport && !scoreOrder
+                ? reviewed?.candidateId
+                : undefined,
             )
           : undefined;
       const strategicChange =
@@ -1614,7 +1618,10 @@ export function prepareCorpTurnPlanner(params: {
     },
     ...(params.strategyRequest
       ? {
-          afterContinuation(continued: boolean) {
+          afterContinuation(
+            continued: boolean,
+            reviewed?: TurnPlanningHeadCandidate,
+          ) {
             const receipt = strategyProbe?.search?.strategicChoice;
             if (!receipt) throw Error("corp_strategy:missing_comparison");
             if (continued) receipt.block = "retained";
@@ -1623,7 +1630,7 @@ export function prepareCorpTurnPlanner(params: {
               (params.strategyRequest?.evaluate ||
                 params.strategyRequest?.compete)
             )
-              return prepared.finish(undefined, true);
+              return prepared.finish(undefined, true, reviewed);
             confirmSearch?.();
             return undefined;
           },

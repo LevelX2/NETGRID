@@ -1407,6 +1407,32 @@ den Erfolgseffekt berücksichtigt. Ob die Ausgabe dafür angemessen ist,
 bleibt offen. Die kontrollierten Varianten belegen die Entscheidungen
 und ihre Folgen. Einen Spielstärkegewinn belegen sie nicht.
 
+### Früh ziehen und nach dem Aufdecken weiterplanen
+
+H vergleicht bei freier Eröffnung mit einem ICE den sicheren Weg aus
+F&E-Schutz, sofortiger Einnahme und Geldklick mit einem Nachzug vor oder
+nach den beiden Kartenaktionen. Dafür müssen beide Zentralen und die
+Einnahme konkret geprüft sein. Die Schätzung gilt nur für die einfachen
+Zugriffe und Gefahren im [Reihenfolgevergleich](../../../packages/ai/src/simulation/corp-draw-order.ts).
+Die unbekannte oberste Karte liefert keinen Eingabewert.
+
+In der Kontrollstellung können neun von 46 Karten zusammen mit dem Datenwall
+beide Zentralen für fünf Credits schützen. Fünf weitere Agenden erhöhen den
+Schutzbedarf von HQ. Bei den übrigen 32 Karten bleibt die Einnahme verfügbar.
+H bewertet frühes Ziehen mit rund −61,97, die sichere Folge mit −63 und
+Ziehen nach festgelegtem ICE-Ziel mit bestenfalls −79,71. Der kleine Vorsprung
+hängt von der Schätzung der Antworten ab. Die Prüfung umfasst vier verschiedene
+Nachzüge, umgekehrte Angebotsreihenfolge und eine knappe Kasse.
+
+Nach dem Nachzug entscheidet H anhand der neuen Hand. Eine aktualisierte
+Risikoprojektion des Bretts allein entwertet die gewählte Folgeaktion nicht.
+Bei gleicher Spitzenbewertung und gleichen Zugriffsgrenzen kann der erneut
+ausführbare Plan einen offenen Gleichstand entscheiden. Geänderte Kosten,
+Pflichten und abweichende Ziele werden weiterhin geprüft. Der Fall mit dem
+teuren ICE behält die Effizienzexperten, der bezahlbare zweite Schutz
+ermöglicht den Wechsel. Die Tests belegen keine allgemeine Überlegenheit
+frühen Ziehens.
+
 ### Frühere Versuche nachprüfen
 
 Die [nächsten Gegenproben](#nächste-gegenproben) verwenden die aktuellen

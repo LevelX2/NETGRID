@@ -1,3 +1,4 @@
+import { priceDrawOrder } from "./corp-draw-order";
 import { preparedAgendaDeadlines } from "./corp-fort-value";
 import { planInstanceIdForProposal } from "../plans/plan-instance";
 import { provesRdPriorityChange } from "./corp-rd-priority-receipt";
@@ -351,6 +352,48 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
     )
       throw Error("corp_explanation:comparison_coverage");
   }
+  const order = "drawOrder" in receipt ? receipt.drawOrder : undefined;
+  if ((reason === "conditional_draw") !== !!order?.preferred)
+    throw Error("corp_explanation:draw_order");
+  if (order) {
+    const base = rows?.find((r) => r.index === order.rd);
+    const opportunity = c.options[order.draw]?.hand?.drawOpportunity;
+    const estimate = priceDrawOrder(order.terms);
+    if (
+      !base ||
+      !independent ||
+      c.block ||
+      leaders.length !== 1 ||
+      leaders[0] !== order.rd ||
+      base.centralTarget !== "rd" ||
+      !rows?.some((r) => r.index === order.hq && r.centralTarget === "hq") ||
+      c.options[order.income]?.economy !== "convert_immediate_operation" ||
+      c.options[order.rd]?.outlook?.steps[1]?.cashAfter !==
+        order.terms.cashAfterIncome ||
+      c.options[order.rd]?.outlook?.after.attack?.rez !== order.terms.iceCost ||
+      base.attack.maximum !== order.terms.heldPoints ||
+      !Number.isSafeInteger(order.terms.paired) ||
+      order.terms.paired < 1 ||
+      estimate.remaining < 0 ||
+      !c.actionReviews?.some(
+        (row) =>
+          row.slots.includes(order.draw) &&
+          "conditionalValue" in row &&
+          row.conditionalValue === estimate.early &&
+          row.reason === "conditional_value",
+      ) ||
+      c.options[order.draw]?.investment !== "draw_card" ||
+      !hidden.includes(order.draw) ||
+      opportunity?.remaining !== order.terms.stock ||
+      opportunity.agendaCopies !== order.terms.agendas ||
+      order.terms.handAfter !== c.options[order.draw]!.hand!.size - 1 ||
+      JSON.stringify(estimate) !== JSON.stringify(order.estimate) ||
+      order.preferred !==
+        (estimate.early > estimate.delayed && estimate.early > base.total) ||
+      (order.preferred && order.draw !== c.selected)
+    )
+      throw Error("corp_explanation:draw_order");
+  }
   const prior = rows?.find((row) => row.index === c.reference);
   const followUp =
     "tieBreak" in receipt && receipt.tieBreak?.method === "funded_rd_followup"
@@ -494,7 +537,7 @@ export function explainPlanCompetition(
           (reason === "tie") !== leaders.length > 1)) ||
     (reason === "change"
       ? c.selected === c.reference || c.selected !== leaders[0]
-      : c.selected !== c.reference) ||
+      : reason !== "conditional_draw" && c.selected !== c.reference) ||
     (reason === "reference" && c.reference !== leaders[0])
   )
     throw Error("corp_explanation:competition_selection");
