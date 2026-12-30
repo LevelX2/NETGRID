@@ -594,8 +594,8 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl.
    mehrere Projekte prüft H Kosten, Frist und Schutz je Karte und Ort.
    Für einen ungeschützten Einbau gelten die zusätzlichen Bedingungen von
    `contestedInstall`. Eine ungeklärte Zuordnung bleibt offen.
-5. Der erste Schritt darf sich nur bei einem Vorsprung gegenüber der
-   bisherigen Wahl und einer eindeutigen Bindung ändern. Beim
+5. Ein Wechsel braucht einen belegten Vorsprung oder einen begründeten
+   Gleichstand und eine eindeutige Bindung. Beim
    [Zentralenschutz](#verteidigung-der-zentralen-und-früher-fortbau)
    können mehrere ICE denselben Zielvorsprung belegen. Die maximale
    und die erwartete Punktexposition dürfen dabei nicht steigen. Ein neu
@@ -604,6 +604,22 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl.
    der Simulator jeden weiteren Schritt gegen ein frisches eindeutiges
    Angebot derselben Partie und desselben Zuges. Eine folgende Planwahl
    kann die Prognose bestätigen oder von ihr abweichen.
+
+   Bei Maestro H darf eine neu bestätigte Fortsetzung einen Gleichstand
+   entscheiden. Hat der bisherige Plan nur einen Schritt, speichert
+   [der Vergleich](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+   für den nächsten Klick Prüfsummen von Kopf, sichtbarer Folgestellung
+   und dem vorgeschlagenen Geldklick, Einbau oder Entwicklungsmarker.
+   Ein beobachteter Befehl, genau eine Version Fortschritt, die bestätigte
+   Stellung und ein eindeutiges frisches Angebot sind erforderlich. Die
+   aktuelle Bewertung liefert alle Preise und Risiken erneut. Eine
+   ausgeführte Aktion mit Zufallsauswahl oder ein unbekannter Kartenzug
+   unterbricht diese Vorschau. Die Empfehlung erzeugt keine Ausführungsrechte.
+   Gegen einen verdeckten Nachzug muss jeder Nachzug geschätzt sein.
+   Der bestätigte Weg muss vorne liegen oder gleichauf sein und die
+   Risikoprüfung bestehen. Bei einfachem HQ-Zugriff kann die Schätzung
+   am letzten Klick die Zahl der von Defense nachgewiesenen bezahlbaren
+   HQ-Runs verwenden, sofern Aktivierungskosten und Exposition übereinstimmen.
 
 Der [private Bericht](corp-decision-diagnostics.md#konkurrierende-pläne-im-simulator)
 trennt die Rangfolge, die tatsächlichen Befehle und die erneute Bindung.
@@ -621,7 +637,7 @@ kürzt Zeit- und Punktebeitrag proportional zum bedingten Zugriff auf
 dieses Fort. Ausgangsstellung und alle Zugenden erhalten denselben
 Maßstab. Von mehreren erreichbaren Agenden zählt die beste einzeln
 bewertete Aussicht. Fehlt der Zielbezug, bleibt die Rechnung offen.
-Die Prämien für mögliche Siege, die allgemeine Punktexposition und
+Die allgemeine Punktexposition und
 die Sperren für einen Planwechsel bleiben unverändert. Der
 [Versuch zum Entwicklungsbonus](corp-decision-diagnostics.md#entwicklungsbonus-und-schutz-der-agenda)
 ist nur im privaten Planvergleich wählbar.
@@ -639,6 +655,30 @@ kostet die gehaltene Agenda noch einen Einbauklick. Der bedingte Zugriff
 auf genau diese Karte mindert nur ihren Entwicklungswert. Die bisherige
 Gesamtexposition, die Wertungsreserve am letzten Klick und die Bedingungen
 für einen Wechsel bleiben bestehen.
+
+Bei H bleibt ein Termin im zweiten Folgezug eine reine Zeitangabe,
+wenn der [HQ-Vergleich](../../../packages/ai/src/simulation/corp-agenda-hq.ts)
+kein freies, mit ICE verteidigtes Fort nachweisen kann. Die aktuelle
+Einbauquote muss den Zieltyp decken. Defense prüft den unmittelbaren
+Angriff und den Angriff nach dem Sparen. Zusätzliche Rez-Kosten gehen
+einmal in den Geldbedarf ein. Einbau und Wertung im selben Folgezug
+brauchen kein dazwischenliegendes Abwehrfenster.
+
+Für eine installierte Agenda ohne Zugriff bis zum Termin und ohne
+akute Niederlage zählt H den Einbau und jeden vorhandenen Marker
+mit dem Wert eines Klicks. Wartet im HQ eine weitere Agenda, gilt als
+Alternative der normale Risikopreis je Agendapunkt abzüglich der noch
+fehlenden Arbeits- und Geldklicks. H nimmt den höheren Fortschrittswert.
+Eine mögliche Gewinnwertung erhält mindestens ihren üblichen Zeitwert.
+Ohne laufendes Projekt und ohne angerechnete Aussicht in HQ vergleicht H
+die freien Credits im freien Zugvergleich mit dem kleinsten belegten
+Entwicklungsbedarf einschließlich Restreserve. Oberhalb des normalen
+Zwei-Credit-Puffers kostet eine Lücke höchstens einen Geldklick.
+Für genau ein installiertes Projekt außerhalb der Frist zählt stattdessen
+der belegte Betrag, mit dem sich die Frist noch erreichen ließe.
+Fehlende Entwicklungsklicks lassen sich so nicht kaufen. Bei mehreren
+installierten Projekten oder einem bereits erreichbaren Termin entfällt
+dieser Zusatzpreis. Mehr Geld als benötigt bringt keinen Zusatzwert.
 
 #### Aktivierung durch die nächste Wertung
 
