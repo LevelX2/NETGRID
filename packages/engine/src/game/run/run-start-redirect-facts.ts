@@ -37,8 +37,9 @@ export function visibleRunStartRedirects(
       server.statuses?.some(
         (status) =>
           status.kind === "run_prohibited" &&
-          status.reason ===
-            "required_corp_activity_during_latest_corp_turn_missing",
+          (status.reason ===
+            "required_corp_activity_during_latest_corp_turn_missing" ||
+            status.reason === "different_fort_has_persistent_run_lock"),
       )
     )
       return [];

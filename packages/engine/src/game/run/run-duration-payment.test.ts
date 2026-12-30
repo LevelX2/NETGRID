@@ -16,6 +16,9 @@ import {
   payJackOutAdditionalCost,
   payRunStartTaxCredits,
   recordRunActionSpendingCapSpend,
+  restrictedHostedCreditSourceIds,
+  restrictedHostedCredits,
+  spendRestrictedHostedCredits,
   runDurationPaymentHost,
   runJackOutAdditionalCost,
   spendRunnerRunCredits,
@@ -189,6 +192,107 @@ describe("run duration payment", () => {
     expect(state.run?.runnerRunTemporaryCredits?.remaining).toBe(0);
     expect(state.cardInstances.vewy?.counters?.bit).toBeUndefined();
     expect(state.runner.credits).toBe(9);
+  });
+
+  it("keeps purpose-specific installed sources ordered and revalidates the actual debit after rig changes", () => {
+    const s = makeState();
+    const use = "using_icebreaker_during_run_non_noisy" as const;
+    const options = { breakerId: "breaker" as CardInstanceId };
+    const installed = (
+      id: string,
+      definition: number,
+      extra: Partial<CardInstance> = {},
+    ) => {
+      s.runner.rig.programs.push(id as CardInstanceId);
+      s.cardInstances[id] = instance(
+        id,
+        definition,
+        { side: "runner", zone: "rig" },
+        { counters: { bit: 2 }, ...extra },
+      );
+    };
+    installed("host", 245);
+    installed("active-a", 283, { hostedOn: "host" as CardInstanceId });
+    installed("reserved", 283, { hostedCreditsReserved: true });
+    installed("maintenance", 283, { maintenance: true });
+    installed("other-controller", 283, { controller: "corp" });
+    installed("self-only", 1041);
+    s.cardInstances.parked = instance(
+      "parked",
+      283,
+      { side: "special", zone: "set_aside", visibility: "public" },
+      { counters: { bit: 2 } },
+    );
+    s.cardInstances.departed = instance(
+      "departed",
+      283,
+      { side: "runner", zone: "heap" },
+      { counters: { bit: 2 } },
+    );
+
+    expect(restrictedHostedCreditSourceIds(s, use, options)).toEqual([
+      "active-a",
+      "vewy",
+    ]);
+    expect(restrictedHostedCredits(s, use, options)).toBe(4);
+    expect(spendRestrictedHostedCredits(s, use, 3, options)).toMatchObject({
+      spent: 3,
+      sourceDefinitionIds: [283],
+    });
+    expect(s.cardInstances["active-a"]?.counters?.bit).toBeUndefined();
+    expect(s.cardInstances.vewy?.counters?.bit).toBe(1);
+    expect(s.cardInstances.parked?.counters?.bit).toBe(2);
+    expect(s.cardInstances.departed?.counters?.bit).toBe(2);
+    expect(s.cardInstances.reserved?.counters?.bit).toBe(2);
+    expect(s.cardInstances.maintenance?.counters?.bit).toBe(2);
+    expect(s.cardInstances["other-controller"]?.counters?.bit).toBe(2);
+    expect(s.runner.credits).toBe(10);
+
+    // Refill and change the current physical rig; a later query must be fresh.
+    s.cardInstances["active-a"]!.counters = { bit: 2 };
+    s.runner.rig.programs = s.runner.rig.programs.filter(
+      (id) => id !== "active-a",
+    );
+    s.cardInstances["active-a"]!.zone = { side: "runner", zone: "heap" };
+    expect(restrictedHostedCreditSourceIds(s, use, options)).toEqual(["vewy"]);
+    s.cardInstances.breaker!.definitionId = 248;
+    expect(restrictedHostedCredits(s, use, options)).toBe(0);
+    s.cardInstances.breaker!.definitionId = 591;
+
+    // Already public, active fort rule blocks ordinary Stealth sources.
+    s.corp.servers
+      .find((server) => server.id === "rd")!
+      .root.push("surveillance" as CardInstanceId);
+    s.cardInstances.surveillance = instance("surveillance", 585, {
+      side: "corp",
+      zone: "serverRoot",
+      serverId: "rd",
+    });
+    expect(restrictedHostedCredits(s, use, options)).toBe(0);
+
+    // A purpose-bound maintenance bank remains independent of run payment.
+    s.runner.rig.resources.push("maintenance-bank" as CardInstanceId);
+    s.cardInstances["maintenance-bank"] = instance(
+      "maintenance-bank",
+      715,
+      { side: "runner", zone: "rig" },
+      { counters: { bit: 2 } },
+    );
+    expect(restrictedHostedCreditSourceIds(s, "normal_maintenance")).toEqual(
+      [],
+    );
+    delete s.run;
+    s.timingPoint = "runner_action.main";
+    expect(restrictedHostedCreditSourceIds(s, "normal_maintenance")).toEqual([
+      "maintenance-bank",
+    ]);
+    expect(
+      spendRestrictedHostedCredits(s, "normal_maintenance", 1),
+    ).toMatchObject({
+      spent: 1,
+      sourceDefinitionIds: [715],
+    });
+    expect(s.cardInstances["maintenance-bank"]?.counters?.bit).toBe(1);
   });
 
   it("counts Wilson run spend and blocks overspend", () => {
