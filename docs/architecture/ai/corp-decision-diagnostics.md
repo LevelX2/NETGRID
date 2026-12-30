@@ -2100,6 +2100,27 @@ an, wenn beide Wege die spätere Abwehr bezahlen können. Die Zahlen
 verändern den linearen Wert nicht. Die Nachrechnung prüft Auswahl und
 Abstände gegen die ursprüngliche Spitzengruppe.
 
+#### Aufwand für den Trash und Vergleich mit dem Zugende
+
+Bei [offenen Forts](corp-plan-contracts.md#offene-forts-und-späte-aktivierung)
+zeigt `placement` den Einbaupreis, eine mögliche Aktivierung, die
+Platzreservierung und den bedingten Aufwand des Runners. Die zusätzlichen
+Projektionen je Einbau stehen in `activationVisits`. Sie zählen zusammen
+mit den Besuchen in `searchCoverage` gegen das Suchbudget. `impact` stellt
+Rez-Preis, Stärke und sichtbare Brecherzahlung pro ICE gegenüber.
+`blocked` gilt für diese Schicht mit den jetzt verfügbaren Mitteln.
+`supportRisk` bewertet dagegen den ganzen folgenden Runner-Zug.
+`trash_effort` löst einen Gleichstand auf. Die Differenz der Trash-Kosten
+ist kein Zuschlag zum linearen Preis.
+
+`closingRez.wait` bindet den Vergleich an das legale Zugende.
+`reviews` enthält je Aktivierung die verbleibende Kasse, die benötigte
+Rez-Reserve und das Zugriffsrisiko, soweit belegbar. `compared_wait`
+markiert das bewertete Zugende. `wait_for_approach` erlaubt Defense,
+eine freiwillige Empfehlung aufzuschieben. `compare_now` lässt die
+bestehende Auswahl bestehen. Bei `open` fehlt ein vollständiger Vergleich.
+Die ausgeführte Aktion ergibt sich weiter aus der tatsächlichen Auswahl.
+
 #### Termin eines vorbereiteten Wertungsforts
 
 Im [freien Vergleich nach der Eröffnung](corp-plan-contracts.md#vorbereitetes-wertungsfort-nach-der-eröffnung)

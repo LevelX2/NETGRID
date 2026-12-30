@@ -748,6 +748,23 @@ export function positionOutlooks(
                   card.advancementCounters < development.advancesDue,
               ),
           );
+        // Drawing can leave HQ over capacity until the last click.
+        // Then the intermediate position has no closing attack quote.
+        // Still let Defense check the other central and measure the
+        // actual joint payment at the completed endpoint.
+        const pairedCentral =
+          fairComparison &&
+          collection === "competition" &&
+          !n.path.length &&
+          view.own.clicks === 1 &&
+          move.clicks === 1 &&
+          view.own.gripOrHq.length > view.own.maxHandSize &&
+          (server === "hq" || server === "rd") &&
+          head.payload?.serverId === (server === "hq" ? "rd" : "hq") &&
+          isMaterialCentralInstall(rootOffer) &&
+          offered >= 0 &&
+          isMaterialCentralInstall(offers[offered]!) &&
+          offers[offered]!.protection?.funded;
         const rank =
           type === "score_agenda" && agenda
             ? 0
@@ -762,7 +779,7 @@ export function positionOutlooks(
                   ? 2
                   : setup || collect || sell
                     ? 2.5
-                    : transferFirst
+                    : transferFirst || pairedCentral
                       ? 2.75
                       : build || place
                         ? 3.5

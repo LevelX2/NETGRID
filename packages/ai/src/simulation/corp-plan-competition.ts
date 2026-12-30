@@ -1,3 +1,4 @@
+import { assessRootPlacement } from "../corp/defense/root-placement-value";
 import type { CorpTurnForecast, CorpTurnStep } from "@netgrid/engine";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { currentLegalActionsById } from "../actions/current-legal-action";
@@ -13,6 +14,7 @@ import type {
 } from "../plans/corp-strategy-choice";
 import {
   bestEndingSlots,
+  independentSearchLimit,
   positionContinuation,
   positionFirstAssessment,
   type VerifiedNext,
@@ -33,6 +35,7 @@ import {
   type Price,
   type EconomicOpportunity,
 } from "./corp-plan-ranking";
+import { compareDrawOrder } from "./corp-draw-order";
 import { inspectIceSupply } from "./corp-ice-supply";
 import { unconfirmedHqCover } from "./corp-planned-hq-draw";
 import { earlyFortRefusal } from "./corp-early-fort";
@@ -701,6 +704,7 @@ export function preparePlanCompetition(
         transfer,
         independentActions,
         freeComparison,
+        reviewedCandidate,
         parallelAdvances,
         soleRd,
         rdDraw,
@@ -709,6 +713,7 @@ export function preparePlanCompetition(
         transfer: boolean;
         independentActions?: boolean;
         freeComparison?: boolean;
+        reviewedCandidate?: string;
         parallelAdvances?: boolean;
         soleRd?: boolean;
         rdDraw?: string;
@@ -1087,6 +1092,16 @@ export function preparePlanCompetition(
 
       const selected = bestEndingSlots(first.length, extra, scores);
       const options = [...facts.alternatives];
+      // Only spend unused search capacity on conditional root activations.
+      // Reserve a complete round or abstain for all sites, regardless of order.
+      const reviewRoots =
+        freeComparison && searchCoverage && !partial && !transfer && !soleRd &&
+        v.own.clicks === 1 &&
+        searchCoverage.reduce((count, row) => count + row.visits, 0) +
+          selected.filter((slot) => {
+            const path = offers[slot]!.outlook?.steps;
+            return path?.length === 1 && path[0]?.inactiveRoot;
+          }).length <= independentSearchLimit(entries.length);
       const rows = selected.map<Price>((slot, i) => {
         const index = slots[i]!;
         options[index] = offers[slot]!;
@@ -1155,6 +1170,15 @@ export function preparePlanCompetition(
           ? economicOpportunityForOffer(options[index]!)
           : undefined;
         if (estimates) estimates[index]!.economy = economy;
+        const root =
+          reviewRoots &&
+          options[index]!.outlook?.steps.length === 1 &&
+          options[index]!.outlook?.steps[0]?.inactiveRoot
+            ? currentLegalActionsById(s.input).get(entries[index]!.binding.action)
+            : undefined;
+        const placement = root
+          ? assessRootPlacement(s.input, root, forecast, s.domain.scoreProjects)
+          : undefined;
         return {
           index,
           endings: [
@@ -1183,6 +1207,7 @@ export function preparePlanCompetition(
             ? { optionalPlacement: true as const }
             : {}),
           ...(economy ? { economicOpportunity: economy } : {}),
+          ...(placement ? { placement } : {}),
           components: {
             ...components,
             ...(fort ? { fort: fort.total } : {}),
@@ -1261,6 +1286,17 @@ export function preparePlanCompetition(
               )?.source,
             independentActions,
             soleRd,
+            freeComparison &&
+              independentActions &&
+              !transfer &&
+              !soleRd &&
+              !priced.origin &&
+              reviewedCandidate
+              ? entries.findIndex(
+                  (e) => e.binding.candidate === reviewedCandidate,
+                )
+              : undefined,
+            freeComparison,
           );
       if (checkAdvances && ranked.reason === "change") {
         const leader = rows.find((row) => row.index === ranked.leaders[0]);
@@ -1289,6 +1325,23 @@ export function preparePlanCompetition(
         v.own.gripOrHq.some((card) => card.known && card.type === "agenda")
       )
         ranked.reason = "unconfirmed_hq_cover";
+      const drawOrder =
+        freeComparison &&
+        independentActions &&
+        central &&
+        !transfer &&
+        !priced.origin &&
+        (ranked.reason === "change" || ranked.reason === "reference") &&
+        ranked.leaders.length === 1 &&
+        v.own.clicks === 3
+          ? compareDrawOrder(
+              s.input,
+              options,
+              entries.map((e) => e.binding.action),
+              rows,
+              ranked.leaders[0]!,
+            )
+          : undefined;
       const offense = singleProject
         ? reviewOffense(rows, reference)
         : undefined;
@@ -1309,6 +1362,12 @@ export function preparePlanCompetition(
             ? { originDevelopment: priced.origin.development }
             : {}),
           ...ranked,
+          ...(drawOrder
+            ? {
+                drawOrder,
+                ...(drawOrder.preferred ? { reason: "conditional_draw" } : {}),
+              }
+            : {}),
         },
         options,
         ...(extra.length && slots.length === entries.length

@@ -13681,7 +13681,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "6cf7c26bc86b736d9c49c3eb19ceb4d32c1868ab",
+    "observedMain": "5cd94e234532e1630fe36a161ac81b52d555e34e",
     "activeNewPackets": 13,
     "ready": 10,
     "blocked": 2,
@@ -13691,8 +13691,8 @@
     "protectedMeisterDPackets": 0,
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
-    "originalOpenTQPackets": 6,
-    "activeTestQualityPackets": 19,
+    "originalOpenTQPackets": 5,
+    "activeTestQualityPackets": 18,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13710,8 +13710,8 @@
     "remainingFilesWithUnacceptedScope": 4,
     "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
     "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
-    "acceptedOriginalTQPackets": 325,
-    "acceptedTestQualityPackets": 481,
+    "acceptedOriginalTQPackets": 326,
+    "acceptedTestQualityPackets": 482,
     "partialReturns": 1
   },
   "meisterDRelease": {
@@ -14026,8 +14026,8 @@
   ],
   "oldTQReview": {
     "date": "2026-12-30",
-    "acceptedPackets": 325,
-    "remainingPackets": 6,
+    "acceptedPackets": 326,
+    "remainingPackets": 5,
     "acceptedInThisReconciliation": [
       {
         "code": "TQ-27-F34",
@@ -14061,12 +14061,6 @@
       }
     ],
     "remaining": [
-      {
-        "code": "TQ-30-F19",
-        "url": "https://chatgpt.com/space/page_95893523d6d08191991b7c89fd912c80",
-        "title": "TQ-30-F19 · Browser · Kartenreihenfolge und Handbedienung",
-        "category": "browser_bearbeitung_offen"
-      },
       {
         "code": "TQ-30-F22",
         "url": "https://chatgpt.com/space/page_dc16f88be9488191aeee789dc22c9839",
@@ -14129,9 +14123,10 @@
         "TQ-30-F17",
         "TQ-30-F21",
         "TQ-30-F20",
-        "TQ-30-F18"
+        "TQ-30-F18",
+        "TQ-30-F19"
       ],
-      "remainingPackets": 2,
+      "remainingPackets": 1,
       "rounds": [
         "W1",
         "W2",
@@ -14152,7 +14147,8 @@
         "B13",
         "B17",
         "B16",
-        "B14"
+        "B14",
+        "B15"
       ],
       "evidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-29/Abnahmen.json"
     },
@@ -15153,6 +15149,43 @@
         "command": "corepack pnpm test:e2e tests/e2e/local-images.spec.ts tests/e2e/options.spec.ts tests/e2e/workspace-theme.spec.ts --grep-invert \"Neues Profil startet\" --project=firefox --workers=1; corepack pnpm exec playwright test tests/e2e/player-portraits.spec.ts --project=firefox --workers=1; zwei geänderte Fälle gezielt mit --grep \"Die Optionen trennen|the running game reuses\"",
         "commit": "86ae74f88a0827d10c0e504dfdd31972f747dd07",
         "round": "B14",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F19",
+        "url": "https://chatgpt.com/space/page_95893523d6d08191991b7c89fd912c80",
+        "title": "Browser · Kartenreihenfolge und Handbedienung",
+        "passed": 13,
+        "unit": "Browser-Varianten",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/e2e/netgrid-card-order.spec.ts",
+            "finalSha256": "01369c4beb1c600c2eef3b6bd7770494a78977af8835651dad582dc2bb4f4db9",
+            "gitBlob": "df34ea7d3c727242594cadd129ca803644669a98"
+          },
+          {
+            "path": "tests/e2e/netgrid-desktop-hand.spec.ts",
+            "scope": "Sechs ursprüngliche Deklarationen; neuer Fall docked actions keep keyboard focus … ausgeschlossen.",
+            "finalSha256": "e16294cc1aeb8f3963792f24bb776f44e16e267de29a5528537d749a9a602706",
+            "gitBlob": "3f2c9c62103d5082dc7fae7d4e230e2e2e5b76d0"
+          }
+        ],
+        "summary": "Zehn App-/Touchvarianten und drei eigenständige Hand-/Aktionsvarianten grün. Menü und Aktionsmarker prüfen Nähe, Zentrierung und Überlappungsfreiheit statt zufälliger Vier-/Sechs-Pixel-Abstände; die Handkartenzahl muss unter dem Kartenbereich und innerhalb der eigenen Hand stehen. Dokumentierte Sechs-Grad-Fächer, Zehn-Pixel-Dockbindung und kontrollierte Kartenmengen bleiben streng. Größere harmlose Abstände bestehen; eine falsche Kartenaktion und ein überlappendes Menü scheitern. Gegenproben bytegleich zurückgenommen, beide geänderten Fälle anschließend grün.",
+        "evidence": [
+          "B15-native-basis.json",
+          "B15-component-basis.json",
+          "B15-dense-harmloser-Abstand.json",
+          "B15-dense-falsche-Kartenbindung.json",
+          "B15-dense-falsche-Kartenbindung-Pruefung.json",
+          "B15-dense-final.json",
+          "B15-Menue-harmloser-Abstand.json",
+          "B15-Menue-ueberlappt-Ausloeser.json",
+          "B15-native-final.json"
+        ],
+        "command": "corepack pnpm test:e2e tests/e2e/netgrid-card-order.spec.ts tests/e2e/netgrid-desktop-hand.spec.ts --grep-invert \"docked actions keep keyboard focus|floating actions keep the dropped corner|docked actions and runs grow upward|every card and shortcut remains reachable\" --project=firefox --workers=1; drei ursprüngliche eigenständige Handfälle direkt mit playwright; geänderte Fälle gezielt mit --grep \"Corp and Runner can pin\" beziehungsweise \"every card and shortcut remains reachable\"",
+        "commit": "36ee837beacd0a10a967c31cf029a9a874ab8e14",
+        "round": "B15",
         "date": "2026-12-30"
       }
     ]
