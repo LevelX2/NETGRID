@@ -38,12 +38,15 @@ import {
   reviewOffense,
   scoreRaceAdjustment,
   leadingPlanPrices,
+  prefersMeasuredPlan,
+  fundedSearchTie,
   type Hold,
   type Price,
   type EconomicOpportunity,
 } from "./corp-plan-ranking";
 import { compareDrawOrder } from "./corp-draw-order";
 import { inspectIceSupply } from "./corp-ice-supply";
+import { profitableIceSearch, reviewIceSearch } from "./corp-ice-search";
 import { unconfirmedHqCover } from "./corp-planned-hq-draw";
 import { earlyFortRefusal } from "./corp-early-fort";
 import { fortOpportunity, preparedAgendaSite, transferReceipt } from "./corp-fort-opportunity";
@@ -800,8 +803,8 @@ export function preparePlanCompetition(
         v.own.corpEndTurnCreditObligation?.creditsDue
       )
         return { receipt: { basis: "turn", ...open("restricted_credits") } };
-      // An unknown first draw gets no synthetic price. It must not
-      // veto the comparison of two known plans, or lose as incumbent.
+      // Unknown draws stay outside the measured price vector. A search
+      // recommendation alone does not establish a productive continuation.
       const searchCoverage = independentActions
         ? outlooks.map((o, index) => ({
             index,
@@ -1126,6 +1129,8 @@ export function preparePlanCompetition(
         s.input.profileId === "corp-maestro-v0.1-hard"
           ? (key) => agendaDemand(s.input, windows.get(key))
           : undefined,
+        !!(independentActions && freeComparison && scoreHorizon &&
+          s.input.profileId === "corp-maestro-v0.1-hard"),
       );
       if (!priced.rows)
         return {
@@ -1572,6 +1577,59 @@ export function preparePlanCompetition(
           ranked.reason = "change";
         }
       }
+      const search = options[reference]!;
+      const measuredSearch =
+        compareTurns && !pricedReference &&
+        s.input.profileId === "corp-maestro-v0.1-hard" &&
+        search.defense?.kind === "generic" && search.defense.phase === "draw_for_ice" &&
+        search.outlook?.stop === "information_boundary" &&
+        (search.site === "hq" || search.site === "rd") &&
+        !entries[reference]!.binding.need &&
+        !drawReview?.draws.some(d => d.index === reference && d.best) &&
+        ranked.reason === "conditional_reference"
+          ? search.site
+          : undefined;
+      const allocation = s.domain.centralDefenseAllocation;
+      const drawIndex = inventory && !drawOrder && drawReview?.preferred === undefined &&
+        s.input.profileId === "corp-maestro-v0.1-hard" &&
+        (measuredSearch || pricedReference) &&
+        allocation?.status === "known" &&
+        allocation.evidence[allocation.selectedServerId].threat === "terminal"
+          ? hidden.find(i => {
+              if (measuredSearch && (reference !== i || measuredSearch !== allocation.selectedServerId))
+                return false;
+              const action = currentLegalActionsById(s.input).get(entries[i]!.binding.action);
+              return action?.type === "draw_card" && action.source === "basic_action" &&
+                options[i]?.outlook?.stop === "information_boundary" &&
+                !drawReview?.draws.some(d => d.index === i && d.best);
+            })
+          : undefined;
+      const iceSearch = drawIndex !== undefined && inventory && allocation?.status === "known"
+        ? reviewIceSearch(s.input, allocation.selectedServerId, inventory, drawIndex,
+            allocation.evidence[allocation.selectedServerId], allocation.evidence.hq.accessibleCardCount,
+            rows.flatMap(row => {
+              const option = options[row.index]!;
+              if (!option.outlook || option.site === allocation.selectedServerId ||
+                  row.hold?.counted || row.preparation || row.fort)
+                return [];
+              return [{ index: row.index, value: row.total, path: option.outlook,
+                reuse: option.site === "remote",
+                ...(row.demand ? { demand: row.demand.target } : {}) }];
+            }))
+        : undefined;
+      const preferIce = iceSearch && pricedReference &&
+        (ranked.reason === "reference" || ranked.reason === "change") &&
+        !ranked.tieBreak && !drawReview?.draws.some(d => d.best) &&
+        profitableIceSearch(iceSearch, ranked.leaders, rows);
+      if (measuredSearch) {
+        const tie = fundedSearchTie(rows, iceSearch);
+        if (tie) {
+          ranked.tieBreak = tie;
+          ranked.leaders = [tie.selected];
+        }
+        if (tie || prefersMeasuredPlan(rows, ranked.leaders, measuredSearch, iceSearch?.estimate))
+          ranked.reason = "change";
+      }
       const offense = singleProject
         ? reviewOffense(rows, reference)
         : undefined;
@@ -1605,6 +1663,9 @@ export function preparePlanCompetition(
             ? { originDevelopment: priced.origin.development }
             : {}),
           ...ranked,
+          ...(measuredSearch ? { measuredSearch } : {}),
+          ...(iceSearch ? { iceSearch } : {}),
+          ...(preferIce ? { preferredIce: iceSearch.index, reason: "conditional_draw" } : {}),
           ...(drawReview
             ? {
                 drawReview,
