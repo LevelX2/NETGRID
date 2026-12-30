@@ -1074,6 +1074,87 @@ export function quoteCorpArchivesFixedRezComposition(
   };
 }
 
+// Only the first ordinary approach. A card-driven run, a bypass, a price
+// change or a previous encounter needs its own continuation proof.
+const FIRST_APPROACH_FIELDS = {
+  runId: true,
+  runnerActionOrdinal: true,
+  attackedServerId: true,
+  phase: true,
+  startOfRunIceRepositionOpen: true,
+  position: true,
+  brokenSubroutineIndexes: true,
+  resolvedSubroutineIndexes: true,
+  ignoredSubroutineIndexes: true,
+  bartmossUsedBreakerIdsThisEncounter: true,
+  blinkUsedSubroutinesByBreakerThisEncounter: true,
+  successful: true,
+  accessCount: true,
+  badPublicityCredits: true,
+  approachedIceId: true,
+} satisfies Partial<Record<keyof NonNullable<GameState["run"]>, true>>;
+
+/** Separately prove that the fixed quotes also compose when the Corp pays
+ * for both layers. The ordinary skipped-outer quote stays conditional. */
+export function quoteCorpApproachRezPair(
+  state: GameState,
+  ice: readonly VisibleCard[],
+) {
+  const run = state.run;
+  if (
+    !run ||
+    state.pendingChoice ||
+    state.corpTemporaryInstallRezCredits ||
+    state.timingPoint !== "run.approach_ice" ||
+    run.phase !== "approach_ice" ||
+    run.position.kind !== "ice" ||
+    run.position.serverId !== run.attackedServerId ||
+    run.position.iceIndex !== ice.length - 1 ||
+    ice.length < 2 ||
+    ice.at(-1)?.instanceId !== run.approachedIceId ||
+    ice.at(-1)?.rezzed !== false ||
+    ice.at(-2)?.rezzed !== false ||
+    !onlyAllowedDefinedFields(run, FIRST_APPROACH_FIELDS)
+  )
+    return;
+  const layers = visibleFixedRezLayers(ice);
+  const outer = layers?.at(-1),
+    inner = layers?.at(-2);
+  if (
+    !layers ||
+    !outer ||
+    !inner ||
+    outer.rezzed ||
+    inner.rezzed ||
+    layers.slice(0, -2).some((c) => !c.rezzed) ||
+    inner.effectivePostRezRunQuote.targetServerId !== run.attackedServerId ||
+    outer.effectivePostRezRunQuote.targetServerId !== run.attackedServerId
+  )
+    return;
+  const skip = inner.effectivePostRezRunQuote.unrezzedOuterContinuation;
+  if (
+    skip?.runId !== run.runId ||
+    skip.skippedIceIds.length !== 1 ||
+    skip.skippedIceIds[0] !== outer.instanceId
+  )
+    return;
+  const composition = certifyFixedRezComposition(
+    state,
+    layers,
+    "first_approach",
+  );
+  if (composition.status !== "independent_fixed_branches") return;
+  return {
+    stateVersion: state.stateVersion,
+    runId: run.runId,
+    serverId: run.attackedServerId,
+    outer: outer.instanceId,
+    inner: inner.instanceId,
+    outerCredits: outer.effectiveRezCostQuote.finalCredits,
+    innerCredits: inner.effectiveRezCostQuote.finalCredits,
+  };
+}
+
 export function visibleFixedRezLayers(
   ice: readonly VisibleCard[],
 ): VisibleCorpIcePostInstallFortIce[] | undefined {
@@ -1202,7 +1283,10 @@ function fixedArchivesRezCreditCeiling(
 function certifyFixedRezComposition(
   state: GameState,
   ice: readonly VisibleCorpIcePostInstallFortIce[],
-  horizon: "current_board" | "before_runner_run" = "current_board",
+  horizon:
+    | "current_board"
+    | "before_runner_run"
+    | "first_approach" = "current_board",
 ): VisibleCorpIcePostInstallRezComposition {
   const refuse = (
     reason: Refusal,
@@ -1211,7 +1295,7 @@ function certifyFixedRezComposition(
     reason,
   });
   if (
-    state.run ||
+    (state.run && horizon !== "first_approach") ||
     state.trace ||
     state.pendingCorpCreditGainReplacement ||
     state.eventModificationHarness ||

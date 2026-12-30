@@ -86,6 +86,7 @@ import {
   centralPairBudget,
   corpQualitativeIceStagingSignal,
 } from "./corp-defense-domain-signals";
+import { terminalLayerImpact } from "./corp-terminal-agenda-defense";
 import { corpRemoteHasBoundedStagedIce } from "./corp-defense-layer-certification";
 import { corpRestrictedRezDefenseSignals } from "./corp-restricted-rez-defense";
 import { corpIceInstallCostSupportSignals } from "./corp-ice-install-cost-support";
@@ -922,8 +923,17 @@ export function buildCorpDefenseNeeds({
                   route,
                 )
               : undefined;
+          const impact =
+            (serverId === "hq" || serverId === "rd") &&
+            centralPressure === "terminal" &&
+            offServerPressure !== "terminal" &&
+            !targetCentralMissingCoverage
+              ? terminalLayerImpact(input, serverId, candidate.actionId)
+              : undefined;
           const terminalCentralInstallIsImmediatelyRelevant =
             centralPressure === "terminal" &&
+            impact !== "already_stopped" &&
+            impact !== "no_reduction" &&
             (route.progressKind === "engine_certified_access" ||
               (typeof route.rezFundingGap === "number" &&
                 route.rezFundingGap <= 3) ||
@@ -1152,6 +1162,8 @@ export function buildCorpDefenseNeeds({
                         "funded_alternative_protection" ||
                         need.rezReserveAssessment?.opportunity.reason ===
                           "assessment_unknown" ||
+                        need.rezReserveAssessment?.opportunity.reason ===
+                          "cheaper_inner_stop" ||
                         need.rezReserveAssessment?.opportunity.reason ===
                           "terminal_access_unchanged")
                         ? [need.evidenceCode]

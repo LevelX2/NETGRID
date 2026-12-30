@@ -4,6 +4,7 @@ import {
   termBudget,
 } from "../../corp-deck-playbook";
 import { needsVacantScoreFort } from "../defense/financed-score-ice";
+import { readCorpAgendaInstallScoreHorizon } from "../../actions/corp-agenda-install-score-horizon";
 import { uniqueScoreProjects } from "./score-project-reduction";
 import { corpScoreProtectionIsSatisfied } from "./score-protection-needs";
 import {
@@ -59,7 +60,6 @@ import {
 } from "./corp-score-defense-continuity";
 import {
   corpKnownDeferredLastClickScoreProject,
-  corpAgendaInstallHasCertifiedNearTermScoreHorizon,
   corpNextTurnScoreContinuationProjects,
   corpAgendaRecyclesHqAgendasIntoRd,
   corpPreferredDeckoutAgendaRecycleRouteAvailable,
@@ -563,42 +563,65 @@ export function reconcileCorpScoreProjects({
         }
       : project;
   });
-  // Spending the last click preparing another target cannot improve this same
-  // agenda's clock when an exact, protected next-turn install is ready now.
-  const fundedLastClickInstalls =
-    input.playerView.own.clicks === 1
-      ? terminalComparedScoreProjects.filter((project) => {
-          const head =
-            project.actionIds?.length === 1
-              ? candidates.find(
-                  (candidate) => candidate.actionId === project.actionIds![0],
-                )
-              : undefined;
-          const protection = corpScoringProtectionAssessment(
-            project.protectionNeed,
-          );
-          return (
-            project.feasible &&
-            project.phase === "install_agenda" &&
-            project.serverId !== undefined &&
-            project.serverId !== "new_remote" &&
-            head !== undefined &&
-            corpAgendaInstallHasCertifiedNearTermScoreHorizon(
-              input,
-              head,
-              project.serverId,
-            ) &&
-            corpScoreProtectionIsSatisfied(input, project) &&
-            protection?.knowledge === "known" &&
-            protection.preservesScoreCreditReserve &&
-            protection.preservesHardClickReserve &&
-            protection.totalSelectedAgendaPointCost === 0 &&
-            protection.protection.runnerAccessSuccessProbability.numerator ===
-              0 &&
-            (project.fundingGap ?? 0) === 0
-          );
-        })
-      : [];
+  // A preparation for a sibling site also loses the deadline when the
+  // protected installation and every remaining advance consume all clicks
+  // through next turn. Revalidate on this board, including after a run.
+  const fundedExpiringInstalls = terminalComparedScoreProjects.filter(
+    (project) => {
+      if (
+        !project.feasible ||
+        project.phase !== "install_agenda" ||
+        !project.agendaInstanceId ||
+        !project.serverId ||
+        project.serverId === "new_remote" ||
+        project.actionIds?.length !== 1
+      )
+        return false;
+      const [actionId] = project.actionIds;
+      const head = candidates.find(
+        (candidate) => candidate.actionId === actionId,
+      );
+      if (!head || head.sourceCardInstanceId !== project.agendaInstanceId)
+        return false;
+      const install = input.legalActions.find(
+        (action) =>
+          action.actionId === actionId &&
+          action.source === project.agendaInstanceId &&
+          action.payload?.serverId === project.serverId,
+      );
+      const timing =
+        install && readCorpAgendaInstallScoreHorizon(input, install);
+      if (!timing) return false;
+      const protection = corpScoringProtectionAssessment(
+        project.protectionNeed,
+      );
+      if (protection?.knowledge !== "known") return false;
+      const now = input.playerView.own.clicks;
+      if (
+        now !== 1 &&
+        (head.costProfile.costKnownStatus !== "known" ||
+          typeof head.costProfile.clickCost !== "number" ||
+          head.costProfile.clickCost + timing.maximumCurrentTurnAdvances !==
+            now ||
+          timing.maximumCurrentTurnAdvances +
+            timing.nextCorpTurnFlexibleClicks !==
+            timing.advancementRequirement ||
+          project.conversion?.remainingAdvancementClicks !==
+            timing.advancementRequirement ||
+          protection.creditsAfterDefense <
+            project.conversion.remainingScoreCredits)
+      )
+        return false;
+      return (
+        corpScoreProtectionIsSatisfied(input, project) &&
+        protection.preservesScoreCreditReserve &&
+        protection.preservesHardClickReserve &&
+        protection.totalSelectedAgendaPointCost === 0 &&
+        protection.protection.runnerAccessSuccessProbability.numerator === 0 &&
+        (project.fundingGap ?? 0) === 0
+      );
+    },
+  );
   const fundingReconciledScoreProjects = terminalComparedScoreProjects.map(
     (project) => {
       const ready =
@@ -607,7 +630,7 @@ export function reconcileCorpScoreProjects({
         !project.feasible &&
         project.protectionNeed?.baseline.knowledge === "known" &&
         !corpScoreProtectionIsSatisfied(input, project) &&
-        fundedLastClickInstalls.find(
+        fundedExpiringInstalls.find(
           (ready) =>
             ready.agendaInstanceId === project.agendaInstanceId &&
             ready.agendaPoints === project.agendaPoints &&

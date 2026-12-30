@@ -62,6 +62,22 @@ function bank(id: string, amount: number): VisibleCard {
   };
 }
 describe("public next-turn bank preparation", () => {
+  it("shares finite installments with other payouts and ordinary income", () => {
+    const source = { ...visible(390), rezzed: true, counters: { bit: 6 } };
+    const quote = visibleRunnerNextTurnPreparationCreditGain;
+    expect([0, 1, 2, 3, 4].map((n) => quote([source], n))).toEqual([
+      0, 2, 4, 6, 7,
+    ]);
+    expect(quote([{ ...source, counters: { bit: 3 } }], 3)).toBe(4);
+    expect(quote([source, bank("bank", 4)], 3)).toBe(8);
+    expect(quote([source], 3, 3)).toBe(9);
+    expect(quote([{ ...source, known: false }], 3)).toBe(3);
+    expect(quote([{ ...source, rezzed: false }], 3)).toBe(3);
+    expect(() => quote([source, source], 2)).toThrow(
+      "duplicate_visible_runner_preparation_bank",
+    );
+    expect(source.counters.bit).toBe(6);
+  });
   it("replaces a basic click with the native three-credit payout", () => {
     expect(visibleRunnerNextTurnPreparationCreditGain([bank("b", 3)], 3)).toBe(
       5,

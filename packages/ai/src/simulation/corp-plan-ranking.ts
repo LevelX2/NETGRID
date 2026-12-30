@@ -128,10 +128,29 @@ function centralTie(
   tied: Price[],
   prior: Price,
   options: readonly CentralOption[],
+  independentActions: boolean,
   iceAt?: IceAt,
 ) {
   const target = tied[0]?.centralTarget;
   if (!target || !prior.centralTarget || target === prior.centralTarget) return;
+  // A discretionary layer need not have an isolated protection quote.
+  // Allow the same ICE to change sites only when every tied, fully priced
+  // turn removes the prior terminal exposure on a jointly funded board.
+  const securedEnds =
+    independentActions &&
+    prior.attack.terminal &&
+    tied.every((row) => {
+      const offer = options[row.index];
+      return (
+        offer?.provider === "defense" &&
+        offer.investment === "install_card" &&
+        offer.site === target &&
+        offer.outlook &&
+        offer.outlook.after.free >= 0 &&
+        !row.attack.terminal &&
+        row.attack.maximum === 0
+      );
+    });
   const ends = new Map<number, CentralEnd>();
   for (const row of tied) {
     const offer = options[row.index];
@@ -140,15 +159,14 @@ function centralTie(
     if (
       row.centralTarget !== target ||
       row.attack[target] !== 0 ||
-      cover?.central !== target ||
-      cover.access !== 0 ||
+      (cover ? cover.central !== target || cover.access !== 0 : !securedEnds) ||
       !outlook ||
       outlook.limited ||
       outlook.stop !== "turn_complete" ||
       outlook.after.attack !== row.attack
     )
       return;
-    ends.set(row.index, { cover, outlook });
+    ends.set(row.index, { ...(cover ? { cover } : {}), outlook });
   }
   const finalists = tied.flatMap(({ index }) => {
     const comparisons: { against: number; criterion: string; delta: number }[] =
@@ -832,8 +850,13 @@ export function rankCorpPlans(
   const tieBreak =
     followUp ??
     (tied.length > 1 && centralOptions && !tied.includes(prior)
-      ? (centralTie(tied, prior, centralOptions, iceAt) ??
-        transferSiteTie(tied, prior, centralOptions, iceAt))
+      ? (centralTie(
+          tied,
+          prior,
+          centralOptions,
+          independentActions && !soleRd,
+          iceAt,
+        ) ?? transferSiteTie(tied, prior, centralOptions, iceAt))
       : independentActions && tied.length > 1
         ? scoreRezTie(tied, prior)
         : undefined);
