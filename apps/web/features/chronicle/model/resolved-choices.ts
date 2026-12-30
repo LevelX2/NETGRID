@@ -754,8 +754,8 @@ function projectSearch({
   replace,
   payment,
 }: ChoicePair) {
-  // The only search-to-install grant is the native revealed profile. Its
-  // mandatory receipt remains the owner even if the marker itself is damaged.
+  // The native revealed Stack-to-Grip flow (with or without an install grant)
+  // remains the owner even if its presentation marker itself is damaged.
   if ([p, q].some(payload => payload.revealedSearchInstall === true || payload.drawInstallFromSearch === true ||
     (Array.isArray(payload.chronicleParts) && payload.chronicleParts.some(part => part?.receipt?.kind === "revealedSearchInstall")))) return;
 

@@ -154,7 +154,8 @@ export function stripEventLogForHash(state: GameState): unknown {
     : {};
   const searchChoice = state.pendingChoice;
   const searchChoiceProjection = searchChoice && isChoiceSourceOf(searchChoice.source, "p3_37.search_stack_to_grip") &&
-    searchChoice.cardSearchPresentation?.installFoundCard === true && searchChoice.cardSearchPresentation.reveal === "public" &&
+    searchChoice.cardSearchPresentation?.reveal === "public" &&
+    (searchChoice.cardSearchPresentation.installFoundCard === true || searchChoice.revealedSearchOnlyOrigin !== undefined) &&
     Object.hasOwn(searchChoice, "revealedSearchInstallChronicle")
     ? (() => { const { revealedSearchInstallChronicle: _presentation, ...mechanics } = searchChoice; return { pendingChoice: mechanics }; })() : {};
   const pendingSearchInstall = state.pendingRunnerDrawInstall;

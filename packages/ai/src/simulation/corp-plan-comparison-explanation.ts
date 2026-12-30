@@ -1,4 +1,5 @@
 import { planInstanceIdForProposal } from "../plans/plan-instance";
+import { provesRdPriorityChange } from "./corp-rd-priority-receipt";
 import type { CorpStrategyBatch } from "./corp-strategy-recorder";
 import {
   economicOpportunityForOffer,
@@ -7,6 +8,7 @@ import {
 } from "./corp-plan-competition";
 import {
   compareEconomicTie,
+  scoreRezTie,
   leadingPlanPrices,
   transferRankingRows,
 } from "./corp-plan-ranking";
@@ -196,6 +198,11 @@ function matchesInstallation(
 export function validateCompetitionPriceReceipt(c: Receipt) {
   const receipt = c.competition;
   if (!receipt) throw Error("corp_explanation:missing_competition");
+  if (
+    (c.block || ("rdRace" in receipt && receipt.rdRace)) &&
+    !provesRdPriorityChange(c)
+  )
+    throw Error("corp_explanation:rd_priority");
   const { rows, leaders, reason } = receipt;
   // Legacy comparisons have none of the independent-observation triplet.
   // A malformed partial or conditional receipt must not silently become
@@ -232,7 +239,11 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
   const economicTie =
     "economicTie" in receipt ? receipt.economicTie : undefined;
   const full =
-    decided && rows?.length === c.options.length && !partial && !economicTie;
+    !c.block &&
+    decided &&
+    rows?.length === c.options.length &&
+    !partial &&
+    !economicTie;
   if (
     (reason === "restricted_credits"
       ? hidden.length > 0 || !!rows
@@ -338,6 +349,23 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
       throw Error("corp_explanation:comparison_coverage");
   }
   const prior = rows?.find((row) => row.index === c.reference);
+  const scoreTie =
+    "tieBreak" in receipt && receipt.tieBreak?.method === "prepare_score_rez"
+      ? receipt.tieBreak
+      : undefined;
+  if (
+    scoreTie &&
+    (!prior ||
+      !admissible ||
+      !c.independentComparison ||
+      leaders.length !== 1 ||
+      leaders[0] !== scoreTie.selected ||
+      JSON.stringify(scoreTie) !==
+        JSON.stringify(
+          scoreRezTie(leadingPlanPrices(admissible.eligible), prior),
+        ))
+  )
+    throw Error("corp_explanation:score_rez_tie");
   const expectedEconomic =
     rows &&
     prior &&
@@ -375,14 +403,15 @@ export function explainPlanCompetition(
       records.length ||
       (mode === "plan_competition" && !c.block) ||
       (mode &&
-        (c.values || w.observation?.scoring || c.selected !== c.reference))
+        (c.values ||
+          w.observation?.scoring ||
+          (c.selected !== c.reference && !provesRdPriorityChange(c))))
     )
       throw Error("corp_explanation:missing_competition");
     return null;
   }
   if (
     mode !== "plan_competition" ||
-    c.block ||
     w.observation?.scoring ||
     c.paths?.measured ||
     c.measuredTrial ||

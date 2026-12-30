@@ -3,12 +3,80 @@ import { reportChronicleFlowCursor } from "../../mechanics/chronicle-flow-cursor
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { activeRunnerStartGripInstallRule } from "./runner-start-grip-install";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
-import { CHRONICLE_START_SLOTS } from "@netgrid/shared";
-import type { CardDefinitionId, CardSearchPresentation, CardToGripSearchFilter, ChronicleFlowCursor, GameState, LegalAction, RevealedSearchInstallReceiptPhase } from "@netgrid/shared";
+import { runnerInstalledCardIds } from "../../mechanics/runner-installed-cards";
+import { CHRONICLE_START_SLOTS, readChoiceBindings } from "@netgrid/shared";
+import { activatedAbilityBindingForLegalAction, activatedAbilityBindingsForDefinition, onPlayAbilityBindingForDefinition } from "../../ability-engine/card-capability-binding";
+import type { CardDefinition, CardDefinitionId, CardSearchPresentation, ChoiceRequest, CardToGripSearchFilter, ChronicleFlowCursor, GameState, LegalAction, RevealedSearchInstallReceiptPhase } from "@netgrid/shared";
 
 export function revealedSearchInstallEffect(definitionId: CardDefinitionId, filter?: CardToGripSearchFilter | CardSearchPresentation["selectableFilter"]) {
   return cardImplementationForDefinitionId(definitionId)?.abilities?.flatMap(a => a.effects ?? []).find(e =>
     e.kind === "search_stack_to_grip" && (filter === undefined || e.filter === filter) && e.revealToCorp && e.shuffleAfterwards && e.installFoundCard === true);
+}
+
+/** Same public search owner, without a grant to install a found card. */
+export function revealedSearchOnlyEffect(definitionId: CardDefinitionId, filter?: CardToGripSearchFilter | CardSearchPresentation["selectableFilter"]) {
+  return cardImplementationForDefinitionId(definitionId)?.abilities?.flatMap(a => a.effects ?? []).find(e =>
+    e.kind === "search_stack_to_grip" && (filter === undefined || e.filter === filter) && e.revealToCorp && e.shuffleAfterwards && e.installFoundCard !== true);
+}
+
+type SearchOnlyOrigin = NonNullable<ChoiceRequest["revealedSearchOnlyOrigin"]>;
+type SearchOnlyProfile = Pick<SearchOnlyOrigin, "filter" | "optional" | "selectionCount" | "distinctTitleLimit">;
+type SearchInput = SearchOnlyProfile & { revealToCorp: boolean; shuffleAfterwards: boolean; installFoundCard?: true };
+
+function samePublicSearchOnlyProfile(effect: SearchInput, profile: SearchOnlyProfile): boolean {
+  return effect.revealToCorp && effect.shuffleAfterwards && effect.installFoundCard !== true &&
+    effect.filter === profile.filter && effect.optional === profile.optional &&
+    effect.selectionCount === profile.selectionCount && effect.distinctTitleLimit === profile.distinctTitleLimit;
+}
+
+/** Classify the actual choice profile, not an unrelated capability of the card. */
+export function revealedSearchOnlyChoiceProfile(choice: ChoiceRequest): boolean {
+  const bound = readChoiceBindings(choice.source, "p3_37.search_stack_to_grip");
+  return !!bound && bound.sourceDefinitionId !== undefined && bound.filter !== undefined &&
+    bound.reveal === "reveal" && bound.shuffle === "shuffle" &&
+    choice.cardSearchPresentation?.installFoundCard !== true &&
+    !!revealedSearchOnlyEffect(bound.sourceDefinitionId, bound.filter);
+}
+
+export function bindRevealedSearchOnlyOrigin(definition: CardDefinition, action: LegalAction, input: SearchInput, openedAtStateVersion: number, maxSelections: number): SearchOnlyOrigin {
+  const binding = action.type === "play_event" ? onPlayAbilityBindingForDefinition(definition) :
+    action.type === "activated_card_ability" ? activatedAbilityBindingForLegalAction(definition, action) : undefined;
+  if (!binding || (action.type !== "play_event" && action.type !== "activated_card_ability") ||
+      action.side !== "runner" || !samePublicSearchOnlyProfile(input, input) ||
+      !binding.ability.effects.some(effect => effect.kind === "search_stack_to_grip" && samePublicSearchOnlyProfile(effect, input)))
+    throw Error("revealed_search_only_origin_invalid");
+  return { sourceCardInstanceId: action.source, sourceDefinitionId: definition.id, sourceActionType: action.type,
+    sourceAbilityId: binding.sourceAbilityId, filter: input.filter, openedAtStateVersion, maxSelections,
+    ...(input.optional ? { optional: true } : {}),
+    ...(input.selectionCount !== undefined ? { selectionCount: input.selectionCount } : {}),
+    ...(input.distinctTitleLimit !== undefined ? { distinctTitleLimit: input.distinctTitleLimit } : {}) };
+}
+
+export function revealedSearchOnlyOriginMatches(state: Pick<GameState, "runner" | "cardInstances" | "specialZones" | "stateVersion">, choice: ChoiceRequest, definition: CardDefinition): boolean {
+  const origin = choice.revealedSearchOnlyOrigin;
+  const bound = readChoiceBindings(choice.source, "p3_37.search_stack_to_grip");
+  if (!origin || !bound || !revealedSearchOnlyChoiceProfile(choice) ||
+      bound.sourceCardId !== origin.sourceCardInstanceId || bound.sourceDefinitionId !== origin.sourceDefinitionId ||
+      bound.filter !== origin.filter || bound.stateVersion !== origin.openedAtStateVersion ||
+      choice.stateVersion !== origin.openedAtStateVersion || state.stateVersion !== origin.openedAtStateVersion ||
+      choice.sourceCardInstanceId !== origin.sourceCardInstanceId ||
+      choice.sourceCardDefinitionId !== origin.sourceDefinitionId || definition.id !== origin.sourceDefinitionId ||
+      choice.cardSearchPresentation?.selectableFilter !== origin.filter ||
+      choice.cardSearchPresentation?.distinctTitleLimit !== origin.distinctTitleLimit ||
+      choice.minSelections !== (origin.optional ? 0 : origin.distinctTitleLimit ?? origin.selectionCount ?? 1) ||
+      choice.maxSelections > (origin.distinctTitleLimit ?? origin.selectionCount ?? 1) ||
+      (!origin.optional && choice.maxSelections !== choice.minSelections) ||
+      choice.maxSelections !== origin.maxSelections) return false;
+  const source = state.cardInstances[origin.sourceCardInstanceId];
+  if (!source || source.definitionId !== definition.id || source.owner !== "runner" || source.controller !== "runner") return false;
+  const binding = origin.sourceActionType === "play_event" ? onPlayAbilityBindingForDefinition(definition) :
+    origin.sourceActionType === "activated_card_ability" ? activatedAbilityBindingsForDefinition(definition).find(b => b.sourceAbilityId === origin.sourceAbilityId) : undefined;
+  if (!binding || binding.sourceAbilityId !== origin.sourceAbilityId ||
+      !binding.ability.effects.some(effect => effect.kind === "search_stack_to_grip" && samePublicSearchOnlyProfile(effect, origin))) return false;
+  if (origin.sourceActionType === "play_event") return isPlayedRunnerPrepSource(state, source.instanceId);
+  return binding.ability.kind === "activated" && (binding.ability.costs.some(cost => cost.kind === "trash_source")
+    ? state.runner.heap.includes(source.instanceId)
+    : runnerInstalledCardIds(state).includes(source.instanceId));
 }
 
 /** Current native owner validates provenance before choice/payment, not during offer projection. */

@@ -1,3 +1,4 @@
+import { terminalThreatCost, winTiming } from "./corp-linear-comparison";
 import { isScoreFortLayer } from "../plans/corp-strategic-offers";
 import { centralCover, compareTurnEnds } from "../plans/corp-position-tie";
 import type { Components } from "./corp-draw-linear";
@@ -27,6 +28,7 @@ export type Price = {
   index: number;
   components: Components & { fort?: number };
   total: number;
+  rdRace?: NonNullable<ReturnType<typeof scoreRaceAdjustment>>;
   economicOpportunity?: EconomicOpportunity;
   // A placement may tie on the measured board while having no priced
   // activation or future use. It must not restore a strictly worse prior.
@@ -37,6 +39,7 @@ export type Price = {
     terminal: boolean;
     hq?: number;
     rd?: number;
+    remote?: number;
   };
   centralTarget?: "hq" | "rd";
   hqTransfer?: "secured" | "unproved";
@@ -190,7 +193,7 @@ function centralTie(
   return { ...result, ...kept, method: "reference_ice" as const };
 }
 
-// The same transfer can be better than the HQ incumbent at two sites.
+// The same transfer can beat the central defense at two sites.
 // Compare its placement costs only for the same physical ICE and sole
 // secured agenda. A different defense, timeline or risk is not a cost tie.
 function transferSiteTie(
@@ -201,9 +204,15 @@ function transferSiteTie(
 ) {
   if (
     tied.length !== 2 ||
-    options[prior.index]?.site !== "hq" ||
+    (options[prior.index]?.site !== "hq" &&
+      options[prior.index]?.site !== "rd") ||
     !iceAt ||
-    tied.some((row) => row.hqTransfer !== "secured" || row.total <= prior.total)
+    tied.some(
+      (row) =>
+        (options[prior.index]?.site === "rd"
+          ? !row.rdRace
+          : row.hqTransfer !== "secured") || row.total <= prior.total,
+    )
   )
     return;
   const a = tied[0]!,
@@ -492,20 +501,236 @@ export function transferRankingRows(rows: Price[], reference: number) {
   return { eligible, excluded };
 }
 
+// Keep access exposure, liquidity and the existing discount on a threatened
+// win. Scale only the binary terminal component, conditional on a breach.
+function combinationPrice(schedule: Price["schedule"]) {
+  const count = schedule?.opportunity?.rdCombination;
+  if (!count) return;
+  return (terminalThreatCost * count.sufficient) / count.combinations;
+}
+
+export function scoreRaceAdjustment(schedule: Price["schedule"]) {
+  const price = combinationPrice(schedule);
+  if (
+    price === undefined ||
+    !schedule?.opportunity ||
+    schedule.kind !== "next" ||
+    schedule.funding ||
+    schedule.access ||
+    schedule.opportunity.remainingPoints ||
+    schedule.opportunity.hqAgendas ||
+    schedule.opportunity.sameInstalledAgenda
+  )
+    return;
+  return {
+    price,
+    credit: terminalThreatCost - price,
+    timing: winTiming(true, schedule.draws, true),
+  };
+}
+
+export function acceptsRdRace(winner: Price, prior: Price) {
+  const adjustment = scoreRaceAdjustment(winner.schedule);
+  if (
+    !adjustment ||
+    !winner.rdRace ||
+    adjustment.price !== winner.rdRace.price ||
+    adjustment.credit !== winner.rdRace.credit ||
+    adjustment.timing !== winner.rdRace.timing ||
+    Math.abs(
+      prior.components.threat - winner.components.threat - adjustment.price,
+    ) > 1e-9 ||
+    !winner.attack.terminal ||
+    winner.attack.remote !== 0 ||
+    winner.attack.hq !== 0 ||
+    winner.attack.rd !== 1 ||
+    prior.attack.terminal ||
+    prior.attack.rd !== 0 ||
+    !prior.hold ||
+    prior.hold.window === "next" ||
+    winner.attack.exposure > prior.attack.exposure ||
+    winner.total <= prior.total + 1e-9
+  )
+    return false;
+  const progress =
+    winner.components.timing +
+    winner.components.potential -
+    prior.components.timing -
+    prior.components.potential;
+  // Saving cash or reducing average exposure cannot by itself justify a
+  // new way to lose. Even the discounted tempo gain must cover that risk.
+  return progress > adjustment.price + 1e-9;
+}
+
+// Private comparison only. Compare one physical project with holding it
+// or continuing that same project. Never pay for a hypothetical HQ run.
+// Report the conditional price even when the score deadline is too late.
+export function reviewOffense(rows: readonly Price[], reference: number) {
+  const prior = rows.find((row) => row.index === reference);
+  if (!prior) return;
+  const before =
+    prior.hold?.counted || !prior.schedule
+      ? prior.hold?.window
+      : prior.schedule.kind;
+  if (!before) return;
+  const comparisons = rows.flatMap((row) => {
+    const plan = row.schedule,
+      after = plan?.opportunity;
+    if (row === prior || !plan || !after || row.hold?.counted) return [];
+    const gain =
+      row.components.timing +
+      row.components.potential -
+      prior.components.timing -
+      prior.components.potential;
+    const cost =
+      prior.components.exposure -
+      row.components.exposure +
+      prior.components.liquidity -
+      row.components.liquidity;
+    const threat = row.components.threat - prior.components.threat;
+    const faster = plan.kind === "next" ? before !== "next" : before === "none";
+    const rd = row.attack.rd;
+    const response = row.rdRace
+      ? "win_next"
+      : rd === 0
+        ? "covered"
+        : rd === undefined
+          ? "unknown"
+          : after.reward?.status === "conditional_rd_stop" &&
+              plan.kind === "next" &&
+              !plan.access
+            ? "on_next_score"
+            : "unproved";
+    const conditional = combinationPrice(plan);
+    const terminalReason = () => {
+      if (row.rdRace)
+        return acceptsRdRace(row, prior) ? "score_race" : "race_veto";
+      if (conditional === undefined) return "runner_can_win";
+      return plan?.kind !== "next" || after?.remainingPoints
+        ? "no_next_turn_win"
+        : "race_unproved";
+    };
+    const reason = row.attack.terminal
+      ? terminalReason()
+      : row.attack.maximum > prior.attack.maximum
+        ? "higher_maximum"
+        : !faster
+          ? "no_time_saved"
+          : plan.access || plan.afterSaving?.access
+            ? "agenda_exposed"
+            : response !== "covered" && response !== "on_next_score"
+              ? "rd_deadline_unproved"
+              : gain <= cost + 1e-9
+                ? "insufficient_progress"
+                : "compare_in_play";
+    return [
+      {
+        index: row.index,
+        against: reference,
+        before,
+        after: plan.kind,
+        gain,
+        cost,
+        threat,
+        withoutThreat: row.total - prior.total - threat,
+        ...(conditional === undefined
+          ? {}
+          : {
+              conditionalThreat: conditional,
+              conditionalMargin: row.total - prior.total - threat - conditional,
+            }),
+        response,
+        reason,
+      },
+    ];
+  });
+  return comparisons.length ? comparisons : undefined;
+}
+
+// A funded last-click installation can make an otherwise unused reward
+// available in time. Keep the current attack price and activation budget:
+// neither the score nor the stop has happened. Only resolve a real tie.
+export function scoreRezTie(tied: Price[], prior: Price) {
+  const clock = prior.schedule;
+  if (
+    !tied.includes(prior) ||
+    prior.attack.terminal ||
+    prior.endings?.[0]?.path[0] !== "gain_credit" ||
+    clock?.opportunity?.reward?.status !== "no_target" ||
+    clock.opportunity.spareClicks !== 0 ||
+    !tied.every((row) => {
+      const plan = row.schedule,
+        opportunity = plan?.opportunity;
+      const path = row.endings?.[0]?.path;
+      return (
+        row.endings?.length === 1 &&
+        path?.length === 1 &&
+        ["install_card", "gain_credit", "advance_card"].includes(path[0]!) &&
+        plan?.kind === "next" &&
+        plan.points === clock.points &&
+        plan.access === 0 &&
+        plan.funding === 0 &&
+        opportunity?.sameInstalledAgenda &&
+        !opportunity.hqAgendas &&
+        !row.hold?.counted &&
+        !row.economicOpportunity &&
+        !row.attack.terminal &&
+        row.attack.maximum === prior.attack.maximum &&
+        row.attack.exposure === prior.attack.exposure &&
+        row.attack.rd === prior.attack.rd &&
+        row.attack.hq === prior.attack.hq &&
+        plan.jointRez === clock.jointRez &&
+        opportunity.reward &&
+        !["unquoted", "multiple_sites"].includes(opportunity.reward.status)
+      );
+    })
+  )
+    return;
+  const winners = tied.filter(
+    (row) =>
+      row.schedule?.opportunity?.reward?.status === "conditional_rd_stop",
+  );
+  if (winners.length !== 1) return;
+  const winner = winners[0]!;
+  const reward = winner.schedule!.opportunity!.reward!;
+  if (
+    reward.status !== "conditional_rd_stop" ||
+    winner.endings![0]!.path[0] !== "install_card" ||
+    winner.schedule!.advance !== clock.advance ||
+    reward.cost <= clock.opportunity.spareCredits
+  )
+    return;
+  return {
+    linearLeaders: tied.map((row) => row.index),
+    selected: winner.index,
+    target: "rd" as const,
+    method: "prepare_score_rez" as const,
+    comparisons: [
+      {
+        against: prior.index,
+        criterion: "activation_shortfall_after_score",
+        delta: reward.cost - clock.opportunity.spareCredits,
+      },
+    ],
+  };
+}
+
 export function rankCorpPlans(
   rows: Price[],
   reference: number,
   pointsNeeded?: number,
   centralOptions?: readonly CentralOption[],
   iceAt?: IceAt,
-  compareFreeEconomy = false,
+  independentActions = false,
+  soleRd = false,
 ): {
   reason: string;
+  rdRace?: true;
   rows: Price[];
   leaders: number[];
   risk?: ReturnType<typeof compareRisk>;
   tieBreak?: NonNullable<
-    ReturnType<typeof centralTie | typeof transferSiteTie>
+    ReturnType<typeof centralTie | typeof transferSiteTie | typeof scoreRezTie>
   >;
   beyondVictory?: { pointsNeeded: number };
   economicTie?: NonNullable<ReturnType<typeof compareEconomicTie>>;
@@ -532,9 +757,11 @@ export function rankCorpPlans(
     tied.length > 1 && centralOptions && !tied.includes(prior)
       ? (centralTie(tied, prior, centralOptions, iceAt) ??
         transferSiteTie(tied, prior, centralOptions, iceAt))
-      : undefined;
+      : independentActions && tied.length > 1
+        ? scoreRezTie(tied, prior)
+        : undefined;
   const economicTie =
-    compareFreeEconomy && tied.length > 1 && !tieBreak
+    independentActions && tied.length > 1 && !tieBreak
       ? compareEconomicTie(tied, prior)
       : undefined;
   const leaders = tieBreak
@@ -566,6 +793,8 @@ export function rankCorpPlans(
         : "increased_risk";
     return { reason, risk, ...order };
   }
+  if (soleRd && acceptsRdRace(winner, prior))
+    return { reason: "change", rdRace: true, ...order };
   const before = prior.attack,
     after = winner.attack;
   // A larger theoretical haul beyond victory is not a second loss.
