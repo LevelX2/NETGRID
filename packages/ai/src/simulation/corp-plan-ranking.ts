@@ -1,6 +1,10 @@
 import { terminalThreatCost, winTiming } from "./corp-linear-comparison";
 import { isScoreFortLayer } from "../plans/corp-strategic-offers";
-import { centralCover, compareTurnEnds } from "../plans/corp-position-tie";
+import {
+  centralCover,
+  compareTurnEnds,
+  freesCredits,
+} from "../plans/corp-position-tie";
 import type { Components } from "./corp-draw-linear";
 import type {
   priceDevelopment,
@@ -74,7 +78,9 @@ export type Price = {
   schedule?: import("./corp-score-schedule").ScoreSchedule;
   development?: ReturnType<typeof priceDevelopment>["development"];
   endings?: {
+    visit?: number;
     path: string[];
+    free: number;
     handTempo?: ReturnType<typeof import("./corp-hand-outlook").preparedHand>;
     fort?: import("./corp-fort-opportunity").FortReceipt;
     total: number;
@@ -1040,6 +1046,89 @@ export function preparedHandTie(tied: Price[], prior: Price) {
     ],
   };
 }
+type TurnChoice = {
+  options: readonly CentralOption[];
+  bindings: readonly { action: string }[];
+};
+
+// Apply only after the specialised comparisons. A tie between better
+// alternatives cannot promote a worse recommendation. A tied incumbent
+// retains its plan unless an equivalent cash or ICE line frees more money.
+export function fundedTurnTie(tied: Price[], prior: Price, choice: TurnChoice) {
+  if (tied.length < 2) return;
+  const { options, bindings } = choice;
+  const base = options[prior.index]!.outlook;
+  if (base?.stop !== "turn_complete") return;
+  const incumbent = tied.includes(prior);
+  const head = base.steps[0]!;
+  if (
+    incumbent &&
+    head.type !== "gain_credit" &&
+    !(head.type === "play_operation" && head.cashAfter > base.before.cash) &&
+    !(
+      head.type === "install_card" &&
+      base.after.ice > base.before.ice &&
+      head.credits > 0 &&
+      !head.inactiveRoot
+    )
+  )
+    return;
+  const viable = tied.filter((r) => {
+    const end = options[r.index]!.outlook;
+    return (
+      end?.stop === "turn_complete" &&
+      end.after.free >= 0 &&
+      r.protected !== false &&
+      r.hqTransfer !== "unproved" &&
+      (!r.attack.terminal || prior.attack.terminal) &&
+      r.attack.maximum <= prior.attack.maximum &&
+      r.attack.exposure <= prior.attack.exposure &&
+      (!incumbent || freesCredits(end, base))
+    );
+  });
+  if (!viable.length) return;
+  const outlook = (r: Price) => options[r.index]!.outlook!;
+  // With the same measured finish, put the investment before a plain
+  // credit. A new priority on the next click can displace the investment.
+  const invests = (r: Price) =>
+    Number(outlook(r).steps[0]!.type !== "gain_credit");
+  function difference(a: Price, b: Price) {
+    let criterion = "equal";
+    const delta = compareTurnEnds(
+      { outlook: outlook(a) },
+      { outlook: outlook(b) },
+      (key) => {
+        criterion = key;
+      },
+    );
+    if (delta) return { criterion, delta };
+    const free = outlook(a).after.free - outlook(b).after.free;
+    if (free) return { criterion: "free_credits", delta: free };
+    const first = invests(a) - invests(b);
+    if (first) return { criterion: "investment_first", delta: first };
+    return { criterion: "stable_action", delta: 0 };
+  }
+  const best = viable.reduce((a, b) => {
+    const { delta } = difference(a, b);
+    if (delta) return delta > 0 ? a : b;
+    return bindings[a.index]!.action < bindings[b.index]!.action ? a : b;
+  });
+  return {
+    linearLeaders: tied.map((r) => r.index),
+    selected: best.index,
+    method: "funded_turn" as const,
+    target: "turn_complete" as const,
+    comparisons: tied
+      .filter((r) => r !== best)
+      .map((r) => ({
+        against: r.index,
+        ...(viable.includes(r) || r === prior
+          ? difference(best, r)
+          : { criterion: "not_comparable", delta: 0 }),
+      })),
+  };
+}
+
 export function rankCorpPlans(
   rows: Price[],
   reference: number,
@@ -1050,6 +1139,7 @@ export function rankCorpPlans(
   soleRd = false,
   reviewedIndex?: number,
   freeComparison = false,
+  turn?: TurnChoice,
 ): {
   reason: string;
   rdRace?: true;
@@ -1066,6 +1156,7 @@ export function rankCorpPlans(
       | typeof continuationTie
       | typeof placementTie
       | typeof preparedHandTie
+      | typeof fundedTurnTie
     >
   >;
   beyondVictory?: { pointsNeeded: number };
@@ -1117,7 +1208,8 @@ export function rankCorpPlans(
     strategicTie ??
     (!economicTie && freeComparison && independentActions && !soleRd
       ? (continuationTie(tied, prior, reviewedIndex) ??
-        placementTie(tied, prior))
+        placementTie(tied, prior) ??
+        (turn && fundedTurnTie(tied, prior, turn)))
       : undefined);
   const leaders = tieBreak
     ? [tieBreak.selected]

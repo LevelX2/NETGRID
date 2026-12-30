@@ -54,6 +54,8 @@ HQ und F&E zusammen fehlt, vergleicht H [bezahlbare Kombinationen](#wenn-das-gel
 H schätzt, ob ein Nachzug noch im laufenden Zug zu einem geschützten
 Wertungsfort führen kann. Im Run prüft Defense an jeder Schicht erneut,
 welche Kombination der verbleibenden ICE den Zugriff verhindern kann.
+Bei [Geld und ICE in anderer Reihenfolge](#erst-geld-oder-erst-ice)
+prüft die Suche auch den späteren Schutz einer noch offenen Zentrale.
 
 [Strategischer Gesamtkatalog](#strategischer-gesamtkatalog-als-zentrales-arbeitsprinzip) ·
 [Frühere Ergebnisse](#was-bisher-erreicht-wurde) ·
@@ -1318,17 +1320,23 @@ kennt die Reihenfolge. Die Tabelle gilt für vorgegebene Aktivierungen.
 | 3 / 9 | Scanner, für beide fehlt ein Credit | 7 | Die Vorschau meldet die fehlende Finanzierung. Durchbruch für 8, Runner gewinnt. |
 
 Nach vorgegebenem Korridor erzwingt P2 den Scanner bei drei Startcredits,
-bei vier bleibt er eine Option. **Frei ab Klick eins** spielt H in beiden
-Fällen Forderungseinzug und installiert den Scanner vor F&E. Bei drei
-folgt der Korridor. H aktiviert im Run beide ICE, behält drei Credits und
-stoppt den Runner. Bereits nach der Einnahme prüft Defense die bislang
-nicht angebotene Doppelschicht erneut. Von 14 Credits nach beiden Einbauten
-decken elf die Abwehr vor F&E. Für die gleichzeitige Deckung von HQ wären
-insgesamt 16 nötig. Bei vier Runner-Credits legt H stattdessen den
-Korridor vor HQ. Bei der
-vorgegebenen Kartenfolge stiehlt der Runner beide Agenden und gewinnt
-mit sieben Punkten. Auch die zweite zusätzliche Schicht hätte den
-Zugang nicht verhindert.
+bei vier bleibt er eine Option. **Frei ab Klick eins** spielt H bei
+drei Runner-Credits Forderungseinzug und installiert Scanner und Korridor
+vor F&E. H aktiviert beide ICE, behält drei Credits und stoppt den Runner.
+Von 14 Credits nach beiden Einbauten decken elf die Abwehr vor F&E.
+Für die gleichzeitige Deckung von HQ wären insgesamt 16 nötig.
+
+Bei vier Runner-Credits führt der freie Vergleich zuerst zum Korridor
+vor HQ. Mit ihm fällt die erwartete Exposition im Vergleich zur
+bisherigen Empfehlung von drei auf einen Punkt. Der nächste Klick
+unterliegt erneut der Schutzpriorität. H installiert den Scanner vor F&E
+und nimmt zuletzt einen Credit. In der letzten Entscheidung beträgt
+die Exposition mit Forderungseinzug 1,5 statt 1. H behält zwölf Credits.
+In der vorgegebenen Kartenfolge stiehlt der Runner beide Agenden und gewinnt.
+Auch die zweite zusätzliche Schicht hätte den Zugang nicht verhindert.
+Die erneute Prioritätsprüfung nach dem ersten Klick verdrängt hier eine
+geplante Einnahme. Wie verlässlich H diese spätere Pflicht schon im
+ersten Ausblick erkennt, bleibt zu prüfen.
 
 **Wertung nach vorbereitetem Fort.** Ohne Codeknacker werden Korridor vor
 F&E, Forderungseinzug, Scanner vor einem neuen Fort und zwei abgewehrte
@@ -1430,6 +1438,67 @@ dass die [Verteidigung](corp-plan-contracts.md#gebundener-installations--und-rez
 den Erfolgseffekt berücksichtigt. Ob die Ausgabe dafür angemessen ist,
 bleibt offen. Die kontrollierten Varianten belegen die Entscheidungen
 und ihre Folgen. Einen Spielstärkegewinn belegen sie nicht.
+
+### Erst Geld oder erst ICE?
+
+Bei freien Aktionen bewertet H die Stellung zum nächsten Handlungsspielraum
+des Runners. Ein heute noch offener Zugang darf die Suchreihenfolge lenken.
+Er ist kein bleibender Abzug, wenn der Schutz rechtzeitig steht. Ein
+verdeckter Nachzug bleibt eine Informationsgrenze. Ohne vollständig
+gemessene Folge gibt es dafür nur eine gesonderte Schätzung.
+
+In der [Eröffnungsprobe](../../../packages/ai/src/simulation/meister-opening-hand.native.test.ts)
+hat die Corp fünf Credits, zwei Mauern und zwei Geldoperationen. Der
+Runner hat keinen Brecher. Früher verdrängte ein Einbau vor HQ die
+gleichrangige Mauer vor F&E nach einer Einnahme. Die tatsächlich erreichten
+Enden ließen F&E offen. Das kostete 238 Punkte für eine mögliche Niederlage
+und 24,87 für die Exposition. Die zwei Liquiditätspunkte ergaben −260,87.
+Der Abzug stammte aus der Endstellung. Der Fehler lag in der Auswahl
+der Fortsetzungen.
+
+| Von der Suche erreichte Reihenfolge | Credits nach den Klicks | Wert |
+| --- | --- | ---: |
+| Rauschwall vor F&E → Effizienzexperten → Forderungseinzug | 5 → 8 → 12 | +2 |
+| Forderungseinzug → Effizienzexperten → Rauschwall vor F&E | 9 → 12 → 12 | +2 |
+| Effizienzexperten → Rauschwall vor F&E → Forderungseinzug | 8 → 8 → 12 | +2 |
+
+Alle drei Wege lassen nach der Reserve für den Rauschwall neun Credits
+frei. H prüft die legalen Angebote und die zuständigen Module an jedem
+Schritt neu. Die Gegenprobe am gespeicherten Spielstand bestätigt alle
+drei Folgen mit unverändertem Zufallszähler. Gleiche bewertete Merkmale
+verlangen keinen identischen Zustandshash. Die Engine kann etwa die
+Reihenfolge der ausgespielten Karten unterscheiden. Deshalb werden
+Fortsetzungen und Ausführungsberechtigungen nicht zwischen Ästen kopiert.
+
+**Was ein weiterer Credit bringt.** Ab zwei freien Credits sättigt der
+lineare Geldwert weiterhin bei +2. H unterscheidet gleich bewertete
+Zugenden zusätzlich nach den Credits, die nach gemeinsamer Abwehr frei
+bleiben. Beim Rauschwall erreichen sowohl sieben als auch zwölf Credits
+den Wert +2. Nach dem Rez bleiben vier beziehungsweise neun übrig. Bei
+gleichem Risiko und gleicher Wertungsaussicht bevorzugt H die neun.
+Ein größerer Vorrat allein schlägt keinen höheren Punktwert.
+
+**Zusätzliche Schicht vor F&E.** Im zweiten Corp-Zug liegen der Rauschwall
+und ein sichtbarer Mauerbrecher vor. Bei sieben Runner-Credits senkt der
+Kristallwall die maximal erreichbaren Punkte von elf auf vier. Der
+Datenwall 2.0 als dritte Schicht lässt das Maximum und die erwartete
+Exposition von rund 0,49 Punkten unverändert.
+
+| Ab elf Corp-Credits und zwei Klicks | Am Zugende | Rez-Reserve | Frei | Wert gegenüber dem Ausgangspunkt |
+| --- | ---: | ---: | ---: | ---: |
+| Datenwall 2.0 vor F&E und ein Credit | 10 | 9 | 1 | −7 |
+| Zwei Credits | 13 | 7 | 6 | −6 |
+
+Früher blieb die schlechtere Empfehlung bestehen, weil acht bessere
+Einstiege gleichauf lagen. Im [freien Vergleich](corp-plan-contracts.md#freie-wahl-bei-gleichen-zugwerten)
+wählt H den Geldweg. Der Kontrollzug mit fortgeführtem Plangedächtnis
+bestätigt Kristallwall und zwei Geldklicks bis zum Zugende samt Replay.
+Dieselbe Wahl zwischen Geld und dritter Schicht trifft H auch bei
+vertauschten Angeboten oder 15 Corp-Credits. Im letzten Fall liegen sogar beide
+Wege bei −6. Hat der Runner dagegen nur zwei Credits, verhindert die
+dritte Schicht den Zugriff und H installiert sie. Das ist eine Aussage
+über die geprüfte Abwehr im nächsten Runner-Zug. Künftige Kosten für
+weitere Runs und der Wert eines unbekannten Nachzugs bleiben unsicher.
 
 ### Früh ziehen und nach dem Aufdecken weiterplanen
 

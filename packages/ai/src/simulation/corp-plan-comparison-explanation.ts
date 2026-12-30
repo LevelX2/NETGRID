@@ -20,6 +20,7 @@ import {
   fundedRdTie,
   preparedFortTie,
   preparedHandTie,
+  fundedTurnTie,
   placementTie,
   scoreRezTie,
   leadingPlanPrices,
@@ -319,6 +320,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
               !row.endings.some(
                 (end) =>
                   end.total === row.total &&
+                  end.free === c.options[row.index]!.outlook?.after.free &&
                   JSON.stringify(end.handTempo) ===
                     JSON.stringify(row.handTempo) &&
                   JSON.stringify(end.path) ===
@@ -497,6 +499,18 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
       actual.selected !== leaders[0]
     )
       throw Error("corp_explanation:hand_tempo");
+  }
+  if ("tieBreak" in receipt && receipt.tieBreak?.method === "funded_turn") {
+    const expected =
+      prior && admissible && c.independentComparison && !c.block
+        ? fundedTurnTie(leadingPlanPrices(admissible.eligible), prior, c)
+        : undefined;
+    if (
+      !expected ||
+      JSON.stringify(receipt.tieBreak) !== JSON.stringify(expected) ||
+      expected.selected !== leaders[0]
+    )
+      throw Error("corp_explanation:funded_turn");
   }
   if ("tieBreak" in receipt && receipt.tieBreak?.method === "trash_effort") {
     const expected =
