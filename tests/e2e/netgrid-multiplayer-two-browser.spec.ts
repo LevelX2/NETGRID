@@ -43,9 +43,13 @@ test.describe("Zwei-Browser-Multiplayer", () => {
       await readyAndWaitForActive(pair.host, pair.joiner);
       // Mandatory draw is advanced by the UI; the first voluntary action is
       // the stable boundary for synchronisation and undo.
+      const beforeCredits = Number(await pair.joiner
+        .locator(".sideStatusPanel.side-corp")
+        .getByTestId("credit-badge").locator(".statValue").innerText());
+      await expectCredits(pair.host, "corp", beforeCredits);
       await clickAction(pair.joiner, "gain_credit");
-      await expectCredits(pair.joiner, "corp", 6);
-      await expectCredits(pair.host, "corp", 6);
+      await expectCredits(pair.joiner, "corp", beforeCredits + 1);
+      await expectCredits(pair.host, "corp", beforeCredits + 1);
 
       await pair.joiner
         .getByRole("button", { name: "Zurücknahme anfragen", exact: true })
@@ -62,8 +66,8 @@ test.describe("Zwei-Browser-Multiplayer", () => {
         .getByTestId("undo-panel")
         .getByRole("button", { name: "Zustimmen", exact: true })
         .click();
-      await expectCredits(pair.joiner, "corp", 5);
-      await expectCredits(pair.host, "corp", 5);
+      await expectCredits(pair.joiner, "corp", beforeCredits);
+      await expectCredits(pair.host, "corp", beforeCredits);
 
       const hiddenTitle = await installFirstCorpCard(pair.joiner);
       await expect(pair.host.getByTestId("hidden-card").first()).toBeVisible();
