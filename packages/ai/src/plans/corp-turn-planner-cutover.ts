@@ -222,6 +222,8 @@ function resolveSearchedTurnPlannerCutover(
     turnKey,
     heads: params.planner.heads,
   });
+  const revalidated =
+    continuation?.kind === "executable" ? continuation : undefined;
   if (
     continuation?.kind === "executable" &&
     !continuation.commitment.phases[continuation.commitment.cursor.phaseIndex]
@@ -234,9 +236,28 @@ function resolveSearchedTurnPlannerCutover(
     afterContinuation?.(true);
     return continuedCutover(params.planner, continuation);
   }
-  const selection = afterContinuation?.(false);
+  const selection = afterContinuation?.(false, revalidated?.head);
   if (selection) {
     requireCutoverCoverage({ input: params.input, planner: selection });
+    // The free comparison reviews a soft commitment on every click.
+    // Reconfirming its exact executable head preserves the existing cursor.
+    // Never carry a stale phase, another owner or an unvalidated action.
+    const selected = selection.selectedHead;
+    if (
+      params.input.profileId === "corp-maestro-v0.1-hard" &&
+      revalidated &&
+      selected &&
+      selected.candidateId === revalidated.head.candidateId &&
+      selected.rootPlanInstanceId === revalidated.head.rootPlanInstanceId &&
+      selected.executorPlanInstanceId ===
+        revalidated.head.executorPlanInstanceId &&
+      selected.currentBinding.actionId ===
+        revalidated.lease.currentBinding.actionId &&
+      selected.currentBinding.invocationKey ===
+        revalidated.lease.currentBinding.invocationKey &&
+      !("strategyFrame" in selection && selection.strategyFrame)
+    )
+      return continuedCutover(selection, revalidated);
     params = {
       ...params,
       planner: selection,
@@ -1167,6 +1188,7 @@ function nodeExpectations(
       return executionExpectationFromLegalAction({
         nodeId: node.nodeId,
         legalAction,
+        refreshCorpProjection: input.profileId === "corp-maestro-v0.1-hard",
         expectedStateDeltaCodes: node.expectedStateDeltaCodes,
       });
     }),

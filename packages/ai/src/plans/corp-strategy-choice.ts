@@ -270,6 +270,9 @@ function reviewActions(
   outlooks: CorpPositionOutlook[] | undefined,
   rows: readonly { index: number; total: number }[] | null | undefined,
   protectedInstall?: number,
+  drawOrder?: ReturnType<
+    typeof import("../simulation/corp-draw-order").compareDrawOrder
+  >,
 ) {
   const { input } = source;
   const before = outlooks?.[0]?.before;
@@ -285,10 +288,17 @@ function reviewActions(
     const id = action.actionId;
     const slots = slotsByAction.get(id) ?? [];
     const key = { action: id, slots };
+    const closing = source.domain.closingRez;
+    const comparison = closing?.reviews.find((review) => review.action === id);
     if (action.type === "end_turn")
       return {
         ...key,
-        reason: input.playerView.own.clicks ? "unused_capacity" : "completion",
+        reason:
+          closing?.exit === id && closing.wait
+            ? "compared_wait"
+            : input.playerView.own.clicks
+              ? "unused_capacity"
+              : "completion",
         ...(before
           ? {
               wait: {
@@ -327,11 +337,15 @@ function reviewActions(
     function reason() {
       if (protectedInstall !== undefined && slots.includes(protectedInstall))
         return "protected_score";
+      if (comparison && comparison.reason !== "open" && !priced.length)
+        return comparison.reason;
       if (block && !priced.length) return block;
       if (!slots.length)
         return exclusion ? exclusion.reason : "no_executable_binding";
       if (!outlook) return "admitted";
       if (priced.length) return "priced";
+      if (drawOrder && slots.includes(drawOrder.draw))
+        return "conditional_value";
       if (value?.requiresProjectQuote) return "missing_project_quote";
       if (value?.replacesAsset) return "unpriced_asset_loss";
       if (value?.rootActivation === "unpriced") return "unpriced_activation";
@@ -344,6 +358,9 @@ function reviewActions(
     return {
       ...key,
       reason: reason(),
+      ...(drawOrder && slots.includes(drawOrder.draw)
+        ? { conditionalValue: drawOrder.estimate.early }
+        : {}),
       ...(step ? (step.known ? { effect } : { boundary: step.reason }) : {}),
       ...(priced.length ? { value: Math.max(...priced) } : {}),
     };
@@ -366,6 +383,7 @@ export function compareCorpStrategies(
   reuseStarts?: (hqHead: string) => readonly TurnRemainderSearchLine[],
   advanceStarts?: () => readonly TurnRemainderSearchLine[],
   prior?: import("./turn-plan-commitment").TurnPlanCommitment,
+  reviewedCandidate?: string,
 ) {
   const { input } = s;
   if (
@@ -1048,6 +1066,7 @@ export function compareCorpStrategies(
             transfer: !!transfer,
             independentActions: request.independentActions === true,
             freeComparison: !!free && !block,
+            ...(reviewedCandidate ? { reviewedCandidate } : {}),
             parallelAdvances: advances.length > 0,
             soleRd,
             ...(guarded && rdDraw ? { rdDraw } : {}),
@@ -1092,8 +1111,13 @@ export function compareCorpStrategies(
       ? competition.rows.map((row) => row.total)
       : null
     : (evaluated?.values ?? null);
-  let selected =
-    competition?.reason === "change"
+  const drawOrder =
+    competition && "drawOrder" in competition
+      ? competition.drawOrder
+      : undefined;
+  let selected = drawOrder?.preferred
+    ? drawOrder.draw
+    : competition?.reason === "change"
       ? competition.leaders[0]!
       : free && followUp
         ? followUp.index
@@ -1224,6 +1248,7 @@ export function compareCorpStrategies(
       ...(competition ? { competition } : {}),
       ...(independent
         ? {
+            ...(s.domain.closingRez ? { closingRez: s.domain.closingRez } : {}),
             actionReviews: reviewActions(
               s,
               entries,
@@ -1233,6 +1258,7 @@ export function compareCorpStrategies(
               outlooks,
               competition?.rows,
               free ? followUp?.index : undefined,
+              drawOrder,
             ),
           }
         : {}),

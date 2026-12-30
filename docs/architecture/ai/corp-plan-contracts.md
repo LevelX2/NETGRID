@@ -1119,6 +1119,40 @@ den möglichen Zeitgewinn und knappen ICE-Nachschub. Schon vorhandener
 ausreichender Schutz, ein belegtes Fort oder ein bereits bewerteter
 Agendaweg erhalten keinen zweiten Nutzungswert.
 
+#### Offene Forts und späte Aktivierung
+
+Bei freier Wahl von H prüft [die Standortbewertung](../../../packages/ai/src/corp/defense/root-placement-value.ts)
+den verdeckten Einbau als eigenen Zugabschluss. Die Vorschau bindet einen
+möglichen Rez an dieselbe Karte im entstandenen Fort. Für die spätere
+Aktivierung werden heute weder Credits ausgegeben noch Einnahmen gebucht.
+Für die zusätzliche Vorschau muss nach der vollständigen Suche genug
+Budget für alle betroffenen Einbauten bleiben. Jeder erhält höchstens eine
+weitere Projektion. Bei einem Teilvergleich unterbleibt diese Prüfung.
+Der Aufwand für einen Trash berücksichtigt finanzierbaren Schutz, allgemeine
+Runner-Credits und nötige Geldklicks. Gebundene Brechermittel sind kein
+Geld für den Trash.
+
+Bei gleicher Spitzenbewertung und gleichen Zugriffsgrenzen darf genau
+eine besser geschützte oder aufwendiger zu entfernende Alternative die
+leicht entsorgbare Empfehlung ersetzen. Sie muss bei höchstens gleichen
+Kosten dieselbe Karte besser platzieren oder eine belegte rentable
+Auszahlung ermöglichen. Ein für die Wertung reservierter Platz scheidet
+für diesen Wechsel aus. Ein möglicher Rückgang der Agendagefahr durch
+passiven Schutz hat Vorrang. Ungeklärte Schutzwirkung reicht für den
+Wechsel nicht aus.
+
+[Defense](../../../packages/ai/src/corp/defense/optional-root-rez.ts)
+vergleicht nach dem letzten Klick freiwillige Aktivierungen mit dem
+legalen Zugende. Aufschub betrifft nur reine passive ICE-Modifikatoren,
+die der Runner sofort günstig entfernen kann. Der Vergleich verlangt
+vollständige Preise für noch verdecktes ICE, gleiche Zugriffsrisiken,
+genügend Geld auch zum vollen Einzelpreis samt Aktivierung und eine
+ungebundene Abwehrempfehlung. Pflichten und die Prüfung des Zugendes
+bleiben bestehen. Beim Anlaufen des ICE kann eine eindeutig passende,
+netto günstige Vorbereitung vor dem bereits geprüften ICE-Rez erfolgen.
+Danach führt wieder das aktuelle Engine-Angebot. Am Server selbst ist die
+passive Verstärkung für bereits passierte Schichten zu spät.
+
 #### Vorbereitetes Wertungsfort nach der Eröffnung
 
 Bei freier Wahl von Maestro H kann ein heute eingebautes ICE genau den

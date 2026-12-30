@@ -119,6 +119,7 @@ export function spareIce(
   input: AiDecisionInput,
   inventory: ReadonlyMap<number, number>,
   funds: number,
+  onAffordable?: (copies: number, rez: number) => void,
 ) {
   const view = input.playerView;
   const rig = view.opponent.rig;
@@ -162,6 +163,7 @@ export function spareIce(
       if (card.rezCost > funds) continue;
       inHand += held;
       inDeck += copies;
+      if (copies) onAffordable?.(copies, card.rezCost);
     }
   }
   return { inHand, inDeck, effectiveCopies };

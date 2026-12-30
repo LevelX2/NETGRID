@@ -1,3 +1,4 @@
+import { noRemainingIceTarget } from "./optional-root-rez";
 import { isRemoteServerId } from "@netgrid/shared";
 import { corpCurrentRunAccessServerId } from "./corp-central-defense-facts-adapter";
 import {
@@ -172,6 +173,12 @@ export function buildCorpRezDefenseSignals(
     input.playerView.run?.attackedServerId ??
     "unknown";
   const sourceType = visibleKnownCardType(input, visibleSource);
+  if (
+    sourceType === "asset" &&
+    visibleSource &&
+    noRemainingIceTarget(input, visibleSource)
+  )
+    return [];
   const persistentDefenseSupport =
     sourceType === "upgrade" &&
     corpRezEstablishesPersistentDefenseSupport(input, candidate, rezServerId);
