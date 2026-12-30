@@ -929,7 +929,8 @@ const windowPurpose = {
   score: "Wertung",
   funded_development: "Finanzierte Entwicklung",
   safekeeping: "Vorsorgliche Sicherung",
-};
+  second_turn_install: "Einbau für eine Wertung im zweiten Folgezug",
+} satisfies Record<WindowCheck["purpose"], string>;
 
 type WindowCheck = W["observation"]["windowChecks"][number];
 
@@ -2117,6 +2118,8 @@ const triggers = {
   terminal_protection:
     "Schutz gegen den entscheidenden Diebstahl installieren oder finanzieren",
   last_draw_survival: "Letztes Ziehfenster für den Weg zum Sieg",
+  advance_before_draw_rescue:
+    "Erst die Agenda entwickeln, dann durch Virenbereinigung die nächste Pflichtziehung sichern",
   closeout: "Wertung in diesem Zug möglich",
   safer_access: "Geringeres Zugriffsrisiko nach dem Einbau",
   matchpoint: "Genug Punkte für einen späteren Sieg erreichbar",

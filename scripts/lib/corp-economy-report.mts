@@ -6,6 +6,8 @@ type Check = Investment["check"];
 type Label = (text: string) => string;
 
 export const campaignReason: Record<Check["result"], string> = {
+  campaign_wait_for_paid_runner_window:
+    "Rez bis zu einem späteren Fenster für bezahlte Fähigkeiten im Runner-Zug aufschieben",
   campaign_price_unavailable: "Aufbau nicht bestätigt",
   campaign_consumes_rez_reserve: "Rez-Reserve unterschritten",
   campaign_loses_central_protection: "Schutz der Zentrale gefährdet",
@@ -268,6 +270,8 @@ export function showIncome(
       repeatable_action_income: "erste Nutzung der aktiven Quelle",
       unsuccessful_run:
         "erster erfolgloser Run auf das geschützte Fort bei aktiver Quelle",
+      credit_diversion_investment:
+        "erst zu Beginn eines eigenen Zugs nach der Einzahlung umgeleiteter Credits",
       immediate_on_rez: "sofort beim Rez",
       renewable_counter_on_rez: "erst beim Abruf der Marke nach Rez",
       hosted_start_reserve:
@@ -279,7 +283,7 @@ export function showIncome(
       fixed_source_cashout:
         "erst bei der Aktion zum Verkauf der aktiven Quelle",
       ice_sale_preparation: "erst bei einem zulässigen ICE-Verkauf",
-    };
+    } satisfies Record<(typeof conditional)[number]["cadence"], string>;
     lines.push("", "**Ertrag weiterer Geldquellen**", "");
     for (const x of conditional)
       lines.push(

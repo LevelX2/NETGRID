@@ -178,8 +178,9 @@ with 94b12f6cbe and archived without repeating valid tests.
 The four remaining packets passed 76 variants. BT-091 distinguishes a legal
 command without a price from a recommended draw. BT-137 reuses seven Linux
 checks on 63d04ca667. BT-143/144 cover 17 report cases, seven with controlled
-native inputs. Six existing type diagnostics in the two report modules remain
-unchanged. The final four acceptances were integrated in 754f91e7de. All 69
+native inputs. Four missing labels in the decision and economy reports
+were added after acceptance. The targeted type check including the series
+report now passes. The final four acceptances were integrated in 754f91e7de. All 69
 local cases passed again and the 21 Linux source files still match.
 Local [Meister D acceptance](../architecture/ai/projekt-meister.md#was-sich-seit-der-modulprüfung-geändert-hat)
 and a fresh comparison of 78 declarations on b880cb4b59 released BT-003,
