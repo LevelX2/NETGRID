@@ -579,6 +579,7 @@ export function assessAccessAfterSaving(
   input: AiDecisionInput,
   first: Extract<CorpAgendaWindowRisk, { knowledge: "known" }>,
   ledger: AgendaRezLedger,
+  vacantSite?: string,
 ) {
   const view = input.playerView;
   const allowed = ledger.get(first);
@@ -613,7 +614,7 @@ export function assessAccessAfterSaving(
     new Set(allowed.keys()),
     undefined,
     ledger,
-    undefined,
+    vacantSite,
     { clicks, credits, income },
   );
   if (probe.knowledge !== "known") return;

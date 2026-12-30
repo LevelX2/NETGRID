@@ -1,3 +1,6 @@
+import { isRemoteServerId } from "@netgrid/shared";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import { corpCurrentRunAccessServerId } from "./corp-central-defense-facts-adapter";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { boundInstalledPostRezIce } from "../../actions/installed-post-rez-ice";
@@ -23,6 +26,80 @@ import {
   corpCurrentRunAgendaExposure,
   type CorpRezOpportunityAssessment,
 } from "./corp-server-protection-reserve";
+
+// A straight run into an empty remote can still be worth stopping.
+// Limit deferral to a paid, pure end-the-run encounter and an ordinary
+// public start. Source runs, redirections and success rewards stay priced.
+function deferEmptyFortStop(
+  input: AiDecisionInput,
+  route: Omit<CorpExactIceRezRouteProjection, "actionId">,
+) {
+  const view = input.playerView,
+    run = view.run;
+  const start = input.eventTail.at(-1);
+  if (
+    !run ||
+    run.phase !== "approach_ice" ||
+    run.position?.kind !== "ice" ||
+    !isRemoteServerId(route.targetServerId) ||
+    run.attackedServerId !== route.targetServerId ||
+    run.position.serverId !== route.targetServerId ||
+    run.successfulServerId !== route.targetServerId ||
+    corpCurrentRunAccessServerId(input) !== route.targetServerId ||
+    run.followupRunOpportunity ||
+    run.pendingSequenceRunCount ||
+    run.successfulRunFortIceTrashQuote ||
+    run.hasPassedIce ||
+    run.bypassFirstIceRemaining ||
+    run.corpRezCostSurcharge ||
+    start?.stateVersionAfter !== view.stateVersion ||
+    start.type !== "start_run" ||
+    start.publicPayload.actor !== "runner" ||
+    start.publicPayload.serverId !== route.targetServerId ||
+    !route.accessBlock ||
+    route.routeKind !== "access_reduction" ||
+    route.totalRezCredits <= 0 ||
+    route.quote.costKind !== "fixed" ||
+    route.quote.mandatoryAdditionalCosts.agendaPoints ||
+    route.stateCostOpportunity ||
+    route.iceRezPayment ||
+    route.bluffDefenseNeed ||
+    route.immediateCorpCreditGain ||
+    route.continuationRezCredits ||
+    view.own.installRezOnlyCredits
+  )
+    return false;
+  const server = view.servers.find((s) => s.id === route.targetServerId);
+  if (!server || visibleInstalledRoot(server).length || server.ice.length !== 1)
+    return false;
+  const ice = server.ice[run.position.iceIndex];
+  if (!ice || ice.instanceId !== route.sourceCardInstanceId || ice.rezzed)
+    return false;
+  const quote = boundInstalledPostRezIce(ice, server, view)?.effectiveRunQuote;
+  if (
+    !quote ||
+    quote.conditionalEncounterEffects?.length ||
+    quote.subroutines.length !==
+      route.accessBlock.hardEndTheRunSubroutineCount ||
+    !quote.subroutines.every((sub) => sub.type === "end_the_run")
+  )
+    return false;
+  const rig = view.opponent.rig;
+  if (!rig) return false;
+  return rig.every((card) => {
+    if (!card.known || !card.definitionId) return false;
+    const traits = planningCardByDefinitionId(card.definitionId)?.engine;
+    return (
+      !!traits &&
+      !traits.successfulRunFollowups?.length &&
+      !traits.fortRunWindows?.length &&
+      traits.uniqueDirectLongtail?.kind !==
+        "successful_run_end_credit_resource" &&
+      traits.runnerUtilityLongtail?.kind !==
+        "successful_run_fort_counter_expose"
+    );
+  });
+}
 
 type ScoreTurn = "next" | "second" | "outside";
 
@@ -72,6 +149,22 @@ export function assessCorpExactIceRezAgainstScoreReserves(params: {
     : input.playerView.own.credits -
       (route.iceRezPayment?.regularCredits ?? route.totalRezCredits) +
       (route.immediateCorpCreditGain ?? 0);
+  if (!params.restrictedCreditFunding && deferEmptyFortStop(input, route)) {
+    return {
+      preservesReserve: false,
+      requiredCreditsAfterRez: 0,
+      availableCreditsAfterRez,
+      scoreProjectIds: [],
+      immediateRezIceIds: [],
+      opportunity: {
+        reason: "defer_empty_fort",
+        preservesReserve: false,
+        requiredCredits: 0,
+        claims: [],
+        unknownServerIds: [],
+      },
+    };
+  }
   // Price the real pass branch separately. Paying for the outer ICE can
   // invalidate the very continuation that made the cheaper stop possible.
   const view = input.playerView;

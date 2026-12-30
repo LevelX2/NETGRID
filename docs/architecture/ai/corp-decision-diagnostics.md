@@ -2100,6 +2100,36 @@ an, wenn beide Wege die spätere Abwehr bezahlen können. Die Zahlen
 verändern den linearen Wert nicht. Die Nachrechnung prüft Auswahl und
 Abstände gegen die ursprüngliche Spitzengruppe.
 
+#### Termin eines vorbereiteten Wertungsforts
+
+Im [freien Vergleich nach der Eröffnung](corp-plan-contracts.md#vorbereitetes-wertungsfort-nach-der-eröffnung)
+bindet `preparation` eine bekannte Agenda aus HQ an die Einbauvariante
+der Zeile. `open` nennt den fehlenden Beleg. Bei `known` ist `cash` der
+Bestand nach dem aktuellen Einbau. Die Termine 1 und 2 bezeichnen die
+beiden folgenden eigenen Züge. `null` weist innerhalb dieses Zeitraums
+keine Wertung nach. Die Antworten sind bedingte Rechnungen ohne Annahme
+über die Wahrscheinlichkeit eines Angriffs.
+
+| Feld | Angenommene Folge |
+| --- | --- |
+| `deferred` | Bau erst später, selbst bei ausreichendem Geld |
+| `unopposed` | Keine weitere Aktivierung erforderlich |
+| `siteOnly` | Nur das Wertungsfort verteidigen |
+| `hqAndSite`, `rdAndSite` | Zuvor zusätzlich HQ bzw. F&E verteidigen |
+| `defended` | Beide Zentralen und das Wertungsfort verteidigen |
+
+Der Schutz von HQ zählt, solange die Agenda dort liegt. Nach einem
+Diebstahl gibt es für diese Agenda keine Wertung mehr. Die Abwehr am
+Fort berücksichtigt auch einen Runner, der vorher gespart hat.
+`jointRez` erfasst jedes zu bezahlende ICE einmal. `margin` ist der Rest
+nach diesen Aktivierungen, den Entwicklungen und den Kosten der Wertung,
+vor weiteren Geldklicks. Die Diagnose berechnet die Termine und den Rest
+aus den Einzelwerten nach. `prepared_fort_deadline` bezeichnet einen
+dadurch entschiedenen Gleichstand. Die ursprünglichen Punkte bleiben
+sichtbar.
+
+#### Wiederverwendung des Wertungsforts
+
 [Zwei Data Walls](../../../packages/ai/src/simulation/corp-draw-tie-copies.native.test.ts)
 sind in der kontrollierten Probe austauschbar. Bei
 [Data Wall und Quandary](../../../packages/ai/src/simulation/corp-draw-tie-sites.native.test.ts)
