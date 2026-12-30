@@ -3334,27 +3334,80 @@ function scannerDecision({
   return { start, fork, place, scanner, corridor, agenda };
 }
 
-// Check the alternatives and their immediate exposures without freezing
-// the current tie break. The right outcome after the run is tested below.
+// The exposed HQ needs immediate protection. Behind a second Corridor,
+// preparation can break a real tie without changing the linear price.
 it.each([
   { cash: 13, covered: false },
   { cash: 13, covered: true },
+  { cash: 16, covered: true },
   { cash: 17, covered: true },
 ])("compares the free scanner sites before the Runner reply %j", (options) => {
   const { start, fork, scanner } = scannerDecision(options);
   const { summary, state } = diagnose(fork, "Maestro");
   const c = summary.probe.search!.strategicChoice!;
   expect(c.block).toBeNull();
-  for (const target of ["hq", "new_remote", "r1"]) {
+  const { rows } = validateCompetitionPriceReceipt(c);
+  const price = (target: string) => {
     const action = summary.legal.find(
       (a) => a.source === scanner && a.target === target,
     )!;
-    const row = c.competition!.rows!.find(
-      (r) => c.bindings[r.index]?.action === action.id,
-    )!;
+    const row = rows!.find((r) => c.bindings[r.index]?.action === action.id)!;
     expect(row.attack.exposure).toBe(
       options.covered || target === "hq" ? 0 : 3,
     );
+    return row;
+  };
+  const hq = price("hq"),
+    fort = price("new_remote"),
+    existing = price("r1");
+  expect(fort.preparation).toMatchObject({
+    status: "known",
+    hqSafe: options.covered,
+    siteRez: 7,
+    unopposed: 2,
+    siteOnly: 2,
+    deferred: null,
+    defended: options.cash === 17 ? 2 : null,
+  });
+  if (!options.covered) {
+    expect(c.selected).toBe(hq.index);
+    expect(hq.total - fort.total).toBe(39);
+  } else {
+    expect(existing.preparation).toMatchObject({
+      status: "known",
+      defended: null,
+    });
+    expect(existing.total).toBe(fort.total);
+    if (options.cash === 16) {
+      // Neither location covers all three attacks. Don't invent a winner
+      // between equal deadlines just because one spare credit remains.
+      expect(fort.preparation).toMatchObject({ margin: -1 });
+      expect(c.competition).not.toHaveProperty(
+        "tieBreak.method",
+        "prepared_fort_deadline",
+      );
+    } else {
+      expect(c.selected).toBe(fort.index);
+      expect(c.competition).toMatchObject({
+        tieBreak: { method: "prepared_fort_deadline", selected: fort.index },
+      });
+      expect(summary.owner).toBe("corp.defend_servers");
+      expect(summary.route).toMatchObject({
+        actionId: summary.choice,
+        planInstanceId: summary.plan,
+        stepId: summary.step,
+        stateVersion: fork.stateVersion,
+      });
+      const tampered = structuredClone(c);
+      const note = tampered.competition!.rows!.find(
+        (r) => r.index === fort.index,
+      )!.preparation!;
+      if (note.status !== "known") throw Error("missing prepared site");
+      note.margin++;
+      expect(() => validateCompetitionPriceReceipt(tampered)).toThrow(
+        "prepared_fort_tie",
+      );
+    }
   }
   verifyReplay(start, state);
 });
@@ -3432,8 +3485,35 @@ it("denies the same HQ run with the scanner in front of HQ", () => {
   }
 });
 
-// Compare H's response at the empty server with a delayed activation.
-it.each(["pass", "free", "wait", "wait_then_defend"] as const)(
+it("keeps a stop against a public successful-run reward at the empty site", () => {
+  const { start, scanner, corridor, income } = pairedIce(13, false, true);
+  RealEngineFixtureBuilder.forState(start).withRunnerResourceInstalled(378);
+  expect(validateGameState(start).errors).toEqual([]);
+  let state = play(start, read(start, "corp", "install_card", corridor, "rd"));
+  state = play(state, read(state, "corp", "play_operation", income));
+  state = play(
+    state,
+    read(state, "corp", "install_card", scanner, "new_remote"),
+  );
+  state = play(state, read(state, "corp", "end_turn"));
+  const run = play(state, read(state, "runner", "start_run", undefined, "r2"));
+  releaseAiMatchRuntime(start.matchId);
+  try {
+    const stop = defendRun(run, scanner);
+    expect(stop.runner.credits).toBe(7);
+    verifyReplay(start, stop);
+    const skip = play(run, read(run, "corp", "decline_rez"));
+    const success = play(skip, read(skip, "runner", "continue_run"));
+    expect(success.run).toBeUndefined();
+    expect(success.runner.credits).toBe(8);
+    verifyReplay(start, success);
+  } finally {
+    releaseAiMatchRuntime(start.matchId);
+  }
+});
+
+// H decides at the empty server and again after the transfer.
+it.each(["pass", "free", "wait_then_defend"] as const)(
   "separates the empty run from the later score (%s)",
   (mode) => {
     const { start, place, scanner, corridor, agenda } = scannerDecision();
@@ -3451,16 +3531,15 @@ it.each(["pass", "free", "wait", "wait_then_defend"] as const)(
           state,
           read(state, "runner", "start_run", undefined, "r2"),
         );
-        const action =
-          mode === "free"
-            ? chooseRunDefense(state)
-            : read(state, "corp", "decline_rez");
-        expect(["rez_ice", "decline_rez"]).toContain(action.type);
+        const action = chooseRunDefense(state);
+        expect(action.actionId).toBe(
+          read(state, "corp", "decline_rez").actionId,
+        );
         state = play(state, action);
         state = play(state, read(state, "runner", "continue_run"));
         expect(state.run).toBeUndefined();
         expect(state.runner.clicks).toBe(3);
-        expect(state.corp.credits).toBe(action.type === "rez_ice" ? 9 : 16);
+        expect(state.corp.credits).toBe(16);
         expect(state.corp.hq).toContain(agenda);
       }
       const available = state.corp.credits;
@@ -3508,32 +3587,42 @@ function finishPreparedScore(state: GameState, agenda: string) {
 // With a Corridor at HQ as well, the two central rezzes cost 4 each.
 // The Scanner costs 7, leaving exactly 5 only for the free installation.
 it.each([
+  { cash: 13, target: "new_remote", left: 5 },
   { cash: 17, target: "new_remote", left: 5 },
   { cash: 16, target: "new_remote", left: 4 },
   { cash: 17, target: "r1", left: 4 },
 ] as const)(
   "prices the protected HQ and the prepared fort together %j",
   ({ cash, target, left }) => {
-    const { start, place, agenda, scanner, corridor } = scannerDecision({
+    const { start, fork, place, agenda, scanner, corridor } = scannerDecision({
       cash,
       covered: true,
     });
-    const placed = place(target);
     const site = target === "new_remote" ? "r2" : "r1";
-    const { risk } = projectedWindowRisk(placed, false, site);
-    expect(risk).toMatchObject({
-      knowledge: "known",
-      conditionalPointExposure: 0,
-      jointRezCredits: 15,
-    });
     const gate = start.corp.servers.find((s) => s.id === "hq")!.ice[0]!;
     releaseAiMatchRuntime(start.matchId);
     try {
-      let state = play(placed, read(placed, "corp", "end_turn"));
-      state = defendRun(
-        play(state, read(state, "runner", "start_run", undefined, "hq")),
-        gate,
+      // H owns the entire successful line, including the decisive placement.
+      // Keep the two near misses as controlled alternative first clicks.
+      const placed =
+        left === 5
+          ? diagnose(fork, "Maestro", corp, true, true).state
+          : place(target);
+      expect(placed.corp.servers.find((s) => s.id === site)!.ice.at(-1)).toBe(
+        scanner,
       );
+      const { risk } = projectedWindowRisk(placed, false, site);
+      expect(risk).toMatchObject({
+        knowledge: "known",
+        conditionalPointExposure: 0,
+        jointRezCredits: 15,
+      });
+      let state = play(placed, read(placed, "corp", "end_turn"));
+      if (cash !== 13)
+        state = defendRun(
+          play(state, read(state, "runner", "start_run", undefined, "hq")),
+          gate,
+        );
       state = defendRun(
         play(state, read(state, "runner", "start_run", undefined, "rd")),
         corridor,

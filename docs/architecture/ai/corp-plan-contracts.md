@@ -1119,6 +1119,28 @@ den möglichen Zeitgewinn und knappen ICE-Nachschub. Schon vorhandener
 ausreichender Schutz, ein belegtes Fort oder ein bereits bewerteter
 Agendaweg erhalten keinen zweiten Nutzungswert.
 
+#### Vorbereitetes Wertungsfort nach der Eröffnung
+
+Bei freier Wahl von Maestro H kann ein heute eingebautes ICE genau den
+Klick sparen, den eine bekannte Agenda aus HQ später zur Wertung braucht.
+[Die Stellungsprüfung](../../../packages/ai/src/simulation/corp-fort-opportunity.ts)
+ordnet das ICE dem tatsächlich entstandenen leeren Fort zu. Sie setzt ein
+einziges Agendaprojekt, einen abgeschlossenen Zugentwurf und eine belegte
+Schutzwirkung voraus. Ein bereits ausreichend geschütztes freies Fort,
+offene Schutzfragen oder eine eigene Wertungsvorschau schließen die
+zusätzliche Entscheidung über den Termin aus.
+
+Der Vergleich für den letzten Klick und die allgemeine Zugbewertung
+verwenden dieselben [bedingten Termine](corp-decision-diagnostics.md#termin-eines-vorbereiteten-wertungsforts).
+Der Einbau heute muss gegenüber einem späteren Bau selbst bei Angriff auf
+das belegte Fort Zeit gewinnen. Bei Gleichstand mit der bisherigen Wahl
+ohne akute Punktgefahr muss genau ein Standort unter allen betrachteten
+Antworten mindestens so früh und bei mehreren geeigneten Standorten
+mindestens einmal früher werten als jeder andere. HQ vor dem Transfer und
+F&E müssen gedeckt sein. Ein Geldüberschuss allein entscheidet nichts.
+Der Vergleich verändert weder Punkte noch Schutzprioritäten. Die Corp
+entscheidet nach jedem Schritt anhand der dann gültigen Lage neu.
+
 #### Auswahl von ICE und Wertungsfort
 
 Die [Verteidigung](../../../packages/ai/src/corp/defense/defense-plan-module.ts)
@@ -3780,6 +3802,17 @@ qualitative Entwicklung vergleicht zuerst die Zugriffslage. Bei gleicher
 Zugriffslage zählen Credit-Tax, gebundene Mittel und Gefährdungen. Damit kann
 eine neue äußere Schicht den Schutz verschlechtern, wenn sie einen
 Positionsbonus entfernt und erst dadurch Zugriff ermöglicht.
+
+Bei einem gewöhnlichen Run auf ein leeres externes Fort kann
+[die Verteidigung](../../../packages/ai/src/corp/defense/corp-defense-score-reserve.ts)
+eine bezahlte Aktivierung mit `defer_empty_fort` aufschieben. Das gilt
+für ein einzelnes ICE mit reiner Run-Ende-Wirkung und festem Preis.
+Der öffentliche Runbeginn, das Ziel und das sichtbare Rig müssen die
+Beurteilung erlauben. Bei Umleitung, besonderer Finanzierung oder einem
+erkennbaren Vorteil aus einem erfolgreichen Run bleibt die reguläre
+Abwehrprüfung zuständig. Beim nächsten Run wird neu geprüft, insbesondere
+nach dem Einbau einer Agenda. Diese Entscheidung gehört zur gemeinsamen
+reaktiven Verteidigung beider Bots.
 
 Für die Reife installierter Remotes liefert die Engine im privaten
 Entscheidungsinput `corpRemoteRezPlanning`. Eine Unabhängigkeitsbescheinigung

@@ -43,6 +43,51 @@ export function fortTiming(
   };
 }
 
+// The response before the transfer can cost one or both central rezzes.
+// The site uses the same physical ICE before and after the transfer. Losing
+// the agenda beforehand rules out the corresponding scoring continuation.
+export function preparedAgendaDeadlines(facts: {
+  advance: number;
+  afterScore: number;
+  delay: boolean;
+  turns: readonly number[];
+  draws: number;
+  cash: number;
+  hqSafe: boolean;
+  rdSafe: boolean;
+  hqRez: number;
+  rdRez: number;
+  siteRez: number;
+  jointRez: number;
+}) {
+  const {
+    advance,
+    afterScore,
+    delay,
+    turns,
+    draws,
+    cash,
+    siteRez,
+    jointRez,
+    hqSafe,
+    rdSafe,
+  } = facts;
+  const use = { kind: "agenda" as const, advance, afterScore, delay };
+  const timing = (bill: number) =>
+    fortTiming(use, cash - bill, turns, draws).prepared;
+  // Give the deferred build all the money it needs. Only a genuinely
+  // saved construction click can improve this optimistic lower bound.
+  return {
+    deferred: fortTiming(use, advance + afterScore, turns, draws).deferred,
+    unopposed: timing(0),
+    siteOnly: timing(siteRez),
+    hqAndSite: hqSafe ? timing(facts.hqRez + siteRez) : null,
+    rdAndSite: rdSafe ? timing(facts.rdRez + siteRez) : null,
+    defended: hqSafe && rdSafe ? timing(jointRez) : null,
+    margin: cash - jointRez - advance - afterScore,
+  };
+}
+
 export type ReserveDemand =
   | "central"
   | "next_agenda"

@@ -1,3 +1,4 @@
+import { preparedAgendaDeadlines } from "./corp-fort-value";
 import { planInstanceIdForProposal } from "../plans/plan-instance";
 import { provesRdPriorityChange } from "./corp-rd-priority-receipt";
 import type { CorpStrategyBatch } from "./corp-strategy-recorder";
@@ -9,6 +10,7 @@ import {
 import {
   compareEconomicTie,
   fundedRdTie,
+  preparedFortTie,
   scoreRezTie,
   leadingPlanPrices,
   transferRankingRows,
@@ -363,6 +365,36 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
     (followUp && (leaders.length !== 1 || leaders[0] !== followUp.selected))
   )
     throw Error("corp_explanation:funded_rd_tie");
+  const prepared =
+    "tieBreak" in receipt &&
+    receipt.tieBreak?.method === "prepared_fort_deadline"
+      ? receipt.tieBreak
+      : undefined;
+  const expectedPrepared =
+    prior && admissible && c.actionReviews && !c.block
+      ? preparedFortTie(leadingPlanPrices(admissible.eligible), prior)
+      : undefined;
+  // A copied tie receipt alone cannot certify the arithmetic of its row.
+  const invalidWindow = rows?.some((row) => {
+    const p = row.preparation;
+    if (p?.status !== "known") return false;
+    const outlook = c.options[row.index]?.outlook;
+    const deadlines = preparedAgendaDeadlines(p);
+    return (
+      !outlook ||
+      outlook.after.cash !== p.cash ||
+      outlook.steps[0]?.type !== "install_card" ||
+      p.hqRez + p.rdRez + p.siteRez !== p.jointRez ||
+      (Object.keys(deadlines) as (keyof typeof deadlines)[]).some(
+        (k) => deadlines[k] !== p[k],
+      )
+    );
+  });
+  if (
+    invalidWindow ||
+    JSON.stringify(prepared) !== JSON.stringify(expectedPrepared)
+  )
+    throw Error("corp_explanation:prepared_fort_tie");
   const scoreTie =
     "tieBreak" in receipt && receipt.tieBreak?.method === "prepare_score_rez"
       ? receipt.tieBreak

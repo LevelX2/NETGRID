@@ -1047,6 +1047,7 @@ export function compareCorpStrategies(
             central: !!central,
             transfer: !!transfer,
             independentActions: request.independentActions === true,
+            freeComparison: !!free && !block,
             parallelAdvances: advances.length > 0,
             soleRd,
             ...(guarded && rdDraw ? { rdDraw } : {}),

@@ -4,6 +4,7 @@ import { currentLegalActionsById } from "../actions/current-legal-action";
 import { inactiveCampaignTerms } from "../corp/economy/deferred-start-campaign";
 import type {
   CorpStrategySources,
+  Frozen,
   describeStrategyLine,
 } from "../plans/corp-strategic-offers";
 import type {
@@ -35,7 +36,7 @@ import {
 import { inspectIceSupply } from "./corp-ice-supply";
 import { unconfirmedHqCover } from "./corp-planned-hq-draw";
 import { earlyFortRefusal } from "./corp-early-fort";
-import { fortOpportunity, transferReceipt } from "./corp-fort-opportunity";
+import { fortOpportunity, preparedAgendaSite, transferReceipt } from "./corp-fort-opportunity";
 import {
   isAgendaTransferLayer,
   isFortReuse,
@@ -121,6 +122,7 @@ function finalClick(
   transfer = false,
   scoreHorizon = false,
   independentActions = false,
+  preparationFor?: (index: number) => Price["preparation"],
 ) {
   const { input } = s;
   const view = input.playerView;
@@ -219,6 +221,7 @@ function finalClick(
       index: slots[i]!,
       end: roots.get(move.actionId),
       project: projects.get(i),
+      preparation: preparationFor?.(slots[i]!),
       ...(transfer && isFortReuse(entries[i]!.option)
         ? { reuseAction: move }
         : {}),
@@ -240,6 +243,7 @@ export function compareFinalAgendaPlans(
     end: CorpTurnStep | undefined;
     project: DrawProject | undefined;
     reuseAction?: LegalAction;
+    preparation?: Price["preparation"];
   }[],
   reference: number,
   discount?: number,
@@ -255,7 +259,7 @@ export function compareFinalAgendaPlans(
   if (hqHold && delay === undefined) return open("hq_install_timing");
   const rows: Price[] = [];
   let reserve: number | undefined;
-  for (const { index, end, project, reuseAction } of endings) {
+  for (const { index, end, project, reuseAction, preparation } of endings) {
     if (!end?.known || end.terminal || end.view.own.clicks !== 0)
       return open("incomplete");
     if (
@@ -396,6 +400,7 @@ export function compareFinalAgendaPlans(
       ...(development ? { development } : {}),
       ...(hold ? { hold } : {}),
       attack: price.attack,
+      ...(preparation ? { preparation } : {}),
       ...(reuseAction
         ? transferReceipt(
             held.input,
@@ -695,6 +700,7 @@ export function preparePlanCompetition(
         central,
         transfer,
         independentActions,
+        freeComparison,
         parallelAdvances,
         soleRd,
         rdDraw,
@@ -702,6 +708,7 @@ export function preparePlanCompetition(
         central: boolean;
         transfer: boolean;
         independentActions?: boolean;
+        freeComparison?: boolean;
         parallelAdvances?: boolean;
         soleRd?: boolean;
         rdDraw?: string;
@@ -817,6 +824,43 @@ export function preparePlanCompetition(
       // the sole generic HQ obligation. A site name alone cannot do so.
       if (transfer && (!earlyFort || !windows))
         throw Error("corp_competition:missing_transfer_windows");
+      // Both the one-agenda comparator and the ordinary turn comparison
+      // must inspect the same completed ICE placement before ranking.
+      const singleProject =
+        independentActions === true &&
+        v.own.gripOrHq.filter((c) => c.known && c.type === "agenda").length +
+          installedAgendas(v.servers).length ===
+          1;
+      const preparationFor = (
+        index: number,
+        outlook: Frozen<CorpPositionOutlook> = outlooks[index]!,
+      ) => {
+        if (
+          !freeComparison ||
+          !singleProject ||
+          !earlyFort ||
+          !scoreHorizon ||
+          !windows ||
+          transfer ||
+          central ||
+          soleRd ||
+          outlook.stop !== "turn_complete" ||
+          outlook.limited ||
+          outlook.steps[0]?.type !== "install_card"
+        )
+          return;
+        const action = currentLegalActionsById(s.input).get(
+          entries[index]!.binding.action,
+        );
+        if (!action) throw Error("corp_competition:unbound");
+        return preparedAgendaSite(
+          s.input,
+          action,
+          outlook.before,
+          outlook.after,
+          windows,
+        );
+      };
       const pricedReference = slots.includes(reference);
       const final =
         (pricedReference ||
@@ -838,6 +882,7 @@ export function preparePlanCompetition(
           transfer,
           scoreHorizon,
           independentActions,
+          preparationFor,
         );
       if (final && !("placements" in final))
         return {
@@ -965,13 +1010,6 @@ export function preparePlanCompetition(
             ...open(holding.reason),
           },
         };
-      // Only a unique project can be compared with the HQ clock without
-      // carrying a card identity into the numerical comparison.
-      const singleProject =
-        independentActions === true &&
-        v.own.gripOrHq.filter((c) => c.known && c.type === "agenda").length +
-          installedAgendas(v.servers).length ===
-          1;
       const priced = compareLinearEndings(
         facts.context.pointsToWin,
         offers,
@@ -1067,6 +1105,10 @@ export function preparePlanCompetition(
           throw Error("corp_competition:unbound_transfer");
         const site = options[index]!.site;
         const end = options[index]!.outlook!.after;
+        const preparation =
+          !schedule && !development && !fort
+            ? preparationFor(index, options[index]!.outlook!)
+            : undefined;
         const agenda = installs?.get(index);
         const target = targetClocks.get(end);
         const exact = target ? target.schedule : agenda ? schedule : undefined;
@@ -1150,6 +1192,7 @@ export function preparePlanCompetition(
           },
           ...(adjustments?.[slot] ? { rdRace: adjustments[slot] } : {}),
           ...(fort ? { fort } : {}),
+          ...(preparation ? { preparation } : {}),
           ...(move
             ? transferReceipt(
                 s.input,

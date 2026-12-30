@@ -9,7 +9,11 @@ import {
   type LegalAction,
   type PlayerView,
 } from "@netgrid/shared";
-import { assessCorpAgendaWindowRisk } from "../corp/defense/corp-agenda-window-risk";
+import {
+  assessCorpAgendaWindowRisk,
+  assessAccessAfterSaving,
+  type AgendaRezLedger,
+} from "../corp/defense/corp-agenda-window-risk";
 import { knownCorpRdDefinitionCounts } from "../corp/defense/corp-central-defense-facts-adapter";
 import { isCorpOpeningTurnSerial } from "../runtime/corp-opening-rush";
 import { corpConditionalScoreCreditProfile } from "../runtime/corp-canonical-credit-facts";
@@ -21,9 +25,11 @@ import {
   heldAgendaFacts,
   restrictedRezSource,
 } from "./corp-draw-runner-window";
+import { scoringTurns } from "./corp-score-schedule";
 import { spareIce } from "./corp-ice-supply";
 import {
   fortTiming,
+  preparedAgendaDeadlines,
   missingReserve,
   priceFort,
   type FortUse,
@@ -130,6 +136,186 @@ function prospectiveUse(
   };
 }
 
+function priorFortObstacle(
+  current: AiDecisionInput,
+  origin: End,
+  windows: HoldWindows,
+) {
+  // Existing vacant forts, including an already sufficient inner layer,
+  // have to be compared before crediting another construction action.
+  const before = windows.get(origin);
+  if (!before?.complete) return "no_origin";
+  const old = before.projectedView;
+  for (const prior of old.servers) {
+    if (
+      !isRemoteServerId(prior.id) ||
+      !prior.ice.length ||
+      visibleInstalledRoot(prior).length
+    )
+      continue;
+    const existing = assessCorpAgendaWindowRisk(
+      {
+        ...current,
+        playerView: { ...old, legalActions: [], publicEvents: [] },
+      },
+      0,
+      undefined,
+      undefined,
+      undefined,
+      prior.id,
+    );
+    if (existing.knowledge !== "known") return "prior_protection";
+    if (
+      existing.servers.find((s) => s.serverId === prior.id)?.accessProbability
+        .numerator === 0
+    )
+      return "already_protected";
+  }
+}
+
+// Only an actual ICE installation with one known use in HQ qualifies.
+// The endpoint belongs to the selected line, not to the pre-install board.
+export function preparedAgendaSite(
+  input: AiDecisionInput,
+  action: LegalAction,
+  before: End,
+  after: End,
+  windows: HoldWindows,
+) {
+  const view = input.playerView;
+  if (
+    view.turnSerial === undefined ||
+    isCorpOpeningTurnSerial(view.turnSerial) ||
+    action.type !== "install_card" ||
+    action.payload?.placement !== "ice" ||
+    after.ice !== before.ice + 1 ||
+    after.agendas ||
+    !after.attack
+  )
+    return;
+  const close = windows.get(after);
+  if (!close?.complete) return;
+  const v = close.projectedView;
+  const site = v.servers.find(
+    (s) =>
+      isRemoteServerId(s.id) &&
+      !visibleInstalledRoot(s).length &&
+      s.ice.some((c) => c.instanceId === action.source),
+  );
+  if (
+    !site ||
+    !view.own.gripOrHq.some(
+      (c) => c.instanceId === action.source && c.known && c.type === "ice",
+    )
+  )
+    return;
+  const requested = action.payload.serverId;
+  if (
+    requested === "new_remote"
+      ? view.servers.some((s) => s.id === site.id)
+      : requested !== site.id
+  )
+    return;
+  const agenda = view.own.gripOrHq.find((c) => c.known && c.type === "agenda");
+  if (!agenda) return;
+  const held = heldAgendaFacts({ input, agenda: agenda.instanceId }, close);
+  if (
+    held.status !== "known" ||
+    !held.info.points ||
+    !held.turns ||
+    v.own.corpEndTurnCreditObligation?.creditsDue ||
+    v.own.corpCreditGainDebt
+  )
+    return;
+  const placement = input.legalActions.find(
+    (a) =>
+      a.type === "install_card" &&
+      a.source === agenda.instanceId &&
+      a.payload?.placement === "root" &&
+      a.payload.serverId === requested &&
+      !a.payload.rootReplacement,
+  );
+  if (
+    !placement ||
+    placement.costs.length !== 1 ||
+    placement.costs[0]!.clicks !== 1 ||
+    (placement.costs[0]!.credits ?? 0) !== 0
+  )
+    return;
+  const delay = scoreDelayOnInstall(input, agenda.instanceId);
+  const draws = scoringTurns(v);
+  if (delay === undefined || draws === undefined || !draws) return;
+  const obstacle = priorFortObstacle(held.current, before, windows);
+  if (obstacle) return { status: "open" as const, reason: obstacle };
+  const { advance, afterScore, points } = held.info;
+  const ledger: AgendaRezLedger = new WeakMap();
+  const risk = assessCorpAgendaWindowRisk(
+    held.current,
+    0,
+    undefined,
+    undefined,
+    ledger,
+    site.id,
+  );
+  if (risk.knowledge !== "known")
+    return { status: "open" as const, reason: risk.reason };
+  const access = (server: string) =>
+    risk.servers.find((s) => s.serverId === server)?.accessProbability
+      .numerator;
+  if (access(site.id) !== 0)
+    return { status: "open" as const, reason: "no_stop" };
+  const costs = ledger.get(risk);
+  if (!costs)
+    return { status: "open" as const, reason: "joint_payment_unknown" };
+  // The Runner can save first. Reprice the same ICE union with that budget
+  // before trusting a stop in the window after the transfer.
+  const saved = assessAccessAfterSaving(held.current, risk, ledger, site.id);
+  const later = saved?.servers.find((s) => s.serverId === site.id);
+  if (!later || later.accessProbability.numerator !== 0)
+    return {
+      status: "open" as const,
+      reason: later ? "saved_runner_access" : "later_window_unknown",
+    };
+  const hq = v.servers.find((s) => s.id === "hq"),
+    rd = v.servers.find((s) => s.id === "rd");
+  if (
+    !hq ||
+    !rd ||
+    access("hq") === undefined ||
+    access("rd") === undefined ||
+    !saved?.rdAfterSaving
+  )
+    return { status: "open" as const, reason: "central_protection_unknown" };
+  const bill = (server: PlayerView["servers"][number]) =>
+    server.ice.reduce((sum, c) => sum + (costs.get(c.instanceId) ?? 0), 0);
+  const facts = {
+    points,
+    advance,
+    afterScore,
+    delay,
+    turns: held.turns,
+    draws,
+    cash: v.own.credits,
+    jointRez: risk.jointRezCredits,
+    siteRez: bill(site),
+    hqRez: bill(hq),
+    rdRez: bill(rd),
+    hqSafe: access("hq") === 0,
+    rdSafe: access("rd") === 0 && saved.rdAfterSaving.access === 0,
+  };
+  if (facts.hqRez + facts.rdRez + facts.siteRez !== facts.jointRez)
+    return { status: "open" as const, reason: "additional_access_route" };
+  return {
+    status: "known" as const,
+    ...facts,
+    ...preparedAgendaDeadlines(facts),
+  };
+}
+
+export type PreparedAgendaSite = NonNullable<
+  ReturnType<typeof preparedAgendaSite>
+>;
+
 const neutral = (reason: string) => ({ reason, total: 0 }) as const;
 
 // A single marginal installation. Already occupied sites and simultaneous
@@ -199,36 +385,8 @@ export function fortOpportunity(
     (s) => s.serverId === site.id,
   )?.accessProbability;
   if (access?.numerator !== 0) return neutral("no_stop");
-  // Existing vacant forts, including an already sufficient inner layer,
-  // have to be compared before crediting another construction action.
-  const before = windows.get(origin);
-  if (!before?.complete) return neutral("no_origin");
-  const old = before.projectedView;
-  for (const prior of old.servers) {
-    if (
-      !isRemoteServerId(prior.id) ||
-      !prior.ice.length ||
-      visibleInstalledRoot(prior).length
-    )
-      continue;
-    const existing = assessCorpAgendaWindowRisk(
-      {
-        ...current,
-        playerView: { ...old, legalActions: [], publicEvents: [] },
-      },
-      0,
-      undefined,
-      undefined,
-      undefined,
-      prior.id,
-    );
-    if (existing.knowledge !== "known") return neutral("prior_protection");
-    if (
-      existing.servers.find((s) => s.serverId === prior.id)?.accessProbability
-        .numerator === 0
-    )
-      return neutral("already_protected");
-  }
+  const obstacle = priorFortObstacle(current, origin, windows);
+  if (obstacle) return neutral(obstacle);
   const funds = v.own.credits - risk.jointRezCredits;
   const economy = doctrine.purposes.some(
     (p) => p === "asset_economy" || p === "mixed",

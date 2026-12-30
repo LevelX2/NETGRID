@@ -42,8 +42,9 @@ bei geklärter Lage nur dann Vorrang, wenn der Einbau den Zugriff weiter
 einschränkt. Die Rechnung umfasst sichtbare Teilzahlungen. Im geprüften
 Fort mit genau sechs verbleibenden Klicks beginnt H die Wertung rechtzeitig.
 Im [Vergleich mit dem Wertungsfort](#wertungsfort-oder-hq-schützen)
-verhindert der Scanner vor HQ einen möglichen Diebstahl. Bei bereits
-geschütztem HQ übersieht H den Vorteil des billigeren Forts.
+verhindert der Scanner vor einem angreifbaren HQ einen möglichen Diebstahl.
+Ist HQ bereits gedeckt, kann eine frühere Wertung den Gleichstand zugunsten
+eines neuen Forts entscheiden.
 
 [Strategischer Gesamtkatalog](#strategischer-gesamtkatalog-als-zentrales-arbeitsprinzip) ·
 [Frühere Ergebnisse](#was-bisher-erreicht-wurde) ·
@@ -372,7 +373,7 @@ unmittelbar **vor** jeder Entscheidung.
 | 16, 17 und 18 | 11 / 3, 12 / 2 und 13 / 1 | je 11 / 8 | Braindance-Kampagne verdeckt einbauen |
 
 Die [synthetischen Kontrollen A bis E](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
-bestätigen nach der Korrektur der zweiten Schutzschicht weiterhin die
+bestätigen auch nach der neuen Terminrechnung für Wertungsforts die
 erste Wahl beider Bots. Die Angebotszahlen in der Tabelle gehören zum
 damaligen Stand. Heute bindet H in A und B sechs von sieben legalen
 Aktionen an den Vergleich, in C bis E zehn von elf. Nur das Zugende
@@ -729,7 +730,7 @@ zeigen, warum die Ausnahme auf den Sieg im nächsten Zug begrenzt bleibt.
 
 | Reihenfolge | Vergleich und Gegenfall | Woran die Entscheidung hängt |
 | --- | --- | --- |
-| 1. Wertungstermin bei gleichem Schutz | Bei [bereits geschütztem HQ](#wertungsfort-oder-hq-schützen) den Neubau mit der Verstärkung und dem Geldklick vergleichen. Danach die Aktivierung beim Run auf das leere Fort gesondert prüfen. | Bei 20 Credits hält nur der Neubau die Frist nach drei Angriffen. Bei 19 darf er die Frist nicht mehr versprechen. Bei angreifbarem HQ muss das Risiko vor dem Transfer erhalten bleiben. |
+| 1. Kontrollspiel gegen einen Menschen | Bei der ersten freien Wahl zwischen HQ und [Wertungsfort](#wertungsfort-oder-hq-schützen) die mögliche Frist vor dem Run festhalten. Danach Ausgaben, neue Informationen und tatsächliche Wertung vergleichen. | Welcher Angriff oder Nachzug ändert die Rechnung? Bei einem leeren Fort zusätzlich den Preis der Abwehr dem sichtbaren Erfolgseffekt gegenüberstellen. |
 | 2. Verwendung des Geldes verfolgen | Bei 15/160 und 004/22 erwartete Abwehr gegen tatsächliche Rez-Wahl und Ausgaben prüfen. Bei 004 trennen, ob ein Diebstahl ausbleibt, eine Gegenaktion ermöglicht oder sofort das Spiel beendet. | Nur eine noch mögliche Gegenaktion darf als zweiter Siegweg gelten. Schutz und Gegenaktion dürfen dieselben Credits nicht zugleich ausgeben. |
 | 3. Fortsetzung über den Runner-Zug prüfen | Für ein bekanntes Wertungsziel die Absicht vor dem Run und die neue Lage danach vergleichen. Bei 047/269–270 den Folgeklick, bei 069/39 das Risiko und bei 077/156 den erfolgreichen Entwicklungsweg kontrollieren. | Ging das Ziel verloren, machte eine neue Information den Wechsel sinnvoll oder endete die Vorschau zu früh? Nur der erste Fall spricht für zusätzliches Gedächtnis, der letzte für eine gezielt tiefere Suche. |
 
@@ -1322,8 +1323,10 @@ Aussage zur Siegquote erfordert andere Nachweise.
 ### Wertungsfort oder HQ schützen
 
 **Urteil.** In der [Korridor-Stellung](#zweite-p2-schutzschicht-vor-fe)
-ist der Schutz von HQ begründet. Wenn HQ bereits geschützt ist, übersieht
-H bei gleicher Bewertung eine frühere, auch unter Angriffen bezahlbare Wertung.
+muss die Agenda den Runner-Zug in HQ überstehen. Dort hilft der Scanner.
+Ist HQ bereits gedeckt, kann derselbe Scanner an einem neuen Fort die
+Wertung in zwei eigenen Zügen ermöglichen. Ein einziger Credit Einbaukosten entscheidet
+in der knappsten erfolgreichen Variante über drei Agendapunkte.
 
 Die [Gegenproben](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
 geben den Korridor vor F&E und Forderungseinzug vor. Im Ausgangsfall
@@ -1356,65 +1359,53 @@ wo der Runner tatsächlich angreift.
   Scanner vor HQ blieb dieselbe Agenda bei zwei passiven Runner-Zügen in
   der Hand. Ein anderer Nachzug kann den Verlauf ändern.
 
-**Leeres und belegtes Fort.** Beim Angriff auf das leere Fort aktiviert
-H den Scanner für sieben. Beim vorgegebenen Verzicht endet der Run ohne
-Kartenverlust. Der Runner verbraucht in beiden Fällen einen Klick. Gibt
-es keine weiteren Runs, wertet H zum selben Termin mit vier bzw. elf
-übrigen Credits. Nach aufgeschobener Aktivierung und späteren Angriffen
-auf F&E und das inzwischen belegte Fort bleiben nach der Wertung genau
-null Credits. H bezahlt vier für den Korridor, sieben für den Scanner und
-fünf für die Entwicklungen. Die gemeinsame Reserve einschließlich der
-Feuerwall beträgt dagegen 16. Würde H alle drei ICE bezahlen, bliebe
-nichts für die Entwicklung. Der Weg ist also nur unter bestimmten
-Antworten finanzierbar.
+**Geschütztes HQ.** Ein zweiter Endloser Korridor ersetzt die Feuerwall.
+Ohne sichtbaren Codeknacker stoppen beide Korridore die geprüften Runs.
+H hat einen Klick übrig. Wer jetzt Geld nimmt und erst im nächsten Zug
+baut, braucht danach sieben Klicks für ICE, Agenda und fünf Entwicklungen.
+In zwei eigenen Zügen stehen nur sechs zur Verfügung. Beim sofortigen
+Einbau des Scanners kostet ein neues Fort keinen Credit, die Verstärkung
+des Datenwalls einen.
 
-**Gegenfall mit geschütztem HQ.** Ein zweiter Endloser Korridor ersetzt
-die Feuerwall vor HQ. Die Hand und die beiden nächsten Pflichtkarten bleiben
-gleich. Ohne sichtbaren Codeknacker stoppen beide Korridore die geprüften
-Runs. Bei 16 Credits bewertet H Grundgeld und die drei Scanner-Einbauten
-vor HQ, dem vorhandenen und dem neuen Fort jeweils mit −3. H nimmt Geld.
-Im passiven Verlauf erreicht die Agenda nach zwei eigenen Zügen drei
-Marker. Beim vorgegebenen Neubau wertet H bereits. Das spätere Bauen
-benötigt zusammen mit dem Einbau der Agenda und fünf Entwicklungen sieben
-Klicks. In den beiden Zügen stehen nur sechs zur Verfügung.
+Die [Terminrechnung](corp-decision-diagnostics.md#termin-eines-vorbereiteten-wertungsforts)
+prüft diesen Zeitgewinn auch nach der Eröffnung. Bei freier Wahl mit genau
+einem Agendaprojekt vergleicht H das neue Fort, die Verstärkung und den
+Aufschub. HQ muss bis zum Transfer geschützt bleiben. Die Kosten für die
+Abwehr an den Zentralen und später am Fort gehen zusammen mit den
+Entwicklungen in dieselbe Rechnung ein. Ein bereits bezahltes ICE kostet
+kein zweites Mal. Ein verlorenes Projekt kann keine Wertung mehr bringen.
 
-Bei 20 Credits stehen dieselben Alternativen bei jeweils acht Punkten.
-H setzt den Scanner vor den vorhandenen Datenwall. Für die Gegenprobe
-geben wir den Einbauort vor. Der Runner greift erst HQ und F&E an,
-nach dem Einbau der Agenda das Wertungsfort. H wählt die Aktivierungen
-und die Folgeklicks selbst.
+| Credits vor Einbau | Freie Wahl von H | Was den Gleichstand entscheidet |
+| ---: | --- | --- |
+| 16 | Neues Fort statt Geld | Bei je −3 Punkten bleibt nach Abwehr an F&E und am belegten Fort nur beim Neubau genug Geld. |
+| 19 | Verstärkung des Datenwalls | Bei je 8 Punkten sind alle geprüften Termine gleich. Nach drei Aktivierungen fehlen dem Neubau ein Credit und der Verstärkung zwei. Die bisherige Wahl bleibt. |
+| 20 | Neues Fort statt Verstärkung | Bei je 8 Punkten hält nur der Neubau die Frist auch nach drei Aktivierungen. |
 
-| Credits vor dem Einbau | Ort des Scanners | Einbau | Drei Aktivierungen | Für fünf Entwicklungen verfügbar | Nach zwei eigenen Zügen |
-| ---: | --- | ---: | ---: | ---: | --- |
-| 20 | Neues Fort | 0 | 4 + 4 + 7 | 5 | Drei Punkte, kein Credit übrig |
-| 20 | Vor dem Datenwall | 1 | 4 + 4 + 7 | 4 | Drei Marker, keine Wertung |
-| 19 | Neues Fort | 0 | 4 + 4 + 7 | 4 | Drei Marker, keine Wertung |
+Bei 16 und 20 Credits entscheidet H selbst über den Standort und alle
+Folgeaktionen. Die beiden knappen Fehlversuche geben zum Vergleich den
+Standort vor. Die folgenden Beträge gelten für tatsächlich angegriffene
+Server. Eine Reserve für alle drei Angriffe ist bei 16 Credits unmöglich.
 
-**Folgerung für die Bewertung.** Der [Wert eines leeren Forts](../../../packages/ai/src/simulation/corp-fort-opportunity.ts)
-wird nur bis einschließlich `turnSerial` 4 geprüft. Hier gilt 8. Die
-[Terminrechnung](../../../packages/ai/src/simulation/corp-fort-value.ts)
-vergleicht sofortiges Bauen mit Zurückhalten desselben ICE und einem
-Geldklick. Nach dem Einsatz vor HQ fehlt dieses ICE für den Neubau.
-Die Eröffnungsgrenze allein zu verschieben würde das nicht abbilden.
+| Credits | Standort | Einbau | Bezahlte Aktivierungen | Für Entwicklungen übrig | Nach zwei eigenen Zügen |
+| ---: | --- | ---: | --- | ---: | --- |
+| 16 | Neubau | 0 | 4 F&E + 7 Fort | 5 | Drei Punkte, kein Credit übrig |
+| 20 | Neubau | 0 | 4 HQ + 4 F&E + 7 Fort | 5 | Drei Punkte, kein Credit übrig |
+| 20 | Vor dem Datenwall | 1 | 4 HQ + 4 F&E + 7 Fort | 4 | Drei Marker, keine Wertung |
+| 19 | Neubau | 0 | 4 HQ + 4 F&E + 7 Fort | 4 | Drei Marker, keine Wertung |
 
-1. Im freien Vergleich eine bekannte Agenda mit einem konkreten, nach
-   sichtbaren Fähigkeiten schützbaren Fort verbinden. Jeweils gegen HQ,
-   das vorhandene Fort und den besten Aufschub vergleichen. Einen
-   verlorenen Klick nur bei geänderter Wertungsfrist anrechnen.
-2. Die Antwort vor dem Transfer von der Antwort nach dem Transfer
-   trennen. Ausgaben und verbleibende Klicks je Verlauf fortschreiben.
-   Nach einem Diebstahl entfällt die Wertung derselben Agenda. Bereits
-   aktiviertes ICE bleibt bezahlt. Unbekannte Antworten bleiben offen.
-3. Bei gleicher unmittelbarer Gefährdung im Gleichstand zuerst das
-   frühere, auch unter Angriffen finanzierbare Ergebnis vorziehen. Einen
-   nur bei Verzicht erreichbaren Termin gesondert ausweisen. Keine
-   unbedingte Gutschrift, keine doppelte Anrechnung einer vorhandenen
-   Wertungsvorschau. Die Gefahr eines sofortigen Spielverlusts bleibt
-   vorrangig.
-4. Die Aktivierung am leeren Fort getrennt prüfen. Das Aufschieben spart
-   hier Liquidität. Bei einem tatsächlich nachteiligen erfolgreichen Run
-   oder einem später nicht mehr bezahlbaren Schutz kann die frühe
-   Aktivierung dennoch richtig sein.
+**Leeres und belegtes Fort.** Beim vorgegebenen Neubau im Ausgangsfall
+lässt H den gewöhnlichen Run auf das noch leere Fort durch. Der Runner
+braucht einen Klick, H behält seine 16 Credits. Bleiben weitere Angriffe
+aus, wertet H mit elf übrigen Credits. Greift der Runner später F&E und
+das mittlerweile belegte Fort an, zahlt H vier für den Korridor und sieben
+für den Scanner. Nach fünf Entwicklungen bleiben null Credits.
+
+Mit Karl de Veres würde der erfolgreiche Run dem Runner einen Credit
+bringen. H bezahlt dann sieben für den Scanner. Dieser Gegenfall zeigt,
+dass die [Verteidigung](corp-plan-contracts.md#gebundener-installations--und-rezvergleich)
+den Erfolgseffekt berücksichtigt. Ob die Ausgabe dafür angemessen ist,
+bleibt offen. Die kontrollierten Varianten belegen die Entscheidungen
+und ihre Folgen. Einen Spielstärkegewinn belegen sie nicht.
 
 ### Frühere Versuche nachprüfen
 
