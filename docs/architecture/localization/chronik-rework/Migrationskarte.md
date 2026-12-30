@@ -145,7 +145,8 @@ Der lokale Belegplatz muss zusätzlich die geprüfte Ablaufidentität tragen,
 zum Beispiel `stackInspection:<originStateVersion>:<startId>`, und beim
 Öffnungs-/Leerbeleg den tatsächlichen `effect:<effectId>` beanspruchen.
 Native Reportcarrier bleiben außerhalb des öffentlichen Effekttyps und
-werden im Ereignisbau ausdrücklich abgetrennt. Diese Punkte sind noch
+werden im Ereignisbau ausdrücklich abgetrennt. Der kurzlebige Rootkontext und seine Checkpoint-/Projektionsoberfläche
+sind angelegt; die Erzeugerweiterleitung und öffentlichen Belege sind noch
 umzusetzen. Quelle und kanonische Fähigkeit der Aktivierung
 beziehungsweise echte `on_install`-Autorität mit Effektposition bleiben
 aktuell mechanisch gebunden; es wird keine gewöhnliche Fähigkeits-ID für
@@ -186,6 +187,26 @@ Zahlung und Trashmenge; positive Fortsetzungen müssen die eröffnete
 Pflichtmenge erfüllen. Herkunfts- und Präsentationsverantwortung bleiben
 beim bestehenden Owner, Cursor und Sammler. Die übrigen Grenzen der
 Tabelle bleiben offen; keine vollständige Such-/Look-Abnahme.
+
+Der unabhängige Routennachweis `chr06b1_context_route` bindet die weitere
+Weiterleitung an die vorhandenen pro Aufruf erzeugten Hostfabriken.
+`createPerformActionExecutor` muss `hostForState(state, output)` verwenden;
+Aktivierungs- und Playhosts können den Kontext im aktuellen Aufruf binden.
+Die Singleton-Komposition in `runtime-bootstrap.ts` darf ihn nicht speichern.
+`pendingChoiceServices` in `pending-choice-runtime-hosts.ts` bleibt gecacht;
+betroffene Callbacks erhalten ein explizites Aufrufargument oder einen kleinen
+pro Aufruf gebundenen Anteil, keinen Neubau des gesamten Serviceobjekts.
+
+Der Zugstartast reicht von End Turn über Tagprävention/Abwerfen und
+`startRunnerTurn` bis zu `applyRunnerStartOfTurnEffects`,
+`resumeRunnerStartOfTurnOrdering` und Shell Traders. Beide rekursiven
+Wiederaufnahmen sowie Startreihenfolgenwahl, Shell-Traders-Platzierungs-/
+Zielwahl und spätere automatische Quellen müssen den aktuellen Kontext
+behalten. Das gilt auch für Grip-Installation am Zugstart, Reserve Trade,
+den automatischen Zugabschluss nach dem Run und
+`turn-start-tag-continuation.ts`. Direkter/indirekter Installationspfad und
+Slot-7-Koexistenz sind zusätzlich nativ nachzuweisen. Der angelegte
+Rootkontext allein belegt diese noch nicht implementierte Weiterleitung nicht.
 
 ### Freiwillige und automatische Entnahmen
 

@@ -249,6 +249,7 @@ export {
 export {
   readPublicChroniclePart,
   CHRONICLE_START_SLOTS,
+  CHRONICLE_DYNAMIC_START_BASE,
   COMPLETION_DRAW_PREFIXES,
   type CompletionDrawPhase,
   type CompletionDrawProfile,

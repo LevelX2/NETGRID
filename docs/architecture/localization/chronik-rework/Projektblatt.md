@@ -41,7 +41,7 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 | Gesamtgoal | Aktiv; fortlaufende lokale Umsetzung CHR-01 bis CHR-15 bis zur unabhängigen Gesamtabnahme |
 | Gesonderter Paketzyklus | 30-Minuten-Dot-Zyklus pausiert. Der aktuelle Zielauftrag arbeitet lokal weiter; keine neuen Dot-Aufträge oder automatische Reaktivierung |
 | Zuletzt geprüftes Produktpaket | CHR-06a.5: Engine/Shared und Präsentation jeweils frisch unabhängig bestanden; bestätigte Befunde korrigiert und gezielt nachgeprüft |
-| Aktuelles Arbeitspaket | CHR-06b.1: gemeinsame begrenzte Stack-Inspektion einschließlich Pico und privatem Restordnen. Erster nativer Herkunftsschritt umgesetzt; Öffnungs-, Fund-, Leer- und Restabschlussbelege sowie gemeinsame Darstellung bleiben offen. CHR-06a.5 bleibt die letzte vollständig abgenommene Chronikfunktion |
+| Aktuelles Arbeitspaket | CHR-06b.1: gemeinsame begrenzte Stack-Inspektion einschließlich Pico und privatem Restordnen. Nativer Herkunftsschritt abgenommen; kurzlebiger Root-/Checkpointkontext angelegt. Seine Erzeugerweiterleitung sowie Öffnungs-, Fund-, Leer- und Restabschlussbelege und gemeinsame Darstellung bleiben offen. CHR-06a.5 bleibt die letzte vollständig abgenommene Chronikfunktion |
 | Produktumfang | Chronikmodell ohne Tests: 138 Dateien/27.113 physische TS/TSX-Zeilen; gegenüber CHR-06a.4 +12 Zeilen, keine neue Modelldatei. Ausgang 25.677, insgesamt +1.436; keine Gesamtreduktion. CHR-06a.5: 8 Produktdateien +142/−29, Sprachkataloge +3, Tests/Hilfen +322; Dokumentation getrennt. Messbasis und offene Rückbauten bleiben erhalten |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
@@ -266,6 +266,24 @@ ihrer kanonischen und projizierten Ansicht. Der frühere ungebundene
 Unit-Positivfall prüft jetzt die ursächliche Ablehnung vor Mutation;
 positive Ownerpfade sind durch die nativen Proben abgedeckt.
 Dies ist ein Herkunftsschritt, keine vollständige Abnahme von CHR-06b.1.
+
+Für die folgenden Belege entsteht je nativer Transition ein eigener
+engineinterner `ChronicleOutputContext`. Er reserviert neue öffentliche
+Starts ab dem getrennten Namensraum 32. Derselbe Kontext erreicht die
+Aktionswurzel und deren nachgelagerte Checkpoints; Quote-Only-Übergänge
+und der separate Reparatur-Projektionsadapter erzeugen jeweils ihren
+eigenen Kontext. Die Reservierung liegt weder im Spielzustand noch an
+einer speicherbaren `LegalAction` und verwendet keinen globalen Zähler.
+Fünf gezielte Kontextproben, darunter kontrollierte Root-/Projektionshooks,
+sowie fünf direkte Root-Nachbarn bestehen. Diese Proben belegen keine
+gespielte Runfolge oder mehrere reale automatische Pico-Starts.
+
+Die vorhandenen Hostfabriken müssen denselben Kontext noch über
+Aktivierung, On-play-Fortsetzung, Installation und alle automatischen
+Zugstart-/Wiederaufnahmewege weiterreichen. Insbesondere dürfen gecachte
+Choice-Services ihn nicht einmalig capturen und frische Kindcollector
+keine eigene Reservierung beginnen. Diese Weiterleitung, native
+Reportcarrier, öffentliche Belegleser und Ergebnisliste bleiben offen.
 
 Weitere abgenommene Bausteine umfassen gebundene Runzahlungen und
 Rückversetzungen, den gemeinsamen Primäreinstieg, Ziehinstallation mit

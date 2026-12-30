@@ -8,6 +8,9 @@ export type CompletionDrawProfile = keyof typeof COMPLETION_DRAW_PREFIXES;
 export type CompletionDrawPhase = "opened" | "result";
 
 /** Damage rewards may open before income suspends them for a second Choice. */
+/** New multi-start producers share this reserved per-transition namespace. */
+export const CHRONICLE_DYNAMIC_START_BASE = 32;
+
 export const CHRONICLE_START_SLOTS = { choice: 0, drawInstall: 1, firstDamage: 2, expose: 3, freeMaintenance: 4, turnStartTagRoll: 5, discardPriceHq: 6, revealedSearchInstall: 7 } as const;
 
 /** Private continuation provenance; its public part contains no report clock. */
