@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { CHRONICLE_DYNAMIC_START_BASE, readRevealedSearchInstallReceipt } from "../../../packages/shared/src/index";
+import { CHRONICLE_DYNAMIC_START_BASE, readRevealedSearchInstallReceipt, readStackInspectionReceipt, projectChronicleSequences } from "../../../packages/shared/src/index";
 import { cardSpec as pico } from "../../../packages/cards/src/specs/maintenance-window/mw_r67_pico-t-5-component-tester.card-spec";
 import {
   applyAction,
@@ -395,6 +395,17 @@ it("offers only affordable finds and completes the search before Pico inspects",
   const next = choose(result, [installOption(result, "pico")]);
   expect(next.pendingChoice!.stackInspectionChronicle).toEqual({ originStateVersion: next.stateVersion, startId: CHRONICLE_DYNAMIC_START_BASE, step: 0 });
   expectSearchReceipt(next, search.stateVersion, 2, "installed", [1236, 351]);
+  for (const side of ["corp","runner"] as const) {
+    const events=getPlayerView(next,side).publicEvents;
+    const event=events.at(-1)!;
+    const claims=event.publicPayload.chronicleParts!;
+    expect(claims.map(p=>p.startId)).toEqual([7,CHRONICLE_DYNAMIC_START_BASE]);
+    const inspection=claims.find(p=>p.receipt.kind==="stackInspection")!;
+    expect(readStackInspectionReceipt(event,inspection)).toMatchObject({phase:"opened"});
+    const plan=projectChronicleSequences(events);
+    expect(plan.diagnostics).toEqual([]);
+    expect(plan.byEventId.get(event.eventId)?.map(step=>step.part.startId)).toEqual([7,CHRONICLE_DYNAMIC_START_BASE]);
+  }
   expect(next.runner.grip).toContain("found");
   expect(next.pendingChoice?.source).toMatch(
     /^p3_37.look_top_stack_take_matching:/,

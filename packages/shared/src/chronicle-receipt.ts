@@ -3,12 +3,13 @@ import { isCardDefinitionId } from "./identifiers";
 import {
   isPublicResolvedGameEffectId, sameTurnStartTagRollBinding,
   type PublicEventPayload, type PublicGameEvent, type PublicResolvedGameEffect,
-  type PublicTurnStartTagRollBinding, type PublicTurnStartTagRollDecision, type PublicTurnStartTagRollReceived,
+  type PublicStackInspectionFacts, type PublicTurnStartTagRollBinding, type PublicTurnStartTagRollDecision, type PublicTurnStartTagRollReceived,
 } from "./events";
 import {
   integer,
   record,
   CHRONICLE_START_SLOTS,
+  CHRONICLE_DYNAMIC_START_BASE,
   type PublicChroniclePart,
 } from "./chronicle-sequence";
 
@@ -277,6 +278,57 @@ export function readRevealedSearchInstallReceipt(event: PublicGameEvent, part: P
   return { phase, sourceDefinitionId, foundDefinitionIds };
 }
 
+/** Read only the closed factual result bound to this exact public claim. */
+function stackInspectionFacts(payload: PublicEventPayload, part: PublicChroniclePart): PublicStackInspectionFacts | undefined {
+  if (!Array.isArray(payload.stackInspectionResults)) return;
+  const matches = payload.stackInspectionResults.filter(raw => record(raw) &&
+    raw.originStateVersion === part.originStateVersion && raw.startId === part.startId);
+  const match = matches[0];
+  if (matches.length !== 1 || !record(match) ||
+      !exactKeys(match, ["originStateVersion","startId","sourceDefinitionId","facts"]) ||
+      !isCardDefinitionId(match.sourceDefinitionId) || match.sourceDefinitionId !== part.sourceDefinitionId ||
+      !record(match.facts)) return;
+  const f = match.facts, {phase} = f;
+  if ((phase === "opened" || phase === "empty") && exactKeys(f,["phase","lookedCount"]) &&
+      integer(f.lookedCount) && (phase === "empty" ? f.lookedCount === 0 : f.lookedCount > 0))
+    return {phase,lookedCount:f.lookedCount};
+  if (phase === "selected" && exactKeys(f,["phase","lookedCount","foundDefinitionIds","paidCredits","remainderCount","remainder"]) &&
+      positiveInteger(f.lookedCount) && Array.isArray(f.foundDefinitionIds) && f.foundDefinitionIds.every(isCardDefinitionId) &&
+      integer(f.paidCredits) && (f.foundDefinitionIds.length > 0 || f.paidCredits === 0) &&
+      integer(f.remainderCount) && f.foundDefinitionIds.length + f.remainderCount === f.lookedCount &&
+      (f.remainder === "shuffled" || (f.remainder === "ordering" && f.remainderCount >= 2) ||
+        (f.remainder === "bottom" && f.remainderCount < 2)))
+    return {phase,lookedCount:f.lookedCount,foundDefinitionIds:[...f.foundDefinitionIds],paidCredits:f.paidCredits,
+      remainderCount:f.remainderCount,remainder:f.remainder};
+  if (phase === "ordered" && exactKeys(f,["phase","remainderCount"]) &&
+      integer(f.remainderCount) && f.remainderCount >= 2) return {phase,remainderCount:f.remainderCount};
+}
+
+/** This reader shares the existing projection; the claim contains no copy of facts. */
+export function readStackInspectionReceipt(event: PublicGameEvent, part: PublicChroniclePart): PublicStackInspectionFacts | undefined {
+  const {receipt,owner,startId,step,originStateVersion,status,sourceDefinitionId} = part;
+  if (receipt.kind !== "stackInspection" || owner !== "runner" ||
+      startId < CHRONICLE_DYNAMIC_START_BASE || !isCardDefinitionId(sourceDefinitionId) ||
+      originStateVersion + step !== event.stateVersionAfter) return;
+  const f = stackInspectionFacts(event.publicPayload,part);
+  if (!f || f.phase !== receipt.phase) return;
+  if (receipt.phase === "opened" || receipt.phase === "empty") {
+    if (step !== 0 || status !== (receipt.phase === "opened" ? "open" : "completed") ||
+        (f.phase !== "opened" && f.phase !== "empty")) return;
+    const effects = event.publicPayload.resolvedEffects;
+    if (!Array.isArray(effects)) return;
+    const matches = effects.filter(e => e?.effectId === receipt.effectId);
+    const effect = matches?.[0];
+    if (matches?.length !== 1 || !effect || effect.kind !== "look_top_stack_take_matching" ||
+        effect.visibility !== "public" || effect.side !== "runner" ||
+        effect.sourceDefinitionId !== sourceDefinitionId || effect.amount !== f.lookedCount) return;
+    return f;
+  }
+  if (event.publicPayload.actor !== "runner" || (event.publicPayload.actionType ?? event.type) !== "resolve_choice") return;
+  if (f.phase === "selected" && step === 1 && status === (f.remainder === "ordering" ? "open" : "completed")) return f;
+  if (f.phase === "ordered" && step === 2 && status === "completed") return f;
+}
+
 /** A malformed claim still blocks a second assignment to its slot. */
 export function chronicleReceiptSlot(
   value: unknown,
@@ -284,6 +336,8 @@ export function chronicleReceiptSlot(
 ): string | undefined {
   if (!record(value) || !record(value.receipt)) return;
   const { kind, effectId } = value.receipt;
+  if (kind === "stackInspection" && integer(value.originStateVersion) && integer(value.startId))
+    return `stackInspection:${value.originStateVersion}:${value.startId}`;
   if (kind === "exposure" || kind === "freeMaintenance" || kind === "discardPriceHq" || kind === "revealedSearchInstall") return kind;
   if (kind === "turnStartTagRoll") return typeof value.receipt.phase === "string" ? `turnStartTagRoll:${value.receipt.phase}` : kind;
   if (kind === "completionDraw") {
@@ -316,6 +370,8 @@ export function chronicleReceiptSlot(
 export function chronicleReceiptSlots(value: unknown, payload: PublicEventPayload): string[] {
   const head = chronicleReceiptSlot(value, payload);
   if (!head) return [];
+  if (record(value) && record(value.receipt) && value.receipt.kind === "stackInspection" &&
+      integer(value.receipt.effectId)) return [head,`effect:${value.receipt.effectId}`];
   if (record(value) && record(value.receipt) && value.receipt.kind === "turnStartTagRoll" &&
       value.receipt.phase === "result" && integer(value.receipt.effectId))
     return [head, `effect:${value.receipt.effectId}`];
@@ -335,6 +391,10 @@ export function chronicleReceiptBinding(
   event?: PublicGameEvent,
 ): string | undefined {
   const { receipt, sourceDefinitionId, owner, status, step } = part;
+  if (receipt.kind === "stackInspection") {
+    if (!event || !readStackInspectionReceipt(event,part)) return;
+    return JSON.stringify(["stackInspection",sourceDefinitionId,event.turnSerial]);
+  }
   if (receipt.kind === "revealedSearchInstall") {
     if (!event || !readRevealedSearchInstallReceipt(event, part)) return;
     return JSON.stringify(["revealedSearchInstall", sourceDefinitionId, event.turnSerial,
@@ -654,6 +714,7 @@ export function isValidWithdrawalReceipt(
 
 /** Questions settle on an answer; cumulative progress settles on completion. */
 export function chronicleReceiptPresentationRole(receipt: PublicChroniclePart["receipt"]) {
+  if (receipt.kind === "stackInspection") return receipt.phase === "opened" ? "cumulative" : "outcome";
   if (receipt.kind === "revealedSearchInstall")
     return receipt.phase === "opened" || receipt.phase === "offered" || receipt.phase === "found" || receipt.phase === "installing" ? "cumulative" : "outcome";
   if (receipt.kind === "discardPriceHq")
@@ -682,6 +743,12 @@ export function chronicleReceiptTransitionValid(
   before: PublicEventPayload, after: PublicEventPayload,
 ): boolean {
   const a = prior.receipt, b = part.receipt;
+  if (a.kind === "stackInspection" || b.kind === "stackInspection") {
+    if (a.kind !== "stackInspection" || b.kind !== "stackInspection") return false;
+    const first = stackInspectionFacts(before,prior), next = stackInspectionFacts(after,part);
+    return first?.phase === "opened" && next?.phase === "selected" && first.lookedCount === next.lookedCount ||
+      first?.phase === "selected" && first.remainder === "ordering" && next?.phase === "ordered" && first.remainderCount === next.remainderCount;
+  }
   if (a.kind === "revealedSearchInstall" || b.kind === "revealedSearchInstall") {
     if (a.kind !== "revealedSearchInstall" || b.kind !== "revealedSearchInstall" || b.phase === "opened") return false;
     if (a.phase === "opened") return a.searchOnly === true

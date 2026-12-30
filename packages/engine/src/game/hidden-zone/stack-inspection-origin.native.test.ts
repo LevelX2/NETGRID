@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { CARD_DEFINITIONS_BY_ID, getLegalActions, getPlayerView, hashState, replayEvents } from "../../index";
-import { CHRONICLE_DYNAMIC_START_BASE, type GameState, type StackInspectionOrigin } from "@netgrid/shared";
+import { CHRONICLE_DYNAMIC_START_BASE, projectChronicleSequences, readStackInspectionReceipt, type GameState, type StackInspectionOrigin } from "@netgrid/shared";
 import { apply, applyChoices, installRunnerResourceForTest } from "../../test-fixtures/mechanic-smoke-fixtures";
 import { stackInspectionFixture, inspectedStack } from "../../test-fixtures/stack-inspection";
 
@@ -35,10 +35,34 @@ it.each([363,381,387,1236])("retains the current native authority and complete p
   expect(allowed.every(o=>origin.allowedTypes.some(t=>CARD_DEFINITIONS_BY_ID[f.state.cardInstances[String(o.value)]!.definitionId]!.type===t))).toBe(true);
   const done=finish(f.state);
   expect(done.pendingChoice).toBeUndefined();
+  const actual = done.eventLog.slice(f.initial.eventLog.length);
+  for(const side of ["runner","corp"] as const) {
+    const events = getPlayerView(done,side).publicEvents.filter(e=>e.stateVersionAfter>=f.state.stateVersion);
+    const plan = projectChronicleSequences(events);
+    expect(plan.diagnostics).toEqual([]);
+    const sequence=plan.sequences.find(g=>g.steps[0]!.part.receipt.kind==="stackInspection")!;
+    expect(sequence.condition).toBe("continuous");
+    expect(sequence.steps.map(step=>step.part.sourceDefinitionId)).toEqual(sequence.steps.map(()=>definition));
+    const facts = sequence.steps.map(step=>readStackInspectionReceipt(plan.history.eventAt(step.event)!,step.part));
+    expect(facts[0]).toEqual({phase:"opened",lookedCount:origin.lookedCount});
+    const selected = choice.options.find(o=>o.selectable!==false)!;
+    expect(facts[1]).toMatchObject({phase:"selected",lookedCount:origin.lookedCount,
+      foundDefinitionIds:[f.state.cardInstances[String(selected.value)]!.definitionId],paidCredits:origin.costPerTaken});
+    expect(sequence.steps.at(-1)!.part.status).toBe("completed");
+    expect(events.map(e=>e.publicPayload.stackInspectionResults)).toEqual(actual.map(e=>e.publicPayload.stackInspectionResults));
+  }
   expect(replayEvents(f.initial,done.eventLog.slice(f.initial.eventLog.length)).actualFinalStateHash).toBe(hashState(done));
   const snapshot=JSON.parse(JSON.stringify(f.state)) as GameState;
   snapshot.eventLog=[];
-  expect(hashState(finish(snapshot))).toBe(hashState(done));
+  const continued=finish(snapshot);
+  expect(hashState(continued)).toBe(hashState(done));
+  const shortenedReplay=replayEvents(snapshot,continued.eventLog);
+  expect(shortenedReplay.ok).toBe(true);
+  expect(hashState(shortenedReplay.state)).toBe(hashState(done));
+  expect(shortenedReplay.state.eventLog.map(e=>e.publicPayload.stackInspectionResults))
+    .toEqual(continued.eventLog.map(e=>e.publicPayload.stackInspectionResults));
+  expect(continued.eventLog.map(e=>e.publicPayload.stackInspectionResults))
+    .toEqual(actual.slice(1).map(e=>e.publicPayload.stackInspectionResults));
 });
 
 it("carries the same authority into private remainder ordering and resumes without history",()=>{
@@ -47,7 +71,7 @@ it("carries the same authority into private remainder ordering and resumes witho
   const selected=f.state.pendingChoice!.options.find(o=>o.selectable!==false)!;
   const remainder=applyChoices(f.state,"runner",[selected.id]);
   expect(remainder.pendingChoice!.stackInspectionOrigin).toEqual(origin);
-  expect(remainder.pendingChoice!.stackInspectionChronicle).toEqual(f.state.pendingChoice!.stackInspectionChronicle);
+  expect(remainder.pendingChoice!.stackInspectionChronicle).toEqual({...f.state.pendingChoice!.stackInspectionChronicle,step:1});
   const snapshot=JSON.parse(JSON.stringify(remainder)) as GameState;
   snapshot.eventLog=[];
   const counter=snapshot.randomCounter;
@@ -81,6 +105,18 @@ it.each(["selection","remainder"] as const)("rejects missing or contradictory %s
     expect(()=>applyChoices(state,"runner",ids)).toThrow(/stack_inspection_origin_invalid/);
     expect(hashState(state)).toBe(before);
     expect(state.randomCounter).toBe(counter);
+  }
+  for (const change of [
+    (s:GameState)=>{delete s.pendingChoice!.stackInspectionChronicle;},
+    (s:GameState)=>{s.pendingChoice!.stackInspectionChronicle!.originStateVersion--;},
+    (s:GameState)=>{s.pendingChoice!.stackInspectionChronicle!.startId=7;},
+    (s:GameState)=>{s.pendingChoice!.stackInspectionChronicle!.step++;},
+  ]) {
+    const state=structuredClone(current);change(state);
+    const before=structuredClone(state);
+    const ids=stage==="selection"?[selected.id]:state.pendingChoice!.options.map(o=>o.id);
+    expect(()=>applyChoices(state,"runner",ids)).toThrow(/stack_inspection_chronicle_origin_invalid/);
+    expect(state).toEqual(before);
   }
   const changed=JSON.parse(JSON.stringify(current)) as GameState;
   changed.pendingChoice!.stackInspectionOrigin!.count++;

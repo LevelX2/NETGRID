@@ -1,4 +1,4 @@
-import { assertStackInspectionOrigin } from "./stack-inspection-origin";
+import { assertStackInspectionOrigin, requireStackInspectionCursor } from "./stack-inspection-origin";
 import { isChoiceSourceOf, bindChoiceSource } from "@netgrid/shared";
 import type {
   CardDefinition,
@@ -14,6 +14,7 @@ type StackInspectionRemainderHost = {
   state: Pick<GameState, "runner" | "pendingChoice" | "stateVersion" | "cardInstances" | "specialZones">;
   cards: { definitionFor: (cardId: CardInstanceId) => CardDefinition };
   choice: ChoiceRequest;
+  output?: import("../../mechanics/chronicle-output-context").ChronicleOutputContext;
   playerAction: PlayerAction;
   legalAction: LegalAction;
 };
@@ -89,6 +90,9 @@ export function resolveStackInspectionRemainder(
   if (!isChoiceSourceOf(choice.source, "p3_37.look_top_stack_order_remainder"))
     return { handled: false };
   assertStackInspectionOrigin(host.state, choice, host.cards.definitionFor);
+  const cursor = requireStackInspectionCursor(host.state, choice, 1);
+  if (!host.output || host.output.originStateVersion !== host.state.stateVersion + 1)
+    throw Error("stack_inspection_current_output_missing");
   if (
     choice.side !== "runner" ||
     choice.sourceCardDefinitionId === undefined ||
@@ -101,6 +105,10 @@ export function resolveStackInspectionRemainder(
     choice,
   );
   putRemainderAtBottom(host, expected, ordered);
+  host.output.reportStackInspection({
+    cursor, sourceDefinitionId: choice.sourceCardDefinitionId,
+    facts: { phase: "ordered", remainderCount: ordered.length },
+  });
   const resolvedPayload = {
     hiddenZoneBarrier: true,
     hiddenZoneAction: "stack_inspection_remainder",

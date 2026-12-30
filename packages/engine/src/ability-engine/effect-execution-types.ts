@@ -225,7 +225,7 @@ export type CardEffectExecutionContext = {
     shuffleRemainder: boolean,
     maxTaken: number | undefined,
     effectIndex: number,
-  ) => CardEffectHiddenInfoResult;
+  ) => StackInspectionStartResult;
   startLookTopStackTakeOneArrangeRest?: (
     count: 5,
   ) => CardEffectHiddenInfoResult;
@@ -448,6 +448,10 @@ export type CardEffectMakeRunResult = {
 
 export type CardEffectPrivateLookResult = {
   publicPayload?: Record<string, string | number | boolean>;
+};
+
+export type StackInspectionStartResult = CardEffectHiddenInfoResult & {
+  openingEffect: ResolvedGameEffect;
 };
 
 export type CardEffectHiddenInfoResult = {

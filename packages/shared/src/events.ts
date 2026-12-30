@@ -23,6 +23,19 @@ import type {
 /** Public counters include fort-bound markers that are not card counters. */
 export type PublicCounterType = CounterType | "pox" | "fait";
 
+export type PublicStackInspectionFacts =
+  | { phase: "opened"; lookedCount: number }
+  | { phase: "empty"; lookedCount: number }
+  | { phase: "selected"; lookedCount: number; foundDefinitionIds: CardDefinitionId[]; paidCredits: number; remainderCount: number; remainder: "shuffled" | "ordering" | "bottom" }
+  | { phase: "ordered"; remainderCount: number };
+
+export type PublicStackInspectionResult = {
+  originStateVersion: number;
+  startId: number;
+  sourceDefinitionId: CardDefinitionId;
+  facts: PublicStackInspectionFacts;
+};
+
 export type ResolvedGameEffectKind =
   | "look_top_stack_take_matching"
   | "prohibit_server_run"
@@ -531,6 +544,7 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   /** Only on the action that actually started this side's turn. */
   nextTurnSide?: Side;
   resolvedEffects?: PublicResolvedGameEffect[];
+  stackInspectionResults?: PublicStackInspectionResult[];
   exposureChronicleSourceDefinitionId?: CardDefinitionId;
   exposureActivationPaidCredits?: number;
   exposurePreventionRez?: { sourceDefinitionId: CardDefinitionId; paidCredits: number };

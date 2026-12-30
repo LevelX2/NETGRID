@@ -36,13 +36,13 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 
 | Gegenstand | Belegter Stand |
 | --- | --- |
-| Produktstand | CHR-06a.5 ist lokal fachlich abgenommen (`4d67b4a4b8`). Zusätzlich sind Herkunft, Root, Dispatcher und die native Kontextweiterleitung CHR-06b.1a einschließlich der Hijack-Installationskorrektur unabhängig abgenommen. Die vollständige Inspektionschronik fehlt noch. Der feste erreichbare Ausgangscommit des nächsten Dot-Pakets steht auf dessen Auftragsseite; eine Branchbereitstellung ist keine Übernahme nach main |
+| Produktstand | CHR-06a.5 ist lokal fachlich abgenommen (`4d67b4a4b8`). Zusätzlich sind Herkunft, Root, Dispatcher, die native Kontextweiterleitung CHR-06b.1a einschließlich der Hijack-Installationskorrektur und die öffentlichen Belege mit Shared-Leser und bestehender Web-Faltung CHR-06b.1b unabhängig abgenommen. Die vollständige Inspektionschronik fehlt noch. Der feste erreichbare Ausgangscommit des nächsten Dot-Pakets steht auf dessen Auftragsseite; eine Branchbereitstellung ist keine Übernahme nach main |
 | Eigener Arbeitsbereich | `codex/chronik-rework` in `C:/Users/Lui/.codex/worktrees/chronik-rework/NETGRID`; main entwickelt sich durch andere Threads weiter |
 | Gesamtgoal | Das persistente Gesamtgoal wurde vom Nutzer gelöscht. Die weitere Umsetzung erfolgt über den ausdrücklich neu beauftragten Dot-Paketzyklus; kein paralleles lokales Umsetzungsgoal |
 | Gesonderter Paketzyklus | Vom Nutzer erneut beauftragt: P2-Paket an Dot, alle 30 Minuten Rückgabe prüfen, unabhängig lokal abnehmen, nach main übernehmen und normal pushen, danach die nächste abnehmbare Einheit einreihen. Tatsächlicher Zeitplan- und Auftragsstatus im privaten Wiederaufnahmejournal und im Space |
 | Letzte vollständig abgenommene sichtbare Chronikfunktion | CHR-06a.5: Engine/Shared und Präsentation jeweils frisch unabhängig bestanden; bestätigte Befunde korrigiert und gezielt nachgeprüft |
-| Aktuelles Arbeitspaket | CHR-06b.1a ist lokal abgenommen. Nächstes Dot-Paket CHR-06b.1b: öffentliche Belege und Shared-Leser; danach abhängig CHR-06b.1c: gemeinsame Ergebnisliste und Familienabnahme. Jeweils nur ein ausführbares eigenes Dot-Paket. CHR-06a.5 bleibt die letzte vollständig abgenommene Chronikfunktion |
-| Produktumfang | Chronikmodell ohne Tests: 138 Dateien/27.113 physische TS/TSX-Zeilen; gegenüber CHR-06a.4 +12 Zeilen, keine neue Modelldatei. Ausgang 25.677, insgesamt +1.436; keine Gesamtreduktion. CHR-06a.5: 8 Produktdateien +142/−29, Sprachkataloge +3, Tests/Hilfen +322; Dokumentation getrennt. Messbasis und offene Rückbauten bleiben erhalten |
+| Aktuelles Arbeitspaket | CHR-06b.1b N2 ist nach enger lokaler Faktenbindungskorrektur abgenommen: öffentliche native Belege, Shared-Leser und positiv gebundene bestehende Web-Faltung. Nächstes Paket CHR-06b.1c: gemeinsame Ergebnisliste und Familienabnahme. Jeweils nur ein ausführbares eigenes Dot-Paket. CHR-06a.5 bleibt die letzte vollständig abgenommene Chronikfunktion |
+| Produktumfang | Chronikmodell ohne Tests: 138 Dateien/27.225 physische TS/TSX-Zeilen auf der Paketbasis; gegenüber Basis 27.113 +112 Zeilen, keine neue Modelldatei. Ausgang 25.677, insgesamt +1.548; keine Gesamtreduktion. CHR-06a.5: 8 Produktdateien +142/−29, Sprachkataloge +3, Tests/Hilfen +322; Dokumentation getrennt. Messbasis und offene Rückbauten bleiben erhalten |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
 CHR-01 bis CHR-03 haben Bestand, Messbasis, strukturierte Zug-/Runzuordnung,
@@ -298,8 +298,8 @@ den Kontext seit CHR-06b.1a an ihre Erzeuger.
 Die Produktionshostfabriken reichen denselben Kontext über Aktivierung,
 On-play-Fortsetzung, Installation und automatische Zugstart-/Wiederaufnahmewege
 weiter. Gecachte Choice-Services speichern ihn nicht; frische Kindcollector
-verwenden denselben Allocator. Native Reportcarrier, öffentliche Belegleser
-und die sichtbare Ergebnisliste bleiben in b/c offen.
+verwenden denselben Allocator. Native Reportcarrier und öffentliche Belegleser
+sind mit b abgenommen; die gemeinsame sichtbare Ergebnisliste bleibt in c offen.
 
 **Kontextvertrag der Dot-Einheiten.** CHR-06b.1a verbindet denselben kurzlebigen
 Übergangskontext mit sämtlichen nativen Erzeuger- und Fortsetzungswegen der
@@ -344,10 +344,38 @@ Auflösung erhalten. Keine Änderung der Installationskosten oder Kartenregeln.
 Test Spin ist auf Programme gebunden, nicht auf Pico-Hardware; kein belegter
 gleichartiger aktueller Inspektions-Choice-Verlust in diesem Pfad.
 
-CHR-06b.1b folgt auf der von Codex abgenommenen und bereitgestellten Basis:
-native Reportcarrier ausdrücklich vom öffentlichen Effekttyp abtrennen,
-öffentliche Öffnungs-/Fund-/Leer-/Restbelege in den gemeinsamen Shared-Leser
-einordnen und verdeckte Top-/Restkarten schützen. CHR-06b.1c verwendet danach
+CHR-06b.1b ist auf der festen Basis `42e8619f396d62668b92415ca8e448d71d915288`
+abgenommen. Der vorhandene Übergangskontext erfasst getrennte native
+Reports. Der gemeinsame Inspektionsowner erzeugt den tatsächlichen
+Öffnungs-/Leer-Effekt im normalen Collector; seine lokale Referenz besteht
+aus Ursprungsversion und Startnummer. Der Ereignisbau bindet den Report vor
+der öffentlichen Effektnummerierung an genau diesen Collectorplatz und baut
+nur die geschlossenen öffentlichen Fakten neu auf. Bei Auswahl und privater
+Restordnung wird der aktuelle Cursor vor der Mutation geprüft und um genau
+einen Schritt fortgesetzt. Es gibt keine neue Rootreservierung.
+`stackInspectionResults` enthält ausschließlich Quelle, öffentliche Mengen,
+tatsächlich vorgezeigte Funddefinitionen, tatsächlichen Fundpreis und den
+Reststatus; die kompakte Sequenzquittung beansprucht den lokalen Belegplatz
+und bei Öffnung/Leerabschluss den wirklichen Effektplatz. Private Herkunft,
+Top-/Restkarten, Reihenfolge und physische IDs sind kein Teil dieses Vertrags.
+Der gemeinsame Shared-Leser prüft Phasen, Quelle, Ursprung, Ansprüche und die
+fachliche Kontinuität. Die bestehende Projektion bleibt der einzige Gruppierer.
+Nacharbeit N2 erhält die bestehende Web-Faltung über den vorhandenen
+Präsentationsowner. Nur ein einmalig beanspruchter tatsächlicher Effektplatz
+eines akzeptierten, semantisch passenden Shared-Schritts gehört zur eigenen
+Haupterzählung. Für die Faltung müssen beide Schritte positiv gebunden und
+aufeinanderfolgend sein; vollständig fehlende Folgebelege sind keine
+Freigabe. Unabhängige Effekte und reale Aktionsmarken verbleiben. Der
+Präsentationsowner weist fehlende/ungültige Belege aus; der gemeinsame
+Faltungsweg konsumiert ausschließlich generische Besitz-/Kanteninformation.
+Keine neue Familienpipeline und kein Ersatzbeleg aus unmarkierter Historie.
+Eine lokal ergänzte Gegenprobe weist widersprüchliche alte Restfelder bei
+belegtem Mischen vor der Faltung zurück. Sie war vor der engen Korrektur rot;
+danach sind die sieben direkt betroffenen Webfälle und die strikte Prüfung
+mit 28 Roots/3.544 Programmdateien ohne Diagnose grün. Die 133 nativen
+Engine-/Shared-/Katalognachweise werden an 22 unveränderte Diff-Pfade gebunden
+wiederverwendet; sie wurden nicht erneut ausgeführt.
+CHR-06b.1c verwendet danach
 dieselben Belege in der vorhandenen Ergebnisliste, ersetzt nur belegte
 alte Meldungen und prüft DE/EN/FR, drei Sichten, Ausschnitte, Wiederholungen,
 Revisionen und unabhängige Folgen. Die Folgeeinheiten sind vor ihrer

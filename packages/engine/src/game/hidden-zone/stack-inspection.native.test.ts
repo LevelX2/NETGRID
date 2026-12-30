@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { CHRONICLE_DYNAMIC_START_BASE, type ChronicleFlowCursor } from "@netgrid/shared";
+import { CHRONICLE_DYNAMIC_START_BASE, projectChronicleSequences, readStackInspectionReceipt, type ChronicleFlowCursor } from "@netgrid/shared";
 import * as outputRuntime from "../../mechanics/chronicle-output-context";
 import { applyDelayedInstallStartOfTurn } from "../abilities/runner-special-trigger-execution";
 import { runnerSpecialTriggerExecutionHost } from "../engine-runtime-internal/runtime-port-bindings";
@@ -237,6 +237,19 @@ describe("installation stack inspection", () => {
       expect(state.pendingChoice).toBeUndefined();
       expect(state.runner.stack).toEqual([...before].reverse());
       expect(state.runner.rig.hardware).toContain(sourceId);
+      for(const side of ["corp","runner"] as const) {
+        const events=getPlayerView(state,side).publicEvents;
+        const plan=projectChronicleSequences(events);
+        const sequence=plan.sequences.find(g=>g.steps[0]!.part.receipt.kind==="stackInspection")!;
+        expect(sequence.condition).toBe("continuous");
+        const facts=sequence.steps.map(step=>readStackInspectionReceipt(plan.history.eventAt(step.event)!,step.part));
+        expect(facts).toEqual(length===0?[{phase:"empty",lookedCount:0}]:[
+          {phase:"opened",lookedCount:length},
+          {phase:"selected",lookedCount:length,foundDefinitionIds:[],paidCredits:0,remainderCount:length,remainder:length>=2?"ordering":"bottom"},
+          ...(length>=2?[{phase:"ordered",remainderCount:length}]:[]),
+        ]);
+        expect(plan.diagnostics).toEqual([]);
+      }
     },
   );
 
@@ -327,6 +340,17 @@ describe("installation stack inspection", () => {
     expect(state.runner.credits).toBe(
       credits - look.engine.characteristics.playCost.credits - installCost,
     );
+    for(const side of ["corp","runner"] as const) {
+      const plan=projectChronicleSequences(getPlayerView(state,side).publicEvents);
+      const sequence=plan.sequences.find(g=>g.steps[0]!.part.receipt.kind==="stackInspection")!;
+      const facts=sequence.steps.map(step=>readStackInspectionReceipt(plan.history.eventAt(step.event)!,step.part));
+      expect(sequence.condition).toBe("continuous");
+      expect(sequence.steps.at(-1)?.part.status).toBe("completed");
+      expect(facts).toEqual([{phase:"opened",lookedCount:inspectionCount},
+        {phase:"selected",lookedCount:inspectionCount,foundDefinitionIds:[],paidCredits:0,remainderCount:inspectionCount,remainder:"ordering"},
+        {phase:"ordered",remainderCount:inspectionCount}]);
+      expect(plan.diagnostics).toEqual([]);
+    }
   });
 });
 
@@ -380,6 +404,17 @@ it("reserves distinct starts for a selected Shell installation and the subsequen
     expect(next.pendingChoice).toBeUndefined();
     expect(observed.map(x => x.cursor)).toEqual([0, 1].map(offset => ({ originStateVersion: next.stateVersion, startId: CHRONICLE_DYNAMIC_START_BASE + offset, step: 0 })));
     expect(observed[0]!.context).toBe(observed[1]!.context);
+    for(const side of ["corp","runner"] as const) {
+      const event=getPlayerView(next,side).publicEvents.at(-1)!;
+      const claims=event.publicPayload.chronicleParts!.filter(p=>p.receipt.kind==="stackInspection");
+      expect(claims.map(p=>p.startId)).toEqual([32,33]);
+      expect(claims.map(p=>readStackInspectionReceipt(event,p))).toEqual([
+        {phase:"empty",lookedCount:0},{phase:"empty",lookedCount:0}]);
+      const ids=claims.map(p=>p.receipt.kind==="stackInspection" && "effectId" in p.receipt?p.receipt.effectId:-1);
+      expect(ids[0]!).toBeLessThan(ids[1]!);
+      expect(event.publicPayload.resolvedEffects?.filter(e=>e.kind==="look_top_stack_take_matching").map(e=>e.effectId)).toEqual(ids);
+      expect(projectChronicleSequences([event]).diagnostics).toEqual([]);
+    }
   } finally { spy.mockRestore(); }
 });
 
@@ -478,7 +513,7 @@ it.each([false, true])("preserves Pico's native inspection after Hijack consumes
     expect(picked.selectable).not.toBe(false);
     state = applyChoices(state, "runner", [picked.id]);
     expect(state.runner.grip).toContain(top[2]);
-    expect(state.pendingChoice!.stackInspectionChronicle).toEqual(cursor);
+    expect(state.pendingChoice!.stackInspectionChronicle).toEqual({...cursor,step:1});
     expect(getPlayerView(state,"corp").pendingChoice).toBeUndefined();
     const order=top.slice(0,inspectionCount).filter(id=>id!==top[2]).reverse();
     state = applyChoices(state, "runner", order.map(id=>state.pendingChoice!.options.find(o=>o.value===id)!.id));
@@ -489,8 +524,47 @@ it.each([false, true])("preserves Pico's native inspection after Hijack consumes
     }
     expect(state.pendingChoice).toBeUndefined();
   }
+  for(const side of ["corp","runner"] as const) {
+    const plan=projectChronicleSequences(getPlayerView(state,side).publicEvents);
+    const sequence=plan.sequences.find(g=>g.steps[0]!.part.originStateVersion===cursor.originStateVersion &&
+      g.steps[0]!.part.startId===cursor.startId)!;
+    const facts=sequence.steps.map(step=>readStackInspectionReceipt(plan.history.eventAt(step.event)!,step.part));
+    expect(sequence.condition).toBe("continuous");
+    expect(sequence.steps.at(-1)?.part.status).toBe("completed");
+    expect(facts).toEqual(empty?[{phase:"empty",lookedCount:0}]:[
+      {phase:"opened",lookedCount:inspectionCount},
+      {phase:"selected",lookedCount:inspectionCount,foundDefinitionIds:[602],paidCredits:0,remainderCount:inspectionCount-1,remainder:"ordering"},
+      {phase:"ordered",remainderCount:inspectionCount-1}]);
+    expect(plan.diagnostics).toEqual([]);
+  }
   expect(state.randomCounter).toBe(random);
   const replay=replayEvents(initial,state.eventLog.slice(eventStart));
   expect(replay.ok).toBe(true);
   expect(hashState(replay.state)).toBe(hashState(state));
+});
+
+// Two entirely synthetic stacks differ in unselected identities/order. Only the
+// actual revealed hardware and quantities may affect these public receipts.
+it("publishes equal inspection receipts for concealed twins with equal public outcomes",()=>{
+  function playTwin(definitions:number[]) {
+    let {state,sourceId}=stackInspectionFixture("inspection-public-twins");
+    const top=inspectedStack(state,definitions);
+    const start=state.stateVersion;
+    state=apply(state,"runner",a=>a.type==="install_card" && a.source===sourceId);
+    const target=state.pendingChoice!.options.find(o=>o.value===top[0])!;
+    expect(target.selectable).not.toBe(false);
+    state=applyChoices(state,"runner",[target.id]);
+    state=applyChoices(state,"runner",state.pendingChoice!.options.map(o=>o.id).reverse());
+    const publicReceipts=(side:"corp"|"runner")=>getPlayerView(state,side).publicEvents
+      .filter(e=>e.stateVersionAfter>start)
+      .map(e=>({parts:e.publicPayload.chronicleParts,results:e.publicPayload.stackInspectionResults}));
+    for(const side of ["corp","runner"] as const) {
+      const receipts=publicReceipts(side);
+      expect(receipts[1]?.results?.[0]?.facts).toMatchObject({phase:"selected",foundDefinitionIds:[602]});
+      expect(receipts[2]?.results?.[0]?.facts).toEqual({phase:"ordered",remainderCount:3});
+      for(const id of top) expect(JSON.stringify(receipts)).not.toContain(id);
+    }
+    return {results:publicReceipts("corp"),runner:publicReceipts("runner")};
+  }
+  expect(playTwin([602,591,227,381])).toEqual(playTwin([602,381,591,719]));
 });

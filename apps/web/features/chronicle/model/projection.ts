@@ -36,6 +36,7 @@ import { SOCIAL_ENGINEERING_ID } from "./card-ids";
 import { chronicleTurnWindows, windowTurns } from "./turn-windows";
 import { formatActionUse } from "./action-use";
 import { chronicleChoiceProgressProjection } from "./chronicle-choice-progress";
+import { chroniclePrimaryPresentation } from "./sequence-presentation";
 import { isCompletedDiscardPriceHqReview } from "./chronicle-discard-price-hq";
 
 const EMPTY_EVENT_ID_SET: ReadonlySet<MatchEventId> = new Set();
@@ -460,12 +461,12 @@ export function chronicleEventProjectionPlan(
     turns,
   );
   const pendingSingleExposeActivations = new Map<string, PublicGameEvent[]>();
+  const accepted = projectChronicleSequences(events);
   const { eventOverridesById, supersededByEventId } =
-    chronicleChoiceProgressProjection(events);
+    chronicleChoiceProgressProjection(events, chroniclePrimaryPresentation(accepted));
   const suppressedEventIds = new Set<MatchEventId>();
 
   if (!completedHqReviews) {
-    const accepted = projectChronicleSequences(events);
     completedHqReviews = accepted.sequences.filter(sequence => isCompletedDiscardPriceHqReview(sequence, accepted.history));
   }
   for (const review of completedHqReviews) {

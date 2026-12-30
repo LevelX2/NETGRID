@@ -307,7 +307,7 @@ function performLegalActionTransition(
   legalAction: LegalAction,
   playerAction: PlayerAction,
   quoteOnly = false,
-): void {
+): ChronicleOutputContext {
   const before = next.stateVersion;
   const output = createChronicleOutputContext(next);
   // Counterfactual rule projections do not simulate a human's pacing policy.
@@ -447,6 +447,7 @@ function performLegalActionTransition(
     if (continuation) next.pendingChoice.continuation = continuation;
     else delete next.pendingChoice.continuation;
   }
+  return output;
 }
 
 /** Keep the accepted selection, the replay command and the actor's receipt
@@ -522,8 +523,9 @@ function applyLegalAction(
   }
   const before = state.stateVersion;
 
+  let output: ChronicleOutputContext;
   try {
-    performLegalActionTransition(host, next, legalAction, playerAction);
+    output = performLegalActionTransition(host, next, legalAction, playerAction);
   } catch (error) {
     if (error instanceof MissingChoiceResolverError)
       return fail(state, "ERR_INVALID_CHOICE", error.message);
@@ -547,6 +549,7 @@ function applyLegalAction(
     next,
     legalAction,
     playerAction,
+    output.stackInspectionReports,
   );
   const reward = next.pendingFirstDamageRewards;
   if (reward?.resumeTurn !== undefined) {

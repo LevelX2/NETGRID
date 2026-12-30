@@ -1,5 +1,6 @@
 import {
   isValidCreditGainReceipt, CHRONICLE_START_SLOTS,
+  readStackInspectionReceipt, type PublicChroniclePart,
   chronicleReceiptPresentationRole, COMPLETION_DRAW_PREFIXES, readCompletionDrawReceipt, readPublicChroniclePart,
   isValidDrawInstallReceipt,
   isValidDrawReplacementReceipt,
@@ -13,11 +14,83 @@ import {
 import { discardPriceHqFacts, discardPriceHqTitles, isCompletedDiscardPriceHqReview } from "./chronicle-discard-price-hq";
 import { chronicleResultListPresentation, hasRevealedSearchInstallClaim, revealedSearchInstallRenderable } from "./result-list";
 import type { ChoiceEvent } from "./resolved-choices";
+import { quantity } from "./detail-payload";
 import { turnStartTagRollReceipts, turnStartTagRollRejectedClaims, turnStartTagRollConflictAt, turnStartTagRollReceivedPresentation } from "./chronicle-turn-start-order";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
 import type { CardLanguage } from "../../settings/settings-model";
 
 type Kind = ChronicleReceipt["kind"];
+
+/** Existing primary presentation must actually describe the claimed facts.
+ * Automatic effects without that primary stay ordinary, independently visible effects. */
+function inspectionPrimaryMatches(event: PublicGameEvent, part: PublicChroniclePart) {
+  const facts = readStackInspectionReceipt(event, part);
+  const p = event.publicPayload;
+  if (!facts || p.actor !== part.owner || p.sourceDefinitionId !== part.sourceDefinitionId ||
+      p.revealedSearchInstall === true || p.drawInstallFromSearch === true) return false;
+  if (facts.phase === "ordered")
+    return p.hiddenZoneAction === "stack_inspection_remainder" &&
+      p.stackRemainderCount === facts.remainderCount && p.stackRemainderPending === false &&
+      p.shufflePerformed === false;
+  if (p.hiddenZoneAction !== "p3_37_look_top_stack_take_matching" ||
+      p.privateLookCount !== facts.lookedCount) return false;
+  if (facts.phase === "opened") return p.takenCardCount === undefined;
+  if (facts.phase === "empty") return p.takenCardCount === 0;
+  const ids = facts.foundDefinitionIds;
+  return p.takenCardCount === ids.length && p.paidCredits === facts.paidCredits &&
+    (ids.length ? p.publicRevealKind === "reveal" && p.publicRevealDefinitionIds === ids.join(",")
+      : p.publicRevealDefinitionIds === undefined && p.publicRevealKind === undefined) &&
+    p.shufflePerformed === (facts.remainder === "shuffled") &&
+    (facts.remainder === "shuffled"
+      ? p.stackRemainderCount === undefined && p.stackRemainderPending === undefined
+      : p.stackRemainderCount === facts.remainderCount && p.stackRemainderPending === (facts.remainder === "ordering"));
+}
+
+/** The already-grouped Shared projection owns the sequence. Its presentation
+ * only assigns a validated primary effect slot and positive adjacent edges.
+ * A missing or ambiguous receipt is not a continuation permission. */
+export function chroniclePrimaryPresentation(accepted: ReturnType<typeof projectChronicleSequences>) {
+  const matches = new Map<MatchEventId, PublicChroniclePart[]>();
+  for (const sequence of accepted.sequences) {
+    if (sequence.condition !== "continuous") continue;
+    for (const step of sequence.steps) {
+      const current = accepted.history.eventAt(step.event);
+      if (!current || step.part.receipt.kind !== "stackInspection" ||
+          !inspectionPrimaryMatches(current, step.part)) continue;
+      const list = matches.get(current.eventId) ?? [];
+      list.push(step.part);
+      matches.set(current.eventId, list);
+    }
+  }
+  const exact = (eventId: MatchEventId) => {
+    const list = matches.get(eventId);
+    return list?.length === 1 ? list[0] : undefined;
+  };
+  const continuationByEvent = new Map<MatchEventId, MatchEventId>();
+  for (const sequence of accepted.sequences) {
+    if (sequence.condition !== "continuous") continue;
+    for (let i = 1; i < sequence.steps.length; i++) {
+      const left = sequence.steps[i - 1]!, right = sequence.steps[i]!;
+      const previous = accepted.history.eventAt(left.event), result = accepted.history.eventAt(right.event);
+      if (!previous || !result || left.part.receipt.kind !== "stackInspection" ||
+          right.part.receipt.kind !== "stackInspection" || exact(previous.eventId) !== left.part ||
+          exact(result.eventId) !== right.part || left.part.step + 1 !== right.part.step) continue;
+      // A current action that already owns a separate paid badge is not a fold target.
+      if (quantity(result.publicPayload.actionCostClicks) && result.publicPayload.actionCostClicks > 0) continue;
+      continuationByEvent.set(previous.eventId, result.eventId);
+    }
+  }
+  return {
+    ownedEffects(event: PublicGameEvent) {
+      const part = exact(event.eventId);
+      return part?.receipt.kind === "stackInspection" && "effectId" in part.receipt
+        ? new Set([part.receipt.effectId]) : undefined;
+    },
+    hasContinuation(previous: MatchEventId, result: MatchEventId) {
+      return continuationByEvent.get(previous) === result;
+    },
+  };
+}
 
 /** Receipt slots are local to one event in the accepted delivery. */
 export function chronicleSequencePresentation(events: readonly PublicGameEvent[], cards?: PublicCardPresentationsById, language?: CardLanguage) {
@@ -68,7 +141,11 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     const hasSearch = hasRevealedSearchInstallClaim(event);
     const hasHq = ["discardPriceHqSource", "discardPriceHqPaidDefinitionId", "discardPriceHqValue", "discardPriceHqCount", "discardPriceHqStage"].some(key => p[key] !== undefined) ||
       (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part => part?.receipt?.kind === "discardPriceHq"));
-    if (!hasSearch && !hasHq && !gain && !withdrawal && !p.chronicleParts && !p.crashEverettChoiceOpened && p.crashEverettDisposition === undefined && !hasRoll) continue;
+    const hasInspectionPrimary = p.hiddenZoneAction === "p3_37_look_top_stack_take_matching" ||
+      p.hiddenZoneAction === "stack_inspection_remainder";
+    const hasInspection = hasInspectionPrimary || p.stackInspectionResults !== undefined ||
+      (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part => part?.receipt?.kind === "stackInspection"));
+    if (!hasSearch && !hasHq && !hasInspection && !gain && !withdrawal && !p.chronicleParts && !p.crashEverettChoiceOpened && p.crashEverettDisposition === undefined && !hasRoll) continue;
     const order = byEventId.get(eventId)?.map(step => step.part.receipt.kind) ?? [];
     const claims = Array.isArray(p.chronicleParts)
       ? p.chronicleParts.map(part => part?.receipt?.kind) : [];
@@ -77,6 +154,15 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
       if (!diagnostics.some(d => d.eventId === eventId && d.code === code))
         diagnostics.push({ ...publicEventIdentity(event), code });
     };
+    if (hasInspection) {
+      if (!claims.includes("stackInspection")) diagnose("invalid_part");
+      else {
+        const valid = (Array.isArray(p.chronicleParts) ? p.chronicleParts : [])
+          .map(readPublicChroniclePart).filter(part => part?.receipt.kind === "stackInspection" && readStackInspectionReceipt(event, part));
+        if (!valid.length || (hasInspectionPrimary && valid.filter(part => part && inspectionPrimaryMatches(event, part)).length !== 1))
+          diagnose("invalid_receipt");
+      }
+    }
     if (hasSearch) {
       if (!claims.includes("revealedSearchInstall")) diagnose("invalid_part");
       else if (!revealedSearchInstallRenderable(event, cards, language)) diagnose("invalid_receipt");
@@ -87,7 +173,7 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     }
     // Broken associations cannot settle a question. An independently valid
     // receipt still describes its own event, even at a cut or after a conflict.
-    const read = <T>(kind: Exclude<Kind, "effect" | "completionDraw" | "exposure" | "freeMaintenance" | "turnStartTagRoll" | "discardPriceHq" | "revealedSearchInstall">, value: T | undefined) => {
+    const read = <T>(kind: Exclude<Kind, "effect" | "completionDraw" | "exposure" | "freeMaintenance" | "turnStartTagRoll" | "discardPriceHq" | "revealedSearchInstall" | "stackInspection">, value: T | undefined) => {
       if (!order.includes(kind)) {
         if (!claims.includes(kind)) {
           if (value === undefined) return;

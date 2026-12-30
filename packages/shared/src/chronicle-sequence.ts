@@ -38,7 +38,12 @@ export type RevealedSearchInstallReceipt =
   | { kind: "revealedSearchInstall"; phase: "searched"; searchSourceZone: "heap"; shuffled: false; foundDefinitionIds: CardDefinitionId[]; searchVisibility?: never };
 export type FreeMaintenanceReceiptPhase = "pending" | "offered" | "repaired" | "declined" | "unavailable";
 
+export type StackInspectionReceipt =
+  | { kind: "stackInspection"; phase: "opened" | "empty"; effectId: number }
+  | { kind: "stackInspection"; phase: "selected" | "ordered" };
+
 export type ChronicleReceipt =
+  | StackInspectionReceipt
   | RevealedSearchInstallReceipt
   | { kind: "discardPriceHq"; phase: DiscardPriceHqReceiptPhase }
   | { kind: "exposure"; phase: ExposureReceiptPhase; measurementIndex?: number }
@@ -83,6 +88,14 @@ export function integer(value: unknown): value is number {
 function readReceipt(value: unknown): ChronicleReceipt | undefined {
   if (!record(value)) return;
   const { kind, effectId } = value;
+  if (kind === "stackInspection") {
+    const { phase } = value;
+    if ((phase === "opened" || phase === "empty") && fields(value, ["kind", "phase", "effectId"]) && integer(effectId))
+      return { kind, phase, effectId };
+    if ((phase === "selected" || phase === "ordered") && fields(value, ["kind", "phase"]))
+      return { kind, phase };
+    return;
+  }
   if (kind === "exposure" && fields(value, value.measurementIndex === undefined ? ["kind", "phase"] : ["kind", "phase", "measurementIndex"]) &&
       (value.measurementIndex === undefined || integer(value.measurementIndex)) &&
       (value.phase === "prevention" || value.phase === "revealed" || value.phase === "closed" || value.phase === "prevented"))

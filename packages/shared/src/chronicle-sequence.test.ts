@@ -943,3 +943,82 @@ it.each([0,2])("accepts only the closed direct zero-find private search receipt 
   expect(readPublicChroniclePart({...part,receipt:{...part.receipt,foundDefinitionIds:[]}})).toBeUndefined();
   expect(readPublicChroniclePart({...part,receipt:{...part.receipt,foundCount:1}})).toBeUndefined();
 });
+
+// Synthetic public receipts only; actual inspection/payment/order originates in Engine tests.
+describe("bounded stack-inspection public claims",()=>{
+  function step(version:number,startId:number,phase:"opened"|"empty"|"selected"|"ordered",effectId=0):PublicGameEvent {
+    const stepNumber=phase==="selected"?1:phase==="ordered"?2:0;
+    const originStateVersion=version-stepNumber;
+    const claim:PublicChroniclePart={
+      originStateVersion,startId,step:stepNumber,owner:"runner",sourceDefinitionId:1236,
+      status:phase==="opened"||phase==="selected"?"open":"completed",
+      receipt:phase==="opened"||phase==="empty"?{kind:"stackInspection",phase,effectId}:{kind:"stackInspection",phase},
+    };
+    return {...event(version,claim),type:stepNumber===0?"install_card":"resolve_choice",turnSerial:4,
+      publicPayload:{actor:"runner",chronicleParts:[claim],stackInspectionResults:[{
+        originStateVersion,startId,sourceDefinitionId:1236,
+        facts:phase==="opened"?{phase,lookedCount:4}:phase==="empty"?{phase,lookedCount:0}:
+          phase==="selected"?{phase,lookedCount:4,foundDefinitionIds:[602],paidCredits:2,remainderCount:3,remainder:"ordering"}:
+            {phase,remainderCount:3},
+      }],...(stepNumber===0?{resolvedEffects:[{effectId,kind:"look_top_stack_take_matching",side:"runner",visibility:"public",sourceDefinitionId:1236,amount:phase==="empty"?0:4}]}:{})}};
+  }
+  it("uses the existing projection for a complete sequence and an explicitly incomplete cut",()=>{
+    const source=[step(10,32,"opened"),step(11,32,"selected"),step(12,32,"ordered")];
+    const plan=projectChronicleSequences(source);
+    expect(plan.diagnostics).toEqual([]);
+    expect(plan.sequences[0]?.steps.map(p=>p.part.step)).toEqual([0,1,2]);
+    for (const offset of [1,2]) {
+      const cut=projectChronicleSequences(source.slice(offset));
+      expect(cut.sequences[0]?.condition).toBe("incomplete");
+      expect(cut.diagnostics.map(d=>d.code)).toEqual(["missing_start"]);
+    }
+    const gap=projectChronicleSequences([source[0]!,source[2]!]);
+    expect(gap.sequences[0]?.condition).toBe("fragment");
+  });
+  it("keeps two starts and their actual effect slots separate, rejects competing claims",()=>{
+    const first=step(10,32,"empty"),second=step(10,33,"empty",1);
+    const p=first.publicPayload;
+    p.chronicleParts!.push(...second.publicPayload.chronicleParts!);
+    p.stackInspectionResults!.push(...second.publicPayload.stackInspectionResults!);
+    p.resolvedEffects!.push(...second.publicPayload.resolvedEffects!);
+    const independent=part(10,0,"completed",4,2);
+    p.chronicleParts!.push(independent);
+    p.resolvedEffects!.push({effectId:2,sourceDefinitionId:1233,kind:"gain_credits",visibility:"public",amount:2});
+    const plan=projectChronicleSequences([first]);
+    expect(plan.diagnostics).toEqual([]);
+    expect(plan.sequences.map(g=>g.steps[0]!.part.startId)).toEqual([32,33,4]);
+    const duplicate=structuredClone(first);
+    duplicate.publicPayload.chronicleParts!.push(duplicate.publicPayload.chronicleParts![0]!);
+    const rejected=projectChronicleSequences([duplicate]);
+    expect(rejected.diagnostics.some(d=>d.code==="duplicate_receipt")).toBe(true);
+    expect(rejected.sequences.map(g=>g.steps[0]!.part.startId)).toEqual([33,4]);
+    const conflict=structuredClone(first);
+    (conflict.publicPayload.chronicleParts![1]!.receipt as {effectId:number}).effectId=0;
+    const bad=projectChronicleSequences([conflict]);
+    expect(bad.diagnostics.some(d=>d.code==="duplicate_receipt")).toBe(true);
+    expect(bad.sequences.map(g=>g.steps[0]!.part.startId)).toEqual([4]);
+  });
+  it("rejects malformed or contradictory claims while retaining independently valid results",()=>{
+    const methods:((e:PublicGameEvent)=>void)[]=[
+      e=>{(e.publicPayload.stackInspectionResults![0]!.facts as Record<string,unknown>).unrelated="synthetic";},
+      e=>{e.publicPayload.stackInspectionResults![0]!.sourceDefinitionId=602;},
+      e=>{e.publicPayload.stackInspectionResults![0]!.startId=99;},
+      e=>{e.publicPayload.stackInspectionResults!.push(e.publicPayload.stackInspectionResults![0]!);},
+      e=>{e.publicPayload.resolvedEffects![0]!.amount=3;},
+      e=>{e.publicPayload.resolvedEffects={} as never;},
+      e=>{e.publicPayload.chronicleParts![0]!.step=1;},
+    ];
+    for(const mutate of methods) {
+      const malformed=step(10,32,"opened");mutate(malformed);
+      const plan=projectChronicleSequences([malformed]);
+      expect(plan.sequences).toEqual([]);
+      expect(plan.diagnostics.some(d=>d.code==="invalid_receipt"||d.code==="binding_mismatch")).toBe(true);
+    }
+    const source=[step(10,32,"opened"),step(11,32,"selected"),step(12,32,"ordered")];
+    source[2]!.publicPayload.stackInspectionResults![0]!.facts={phase:"ordered",remainderCount:2};
+    expect(projectChronicleSequences(source).diagnostics.some(d=>d.code==="binding_mismatch")).toBe(true);
+    const terminal=step(10,32,"empty");
+    const result=projectChronicleSequences([terminal,step(11,32,"selected")]);
+    expect(result.diagnostics.some(d=>d.code==="unexpected_part")).toBe(true);
+  });
+});

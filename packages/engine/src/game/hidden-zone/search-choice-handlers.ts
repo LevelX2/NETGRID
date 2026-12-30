@@ -8,7 +8,7 @@ import {
   selectedChoiceCardIds,
   selectedChoiceIds,
 } from "../choices/choice-validation";
-import { assertStackInspectionOrigin } from "./stack-inspection-origin";
+import { assertStackInspectionOrigin, requireStackInspectionCursor } from "./stack-inspection-origin";
 import { deckSearchOrder } from "./deck-search-order";
 import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
 import { CHRONICLE_START_SLOTS, isChoiceSourceOf, readChoiceBindings } from "@netgrid/shared";
@@ -91,6 +91,7 @@ type SearchInstallSourceZone = "heap" | "stack";
 
 export type HiddenZoneSearchChoiceHandlerHost = {
   choice: ChoiceRequest;
+  output?: import("../../mechanics/chronicle-output-context").ChronicleOutputContext;
   playerAction: PlayerAction;
   legalAction: LegalAction;
   state: Pick<
@@ -1071,6 +1072,9 @@ function handleCardImplementationLookTopStackTakeMatchingChoice(
   if (!isChoiceSourceOf(choice.source, "p3_37.look_top_stack_take_matching"))
     throw new Error("Es ist keine Stack-Look-Choice offen.");
   assertStackInspectionOrigin(state, choice, host.cards.definitionFor);
+  const cursor = requireStackInspectionCursor(state, choice, 0);
+  if (!host.output || host.output.originStateVersion !== state.stateVersion + 1)
+    throw Error("stack_inspection_current_output_missing");
   const selection = resolveLookTopStackTakeMatchingSelection({
     choice,
     selectedCardIds: selectedChoiceCardIds(choice, host.playerAction),
@@ -1103,6 +1107,13 @@ function handleCardImplementationLookTopStackTakeMatchingChoice(
   const ordering =
     !moveResult.shuffleNeeded &&
     finishStackInspectionRemainder(host, remaining, selection);
+  if (ordering) state.pendingChoice!.stackInspectionChronicle = cursor;
+  host.output.reportStackInspection({
+    cursor, sourceDefinitionId: moveResult.sourceDefinitionId,
+    facts: { phase: "selected", lookedCount: moveResult.privateLookCount,
+      foundDefinitionIds: [...moveResult.revealedDefinitionIds], paidCredits: moveResult.paidCredits,
+      remainderCount: remaining.length, remainder: moveResult.shuffleNeeded ? "shuffled" : ordering ? "ordering" : "bottom" },
+  });
   host.legalAction.payload = {
     ...(host.legalAction.payload ?? {}),
     ...buildTopNTakeMatchingResolvedPayload(moveResult, {

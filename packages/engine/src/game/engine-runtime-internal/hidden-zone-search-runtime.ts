@@ -186,6 +186,7 @@ export function createHiddenZoneSearchRuntime(
     if (!state.pendingChoice) throw new Error("Diese Choice ist nicht offen.");
     return {
       ...hiddenZoneSearchHandlerHostBase(state, legalAction, output),
+      ...(output ? {output} : {}),
       choice: state.pendingChoice,
       playerAction,
     };

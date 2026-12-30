@@ -146,8 +146,8 @@ zum Beispiel `stackInspection:<originStateVersion>:<startId>`, und beim
 Öffnungs-/Leerbeleg den tatsächlichen `effect:<effectId>` beanspruchen.
 Native Reportcarrier bleiben außerhalb des öffentlichen Effekttyps und
 werden im Ereignisbau ausdrücklich abgetrennt. Der kurzlebige Rootkontext und seine Checkpoint-/Projektionsoberfläche
-und die Erzeugerweiterleitung sind abgenommen; die öffentlichen Belege sind noch
-umzusetzen. Quelle und kanonische Fähigkeit der Aktivierung
+und die Erzeugerweiterleitung sind abgenommen; die öffentlichen Belege und
+ihr Shared-Leser sind mit b ebenfalls abgenommen. Quelle und kanonische Fähigkeit der Aktivierung
 beziehungsweise echte `on_install`-Autorität mit Effektposition bleiben
 aktuell mechanisch gebunden; es wird keine gewöhnliche Fähigkeits-ID für
 Pico erfunden.
@@ -172,8 +172,8 @@ Restordnungswahl. Fehlende, veränderte oder zeitlich falsche Herkunft wird
 vor deren Mutation abgewiesen. Vier reale Profile, vorhandene synthetische
 Parameter, direkte/indirekte/automatische Installation, Journal-freie
 Fortsetzungen und Replay sind eng nativ geprüft. Startreservierung und Kontextweiterleitung auch bei mehreren Leerstarts sind in a
-abgenommen. Öffentlicher Belegkanal (b) und gemeinsame Ergebnisliste (c)
-bleiben in den nachfolgenden Teilpaketen offen.
+abgenommen. Der öffentliche Belegkanal (b) ist ebenfalls abgenommen;
+die gemeinsame Ergebnisliste und vollständige Familienabnahme (c) bleiben offen.
 
 Die vorhandene Vorstufe `trash_grip_search_stack_to_grip_equal_count`
 ist seit CHR-06a.5 ebenfalls im gemeinsamen Suchablauf. Native Proben in
@@ -224,8 +224,21 @@ Kontext bis zum nativen Inspektionsowner. Der Installationsgrant bleibt separat.
 Die abgeschlossene Hijack-Handinstallationswahl wird vor dem Lifecycle
 konsumiert; dessen neue Choice bleibt erhalten. 84 enge native Varianten,
 45 strikte Roots und frische unabhängige Reviews bestanden.
-Öffentliche Reportcarrier/Shared-Belege (b) und Ergebnisliste/Familienabnahme
-(c) bleiben offen; Einzelheiten führt das [Projektblatt](Projektblatt.md).
+CHR-06b.1b (N2 einschließlich enger lokaler Faktenbindungskorrektur abgenommen) erfasst öffentliche
+Inspektionsbelege im bestehenden Übergangskontext und bindet Öffnung/Leerfall
+an den normalen tatsächlichen Effekt. Fortsetzungen melden allein die
+nativen Ergebnisfakten und nutzen denselben Cursor. Der Ereignisbau weist
+den endgültigen Effektplatz zu; der Shared-Leser ordnet die Quittungen dem
+bestehenden Sequenzmodell zu. Ergebnisliste und sichtbare Familienabnahme
+(c) bleiben offen. Nacharbeit N2 erhält die bestehende Web-Zusammenfassung
+über den akzeptierten gemeinsamen Shared-Projektor und den bestehenden
+Präsentationsowner: nur eindeutig und fachlich passend beanspruchte eigene
+Effektplätze gehören zur Haupterzählung; nur positiv belegte, aufeinanderfolgende
+Schritte können gefaltet werden. Widersprüchliche alte Restfelder eines
+belegten Mischabschlusses werden vor der Faltung zurückgewiesen. Fehlende Fortsetzung bleibt eigenständig
+und erhält die vorhandene Diagnose. Unabhängige Folgen bleiben eigene
+Ergebnisse. Die neue gemeinsame Familien-Ergebnisliste wird nicht vorgezogen. Einzelheiten führt das
+[Projektblatt](Projektblatt.md).
 
 ### Freiwillige und automatische Entnahmen
 

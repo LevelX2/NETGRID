@@ -22,6 +22,8 @@ import { shouldMergeCardResolverEffect } from "./card-summary";
 export type ChoiceEvent = PublicGameEvent & {
   /** The scoped search presentation is already owned or quarantined, not proof of sequence settlement. */
   revealedSearchPrimaryHandled?: true;
+  /** Exact effects already represented by a verified primary receipt of this event. */
+  primaryClaimedEffectIds?: ReadonlySet<number>;
   /** Original public facts when the display payload also describes a previous step. */
   ownPayload?: PublicEventPayload;
   receiptOrder?: readonly ChronicleReceipt["kind"][];
@@ -108,6 +110,7 @@ export function reportedChoiceEffect(
   const p = event.publicPayload;
   if (e.visibility !== "public" || !isCardDefinitionId(e.sourceDefinitionId))
     return false;
+  if (event.primaryClaimedEffectIds?.has(e.effectId)) return true;
   if (e.effectId === boundDelayedInstallChoiceCounterEffect(p)?.effectId) return true;
   if (e.kind === "draw_cards" && e.awaitingCorpDrawChoice) return true;
   if (e.kind === "draw_cards" && p.corpDrawResultEffectId !== undefined)
@@ -240,9 +243,11 @@ function choicePair(
   const independent = hasIndependentDecision(p);
   // A separately displayed gain stays at the original event, even when
   // its question is folded into the answer. A gain in the title needs that row.
-  const clean = !independent && !p.resolvedEffects?.some(e =>
-    e.kind !== "gain_credits" || e.visibility !== "public" ||
-    shouldMergeCardResolverEffect(previous, e) || reportedChoiceEffect(previous, e));
+  const effects = p.resolvedEffects;
+  const clean = !independent && (effects === undefined || Array.isArray(effects) && !effects.some(e =>
+    !e || (!previous.primaryClaimedEffectIds?.has(e.effectId) &&
+      (e.kind !== "gain_credits" || e.visibility !== "public" ||
+      shouldMergeCardResolverEffect(previous, e) || reportedChoiceEffect(previous, e)))));
   const payment =
     action === "play_event" &&
     quantity(p.normalCreditsSpent) &&
@@ -274,6 +279,7 @@ export function projectResolvedChoice(
   previous: ChoiceEvent,
   result: ChoiceEvent,
   plan: ChronicleChoiceProgressProjection,
+  hasBoundPrimaryContinuation: boolean,
 ) {
   const pair = choicePair(previous, result, plan);
   if (
@@ -290,7 +296,7 @@ export function projectResolvedChoice(
   if (pair.corp) projectCorpSelection(pair);
   if (pair.runner) {
     projectRunDecisions(pair);
-    projectSearch(pair);
+    projectSearch(pair, hasBoundPrimaryContinuation);
   }
 }
 
@@ -753,7 +759,7 @@ function projectSearch({
   source,
   replace,
   payment,
-}: ChoicePair) {
+}: ChoicePair, hasBoundPrimaryContinuation: boolean) {
   // The native revealed Stack-to-Grip flow (with or without an install grant)
   // remains the owner even if its presentation marker itself is damaged.
   if ([p, q].some(payload => payload.revealedSearchInstall === true || payload.drawInstallFromSearch === true ||
@@ -768,6 +774,7 @@ function projectSearch({
     return;
   if (
     p.hiddenZoneAction === "p3_37_look_top_stack_take_matching" &&
+    hasBoundPrimaryContinuation &&
     quantity(p.privateLookCount) &&
     p.privateLookCount === q.privateLookCount &&
     quantity(q.takenCardCount) &&

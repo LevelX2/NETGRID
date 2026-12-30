@@ -344,6 +344,8 @@ export function createHiddenZoneCardImplementationRuntimeDeps(
       const origin = bindStackInspectionOrigin(state,
         host.hiddenZone.searchActivationTargetHost(state).cards.definitionFor(sourceCardId),
         sourceCardId, authority, profile);
+      if (origin.sourceDefinitionId !== sourceDefinitionId)
+        throw Error("stack_inspection_origin_invalid");
       const result = startLookTopStackTakeMatchingActivation(
         { ...host.hiddenZone.searchActivationTargetHost(state), ...(legalAction ? { legalAction } : {}) },
         { sourceCardId, sourceDefinitionId, ...profile, revealTakenToCorp },
@@ -354,7 +356,19 @@ export function createHiddenZoneCardImplementationRuntimeDeps(
         state.pendingChoice.stackInspectionOrigin = origin;
         state.pendingChoice.stackInspectionChronicle = cursor;
       }
-      return result;
+      const openingEffect = {
+        effectId: `stack_inspection:${cursor.originStateVersion}:${cursor.startId}`,
+        kind: "look_top_stack_take_matching" as const,
+        visibility: "public" as const,
+        side: "runner" as const,
+        amount: origin.lookedCount,
+        sourceDefinitionId,
+      };
+      output.reportStackInspection({
+        cursor, sourceDefinitionId, openingEffectRef: openingEffect.effectId,
+        facts: { phase: origin.lookedCount === 0 ? "empty" : "opened", lookedCount: origin.lookedCount },
+      });
+      return { ...result, openingEffect };
     },
     startLookTopStackTakeOneArrangeRestChoice: (
       state,

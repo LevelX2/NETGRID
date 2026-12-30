@@ -4,6 +4,8 @@ import { publicHardwareTrace } from "../trace/hardware-trace";
 import { publicRunEndOutcome } from "../run/run-end-damage";
 import { publicRunSpendLimitReceipts } from "../run/run-spend-limit-receipt";
 import { publicFortSequenceResult } from "../run/fort-sequence-result";
+import { publicStackInspectionContext } from "./public-stack-inspection-context";
+import type { NativeStackInspectionReport } from "../../mechanics/chronicle-output-context";
 import { bindPublicEventCards } from "./public-card-bindings";
 import { concealedReferenceProjection } from "../view/concealed-references";
 import { SUCCESSFUL_RUN_TAG_TOLL } from "../run/successful-run-tag-toll";
@@ -87,6 +89,7 @@ export function buildEvent(
   state: GameState,
   legalAction: LegalAction,
   playerAction: PlayerAction,
+  stackInspectionReports: readonly NativeStackInspectionReport[] = [],
 ): GameEvent {
   if (!defaultBuildEventHost)
     throw new Error("BuildEvent-Host ist nicht initialisiert.");
@@ -99,6 +102,7 @@ export function buildEvent(
     state,
     legalAction,
     playerAction,
+    stackInspectionReports,
   );
 }
 
@@ -111,6 +115,7 @@ export function buildEventWithHost(
   state: GameState,
   legalAction: RunPaymentAction,
   playerAction: PlayerAction,
+  stackInspectionReports: readonly NativeStackInspectionReport[] = [],
 ): GameEvent {
   const actor = legalAction.side;
   const publicEventType = publicEventTypeForAction(state, legalAction);
@@ -261,6 +266,7 @@ export function buildEventWithHost(
   if (reserveChanges.length)
     actionContext.programReserveChanges = reserveChanges;
   Object.assign(actionContext, pendingCorpDrawPublicResultContext(state));
+  const inspectionContext = publicStackInspectionContext(previousState, state, legalAction, stackInspectionReports);
   let resolvedEffects: PublicResolvedGameEffect[] | undefined =
     legalAction.resolvedEffects?.map((effect, effectId) => ({
       ...effect,
@@ -473,6 +479,11 @@ export function buildEventWithHost(
       : {}),
     ...reveal,
   };
+  if (inspectionContext.chronicleParts && inspectionContext.stackInspectionResults) {
+    publicPayload.stackInspectionResults = inspectionContext.stackInspectionResults;
+    publicPayload.chronicleParts = [...(publicPayload.chronicleParts ?? []), ...inspectionContext.chronicleParts]
+      .sort((left,right) => left.originStateVersion - right.originStateVersion);
+  }
   // Execution discriminators may reach this point through actionContext so the
   // normalized ability metadata can be derived. They are not part of the
   // public contract: Chronicle, replay and AI consume `abilityId` instead.

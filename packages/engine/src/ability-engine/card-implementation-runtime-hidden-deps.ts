@@ -10,6 +10,7 @@ import type {
 import type {
   CardEffectHiddenInfoResult,
   CardEffectPrivateLookResult,
+  StackInspectionStartResult,
 } from "./effect-execution-types";
 
 import type { ChronicleOutputContext } from "../mechanics/chronicle-output-context";
@@ -179,7 +180,7 @@ export type CardImplementationRuntimeHiddenDependencies = {
     maxTaken: number | undefined,
     authority: StackInspectionAuthority,
     output?: ChronicleOutputContext,
-  ) => CardEffectHiddenInfoResult;
+  ) => StackInspectionStartResult;
   startLookTopStackTakeOneArrangeRestChoice: (
     state: GameState,
     legalAction: LegalAction,

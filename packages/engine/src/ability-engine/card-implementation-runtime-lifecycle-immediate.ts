@@ -233,24 +233,8 @@ export function executeCardImplementationLifecycleEffects(
   );
   effectCollector?.push(...result.resolvedEffects);
   if (!legalAction) {
-    // Automatic installations publish through the enclosing turn's effect
-    // collector; they have no direct player action to carry a public payload.
-    if (
-      result.publicPayload.hiddenZoneAction ===
-      "p3_37_look_top_stack_take_matching"
-    ) {
-      const amount = result.publicPayload.privateLookCount;
-      if (!effectCollector || typeof amount !== "number")
-        throw new Error("automatic_stack_inspection_public_result_missing");
-      effectCollector.push({
-        effectId: `stack_inspection:${cardId}:${state.stateVersion + 1}`,
-        kind: "look_top_stack_take_matching",
-        visibility: "public",
-        side: "runner",
-        amount,
-        sourceDefinitionId: definition.id,
-      });
-    }
+    if (result.resolvedEffects.some(effect => effect.kind === "look_top_stack_take_matching") && !effectCollector)
+      throw Error("automatic_stack_inspection_public_result_missing");
     return;
   }
   legalAction.payload = {

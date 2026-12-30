@@ -1,5 +1,5 @@
-import { isChoiceSourceOf, readChoiceBindings } from "@netgrid/shared";
-import type { CardDefinition, CardInstanceId, ChoiceRequest, GameState, StackInspectionAuthority, StackInspectionOrigin, StackInspectionProfile } from "@netgrid/shared";
+import { CHRONICLE_DYNAMIC_START_BASE, isChoiceSourceOf, readChoiceBindings } from "@netgrid/shared";
+import type { ChronicleFlowCursor, CardDefinition, CardInstanceId, ChoiceRequest, GameState, StackInspectionAuthority, StackInspectionOrigin, StackInspectionProfile } from "@netgrid/shared";
 import { activatedAbilityBindingsForDefinition, lifecycleForDefinition, onPlayAbilityForCapabilityIdentity } from "../../ability-engine/card-capability-binding";
 import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
 import { runnerInstalledCardIds } from "../../mechanics/runner-installed-cards";
@@ -82,4 +82,18 @@ export function assertStackInspectionOrigin(
       origin.lookedCount !== Math.min(origin.count,state.runner.stack.length) || optionCount !== origin.lookedCount ||
       choice.minSelections !== 0 || choice.maxSelections !== Math.min(matches,affordable,origin.maxTaken??origin.lookedCount))
     throw Error("stack_inspection_origin_invalid");
+}
+
+/** The current presentation binding is independent of the mechanical authority and hash. */
+export function requireStackInspectionCursor(
+  state: CurrentInspectionState, choice: ChoiceRequest, expectedStep: 0 | 1,
+): ChronicleFlowCursor {
+  const cursor = choice.stackInspectionChronicle;
+  const origin = choice.stackInspectionOrigin;
+  if (!cursor || !origin || cursor.originStateVersion !== origin.openedAtStateVersion ||
+      !Number.isSafeInteger(cursor.startId) || cursor.startId < CHRONICLE_DYNAMIC_START_BASE ||
+      cursor.step !== expectedStep || cursor.originStateVersion + expectedStep !== state.stateVersion ||
+      cursor.lastReportedStateVersion !== undefined)
+    throw Error("stack_inspection_chronicle_origin_invalid");
+  return { originStateVersion: cursor.originStateVersion, startId: cursor.startId, step: expectedStep + 1 };
 }

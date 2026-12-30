@@ -77,6 +77,7 @@ export function executeHiddenZoneResourceEffect(
         input.index,
       );
       mergePublicPayload(publicPayload, lookResult.publicPayload);
+      input.resolvedEffects.push(lookResult.openingEffect);
       return true;
     }
     case "look_top_stack_take_one_arrange_rest": {

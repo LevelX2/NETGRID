@@ -88,3 +88,29 @@ Die zuvor roten beiden Hijack→Pico-Fälle sind mit tatsächlichem Preis,
 privater Fortsetzung, Sichtschutz und Replay grün. Unabhängige Produkt-
 und Testreviews bestanden. Kein breiter Lauf; öffentliche Inspektionsbelege
 und die sichtbare Familienabnahme folgen separat.
+
+
+### Öffentliche Belege der Stack-Inspektion (CHR-06b.1b, abgenommen)
+
+Feste Paketbasis `42e8619f396d62668b92415ca8e448d71d915288`. N2 mit enger
+lokaler Faktenbindungskorrektur erhält die bestehende Web-Faltung nur an
+positiv bestätigten aufeinanderfolgenden Shared-Schritten. Fehlende oder
+widersprüchliche Folgebelege erteilen keine Faltungsfreigabe. Die neue
+Mischabschluss-Gegenprobe war vor der lokalen Korrektur rot; danach bestehen
+die sieben direkt betroffenen Webfälle. 28 strikte Roots samt 3.544
+Programm-/Typdateien einschließlich 18 JSON-Dateien: 0 Diagnosen.
+
+Die 133 Engine-/Shared-/Katalognachweise (55/68/10) werden anhand exakt
+unveränderter 22 Diff-Pfade gebunden wiederverwendet, nicht erneut ausgeführt.
+Die kontrollierte Doppel-Owner-Probe bleibt vom gespielten Ablauf getrennt;
+der synthetische On-play-Parameter ist keine weitere aktuelle CardSpec.
+Keine Performance-, Browser- oder vollständige sichtbare Familienabnahme.
+
+Auf der festen Paketbasis: 138 Modell-TS/TSX-Dateien ohne Tests, 27.225
+physische Zeilen (+112 gegenüber 27.113; +1.548 gegenüber ursprünglich 25.677).
+N2 selbst hatte 27.224 Zeilen; die lokale Prädikatskorrektur ergänzt eine.
+Paketdiff gegen die feste Basis: 21 Produktpfade +376/−52, sechs Testpfade
++358/−10; drei Dokumentationspfade werden getrennt im Git-Diff geführt. Zusätzliche
+Änderungen aus main sind beim Integrationsvergleich gesondert auszuweisen.
+Keine Gesamtreduktion und keine Verlagerung als Einsparung. Die vollständige
+gemeinsame Familien-Ergebnisliste folgt in c.

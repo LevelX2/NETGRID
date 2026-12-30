@@ -1,3 +1,4 @@
+import { getPlayerView } from "../../index";
 import { afterEach, expect, it, vi } from "vitest";
 import * as registry from "../../card-implementations/registry";
 import * as engineCards from "@netgrid/cards/engine";
@@ -13,7 +14,7 @@ const originalEngineCard = vi
   .getMockImplementation()!;
 const originalProjection = engineCards.cardSpecImplementationById;
 import type { CardEffectImplementation } from "../../ability-engine/definition-types";
-import { CHRONICLE_DYNAMIC_START_BASE } from "@netgrid/shared";
+import { CHRONICLE_DYNAMIC_START_BASE, projectChronicleSequences, readStackInspectionReceipt } from "@netgrid/shared";
 import {
   apply,
   applyChoices,
@@ -173,6 +174,14 @@ it.each(["install", "activated", "on_play"] as const)(
         ]);
         expect(state.randomCounter).toBe(random);
       }
+      const plan=projectChronicleSequences(getPlayerView(state,"corp").publicEvents);
+      const sequence=plan.sequences.find(g=>g.steps[0]!.part.receipt.kind==="stackInspection")!;
+      const facts=sequence.steps.map(step=>readStackInspectionReceipt(plan.history.eventAt(step.event)!,step.part));
+      expect(facts[1]).toEqual({phase:"selected",lookedCount:4,
+        foundDefinitionIds:selected.map(id=>state.cardInstances[id]!.definitionId),
+        paidCredits:maximum*variant.costPerTaken,remainderCount:4-maximum,
+        remainder:variant.shuffleRemainder?"shuffled":"ordering"});
+      expect(plan.diagnostics).toEqual([]);
       spy.mockRestore();
       projectionSpy.mockRestore();
     }
