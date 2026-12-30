@@ -17,6 +17,7 @@ import { withEngineFactFrameForState } from "../engine-fact-frame";
 import { addCorpCardToHqForTest } from "../../test-fixtures/index-test-helpers";
 import { getLegalActions } from "../legal-actions";
 import { getPlayerView } from "../player-view";
+import { hashState, replayEvents } from "../../index";
 import { playerRuleQueries } from "../player-rule-queries";
 import { publicInstallationOf } from "../state/public-installation";
 import {
@@ -271,20 +272,7 @@ describe("Corp punish-route quote request", () => {
 
   it("keeps public prevention bounded and concealed response identity unknown", async () => {
     const { state, request } = agendaFundedDamageState();
-    const fridge = "runner_fridge_rock_test" as CardInstanceId;
-    state.runner.rig.hardware.push(fridge);
-    state.cardInstances[fridge] = {
-      instanceId: fridge,
-      definitionId: 333,
-      owner: "runner",
-      controller: "runner",
-      zone: { side: "runner", zone: "rig" },
-      faceup: true,
-      rezzed: true,
-      advancementCounters: 0,
-      strengthModifier: 0,
-      counters: { ablative: 7 },
-    };
+    addArmoredFridge(state, "runner_fridge_rock_test", 7);
     expect(quoteCorpPunishRoute(state, request)).toMatchObject({
       ok: true,
       quote: {
@@ -1334,21 +1322,7 @@ describe("Corp punish-route quote request", () => {
       514,
       "scorched-visible-damage-prevention",
     );
-    const fridgeId =
-      "runner_visible_damage_prevention_armored_fridge" as CardInstanceId;
-    state.runner.rig.hardware.push(fridgeId);
-    state.cardInstances[fridgeId] = {
-      instanceId: fridgeId,
-      definitionId: 333,
-      owner: "runner",
-      controller: "runner",
-      zone: { side: "runner", zone: "rig" },
-      faceup: true,
-      rezzed: true,
-      advancementCounters: 0,
-      strengthModifier: 0,
-      counters: { ablative: 3 },
-    };
+    addArmoredFridge(state, "runner_visible_damage_prevention_armored_fridge", 3);
 
     expect(
       quoteCorpPunishRoute(
@@ -1988,3 +1962,147 @@ function incompleteProbeFacts(
   } = result.quote;
   return quote;
 }
+
+function addArmoredFridge(
+  state: GameState,
+  id: CardInstanceId,
+  ablative: number,
+) {
+  state.runner.rig.hardware.push(id);
+  state.cardInstances[id] = {
+    instanceId: id,
+    definitionId: 333,
+    owner: "runner",
+    controller: "runner",
+    zone: { side: "runner", zone: "rig" },
+    faceup: true,
+    rezzed: true,
+    advancementCounters: 0,
+    strengthModifier: 0,
+    counters: { ablative },
+  };
+  return id;
+}
+
+describe("Current hardware trash offers", () => {
+  it.each([
+    "explicit-x1",
+    "implicit",
+    "explicit-x0",
+    "invalid-capability",
+    "no-target",
+    "changed-target-count",
+    "changed-credits",
+    "wrong-id",
+  ] as const)("%s preserves native offer binding and costs", (name) => {
+    const state = corpActionState("u18-hardware");
+    state.runner.tags = 1;
+    const source = addCorpCardToHqForTest(state, 511, "hardware-trash");
+    const install = (suffix: string) =>
+      addArmoredFridge(state, "u18-hardware-" + suffix, 3);
+    const target = install("one");
+    const x = (n: number) =>
+      getLegalActions(state, "corp").find(
+        (a) =>
+          a.type === "play_operation" &&
+          a.source === source &&
+          a.payload?.xValue === n,
+      );
+    const x1 = x(1),
+      x0 = x(0);
+    expect(x1).toBeDefined();
+    expect(x0).toBeDefined();
+    const base = step(state, "hardware", 0, "hardware_trash", source);
+    const bound = { ...base, currentLegalActionId: x1!.actionId };
+    let value: typeof base = bound;
+    switch (name) {
+      case "implicit":
+        value = base;
+        break;
+      case "explicit-x0":
+        value = { ...bound, currentLegalActionId: x0!.actionId };
+        break;
+      case "invalid-capability":
+        value = { ...bound, sourceCapabilityId: UNREGISTERED_CAPABILITY_ID };
+        break;
+      case "no-target":
+        state.runner.rig.hardware.pop();
+        delete state.cardInstances[target];
+        break;
+      case "changed-target-count":
+        install("two");
+        break;
+      case "changed-credits":
+        state.corp.credits = 0;
+        break;
+      case "wrong-id":
+        value = { ...bound, currentLegalActionId: "not-the-native-action" };
+        break;
+    }
+    const before = structuredClone(state);
+    const offers = getLegalActions(state, "corp");
+    const request = routeRequest(state, [value]);
+    const direct = quoteCorpPunishRoute(state, request);
+    const framed = withEngineFactFrameForState(state, (s) =>
+      quoteCorpPunishRoute(s, request),
+    );
+    expect(framed).toEqual(direct);
+    expect(state).toEqual(before);
+    expect(hashState(state)).toBe(hashState(before));
+    expect(state.randomCounter).toBe(before.randomCounter);
+    expect(getLegalActions(state, "corp")).toEqual(offers);
+    for (const side of ["corp", "runner"] as const)
+      expect(getPlayerView(state, side)).toEqual(getPlayerView(before, side));
+    const good =
+      name === "explicit-x1" ||
+      name === "implicit" ||
+      name === "changed-target-count";
+    expect(direct).toMatchObject({ ok: true, quote: { complete: good } });
+    if (!good) return;
+    if (!direct.ok) throw Error("Missing quote");
+    const action = x(1)!;
+    expect(direct.quote.steps[0]).toMatchObject({
+      credits: 1,
+      hardwareTrashProjection: {
+        selectedX: 1,
+        eligibleTargetCount: name === "changed-target-count" ? 2 : 1,
+      },
+      currentLegalAction: { actionId: action.actionId },
+    });
+    const applied = applyAction(state, {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: action.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    if (!applied.ok) throw Error(applied.error.message);
+    expect(applied.state.corp.credits).toBe(state.corp.credits - 1);
+    const pending = applied.state.pendingChoice!;
+    expect(pending.options).toHaveLength(
+      name === "changed-target-count" ? 2 : 1,
+    );
+    const choiceAction = getLegalActions(applied.state, "corp").find(
+      (a) => a.type === "resolve_choice",
+    )!;
+    const option = pending.options.find((o) => o.value === target)!;
+    const done = applyAction(applied.state, {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: choiceAction.actionId,
+      clientKnownStateVersion: applied.state.stateVersion,
+      selectedChoices: {
+        choiceId: pending.choiceId,
+        selectedOptionIds: [option.id],
+      },
+    });
+    if (!done.ok) throw Error(done.error.message);
+    expect(done.state.runner.heap).toContain(target);
+    expect(done.state.runner.rig.hardware).not.toContain(target);
+    const replay = replayEvents(
+      state,
+      done.state.eventLog.slice(state.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(done.state));
+  });
+});
