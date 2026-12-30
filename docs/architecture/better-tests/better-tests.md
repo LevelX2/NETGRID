@@ -129,8 +129,7 @@ Am 30.12.2026 wurden 117 von 121 Aufträgen lokal abgenommen. Für BT-149
 genügten die vorhandenen Nachweise. Diese 118 Abnahmen betreffen 215
 unterschiedliche Dateien. 93 Aufträge bleiben unverändert. In 25 Aufträgen
 wurden 25 Testdateien geändert. Die Änderungen in `b89934395e`,
-`d71cf32673` und `390601c4c3` liegen auf `codex/bt-lokal-121` ab
-`a2e80a1fb4`. Die Übernahme nach `main` steht aus. Die vorherigen 34
+`d71cf32673` und `390601c4c3` wurden mit `b19d0b6857` lokal nach `main` übernommen. Die vorherigen 34
 Abnahmen bleiben erhalten. Die drei zuvor offenen Teilbereiche neben BT-021 in
 `human-ai-interruption.test.ts` sind jetzt ebenfalls abgenommen.
 
@@ -143,7 +142,7 @@ kommt ein [bestehender Linux-Nachweis](https://github.com/LevelX2/NETGRID/action
 hinzu. Die gezielte Typprüfung über 24 geänderte TypeScript-Dateien blieb
 ohne Diagnose. Es gab keine neuen Testdeklarationen oder Produktänderungen.
 
-Der Arbeitsbranch enthält 15 geprüfte Teilpatches. Lokale Korrekturen betreffen
+Die Übernahme enthält 15 geprüfte Teilpatches. Lokale Korrekturen betreffen
 unter anderem die Ereignisgrenze, die Profilmarkierung, den Zahlungsbeleg,
 die vollständige Klickzahl und die Menüfolge beim Aufgeben. BT-092 prüft
 beide erwarteten Operationen trotz eines zusätzlichen Grundgeldangebots

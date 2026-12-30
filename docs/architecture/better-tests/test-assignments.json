@@ -5480,7 +5480,7 @@
           "sourceSha256": "a6283fd308416a4b75129f428183d9644334f700d26779be6b5d74a15599a0d9"
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -6724,7 +6724,7 @@
           "sourceSha256": "17e2e60412e16c05b0a0e9271c68f2bc67e54b09bfeb38a011b5f88adebccd81"
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -7215,7 +7215,7 @@
           "sourceSha256": "0548a64d28dcae06ca7164606243ed2e87b105a7768a95f180ebe7836403f7f7"
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -7413,7 +7413,7 @@
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -7483,7 +7483,7 @@
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -7528,7 +7528,7 @@
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -8361,7 +8361,7 @@
           "sourceSha256": "120641720f79402bf61d28db154d82da3efa031fe9121e61bafa936c59d332dd"
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -8445,7 +8445,7 @@
           "sourceSha256": "938d5a8e67badc9e75f769874efebffa1d95fe27ca2310bb291d319ff55adca4"
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -8574,7 +8574,7 @@
           "sourceSha256": "6b4c62b06b2d72f37691683504d191fd0b3b3c74fa4914e5cda3be12313d6559"
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -8739,7 +8739,7 @@
           "sourceSha256": "7119585d7985c5aef5f90506ed9850e9c9b210d870426d86acdb629debb35844"
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -8832,7 +8832,7 @@
           "sourceSha256": "a7afd888eb9e4f055af821da0cffe263470f6c34822719e5613f09e6b7d780be"
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -8901,7 +8901,7 @@
           "sourceSha256": "697bb827db6bb63bcc8593e33a832023649f09b72d6d93698f06b604910d0cc3"
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -9047,7 +9047,7 @@
           "sourceSha256": "a5a8c02d23222e1f565bb2dd226670b216484c5be53bcc809ce1153fd95d7836"
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -9110,7 +9110,7 @@
           "scopeNote": "Nur die seit F28 ergänzten Angebots-/Kostenfenster-, stale-action-, Einmalzahlungs- und Root-Plan-Bindungen sowie deren geänderte Helper. Der frühere Finanzierungsnachweis wird nicht erneut als offen behandelt."
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -9208,7 +9208,7 @@
           "sourceSha256": "864a446b2b4589ec9c90047edcf62c661f4ef9c86e61ed1976e34c97c8960183"
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -9268,7 +9268,7 @@
           "sourceSha256": "581bf12f673739c5b83f89c441e2f7a345cd3a3ae9f59e4d16a0879a3ba2c353"
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -9695,7 +9695,7 @@
           "sourceSha256": "81aa24bb0c821b3f37f9a30ffd79abd637fa0255f9684fc9f1c9354817022eaa"
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -10589,7 +10589,7 @@
           "sourceSha256": "ef4a658a0d4bbf08e635a716f13739baf84f7fd4cb6a05ed8db1660a36d5340b"
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -11032,7 +11032,7 @@
           "sourceSha256": "8bdcac16e30f23b44eb47926a2eb79629ddf0250242c22a7c820f103de3cc8e6"
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -11202,7 +11202,7 @@
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -11281,7 +11281,7 @@
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -11623,7 +11623,7 @@
           "sourceSha256": "1b6f182979d9a83c7abe8246588496f38f90ed2d514f334fbaf37743c384233a"
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -12349,7 +12349,7 @@
           "sourceSha256": "ca58aec02dcceefb7fc2b97faf6a63650a0277711f1627b4213abccf01481d6c"
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -12510,7 +12510,7 @@
           "sourceSha256": "afb9f0fdbf408bb60e3ab24047e8a220fbd66e467e06d732968b4e6ed9c6f75b"
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -13256,7 +13256,7 @@
           "sourceSha256": "1ed1f5cd80046f3c77a3f6be70395819318d021b866dbf13dafab7e73db2e885"
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "localAcceptance": {
         "date": "2026-12-30",
         "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
@@ -13555,7 +13555,7 @@
       "packages/engine/src/index-tests/mechanics/delayed-agenda-installation.test.ts",
       "packages/engine/src/index-tests/mechanics/territory-trash.test.ts"
     ],
-    "note": "Die lokale Prüfung umfasst 121 Aufträge und separat BT-149 anhand vorhandener Nachweise. 118 zusätzliche Abnahmen, davon 25 mit Teständerungen im Branch codex/bt-lokal-121. BT-091, BT-137, BT-143 und BT-144 bleiben offen. Die 13 Meister-Aufträge sind davon unabhängig.",
+    "note": "Die lokale Prüfung umfasst 121 Aufträge und separat BT-149 anhand vorhandener Nachweise. 118 zusätzliche Abnahmen, davon 25 mit Teständerungen in main seit b19d0b6857. BT-091, BT-137, BT-143 und BT-144 bleiben offen. Die 13 Meister-Aufträge sind davon unabhängig.",
     "previousObservedMain": "b880cb4b59c54e045d0f6406f6bcbd98f7d560d3",
     "sourceReconciliationPackets": 0,
     "observedAt": "2026-12-30",
@@ -13677,7 +13677,8 @@
       "commit": "390601c4c312a85e93ab4929dfae704476825b2d",
       "base": "a2e80a1fb4f749ac04ed16b5d16abd03797e2ea9",
       "branch": "codex/bt-lokal-121",
-      "integrated": false,
+      "integrated": true,
+      "integrationCommit": "b19d0b68577eae74b8035d804e278d5558283784",
       "packets": 118,
       "changedPackets": 25,
       "unchangedPackets": 93,

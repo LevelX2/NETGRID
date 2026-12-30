@@ -181,10 +181,9 @@ BT-149 separately from existing evidence. The 118 acceptances cover 215
 distinct files and 2,316 passing variants. These include 2,273 local results,
 one existing Linux result for BT-024 and 42 existing random-play results.
 No random-play series was started for BT-149. Seed 206894 remains a separate
-engine issue. Changes to 25 test files are on codex/bt-lokal-121 through
-390601c4c3, pending integration. The other 93 scopes were accepted unchanged.
+engine issue. The 25 changed test files through 390601c4c3 were integrated in b19d0b6857. The other 93 scopes were accepted unchanged.
 The three remaining sections alongside BT-021 are now accepted.
-Of 152 accepted BT packets, the earlier 34 are already integrated.
+All 152 accepted BT packets are integrated in main.
 BT-091 (draw horizon and two timeouts), BT-137 (native Linux evidence)
 and BT-143/144 (seven unmet decision-report scenarios) remain blocked.
 Local [Meister D acceptance](../architecture/ai/projekt-meister.md#was-sich-seit-der-modulprüfung-geändert-hat)
