@@ -562,6 +562,27 @@ export function acceptsRdRace(winner: Price, prior: Price) {
   return progress > adjustment.price + 1e-9;
 }
 
+function rdResponse(
+  row: Price,
+  plan: NonNullable<Price["schedule"]>,
+  after: NonNullable<typeof plan.opportunity>,
+) {
+  if (row.rdRace) return "win_next";
+  if (row.attack.rd === undefined) return "unknown";
+  if (row.attack.rd === 0) {
+    if (after.scoreFirst?.status === "unknown") return "unknown";
+    if (after.scoreFirst?.rd) return "score_conflict";
+    if (plan.kind === "second" && after.rdAfterSaving?.access !== 0)
+      return "unproved";
+    return "covered";
+  }
+  return after.reward?.status === "conditional_rd_stop" &&
+    plan.kind === "next" &&
+    !plan.access
+    ? "on_next_score"
+    : "unproved";
+}
+
 // Private comparison only. Compare one physical project with holding it
 // or continuing that same project. Never pay for a hypothetical HQ run.
 // Report the conditional price even when the score deadline is too late.
@@ -589,18 +610,7 @@ export function reviewOffense(rows: readonly Price[], reference: number) {
       row.components.liquidity;
     const threat = row.components.threat - prior.components.threat;
     const faster = plan.kind === "next" ? before !== "next" : before === "none";
-    const rd = row.attack.rd;
-    const response = row.rdRace
-      ? "win_next"
-      : rd === 0
-        ? "covered"
-        : rd === undefined
-          ? "unknown"
-          : after.reward?.status === "conditional_rd_stop" &&
-              plan.kind === "next" &&
-              !plan.access
-            ? "on_next_score"
-            : "unproved";
+    const response = rdResponse(row, plan, after);
     const conditional = combinationPrice(plan);
     const terminalReason = () => {
       if (row.rdRace)
@@ -715,6 +725,65 @@ export function scoreRezTie(tied: Price[], prior: Price) {
   };
 }
 
+// A leader can keep a real answer to a later R&D attack. Compare only
+// equivalent, protected transfers with the same immediate exposure. First
+// prefer a funded stop, then the smaller bill in the first Runner window.
+// A residual tie is not an invitation to select by offer order.
+export function fundedRdTie(tied: Price[]) {
+  const first = tied[0];
+  if (!first || tied.length < 2) return;
+  const comparable = tied.every(({ attack, schedule }) => {
+    const option = schedule?.opportunity;
+    return (
+      !attack.terminal &&
+      attack.hq === 0 &&
+      attack.remote === 0 &&
+      attack.rd !== undefined &&
+      attack.rd > 0 &&
+      attack.rd === first.attack.rd &&
+      attack.maximum === first.attack.maximum &&
+      attack.exposure === first.attack.exposure &&
+      schedule?.kind === "second" &&
+      schedule.points === first.schedule?.points &&
+      schedule.access === 0 &&
+      schedule.afterSaving?.access === 0 &&
+      option?.hqAgendas === 0 &&
+      !option.sameInstalledAgenda &&
+      option.rdAfterSaving?.terminal
+    );
+  });
+  if (!comparable) return;
+  const funded = tied.filter(({ schedule, hqTransfer, protected: secured }) => {
+    if (hqTransfer === "unproved" || secured === false) return false;
+    const option = schedule!.opportunity!;
+    const quote = option.rdFollowUp;
+    return (
+      quote?.status === "funded" &&
+      quote.margin >= 0 &&
+      quote.margin === option.spareCredits - quote.install - quote.rez &&
+      !schedule!.funding &&
+      !schedule!.gainDebt &&
+      option.spareClicks > 0
+    );
+  });
+  if (!funded.length) return;
+  const best = Math.min(...funded.map((r) => r.schedule!.jointRez));
+  const winners = funded.filter((r) => r.schedule!.jointRez === best);
+  if (winners.length !== 1) return;
+  const winner = winners[0]!;
+  return {
+    linearLeaders: tied.map((r) => r.index),
+    selected: winner.index,
+    target: "rd" as const,
+    method: "funded_rd_followup" as const,
+    comparisons: tied.filter((r) => r !== winner).map((r) => ({
+      against: r.index,
+      criterion: funded.includes(r) ? "first_window_rez" : "funded_stop",
+      delta: funded.includes(r) ? r.schedule!.jointRez - best : 1,
+    })),
+  };
+}
+
 export function rankCorpPlans(
   rows: Price[],
   reference: number,
@@ -730,7 +799,12 @@ export function rankCorpPlans(
   leaders: number[];
   risk?: ReturnType<typeof compareRisk>;
   tieBreak?: NonNullable<
-    ReturnType<typeof centralTie | typeof transferSiteTie | typeof scoreRezTie>
+    ReturnType<
+      | typeof centralTie
+      | typeof transferSiteTie
+      | typeof scoreRezTie
+      | typeof fundedRdTie
+    >
   >;
   beyondVictory?: { pointsNeeded: number };
   economicTie?: NonNullable<ReturnType<typeof compareEconomicTie>>;
@@ -753,13 +827,16 @@ export function rankCorpPlans(
     throw Error("corp_competition:invalid_prices");
   const transfer = transferRankingRows(rows, reference);
   const tied = leadingPlanPrices(transfer.eligible);
+  const followUp =
+    independentActions && !soleRd ? fundedRdTie(tied) : undefined;
   const tieBreak =
-    tied.length > 1 && centralOptions && !tied.includes(prior)
+    followUp ??
+    (tied.length > 1 && centralOptions && !tied.includes(prior)
       ? (centralTie(tied, prior, centralOptions, iceAt) ??
         transferSiteTie(tied, prior, centralOptions, iceAt))
       : independentActions && tied.length > 1
         ? scoreRezTie(tied, prior)
-        : undefined;
+        : undefined);
   const economicTie =
     independentActions && tied.length > 1 && !tieBreak
       ? compareEconomicTie(tied, prior)

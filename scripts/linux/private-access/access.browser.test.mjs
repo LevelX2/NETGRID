@@ -74,6 +74,11 @@ for (const browserType of [firefox, chromium]) {
 
 async function exerciseAccess(t, browserType) {
   let policy = "optional";
+  let releaseChannel = "beta";
+  const artwork = [...html.matchAll(/content="(\/backgrounds\/[^"]+)"/g)].map(
+    (match) => match[1],
+  );
+  const wordmark = /src="(\/brand\/[^"]+)"/.exec(html)[1];
   let selfRegistrationOpen = false;
   let legalPages;
   let status = 200;
@@ -100,6 +105,17 @@ async function exerciseAccess(t, browserType) {
           "content-security-policy": csp,
         })
         .end(html);
+    } else if (artwork.includes(target) || target === wordmark) {
+      res
+        .writeHead(200, {
+          "content-type": "image/webp",
+          "cache-control": "max-age=3600",
+        })
+        .end(
+          await readFile(
+            new URL("../../../apps/web/public" + target, directory),
+          ),
+        );
     } else if (target === "/access.js" || target === "/access.css") {
       res
         .writeHead(200, {
@@ -119,6 +135,8 @@ async function exerciseAccess(t, browserType) {
         .end(
           JSON.stringify({
             accountEmailMode: policy,
+            serverVersion: { productVersion: "1.0", buildNumber: "12345" },
+            releaseChannel,
             selfRegistrationOpen,
             legalPages,
           }),
@@ -140,7 +158,13 @@ async function exerciseAccess(t, browserType) {
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const origin = `http://127.0.0.1:${server.address().port}`;
-  t.after(() => new Promise((resolve) => server.close(resolve)));
+  t.after(
+    () =>
+      new Promise((resolve) => {
+        server.close(resolve);
+        server.closeAllConnections();
+      }),
+  );
   const browser = await browserType.launch(
     browserType === firefox
       ? { firefoxUserPrefs: { "media.volume_scale": "0.0" } }
@@ -161,11 +185,53 @@ async function exerciseAccess(t, browserType) {
     ["fr-CA", "fr", "Se connecter", /Projet NETGRID sur GitHub/],
     ["es-MX", "de", "Anmelden", /NETGRID-Projekt auf GitHub/],
   ];
-  for (const [regional, locale, title, projectLabel] of localeMatrix) {
+  assert.equal(artwork.length, 3);
+  for (const [
+    index,
+    [regional, locale, title, projectLabel],
+  ] of localeMatrix.entries()) {
     const ctx = await browser.newContext({ locale: regional });
     const page = await ctx.newPage();
+    const loads = [];
+    page.on("request", (req) => {
+      const url = new URL(req.url());
+      if (url.pathname.startsWith("/backgrounds/")) loads.push(url.pathname);
+    });
+    await page.addInitScript((i) => {
+      const draw = crypto.getRandomValues.bind(crypto);
+      crypto.getRandomValues = (a) =>
+        a instanceof Uint32Array && a.length === 1 ? a.fill(i) : draw(a);
+    }, index);
     await page.goto(origin);
     await page.locator("#submit:enabled").waitFor();
+    await page.waitForFunction(
+      () =>
+        getComputedStyle(document.body, "::before").backgroundImage !== "none",
+    );
+    assert.deepEqual(loads, [artwork[index % artwork.length]]);
+    assert.equal(
+      await page.locator("#version").innerText(),
+      "V1.0 · Build 12345",
+    );
+    for (const [width, height] of [
+      [390, 844],
+      [568, 320],
+    ]) {
+      await page.setViewportSize({ width, height });
+      const box = await page.locator("#submit").boundingBox();
+      assert.ok(
+        box && box.y >= 0 && box.y + box.height <= height,
+        locale + " " + width,
+      );
+      assert.equal(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        width,
+      );
+    }
+    assert.equal(
+      await page.locator("#channel").innerText(),
+      locale === "fr" ? "Bêta" : "Beta",
+    );
     assert.equal(await page.locator("html").getAttribute("lang"), locale);
     assert.equal(await heading(page), title);
     const { BetaPlayerAccess, Settings } = JSON.parse(
@@ -219,12 +285,17 @@ async function exerciseAccess(t, browserType) {
     );
     await ctx.close();
   }
+  releaseChannel = "development";
   const ctx = await browser.newContext({ locale: "fr-FR" });
   const page = await ctx.newPage();
   const runtimeErrors = [];
   page.on("pageerror", (error) => runtimeErrors.push(error));
   await page.goto(origin + "/account-access");
   await page.locator("#submit:enabled").waitFor();
+  assert.equal(
+    await page.locator("#channel").innerText(),
+    "Version de développement",
+  );
   await fill(page, "login", "local-test");
   await ctx.route(guideUrl, (route) =>
     route.fulfill({ contentType: "text/html", body: "<p>Guide</p>" }),
@@ -245,6 +316,7 @@ async function exerciseAccess(t, browserType) {
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("Enter");
   assert.equal(await page.locator("html").getAttribute("lang"), "en");
+  assert.equal(await page.locator("#channel").innerText(), "Development build");
   assert.equal(await page.locator("#login").inputValue(), "local-test");
   assert.equal(
     await page.locator("#password").inputValue(),
@@ -347,6 +419,7 @@ async function exerciseAccess(t, browserType) {
   );
   const register = page.locator('[data-mode="register"]');
   assert.equal(await register.isVisible(), false);
+  releaseChannel = null;
   selfRegistrationOpen = true;
   for (const [path, width] of [
     ["/", 390],
@@ -357,6 +430,11 @@ async function exerciseAccess(t, browserType) {
     await page.locator("#submit:enabled").waitFor();
     assert.equal(await register.isVisible(), true);
     assert.equal(await register.innerText(), "Register");
+    assert.equal(await page.locator("#channel").isVisible(), false);
+    assert.equal(
+      await page.locator("#version").innerText(),
+      "V1.0 · Build 12345",
+    );
     assert.equal(await page.locator('[data-mode="invite"]').isVisible(), true);
     assert.equal(await page.locator('[data-mode="forgot"]').isVisible(), true);
     assert.ok(

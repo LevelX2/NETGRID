@@ -200,11 +200,19 @@ it.each([false, true])(
         a.site === "r1" &&
         install.observation.hqAgendas.some((h) => h.source === a.source),
     );
-    expect(offers.map((a) => a.card).sort()).toEqual(
-      maestro
-        ? ["Corporate Downsizing"]
-        : ["Corporate Downsizing", "Executive Extraction"],
-    );
+    // Earlier runs can remove a second agenda in either mode. Match each
+    // physical copy in the current HQ to exactly one offer for this fort.
+    const hand = install.observation.hqAgendas;
+    expect(offers).toHaveLength(hand.length);
+    for (const { source, card } of hand) {
+      expect(offers.filter((a) => a.source === source)).toMatchObject([
+        { card, source },
+      ]);
+    }
+    expect(offers.find((a) => a.action === install.execution.action)).toMatchObject({
+      source: closeout.agenda,
+      card: "Corporate Downsizing",
+    });
     expect(install.priorities.map((p) => p.action).sort()).toEqual(
       offers.map((a) => a.action).sort(),
     );

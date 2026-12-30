@@ -14,8 +14,21 @@ const access = (file: string) =>
     "utf8",
   );
 
+const html = access("_netgrid_login.html");
+const motifs = markupAttributes(html, "meta", "content").filter((url) =>
+  url.startsWith("/backgrounds/"),
+);
+const loginImages = [...motifs, images.wordmark];
+
 describe("versioned shell images", () => {
-  it.each(Object.entries(images))(
+  it("offers three distinct login motifs without preloading the start screen", () => {
+    expect(motifs).toHaveLength(3);
+    expect(new Set(motifs).size).toBe(3);
+    expect(markupAttributes(html, "img", "src")).toEqual([images.wordmark]);
+    expect(html).not.toContain(images.world);
+  });
+
+  it.each([...Object.entries(images), ...Object.entries(motifs)])(
     "ships %s at the original resolution under its content hash",
     async (key, path) => {
       const file = new URL("../../public" + path, import.meta.url);
@@ -50,21 +63,25 @@ describe("versioned shell images", () => {
     },
   );
 
-  it.each(["contabo.conf", "nginx.conf"])(
+  it.each(["contabo.conf", "nginx.conf", "../deb/proxy-template.conf"])(
     "shares only the login images before authentication in %s",
     (file) => {
-      const html = access("_netgrid_login.html");
       const config = access(file);
-      expect(markupAttributes(html, "link", "href")).toContain(images.world);
-      expect(markupAttributes(html, "img", "src")).toContain(images.wordmark);
-      for (const url of [images.world, images.wordmark]) {
+      const root = file.includes("/deb/")
+        ? "/usr/lib/netgrid-server/release"
+        : "/opt/netgrid/current";
+      const publicImages = [
+        ...config.matchAll(
+          /location\s*=\s*(\/(?:backgrounds|brand)\/\S+)\s*\{/g,
+        ),
+      ].map((match) => match[1]);
+      expect(publicImages.sort()).toEqual([...loginImages].sort());
+      for (const url of loginImages) {
         const escaped = url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         const location = config.match(
           new RegExp(`location\\s*=\\s*${escaped}\\s*\\{([^}]*)\\}`),
         )?.[1];
-        expect(location).toMatch(
-          /\broot\s+\/opt\/netgrid\/current\/apps\/web\/public\s*;/,
-        );
+        expect(location).toContain("root " + root + "/apps/web/public;");
         expect(location).toMatch(/\bdefault_type\s+image\/webp\s*;/);
         expect(location).toMatch(/\bexpires\s+365d\s*;/);
       }
