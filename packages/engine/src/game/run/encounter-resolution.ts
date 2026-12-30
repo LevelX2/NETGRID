@@ -1,10 +1,11 @@
+import { aggregateDamageSummaries, type DamageSummary } from "./encounter-damage-summary";
+export { aggregateDamageSummaries, type DamageSummary } from "./encounter-damage-summary";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   type CardDefinition,
   type CardInstance,
   type CardInstanceId,
-  type DamageType,
   type DamageRandomSource,
   type GameState,
   type ImminentEvent,
@@ -40,17 +41,6 @@ export type EncounterResolutionHost = {
     trashRunnerInstalledProgram?: (cardId: CardInstanceId) => void;
     trashEncounteredCorpIceForCountertrace?: (cardId: CardInstanceId) => void;
   };
-};
-
-export type DamageSummary = {
-  damageType: DamageType;
-  amount: number;
-  cardsTrashed: number;
-  flatline: boolean;
-  runnerGripBefore?: number;
-  runnerGripAfter?: number;
-  coreDamageAfter?: number;
-  runnerMaxHandSizeAfter?: number;
 };
 
 export type SubroutineEffectResolutionResult = {
@@ -1249,41 +1239,6 @@ function encounteredIceDefinition(
     : undefined;
   if (!definition) throw new Error("Encounter-ICE-Definition fehlt.");
   return definition;
-}
-
-export function aggregateDamageSummaries(
-  summaries: DamageSummary[],
-): DamageSummary {
-  return summaries.reduce<DamageSummary>(
-    (aggregate, summary) => ({
-      damageType: summary.damageType,
-      amount: aggregate.amount + summary.amount,
-      cardsTrashed: aggregate.cardsTrashed + summary.cardsTrashed,
-      flatline: aggregate.flatline || summary.flatline,
-      ...(aggregate.runnerGripBefore !== undefined
-        ? { runnerGripBefore: aggregate.runnerGripBefore }
-        : summary.runnerGripBefore !== undefined
-          ? { runnerGripBefore: summary.runnerGripBefore }
-          : {}),
-      ...(summary.runnerGripAfter !== undefined
-        ? { runnerGripAfter: summary.runnerGripAfter }
-        : aggregate.runnerGripAfter !== undefined
-          ? { runnerGripAfter: aggregate.runnerGripAfter }
-          : {}),
-      ...(summary.coreDamageAfter !== undefined
-        ? { coreDamageAfter: summary.coreDamageAfter }
-        : {}),
-      ...(summary.runnerMaxHandSizeAfter !== undefined
-        ? { runnerMaxHandSizeAfter: summary.runnerMaxHandSizeAfter }
-        : {}),
-    }),
-    {
-      damageType: summaries[0]?.damageType ?? "net",
-      amount: 0,
-      cardsTrashed: 0,
-      flatline: false,
-    },
-  );
 }
 
 function runBreakSubroutineAdditionalCost(run: GameState["run"]): number {

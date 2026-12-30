@@ -1,3 +1,4 @@
+import { aggregateDamageSummaries } from "./encounter-damage-summary";
 import { openTraceStartReaction } from "../trace/trace-start-reaction";
 import type { RandomPurpose } from "@netgrid/shared";
 import {
@@ -1071,39 +1072,6 @@ function legalActionPayload(
     ...(legalAction.payload ?? {}),
     ...payload,
   };
-}
-
-function aggregateDamageSummaries(summaries: DamageSummary[]): DamageSummary {
-  return summaries.reduce<DamageSummary>(
-    (aggregate, summary) => ({
-      damageType: summary.damageType,
-      amount: aggregate.amount + summary.amount,
-      cardsTrashed: aggregate.cardsTrashed + summary.cardsTrashed,
-      flatline: aggregate.flatline || summary.flatline,
-      ...(aggregate.runnerGripBefore !== undefined
-        ? { runnerGripBefore: aggregate.runnerGripBefore }
-        : summary.runnerGripBefore !== undefined
-          ? { runnerGripBefore: summary.runnerGripBefore }
-          : {}),
-      ...(summary.runnerGripAfter !== undefined
-        ? { runnerGripAfter: summary.runnerGripAfter }
-        : aggregate.runnerGripAfter !== undefined
-          ? { runnerGripAfter: aggregate.runnerGripAfter }
-          : {}),
-      ...(summary.coreDamageAfter !== undefined
-        ? { coreDamageAfter: summary.coreDamageAfter }
-        : {}),
-      ...(summary.runnerMaxHandSizeAfter !== undefined
-        ? { runnerMaxHandSizeAfter: summary.runnerMaxHandSizeAfter }
-        : {}),
-    }),
-    {
-      damageType: summaries[0]?.damageType ?? "net",
-      amount: 0,
-      cardsTrashed: 0,
-      flatline: false,
-    },
-  );
 }
 
 function cardHasSubtype(definition: CardDefinition, subtype: string): boolean {
