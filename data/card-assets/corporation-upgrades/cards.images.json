@@ -1164,15 +1164,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_372_turbeau-delacroix.png",
-        "sha256": "ce6c02635ab13b0d70b8cd5aa4636a930cabf66cc1e015e2b0c0216f55c83f01"
+        "sha256": "124870e9065953379af5535e46783871c8e9c0ab9927f9ae9eea21dc7892397f"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_372_turbeau-delacroix.webp",
-        "sha256": "6ac193c0e1f4c22f7f74602c196be3ff1de2da5010151b0ed46ab60796d85fc0"
+        "sha256": "90286f4d7ea38708d77cb715e0564cb0d534a5d8e4c78606e59d3ccd6f0943a0"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_372_turbeau-delacroix-en-d65d58b532dd1cf4.webp",
-        "sha256": "d65d58b532dd1cf4f8a3cc612e0dde4d0849a6d68d1e9bc9a287a098bce4fd00",
+        "file": "generated-corporation-upgrades/onr_v1_372_turbeau-delacroix-en-3f894aec1c8c4a1f.webp",
+        "sha256": "3f894aec1c8c4a1f39b357d01b5f8f41909bb89b014b4a6874e6e56183231b96",
+        "byteSize": 539530,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1180,13 +1181,12 @@
           "bottom": 922.3199999999998,
           "limit": 977,
           "lineCount": 5
-        },
-        "byteSize": 471820
+        }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_372_turbeau-delacroix-fr-c9f4a9f23ee2b040.webp",
-        "sha256": "c9f4a9f23ee2b040991325fa51614b34852c3fed84382cdf2acf68fc8ad4ea4f",
-        "byteSize": 463938
+        "file": "generated-corporation-upgrades/onr_v1_372_turbeau-delacroix-fr-803fe1fff49fef88.webp",
+        "sha256": "803fe1fff49fef88ee0ac3f728a701a455d165e9d98c987ea15a3e6207976293",
+        "byteSize": 538640
       }
     },
     {
@@ -1360,15 +1360,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_062_lesley-major.png",
-        "sha256": "f37e0fe9851864cecfc8ddb4941abe05c1765fc887710cfcf9cf10a9cb17e4c8"
+        "sha256": "192efb04e9323849192c55442d9c30c59445f9d05616a7e32373d1cbd94d895f"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_062_lesley-major.webp",
-        "sha256": "d5ab08362e2a16ff5b4de91b2990063354f77574c81fa1ff886994aa185907ff"
+        "sha256": "b6c606bb2a230a65debcf4261f952d15a097bc6a923be85333716c44041f8a8b"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_proteus_062_lesley-major-en-a87e0b6c91320db6.webp",
-        "sha256": "a87e0b6c91320db652cce772dd3da4f5b049957bd3e7f8128e650e94d78ff635",
+        "file": "generated-corporation-upgrades/onr_proteus_062_lesley-major-en-2d4f30be687b51d8.webp",
+        "sha256": "2d4f30be687b51d8fe5d70647011c82e776d22a083840c23bdd5d0dad123d3c4",
+        "byteSize": 589186,
         "layout": {
           "ruleFont": 31,
           "titleFont": 57,
@@ -1376,13 +1377,12 @@
           "bottom": 965.48,
           "limit": 977,
           "lineCount": 7
-        },
-        "byteSize": 501336
+        }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_062_lesley-major-fr-0102a4749406c035.webp",
-        "sha256": "0102a4749406c035ddd13cb332d01d0e9fc4f7295fb7328575e0276d50d89b19",
-        "byteSize": 490918
+        "file": "generated-corporation-upgrades/onr_proteus_062_lesley-major-fr-0fbf5a3d95031539.webp",
+        "sha256": "0fbf5a3d95031539b0ad2eca86d834eae745aa88870da205a53c56f2c6b4f526",
+        "byteSize": 586880
       }
     },
     {

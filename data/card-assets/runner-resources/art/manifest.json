@@ -175,14 +175,14 @@
         "en": "Corporate Ally"
       },
       "file": "onr_v1_156_corporate-ally.png",
-      "scene": "An older adult woman in a cream tailored jacket and burgundy skirt at waist height at a guarded corporate checkpoint, discreetly opening a side gate for a small runner. Complete figures with space around them, quiet authority and monumental corporate architecture.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Hand-painted narrative realism on board. Small observed human details, strange light on skin, rubbed oil paint, crisp foreground, muted distance. No modern concept art. An older adult woman in a cream tailored jacket and burgundy skirt at waist height at a guarded corporate checkpoint, discreetly opening a side gate for a small runner. Complete figures with space around them, quiet authority and monumental corporate architecture. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "scene": "A corporate insider waves the runner through and raises the finish line for her colleagues.",
+      "artPrompt": "Paint ONE original full-bleed illustration only, for the fictional NETGRID tabletop game. Wide landscape 16:9 horizontal composition. Top fifth will be under a title later so use it as continuous background. Keep all essential action LARGE in the middle and lower two thirds, away from outside 15% left and right for cropping. Future dreamed up in 1995. Clever grotesque visual wit, arresting silhouette, readable as a tiny printed image. No text at all, no letters, digits, UI, logos, signatures, borders, captions or card frame. No modern movie gloss. Corporate Ally. A stylish silver-haired female executive in a sharp 1990s power suit waves a slim street runner with a studded leather jacket casually through a corporate turnstile, sly conspiratorial wink. With the other hand she is lifting the finish-line ribbon just out of reach of a queue of exasperated suits climbing a miniature ladder. Striking forced perspective. Retro anti-corporate editorial poster, strong flat angular shapes in bone, black and orange, small sharp ice-blue highlights. Bare huge Art Deco lobby and long shadows.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-30"
       },
-      "sha256": "684c703dcc561d426675ab18090fccd1b26692ecf43a0a71476c6b5fb072f756",
+      "sha256": "a211835a7bfb20d77c31878c31fdabf20d77d9b486a34a8efd351f9aea88e88f",
       "width": 1672,
       "height": 941
     },
@@ -335,16 +335,16 @@
         "en": "Hell's Run"
       },
       "file": "onr_v1_164_hells-run.png",
-      "scene": "A subterranean data club accessed through a heavy circular door, furnace-red optical conduits feeding a single renewable link cell above a battered communal console. Dramatic red and black noir architecture, no lettering and no people.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Low-key neo-noir lithograph with ink wash. Chiaroscuro, heavy velvet shadows and shafts of dull light, restraint and unease. A subterranean data club accessed through a heavy circular door, furnace-red optical conduits feeding a single renewable link cell above a battered communal console. Dramatic red and black noir architecture, no lettering and no people. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "scene": "The devil charges by the second for a connection powered by sweat.",
+      "artPrompt": "Paint ONE original full-bleed illustration only, for the fictional NETGRID tabletop game. Wide landscape 4:3 horizontal composition. Top fifth will be under a title later so use it as continuous background. Keep all essential action LARGE in the middle and lower two thirds, away from outside 15% left and right for cropping. Future dreamed up in 1995. Clever grotesque visual wit, arresting silhouette, readable as a tiny printed image. No text at all, no letters, digits, UI, logos, signatures, borders, captions or card frame. No modern movie gloss. In a tight midshot a sweating adult courier in torn trainers sprints inside a glowing red vacuum tube on a treadmill. An impish tiny red devil with big horns dressed as a phone company inspector stands immediately beside him CENTER RIGHT holding an oversized stopwatch in his fist beside his face. He grins at him with gleeful malice. An old beige dial-up modem connected to the axle spits sparks DIRECTLY below the devil in the middle foreground. Big imp, courier and stopwatch all close together, runner and devil both within the central 65% width. Molten lava landscape, trenchant satirical 1990s woodcut graphic novel, red ochre and petrol blue, energetic black brush.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-30"
       },
-      "sha256": "6ab1a3609a41b9a9b1cb50ac198975eb609fd66ab7ed3b4c6b902cd1367b58e5",
-      "width": 1672,
-      "height": 941
+      "sha256": "6b138b6e0546420420d0a00f58421eb376e643ada31f835659b3359ef8151b37",
+      "width": 1448,
+      "height": 1086
     },
     {
       "cardId": 377,
@@ -595,14 +595,14 @@
         "en": "The Short Circuit"
       },
       "file": "onr_v1_177_the-short-circuit.png",
-      "scene": "A circular neighborhood network kiosk with tangled cables and a contained yellow electrical arc illuminating an orderly drawer of blank program wafers. Physical community communications infrastructure in an open courtyard, damp steel and electric saffron, no people.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Staged 1990s documentary photograph cut into a graphic collage. Grainy flash, imperfect focus, tilted framing and sharp single-colour printed interruptions. A circular neighborhood network kiosk with tangled cables and a contained yellow electrical arc illuminating an orderly drawer of blank program wafers. Physical community communications infrastructure in an open courtyard, damp steel and electric saffron, no people. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "scene": "The Short Circuit serves software on a floppy with a cocktail umbrella.",
+      "artPrompt": "Paint ONE original full-bleed illustration only, for the fictional NETGRID tabletop game. Wide landscape 16:9 horizontal composition. Top fifth will be under a title later so use it as continuous background. Keep all essential action LARGE in the middle and lower two thirds, away from outside 15% left and right for cropping. Future dreamed up in 1995. Clever grotesque visual wit, arresting silhouette, readable as a tiny printed image. No text at all, no letters, digits, UI, logos, signatures, borders, captions or card frame. No modern movie gloss. The Short Circuit, a smoky Night City rooftop bar for netrunners and techies, a program shop in back. Over the bar a burly moustached bartender with a chrome arm serves a black floppy disk on a little silver platter like an expensive cocktail to a jacked-in punk customer seen from behind. Ridiculous tiny pink paper umbrella clipped to the floppy. In the background a beige dialup bulletin board terminal with a single big surveillance eye in its curved green glass peers at the exchange. A city skyline through rain, empty glasses. Intimate bold gouache tavern scene, honey smoke and midnight plum. Main shapes are disk, umbrella and barkeep's smirk.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-30"
       },
-      "sha256": "c3051e6afb7a012ff61352d7143a4dd0e424d6803e3f81324eb03a6d3ddaa1ce",
+      "sha256": "baea338f0b65ba742294680189b34f2374021f57c495a2ce536fb925f3dfada8",
       "width": 1672,
       "height": 941
     },

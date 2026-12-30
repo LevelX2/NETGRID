@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "chrysalid-matrix",
   "imageFormat": "full_card",
-  "frameSHA256": "8e549c492073b714203f0608ef615943b363f6daa79858fbd27cde27f66b1123",
+  "frameSHA256": "7867c5659a77a56ea2c93c3b4239e00d9ad0a96b61874c78e1ae4ddf768411a0",
   "cards": [
     {
       "cardId": 1001,
@@ -1832,22 +1832,22 @@
         "en": "What You Don’t Know",
         "fr": "Ce que vous ignorez"
       },
-      "artworkSHA256": "88534e7b5d760cdedf70ed493ff7f72563c979676a3fad45c2e58128947110f9",
+      "artworkSHA256": "881fae9655c3dee9adfb7364c0c1ba186519ab76ed21e31ba54b336f6318107b",
       "printedSpecSHA256": "d886e8050d17f0c9b2fe00bab1e99702abba94737101ad64c7ebd2c8fdbfd106",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r034-de-969603f8af6ae0e1.webp",
-        "sha256": "969603f8af6ae0e16f8fce39a0b8071edd2efed069884618b7ffe02ea8ebb51b",
-        "byteSize": 422970
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r034-de-a700cbde468d0c44.webp",
+        "sha256": "a700cbde468d0c4485a957c7d3e09815507b1b70937bf6757c4cdbabe7a11e98",
+        "byteSize": 580344
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r034-en-9e78efba493f6e02.webp",
-        "sha256": "9e78efba493f6e02aa3253849cc9beaba39ce7b16655a1b8efffcf026d1be078",
-        "byteSize": 423022
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r034-en-9e6be26374bc1b25.webp",
+        "sha256": "9e6be26374bc1b253140ec747030bece6f98fd0eb86586f0f5a21eee921663cf",
+        "byteSize": 579930
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r034-fr-3247ad74fbc3e01e.webp",
-        "sha256": "3247ad74fbc3e01ebcca7f0708c6d28cd01cef4f9acdf38e03683dc89acbbf26",
-        "byteSize": 425328
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r034-fr-1e662a94801edeb1.webp",
+        "sha256": "1e662a94801edeb179ccdf082c5c91cd837dc71d378dddfa87d540af34fad186",
+        "byteSize": 580882
       }
     },
     {

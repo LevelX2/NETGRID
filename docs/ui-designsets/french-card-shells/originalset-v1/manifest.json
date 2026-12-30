@@ -40,11 +40,11 @@
       "collectorNumber": "003",
       "title": "Carte du réseau de Baedeker",
       "art": "data/card-assets/runner-programs/art/onr_v1_003_baedekers-net-map.png",
-      "artSHA256": "426c2c2860b0e4aad6189b05f4f4acb9c869ad2e6139845ac9d93c00ca350bbb",
+      "artSHA256": "9314adb9d87248ca37b68e4a0f7edc403c8d5b996d7049af7a1257d8bddc0172",
       "frenchRulesSHA256": "bf853605e4624ad1235f26e1b8f441d9fab53ecaf53208f0092f814658be64ee",
       "printedSpecSHA256": "3cbb0dd86db76cfc9d778557ed14d342aa8377b0a23d6e1ab69fc8934388c913",
       "file": "onr_v1_003_baedekers-net-map-fr-sans-titre.webp",
-      "sha256": "47b5ec5144e481d3355dcbdadf52e722c1316998be7430d272477c58f8adabd9",
+      "sha256": "6acd6566564427e1e1970fcaf72b64c8d5fd02dbc453879dfa7fa564bfba01f1",
       "ruleFont": 36
     },
     {
@@ -1861,12 +1861,12 @@
       "collectorNumber": "143",
       "title": "Combinaison utilitaire Techtronica™",
       "art": "data/card-assets/runner-hardware/art/onr_v1_143_techtronica-utility-suit.png",
-      "artSHA256": "1bf56fd74a75078d8b6dc0dc51a891a1210d969d5303a81d4fb59dec330c4b72",
+      "artSHA256": "332a99f8b47870f8c5b308fa2fe2878a548a222fb2b08fa92aca5be19aa62d62",
       "frenchRulesSHA256": "e694db4e1e64aa790e3dd37a75b455447951848c394aec33da154fcb6a4637ba",
       "printedSpecSHA256": "bf29b71a2bf28dbedb287e41db313e085c9ff3818ad54bc2d6d8f60a3e508444",
       "file": "onr_v1_143_techtronica-utility-suit-fr-sans-titre.webp",
-      "sha256": "815ac163bc14a974e4c617ed184f48d8b8166533b0ef7629d56bdfa90d8f61a9",
-      "ruleFont": 30.5
+      "sha256": "7a8d5e9899053f64a2c0d2dbc60163c75f7f518077d0b672b5273ab6df75bb10",
+      "ruleFont": 32.5
     },
     {
       "cardDefinitionId": 356,
@@ -2030,11 +2030,11 @@
       "collectorNumber": "156",
       "title": "Allié de la Corpo",
       "art": "data/card-assets/runner-resources/art/onr_v1_156_corporate-ally.png",
-      "artSHA256": "684c703dcc561d426675ab18090fccd1b26692ecf43a0a71476c6b5fb072f756",
+      "artSHA256": "a211835a7bfb20d77c31878c31fdabf20d77d9b486a34a8efd351f9aea88e88f",
       "frenchRulesSHA256": "dba89fb62aca5afd950f176df72b2a08507a7437b3baca87a0fc28665ad07352",
       "printedSpecSHA256": "4f65c2d7aa285278940b6317527c64c229d0030475c19d702e49c0f19c001f3d",
       "file": "onr_v1_156_corporate-ally-fr-sans-titre.webp",
-      "sha256": "cb30fa77cf8f00f3e37a87dbc83700575a601bf5bcfd54e138573ace55510dcf",
+      "sha256": "9999a74651dfcd67e9c7812a560ee34fb231ad29b60d287272f0256a471f2b1e",
       "ruleFont": 36
     },
     {
@@ -2134,11 +2134,11 @@
       "collectorNumber": "164",
       "title": "Piratage d’enfer",
       "art": "data/card-assets/runner-resources/art/onr_v1_164_hells-run.png",
-      "artSHA256": "6ab1a3609a41b9a9b1cb50ac198975eb609fd66ab7ed3b4c6b902cd1367b58e5",
+      "artSHA256": "6b138b6e0546420420d0a00f58421eb376e643ada31f835659b3359ef8151b37",
       "frenchRulesSHA256": "b155ebd8677d9aaed25f80a0ab77fbb344d02b3dfe5496fab0d490c37057ef1d",
       "printedSpecSHA256": "3ab2797aa3840d05d861bd565e56c6e122f5e5e90d2b3a97e3924e82d063a9f3",
       "file": "onr_v1_164_hells-run-fr-sans-titre.webp",
-      "sha256": "384d53df068710369024eff79231ed328da9a7b773c37686c4a9448e7815322a",
+      "sha256": "4de483ba0503c7eb3ee5ad0d6f1797683fb1a0c8372cf2e15a8b81b6a00a8989",
       "ruleFont": 36
     },
     {
@@ -2303,11 +2303,11 @@
       "collectorNumber": "177",
       "title": "Le Court-circuit",
       "art": "data/card-assets/runner-resources/art/onr_v1_177_the-short-circuit.png",
-      "artSHA256": "c3051e6afb7a012ff61352d7143a4dd0e424d6803e3f81324eb03a6d3ddaa1ce",
+      "artSHA256": "baea338f0b65ba742294680189b34f2374021f57c495a2ce536fb925f3dfada8",
       "frenchRulesSHA256": "83a880935c9d7077f80c87983ee68d2c6d161d7ac4479b6e1139fe2eabb83c68",
       "printedSpecSHA256": "7c23846654119063382161ceb1faec516d2da7b6bb622f40da6c1fd8a04266df",
       "file": "onr_v1_177_the-short-circuit-fr-sans-titre.webp",
-      "sha256": "83e7aa66fe9a9f4102199242c26cdc3a7602cb55bf86f5467913bb660325b9c9",
+      "sha256": "e2a579b51e34220ca2e8e3eda4c2f79eb54860a4064d6517254f11dc5ef93543",
       "ruleFont": 36
     },
     {
@@ -4071,11 +4071,11 @@
       "collectorNumber": "313",
       "title": "Surveillance urbaine",
       "art": "data/card-assets/localized/de/art/onr_v1_313_city-surveillance.png",
-      "artSHA256": "6a9a8d7e1820cced172eb83ac2a27484cef2b3dbac949d37220d7ef6e2d35da8",
+      "artSHA256": "d7ab5c846a8554943b2d5925072768781fddc10382fb8fdaf17e0ca18edb4db1",
       "frenchRulesSHA256": "2e48db623a288e4de0f29b6092430b58950a474d93b8b1014fb12899874c3fda",
       "printedSpecSHA256": "ba34b59153bfa76d42cc39dfa5748470326ad5cc75d4d874b988d2b01af3fb48",
       "file": "onr_v1_313_city-surveillance-fr-sans-titre.webp",
-      "sha256": "75faf07005cba7394d3fea73ad06166d962d301c9d753549cf221a72bb7d16e8",
+      "sha256": "50ac923ddb3490ec4e959c9396e09b92ee487715b768118df38e826ca33fd448",
       "ruleFont": 36
     },
     {
@@ -4839,11 +4839,11 @@
       "collectorNumber": "372",
       "title": "Turbeau Delacroix",
       "art": "data/card-assets/localized/de/art/onr_v1_372_turbeau-delacroix.png",
-      "artSHA256": "ce6c02635ab13b0d70b8cd5aa4636a930cabf66cc1e015e2b0c0216f55c83f01",
+      "artSHA256": "124870e9065953379af5535e46783871c8e9c0ab9927f9ae9eea21dc7892397f",
       "frenchRulesSHA256": "f82af7ec765eaec31410e6e6e2085dd3ac9b6df50ba33157028529d4594cf9a3",
       "printedSpecSHA256": "6a5ec7d67ef970add3e54cd3afafe79f0044fe361c1e5cf806b2630a2bf8244d",
       "file": "onr_v1_372_turbeau-delacroix-fr-sans-titre.webp",
-      "sha256": "68ff6ed50b5166ac28ba22fc4b801203c618f0664f89e1850ec759f85c39b77f",
+      "sha256": "533288c3f493de3ee3ef8a13131d4a8fbb682050cb841f95a590cf34f059e23a",
       "ruleFont": 36
     },
     {
