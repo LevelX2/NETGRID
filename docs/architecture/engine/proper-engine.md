@@ -30,9 +30,10 @@ RGE-U05, U07 und U08 wurden mit `4386aaf856` integriert. Die vier
 [HIGH-Gruppen aus RGE-14](#auswertung-rge-14) sind mit `d2ef581854`
 auf lokalem `main` integriert. Die [HIGH-Gruppe aus RGE-15](#auswertung-rge-15)
 ist mit `eeeca861e7` integriert. Die [beiden HIGH-Gruppen aus RGE-16](#auswertung-rge-16)
-sind im Arbeitsbranch behoben. Die [Kartenliste](#karten-und-funktionen-aus-rge-u02)
+sind mit `6f65f6102b` integriert. Die [Vorschauen aus RGE-17](#auswertung-rge-17)
+sind im Arbeitsbranch korrigiert. Die [Kartenliste](#karten-und-funktionen-aus-rge-u02)
 ordnet die vier eingesparten Kopien ihren Aufrufern zu.
-Die lokale Auswertung bis RGE-16 umfasst **1.058 von 1.637** ursprünglichen
+Die lokale Auswertung bis RGE-17 umfasst **1.128 von 1.637** ursprünglichen
 Pfaden. Lieferung, lokale Korrektur und abschließende Abnahme werden
 getrennt geführt.
 
@@ -63,17 +64,19 @@ getrennt geführt.
 - [RGE-16](https://chatgpt.com/space/page_0909730e95348191b57a62eb8ac7f8f9)
   ist geliefert. Alle 55 Pfade und Git-Objektkennungen stimmen mit
   `cc7ddd1179` überein. Dot meldete zwei HIGH-Gruppen und kein MEDIUM.
-- [RGE-17](https://chatgpt.com/space/page_1fe7b482b7d48191ba75e0981673f888) bis
+- [RGE-17](https://chatgpt.com/space/page_1fe7b482b7d48191ba75e0981673f888)
+  ist geliefert. Alle 70 Pfade und Git-Objektkennungen stimmen mit
+  `cc7ddd1179` überein. Dot meldete eine bedingte MEDIUM-Gruppe
+  mit zwei Stellen und kein HIGH.
+- [RGE-18](https://chatgpt.com/space/page_72818661fdfc8191aadcaf64eb63cb32) bis
   [RGE-22](https://chatgpt.com/space/page_6745b8f4d2388191b20a92ee0538c48e) sowie der
   [Gesamtabgleich RGE-23](https://chatgpt.com/space/page_d50ee2d5a9188191a214b6bb874e7bdc)
   sind geliefert. Dot meldet Einzelbelege für alle 1.637 historischen
   Pfade. Die lokale Auswertung dieser weiteren Rückgaben steht noch aus.
 - Die sechs [P2-Aufträge nach dem Piloten](#p2-aufträge-nach-dem-piloten)
   betreffen die Vorschau aus RGE-13, eine wiederholte Suche und die vier
-  umgesetzten Vorschläge zur Wiederverwendung. Als Nächstes die 70 Pfade
-  aus RGE-17 abgleichen. Für den bedingten MEDIUM-Befund die Vorschauen
-  für temporäre ICE-Stärke und mobile ICE mit den tatsächlichen Zahlungen
-  bei Sterdroid und Glacier vergleichen.
+  umgesetzten Vorschläge zur Wiederverwendung. Als Nächstes die 89 Pfade
+  aus RGE-18 für Runner- und Begegnungsvorschauen abgleichen.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -425,11 +428,48 @@ Geänderte Finanzierung, ein anderes Timing oder ein Zweig gleicher Version
 müssen getrennt bleiben. Die Neuprüfung externer Aktionen in `applyAction`
 bleibt in jedem Fall erhalten.
 
+## Auswertung RGE-17
+
+### S2-A · Bezahlbare ICE-Verteidigung
+
+Dot fand zwei Stellen mit derselben bedingten MEDIUM-Prognose. Der lokale
+Vergleich auf `6f65f6102b` bestätigt beide Abweichungen. Die folgenden
+Stellungen sind gezielte Gegenproben. Eine historische Fehlentscheidung
+in einer gespielten Partie ist damit nicht belegt.
+
+- **Sterdroid und Puzzle.** Bei fünf Credits, davon drei nur für Installation
+  und Rez, hielt die KI die Vorbereitung für wirksam. Puzzle kostet zwei
+  Credits. Danach sind drei übrig, aber nur zwei für die Aktivierung frei.
+  Mit zwei reservierten und drei freien Credits gelingt die Folge. Sind
+  zusätzlich Run-Credits beteiligt, verbraucht der Rez diese vor der Reserve.
+- **Glacier.** Die Engine bot die Bewegung für einen Credit sogar dann an,
+  wenn alle drei Credits reserviert waren. Ein Run-Credit genügt dagegen.
+  Der anschließende Rez kostet einen Agendapunkt. Die drei reservierten
+  Credits bleiben erhalten. Dieselbe Angebotsprüfung gilt für die Bewegung
+  im eigenen Fort und das Bezahlen von Entwicklungsmarkern nach dem Passieren.
+
+In `e6cdcb287d` verwenden [Stärkepuls](../../../packages/engine/src/game/view/visible-ice-strength-pulse-quote.ts)
+und [Bewegung](../../../packages/engine/src/game/view/visible-mobile-ice-move-quote.ts)
+gemeinsam [projectFixedDefenseIceRez](../../../packages/engine/src/game/view/visible-post-rez-run-quote.ts).
+Die Vorschau führt die Zahlungen in Spielreihenfolge auf einer Kopie aus.
+Bei offener Zahlungswahl wie mit *Old Server Rack* bleibt die Finanzierung
+unbestätigt. Der [Vertrag zur Verfügbarkeit](README.md#sichtbare-zweckgebundene-corp-credits)
+trennt den Kontostand von den für weitere Effekte verwendbaren Credits.
+Aktivierte Korp-Fähigkeiten nutzen die allgemeine Zahlung ohne separate
+Nachbuchung. Bei einer Bewegung im selben Fort entfällt eine doppelte
+Abfrage der Kartenfähigkeit. Ein Laufzeitgewinn wurde nicht gemessen.
+
+**Prüfung.** 34 gezielte KI-Fälle und 27 Engine-Fälle bestanden.
+Sie prüfen unter anderem Angebot, Bewertung, tatsächliche Zahlung,
+unveränderten Ausgangszustand, Spielersicht, öffentliche Ereignisse und
+Replay mit StateHash. Die Typprüfung der zwölf geänderten TypeScript-Dateien
+sowie die Engine- und KI-Strukturprüfungen bestanden.
+
 ## Auswertung RGE-16
 
 Beide von Dot gemeldeten HIGH-Gruppen waren auf `eeeca861e7` reproduzierbar.
-`17b7f0a788` behebt sie im Arbeitsbranch. Damit sind **36 HIGH-Gruppen**
-bis RGE-16 bestätigt und korrigiert, davon 34 auf lokalem `main`.
+`17b7f0a788` behebt sie. Mit der Integration in `6f65f6102b` sind alle
+**36 bestätigten HIGH-Gruppen** bis RGE-16 auf lokalem `main` korrigiert.
 
 ### S2-A · Kosten für die Umgehung von Verhinderung
 
@@ -916,12 +956,10 @@ nachgewiesen.
 Die Dateilisten aus RGE-01 bis RGE-22 enthalten alle **1.637 Pfade** des
 [Ausgangsstands cc7ddd1179](https://github.com/LevelX2/NETGRID/commit/cc7ddd1179dfc29a16dd80fe636469c03d26a5cb)
 genau einmal. Die ursprüngliche Bestandsaufnahme bezieht sich auf diese
-Version. Der Abgleich mit `17b7f0a788` ergibt 1.427 unveränderte und 210
-geänderte Dateien in allen 22 Fachpaketen. Von den 55 ursprünglichen
-Pfaden in RGE-16 haben sich zwölf geändert, davon acht bereits vor
-der Korrektur. Die Korrektur umfasst sieben Dateien aus RGE-16, vier
-weitere Engine-Dateien und einen paketübergreifenden Test.
-Für den nächsten Abgleich
+Version. Der Abgleich mit `e6cdcb287d` ergibt 1.424 unveränderte und 213
+geänderte Dateien in allen 22 Fachpaketen. Von den 70 ursprünglichen
+Pfaden in RGE-17 haben sich sechs geändert, davon vier bereits vor
+der Korrektur. Für den nächsten Abgleich
 `git diff --name-status cc7ddd1179 HEAD -- packages/engine/src packages/engine/vitest.config.ts`
 verwenden und die Änderungen gegen die Dateiliste jedes Auftrags prüfen.
 
