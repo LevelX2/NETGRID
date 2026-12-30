@@ -13645,7 +13645,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "3c3783f66b1d48568a18842b347159f836914e8f",
+    "observedMain": "5213421a912975c081225c85f5e14bd88ca2fb09",
     "activeNewPackets": 13,
     "ready": 10,
     "blocked": 2,
@@ -13655,8 +13655,8 @@
     "protectedMeisterDPackets": 0,
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
-    "originalOpenTQPackets": 25,
-    "activeTestQualityPackets": 38,
+    "originalOpenTQPackets": 23,
+    "activeTestQualityPackets": 36,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13674,8 +13674,8 @@
     "remainingFilesWithUnacceptedScope": 4,
     "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
     "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
-    "acceptedOriginalTQPackets": 306,
-    "acceptedTestQualityPackets": 462,
+    "acceptedOriginalTQPackets": 308,
+    "acceptedTestQualityPackets": 464,
     "partialReturns": 1
   },
   "meisterDRelease": {
@@ -13990,8 +13990,8 @@
   ],
   "oldTQReview": {
     "date": "2026-12-30",
-    "acceptedPackets": 306,
-    "remainingPackets": 25,
+    "acceptedPackets": 308,
+    "remainingPackets": 23,
     "acceptedInThisReconciliation": [
       {
         "code": "TQ-27-F34",
@@ -14162,18 +14162,6 @@
         "url": "https://chatgpt.com/space/page_4c69dc38e66481919722bd8eecec463e",
         "title": "TQ-27-F45 · Werkzeuge und Root-Tests · Windows-Start und Update",
         "category": "artefakte_fehlen"
-      },
-      {
-        "code": "TQ-27-F50",
-        "url": "https://chatgpt.com/space/page_74bbec01df8c8191b01c0ba1c26595c9",
-        "title": "TQ-27-F50 · Werkzeuge und Root-Tests · Windows · Setup-Paket und Installationsfortschritt",
-        "category": "windows_bearbeitung_offen"
-      },
-      {
-        "code": "TQ-27-F51",
-        "url": "https://chatgpt.com/space/page_7787ec4d65988191a034b40e23016a61",
-        "title": "TQ-27-F51 · Werkzeuge und Root-Tests · Windows · Setup-Aufruf und erneutes Öffnen",
-        "category": "windows_bearbeitung_offen"
       }
     ],
     "evidence": "docs/Berichte/Better-Tests-Abgleich311/Altauftraege-Abgleich-3012/",
@@ -14188,10 +14176,12 @@
         "TQ-27-F48",
         "TQ-27-F52",
         "TQ-27-F53",
-        "TQ-27-F54"
+        "TQ-27-F54",
+        "TQ-27-F50",
+        "TQ-27-F51"
       ],
-      "remainingPackets": 21,
-      "rounds": ["W1", "W2", "W3"],
+      "remainingPackets": 19,
+      "rounds": ["W1", "W2", "W3", "W4"],
       "evidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-29/Abnahmen.json"
     },
     "localAcceptances": [
@@ -14562,6 +14552,83 @@
         "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.Updater.Tests/Netgrid.Updater.Tests.csproj -c Release",
         "commit": "67ae935092d2d7be7d8432d6db596ccb25f54936",
         "round": "W3",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-27-F50",
+        "url": "https://chatgpt.com/space/page_74bbec01df8c8191b01c0ba1c26595c9",
+        "title": "TQ-27-F50 · Werkzeuge und Root-Tests · Windows · Setup-Paket und Installationsfortschritt",
+        "passed": 82,
+        "unit": "C#-Assertions",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/windows/Netgrid.SetupBundle.Tests/Program.cs",
+            "finalSha256": "b276337f76f8ab111919f08425ddc4a480985d48576509b14887367d27d5075b",
+            "gitBlob": "22c402ab46042be7e79ecb47af502c46939b3b1b"
+          }
+        ],
+        "summary": "Binärformat, Längen, unabhängige Inhaltsintegrität und ungültige Randfälle sind echte Bündelverträge; synthetische Quellen bleiben bytegleich, keine Installation.",
+        "evidence": ["Netgrid.SetupBundle.Tests-basis.log"],
+        "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.SetupBundle.Tests/Netgrid.SetupBundle.Tests.csproj -c Release",
+        "commit": "5213421a91",
+        "round": "W4",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-27-F51",
+        "url": "https://chatgpt.com/space/page_7787ec4d65988191a034b40e23016a61",
+        "title": "TQ-27-F51 · Werkzeuge und Root-Tests · Windows · Setup-Aufruf und erneutes Öffnen",
+        "passed": 2452,
+        "unit": "C#-Assertions",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/windows/Netgrid.SetupHost.Tests/Program.cs",
+            "finalSha256": "a993237965153ed98929ed25333729b4b5676cd31d6703b6e7ee645db03ba16a",
+            "gitBlob": "2b30cf179e7ea302c92830c42667094d34d4406c"
+          },
+          {
+            "path": "tests/windows/Netgrid.SetupHost.Tests/BundleFailureTests.cs",
+            "finalSha256": "9a49865c849124280a2fb7ed8136ce80aac6df09f66e96b88371f19dee258537",
+            "gitBlob": "72ae331363304c19331bada3da0b8dc34852893f"
+          },
+          {
+            "path": "tests/windows/Netgrid.SetupHost.Tests/ExistingSetupTests.cs",
+            "finalSha256": "62d8e7a7e45ca92887cbea56297ef959f1ec349a628cffa6eae62f74a0f58662",
+            "gitBlob": "ac1a9ba610e5afc296f43137bf5ad880c86fcbd5"
+          },
+          {
+            "path": "tests/windows/Netgrid.SetupHost.Tests/InstallationWorkerTests.cs",
+            "finalSha256": "bd228753466e1ca0908a3ab45e7ae0823975cae0c026c0a530f25c0e873d4579",
+            "gitBlob": "e603de4cd4754c8b92c8678bf37a1c8e968e466d"
+          },
+          {
+            "path": "tests/windows/Netgrid.SetupHost.Tests/MsiProgressTests.cs",
+            "finalSha256": "ae8b16c8d69baddca06d8a257f011a6fe65dd16cfee73090f439b2daf1cb459d",
+            "gitBlob": "4466227759e67a9bfce63e727105e6d0f4995f07"
+          },
+          {
+            "path": "tests/windows/Netgrid.SetupHost.Tests/MsiSourceNameTests.cs",
+            "finalSha256": "b642f4cd93ac922f1d5d1f3f954ba24bdda6085e857fa1e084ea4c744c2f89fe",
+            "gitBlob": "c0405d65874cee149a6c02581cfb09a5285910ed"
+          },
+          {
+            "path": "tests/windows/Netgrid.SetupHost.Tests/NativeDpiLayoutTests.cs",
+            "finalSha256": "622d425d8af8b881d617c3eaf8cec9df09d1c9dd8ba2f126af7837318942f3e5",
+            "gitBlob": "eac337446250ec5fae07867bf5c20005323fef52"
+          },
+          {
+            "path": "tests/windows/Netgrid.SetupHost.Tests/UpdateCommandTests.cs",
+            "finalSha256": "39a348c5f8190333f647899cc1c9538d0595b40f310e17ee356b9a1002c16ba7",
+            "gitBlob": "0eeab5912a4380e6ba0e7455726637ee2bf1821f"
+          }
+        ],
+        "summary": "Native Sprach-, DPI-, Geometrie-, Fortschritts- und Fehlerprüfungen in DE/EN/FR unverändert tragfähig; feste Binär-/DPI-Bezugswerte gehören zum jeweiligen Prüfkern, kein Installerstart.",
+        "evidence": ["Netgrid.SetupHost.Tests-basis.log"],
+        "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.SetupHost.Tests/Netgrid.SetupHost.Tests.csproj -c Release",
+        "commit": "5213421a91",
+        "round": "W4",
         "date": "2026-12-30"
       }
     ]
