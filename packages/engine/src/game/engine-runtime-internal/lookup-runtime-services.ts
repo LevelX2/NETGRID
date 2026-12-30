@@ -137,7 +137,7 @@ export function createLookupRuntimeServices(): import("./lookup-runtime-port").L
     });
   }
 
-  function hasInstalledUniqueCardDefinition(
+  function hasInstalledCardDefinition(
     state: GameState,
     side: Side,
     definitionId: CardDefinitionId,
@@ -244,20 +244,6 @@ export function createLookupRuntimeServices(): import("./lookup-runtime-port").L
       (cardId) =>
         cardImplementationForDefinitionId(definitionFor(state, cardId).id)
           ?.runnerUtilityLongtail?.kind === "access_point_subroutine_modifier",
-    );
-  }
-
-  function runnerHasInstalledCardDefinition(
-    state: GameState,
-    side: Side,
-    definitionId: CardDefinitionId,
-  ): boolean {
-    const installed =
-      side === "runner"
-        ? runnerInstalledCardIds(state)
-        : corpInstalledCardIds(state);
-    return installed.some(
-      (cardId) => definitionFor(state, cardId).id === definitionId,
     );
   }
 
@@ -382,7 +368,7 @@ export function createLookupRuntimeServices(): import("./lookup-runtime-port").L
     rezzedInstalledIceIds,
     affordableRezzedInstalledIceIdsForRunner,
     unrezzedInstalledIceIds,
-    hasInstalledUniqueCardDefinition,
+    hasInstalledUniqueCardDefinition: hasInstalledCardDefinition,
     daemonHostingCapacity,
     daemonHostedMemoryUsed,
     canHostProgramOnDaemon,
@@ -391,7 +377,7 @@ export function createLookupRuntimeServices(): import("./lookup-runtime-port").L
     rezzedCorpRootCardIds,
     visibleVirusCounterTargetIds,
     hasInstalledRunnerApDamageReducerHardware,
-    runnerHasInstalledCardDefinition,
+    runnerHasInstalledCardDefinition: hasInstalledCardDefinition,
     runnerInstalledCardCountByDefinition,
     installedVirusCounterTotalForDefinition,
     virusCounterImplementationForDefinition,
