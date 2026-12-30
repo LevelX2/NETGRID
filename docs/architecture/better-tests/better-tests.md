@@ -117,7 +117,7 @@ belegen für sich keine Zeitersparnis.
 Die Bestandsaufnahme vom 30.12.2026 trennt Aufträge, Dateien und ausgeführte
 Varianten. Diese Einheiten sind nicht gegeneinander austauschbar.
 
-Die bisherige Dot-Liste enthält **33 offene TQ-Fachpakete**. Zehn Dateien
+Die bisherige Dot-Liste enthält **33 offene TQ-Fachpakete**. Die verbliebenen Dateien
 des Vergleichs bleiben dort zugeordnet. Hinzu kommen **13 offene BT-Pakete**.
 Damit sind **46 Testqualitätspakete offen**. Von den 170 BT-Paketen sind
 156 lokal abgenommen und in `main` integriert. Zusammen mit 298 abgenommenen
@@ -339,7 +339,24 @@ Formatprüfung und Diffprüfung sind grün. Die Quellenbindungen der Teilpatches
 Selektoren, Logs und Rückbau-/Baselinevergleiche liegen unter
 `docs/Berichte/Better-Tests-Abgleich311/Altpakete-Abnahme/`.
 
-Der Abgleich am 30.12.2026 bestätigt F34/F35/F37/F38/F43 als vollständig\nabgenommene Testqualitätsaufträge. F35 und F37 waren bereits archiviert;\nF34, F38 und F43 hatten fertige lokale Nachweise, aber noch keinen entsprechenden\nSpace-Abschluss. Vor dem Archivieren wurden die Git-Zuordnung und die nativen\nBelege geprüft. Bei F38 ersetzt ein kontrollierter legaler Dreiwegevergleich\ndie zufällige Auswahl aus einem langen Simulationsverlauf. Die harmlose\nUmordnung besteht; eine fehlende Installationsoption scheitert. Zwei gezielte\naktuelle Tests bestehen, die geänderte Datei samt Imports ist strikt typgeprüft.\n\nOffen bleiben 33 TQ-Pakete: 29 noch zu bearbeitende Browser-/Windowspakete,\nF44/F45 mit fehlenden Artefaktbindungen sowie F42 und TQ-24-F07 mit offenen\nRestnachweisen. Ein grüner Funktionslauf oder eine Teilübernahme ersetzt keine\nTestqualitätsabnahme. Die 13 offenen BT-Pakete bestehen aus zehn bereiten\nAufträgen, den Import-/Prüfumfangsblockaden BT-093 und BT-105 sowie BT-096 mit\neinem gelieferten Teilpatch für eine von elf Deklarationen. Dieser Teilpatch\nist noch nicht lokal abgenommen; der Auftrag wird nicht archiviert.\n\nDie vorige vollständige Paketabnahme umfasst sieben abgenommene und archivierte
+Der Abgleich am 30.12.2026 bestätigt F34/F35/F37/F38/F43 als vollständig
+abgenommene Testqualitätsaufträge. F35 und F37 waren bereits archiviert;
+F34, F38 und F43 hatten fertige lokale Nachweise, aber noch keinen entsprechenden
+Space-Abschluss. Vor dem Archivieren wurden die Git-Zuordnung und die nativen
+Belege geprüft. Bei F38 ersetzt ein kontrollierter legaler Dreiwegevergleich
+die zufällige Auswahl aus einem langen Simulationsverlauf. Die harmlose
+Umordnung besteht; eine fehlende Installationsoption scheitert. Zwei gezielte
+aktuelle Tests bestehen, die geänderte Datei samt Imports ist strikt typgeprüft.
+
+Offen bleiben 33 TQ-Pakete: 29 noch zu bearbeitende Browser-/Windowspakete,
+F44/F45 mit fehlenden Artefaktbindungen sowie F42 und TQ-24-F07 mit offenen
+Restnachweisen. Ein grüner Funktionslauf oder eine Teilübernahme ersetzt keine
+Testqualitätsabnahme. Die 13 offenen BT-Pakete bestehen aus zehn bereiten
+Aufträgen, den Import-/Prüfumfangsblockaden BT-093 und BT-105 sowie BT-096 mit
+einem gelieferten Teilpatch für eine von elf Deklarationen. Dieser Teilpatch
+ist noch nicht lokal abgenommen; der Auftrag wird nicht archiviert.
+
+Die vorige vollständige Paketabnahme umfasst sieben abgenommene und archivierte
 Pakete: TQ-27-F32, TQ-30-F01/F10, TQ-23-F18/F27/F36 und TQ-27-F41. F32 benötigte
 keinen Patch. Die übrigen sechs ergeben 58 Testdateien in
 `c34d8d61a0363768ef5c828cd3b72e5aa65d93fa`, integriert über
@@ -355,9 +372,14 @@ Offline-Rekonstruktion von 2.930 Spielbildern sind geprüft. Der Kartencommit
 geprüften Bildindex außerhalb von `main`. Der öffentliche Bildrelease
 `assets-game-mwr22-20261229` ist freigegeben; für die vorgeschriebene private
 OneDrive-Sicherung wurde eine getrennte Freigabe angefragt und noch nicht
-erteilt. Außerdem scheitert die tatsächliche Kartenproduktion an den
+erteilt. Die damalige Kartenproduktion scheiterte an den
 französischen Flächen MW-C29/C32 mit 25,5/26 statt mindestens 28 Pixeln.
-Die inzwischen beauftragten FR-Entwürfe in e2737a2af2 erreichen 28/29,5 Pixel;\nunabhängige Sprach-/Regelabnahme und Bildübernahme fehlen. Seit v6 änderten\nsich 210 weitere Bildbindungen. Der MW-R22-Index muss deshalb auf v9 neu\ngebunden werden; der alte Index darf diese Änderungen nicht zurücksetzen.\nSicherung und neuer konkreter Veröffentlichungsumfang bleiben getrennt\nfreizugeben. F42 bleibt offen und
+Die inzwischen beauftragten FR-Entwürfe in e2737a2af2 erreichen 28/29,5 Pixel;
+unabhängige Sprach-/Regelabnahme und Bildübernahme fehlen. Seit v6 änderten
+sich 210 weitere Bildbindungen. Der MW-R22-Index muss deshalb auf v9 neu
+gebunden werden; der alte Index darf diese Änderungen nicht zurücksetzen.
+Sicherung und neuer konkreter Veröffentlichungsumfang bleiben getrennt
+freizugeben. F42 bleibt offen und
 wird nicht archiviert; ein vollständig grüner F42-Stand wird nicht behauptet.
 
 ### Seit dem Ausgangsstand hinzugekommene Tests
