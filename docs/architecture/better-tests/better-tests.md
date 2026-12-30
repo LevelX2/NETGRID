@@ -1,6 +1,6 @@
 # Better Tests
 
-Stand: 29.12.2026 · Laufende Testpflege mit Priorität **P3 – Hintergrund**.
+Stand: 30.12.2026 · Laufende Testpflege mit Priorität **P3 – Hintergrund**.
 
 Diese Seite führt Ziel, Entscheidungen, Arbeitsstand und nächste Schritte der
 NETGRID-Testüberarbeitung. Bei einer Fortsetzung zuerst hier lesen. Die
@@ -114,16 +114,62 @@ belegen für sich keine Zeitersparnis.
 
 ## Aktueller Bearbeitungsstand
 
-Die Bestandsaufnahme vom 29.12.2026 trennt Aufträge, Dateien und ausgeführte
+Die Bestandsaufnahme vom 30.12.2026 trennt Aufträge, Dateien und ausgeführte
 Varianten. Diese Einheiten sind nicht gegeneinander austauschbar.
 
 Die bisherige Dot-Liste enthält weiterhin **38 offene TQ-Fachpakete**.
 Der unten dokumentierte Zuwachs ist damit abgeglichen; seine zehn schon
 beauftragten Dateien bleiben in diesen bestehenden Paketen. Zusätzlich sind
-**169 aktive BT-Pakete** eingereiht. BT-141 ist wegen der parallelen Entfernung
-seiner zwei Testdateien zurückgezogen, keine Abnahme und keine Archivierung.
-Damit bleiben **207 aktive Testqualitätspakete**; die 208 verlinkten offenen
-Testzeilen enthalten zusätzlich den ausdrücklich nicht ausführbaren BT-141.
+**135 offene BT-Pakete** vorhanden; weitere **34 BT-Pakete sind lokal
+abgenommen, nach `main` übernommen und archiviert**. BT-141 ist wegen der
+parallelen Entfernung seiner zwei Testdateien zurückgezogen, keine Abnahme
+und keine Archivierung. Damit bleiben **173 offene Testqualitätspakete**;
+die 174 offenen Testzeilen enthalten zusätzlich den nicht ausführbaren BT-141.
+
+### Lokale Abnahme der neuen BT-Rückgaben
+
+Am 30.12.2026 wurden 34 gelieferte Pakete mit 50 unterschiedlichen Testdateien
+gegen den aktuellen lokalen Stand geprüft. Sämtliche Originalquellen entsprachen
+noch exakt den gebundenen Auftrags-Hashes. 14 private, vollständig rückgelesene
+Patches waren konfliktfrei anwendbar. Die lokale Nacharbeit ergänzt BT-075,
+BT-155 und BT-156: Statt einer globalen Gruppenanzahl bleiben 13 ausdrücklich
+benannte Decks erforderlich; drei absolute Zustandsnummern sind durch die
+tatsächliche Fortsetzungsphase ersetzt.
+
+| Bereich                             | Pakete | Grüne bestehende Varianten |
+| ----------------------------------- | -----: | -------------------------: |
+| Server                              |      6 |                         38 |
+| KI                                  |     13 |                        183 |
+| Engine                              |      1 |                         16 |
+| Gemeinsame Pakete und Laufzeitdaten |      5 |                         57 |
+| Werkzeuge                           |      4 |                         37 |
+| Lion                                |      5 |                         90 |
+| **Gesamt**                          | **34** |                    **421** |
+
+Codecommit: `d852351f6734326833fddd2dd09895b39368f856`. 15 Pakete erfordern Änderungen
+in 18 Testdateien, 19 bleiben fachlich begründet unverändert. Die Abnahme
+erhält sämtliche bestehenden Deklarationen und Parametertabellen. 49 Dateien
+sind vollständig abgenommen; in `human-ai-interruption.test.ts` ausschließlich
+die drei BT-021-Varianten. Die anderen dort reservierten Aufträge bleiben offen.
+Die drei Lion-Persistenzpakete teilen sich eine Datei mit zusammen 40 Varianten.
+
+Für alle 18 geänderten Dateien blieb eine fachlich harmlose Beobachtungsvariation
+grün, während eine gezielte Vertragsverletzung rot wurde. Nach dem bytegenauen
+Rückbau sind die 234 bestehenden Varianten dieser Dateien wieder grün. Die
+übrigen gültigen Ergebnisse wurden wiederverwendet. Eine gezielte strikte
+Typprüfung der 16 `.ts`- und zwei `.mts`-Einstiege samt Imports meldet keine
+Diagnose. Nach der parallelen RGE-14-Integration auf `594f57cd3b` sind
+die 200 betroffenen nativen Varianten in 25 Dateien erneut grün; die berührte
+strikte Typprüfung ist ebenfalls ohne Diagnose grün. Es gab keine Produktänderungen, neuen Fälle, Skips, Wiederholungen
+gültiger Originalpartien oder vollständigen Paket-/Workspace-/E2E-Läufe. Eine
+CI-Beschleunigung ist damit nicht gemessen.
+
+Die Auftragsseiten enthalten die konkrete lokale Abnahme, der bestehende
+Dot-Archivbestand die 34 bestätigten Einträge. Das Zuordnungsregister bindet
+je Paket Commit, Prüfumfang und endgültige Dateihashes; seine aktuelle Fassung
+steht auch auf der Quellseite im Space bereit. Originalrückgaben, native Logs,
+Gegenproben und Rückbau- sowie Typnachweise liegen unter
+`docs/Berichte/Better-Tests-Abgleich311/Rueckgaben-20261230/`.
 
 Die bestehenden TQ-Pakete verteilen sich wie folgt:
 
@@ -203,7 +249,7 @@ bei TQ-24-F07 ist der Testpatch bereits integriert, nur die Linux-Abnahme offen.
 Diese sieben alten Restpakete sind zusätzlich zu den 22 neuen BT-Blockaden zu
 betrachten. Die Abnahme dieser Teilpatches hebt ihre sonstigen Sperren nicht auf.
 
-Die letzte vollständige Paketabnahme umfasst sieben abgenommene und archivierte
+Die vorige vollständige Paketabnahme umfasst sieben abgenommene und archivierte
 Pakete: TQ-27-F32, TQ-30-F01/F10, TQ-23-F18/F27/F36 und TQ-27-F41. F32 benötigte
 keinen Patch. Die übrigen sechs ergeben 58 Testdateien in
 `c34d8d61a0363768ef5c828cd3b72e5aa65d93fa`, integriert über
@@ -304,11 +350,12 @@ der vollständige aktuelle Quellstand muss vor Ausführung bereitgestellt werden
 Zum Abschluss sind damit 308 Vergleichspfade unverändert, einer später geändert
 und zwei entfernt. Die Erstzuordnung bleibt nachvollziehbar erhalten.
 
-Für die **169 aktiven neuen Pakete mit 275 vorhandenen Dateien** gilt:
+Von den 169 nach BT-141 verbliebenen Paketen für 275 vorhandene Dateien sind
+34 abgenommen; für die **135 noch offenen neuen Pakete** gilt:
 
 | Status                       | Pakete | Voraussetzung                                                                                                                                                                                              |
 | ---------------------------- | -----: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| BEREIT/P3                    |    147 | Gebundene Quellen und gezielte Prüfaufträge stehen bereit.                                                                                                                                                 |
+| BEREIT/P3                    |    113 | Gebundene Quellen und gezielte Prüfaufträge stehen bereit.                                                                                                                                                 |
 | BLOCKIERT/P3 · Meister D     |     13 | Bestätigte lokale D-Abnahme und erneuter Abgleich von Quellstand und Schreibbereich. Keine erneute C-Implementierung oder D-Vorwegnahme.                                                                   |
 | BLOCKIERT/P3 · Browser       |      8 | Ein tatsächlich funktionierender isolierter E2E-Prüfweg; der dokumentierte Dot-Cloud-Starter scheitert an `tsx`-CLI-IPC mit `listen EPERM`. Lokale Browserverfügbarkeit ersetzt diese Voraussetzung nicht. |
 | BLOCKIERT/P3 · Quellabgleich |      1 | BT-122 mit der parallelen CHR-11c.2-Integration abgleichen und aktuell neu binden.                                                                                                                         |
@@ -323,9 +370,10 @@ Git-Index rekonstruiert und vollständig aus dem Space zurückgelesen. Das ist
 keine Freigabe, alte Quellen über neuere Änderungen zu spielen. Vor der
 Bearbeitung und lokalen Übernahme Quellstand und Status erneut abgleichen.
 
-Dieser Abschluss belegt die Zuordnung und Übergabe, keine fachliche Abnahme
-der neuen Prüfumfänge. Dafür wurden keine Tests, Typechecks, Partien oder
-Trainingsserien ausgeführt. Neue Fälle in älteren Dateien und weitere nach
+Die ursprüngliche Übergabe belegt die Zuordnung, keine fachliche Abnahme.
+Für diese Übergabe wurden keine Tests, Typechecks, Partien oder Trainingsserien
+ausgeführt. Die spätere lokale Abnahme umfasst ausschließlich die oben
+benannten 34 Pakete. Neue Fälle in älteren Dateien und weitere nach
 dem festen Vergleich hinzugekommene Tests bleiben Aufgabe der laufenden Pflege.
 
 ## Fortsetzung und Abnahme

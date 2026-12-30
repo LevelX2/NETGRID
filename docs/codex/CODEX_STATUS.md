@@ -150,15 +150,26 @@ The 311 added JS/TS paths are reconciled with previous scopes and acceptances:
 24 already accepted, ten covered by existing assignments and 277 initially
 assigned to 170 small P3 packets. A final check against concurrent main removed
 BT-141 from execution because its two test files were retired in e7ccf17ab01.
-The 169 active new packets cover 275 remaining files: 147 ready and 22 blocked
+On 30 December, 34 of the 169 new packets covering 275 existing files were
+locally accepted and archived. Their 50 test files passed 421 scoped variants.
+Commit d852351f67 adopts 18 changed test files across 15 packets; 19 packets
+remain unchanged. Local corrections remove three absolute state-version checks
+and require 13 named decks instead of fixed global group counts. All 18 harmless
+counterprobes pass, all 18 deliberately broken observations fail, and the 234
+restored variants pass. The 18-root strict typecheck has no diagnostics.
+Existing declarations and parameters are preserved; production code is unchanged.
+There are now 135 open BT packets: 113 ready and 22 blocked
 (13 awaiting separate Meister-D acceptance and scope reconciliation, eight
 awaiting a working isolated Cloud E2E executor, BT-122 awaiting a fresh source
 and acceptance reconciliation after concurrent CHR-11c.2 changes in cb14b6ba607).
 Seven files have only limited
-follow-up scopes. Every new link occurs exactly once in the existing queue.
+follow-up scopes. The accepted BT-021 slice leaves three other assignments
+in human-ai-interruption.test.ts open. Accepted links are in the existing
+archive; each remaining assignment occurs once in the queue.
 The project register binds all source hashes, old acceptances and task links;
 six newer paths and new cases in older files remain outside this fixed scope.
-This is assignment evidence, not new runtime validation or a CI speedup.
+The original inventory records assignment evidence; runtime acceptance is
+limited to the scoped packets above. No CI speedup has been measured.
 F42 retains the MW-R22 asset-publication
 prerequisite and two native French card-layout findings. Read the project
 page for current decisions and the separate local evidence requirements.

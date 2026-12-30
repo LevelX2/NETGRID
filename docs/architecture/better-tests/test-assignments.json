@@ -72,7 +72,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-001"]
+      "orders": ["BT-001"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-001"],
+        "finalSha256": "223af1a50f26773077aa0c4d8f57302307bb5b7ae62994e92e3cee58cb5976b1",
+        "remainingOrders": []
+      }
     },
     {
       "path": "apps/server/src/ai-failure-void.test.ts",
@@ -81,7 +89,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-001"]
+      "orders": ["BT-001"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-001"],
+        "finalSha256": "887748d96c57ab3ab8bfeee1d9a86acef80d0ba7eed931cd4fbab8519342fe88",
+        "remainingOrders": []
+      }
     },
     {
       "path": "apps/server/src/ai-turn-plan-quote.native.test.ts",
@@ -99,7 +115,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-002"]
+      "orders": ["BT-002"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-002"],
+        "finalSha256": "4e6883d8cb0d4b34ce1b44efa18b9f575621e1e8cff87091a5329e4fa669b5a9",
+        "remainingOrders": []
+      }
     },
     {
       "path": "apps/server/src/chronicle-ai-reaction.native.test.ts",
@@ -135,7 +159,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-005"]
+      "orders": ["BT-005"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-005"],
+        "finalSha256": "1d81f49a90301ce27ac2c6f0be4344756565c7023bac8683badcdf5f98af0c3a",
+        "remainingOrders": []
+      }
     },
     {
       "path": "apps/server/src/encounter-match-integration.test.ts",
@@ -153,7 +185,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-008"]
+      "orders": ["BT-008"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-008"],
+        "finalSha256": "fe4fd940f63ab5c2284cbc2c8f2cabce13d5eaa4210a6ebc6dd101412ba1f949",
+        "remainingOrders": []
+      }
     },
     {
       "path": "apps/server/src/human-ai-interruption.test.ts",
@@ -162,7 +202,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-019", "BT-020", "BT-021", "BT-022"]
+      "orders": ["BT-019", "BT-020", "BT-021", "BT-022"],
+      "currentStatus": "teilweise_abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-021"],
+        "finalSha256": "1d792ddaf0c314417d47e63831841940959f1e6fdb0a1e04c18a517bcacfefd8",
+        "remainingOrders": ["BT-019", "BT-020", "BT-022"]
+      }
     },
     {
       "path": "apps/server/src/maintenance-active-performance.test.ts",
@@ -171,7 +219,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-011"]
+      "orders": ["BT-011"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-011"],
+        "finalSha256": "177c93672eff4dfde2a47ed0d58864726c5611d5530da9cf557e9461a187a2c6",
+        "remainingOrders": []
+      }
     },
     {
       "path": "apps/server/src/match-list-cache.test.ts",
@@ -313,7 +369,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-005"]
+      "orders": ["BT-005"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-005"],
+        "finalSha256": "98ecd6c72fffc12e532063fb55c33b605f00a02c393fdff84e7c7d3c79027ac6",
+        "remainingOrders": []
+      }
     },
     {
       "path": "apps/server/src/websocket-compression.test.ts",
@@ -1236,7 +1300,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-065"]
+      "orders": ["BT-065"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-065"],
+        "finalSha256": "f6162eec47d0304a691e00598073d0cca2d6150e77184a120ff31653fd8ca815",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/corp/defense/agenda-access-consumption.native.test.ts",
@@ -1245,7 +1317,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-066"]
+      "orders": ["BT-066"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-066"],
+        "finalSha256": "e6fa3013f5b78b638694d543935acfa7aeb3d4ba36722d82559b97edf7738828",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/corp/defense/agenda-access-decision.native.test.ts",
@@ -1263,7 +1343,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-068"]
+      "orders": ["BT-068"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-068"],
+        "finalSha256": "6f9d380d08aa792be1aed8dff2e964f69df67fbd446e3c5618a762e3d7849475",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/corp/defense/agenda-access-pools.native.test.ts",
@@ -1272,7 +1360,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-065"]
+      "orders": ["BT-065"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-065"],
+        "finalSha256": "b4bce56f7466620f9c0b52215b23fb5875ba15f6008af550f88e9d17668855c0",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/corp/defense/agenda-access-restrictions.native.test.ts",
@@ -1281,7 +1377,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-068"]
+      "orders": ["BT-068"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-068"],
+        "finalSha256": "e84733578e2718048ba1c4650fc3c899ad20faa0f1f0a7ebd8bd6f1f1303815d",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/corp/defense/agenda-access-routes.native.test.ts",
@@ -1299,7 +1403,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-069"]
+      "orders": ["BT-069"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-069"],
+        "finalSha256": "5ab4c6a24e2215bd8968a448151ffa52bdabbcb4789212aba777c557d4a9d4b3",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/corp/defense/marker-order.native.test.ts",
@@ -1308,7 +1420,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-069"]
+      "orders": ["BT-069"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-069"],
+        "finalSha256": "170b848bb78e1854d200a376adf9e31b0893b81124e34d1f353981178094a3c7",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/corp/defense/permanent-delayed-success.native.test.ts",
@@ -1317,7 +1437,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-069"]
+      "orders": ["BT-069"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-069"],
+        "finalSha256": "a08bded2a9ce747cb46b5171c9fac98e3c0d6fb0c95ef13ebc229a535191b965",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/corp/defense/score-rez-timing.native.test.ts",
@@ -1357,7 +1485,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-069"]
+      "orders": ["BT-069"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-069"],
+        "finalSha256": "0c7cac124d00d595cc2af1152ef360b72ec4461a34302364c61f2135806f8876",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/corp/defense/structured-support-joint-budget.native.test.ts",
@@ -1393,7 +1529,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-071"]
+      "orders": ["BT-071"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-071"],
+        "finalSha256": "88a7c2670091b7a0ef4747b9655514ab0148e2dfb0f427f9cfe1698e6639b5f5",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/corp/punish/punish-campaign.native.test.ts",
@@ -1402,7 +1546,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-071"]
+      "orders": ["BT-071"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-071"],
+        "finalSha256": "a11184b729885eaa5e7a5c3d8f4d0fe0d2166f83afd9b4be467163d304b75fdd",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/corp/score/agenda-workshop-window.native.test.ts",
@@ -1438,7 +1590,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-083"]
+      "orders": ["BT-083"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-083"],
+        "finalSha256": "f44d68683d0390e3fb012d62d9c9eeeaf5cf22f7d366e96e7d789780f5990384",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/first-blood-assessment.test.ts",
@@ -1456,7 +1616,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-075"]
+      "orders": ["BT-075"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-075"],
+        "finalSha256": "1b14574e43b91bd119c618a16532ffe67d2493224ed8777992cfe47dfa47fbf4",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/first-blood.test.ts",
@@ -1465,7 +1633,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-076"]
+      "orders": ["BT-076"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-076"],
+        "finalSha256": "ed846f499177d1b99ee1f806a4caec3e79b53fab8f6a1d5a90ab2249ce96114c",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/plans/corp-agenda-bindings.native.test.ts",
@@ -1474,7 +1650,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-077"]
+      "orders": ["BT-077"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-077"],
+        "finalSha256": "2e975d3b616fa79cc90e84d336abe52b5b364549955c463d5ec5c31cf0bdce79",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/plans/runner-assessed-candidates.test.ts",
@@ -1483,7 +1667,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-077"]
+      "orders": ["BT-077"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-077"],
+        "finalSha256": "e8f031fd51c7bcbdf13b1b1f96e8121bedf653968f02d602ad3d5c1e3368e62c",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/run-analysis/lab-20261227-p201-return-breaker.test.ts",
@@ -1492,7 +1684,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-084"]
+      "orders": ["BT-084"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-084"],
+        "finalSha256": "d445381bc8420c85fce2c399081e0570eb9c6343aee7dcea909bd238d87e2154",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/runner/central-pressure/paid-known-central.native.test.ts",
@@ -1561,7 +1761,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-080"]
+      "orders": ["BT-080"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-080"],
+        "finalSha256": "248879930c5eefd524bcd01011bcf161450e06cd73f7a45c2afb53c13245632d",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/runner/rig-coverage/self-install-payment.native.test.ts",
@@ -1570,7 +1778,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-080"]
+      "orders": ["BT-080"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-080"],
+        "finalSha256": "2a1de045a50746b4e0a5059fdea3a245cb9f6f0207af5555194bbeb1e4e43668",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/runner/run-window/access-program-install-choice.test.ts",
@@ -1676,7 +1892,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-087"]
+      "orders": ["BT-087"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-087"],
+        "finalSha256": "5ea0292e24c4f76c6a092fc9ac1216533f433b98606b4430e33b0e4cbf7c4fb8",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/runtime/credit-blocks-conditional-rez.native.test.ts",
@@ -1726,7 +1950,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-089"]
+      "orders": ["BT-089"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-089"],
+        "finalSha256": "1dec739b1d46983840845f4e67d41b889ca28e6f28c1420c1ab1de65b0b0d8ce",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/ai/src/simulation/benchmark-trace-mining.test.ts",
@@ -2055,7 +2287,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-123"]
+      "orders": ["BT-123"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-123"],
+        "finalSha256": "d5a0dc25653ab733afb5317969f56161cc268c8488a334a6202406431af7de0c",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/engine/src/game/events/chronicle-flow-cursor.test.ts",
@@ -2307,7 +2547,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-111"]
+      "orders": ["BT-111"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-111"],
+        "finalSha256": "c1d597ab38cb1424624777ca5d5e55dbd3a109385599f788fef6449ee10d2b45",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/engine/src/mechanics/execution-stack.test.ts",
@@ -2316,7 +2564,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-111"]
+      "orders": ["BT-111"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-111"],
+        "finalSha256": "41d3c04405004562e0b3da1a1fceab9f79b4fc372d7411f7152b8f982e6d1760",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/runtime-data/src/first-blood.test.ts",
@@ -2325,7 +2581,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-125"]
+      "orders": ["BT-125"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-125"],
+        "finalSha256": "eb7c0512e05c25a235689fde529651d67a56144dd67757e69ce562c5f7c2f7a8",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/shared/src/ai-variation-key.test.ts",
@@ -2334,7 +2598,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-124"]
+      "orders": ["BT-124"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-124"],
+        "finalSha256": "6fdc98bc09d1f052d8485e51ddb03a2d169b35ee0b3a4719847144c76d44c1ad",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/shared/src/choice-bindings.test.ts",
@@ -2343,7 +2615,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-120"]
+      "orders": ["BT-120"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-120"],
+        "finalSha256": "0299c8f62b80a925bb63982d0a65d0a4f6d8daffee1a014ffd7c9ae64c8416f1",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/shared/src/choice-source.test.ts",
@@ -2352,7 +2632,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-120"]
+      "orders": ["BT-120"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-120"],
+        "finalSha256": "13c0f96438ce4958ea3b2f45b50df9881601d3da5aa2b0d290ce2c4c2481ec65",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/shared/src/chronicle-draw-install.test.ts",
@@ -2361,7 +2649,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-121"]
+      "orders": ["BT-121"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-121"],
+        "finalSha256": "25855ede3691615e62cd1844307be67f4b327cbe4a8a270947873d298a71f7aa",
+        "remainingOrders": []
+      }
     },
     {
       "path": "packages/shared/src/chronicle-sequence.test.ts",
@@ -2386,7 +2682,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-121"]
+      "orders": ["BT-121"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-121"],
+        "finalSha256": "672a604f6e7d62e5f00c3f0b59a0bc3a63b156aa7f0f999adc11b97f66c79a01",
+        "remainingOrders": []
+      }
     },
     {
       "path": "scripts/ai-shard-partition.test.mjs",
@@ -2492,7 +2796,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-142"]
+      "orders": ["BT-142"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-142"],
+        "finalSha256": "0f1751b969c7944ac85555a7cda422f3e1c50155a23d9e50ffe8134767766ce7",
+        "remainingOrders": []
+      }
     },
     {
       "path": "scripts/lib/corp-linear-rez.test.mts",
@@ -2543,7 +2855,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-139"]
+      "orders": ["BT-139"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-139"],
+        "finalSha256": "dcb9134720d42a056c3462b6e5a4a48d35f5a8bdc5881c61eb13f5cdd8d9c1c2",
+        "remainingOrders": []
+      }
     },
     {
       "path": "scripts/lib/deckbuilding-analysis.test.mts",
@@ -2552,7 +2872,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-140"]
+      "orders": ["BT-140"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-140"],
+        "finalSha256": "fda11e651a70855fc20f7d8ccdd110a6f1e0e0d969068796185ddc707e18e9e6",
+        "remainingOrders": []
+      }
     },
     {
       "path": "scripts/lib/french-ink-bounds.test.mjs",
@@ -2591,7 +2919,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-136"]
+      "orders": ["BT-136"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-136"],
+        "finalSha256": "b143f4ae3ea7637d73a41643ca4654f9e8e0eeb586afc5a6ad7d802f3fbf1a60",
+        "remainingOrders": []
+      }
     },
     {
       "path": "scripts/linux/prepare-game-index.test.mjs",
@@ -3028,7 +3364,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-155"]
+      "orders": ["BT-155"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-155"],
+        "finalSha256": "6ef5900540ae26ca08a80ad9bd09546139a751b1a7937aeb3cb31b7ea974fd30",
+        "remainingOrders": []
+      }
     },
     {
       "path": "tests/project-lion/marker-damage.test.ts",
@@ -3055,7 +3399,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-155"]
+      "orders": ["BT-155"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-155"],
+        "finalSha256": "40f603dd90221c7fdfe7e75e3434e6274beb139f04b9283fcbed848b3ef4e9e7",
+        "remainingOrders": []
+      }
     },
     {
       "path": "tests/project-lion/marker-players.test.ts",
@@ -3064,7 +3416,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-155"]
+      "orders": ["BT-155"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-155"],
+        "finalSha256": "0952d344c3a0cc6f49e63931f7401271f5f66f92e4e6693dfc424205eb8c07e3",
+        "remainingOrders": []
+      }
     },
     {
       "path": "tests/project-lion/mixed-departure.test.ts",
@@ -3100,7 +3460,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-156"]
+      "orders": ["BT-156"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-156"],
+        "finalSha256": "5b75dfb903956f19b828cc416c4087bb8f9e168ec6048ca06a9932d5a0623bf8",
+        "remainingOrders": []
+      }
     },
     {
       "path": "tests/project-lion/stack-persistence.test.ts",
@@ -3109,7 +3477,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-157", "BT-158", "BT-159"]
+      "orders": ["BT-157", "BT-158", "BT-159"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-157", "BT-158", "BT-159"],
+        "finalSha256": "e4f7fa8a01b9311ae5fd5c6e4eb82f165939ff4f818a833965aaa44ab1d96715",
+        "remainingOrders": []
+      }
     },
     {
       "path": "tests/project-lion/tag-priority.test.ts",
@@ -3118,7 +3494,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-156"]
+      "orders": ["BT-156"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-156"],
+        "finalSha256": "276b02058b604b97b8e34f1bf1e51597047da72a697382d3633cad7c9e3b1db3",
+        "remainingOrders": []
+      }
     },
     {
       "path": "tests/project-lion/trace-program.test.ts",
@@ -3127,7 +3511,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-156"]
+      "orders": ["BT-156"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-156"],
+        "finalSha256": "34437bc7f45c9f117541e0b4a25b8247185d210cecdc27e54d9240db620c376f",
+        "remainingOrders": []
+      }
     },
     {
       "path": "tests/project-lion/turn-return.test.ts",
@@ -3136,7 +3528,15 @@
       "status": "neu_beauftragt",
       "partialFollowup": false,
       "evidence": [],
-      "orders": ["BT-156"]
+      "orders": ["BT-156"],
+      "currentStatus": "abgenommen",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "orders": ["BT-156"],
+        "finalSha256": "2a4d894da551ac549e5f306d18849f70a063b9ae4db86699a9b8967edeb6c407",
+        "remainingOrders": []
+      }
     }
   ],
   "orders": [
@@ -3158,7 +3558,30 @@
           "kind": "whole",
           "sourceSha256": "887748d96c57ab3ab8bfeee1d9a86acef80d0ba7eed931cd4fbab8519342fe88"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 11,
+        "changed": false,
+        "scopes": [
+          {
+            "path": "apps/server/src/ai-failure-site.test.ts",
+            "kind": "whole",
+            "sourceSha256": "223af1a50f26773077aa0c4d8f57302307bb5b7ae62994e92e3cee58cb5976b1",
+            "finalSha256": "223af1a50f26773077aa0c4d8f57302307bb5b7ae62994e92e3cee58cb5976b1",
+            "tests": 2
+          },
+          {
+            "path": "apps/server/src/ai-failure-void.test.ts",
+            "kind": "whole",
+            "sourceSha256": "887748d96c57ab3ab8bfeee1d9a86acef80d0ba7eed931cd4fbab8519342fe88",
+            "finalSha256": "887748d96c57ab3ab8bfeee1d9a86acef80d0ba7eed931cd4fbab8519342fe88",
+            "tests": 9
+          }
+        ]
+      }
     },
     {
       "code": "BT-002",
@@ -3173,7 +3596,23 @@
           "kind": "whole",
           "sourceSha256": "f1d3044876d5d154a57a4d475df35f4f5ccf438a30d77578b6b8386689c4bb9f"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 7,
+        "changed": true,
+        "scopes": [
+          {
+            "path": "apps/server/src/ai-worker-config.test.ts",
+            "kind": "whole",
+            "sourceSha256": "f1d3044876d5d154a57a4d475df35f4f5ccf438a30d77578b6b8386689c4bb9f",
+            "finalSha256": "4e6883d8cb0d4b34ce1b44efa18b9f575621e1e8cff87091a5329e4fa669b5a9",
+            "tests": 7
+          }
+        ]
+      }
     },
     {
       "code": "BT-003",
@@ -3231,7 +3670,30 @@
           "kind": "whole",
           "sourceSha256": "98ecd6c72fffc12e532063fb55c33b605f00a02c393fdff84e7c7d3c79027ac6"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 2,
+        "changed": false,
+        "scopes": [
+          {
+            "path": "apps/server/src/current-side-offers.native.test.ts",
+            "kind": "whole",
+            "sourceSha256": "1d81f49a90301ce27ac2c6f0be4344756565c7023bac8683badcdf5f98af0c3a",
+            "finalSha256": "1d81f49a90301ce27ac2c6f0be4344756565c7023bac8683badcdf5f98af0c3a",
+            "tests": 1
+          },
+          {
+            "path": "apps/server/src/turn-decision-status.native.test.ts",
+            "kind": "whole",
+            "sourceSha256": "98ecd6c72fffc12e532063fb55c33b605f00a02c393fdff84e7c7d3c79027ac6",
+            "finalSha256": "98ecd6c72fffc12e532063fb55c33b605f00a02c393fdff84e7c7d3c79027ac6",
+            "tests": 1
+          }
+        ]
+      }
     },
     {
       "code": "BT-006",
@@ -3281,7 +3743,23 @@
           "kind": "whole",
           "sourceSha256": "fe4fd940f63ab5c2284cbc2c8f2cabce13d5eaa4210a6ebc6dd101412ba1f949"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 12,
+        "changed": false,
+        "scopes": [
+          {
+            "path": "apps/server/src/encounter-storage.test.ts",
+            "kind": "whole",
+            "sourceSha256": "fe4fd940f63ab5c2284cbc2c8f2cabce13d5eaa4210a6ebc6dd101412ba1f949",
+            "finalSha256": "fe4fd940f63ab5c2284cbc2c8f2cabce13d5eaa4210a6ebc6dd101412ba1f949",
+            "tests": 12
+          }
+        ]
+      }
     },
     {
       "code": "BT-009",
@@ -3331,7 +3809,23 @@
           "kind": "whole",
           "sourceSha256": "177c93672eff4dfde2a47ed0d58864726c5611d5530da9cf557e9461a187a2c6"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 3,
+        "changed": false,
+        "scopes": [
+          {
+            "path": "apps/server/src/maintenance-active-performance.test.ts",
+            "kind": "whole",
+            "sourceSha256": "177c93672eff4dfde2a47ed0d58864726c5611d5530da9cf557e9461a187a2c6",
+            "finalSha256": "177c93672eff4dfde2a47ed0d58864726c5611d5530da9cf557e9461a187a2c6",
+            "tests": 3
+          }
+        ]
+      }
     },
     {
       "code": "BT-012",
@@ -3575,7 +4069,23 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 3,
+        "changed": false,
+        "scopes": [
+          {
+            "path": "apps/server/src/human-ai-interruption.test.ts",
+            "kind": "cases",
+            "sourceSha256": "1d792ddaf0c314417d47e63831841940959f1e6fdb0a1e04c18a517bcacfefd8",
+            "finalSha256": "1d792ddaf0c314417d47e63831841940959f1e6fdb0a1e04c18a517bcacfefd8",
+            "tests": 3
+          }
+        ]
+      }
     },
     {
       "code": "BT-022",
@@ -4920,7 +5430,30 @@
           "kind": "whole",
           "sourceSha256": "f33eb05a5e514da9551b7fd87e787e586dd3d4a54eeca7ae5a83fad9e4956fc6"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 31,
+        "changed": true,
+        "scopes": [
+          {
+            "path": "packages/ai/src/corp/defense/agenda-access-budget.native.test.ts",
+            "kind": "whole",
+            "sourceSha256": "b305baa56e88b3fbcb0ea495136707dd6299797dc0dbb63ab469d3e05e74a8dd",
+            "finalSha256": "f6162eec47d0304a691e00598073d0cca2d6150e77184a120ff31653fd8ca815",
+            "tests": 14
+          },
+          {
+            "path": "packages/ai/src/corp/defense/agenda-access-pools.native.test.ts",
+            "kind": "whole",
+            "sourceSha256": "f33eb05a5e514da9551b7fd87e787e586dd3d4a54eeca7ae5a83fad9e4956fc6",
+            "finalSha256": "b4bce56f7466620f9c0b52215b23fb5875ba15f6008af550f88e9d17668855c0",
+            "tests": 17
+          }
+        ]
+      }
     },
     {
       "code": "BT-066",
@@ -4935,7 +5468,23 @@
           "kind": "whole",
           "sourceSha256": "04e0de00195f77f52d5205fa7d56e29737e14fbe84b71e0a28264939782a2f46"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 24,
+        "changed": true,
+        "scopes": [
+          {
+            "path": "packages/ai/src/corp/defense/agenda-access-consumption.native.test.ts",
+            "kind": "whole",
+            "sourceSha256": "04e0de00195f77f52d5205fa7d56e29737e14fbe84b71e0a28264939782a2f46",
+            "finalSha256": "e6fa3013f5b78b638694d543935acfa7aeb3d4ba36722d82559b97edf7738828",
+            "tests": 24
+          }
+        ]
+      }
     },
     {
       "code": "BT-067",
@@ -4980,7 +5529,30 @@
           "kind": "whole",
           "sourceSha256": "e84733578e2718048ba1c4650fc3c899ad20faa0f1f0a7ebd8bd6f1f1303815d"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 14,
+        "changed": true,
+        "scopes": [
+          {
+            "path": "packages/ai/src/corp/defense/agenda-access-maintenance.native.test.ts",
+            "kind": "whole",
+            "sourceSha256": "a129107cc5cc992e4f16ccda1c411d6fa683547da47b70d4019017a3ed2869e0",
+            "finalSha256": "6f9d380d08aa792be1aed8dff2e964f69df67fbd446e3c5618a762e3d7849475",
+            "tests": 11
+          },
+          {
+            "path": "packages/ai/src/corp/defense/agenda-access-restrictions.native.test.ts",
+            "kind": "whole",
+            "sourceSha256": "e84733578e2718048ba1c4650fc3c899ad20faa0f1f0a7ebd8bd6f1f1303815d",
+            "finalSha256": "e84733578e2718048ba1c4650fc3c899ad20faa0f1f0a7ebd8bd6f1f1303815d",
+            "tests": 3
+          }
+        ]
+      }
     },
     {
       "code": "BT-069",
@@ -5010,7 +5582,44 @@
           "kind": "whole",
           "sourceSha256": "0c7cac124d00d595cc2af1152ef360b72ec4461a34302364c61f2135806f8876"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 19,
+        "changed": true,
+        "scopes": [
+          {
+            "path": "packages/ai/src/corp/defense/held-ice-defense.native.test.ts",
+            "kind": "whole",
+            "sourceSha256": "d5c87835c2e6c3a51cecca0f9fd23691e7114bcd07ed41431770c8e2469aa4e0",
+            "finalSha256": "5ab4c6a24e2215bd8968a448151ffa52bdabbcb4789212aba777c557d4a9d4b3",
+            "tests": 6
+          },
+          {
+            "path": "packages/ai/src/corp/defense/marker-order.native.test.ts",
+            "kind": "whole",
+            "sourceSha256": "170b848bb78e1854d200a376adf9e31b0893b81124e34d1f353981178094a3c7",
+            "finalSha256": "170b848bb78e1854d200a376adf9e31b0893b81124e34d1f353981178094a3c7",
+            "tests": 3
+          },
+          {
+            "path": "packages/ai/src/corp/defense/permanent-delayed-success.native.test.ts",
+            "kind": "whole",
+            "sourceSha256": "621c57d8a6c1978e8f99f726202af0f4915cb8ef66867f0e6339d8f0248b241e",
+            "finalSha256": "a08bded2a9ce747cb46b5171c9fac98e3c0d6fb0c95ef13ebc229a535191b965",
+            "tests": 4
+          },
+          {
+            "path": "packages/ai/src/corp/defense/scored-free-rez-unquoted-install.native.test.ts",
+            "kind": "whole",
+            "sourceSha256": "0c7cac124d00d595cc2af1152ef360b72ec4461a34302364c61f2135806f8876",
+            "finalSha256": "0c7cac124d00d595cc2af1152ef360b72ec4461a34302364c61f2135806f8876",
+            "tests": 6
+          }
+        ]
+      }
     },
     {
       "code": "BT-070",
@@ -5055,7 +5664,30 @@
           "kind": "whole",
           "sourceSha256": "a11184b729885eaa5e7a5c3d8f4d0fe0d2166f83afd9b4be467163d304b75fdd"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 12,
+        "changed": false,
+        "scopes": [
+          {
+            "path": "packages/ai/src/corp/punish/central-reserve-preparation.native.test.ts",
+            "kind": "whole",
+            "sourceSha256": "88a7c2670091b7a0ef4747b9655514ab0148e2dfb0f427f9cfe1698e6639b5f5",
+            "finalSha256": "88a7c2670091b7a0ef4747b9655514ab0148e2dfb0f427f9cfe1698e6639b5f5",
+            "tests": 4
+          },
+          {
+            "path": "packages/ai/src/corp/punish/punish-campaign.native.test.ts",
+            "kind": "whole",
+            "sourceSha256": "a11184b729885eaa5e7a5c3d8f4d0fe0d2166f83afd9b4be467163d304b75fdd",
+            "finalSha256": "a11184b729885eaa5e7a5c3d8f4d0fe0d2166f83afd9b4be467163d304b75fdd",
+            "tests": 8
+          }
+        ]
+      }
     },
     {
       "code": "BT-072",
@@ -5120,7 +5752,23 @@
           "kind": "whole",
           "sourceSha256": "51bdc90956865f08ff9f1553d16fb66872afe95be4d4c1658a1708d5f7572a99"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 21,
+        "changed": true,
+        "scopes": [
+          {
+            "path": "packages/ai/src/first-blood-references.test.ts",
+            "kind": "whole",
+            "sourceSha256": "51bdc90956865f08ff9f1553d16fb66872afe95be4d4c1658a1708d5f7572a99",
+            "finalSha256": "1b14574e43b91bd119c618a16532ffe67d2493224ed8777992cfe47dfa47fbf4",
+            "tests": 21
+          }
+        ]
+      }
     },
     {
       "code": "BT-076",
@@ -5135,7 +5783,23 @@
           "kind": "whole",
           "sourceSha256": "33cbda469f8bf5910ee704b7a551eed7da5e359600b10ff67a05438cb273caae"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 23,
+        "changed": true,
+        "scopes": [
+          {
+            "path": "packages/ai/src/first-blood.test.ts",
+            "kind": "whole",
+            "sourceSha256": "33cbda469f8bf5910ee704b7a551eed7da5e359600b10ff67a05438cb273caae",
+            "finalSha256": "ed846f499177d1b99ee1f806a4caec3e79b53fab8f6a1d5a90ab2249ce96114c",
+            "tests": 23
+          }
+        ]
+      }
     },
     {
       "code": "BT-077",
@@ -5155,7 +5819,30 @@
           "kind": "whole",
           "sourceSha256": "2513cba2a376c323ab77934a3d5389a0411bcb16d0034b66361200787731620a"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 12,
+        "changed": true,
+        "scopes": [
+          {
+            "path": "packages/ai/src/plans/corp-agenda-bindings.native.test.ts",
+            "kind": "whole",
+            "sourceSha256": "b303db46f707951e4bbffda8d16a76a5d3d0d814358c316844557e89a26fba4d",
+            "finalSha256": "2e975d3b616fa79cc90e84d336abe52b5b364549955c463d5ec5c31cf0bdce79",
+            "tests": 2
+          },
+          {
+            "path": "packages/ai/src/plans/runner-assessed-candidates.test.ts",
+            "kind": "whole",
+            "sourceSha256": "2513cba2a376c323ab77934a3d5389a0411bcb16d0034b66361200787731620a",
+            "finalSha256": "e8f031fd51c7bcbdf13b1b1f96e8121bedf653968f02d602ad3d5c1e3368e62c",
+            "tests": 10
+          }
+        ]
+      }
     },
     {
       "code": "BT-078",
@@ -5233,7 +5920,30 @@
           "kind": "whole",
           "sourceSha256": "2a1de045a50746b4e0a5059fdea3a245cb9f6f0207af5555194bbeb1e4e43668"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 4,
+        "changed": false,
+        "scopes": [
+          {
+            "path": "packages/ai/src/runner/rig-coverage/central-search-payment.native.test.ts",
+            "kind": "whole",
+            "sourceSha256": "248879930c5eefd524bcd01011bcf161450e06cd73f7a45c2afb53c13245632d",
+            "finalSha256": "248879930c5eefd524bcd01011bcf161450e06cd73f7a45c2afb53c13245632d",
+            "tests": 2
+          },
+          {
+            "path": "packages/ai/src/runner/rig-coverage/self-install-payment.native.test.ts",
+            "kind": "whole",
+            "sourceSha256": "2a1de045a50746b4e0a5059fdea3a245cb9f6f0207af5555194bbeb1e4e43668",
+            "finalSha256": "2a1de045a50746b4e0a5059fdea3a245cb9f6f0207af5555194bbeb1e4e43668",
+            "tests": 2
+          }
+        ]
+      }
     },
     {
       "code": "BT-081",
@@ -5303,7 +6013,23 @@
           "kind": "whole",
           "sourceSha256": "2358d25545b1f2ae0a28a464d8b139e8ca536cf9a67deff8b1cd58f081d3142e"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 3,
+        "changed": true,
+        "scopes": [
+          {
+            "path": "packages/ai/src/evaluation/runner-opening-economy.native.test.ts",
+            "kind": "whole",
+            "sourceSha256": "2358d25545b1f2ae0a28a464d8b139e8ca536cf9a67deff8b1cd58f081d3142e",
+            "finalSha256": "f44d68683d0390e3fb012d62d9c9eeeaf5cf22f7d366e96e7d789780f5990384",
+            "tests": 3
+          }
+        ]
+      }
     },
     {
       "code": "BT-084",
@@ -5318,7 +6044,23 @@
           "kind": "whole",
           "sourceSha256": "d445381bc8420c85fce2c399081e0570eb9c6343aee7dcea909bd238d87e2154"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 2,
+        "changed": false,
+        "scopes": [
+          {
+            "path": "packages/ai/src/run-analysis/lab-20261227-p201-return-breaker.test.ts",
+            "kind": "whole",
+            "sourceSha256": "d445381bc8420c85fce2c399081e0570eb9c6343aee7dcea909bd238d87e2154",
+            "finalSha256": "d445381bc8420c85fce2c399081e0570eb9c6343aee7dcea909bd238d87e2154",
+            "tests": 2
+          }
+        ]
+      }
     },
     {
       "code": "BT-085",
@@ -5363,7 +6105,23 @@
           "kind": "whole",
           "sourceSha256": "5ea0292e24c4f76c6a092fc9ac1216533f433b98606b4430e33b0e4cbf7c4fb8"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 2,
+        "changed": false,
+        "scopes": [
+          {
+            "path": "packages/ai/src/runtime/corp-score-protection-conditional-receiver.native.test.ts",
+            "kind": "whole",
+            "sourceSha256": "5ea0292e24c4f76c6a092fc9ac1216533f433b98606b4430e33b0e4cbf7c4fb8",
+            "finalSha256": "5ea0292e24c4f76c6a092fc9ac1216533f433b98606b4430e33b0e4cbf7c4fb8",
+            "tests": 2
+          }
+        ]
+      }
     },
     {
       "code": "BT-088",
@@ -5393,7 +6151,23 @@
           "kind": "whole",
           "sourceSha256": "28e907a0372bb70bb36ce939d37a18bccbe4743e21b99286555326a12df68852"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 16,
+        "changed": true,
+        "scopes": [
+          {
+            "path": "packages/ai/src/sealed-deckbuild.test.ts",
+            "kind": "whole",
+            "sourceSha256": "28e907a0372bb70bb36ce939d37a18bccbe4743e21b99286555326a12df68852",
+            "finalSha256": "1dec739b1d46983840845f4e67d41b889ca28e6f28c1420c1ab1de65b0b0d8ce",
+            "tests": 16
+          }
+        ]
+      }
     },
     {
       "code": "BT-090",
@@ -6268,7 +7042,30 @@
           "kind": "whole",
           "sourceSha256": "41d3c04405004562e0b3da1a1fceab9f79b4fc372d7411f7152b8f982e6d1760"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 16,
+        "changed": false,
+        "scopes": [
+          {
+            "path": "packages/engine/src/mechanics/acting-side.test.ts",
+            "kind": "whole",
+            "sourceSha256": "c1d597ab38cb1424624777ca5d5e55dbd3a109385599f788fef6449ee10d2b45",
+            "finalSha256": "c1d597ab38cb1424624777ca5d5e55dbd3a109385599f788fef6449ee10d2b45",
+            "tests": 11
+          },
+          {
+            "path": "packages/engine/src/mechanics/execution-stack.test.ts",
+            "kind": "whole",
+            "sourceSha256": "41d3c04405004562e0b3da1a1fceab9f79b4fc372d7411f7152b8f982e6d1760",
+            "finalSha256": "41d3c04405004562e0b3da1a1fceab9f79b4fc372d7411f7152b8f982e6d1760",
+            "tests": 5
+          }
+        ]
+      }
     },
     {
       "code": "BT-112",
@@ -6597,7 +7394,30 @@
           "kind": "whole",
           "sourceSha256": "13c0f96438ce4958ea3b2f45b50df9881601d3da5aa2b0d290ce2c4c2481ec65"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 10,
+        "changed": false,
+        "scopes": [
+          {
+            "path": "packages/shared/src/choice-bindings.test.ts",
+            "kind": "whole",
+            "sourceSha256": "0299c8f62b80a925bb63982d0a65d0a4f6d8daffee1a014ffd7c9ae64c8416f1",
+            "finalSha256": "0299c8f62b80a925bb63982d0a65d0a4f6d8daffee1a014ffd7c9ae64c8416f1",
+            "tests": 7
+          },
+          {
+            "path": "packages/shared/src/choice-source.test.ts",
+            "kind": "whole",
+            "sourceSha256": "13c0f96438ce4958ea3b2f45b50df9881601d3da5aa2b0d290ce2c4c2481ec65",
+            "finalSha256": "13c0f96438ce4958ea3b2f45b50df9881601d3da5aa2b0d290ce2c4c2481ec65",
+            "tests": 3
+          }
+        ]
+      }
     },
     {
       "code": "BT-121",
@@ -6617,7 +7437,30 @@
           "kind": "whole",
           "sourceSha256": "672a604f6e7d62e5f00c3f0b59a0bc3a63b156aa7f0f999adc11b97f66c79a01"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 21,
+        "changed": false,
+        "scopes": [
+          {
+            "path": "packages/shared/src/chronicle-draw-install.test.ts",
+            "kind": "whole",
+            "sourceSha256": "25855ede3691615e62cd1844307be67f4b327cbe4a8a270947873d298a71f7aa",
+            "finalSha256": "25855ede3691615e62cd1844307be67f4b327cbe4a8a270947873d298a71f7aa",
+            "tests": 13
+          },
+          {
+            "path": "packages/shared/src/completion-draw-receipt.test.ts",
+            "kind": "whole",
+            "sourceSha256": "672a604f6e7d62e5f00c3f0b59a0bc3a63b156aa7f0f999adc11b97f66c79a01",
+            "finalSha256": "672a604f6e7d62e5f00c3f0b59a0bc3a63b156aa7f0f999adc11b97f66c79a01",
+            "tests": 8
+          }
+        ]
+      }
     },
     {
       "code": "BT-122",
@@ -6655,7 +7498,23 @@
           "kind": "whole",
           "sourceSha256": "d3b8fd5c29df93de8523d78dc034118c70f5e41fcc48b059594285313db8ae7b"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 22,
+        "changed": true,
+        "scopes": [
+          {
+            "path": "packages/decks/src/sealed.test.ts",
+            "kind": "whole",
+            "sourceSha256": "d3b8fd5c29df93de8523d78dc034118c70f5e41fcc48b059594285313db8ae7b",
+            "finalSha256": "d5a0dc25653ab733afb5317969f56161cc268c8488a334a6202406431af7de0c",
+            "tests": 22
+          }
+        ]
+      }
     },
     {
       "code": "BT-124",
@@ -6670,7 +7529,23 @@
           "kind": "whole",
           "sourceSha256": "6fdc98bc09d1f052d8485e51ddb03a2d169b35ee0b3a4719847144c76d44c1ad"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 3,
+        "changed": false,
+        "scopes": [
+          {
+            "path": "packages/shared/src/ai-variation-key.test.ts",
+            "kind": "whole",
+            "sourceSha256": "6fdc98bc09d1f052d8485e51ddb03a2d169b35ee0b3a4719847144c76d44c1ad",
+            "finalSha256": "6fdc98bc09d1f052d8485e51ddb03a2d169b35ee0b3a4719847144c76d44c1ad",
+            "tests": 3
+          }
+        ]
+      }
     },
     {
       "code": "BT-125",
@@ -6685,7 +7560,23 @@
           "kind": "whole",
           "sourceSha256": "eb7c0512e05c25a235689fde529651d67a56144dd67757e69ce562c5f7c2f7a8"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 1,
+        "changed": false,
+        "scopes": [
+          {
+            "path": "packages/runtime-data/src/first-blood.test.ts",
+            "kind": "whole",
+            "sourceSha256": "eb7c0512e05c25a235689fde529651d67a56144dd67757e69ce562c5f7c2f7a8",
+            "finalSha256": "eb7c0512e05c25a235689fde529651d67a56144dd67757e69ce562c5f7c2f7a8",
+            "tests": 1
+          }
+        ]
+      }
     },
     {
       "code": "BT-126",
@@ -6926,7 +7817,23 @@
           "kind": "whole",
           "sourceSha256": "b143f4ae3ea7637d73a41643ca4654f9e8e0eeb586afc5a6ad7d802f3fbf1a60"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 6,
+        "changed": false,
+        "scopes": [
+          {
+            "path": "scripts/linux/load-test.test.mjs",
+            "kind": "whole",
+            "sourceSha256": "b143f4ae3ea7637d73a41643ca4654f9e8e0eeb586afc5a6ad7d802f3fbf1a60",
+            "finalSha256": "b143f4ae3ea7637d73a41643ca4654f9e8e0eeb586afc5a6ad7d802f3fbf1a60",
+            "tests": 6
+          }
+        ]
+      }
     },
     {
       "code": "BT-137",
@@ -6976,7 +7883,23 @@
           "kind": "whole",
           "sourceSha256": "66181cafd1be20dccfa6b3803583459d95b4860e011fe166d420cb1c7f54ae94"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 20,
+        "changed": true,
+        "scopes": [
+          {
+            "path": "scripts/lib/deck-purpose-classification.test.mts",
+            "kind": "whole",
+            "sourceSha256": "66181cafd1be20dccfa6b3803583459d95b4860e011fe166d420cb1c7f54ae94",
+            "finalSha256": "dcb9134720d42a056c3462b6e5a4a48d35f5a8bdc5881c61eb13f5cdd8d9c1c2",
+            "tests": 20
+          }
+        ]
+      }
     },
     {
       "code": "BT-140",
@@ -6991,7 +7914,23 @@
           "kind": "whole",
           "sourceSha256": "c50bb1ddad3f448110c17bdf551bcafe43e1bfba4f4f7d630cbbd7774489d665"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 9,
+        "changed": true,
+        "scopes": [
+          {
+            "path": "scripts/lib/deckbuilding-analysis.test.mts",
+            "kind": "whole",
+            "sourceSha256": "c50bb1ddad3f448110c17bdf551bcafe43e1bfba4f4f7d630cbbd7774489d665",
+            "finalSha256": "fda11e651a70855fc20f7d8ccdd110a6f1e0e0d969068796185ddc707e18e9e6",
+            "tests": 9
+          }
+        ]
+      }
     },
     {
       "code": "BT-141",
@@ -7032,7 +7971,23 @@
           "kind": "whole",
           "sourceSha256": "0f1751b969c7944ac85555a7cda422f3e1c50155a23d9e50ffe8134767766ce7"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 2,
+        "changed": false,
+        "scopes": [
+          {
+            "path": "scripts/lib/corp-decision-series.test.mts",
+            "kind": "whole",
+            "sourceSha256": "0f1751b969c7944ac85555a7cda422f3e1c50155a23d9e50ffe8134767766ce7",
+            "finalSha256": "0f1751b969c7944ac85555a7cda422f3e1c50155a23d9e50ffe8134767766ce7",
+            "tests": 2
+          }
+        ]
+      }
     },
     {
       "code": "BT-143",
@@ -7358,7 +8313,37 @@
           "kind": "whole",
           "sourceSha256": "0952d344c3a0cc6f49e63931f7401271f5f66f92e4e6693dfc424205eb8c07e3"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 29,
+        "changed": true,
+        "scopes": [
+          {
+            "path": "tests/project-lion/marker-controls.test.ts",
+            "kind": "whole",
+            "sourceSha256": "6ef5900540ae26ca08a80ad9bd09546139a751b1a7937aeb3cb31b7ea974fd30",
+            "finalSha256": "6ef5900540ae26ca08a80ad9bd09546139a751b1a7937aeb3cb31b7ea974fd30",
+            "tests": 6
+          },
+          {
+            "path": "tests/project-lion/marker-pdca.test.ts",
+            "kind": "whole",
+            "sourceSha256": "db77cc268e0742e0ab81fc837a7d594c3be14a84a045a9a44c6e5eb6b339eb43",
+            "finalSha256": "40f603dd90221c7fdfe7e75e3434e6274beb139f04b9283fcbed848b3ef4e9e7",
+            "tests": 12
+          },
+          {
+            "path": "tests/project-lion/marker-players.test.ts",
+            "kind": "whole",
+            "sourceSha256": "0952d344c3a0cc6f49e63931f7401271f5f66f92e4e6693dfc424205eb8c07e3",
+            "finalSha256": "0952d344c3a0cc6f49e63931f7401271f5f66f92e4e6693dfc424205eb8c07e3",
+            "tests": 11
+          }
+        ]
+      }
     },
     {
       "code": "BT-156",
@@ -7388,7 +8373,44 @@
           "kind": "whole",
           "sourceSha256": "2a4d894da551ac549e5f306d18849f70a063b9ae4db86699a9b8967edeb6c407"
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 21,
+        "changed": true,
+        "scopes": [
+          {
+            "path": "tests/project-lion/publicity-progress.test.ts",
+            "kind": "whole",
+            "sourceSha256": "5b75dfb903956f19b828cc416c4087bb8f9e168ec6048ca06a9932d5a0623bf8",
+            "finalSha256": "5b75dfb903956f19b828cc416c4087bb8f9e168ec6048ca06a9932d5a0623bf8",
+            "tests": 3
+          },
+          {
+            "path": "tests/project-lion/tag-priority.test.ts",
+            "kind": "whole",
+            "sourceSha256": "d856fd09ad3b3b178948504271607d5e0bdd726109e9f6c763bd403bcc4e80d4",
+            "finalSha256": "276b02058b604b97b8e34f1bf1e51597047da72a697382d3633cad7c9e3b1db3",
+            "tests": 13
+          },
+          {
+            "path": "tests/project-lion/trace-program.test.ts",
+            "kind": "whole",
+            "sourceSha256": "34437bc7f45c9f117541e0b4a25b8247185d210cecdc27e54d9240db620c376f",
+            "finalSha256": "34437bc7f45c9f117541e0b4a25b8247185d210cecdc27e54d9240db620c376f",
+            "tests": 1
+          },
+          {
+            "path": "tests/project-lion/turn-return.test.ts",
+            "kind": "whole",
+            "sourceSha256": "2a4d894da551ac549e5f306d18849f70a063b9ae4db86699a9b8967edeb6c407",
+            "finalSha256": "2a4d894da551ac549e5f306d18849f70a063b9ae4db86699a9b8967edeb6c407",
+            "tests": 4
+          }
+        ]
+      }
     },
     {
       "code": "BT-157",
@@ -7461,7 +8483,23 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 14,
+        "changed": false,
+        "scopes": [
+          {
+            "path": "tests/project-lion/stack-persistence.test.ts",
+            "kind": "cases",
+            "sourceSha256": "e4f7fa8a01b9311ae5fd5c6e4eb82f165939ff4f818a833965aaa44ab1d96715",
+            "finalSha256": "e4f7fa8a01b9311ae5fd5c6e4eb82f165939ff4f818a833965aaa44ab1d96715",
+            "tests": 14
+          }
+        ]
+      }
     },
     {
       "code": "BT-158",
@@ -7524,7 +8562,23 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 14,
+        "changed": false,
+        "scopes": [
+          {
+            "path": "tests/project-lion/stack-persistence.test.ts",
+            "kind": "cases",
+            "sourceSha256": "e4f7fa8a01b9311ae5fd5c6e4eb82f165939ff4f818a833965aaa44ab1d96715",
+            "finalSha256": "e4f7fa8a01b9311ae5fd5c6e4eb82f165939ff4f818a833965aaa44ab1d96715",
+            "tests": 14
+          }
+        ]
+      }
     },
     {
       "code": "BT-159",
@@ -7587,7 +8641,23 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
+      "localAcceptance": {
+        "date": "2026-12-30",
+        "commit": "d852351f6734326833fddd2dd09895b39368f856",
+        "tests": 12,
+        "changed": false,
+        "scopes": [
+          {
+            "path": "tests/project-lion/stack-persistence.test.ts",
+            "kind": "cases",
+            "sourceSha256": "e4f7fa8a01b9311ae5fd5c6e4eb82f165939ff4f818a833965aaa44ab1d96715",
+            "finalSha256": "e4f7fa8a01b9311ae5fd5c6e4eb82f165939ff4f818a833965aaa44ab1d96715",
+            "tests": 12
+          }
+        ]
+      }
     },
     {
       "code": "BT-160",
@@ -7863,9 +8933,9 @@
     }
   ],
   "currentState": {
-    "observedMain": "1de074ee2b40aa8b2c82e0b892f7d0743b499518",
-    "activeNewPackets": 169,
-    "ready": 147,
+    "observedMain": "e0a91791bb0d75aa811fe02d6277f92474810523",
+    "activeNewPackets": 135,
+    "ready": 113,
     "blocked": 22,
     "withdrawn": 1,
     "activeNewlyAssignedFiles": 275,
@@ -7873,7 +8943,7 @@
     "protectedMeisterDPackets": 13,
     "missingE2EExecutorPackets": 8,
     "originalOpenTQPackets": 38,
-    "activeTestQualityPackets": 207,
+    "activeTestQualityPackets": 173,
     "newerTestPathsOutsideScope": [
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
       "apps/web/features/chronicle/delayed-agenda-installation.test.tsx",
@@ -7882,9 +8952,13 @@
       "packages/engine/src/index-tests/mechanics/delayed-agenda-installation.test.ts",
       "packages/engine/src/index-tests/mechanics/territory-trash.test.ts"
     ],
-    "note": "Gebundene Erstzuordnung bleibt erhalten. BT-141 entfällt nach paralleler Entfernung seiner zwei Dateien; keine Qualitätsabnahme und keine Archivierung. Spätere Dateien außerhalb der 311 brauchen eigenen Abgleich vor neuer Vergabe. BT-122 bleibt nach paralleler CHR-11c.2-Änderung bis zum aktuellen Quell-/Abnahmeabgleich blockiert.",
-    "previousObservedMain": "6e8015dfd5aeafaf1dfc4fe326d5b8b5cd8297eb",
-    "sourceReconciliationPackets": 1
+    "note": "34 BT-Rückgaben am 30.12.2026 lokal abgenommen: 15 Pakete mit Änderungen, 19 begründet unverändert; 50 unterschiedliche Testdateien mit 421 gebundenen Varianten geprüft. 49 Dateien vollständig, human-ai-interruption.test.ts nur im BT-021-Teilbereich. 135 neue Pakete bleiben offen (113 BEREIT/P3, 22 BLOCKIERT/P3); dazu 38 ursprüngliche offene TQ-Pakete. BT-141 entfällt weiterhin. Unveränderte Erstzuordnung und Quellbindungen bleiben erhalten.",
+    "previousObservedMain": "1de074ee2b40aa8b2c82e0b892f7d0743b499518",
+    "sourceReconciliationPackets": 1,
+    "observedAt": "2026-12-30",
+    "acceptedNewPackets": 34,
+    "remainingFilesWithUnacceptedScope": 226,
+    "lastAcceptanceCommit": "d852351f6734326833fddd2dd09895b39368f856"
   },
   "partialIntegrations": [
     {
@@ -7926,6 +9000,61 @@
       "newTypeDiagnostics": 0,
       "existingTypeDiagnostics": 2,
       "wholePacketsAccepted": false
+    }
+  ],
+  "acceptances": [
+    {
+      "date": "2026-12-30",
+      "commit": "d852351f6734326833fddd2dd09895b39368f856",
+      "packets": 34,
+      "changedPackets": 15,
+      "unchangedPackets": 19,
+      "distinctFiles": 50,
+      "changedFiles": 18,
+      "tests": 421,
+      "counterprobeFiles": 18,
+      "orders": [
+        "BT-001",
+        "BT-002",
+        "BT-005",
+        "BT-008",
+        "BT-011",
+        "BT-021",
+        "BT-065",
+        "BT-066",
+        "BT-068",
+        "BT-069",
+        "BT-071",
+        "BT-075",
+        "BT-076",
+        "BT-077",
+        "BT-080",
+        "BT-083",
+        "BT-084",
+        "BT-087",
+        "BT-089",
+        "BT-111",
+        "BT-120",
+        "BT-121",
+        "BT-123",
+        "BT-124",
+        "BT-125",
+        "BT-136",
+        "BT-139",
+        "BT-140",
+        "BT-142",
+        "BT-155",
+        "BT-156",
+        "BT-157",
+        "BT-158",
+        "BT-159"
+      ],
+      "strictTypecheckRoots": 18,
+      "strictTypecheckDiagnostics": 0,
+      "testsExecuted": true,
+      "noNewDeclarations": true,
+      "productionChanges": false,
+      "remainingOldTQPackets": 38
     }
   ]
 }
