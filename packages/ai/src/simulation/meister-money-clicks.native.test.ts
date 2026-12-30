@@ -14,6 +14,10 @@ import {
   secondTurnInstallReserve,
   lastAdvanceFitsSecondTurn,
 } from "../corp/score/score-agenda-window-comparison";
+import {
+  assessCorpAgendaWindowRisk,
+  type AgendaRezLedger,
+} from "../corp/defense/corp-agenda-window-risk";
 import { assessCorpAgendaProtectionWindow } from "../corp/defense/agenda-install-risk-projection";
 import {
   assessBestFundedCorpScoreProtection,
@@ -2795,6 +2799,198 @@ function pairedIce(cash = 13, breaker = false, multiAccess = false) {
     top,
   };
 }
+
+it("prices the same inner R&D stop with or without the outer scanner", () => {
+  const { start, corridor, scanner } = pairedIce(13, false, true);
+  const one = play(start, read(start, "corp", "install_card", corridor, "rd"));
+  const extra = play(one, read(one, "corp", "install_card", scanner, "rd"));
+  const both = play(extra, read(extra, "corp", "gain_credit"));
+  for (const board of [one, both]) {
+    const input = buildAiDecisionInput(board, "corp", {
+      difficulty: "hard",
+      profileId: "corp-maestro-v0.1-hard",
+      ownDeckSnapshot: corp,
+    });
+    const window = createCorpTurnForecast(board, true).wait();
+    if (!window.complete) throw Error(window.reason);
+    const ledger: AgendaRezLedger = new WeakMap();
+    const risk = assessCorpAgendaWindowRisk(
+      {
+        ...input,
+        playerView: {
+          ...window.projectedView,
+          legalActions: [],
+          publicEvents: [],
+        },
+        legalActions: [],
+        eventTail: [],
+      },
+      0,
+      undefined,
+      undefined,
+      ledger,
+    );
+    if (risk.knowledge !== "known") throw Error(risk.reason);
+    const rd = risk.servers.find((s) => s.serverId === "rd")!;
+    expect(rd.accessProbability.numerator).toBe(0);
+    expect(risk.jointRezCredits).toBe(9); // Includes five for HQ.
+    expect(ledger.get(risk)!.get(corridor)).toBe(4);
+    expect(ledger.get(risk)!.has(scanner)).toBe(false);
+  }
+
+  // Price both legal stops on the very same board. Do not prescribe H's choice.
+  const end = play(both, read(both, "corp", "end_turn"));
+  const run = play(end, read(end, "runner", "start_run", undefined, "rd"));
+  const skip = play(run, read(run, "corp", "decline_rez"));
+  const inner = play(skip, read(skip, "runner", "continue_run"));
+  for (const [at, id, left] of [
+    [run, scanner, 4],
+    [inner, corridor, 7],
+  ] as const) {
+    const rez = play(at, read(at, "corp", "rez_ice", id));
+    const stopped = play(rez, read(rez, "runner", "continue_run"));
+    expect(stopped.run).toBeUndefined();
+    expect(stopped.corp.credits).toBe(left);
+    verifyReplay(start, stopped);
+  }
+});
+
+// Controlled lines, independent of the current ranking and preparation quote.
+// The Runner spends three clicks on the visible contract, then runs once.
+it.each([
+  { cash: 13, runner: 3, scanner: false, cost: 7, win: true },
+  { cash: 13, runner: 3, scanner: true, cost: 9, win: false },
+  { cash: 13, runner: 4, scanner: true, cost: 10, win: true },
+  { cash: 12, runner: 3, scanner: true, cost: 8, win: true },
+])("checks the R&D stop after three contract payouts %j", (line) => {
+  const { start, corridor, scanner } = pairedIce(line.cash, true, true);
+  start.runner.credits = line.runner;
+  const pair = [432, 424].map(
+    (n) =>
+      start.corp.rd.find((id) => start.cardInstances[id]!.definitionId === n)!,
+  );
+  expect(pair.every(Boolean)).toBe(true);
+  start.corp.rd = [
+    ...pair,
+    ...start.corp.rd.filter((id) => !pair.includes(id)),
+  ];
+  expect(validateGameState(start).errors).toEqual([]);
+
+  let state = play(start, read(start, "corp", "install_card", corridor, "rd"));
+  if (line.scanner)
+    state = play(state, read(state, "corp", "install_card", scanner, "rd"));
+  for (let i = 0; i < (line.scanner ? 1 : 2); i++)
+    state = play(state, read(state, "corp", "gain_credit"));
+  state = play(state, read(state, "corp", "end_turn"));
+  for (let i = 0; i < 3; i++) {
+    const contract = getLegalActions(state, "runner").find(
+      (a) =>
+        a.type === "activated_card_ability" &&
+        state.cardInstances[a.source]?.definitionId === 390,
+    )!;
+    state = play(state, contract);
+  }
+  expect(state.runner.credits).toBe(line.runner + 6);
+  expect(state.runner.clicks).toBe(1);
+  state = play(state, read(state, "runner", "start_run", undefined, "rd"));
+
+  // Activate outside in. At ten credits the scanner leaves too little for the corridor.
+  if (line.scanner) {
+    state = play(state, read(state, "corp", "rez_ice", scanner));
+    state = breakRdLayer(state, 226, 3);
+  }
+  if (state.corp.credits >= 4) {
+    state = play(state, read(state, "corp", "rez_ice", corridor));
+    state = breakRdLayer(state, 226, 2);
+  } else {
+    expect(
+      getLegalActions(state, "corp").some((a) => a.type === "rez_ice"),
+    ).toBe(false);
+    state = play(state, read(state, "corp", "decline_rez"));
+    state = play(state, read(state, "runner", "continue_run"));
+  }
+  state = breakRdLayer(state, 141, 5);
+  expect(state.runner.credits).toBe(line.runner + 6 - line.cost);
+  if (line.win) {
+    for (const action of [
+      "access_card",
+      "steal_agenda",
+      "access_card",
+      "steal_agenda",
+    ] as const)
+      state = play(state, read(state, "runner", action));
+    expect(state.winner).toBe("runner");
+  } else {
+    expect(state.run).toBeUndefined();
+    expect(state.winner).toBeNull();
+    expect(state.corp.rd.slice(0, 2)).toEqual(pair);
+  }
+  verifyReplay(start, state);
+});
+
+function breakRdLayer(state: GameState, breaker: number, pumps: number) {
+  for (let i = 0; i < pumps && state.runner.credits > 0; i++) {
+    const pump = getLegalActions(state, "runner").find(
+      (a) =>
+        a.type === "pump_breaker" &&
+        state.cardInstances[a.source]?.definitionId === breaker,
+    )!;
+    state = play(state, pump);
+  }
+  for (let i = 0; i < 3; i++) {
+    const sub = getLegalActions(state, "runner").find(
+      (a) => a.type === "break_subroutine",
+    );
+    if (!sub) break;
+    state = play(state, sub);
+  }
+  state = play(state, read(state, "runner", "continue_run"));
+  return state.run ? play(state, read(state, "runner", "continue_run")) : state;
+}
+
+it("retains a six-click score after funding the R&D stop and the new fort", () => {
+  const { start, corridor, scanner, income, agenda } = pairedIce(
+    13,
+    false,
+    true,
+  );
+  let state = play(start, read(start, "corp", "install_card", corridor, "rd"));
+  state = play(state, read(state, "corp", "play_operation", income));
+  state = play(
+    state,
+    read(state, "corp", "install_card", scanner, "new_remote"),
+  );
+  state = play(state, read(state, "corp", "end_turn"));
+  // Charge both activations even though the remote is still empty.
+  for (const [site, ice] of [
+    ["rd", corridor],
+    ["r2", scanner],
+  ] as const) {
+    state = play(state, read(state, "runner", "start_run", undefined, site));
+    state = play(state, read(state, "corp", "rez_ice", ice));
+    state = play(state, read(state, "runner", "continue_run"));
+    expect(state.run).toBeUndefined();
+  }
+  expect(state.corp.credits).toBe(5);
+  state = passRunnerAndDraw(state);
+  state = play(state, read(state, "corp", "install_card", agenda, "r2"));
+  // Only from here on is H free to choose.
+  releaseAiMatchRuntime(start.matchId);
+  try {
+    for (let i = 0; i < 2; i++)
+      state = diagnose(state, "Maestro", corp, true, true).state;
+    expect(state.cardInstances[agenda]!.advancementCounters).toBe(2);
+    state = play(state, read(state, "corp", "end_turn"));
+    state = passRunnerAndDraw(state);
+    for (let i = 0; i < 4; i++)
+      state = diagnose(state, "Maestro", corp, true, true).state;
+    expect(state.corp.scoreArea).toContain(agenda);
+    expect(state.corp.credits).toBe(0);
+    verifyReplay(start, state);
+  } finally {
+    releaseAiMatchRuntime(start.matchId);
+  }
+});
 
 it.each(["single", "decoder", "interface"])(
   "measures both known ICE at the first free decision (%s)",
