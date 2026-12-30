@@ -1768,11 +1768,15 @@ async function publishFaces(
       });
       if (raw.artwork.cropProvenance)
         studioSelectedCrop(assets, printing, production.artifact.hash);
-      const upper = studioPreservedUpper(assets, printing, locale);
+      const upper = studioPreservedUpper(
+        assets,
+        printing,
+        locale,
+        raw.artwork.file,
+      );
       ensure(
-        !upper ||
-          (raw.artwork.preservedUpperSHA256 === upper.sha256 &&
-            raw.artwork.preservedUpperRows === 610),
+        raw.artwork.preservedUpperSHA256 === upper?.sha256 &&
+          raw.artwork.preservedUpperRows === (upper ? 610 : undefined),
         "PRODUCTION_RENDER_SOURCE_UNBOUND",
         "Gebundene Quellkarte für oberen Bereich fehlt.",
         409,

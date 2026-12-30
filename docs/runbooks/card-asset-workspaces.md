@@ -141,9 +141,10 @@ Dateiänderungen in einem fremden Worktree werden nicht vorgenommen.
 
 Die aktiv benannten Originalmotive werden über ihren Produktionsindex
 und vollständigen Hash gebunden (PNG bleibt PNG). Historische EN-
-Quellkarten der fünf belegten französischen Ausschnitte und die beiden
-MW-C69-Renderquellen bleiben eigenständige Produktionsabhängigkeiten;
-das aktuelle Spielbild ist kein Ersatz für die historische Quellkarte.
+Quellkarten der drei belegten französischen Ausschnitte bleiben eigenständige
+Produktionsabhängigkeiten. Beim historischen Ausschnitt von MW-C69
+kommen zwei DE/EN-Renderquellen hinzu.
+Das aktuelle Spielbild ist kein Ersatz für die historische Quellkarte.
 Vor Beginn die zuständigen Motiv-/CardSpec-Textmanifeste prüfen.
 Neue oder geänderte lokale Motivdaten nur im eigenen Entwurfsbaum
 sanft und ausdrücklich binden. Entwurfs-Preview, generierte Bildbytes und
@@ -319,9 +320,9 @@ Alle Pfade/Ports für B entsprechend getrennt setzen.
 ```
 
 Die ausdrücklich eigene lokale Vorschau vor und nach Produktion
-prüfen. Für Ausschnittkarten die nachgewiesenen Originalquellen,
-bei MW-C69 insbesondere den gebundenen erhaltenen oberen Bereich
-beider DE/EN-Quellkarten, im lokalen Produktionslauf kontrollieren.
+prüfen. Für Ausschnittkarten die nachgewiesenen Originalquellen kontrollieren.
+Bei MW-C69 muss ein neu gebundenes Original auch im Entwurf auf einer
+älteren Auswahl in DE und EN sichtbar sein.
 Keine Auswahl von alten, nicht im Produktionsindex gebundenen Studien
 erzwingen. Eine fehlende Quelle und eine umgeleitete Ausgabe in
 synthetischer Testkopie müssen scheitern, ohne den anderen

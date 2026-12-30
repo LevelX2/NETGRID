@@ -910,11 +910,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_165_junkyard-bbs.png",
-        "sha256": "8856589b7a87f473f8217e6f34106f43564c21b673309e06f20344f0cbea859e"
+        "sha256": "2fa995e5f4b6c5fad4f2f5ce643be2f7c238d196724b0bf5680049ab2d5becbd"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_165_junkyard-bbs-de-742d1c963cde9afa.webp",
-        "sha256": "742d1c963cde9afaeeebda8a356206b322dbdfea2497f082ca28d85fd245be8c",
+        "file": "generated-runner-resources/onr_v1_165_junkyard-bbs-de-231ceaae745ebb7f.webp",
+        "sha256": "231ceaae745ebb7f5a658e97ade520517b7467ad77155b78111b2e55874049a7",
+        "byteSize": 633854,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -922,12 +923,12 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        },
-        "byteSize": 687242
+        }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_165_junkyard-bbs-en-a9c426d93dc6669a.webp",
-        "sha256": "a9c426d93dc6669ad1f7ab3ca04bc978ed430089f4a1063f093844eef065b7f5",
+        "file": "generated-runner-resources/onr_v1_165_junkyard-bbs-en-4436a7fd3c45e021.webp",
+        "sha256": "4436a7fd3c45e021e2a3389d21afa38bc6e3f921a4fa6f36098e76fc5fab29c7",
+        "byteSize": 632348,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -935,13 +936,12 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        },
-        "byteSize": 685284
+        }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_v1_165_junkyard-bbs-fr-58308931dcc52e5e.webp",
-        "sha256": "58308931dcc52e5e14a9d6a81323adbf48c8d4a0e0ffe902e143d915f74d42f7",
-        "byteSize": 686502
+        "file": "generated-runner-resources/onr_v1_165_junkyard-bbs-fr-75dfb713edf8c8ce.webp",
+        "sha256": "75dfb713edf8c8ce4850281627d0c8f11c76410511e0973e369d798a6c8f5a6f",
+        "byteSize": 631796
       }
     },
     {
@@ -3042,11 +3042,12 @@
       },
       "artwork": {
         "file": "art/onr_proteus_152_swiss-bank-account.png",
-        "sha256": "573c2c7999b85d55c0eebb12434d63fdccc3dc653ae88e8b15a504216b7215ad"
+        "sha256": "377ac704c72efc3761277588a1faf9660668509b11b54733e41d44a73967089a"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_152_swiss-bank-account-de-60facd23d877a800.webp",
-        "sha256": "60facd23d877a80000f8933d06ae954be92a3944187039e844ed951eb6a27482",
+        "file": "generated-runner-resources/onr_proteus_152_swiss-bank-account-de-d25f01cfb0abf840.webp",
+        "sha256": "d25f01cfb0abf8404a3ed7ec27f6e61e558412bd5f84be56da735edc8f2f41a9",
+        "byteSize": 594808,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -3054,12 +3055,12 @@
           "bottom": 868.5999999999998,
           "limit": 977,
           "lineCount": 4
-        },
-        "byteSize": 541434
+        }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_152_swiss-bank-account-en-d5020dc0d1d4b078.webp",
-        "sha256": "d5020dc0d1d4b07828b66544f3ddc5d8049964ef4d100b7f1306208879cba022",
+        "file": "generated-runner-resources/onr_proteus_152_swiss-bank-account-en-890aed2886cbdeb0.webp",
+        "sha256": "890aed2886cbdeb08cb95868127b6bb9c91afa3c8fac43ed693b7acc9b31db8a",
+        "byteSize": 595472,
         "layout": {
           "ruleFont": 35.5,
           "titleFont": 57,
@@ -3067,13 +3068,12 @@
           "bottom": 865.175,
           "limit": 977,
           "lineCount": 4
-        },
-        "byteSize": 543682
+        }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_152_swiss-bank-account-fr-68785c05f4164d45.webp",
-        "sha256": "68785c05f4164d4507a65f686bd6f4f5cc443b048e30028855e56604c0064b66",
-        "byteSize": 542686
+        "file": "generated-runner-resources/onr_proteus_152_swiss-bank-account-fr-68fe26072bd89c43.webp",
+        "sha256": "68fe26072bd89c43c4625af3eefcbd78dcf4accef4fc0ae59085f3f3d01b57d8",
+        "byteSize": 595518
       }
     },
     {

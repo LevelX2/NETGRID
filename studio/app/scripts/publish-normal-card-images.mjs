@@ -231,11 +231,15 @@ for (const registration of registrations) {
           throw Error(`Selected crop differs: ${registration.cardId}`);
       }
       if (["de", "en"].includes(locale)) {
-        const upper = studioPreservedUpper(workspace, printingId, locale);
+        const upper = studioPreservedUpper(
+          workspace,
+          printingId,
+          locale,
+          record.artwork.file,
+        );
         if (
-          upper &&
-          (record.artwork.preservedUpperSHA256 !== upper.sha256 ||
-            record.artwork.preservedUpperRows !== 610)
+          record.artwork.preservedUpperSHA256 !== upper?.sha256 ||
+          record.artwork.preservedUpperRows !== (upper ? 610 : undefined)
         )
           throw Error(
             `Missing preserved upper source: ${registration.cardId}/${locale}`,

@@ -229,11 +229,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_123_bodyweight-data-creche.png",
-        "sha256": "b5f51441300fb860c9f98f1d29c44551f416efb7f5714b0a01feda7068b06911"
+        "sha256": "065bf30b6229fcc056b33b0630ba00d0df52d7c66649a4932afe92e90ab9074c"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_123_bodyweight-data-creche-de-04d982208b64b03a.webp",
-        "sha256": "04d982208b64b03ab08691c3a3c24a8bb34452e37f3520662adbd40ce9ddd720",
+        "file": "generated-runner-hardware/onr_v1_123_bodyweight-data-creche-de-2a3405d1109cce40.webp",
+        "sha256": "2a3405d1109cce40e6db42e33126ab74999d8248d7f4f03eeaac1d0a68f7b2ca",
+        "byteSize": 665054,
         "layout": {
           "ruleFont": 36,
           "titleFont": 51,
@@ -241,12 +242,12 @@
           "bottom": 896.3199999999998,
           "limit": 977,
           "lineCount": 5
-        },
-        "byteSize": 478488
+        }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_123_bodyweight-data-creche-en-88cf03f64b4d4766.webp",
-        "sha256": "88cf03f64b4d47667d149846079e881ffbca9fcc86996139ca7125ecbb165e46",
+        "file": "generated-runner-hardware/onr_v1_123_bodyweight-data-creche-en-6367bdb6a40bf15e.webp",
+        "sha256": "6367bdb6a40bf15e2d863570ef74570becd8a9755892a07c00e6099f3e3a9f30",
+        "byteSize": 668286,
         "layout": {
           "ruleFont": 36,
           "titleFont": 47.5,
@@ -254,13 +255,12 @@
           "bottom": 896.3199999999998,
           "limit": 977,
           "lineCount": 5
-        },
-        "byteSize": 480824
+        }
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_v1_123_bodyweight-data-creche-fr-0655bd465c76e705.webp",
-        "sha256": "0655bd465c76e7051d8281003f6079d4f54b02bd94bf4acb4c3b164ce8132393",
-        "byteSize": 480090
+        "file": "generated-runner-hardware/onr_v1_123_bodyweight-data-creche-fr-a0989390537c4944.webp",
+        "sha256": "a0989390537c49443299e24834dbe63bb8c4009fb8d3c8b0ac958a7daac5da42",
+        "byteSize": 657542
       }
     },
     {
