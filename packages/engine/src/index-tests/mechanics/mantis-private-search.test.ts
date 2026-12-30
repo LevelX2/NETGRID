@@ -52,11 +52,11 @@ it("records two actual mandatory Mantis searches as public counts and keeps synt
   // Controlled current synthetic continuations with missing/mismatched
   // authority; no replay of a historical game or alternative public disclosure.
   const missing = structuredClone(open);
-  delete missing.pendingChoice!.revealedSearchOnlyOrigin;
+  delete missing.pendingChoice!.revealedSearchOrigin;
   const noCursor = structuredClone(open);
   delete noCursor.pendingChoice!.revealedSearchInstallChronicle;
   const incompatible = structuredClone(open);
-  delete incompatible.pendingChoice!.revealedSearchOnlyOrigin!.searchVisibility;
+  delete incompatible.pendingChoice!.revealedSearchOrigin!.searchVisibility;
   expect(hashState(incompatible)).not.toBe(hashState(open));
   for (const invalid of [missing,noCursor,incompatible]) {
     const beforeInvalid = JSON.stringify(invalid);

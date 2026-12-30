@@ -1280,6 +1280,7 @@ export function projectCorpFundedIceInstallRoute(
     );
   let after: CorpFundedScoreProtectionAssessment;
   let sourceRezCredits: number;
+  let directFeeOnly: boolean;
   let certifiedTraceIce: CorpFundedScoreProtectionIceInput | undefined;
   const sourceBranches = readPostInstallSourceRezBranches({
     ...quoteInput,
@@ -1348,6 +1349,7 @@ export function projectCorpFundedIceInstallRoute(
       );
     after = result.assessment;
     sourceRezCredits = result.sourceRezCost;
+    directFeeOnly = result.directFeeOnly;
     certifiedTraceIce = result.certifiedTraceIce;
   } else {
     const fort = joint;
@@ -1381,6 +1383,7 @@ export function projectCorpFundedIceInstallRoute(
     const projectedSource = projectedIce.find(
       (ice) => ice.instanceId === sourceCard.instanceId,
     )!;
+    directFeeOnly = offersOnlyDirectFees(projectedSource);
     const sourceRezCost = projectedSource.effectiveRezCostQuote;
     if (!sourceRezCost?.complete || sourceRezCost.costKind !== "fixed")
       return unknownRoute(
@@ -1485,9 +1488,19 @@ export function projectCorpFundedIceInstallRoute(
   }
   const preservesReserves =
     after.preservesScoreCreditReserve && after.preservesHardClickReserve;
+  // A direct payment that still leaves a certain access path with cash
+  // is a price, not a required defense step. Keep the actual debit on the
+  // path for later layers, repeated runs and economic comparisons.
+  const freelyPayable =
+    directFeeOnly &&
+    after.protection.runnerAccessSuccessProbability.numerator ===
+      after.protection.runnerAccessSuccessProbability.denominator &&
+    after.protection.runnerCreditsRemainingOnBestAccessPath > 0;
   const runnerCreditTaxProgress =
+    !freelyPayable &&
+    probabilityComparison === 0 &&
     after.protection.runnerCreditsRemainingOnBestAccessPath <
-    need.baseline.protection.runnerCreditsRemainingOnBestAccessPath;
+      need.baseline.protection.runnerCreditsRemainingOnBestAccessPath;
   const effect = !preservesReserves
     ? "no_progress"
     : after.fundedProtection && !need.baseline.fundedProtection
@@ -1549,6 +1562,14 @@ export function projectCorpFundedIceInstallRoute(
   };
 }
 
+function offersOnlyDirectFees(ice: CorpFundedScoreProtectionIceInput) {
+  const subs = ice.effectiveRunQuote?.subroutines;
+  return (
+    !!subs?.length &&
+    subs.every((s) => s.type === "end_the_run_unless_runner_pays")
+  );
+}
+
 function assessSourceRezBranches(
   input: CorpFundedIceInstallRouteInput,
   quote: CompleteSourceRezBranchesQuote,
@@ -1560,6 +1581,7 @@ function assessSourceRezBranches(
       status: "known";
       assessment: KnownCorpFundedScoreProtectionAssessment;
       sourceRezCost: number;
+      directFeeOnly: boolean;
       certifiedTraceIce?: CorpFundedScoreProtectionIceInput;
     }
   | {
@@ -1759,6 +1781,11 @@ function assessSourceRezBranches(
     );
   return {
     status: "known",
+    directFeeOnly:
+      best.branch !== undefined &&
+      offersOnlyDirectFees(
+        best.branch.ice.find((ice) => ice.instanceId === quote.cardId)!,
+      ),
     ...(best.certifiedTraceIce
       ? { certifiedTraceIce: best.certifiedTraceIce }
       : {}),

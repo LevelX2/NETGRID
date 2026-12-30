@@ -54,14 +54,14 @@ it.each(HEAP_SEARCH_PILOTS)("records two native public Heap searches ($definitio
 
   // Synthetic current authority corruption; actual native choice is rejected before mutation.
   const variants = [
-    (s:typeof open)=>{delete s.pendingChoice!.revealedSearchOnlyOrigin;},
+    (s:typeof open)=>{delete s.pendingChoice!.revealedSearchOrigin;},
     (s:typeof open)=>{delete s.pendingChoice!.revealedSearchInstallChronicle;},
-    (s:typeof open)=>{delete s.pendingChoice!.revealedSearchOnlyOrigin!.searchSourceZone;},
-    (s:typeof open)=>{delete s.pendingChoice!.revealedSearchOnlyOrigin!.shuffleAfterwards;},
-    (s:typeof open)=>{s.pendingChoice!.revealedSearchOnlyOrigin!.sourceCardInstanceId=f.second;},
-    (s:typeof open)=>{s.pendingChoice!.revealedSearchOnlyOrigin!.filter=pilot.filter==="program"?"any_card":"program";},
-    (s:typeof open)=>{s.pendingChoice!.revealedSearchOnlyOrigin!.maxSelections=2;},
-    (s:typeof open)=>{s.pendingChoice!.revealedSearchOnlyOrigin!.openedAtStateVersion++;},
+    (s:typeof open)=>{delete s.pendingChoice!.revealedSearchOrigin!.searchSourceZone;},
+    (s:typeof open)=>{delete s.pendingChoice!.revealedSearchOrigin!.shuffleAfterwards;},
+    (s:typeof open)=>{s.pendingChoice!.revealedSearchOrigin!.sourceCardInstanceId=f.second;},
+    (s:typeof open)=>{s.pendingChoice!.revealedSearchOrigin!.filter=pilot.filter==="program"?"any_card":"program";},
+    (s:typeof open)=>{s.pendingChoice!.revealedSearchOrigin!.maxSelections=2;},
+    (s:typeof open)=>{s.pendingChoice!.revealedSearchOrigin!.openedAtStateVersion++;},
     (s:typeof open)=>{s.pendingChoice!.cardSearchPresentation!.sourceZone="stack";},
     (s:typeof open)=>{s.pendingChoice!.cardSearchPresentation!.shuffleAfter=true;},
     (s:typeof open)=>{s.pendingChoice!.cardSearchPresentation!.reveal="public";},

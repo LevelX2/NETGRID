@@ -42,7 +42,7 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 | Gesonderter Paketzyklus | Gesondert freigegebene Lieferprüfung alle 30 Minuten; operative Wiederaufnahme und Schedulerzustand führt das private Journal |
 | Zuletzt geprüftes Produktpaket | [CHR-06a.2 · Private Stack-Suche als Sichtparameter · P2](https://chatgpt.com/space/page_ce0d92de31848191b48557d050ca66d3) ergänzt denselben Suchowner und dieselbe Ergebnisliste um private Sicht; aktuelle mechanische Herkunft bleibt hashwirksam. Lokal geprüft und integriert |
 | Aktuelles Dot-Paket | [CHR-06a.3 · Heap→Grip im gemeinsamen Suchablauf · P2](https://chatgpt.com/space/page_0c21bdcb2b208191a576bbbd7702d9e6) ist geliefert; unabhängiger Intake bestanden, lokale Abnahme läuft auf fester Basis cfc1ec88a0c1761f6d38e84f0c0248bcf5284c47. Öffentliche Einzelrücknahme ohne Mischen durch denselben Suchowner |
-| Produktumfang | Chronikmodell ohne Tests: 138 Dateien/27.102 physische TS/TSX-Zeilen. CHR-06a.3: 27.087 → 27.102 (+15), ursprünglich 25.677 (+1.425); keine Gesamtreduktion. Rohprodukt 9 Dateien +133/−42; Tests/Hilfen 4 +289/−0; Sprachkataloge 3 +3/−0; gelieferte Dokumentation 3 +28/−4, lokale Dokumentationspflege getrennt |
+| Produktumfang | Chronikmodell ohne Tests: 138 Dateien/27.101 physische TS/TSX-Zeilen. Eigenes CHR-06a.3-Rohpaket: 27.087 → 27.102 (+15). Incoming main 786e30186e: 27.086 (−1 fremde Modellzeile); kombiniert 27.101, weiter +15 eigene Zeilen zum incoming main. Ursprünglich 25.677, insgesamt +1.424; keine Gesamtreduktion. Rohprodukt 9 Dateien +133/−42; Tests/Hilfen 4 +289/−0; Sprachkataloge 3 +3/−0; Rohdoku 3 +28/−4, lokale Integration/Dokumentationspflege getrennt |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
 CHR-01 bis CHR-03 haben Bestand, Messbasis, strukturierte Zug-/Runzuordnung,
@@ -183,7 +183,18 @@ drei Katalogen isoliert geprüft. Strikte Engine-Prüfung: 11 bestehende →
 search-choice-handlers.test.ts:156. Shared: 5 Roots/388 Dateien ohne Diagnose;
 Web: 7 bestehende → 8 Roots, 2.698 → 2700 Dateien ohne Diagnose.
 Die drei neuen Dateien fehlen in der Baseline. Frischer Intake bestanden;
-lokale Paketabnahme offen. Keine Browser-/Undo-/Hör- oder Gesamtabnahme.
+Paketreview bestanden. Beim main-Abgleich 786e30186e wurden acht gemeinsame
+Pfade kombiniert, darunter sechs echte Konflikte. Die neuere allgemeine
+revealedSearchOrigin für Aktivierung und Installation trägt auch Heap;
+kein zweiter Herkunftsowner. Ein gemeinsamer Testhelfer prüft Mischen anhand
+des tatsächlichen öffentlichen Fakts, einschließlich explizitem Nichtmischen.
+Final bestanden 40 gezielte Varianten: 14 Engine, 3 Shared, 2 aktivierte
+Suchinstallations-Parameterproben und 21 Webvarianten. Die erste Titelauswahl
+der zwei Parameterproben wählte nichts aus; erst die korrigierte Auswahl
+belegt ihre Ausführung. Dieselben eigenen strikten Typ-Roots sind im
+kombinierten Produkt ohne Diagnose. Die alte TS2741 ist durch die bereits
+auf main ergänzte Testfixture geschlossen; das ist keine eigene Heap-Korrektur.
+Keine Browser-/Undo-/Hör- oder Gesamtabnahme.
 
 Weitere abgenommene Bausteine umfassen gebundene Runzahlungen und
 Rückversetzungen, den gemeinsamen Primäreinstieg, Ziehinstallation mit

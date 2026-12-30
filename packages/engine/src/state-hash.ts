@@ -156,10 +156,10 @@ export function stripEventLogForHash(state: GameState): unknown {
   const searchChoiceProjection = searchChoice &&
     ((isChoiceSourceOf(searchChoice.source, "p3_37.search_stack_to_grip") &&
       ((searchChoice.cardSearchPresentation?.reveal === "public" &&
-        (searchChoice.cardSearchPresentation.installFoundCard === true || searchChoice.revealedSearchOnlyOrigin !== undefined)) ||
-        (searchChoice.cardSearchPresentation?.reveal === "hidden" && searchChoice.revealedSearchOnlyOrigin?.searchVisibility === "private"))) ||
+        (searchChoice.cardSearchPresentation.installFoundCard === true || searchChoice.revealedSearchOrigin !== undefined)) ||
+        (searchChoice.cardSearchPresentation?.reveal === "hidden" && searchChoice.revealedSearchOrigin?.searchVisibility === "private"))) ||
       (isChoiceSourceOf(searchChoice.source, "p3_37.search_trash_to_grip") &&
-        searchChoice.revealedSearchOnlyOrigin?.searchSourceZone === "heap")) &&
+        searchChoice.revealedSearchOrigin?.searchSourceZone === "heap")) &&
     Object.hasOwn(searchChoice, "revealedSearchInstallChronicle")
     ? (() => { const { revealedSearchInstallChronicle: _presentation, ...mechanics } = searchChoice; return { pendingChoice: mechanics }; })() : {};
   const pendingSearchInstall = state.pendingRunnerDrawInstall;

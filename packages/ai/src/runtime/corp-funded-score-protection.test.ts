@@ -812,6 +812,36 @@ describe("projectCorpFundedIceInstallRoute", () => {
     });
   });
 
+  it.each([
+    [0, "satisfied", 0],
+    [1, "progress", 1],
+    [2, "no_progress", 1],
+  ] as const)(
+    "keeps a direct fee separate from a stop with %i available credits",
+    (cash, effect, access) => {
+      const route = routeFor({
+        source: handIce("snowbank", 96),
+        targetServerId: "r1",
+        corpCredits: 5,
+        runnerRig: [],
+        runnerCredits: cash,
+      });
+      expect(route).toMatchObject({
+        knowledge: "known",
+        effect,
+        after: {
+          protection: {
+            runnerAccessSuccessProbability: {
+              numerator: access,
+              denominator: 1,
+            },
+            runnerCreditsRemainingOnBestAccessPath: Math.max(0, cash - 1),
+          },
+        },
+      });
+    },
+  );
+
   it("recognizes recurring-credit-aware Runner tax even when access stays certain", () => {
     const route = routeFor({
       source: handIce("sleeper", 482),

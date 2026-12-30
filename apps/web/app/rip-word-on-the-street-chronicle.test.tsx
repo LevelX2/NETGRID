@@ -16,7 +16,7 @@ import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 it.each([
   ["de", de, "gemischt"],
-  ["en", en, "Shuffled"],
+  ["en", en, "shuffled the stack"],
   ["fr", fr, "mélangée"],
 ] as const)(
   "shows each revealed result and public shuffle in %s",

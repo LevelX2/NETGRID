@@ -50,8 +50,8 @@ function publicRevealedSearchInstallContext(before: GameState, state: GameState,
   const openingChoice = next && (isChoiceSourceOf(next.source, "p3_37.search_stack_to_grip") ||
     isChoiceSourceOf(next.source, "p3_37.search_trash_to_grip")) &&
     next.sourceCardDefinitionId !== undefined && next.cardSearchPresentation?.selectableFilter !== undefined;
-  const openingInstall = action.type === "play_event" && openingChoice &&
-    isChoiceSourceOf(next.source, "p3_37.search_stack_to_grip") &&
+  const openingInstall = (action.type === "play_event" || action.type === "activated_card_ability") && openingChoice &&
+    isChoiceSourceOf(next.source, "p3_37.search_stack_to_grip") && next.cardSearchPresentation!.installFoundCard === true &&
     revealedSearchInstallEffect(next.sourceCardDefinitionId!, next.cardSearchPresentation!.selectableFilter);
   const openingSearchOnly = (action.type === "play_event" || action.type === "activated_card_ability") && openingChoice &&
     searchOnlyChoiceProfile(next);
@@ -84,9 +84,9 @@ function publicRevealedSearchInstallContext(before: GameState, state: GameState,
         (receipt.searchSourceZone === "heap") !== (openingSearchOnly === "heap") ||
         (openingSearchOnly === "heap" && (receipt.shuffled !== false || action.type !== "play_event" ||
           p?.searchedZone !== "runner_heap" || p?.shufflePerformed !== false ||
-          next.revealedSearchOnlyOrigin?.searchSourceZone !== "heap" || next.revealedSearchOnlyOrigin.shuffleAfterwards !== false)) ||
-        (openingSearchOnly && (next.revealedSearchOnlyOrigin?.sourceCardInstanceId !== action.source ||
-          next.revealedSearchOnlyOrigin?.sourceActionType !== action.type)) ||
+          next.revealedSearchOrigin?.searchSourceZone !== "heap" || next.revealedSearchOrigin.shuffleAfterwards !== false)) ||
+        (next.revealedSearchOrigin?.sourceCardInstanceId !== action.source ||
+          next.revealedSearchOrigin?.sourceActionType !== action.type) ||
         cursor.originStateVersion !== state.stateVersion)
       throw Error("public_revealed_search_install_open_invalid");
   } else if (cursor.step === 1) {
@@ -95,9 +95,9 @@ function publicRevealedSearchInstallContext(before: GameState, state: GameState,
         (receipt.searchVisibility === "private") !== (resolvingSearchOnly === "private") ||
         (receipt.searchSourceZone === "heap") !== (resolvingSearchOnly === "heap") ||
         (resolvingSearchOnly === "heap" && (receipt.shuffled !== false ||
-          p?.searchedZone !== "runner_heap" || previous.revealedSearchOnlyOrigin?.searchSourceZone !== "heap" ||
-          previous.revealedSearchOnlyOrigin.shuffleAfterwards !== false)) ||
-        (resolvingSearchOnly && (previous.revealedSearchOnlyOrigin === undefined || nextSearch)) ||
+          p?.searchedZone !== "runner_heap" || previous.revealedSearchOrigin?.searchSourceZone !== "heap" ||
+          previous.revealedSearchOrigin.shuffleAfterwards !== false)) ||
+        (resolvingSearchOnly && (previous.revealedSearchOrigin === undefined || nextSearch)) ||
         !matches(previous.revealedSearchInstallChronicle) || p?.shufflePerformed !== (resolvingSearchOnly !== "heap"))
       throw Error("public_revealed_search_install_result_invalid");
     if (receipt.searchVisibility === "private") {
@@ -125,9 +125,9 @@ function publicRevealedSearchInstallContext(before: GameState, state: GameState,
     receipt,
   });
   if (!part) throw Error("public_revealed_search_install_receipt_invalid");
-  const activationPayment = phase === "opened" && receipt.searchOnly === true && action.type === "activated_card_ability"
+  const activationPayment = phase === "opened" && action.type === "activated_card_ability"
     ? p?.revealedSearchActivationPaidCredits : undefined;
-  if (phase === "opened" && receipt.searchOnly === true && action.type === "activated_card_ability" &&
+  if (phase === "opened" && action.type === "activated_card_ability" &&
       (typeof activationPayment !== "number" || !Number.isSafeInteger(activationPayment) || activationPayment < 0))
     throw Error("public_revealed_search_activation_payment_missing");
   return { revealedSearchInstall: true, chronicleParts: [part],

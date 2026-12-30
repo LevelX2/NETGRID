@@ -154,6 +154,11 @@ function host(
     playerAction: selectedPlayerAction,
     legalAction,
     state: {
+      corp: {
+        identity: "corp_identity" as CardInstanceId,
+        credits: 5, clicks: 0, maxHandSize: 5, badPublicity: 0,
+        hq: [], rd: [], archives: [], scoreArea: [], servers: [],
+      },
       runner:
         runner as unknown as HiddenZoneSearchChoiceHandlerHost["state"]["runner"],
       cardInstances,

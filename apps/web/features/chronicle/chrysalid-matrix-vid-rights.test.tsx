@@ -78,8 +78,8 @@ it.each((["de", "en", "fr"] as const).flatMap(locale =>
     const installed = headings(wu, mode);
     expect(installed.filter(line => line === gain(1259, 1)), installed.join(" ")).toHaveLength(1);
     const original = events(base.result, 3);
-    const [summary] = headings(original, mode);
-    expect(summary).toContain(titles[351]!.title);
+    const summary = t("details.searchRevealed", { target: titles[351]!.title });
+    expect(ui.render(original, mode).split(summary)).toHaveLength(2);
 
     // D control: synthetic trade in a copy of the native catalogue sequence.
     // The trade and the balance are one gain. A separate effect can have the same source and amount.
@@ -92,14 +92,14 @@ it.each((["de", "en", "fr"] as const).flatMap(locale =>
         badPublicityTradeAgendaPaid: 0, badPublicityTradeCreditsGained: 6,
         creditChanges: [{ side: "runner", before: 4, after: 10 }],
       });
-      const lines = headings(copy, mode).join(" ");
+      const lines = ui.render(copy, mode);
       expect(lines).toContain(summary!);
       expect(lines.split(trade(351))).toHaveLength(2);
       expect(lines.replace(trade(351), "")).not.toMatch(/\b6\b/u);
       p.resolvedEffects = [{ effectId: 0, kind: "gain_credits", visibility: "public", side: "runner",
         amount: 6, reason: "card_resolver", sourceDefinitionId: 351 }];
       p.creditChanges![0]!.after = 16;
-      const two = headings(copy, mode).join(" ");
+      const two = ui.render(copy, mode);
       for (const line of [summary!, trade(351), gain(351, 6)]) expect(two.split(line), two).toHaveLength(2);
       p.resolvedEffects[0]!.lastCorpScoredPoints = 2;
       const scored = t("details.runnerLastCorpScorePayout", { points: 2, gained: t("details.compactGain", { amount: 6 }) });

@@ -3,7 +3,7 @@ import { bindChoiceSource, CHRONICLE_START_SLOTS } from "@netgrid/shared";
 import { createChronicleFlowCursor, reportChronicleFlowCursor } from "../../mechanics/chronicle-flow-cursor";
 import type { CardToGripSearchFilter, RandomPurpose } from "@netgrid/shared";
 import { searchToGripCardMatches } from "../../mechanics/search-to-grip-filter";
-import { bindRevealedSearchOnlyOrigin, searchOnlyChoiceProfile } from "../install/runner-draw-install-state";
+import { bindRevealedSearchOrigin, searchOnlyChoiceProfile } from "../install/runner-draw-install-state";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -178,8 +178,8 @@ export function startSearchTrashToGripActivation(
       receipt: { kind: "revealedSearchInstall", phase: "opened", searchOnly: true, searchSourceZone: "heap", shuffled: false },
     };
     host.state.pendingChoice.revealedSearchInstallChronicle = cursor;
-    host.state.pendingChoice.revealedSearchOnlyOrigin =
-      bindRevealedSearchOnlyOrigin(host.cards.definitionFor(input.sourceCardId), host.legalAction,
+    host.state.pendingChoice.revealedSearchOrigin =
+      bindRevealedSearchOrigin(host.cards.definitionFor(input.sourceCardId), host.legalAction,
         { sourceZone: "heap", filter: input.filter, revealToCorp: false, shuffleAfterwards: false },
         host.state.pendingChoice.stateVersion, host.state.pendingChoice.maxSelections);
   }
@@ -256,8 +256,8 @@ export function startSearchStackToGripActivation(
       receipt: { kind: "revealedSearchInstall", phase: "opened", ...(searchOnly ? { searchOnly: true as const, ...(searchOnly === "private" ? { searchVisibility: "private" as const } : {}) } : {}) },
     };
     host.state.pendingChoice.revealedSearchInstallChronicle = cursor;
-    if (searchOnly) host.state.pendingChoice.revealedSearchOnlyOrigin =
-      bindRevealedSearchOnlyOrigin(host.cards.definitionFor(input.sourceCardId), host.legalAction, input,
+    host.state.pendingChoice.revealedSearchOrigin =
+      bindRevealedSearchOrigin(host.cards.definitionFor(input.sourceCardId), host.legalAction, input,
         host.state.pendingChoice.stateVersion, host.state.pendingChoice.maxSelections);
   }
   const payload = buildSearchStackToGripPayload({
