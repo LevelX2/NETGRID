@@ -13645,7 +13645,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "efa772ce129e62d30a35f062d9649a2a771e9c80",
+    "observedMain": "bd898d5906c9a3ed0316ddb6d089ee1f05fe6e2e",
     "activeNewPackets": 13,
     "ready": 10,
     "blocked": 2,
@@ -13655,8 +13655,8 @@
     "protectedMeisterDPackets": 0,
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
-    "originalOpenTQPackets": 32,
-    "activeTestQualityPackets": 45,
+    "originalOpenTQPackets": 29,
+    "activeTestQualityPackets": 42,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13674,8 +13674,8 @@
     "remainingFilesWithUnacceptedScope": 4,
     "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
     "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
-    "acceptedOriginalTQPackets": 299,
-    "acceptedTestQualityPackets": 455,
+    "acceptedOriginalTQPackets": 302,
+    "acceptedTestQualityPackets": 458,
     "partialReturns": 1
   },
   "meisterDRelease": {
@@ -13990,8 +13990,8 @@
   ],
   "oldTQReview": {
     "date": "2026-12-30",
-    "acceptedPackets": 299,
-    "remainingPackets": 32,
+    "acceptedPackets": 302,
+    "remainingPackets": 29,
     "acceptedInThisReconciliation": [
       {
         "code": "TQ-27-F34",
@@ -14164,27 +14164,9 @@
         "category": "artefakte_fehlen"
       },
       {
-        "code": "TQ-27-F46",
-        "url": "https://chatgpt.com/space/page_1f8fa6ac485481919af9337c6ff4b22a",
-        "title": "TQ-27-F46 · Werkzeuge und Root-Tests · Windows · Ersteinrichtung",
-        "category": "windows_bearbeitung_offen"
-      },
-      {
-        "code": "TQ-27-F47",
-        "url": "https://chatgpt.com/space/page_17d7a7800bf48191b0be7adcfc31c3da",
-        "title": "TQ-27-F47 · Werkzeuge und Root-Tests · Windows · Installationssperren und Wiederanlauf",
-        "category": "windows_bearbeitung_offen"
-      },
-      {
         "code": "TQ-27-F48",
         "url": "https://chatgpt.com/space/page_2629dc5364b0819191ea32ca454ab937",
         "title": "TQ-27-F48 · Werkzeuge und Root-Tests · Windows · Launcher und Prozessbesitz",
-        "category": "windows_bearbeitung_offen"
-      },
-      {
-        "code": "TQ-27-F49",
-        "url": "https://chatgpt.com/space/page_2bfe0dccd8fc8191a1e9d149fb199f97",
-        "title": "TQ-27-F49 · Werkzeuge und Root-Tests · Windows · Rückgabecodes unter .NET Framework",
         "category": "windows_bearbeitung_offen"
       },
       {
@@ -14222,9 +14204,9 @@
     "reusedEvidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-121/Restauftraege/Pruefstand.md",
     "local29": {
       "requestedPackets": 29,
-      "accepted": ["TQ-27-F33"],
-      "remainingPackets": 28,
-      "rounds": ["W1"],
+      "accepted": ["TQ-27-F33", "TQ-27-F46", "TQ-27-F47", "TQ-27-F49"],
+      "remainingPackets": 25,
+      "rounds": ["W1", "W2"],
       "evidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-29/Abnahmen.json"
     },
     "localAcceptances": [
@@ -14268,6 +14250,129 @@
         ],
         "commit": "9f2d4b07f2dab55fd9afe10a05896f000f049ce3",
         "round": "W1",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-27-F46",
+        "url": "https://chatgpt.com/space/page_1f8fa6ac485481919af9337c6ff4b22a",
+        "title": "TQ-27-F46 · Werkzeuge und Root-Tests · Windows · Ersteinrichtung",
+        "passed": 734,
+        "unit": "C#-Assertions",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/windows/Netgrid.FirstRun.Tests/Program.cs",
+            "finalSha256": "00af73e2ada4631917f65bd41b37c12cd0defe087afdb72cbbff552396dc4703",
+            "gitBlob": "2f98eb40175560de0e6b3db3330f1d5e8c60132b"
+          },
+          {
+            "path": "tests/windows/Netgrid.FirstRun.Tests/InstallationGuardTests.cs",
+            "finalSha256": "7b8cd2fa62d25a711d32987a62b77c357c1c4085a3428436f772fe97f4e1f6ec",
+            "gitBlob": "38b3b1b7da21f924e6937687adf0e6a8e19a2996"
+          }
+        ],
+        "summary": "Ersteinrichtung, Sprach-/Geometrieprüfung bei 120 DPI und Installationssperren unverändert tragfähig; kein Runtime- oder Auth-Aufruf.",
+        "evidence": ["Netgrid.FirstRun.Tests-basis.log"],
+        "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.FirstRun.Tests/Netgrid.FirstRun.Tests.csproj -c Release",
+        "commit": "bd898d5906",
+        "round": "W2",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-27-F47",
+        "url": "https://chatgpt.com/space/page_17d7a7800bf48191b0be7adcfc31c3da",
+        "title": "TQ-27-F47 · Werkzeuge und Root-Tests · Windows · Installationssperren und Wiederanlauf",
+        "passed": 481,
+        "unit": "C#-Assertions",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/windows/Netgrid.InstallerLifecycle.Tests/Program.cs",
+            "finalSha256": "0cbf1f0084749c462c51bfdc3b182b54d3b5b7cf4f98ceeb569df4b4662d0f12",
+            "gitBlob": "909cbb0ce53e96dfb67030c5cbae1bcf3967eee2"
+          },
+          {
+            "path": "tests/windows/Netgrid.InstallerLifecycle.Tests/DirectMsiPreparationTests.cs",
+            "finalSha256": "23aed38e2ac16728c36c0e98ec7973243ea922005e302a918e7fab0c0aad9910",
+            "gitBlob": "a0859b2d08471ebd9127ca6032525c68fd4e5a62"
+          },
+          {
+            "path": "tests/windows/Netgrid.InstallerLifecycle.Tests/LaunchFenceTests.cs",
+            "finalSha256": "bae2f9cd200a1037566a0d7df16a0b3c36405a469432ad39f5ed718b297874dd",
+            "gitBlob": "abe8431cec8ce26cd23f332b7d73a34f1b22f904"
+          },
+          {
+            "path": "tests/windows/Netgrid.InstallerLifecycle.Tests/MsiHelperExitTests.cs",
+            "finalSha256": "ff058ed06c277fcd6b97edb413dd1c69e5c5545d4ecd456f290b4556888e5faf",
+            "gitBlob": "b83bfbe54e959098fbd458092c2b444a7733ccf8"
+          },
+          {
+            "path": "tests/windows/Netgrid.InstallerLifecycle.Tests/MsiLeaseTests.cs",
+            "finalSha256": "93c708c375534aae95e01235aca3e291d81a005cdec5650948c419c508d486e9",
+            "gitBlob": "f76dcae188f37b4babb5511d2f471a69a5888009"
+          },
+          {
+            "path": "tests/windows/Netgrid.InstallerLifecycle.Tests/MsiOfflineProcessTests.cs",
+            "finalSha256": "91c7052f7840c34a7b33cd85936eb6db7faeb5f0d5cd9fd73f0c87f103b3ab0a",
+            "gitBlob": "d0c2d12e5c90a6dfd565851d3dab340da508ab12"
+          },
+          {
+            "path": "tests/windows/Netgrid.InstallerLifecycle.Tests/MsiOperationTests.cs",
+            "finalSha256": "e9b0968c7be55c7f76499f9d44a2521d5380b3f8a4f2edf4c927dd9c51e6143b",
+            "gitBlob": "34829dff052b50602b0225b6c887c6a26ee09378"
+          },
+          {
+            "path": "tests/windows/Netgrid.InstallerLifecycle.Tests/MsiPreparationLeaseTests.cs",
+            "finalSha256": "013f8715efc7096ad829c7af73a2eaab7fb9fd4a6dde961f0797d33fd7cf01f4",
+            "gitBlob": "d663175c0c8e8bde5e3059b563ac7ce2352125a6"
+          },
+          {
+            "path": "tests/windows/Netgrid.InstallerLifecycle.Tests/PreparationLeaseTests.cs",
+            "finalSha256": "88447ea396218297a60d7980ff93f5349f22304b87608401e8b7d479da191935",
+            "gitBlob": "93a660ef92163133133e01a1b9e59b49dcb58b06"
+          },
+          {
+            "path": "tests/windows/Netgrid.InstallerLifecycle.Tests/RecoveryBindingTests.cs",
+            "finalSha256": "c46d78ebee15997b9d556f5a21a41af61b9214b831466921080c5cf8d42763cf",
+            "gitBlob": "5ff0fc1b6285c5146345e4cfb3cfb61650c943af"
+          },
+          {
+            "path": "tests/windows/Netgrid.InstallerLifecycle.Tests/RecoveryTakeoverTests.cs",
+            "finalSha256": "5a85d065eed0bdeea755c94eeb333d7850698a151414cd5cf65931e930c2c70e",
+            "gitBlob": "ff1ad250494148c70faaf6f16c87aad7861cbf66"
+          },
+          {
+            "path": "tests/windows/Netgrid.InstallerLifecycle.Tests/UpdateOwnerTests.cs",
+            "finalSha256": "a565d5a9b690d6b12610651cf1b5995a6d3012b8e1ee67e179de15eab9a0ca90",
+            "gitBlob": "72bde9dd80ace9178196db248877ae8e202e968c"
+          }
+        ],
+        "summary": "Echte isolierte HKCU-/Mutex-/Kindprozessbelege binden Lease, PID, Startzeit, Wiederherstellung und Ablehnung; feste MSI-Namen sind Schnittstellenverträge.",
+        "evidence": ["Netgrid.InstallerLifecycle.Tests-basis.log"],
+        "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.InstallerLifecycle.Tests/Netgrid.InstallerLifecycle.Tests.csproj -c Release",
+        "commit": "bd898d5906",
+        "round": "W2",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-27-F49",
+        "url": "https://chatgpt.com/space/page_2bfe0dccd8fc8191a1e9d149fb199f97",
+        "title": "TQ-27-F49 · Werkzeuge und Root-Tests · Windows · Rückgabecodes unter .NET Framework",
+        "passed": 74,
+        "unit": "C#-Assertions",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/windows/Netgrid.MsiHelperExit.Framework.Tests/Program.cs",
+            "finalSha256": "3e76d7dee39741b6e64ed662536a7f0136874ebfb330e0b5fadb72b9e6900a08",
+            "gitBlob": "a85c123465c28ce0f14e4dc6b46e4bd51bd4ff37"
+          }
+        ],
+        "summary": "Der gemeinsam verwendete Rückgabecode-Test prüft reale eigene Kindprozesse auch unter .NET Framework 4.8, korrekten Besitzer und idempotente Freigabe.",
+        "evidence": ["Netgrid.MsiHelperExit.Framework.Tests-basis.log"],
+        "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.MsiHelperExit.Framework.Tests/Netgrid.MsiHelperExit.Framework.Tests.csproj -c Release -p:RestoreLockedMode=true",
+        "commit": "bd898d5906",
+        "round": "W2",
         "date": "2026-12-30"
       }
     ]
