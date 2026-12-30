@@ -99,7 +99,8 @@ bleiben vom historischen Prüfumfang getrennt.
   Korp-Testaufbau sind mit `c33b1e991f` in lokalem `main` integriert.
 - [O6](#o6-doppelte-abfragen-in-der-korp-vorschau) ist mit `a9a1d97f23`
   in lokalem `main` integriert. Die [vier weiteren Doppelabfragen](#weitere-doppelabfragen-in-vorschauen)
-  sind zur Gegenprüfung an Dot übergeben.
+  sind zur Gegenprüfung an Dot übergeben. Hinzu kommen [vier P2-Prüfungen](#weitere-prüfaufträge-für-dot)
+  zur Regelabrechnung und zur Laufzeit.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -143,6 +144,23 @@ welche Gegenprobe die Entscheidung absichert. **Zusammenführen**,
 Kopierte Implementierungen, wiederholte Ausführung auf demselben Zustand
 und notwendige Neuprüfung getrennt ausweisen. Zeitersparnis braucht
 vergleichbare Messungen. Bereits übernommene Änderungen nur einmal zählen.
+
+### Weitere Prüfaufträge für Dot
+
+Am 30.12.2026 nach RGE-O6-A und RGE-O6-B im Netgrid-Space mit P2
+eingereiht. Alle vier Prüfungen verwenden den [GitHub-Stand fb1e49caee](https://github.com/LevelX2/NETGRID/commit/fb1e49caee68898ddaa8b6804a86c3fa64e6c67b).
+Die zentralen Prüfpfade stimmen mit dem lokalen Stand `bf30200f6b` überein.
+Für diese Prüfungen ist der O6-Diff nicht erforderlich.
+
+| Auftrag | Frage für die lokale Abnahme |
+| --- | --- |
+| [RGE-P01](https://chatgpt.com/space/page_8fefffddc1808191a1af1205d811ed13) · Gutschriften | Wann stehen bei Corporate War, Corporate Retreat und dem Aufdecken eines ICE-Subtyps die tatsächlich erhaltenen Credits fest? Eine offene Verteilung und eine abgeschlossene Gutschrift von null unterscheiden. |
+| [RGE-P02](https://chatgpt.com/space/page_6a87cba8a59c8191a0c7aa503ad1f491) · Runner-Zugbeginn | Berücksichtigen Fälligkeit und Reihenfolge dieselben Quellen? Lars Dali ist einzigartig. Mehrere gleichzeitig aktive Kopien dürfen keinen regulären Fehlerfall begründen. |
+| [RGE-P03](https://chatgpt.com/space/page_99b96495ccd08191ac70b81c557d5ebc) · Fortgesetzte Ziehzahlung | Wie oft wird nach dem Schließen des Kostenfensters erneut kopiert? Die [Ziehvorschau](#optimierungsplan-für-runner-vorschauen) mit null und drei Steuerquellen vergleichen. |
+| [RGE-P04](https://chatgpt.com/space/page_e02fc0c367e4819181c91658000e74d1) · Selbstschaden | Wie häufig wiederholt die [Vorschau](#weitere-doppelabfragen-in-vorschauen) denselben Ablauf vor unterschiedlichen Antworten? Bereits bezahlten Schutz, fehlende Mittel und Spielende berücksichtigen. |
+
+Dot liefert Gegenproben und Empfehlungen. Die lokale Abnahme und eine
+mögliche Umsetzung bleiben getrennt.
 
 ### Gemeinsame Regelentscheidungen
 

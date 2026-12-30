@@ -35,7 +35,8 @@ Engine for errors and repeated work. The static review is complete.
 The shared installed-card lookup, fort counters and Proteus replay checks are integrated.
 The Broker assertions and shared Corp test setup are integrated.
 The Corp preview passes each bound choice directly to the projection.
-Dot has two P2 review assignments covering four further repeated lookups.
+Dot has six P2 review assignments covering repeated lookups, credit gains,
+turn-start ordering, draw payments and self-damage projections.
 Local acceptance of those results is pending.
 
 ### Better Tests
