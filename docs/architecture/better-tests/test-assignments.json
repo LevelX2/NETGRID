@@ -15122,8 +15122,8 @@
           {
             "path": "tests/e2e/options.spec.ts",
             "scope": "Vier ursprüngliche Fälle; neuer Fall Neues Profil startet … ausgeschlossen.",
-            "finalSha256": "bce283f47d1c47528b502f5819830c0a51d7fc5aa35774c2fb6999d6ce7a989c",
-            "gitBlob": "27cd55e730f9b567678da7f48e2a131358ebebbd"
+            "finalSha256": "86861504814b9156e52ca8d658e5d214f344d0448a1e4f30dbf041fb35e407a9",
+            "gitBlob": "0f3cac5804529a8d2bb9bcaa7a74be1460b84958"
           },
           {
             "path": "tests/e2e/workspace-theme.spec.ts",
@@ -15147,10 +15147,11 @@
           "B14-component-basis.json",
           "B14-zusaetzliche-Navigation.json",
           "B14-fehlende-Pflichtnavigation.json",
-          "B14-final.json"
+          "B14-final.json",
+          "B14-Formatnachweis.json"
         ],
         "command": "corepack pnpm test:e2e tests/e2e/local-images.spec.ts tests/e2e/options.spec.ts tests/e2e/workspace-theme.spec.ts --grep-invert \"Neues Profil startet\" --project=firefox --workers=1; corepack pnpm exec playwright test tests/e2e/player-portraits.spec.ts --project=firefox --workers=1; zwei geänderte Fälle gezielt mit --grep \"Die Optionen trennen|the running game reuses\"",
-        "commit": "6cf7c26bc86b736d9c49c3eb19ceb4d32c1868ab",
+        "commit": "86ae74f88a0827d10c0e504dfdd31972f747dd07",
         "round": "B14",
         "date": "2026-12-30"
       }
