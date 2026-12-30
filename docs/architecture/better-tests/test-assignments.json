@@ -13681,7 +13681,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "2d4bb7280a66633f30e381bea9d8a9d05d3c56d0",
+    "observedMain": "ea85bccdaf00cd6305fa4d607c4918290a26273e",
     "activeNewPackets": 13,
     "ready": 10,
     "blocked": 2,
@@ -13691,8 +13691,8 @@
     "protectedMeisterDPackets": 0,
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
-    "originalOpenTQPackets": 9,
-    "activeTestQualityPackets": 22,
+    "originalOpenTQPackets": 8,
+    "activeTestQualityPackets": 21,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13710,8 +13710,8 @@
     "remainingFilesWithUnacceptedScope": 4,
     "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
     "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
-    "acceptedOriginalTQPackets": 322,
-    "acceptedTestQualityPackets": 478,
+    "acceptedOriginalTQPackets": 323,
+    "acceptedTestQualityPackets": 479,
     "partialReturns": 1
   },
   "meisterDRelease": {
@@ -14026,8 +14026,8 @@
   ],
   "oldTQReview": {
     "date": "2026-12-30",
-    "acceptedPackets": 322,
-    "remainingPackets": 9,
+    "acceptedPackets": 323,
+    "remainingPackets": 8,
     "acceptedInThisReconciliation": [
       {
         "code": "TQ-27-F34",
@@ -14077,12 +14077,6 @@
         "code": "TQ-30-F20",
         "url": "https://chatgpt.com/space/page_a88291802fcc8191aef5718411da5c06",
         "title": "TQ-30-F20 · Browser · Spielfeldgeometrie und Ebenen",
-        "category": "browser_bearbeitung_offen"
-      },
-      {
-        "code": "TQ-30-F21",
-        "url": "https://chatgpt.com/space/page_19437323f1488191ae351459279e6856",
-        "title": "TQ-30-F21 · Browser · Fehlerbericht und Einwilligung",
         "category": "browser_bearbeitung_offen"
       },
       {
@@ -14144,9 +14138,10 @@
         "TQ-30-F13",
         "TQ-30-F15",
         "TQ-30-F16",
-        "TQ-30-F17"
+        "TQ-30-F17",
+        "TQ-30-F21"
       ],
-      "remainingPackets": 5,
+      "remainingPackets": 4,
       "rounds": [
         "W1",
         "W2",
@@ -14164,7 +14159,8 @@
         "B9",
         "B11",
         "B12",
-        "B13"
+        "B13",
+        "B17"
       ],
       "evidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-29/Abnahmen.json"
     },
@@ -15055,6 +15051,27 @@
         "command": "corepack pnpm exec playwright test tests/e2e/catalog-layout.spec.ts tests/e2e/deck-icons.spec.ts --project=firefox --workers=1; corepack pnpm test:e2e tests/e2e/deck-card-tooltip.spec.ts --project=firefox --workers=1",
         "commit": "507dbc2993964a24356108f84528135f9e2aca02",
         "round": "B13",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F21",
+        "url": "https://chatgpt.com/space/page_19437323f1488191ae351459279e6856",
+        "title": "Browser · Fehlerbericht und Einwilligung",
+        "passed": 13,
+        "unit": "Firefox-Varianten",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/e2e/issue-report.spec.ts",
+            "finalSha256": "8d9cb8fd8858a69bcdab4dcea41d0689d4f46b46cddac1dea10cee7db227a403",
+            "gitBlob": "868d7bc178d1ae4d38020081dfd10543046646c4"
+          }
+        ],
+        "summary": "13 Varianten prüfen öffentliche Meldung und private Diagnose getrennt, Metadatenbindung, Fehler-/Duplikatrückgabe, Sitzungsheader, erneute eigene Einwilligung, technischen Ersatz und späten Widerruf. Ein tatsächlich ohne Zustimmung angehängter Diagnoseverweis wird am versandten Inhalt rot erkannt; Gegenprobe bytegleich zurückgenommen. Alle Anfragen synthetisch abgefangen, kein externer Versand. Kein Testpatch erforderlich.",
+        "evidence": ["B17-basis.json", "B17-Diagnose-ohne-Einwilligung.json"],
+        "command": "corepack pnpm exec playwright test tests/e2e/issue-report.spec.ts --project=firefox --workers=1",
+        "commit": "507dbc2993964a24356108f84528135f9e2aca02",
+        "round": "B17",
         "date": "2026-12-30"
       }
     ]
