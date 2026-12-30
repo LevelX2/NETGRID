@@ -33,7 +33,8 @@ schedule after paying to defend its servers.
 [Proper Engine](architecture/engine/proper-engine.md) reviews the Rules
 Engine for errors and repeated work. The static review is complete.
 The shared installed-card lookup, fort counters and Proteus replay checks are integrated.
-Next, verify the Broker assertions and Corp test setup against the current tests.
+The shared Broker assertions and Corp test setup passed local review on the work branch.
+Next, measure repeated legal action lookups in the Corp preview.
 
 ### Better Tests
 

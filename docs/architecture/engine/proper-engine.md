@@ -94,8 +94,9 @@ bleiben vom historischen Prüfumfang getrennt.
   Die Auswertung ist mit `d3c797d7d5` auf lokalem `main` integriert.
 - [RGE-U09 bis U11](#p2-aufträge-aus-rge-18-und-rge-20) und die Swiss-Bank-Korrektur
   sind mit `1106eef80f` in lokalem `main` integriert.
-  [RGE-U12 bis U14](#p2-aufträge-aus-rge-21-und-rge-23) sind ebenfalls integriert. [U15 und U16](#weitere-gemeinsame-testhilfen) betreffen Broker
-  und den gemeinsamen Korp-Testaufbau.
+  [RGE-U12 bis U14](#p2-aufträge-aus-rge-21-und-rge-23) sind mit `d40e929d79` integriert.
+  [U15 und U16](#weitere-gemeinsame-testhilfen) für Broker und den
+  Korp-Testaufbau sind im Arbeitsbranch lokal abgenommen.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -612,28 +613,31 @@ Der TypeScript-Abgleich auf `b19d0b6857` über alle 281 Pfade ergab
 RGE-21 und vier in RGE-22. Die Suche vergleicht Funktionskörper ab 120
 Zeichen nach Zusammenziehen von Leerraum über mindestens zwei Dateien.
 Sie ignoriert Signaturen, Standardwerte und äußere Bindungen.
-U15 und U16 wurden am 30.12.2026 als **P2** auf [bc776aff0e](https://github.com/LevelX2/NETGRID/commit/bc776aff0e9208f8848339ddec07fee2ad34d0bd)
-eingereiht. Die Auftragsseiten führen den jeweils aktuellen Stand.
+Die beiden P2-Rückgaben auf [bc776aff0e](https://github.com/LevelX2/NETGRID/commit/bc776aff0e9208f8848339ddec07fee2ad34d0bd)
+wurden am 30.12.2026 auf `d40e929d79` lokal geprüft. Vor und nach
+der Umstellung bestanden dieselben 16 Fälle in fünf Dateien.
+Die strikte Typprüfung der sieben geänderten Dateien und ihrer
+Abhängigkeiten ergab keine Diagnose. Beide Änderungen betreffen nur Tests.
 
-1. [RGE-U15 · Broker](https://chatgpt.com/space/page_b0e3ec4113ec8191b4c97e142bf2972d). In [Runner-Karten](../../../packages/engine/src/index-tests/originalset/runner-events-hardware-programs-resources.test.ts#L193)
-   und [Trace und Ressourcen](../../../packages/engine/src/index-tests/mechanics/trace-tags-resources.test.ts#L190)
-   wiederholen sich `isBrokerCapabilityAction` und
-   `expectCanonicalBrokerCapability`. Je eine gemeinsame Auswahl und
-   Prüfung für Einzahlen und Abheben verwenden. Eine zweite Broker-Kopie
-   darf nicht denselben Nachweis erfüllen. Das Filtern nach einem
-   undefinierten Index und die Prüfung auf ein vollständig fehlendes
-   Feld haben unterschiedliche Aussagekraft.
-2. [RGE-U16 · Korp](https://chatgpt.com/space/page_17243b201ea08191a1d50bd768cacffb). [Korp-Aufbau](../../../packages/engine/src/index-tests/proteus/corp-asset-upgrade-utility.test.ts#L118)
-   und [Regeltests](../../../packages/engine/src/index-tests/proteus/rule-contract-baseline-utilities.test.ts#L134)
-   verwenden denselben Körper für `addCorpIce`. Der erste setzt
-   `rezzed = true`, der zweite `false`. Bei gemeinsamer Funktion den
-   Zustand ausdrücklich übergeben und die ICE-Reihenfolge prüfen.
-   Zusammen mit [Zufallsbegegnungen](../../../packages/engine/src/index-tests/proteus/random-dice-encounter-suite.test.ts)
-   gibt es 73 Aufrufe für Root, 47 für ICE, 47 für HQ und fünf für R&D.
-   Die drei Varianten von `removeEverywhere` behandeln Grip, Heap,
-   Programme und Instanzregister unterschiedlich. Auch die Bezeichnungen
-   „Remote“ und „Remote 1“ bleiben erhalten. Bei der Abnahme die zwei
-   gemeinsam mit U14 geänderten Dateien auf die Replay-Aufrufe prüfen.
+1. [RGE-U15 · Broker](https://chatgpt.com/space/page_b0e3ec4113ec8191b4c97e142bf2972d)
+   (`fb40636022`). Die [gemeinsamen Broker-Hilfen](../../../packages/engine/src/test-fixtures/broker-capability-assertions.ts)
+   ersetzen zwei Kopien je Funktion. Die 18 Aufrufe von
+   `isBrokerCapabilityAction` filtern nach Instanz, Einzahlen oder Abheben
+   und undefinierten Indizes. Die sechs Aufrufe von
+   `expectCanonicalBrokerCapability` prüfen unabhängig davon, dass beide
+   Indexfelder ganz fehlen. Drei Originaltests und eine Gegenprobe mit
+   zwei Broker-Instanzen bestätigten die Zuordnung.
+2. [RGE-U16 · Korp](https://chatgpt.com/space/page_17243b201ea08191a1d50bd768cacffb)
+   (`79b92b443c`). Vier [gemeinsame Funktionen](../../../packages/engine/src/index-tests/proteus/prepared-corp-zone-fixtures.ts)
+   übernehmen das Einfügen in Root, ICE, HQ und R&D für drei Proteus-Testdateien.
+   Die Aufrufer behalten ihre Varianten von `removeEverywhere` und übergeben
+   den Aufdeckzustand sowie „Remote“ oder „Remote 1“ für neue Forts.
+   Alle 176 Aufrufe (73 Root, 49 ICE, 49 HQ, fünf R&D) blieben unverändert.
+   Vier davon stammen aus dem seit Dots Basis hinzugekommenen Fall zur
+   Zählerreserve. Auch die 16 Replay-Aufrufe in den beiden mit U14
+   gemeinsamen Dateien stimmen überein. Neun Originaltests und drei
+   Gegenproben bestätigten Reihenfolge, Aufdeckzustand und Wiederverwendung
+   von Instanzen. Alle elf Zustandsfingerabdrücke blieben gleich.
 3. 12 Gruppen mit 37 Deklarationen betreffen Replay. Die sieben
    identischen Proteus-Prüfungen sind [mit U14 zusammengeführt](#p2-aufträge-aus-rge-21-und-rge-23).
    Ereignisse nach Loglänge
@@ -1413,13 +1417,16 @@ jetzt ausdrücklich. Für den nächsten Abgleich
 `git diff --name-status cc7ddd1179 HEAD -- packages/engine/src packages/engine/vitest.config.ts`
 verwenden und die Änderungen gegen die Dateiliste jedes Auftrags prüfen.
 
-Am Prüfstand `f06be306aa` stehen 1.394 unveränderten und 243 geänderten
-Originalpfaden 33 neue Pfade gegenüber. Die 1.670 Pfade einschließlich
-Konfiguration enthalten 607 Testdateien. Dieser Vergleich ist ein
+Am Prüfstand `79b92b443c` stehen 1.386 unveränderten und 251 geänderten
+Originalpfaden 37 neue Pfade gegenüber. Die 1.674 Pfade einschließlich
+Konfiguration enthalten 608 Testdateien. Dieser Vergleich ist ein
 Inventar. Die Einzelprüfung der ursprünglichen Serie bleibt an ihre Basis
-gebunden. Sieben neue Pfade seit `b19d0b6857` gehören zu den
-[Testhilfen und Vorschauen aus U09 und U11](#p2-aufträge-aus-rge-18-und-rge-20)
-sowie [U12 bis U14](#p2-aufträge-aus-rge-21-und-rge-23).
+gebunden. Elf neue Pfade seit `b19d0b6857` gehören zu den
+[Testhilfen und Vorschauen aus U09 und U11](#p2-aufträge-aus-rge-18-und-rge-20),
+[U12 bis U14](#p2-aufträge-aus-rge-21-und-rge-23),
+[U15 und U16](#weitere-gemeinsame-testhilfen) sowie zur privaten
+Stapelsuche mit [Mantis](../../../packages/engine/src/index-tests/mechanics/mantis-private-search.test.ts)
+und [Testaufbau](../../../packages/engine/src/test-fixtures/private-stack-search-fixture.ts).
 Die folgenden 26 Pfade kamen bis `b19d0b6857` hinzu.
 
 | Fachpaket | Neuer Pfad | Entscheidende Gegenprobe |
