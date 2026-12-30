@@ -66,14 +66,12 @@ all retry restrictions before replaying a case.
 
 ### Chronik-Rework
 
-The [history redesign](architecture/localization/chronik-rework/Projektblatt.md)
-is moving live play and replay to shared event sequences. Dot implements one
-P2 package at a time; Codex checks deliveries every 30 minutes, independently
-reviews and integrates accepted changes. CHR-06b.1a now carries the native
-inspection context through action, choice and automatic routes, including the
-Hijack installation fix. Public inspection receipts and Shared readers are next;
-the visible family migration and overall acceptance remain open. The former
-overall Goal stays deleted.
+Der [Chronik-Rework](architecture/localization/chronik-rework/Projektblatt.md)
+führt Live-Spiel und Replay auf gemeinsame Ereignisfolgen zurück.
+Dot setzt jeweils ein P2-Paket um; Codex prüft die Rückgaben unabhängig und
+integriert abgenommene Änderungen im vereinbarten 30-Minuten-Zyklus.
+Als Nächstes folgen die gemeinsame Ergebnisliste und vollständige Abnahme
+der Stack-Inspektionsfamilie; die Gesamtabnahme bleibt offen.
 
 ## Paused projects
 

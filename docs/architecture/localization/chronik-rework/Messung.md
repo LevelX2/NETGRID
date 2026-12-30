@@ -112,5 +112,8 @@ N2 selbst hatte 27.224 Zeilen; die lokale Prädikatskorrektur ergänzt eine.
 Paketdiff gegen die feste Basis: 21 Produktpfade +376/−52, sechs Testpfade
 +358/−10; drei Dokumentationspfade werden getrennt im Git-Diff geführt. Zusätzliche
 Änderungen aus main sind beim Integrationsvergleich gesondert auszuweisen.
-Keine Gesamtreduktion und keine Verlagerung als Einsparung. Die vollständige
+Nach Abgleich mit main `39a81b67ff983fe7996d00baf6dac19be84300d9`:
+138 Modelldateien/27.241 Zeilen. Die zusätzlichen 16 Produktzeilen und 341
+Testzeilen der Agenda-Gewinnchronik stammen unabhängig aus main; b bleibt
+bei +112 Modellzeilen. Keine Gesamtreduktion und keine Verlagerung als Einsparung. Die vollständige
 gemeinsame Familien-Ergebnisliste folgt in c.
