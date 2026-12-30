@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { CARD_DEFINITIONS_BY_ID, hashState, replayEvents } from "../../index";
-import type { GameState, StackInspectionOrigin } from "@netgrid/shared";
+import { CARD_DEFINITIONS_BY_ID, getLegalActions, getPlayerView, hashState, replayEvents } from "../../index";
+import { CHRONICLE_DYNAMIC_START_BASE, type GameState, type StackInspectionOrigin } from "@netgrid/shared";
 import { apply, applyChoices, installRunnerResourceForTest } from "../../test-fixtures/mechanic-smoke-fixtures";
 import { stackInspectionFixture, inspectedStack } from "../../test-fixtures/stack-inspection";
 
@@ -21,6 +21,13 @@ function finish(state:GameState) {
 it.each([363,381,387,1236])("retains the current native authority and complete parameters of actual profile %i",definition=>{
   const f=opening(definition),choice=f.state.pendingChoice!,origin=choice.stackInspectionOrigin!;
   expect(origin).toBeDefined();
+  const cursor = choice.stackInspectionChronicle!;
+  expect(cursor).toEqual({ originStateVersion: f.state.stateVersion, startId: CHRONICLE_DYNAMIC_START_BASE, step: 0 });
+  const withoutCursor = structuredClone(f.state);
+  delete withoutCursor.pendingChoice!.stackInspectionChronicle;
+  expect(hashState(withoutCursor)).toBe(hashState(f.state));
+  for (const side of ["runner", "corp"] as const)
+    expect(getPlayerView(withoutCursor, side)).toEqual(getPlayerView(f.state, side));
   expect(origin).toMatchObject({sourceCardInstanceId:f.source,sourceDefinitionId:definition,
     openedAtStateVersion:f.state.stateVersion,authority:{kind:definition===1236?"on_install":"activated",effectIndex:0}});
   const allowed=choice.options.filter(o=>o.selectable!==false);
@@ -40,6 +47,7 @@ it("carries the same authority into private remainder ordering and resumes witho
   const selected=f.state.pendingChoice!.options.find(o=>o.selectable!==false)!;
   const remainder=applyChoices(f.state,"runner",[selected.id]);
   expect(remainder.pendingChoice!.stackInspectionOrigin).toEqual(origin);
+  expect(remainder.pendingChoice!.stackInspectionChronicle).toEqual(f.state.pendingChoice!.stackInspectionChronicle);
   const snapshot=JSON.parse(JSON.stringify(remainder)) as GameState;
   snapshot.eventLog=[];
   const counter=snapshot.randomCounter;
@@ -77,4 +85,15 @@ it.each(["selection","remainder"] as const)("rejects missing or contradictory %s
   const changed=JSON.parse(JSON.stringify(current)) as GameState;
   changed.pendingChoice!.stackInspectionOrigin!.count++;
   expect(hashState(changed)).not.toBe(hashState(current));
+});
+
+// Native legality for all three actual activated profiles, on an empty stack.
+it("does not offer any actual activated inspection on an empty stack", () => {
+  const { state } = stackInspectionFixture("empty-activated-inspection", [363, 387]);
+  const sources = [363, 381, 387].map(definition => installRunnerResourceForTest(state, definition));
+  for (const id of state.runner.stack.splice(0)) {
+    state.runner.heap.push(id);
+    state.cardInstances[id]!.zone = { side: "runner", zone: "heap" };
+  }
+  expect(getLegalActions(state, "runner").filter(a => a.type === "activated_card_ability" && sources.includes(a.source))).toEqual([]);
 });

@@ -1,3 +1,4 @@
+import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 /** Declarative typed port for the turnRuntimeResolvers composition group. */
 import type {
   CardDefinitionId,
@@ -35,18 +36,22 @@ export type TurnRuntimePort = {
   resolveEndTurnTagIfRunnerReceivedTag: (
     state: GameState,
     legalAction: LegalAction,
+    output?: ChronicleOutputContext,
   ) => boolean;
   resumeEndTurnAfterTagPrevention: (
     state: GameState,
     legalAction: LegalAction,
+    output?: ChronicleOutputContext,
   ) => void;
   resumeTurnEndDeferredDamage: (
     state: GameState,
     legalAction: LegalAction,
+    output?: ChronicleOutputContext,
   ) => void;
   resumeRunnerEndTurnAfterDamage: (
     state: GameState,
     legalAction: LegalAction,
+    output?: ChronicleOutputContext,
   ) => void;
   resolveFieldReporterEndOfRunnerTurn: (
     state: GameState,
@@ -56,7 +61,7 @@ export type TurnRuntimePort = {
     state: GameState,
     legalAction: LegalAction,
   ) => void;
-  endTurn: (state: GameState, side: Side, legalAction: LegalAction) => void;
+  endTurn: (state: GameState, side: Side, legalAction: LegalAction, output?: ChronicleOutputContext) => void;
   resolveTemporaryProgramInstallReturns: (
     state: GameState,
     legalAction: LegalAction,
@@ -69,16 +74,19 @@ export type TurnRuntimePort = {
     state: GameState,
     side: Side,
     legalAction?: LegalAction,
+    output?: ChronicleOutputContext,
   ) => void;
   processDiscardStep: (
     state: GameState,
     side: Side,
     legalAction?: LegalAction,
+    output?: ChronicleOutputContext,
   ) => void;
   completeDiscardPhase: (
     state: GameState,
     side: Side,
     legalAction?: LegalAction,
+    output?: ChronicleOutputContext,
   ) => void;
   appendResolvedEffectsToPayload: (
     legalAction: LegalAction | undefined,
@@ -167,6 +175,7 @@ export type TurnRuntimePort = {
     state: GameState,
     effects?: AutomaticEffectCollector,
     legalAction?: LegalAction,
+    output?: ChronicleOutputContext,
   ) => void;
   returnCorpTemporaryInstallRezCredits: (
     state: GameState,
@@ -224,6 +233,7 @@ export type TurnRuntimePort = {
     resumePoint?: "begin" | "after_delayed_install_choice",
     legalAction?: LegalAction,
     counterEffectStartIndex?: number,
+    output?: ChronicleOutputContext,
   ) => void;
   applyStartTurnRandomEffectTables: (
     state: GameState,
@@ -239,10 +249,12 @@ export type TurnRuntimePort = {
     state: GameState,
     legalAction: LegalAction,
     playerAction: PlayerAction,
+    output?: ChronicleOutputContext,
   ) => void;
   resumeRunnerStartOfTurnOrdering: (
     state: GameState,
     effects?: AutomaticEffectCollector,
+    output?: ChronicleOutputContext,
   ) => void;
   runnerForcedActionGrantForRoll: (
     state: GameState,
@@ -283,5 +295,6 @@ export type TurnRuntimePort = {
   resumeStartOfTurnAfterTagPrevention: (
     state: GameState,
     legalAction: LegalAction,
+    output?: ChronicleOutputContext,
   ) => void;
 };

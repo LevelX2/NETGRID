@@ -1,3 +1,4 @@
+import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import type { CardImplementationRuntimeDependencies } from "../../ability-engine/card-implementation-runtime-dependency-types";
 import { executeOnPlayCardImplementationAbility } from "../../ability-engine/card-implementation-runtime-onplay";
@@ -11,6 +12,7 @@ export function resumePendingCardEffectDraw(
   deps: CardImplementationRuntimeDependencies,
   state: GameState,
   action: LegalAction,
+  output?: ChronicleOutputContext,
 ): void {
   const continuation = state.pendingCardEffectDrawContinuation;
   if (continuation && state.pendingCardEffectDiscardContinuation)
@@ -34,7 +36,7 @@ export function resumePendingCardEffectDraw(
       resolveActivatedCardImplementationAbility(deps, state, action, {
         ...discard,
         kind: "card_effect_activated",
-      });
+      }, output);
     } else {
       executeOnPlayCardImplementationAbility(
         deps,
@@ -48,6 +50,7 @@ export function resumePendingCardEffectDraw(
           skipLegalityCheck: true,
           originalActionPayload: discard.originalActionPayload,
         },
+        output,
       );
     }
     return;
@@ -56,12 +59,13 @@ export function resumePendingCardEffectDraw(
   delete state.pendingCardEffectDrawContinuation;
   if (state.winner) return;
   if (continuation.kind === "card_effect_on_play")
-    resumeOnPlayCardImplementationAfterDraw(deps, state, action, continuation);
+    resumeOnPlayCardImplementationAfterDraw(deps, state, action, continuation, output);
   else
     resumeActivatedCardImplementationAfterDraw(
       deps,
       state,
       action,
       continuation,
+      output,
     );
 }

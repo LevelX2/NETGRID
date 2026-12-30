@@ -1,3 +1,4 @@
+import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 import { cardIdsForOptions } from "../choices/choice-validation";
 import { runnerSaleRate } from "../install/runner-sale";
 import {
@@ -62,6 +63,7 @@ export function createHiddenZoneNonSearchRuntime(
     state: GameState,
     legalAction: LegalAction,
     playerAction?: PlayerAction,
+    output?: ChronicleOutputContext,
   ): HiddenZoneNonSearchChoiceHandlerHost {
     return {
       state,
@@ -830,6 +832,7 @@ export function createHiddenZoneNonSearchRuntime(
     state: GameState,
     legalAction: LegalAction,
     playerAction: PlayerAction,
+    output?: ChronicleOutputContext,
   ): void {
     const choice = state.pendingChoice;
     if (!choice || !isChoiceSourceOf(choice.source, "v191.incubator_transform"))
@@ -942,7 +945,7 @@ export function createHiddenZoneNonSearchRuntime(
       deps.startIncubatorTransformChoice(state);
       return;
     }
-    deps.applyRunnerStartOfTurnEffects(state);
+    deps.applyRunnerStartOfTurnEffects(state, undefined, undefined, undefined, undefined, output);
   }
 
   function resolveCardImplementationAccessPaymentChoice(
@@ -1092,6 +1095,7 @@ export function createHiddenZoneNonSearchRuntime(
     cardId: CardInstanceId,
     temporaryCredits: number,
     legalAction: LegalAction,
+    output?: ChronicleOutputContext,
   ) {
     if (!state.runner.grip.includes(cardId))
       throw new Error("Die gewaehlte Karte liegt nicht auf der Hand.");
@@ -1124,6 +1128,9 @@ export function createHiddenZoneNonSearchRuntime(
       };
     }
     if (runnerPaid > 0) deps.spendCredits(state, "runner", runnerPaid);
+    // The selected hand-install choice has been validated and paid.
+    // Any on_install continuation owns a new choice, not this completed one.
+    delete state.pendingChoice;
     const origin = captureRunnerInstallationOrigin(state, cardId);
     deps.removeFromAllZones(state, cardId);
     if (definition.type === "program") {
@@ -1145,6 +1152,9 @@ export function createHiddenZoneNonSearchRuntime(
       definition,
       cardId,
       "on_install",
+      undefined,
+      undefined,
+      output,
     );
     return { definition, temporarySpent, runnerPaid };
   }
@@ -1153,6 +1163,7 @@ export function createHiddenZoneNonSearchRuntime(
     state: GameState,
     legalAction: LegalAction,
     playerAction: PlayerAction,
+    output?: ChronicleOutputContext,
   ): void {
     const choice = state.pendingChoice;
     if (
@@ -1193,8 +1204,8 @@ export function createHiddenZoneNonSearchRuntime(
         selectedId,
         temporaryCredits,
         legalAction,
+        output,
       );
-    delete state.pendingChoice;
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       hiddenZoneBarrier: true,
@@ -1214,6 +1225,7 @@ export function createHiddenZoneNonSearchRuntime(
     state: GameState,
     legalAction: LegalAction,
     playerAction: PlayerAction,
+    output?: ChronicleOutputContext,
   ): void {
     const choice = state.pendingChoice;
     if (
@@ -1255,6 +1267,8 @@ export function createHiddenZoneNonSearchRuntime(
       "stack",
       "free",
       legalAction,
+      undefined,
+      output,
     );
     if (!installed)
       throw new Error("Das Programm kann nicht installiert werden.");
@@ -1414,9 +1428,13 @@ export function createHiddenZoneNonSearchRuntime(
       state: GameState,
       action: LegalAction,
       playerAction: PlayerAction,
+      output?: ChronicleOutputContext,
     ) =>
       nonSearchMemory.resolveNonSearchProgramInstallMemoryChoice(
-        nonSearchProgramInstallMemoryHost,
+        { ...nonSearchProgramInstallMemoryHost,
+          continueGripInstall: (s, a, p) => resolveGripInstallTemporaryCreditChoice(s, a, p, output),
+          continueStackInstall: (s, a, p) => resolveStackInstallRunCleanupChoice(s, a, p, output),
+        },
         state,
         action,
         playerAction,

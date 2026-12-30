@@ -1,3 +1,5 @@
+import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
+import type { InstallSelection } from "../install/runner-program-install-targets";
 import type { RandomPurpose } from "@netgrid/shared";
 /** Declarative typed port implemented by hidden-zone-search-runtime.ts. */
 import type {
@@ -20,6 +22,7 @@ export type HiddenZoneSearchRuntimePort = {
   hiddenZoneSearchActivationHandlerHost: (
     state: GameState,
     legalAction: LegalAction,
+    output?: ChronicleOutputContext,
   ) => HiddenZoneSearchActivationHandlerHost;
   hiddenZoneSearchActivationTargetHost: (state: GameState) => {
     state: GameState;
@@ -43,10 +46,12 @@ export type HiddenZoneSearchRuntimePort = {
     state: GameState,
     legalAction: LegalAction,
     playerAction: PlayerAction,
+    output?: ChronicleOutputContext,
   ) => HiddenZoneSearchChoiceHandlerHost;
   hiddenZoneSearchHandlerHostBase: (
     state: GameState,
     legalAction: LegalAction,
+    output?: ChronicleOutputContext,
   ) => HiddenZoneSearchActivationHandlerHost;
   installRunnerProgramForFree: (
     state: GameState,
@@ -57,11 +62,13 @@ export type HiddenZoneSearchRuntimePort = {
       typeError?: string;
       memoryError?: string;
     },
+    output?: ChronicleOutputContext,
   ) => CardInstanceId;
   installRunnerProgramFromStackWithoutClick: (
     state: GameState,
     cardId: CardInstanceId,
     legalAction: LegalAction,
+    output?: ChronicleOutputContext,
   ) => boolean;
   installRunnerProgramFromZoneWithoutClick: (
     state: GameState,
@@ -69,6 +76,8 @@ export type HiddenZoneSearchRuntimePort = {
     zone: "heap" | "stack",
     installCost: "normal" | "free" | "two_reserved_credits",
     legalAction: LegalAction,
+    selection?: InstallSelection,
+    output?: ChronicleOutputContext,
   ) => boolean;
   revealCorpRdTop: (state: GameState, legalAction: LegalAction) => void;
   shuffleRunnerStack: (state: GameState, purpose: RandomPurpose) => void;

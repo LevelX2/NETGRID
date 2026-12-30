@@ -1,4 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { CHRONICLE_DYNAMIC_START_BASE, type ChronicleFlowCursor } from "@netgrid/shared";
+import * as outputRuntime from "../../mechanics/chronicle-output-context";
+import { applyDelayedInstallStartOfTurn } from "../abilities/runner-special-trigger-execution";
+import { runnerSpecialTriggerExecutionHost } from "../engine-runtime-internal/runtime-port-bindings";
+import type { ResolvedGameEffect } from "@netgrid/shared";
 import { cardSpec as pico } from "../../../../cards/src/specs/maintenance-window/mw_r67_pico-t-5-component-tester.card-spec";
 import { cardSpec as look } from "../../../../cards/src/specs/maintenance-window/mw_r49_look-what-turned-up.card-spec";
 import { cardCounter, setCardCounter } from "../state/turn-flags-counters";
@@ -43,6 +48,7 @@ describe("installation stack inspection", () => {
         (a) => a.type === "install_card" && a.source === sourceId,
       );
       expect(state.pendingChoice!.maxSelections).toBe(0);
+      expect(state.pendingChoice!.stackInspectionChronicle).toEqual({ originStateVersion: state.stateVersion, startId: CHRONICLE_DYNAMIC_START_BASE, step: 0 });
       state = applyChoices(state, "runner", []);
       state = applyChoices(
         state,
@@ -112,6 +118,7 @@ describe("installation stack inspection", () => {
       expect(state.pendingChoice?.source).toContain(
         "look_top_stack_take_matching",
       );
+      expect(state.pendingChoice!.stackInspectionChronicle).toEqual({ originStateVersion: state.stateVersion, startId: CHRONICLE_DYNAMIC_START_BASE, step: 0 });
       state = applyChoices(state, "runner", []);
       state = applyChoices(
         state,
@@ -321,4 +328,169 @@ describe("installation stack inspection", () => {
       credits - look.engine.characteristics.playCost.credits - installCost,
     );
   });
+});
+
+// The two real Shell sources and staged cards are a synthetic starting fixture.
+// The observed version belongs to a genuine native choice transition; the wrapper
+// delegates to the original allocator and never supplies a fabricated result.
+function prepareTwoShellEmptyFixture() {
+  let { state, sourceId } = stackInspectionFixture("two-shell-empty-inspections", [388, 388]);
+  state.runner.clicks = 12;
+  const shells: string[] = [];
+  for (let n = 0; n < 2; n++) {
+    const shell = moveRunnerCardCopyToGrip(state, 388);
+    shells.push(shell);
+    state = apply(state, "runner", a => a.type === "install_card" && a.source === shell);
+  }
+  const second = Object.keys(state.cardInstances).find(id => id !== sourceId && state.cardInstances[id]!.definitionId === 1236 && !state.runner.rig.hardware.includes(id))!;
+  removeFromAllZones(state, second);
+  state.runner.grip.push(second);
+  state.cardInstances[second]!.zone = { side: "runner", zone: "grip" };
+  for (let i = 0; i < 2; i++) {
+    const target = [sourceId, second][i]!;
+    state = apply(state, "runner", a => a.type === "trigger_ability" && a.source === shells[i] && a.payload?.delayedInstallAbility === "set_aside_from_grip" && a.payload.targetCardId === target);
+    setCardCounter(state, target, "shell", 1);
+  }
+  for (const id of state.runner.stack.splice(0)) {
+    state.runner.heap.push(id);
+    state.cardInstances[id]!.zone = { side: "runner", zone: "heap" };
+  }
+  return { state, sourceId, second, shells };
+}
+
+it("reserves distinct starts for a selected Shell installation and the subsequent automatic empty inspection", () => {
+  let { state, sourceId, second } = prepareTwoShellEmptyFixture();
+  state = apply(state, "runner", a => a.type === "end_turn");
+  state = toRunnerTurn(state);
+  if (state.pendingChoice?.source.startsWith("runner_start.order:"))
+    state = applyChoice(state, "runner", state.pendingChoice.options[0]!.id);
+  expect(state.pendingChoice?.source).toContain("runner_start.delayed_install");
+  const observed: { context: outputRuntime.ChronicleOutputContext; cursor: ChronicleFlowCursor }[] = [];
+  const create = outputRuntime.createChronicleOutputContext;
+  const spy = vi.spyOn(outputRuntime, "createChronicleOutputContext").mockImplementation(current => {
+    const context = create(current);
+    const reserve = context.reserveStart.bind(context);
+    context.reserveStart = () => { const cursor = reserve(); observed.push({ context, cursor }); return cursor; };
+    return context;
+  });
+  try {
+    const next = applyChoice(state, "runner", state.pendingChoice!.options[0]!.id);
+    expect(next.runner.rig.hardware).toEqual(expect.arrayContaining([sourceId, second]));
+    expect(next.runner.stack).toHaveLength(0);
+    expect(next.pendingChoice).toBeUndefined();
+    expect(observed.map(x => x.cursor)).toEqual([0, 1].map(offset => ({ originStateVersion: next.stateVersion, startId: CHRONICLE_DYNAMIC_START_BASE + offset, step: 0 })));
+    expect(observed[0]!.context).toBe(observed[1]!.context);
+  } finally { spy.mockRestore(); }
+});
+
+// Controlled native-owner probe, NOT a played transition: the synthetic fixture
+// changes which single target is staged between two real automatic owner calls.
+// In stock play two simultaneous eligible Shell targets must first be chosen.
+it("shares one allocator across separate automatic install child collectors (controlled owner probe)", () => {
+  const { state, sourceId, second, shells } = prepareTwoShellEmptyFixture();
+  const output = outputRuntime.createChronicleOutputContext(state);
+  const observed: ChronicleFlowCursor[] = [];
+  const reserve = output.reserveStart.bind(output);
+  output.reserveStart = () => { const cursor = reserve(); observed.push(cursor); return cursor; };
+  const prepared = state.cardInstances[second]!.zone;
+  removeFromAllZones(state, second);
+  state.runner.heap.push(second);
+  state.cardInstances[second]!.zone = { side: "runner", zone: "heap" };
+  const first: ResolvedGameEffect[] = [];
+  applyDelayedInstallStartOfTurn(runnerSpecialTriggerExecutionHost(state, output), first, shells[0]);
+  expect(state.runner.rig.hardware).toContain(sourceId);
+  expect(state.pendingChoice).toBeUndefined();
+  removeFromAllZones(state, second);
+  state.specialZones!.setAside.push(second);
+  state.cardInstances[second]!.zone = prepared;
+  setCardCounter(state, second, "shell", 1);
+  const secondEffects: ResolvedGameEffect[] = [];
+  applyDelayedInstallStartOfTurn(runnerSpecialTriggerExecutionHost(state, output), secondEffects, shells[1]);
+  expect(state.runner.rig.hardware).toContain(second);
+  expect(state.pendingChoice).toBeUndefined();
+  expect(first).not.toBe(secondEffects);
+  expect(first.length).toBeGreaterThan(0);
+  expect(secondEffects.length).toBeGreaterThan(0);
+  expect(observed).toEqual([0, 1].map(offset => ({ originStateVersion: state.stateVersion + 1, startId: CHRONICLE_DYNAMIC_START_BASE + offset, step: 0 })));
+});
+
+it.each([false, true])("preserves Pico's native inspection after Hijack consumes its install choice (empty stack: %s)", (empty) => {
+  let { state, sourceId } = stackInspectionFixture("hijack-pico-inspection", [168]);
+  const top = inspectedStack(state, [591, 591, 602, 227, 381, 1236, 591]);
+  const hijack = moveRunnerCardCopyToGrip(state, 168);
+  if (empty) {
+    for (const id of state.runner.stack.splice(0)) {
+      state.runner.heap.push(id);
+      state.cardInstances[id]!.zone = { side: "runner", zone: "heap" };
+    }
+  }
+  const initial = structuredClone(state);
+  const eventStart = initial.eventLog.length;
+  const random = state.randomCounter;
+  const rest = state.runner.stack.slice(inspectionCount);
+  const playPrice = getLegalActions(state, "runner").find(action => action.type === "play_event" && action.source === hijack)!.costs.reduce((sum,cost)=>sum+(cost.credits??0),0);
+  state = apply(state, "runner", action => action.type === "play_event" && action.source === hijack);
+  expect(state.pendingChoice?.source).toContain("pro018_grip_install_temporary_credits");
+  const option = state.pendingChoice!.options.find(candidate => candidate.value === sourceId);
+  expect(option?.selectable).not.toBe(false);
+  expect(option).toBeDefined();
+  expect(getPlayerView(state, "runner").pendingChoice?.options.some(o=>o.id===option!.id)).toBe(true);
+  expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
+  const offer = getLegalActions(state, "runner").find(a => a.type === "resolve_choice")!;
+  const before = hashState(state);
+  const beforeRejected = structuredClone(state);
+  const rejected = applyAction(state, { matchId: state.matchId, side: "runner", actionId: offer.actionId, clientKnownStateVersion: state.stateVersion, selectedChoices: {choiceId:state.pendingChoice!.choiceId,selectedOptionIds:["not-a-native-option"]} });
+  expect(rejected.ok).toBe(false);
+  expect(hashState(state)).toBe(before);
+  expect(state).toEqual(beforeRejected);
+  const observed: ChronicleFlowCursor[] = [];
+  const create = outputRuntime.createChronicleOutputContext;
+  const spy = vi.spyOn(outputRuntime, "createChronicleOutputContext").mockImplementation(current => {
+    const context = create(current);
+    const reserve = context.reserveStart.bind(context);
+    context.reserveStart = () => { const cursor = reserve(); observed.push(cursor); return cursor; };
+    return context;
+  });
+  try { state = applyChoices(state, "runner", [option!.id]); }
+  finally { spy.mockRestore(); }
+  expect(state.runner.rig.hardware.filter(id=>id===sourceId)).toHaveLength(1);
+  expect(state.runner.grip).not.toContain(sourceId);
+  expect(state.runner.credits).toBe(initial.runner.credits-playPrice-Math.max(0,installCost-3));
+  expect(state.runner.clicks).toBe(initial.runner.clicks-1);
+  expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
+    hiddenZoneAction:"pro018_grip_install_temporary_credits",
+    installedCardDefinitionId:1236,temporaryCreditsProvided:3,
+    temporaryCreditsSpent:Math.min(3,installCost),temporaryCreditsReturned:3-Math.min(3,installCost),
+    installCostPaid:Math.max(0,installCost-3),
+  });
+  const cursor={originStateVersion:state.stateVersion,startId:CHRONICLE_DYNAMIC_START_BASE,step:0};
+  expect(observed).toEqual([cursor]);
+  if (empty) {
+    expect(state.pendingChoice).toBeUndefined();
+    expect(state.runner.stack).toHaveLength(0);
+  } else {
+    expect(state.pendingChoice?.source).toContain("look_top_stack_take_matching");
+    expect(state.pendingChoice!.stackInspectionChronicle).toEqual(cursor);
+    expect(state.pendingChoice!.stackInspectionOrigin).toMatchObject({sourceCardInstanceId:sourceId,sourceDefinitionId:1236,openedAtStateVersion:state.stateVersion,authority:{kind:"on_install",effectIndex:0}});
+    expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
+    expect(getPlayerView(state, "runner").pendingChoice?.options.map(o=>o.value)).toEqual(state.pendingChoice!.options.map(o=>o.value));
+    const picked=state.pendingChoice!.options.find(o=>o.value===top[2])!;
+    expect(picked.selectable).not.toBe(false);
+    state = applyChoices(state, "runner", [picked.id]);
+    expect(state.runner.grip).toContain(top[2]);
+    expect(state.pendingChoice!.stackInspectionChronicle).toEqual(cursor);
+    expect(getPlayerView(state,"corp").pendingChoice).toBeUndefined();
+    const order=top.slice(0,inspectionCount).filter(id=>id!==top[2]).reverse();
+    state = applyChoices(state, "runner", order.map(id=>state.pendingChoice!.options.find(o=>o.value===id)!.id));
+    expect(state.runner.stack).toEqual([...rest,...order]);
+    for(const id of order) {
+      expect(JSON.stringify(getPlayerView(state,"corp"))).not.toContain(id);
+      expect(JSON.stringify(state.eventLog.slice(eventStart).map(e=>e.publicPayload))).not.toContain(id);
+    }
+    expect(state.pendingChoice).toBeUndefined();
+  }
+  expect(state.randomCounter).toBe(random);
+  const replay=replayEvents(initial,state.eventLog.slice(eventStart));
+  expect(replay.ok).toBe(true);
+  expect(hashState(replay.state)).toBe(hashState(state));
 });

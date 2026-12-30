@@ -146,7 +146,7 @@ zum Beispiel `stackInspection:<originStateVersion>:<startId>`, und beim
 Öffnungs-/Leerbeleg den tatsächlichen `effect:<effectId>` beanspruchen.
 Native Reportcarrier bleiben außerhalb des öffentlichen Effekttyps und
 werden im Ereignisbau ausdrücklich abgetrennt. Der kurzlebige Rootkontext und seine Checkpoint-/Projektionsoberfläche
-sind angelegt; die Erzeugerweiterleitung und öffentlichen Belege sind noch
+und die Erzeugerweiterleitung sind abgenommen; die öffentlichen Belege sind noch
 umzusetzen. Quelle und kanonische Fähigkeit der Aktivierung
 beziehungsweise echte `on_install`-Autorität mit Effektposition bleiben
 aktuell mechanisch gebunden; es wird keine gewöhnliche Fähigkeits-ID für
@@ -171,9 +171,9 @@ Profil über dieselben drei Runtime-Einstiege in die aktuelle Choice und
 Restordnungswahl. Fehlende, veränderte oder zeitlich falsche Herkunft wird
 vor deren Mutation abgewiesen. Vier reale Profile, vorhandene synthetische
 Parameter, direkte/indirekte/automatische Installation, Journal-freie
-Fortsetzungen und Replay sind eng nativ geprüft. Öffentlicher Belegkanal,
-mehrere Leerstarts und gemeinsame Ergebnisliste sind noch nicht angeschlossen;
-sie bleiben im selben Teilpaket offen.
+Fortsetzungen und Replay sind eng nativ geprüft. Startreservierung und Kontextweiterleitung auch bei mehreren Leerstarts sind in a
+abgenommen. Öffentlicher Belegkanal (b) und gemeinsame Ergebnisliste (c)
+bleiben in den nachfolgenden Teilpaketen offen.
 
 Die vorhandene Vorstufe `trash_grip_search_stack_to_grip_equal_count`
 ist seit CHR-06a.5 ebenfalls im gemeinsamen Suchablauf. Native Proben in
@@ -195,7 +195,7 @@ und reicht denselben Kontext an die betroffenen ausführenden Hostfabriken.
 Die wiederverwendete Komposition ist mit zwei getrennten eingehenden
 Übergängen und demselben Zustandsinput geprüft. Das ist eine kontrollierte
 Dispatcher-/Callbackprobe, kein nativer Inspektionsnachweis. Die bestehenden
-Produktionshosts binden den Kontext noch nicht an ihre inneren Erzeuger.
+Produktionshosts binden den Kontext seit CHR-06b.1a an ihre inneren Erzeuger.
 Der Installationshost hat bereits einen zweiten Parameter für einen
 Wiederaufnahmegrant. Dieser bleibt an seinem Platz; der Dispatcher reicht
 den Kontext separat im dritten Slot und benutzt im normalen Einstieg keinen
@@ -214,8 +214,18 @@ Zielwahl und spätere automatische Quellen müssen den aktuellen Kontext
 behalten. Das gilt auch für Grip-Installation am Zugstart, Reserve Trade,
 den automatischen Zugabschluss nach dem Run und
 `turn-start-tag-continuation.ts`. Direkter/indirekter Installationspfad und
-Slot-7-Koexistenz sind zusätzlich nativ nachzuweisen. Der angelegte
-Rootkontext allein belegt diese noch nicht implementierte Weiterleitung nicht.
+Slot-7-Koexistenz sind in CHR-06b.1a zusätzlich nativ nachgewiesen. Die
+Abnahme stützt sich auf diese Ausführung und die unabhängigen Codeprüfungen;
+der frühere Rootkontext allein war dafür kein vollständiger Nachweis.
+
+**Aktueller Anschlussstand nach CHR-06b.1a.** Die vorstehend beschriebenen
+Host-, Choice-, Automatik- und Fortsetzungswege reichen denselben aktuellen
+Kontext bis zum nativen Inspektionsowner. Der Installationsgrant bleibt separat.
+Die abgeschlossene Hijack-Handinstallationswahl wird vor dem Lifecycle
+konsumiert; dessen neue Choice bleibt erhalten. 84 enge native Varianten,
+45 strikte Roots und frische unabhängige Reviews bestanden.
+Öffentliche Reportcarrier/Shared-Belege (b) und Ergebnisliste/Familienabnahme
+(c) bleiben offen; Einzelheiten führt das [Projektblatt](Projektblatt.md).
 
 ### Freiwillige und automatische Entnahmen
 

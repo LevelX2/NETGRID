@@ -1,4 +1,5 @@
 /** Declarative typed port for the cardRuntimeHosts composition group. */
+import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 import type { ActivatedCardAbilityImplementation } from "../../ability-engine/definition-types";
 import type { RuntimeIcebreakerAbility } from "../../ability-engine/icebreaker-abilities";
 import type { CounterUtilityTriggerExecutionHost } from "../abilities/counter-utility-trigger-execution";
@@ -145,6 +146,7 @@ export type CardRuntimeHostPort = {
   };
   runnerSpecialTriggerExecutionHost: (
     state: GameState,
+    output?: ChronicleOutputContext,
   ) => RunnerSpecialTriggerExecutionHost;
   runFortTriggerExecutionHost: (
     state: GameState,
@@ -154,16 +156,19 @@ export type CardRuntimeHostPort = {
   ) => CounterUtilityTriggerExecutionHost;
   triggerAbilityExecutionHost: (
     state: GameState,
+    output?: ChronicleOutputContext,
   ) => TriggerAbilityExecutionHost;
   installCardHost: (
     state: GameState,
     resumedGrant?: TurnBoundExtraActionGrant,
+    output?: ChronicleOutputContext,
   ) => InstallCardHost;
   rezCardHost: (state: GameState) => RezCardHost;
   traceOrchestrationHost: (state: GameState) => TraceOrchestrationHost;
   activatedCardImplementationExecutionHost: (
     state: GameState,
     legalAction: LegalAction,
+    output: ChronicleOutputContext,
   ) => {
     state: GameState;
     action: {
@@ -214,5 +219,6 @@ export type CardRuntimeHostPort = {
     state: GameState,
     legalAction: LegalAction,
     playerAction: PlayerAction,
+    output?: ChronicleOutputContext,
   ) => void;
 };

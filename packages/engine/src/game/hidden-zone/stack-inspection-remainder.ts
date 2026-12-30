@@ -41,6 +41,7 @@ export function finishStackInspectionRemainder(
     sourceCardInstanceId: source.sourceCardId,
     sourceCardDefinitionId: source.sourceDefinitionId,
     ...(host.choice.stackInspectionOrigin ? { stackInspectionOrigin: host.choice.stackInspectionOrigin } : {}),
+    ...(host.choice.stackInspectionChronicle ? { stackInspectionChronicle: host.choice.stackInspectionChronicle } : {}),
     side: "runner",
     prompt: "Angesehene Karten unter dem Stack anordnen",
     kind: "select_cards",

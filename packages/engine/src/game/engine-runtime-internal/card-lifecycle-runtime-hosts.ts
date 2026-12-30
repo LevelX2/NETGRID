@@ -115,6 +115,7 @@ import { programReplacementMemory } from "../install/program-replacement-memory"
 import { serverChoiceDisplayLabel } from "../view/server-view";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { executeCardImplementationLifecycleEffects } from "../../ability-engine/card-implementation-runtime";
+import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 import type { RuntimeDeps } from "./runtime-shared";
 
 export function createCardLifecycleRuntimeHosts(
@@ -133,6 +134,7 @@ export function createCardLifecycleRuntimeHosts(
   function installCardHost(
     state: GameState,
     resumedGrant?: TurnBoundExtraActionGrant,
+    output?: ChronicleOutputContext,
   ): InstallCardHost {
     return {
       state,
@@ -340,6 +342,9 @@ export function createCardLifecycleRuntimeHosts(
             definition,
             cardId,
             "on_install",
+            undefined,
+            undefined,
+            output,
           );
         },
       },
@@ -860,6 +865,7 @@ export function createCardLifecycleRuntimeHosts(
     state: GameState,
     legalAction: LegalAction,
     playerAction: PlayerAction,
+    output?: ChronicleOutputContext,
   ): void {
     const choice = state.pendingChoice;
     if (
@@ -1137,7 +1143,7 @@ export function createCardLifecycleRuntimeHosts(
     for (const cardId of uniqueTrashIds)
       deps.trashRunnerInstalledCardToHeap(state, cardId);
     executeInstallCard(
-      installCardHost(state, installActionGrant),
+      installCardHost(state, installActionGrant, output),
       legalAction,
       installationOrigin,
     );

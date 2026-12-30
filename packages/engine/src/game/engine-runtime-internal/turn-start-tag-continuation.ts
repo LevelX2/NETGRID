@@ -1,3 +1,4 @@
+import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 import { boundTurnStartTagRollSeries } from "../events/public-choice-context";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { type GameState, type LegalAction } from "@netgrid/shared";
@@ -21,6 +22,7 @@ type ContinuationCallbacks = {
     resumePoint: "begin",
     legalAction: LegalAction,
     counterEffectStartIndex: number,
+    output?: ChronicleOutputContext,
   ) => void;
   appendResolvedEffectsToPayload: (
     legalAction: LegalAction,
@@ -43,8 +45,8 @@ type ContinuationDeps = Pick<
 export function createTurnStartTagContinuationResolver(
   deps: ContinuationDeps,
   callbacks: ContinuationCallbacks,
-): (state: GameState, legalAction: LegalAction) => void {
-  return (state, legalAction) => {
+): (state: GameState, legalAction: LegalAction, output?: ChronicleOutputContext) => void {
+  return (state, legalAction, output) => {
     const continuation = state.pendingAddTagContinuation;
     if (!continuation)
       throw new Error("Es ist keine Start-of-turn-Tag-Fortsetzung offen.");
@@ -128,6 +130,7 @@ export function createTurnStartTagContinuationResolver(
         "begin",
         legalAction,
         continuation.nextCounterEffectIndex,
+        output,
       );
       callbacks.appendResolvedEffectsToPayload(legalAction, effects);
       return;

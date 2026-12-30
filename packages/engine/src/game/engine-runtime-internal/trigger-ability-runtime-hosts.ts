@@ -1,3 +1,4 @@
+import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 import {
   type CardDefinitionId,
   type CardInstanceId,
@@ -74,6 +75,7 @@ export function createTriggerAbilityRuntimeHosts(
 > {
   function runnerSpecialTriggerExecutionHost(
     state: GameState,
+    output?: ChronicleOutputContext,
   ): RunnerSpecialTriggerExecutionHost {
     return {
       state,
@@ -137,6 +139,8 @@ export function createTriggerAbilityRuntimeHosts(
             cardId,
             "on_install",
             effects,
+            undefined,
+            output,
           ),
       },
     };
@@ -260,6 +264,7 @@ export function createTriggerAbilityRuntimeHosts(
 
   function triggerAbilityExecutionHost(
     state: GameState,
+    output?: ChronicleOutputContext,
   ): TriggerAbilityExecutionHost {
     return {
       state,
@@ -298,7 +303,7 @@ export function createTriggerAbilityRuntimeHosts(
       runnerSpecial: {
         handleRunnerSpecialTriggerExecution: (legalAction) =>
           handleRunnerSpecialTriggerExecution(
-            runnerSpecialTriggerExecutionHost(state),
+            runnerSpecialTriggerExecutionHost(state, output),
             legalAction,
           ),
       },

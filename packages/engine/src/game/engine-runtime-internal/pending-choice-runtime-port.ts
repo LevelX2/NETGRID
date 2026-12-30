@@ -1,3 +1,4 @@
+import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 /** Declarative typed port implemented by pending-choice-runtime-hosts.ts. */
 import type {
   ChoiceRequest,
@@ -17,11 +18,13 @@ export type PendingChoiceRuntimePort = {
   ) => ChoiceRequest;
   pendingChoiceResolutionHost: (
     state: GameState,
+    output?: ChronicleOutputContext,
   ) => PendingChoiceResolutionHost;
   resolveDiscardChoice: (
     state: GameState,
     legalAction: LegalAction,
     playerAction: PlayerAction,
+    output?: ChronicleOutputContext,
   ) => void;
   resolveSetupMulliganChoice: (
     state: GameState,

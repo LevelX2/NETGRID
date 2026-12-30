@@ -1,3 +1,4 @@
+import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 /** Declarative typed port implemented by hidden-zone-nonsearch-runtime.ts. */
 import type {
   CardDefinitionId,
@@ -28,6 +29,7 @@ export type HiddenZoneNonSearchRuntimePort = {
     state: GameState,
     legalAction: LegalAction,
     playerAction?: PlayerAction,
+    output?: ChronicleOutputContext,
   ) => HiddenZoneNonSearchChoiceHandlerHost;
   iceChoiceLabelForSide: (
     state: GameState,
@@ -76,16 +78,19 @@ export type HiddenZoneNonSearchRuntimePort = {
     state: GameState,
     legalAction: LegalAction,
     playerAction: PlayerAction,
+    output?: ChronicleOutputContext,
   ) => void;
   resolveNonSearchProgramInstallMemoryChoice: (
     state: GameState,
     action: LegalAction,
     playerAction: PlayerAction,
+    output?: ChronicleOutputContext,
   ) => void;
   resolveIncubatorTransformChoice: (
     state: GameState,
     legalAction: LegalAction,
     playerAction: PlayerAction,
+    output?: ChronicleOutputContext,
   ) => void;
   resolvePaidSourceReturnToGripChoice: (
     state: GameState,
@@ -111,6 +116,7 @@ export type HiddenZoneNonSearchRuntimePort = {
     state: GameState,
     legalAction: LegalAction,
     playerAction: PlayerAction,
+    output?: ChronicleOutputContext,
   ) => void;
   resolveTrashInstalledRunnerConnectionsThenAddBadPublicityEvent: (
     state: GameState,

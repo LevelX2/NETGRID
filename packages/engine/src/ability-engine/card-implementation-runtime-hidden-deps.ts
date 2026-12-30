@@ -12,6 +12,8 @@ import type {
   CardEffectPrivateLookResult,
 } from "./effect-execution-types";
 
+import type { ChronicleOutputContext } from "../mechanics/chronicle-output-context";
+
 export type CardImplementationRuntimeHiddenDependencies = {
   shuffleRunnerPile: (
     state: GameState,
@@ -176,6 +178,7 @@ export type CardImplementationRuntimeHiddenDependencies = {
     shuffleRemainder: boolean,
     maxTaken: number | undefined,
     authority: StackInspectionAuthority,
+    output?: ChronicleOutputContext,
   ) => CardEffectHiddenInfoResult;
   startLookTopStackTakeOneArrangeRestChoice: (
     state: GameState,

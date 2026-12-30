@@ -1,3 +1,5 @@
+import type { ChronicleOutputContext } from "../mechanics/chronicle-output-context";
+
 import { CHRONICLE_START_SLOTS, type ChronicleFlowCursor } from "@netgrid/shared";
 import { createChronicleFlowCursor, reportFreeMaintenance } from "../mechanics/chronicle-flow-cursor";
 import { suspendDamageCaller } from "../mechanics/suspend-damage-caller";
@@ -46,6 +48,7 @@ export function executeOnPlayCardImplementationAbility(
     selectedTagAmount?: number;
     freeMaintenanceChronicle?: ChronicleFlowCursor;
   },
+  output?: ChronicleOutputContext,
 ): void {
   const binding = selectedOnPlayBinding(definition, legalAction);
   const ability = binding?.ability;
@@ -409,6 +412,7 @@ export function executeOnPlayCardImplementationAbility(
           shuffleRemainder,
           maxTaken,
           { kind: "on_play", sourceAbilityId: binding.sourceAbilityId, effectIndex },
+          output,
         ),
       startLookTopStackTakeOneArrangeRest: (count) =>
         deps.startLookTopStackTakeOneArrangeRestChoice(
@@ -736,6 +740,7 @@ export function resumeOnPlayCardImplementationAfterCreditGain(
     CardCreditGainContinuation,
     { kind: "card_effect_on_play" }
   >,
+  output?: ChronicleOutputContext,
 ): void {
   if (state.pendingChoice || state.pendingCorpCreditGainReplacement)
     throw new Error("Der Credit-Gain ist noch nicht abgeschlossen.");
@@ -753,6 +758,7 @@ export function resumeOnPlayCardImplementationAfterCreditGain(
       creditGainOrdinal: continuation.creditGainOrdinal,
       skipLegalityCheck: true,
     },
+    output,
   );
 }
 
@@ -761,6 +767,7 @@ export function resumeOnPlayCardImplementationAfterDraw(
   state: GameState,
   legalAction: LegalAction,
   continuation: Extract<CorpDrawContinuation, { kind: "card_effect_on_play" }>,
+  output?: ChronicleOutputContext,
 ): void {
   if (state.pendingChoice || state.pendingCorpDraw || state.runnerDrawSequence)
     throw new Error("Der Karten-Draw ist noch nicht abgeschlossen.");
@@ -786,6 +793,7 @@ export function resumeOnPlayCardImplementationAfterDraw(
       skipLegalityCheck: true,
       originalActionPayload: continuation.originalActionPayload,
     },
+    output,
   );
 }
 
@@ -793,6 +801,7 @@ export function resumeOnPlayCardImplementationAfterTagPrevention(
   deps: CardImplementationRuntimeDependencies,
   state: GameState,
   legalAction: LegalAction,
+  output?: ChronicleOutputContext,
 ): void {
   const continuation = state.pendingAddTagContinuation;
   if (!continuation || continuation.kind !== "card_effect_on_play")
@@ -834,5 +843,6 @@ export function resumeOnPlayCardImplementationAfterTagPrevention(
       creditGainOrdinal: continuation.creditGainOrdinal,
       skipLegalityCheck: true,
     },
+    output,
   );
 }

@@ -36,12 +36,12 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 
 | Gegenstand | Belegter Stand |
 | --- | --- |
-| Produktstand | CHR-06a.5 ist lokal fachlich abgenommen (`4d67b4a4b8`). Zusätzlich sind die nativen Herkunfts-, Root- und Dispatcher-Schritte von CHR-06b.1 bis `88ee9ae8ab` unabhängig abgenommen. Die vollständige Inspektionschronik fehlt noch. Der feste erreichbare Ausgangscommit des nächsten Dot-Pakets steht auf dessen Auftragsseite; eine Branchbereitstellung ist keine Übernahme nach main |
+| Produktstand | CHR-06a.5 ist lokal fachlich abgenommen (`4d67b4a4b8`). Zusätzlich sind Herkunft, Root, Dispatcher und die native Kontextweiterleitung CHR-06b.1a einschließlich der Hijack-Installationskorrektur unabhängig abgenommen. Die vollständige Inspektionschronik fehlt noch. Der feste erreichbare Ausgangscommit des nächsten Dot-Pakets steht auf dessen Auftragsseite; eine Branchbereitstellung ist keine Übernahme nach main |
 | Eigener Arbeitsbereich | `codex/chronik-rework` in `C:/Users/Lui/.codex/worktrees/chronik-rework/NETGRID`; main entwickelt sich durch andere Threads weiter |
 | Gesamtgoal | Das persistente Gesamtgoal wurde vom Nutzer gelöscht. Die weitere Umsetzung erfolgt über den ausdrücklich neu beauftragten Dot-Paketzyklus; kein paralleles lokales Umsetzungsgoal |
 | Gesonderter Paketzyklus | Vom Nutzer erneut beauftragt: P2-Paket an Dot, alle 30 Minuten Rückgabe prüfen, unabhängig lokal abnehmen, nach main übernehmen und normal pushen, danach die nächste abnehmbare Einheit einreihen. Tatsächlicher Zeitplan- und Auftragsstatus im privaten Wiederaufnahmejournal und im Space |
-| Zuletzt geprüftes Produktpaket | CHR-06a.5: Engine/Shared und Präsentation jeweils frisch unabhängig bestanden; bestätigte Befunde korrigiert und gezielt nachgeprüft |
-| Aktuelles Arbeitspaket | CHR-06b.1a: native Kontextweiterleitung bis zum gemeinsamen Inspektionsowner. Anschließend abhängig CHR-06b.1b: öffentliche Belege und Shared-Leser; danach CHR-06b.1c: gemeinsame Ergebnisliste und Familienabnahme. Jeweils nur ein ausführbares eigenes Dot-Paket. CHR-06a.5 bleibt die letzte vollständig abgenommene Chronikfunktion |
+| Letzte vollständig abgenommene sichtbare Chronikfunktion | CHR-06a.5: Engine/Shared und Präsentation jeweils frisch unabhängig bestanden; bestätigte Befunde korrigiert und gezielt nachgeprüft |
+| Aktuelles Arbeitspaket | CHR-06b.1a ist lokal abgenommen. Nächstes Dot-Paket CHR-06b.1b: öffentliche Belege und Shared-Leser; danach abhängig CHR-06b.1c: gemeinsame Ergebnisliste und Familienabnahme. Jeweils nur ein ausführbares eigenes Dot-Paket. CHR-06a.5 bleibt die letzte vollständig abgenommene Chronikfunktion |
 | Produktumfang | Chronikmodell ohne Tests: 138 Dateien/27.113 physische TS/TSX-Zeilen; gegenüber CHR-06a.4 +12 Zeilen, keine neue Modelldatei. Ausgang 25.677, insgesamt +1.436; keine Gesamtreduktion. CHR-06a.5: 8 Produktdateien +142/−29, Sprachkataloge +3, Tests/Hilfen +322; Dokumentation getrennt. Messbasis und offene Rückbauten bleiben erhalten |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
@@ -293,21 +293,56 @@ Parameter für den Wiederaufnahmegrant erhalten; der Dispatcher reicht den
 Kontext getrennt als drittes Argument. Der kanonische Port benennt den Grant
 jetzt ausdrücklich. Die native Viacox-Probe prüft zusätzlich den tatsächlichen
 Grantverbrauch nach der Installation. Die inneren Produktionshosts binden
-den Kontext weiterhin erst im folgenden Schritt an ihre Erzeuger.
+den Kontext seit CHR-06b.1a an ihre Erzeuger.
 
-Die Produktionshostfabriken müssen denselben Kontext noch über
-Aktivierung, On-play-Fortsetzung, Installation und alle automatischen
-Zugstart-/Wiederaufnahmewege weiterreichen. Insbesondere dürfen gecachte
-Choice-Services ihn nicht einmalig capturen und frische Kindcollector
-keine eigene Reservierung beginnen. Diese Weiterleitung, native
-Reportcarrier, öffentliche Belegleser und Ergebnisliste bleiben offen.
+Die Produktionshostfabriken reichen denselben Kontext über Aktivierung,
+On-play-Fortsetzung, Installation und automatische Zugstart-/Wiederaufnahmewege
+weiter. Gecachte Choice-Services speichern ihn nicht; frische Kindcollector
+verwenden denselben Allocator. Native Reportcarrier, öffentliche Belegleser
+und die sichtbare Ergebnisliste bleiben in b/c offen.
 
-**Nächste Dot-Einheiten.** CHR-06b.1a verbindet denselben kurzlebigen
+**Kontextvertrag der Dot-Einheiten.** CHR-06b.1a verbindet denselben kurzlebigen
 Übergangskontext mit sämtlichen nativen Erzeuger- und Fortsetzungswegen der
 begrenzten Stack-Inspektion. Mechanische Herkunft bleibt hashwirksam; reine
-Cursor bleiben von Spielersichten und Regelhash getrennt. Reale mehrfache
-automatische Leerabschlüsse, Shell-Wahl mit weiterer automatischer Quelle
-und Slot-7-Installation mit Inspektionsbeginn gehören zu dieser Abnahme.
+Cursor bleiben von Spielersichten und Regelhash getrennt. Die Abnahme
+unterscheidet die native Shell-Wahl mit weiterer automatischer Quelle von
+der kontrollierten Doppel-Owner-Probe; die unten beschriebene Stock-Shell-Grenze
+bleibt ausdrücklich erhalten. Slot-7-Installation mit Inspektionsbeginn ist nativ geprüft.
+
+**Abgenommene Kontextweiterleitung CHR-06b.1a.** Der aktuelle
+Übergangskontext wird durch die ausführenden Aktivierungs-, On-play-, Installations-,
+Zugstart- und Auswahlfortsetzungshosts bis an den gemeinsamen nativen
+Inspektionserzeuger weitergereicht. Die gecachten Choice-Services bleiben
+zustandslos; nur ihre auf diesen Aufruf gebundenen betroffenen Callbacks erhalten
+den Kontext. Der zweite Installationshostparameter bleibt der mechanische Grant,
+der dritte ist der kurzlebige Ausgabekontext. Der Erzeuger reserviert nach einem
+erfolgreichen tatsächlichen Start genau einmal, auch beim leeren Stack. Bei offener
+Auswahl und Restordnung bleibt nur der Präsentationscursor erhalten. Die aktuelle
+mechanische Herkunft bleibt hashwirksam; der reine Cursor beeinflusst weder
+Spielersichten noch den Regelhash. Diese Einheit führt keine neue sichtbare
+Inspektionsmeldung und keinen öffentlichen Reportcarrier ein.
+
+Die gezielten nativen Prüfungen unterscheiden den gespielten Ablauf mit zwei
+realen Shell-Traders-Installationen in einer Auswahltransition (eine gewählte,
+eine anschließende automatische Leerinspektion, Startnummern 32/33) vom
+kontrollierten nativen Owner-Aufruf mit getrennten Kindcollectoren. Zwei zugleich
+wählbare Shell-Ziele erfordern im unveränderten Regelpfad eine Zielwahl; daher
+ist der kontrollierte zweite Nachweis keine Behauptung zweier vollautomatisch
+begonnener Stock-Spielabläufe. Slot 7 schließt die native Suchinstallation von
+Pico ab, während dessen Inspektion eine eigene dynamische Startnummer erhält.
+Die vier aktuellen CardSpec-Profile und der ausdrücklich synthetische On-play-Pfad
+sind geprüft; keine neue Kartenregel oder sichtbare Familie. Fortsetzung, Grant,
+Replay und Sichten bleiben getrennt. Codex hat auf der exakten N1-Fassung 84 gezielte native Varianten und 45 strikte
+Roots mit 2.464 Importdateien ohne Diagnose geprüft. Produkt- und Testdelta
+sind frisch unabhängig bestanden; die vollständige sichtbare Familienabnahme bleibt offen.
+
+Nacharbeit 1: Die abgeschlossene, verifizierte und bezahlte Handinstallationswahl
+wird im nativen Installationsowner vor dem Lifecycle konsumiert. Dadurch
+reserviert Hijack→Pico bei leerem und nichtleerem Stack seinen tatsächlichen
+dynamischen Start; eine neue private Auswahl bleibt bis zu ihrer eigenen
+Auflösung erhalten. Keine Änderung der Installationskosten oder Kartenregeln.
+Test Spin ist auf Programme gebunden, nicht auf Pico-Hardware; kein belegter
+gleichartiger aktueller Inspektions-Choice-Verlust in diesem Pfad.
 
 CHR-06b.1b folgt auf der von Codex abgenommenen und bereitgestellten Basis:
 native Reportcarrier ausdrücklich vom öffentlichen Effekttyp abtrennen,

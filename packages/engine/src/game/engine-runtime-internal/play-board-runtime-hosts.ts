@@ -45,6 +45,7 @@ import {
   executeOnPlayCardImplementationAbility,
   executeCardImplementationLifecycleEffects,
 } from "../../ability-engine/card-implementation-runtime";
+import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 import type { RuntimeDeps } from "./runtime-shared";
 
 export function createPlayBoardRuntimeHosts(
@@ -55,8 +56,8 @@ export function createPlayBoardRuntimeHosts(
   | "corpOperationResolutionHost"
   | "boardStateActionExecutionHost"
 > {
-  function playCardExecutionHost(state: GameState): PlayCardExecutionHost {
-    const operationHost = corpOperationResolutionHost(state);
+  function playCardExecutionHost(state: GameState, output: ChronicleOutputContext): PlayCardExecutionHost {
+    const operationHost = corpOperationResolutionHost(state, output);
     return {
       state,
       programSwap: {
@@ -67,7 +68,7 @@ export function createPlayBoardRuntimeHosts(
         spendClick: () => spendClick(state, "runner"),
         spendCredits: (amount) => spendCredits(state, "runner", amount),
         installProgram: (action) =>
-          installCard(deps.installCardHost(state), action),
+          installCard(deps.installCardHost(state, undefined, output), action),
       },
       zones: {
         removeFromAllZones: (cardId) => removeFromAllZones(state, cardId),
@@ -107,6 +108,8 @@ export function createPlayBoardRuntimeHosts(
             legalAction,
             definition,
             cardId,
+            undefined,
+            output,
           ),
         resolveRunnerTargetedEventImplementation: (definition, legalAction) =>
           deps.resolveRunnerTargetedEventImplementation(
@@ -131,6 +134,7 @@ export function createPlayBoardRuntimeHosts(
 
   function corpOperationResolutionHost(
     state: GameState,
+    output?: ChronicleOutputContext,
   ): CorpOperationResolutionHost {
     return {
       state,
@@ -355,6 +359,8 @@ export function createPlayBoardRuntimeHosts(
             legalAction,
             definition,
             cardId,
+            undefined,
+            output,
           ),
       },
     };

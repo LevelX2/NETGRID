@@ -1,4 +1,5 @@
 /** Declarative typed port for the actionRuntimeHosts composition group. */
+import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 import type { BoardStateActionExecutionHost } from "../board/board-state-action-execution";
 import type { CorpInstallRezSequenceHandlerHost } from "../corp/install-rez-sequence-handlers";
 import type { ScoredAgendaAbilityHost } from "../corp/scored-agenda-abilities";
@@ -22,7 +23,7 @@ export type ActionRuntimePort = {
   corpRunnerActionPaidWindowActions: (state: GameState) => LegalAction[];
   runnerRunSpecialEffectActions: (state: GameState) => LegalAction[];
   specialZoneHarnessActions: (state: GameState, side: Side) => LegalAction[];
-  turnBasicExecutionHost: (state: GameState) => TurnBasicExecutionHost;
+  turnBasicExecutionHost: (state: GameState, output: ChronicleOutputContext) => TurnBasicExecutionHost;
   creditEconomyExecutionHost: (state: GameState) => CreditEconomyExecutionHost;
   corpInstallRezSequenceHandlerHost: (
     state: GameState,
@@ -46,9 +47,10 @@ export type ActionRuntimePort = {
     state: GameState,
     legalAction?: LegalAction,
   ) => CorpSpecialDamageAbilityHost;
-  playCardExecutionHost: (state: GameState) => PlayCardExecutionHost;
+  playCardExecutionHost: (state: GameState, output: ChronicleOutputContext) => PlayCardExecutionHost;
   corpOperationResolutionHost: (
     state: GameState,
+    output?: ChronicleOutputContext,
   ) => CorpOperationResolutionHost;
   boardStateActionExecutionHost: (
     state: GameState,

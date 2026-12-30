@@ -554,6 +554,8 @@ export type StackInspectionOrigin = StackInspectionProfile & {
 export type ChoiceRequest = {
   /** Current mechanical binding; retained across the private remainder choice. */
   stackInspectionOrigin?: StackInspectionOrigin;
+  /** Presentation-only cursor of the actual native inspection; never a live output context. */
+  stackInspectionChronicle?: import("./chronicle-sequence").ChronicleFlowCursor;
   /** Private program selected before the mandatory install target. */
   installProgramId?: CardInstanceId;
   advancementRunCredits?: {

@@ -1,3 +1,4 @@
+import type { ChronicleOutputContext } from "../mechanics/chronicle-output-context";
 import { reportFreeMaintenance } from "../mechanics/chronicle-flow-cursor";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
@@ -24,6 +25,7 @@ export function resumeRunnerOnPlay(
   state: GameState,
   action: LegalAction,
   ports: RunnerOnPlayContinuationPorts,
+  output?: ChronicleOutputContext,
 ): void {
   if (state.winner) {
     delete state.pendingRunnerOnPlay;
@@ -104,6 +106,7 @@ export function resumeRunnerOnPlay(
           ? { selectedTagAmount: pending.selectedTagAmount }
           : {}),
       },
+    output,
     );
     // Only new execution results cross into this event, never the original
     // play's draw/cost projections or already published effects.

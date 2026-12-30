@@ -71,3 +71,20 @@ Der aktuelle Stand und die Paketfolge stehen im [Chronik-Rework](Projektblatt.md
 Die [Prüfeinstiege je Familie](Migrationskarte.md#prüfeinstiege-je-familie)
 erhalten die konkreten Testzugänge. Deren Nennung ist kein offener Status
 und kein abgeschlossener Nachweis; die jeweilige Teilabnahme führt die Karte.
+
+
+### Kontextweiterleitung der Stack-Inspektion (30.12.2026)
+
+Die lokal abgenommene N1-Fassung ändert 30 Produktpfade (+387/−115),
+5 Test-/Fixturepfade (+201/−5); Dokumentation wird getrennt gezählt.
+Das Web-Chronikmodell ist unverändert. Die vollständige lokale Zählung
+bestätigt 138 TS/TSX-Dateien ohne Tests und 27.113 physische Zeilen,
+weiterhin +1.436 gegenüber ursprünglich 25.677. Keine Gesamtreduktion.
+
+Codex: 64 native Enginevarianten, 14 ausgewählte Installations-/Fortsetzungsfälle,
+4 Viacox-Grants und 2 Rootfälle grün (84 unterschiedliche Varianten).
+45 explizite strikte Roots samt 2.464 Programm-/Typdateien: 0 Diagnosen.
+Die zuvor roten beiden Hijack→Pico-Fälle sind mit tatsächlichem Preis,
+privater Fortsetzung, Sichtschutz und Replay grün. Unabhängige Produkt-
+und Testreviews bestanden. Kein breiter Lauf; öffentliche Inspektionsbelege
+und die sichtbare Familienabnahme folgen separat.

@@ -1,3 +1,4 @@
+import type { ChronicleOutputContext } from "../mechanics/chronicle-output-context";
 import { suspendDamageCaller } from "../mechanics/suspend-damage-caller";
 import type {
   GameState,
@@ -14,6 +15,7 @@ export function resumeOnPlayCardImplementationAfterDamage(
   state: GameState,
   legalAction: LegalAction,
   continuation: OnPlayDamageFrame,
+  output?: ChronicleOutputContext,
 ): void {
   if (
     (state.pendingChoice && continuation.step !== "finish_damage") ||
@@ -107,6 +109,7 @@ export function resumeOnPlayCardImplementationAfterDamage(
       creditGainOrdinal: continuation.creditGainOrdinal,
       skipLegalityCheck: true,
     },
+    output,
   );
   const results = Object.fromEntries(
     Object.entries(resumed.payload ?? {}).filter(

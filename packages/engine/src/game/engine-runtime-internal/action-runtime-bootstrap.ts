@@ -1,3 +1,4 @@
+import { createChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 import { executeCardImplementationLifecycleEffects } from "../../ability-engine/card-implementation-runtime";
 import { bindChoiceSource } from "@netgrid/shared";
 import { resumeResourceSacrificeRun } from "../run/start-run-action-execution";
@@ -403,8 +404,9 @@ export function configureActionRuntimeBootstrap({
     actions: {
       buildChoiceAction: runtimePorts.choiceAction,
       cardPreparationForQuote: (state, action) => {
+        const output = createChronicleOutputContext(state);
         if (action.type === "install_card")
-          installCard(runtimePorts.installCardHost(state), action);
+          installCard(runtimePorts.installCardHost(state, undefined, output), action);
         else if (action.type === "rez_card")
           rezCard(
             runtimePorts.rezCardHost(state),
@@ -423,8 +425,9 @@ export function configureActionRuntimeBootstrap({
         runtimePorts.corpRunnerActionPaidWindowActions,
       runnerRunSpecialEffectActions: runtimePorts.runnerRunSpecialEffectActions,
       executeCorpProjectionAction: (state, action, selectedChoices) => {
+        const output = createChronicleOutputContext(state);
         if (action.type === "install_card")
-          installCard(runtimePorts.installCardHost(state), action);
+          installCard(runtimePorts.installCardHost(state, undefined, output), action);
         else if (action.type === "rez_card")
           handleRezActionExecution(
             runtimePorts.rezActionExecutionHost(state),
@@ -437,7 +440,7 @@ export function configureActionRuntimeBootstrap({
           );
         else if (action.type === "resolve_choice")
           resolvePendingChoice(
-            runtimePorts.pendingChoiceResolutionHost(state),
+            runtimePorts.pendingChoiceResolutionHost(state, output),
             action,
             {
               matchId: state.matchId,
@@ -457,14 +460,14 @@ export function configureActionRuntimeBootstrap({
         else if (action.type === "activated_card_ability") {
           if (
             !runtimePorts
-              .activatedCardImplementationExecutionHost(state, action)
+              .activatedCardImplementationExecutionHost(state, action, output)
               .callbacks.resolveActivatedCardImplementationAbility(action)
           )
             throw Error("corp_projection_activation_owner_missing");
         } else throw Error("corp_projection_action_not_supported");
       },
       installCorpRootForQuote: (state, action) =>
-        installCard(runtimePorts.installCardHost(state), action),
+        installCard(runtimePorts.installCardHost(state, undefined, createChronicleOutputContext(state)), action),
       rezCorpIceForQuote: (state, sourceId, action) => {
         rezCard(runtimePorts.rezCardHost(state), sourceId, false, action, {
           runContinuation: "none",
@@ -477,7 +480,7 @@ export function configureActionRuntimeBootstrap({
       },
       resolveActivatedAbilityForQuote: (state, action) =>
         runtimePorts
-          .activatedCardImplementationExecutionHost(state, action)
+          .activatedCardImplementationExecutionHost(state, action, createChronicleOutputContext(state))
           .callbacks.resolveActivatedCardImplementationAbility(action),
     },
     counters: {
@@ -536,13 +539,16 @@ export function configureActionRuntimeBootstrap({
         executeCardImplementationLifecycleEffects(
           cardImplementationRuntimeDeps, state, action, definitionFor(state, id), id, "on_leave_play",
         ),
-      afterRunnerDepartureReactions: (state, legalAction) => {
+      afterRunnerDepartureReactions: (state, legalAction, output) => {
         resumeRunnerStartGripInstall(state, () => {
           const effects: import("@netgrid/shared").ResolvedGameEffect[] = [];
           runtimePorts.applyRunnerStartOfTurnEffects(
             state,
             effects,
             "after_delayed_install_choice",
+            undefined,
+            undefined,
+            output,
           );
           runtimePorts.appendResolvedEffectsToPayload(legalAction, effects);
         });
@@ -590,7 +596,7 @@ export function configureActionRuntimeBootstrap({
           mainActionHostComposition.runnerMainActionGenerationHost(state),
         );
         if (!route) return;
-        installCard(runtimePorts.installCardHost(state), route);
+        installCard(runtimePorts.installCardHost(state, undefined, output), route);
         if (route.resolvedEffects?.length)
           (legalAction.resolvedEffects ??= []).push(...route.resolvedEffects);
         if (state.pendingChoice && state.pendingRunnerProgramSwap)
@@ -607,11 +613,11 @@ export function configureActionRuntimeBootstrap({
           programInstallContinuationOpened: !!state.pendingRunnerProgramSwap,
         };
       },
-      afterRunEndCheckpoints: (state, legalAction) =>
+      afterRunEndCheckpoints: (state, legalAction, output) =>
         finalizeRunnerEndRunPair(state, legalAction, () =>
-          runtimePorts.endTurn(state, "runner", legalAction),
+          runtimePorts.endTurn(state, "runner", legalAction, output),
         ),
-      afterPerformAction: (state, legalAction) => {
+      afterPerformAction: (state, legalAction, output) => {
         runtimePorts.resumeResourceControlAfterCreditReplacement(
           state,
           legalAction,
@@ -620,11 +626,12 @@ export function configureActionRuntimeBootstrap({
           cardImplementationRuntimeDeps,
           state,
           legalAction,
+          output,
         );
         resumeRunnerOnPlay(cardImplementationRuntimeDeps, state, legalAction, {
           openFreeMaintenanceChoice,
           resumeGripHardwareReveal,
-        });
+        }, output);
         if (
           state.trace?.status === "corp_bid" &&
           state.pendingChoice?.kind === "bid_amount" &&
@@ -717,6 +724,9 @@ export function configureActionRuntimeBootstrap({
             state,
             effects,
             "after_delayed_install_choice",
+            undefined,
+            undefined,
+            output,
           );
           runtimePorts.appendResolvedEffectsToPayload(legalAction, effects);
         }
@@ -729,16 +739,16 @@ export function configureActionRuntimeBootstrap({
           );
         if (state.corpUpgradeExchange)
           resumeUpgradeExchange(
-            runtimePorts.installCardHost(state),
+            runtimePorts.installCardHost(state, undefined, output),
             legalAction,
           );
         if (state.hqUpgradeInstallSequence)
           resumeHqUpgradeInstall(
-            runtimePorts.installCardHost(state),
+            runtimePorts.installCardHost(state, undefined, output),
             legalAction,
           );
         if (state.executionStack)
-          resumeDamageExecution(runtimePorts.pendingChoiceResolutionHost(state), legalAction);
+          resumeDamageExecution(runtimePorts.pendingChoiceResolutionHost(state, output), legalAction);
         resumeAccessAfterRunnerDraw(state, () =>
           enterAccessFromSuccessfulRun(
             runtimePorts.runAccessTransitionHost(state),

@@ -13,6 +13,7 @@ const originalEngineCard = vi
   .getMockImplementation()!;
 const originalProjection = engineCards.cardSpecImplementationById;
 import type { CardEffectImplementation } from "../../ability-engine/definition-types";
+import { CHRONICLE_DYNAMIC_START_BASE } from "@netgrid/shared";
 import {
   apply,
   applyChoices,
@@ -120,6 +121,7 @@ it.each(["install", "activated", "on_play"] as const)(
       expect(state.pendingChoice).toMatchObject({
         minSelections: 0,
         maxSelections: maximum,
+        stackInspectionChronicle: { originStateVersion: state.stateVersion, startId: CHRONICLE_DYNAMIC_START_BASE, step: 0 },
       });
       expect(state.pendingChoice!.options.map((o) => o.value)).toEqual(
         beforeStack.slice(0, 4),

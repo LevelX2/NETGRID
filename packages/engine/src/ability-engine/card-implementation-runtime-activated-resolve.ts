@@ -1,3 +1,5 @@
+import type { ChronicleOutputContext } from "../mechanics/chronicle-output-context";
+
 import { discloseConcealedRunnerResource } from "../mechanics/concealed-runner-resource-exposure";
 import {
   activatedRunnerIcebreakerCounterEffect,
@@ -66,6 +68,7 @@ export function resolveActivatedCardImplementationAbility(
   state: GameState,
   legalAction: LegalAction,
   continuation?: ActivatedCardEffectContinuation,
+  output?: ChronicleOutputContext,
 ): boolean {
   if (legalAction.runnerPrepaidRunQuote?.stage === "run_payment_continuation") {
     if (!deps.resumePrepaidRunPayment)
@@ -805,6 +808,7 @@ export function resolveActivatedCardImplementationAbility(
           shuffleRemainder,
           maxTaken,
           { kind: "activated", sourceAbilityId: match.binding.sourceAbilityId, effectIndex },
+          output,
         ),
       startLookTopStackTakeOneArrangeRest: (count) =>
         deps.startLookTopStackTakeOneArrangeRestChoice(
@@ -1083,9 +1087,10 @@ export function resumeActivatedCardImplementationAfterPaidCostCleanup(
       { family: "corp_fort_capacity_cleanup" }
     >["paidActivatedAbility"]
   >,
+  output?: ChronicleOutputContext,
 ): void {
   if (state.pendingChoice) throw Error("activated_cost_cleanup_still_pending");
-  resolveActivatedCardImplementationAbility(deps, state, action, receipt);
+  resolveActivatedCardImplementationAbility(deps, state, action, receipt, output);
 }
 
 export function resumeActivatedCardImplementationAfterCreditGain(
@@ -1096,6 +1101,7 @@ export function resumeActivatedCardImplementationAfterCreditGain(
     CardCreditGainContinuation,
     { kind: "card_effect_activated" }
   >,
+  output?: ChronicleOutputContext,
 ): void {
   if (state.pendingChoice || state.pendingCorpCreditGainReplacement)
     throw new Error("Der Credit-Gain ist noch nicht abgeschlossen.");
@@ -1104,6 +1110,7 @@ export function resumeActivatedCardImplementationAfterCreditGain(
     state,
     legalAction,
     continuation,
+    output,
   );
 }
 
@@ -1115,6 +1122,7 @@ export function resumeActivatedCardImplementationAfterDraw(
     CorpDrawContinuation,
     { kind: "card_effect_activated" }
   >,
+  output?: ChronicleOutputContext,
 ): void {
   if (state.pendingChoice || state.pendingCorpDraw || state.runnerDrawSequence)
     throw new Error("Der Karten-Draw ist noch nicht abgeschlossen.");
@@ -1123,5 +1131,6 @@ export function resumeActivatedCardImplementationAfterDraw(
     state,
     legalAction,
     continuation,
+    output,
   );
 }

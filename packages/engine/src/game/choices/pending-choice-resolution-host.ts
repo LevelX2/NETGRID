@@ -1,3 +1,4 @@
+import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 import type {
   AccessDamageFrame,
   OnPlayDamageFrame,
@@ -15,10 +16,12 @@ type ResolveChoice<TResult = void> = (
   state: GameState,
   legalAction: LegalAction,
   playerAction: PlayerAction,
+  output?: ChronicleOutputContext,
 ) => TResult;
 type ResumeChoice<TResult = void> = (
   state: GameState,
   legalAction: LegalAction,
+  output?: ChronicleOutputContext,
 ) => TResult;
 
 export type PendingChoiceResolutionHost = {
@@ -57,11 +60,13 @@ export type PendingChoiceResolutionHost = {
       legalAction: LegalAction,
       continuation: CorpDrawContinuation,
       receipt: CorpDrawCompletionReceipt,
+      output?: ChronicleOutputContext,
     ) => void;
     resumeCardCreditGainContinuation: (
       state: GameState,
       legalAction: LegalAction,
       continuation: CardCreditGainContinuation,
+      output?: ChronicleOutputContext,
     ) => void;
     resolvePdcaDamageReplacementChoice: ResolveChoice;
   };
@@ -110,14 +115,14 @@ export type PendingChoiceResolutionHost = {
     resolveIncubatorTransformChoice: ResolveChoice;
     resolveVirusCounterPurgePreserveChoice: ResolveChoice;
     resolveRunnerProgramReturnChoice: ResolveChoice;
-    resolveRunnerPrivateLookChoice: ResumeChoice;
+    resolveRunnerPrivateLookChoice: (state: GameState, legalAction: LegalAction) => void;
     resolveExposePreventionChoice: ResolveChoice;
     resolveSenatorialFieldTripChoice: ResolveChoice;
     resolveFortHqReplacementChoice: ResolveChoice;
   };
   corp: {
     resolveMulticompile?: ResolveChoice;
-    resumeMulticompileSubtype?: (state: GameState, action: LegalAction) => void;
+    resumeMulticompileSubtype?: (state: GameState, action: LegalAction, output?: ChronicleOutputContext) => void;
     resolveRunnerBadPublicityResponse?: ResolveChoice;
     resolveInstalledIceSwapChoice?: ResolveChoice;
     resumeInstalledIceSwapRez?: ResumeChoice;
@@ -195,6 +200,7 @@ export type PendingChoiceResolutionHost = {
     resolveHostedCreditWithdrawal?: ResolveChoice;
     resumeOnPlayAfterDamage: (
       state: GameState, action: LegalAction, caller: OnPlayDamageFrame,
+      output?: ChronicleOutputContext,
     ) => void;
     resumePreventableTrashCostContinuation: ResumeChoice;
     resolveCardImplementationAccessPaymentChoice: ResolveChoice;

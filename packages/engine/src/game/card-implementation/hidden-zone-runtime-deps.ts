@@ -335,8 +335,10 @@ export function createHiddenZoneCardImplementationRuntimeDeps(
       ),
     startLookTopStackTakeMatchingChoice: (
       state, legalAction, sourceCardId, sourceDefinitionId, count, allowedTypes,
-      costPerTaken, revealTakenToCorp, shuffleRemainder, maxTaken, authority,
+      costPerTaken, revealTakenToCorp, shuffleRemainder, maxTaken, authority, output,
     ) => {
+      if (!output || output.originStateVersion !== state.stateVersion + 1)
+        throw Error("stack_inspection_current_output_missing");
       const profile = { count, allowedTypes, costPerTaken, shuffleRemainder,
         ...(maxTaken === undefined ? {} : { maxTaken }) };
       const origin = bindStackInspectionOrigin(state,
@@ -346,7 +348,12 @@ export function createHiddenZoneCardImplementationRuntimeDeps(
         { ...host.hiddenZone.searchActivationTargetHost(state), ...(legalAction ? { legalAction } : {}) },
         { sourceCardId, sourceDefinitionId, ...profile, revealTakenToCorp },
       );
-      if (state.pendingChoice) state.pendingChoice.stackInspectionOrigin = origin;
+      // Every successful actual start reserves once, including an empty installation.
+      const cursor = output.reserveStart();
+      if (state.pendingChoice) {
+        state.pendingChoice.stackInspectionOrigin = origin;
+        state.pendingChoice.stackInspectionChronicle = cursor;
+      }
       return result;
     },
     startLookTopStackTakeOneArrangeRestChoice: (
