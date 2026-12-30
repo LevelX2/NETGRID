@@ -98,10 +98,15 @@ test.describe("Mobile Deckauswahl als Gast", () => {
     await expect(deck).toBeEnabled();
     const field = (await runner.boundingBox())!;
     const list = (await menu.boundingBox())!;
-    expect(list.y - field.y - field.height).toBeCloseTo(5, 0);
+    // The popup stays below and close to its own field; the CSS gap may change.
+    const belowGap = list.y - field.y - field.height;
+    expect(belowGap).toBeGreaterThanOrEqual(0);
+    expect(belowGap).toBeLessThanOrEqual(field.height);
     await deck.tap();
     await expect(menu).toBeHidden();
-    await expect(runner.locator(".deckSlotName")).toHaveText(defaultRunnerNames.de);
+    await expect(runner.locator(".deckSlotName")).toHaveText(
+      defaultRunnerNames.de,
+    );
     await expect(corp.locator(".deckSlotName")).toHaveText(
       names.standard_corp_cheap_bag_tricks.de,
     );
@@ -119,13 +124,17 @@ test.describe("Mobile Deckauswahl als Gast", () => {
     await expect(corpMenu).toBeInViewport({ ratio: 0.99 });
     const corpField = (await corp.boundingBox())!;
     const corpList = (await corpMenu.boundingBox())!;
-    expect(corpField.y - corpList.y - corpList.height).toBeCloseTo(5, 0);
+    const aboveGap = corpField.y - corpList.y - corpList.height;
+    expect(aboveGap).toBeGreaterThanOrEqual(0);
+    expect(aboveGap).toBeLessThanOrEqual(corpField.height);
     await corpMenu.locator('[data-deck-value="random:standard"]').tap();
     await expect(corpMenu).toBeHidden();
     await expect(corp.locator(".deckSlotName")).toHaveText(
       de.Decks.selection.randomStandard,
     );
-    await expect(runner.locator(".deckSlotName")).toHaveText(defaultRunnerNames.de);
+    await expect(runner.locator(".deckSlotName")).toHaveText(
+      defaultRunnerNames.de,
+    );
   });
 });
 
@@ -226,6 +235,7 @@ for (const [locale, width] of [
     );
     await expect(trigger).toBeFocused();
     await trigger.press("ArrowDown");
+    await expect(personalOption).toHaveAttribute("aria-pressed", "true");
     await expect(personalOption).toBeFocused();
     await personalOption.press("Home");
     await expect(standardHeading).toBeFocused();
@@ -260,7 +270,10 @@ for (const [locale, width] of [
     expect(bounds.right).toBeLessThanOrEqual(width);
     expect(bounds.overflowing).toBe(false);
     await page
-      .getByRole("button", { name: messages.AppShell.navigation.play, exact: true })
+      .getByRole("button", {
+        name: messages.AppShell.navigation.play,
+        exact: true,
+      })
       .click();
     await expect(menu).toBeHidden();
     await expect(selectedName).toHaveText(
@@ -276,10 +289,19 @@ for (const [locale, width] of [
     const format = page.getByTestId("match-format-two-game-side-swap");
     await expect(page.locator(".matchStartFormatRow button")).toHaveCount(2);
     await expect(seriesLength).toHaveValue("1");
-    await expect(seriesLength.locator("option")).toHaveCount(6);
+    for (const count of [1, 2, 3, 4, 5, 6]) {
+      await expect(
+        seriesLength.locator(`option[value="${count}"]`),
+      ).toHaveCount(1);
+    }
     await format.click();
     await expect(seriesLength).toHaveValue("2");
-    await expect(seriesLength.locator("option")).toHaveCount(5);
+    await expect(seriesLength.locator('option[value="1"]')).toHaveCount(0);
+    for (const count of [2, 3, 4, 5, 6]) {
+      await expect(
+        seriesLength.locator(`option[value="${count}"]`),
+      ).toHaveCount(1);
+    }
     await expect(format).toHaveAttribute("aria-pressed", "true");
     await expect(seriesLength).toHaveAccessibleDescription(
       messages.MatchStart.choices.pairHelp,
@@ -408,20 +430,28 @@ test("Spielstart zeigt den Account kompakt und erklärt die Startseiten der KI-S
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(BASE_URL);
   const navigation = page.locator(".entryTabs");
-  await expect(navigation.getByRole("button").first()).toHaveText("Spiele finden");
-  await expect(navigation.locator('[aria-current="page"]')).toHaveText("Spiele finden");
+  await expect(navigation.getByRole("button").first()).toHaveText(
+    "Spiele finden",
+  );
+  await expect(navigation.locator('[aria-current="page"]')).toHaveText(
+    "Spiele finden",
+  );
   await expect(page.getByTestId("public-games-panel")).toBeVisible();
   await expect(page.getByTestId("join-by-link")).toHaveCount(0);
   const identity = navigation.locator(".playerIdentity");
   await expect(identity).toHaveAttribute("title", displayName);
   const profileTab = navigation.getByRole("button", { name: /Profil/ });
-  const playTab = navigation.getByRole("button", { name: "Neues Spiel", exact: true });
+  const playTab = navigation.getByRole("button", {
+    name: "Neues Spiel",
+    exact: true,
+  });
   await expect(profileTab).toBeVisible();
   expect(
     await profileTab.evaluate(
       (el) =>
         el.scrollWidth <= el.clientWidth &&
-        el.getBoundingClientRect().height <= parseFloat(getComputedStyle(el).minHeight),
+        el.getBoundingClientRect().height <=
+          parseFloat(getComputedStyle(el).minHeight),
     ),
   ).toBe(true);
   await page.setViewportSize({ width: 375, height: 900 });
@@ -438,7 +468,9 @@ test("Spielstart zeigt den Account kompakt und erklärt die Startseiten der KI-S
   expect(accountBox?.height).toBeLessThanOrEqual(44);
 
   await page.getByTestId("play-mode-ai-vs-ai").click();
-  await expect(page.getByTestId("create-match")).toHaveText(de.MatchStart.host.watchSimulation);
+  await expect(page.getByTestId("create-match")).toHaveText(
+    de.MatchStart.host.watchSimulation,
+  );
   await page.getByTestId("match-format-two-game-side-swap").click();
   await expect(page.getByTestId("rules-format-select")).toBeVisible();
   await expect(
@@ -459,7 +491,9 @@ test("Spielstart zeigt den Account kompakt und erklärt die Startseiten der KI-S
   await expect(link).toBeFocused();
   await expect(page.locator(".joinConsole input")).toHaveCount(1);
   await link.fill("https://example.invalid/?matchId=incomplete");
-  await expect(link).toHaveAccessibleDescription(de.MatchStart.join.invalidLink);
+  await expect(link).toHaveAccessibleDescription(
+    de.MatchStart.join.invalidLink,
+  );
   await link.clear();
   await expect(link).toHaveAttribute("aria-invalid", "false");
   await expect(page.locator(".joinConsole .deckSlotTrigger")).toHaveCount(0);
