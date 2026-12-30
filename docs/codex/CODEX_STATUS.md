@@ -160,15 +160,21 @@ and require 13 named decks instead of fixed global group counts. All 18 harmless
 counterprobes pass, all 18 deliberately broken observations fail, and the 234
 restored variants pass. The 18-root strict typecheck has no diagnostics.
 Existing declarations and parameters are preserved; production code is unchanged.
-At 07:55 CET on 30 December the queue showed 13 ready and 122 blocked
-among 135 open BT packets. Local [Meister D acceptance](../architecture/ai/projekt-meister.md#was-sich-seit-der-modulprüfung-geändert-hat)
+The 30 December local review accepted 117 of the 121 assigned packets and
+BT-149 separately from existing evidence. The 118 acceptances cover 215
+distinct files and 2,316 passing variants. These include 2,273 local results,
+one existing Linux result for BT-024 and 42 existing random-play results.
+No random-play series was started for BT-149. Seed 206894 remains a separate
+engine issue. Changes to 25 test files are on codex/bt-lokal-121 through
+390601c4c3, pending integration. The other 93 scopes were accepted unchanged.
+The three remaining sections alongside BT-021 are now accepted.
+Of 152 accepted BT packets, the earlier 34 are already integrated.
+BT-091 (draw horizon and two timeouts), BT-137 (native Linux evidence)
+and BT-143/144 (seven unmet decision-report scenarios) remain blocked.
+Local [Meister D acceptance](../architecture/ai/projekt-meister.md#was-sich-seit-der-modulprüfung-geändert-hat)
 and a fresh comparison of 78 declarations on b880cb4b59 released BT-003,
-BT-093 and BT-095 through BT-105. The 122 holds include eight Cloud E2E
-prerequisites, BT-122 and 113 holds recorded since the initial handoff.
-Seven files have only limited
-follow-up scopes. The accepted BT-021 slice leaves three other assignments
-in human-ai-interruption.test.ts open. Accepted links are in the existing
-archive; each remaining assignment occurs once in the queue.
+BT-093 and BT-095 through BT-105. These 13 ready packets and the four
+blocked packets leave open scopes in 11 files.
 The project register binds all source hashes, old acceptances and task links;
 six newer paths and new cases in older files remain outside this fixed scope.
 The original inventory records assignment evidence; runtime acceptance is
