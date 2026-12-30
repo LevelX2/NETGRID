@@ -27,7 +27,7 @@
   z-index: -1;
   background:
     linear-gradient(90deg, #00151ded, #00151dbb 28%, transparent 62%),
-    linear-gradient(#00141b99, transparent 26%);
+    linear-gradient(#00141b99, transparent 26%, transparent 78%, #00141bcc);
 }
 .betaGate header,
 .betaGateControls {
