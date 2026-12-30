@@ -33,7 +33,7 @@ ist mit `eeeca861e7` integriert. Die [beiden HIGH-Gruppen aus RGE-16](#auswertun
 sind mit `6f65f6102b` integriert. Die [Vorschauen aus RGE-17](#auswertung-rge-17)
 sind mit `47f00288af` integriert. Die [Kartenliste](#karten-und-funktionen-aus-rge-u02)
 ordnet die vier eingesparten Kopien ihren Aufrufern zu.
-Die lokale Auswertung bis RGE-18 umfasst **1.217 von 1.637** ursprünglichen
+Die lokale Auswertung bis RGE-19 umfasst **1.294 von 1.637** ursprünglichen
 Pfaden. Lieferung, lokale Korrektur und abschließende Abnahme werden
 getrennt geführt.
 
@@ -72,15 +72,21 @@ getrennt geführt.
   ist geliefert und [lokal ausgewertet](#auswertung-rge-18). Alle 89 Pfade
   sind zugeordnet. Der [Optimierungsplan für Runner-Vorschauen](#optimierungsplan-für-runner-vorschauen)
   enthält zwei Vorschläge für gemeinsame Funktionen und eine Messaufgabe.
-- [RGE-19](https://chatgpt.com/space/page_dd226e4d9f6c81918cbb9722b7b39a8e) bis
+  Die Auswertung ist mit `04eae79b26` auf lokalem `main` integriert.
+- [RGE-19](https://chatgpt.com/space/page_dd226e4d9f6c81918cbb9722b7b39a8e)
+  ist geliefert und [lokal ausgewertet](#auswertung-rge-19). Der
+  [Optimierungsplan für die Laufzeit](#optimierungsplan-für-die-laufzeit)
+  priorisiert die doppelte Kartenabfrage, die Brecherstärke und die
+  wiederholte Suche nach Virusregeln.
+- [RGE-20](https://chatgpt.com/space/page_096b4f3b1df88191b281d3a275e5aecd) bis
   [RGE-22](https://chatgpt.com/space/page_6745b8f4d2388191b20a92ee0538c48e) sowie der
   [Gesamtabgleich RGE-23](https://chatgpt.com/space/page_d50ee2d5a9188191a214b6bb874e7bdc)
   sind geliefert. Dot meldet Einzelbelege für alle 1.637 historischen
   Pfade. Die lokale Auswertung dieser weiteren Rückgaben steht noch aus.
 - Die sechs [P2-Aufträge nach dem Piloten](#p2-aufträge-nach-dem-piloten)
   betreffen die Vorschau aus RGE-13, eine wiederholte Suche und die vier
-  umgesetzten Vorschläge zur Wiederverwendung. Als Nächstes die 77 Pfade
-  aus RGE-19 für Laufzeit, Schnittstellen und Verdrahtung abgleichen.
+  umgesetzten Vorschläge zur Wiederverwendung. Als Nächstes die 62 Pfade
+  aus RGE-20 für Testaufbau, Hilfsdaten und Szenarien abgleichen.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -431,6 +437,82 @@ Angebot, Kosten, Spielersichten, Zufallsfolge und StateHash übereinstimmen.
 Geänderte Finanzierung, ein anderes Timing oder ein Zweig gleicher Version
 müssen getrennt bleiben. Die Neuprüfung externer Aktionen in `applyAction`
 bleibt in jedem Fall erhalten.
+
+## Auswertung RGE-19
+
+Die 77 Pfade der vier Abschnitte (16, 22, 14 und 25) stimmen in Reihenfolge
+und Git-Objektkennung mit dem Auftrag auf `cc7ddd1179` überein. Auf
+`04eae79b26` sind 64 unverändert. Die 13 geänderten TypeScript-Dateien
+betreffen vor allem Installation und Zahlung, die Fortsetzung von Auswahlen,
+Zugbeginn, Forts und Virusmarker. Die Nachprüfung ergab keinen neuen HIGH-
+oder MEDIUM-Befund.
+
+**Laufzeit und Zuständigkeit.** Alle 420 Deklarationen in den
+[Portbindungen](../../../packages/engine/src/game/engine-runtime-internal/runtime-port-bindings.ts)
+haben genau eine gleichnamige Zuweisung aus der deklarierten Gruppe.
+Nach dem Start waren alle 420 Funktionen gebunden. Der [Startpfad](runtime-port-architecture.md#komposition)
+hat einen produktiven Aufrufer je Modulinstanz. Der isolierte Registry-Test
+belegt nur das Verhalten der Registry. Für die echte Verdrahtung bei
+Änderungen den Abgleich von Gruppe, Name und Zuweisung wiederholen.
+Bei Entwicklungsmarkern prüft [applyAction](../../../packages/engine/src/game/apply-action.ts)
+die [Auswahl](../../../packages/engine/src/game/choices/choice-validation.ts)
+vor der Auflösung. Der [Resolver](../../../packages/engine/src/game/engine-runtime-internal/turn-corp-runtime.ts)
+liest den Wert aus der angebotenen Option und prüft Bestand und Ziel.
+
+**Lokale Nachweise.** Elf Laufzeittests und drei Tests zu Cockroach,
+Incubator und Virusbereinigung bestanden. Das [Strukturskript](../../../scripts/check-engine-source-structure.mjs)
+bestand den Selbsttest und erfasste 1.052 Produktionsdateien ohne relativen
+Importzyklus. Seine Liste der 28 Portdateien stimmt mit den Portdateien des
+Auftrags überein. Seit der Beauftragung änderte sich am Skript nur der Selbsttest.
+Zur Wiederholung die fünf Testdateien der RGE-19-Liste und im
+[Mechaniktest](../../../packages/engine/src/index-tests/releases/mechanic-package-smokes-v190-v191.test.ts)
+die drei Fälle für zufälligen HQ-Abwurf, Würfe am Zugbeginn und Bereinigung
+wählen.
+
+Zwei zusätzliche Gegenproben liefen im Speicher. Für zwei verschiedene Seeds
+wurden Pflichtziehen, Angebote, beide Spielersichten und Replay-Hashes über
+Paket und Laufzeitfassade in wechselnder Reihenfolge verglichen. Das jeweils
+andere Spiel blieb unverändert. Zehn Vergleiche der beiden Kartenabfragen
+bei gleicher Zustandsversion ergaben dieselben erwarteten Antworten und
+unveränderte StateHashes. Geprüft wurden beide Seiten, verdeckte Installation,
+zwei Kopien und die Rückkehr auf die Hand. Diese Stichproben decken keine
+vollständigen Partien ab.
+
+### Optimierungsplan für die Laufzeit
+
+1. **Doppelte Kartenabfrage entfernen.** Dots LOW-Befund ist bestätigt.
+   [hasInstalledUniqueCardDefinition und runnerHasInstalledCardDefinition](../../../packages/engine/src/game/engine-runtime-internal/lookup-runtime-services.ts)
+   suchen beide für die übergebene Seite nach einer installierten Definition.
+   Die [Suchaktion](../../../packages/engine/src/game/engine-runtime-internal/hidden-zone-search-runtime.ts)
+   prüft die Einzigartigkeit separat. Für den zweiten Namen ergab die
+   Suche im gesamten Repository nur sechs Stellen in Definition, Port und
+   Bindungen. Zuerst diesen ungenutzten Anschluss entfernen und die
+   verbleibende Funktion nach der tatsächlichen Prüfung benennen.
+   Die zehn Gegenfälle einschließlich der letzten entfernten Kopie sichern.
+2. **Brecherstärke einheitlich lesen.** Die [Aktionsausführung](../../../packages/engine/src/game/engine-runtime-internal/action-runtime-bootstrap.ts)
+   und der [Ereigniskontext](../../../packages/engine/src/game/engine-runtime-internal/flow-runtime-bootstrap.ts)
+   wählen identisch zwischen aktueller Begegnungsstärke und sichtbarer
+   eigener Stärke. Diese Entscheidung in einer Funktion mit Zustand und
+   Karteninstanz bündeln. Trash und Ereignisausgabe bleiben getrennt.
+   Negative Stärke, Stärke null und das Ende der Begegnung vergleichen.
+   Der [Runbeginn](../../../packages/engine/src/game/engine-runtime-internal/encounter-movement-runtime-hosts.ts)
+   liest nur die eigene Stärke und bleibt als Gegenfall getrennt.
+3. **Wiederholte Kartensuchen reduzieren.** Die [Zählerabfragen](../../../packages/engine/src/game/engine-runtime-internal/counter-turn-runtime-services.ts)
+   durchsuchen die Kartendefinitionen bei jedem Aufruf. Beim zufälligen
+   [HQ-Abwurf](../../../packages/engine/src/game/engine-runtime-internal/pending-choice-runtime-hosts.ts)
+   wird Cockroach für Schwelle und Ergebnis erneut gesucht. Für Incubator
+   folgt bei positivem Bestand eine weitere Suche nach der [Würfelregel](../../../packages/engine/src/game/engine-runtime-internal/turn-runner-start-runtime-resolvers.ts).
+   Zuerst die Aufrufe zählen. Eine gemeinsame Auflösung pro Effekt soll
+   die eindeutige Definition und den Zählertyp liefern. Den Bestand immer
+   aus dem aktuellen Spiel lesen. Die [Cockroach-Schwelle](../../../packages/cards/src/specs/originalset-v1/onr_v1_013_cockroach.card-spec.ts)
+   und die [Incubator-Würfelregel](../../../packages/cards/src/specs/originalset-v1/onr_v1_034_incubator.card-spec.ts)
+   bleiben eigenständig. Fehlende und mehrdeutige Zuordnungen, Schwellenwechsel,
+   Bereinigung, Zufallsfolge und Replay gegenprüfen. Ein Zeitgewinn ist nicht gemessen.
+
+Bei der nächsten Änderung der [Stärke- und Kostenfunktionen](../../../packages/engine/src/game/engine-runtime-internal/card-strength-cost-runtime-services.ts)
+die beiden ungenutzten Parameter `deps` und `_runtime` samt Aufrufern und
+zugehörigem Test bereinigen. Für reine Weiterleitungen ohne doppelte Entscheidung
+ist kein Umbau vorgesehen.
 
 ## Auswertung RGE-18
 
@@ -1026,9 +1108,9 @@ nachgewiesen.
 Die Dateilisten aus RGE-01 bis RGE-22 enthalten alle **1.637 Pfade** des
 [Ausgangsstands cc7ddd1179](https://github.com/LevelX2/NETGRID/commit/cc7ddd1179dfc29a16dd80fe636469c03d26a5cb)
 genau einmal. Die ursprüngliche Bestandsaufnahme bezieht sich auf diese
-Version. Der Abgleich mit `47f00288af` ergibt 1.424 unveränderte und 213
-geänderte Dateien in allen 22 Fachpaketen. Von den 89 ursprünglichen
-Pfaden in RGE-18 haben sich drei geändert. Für den nächsten Abgleich
+Version. Der Abgleich mit `04eae79b26` ergibt 1.424 unveränderte und 213
+geänderte Dateien in allen 22 Fachpaketen. Von den 77 ursprünglichen
+Pfaden in RGE-19 haben sich 13 geändert. Für den nächsten Abgleich
 `git diff --name-status cc7ddd1179 HEAD -- packages/engine/src packages/engine/vitest.config.ts`
 verwenden und die Änderungen gegen die Dateiliste jedes Auftrags prüfen.
 

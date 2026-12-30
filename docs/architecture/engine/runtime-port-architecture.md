@@ -1,7 +1,7 @@
 # Runtime Port Architecture
 
 Status: current  
-Stand: 2026-08-12
+Stand: 2026-12-30
 
 ## Zweck
 
@@ -11,15 +11,21 @@ Die interne Engine-Runtime wird über statisch typisierte Domain-Ports komponier
 
 `packages/engine/src/game/engine-runtime-internal/runtime-composition.ts` erzeugt die fachlichen Portgruppen in expliziter Abhängigkeitsreihenfolge.
 
-`initializeRuntimeComposition(runtimeDomainDeps)`:
+Beim Laden von [runtime-bootstrap.ts](../../../packages/engine/src/game/engine-runtime-internal/runtime-bootstrap.ts)
+ruft die Engine `initializeRuntimeComposition(runtimeDomainDeps)` einmal
+pro Modulinstanz auf. Die Funktion baut zuerst `turnCorpRuntime` auf und
+stellt diese Gruppe am gemeinsamen Objekt bereit. Die weiteren Factories
+erhalten dieselbe Objektreferenz. Erst nach dem Aufbau aller Gruppen
+ergänzt die Komposition die Abhängigkeiten gemeinsam und ruft
+[installRuntimePortBindings](../../../packages/engine/src/game/engine-runtime-internal/runtime-port-bindings.ts) auf.
 
-1. erzeugt die Domain-Factories gegen ein stabiles gemeinsames `RuntimeDeps`-Objekt;
-2. ergänzt dieses Objekt schrittweise um die bereits gebauten Portgruppen;
-3. baut den vollständigen Portgraphen auf;
-4. übernimmt die fertigen Gruppen in dasselbe Dependency-Objekt;
-5. installiert die öffentlichen internen Bindungen genau einmal über `installRuntimePortBindings(ports)`.
-
-Factories dürfen `runtimeDomainDeps` als stabiles Objekt capturen. Öffentliche Engine-Aufrufe erfolgen erst nach Abschluss dieser Initialisierung.
+Die einmalige Initialisierung ergibt sich aus dem Startpfad. Die
+[Tests der RuntimePortRegistry](../../../packages/engine/src/game/engine-runtime-internal/runtime-port-contracts.test.ts)
+prüfen fehlende Gruppen und Mehrfachinstallation an einer separaten Registry.
+Die produktive Zuweisung der exportierten Funktionen läuft direkt.
+Die [Fassadentests](../../../packages/engine/src/game/engine-runtime.test.ts)
+vergleichen die öffentlichen Einstiege und deren Ergebnisse. Öffentliche
+Engine-Aufrufe erfolgen erst nach Abschluss der Initialisierung.
 
 ## Typvertrag
 
