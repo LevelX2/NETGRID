@@ -2087,8 +2087,18 @@ Bei `method: comparison` trennt der Zugendvergleich die Wege.
 Bei `method: reference_ice` bleibt die bisher bevorzugte Karteninstanz
 am besseren Ziel erhalten. `leaders` enthält anschließend die konkrete
 Variante. Erst `reason: change` bestätigt den Wechsel nach der
-Risikoprüfung. Bei einer mitführenden Referenz, unvollständiger Evidenz
-oder ungeklärter Kartenbindung bleibt die bisherige Wahl bestehen.
+Risikoprüfung. Beim Vergleich zweier Zentralschutzziele bleibt die
+bisherige Wahl bei einer mitführenden Referenz, unvollständiger Evidenz
+oder ungeklärter Kartenbindung bestehen.
+
+Beim [freien Vergleich der Folgeabwehr](corp-plan-contracts.md#abwehr-bis-zur-wertung)
+bezeichnet `target: rd` das spätere Schutzziel. Der aktuelle Klick kann
+dem Fortbau oder dem Einkommen dienen. Bei `funded_rd_followup` zeigt
+`funded_stop` mit dem Wert 1 den Unterschied zwischen belegter und
+fehlender Finanzierung. `first_window_rez` gibt den Abstand in Credits
+an, wenn beide Wege die spätere Abwehr bezahlen können. Die Zahlen
+verändern den linearen Wert nicht. Die Nachrechnung prüft Auswahl und
+Abstände gegen die ursprüngliche Spitzengruppe.
 
 [Zwei Data Walls](../../../packages/ai/src/simulation/corp-draw-tie-copies.native.test.ts)
 sind in der kontrollierten Probe austauschbar. Bei

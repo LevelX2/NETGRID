@@ -2,6 +2,7 @@ import type { CorpTurnForecast } from "@netgrid/engine";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import {
   assessAccessAfterSaving,
+  heldRdDefense,
   assessCorpAgendaWindowRisk,
   type AgendaRezLedger,
   type AgendaRiskNotes,
@@ -118,7 +119,44 @@ export function forecastScoreWindows(
           plan.advance <= turns[0]!
             ? nextScoreDefense(current, card, site.id, terms, free)
             : undefined;
+        const spareClicks = last.budget - last.money - last.counters;
+        const spareCredits = last.cash - terms.afterScore;
+        // Move one marker from the first to the second turn if necessary.
+        // No unobserved draw or speculative future income pays for the ICE.
+        const defense =
+          plan.kind === "second" &&
+          !plan.funding &&
+          !plan.gainDebt &&
+          plan.turns[0]!.budget > 0 &&
+          spareClicks > 0 &&
+          !risk.terminalAccessPossible &&
+          !schedule.access &&
+          afterSaving?.access === 0 &&
+          savings?.rdAfterSaving?.terminal &&
+          savings.rdAfterSaving.access > 0 &&
+          input.playerView.own.gripOrHq.some(
+            (c) => c.instanceId === card.instanceId,
+          )
+            ? heldRdDefense(
+                input,
+                window.heldRdIce,
+                risk,
+                ledger,
+                savings,
+                site.id,
+              )
+            : undefined;
+        const margin = defense && spareCredits - defense.install - defense.rez;
         schedule.opportunity = {
+          ...(defense && margin !== undefined
+            ? {
+                rdFollowUp: {
+                  ...defense,
+                  margin,
+                  status: margin >= 0 ? "funded" : "short",
+                },
+              }
+            : {}),
           ...(plan.kind === "second" && savings?.rdAfterSaving
             ? { rdAfterSaving: savings.rdAfterSaving }
             : {}),
@@ -143,8 +181,8 @@ export function forecastScoreWindows(
                 ),
             ),
           runnerTurns: plan.turns.length,
-          spareClicks: last.budget - last.money - last.counters,
-          spareCredits: last.cash - terms.afterScore,
+          spareClicks,
+          spareCredits,
           remainingPoints: Math.max(
             0,
             view.agendaPointsToWin - view.own.agendaPoints - terms.points,

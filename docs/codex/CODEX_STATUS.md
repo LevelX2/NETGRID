@@ -113,7 +113,11 @@ prepare a defensive activation earned by scoring next turn.
 [Follow-up checks](../architecture/ai/projekt-meister.md#folgeabwehr-vor-dem-zweiten-runner-zug)
 distinguish a stop that delays scoring from one that preserves the
 deadline. Two single accesses after saving can win even without R&D
-Interface. Existing series cannot establish a win-rate advantage for H.
+Interface. In a free tie, H can now
+[keep a second ICE for R&D](../architecture/ai/projekt-meister.md#zwei-ice-schon-beim-ersten-klick)
+when the installation, both activations and all advances fit the same
+budget. The priority rule for immediate threats is unchanged. Existing
+series cannot establish a win-rate advantage for H.
 
 ### Proper Engine
 

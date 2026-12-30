@@ -1,5 +1,8 @@
+import { legalActionResourceCost } from "../../runtime/action-cost";
+import { readCorpIceInstallFacts } from "./ice-install-facts";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import {
+  type CorpTurnForecast,
   visibleRunnerNextTurnPreparationCreditGain,
   visibleRunnerPreparationIncomePerClick,
 } from "@netgrid/engine";
@@ -638,6 +641,92 @@ export function assessAccessAfterSaving(
         }
       : {}),
   };
+}
+
+// A held card counts only if it is available now AND still closes the
+// saved Runner's route on the repriced endpoint. Keep the first bill even
+// if a later protection assessment would choose different layers.
+export function heldRdDefense(
+  input: AiDecisionInput,
+  placement: ReturnType<CorpTurnForecast["wait"]>["heldRdIce"],
+  first: Extract<CorpAgendaWindowRisk, { knowledge: "known" }>,
+  ledger: AgendaRezLedger,
+  saving: { clicks: number; saved: number },
+  fort: string,
+) {
+  if (!placement) return;
+  const { source, install, projectedView: view } = placement;
+  const allowed = ledger.get(first);
+  const rig = view.opponent.rig;
+  if (
+    !allowed ||
+    !rig ||
+    view.stateVersion !== first.stateVersion ||
+    allowed.has(source)
+  )
+    return;
+  const card = input.playerView.own.gripOrHq.find(
+    (c) => c.instanceId === source,
+  );
+  const offers = input.legalActions.filter(
+    (a) =>
+      a.type === "install_card" &&
+      a.source === source &&
+      a.payload?.placement === "ice" &&
+      a.payload.serverId === "rd",
+  );
+  if (offers.length !== 1) return;
+  const action = offers[0]!;
+  const facts = readCorpIceInstallFacts(input, action, card, "rd");
+  if (
+    facts.position !== "not_excluded_by_position" ||
+    legalActionResourceCost(action, "credits") !== install ||
+    legalActionResourceCost(action, "clicks") !== 1 ||
+    action.payload?.postInstallRezQuoteMandatoryAgendaPointCost !== 0 ||
+    action.payload.postInstallRezQuoteMandatoryAdditionalCostKind ||
+    action.targetRequirements.length ||
+    action.choiceRequirements?.length
+  )
+    return;
+  const probe = assessBudget(
+    {
+      ...input,
+      playerView: { ...view, legalActions: [], publicEvents: [] },
+      legalActions: [],
+      eventTail: [],
+    },
+    0,
+    new Set([...allowed.keys(), source]),
+    undefined,
+    ledger,
+    undefined,
+    {
+      clicks: saving.clicks,
+      credits: first.runnerCredits + saving.saved,
+      income: visibleRunnerPreparationIncomePerClick(rig),
+    },
+  );
+  if (
+    probe.knowledge !== "known" ||
+    probe.terminalAccessPossible ||
+    ![fort, "rd"].every((id) =>
+      probe.servers.some(
+        (s) => s.serverId === id && s.accessProbability.numerator === 0,
+      ),
+    )
+  )
+    return;
+  const charged = ledger.get(probe);
+  if (
+    !charged ||
+    charged.get(source) !== facts.rezCredits ||
+    [...charged].some(
+      ([id, cost]) =>
+        id !== source && (!allowed.has(id) || cost > allowed.get(id)!),
+    )
+  )
+    return;
+  return { install, rez: facts.rezCredits };
 }
 
 function assessBudget(

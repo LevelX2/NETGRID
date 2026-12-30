@@ -98,6 +98,12 @@ export type ScoreSchedule = ReturnType<typeof scoreSchedule> & {
       exposure: number;
       terminal: boolean;
     };
+    rdFollowUp?: {
+      install: number;
+      rez: number;
+      margin: number;
+      status: "funded" | "short";
+    };
     // Counterfactual at the same endpoint, keeping the Engine's next-score
     // reserve instead of committing it to the full activation bill.
     scoreFirst?:

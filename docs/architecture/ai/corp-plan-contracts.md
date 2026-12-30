@@ -666,6 +666,37 @@ dieselben finanzierten ICE. Künftige Ziehkarten und Einbauten bleiben
 offen. Ein heute geschlossener F&E-Zugang zählt im privaten Vergleich
 nur als `covered`, wenn er auch dann geschlossen bleibt.
 
+**Ein zweites ICE für F&E behalten.** Bei einem abgeschlossenen Zugende
+mit genau einem ICE in HQ und einer eingebauten Agenda kann die private
+[Engine-Vorschau](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+den Einbaupreis und das Brett mit diesem ICE vor F&E liefern. Diese
+bedingte Rechnung enthält keinen Befehl für den nächsten Zug. Die
+[Verteidigung](../../../packages/ai/src/corp/defense/corp-agenda-window-risk.ts)
+verlangt ein eindeutiges aktuelles Angebot derselben Kopie zum selben
+Preis. Sie prüft Fort und F&E gegen den Runner nach dem Sparzug neu.
+Die bisherige gemeinsame Aktivierungsreserve bleibt gebunden. Nur die
+zusätzlich bezahlte Kopie darf den Schutz ergänzen.
+
+Für die einzige aus HQ verlagerte Agenda weist `opportunity.rdFollowUp`
+Einbau, Aktivierung und Restbetrag nach allen Entwicklungen und
+Wertungsauflagen aus. Ein Klick für den Einbau vor dem zweiten
+Runner-Zug muss sich freimachen lassen. Die Rechnung setzt kein weiteres
+Einkommen voraus. Ein negativer Rest ergibt `short`, sonst `funded`.
+Bei fehlendem Beleg bleibt das Feld aus. Der heutige Zugriff und die
+Folgen eines Sparzugs ohne Einbau bleiben getrennt sichtbar.
+
+Im freien [Vergleich von H](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+darf `funded_rd_followup` einen Gleichstand an der Spitze auflösen.
+Die Wege müssen dieselbe geschützte Wertung im zweiten Folgezug und
+gleiches unmittelbares Risiko aufweisen. Erst nach dem Sparzug droht
+eine Niederlage über F&E. Vorrang hat ein nachweislich finanzierter
+Stopp. Unter mehreren solchen Wegen zählt die geringere gemeinsame
+Aktivierungsreserve im ersten Runner-Zug. Bleibt die Wahl mehrdeutig,
+entscheidet dieses Kriterium nicht. Es gibt keine zusätzlichen Punkte.
+Die allgemeine Risikoprüfung, P2 und die erneute Wahl an jedem
+Entscheidungsfenster gelten weiter. Die [Kontrollstellung](projekt-meister.md#zwei-ice-schon-beim-ersten-klick)
+prüft Einbau, beide Aktivierungen und Wertung bis zum tatsächlichen Ergebnis.
+
 Passen die fehlenden Marker schon in den nächsten Zug, kann die volle
 Aktivierungsrechnung die Wertung um einen Zug verschieben. Liefert die
 Engine für dieselbe Agenda, dasselbe Fort und dieselbe Zustandsversion
@@ -1054,8 +1085,10 @@ Nur die allgemeine Pflicht `priority-band:P3` darf so erfüllt werden.
 Ein gebundener Halteauftrag, eine Auslosung, harte Planbindungen und
 konkrete Pflichten bleiben maßgeblich. Eine weiche HQ-Fortsetzung wird
 nur bei passendem Gegenangebot zum selben Ausgangsbefehl erneut geprüft.
-Der Wechsel verlangt einen Vorsprung gegenüber der bisherigen Wahl,
-einen eindeutig bestimmten Sieger und den
+Beim Wechsel zum Wertungsfort muss die Spitzengruppe vor der bisherigen
+Wahl liegen. Für die spätere Finanzierung gilt zusätzlich der
+[freie Gleichstandsvergleich](#abwehr-bis-zur-wertung).
+Der Fortwechsel verlangt einen eindeutig bestimmten Sieger und den
 [Nachweis](../../../packages/ai/src/simulation/corp-fort-opportunity.ts)
 für genau diese Agenda am gewählten Ort hinter dem zugehörigen ICE.
 Ein bereits genutztes Fort muss vorher frei sein und alle bisherigen

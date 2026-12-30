@@ -14,6 +14,8 @@ import {
 import { projectRootRezCostAfterInstall } from "./payment/root-support-post-install-rez-quote";
 import { corpIcePostInstallRezProjectionPayload } from "./payment/corp-rez-cost";
 import type { CardInstanceId, ServerId } from "@netgrid/shared";
+import { normalHqIceInstallIndexes } from "./install/corp-ice-placement";
+import { canInstallCorpIceInServer } from "./install/corp-ice-install-restrictions";
 import { installUpgradeExchangeSelection } from "./install/corp-upgrade-exchange";
 import { visibleCorpIceReserveQuote } from "./view/corp-ice-reserve-quote";
 import { finalizeCorpIceInstallAfterExternalPayment } from "./install/install-card";
@@ -248,6 +250,31 @@ function projectCurrentCardPreparationForQuote(
     structuredClone(action),
   );
   return projected;
+}
+
+// Use the normal HQ placement and payment owners on a fixed board. This
+// is a price only, without generating a command in the Runner's window.
+export function quoteSingleHqIcePlacement(
+  state: GameState,
+  source: CardInstanceId,
+  serverId: ServerId,
+) {
+  if (!defaultHostFactory) throw Error("install_projection_host_missing");
+  const host = defaultHostFactory(state).hosts.corpMainActionGenerationHost();
+  const server = state.corp.servers.find((s) => s.id === serverId);
+  if (
+    !server ||
+    !state.corp.hq.includes(source) ||
+    !canInstallCorpIceInServer(host.cards.definitionFor(state, source), server) ||
+    normalHqIceInstallIndexes(state, source, server.ice.length).length !== 1
+  )
+    return;
+  const { totalCost } = host.install.corpIceInstallTotalCost(
+    state,
+    source,
+    server,
+  );
+  if (totalCost <= state.corp.credits) return totalCost;
 }
 
 let defaultHostFactory:

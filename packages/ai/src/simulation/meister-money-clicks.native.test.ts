@@ -2811,6 +2811,36 @@ it.each(["single", "decoder", "interface"])(
     }
     const { rows } = validateCompetitionPriceReceipt(c);
     const prior = rows!.find((row) => row.index === c.reference)!;
+    if (mode === "single") {
+      // The preference belongs only to free comparisons. Neither a hard
+      // central obligation nor the old plan-only ranking can borrow it.
+      for (const [independent, priority] of [
+        [false, false],
+        [true, true],
+      ] as const) {
+        expect(
+          rankCorpPlans(
+            rows!,
+            c.reference,
+            7,
+            c.options,
+            String,
+            independent,
+            priority,
+          ).reason,
+        ).toBe("tie");
+      }
+      const copy = structuredClone(rows!);
+      const leaders = copy.filter(
+        (r) => r.schedule?.opportunity?.rdFollowUp?.status === "funded",
+      );
+      expect(leaders).toHaveLength(2);
+      leaders[0]!.attack.maximum--;
+      expect(
+        rankCorpPlans(copy, c.reference, 7, undefined, undefined, true)
+          .tieBreak,
+      ).toBeUndefined();
+    }
     for (const source of [scanner, corridor]) {
       for (const target of ["new_remote", "r1"]) {
         const legal = summary.legal.find(
@@ -2822,6 +2852,7 @@ it.each(["single", "decoder", "interface"])(
         )!;
         expect(measured).toBeDefined();
         if (mode === "decoder") {
+          expect(measured.schedule?.opportunity?.rdFollowUp).toBeUndefined();
           expect(measured.hqTransfer).not.toBe("secured");
           continue;
         }
@@ -2840,6 +2871,12 @@ it.each(["single", "decoder", "interface"])(
             spareClicks: 1,
             spareCredits:
               (source === scanner ? 5 : 8) - Number(target === "r1"),
+            rdFollowUp: {
+              install: 1,
+              rez: source === scanner ? 4 : 7,
+              margin: target === "r1" ? -1 : 0,
+              status: target === "r1" ? "short" : "funded",
+            },
             rdAfterSaving: { access: 1, maximum: 8, terminal: true },
           },
         });
@@ -2867,6 +2904,12 @@ it("distinguishes spare funds behind both known ICE at the second click", () => 
     hq = price(corridor, "hq"),
     rd = price(corridor, "rd");
   expect(funding.attack).toEqual(hq.attack);
+  expect(hq.schedule?.opportunity?.rdFollowUp).toBeUndefined();
+  expect(c.selected).toBe(funding.index);
+  expect(c.competition).toMatchObject({
+    reason: "change",
+    tieBreak: { method: "funded_rd_followup" },
+  });
   expect(funding.schedule).toMatchObject({
     kind: "second",
     jointRez: 7,
@@ -2958,6 +3001,193 @@ it.each([
     }
   },
 );
+
+it.each([false, true])(
+  "funds both known ICE from the first free decision through scoring (reverse %s)",
+  (reverse) => {
+    const { start, scanner, corridor, income, agenda, top } = pairedIce();
+    // Only the fixture can see the losing pair below the mandatory draw.
+    if (reverse) {
+      const pair = [432, 424].map(
+        (n) =>
+          start.corp.rd.find(
+            (id) => start.cardInstances[id]!.definitionId === n,
+          )!,
+      );
+      expect(pair.every(Boolean)).toBe(true);
+      start.corp.rd = [
+        top,
+        ...pair,
+        ...start.corp.rd.slice(1).filter((id) => !pair.includes(id)),
+      ];
+      expect(validateGameState(start).errors).toEqual([]);
+    }
+    releaseAiMatchRuntime(start.matchId);
+    try {
+      let state = start;
+      const step = () => diagnose(state, "Maestro", corp, true, true, reverse);
+      for (const source of [corridor, income]) {
+        const { summary, state: next } = step();
+        const c = summary.probe.search!.strategicChoice!;
+        expect(c.block).toBeNull();
+        const { rows, leaders } = validateCompetitionPriceReceipt(c);
+        expect(leaders).toEqual([c.selected]);
+        expect(c.competition).toMatchObject({
+          reason: "change",
+          tieBreak: { method: "funded_rd_followup", selected: c.selected },
+        });
+        expect(summary.legal.find((a) => a.id === summary.choice)?.source).toBe(
+          source,
+        );
+        const winner = rows!.find((r) => r.index === c.selected)!;
+        expect(winner.schedule?.opportunity?.rdFollowUp).toEqual({
+          status: "funded",
+          install: 1,
+          rez: 7,
+          margin: 0,
+        });
+        const corrupt = structuredClone(c);
+        const tie =
+          corrupt.competition && "tieBreak" in corrupt.competition
+            ? corrupt.competition.tieBreak
+            : undefined;
+        if (tie?.method !== "funded_rd_followup")
+          throw Error("missing follow-up");
+        tie.comparisons[0]!.delta++;
+        expect(() => validateCompetitionPriceReceipt(corrupt)).toThrow(
+          "corp_explanation:funded_rd_tie",
+        );
+        state = next;
+      }
+      state = step().state;
+      const fort = state.corp.servers.find((s) => s.id === "r2")!;
+      expect(fort.ice).toEqual([corridor]);
+      expect(fort.root).toContain(agenda);
+      expect(state.corp.credits).toBe(17);
+      state = play(state, read(state, "corp", "end_turn"));
+      for (let i = 0; i < 4; i++)
+        state = play(state, read(state, "runner", "gain_credit"));
+      state = passRunnerAndDraw(state);
+      expect(state.corp.hq).toContain(top);
+      const stop = step();
+      expect(stop.summary.owner).toBe("corp.defend_servers");
+      state = stop.state;
+      expect(state.corp.servers.find((s) => s.id === "rd")!.ice.at(-1)).toBe(
+        scanner,
+      );
+      for (let i = 0; i < 2; i++) state = step().state;
+      expect(state.cardInstances[agenda]!.advancementCounters).toBe(2);
+      state = play(state, read(state, "corp", "end_turn"));
+      state = play(state, read(state, "runner", "start_run", undefined, "rd"));
+      state = defendRun(state, scanner);
+      state = play(state, read(state, "runner", "start_run", undefined, "rd"));
+      state = play(state, read(state, "runner", "continue_run"));
+      expect(state.run).toBeUndefined();
+      state = play(state, read(state, "runner", "start_run", undefined, "r2"));
+      state = defendRun(state, corridor);
+      expect(state.corp.credits).toBe(3);
+      state = passRunnerAndDraw(state);
+      for (let i = 0; i < 4; i++) state = step().state;
+      expect(state.corp.scoreArea).toContain(agenda);
+      verifyReplay(start, state);
+    } finally {
+      releaseAiMatchRuntime(start.matchId);
+    }
+  },
+);
+
+it.each([
+  { held: 451, pox: 0, status: "funded" },
+  { held: 451, pox: 2, status: "short" },
+  { held: 449, pox: 0, status: "breakable" },
+])("requotes a held layer on the closed board %j", ({ held, pox, status }) => {
+  const { start, scanner, corridor, income, agenda } = pairedIce();
+  // Keep the installed wall at r1. Use a distinct copy from R&D.
+  const source =
+    held === 451
+      ? corridor
+      : start.corp.rd.find(
+          (id) => start.cardInstances[id]!.definitionId === held,
+        )!;
+  if (source !== corridor) {
+    start.corp.hq[start.corp.hq.indexOf(corridor)] = source;
+    start.corp.rd[start.corp.rd.indexOf(source)] = corridor;
+    start.cardInstances[source]!.zone = { side: "corp", zone: "hq" };
+    start.cardInstances[corridor]!.zone = { side: "corp", zone: "rd" };
+  }
+  if (pox) start.poxCountersByServer = { rd: pox };
+  expect(validateGameState(start).errors).toEqual([]);
+  const fort = play(
+    start,
+    read(start, "corp", "install_card", scanner, "new_remote"),
+  );
+  const state = play(fort, read(fort, "corp", "play_operation", income));
+  const forecast = (from: GameState) => {
+    const install = read(from, "corp", "install_card", agenda, "r2");
+    const step = createCorpTurnForecast(from, true).start(install.actionId);
+    if (!step.known || !step.runnerWindow.complete) throw Error("open window");
+    return step.runnerWindow;
+  };
+  const before = hashState(state);
+  const window = forecast(state);
+  expect(window.heldRdIce?.source).toBe(source);
+  expect(window.heldRdIce?.projectedView).not.toHaveProperty("legalActions");
+  expect(window.projectedView.own.credits).toBe(17);
+  expect(hashState(state)).toBe(before);
+  const twin = structuredClone(state);
+  twin.corp.rd.reverse();
+  twin.runner.stack.reverse();
+  twin.runner.grip.reverse();
+  expect(forecast(twin)).toEqual(window);
+  const input = buildAiDecisionInput(state, "corp", {
+    difficulty: "hard",
+    profileId: "corp-maestro-v0.1-hard",
+    ownDeckSnapshot: corp,
+  });
+  const plan = forecastScoreWindows(
+    input,
+    window,
+    7,
+    undefined,
+    undefined,
+    true,
+  )?.[0];
+  expect(plan?.opportunity?.rdAfterSaving?.terminal).toBe(true);
+  if (status === "breakable") {
+    expect(plan?.opportunity?.rdFollowUp).toBeUndefined();
+  } else {
+    expect(plan?.opportunity?.rdFollowUp).toEqual({
+      status,
+      rez: 4,
+      install: pox ? 2 : 1,
+      margin: pox ? -1 : 0,
+    });
+  }
+});
+
+it("does not claim a funded follow-up with one credit missing", () => {
+  const { start, scanner, income } = pairedIce(12);
+  const state = play(
+    start,
+    read(start, "corp", "install_card", scanner, "new_remote"),
+  );
+  const { summary } = diagnose(state, "Maestro");
+  const c = summary.probe.search!.strategicChoice!;
+  const { rows } = validateCompetitionPriceReceipt(c);
+  const operation = summary.legal.find((a) => a.source === income)!;
+  const price = rows!.find(
+    (r) => c.bindings[r.index]!.action === operation.id,
+  )!;
+  expect(price.schedule?.opportunity?.rdFollowUp).toEqual({
+    status: "short",
+    install: 1,
+    rez: 4,
+    margin: -1,
+  });
+  expect(c.competition).not.toMatchObject({
+    tieBreak: { method: "funded_rd_followup" },
+  });
+});
 
 it("checks both known ICE when two early runs strand the operation", () => {
   const { start, scanner, corridor, agenda, income } = pairedIce();

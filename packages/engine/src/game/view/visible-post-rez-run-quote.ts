@@ -1387,7 +1387,7 @@ function projectInstalledFort(
 }
 
 /** Shared hypothetical installation producer for source and whole-fort quotes. */
-function projectCorpIcePostInstallState(
+export function projectCorpIcePostInstallState(
   state: GameState,
   iceId: CardInstanceId,
   targetServerId: ServerId,
