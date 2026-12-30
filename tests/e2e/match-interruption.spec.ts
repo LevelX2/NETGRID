@@ -359,6 +359,9 @@ test("first regular action removes abort, stale abort is rejected and concede re
   await expect(abortButton).toHaveCount(0);
 
   await page
+    .getByRole("button", { name: de.MatchInterruption.partie, exact: true })
+    .click();
+  await page
     .getByRole("button", { name: de.AppShell.topbar.forfeit, exact: true })
     .click();
   const forfeit = page.getByRole("alertdialog", {

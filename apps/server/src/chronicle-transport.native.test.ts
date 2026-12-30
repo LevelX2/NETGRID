@@ -5,6 +5,7 @@ import {
   applyMatchViewDeltaV1,
   projectChronicleSequences,
   samePublicEvent,
+  SIDE_PAYLOAD_EVENT_TAIL_LIMIT,
   type ApiServerWireMessage,
   type ApiSidePayload,
   type GameState,
@@ -126,7 +127,7 @@ async function advance(
   const restored = applyDelta(base);
   const synced = await full(f, { type: "request_state_update", payload: {} });
   expect(restored).toEqual(synced);
-  if (view.publicEvents.length === 80) {
+  if (view.publicEvents.length === SIDE_PAYLOAD_EVENT_TAIL_LIMIT) {
     expect(synced.playerView.publicEvents).toEqual([
       ...view.publicEvents.slice(1),
       delta.chronicle.event,
@@ -249,7 +250,7 @@ it.each([false, true])(
     const { state, sources } = cycles.fixture([cycles.CARD, cycles.CARD]);
     let start = cycles.runnerTurn(state);
     // Controlled setup budget, one native action per event up to the exact boundary.
-    start.runner.clicks = 80 - start.eventLog.length;
+    start.runner.clicks = SIDE_PAYLOAD_EVENT_TAIL_LIMIT - start.eventLog.length;
     while (start.runner.clicks > 0)
       start = cycles.apply(
         start,
@@ -258,8 +259,10 @@ it.each([false, true])(
     const f = await fixture(viewDelta);
     try {
       const base = await open(f, start);
-      expect(start.eventLog).toHaveLength(80);
-      expect(base.playerView.publicEvents).toHaveLength(80);
+      expect(start.eventLog).toHaveLength(SIDE_PAYLOAD_EVENT_TAIL_LIMIT);
+      expect(base.playerView.publicEvents).toHaveLength(
+        SIDE_PAYLOAD_EVENT_TAIL_LIMIT,
+      );
       const first = await advance(f, base, viewDelta);
       const undone = await rewind(f, base, first);
       const next = await advance(f, undone, viewDelta);

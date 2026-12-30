@@ -176,10 +176,23 @@ it("keeps the TRAP source at tag avoidance after a declined draw", () => {
     eventType: "add_tag",
     payload: { accessEffectSourceDefinitionId: 557, accessedFromZone: "rd" },
   });
-  const avoid = tags.pendingChoice!.options.find((o) =>
-    o.label.includes("Fall Guy"),
-  )!;
-  const avoided = applyChoice(tags, "runner", avoid.id);
+  const fallGuy = tags.runner.rig.resources.find(
+    (id) => tags.cardInstances[id]?.definitionId === 373,
+  );
+  expect(fallGuy).toBeDefined();
+  const candidate = tags.eventModificationWindow?.candidates.find(
+    (c) =>
+      c.kind === "avoid" &&
+      c.controller === "runner" &&
+      c.sourceRef.kind === "card" &&
+      c.sourceRef.instanceId === fallGuy,
+  );
+  expect(candidate).toBeDefined();
+  const avoid = tags.pendingChoice!.options.find(
+    (o) => o.id === candidate?.candidateId,
+  );
+  expect(avoid).toBeDefined();
+  const avoided = applyChoice(tags, "runner", avoid!.id);
   expect(avoided.runner.tags).toBe(0);
   expect(avoided.pendingChoice).toBeUndefined();
   checkReplay(paid, avoided);

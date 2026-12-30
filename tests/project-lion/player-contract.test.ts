@@ -151,10 +151,11 @@ it("keeps the extra rez alongside the Corp's bid before the trace", () => {
     advancementCounters: 1,
   });
   expect(state.trace?.status).toBe("corp_bid");
-  expect(offersFor(state, "corp").web.legalActions.map((a) => a.type)).toEqual([
-    "rez_card",
-    "resolve_choice",
-  ]);
+  expect(
+    offersFor(state, "corp")
+      .web.legalActions.map((a) => a.type)
+      .sort(),
+  ).toEqual(["resolve_choice", "rez_card"]);
   const rezzed = compareMove(state, "corp", { type: "rez_card", source: ldl });
   expect(rezzed.trace?.status).toBe("corp_bid");
   expect(rezzed.cardInstances[ldl]!.rezzed).toBe(true);

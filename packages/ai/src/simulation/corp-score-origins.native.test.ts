@@ -128,24 +128,6 @@ function checkAgendaWindows(batch: CorpStrategyBatch) {
   reject((o) => {
     o.windowPairs.pop();
   });
-
-  // Even the very same agenda, project, fort and action can have two
-  // origins. Only the direct project used this comparison.
-  const frame = structuredClone(at(28));
-  const check = frame.observation!.windowChecks.find((c) => c.site === "r1")!;
-  expect(check.origins).toEqual([1]);
-  check.origins = [3];
-  expect(() => explainAgendaExposure(frame.observation!)).toThrow(
-    "agenda_window_origin",
-  );
-  check.origins = [0];
-  expect(() =>
-    verifyAgendaOrigins(
-      frame.observation!,
-      frame.domain!.discovered,
-      frame.domain!.reconciled,
-    ),
-  ).toThrow("agenda_window_origin");
 }
 
 it.each([false, true])(
@@ -154,7 +136,18 @@ it.each([false, true])(
     const batch = fastAdvance(maestro);
     checkAgendaWindows(batch);
     const windows = explainCorpDecisions(batch);
-    const install = windows.find((w) => w.index === 28)!;
+    const installs = windows.filter(
+      (w) =>
+        w.execution.command === "install_card" &&
+        w.observation.legal.some(
+          (a) =>
+            a.action === w.execution.action &&
+            a.card === "Corporate Downsizing" &&
+            a.site === "r1",
+        ),
+    );
+    expect(installs).toHaveLength(1);
+    const install = installs[0]!;
     expect(install.priorities.filter((p) => p.executed)).toMatchObject([
       {
         priority: "P3",
@@ -169,17 +162,24 @@ it.each([false, true])(
         p.stage === "score_discovery",
     );
     expect(rows).toHaveLength(2);
-    const direct = rows[0]!.scoreOrigin!;
-    const winning = rows[1]!.scoreOrigin!;
+    const direct = rows.find(
+      (p) => !install.score[p.scoreOrigin!]!.closeout,
+    )!.scoreOrigin!;
+    const winning = rows.find(
+      (p) => install.score[p.scoreOrigin!]!.closeout,
+    )!.scoreOrigin!;
     expect(direct).not.toBe(winning);
-    expect(install.observation.windowChecks.find(
-      (c) => c.action === install.execution.action,
-    )?.origins).toEqual([direct]);
-    const [regular, closeout] = rows.map((p) => install.score[p.scoreOrigin!]!);
+    expect(
+      install.observation.windowChecks.find(
+        (c) => c.action === install.execution.action,
+      )?.origins,
+    ).toEqual([direct]);
+    const regular = install.score[direct]!;
+    const closeout = install.score[winning]!;
     expect(regular).toMatchObject({
-      project: closeout!.project,
+      project: closeout.project,
       fort: "r1",
-      agenda: closeout!.agenda,
+      agenda: closeout.agenda,
       feasible: false,
       disposition: "corp_score_protection_required",
       scoreCredits: 3,
@@ -194,7 +194,20 @@ it.each([false, true])(
     });
     // Both HQ agendas may now have an immediate scoring line. A second
     // project at this fort must never supply the selected card's origin.
-    expect(install.priorities).toHaveLength(maestro ? 2 : 1);
+    const offers = install.observation.legal.filter(
+      (a) =>
+        a.type === "install_card" &&
+        a.site === "r1" &&
+        install.observation.hqAgendas.some((h) => h.source === a.source),
+    );
+    expect(offers.map((a) => a.card).sort()).toEqual(
+      maestro
+        ? ["Corporate Downsizing"]
+        : ["Corporate Downsizing", "Executive Extraction"],
+    );
+    expect(install.priorities.map((p) => p.action).sort()).toEqual(
+      offers.map((a) => a.action).sort(),
+    );
     for (const project of install.score) {
       if (project.fort === "new_remote") {
         expect(project.selection.via).toEqual([]);
@@ -205,26 +218,49 @@ it.each([false, true])(
       );
       expect(owner).toBeGreaterThanOrEqual(0);
       expect(project.selection.via).toEqual([owner]);
-      expect(owner === winning).toBe(project.agenda === closeout!.agenda);
+      expect(owner === winning).toBe(project.agenda === closeout.agenda);
     }
-    const domain = batch.windows.find((w) => w.index === 28)!.domain!;
-    expect(domain.reconciled[regular!.selection.reconciled!]).toMatchObject({
-      project: closeout!.project,
+    const captured = batch.windows.find((w) => w.index === install.index)!;
+    const domain = captured.domain!;
+    // Even the very same agenda, project, fort and action can have two
+    // origins. Only the direct project used this comparison.
+    const invalid = structuredClone(captured);
+    const check = invalid.observation!.windowChecks.find(
+      (c) => c.action === install.execution.action,
+    )!;
+    expect(check.origins).toEqual([direct]);
+    check.origins = [winning];
+    expect(() => explainAgendaExposure(invalid.observation!)).toThrow(
+      "agenda_window_origin",
+    );
+    check.origins = [0];
+    expect(() =>
+      verifyAgendaOrigins(
+        invalid.observation!,
+        invalid.domain!.discovered,
+        invalid.domain!.reconciled,
+      ),
+    ).toThrow("agenda_window_origin");
+    expect(domain.reconciled[regular.selection.reconciled!]).toMatchObject({
+      project: closeout.project,
       actions: [install.execution.action],
-      sameTurn: closeout!.sameTurn,
+      sameTurn: closeout.sameTurn,
     });
-    const followUp = windows.find((w) => w.index === 29)!.score;
+    const followUp = windows.find((w) => w.index === install.index + 1)!.score;
     const operation = followUp.findIndex(
-      (p) => p.agenda === closeout!.agenda && p.closeout,
+      (p) => p.agenda === closeout.agenda && p.closeout,
     );
     expect(operation).toBeGreaterThanOrEqual(0);
     expect(
       followUp
-        .filter((p) => p.agenda === closeout!.agenda)
+        .filter((p) => p.agenda === closeout.agenda)
         .map((p) => p.selection.via),
     ).toEqual([[operation], [operation], [operation]]);
     expect(
-      windows.find((w) => w.index === 31)!.score.map((p) => p.selection.via),
+      windows
+        .find((w) => w.index === install.index + 3)!
+        .score.filter((p) => p.agenda === closeout.agenda)
+        .map((p) => p.selection.via),
     ).toEqual([[0], [0], [0]]);
 
     const byIndex = (index: number) => windows.find((w) => w.index === index)!;
@@ -307,11 +343,11 @@ it.each([false, true])(
         competition: { reason: "other_effect" },
       });
     }
-    const root = played(28)[0]!.root;
+    const root = played(install.index)[0]!.root;
     for (const [index, origin, command, name] of [
-      [28, winning, "install_card", "Corporate Downsizing"],
-      [29, operation, "play_operation", "Management Shake-Up"],
-      [31, 0, "score_agenda", null],
+      [install.index, winning, "install_card", "Corporate Downsizing"],
+      [install.index + 1, operation, "play_operation", "Management Shake-Up"],
+      [install.index + 3, 0, "score_agenda", null],
     ] as const) {
       const evidence = played(index);
       expect(evidence).toHaveLength(1);
@@ -327,7 +363,7 @@ it.each([false, true])(
         expect(
           byIndex(index).observation.legal.find((a) => a.action === head.action)
             ?.source,
-        ).toBe(closeout!.agenda);
+        ).toBe(closeout.agenda);
       } else {
         expect(card(index, head.action)).toBe(name);
       }
@@ -345,11 +381,12 @@ it.each([false, true])(
     }
 
     // Maestro switches away from Accounts Receivable in the opening.
-    // The standard game reaches the later income choice at 59.
-    const fork = byIndex(maestro ? 4 : 59);
+    const fork = byIndex(4);
     const decision = fork.decision!;
     const reference = decision.options[decision.reference]!;
-    expect(card(fork.index, reference.binding.action)).toBe("Accounts Receivable");
+    expect(card(fork.index, reference.binding.action)).toBe(
+      "Accounts Receivable",
+    );
     if (maestro) {
       expect(decision).toMatchObject({
         evaluated: true,
@@ -382,7 +419,7 @@ it.each([false, true])(
     ).toThrow("score_parent");
 
     const corrupt = structuredClone(batch);
-    const frame = corrupt.windows.find((w) => w.index === 28)!;
+    const frame = corrupt.windows.find((w) => w.index === install.index)!;
     const source = frame.domain!.discovered[direct]!.selection;
     source.via = [direct];
     expect(() => explainCorpDecisions(corrupt)).toThrow("score_selection");

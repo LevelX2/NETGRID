@@ -114,13 +114,23 @@ it.each(["de", "en", "fr"] as const)(
           " ",
         );
         expect(titles).toContain("Artemis 2020");
+        const installed = t("searchInstalled", { credits: 10 });
+        const results = markupElementTexts(
+          html,
+          "li",
+          { name: "data-result-status", value: "result" },
+          true,
+        );
+        expect(results.filter((line) => line.includes(installed))).toEqual([
+          `${cards[334]!.title} ${installed}`,
+        ]);
+        expect(text.split(installed)).toHaveLength(2);
         for (const fact of [
           t("paymentPool", { amount: 8 }),
           t("paymentHosted", {
             amount: 2,
             sources: cards[interfaceUpgrade]!.title,
           }),
-          t("searchInstalled", { credits: 10 }),
           t("hostedAdded", { amount: 2, source: cards[334]!.title }),
         ]) {
           const fragment = fact.replace(/\.$/u, "");

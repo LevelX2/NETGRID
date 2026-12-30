@@ -23,6 +23,7 @@ import {
   resolvePackageIndex,
   verifyPackageIndex,
 } from "./package-card-assets.mjs";
+import { writeCardAssetWorkspaceConfig } from "./lib/card-asset-workspace.mjs";
 import { productionBindingsSchema } from "./lib/card-production-bindings.mjs";
 import { browserDisplayAssetsSource } from "./lib/browser-display-assets.mjs";
 import {
@@ -815,6 +816,7 @@ test("CLI uses actual current game manifests and offline verify; no production f
 
   // Add real production metadata only after the standalone game CLI has
   // completed. Both CLI entry points independently collect source authority.
+  writeCardAssetWorkspaceConfig({ root: f.root, mode: "git", profile: "full" });
   const motive = art(f, "alpha", "shared", await image("gold"));
   family.cards[0].artwork = { file: "art/shared.png", sha256: motive.sha256 };
   json(

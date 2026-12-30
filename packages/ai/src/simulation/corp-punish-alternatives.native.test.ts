@@ -236,7 +236,27 @@ describe.each(["Oldboy", "H"] as const)(
         }
         if (player === "H") {
           expect(choice!.block).toBeNull();
-          expect(choice!.competition!.rows).toHaveLength(2);
+          const compared = choice!.competition!.rows!.map(
+            (row) => choice!.bindings[row.index]!.action,
+          );
+          // Extra comparisons such as a residual credit must not replace a
+          // priced operation. Bind both original offers independently of order.
+          const income = useful.find(
+            (a) =>
+              s.game.state.cardInstances[a.source]!.definitionId === receivable,
+          )!;
+          const zero = d.input.legalActions.find(
+            (a) =>
+              a.type === "play_operation" &&
+              s.game.state.cardInstances[a.source]!.definitionId === grid &&
+              a.payload?.hardwareTrashByCounterTrashCount === 0,
+          )!;
+          const operationIds = d.input.legalActions
+            .filter((a) => a.type === "play_operation")
+            .map((a) => a.actionId);
+          expect(
+            compared.filter((id) => operationIds.includes(id)).sort(),
+          ).toEqual([income.actionId, zero.actionId].sort());
           expect(choice!.bindings[choice!.selected]!.action).toBe(
             d.action.actionId,
           );
