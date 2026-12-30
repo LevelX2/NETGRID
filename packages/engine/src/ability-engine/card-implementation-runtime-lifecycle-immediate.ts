@@ -177,7 +177,9 @@ export function executeCardImplementationLifecycleEffects(
         revealTakenToCorp,
         shuffleRemainder,
         maxTaken,
+        effectIndex,
       ) => {
+        if (lifecycle !== "on_install") throw Error("stack_inspection_lifecycle_unsupported");
         return deps.startLookTopStackTakeMatchingChoice(
           state,
           legalAction,
@@ -189,6 +191,7 @@ export function executeCardImplementationLifecycleEffects(
           revealTakenToCorp,
           shuffleRemainder,
           maxTaken,
+          { kind: "on_install", effectIndex },
         );
       },
       addHostedCredits: (sourceCardId, amount) =>

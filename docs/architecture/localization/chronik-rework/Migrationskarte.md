@@ -136,7 +136,17 @@ eigenen typisierten Belegplatz des bestehenden Inspektionsowners im selben
 Shared-Sammler und derselben Ergebnisliste. Im selben Ereignis kann Slot 7
 die Suchinstallation eines Picos abschließen und die Inspektion beginnen.
 Ein zweiter Gruppierer oder eine zweite Suchimplementierung ist dafür
-nicht erforderlich. Quelle und kanonische Fähigkeit der Aktivierung
+nicht erforderlich. Die unabhängige Transportgegenprüfung bestätigt,
+dass Startnummern aus einem ausdrücklich weitergereichten, nur für diese
+Transition bestehenden Outputkontext reserviert werden müssen. Frische
+Kindcollector sehen frühere Geschwister nicht; ihr eigener Prefix reicht
+nicht aus. Kein globaler Zähler, keine WeakMap und kein GameState-Tracker.
+Der lokale Belegplatz muss zusätzlich die geprüfte Ablaufidentität tragen,
+zum Beispiel `stackInspection:<originStateVersion>:<startId>`, und beim
+Öffnungs-/Leerbeleg den tatsächlichen `effect:<effectId>` beanspruchen.
+Native Reportcarrier bleiben außerhalb des öffentlichen Effekttyps und
+werden im Ereignisbau ausdrücklich abgetrennt. Diese Punkte sind noch
+umzusetzen. Quelle und kanonische Fähigkeit der Aktivierung
 beziehungsweise echte `on_install`-Autorität mit Effektposition bleiben
 aktuell mechanisch gebunden; es wird keine gewöhnliche Fähigkeits-ID für
 Pico erfunden.
@@ -152,7 +162,17 @@ direkte/indirekte/automatische Installation, den gleichzeitigen Slot-7-
 Abschluss, aktuelle Snapshotfortsetzung, Herkunftsablehnung und Twin
 abdecken. DE/EN/FR, drei Sichten, Ausschnitte und unabhängige Folgen folgen
 demselben Panelpfad. Diese Entscheidung ist ein geprüfter Zuschnitt,
-keine umgesetzte oder abgenommene Chronikfunktion.
+keine vollständige Chronikabnahme.
+
+Der erste Herkunftsschritt trägt die tatsächliche kanonische Fähigkeit
+beziehungsweise on_install-Autorität mit Effektposition und unabhängigem
+Profil über dieselben drei Runtime-Einstiege in die aktuelle Choice und
+Restordnungswahl. Fehlende, veränderte oder zeitlich falsche Herkunft wird
+vor deren Mutation abgewiesen. Vier reale Profile, vorhandene synthetische
+Parameter, direkte/indirekte/automatische Installation, Journal-freie
+Fortsetzungen und Replay sind eng nativ geprüft. Öffentlicher Belegkanal,
+mehrere Leerstarts und gemeinsame Ergebnisliste sind noch nicht angeschlossen;
+sie bleiben im selben Teilpaket offen.
 
 Die vorhandene Vorstufe `trash_grip_search_stack_to_grip_equal_count`
 ist seit CHR-06a.5 ebenfalls im gemeinsamen Suchablauf. Native Proben in

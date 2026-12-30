@@ -223,7 +223,8 @@ export type CardEffectExecutionContext = {
     costPerTaken: number,
     revealTakenToCorp: true,
     shuffleRemainder: boolean,
-    maxTaken?: number,
+    maxTaken: number | undefined,
+    effectIndex: number,
   ) => CardEffectHiddenInfoResult;
   startLookTopStackTakeOneArrangeRest?: (
     count: 5,

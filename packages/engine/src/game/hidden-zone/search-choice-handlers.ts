@@ -8,6 +8,7 @@ import {
   selectedChoiceCardIds,
   selectedChoiceIds,
 } from "../choices/choice-validation";
+import { assertStackInspectionOrigin } from "./stack-inspection-origin";
 import { deckSearchOrder } from "./deck-search-order";
 import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
 import { CHRONICLE_START_SLOTS, isChoiceSourceOf, readChoiceBindings } from "@netgrid/shared";
@@ -1069,6 +1070,7 @@ function handleCardImplementationLookTopStackTakeMatchingChoice(
   const { choice, state } = host;
   if (!isChoiceSourceOf(choice.source, "p3_37.look_top_stack_take_matching"))
     throw new Error("Es ist keine Stack-Look-Choice offen.");
+  assertStackInspectionOrigin(state, choice, host.cards.definitionFor);
   const selection = resolveLookTopStackTakeMatchingSelection({
     choice,
     selectedCardIds: selectedChoiceCardIds(choice, host.playerAction),

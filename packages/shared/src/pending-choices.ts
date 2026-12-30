@@ -532,7 +532,28 @@ export type AdvancementDistributionParameters = {
   sameServerAsSource?: true;
 };
 
+/** The current native authority of a bounded inspection, independent of presentation. */
+export type StackInspectionAuthority =
+  | { kind: "activated" | "on_play"; sourceAbilityId: CanonicalCapabilityId; effectIndex: number }
+  | { kind: "on_install"; effectIndex: number };
+export type StackInspectionProfile = {
+  count: number;
+  allowedTypes: readonly ("program" | "event" | "hardware" | "resource")[];
+  costPerTaken: number;
+  maxTaken?: number;
+  shuffleRemainder: boolean;
+};
+export type StackInspectionOrigin = StackInspectionProfile & {
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  authority: StackInspectionAuthority;
+  openedAtStateVersion: number;
+  lookedCount: number;
+};
+
 export type ChoiceRequest = {
+  /** Current mechanical binding; retained across the private remainder choice. */
+  stackInspectionOrigin?: StackInspectionOrigin;
   /** Private program selected before the mandatory install target. */
   installProgramId?: CardInstanceId;
   advancementRunCredits?: {

@@ -395,6 +395,7 @@ export function executeOnPlayCardImplementationAbility(
         revealTakenToCorp,
         shuffleRemainder,
         maxTaken,
+        effectIndex,
       ) =>
         deps.startLookTopStackTakeMatchingChoice(
           state,
@@ -407,6 +408,7 @@ export function executeOnPlayCardImplementationAbility(
           revealTakenToCorp,
           shuffleRemainder,
           maxTaken,
+          { kind: "on_play", sourceAbilityId: binding.sourceAbilityId, effectIndex },
         ),
       startLookTopStackTakeOneArrangeRest: (count) =>
         deps.startLookTopStackTakeOneArrangeRestChoice(

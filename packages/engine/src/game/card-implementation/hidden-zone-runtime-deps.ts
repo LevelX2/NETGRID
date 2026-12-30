@@ -1,3 +1,4 @@
+import { bindStackInspectionOrigin } from "../hidden-zone/stack-inspection-origin";
 import {
   RandomPurposeCode,
   type LegalAction,
@@ -333,33 +334,21 @@ export function createHiddenZoneCardImplementationRuntimeDeps(
         },
       ),
     startLookTopStackTakeMatchingChoice: (
-      state,
-      legalAction,
-      sourceCardId,
-      sourceDefinitionId,
-      count,
-      allowedTypes,
-      costPerTaken,
-      revealTakenToCorp,
-      shuffleRemainder,
-      maxTaken,
-    ) =>
-      startLookTopStackTakeMatchingActivation(
-        {
-          ...host.hiddenZone.searchActivationTargetHost(state),
-          ...(legalAction ? { legalAction } : {}),
-        },
-        {
-          sourceCardId,
-          sourceDefinitionId,
-          count,
-          allowedTypes,
-          costPerTaken,
-          revealTakenToCorp,
-          shuffleRemainder,
-          ...(maxTaken !== undefined ? { maxTaken } : {}),
-        },
-      ),
+      state, legalAction, sourceCardId, sourceDefinitionId, count, allowedTypes,
+      costPerTaken, revealTakenToCorp, shuffleRemainder, maxTaken, authority,
+    ) => {
+      const profile = { count, allowedTypes, costPerTaken, shuffleRemainder,
+        ...(maxTaken === undefined ? {} : { maxTaken }) };
+      const origin = bindStackInspectionOrigin(state,
+        host.hiddenZone.searchActivationTargetHost(state).cards.definitionFor(sourceCardId),
+        sourceCardId, authority, profile);
+      const result = startLookTopStackTakeMatchingActivation(
+        { ...host.hiddenZone.searchActivationTargetHost(state), ...(legalAction ? { legalAction } : {}) },
+        { sourceCardId, sourceDefinitionId, ...profile, revealTakenToCorp },
+      );
+      if (state.pendingChoice) state.pendingChoice.stackInspectionOrigin = origin;
+      return result;
+    },
     startLookTopStackTakeOneArrangeRestChoice: (
       state,
       legalAction,

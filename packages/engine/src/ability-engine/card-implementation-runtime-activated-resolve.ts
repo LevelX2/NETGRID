@@ -791,6 +791,7 @@ export function resolveActivatedCardImplementationAbility(
         revealTakenToCorp,
         shuffleRemainder,
         maxTaken,
+        effectIndex,
       ) =>
         deps.startLookTopStackTakeMatchingChoice(
           state,
@@ -803,6 +804,7 @@ export function resolveActivatedCardImplementationAbility(
           revealTakenToCorp,
           shuffleRemainder,
           maxTaken,
+          { kind: "activated", sourceAbilityId: match.binding.sourceAbilityId, effectIndex },
         ),
       startLookTopStackTakeOneArrangeRest: (count) =>
         deps.startLookTopStackTakeOneArrangeRestChoice(

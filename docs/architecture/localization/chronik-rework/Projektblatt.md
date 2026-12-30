@@ -41,8 +41,8 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 | Gesamtgoal | Aktiv; fortlaufende lokale Umsetzung CHR-01 bis CHR-15 bis zur unabhängigen Gesamtabnahme |
 | Gesonderter Paketzyklus | 30-Minuten-Dot-Zyklus pausiert. Der aktuelle Zielauftrag arbeitet lokal weiter; keine neuen Dot-Aufträge oder automatische Reaktivierung |
 | Zuletzt geprüftes Produktpaket | CHR-06a.5: Engine/Shared und Präsentation jeweils frisch unabhängig bestanden; bestätigte Befunde korrigiert und gezielt nachgeprüft |
-| Aktuelles Arbeitspaket | CHR-06b.1: gemeinsame begrenzte Stack-Inspektion einschließlich Pico und privatem Restordnen. Zuschnitt unabhängig geprüft; Produktumsetzung offen. CHR-06a.5 bleibt die letzte lokal abgenommene Produktfassung |
-| Produktumfang | Chronikmodell ohne Tests: 138 Dateien/27.113 physische TS/TSX-Zeilen; gegenüber CHR-06a.4 +12 Zeilen, keine neue Modelldatei. Ausgang 25.677, insgesamt +1.436; keine Gesamtreduktion. Dieses Paket: 8 Produktdateien +142/−29, Sprachkataloge +3, Tests/Hilfen +322; Dokumentation getrennt. Messbasis und offene Rückbauten bleiben erhalten |
+| Aktuelles Arbeitspaket | CHR-06b.1: gemeinsame begrenzte Stack-Inspektion einschließlich Pico und privatem Restordnen. Erster nativer Herkunftsschritt umgesetzt; Öffnungs-, Fund-, Leer- und Restabschlussbelege sowie gemeinsame Darstellung bleiben offen. CHR-06a.5 bleibt die letzte vollständig abgenommene Chronikfunktion |
+| Produktumfang | Chronikmodell ohne Tests: 138 Dateien/27.113 physische TS/TSX-Zeilen; gegenüber CHR-06a.4 +12 Zeilen, keine neue Modelldatei. Ausgang 25.677, insgesamt +1.436; keine Gesamtreduktion. CHR-06a.5: 8 Produktdateien +142/−29, Sprachkataloge +3, Tests/Hilfen +322; Dokumentation getrennt. Messbasis und offene Rückbauten bleiben erhalten |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
 CHR-01 bis CHR-03 haben Bestand, Messbasis, strukturierte Zug-/Runzuordnung,
@@ -246,7 +246,26 @@ zusammen. Ein eigener typisierter Belegplatz vermeidet die Kollision mit
 einer im selben Ereignis abgeschlossenen Suchinstallation auf Slot 7.
 Shared-Sammler, Cursor und Ergebnisliste bleiben gemeinsam. Automatische
 Installation und vollständiges privates Restordnen gehören dazu. Dies
-ist Architekturvorbereitung; noch keine Produktumsetzung oder Teilabnahme.
+ist ein geprüfter Gesamtzuschnitt; die Chronikumstellung bleibt offen.
+
+Der erste native Schritt bindet die echte Fähigkeit beziehungsweise
+Installationsautorität samt Effektposition, Mengen, erlaubten Typen,
+Preis und Restpolitik in der aktuellen Choice. Dieselbe mechanische
+Herkunft wird in die private Restordnungswahl übernommen und vor Entnahme,
+Zahlung und Ordnen gegen aktuelle Quelle und Parameter geprüft. Die
+Restchoice gehört exakt zur folgenden Transition. Fehlende Parameter
+scheitern strukturiert; die vorhandenen Auswahl- und Restmutationsowner
+behalten ihre Stack- und Permutationsprüfung ohne duplizierten Pfad.
+Alle Herkunftsdaten
+bleiben hashwirksam; es gibt noch keinen neuen Präsentationscursor.
+Gezielt bestehen 20 native Fälle und eine Ablehnungsprobe für ungebundene
+Choices. Die vier aktuellen Profile setzen außerdem jeweils aus einem
+Snapshot ohne Journal fort; Restordnen und Replay sind separat belegt.
+Die synthetische Parameterprobe variiert dieselbe CardSpec konsistent in
+ihrer kanonischen und projizierten Ansicht. Der frühere ungebundene
+Unit-Positivfall prüft jetzt die ursächliche Ablehnung vor Mutation;
+positive Ownerpfade sind durch die nativen Proben abgedeckt.
+Dies ist ein Herkunftsschritt, keine vollständige Abnahme von CHR-06b.1.
 
 Weitere abgenommene Bausteine umfassen gebundene Runzahlungen und
 Rückversetzungen, den gemeinsamen Primäreinstieg, Ziehinstallation mit

@@ -374,7 +374,7 @@ describe("hidden-zone search choice handlers", () => {
     });
   });
 
-  it("handles top-N take-matching choices without performing payment outside the handler", () => {
+  it("rejects a top-N choice without native authority before payment or movement", () => {
     const testHost = host(
       choice({
         source: `p3_37.look_top_stack_take_matching:${sourceCardId}:${sourceDefinitionId}:2:program:1:reveal:shuffle`,
@@ -393,22 +393,12 @@ describe("hidden-zone search choice handlers", () => {
       },
     );
 
-    const result = handleHiddenZoneSearchChoice(testHost);
-
-    expect(result).toMatchObject({
-      handled: true,
-      deletePendingChoice: true,
-      shufflePerformed: true,
-      movedCardIds: [programId],
-    });
-    expect(testHost.state.runner.credits).toBe(4);
-    expect(testHost.state.runner.grip).toEqual([programId]);
-    expect(testHost.state.runner.stack).toEqual([secondProgramId, hardwareId]);
-    expect(testHost.legalAction.payload).toMatchObject({
-      hiddenZoneAction: "p3_37_look_top_stack_take_matching",
-      paidCredits: 1,
-      runnerCreditsAfter: 4,
-    });
+    const beforeStack=[...testHost.state.runner.stack];
+    expect(()=>handleHiddenZoneSearchChoice(testHost)).toThrow("stack_inspection_origin_invalid");
+    expect(testHost.state.runner.credits).toBe(5);
+    expect(testHost.state.runner.grip).toEqual([]);
+    expect(testHost.state.runner.stack).toEqual(beforeStack);
+    expect(testHost.legalAction.payload?.paidCredits).toBeUndefined();
   });
 
   it("handles Self-Modifying Code stack install choices through the install callback", () => {

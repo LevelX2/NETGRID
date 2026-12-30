@@ -1,5 +1,6 @@
 import type {
   CardToGripSearchFilter,
+  StackInspectionAuthority,
   CardDefinition,
   CardInstanceId,
   GameState,
@@ -173,7 +174,8 @@ export type CardImplementationRuntimeHiddenDependencies = {
     costPerTaken: number,
     revealTakenToCorp: true,
     shuffleRemainder: boolean,
-    maxTaken?: number,
+    maxTaken: number | undefined,
+    authority: StackInspectionAuthority,
   ) => CardEffectHiddenInfoResult;
   startLookTopStackTakeOneArrangeRestChoice: (
     state: GameState,
