@@ -272,7 +272,7 @@ Die bestehenden TQ-Pakete verteilen sich wie folgt:
 
 | Gruppe                                                                                               | Stand und erforderlicher nächster Schritt                                                                                                                                                                                                  |
 | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [F44 · Windows-Gast](https://chatgpt.com/space/page_35d9effa29b8819197531c6a7b87207c) | Ursachenfix und MSI-Logbindung in main `00f9d9c3f8`. Die neue saubere Gastmatrix mit 1.0.14117/14118 besteht alle 16 Prüfbereiche; 13 gesicherte MSI-Logs sind hashgeprüft. Sprache, Standardbenutzer und LAN noch in lokaler Prüfung. Zwei echte Updater-Rollbacknachweise benötigen den passenden veröffentlichten GitHub-Kandidaten und den Launcher-Handoff. F44 bleibt offen. |
+| [F44 · Windows-Gast](https://chatgpt.com/space/page_35d9effa29b8819197531c6a7b87207c) | Ursachenfix und MSI-Logbindung in main `00f9d9c3f8`. Sechs lokale Etappen grün: Originalmatrix mit 16 Bereichen und 13 hashgeprüften MSI-Logs, Sprache 7, Standardbenutzer 5, Private/Public und Loopback samt Rückbau. Nur 07/08 bleiben blockiert: echter Launcher-Handoff und passender veröffentlichter GitHub-Programmkandidat für Marker/Rollback. Gesamt-F44 bleibt offen und außerhalb des Archivs. |
 | [F45 · Windows-Start und Update](https://chatgpt.com/space/page_4c69dc38e66481919722bd8eecec463e) | Abgenommen in main: vier Originalsmokes grün; Launcher-Handoff und Integrität geprüft, Rollback ausdrücklich nur als Vertrag. Code `38d7c65c5a`. |
 | [F34 · Linux-Pakete](https://chatgpt.com/space/page_3e9c3613a11081919cf7ccd70919f8e3)                | Abgenommen und archiviert: neun Etappen; bestehende DEB-/nginx- und Linux-Release-Nachweise plus lokale Browser-/Setup-Prüfungen gebunden. Historische Linux-Artefakte sind keine neue aktuelle Releaseabnahme.                            |
 | [F35 · Messwerte und Sicherung](https://chatgpt.com/space/page_f5e1e9467e948191a2910e4dfe49c9b1)     | Abgenommen und archiviert: 21/21 einschließlich der drei zuvor fehlenden Originalbindungen; keine neuen Partien.                                                                                                                           |
@@ -458,6 +458,29 @@ MSI-Logs sind anhand ihrer Bytezahlen und SHA-256 nachgeprüft. Die unverändert
 grünen Teilbereiche werden nicht für die noch fehlenden Updater-Rollbacks
 umgedeutet. Integration des Ursachenfixes und der Nachweissicherung:
 `00f9d9c3f8ab44909eeea9dec4144980573cf147`.
+
+Auch die weiteren lokal ausführbaren Originalprüfungen sind abgeschlossen:
+sieben Sprachprüfungen einschließlich Reparatur und DE/EN/FR-Verknüpfungen,
+fünf Standardbenutzerprüfungen mit erstmals erzeugter SQLite-Datei ohne
+Administratorrechte sowie Private-/Public-LAN mit Loopback 200/200/503 und
+Maintenance-Abweisung 403 vom Host. Eine temporär falsch als Public deklarierte
+erreichbare Instanz wird rot erkannt; der eigene Eingabebeleg wurde bytegenau
+zurückgesetzt. Installationen, Testkonto, Prozesse, Ports und Gast-Firewall sind
+zurückgebaut; der eigene Gast ist geschlossen. Gebundener Beleg:
+`docs/Berichte/Better-Tests-Abgleich311/Restarbeiten-3012/F44-Teilabnahme.json`,
+SHA-256 `8cdbcc4be251b4e21428785a7ae17797db835fe13e945b8878b6850e791e79b3`.
+Der ursprüngliche Gesamtauftrag ist damit zu sechs von acht Etappen abgenommen.
+07/08 bleiben wegen des gesperrten alten Rollback-Harness und des fehlenden
+passenden veröffentlichten Programmkandidaten offen. Der abschließende lesende
+GitHub-Abgleich zeigt weiterhin nur 1.0.13079 und 1.0.12913. Der Bildrelease
+erteilt keine Freigabe zur Programmveröffentlichung.
+
+Die vollständige native Matrix benötigte 3.703 Sekunden, der Sprachtest rund
+21 Minuten. Hauptaufwand sind wiederholte echte Installationen und Reparaturen
+der etwa 2 GB großen Pakete. Diese Messungen gelten für das benannte Paar und
+diese Umgebung. Native Gesamtläufe künftig vorab mit diesem Aufwand einplanen;
+sie bleiben ausdrücklich beauftragte Abnahmen und keine Routine nach jeder
+Testtextänderung. Es wurden keine neuen Testdeklarationen oder Spiele erzeugt.
 
 ### Seit dem Ausgangsstand hinzugekommene Tests
 
