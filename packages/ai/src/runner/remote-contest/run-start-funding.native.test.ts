@@ -117,7 +117,13 @@ it.each([1, 2])(
       (action) =>
         action.type === "play_event" && action.payload?.serverId === "r1",
     )!;
-    expect(event.costs).toEqual([{ clicks: 1, credits: 2 }]);
+    expect({
+      clicks: event.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0),
+      credits: event.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+      otherCosts: event.costs.flatMap(({ clicks, credits, ...other }) =>
+        Object.values(other).filter((value) => value !== undefined),
+      ),
+    }).toEqual({ clicks: 1, credits: 2, otherCosts: [] });
     const run = evaluateRunnerRunTargets({ input }).find(
       (target) => target.actionId === event.actionId,
     )!;

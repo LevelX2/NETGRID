@@ -284,8 +284,20 @@ test.each([3, 2, 1])(
       const control = check(unloaded, h);
       const loaded = make(true, { clicks });
       const actual = check(loaded, h);
-      expect(control.rows).toHaveLength(4);
-      expect(actual.rows).toHaveLength(4);
+      for (const [state, result] of [
+        [unloaded, control],
+        [loaded, actual],
+      ] as const) {
+        expect(
+          result.rows
+            .map(({ action }) => `${action.source}:${action.payload?.serverId}`)
+            .sort(),
+        ).toEqual(
+          state.corp.hq
+            .flatMap((source) => [`${source}:r1`, `${source}:new_remote`])
+            .sort(),
+        );
+      }
       expect(
         actual.strategy.discovered?.filter((p) => p.feasible).length,
       ).toBeGreaterThan(0);

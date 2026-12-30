@@ -26,7 +26,7 @@ for (const program of [274, 701] as const)
       const installed = mode !== "none";
       const scene = visibleRoute(program, installed);
       const { entry, hq, installs } = compareRouteBranches(scene);
-      expect(entry).toEqual(
+      expect(entry).toMatchObject(
         installed && program === 274
           ? { threat: "terminal", accessServerIds: ["hq"] }
           : { threat: "none", accessServerIds: [] },

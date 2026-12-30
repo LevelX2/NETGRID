@@ -74,8 +74,11 @@ it.each([
     if (!twoIce) state.runner.credits = 3;
     const before = structuredClone(state),
       input = inputFor(state);
+    const nativeMark = counters(state).find(
+      (offer) => offer.source === f.source,
+    );
     const mark = input.legalActions.find(
-      (a) => a.actionId === counters(state)[0]!.actionId,
+      (a) => a.actionId === nativeMark?.actionId,
     )!;
     const continuation = input.legalActions.find(
       (a) => a.type === "continue_run",

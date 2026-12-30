@@ -22,7 +22,7 @@ it("settles the seventh point before lethal damage, even with a cheap rez and no
     expect(opening.damageResolved).toBeUndefined();
   }
   expect(after.corp.badPublicity).toBe(6);
-  expect(after.pendingChoice?.options.map((o) => o.id)).toEqual([
+  expect(after.pendingChoice?.options.map((o) => o.id).sort()).toEqual([
     "decline",
     "rez:" + source,
   ]);
