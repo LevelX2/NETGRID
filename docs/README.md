@@ -33,7 +33,7 @@ ergänzen fünf englische Leitfäden.
   die Nachpflege seit der ursprünglichen Inventur hinzugekommener Tests.
 - [Decklabor](architecture/deck-library/deck-lab.md) verbindet KI-Vergleiche,
   laufende Fehlerprüfung und die [Auswertung der Deckleistung](architecture/deck-library/deck-performance.md).
-- [First Blood – Strategische Deckanalyse](architecture/deck-library/projekt-first-blood-phase-2.md)
+- [First Blood – Strategische Deckanalyse](architecture/deck-library/first-blood/first-blood.md)
   beschreibt Fähigkeiten, Partner und Engpässe der eigenen Deckliste.
 - [Chronik-Rework](architecture/localization/chronik-rework/Projektblatt.md)
   beschreibt die geplante gemeinsame Darstellung für Live-Spiel und Replay.

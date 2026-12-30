@@ -1,14 +1,16 @@
 # First Blood · FB-03 · Strategie und Kartenrollen
 
+> Historische Unterlage. Für den aktuellen Stand und alle weiteren Arbeiten gilt die [Projektseite First Blood](first-blood/first-blood.md).
+
 Stand 27.12.2026 · Prüfstand FB-03 mit `fb02-facts-v4` und `fb03-paths-v4`
 
-**Abgeschlossen für den Umfang von [FB-03](projekt-first-blood.md#umsetzung-und-abnahme).**
+**Abgeschlossen für den Umfang von [FB-03](first-blood/first-blood.md#siegwege).**
 Die Auswertung ermittelt für Runner und Korp die ersten sechs Bereiche
-des Befunds. Der [Markertransfer](projekt-first-blood.md#korrektur-vor-fb-04)
+des Befunds. Der [Markertransfer](first-blood/nachweise.md#vapor-ops)
 ist seit `fb03-paths-v5` korrigiert. [FB-04](first-blood-fb-04.md)
-bewertet die vorhandenen KI-Nachweise. [FB-05](first-blood-fb-05.md)
+bewertet die vorhandenen KI-Nachweise. [FB-05](first-blood/deckauswahl.md)
 zeigt die erkannten Siegwege und belegten KI-Einschränkungen an.
-Die [Abnahme in FB-06](first-blood-fb-06.md#korrektur-und-erneute-abnahme)
+Die [Abnahme in FB-06](first-blood/nachweise.md#deckanalyse-und-gegenproben)
 ergänzt Zugriffsersatz, Aktivierungen und bedingten ICE-Schutz in
 `fb02-facts-v5` und `fb03-paths-v6`.
 
@@ -26,7 +28,7 @@ Die Profilroute und die Eingaben der spielenden KI bleiben unverändert.
 | Wie kann die Liste das Ziel erreichen? | `strategy.paths` nennt Kennung, Ziel, Zuordnung, Bedingungen, Quellen, Kopien und Chance auf mindestens eine Quelle unter fünf Karten. | Die Chance bezieht sich auf eine zufällige Auswahl ohne Zurücklegen, Suche oder Neuziehen. Sie sagt nichts über den Ausgang der Partie. |
 | Wozu dient eine Karte? | `strategy.cards` trennt Verwendungen und Voraussetzungen je Kartendefinition. Auch die Rolle einer Karte ohne eigenen Siegbeitrag kann erkennbar sein. | Fehlt die Zuordnung, bleibt sie offen. Eventuelle Hinweise bleiben zur Prüfung erhalten und tragen allein keine Zuordnung. |
 | Was gehört zusammen? | Die seitenspezifischen Befunde nennen Partner, Auslöser, Kosten, Ersatz, Reihenfolge und gemeinsam verbrauchte Mittel. | Direkte, bedingte und zufällige Erträge getrennt betrachten. Für zwei alternative Verwendungen denselben Vorrat nur einmal zählen. |
-| Welche Stellung hilft? | `needs` und die [Direktiven](first-blood-phasendirektiven.md) zeigen beispielsweise den Bedarf an Karten, einer Reserve oder einem erfolgreichen Run. | Nur für einzelne Verwendungen gibt es eine Priorität nach Spielphase. Die aktive Phase und der beste Zug bleiben offen. |
+| Welche Stellung hilft? | `needs` und die [Direktiven](first-blood/kartenrollen.md) zeigen beispielsweise den Bedarf an Karten, einer Reserve oder einem erfolgreichen Run. | Nur für einzelne Verwendungen gibt es eine Priorität nach Spielphase. Die aktive Phase und der beste Zug bleiben offen. |
 | Was kann den Weg verhindern? | Fehlende Paare, konkurrierende Ausgaben, Fremdauslöser, Kosten und Verlustrisiken bleiben sichtbar. | Weder ein Zahlenspiel noch eine beobachtete Partie belegt die sichere Ausführung. |
 
 ## Auswahl des Hauptziels
@@ -63,7 +65,7 @@ klar erkennbarer Absicht bleiben Spielstärke und KI-Unterstützung offen.
 
 ## Gegenproben und Ergebnis
 
-Die [offenen Erwartungen aus FB-01](first-blood-fb-01.md#offene-referenzfälle)
+Die [offenen Erwartungen aus FB-01](first-blood/referenzfaelle.md#offene-referenzfälle)
 bleiben unverändert. Die [Referenzprüfung](../../../packages/ai/src/first-blood-references.test.ts)
 rekonstruiert alle 39 Fassungen einschließlich der Mengenänderungen,
 prüft die Listenprüfsummen und übergibt der Analyse die jeweilige Liste
@@ -119,7 +121,7 @@ Seit FB-02 beschränken sich die Änderungen unter `packages/ai/src` auf
 die separate First-Blood-Auswertung und ihre Tests. Es gibt keinen
 Import aus der Auswertung in einen spielenden Plan oder in den Aufbau
 der KI-Eingaben. In FB-03 wurden keine neuen Partien gespielt. Die
-[spätere Verhaltensprüfung](projekt-first-blood.md#nachweis-für-unverändertes-ki-verhalten)
+[spätere Verhaltensprüfung](first-blood/nachweise.md#neutralität-und-versionen)
 einschließlich Planspeicher und Wiederaufnahme bleibt Teil von FB-06.
 
 ## Übergabe zur unabhängigen Prüfung
@@ -131,12 +133,12 @@ einschließlich Planspeicher und Wiederaufnahme bleibt Teil von FB-06.
 - **Review B – Architektur und Nachweise.** Die Bindung von Standard-
   und Eigenlisten, die Trennung von Kartenhinweis und gesicherter Rolle,
   die Reproduzierbarkeit der Gegenproben und die Abgrenzung zur
-  [spielenden KI](projekt-first-blood.md#deckanalyse-und-mehrzügige-strategische-planung)
+  [spielenden KI](first-blood/first-blood.md#zuständigkeiten)
   prüfen. Das vollständige FB-03 umfasst die Änderungen ab `0d97a5b4fc`
   einschließlich der beiden Partiebefunde.
 
 Beide Prüfungen können mit den offenen Fällen arbeiten. Die unabhängigen
-Fälle wurden in [FB-06](first-blood-fb-06.md) ausgewertet. Für die Zuordnung der
+Fälle wurden in [FB-06](first-blood/nachweise.md#deckanalyse-und-gegenproben) ausgewertet. Für die Zuordnung der
 KI-Unterstützung bleiben Aufbau, Übergang und Abschluss einzeln zu belegen.
 Für die [Gutschrift beim siebten Treffer](../card-rules/runner-bad-publicity.md)
 zählt, ob die Korp den Punkt tatsächlich verhindert hat.

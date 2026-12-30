@@ -1,5 +1,7 @@
 # First Blood · Entscheidungen aus dem Review zu Phase 2
 
+> Historische Unterlage. Für den aktuellen Stand und alle weiteren Arbeiten gilt die [Projektseite First Blood](first-blood/first-blood.md).
+
 [Arbeitsplan](projekt-first-blood-phase-2.md) · [Startauftrag für FB-07](first-blood-phase-2-start.md)
 
 Die folgenden Entscheidungen betreffen den [abgeschlossenen ersten Abschnitt](first-blood-fb-08-fb-14.md).
@@ -111,7 +113,7 @@ eine Erweiterung der Vorschau wären jeweils eigene Fragestellungen.
 
 | Vorschlag | Entscheidung und Begründung |
 | --- | --- |
-| Verbesserung beim Runner sei bereits nachgewiesen | Belegt ist die verpasste Gelegenheit. Eine geänderte KI muss die Wahl erst selbst treffen. Die [historischen acht Listen](projekt-first-blood.md#schlechte-publicity-im-decklabor) gewannen 353 von 2.141 Partien, keine über Publicity. Die Zahl der Chancen fehlt. |
+| Verbesserung beim Runner sei bereits nachgewiesen | Belegt ist die verpasste Gelegenheit. Eine geänderte KI muss die Wahl erst selbst treffen. Die [historischen acht Listen](first-blood/nachweise.md#publicity-im-decklabor) gewannen 353 von 2.141 Partien, keine über Publicity. Die Zahl der Chancen fehlt. |
 | Zusätzliche Ursache im eigenen Zug berücksichtigen | Übernommen. Eine legale Suche kann mangels Erwerbsfolge zurückgestellt werden. Das erhält ein eigenes Diagnoseergebnis und einen Haltepunkt. Für ein weiteres Entwicklungspaket fehlt bisher der Befund. |
 | Mehr Deckwissen und dauerhafte Ziele testen | Bedingt übernommen. Erst die bisherige Nutzung bis zur Wahl verfolgen. Bei neuen Lesern ihre Wirkung ohne Zusatzmerkmal isolieren. Bei neuen Zielen mit einer Neuberechnung derselben Lage vergleichen. |
 | Wechselwirkung zwischen Planung und Wissen prüfen | Nur bei begründetem Verdacht denselben Fall mit beiden Planungen und jeweils beiden Wissensständen prüfen. Sonst genügt der kleinere, gezielte Vergleich. |
@@ -126,7 +128,7 @@ Diese Zählung ist keine Voraussetzung für FB-07.
 **Reichweite für die Anzeige.** Die [Prüfung beim Webstart](../../../apps/web/lib/first-blood-build.ts)
 bindet den Hinweis an die Spielsoftware von `40c863633e`. Beim erneuten
 Reviewlauf auf `78e01b64bb` hatten sich unter anderem Engine-Dateien
-geändert. Nach [FB-05](first-blood-fb-05.md) bleibt bei dieser Abweichung
+geändert. Nach [FB-05](first-blood/deckauswahl.md) bleibt bei dieser Abweichung
 der KI-Hinweis aus. Die erfolgreiche Wiederholung der Gegenproben
 aktualisiert diese Bindung nicht. Eine Änderung der Anzeige gehört
 außerhalb des ersten Versuchs gesondert geprüft.

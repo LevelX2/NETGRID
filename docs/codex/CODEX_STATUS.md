@@ -46,50 +46,19 @@ predictions remain open. Bot decisions are unchanged.
 
 ### First Blood
 
-[Phase 1](../architecture/deck-library/projekt-first-blood.md) is complete
-through [FB-06](../architecture/deck-library/first-blood-fb-06.md).
-The analysis covers 139 standard decks, 65 Runner and 74 Corp. The editor
-uses the same card facts for account, guest and imported lists. It shows
-victory paths, competing approaches and constraints in German, English
-and French. [Match setup](../architecture/deck-library/first-blood-fb-05.md)
-shows four levels of deck strategy support for each leading route of a
-selected computer-controlled deck. A sole `immediateHit` profile observation
-leaves the overall Faked Hit route unverified, including Alpha / 14 Mantis;
-the prepared single-hit wins remain visible as evidence details. Publicity
-through runs or Connections remains unverified absent further bound evidence.
-The technical `aiPlayable` contract remains independent. The display does not
-change bot decisions or block a legally playable start. The
-[UI terminology contract](../architecture/localization/translatable-ui.md#computer-player-terminology)
-separates humans, computer players and bots; the
-[local Firefox/screenshot matrix](../architecture/ui/bot-terminologie-abnahme.md)
-describes the checks for translated labels, strategy details and reference images.
+[First Blood](../architecture/deck-library/first-blood/first-blood.md)
+is paused after Phase 1 and the first part of Phase 2. The same analysis
+serves 139 standard decks and custom lists. [Match setup](../architecture/deck-library/first-blood/deckauswahl.md)
+shows four levels of support per leading route for explicitly selected
+bot decks. This leaves technical playability and bot decisions unchanged.
 
-The first section of [Phase 2](../architecture/deck-library/projekt-first-blood-phase-2.md)
-is integrated locally. [FB-07](../architecture/deck-library/first-blood-fb-07.md)
-identified the missing Runner signal and the limits of Maestro's Vapor Ops
-comparison. In [FB-08 and the first FB-14 assessment](../architecture/deck-library/first-blood-fb-08-fb-14.md)
-the Runner took the immediate victory in all six winning cases across
-two difficulty levels. R07-U1 is now a regression case.
-
-[FB-09](../architecture/deck-library/first-blood-fb-09.md) identified
-the missing link between two Runner search tools. In the opt-in
-[FB-10 study](../architecture/deck-library/first-blood-fb-10.md),
-Development read the indirect path to the MRAM Chip and the competing
-uses of one search. The Runner still lacks a bound acquisition route.
-Live play is unchanged. The Corp already has the relevant deck facts for Vapor Ops.
-No additional FB-11 calculation is warranted for this case. Meister owns
-admission and forecasting. [FB-14](../architecture/deck-library/first-blood-fb-14-deckwissen.md)
-closed the scoped assessment with two new pairs of custom lists. The
-Runner distinguished a possible spare chip. Maestro received the correct
-stock but only one unvalued option. The impact of additional deck facts
-on play remains open. Phase 3 has not started.
-Turn funding and campaign planning belong to the Runner and Corp planners.
-FB-12 and FB-13 are outside First Blood. The funding trial and Maestro's
-Vapor Ops comparison remain deferred.
-
-The 39 reference lists in the analysis and the open cases in the
-[deck-purpose inventory](../architecture/deck-library/deck-purpose-classification.md)
-answer different questions.
+The Runner took six prepared immediate Faked Hit wins across two levels.
+The full route remains unverified. In the [separate study](../architecture/deck-library/first-blood/nachweise.md)
+the Runner recognized a possible spare chip but lacked an acquisition plan.
+Runner planning owns that decision and funding. The Corp already has the
+Vapor Ops deck facts. [Meister](../architecture/ai/projekt-meister.md#vapor-ops-als-referenzfall-für-die-vorschau)
+owns the pending comparison of payout and transfer. No additional benefit
+from deck information has been established. Phase 3 has not started.
 
 ### Meister
 

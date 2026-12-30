@@ -1,6 +1,8 @@
 # First Blood · Startprompt für Phase 2
 
-[Arbeitsplan](projekt-first-blood-phase-2.md) · [Reviewentscheidungen](first-blood-phase-2-review.md) · [Gesamtplan](projekt-first-blood.md)
+> Historische Unterlage. Für den aktuellen Stand und alle weiteren Arbeiten gilt die [Projektseite First Blood](first-blood/first-blood.md).
+
+[Arbeitsplan](projekt-first-blood-phase-2.md) · [Reviewentscheidungen](first-blood-phase-2-review.md) · [Gesamtplan](first-blood/first-blood.md)
 
 **Ausgeführt unter Fassung 2.** Der folgende Wortlaut gehört zur
 [abgeschlossenen Diagnose](first-blood-fb-07.md). Den aktuellen Stand nach

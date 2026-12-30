@@ -1,5 +1,7 @@
 # First Blood · FB-10 · Indirekte Suche für das Handlimit
 
+> Historische Unterlage. Für den aktuellen Stand und alle weiteren Arbeiten gilt die [Projektseite First Blood](first-blood/first-blood.md).
+
 27.12.2026 · [Auftrag](projekt-first-blood-phase-2.md#fb-10--zusätzliches-deckwissen-beim-runner) · [Bedarf aus FB-09](first-blood-fb-09.md#kleinster-beitrag-für-fb-10) · [Aufbauplan](../ai/runner-plan-contracts.md#5-runnerdevelop_board_and_hand)
 
 **FB-10 endet mit der Übergabe an die Runner-Planung.** Der Aufbauplan

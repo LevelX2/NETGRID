@@ -1,5 +1,7 @@
 # First Blood · FB-04 · Nachweise zur KI-Unterstützung
 
+> Historische Unterlage. Für den aktuellen Stand und alle weiteren Arbeiten gilt die [Projektseite First Blood](first-blood/first-blood.md).
+
 Stand 27.12.2026 · Fakten `fb02-facts-v5` · Analyse `fb03-paths-v6` · Nachweise `fb04-evidence-v4`
 
 **Geltungsbereich.** Der Befund zu Fixer bezieht sich auf den Stand
@@ -11,9 +13,9 @@ ordnet den aktuellen Nachweis nach Fähigkeiten ein.
 beim sofortigen Sieg belegt. Für Express Shutdown ist die Ausführung einer vorbereiteten
 Schadensfolge belegt. Bei beiden bleibt offen, ob die jeweilige KI den
 gesamten Weg selbst aufbauen und gegen Störungen verfolgen kann.
-[FB-04](projekt-first-blood.md#was-fb-04-bis-fb-06-liefern-müssen)
-schließt die Zuordnung der vorhandenen Belege ab. [FB-05](first-blood-fb-05.md)
-nutzt diese Belege in der Deckauswahl. [FB-06](first-blood-fb-06.md)
+[FB-04](first-blood/deckauswahl.md#wie-die-zuordnung-funktioniert)
+schließt die Zuordnung der vorhandenen Belege ab. [FB-05](first-blood/deckauswahl.md)
+nutzt diese Belege in der Deckauswahl. [FB-06](first-blood/nachweise.md#deckanalyse-und-gegenproben)
 hat die Nachweise erneut geprüft und an die aktuellen Revisionen gebunden.
 
 ## Reichweite der Entscheidungen
@@ -25,7 +27,7 @@ Die Wiederholung auf dem Ausgangsstand von FB-04 bestätigte die Ergebnisse.
 Es gab 30 freie Entscheidungen, sechs kontrollierte Alternativen und 24
 Replays mit übereinstimmendem StateHash. Es wurden keine vollständigen
 Partien gespielt. Die beiden menschlichen TRQ-14-Partien begründen
-[Kartenrollen](first-blood-phasendirektiven.md), keine KI-Fähigkeiten.
+[Kartenrollen](first-blood/kartenrollen.md), keine KI-Fähigkeiten.
 
 | Situation und Geltung | Freie Wahl und Wirkung | Aussage und Grenze |
 | --- | --- | --- |
@@ -68,7 +70,7 @@ wird nie übernommen.
    Die Kennung darf nie aus einer Benutzereingabe stammen. Die Liste
    allein kann keine dieser Bedingungen ersetzen.
 4. Zum Weg müssen auch Kartenrolle und tatsächliche Verwendung passen.
-   Der [korrigierte Markertransfer](projekt-first-blood.md#korrektur-vor-fb-04)
+   Der [korrigierte Markertransfer](first-blood/nachweise.md#vapor-ops)
    trennt Ausspielen und Aktivieren. Die gemeinsame Auszahlung und der
    Transfer betreffen denselben Vorrat nur bei Vapor Ops als eigener Quelle.
 
@@ -85,7 +87,7 @@ und den gesamten Siegweg. Für jeden erkannten Weg gibt es vier Fragen.
 | Abschluss (`finish`) | Die KI wählt die erforderlichen Schritte und erreicht die vorgesehene Wirkung. |
 | Ausweichen (`pivot`) | Bei einer entfallenen Voraussetzung wählt sie eine passende Alternative oder gibt unbrauchbare Reserven frei. |
 
-Die vier [Unterstützungsstufen](projekt-first-blood.md#ki-unterstützung-getrennt-prüfen)
+Die vier [Unterstützungsstufen](first-blood/deckauswahl.md#vier-stufen-in-der-deckauswahl)
 gelten jeweils nur für den bezeichneten Umfang. Ein notwendiger Schritt
 kann bei echter Wahl nachweislich fehlen. Für den ganzen Weg muss das
 alle tragenden Alternativen treffen. Ein vollständiger Ablauf neben
@@ -127,5 +129,5 @@ Beleg erzeugt keine Warnung. Bei verdeckter Zufallswahl darf auch die
 Anfrage keine konkrete Liste offenlegen. Bei Wechsel von Liste, Seite,
 Steuerung, Regelkontext oder Fassung sind alte Ergebnisse zu verwerfen.
 FB-04 verändert weder Anzeige noch Spielstart, KI-Eingaben, Planspeicher,
-Zugwahl oder Engine. Die umfassende [Neutralitätsprüfung](projekt-first-blood.md#nachweis-für-unverändertes-ki-verhalten)
-ist in [FB-06](first-blood-fb-06.md#neutralität-und-reichweite-der-nachweise) dokumentiert.
+Zugwahl oder Engine. Die umfassende [Neutralitätsprüfung](first-blood/nachweise.md#neutralität-und-versionen)
+ist in [FB-06](first-blood/nachweise.md#neutralität-und-versionen) dokumentiert.

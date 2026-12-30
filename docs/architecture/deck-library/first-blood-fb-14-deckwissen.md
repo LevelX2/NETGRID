@@ -1,5 +1,7 @@
 # First Blood · FB-14 · Abnahme des Deckwissens
 
+> Historische Unterlage. Für den aktuellen Stand und alle weiteren Arbeiten gilt die [Projektseite First Blood](first-blood/first-blood.md).
+
 27.12.2026 · [Arbeitsplan, Fassung 3](projekt-first-blood-phase-2.md#fb-14--abnahme-und-übergabe) · [Erste Einzelabnahme des Sofortsiegs](first-blood-fb-08-fb-14.md) · [Meister](../ai/projekt-meister.md#vapor-ops-als-referenzfall-für-die-vorschau)
 
 **Die Bestandsaufnahme und der lesende Versuch sind abgeschlossen.**
@@ -105,7 +107,7 @@ Grundfälle. Die Prüfung endet beim Runbeginn bzw. nach der Übertragung.
 | Abschluss | Bezahlbarer Sofortsieg im Umfang der [ersten Abnahme](first-blood-fb-08-fb-14.md#einzelurteil-und-grenzen) bestätigt. | Keine Wertung und kein Sieg aus dieser Folge geprüft. |
 | Ausweichen | Der Runner vermied in der Gegenprobe den tödlichen Treffer. Kein Wechsel des gesamten Siegwegs belegt. | Kein bewerteter Wechsel zwischen Transfer und Auszahlung belegt. |
 
-Der frühere [Warnhinweis für Fixer](first-blood-fb-05.md) gehört zum
+Der frühere [Warnhinweis für Fixer](first-blood/deckauswahl.md) gehört zum
 damaligen Softwarestand. Die [Versionsprüfung](../../../apps/web/lib/first-blood-build.ts)
 lieferte für den geprüften Worktree keine freigegebene Revision. Die
 neuen Fälle ändern weder die Anzeige noch die Nachweisdaten. Aus der
@@ -116,7 +118,7 @@ die früheren FB-12/13 als First-Blood-Aufträge. Finanzierung, andere
 Siegwege wie Poisoned Water Supply, längerfristige Reserven, Änderungen
 an Maestros Vorschau und Training blieben außen vor. Die bisherigen
 Profile, Absichten, Such- und Wertungsfunktionen bleiben in Gebrauch.
-Die Voraussetzungen für [Phase 3](projekt-first-blood.md#phase-3--strategische-deckanalyse-vereinheitlichen)
+Die Voraussetzungen für [Phase 3](first-blood/first-blood.md#nachweise-und-weiterentwicklung)
 sind damit noch nicht erfüllt.
 
 Die lokalen Messdaten liegen unter

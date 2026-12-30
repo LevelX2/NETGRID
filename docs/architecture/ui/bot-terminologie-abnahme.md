@@ -1,7 +1,7 @@
 # Computer, Bots und Deckstrategie in Firefox prüfen
 
 Die [Begriffe für Computerspieler](../localization/translatable-ui.md#computer-player-terminology)
-gelten von der Auswahl bis zum Replay. Die [Bewertung je Siegweg](../deck-library/first-blood-fb-05.md)
+gelten von der Auswahl bis zum Replay. Die [Bewertung je Siegweg](../deck-library/first-blood/deckauswahl.md)
 ist unabhängig von der technischen Spielbarkeit.
 
 ## Sichtprüfung

@@ -1,5 +1,7 @@
 # First Blood · FB-07 · Der siebte Punkt und die Marker von Vapor Ops
 
+> Historische Unterlage. Für den aktuellen Stand und alle weiteren Arbeiten gilt die [Projektseite First Blood](first-blood/first-blood.md).
+
 27.12.2026 · Geprüft nach Fassung 2 · [Aktueller Arbeitsplan](projekt-first-blood-phase-2.md) · [Reviewentscheidungen](first-blood-phase-2-review.md) · [Auftrag](first-blood-phase-2-start.md)
 
 **Runner – FB-08 ist fachlich bereit.** In zwei Gewinnstellungen auf je zwei
@@ -218,7 +220,7 @@ eine eigene Frage und müsste bis zur späteren Nutzung verfolgt werden.
 
 ## Entscheidung und Grenzen am Ende von FB-07
 
-- **FB-08** kann nach eigenem Auftrag den [Abschlussvertrag](../ai/runner-plan-contracts.md#L7975)
+- **FB-08** kann nach eigenem Auftrag den [Abschlussvertrag](../ai/runner-plan-contracts.md#14-runnerscore_installed_agenda-und-runnersecure_terminal_win)
   eng erweitern. Zu klären ist, wie die Engine aus zulässiger Sicht
   einen sicheren Punkt samt Reaktionsgrenze belegt und der Plan genau
   diese Aktion bis zur Ausführung revalidiert. Vier freie Siege, zweimal

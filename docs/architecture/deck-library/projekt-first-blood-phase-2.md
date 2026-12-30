@@ -1,6 +1,8 @@
 # Projekt First Blood – Phase 2 · Deckwissen für Runner und Korp
 
-Arbeitsplan, Fassung 3 · 27.12.2026 · [Gesamtplan](projekt-first-blood.md) · [Zusammenarbeit mit Meister](../ai/projekt-meister.md#zusammenarbeit-mit-first-blood)
+> Historische Unterlage. Für den aktuellen Stand und alle weiteren Arbeiten gilt die [Projektseite First Blood](first-blood/first-blood.md).
+
+Arbeitsplan, Fassung 3 · 27.12.2026 · [Gesamtplan](first-blood/first-blood.md) · [Zusammenarbeit mit Meister](../ai/projekt-meister.md#zusammenarbeit-mit-first-blood)
 
 ## Ziel und Arbeitsstand
 
@@ -23,7 +25,7 @@ der Alternativen liegt bei [Meister](../ai/projekt-meister.md#vapor-ops-als-refe
 Der Spielnutzen zusätzlichen Deckwissens bleibt auf beiden Seiten
 offen. Die bisherige KI und ihre Auswertungen bleiben in Gebrauch.
 
-[Phase 1](first-blood-fb-06.md) hat die gemeinsame Auswertung für
+[Phase 1](first-blood/nachweise.md#deckanalyse-und-gegenproben) hat die gemeinsame Auswertung für
 Standarddecks und eigene Listen geschaffen. Die
 [Deckanalyse](../../../packages/ai/src/first-blood.ts) und die
 [heutige KI-Eingabe](../../../packages/ai/src/runtime/ai-decision-input.ts)
@@ -50,11 +52,11 @@ eigene Aufträge.
 ## Welche Auskunft die Deckanalyse liefern soll
 
 Ausgangspunkt sind die [vorhandenen Ergebnisse von FB-03](first-blood-fb-03.md#was-aus-der-liste-hervorgeht)
-und die [Direktiven für Aufbau, Vorbereitung und Abschluss](first-blood-phasendirektiven.md).
+und die [Direktiven für Aufbau, Vorbereitung und Abschluss](first-blood/kartenrollen.md).
 Für jede Seite gelten dieselben Fragen. Manche Wege bleiben offen
 oder hängen von der Gegenseite ab.
 
-| Auskunft aus der Liste | Beispiel aus [TRQ 14 Fixer](projekt-first-blood.md#beispiel-runner--trq-14--fixer) | Entscheidung der spielenden KI |
+| Auskunft aus der Liste | Beispiel aus [TRQ 14 Fixer](first-blood/kartenrollen.md#was-die-fixer-partie-gezeigt-hat) | Entscheidung der spielenden KI |
 | --- | --- | --- |
 | Hauptziel, mögliche Siegwege und Alternativen | Schlechte Publicity ist das Hauptziel. Ein regulärer Agendasieg bleibt regeltechnisch möglich. | Lohnt sich jetzt ein Zugriff oder die Vorbereitung eines Treffers? |
 | Quellen, Mengen und Bedingungen | Zwölf Faked Hits. Von null aus braucht der direkte Weg sieben gutgeschriebene Punkte. | Welche Quellen sind noch erreichbar und kann die Korp reagieren? |
@@ -108,7 +110,7 @@ Quelle bis zum tatsächlichen Zugriff des Plans verfolgen. Eine Lücke
 in der Anzeige und eine fehlende freie Wahl sind dafür jeweils kein
 ausreichender Nachweis.
 
-1. Die [Quellen und bisherigen Nutzer aus FB-01](first-blood-fb-01.md#wer-die-bisherigen-berechnungen-verwendet)
+1. Die [Quellen und bisherigen Nutzer aus FB-01](first-blood/referenzfaelle.md#wer-die-bisherigen-berechnungen-verwendet)
    mit Kartenfakten, Rollen, Bedingungen und Alternativen aus FB-03
    abgleichen. Je Frage dieselbe fachliche Auskunft nur einmal erfassen.
 2. An einer konkreten Standardliste und einer passenden eigenen Liste
@@ -171,7 +173,7 @@ einer Gegenprobe die Übertragbarkeit prüfen.
   Aktivierung belegt keine freiwillige Beschaffung.
 - Falls die Frage Poisoned Water Supply betrifft, die Voraussetzungen
   für zwei verschiedene Connections und ihren Verbrauch ausweisen.
-  Die [Referenzfälle R3, R3a, R3b und R4](first-blood-fb-01.md#runner--erwartungen)
+  Die [Referenzfälle R3, R3a, R3b und R4](first-blood/referenzfaelle.md#runner--erwartungen)
   unterscheiden Ergänzung, Paarmangel und alternative Agendazugriffe.
   Ein Zurückmischen garantiert keinen Nachzug.
 
@@ -283,9 +285,9 @@ bereitsteht. Ausgelassene Zweige ausdrücklich benennen.
 
 Die [KI-Unterstützung](first-blood-fb-04.md#was-als-nachweis-zählt)
 für Aufbau, Übergang, Abschluss und Ausweichen getrennt behandeln.
-Vor Änderungen an [KI-Hinweisen](first-blood-fb-05.md) Belege an die
+Vor Änderungen an [KI-Hinweisen](first-blood/deckauswahl.md) Belege an die
 wirksame Softwarefassung binden. Eine produktive Umstellung benötigt
-einen eigenen Auftrag. [Phase 3](projekt-first-blood.md#phase-3--strategische-deckanalyse-vereinheitlichen)
+einen eigenen Auftrag. [Phase 3](first-blood/first-blood.md#nachweise-und-weiterentwicklung)
 beginnt erst, wenn alle betroffenen Leser umgestellt sind und die
 Übernahme ihrer bisherigen Aufgaben nachgewiesen ist.
 

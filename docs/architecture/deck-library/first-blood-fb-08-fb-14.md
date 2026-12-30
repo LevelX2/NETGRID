@@ -1,5 +1,7 @@
 # First Blood · FB-08 und erste Einzelabnahme in FB-14
 
+> Historische Unterlage. Für den aktuellen Stand und alle weiteren Arbeiten gilt die [Projektseite First Blood](first-blood/first-blood.md).
+
 27.12.2026 · Geprüft nach Fassung 2 · [Aktueller Arbeitsplan](projekt-first-blood-phase-2.md) · [Getrennte Diagnose](first-blood-fb-07.md) · [Entscheidungen aus beiden Planreviews](first-blood-phase-2-review.md)
 
 **Der Runner wählt alle vier offenen Sofortsiege und beide Siege im

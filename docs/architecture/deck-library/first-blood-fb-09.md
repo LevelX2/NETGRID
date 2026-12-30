@@ -1,6 +1,8 @@
 # First Blood · FB-09 · Welches Deckwissen fehlt den Plänen?
 
-27.12.2026 · [Auftrag in Fassung 3](projekt-first-blood-phase-2.md#fb-09--fehlendes-deckwissen-bestimmen) · [Bisherige Leser](first-blood-fb-01.md#wer-die-bisherigen-berechnungen-verwendet) · [Meister](../ai/projekt-meister.md#zusammenarbeit-mit-first-blood)
+> Historische Unterlage. Für den aktuellen Stand und alle weiteren Arbeiten gilt die [Projektseite First Blood](first-blood/first-blood.md).
+
+27.12.2026 · [Auftrag in Fassung 3](projekt-first-blood-phase-2.md#fb-09--fehlendes-deckwissen-bestimmen) · [Bisherige Leser](first-blood/referenzfaelle.md#wer-die-bisherigen-berechnungen-verwendet) · [Meister](../ai/projekt-meister.md#zusammenarbeit-mit-first-blood)
 
 **Ergebnis.** Beim Runner lohnt sich eine eng begrenzte Auskunft für
 `runner.develop_board_and_hand`. N.E.T.O. kann eine Suchkarte anbieten,
