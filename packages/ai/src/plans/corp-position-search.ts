@@ -178,6 +178,7 @@ export function positionContinuation(o: Frozen<CorpPositionOutlook>) {
 }
 type Node = {
   finishesDefense?: true;
+  cashTail?: true;
   installReview?: InstallReview;
   remoteUsed: number;
   path: VerifiedNext[];
@@ -192,10 +193,22 @@ function followUps(n: Node, extra?: CorpTurnOption) {
   return targets;
 }
 export const corpPositionSearchLimit = 24;
-// Give each current command room for one path to depth four. The normal
-// budget covers smaller sets and remains shared across their continuations.
-export function independentSearchLimit(size: number) {
-  return Math.max(corpPositionSearchLimit, size * 4);
+// A full hand with competing central installations needs both the
+// cash route and the hand-reducing alternative. Depth stays at four.
+export function independentSearchLimit(size: number, compareHands = false) {
+  return Math.max(corpPositionSearchLimit, size * (compareHands ? 5 : 4));
+}
+export function compareHandRoutes(input: CorpStrategySources["input"]) {
+  const { own } = input.playerView;
+  return (
+    own.clicks >= 3 &&
+    own.gripOrHq.length >= own.maxHandSize &&
+    !own.gripOrHq.some((card) => card.type === "agenda") &&
+    own.gripOrHq.filter((card) => card.known && card.type === "ice").length >=
+      2 &&
+    input.legalActions.some((a) => a.type === "gain_credit") &&
+    input.legalActions.some((a) => a.type === "draw_card")
+  );
 }
 // Offline experiment only. Visit order never changes offer indexes or ranking.
 type SearchExperiment = Readonly<{
@@ -236,8 +249,10 @@ export function positionOutlooks(
     throw Error("corp_position:stale");
   if (experiment?.mode === "agenda_first_end" && (!reviewProject || !planCheck))
     throw Error("corp_position:missing_experiment_review");
+  const compareHands =
+    fairComparison && collection === "competition" && compareHandRoutes(input);
   const limit = fairComparison
-    ? independentSearchLimit(entries.length)
+    ? independentSearchLimit(entries.length, compareHands)
     : corpPositionSearchLimit;
   const firstEnd =
     fairComparison || (experiment && experiment.mode !== "breadth_first");
@@ -1247,6 +1262,16 @@ export function positionOutlooks(
       for (const branch of children) {
         const { move, financed, provider, slots } = branch;
         const child: Node = {
+          ...(compareHands &&
+          head.type === "install_card" &&
+          head.payload?.placement === "ice" &&
+          (head.payload.serverId === "hq" || head.payload.serverId === "rd") &&
+          move.type === "gain_credit" &&
+          move.clicks === 1 &&
+          steps.slice(1).every((s) => s.type === "gain_credit") &&
+          !entries[n.root]!.recipient
+            ? { cashTail: true as const }
+            : {}),
           ...(branch.fundedCentral && view.own.clicks === move.clicks
             ? { finishesDefense: true as const }
             : {}),
@@ -1322,6 +1347,27 @@ export function positionOutlooks(
         for (const q of ready) {
           const index = q.findIndex((n) => n.finishesDefense);
           visit(q.splice(index, 1)[0]!);
+        }
+      }
+      // After every root has had its first chance, complete the inexpensive
+      // cash baseline for central protection before exploring other siblings.
+      // Reserve a full round, including its last clicks, or leave the queues
+      // in their original order. Each visit uses a fresh Engine continuation.
+      const tails = compareHands
+        ? visitOrder.filter((q) => q.some((n) => n.cashTail))
+        : [];
+      const required = tails.reduce(
+        (sum, q) =>
+          sum + before.clicks - q.find((n) => n.cashTail)!.steps.length,
+        0,
+      );
+      if (required <= budget) {
+        for (const q of tails) {
+          for (let left = before.clicks - 1; left > 0 && budget > 0; left--) {
+            const i = q.findIndex((n) => n.cashTail);
+            if (i < 0) break;
+            visit(q.splice(i, 1)[0]!);
+          }
         }
       }
       drain(false, true);

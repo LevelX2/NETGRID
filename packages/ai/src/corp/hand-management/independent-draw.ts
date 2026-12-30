@@ -30,7 +30,7 @@ import {
 import type { CorpHandManagementSignal } from "./hand-management-types";
 /** Printed conditional opportunity only: actual next play is always a new
  * native offer. No unseen identity, ordering, seed or probability is used. */
-function fixedIncomeOpportunity(id: number) {
+export function fixedIncomeOpportunity(id: number) {
   const card = planningCardByDefinitionId(id),
     hint = AI_HINTS_BY_CARD.get(id);
   const cost = planningCardFactsByDefinitionId(id)?.playCost,

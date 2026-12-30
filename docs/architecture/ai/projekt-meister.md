@@ -47,6 +47,9 @@ Ist HQ bereits gedeckt, kann eine frühere Wertung den Gleichstand zugunsten
 eines neuen Forts entscheiden. Bei einem [offenen Fort am Zugende](#datenmaurer-im-offenen-fort)
 trennt H die Kosten des Einbaus, den Zeitpunkt der Aktivierung und den
 Aufwand für den Runner, die Karte zu entfernen.
+Bei [voller Hand](#ziehen-und-platz-für-die-nächste-hand) vergleicht H
+auch die Geldfolge mit einem vorbereiteten HQ und schätzt den Nutzen
+eines frühen Nachzugs aus dem eigenen Restbestand.
 
 [Strategischer Gesamtkatalog](#strategischer-gesamtkatalog-als-zentrales-arbeitsprinzip) ·
 [Frühere Ergebnisse](#was-bisher-erreicht-wurde) ·
@@ -125,8 +128,11 @@ oder das Geld fehlt.
 
 Einzelne [Kampagnen](turn-campaign-planner.md#4-fortsetzungswert-mehrzügiger-kampagnen)
 überdauern den Runner-Zug. Die [unabhängige Suche](../../../packages/ai/src/plans/corp-position-search.ts)
-von H hat für alle Anfänge zusammen höchstens `max(24, 4 × Vergleichsplätze)`
-Projektionen. In den übrigen Suchmodi sind es höchstens 24. Je Weg sind
+von H hat für alle Anfänge zusammen normalerweise höchstens
+`max(24, 4 × Vergleichsplätze)` Projektionen. Bei voller Hand ohne Agenda,
+mindestens zwei bekannten ICE und mindestens drei Klicks steigt der Faktor
+auf fünf, wenn Geldnehmen und Ziehen legal sind. Die übrigen Suchmodi
+behalten ihre Grenze von 24 Projektionen. Je Weg sind
 bis zu vier Schritte möglich. Für installierte Agenden
 schätzt die [Wertungsvorschau](../../../packages/ai/src/simulation/corp-score-windows.ts)
 auch Termine in den nächsten beiden eigenen Zügen. Ob der Runner den
@@ -380,9 +386,9 @@ erste Wahl beider Bots. Die Angebotszahlen in der Tabelle gehören zum
 damaligen Stand. Heute bindet H in A und B sechs von sieben legalen
 Aktionen an den Vergleich, in C bis E zehn von elf. Nur das Zugende
 steht außerhalb. Fünf beziehungsweise neun Aktionen erhalten hier einen
-Zahlenwert. Das Ziehen erreicht die Informationsgrenze. In A, C und D
-fehlt der Preis für das mögliche Agendarisiko in HQ, in B und E der
-Folgeklick. Die Varianten starten unabhängig voneinander. Nach einem
+Wert für ein gemessenes Zugende. Dazu kommt eine bedingte Schätzung
+für das Ziehen. In B und E fehlt der Folgeklick zur sofortigen Nutzung
+einer gezogenen Einnahme. Die Varianten starten unabhängig voneinander. Nach einem
 Einbau bei 16 entsteht eine neue Stellung. Die alten Entscheidungen
 17 und 18 gehören zum Verlauf mit Geldklicks.
 
@@ -1436,6 +1442,45 @@ Pflichten und abweichende Ziele werden weiterhin geprüft. Der Fall mit dem
 teuren ICE behält die Effizienzexperten, der bezahlbare zweite Schutz
 ermöglicht den Wechsel. Die Tests belegen keine allgemeine Überlegenheit
 frühen Ziehens.
+
+### Ziehen und Platz für die nächste Hand
+
+Die [native Kontrolle](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+beginnt mit sechs Karten, fünf Credits und drei Klicks. Eine Agenda fehlt.
+Nach dem Feuerwall vor F&E erreichte früher nur der Weg mit einem weiteren
+Einbau und einem Credit die Bewertung. Beim zweiten Klick entschied sich H
+dann für Geld. Mit bevorzugter Prüfung der Geldfolge erreicht die Suche
+bereits im bisherigen Budget auch den Weg mit zwei Credits. Bei 16 Anfängen
+und 77 von 80 Projektionen erreicht sie zusätzlich die umgekehrte Reihenfolge
+von Credit und zweitem Einbau. Sie erfasst weiterhin nur einen Teil des Baums.
+
+| Weg ab dem ersten Klick | Wert | Maßgeblicher Unterschied |
+| --- | ---: | --- |
+| Feuerwall vor F&E, Kortexscanner vor HQ und ein Credit | 2,32 | Beide Reihenfolgen nach dem Feuerwall lassen vier Handkarten und sechs Credits übrig. |
+| Feuerwall vor F&E und zweimal Geld | 2,00 | Sieben Credits, eine Karte mehr in HQ. |
+| Eine Karte ziehen, dann zwei Einbauten | −4,97 | Fünf Handkarten am Ende. Beim Ziehen kann eine von sieben Agenden aus 46 Karten ins offene HQ gelangen. |
+| Jahresgespräche, dann zwei Einbauten | −25,97 | Sechs Handkarten am Ende und höheres Agendarisiko. |
+
+H spielt zuerst den Feuerwall, danach den Kortexscanner und zuletzt den
+Credit. Auch nach einem vorgezogenen Credit folgt noch der Scanner. Die
+fünf Credits für den Feuerwall bleiben verfügbar. Dem Scanner fehlt allein
+ein Credit, nach dem Rez des Feuerwalls fehlen sechs. Er schützt HQ noch
+nicht. Sein Beitrag von rund 1,32 Punkten ist eine **Annahme**. Wenn der
+Runner keinen Rez erzwingt, kann eine von sechs Einnahmekarten unter
+Pflichtkarte und drei Karten aus Jahresgespräche die Lücke schließen.
+Bei gleichverteiltem Restbestand beträgt die Chance rund 44 Prozent.
+H gewichtet damit einen Klick im Wert von drei Punkten. Der Vorsprung
+vor zweimal Geld beträgt nur 0,32 Punkte. Die tatsächliche Nutzung,
+insbesondere nach einem Angriff auf F&E, bleibt zu überprüfen.
+
+Der erzwungene Kontrollverlauf ohne Angriff zeigt, was der Platz bewirkt.
+Nach Pflichtkarte, Jahresgesprächen, Effizienzexperten und dem Einbau der
+Datenmaurer hat die Corp fünf Karten statt sechs. Ohne gehaltene Ziehoperation
+entfällt der Beitrag. Eine zweite Gegenprobe mit drei Einnahmekarten und
+einer Agenda im Restbestand ergibt bei aktiv geschütztem HQ Ziehen vor
+Geld und bei offenem HQ Geld vor Ziehen. Die Schätzung bewertet nutzbare
+Einnahmen und Risiken. Sie beziffert noch nicht, wie viel ein beliebiges
+neu gezogenes ICE an jedem Ziel wert wäre.
 
 ### Datenmaurer im offenen Fort
 

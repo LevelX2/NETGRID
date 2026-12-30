@@ -541,8 +541,10 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl.
    [derselben Formel](../../../packages/ai/src/simulation/corp-linear-comparison.ts).
    Das beste Ende vertritt den Anfang. Mehrere Enden verschaffen ihm keine
    zusätzlichen Stimmen. Die unabhängige Suche hat maximal vier Schritte
-   je Weg und ein gemeinsames Budget von `max(24, 4 × Vergleichsplätze)`
-   Projektionen. Sie besucht die Anfänge in vollständigen Runden. Erst nach
+   je Weg und normalerweise ein gemeinsames Budget von
+   `max(24, 4 × Vergleichsplätze)` Projektionen. Für den
+   [Handvergleich](#handplatz-und-frühes-ziehen) kann der Faktor auf fünf
+   steigen. Sie besucht die Anfänge in vollständigen Runden. Erst nach
    einem ersten messbaren Ende oder einer Grenze für jeden Anfang vertieft
    sie bevorzugt die empfohlenen Wege. Andere Suchmodi behalten ihre Grenze
    von 24 Projektionen. Nach einer eigenständigen Geldaktion mit positivem
@@ -551,7 +553,8 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl.
    Wertungsmodul bestätigter Einbau gelangt in das verbleibende Suchbudget.
    Ein zweckgebundener Geldzug kann auf diesem Weg keinen anderen
    Empfänger wählen.
-3. Ein unmittelbar verdeckter Kartenzug behält seinen Platz ohne Punktwert.
+3. Ein unmittelbar verdeckter Kartenzug behält seinen Platz ohne gemessenen
+   Endwert. Eine bedingte Schätzung wird gesondert ausgewiesen.
    Eine Teilwahl setzt eine messbare bisherige Wahl und mindestens eine
    messbare Alternative voraus. Eine offene Suchschlange, andere ungeklärte
    Folgen oder eine fehlende gemeinsame Bewertungsgrundlage verhindern den
@@ -1118,6 +1121,47 @@ Für einen leer bleibenden, jetzt geschützten Platz bewertet erst die
 den möglichen Zeitgewinn und knappen ICE-Nachschub. Schon vorhandener
 ausreichender Schutz, ein belegtes Fort oder ein bereits bewerteter
 Agendaweg erhalten keinen zweiten Nutzungswert.
+
+#### Handplatz und frühes Ziehen
+
+Bei mindestens drei Klicks, voller oder übervoller Hand ohne Agenda,
+mindestens zwei bekannten ICE und legalem Ziehen und Geldnehmen gilt
+für die unabhängige Konkurrenz `max(24, 5 × Vergleichsplätze)`. Nach der
+ersten Runde und dem Abschluss finanzierter Abwehrwege zieht die Suche
+die Geldfolgen freier zentraler ICE-Einbauten vor, sofern die ganze
+Gruppe in das Restbudget passt. Jeder Schritt verbraucht eine Projektion.
+Ein anderer Anbieter desselben Befehls erzeugt keinen weiteren Anfang.
+
+Der [Handvergleich](../../../packages/ai/src/simulation/corp-hand-outlook.ts)
+verwendet im freien Vergleich ohne gehaltene Agenda den
+[abgeglichenen Restbestand](../../../packages/ai/src/corp/hand-management/stock-draw-terms.ts)
+ohne Kartenreihenfolge. Der spezielle Vergleich der Ziehreihenfolge bei
+einem ICE bleibt vorrangig. Für eine bedingte Alternative ersetzt ein
+früher Basisnachzug oder eine reine Ziehoperation einen Geldklick eines
+belegten Zugendes. Die übrigen Schritte müssen kostenlose Einbauten oder
+Geldklicks sein. Die Reserve für F&E muss auch nach dem Tausch ausreichen.
+Gleiche Hand-, Geld- und Wertparameter brauchen nur eine Rechnung.
+
+Der Abwurf zählt nach den verbliebenen Einbauten. Höchstens ein weiterer
+Geldklick kann einer gezogenen, bezahlbaren Soforteinnahme weichen.
+Die Schätzung verwendet Ziehen ohne Zurücklegen und berücksichtigt
+gemeinsam gezogene Agenden. Bei einfachem HQ-Zugriff gilt die Zahl der
+Runner-Klicks als Obergrenze. Nur ein belegter Stopp durch bereits aktives
+ICE kann den Zugriff auf null senken. Ein bedingter Wechsel verlangt
+einen eindeutigen Vorsprung vor allen gemessenen Enden, einen positiven
+Nutzungseffekt, keinen nötigen Abwurf und keine mögliche Gewinnsumme im
+gezogenen Paket. Nach dem Aufdecken wird neu entschieden.
+
+Die Vorbereitung von HQ kann einen mit der Trefferchance gewichteten Klick
+beitragen, wenn das erste ICE dort nach einem Rez den sichtbaren Angriff
+stoppt, F&E gedeckt bleibt und die eingesparte Handkarte im Folgezug
+genau einen Abwurf vermeidet. Dazu müssen Pflichtzug, gehaltene
+Ziehoperation, freie Klicks, weitere Einbaumöglichkeiten und passende
+Einnahmen zusammenpassen. Die Schätzung setzt verfügbare Barmittel ohne
+vorherigen Rez voraus. Die Finanzierungslücke nach der Abwehr bleibt
+getrennt sichtbar. Zwei gleichwertige Spitzenwege mit demselben ICE und
+einem Geldklick dürfen gemeinsam die schlechtere Referenz verdrängen.
+H beginnt dann mit dem Einbau.
 
 #### Offene Forts und späte Aktivierung
 

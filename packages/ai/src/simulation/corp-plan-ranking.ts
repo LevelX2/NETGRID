@@ -26,7 +26,8 @@ export type EconomicOpportunity = {
 };
 export type Price = {
   index: number;
-  components: Components & { fort?: number };
+  components: Components & { fort?: number; handTempo?: number };
+  handTempo?: ReturnType<typeof import("./corp-hand-outlook").preparedHand>;
   total: number;
   rdRace?: NonNullable<ReturnType<typeof scoreRaceAdjustment>>;
   economicOpportunity?: EconomicOpportunity;
@@ -74,6 +75,7 @@ export type Price = {
   development?: ReturnType<typeof priceDevelopment>["development"];
   endings?: {
     path: string[];
+    handTempo?: ReturnType<typeof import("./corp-hand-outlook").preparedHand>;
     fort?: import("./corp-fort-opportunity").FortReceipt;
     total: number;
     hold?: Hold;
@@ -999,6 +1001,45 @@ export function placementTie(tied: Price[], prior: Price) {
   };
 }
 
+// Two orders of the same single HQ installation and basic credit can
+// jointly beat the prior. Require the exact same ICE, payments and result.
+export function preparedHandTie(tied: Price[], prior: Price) {
+  if (tied.length !== 2 || tied.includes(prior)) return;
+  const [install, cash] = [
+    tied.find((r) => r.endings?.[0]?.path[0] === "install_card"),
+    tied.find((r) => r.endings?.[0]?.path[0] === "gain_credit"),
+  ];
+  if (
+    !install?.handTempo ||
+    !cash?.handTempo ||
+    install.attack.terminal ||
+    JSON.stringify(install.handTempo) !== JSON.stringify(cash.handTempo) ||
+    JSON.stringify(install.attack) !== JSON.stringify(cash.attack) ||
+    JSON.stringify(install.components) !== JSON.stringify(cash.components)
+  )
+    return;
+  const same = (r: Price, order: string) =>
+    r.endings?.some(
+      (end) =>
+        end.total === r.total &&
+        end.path.join(",") === order &&
+        JSON.stringify(end.handTempo) === JSON.stringify(r.handTempo),
+    );
+  if (
+    !same(install, "install_card,gain_credit") ||
+    !same(cash, "gain_credit,install_card")
+  )
+    return;
+  return {
+    linearLeaders: tied.map((r) => r.index),
+    selected: install.index,
+    target: "hq" as const,
+    method: "same_hq_preparation" as const,
+    comparisons: [
+      { against: cash.index, criterion: "same_endpoint", delta: 0 },
+    ],
+  };
+}
 export function rankCorpPlans(
   rows: Price[],
   reference: number,
@@ -1024,6 +1065,7 @@ export function rankCorpPlans(
       | typeof preparedFortTie
       | typeof continuationTie
       | typeof placementTie
+      | typeof preparedHandTie
     >
   >;
   beyondVictory?: { pointsNeeded: number };
@@ -1053,6 +1095,9 @@ export function rankCorpPlans(
   const strategicTie =
     followUp ??
     preparedFortTie(tied, prior) ??
+    (freeComparison && independentActions && !soleRd
+      ? preparedHandTie(tied, prior)
+      : undefined) ??
     (tied.length > 1 && centralOptions && !tied.includes(prior)
       ? (centralTie(
           tied,

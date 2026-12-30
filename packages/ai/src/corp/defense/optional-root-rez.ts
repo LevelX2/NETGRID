@@ -45,7 +45,11 @@ function passive(card: VisibleCard) {
   return engine.modifiers;
 }
 
-function layer(input: AiDecisionInput, site: Server, ice: VisibleCard) {
+export function assessInstalledIceLayer(
+  input: AiDecisionInput,
+  site: Server,
+  ice: VisibleCard,
+) {
   const v = input.playerView;
   if (ice.maintenance || ice.rezzed || !v.opponent.rig) return;
   const cost = readExactCurrentInstalledCorpIceRezQuote({
@@ -113,8 +117,8 @@ export function supportImpact(
         projected.rezzed
       )
         return;
-      const a = layer(current, site, ice),
-        b = layer(next, destination, projected);
+      const a = assessInstalledIceLayer(current, site, ice),
+        b = assessInstalledIceLayer(next, destination, projected);
       if (!a || !b) return;
       if (a.rez !== b.rez || a.strength !== b.strength)
         changes.push({

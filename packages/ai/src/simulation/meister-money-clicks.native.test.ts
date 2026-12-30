@@ -6,6 +6,7 @@ import {
   enterEncounterFromMovementWindow,
   passCorpApproachRezWindowIfOpen,
 } from "../../../engine/src/test-fixtures/index-test-helpers";
+import {winningPacketChance} from "./corp-hand-outlook";
 import { selectedInstallDevelopment } from "../corp/score/corp-score-defense-continuity";
 import { corpScoredAgendaFreeRezDefenseTarget } from "../corp/defense/scored-agenda-free-rez-defense-target";
 import {
@@ -496,6 +497,220 @@ it("checks closing wall support when both trashes are affordable", () => {
   ).toBe("end_turn");
   verifyReplay(start, next.state);
 });
+
+function handOpening(top = 502, draw = 494) {
+  const state = campaignOpening();
+  state.matchId = "meister-hq-capacity";
+  const board = RealEngineFixtureBuilder.forState(state).withCorpHqSize(0);
+  for (const id of [582, 509, 457, 529, 442, draw]) board.withCorpCardInHq(id);
+  const i = state.corp.rd.findIndex(
+    (id) => state.cardInstances[id]!.definitionId === top,
+  );
+  expect(i).toBeGreaterThanOrEqual(0);
+  state.corp.rd.unshift(...state.corp.rd.splice(i, 1));
+  expect(state.corp.rd).toHaveLength(46);
+  expect(validateGameState(state).errors).toEqual([]);
+  return state;
+}
+function openingCard(state: GameState, definition: number) {
+  return state.corp.hq.find(
+    (id) => state.cardInstances[id]!.definitionId === definition,
+  )!;
+}
+it.each([
+  { top: 502, reverse: false },
+  { top: 432, reverse: true },
+])(
+  "checks hand capacity across the three free opening clicks without knowing $top",
+  ({ top, reverse }) => {
+    const start = handOpening(top);
+    releaseAiMatchRuntime(start.matchId);
+    try {
+      let state = start;
+      for (let click = 0; click < 3; click++) {
+        const step = diagnose(state, "Maestro", corp, true, true, reverse);
+        const comparison = step.summary.probe.search!.strategicChoice!;
+        validateCompetitionPriceReceipt(comparison);
+        const chosen = step.summary.legal.find(
+          (a) => a.id === step.summary.choice,
+        )!;
+        expect(chosen).toMatchObject(
+          [
+            { definition: 457, target: "rd" },
+            { definition: 442, target: "hq" },
+            { type: "gain_credit" },
+          ][click]!,
+        );
+        const r = comparison.competition!;
+        if (!("drawReview" in r) || !r.drawReview)
+          throw Error("missing hand comparison");
+        const selected = r.rows!.find(
+          (row) => row.index === comparison.selected,
+        )!;
+        if (click === 0) {
+          expect(r.projectionLimit).toBe(80);
+          expect(
+            r.searchCoverage!.reduce((sum, q) => sum + q.visits, 0),
+          ).toBeLessThanOrEqual(80);
+          expect(selected.endings!.map((e) => e.path.join("/"))).toEqual(
+            expect.arrayContaining([
+              "install_card/install_card/gain_credit",
+              "install_card/gain_credit/gain_credit",
+              "install_card/gain_credit/install_card",
+            ]),
+          );
+          expect(selected.attack).toMatchObject({ rez: 5 });
+          expect(selected.handTempo).toMatchObject({
+            cash: 6,
+            ice: openingCard(start, 442),
+            rez: 7,
+            stock: 46,
+            payable: 6,
+            draws: 4,
+            afterPlays: 5,
+            ifDeferred: 6,
+            gap: 1,
+            gapAfterDefense: 6,
+          });
+          expect(selected.components.handTempo).toBeCloseTo(1.31988234);
+          const one = r.drawReview.draws.find((d) => d.count === 1)!;
+          expect(one).toMatchObject({ stock: 46, agendas: 7, ice: 16 });
+          expect(one.best!.estimate).toMatchObject({ hand: 5, discards: 0 });
+          expect(
+            one.trials.find((t) => t.terms.credits === 2)!.estimate.benefit,
+          ).toBeGreaterThan(0);
+          const three = r.drawReview.draws.find((d) => d.count === 3)!;
+          expect(three.best!.estimate).toMatchObject({ hand: 6, discards: 1 });
+          expect(three.best!.terms.winningPacket).toBeGreaterThan(0);
+          expect(three.best!.terms.winningPacket).toBeLessThan(
+            three.agendaChance,
+          );
+          for (const d of [one, three]) {
+            expect(
+              comparison.actionReviews!.find((a) => a.action === d.action),
+            ).toMatchObject({
+              reason: "conditional_value",
+              conditionalValue: d.best!.estimate.value,
+            });
+            expect(d.best!.estimate.value).toBeLessThan(selected.total);
+          }
+          const altered = structuredClone(r.drawReview);
+          altered.draws[0]!.trials[0]!.estimate.value += 10;
+          expect(() =>
+            validateCompetitionPriceReceipt({
+              ...comparison,
+              competition: { ...r, drawReview: altered },
+            }),
+          ).toThrow("draw_review");
+        } else if (click === 1) {
+          expect(r.tieBreak?.method).toBe("same_hq_preparation");
+          expect(selected.components.handTempo).toBeCloseTo(1.31988234);
+        }
+        state = step.state;
+      }
+      expect(state.corp.hq).toHaveLength(4);
+      expect(state.corp.credits).toBe(6);
+      verifyReplay(start, state);
+    } finally {
+      releaseAiMatchRuntime(start.matchId);
+    }
+  },
+);
+
+it.each([true, false])(
+  "checks hand capacity in the actual next turn after early HQ installation %s",
+  (early) => {
+    const start = handOpening();
+    let state = play(
+      start,
+      read(start, "corp", "install_card", openingCard(start, 457), "rd"),
+    );
+    state = play(state, read(state, "corp", "gain_credit"));
+    const last = diagnose(state, "Maestro");
+    expect(
+      last.summary.legal.find((a) => a.id === last.summary.choice),
+    ).toMatchObject({ definition: 442, target: "hq" });
+    state = early
+      ? last.state
+      : play(state, read(state, "corp", "gain_credit"));
+    state = passRunnerAndDraw(play(state, read(state, "corp", "end_turn")));
+    for (const id of [494, 502])
+      state = play(
+        state,
+        read(state, "corp", "play_operation", openingCard(state, id)),
+      );
+    state = play(
+      state,
+      read(
+        state,
+        "corp",
+        "install_card",
+        openingCard(state, 529),
+        "new_remote",
+      ),
+    );
+    expect(state.corp.hq).toHaveLength(early ? 5 : 6);
+    expect(validateGameState(state).errors).toEqual([]);
+    verifyReplay(start, state);
+  },
+);
+it("denies hand tempo for an unfunded installation without a retained draw operation", () => {
+  const start = handOpening(502, 578);
+  const state = play(
+    start,
+    read(start, "corp", "install_card", openingCard(start, 457), "rd"),
+  );
+  const { summary } = diagnose(state, "Maestro");
+  const competition = summary.probe.search!.strategicChoice!.competition!;
+  expect(competition.rows!.some((row) => row.handTempo)).toBe(false);
+  expect(
+    competition.rows!.some((row) => row.endings?.some((end) => end.handTempo)),
+  ).toBe(false);
+});
+it("distinguishes an agenda hit from a winning packet", () => {
+  expect(winningPacketChance(5, [4, 3, 2], 2, 7)).toBeCloseTo(1 / 10);
+  expect(winningPacketChance(5, [4, 3, 2], 3, 7)).toBeCloseTo(3 / 10);
+});
+
+it.each([true, false])(
+  "prices the same usable stock with active HQ cover %s",
+  (protectedHq) => {
+    const state = campaignOpening();
+    state.corp.credits = 4;
+    RealEngineFixtureBuilder.forState(state)
+      .withCorpHqSize(0)
+      .withCorpCardInHq(457)
+      .withCorpCardInHq(529);
+    if (protectedHq)
+      RealEngineFixtureBuilder.forState(state).withRezzedCorpIceOnServer(
+        "hq",
+        442,
+      );
+    const keep = state.corp.rd.filter(
+      (id) => state.cardInstances[id]!.definitionId === 502,
+    );
+    keep.push(
+      state.corp.rd.find(
+        (id) => state.cardInstances[id]!.definitionId === 432,
+      )!,
+    );
+    retainHandStock(state, keep);
+    expect(validateGameState(state).ok).toBe(true);
+    const { summary } = diagnose(state, "Maestro");
+    const c = summary.probe.search!.strategicChoice!;
+    validateCompetitionPriceReceipt(c);
+    const receipt = c.competition!;
+    if (!("drawReview" in receipt) || !receipt.drawReview)
+      throw Error("missing hand comparison");
+    const estimate = receipt.drawReview.draws[0]!.best!.estimate;
+    expect(estimate.incomeChance).toBeCloseTo(0.75);
+    expect(estimate.exposed).toBe(protectedHq ? 0 : 1);
+    expect(receipt.reason).toBe(protectedHq ? "conditional_draw" : "tie");
+    expect(summary.legal.find((a) => a.id === summary.choice)?.type).toBe(
+      protectedHq ? "draw_card" : "gain_credit",
+    );
+  },
+);
 
 function drawOrderOpening(top: number) {
   const state = campaignOpening();
@@ -1799,13 +2014,7 @@ it("keeps the selected immediate-liquidity promise and never redirects it to Inv
   }
 });
 
-function drawOpportunityFixture() {
-  const state = fixture(positions[0]);
-  state.corp.credits = 13;
-  const keep = state.corp.rd.filter((id) =>
-    [493, 502].includes(state.cardInstances[id]!.definitionId),
-  );
-  expect(keep).toHaveLength(6);
+function retainHandStock(state: GameState, keep: string[]) {
   for (const id of [...state.corp.rd]) {
     if (keep.includes(id)) continue;
     removeFromAllZones(state, id);
@@ -1820,6 +2029,15 @@ function drawOpportunityFixture() {
       rezzed: false,
     });
   }
+}
+function drawOpportunityFixture() {
+  const state = fixture(positions[0]);
+  state.corp.credits = 13;
+  const keep = state.corp.rd.filter((id) =>
+    [493, 502].includes(state.cardInstances[id]!.definitionId),
+  );
+  expect(keep).toHaveLength(6);
+  retainHandStock(state, keep);
   expect(validateGameState(state).ok).toBe(true);
   return state;
 }

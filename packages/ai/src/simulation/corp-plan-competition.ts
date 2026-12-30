@@ -1,3 +1,5 @@
+import { drawInventory } from "../corp/hand-management/stock-draw-terms";
+import { preparedHand, reviewHandDraws } from "./corp-hand-outlook";
 import { assessRootPlacement } from "../corp/defense/root-placement-value";
 import type { CorpTurnForecast, CorpTurnStep } from "@netgrid/engine";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
@@ -15,6 +17,7 @@ import type {
 import {
   bestEndingSlots,
   independentSearchLimit,
+  compareHandRoutes,
   positionContinuation,
   positionFirstAssessment,
   type VerifiedNext,
@@ -771,9 +774,14 @@ export function preparePlanCompetition(
                 : undefined,
           }))
         : undefined;
+      const projectionLimit = independentSearchLimit(
+        entries.length,
+        !!independentActions && compareHandRoutes(s.input),
+      );
       const searchEvidence = searchCoverage
         ? {
             searchCoverage,
+            projectionLimit,
             estimates,
             comparisonScope: partial
               ? ("first_measured_paths" as const)
@@ -1083,10 +1091,31 @@ export function preparePlanCompetition(
                 : undefined;
             })
           : undefined;
+      const inventory =
+        freeComparison &&
+        independentActions &&
+        !transfer &&
+        !soleRd &&
+        hidden.length &&
+        !v.own.gripOrHq.some((card) => card.type === "agenda")
+          ? drawInventory(s.input)
+          : undefined;
+      const tempo =
+        inventory && windows
+          ? offers.map(({ outlook }) =>
+              preparedHand(
+                s.input,
+                outlook!,
+                windows.get(outlook!.after),
+                inventory,
+              ),
+            )
+          : undefined;
       const scores = priced.rows.map(
         (row, k) =>
           row.total +
           (forts?.[k]?.total ?? 0) +
+          (tempo?.[k]?.value ?? 0) +
           (adjustments?.[k]?.credit ?? 0),
       );
 
@@ -1101,7 +1130,8 @@ export function preparePlanCompetition(
           selected.filter((slot) => {
             const path = offers[slot]!.outlook?.steps;
             return path?.length === 1 && path[0]?.inactiveRoot;
-          }).length <= independentSearchLimit(entries.length);
+          }).length <=
+          projectionLimit;
       const rows = selected.map<Price>((slot, i) => {
         const index = slots[i]!;
         options[index] = offers[slot]!;
@@ -1189,6 +1219,7 @@ export function preparePlanCompetition(
           ].map((k) => ({
             path: offers[k]!.outlook!.steps.map((step) => step.type),
             total: scores[k]!,
+            ...(tempo?.[k] ? { handTempo: tempo[k] } : {}),
             ...(priced.rows[k]!.schedule
               ? { schedule: priced.rows[k]!.schedule }
               : {}),
@@ -1199,6 +1230,7 @@ export function preparePlanCompetition(
               : {}),
           })),
           total: scores[slot]!,
+          ...(tempo?.[slot] ? { handTempo: tempo[slot] } : {}),
           ...(options[index]!.investment === "install_card" &&
           (options[index]!.provider === "action" ||
             (independentActions && options[index]!.rootActivation === "unpriced" &&
@@ -1211,6 +1243,7 @@ export function preparePlanCompetition(
           components: {
             ...components,
             ...(fort ? { fort: fort.total } : {}),
+            ...(tempo?.[slot] ? { handTempo: tempo[slot].value } : {}),
             ...(adjustments?.[slot]
               ? { threat: components.threat + adjustments[slot].credit }
               : {}),
@@ -1342,6 +1375,36 @@ export function preparePlanCompetition(
               ranked.leaders[0]!,
             )
           : undefined;
+      const drawReview =
+        inventory && !drawOrder
+          ? reviewHandDraws(
+              s.input,
+              inventory,
+              hidden.flatMap((index) => {
+                if (options[index]!.outlook?.stop !== "information_boundary")
+                  return [];
+                const action = currentLegalActionsById(s.input).get(
+                  entries[index]!.binding.action,
+                );
+                if (!action) throw Error("corp_competition:unbound");
+                return [{ index, action }];
+              }),
+              offers.map(({ outlook }, slot) => ({
+                index:
+                  slots[
+                    slot < first.length
+                      ? slot
+                      : extra[slot - first.length]!.option
+                  ]!,
+                slot,
+                path: outlook!,
+                value: priced.rows[slot]!.total,
+              })),
+              ["reference", "change", "tie"].includes(ranked.reason)
+                ? Math.max(...rows.map((r) => r.total))
+                : undefined,
+            )
+          : undefined;
       const offense = singleProject
         ? reviewOffense(rows, reference)
         : undefined;
@@ -1362,6 +1425,14 @@ export function preparePlanCompetition(
             ? { originDevelopment: priced.origin.development }
             : {}),
           ...ranked,
+          ...(drawReview
+            ? {
+                drawReview,
+                ...(drawReview.preferred !== undefined
+                  ? { reason: "conditional_draw" }
+                  : {}),
+              }
+            : {}),
           ...(drawOrder
             ? {
                 drawOrder,

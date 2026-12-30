@@ -1,3 +1,8 @@
+import {
+  handTempoValue,
+  priceHandDraw,
+  preferredHandDraw,
+} from "./corp-hand-outlook";
 import { priceDrawOrder } from "./corp-draw-order";
 import { preparedAgendaDeadlines } from "./corp-fort-value";
 import { planInstanceIdForProposal } from "../plans/plan-instance";
@@ -12,6 +17,7 @@ import {
   compareEconomicTie,
   fundedRdTie,
   preparedFortTie,
+  preparedHandTie,
   placementTie,
   scoreRezTie,
   leadingPlanPrices,
@@ -271,6 +277,18 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
           const sum = Object.values(row.components).reduce((a, b) => a + b, 0);
           return (
             row.index !== slots[j] ||
+            row.components.handTempo !== row.handTempo?.value ||
+            (row.handTempo &&
+              (!independent ||
+                c.block ||
+                row.handTempo.afterPlays !== row.handTempo.limit ||
+                row.handTempo.ifDeferred !== row.handTempo.limit + 1 ||
+                row.handTempo.value !==
+                  handTempoValue(
+                    row.handTempo.stock,
+                    row.handTempo.payable,
+                    row.handTempo.draws,
+                  ))) ||
             (row.advanceProject?.onlyInstalled &&
               (!c.bindings[row.index]?.additionalScore ||
                 c.options[row.index]?.outlook?.after.agendas !== 1 ||
@@ -283,6 +301,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
               !row.endings.some(
                 (end) =>
                   end.total === row.total &&
+                  JSON.stringify(end.handTempo) === JSON.stringify(row.handTempo) &&
                   JSON.stringify(end.path) ===
                     JSON.stringify(
                       c.options[row.index]!.outlook?.steps.map((s) => s.type),
@@ -333,8 +352,12 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
           typeof r.firstMeasured !== "boolean" ||
           typeof r.complete !== "boolean",
       ) ||
-      coverage.reduce((n, r) => n + r.visits, 0) >
-        independentSearchLimit(c.options.length) ||
+      receipt.projectionLimit === undefined ||
+      coverage.reduce((n, r) => n + r.visits, 0) > receipt.projectionLimit ||
+      ![
+        independentSearchLimit(c.options.length),
+        independentSearchLimit(c.options.length, true),
+      ].includes(receipt.projectionLimit) ||
       partial !== coverage.some((r) => !r.complete) ||
       (partial &&
         (receipt.comparisonScope === "measured_paths") !==
@@ -354,7 +377,52 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
       throw Error("corp_explanation:comparison_coverage");
   }
   const order = "drawOrder" in receipt ? receipt.drawOrder : undefined;
-  if ((reason === "conditional_draw") !== !!order?.preferred)
+  const drawReview = "drawReview" in receipt ? receipt.drawReview : undefined;
+  if (drawReview) {
+    if (!independent || order || c.block || !rows || !drawReview.draws.length)
+      throw Error("corp_explanation:draw_review");
+    for (const d of drawReview.draws) {
+      const best = d.best;
+      if (
+        !hidden.includes(d.index) ||
+        c.bindings[d.index]?.action !== d.action ||
+        d.trials.some(
+          (t) =>
+            !rows.some((r) => r.index === t.anchor) ||
+            t.terms.count !== d.count ||
+            t.terms.stock !== d.stock ||
+            JSON.stringify(priceHandDraw(t.terms)) !==
+              JSON.stringify(t.estimate),
+        ) ||
+        JSON.stringify(best) !== JSON.stringify(d.trials[0]) ||
+        (best &&
+          (!c.actionReviews?.some(
+            (a) =>
+              a.action === d.action &&
+              "conditionalValue" in a &&
+              a.conditionalValue === best.estimate.value,
+          ) ||
+            d.trials.some((t) => t.estimate.value > best.estimate.value))) ||
+        (d.index === drawReview.preferred &&
+          (!best ||
+            preferredHandDraw(
+              drawReview.draws,
+              Math.max(...rows.map((r) => r.total)),
+            ) !== d.index))
+      )
+        throw Error("corp_explanation:draw_review");
+    }
+    if (
+      drawReview.preferred !== undefined &&
+      (drawReview.preferred !== c.selected ||
+        !drawReview.draws.some((d) => d.index === c.selected))
+    )
+      throw Error("corp_explanation:draw_review");
+  }
+  if (
+    (reason === "conditional_draw") !==
+    (!!order?.preferred || drawReview?.preferred !== undefined)
+  )
     throw Error("corp_explanation:draw_order");
   if (order) {
     const base = rows?.find((r) => r.index === order.rd);
@@ -396,6 +464,21 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
       throw Error("corp_explanation:draw_order");
   }
   const prior = rows?.find((row) => row.index === c.reference);
+  if (
+    "tieBreak" in receipt &&
+    receipt.tieBreak?.method === "same_hq_preparation"
+  ) {
+    const actual =
+      prior &&
+      admissible &&
+      preparedHandTie(leadingPlanPrices(admissible.eligible), prior);
+    if (
+      !actual ||
+      JSON.stringify(actual) !== JSON.stringify(receipt.tieBreak) ||
+      actual.selected !== leaders[0]
+    )
+      throw Error("corp_explanation:hand_tempo");
+  }
   if ("tieBreak" in receipt && receipt.tieBreak?.method === "trash_effort") {
     const expected =
       prior && admissible && c.independentComparison && !c.block
@@ -552,6 +635,7 @@ export function explainPlanCompetition(
       ? leaders.length || decided || reason === "tie"
       : !leaders.length ||
         (reason !== "conditional_reference" &&
+          reason !== "conditional_draw" &&
           (reason === "tie") !== leaders.length > 1)) ||
     (reason === "change"
       ? c.selected === c.reference || c.selected !== leaders[0]

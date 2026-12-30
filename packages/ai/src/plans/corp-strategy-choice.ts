@@ -273,6 +273,9 @@ function reviewActions(
   drawOrder?: ReturnType<
     typeof import("../simulation/corp-draw-order").compareDrawOrder
   >,
+  drawReview?: ReturnType<
+    typeof import("../simulation/corp-hand-outlook").reviewHandDraws
+  >,
 ) {
   const { input } = source;
   const before = outlooks?.[0]?.before;
@@ -290,6 +293,9 @@ function reviewActions(
     const key = { action: id, slots };
     const closing = source.domain.closingRez;
     const comparison = closing?.reviews.find((review) => review.action === id);
+    const draw = drawReview?.draws.find(
+      (d) => d.action === id && slots.includes(d.index),
+    );
     if (action.type === "end_turn")
       return {
         ...key,
@@ -344,7 +350,7 @@ function reviewActions(
         return exclusion ? exclusion.reason : "no_executable_binding";
       if (!outlook) return "admitted";
       if (priced.length) return "priced";
-      if (drawOrder && slots.includes(drawOrder.draw))
+      if (draw?.best || (drawOrder && slots.includes(drawOrder.draw)))
         return "conditional_value";
       if (value?.requiresProjectQuote) return "missing_project_quote";
       if (value?.replacesAsset) return "unpriced_asset_loss";
@@ -358,6 +364,7 @@ function reviewActions(
     return {
       ...key,
       reason: reason(),
+      ...(draw?.best ? { conditionalValue: draw.best.estimate.value } : {}),
       ...(drawOrder && slots.includes(drawOrder.draw)
         ? { conditionalValue: drawOrder.estimate.early }
         : {}),
@@ -1115,13 +1122,19 @@ export function compareCorpStrategies(
     competition && "drawOrder" in competition
       ? competition.drawOrder
       : undefined;
-  let selected = drawOrder?.preferred
-    ? drawOrder.draw
-    : competition?.reason === "change"
-      ? competition.leaders[0]!
-      : free && followUp
-        ? followUp.index
-        : referenceIndex;
+  const drawReview =
+    competition && "drawReview" in competition
+      ? competition.drawReview
+      : undefined;
+  let selected =
+    drawReview?.preferred ??
+    (drawOrder?.preferred
+      ? drawOrder.draw
+      : competition?.reason === "change"
+        ? competition.leaders[0]!
+        : free && followUp
+          ? followUp.index
+          : referenceIndex);
   let trial: import("./corp-measured-choice").MeasuredTrial | undefined;
   if (values && !competition) {
     const best = Math.max(...values);
@@ -1259,6 +1272,7 @@ export function compareCorpStrategies(
               competition?.rows,
               free ? followUp?.index : undefined,
               drawOrder,
+              drawReview,
             ),
           }
         : {}),

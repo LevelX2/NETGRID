@@ -2100,6 +2100,24 @@ an, wenn beide Wege die spätere Abwehr bezahlen können. Die Zahlen
 verändern den linearen Wert nicht. Die Nachrechnung prüft Auswahl und
 Abstände gegen die ursprüngliche Spitzengruppe.
 
+#### Schätzung für den Nachzug und den Handplatz
+
+`projectionLimit` begrenzt die Summe der Besuche in `searchCoverage`.
+Die [Handrechnung](corp-plan-contracts.md#handplatz-und-frühes-ziehen)
+zeigt unter `drawReview.draws` die Restmengen und Trefferchancen. Die
+Chance auf eine Einnahmekarte und die Chance auf ihren sofortigen Einsatz
+in `trials[].estimate` können voneinander abweichen. `anchor` bezeichnet
+den gemessenen Anfang, `slot` dessen Platz in der erweiterten Endauswahl.
+`best` nennt die beste Schätzung. Ohne geeigneten Geldweg fehlt dieser
+Wert. `actionReviews.conditionalValue` ist ein Erwartungswert. Erst
+`reason: conditional_draw` und die konkrete Auswahl belegen den Wechsel.
+
+`handTempo` nennt Handgröße, Pflichtzug, weitere Kartenaktionen, Restbestand
+und die Finanzierungslücken vor und nach Abwehr. Der Beitrag steht genau
+einmal in `components.handTempo`. Bei `same_hq_preparation` führen Einbau
+und Geld in beiden Reihenfolgen zum gleichen Ergebnis. Die Diagnose prüft
+ICE, Kosten, Risikowerte und die übereinstimmenden Enden.
+
 #### Aufwand für den Trash und Vergleich mit dem Zugende
 
 Bei [offenen Forts](corp-plan-contracts.md#offene-forts-und-späte-aktivierung)
