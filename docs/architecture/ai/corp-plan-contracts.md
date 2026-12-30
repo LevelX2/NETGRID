@@ -183,10 +183,14 @@ ICE an das tatsächlich entstandene Fort. Eine Einnahme darf zwischen
 Einbau und Agenda liegen. Alle Alternativen teilen sich das
 [Suchbudget des Vergleichs](#freie-pläne-gemeinsam-bewerten).
 
-Bei akuter Verlustgefahr an einer Zentrale bleibt P2 bindend. Der private
-Vergleich `protectedFortReview` zeigt auch hier die erreichbaren
-Fortstellungen und das Risiko des nächsten Runnerzugs. Diese Alternativen
-erhalten keine Rangpunkte und können den Pflichtzug nicht verdrängen.
+Bei akuter Verlustgefahr an einer Zentrale bleibt P2 bindend. Die private
+Prüfung `protectedFortReview` zeigt die erreichbaren Fortstellungen und
+das Risiko des nächsten Runnerzugs. H misst mit `protectedFortPrices`
+die Preise der bereits erreichten Zugenden in der begrenzten Suche.
+Bei F&E zählt `currentRdBreach` die Kartenkombinationen bei einem
+erfolgreichen Run auf den jetzigen Bestand. Die Preise und die
+Kombinationszahlen bleiben von Wahl, Rangliste und Fortsetzung getrennt.
+Bei gesperrter Wahl bleiben `competition` und der Wertevektor leer.
 Bei gewöhnlichem HQ-Druck kann die nachgewiesene sichere Auslagerung der
 einzigen Agenda die Schutzpflicht erfüllen.
 
@@ -591,6 +595,38 @@ kostet die gehaltene Agenda noch einen Einbauklick. Der bedingte Zugriff
 auf genau diese Karte mindert nur ihren Entwicklungswert. Die bisherige
 Gesamtexposition, die Wertungsreserve am letzten Klick und die Bedingungen
 für einen Wechsel bleiben bestehen.
+
+#### Aktivierung durch die nächste Wertung
+
+Bei genau einer Agenda in HQ oder im Spiel ergänzt H die
+[Wertungsvorschau](../../../packages/ai/src/simulation/corp-score-windows.ts)
+für erreichbare Termine um `opportunity`. Die Angaben gelten nach
+gemeinsamer Rez-Reserve und den erforderlichen Entwicklungen. Die
+Verteidigung liefert getrennt die Angriffswege für den Höchstverlust
+und die mittlere Punktexposition. Die beiden Grenzen können auf
+verschiedenen Runs beruhen. Der private Vergleich `offense` stellt
+Zeitgewinn, Risikokosten und Folgeabwehr dem ursprünglichen Vorschlag
+gegenüber. `withoutThreat` ist die Differenz ohne den Term für drohende
+Niederlage. Kein Diagnosewert berechtigt zu einem Wechsel.
+
+Nur im freien Vergleich kann [H den Gleichstand auflösen](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+(`prepare_score_rez`). Der bisher führende Geldklick lässt für die
+geschützte, bereits eingebaute Agenda im nächsten eigenen Zug keinen
+Klick vor der Wertung und kein verdecktes ICE als Ziel übrig. Alle
+gleichauf liegenden Wege müssen dieselbe Wertung ohne Geldklick
+finanzieren, die Agenda sichern und in Punktexposition, Höchstverlust,
+Zentralzugriff und Rez-Reserve übereinstimmen. Eine mögliche Niederlage,
+konkurrierende Wirtschaftsvorteile oder eine ungeklärte Zielwahl schließen
+den Wechsel aus.
+
+Genau ein gleichwertiger Einbau muss die
+[spätere kostenlose Aktivierung](../../../packages/ai/src/corp/defense/score-rez-outlook.ts)
+eines sonst zu teuren ICE ermöglichen. Dieses ICE muss nach den sichtbaren
+Möglichkeiten des Runners selbst einen offenen F&E-Zugriff stoppen können.
+Schon reservierter Schutz zählt nicht erneut. Das laufende Risiko bleibt
+voll erhalten. Die Wertung gibt vorab weder Geld noch einen Folgeauftrag.
+Die Verteidigung entscheidet am wirklichen Wahlfenster mit den dann
+gültigen Zielen und Kosten erneut. Oldboy und P2 bleiben unverändert.
 
 #### Vergleich der Punktexposition
 
