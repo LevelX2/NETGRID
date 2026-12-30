@@ -1,3 +1,4 @@
+import { poxCountersForServer, spyCountersForServer } from "../state/fort-counter-readers";
 import {
   agendaPointTotalForSide,
   scoredAgendaPointValue,
@@ -1864,20 +1865,6 @@ function iceStrengthBonusFor(
     cardCounter(state, iceId, "mark"),
   );
   return bonus;
-}
-
-function poxCountersForServer(
-  state: GameState,
-  serverId: Exclude<ServerId, "new_remote">,
-): number {
-  return Math.max(0, Math.floor(state.poxCountersByServer?.[serverId] ?? 0));
-}
-
-function spyCountersForServer(
-  state: GameState,
-  serverId: Exclude<ServerId, "new_remote">,
-): number {
-  return Math.max(0, Math.floor(state.spyCountersByServer?.[serverId] ?? 0));
 }
 
 function cardHasSubtype(definition: CardDefinition, subtype: string): boolean {

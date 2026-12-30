@@ -1,3 +1,4 @@
+import { spyCountersForServer } from "../state/fort-counter-readers";
 import { isChoiceSourceOf, readChoiceBindings } from "@netgrid/shared";
 import type {
   CardDefinitionId,
@@ -562,12 +563,7 @@ export function uniqueDirectLongtailKindForDefinition(
   return uniqueDirectLongtailImplementationForDefinition(definitionId)?.kind;
 }
 
-export function spyCountersForServer(
-  state: GameState,
-  serverId: Exclude<ServerId, "new_remote">,
-): number {
-  return Math.max(0, Math.floor(state.spyCountersByServer?.[serverId] ?? 0));
-}
+export { spyCountersForServer };
 
 export function mustRun(host: SuccessfulRunInterventionHost): ActiveRun {
   if (!host.state.run) throw new Error("Es laeuft kein Run.");
