@@ -103,8 +103,9 @@ bleiben vom historischen Prüfumfang getrennt.
   und mit `2d432f69e9` auf lokalem `main` integriert.
 - [P01 bis P04](#weitere-prüfaufträge-für-dot) sind geprüft. Die Korrektur
   der Agenda-Einnahmen ist mit `4529db89a2` in lokalem `main` integriert.
-  [U19](https://chatgpt.com/space/page_dd6e3511204c8191814d051e0aaa34f8) ist geliefert und wartet
-  auf lokale Abnahme. [U20](https://chatgpt.com/space/page_152ffc79f5fc819181c20b57eb197c4d) ist bei Dot aktiv.
+  [U19](https://chatgpt.com/space/page_dd6e3511204c8191814d051e0aaa34f8) ist im Worktree
+  [lokal abgenommen](#lokale-abnahme-der-ziehzahlung).
+  [U20](https://chatgpt.com/space/page_152ffc79f5fc819181c20b57eb197c4d) ist geliefert und wartet auf lokale Abnahme.
 - Die [Prüfserie P05 bis P14](#prüfserie-p05-bis-p14) ist mit sieben
   P2- und drei P3-Aufträgen eingereiht. Sie ergänzt die Erstprüfung um
   die Suche nach gemeinsamen Regelschritten, Messungen je Entscheidung
@@ -197,16 +198,50 @@ P04 ergeben die vier Rohreihen rund 45, 39, 56 und 47 %. Eine Aussage
 
 **P2-Umsetzungen bei Dot.** Beide Aufträge verwenden getrennte Patches
 auf [42e8619f39](https://github.com/LevelX2/NETGRID/commit/42e8619f396d62668b92415ca8e448d71d915288).
-Bei der Abnahme die jeweiligen Messungen mit und ohne Änderung nachstellen
-und die betroffenen nativen Pfade auf dem aktuellen Stand prüfen.
 
-1. [RGE-U19 · P03](https://chatgpt.com/space/page_dd6e3511204c8191814d051e0aaa34f8)
-   soll nur die bereits isolierte Kopie beim Fortsetzen der Ziehzahlung
-   weiterverwenden. Der direkte Aufruf behält seine eigene Kopie.
-2. [RGE-U20 · P04](https://chatgpt.com/space/page_152ffc79f5fc819181c20b57eb197c4d)
-   soll identische Schritte bis zur nächsten Antwortwahl einmal ausführen.
-   Zahlungen, Zufallszweige und Folgen verschiedener Antworten bleiben
-   voneinander getrennt.
+### Lokale Abnahme der Ziehzahlung
+
+[RGE-U19](https://chatgpt.com/space/page_dd6e3511204c8191814d051e0aaa34f8)
+setzt P03 in `706fbe1d43` um. Die
+[Prüfung der Bindung](../../../packages/engine/src/game/view/runner-draw-tax-quote.ts)
+bestimmt den Preis der aktuell zulässigen Fortsetzung. Nur dann schließt
+die [Vorschau](../../../packages/engine/src/ability-engine/runner-draw-tax-quote.ts)
+das Kostenfenster auf einer privaten Kopie von Zustand und Aktion.
+Der gemeinsame Zahlungsschritt verwendet beide Kopien weiter. Pro
+gebundener Vorschau sinkt die Zahl der Kopien jeweils von zwei auf eine.
+Ohne Bankfenster bleibt es bei je einer. Fenster und Zahlung werden
+bei der Fortsetzung genau einmal verarbeitet.
+
+Am 30.12.2026 stimmten alle sieben Anlagen in Größe und SHA-256.
+Der Produktpatch ergab auf der GitHub-Basis den angegebenen Git-Baum.
+Auf `5be2bad7db` waren die betroffenen Pfade unverändert. Lokal kam nur
+die Projektformatierung hinzu. In beiden Varianten stimmten alle 44
+Messabschnitte samt Zählern und Ergebnis- oder Fehlerwerten sowie sieben
+native Belege mit der jeweiligen Rückgabe überein. Angebote, Folgen,
+Spielersichten, Ereignisse, Zufallsfolge und Replay blieben gleich.
+
+Zehn gezielte Fälle bestanden. Die [neuen Gegenproben](../../../packages/engine/src/game/view/runner-draw-tax-quote.native.test.ts)
+prüfen unter anderem die unveränderten Eingaben, falsche und veraltete
+Bindungen, fehlendes Geld sowie den Abwurf vor späteren Einnahmen.
+Die strikte Typprüfung der fünf Einstiege und ihrer Abhängigkeiten
+ergab keine Diagnose. Die Messhilfen liefen nur im Testprozess.
+
+| City-Surveillance-Quellen | Ereignisse | Median vorher in ms | Median nachher in ms |
+| ---: | ---: | ---: | ---: |
+| 0 | 5 | 0,1006 | 0,0462 |
+| 0 | 40 | 0,1077 | 0,0499 |
+| 3 | 5 | 0,1264 | 0,0634 |
+| 3 | 40 | 0,1368 | 0,0509 |
+
+Die lokale Zeitmessung unter Node 24.22.3 umfasst je Variante 300
+Aufwärmaufrufe und zehn Blöcke mit je 200 Aufrufen in wechselnder
+Reihenfolge. Die 50 bis 63 % weniger Zeit gelten für die direkte
+gebundene Vorschau in diesen vier Stellungen.
+
+[RGE-U20](https://chatgpt.com/space/page_152ffc79f5fc819181c20b57eb197c4d)
+zu P04 ist geliefert. Bei der noch offenen lokalen Abnahme die
+gemeinsamen Schritte vor der ersten Antwortwahl nachmessen. Zahlungen,
+Zufallszweige und Folgen verschiedener Antworten müssen getrennt bleiben.
 
 ### Prüfserie P05 bis P14
 
@@ -1153,14 +1188,10 @@ Die Laufzeitprüfungen betreffen die genannten Gegenfälle.
    benötigt die eigene Kartensicht. Sie bleibt getrennt. Die beiden
    Gebotszweige schließen einander aus. Hier sinkt der Pflegeaufwand,
    die Anzahl der Aufrufe pro Gebot bleibt gleich.
-3. **Zweite Kopie bei fortgesetztem Ziehen vermeiden.**
-   `resumedPrintedDrawPayment` kopiert Zustand und Aktion zum Schließen
-   des Kostenfensters. Die [Ressourcenvorschau](../../../packages/engine/src/ability-engine/runner-draw-tax-quote.ts)
-   kopiert beides für die Zahlung erneut. [P03](#weitere-prüfaufträge-für-dot)
-   bestätigt den Aufwand. Nur die bereits isolierte Kopie für die
-   gebundene Fortsetzung weiterreichen. Direkte Aufrufe ohne Fenster
-   benötigen weiterhin ihre eigene Kopie. Ausgangszustand, Angebot,
-   Steuerreihenfolge und Endbetrag müssen unverändert bleiben. Der
+3. **Ziehzahlung fortsetzen.** [U19](#lokale-abnahme-der-ziehzahlung)
+   behebt die in [P03](#weitere-prüfaufträge-für-dot) belegte Doppelkopie.
+   Die Vorschau darf die private Arbeitskopie nur bei exakt gebundenem
+   Kostenfenster weiterverwenden. Der
    [Zahlungstest](../../../packages/engine/src/game/payment/runner-payment-support.test.ts)
    deckt veraltete Bindungen ab.
 

@@ -38,8 +38,10 @@ The Corp preview passes each bound choice directly to the projection.
 U17 and U18 are integrated. Each unchanged response window or
 funding step reuses its current offer. Each transition binds a fresh one.
 The scored agenda credit fix is integrated. The Runner turn-start checks
-found no rules error. U19 awaits local review of the resumed draw payment.
-Dot is working on U20 for shared steps in self-damage previews.
+found no rules error. [U19](architecture/engine/proper-engine.md#lokale-abnahme-der-ziehzahlung)
+passed local review in the worktree. A resumed draw payment now uses one
+copy each of the state and action. U20 for shared steps in self-damage
+previews has been delivered and awaits local review.
 The [next ten reviews](architecture/engine/proper-engine.md#prüfserie-p05-bis-p14)
 include seven P2 and three P3 tasks. They cover shared rules, repeated work
 per decision, test helpers, outstanding findings and changes since the
