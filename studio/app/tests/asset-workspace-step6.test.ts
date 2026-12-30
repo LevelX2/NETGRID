@@ -251,7 +251,13 @@ test("package mode is read-only and an existing legacy directory cannot become a
     null,
   );
   assert.throws(
-    () => studioPreservedUpper(f.workspace, "maintenance_window_mw-c69", "en"),
+    () =>
+      studioPreservedUpper(
+        f.workspace,
+        "maintenance_window_mw-c69",
+        "en",
+        "data/card-assets/french-card-shells/maintenance-window/art/maintenance_window_mw-c69.png",
+      ),
     { code: "STUDIO_ASSET_RENDER_SOURCE_UNBOUND" },
   );
   assert.equal(hash(readFileSync(f.selected)), before);
@@ -402,16 +408,26 @@ test("selected crop and both MW-C69 source faces retain exact production provena
     cropBytes,
   );
   assert.deepEqual(
-    studioPreservedUpper(workspace, printingId, "en")?.bytes,
+    studioPreservedUpper(workspace, printingId, "en", cropPath)?.bytes,
     enBytes,
   );
   assert.deepEqual(
-    studioPreservedUpper(workspace, printingId, "de")?.bytes,
+    studioPreservedUpper(workspace, printingId, "de", cropPath)?.bytes,
     deBytes,
   );
   const sharp = createRequire(
     new URL("../../../packages/card-images/package.json", import.meta.url),
   )("sharp");
+  for (const locale of ["de", "en"])
+    assert.equal(
+      studioPreservedUpper(
+        workspace,
+        printingId,
+        locale,
+        "docs/ui-designsets/maintenance-window-studio/art/new-original.png",
+      ),
+      null,
+    );
   const lower = Buffer.alloc(756 * 1056 * 4, 120),
     upper = Buffer.alloc(756 * 1056 * 4, 180);
   const raw = { width: 756, height: 1056, channels: 4 };
@@ -435,11 +451,11 @@ test("selected crop and both MW-C69 source faces retain exact production provena
     /CONTENT_HASH/,
   );
   assert.throws(
-    () => studioPreservedUpper(workspace, printingId, "en"),
+    () => studioPreservedUpper(workspace, printingId, "en", cropPath),
     /CONTENT_HASH/,
   );
   assert.deepEqual(
-    studioPreservedUpper(workspace, printingId, "de")?.bytes,
+    studioPreservedUpper(workspace, printingId, "de", cropPath)?.bytes,
     deBytes,
   );
 });

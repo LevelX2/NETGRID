@@ -25,7 +25,7 @@ keine Verzeichnisse als Freigabeliste. Bereits verwendete Motivvarianten
 führen, nicht ältere Dateien mit derselben Druckkennung. Für Wartungsfenster
 werden nachgewiesene Ausschnitte samt Quellpfad, Quell-SHA und Rechteck
 gebunden; alte EN-Quellkarten sind nicht durch aktuelle Karten ersetzbar.
-MW-C69 benötigt zusätzlich die gebundenen DE/EN-Vollkarten zur Erhaltung
+Nur der historische Ausschnitt von MW-C69 benötigt zusätzlich die gebundenen DE/EN-Vollkarten zur Erhaltung
 des oberen Bereichs. Diese wenigen Vollkarten sind ausschließlich im
 Produktionsbestand als belegte Abhängigkeit zugelassen. Set-Cover,
 Spielidentitätsmotive und private Importe sind keine Druck-Art-Quellen.

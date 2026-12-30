@@ -66,7 +66,7 @@ Die WebP-Rohlinge entstehen im lokalen Entwurf unter
 `output/card-asset-draft/docs/ui-designsets/french-card-shells/`.
 Ein neuer Satz kann vom archivierten Bild abweichen. Für die aktive
 Fassung führen die Bildmanifeste unter
-`data/card-assets/`. Die fünf Ausschnitte im Wartungsfenster sind mit
+`data/card-assets/`. Die drei Ausschnitte im Wartungsfenster sind mit
 [Quellhash und Koordinaten](../ui-designsets/french-card-shells/maintenance-window/crop-provenance.json)
 belegt. Für alle 976 Karten führen die französischen Titel und Regeln in
 `text.localizations.fr` der jeweiligen CardSpec. Die 975 Rohlinge lassen
@@ -96,13 +96,10 @@ Schriften für die Messung und für jeden Rohling. Fehlende Schnitte brechen
 den Satz ab.
 
 Für **Reservehalle Delta (MW-C69)** führt die CardSpec alle drei Sprachfassungen.
-Der französische Rohling verwendet den belegten Ausschnitt der ursprünglichen
-englischen Vollkarte. Diese Quelldatei bleibt für die Herkunftsprüfung erhalten.
-Im Studio-Bildmanifest fehlt das Originalmotiv. Beim erneuten DE/EN-Regelsatz
-mit `normalCardGeometry(1243, "agenda", undefined, locale)` die oberen 610
-Pixelzeilen der jeweiligen bisherigen Vollkarte mit Titel und Motiv unverändert
-übernehmen. Den unteren Teil ab Zeile 610 (nullbasiert) aus dem neuen Satz
-mit Untertyp, Regeltext und Punkten übernehmen und verlustfrei kodieren.
+Mit dem eigenen Studiomotiv wird die ganze Karte neu gesetzt. Die Übernahme
+der oberen 610 Pixelzeilen aus den gebundenen DE/EN-Quellkarten gilt nur
+für das frühere Ausschnittmotiv. Bei einem neuen Original im Entwurf
+darf die ältere Paketauswahl dessen Bildfenster nicht überschreiben.
 
 1. Im vorbereiteten Entwurf mit
    `node --import tsx scripts/render-french-card-shells.mjs <set> --render`
@@ -302,9 +299,9 @@ und tatsächlichen Prompt. Beim Wiederverwenden führt der Rohbildhash oder
 die eindeutige Studiofassung mit passendem Titel. Bei R75 bleibt die
 bestehende Linkchip-Illustration erhalten.
 
-Für C69, C71, C72, C74 und R73 ist im Studio kein eigenständiges Original
-gebunden. Die [fünf Ausschnittquellen](../ui-designsets/french-card-shells/maintenance-window/crop-provenance.json)
-und die zusätzlichen [Produktionsquellen für C69 und C72](../runbooks/netgrid-asset-migration.md#bestand-und-änderungen)
+Für C71, C74 und R73 ist im Studio kein eigenständiges Original
+gebunden. Die [drei Ausschnittquellen](../ui-designsets/french-card-shells/maintenance-window/crop-provenance.json)
+und die historischen [Produktionsquellen für C69 und C72](../runbooks/netgrid-asset-migration.md#bestand-und-änderungen)
 bleiben geschützt. Bei einem Neusatz die Zuordnung vorab prüfen.
 Die Typvarianten unter `type-variants/` gehören ebenfalls zum Renderer.
 

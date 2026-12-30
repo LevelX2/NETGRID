@@ -34,8 +34,8 @@ Studios und der Kartenfamilien, selbst wenn das Manifest nur den Hash nennt.
 `requiredEarlierFullCards`, `fixedReferences` und `unknownUses` vor jeder
 Bereinigung prüfen. Die Vorschau aus `pruneCardImageDerivatives({write:false})`
 gilt nur für diesen Checkout. Alle anderen Worktrees, ihre lokalen Änderungen
-und externe Verwendungen separat abgleichen. MW-C69 einschließlich der
-englischen Quellkarte aus `crop-provenance.json`, französische Manifeste,
+und externe Verwendungen separat abgleichen. Historische Quellkarten von MW-C69,
+englische Quellkarten aus `crop-provenance.json`, französische Manifeste,
 lokal erzeugte Rohlinge im Entwurf und die Ausschnitte schützen.
 Die Vorschau erteilt keine Löschfreigabe.
 

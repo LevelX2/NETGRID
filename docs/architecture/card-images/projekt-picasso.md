@@ -8,8 +8,8 @@ und zur Bedeutung der Karte passen. Die technischen Anleitungen bündelt die
 ## Aktueller Stand
 
 Die [aktive Auswahl](../../../data/card-assets/delivery-selection.json) ist
-v8. Gegenüber v1 haben 141 von 976 Karten eine andere Illustration.
-Für die nächste Auswahl bleiben 835 bisher unveränderte Motive.
+v9. Gegenüber v1 haben 171 von 976 Karten eine andere Illustration.
+Für die nächste Auswahl bleiben 805 bisher unveränderte Motive.
 
 | Runde | Paketstand | Ergebnis                                                                       |
 | ----- | ---------- | ------------------------------------------------------------------------------ |
@@ -20,9 +20,10 @@ Für die nächste Auswahl bleiben 835 bisher unveränderte Motive.
 | 5     | v6         | 20 Illustrationen. 14 Karten mit neuen Stimmungstexten.                        |
 | 6     | v7         | 20 Illustrationen, davon vier in früher CGI. Acht neue Stimmungstexte.         |
 | 7     | v8         | 20 Illustrationen. Alle Kartentexte und Spielwerte bleiben gleich.            |
+| 8     | v9         | 30 Illustrationen. Nuri Fenn trägt auf Deutsch den Untertyp „Kontakt“.         |
 
-Die 142 Änderungen betreffen 141 Karten. „In dieser Reihenfolge“ (MW-R31)
-wurde zweimal überarbeitet. Bei v3 bis v8 erfolgte die Rücksicherung aus
+Die 172 Änderungen betreffen 171 Karten. „In dieser Reihenfolge“ (MW-R31)
+wurde zweimal überarbeitet. Bei v3 bis v9 erfolgte die Rücksicherung aus
 dem synchronisierten OneDrive-Ordner. Die
 [Veröffentlichungsdaten](../../runbooks/card-asset-publication.md#veröffentlichter-und-anonym-geprüfter-bestand)
 enthalten die geprüften Paketstände und die Prüfsummen für eine erneute Rücksicherung.

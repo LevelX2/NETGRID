@@ -2393,15 +2393,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_068_pattel-antibody.png",
-        "sha256": "bdaaee037d212fa83cc4d93336b69fbab47dba20b08e135e2c562f7f86b3d7d8"
+        "sha256": "96325779b485d7efdd88c47c4cd1bf984753e86fc3021edf5756d4f387627bbc"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_068_pattel-antibody.webp",
-        "sha256": "c969076e056fe219e104d5fe61d7bd5ecae68aac5faa1541672099a295400357"
+        "sha256": "284e96f7aebd9ba2c06a01d7222d6e3d2f153bb828fb45394586ed32f7cca6c1"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_proteus_068_pattel-antibody-en-9aa64ad70767c102.webp",
-        "sha256": "9aa64ad70767c102a7f5af62a35f5c7e06974e69060bbb1087b0fbdd39c3759b",
+        "file": "generated-corporation-nodes/onr_proteus_068_pattel-antibody-en-1ddc866946bf7535.webp",
+        "sha256": "1ddc866946bf7535aebd3aaaaa0449f45cc216af9b5513b2cc7a597f498da764",
+        "byteSize": 581926,
         "layout": {
           "ruleFont": 28.5,
           "titleFont": 57,
@@ -2409,13 +2410,12 @@
           "bottom": 974.2799999999996,
           "limit": 977,
           "lineCount": 9
-        },
-        "byteSize": 523228
+        }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_proteus_068_pattel-antibody-fr-0d43929c00f712a4.webp",
-        "sha256": "0d43929c00f712a42495a56ba3e1cddb5b05ae591307cc74afb3f77a875e3494",
-        "byteSize": 520720
+        "file": "generated-corporation-nodes/onr_proteus_068_pattel-antibody-fr-82b978af9d991f01.webp",
+        "sha256": "82b978af9d991f0165ef556d5a0fb5af4f36dc283eaafa1327d81b17446aeb5d",
+        "byteSize": 574640
       }
     },
     {

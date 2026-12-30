@@ -48,13 +48,14 @@ selected inventories illustrate the difference.
 
 | Index | Contents | Bindings |
 | --- | --- | ---: |
-| `assets-game-v8` | 976 printings × 3 languages and 2 language-neutral system identities | 2,930 |
-| `assets-production-v8` | 976 illustrations, 5 crop sources and 2 render sources | 983 |
+| `assets-game-v9` | 976 printings × 3 languages and 2 language-neutral system identities | 2,930 |
+| `assets-production-v9` | 976 illustrations and 3 crop sources | 979 |
 
-Five paths occur in both inventories, giving 3,908 distinct source paths.
-For MW-C69 and MW-C72, the original inputs for cropping appear only in
-the production index. Retiring a displayed face is safe only when its
-production role has also been checked.
+Three English card faces also supply crops for production (MW-C71, MW-C74
+and MW-R73). The two inventories share those paths and contain 3,906 distinct
+source paths. MW-C69 and MW-C72 use original illustrations as of v9. Their
+previous crop and render sources remain in earlier archives. Check the
+production role of each displayed face before retiring it.
 
 A delta archive supplies complete files for new hashes. The selected
 index still describes the whole inventory. Keep every archive that

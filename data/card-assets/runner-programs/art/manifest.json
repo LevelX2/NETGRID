@@ -995,14 +995,14 @@
         "en": "R&D-Protocol Files"
       },
       "file": "onr_v1_050_r-and-d-protocol-files.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Staged 1990s documentary photograph cut into a graphic collage. Grainy flash, imperfect focus, tilted framing and sharp single-colour printed interruptions. A worn corporate manual open on a steel lap desk, pages are literal photographs of filing corridors. One real shadow stretches out across the desk. Blue. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "A worn corporate manual open on a steel lap desk, pages are literal photographs of filing corridors. One real shadow stretches out across the desk. Blue.",
+      "artPrompt": "Create a single original, striking full-bleed illustration only, for NETGRID, wide 16:9 horizontal landscape. Printed title will later cover the upper 22%, keep the top fifth continuous scenery only. Place essential features together centrally in the lower two thirds, away from outermost 15% left and right for cropping. Future as imagined in a punk tabletop game in 1995, punchy visual storytelling at tiny scale, cheeky grotesque wit. Absolutely NO written words, letters, digits, logos, borders, card frame, captions, signature or watermark. No modern UI, no photorealistic movie gloss. R&D Protocol Files, an illicit glimpse of five experiments. Seen over the shoulder of a trench-coated digital spy, one single dark gloved hand holds a spread fan of FIVE ivory metal file tabs. Each tab has one oversized black keyhole, each keyhole shows one brightly coloured little secret: a flask, a tooth, a tiny rocket, a brain, and most prominently a startled phosphor green human eye looking back. Fan fills center against midnight blue archive shelves. Stylish graphic detective noir screenprint, sharp cut shadows, green, orange and ivory. No labels.",
+      "scene": "Five keyholes reveal five research secrets, one of which looks back.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-29"
       },
-      "sha256": "141d7bf5b64605e9b65e9df936299096abaf2f48dcd3dafeff50cc19f1fb4786",
+      "sha256": "bef72a111f78fd9b64cfd4e4ed1e5a6db94a4a3d0045c354ed86d9ed5db62580",
       "width": 1672,
       "height": 941
     },
