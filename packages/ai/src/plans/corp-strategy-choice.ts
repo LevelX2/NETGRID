@@ -616,7 +616,24 @@ export function compareCorpStrategies(
     (id) => !id.startsWith("priority-band:"),
   );
   // A speculative draw for a central is an option, not a hard stop.
-  // Keep committed sequences, named obligations and competing urgent plans.
+  // A revalidated agenda advance may coincide with a generic search
+  // even during an active plan. Keep all other urgent obligations intact.
+  const competing =
+    first.priorityClass !== "P2"
+      ? []
+      : s.offers.filter(
+          ({ head }) =>
+            head.priorityClass === "P2" &&
+            head.candidateId !== reference.binding.candidate,
+        );
+  const rival = competing.length === 1 ? competing[0]!.head : undefined;
+  const advance =
+    rival?.moduleId === "corp.score_agenda"
+      ? currentLegalActionsById(input).get(rival.currentBinding.actionId)
+      : undefined;
+  const scoreRace =
+    advance?.type === "advance_card" &&
+    visibleOwnCardByInstanceId(input, advance.source)?.type === "agenda";
   const searchForCover =
     !locked &&
     !namedObligation &&
@@ -625,19 +642,14 @@ export function compareCorpStrategies(
     input.profileId === "corp-maestro-v0.1-hard" &&
     first.priorityClass === "P2" &&
     (main.site === "hq" || main.site === "rd") &&
-    prior?.status !== "active" &&
+    (scoreRace || (!competing.length && prior?.status !== "active")) &&
     main.defense?.kind === "generic" &&
     main.defense.phase === "draw_for_ice" &&
     reference.binding.root === reference.binding.plan &&
     !reference.binding.need &&
     !due.violatedObligationIds.length &&
     !due.deferredObligationIds.length &&
-    !s.offers.some(
-      ({ head }) =>
-        head.priorityClass === "P1" ||
-        (head.priorityClass === "P2" &&
-          head.candidateId !== reference.binding.candidate),
-    );
+    !s.offers.some(({ head }) => head.priorityClass === "P1");
   const restriction = unavailable
     ? "outside_midgame"
     : locked

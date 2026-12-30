@@ -231,7 +231,16 @@ export function priceScheduledScore(
   // outstanding click costs. Do not stack this with the progress price.
   if (plan.progress && !terminal && accessBound(plan) === 0) {
     const click = linearResources(0, 1, 0).clicks;
-    const committed = click * (1 + plan.progress.counters);
+    // The deadline already prices an earlier score. A marker which only
+    // moves a payment forward is not another click of utility. Price a
+    // released action once if it enables a funded follow-up at this date.
+    const capacity = plan.turns.reduce((sum, t) => sum + t.budget, 0);
+    const slack = capacity - plan.effort;
+    const enabled =
+      plan.opportunity?.rdFollowUp?.status === "funded" &&
+      slack > 0 &&
+      plan.progress.counters >= slack;
+    const committed = click * (1 + Number(enabled));
     const conversion = plan.progress.remainingInHq
       ? ordinaryPointRisk * plan.points - click * plan.effort
       : 0;
