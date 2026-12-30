@@ -99,8 +99,9 @@ bleiben vom historischen Prüfumfang getrennt.
   Korp-Testaufbau sind mit `c33b1e991f` in lokalem `main` integriert.
 - [O6](#o6-doppelte-abfragen-in-der-korp-vorschau) ist mit `a9a1d97f23`
   in lokalem `main` integriert. Die [vier weiteren Doppelabfragen](#weitere-doppelabfragen-in-vorschauen)
-  sind zur Gegenprüfung an Dot übergeben. Hinzu kommen [vier P2-Prüfungen](#weitere-prüfaufträge-für-dot)
-  zur Regelabrechnung und zur Laufzeit.
+  sind mit den Rückgaben O6-A und O6-B lokal geprüft. Die Versuchsvarianten
+  sind noch nicht produktiv. Die [vier weiteren P2-Prüfungen](#weitere-prüfaufträge-für-dot)
+  liegen zur lokalen Abnahme vor.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -159,8 +160,11 @@ Für diese Prüfungen ist der O6-Diff nicht erforderlich.
 | [RGE-P03](https://chatgpt.com/space/page_99b96495ccd08191ac70b81c557d5ebc) · Fortgesetzte Ziehzahlung | Wie oft wird nach dem Schließen des Kostenfensters erneut kopiert? Die [Ziehvorschau](#optimierungsplan-für-runner-vorschauen) mit null und drei Steuerquellen vergleichen. |
 | [RGE-P04](https://chatgpt.com/space/page_e02fc0c367e4819181c91658000e74d1) · Selbstschaden | Wie häufig wiederholt die [Vorschau](#weitere-doppelabfragen-in-vorschauen) denselben Ablauf vor unterschiedlichen Antworten? Bereits bezahlten Schutz, fehlende Mittel und Spielende berücksichtigen. |
 
-Dot liefert Gegenproben und Empfehlungen. Die lokale Abnahme und eine
-mögliche Umsetzung bleiben getrennt.
+Die Auftragsliste meldet P01 bis P04 als geliefert. Die lokale Abnahme
+steht aus. P01 zuerst prüfen. Dot berichtet bei vollständiger Umleitung
+der Gutschrift von Corporate War über eine weiterhin angezeigte Gutschrift
+von zwölf Credits bei korrektem Konto. Den tatsächlichen Zahlungsfluss
+und beide Chronikansichten gegen den aktuellen Stand prüfen.
 
 ### Gemeinsame Regelentscheidungen
 
@@ -541,15 +545,44 @@ Am Stand `5e36643546` ergab die TypeScript-Suche 42 Abrufstellen in 22 von
 `getLegalActions`, `findCurrentLegalAction`, `legalActionsFor`,
 `legalActionsForState`, `runnerOffers` und `legalActions`. Temporäre
 Messpunkte ordneten die Abrufe nach Aufrufstelle, Zustandsobjekt und
-Seite. Die folgenden vier Punkte sind zur Prüfung eingereiht.
+Seite. Die vier Befunde sind lokal bestätigt.
 
 Am 30.12.2026 gingen die Punkte 1 und 2 als [RGE-O6-A](https://chatgpt.com/space/page_08053b74a80c819197d2e85536eb085e)
 und 3 und 4 als [RGE-O6-B](https://chatgpt.com/space/page_bb6ce9a679c48191a0b20915b5e66851)
 mit P2 an Dot. Beide Seiten enthalten den geprüften Diff der beiden
 O6-Dateien für den [erreichbaren GitHub-Stand](https://github.com/LevelX2/NETGRID/commit/fb1e49caee68898ddaa8b6804a86c3fa64e6c67b).
-Die übrigen lokalen Änderungen sind in dieser Prüfbasis nicht enthalten.
-Bei der Abnahme deshalb die tatsächlich verwendeten Quellen vergleichen.
-Die Aufträge umfassen Messungen, Gegenproben und Änderungsvorschläge.
+
+**Lokale Abnahme am 30.12.2026 auf `ca7419fbb3`.** Alle sechs Anlagen
+stimmen in Größe und SHA-256. Die Ausgangs- und Zielobjekte der Diffs
+stimmen mit den angegebenen Git-Kennungen überein. Trotz zwischenzeitlicher
+Änderungen an Chronik und StateHash ließen sich alle 45 Messabschnitte
+mit ihren Abrufzahlen und Prüfsummen für Ergebnisse und Projektionsfolgen
+lokal reproduzieren. Je Stand bestanden sechs Tests für A und fünf für B.
+Messhilfen und Versuchsvarianten liefen nur im Testprozess.
+
+| Fall | Abrufe vor und nach dem Versuch | Neuberechnungen mit Entscheidungsrahmen |
+| --- | ---: | ---: |
+| A · Chance Observation | 20 → 9 | 9 → 9 |
+| A · Sichtbare Tag-Verhinderung | 79 → 36 | 36 → 36 |
+| A · Bodyguard mit zwei bzw. drei Optionen | 4 → 3 bzw. 6 → 4 | 2 → 2 bzw. 3 → 3 |
+| B · Zwei Auszahlungen | 6 → 5 | 3 → 3 |
+| B · Hardware mit expliziter Aktionskennung und X = 1 | 2 → 1 | 1 → 1 |
+
+Die Tabelle zählt die gesamte jeweilige Vorschau einschließlich der
+Startabfragen und gegebenenfalls der erneuten Aktionsprüfung. Die
+Zählungen unten isolieren die einzelnen Suchstellen. Ohne Rahmen sinkt
+die Zahl der Neuberechnungen, im Rahmen die Zahl der Trefferkopien.
+Ein Zeitgewinn für eine Partie ist daraus nicht ableitbar.
+
+Für A zuerst die Bindung der Korp-Angebote pro Wahlfenster umsetzen.
+Der Runner braucht das Angebot erst für die erste tatsächlich
+wählbare Schutzoption. Bei fehlender Bindung bleibt die Korp-Vorschau
+unvollständig, die Runner-Vorschau meldet einen Fehler. Die Bank-Zahlung
+und die nächste Zielwahl benötigen eigene Bindungen. Für B die erneute
+Prüfung durch `applyAction` und das vollständige Hardware-Prädikat behalten.
+Bei derselben Kennung und zwei statt einem zulässigen Ziel zählt das neu
+erzeugte Angebot. Ohne Ziel oder ohne erforderliche Credits bleibt die
+Vorschau unvollständig.
 
 1. **Alternative Antworten derselben Wahl.** Nach O6 liest
    [die Korp-Vorschau](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L876)
