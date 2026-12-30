@@ -9691,7 +9691,7 @@
           "sourceSha256": "276d722186d5ac091494e5434d4b6c7ee7c4f3e2fd31228329391947328271e3"
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "currentPrerequisite": null,
       "localAcceptance": {
         "date": "2026-12-30",
@@ -12269,7 +12269,7 @@
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "currentPrerequisite": null,
       "localAcceptance": {
         "date": "2026-12-30",
@@ -12361,7 +12361,7 @@
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
       ],
-      "currentStatus": "LOKAL ABGENOMMEN · ÜBERNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · IN MAIN",
       "currentPrerequisite": null,
       "localAcceptance": {
         "date": "2026-12-30",
@@ -13634,7 +13634,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "d3c797d7d5be881350e88c6c9fc63e803c71031f",
+    "observedMain": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
     "activeNewPackets": 13,
     "ready": 13,
     "blocked": 0,
@@ -13647,6 +13647,7 @@
     "originalOpenTQPackets": 38,
     "activeTestQualityPackets": 51,
     "newerTestPathsOutsideScope": [
+      "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
       "apps/web/features/chronicle/delayed-agenda-installation.test.tsx",
       "apps/web/features/chronicle/territory-trash.test.tsx",
@@ -13654,14 +13655,14 @@
       "packages/engine/src/index-tests/mechanics/delayed-agenda-installation.test.ts",
       "packages/engine/src/index-tests/mechanics/territory-trash.test.ts"
     ],
-    "note": "Alle 122 zuvor blockierten Aufträge sind lokal abgenommen. 118 Abnahmen sind mit b19d0b6857 integriert. BT-137 ist unverändert. Die Änderungen für BT-091, BT-143 und BT-144 liegen im Arbeitsbranch. Die 13 Meister-Aufträge bleiben bereit.",
-    "previousObservedMain": "42e4b4fda4af5aefb6216e974895c70656b2b674",
+    "note": "Alle 122 zuvor blockierten Aufträge sind lokal abgenommen und integriert. Auf die 118 Abnahmen mit b19d0b6857 folgen BT-091, BT-137, BT-143 und BT-144 mit 754f91e7de. Die 13 Meister-Aufträge bleiben bereit.",
+    "previousObservedMain": "d3c797d7d5be881350e88c6c9fc63e803c71031f",
     "sourceReconciliationPackets": 0,
     "observedAt": "2026-12-30",
     "acceptedNewPackets": 156,
     "remainingFilesWithUnacceptedScope": 4,
     "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
-    "lastIntegrationCommit": "b19d0b68577eae74b8035d804e278d5558283784",
+    "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
     "acceptedOriginalTQPackets": 293,
     "acceptedTestQualityPackets": 449
   },

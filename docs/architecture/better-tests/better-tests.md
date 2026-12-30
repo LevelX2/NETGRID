@@ -120,7 +120,7 @@ Varianten. Diese Einheiten sind nicht gegeneinander austauschbar.
 Die bisherige Dot-Liste enthält **38 offene TQ-Fachpakete**. Zehn Dateien
 des Vergleichs bleiben dort zugeordnet. Hinzu kommen **13 offene BT-Pakete**.
 Damit sind **51 Testqualitätspakete offen**. Von den 170 BT-Paketen sind
-156 lokal abgenommen, davon sind 152 bereits integriert. Zusammen mit 293 abgenommenen
+156 lokal abgenommen und in `main` integriert. Zusammen mit 293 abgenommenen
 TQ-Aufträgen sind **449 Aufträge abgenommen**. BT-141 entfällt nach der Entfernung seiner beiden
 Testdateien. Er zählt weder als Abnahme noch als ausführbarer Auftrag.
 
@@ -172,8 +172,10 @@ bleibt ein gesonderter Engine-Befund. Für BT-149 wurde keine Partie gestartet.
 
 Die letzten vier Aufträge ergänzen 76 bestandene Varianten. 69 wurden lokal
 geprüft, sieben stammen aus einem passenden Linux-Lauf. Die Teständerungen
-liegen in `e36de3f8a5` und `b74a4522b3` auf `codex/bt-lokal-121`.
-Ihre Übernahme steht aus. Die vier Aufträge ändern keine Produktlogik.
+aus `e36de3f8a5` und `b74a4522b3` sind mit `754f91e7de` in `main` integriert.
+Nach dem Abgleich mit der jüngeren KI-Planung bestanden erneut alle 52 KI-
+und 17 Berichtsvarianten. Alle 21 Quellen des Linux-Nachweises stimmen überein.
+Die vier Aufträge ändern keine Produktlogik.
 
 **BT-091** umfasst 52 Varianten. Die Handsuche verweigert den letzten
 freiwilligen Zug aus F&E. Für Oldboy fehlt die Aktion im Planvergleich.
@@ -428,7 +430,7 @@ Meister-Versuchswerkzeuge. Deshalb ist
 auf Auftragsseite und Liste **ENTFALLEN · P3 · nicht ausführen** gesetzt.
 Die alten Dateien werden für Better Tests nicht wiederhergestellt.
 Auf diesem Stand waren die anderen 309 der 311 Pfade gegenüber dem gebundenen Quellstand gleich.
-Sechs später hinzugekommene Testpfade stehen außerhalb dieses festen Umfangs
+Sieben später hinzugekommene Testpfade stehen außerhalb dieses festen Umfangs
 und sind im Register als nächste Nachpflegegrenze benannt.
 
 Eine weitere Paralleländerung bis zum Abschlussstand
@@ -526,7 +528,7 @@ Für offene Abnahmen bleiben derzeit insbesondere folgende lokale Quellen nötig
 
 | Quelle unter `docs/Berichte/`                    | Fortbestehender Zweck und Ende des Bedarfs                                                                                                                                                                                                            |
 | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Better-Tests-Abgleich311/Lokal-121/` | Einzelbericht, Zuordnung, Gegenproben und Laufdaten bis zur Integration der drei noch ausstehenden Teständerungen. Danach Hilfsskripte und doppelte Diagnoseausgaben auf weiteren Bedarf prüfen. |
+| `Better-Tests-Abgleich311/Lokal-121/` | Einzelbericht, Zuordnung, Gegenproben und Integrationsnachweise für 122 Abnahmen. Hilfsskripte und doppelte Diagnoseausgaben sind nach der Integration entbehrlich. |
 | `Better-Tests-Abgleich311/`                      | Originalinventar, Quellenpatch und Rücklesebelege für die aktiven BT-Aufträge. Bis zur passenden lokalen Abnahme beziehungsweise bestätigten Ablösung ihrer Quellbindung erhalten; Register und führende Seite ersetzen dauerhaft die Zwischenstände. |
 | `Dot-Blockaden-2026-12-29/MW-R22/` und `Rahmen/` | Bildfreigabe, Rücksicherung, native Layoutfehler und unübernommener Testentwurf. Bis Veröffentlichung/Integration und Klärung der F42-Restpunkte erhalten; notwendige Wiederherstellungsnachweise danach nach dem Bildvertrag sichern.                |
 | `Dot-Testreview-2026-12-27-F34-F43/`             | Originalquellen und Diagnosen für die noch offenen Plattform-/Datenpakete. Je abgeschlossener Abnahme prüfen, welche Einzeldatei weiter gebraucht wird.                                                                                               |
