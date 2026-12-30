@@ -4801,7 +4801,13 @@
           "reason": "Vorhandener offener TQ-Schreibbereich; kein neuer Auftrag."
         }
       ],
-      "orders": []
+      "orders": [],
+      "currentStatus": "abgenommen",
+      "currentTQAcceptance": {
+        "date": "2026-12-30",
+        "orders": ["TQ-30-F14"],
+        "commit": "19dd9c9661f85c1682ecc4fe1d2315cf8b64477a"
+      }
     },
     {
       "path": "tests/e2e/maintenance-card-image-layout.spec.ts",
@@ -13657,7 +13663,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "6eedf29571cb5cd7121667bb1acf141543f1fcac",
+    "observedMain": "707528d693df7bd0883ae58b95e66ee339ab68cb",
     "activeNewPackets": 13,
     "ready": 10,
     "blocked": 2,
@@ -13667,8 +13673,8 @@
     "protectedMeisterDPackets": 0,
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
-    "originalOpenTQPackets": 16,
-    "activeTestQualityPackets": 29,
+    "originalOpenTQPackets": 14,
+    "activeTestQualityPackets": 27,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13686,8 +13692,8 @@
     "remainingFilesWithUnacceptedScope": 4,
     "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
     "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
-    "acceptedOriginalTQPackets": 315,
-    "acceptedTestQualityPackets": 471,
+    "acceptedOriginalTQPackets": 317,
+    "acceptedTestQualityPackets": 473,
     "partialReturns": 1
   },
   "meisterDRelease": {
@@ -14002,8 +14008,8 @@
   ],
   "oldTQReview": {
     "date": "2026-12-30",
-    "acceptedPackets": 315,
-    "remainingPackets": 16,
+    "acceptedPackets": 317,
+    "remainingPackets": 14,
     "acceptedInThisReconciliation": [
       {
         "code": "TQ-27-F34",
@@ -14038,12 +14044,6 @@
     ],
     "remaining": [
       {
-        "code": "TQ-30-F06",
-        "url": "https://chatgpt.com/space/page_3dc31aaa99988191884323ec215a2af2",
-        "title": "TQ-30-F06 · Browser · Mehrspieler und getrennte Sichten",
-        "category": "browser_bearbeitung_offen"
-      },
-      {
         "code": "TQ-30-F12",
         "url": "https://chatgpt.com/space/page_f79598dc46a8819193444217589c1a7d",
         "title": "TQ-30-F12 · Browser · Verwaltung von Spielenden und Einladungen",
@@ -14053,12 +14053,6 @@
         "code": "TQ-30-F13",
         "url": "https://chatgpt.com/space/page_f779d8b669d0819186d59c861ba81d74",
         "title": "TQ-30-F13 · Browser · Wartungsnavigation und Status",
-        "category": "browser_bearbeitung_offen"
-      },
-      {
-        "code": "TQ-30-F14",
-        "url": "https://chatgpt.com/space/page_d83a5aae16448191af0f8fb933ce7ae2",
-        "title": "TQ-30-F14 · Browser · Ankündigungen und Serversichten",
         "category": "browser_bearbeitung_offen"
       },
       {
@@ -14155,10 +14149,25 @@
         "TQ-30-F08",
         "TQ-30-F05",
         "TQ-30-F09",
-        "TQ-30-F11"
+        "TQ-30-F11",
+        "TQ-30-F06",
+        "TQ-30-F14"
       ],
-      "remainingPackets": 12,
-      "rounds": ["W1", "W2", "W3", "W4", "B1", "B3", "B4", "B2", "B5", "B6"],
+      "remainingPackets": 10,
+      "rounds": [
+        "W1",
+        "W2",
+        "W3",
+        "W4",
+        "B1",
+        "B3",
+        "B4",
+        "B2",
+        "B5",
+        "B6",
+        "B7",
+        "B10"
+      ],
       "evidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-29/Abnahmen.json"
     },
     "localAcceptances": [
@@ -14810,6 +14819,62 @@
         "command": "corepack pnpm exec playwright test tests/e2e/server-update-admin.spec.ts --project=firefox --workers=1; nach Änderung nur die drei Bindungsvarianten",
         "commit": "78234019ba710d91a2ff6bc67a8c83ee589d0fe1",
         "round": "B6",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F06",
+        "url": "https://chatgpt.com/space/page_3dc31aaa99988191884323ec215a2af2",
+        "title": "Browser · Mehrspieler und getrennte Sichten",
+        "passed": 3,
+        "unit": "Zwei-Browser-Varianten",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/e2e/netgrid-multiplayer-two-browser.spec.ts",
+            "finalSha256": "6e73eb350558410884a14515fe9bf8636fd06f84335595114a3f928982136561",
+            "gitBlob": "035edbb8c65c1f2004310417c70a8647ccd8f996"
+          }
+        ],
+        "summary": "Creditgewinn und akzeptierte Zurücknahme werden relativ zum synchronen Anfangsbestand geprüft. Chat, getrennte Sichten, Hidden Info, Reconnect, Serienfortsetzung und Deckpool bleiben erhalten. Alle drei Varianten mit dem bestehenden getrennten Chromium-Paar grün; nur die geänderte erste Variante erneut geprüft. Eine zusätzliche zulässige Voraktion bleibt grün, eine doppelte Creditaktion wird rot erkannt. Gegenproben bytegleich zurückgenommen; kein neuer Spieltest.",
+        "evidence": [
+          "B7-basis.json",
+          "B7-final.json",
+          "B7-vorherige-unabhaengige-Creditaktion.json",
+          "B7-doppelte-Creditaktion.json"
+        ],
+        "command": "corepack pnpm test:e2e tests/e2e/netgrid-multiplayer-two-browser.spec.ts --project=firefox --workers=1; tatsächlicher bestehender Helfer startet zwei gebündelte Chromium-Prozesse",
+        "commit": "19dd9c9661f85c1682ecc4fe1d2315cf8b64477a",
+        "round": "B7",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F14",
+        "url": "https://chatgpt.com/space/page_d83a5aae16448191af0f8fb933ce7ae2",
+        "title": "Browser · Ankündigungen und Serversichten",
+        "passed": 9,
+        "unit": "Firefox-Varianten",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/e2e/maintenance-announcement-layout.spec.ts",
+            "finalSha256": "b7dbad30c68eb8445fe9af92b83df1fc5226bb0662039759372c85fa621a3be5",
+            "gitBlob": "752e033f166b2c59cc7f099699886ec0f0c5ae88"
+          },
+          {
+            "path": "tests/e2e/maintenance-server-views.spec.ts",
+            "scope": "Die ursprünglich beauftragten LAN-/VPS-Ankündigungen, getrennte Kapazität/Steuerung und BE-03/BE-04; jüngere separate Rechtstextfälle unverändert.",
+            "finalSha256": "bed7be908d3c36a8e876665411cb87ca4f964445c748032d1897eb5042cf044a",
+            "gitBlob": "80a4956366d1ab44c607021a0e03079606e64f1a"
+          }
+        ],
+        "summary": "Neun ursprüngliche Varianten prüfen veröffentlichte und verworfene Entwürfe, Rücknahme, Zeitzone, getrennte Serveransichten, verworfene Navigation, bestätigte Einstellungen und schmale Layouts am Verhalten. Eine nach bestätigter Rücknahme stehengebliebene Meldung wird rot erkannt; Gegenprobe bytegleich zurückgenommen. Kontrollierte Listen-/Requestmengen sind echte Fixture-Verträge. Kein Testpatch erforderlich.",
+        "evidence": [
+          "B10-basis.json",
+          "B10-alte-Ankuendigung-nach-Ruecknahme.json"
+        ],
+        "command": "corepack pnpm exec playwright test tests/e2e/maintenance-announcement-layout.spec.ts tests/e2e/maintenance-server-views.spec.ts --project=firefox --workers=1 --grep-invert \"legal texts have their own page\"",
+        "commit": "19dd9c9661f85c1682ecc4fe1d2315cf8b64477a",
+        "round": "B10",
         "date": "2026-12-30"
       }
     ]
