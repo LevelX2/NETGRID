@@ -1,5 +1,6 @@
 import { removeFromAllZones } from "../../../engine/src/game/state/zone-mutation";
 import { winningPacketChance } from "./corp-hand-outlook";
+import { placementTie } from "./corp-plan-ranking";
 import { getLegalActions, validateGameState } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
 import { expect, it } from "vitest";
@@ -532,18 +533,27 @@ it.each([false, true])(
     const first = diagnose(start, "Maestro", corp, true, false, reverse);
     const c = first.summary.probe.search!.strategicChoice!;
     const { rows } = validateCompetitionPriceReceipt(c);
-    expect(c.competition).toMatchObject({
-      reason: "change",
-      tieBreak: { method: "trash_effort" },
+    // Both HQ projects can now be priced. Neither can fund its
+    // deadline here, so neither reserves the root against the BBS.
+    const rejected = rows!.filter((r) => r.contested);
+    expect(rejected).toHaveLength(2);
+    expect(rejected.every((r) => !r.contested!.funded)).toBe(true);
+    const open = rows!.filter((r) => r.placement?.server === "r2");
+    const old = open.find((r) => r.placement!.effort.trashCredits === 1)!;
+    const income = open.find((r) => r.placement!.effort.trashCredits === 4)!;
+    // Isolate the original comparison on the open site.
+    expect(placementTie(open, old)).toMatchObject({
+      method: "trash_effort",
+      selected: income.index,
     });
-    const old = rows!.find((row) => row.index === c.reference)!;
     const picked = rows!.find((row) => row.index === c.selected)!;
     const visits = rows!.reduce(
       (count, row) => count + (row.placement?.activationVisits ?? 0),
       0,
     );
     expect(visits).toBe(4);
-    expect(old.total).toBe(-288);
+    expect(old.total).toBe(-291);
+    expect(old.demand?.price).toBe(3);
     expect(picked.total).toBe(old.total);
     expect(old.placement).toMatchObject({
       activation: 1,
@@ -561,17 +571,29 @@ it.each([false, true])(
       rows!
         .filter((r) => r.placement?.server === "r1")
         .map((r) => r.placement!.reserved),
-    ).toEqual([true, true]);
+    ).toEqual([false, false]);
     expect(
       first.summary.legal.find((a) => a.id === first.summary.choice),
-    ).toMatchObject({ definition: 521, target: "new_remote" });
+    ).toMatchObject({ definition: 521, target: "r1" });
     expect(first.state.cardInstances[picked.placement!.source]).toMatchObject({
       rezzed: false,
-      zone: { serverId: "r2" },
+      zone: { serverId: "r1" },
     });
+    verifyReplay(start, first.state);
     expect(first.state.corp.credits).toBe(8);
     if (!reverse) {
-      const close = diagnose(first.state, "Maestro");
+      // Prescribed open placement to check the original four-credit trash.
+      const exposed = play(
+        start,
+        read(
+          start,
+          "corp",
+          "install_card",
+          income.placement!.source,
+          "new_remote",
+        ),
+      );
+      const close = diagnose(exposed, "Maestro");
       const chosen = close.summary.legal.find(
         (a) => a.id === close.summary.choice,
       )!;
@@ -605,22 +627,14 @@ it.each([false, true])(
         releaseAiMatchRuntime(start.matchId);
       }
     }
-    const invalid = structuredClone(c);
-    const damaged = invalid.competition!.rows!.find(
-      (row) => row.index === c.selected,
-    )!.placement!;
-    damaged.reserved = true;
-    expect(() => validateCompetitionPriceReceipt(invalid)).toThrow(
-      "corp_explanation:trash_effort",
-    );
-    damaged.reserved = false;
-    const support = invalid.competition!.rows!.find(
-      (row) => row.index === c.reference,
-    )!.placement!;
-    support.supportRisk!.terminal = false;
-    expect(() => validateCompetitionPriceReceipt(invalid)).toThrow(
-      "corp_explanation:trash_effort",
-    );
+    const damaged = structuredClone(open);
+    const target = damaged.find((r) => r.index === income.index)!.placement!;
+    const support = damaged.find((r) => r.index === old.index)!;
+    target.reserved = true;
+    expect(placementTie(damaged, support)).toBeUndefined();
+    target.reserved = false;
+    support.placement!.supportRisk!.terminal = false;
+    expect(placementTie(damaged, support)).toBeUndefined();
   },
 );
 
@@ -751,8 +765,15 @@ it("checks closing wall support when both trashes are affordable", () => {
   validateCompetitionPriceReceipt(c);
   expect(
     first.summary.legal.find((a) => a.id === first.summary.choice),
-  ).toMatchObject({ definition: 529, target: "new_remote" });
-  const next = diagnose(first.state, "Maestro");
+  ).toMatchObject({ definition: 521, target: "r1" });
+  const support = start.corp.hq.find(
+    (i) => start.cardInstances[i]!.definitionId === 529,
+  )!;
+  const exposed = play(
+    start,
+    read(start, "corp", "install_card", support, "new_remote"),
+  );
+  const next = diagnose(exposed, "Maestro");
   expect(
     next.summary.legal.find((a) => a.id === next.summary.choice)?.type,
   ).toBe("end_turn");

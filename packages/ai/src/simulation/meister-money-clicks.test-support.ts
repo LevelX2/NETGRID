@@ -840,11 +840,14 @@ export function breakRdWall(state: GameState) {
   return play(state, read(state, "runner", "continue_run"));
 }
 
-export function chooseRunDefense(state: GameState) {
+export function chooseRunDefense(
+  state: GameState,
+  bot: "Oldboy" | "Maestro" = "Maestro",
+) {
   const view = buildAiDecisionInput(state, "corp", {
     difficulty: "hard",
     ownDeckSnapshot: corp,
-    profileId: "corp-maestro-v0.1-hard",
+    profileId: bot === "Oldboy" ? "corp-ai-v0.9-hard" : "corp-maestro-v0.1-hard",
     actionNumber: state.stateVersion,
     decisionId: `${state.matchId}:${state.stateVersion}:corp`,
   });

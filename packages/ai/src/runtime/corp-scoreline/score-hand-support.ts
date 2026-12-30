@@ -11,9 +11,9 @@ export function corpReservedScoreServerIds(
   if (input.side !== "corp") return new Set();
   const scoreline = corpScorelineFeasibilityForDecisionInput(input);
   const claims = scoreProjects.flatMap((project) => {
-    // A prepared server does not keep an impossible Score continuation
-    // alive. Current executable closeouts and merely blocked future paths
-    // retain their existing claims.
+    // A request for better ICE is not an exclusive claim on the root.
+    // Keep funded routes and bound preparations. Re-evaluate the slot
+    // after each change to the actual protection or available credits.
     if (
       !project.feasible &&
       !project.sameTurnCloseout &&
@@ -26,6 +26,30 @@ export function corpReservedScoreServerIds(
     );
     const exactLastClickContinuation =
       project.routeAssessment === "corp_last_click_score_install_deferred";
+    const protection = project.protectionNeed?.agendaInstallProtection;
+    const funding = project.fundingMilestone;
+    if (
+      !project.feasible &&
+      !project.sameTurnCloseout &&
+      (exactLastClickContinuation ||
+        project.routeAssessment === "corp_score_protection_required" ||
+        project.routeAssessment === "corp_score_protection_funding_gap") &&
+      !project.continuationReserve &&
+      !project.setupNeed &&
+      !(
+        funding &&
+        funding.remainingGap > 0 &&
+        funding.deadline !== "multi_turn"
+      ) &&
+      !(
+        protection?.observedAtStateVersion === input.playerView.stateVersion &&
+        project.actionIds?.includes(protection.actionId) &&
+        protection.assessment.knowledge === "known" &&
+        !protection.assessment.rezSearchIncomplete &&
+        protection.assessment.fundedProtection
+      )
+    )
+      return [];
     const preparedScoreServer = (server?.ice.length ?? 0) > 0;
     return server !== undefined &&
       project.agendaInstanceId !== undefined &&

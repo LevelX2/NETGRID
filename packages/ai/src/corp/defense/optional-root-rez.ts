@@ -248,7 +248,16 @@ export function reviewClosingRezs(
         (x) =>
           (x.active ||
             x.after.rez > rez.price.cash ||
-            x.before.rez - x.after.rez > cost) &&
+            // A one-credit wall can become free. Equal combined
+            // cost also preserves the stronger encounter on approach.
+            (x.before.rez - x.after.rez >= cost && cost > 0) ||
+            // A free layer absorbs no discount. Its separate payment
+            // quote must show that delaying will not lose a stop or tax.
+            (x.before.rez === 0 &&
+              x.after.rez === 0 &&
+              x.before.payment?.blocked === false &&
+              x.after.payment?.blocked === false &&
+              x.before.payment.cash === x.after.payment.cash)) &&
           x.after.strength !== undefined &&
           x.before.strength !== undefined &&
           x.after.strength >= x.before.strength &&
@@ -325,7 +334,8 @@ export function noRemainingIceTarget(
 ) {
   const v = input.playerView;
   return (
-    input.profileId === "corp-maestro-v0.1-hard" &&
+    (input.profileId === "corp-maestro-v0.1-hard" ||
+      input.profileId === "corp-ai-v0.9-hard") &&
     v.run?.position?.kind === "server" &&
     !!passive(card)
   );
@@ -342,7 +352,8 @@ export function prepareDiscount(
   const v = input.playerView,
     run = v.run;
   if (
-    input.profileId !== "corp-maestro-v0.1-hard" ||
+    (input.profileId !== "corp-maestro-v0.1-hard" &&
+      input.profileId !== "corp-ai-v0.9-hard") ||
     v.timingPoint !== "run.approach_ice" ||
     !run ||
     run.position?.kind !== "ice" ||
@@ -379,7 +390,7 @@ export function prepareDiscount(
     a.choiceRequirements?.length ||
     a.corpRezStateCostQuote ||
     cost + route.totalRezCredits > v.own.credits ||
-    route.totalRezCredits <= cost
+    route.totalRezCredits < cost
   )
     return false;
   return !!passive(source)?.some(

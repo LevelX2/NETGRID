@@ -273,7 +273,7 @@ it.each([
   { extra: 582, reverse: false },
   { extra: 405, reverse: true },
 ])(
-  "R measures both immediately active region sites on a full hand %j",
+  "R measures central and released remote region sites on a full hand %j",
   ({ extra, reverse }) => {
     const opening = developmentPosition({
       cash: 10,
@@ -296,8 +296,10 @@ it.each([
     const recommended = regions.filter(
       (r) => !c.bindings[r.index]!.directAction,
     );
+    // An unfunded request for ICE no longer reserves the remote root.
     expect(recommended.map((r) => move(r.index).target).sort()).toEqual([
       "hq",
+      "r1",
       "rd",
     ]);
     for (const row of recommended) {

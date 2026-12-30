@@ -203,7 +203,7 @@ it("reassesses the actual run on the exposed agenda", () => {
   }
 });
 
-it("reserves one of three alternatives and keeps the support covered", () => {
+it("releases all three stalled sites and compares their funded defenses", () => {
   const start = congestion(1, 10, "asset", 14);
   const { summary: s } = diagnose(start, "Maestro");
   const { rows } = validateCompetitionPriceReceipt(
@@ -219,10 +219,20 @@ it("reserves one of three alternatives and keeps the support covered", () => {
   expect(better?.comparisons[0]?.criterion).toBe("funded_break");
   expect(
     wallSupport.find((r) => r.index === better!.selected)?.placement,
-  ).toMatchObject({ server: "r3", reserved: false });
+  ).toMatchObject({ server: "r2", reserved: false });
+  // A real reservation still rules that site out.
+  const leased = wallSupport.map((r) =>
+    r.index === better!.selected
+      ? { ...r, placement: { ...r.placement!, reserved: true } }
+      : r,
+  );
+  const next = placementTie(leased, exposed);
+  expect(
+    leased.find((r) => r.index === next!.selected)?.placement?.server,
+  ).toBe("r3");
   expect([
     ...new Set(sites.filter((p) => p.reserved).map((p) => p.server)),
-  ]).toEqual(["r2"]);
+  ]).toEqual([]);
   expect(s.legal.find((a) => a.id === s.choice)).toMatchObject({
     type: "install_card",
     target: "r1",

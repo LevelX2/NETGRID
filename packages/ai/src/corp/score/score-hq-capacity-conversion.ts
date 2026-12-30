@@ -89,21 +89,30 @@ function concealedRigCapacityAttempt(
 }
 
 /** A pending discard has no quoted wait position. Price the exact attempt
- * independently. Only the natural hand limit creates this deadline; other
- * projects still have to compete with a measured hold. */
+ * independently. In a mixed hand this is only an offer for the private
+ * turn comparison. No urgency or safety certificate follows from it. */
 export function congestedScoreAttempt(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
   agenda: VisibleCard,
   serverId: string | undefined,
   need: CorpFundedRemoteAccessRiskNeed | undefined,
+  compareMixed = false,
 ) {
   const view = input.playerView;
+  const mixed =
+    compareMixed &&
+    view.own.gripOrHq.length > view.own.maxHandSize &&
+    visibleHqAgendas(input).length >= 2 &&
+    !corpHqAgendaCapacityPressure(input) &&
+    view.servers.some(
+      (s) => s.id === serverId && s.root.length === 0 && s.ice.length > 0,
+    );
   const installation = need?.agendaInstallProtection;
   const path = installation?.assessment;
   if (
     input.profileId !== "corp-maestro-v0.1-hard" ||
-    !corpHqAgendaCapacityPressure(input) ||
+    (!mixed && !corpHqAgendaCapacityPressure(input)) ||
     !serverId ||
     !isRemoteServerId(serverId) ||
     !corpRemoteHasEngineQuotedReusableScoreFriction(
@@ -169,11 +178,12 @@ export function congestedScoreAttempt(
   const reserve = counters + floor.credits;
   const { projection } = readCorpAgendaInstallFacts(input, move);
   if (!projection.complete || !projection.runnerWindow.complete) return;
-  const funded = capacityRisk(input, projection.runnerWindow, reserve);
+  const funded = capacityRisk(input, projection.runnerWindow, reserve, mixed);
   if (!funded) return;
   return {
     action: move.actionId,
     version: view.stateVersion,
+    ...(mixed ? { comparisonOnly: true as const } : {}),
     reserve,
     rez: funded.jointRezCredits,
     maximum: funded.maximumAccessiblePoints,
@@ -316,6 +326,7 @@ function capacityRisk(
   input: AiDecisionInput,
   window: Parameters<typeof assessBoundCorpRunnerWindowRisk>[1],
   reserve: number,
+  comparisonOnly = false,
 ) {
   if (
     !window?.complete ||
@@ -349,7 +360,13 @@ function capacityRisk(
           bill,
         )
       : risk;
-  if (funded?.knowledge !== "known" || funded.terminalAccessPossible) return;
+  // Only the private comparison can measure an existing terminal threat.
+  // Normal capacity conversions still require a nonterminal window.
+  if (
+    funded?.knowledge !== "known" ||
+    (!comparisonOnly && funded.terminalAccessPossible)
+  )
+    return;
   return funded;
 }
 

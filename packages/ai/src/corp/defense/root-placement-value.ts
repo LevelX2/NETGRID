@@ -160,6 +160,8 @@ export function assessRootPlacement(
     risk?.knowledge === "known"
       ? {
           maximum: risk.maximumAccessiblePoints,
+          freeAfterDefense:
+            step.view.own.credits - rez!.credits - risk.jointRezCredits,
           exposure: risk.conditionalPointExposure,
           terminal: risk.terminalAccessPossible,
         }

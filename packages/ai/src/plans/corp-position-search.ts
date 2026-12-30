@@ -263,6 +263,13 @@ export function positionOutlooks(
     throw Error("corp_position:missing_experiment_review");
   const compareHands =
     fairComparison && collection === "competition" && compareHandRoutes(input);
+  // Extra agenda offers must not crowd the basic credit continuation
+  // out of the comparison. Reuse the same round within the existing cap.
+  const compareCash = compareHands ||
+    (fairComparison && collection === "competition" &&
+      input.playerView.own.clicks >= 3 &&
+      input.playerView.own.gripOrHq.length > input.playerView.own.maxHandSize &&
+      input.playerView.own.gripOrHq.filter(c => c.type === "agenda").length >= 2);
   const limit = fairComparison
     ? independentSearchLimit(entries.length, compareHands)
     : corpPositionSearchLimit;
@@ -1374,7 +1381,7 @@ export function positionOutlooks(
       for (const branch of children) {
         const { move, financed, provider, slots } = branch;
         const child: Node = {
-          ...(compareHands &&
+          ...(compareCash &&
           head.type === "install_card" &&
           head.payload?.placement === "ice" &&
           (head.payload.serverId === "hq" || head.payload.serverId === "rd") &&
@@ -1465,7 +1472,7 @@ export function positionOutlooks(
       // cash baseline for central protection before exploring other siblings.
       // Reserve a full round, including its last clicks, or leave the queues
       // in their original order. Each visit uses a fresh Engine continuation.
-      const tails = compareHands
+      const tails = compareCash
         ? visitOrder.filter((q) => q.some((n) => n.cashTail))
         : [];
       const required = tails.reduce(

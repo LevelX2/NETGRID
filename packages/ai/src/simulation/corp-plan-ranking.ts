@@ -821,11 +821,13 @@ export function fundedRdTie(tied: Price[]) {
     selected: winner.index,
     target: "rd" as const,
     method: "funded_rd_followup" as const,
-    comparisons: tied.filter((r) => r !== winner).map((r) => ({
-      against: r.index,
-      criterion: funded.includes(r) ? "first_window_rez" : "funded_stop",
-      delta: funded.includes(r) ? r.schedule!.jointRez - best : 1,
-    })),
+    comparisons: tied
+      .filter((r) => r !== winner)
+      .map((r) => ({
+        against: r.index,
+        criterion: funded.includes(r) ? "first_window_rez" : "funded_stop",
+        delta: funded.includes(r) ? r.schedule!.jointRez - best : 1,
+      })),
   };
 }
 
@@ -981,9 +983,27 @@ export function placementTie(tied: Price[], prior: Price) {
       const cold = p.removal.funded,
         active = p.removal.afterActivation;
       if (!cold || !active) return [];
-      const extra = Math.min(cold.cashSpent, active.cashSpent);
+      // The same passive support can make its own walls worth rezzing.
+      // Compare the funded response, not a guaranteed payment. A cold
+      // wall the Runner breaks for free has no independent deterrent.
+      const certain = Math.min(cold.cashSpent, active.cashSpent);
+      const assisted =
+        certain === 0 &&
+        active.rez <= p.supportRisk.freeAfterDefense &&
+        active.cashSpent >= active.rez &&
+        p.impact?.some((x) => x.site === p.server)
+          ? active.cashSpent
+          : 0;
+      const extra = Math.max(certain, assisted);
       return extra > 0
-        ? [{ row, extra, cost: Math.max(cold.rez, active.rez) }]
+        ? [
+            {
+              row,
+              extra,
+              cost: Math.max(cold.rez, active.rez),
+              assisted: extra > certain,
+            },
+          ]
         : [];
     });
     alternatives.sort(
@@ -1000,7 +1020,7 @@ export function placementTie(tied: Price[], prior: Price) {
         comparisons: [
           {
             against: prior.index,
-            criterion: "funded_break",
+            criterion: best.assisted ? "activated_break" : "funded_break",
             delta: best.extra,
           },
         ],

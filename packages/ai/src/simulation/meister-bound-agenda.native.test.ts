@@ -276,7 +276,7 @@ it.each([
       )!;
       expect(credit.schedule).toMatchObject({ kind: "second", advance: 5 });
       const selected = summary.legal.find((a) => a.id === summary.choice)!;
-      if (extra === 431 || extra === 432) {
+      if (extra === 432) {
         expect(selected).toMatchObject({
           type: "install_card",
           definition: 567,
@@ -333,14 +333,39 @@ it.each([
           selected: credit.index,
           reason: "safer_leader_keeps_liquidity_at_same_score_window",
         });
+        expect(receipt.economicTie).toEqual(priorRanking.economicTie);
+        expect(c.selected).toBe(credit.index);
+        expect(summary.choice).toBe(c.bindings[credit.index]!.action);
         if (extra === 431) {
-          expect(receipt.economicTie?.reason).toBe(
-            "safer_measured_leader_over_credit",
+          // The HQ upgrade reduces exposure but loses the second-turn
+          // score. Isolate the actual cost that broke the former tie.
+          const upgrade = receipt.rows!.find((r) => {
+            const move = summary.legal.find(
+              (a) => a.id === c.bindings[r.index]!.action,
+            )!;
+            return move.definition === 567 && move.target === "hq";
+          })!;
+          expect(upgrade).toMatchObject({
+            optionalPlacement: true,
+            schedule: { kind: "none", free: 0, shortfall: 4, jointRez: 12 },
+            demand: { target: 4, free: 0, price: 3 },
+          });
+          expect(upgrade.attack.exposure).toBeLessThan(credit.attack.exposure);
+          expect(upgrade.total + upgrade.demand!.price).toBe(credit.total);
+          const withoutDemand = rankCorpPlans(
+            receipt.rows!.map((r) =>
+              r === upgrade ? { ...r, total: r.total + r.demand!.price } : r,
+            ),
+            c.reference,
+            undefined,
+            undefined,
+            undefined,
+            true,
           );
-        } else {
-          expect(receipt.economicTie).toEqual(priorRanking.economicTie);
-          expect(c.selected).toBe(credit.index);
-          expect(summary.choice).toBe(c.bindings[credit.index]!.action);
+          expect(withoutDemand.economicTie).toEqual({
+            selected: upgrade.index,
+            reason: "safer_measured_leader_over_credit",
+          });
         }
         const invalid = structuredClone(c);
         delete invalid.bindings[index]!.additionalScore;

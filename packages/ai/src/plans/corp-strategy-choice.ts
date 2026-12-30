@@ -603,6 +603,40 @@ export function compareCorpStrategies(
   const namedObligation = due.requiredObligationIds.some(
     (id) => !id.startsWith("priority-band:"),
   );
+  // Searching blindly for HQ protection is not itself a stop. In an
+  // overflowing mixed hand let the score owner offer concrete transfers.
+  // Never waive a named duty, another urgent action or a retained route.
+  const searchForCover =
+    !locked &&
+    !namedObligation &&
+    independent &&
+    request.contestedInstall &&
+    input.profileId === "corp-maestro-v0.1-hard" &&
+    first.priorityClass === "P2" &&
+    main.site === "hq" &&
+    main.defense?.kind === "generic" &&
+    main.defense.phase === "draw_for_ice" &&
+    reference.binding.root === reference.binding.plan &&
+    !reference.binding.need &&
+    !due.violatedObligationIds.length &&
+    !due.deferredObligationIds.length &&
+    input.playerView.own.gripOrHq.length > input.playerView.own.maxHandSize &&
+    input.playerView.own.gripOrHq.filter((c) => c.type === "agenda").length >=
+      2 &&
+    !s.offers.some(
+      ({ head }) =>
+        head.priorityClass === "P1" ||
+        (head.priorityClass === "P2" &&
+          head.candidateId !== reference.binding.candidate),
+    );
+  const mixedOffers = searchForCover && additional ? additional(false) : [];
+  const mixedSearch = mixedOffers.some(
+    ({ source, scoreVariant }) =>
+      scoreVariant &&
+      source.domain.scoreProjects.some(
+        (p) => p.capacityAttempt?.comparisonOnly && p.feasible,
+      ),
+  );
   const restriction = unavailable
     ? "outside_midgame"
     : locked
@@ -610,7 +644,8 @@ export function compareCorpStrategies(
       : (!independent ||
             namedObligation ||
             first.priorityClass === "P1" ||
-            (main.defense?.kind === "generic" &&
+            (!mixedSearch &&
+              main.defense?.kind === "generic" &&
               main.defense.pressure === "terminal")) &&
           !central &&
           !transfer &&
@@ -733,7 +768,9 @@ export function compareCorpStrategies(
     !referenceHead.ownsCurrentTurnScoreBudget &&
     referenceHead.scoreWindow !== "same_turn_closeout" &&
     additional
-      ? additional(protectedCentral)
+      ? mixedSearch
+        ? mixedOffers
+        : additional(protectedCentral)
       : [];
   const reopened =
     transfer && !restriction && reuseStarts

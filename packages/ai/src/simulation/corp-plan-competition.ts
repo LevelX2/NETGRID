@@ -153,6 +153,14 @@ function finalClick(
   const agenda = moves[first]!.source;
   const separateProjects = independentActions && hqHold && contestedInstall &&
     scoreHorizon && discount !== undefined;
+  // A mixed-hand trial quotes its own budget. A committed conversion
+  // on a full agenda hand still needs the common reserve on every path.
+  const mixedOffer = separateProjects && entries.some((entry, i) =>
+    agendaMove(i) && sourceFor(entry).domain.scoreProjects.some(
+      (p) => p.capacityAttempt?.comparisonOnly &&
+        p.capacityAttempt.action === entry.binding.action,
+    ),
+  );
   const existing = separateProjects ? installedAgendas(view.servers) : [];
   let extendedTurn = false;
   const projects = new Map<number, DrawProject>();
@@ -161,6 +169,26 @@ function finalClick(
       // An operation granting extra clicks is not a last-click endpoint.
       // Compare its completed path alongside the bound agenda placements.
       const root = roots.get(move.actionId);
+      // A face-down installation has a measured end like any other
+      // independent placement. Its economic owner need not activate it.
+      if (
+        mixedOffer && move.type === "install_card" &&
+        move.payload?.placement === "root" &&
+        root?.known && !root.terminal && root.view.own.clicks === 0 &&
+        root.view.servers.some(s => s.root.some(
+          c => c.instanceId === move.source && c.rezzed === false,
+        ))
+      ) {
+        separateBudgets = true;
+        continue;
+      }
+      // A voluntary root rez has its own measured Runner window and
+      // defense invoice. Keep it alongside the contested installation.
+      if (mixedOffer && move.type === "rez_card" &&
+          move.payload?.rootRez === true && root?.known && !root.terminal) {
+        separateBudgets = true;
+        continue;
+      }
       if (separateProjects && move.type === "play_operation" &&
           root?.known && !root.terminal && root.view.own.clicks > 0) {
         extendedTurn = true;

@@ -639,6 +639,11 @@ export function scoreProjectForCandidate(
         candidate,
         serverId,
       );
+    const continuesDefense =
+      residentScoreDefenseBinding !== undefined &&
+      candidate.sourceCardInstanceId ===
+        residentScoreDefenseBinding.agendaInstanceId &&
+      serverId === residentScoreDefenseBinding.serverId;
     const capacityAttempt =
       !sameTurnCloseout &&
       !preparedScoreContinuationAvailable &&
@@ -649,6 +654,8 @@ export function scoreProjectForCandidate(
             agenda,
             serverId,
             protectionNeed,
+            contestedAction === candidate.actionId &&
+              (!residentScoreDefenseBinding || continuesDefense),
           )
         : undefined;
     const hqCapacityScoreAttempt =
@@ -695,11 +702,6 @@ export function scoreProjectForCandidate(
         reason: forcedAgendaDiscardRelief && pressure!=="current_turn_only" &&
           pressure!=="last_draw_window" ? "forced_discard" : pressure,
       });
-    const continuesDefense =
-      residentScoreDefenseBinding !== undefined &&
-      candidate.sourceCardInstanceId ===
-        residentScoreDefenseBinding.agendaInstanceId &&
-      serverId === residentScoreDefenseBinding.serverId;
     const residentBoundedStagedScoreWindow =
       serverId !== undefined &&
       serverId !== "new_remote" &&
@@ -998,7 +1000,8 @@ export function scoreProjectForCandidate(
       );
     const developmentClickAvailable =
       input.playerView.own.clicks >=
-        (boundedStagedScoreWindow ||
+        (capacityAttempt?.comparisonOnly ||
+        boundedStagedScoreWindow ||
         earlyProtectedInstall ||
         protectedNearTermScoreWindow ||
         comparableContestedScoreWindow ||
@@ -1077,8 +1080,10 @@ export function scoreProjectForCandidate(
               ? "corp_last_draw_hq_agenda_recycle_install"
               : deckoutAgendaFloodScoreWindow
                 ? "corp_deckout_agenda_flood_score_install"
-                : hqCapacityScoreAttempt
-                  ? "corp_hq_capacity_score_conversion_attempt"
+                : capacityAttempt?.comparisonOnly
+                  ? "corp_contested_install_trial"
+                  : hqCapacityScoreAttempt
+                    ? "corp_hq_capacity_score_conversion_attempt"
                   : accessPunishingScoreDeceptionWindow
                     ? "corp_access_punishing_agenda_deception_score_install"
                     : bluffWindow
