@@ -13772,7 +13772,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "38d7c65c5a10de2cfe835905fbb2642bc5cc7c89",
+    "observedMain": "1a47a1a6ae0f8217fd0ea7de2a2a000b40148bd9",
     "activeNewPackets": 13,
     "ready": 13,
     "blocked": 0,
@@ -15426,5 +15426,39 @@
     ],
     "testsExecutedForDelivery": 0,
     "preparedAtMain": "e6b572cdd92802f2d4528536c30127449d85d190"
+  },
+  "localRemainderReview": {
+    "date": "2026-12-30",
+    "f45": {
+      "accepted": true,
+      "mainCommit": "38d7c65c5a10de2cfe835905fbb2642bc5cc7c89",
+      "originalSmokes": 4,
+      "archive": "https://chatgpt.com/space/page_6b28008d67c48191b58190902db1f19e",
+      "archiveVerified": true,
+      "proofSha256": "ac2e8300341f757a421a1e34a74bd9c26a27be31abe9b913d00c91be91b4a927"
+    },
+    "f42": {
+      "accepted": false,
+      "testMainCommit": "955022f5b410a53b39572d542d92fab489387402",
+      "existingOperationCases": 5,
+      "originalFrenchSourcesUnchanged": true,
+      "actualFrenchRuleFonts": [32, 32.5],
+      "minimumRuleFont": 28,
+      "publicationPlanSha256": "8e346099ba32d4a103808d8744438dce26e9956e558d5cdc1ebb6e743c4930cb",
+      "publicUploadBytes": 2906890,
+      "changedImageHashes": 1,
+      "unchangedOtherGameBindings": 2929,
+      "permission": "exact OneDrive backup and v11-based image publication pending"
+    },
+    "f44": {
+      "accepted": false,
+      "artifactSource": "d11a53be2ec81e2dd7a0b722ba7e08232888cbfe",
+      "baseVersion": "1.0.12985",
+      "updateVersion": "1.0.14100",
+      "verifiedPayloadFiles": 14691,
+      "sandboxRunId": "4b2959c74bde480eb4cd3f7072381c31",
+      "status": "matrix in progress; language, independent standard user and profile probes prepared",
+      "oldRollbackHarness": "requires actual launcher-owned handoff and genuine GitHub candidate; synthetic parent is not an allowed substitute"
+    }
   }
 }
