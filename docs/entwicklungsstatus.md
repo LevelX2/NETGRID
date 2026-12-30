@@ -35,12 +35,12 @@ Engine for errors and repeated work. The static review is complete.
 The shared installed-card lookup, fort counters and Proteus replay checks are integrated.
 The Broker assertions and shared Corp test setup are integrated.
 The Corp preview passes each bound choice directly to the projection.
-Dot delivered both P2 implementations for O6-A and O6-B. RGE-U17 and
-RGE-U18 await local review.
-P01 through P04 passed local review. Scored agendas now report the actual
-pool gain only after allocation. The Runner turn-start checks found no
-rules error. The next candidates are reusing the isolated payment copy
-when a draw resumes and sharing the steps before self-damage responses diverge.
+U17 and U18 passed local review. Each unchanged response window or
+funding step reuses its current offer. Each transition binds a fresh one.
+The scored agenda credit fix is integrated. The Runner turn-start checks
+found no rules error. Dot has two P2 implementation tasks. U19 reuses
+the isolated payment copy when a draw resumes. U20 shares the steps
+before self-damage responses diverge.
 
 ### Better Tests
 

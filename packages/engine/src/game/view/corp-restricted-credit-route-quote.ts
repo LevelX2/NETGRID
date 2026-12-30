@@ -74,7 +74,8 @@ export function quoteCorpRestrictedCreditRoute(
     projected.randomCounter !== state.randomCounter
   )
     return { status: "unavailable", reason: "payout_boundary" };
-  let matches = getLegalActions(projected, "corp").filter((action) =>
+  let projectedActions = getLegalActions(projected, "corp");
+  let matches = projectedActions.filter((action) =>
     matchesConsumer(projected, action, request.consumer),
   );
   let payoutCount = 1;
@@ -86,7 +87,7 @@ export function quoteCorpRestrictedCreditRoute(
     totalCost(payout, "clicks") === 0 &&
     totalCost(payout, "credits") === 0
   ) {
-    const nextPayout = getLegalActions(projected, "corp").find(
+    const nextPayout = projectedActions.find(
       (action) =>
         action.type === "activated_card_ability" &&
         action.source === payout.source &&
@@ -125,7 +126,8 @@ export function quoteCorpRestrictedCreditRoute(
       return { status: "unavailable", reason: "payout_boundary" };
     projected = next.state;
     payoutCount++;
-    matches = getLegalActions(projected, "corp").filter((action) =>
+    projectedActions = getLegalActions(projected, "corp");
+    matches = projectedActions.filter((action) =>
       matchesConsumer(projected, action, request.consumer),
     );
   }
