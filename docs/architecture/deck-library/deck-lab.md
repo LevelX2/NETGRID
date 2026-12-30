@@ -1,6 +1,6 @@
 # NETGRID-Decklabor
 
-**Führende Projektseite · Stand 29.12.2026 · im laufenden Betrieb**
+**Führende Projektseite · Stand 30.12.2026 · im laufenden Betrieb**
 
 Das Decklabor spielt lokale KI-Partien mit festgelegten Decks und Startwerten.
 Es soll technische Fehler vor dem Einsatz im Spiel finden, auffällige
@@ -14,7 +14,7 @@ liefern. Dafür braucht es je nach Frage unterschiedliche Gegner und Nachweise.
 | Warum gerät eine Seite ins Stocken? | Zugmessungen, konkrete Angebote und die Entscheidung aus der damaligen Spielersicht | Eine Pause ist ein Anhaltspunkt. Auch Abwarten kann zum Sieg führen. |
 | Hält die Engine zufälligen Aktionsfolgen stand? | Separater Tagesblock mit 1.000 gemischten Zufallsfällen | Diese Tests liefern keine KI-Partien und keine Deckwertung. |
 
-Für die Fortsetzung zuerst den [Projektstatus](../../codex/CODEX_STATUS.md#deck-lab-and-evidence)
+Für die Fortsetzung zuerst den [Entwicklungsstatus](../../entwicklungsstatus.md#deck-lab-and-evidence)
 und den [aktuellen Laborbestand](../../runbooks/deck-lab.md#bestand-prüfen)
 abgleichen. Die [Deckleistung](deck-performance.md) erklärt die fünf
 Kennzahlen und ihre Aussagekraft. Der [Leitfaden zum Deckbau](deckbuilding.md)
@@ -216,12 +216,29 @@ Das belegt den Abschluss dieses Falls. Die Wirkung auf andere Deckpaare
 oder die allgemeine Spielstärke bleibt offen. Der lokale Nachweis liegt
 unter `docs/Berichte/Decklabor/Betreuung/2026-12-29/Lokal-1041/Bericht.md`.
 
+## Pausierte Serien und Nachspielsperren
+
+Am 29.12.2026 fehlten in der zentralen Registry beim Abgleich nach Match-ID
+**230 bestätigte Partien aus Serie 26 und 131 aus Serie 44**. Beide Serien
+bleiben pausiert. Erfolgreiche Partien erhalten und nicht erneut spielen.
+Weder `sync` noch `adopt` übernimmt pausierte Serien. Vor einer gesondert
+freigegebenen [manuellen Teilübernahme](../../runbooks/deck-lab.md#manuelle-teilübernahme)
+die Registry sichern und die Zuordnung der Messungen zu den Originalfällen
+erneut prüfen.
+
+Vor jedem Nachspiel den letzten Versuch und die Wertung in der
+[Registry](../../runbooks/ai-selfplay-evidence-registry.md) vergleichen.
+Wie bei [Serie 43](#geprüfter-fall-aus-serie-43) kann ein alter Auftrag
+noch auf `review` stehen, obwohl die Partie bereits gewertet ist.
+Die [Sperren für Originalfälle und Altbestände](../../runbooks/deck-lab.md#fehlerkorrektur-durch-dot-und-gezielte-nachspiele)
+sowie die [Reservierungen und Sperren für gemischte Zufallsfälle](../../runbooks/deck-lab.md#täglich-1000-engine-zufallspartien-mit-gemischten-decks)
+gelten weiterhin.
+
 ## Nächste Schritte
 
 - Im laufenden Betrieb zuerst bestätigte, noch fehlende Messungen von
-  echten Fehlstarts unterscheiden. Bewusst pausierte Serien und
-  Nachspielsperren erhalten. Der [Status](../../codex/CODEX_STATUS.md#operations-and-open-cases)
-  nennt die noch zu prüfenden Bestände.
+  echten Fehlstarts unterscheiden. Dabei die [pausierten Serien und Nachspielsperren](#pausierte-serien-und-nachspielsperren)
+  beachten.
 - Für den Deckvergleich die [Gegnerauswahl und Messlücken](deck-performance.md#offene-arbeit-nach-priorität)
   klären. Insbesondere fehlen in der Matrix 56 Zuordnungen von
   Runner-Einnahmen. Vorhandene Messbelege dafür getrennt auswerten.

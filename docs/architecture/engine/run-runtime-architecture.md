@@ -342,6 +342,12 @@ ihnen aber nicht zurückimportiert.
   bei weiterhin inaktivem `GameState` genügt nicht. Lifecycle und variable
   Choices behalten ihre eigenen Zulassungsgrenzen; RNG, Eventlog und der
   tatsächliche Zustand bleiben unverändert.
+- Ein installiertes ICE mit Begegnungswürfen aus dem bezahlten Rez-X verlangt
+  einen tatsächlichen X-Beleg in `variableIceState`. Kostenloses Rezzen mit
+  ausschließlich Term-/Kludge-Lifecycle-Markern besitzt diesen Beleg nicht;
+  der gemeinsame Zielfilter gilt für Angebot, Ausführung und Vorschau.
+  Abnehmende Reserve-Marker sind kein Ersatz für X; der temporäre Kontakt
+  ohne Rez bleibt beim bestehenden Null-Würfel-Vertrag.
 - Die Post-Rez-Runquote projiziert feste öffentliche Corp-Creditgewinne des
   Rez-Lifecycles über den kanonischen Effektinterpreter und `applyCreditGain`.
   Nur die dabei beschreibbaren Credit-/Debt-Zweige werden lokal kopiert.

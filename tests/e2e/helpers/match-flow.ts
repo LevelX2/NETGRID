@@ -32,7 +32,7 @@ export async function openApp(page: Page): Promise<void> {
   if (await hasAccountSession(page)) {
     // Restoring an account replaces the guest start screen and resets its tab.
     await expect(page.locator(".entryTabs .playerIdentity")).toBeVisible();
-    await page.getByRole("button", { name: "Spiel", exact: true }).click();
+    await page.getByRole("button", { name: "Neues Spiel", exact: true }).click();
     await expect(page.getByTestId("match-start-account-name")).toBeVisible();
   }
   await waitForMatchStartPreferences(page);
@@ -207,7 +207,7 @@ export async function joinHumanVsHumanLobby(
     await expect(page.getByTestId("setup-screen")).toBeVisible();
     if (await hasAccountSession(page))
       await expect(page.locator(".entryTabs .playerIdentity")).toBeVisible();
-    await page.getByRole("button", { name: "Spiele", exact: true }).click();
+    await page.getByRole("button", { name: "Spiele finden", exact: true }).click();
     const matchId = joinTarget.searchParams.get("matchId")!;
     await page
       .getByTestId("public-games-panel")

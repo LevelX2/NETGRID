@@ -55,14 +55,14 @@
         "en": "Baedeker’s Net Map"
       },
       "file": "onr_v1_003_baedekers-net-map.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. A folded ivory city map grows ribs of fibre optics into an impossible knot of curling streets, a tiny ruby marble blazes at a crossing. Overhead. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "A folded ivory city map grows ribs of fibre optics into an impossible knot of curling streets, a tiny ruby marble blazes at a crossing. Overhead.",
+      "artPrompt": "Paint ONE original full-bleed illustration only, for the fictional NETGRID tabletop game. Wide landscape 16:9 horizontal composition. Top fifth will be under a title later so use it as continuous background. Keep all essential action LARGE in the middle and lower two thirds, away from outside 15% left and right for cropping. Future dreamed up in 1995. Clever grotesque visual wit, arresting silhouette, readable as a tiny printed image. No text at all, no letters, digits, UI, logos, signatures, borders, captions or card frame. No modern movie gloss. Baedeker's Net Map as a dog-eared vermilion folding pocket guide. A miniature gangly hacker avatar on a paper roadway pulls up a corner and folds his trail away into a crisp accordion. Behind him a mechanical bloodhound pursuing him hits the raised blank underside with its nose. Antique engraved city blocks and thick red transit routes on ivory paper in the foreground vanish into skewed chunky cobalt graphic Net architecture. Elegant 3-color risograph mixed with playful paper collage, hard dramatic side shadows. No printed words or symbols.",
+      "scene": "A runner folds the map shut in a tracking hound’s face.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-30"
       },
-      "sha256": "426c2c2860b0e4aad6189b05f4f4acb9c869ad2e6139845ac9d93c00ca350bbb",
+      "sha256": "9314adb9d87248ca37b68e4a0f7edc403c8d5b996d7049af7a1257d8bddc0172",
       "width": 1672,
       "height": 941
     },
@@ -1755,14 +1755,14 @@
         "en": "Highlighter"
       },
       "file": "onr_proteus_090_highlighter.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Minimal optical video art circa 1994. A single vivid phosphor image, harsh line breakup and analogue feedback in great expanses of black. No room or TV casing. A slim luminous yellow scanner lays bright translucent bands over successive blank memory wafers emerging from a research vault, revealing more layers with each pass. Tactile close still life, citron glow and charcoal-purple metal, no writing. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "A slim luminous yellow scanner lays bright translucent bands over successive blank memory wafers emerging from a research vault, revealing more layers with each pass. Tactile close still life, citron glow and charcoal-purple metal, no writing.",
+      "artPrompt": "Paint ONE original full-bleed illustration only, for the fictional NETGRID tabletop game. Wide landscape 16:9 horizontal composition. Top fifth will be under a title later so use it as continuous background. Keep all essential action LARGE in the middle and lower two thirds, away from outside 15% left and right for cropping. Future dreamed up in 1995. Clever grotesque visual wit, arresting silhouette, readable as a tiny printed image. No text at all, no letters, digits, UI, logos, signatures, borders, captions or card frame. No modern movie gloss. Highlighter is a software virus exposing extra secret corporate research. A fluorescent yellow chisel-tip marker the size of a jackhammer scythes an acid yellow diagonal swath through a stack of pitch-black file folders. Three manila folders spring open behind it like piano keys revealing a sequence of increasingly outrageous lab photographs of a fish with a mechanical arm. Thick chiaroscuro with one neon yellow spot ink, black-and-white xerox montage on midnight blue. No words or writing anywhere on the files.",
+      "scene": "A highlighter reveals a secret series of fish experiments.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-30"
       },
-      "sha256": "21f9d4634ed7a209cdcaad45c97f62e4f6b614b7163c5fa4edbd80c87c204cf9",
+      "sha256": "5260b866d716b2865100e26857a7c86d97996153475e0a48db35edcd249f854b",
       "width": 1672,
       "height": 941
     },

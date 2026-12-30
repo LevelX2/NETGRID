@@ -15,7 +15,7 @@ Die technischen Grundlagen von Project Lion sind in zwei Dokumenten beschrieben.
 
 ## Technische Leitfäden
 
-Den [aktuellen Stand und die nächsten Entscheidungen](codex/CODEX_STATUS.md)
+Den [aktuellen Stand und die nächsten Entscheidungen](entwicklungsstatus.md)
 ergänzen fünf englische Leitfäden.
 
 | Thema | Inhalt |
@@ -53,7 +53,7 @@ ergänzen fünf englische Leitfäden.
 - [Wiki](wiki/Home.md) für Spielende und Betreiber, etwa die [Grundprinzipien der KI](wiki/How-the-AI-makes-decisions.md)
 - [Quellen](source/README.md), [Spoilerlisten](spoiler/README.md) und [Setdesign](set-design/README.md) für Karten, Originalmaterial und Setentwurf
 - [Activities](activities/README.md) für offene und laufende Aufgaben
-- [Projektstatus](codex/CODEX_STATUS.md) für den aktuellen Stand und die zuständigen Projektseiten
+- [Entwicklungsstatus](entwicklungsstatus.md) für den aktuellen Stand und die zuständigen Projektseiten
 
 ## Dokumentation pflegen
 

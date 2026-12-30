@@ -1,6 +1,9 @@
 import { conditionalIcebreakerStrengthSourceIds } from "../../ability-engine/icebreaker-strength-modifiers";
 import { corpOperationOrigin } from "../../mechanics/corp-operation-origin";
-import { loadCounterReserveOnRez } from "../../mechanics/ice-counter-reserve";
+import {
+  loadCounterReserveOnRez,
+  requiresPaidCounterReserveRezReceipt,
+} from "../../mechanics/ice-counter-reserve";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   type CardInstanceId,
@@ -811,6 +814,7 @@ export function operationFreeRezRunQuotePayload(
     !target ||
     target.rezzed ||
     target.definitionId !== action.payload?.targetDefinitionId ||
+    requiresPaidCounterReserveRezReceipt(target.definitionId) ||
     !Number.isSafeInteger(counterAmount) ||
     typeof counterAmount !== "number" ||
     counterAmount < 0 ||

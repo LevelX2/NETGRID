@@ -70,22 +70,18 @@ and the shared store untouched.
    bindings. A base covers all required hashes. A delta supplies complete
    files for missing hashes. Reuse earlier verified archives. A changed
    mapping alone may require no new ZIP.
-4. Reconstruct in an empty store and [verify offline](../../runbooks/card-asset-sync-local.md)
-   with `assets:sync` and `assets:verify`. A typical four-card correction
-   requires only the new files, even if they belong to a large set.
-   Reconstruction selects hashes directly without replaying patches.
-5. For an approved image change, run `assets:stage-publication` on the
-   operator's Windows machine. It prepares the plan, reuses verified
-   archives by digest, waits for private OneDrive synchronization and
-   restores both selected inventories in empty stores. Retain the local
-   receipt with the approved plan. A failed backup or restore blocks the
-   publication procedure. Rendering, CI and software-only updates do not
-   access the private backup.
-6. [Publication](../../runbooks/card-asset-publication.md) to
+4. For an approved image change, run `assets:stage-publication` on the
+   operator's Windows machine. It prepares the plan, copies missing files
+   and waits for OneDrive synchronization. Keep the receipt with the plan.
+   A failed backup blocks publication. Only run `assets:backup --verify-only`
+   for an explicitly requested recovery test.
+5. [Publication](../../runbooks/card-asset-publication.md) to
    `LevelX2/NETGRID-Assets` requires explicit authorization. Use a fresh
-   tag for a correction. Verify the public download independently against
-   the approved local index. Only then bind the corresponding software
-   selection and manifests together. Recheck concurrent changes at integration.
+   tag for a correction. Compare upload digests and the release attestation
+   with the approved plan. Bind the software selection and manifests together.
+   Recheck concurrent changes at integration. A full anonymous download and
+   [offline verification](../../runbooks/card-asset-sync-local.md) are separate,
+   optional tests.
 
 ## Operation, recovery and limits
 
@@ -104,9 +100,9 @@ Twenty deltas is a review guideline. Validate the new base alone in a
 fresh store. A release remains necessary as long as it supplies even one
 selected hash or protected production source.
 
-Keep both indexes, all required archives and restore proof in the
+Keep both indexes, all required archives and the synchronization receipt in the
 [independent private backup](../../runbooks/netgrid-asset-migration.md#bildsicherung-im-privaten-onedrive).
-The [publication record](../../runbooks/card-asset-publication.md#veröffentlichter-und-anonym-geprüfter-bestand)
+The [publication record](../../runbooks/card-asset-publication.md#veröffentlichter-bestand)
 and [platform checks](../../runbooks/netgrid-asset-migration.md#abnahme-der-paketumstellung)
 apply to the versions they name. Verify the intended build and predecessor
 for each release. Any removal requires a current inventory, recovery check

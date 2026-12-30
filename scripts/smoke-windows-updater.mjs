@@ -146,13 +146,14 @@ try {
   const audit = JSON.parse(readFileSync(auditPath, "utf8"));
   assert(
     audit.source === "github-releases-only" &&
+    audit.requiresBoundParentAndProceed === true &&
       audit.stages.includes("program-and-data-rollback") &&
       audit.reverifiesSetupAfterLauncherExit === true &&
       audit.failureState === "safely-stopped",
     "transaction_contract_invalid",
   );
   process.stdout.write(
-    "WINDOWS_UPDATER_SMOKE_OK stable=1.0.2 prerelease=1.0.3 tamper=rejected offline=nonfatal-contract rollback=bound\n",
+    "WINDOWS_UPDATER_SMOKE_OK stable=1.0.2 prerelease=1.0.3 tamper=rejected offline=nonfatal-contract rollback=contract-only\n",
   );
 } finally {
   server.close();

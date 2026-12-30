@@ -37,6 +37,7 @@ export type CampaignCheck = {
   beforeReplacement?: CorpEconomyAssetPaybackRisk | null;
   need?: string;
   score?: CorpScoreFundingSpendAssessment & { spend: number };
+  custody?: { required: number; remaining: number };
   result:
     | "campaign_wait_for_paid_runner_window"
     | "campaign_price_unavailable"
@@ -52,6 +53,7 @@ export type CampaignCheck = {
     | "campaign_score_wait_unproven"
     | "campaign_grouped"
     | "campaign_score_reserve"
+    | "campaign_agenda_custody_reserve"
     | "campaign_admitted";
 };
 

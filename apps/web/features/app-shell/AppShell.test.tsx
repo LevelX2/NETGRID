@@ -28,6 +28,12 @@ it.each(["de", "en", "fr"] as const)(
     expect(nav("game", true)).toContain(`aria-label="${t.openProfile}"`);
     const profile = nav("account", true);
     expect(profile).toContain(t.profileHelp);
+    expect(markupElementTexts(profile, "span", {
+      name: "class",
+      value: "workspaceLabel",
+    })).toEqual([t.activeGame, t.games, t.recent, t.catalog, t.decks, t.options, t.profile]);
+    expect(nav("options", true)).toContain('aria-keyshortcuts="Escape"');
+    expect(profile).not.toContain('aria-keyshortcuts="Escape"');
     expect(profile).toContain(`aria-label="${t.backToActiveGame}"`);
     expect(
       markupElementTexts(profile, "button", {

@@ -8,15 +8,26 @@ The Runner steals agendas from the Corp. The Corp installs agendas in remote for
 
 ## Set up a practice game
 
-1. Open **Play**, choose **Human vs Computer** and pick **Runner**. The Corp goes first, so you can see what it protects before you act.
+1. Open **New game**, choose **Human vs Computer** and pick **Runner**. The Corp goes first, so you can see what it protects before you act.
 2. Choose a single game, the **Original Set** and **Unlimited**. Use the suggested standard decks. Open **Deck guide** if available to see what your deck does well.
-3. Select **Create match** and review your opening hand. Look for a way to earn credits and a program that can break ICE. Decide whether to keep the hand.
+3. Check who can watch live or access the replay. Use **Edit** to change those settings. Select **Start game** and review your opening hand. Look for a way to earn credits and a program that can break ICE. Decide whether to keep the hand.
 
 ![Local setup with Human vs Computer, Runner, Unlimited and the Original Set selected](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-setup.jpg)
 
 This example uses a local installation. The public beta requires an account and leaves **Computer vs Computer** off. You can still practise against the computer on either side.
 
 For a surprise opponent, open **Advanced options**, set **Computer decks** to **Deterministically random** and select **Hide the opposing deck’s name and icon**. You can still check your own deck in the player bar and match details. Oldboy 0.9 is the default Corp bot; Maestro 0.1 is experimental. The Runner-Bot plays the Runner side. For the selected deck, [Deck strategy support](Deck-building.md#deck-strategy-support) distinguishes verified strategy from card playability.
+
+## Adjust the display during a game
+
+Open **Options** while playing. Under **Gameplay → Action alerts**, expand
+**Alert position** to move the preview marker or restore its default position.
+Under **Display**, you can change the hand position, card highlights and
+action panel. Your changes are saved automatically.
+
+Press **Escape** to close the top window. Press it again on the options
+page to return to the board. On the result screen, Escape works like
+**View board**. Required game decisions still need your answer.
 
 ## Phones, tablets and desktops
 
@@ -133,15 +144,17 @@ On your next game, switch sides. Try protecting a central fort and saving enough
 
 ## Invite a friend
 
-Open **Play → Human vs Human**. Under **Access**, choose who can join before you click **Create lobby**.
+Open **New game → Human vs Human**. Under **Access**, choose who can join before you click **Create lobby**.
 
 During play, each of you sees only your own deck name and icon. The other player can still see the cards you reveal.
 
 | Access               | Who can join?                                                    | Who can watch?                                            |
 | -------------------- | ---------------------------------------------------------------- | --------------------------------------------------------- |
-| **Public** (default) | Anyone who can play on the server can join from **Games**.       | The host decides whether to allow live spectators.        |
+| **Public** (default) | Anyone who can play on the server can join from **Find games**.       | The host decides whether to allow live spectators.        |
 | **PIN required**     | Share your four-digit PIN with the other player.                 | The PIN is only for joining the game.                     |
 | **Private**          | Use **Copy link** in the lobby and send the link to your friend. | The game stays off public lists and has no public replay. |
+
+To join a private game, open the invitation link. If you already have it on your clipboard, choose **New game → Join via invitation link** below the setup form and paste it there.
 
 New players start with public games, live spectators and replay downloads enabled. Under **Advanced options**, the host can turn **Allow live spectators** off. NETGRID remembers the access setting but never saves a game PIN.
 
@@ -149,7 +162,7 @@ For public and PIN games, both players choose **Replay for others**. The more re
 
 ![Human vs Human setup with Private selected under Access and Create lobby below the deck choices](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-private.jpg)
 
-On the public beta, both players need an account and a player slot. An invitation link to a game does not create an account. If you want to find an opponent instead, open **Games → Open**. Look for game tags such as **Beginners welcome**.
+On the public beta, both players need an account and a player slot. An invitation link to a game does not create an account. If you want to find an opponent instead, open **Find games → Open**. Look for game tags such as **Beginners welcome**.
 
 Check the sides and decks in the lobby. Once both players are ready, the game starts after the countdown. For LAN play, use the [host’s network address](Installation.md#a-home-network).
 

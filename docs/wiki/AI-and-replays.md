@@ -6,7 +6,7 @@ A replay lets you revisit a decision in a game you played. A computer opponent i
 
 Choose **View replay** on the result screen. Signed-in players can also reopen their games under **My games**. As a guest, open the replay directly from the result. If you reload the page, you can only see what the players shared with others. The board uses your own layout, including player bars, hand position and game log.
 
-For other players’ games, open **Games → Completed**. Set **Game type** to **All** to include games with computer players. A listed result can have a private replay. [Private games](Your-first-game.md#invite-a-friend) stay off this list.
+For other players’ games, open **Find games → Completed**. Set **Game type** to **All** to include games with computer players. A listed result can have a private replay. [Private games](Your-first-game.md#invite-a-friend) stay off this list.
 
 **Replay for others** starts at **Allow viewing and downloads**. NETGRID remembers your choice in your account, or in this browser if you play as a guest. Your choice applies whether you host or join. Both players must allow downloads to share the replay file and gamebook. If either chooses **No access**, only participants can review the game. Against the computer, the host decides. These choices apply to the whole series and are independent of live spectators. Shared replays and gamebooks keep hidden cards private, even when you switch sides.
 
@@ -22,7 +22,7 @@ Step back to the mandatory draw. Switch to **Corp** to see which cards Nova coul
 
 **Computer vs Computer** is available on a [local Windows installation](Installation.md#one-windows-pc). On a hosted server, the mode appears in the start menu only if the administrator has enabled **Allow Computer vs Computer**. The [public NETGRID server](https://netgrid-game.de/) keeps this mode disabled to avoid the extra load of running both sides. You can still play **Human vs Computer** there. If the server has reached its [limit for simultaneous computer games](Server-administration.md#limit-ai-games), you can start when a place opens up.
 
-Where the mode is available, open **Play → Computer vs Computer**, select the two decks and click **Watch simulation**. Use **Pause**, **Single step** and **Resume** to follow the action. For example, pause as the Runner approaches ICE. The turn still belongs to the Runner while the Corp decides whether to rez it.
+Where the mode is available, open **New game → Computer vs Computer**, select the two decks and click **Start simulation**. Use **Pause**, **Single step** and **Resume** to follow the action. For example, pause as the Runner approaches ICE. The turn still belongs to the Runner while the Corp decides whether to rez it.
 
 ![Paused simulation during a run on R&D with Oldboy, the Runner bot and the game log visible](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-ai.jpg)
 

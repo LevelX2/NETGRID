@@ -4,13 +4,13 @@ Start with a deck you have played. Pick one thing you want to improve. If you ke
 
 ## Look through a standard deck
 
-Open **Play** and choose **View on deck table** next to a deck. Even as a guest you can rearrange a standard deck without changing its contents. On the deck table, open **View → Arrange deck** and choose **Distribute among piles by card cost**. Use the arrow next to **Setup** to return to match setup.
+Open **New game** and choose **View on deck table** next to a deck. Even as a guest you can rearrange a standard deck without changing its contents. On the deck table, open **View → Arrange deck** and choose **Distribute among piles by card cost**. Use the arrow next to **Setup** to return to match setup.
 
 ![Ivory Bastion with 52 cards in ten piles by cost, 22 of 22 required agenda points and the card library on the right](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-decks.jpg)
 
 ## Make a personal copy
 
-1. Sign in, open the deck name in the standard deck preview and choose **Copy as my deck**. You can also start from **Deck editor** with **Copy standard deck**.
+1. Sign in, open the deck name in the standard deck preview and choose **Copy as my deck**. You can also start from **Decks** with **Copy standard deck**.
 2. Give the copy a descriptive name. If the standard deck has a **Deck guide**, read the plan before changing cards.
 3. On the deck table, group cards by cost or by job. Moving cards between piles changes the layout. To change the list, adjust which cards are in the deck and how many copies it contains.
 4. Choose **Validate**, review the results and **Save** the deck. An unfinished deck can be saved. It has to pass the checks for your intended match before you can use it.
@@ -36,11 +36,11 @@ For example, adding one ICE to a legal 45-card Corp deck with 18 agenda points r
 
 ## Deck strategy support
 
-In match setup, **Deck strategy support** evaluates each leading route to
-victory for the selected bot and deck separately. The deck's technical
-playability checks card and format requirements; this is not the same as
-being able to pursue a particular strategy. Strategy advice does not block
-an otherwise playable match and remains visible with diagnostics disabled.
+In **New game**, the strategy summary shows how well the selected bot supports
+its deck’s strategies. Expand it to see the assessment for each route to victory.
+Limitations and warnings stay visible when the summary is collapsed.
+A playable deck meets the card and format requirements. Strategy advice stays
+available with diagnostics disabled and does not block the start of a game.
 
 | Status | Meaning |
 | --- | --- |

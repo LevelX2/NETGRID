@@ -1,0 +1,125 @@
+# NETGRID – Entwicklungsstatus
+
+NETGRID is a private web application for rules-driven play against people
+or bots. Start with the project page for the current decisions, evidence
+and next steps. The [documentation index](README.md) covers the other
+parts of the application.
+
+## Active projects
+
+### Picasso
+
+[Picasso](architecture/card-images/projekt-picasso.md) replaces illustrations
+that are hard to recognize during play. The latest artwork is in use.
+Review the remaining original images for clarity and fit with the cards.
+
+### Enemy
+
+[Enemy](architecture/ai/projekt-enemy.md) asks whether visible play can
+predict an attack on a particular fort or the use of a tag to deal damage.
+The work is still in planning. Start with the Corp and check whether existing
+games show both the first signal and the last genuine choice in each case.
+
+### Meister
+
+[Meister](architecture/ai/projekt-meister.md) compares how Corp bots spend
+clicks and credits on defense and scoring. Oldboy remains the default,
+and the available results do not establish an advantage for Maestro H.
+In a game against a human Runner, check whether H can still score on
+schedule after paying to defend its servers.
+
+### Proper Engine
+
+[Proper Engine](architecture/engine/proper-engine.md) reviews the Rules
+Engine for errors and repeated work. The static review is complete.
+The shared installed-card lookup, fort counters and Proteus replay checks are integrated.
+The Broker assertions and shared Corp test setup are integrated.
+The Corp preview passes each bound choice directly to the projection.
+Dot has two P2 review assignments covering four further repeated lookups.
+Local acceptance of those results is pending.
+
+### Better Tests
+
+[Better Tests](architecture/better-tests/better-tests.md) aims to catch
+regressions with fewer fragile checks. Reviews continue, with some results
+still dependent on platform or asset checks. Match each remaining review
+to the current files and verify that the tests still detect real faults.
+
+### Deck lab and evidence
+
+The [deck lab](architecture/deck-library/deck-lab.md) runs AI matches and
+keeps random engine tests separate from deck ratings. **Series 26 and 44
+must remain paused** with their successful games intact. Reconcile match
+IDs with the registry before any separately authorized import and check
+all retry restrictions before replaying a case.
+
+### Chronik-Rework
+
+The [history redesign](architecture/localization/chronik-rework/Projektblatt.md)
+is moving live play and replay to shared event sequences. Dot implements one
+P2 package at a time; Codex checks deliveries every 30 minutes, independently
+reviews and integrates accepted changes. CHR-06b.1a now carries the native
+inspection context through action, choice and automatic routes, including the
+Hijack installation fix. Public inspection receipts and Shared readers are next;
+the visible family migration and overall acceptance remain open. The former
+overall Goal stays deleted.
+
+## Paused projects
+
+### First Blood
+
+[First Blood](architecture/deck-library/first-blood/first-blood.md) analyzes
+deck strategies and shows which routes a bot can play. The display is in
+use and does not change the bot's decisions. If work resumes, first decide
+whether the Runner should identify a need before searching for a card.
+
+## Open questions
+
+- [Deck comparisons](architecture/deck-library/deck-performance.md#offene-arbeit-nach-priorität)
+  still need a decision on core and stress opponents. Use existing records
+  to resolve missing Runner income attributions.
+- [Sealed](architecture/deck-modes/sealed/sealed.md) supports solo and
+  two-player games. Check deckbuilding time, meaningful alternatives and
+  bot playability in real matches.
+- [Corp learning](architecture/ai/corp-learning-plan.md) fell short of the
+  training threshold. Check which competing plans reach selection before
+  another pilot and keep the independent evaluation set closed.
+
+### Specific limits
+
+- [Mara Voss](architecture/ai/corp-plan-contracts.md#offener-vorbereitungspfad-für-globale-ice-zählerreparatur)
+  can repair ICE once active. The Corp may still miss the installation and rez.
+- [Hidden Node](architecture/ai/hidden-node-capability-review.md) has proven
+  funding routes. Keep the original list when testing initial investment
+  and multi-turn setup from HQ.
+- [SP-968 and Express Shutdown](architecture/ai/learned-evaluation.md#ausgangslage)
+  raise questions about scoring and protection. Separate missing plans,
+  evaluation and matchup effects before drawing conclusions.
+
+## Rules and operations
+
+- The [Rules Engine](architecture/engine/player-contract.md) alone decides
+  legality. Submit only `PlayerActions` derived from `LegalActions`.
+  Preserve deterministic replay, random draws and `StateHash`.
+- Protect [hidden cards](architecture/engine/hidden-information-architecture.md)
+  in player views, AI inputs, previews, WebSocket and reconnect payloads.
+  Never disclose them in public events, public replays, client errors or ordinary
+  logs. The private operator view may show the active AI's hand and plan,
+  never the human player's hand. Privileged analysis may inspect both sides
+  and must distinguish what the acting side knew at the time.
+- Read the [AI rules](../packages/ai/AGENTS.md) before changing bot behavior.
+  For cards, use the [shared sources](architecture/card-rules/card-authoring-sources.json)
+  and check visible outcomes from both sides in German, English and French.
+- Follow the [repository rules](../AGENTS.md) and [test guide](runbooks/testing.md).
+  Reserve ports 3100 and 8787 for the main checkout. Isolate test ports,
+  URLs, origins and databases. Keep local evidence and backups out of Git.
+- [Studio](runbooks/set-design-studio.md) finishes started steps during a
+  production pause and assigns no new work. Integration into `main` needs
+  separate approval.
+- Follow the [release guide](runbooks/github-releases.md). Local integration
+  does not authorize publication, wiki updates or deployment to the VPS.
+  Check the starting [Windows updater](runbooks/windows-updates.md) before
+  relying on automatic rollback. On [Linux](runbooks/linux-release-output.md),
+  verify data compatibility before reverting the application and images together.
+- For host-specific records, follow the [private documentation policy](decisions/documentation-structure.md#private-dokumentation)
+  in the main checkout. For page updates, follow the [documentation rules](decisions/documentation-structure.md#einstieg-und-zuständigkeit).

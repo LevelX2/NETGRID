@@ -1251,9 +1251,9 @@ ausgeführt und im Ergebnisgrund dokumentiert.
 
 Den Kartenbestand führt der generierte CardSpec-Importindex. Produktionsworker
 führen neue gemeinsame Mechanikkenntnisse in die zuständigen Fachverträge
-zurück und ergänzen keine Einzelkartenabsätze in `CODEX_STATUS.md`. Der
-Projektstatus wird am gemeinsamen Abschluss aktualisiert. So konkurrieren
-unabhängige Karten nicht um dieselbe Statusstelle.
+zurück. Der [Entwicklungsstatus](../entwicklungsstatus.md) enthält keine
+Absätze zu einzelnen Karten. Für Änderungen gelten die
+[Pflegevorgaben](../decisions/documentation-structure.md#einstieg-und-zuständigkeit).
 
 Titel, Untertitel, Regeltexte und vorhandene Sprachen der gebundenen
 `artifact.content.texts` werden unverändert in die CardSpec übernommen.

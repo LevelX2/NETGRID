@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { quoteCorpAction } from "../../packages/ai/src/simulation/corp-action-quote.ts";
 import { creditThreshold } from "../../packages/ai/src/simulation/corp-first-click.ts";
 import {
   compareCorpFirstClick,
@@ -368,15 +369,75 @@ test("the one-click trial compares all slots before acting", () => {
     [1, 6, 6],
   );
   assert.equal(draw.values, null);
-  const mixed = [...inputs.values()]
-    .map(compareCorpFirstClick)
-    .find(
-      ({ rows }) =>
-        rows.some((r) => r.command === "play_operation") &&
-        rows.some((r) => r.command === "gain_credit") &&
-        rows.some((r) => r.command === "install_card"),
-    );
-  assert(mixed, "missing comparison of operation, credit and installation");
+  // The planner may prefer advancing over installing in the later turn.
+  // Exercise the three comparator slots on a single controlled Engine view.
+  const { s, source } = testOrigin(628);
+  const {
+    input,
+    action: operation,
+    version,
+  } = observe(s, (a) => a.type === "play_operation" && a.source === source);
+  const credit = input.legalActions.find((a) => a.type === "gain_credit");
+  const install = input.legalActions.find((a) => a.type === "install_card");
+  assert(credit && install);
+  const own = input.playerView.own;
+  const before = {
+    cash: own.credits,
+    free: own.credits,
+    clicks: own.clicks,
+    overload: Math.max(0, own.gripOrHq.length - own.maxHandSize),
+  };
+  const forecast = createCorpTurnForecast(s);
+  type Offer = CorpStrategicInput["alternatives"][number];
+  function slot(action: LegalAction) {
+    assert.equal(action.expiresAtStateVersion, version);
+    const step = forecast.start(action.actionId);
+    const quote = quoteCorpAction(input, action, () => step);
+    if (action.type === "install_card") assert.equal(quote, null);
+    else assert(quote);
+    const firstClick: NonNullable<Offer["firstClick"]> = quote
+      ? {
+          ...quote,
+          kind: "resource",
+          handLimit: own.maxHandSize,
+          restricted: !!own.installRezOnlyCredits,
+          terminal: step.known ? step.terminal : null,
+          cashOnly: action.type === "gain_credit" && step.known,
+          threshold: null,
+          protection: null,
+        }
+      : { kind: "other", version };
+    return {
+      outlook: { before },
+      forecast: { steps: [{ use: action.type }] as readonly { use: string }[] },
+      immediate: quote ? quote.required : action.costs[0],
+      firstClick,
+    } as Offer;
+  }
+  // Only the comparator's inputs are relevant here. No plan is executed.
+  const comparison = {
+    schema: "corp-strategy-options-v2",
+    portfolio: true,
+    context: {
+      position: {
+        corpCredits: own.credits,
+        clicks: own.clicks,
+        hqCards: own.gripOrHq.length,
+      },
+      intent: { reserve: { kind: "none" } },
+    } as CorpStrategicInput["context"],
+    alternatives: [operation, credit, install].map(slot),
+  } satisfies CorpStrategicInput;
+  const mixed = compareCorpFirstClick(comparison);
+  assert.equal(mixed.values, null);
+  assert.equal(mixed.rows[0]?.quote?.effects.netCreditsAfterKnownAction, null);
+  assert.deepEqual(
+    compareCorpFirstClick({
+      ...comparison,
+      alternatives: [...comparison.alternatives].reverse(),
+    }).rows.map((r) => [r.command, r.reason]),
+    [...mixed.rows].reverse().map((r) => [r.command, r.reason]),
+  );
   assert.deepEqual(
     Object.fromEntries(mixed.rows.map((r) => [r.command, r.reason])),
     {

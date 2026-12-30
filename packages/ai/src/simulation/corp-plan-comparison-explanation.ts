@@ -1,3 +1,12 @@
+import {
+  beatsHeldDraw,
+  beatsOtherDraw,
+  handTempoValue,
+  priceHandDraw,
+  preferredHandDraw,
+} from "./corp-hand-outlook";
+import { priceDrawOrder } from "./corp-draw-order";
+import { preparedAgendaDeadlines } from "./corp-fort-value";
 import { planInstanceIdForProposal } from "../plans/plan-instance";
 import { provesRdPriorityChange } from "./corp-rd-priority-receipt";
 import type { CorpStrategyBatch } from "./corp-strategy-recorder";
@@ -9,6 +18,10 @@ import {
 import {
   compareEconomicTie,
   fundedRdTie,
+  preparedFortTie,
+  preparedHandTie,
+  fundedTurnTie,
+  placementTie,
   scoreRezTie,
   leadingPlanPrices,
   transferRankingRows,
@@ -262,11 +275,39 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
     (rows &&
       (rows.length < 2 ||
         rows.length !== slots.length ||
-        slots.includes(c.reference) === (reason === "conditional_reference") ||
+        slots.includes(c.reference) ===
+          (reason === "conditional_reference" ||
+            (reason === "conditional_draw" &&
+              !c.block &&
+              independent &&
+              "drawReview" in receipt &&
+              !!receipt.drawReview &&
+              beatsOtherDraw(
+                receipt.drawReview.draws,
+                c.reference,
+                c.selected,
+              )) ||
+            (reason === "change" &&
+              !c.block &&
+              independent &&
+              "drawReview" in receipt &&
+              beatsHeldDraw(receipt.drawReview, c.reference, leaders, rows))) ||
         rows.some((row, j) => {
           const sum = Object.values(row.components).reduce((a, b) => a + b, 0);
           return (
             row.index !== slots[j] ||
+            row.components.handTempo !== row.handTempo?.value ||
+            (row.handTempo &&
+              (!independent ||
+                c.block ||
+                row.handTempo.afterPlays !== row.handTempo.limit ||
+                row.handTempo.ifDeferred !== row.handTempo.limit + 1 ||
+                row.handTempo.value !==
+                  handTempoValue(
+                    row.handTempo.stock,
+                    row.handTempo.payable,
+                    row.handTempo.draws,
+                  ))) ||
             (row.advanceProject?.onlyInstalled &&
               (!c.bindings[row.index]?.additionalScore ||
                 c.options[row.index]?.outlook?.after.agendas !== 1 ||
@@ -279,6 +320,9 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
               !row.endings.some(
                 (end) =>
                   end.total === row.total &&
+                  end.free === c.options[row.index]!.outlook?.after.free &&
+                  JSON.stringify(end.handTempo) ===
+                    JSON.stringify(row.handTempo) &&
                   JSON.stringify(end.path) ===
                     JSON.stringify(
                       c.options[row.index]!.outlook?.steps.map((s) => s.type),
@@ -329,8 +373,12 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
           typeof r.firstMeasured !== "boolean" ||
           typeof r.complete !== "boolean",
       ) ||
-      coverage.reduce((n, r) => n + r.visits, 0) >
-        independentSearchLimit(c.options.length) ||
+      receipt.projectionLimit === undefined ||
+      coverage.reduce((n, r) => n + r.visits, 0) > receipt.projectionLimit ||
+      ![
+        independentSearchLimit(c.options.length),
+        independentSearchLimit(c.options.length, true),
+      ].includes(receipt.projectionLimit) ||
       partial !== coverage.some((r) => !r.complete) ||
       (partial &&
         (receipt.comparisonScope === "measured_paths") !==
@@ -349,7 +397,138 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
     )
       throw Error("corp_explanation:comparison_coverage");
   }
+  const order = "drawOrder" in receipt ? receipt.drawOrder : undefined;
+  const drawReview = "drawReview" in receipt ? receipt.drawReview : undefined;
+  if (drawReview) {
+    if (!independent || order || c.block || !rows || !drawReview.draws.length)
+      throw Error("corp_explanation:draw_review");
+    for (const d of drawReview.draws) {
+      const best = d.best;
+      if (
+        !hidden.includes(d.index) ||
+        c.bindings[d.index]?.action !== d.action ||
+        d.trials.some(
+          (t) =>
+            !rows.some((r) => r.index === t.anchor) ||
+            t.terms.count !== d.count ||
+            t.terms.stock !== d.stock ||
+            JSON.stringify(priceHandDraw(t.terms)) !==
+              JSON.stringify(t.estimate),
+        ) ||
+        JSON.stringify(best) !== JSON.stringify(d.trials[0]) ||
+        (best &&
+          (!c.actionReviews?.some(
+            (a) =>
+              a.action === d.action &&
+              "conditionalValue" in a &&
+              a.conditionalValue === best.estimate.value,
+          ) ||
+            d.trials.some((t) => t.estimate.value > best.estimate.value))) ||
+        (d.index === drawReview.preferred &&
+          (!best ||
+            preferredHandDraw(
+              drawReview.draws,
+              Math.max(...rows.map((r) => r.total)),
+            ) !== d.index))
+      )
+        throw Error("corp_explanation:draw_review");
+    }
+    if (
+      drawReview.preferred !== undefined &&
+      (drawReview.preferred !== c.selected ||
+        !drawReview.draws.some((d) => d.index === c.selected))
+    )
+      throw Error("corp_explanation:draw_review");
+  }
+  if (
+    (reason === "conditional_draw") !==
+    (!!order?.preferred || drawReview?.preferred !== undefined)
+  )
+    throw Error("corp_explanation:draw_order");
+  if (order) {
+    const base = rows?.find((r) => r.index === order.rd);
+    const opportunity = c.options[order.draw]?.hand?.drawOpportunity;
+    const estimate = priceDrawOrder(order.terms);
+    if (
+      !base ||
+      !independent ||
+      c.block ||
+      leaders.length !== 1 ||
+      leaders[0] !== order.rd ||
+      base.centralTarget !== "rd" ||
+      !rows?.some((r) => r.index === order.hq && r.centralTarget === "hq") ||
+      c.options[order.income]?.economy !== "convert_immediate_operation" ||
+      c.options[order.rd]?.outlook?.steps[1]?.cashAfter !==
+        order.terms.cashAfterIncome ||
+      c.options[order.rd]?.outlook?.after.attack?.rez !== order.terms.iceCost ||
+      base.attack.maximum !== order.terms.heldPoints ||
+      !Number.isSafeInteger(order.terms.paired) ||
+      order.terms.paired < 1 ||
+      estimate.remaining < 0 ||
+      !c.actionReviews?.some(
+        (row) =>
+          row.slots.includes(order.draw) &&
+          "conditionalValue" in row &&
+          row.conditionalValue === estimate.early &&
+          row.reason === "conditional_value",
+      ) ||
+      c.options[order.draw]?.investment !== "draw_card" ||
+      !hidden.includes(order.draw) ||
+      opportunity?.remaining !== order.terms.stock ||
+      opportunity.agendaCopies !== order.terms.agendas ||
+      order.terms.handAfter !== c.options[order.draw]!.hand!.size - 1 ||
+      JSON.stringify(estimate) !== JSON.stringify(order.estimate) ||
+      order.preferred !==
+        (estimate.early > estimate.delayed && estimate.early > base.total) ||
+      (order.preferred && order.draw !== c.selected)
+    )
+      throw Error("corp_explanation:draw_order");
+  }
   const prior = rows?.find((row) => row.index === c.reference);
+  if (
+    "tieBreak" in receipt &&
+    receipt.tieBreak?.method === "same_hq_preparation"
+  ) {
+    const actual =
+      prior &&
+      admissible &&
+      preparedHandTie(leadingPlanPrices(admissible.eligible), prior);
+    if (
+      !actual ||
+      JSON.stringify(actual) !== JSON.stringify(receipt.tieBreak) ||
+      actual.selected !== leaders[0]
+    )
+      throw Error("corp_explanation:hand_tempo");
+  }
+  if ("tieBreak" in receipt && receipt.tieBreak?.method === "funded_turn") {
+    const expected =
+      prior && admissible && c.independentComparison && !c.block
+        ? fundedTurnTie(leadingPlanPrices(admissible.eligible), prior, c)
+        : undefined;
+    if (
+      !expected ||
+      JSON.stringify(receipt.tieBreak) !== JSON.stringify(expected) ||
+      expected.selected !== leaders[0]
+    )
+      throw Error("corp_explanation:funded_turn");
+  }
+  if ("tieBreak" in receipt && receipt.tieBreak?.method === "trash_effort") {
+    const expected =
+      prior && admissible && c.independentComparison && !c.block
+        ? placementTie(leadingPlanPrices(admissible.eligible), prior)
+        : undefined;
+    if (
+      !expected ||
+      JSON.stringify(receipt.tieBreak) !== JSON.stringify(expected) ||
+      expected.selected !== c.selected ||
+      rows?.some(
+        (row) =>
+          row.placement &&
+          row.placement.action !== c.bindings[row.index]?.action,
+      )
+    )
+      throw Error("corp_explanation:trash_effort");
+  }
   const followUp =
     "tieBreak" in receipt && receipt.tieBreak?.method === "funded_rd_followup"
       ? receipt.tieBreak
@@ -363,6 +542,36 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
     (followUp && (leaders.length !== 1 || leaders[0] !== followUp.selected))
   )
     throw Error("corp_explanation:funded_rd_tie");
+  const prepared =
+    "tieBreak" in receipt &&
+    receipt.tieBreak?.method === "prepared_fort_deadline"
+      ? receipt.tieBreak
+      : undefined;
+  const expectedPrepared =
+    prior && admissible && c.actionReviews && !c.block
+      ? preparedFortTie(leadingPlanPrices(admissible.eligible), prior)
+      : undefined;
+  // A copied tie receipt alone cannot certify the arithmetic of its row.
+  const invalidWindow = rows?.some((row) => {
+    const p = row.preparation;
+    if (p?.status !== "known") return false;
+    const outlook = c.options[row.index]?.outlook;
+    const deadlines = preparedAgendaDeadlines(p);
+    return (
+      !outlook ||
+      outlook.after.cash !== p.cash ||
+      outlook.steps[0]?.type !== "install_card" ||
+      p.hqRez + p.rdRez + p.siteRez !== p.jointRez ||
+      (Object.keys(deadlines) as (keyof typeof deadlines)[]).some(
+        (k) => deadlines[k] !== p[k],
+      )
+    );
+  });
+  if (
+    invalidWindow ||
+    JSON.stringify(prepared) !== JSON.stringify(expectedPrepared)
+  )
+    throw Error("corp_explanation:prepared_fort_tie");
   const scoreTie =
     "tieBreak" in receipt && receipt.tieBreak?.method === "prepare_score_rez"
       ? receipt.tieBreak
@@ -459,10 +668,11 @@ export function explainPlanCompetition(
       ? leaders.length || decided || reason === "tie"
       : !leaders.length ||
         (reason !== "conditional_reference" &&
+          reason !== "conditional_draw" &&
           (reason === "tie") !== leaders.length > 1)) ||
     (reason === "change"
       ? c.selected === c.reference || c.selected !== leaders[0]
-      : c.selected !== c.reference) ||
+      : reason !== "conditional_draw" && c.selected !== c.reference) ||
     (reason === "reference" && c.reference !== leaders[0])
   )
     throw Error("corp_explanation:competition_selection");

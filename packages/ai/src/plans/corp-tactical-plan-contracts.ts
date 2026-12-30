@@ -117,6 +117,9 @@ export type CorpAmbushSignal = {
 
 export type CorpTacticalPlanDomain = {
   maestroActionIds?: ReadonlySet<string>;
+  closingRez?: ReturnType<
+    typeof import("../corp/defense/optional-root-rez").reviewClosingRezs
+  >;
   strategicDefenseId?: string;
   virusPressure: CorpVirusPressureSignal[];
   punishCampaigns: CorpPunishCampaignSignal[];

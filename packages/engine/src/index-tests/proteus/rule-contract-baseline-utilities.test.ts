@@ -26,6 +26,13 @@ import {
   type ServerId,
 } from "@netgrid/shared";
 
+import {
+  insertPreparedCorpHq,
+  insertPreparedCorpRd,
+  insertPreparedCorpRoot,
+  insertPreparedCorpIce,
+} from "./prepared-corp-zone-fixtures";
+
 const EMERGENCY_RIG = 107;
 const RENT_TO_OWN = 109;
 const ICE_AND_DATA = 169;
@@ -94,19 +101,7 @@ function addCorpHq(
 ): CardInstanceId {
   const cardId = id as CardInstanceId;
   removeEverywhere(state, cardId);
-  state.corp.hq.unshift(cardId);
-  state.cardInstances[cardId] = {
-    instanceId: cardId,
-    definitionId: definitionId as CardDefinitionId,
-    owner: "corp",
-    controller: "corp",
-    zone: { side: "corp", zone: "hq" },
-    faceup: false,
-    rezzed: false,
-    advancementCounters: 0,
-    strengthModifier: 0,
-  };
-  return cardId;
+  return insertPreparedCorpHq(state, definitionId as CardDefinitionId, cardId);
 }
 
 function addRunnerGrip(
@@ -140,32 +135,14 @@ function addCorpIce(
 ): CardInstanceId {
   const cardId = id as CardInstanceId;
   removeEverywhere(state, cardId);
-  let server = state.corp.servers.find(
-    (candidate) => candidate.id === serverId,
-  );
-  if (!server) {
-    server = {
-      id: serverId,
-      kind: "remote",
-      label: "Remote 1",
-      ice: [],
-      root: [],
-    };
-    state.corp.servers.push(server);
-  }
-  server.ice.push(cardId);
-  state.cardInstances[cardId] = {
-    instanceId: cardId,
-    definitionId: definitionId as CardDefinitionId,
-    owner: "corp",
-    controller: "corp",
-    zone: { side: "corp", zone: "serverIce", serverId },
-    faceup: rezzed,
+  return insertPreparedCorpIce(
+    state,
+    definitionId as CardDefinitionId,
+    cardId,
+    serverId,
     rezzed,
-    advancementCounters: 0,
-    strengthModifier: 0,
-  };
-  return cardId;
+    "Remote 1",
+  );
 }
 
 function addCorpRoot(
@@ -177,32 +154,14 @@ function addCorpRoot(
 ): CardInstanceId {
   const cardId = id as CardInstanceId;
   removeEverywhere(state, cardId);
-  let server = state.corp.servers.find(
-    (candidate) => candidate.id === serverId,
-  );
-  if (!server) {
-    server = {
-      id: serverId,
-      kind: "remote",
-      label: "Remote 1",
-      ice: [],
-      root: [],
-    };
-    state.corp.servers.push(server);
-  }
-  server.root.push(cardId);
-  state.cardInstances[cardId] = {
-    instanceId: cardId,
-    definitionId: definitionId as CardDefinitionId,
-    owner: "corp",
-    controller: "corp",
-    zone: { side: "corp", zone: "serverRoot", serverId },
-    faceup: rezzed,
+  return insertPreparedCorpRoot(
+    state,
+    definitionId as CardDefinitionId,
+    cardId,
+    serverId,
     rezzed,
-    advancementCounters: 0,
-    strengthModifier: 0,
-  };
-  return cardId;
+    "Remote 1",
+  );
 }
 
 function addCorpRd(
@@ -212,19 +171,7 @@ function addCorpRd(
 ): CardInstanceId {
   const cardId = id as CardInstanceId;
   removeEverywhere(state, cardId);
-  state.corp.rd.unshift(cardId);
-  state.cardInstances[cardId] = {
-    instanceId: cardId,
-    definitionId: definitionId as CardDefinitionId,
-    owner: "corp",
-    controller: "corp",
-    zone: { side: "corp", zone: "rd" },
-    faceup: false,
-    rezzed: false,
-    advancementCounters: 0,
-    strengthModifier: 0,
-  };
-  return cardId;
+  return insertPreparedCorpRd(state, definitionId as CardDefinitionId, cardId);
 }
 
 function clearCorpHq(state: GameState): void {
@@ -517,6 +464,113 @@ describe("PRO019 rule-contract baseline utilities", () => {
 
     expect(state.cardInstances[iceId]?.rezzed).toBe(true);
     expect(state.cardInstances[iceId]?.counters?.term).toBe(3);
+  });
+
+  it("does not offer lifecycle-only free rezzes for ICE that requires a paid counter reserve", () => {
+    // Synthetic predecessor: two actual installed targets and the two free-rez operations.
+    let state = corpActionState("free-rez-paid-counter-reserve");
+    const rent = addCorpHq(state, RENT_TO_OWN, "counter_reserve_rent");
+    const emergency = addCorpHq(
+      state,
+      EMERGENCY_RIG,
+      "counter_reserve_emergency",
+    );
+    const fixed = addCorpIce(state, WALL, "counter_reserve_fixed", "r1");
+    const variable = addCorpIce(state, 1019, "counter_reserve_variable", "rd");
+    // Keep the synthetic HQ within its ordinary limit; no discard detour.
+    for (const id of state.corp.hq.slice(5)) {
+      removeEverywhere(state, id);
+      state.corp.rd.push(id);
+      state.cardInstances[id]!.zone = { side: "corp", zone: "rd" };
+    }
+    const original = structuredClone(state);
+    const operations = getLegalActions(state, "corp").filter(
+      (a) =>
+        a.type === "play_operation" && [rent, emergency].includes(a.source),
+    );
+    expect(
+      operations.some(
+        (a) => a.source === rent && a.payload?.targetCardId === fixed,
+      ),
+    ).toBe(true);
+    expect(
+      operations.some(
+        (a) => a.source === emergency && a.payload?.targetCardId === fixed,
+      ),
+    ).toBe(true);
+    expect(
+      operations.filter((a) => a.payload?.targetCardId === variable),
+    ).toEqual([]);
+    const rentFixed = operations.find(
+      (a) => a.source === rent && a.payload?.targetCardId === fixed,
+    )!;
+    state = applySelected(state, "corp", rentFixed.actionId);
+    expect(state.cardInstances[fixed]!.rezzed).toBe(true);
+    expect(state.cardInstances[fixed]!.counters?.term).toBe(3);
+    expect(state.cardInstances[variable]!.rezzed).toBe(false);
+    state = apply(state, "corp", (a) => a.type === "end_turn");
+    const runOffer = getLegalActions(state, "runner").find(
+      (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+    );
+    if (!runOffer)
+      throw Error(
+        `Missing native run at ${state.timingPoint}, ${state.activeSide}: ${getLegalActions(
+          state,
+          "runner",
+        )
+          .map((a) => `${a.type}:${a.payload?.serverId ?? ""}`)
+          .join(",")}`,
+      );
+    state = applySelected(state, "runner", runOffer.actionId);
+    let paid = false;
+    for (
+      let i = 0;
+      i < 10 &&
+      !state.eventLog.some(
+        (e) => e.publicPayload.counterReserveEncounterDefinitionId === 1019,
+      );
+      i++
+    ) {
+      const legal = [
+        ...getLegalActions(state, "corp"),
+        ...getLegalActions(state, "runner"),
+      ];
+      const rez = legal.find(
+        (a) =>
+          a.type === "rez_ice" &&
+          a.source === variable &&
+          a.payload?.variableRezKind === "x_counters" &&
+          a.payload.variableRezValue === 2,
+      );
+      if (rez) {
+        expect(rez.payload?.rezCostPaid).toBe(2);
+        state = applySelected(state, "corp", rez.actionId);
+        paid = true;
+        expect(state.cardInstances[variable]!.variableIceState).toMatchObject({
+          family: "x_counters",
+          value: 2,
+          additionalCostPaid: 2,
+        });
+      } else {
+        const next = legal.find(
+          (a) => a.type === "continue_run" || a.type === "decline_rez",
+        );
+        if (!next) throw Error("Missing native encounter transition");
+        state = applySelected(state, next.side, next.actionId);
+      }
+    }
+    expect(paid).toBe(true);
+    const entry = state.eventLog.find(
+      (e) => e.publicPayload.counterReserveEncounterDefinitionId === 1019,
+    );
+    expect(entry?.publicPayload.counterReserveDiceCount).toBe(2);
+    expect(state.cardInstances[variable]!.variableIceState?.value).toBe(2);
+    const replay = replayEvents(
+      original,
+      state.eventLog.slice(original.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(state));
   });
 
   it("ticks Rent-to-Own Term counters according to Corp credits", () => {

@@ -46,6 +46,82 @@ export function assessCorpTerminalAgendaDefense(
   serverId: string,
   parentProjectId: string,
 ): CorpTerminalAgendaDefense | undefined {
+  const routes = terminalDefenseRoutes(input, serverId, parentProjectId);
+  if (!routes) return undefined;
+  return routes.sort(
+    (left, right) =>
+      compareExactProbabilities(
+        left.best.protection.runnerAccessSuccessProbability,
+        right.best.protection.runnerAccessSuccessProbability,
+      )! ||
+      left.best.totalSelectedAgendaPointCost -
+        right.best.totalSelectedAgendaPointCost ||
+      left.requiredCredits - right.requiredCredits ||
+      (left.install?.clicks ?? 0) - (right.install?.clicks ?? 0) ||
+      (left.install?.actionId ?? "").localeCompare(
+        right.install?.actionId ?? "",
+      ),
+  )[0];
+}
+
+/** Compare the exact additional ICE with leaving the installed entrance in
+ * place. Both sides can spend their remaining basic clicks, never the click
+ * already used for installation. Missing evidence cannot release a duty. */
+export function terminalLayerImpact(
+  input: AiDecisionInput,
+  serverId: string,
+  actionId: string,
+): "prevents_access" | "already_stopped" | "no_reduction" | "unknown" {
+  const view = input.playerView;
+  if (
+    view.timingPoint !== "corp_action.main" ||
+    view.runnerNextTurnCreditClicks === undefined ||
+    view.own.installRezOnlyCredits ||
+    view.own.corpCreditGainDebt
+  )
+    return "unknown";
+  const routes = terminalDefenseRoutes(
+    input,
+    serverId,
+    "central-layer",
+    actionId,
+  );
+  const existing = routes?.[0]?.need.baseline;
+  const before = routes?.[0]?.best;
+  const after = routes?.find((r) => r.install?.actionId === actionId)?.best;
+  if (
+    existing?.knowledge !== "known" ||
+    existing.rezSearchIncomplete ||
+    !before ||
+    !after ||
+    before.rezSearchIncomplete ||
+    after.rezSearchIncomplete
+  )
+    return "unknown";
+  if (
+    existing.fundedProtection &&
+    existing.protection.runnerAccessSuccessProbability.numerator === 0
+  )
+    return "already_stopped";
+  const reduction = compareExactProbabilities(
+    before.protection.runnerAccessSuccessProbability,
+    after.protection.runnerAccessSuccessProbability,
+  );
+  if (reduction === undefined) return "unknown";
+  if (reduction > 0) return "prevents_access";
+  // A later operation can still cover a known shortfall. No unquoted
+  // income or multi-install continuation is counted as a funded stop.
+  if (after.clicksAfterDefense > 0 && after.minimumAdditionalCreditsToSatisfy)
+    return "unknown";
+  return "no_reduction";
+}
+
+function terminalDefenseRoutes(
+  input: AiDecisionInput,
+  serverId: string,
+  parentProjectId: string,
+  onlyInstall?: string,
+): CorpTerminalAgendaDefense[] | undefined {
   const view = input.playerView;
   const server = view.servers.find((entry) => entry.id === serverId);
   if (!server || input.side !== "corp") return undefined;
@@ -103,7 +179,11 @@ export function assessCorpTerminalAgendaDefense(
         }
       : {}),
   };
-  const assess = (credits: number, clicks: number, root = visibleInstalledRoot(server)) =>
+  const assess = (
+    credits: number,
+    clicks: number,
+    root = visibleInstalledRoot(server),
+  ) =>
     assessBestFundedCorpScoreProtection({
       ...runner,
       ...(view.run?.phase === "approach_ice" &&
@@ -116,6 +196,9 @@ export function assessCorpTerminalAgendaDefense(
               runId: view.run.runId,
               targetServerId: server.id,
               currentIceIndex: position.iceIndex,
+              ...(server.corpApproachRezComposition
+                ? { composition: server.corpApproachRezComposition }
+                : {}),
             },
           }
         : {}),
@@ -168,6 +251,7 @@ export function assessCorpTerminalAgendaDefense(
   for (const action of input.legalActions) {
     if (
       !canPrepare ||
+      (onlyInstall !== undefined && action.actionId !== onlyInstall) ||
       action.type !== "install_card" ||
       !actionMatchesCurrentDecision(input, action) ||
       action.payload?.serverId !== serverId ||
@@ -252,20 +336,7 @@ export function assessCorpTerminalAgendaDefense(
       unknownRoutes,
     });
   }
-  return routes.sort(
-    (left, right) =>
-      compareExactProbabilities(
-        left.best.protection.runnerAccessSuccessProbability,
-        right.best.protection.runnerAccessSuccessProbability,
-      )! ||
-      left.best.totalSelectedAgendaPointCost -
-        right.best.totalSelectedAgendaPointCost ||
-      left.requiredCredits - right.requiredCredits ||
-      (left.install?.clicks ?? 0) - (right.install?.clicks ?? 0) ||
-      (left.install?.actionId ?? "").localeCompare(
-        right.install?.actionId ?? "",
-      ),
-  )[0];
+  return routes;
 }
 
 function exactCost(

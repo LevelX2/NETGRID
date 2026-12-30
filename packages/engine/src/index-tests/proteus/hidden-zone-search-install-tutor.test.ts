@@ -1,11 +1,10 @@
+import { expectReplayStable } from "./proteus-replay-assertion";
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
   createGameAfterSetup,
   getLegalActions,
   getPlayerView,
-  hashState,
-  replayEvents,
 } from "../../index";
 import {
   ONR_V1_1_2K_CORP_DECK,
@@ -173,15 +172,6 @@ function resolveChoiceResult(
     },
     idempotencyKey: `${side}-${state.stateVersion}-${selectedOptionIds.join(".")}`,
   });
-}
-
-function expectReplayStable(before: GameState, after: GameState): void {
-  const replay = replayEvents(
-    before,
-    after.eventLog.slice(before.eventLog.length),
-  );
-  expect(replay.ok).toBe(true);
-  expect(hashState(replay.state)).toBe(hashState(after));
 }
 
 function finishCurrentRun(state: GameState): GameState {

@@ -152,12 +152,8 @@ describe("Rent-I-Con versus CODE ROT cycle-two remediation checkpoints", () => {
     expect(unfunded).toMatchObject({
       feasible: false,
       fundingGap: 2,
-      routeAssessment: "corp_score_protection_funding_gap",
-      fundingMilestone: {
-        targetCredits: 9,
-        observedCredits: 7,
-        remainingGap: 2,
-      },
+      routeAssessment: "corp_ready_score_sibling_dominates_preparation",
+      evidenceCode: `corp_ready_score_sibling_dominates_preparation:${project.projectId}`,
       protectionNeed: {
         targetServerId: "r2",
         observedAtStateVersion: initial.stateVersion,
@@ -180,6 +176,9 @@ describe("Rent-I-Con versus CODE ROT cycle-two remediation checkpoints", () => {
         },
       },
     });
+    // The competing fort still lacks two credits, but the funded install
+    // consumes the available scoring window. No funding order for r2.
+    expect(unfunded!.fundingMilestone).toBeUndefined();
     // Both historical overbuild alternatives remain legal. Their installation
     // alone costs five credits and would consume the live score reserve.
     for (const definitionId of [449, 463]) {

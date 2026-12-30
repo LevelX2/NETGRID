@@ -110,8 +110,8 @@ describe("localized app shell, settings, and account surfaces", () => {
     expect(enMessages.Account.panel.login).toBe("Sign in");
     expect(deMessages.Games.public.refresh).toBe("Aktualisieren");
     expect(enMessages.Games.public.refresh).toBe("Refresh");
-    expect(deMessages.MatchStart.host.createMatch).toBe("Match erstellen");
-    expect(enMessages.MatchStart.host.createMatch).toBe("Create match");
+    expect(deMessages.MatchStart.host.createMatch).toBe("Spiel starten");
+    expect(enMessages.MatchStart.host.createMatch).toBe("Start game");
     expect(deMessages.Decks.editor.save).toBe("Speichern");
     expect(enMessages.Decks.editor.save).toBe("Save");
     expect(deMessages.Catalog.title).toBe("Katalog");
@@ -124,7 +124,11 @@ describe("localized app shell, settings, and account surfaces", () => {
     expect(enMessages.Board.run.autoPassRest).toBe(
       "Auto-pass the rest of the run",
     );
-    expect(deMessages.Results.gameOver.viewBoard).toBe("Board ansehen");
+    expect(deMessages.AppShell.navigation.account).toBe("Konto");
+    expect(deMessages.Account.panel.account).toBe("Konto");
+    expect(deMessages.MatchStart.resume.savedGame).toBe("Gespeicherte Partie");
+    expect(deMessages.Games.public.rejoin).toBe("Partie fortsetzen");
+    expect(deMessages.Results.gameOver.viewBoard).toBe("Spielfeld ansehen");
     expect(enMessages.Results.gameOver.viewBoard).toBe("View board");
     expect(deMessages.Chronicle.panel.title).toBe("Spielchronik");
     expect(enMessages.Chronicle.panel.title).toBe("Game chronicle");
@@ -133,7 +137,7 @@ describe("localized app shell, settings, and account surfaces", () => {
     expect(deMessages.Cards.preview.title).toBe("Vorschau");
     expect(enMessages.Cards.preview.title).toBe("Preview");
     expect(deMessages.Notices.matchCreateFailed).toBe(
-      "Match konnte nicht erstellt werden.",
+      "Die Partie konnte nicht erstellt werden.",
     );
     expect(enMessages.Notices.matchCreateFailed).toBe(
       "The match could not be created.",
@@ -146,7 +150,7 @@ describe("localized app shell, settings, and account surfaces", () => {
     expect(frMessages.Settings.aiPacing.fast).toBe("Rapide");
     expect(frMessages.Account.panel.login).toBe("Se connecter");
     expect(frMessages.Games.public.refresh).toBe("Actualiser");
-    expect(frMessages.MatchStart.host.createMatch).toBe("Créer un match");
+    expect(frMessages.MatchStart.host.createMatch).toBe("Lancer la partie");
     expect(frMessages.Decks.editor.save).toBe("Enregistrer");
     expect(frMessages.Catalog.title).toBe("Catalogue");
     expect(frMessages.Actions.controls.possible).toBe("Actions possibles");

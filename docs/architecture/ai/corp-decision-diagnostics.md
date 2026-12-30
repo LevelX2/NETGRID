@@ -2100,6 +2100,92 @@ an, wenn beide Wege die spätere Abwehr bezahlen können. Die Zahlen
 verändern den linearen Wert nicht. Die Nachrechnung prüft Auswahl und
 Abstände gegen die ursprüngliche Spitzengruppe.
 
+#### Gemeinsames Geld für die Abwehr
+
+Bei nicht gemeinsam finanzierbaren Schichten weist `defenseBudget`
+am bewerteten Brett oder in `closingRez` die verfügbaren und die
+ursprünglich benötigten Credits aus. `eligible` nennt die zugelassenen
+Quellen. Der erste Eintrag unter `alternatives` führt. `paid` enthält
+die tatsächlich berechneten Kosten je Quelle. Die Werte der Alternativen
+dienen der Auswahl innerhalb dieses Fensters. Sie werden nicht auf
+den Preis des Zuges addiert. [Verfahren und Grenzen](corp-plan-contracts.md#bezahlbare-schutzvarianten).
+
+#### Schätzung für den Nachzug und den Handplatz
+
+`projectionLimit` begrenzt die Summe der Besuche in `searchCoverage`.
+Die [Handrechnung](corp-plan-contracts.md#handplatz-und-frühes-ziehen)
+zeigt unter `drawReview.draws` die Restmengen und Trefferchancen. Die
+Chance auf eine Einnahmekarte und die Chance auf ihren sofortigen Einsatz
+in `trials[].estimate` können voneinander abweichen. `anchor` bezeichnet
+den gemessenen Anfang, `slot` dessen Platz in der erweiterten Endauswahl.
+`best` nennt die beste Schätzung. Ohne geeigneten Geldweg fehlt dieser
+Wert. `actionReviews.conditionalValue` ist ein Erwartungswert. Erst
+`reason: conditional_draw` und die konkrete Auswahl belegen den Wechsel.
+
+Bei einer Agenda auf der Hand nennt `terms.held` die gehaltenen Punkte
+und die bereits eingerechnete Exposition. `iceChance` gilt für jedes ICE,
+`stopChance` nur für die im Szenario bezahlbaren Stopps. `installChance`
+erfasst den Teil, der ohne konkurrierende Einnahme einen Abwurf spart.
+Bei `change` kann die Referenz ein geschätzter Nachzug sein. Dann müssen
+die gemessene Spitze und sämtliche Schätzungen den Wechsel belegen.
+
+`handTempo` nennt Handgröße, Pflichtzug, weitere Kartenaktionen, Restbestand
+und die Finanzierungslücken vor und nach Abwehr. Der Beitrag steht genau
+einmal in `components.handTempo`. Bei `same_hq_preparation` führen Einbau
+und Geld in beiden Reihenfolgen zum gleichen Ergebnis. Die Diagnose prüft
+ICE, Kosten, Risikowerte und die übereinstimmenden Enden.
+
+#### Aufwand für den Trash und Vergleich mit dem Zugende
+
+Bei [offenen Forts](corp-plan-contracts.md#offene-forts-und-späte-aktivierung)
+zeigt `placement` den Einbaupreis, eine mögliche Aktivierung, die
+Platzreservierung und den bedingten Aufwand des Runners. Die zusätzlichen
+Projektionen je Einbau stehen in `activationVisits`. Sie zählen zusammen
+mit den Besuchen in `searchCoverage` gegen das Suchbudget. `impact` stellt
+Rez-Preis, Stärke und sichtbare Brecherzahlung pro ICE gegenüber.
+`blocked` gilt für diese Schicht mit den jetzt verfügbaren Mitteln.
+`supportRisk` bewertet dagegen den ganzen folgenden Runner-Zug.
+`trash_effort` löst einen Gleichstand auf. Die Differenz der Trash-Kosten
+ist kein Zuschlag zum linearen Preis.
+
+`closingRez.wait` bindet den Vergleich an das legale Zugende.
+`reviews` enthält je Aktivierung die verbleibende Kasse, die benötigte
+Rez-Reserve und das Zugriffsrisiko, soweit belegbar. `compared_wait`
+markiert das bewertete Zugende. `wait_for_approach` erlaubt Defense,
+eine freiwillige Empfehlung aufzuschieben. `compare_now` lässt die
+bestehende Auswahl bestehen. Bei `open` fehlt ein vollständiger Vergleich.
+Die ausgeführte Aktion ergibt sich weiter aus der tatsächlichen Auswahl.
+
+#### Termin eines vorbereiteten Wertungsforts
+
+Im [freien Vergleich nach der Eröffnung](corp-plan-contracts.md#vorbereitetes-wertungsfort-nach-der-eröffnung)
+bindet `preparation` eine bekannte Agenda aus HQ an die Einbauvariante
+der Zeile. `open` nennt den fehlenden Beleg. Bei `known` ist `cash` der
+Bestand nach dem aktuellen Einbau. Die Termine 1 und 2 bezeichnen die
+beiden folgenden eigenen Züge. `null` weist innerhalb dieses Zeitraums
+keine Wertung nach. Die Antworten sind bedingte Rechnungen ohne Annahme
+über die Wahrscheinlichkeit eines Angriffs.
+
+| Feld | Angenommene Folge |
+| --- | --- |
+| `deferred` | Bau erst später, selbst bei ausreichendem Geld |
+| `unopposed` | Keine weitere Aktivierung erforderlich |
+| `siteOnly` | Nur das Wertungsfort verteidigen |
+| `hqAndSite`, `rdAndSite` | Zuvor zusätzlich HQ bzw. F&E verteidigen |
+| `defended` | Beide Zentralen und das Wertungsfort verteidigen |
+
+Der Schutz von HQ zählt, solange die Agenda dort liegt. Nach einem
+Diebstahl gibt es für diese Agenda keine Wertung mehr. Die Abwehr am
+Fort berücksichtigt auch einen Runner, der vorher gespart hat.
+`jointRez` erfasst jedes zu bezahlende ICE einmal. `margin` ist der Rest
+nach diesen Aktivierungen, den Entwicklungen und den Kosten der Wertung,
+vor weiteren Geldklicks. Die Diagnose berechnet die Termine und den Rest
+aus den Einzelwerten nach. `prepared_fort_deadline` bezeichnet einen
+dadurch entschiedenen Gleichstand. Die ursprünglichen Punkte bleiben
+sichtbar.
+
+#### Wiederverwendung des Wertungsforts
+
 [Zwei Data Walls](../../../packages/ai/src/simulation/corp-draw-tie-copies.native.test.ts)
 sind in der kontrollierten Probe austauschbar. Bei
 [Data Wall und Quandary](../../../packages/ai/src/simulation/corp-draw-tie-sites.native.test.ts)

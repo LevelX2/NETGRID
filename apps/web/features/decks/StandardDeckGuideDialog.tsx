@@ -1,11 +1,12 @@
 "use client";
 
+import { DialogCloseButton } from "../app-shell/DialogCloseButton";
 import {
   resolveStandardDeckGuideContent,
   type StandardDeckGuideEntry,
 } from "@netgrid/decks";
 import { DeckPlanRows } from "./DeckPlanRows";
-import { BookOpen, Eye, X } from "lucide-react";
+import { BookOpen, Eye } from "lucide-react";
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { standardDeckName } from "../../i18n/standard-deck-names";
 import { useLocale, useTranslations } from "use-intl/react";
@@ -114,13 +115,7 @@ export function StandardDeckGuideDialog({
       aria-labelledby={titleId}
       data-testid="standard-deck-guide-dialog"
     >
-      <button
-        className="standardDeckGuideBackdrop"
-        tabIndex={-1}
-        type="button"
-        aria-label={t("close")}
-        onClick={onDismiss}
-      />
+      <div className="standardDeckGuideBackdrop" aria-hidden="true" onClick={onDismiss} />
       <section
         ref={dialogRef}
         className="standardDeckGuidePanel"
@@ -140,16 +135,11 @@ export function StandardDeckGuideDialog({
             </h2>
             <p lang={resolvedGuide.locale}>{guideText(content.summary)}</p>
           </div>
-          <button
-            ref={closeButtonRef}
-            className="button iconOnly"
-            type="button"
-            aria-label={t("close")}
-            title={t("close")}
-            onClick={onDismiss}
-          >
-            <X size={18} />
-          </button>
+          <DialogCloseButton
+            buttonRef={closeButtonRef}
+            label={t("close")}
+            onDismiss={onDismiss}
+          />
         </header>
         <div className="standardDeckGuideContent">
           {purpose || plan ? (

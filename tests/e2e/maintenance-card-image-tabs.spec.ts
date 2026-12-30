@@ -107,25 +107,22 @@ test("image tasks preserve inputs and a running job across keyboard tab changes"
   ).toHaveCount(0);
   await page
     .getByRole("tabpanel")
-    .getByRole("combobox")
-    .nth(1)
+    .getByRole("combobox", { name: "Quellmodus", exact: true })
     .selectOption("https");
   await page.getByRole("checkbox").check();
   await build.click();
   await page
     .getByRole("tabpanel")
-    .getByRole("combobox")
-    .first()
+    .getByRole("combobox", { name: "Profil", exact: true })
     .selectOption("future-set");
   await page
     .getByRole("tabpanel")
-    .getByRole("combobox")
-    .nth(2)
+    .getByRole("combobox", { name: "Ausgabeformat", exact: true })
     .selectOption("zip");
   await mapping.click();
   await expect(page.getByRole("checkbox")).toBeChecked();
   await expect(
-    page.getByRole("tabpanel").getByRole("combobox").nth(1),
+    page.getByRole("tabpanel").getByRole("combobox", { name: "Quellmodus", exact: true }),
   ).toHaveValue("https");
   await packages.click();
   await page
@@ -147,10 +144,10 @@ test("image tasks preserve inputs and a running job across keyboard tab changes"
     .click();
   await build.click();
   await expect(
-    page.getByRole("tabpanel").getByRole("combobox").first(),
+    page.getByRole("tabpanel").getByRole("combobox", { name: "Profil", exact: true }),
   ).toHaveValue("future-set");
   await expect(
-    page.getByRole("tabpanel").getByRole("combobox").nth(2),
+    page.getByRole("tabpanel").getByRole("combobox", { name: "Ausgabeformat", exact: true }),
   ).toHaveValue("zip");
   await expect.poll(() => polls).toBeGreaterThan(0);
   await expect(page.locator('section[aria-live="polite"]')).toBeVisible();

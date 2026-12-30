@@ -52,8 +52,9 @@ Installationsprogramme beziehen daraus keine Dateien. Es gibt keine
 Für freigegebene Paketstände übernimmt
 [`assets:stage-publication`](card-asset-publication.md#inkrementelle-paketsicherung)
 die automatische Prüfung des freien Cloudspeichers für neue Dateien,
-die inkrementelle Sicherung, die Prüfung des Windows-Cloudstatus und die
-Wiederherstellung im leeren Speicher. Der Aufruf setzt die Freigabe für
+die inkrementelle Sicherung und die Prüfung des Windows-Cloudstatus.
+Die Wiederherstellung im leeren Speicher erfolgt nur auf ausdrücklichen
+Auftrag mit `assets:backup --verify-only`. Der Aufruf setzt die Freigabe für
 die private Sicherung voraus. Für eine unabhängige Probe mit erzwungenem
 Cloudbezug gilt weiterhin der gesonderte Ablauf unten. Der folgende
 manuelle Ablauf beschreibt auch Sonderbestände außerhalb der Bildpakete.

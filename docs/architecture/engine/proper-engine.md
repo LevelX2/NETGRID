@@ -92,9 +92,14 @@ bleiben vom historischen Prüfumfang getrennt.
   [RIP](#auswertung-rge-22) und [Gesamtabgleich](#auswertung-rge-23)
   ergaben keinen weiteren bestätigten HIGH- oder MEDIUM-Befund.
   Die Auswertung ist mit `d3c797d7d5` auf lokalem `main` integriert.
-- [RGE-U09 bis U11](#p2-aufträge-aus-rge-18-und-rge-20) sind im Arbeitsbranch
-  lokal geprüft. Die nächste [P2-Runde U12 bis U14](#p2-aufträge-aus-rge-21-und-rge-23)
-  betrifft Kartenabfragen, Fortzähler und Replay-Hilfen.
+- [RGE-U09 bis U11](#p2-aufträge-aus-rge-18-und-rge-20) und die Swiss-Bank-Korrektur
+  sind mit `1106eef80f` in lokalem `main` integriert.
+  [RGE-U12 bis U14](#p2-aufträge-aus-rge-21-und-rge-23) sind mit `d40e929d79` integriert.
+  [U15 und U16](#weitere-gemeinsame-testhilfen) für Broker und den
+  Korp-Testaufbau sind mit `c33b1e991f` in lokalem `main` integriert.
+- [O6](#o6-doppelte-abfragen-in-der-korp-vorschau) ist mit `a9a1d97f23`
+  in lokalem `main` integriert. Die [vier weiteren Doppelabfragen](#weitere-doppelabfragen-in-vorschauen)
+  sind zur Gegenprüfung an Dot übergeben.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -428,23 +433,142 @@ verfügbarer Betrag, Abbuchung und Folgezustand stimmten in beiden Vergleichen
 überein. Die Zeiten gelten nur für diese Abfrage. Die Gesamtlaufzeit von
 Partien oder KI-Entscheidungen wurde nicht gemessen.
 
-Ein konkreter Fall für RGE-05 und RGE-17 liegt in der Korp-Vorschau.
-[`applyExactChoice`](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1149)
-sucht das Angebot für die Auswahl. Unmittelbar danach sucht
-[`projectPunishAction`](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1175)
-im selben Zustand für dieselbe Seite erneut nach dessen Kennung. Beide
-lesen die vollständige Liste. Bei aktivem Entscheidungsrahmen kann das
-zweite Lesen eine Kopie statt einer Neuberechnung sein.
+### O6 Doppelte Abfragen in der Korp-Vorschau
 
-Zuerst die beiden Lesevorgänge nach dem [Messplan](#aufwand-je-entscheidung-messen)
-getrennt zählen. Dann die interne Weitergabe des bereits gebundenen
-Angebots mit dem [selektiven Abruf](../../../packages/engine/src/game/legal-actions.ts#L268)
-vergleichen. Andere Aufrufer mit bloßer Kennung brauchen weiter die
-aktuelle Bindung. Einen vollständigen Listenabruf nur einsparen, wenn
-Angebot, Kosten, Spielersichten, Zufallsfolge und StateHash übereinstimmen.
-Geänderte Finanzierung, ein anderes Timing oder ein Zweig gleicher Version
-müssen getrennt bleiben. Die Neuprüfung externer Aktionen in `applyAction`
-bleibt in jedem Fall erhalten.
+In der Vorschau für Tag- und Schadensfolgen wählte
+[`applyExactChoice`](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1122)
+das aktuelle Angebot für `resolve_choice`. Unmittelbar danach suchte
+[`projectPunishAction`](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1153)
+im selben Zustand für dieselbe Seite erneut nach derselben Aktionskennung.
+Die [Korp-KI](../../../packages/ai/src/runtime/ai-decision-input.ts#L171)
+verwendet im Hauptaktionsfenster `withEngineFactFrameForState`.
+
+Am 30.12.2026 auf `c33b1e991f` erfassten temporäre Messpunkte in
+[acht gezielten Tests](../../../packages/engine/src/game/view/corp-punish-route-quotes.test.ts)
+elf vollständige Vorschauen einschließlich Varianten. Gezählt sind nur
+die beiden Abrufe pro projizierter Auswahl. Die separate Prüfung der
+Startaktion ist ausgenommen.
+
+| Vorschau | Auswahlen pro Vorschau | Erster Abruf im Rahmen, neu / kopiert | Zweiter Abruf im Rahmen, kopiert |
+| --- | ---: | ---: | ---: |
+| Aktivierte Trace-Folge | 3 | 2 / 1 | 3 |
+| Direkte Tag-Verhinderung | 2 | 1 / 1 | 2 |
+| Chance Observation, vier Varianten einzeln | 18 | 7 / 11 | 18 |
+| Manhunt, Runner mit 3, 6 oder 7 Credits | 3, 6, 9 | 2 / 1, 3 / 3, 4 / 5 | 3, 6, 9 |
+| Sichtbare Tag-Verhinderung nach Trace | 77 | 34 / 43 | 77 |
+| Closed Accounts bei vorhandenem Tag | 0 | 0 / 0 | 0 |
+
+Ohne Rahmen entstanden 344 Listen. Mit Rahmen ergaben die ersten Abrufe
+74 Berechnungen und 98 Kopien. Die zweiten Abrufe lösten in allen 172
+Fällen einen weiteren Zustandsvergleich und eine Kopie aus. Der
+[selektive Abruf](../../../packages/engine/src/game/legal-actions.ts#L295)
+kopiert beim Treffer nur die einzelne Aktion, behält aber die zweite
+Abfrage. Die direkte Weitergabe spart alle 172 zweiten Abrufe.
+
+**Laufzeit pro vollständiger Vorschau.** Median in Millisekunden je Prozess
+(Lauf 1 / Lauf 2). Node 24.22.3, Vitest 4.1.12 unter Windows. Sechs
+Varianten rotierten in 18 Blöcken mit je zwei Vorschauen pro Variante.
+Nach vier bzw. acht Aufwärmrunden lief die Rotation im zweiten Prozess
+rückwärts. Jeder Rahmen galt für eine Vorschau. Die Zähler und der
+Ergebnisvergleich lagen außerhalb der Zeitmessung.
+
+| Fall | Bisher | Selektiver Abruf | Direkte Weitergabe |
+| --- | ---: | ---: | ---: |
+| Chance Observation mit Rahmen | 6,50 / 7,56 | 6,43 / 6,98 | 5,50 / 7,05 |
+| Sichtbare Verhinderung mit Rahmen | 22,72 / 22,44 | 19,81 / 21,31 | 17,67 / 18,68 |
+| Chance Observation ohne Rahmen | 5,25 / 6,56 | 4,79 / 5,97 | 5,01 / 5,67 |
+| Sichtbare Verhinderung ohne Rahmen | 15,75 / 13,83 | 15,20 / 14,17 | 13,75 / 14,35 |
+
+Im Rahmen sank der Median bei direkter Weitergabe um 7 bis 15 Prozent
+bzw. 17 bis 22 Prozent. Ohne Rahmen schwankte der zweite Fall bis zu
+einer Verlangsamung um vier Prozent. Die Messung erlaubt keine Aussage
+zur Gesamtdauer einer KI-Entscheidung oder Partie.
+
+**Gegenproben und Umsetzung.** Im isolierten Testprozess blieben Angebote,
+Auswahlbindungen, Vorschauen einschließlich Kosten, beide Spielersichten
+des Ausgangszustands, Zufallsprotokolle und Hashes der projizierten
+Zustände gleich. Die Eingaben blieben unverändert. Verdeckte Zwillinge
+ergaben dieselbe Vorschau. Bei gleicher Version unterschied der Rahmen
+abweichende Finanzierung auch nach einer Änderung am selben Zustandsobjekt.
+Falsches Timing wurde abgewiesen.
+
+**Produktive Umsetzung in `5e36643546` auf Basis von `52a65c3944`.**
+Die Vorschau übergibt die gebundene `LegalAction` samt Auswahl direkt an
+die Projektion. [`bindSimulatedHead`](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1141)
+bindet die Startaktion nach dem Ausblenden verdeckter Karten neu. Beim
+Finanzierungsversuch erhält nur die Simulationskopie die benötigten
+Credits. Die dort neu bestimmte Aktion gilt nur in diesem Zweig.
+[Die Projektion](../../../packages/engine/src/game/apply-action.ts#L119)
+prüft weiterhin Seite und Auswahl und kopiert die Aktion vor der Ausführung.
+Die erneute Validierung externer Einreichungen blieb unverändert.
+
+Der Vorher-Nachher-Vergleich umfasst 14 gezielte Tests mit 28 Aufrufen
+einschließlich abgewiesener Anfragen. Die 173 projizierten Auswahlen
+benötigten 173 statt 346 Angebotsabrufe. Außerhalb offener Auswahlen
+sank die Zahl von 41 auf 39. Für alle 28 Aufrufe stimmten die Prüfsummen
+über Vorschau, Aktionen, Auswahl, Zustands- und Zufallsdaten und beide
+Ausgangssichten überein. Mit und ohne Rahmen waren die Ergebnisse gleich.
+Der [Regressionstest](../../../packages/engine/src/game/view/corp-punish-route-quotes.test.ts#L1092)
+ändert die Finanzierung bei gleicher Version im selben Rahmen. Acht
+weitere Tests zu Trace-Profilen, Tag-Folgen, Timing und Version bestanden
+ohne Messpunkte. Strikte Typprüfung beider Dateien ohne Diagnose.
+Die Laufzeiten oben stammen aus dem Vorversuch.
+
+### Weitere Doppelabfragen in Vorschauen
+
+Am Stand `5e36643546` ergab die TypeScript-Suche 42 Abrufstellen in 22 von
+166 untersuchten Dateien. Umfang unter `packages/engine/src/game` waren
+`view/`, Pfade mit `quote`, `preview` oder `projection` und die
+`randomized-*-selection`-Module ohne `*.test.ts`. Die Suche erfasste
+`getLegalActions`, `findCurrentLegalAction`, `legalActionsFor`,
+`legalActionsForState`, `runnerOffers` und `legalActions`. Temporäre
+Messpunkte ordneten die Abrufe nach Aufrufstelle, Zustandsobjekt und
+Seite. Die folgenden vier Punkte sind zur Prüfung eingereiht.
+
+Am 30.12.2026 gingen die Punkte 1 und 2 als [RGE-O6-A](https://chatgpt.com/space/page_08053b74a80c819197d2e85536eb085e)
+und 3 und 4 als [RGE-O6-B](https://chatgpt.com/space/page_bb6ce9a679c48191a0b20915b5e66851)
+mit P2 an Dot. Beide Seiten enthalten den geprüften Diff der beiden
+O6-Dateien für den [erreichbaren GitHub-Stand](https://github.com/LevelX2/NETGRID/commit/fb1e49caee68898ddaa8b6804a86c3fa64e6c67b).
+Die übrigen lokalen Änderungen sind in dieser Prüfbasis nicht enthalten.
+Bei der Abnahme deshalb die tatsächlich verwendeten Quellen vergleichen.
+Die Aufträge umfassen Messungen, Gegenproben und Änderungsvorschläge.
+
+1. **Alternative Antworten derselben Wahl.** Nach O6 liest
+   [die Korp-Vorschau](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L876)
+   bei Chance Observation 18-mal aus sieben Zustandsobjekten. Mit
+   [sichtbarer Tag-Verhinderung](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1066)
+   sind es 77 Abrufe aus 34 Objekten. Pro unverändertem Wahlfenster
+   das Angebot einmal vor der Schleife ermitteln. Jede Option weiterhin
+   einzeln projizieren. Nach Gebot, Zahlung oder neuer Wahl neu binden.
+   [Die Runner-Tag-Vorschau](../../../packages/engine/src/game/view/runner-tag-action-quote.ts#L90)
+   zeigt dieses Muster bereits. Änderungen an Optionsreihenfolge,
+   Kosten und verdeckten Antworten durch Gegenproben ausschließen.
+2. **Runner-Schutz vor Trash.** [Die Optionsschleife](../../../packages/engine/src/game/view/choice-view.ts#L225)
+   ruft [die Schutzvorschau](../../../packages/engine/src/game/view/runner-trash-prevention-quote.ts#L61)
+   je auswählbarer Option auf. Mit einem bzw. zwei Bodyguards ergaben
+   sich zwei bzw. drei Abrufe im Ausgangszustand. Die erste Bindung
+   je Wahl teilen. Bei der [Zielauswahl](../../../packages/engine/src/game/view/runner-trash-prevention-quote.ts#L132)
+   dasselbe Prinzip separat prüfen. Pass, Zahlungsunterstützung und
+   Folgeziele müssen unabhängig bleiben.
+3. **Zweckgebundene Korp-Credits.** Bei zwei Auszahlungen von Government
+   Contract für einen Rez zu vier Credits las die [Finanzierungsvorschau](../../../packages/engine/src/game/view/corp-restricted-credit-route-quote.ts#L77)
+   nach der ersten Auszahlung zweimal dieselbe Liste, mit einem freien
+   Credit nur einmal. Pro Zwischenstand dieselbe Liste für Ziel und
+   weitere Auszahlung verwenden. Nach jedem erfolgreichen `applyAction`
+   eine neue Liste lesen und dessen eigene Prüfung beibehalten.
+4. **Hardware mit variablen Kosten.** Bei Karte 511 und X = 1 lasen
+   [Kostenprüfung](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1749)
+   und [Startprüfung](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts#L1906)
+   mit expliziter Aktionskennung zweimal dieselbe Liste, ohne Kennung
+   nur einmal. Das gebundene Angebot für beide Prüfungen nutzen.
+   Die unabhängigen Prüfungen von X, Kosten, Zielmenge und Fähigkeit
+   erhalten. X = 0 erzeugte in dieser Probe keine vollständige Vorschau.
+
+Die [Selbstschaden-Vorschau](../../../packages/engine/src/game/view/runner-self-damage-economy-quote.ts#L68)
+spielt Antwortfolgen ab dem Anfang durch. Den Aufwand für gemeinsame
+Präfixe separat messen. Verschiedene projizierte Zustände, etwa
+[Rez oder Verzicht](../../../packages/engine/src/game/view/corp-aardvark-interception-quote.ts#L96),
+bleiben getrennt. Aus der Anzahl der Abrufe allein folgt kein Zeitgewinn.
 
 ### P2-Aufträge aus RGE-18 und RGE-20
 
@@ -483,15 +607,34 @@ Vorschau verhindert. Der Ausgangszustand bleibt unverändert.
 
 ### P2-Aufträge aus RGE-21 und RGE-23
 
-Am 30.12.2026 auf derselben GitHub-Basis als **BEREIT · P2** eingereiht.
-Die Auftragsseiten führen Bearbeitung und Rückgabe. Die einzelnen
-Patches sind unabhängig voneinander gegen den lokalen Stand zu prüfen.
+Dot lieferte drei unabhängige Patches auf `e0a91791bb`. Die lokale
+Prüfung ab `1106eef80f` bestätigte alle drei Prüfsummen und alle 15
+Ergebnisdateien. 15 gezielte Fälle in 14 Dateien und eine separate
+Replay-Gegenprobe bestanden. Die strikte Typprüfung mit 20 Einstiegen
+ergab keine Diagnose.
 
 | Auftrag | Gemeinsame Aufgabe | Entscheidende Gegenprobe |
 | --- | --- | --- |
 | [RGE-U12](https://chatgpt.com/space/page_4b847cb86f7881919bfc5e30e8536b9f) | Die beiden Abfragen für installierte Karten in [O5](#entscheidungen-zum-optimierungsplan) zusammenführen. | Beide Seiten und eine installierte inaktive Karte unterscheiden. Einzigartigkeit bleibt beim Aufrufer. |
 | [RGE-U13](https://chatgpt.com/space/page_c085874d91ec8191bd709c7afe80bc48) | Für Pox und I Spy je einen Leser für den Zählerstand im Fort nutzen. | Zwei Forts, Entfernen und fehlender Bestand. Kosten, Aufdecken und Sichtrechte getrennt prüfen. |
 | [RGE-U14](https://chatgpt.com/space/page_1b4397486bb881918c143e0be44f56e6) | Die sieben identischen [Proteus-Replay-Prüfungen](#weitere-gemeinsame-testhilfen) bündeln. | Gleicher Loganfang, erfolgreicher Nachvollzug und Endhash. Ein abweichender Endzustand muss weiterhin auffallen. |
+
+- **U12** (`63a01013aa`) bindet beide bisherigen Zugänge an
+  [hasInstalledCardDefinition](../../../packages/engine/src/game/engine-runtime-internal/lookup-runtime-services.ts#L140).
+  Auch der historisch mit `runner` benannte Zugang akzeptiert beide Seiten.
+  Drei Fälle prüfen Seitenbindung, die zweite Kopie, verdecktes ICE
+  und die getrennte Entscheidung über einzigartige Karten.
+- **U13** (`de5fe26a36`) ersetzt fünf Implementierungen durch
+  [zwei Leser](../../../packages/engine/src/game/state/fort-counter-readers.ts).
+  Sie unterscheiden Pox und I Spy und lesen nur das angegebene Fort.
+  Fünf Fälle prüfen getrennte Bestände, die Wirkung der Installationssteuer,
+  das Entfernen und die Anzeige für beide Seiten.
+- **U14** (`f06be306aa`) teilt [expectReplayStable](../../../packages/engine/src/index-tests/proteus/proteus-replay-assertion.ts)
+  zwischen sieben Testdateien. Der TypeScript-Vergleich bestätigt alle
+  60 Aufrufe mit identischen Argumenten. Je ein echter Aufruf pro Datei
+  bestand. Die isolierte Gegenprobe aus der Rückgabe prüft einen leeren
+  und einen erhaltenen Loganfang. Ein zusätzlicher Korp-Credit nur im
+  erwarteten Endzustand lässt die Hashprüfung wie vorgesehen scheitern.
 
 ## Auswertung RGE-23
 
@@ -525,23 +668,15 @@ Die 36 HIGH-Befunde sind bereits auf lokalem `main` behoben.
   Agendapunkte und Trace-Kosten, U08 abgeschlossene Schadenssummen.
   Die [lokalen Integrationsnachweise](#auftrag-und-stand) ersetzen die
   älteren Annahmen der Rückgabe zum Übernahmestand.
-- **O5 zuerst in zwei kleinen Schritten prüfen.** Die
-  [beiden Abfragen installierter Karten](../../../packages/engine/src/game/engine-runtime-internal/lookup-runtime-services.ts#L140)
-  haben auch heute denselben Körper. Die [zweite Funktion](../../../packages/engine/src/game/engine-runtime-internal/lookup-runtime-services.ts#L250)
-  akzeptiert trotz seines Namens beide Seiten. Nur die physische Suche
-  teilen. Einzigartigkeit und Aktivität bleiben eigene Entscheidungen.
-  Danach die Fortzähler prüfen. [Zone](../../../packages/engine/src/game/engine-runtime-internal/zone-runtime-services.ts#L20)
-  und [Sicht](../../../packages/engine/src/game/view/card-view.ts#L1869)
-  verwenden für Pox und I Spy jeweils dieselbe Formel. Für I Spy gibt
-  es eine [dritte Implementierung](../../../packages/engine/src/game/run/successful-run-followups.ts#L565).
-  Pro Zählertyp einen Leser verwenden. Steuer, Aufdecken und Entfernen
-  bleiben getrennt. Drei gezielte Fälle zu Fortbindung, Installationssteuer
-  und Entfernen bestanden.
-- **O6 zuerst messen.** Zwei [Lesestellen in der Korp-Vorschau](#wiederholte-ausführung-prüfen)
-  sind bestätigt. Ob daraus zwei Berechnungen entstehen, ist offen.
-  Zwei Gegenproben für eine aktivierte Trace-Folge und eine verdeckte
-  Antwort bestanden. Die Messung betrifft die Laufzeit der Engine.
-  RGE-U10 zählt separat nur die Abfragen in der Testhilfe.
+- **O5 ist lokal geprüft.** [U12 und U13](#p2-aufträge-aus-rge-21-und-rge-23)
+  vereinheitlichen die reine Suche und das Lesen der Fortzähler.
+  Einzigartigkeit, Aktivität, Steuer, Aufdecken und Entfernen bleiben
+  bei der jeweils zuständigen Regel.
+- **O6 ist lokal geprüft.** Die [Korp-Vorschau](#o6-doppelte-abfragen-in-der-korp-vorschau)
+  reicht gebundene Aktionen direkt weiter. Als Nächstes [Angebote für
+  alternative Antworten](#weitere-doppelabfragen-in-vorschauen) innerhalb
+  einer unveränderten Wahl teilen. Die Reichweite des Entscheidungsrahmens
+  bleibt unverändert.
 - **Regelfragen getrennt weiterführen.** Bei Auszahlungen mit offener
   Verteilung zuerst die [tatsächliche Gutschrift](#gemeinsame-regelentscheidungen)
   prüfen. Bei RGE-09 S4A-A und RGE-15 bleiben die Auslegung von
@@ -599,23 +734,35 @@ Der TypeScript-Abgleich auf `b19d0b6857` über alle 281 Pfade ergab
 **24 Gruppen mit 63 Funktionsdeklarationen**, davon 20 Gruppen in
 RGE-21 und vier in RGE-22. Die Suche vergleicht Funktionskörper ab 120
 Zeichen nach Zusammenziehen von Leerraum über mindestens zwei Dateien.
-Sie ignoriert Signaturen, Standardwerte und äußere Bindungen. Die Treffer
-sind Kandidaten für die nächste Runde nach RGE-U09.
+Sie ignoriert Signaturen, Standardwerte und äußere Bindungen.
+Die beiden P2-Rückgaben auf [bc776aff0e](https://github.com/LevelX2/NETGRID/commit/bc776aff0e9208f8848339ddec07fee2ad34d0bd)
+wurden am 30.12.2026 auf `d40e929d79` lokal geprüft. Vor und nach
+der Umstellung bestanden dieselben 16 Fälle in fünf Dateien.
+Die strikte Typprüfung der sieben geänderten Dateien und ihrer
+Abhängigkeiten ergab keine Diagnose. Beide Änderungen betreffen nur Tests.
 
-1. In [Runner-Karten](../../../packages/engine/src/index-tests/originalset/runner-events-hardware-programs-resources.test.ts#L193)
-   und [Trace und Ressourcen](../../../packages/engine/src/index-tests/mechanics/trace-tags-resources.test.ts#L190)
-   wiederholen sich `isBrokerCapabilityAction` und
-   `expectCanonicalBrokerCapability`. Je eine gemeinsame Auswahl und
-   Prüfung für Einzahlen und Abheben verwenden. Eine zweite Broker-Kopie
-   darf nicht denselben Nachweis erfüllen.
-2. [Korp-Aufbau](../../../packages/engine/src/index-tests/proteus/corp-asset-upgrade-utility.test.ts#L118)
-   und [Regeltests](../../../packages/engine/src/index-tests/proteus/rule-contract-baseline-utilities.test.ts#L134)
-   verwenden denselben Körper für `addCorpIce`. Der erste setzt
-   `rezzed = true`, der zweite `false`. Bei gemeinsamer Funktion den
-   Zustand ausdrücklich übergeben und die ICE-Reihenfolge prüfen.
-3. 12 Gruppen mit 37 Deklarationen betreffen Replay. Zuerst die sieben
-   identischen [Proteus-Prüfungen](../../../packages/engine/src/index-tests/proteus/agenda-suite.test.ts#L254)
-   für `expectReplayStable` vergleichen. Ereignisse nach Loglänge
+1. [RGE-U15 · Broker](https://chatgpt.com/space/page_b0e3ec4113ec8191b4c97e142bf2972d)
+   (`fb40636022`). Die [gemeinsamen Broker-Hilfen](../../../packages/engine/src/test-fixtures/broker-capability-assertions.ts)
+   ersetzen zwei Kopien je Funktion. Die 18 Aufrufe von
+   `isBrokerCapabilityAction` filtern nach Instanz, Einzahlen oder Abheben
+   und undefinierten Indizes. Die sechs Aufrufe von
+   `expectCanonicalBrokerCapability` prüfen unabhängig davon, dass beide
+   Indexfelder ganz fehlen. Drei Originaltests und eine Gegenprobe mit
+   zwei Broker-Instanzen bestätigten die Zuordnung.
+2. [RGE-U16 · Korp](https://chatgpt.com/space/page_17243b201ea08191a1d50bd768cacffb)
+   (`79b92b443c`). Vier [gemeinsame Funktionen](../../../packages/engine/src/index-tests/proteus/prepared-corp-zone-fixtures.ts)
+   übernehmen das Einfügen in Root, ICE, HQ und R&D für drei Proteus-Testdateien.
+   Die Aufrufer behalten ihre Varianten von `removeEverywhere` und übergeben
+   den Aufdeckzustand sowie „Remote“ oder „Remote 1“ für neue Forts.
+   Alle 176 Aufrufe (73 Root, 49 ICE, 49 HQ, fünf R&D) blieben unverändert.
+   Vier davon stammen aus dem seit Dots Basis hinzugekommenen Fall zur
+   Zählerreserve. Auch die 16 Replay-Aufrufe in den beiden mit U14
+   gemeinsamen Dateien stimmen überein. Neun Originaltests und drei
+   Gegenproben bestätigten Reihenfolge, Aufdeckzustand und Wiederverwendung
+   von Instanzen. Alle elf Zustandsfingerabdrücke blieben gleich.
+3. 12 Gruppen mit 37 Deklarationen betreffen Replay. Die sieben
+   identischen Proteus-Prüfungen sind [mit U14 zusammengeführt](#p2-aufträge-aus-rge-21-und-rge-23).
+   Ereignisse nach Loglänge
    abzuschneiden setzt einen gemeinsamen Anfang voraus. Eine Auswahl
    nach Zustandsversion und zusätzliche Prüfungen von `validateGameState`,
    Replay-Erfolg oder Endhash haben jeweils eigene Aussagekraft.
@@ -1392,8 +1539,17 @@ jetzt ausdrücklich. Für den nächsten Abgleich
 `git diff --name-status cc7ddd1179 HEAD -- packages/engine/src packages/engine/vitest.config.ts`
 verwenden und die Änderungen gegen die Dateiliste jedes Auftrags prüfen.
 
-Die 26 hinzugekommenen Pfade sind in der ursprünglichen Auftragsliste
-nicht enthalten. Für die lokale Nachprüfung gilt folgende Zuordnung.
+Am Prüfstand `5e36643546` stehen 1.383 unveränderten und 254 geänderten
+Originalpfaden 37 neue Pfade gegenüber. Die 1.674 Pfade einschließlich
+Konfiguration enthalten 608 Testdateien. Dieser Vergleich ist ein
+Inventar. Die Einzelprüfung der ursprünglichen Serie bleibt an ihre Basis
+gebunden. Elf neue Pfade seit `b19d0b6857` gehören zu den
+[Testhilfen und Vorschauen aus U09 und U11](#p2-aufträge-aus-rge-18-und-rge-20),
+[U12 bis U14](#p2-aufträge-aus-rge-21-und-rge-23),
+[U15 und U16](#weitere-gemeinsame-testhilfen) sowie zur privaten
+Stapelsuche mit [Mantis](../../../packages/engine/src/index-tests/mechanics/mantis-private-search.test.ts)
+und [Testaufbau](../../../packages/engine/src/test-fixtures/private-stack-search-fixture.ts).
+Die folgenden 26 Pfade kamen bis `b19d0b6857` hinzu.
 
 | Fachpaket | Neuer Pfad | Entscheidende Gegenprobe |
 | --- | --- | --- |
@@ -1582,8 +1738,9 @@ bezahlt beim ersten Lesen für Snapshot und Kopie. Wiederverwendung kann
 diesen Aufwand ausgleichen. Aus einer Stellung lässt sich keine
 Beschleunigung für ganze Partien ableiten.
 
-**Nächste Messung mit kleinem Umfang.** In einem isolierten Prüfprozess
-die tatsächliche Zahl identischer Abfragen pro Entscheidung erfassen.
+**Weitere Messungen.** [O6](#o6-doppelte-abfragen-in-der-korp-vorschau)
+erfasst die Abrufe innerhalb einer konkreten Vorschau. Offen ist die
+Häufigkeit identischer Abfragen über eine gesamte Entscheidung hinweg.
 Hauptphase, große ICE-Auswahl, unterbrochene Zahlung sowie kurze und
 lange Historie getrennt messen. Laufzeitverteilung und Speicheraufwand
 für Erzeugung, Vergleich, Kopie und Ereignisprojektion vergleichen.
@@ -1593,9 +1750,14 @@ anderem Geschwisterzweig muss verschiedene Ergebnisse erlauben.
 
 ## Fortsetzung und Aufbewahrung
 
-1. Zuerst diese Seite, den [Projektstatus](../../codex/CODEX_STATUS.md#proper-engine)
+1. Zuerst diese Seite, den [Entwicklungsstatus](../../entwicklungsstatus.md#proper-engine)
    und die zugehörige Dot-Seite lesen. Prüfstand, offene Pfade und Ausgangscommit
    vergleichen. Bei abweichenden Angaben die konkreten Dateinachweise zählen.
+   Für Proper Engine übernimmt Dot die eigenständig in der Cloud
+   ausführbaren Prüfserien und Gegenproben. Codex grenzt die Aufträge ab,
+   stellt die Quellen bereit und prüft die Rückgaben gezielt gegen den
+   aktuellen lokalen Stand. Gültige Nachweise wiederverwenden. Lokal
+   verbleiben insbesondere nicht übertragbare Messungen und die Integration.
 2. Die Regel aus CardSpec und Errata gegen das aktuelle Angebot, die
    Zustandsänderung und die sichtbare Folge prüfen. Eine Vermutung bleibt
    bis zur Reproduktion als solche gekennzeichnet. Die

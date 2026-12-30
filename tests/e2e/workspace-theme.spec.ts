@@ -168,7 +168,7 @@ test("the running game reuses the start screen panel styles in both themes", asy
         );
     }
     if (mode === "white") {
-      await page.locator(".optionsTabs button").nth(1).click();
+      await page.getByRole("tab", { name: "Darstellung", exact: true }).click();
       await page.locator(".themeToggle button").first().click();
       await open("game");
     }
@@ -176,7 +176,11 @@ test("the running game reuses the start screen panel styles in both themes", asy
   await page.setViewportSize({ width: 390, height: 844 });
   await open("catalog");
   const nav = page.locator(".activeWorkspaceNav");
-  await expect(nav.getByRole("button")).toHaveCount(6);
+  for (const id of ["game", ...Object.keys(panels)]) {
+    await expect(
+      nav.locator(`[aria-describedby="workspace-nav-tooltip-${id}"]`),
+    ).toHaveCount(1);
+  }
   for (const button of await nav.getByRole("button").all()) {
     await expect(button).toBeInViewport({ ratio: 1 });
   }

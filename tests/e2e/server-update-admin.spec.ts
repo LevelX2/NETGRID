@@ -94,6 +94,7 @@ for (const [locale, messages] of [
   test(
     "selects and binds an exact update build in " + locale,
     async ({ page }) => {
+      await page.clock.install();
       let plan: Record<string, unknown> = base;
       let stableStatus = "ready";
       let signedIn = true;
@@ -246,7 +247,7 @@ for (const [locale, messages] of [
       await page.getByRole("link", { name: "Status" }).click();
       await expect(page.getByText("Fixture status")).toBeVisible();
       const inactivePreviews = previews;
-      await page.waitForTimeout(3300);
+      await page.clock.fastForward(3300);
       expect(previews).toBe(inactivePreviews);
       await page.getByRole("link", { name: "Updates" }).click();
       await expect(

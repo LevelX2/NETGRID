@@ -9,7 +9,7 @@ import {
   SlidersHorizontal,
   User,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslations } from "use-intl/react";
 import { ReportIssue, type ReportOptions } from "./ReportIssue";
 import { PlayerPortrait } from "../account/PlayerPortrait";
@@ -83,6 +83,25 @@ export function ActiveMatchWorkspaceNav({
 }) {
   const t = useTranslations("AppShell.navigation");
   const portraitId = useProfilePortrait();
+  const optionsButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (workspace !== "options") return;
+    const returnToGame = (event: KeyboardEvent) => {
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.repeat ||
+        document.querySelector("dialog[open], :popover-open")
+      )
+        return;
+      event.preventDefault();
+      onWorkspace("game");
+      optionsButton.current?.focus();
+    };
+    window.addEventListener("keydown", returnToGame);
+    return () => window.removeEventListener("keydown", returnToGame);
+  }, [workspace, onWorkspace]);
   const items: Array<{
     id: ActiveMatchWorkspace;
     label: string;
@@ -90,20 +109,6 @@ export function ActiveMatchWorkspaceNav({
     description: string;
     icon: ReactNode;
   }> = [
-    {
-      id: "catalog",
-      label: t("catalog"),
-      title: t("openCatalog"),
-      description: t("catalogHelp"),
-      icon: <ListFilter size={16} />,
-    },
-    {
-      id: "decks",
-      label: t("decks"),
-      title: t("openDecks"),
-      description: t("decksHelp"),
-      icon: <Layers3 size={16} />,
-    },
     {
       id: "games",
       label: t("games"),
@@ -117,6 +122,20 @@ export function ActiveMatchWorkspaceNav({
       title: t("openRecent"),
       description: t("recentHelp"),
       icon: <Award size={16} />,
+    },
+    {
+      id: "catalog",
+      label: t("catalog"),
+      title: t("openCatalog"),
+      description: t("catalogHelp"),
+      icon: <ListFilter size={16} />,
+    },
+    {
+      id: "decks",
+      label: t("decks"),
+      title: t("openDecks"),
+      description: t("decksHelp"),
+      icon: <Layers3 size={16} />,
     },
     {
       id: "options",
@@ -160,6 +179,10 @@ export function ActiveMatchWorkspaceNav({
           <button
             className={`button activeWorkspaceButton ${workspace === item.id ? "active" : ""} ${item.id === "game" && workspace !== "game" ? "runningGame" : ""}`}
             key={item.id}
+            ref={item.id === "options" ? optionsButton : undefined}
+            aria-keyshortcuts={
+              item.id === "game" && workspace === "options" ? "Escape" : undefined
+            }
             onClick={() => onWorkspace(item.id)}
             type="button"
             aria-label={item.title}

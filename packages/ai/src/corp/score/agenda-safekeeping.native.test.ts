@@ -730,3 +730,74 @@ it("revalidates custody after the Runner installs a decoder instead of retaining
   });
   expect(next.action.type).not.toBe("advance_card");
 });
+
+it.each([9, 10])(
+  "keeps the native agenda custody reserve ahead of optional delayed campaign income with %s credits",
+  (credits) => {
+    const game = agendaRiskFixture({
+      name: `agenda-safekeeping-campaign-${credits}`,
+      credits: 6,
+      agendaCount: 1,
+      agendasInHq: 1,
+      handIceCount: 1,
+      agendaDefinitionId: 405,
+      iceDefinitionId: 445,
+      additionalCorpCards: [{ definitionId: 538, zone: "hq" }],
+    });
+    // Controlled starting asset; actual installation, window and payment are native.
+    game.installIce("rd");
+    game.installIce();
+    const protectedFort = game.state.corp.servers.find(
+      (s) =>
+        s.id !== "rd" &&
+        s.id !== "hq" &&
+        s.id !== "archives" &&
+        s.ice.length > 0,
+    )!;
+    const install = game.decide();
+    expect(install.action).toMatchObject({
+      type: "install_card",
+      payload: { placement: "root", serverId: protectedFort.id },
+    });
+    game.apply(install.action, install.decision.selectedChoices);
+    game.nextCorpTurn();
+    // Controlled tail adds the rezzable campaign only after the actual mandatory draw.
+    RealEngineFixtureBuilder.forState(game.state).withCorpRemoteRoot("r2", 538);
+    const source = game.state.corp.servers
+      .find((s) => s.id === "r2")!
+      .root.find((id) => game.state.cardInstances[id]!.definitionId === 538)!;
+    game.state.corp.clicks = 0;
+    game.state.corp.credits = credits;
+    game.state.runner.credits = 1;
+    const before = structuredClone(game.state);
+    const rez = game
+      .input()
+      .legalActions.find((a) => a.type === "rez_card" && a.source === source)!;
+    expect(rez.costs).toEqual([{ credits: 4 }]);
+    const selected = game.decide();
+    const portfolio = residentPlanPortfolioSnapshot(game.input())!;
+    const held = portfolio.instances
+      .filter((p) => p.moduleId === "corp.score_agenda")
+      .map((p) => p.moduleState as ScoreState)
+      .find((s) => s.signal.agendaInstanceId === install.action.source)!;
+    expect(
+      corpAgendaSafekeepingCreditReserve(game.input(), [held.signal], "P4"),
+    ).toBe(6);
+    expect(selected.action.type).toBe(credits === 9 ? "end_turn" : "rez_card");
+    expect(selected.trace.selectedPlan?.moduleId).toBe(
+      credits === 9 ? "corp.complete_turn" : "corp.economy",
+    );
+    if (credits === 10) expect(selected.action.actionId).toBe(rez.actionId);
+    game.apply(selected.action, selected.decision.selectedChoices);
+    expect(game.state.corp.credits).toBe(credits === 9 ? 9 : 6);
+    expect(game.state.cardInstances[source]!.rezzed).toBe(credits === 10);
+    const replay = replayEvents(
+      before,
+      game.state.eventLog.filter(
+        (e) => e.stateVersionAfter > before.stateVersion,
+      ),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(game.state));
+  },
+);

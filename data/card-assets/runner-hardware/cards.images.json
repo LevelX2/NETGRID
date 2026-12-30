@@ -5,7 +5,7 @@
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "assetDirectory": "generated-runner-hardware",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "09f1e7bf439e1b7037402b9d0391597694aa267fd63e2b1fe94b9b628b1e4a41",
+  "frameSHA256": "2466dd1a2c03de0451bfe24100abd43130256394c97f3e56aeab4a0d5b5371f2",
   "rendererSHA256": "0bf102eb8358bc592c62dd52b54269984f1f87d35f89e43e8d6cec92f343888d",
   "cards": [
     {
@@ -1249,11 +1249,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_143_techtronica-utility-suit.png",
-        "sha256": "1bf56fd74a75078d8b6dc0dc51a891a1210d969d5303a81d4fb59dec330c4b72"
+        "sha256": "332a99f8b47870f8c5b308fa2fe2878a548a222fb2b08fa92aca5be19aa62d62"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_143_techtronica-utility-suit-de-87b063cf6a7109f2.webp",
-        "sha256": "87b063cf6a7109f2456153e3aecb99ce90267148a85ce8d5f12007168967d87d",
+        "file": "generated-runner-hardware/onr_v1_143_techtronica-utility-suit-de-0e071bd385219908.webp",
+        "sha256": "0e071bd3852199084828d8237d946de7fef5b5fde57f84987ffbf38ab2b6a125",
+        "byteSize": 526504,
         "layout": {
           "ruleFont": 28.5,
           "titleFont": 48.5,
@@ -1261,12 +1262,12 @@
           "bottom": 930.3899999999998,
           "limit": 977,
           "lineCount": 7
-        },
-        "byteSize": 554406
+        }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_143_techtronica-utility-suit-en-3dcf979b02fb1a0c.webp",
-        "sha256": "3dcf979b02fb1a0c00a5b9d54e08d1033af737a950d3a08890fd5ec248c2f3c6",
+        "file": "generated-runner-hardware/onr_v1_143_techtronica-utility-suit-en-7ab9d6ce2b9d9aaf.webp",
+        "sha256": "7ab9d6ce2b9d9aaf03edaee184e19d8ffcfc7679bb6e41d696d48c83999dd3a4",
+        "byteSize": 527830,
         "layout": {
           "ruleFont": 28,
           "titleFont": 50.5,
@@ -1274,13 +1275,12 @@
           "bottom": 925.1200000000001,
           "limit": 977,
           "lineCount": 7
-        },
-        "byteSize": 565924
+        }
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_v1_143_techtronica-utility-suit-fr-936825738f33836e.webp",
-        "sha256": "936825738f33836e4687f7be0c448f0b3c8a9cf26cd836dec133f68d06e7dcc9",
-        "byteSize": 566838
+        "file": "generated-runner-hardware/onr_v1_143_techtronica-utility-suit-fr-19b97f92ba4b5023.webp",
+        "sha256": "19b97f92ba4b5023a57c2349869036b9b67fa365f5d4c6fbfe625875eb1e048a",
+        "byteSize": 526700
       }
     },
     {
@@ -1555,11 +1555,12 @@
       },
       "artwork": {
         "file": "art/onr_proteus_135_cortical-stimulators.png",
-        "sha256": "f16e890d3ff2f60e8eaacc071af5ad8d94ca6e54895a6148c75946e488de40e6"
+        "sha256": "f016956f029a997153722329ad95088dfdcb12b42023b7466a347161993aa25b"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_proteus_135_cortical-stimulators-de-b872d0d403629822.webp",
-        "sha256": "b872d0d40362982234429960c170fcdfafb9719caca95f56a8013f51650d2588",
+        "file": "generated-runner-hardware/onr_proteus_135_cortical-stimulators-de-32edf4ebe169c3de.webp",
+        "sha256": "32edf4ebe169c3de823ed0c97db43140518a0342d27151ab4a0b41cf9f5ba0a8",
+        "byteSize": 393470,
         "layout": {
           "ruleFont": 36,
           "titleFont": 55,
@@ -1567,12 +1568,12 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        },
-        "byteSize": 419742
+        }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_proteus_135_cortical-stimulators-en-0449a3840bbbbd9f.webp",
-        "sha256": "0449a3840bbbbd9f16e3fef1bc54f4bb5f2a16d380765c8b5d4956cc69fd00c9",
+        "file": "generated-runner-hardware/onr_proteus_135_cortical-stimulators-en-b8113a5a79d08689.webp",
+        "sha256": "b8113a5a79d0868954d8bbd2832a69d88577824d830dfb51b264ffc21973715b",
+        "byteSize": 390810,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1580,13 +1581,12 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        },
-        "byteSize": 416852
+        }
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_proteus_135_cortical-stimulators-fr-ecf922a9bb464ae3.webp",
-        "sha256": "ecf922a9bb464ae37b6fdacd2dad4dd71056d5a78e9591f0aad1895517983933",
-        "byteSize": 420492
+        "file": "generated-runner-hardware/onr_proteus_135_cortical-stimulators-fr-d83f862edd57c166.webp",
+        "sha256": "d83f862edd57c1668c67ae74bc02562cd57e7bbddf302f6bd69dd71088b8a754",
+        "byteSize": 391632
       }
     },
     {

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useId, useState } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import type {
   CSSProperties,
   FormEvent,
@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { LocaleSelect } from "../i18n/LocaleSelect";
 import { useTranslations } from "use-intl/react";
+import { useModalFocus } from "../features/app-shell/useModalFocus";
 import type { MaintenanceCapabilities } from "./maintenance/maintenance-sections";
 
 export type MaintenanceAuthStatus =
@@ -279,8 +280,11 @@ export function useMaintenanceAuth(
 export function MaintenancePasswordInput({
   style,
   id,
+  inputRef,
   ...props
-}: Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
+}: Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
+  inputRef?: React.Ref<HTMLInputElement>;
+}) {
   const t = useTranslations("Account.panel");
   const generatedId = useId();
   const inputId = id ?? generatedId;
@@ -293,6 +297,7 @@ export function MaintenancePasswordInput({
     <span style={{ display: "flex", gap: 6, minWidth: 0 }}>
       <input
         {...props}
+        ref={inputRef}
         id={inputId}
         type={visible ? "text" : "password"}
         style={{ ...style, flex: 1, minWidth: 0 }}
@@ -535,6 +540,13 @@ export function MaintenanceReauthenticationDialog({
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AuthErrorKey | "">("");
+  const dialogRef = useRef<HTMLElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  useModalFocus({
+    dialogRef,
+    initialFocusRef: passwordRef,
+    ...(!busy ? { onDismiss: onCancel } : {}),
+  });
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setBusy(true);
@@ -556,6 +568,8 @@ export function MaintenanceReauthenticationDialog({
     <div style={dialogBackdrop} role="presentation">
       <section
         style={dialog}
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="maintenance-reauth-title"
@@ -587,7 +601,7 @@ export function MaintenanceReauthenticationDialog({
             hidden
           />
           <MaintenancePasswordInput
-            autoFocus
+            inputRef={passwordRef}
             disabled={busy}
             autoComplete="current-password"
             aria-label={t(

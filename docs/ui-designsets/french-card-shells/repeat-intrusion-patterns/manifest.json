@@ -118,11 +118,11 @@
       "collectorNumber": "RIP-C009",
       "title": "Technologie RIP",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c009.png",
-      "artSHA256": "47473901c08d88a2854434d23d44bbd048b4c950c7bbd593dd066e7b1cb739fd",
+      "artSHA256": "dedb289b2c746f5a2ad0b74bf58a9245f4874ed1cab4b8e2e493f9f2161b3e80",
       "frenchRulesSHA256": "13b820205cf381304d71fcbf697fb3d882f08647350484af870f3b62afea9725",
       "printedSpecSHA256": "011c4cb2f40ae6d9b745651ae35401d5ebf9137fe90f824287726c61485eba18",
       "file": "repeat_intrusion_patterns_rip-c009-fr-sans-titre.webp",
-      "sha256": "88256e662c3eb331190336836f3d12c68766872eb14fd331881b87fc6b3edf88",
+      "sha256": "66faf5eaccdb8d30b7b6f26012e0c6a6a909c7ea184f46c7f79c1c278f3fd7b4",
       "ruleFont": 36
     },
     {
@@ -235,11 +235,11 @@
       "collectorNumber": "RIP-C018",
       "title": "Désassembleur",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c018.png",
-      "artSHA256": "04f0d614a03d474a0b15392d347fbfbedd6540107002476beb0113059934305b",
+      "artSHA256": "5709c6886f9fd996182ceebaa64abbe77c5d7794c0c55147b5288ac5048dfe9d",
       "frenchRulesSHA256": "8b2437cf27957d19b4b06118bb52877227b148464020711bb06afe2fe9b890c6",
       "printedSpecSHA256": "c956c9502e15747397a407148a2c954d0a2f5a1978fbaaebcf691e472530c30f",
       "file": "repeat_intrusion_patterns_rip-c018-fr-sans-titre.webp",
-      "sha256": "5b074a6770db15ebf63032a9a6a79f15a72335261af9a72619bb8ef1f576e161",
+      "sha256": "58882e2f8c98df6fa8547e125b31ce8530bb12080fc3ed7f8aaf6d1c1fead08c",
       "ruleFont": 36
     },
     {
@@ -313,11 +313,11 @@
       "collectorNumber": "RIP-C024",
       "title": "Jack l’Éventreur",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c024.png",
-      "artSHA256": "699593a4f5036a6574c4ea3c7cf6f04f41296b038499e39627a840d6a88b7ef1",
+      "artSHA256": "3d4b19a7a4f79710cdf3c9a0ed11019c913cf24552bd1188c1d2dbcc574f1b4b",
       "frenchRulesSHA256": "e76dd3756f20a23da44dc0d81715e600061263d65371a02984bc37d44f3853a3",
       "printedSpecSHA256": "68038bd88199bd763351142b1b182a0930df3fe21914a09bb210d9436d4255a5",
       "file": "repeat_intrusion_patterns_rip-c024-fr-sans-titre.webp",
-      "sha256": "af532d37ae098eb19d37d5955713e7784ae7cb710c4d9aeb943293d010766a0d",
+      "sha256": "70468e54598488d33245e96f9a30064b58a760c4df46b5a2ffe2b2a1d56ac277",
       "ruleFont": 36
     },
     {
@@ -404,11 +404,11 @@
       "collectorNumber": "RIP-C031",
       "title": "Passage sous surveillance",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c031.png",
-      "artSHA256": "d9d5aebb3e31331c8406fc25a6e072968c17e9d9a7dd66d0b5336af67d40052d",
+      "artSHA256": "87440f548dfc9f9bd12841951578ec071eb2767032931939709f8748bb50bd22",
       "frenchRulesSHA256": "a21e7c8fbafc3d57cf945ce147e3c18060f294ce9de830bf4781195b080de4e7",
       "printedSpecSHA256": "1c9fad488fb0770df78049a38a2644d464701d91ad9c613c12ec3592639d2668",
       "file": "repeat_intrusion_patterns_rip-c031-fr-sans-titre.webp",
-      "sha256": "308455373412f049d5b8c315edddae1cd52a7f5822052d70571e52804c14ba23",
+      "sha256": "67937a7f5c67bb0e598601d9e168dd4f4cbadf3bd0f1387651ac4dfe2494ec32",
       "ruleFont": 36
     },
     {
@@ -495,11 +495,11 @@
       "collectorNumber": "RIP-C038",
       "title": "Tourbillon des possibles",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c038.png",
-      "artSHA256": "54c81c1b215254a7c352d8e4ccaf7c45ad33aeb66c077ab79d96f8177c1c2ca7",
+      "artSHA256": "cf42f98c829de604c418a3dee98e01212f39f8fd63dc3bbb323fde26c287c07f",
       "frenchRulesSHA256": "499dd2edd3bd2d74ade1adb8fb3fd4dc1ec38f3f554600eb55bc7a6329462912",
       "printedSpecSHA256": "a2e36041187f6d5fd48472679c0a187965fafb45900117e3a2a8bcd14a1bbec4",
       "file": "repeat_intrusion_patterns_rip-c038-fr-sans-titre.webp",
-      "sha256": "c93aa131592169d8f9c53642b1526b9bf767a6ffbbc25a75815ec683587b53ea",
+      "sha256": "9c8565b7bbe039e3454fd24c6530c267c8d15aee0e1afd18fbf27c575aeb6f1d",
       "ruleFont": 31.5
     },
     {
@@ -768,11 +768,11 @@
       "collectorNumber": "RIP-C059",
       "title": "Débit frauduleux",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c059.png",
-      "artSHA256": "e1bcbde2f13d2c876d5ef793fc1f1288030a4e4c9d803e739d3f31cd4b776b04",
+      "artSHA256": "8a9f250bc64ed1ca95a4bd4a49b2bb4cf46d222b5cf480a3ab1bb4167ea12046",
       "frenchRulesSHA256": "827d9b0b442c4a6a1ae64868ecb7c839c71965d81f77f3fba075cd21094f8fb2",
       "printedSpecSHA256": "0285bb5266df0608feabc9aab6cc93fa93dc9f3a4b7a9f74348a82a9c6e97f77",
       "file": "repeat_intrusion_patterns_rip-c059-fr-sans-titre.webp",
-      "sha256": "58814db834e10b16eff0134f79d7b569b9cb7416663e694ea002348112f72bda",
+      "sha256": "6952a71ae3182f3549fb918c81c1ec3a179ea9e11215d84f50f9ea896a47d356",
       "ruleFont": 36
     },
     {
@@ -937,11 +937,11 @@
       "collectorNumber": "RIP-C072",
       "title": "JI3",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c072.png",
-      "artSHA256": "8f6972662c37328e464a58c85098a968c6840fc064f629860e1312b5751de6af",
+      "artSHA256": "fd82d63f8bccadba70c1ad6a131e8207a6abca746e175283f9b45dd3beb0100f",
       "frenchRulesSHA256": "2ec12671ad8645fd66b560badd7e7517e8f0e78512b05fa6b15c67329595acb1",
       "printedSpecSHA256": "2da70864d15e67585192619fbb49c5317b9c206472ddff4e41067d1244da55c2",
       "file": "repeat_intrusion_patterns_rip-c072-fr-sans-titre.webp",
-      "sha256": "b5177900794cbe801d09062e191826400856c5f10df51ca340dda46bdc353d10",
+      "sha256": "da58549be6e9ca78ad884e2c208fcabffef534046db396e8ef20a51bf971176e",
       "ruleFont": 36
     },
     {
@@ -1184,11 +1184,11 @@
       "collectorNumber": "RIP-R014",
       "title": "Accès permanent",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r014.png",
-      "artSHA256": "05546958cc0bbc42560513d2b292b8165aaa18fe09e14c4581afd524b09f4e35",
+      "artSHA256": "5477f3665f8a149fde2cd64dc6402a17284b1dd286ad83a211ca15cfa1b22a24",
       "frenchRulesSHA256": "95e8f70bae0ec8a59d67563723b764e3ea800812cc90d17726355b0d8baab69e",
       "printedSpecSHA256": "0a404df02a105499749090af32709db142a971a1b7ff383ae2172c3885f70bed",
       "file": "repeat_intrusion_patterns_rip-r014-fr-sans-titre.webp",
-      "sha256": "83792731ea570fb9b81b0b6141edf8a88b97f0332392f462f87a0de616f34062",
+      "sha256": "708749031fbcb8a53a4ba4007260c8f940e03d8c5eccbfab4b9881cb293b076b",
       "ruleFont": 36
     },
     {
@@ -1210,11 +1210,11 @@
       "collectorNumber": "RIP-R016",
       "title": "Fusil",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r016.png",
-      "artSHA256": "fe423276ac86a003964b2db44b66e1fd4f72c2eedf48f319fa4661447f211067",
+      "artSHA256": "0634767d1d882ef89c6c878d83320b3bd27746f90055c73995c6ab07feec3765",
       "frenchRulesSHA256": "c57f10dffa78d240965751b3eddc1a501e7b09f7887df07054e77a54f4ccf292",
       "printedSpecSHA256": "afe7071242b818948acc06d4177c33b70fafbd24c092306857767c2c0bf91bcd",
       "file": "repeat_intrusion_patterns_rip-r016-fr-sans-titre.webp",
-      "sha256": "bd49424c38b97e1ddcca3e593ecc83fe5d488d5c1fa04536a1f356d562bcd0f2",
+      "sha256": "f7deb04fc74e414de3cbb1defae677024c0d986d043f7cbaf969659391e57337",
       "ruleFont": 36
     },
     {
@@ -1600,11 +1600,11 @@
       "collectorNumber": "RIP-R046",
       "title": "Prototype de puce accélératrice ZZ37",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r046.png",
-      "artSHA256": "ef7dc0febe92e6aebcd7985175744390613659e87c259d46bbf1d707115c1c8d",
+      "artSHA256": "3e73ac1a899aa4984570273f3d08dd361e7b2df16dcb6764a7944b141a99d58d",
       "frenchRulesSHA256": "71a0b3054cdf77dbd7a83cafca2f4be8ea2046d32a056d7aeb8d53129554e84d",
       "printedSpecSHA256": "1ed0874510c0d3024b56552d2aa2802f074084ddb64c32c52ec920909f4f017d",
       "file": "repeat_intrusion_patterns_rip-r046-fr-sans-titre.webp",
-      "sha256": "d9c7d7c44cfb6f8d246cab774277168a2cb29899dabda045054cec1946a8e19a",
+      "sha256": "ede5652c73f41c6e2d3221f9fb43113e50205b60629300fe6f1690c001f7457c",
       "ruleFont": 33
     },
     {
@@ -1977,11 +1977,11 @@
       "collectorNumber": "RIP-R075",
       "title": "Licence WNS",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r075.png",
-      "artSHA256": "852129704fc617d609dbda9e1193f06d9fb225f02af3598f272d5ec3b00ebe8f",
+      "artSHA256": "2c598803020eec5e932e79bd1ad616375052ef88fe8ba7e94b19a81f93ee01da",
       "frenchRulesSHA256": "8aa47d396a57d7bc3d56a1a899e9df9240d4789af2f1abbf8211b2f07d34597d",
       "printedSpecSHA256": "bbdade7d77036151fe4d91a037aef0e083052660b9e39b5ed2b85d0cd44ae795",
       "file": "repeat_intrusion_patterns_rip-r075-fr-sans-titre.webp",
-      "sha256": "c7bf0015c221c041ea8d545c4944f91d46e38b9051c667474d2fb23a32f56caa",
+      "sha256": "b5561d7a10f6e4c1cdf469b798c44aba9e24d58860a6f637bcc6f94c991750cd",
       "ruleFont": 33.5
     },
     {
@@ -1990,11 +1990,11 @@
       "collectorNumber": "RIP-R076",
       "title": "Licence WorldSat",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r076.png",
-      "artSHA256": "903e90f32bbbc1fbb70bf0bb9f562ed10abe69f4ef08c7c9f46dba9d40942917",
+      "artSHA256": "16c2fa26a9d15fbf79e19e54e30bfae102c024a2fc5133bb4a54c3c8d066ee6e",
       "frenchRulesSHA256": "66cd79f3424e77bde3a7cb0a3ff9e3a4426b555f6a3a01f454443505ac4f9e71",
       "printedSpecSHA256": "1201ee862f47ce89ec44681c5eb80f54d32ea4962ab4e8f1abda1ed25ab671fb",
       "file": "repeat_intrusion_patterns_rip-r076-fr-sans-titre.webp",
-      "sha256": "e6d5e096c134c336355a01a1d804685dc2119162d2da4a1efb606f42f9610f31",
+      "sha256": "09c4a78b491709c5dd9ba4cc6350e9d5a7c914ddc421797eecb7cc205f5770bd",
       "ruleFont": 36
     },
     {

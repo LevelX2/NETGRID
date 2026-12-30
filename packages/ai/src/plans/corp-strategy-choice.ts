@@ -124,7 +124,9 @@ export type CorpStrategyRequest = {
   compete?: ReturnType<
     typeof import("../simulation/corp-plan-competition").preparePlanCompetition
   >["compete"];
-  forecast?: import("@netgrid/engine").CorpTurnForecast;
+  forecast?: import("@netgrid/engine").CorpTurnForecast & {
+    compareDefense?: import("../simulation/corp-funded-window").DefenseComparison;
+  };
   clickQuote?: import("../simulation/corp-first-click").ClickQuote;
   plan?: import("./corp-position-plan").CorpPositionPlan;
   independentActions?: true;
@@ -270,6 +272,12 @@ function reviewActions(
   outlooks: CorpPositionOutlook[] | undefined,
   rows: readonly { index: number; total: number }[] | null | undefined,
   protectedInstall?: number,
+  drawOrder?: ReturnType<
+    typeof import("../simulation/corp-draw-order").compareDrawOrder
+  >,
+  drawReview?: ReturnType<
+    typeof import("../simulation/corp-hand-outlook").reviewHandDraws
+  >,
 ) {
   const { input } = source;
   const before = outlooks?.[0]?.before;
@@ -285,10 +293,20 @@ function reviewActions(
     const id = action.actionId;
     const slots = slotsByAction.get(id) ?? [];
     const key = { action: id, slots };
+    const closing = source.domain.closingRez;
+    const comparison = closing?.reviews.find((review) => review.action === id);
+    const draw = drawReview?.draws.find(
+      (d) => d.action === id && slots.includes(d.index),
+    );
     if (action.type === "end_turn")
       return {
         ...key,
-        reason: input.playerView.own.clicks ? "unused_capacity" : "completion",
+        reason:
+          closing?.exit === id && closing.wait
+            ? "compared_wait"
+            : input.playerView.own.clicks
+              ? "unused_capacity"
+              : "completion",
         ...(before
           ? {
               wait: {
@@ -327,11 +345,15 @@ function reviewActions(
     function reason() {
       if (protectedInstall !== undefined && slots.includes(protectedInstall))
         return "protected_score";
+      if (comparison && comparison.reason !== "open" && !priced.length)
+        return comparison.reason;
       if (block && !priced.length) return block;
       if (!slots.length)
         return exclusion ? exclusion.reason : "no_executable_binding";
       if (!outlook) return "admitted";
       if (priced.length) return "priced";
+      if (draw?.best || (drawOrder && slots.includes(drawOrder.draw)))
+        return "conditional_value";
       if (value?.requiresProjectQuote) return "missing_project_quote";
       if (value?.replacesAsset) return "unpriced_asset_loss";
       if (value?.rootActivation === "unpriced") return "unpriced_activation";
@@ -344,8 +366,23 @@ function reviewActions(
     return {
       ...key,
       reason: reason(),
+      ...(draw?.best ? { conditionalValue: draw.best.estimate.value } : {}),
+      ...(drawOrder && slots.includes(drawOrder.draw)
+        ? { conditionalValue: drawOrder.estimate.early }
+        : {}),
       ...(step ? (step.known ? { effect } : { boundary: step.reason }) : {}),
-      ...(priced.length ? { value: Math.max(...priced) } : {}),
+      ...(priced.length
+        ? {
+            value: Math.max(...priced),
+            // A pending or pruned continuation can still improve this start.
+            // The number describes achieved endings only.
+            valueScope: slots.some(
+              (i) => outlooks?.[i]?.limited || outlooks?.[i]?.review?.pruned,
+            )
+              ? ("best_measured" as const)
+              : ("searched_ends" as const),
+          }
+        : {}),
     };
   });
 }
@@ -366,6 +403,7 @@ export function compareCorpStrategies(
   reuseStarts?: (hqHead: string) => readonly TurnRemainderSearchLine[],
   advanceStarts?: () => readonly TurnRemainderSearchLine[],
   prior?: import("./turn-plan-commitment").TurnPlanCommitment,
+  reviewedCandidate?: string,
 ) {
   const { input } = s;
   if (
@@ -1047,6 +1085,8 @@ export function compareCorpStrategies(
             central: !!central,
             transfer: !!transfer,
             independentActions: request.independentActions === true,
+            freeComparison: !!free && !block,
+            ...(reviewedCandidate ? { reviewedCandidate } : {}),
             parallelAdvances: advances.length > 0,
             soleRd,
             ...(guarded && rdDraw ? { rdDraw } : {}),
@@ -1091,12 +1131,23 @@ export function compareCorpStrategies(
       ? competition.rows.map((row) => row.total)
       : null
     : (evaluated?.values ?? null);
+  const drawOrder =
+    competition && "drawOrder" in competition
+      ? competition.drawOrder
+      : undefined;
+  const drawReview =
+    competition && "drawReview" in competition
+      ? competition.drawReview
+      : undefined;
   let selected =
-    competition?.reason === "change"
-      ? competition.leaders[0]!
-      : free && followUp
-        ? followUp.index
-        : referenceIndex;
+    drawReview?.preferred ??
+    (drawOrder?.preferred
+      ? drawOrder.draw
+      : competition?.reason === "change"
+        ? competition.leaders[0]!
+        : free && followUp
+          ? followUp.index
+          : referenceIndex);
   let trial: import("./corp-measured-choice").MeasuredTrial | undefined;
   if (values && !competition) {
     const best = Math.max(...values);
@@ -1223,6 +1274,7 @@ export function compareCorpStrategies(
       ...(competition ? { competition } : {}),
       ...(independent
         ? {
+            ...(s.domain.closingRez ? { closingRez: s.domain.closingRez } : {}),
             actionReviews: reviewActions(
               s,
               entries,
@@ -1232,6 +1284,8 @@ export function compareCorpStrategies(
               outlooks,
               competition?.rows,
               free ? followUp?.index : undefined,
+              drawOrder,
+              drawReview,
             ),
           }
         : {}),

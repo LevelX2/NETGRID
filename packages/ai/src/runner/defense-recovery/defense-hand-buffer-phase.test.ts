@@ -217,6 +217,85 @@ describe("Defense hand-buffer phase ownership", () => {
     expect(dispositions().some((entry) => entry.actionId === shield.actionId)).toBe(false);
   });
 
+  it("defers other defense support only while the exact next-turn tag protection owns the phase", () => {
+    const f = fixture(0);
+    f.defense.handSize = f.defense.minimumHandBuffer;
+    f.defense.handBufferActionIds = [];
+    const specs = [
+      ["fall-guy", 373, "resource", 0],
+      ["armored-fridge", 333, "hardware", 3],
+      ["wilson", 399, "resource", 4],
+    ] as const;
+    const installs = specs.map(([source, definitionId, type, credits]) => {
+      f.input.playerView.own.gripOrHq.push(
+        visibleCard(source, "runner", type, {
+          definitionId,
+          installCost: credits,
+        }),
+      );
+      return legalAction(
+        `rc.${source}`,
+        "runner",
+        "install_card",
+        "Install",
+        { credits, clicks: 1 },
+        { source, payload: { cardId: source } },
+      );
+    });
+    f.input.legalActions.push(...installs);
+    const candidates = buildActionSemanticCandidates({
+      legalActions: f.input.legalActions,
+      observerSide: "runner",
+      stateVersion: 1,
+      visibleSourceDefinitionsByInstanceId: Object.fromEntries(
+        specs.map(([source, definitionId]) => [source, definitionId]),
+      ),
+    });
+    const [tag, fridge, wilson] = installs;
+    f.defense.defenseSupportInstallActionIds = installs.map((a) => a.actionId);
+    f.defense.nextCorpTurnTagProtectionActionIds = [tag!.actionId];
+    const args = {
+      actionCandidates: candidates,
+      stateVersion: 1,
+      signals: f.defense,
+      independentlyOwnedActionIds: new Set<string>(),
+    };
+    const heads = () =>
+      runnerDefenseCurrentHeadActionIds({
+        input: f.input,
+        actionCandidates: candidates,
+        signals: f.defense,
+      });
+    expect(heads()).toEqual([tag!.actionId]);
+    expect(runnerDefenseDeferredHandBufferDispositions(args)).toEqual(
+      [fridge!, wilson!].map((a) => ({
+        actionId: a.actionId,
+        disposition: "explicitly_nonproductive",
+        ownerModuleId: "runner.defense_and_recovery",
+        evidenceCode:
+          "runner_defense_support_install_deferred_for_next_corp_turn_tag_protection",
+      })),
+    );
+    // Neither an independent owner nor a prior assessment can be overwritten.
+    expect(
+      runnerDefenseDeferredHandBufferDispositions({
+        ...args,
+        independentlyOwnedActionIds: new Set([fridge!.actionId]),
+        actionDispositions: [
+          {
+            actionId: wilson!.actionId,
+            disposition: "assessment_unknown",
+            ownerModuleId: "runner.defense_and_recovery",
+            evidenceCode: "missing_quote",
+          },
+        ],
+      }),
+    ).toEqual([]);
+    delete f.defense.nextCorpTurnTagProtectionActionIds;
+    expect(heads()).toEqual(installs.map((a) => a.actionId));
+    expect(runnerDefenseDeferredHandBufferDispositions(args)).toEqual([]);
+  });
+
   it("keeps an exact top-trash recovery available for Defense when only the Coverage line is rejected", () => {
     const f = fixture(0);
     const recover = legalAction(

@@ -578,7 +578,7 @@ Karten würde Entwurf und Abnahme unzulässig gleichsetzen.
 
 ## Führende Projektquellen
 
-- [Current State](../../codex/CODEX_STATUS.md)
+- [Entwicklungsstatus](../../entwicklungsstatus.md)
 - [Zentrale CardSpec-Architektur](../central-card-specification-and-registry-target-state-2026-08-09.md)
 - [CardSpec-Verträge](../../../packages/cards/src/contracts.ts)
 - [Generierter Registry-Einstieg](../../../packages/cards/src/generated/card-spec-import-index.ts)

@@ -1,3 +1,4 @@
+import { beatsHeldDraw } from "./corp-hand-outlook";
 import type { AiDecisionInputWithDeckCapabilities } from "../runtime/ai-decision-input-types";
 import {
   isMaterialCentralInstall,
@@ -292,9 +293,22 @@ function completeFrame(
         (choice.protectedFortPrices?.followUp
           ? "corp.score_agenda"
           : "corp.defend_servers");
+    // A soft continuation and a free defense choice both retain their
+    // real execution class even after a new independent comparison.
+    const reviewed =
+      choice.independentComparison &&
+      !choice.block &&
+      !!choice.competition &&
+      (kind === "priority" || kind === "committed") &&
+      window.selection === "direct" &&
+      link?.priority === winner.priority &&
+      choice.actionReviews?.some(
+        (row) =>
+          row.action === window.actionId && row.slots.includes(choice.selected),
+      );
     const comparable = choice.hqTransfer
       ? transfer
-      : kind === "plan" || central || race;
+      : kind === "plan" || central || race || reviewed;
     if (
       !link ||
       choice.index !== index ||
@@ -304,15 +318,37 @@ function completeFrame(
           !comparable ||
           (!race &&
             !choice.values &&
-            choice.competition?.reason !== "change") ||
+            choice.competition?.reason !== "change" &&
+            !(
+              choice.competition?.reason === "conditional_draw" &&
+              (("drawOrder" in choice.competition &&
+                choice.competition.drawOrder?.preferred &&
+                choice.competition.drawOrder.draw === choice.selected &&
+                window.actionType === "draw_card") ||
+                ("drawReview" in choice.competition &&
+                  choice.competition.drawReview?.preferred === choice.selected &&
+                  choice.competition.drawReview.draws.some(
+                    (d) =>
+                      d.index === choice.selected && d.action === window.actionId,
+                  ) &&
+                  (window.actionType === "draw_card" ||
+                    window.actionType === "play_operation")))
+            )) ||
           window.selection !== "direct")) ||
       (choice.values && !comparable) ||
       (choice.competition?.reason === "change" &&
         (!changed ||
           choice.competition.leaders.length !== 1 ||
           choice.competition.leaders[0] !== choice.selected ||
-          !choice.competition.rows?.some((r) => r.index === choice.reference) ||
-          !choice.competition.rows.some((r) => r.index === choice.selected))) ||
+          !choice.competition.rows?.some((r) => r.index === choice.selected) ||
+          (!choice.competition.rows.some((r) => r.index === choice.reference) &&
+            !("drawReview" in choice.competition &&
+              beatsHeldDraw(
+                choice.competition.drawReview,
+                choice.reference,
+                choice.competition.leaders,
+                choice.competition.rows,
+              ))))) ||
       (comparable &&
         (link.candidate !== winner.candidate ||
           link.root !== winner.rootPlan ||

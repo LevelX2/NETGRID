@@ -55,7 +55,7 @@ async function leaveMatch(page: Page) {
     .getByRole("alertdialog", { name: "Spiel aufgeben?" })
     .getByRole("button", { name: "Aufgeben" })
     .click();
-  await page.getByRole("button", { name: "Board ansehen" }).click();
+  await page.getByRole("button", { name: "Spielfeld ansehen" }).click();
   await page.getByRole("button", { name: "Startbildschirm" }).click();
   await expect(page.getByTestId("setup-screen")).toBeVisible();
 }

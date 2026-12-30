@@ -80,6 +80,7 @@ export type TurnPlanNodeExecutionExpectation = {
   targetRequirementFingerprint: string;
   choiceRequirementFingerprint: string;
   payloadFingerprint: string;
+  refreshCorpProjection?: true;
   expectedStateDeltaCodes: string[];
   expectedNextPlanningFingerprint?: string;
 };
@@ -245,6 +246,7 @@ export class TurnPlanCommitmentError extends Error {
 export function executionExpectationFromLegalAction(params: {
   nodeId: string;
   legalAction: LegalAction;
+  refreshCorpProjection?: boolean;
   expectedStateDeltaCodes: string[];
   expectedNextPlanningFingerprint?: string;
 }): TurnPlanNodeExecutionExpectation {
@@ -269,8 +271,11 @@ export function executionExpectationFromLegalAction(params: {
     ),
     payloadFingerprint: legalActionPartFingerprint(
       "turn-step-payload",
-      materialExecutionPayload(params.legalAction.payload ?? {}),
+      executionPayload(params.legalAction, params.refreshCorpProjection),
     ),
+    ...(params.refreshCorpProjection
+      ? { refreshCorpProjection: true as const }
+      : {}),
     expectedStateDeltaCodes: sortedUnique(params.expectedStateDeltaCodes),
     ...(params.expectedNextPlanningFingerprint
       ? {
@@ -1172,12 +1177,29 @@ function legalActionExpectationDrift(
     expectation.payloadFingerprint !==
       legalActionPartFingerprint(
         "turn-step-payload",
-        materialExecutionPayload(legalAction.payload ?? {}),
+        executionPayload(legalAction, expectation.refreshCorpProjection),
       )
   ) {
     return "material_choice_drift";
   }
   return undefined;
+}
+
+// Maestro re-evaluates the position before continuing a free plan. Only
+// this planner may refresh the preview. Require it to remain present and
+// keep all costs, choices, targets and effects in the contract.
+function executionPayload(action: LegalAction, refresh?: boolean) {
+  const payload = action.payload ?? {};
+  if (
+    !refresh ||
+    action.side !== "corp" ||
+    !("corpActionRiskProjectionJson" in payload)
+  )
+    return materialExecutionPayload(payload);
+  return materialExecutionPayload({
+    ...payload,
+    corpActionRiskProjectionJson: true,
+  });
 }
 
 function materialExecutionPayload(value: unknown): unknown {

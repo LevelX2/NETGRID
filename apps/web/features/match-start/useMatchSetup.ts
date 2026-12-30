@@ -497,6 +497,13 @@ export function useMatchSetup({
         ? joinCardPoolState.error.code
         : undefined,
     selectStartTab,
+    openJoinLink:
+      hasActiveSession || practice
+        ? null
+        : () => {
+            updateJoinLinkInput("");
+            selectStartTab("join");
+          },
     updatePlayMode,
     updateJoinLinkInput,
     initializeDeckSlots,

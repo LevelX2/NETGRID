@@ -13,6 +13,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { applyAction } from "../apply-action";
 import { createGame } from "../create-game";
+import { withEngineFactFrameForState } from "../engine-fact-frame";
 import { addCorpCardToHqForTest } from "../../test-fixtures/index-test-helpers";
 import { getLegalActions } from "../legal-actions";
 import { getPlayerView } from "../player-view";
@@ -1087,6 +1088,16 @@ describe("Corp punish-route quote request", () => {
     expect(unfundedQuote.quote.steps[0]).not.toHaveProperty(
       "currentLegalAction",
     );
+
+    // Sibling simulations can share a version but afford different actions.
+    withEngineFactFrameForState(state, (source) => {
+      const queries = playerRuleQueries(source, "corp");
+      expect(queries.quoteCorpPunishRoute(request)).toEqual(clean);
+      source.corp = { ...source.corp, credits: 0 };
+      expect(queries.quoteCorpPunishRoute(request)).toEqual(unfundedQuote);
+      expect(source.stateVersion).toBe(state.stateVersion);
+    });
+    expect(state).toEqual(before);
 
     const left = structuredClone(state);
     const leftFirst = addConcealedRunnerResource(

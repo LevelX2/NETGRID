@@ -15,7 +15,8 @@ import type { AppLocale } from "../../i18n/locale";
 import { StandardDeckCatalogStatus } from "./StandardDeckCatalogStatus";
 import type { StandardDeckCatalogState } from "../account/standard-deck-catalog-state";
 
-import { Keyboard, Link2, UserRound } from "lucide-react";
+import { useId } from "react";
+import { Link2, UserRound } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl/react";
 
 import {
@@ -65,8 +66,6 @@ export function MatchJoinConsole({
   selectedParticipantBCorpSnapshotId,
   selectedParticipantBRunnerLocalDeckId,
   selectedParticipantBCorpLocalDeckId,
-  joinMatchId,
-  joinToken,
   canSubmitJoin,
   onJoinLinkInput,
   onDisplayName,
@@ -78,8 +77,6 @@ export function MatchJoinConsole({
   onSelectedParticipantBCorpLocalDeckId,
   onOpenStandardDeck,
   onOpenLocalDeck,
-  onJoinMatchId,
-  onJoinToken,
   onJoinMatch,
 }: {
   entryPending: MatchEntryKind | null;
@@ -111,8 +108,6 @@ export function MatchJoinConsole({
   selectedParticipantBCorpSnapshotId: string;
   selectedParticipantBRunnerLocalDeckId: string;
   selectedParticipantBCorpLocalDeckId: string;
-  joinMatchId: string;
-  joinToken: string;
   canSubmitJoin: boolean;
   onJoinLinkInput(value: string): void;
   onDisplayName(value: string): void;
@@ -124,11 +119,13 @@ export function MatchJoinConsole({
   onSelectedParticipantBCorpLocalDeckId(deckId: string): void;
   onOpenStandardDeck(standardDeckId: string): void;
   onOpenLocalDeck(deckId: string): void;
-  onJoinMatchId(matchId: string): void;
-  onJoinToken(token: string): void;
   onJoinMatch(): void;
 }) {
   const t = useTranslations("MatchStart.join");
+  const linkErrorId = useId();
+  const invalidLink = Boolean(
+    joinLinkInput.trim() && (!joinMatchIdTrimmed || !joinTokenTrimmed),
+  );
   const locale = useLocale() as AppLocale;
   const lobbyT = useTranslations("MatchStart.lobby");
   const eligible = (decks: DeckSlotSnapshot[]) =>
@@ -145,11 +142,22 @@ export function MatchJoinConsole({
         <label className="joinLinkField">
           {t("joinLink")}
           <input
+            autoFocus={!joinLinkInput}
+            autoComplete="off"
+            spellCheck={false}
+            placeholder={t("linkPlaceholder")}
+            aria-invalid={invalidLink}
+            aria-describedby={invalidLink ? linkErrorId : undefined}
             value={joinLinkInput}
             onChange={(event) => onJoinLinkInput(event.target.value)}
             data-testid="join-link-input"
           />
         </label>
+      )}
+      {invalidLink && (
+        <p id={linkErrorId} className="error" role="alert">
+          {t("invalidLink")}
+        </p>
       )}
       {lobbyOptions && <LobbyBadges options={lobbyOptions} />}
       {joinInfoError && (
@@ -276,36 +284,6 @@ export function MatchJoinConsole({
             </>
           )}
         </>
-      )}
-      {(!joinMatchIdTrimmed ||
-        joinTokenTrimmed ||
-        joinLinkInput ||
-        joinInfoError) && (
-        <details
-          className="advancedMatchOptions"
-          data-testid="manual-join-options"
-        >
-          <summary>
-            <Keyboard size={15} />
-            {t("manual")}
-          </summary>
-          <div className="formGrid advancedMatchGrid">
-            <label>
-              Match
-              <input
-                value={joinMatchId}
-                onChange={(event) => onJoinMatchId(event.target.value)}
-              />
-            </label>
-            <label>
-              Token
-              <input
-                value={joinToken}
-                onChange={(event) => onJoinToken(event.target.value)}
-              />
-            </label>
-          </div>
-        </details>
       )}
       {ready && (
         <button

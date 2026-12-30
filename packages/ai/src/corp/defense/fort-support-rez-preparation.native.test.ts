@@ -365,10 +365,29 @@ it("binds the currently approached ICE ahead of larger conditional savings on ot
   expect(setting.decision.selectedChoices?.selectedOptionIds).toEqual(["wall"]);
   state = apply(state, setting.action, setting.decision.selectedChoices);
   const head = choose(state);
-  expect(head.action).toMatchObject({ type: "rez_ice", source: wall });
   const cash = state.corp.credits;
+  const inner = server.ice.find(
+    (id) => state.cardInstances[id]!.definitionId === 636,
+  )!;
+  // The subtype applies to the approaching wall. The cheaper inner stop
+  // is a separate choice made only after the actual prices are known.
+  const offered = head.input.legalActions.find(
+    (a) => a.type === "rez_ice" && a.source === wall,
+  )!;
+  expect(offered.costs).toEqual([{ credits: printedRez(622) - 2 }]);
+  expect(printedRez(636)).toBeLessThan(printedRez(622) - 2);
+  expect(head.action.type).toBe("decline_rez");
+  expect(
+    head.decision.decisionDebug?.planFirstDecision?.assessmentEvidenceCodes.flatMap(
+      (code) => code.split(";"),
+    ),
+  ).toContain(`corp_ice_rez_cheaper_inner_stop:${inner}:${printedRez(636)}`);
+  // Exercise the alternate legal payment independently of the AI choice.
+  const paid = apply(state, offered);
+  expect(paid.corp.credits).toBe(cash - (printedRez(622) - 2));
+  replay(before, paid);
   state = apply(state, head.action, head.decision.selectedChoices);
-  expect(state.corp.credits).toBe(cash - (printedRez(622) - 2));
+  expect(state.corp.credits).toBe(cash);
   replay(before, state);
 });
 it("binds all actual subtype options privately and fails closed on a missing or incomplete choice quote", () => {
@@ -596,7 +615,8 @@ it.each([4, 8])(
       runnerBreak: { canPayFromCurrentCredits: true },
     });
     expect(q.afterExchange).toMatchObject({ complete: true });
-    const canStillBreak = !q.afterExchange.runnerBreakUnavailable &&
+    const canStillBreak =
+      !q.afterExchange.runnerBreakUnavailable &&
       q.afterExchange.runnerBreak?.canPayFromCurrentCredits === true;
     expect(canStillBreak).toBe(runnerCredits === 8);
     if (runnerCredits === 4) {

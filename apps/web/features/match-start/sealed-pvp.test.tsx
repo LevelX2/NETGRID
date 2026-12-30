@@ -107,15 +107,17 @@ describe("independent Sealed PvP preparation UI", () => {
       expect(invited).toContain("15 × 8");
       expect(invited).toContain(proposal.recipe.rulesFormatRevision);
       expect(invited).toContain(messages.Sealed.acceptRecipe);
-      expect(
-        render(
-          <SealedAccountPreparations
-            accountId="account-a"
-            csrf="csrf"
-            onOpen={vi.fn()}
-          />,
-        ),
-      ).toContain(messages.Sealed.enterInvitationCode);
+      const myGames = render(
+        <SealedAccountPreparations
+          accountId="account-a"
+          csrf="csrf"
+          onOpen={vi.fn()}
+        />,
+      );
+      expect(myGames).toContain(messages.Sealed.savedPreparations);
+      expect(myGames).toContain(messages.Sealed.refreshList);
+      expect(myGames).not.toContain(messages.Sealed.enterInvitationCode);
+      expect(myGames).not.toContain('data-testid="sealed-invitation-code"');
       expect(
         render(
           <SealedAccountPreparations

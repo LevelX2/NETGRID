@@ -230,7 +230,8 @@ Die Freigaberegeln für eine spätere Bereinigung bleiben bestehen.
   begrenzt jeden Shard auf einen Vitest-Worker.
 - Die sechs GitHub-KI-Shards werden nach gemessener Dateilaufzeit verteilt.
   Die [Messbasis und Auswahlprüfung](../architecture/test-tiers-and-package-boundaries-2026-07-10.md#laufzeitgewichtete-ci-shards)
-  binden die Schätzung an einen vollständig erfassten grünen KI-Lauf.
+  erklären die automatische Aktualisierung nach erfolgreicher Paketmatrix auf
+  `main`. Alle sechs Jobs müssen dieselbe Run-ID als Messbasis melden.
   `node --test scripts/ai-shard-partition.test.mjs` prüft die Partitionen
   durch Discovery, ohne die KI-Testsuite auszuführen. Die lokale
   Dreierauswahl bleibt unverändert.

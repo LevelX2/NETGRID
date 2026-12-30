@@ -12,6 +12,7 @@ import {
   type EngineError,
   type GameState,
   type LegalAction,
+  type PlayerAction,
   type TraceId,
 } from "@netgrid/shared";
 import {
@@ -42,7 +43,7 @@ import {
   collectEventModificationCandidates,
   cardImplementationTagPreventionSourceForCandidate,
 } from "../damage/prevention-sources";
-import { getLegalActions } from "../legal-actions";
+import { findCurrentLegalAction, getLegalActions } from "../legal-actions";
 import { concealedReferenceProjection } from "./concealed-references";
 import {
   fixedPlayCostCredits,
@@ -704,21 +705,13 @@ function certifyExactDirectTagResponse(
 
   const { state: simulationState, concealedRunnerResponsesUnknown } =
     publicTraceSimulationState(state);
-  if (!currentHeadAction) {
-    simulationState.corp.credits = directStep.quote.credits;
-    currentHeadAction = exactCurrentHeadAction(
-      simulationState,
-      directStep.quote,
-    );
-  }
-  if (!currentHeadAction) return undefined;
-  const played = projectPunishAction(simulationState, {
-    matchId: simulationState.matchId,
-    side: "corp",
-    actionId: currentHeadAction.actionId,
-    clientKnownStateVersion: simulationState.stateVersion,
-  });
-  if (!played.ok) return undefined;
+  const head = bindSimulatedHead(
+    simulationState,
+    directStep.quote,
+    currentHeadAction,
+  );
+  if (!head) return undefined;
+  const played = projectPunishAction(simulationState, head);
   const outcomes = exactTagApplicationOutcomes(played.state);
   if (!outcomes || outcomes.states.length === 0) return undefined;
   const tagAmounts = outcomes.states.map(
@@ -806,35 +799,24 @@ function certifyExactTraceTagResponse(
     fixedTagAmount === undefined
       ? undefined
       : fixedTagAmount + (automaticSuccess?.additionalTagAmount ?? 0);
-  if (!currentHeadAction) {
-    simulationState.corp.credits = traceStep.quote.credits;
-    currentHeadAction = exactCurrentHeadAction(
-      simulationState,
-      traceStep.quote,
-    );
-  }
-  if (!currentHeadAction) return undefined;
-  const played = projectPunishAction(simulationState, {
-    matchId: simulationState.matchId,
-    side: "corp",
-    actionId: currentHeadAction.actionId,
-    clientKnownStateVersion: simulationState.stateVersion,
-  });
-  if (played.ok) {
-    const started = startOptionalTraceForQuote(played.state);
-    if (!started) return undefined;
-    played.state = started;
-  }
+  const head = bindSimulatedHead(
+    simulationState,
+    traceStep.quote,
+    currentHeadAction,
+  );
+  if (!head) return undefined;
+  const started = startOptionalTraceForQuote(
+    projectPunishAction(simulationState, head).state,
+  );
   if (
-    !played.ok ||
-    played.state.trace?.status !== "corp_bid" ||
-    played.state.pendingChoice?.side !== "corp" ||
-    played.state.pendingChoice.kind !== "bid_amount" ||
-    played.state.trace.traceLimit !== traceEffect.traceLimit
+    started?.trace?.status !== "corp_bid" ||
+    started.pendingChoice?.side !== "corp" ||
+    started.pendingChoice.kind !== "bid_amount" ||
+    started.trace.traceLimit !== traceEffect.traceLimit
   ) {
     return undefined;
   }
-  let verifiedAfterHead = played.state;
+  let verifiedAfterHead = started;
   let corpBidOptions = numericBidOptions(verifiedAfterHead);
   let maximumAvailableCorpBid = corpBidOptions.sort(
     (left, right) => right.value - left.value,
@@ -855,26 +837,17 @@ function certifyExactTraceTagResponse(
       traceStep.quote,
     );
     if (!fundedHeadAction) return undefined;
-    const fundedHead = projectPunishAction(fundedSimulationState, {
-      matchId: fundedSimulationState.matchId,
-      side: "corp",
-      actionId: fundedHeadAction.actionId,
-      clientKnownStateVersion: fundedSimulationState.stateVersion,
-    });
-    if (fundedHead.ok) {
-      const started = startOptionalTraceForQuote(fundedHead.state);
-      if (!started) return undefined;
-      fundedHead.state = started;
-    }
+    const fundedHead = startOptionalTraceForQuote(
+      projectPunishAction(fundedSimulationState, fundedHeadAction).state,
+    );
     if (
-      !fundedHead.ok ||
-      fundedHead.state.trace?.status !== "corp_bid" ||
-      fundedHead.state.pendingChoice?.side !== "corp" ||
-      fundedHead.state.pendingChoice.kind !== "bid_amount"
+      fundedHead?.trace?.status !== "corp_bid" ||
+      fundedHead.pendingChoice?.side !== "corp" ||
+      fundedHead.pendingChoice.kind !== "bid_amount"
     ) {
       return undefined;
     }
-    verifiedAfterHead = fundedHead.state;
+    verifiedAfterHead = fundedHead;
     corpBidOptions = numericBidOptions(verifiedAfterHead);
     maximumAvailableCorpBid = corpBidOptions.sort(
       (left, right) => right.value - left.value,
@@ -1008,7 +981,7 @@ function certifyExactTraceTagResponse(
     bid,
     corpResponseCredits,
     sourceCreditGain:
-      played.state.corp.credits -
+      started.corp.credits -
       simulationState.corp.credits +
       traceStep.quote.credits,
     runnerResponseCredits,
@@ -1150,44 +1123,45 @@ function applyExactChoice(
   state: GameState,
   side: "corp" | "runner",
   optionId: string,
-): Extract<ReturnType<typeof projectPunishAction>, { ok: true }> | undefined {
+): ReturnType<typeof projectPunishAction> | undefined {
   const choice = state.pendingChoice;
   if (!choice || choice.side !== side) return undefined;
   const action = getLegalActions(state, side).find(
     (candidate) => candidate.type === "resolve_choice",
   );
   if (!action) return undefined;
-  const result = projectPunishAction(state, {
-    matchId: state.matchId,
-    side,
-    actionId: action.actionId,
-    clientKnownStateVersion: state.stateVersion,
-    selectedChoices: {
-      choiceId: choice.choiceId,
-      selectedOptionIds: [optionId],
-    },
+  return projectPunishAction(state, action, {
+    choiceId: choice.choiceId,
+    selectedOptionIds: [optionId],
   });
-  return result.ok ? result : undefined;
 }
 
-/** Execute the real current transition, stopping at captured tag damage.
- * This prefix carries actual costs/trace receipts, never a speculative event. */
+/** Rebind on the public simulation, where concealed responses are absent.
+ * Only the funding-only branch adjusts the simulation's own credit pool. */
+function bindSimulatedHead(
+  simulation: GameState,
+  step: CorpPunishRouteStepQuote,
+  current: LegalAction | undefined,
+): LegalAction | undefined {
+  if (current)
+    return findCurrentLegalAction(simulation, "corp", current.actionId);
+  simulation.corp.credits = step.credits;
+  return exactCurrentHeadAction(simulation, step);
+}
+
+/** Project an offer bound to this exact state, stopping at captured tag damage. */
 function projectPunishAction(
   state: GameState,
-  submission: import("@netgrid/shared").PlayerAction,
+  action: LegalAction,
+  selectedChoices?: PlayerAction["selectedChoices"],
 ) {
-  const action = getLegalActions(state, submission.side).find(
-    (a) => a.actionId === submission.actionId,
-  );
-  if (!action) return { ok: false as const };
   const transition = projectLegalActionTransitionForQuote(
     state,
     action,
-    submission.selectedChoices,
+    selectedChoices,
     { deferTagDamage: true },
   );
   return {
-    ok: true as const,
     state: transition.state,
     payload: transition.action.payload ?? {},
   };

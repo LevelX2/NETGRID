@@ -1,5 +1,5 @@
 import type { ServerId, RemoteServerId } from "./server-ids";
-import type { CardInstanceId, CardDefinitionId } from "./identifiers";
+import type { CardInstanceId, CardDefinitionId, RunId } from "./identifiers";
 import type { Side } from "./game-types";
 import type { VisibleEffectiveIceRunQuote } from "./ice-quotes";
 import type { VisibleCard } from "./visible-card";
@@ -130,6 +130,14 @@ export type VisibleServers = Array<{
   };
   counterDisplays?: CounterDisplay[];
   statuses?: VisibleServerStatus[];
+  /** Corp-only independence of the remaining fixed rez branches.
+   * In server order through the approached ICE. No future action is promised. */
+  corpApproachRezComposition?: {
+    stateVersion: number;
+    runId: RunId;
+    serverId: Exclude<ServerId, "new_remote">;
+    layers: { ice: CardInstanceId; credits: number | null }[];
+  };
   /** Corp-private proof that fixed rez branches compose in this Archives window. */
   corpArchivesFixedRezComposition?: {
     stateVersion: number;

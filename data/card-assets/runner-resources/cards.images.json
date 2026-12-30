@@ -5,7 +5,7 @@
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "assetDirectory": "generated-runner-resources",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "09f1e7bf439e1b7037402b9d0391597694aa267fd63e2b1fe94b9b628b1e4a41",
+  "frameSHA256": "2466dd1a2c03de0451bfe24100abd43130256394c97f3e56aeab4a0d5b5371f2",
   "rendererSHA256": "6a51401510ad3429de0c1e276e38a194858674b6fb21860ea20dda113c89073b",
   "cards": [
     {
@@ -442,11 +442,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_156_corporate-ally.png",
-        "sha256": "684c703dcc561d426675ab18090fccd1b26692ecf43a0a71476c6b5fb072f756"
+        "sha256": "a211835a7bfb20d77c31878c31fdabf20d77d9b486a34a8efd351f9aea88e88f"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_156_corporate-ally-de-4d93351b4ef40d5f.webp",
-        "sha256": "4d93351b4ef40d5f09b15532d4144af3a61b957ddd1eceeab1bbce6687aaaa5d",
+        "file": "generated-runner-resources/onr_v1_156_corporate-ally-de-2e9f9c605b1be7ee.webp",
+        "sha256": "2e9f9c605b1be7ee6b2b5da7bd449c593b5391159710c1beb0c5a77658214673",
+        "byteSize": 563068,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -454,12 +455,12 @@
           "bottom": 852.0399999999998,
           "limit": 977,
           "lineCount": 4
-        },
-        "byteSize": 540464
+        }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_156_corporate-ally-en-53100fec6cc583d3.webp",
-        "sha256": "53100fec6cc583d30f23d89d61abc32d5241d0358857c91d2fc9b7766346d45b",
+        "file": "generated-runner-resources/onr_v1_156_corporate-ally-en-f15b663d9429ec6b.webp",
+        "sha256": "f15b663d9429ec6b6ac8716975fd976fed7e30ccba217e6f518f0461ee66b315",
+        "byteSize": 564588,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -467,13 +468,12 @@
           "bottom": 852.0399999999998,
           "limit": 977,
           "lineCount": 4
-        },
-        "byteSize": 542010
+        }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_v1_156_corporate-ally-fr-e65a626f28494dec.webp",
-        "sha256": "e65a626f28494dec4aab492189e8642f7150520afa0351ac610a625ae2f291a4",
-        "byteSize": 528844
+        "file": "generated-runner-resources/onr_v1_156_corporate-ally-fr-e5c0377f33fc469a.webp",
+        "sha256": "e5c0377f33fc469a2592a51af31ed01d289bd9eb88c00e63c9dd3d2753e7a01e",
+        "byteSize": 560034
       }
     },
     {
@@ -858,11 +858,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_164_hells-run.png",
-        "sha256": "6ab1a3609a41b9a9b1cb50ac198975eb609fd66ab7ed3b4c6b902cd1367b58e5"
+        "sha256": "6b138b6e0546420420d0a00f58421eb376e643ada31f835659b3359ef8151b37"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_164_hells-run-de-657b8287b75089b6.webp",
-        "sha256": "657b8287b75089b6f4b7ec07d63ed5c393fa3ca88f15de603b36e90edad59c57",
+        "file": "generated-runner-resources/onr_v1_164_hells-run-de-224d2b5f52bab121.webp",
+        "sha256": "224d2b5f52bab121eb0ed5384fa9337995245e13cd10bfa607189b73da3e8d22",
+        "byteSize": 669144,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -870,12 +871,12 @@
           "bottom": 879.7599999999999,
           "limit": 977,
           "lineCount": 5
-        },
-        "byteSize": 575298
+        }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_164_hells-run-en-ff61cf1067622e5e.webp",
-        "sha256": "ff61cf1067622e5e1aff66e8ddeb8c364086fbdaceb9315d4df214cdec4068aa",
+        "file": "generated-runner-resources/onr_v1_164_hells-run-en-03b1a2777cf29c78.webp",
+        "sha256": "03b1a2777cf29c78dfab981e2b8ee75f7c4e95af2790c8a88f24d823f87c02e5",
+        "byteSize": 668528,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -883,13 +884,12 @@
           "bottom": 879.7599999999999,
           "limit": 977,
           "lineCount": 5
-        },
-        "byteSize": 574374
+        }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_v1_164_hells-run-fr-7511ab94d09e14c4.webp",
-        "sha256": "7511ab94d09e14c400dc9871c53090859b00e80422c7cb44fe134ac4cc67d4ed",
-        "byteSize": 578890
+        "file": "generated-runner-resources/onr_v1_164_hells-run-fr-8b6e88112f3b7702.webp",
+        "sha256": "8b6e88112f3b770243a5cdedba4192d05d2cad3ddad739c8b1c9bd25cde2974d",
+        "byteSize": 670016
       }
     },
     {
@@ -1534,11 +1534,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_177_the-short-circuit.png",
-        "sha256": "c3051e6afb7a012ff61352d7143a4dd0e424d6803e3f81324eb03a6d3ddaa1ce"
+        "sha256": "baea338f0b65ba742294680189b34f2374021f57c495a2ce536fb925f3dfada8"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_177_the-short-circuit-de-6ce8f8a08b01c928.webp",
-        "sha256": "6ce8f8a08b01c928d4c73ddcb46ac5f2db1b950b00583088f724e27a6727c87a",
+        "file": "generated-runner-resources/onr_v1_177_the-short-circuit-de-c33a59aa6bfe2e0b.webp",
+        "sha256": "c33a59aa6bfe2e0b14580fb6fc6a3042fa4e62f6f8dc9fb6fbfd885b6dfcd41b",
+        "byteSize": 592176,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1546,12 +1547,12 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        },
-        "byteSize": 636678
+        }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_177_the-short-circuit-en-e2926e3cf9be32b2.webp",
-        "sha256": "e2926e3cf9be32b2f2dea378c0bcebd25bf32dca12fdced1a61dedb40bdfcdc1",
+        "file": "generated-runner-resources/onr_v1_177_the-short-circuit-en-8b181948fa1b4b51.webp",
+        "sha256": "8b181948fa1b4b516344a31adfdbb87516203cf265713e2e12702fc57702914f",
+        "byteSize": 595018,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1559,13 +1560,12 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        },
-        "byteSize": 639320
+        }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_v1_177_the-short-circuit-fr-2beb2115b74d5641.webp",
-        "sha256": "2beb2115b74d5641b754e2c7be7429f417f3af64855213cb054cdbc690201748",
-        "byteSize": 634846
+        "file": "generated-runner-resources/onr_v1_177_the-short-circuit-fr-c3833ec34bd124e7.webp",
+        "sha256": "c3833ec34bd124e7f39dda0ea22dbe09f599fb7dc9979e275e5f9c2936f373e9",
+        "byteSize": 587818
       }
     },
     {

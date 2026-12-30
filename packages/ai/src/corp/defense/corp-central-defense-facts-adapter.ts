@@ -22,6 +22,7 @@ import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decis
 import {
   allocateCorpCentralDefense,
   centralDefenseAgendaLoss,
+  centralDefenseAgendaLossUpperBound,
   type CorpCentralDefenseAllocation,
   type CorpCentralDefenseHqHoldCadence,
   type CorpCentralDefenseServerId,
@@ -413,10 +414,10 @@ export function readCorpCentralDefenseAgendaLoss(
 
 /** A genuinely unquoted public in-run install is not missing inventory or
  * malformed access data. It establishes uncertainty, never a loss value. */
-export function hasBoundScoredFreeRezUnquotedStackInstallLoss(
+function unquotedStackInstallExposure(
   input: AiDecisionInput,
   id: CorpCentralDefenseServerId,
-): boolean {
+) {
   const view = input.playerView;
   const quote = quotesForCurrentView(input)?.[id];
   const cards = centralInventory(input)?.[id];
@@ -430,7 +431,6 @@ export function hasBoundScoredFreeRezUnquotedStackInstallLoss(
     view.activeSide !== "corp" ||
     view.timingPoint !== "corp_action.main" ||
     view.run ||
-    view.pendingChoice ||
     !validTurnKey(view) ||
     !quote ||
     !cards ||
@@ -446,14 +446,14 @@ export function hasBoundScoredFreeRezUnquotedStackInstallLoss(
       deckCount,
     )
   )
-    return false;
+    return undefined;
   const accessCount = planningAccessCount(
     input,
     id,
     quote.effectiveAccessCount,
   );
   const maximumPoints = maximumAgendaPointValueForAccesses(cards, accessCount);
-  if (maximumPoints === undefined || maximumPoints <= 0) return false;
+  if (maximumPoints === undefined || maximumPoints <= 0) return undefined;
   const assessment = assessCorpScoreProtection({
     serverIce: server.ice,
     runnerRig: rig,
@@ -465,7 +465,22 @@ export function hasBoundScoredFreeRezUnquotedStackInstallLoss(
     assessment.knowledge === "unknown" &&
     assessment.unknownReason === "unsupported_runner_access_effect" &&
     assessment.evidence.includes(UNQUOTED_IN_RUN_INSTALL)
-  );
+  ) ? { cards, accessCount } : undefined;
+}
+
+export function hasBoundScoredFreeRezUnquotedStackInstallLoss(
+  input: AiDecisionInput,
+  id: CorpCentralDefenseServerId,
+): boolean {
+  return !input.playerView.pendingChoice && unquotedStackInstallExposure(input, id) !== undefined;
+}
+
+export function readScoredInstallCentralAgendaLossUpperBound(
+  input: AiDecisionInput,
+  id: CorpCentralDefenseServerId,
+) {
+  const exposure = unquotedStackInstallExposure(input, id);
+  return exposure && centralDefenseAgendaLossUpperBound(exposure.cards, exposure.accessCount);
 }
 
 export function allocateCorpCentralDefenseFromAiFacts(params: {

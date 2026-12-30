@@ -1,3 +1,7 @@
+import {
+  canDeferSupport,
+  reviewClosingRezs,
+} from "../../corp/defense/optional-root-rez";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { visibleSourceDefinitionsByInstanceId } from "../visible-source-definitions";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
@@ -208,7 +212,10 @@ type StrategicVariant =
   | { alternativeSite: string }
   | { earlyFort: true }
   | { contestedAction: string }
-  | { developAgenda: true }
+  | {
+      developAgenda: true;
+      compareDefense: import("../../simulation/corp-funded-window").DefenseComparison | undefined;
+    }
   | { newScoreFortFor: string };
 
 export function corpContext(
@@ -472,12 +479,26 @@ function assembleCorpContext(
       });
     }
   }
-  const arbitratedDomain = withCorpHostedBankRestTurnDevelopment(
+  const developed = withCorpHostedBankRestTurnDevelopment(
     input,
     sourceBoundCandidates,
     drawAdmittedDomain,
     baseDomain.defenseNeeds,
   );
+  const closingRez =
+    variant && "developAgenda" in variant
+      ? reviewClosingRezs(input, variant.compareDefense)
+      : undefined;
+  const arbitratedDomain = closingRez
+    ? {
+        ...developed,
+        closingRez,
+        defenseNeeds: developed.defenseNeeds.filter(
+          (signal) =>
+            signal.kind !== "generic" || !canDeferSupport(signal, closingRez),
+        ),
+      }
+    : developed;
   const actionDispositions = collectCorpActionDispositions(
     input,
     sourceBoundCandidates,

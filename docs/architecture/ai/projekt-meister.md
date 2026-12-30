@@ -37,6 +37,25 @@ kann H inzwischen auch eine allgemeine F&E-Pflicht zurückstellen.
 Bei [zwei bekannten ICE](#zwei-ice-schon-beim-ersten-klick) kann im freien
 Gleichstand die finanzierte Abwehr vor dem zweiten Runner-Zug entscheiden.
 Der aktuelle F&E-Zugriff bleibt dabei im Preis enthalten.
+Die [zweite P2-Schutzschicht](#zweite-p2-schutzschicht-vor-fe) erhält
+bei geklärter Lage nur dann Vorrang, wenn der Einbau den Zugriff weiter
+einschränkt. Die Rechnung umfasst sichtbare Teilzahlungen. Im geprüften
+Fort mit genau sechs verbleibenden Klicks beginnt H die Wertung rechtzeitig.
+Im [Vergleich mit dem Wertungsfort](#wertungsfort-oder-hq-schützen)
+verhindert der Scanner vor einem angreifbaren HQ einen möglichen Diebstahl.
+Ist HQ bereits gedeckt, kann eine frühere Wertung den Gleichstand zugunsten
+eines neuen Forts entscheiden. Bei einem [offenen Fort am Zugende](#datenmaurer-im-offenen-fort)
+trennt H die Kosten des Einbaus, den Zeitpunkt der Aktivierung und den
+Aufwand für den Runner, die Karte zu entfernen.
+Bei [voller Hand](#ziehen-und-platz-für-die-nächste-hand) vergleicht H
+auch die Geldfolge mit einem vorbereiteten HQ und schätzt den Nutzen
+eines frühen Nachzugs aus dem eigenen Restbestand. Wenn das Geld für
+HQ und F&E zusammen fehlt, vergleicht H [bezahlbare Kombinationen](#wenn-das-geld-für-beide-zentralen-fehlt).
+H schätzt, ob ein Nachzug noch im laufenden Zug zu einem geschützten
+Wertungsfort führen kann. Im Run prüft Defense an jeder Schicht erneut,
+welche Kombination der verbleibenden ICE den Zugriff verhindern kann.
+Bei [Geld und ICE in anderer Reihenfolge](#erst-geld-oder-erst-ice)
+prüft die Suche auch den späteren Schutz einer noch offenen Zentrale.
 
 [Strategischer Gesamtkatalog](#strategischer-gesamtkatalog-als-zentrales-arbeitsprinzip) ·
 [Frühere Ergebnisse](#was-bisher-erreicht-wurde) ·
@@ -115,8 +134,11 @@ oder das Geld fehlt.
 
 Einzelne [Kampagnen](turn-campaign-planner.md#4-fortsetzungswert-mehrzügiger-kampagnen)
 überdauern den Runner-Zug. Die [unabhängige Suche](../../../packages/ai/src/plans/corp-position-search.ts)
-von H hat für alle Anfänge zusammen höchstens `max(24, 4 × Vergleichsplätze)`
-Projektionen. In den übrigen Suchmodi sind es höchstens 24. Je Weg sind
+von H hat für alle Anfänge zusammen normalerweise höchstens
+`max(24, 4 × Vergleichsplätze)` Projektionen. Bei voller Hand ohne Agenda,
+mindestens zwei bekannten ICE und mindestens drei Klicks steigt der Faktor
+auf fünf, wenn Geldnehmen und Ziehen legal sind. Die übrigen Suchmodi
+behalten ihre Grenze von 24 Projektionen. Je Weg sind
 bis zu vier Schritte möglich. Für installierte Agenden
 schätzt die [Wertungsvorschau](../../../packages/ai/src/simulation/corp-score-windows.ts)
 auch Termine in den nächsten beiden eigenen Zügen. Ob der Runner den
@@ -311,7 +333,7 @@ stark“ vor F&E wählt H bei erneuter Prüfung die Datenmaurer für ein neues
 Fort. Der frühere Ausblick sah einen Geldklick vor. Der verdeckte Einbau
 lässt acht Credits, null Klicks und drei Handkarten. Er erreicht wie
 Geld und die beiden Kampagnen −3 Punkte. Die bisherige Empfehlung
-bleibt bei Gleichstand bestehen. Der gesondert ausgeführte Rez kostet
+bleibt in dieser Eröffnung bestehen. Der im Test erzwungene Rez kostet
 einen weiteren Credit. Der Einbau allein verdient keinen Rabatt für
 spätere ICE-Kosten.
 
@@ -364,11 +386,17 @@ unmittelbar **vor** jeder Entscheidung.
 | 12 und 13 | 9 / 2 und 10 / 1 | je 7 / 4 | Einen Credit nehmen |
 | 16, 17 und 18 | 11 / 3, 12 / 2 und 13 / 1 | je 11 / 8 | Braindance-Kampagne verdeckt einbauen |
 
-Die fünf [synthetischen Kontrollen A bis E](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
-bestätigen auf `aa0d36b9c1` diese Angebotszahlen für H und dieselbe
-erste Wahl beider Bots. Die Varianten starten unabhängig voneinander.
-Nach einem Einbau bei 16 entsteht eine neue Stellung. Die alten
-Entscheidungen 17 und 18 gehören zum Verlauf mit Geldklicks.
+Die [synthetischen Kontrollen A bis E](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+bestätigen auch nach der neuen Terminrechnung für Wertungsforts die
+erste Wahl beider Bots. Die Angebotszahlen in der Tabelle gehören zum
+damaligen Stand. Heute bindet H in A und B sechs von sieben legalen
+Aktionen an den Vergleich, in C bis E zehn von elf. Nur das Zugende
+steht außerhalb. Fünf beziehungsweise neun Aktionen erhalten hier einen
+Wert für ein gemessenes Zugende. Dazu kommt eine bedingte Schätzung
+für das Ziehen. In B und E fehlt der Folgeklick zur sofortigen Nutzung
+einer gezogenen Einnahme. Die Varianten starten unabhängig voneinander. Nach einem
+Einbau bei 16 entsteht eine neue Stellung. Die alten Entscheidungen
+17 und 18 gehören zum Verlauf mit Geldklicks.
 
 Bei der Braindance-Kampagne zählt neben der späteren Auszahlung, was
 der Runner für die Entsorgung aufwenden müsste. Ein verdeckter Einbau
@@ -385,18 +413,20 @@ bezeichnen das Guthaben nach dem dritten Klick.
 
 | Ausgangslage | Oldboy | Maestro H |
 | --- | --- | --- |
-| Eröffnung mit fünf Credits | Feuerwall vor HQ, Forderungseinzug, Fels ist stark vor F&E. Neun Credits. | Feuerwall vor ein neues Fort, Forderungseinzug, Priorisierte Anforderung hinter den Feuerwall. Neun Credits. |
+| Eröffnung mit fünf Credits | Feuerwall vor HQ, Forderungseinzug, Fels ist stark vor F&E. Neun Credits. | Feuerwall vor ein neues Fort, Priorisierte Anforderung dahinter, Forderungseinzug. Neun Credits. |
 | Drei Credits, Zentralen bereits mit ICE | Effizienzexperten, Datenwall vor ein neues Fort, Priorisierte Anforderung hinein. Sechs Credits. | Datenwall vor ein neues Fort, Effizienzexperten, Priorisierte Anforderung hinein. Sechs Credits. |
 
-Auch die vorgegebene Reihenfolge *Feuerwall → Agenda → Forderungseinzug*
-ist legal. Bei freier Wahl nutzt H den mittleren Klick für die Einnahme.
+H wählt damit die ursprünglich vorgeschlagene Folge *Feuerwall → Agenda
+→ Forderungseinzug* selbst. Der Einbau vor der Operation und der Einbau
+danach führen hier zu demselben Geldbestand. Der Test prüft die geschützte
+Agenda und die Kosten. Die genaue Reihenfolge bleibt eine Beobachtung.
 
 **Tesserakt-Fortbau.** Die früheren 1.700 Punkte entstanden durch
 zweimaliges Anrechnen desselben Rangs von 850. Die reguläre Zugplanung
 und der zusätzliche Vergleich von H haben verschiedene Maßstäbe. Aus
 diesem Rang folgt kein Geldwert für H. Im kontrollierten Run hinter dem
 Datenwall kostet die Aktivierung des Ausbaus die Corp zwei weitere
-Credits. Die [Kontrolle](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+Credits. Die [Kontrolle](../../../packages/ai/src/simulation/meister-transfer.native.test.ts)
 `D_tesseract_native` misst die folgenden Werte in Credits.
 
 | Brecher | Run ohne / mit Ausbau | Laut Schutzrechnung verbleiben dem Runner ohne / mit Ausbau |
@@ -591,9 +621,10 @@ allein diesen Preis übersteigen. Zusätzlich muss die gesamte Bewertung
 besser werden und die mittlere Punktexposition darf nicht steigen.
 Die Gewichtung ist eine prüfbare Heuristik.
 
-**Gegenproben mit der Engine.** Die [Teststellung `rdRaceStart`](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+**Gegenproben mit der Engine.** Die [Teststellung `rdRaceStart`](../../../packages/ai/src/simulation/meister-score-race.native.test.ts)
 beginnt bei 4 zu 2 mit der Tycho-Erweiterung in HQ. Sie ist eine
-Abwandlung der Mittelspielstellung und keine historische Partie.
+Abwandlung der Mittelspielstellung ohne installierten Kurzzeitvertrag.
+Die folgende Grenze von acht Credits gilt für einfache Geldklicks.
 
 | Veränderung | Beobachtung |
 | --- | --- |
@@ -713,7 +744,7 @@ zeigen, warum die Ausnahme auf den Sieg im nächsten Zug begrenzt bleibt.
 
 | Reihenfolge | Vergleich und Gegenfall | Woran die Entscheidung hängt |
 | --- | --- | --- |
-| 1. Zweite Schutzschicht vor F&E | In der [Stellung mit zwei ICE](#zwei-ice-schon-beim-ersten-klick) und F&E-Schnittstelle den Zustand nach dem ersten finanzierten Stopp prüfen. Den sichtbaren Brecher und das Geld für die Aktivierung einzeln variieren. | Verhindert das weitere ICE einen zusätzlichen Zugriff oder verdrängt die allgemeine P2-Pflicht eine rechtzeitige Wertung? Erst nach dem Nachweis am wirklichen Run über eine Änderung entscheiden. |
+| 1. Kontrollspiel gegen einen Menschen | Bei der ersten freien Wahl zwischen HQ und [Wertungsfort](#wertungsfort-oder-hq-schützen) die mögliche Frist vor dem Run festhalten. Danach Ausgaben, neue Informationen und tatsächliche Wertung vergleichen. | Welcher Angriff oder Nachzug ändert die Rechnung? Bei einem leeren Fort zusätzlich den Preis der Abwehr dem sichtbaren Erfolgseffekt gegenüberstellen. |
 | 2. Verwendung des Geldes verfolgen | Bei 15/160 und 004/22 erwartete Abwehr gegen tatsächliche Rez-Wahl und Ausgaben prüfen. Bei 004 trennen, ob ein Diebstahl ausbleibt, eine Gegenaktion ermöglicht oder sofort das Spiel beendet. | Nur eine noch mögliche Gegenaktion darf als zweiter Siegweg gelten. Schutz und Gegenaktion dürfen dieselben Credits nicht zugleich ausgeben. |
 | 3. Fortsetzung über den Runner-Zug prüfen | Für ein bekanntes Wertungsziel die Absicht vor dem Run und die neue Lage danach vergleichen. Bei 047/269–270 den Folgeklick, bei 069/39 das Risiko und bei 077/156 den erfolgreichen Entwicklungsweg kontrollieren. | Ging das Ziel verloren, machte eine neue Information den Wechsel sinnvoll oder endete die Vorschau zu früh? Nur der erste Fall spricht für zusätzliches Gedächtnis, der letzte für eine gezielt tiefere Suche. |
 
@@ -907,18 +938,26 @@ neu bewerten. Serienberichte und zentrale Evidence-Registry gesondert schützen.
 
 ### Aktuelle Stellungsprüfungen
 
-Die gezielten Prüfungen zum Stellungswissen stehen in
-[`meister-money-clicks.native.test.ts`](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
-und [`corp-score-protection-assessment.test.ts`](../../../packages/ai/src/runtime/corp-score-protection-assessment.test.ts).
-Sie prüfen die gebundene Bezahlung, die Vergleichswerte und den gewählten
-Befehl. Die nativen Kontrollen prüfen zusätzlich Replay und StateHash.
-Die früheren Serien beantworten die Spielstärkefrage für diesen Stand
-nicht.
+Die nativen Kontrollen sind auf 22 Dateien im
+[Simulationsverzeichnis](../../../packages/ai/src/simulation/) aufgeteilt.
+Die [gemeinsamen Vorlagen](../../../packages/ai/src/simulation/meister-money-clicks.test-support.ts)
+liefern getrennte Spielzustände für die Varianten. Namen und Prüfungen
+der einzelnen Fälle bleiben erhalten. Zur Auswahl einer Stellung den
+Testnamen unter `meister-*.native.test.ts` suchen.
 
-Auf dem Dokumentationsstand `aa0d36b9c1` bestanden am 29.12.2026
-**177 Tests** in den beiden unten genannten Dateien. Die Prüfungen
-umfassen freie Botentscheidungen und gezielt hergestellte Fortsetzungen.
-Sie messen keine Siegquote. Der folgende Aufruf wählt nur diese Fälle aus.
+- Eröffnung und Geldklicks stehen in `opening-hand`, `draw-order`, `money-clicks`,
+  `stock` und `campaign`.
+- Rennen um F&E und vorbereitete Wertung stehen in `score-race`, `scanner`,
+  `prepared-score` und den Dateien mit `rd-rez`, `rd-reserve`, `rd-funding`,
+  `rd-access` und `rd-pressure`.
+- Die Folgezüge prüfen `midgame`, `development`, `last-click`, `two-forts`,
+  `bound-agenda`, `funded-stop`, `exposure`, `install-window` und `transfer`.
+
+Die Kontrollen prüfen die gebundene Bezahlung, die Vergleichswerte,
+den gewählten Befehl, Replay und StateHash. Ergänzend prüft
+[die Schutzbewertung](../../../packages/ai/src/runtime/corp-score-protection-assessment.test.ts)
+das Stellungswissen. Die Prüfungen messen keine Siegquote.
+Für die beiden Kampagnen und die Agendawerkstatt genügt beispielsweise
 
 ```powershell
 corepack pnpm --filter @netgrid/ai exec vitest run src/simulation/meister-money-clicks.native.test.ts src/corp/score/agenda-workshop-window.native.test.ts --maxWorkers=1 --testTimeout=30000
@@ -1013,22 +1052,36 @@ Verzicht auf die Operation kostete gegenüber der bestätigten Geldfolge
 drei sofort verfügbare Credits, hielt dafür eine weitere Karte in HQ
 und ließ die Operation für später verfügbar.
 
-**Kontrollpaar im heutigen H.** Der [Engine-Test](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+**Kontrollpaar im heutigen H.** Der [Engine-Test](../../../packages/ai/src/simulation/meister-money-clicks.test-support.ts)
 `offensiveMidgame` stellt Hand, Forts, öffentliche Runner-Ausstattung,
 Credits und den bekannten Restbestand nach. Er beginnt mit eigenem Seed
 und frischem Plangedächtnis. In der zweiten Variante fehlt nur die
-F&E-Schnittstelle. Auch dort hat der Runner sieben Credits.
+F&E-Schnittstelle. Beide beginnen mit sieben Runner-Credits und sechs
+weiteren auf dem Kurzzeitvertrag. Eine dritte Stellung senkt nur das
+Startgeld auf fünf. Die früheren Rechnungen mit höchstens einem sofortigen
+Run gelten für diese knappere Lage.
 
 | Variante | Zugang zum Vergleich | Ergebnis der drei freien Klicks mit fortgeschriebenem Plangedächtnis |
 | --- | --- | --- |
 | Doppelzugriff | Beide Fortwege erreichen als P4 die Vorschau. Die P2-Pflicht für F&E sperrt die Auswahl vor der numerischen Abstimmung. | Kortexscanner vor F&E, zweimal Grundgeld. 14 Credits und eine Agenda unter vier Karten in HQ. |
-| Einfacher Zugriff | Die P2-Sperre entfällt. Beide sicheren Fortwege liegen drei Bewertungspunkte vor der vorgeschlagenen HQ-Verteidigung. Der Neubau kostet einen Credit weniger als die Verstärkung. | Kortexscanner vor ein neues Fort, Forderungseinzug, Priorisierte Anforderung hinter den Scanner. 17 Credits und keine Agenda unter den zwei Karten in HQ. |
+| Einfacher Zugriff, sieben Credits | Beide gesicherten Fortwege liegen drei Punkte vor HQ. Zwei sofortige Runs sind möglich. | Kortexscanner vor ein neues Fort, Stationsnetz Crystal Palace vor F&E, Priorisierte Anforderung hinter den Scanner. Acht Credits. |
+| Einfacher Zugriff, fünf Credits | Der Neubau kostet einen Credit weniger als die Verstärkung. Der zweite sofortige Run ist zu teuer. | Kortexscanner vor ein neues Fort, Forderungseinzug, Priorisierte Anforderung hinter den Scanner. 17 Credits. |
 
 **Die Sperre allein erklärt die Wahl nicht.** Der getrennte private
 [Preisvergleich](corp-plan-contracts.md#frühes-wertungsfort-und-freie-geldklicks)
-erfasst die Zugenden der begrenzten Suche. Bei Doppelzugriff erreicht der
-Schutz von F&E 223,66 Bewertungspunkte, jeder Fortweg 2,40.
-Der Schutz senkt den möglichen Höchstverlust von acht auf drei Punkte.
+erfasst die Zugenden der begrenzten Suche. Bei sieben Credits und
+Doppelzugriff erreicht der Schutz von F&E 227,62 Bewertungspunkte,
+jeder Fortweg −5,40. Der mögliche Höchstverlust sinkt von 14 auf drei
+Punkte. Ohne Schnittstelle kann das Stationsnetz den zweiten Run
+verhindern. Es kostet die Corp fünf Credits und erhöht den Preis pro
+Durchbruch von fünf auf sechs. Damit sinkt die Obergrenze von acht
+auf vier. Der spätere Schutz des Forts
+und fünf Entwicklungen zusammen kosten zwölf, vier mehr als die acht
+verbliebenen Credits.
+
+**Gegenprobe mit fünf Credits und Schnittstelle.** Für einen möglichen
+Doppelzugriff liegen die Werte bei 223,66 und 2,40. Der Schutz senkt
+den möglichen Höchstverlust von acht auf drei Punkte.
 Das Vermeiden einer möglichen Niederlage macht 238 Bewertungspunkte
 Unterschied aus. Entfiele nur dieser Summand, lägen die Fortwege
 rechnerisch um 16,74 vorn. Auch dann bliebe die gesonderte Risikoprüfung
@@ -1051,9 +1104,10 @@ jeweils mit 1,5 Bewertungspunkten Vorsprung.
 Das erklärt die heutige Wahl im Kontrollpaar. Die damaligen Wechselgründe
 bei 25 und 26 bleiben davon getrennt.
 
-**Folgen des Neubaus.** Beim einfachen Zugriff sinkt der Höchstverlust
-an F&E auf vier Punkte, der Mittelwert bei erfolgreichem Zugriff auf
-19/42 Punkte. Mit der neuen Agenda im Fort bleibt F&E angreifbar.
+**Folgen des Neubaus mit Forderungseinzug.** Bei fünf Startcredits
+und einfachem Zugriff beträgt der Höchstverlust an F&E vier Punkte,
+der Mittelwert bei erfolgreichem Zugriff 19/42 Punkte. Mit der neuen
+Agenda im Fort bleibt F&E angreifbar.
 Bei einer kontrollierten Fortsetzung kostet der HQ-Run einen Runner-Klick.
 Die Corp verzichtet auf den Rez, die Agenda ist dort nicht mehr erreichbar.
 Beim Angriff auf das neue Fort stoppt der Scanner den Run für sieben
@@ -1075,15 +1129,18 @@ diesen Nachweis nicht.
 
 #### Folgeabwehr vor dem zweiten Runner-Zug
 
-Die [Kontrollstellungen](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
-setzen die Variante von Entscheidung 24 **ohne F&E-Schnittstelle** fort.
+Die [Kontrollstellungen](../../../packages/ai/src/simulation/meister-midgame.native.test.ts)
+setzen die Variante von Entscheidung 24 **ohne F&E-Schnittstelle und
+mit fünf Runner-Credits** fort. Bei sieben Credits ist die Bedrohung
+[schon im ersten Zeitfenster](#entscheidung-24-im-gesamtkatalog) größer.
 Beim ersten Klick kennt H die nächste Karte nicht. Die Frist für den
 Schutz von F&E bleibt der Beginn des zweiten Runner-Zugs. Erst nach
 dem Pflichtziehen lässt sich die neue Hand an dieser Frist messen.
 
 **Der Runner spart.** H baut in beiden Fällen den Kortexscanner vor ein
 neues Fort, spielt Forderungseinzug und installiert Priorisierte Anforderung.
-Der Runner spart vier Credits und hat nun elf. Korrosion überwindet
+Der Runner spart mit zwei Vertragsauszahlungen und zwei Geldklicks
+sechs Credits und hat nun elf. Korrosion überwindet
 „Fels ist stark“ für fünf Credits je Run. Ohne weitere Abwehr steigt
 die Obergrenze von vier auf acht Punkte. Die beiden verdeckten Folgen
 sind gezielte Gegenproben mit Replay und Zustands-Hash.
@@ -1104,11 +1161,18 @@ und die letzten drei Marker bräuchte H sieben. Der
 [private Vergleich](corp-plan-contracts.md#abwehr-bis-zur-wertung)
 zeigt beide Rechnungen. Die Gewichtung bleibt unverändert.
 
-Zieht H den Datenwall oder die Braindance-Kampagne, entwickelt er zuerst.
-Korrosion überwindet den Datenwall. Zieht H den Endlosen Korridor und
-liegt der Codeknacker aus, verstärkt H stattdessen das Wertungsfort.
-Beide Ziele bleiben erreichbar. Die Vorschau erkennt die schon eingebaute
-Agenda auch beim weiteren Schutz des Forts.
+**Gegenprobe mit fünf und sieben Runner-Credits.** Nach dem vorgegebenen
+Fort-Run und dem Nachzug eines Datenwalls oder der Braindance-Kampagne
+entwickelt H bei fünf Credits zuerst. Bei sieben baut H das Stationsnetz
+Crystal Palace vor F&E. Ein einzelner Run bleibt möglich, ein zweiter
+wird zu teuer. Korrosion überwindet den Datenwall in beiden Fällen.
+
+Zieht H den Endlosen Korridor und liegt der Codeknacker aus, verstärkt H
+bei fünf Credits das Wertungsfort. Bei sieben entwickelt H zuerst. Beide
+Ziele bleiben erreichbar. Ohne sichtbaren Codeknacker kostet der Verzicht
+auf den Rez bei knapper Reserve unterschiedlich viel. Im geprüften
+Zeitfenster können dem Runner bei fünf Startcredits bis zu vier Punkte
+zufallen, bei sieben bis zu acht.
 
 **Folgerung.** Weder ein verdeckter Einbau noch ein günstiger Nachzug
 beweisen beim ersten Klick eine finanzierte Abwehr. Ein später möglicher
@@ -1117,10 +1181,19 @@ nichts über die Häufigkeit dieses Ausgangs aus.
 
 #### Zwei ICE schon beim ersten Klick
 
-Die [Kontrollstellung `pairedIce`](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+Die [Kontrollstellung `pairedIce`](../../../packages/ai/src/simulation/meister-money-clicks.test-support.ts)
 ersetzt in der Variante ohne F&E-Schnittstelle das Stationsnetz Crystal
 Palace durch den Endlosen Korridor. Die Hand bleibt bei fünf Karten.
-Nach dem Sparzug des Runners zieht die Corp die Braindance-Kampagne.
+Bei sechs oder sieben Runner-Credits und gefülltem Kurzzeitvertrag
+wählt H den Korridor vor F&E. Zwei Auszahlungen und zwei Runs für je
+fünf Credits passen in den Zug. Die gezielt gelegte Kartenfolge kann
+bei sechs Credits sofort zum Sieg des Runners führen. Der freie
+Vergleich wechselt vom HQ-Vorschlag zum selben ICE vor F&E, wenn
+die gleich bewerteten finanzierten Zugenden den möglichen Verlust
+auf null senken.
+
+Die folgende Gegenprobe beginnt mit **fünf Runner-Credits**. Erst
+nach dem Sparzug drohen zwei Runs. Die Corp zieht die Braindance-Kampagne.
 Die oberste Karte ist für H vorher unbekannt. Die Stellung hat eine
 eigene Starthistorie.
 
@@ -1153,7 +1226,7 @@ unterstellt weder einen günstigen Nachzug noch weiteres Einkommen.
 2. Beim zweiten Klick entscheidet H erneut. **Forderungseinzug** lässt
    den Scanner in HQ und finanziert seine spätere Aktivierung. Der Einbau
    vor HQ verbraucht diese Kopie. Ein Geldklick lässt drei Credits zu wenig.
-3. H installiert **Priorisierte Anforderung**. Der Runner spart vier
+3. H installiert **Priorisierte Anforderung**. Der Runner spart sechs
    Credits. Erst nach dem Pflichtziehen wählt die Verteidigung den
    Kortexscanner vor F&E. H entwickelt zweimal und stoppt zwei Runs auf
    F&E sowie den Run auf das Fort. Drei Credits bleiben. Im nächsten Zug
@@ -1175,15 +1248,464 @@ lässt die Vorschau unverändert. Ein späterer Spielsieg ist offen.
   Codeknacker belegt keiner der vier Fortwege einen geschützten Transfer.
 - Ein vorgegebener früher Einbau beider ICE und der Agenda stoppt zwei
   sofortige Runs, lässt aber nur einen Credit. Forderungseinzug braucht
-  fünf. H nimmt dreimal Geld und verfehlt die Frist. Umgekehrt lässt die
-  Finanzierung zuerst F&E für einen Runner-Zug mit bis zu vier Punkten
-  offen. Dieser Verlust bleibt in der Bewertung.
-- Bei F&E-Schnittstelle greift P2 bereits beim ersten Klick. Der
-  Korridor allein stoppt beim kontrollierten Zugende den Run für vier
-  Credits. Den Nutzen des zweiten ICE bei fortbestehender
-  [Schutzpflicht](../../../packages/ai/src/corp/defense/corp-defense-domain-signals.ts)
-  gesondert prüfen. Die ursprüngliche Entscheidung 24 bleibt ein anderer
-  Fall.
+  fünf. H nimmt dreimal Geld und verfehlt die Frist. Bei nur fünf
+  Runner-Credits lässt die Finanzierung zuerst F&E für einen Runner-Zug
+  mit bis zu vier Punkten offen. Dieser Verlust bleibt in der Bewertung.
+- Mit F&E-Schnittstelle greift P2 bereits beim ersten Klick. Der
+  [zweite Einbau](#zweite-p2-schutzschicht-vor-fe) braucht einen eigenen
+  Nachweis. Die ursprüngliche Entscheidung 24 bleibt ein anderer Fall.
+
+### Zweite P2-Schutzschicht vor F&E
+
+**Entscheidung.** Vor einem weiteren ICE zählt, was die Installation
+am Zugang zum bedrohten Zentralserver ändert. Eine stehlbare Punktemenge
+begründet die Gefahr. Die konkrete Abwehr muss zusätzlich zeigen, was
+sie dagegen ausrichtet. Der [Kontrollfall](../../../packages/ai/src/simulation/meister-rd-reserve.native.test.ts)
+ersetzt das Stationsnetz in der Stellung zu Entscheidung 24 durch den
+Endlosen Korridor. „Fels ist stark“ liegt bereits aktiviert vor F&E.
+
+1. **Einkommen vor dem Run.** Die
+   [Engine](../../../packages/engine/src/game/view/visible-runner-preparation-income.ts)
+   rechnet sichtbare, bedingungsfrei abrufbare Teilzahlungen mit ihren
+   echten Klickkosten. Der Kurzzeitvertrag mit sechs Credits liefert
+   für einen bis vier Klicks insgesamt zwei, vier, sechs oder sieben
+   Credits einschließlich üblichem Grundgeld. Der Run selbst braucht
+   einen eigenen Klick.
+2. **Zusatznutzen des Einbaus.** Die [Verteidigung](../../../packages/ai/src/corp/defense/corp-terminal-agenda-defense.ts)
+   vergleicht den finanzierten Zugang mit und ohne das konkrete ICE.
+   Sie zieht Einbaukosten und Klick vor der weiteren Geldaufnahme ab.
+   Ist der Zugang schon versperrt oder bleibt die Zugriffschance gleich,
+   konkurriert die zusätzliche Schicht bei geklärter Lage frei. Die
+   erste nötige Abwehr und nicht geklärte Fälle behalten ihren Schutz.
+3. **Aktivierung im Run.** Bei zwei einzeln sicheren Stopps wählt H in
+   der geprüften Lage den günstigeren. Bei zwei nur zusammen ausreichenden
+   ICE braucht die Corp einen [gemeinsamen Nachweis der Engine](../../../packages/engine/src/game/view/post-install-rez-composition.ts).
+   Dieser gilt für feste, voneinander unabhängige Schichten vom aktuellen
+   ICE bis zum Fort. Bei der nächsten Annäherung wählt der Bot erneut.
+   Eine Vorschau, die das Auslassen äußerer ICE voraussetzt, genügt allein
+   für die gemeinsame Abwehr nicht.
+4. **Frist nach dem Run.** Der [Wertungsplan](../../../packages/ai/src/corp/score/score-discovery.ts)
+   prüft die aktuelle Hand, das konkrete Fort, die verbleibenden Klicks
+   und das Geld nach der Abwehr. Passt der sichere Einbau mit allen
+   Entwicklungen genau bis zum Ende des nächsten eigenen Zugs, entfällt
+   eine konkurrierende Schutzvorbereitung an einem anderen Fort für
+   dieselbe Agenda. Fehlt ein Credit, greift diese Begründung nicht.
+
+**Mit F&E-Schnittstelle, ohne Codeknacker.** Bei 13 Corp-Credits und
+sieben Runner-Credits wählte H auf `dc58bd3b0d` den Korridor, zusätzlich
+den Scanner vor F&E und dann einen Credit. Jetzt wählt H frei den
+Korridor vor F&E, Forderungseinzug und den Kortexscanner vor HQ. Der
+Scanner vor F&E bleibt legal und im Vergleich. Beim zweiten Klick
+erhält er −12,5 Punkte, Forderungseinzug und der Scanner vor HQ jeweils
+13,5. Beim dritten Klick erreicht HQ 23 Punkte, das neue leere Fort
+−16. Der Unterschied entspricht der bewerteten Gefährdung der drei
+Agendapunkte in HQ. Die [Folgezüge](#wertungsfort-oder-hq-schützen)
+zeigen, wann dieser Schutz nötig ist.
+
+In der kontrollierten Doppelschicht lehnt H die Aktivierung des Scanners
+für sieben ab, stoppt mit dem Korridor für vier und behält sieben von
+elf Credits. Kann der Runner die günstigere Abwehr überwinden, aktiviert
+H in der Gegenprobe den Scanner.
+
+**Mit Codeknacker und F&E-Schnittstelle.** Der Runner nimmt dreimal zwei
+Credits und startet einen Run. Für die kontrollierten Verläufe liegen
+Tycho-Erweiterung und Priorisierte Anforderung oben. Nur die Testvorgabe
+kennt die Reihenfolge. Die Tabelle gilt für vorgegebene Aktivierungen.
+
+| Runner vor / nach Vorbereitung | Zusätzlich zur Mauer aktiviertes ICE | Kosten der Corp | Tatsächliche Folge |
+| --- | --- | ---: | --- |
+| 3 / 9 | Korridor | 4 | Durchbruch für 7, Runner gewinnt |
+| 3 / 9 | Scanner und Korridor | 11 | Der Durchbruch kostet 10. Der Run endet an der Mauer. |
+| 4 / 10 | Scanner und Korridor | 11 | Durchbruch für 10, Runner gewinnt |
+| 3 / 9 | Scanner, für beide fehlt ein Credit | 7 | Die Vorschau meldet die fehlende Finanzierung. Durchbruch für 8, Runner gewinnt. |
+
+Nach vorgegebenem Korridor erzwingt P2 den Scanner bei drei Startcredits,
+bei vier bleibt er eine Option. **Frei ab Klick eins** spielt H bei
+drei Runner-Credits Forderungseinzug und installiert Scanner und Korridor
+vor F&E. H aktiviert beide ICE, behält drei Credits und stoppt den Runner.
+Von 14 Credits nach beiden Einbauten decken elf die Abwehr vor F&E.
+Für die gleichzeitige Deckung von HQ wären insgesamt 16 nötig.
+
+Bei vier Runner-Credits führt der freie Vergleich zuerst zum Korridor
+vor HQ. Mit ihm fällt die erwartete Exposition im Vergleich zur
+bisherigen Empfehlung von drei auf einen Punkt. Der nächste Klick
+unterliegt erneut der Schutzpriorität. H installiert den Scanner vor F&E
+und nimmt zuletzt einen Credit. In der letzten Entscheidung beträgt
+die Exposition mit Forderungseinzug 1,5 statt 1. H behält zwölf Credits.
+In der vorgegebenen Kartenfolge stiehlt der Runner beide Agenden und gewinnt.
+Auch die zweite zusätzliche Schicht hätte den Zugang nicht verhindert.
+Die erneute Prioritätsprüfung nach dem ersten Klick verdrängt hier eine
+geplante Einnahme. Wie verlässlich H diese spätere Pflicht schon im
+ersten Ausblick erkennt, bleibt zu prüfen.
+
+**Wertung nach vorbereitetem Fort.** Ohne Codeknacker werden Korridor vor
+F&E, Forderungseinzug, Scanner vor einem neuen Fort und zwei abgewehrte
+Runs vorgegeben. Die Corp hat fünf Credits. Ab dem Pflichtziehen wählt
+H frei, baut „Priorisierte Anforderung“ in das neue Fort ein, entwickelt
+zweimal und nach einem passiven Runner-Zug noch dreimal. H wertet für
+drei Punkte. Vorher suchte H per Kartenziehen Schutz für das andere Fort und
+verpasste die Frist. Bei freier Wahl schützt H mit dem Scanner bisher
+HQ. Die Gegenprobe belegt die mögliche Wertung aus dem vorbereiteten Fort.
+Wie oft sein Aufbau besser ist, bleibt offen.
+
+Die nativen Tests prüfen legale Verläufe, Replay und Zustands-Hash.
+Die Ergebnisse messen die Entscheidungen in diesen Stellungen. Eine
+Aussage zur Siegquote erfordert andere Nachweise.
+
+### Wertungsfort oder HQ schützen
+
+**Urteil.** In der [Korridor-Stellung](#zweite-p2-schutzschicht-vor-fe)
+muss die Agenda den Runner-Zug in HQ überstehen. Dort hilft der Scanner.
+Ist HQ bereits gedeckt, kann derselbe Scanner an einem neuen Fort die
+Wertung in zwei eigenen Zügen ermöglichen. Ein einziger Credit Einbaukosten entscheidet
+in der knappsten erfolgreichen Variante über drei Agendapunkte.
+
+Die [Gegenproben](../../../packages/ai/src/simulation/meister-prepared-score.native.test.ts)
+geben den Korridor vor F&E und Forderungseinzug vor. Im Ausgangsfall
+wählt H beides auch frei. Die Varianten zu Entscheidung 24 haben eine
+eigene Vorgeschichte. Nur die Testvorgabe kennt die Kartenfolge und die
+nächsten Runs.
+
+**Was ein Run vor dem Einbau ändert.** Bei 16 Credits stehen für den
+Scanner vor HQ 23 Punkte, für den Neubau −16 und für Grundgeld −3 im
+freien Vergleich. Der Abstand von 39 Punkten zwischen den Einbauten
+entspricht drei gefährdeten Agendapunkten zu je 13 Bewertungspunkten.
+Die [Zugriffsrechnung](../../../packages/ai/src/corp/defense/agenda-access-budget.ts)
+begrenzt die Gefährdung wiederholter Zugriffe. Sie sagt nicht voraus,
+wo der Runner tatsächlich angreift.
+
+- Nach dem Neubau bleiben „Priorisierte Anforderung“ und „Tesserakt-Fortbau“
+  in HQ. Der Runner kann zweimal zwei Credits aus dem Kurzzeitvertrag
+  nehmen. Mit elf Credits und zwei Klicks kommt er für vier durch die
+  aktivierte Feuerwall. Beim ersten Zugriff stiehlt er die Agenda oder
+  zerstört Tesserakt-Fortbau für drei. Im zweiten Fall reichen die letzten
+  vier Credits für einen weiteren Run auf die einzige verbliebene Karte.
+  Beide Erstzugriffe führen mit dieser Spielweise zum Diebstahl.
+- Mit sechs Startcredits fehlt nach dem Zerstören ein Credit für den
+  zweiten Durchbruch. Der erste Zugriff kann die Agenda weiterhin treffen.
+  Vor HQ stoppt der Scanner den Run auch bei sieben Startcredits.
+  Die Corp zahlt einen Credit für den Einbau und sieben für die Aktivierung.
+- Bleibt der Angriff aus, ermöglicht der Neubau im nächsten eigenen Zug
+  den Einbau und zwei Entwicklungen. Im übernächsten folgen drei
+  Entwicklungen und die Wertung für drei Punkte. Nach dem vorgegebenen
+  Scanner vor HQ blieb dieselbe Agenda bei zwei passiven Runner-Zügen in
+  der Hand. Ein anderer Nachzug kann den Verlauf ändern.
+
+**Geschütztes HQ.** Ein zweiter Endloser Korridor ersetzt die Feuerwall.
+Ohne sichtbaren Codeknacker stoppen beide Korridore die geprüften Runs.
+H hat einen Klick übrig. Wer jetzt Geld nimmt und erst im nächsten Zug
+baut, braucht danach sieben Klicks für ICE, Agenda und fünf Entwicklungen.
+In zwei eigenen Zügen stehen nur sechs zur Verfügung. Beim sofortigen
+Einbau des Scanners kostet ein neues Fort keinen Credit, die Verstärkung
+des Datenwalls einen.
+
+Die [Terminrechnung](corp-decision-diagnostics.md#termin-eines-vorbereiteten-wertungsforts)
+prüft diesen Zeitgewinn auch nach der Eröffnung. Bei freier Wahl mit genau
+einem Agendaprojekt vergleicht H das neue Fort, die Verstärkung und den
+Aufschub. HQ muss bis zum Transfer geschützt bleiben. Die Kosten für die
+Abwehr an den Zentralen und später am Fort gehen zusammen mit den
+Entwicklungen in dieselbe Rechnung ein. Ein bereits bezahltes ICE kostet
+kein zweites Mal. Ein verlorenes Projekt kann keine Wertung mehr bringen.
+
+| Credits vor Einbau | Freie Wahl von H | Was den Gleichstand entscheidet |
+| ---: | --- | --- |
+| 16 | Neues Fort statt Geld | Bei je −3 Punkten bleibt nach Abwehr an F&E und am belegten Fort nur beim Neubau genug Geld. |
+| 19 | Verstärkung des Datenwalls | Bei je 8 Punkten sind alle geprüften Termine gleich. Nach drei Aktivierungen fehlen dem Neubau ein Credit und der Verstärkung zwei. Die bisherige Wahl bleibt. |
+| 20 | Neues Fort statt Verstärkung | Bei je 8 Punkten hält nur der Neubau die Frist auch nach drei Aktivierungen. |
+
+Bei 16 und 20 Credits entscheidet H selbst über den Standort und alle
+Folgeaktionen. Die beiden knappen Fehlversuche geben zum Vergleich den
+Standort vor. Die folgenden Beträge gelten für tatsächlich angegriffene
+Server. Eine Reserve für alle drei Angriffe ist bei 16 Credits unmöglich.
+
+| Credits | Standort | Einbau | Bezahlte Aktivierungen | Für Entwicklungen übrig | Nach zwei eigenen Zügen |
+| ---: | --- | ---: | --- | ---: | --- |
+| 16 | Neubau | 0 | 4 F&E + 7 Fort | 5 | Drei Punkte, kein Credit übrig |
+| 20 | Neubau | 0 | 4 HQ + 4 F&E + 7 Fort | 5 | Drei Punkte, kein Credit übrig |
+| 20 | Vor dem Datenwall | 1 | 4 HQ + 4 F&E + 7 Fort | 4 | Drei Marker, keine Wertung |
+| 19 | Neubau | 0 | 4 HQ + 4 F&E + 7 Fort | 4 | Drei Marker, keine Wertung |
+
+**Leeres und belegtes Fort.** Beim vorgegebenen Neubau im Ausgangsfall
+lässt H den gewöhnlichen Run auf das noch leere Fort durch. Der Runner
+braucht einen Klick, H behält seine 16 Credits. Bleiben weitere Angriffe
+aus, wertet H mit elf übrigen Credits. Greift der Runner später F&E und
+das mittlerweile belegte Fort an, zahlt H vier für den Korridor und sieben
+für den Scanner. Nach fünf Entwicklungen bleiben null Credits.
+
+Mit Karl de Veres würde der erfolgreiche Run dem Runner einen Credit
+bringen. H bezahlt dann sieben für den Scanner. Dieser Gegenfall zeigt,
+dass die [Verteidigung](corp-plan-contracts.md#gebundener-installations--und-rezvergleich)
+den Erfolgseffekt berücksichtigt. Ob die Ausgabe dafür angemessen ist,
+bleibt offen. Die kontrollierten Varianten belegen die Entscheidungen
+und ihre Folgen. Einen Spielstärkegewinn belegen sie nicht.
+
+### Erst Geld oder erst ICE?
+
+Bei freien Aktionen bewertet H die Stellung zum nächsten Handlungsspielraum
+des Runners. Ein heute noch offener Zugang darf die Suchreihenfolge lenken.
+Er ist kein bleibender Abzug, wenn der Schutz rechtzeitig steht. Ein
+verdeckter Nachzug bleibt eine Informationsgrenze. Ohne vollständig
+gemessene Folge gibt es dafür nur eine gesonderte Schätzung.
+
+In der [Eröffnungsprobe](../../../packages/ai/src/simulation/meister-opening-hand.native.test.ts)
+hat die Corp fünf Credits, zwei Mauern und zwei Geldoperationen. Der
+Runner hat keinen Brecher. Früher verdrängte ein Einbau vor HQ die
+gleichrangige Mauer vor F&E nach einer Einnahme. Die tatsächlich erreichten
+Enden ließen F&E offen. Das kostete 238 Punkte für eine mögliche Niederlage
+und 24,87 für die Exposition. Die zwei Liquiditätspunkte ergaben −260,87.
+Der Abzug stammte aus der Endstellung. Der Fehler lag in der Auswahl
+der Fortsetzungen.
+
+| Von der Suche erreichte Reihenfolge | Credits nach den Klicks | Wert |
+| --- | --- | ---: |
+| Rauschwall vor F&E → Effizienzexperten → Forderungseinzug | 5 → 8 → 12 | +2 |
+| Forderungseinzug → Effizienzexperten → Rauschwall vor F&E | 9 → 12 → 12 | +2 |
+| Effizienzexperten → Rauschwall vor F&E → Forderungseinzug | 8 → 8 → 12 | +2 |
+
+Alle drei Wege lassen nach der Reserve für den Rauschwall neun Credits
+frei. H prüft die legalen Angebote und die zuständigen Module an jedem
+Schritt neu. Die Gegenprobe am gespeicherten Spielstand bestätigt alle
+drei Folgen mit unverändertem Zufallszähler. Gleiche bewertete Merkmale
+verlangen keinen identischen Zustandshash. Die Engine kann etwa die
+Reihenfolge der ausgespielten Karten unterscheiden. Deshalb werden
+Fortsetzungen und Ausführungsberechtigungen nicht zwischen Ästen kopiert.
+
+**Was ein weiterer Credit bringt.** Ab zwei freien Credits sättigt der
+lineare Geldwert weiterhin bei +2. H unterscheidet gleich bewertete
+Zugenden zusätzlich nach den Credits, die nach gemeinsamer Abwehr frei
+bleiben. Beim Rauschwall erreichen sowohl sieben als auch zwölf Credits
+den Wert +2. Nach dem Rez bleiben vier beziehungsweise neun übrig. Bei
+gleichem Risiko und gleicher Wertungsaussicht bevorzugt H die neun.
+Ein größerer Vorrat allein schlägt keinen höheren Punktwert.
+
+**Zusätzliche Schicht vor F&E.** Im zweiten Corp-Zug liegen der Rauschwall
+und ein sichtbarer Mauerbrecher vor. Bei sieben Runner-Credits senkt der
+Kristallwall die maximal erreichbaren Punkte von elf auf vier. Der
+Datenwall 2.0 als dritte Schicht lässt das Maximum und die erwartete
+Exposition von rund 0,49 Punkten unverändert.
+
+| Ab elf Corp-Credits und zwei Klicks | Am Zugende | Rez-Reserve | Frei | Wert gegenüber dem Ausgangspunkt |
+| --- | ---: | ---: | ---: | ---: |
+| Datenwall 2.0 vor F&E und ein Credit | 10 | 9 | 1 | −7 |
+| Zwei Credits | 13 | 7 | 6 | −6 |
+
+Früher blieb die schlechtere Empfehlung bestehen, weil acht bessere
+Einstiege gleichauf lagen. Im [freien Vergleich](corp-plan-contracts.md#freie-wahl-bei-gleichen-zugwerten)
+wählt H den Geldweg. Der Kontrollzug mit fortgeführtem Plangedächtnis
+bestätigt Kristallwall und zwei Geldklicks bis zum Zugende samt Replay.
+Dieselbe Wahl zwischen Geld und dritter Schicht trifft H auch bei
+vertauschten Angeboten oder 15 Corp-Credits. Im letzten Fall liegen sogar beide
+Wege bei −6. Hat der Runner dagegen nur zwei Credits, verhindert die
+dritte Schicht den Zugriff und H installiert sie. Das ist eine Aussage
+über die geprüfte Abwehr im nächsten Runner-Zug. Künftige Kosten für
+weitere Runs und der Wert eines unbekannten Nachzugs bleiben unsicher.
+
+### Früh ziehen und nach dem Aufdecken weiterplanen
+
+H vergleicht bei freier Eröffnung mit einem ICE den sicheren Weg aus
+F&E-Schutz, sofortiger Einnahme und Geldklick mit einem Nachzug vor oder
+nach den beiden Kartenaktionen. Dafür müssen beide Zentralen und die
+Einnahme konkret geprüft sein. Die Schätzung gilt nur für die einfachen
+Zugriffe und Gefahren im [Reihenfolgevergleich](../../../packages/ai/src/simulation/corp-draw-order.ts).
+Die unbekannte oberste Karte liefert keinen Eingabewert.
+
+In der Kontrollstellung können neun von 46 Karten zusammen mit dem Datenwall
+beide Zentralen für fünf Credits schützen. Fünf weitere Agenden erhöhen den
+Schutzbedarf von HQ. Bei den übrigen 32 Karten bleibt die Einnahme verfügbar.
+H bewertet frühes Ziehen mit rund −61,97, die sichere Folge mit −63 und
+Ziehen nach festgelegtem ICE-Ziel mit bestenfalls −79,71. Der kleine Vorsprung
+hängt von der Schätzung der Antworten ab. Die Prüfung umfasst vier verschiedene
+Nachzüge, umgekehrte Angebotsreihenfolge und eine knappe Kasse.
+
+Nach dem Nachzug entscheidet H anhand der neuen Hand. Nur bei Maestro H
+darf sich die Risikoprojektion des Bretts aktualisieren,
+ohne allein dadurch die Folgeaktion zu verwerfen. Oldboy öffnet in der
+Kontrolle mit zufälliger ICE-Wahl die Entscheidung wie bisher erneut.
+Bei gleicher Spitzenbewertung und gleichen Zugriffsgrenzen kann der erneut
+ausführbare Plan einen offenen Gleichstand entscheiden. Geänderte Kosten,
+Pflichten und abweichende Ziele werden weiterhin geprüft. Der Fall mit dem
+teuren ICE behält die Effizienzexperten, der bezahlbare zweite Schutz
+ermöglicht den Wechsel. Die Tests belegen keine allgemeine Überlegenheit
+frühen Ziehens.
+
+### Ziehen und Platz für die nächste Hand
+
+Die [native Kontrolle](../../../packages/ai/src/simulation/meister-opening-hand.native.test.ts)
+beginnt mit sechs Karten, fünf Credits und drei Klicks. Eine Agenda fehlt.
+Nach dem Feuerwall vor F&E erreichte früher nur der Weg mit einem weiteren
+Einbau und einem Credit die Bewertung. Beim zweiten Klick entschied sich H
+dann für Geld. Mit bevorzugter Prüfung der Geldfolge erreicht die Suche
+bereits im bisherigen Budget auch den Weg mit zwei Credits. Bei 16 Anfängen
+und 77 von 80 Projektionen erreicht sie zusätzlich die umgekehrte Reihenfolge
+von Credit und zweitem Einbau. Sie erfasst weiterhin nur einen Teil des Baums.
+
+| Weg ab dem ersten Klick | Wert | Maßgeblicher Unterschied |
+| --- | ---: | --- |
+| Feuerwall vor F&E, Kortexscanner vor HQ und ein Credit | 2,32 | Beide Reihenfolgen nach dem Feuerwall lassen vier Handkarten und sechs Credits übrig. |
+| Feuerwall vor F&E und zweimal Geld | 2,00 | Sieben Credits, eine Karte mehr in HQ. |
+| Eine Karte ziehen, dann zwei Einbauten | −4,97 | Fünf Handkarten am Ende. Beim Ziehen kann eine von sieben Agenden aus 46 Karten ins offene HQ gelangen. |
+| Jahresgespräche, dann zwei Einbauten | −25,97 | Sechs Handkarten am Ende und höheres Agendarisiko. |
+
+H spielt zuerst den Feuerwall, danach den Kortexscanner und zuletzt den
+Credit. Auch nach einem vorgezogenen Credit folgt noch der Scanner. Die
+fünf Credits für den Feuerwall bleiben verfügbar. Dem Scanner fehlt allein
+ein Credit, nach dem Rez des Feuerwalls fehlen sechs. Er schützt HQ noch
+nicht. Sein Beitrag von rund 1,32 Punkten ist eine **Annahme**. Wenn der
+Runner keinen Rez erzwingt, kann eine von sechs Einnahmekarten unter
+Pflichtkarte und drei Karten aus Jahresgespräche die Lücke schließen.
+Bei gleichverteiltem Restbestand beträgt die Chance rund 44 Prozent.
+H gewichtet damit einen Klick im Wert von drei Punkten. Der Vorsprung
+vor zweimal Geld beträgt nur 0,32 Punkte. Die tatsächliche Nutzung,
+insbesondere nach einem Angriff auf F&E, bleibt zu überprüfen.
+
+Der erzwungene Kontrollverlauf ohne Angriff zeigt, was der Platz bewirkt.
+Nach Pflichtkarte, Jahresgesprächen, Effizienzexperten und dem Einbau der
+Datenmaurer hat die Corp fünf Karten statt sechs. Ohne gehaltene Ziehoperation
+entfällt der Beitrag. Eine zweite Gegenprobe mit drei Einnahmekarten und
+einer Agenda im Restbestand ergibt bei aktiv geschütztem HQ Ziehen vor
+Geld und bei offenem HQ Geld vor Ziehen. Die Schätzung bewertet nutzbare
+Einnahmen und Risiken. Sie beziffert noch nicht, wie viel ein beliebiges
+neu gezogenes ICE an jedem Ziel wert wäre.
+
+### Wenn das Geld für beide Zentralen fehlt
+
+Eine unbezahlbare Gesamtrechnung machte früher sogar den Geldklick
+unvergleichbar. H prüft jetzt, welche ICE die Corp zusammen bezahlen
+kann und wie viel Geld und Zeit dann für eine Wertung bleiben. Die
+[Regeln für den Vergleich](corp-plan-contracts.md#bezahlbare-schutzvarianten)
+gelten auch für die Bewertung des Wartens am Zugende. Die allgemeinen
+Gewichte und das Projektionsbudget bleiben gleich.
+
+Die [native Kontrolle](../../../packages/ai/src/simulation/meister-joint-defense.native.test.ts)
+bildet drei aufeinanderfolgende Stellungen mit unabhängiger Historie nach.
+Der Runner hat eine F&E-Schnittstelle und keinen sichtbaren Brecher.
+In HQ liegt die Priorisierte Anforderung. Der Kortexscanner vor HQ kostet
+sieben, der Feuerwall vor F&E fünf Credits. Bei sechs Credits ist nur der
+Feuerwall bezahlbar, ab sieben jede Schicht einzeln, ab zwölf beide zusammen.
+Nur HQ abzudecken lässt einen möglichen Sieg über F&E zu.
+
+| Historische Stellung | Wahl im Kontrollspiel | Neue Wahl | Gemessene Spitze | Eine Karte ziehen | Jahresgespräche |
+| --- | --- | --- | ---: | ---: | ---: |
+| 8, drei Klicks | Karte ziehen | Credit | −8 | −22,97 | −59,01 |
+| 9, zwei Klicks | Effizienzexperten | Effizienzexperten | −29,2 | −49,51 | −88,54 |
+| 10, ein Klick | Tesserakt-Fortbau in F&E | Credit | −3 | −23,31 | −62,34 |
+
+Die Preise sind nur **innerhalb einer Zeile** vergleichbar. Die letzten
+beiden Spalten sind Schätzungen. Bei 9 bleibt die Empfehlung im Gleichstand
+erhalten. Bei 10 steigt die Zugriffsexposition durch den Einbau von 2,4 auf
+3 Punkte. Die zweite und dritte Stellung setzen die damaligen Aktionen voraus.
+Die erste neue Wahl hätte die Effizienzexperten noch nicht auf die Hand gebracht.
+
+**Freie Fortsetzung ab 8.** H nimmt dreimal Geld und endet mit neun Credits.
+Für den ersten Basisnachzug ergeben zwei von 45 Karten zusammen mit der
+gehaltenen Agenda mindestens sieben Punkte. Das kostet in der Schätzung
+rund 10,58 Punkte. Die zusätzliche Exposition kostet weitere 4,39 Punkte.
+Der Runner müsste die betreffenden Agenden tatsächlich erreichen und stehlen.
+Die 2/45 sind keine Siegwahrscheinlichkeit. Selbst ohne den gesamten
+Abzug von 10,58 bliebe der Nachzug hinter dem Geldweg.
+
+**Wann eröffnet Ziehen eine Wertung?** In 16 von 45 Fällen zieht H ein
+ICE. Bei den Jahresgesprächen enthalten rund 74 Prozent der Dreierpakete
+mindestens ein ICE. Für den geprüften Weg müssen nach dem Ziehen noch
+zwei Klicks für das ICE und die Priorisierte Anforderung frei sein.
+Der Feuerwall vor F&E kostet fünf Credits. Für fünf Entwicklungen in sechs
+späteren Klicks braucht H nach beiden Aktivierungen noch vier Credits.
+Der sechste Klick kann den fehlenden Credit beschaffen.
+
+| Geld vor dem Ziehen | Passende Exemplare im Restbestand | Chance beim Basisnachzug |
+| --- | ---: | ---: |
+| 6 oder 9 | 0 | 0 % |
+| 10 | 2 | 4,44 % |
+| 11 | 4 | 8,89 % |
+
+Mit zehn Credits liegt die Trefferchance bei den Jahresgesprächen bei
+13,03 Prozent. Nur der Teil ohne zusätzliche Agenda und ohne konkurrierende
+Soforteinnahme erhält hier den offensiven Zuschlag. Der Hinweis auf ein
+mögliches Fort sagt weder einen Zugriff noch eine Wertung voraus.
+Der [Handvergleich](../../../packages/ai/src/simulation/corp-hand-outlook.ts)
+berücksichtigt den Pflichtnachzug und vermeidet eine doppelte Gutschrift
+für Handplatz oder Wertungstempo.
+
+Nach vorgegebenem Nachzug eines Datenwalls mit zehn Credits wählt H in
+der [Kontrollstellung](../../../packages/ai/src/simulation/meister-joint-defense.native.test.ts)
+das neue Fort und danach die Agenda. Vorher scheiterte die Bewertung am
+unbezahlbaren Schutz beider Zentralen für zwölf Credits. Defense prüft
+nun für die sichere Auslagerung die tatsächlich bezahlbaren Möglichkeiten
+beim Warten. Nach dem Einbau beträgt die gemeinsame Reserve sechs Credits.
+Die Wertung im zweiten Folgezug bleibt bedingt. Der Runner kann zwischen
+den Zügen neue Mittel beschaffen.
+
+Eine Gegenprobe mit vier Handkarten lässt einen Platz für den Nachzug.
+Bei zehn Credits führt Geldnehmen mit 29 gegenüber 28,76 Punkten. Bei
+elf Credits führt der einfache Nachzug mit 30,02 gegenüber 30 Punkten.
+Ohne den möglichen Wertungsweg reicht es auch dort nicht. H vergleicht
+den einfachen Nachzug dabei auch direkt mit den Jahresgesprächen.
+Der knappe Abstand belegt eine Entscheidung an der Bewertungsgrenze.
+Wie gut die Gewichte das tatsächliche Spiel abbilden, bleibt offen.
+
+Beim Abgleich der Vorschau mit dem letzten Klick gilt derselbe
+Ausgangspunkt. Die Vorschau nennt den Gesamtwert. Weist der letzte
+Klick nur die Veränderung aus, ergibt erst die Summe aus Ausgangswert
+(`originValue`) und Veränderung den vergleichbaren Wert.
+
+### Datenmaurer im offenen Fort
+
+Im Kontrollspiel wählte H bei Entscheidung 17 unter sechs führenden
+Alternativen mit je −288 Punkten die Datenmaurer im neuen Fort. Danach
+gab H bei Entscheidung 18 sofort einen Credit für die Aktivierung aus.
+Die [native Kontrollstellung](../../../packages/ai/src/simulation/meister-opening-hand.native.test.ts)
+bildet Hand, Brett, sichtbare Mittel und Aktionsfenster nach. Sie reproduziert
+beide früheren Entscheidungen. Sie ist kein vollständiges Replay der Partie.
+
+Mit acht eigenen und drei gegnerischen Credits entscheidet jetzt der
+[Aufwand des Runners](corp-plan-contracts.md#offene-forts-und-späte-aktivierung)
+den Gleichstand. Die BBS-Flüsterkampagne kommt verdeckt ins neue Fort.
+Das Fort mit Rauschwall bleibt für eine Agenda frei. Um die Kampagne
+sofort zu entfernen, muss der Runner auf dem geprüften Weg einen Credit
+nehmen, laufen und vier Credits bezahlen. Ihm bleiben zwei Klicks und
+null Credits. Er kann die Karte auch ignorieren. Eine Auszahlung ist
+deshalb ebenso wenig sicher wie die Ausgabe des Runners. Mit vier
+Runner-Credits entfällt der zusätzliche Geldklick. H behält dann die
+Datenmaurer als erste Wahl und wartet mit dem Rez.
+
+**Was bringt Warten bei bereits eingebauten Datenmaurern?** In der
+nachgestellten zweiten Entscheidung bleiben acht Credits. Ein Run auf
+die Datenmaurer kostet den Runner beim Trash einen Credit und die Corp
+keinen. Beim Angriff auf F&E aktiviert H erst die Datenmaurer für einen
+Credit, dann „Fels ist stark“ für vier statt sechs. Die Mauer hat Stärke
+sechs statt fünf. Von acht Credits bleiben drei. Die Ersparnis gegenüber
+dem alleinigen Rez der Mauer beträgt **einen** Credit.
+
+Die stärkere Mauer hält den sofortigen Angriff mit den sichtbaren Mitteln
+auf. Über den ganzen Runner-Zug kann der Runner aber vorher Geld nehmen.
+Die berechnete Gefährdung bleibt in dieser Stellung gleich. Hat der
+Runner gar kein frei verfügbares Geld, bleibt im Gegenversuch der
+sofortige Rez der eingebauten Datenmaurer bestehen. Diese Fälle begründen
+weder ein Verbot offener Forts noch neue allgemeine Gewichte.
+
+**Drei Mauern vor F&E.** In einem späteren Kontrollspiel fehlten bei
+Entscheidung 46 zwei von 18 Credits. H baute die Datenmaurer offen ein.
+In der [Gegenprobe](../../../packages/ai/src/simulation/meister-joint-defense.native.test.ts)
+führt nun das Stadtnetz Jerusalem in F&E mit +5,20 vor Geld mit −2 und
+dem offenen Einbau mit −3. Die Region kostet zwei Credits. Die drei
+Mauern kosten zusammen noch fünf statt elf und erhalten je eine Stärke.
+
+Bei 47 geht der Test vom tatsächlich gewählten Einbau der Datenmaurer aus.
+H wartet jetzt. Die errechnete Exposition beträgt 2,73 ohne Aktivierung
+und 2,25 mit Aktivierung. Beim direkten Angriff auf F&E kann H den zweiten
+Wert noch am ersten ICE erreichen. Die Reserve beträgt einschließlich
+der Datenmaurer 13 Credits. Entfernt der Runner die Karte zuerst für einen
+Credit, behält die Corp ihre 16 Credits. Der Schutz entfällt in diesem Fall.
+
+Die Engine berechnet die Brecherkosten aus der Stärke nach dem Rez.
+Beim direkten Run kosten Kristallwall, Datenwall 2.0 und Feuerwall den
+Runner mit den Datenmaurern 4, 2 und 5 Credits. Die Corp zahlt für die
+Mauern 2, 0 und 3. In der Gegenprobe mit zehn Runner-Credits aktiviert H
+alle drei und stoppt den Run. Bei den ursprünglichen 20 Credits erlaubt
+selbst die vollständige Abwehr noch einen Zugriff. H aktiviert in der
+Kontrolle nur die beiden inneren Mauern. Der Runner zahlt sieben Credits.
+Der Test gibt den direkten Run und die Brecherbedienung vor. Die Corp
+entscheidet an jedem Aktivierungsfenster selbst.
 
 ### Frühere Versuche nachprüfen
 

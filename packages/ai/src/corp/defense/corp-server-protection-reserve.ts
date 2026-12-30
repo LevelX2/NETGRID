@@ -460,6 +460,8 @@ export type CorpRezOpportunityAssessment = Readonly<{
   reason:
     | "no_followup_click_run"
     | "current_terminal_access"
+    | "defer_empty_fort"
+    | "cheaper_inner_stop"
     | "terminal_access_unchanged"
     | "current_access_preferred"
     | "no_certified_alternative"

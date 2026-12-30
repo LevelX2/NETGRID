@@ -1,6 +1,7 @@
 import {
   RandomPurposeCode,
   type CardDefinition,
+  type CardDefinitionId,
   type CardInstanceId,
   type CounterType,
   type GameState,
@@ -17,6 +18,17 @@ import {
 import { isCurrentTemporaryIceEncounter } from "./temporary-ice-encounter";
 
 type RuleTrash = (id: CardInstanceId, action?: LegalAction) => void;
+
+/** Installed encounters of this family require an actual paid-X rez receipt.
+ * A free-rez operation that does not bind this value cannot target it. */
+export function requiresPaidCounterReserveRezReceipt(
+  definitionId: CardDefinitionId,
+): boolean {
+  return (
+    cardImplementationForDefinitionId(definitionId)?.iceEncounter?.kind ===
+    "roll_paid_rez_value_dice_to_end_run"
+  );
+}
 
 export function loadCounterReserveOnRez(
   state: GameState,

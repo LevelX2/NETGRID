@@ -385,7 +385,13 @@ test("maintenance loads on demand and reports status timeout without losing usab
     page.getByRole("cell", { name: "Current game states" }),
   ).toBeVisible();
   await trigger.click();
-  await expect(chooser.getByRole("menuitemradio")).toHaveCount(3);
+  for (const locale of ["de", "en", "fr"]) {
+    await expect(
+      chooser.getByRole("menuitemradio").filter({
+        has: page.locator(`svg[data-locale-flag="${locale}"]`),
+      }),
+    ).toHaveCount(1);
+  }
   await page.screenshot({ path: testInfo.outputPath("status-flags.png") });
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();

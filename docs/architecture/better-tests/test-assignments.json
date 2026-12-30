@@ -4314,7 +4314,13 @@
           "reason": "Vorhandener offener TQ-Schreibbereich; kein neuer Auftrag."
         }
       ],
-      "orders": []
+      "orders": [],
+      "currentStatus": "abgenommen",
+      "currentTQAcceptance": {
+        "date": "2026-12-30",
+        "orders": ["TQ-27-F38"],
+        "testPatchCommit": "ad77b963fd"
+      }
     },
     {
       "path": "scripts/lib/corp-linear-score-race.test.mts",
@@ -4330,7 +4336,7 @@
         }
       ],
       "orders": [],
-      "currentStatus": "teilpruefung_in_main",
+      "currentStatus": "abgenommen",
       "currentStateEvidence": {
         "commit": "988c9db953d7d4c4ee33f4d63d25da3154aaa416",
         "order": "TQ-27-F38",
@@ -4341,6 +4347,11 @@
         "passed": 1,
         "wholeFileOrPacketAccepted": false,
         "remaining": "Gesamtpaket F38: historischer 89-Aktionsfall weiterhin offen; keine neue Vergabe."
+      },
+      "currentTQAcceptance": {
+        "date": "2026-12-30",
+        "orders": ["TQ-27-F38"],
+        "testPatchCommit": "ad77b963fd"
       }
     },
     {
@@ -4653,7 +4664,13 @@
           "reason": "Vorhandener offener TQ-Schreibbereich; kein neuer Auftrag."
         }
       ],
-      "orders": []
+      "orders": [],
+      "currentStatus": "abgenommen",
+      "currentTQAcceptance": {
+        "date": "2026-12-30",
+        "orders": ["TQ-30-F08"],
+        "commit": "5e294ad400334fd9a6ac5f4d52e4be3f3b4e4483"
+      }
     },
     {
       "path": "tests/e2e/browser-match.spec.ts",
@@ -4784,7 +4801,13 @@
           "reason": "Vorhandener offener TQ-Schreibbereich; kein neuer Auftrag."
         }
       ],
-      "orders": []
+      "orders": [],
+      "currentStatus": "abgenommen",
+      "currentTQAcceptance": {
+        "date": "2026-12-30",
+        "orders": ["TQ-30-F14"],
+        "commit": "19dd9c9661f85c1682ecc4fe1d2315cf8b64477a"
+      }
     },
     {
       "path": "tests/e2e/maintenance-card-image-layout.spec.ts",
@@ -4799,7 +4822,13 @@
           "reason": "Vorhandener offener TQ-Schreibbereich; kein neuer Auftrag."
         }
       ],
-      "orders": []
+      "orders": [],
+      "currentStatus": "abgenommen",
+      "currentTQAcceptance": {
+        "date": "2026-12-30",
+        "orders": ["TQ-30-F15"],
+        "commit": "118db091c47fa8e28ca91bc07093662d044a8407"
+      }
     },
     {
       "path": "tests/e2e/maintenance-invitations-layout.spec.ts",
@@ -4814,7 +4843,13 @@
           "reason": "Vorhandener offener TQ-Schreibbereich; kein neuer Auftrag."
         }
       ],
-      "orders": []
+      "orders": [],
+      "currentStatus": "abgenommen",
+      "currentTQAcceptance": {
+        "date": "2026-12-30",
+        "orders": ["TQ-30-F12"],
+        "commit": "994a13acb32fb17b4623b4d56e229c267d36dfbf"
+      }
     },
     {
       "path": "tests/e2e/maintenance-status-layout.spec.ts",
@@ -4829,7 +4864,13 @@
           "reason": "Vorhandener offener TQ-Schreibbereich; kein neuer Auftrag."
         }
       ],
-      "orders": []
+      "orders": [],
+      "currentStatus": "abgenommen",
+      "currentTQAcceptance": {
+        "date": "2026-12-30",
+        "orders": ["TQ-30-F13"],
+        "commit": "59271c3a9b6b88f0e04b74b756e4ffe290ae1d53"
+      }
     },
     {
       "path": "tests/e2e/match-interruption.spec.ts",
@@ -4878,7 +4919,13 @@
           "reason": "Vorhandener offener TQ-Schreibbereich; kein neuer Auftrag."
         }
       ],
-      "orders": []
+      "orders": [],
+      "currentStatus": "abgenommen",
+      "currentTQAcceptance": {
+        "date": "2026-12-30",
+        "orders": ["TQ-30-F05"],
+        "commit": "1d6fa519d68697179b04933d7bea7087f5fcb7d2"
+      }
     },
     {
       "path": "tests/e2e/menu-logout.spec.ts",
@@ -5426,7 +5473,14 @@
           ],
           "scopeNote": "Nur die nach F06 ergänzte privateMaestroReceipt-/SQLite-Prüfung im gemeinsamen play-Helper und im Maestro-Fall; die übrigen abgenommenen Worker-/Hidden-Twin-Fälle bleiben außerhalb."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-004",
@@ -9857,7 +9911,14 @@
           ],
           "scopeNote": "Nur die nach F73 geänderte sekundäre ICE-Linie samt fortgesetzter Parent-/Wertungsfort-Bindung. Die übrigen sieben F73-Deklarationen sind ausgeschlossen."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-094",
@@ -9982,7 +10043,14 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-096",
@@ -9991,7 +10059,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "BEREIT",
+      "currentStatus": "BEREIT · FORTSETZUNG · TEILRÜCKGABE · LOKALE ABNAHME OFFEN",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10065,7 +10133,14 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-097",
@@ -10121,7 +10196,14 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-098",
@@ -10182,7 +10264,14 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-099",
@@ -10233,7 +10322,14 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-100",
@@ -10279,7 +10375,14 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-101",
@@ -10330,7 +10433,14 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-102",
@@ -10381,7 +10491,14 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-103",
@@ -10447,7 +10564,14 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-104",
@@ -10513,7 +10637,14 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-105",
@@ -10579,7 +10710,14 @@
           ],
           "scopeNote": "Ausschließlich die hier benannten Deklarationen einschließlich aller Parametervarianten."
         }
-      ]
+      ],
+      "prerequisiteDelivery": {
+        "date": "2026-12-30",
+        "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+        "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+        "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+        "status": "bereitgestellt_keine_abnahme"
+      }
     },
     {
       "code": "BT-106",
@@ -13634,7 +13772,7 @@
     }
   ],
   "currentState": {
-    "observedMain": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
+    "observedMain": "5c8bb1403f934f832d951df35a32f963b748f24a",
     "activeNewPackets": 13,
     "ready": 13,
     "blocked": 0,
@@ -13644,8 +13782,8 @@
     "protectedMeisterDPackets": 0,
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
-    "originalOpenTQPackets": 38,
-    "activeTestQualityPackets": 51,
+    "originalOpenTQPackets": 2,
+    "activeTestQualityPackets": 15,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13655,7 +13793,7 @@
       "packages/engine/src/index-tests/mechanics/delayed-agenda-installation.test.ts",
       "packages/engine/src/index-tests/mechanics/territory-trash.test.ts"
     ],
-    "note": "Alle 122 zuvor blockierten Aufträge sind lokal abgenommen und integriert. Auf die 118 Abnahmen mit b19d0b6857 folgen BT-091, BT-137, BT-143 und BT-144 mit 754f91e7de. Die 13 Meister-Aufträge bleiben bereit.",
+    "note": "485 Aufträge abgenommen, 15 offen. F42 und F45 sind vollständig in main. F42 verändert nur das freigegebene deutsche MW-R22-Bild; FR-Originale unverändert, gesicherter und attestierter Bildrelease sowie inkrementeller Bezug abgeschlossen. F44 ist nach einem echten performance_build_missing im installierten Storage-CLI offen; Ursache ist die fehlende Einbindung der Leistungsmetadaten im Release-CLI. Keine Testabschwächung oder falsche Gastabnahme. Zwei weitere Rollbackfälle benötigen echten Launcher-Handoff mit passendem veröffentlichtem Kandidaten. 13 BT-Aufträge und Linux-HTTP bleiben getrennt.",
     "previousObservedMain": "d3c797d7d5be881350e88c6c9fc63e803c71031f",
     "sourceReconciliationPackets": 0,
     "observedAt": "2026-12-30",
@@ -13663,8 +13801,9 @@
     "remainingFilesWithUnacceptedScope": 4,
     "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
     "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
-    "acceptedOriginalTQPackets": 293,
-    "acceptedTestQualityPackets": 449
+    "acceptedOriginalTQPackets": 329,
+    "acceptedTestQualityPackets": 485,
+    "partialReturns": 1
   },
   "meisterDRelease": {
     "date": "2026-12-30",
@@ -13703,11 +13842,31 @@
     {
       "commit": "988c9db953d7d4c4ee33f4d63d25da3154aaa416",
       "orders": [
-        { "code": "TQ-27-F34", "files": 3, "passed": 3 },
-        { "code": "TQ-27-F35", "files": 3, "passed": 3 },
-        { "code": "TQ-27-F37", "files": 10, "passed": 10 },
-        { "code": "TQ-27-F38", "files": 8, "passed": 19 },
-        { "code": "TQ-27-F43", "files": 2, "passed": 2 }
+        {
+          "code": "TQ-27-F34",
+          "files": 3,
+          "passed": 3
+        },
+        {
+          "code": "TQ-27-F35",
+          "files": 3,
+          "passed": 3
+        },
+        {
+          "code": "TQ-27-F37",
+          "files": 10,
+          "passed": 10
+        },
+        {
+          "code": "TQ-27-F38",
+          "files": 8,
+          "passed": 19
+        },
+        {
+          "code": "TQ-27-F43",
+          "files": 2,
+          "passed": 2
+        }
       ],
       "files": 26,
       "passed": 37,
@@ -13955,5 +14114,1504 @@
         "support-hand.json.gz": "a9bee700a44b3a3867d26ed802496ee596d4e3172d66f660d3e2616d7a9ef139"
       }
     }
-  ]
+  ],
+  "oldTQReview": {
+    "date": "2026-12-30",
+    "acceptedPackets": 329,
+    "remainingPackets": 2,
+    "acceptedInThisReconciliation": [
+      {
+        "code": "TQ-27-F34",
+        "url": "https://chatgpt.com/space/page_3e9c3613a11081919cf7ccd70919f8e3",
+        "alreadyInArchive": false,
+        "testPatchCommit": "988c9db953d7d4c4ee33f4d63d25da3154aaa416"
+      },
+      {
+        "code": "TQ-27-F35",
+        "url": "https://chatgpt.com/space/page_f5e1e9467e948191a2910e4dfe49c9b1",
+        "alreadyInArchive": true,
+        "testPatchCommit": "988c9db953d7d4c4ee33f4d63d25da3154aaa416"
+      },
+      {
+        "code": "TQ-27-F37",
+        "url": "https://chatgpt.com/space/page_e56306dbb80c81919634083bf43452dc",
+        "alreadyInArchive": true,
+        "testPatchCommit": "988c9db953d7d4c4ee33f4d63d25da3154aaa416"
+      },
+      {
+        "code": "TQ-27-F38",
+        "url": "https://chatgpt.com/space/page_cf66d7fe79408191884ed32c01f562e7",
+        "alreadyInArchive": false,
+        "testPatchCommit": "ad77b963fd"
+      },
+      {
+        "code": "TQ-27-F43",
+        "url": "https://chatgpt.com/space/page_b80186a1a3b081918a3457c200bc1078",
+        "alreadyInArchive": false,
+        "testPatchCommit": "988c9db953d7d4c4ee33f4d63d25da3154aaa416"
+      }
+    ],
+    "remaining": [
+      {
+        "code": "TQ-24-F07",
+        "url": "https://chatgpt.com/space/page_0d64648ad8e88191bceaadcb705d6fe8",
+        "title": "TQ-24-F07 · Server · Diagnosedaten und Einwilligung",
+        "category": "teilabnahme_rest_offen",
+        "dotSubstepReady": {
+          "date": "2026-12-30",
+          "scope": "zwei native Linux-HTTP-Varianten; Umgebung zunächst bestätigen",
+          "overallAcceptance": false
+        }
+      },
+      {
+        "code": "TQ-27-F44",
+        "url": "https://chatgpt.com/space/page_35d9effa29b8819197531c6a7b87207c",
+        "title": "TQ-27-F44 · Werkzeuge und Root-Tests · Windows-Gast und Wiederherstellung",
+        "category": "release_cli_performance_bindung_fehlt"
+      }
+    ],
+    "evidence": "docs/Berichte/Better-Tests-Abgleich311/Altauftraege-Abgleich-3012/",
+    "reusedEvidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-121/Restauftraege/Pruefstand.md",
+    "local29": {
+      "requestedPackets": 29,
+      "accepted": [
+        "TQ-27-F33",
+        "TQ-27-F46",
+        "TQ-27-F47",
+        "TQ-27-F49",
+        "TQ-27-F48",
+        "TQ-27-F52",
+        "TQ-27-F53",
+        "TQ-27-F54",
+        "TQ-27-F50",
+        "TQ-27-F51",
+        "TQ-30-F02",
+        "TQ-30-F04",
+        "TQ-30-F07",
+        "TQ-30-F08",
+        "TQ-30-F05",
+        "TQ-30-F09",
+        "TQ-30-F11",
+        "TQ-30-F06",
+        "TQ-30-F14",
+        "TQ-30-F12",
+        "TQ-30-F13",
+        "TQ-30-F15",
+        "TQ-30-F16",
+        "TQ-30-F17",
+        "TQ-30-F21",
+        "TQ-30-F20",
+        "TQ-30-F18",
+        "TQ-30-F19",
+        "TQ-30-F22"
+      ],
+      "remainingPackets": 0,
+      "rounds": [
+        "W1",
+        "W2",
+        "W3",
+        "W4",
+        "B1",
+        "B3",
+        "B4",
+        "B2",
+        "B5",
+        "B6",
+        "B7",
+        "B10",
+        "B8",
+        "B9",
+        "B11",
+        "B12",
+        "B13",
+        "B17",
+        "B16",
+        "B14",
+        "B15",
+        "B18"
+      ],
+      "evidence": "docs/Berichte/Better-Tests-Abgleich311/Lokal-29/Abnahmen.json",
+      "status": "abgenommen_in_main",
+      "completedAt": "2026-12-30",
+      "reviewedMain": "5a57e01c99e2f88fcabcd9f4b7caf15462d1f744"
+    },
+    "localAcceptances": [
+      {
+        "code": "TQ-27-F33",
+        "url": "https://chatgpt.com/space/page_c11c8871a8048191807c55891485a533",
+        "title": "TQ-27-F33 · Werkzeuge und Root-Tests · Start- und Neustartverhalten",
+        "passed": 64,
+        "unit": "Pester-Fälle",
+        "changed": true,
+        "files": [
+          {
+            "path": "scripts/tests/netgrid-start-build-retry.Tests.ps1",
+            "finalSha256": "a80966496b308f5f13a9f7a0f6ea67fe62835111c6ebf7878cc48bffeb1848ac",
+            "gitBlob": "af6ebdcc251e91baae59a0840e37d77011384d8b"
+          },
+          {
+            "path": "scripts/tests/netgrid-start-preflight.Tests.ps1",
+            "finalSha256": "fa49f76a59501eba11c471765b043838d206e484a2c4869f6151af3f506d7866",
+            "gitBlob": "4009da362f5cea931455caabfa1bc45f8999031a"
+          },
+          {
+            "path": "scripts/tests/netgrid-start-status.Tests.ps1",
+            "finalSha256": "672ace2666a973d081282bc783306d0258648b55417796fcc49eeaa27391c896",
+            "gitBlob": "c7a18f7237b636532587ff684924381b961547f3"
+          },
+          {
+            "path": "scripts/tests/netgrid-web-restart.Tests.ps1",
+            "finalSha256": "68408cbc5cf67f3ed9e889dbd4d91c2a70365c59be84e9c0b9e471ab53de58bc",
+            "gitBlob": "dc1462126c457c81452854445a271a178f81e8c7"
+          }
+        ],
+        "summary": "Bereitschaftszeit und Status statt fester Meldungszahl; 45-s-Statusrhythmus 8/8 grün, falsche Startfreigabe 2/8 rot, Produktquelle bytegenau zurückgebaut.",
+        "evidence": [
+          "netgrid-start-build-retry-basis.json",
+          "netgrid-start-preflight-final.json",
+          "netgrid-start-status-basis.json",
+          "netgrid-web-restart-basis.json",
+          "F33-harmloser-Statusrhythmus.json",
+          "F33-falsche-Startfreigabe.json"
+        ],
+        "commit": "9f2d4b07f2dab55fd9afe10a05896f000f049ce3",
+        "round": "W1",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-27-F46",
+        "url": "https://chatgpt.com/space/page_1f8fa6ac485481919af9337c6ff4b22a",
+        "title": "TQ-27-F46 · Werkzeuge und Root-Tests · Windows · Ersteinrichtung",
+        "passed": 734,
+        "unit": "C#-Assertions",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/windows/Netgrid.FirstRun.Tests/Program.cs",
+            "finalSha256": "00af73e2ada4631917f65bd41b37c12cd0defe087afdb72cbbff552396dc4703",
+            "gitBlob": "2f98eb40175560de0e6b3db3330f1d5e8c60132b"
+          },
+          {
+            "path": "tests/windows/Netgrid.FirstRun.Tests/InstallationGuardTests.cs",
+            "finalSha256": "7b8cd2fa62d25a711d32987a62b77c357c1c4085a3428436f772fe97f4e1f6ec",
+            "gitBlob": "38b3b1b7da21f924e6937687adf0e6a8e19a2996"
+          }
+        ],
+        "summary": "Ersteinrichtung, Sprach-/Geometrieprüfung bei 120 DPI und Installationssperren unverändert tragfähig; kein Runtime- oder Auth-Aufruf.",
+        "evidence": ["Netgrid.FirstRun.Tests-basis.log"],
+        "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.FirstRun.Tests/Netgrid.FirstRun.Tests.csproj -c Release",
+        "commit": "bd898d5906",
+        "round": "W2",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-27-F47",
+        "url": "https://chatgpt.com/space/page_17d7a7800bf48191b0be7adcfc31c3da",
+        "title": "TQ-27-F47 · Werkzeuge und Root-Tests · Windows · Installationssperren und Wiederanlauf",
+        "passed": 481,
+        "unit": "C#-Assertions",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/windows/Netgrid.InstallerLifecycle.Tests/Program.cs",
+            "finalSha256": "0cbf1f0084749c462c51bfdc3b182b54d3b5b7cf4f98ceeb569df4b4662d0f12",
+            "gitBlob": "909cbb0ce53e96dfb67030c5cbae1bcf3967eee2"
+          },
+          {
+            "path": "tests/windows/Netgrid.InstallerLifecycle.Tests/DirectMsiPreparationTests.cs",
+            "finalSha256": "23aed38e2ac16728c36c0e98ec7973243ea922005e302a918e7fab0c0aad9910",
+            "gitBlob": "a0859b2d08471ebd9127ca6032525c68fd4e5a62"
+          },
+          {
+            "path": "tests/windows/Netgrid.InstallerLifecycle.Tests/LaunchFenceTests.cs",
+            "finalSha256": "bae2f9cd200a1037566a0d7df16a0b3c36405a469432ad39f5ed718b297874dd",
+            "gitBlob": "abe8431cec8ce26cd23f332b7d73a34f1b22f904"
+          },
+          {
+            "path": "tests/windows/Netgrid.InstallerLifecycle.Tests/MsiHelperExitTests.cs",
+            "finalSha256": "ff058ed06c277fcd6b97edb413dd1c69e5c5545d4ecd456f290b4556888e5faf",
+            "gitBlob": "b83bfbe54e959098fbd458092c2b444a7733ccf8"
+          },
+          {
+            "path": "tests/windows/Netgrid.InstallerLifecycle.Tests/MsiLeaseTests.cs",
+            "finalSha256": "93c708c375534aae95e01235aca3e291d81a005cdec5650948c419c508d486e9",
+            "gitBlob": "f76dcae188f37b4babb5511d2f471a69a5888009"
+          },
+          {
+            "path": "tests/windows/Netgrid.InstallerLifecycle.Tests/MsiOfflineProcessTests.cs",
+            "finalSha256": "91c7052f7840c34a7b33cd85936eb6db7faeb5f0d5cd9fd73f0c87f103b3ab0a",
+            "gitBlob": "d0c2d12e5c90a6dfd565851d3dab340da508ab12"
+          },
+          {
+            "path": "tests/windows/Netgrid.InstallerLifecycle.Tests/MsiOperationTests.cs",
+            "finalSha256": "e9b0968c7be55c7f76499f9d44a2521d5380b3f8a4f2edf4c927dd9c51e6143b",
+            "gitBlob": "34829dff052b50602b0225b6c887c6a26ee09378"
+          },
+          {
+            "path": "tests/windows/Netgrid.InstallerLifecycle.Tests/MsiPreparationLeaseTests.cs",
+            "finalSha256": "013f8715efc7096ad829c7af73a2eaab7fb9fd4a6dde961f0797d33fd7cf01f4",
+            "gitBlob": "d663175c0c8e8bde5e3059b563ac7ce2352125a6"
+          },
+          {
+            "path": "tests/windows/Netgrid.InstallerLifecycle.Tests/PreparationLeaseTests.cs",
+            "finalSha256": "88447ea396218297a60d7980ff93f5349f22304b87608401e8b7d479da191935",
+            "gitBlob": "93a660ef92163133133e01a1b9e59b49dcb58b06"
+          },
+          {
+            "path": "tests/windows/Netgrid.InstallerLifecycle.Tests/RecoveryBindingTests.cs",
+            "finalSha256": "c46d78ebee15997b9d556f5a21a41af61b9214b831466921080c5cf8d42763cf",
+            "gitBlob": "5ff0fc1b6285c5146345e4cfb3cfb61650c943af"
+          },
+          {
+            "path": "tests/windows/Netgrid.InstallerLifecycle.Tests/RecoveryTakeoverTests.cs",
+            "finalSha256": "5a85d065eed0bdeea755c94eeb333d7850698a151414cd5cf65931e930c2c70e",
+            "gitBlob": "ff1ad250494148c70faaf6f16c87aad7861cbf66"
+          },
+          {
+            "path": "tests/windows/Netgrid.InstallerLifecycle.Tests/UpdateOwnerTests.cs",
+            "finalSha256": "a565d5a9b690d6b12610651cf1b5995a6d3012b8e1ee67e179de15eab9a0ca90",
+            "gitBlob": "72bde9dd80ace9178196db248877ae8e202e968c"
+          }
+        ],
+        "summary": "Echte isolierte HKCU-/Mutex-/Kindprozessbelege binden Lease, PID, Startzeit, Wiederherstellung und Ablehnung; feste MSI-Namen sind Schnittstellenverträge.",
+        "evidence": ["Netgrid.InstallerLifecycle.Tests-basis.log"],
+        "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.InstallerLifecycle.Tests/Netgrid.InstallerLifecycle.Tests.csproj -c Release",
+        "commit": "bd898d5906",
+        "round": "W2",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-27-F49",
+        "url": "https://chatgpt.com/space/page_2bfe0dccd8fc8191a1e9d149fb199f97",
+        "title": "TQ-27-F49 · Werkzeuge und Root-Tests · Windows · Rückgabecodes unter .NET Framework",
+        "passed": 74,
+        "unit": "C#-Assertions",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/windows/Netgrid.MsiHelperExit.Framework.Tests/Program.cs",
+            "finalSha256": "3e76d7dee39741b6e64ed662536a7f0136874ebfb330e0b5fadb72b9e6900a08",
+            "gitBlob": "a85c123465c28ce0f14e4dc6b46e4bd51bd4ff37"
+          }
+        ],
+        "summary": "Der gemeinsam verwendete Rückgabecode-Test prüft reale eigene Kindprozesse auch unter .NET Framework 4.8, korrekten Besitzer und idempotente Freigabe.",
+        "evidence": ["Netgrid.MsiHelperExit.Framework.Tests-basis.log"],
+        "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.MsiHelperExit.Framework.Tests/Netgrid.MsiHelperExit.Framework.Tests.csproj -c Release -p:RestoreLockedMode=true",
+        "commit": "bd898d5906",
+        "round": "W2",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-27-F48",
+        "url": "https://chatgpt.com/space/page_2629dc5364b0819191ea32ca454ab937",
+        "title": "TQ-27-F48 · Werkzeuge und Root-Tests · Windows · Launcher und Prozessbesitz",
+        "passed": 1,
+        "unit": "nativer Prüfeinstieg",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/Program.cs",
+            "finalSha256": "25a98e0e708995c88088fbfe6db377ebfc74b6e29fde01ce85ad05fd5a144d7b",
+            "gitBlob": "1be79116ba114e350be30ba484b9782c6984e299"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/HeadlessVerificationTests.cs",
+            "finalSha256": "e4849eb3bb435931136981dd520a4a6f0c4badffec610fb8259e5091923c1c59",
+            "gitBlob": "17224fc75c4af3b468ecea44bef92bed50e383d0"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/InstallationStopTests.cs",
+            "finalSha256": "b9e205601a65cf750d2d0e6ec1b802e88f806808e53685b271587c40ab2897ea",
+            "gitBlob": "23fe386be395a2b46047b71aeda4ae0116feaea6"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/LaunchFenceTests.cs",
+            "finalSha256": "24cc140a63ee6b1fa7fbd18c94bb3866964e9cdb3db72530789e9e3cc2b43b12",
+            "gitBlob": "f89c3d40b5305629fa6343fc1afaafa83a392534"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/NoticesDialogTests.cs",
+            "finalSha256": "8835ccff4df33faff2765d085f14f9bef484b5d62fc4997d254b8bc4825c62c7",
+            "gitBlob": "e69a3c70c1f093c24b50de371dfd1c026b6654e7"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/RuntimeMsiPreparationTests.cs",
+            "finalSha256": "43eff1d3eec613e152286a4711c721fdcd70c58473c61d84cc37a27ffa6deeaf",
+            "gitBlob": "6afd58aa22bc0960092a60ef34f1e8ca98582ed0"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/RuntimeNetworkTests.cs",
+            "finalSha256": "99c06470d900510f124eb4bdfbd0e6349a4cf91f2b96534e764aed2833f0e119",
+            "gitBlob": "acd1a828d0b5ed8e7e9895fa5c13318f05e7b486"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/RuntimePreparationTests.cs",
+            "finalSha256": "90db08743a4e90ba2f32d987ac9a6303bec17c1eb0c901a35b7601b8a27539c0",
+            "gitBlob": "febcedec9ed2543a8f305082aed3a34f136cdfeb"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/RuntimeTransferTests.cs",
+            "finalSha256": "3a3664559d440d6259577b9fcab3adc26ccece543e59e79f6334d8ef8bf704d7",
+            "gitBlob": "1062f992f6f9fbe5276046f0a901c5866f4305b8"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/StagedUpdaterTests.cs",
+            "finalSha256": "94e185fae04633d98bc3df444193d860a2541b110630aea9ebbe5b8e24721517",
+            "gitBlob": "810549ceb828ba54755a4e17648829bdb43e275a"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/StopOwnershipTests.cs",
+            "finalSha256": "1acdf6f171145ff8e0e44a71397fb28a956d76b2446fbb7ff519d581da912670",
+            "gitBlob": "632df521a0c328bb41bb6c3ddf49c42e9f5023f3"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/UpdateFailureTests.cs",
+            "finalSha256": "28c9fdcdc4338d0bdf62a184aa997ec67edcece479c5b435c7327a5d08ef4212",
+            "gitBlob": "6bad276e3f08db669a46f5ef594111938a8fefc4"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/UpdatePreparationTests.cs",
+            "finalSha256": "96134b161d086df27710b53b3472ac566c430281b6d23868a1cc862989597881",
+            "gitBlob": "7733ab7617acfd70a8796101df50bfb077e026c7"
+          },
+          {
+            "path": "tests/windows/Netgrid.Launcher.Tests/VerificationOptionsTests.cs",
+            "finalSha256": "b4ba2bbdcdca9ad2af26dcba288e207ad8854fa7ce1bf83e492074d6d082a1fc",
+            "gitBlob": "160ac92f51d1886cbfb88db25496e9dd387cc3ea"
+          }
+        ],
+        "summary": "Launcher-Netzbindung, tatsächlich gebundene Übergabe-/Prüfprozesse, Downloadintegrität und Dialoginhalt unverändert tragfähig; alle nativen Teilprüfungen im vollständigen Projektaufruf grün.",
+        "evidence": ["Netgrid.Launcher.Tests-basis.log"],
+        "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.Launcher.Tests/Netgrid.Launcher.Tests.csproj -c Release",
+        "commit": "67ae935092d2d7be7d8432d6db596ccb25f54936",
+        "round": "W3",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-27-F52",
+        "url": "https://chatgpt.com/space/page_27b37b0997b08191b71e489112aa2ecf",
+        "title": "TQ-27-F52 · Werkzeuge und Root-Tests · Windows · Update-Daten und Neustart",
+        "passed": 123,
+        "unit": "C#-Assertions",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/windows/Netgrid.UpdateData.Tests/Program.cs",
+            "finalSha256": "d2b365f6181752e28cc034f1ff7fd07ecbea23ee4f676a57acf2a0c2adea7545",
+            "gitBlob": "9d934a9690a845c4423b0841a945a84fc21291fb"
+          },
+          {
+            "path": "tests/windows/Netgrid.UpdateData.Tests/ReopenTests.cs",
+            "finalSha256": "a41c4859608916d5fb59ff756e9e6d5fb6b42914fc95a78e40d2b0f6e6047d66",
+            "gitBlob": "b140c7eed1cde619a111457e8f32f667f3f834b2"
+          }
+        ],
+        "summary": "Manifest-Negativfälle wählen feste Fixture-Pfade statt Positionen; zusätzlicher früher Ordner und eingerücktes JSON 123/123 grün, fehlende Elternprüfung rot; vollständiger Rückbau.",
+        "evidence": [
+          "Netgrid.UpdateData.Tests-basis.log",
+          "F52-harmloser-Eintrag-und-JSON-Layout.log",
+          "F52-fehlende-Elternpruefung.log",
+          "Netgrid.UpdateData.Tests-final.log"
+        ],
+        "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.UpdateData.Tests/Netgrid.UpdateData.Tests.csproj -c Release",
+        "commit": "67ae935092d2d7be7d8432d6db596ccb25f54936",
+        "round": "W3",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-27-F53",
+        "url": "https://chatgpt.com/space/page_f7b6d55dfbf48191803c3c433e83e43b",
+        "title": "TQ-27-F53 · Werkzeuge und Root-Tests · Windows · Übergabe des Updates",
+        "passed": 1,
+        "unit": "nativer Prüfeinstieg",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/windows/Netgrid.UpdateHandoff.Tests/Program.cs",
+            "finalSha256": "1b6e7c455ef58b3ae39c37b260ae4feda452185d151022d02b588fd8d57f0c8d",
+            "gitBlob": "7727a6896d2206a8febddd5b68e955e81c54a2aa"
+          },
+          {
+            "path": "tests/windows/Netgrid.UpdateHandoff.Tests/MsiDataTests.cs",
+            "finalSha256": "611c516b9360bb37f3026c5f1687f645c0824f837981c53b218fd353567dd9aa",
+            "gitBlob": "8406565b97bccd72ba689b59243e9fe1b032e8b7"
+          },
+          {
+            "path": "tests/windows/Netgrid.UpdateHandoff.Tests/OriginalUserRestartTests.cs",
+            "finalSha256": "6ac69127fb60c82be28d20ea4fc33dee2ceacdd7d9dacf40119555a9e41feb95",
+            "gitBlob": "b776a8948e160cb986e5427ff17e0d9adb293b6b"
+          },
+          {
+            "path": "tests/windows/Netgrid.UpdateHandoff.Tests/QueriedProcessTests.cs",
+            "finalSha256": "87edf3b0316aeb8e2bced13398227f6a161192a9e5b6d3dda4b3d7f87fdc0f0b",
+            "gitBlob": "e8595feefadb92ec2d0688e03408898f59e8dc3a"
+          },
+          {
+            "path": "tests/windows/Netgrid.UpdateHandoff.Tests/RequestTests.cs",
+            "finalSha256": "f7cc7da11f63f0b87eaad2737ae04ed61f49c9c441af13b284616e34b2ed7d59",
+            "gitBlob": "f88e932fb7192dd556ea7bebeeb0caf2dd9fd4c9"
+          },
+          {
+            "path": "tests/windows/Netgrid.UpdateHandoff.Tests/SessionTests.cs",
+            "finalSha256": "0cfc2585b6f84372bb892e9871dfc57d64a49d0df670d2c63083d05e1a1ea669",
+            "gitBlob": "ffd6acb90973fba26697a806461dddddbd1544aa"
+          },
+          {
+            "path": "tests/windows/Netgrid.UpdateHandoff.Tests/VerificationDiagnosticTests.cs",
+            "finalSha256": "4718211491df4a14accd59e7fc1312b3ef4f7b238231726060d5525047c34e36",
+            "gitBlob": "f79a98416755e7669d88b5086236340b2a6b59ac"
+          },
+          {
+            "path": "tests/windows/Netgrid.UpdateHandoff.Tests/VerificationTests.cs",
+            "finalSha256": "a4357d50cb6975806281dc34f36c352fd76dddcbb892c52c28a1742d60f595c9",
+            "gitBlob": "640fa767a27500b8f333b0bf9e2da7bc86027132"
+          }
+        ],
+        "summary": "Reale eigene Pipes und Kindprozesse prüfen Freigabe, Bestätigung, Session, MSI-Daten und ursprünglichen Benutzer; tatsächliche Ablehnung bei fehlendem Startprivileg bleibt erhalten.",
+        "evidence": ["Netgrid.UpdateHandoff.Tests-basis.log"],
+        "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.UpdateHandoff.Tests/Netgrid.UpdateHandoff.Tests.csproj -c Release",
+        "commit": "67ae935092d2d7be7d8432d6db596ccb25f54936",
+        "round": "W3",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-27-F54",
+        "url": "https://chatgpt.com/space/page_5a238db87e588191a90b39c2e89d108f",
+        "title": "TQ-27-F54 · Werkzeuge und Root-Tests · Windows · Wiederherstellung und Setup-Cache",
+        "passed": 1,
+        "unit": "nativer Prüfeinstieg",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/windows/Netgrid.Updater.Tests/Program.cs",
+            "finalSha256": "8a3549c26f639ad55bc10b7bf85c8bbd843323cf8991d2779765f0f69b2543dc",
+            "gitBlob": "22c9d117fa6033b93e5810173c99b275f10fadd4"
+          },
+          {
+            "path": "tests/windows/Netgrid.Updater.Tests/RecoveryTests.cs",
+            "finalSha256": "005e84c922e72cc4954fad48d9a40f399c39aa19399fa1d8c9ab0e02517deced",
+            "gitBlob": "c3e060a172bfb6c2e827db8e9bd826ee89642c4b"
+          },
+          {
+            "path": "tests/windows/Netgrid.Updater.Tests/SetupCacheTests.cs",
+            "finalSha256": "29732e965f4193469e4357f77b2cbd9632ae6de6678712326d00ca6e31cfb237",
+            "gitBlob": "f70089184772f0d559bea4dbc82e68050781f808"
+          }
+        ],
+        "summary": "Setup-Cache, gebundene Recovery-Ablauffolge und Umgebungs-/Diagnoseverarbeitung unverändert tragfähig; reale eigene Dateien und kontrollierte Callbacks, kein UAC- oder Installerstart.",
+        "evidence": ["Netgrid.Updater.Tests-basis.log"],
+        "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.Updater.Tests/Netgrid.Updater.Tests.csproj -c Release",
+        "commit": "67ae935092d2d7be7d8432d6db596ccb25f54936",
+        "round": "W3",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-27-F50",
+        "url": "https://chatgpt.com/space/page_74bbec01df8c8191b01c0ba1c26595c9",
+        "title": "TQ-27-F50 · Werkzeuge und Root-Tests · Windows · Setup-Paket und Installationsfortschritt",
+        "passed": 82,
+        "unit": "C#-Assertions",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/windows/Netgrid.SetupBundle.Tests/Program.cs",
+            "finalSha256": "b276337f76f8ab111919f08425ddc4a480985d48576509b14887367d27d5075b",
+            "gitBlob": "22c402ab46042be7e79ecb47af502c46939b3b1b"
+          }
+        ],
+        "summary": "Binärformat, Längen, unabhängige Inhaltsintegrität und ungültige Randfälle sind echte Bündelverträge; synthetische Quellen bleiben bytegleich, keine Installation.",
+        "evidence": ["Netgrid.SetupBundle.Tests-basis.log"],
+        "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.SetupBundle.Tests/Netgrid.SetupBundle.Tests.csproj -c Release",
+        "commit": "5213421a91",
+        "round": "W4",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-27-F51",
+        "url": "https://chatgpt.com/space/page_7787ec4d65988191a034b40e23016a61",
+        "title": "TQ-27-F51 · Werkzeuge und Root-Tests · Windows · Setup-Aufruf und erneutes Öffnen",
+        "passed": 2452,
+        "unit": "C#-Assertions",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/windows/Netgrid.SetupHost.Tests/Program.cs",
+            "finalSha256": "a993237965153ed98929ed25333729b4b5676cd31d6703b6e7ee645db03ba16a",
+            "gitBlob": "2b30cf179e7ea302c92830c42667094d34d4406c"
+          },
+          {
+            "path": "tests/windows/Netgrid.SetupHost.Tests/BundleFailureTests.cs",
+            "finalSha256": "9a49865c849124280a2fb7ed8136ce80aac6df09f66e96b88371f19dee258537",
+            "gitBlob": "72ae331363304c19331bada3da0b8dc34852893f"
+          },
+          {
+            "path": "tests/windows/Netgrid.SetupHost.Tests/ExistingSetupTests.cs",
+            "finalSha256": "62d8e7a7e45ca92887cbea56297ef959f1ec349a628cffa6eae62f74a0f58662",
+            "gitBlob": "ac1a9ba610e5afc296f43137bf5ad880c86fcbd5"
+          },
+          {
+            "path": "tests/windows/Netgrid.SetupHost.Tests/InstallationWorkerTests.cs",
+            "finalSha256": "bd228753466e1ca0908a3ab45e7ae0823975cae0c026c0a530f25c0e873d4579",
+            "gitBlob": "e603de4cd4754c8b92c8678bf37a1c8e968e466d"
+          },
+          {
+            "path": "tests/windows/Netgrid.SetupHost.Tests/MsiProgressTests.cs",
+            "finalSha256": "ae8b16c8d69baddca06d8a257f011a6fe65dd16cfee73090f439b2daf1cb459d",
+            "gitBlob": "4466227759e67a9bfce63e727105e6d0f4995f07"
+          },
+          {
+            "path": "tests/windows/Netgrid.SetupHost.Tests/MsiSourceNameTests.cs",
+            "finalSha256": "b642f4cd93ac922f1d5d1f3f954ba24bdda6085e857fa1e084ea4c744c2f89fe",
+            "gitBlob": "c0405d65874cee149a6c02581cfb09a5285910ed"
+          },
+          {
+            "path": "tests/windows/Netgrid.SetupHost.Tests/NativeDpiLayoutTests.cs",
+            "finalSha256": "622d425d8af8b881d617c3eaf8cec9df09d1c9dd8ba2f126af7837318942f3e5",
+            "gitBlob": "eac337446250ec5fae07867bf5c20005323fef52"
+          },
+          {
+            "path": "tests/windows/Netgrid.SetupHost.Tests/UpdateCommandTests.cs",
+            "finalSha256": "39a348c5f8190333f647899cc1c9538d0595b40f310e17ee356b9a1002c16ba7",
+            "gitBlob": "0eeab5912a4380e6ba0e7455726637ee2bf1821f"
+          }
+        ],
+        "summary": "Native Sprach-, DPI-, Geometrie-, Fortschritts- und Fehlerprüfungen in DE/EN/FR unverändert tragfähig; feste Binär-/DPI-Bezugswerte gehören zum jeweiligen Prüfkern, kein Installerstart.",
+        "evidence": ["Netgrid.SetupHost.Tests-basis.log"],
+        "command": "C:/Projekte/NETGRID/.tools/dotnet/dotnet.exe run --project tests/windows/Netgrid.SetupHost.Tests/Netgrid.SetupHost.Tests.csproj -c Release",
+        "commit": "5213421a91",
+        "round": "W4",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F02",
+        "url": "https://chatgpt.com/space/page_563006e20f5881919821d19937252c16",
+        "title": "Browser · Mobile Deckwahl",
+        "passed": 1,
+        "unit": "Firefox-Fall",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/e2e/match-start-deck-groups.spec.ts",
+            "scope": "Nur „Runner-Deck direkt am Feld öffnen und per Touch ersetzen“; 390 × 750, Touch, beide Aufklapprichtungen.",
+            "finalSha256": "9c7be1d35a8b83cb340a315ad0ca770f996d603d55e10c41e5fc5fc0db554754",
+            "gitBlob": "e417126ff5a261dc7dfbb8bcf46b1587f8886166"
+          }
+        ],
+        "summary": "Popup-Richtung, Nähe zum eigenen Feld und vollständige Sichtbarkeit ersetzen den zufälligen Abstand von exakt fünf Pixeln. Startsperre bei leerem Deck, gültige Auswahl und unabhängiger Corp-Slot bleiben geprüft. Gegenprobe: drei Pixel mehr Abstand grün; vorzeitige Startfreigabe rot, vollständig zurückgenommen.",
+        "evidence": [
+          "B1-basis.json",
+          "B1-final.json",
+          "B1-harmloser-Abstand-und-Erweiterung.json",
+          "B1-falsche-Startfreigabe-und-Auswahl.json"
+        ],
+        "command": "corepack pnpm test:e2e tests/e2e/match-start-deck-groups.spec.ts --project=firefox --workers=1 --grep \"Runner-Deck direkt am Feld öffnen und per Touch ersetzen\"",
+        "commit": "eebd47fd437301f838770b129113b4557c554cf4",
+        "round": "B1",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F04",
+        "url": "https://chatgpt.com/space/page_9628499f089c8191a2f9ba9958de370d",
+        "title": "Browser · Deckgruppen und Spielstart",
+        "passed": 8,
+        "unit": "Firefox-Varianten",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/e2e/match-start-deck-groups.spec.ts",
+            "scope": "Alle ursprünglichen Fälle außer dem gesondert an F02 gebundenen Touchfall; Deckgruppen in DE/EN/FR sowie fünf weitere Spielstartfälle.",
+            "finalSha256": "9c7be1d35a8b83cb340a315ad0ca770f996d603d55e10c41e5fc5fc0db554754",
+            "gitBlob": "e417126ff5a261dc7dfbb8bcf46b1587f8886166"
+          }
+        ],
+        "summary": "Zugesagte Serienwerte werden einzeln statt über eine feste Gesamtzahl geprüft. Nach Wiederöffnen muss die konkrete persönliche Deckoption ausgewählt bleiben. Acht Varianten grün; unveränderte Fälle aus der Basis wiederverwendet. Zusätzliche Serienoption grün, falsche Deckmarkierung rot; alle temporären Änderungen zurückgenommen.",
+        "evidence": [
+          "B1-basis.json",
+          "B1-final.json",
+          "B1-harmloser-Abstand-und-Erweiterung.json",
+          "B1-falsche-Startfreigabe-und-Auswahl.json"
+        ],
+        "command": "corepack pnpm test:e2e tests/e2e/match-start-deck-groups.spec.ts --project=firefox --workers=1; nach Änderung nur die vier betroffenen Touch-/Sprachvarianten",
+        "commit": "eebd47fd437301f838770b129113b4557c554cf4",
+        "round": "B1",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F07",
+        "url": "https://chatgpt.com/space/page_5253ddb4986c8191b7fef9eedd25138c",
+        "title": "Browser · Menü, Entscheidung und Kartenquelle",
+        "passed": 27,
+        "unit": "Firefox-Varianten",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/e2e/decision-source-card.spec.ts",
+            "finalSha256": "3ddb061c9219d46b8a9984831503ccd50476f3beecce5bb8a66c743270c989be",
+            "gitBlob": "9ed8f19de8e21b4322d97858437c6c1cc2a2465b"
+          },
+          {
+            "path": "tests/e2e/prepaid-run-menu.spec.ts",
+            "finalSha256": "afad09ecdcb905ea2fee2f4b7f981713afd28597e87d394a0cc9222cade42a9d",
+            "gitBlob": "0a17363be0dfe78ff96b4fc3289aa05f6ad69043"
+          }
+        ],
+        "summary": "Quellkarten werden innerhalb ihrer gebundenen Fläche am sichtbaren Titel ausgewählt; ergänzte zugängliche Raritätsangaben dürfen die Bedienprüfung nicht brechen. Karten-ID, Tooltip, Optionen, Auswahlreihenfolge und native/nummerierte Aktionsbindung bleiben erhalten. Sechs unveränderte Basisfälle und 21 weitere Varianten grün. Eine fremde Choice-ID wird rot erkannt; Gegenprobe bytegleich zurückgenommen.",
+        "evidence": [
+          "B3-basis.json",
+          "B3-final.json",
+          "B3-fremde-Auswahlbindung.json"
+        ],
+        "command": "corepack pnpm exec playwright test tests/e2e/decision-source-card.spec.ts tests/e2e/prepaid-run-menu.spec.ts --project=firefox --workers=1; eigenständige Originalkomponenten ohne Server",
+        "commit": "fdbe3951b5318d79b62f329eb3d9f7516c68df98",
+        "round": "B3",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F08",
+        "url": "https://chatgpt.com/space/page_71e2b6f91a088191802f971792d21ebc",
+        "title": "Browser · Beta-Zugang und Wartesaal",
+        "passed": 8,
+        "unit": "Firefox-Varianten",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/e2e/beta-administration.spec.ts",
+            "scope": "Drei Sprachvarianten der Verwaltung und LAN-Ankündigung.",
+            "finalSha256": "c9f80918332896f7fcff1cc03826be0a7cdfe2a8c11926a9ff4322ada065488d",
+            "gitBlob": "699591670eb9e452ec9c08f20ddabe965d3e2b01"
+          },
+          {
+            "path": "tests/e2e/beta-gate.spec.ts",
+            "scope": "Nur die beiden ursprünglichen Warteraumvarianten für user/admin; jüngere Wartungslinkfälle unverändert.",
+            "finalSha256": "bc122094ecc9b354af1762c9bcead40cc54420b5ddebf67025aa048abb983203",
+            "gitBlob": "72b3052e56353c006b0998d28e8497625133b2aa"
+          },
+          {
+            "path": "tests/e2e/beta-player-access.spec.ts",
+            "finalSha256": "fe1f0e0582b13d602ea19481d740b302a25e1b7a2f1b20438934a09a634a0736",
+            "gitBlob": "66cf3e6857c8592b30c942c2848bd2c3116cfa66"
+          }
+        ],
+        "summary": "Die fünf bestehenden Setbeschreibungen werden einzeln statt über eine feste Gesamtzahl geprüft. Acht ursprüngliche Varianten grün; zusätzliche Setbeschreibung bleibt grün. Eine veraltete positive Freigabe nach Platzverlust wird am weiter sichtbaren Spielfeld rot erkannt. Berechtigungen, Polling, Entwurfserhalt und fehlende Beta-Freigabe bleiben geprüft; Gegenproben bytegleich zurückgenommen.",
+        "evidence": [
+          "B4-basis.json",
+          "B4-final.json",
+          "B4-zusaetzlicher-Seteintrag.json",
+          "B4-veraltete-positive-Freigabe.json"
+        ],
+        "command": "corepack pnpm exec playwright test tests/e2e/beta-administration.spec.ts tests/e2e/beta-gate.spec.ts tests/e2e/beta-player-access.spec.ts --project=firefox --workers=1 --grep \"beta administration controls|LAN maintenance can change|waiting room for|beta play access fixture\"",
+        "commit": "5e294ad400334fd9a6ac5f4d52e4be3f3b4e4483",
+        "round": "B4",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F05",
+        "url": "https://chatgpt.com/space/page_8b84acf976d88191827543b42e1b4c7d",
+        "title": "Browser · Spielart, Seed und Listenfilter",
+        "passed": 10,
+        "unit": "Browser-Varianten",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/e2e/match-seed.spec.ts",
+            "finalSha256": "49eae739b8b7a177e9f98e8b5fe71cde2380aec358adcfac3f9d200bd7a74bdd",
+            "gitBlob": "32cc09ac43ec4c9edeb4b3e764d9da99c0952dc9"
+          },
+          {
+            "path": "tests/e2e/match-start-advanced.spec.ts",
+            "finalSha256": "fa5dae545aa786e6965bbfd54224b51e747df8c97822712afa637a042eb7cf14",
+            "gitBlob": "fe65c8a304df5cf35679bc656e749a09eaaa110c"
+          },
+          {
+            "path": "tests/e2e/match-start-ai-switch.spec.ts",
+            "finalSha256": "1ba0993ec87e2e119e2dfa18f52fe64ab56bfdf85eff73b4d96bc21738e12260",
+            "gitBlob": "cb8d8e8e8e709249b42411e8c2f6844d4cf65722"
+          }
+        ],
+        "summary": "Neun Firefox-Varianten und eine Datenschutzvariante mit dem bestehenden getrennten Chromium-Paar grün. Seed-Ausschluss im tatsächlichen POST, gespeicherte gesperrte KI-Paarung, PIN vor Deckwahl, Reconnect, Listenfilter und DE/EN/FR sind bereits am Verhalten gebunden. Ein absichtlich tatsächlich mitgesendeter Seed bei reiner Menschenpartie wird rot erkannt; Eingriff bytegleich zurückgenommen. Kein Testpatch erforderlich.",
+        "evidence": ["B2-basis.json", "B2-unerlaubter-Seed-im-Versand.json"],
+        "command": "corepack pnpm test:e2e tests/e2e/match-seed.spec.ts tests/e2e/match-start-advanced.spec.ts tests/e2e/match-start-ai-switch.spec.ts --project=firefox --workers=1",
+        "commit": "1d6fa519d68697179b04933d7bea7087f5fcb7d2",
+        "round": "B2",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F09",
+        "url": "https://chatgpt.com/space/page_1546cfb869348191accb5f55597069a6",
+        "title": "Browser · Konto und Einladung",
+        "passed": 14,
+        "unit": "Firefox-Varianten",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/e2e/account-email.spec.ts",
+            "finalSha256": "489886dbb3d448666d1c6ee14302a6fbb67ec9e8448d1e71d949cc745ec58bda",
+            "gitBlob": "1ccb28e99609e452ffa584b6220d497ae510b834"
+          },
+          {
+            "path": "tests/e2e/invitation-mail.spec.ts",
+            "finalSha256": "6f46d2cad617cc7a165828015ef387bf39cb12c248bd2eac3675eb331fde54cc",
+            "gitBlob": "e5b603c4e8079d9d92695daac812ac3b7128e43f"
+          }
+        ],
+        "summary": "Die aktuellen 14 Varianten prüfen echte synthetische Requestpfade, CSRF-/Tokenbindung, Mailmodi, abgelehnten Versand mit identischem Wiederholungslink und Namenskollisionen. Eine im Browser tatsächlich versandte fremde Bestätigungskennung wird am Requestvergleich rot erkannt; Eingriff bytegleich zurückgenommen. Kein echter Versand und kein Testpatch erforderlich.",
+        "evidence": ["B5-basis.json", "B5-fremde-Mailbestaetigung.json"],
+        "command": "corepack pnpm exec playwright test tests/e2e/account-email.spec.ts tests/e2e/invitation-mail.spec.ts --project=firefox --workers=1",
+        "commit": "1d6fa519d68697179b04933d7bea7087f5fcb7d2",
+        "round": "B5",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F11",
+        "url": "https://chatgpt.com/space/page_ab90c086d4d48191b66b66a7c785535f",
+        "title": "Browser · Updateauswahl in der Verwaltung",
+        "passed": 5,
+        "unit": "Firefox-Varianten",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/e2e/server-update-admin.spec.ts",
+            "finalSha256": "9874fe33eeb8b57d9096f52d19e77fec5cd2c2fc5bc046d1b5ba1eadac58c3de",
+            "gitBlob": "9da9d1522117bcc9ccd293a6ca5e9cf31b7d9126"
+          }
+        ],
+        "summary": "Die Prüfung auf ausbleibendes Polling in einer verlassenen Ansicht verwendet die kontrollierte Browseruhr statt 3,3 Sekunden realer Wartezeit je Sprache. Exakte Paket-/Buildbindung, inkompatible Auswahl, Berechtigungsentzug, Zeitplanung und Layout bleiben erhalten. Drei geänderte Sprachvarianten sowie zwei unveränderte Layoutvarianten grün. Ein tatsächlich versandtes fremdes Paket trotz richtiger Auswahl wird rot erkannt; Gegenprobe bytegleich zurückgenommen.",
+        "evidence": [
+          "B6-basis.json",
+          "B6-final.json",
+          "B6-falsche-Paketbindung.json"
+        ],
+        "command": "corepack pnpm exec playwright test tests/e2e/server-update-admin.spec.ts --project=firefox --workers=1; nach Änderung nur die drei Bindungsvarianten",
+        "commit": "78234019ba710d91a2ff6bc67a8c83ee589d0fe1",
+        "round": "B6",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F06",
+        "url": "https://chatgpt.com/space/page_3dc31aaa99988191884323ec215a2af2",
+        "title": "Browser · Mehrspieler und getrennte Sichten",
+        "passed": 3,
+        "unit": "Zwei-Browser-Varianten",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/e2e/netgrid-multiplayer-two-browser.spec.ts",
+            "finalSha256": "6e73eb350558410884a14515fe9bf8636fd06f84335595114a3f928982136561",
+            "gitBlob": "035edbb8c65c1f2004310417c70a8647ccd8f996"
+          }
+        ],
+        "summary": "Creditgewinn und akzeptierte Zurücknahme werden relativ zum synchronen Anfangsbestand geprüft. Chat, getrennte Sichten, Hidden Info, Reconnect, Serienfortsetzung und Deckpool bleiben erhalten. Alle drei Varianten mit dem bestehenden getrennten Chromium-Paar grün; nur die geänderte erste Variante erneut geprüft. Eine zusätzliche zulässige Voraktion bleibt grün, eine doppelte Creditaktion wird rot erkannt. Gegenproben bytegleich zurückgenommen; kein neuer Spieltest.",
+        "evidence": [
+          "B7-basis.json",
+          "B7-final.json",
+          "B7-vorherige-unabhaengige-Creditaktion.json",
+          "B7-doppelte-Creditaktion.json"
+        ],
+        "command": "corepack pnpm test:e2e tests/e2e/netgrid-multiplayer-two-browser.spec.ts --project=firefox --workers=1; tatsächlicher bestehender Helfer startet zwei gebündelte Chromium-Prozesse",
+        "commit": "19dd9c9661f85c1682ecc4fe1d2315cf8b64477a",
+        "round": "B7",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F14",
+        "url": "https://chatgpt.com/space/page_d83a5aae16448191af0f8fb933ce7ae2",
+        "title": "Browser · Ankündigungen und Serversichten",
+        "passed": 9,
+        "unit": "Firefox-Varianten",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/e2e/maintenance-announcement-layout.spec.ts",
+            "finalSha256": "b7dbad30c68eb8445fe9af92b83df1fc5226bb0662039759372c85fa621a3be5",
+            "gitBlob": "752e033f166b2c59cc7f099699886ec0f0c5ae88"
+          },
+          {
+            "path": "tests/e2e/maintenance-server-views.spec.ts",
+            "scope": "Die ursprünglich beauftragten LAN-/VPS-Ankündigungen, getrennte Kapazität/Steuerung und BE-03/BE-04; jüngere separate Rechtstextfälle unverändert.",
+            "finalSha256": "bed7be908d3c36a8e876665411cb87ca4f964445c748032d1897eb5042cf044a",
+            "gitBlob": "80a4956366d1ab44c607021a0e03079606e64f1a"
+          }
+        ],
+        "summary": "Neun ursprüngliche Varianten prüfen veröffentlichte und verworfene Entwürfe, Rücknahme, Zeitzone, getrennte Serveransichten, verworfene Navigation, bestätigte Einstellungen und schmale Layouts am Verhalten. Eine nach bestätigter Rücknahme stehengebliebene Meldung wird rot erkannt; Gegenprobe bytegleich zurückgenommen. Kontrollierte Listen-/Requestmengen sind echte Fixture-Verträge. Kein Testpatch erforderlich.",
+        "evidence": [
+          "B10-basis.json",
+          "B10-alte-Ankuendigung-nach-Ruecknahme.json"
+        ],
+        "command": "corepack pnpm exec playwright test tests/e2e/maintenance-announcement-layout.spec.ts tests/e2e/maintenance-server-views.spec.ts --project=firefox --workers=1 --grep-invert \"legal texts have their own page\"",
+        "commit": "19dd9c9661f85c1682ecc4fe1d2315cf8b64477a",
+        "round": "B10",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F12",
+        "url": "https://chatgpt.com/space/page_f79598dc46a8819193444217589c1a7d",
+        "title": "Browser · Verwaltung von Spielenden und Einladungen",
+        "passed": 12,
+        "unit": "Firefox-Varianten",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/e2e/maintenance-accounts.spec.ts",
+            "finalSha256": "00b4d3a917b501a4506dabaaff0390326c61ee64a619589e29ca910ef30e1543",
+            "gitBlob": "8e71c94822bb245d79a91777e912b9a035aa89e4"
+          },
+          {
+            "path": "tests/e2e/maintenance-invitations-layout.spec.ts",
+            "finalSha256": "2230e6751360ef791f30bc5d58a68d295c5a6288a95000d95c5f934827d39a2a",
+            "gitBlob": "63c229fb715f804d87fe61e500fbb3715c25bc9f"
+          },
+          {
+            "path": "tests/e2e/maintenance-player-tabs.spec.ts",
+            "finalSha256": "68620859becac957f7bc9f3321e7773f80e3dfe7070e75c8040a77f31e3e6005",
+            "gitBlob": "7d67c30430a5a500b005c4eab78fd77351b0c4fb"
+          }
+        ],
+        "summary": "Zehn eigenständige Komponentenvarianten und beide realen Kontorouten grün. Benannte Identitäten, deduplizierte Konten, Reauthentifizierung, tatsächliche Requests, abgelehnte Änderungen, Entwurfserhalt und schmale Tabellen werden bereits fachlich geprüft. Eine fälschlich erfolgreiche Bestätigung des abgelehnten Kontoschreibens wird rot erkannt; Gegenprobe bytegleich zurückgenommen. Kein Testpatch erforderlich.",
+        "evidence": [
+          "B8-component-basis.json",
+          "B8-B9-B11-native-basis.json",
+          "B8-abgelehnte-Aenderung-als-Erfolg.json"
+        ],
+        "command": "corepack pnpm exec playwright test tests/e2e/maintenance-invitations-layout.spec.ts tests/e2e/maintenance-player-tabs.spec.ts --project=firefox --workers=1; Kontorouten mit corepack pnpm test:e2e tests/e2e/maintenance-accounts.spec.ts --project=firefox --workers=1",
+        "commit": "994a13acb32fb17b4623b4d56e229c267d36dfbf",
+        "round": "B8",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F13",
+        "url": "https://chatgpt.com/space/page_f779d8b669d0819186d59c861ba81d74",
+        "title": "Browser · Wartungsnavigation und Status",
+        "passed": 5,
+        "unit": "Firefox-Varianten",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/e2e/maintenance-loading.spec.ts",
+            "finalSha256": "9745731b5fe8302b2fcc74d5a14f555cccecb585d2fa30e3cb8f2ba00a0a6d6f",
+            "gitBlob": "31be1a5a77dfdb3e623185be4d52f6c5284b783d"
+          },
+          {
+            "path": "tests/e2e/maintenance-navigation.spec.ts",
+            "finalSha256": "1ee3adc792121745300428bada9486a23587449be672301ce94c470cd56f7e58",
+            "gitBlob": "598d10665be656dc641cd7d6886511a138255f0d"
+          },
+          {
+            "path": "tests/e2e/maintenance-status-layout.spec.ts",
+            "finalSha256": "91bafda36abc34c06dffc92ee58135f6571add3a3b83a019477ee03a055ab5be",
+            "gitBlob": "ed8b048e50e1a9c92331ffbd2ce20d90c298007b"
+          }
+        ],
+        "summary": "Die angebotenen Wartungssprachen DE/EN/FR werden einzeln und eindeutig geprüft; eine weitere Sprache darf hinzukommen. Alle fünf vorhandenen Varianten grün. Verzögerter Status, fehlende Berechtigung, Navigation, lokale Filter und nutzbare Teilbereiche bleiben geprüft. Zusätzlicher Menüeintrag grün; eine fälschliche Fertigmeldung bei unvollständigem Status rot. Temporäre Eingriffe bytegleich zurückgenommen.",
+        "evidence": [
+          "B8-B9-B11-native-basis.json",
+          "B9-component-basis.json",
+          "B9-B11-native-final.json",
+          "B9-B11-harmlose-Erweiterung.json",
+          "B9-B11-falscher-Erfolg-und-Doppelstart.json"
+        ],
+        "command": "corepack pnpm test:e2e tests/e2e/maintenance-loading.spec.ts tests/e2e/maintenance-navigation.spec.ts --project=firefox --workers=1; Statuslayout separat direkt in Playwright",
+        "commit": "59271c3a9b6b88f0e04b74b756e4ffe290ae1d53",
+        "round": "B9",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F15",
+        "url": "https://chatgpt.com/space/page_d9b8882a3c6c8191b888b90cad03d477",
+        "title": "Browser · Bilderverwaltung und Reiterwechsel",
+        "passed": 3,
+        "unit": "Firefox-Varianten",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/e2e/maintenance-card-image-layout.spec.ts",
+            "finalSha256": "850da5998bffbbefd9e94acd6b1c136c90e9a2180f1a661c4fbbc58ba88d2a57",
+            "gitBlob": "03fcf0a3f67974b6f30cf98cb5dd89a7d1f65c44"
+          },
+          {
+            "path": "tests/e2e/maintenance-card-image-tabs.spec.ts",
+            "finalSha256": "78ad3c922da8a8a58e576772bc15250819ae1726d44f18fef6dd2d6cb3af4629",
+            "gitBlob": "d65dea2b62d695fa59d777eee693b20595e647fc"
+          }
+        ],
+        "summary": "Profil, Quellmodus, Bildpaket und Ausgabeformat werden über ihre zugängliche Bedeutung statt über erste/zweite/dritte Kombobox gebunden. Beide Layoutvarianten und der reale Reiterwechsel grün. Zusätzliche Formularfelder bleiben grün; ein tatsächlich zweiter Job-POST wird an der Doppelstartprüfung rot erkannt. Eingabeerhalt, Upload, laufender Job, Ergebnis und Fehlerzustände bleiben geprüft; Gegenproben bytegleich zurückgenommen.",
+        "evidence": [
+          "B11-component-basis.json",
+          "B11-component-korrigiert.json",
+          "B8-B9-B11-native-basis.json",
+          "B9-B11-native-final.json",
+          "B9-B11-harmlose-Erweiterung.json",
+          "B9-B11-falscher-Erfolg-und-Doppelstart.json"
+        ],
+        "command": "corepack pnpm exec playwright test tests/e2e/maintenance-card-image-layout.spec.ts --project=firefox --workers=1; Reiterwechsel mit corepack pnpm test:e2e tests/e2e/maintenance-card-image-tabs.spec.ts --project=firefox --workers=1",
+        "commit": "118db091c47fa8e28ca91bc07093662d044a8407",
+        "round": "B11",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F16",
+        "url": "https://chatgpt.com/space/page_207d9d10899081918cb9cc936997b7e3",
+        "title": "Browser · Kartensprache, Sets und Symbole",
+        "passed": 21,
+        "unit": "Firefox-Varianten",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/e2e/card-display-languages.spec.ts",
+            "finalSha256": "5d5875ca321cc5db489077b52802a9eccf6885db802b3dbed3d53fbcfab99249",
+            "gitBlob": "6cfa49685a1e334e10d8975307217a9ab5747fd2"
+          },
+          {
+            "path": "tests/e2e/card-set-selection.spec.ts",
+            "finalSha256": "bec217b495337b312656c7e3d092d006f5a7d4c95950c59a329fccbb512160f0",
+            "gitBlob": "1d9de91dd52b3d0f288484963aa77a971b04af00"
+          },
+          {
+            "path": "tests/e2e/card-set-symbols.spec.ts",
+            "finalSha256": "e4182c85b498bd555089874e1c7f44224e2f813bee6c04a8efe29462a1af97cd",
+            "gitBlob": "f6e6cb6a28da933bd6080e3c24382b9ae68c9269"
+          },
+          {
+            "path": "tests/e2e/set-covers.spec.ts",
+            "finalSha256": "8df4481a5a4d8bff6db0afe7d0a520a355965072523b88295ed66ca19184e7f8",
+            "gitBlob": "f71084e18312a346c534f961692310fb249bf041"
+          }
+        ],
+        "summary": "Sprach- und Bildquellenoptionen werden einzeln statt über feste Gesamtzahlen geprüft. Die überlappungsfreie Kartensteuerung erlaubt die aktuelle gestapelte Anordnung; die alte erzwungene Links-rechts-Position war überholt. 17 App-Varianten und vier eigenständige Symbol-/Set-Hüllenvarianten grün. Zusätzliche Optionen bleiben grün; gekoppelte gespeicherte Tooltip-/Kartensprache wird rot erkannt. Aktuelle Originalbilder aus assets-game-v10 gebunden; Gegenproben bytegleich zurückgenommen.",
+        "evidence": [
+          "B12-native-basis.json",
+          "B12-native-final.json",
+          "B12-component-basis.json",
+          "B12-zusaetzliche-Sprach-und-Quellenoption.json",
+          "B12-gekopppelte-Tooltip-Sprache.json"
+        ],
+        "command": "corepack pnpm test:e2e tests/e2e/card-display-languages.spec.ts tests/e2e/card-set-selection.spec.ts --project=firefox --workers=1; Symbol-/Set-Hüllenfälle direkt in Playwright",
+        "commit": "507dbc2993964a24356108f84528135f9e2aca02",
+        "round": "B12",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F17",
+        "url": "https://chatgpt.com/space/page_c28e431bd08481918dba231033204399",
+        "title": "Browser · Katalog und Deckvorschau",
+        "passed": 12,
+        "unit": "Firefox-Varianten",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/e2e/catalog-layout.spec.ts",
+            "finalSha256": "a1f11be1a861adb70bc58a72352674a76024ce0dc9eb0002735e940e489f7ff6",
+            "gitBlob": "a86fe43898743f3c6686275632e05fb0749f90c8"
+          },
+          {
+            "path": "tests/e2e/deck-card-tooltip.spec.ts",
+            "finalSha256": "17e1889291b38e8e84d9297399e9675103273b2a55c12336fcb4e61583871f96",
+            "gitBlob": "abd49c8c69b81e6ce9aaf3c26398963fae710194"
+          },
+          {
+            "path": "tests/e2e/deck-icons.spec.ts",
+            "finalSha256": "613eecdc465031a1487daa0ba9cafe31300b477b0c700514381141ff817a1e1e",
+            "gitBlob": "9cc5a4159193ba412d9749c85178dcfc858aeca8"
+          }
+        ],
+        "summary": "Neun eigenständige Katalog-/Motivvarianten und drei echte Deckeditor-Tooltipfälle grün. Dokumentierte Katalogbreiten, unabhängiges Scrollen, Bildbindung, genau eine angeheftete Vorschau sowie Maus, Tastatur und Touch bleiben erhalten. Ein falsches Motiv bei gleicher Boxgröße wird rot erkannt; Gegenprobe bytegleich zurückgenommen. Kein Testpatch erforderlich.",
+        "evidence": [
+          "B13-component-basis.json",
+          "B13-native-basis.json",
+          "B13-falsches-Motiv-in-gleicher-Box.json"
+        ],
+        "command": "corepack pnpm exec playwright test tests/e2e/catalog-layout.spec.ts tests/e2e/deck-icons.spec.ts --project=firefox --workers=1; corepack pnpm test:e2e tests/e2e/deck-card-tooltip.spec.ts --project=firefox --workers=1",
+        "commit": "507dbc2993964a24356108f84528135f9e2aca02",
+        "round": "B13",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F21",
+        "url": "https://chatgpt.com/space/page_19437323f1488191ae351459279e6856",
+        "title": "Browser · Fehlerbericht und Einwilligung",
+        "passed": 13,
+        "unit": "Firefox-Varianten",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/e2e/issue-report.spec.ts",
+            "finalSha256": "8d9cb8fd8858a69bcdab4dcea41d0689d4f46b46cddac1dea10cee7db227a403",
+            "gitBlob": "868d7bc178d1ae4d38020081dfd10543046646c4"
+          }
+        ],
+        "summary": "13 Varianten prüfen öffentliche Meldung und private Diagnose getrennt, Metadatenbindung, Fehler-/Duplikatrückgabe, Sitzungsheader, erneute eigene Einwilligung, technischen Ersatz und späten Widerruf. Ein tatsächlich ohne Zustimmung angehängter Diagnoseverweis wird am versandten Inhalt rot erkannt; Gegenprobe bytegleich zurückgenommen. Alle Anfragen synthetisch abgefangen, kein externer Versand. Kein Testpatch erforderlich.",
+        "evidence": ["B17-basis.json", "B17-Diagnose-ohne-Einwilligung.json"],
+        "command": "corepack pnpm exec playwright test tests/e2e/issue-report.spec.ts --project=firefox --workers=1",
+        "commit": "507dbc2993964a24356108f84528135f9e2aca02",
+        "round": "B17",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F20",
+        "url": "https://chatgpt.com/space/page_a88291802fcc8191aef5718411da5c06",
+        "title": "Browser · Spielfeldgeometrie und Ebenen",
+        "passed": 31,
+        "unit": "Browser-Varianten",
+        "changed": false,
+        "files": [
+          {
+            "path": "tests/e2e/match-rail.spec.ts",
+            "finalSha256": "917ac3fbedfc6c9e8b00007274396f7cdd13e1393c47ef77fca1142efa5b5195",
+            "gitBlob": "75d4e5bea52c813d622b13ac263ca84cbd6c9285"
+          },
+          {
+            "path": "tests/e2e/netgrid-resource-strip.spec.ts",
+            "finalSha256": "20c25eb779209a4d0804fe6a167196a399134d2d9c1cc3334badfd51e0f5117e",
+            "gitBlob": "ac26a3570ea5b56bb5151bb3bbb654f304b2e3db"
+          },
+          {
+            "path": "tests/e2e/netgrid-fort-columns.spec.ts",
+            "finalSha256": "c0fc5c14abc40512e97d07c9c2c96593fbe2f5011944547038433635c6cc4c1a",
+            "gitBlob": "1bcf6a891d80a28fb0462b80dfbbe90eb8ee6c98"
+          },
+          {
+            "path": "tests/e2e/netgrid-runner-zone-layout.spec.ts",
+            "finalSha256": "fb72ea19d54bd3d724ae2d85f1f6a3d03cc6600ee7b7fecd00997380fae99904",
+            "gitBlob": "82555fc508b31531ac308b9dbd1c255f95d33080"
+          },
+          {
+            "path": "tests/e2e/netgrid-server-layout.spec.ts",
+            "finalSha256": "440a2d61d0aba32296bd2ef893bf075083e42b5c1d8d63dca56d6e247eca4202",
+            "gitBlob": "679ebb41a2c1d8996a512d29e764383d6de8b480"
+          }
+        ],
+        "summary": "27 eigenständige Geometrievarianten und vier echte Fenster-/Ressourcenstreifenfälle grün. Fortspalten, Rig-Zeilen, Auswahl, Klickdurchleitung, Viewport-Bindung, zwei Spielersichten, Fensterablösung und Wiederherstellung sichern echte Verträge. Ein bei gleichem Motiv blockiertes Klickziel wird rot erkannt; Gegenprobe bytegleich zurückgenommen. Kein Testpatch erforderlich.",
+        "evidence": [
+          "B16-component-basis.json",
+          "B16-native-basis.json",
+          "B16-blockiertes-Klickziel.json"
+        ],
+        "command": "corepack pnpm exec playwright test tests/e2e/netgrid-fort-columns.spec.ts tests/e2e/netgrid-runner-zone-layout.spec.ts tests/e2e/netgrid-server-layout.spec.ts --project=firefox --workers=1; corepack pnpm test:e2e tests/e2e/match-rail.spec.ts tests/e2e/netgrid-resource-strip.spec.ts --project=firefox --workers=1",
+        "commit": "cb5bde0028c164b5085e5399833fc5ff4bf60097",
+        "round": "B16",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F18",
+        "url": "https://chatgpt.com/space/page_afa767de09808191bb38c6bd6be548a2",
+        "title": "Browser · Lokale Bilder und Oberflächenoptionen",
+        "passed": 12,
+        "unit": "Browser-Varianten",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/e2e/options.spec.ts",
+            "scope": "Vier ursprüngliche Fälle; neuer Fall Neues Profil startet … ausgeschlossen.",
+            "finalSha256": "86861504814b9156e52ca8d658e5d214f344d0448a1e4f30dbf041fb35e407a9",
+            "gitBlob": "0f3cac5804529a8d2bb9bcaa7a74be1460b84958"
+          },
+          {
+            "path": "tests/e2e/workspace-theme.spec.ts",
+            "finalSha256": "c42d312953c29a187ae5f75ae035f299d6323430074fc1705d3fe85c028a935e",
+            "gitBlob": "1e8db7d46fd4037737fd7d1ebb8e85d50c3dca66"
+          },
+          {
+            "path": "tests/e2e/local-images.spec.ts",
+            "finalSha256": "db543d386576dc7c3a6ec366d10ceaf4076ae9b6e5b475dfef76393d448ec809",
+            "gitBlob": "3aa76c4fcae62a29d98c332a36c2689f97caf297"
+          },
+          {
+            "path": "tests/e2e/player-portraits.spec.ts",
+            "finalSha256": "74e064cace2d2cf79b6fb825873090c58bdebef5680e2cd0d6e85e8984b41a97",
+            "gitBlob": "46ad4eab799dfcef91217b65221f296f2964e6b1"
+          }
+        ],
+        "summary": "Neun App-Varianten und drei Porträtvarianten grün. Benötigte Optionsreiter und Spielbereiche werden einzeln statt über Gesamtzahlen oder Inhaltspositionen geprüft. Tastaturwechsel, gespeicherte Einstellungen, stumme Audioautomation, Originalbilder, lokaler Import, Offline-Wiederherstellung und Kontoisolation bleiben erhalten. Zusätzliche Bedienelemente bestehen; fehlende Pflichtbereiche scheitern in beiden geänderten Fällen. Gegenproben bytegleich zurückgenommen; beide unverfälschten Fälle danach grün.",
+        "evidence": [
+          "B14-native-basis.json",
+          "B14-component-basis.json",
+          "B14-zusaetzliche-Navigation.json",
+          "B14-fehlende-Pflichtnavigation.json",
+          "B14-final.json",
+          "B14-Formatnachweis.json"
+        ],
+        "command": "corepack pnpm test:e2e tests/e2e/local-images.spec.ts tests/e2e/options.spec.ts tests/e2e/workspace-theme.spec.ts --grep-invert \"Neues Profil startet\" --project=firefox --workers=1; corepack pnpm exec playwright test tests/e2e/player-portraits.spec.ts --project=firefox --workers=1; zwei geänderte Fälle gezielt mit --grep \"Die Optionen trennen|the running game reuses\"",
+        "commit": "86ae74f88a0827d10c0e504dfdd31972f747dd07",
+        "round": "B14",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F19",
+        "url": "https://chatgpt.com/space/page_95893523d6d08191991b7c89fd912c80",
+        "title": "Browser · Kartenreihenfolge und Handbedienung",
+        "passed": 13,
+        "unit": "Browser-Varianten",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/e2e/netgrid-card-order.spec.ts",
+            "finalSha256": "01369c4beb1c600c2eef3b6bd7770494a78977af8835651dad582dc2bb4f4db9",
+            "gitBlob": "df34ea7d3c727242594cadd129ca803644669a98"
+          },
+          {
+            "path": "tests/e2e/netgrid-desktop-hand.spec.ts",
+            "scope": "Sechs ursprüngliche Deklarationen; neuer Fall docked actions keep keyboard focus … ausgeschlossen.",
+            "finalSha256": "e16294cc1aeb8f3963792f24bb776f44e16e267de29a5528537d749a9a602706",
+            "gitBlob": "3f2c9c62103d5082dc7fae7d4e230e2e2e5b76d0"
+          }
+        ],
+        "summary": "Zehn App-/Touchvarianten und drei eigenständige Hand-/Aktionsvarianten grün. Menü und Aktionsmarker prüfen Nähe, Zentrierung und Überlappungsfreiheit statt zufälliger Vier-/Sechs-Pixel-Abstände; die Handkartenzahl muss unter dem Kartenbereich und innerhalb der eigenen Hand stehen. Dokumentierte Sechs-Grad-Fächer, Zehn-Pixel-Dockbindung und kontrollierte Kartenmengen bleiben streng. Größere harmlose Abstände bestehen; eine falsche Kartenaktion und ein überlappendes Menü scheitern. Gegenproben bytegleich zurückgenommen, beide geänderten Fälle anschließend grün.",
+        "evidence": [
+          "B15-native-basis.json",
+          "B15-component-basis.json",
+          "B15-dense-harmloser-Abstand.json",
+          "B15-dense-falsche-Kartenbindung.json",
+          "B15-dense-falsche-Kartenbindung-Pruefung.json",
+          "B15-dense-final.json",
+          "B15-Menue-harmloser-Abstand.json",
+          "B15-Menue-ueberlappt-Ausloeser.json",
+          "B15-native-final.json"
+        ],
+        "command": "corepack pnpm test:e2e tests/e2e/netgrid-card-order.spec.ts tests/e2e/netgrid-desktop-hand.spec.ts --grep-invert \"docked actions keep keyboard focus|floating actions keep the dropped corner|docked actions and runs grow upward|every card and shortcut remains reachable\" --project=firefox --workers=1; drei ursprüngliche eigenständige Handfälle direkt mit playwright; geänderte Fälle gezielt mit --grep \"Corp and Runner can pin\" beziehungsweise \"every card and shortcut remains reachable\"",
+        "commit": "36ee837beacd0a10a967c31cf029a9a874ab8e14",
+        "round": "B15",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-30-F22",
+        "url": "https://chatgpt.com/space/page_dc16f88be9488191aeee789dc22c9839",
+        "title": "Browser · Spielabläufe der Browserreferenz",
+        "passed": 23,
+        "unit": "Browser-Varianten",
+        "changed": true,
+        "files": [
+          {
+            "path": "tests/e2e/netgrid-v1-0-7.spec.ts",
+            "scope": "Neun ursprüngliche Fälle; neuer Fall Profil im laufenden Spiel … ausgeschlossen.",
+            "finalSha256": "4133c5cadbf7be8ab4bfafd31d49e64f415a30b61c5f9d656afcff4a10f58430",
+            "gitBlob": "d267282e5c87a20410f4492526ac1d9d5a87ad1d"
+          },
+          {
+            "path": "tests/e2e/browser-match.spec.ts",
+            "scope": "14 ursprüngliche F22-Fälle: zwölf unveränderte Abnahmen aus BT-167 bis BT-170 wiederverwendet, zwei veränderte Fälle aktuell geprüft. Andere Fälle ausgeschlossen.",
+            "finalSha256": "f0e351190e313030bc19df2b82d7adeef01bd023629491e31ceb37fa3ac2527e",
+            "gitBlob": "d71b3842ba631cd38337bcf3719420e4f2d67fa9"
+          }
+        ],
+        "summary": "Alle 23 ursprünglichen Varianten sind abgedeckt: elf aktuelle Fälle grün (zehn im Browserlauf, Deckvalidierung gezielt separat), zwölf unveränderte Fälle aus BT-167 bis BT-170 mit einzelnen nativen Ergebnissen wiederverwendet. Profilbereiche werden einzeln gebunden; Kontostatistik prüft exakte Einzelwerte und verwendet aktuelle Sprachschlüssel. Der Test öffnet die Aufgabe bei Kontospielenden im aktuellen Partie-Menü. Zusätzliche Profilbereiche bestehen; falsche 11 statt 1 und eine gesperrte Aufgabe scheitern. Gegenproben bytegleich zurückgenommen, alle unverfälschten Fälle danach grün. Der parallele main-Stand ist abgeglichen; neue Testdeklarationen wurden nicht eingeführt.",
+        "evidence": [
+          "F22-Abgleich.json",
+          "F22-Vollstaendigkeit.json",
+          "B18-zusaetzliche-Profilbereiche.json",
+          "B18-zusaetzlicher-Statistikbereich-aktuell.json",
+          "B18-falsche-Folge-und-Ziel.json",
+          "B18-native-final.json",
+          "B18-Deckvalidierung.json",
+          "Deklarationsabgleich.json"
+        ],
+        "command": "corepack pnpm test:e2e tests/e2e/netgrid-v1-0-7.spec.ts tests/e2e/browser-match.spec.ts --grep <zehn gebundene Originalfälle> --project=firefox --workers=1; corepack pnpm test:e2e tests/e2e/netgrid-v1-0-7.spec.ts --grep Deckvalidierung --project=firefox --workers=1; exakte Selektoren und Ergebnisse in B18-*-run.json, zwölf native Altnachweise in F22-Abgleich.json",
+        "commit": "ad63746300fd8d00612f1ca0d53927545ddac162",
+        "round": "B18",
+        "date": "2026-12-30"
+      },
+      {
+        "code": "TQ-27-F45",
+        "url": "https://chatgpt.com/space/page_4c69dc38e66481919722bd8eecec463e",
+        "date": "2026-12-30",
+        "passed": 4,
+        "unit": "Original-Smoke-Etappen",
+        "commit": "8c5e3d215019f2d95ceb68a9c7c0f30ced6890aa",
+        "mainCommit": "38d7c65c5a10de2cfe835905fbb2642bc5cc7c89",
+        "buildSource": "d11a53be2ec81e2dd7a0b722ba7e08232888cbfe",
+        "build": {
+          "startedUtc": "2026-12-30T16:56:59.1664511Z",
+          "endedUtc": "2026-12-30T17:01:34.1348904Z",
+          "source": "d11a53be2ec81e2dd7a0b722ba7e08232888cbfe",
+          "exitCode": 0,
+          "output": "output/w",
+          "mutex": "Local\\NETGRID-Studio-TypeScript"
+        },
+        "files": [
+          {
+            "path": "scripts/smoke-windows-first-run.mjs",
+            "finalSha256": "d4fc2a53240725f067ad1e36416d54cfda704b9109a525c188f3faa72dec18a8",
+            "gitBlob": "38f5e67c9bc60f19a493be87e340efc11ee8956b"
+          },
+          {
+            "path": "scripts/smoke-windows-launcher.mjs",
+            "finalSha256": "48ddcc8151fa02463076e1979190f6cff03b3077de22564446e29da89a6ae090",
+            "gitBlob": "42ec5cebbec73c4eb0b4ff4a157d0bce49a23521"
+          },
+          {
+            "path": "scripts/smoke-windows-release-output.mjs",
+            "finalSha256": "9647a57f128fd856f9e4d5dc42839f423ef77d510b04a41b66c3e2779f5d44b5",
+            "gitBlob": "45bb420d76b610a30d506aea0636822fd3201ecc"
+          },
+          {
+            "path": "scripts/smoke-windows-updater.mjs",
+            "finalSha256": "e51ae5b2eb54c6c4ba21b9931955fe47f8feaccdae33ecd167d2483ab8051490",
+            "gitBlob": "5905491f6b79c4595754de072e9c98d982a830ee"
+          }
+        ],
+        "productIdentity": {
+          "displayVersion": "V1.0",
+          "productVersion": "1.0",
+          "installerVersion": "1.0.14100",
+          "buildNumber": 14100,
+          "commit": "d11a53be2ec81e2dd7a0b722ba7e08232888cbfe",
+          "commitShort": "d11a53be2e",
+          "commitTimestamp": "2026-12-30T17:33:00+01:00",
+          "sourceDirty": false
+        },
+        "results": {
+          "firstRun": "existingCredentialPreserved=true",
+          "launcher": "recoveryAttempts=1 diagnostics=redacted",
+          "product": "2930 image HTTP hashes and 66 previews; isolated data root and free nonstandard ports",
+          "updater": "stable/prerelease selection, disagreeing integrity sources and altered artifact rejected, offline nonfatal, real audit requiresBoundParentAndProceed=true"
+        },
+        "summary": "Vier Originalsmokes vollständig grün. Unveränderter Releasebuild mit freigegebenem Web-Typecheck unter gemeinsamer Sperre. Update-Smoke bindet den tatsächlichen Launcher-Handoff; Rollback wird korrekt nur als Vertragsprüfung bezeichnet. Keine Behauptung einer nativen Rollbackausführung.",
+        "evidence": [
+          "output/f45-release-build.json",
+          "output/f44-installer-base.log",
+          "output/f45-product-smoke.log",
+          "output/f45-updater-reviewed.log"
+        ],
+        "evidenceRoot": "C:/Users/Lui/.codex/worktrees/better-tests-windows-3012/NETGRID",
+        "changed": true,
+        "noNewTests": true
+      },
+      {
+        "code": "TQ-27-F42",
+        "url": "https://chatgpt.com/space/page_753233f54d508191aa83af5f0790ddb5",
+        "date": "2026-12-30",
+        "status": "abgenommen_in_main",
+        "mainCommit": "5c8bb1403f934f832d951df35a32f963b748f24a",
+        "priorTestCommit": "e60bfa489ed615de378dcda2f8a8ad3790645a3a",
+        "additionalTestCommit": "955022f5b410a53b39572d542d92fab489387402",
+        "files": [
+          {
+            "path": "scripts/lib/localized-operation-card-renderer.test.mjs",
+            "finalSha256": "b9694b3bb6b53cb9be1ad43073db397ccc80ebec2e76d4d1660f73bd3388e954",
+            "gitBlob": "20e0a2ecb762c3841400a3f676695cc5661ceb20"
+          },
+          {
+            "path": "packages/cards/src/specs/maintenance-window/mw_r22_alibi-contact.card-spec.ts",
+            "finalSha256": "bbee334070c96ded770a5c6bdac3043c963668792c022a83f9565164046af459",
+            "gitBlob": "869008ccfd46c9879ab9c9f9b532b86bceed3843"
+          },
+          {
+            "path": "data/card-assets/maintenance-window/cards.images.json",
+            "finalSha256": "b546d1fbcb9cc2a66fff21e1bacb022584431b3496a435434f34fb59dc75eaa0",
+            "gitBlob": "19c40eb644585ce335101c43fa058d6af3b73d4b"
+          },
+          {
+            "path": "data/card-assets/browser-display-assets.json",
+            "finalSha256": "93211acd39499dc1d9d520ff1775952051b988125c86d0def83f50b8ab8ad9f6",
+            "gitBlob": "f4f9d68c7f735952e19ca1ce1dacd5e343ff2bed"
+          },
+          {
+            "path": "data/card-assets/delivery-selection.json",
+            "finalSha256": "5f83a1bdd1dc549f430f324b03032007ca51cf992144ca88e6bf1a2fad9b74cd",
+            "gitBlob": "eb2063639a727f62c6e60147a8b4b0311eca9d07"
+          }
+        ],
+        "changedTestFilesInTotal": 15,
+        "remainingOriginalOperationCases": 5,
+        "remainingOriginalOperationCasesPassed": 5,
+        "directSymbolCasesPassed": 2,
+        "newTestDeclarations": 0,
+        "reusedEvidence": "14 previously integrated test files / 96 original cases, two Engine cases, exact same Firefox-delivered and decoded MW-R22 bytes and prior offline reconstruction; unchanged API and workspace code confirmed between e5debe1082d and d11a53be2e",
+        "originalFrench": {
+          "result": "Original French texts and published images retained",
+          "actualProduction": "scripts/render-french-card-shells.mjs maintenance-window --render --printings mw_c29_overhaul,maintenance_window_mw-c32",
+          "originalFonts": {
+            "mw_c29_overhaul": 32,
+            "maintenance_window_mw-c32": 32.5
+          },
+          "minimum": 28,
+          "originalTextsAndEngineUnchanged": true,
+          "temporaryDraftsNotAccepted": true,
+          "reason": "The DE/EN published-face regression must select DE/EN in its actual native renderer; an unrequested FR run used another typography path."
+        },
+        "counterprobe": {
+          "source": "C:/Users/Lui/.codex/worktrees/better-tests-rest-3012/NETGRID/packages/cards/src/specs/maintenance-window/mw_c26_bridge-funding.card-spec.ts",
+          "restoredSha256": "c4d554eb87e1d6c4fa756d02af80d1dc5ecbaa5d5ec0f2e124f5bf4401cdff96",
+          "negativeExit": 1,
+          "expectedFailure": "Published Operation differs: 627 de",
+          "restoredExit": 0,
+          "temporaryChangeRestoredExactly": true
+        },
+        "publication": {
+          "id": 504301231,
+          "url": "https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-better-tests-f42-20261230",
+          "tag": "assets-game-better-tests-f42-20261230",
+          "immutable": true,
+          "publishedAt": "2026-12-30T17:42:32Z",
+          "target": "5f71e274a58f2b06aa16bd21da0c0001bfad4ff1",
+          "planSha256": "8e346099ba32d4a103808d8744438dce26e9956e558d5cdc1ebb6e743c4930cb",
+          "backup": {
+            "basisCommit": "ffd5bdc0dd8803643cf6d734e76cc9556dec8e32",
+            "planSha256": "8e346099ba32d4a103808d8744438dce26e9956e558d5cdc1ebb6e743c4930cb",
+            "manifestSha256": "7bdeafd4ddec26934c5e941f81b9efca0837817f073998780a3352cd29f9468a",
+            "folder": "paket-8e346099ba32d4a103808d8744438dce26e9956e558d5cdc1ebb6e743c4930cb",
+            "synchronizedFiles": 4,
+            "copiedFiles": 4,
+            "copiedBytes": 3245446,
+            "cloudSpace": {
+              "requiredBytes": 3245446,
+              "availableBytes": 1047757271859
+            },
+            "restoredFrom": null,
+            "results": [
+              {
+                "kind": "game",
+                "tag": "assets-game-better-tests-f42-20261230",
+                "indexSha256": "957355ac6dff995a94f01b8a4270bbdc39ee063f2d24696915e8c754639de6d3",
+                "bindings": 2930,
+                "hashes": 2930
+              }
+            ],
+            "verifiedAt": "2026-12-30T17:40:37.387Z",
+            "report": "C:\\Users\\Lui\\.codex\\worktrees\\better-tests-rest-3012\\NETGRID\\output\\asset-backup\\8e346099ba32d4a103808d8744438dce26e9956e558d5cdc1ebb6e743c4930cb-1798652437388.json"
+          },
+          "assets": [
+            {
+              "name": "assets-game-better-tests-f42-20261230-part-0001.zip",
+              "size": 513574,
+              "digest": "sha256:fb9dcd81d72d91a1bdba6734fe59ac660a8b5a3b54bbc6c8a9b689893b4800c0",
+              "id": 973127738
+            },
+            {
+              "name": "assets-game-better-tests-f42-20261230.index.json",
+              "size": 2393316,
+              "digest": "sha256:957355ac6dff995a94f01b8a4270bbdc39ee063f2d24696915e8c754639de6d3",
+              "id": 973127472
+            }
+          ],
+          "attestationVerified": true
+        },
+        "delivery": {
+          "mode": "packages",
+          "results": [
+            {
+              "kind": "game",
+              "repository": "LevelX2/NETGRID-Assets",
+              "releaseTag": "assets-game-better-tests-f42-20261230",
+              "indexFile": "C:\\Users\\Lui\\.netgrid\\card-assets\\packages\\game\\assets-game-better-tests-f42-20261230.index.json",
+              "indexSha": "957355ac6dff995a94f01b8a4270bbdc39ee063f2d24696915e8c754639de6d3",
+              "basis": "ffd5bdc0dd8803643cf6d734e76cc9556dec8e32",
+              "target": "C:\\Users\\Lui\\.codex\\worktrees\\better-tests-rest-3012\\NETGRID\\output\\card-asset-selection",
+              "consumer": "C:\\Users\\Lui\\.codex\\worktrees\\better-tests-rest-3012\\NETGRID\\output\\card-asset-selection\\game\\957355ac6dff995a94f01b8a4270bbdc39ee063f2d24696915e8c754639de6d3",
+              "bindings": 2930,
+              "hashes": 2930,
+              "downloadedIndexBytes": 2393316,
+              "downloadedImageBytes": 513574,
+              "downloadedArchives": [
+                {
+                  "releaseTag": "assets-game-better-tests-f42-20261230",
+                  "name": "assets-game-better-tests-f42-20261230-part-0001.zip",
+                  "byteSize": 513574,
+                  "sha256": "fb9dcd81d72d91a1bdba6734fe59ac660a8b5a3b54bbc6c8a9b689893b4800c0"
+                }
+              ],
+              "cachedArchives": [],
+              "archiveReads": [
+                {
+                  "name": "assets-game-better-tests-f42-20261230-part-0001.zip",
+                  "byteSize": 513574
+                }
+              ],
+              "archiveBytes": 513574,
+              "errors": [],
+              "elapsedMs": 52754
+            }
+          ]
+        },
+        "noNewGames": true,
+        "fullyAccepted": true,
+        "summary": "Native Operationsprüfung auf den tatsächlichen DE/EN-Produktionspfad gebunden, fünf bestehende Fälle grün und echte Drucktextabweichung rot. Unveränderte FR-Originale im zuständigen Barlow-Pfad mit 32/32,5 Pixeln bestätigt. Freigegebener MW-R22-Kostenwortlaut, exakt unverändert reproduziertes neues DE-Bild, private synchronisierte Sicherung, unveränderlicher öffentlicher Index und normaler unabhängiger inkrementeller Bezug abgeschlossen; nur ein Bildhash geändert."
+      }
+    ]
+  },
+  "prerequisiteDelivery": {
+    "date": "2026-12-30",
+    "sourcePage": "https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096",
+    "sourceTree": "f023efedae6b0847a8335ee13b67276116a245bc",
+    "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
+    "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
+    "payloadSha256": "bac71faa328b7caed6653e7c36559082f27e96c6b4b207585dd9671b375c13d6",
+    "metadataFiles": 20,
+    "btPackets": 13,
+    "btDeclarations": 78,
+    "frReviewSha256": "6f7b8f6622b7e95c06833fbfbb9c82774fac714f67524df97c70506e59ff4ed8",
+    "preparedCodes": [
+      "TQ-24-F07",
+      "TQ-27-F42",
+      "BT-003",
+      "BT-093",
+      "BT-095",
+      "BT-096",
+      "BT-097",
+      "BT-098",
+      "BT-099",
+      "BT-100",
+      "BT-101",
+      "BT-102",
+      "BT-103",
+      "BT-104",
+      "BT-105"
+    ],
+    "localRemaining": [
+      "TQ-27-F44: versionsgebundene Release-/Gastartefakte und Windows-Ausführung",
+      "TQ-27-F45: vollständiger Releasebestand und Windows-Lifecycle-Nachweis",
+      "TQ-27-F42: nativer Satz, aktuelle Bildbindung und konkrete Sicherungs-/Veröffentlichungsschritte",
+      "Lokale Abnahme und gezielte Integration der späteren Dot-Rückgaben"
+    ],
+    "conditional": [
+      "TQ-24-F07: zuerst nativen Linux-/OpenSSL-/Listener-Prüfweg auf Dot bestätigen; bei Scheitern bleibt Linux-Ziel erforderlich"
+    ],
+    "testsExecutedForDelivery": 0,
+    "preparedAtMain": "e6b572cdd92802f2d4528536c30127449d85d190"
+  },
+  "localRemainderReview": {
+    "date": "2026-12-30",
+    "f45": {
+      "accepted": true,
+      "mainCommit": "38d7c65c5a10de2cfe835905fbb2642bc5cc7c89",
+      "originalSmokes": 4,
+      "archive": "https://chatgpt.com/space/page_6b28008d67c48191b58190902db1f19e",
+      "archiveVerified": true,
+      "proofSha256": "ac2e8300341f757a421a1e34a74bd9c26a27be31abe9b913d00c91be91b4a927"
+    },
+    "f42": {
+      "accepted": true,
+      "mainCommit": "5c8bb1403f934f832d951df35a32f963b748f24a",
+      "testMainCommit": "955022f5b410a53b39572d542d92fab489387402",
+      "archiveVerified": true,
+      "release": "https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-better-tests-f42-20261230",
+      "releaseId": 504301231,
+      "planSha256": "8e346099ba32d4a103808d8744438dce26e9956e558d5cdc1ebb6e743c4930cb",
+      "indexSha256": "957355ac6dff995a94f01b8a4270bbdc39ee063f2d24696915e8c754639de6d3",
+      "originalFrenchSourcesUnchanged": true,
+      "changedImageHashes": 1,
+      "unchangedOtherGameBindings": 2929
+    },
+    "f44": {
+      "accepted": false,
+      "artifactSource": "d11a53be2ec81e2dd7a0b722ba7e08232888cbfe",
+      "baseVersion": "1.0.12985",
+      "updateVersion": "1.0.14100",
+      "verifiedPayloadFiles": 14691,
+      "sandboxRunId": "4b2959c74bde480eb4cd3f7072381c31",
+      "status": "root fix integrated after corrected native matrix passed; language, standard user and LAN follow; actual launcher rollback remains blocked",
+      "mainCommit": "00f9d9c3f8ab44909eeea9dec4144980573cf147",
+      "correctedSandboxRunId": "f74d65b5cef24667b7d4a5bc0c1a70b0",
+      "correctedMatrixPassed": true,
+      "correctedMatrixChecks": 16,
+      "verifiedMsiLogs": 13,
+      "rootFixCommit": "d918adc5fe857612e6c5625ea406aea8fc0bed9d",
+      "targetedRootFixEvidence": "output/f44-cli-probe/proof.json; output/f44-built-cli-base/proof.json",
+      "targetedHarnessContractsPassed": 7,
+      "correctedBaseVersion": "1.0.14117",
+      "correctedBaseArtifactBuildPassed": true,
+      "correctedUpdateSource": "bbc5096e9b63127593aaac4f8bfb67cc86f0f6c6",
+      "correctedUpdateVersion": "1.0.14118",
+      "correctedUpdateArtifactBuildPassed": true,
+      "oldRollbackHarness": "requires actual launcher-owned handoff and genuine GitHub candidate; synthetic parent is not an allowed substitute"
+    }
+  }
 }

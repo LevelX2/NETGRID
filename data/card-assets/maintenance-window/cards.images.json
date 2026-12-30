@@ -1394,9 +1394,9 @@
         "byteSize": 514148
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r22-de-1e8ad86040488e30.webp",
-        "sha256": "1e8ad86040488e30a1e0fce3a5e6a989c5fc97fcbfc8265a7c734cbe71c4f025",
-        "byteSize": 516264
+        "file": "generated-maintenance-window/maintenance_window_mw-r22-de-126142abb442a1da.webp",
+        "sha256": "126142abb442a1daf15cbf30a67e343345ea25022948646f00eeaeb49338eec5",
+        "byteSize": 513324
       },
       "fr": {
         "file": "generated-maintenance-window/maintenance_window_mw-r22-fr-6d45dfdb0cd8273f.webp",
@@ -3162,21 +3162,21 @@
         "en": "Replacement by Parts List",
         "fr": "Remplacement sur nomenclature"
       },
-      "artworkSHA256": "06fd5b44debc3a0bb3ec8b047e97e7425bc9581a7bf84dd8a06b1db0bb597625",
+      "artworkSHA256": "b33b3b84d46c40d6ce6e5ccb7854cf4ab329426fb9c52ada0bdb265b4f4d11fe",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c63-en-c76993ccbfeb6263.webp",
-        "sha256": "c76993ccbfeb6263be569aede87025562d95f5b6a0b1b8f093b4ecdc9c6a3f84",
-        "byteSize": 517618
+        "file": "generated-maintenance-window/maintenance_window_mw-c63-en-dcef9b118205f296.webp",
+        "sha256": "dcef9b118205f29667004576b3c83a8e4bc7fe1edf1a596e606474c4deae0716",
+        "byteSize": 690918
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c63-de-f872e88f41d3ef7e.webp",
-        "sha256": "f872e88f41d3ef7e13695a92b693dd4820771e38d7c94fc4210cc85dfaf056a4",
-        "byteSize": 523064
+        "file": "generated-maintenance-window/maintenance_window_mw-c63-de-b9dd189c3b98f251.webp",
+        "sha256": "b9dd189c3b98f251645e47aac34891a0e2ba2adf6fadd1fb0c08495bd4f75195",
+        "byteSize": 696632
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c63-fr-2ebf60b31e827513.webp",
-        "sha256": "2ebf60b31e827513319aeae889d7d063b2da319402afd0ac51aaf26d2836fe41",
-        "byteSize": 531922
+        "file": "generated-maintenance-window/maintenance_window_mw-c63-fr-469aef6643104fc5.webp",
+        "sha256": "469aef6643104fc5fb26893daa64f477d246ece9baee7fda2567ba6288ec66fe",
+        "byteSize": 699202
       }
     },
     {
@@ -3712,21 +3712,21 @@
         "en": "Maintenance Reserve",
         "fr": "Réserve de maintenance"
       },
-      "artworkSHA256": "9dcd458be8daa65ceb1f1fb6edd9f50c2ba8a704d9db049d05e80ce635dce057",
+      "artworkSHA256": "99dfd4d22d1419c09cc183228c07937250312e911badf518da56d898fdf98921",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c75-en-503a6ff54a204071.webp",
-        "sha256": "503a6ff54a20407137ea8b6d5905e5b52ced764e262f3eeb71fe3e2fa7d0c589",
-        "byteSize": 577172
+        "file": "generated-maintenance-window/maintenance_window_mw-c75-en-ff2df74585614106.webp",
+        "sha256": "ff2df74585614106f0864487f209ed67d94f7c156a36a9efbb2eb2a11eb75005",
+        "byteSize": 570656
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c75-de-94cce364d25000a1.webp",
-        "sha256": "94cce364d25000a1bc7b5621f015e614b1d482f71e7334e3fb7cf0af6158cd20",
-        "byteSize": 577256
+        "file": "generated-maintenance-window/maintenance_window_mw-c75-de-177cd6075ae97be2.webp",
+        "sha256": "177cd6075ae97be2c59aa07917e6b842a6b64f90672611731dc0e4814e683e16",
+        "byteSize": 570550
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c75-fr-25b4fa5ab806549a.webp",
-        "sha256": "25b4fa5ab806549a4f74ef7f58070a590c824308d150503c1e4a91c0c37d4cfe",
-        "byteSize": 574408
+        "file": "generated-maintenance-window/maintenance_window_mw-c75-fr-566f287d53960402.webp",
+        "sha256": "566f287d53960402ec88a53b49aca4e0b1352302ce447e5676c5934b3aed1e60",
+        "byteSize": 568644
       }
     },
     {
@@ -4037,21 +4037,21 @@
         "en": "Ghost Town",
         "fr": "Ville fantôme"
       },
-      "artworkSHA256": "49bfa146551c6b6aa2ba57b37ef7955670d976bdcef389b134a59594ab362025",
+      "artworkSHA256": "25bd9dc36b298365180764ed4c5d34a8550031f8d7b2cc0c312a0b0fc777db8d",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r79-en-e09d82b247ad992b.webp",
-        "sha256": "e09d82b247ad992bab8d32b3dfaefd6f0cb0bf5c66d7d94b2f688dba6f14a9f6",
-        "byteSize": 574350
+        "file": "generated-maintenance-window/maintenance_window_mw-r79-en-7879a437d8b35f74.webp",
+        "sha256": "7879a437d8b35f743e95ea9b9f4aa38de5712ab4533d256fd18b1cf511c56c9d",
+        "byteSize": 494924
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r79-de-69d94deb8b237586.webp",
-        "sha256": "69d94deb8b237586be2a7b80b1ac6c23ef41c25814dab3d31e78538fa75c32fd",
-        "byteSize": 571806
+        "file": "generated-maintenance-window/maintenance_window_mw-r79-de-5429e1e4fa6f9779.webp",
+        "sha256": "5429e1e4fa6f97797ad070194326916dae2e493f76a409cd5d74caf39d3b30a6",
+        "byteSize": 493552
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r79-fr-ff7cfcda6c7feae2.webp",
-        "sha256": "ff7cfcda6c7feae2b5dbb756906cd6ba47f3a63aa7f5520ecb49b68c14503167",
-        "byteSize": 574606
+        "file": "generated-maintenance-window/maintenance_window_mw-r79-fr-92ac8fb4412d8ee9.webp",
+        "sha256": "92ac8fb4412d8ee9daa40266437bccf31845cefc0f60da7a27fafb274d9a93af",
+        "byteSize": 491124
       }
     },
     {

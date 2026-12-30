@@ -28,13 +28,17 @@ prüfen die Bytes aus genau dieser Auswahl oder ihrem gebundenen Entwurf.
 Nach einer Änderung zuerst die Manifeste aktivieren. Vor dem Wechsel auf
 einen neuen Softwarestand müssen dessen Indizes veröffentlicht und geprüft
 sein. Einen lokalen Delta-Test in einem separaten Ausgabeverzeichnis mit
-Kopien der Vorgängerindizes und benötigten ZIPs durchführen.
+dem fest gebundenen Vorgängerindex durchführen. Für unveränderte veröffentlichte
+Bindungen genügt der Index mit seinem bestätigten SHA-256. Der Paketbau
+liest neue und geänderte Spielbilder. Bei Rückkehr eines früheren Hashes
+ohne aktuelle Bindung wird das betreffende alte Archiv benötigt. Lokale
+Entwurfsketten benötigen weiterhin die zugehörigen Entwurfsarchive.
 
 Im eigenen vollständigen, geprüften Web-/Bild-Checkout die Bindungen aus den
 führenden Manifesten, dem Runtime-Katalog und der bestehenden Aktivierung
 abgleichen. Alle erforderlichen Bytezahlen und SHA-256 müssen in den führenden
 Daten nach der verifizierten Anreicherung vorliegen; die Browserprojektion muss
-der Aktivierung entsprechen. Fehlende oder beschädigte Quelldateien, unvollständige
+der Aktivierung entsprechen. Fehlende oder beschädigte benötigte Quelldateien, unvollständige
 Bindungsmetadaten und eine veraltete Browserprojektion brechen die Paketierung
 sichtbar ab. Ein anderer Checkout oder ein Git-Objekt ist kein Ersatz. Das
 Werkzeug verwendet keine zweite Kartenliste und scannt nicht pauschal einen
@@ -111,18 +115,17 @@ SHA-Sortierung, ZIP32/STORE (WebP ist bereits komprimiert), feste Metadaten
 Verzeichnisse oder Metadaten. Jedes ZIP bleibt **strikt kleiner als 2 GiB**;
 der Plan berücksichtigt lokalen Header, Central Directory und Endrecord.
 Der Schnitt erfolgt nur zwischen vollständigen Dateien. Eine einzelne Datei,
-die samt Metadaten die Grenze bereits erreicht, führt zum Abbruch. Alle
-Archive einschließlich Vorgängerbestand werden gelesen: Größe, Archiv-SHA,
+die samt Metadaten die Grenze bereits erreicht, führt zum Abbruch. Für
+neu erstellte Archive müssen Größe, Archiv-SHA,
 jeder Inhaltshash, CRC32, Header, Liste, Reihenfolge, Offset und Endrecord
-müssen exakt zusammenpassen. Unerwartete Einträge oder zusätzliche Bytes,
+exakt zusammenpassen. Unerwartete Einträge oder zusätzliche Bytes,
 doppelte Hashquellen, ungeeignete Pfade, widersprüchliche Listen und
 unvollständige Deltas werden abgelehnt. Kein Entpacken auf vorhandene Bilder.
 
 Der CLI-Abschluss berichtet Bindungen, benötigte Hashes, Anzahl neuer Hashes,
 Anzahl und Bytezahl tatsächlich neu erzeugter Archive. Die Ausgabe ist keine
 Aussage über fremde Worktrees, Rohbildsicherung oder zulässige Löschkandidaten.
-Wichtig: Die realen lokalen Bestands- und Rücksicherungsprüfungen bleiben
-separat; dieses Werkzeug ersetzt sie nicht.
+Eine vollständige Rücksicherungsprüfung erfolgt nur auf ausdrücklichen Auftrag.
 
 Für gezielte lokale Gegenproben mit kleinen synthetischen WebPs:
 

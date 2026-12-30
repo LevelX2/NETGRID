@@ -39,15 +39,18 @@ serverseitige Liste eigener Partien geprüft und anschließend über den
 kontogebundenen Wiederbeitritt geöffnet. Anzeigename und Sitzungsdaten stammen
 aus diesem aktuellen Kontext. Fremde gespeicherte Partien werden nicht geöffnet
 oder gelöscht. Verspätete Antworten eines vorherigen Kontos werden verworfen.
-Für Gäste gibt es einen tokengebundenen Wiederverbindungsweg. Die
+Für Gäste gibt es einen tokengebundenen Wiederverbindungsweg. „Fortsetzen“
+verwendet die passende Sitzung des Tabs. Fehlt sie, bleibt die Spielauswahl
+erhalten. Ein persönlicher Wiederverbindungslink wird direkt im Browser
+geöffnet. Das Beitrittsformular ist für den Einstieg in eine Lobby bestimmt. Die
 [kontogebundene Wiederaufnahme](../live-match/spielerverwaltung.md#wiederaufnahme-und-zuständigkeiten)
 nach der Ausblendung setzt Konten voraus.
 
-- `features/app-shell/StartScreen.tsx` zeigt Kopfzeile, Navigation und den gewählten Arbeitsbereich. Eine wartende Lobby sperrt nur die Einrichtung einer weiteren Partie im selben Tab. Die anderen Tabs bleiben erreichbar. Beim Wechsel dorthin klappt die Lobby zur Statuszeile zusammen. Sie zeigt Wartezeit und Format, nach dem Beitritt den Namen des Gegenübers. Der Wechsel zurück zu „Spiel“ öffnet die Lobby. Die Bereitschaft beider Seiten bleibt erforderlich. Countdown und Endzustand werden immer aufgeklappt angezeigt.
+- `features/app-shell/StartScreen.tsx` zeigt Kopfzeile, Navigation und den gewählten Arbeitsbereich. Eine wartende Lobby sperrt nur die Einrichtung einer weiteren Partie im selben Tab. Die anderen Tabs bleiben erreichbar. Beim Wechsel dorthin klappt die Lobby zur Statuszeile zusammen. Sie zeigt Wartezeit und Format, nach dem Beitritt den Namen des Gegenübers. Der Wechsel zurück zu „Neues Spiel“ öffnet die Lobby. Die Bereitschaft beider Seiten bleibt erforderlich. Countdown und Endzustand werden immer aufgeklappt angezeigt.
 - Bei Mensch gegen Mensch wählt der Host vor dem Erstellen den Zugang. Öffentliche Partien und Partien mit vierstelliger PIN stehen in der Spieleliste. Die PIN schützt den Beitritt auch bei direkter Anfrage. Der Host entscheidet über Live-Zuschauer. Für das Replay gilt die gemeinsame Freigabe. Private Partien erscheinen in keiner öffentlichen Liste und setzen einen gültigen Einladungslink voraus. Die Kontoanforderung des Betriebsprofils bleibt bestehen.
 - Solange der zweite Platz einer privaten Lobby frei ist, kann der Gastgeber den Einladungslink kopieren. Fehlt der Link etwa nach der Rückkehr über „Meine Spiele“, erscheint „Neuen Einladungslink erstellen“ mit einem Hinweis auf die Ungültigkeit des bisherigen Links. Erst der Klick ersetzt die Einladung. Der neue Link bleibt beim Wechsel zwischen den Reitern in der offenen Lobby verfügbar.
 - Die Spieleliste zeigt für offene Partien das Regelformat, den Kartenpool, die Spielerzeit mit Kulanz, das Trace-Profil, die Siegbedingung und gegebenenfalls den Countdown sowie vorgegebene Decks. Die offene Partie zeigt in einer möglichst einzeiligen responsiven Zusammenfassung Host, freie Seite, Constructed, Regelformat, Spielformat, Zugang, Spielmerkmale, Spielerzeit und Kartenpool. Weitere Einstellungen und die vollständige Match-ID stehen im einzeln aufklappbaren Detailbereich. Sealed-Vorbereitungen bleiben privat in „Meine Spiele“; die Einladungsansicht zeigt die vereinbarte Booster-Rezeptur und synchrone/asynchrone Bauzeit.
-- Die Spielauswahl oder ein Einladungslink öffnet den Beitritt. Unter „Spiele“ lässt sich ein Link auch einfügen. Bei PIN-Partien prüft der Server die PIN zunächst über `POST /api/matches/:matchId/join-pin` ohne Platzreservierung. Erst nach Erfolg öffnet sich die Deckwahl. Der Beitritt prüft die PIN erneut. Beide Anfragen teilen sich das Limit von fünf Fehlversuchen pro Partie und Minute. Die PIN bleibt im Arbeitsspeicher der Seite und im jeweiligen POST-Inhalt. Gespeichert wird nur der gesalzene Prüfwert. Pro Gruppe ist ein Spielmerkmal möglich, insgesamt bis zu drei. Die Auswahl wird beim Neuerstellen und in der Serie übernommen.
+- Die Spielauswahl oder ein Einladungslink öffnet den Beitritt. Unter „Neues Spiel“ öffnet der Textlink „Mit Einladungslink beitreten“ unter der Spielvorbereitung das fokussierte Linkfeld. Ein unvollständiger Link zeigt einen Fehler direkt am Feld. Bei PIN-Partien prüft der Server die PIN zunächst über `POST /api/matches/:matchId/join-pin` ohne Platzreservierung. Erst nach Erfolg öffnet sich die Deckwahl. Der Beitritt prüft die PIN erneut. Beide Anfragen teilen sich das Limit von fünf Fehlversuchen pro Partie und Minute. Die PIN bleibt im Arbeitsspeicher der Seite und im jeweiligen POST-Inhalt. Gespeichert wird nur der gesalzene Prüfwert. Pro Gruppe ist ein Spielmerkmal möglich, insgesamt bis zu drei. Die Auswahl wird beim Neuerstellen und in der Serie übernommen.
 - Die Deckwahl wartet auf Format und Kartenpool der Partie und zeigt die Anzahl spielbarer Standarddecks je Seite. Beim Öffnen per Maus oder Touch beginnt die Liste an der ersten Gruppe. Über die Tastatur erhält das gewählte Deck den Fokus. Hat der Host beide Deckpaare vorgegeben, entfällt die Deckwahl für den Gast.
 - Solange ein Platz offen ist, kann der Host im vollständigen und im eingeklappten Panel eine private Partie gegen die KI in einem zweiten Tab starten. Die kompakte Zeile enthält direkt „Gegen KI spielen“. Die Seitenwahl steht in der geöffneten Lobby. Beim Erstellen, Beitreten und Neuerstellen einer Lobby sowie beim Start der privaten KI-Partie entfällt die zusätzliche Erfolgsmeldung. Fehler und Hinweise zur aktivierten KI-Diagnose bleiben sichtbar.
 - Ist der Gastgeber vor Spielbeginn offline, sieht der Mitspieler die Uhrzeit, bis zu der er zurückkehren kann, auch in der eingeklappten Lobby. Nach fünf Minuten ohne Rückkehr führt die Oberfläche mit einem Hinweis auf den Fristablauf zur Spielerstellung zurück.
@@ -158,8 +161,7 @@ KI-Tempo-Einstellungen. Ungültige gespeicherte Werte können ausschließlich
 Eine gescheiterte Speicherung zeigt weiterhin einen Wiederholenknopf.
 Die Spieleinrichtung bleibt ein sichtbarer Formularentwurf; ein fehlgeschlagenes
 Speichern dieser Vorauswahl wird ausdrücklich als Speicherfehler gemeldet.
-`PreferenceStorageNotice` zeigt Fehler im geöffneten Optionsdialog innerhalb
-dessen Fokusbereichs, sonst in der gemeinsamen Oberfläche.
+`PreferenceStorageNotice` zeigt Speicherfehler in der gemeinsamen Oberfläche.
 Erstellen und Beitreten prüfen zusätzlich im Entry-Owner, ob die
 Spielvorbelegungen geladen und fehlerfrei sind. Die Wiederaufnahme eines
 bereits bestehenden Accountspiels benötigt diese Vorbelegungen nicht.
@@ -180,10 +182,20 @@ erneuerte Zugangsdaten, terminale Zustände und das Verlassen ersetzen
 geprüfte, im Speicher gehaltene Sitzungsidentität statt Browserzugriffen
 während des Renderns; bei offenen Speicherfehlern bleibt sie gesperrt.
 
-Options-, Bestätigungs- und Deckleitfadendialog verwenden `useModalFocus` für
-Anfangsfokus, Tab-Begrenzung, Escape und Rückkehr zum Auslöser. Neue Callback-
-Identitäten bewegen den Fokus nicht. Escape betrifft nur den obersten Dialog.
-Regelgebundene Pflichtauswahlen behalten ihre eigene Abschlussbedingung.
+Bestätigung, Deckleitfaden, Deckleistung, Partieergebnis, Zugriff, Kartenansicht
+und erneute Wartungsanmeldung verwenden `useModalFocus` für Anfangsfokus,
+Tab-Begrenzung, Escape und Rückkehr zum Auslöser. Die Tab-Reihenfolge
+überspringt den Inhalt eingeklappter Bereiche. Neue Callback-Identitäten
+bewegen den Fokus nicht. Schließbare Kopfzeilen verwenden `DialogCloseButton`.
+Ein Klick auf den Hintergrund bietet in Deckleitfaden und Deckleistung
+denselben Rückweg, ohne einen zweiten Knopf für Screenreader zu erzeugen.
+
+Escape schließt nur das oberste schließbare Fenster. Im Partieergebnis
+entspricht es „Spielfeld ansehen“. Bei Zugriff und Kartenansicht gilt es
+für Fenster mit Schließknopf. Ausdrückliche Schadensbestätigungen,
+verbindliche Auswahlen und laufende Anfragen zur erneuten Anmeldung
+bleiben bestehen. Für die Optionsseite gilt der
+[Bedienvertrag der Optionen](options-defaults.md#aufbau-und-bedienung).
 
 `features/catalog/catalog-list-resource.ts` besitzt Anfrageidentität und
 Abbruch. Ein expliziter Retry lädt Präsentationsindex, Katalog oder Deckliste
@@ -702,7 +714,7 @@ Anzeige für Match- und Entscheidungszeit mit derselben Zeitbasis.
 Mit Spielerleisten stehen die Angaben zur Gegenseite auf breiten
 Bildschirmen mittig. Die Uhren sitzen rechts, oben für die Gegenseite
 und unten für die eigene Seite. Mauszeiger, Tastaturfokus oder Antippen
-öffnen die Zeitdetails mit Matchdauer, laufender Entscheidung und
+öffnen die Zeitdetails mit Partiedauer, laufender Entscheidung und
 Spielerzeit. Bei Zeitlimit kommen Zeitkonto, Verbrauch und Restzeit
 hinzu. Eine laufende Kulanz zählt nur für die entscheidende Seite zur
 Zeit bis zum Ablauf. Ohne Spielerleisten zeigt `MatchClockCluster` alle
@@ -2002,7 +2014,7 @@ Ergebnissen. Private Sealed-Spiele bleiben aus öffentlichen Listen ausgeschloss
 und erscheinen ausschließlich im zugelassenen persönlichen Ergebnisabruf.
 Kartensets, Decknamen, Gegnerart und Punkte sind keine Herkunftsmerkmale.
 
-Öffentliche Spielelisten gruppieren offene, laufende und abgeschlossene Partien in dieser Reihenfolge. Die Statusgruppen lassen sich unabhängig ein- und ausklappen; abgeschlossene Gruppen sind standardmäßig eingeklappt. Zähler beziehen sich auf den Teilnehmerfilter. Einzelne Details öffnen sich innerhalb des Eintrags; abgeschlossene Partien belegen geschlossen eine Zeile mit Gewinner, Ergebnis und Datum. Bei laufenden eigenen Partien erscheint Fortsetzen statt Zuschauen. `useMatchLists` hält Teilnehmerfilter,
+Unter „Alle“ gruppiert die öffentliche Spieleliste offene, laufende und abgeschlossene Partien in dieser Reihenfolge. Leere Gruppen entfallen. Ein einzelner Statusfilter zeigt die Treffer direkt und bewahrt die Klappstellung für „Alle“. Gibt es nach erfolgreichem Laden keine offene Partie, führt „Eigenes Spiel erstellen“ bei „Alle“ und „Offen“ aus der Startseite zur Spielvorbereitung. Die Statusgruppen lassen sich unabhängig ein- und ausklappen; abgeschlossene Gruppen sind standardmäßig eingeklappt. Zähler beziehen sich auf den Teilnehmerfilter. Einzelne Details öffnen sich innerhalb des Eintrags; abgeschlossene Partien belegen geschlossen eine Zeile mit Gewinner, Ergebnis und Datum. Bei laufenden eigenen Partien erscheint Fortsetzen statt Zuschauen. `useMatchLists` hält Teilnehmerfilter,
 Statusfilter und eingeklappte Gruppen für die Startseite und die laufende Partie gemeinsam
 im `sessionStorage` des Browserreiters, getrennt nach Anmeldesitzung und
 Gastzugang. Reiterwechsel, Seitenrückkehr und Listenaktualisierungen behalten
@@ -2020,16 +2032,23 @@ und hält bis dahin die automatische KI-Fortsetzung an.
 - Spielbrett-/Ressourcenanzeige: `features/game-board/`.
 - Action-Buttons, Kostenchips, Floating-/Dock-Controls: `features/actions/`.
 - Kartenbild-Overlays und Regelntext-Segmente: `features/cards/`.
-- „Meine Spiele“ zeigt öffentliche und private Lobbys und laufende Kontopartien vor den Ergebnissen, zuletzt aktualisierte zuerst. Vor Spielbeginn zeigen die Einträge den Lobby-Status und „Zur Lobby“. Nach dem Start lautet die Aktion „Spiel fortsetzen“. Private Partien tragen eine eigene Kennzeichnung. Nur die öffentliche Übersicht filtert standardmäßig auf Mensch gegen Mensch.
-- Unter „Spiel“ zeigt `features/games/ContinueGames.tsx` nur für die zuletzt aktualisierte eigene Lobby mit freiem Platz (`waitingForJoiner`) einen kompakten Hinweis mit „Zur Lobby“. Ist keine solche Lobby erreichbar, bleibt die Fläche frei. Die verbundene Lobby behält ihre eigene Ansicht.
+- „Meine Spiele“ zeigt öffentliche und private Lobbys und laufende Kontopartien vor den Ergebnissen, zuletzt aktualisierte zuerst. Vor Spielbeginn zeigen die Einträge den Lobby-Status und „Zur Lobby“. Nach dem Start lautet die Aktion „Partie fortsetzen“. Private Partien tragen eine eigene Kennzeichnung. Nur die öffentliche Übersicht filtert standardmäßig auf Mensch gegen Mensch.
+- Unter „Neues Spiel“ zeigt `features/games/ContinueGames.tsx` nur für die zuletzt aktualisierte eigene Lobby mit freiem Platz (`waitingForJoiner`) einen kompakten Hinweis mit „Zur Lobby“. Ist keine solche Lobby erreichbar, bleibt die Fläche frei. Die verbundene Lobby behält ihre eigene Ansicht.
 - Storage-Key oder LocalStorage-Legacy-Pfad: `lib/storage-keys.ts` oder `lib/local-storage.ts`.
 - Globale Farben, Z-Index und Theme-Tokens: `app/styles/tokens.css`.
 
 ## Zentrierung der Ansichten
 
-In der Startnavigation steht „Spiele“ vor „Spiel“. Nach der Anmeldung und
+Die Startnavigation führt zuerst „Spiele finden“, „Neues Spiel“ und „Meine Spiele“,
+dann „Katalog“, „Decks“, „Optionen“ und „Profil“ (für Gäste „Konto“).
+In der Partie stehen dieselben Werkzeuge in derselben Reihenfolge. „Neues
+Spiel“ entfällt dort. Außerhalb des Spielfelds steht „Aktives Spiel“ an
+erster Stelle. Die deutschen Menünamen verwenden „Spiel“, Meldungen über
+eine konkrete Begegnung „Partie“. Bei Serien bleibt „Spiel“ die Bezeichnung
+für ein einzelnes Spiel der Serie. Matchpunkte und Matchserie sind Fachbegriffe.
+Nach der Anmeldung und
 beim Öffnen mit bestehendem Konto erscheint die Spieleliste mit offenen
-Partien zuerst. Gäste starten bei „Spiel“. Direkte Beitritte, die
+Partien zuerst. Gäste starten bei „Neues Spiel“. Direkte Beitritte, die
 Wiederaufnahme einer Partie und das KI-Training aus der Lobby haben Vorrang.
 Mit Porträt nutzt die Leiste auf dem Desktop bis zu 1100 Pixel Breite.
 Bis 940 Pixel bleiben Porträt und Profilbeschriftung sichtbar, der Name
@@ -2056,6 +2075,13 @@ Die Steuerelemente bleiben in der Lesereihenfolge per Tabulator erreichbar.
 Startseite und laufende Partie verwenden für Katalog, Deck-Editor, Spiele, Meine Spiele und Optionen dieselben Panels. Beide Container tragen die Klasse `workspaceSurface` und teilen sich in `apps/web/app/styles/entry.css` die Farben für Day und Night, das Raster, die Leiterbahnen, die Navigationsleisten und die Schalter. Die Akzentfarbe markiert aktive Elemente. Violett kennzeichnet Runner, Blau die Korp. Die Seitenüberschriften verwenden das jeweilige Navigationssymbol im Sechseck. Im Deck-Editor kennzeichnen dunkle Kopfzeilen die einzelnen Bereiche. Kartenbilder und Eingabefelder liegen auf ruhigen Flächen. Die Match-Navigation behält den Rückweg zur Partie. Spielbrett, kompakte Spielnavigation und Dialoge stehen außerhalb der gemeinsamen Fläche.
 
 ## Spielstart
+
+Vor „Lobby erstellen“, „Spiel starten“ oder „Simulation starten“ zeigt die
+Constructed-Spielvorbereitung Zugang, Zuschauer und Replay-Freigabe an.
+Bei zwei Menschen ist die eigene Freigabe die Obergrenze. „Ändern“ öffnet
+die erweiterten Optionen oder führt bei einer privaten Lobby zur Zugangswahl.
+Die Strategiehinweise nennen Deck, Bot und Unterstützungsstand. Erläuterungen
+sind aufklappbar, Einschränkungen und Warnungen bleiben sichtbar.
 
 Die Steuerung der Partie liegt unter `apps/web/features/match-session/`.
 Die Startbestätigung für eine neue Partie gegen die KI oder eine Simulation
@@ -2135,7 +2161,8 @@ Die Startmaske trennt „Neues Spiel“, „Einladung annehmen“ und
 „Vorbereitung fortsetzen“. Nur der gewählte Bereich ist sichtbar.
 „Vorbereitung fortsetzen“ zählt Vorbereitungen und offene Einladungen zusammen.
 Unter „Meine Spiele“ bleibt „Sealed“ zunächst eingeklappt und zeigt
-die beiden Anzahlen getrennt.
+die beiden Anzahlen getrennt. Die Codeeingabe steht ausschließlich unter
+„Neues Spiel → Sealed → Einladung annehmen“.
 „Liste aktualisieren“ lädt beide Listen neu. Ein Einladungscode zeigt erst
 die vereinbarten Einstellungen an. Die Annahme erfolgt separat.
 Nach dem Erstellen öffnet sich die Liste mit Code, Ablaufdatum und Widerruf.
@@ -2145,7 +2172,7 @@ ausgeblendet. Für Fristen, Poolbindung und Spieloptionen gilt
 [SEALD 1](../deck-modes/sealed/sealed.md#start-und-einladung).
 Die Startmaske nutzt das zweispaltige Raster
 von `.matchStartSection` nur für Zeilen mit eigener Beschriftung.
-Bei der Sichtprüfung den Weg von „Spiel“ bis zur Zuteilung einschließlich
+Bei der Sichtprüfung den Weg von „Neues Spiel“ bis zur Zuteilung einschließlich
 Serienoptionen und Einladungsfeld auf Desktop und Mobilgeräten prüfen.
 
 Spielart und Matchformat bleiben als direkt sichtbare Auswahlleisten verfügbar.

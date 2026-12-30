@@ -7,9 +7,9 @@ Entwurfsfassungen, unabhängigen Reviews, Controller, Leitstand, dreizehn
 Rollenprofilen und Skills. Illustrationen sind im Kontext ihrer Karten
 sichtbar; native Implementierungsarbeiter ergänzen CardSpec, Engine und KI.
 Implementierte Karten stehen als normales Zusatzset `maintenance-window`
-in Katalog, Deckbau und Spiel zur Verfügung. Der aktuelle Implementierungs-
-und Prüfstand steht im [Projektstatus](../../codex/CODEX_STATUS.md) und im
-[Kartenvertrag](maintenance-window-pilot-contract.md). Der operative Einstieg liegt im
+in Katalog, Deckbau und Spiel zur Verfügung. Der [Entwicklungsstatus](../../entwicklungsstatus.md)
+führt zu den laufenden Projekten. Den Implementierungs- und Prüfstand hält der
+[Kartenvertrag](maintenance-window-pilot-contract.md) fest. Der operative Einstieg liegt im
 [Studioverzeichnis](../../set-design/README.md), der Betrieb im
 [Runbook](../../runbooks/set-design-studio.md).
 

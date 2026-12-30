@@ -29,9 +29,9 @@ import { PlayerIdentity } from "../account/PlayerPortrait";
 const tabs = [
   ["games", "games", Gamepad2],
   ["play", "play", Play],
-  ["catalog", "catalog", ListFilter],
-  ["decks", "deckEditor", Layers3],
   ["recent", "recent", Award],
+  ["catalog", "catalog", ListFilter],
+  ["decks", "decks", Layers3],
   ["options", "options", SlidersHorizontal],
   ["account", "account", User],
 ] as const;

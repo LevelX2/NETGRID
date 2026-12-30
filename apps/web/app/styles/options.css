@@ -557,6 +557,30 @@
 .matchRulesGroup {
   grid-column: 1/-1;
 }
+.optionDetails {
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+.optionDetails > summary {
+  cursor: pointer;
+  padding: 7px 0;
+  font-weight: 600;
+  color: var(--text);
+}
+.optionDetails > summary span {
+  display: inline-block;
+  margin-inline-start: 0.6em;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.optionDetails > summary:hover,
+.optionDetails > summary:focus-visible {
+  color: var(--runner);
+}
+.optionDetails > :not(summary) {
+  margin-block-start: 10px;
+}
 .buildInfoDetails {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

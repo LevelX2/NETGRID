@@ -1,3 +1,4 @@
+import { DialogCloseButton } from "./DialogCloseButton";
 import { useRef, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import type { LegalPages } from "../account/account-client";
@@ -92,7 +93,13 @@ export function AboutLinks({
         onKeyDown={(event) => event.stopPropagation()}
       >
         <div>
-          <h2>{title}</h2>
+          <div className="aboutDialogHeader">
+            <h2>{title}</h2>
+            <DialogCloseButton
+              label={t("close")}
+              onDismiss={() => dialog.current?.close()}
+            />
+          </div>
           {page === "about" ? (
             <>
               <p>
@@ -122,13 +129,6 @@ export function AboutLinks({
               <LegalText text={texts[page].text} />
             </div>
           )}
-          <button
-            type="button"
-            className="button"
-            onClick={() => dialog.current?.close()}
-          >
-            {t("close")}
-          </button>
         </div>
       </dialog>
     </div>

@@ -1,6 +1,10 @@
 import { terminalThreatCost, winTiming } from "./corp-linear-comparison";
 import { isScoreFortLayer } from "../plans/corp-strategic-offers";
-import { centralCover, compareTurnEnds } from "../plans/corp-position-tie";
+import {
+  centralCover,
+  compareTurnEnds,
+  freesCredits,
+} from "../plans/corp-position-tie";
 import type { Components } from "./corp-draw-linear";
 import type {
   priceDevelopment,
@@ -26,13 +30,19 @@ export type EconomicOpportunity = {
 };
 export type Price = {
   index: number;
-  components: Components & { fort?: number };
+  components: Components & { fort?: number; handTempo?: number };
+  handTempo?: ReturnType<typeof import("./corp-hand-outlook").preparedHand>;
   total: number;
   rdRace?: NonNullable<ReturnType<typeof scoreRaceAdjustment>>;
   economicOpportunity?: EconomicOpportunity;
   // A placement may tie on the measured board while having no priced
   // activation or future use. It must not restore a strictly worse prior.
   optionalPlacement?: true;
+  placement?: NonNullable<
+    ReturnType<
+      typeof import("../corp/defense/root-placement-value").assessRootPlacement
+    >
+  >;
   attack: {
     maximum: number;
     exposure: number;
@@ -45,6 +55,7 @@ export type Price = {
   hqTransfer?: "secured" | "unproved";
   reuse?: { layers: number; active: number; added: boolean };
   fort?: import("./corp-fort-opportunity").FortReceipt;
+  preparation?: import("./corp-fort-opportunity").PreparedAgendaSite;
   protected?: boolean;
   // Only for a new project alongside an already installed agenda.
   additionalProject?: {
@@ -67,7 +78,10 @@ export type Price = {
   schedule?: import("./corp-score-schedule").ScoreSchedule;
   development?: ReturnType<typeof priceDevelopment>["development"];
   endings?: {
+    visit?: number;
     path: string[];
+    free: number;
+    handTempo?: ReturnType<typeof import("./corp-hand-outlook").preparedHand>;
     fort?: import("./corp-fort-opportunity").FortReceipt;
     total: number;
     hold?: Hold;
@@ -128,10 +142,33 @@ function centralTie(
   tied: Price[],
   prior: Price,
   options: readonly CentralOption[],
+  independentActions: boolean,
   iceAt?: IceAt,
 ) {
   const target = tied[0]?.centralTarget;
   if (!target || !prior.centralTarget || target === prior.centralTarget) return;
+  // A discretionary layer need not have an isolated protection quote.
+  // Allow the same ICE to change sites only when every tied, fully priced
+  // turn removes the prior terminal exposure on a jointly funded board.
+  const securedEnds =
+    independentActions &&
+    prior.attack.terminal &&
+    tied.every((row) => {
+      const offer = options[row.index];
+      return (
+        offer?.provider === "defense" &&
+        offer.investment === "install_card" &&
+        offer.site === target &&
+        offer.outlook &&
+        offer.outlook.after.free >= 0 &&
+        !row.attack.terminal &&
+        (row.attack.maximum === 0 ||
+          (prior.attack.maximum > row.attack.maximum &&
+            row.attack[target] === 0 &&
+            row.attack.remote === 0 &&
+            offer.outlook.stop === "turn_complete"))
+      );
+    });
   const ends = new Map<number, CentralEnd>();
   for (const row of tied) {
     const offer = options[row.index];
@@ -140,15 +177,14 @@ function centralTie(
     if (
       row.centralTarget !== target ||
       row.attack[target] !== 0 ||
-      cover?.central !== target ||
-      cover.access !== 0 ||
+      (cover ? cover.central !== target || cover.access !== 0 : !securedEnds) ||
       !outlook ||
       outlook.limited ||
       outlook.stop !== "turn_complete" ||
       outlook.after.attack !== row.attack
     )
       return;
-    ends.set(row.index, { cover, outlook });
+    ends.set(row.index, { ...(cover ? { cover } : {}), outlook });
   }
   const finalists = tied.flatMap(({ index }) => {
     const comparisons: { against: number; criterion: string; delta: number }[] =
@@ -182,7 +218,13 @@ function centralTie(
     const other = ends.get(selected)!.outlook.after;
     if (
       other.free < 0 ||
-      other.attack!.rez !== end.attack!.rez ||
+      (other.attack!.rez !== end.attack!.rez &&
+        !(
+          securedEnds &&
+          end.attack!.maximum > 0 &&
+          end.free >= other.free &&
+          end.attack!.rez < other.attack!.rez
+        )) ||
       other.attack!.hq !== end.attack!.hq ||
       other.attack!.rd !== end.attack!.rd ||
       other.attack!.remote !== end.attack!.remote ||
@@ -784,6 +826,309 @@ export function fundedRdTie(tied: Price[]) {
   };
 }
 
+// The existing hold price can already include the entire agenda. Keep it
+// unchanged. A tie can only turn on a protected deadline saved by this ICE.
+// A missing deadline within the two-turn horizon is not a third-turn claim.
+export function preparedFortTie(tied: Price[], prior: Price) {
+  if (
+    tied.length < 2 ||
+    !tied.includes(prior) ||
+    !tied.some((r) => r.preparation?.status === "known") ||
+    tied.some(
+      (r) =>
+        r.attack.terminal ||
+        r.attack.exposure !== 0 ||
+        r.attack.maximum !== 0 ||
+        r.schedule ||
+        r.development ||
+        r.hqTransfer ||
+        r.fort ||
+        r.components.scored !== prior.components.scored ||
+        (r.economicOpportunity &&
+          r.economicOpportunity.kind !== "residual_credit") ||
+        (r.preparation?.status === "open" &&
+          r.preparation.reason !== "no_stop"),
+    )
+  )
+    return;
+
+  const contenders = tied.flatMap((row) => {
+    const p = row.preparation;
+    if (p?.status !== "known" || !p.hqSafe || !p.rdSafe) return [];
+    const earlier = (turn: number | null) =>
+      turn !== null && (p.deferred === null || turn < p.deferred);
+    if (!earlier(p.siteOnly)) return [];
+    return [{ row, p }];
+  });
+  // Require a unique improvement without trading one response for another.
+  // Never prefer surplus cash, or let iteration order resolve a residual tie.
+  const cases = [
+    "defended",
+    "hqAndSite",
+    "rdAndSite",
+    "siteOnly",
+    "unopposed",
+  ] as const;
+  const winners = contenders.filter((a) =>
+    contenders.every((b) => {
+      if (a === b) return true;
+      const earlier = (k: (typeof cases)[number]) =>
+        (a.p[k] ?? Infinity) < (b.p[k] ?? Infinity);
+      return (
+        cases.every((k) => a.p[k] === b.p[k] || earlier(k)) &&
+        cases.some(earlier)
+      );
+    }),
+  );
+  if (winners.length !== 1) return;
+  const { row, p } = winners[0]!;
+  return {
+    linearLeaders: tied.map((r) => r.index),
+    selected: row.index,
+    target: "score_fort" as const,
+    method: "prepared_fort_deadline" as const,
+    deadline: p,
+  };
+}
+
+// A revalidated soft continuation may settle an otherwise unresolved
+// tie with the current recommendation, never rescue an inferior line.
+function continuationTie(tied: Price[], prior: Price, index?: number) {
+  if (
+    index === undefined ||
+    index === prior.index ||
+    tied.length < 2 ||
+    !tied.includes(prior)
+  )
+    return;
+  const kept = tied.find((r) => r.index === index);
+  if (
+    !kept ||
+    kept.protected === false ||
+    kept.attack.terminal !== prior.attack.terminal ||
+    kept.attack.maximum !== prior.attack.maximum ||
+    kept.attack.exposure !== prior.attack.exposure ||
+    kept.attack.hq !== prior.attack.hq ||
+    kept.attack.rd !== prior.attack.rd ||
+    kept.attack.remote !== prior.attack.remote
+  )
+    return;
+  return {
+    linearLeaders: tied.map((row) => row.index),
+    selected: index,
+    target: "continuation" as const,
+    method: "retained_plan" as const,
+    comparisons: tied
+      .filter((r) => r !== kept)
+      .map((r) => ({ against: r.index, criterion: "revalidated", delta: 1 })),
+  };
+}
+
+// Compare the cost of removing useful investments only on otherwise
+// equivalent turn ends. A vacant score slot is not free storage.
+export function placementTie(tied: Price[], prior: Price) {
+  const old = prior.placement;
+  if (
+    !old ||
+    tied.length < 2 ||
+    !tied.includes(prior) ||
+    old.effort.route !== "readily_paid_trash" ||
+    old.effort.fundingClicks !== 0 ||
+    old.activation === undefined ||
+    old.effort.trashCredits > old.spent + old.activation ||
+    !tied.every(
+      (r) =>
+        r.attack.terminal === prior.attack.terminal &&
+        r.attack.exposure === prior.attack.exposure &&
+        r.attack.maximum === prior.attack.maximum &&
+        r.attack.hq === prior.attack.hq &&
+        r.attack.rd === prior.attack.rd &&
+        r.attack.remote === prior.attack.remote &&
+        !r.advanceProject &&
+        !r.hqTransfer &&
+        !r.schedule &&
+        !r.fort?.total &&
+        !r.preparation,
+    )
+  )
+    return;
+  // Retain a defense whose activation can prevent a loss or lower
+  // exposure. A cheaper trash alone must not overrule it.
+  if (
+    !old.income &&
+    (!old.impact ||
+      (old.impact.length &&
+        (!old.supportRisk ||
+          old.supportRisk.maximum < prior.attack.maximum ||
+          old.supportRisk.exposure < prior.attack.exposure ||
+          (prior.attack.terminal && !old.supportRisk.terminal))))
+  )
+    return;
+  const better = tied.filter((row) => {
+    const p = row.placement;
+    if (
+      !p ||
+      p.reserved ||
+      p.spent > old.spent ||
+      p.activation === undefined ||
+      p.spent + p.activation > old.spent + old.activation! ||
+      p.effort.route === "unknown"
+    )
+      return false;
+    const useful =
+      p.source === old.source ||
+      (p.income?.cadence === "finite_pool" &&
+        p.income.payoutCreditsPerExecution >
+          p.income.payoutActionCost + p.activation &&
+        p.income.finitePoolCredits >= p.income.payoutCreditsPerExecution);
+    return (
+      useful &&
+      (p.effort.route === "funded_ice" ||
+        p.effort.route === "visible_protected" ||
+        (p.effort.trashCredits > old.effort.trashCredits &&
+          (p.effort.route === "not_visible_payable" ||
+            (p.effort.fundingClicks !== null && p.effort.fundingClicks > 0))))
+    );
+  });
+  if (better.length !== 1) return;
+  const winner = better[0]!;
+  return {
+    linearLeaders: tied.map((r) => r.index),
+    selected: winner.index,
+    target: "asset" as const,
+    method: "trash_effort" as const,
+    comparisons: [
+      {
+        against: prior.index,
+        criterion: "trash_credits",
+        delta: winner.placement!.effort.trashCredits - old.effort.trashCredits,
+      },
+    ],
+  };
+}
+
+// Two orders of the same single HQ installation and basic credit can
+// jointly beat the prior. Require the exact same ICE, payments and result.
+export function preparedHandTie(tied: Price[], prior: Price) {
+  if (tied.length !== 2 || tied.includes(prior)) return;
+  const [install, cash] = [
+    tied.find((r) => r.endings?.[0]?.path[0] === "install_card"),
+    tied.find((r) => r.endings?.[0]?.path[0] === "gain_credit"),
+  ];
+  if (
+    !install?.handTempo ||
+    !cash?.handTempo ||
+    install.attack.terminal ||
+    JSON.stringify(install.handTempo) !== JSON.stringify(cash.handTempo) ||
+    JSON.stringify(install.attack) !== JSON.stringify(cash.attack) ||
+    JSON.stringify(install.components) !== JSON.stringify(cash.components)
+  )
+    return;
+  const same = (r: Price, order: string) =>
+    r.endings?.some(
+      (end) =>
+        end.total === r.total &&
+        end.path.join(",") === order &&
+        JSON.stringify(end.handTempo) === JSON.stringify(r.handTempo),
+    );
+  if (
+    !same(install, "install_card,gain_credit") ||
+    !same(cash, "gain_credit,install_card")
+  )
+    return;
+  return {
+    linearLeaders: tied.map((r) => r.index),
+    selected: install.index,
+    target: "hq" as const,
+    method: "same_hq_preparation" as const,
+    comparisons: [
+      { against: cash.index, criterion: "same_endpoint", delta: 0 },
+    ],
+  };
+}
+type TurnChoice = {
+  options: readonly CentralOption[];
+  bindings: readonly { action: string }[];
+};
+
+// Apply only after the specialised comparisons. A tie between better
+// alternatives cannot promote a worse recommendation. A tied incumbent
+// retains its plan unless an equivalent cash or ICE line frees more money.
+export function fundedTurnTie(tied: Price[], prior: Price, choice: TurnChoice) {
+  if (tied.length < 2) return;
+  const { options, bindings } = choice;
+  const base = options[prior.index]!.outlook;
+  if (base?.stop !== "turn_complete") return;
+  const incumbent = tied.includes(prior);
+  const head = base.steps[0]!;
+  if (
+    incumbent &&
+    head.type !== "gain_credit" &&
+    !(head.type === "play_operation" && head.cashAfter > base.before.cash) &&
+    !(
+      head.type === "install_card" &&
+      base.after.ice > base.before.ice &&
+      head.credits > 0 &&
+      !head.inactiveRoot
+    )
+  )
+    return;
+  const viable = tied.filter((r) => {
+    const end = options[r.index]!.outlook;
+    return (
+      end?.stop === "turn_complete" &&
+      end.after.free >= 0 &&
+      r.protected !== false &&
+      r.hqTransfer !== "unproved" &&
+      (!r.attack.terminal || prior.attack.terminal) &&
+      r.attack.maximum <= prior.attack.maximum &&
+      r.attack.exposure <= prior.attack.exposure &&
+      (!incumbent || freesCredits(end, base))
+    );
+  });
+  if (!viable.length) return;
+  const outlook = (r: Price) => options[r.index]!.outlook!;
+  // With the same measured finish, put the investment before a plain
+  // credit. A new priority on the next click can displace the investment.
+  const invests = (r: Price) =>
+    Number(outlook(r).steps[0]!.type !== "gain_credit");
+  function difference(a: Price, b: Price) {
+    let criterion = "equal";
+    const delta = compareTurnEnds(
+      { outlook: outlook(a) },
+      { outlook: outlook(b) },
+      (key) => {
+        criterion = key;
+      },
+    );
+    if (delta) return { criterion, delta };
+    const free = outlook(a).after.free - outlook(b).after.free;
+    if (free) return { criterion: "free_credits", delta: free };
+    const first = invests(a) - invests(b);
+    if (first) return { criterion: "investment_first", delta: first };
+    return { criterion: "stable_action", delta: 0 };
+  }
+  const best = viable.reduce((a, b) => {
+    const { delta } = difference(a, b);
+    if (delta) return delta > 0 ? a : b;
+    return bindings[a.index]!.action < bindings[b.index]!.action ? a : b;
+  });
+  return {
+    linearLeaders: tied.map((r) => r.index),
+    selected: best.index,
+    method: "funded_turn" as const,
+    target: "turn_complete" as const,
+    comparisons: tied
+      .filter((r) => r !== best)
+      .map((r) => ({
+        against: r.index,
+        ...(viable.includes(r) || r === prior
+          ? difference(best, r)
+          : { criterion: "not_comparable", delta: 0 }),
+      })),
+  };
+}
+
 export function rankCorpPlans(
   rows: Price[],
   reference: number,
@@ -792,6 +1137,9 @@ export function rankCorpPlans(
   iceAt?: IceAt,
   independentActions = false,
   soleRd = false,
+  reviewedIndex?: number,
+  freeComparison = false,
+  turn?: TurnChoice,
 ): {
   reason: string;
   rdRace?: true;
@@ -804,9 +1152,15 @@ export function rankCorpPlans(
       | typeof transferSiteTie
       | typeof scoreRezTie
       | typeof fundedRdTie
+      | typeof preparedFortTie
+      | typeof continuationTie
+      | typeof placementTie
+      | typeof preparedHandTie
+      | typeof fundedTurnTie
     >
   >;
   beyondVictory?: { pointsNeeded: number };
+  removesCentralLoss?: { pointsNeeded: number };
   economicTie?: NonNullable<ReturnType<typeof compareEconomicTie>>;
   transferRiskExcluded?: { index: number; reason: string }[];
 } {
@@ -829,18 +1183,34 @@ export function rankCorpPlans(
   const tied = leadingPlanPrices(transfer.eligible);
   const followUp =
     independentActions && !soleRd ? fundedRdTie(tied) : undefined;
-  const tieBreak =
+  const strategicTie =
     followUp ??
+    preparedFortTie(tied, prior) ??
+    (freeComparison && independentActions && !soleRd
+      ? preparedHandTie(tied, prior)
+      : undefined) ??
     (tied.length > 1 && centralOptions && !tied.includes(prior)
-      ? (centralTie(tied, prior, centralOptions, iceAt) ??
-        transferSiteTie(tied, prior, centralOptions, iceAt))
+      ? (centralTie(
+          tied,
+          prior,
+          centralOptions,
+          independentActions && !soleRd,
+          iceAt,
+        ) ?? transferSiteTie(tied, prior, centralOptions, iceAt))
       : independentActions && tied.length > 1
         ? scoreRezTie(tied, prior)
         : undefined);
   const economicTie =
-    independentActions && tied.length > 1 && !tieBreak
+    independentActions && tied.length > 1 && !strategicTie
       ? compareEconomicTie(tied, prior)
       : undefined;
+  const tieBreak =
+    strategicTie ??
+    (!economicTie && freeComparison && independentActions && !soleRd
+      ? (continuationTie(tied, prior, reviewedIndex) ??
+        placementTie(tied, prior) ??
+        (turn && fundedTurnTie(tied, prior, turn)))
+      : undefined);
   const leaders = tieBreak
     ? [tieBreak.selected]
     : economicTie
@@ -891,6 +1261,41 @@ export function rankCorpPlans(
     before.maximum >= pointsNeeded &&
     after.maximum > before.maximum &&
     after.exposure < before.exposure - 1e-9;
+  // In a free comparison of two funded central stops, a lower maximum
+  // below the victory threshold removes the immediate loss. Exposure
+  // already contributed to the ranking and cannot veto that same gain.
+  const removesLoss =
+    freeComparison &&
+    independentActions &&
+    !soleRd &&
+    pointsNeeded !== undefined &&
+    pointsNeeded > 0 &&
+    prior.centralTarget !== winner.centralTarget &&
+    secured(prior) &&
+    secured(winner) &&
+    before.terminal &&
+    before.maximum >= pointsNeeded &&
+    !after.terminal &&
+    after.maximum < pointsNeeded &&
+    winner.total > prior.total &&
+    centralOptions &&
+    [winner, prior].every((row) => {
+      const offer = centralOptions[row.index];
+      return (
+        offer?.provider === "defense" &&
+        offer.investment === "install_card" &&
+        offer.site === row.centralTarget &&
+        offer.outlook?.stop === "turn_complete" &&
+        offer.outlook.after.free >= 0 &&
+        offer.outlook.after.attack === row.attack
+      );
+    });
+  if (removesLoss && after.exposure > before.exposure)
+    return {
+      reason: "change",
+      removesCentralLoss: { pointsNeeded: pointsNeeded! },
+      ...order,
+    };
   const increased =
     (after.maximum > before.maximum && !beyondVictory) ||
     after.exposure > before.exposure ||

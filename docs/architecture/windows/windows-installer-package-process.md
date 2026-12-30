@@ -3945,7 +3945,7 @@ nur auf ausdrücklichen Nutzerwunsch.
 sequenziell von WIN-I00 bis WIN-I08 ab und merge den abgeschlossenen
 Arbeitsbranch lokal nach main.
 
-Lies zuerst AGENTS.md, docs/codex/CODEX_STATUS.md,
+Lies zuerst AGENTS.md, docs/entwicklungsstatus.md,
 docs/architecture/windows/windows-release-boundary.md,
 docs/architecture/windows/windows-installer-product-contract.md und dieses
 Prozessartefakt. Arbeite ausschließlich im eigens angelegten Worktree auf

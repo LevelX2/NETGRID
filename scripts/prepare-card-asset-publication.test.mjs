@@ -242,7 +242,7 @@ function fixture(t) {
         ]),
       ),
     );
-  const stage = (plan, out, kind, name) => {
+  const stage = (plan, out, kind, name, { indexOnly = false } = {}) => {
     const dir = path.join(parent, name);
     mkdirSync(dir);
     const rel = plan.releases.find((x) => x.kind === kind);
@@ -250,11 +250,12 @@ function fixture(t) {
       path.join(parent, out, rel.index.name),
       path.join(dir, rel.index.name),
     );
-    for (const a of rel.assets)
-      copyFileSync(
-        path.join(dirs[kind], a.sourceArchiveName),
-        path.join(dir, a.name),
-      );
+    if (!indexOnly)
+      for (const a of rel.assets)
+        copyFileSync(
+          path.join(dirs[kind], a.sourceArchiveName),
+          path.join(dir, a.name),
+        );
     return {
       dir,
       rel,
@@ -286,7 +287,7 @@ async function backupFixture(t) {
     inventory: { game: g.current, production: p.current },
     readCloudQuota: testQuota,
     waitForSync: async (paths) => {
-      assert.ok(paths.length >= 5);
+      assert.ok(paths.length >= 3);
       assert.ok(paths.every(existsSync));
     },
   };
@@ -428,7 +429,10 @@ test("private backup: both kinds, legacy ZIP reuse by digest, resume without a d
     planFile: undefined,
     manifestSha: proof.manifestSha256,
   };
-  assert.deepEqual((await backupPublication(verify)).results, proof.results);
+  assert.equal(proof.restoredFrom, null);
+  const restored = await backupPublication(verify);
+  assert.equal(restored.restoredFrom, "synchronized-folder");
+  assert.deepEqual(restored.results, proof.results);
   await assert.rejects(
     backupPublication({ ...verify, manifestSha: "0".repeat(64) }),
     /digest/,
@@ -442,8 +446,16 @@ test("private backup: both kinds, legacy ZIP reuse by digest, resume without a d
 
 test("private backup: a real publication delta retains prior ZIPs, adding only new bytes", async (t) => {
   const { f, plan, options } = await backupFixture(t);
+  const source = plan.releases[0].assets[0];
+  const legacy =
+    "2026-12-25_9e36c702f8-asset-packages/game/draft-game-v1-part-0001.zip";
+  put(
+    options.base,
+    legacy,
+    readFileSync(path.join(f.dirs.game, source.sourceArchiveName)),
+  );
   const first = await backupPublication(options);
-  const old = f.stage(plan, "plan", "game", "public");
+  const old = f.stage(plan, "plan", "game", "public", { indexOnly: true });
   const next = await packageCardAssets({
     root: f.root,
     basis,
@@ -457,19 +469,47 @@ test("private backup: a real publication delta retains prior ZIPs, adding only n
       issues: [],
       bindings: gameCard(f.root, "alpha", [colors[4], colors[1], colors[2]]),
     },
-    readAsset: read,
+    readAsset: (root, binding) => {
+      assert.equal(binding.language, "de");
+      return read(root, binding);
+    },
   });
   const g = { ...f.entry("game", next), releaseTag: "assets-game-v2" };
   const update = f.prepare("second", g);
   assert.ok(update.releases[0].reusedArchiveSources.length);
   const planFile = path.join(f.parent, "second", "publication-plan.json");
+  let calls = 0;
   const second = await backupPublication({
     ...options,
     planFile,
     planSha: hash(readFileSync(planFile)),
     inventory: { game: g.current },
     dirs: { game: old.dir },
+    waitForSync: (paths) => {
+      calls++;
+      assert.ok(!paths.includes(path.join(options.base, legacy)));
+      assert.equal(paths.length, update.releases[0].assets.length + 3);
+      assert.ok(paths.every(existsSync));
+      for (const a of update.releases[0].reusedArchiveSources) {
+        assert.ok(
+          !paths.includes(
+            path.join(options.base, "archives", a.sha256 + ".zip"),
+          ),
+        );
+      }
+    },
   });
+  assert.equal(calls, 1);
+  const restored = await backupPublication({
+    ...options,
+    planSha: second.planSha256,
+    manifestSha: second.manifestSha256,
+    inventory: { game: g.current },
+    verifyOnly: true,
+  });
+  assert.deepEqual(restored.results, second.results);
+  assert.equal(restored.restoredFrom, "synchronized-folder");
+  assert.equal(second.restoredFrom, null);
   assert.equal(second.results[0].bindings, 3);
   assert.equal(second.cloudSpace.requiredBytes, second.copiedBytes);
   assert.equal(
@@ -516,6 +556,8 @@ test("private backup: no success on failed sync, conflicting content or missing 
   await assert.rejects(
     backupPublication({
       ...options,
+      verifyOnly: true,
+      manifestSha: proof.manifestSha256,
       waitForSync: () => {
         writeFileSync(archive, "late change");
       },

@@ -72,7 +72,7 @@ test("Neues Deck lässt die Matchauswahl stehen und Deckhinweise folgen der Ausw
     .innerText();
 
   // An empty deck must not replace the playable match selection.
-  await tab(page, "Deck-Editor").click();
+  await tab(page, "Decks").click();
   await page
     .getByRole("button", { name: "Neues Korp-Deck", exact: true })
     .click();

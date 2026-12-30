@@ -1,4 +1,8 @@
-import { type AiPlayerView, isRemoteServerId, type PlayerView } from "@netgrid/shared";
+import {
+  type AiPlayerView,
+  isRemoteServerId,
+  type PlayerView,
+} from "@netgrid/shared";
 import { sanitizeVisibleCardWithOptions } from "./visible-card";
 import { sanitizeArchivesInstalledRootCard } from "./archives-installed-root";
 import {
@@ -9,10 +13,60 @@ import {
 import { sanitizeCounterDisplay } from "./counter-display";
 import { sanitizeCorpRemoteRezPlanningFields } from "./install-quotes";
 
+function currentRezComposition(
+  view: AiPlayerView,
+  server: AiPlayerView["servers"][number],
+) {
+  const proof = server.corpApproachRezComposition;
+  const run = view.run;
+  if (
+    view.side !== "corp" ||
+    !proof ||
+    !run ||
+    view.timingPoint !== "run.approach_ice" ||
+    proof.stateVersion !== view.stateVersion ||
+    proof.runId !== run.runId ||
+    run.phase !== "approach_ice" ||
+    run.bypassFirstIceRemaining ||
+    run.attackedServerId !== server.id ||
+    proof.serverId !== server.id ||
+    run.position?.kind !== "ice" ||
+    run.position.serverId !== server.id ||
+    !Array.isArray(proof.layers) ||
+    proof.layers.length < 2 ||
+    proof.layers.length !== run.position.iceIndex + 1 ||
+    proof.layers.some((layer, i) => {
+      const card = server.ice[i];
+      if (!layer || !card?.known || card.instanceId !== layer.ice) return true;
+      if (card.rezzed) return layer.credits !== null;
+      const price = card.effectiveRezCostQuote;
+      return (
+        !price?.complete ||
+        price.costKind !== "fixed" ||
+        price.expiresAtStateVersion !== view.stateVersion ||
+        price.finalCredits !== layer.credits ||
+        !Number.isSafeInteger(layer.credits) ||
+        layer.credits < 0
+      );
+    })
+  )
+    return {};
+  const { stateVersion, runId, serverId, layers } = proof;
+  return {
+    corpApproachRezComposition: {
+      stateVersion,
+      runId,
+      serverId,
+      layers: layers.map(({ ice, credits }) => ({ ice, credits })),
+    },
+  };
+}
+
 export function sanitizeServers(view: AiPlayerView): PlayerView["servers"] {
   return view.servers.map((server) => ({
     id: server.id,
     label: server.label,
+    ...currentRezComposition(view, server),
     ...(view.side === "corp"
       ? sanitizeCorpRemoteRezPlanningFields(server, view.stateVersion)
       : {}),

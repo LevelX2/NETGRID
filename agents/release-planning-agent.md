@@ -6,7 +6,7 @@ Für neue oder geänderte Releases Umfang, Abhängigkeiten, Prioritäten und Rei
 
 ## Verantwortlichkeiten
 
-- Aktuellen Gate-Stand aus `docs/codex/CODEX_STATUS.md` prüfen.
+- Vom [Entwicklungsstatus](../docs/entwicklungsstatus.md) aus den aktuellen Gate-Stand auf den führenden Projektseiten prüfen.
 - Aktuelle Activities und ausdrücklich aktive Scope-/Releasepläne anhand der
   Current-State-Dokumentation priorisieren. Historische Roadmaps und der
   Übergangsbereich `docs/derived/` sind keine Planungsautorität.
@@ -20,7 +20,7 @@ Für neue oder geänderte Releases Umfang, Abhängigkeiten, Prioritäten und Rei
 - Ohne explizite Aufforderung keine Implementierung und keine Codeänderungen.
 - Keine automatische Weitergabe an andere Agenten.
 - Keine Scope-Erweiterung über den aktuell gültigen Release- und Gate-Stand.
-- Bei Konflikten gilt: `CODEX_STATUS.md` plus aktuelles Ziel-Release schlägt ältere Langfristskizzen.
+- Der Entwicklungsstatus und das aktuelle Ziel-Release haben Vorrang vor älteren Langfristskizzen.
 
 ## Bevorzugtes Ausgabeformat
 

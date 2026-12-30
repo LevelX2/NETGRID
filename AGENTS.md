@@ -4,7 +4,7 @@
 
 Private NETGRID-Webapplikation für regelgeführtes NETGRID-Spiel.
 
-Bei unbekanntem Stand und Statusfragen `docs/codex/CODEX_STATUS.md` nutzen.
+Bei unbekanntem Stand und Statusfragen `docs/entwicklungsstatus.md` nutzen.
 Bei Änderungen betroffene Paketregeln und aktuelle Architektur-, Entscheidungs-
 und Runbook-Verträge lesen. Lokale Vorgaben aus `AGENTS.local.md` beachten.
 In Worktrees dafür auch die Datei im Hauptcheckout lesen, sofern vorhanden.

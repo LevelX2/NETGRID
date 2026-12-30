@@ -57,47 +57,46 @@ Dateianzahl und Gruppenindex lösen Gleichstände deterministisch auf.
 Die lokale Dreiergruppe und die paketnahen Originalquellen-Shards verwenden
 weiterhin die bisherige Vitest-Auswahl.
 
-`scripts/ai-test-timings.json` verwendet die erfolgreichen KI-Jobs der Läufe
+**Messstand je Lauf.** Der Job `AI timing plan` bestimmt einmal den neuesten
+verfügbaren Schlüssel für `netgrid-ai-timings-v1-`. Alle sechs Jobs und
+die Auswertung laden exakt diesen Stand. Verschwindet er während des Laufs,
+scheitert die Auswahl sichtbar. Bei leerem Cache und lokal gilt die
+versionierte Startmessung in `scripts/ai-test-timings.json`. Der Sequencer
+meldet die Run-ID, die Dateizahl und die Summe der Gewichte. Diese Summe ist
+Arbeitszeit über alle Worker. Sie enthält weder Checkout noch Installation.
+
+**Automatische Aktualisierung.** Auf `main` erfasst der zusätzliche
+Vitest-Reporter je Datei die Dauer der Tests und Hooks sowie das Projekt.
+Nach erfolgreicher Paketmatrix prüft `scripts/update-ai-timings.mjs` alle
+sechs Berichte gegen Run-ID, Commit und die aus den aktuellen Testpfaden
+rekonstruierte Verteilung. Jeder Pfad muss genau einmal im vorgesehenen
+Shard vorkommen. Fehlende, doppelte oder ungültige Messungen stoppen die
+Aktualisierung. Nur der vollständige Stand erhält einen neuen Cache-Schlüssel.
+Pull Requests lesen die Gewichte. Sie veröffentlichen keine Messungen.
+
+Zur Korrektur unterschiedlicher Runner-Geschwindigkeiten dient je Shard der
+Median aus aktueller Dauer geteilt durch bisherige Dauer. Dafür müssen
+mindestens zehn Vergleichsdateien mit bisher mindestens 500 ms vorliegen.
+Bei weniger Daten wird die Dauer direkt verwendet. Neue Messungen und
+bisherige Dauer zählen jeweils zur Hälfte. Neue Dateien erhalten vor ihrer
+ersten Messung den Median der Gewichte, danach ihre volle normierte Dauer.
+Entfernte Dateien entfallen. Für Quelltests und ab zehn Sekunden Testdauer
+werden einmalig 6.059 ms für Start und Importe eingerechnet. Vor dem
+nächsten Vergleich wird dieser Anteil wieder herausgerechnet.
+
+**Startmessung.** Die normalisierten Mediane der Läufe
 [432](https://github.com/LevelX2/NETGRID/actions/runs/51875778536),
 [434](https://github.com/LevelX2/NETGRID/actions/runs/52005143783) und
 [435](https://github.com/LevelX2/NETGRID/actions/runs/52006367764)
-auf zuletzt `a370ae4adf97d4477bf8f7e3765959f89eaa6c33`. Für Gruppe 4 in
-Lauf 435 zählt der zweite Versuch. Die 1.796 Dateien dieses Laufs ergeben
-durch die Aufteilung von Manhunt 1.797 Gewichte. Drei weitere Teilungen
-ergeben 1.800 Gewichte. Für die Dateien zu Korp-Strategie, Nachprüfung und
-Benchmark-Berichten wurden die bisherigen Fallzeiten ungefähr im Verhältnis
-52:48, 47:53 und 41:59 aufgeteilt. Die Anteile folgen den Einzelzeiten aus
-[Lauf 437](https://github.com/LevelX2/NETGRID/actions/runs/52019391383).
-Jede Teildatei behält den Aufschlag für den isolierten Prozess. Alle
-Spielverläufe, Vergleiche und Replay-Prüfungen bleiben vollständig erhalten.
-
-Bei parallelen Workern überlappen sich die Abschlussintervalle. Deshalb
-führt die Vitest-Zeit je Datei. Die Normalisierung startet mit Faktor 1
-je Job. In 20 Schritten abwechselnd den Median der durch den Jobfaktor
-geteilten Dateizeiten und je Job den Median der Verhältnisse von Messung
-zu Dateimedian berechnen. Für die Faktoren nur Dateien mit Messungen in
-allen drei Läufen und mindestens 500 ms Median nutzen. Die Faktoren nach
-jedem Schritt auf Median 1 normieren. Dateizeiten auf ganze Millisekunden
-runden, mindestens 1 ms. Den normalisierten Median des einzelnen
-Vacuum-Link-Falls (94.214 ms) vom bisherigen Manhunt-Gewicht abziehen
-und der neuen Datei zuweisen.
-
-Für Quelltests, schon isolierte Dateien und Dateien ab zehn Sekunden
-kommen je 6.059 ms für Start und Importe hinzu. Das ist der Median über
-die 15 Jobs aus der Summe von Vitest-Setup und Importzeit geteilt durch
-die Anzahl isolierter Dateien plus vier gemeinsam genutzte Worker.
-Die Gewichtung erhält alle bisherigen Prozessgrenzen. 38 zuvor gemeinsam
-ausgeführte Dateien überschreiten jetzt die Isolationsgrenze.
-
-Neue Dateien werden vollständig ausgeführt und mit dem ausdrücklich
-hinterlegten Median der Messbasis geschätzt; jeder Shard meldet die Anzahl
-dieser Schätzungen. Entfernte Dateien werden nicht aus alten Messwerten
-wieder in die Auswahl aufgenommen. Ungültige Messdaten, doppelte Dateien
-und unzulässige Pfade führen zu einem sichtbaren Fehler. Nach größeren
-Änderungen die Messbasis aus den vollständigen Dateiabschlusszeilen mehrerer
-grüner KI-Läufe erneuern, Run-IDs und Commit aktualisieren und den Median
-neu berechnen. Die JSON-Datei enthält nur Quellpfade und Laufzeiten,
-keine Spiel-, Konto- oder Geheimdaten.
+enthalten die Aufteilung von Manhunt und drei weitere Teilungen nach
+[437](https://github.com/LevelX2/NETGRID/actions/runs/52019391383).
+Der Aufschlag stammt aus der Setup- und Importdauer pro isoliertem Prozess
+und vier gemeinsam genutzten Workern. Für die neueren Dateien dienen die
+[Messungen vom 30.12.](https://github.com/LevelX2/NETGRID/actions/runs/52788282801).
+Die 22 Meister-Dateien starten mit Schätzungen aus den dort ausgewiesenen
+Einzelfallzeiten. Die [Testvorlagen](../../packages/ai/src/simulation/meister-money-clicks.test-support.ts)
+teilen Kartenkatalog und identische Ausgangsstellungen. Jede Variante erhält
+eine eigene Kopie. Entscheidungen, Gegenproben und Replays laufen separat.
 
 `node --test scripts/ai-shard-partition.test.mjs` prüft die Gewichtung,
 Wachstum und Entfernung, Eingabefehler, Reproduzierbarkeit und die echte
@@ -105,14 +104,6 @@ Vitest-Discovery. Für die CI-Sechsergruppe muss die disjunkte Vereinigung
 exakt der regulären KI-Auswahl entsprechen; die lokale Dreiergruppe muss
 der unveränderten Vitest-Auswahl entsprechen. Es werden dabei keine
 KI-Testkörper ausgeführt. Diese Prüfung gehört zu `test:ci-tools`.
-
-Für die bisherige Verteilung von Lauf 435 ergeben sich mit den
-normalisierten Zeiten und den bisherigen Prozessgrenzen 886 bis 1.364
-addierte Arbeitssekunden je Gruppe. Die fünf Gruppen ergaben mit den
-zusätzlichen Prozessstarts je rund 1.148 Sekunden. Bei sechs Gruppen
-und 1.801 entdeckten Dateien entfallen je rund 960 Sekunden auf eine Gruppe. Das sind Schätzungen
-über alle Worker. Erst ein neuer CI-Lauf zeigt die tatsächliche Dauer
-einschließlich Einrichtung und Bündelung.
 
 Die sechs CI-Shards nutzen bis zu vier Worker, je
 nach Kernen und 3,5 GiB Arbeitsspeicher pro Worker, und

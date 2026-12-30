@@ -5,7 +5,7 @@
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "assetDirectory": "generated-runner-preps",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "09f1e7bf439e1b7037402b9d0391597694aa267fd63e2b1fe94b9b628b1e4a41",
+  "frameSHA256": "2466dd1a2c03de0451bfe24100abd43130256394c97f3e56aeab4a0d5b5371f2",
   "rendererSHA256": "28bad4637c641b0f7c202466b1599d7bbd077a194b0f005b0bbff0586cbb6911",
   "cards": [
     {
@@ -2183,11 +2183,12 @@
       },
       "artwork": {
         "file": "art/onr_proteus_104_decoy-signal.png",
-        "sha256": "410b64ac29cab5e6a7dc6896f7b9022902912d37727c7787827b9fc1156d1c36"
+        "sha256": "53e968cd493b0accc13a4d8a2910a79355f9d2c251bb9278d2c1b20f8ddc23eb"
       },
       "de": {
-        "file": "generated-runner-preps/onr_proteus_104_decoy-signal-de-3a332ab6cd7d9a87.webp",
-        "sha256": "3a332ab6cd7d9a87c2157589fdb8ac8033b0ff3107034e3095afd8ee8f320b40",
+        "file": "generated-runner-preps/onr_proteus_104_decoy-signal-de-51b19b20675c8786.webp",
+        "sha256": "51b19b20675c87865537174d399a1610e8c3ab277beb5fbdd42b636cea89f6e1",
+        "byteSize": 487658,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2195,12 +2196,12 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        },
-        "byteSize": 529530
+        }
       },
       "en": {
-        "file": "generated-runner-preps/onr_proteus_104_decoy-signal-en-cae6079194a4d938.webp",
-        "sha256": "cae6079194a4d93877466a665ec11b7e098a1b26f7420b62a9cdf12bef96c322",
+        "file": "generated-runner-preps/onr_proteus_104_decoy-signal-en-225aeb835d12863f.webp",
+        "sha256": "225aeb835d12863fb9a1eb4740665be01d41afa73428cfd9666ca4de2788ebc2",
+        "byteSize": 490768,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2208,13 +2209,12 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        },
-        "byteSize": 537480
+        }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_104_decoy-signal-fr-c6f74c76299b7ca2.webp",
-        "sha256": "c6f74c76299b7ca20edc7bf0b7846a688a1460d15499de36d17d3cf020763f41",
-        "byteSize": 522518
+        "file": "generated-runner-preps/onr_proteus_104_decoy-signal-fr-5e8a5d65de725d7a.webp",
+        "sha256": "5e8a5d65de725d7a32b3fe3da029a05d8ee8ee45aa0ff36638676ff990fd45cf",
+        "byteSize": 487578
       }
     },
     {

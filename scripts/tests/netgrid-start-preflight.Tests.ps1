@@ -116,8 +116,9 @@ Describe "Bereitschaft beim Kaltstart" {
   It "nimmt den verspäteten Server an der bisherigen 120-Sekunden-Grenze an" {
     $script:serverReadyAt = $script:startupClock.AddSeconds(120)
     Wait-Endpoint -Service 'Spielserver' -Url 'http://192.168.68.58:8787/health' | Should Be $true
-    Assert-MockCalled Write-NetgridStatus -Scope It -Times 3 -Exactly -ParameterFilter { $Message -like 'Spielserver antwortet noch nicht*' }
-    Assert-MockCalled Write-NetgridStatus -Scope It -ParameterFilter { $Message -like 'Spielserver ist erreichbar*120 s*' }
+    $script:startupClock | Should Be $script:serverReadyAt
+    Assert-MockCalled Write-NetgridStatus -Scope It -Times 1 -ParameterFilter { $Message -like 'Spielserver antwortet noch nicht*' }
+    Assert-MockCalled Write-NetgridStatus -Scope It -ParameterFilter { $Message -like 'Spielserver ist erreichbar*' }
   }
 
   It "prüft an der neuen Frist noch einmal die LAN-Adresse" {

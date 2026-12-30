@@ -22,6 +22,7 @@ import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import {
   type LegalAction,
   type CorpIceInstallChoiceQuote,
+  type PlayerView,
   type ServerId,
   type VisibleCard,
   type VisibleCorpRezCostQuote,
@@ -239,12 +240,13 @@ export type CorpBestFundedScoreProtectionInput = Readonly<{
   installSourceCardId?: string;
   preferPostInstallSourceProgress?: boolean;
   requireCompleteRezAssessment?: true;
-  /** Current approach only. Conditional native inner quotes are valid for
-   * subsets that leave every declared skipped outer source unrezzed. */
+  /** Current approach only. A skipped-outer quote alone cannot be combined
+   * with paying that outer ICE. Independent branches require a separate Engine proof. */
   currentRunContinuation?: Readonly<{
     runId: number;
     targetServerId: string;
     currentIceIndex: number;
+    composition?: PlayerView["servers"][number]["corpApproachRezComposition"];
   }>;
   runnerRig: readonly VisibleCard[];
   runnerDeckCount?: number;
@@ -627,6 +629,26 @@ export function assessBestFundedCorpScoreProtection(
       );
     },
   );
+  // A skip quote cannot be spent alongside its outer ICE unless the
+  // Engine certified the whole remaining stack for this approach.
+  const proof = continuation?.composition;
+  const certified =
+    proof &&
+    proof.stateVersion === input.observedAtStateVersion &&
+    proof.serverId === input.targetServerId &&
+    proof.runId === continuation.runId &&
+    proof.layers.length === input.serverIce.length &&
+    proof.layers.every((layer, i) => {
+      const card = input.serverIce[i]!;
+      if (layer.ice !== card.instanceId) return false;
+      if (card.rezzed) return layer.credits === null;
+      const price = card.effectiveRezCostQuote;
+      return (
+        price?.complete &&
+        price.costKind === "fixed" &&
+        price.finalCredits === layer.credits
+      );
+    });
   let assessedSubsets = 0;
   let rezSearchIncomplete = false;
   let provedOptimalWithoutRez = false;
@@ -638,9 +660,18 @@ export function assessBestFundedCorpScoreProtection(
     const selectedById = new Map(
       selection.map((candidate) => [candidate.ice.instanceId, candidate.ice]),
     );
-    // These are conditional alternatives, never a quote for rezing an outer
-    // source and an inner source together. Evaluate only compatible subsets.
+    const independent =
+      certified &&
+      selection.every(
+        ({ selectedCost: cost }) =>
+          !cost.agendaPoints &&
+          !cost.variableRezChoice &&
+          proof.layers.some(
+            (l) => l.ice === cost.iceInstanceId && l.credits === cost.credits,
+          ),
+      );
     if (
+      !independent &&
       selection.some(
         ({ ice }) =>
           ice.effectivePostRezRunQuote?.complete &&
@@ -673,42 +704,50 @@ export function assessBestFundedCorpScoreProtection(
       );
     }
     if (totalAgendaPointCost > input.availableCorpAgendaPoints) continue;
-    const protection = assessCorpScoreProtection({
-      ...(input.serverRoot ? { serverRoot: input.serverRoot } : {}),
-      serverIce: input.serverIce.map((ice) => ({
-        ...(selectedById.get(ice.instanceId) ?? ice),
-        rezzed: ice.rezzed === true || selectedById.has(ice.instanceId),
-      })),
-      runnerRig: input.runnerRig,
-      ...(input.runnerDeckCount !== undefined
-        ? { runnerDeckCount: input.runnerDeckCount }
-        : {}),
-      ...(input.runnerSetAside ? { runnerSetAside: input.runnerSetAside } : {}),
-      ...(input.runnerMemoryUsed !== undefined
-        ? { runnerMemoryUsed: input.runnerMemoryUsed }
-        : {}),
-      ...(input.runnerMemoryLimit !== undefined
-        ? { runnerMemoryLimit: input.runnerMemoryLimit }
-        : {}),
-      runnerCredits: input.runnerCredits,
-      ...(input.runnerRunOnlyCredits !== undefined
-        ? { runnerRunOnlyCredits: input.runnerRunOnlyCredits }
-        : {}),
-      ...(input.runnerCreditPoolHorizon !== undefined
-        ? { runnerCreditPoolHorizon: input.runnerCreditPoolHorizon }
-        : {}),
-      ...(input.runnerPublicPreparedBreakers !== undefined
-        ? { runnerPublicPreparedBreakers: input.runnerPublicPreparedBreakers }
-        : {}),
-      ...(input.runnerPreparationCreditClicks !== undefined
-        ? { runnerPreparationCreditClicks: input.runnerPreparationCreditClicks }
-        : {}),
-      ...(input.runnerActionsAfterRunStart !== undefined
-        ? { runnerActionsAfterRunStart: input.runnerActionsAfterRunStart }
-        : {}),
-      maximumRunnerAccessSuccessProbability:
-        objective.maximumRunnerAccessSuccessProbability,
-    }, accessPaths);
+    const protection = assessCorpScoreProtection(
+      {
+        ...(input.serverRoot ? { serverRoot: input.serverRoot } : {}),
+        serverIce: input.serverIce.map((ice) => ({
+          ...(selectedById.get(ice.instanceId) ?? ice),
+          rezzed: ice.rezzed === true || selectedById.has(ice.instanceId),
+        })),
+        runnerRig: input.runnerRig,
+        ...(input.runnerDeckCount !== undefined
+          ? { runnerDeckCount: input.runnerDeckCount }
+          : {}),
+        ...(input.runnerSetAside
+          ? { runnerSetAside: input.runnerSetAside }
+          : {}),
+        ...(input.runnerMemoryUsed !== undefined
+          ? { runnerMemoryUsed: input.runnerMemoryUsed }
+          : {}),
+        ...(input.runnerMemoryLimit !== undefined
+          ? { runnerMemoryLimit: input.runnerMemoryLimit }
+          : {}),
+        runnerCredits: input.runnerCredits,
+        ...(input.runnerRunOnlyCredits !== undefined
+          ? { runnerRunOnlyCredits: input.runnerRunOnlyCredits }
+          : {}),
+        ...(input.runnerCreditPoolHorizon !== undefined
+          ? { runnerCreditPoolHorizon: input.runnerCreditPoolHorizon }
+          : {}),
+        ...(input.runnerPublicPreparedBreakers !== undefined
+          ? { runnerPublicPreparedBreakers: input.runnerPublicPreparedBreakers }
+          : {}),
+        ...(input.runnerPreparationCreditClicks !== undefined
+          ? {
+              runnerPreparationCreditClicks:
+                input.runnerPreparationCreditClicks,
+            }
+          : {}),
+        ...(input.runnerActionsAfterRunStart !== undefined
+          ? { runnerActionsAfterRunStart: input.runnerActionsAfterRunStart }
+          : {}),
+        maximumRunnerAccessSuccessProbability:
+          objective.maximumRunnerAccessSuccessProbability,
+      },
+      accessPaths,
+    );
     if (protection.knowledge === "unknown") {
       // An unsupported optional sibling route must remain a visible blocker,
       // but it must not erase an independently certified known subset. The

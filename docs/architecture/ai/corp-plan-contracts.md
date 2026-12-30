@@ -541,8 +541,10 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl.
    [derselben Formel](../../../packages/ai/src/simulation/corp-linear-comparison.ts).
    Das beste Ende vertritt den Anfang. Mehrere Enden verschaffen ihm keine
    zusätzlichen Stimmen. Die unabhängige Suche hat maximal vier Schritte
-   je Weg und ein gemeinsames Budget von `max(24, 4 × Vergleichsplätze)`
-   Projektionen. Sie besucht die Anfänge in vollständigen Runden. Erst nach
+   je Weg und normalerweise ein gemeinsames Budget von
+   `max(24, 4 × Vergleichsplätze)` Projektionen. Für den
+   [Handvergleich](#handplatz-und-frühes-ziehen) kann der Faktor auf fünf
+   steigen. Sie besucht die Anfänge in vollständigen Runden. Erst nach
    einem ersten messbaren Ende oder einer Grenze für jeden Anfang vertieft
    sie bevorzugt die empfohlenen Wege. Andere Suchmodi behalten ihre Grenze
    von 24 Projektionen. Nach einer eigenständigen Geldaktion mit positivem
@@ -551,7 +553,22 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl.
    Wertungsmodul bestätigter Einbau gelangt in das verbleibende Suchbudget.
    Ein zweckgebundener Geldzug kann auf diesem Weg keinen anderen
    Empfänger wählen.
-3. Ein unmittelbar verdeckter Kartenzug behält seinen Platz ohne Punktwert.
+   Im unabhängigen Vergleich prüft die Suche nach jedem bekannten
+   Zwischenschritt, welche Zentrale bei einem Zugende jetzt offen wäre.
+   Bei gleichem Rang kommt der passende, finanzierbare Schutz zuerst.
+   Konkurrieren mehrere eigenständige Geldoperationen mit einem solchen
+   Einbau, bleiben Auszahlung und Einbau getrennte Fortsetzungen. Am
+   letzten Klick kann das Schließen einer möglichen Verlustlinie vor der
+   weiteren Auszahlung geprüft werden. Jeder Schritt benötigt die frische
+   Engine-Projektion und die Zustimmung des Fachmoduls. Für den Endpreis
+   zählen nur die erreichten Zugenden mit ihrem jeweiligen Schutz.
+   Die private Diagnose ordnet den Preis über `endings[].visit` der
+   konkreten Projektion zu. `valueScope: best_measured` kennzeichnet bei
+   offenen oder aus Rang- und Platzgründen ausgelassenen Zweigen den
+   besten erreichten Wert. Er ist keine Obergrenze für den ersten Klick.
+   Siehe [Eröffnungsprobe](projekt-meister.md#erst-geld-oder-erst-ice).
+3. Ein unmittelbar verdeckter Kartenzug behält seinen Platz ohne gemessenen
+   Endwert. Eine bedingte Schätzung wird gesondert ausgewiesen.
    Eine Teilwahl setzt eine messbare bisherige Wahl und mindestens eine
    messbare Alternative voraus. Eine offene Suchschlange, andere ungeklärte
    Folgen oder eine fehlende gemeinsame Bewertungsgrundlage verhindern den
@@ -959,8 +976,10 @@ Teilvergleich keinen Vorsprung gegenüber ihm.
 
 Bei ausgeschöpftem Budget kann ein Einstieg mehrere vollständig gemessene
 Zugenden besitzen. Maestro H vergleicht sie im selben Platz und übernimmt
-den besten belegten Weg samt Folgeaktionen. Gleichstand erhält den ersten
-Weg. Die Diagnose unterscheidet `first_measured_paths` für je einen Weg,
+den besten belegten Weg samt Folgeaktionen. Bei gleichem Wert gilt die
+[freie Wahl](#freie-wahl-bei-gleichen-zugwerten), sonst bleibt bei
+Gleichstand der erste Weg erhalten. Die Diagnose unterscheidet
+`first_measured_paths` für je einen Weg,
 `measured_paths` für mehrere erreichte Wege und `completed_search` für
 den Abschluss aller Suchzweige innerhalb der Suchregeln. Die beiden
 ersten Fälle bleiben Teilvergleiche. Besuchszahlen und offene Zweige
@@ -989,9 +1008,38 @@ anschließendem Einbau nicht gleichzeitig zur Verfügung. Beim letzten
 Entwickeln muss der neue Zustand den Übergang in ein finanziertes
 Wertungsfenster belegen. Die Prüfung umfasst die verbleibenden Credits
 und den erreichbaren Punktgewinn des Runners. Eine solche Linie bleibt
-angreifbar. In den [nativen Gegenproben](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts)
+angreifbar. In den [nativen Gegenproben](../../../packages/ai/src/simulation/meister-install-window.native.test.ts)
 kann der Runner dieselbe Agenda vor der Wertung mit einem einzigen Run
 stehlen. Oldboys Planangebot bleibt unverändert.
+
+#### Freie Wahl bei gleichen Zugwerten
+
+Maestro H betrachtet im freien Vergleich die Mittel nach gemeinsamer
+Abwehr. Der Beleg nennt für jedes gemessene Zugende die freien Credits
+(`endings[].free`). Bei gleichem Gesamtwert kann ein anderer Weg desselben
+Einstiegs mehr davon erhalten. Dafür müssen beide Wege bis zum Zugende
+reichen und in Zugriff auf die Zentralen und das gefährdetste Fort,
+Verlustrisiko, Punktausbeute, Wertungsfenstern und Handüberfüllung
+übereinstimmen. Das Geld erhält keinen zweiten linearen Bonus.
+
+Zwischen Einstiegen gehen die fachlichen Vergleiche etwa zur Wertung,
+Wirtschaft und bereits geprüften Fortsetzung vor. Bleiben mehrere
+Spitzenwege über der Empfehlung, vergleicht
+[`fundedTurnTie`](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+die finanzierten Zugenden ohne erhöhtes Risiko. Es gelten zuerst die
+Kriterien von `compareTurnEnds`, dann die freien Credits. Bei weiterem
+Gleichstand kommt eine Kartenaktion vor einem einfachen Geldklick.
+Zuletzt entscheidet die gebundene Aktionskennung stabil. Der Beleg
+`funded_turn` nennt die ursprüngliche Spitze und je Alternative das
+entscheidende Merkmal.
+
+Liegt die Empfehlung selbst an der Spitze, darf dieser Vergleich nur
+einen Geldklick, eine unmittelbare Einnahme oder eine bezahlte zusätzliche
+ICE-Schicht zugunsten eines vergleichbaren Zugendes mit mehr freien
+Credits verdrängen. Die Schutzpriorität, der besondere Vergleich bei
+einer einzigen F&E-Pflicht und der Transfer aus HQ bleiben eigenständig.
+Ohne bewertete Referenz gibt es hier keinen Wechsel. Ein unbekannter
+Nachzug ist kein gemessenes Zugende.
 
 #### Verteidigung der Zentralen und früher Fortbau
 
@@ -1118,6 +1166,167 @@ Für einen leer bleibenden, jetzt geschützten Platz bewertet erst die
 den möglichen Zeitgewinn und knappen ICE-Nachschub. Schon vorhandener
 ausreichender Schutz, ein belegtes Fort oder ein bereits bewerteter
 Agendaweg erhalten keinen zweiten Nutzungswert.
+
+#### Bezahlbare Schutzvarianten
+
+Wenn nur die gemeinsame Rechnung scheitert, verwendet H in der freien
+Zugplanung und für den freiwilligen Rez am Zugende denselben
+[Vergleich](../../../packages/ai/src/simulation/corp-funded-window.ts).
+Defense berechnet bis zu sieben inaktive ICE in allen erlaubten Teilmengen
+neu. Die Erlaubnis gibt keinen Rez vor. Die tatsächliche Rechnung,
+Zugriffsexposition, möglicher Spielverlust, Restgeld und das beste finanzierte
+Wertungsfenster gehören jeweils zusammen. Gleich bezahlte Kombinationen
+mit identischen Risikodaten zählen einmal. Die Suche übernimmt genau
+eine Variante je Stellung. Der spätere Vergleich des Wertungstermins bindet
+dieselben zulässigen Quellen. Nach einer Aktion mit zusätzlichen Klicks
+zählt der abgeschlossene Verlauf. Unterschiedliche Schutzbudgets gehen
+auch am letzten Klick in den gemeinsamen Vergleich der Zugenden ein.
+
+Bleiben nach einer Einnahme mindestens zwei Klicks, sind zwei ICE
+bekannt und droht bei offenem F&E ein Verlust, darf die Suche die
+Verteidigung zu bisher nicht angebotenen Schichten vor F&E neu befragen.
+Jeder Schritt braucht die Freigabe am projizierten Brett. Bereits
+angebotene Einbauten behalten ihre Reihenfolge und der Vergleich bleibt
+an das gemeinsame Suchbudget gebunden.
+
+Andere offene Risiken, ungeklärte Sonderzahlungen und mehr als sieben
+Quellen bleiben bei fehlender Gesamtdeckung offen. Eine Auswahl setzt
+keine Sperre für den tatsächlichen Run. H muss dann neu entscheiden.
+Oldboys Planauswahl und die Engine-Freigaben bleiben unverändert.
+
+#### Handplatz und frühes Ziehen
+
+Bei mindestens drei Klicks, voller oder übervoller Hand ohne Agenda,
+mindestens zwei bekannten ICE und legalem Ziehen und Geldnehmen gilt
+für die unabhängige Konkurrenz `max(24, 5 × Vergleichsplätze)`. Nach der
+ersten Runde und dem Abschluss finanzierter Abwehrwege zieht die Suche
+die Geldfolgen freier zentraler ICE-Einbauten vor, sofern die ganze
+Gruppe in das Restbudget passt. Jeder Schritt verbraucht eine Projektion.
+Ein anderer Anbieter desselben Befehls erzeugt keinen weiteren Anfang.
+
+Der [Handvergleich](../../../packages/ai/src/simulation/corp-hand-outlook.ts)
+verwendet im freien Vergleich den
+[abgeglichenen Restbestand](../../../packages/ai/src/corp/hand-management/stock-draw-terms.ts)
+ohne Kartenreihenfolge. Der spezielle Vergleich der Ziehreihenfolge bei
+einem ICE bleibt vorrangig. Für eine bedingte Alternative ersetzt ein
+früher Basisnachzug oder eine reine Ziehoperation einen Geldklick eines
+belegten Zugendes. Die übrigen Schritte müssen kostenlose Einbauten oder
+Geldklicks sein. Die Reserve für F&E muss auch nach dem Tausch ausreichen.
+Gleiche Hand-, Geld- und Wertparameter brauchen nur eine Rechnung.
+
+Der Abwurf zählt nach den verbliebenen Einbauten. Höchstens ein weiterer
+Geldklick kann einer gezogenen, bezahlbaren Soforteinnahme weichen.
+Die Schätzung verwendet Ziehen ohne Zurücklegen und berücksichtigt
+gemeinsam gezogene Agenden. Bei einfachem HQ-Zugriff gilt die Zahl der
+Runner-Klicks als Obergrenze. Nur ein belegter Stopp durch bereits aktives
+ICE kann den Zugriff auf null senken. Ein bedingter Wechsel verlangt
+einen eindeutigen Vorsprung vor allen gemessenen Enden, einen positiven
+Nutzungseffekt und keinen nötigen Abwurf. Eine mögliche Gewinnsumme im
+gezogenen Paket sperrt den Wechsel, außer der Geldweg deckt HQ auch nach
+dem Tausch und ein offensiver Fortnutzen ist belegt. Ist die Empfehlung
+selbst ein Nachzug, muss der geschützte Wechsel zusätzlich jede andere
+bewertete Ziehalternative schlagen. Bei einer offenen Ziehbewertung
+bleibt die Empfehlung bestehen. Nach dem Aufdecken wird neu entschieden.
+
+Bei bereits gehaltener Agenda gelten engere Nachweise für den Vergleich.
+Er verlangt gedecktes F&E und einen belegten einfachen oder geschlossenen
+HQ-Zugriff. Die gehaltenen Punkte senken die noch gefährliche Paketsumme.
+Die Exposition des gemessenen Ausgangswegs wird ersetzt. Eine feste
+kostenlose Soforteinnahme am Anfang darf zum belegten Weg gehören.
+Die Alternative muss den gewählten Schutz weiter finanzieren können.
+Ein zusätzliches, nach gedrucktem Preis bezahlbares ICE mit Stoppwirkung
+gegen das sichtbare Rig kann einen Abwurf vermeiden. Nur ein weiterer
+freier Geldklick darf dafür entfallen. Ein Paket mit bereits genutzter
+Einnahme erhält diesen Vorteil kein zweites Mal. Der Einbau bleibt eine
+Schätzung ohne zugesicherten Schutz. Wenn die ursprüngliche Empfehlung
+selbst ein solcher Nachzug ist, darf ein eindeutiger gemessener Sieger
+sie ablösen. Er muss alle betrachteten Nachzüge mit Preis übertreffen,
+F&E schützen und darf das geprüfte Risiko nicht erhöhen. Bei fehlender
+Schätzung bleibt die Empfehlung bestehen.
+
+Bei drei Geldklicks als Vergleichsweg kann H einen Nachzug mit zwei
+Einbauten schätzen. Derzeit gilt das für eine einzelne Agenda, kein
+gehaltenes ICE, eine bekannte F&E-Schicht, keine weiteren Fortprojekte
+und keine sichtbaren Programme. Maßgeblich sind der gedruckte ICE-Preis,
+der sichtbare Stopp, die gemeinsame Reserve und die Frist nach beiden
+Aktivierungen. Das Modell zählt je Paket das günstigste passende ICE
+und trennt Handplatz, Exposition und Wertungstempo. Erst nach dem Ziehen
+prüfen die Fachmodule die wirklichen Angebote. Beim letzten Klick darf
+ein voll geschützter Agendaeinbau gegen die sicherste bezahlbare
+Verteidigung beim Warten antreten. Ungeklärte Alternativen sperren
+diesen Vergleich.
+
+Die Vorbereitung von HQ kann einen mit der Trefferchance gewichteten Klick
+beitragen, wenn das erste ICE dort nach einem Rez den sichtbaren Angriff
+stoppt, F&E gedeckt bleibt und die eingesparte Handkarte im Folgezug
+genau einen Abwurf vermeidet. Dazu müssen Pflichtzug, gehaltene
+Ziehoperation, freie Klicks, weitere Einbaumöglichkeiten und passende
+Einnahmen zusammenpassen. Die Schätzung setzt verfügbare Barmittel ohne
+vorherigen Rez voraus. Die Finanzierungslücke nach der Abwehr bleibt
+getrennt sichtbar. Zwei gleichwertige Spitzenwege mit demselben ICE und
+einem Geldklick dürfen gemeinsam die schlechtere Referenz verdrängen.
+H beginnt dann mit dem Einbau.
+
+#### Offene Forts und späte Aktivierung
+
+Bei freier Wahl von H prüft [die Standortbewertung](../../../packages/ai/src/corp/defense/root-placement-value.ts)
+den verdeckten Einbau als eigenen Zugabschluss. Die Vorschau bindet einen
+möglichen Rez an dieselbe Karte im entstandenen Fort. Für die spätere
+Aktivierung werden heute weder Credits ausgegeben noch Einnahmen gebucht.
+Für die zusätzliche Vorschau muss nach der vollständigen Suche genug
+Budget für alle betroffenen Einbauten bleiben. Jeder erhält höchstens eine
+weitere Projektion. Bei einem Teilvergleich unterbleibt diese Prüfung.
+Der Aufwand für einen Trash berücksichtigt finanzierbaren Schutz, allgemeine
+Runner-Credits und nötige Geldklicks. Gebundene Brechermittel sind kein
+Geld für den Trash.
+
+Bei gleicher Spitzenbewertung und gleichen Zugriffsgrenzen darf genau
+eine besser geschützte oder aufwendiger zu entfernende Alternative die
+leicht entsorgbare Empfehlung ersetzen. Sie muss bei höchstens gleichen
+Kosten dieselbe Karte besser platzieren oder eine belegte rentable
+Auszahlung ermöglichen. Ein für die Wertung reservierter Platz scheidet
+für diesen Wechsel aus. Ein möglicher Rückgang der Agendagefahr durch
+passiven Schutz hat Vorrang. Ungeklärte Schutzwirkung reicht für den
+Wechsel nicht aus.
+
+[Defense](../../../packages/ai/src/corp/defense/optional-root-rez.ts)
+vergleicht nach dem letzten Klick freiwillige Aktivierungen mit dem
+legalen Zugende. Aufschub betrifft nur reine passive ICE-Modifikatoren,
+die der Runner sofort günstig entfernen kann. Der Vergleich verlangt
+vollständige Preise für noch verdecktes ICE, genügend Geld auch zum
+vollen Einzelpreis samt Aktivierung und eine ungebundene Abwehrempfehlung.
+Neben gleichen Zugriffsrisiken kann ein offenes Fort den Aufschub erlauben,
+wenn erst der Anlauf entscheidet, ob die Unterstützung gebraucht wird.
+Dafür muss die gemeinsame Reserve reichen, jede betroffene Schicht netto
+günstiger werden und der Schutz bei rechtzeitiger Aktivierung erhalten
+bleiben. Die passive Quelle selbst darf keine der Schichten schützen,
+die ein Runner vor dem Trash dieser Quelle passieren muss. Pflichten und die Prüfung des Zugendes
+bleiben bestehen. Beim Anlaufen des ICE kann eine eindeutig passende,
+netto günstige Vorbereitung vor dem bereits geprüften ICE-Rez erfolgen.
+Danach führt wieder das aktuelle Engine-Angebot. Am Server selbst ist die
+passive Verstärkung für bereits passierte Schichten zu spät.
+
+#### Vorbereitetes Wertungsfort nach der Eröffnung
+
+Bei freier Wahl von Maestro H kann ein heute eingebautes ICE genau den
+Klick sparen, den eine bekannte Agenda aus HQ später zur Wertung braucht.
+[Die Stellungsprüfung](../../../packages/ai/src/simulation/corp-fort-opportunity.ts)
+ordnet das ICE dem tatsächlich entstandenen leeren Fort zu. Sie setzt ein
+einziges Agendaprojekt, einen abgeschlossenen Zugentwurf und eine belegte
+Schutzwirkung voraus. Ein bereits ausreichend geschütztes freies Fort,
+offene Schutzfragen oder eine eigene Wertungsvorschau schließen die
+zusätzliche Entscheidung über den Termin aus.
+
+Der Vergleich für den letzten Klick und die allgemeine Zugbewertung
+verwenden dieselben [bedingten Termine](corp-decision-diagnostics.md#termin-eines-vorbereiteten-wertungsforts).
+Der Einbau heute muss gegenüber einem späteren Bau selbst bei Angriff auf
+das belegte Fort Zeit gewinnen. Bei Gleichstand mit der bisherigen Wahl
+ohne akute Punktgefahr muss genau ein Standort unter allen betrachteten
+Antworten mindestens so früh und bei mehreren geeigneten Standorten
+mindestens einmal früher werten als jeder andere. HQ vor dem Transfer und
+F&E müssen gedeckt sein. Ein Geldüberschuss allein entscheidet nichts.
+Der Vergleich verändert weder Punkte noch Schutzprioritäten. Die Corp
+entscheidet nach jedem Schritt anhand der dann gültigen Lage neu.
 
 #### Auswahl von ICE und Wertungsfort
 
@@ -1762,6 +1971,15 @@ Die Tests prüfen die ausgeführten Aktionen und den StateHash des Replays.
 
 ## 2. `corp.score_agenda`
 
+**Ablaufende Einbaufrist.** Neben dem letzten Klick berücksichtigt die
+[Projektabstimmung](../../../packages/ai/src/corp/score/score-discovery.ts)
+ein exakt ausgeschöpftes Fenster bis zum Ende des nächsten Corp-Zugs.
+Der Einbau und alle noch nötigen Entwicklungen müssen die verfügbaren
+Klicks vollständig belegen. Die Finanzierung nach der Abwehr, Zugriff
+null und die konkrete installierbare Agenda müssen belegt sein. Dann
+kann die Vorbereitung eines noch ungeschützten zweiten Standorts für
+dieselbe Karte keine Zeit gewinnen. Der Nachweis wird nach einem Run
+aus der neuen Sicht gebildet.
 
 Ein aktuelles, an Quelle und StateVersion gebundenes Engine-Angebot kann
 trotz erreichter Agendapunkte am Bad-Publicity-Checkpoint verlieren. Der
@@ -3086,6 +3304,15 @@ Reserveprüfung; ein leeres Claim-Array allein beweist keine Entlastung.
 gewählten Rez, den veränderten Wall-Schutz, die native Zahlung und den
 Gegenfall mit ausreichendem sichtbarem Runner-Budget.
 
+Bei null verbleibenden Klicks und ohne laufende oder verpflichtende Zahlung
+prüft der Defense-Owner bereits die Zulassung eines optionalen festen
+Root-Rez-Kandidaten gegen dieselbe aktuelle terminale Creditreserve. Nur
+wenn die exakte vorhandene Repricing-Probe die Reserve nachweisbar erhält,
+darf ein sie sonst verbrauchender Support als produktiver Routenkopf gelten.
+Ein nicht finanzierbarer Support darf die reguläre Zugabschluss-Route nicht
+verdrängen; die eigentliche Verpflichtungsprüfung im TurnPlanner bleibt
+unverändert. Kein Abschluss als Ersatzaktion außerhalb eines Plans.
+
 Ein zusätzlich enger Repricing-Fall betrifft die weiterhin nicht vollständig
 finanzierte gemeinsame Rezmenge: Der tatsächliche native Rez darf eine schon
 finanzierte einzelne terminale Vollstopp-Reserve günstiger machen, wenn der
@@ -3612,6 +3839,30 @@ Agenda- oder Assetaktion. Sein Step fordert den gebundenen Provider an.
 
 ## 4. `corp.defend_servers`
 
+**Zusätzliche zentrale Schicht.** Vor einem weiteren dringenden Einbau
+auf F&E oder HQ vergleicht die [Verteidigung](../../../packages/ai/src/corp/defense/corp-terminal-agenda-defense.ts)
+die erreichbaren Zugriffschancen. Sie berücksichtigt verfügbare Geldklicks
+nach Einbau und die sichtbaren Auszahlungen vor dem Run. Ein bereits
+finanzierter Stopp oder eine nachweislich wirkungslose zusätzliche
+Schicht begründet für sich keine weitere Pflicht. Unbekannte Preise,
+unvollständige Suche und terminale Umwege zum Server erlauben diese
+Freigabe nicht. Die legale Aktion bleibt im Angebot.
+
+**Zwei Aktivierungen im Run.** Bei festem Preis und gleicher sicherer
+Abwehr kann die Corp den teureren äußeren Stopp auslassen. Der innere
+Stopp muss im tatsächlichen Ablehnungszweig finanziert und wirksam sein.
+Der Engine-Nachweis `corpApproachRezComposition` bleibt in der Corp-Sicht.
+Er belegt, welche festen Schichten bis zum aktuellen ICE unabhängig
+voneinander aktivierbar sind. Die KI bindet ihn an Version, Run, Fort,
+Reihenfolge und Einzelpreise. Bereits aktive Schichten tragen keinen
+erneuten Preis. Der Nachweis erlischt mit dem nächsten Schritt. Defense
+prüft beim nächsten ICE den Restweg mit den verbliebenen Mitteln.
+Gemeinsam bezahlte sichere Abwehr geht einer nur teilweise wirksamen
+inneren Alternative vor. Die isolierte
+`unrezzedOuterContinuation` bleibt an das Auslassen der genannten ICE
+gebunden. Die Engine bietet jeden tatsächlichen Rez separat an. Siehe
+[Kontrollstellungen](projekt-meister.md#zweite-p2-schutzschicht-vor-fe).
+
 Bei `end_the_run_unless_runner_pays` prüft die
 [gemeinsame Schutzrechnung](../../../packages/ai/src/runtime/corp-score-protection-assessment.ts)
 für die konkrete Begegnung sowohl das Brechen als auch die Zahlung.
@@ -3741,6 +3992,17 @@ qualitative Entwicklung vergleicht zuerst die Zugriffslage. Bei gleicher
 Zugriffslage zählen Credit-Tax, gebundene Mittel und Gefährdungen. Damit kann
 eine neue äußere Schicht den Schutz verschlechtern, wenn sie einen
 Positionsbonus entfernt und erst dadurch Zugriff ermöglicht.
+
+Bei einem gewöhnlichen Run auf ein leeres externes Fort kann
+[die Verteidigung](../../../packages/ai/src/corp/defense/corp-defense-score-reserve.ts)
+eine bezahlte Aktivierung mit `defer_empty_fort` aufschieben. Das gilt
+für ein einzelnes ICE mit reiner Run-Ende-Wirkung und festem Preis.
+Der öffentliche Runbeginn, das Ziel und das sichtbare Rig müssen die
+Beurteilung erlauben. Bei Umleitung, besonderer Finanzierung oder einem
+erkennbaren Vorteil aus einem erfolgreichen Run bleibt die reguläre
+Abwehrprüfung zuständig. Beim nächsten Run wird neu geprüft, insbesondere
+nach dem Einbau einer Agenda. Diese Entscheidung gehört zur gemeinsamen
+reaktiven Verteidigung beider Bots.
 
 Für die Reife installierter Remotes liefert die Engine im privaten
 Entscheidungsinput `corpRemoteRezPlanning`. Eine Unabhängigkeitsbescheinigung
@@ -4574,7 +4836,15 @@ Schutzfortschritt oder gebundener Mindestfinanzierung belegte Routen verlangt.
 Eine offene Installationswirkung, etwa bei einer möglichen verdeckten
 Breaker-Suche mitten im Run, bleibt offen und ist kein Vergleichswert von null.
 Ohne solche Route darf Defense die genau dafür angebotene Null-Auswahl
-binden. Der Pflichtnachweis für eine gebundene Gratis-Rez bleibt unverändert. Ein explizit quotierter
+binden. Bei einer an die aktuelle Agenda gebundenen optionalen HQ-ICE-
+Installationswahl darf Defense eine sonst vergleichbare Route mit
+unquotiertem öffentlichem Stack-Installationspfad ausschließen, wenn ihr
+exakt gebundener bedingter Agenda-Verlust selbst bei sicherem Zugriff
+strikt unter dem bekannten positiven Verlust eines gleich- oder höher-
+rangigen Fortschrittskandidaten liegt. Die Obergrenze ist kein tatsächlicher
+Verlustwert; Gleichstand, größere Obergrenze und fehlende Bestands- oder
+Aktionsbindung bleiben unbekannt. Der Pflichtnachweis für eine gebundene
+Gratis-Rez bleibt unverändert. Ein explizit quotierter
 Mindestfinanzierungsbedarf darf Aufbau begründen, behauptet aber keinen bereits
 finanzierten Schutz. Fehlende Bindungen scheitern sichtbar; eine unvollständige
 Projektion wird nicht durch billigstes ICE ersetzt. Die eigenständige
@@ -4883,7 +5153,11 @@ wenn sie trotz eines möglichen Root-Trashs weiterwirkt, den bei sichtbarer
 optimaler Breakerwahl verbleibenden Creditbetrag überschreitet und die
 angebotene ICE-Rez einen terminalen Steal weiterhin zulässt. Dazu gehören
 eine aktuelle HQ-Zugriffsquote, bekannte eigene Agenda-Effekte und die an
-StateVersion und ICE gebundenen Rez- und Encounter-Quotes. Bezahlbare
+StateVersion und ICE gebundenen Rez- und Encounter-Quotes. Die Stehlsteuer
+ist nur durch die exakte bekannte ungerezzte Korp-Quelle in der HQ-Root und
+deren aktuelle, auf diese Instanz und HQ gebundene Root-Rez-Aktion
+zertifiziert. Eine gleichzeitig angebotene R&D- oder Remote-Quelle kann den
+HQ-Steal nicht verhindern, auch bei identischem Kartenprofil. Bezahlbare
 Kombinationen bewahren die letzte relevante Rez-Phase. Paarung 930 G25
 D273 belegt den Tausch von Wall of Static gegen Red Herrings im laufenden Run.
 
@@ -6163,11 +6437,13 @@ Remote mit freiem Asset-/Agenda-Slot nutzen.
 Die Engine liefert dafür die an Quelle, Ziel und aktuellen Zustand gebundene
 Post-Install-Rez-Kostenquote. Zulassung verlangt passende vorhandene ICE,
 gemeinsame Finanzierung von Installation, Support-Rez und erforderlichen
-Ziel-Rezs sowie den Erhalt des Scorebudgets. Globale Wirkung wird nicht auf
-den Quellfort beschränkt. Ein vorhandener Quellfort benötigt zusätzlich
-mindestens ein nach Install- und Support-Rez-Zahlung weiterhin finanzierbares
-ICE. Bietet dieselbe Quelle eine solche geschützte Route ohne höhere Credit-
-oder Klickkosten, wird ihre ungeschützte neue Remote-Route nicht zugelassen.
+Ziel-Rezs sowie den Erhalt des Scorebudgets. Die globale Wirkung gilt auch
+für ICE in anderen Forts. Hat das Zielfort ICE, muss nach Installation und
+Support-Rez mindestens eines davon finanzierbar bleiben. Bei höchstens
+gleichen Credit- und Klickkosten für dieselbe Karte bevorzugt Defense
+einen solchen Platz vor einem offenen Fort. Unter offenen Forts hat ein
+freier Platz im bestehenden Fort Vorrang vor einem neuen Fort, wenn die
+Wiederverwendung weder mehr Credits noch mehr Klicks kostet.
 Die Prüfung vergleicht aktuelle Engine-Quotes; sie vergibt keinen Kartenbonus
 und behauptet keinen garantierten Run-Schutz. Die Defense-ID bindet das
 konkrete Installationsziel, damit die Signalzusammenführung keine Serverrouten
@@ -6175,8 +6451,11 @@ vermischt. Belegte Asset-/Agenda-Slots werden nicht projiziert oder ersetzt.
 Auch ein noch leerer, aktuell für eine Agenda gebundener Score-Slot bleibt frei:
 Globale Assets müssen ihre Vorbereitung überleben und dürfen nicht unmittelbar
 von derselben Agenda überschrieben werden. Die vorhandene Score-Slotreservierung
-gilt deshalb auch für die Defense-Platzierung. Andere geschützte freie Slots
-bleiben zulässig; andernfalls kann ein neuer Quellfort den globalen Support tragen.
+gilt deshalb auch für die Defense-Platzierung. Ohne ICE hält eine bloß
+aufgeschobene Installation am letzten Klick den Platz nicht frei. Ein
+ausführbares Wertungsvorhaben, eine Wertung im selben Zug oder Fristdruck
+erhalten die Reservierung. In einem mit ICE vorbereiteten Fort kann auch
+eine aufgeschobene Installation den Platz für die Agenda reservieren.
 Fehlende, veraltete oder unfinanzierte Quotes
 und fehlende Ziel-ICE erzeugen keine Installationsroute. Im Folgezustand
 materialisiert derselbe Defense-Owner die tatsächliche neue Rez-LegalAction
@@ -6706,6 +6985,15 @@ muss ein finanzierbarer Weg den Zugriff im betrachteten Modell sicher
 blockieren, ohne Agendapunkte einzusetzen. Erst dann beschreibt `funded_ice`
 einen möglichen späteren ICE-Rez. Die Kampagne bezahlt nur ihren eigenen
 Preis. Künftige Auszahlungen finanzieren diesen Schutz nicht vorab.
+Beim Zugabschluss ohne Restklicks prüft Economy die Zulassung eines exakt
+gebundenen, bezahlten Root-Rez für aufgeschobenes Zugbeginn-Einkommen auch
+gegen dieselbe aktuelle Agenda-Safekeeping-Reserve des Score/Defense-Owners.
+Eine vorhandene oder teilweise finanzierte Schutzpflicht darf durch den
+aktuellen Preis nicht verschlechtert werden. Der abgelehnte Aufbau erhält
+keinen produktiven Routenkopf; der reguläre Abschluss bleibt über seine
+bestehende Zertifizierung möglich. Der Scheduler prüft dieselbe Pflicht
+weiterhin unverändert. Die native Gegenprobe in `agenda-safekeeping.native.test.ts`
+unterscheidet den gleichen legalen Preis mit und ohne verbleibende Reserve.
 
 Bei bekannter Finanzierungslücke oder überwindbarem ICE prüft Economy
 für einen vollständig inaktiven ICE-Pfad gesondert die ungeschützte
@@ -6773,16 +7061,22 @@ Nach der nächsten Engine-Aktion werden Fakten und Kandidaten neu abgeleitet.
 Die bestehende `corp-start-of-turn-order-choice.ts` löst die aktuelle
 Engine-Reihenfolge vollständig angebotener reiner Zugbeginn-Gutschriften
 unter `rules.window_resolution` auf. Der kanonische Profilnachweis verlangt
-aktive bekannte Nodes mit ausschließlich öffentlichen positiven Creditgewinnen
-oder geschlossene, kostenlose Kartenreserve-Entnahmen ohne Nebenwirkungen;
-eine Bedingung über den letzten Runnerzug bleibt unter diesen Gewinnen
-unverändert. Bei Reserven ordnet dieser Helfer nur die Quellen. Die spätere
+aktive bekannte Quellen mit ausschließlich öffentlichen positiven Creditgewinnen
+(einschließlich unbedingter Lifecycle-Gewinne aus der eigenen ScoreArea)
+oder geschlossene, kostenlose Kartenreserve-Entnahmen. Ein fester nativer
+Startzug-Cashout mit anschließendem eigenen Leer-Trash ist ebenfalls bindbar,
+wenn der aktuelle rezzte Vorrat positiv ist und keine weitere Wirkung vorliegt.
+Eine Bedingung über den letzten Runnerzug bleibt unter den reinen Gewinnen
+unverändert. Der Helfer ordnet nur die Quellen; die Engine führt die tatsächliche
+Zahlung und einen etwaigen Quellentrash aus. Eine spätere optionale
 Mengenentscheidung bleibt im Wirtschaftsowner. Choice-ID, StateVersion, Aktion, Optionen und Quellen müssen
 exakt passen. Andere oder gemischte strategische Wirkungen erhalten dadurch
 keine Auswahlbefugnis. Dieser begrenzte Kommutativitätsnachweis ersetzt keine
 Economy-Route und prognostiziert keinen künftigen Ertrag.
 Native Ausführung und Bindungsgrenzen stehen unter
-`tests/maintenance-window/cycles-for-lease/ai.native.test.ts`.
+`tests/maintenance-window/cycles-for-lease/ai.native.test.ts` sowie die native
+Kombination bewertete Agenda und endlicher Kampagnenvorrat in
+`packages/ai/src/runtime/corp-start-income-order.native.test.ts`.
 Den davon getrennten funktionalen Aufbauanschluss führt
 [bedingtes Zugbeginn-Einkommen](#aufbaupfad-für-bedingtes-zugbeginn-einkommen).
 

@@ -10,7 +10,7 @@ encounter, even when you change sides or resume a saved game.
   In solo play, both clocks are off by default. Choose Oldboy or Maestro
   if the computer may play Corp. The Runner bot plays Runner. A separate
   deck-building bot uses only the computer's own pool.
-- **Accept invitation** lets you enter a code and review the booster mix,
+- Go to **New game → Sealed → Accept invitation** to enter a code and review the booster mix,
   sides and clocks before you accept. The code lasts seven days. Previewing
   an invitation does not use a storage slot or reveal either pool.
 - **Continue preparation** takes you back to your saved work or pending

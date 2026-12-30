@@ -3,6 +3,7 @@ import { planInstanceIdForProposal } from "../plans/plan-instance";
 import { describe, expect, it } from "vitest";
 
 import { buildActionSemanticCandidates } from "../action-semantic-candidate";
+import { certifyCurrentTerminalHqStealTaxRez } from "../corp/defense/current-terminal-hq-steal-tax";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import {
   aiInput,
@@ -75,7 +76,10 @@ describe("competing HQ rez routes at match point", () => {
           { credits: 3 },
           { source: wall.instanceId, payload: { cardId: wall.instanceId } },
         ),
-        rezAction(red, "rez-steal-tax", 1),
+        {
+          ...rezAction(red, "rez-steal-tax", 1),
+          payload: { cardId: red.instanceId, serverId: "hq", rootRez: true },
+        },
       ],
       "run.approach_ice",
     );
@@ -125,6 +129,24 @@ describe("competing HQ rez routes at match point", () => {
         expect.stringContaining("corp_rez_agenda_steal_tax_blocks_current_terminal_hq"),
       ]),
     });
+  });
+
+  it("does not certify terminal HQ tax from a source installed in another fort", () => {
+    const { input } = terminalHqRezInput();
+    const hq = input.playerView.servers.find(s => s.id === "hq")!;
+    const rd = input.playerView.servers.find(s => s.id === "rd")!;
+    const tax = hq.root[0]!;
+    const action = input.legalActions.find(a => a.actionId === "rez-steal-tax")!;
+    expect(certifyCurrentTerminalHqStealTaxRez(input, action, tax)).toBeDefined();
+    const hqPayload = action.payload!;
+    action.payload = { cardId: tax.instanceId, serverId: "rd", rootRez: true };
+    expect(certifyCurrentTerminalHqStealTaxRez(input, action, tax)).toBeUndefined();
+    action.payload = hqPayload;
+    hq.root = [];
+    rd.root = [tax];
+    expect(certifyCurrentTerminalHqStealTaxRez(input, action, tax)).toBeUndefined();
+    action.payload = { cardId: tax.instanceId, serverId: "rd", rootRez: true };
+    expect(certifyCurrentTerminalHqStealTaxRez(input, action, tax)).toBeUndefined();
   });
 
   it.each(["runner_can_pay", "corp_can_pay_both", "unquoted_ice", "off_server_access"] as const)(

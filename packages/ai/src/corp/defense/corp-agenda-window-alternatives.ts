@@ -7,15 +7,13 @@ import {
   type AgendaRiskObstacle,
 } from "./corp-agenda-window-risk";
 
-type JointBill = Extract<AgendaRiskObstacle, { kind: "joint_budget" }>;
+export type JointBill = Extract<AgendaRiskObstacle, { kind: "joint_budget" }>;
 const sourceLimit = 7;
 
-/** Private post-game diagnostic only. A set permits sources. The defense
- * owner still chooses locally, including replacements and variable prices.
- * This never substitutes a partial result for an unknown strategic quote. */
-export function inspectAgendaDefenseSets(
+// Shared Defense quotes. The eligible set is a permission, not an
+// instruction to rez. The normal protection owner chooses the actual bill.
+export function quoteAgendaDefenseSets(
   input: AiDecisionInput,
-  target: string,
   bill: JointBill,
 ) {
   const view = input.playerView;
@@ -39,7 +37,6 @@ export function inspectAgendaDefenseSets(
     throw Error("corp_rez_review:source");
   const base = {
     version: view.stateVersion,
-    target,
     available: bill.available,
     reserve: bill.reserve,
     sources,
@@ -90,9 +87,8 @@ export function inspectAgendaDefenseSets(
           }
         : { mask, eligible, kind: "open" as const, reason: risk.reason };
 
-    const local = risk.servers.find((s) => s.serverId === target);
     const costs = ledger.get(risk);
-    if (!local || !costs) throw Error("corp_rez_review:missing_receipt");
+    if (!costs) throw Error("corp_rez_review:missing_receipt");
     const selected = Array.from(costs, ([source, credits]) => {
       const match = sources.find((s) => s.source === source);
       if (!match || !permitted.has(source))
@@ -112,7 +108,7 @@ export function inspectAgendaDefenseSets(
       kind: "quoted" as const,
       selected,
       rez: risk.jointRezCredits,
-      access: local.accessProbability,
+      risk,
       maximum: risk.maximumAccessiblePoints,
       exposure: risk.conditionalPointExposure,
       terminal: risk.terminalAccessPossible,
@@ -121,6 +117,44 @@ export function inspectAgendaDefenseSets(
     };
   });
 
+  return { ...base, kind: "enumerated" as const, rows };
+}
+
+// A protected transfer from HQ may compete against a *payable* hold
+// even when all individual requests together exceed cash. Keep one
+// complete budget, never independent minima from different subsets.
+export function safestFundedHold(input: AiDecisionInput, bill: JointBill) {
+  const sets = quoteAgendaDefenseSets(input, bill);
+  if (sets.kind === "limit" || sets.rows.some((row) => row.kind === "open"))
+    return;
+  return sets.rows
+    .filter((row) => row.kind === "quoted")
+    .sort(
+      (a, b) =>
+        Number(a.terminal) - Number(b.terminal) ||
+        a.maximum - b.maximum ||
+        a.exposure - b.exposure ||
+        a.rez - b.rez ||
+        a.mask - b.mask,
+    )[0]?.risk;
+}
+
+export function inspectAgendaDefenseSets(
+  input: AiDecisionInput,
+  target: string,
+  bill: JointBill,
+) {
+  const result = quoteAgendaDefenseSets(input, bill);
+  if (result.kind === "limit") return { ...result, target };
+  const { rows: quotes, ...rest } = result;
+  const base = { ...rest, target };
+  const rows = quotes.map((q) => {
+    if (q.kind !== "quoted") return q;
+    const { risk, ...receipt } = q;
+    const local = risk.servers.find((s) => s.serverId === target);
+    if (!local) throw Error("corp_rez_review:missing_receipt");
+    return { ...receipt, access: local.accessProbability };
+  });
   // Independent extrema are not necessarily attainable together.
   const quoted = rows.filter((row) => row.kind === "quoted");
   const minimumAccess = quoted.reduce<(typeof quoted)[number] | null>(

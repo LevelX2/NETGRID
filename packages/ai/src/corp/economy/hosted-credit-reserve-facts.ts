@@ -81,7 +81,37 @@ export function hostedReserveProfile(definitionId: number | undefined) {
 export function automaticFiniteHostedWithdrawalProfile(
   definitionId: number | undefined,
 ) {
-  return finiteHostedWithdrawalProfile(definitionId, "automatic");
+  return finiteHostedWithdrawalProfile(definitionId, "automatic") ??
+    explicitAutomaticIncomeProfile(definitionId);
+}
+
+/** A native fixed start payout with a source-local empty-trash consequence.
+ * This is an ordering fact only; no discretionary withdrawal amount, quote,
+ * or reserve usable for payments is inferred. */
+function explicitAutomaticIncomeProfile(definitionId: number | undefined) {
+  if (definitionId === undefined) return;
+  const card = planningCardByDefinitionId(definitionId);
+  const lifecycle = card?.engine.lifecycle;
+  const start = lifecycle?.start_of_corp_turn;
+  const trigger = start?.[0];
+  const [withdrawal, trash] = trigger?.effects ?? [];
+  const loading = lifecycle?.on_rez;
+  const load = loading?.[0];
+  if (card?.side !== "corp" || card.cardType !== "asset" ||
+      Object.keys(card.engine).some(key => !["schemaVersion", "characteristics", "lifecycle"].includes(key)) ||
+      Object.keys(lifecycle ?? {}).some(key => !["start_of_corp_turn", "on_rez", "can_rez_at_start_of_corp_turn"].includes(key)) ||
+      start?.length !== 1 || !trigger || trigger.chooseHostedCreditAmount === true ||
+      trigger.condition?.kind !== "source_has_hosted_credits" || trigger.effects.length !== 2 ||
+      withdrawal?.kind !== "take_hosted_credits" || withdrawal.source !== "source" ||
+      withdrawal.recipient !== "controller" || withdrawal.mode !== "up_to_amount_if_available" ||
+      withdrawal.visibility !== "public" || typeof withdrawal.amount !== "number" || !Number.isSafeInteger(withdrawal.amount) || withdrawal.amount <= 0 ||
+      Object.keys(withdrawal).some(key => !["kind", "source", "recipient", "mode", "visibility", "amount"].includes(key)) ||
+      trash?.kind !== "trash_source_when_empty" || trash.source !== "source" || trash.visibility !== "public" ||
+      Object.keys(trash).some(key => !["kind", "source", "visibility"].includes(key)) ||
+      loading?.length !== 1 || load?.kind !== "add_hosted_credits" || load.target !== "source" ||
+      load.visibility !== "public" || load.perControllerCredits !== undefined || !Number.isSafeInteger(load.amount) || load.amount <= 0 ||
+      Object.keys(load).some(key => !["kind", "target", "visibility", "amount"].includes(key))) return;
+  return { payoutMaximum: withdrawal.amount, trashesWhenEmpty: true };
 }
 
 /** The current free withdrawal also supports a plain rez-loaded finite reserve.

@@ -176,6 +176,13 @@ describe("start screen", () => {
   it.each(["de", "en", "fr"] as const)(
     "shows exactly the selected workspace and account label in %s",
     (locale) => {
+      const nav = messages[locale].AppShell.navigation;
+      const tabs = elements(screen({ accountActive: true }, locale), (node) =>
+        attr(node, "class")?.split(" ").includes("entryTab") === true,
+      );
+      expect(tabs.map((tab) => textOf(tab).trim())).toEqual([
+        nav.games, nav.play, nav.recent, nav.catalog, nav.decks, nav.options, nav.profile,
+      ]);
       for (const entryTab of Object.keys(
         defaults.panels,
       ) as (keyof Props["panels"])[]) {
@@ -375,6 +382,7 @@ describe("start screen", () => {
               hasRecentSession={false}
               showingSessionRecovery={false}
               selectStartTab={noop}
+              onJoinLink={noop}
               formatError={null}
               preferencesLoadFailed={false}
               preferencesLoading={false}
@@ -387,6 +395,11 @@ describe("start screen", () => {
           ),
         },
       });
+    const invitation = de.MatchStart.join.byLink;
+    expect(setup({ mode: "host" })).toContain(invitation);
+    expect(setup({ mode: "host", onJoinLink: null })).not.toContain(invitation);
+    expect(setup({})).not.toContain(invitation);
+    expect(setup({ hasRecentSession: true })).not.toContain(invitation);
     expect(setup({})).toContain("join-visible");
     expect(setup({ hasRecentSession: true })).toContain("resume-visible");
     expect(setup({ showingSessionRecovery: true })).toContain(

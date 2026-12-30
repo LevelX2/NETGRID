@@ -104,30 +104,61 @@ export function visibleRunnerNextTurnPreparationCreditGain(
       continue;
     const definition = CARD_DEFINITIONS_BY_ID[card.definitionId];
     if (!definition || definition.side !== "runner") continue;
-    const cashout = activatedAbilityBindingsForDefinition(definition).some(
-      ({ ability }) =>
-        ability.timing === "runner_main" &&
+    // One finite pool per instance. A full cashout dominates any split of
+    // the same pool. Otherwise take the largest unconditional tranche first.
+    let tranche: number | "all" = 0;
+    for (const { ability } of activatedAbilityBindingsForDefinition(
+      definition,
+    )) {
+      const [effect, tail] = ability.effects;
+      if (
+        ability.timing !== "runner_main" ||
+        (ability.condition &&
+          ability.condition.kind !== "source_has_hosted_credits") ||
+        ability.costs.length !== 1 ||
+        ability.costs[0]?.kind !== "action" ||
+        ability.costs[0].amount !== 1 ||
+        effect?.kind !== "take_hosted_credits" ||
+        effect.source !== "source" ||
+        effect.recipient !== "controller"
+      )
+        continue;
+      if (
+        effect.mode === "all" &&
         ability.limit?.kind === "once_per_turn_per_source" &&
         ability.limit.scope === "any_ability_on_source" &&
-        (!ability.condition ||
-          ability.condition.kind === "source_has_hosted_credits") &&
-        ability.costs.length === 1 &&
-        ability.costs[0]?.kind === "action" &&
-        ability.costs[0].amount === 1 &&
-        ability.effects.length === 1 &&
-        ability.effects[0]?.kind === "take_hosted_credits" &&
-        ability.effects[0].source === "source" &&
-        ability.effects[0].recipient === "controller" &&
-        ability.effects[0].mode === "all",
-    );
-    if (!cashout) continue;
+        ability.effects.length === 1
+      ) {
+        tranche = "all";
+        break;
+      }
+      if (
+        effect.mode === "up_to_amount_if_available" &&
+        !ability.limit &&
+        (ability.effects.length === 1 ||
+          (ability.effects.length === 2 &&
+            tail?.kind === "trash_source_when_empty" &&
+            tail.source === "source")) &&
+        effect.amount !== undefined &&
+        Number.isSafeInteger(effect.amount) &&
+        effect.amount > tranche
+      )
+        tranche = effect.amount;
+    }
+    if (!tranche) continue;
     if (sources.has(card.instanceId))
       throw new Error("duplicate_visible_runner_preparation_bank");
     sources.add(card.instanceId);
     const stored = card.counters?.bit ?? 0;
     if (!Number.isSafeInteger(stored) || stored < 0)
       throw new Error("invalid_visible_runner_preparation_bank_counter");
-    if (stored > incomePerClick) improvements.push(stored - incomePerClick);
+    let remaining = stored;
+    for (let i = 0; i < preparationClicks && remaining > incomePerClick; i++) {
+      const paid = tranche === "all" ? remaining : Math.min(remaining, tranche);
+      if (paid <= incomePerClick) break;
+      improvements.push(paid - incomePerClick);
+      remaining -= paid;
+    }
   }
   const gain =
     preparationClicks * incomePerClick +

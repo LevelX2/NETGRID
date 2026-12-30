@@ -17,13 +17,15 @@ import {
   Bot,
   Building2,
   Dices,
+  Globe,
+  LockKeyhole,
   Layers,
   Package,
   Play,
   UserRound,
   Zap,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { useTranslations } from "use-intl/react";
 
 import {
@@ -270,6 +272,28 @@ export function MatchHostConsole({
   onSelectedParticipantBCorpLocalDeckId(deckId: string): void;
 }) {
   const t = useTranslations("MatchStart.host");
+  const visibilityT = useTranslations("MatchStart.visibility");
+  const accessT = useTranslations("MatchStart.access");
+  const advancedRef = useRef<HTMLDetailsElement>(null);
+  const accessRef = useRef<HTMLButtonElement>(null);
+  const access = isHumanVsHuman
+    ? lobbySetup.options.access
+    : isPublic
+      ? "public"
+      : "private";
+  const listed = access !== "private";
+  const VisibilityIcon = access === "public" ? Globe : LockKeyhole;
+  function editVisibility() {
+    if (isHumanVsHuman && !listed) {
+      accessRef.current?.focus();
+      accessRef.current?.scrollIntoView({ block: "center" });
+      return;
+    }
+    const details = advancedRef.current!;
+    details.open = true;
+    details.querySelector("summary")?.focus();
+    details.scrollIntoView({ block: "center" });
+  }
   const sealedT = useTranslations("Sealed");
   const sealed = acquisition === "sealed" && !practice;
   const advanced = useTranslations("MatchStart.advanced");
@@ -408,7 +432,7 @@ export function MatchHostConsole({
       ) : (
         <>
           {configuration}
-          {isHumanVsHuman && <LobbyControls {...lobbySetup} />}
+          {isHumanVsHuman && <LobbyControls {...lobbySetup} accessRef={accessRef} />}
           {gameMode !== "ai_vs_ai" || aiDeckPolicyUsesPrimaryDeckSlots ? (
             <div className="deckSlotGrid matchStartDecks">
               <StandardDeckCatalogStatus
@@ -562,6 +586,33 @@ export function MatchHostConsole({
                 technicalHuman={isHumanVsHuman}
               />
             )}
+          {!practice && (
+            <div className="matchVisibility" data-testid="match-visibility">
+              <VisibilityIcon size={16} aria-hidden="true" />
+              <span aria-live="polite">
+                <strong>{accessT(access)}</strong>
+                {" · "}
+                {listed && spectatorsAllowed
+                  ? visibilityT("spectators")
+                  : accessT("noSpectators")}
+                {" · "}
+                {listed ? (
+                  <>
+                    {visibilityT(isHumanVsHuman ? "yourReplay" : "replay")}
+                    {" "}
+                    {visibilityT(replayChoice.value)}
+                  </>
+                ) : visibilityT("noReplay")}
+              </span>
+              <button
+                type="button"
+                onClick={editVisibility}
+                aria-label={visibilityT("editLabel")}
+              >
+                {visibilityT("edit")}
+              </button>
+            </div>
+          )}
           <button
             className="button primary wide"
             onClick={onCreateMatch}
@@ -602,6 +653,7 @@ export function MatchHostConsole({
                   : t("createMatch")}
           </button>
           <MatchStartAdvancedOptions
+            detailsRef={advancedRef}
             practice={practice}
             rulesFormatId={rulesFormatId}
             showAiDeckPair={isHumanVsAi && separate}
@@ -627,11 +679,7 @@ export function MatchHostConsole({
             matchCardPool={matchCardPool}
             traceRulesProfile={traceRulesProfile}
             countdownSeconds={countdownSeconds}
-            isPublic={
-              isHumanVsHuman
-                ? lobbySetup.options.access !== "private"
-                : isPublic
-            }
+            isPublic={listed}
             replayChoice={replayChoice}
             spectatorsAllowed={spectatorsAllowed}
             playerClockMode={playerClockMode}

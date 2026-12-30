@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { stat } from "node:fs/promises";
 import path from "node:path";
 import names from "../../apps/web/i18n/standard-deck-names.json" with { type: "json" };
+import messages from "../../apps/web/messages/de.json" with { type: "json" };
 import deckCatalog from "../../data/decks/standard-deck-catalog-1.0.0.json" with { type: "json" };
 import {
   PRODUCT_DEFAULT_CORP_SNAPSHOT_ID,
@@ -103,7 +104,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
         response.ok(),
     );
     await page
-      .getByRole("button", { name: "Deck-Editor", exact: true })
+      .getByRole("button", { name: "Decks", exact: true })
       .click();
     await deckCatalog;
     await page
@@ -119,7 +120,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     await expect(page.locator(".deckBuilderPreview")).toContainText(
       "hosting capacity",
     );
-    await page.getByRole("button", { name: "Spiel", exact: true }).click();
+    await page.getByRole("button", { name: "Neues Spiel", exact: true }).click();
     expect([...new Set(requests)]).toEqual([
       "/api/cards/catalog/presentation",
       "/api/cards/catalog/decks",
@@ -131,7 +132,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     expect(profileRequests).toBe(0);
 
     await page
-      .getByRole("button", { name: "Deck-Editor", exact: true })
+      .getByRole("button", { name: "Decks", exact: true })
       .click();
     await page
       .getByRole("button", { name: "KI-Deckprofil ausklappen" })
@@ -328,7 +329,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
         .filter({ hasText: "Privathost" })
         .filter({ hasText: "StatsAlpha" });
       await expect(entry).toContainText("Privat");
-      await entry.getByRole("button", { name: "Spiel fortsetzen" }).click();
+      await entry.getByRole("button", { name: "Partie fortsetzen" }).click();
       await expectActiveBoardBasics(fresh.page);
       await expectActiveBoardBasics(page);
     } finally {
@@ -345,33 +346,37 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     const profile = page.getByRole("button", { name: /StatsAlpha.*Profil/ });
 
     await loginStatisticsAdmin(page);
-    await expect(summaries).toHaveText([
+    for (const text of [
       "Porträt ändern",
-      "Account",
+      "Konto",
       "Spielstatistik",
       "Sicherheit",
       "Administration",
-    ]);
+    ]) {
+      await expect(
+        summaries.filter({ hasText: new RegExp(`^${text}$`) }),
+      ).toHaveCount(1);
+    }
     await expect(open).toHaveCount(0);
-    await summaries.filter({ hasText: "Account" }).click();
+    await summaries.filter({ hasText: "Konto" }).click();
     await summaries.filter({ hasText: "Sicherheit" }).press("Enter");
     await summaries.filter({ hasText: "Administration" }).click();
-    await page.getByRole("button", { name: "Spiel", exact: true }).click();
+    await page.getByRole("button", { name: "Neues Spiel", exact: true }).click();
     await expect(summaries).toHaveCount(0);
     await profile.click();
-    await expect(open).toHaveText(["Account", "Sicherheit", "Administration"]);
+    await expect(open).toHaveText(["Konto", "Sicherheit", "Administration"]);
 
     await summaries.filter({ hasText: "Sicherheit" }).click();
     await page.reload();
     await profile.click();
-    await expect(open).toHaveText(["Account", "Administration"]);
+    await expect(open).toHaveText(["Konto", "Administration"]);
 
     await page
       .locator(".accountPanel")
       .getByRole("button", { name: "Abmelden", exact: true })
       .click();
     await expect(
-      page.getByRole("button", { name: "Account", exact: true }),
+      page.getByRole("button", { name: "Konto", exact: true }),
     ).toBeVisible();
     await loginStatisticsAdmin(page);
     await expect(open).toHaveCount(0);
@@ -380,6 +385,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
   test("Private Account-Matchstatistik zeigt Account-gegen-KI und zwei getrennte Accounts", async ({
     browser,
   }) => {
+    const labels = messages.Account.statistics;
     const passwordB = "Statistik Browser Beta 2026!";
 
     test.setTimeout(180_000);
@@ -420,41 +426,73 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
         passwordB,
         "StatsBeta",
       );
-      await expect(beta.page.locator("details.accountSegment")).toHaveCount(4);
+      const betaSections = beta.page.locator("details.accountSegment > summary");
+      for (const text of [
+        "Porträt ändern",
+        "Konto",
+        "Spielstatistik",
+        "Sicherheit",
+      ]) {
+        await expect(
+          betaSections.filter({ hasText: new RegExp(`^${text}$`) }),
+        ).toHaveCount(1);
+      }
       await expect(
-        beta.page.locator("details.accountSegment[open]"),
+        betaSections.filter({ hasText: /^Administration$/ }),
       ).toHaveCount(0);
+      await expect(beta.page.locator("details.accountSegment[open]")).toHaveCount(
+        0,
+      );
 
       await createHumanVsAiGame(alpha.page, "account-statistics-ai-e2e");
+      await alpha.page
+        .getByRole("button", { name: "Partie", exact: true })
+        .click();
       await forfeitAndReturnToStart(alpha.page);
       await openAccountStatistics(alpha.page);
-      await expect(statisticCard(alpha.page, "Spiele")).toContainText("1");
-      await expect(breakdownCard(alpha.page, "Gegen KI")).toContainText("1");
       await expect(
-        alpha.page.getByText("Durch Aufgabe entschieden", { exact: true }),
+        statisticCard(alpha.page, labels.games).locator("strong"),
+      ).toHaveText("1");
+      await expect(
+        breakdownCard(alpha.page, labels.againstAi).locator("strong"),
+      ).toHaveText("1");
+      await expect(
+        alpha.page.getByText(labels.decidedByForfeit, { exact: true }),
       ).toBeVisible();
 
       const joinUrl = await createHumanVsHumanLobby(alpha.page, "runner");
       await joinHumanVsHumanLobby(beta.page, joinUrl);
       await readyAndWaitForActive(alpha.page, beta.page);
-      await alpha.page.getByRole("button", { name: "Partie", exact: true }).click();
+      await alpha.page
+        .getByRole("button", { name: "Partie", exact: true })
+        .click();
       await forfeitAndReturnToStart(alpha.page);
       await returnToStartAfterOpponentForfeit(beta.page);
 
       await openAccountStatistics(alpha.page);
-      await expect(statisticCard(alpha.page, "Spiele")).toContainText("2");
-      await expect(statisticCard(alpha.page, "Niederlagen")).toContainText("2");
-      await expect(breakdownCard(alpha.page, "Gegen Account")).toContainText(
-        "1",
-      );
-      await expect(breakdownCard(alpha.page, "Gegen KI")).toContainText("1");
+      await expect(
+        statisticCard(alpha.page, labels.games).locator("strong"),
+      ).toHaveText("2");
+      await expect(
+        statisticCard(alpha.page, labels.losses).locator("strong"),
+      ).toHaveText("2");
+      await expect(
+        breakdownCard(alpha.page, labels.againstAccount).locator("strong"),
+      ).toHaveText("1");
+      await expect(
+        breakdownCard(alpha.page, labels.againstAi).locator("strong"),
+      ).toHaveText("1");
 
       await openAccountStatistics(beta.page);
-      await expect(statisticCard(beta.page, "Spiele")).toContainText("1");
-      await expect(statisticCard(beta.page, "Siege")).toContainText("1");
-      await expect(breakdownCard(beta.page, "Gegen Account")).toContainText(
-        "1",
-      );
+      await expect(
+        statisticCard(beta.page, labels.games).locator("strong"),
+      ).toHaveText("1");
+      await expect(
+        statisticCard(beta.page, labels.wins).locator("strong"),
+      ).toHaveText("1");
+      await expect(
+        breakdownCard(beta.page, labels.againstAccount).locator("strong"),
+      ).toHaveText("1");
       await expect(
         beta.page
           .getByRole("article")
@@ -467,15 +505,15 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
         .getByRole("button", { name: "Abmelden", exact: true })
         .click();
       await expect(
-        alpha.page.getByRole("button", { name: "Account", exact: true }),
+        alpha.page.getByRole("button", { name: "Konto", exact: true }),
       ).toBeVisible();
 
       await guest.page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
       await guest.page
-        .getByRole("button", { name: "Account", exact: true })
+        .getByRole("button", { name: "Konto", exact: true })
         .click();
       await expect(
-        guest.page.getByRole("region", { name: "Deine Matchstatistik" }),
+        guest.page.getByRole("region", { name: "Deine Spielstatistik" }),
       ).toHaveCount(0);
     } finally {
       await alpha.context.close();
@@ -644,7 +682,7 @@ async function loginStatisticsAdmin(
   page: import("@playwright/test").Page,
 ): Promise<void> {
   await page.goto(BASE_URL);
-  await page.getByRole("button", { name: "Account", exact: true }).click();
+  await page.getByRole("button", { name: "Konto", exact: true }).click();
   await page
     .getByRole("textbox", { name: "Anmeldename", exact: true })
     .fill("stats_alpha");
@@ -652,7 +690,7 @@ async function loginStatisticsAdmin(
     .getByLabel("Passwort", { exact: true })
     .fill("Statistik Browser Alpha 2026!");
   await page.getByRole("button", { name: "Anmelden", exact: true }).click();
-  await expect(page.locator('.entryTabs [aria-current="page"]')).toHaveText("Spiele");
+  await expect(page.locator('.entryTabs [aria-current="page"]')).toHaveText("Spiele finden");
   await page.getByRole("button", { name: /StatsAlpha.*Profil/ }).click();
   await expect(
     page.getByRole("heading", { name: "StatsAlpha", exact: true }),
@@ -717,10 +755,10 @@ async function openAccountStatistics(
   if ((await statistics.getAttribute("open")) === null)
     await statistics.locator("summary").click();
   await expect(
-    page.getByRole("region", { name: "Deine Matchstatistik" }),
+    page.getByRole("region", { name: "Deine Spielstatistik" }),
   ).toBeVisible();
   await expect(
-    page.getByText("Matchstatistik wird geladen …", { exact: true }),
+    page.getByText("Spielstatistik wird geladen …", { exact: true }),
   ).toBeHidden();
 }
 
@@ -748,7 +786,7 @@ async function forfeitAndReturnToStart(
     page.getByText(/Spiel aufgegeben|gewinnt/i).first(),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Board ansehen", exact: true })
+    .getByRole("button", { name: "Spielfeld ansehen", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Startbildschirm", exact: true })
@@ -763,7 +801,7 @@ async function returnToStartAfterOpponentForfeit(
     page.getByText(/Spiel aufgegeben|gewinnt/i).first(),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Board ansehen", exact: true })
+    .getByRole("button", { name: "Spielfeld ansehen", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Startbildschirm", exact: true })

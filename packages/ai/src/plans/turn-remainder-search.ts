@@ -147,7 +147,10 @@ export type PreparedTurnPlanner<Result extends { coverage: unknown }> = {
   currentStepSearch: (candidateId: string) => TurnRemainderSearchResult;
   finish: (currentStep?: TurnRemainderSearchResult) => Result;
   /** Internal observation boundaries can only release a plan after search. */
-  afterContinuation?: (continued: boolean) => Result | undefined;
+  afterContinuation?: (
+    continued: boolean,
+    reviewed?: TurnPlanningHeadCandidate,
+  ) => Result | undefined;
   /** A verified Corp alternative may challenge a soft continuation. */
   reviewContinuation?: (
     head: TurnPlanningHeadCandidate,

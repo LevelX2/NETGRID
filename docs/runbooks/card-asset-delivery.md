@@ -4,8 +4,8 @@ Das versionierte [Bezugsmanifest](../../data/card-assets/delivery-selection.json
 ist die einzige explizite Verbindung des Software-/Textstands zu zwei
 unabhängigen Bildindizes. Es enthält je Bestand Repository, festen Release-Tag,
 Indexname, Bytezahl, SHA-256 und Bildbasis. Die heutigen öffentlich und
-unveränderlich veröffentlichten Spiel- und Produktionsindizes (jeweils v9)
-sind im [Veröffentlichungsnachweis](card-asset-publication.md#veröffentlichter-und-anonym-geprüfter-bestand)
+unveränderlich veröffentlichten Spiel- und Produktionsindizes (Spiel `assets-game-better-tests-f42-20261230`, Produktion v10)
+sind im [Veröffentlichungsnachweis](card-asset-publication.md#veröffentlichter-bestand)
 belegt. Die Bildbasis ist nicht der HEAD des Software-Repositorys und nicht
 das Tagziel des Asset-Repositorys. Ein reiner Softwarecommit mit unveränderten
 Bildbindungen ändert weder Bezugseintrag noch Index noch Archiv.
@@ -75,8 +75,7 @@ auch wenn der Store warm ist. `assets:verify` bleibt vollständig offline.
 Nur wenn sich die fachlichen Bildbindungen tatsächlich ändern, einen
 neuen Index für den betroffenen Bestand vorbereiten. Der andere
 Bezugsmanifesteintrag bleibt bytegenau unverändert. Den vorherigen
-veröffentlichten Index explizit samt unabhängig bestätigtem SHA und den
-unverändert zugehörigen lokalen ZIPs als Vorgänger im Paketordner
+veröffentlichten Index mit unabhängig bestätigtem SHA als Vorgänger im Paketordner
 bereitstellen. Dies ist eine lokale Vorbereitung, **keine** Uploadfreigabe.
 
 ```powershell
@@ -91,8 +90,8 @@ Der Produktionsbestand funktioniert analog mit `--kind production` und
 ausschließlich der vollständigen `--production-…`-Argumentgruppe. Beide
 Gruppen sind weiterhin gemeinsam möglich, wenn tatsächlich beide dieselbe
 neue Basis erhalten. Eine ältere veröffentlichte Quelle muss mit exakt
-gebundenem Index-SHA belegt sein; der Generator prüft die vorhandenen
-Archivbytes und überträgt die festen Repo-/Tag-/Archivverweise unverändert.
+gebundenem Index-SHA belegt sein; der Generator prüft die neu erzeugten
+Archivbytes und übernimmt die festen Repo-/Tag-/Archivverweise unverändert.
 Nur neue, noch nicht in diesen Archiven enthaltene Hashes erzeugen neue
 ZIPs. Nicht mehr aktuell benötigte bereits veröffentlichte Teile bleiben
 als unveränderliche wiederverwendbare Inhaltsquelle im neuen Index, werden
@@ -105,12 +104,12 @@ Im Plan enthält `assets` ausschließlich neu anzuhängende Archivdateien
 (dazu kommt der neue Index), `reusedArchiveSources` die exakten älteren
 unveränderlichen Quellen. `assetCount` und `uploadByteSize` betreffen
 nur den neuen Release; `downloadByteSize` ist die vollständige
-bewusste Frischprobe über alle Quellen. Vor einem separat freigegebenen
+Downloadgröße für eine optionale Frischprobe über alle Quellen. Vor einem separat freigegebenen
 Kontoschritt ältere Quellen als unveränderlich und die konkreten
 Abhängigkeiten erneut bestätigen, nicht neu hochladen. Aktuelle
 Index-/Archivliste, SHA, Bytezahl und Herkunft prüfen. Danach den
 entsprechenden Eintrag des versionierten Bezugsmanifests erst nach
-tatsächlicher Freigabe und unabhängiger Veröffentlichung/Offline-Abnahme
+Freigabe, bestätigter Sicherung und attestierter Veröffentlichung
 auf die neue feste Indexidentität setzen. Kein Tool schreibt das Manifest
 automatisch um oder veröffentlicht Dateien.
 

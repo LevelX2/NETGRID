@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { DialogCloseButton } from "./DialogCloseButton";
 import { useId, useRef, type ReactNode } from "react";
 import { useTranslations } from "use-intl/react";
 
@@ -39,16 +39,12 @@ export function OptionsDialog({
             className="optionsHeaderLocaleSelect"
             presentation="header"
           />
-          <button
-            ref={closeButtonRef}
-            className="button iconOnly optionsDialogClose"
-            onClick={onDismiss}
-            aria-label={t("closeOptions")}
-            title={t("close")}
-            type="button"
-          >
-            <X size={16} />
-          </button>
+          <DialogCloseButton
+            buttonRef={closeButtonRef}
+            className="optionsDialogClose"
+            label={t("closeOptions")}
+            onDismiss={onDismiss}
+          />
         </div>
         {children}
       </section>

@@ -117,11 +117,12 @@ belegen für sich keine Zeitersparnis.
 Die Bestandsaufnahme vom 30.12.2026 trennt Aufträge, Dateien und ausgeführte
 Varianten. Diese Einheiten sind nicht gegeneinander austauschbar.
 
-Die bisherige Dot-Liste enthält **38 offene TQ-Fachpakete**. Zehn Dateien
+Die bisherige Dot-Liste enthält **2 offene TQ-Fachpakete**. Die verbliebenen Dateien
 des Vergleichs bleiben dort zugeordnet. Hinzu kommen **13 offene BT-Pakete**.
-Damit sind **51 Testqualitätspakete offen**. Von den 170 BT-Paketen sind
-156 lokal abgenommen und in `main` integriert. Zusammen mit 293 abgenommenen
-TQ-Aufträgen sind **449 Aufträge abgenommen**. BT-141 entfällt nach der Entfernung seiner beiden
+Damit sind **15 Testqualitätspakete offen**. Von den 170 BT-Paketen sind
+156 lokal abgenommen und in `main` integriert. Zusammen mit 329 abgenommenen
+TQ-Aufträgen sind **485 Aufträge abgenommen**. F42 und F45 sind nach vollständiger
+Abnahme jeweils einmal im bestehenden Dot-Archiv. BT-141 entfällt nach der Entfernung seiner beiden
 Testdateien. Er zählt weder als Abnahme noch als ausführbarer Auftrag.
 
 ### Lokale Prüfung der 122 blockierten BT-Pakete
@@ -269,17 +270,17 @@ Gegenproben und Rückbau- sowie Typnachweise liegen unter
 
 Die bestehenden TQ-Pakete verteilen sich wie folgt:
 
-| Gruppe                                                                                               | Stand und erforderlicher nächster Schritt                                                                                                                                       |
-| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 19 Browserpakete TQ-30                                                                               | BEREIT/P3, noch keine abnehmbare Rückgabe. Lokaler Prüfweg vorhanden; die bisherige Dot-Cloud-Sperre bleibt getrennt davon.                                                     |
-| 12 Windows-/Werkzeugpakete TQ-27                                                                     | BEREIT/P3. Je Paket native Ausführbarkeit prüfen; insbesondere F44/F45 benötigen noch exakt gebundene Artefakte. Windows auf dem lokalen Rechner ersetzt keinen Cloud-Nachweis. |
-| [F34 · Linux-Pakete](https://chatgpt.com/space/page_3e9c3613a11081919cf7ccd70919f8e3)                | Drei Testdateien lokal geprüft und in main. Gesamtpaket BLOCKIERT: tatsächliche Linux-/DEB-/nginx- und Release-Nachweise fehlen.                                                |
-| [F35 · Messwerte und Sicherung](https://chatgpt.com/space/page_f5e1e9467e948191a2910e4dfe49c9b1)     | Drei Testdateien lokal geprüft und in main. Gesamtpaket BLOCKIERT: drei Daten-/Herkunftsbindungen noch nicht bestätigt.                                                         |
-| [F37 · Korp-Studien](https://chatgpt.com/space/page_e56306dbb80c81919634083bf43452dc)                | Zehn Testdateien lokal geprüft und in main. Gesamtpaket BLOCKIERT: echte Experimentdaten und Freeze-Bindung fehlen. Keine neue Trainingsserie als Ersatz.                       |
-| [F38 · Korp-Bewertung](https://chatgpt.com/space/page_cf66d7fe79408191884ed32c01f562e7)              | Acht Testdateien lokal geprüft und in main. Gesamtpaket BLOCKIERT: historischer 89-Aktionsfall fachlich ungeklärt; Baselinefehler nicht durch Erwartungslockerung übernehmen.   |
-| [F42 · Rahmen und Kartenproduktion](https://chatgpt.com/space/page_753233f54d508191aa83af5f0790ddb5) | Teilweise in main; Karten- und Veröffentlichungsrestpunkte siehe unten.                                                                                                         |
-| [F43 · Windows-Installation](https://chatgpt.com/space/page_b80186a1a3b081918a3457c200bc1078)        | Zwei Testdateien lokal geprüft und in main. Gesamtpaket BLOCKIERT: tatsächlich zusammengehörige MSI-/PE-Artefakte und native Installationsnachweise fehlen.                     |
-| [TQ-24-F07 · Linux-HTTP](https://chatgpt.com/space/page_0d64648ad8e88191bceaadcb705d6fe8)            | Teilweise lokal geprüft; zwei echte Linux-HTTP-Nachweise offen.                                                                                                                 |
+| Gruppe                                                                                               | Stand und erforderlicher nächster Schritt                                                                                                                                                                                                  |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [F44 · Windows-Gast](https://chatgpt.com/space/page_35d9effa29b8819197531c6a7b87207c) | Ursachenfix und MSI-Logbindung in main `00f9d9c3f8`. Die neue saubere Gastmatrix mit 1.0.14117/14118 besteht alle 16 Prüfbereiche; 13 gesicherte MSI-Logs sind hashgeprüft. Sprache, Standardbenutzer und LAN noch in lokaler Prüfung. Zwei echte Updater-Rollbacknachweise benötigen den passenden veröffentlichten GitHub-Kandidaten und den Launcher-Handoff. F44 bleibt offen. |
+| [F45 · Windows-Start und Update](https://chatgpt.com/space/page_4c69dc38e66481919722bd8eecec463e) | Abgenommen in main: vier Originalsmokes grün; Launcher-Handoff und Integrität geprüft, Rollback ausdrücklich nur als Vertrag. Code `38d7c65c5a`. |
+| [F34 · Linux-Pakete](https://chatgpt.com/space/page_3e9c3613a11081919cf7ccd70919f8e3)                | Abgenommen und archiviert: neun Etappen; bestehende DEB-/nginx- und Linux-Release-Nachweise plus lokale Browser-/Setup-Prüfungen gebunden. Historische Linux-Artefakte sind keine neue aktuelle Releaseabnahme.                            |
+| [F35 · Messwerte und Sicherung](https://chatgpt.com/space/page_f5e1e9467e948191a2910e4dfe49c9b1)     | Abgenommen und archiviert: 21/21 einschließlich der drei zuvor fehlenden Originalbindungen; keine neuen Partien.                                                                                                                           |
+| [F37 · Korp-Studien](https://chatgpt.com/space/page_e56306dbb80c81919634083bf43452dc)                | Abgenommen und archiviert: 75/75 einschließlich Laufzeit-Freeze und Experimentbindung; kein Training.                                                                                                                                      |
+| [F38 · Korp-Bewertung](https://chatgpt.com/space/page_cf66d7fe79408191884ed32c01f562e7)              | Abgenommen und archiviert: 120/120 einschließlich korrigiertem Dreiwegevergleich in ad77b963fd. Zwei betroffene Fälle erneut grün; fehlender Installationsvergleich wird rot, vollständiger Rückbau und gezielte Typprüfung ohne Diagnose. |
+| [F42 · Rahmen und Kartenproduktion](https://chatgpt.com/space/page_753233f54d508191aa83af5f0790ddb5) | Vollständig in main: Operationsregression und MW-R22-DE-Kostenfix einschließlich gesichertem, attestiertem Bildrelease und unabhängigem inkrementellem Bezug. FR-Originale bleiben unverändert.                                                                                                                        |
+| [F43 · Windows-Installation](https://chatgpt.com/space/page_b80186a1a3b081918a3457c200bc1078)        | Abgenommen und archiviert: alle fünf Etappen; 14 Node-Fälle, aktueller x64-Exportnachweis und Laufzeitprüfung sowie gebundene MSI-/CAB-/Programmdateien 12985. Kein Installer auf dem Host ausgeführt.                                     |
+| [TQ-24-F07 · Linux-HTTP](https://chatgpt.com/space/page_0d64648ad8e88191bceaadcb705d6fe8)            | Zwei native Linux-HTTP-Restfälle für Dot bereit; tatsächliche Linux-/OpenSSL-/Listener-Ausführbarkeit dort zuerst bestätigen.                                                                                                              |
 
 Der ergänzende Statusabgleich vom 29.12.2026 hat das bestehende Archiv und
 alle 38 offenen alten Auftragsseiten erneut gelesen. Das Archiv enthielt dabei
@@ -338,13 +339,24 @@ Formatprüfung und Diffprüfung sind grün. Die Quellenbindungen der Teilpatches
 Selektoren, Logs und Rückbau-/Baselinevergleiche liegen unter
 `docs/Berichte/Better-Tests-Abgleich311/Altpakete-Abnahme/`.
 
-Die oben genannten Linux-/Artefakt-/Daten-/Baseline-Restpunkte sind damit
-weiterhin offen. Alle fünf Aufträge bleiben als **Teilpatch in main,
-Gesamtpaket blockiert** ohne Abschlusshaken und ohne Archivierung erhalten.
-F42 hat bereits 14 Testdateien in `main` und weitere offene Korrekturen;
-bei TQ-24-F07 ist der Testpatch bereits integriert, nur die Linux-Abnahme offen.
-Diese sieben alten Restpakete sind zusätzlich zu den 22 neuen BT-Blockaden zu
-betrachten. Die Abnahme dieser Teilpatches hebt ihre sonstigen Sperren nicht auf.
+Der Abgleich am 30.12.2026 bestätigt F34/F35/F37/F38/F43 als vollständig
+abgenommene Testqualitätsaufträge. F35 und F37 waren bereits archiviert;
+F34, F38 und F43 hatten fertige lokale Nachweise, aber noch keinen entsprechenden
+Space-Abschluss. Vor dem Archivieren wurden die Git-Zuordnung und die nativen
+Belege geprüft. Bei F38 ersetzt ein kontrollierter legaler Dreiwegevergleich
+die zufällige Auswahl aus einem langen Simulationsverlauf. Die harmlose
+Umordnung besteht; eine fehlende Installationsoption scheitert. Zwei gezielte
+aktuelle Tests bestehen, die geänderte Datei samt Imports ist strikt typgeprüft.
+
+Außerhalb der 29 lokalen Pakete bleiben vier TQ-Aufträge offen:
+F44/F45 mit fehlenden Artefaktbindungen sowie F42 und TQ-24-F07 mit offenen
+Restnachweisen. Ein grüner Funktionslauf oder eine Teilübernahme ersetzt keine
+Testqualitätsabnahme. Alle 13 offenen BT-Pakete sind nach Bereitstellung der
+gebundenen Importdaten und eindeutigen Fallauswahl für Dot bereit. BT-093 hat
+seine vier fehlenden Benchmark-Dateien erhalten. BT-105 kann die acht vorhandenen
+D-Kontroll-Deklarationen einzeln prüfen. BT-096 bleibt eine Teilrückgabe: Ein
+Teilpatch ist geliefert, zehn weitere Deklarationen sind offen; lokale Abnahme
+und Archivierung stehen aus.
 
 Die vorige vollständige Paketabnahme umfasst sieben abgenommene und archivierte
 Pakete: TQ-27-F32, TQ-30-F01/F10, TQ-23-F18/F27/F36 und TQ-27-F41. F32 benötigte
@@ -354,18 +366,98 @@ keinen Patch. Die übrigen sechs ergeben 58 Testdateien in
 `e60bfa489ed615de378dcda2f8a8ad3790645a3a`: zusammen **72 Testdateien dieser
 Etappe**, keine Gesamtzahl aller bisherigen Projektänderungen.
 
-Bei F42 sind die lokalen Browser-, Originalbild- und Schriftvoraussetzungen
-verfügbar. MW-R22 hat eine freigegebene deutsche Kostenkorrektur mit neuer
-Kartenfläche; 54 Symbolfälle, zwei gezielte Enginefälle, Firefox und die
-Offline-Rekonstruktion von 2.930 Spielbildern sind geprüft. Der Kartencommit
-`e5debe1082d05bf9c917e80e85706896ca780545` bleibt bis zum veröffentlichten,
-geprüften Bildindex außerhalb von `main`. Der öffentliche Bildrelease
-`assets-game-mwr22-20261229` ist freigegeben; für die vorgeschriebene private
-OneDrive-Sicherung wurde eine getrennte Freigabe angefragt und noch nicht
-erteilt. Außerdem scheitert die tatsächliche Kartenproduktion an den
-französischen Flächen MW-C29/C32 mit 25,5/26 statt mindestens 28 Pixeln.
-Diese Kartenkorrekturen sind noch nicht beauftragt. F42 bleibt offen und
-wird nicht archiviert; ein vollständig grüner F42-Stand wird nicht behauptet.
+Bei F42 sind Browser, Originalbilder und Schriften verfügbar. Die fünf
+bestehenden Operationsfälle sind gezielt geprüft; ihre Korrektur liegt in
+`955022f5b4` auf `main`. Sie verwendet gebundene Originalbytes und den nativen
+DE/EN-Produktionspfad. Die unveränderten französischen Originaltexte von
+MW-C29/C32 passen im zuständigen FR-Rohlingpfad mit Barlow Condensed bei
+32/32,5 Pixeln. Der frühere 25,5/26-Pixel-Befund gehörte zu einem zusätzlich
+aufgerufenen anderen FR-Pfad; er begründet keine Kartenänderung. Die Entwürfe
+und die dazu gelieferte Dot-Nacharbeit werden nicht übernommen.
+
+MW-R22 behält die ausdrücklich freigegebene deutsche Kostenkorrektur. Die
+unverändert reproduzierte neue Fläche hat SHA-256
+`126142abb442a1daf15cbf30a67e343345ea25022948646f00eeaeb49338eec5`
+und 513.324 Byte. Die früheren Symbol-, Engine-, Firefox- und
+Offline-Nachweise bleiben für diese unveränderte Korrektur gültig; beide
+direkt benannten Symbolfälle sind erneut grün. Der neue lokale Plan
+`assets-game-better-tests-f42-20261230` baut auf dem veröffentlichten v11-Index
+auf, erhält 2.929 andere Bildbindungen und fügt nur diesen einen Hash hinzu.
+Plan-SHA-256: `8e346099ba32d4a103808d8744438dce26e9956e558d5cdc1ebb6e743c4930cb`.
+Genau Index und ZIP mit insgesamt 2.906.890 Byte sind vorbereitet.
+Die konkrete Freigabe wurde erteilt. Vier private Sicherungsdateien sind synchronisiert; der unveränderliche Release 504301231, beide serverseitigen Digests und die GitHub-Attestierung sind bestätigt. Der normale unabhängige Bezug hat 2.393.316 Index- und 513.574 neue Bildbytes geladen, alle 2.930 aktuellen Bindungen geprüft und keine Fehler gemeldet. Integration nach main: `5c8bb1403f`. F42 ist vollständig abgenommen.
+
+### Lokale Bearbeitung der 29 ausführbaren Altaufträge
+
+Alle 29 beauftragten Pakete sind fachlich geprüft und nach `main` übernommen:
+19 Browser- und zehn Windows-Pakete. Die vollständig erledigten Aufträge
+sind auf ihrer bestehenden Seite abgenommen und im Dot-Archiv bestätigt.
+Die folgenden Ergebnisse sind Teil der Gesamtzahlen oben. Bestehende Fälle
+und Parametervarianten bleiben erhalten; native Prüffälle und einzelne
+C#-Assertions werden als unterschiedliche Einheiten ausgewiesen.
+
+Die ursprünglichen Falllisten begrenzen die Abnahme. Später hinzugekommene
+Fälle in denselben Dateien werden dadurch nicht automatisch mitgezählt.
+Bei F22 wurden zwölf unveränderte Abnahmen aus BT-167 bis BT-170 anhand
+der einzelnen nativen Ergebnisse wiederverwendet; elf fehlende oder
+veränderte Originalfälle wurden aktuell geprüft.
+
+| Auftrag                                                                      | Ergebnis                      | Änderung und Nachweis                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ---------------------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [TQ-27-F33](https://chatgpt.com/space/page_c11c8871a8048191807c55891485a533) | 64 Pester-Fälle grün          | Bereitschaftszeit und Status statt fester Meldungszahl; 45-s-Statusrhythmus 8/8 grün, falsche Startfreigabe 2/8 rot, Produktquelle bytegenau zurückgebaut. Code `9f2d4b07f2`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| [TQ-27-F46](https://chatgpt.com/space/page_1f8fa6ac485481919af9337c6ff4b22a) | 734 C#-Assertions grün        | Ersteinrichtung, Sprach-/Geometrieprüfung bei 120 DPI und Installationssperren unverändert tragfähig; kein Runtime- oder Auth-Aufruf. Code `bd898d5906`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| [TQ-27-F47](https://chatgpt.com/space/page_17d7a7800bf48191b0be7adcfc31c3da) | 481 C#-Assertions grün        | Echte isolierte HKCU-/Mutex-/Kindprozessbelege binden Lease, PID, Startzeit, Wiederherstellung und Ablehnung; feste MSI-Namen sind Schnittstellenverträge. Code `bd898d5906`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| [TQ-27-F49](https://chatgpt.com/space/page_2bfe0dccd8fc8191a1e9d149fb199f97) | 74 C#-Assertions grün         | Der gemeinsam verwendete Rückgabecode-Test prüft reale eigene Kindprozesse auch unter .NET Framework 4.8, korrekten Besitzer und idempotente Freigabe. Code `bd898d5906`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| [TQ-27-F48](https://chatgpt.com/space/page_2629dc5364b0819191ea32ca454ab937) | 1 nativer Prüfeinstieg grün   | Launcher-Netzbindung, tatsächlich gebundene Übergabe-/Prüfprozesse, Downloadintegrität und Dialoginhalt unverändert tragfähig; alle nativen Teilprüfungen im vollständigen Projektaufruf grün. Code `67ae935092`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| [TQ-27-F52](https://chatgpt.com/space/page_27b37b0997b08191b71e489112aa2ecf) | 123 C#-Assertions grün        | Manifest-Negativfälle wählen feste Fixture-Pfade statt Positionen; zusätzlicher früher Ordner und eingerücktes JSON 123/123 grün, fehlende Elternprüfung rot; vollständiger Rückbau. Code `67ae935092`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| [TQ-27-F53](https://chatgpt.com/space/page_f7b6d55dfbf48191803c3c433e83e43b) | 1 nativer Prüfeinstieg grün   | Reale eigene Pipes und Kindprozesse prüfen Freigabe, Bestätigung, Session, MSI-Daten und ursprünglichen Benutzer; tatsächliche Ablehnung bei fehlendem Startprivileg bleibt erhalten. Code `67ae935092`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| [TQ-27-F54](https://chatgpt.com/space/page_5a238db87e588191a90b39c2e89d108f) | 1 nativer Prüfeinstieg grün   | Setup-Cache, gebundene Recovery-Ablauffolge und Umgebungs-/Diagnoseverarbeitung unverändert tragfähig; reale eigene Dateien und kontrollierte Callbacks, kein UAC- oder Installerstart. Code `67ae935092`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| [TQ-27-F50](https://chatgpt.com/space/page_74bbec01df8c8191b01c0ba1c26595c9) | 82 C#-Assertions grün         | Binärformat, Längen, unabhängige Inhaltsintegrität und ungültige Randfälle sind echte Bündelverträge; synthetische Quellen bleiben bytegleich, keine Installation. Code `5213421a91`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| [TQ-27-F51](https://chatgpt.com/space/page_7787ec4d65988191a034b40e23016a61) | 2452 C#-Assertions grün       | Native Sprach-, DPI-, Geometrie-, Fortschritts- und Fehlerprüfungen in DE/EN/FR unverändert tragfähig; feste Binär-/DPI-Bezugswerte gehören zum jeweiligen Prüfkern, kein Installerstart. Code `5213421a91`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| [TQ-30-F02](https://chatgpt.com/space/page_563006e20f5881919821d19937252c16) | 1 Firefox-Fall grün           | Popup-Richtung, Nähe zum eigenen Feld und vollständige Sichtbarkeit ersetzen den zufälligen Abstand von exakt fünf Pixeln. Startsperre bei leerem Deck, gültige Auswahl und unabhängiger Corp-Slot bleiben geprüft. Gegenprobe: drei Pixel mehr Abstand grün; vorzeitige Startfreigabe rot, vollständig zurückgenommen. Code `eebd47fd43`.                                                                                                                                                                                                                                                                                                                                                                                    |
+| [TQ-30-F04](https://chatgpt.com/space/page_9628499f089c8191a2f9ba9958de370d) | 8 Firefox-Varianten grün      | Zugesagte Serienwerte werden einzeln statt über eine feste Gesamtzahl geprüft. Nach Wiederöffnen muss die konkrete persönliche Deckoption ausgewählt bleiben. Acht Varianten grün; unveränderte Fälle aus der Basis wiederverwendet. Zusätzliche Serienoption grün, falsche Deckmarkierung rot; alle temporären Änderungen zurückgenommen. Code `eebd47fd43`.                                                                                                                                                                                                                                                                                                                                                                 |
+| [TQ-30-F07](https://chatgpt.com/space/page_5253ddb4986c8191b7fef9eedd25138c) | 27 Firefox-Varianten grün     | Quellkarten werden innerhalb ihrer gebundenen Fläche am sichtbaren Titel ausgewählt; ergänzte zugängliche Raritätsangaben dürfen die Bedienprüfung nicht brechen. Karten-ID, Tooltip, Optionen, Auswahlreihenfolge und native/nummerierte Aktionsbindung bleiben erhalten. Sechs unveränderte Basisfälle und 21 weitere Varianten grün. Eine fremde Choice-ID wird rot erkannt; Gegenprobe bytegleich zurückgenommen. Code `fdbe3951b5`.                                                                                                                                                                                                                                                                                      |
+| [TQ-30-F08](https://chatgpt.com/space/page_71e2b6f91a088191802f971792d21ebc) | 8 Firefox-Varianten grün      | Die fünf bestehenden Setbeschreibungen werden einzeln statt über eine feste Gesamtzahl geprüft. Acht ursprüngliche Varianten grün; zusätzliche Setbeschreibung bleibt grün. Eine veraltete positive Freigabe nach Platzverlust wird am weiter sichtbaren Spielfeld rot erkannt. Berechtigungen, Polling, Entwurfserhalt und fehlende Beta-Freigabe bleiben geprüft; Gegenproben bytegleich zurückgenommen. Code `5e294ad400`.                                                                                                                                                                                                                                                                                                 |
+| [TQ-30-F05](https://chatgpt.com/space/page_8b84acf976d88191827543b42e1b4c7d) | 10 Browser-Varianten grün     | Neun Firefox-Varianten und eine Datenschutzvariante mit dem bestehenden getrennten Chromium-Paar grün. Seed-Ausschluss im tatsächlichen POST, gespeicherte gesperrte KI-Paarung, PIN vor Deckwahl, Reconnect, Listenfilter und DE/EN/FR sind bereits am Verhalten gebunden. Ein absichtlich tatsächlich mitgesendeter Seed bei reiner Menschenpartie wird rot erkannt; Eingriff bytegleich zurückgenommen. Kein Testpatch erforderlich. Code `1d6fa519d6`.                                                                                                                                                                                                                                                                    |
+| [TQ-30-F09](https://chatgpt.com/space/page_1546cfb869348191accb5f55597069a6) | 14 Firefox-Varianten grün     | Die aktuellen 14 Varianten prüfen echte synthetische Requestpfade, CSRF-/Tokenbindung, Mailmodi, abgelehnten Versand mit identischem Wiederholungslink und Namenskollisionen. Eine im Browser tatsächlich versandte fremde Bestätigungskennung wird am Requestvergleich rot erkannt; Eingriff bytegleich zurückgenommen. Kein echter Versand und kein Testpatch erforderlich. Code `1d6fa519d6`.                                                                                                                                                                                                                                                                                                                              |
+| [TQ-30-F11](https://chatgpt.com/space/page_ab90c086d4d48191b66b66a7c785535f) | 5 Firefox-Varianten grün      | Die Prüfung auf ausbleibendes Polling in einer verlassenen Ansicht verwendet die kontrollierte Browseruhr statt 3,3 Sekunden realer Wartezeit je Sprache. Exakte Paket-/Buildbindung, inkompatible Auswahl, Berechtigungsentzug, Zeitplanung und Layout bleiben erhalten. Drei geänderte Sprachvarianten sowie zwei unveränderte Layoutvarianten grün. Ein tatsächlich versandtes fremdes Paket trotz richtiger Auswahl wird rot erkannt; Gegenprobe bytegleich zurückgenommen. Code `78234019ba`.                                                                                                                                                                                                                            |
+| [TQ-30-F06](https://chatgpt.com/space/page_3dc31aaa99988191884323ec215a2af2) | 3 Zwei-Browser-Varianten grün | Creditgewinn und akzeptierte Zurücknahme werden relativ zum synchronen Anfangsbestand geprüft. Chat, getrennte Sichten, Hidden Info, Reconnect, Serienfortsetzung und Deckpool bleiben erhalten. Alle drei Varianten mit dem bestehenden getrennten Chromium-Paar grün; nur die geänderte erste Variante erneut geprüft. Eine zusätzliche zulässige Voraktion bleibt grün, eine doppelte Creditaktion wird rot erkannt. Gegenproben bytegleich zurückgenommen; kein neuer Spieltest. Code `19dd9c9661`.                                                                                                                                                                                                                       |
+| [TQ-30-F14](https://chatgpt.com/space/page_d83a5aae16448191af0f8fb933ce7ae2) | 9 Firefox-Varianten grün      | Neun ursprüngliche Varianten prüfen veröffentlichte und verworfene Entwürfe, Rücknahme, Zeitzone, getrennte Serveransichten, verworfene Navigation, bestätigte Einstellungen und schmale Layouts am Verhalten. Eine nach bestätigter Rücknahme stehengebliebene Meldung wird rot erkannt; Gegenprobe bytegleich zurückgenommen. Kontrollierte Listen-/Requestmengen sind echte Fixture-Verträge. Kein Testpatch erforderlich. Code `19dd9c9661`.                                                                                                                                                                                                                                                                              |
+| [TQ-30-F12](https://chatgpt.com/space/page_f79598dc46a8819193444217589c1a7d) | 12 Firefox-Varianten grün     | Zehn eigenständige Komponentenvarianten und beide realen Kontorouten grün. Benannte Identitäten, deduplizierte Konten, Reauthentifizierung, tatsächliche Requests, abgelehnte Änderungen, Entwurfserhalt und schmale Tabellen werden bereits fachlich geprüft. Eine fälschlich erfolgreiche Bestätigung des abgelehnten Kontoschreibens wird rot erkannt; Gegenprobe bytegleich zurückgenommen. Kein Testpatch erforderlich. Code `994a13acb3`.                                                                                                                                                                                                                                                                               |
+| [TQ-30-F13](https://chatgpt.com/space/page_f779d8b669d0819186d59c861ba81d74) | 5 Firefox-Varianten grün      | Die angebotenen Wartungssprachen DE/EN/FR werden einzeln und eindeutig geprüft; eine weitere Sprache darf hinzukommen. Alle fünf vorhandenen Varianten grün. Verzögerter Status, fehlende Berechtigung, Navigation, lokale Filter und nutzbare Teilbereiche bleiben geprüft. Zusätzlicher Menüeintrag grün; eine fälschliche Fertigmeldung bei unvollständigem Status rot. Temporäre Eingriffe bytegleich zurückgenommen. Code `59271c3a9b`.                                                                                                                                                                                                                                                                                  |
+| [TQ-30-F15](https://chatgpt.com/space/page_d9b8882a3c6c8191b888b90cad03d477) | 3 Firefox-Varianten grün      | Profil, Quellmodus, Bildpaket und Ausgabeformat werden über ihre zugängliche Bedeutung statt über erste/zweite/dritte Kombobox gebunden. Beide Layoutvarianten und der reale Reiterwechsel grün. Zusätzliche Formularfelder bleiben grün; ein tatsächlich zweiter Job-POST wird an der Doppelstartprüfung rot erkannt. Eingabeerhalt, Upload, laufender Job, Ergebnis und Fehlerzustände bleiben geprüft; Gegenproben bytegleich zurückgenommen. Code `118db091c4`.                                                                                                                                                                                                                                                           |
+| [TQ-30-F16](https://chatgpt.com/space/page_207d9d10899081918cb9cc936997b7e3) | 21 Firefox-Varianten grün     | Sprach- und Bildquellenoptionen werden einzeln statt über feste Gesamtzahlen geprüft. Die überlappungsfreie Kartensteuerung erlaubt die aktuelle gestapelte Anordnung; die alte erzwungene Links-rechts-Position war überholt. 17 App-Varianten und vier eigenständige Symbol-/Set-Hüllenvarianten grün. Zusätzliche Optionen bleiben grün; gekoppelte gespeicherte Tooltip-/Kartensprache wird rot erkannt. Aktuelle Originalbilder aus assets-game-v10 gebunden; Gegenproben bytegleich zurückgenommen. Code `507dbc2993`.                                                                                                                                                                                                  |
+| [TQ-30-F17](https://chatgpt.com/space/page_c28e431bd08481918dba231033204399) | 12 Firefox-Varianten grün     | Neun eigenständige Katalog-/Motivvarianten und drei echte Deckeditor-Tooltipfälle grün. Dokumentierte Katalogbreiten, unabhängiges Scrollen, Bildbindung, genau eine angeheftete Vorschau sowie Maus, Tastatur und Touch bleiben erhalten. Ein falsches Motiv bei gleicher Boxgröße wird rot erkannt; Gegenprobe bytegleich zurückgenommen. Kein Testpatch erforderlich. Code `507dbc2993`.                                                                                                                                                                                                                                                                                                                                   |
+| [TQ-30-F21](https://chatgpt.com/space/page_19437323f1488191ae351459279e6856) | 13 Firefox-Varianten grün     | 13 Varianten prüfen öffentliche Meldung und private Diagnose getrennt, Metadatenbindung, Fehler-/Duplikatrückgabe, Sitzungsheader, erneute eigene Einwilligung, technischen Ersatz und späten Widerruf. Ein tatsächlich ohne Zustimmung angehängter Diagnoseverweis wird am versandten Inhalt rot erkannt; Gegenprobe bytegleich zurückgenommen. Alle Anfragen synthetisch abgefangen, kein externer Versand. Kein Testpatch erforderlich. Code `507dbc2993`.                                                                                                                                                                                                                                                                 |
+| [TQ-30-F20](https://chatgpt.com/space/page_a88291802fcc8191aef5718411da5c06) | 31 Browser-Varianten grün     | 27 eigenständige Geometrievarianten und vier echte Fenster-/Ressourcenstreifenfälle grün. Fortspalten, Rig-Zeilen, Auswahl, Klickdurchleitung, Viewport-Bindung, zwei Spielersichten, Fensterablösung und Wiederherstellung sichern echte Verträge. Ein bei gleichem Motiv blockiertes Klickziel wird rot erkannt; Gegenprobe bytegleich zurückgenommen. Kein Testpatch erforderlich. Code `cb5bde0028`.                                                                                                                                                                                                                                                                                                                      |
+| [TQ-30-F18](https://chatgpt.com/space/page_afa767de09808191bb38c6bd6be548a2) | 12 Browser-Varianten grün     | Neun App-Varianten und drei Porträtvarianten grün. Benötigte Optionsreiter und Spielbereiche werden einzeln statt über Gesamtzahlen oder Inhaltspositionen geprüft. Tastaturwechsel, gespeicherte Einstellungen, stumme Audioautomation, Originalbilder, lokaler Import, Offline-Wiederherstellung und Kontoisolation bleiben erhalten. Zusätzliche Bedienelemente bestehen; fehlende Pflichtbereiche scheitern in beiden geänderten Fällen. Gegenproben bytegleich zurückgenommen; beide unverfälschten Fälle danach grün. Code `86ae74f88a`.                                                                                                                                                                                |
+| [TQ-30-F19](https://chatgpt.com/space/page_95893523d6d08191991b7c89fd912c80) | 13 Browser-Varianten grün     | Zehn App-/Touchvarianten und drei eigenständige Hand-/Aktionsvarianten grün. Menü und Aktionsmarker prüfen Nähe, Zentrierung und Überlappungsfreiheit statt zufälliger Vier-/Sechs-Pixel-Abstände; die Handkartenzahl muss unter dem Kartenbereich und innerhalb der eigenen Hand stehen. Dokumentierte Sechs-Grad-Fächer, Zehn-Pixel-Dockbindung und kontrollierte Kartenmengen bleiben streng. Größere harmlose Abstände bestehen; eine falsche Kartenaktion und ein überlappendes Menü scheitern. Gegenproben bytegleich zurückgenommen, beide geänderten Fälle anschließend grün. Code `36ee837bea`.                                                                                                                      |
+| [TQ-30-F22](https://chatgpt.com/space/page_dc16f88be9488191aeee789dc22c9839) | 23 Browser-Varianten grün     | Alle 23 ursprünglichen Varianten sind abgedeckt: elf aktuelle Fälle grün (zehn im Browserlauf, Deckvalidierung gezielt separat), zwölf unveränderte Fälle aus BT-167 bis BT-170 mit einzelnen nativen Ergebnissen wiederverwendet. Profilbereiche werden einzeln gebunden; Kontostatistik prüft exakte Einzelwerte und verwendet aktuelle Sprachschlüssel. Der Test öffnet die Aufgabe bei Kontospielenden im aktuellen Partie-Menü. Zusätzliche Profilbereiche bestehen; falsche 11 statt 1 und eine gesperrte Aufgabe scheitern. Gegenproben bytegleich zurückgenommen, alle unverfälschten Fälle danach grün. Der parallele main-Stand ist abgeglichen; neue Testdeklarationen wurden nicht eingeführt. Code `ad63746300`. |
+
+Die Detailbelege liegen unter `docs/Berichte/Better-Tests-Abgleich311/Lokal-29/`.
+Auftragsseite und bestehendes Dot-Archiv führen die gebundenen Einzelabnahmen.
+
+### Lokale Restarbeiten F44/F45 und F42 · 30.12.2026
+
+F45 ist mit vier grünen Originalsmokes in `38d7c65c5a` übernommen. Releaseoutput und native Komponenten stammen aus dem sauberen Stand `d11a53be2e` (1.0.14100). First-Run erhält bestehende synthetische Credentials, der Launcher prüft Recovery und freien Stopp; der Produktsmoke bestätigt 2.930 Bildantworten und 66 Vorschauen. Der Update-Smoke weist falsche Integritätsangaben ab und verlangt den gebundenen Parent-/Proceed-Vertrag. Seine Ausgabe `rollback=contract-only` verhindert eine Verwechslung mit einem ausgeführten Rollback. Nachweise: `docs/Berichte/Better-Tests-Abgleich311/Restarbeiten-3012/F45-Abnahme.json`. Gesamtstand nach F45 und anschließend F42: **485 abgenommen, 15 offen**.
+
+Die frühere FR-Layoutdiagnose von F42 betraf einen zusätzlich aufgerufenen Renderpfad mit anderer Typografie. Die unveränderten Originaltexte von MW-C29/C32 bestehen im zuständigen FR-Rohlingpfad mit Barlow Condensed bei 32/32,5 Pixeln (Minimum 28). Die Textentwürfe und ihre inzwischen gelieferte Dot-Nacharbeit werden deshalb nicht benötigt; Originaltexte und veröffentlichte FR-Bilder bleiben erhalten. Die verbleibende Operationsregression verwendet den unveränderten nativen Produktions-CLI gezielt für ihre zugesagten DE/EN-Fassungen und prüft gebundene Originalbytes. Eine echte Regeltextabweichung wird rot; nach bytegleichem Rückbau ist derselbe Fall grün. Der deutsche MW-R22-Kostenfix erzeugt weiterhin exakt das bereits geprüfte Bild. Sein v11-basierter Release wurde nach konkreter Freigabe gesichert, veröffentlicht, attestiert und nach main übernommen.
+
+F44 deckte einen echten Buildfehler auf: `storage-admin.mjs` fehlte die im
+Server bereits vorhandene Bindung von `__NETGRID_DECK_RELEASE__`. Die echte
+Sicherung scheiterte deshalb mit `performance_build_missing`. Die Bindung am
+CLI-Baueinstieg ist korrigiert, der Sicherungstest bleibt erhalten. Der alte
+Release-CLI scheitert in der gezielten Gegenprobe, die korrigierten tatsächlichen
+Release-CLIs sichern erfolgreich. Beide neuen Artefaktsätze sind mit dem
+unveränderten Builder einschließlich freigegebener, serialisierter Typprüfung
+gebaut; der zweite echte Quellstand ergänzt den dauerhaften Runbook-Vertrag.
+Die Gastmatrix unter `output/windows-sandbox-e2e/f74d65b5cef24667b7d4a5bc0c1a70b0`
+bestätigt alle 16 vorhandenen Prüfbereiche und den Rückbau auf sauberem Windows
+11 ohne Entwicklungswerkzeuge. 13 in den gemeinsamen Ergebnisordner gesicherte
+MSI-Logs sind anhand ihrer Bytezahlen und SHA-256 nachgeprüft. Die unveränderten
+grünen Teilbereiche werden nicht für die noch fehlenden Updater-Rollbacks
+umgedeutet. Integration des Ursachenfixes und der Nachweissicherung:
+`00f9d9c3f8ab44909eeea9dec4144980573cf147`.
 
 ### Seit dem Ausgangsstand hinzugekommene Tests
 
@@ -447,9 +539,14 @@ unverändert. Der ursprüngliche Quellbeleg bleibt im Register erhalten.
 Von den 169 nach BT-141 verbliebenen Paketen für 275 vorhandene Dateien sind
 156 abgenommen. Die 13 offenen Pakete betreffen vier Dateien.
 
-| Status | Pakete | Voraussetzung |
-| --- | ---: | --- |
-| BEREIT/P3 · Meister D | 13 | BT-003, BT-093 und BT-095 bis BT-105 sind nach der lokalen Abnahme von D-v3 und erneutem Quellenabgleich freigegeben. |
+| Status                | Pakete | Voraussetzung                                                                                                         |
+| --------------------- | -----: | --------------------------------------------------------------------------------------------------------------------- |
+| BEREIT/P3 · Meister D |     13 | BT-003, BT-093 und BT-095 bis BT-105 sind nach der lokalen Abnahme von D-v3 und erneutem Quellenabgleich freigegeben. |
+
+Die Dateipfade der Meister-Aufträge beziehen sich auf den gebundenen
+Ausgangsstand. Bei der lokalen Abnahme die Testnamen in den
+[aufgeteilten Stellungsprüfungen](../ai/projekt-meister.md#aktuelle-stellungsprüfungen)
+zuordnen. Das Register behält die ursprünglichen Pfade und Prüfsummen.
 
 Für die **13 freigegebenen Pakete** führen im [Register](test-assignments.json)
 `meisterDRelease` und je Auftrag `currentScopes`. Der private Patch
@@ -476,6 +573,33 @@ Für diese Übergabe wurden keine Tests, Typechecks, Partien oder Trainingsserie
 ausgeführt. Die späteren lokalen Abnahmen sind oben getrennt ausgewiesen.
 Neue Fälle in älteren Dateien und weitere nach
 dem festen Vergleich hinzugekommene Tests bleiben Aufgabe der laufenden Pflege.
+
+### Für Dot bereitgestellte Voraussetzungen
+
+Für BT-003, BT-093 und BT-095 bis BT-105 sind 20 originale JSON-Importdateien
+aus dem bereits gebundenen Tree bereitgestellt. Die komprimierte Anlage hat
+511.964 Byte. Manifest, sicheres Materialisierungsskript und die eindeutige
+Zuordnung aller 78 Deklarationen in vier Dateien sind auf der bestehenden
+[Quellseite](https://chatgpt.com/space/page_f48d1f249dbc819190a0cac68cc10096) verlinkt.
+Alle fünf Anlagen einschließlich des gesonderten FR-Pakets wurden vollständig
+privat zurückgelesen; Dateigrößen und SHA-256 stimmen. Der Code-Ausgangsstand
+bleibt unverändert. Spätere Änderungen auf main werden bei der lokalen
+Abnahme abgeglichen. Die Lieferung belegt Quellenverfügbarkeit, keine neue
+Testausführung oder Abnahme.
+
+TQ-24-F07 ist für Dot auf genau die zwei offenen nativen Linux-HTTP-Varianten
+begrenzt. Dot prüft zuerst seine tatsächliche Linux-/Node-/OpenSSL-Umgebung
+und verwendet den vorhandenen Vitest-Pfad. Ob die nativen Listener dort
+zulässig sind, ist noch nicht belegt. Bei einem Plattform- oder Importfehler
+bleibt diese Restetappe offen; der Windows-Host bietet weiterhin kein Linux.
+
+Für F42 erhält Dot nur den unabhängigen Text-/Regelgleichheitsreview der
+vorhandenen französischen Entwürfe MW-C29/C32. Die neun gebundenen Quellen
+enthalten aktuelle CardSpecs, Entwürfe und die maßgeblichen Sprachverträge.
+Nativer Satz, Originalschriften, aktuelle Bildbindung und konkrete Sicherungs-/
+Veröffentlichungsschritte bleiben lokal. F44/F45 benötigen weiterhin ihre
+zusammengehörigen Windows-Release-/Gastartefakte. Die lokale Codex-Abnahme und
+gezielte Integration aller späteren Dot-Rückgaben bleiben getrennte Schritte.
 
 ## Fortsetzung und Abnahme
 
@@ -527,15 +651,24 @@ Ein grüner Funktionstest allein ist keine Testqualitätsabnahme. Nach Änderung
 der Zuordnung die weiterhin benötigte Space-Fassung und ihre Prüfsumme ebenfalls
 aktualisieren; keine separate fortlaufende Protokollsammlung anlegen.
 
-Für offene Abnahmen bleiben derzeit insbesondere folgende lokale Quellen nötig:
+Vor der Bestätigung einer Abnahme die tatsächlichen Dateiinhalte über Git-Blob
+und SHA-256 an den benannten Commit binden und dessen Übernahme nach `main`
+prüfen. Die 29 lokalen Abnahmen enthalten 100 solche Dateibindungen;
+der vollständige Abschlussabgleich bestätigt alle Bindungen.
 
-| Quelle unter `docs/Berichte/`                    | Fortbestehender Zweck und Ende des Bedarfs                                                                                                                                                                                                            |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Better-Tests-Abgleich311/Lokal-121/` | Einzelbericht, Zuordnung, Gegenproben und Integrationsnachweise für 122 Abnahmen. Hilfsskripte und doppelte Diagnoseausgaben sind nach der Integration entbehrlich. |
-| `Better-Tests-Abgleich311/`                      | Originalinventar, Quellenpatch und Rücklesebelege für die aktiven BT-Aufträge. Bis zur passenden lokalen Abnahme beziehungsweise bestätigten Ablösung ihrer Quellbindung erhalten; Register und führende Seite ersetzen dauerhaft die Zwischenstände. |
-| `Dot-Blockaden-2026-12-29/MW-R22/` und `Rahmen/` | Bildfreigabe, Rücksicherung, native Layoutfehler und unübernommener Testentwurf. Bis Veröffentlichung/Integration und Klärung der F42-Restpunkte erhalten; notwendige Wiederherstellungsnachweise danach nach dem Bildvertrag sichern.                |
-| `Dot-Testreview-2026-12-27-F34-F43/`             | Originalquellen und Diagnosen für die noch offenen Plattform-/Datenpakete. Je abgeschlossener Abnahme prüfen, welche Einzeldatei weiter gebraucht wird.                                                                                               |
-| `Dot-Testreview-2026-12-24/`                     | Teilweise noch Quelle für offene Linux-HTTP-Abnahme. Abgeschlossene Web-/Browserprotokolle darin begründen keine Aufbewahrung des gesamten Ordners auf Dauer.                                                                                         |
+Für offene Abnahmen bleiben derzeit insbesondere folgende lokale Quellen nötig:
+Die aktuelle Materialübergabe liegt unter `Better-Tests-Abgleich311/Dot-Voraussetzungen-3012/`.
+Sie enthält gebundene Eingabedateien, keine zusätzliche fortlaufende Berichtsfassung.
+Nach Abschluss der betroffenen Aufträge ihre weitere Referenznutzung prüfen.
+
+| Quelle unter `docs/Berichte/`                    | Fortbestehender Zweck und Ende des Bedarfs                                                                                                                                                                                                                           |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Better-Tests-Abgleich311/Lokal-121/`            | Einzelbericht, Zuordnung, Gegenproben und Integrationsnachweise für 122 Abnahmen. Hilfsskripte und doppelte Diagnoseausgaben sind nach der Integration entbehrlich.                                                                                                  |
+| `Better-Tests-Abgleich311/Lokal-29/`             | Gebundene native Ergebnisse, Gegenproben, Wiederverwendungs- und Rückbaunachweise für die 29 Archivabnahmen. Hilfsskripte, wiederholte Konfigurationen und redundante Textlogs sind nach Prüfung der JSON-Belege entbehrlich; Löschung erst nach konkreter Freigabe. |
+| `Better-Tests-Abgleich311/`                      | Originalinventar, Quellenpatch und Rücklesebelege für die aktiven BT-Aufträge. Bis zur passenden lokalen Abnahme beziehungsweise bestätigten Ablösung ihrer Quellbindung erhalten; Register und führende Seite ersetzen dauerhaft die Zwischenstände.                |
+| `Dot-Blockaden-2026-12-29/MW-R22/` und `Rahmen/` | Bildfreigabe, Rücksicherung, native Layoutfehler und unübernommener Testentwurf. Bis Veröffentlichung/Integration und Klärung der F42-Restpunkte erhalten; notwendige Wiederherstellungsnachweise danach nach dem Bildvertrag sichern.                               |
+| `Dot-Testreview-2026-12-27-F34-F43/`             | Originalquellen und Diagnosen für die noch offenen Plattform-/Datenpakete. Je abgeschlossener Abnahme prüfen, welche Einzeldatei weiter gebraucht wird.                                                                                                              |
+| `Dot-Testreview-2026-12-24/`                     | Teilweise noch Quelle für offene Linux-HTTP-Abnahme. Abgeschlossene Web-/Browserprotokolle darin begründen keine Aufbewahrung des gesamten Ordners auf Dauer.                                                                                                        |
 
 Ältere Abnahmeberichte, Patchkopien, Zwischenausgaben und Übernahmeprotokolle
 haben nach Sicherung ihrer weiter gültigen Erkenntnisse keine pauschale

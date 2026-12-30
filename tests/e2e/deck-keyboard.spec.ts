@@ -9,7 +9,7 @@ async function openDeckEditor(page: Page) {
   );
   await page.goto("/");
   await (await decks).finished();
-  await page.getByRole("button", { name: "Deck-Editor", exact: true }).click();
+  await page.getByRole("button", { name: "Decks", exact: true }).click();
   await page
     .getByRole("button", { name: "Neues Runner-Deck", exact: true })
     .click();

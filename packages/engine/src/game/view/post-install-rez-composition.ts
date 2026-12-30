@@ -70,6 +70,8 @@ type SourceScope = {
   corpScored: boolean;
   corpDiscard: boolean;
   backgroundIce: boolean;
+  approach?: boolean;
+  foreignRoot?: boolean;
 };
 
 // Exhaustive by type, fail-closed at runtime too. Adding a mechanical family
@@ -892,6 +894,64 @@ function implementationRefusal(
                 modifier.kind === "ice_strength" && fixedSelfStrength(modifier)
               ) &&
               !(
+                scope.foreignRoot &&
+                modifier.kind === "break_subroutine_cost" &&
+                modifier.visibility === "public" &&
+                modifier.sameServerAsSource === true &&
+                modifier.sourceZone === "corp_root" &&
+                modifier.activeWhile === "rezzed" &&
+                modifier.side === "corp" &&
+                modifier.operation === "increase" &&
+                fixedNonnegative(modifier.amount) &&
+                modifier.appliesTo.cardType === "ice" &&
+                onlyKnownFields(modifier.appliesTo, { cardType: true }) &&
+                onlyKnownFields(modifier, {
+                  kind: true,
+                  sourceZone: true,
+                  activeWhile: true,
+                  visibility: true,
+                  amount: true,
+                  operation: true,
+                  side: true,
+                  appliesTo: true,
+                  sameServerAsSource: true,
+                })
+              ) &&
+              !(
+                scope.approach &&
+                scope.corpRoot &&
+                (modifier.kind === "rez_cost" ||
+                  modifier.kind === "ice_strength") &&
+                modifier.sourceZone === "corp_root" &&
+                modifier.activeWhile === "rezzed" &&
+                modifier.visibility === "public" &&
+                fixedNonnegative(modifier.amount) &&
+                onlyKnownFields(modifier, {
+                  kind: true,
+                  sourceZone: true,
+                  activeWhile: true,
+                  visibility: true,
+                  amount: true,
+                  operation: true,
+                  appliesTo: true,
+                }) &&
+                modifier.appliesTo.cardType === "ice" &&
+                typeof modifier.appliesTo.subtype === "string" &&
+                (modifier.kind === "rez_cost"
+                  ? modifier.operation === "reduce" &&
+                    onlyKnownFields(modifier.appliesTo, {
+                      cardType: true,
+                      subtype: true,
+                    })
+                  : modifier.operation === "increase" &&
+                    modifier.appliesTo.side === "corp" &&
+                    onlyKnownFields(modifier.appliesTo, {
+                      cardType: true,
+                      subtype: true,
+                      side: true,
+                    }))
+              ) &&
+              !(
                 scope.installedRunner &&
                 modifier.kind === "access_count" &&
                 unchangedAccessCount(modifier)
@@ -1074,6 +1134,101 @@ export function quoteCorpArchivesFixedRezComposition(
   };
 }
 
+// Ordinary approaches only. Bind the remaining stack again after each passage.
+const APPROACH_FIELDS = {
+  runId: true,
+  runnerActionOrdinal: true,
+  attackedServerId: true,
+  phase: true,
+  startOfRunIceRepositionOpen: true,
+  position: true,
+  brokenSubroutineIndexes: true,
+  resolvedSubroutineIndexes: true,
+  ignoredSubroutineIndexes: true,
+  bartmossUsedBreakerIdsThisEncounter: true,
+  blinkUsedSubroutinesByBreakerThisEncounter: true,
+  successful: true,
+  accessCount: true,
+  badPublicityCredits: true,
+  approachedIceId: true,
+  encounterPassageContext: true,
+  executedSubroutineCountThisEncounter: true,
+  fatalDamageActiveForEncounter: true,
+  noBreakSubroutinesActive: true,
+  jackOutLockedUntilEncounterEnds: true,
+  traceSuccessBySubroutineIndex: true,
+  usedIcebreakerIdsThisEncounter: true,
+  nextEncounterFatalDamage: true,
+  breakerState: true,
+  fullyBrokenIceIds: true,
+  lastIcePassage: true,
+  hasPassedIce: true,
+  lastPassedIceId: true,
+} satisfies Partial<Record<keyof NonNullable<GameState["run"]>, true>>;
+
+/** Independent fixed rez prices and encounter effects for any subset of
+ * the remaining ICE. Conditional single-layer quotes keep their skip scope. */
+export function quoteCorpApproachRezComposition(
+  state: GameState,
+  ice: readonly VisibleCard[],
+) {
+  const run = state.run;
+  if (
+    !run ||
+    state.pendingChoice ||
+    state.corpTemporaryInstallRezCredits ||
+    state.timingPoint !== "run.approach_ice" ||
+    run.phase !== "approach_ice" ||
+    run.position.kind !== "ice" ||
+    run.position.serverId !== run.attackedServerId ||
+    run.position.iceIndex < 1 ||
+    ice[run.position.iceIndex]?.instanceId !== run.approachedIceId ||
+    !onlyAllowedDefinedFields(run, APPROACH_FIELDS) ||
+    run.fatalDamageActiveForEncounter ||
+    run.noBreakSubroutinesActive ||
+    run.jackOutLockedUntilEncounterEnds ||
+    run.nextEncounterFatalDamage ||
+    run.breakerState?.pendingFreeBreaks.length ||
+    Object.keys(run.breakerState?.strengthModifiersByBreakerInstanceId ?? {})
+      .length
+  )
+    return;
+  const layers = visibleFixedRezLayers(ice.slice(0, run.position.iceIndex + 1));
+  if (
+    !layers ||
+    layers.at(-1)?.rezzed ||
+    layers.filter((l) => !l.rezzed).length < 2
+  )
+    return;
+  for (const [i, layer] of layers.entries()) {
+    if (layer.rezzed) continue;
+    const post = layer.effectivePostRezRunQuote;
+    if (post.targetServerId !== run.attackedServerId) return;
+    if (i === layers.length - 1) continue;
+    const skip = post.unrezzedOuterContinuation;
+    if (
+      skip?.runId !== run.runId ||
+      skip.skippedIceIds.length !== layers.length - i - 1 ||
+      skip.skippedIceIds.some((id, j) => layers[i + j + 1]?.instanceId !== id)
+    )
+      return;
+  }
+  if (
+    certifyFixedRezComposition(state, layers, "approach").status !==
+    "independent_fixed_branches"
+  )
+    return;
+  return {
+    stateVersion: state.stateVersion,
+    runId: run.runId,
+    serverId: run.attackedServerId,
+    layers: layers.map((l) => ({
+      ice: l.instanceId,
+      credits: l.rezzed ? null : l.effectiveRezCostQuote.finalCredits,
+    })),
+  };
+}
+
 export function visibleFixedRezLayers(
   ice: readonly VisibleCard[],
 ): VisibleCorpIcePostInstallFortIce[] | undefined {
@@ -1202,7 +1357,7 @@ function fixedArchivesRezCreditCeiling(
 function certifyFixedRezComposition(
   state: GameState,
   ice: readonly VisibleCorpIcePostInstallFortIce[],
-  horizon: "current_board" | "before_runner_run" = "current_board",
+  horizon: "current_board" | "before_runner_run" | "approach" = "current_board",
 ): VisibleCorpIcePostInstallRezComposition {
   const refuse = (
     reason: Refusal,
@@ -1211,7 +1366,7 @@ function certifyFixedRezComposition(
     reason,
   });
   if (
-    state.run ||
+    (state.run && horizon !== "approach") ||
     state.trace ||
     state.pendingCorpCreditGainReplacement ||
     state.eventModificationHarness ||
@@ -1288,6 +1443,12 @@ function certifyFixedRezComposition(
           instance.zone.zone === "scoreArea" &&
           definition.type === "agenda",
         backgroundIce: !inFort && definition.type === "ice",
+        approach: horizon === "approach",
+        foreignRoot:
+          horizon === "approach" &&
+          state.corp.servers.some(
+            (s) => s.id !== state.run?.attackedServerId && s.root.includes(id),
+          ),
       });
       if (reason) return refuse(reason);
     }

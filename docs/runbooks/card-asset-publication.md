@@ -6,17 +6,60 @@ erfordert die ausdrückliche Freigabe für ihren Umfang. Dieser Ablauf
 erteilt keine Freigabe. Die [Auslieferung](card-asset-delivery.md)
 bindet einen geprüften Stand an eine Softwareversion.
 
-## Veröffentlichter und anonym geprüfter Bestand
+## Veröffentlichter Bestand
+
+### MW-R22: deutscher Selbsttrash-Preis vom 30.12.2026
+
+[Spielbildkorrektur MW-R22](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-better-tests-f42-20261230) setzt ausschließlich die freigegebene deutsche Kostenformulierung von „Du warst nie hier“ mit genau einem Selbsttrash-Symbol. Die übrigen 2.929 Spielbildbindungen aus v11, alle elf bisherigen Spielarchive und Produktionsstand v10 bleiben erhalten.
+
+| Datei | Byte | SHA-256 |
+| --- | ---: | --- |
+| assets-game-better-tests-f42-20261230.index.json | 2.393.316 | 957355ac6dff995a94f01b8a4270bbdc39ee063f2d24696915e8c754639de6d3 |
+| assets-game-better-tests-f42-20261230-part-0001.zip | 513.574 | fb9dcd81d72d91a1bdba6734fe59ac660a8b5a3b54bbc6c8a9b689893b4800c0 |
+
+Bildbasis ist ffd5bdc0dd8803643cf6d734e76cc9556dec8e32. Release 504301231 wurde am 2026-12-30T17:42:32Z unveränderlich am Asset-Commit 5f71e274a58f2b06aa16bd21da0c0001bfad4ff1 veröffentlicht. Beide serverseitigen Digests und die GitHub-Attestierung stimmen mit den lokalen Dateien überein. Das neue Bild ist bytegleich zur bereits unter Firefox und offline geprüften Korrektur: SHA-256 126142abb442a1daf15cbf30a67e343345ea25022948646f00eeaeb49338eec5, 513.324 Byte, 756 × 1056 Pixel.
+
+Die ausdrücklich freigegebene private OneDrive-Sicherung hat vier Dateien mit insgesamt 3.245.446 Byte ergänzt; alle vier sind synchronisiert. Plan-SHA-256 ist 8e346099ba32d4a103808d8744438dce26e9956e558d5cdc1ebb6e743c4930cb, Sicherungslisten-SHA-256 7bdeafd4ddec26934c5e941f81b9efca0837817f073998780a3352cd29f9468a. Freier Cloudspeicher wurde vor dem Kopieren geprüft. Keine neue vollständige Rücksicherungs- oder Frischabrufprobe; der normale inkrementelle Bezug prüft die aktuelle Auswahl.
+
+### Spielbilder v11 vom 30.12.2026
+
+[Spielbilder v11](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-v11) aktualisieren ausschließlich Pavit Bharat in DE, EN und FR. Alle drei Texte berücksichtigen den Run auf ein ungeschütztes Fort. Die übrigen 2.927 Zuordnungen, die zehn bisherigen Spielarchive und der Produktionsstand v10 bleiben erhalten.
+
+| Datei                           |      Byte | SHA-256                                                            |
+| ------------------------------- | --------: | ------------------------------------------------------------------ |
+| `assets-game-v11.index.json`    | 2.392.862 | `d23a720b8681619dc431e4699cf51b28db40d682dd54417599330c2887545d9f` |
+| `assets-game-v11-part-0001.zip` | 1.565.824 | `a30e0beefc21f9f6ffb644fbfd3eaadad444d3495e4593935cdd99f0e786767b` |
+
+Die Bildbasis ist `3563b8bc3d8983895eb6fd320b126d6a11530ba3`. GitHub veröffentlichte Release 504143511 am 2026-12-30T15:42:17Z mit unveränderlichem Tag am Asset-Commit `5f71e274a58f2b06aa16bd21da0c0001bfad4ff1`. Die GitHub-Attestierung und beide Prüfsummen stimmen. Paketbau und Plan mit dem v10-Index allein ergaben dieselben Dateien wie mit allen Vorgängerarchiven.
+
+OneDrive erhielt drei zusätzliche Dateien mit 2.730.483 Byte. SHA-256 des Plans ist `4c331adfb5a46d08f51b1e0b80c537a10043da0a7639c2187f9326f2fefc5fbb`, die der Sicherungsliste `6d2a880932b79f9d5944e1f99c195210127601adebe3bc4c5c8bc2292fa31068`. Für v11 waren die Rücksicherung aller 2.930 Spielbilder und der Abgleich der beiden Entwurfsdateien mit allen elf Archiven bereits abgeschlossen. Künftig erfolgen solche Vollprüfungen nur auf ausdrücklichen Auftrag.
+
+### Zehnte Auswahl vom 30.12.2026
+
+[Spielbilder v10](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-v10) und [Produktionsbilder v10](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-production-v10) ersetzen 30 Illustrationen und die zugehörigen 90 Kartenansichten in DE, EN und FR. Beim französischen Neusatz ändern sich teilweise Schriftbild und Umbruch. Alle Texte und Spielwerte bleiben gleich. Die 19 Archive aus v1 bis v9 werden weiterhin benötigt.
+
+| Datei                                 |       Byte | SHA-256                                                            |
+| ------------------------------------- | ---------: | ------------------------------------------------------------------ |
+| `assets-game-v10.index.json`          |  2.392.341 | `ba1a7343a78f546182179fab1b4d8a1b009fec7157882fc8e7cf3b004c4fd940` |
+| `assets-game-v10-part-0001.zip`       | 52.730.392 | `5fdcc0f09f4c3b186f1edaa884e6d554cc7c3eabda857f30b141b18fd8d30a19` |
+| `assets-production-v10.index.json`    |  1.109.820 | `84eeb12c7dcf3e407c864245fe4cd4af00c2061f15c288f0b94e2b61869b520a` |
+| `assets-production-v10-part-0001.zip` | 87.135.338 | `9ecd6136a59624d9dbf2736bc65021c1778735da712eb0a16563bfddbdad7e0b` |
+
+Die Bildbasis ist `f3f836d7111208f5d74c846cba8d9a0f30eba3a3`. Der Plan hat SHA-256 `c97228319c737f75ef89f937ed9ad8005059db28ba43c0c8348848b6812572d2`. Beide unveränderlichen Tags zeigen auf den Asset-Commit `5f71e274a58f2b06aa16bd21da0c0001bfad4ff1`. GitHub veröffentlichte die Releases 504037803 am 2026-12-30T14:22:40Z und 504039241 am 2026-12-30T14:22:47Z. Der Rückdownload der vier Entwurfsdateien, die Prüfung aller 21 Archive und beide GitHub-Attestierungen waren erfolgreich.
+
+Der anonyme Erstbezug übertrug 1.946.851.049 Byte für das Spiel und 3.317.894.550 Byte für die Produktion. Die Offline-Prüfung bestätigte 2.930 Spielbilder und 979 Produktionsquellen. Die Aktualisierung aus v9 übertrug einschließlich beider Indizes 143.367.891 Byte, der erneute Bezug 0 Byte.
+
+Nach automatischer Prüfung des freien Cloudspeichers kamen in OneDrive sechs Dateien mit 143.822.890 Byte hinzu. Die Synchronisierung aller 25 Dateien wurde vor und nach der Rücksicherung bestätigt. Die Rücksicherung aus dem synchronisierten OneDrive-Ordner in leere lokale Speicher gelang ohne erzwungenen Cloud-Download. Für `assets:backup --verify-only` gelten der oben genannte Planhash und die SHA-256 der Sicherungsliste `bea8dd6c16d54de988f5d61d223b2fd4f9a8f2d282330e1ecb9ba3fb99cff174`.
 
 ### Neunte Auswahl vom 30.12.2026
 
 [Spielbilder v9](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-v9) und [Produktionsbilder v9](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-production-v9) ersetzen 30 Illustrationen und 90 Kartenansichten in DE, EN und FR. Bei Nuri Fenn lautet der deutsche Untertyp jetzt „Kontakt“ statt „Connection“. Im Französischen ändern sich teilweise Schriftbild und Umbruch. Regeltexte und Spielwerte bleiben gleich. MW-C69 und MW-C72 verwenden jetzt eigene Originale. Die 17 Archive aus v1 bis v8 werden weiterhin benötigt.
 
-| Datei | Byte | SHA-256 |
-| --- | ---: | --- |
-| `assets-game-v9.index.json` | 2.385.119 | `42627b2429af9b128f204bf361e489b09ecef8658bf1907c4383be5aa816b5c4` |
-| `assets-game-v9-part-0001.zip` | 53.316.610 | `59e2abac4e129884a8f02f4a58686051da3b1856d73cdb6917ea45613ded0090` |
-| `assets-production-v9.index.json` | 1.107.201 | `9d603682f60857bd8b5f6387b82ae8b2642640dcd8c276f5b3e704b8b2bc25b5` |
+| Datei                                |       Byte | SHA-256                                                            |
+| ------------------------------------ | ---------: | ------------------------------------------------------------------ |
+| `assets-game-v9.index.json`          |  2.385.119 | `42627b2429af9b128f204bf361e489b09ecef8658bf1907c4383be5aa816b5c4` |
+| `assets-game-v9-part-0001.zip`       | 53.316.610 | `59e2abac4e129884a8f02f4a58686051da3b1856d73cdb6917ea45613ded0090` |
+| `assets-production-v9.index.json`    |  1.107.201 | `9d603682f60857bd8b5f6387b82ae8b2642640dcd8c276f5b3e704b8b2bc25b5` |
 | `assets-production-v9-part-0001.zip` | 89.842.877 | `5bd0a350cf056228e43bf6c40dd6d22a274a050786854c0c9df0d274275f7bdb` |
 
 Die Bildbasis ist `cfef7ca540c7c709907efa2b502b88ef80dd0098`. Der Plan hat SHA-256 `6af21ff9d95b25c2e60438ec453d638cdc80f94102d8cb62654a25efb39aec40`. Beide unveränderlichen Tags zeigen auf den Asset-Commit `5f71e274a58f2b06aa16bd21da0c0001bfad4ff1`. GitHub veröffentlichte die Releases 503626423 am 2026-12-30T08:25:17Z und 503627555 am 2026-12-30T08:25:23Z. Der Rückdownload der vier Entwurfsdateien, die Prüfung aller 19 Archive und beide GitHub-Attestierungen waren erfolgreich.
@@ -29,11 +72,11 @@ Nach automatischer Prüfung des freien Cloudspeichers kamen in OneDrive sechs Da
 
 [Spielbilder v8](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-v8) und [Produktionsbilder v8](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-production-v8) ersetzen 20 Illustrationen und die zugehörigen 60 Kartenansichten in DE, EN und FR. Beim französischen Neusatz ändern sich teilweise Schriftbild und Umbruch. Alle Texte und Spielwerte bleiben gleich. Die 15 Archive aus v1 bis v7 werden weiterhin benötigt.
 
-| Datei | Byte | SHA-256 |
-| --- | ---: | --- |
-| `assets-game-v8.index.json` | 2.377.990 | `d35e8cd47e31f6fa4e056ead2543fc3643d4d9ca0edb0abc140485efaf94fabf` |
-| `assets-game-v8-part-0001.zip` | 33.147.840 | `a364ff2a69de90bbd3707ee94330d7c29eab4fcea05646121291d71f166b5855` |
-| `assets-production-v8.index.json` | 1.109.829 | `e87587140b6134ee210bd560ab8010c5dcda511778bc22c26bb36b2ece78c1b5` |
+| Datei                                |       Byte | SHA-256                                                            |
+| ------------------------------------ | ---------: | ------------------------------------------------------------------ |
+| `assets-game-v8.index.json`          |  2.377.990 | `d35e8cd47e31f6fa4e056ead2543fc3643d4d9ca0edb0abc140485efaf94fabf` |
+| `assets-game-v8-part-0001.zip`       | 33.147.840 | `a364ff2a69de90bbd3707ee94330d7c29eab4fcea05646121291d71f166b5855` |
+| `assets-production-v8.index.json`    |  1.109.829 | `e87587140b6134ee210bd560ab8010c5dcda511778bc22c26bb36b2ece78c1b5` |
 | `assets-production-v8-part-0001.zip` | 54.481.562 | `0a6fa59b71d7e31409f2e863cf9abf6a88eda9ae0a6632847a953be8d7178b39` |
 
 Die Bildbasis ist `2c77806f943e9480f562f0c62419803115560415`. Der Plan hat SHA-256 `cb57ef7d025cbb30e8f7946d5ce47ada6016b225b65b8b15f3016c5c19011212`. Beide unveränderlichen Tags zeigen auf den Asset-Commit `5f71e274a58f2b06aa16bd21da0c0001bfad4ff1`. GitHub veröffentlichte die Releases 502663997 am 2026-12-29T16:19:50Z und 502665003 am 2026-12-29T16:19:59Z. Der Rückdownload der vier Entwurfsdateien, die Prüfung aller 17 Archive und beide GitHub-Attestierungen waren erfolgreich.
@@ -46,11 +89,11 @@ Nach automatischer Prüfung des freien Cloudspeichers kamen in OneDrive sechs Da
 
 [Spielbilder v7](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-v7) und [Produktionsbilder v7](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-production-v7) enthalten 20 neue Illustrationen und 60 neue Kartenansichten in DE, EN und FR. Acht Karten tragen neue Stimmungstexte in allen drei Sprachen. Die 13 Archive aus v1 bis v6 werden weiterhin benötigt.
 
-| Datei | Byte | SHA-256 |
-| --- | ---: | --- |
-| `assets-game-v7.index.json` | 2.373.141 | `bdb70797e552fae17bed4de0e7258c007017763f7e7fdbe031c67b3037adcb74` |
-| `assets-game-v7-part-0001.zip` | 32.220.786 | `010fb12e190dba58886f6c98a2452fbd0bdcd80b53b60b0fd53d621e8037b167` |
-| `assets-production-v7.index.json` | 1.107.993 | `21536d622411d81f242cce507dbe43683c67c2809eea3c9f286ffb663872fad2` |
+| Datei                                |       Byte | SHA-256                                                            |
+| ------------------------------------ | ---------: | ------------------------------------------------------------------ |
+| `assets-game-v7.index.json`          |  2.373.141 | `bdb70797e552fae17bed4de0e7258c007017763f7e7fdbe031c67b3037adcb74` |
+| `assets-game-v7-part-0001.zip`       | 32.220.786 | `010fb12e190dba58886f6c98a2452fbd0bdcd80b53b60b0fd53d621e8037b167` |
+| `assets-production-v7.index.json`    |  1.107.993 | `21536d622411d81f242cce507dbe43683c67c2809eea3c9f286ffb663872fad2` |
 | `assets-production-v7-part-0001.zip` | 53.658.311 | `6bd6fc02fddf27267e46ee4929be9fa7b073bf8cf3acbdceb3a81ca391596ecf` |
 
 Die Bildbasis ist `ba7ce59f83dfaa36e46d0319ce0066731a70c85f`. Der Plan hat SHA-256 `3b683c3fb83b74d626543d2e3c8c1fb02dd6546f12ca42c0c6f2e76b64de4a85`. Beide unveränderlichen Tags zeigen auf den Asset-Commit `5f71e274a58f2b06aa16bd21da0c0001bfad4ff1`. GitHub veröffentlichte die Releases 502344620 am 2026-12-29T12:20:24Z und 502345411 am 2026-12-29T12:20:31Z. Der Rückdownload der vier Entwurfsdateien, die Prüfung aller 15 Archive und beide GitHub-Attestierungen waren erfolgreich.
@@ -63,11 +106,11 @@ Nach automatischer Prüfung des freien Cloudspeichers kamen in OneDrive sechs Da
 
 [Spielbilder v6](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-v6) und [Produktionsbilder v6](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-production-v6) enthalten 20 neue Illustrationen und 60 neue Kartenansichten in DE, EN und FR. 14 Karten tragen neue Stimmungstexte in allen drei Sprachen. Die elf Archive aus v1 bis v5 werden weiterhin benötigt.
 
-| Datei | Byte | SHA-256 |
-| --- | ---: | --- |
-| `assets-game-v6.index.json` | 2.368.292 | `700160a19e62fb46c68d847301540001db82ed887f6495b93c7b3cb5faf6fe1d` |
-| `assets-game-v6-part-0001.zip` | 31.857.748 | `65c99de9eb778d78284699233d87ad0d442a1c57c614a91ebc49046fafc52bb6` |
-| `assets-production-v6.index.json` | 1.106.155 | `b23cc68beae433525d50ab665afe2a2c119358be990103697cb627ef5c4d27e3` |
+| Datei                                |       Byte | SHA-256                                                            |
+| ------------------------------------ | ---------: | ------------------------------------------------------------------ |
+| `assets-game-v6.index.json`          |  2.368.292 | `700160a19e62fb46c68d847301540001db82ed887f6495b93c7b3cb5faf6fe1d` |
+| `assets-game-v6-part-0001.zip`       | 31.857.748 | `65c99de9eb778d78284699233d87ad0d442a1c57c614a91ebc49046fafc52bb6` |
+| `assets-production-v6.index.json`    |  1.106.155 | `b23cc68beae433525d50ab665afe2a2c119358be990103697cb627ef5c4d27e3` |
 | `assets-production-v6-part-0001.zip` | 53.014.875 | `133ad8805c4d1048dc029a51e9f1e1171ef755ae7f02389f99add7a0b16d62b0` |
 
 Der Bildstand ist `0315b5b23be2a79819389ae220a10cc519c3c713`. Der Plan hat SHA-256 `0cac13410e96ff8cc757d48065aa8d4ea2f3be147df62152284aff6282786bd7`. Beide unveränderlichen Tags zeigen auf den Asset-Commit `5f71e274a58f2b06aa16bd21da0c0001bfad4ff1`. GitHub veröffentlichte die Releases 501334804 am 2026-12-28T19:04:10Z und 501335480 am 2026-12-28T19:04:18Z. Der Rückdownload der vier Entwurfsdateien, die Prüfung aller 13 Archive und beide GitHub-Attestierungen waren erfolgreich.
@@ -80,11 +123,11 @@ Nach automatischer Prüfung des freien Cloudspeichers kamen in OneDrive sechs Da
 
 [Spielbilder v5](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-v5) und [Produktionsbilder v5](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-production-v5) ersetzen 20 Illustrationen und 60 Spielbilder in DE, EN und FR. 14 Karten enthalten neue Stimmungstexte in allen drei Sprachen. Beide Bestände benötigen zusätzlich die neun unveränderten Archive aus v1 bis v4.
 
-| Datei | Byte | SHA-256 |
-| --- | ---: | --- |
-| `assets-game-v5.index.json` | 2.363.443 | `cf795a3ebb08abf75e3c263907b0568571fcf531ae7c52eb388b2efc51a2f784` |
-| `assets-game-v5-part-0001.zip` | 31.224.302 | `7c3c36c29acca269913f0f6b49b0bfc8cd5fbe1d9242946a1fc69a6d3652f3a7` |
-| `assets-production-v5.index.json` | 1.104.334 | `5dbab198450b8f3aaf6d85b3b964ee61323ac1f4a0fcbeb1d4eb7c242d8ad4d8` |
+| Datei                                |       Byte | SHA-256                                                            |
+| ------------------------------------ | ---------: | ------------------------------------------------------------------ |
+| `assets-game-v5.index.json`          |  2.363.443 | `cf795a3ebb08abf75e3c263907b0568571fcf531ae7c52eb388b2efc51a2f784` |
+| `assets-game-v5-part-0001.zip`       | 31.224.302 | `7c3c36c29acca269913f0f6b49b0bfc8cd5fbe1d9242946a1fc69a6d3652f3a7` |
+| `assets-production-v5.index.json`    |  1.104.334 | `5dbab198450b8f3aaf6d85b3b964ee61323ac1f4a0fcbeb1d4eb7c242d8ad4d8` |
 | `assets-production-v5-part-0001.zip` | 56.023.783 | `b7943a13614dd61c76a3767355298e5bae352013b0e676aac15a1caa01d9ea4d` |
 
 Der Bildstand ist `e2eddbcdca0a72e2b98c97f8fdce0ce7d0be5ef0`. Der Plan hat SHA-256 `dfcd8ef92748df79ffa69b1ee77c703bb0a640f8065068ee5a925acb127919df`. Beide unveränderlichen Tags zeigen auf den Asset-Commit `5f71e274a58f2b06aa16bd21da0c0001bfad4ff1`. GitHub veröffentlichte die Releases 499975553 am 2026-12-27T20:31:07Z und 499975845 am 2026-12-27T20:31:11Z. Der Rückdownload aller vier Entwurfsdateien, die Prüfung der elf Archive und beide GitHub-Attestierungen waren erfolgreich.
@@ -97,11 +140,11 @@ Nach automatischer Prüfung des freien Cloudspeichers kamen in OneDrive sechs Da
 
 [Spielbilder v4](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-v4) und [Produktionsbilder v4](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-production-v4) ersetzen 22 Illustrationen und die zugehörigen 66 Ansichten in DE, EN und FR. Elf Karten enthalten neue Stimmungstexte. Die beiden ZIPs ergänzen die sieben weiterhin benötigten Archive der Versionen v1 bis v3.
 
-| Datei | Byte | SHA-256 |
-| --- | ---: | --- |
-| `assets-game-v4.index.json` | 2.358.594 | `b36ef529c17c3e9a308ea050f67ab23001387c5a8614238d5c4335566ac655e6` |
-| `assets-game-v4-part-0001.zip` | 36.772.198 | `af724fc691fcb9163be7e56895bec64309a042d018f140f939d3cdb08de58e88` |
-| `assets-production-v4.index.json` | 1.102.516 | `9232013c547939df6fc85807971f2e1f5b51c3e0d1deb893e15ebc7f9a5f6fe9` |
+| Datei                                |       Byte | SHA-256                                                            |
+| ------------------------------------ | ---------: | ------------------------------------------------------------------ |
+| `assets-game-v4.index.json`          |  2.358.594 | `b36ef529c17c3e9a308ea050f67ab23001387c5a8614238d5c4335566ac655e6` |
+| `assets-game-v4-part-0001.zip`       | 36.772.198 | `af724fc691fcb9163be7e56895bec64309a042d018f140f939d3cdb08de58e88` |
+| `assets-production-v4.index.json`    |  1.102.516 | `9232013c547939df6fc85807971f2e1f5b51c3e0d1deb893e15ebc7f9a5f6fe9` |
 | `assets-production-v4-part-0001.zip` | 64.600.321 | `128278a24ae8db8e3cc27939cdce97ab24641ca3d73d929aa3a2f6a012836816` |
 
 Der NETGRID-Bildstand ist `49d82a580a5999050b2d717666049e61681293db`. Der Plan hat SHA-256 `c6878fa89a6ccf5530f7ff504c456902c96d89be13c56fa3448080b57ae6feea`. Beide unveränderlichen Tags zeigen auf den Asset-Commit `5f71e274a58f2b06aa16bd21da0c0001bfad4ff1`. GitHub veröffentlichte die Releases 499909089 am 2026-12-27T19:13:35Z und 499909617 am 2026-12-27T19:13:39Z. Der Rückdownload beider Entwürfe einschließlich der Prüfung aller neun Archive und beide Release-Attestierungen waren erfolgreich.
@@ -114,11 +157,11 @@ Nach automatischer Prüfung des freien Cloudspeichers kamen in OneDrive sechs Da
 
 [Spielbilder v3](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-v3) und [Produktionsbilder v3](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-production-v3) ersetzen gegenüber v2 genau 20 freigegebene Illustrationen und deren 60 Ansichten in DE, EN und FR. Die fünf ZIPs aus v1 und v2 bleiben erforderlich. Die beiden neuen ZIPs enthalten nur diese 80 geänderten Dateien.
 
-| Datei | Byte | SHA-256 |
-| --- | ---: | --- |
-| `assets-game-v3.index.json` | 2.353.289 | `d3fe405b3a2c566cdb91c7d7b98032d6e6c631007b3fb9a1fa90f02fb21598c4` |
-| `assets-game-v3-part-0001.zip` | 35.994.318 | `dcef6babe49c05f8ec38df7f15abb6ec8a4e8ef3cb707781e86c3324a96201e4` |
-| `assets-production-v3.index.json` | 1.100.630 | `da5e1cb25301faeb141d33d889728176ed051e8ff6f3f81723db94d9e6085099` |
+| Datei                                |       Byte | SHA-256                                                            |
+| ------------------------------------ | ---------: | ------------------------------------------------------------------ |
+| `assets-game-v3.index.json`          |  2.353.289 | `d3fe405b3a2c566cdb91c7d7b98032d6e6c631007b3fb9a1fa90f02fb21598c4` |
+| `assets-game-v3-part-0001.zip`       | 35.994.318 | `dcef6babe49c05f8ec38df7f15abb6ec8a4e8ef3cb707781e86c3324a96201e4` |
+| `assets-production-v3.index.json`    |  1.100.630 | `da5e1cb25301faeb141d33d889728176ed051e8ff6f3f81723db94d9e6085099` |
 | `assets-production-v3-part-0001.zip` | 61.445.651 | `c36883d1533bdc49ab7d37c1945d6cf4b5c0d6dca1d882860c16b730fc709a1d` |
 
 Bildbasis in NETGRID ist `2c4b4275d4d409820b693e439a151d35e7a96336`. Der Plan hat SHA-256 `2d9ad321e214a646bf57f8a07d453bfe99a203d1161a593c122e33acfe7f49e0`. Beide unveränderlichen Tags zeigen auf den Asset-Commit `5f71e274a58f2b06aa16bd21da0c0001bfad4ff1`. GitHub veröffentlichte die Releases 499779614 und 499780057 am 2026-12-27T16:53:24Z bzw. 2026-12-27T16:53:28Z. Beide Entwürfe wurden vor der Veröffentlichung zurückgeladen und einschließlich der älteren Archive geprüft. Beide Release-Attestierungen sind bestätigt.
@@ -238,7 +281,7 @@ Originalarchive aus dem [Paketbau](card-asset-packages.md) sowie dem
 [Produktionsbestand](card-asset-sync-local.md) einschließlich lokaler
 Vorgängerbindungen prüfen. Die bereits bestätigten Quell-SHA-256-Werte
 verwenden, nicht aus einem unbekannten Index selbst einen neuen Vertrauensanker
-machen. Private Originale und Rücksicherungsnachweis verbleiben ausschließlich
+machen. Private Originale und Sicherungsnachweis verbleiben ausschließlich
 bei Codex. Keine Scans, IMG07, Maintenance-Importe, Datenbanken, Kontodaten oder
 Schlüssel in Auswahlliste oder Veröffentlichung.
 
@@ -260,7 +303,7 @@ $ProductionTag = 'assets-production-v1'
 $PlanDir = Join-Path (Get-Location) 'output/publication-v1'
 $Backup = $null
 $Result = corepack pnpm --silent assets:stage-publication --root (Get-Location).Path --basis $Basis --game-index $GameDraft --game-index-sha256 $GameDraftSha --game-tag $GameTag --production-index $ProductionDraft --production-index-sha256 $ProductionDraftSha --production-tag $ProductionTag --out $PlanDir
-if ($LASTEXITCODE -ne 0) { throw 'Plan, private Sicherung oder Wiederherstellung fehlgeschlagen' }
+if ($LASTEXITCODE -ne 0) { throw 'Plan oder private Sicherung fehlgeschlagen' }
 $Backup = $Result | ConvertFrom-Json -ErrorAction Stop
 $PlanFile = Join-Path $PlanDir 'publication-plan.json'
 $Plan = Get-Content -Raw $PlanFile | ConvertFrom-Json
@@ -300,7 +343,7 @@ Voraussetzungen sind Windows 11 mit der Windows-Schnittstelle
 [StorageProviderQuotaUI](https://learn.microsoft.com/en-us/uwp/api/windows.storage.provider.storageproviderquotaui?view=winrt-26100),
 der angemeldete persönliche OneDrive-Client, PowerShell 7 und die
 integrierte Windows PowerShell 5.1 für den Zugriff auf Windows Runtime.
-Für die lokale Wiederherstellung muss Platz für die vollständigen Archive,
+Für die optional beauftragte Wiederherstellung muss Platz für die vollständigen Archive,
 entpackten Inhalte und beide Ansichten vorhanden sein.
 
 Vor der ersten Änderung in OneDrive prüfen `assets:stage-publication` und
@@ -317,8 +360,7 @@ Bei `--verify-only` oder ohne neue Dateien entfällt die Abfrage und
 `cloudSpace` ist `null`. Bei fehlenden oder ungültigen Werten, inaktivem
 Anbieter oder zu wenig Platz bricht der Lauf vor dem Kopieren ab.
 Nach Behebung den vorhandenen Plan wie unten beschrieben wiederaufnehmen.
-Die Abfrage reserviert keinen Platz. Die anschließende Synchronisierungs-
-und Rücksicherungsprüfung bleibt erforderlich.
+Die Abfrage reserviert keinen Platz. Die Synchronisierung muss vor der Veröffentlichung bestätigt sein.
 
 Unter `NETGRID/Sicherungen/Bildbestand` liegt je Plan ein eigener Ordner
 `paket-<Plan-SHA-256>` mit Plan, Indizes und `sicherungsumfang.json`.
@@ -328,14 +370,20 @@ Bildbestand), Größen und SHA-256. Neue ZIPs liegen einmal unter
 Produktionssicherungen bleiben an ihrem bisherigen Ort. Auch diese Ordner
 aufbewahren. Ein neuer Paketstand kann ältere Archive benötigen.
 
-Der Befehl wartet pro Statusprüfung bis zu 30 Minuten auf alle Dateien.
-Er rekonstruiert aus dem synchronisierten Ordner in leere lokale Speicher,
-prüft offline und bestätigt die Synchronisierung erneut. Der lokale
-JSON-Nachweis unter `output/asset-backup/` enthält Plan- und Listenhash,
-Tags, Indexhashes, Bindungszahlen und Zeitpunkt. Er dient der Prüfung
-des laufenden Auftrags. `copiedBytes` zählt neu abgelegte
-Dateien einschließlich der Liste. Die Probe erzwingt keinen neuen
-Cloud-Download. Für den [unabhängigen Cloudbezug](netgrid-asset-migration.md#bildsicherung-im-privaten-onedrive)
+Der reguläre Lauf prüft die lokalen Quellen und kopiert nur fehlende Dateien.
+Für Plan, Indizes, zugehörige neue Archive und Sicherungsliste wartet er einmal
+bis zu 30 Minuten auf die Synchronisierung. Ältere Archive bleiben an Ort und
+Stelle. Der Lauf prüft deren Pfad und Größe und liest keine alten Bildbytes.
+Bei historischen Speicherorten hilft die frühere Sicherungsliste.
+
+Der lokale Nachweis unter `output/asset-backup/` nennt Plan- und Listenhash,
+Tags, Indexhashes, Bindungszahlen und Zeitpunkt. `copiedBytes` zählt neu
+abgelegte Dateien einschließlich der Liste. `restoredFrom` bleibt im
+Normalbetrieb leer. Die Synchronisationsbestätigung belegt keine Rücksicherung.
+
+Nur bei ausdrücklich gewünschter Wiederherstellungsprobe prüft
+`assets:backup --verify-only` die vollständige Sicherung im leeren Speicher.
+Für einen [erzwungenen Cloudbezug](netgrid-asset-migration.md#bildsicherung-im-privaten-onedrive)
 bleibt die ausdrückliche Freigabe der Änderung des Cachezustands nötig.
 
 Bei Fehlern keine Veröffentlichung. Vorhandene Dateien bleiben erhalten.
@@ -383,7 +431,7 @@ Laufs ersetzt bei einer Wiederaufnahme die erneute Prüfung nicht.
 4. Eine separate Freigabe bindet die Veröffentlichung konkret an
    Plan-SHA, Repository, beide Tags, Index-SHA/-Größe, Asset-Namen,
    -Größen und -Hashes sowie ausgeschlossene Daten. Fehlt Freigabe oder
-   private Sicherungs-/Rücksicherungsnachweis: anhalten.
+   privater Sicherungsnachweis: anhalten.
 
 **Nur zur späteren freigegebenen Ausführung**, nicht Teil eines lokalen Tests:
 
@@ -420,7 +468,7 @@ einem anderen Repository verwenden. Die NETGRID-Basis steht im Index.
 function Assert-NetgridAssetBackup {
   if (!$Backup -or $Backup.planSha256 -cne (Get-FileHash -LiteralPath $PlanFile -Algorithm SHA256 -ErrorAction Stop).Hash.ToLowerInvariant() -or
       $Backup.basisCommit -cne $Basis -or $Backup.manifestSha256 -cnotmatch '^[a-f0-9]{64}$' -or
-      $Backup.restoredFrom -cne 'synchronized-folder' -or $Backup.synchronizedFiles -lt 3 -or
+      $Backup.synchronizedFiles -lt 3 -or
       $Release.releaseTag -cne $Tag -or
       @($Backup.results | Where-Object { $_.tag -ceq $Tag -and $_.kind -ceq $Release.kind -and $_.indexSha256 -ceq $Release.index.sha256 }).Count -ne 1) {
     throw 'Keine geprüfte private Sicherung für diesen Stand'
@@ -436,9 +484,9 @@ $Release = $Plan.releases | Where-Object kind -eq 'game'
 $Tag = $Release.releaseTag
 # Produktionsrunde: Where-Object kind -eq 'production'; eigenen Quellordner wählen.
 # $DraftArchiveDir = bestätigtes Verzeichnis des jeweiligen alten Draft-Index
-# $UploadDir, $ReadbackDir = neue, leere, getrennte lokale Verzeichnisse
-New-Item -ItemType Directory $UploadDir, $ReadbackDir -ErrorAction Stop | Out-Null
-if (@(Get-ChildItem -Force $UploadDir).Count -ne 0 -or @(Get-ChildItem -Force $ReadbackDir).Count -ne 0) { throw 'Verzeichnisse nicht leer' }
+# $UploadDir ist ein neues, leeres lokales Verzeichnis
+New-Item -ItemType Directory $UploadDir -ErrorAction Stop | Out-Null
+if (@(Get-ChildItem -Force $UploadDir).Count -ne 0) { throw 'Verzeichnis nicht leer' }
 function Assert-Asset($File, $Entry) {
   $Actual = Get-Item -LiteralPath $File -ErrorAction Stop
   if ($Actual.Length -ne $Entry.byteSize -or $Actual.Length -ge 2147483648) { throw "Größe falsch: $($Entry.name)" }
@@ -492,14 +540,9 @@ einen vorhandenen Draft 404 liefern. Eine solche Antwort ist keine Aussage
 über verlorene Uploads. Einen eigenen bestehenden Draft ausschließlich nach
 eindeutiger Zuordnung über die authentifizierte Release-Liste, seine ID,
 Tag, Zielcommit und die vollständige Asset-Liste fortsetzen. Bereits
-vorhandene Uploads nicht überschreiben, sondern vollständig zurücklesen
-und gegen den freigegebenen Plan prüfen.
-
-Vor Veröffentlichung mit Betreiberrecht erneut Draft, Tagziel, komplette
-Asset-Liste (einschließlich Seitenwechsel bei mehr als 100 Einträgen),
-Einzelgröße und Status abgleichen. Eine Digest-Metadatenangabe ist kein
-Byte-Nachweis. Jede Datei aus genau diesem Draft in ein leeres
-Readback-Verzeichnis herunterladen und unabhängig messen.
+vorhandene Uploads beibehalten. Vor der Veröffentlichung den Entwurf,
+das Tagziel, die vollständige Dateiliste, Status, Bytezahlen und die von
+GitHub gemeldeten SHA-256-Werte mit dem lokalen Plan abgleichen.
 
 ```powershell
 $Meta = gh api "repos/$Repo/releases/$ReleaseId" | ConvertFrom-Json
@@ -520,28 +563,15 @@ if ($Names.Count -ne $Entries.Count -or @($Names | Sort-Object -CaseSensitive -U
 foreach ($Entry in $Entries) {
   $Asset = $Remote | Where-Object name -ceq $Entry.name
   if ($Asset.state -ne 'uploaded' -or $Asset.size -ne $Entry.byteSize) { throw "Asset-Metadaten falsch: $($Entry.name)" }
-  if ($Asset.digest -and $Asset.digest -ne ('sha256:' + $Entry.sha256)) { throw "Server-Digest falsch: $($Entry.name)" }
-  gh release download $Tag --repo $Repo --pattern $Entry.name --dir $ReadbackDir
-  if ($LASTEXITCODE -ne 0) { throw "Draft-Readback fehlgeschlagen: $($Entry.name)" }
-  Assert-Asset (Join-Path $ReadbackDir $Entry.name) $Entry
+  if ($Asset.digest -cne ('sha256:' + $Entry.sha256)) { throw "Server-Digest falsch: $($Entry.name)" }
 }
 ```
 
 Bei einer Folgepublikation gehören ausschließlich neuer Index und
-`assets` in den aktuellen Draft. Die älteren `reusedArchiveSources`
-sind separat als bereits unveränderliche Releasequellen zu bestätigen;
-keine erneuten Uploads. Für die vollständige lokale `verifyPackageIndex`-
-Prüfung zusätzlich diese exakt vermessenen vorhandenen ZIPs unter ihren
-unveränderten Namen in das separate Prüfverzeichnis legen (nicht in
-`$UploadDir`); dann erst den gesamten aktuellen Bezug prüfen. Ablauf und
-unabhängige Fortschreibung je Bestand siehe [Auslieferung](card-asset-delivery.md).
-
-Den vollständigen Draft-Readback zudem lokal mit dem gemeinsamen
-`verifyPackageIndex` prüfen (siehe unten). Zulässiger Umfang,
-Dateinamen, Bytezahlen, SHA-256, vollständige ZIP-Inhalte und Zuordnungen
-müssen dem freigegebenen Plan entsprechen. Vor dem Publish die aktivierte
-Immutability und Freigabe für genau diese Liste nochmals bestätigen.
-Erst danach, separat je Tag:
+`assets` in den aktuellen Entwurf. Die früheren `reusedArchiveSources`
+stammen aus dem fest gebundenen Vorgängerindex. Das Kopieren der alten ZIPs,
+der Rückdownload und eine erneute Vollprüfung entfallen.
+Immutability und Freigabe für genau diese Liste vor Veröffentlichung bestätigen.
 
 ```powershell
 Assert-NetgridAssetBackup
@@ -555,8 +585,7 @@ gh release verify $Tag --repo $Repo
 Erwartet: richtiger Tag und Tagobjekt am bestätigten Commit (bei annotiertem
 Tag dessen Zielcommit zusätzlich prüfen), `isDraft:false`,
 `isImmutable:true`, Veröffentlichungszeit sowie unveränderte vollständige
-Asset-Liste. Die GitHub-Release-Attestation ist ein zusätzlicher Nachweis;
-sie ersetzt niemals die eigene Byte-Prüfung. Bei Abweichung keine
+Asset-Liste. Die GitHub-Attestierung mit den lokal geprüften Hashes vergleichen. Bei Abweichung keine
 vorhandene Veröffentlichung verändern, löschen, wiederverwenden oder
 einen Ersatz-Tag automatisch erzeugen.
 
@@ -569,6 +598,10 @@ Referenzen: [gh release create](https://cli.github.com/manual/gh_release_create)
 [REST release assets](https://docs.github.com/en/rest/releases/assets).
 
 ## 4. Unabhängiger anonymer Abruf nach Veröffentlichung
+
+**Nur auf ausdrücklichen Auftrag.** Im normalen Ablauf nach erfolgreicher
+Veröffentlichung die neue Auswahl binden und den [Abschluss](#abschluss-einer-bildrunde) dokumentieren.
+Der folgende vollständige Download dient einer separaten Erstinstallationsprobe.
 
 Erst nach erfolgreicher freigegebener Live-Veröffentlichung. Auf einem
 isolierten Rechner bzw. in einem eigenen frischen Text-Checkout des
@@ -656,23 +689,12 @@ if ($LASTEXITCODE -ne 0) { throw 'Produktions-ZIP-Abgleich fehlgeschlagen' }
 corepack pnpm assets:verify --kind production --root $TextRoot --basis $Basis --index $ProductionIndex --index-sha256 $ProductionRelease.index.sha256 --store $ProductionStore --target $ProductionTarget
 ```
 
-Dieselbe Offline-ZIP-Prüfung lässt sich vor der Veröffentlichung mit dem
-lokalen Draft-Readback (`<ReadbackDir>/<Tag>.index.json`) ausführen.
-`assets:verify` enthält keinen Netz- oder Archivabruf und erzeugt keine
-Auswahl. Erwartet: null Fehler, die vereinbarte Bindungsanzahl, passende
-Hash-Anzahl und unveränderte Inhaltshashes. Für neue Bildstände stets
-ausdrücklich die neue Freigabeliste; keine automatische Basisbildung.
-
-Codex dokumentiert getrennt je Bestand: Plan-/Index-SHA und -Bytezahl,
-tatsächlich veröffentlichte feste Tags und Tagobjekt, Immutability-Einstellung
-und Release-Metadaten, freigegebene Dateiliste, alle gemessenen Downloads,
-ZIP- und Offline-Nachweis, Bindungs-/Hashanzahlen und bestätigte externe
-private Sicherung samt Rücksicherung. Erst danach kann eine neue
-Softwarebasis zur jeweiligen späteren Auslieferung freigegeben werden.
-Die Veröffentlichung ändert weder aktive Auswahl noch Web-Bildroute, CI,
-Installer oder Linux-/VPS-Auslieferung.
-
 ### Abschluss einer Bildrunde
+
+Je Bestand Plan- und Index-SHA, Bytezahlen, feste Tags und Tagziel,
+GitHub-Release samt Unveränderlichkeit und Attestierung, Dateiliste und
+bestätigte private Sicherung dokumentieren. Eine optionale Vollprüfung
+nur vermerken, wenn sie tatsächlich stattgefunden hat.
 
 Vor der Bereinigung die geprüften Ergebnisse oben beim jeweiligen
 Paketstand festhalten. Für eine erneute Rücksicherung die SHA-256-Werte

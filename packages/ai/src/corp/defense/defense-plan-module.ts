@@ -1,3 +1,4 @@
+import { prepareDiscount } from "./optional-root-rez";
 import { legalActionResourceCost } from "../../runtime/action-cost";
 import {
   currentCorpIceStagingQuote,
@@ -1951,6 +1952,21 @@ function selectedDirectDefenseRoute(
         s.rezWindowVerdict === "productive" &&
         s.serverId === exactRezRoutes[0]!.projection.targetServerId,
     );
+    if (!access) {
+      const ice = exactRezRoutes[0].projection;
+      const preparation = signals
+        .filter(
+          (s) =>
+            s.phase === "rez_response" &&
+            s.rezWindowVerdict === "productive" &&
+            !s.rezRoute,
+        )
+        .flatMap((s) => defenseCandidates(context, s))
+        .filter((r) =>
+          prepareDiscount(context.input, ice, r.candidate.actionId),
+        );
+      if (preparation.length === 1) return preparation;
+    }
     return [
       ...(access ? defenseCandidates(context, access) : []),
       {

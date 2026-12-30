@@ -319,7 +319,10 @@ export function choosePlanFirstLiveAction(
           options.corpStrategyRequest?.scope === "portfolio" &&
             options.corpStrategyRequest.context.position.turnSerial > 0,
           options.corpStrategyRequest?.independentActions
-            ? { developAgenda: true }
+            ? {
+                developAgenda: true,
+                compareDefense: options.corpStrategyRequest.forecast?.compareDefense,
+              }
             : undefined,
         );
   if (

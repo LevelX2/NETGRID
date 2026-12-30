@@ -7,6 +7,23 @@ import { BASE_URL, openApp } from "./helpers/match-flow";
 test("Spieleliste behält Teilnehmerfilter, Status und eingeklappte Gruppen beim Aktualisieren und Reiterwechsel", async ({
   page,
 }) => {
+  await page.route("**/api/public/matches?*", (route) =>
+    route.fulfill({
+      json: {
+        version: "fixture",
+        matches: [{
+          matchId: "active-mixed",
+          status: "active",
+          matchMode: "human_runner_vs_corp_ai",
+          matchFormat: "rules_match",
+          cardPool: "originalset",
+          participantNames: { runner: "Ada", corp: "Oldboy" },
+          createdAt: "2026-12-30T12:00:00Z",
+          updatedAt: "2026-12-30T12:00:00Z",
+        }],
+      },
+    }),
+  );
   await openApp(page);
   const games = page.getByRole("button", {
     name: de.AppShell.navigation.games,
@@ -19,12 +36,14 @@ test("Spieleliste behält Teilnehmerfilter, Status und eingeklappte Gruppen beim
   await games.click();
   await expect(kind).toHaveValue("all");
   await kind.selectOption("mixed");
-  await active.click();
   await activeGroup.click();
+  await expect(activeGroup).toHaveAttribute("aria-expanded", "false");
+  await active.click();
   const checkSelection = async () => {
     await expect(kind).toHaveValue("mixed");
     await expect(active).toHaveAttribute("aria-pressed", "true");
-    await expect(activeGroup).toHaveAttribute("aria-expanded", "false");
+    await expect(activeGroup).toHaveCount(0);
+    await expect(panel.locator(".publicGameCard.active")).toBeVisible();
   };
   for (let i = 0; i < 2; i++) {
     const refreshed = page.waitForResponse((response) => {
@@ -35,7 +54,7 @@ test("Spieleliste behält Teilnehmerfilter, Status und eingeklappte Gruppen beim
     expect((await refreshed).ok()).toBe(true);
     await expect(panel.getByTestId("refresh-public-games")).toBeEnabled();
     await checkSelection();
-    await page.getByRole("button", { name: "Spiel", exact: true }).click();
+    await page.getByRole("button", { name: "Neues Spiel", exact: true }).click();
     await expect(panel).toHaveCount(0);
     await games.click();
     await checkSelection();
@@ -43,6 +62,8 @@ test("Spieleliste behält Teilnehmerfilter, Status und eingeklappte Gruppen beim
   await page.reload();
   await games.click();
   await checkSelection();
+  await panel.getByTestId("public-games-filter-all").click();
+  await expect(activeGroup).toHaveAttribute("aria-expanded", "false");
 });
 
 test("PIN before deck choice, matching standard decks and lobby reconnect", async ({
@@ -69,8 +90,12 @@ test("PIN before deck choice, matching standard decks and lobby reconnect", asyn
       .getByTestId("rules-format-select")
       .selectOption("revised_constructed");
     const advanced = host.getByTestId("advanced-match-options");
-    if ((await advanced.getAttribute("open")) === null)
-      await advanced.locator("summary").click();
+    const visibility = host.getByTestId("match-visibility");
+    await expect(visibility).toContainText(de.MatchStart.access.pin);
+    await expect(visibility).toContainText(de.MatchStart.visibility.yourReplay);
+    await visibility.getByRole("button", { name: de.MatchStart.visibility.editLabel }).click();
+    await expect(advanced.locator("summary")).toBeFocused();
+    await expect(advanced.getByTestId("match-start-spectators-toggle")).toBeVisible();
     await advanced
       .getByRole("combobox", {
         name: de.MatchStart.advanced.playerTime,

@@ -3,7 +3,8 @@ import type { ApiIssueArea } from "@netgrid/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useIssueWindow } from "./useIssueWindow";
-import { Bug, ExternalLink, Move, X } from "lucide-react";
+import { Bug, ExternalLink, Move } from "lucide-react";
+import { DialogCloseButton } from "./DialogCloseButton";
 import { useTranslations } from "use-intl/react";
 import { NETGRID_BUILD_INFO } from "../../lib/app-build-info";
 import { accountRequest, AccountClientError } from "../account/account-client";
@@ -239,15 +240,11 @@ export function ReportIssue({
                   <Move size={16} aria-hidden="true" />
                   {title}
                 </h2>
-                <button
-                  className="button iconOnly"
-                  type="button"
+                <DialogCloseButton
+                  label={t("close")}
                   disabled={busy || diagnosticBusy}
-                  onClick={() => dialog.current?.close()}
-                  aria-label={t("close")}
-                >
-                  <X size={17} />
-                </button>
+                  onDismiss={() => dialog.current?.close()}
+                />
               </header>
               {publicReporting && (
                 <>

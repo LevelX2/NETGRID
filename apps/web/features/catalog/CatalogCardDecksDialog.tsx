@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { DialogCloseButton } from "../app-shell/DialogCloseButton";
 import { useEffect, useId, useRef } from "react";
 import { useTranslations } from "use-intl/react";
 import type { CatalogCardDeckUsage } from "./catalog-card-decks";
@@ -42,14 +42,7 @@ export function CatalogCardDecksDialog({
       <section className="catalogCardDecksContent">
         <header className="catalogCardDecksHead">
           <h2 id={titleId}>{t("title", { card: cardTitle })}</h2>
-          <button
-            type="button"
-            className="button iconOnly"
-            aria-label={t("close")}
-            onClick={onDismiss}
-          >
-            <X size={18} aria-hidden="true" />
-          </button>
+          <DialogCloseButton label={t("close")} onDismiss={onDismiss} />
         </header>
         {status === "loading" ? (
           <p role="status">{t("loading")}</p>

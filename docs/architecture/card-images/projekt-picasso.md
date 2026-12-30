@@ -7,9 +7,10 @@ und zur Bedeutung der Karte passen. Die technischen Anleitungen bündelt die
 
 ## Aktueller Stand
 
-Die [aktive Auswahl](../../../data/card-assets/delivery-selection.json) ist
-v9. Gegenüber v1 haben 171 von 976 Karten eine andere Illustration.
-Für die nächste Auswahl bleiben 805 bisher unveränderte Motive.
+Die [aktive Auswahl](../../../data/card-assets/delivery-selection.json) verbindet
+Spielbilder v11 mit Produktionsbildern v10. Die Textkorrektur für Pavit Bharat
+in v11 ändert kein Motiv. Gegenüber v1 haben 201 von 976 Karten eine andere Illustration.
+Für die nächste Auswahl bleiben 775 bisher unveränderte Motive.
 
 | Runde | Paketstand | Ergebnis                                                                       |
 | ----- | ---------- | ------------------------------------------------------------------------------ |
@@ -19,13 +20,14 @@ Für die nächste Auswahl bleiben 805 bisher unveränderte Motive.
 | 4     | v5         | 20 Illustrationen. 14 Karten mit neuen Stimmungstexten.                        |
 | 5     | v6         | 20 Illustrationen. 14 Karten mit neuen Stimmungstexten.                        |
 | 6     | v7         | 20 Illustrationen, davon vier in früher CGI. Acht neue Stimmungstexte.         |
-| 7     | v8         | 20 Illustrationen. Alle Kartentexte und Spielwerte bleiben gleich.            |
+| 7     | v8         | 20 Illustrationen. Alle Kartentexte und Spielwerte bleiben gleich.             |
 | 8     | v9         | 30 Illustrationen. Nuri Fenn trägt auf Deutsch den Untertyp „Kontakt“.         |
+| 9     | v10        | 30 Illustrationen. Vier französische Drucke mit größerer Regelschrift.         |
 
-Die 172 Änderungen betreffen 171 Karten. „In dieser Reihenfolge“ (MW-R31)
-wurde zweimal überarbeitet. Bei v3 bis v9 erfolgte die Rücksicherung aus
+Die 202 Änderungen betreffen 201 Karten. „In dieser Reihenfolge“ (MW-R31)
+wurde zweimal überarbeitet. Bei v3 bis v10 erfolgte die Rücksicherung aus
 dem synchronisierten OneDrive-Ordner. Die
-[Veröffentlichungsdaten](../../runbooks/card-asset-publication.md#veröffentlichter-und-anonym-geprüfter-bestand)
+[Veröffentlichungsdaten](../../runbooks/card-asset-publication.md#veröffentlichter-bestand)
 enthalten die geprüften Paketstände und die Prüfsummen für eine erneute Rücksicherung.
 
 ## Woran wir eine Verbesserung erkennen
@@ -57,7 +59,7 @@ ursprünglichen Spielwelt spielen. Beispiele aus Runde 6 helfen bei der Auswahl.
   Angebote auf Bildtelefonen erklären, warum Crash mehr Auswahl verschafft.
 - **Danshi License** lässt den Runner Tags entfernen.
   [Danshi ID](https://deaduplink.com/cyberpunk-2020-knowledge-base/corporations/danshi-id)
-  wird im *Chromebook 1* mit einem Gerät für Dienstausweise in Verbindung
+  wird im _Chromebook 1_ mit einem Gerät für Dienstausweise in Verbindung
   gebracht. Die abziehbare Fahndungsfolie auf dem Passbild ist unsere
   Deutung. Ob diese Lizenz mit genau diesem Gerät entstand, bleibt offen.
 - **Vienna 22** gibt nach erfolgreichen Runs mehr Einblick ins HQ. Im
@@ -99,11 +101,11 @@ Pressemeldung kann die sichtbare Schnittkante einer Fotomontage mehr erzählen.
 5. **Sichern und veröffentlichen.** Nach dem
    [Veröffentlichungsablauf](../../runbooks/card-asset-publication.md)
    den konkreten Plan freigeben lassen. Freien Cloudspeicher prüfen,
-   nur fehlende Dateien sichern, Synchronisierung und Rücksicherung
-   prüfen. Die freigegebenen Pakete als Entwürfe hochladen, zurückladen,
-   mit dem Plan abgleichen und erst dann veröffentlichen.
-   Anonymen Erstbezug, Aktualisierung, erneuten Bezug und Offline-Betrieb
-   prüfen. Die lokale Integration nach `main` braucht eine eigene Freigabe.
+   nur fehlende Dateien sichern und die Synchronisierung bestätigen.
+   Die neuen Uploads mit dem Plan abgleichen, veröffentlichen und die
+   GitHub-Attestierung prüfen. Nur auf ausdrücklichen Auftrag eine
+   Rücksicherung oder einen vollständigen Erstbezug durchführen.
+   Die lokale Integration nach `main` braucht eine eigene Freigabe.
 
 ## Was nach einer Runde bleibt
 
