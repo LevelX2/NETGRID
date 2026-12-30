@@ -36,12 +36,12 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 
 | Gegenstand | Belegter Stand |
 | --- | --- |
-| Produktstand | CHR-06a.5 ist lokal fachlich abgenommen; aktueller Produktkandidat `94c873c4da29718a310d0d79b15201fc00b77f90`. Ausgang ist CHR-06a.4 in `45326c1315`, einschließlich des früheren main-Abgleichs `0b7cafc3ff`. Keine Übernahme oder Veröffentlichung dieser lokalen Pakete; letzter eigener veröffentlichter Produktstand bleibt CHR-06a.2 in `cfc1ec88a0` |
+| Produktstand | CHR-06a.5 ist lokal fachlich abgenommen (`4d67b4a4b8`). Zusätzlich sind die nativen Herkunfts-, Root- und Dispatcher-Schritte von CHR-06b.1 bis `88ee9ae8ab` unabhängig abgenommen. Die vollständige Inspektionschronik fehlt noch. Der feste erreichbare Ausgangscommit des nächsten Dot-Pakets steht auf dessen Auftragsseite; eine Branchbereitstellung ist keine Übernahme nach main |
 | Eigener Arbeitsbereich | `codex/chronik-rework` in `C:/Users/Lui/.codex/worktrees/chronik-rework/NETGRID`; main entwickelt sich durch andere Threads weiter |
-| Gesamtgoal | Aktiv; fortlaufende lokale Umsetzung CHR-01 bis CHR-15 bis zur unabhängigen Gesamtabnahme |
-| Gesonderter Paketzyklus | 30-Minuten-Dot-Zyklus pausiert. Der aktuelle Zielauftrag arbeitet lokal weiter; keine neuen Dot-Aufträge oder automatische Reaktivierung |
+| Gesamtgoal | Das persistente Gesamtgoal wurde vom Nutzer gelöscht. Die weitere Umsetzung erfolgt über den ausdrücklich neu beauftragten Dot-Paketzyklus; kein paralleles lokales Umsetzungsgoal |
+| Gesonderter Paketzyklus | Vom Nutzer erneut beauftragt: P2-Paket an Dot, alle 30 Minuten Rückgabe prüfen, unabhängig lokal abnehmen, nach main übernehmen und normal pushen, danach die nächste abnehmbare Einheit einreihen. Tatsächlicher Zeitplan- und Auftragsstatus im privaten Wiederaufnahmejournal und im Space |
 | Zuletzt geprüftes Produktpaket | CHR-06a.5: Engine/Shared und Präsentation jeweils frisch unabhängig bestanden; bestätigte Befunde korrigiert und gezielt nachgeprüft |
-| Aktuelles Arbeitspaket | CHR-06b.1: gemeinsame begrenzte Stack-Inspektion einschließlich Pico und privatem Restordnen. Nativer Herkunftsschritt abgenommen; kurzlebiger Root-/Checkpointkontext angelegt. Seine Erzeugerweiterleitung sowie Öffnungs-, Fund-, Leer- und Restabschlussbelege und gemeinsame Darstellung bleiben offen. CHR-06a.5 bleibt die letzte vollständig abgenommene Chronikfunktion |
+| Aktuelles Arbeitspaket | CHR-06b.1a: native Kontextweiterleitung bis zum gemeinsamen Inspektionsowner. Anschließend abhängig CHR-06b.1b: öffentliche Belege und Shared-Leser; danach CHR-06b.1c: gemeinsame Ergebnisliste und Familienabnahme. Jeweils nur ein ausführbares eigenes Dot-Paket. CHR-06a.5 bleibt die letzte vollständig abgenommene Chronikfunktion |
 | Produktumfang | Chronikmodell ohne Tests: 138 Dateien/27.113 physische TS/TSX-Zeilen; gegenüber CHR-06a.4 +12 Zeilen, keine neue Modelldatei. Ausgang 25.677, insgesamt +1.436; keine Gesamtreduktion. CHR-06a.5: 8 Produktdateien +142/−29, Sprachkataloge +3, Tests/Hilfen +322; Dokumentation getrennt. Messbasis und offene Rückbauten bleiben erhalten |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
@@ -302,6 +302,27 @@ Choice-Services ihn nicht einmalig capturen und frische Kindcollector
 keine eigene Reservierung beginnen. Diese Weiterleitung, native
 Reportcarrier, öffentliche Belegleser und Ergebnisliste bleiben offen.
 
+**Nächste Dot-Einheiten.** CHR-06b.1a verbindet denselben kurzlebigen
+Übergangskontext mit sämtlichen nativen Erzeuger- und Fortsetzungswegen der
+begrenzten Stack-Inspektion. Mechanische Herkunft bleibt hashwirksam; reine
+Cursor bleiben von Spielersichten und Regelhash getrennt. Reale mehrfache
+automatische Leerabschlüsse, Shell-Wahl mit weiterer automatischer Quelle
+und Slot-7-Installation mit Inspektionsbeginn gehören zu dieser Abnahme.
+
+CHR-06b.1b folgt auf der von Codex abgenommenen und bereitgestellten Basis:
+native Reportcarrier ausdrücklich vom öffentlichen Effekttyp abtrennen,
+öffentliche Öffnungs-/Fund-/Leer-/Restbelege in den gemeinsamen Shared-Leser
+einordnen und verdeckte Top-/Restkarten schützen. CHR-06b.1c verwendet danach
+dieselben Belege in der vorhandenen Ergebnisliste, ersetzt nur belegte
+alte Meldungen und prüft DE/EN/FR, drei Sichten, Ausschnitte, Wiederholungen,
+Revisionen und unabhängige Folgen. Die Folgeeinheiten sind vor ihrer
+jeweiligen Übergabe anhand des tatsächlich abgenommenen Vorgängers zu
+konkretisieren; sie starten nicht parallel auf einer erfundenen Lieferbasis.
+
+Ein unterbrochener lokaler Consumer-Entwurf ist separat und vollständig
+gesichert. Er ist ungeprüft, gehört nicht zur Produktbasis und wird weder
+automatisch auf Dot-Ergebnisse angewendet noch integriert.
+
 Weitere abgenommene Bausteine umfassen gebundene Runzahlungen und
 Rückversetzungen, den gemeinsamen Primäreinstieg, Ziehinstallation mit
 Speicherwahl, Marker je öffentlichem ICE-Ziel, FIFO-Tagprävention,
@@ -512,10 +533,12 @@ weniger übertragene Daten noch kürzere Laufzeit.
 - Abgenommenen Paketstand lokal committen und mit seinem geprüften Baum
   sichern. Prüfergebnis, Scope, Grenzen und nächste Handlung müssen ohne
   Ursprungsdialog nachvollziehbar sein.
-- Der gesonderte Dot-Zyklus ist aktuell pausiert. Sein beauftragter Umfang
-  bei ausdrücklicher Fortsetzung lautet: Lieferung prüfen, gezielt testen,
-  unabhängig abnehmen, lokal nach main übernehmen, normal origin/main
-  pushen und genau ein nächstes kleines P2-Paket einreihen. Eine
+- Der Nutzer hat den Dot-Zyklus erneut beauftragt: Dot setzt die jeweilige
+  kleine P2-Einheit um. Codex prüft alle 30 Minuten auf Rückgabe, testet
+  gezielt, nimmt unabhängig ab, übernimmt lokal nach main, pusht normal
+  origin/main und reiht genau eine nächste ausführbare P2-Einheit ein.
+  Der benötigte geprüfte Cloud-Ausgangsstand wird auf dem eigenen
+  Chronikbranch am bestehenden origin bereitgestellt. Eine
   Dot-Lieferung ist noch keine lokale Abnahme. Ungeprüfte Kandidaten
   werden weder übernommen noch als Fortschritt gezählt.
 - Vor Integration prüfen, ob der Commit bereits in main enthalten ist.
@@ -526,10 +549,12 @@ weniger übertragene Daten noch kürzere Laufzeit.
   Dot erhält keine eigenen Integrations-, Push-, Zeitplan- oder
   Folgeauftragsrechte. Ein Nutzerstopp hat Vorrang.
 
-Der aktuell aktive Goalauftrag führt die restliche Umsetzung lokal aus.
-Main-Übernahme, Push, PR, neue Dot-Aufträge und Zeitpläne bleiben bis zu
-einem entsprechenden späteren Auftrag ausgesetzt. Die Worktree- und
-Reviewregeln gelten weiter.
+Das gelöschte Gesamtgoal wird nicht als lokaler Direktauftrag fortgeführt.
+Es gilt der erneut beauftragte Dot-Zyklus mit der oben genannten lokalen
+Abnahme und Integration durch Codex. Dot erhält nur die jeweilige
+Einheit; PRs und Veröffentlichungen außerhalb der genannten normalen
+GitHub-Sicherung bleiben ausgeschlossen. Die Worktree- und Reviewregeln
+gelten weiter.
 
 ## Offene Entscheidungen und Abschluss
 
@@ -561,7 +586,7 @@ erfüllt diese Grenze nicht.
 | [Laufende Dot-Aufträge](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c) | Auftrag, Rückgabe und lokale Abnahme des jeweiligen Pakets; nach Abschluss verwertbare Erkenntnisse hier beziehungsweise im zuständigen Vertrag pflegen |
 | Privates `docs/Berichte/Chronik-Rework/Arbeitsstand.md` im Worktree | Detaillierte Abnahme- und Wiederherstellungsnachweise; aktueller Wiederaufnahmekopf statt vollständiger Chronik lesen |
 | Private Originalpatches, gesicherte Entwürfe und Integritäts-/Prüf-/Übergabenachweise | Unabgenommene Arbeit, eindeutige Rückgaben und noch benötigte Abnahmen erhalten; vor späterer Entfernung aktuellen Bedarf prüfen |
-| Privates ursprüngliches Auftragsbündel im Hauptcheckout | Der pausierte Goaltext verweist noch auf diese Eingangsunterlagen; bis zur Ablösung dieses Lesepfads erhalten. Für aktuelle Entscheidungen führt diese Projektseite |
+| Privates ursprüngliches Auftragsbündel im Hauptcheckout | Ursprüngliche Auftragseingaben und gegebenenfalls noch benötigte Gegenproben bis zur gesonderten Bestandsprüfung erhalten. Der Goaltext ist gelöscht; für aktuelle Entscheidungen führen diese Projektseite und ihre technischen Referenzen. Keine Löschfreigabe |
 | Private Architekturprüfung `Architekturpruefung-78e01b64bb.md` | Eigenständige Vergleichsmessung und Abhängigkeitsanalyse mit dokumentierten Grenzen; keine automatische Entfernung |
 
 Die fortgeltenden Anforderungen und Gegenproben aus früheren Plan-,
