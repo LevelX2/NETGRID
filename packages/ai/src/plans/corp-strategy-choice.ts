@@ -371,7 +371,18 @@ function reviewActions(
         ? { conditionalValue: drawOrder.estimate.early }
         : {}),
       ...(step ? (step.known ? { effect } : { boundary: step.reason }) : {}),
-      ...(priced.length ? { value: Math.max(...priced) } : {}),
+      ...(priced.length
+        ? {
+            value: Math.max(...priced),
+            // A pending or pruned continuation can still improve this start.
+            // The number describes achieved endings only.
+            valueScope: slots.some(
+              (i) => outlooks?.[i]?.limited || outlooks?.[i]?.review?.pruned,
+            )
+              ? ("best_measured" as const)
+              : ("searched_ends" as const),
+          }
+        : {}),
     };
   });
 }

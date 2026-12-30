@@ -74,6 +74,7 @@ export type Price = {
   schedule?: import("./corp-score-schedule").ScoreSchedule;
   development?: ReturnType<typeof priceDevelopment>["development"];
   endings?: {
+    visit?: number;
     path: string[];
     handTempo?: ReturnType<typeof import("./corp-hand-outlook").preparedHand>;
     fort?: import("./corp-fort-opportunity").FortReceipt;

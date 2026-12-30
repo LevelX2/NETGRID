@@ -54,6 +54,8 @@ HQ und F&E zusammen fehlt, vergleicht H [bezahlbare Kombinationen](#wenn-das-gel
 H schätzt, ob ein Nachzug noch im laufenden Zug zu einem geschützten
 Wertungsfort führen kann. Im Run prüft Defense an jeder Schicht erneut,
 welche Kombination der verbleibenden ICE den Zugriff verhindern kann.
+Bei [Geld und ICE in anderer Reihenfolge](#erst-geld-oder-erst-ice)
+prüft die Suche auch den späteren Schutz einer noch offenen Zentrale.
 
 [Strategischer Gesamtkatalog](#strategischer-gesamtkatalog-als-zentrales-arbeitsprinzip) ·
 [Frühere Ergebnisse](#was-bisher-erreicht-wurde) ·
@@ -1430,6 +1432,47 @@ dass die [Verteidigung](corp-plan-contracts.md#gebundener-installations--und-rez
 den Erfolgseffekt berücksichtigt. Ob die Ausgabe dafür angemessen ist,
 bleibt offen. Die kontrollierten Varianten belegen die Entscheidungen
 und ihre Folgen. Einen Spielstärkegewinn belegen sie nicht.
+
+### Erst Geld oder erst ICE?
+
+Bei freien Aktionen bewertet H die Stellung zum nächsten Handlungsspielraum
+des Runners. Ein heute noch offener Zugang darf die Suchreihenfolge lenken.
+Er ist kein bleibender Abzug, wenn der Schutz rechtzeitig steht. Ein
+verdeckter Nachzug bleibt eine Informationsgrenze. Ohne vollständig
+gemessene Folge gibt es dafür nur eine gesonderte Schätzung.
+
+In der [Eröffnungsprobe](../../../packages/ai/src/simulation/meister-opening-hand.native.test.ts)
+hat die Corp fünf Credits, zwei Mauern und zwei Geldoperationen. Der
+Runner hat keinen Brecher. Früher verdrängte ein Einbau vor HQ die
+gleichrangige Mauer vor F&E nach einer Einnahme. Die tatsächlich erreichten
+Enden ließen F&E offen. Das kostete 238 Punkte für eine mögliche Niederlage
+und 24,87 für die Exposition. Die zwei Liquiditätspunkte ergaben −260,87.
+Der Abzug stammte aus der Endstellung. Der Fehler lag in der Auswahl
+der Fortsetzungen.
+
+| Von der Suche erreichte Reihenfolge | Credits nach den Klicks | Wert |
+| --- | --- | ---: |
+| Rauschwall vor F&E → Effizienzexperten → Forderungseinzug | 5 → 8 → 12 | +2 |
+| Forderungseinzug → Effizienzexperten → Rauschwall vor F&E | 9 → 12 → 12 | +2 |
+| Effizienzexperten → Rauschwall vor F&E → Forderungseinzug | 8 → 8 → 12 | +2 |
+
+Alle drei Wege lassen nach der Reserve für den Rauschwall neun Credits
+frei. H prüft die legalen Angebote und die zuständigen Module an jedem
+Schritt neu. Die Gegenprobe am gespeicherten Spielstand bestätigt alle
+drei Folgen mit unverändertem Zufallszähler. Gleiche bewertete Merkmale
+verlangen keinen identischen Zustandshash. Die Engine kann etwa die
+Reihenfolge der ausgespielten Karten unterscheiden. Deshalb werden
+Fortsetzungen und Ausführungsberechtigungen nicht zwischen Ästen kopiert.
+
+**Grenze des Befunds.** Auch andere Wege mit weniger freien Credits
+erreichen +2. Die Sättigung der Liquidität ab zwei freien Credits bleibt
+zu prüfen. In einem späteren Zug mit sichtbarem Mauerbrecher senkte der
+Kristallwall die maximal erreichbaren Punkte von elf auf vier. Der
+Datenwall 2.0 als dritte Schicht ließ das Maximum und die erwartete
+Exposition unverändert. Die Empfehlung mit −7 blieb trotz acht
+gleichauf liegender Alternativen mit −6 bestehen. Gesondert prüfen,
+wann eine belegbar bessere Gruppe die schwächere Referenz verdrängen
+darf und wie dabei die gemeinsame Finanzierung gewahrt bleibt.
 
 ### Früh ziehen und nach dem Aufdecken weiterplanen
 

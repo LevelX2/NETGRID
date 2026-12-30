@@ -1254,6 +1254,9 @@ export function preparePlanCompetition(
               e.option === i ? [first.length + j] : [],
             ),
           ].map((k) => ({
+            ...(offers[k]!.outlook!.endVisit !== undefined
+              ? { visit: offers[k]!.outlook!.endVisit }
+              : {}),
             path: offers[k]!.outlook!.steps.map((step) => step.type),
             total: scores[k]!,
             ...(tempo?.[k] ? { handTempo: tempo[k] } : {}),

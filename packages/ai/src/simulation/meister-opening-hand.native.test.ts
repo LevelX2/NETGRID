@@ -16,6 +16,141 @@ import {
   passRunnerAndDraw,
 } from "./meister-money-clicks.test-support";
 
+function orderOpening() {
+  const state = campaignOpening();
+  state.matchId = "meister-E-orders";
+  const board = RealEngineFixtureBuilder.forState(state).withCorpHqSize(0);
+  for (const id of [502, 491, 582, 444, 536, 493]) board.withCorpCardInHq(id);
+  expect(validateGameState(state).errors).toEqual([]);
+  return state;
+}
+
+function checkOpeningOrders(start: GameState, reverse: boolean) {
+  const { summary } = diagnose(start, "Maestro", corp, true, false, reverse);
+  const c = summary.probe.search!.strategicChoice!;
+  const { rows } = validateCompetitionPriceReceipt(c);
+  const obs = summary.observation!;
+  expect(obs.searchLimit).toBe(80);
+  const visits = obs.previews.filter((p) => typeof p.visit === "number");
+  expect(visits.length).toBeLessThanOrEqual(obs.searchLimit!);
+  expect(summary.owner).toBe("corp.defend_servers");
+  const rowsByAction = (definition: number, target?: string) => {
+    const action = summary.legal.find(
+      (a) => a.definition === definition && a.target === target,
+    )!;
+    const slot = c.bindings.findIndex((b) => b.action === action.id);
+    return { action, slot, row: rows!.find((r) => r.index === slot)! };
+  };
+  const wall = rowsByAction(491, "rd");
+  const experts = rowsByAction(502);
+  const collection = rowsByAction(493);
+  expect(summary.choice).toBe(wall.action.id);
+  const finalBoards = [];
+  for (const [head, second, third] of [
+    [wall, experts, collection],
+    [collection, experts, wall],
+    [experts, wall, collection],
+  ] as const) {
+    // Match exact copies and destinations, not just the three action types.
+    const expected = [second, third].map(({ action }) => ({
+      source: action.source,
+      server: action.target ?? null,
+    }));
+    const found = visits.filter(
+      (p) =>
+        p.option === head.slot &&
+        p.stop === "turn_complete" &&
+        p.followUps.length === expected.length &&
+        p.followUps.every(
+          (f, i) =>
+            f.source === expected[i]!.source &&
+            f.server === expected[i]!.server,
+        ),
+    );
+    expect(found).toHaveLength(1);
+    const end = found[0]!;
+    expect(head.row.endings?.find((e) => e.visit === end.visit)).toMatchObject({
+      path: [head.action.type, second.action.type, third.action.type],
+      total: 2,
+    });
+    expect(head.row.total).toBe(2);
+    expect(end.position!.after).toMatchObject({
+      cash: 12,
+      free: 9,
+      clicks: 0,
+      ice: 1,
+      overload: 0,
+      window: "measured",
+      attack: { rd: 0, rez: 3, terminal: false, maximum: 0, exposure: 0 },
+    });
+    expect(
+      c.actionReviews!.find((r) => r.action === head.action.id),
+    ).toMatchObject({
+      reason: "priced",
+      value: 2,
+      valueScope: "best_measured",
+    });
+    finalBoards.push(end.position!.after);
+    // Control the same sequence separately with freshly offered actions.
+    let board = start;
+    for (const { action } of [head, second, third]) {
+      board = play(
+        board,
+        read(
+          board,
+          "corp",
+          action.type,
+          action.source,
+          action.target as string | undefined,
+        ),
+      );
+    }
+    expect(board.corp.hq).toHaveLength(3);
+    expect(board.corp.credits).toBe(12);
+    expect(board.corp.servers.find((s) => s.id === "rd")!.ice).toEqual([
+      wall.action.source,
+    ]);
+    expect(board.randomCounter).toBe(start.randomCounter);
+    verifyReplay(start, board);
+  }
+  expect(finalBoards[1]).toEqual(finalBoards[0]);
+  expect(finalBoards[2]).toEqual(finalBoards[0]);
+  // An HQ opening must still get a funded R&D continuation.
+  for (const id of [444, 491])
+    expect(rowsByAction(id, "hq").row.attack.rd).toBe(0);
+  const draw = summary.legal.find((a) => a.type === "draw_card")!;
+  expect(c.actionReviews!.find((r) => r.action === draw.id)).toMatchObject({
+    reason: "conditional_value",
+  });
+}
+
+it.each([false, true])(
+  "measures equivalent opening orders with reversed offers %s",
+  (reverse) => {
+    checkOpeningOrders(orderOpening(), reverse);
+  },
+);
+
+it("keeps the attack price when the affordable walls no longer stop the Runner", () => {
+  const state = orderOpening();
+  RealEngineFixtureBuilder.forState(state)
+    .withRunnerProgramInstalled(141)
+    .withRunnerCredits(20);
+  state.runner.memoryUsed = 1;
+  expect(validateGameState(state).errors).toEqual([]);
+  const { summary } = diagnose(state, "Maestro");
+  const c = summary.probe.search!.strategicChoice!;
+  const { rows } = validateCompetitionPriceReceipt(c);
+  const wall = summary.legal.find(
+    (a) => a.definition === 491 && a.target === "rd",
+  )!;
+  const slot = c.bindings.findIndex((b) => b.action === wall.id);
+  const price = rows!.find((r) => r.index === slot)!;
+  expect(price.attack.rd).toBe(1);
+  expect(price.attack.terminal).toBe(true);
+  expect(price.total).toBeLessThan(0);
+});
+
 function supportPosition() {
   const state = campaignOpening();
   state.matchId = "meister-wall-support";

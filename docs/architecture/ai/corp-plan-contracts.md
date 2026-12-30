@@ -553,6 +553,20 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl.
    Wertungsmodul bestätigter Einbau gelangt in das verbleibende Suchbudget.
    Ein zweckgebundener Geldzug kann auf diesem Weg keinen anderen
    Empfänger wählen.
+   Im unabhängigen Vergleich prüft die Suche nach jedem bekannten
+   Zwischenschritt, welche Zentrale bei einem Zugende jetzt offen wäre.
+   Bei gleichem Rang kommt der passende, finanzierbare Schutz zuerst.
+   Konkurrieren mehrere eigenständige Geldoperationen mit einem solchen
+   Einbau, bleiben Auszahlung und Einbau getrennte Fortsetzungen. Am
+   letzten Klick kann das Schließen einer möglichen Verlustlinie vor der
+   weiteren Auszahlung geprüft werden. Jeder Schritt benötigt die frische
+   Engine-Projektion und die Zustimmung des Fachmoduls. Für den Endpreis
+   zählen nur die erreichten Zugenden mit ihrem jeweiligen Schutz.
+   Die private Diagnose ordnet den Preis über `endings[].visit` der
+   konkreten Projektion zu. `valueScope: best_measured` kennzeichnet bei
+   offenen oder aus Rang- und Platzgründen ausgelassenen Zweigen den
+   besten erreichten Wert. Er ist keine Obergrenze für den ersten Klick.
+   Siehe [Eröffnungsprobe](projekt-meister.md#erst-geld-oder-erst-ice).
 3. Ein unmittelbar verdeckter Kartenzug behält seinen Platz ohne gemessenen
    Endwert. Eine bedingte Schätzung wird gesondert ausgewiesen.
    Eine Teilwahl setzt eine messbare bisherige Wahl und mindestens eine
