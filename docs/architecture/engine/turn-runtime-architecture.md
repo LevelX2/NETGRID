@@ -361,6 +361,13 @@ Annahme und Verzicht durchlaufen dieselbe Auflösung. Erst nach der
 Antwort würfelt die nächste Quelle. Jeder angenommene Klick erhält eine
 eigene Bindung, auch bei gleicher Einschränkung.
 
+Alle Angebote werden in `corp_draw.mandatory_draw` vor der Pflichtziehung
+entschieden. Bis zur letzten Antwort stehen nur Annahme und Verzicht
+für die aktuelle Kopie zur Verfügung. Auch die automatische Ziehung und
+ein Ziehersatz warten. Entfällt die Ziehung vollständig, schließt die
+letzte Antwort den Zugbeginn ab. Angenommene Klicks bleiben während
+der Ziehphase gebunden und sind erst in der Aktionsphase nutzbar.
+
 Nach den übrigen Runner-Startquellen und Incubator ermittelt
 [`runner-start-virus-look.ts`](../../../packages/engine/src/game/turn/runner-start-virus-look.ts)
 die fälligen privaten Blicke aus den CardSpecs und den aktuellen
@@ -371,9 +378,8 @@ setzt nur diese Folge fort. Er startet weder die übrigen Zugbeginn-Effekte
 noch eine neue HQ-Stichprobe. Leere Zonen entfallen. Die Korp sieht
 Quelle, Zone und Anzahl, aber keine Auswahl des Runners.
 
-Beide Folgen sind Teil des Spielzustands. Der erste Wurf erfolgt weiterhin
-vor dem Pflichtziehen, die erste Entscheidung in der Korp-Hauptphase.
-Bei privaten Blicken kommt HQ vor F&E. Die offene Frage nach freier
+Beide Folgen sind Teil des Spielzustands. Bei privaten Blicken kommt HQ
+vor F&E. Die offene Frage nach freier
 Reihenfolge ist in [Proper Engine](proper-engine.md#ergebnisse-und-nächste-schritte-aus-rge-01)
 festgehalten.
 

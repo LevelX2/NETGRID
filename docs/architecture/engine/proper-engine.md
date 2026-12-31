@@ -142,7 +142,8 @@ bleiben vom historischen Prüfumfang getrennt.
   ist mit `474f761b72` auf lokalem `main`. [U48 bis U50](#gemeinsame-lokale-abnahme-von-u48-bis-u50)
   sind mit `325d8a99e7` ebenfalls lokal integriert. Die P28-Entscheidungen
   und vier Folgeaufträge sind mit `77510a938b` auf lokalem `main`.
-  [U51 und U52](#p2-aufträge-u51-bis-u54) sind im Worktree abgenommen.
+  [U51 und U52](#p2-aufträge-u51-bis-u54) sind mit `8825aa4d00` lokal integriert.
+  U53 ist im Worktree abgenommen. U54 liegt zur KI-Nacharbeit bei Dot.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -153,14 +154,14 @@ bleiben vom historischen Prüfumfang getrennt.
 ### Offene Arbeiten nach U39
 
 **Stand vom 01.01.2027.** Der Optimierungsplan ist mit `51fa0304f2` auf
-lokalem `main` integriert. U01 bis U52 sind abgenommen. Die 36 ursprünglichen
+lokalem `main` integriert. U01 bis U53 sind abgenommen. Die 36 ursprünglichen
 HIGH-Befunde und die drei später bestätigten Fehler aus P17 und P19 sind
 korrigiert. Die [neun Folgeaufträge](#dot-aufträge-nach-u39) wurden als
 fünf P2- und vier P3-Aufträge eingereiht und sind abgenommen.
 Die drei zuerst bestätigten Fehler aus P28 sind auf lokalem `main`
 behoben. Die fünf [Fachentscheidungen zu P28](#fachentscheidungen-zu-p28) ergeben
 vier weitere Korrekturen. Von den [P2-Aufträgen U51 bis U54](#p2-aufträge-u51-bis-u54)
-steht bei U53 die lokale Abnahme aus. U54 ist bei der KI-Planung blockiert.
+ist noch U54 offen. Dot hat die KI-Nacharbeit als P2 erhalten.
 Für Zugplan und Handreserve ist kein Fehler nachgewiesen.
 Den aktuellen Bearbeitungsstand
 führen die [Auftragsliste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
@@ -815,15 +816,12 @@ Die [historische Einordnung der Pflichtziehung](../../source/Netrunner%20Errata%
 als gleichzeitiger Zugbeginn-Effekt würde eine andere Reihenfolge erlauben.
 Auch dann wäre das Aufteilen eines einzelnen Effekts unzulässig.
 
-**Abweichung.** Der [Zugbeginn](../../../packages/engine/src/game/engine-runtime-internal/turn-corp-start-runtime-resolvers.ts#L460-L471)
-würfelt bereits. Das [Angebot](../../../packages/engine/src/game/engine-runtime-internal/turn-action-economy-runtime.ts#L613-L652)
-bleibt über die [Pflichtziehung](../../../packages/engine/src/game/legal-actions.ts#L513-L517)
-offen. Damit kennt die Korp vor der Entscheidung eine zusätzliche Karte.
-Die [vier Antwortkombinationen](../../../packages/engine/src/index-tests/proteus/action-economy-debt-suite.test.ts#L450-L493)
-belegen die Bindung der Kopien, schreiben aber auch diese falsche
-Reihenfolge fest. Beim Umbau vor der automatischen Ziehung anhalten.
-Ausstehende Quellen, RNG-Zähler, abgewiesene alte Antworten, Ziehersatz,
-leeres F&E, Wiederaufnahme und Replay gezielt prüfen.
+**Mit U53 korrigiert.** Vor der ersten Antwort konnte die Korp bereits
+eine sechste Karte ins HQ ziehen. Während eines offenen Angebots liefern
+die [legalen Aktionen](../../../packages/engine/src/game/legal-actions.ts)
+jetzt nur Annahme und Verzicht für genau diese Kopie. Auch die automatische
+Pflichtziehung wartet. Der [Zugbeginn](turn-runtime-architecture.md#fortsetzung-nach-einem-zugbeginn-angebot)
+endet bei vollständig entfallener Ziehung mit der letzten Antwort.
 
 **3 · RGE-05 S1-A · Zugplan.** Der [Controller-Vertrag](../ai/controller-contract.md#gewichtete-zugplanauswahl)
 und die [Engine](../../../packages/engine/src/game/randomized-turn-plan-selection.ts)
@@ -913,10 +911,34 @@ und die Gegenproben auf `325d8a99e7`. Stand am 01.01.2027
 
 | Auftrag | Ergebnis und offene Prüfung |
 | --- | --- |
-| [U51 · Credit-Verlust](https://chatgpt.com/space/page_95d7ec576440819190a9f86b5b063051) | Lokal abgenommen in `56796f0c47`. Alle fünf Belege aus 5a und die Nullzahlung stimmen. |
-| [U52 · Spielende](https://chatgpt.com/space/page_5029d5a2e0c88191ab8489269ffd1b96) | Lokal abgenommen in `d731c80e00`. Nach Flatline bleiben in den beiden Fällen aus 5b sechs bzw. drei Credits. |
-| [U53 · AI Board Member](https://chatgpt.com/space/page_0af3061fa8f881918989db98513d95d9) | Geliefert. Lokal alle vier Antwortkombinationen der beiden Kopien vor der Pflichtziehung, Wiederaufnahme und automatische Ziehung prüfen. |
-| [U54 · Edgerunner](https://chatgpt.com/space/page_822d7b5459c4819180616ef24c92111f) | Blockiert. Dot meldet in fünf von fünf KI-Gegenproben `missing_plan_module_coverage`. Vor der Abnahme die KI-Planung an das Rez-Fenster nach Installation von 116 bei zwei übrigen Installationen anbinden und Priorität, Wertung und Fortsetzung prüfen. |
+| [U51 · Credit-Verlust](https://chatgpt.com/space/page_95d7ec576440819190a9f86b5b063051) | Auf lokalem `main` über `56796f0c47`. Alle fünf Belege aus 5a und die Nullzahlung stimmen. |
+| [U52 · Spielende](https://chatgpt.com/space/page_5029d5a2e0c88191ab8489269ffd1b96) | Auf lokalem `main` über `d731c80e00`. Nach Flatline bleiben in den beiden Fällen aus 5b sechs bzw. drei Credits. |
+| [U53 · AI Board Member](https://chatgpt.com/space/page_0af3061fa8f881918989db98513d95d9) | Lokal abgenommen in `d567c78797`. Die Korp entscheidet über beide Kopien vor der Pflichtziehung. Automatik und KI verwenden die aktuellen Angebote. |
+| [U54 · Edgerunner](https://chatgpt.com/space/page_822d7b5459c4819180616ef24c92111f) | P2-Nacharbeit am 01.01.2027 auf derselben Seite freigegeben. Der Teilpatch bleibt bis zur gemeinsamen Abnahme zurückgestellt. |
+
+**U54 · KI-Nacharbeit.** Im Teilstand `b5c440b6ff` ermittelt die KI laut
+Dot die richtige Seite. Vier Gegenproben scheitern im Scheduler, eine bei
+der Planregistrierung (`missing_plan_module_coverage`). Ist Passen die
+einzige legale Aktion, soll die Regelauflösung greifen. Bei echten Alternativen
+müssen die zuständigen Pläne Nutzung und Verzicht abwägen. Die fünf
+Originalfälle, die native Ausführung und der gemeinsame Stand mit Engine
+und Chronik sind noch zu prüfen. Der Diff für die einzige mit U53 geteilte
+Datei `legal-actions.ts` bestand lokal `git apply --check`.
+
+**U53 · Lokale Abnahme auf `8825aa4d00`.** Alle drei Anlagen, acht Pfade
+und der Zielbaum `5429bd371b` stimmen mit Dots Manifest überein. Vor dem
+Fix gelang die verfrühte Ziehung im nativen Test. Danach bestanden 28
+Engine-, drei KI- und ein Chronikfall in DE, EN und FR aus beiden Sichten.
+Geprüft sind alle vier Antwortfolgen, getrennte Bindungen, ungültige und
+veraltete Antworten, Wiederaufnahme nach Tag-Vermeidung, Ziehersatz,
+leeres F&E, Zufallsjournal und Replay. Bei vertauschten verdeckten F&E-Karten
+bleiben beide Sichten und Aktionsangebote vor der Ziehung gleich.
+
+Annahme und Verzicht teilen sich lokal die Fortsetzung im Korp-Zugbeginn.
+Beide Antworten schließen auch eine übersprungene Ziehung korrekt ab.
+Die KI-Tests verwenden das Deck der Engine-Teststellung und den korrigierten
+Zeitpunkt. Die KI-Strategie bleibt unverändert. Gezielte Typprüfungen,
+Engine-Struktur, ChoiceSource und Paketgrenzen bestanden.
 
 **Gemeinsame Abnahme von U51 und U52.** Alle sechs Anlagen und beide
 Zielbäume geprüft. Auf `77510a938b` scheiterten vor der Korrektur sechs
@@ -3393,11 +3415,11 @@ Angebot nach jeder Antwort auf das erste verloren. Die
 merkt sich die noch ausstehenden Agenden. Erst nach Annahme oder Ablehnung
 würfelt die nächste Kopie. Jeder angenommene Klick bleibt an seine Quelle
 und die gewürfelte Aktion gebunden. Die [Regeltests](../../../packages/engine/src/index-tests/proteus/action-economy-debt-suite.test.ts)
-prüfen alle vier Antwortkombinationen. Bei den Würfen 4 und 3 kann die Korp
-erst den Credit nehmen und dann ziehen. Würfelt sie zweimal eine 2,
-verbraucht jede Creditaktion genau eine Bindung. Die alte Antwort ist beim zweiten
-Angebot ungültig. Die Reihenfolge zur Pflichtziehung ist ein separater
-Fehler, siehe [Fachentscheidungen zu P28](#fachentscheidungen-zu-p28).
+prüfen alle vier Antwortkombinationen. Bei unterschiedlichen Bindungen
+kann die Korp erst den Credit nehmen und dann ziehen. Bei zwei gleichartigen
+Bindungen für Credits verbraucht jede Creditaktion genau eine davon. Die alte Antwort
+ist beim zweiten Angebot ungültig. [U53](#p2-aufträge-u51-bis-u54) schließt
+alle Angebote vor der Pflichtziehung ab.
 
 **S3-B · Boardwalk und Deep Thought.** Nach dem Blick ins HQ fehlte
 der Blick auf die oberste Karte von F&E. Die
