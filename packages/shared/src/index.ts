@@ -249,6 +249,10 @@ export {
 } from "./turn-state";
 export {
   readPublicChroniclePart,
+  readAgendaPurgePayment,
+  type AgendaPurgePayment,
+  type AgendaPurgeReceipt,
+  type AgendaPurgeResult,
   CHRONICLE_START_SLOTS,
   CHRONICLE_DYNAMIC_START_BASE,
   COMPLETION_DRAW_PREFIXES,
@@ -272,7 +276,7 @@ export {
   type ChronicleReceipt,
 } from "./chronicle-sequence";
 export { readCompletionDrawReceipt } from "./completion-draw-receipt";
-export { readChosenExposureReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, readRevealedSearchInstallReceipt, readDiscardPriceHqReceipt, chronicleReceiptPresentationRole, readTurnStartTagRollReceipts, isTurnStartTagRollEffect, readTurnStartTagRollResult } from "./chronicle-receipt";
+export { readAgendaPurgeReceipt, readChosenExposureReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, readRevealedSearchInstallReceipt, readDiscardPriceHqReceipt, chronicleReceiptPresentationRole, readTurnStartTagRollReceipts, isTurnStartTagRollEffect, readTurnStartTagRollResult } from "./chronicle-receipt";
 export { isValidDrawInstallReceipt, isValidCreditGainReceipt, isValidWithdrawalReceipt, isValidDrawReplacementReceipt, drawReplacementTrashEffect } from "./chronicle-receipt";
 export {
   projectChronicleSequences,
@@ -337,6 +341,7 @@ export type {
   TemporaryProgramInstallReturn,
   AdvancementDistributionParameters,
   ChoiceRequest,
+  AgendaPurgeOrigin,
   StackInspectionAuthority,
   StackInspectionProfile,
   StackInspectionOrigin,

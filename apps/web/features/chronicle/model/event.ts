@@ -14,7 +14,7 @@ import { groupLabelFor } from "./grouping";
 import { applyCounterDetails } from "./counters";
 import { applyInstallationDetails } from "./installation";
 import { citySurveillanceChronicleDetails } from "./card-summary";
-import { hasStackInspectionPrimary, formatChronicleResultList, formatExposureReaction, stackInspectionLocalActionUse, revealedStackInstallLocalActionUse, hasChosenExposureClaim, hasHqBreachExposureClaim, chosenExposureLocalActionUse } from "./result-list";
+import { hasStackInspectionPrimary, formatChronicleResultList, formatExposureReaction, stackInspectionLocalActionUse, revealedStackInstallLocalActionUse, hasChosenExposureClaim, hasHqBreachExposureClaim, chosenExposureLocalActionUse, hasAgendaPurgeClaim, agendaPurgeLocalActionUse, agendaPurgePaymentRows } from "./result-list";
 import { chronicleSequencePresentation } from "./sequence-presentation";
 
 export function formatChronicleEvent(
@@ -103,15 +103,16 @@ export function formatChronicleEvent(
     return {...item,...(ordinary.actionUse && !item.actionUse && {actionUse:ordinary.actionUse})};
   }
   const chosenExposure = !event.chosenExposurePrimaryHandled && hasChosenExposureClaim(event);
-  if (chosenExposure || (!event.revealedStackInstallPrimaryHandled && hasRevealedStackInstallClaim(event.publicPayload))) {
+  const agendaPurge = !event.agendaPurgePrimaryHandled && hasAgendaPurgeClaim(event);
+  if (agendaPurge || chosenExposure || (!event.revealedStackInstallPrimaryHandled && hasRevealedStackInstallClaim(event.publicPayload))) {
     const sequence = chronicleSequencePresentation([event], normalized.cardPresentationsById);
     const claims = sequence.resultLists.claimsByEvent.get(event.eventId);
     const plan = sequence.resultLists.listsByAnchor.get(event.eventId)?.find(list =>
-      list.steps[0]?.step.part === (chosenExposure ? claims?.chosenExposurePrimary : claims?.revealedStackPrimary));
-    const currentAction = (chosenExposure ? chosenExposureLocalActionUse : revealedStackInstallLocalActionUse)(event,t);
+      list.steps[0]?.step.part === (agendaPurge ? claims?.agendaPurgePrimary : chosenExposure ? claims?.chosenExposurePrimary : claims?.revealedStackPrimary));
+    const currentAction = (agendaPurge ? agendaPurgeLocalActionUse : chosenExposure ? chosenExposureLocalActionUse : revealedStackInstallLocalActionUse)(event,t);
     const breachPrimary=chosenExposure && hasHqBreachExposureClaim(event);
     const ordinary = formatSemanticChronicleEvent(sequence.present(event),side,{
-      ...normalized,resultListOwnsAction:!breachPrimary,actionUse:currentAction??null,
+      ...normalized,resultListOwnsAction:!breachPrimary && !(agendaPurge && !plan && action==="score_agenda"),actionUse:currentAction??null,
       ...(claims?.actionSourceDefinitionId && {resultListSourceDefinitionId:claims.actionSourceDefinitionId}),
     });
     if (currentAction) ordinary.actionUse=currentAction;
@@ -119,13 +120,15 @@ export function formatChronicleEvent(
     if (!plan && breachPrimary && claims?.chosenExposurePrimary?.receipt.kind==="exposure" && claims.chosenExposurePrimary.receipt.phase==="breachClosed") return ordinary;
     const independentReaction = sequence.resultLists.reactionByEvent.get(event.eventId);
     const reactionItem = independentReaction ? formatExposureReaction(independentReaction,normalized.cardPresentationsById,t) : undefined;
+    const independentPayment=agendaPurge && !plan ? agendaPurgePaymentRows(event,t) : [];
     if (!plan) return {
       id:String(event.eventId),category:"system",importance:"important",visibility:"redacted",
-      diagnostic:chosenExposure?"chosen-exposure-invalid":"revealed-stack-install-invalid",hasProjectedOutcome:true,
+      diagnostic:agendaPurge?"agenda-purge-invalid":chosenExposure?"chosen-exposure-invalid":"revealed-stack-install-invalid",hasProjectedOutcome:true,
       title:t("panel.sequenceInvalid",{eventId:event.eventId}),chips:[],cardDetailLines:[],groupLabel:t("category.system"),
       ...(currentAction && {actionUse:currentAction}),
-      ...(!ordinary.diagnostic && (ordinary.hasProjectedOutcome===true || (breachPrimary && currentAction)) && {description:ordinary.title}),
-      ...((reactionItem || (!ordinary.diagnostic && ordinary.resultLines?.length)) && {resultLines:[
+      ...(!ordinary.diagnostic && (ordinary.hasProjectedOutcome===true || (breachPrimary && currentAction) || (agendaPurge && action==="score_agenda")) && {description:ordinary.title}),
+      ...((reactionItem || independentPayment.length || (!ordinary.diagnostic && ordinary.resultLines?.length)) && {resultLines:[
+        ...independentPayment,
         ...(reactionItem ? [{key:"exposure:reaction",text:reactionItem.title,cardDefinitionIds:reactionItem.cardDefinitionId===undefined?[]:[reactionItem.cardDefinitionId]}] : []),
         ...(!ordinary.diagnostic ? ordinary.resultLines??[] : []),
       ]}),
@@ -134,7 +137,7 @@ export function formatChronicleEvent(
     return {...item,...(currentAction && {actionUse:currentAction}),
       resultLines:[...(item.resultLines??[]),
         ...(!ordinary.diagnostic && (ordinary.hasProjectedOutcome===true || (breachPrimary && currentAction)) ? [{
-          key:chosenExposure?"exposure:local":"stackReveal:local",text:ordinary.title,
+          key:agendaPurge?"agendaPurge:local":chosenExposure?"exposure:local":"stackReveal:local",text:ordinary.title,
           cardDefinitionIds:ordinary.cardDefinitionId===undefined ? [] : [ordinary.cardDefinitionId],
         },...(ordinary.resultLines??[])] : [])],
     };

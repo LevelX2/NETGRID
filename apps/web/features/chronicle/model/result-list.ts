@@ -1,5 +1,5 @@
 import {
-  isCardDefinitionId, readPublicChroniclePart, readRevealedSearchInstallReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, readChosenExposureReceipt, readScopeExposureReaction, publicEventIdentity,
+  isCardDefinitionId, readPublicChroniclePart, readRevealedSearchInstallReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, readChosenExposureReceipt, readScopeExposureReaction, readAgendaPurgeReceipt, readAgendaPurgePayment, publicEventIdentity,
   type CardDefinitionId,
   type ChronicleSequence,
   type ChronicleStep,
@@ -33,6 +33,7 @@ type Claims = {
   measurementIndexes: Set<number>;
   exposure: boolean;
   chosenExposurePrimary?: PublicChroniclePart;
+  agendaPurgePrimary?: PublicChroniclePart;
   freeMaintenance: boolean;
   revealedSearchInstall: boolean;
   renderedSearchPrimary: boolean;
@@ -262,8 +263,46 @@ export function chosenExposureLocalActionUse(event: ChoiceEvent, t?: ChronicleTr
       (p.actionType !== undefined && p.actionType !== event.type)) return;
   return actionUseFromPayload(p,t);
 }
+/** Recognise the actual current owner, including a missing/corrupt part;
+ * unbound old presentation examples retain their original legacy path. */
+export function hasAgendaPurgeClaim(event: PublicGameEvent) {
+  const p=event.publicPayload;
+  return p.agendaPurgeChroniclePhase!==undefined || p.agendaPurgeChronicleSourceDefinitionId!==undefined || p.agendaPurgePayment!==undefined ||
+    (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part=>part?.receipt?.kind==="agendaPurge"));
+}
+export function agendaPurgePart(event: PublicGameEvent,cards?:PublicCardPresentationsById,language?:CardLanguage) {
+  const parts=(Array.isArray(event.publicPayload.chronicleParts)?event.publicPayload.chronicleParts:[])
+    .filter(part=>part?.receipt?.kind==="agendaPurge");
+  const part=parts.length===1?readPublicChroniclePart(parts[0]):undefined;
+  const facts=part&&readAgendaPurgeReceipt(event,part);
+  return part&&facts&&(!cards||[part.sourceDefinitionId,...facts.revealedDefinitionIds].every(id=>!!publicCardTitle(id,cards,language)))?{part,facts}:undefined;
+}
+export function agendaPurgeLocalActionUse(event: ChoiceEvent,t?:ChronicleTranslate) {
+  const p=event.publicPayload;
+  if (!(event.agendaPurgePrimaryHandled || hasAgendaPurgeClaim(event)) ||
+      (p.actor!=="runner" && p.actor!=="corp") ||
+      (p.actionType!==undefined && p.actionType!==event.type)) return;
+  return actionUseFromPayload(p,t);
+}
+/** The final action's independently emitted payment totals remain actual
+ * local facts even when the primary result claim is damaged. No balance or
+ * card/target inference; mismatching envelope mirrors cannot prove a fee. */
+export function agendaPurgePaymentRows(event: PublicGameEvent,t:ChronicleTranslate):ChronicleResultLine[] {
+  const p=event.publicPayload;
+  if (!hasAgendaPurgeClaim(event) || p.actor!=="corp" || event.type!=="resolve_choice" ||
+      (p.actionType!==undefined && p.actionType!==event.type)) return [];
+  const payment=readAgendaPurgePayment(p.agendaPurgePayment);
+  if (!payment) return [];
+  const {installCreditsPaid:install,rezAdditionalCreditsPaid:rez,rezAgendaPointsPaid:points}=payment;
+  for(const [key,amount] of [["effectDrivenAdditionalInstallCreditsPaid",install],["effectDrivenAdditionalRezCreditsPaid",rez],["effectDrivenRezAgendaPointsPaid",points]] as const) {
+    if (p[key]!==amount || (p.amounts?.[key]!==undefined && p.amounts?.[key]!==amount)) return [];
+  }
+  if (!install && !rez && !points) return [];
+  return [{key:"agendaPurge:payment",text:t("resultList.agendaPurgeAdditionalCosts",{install,rez,points}),cardDefinitionIds:[]}];
+}
 function supported(step: ChronicleStep, event: PublicGameEvent, cards?: PublicCardPresentationsById, language?: CardLanguage) {
   const receipt = step.part.receipt;
+  if (receipt.kind === "agendaPurge") return !!agendaPurgePart(event,cards,language);
   if (receipt.kind === "stackInspection") return stackInspectionRenderable(event,step.part,cards,language);
   if (receipt.kind === "revealedStackInstall") return revealedStackInstallRenderable(event,step.part,cards,language);
   if (receipt.kind === "revealedSearchInstall") return revealedSearchInstallRenderable(event, cards, language);
@@ -285,7 +324,7 @@ export function chronicleResultListPresentation(
   const reactionByEvent = new Map<MatchEventId, PublicGameEvent>();
   const presentations = sequences.flatMap(sequence =>
     sequence.condition === "continuous" ? [sequence] :
-      sequence.steps.every(step=>step.part.receipt.kind==="stackInspection" || step.part.receipt.kind==="revealedStackInstall" || chosenExposureReceipt(step.part)) ?
+      sequence.steps.every(step=>step.part.receipt.kind==="agendaPurge" || step.part.receipt.kind==="stackInspection" || step.part.receipt.kind==="revealedStackInstall" || chosenExposureReceipt(step.part)) ?
         sequence.steps.filter(step=>!(step.part.receipt.kind==="exposure" && step.part.receipt.phase==="breachClosed")).map(step=>({steps:[step],condition:"continuous" as const,anchor:step.event})) : []);
   for (const sequence of presentations) {
     if (!sequence.anchor) continue;
@@ -307,7 +346,8 @@ export function chronicleResultListPresentation(
       ((first.part.receipt.kind !== "stackInspection" && first.part.receipt.kind !== "revealedStackInstall") || matchesPrimary?.(anchor,first.part) === true) &&
       first.part.owner === anchor.publicPayload.actor &&
       first.part.sourceDefinitionId === source &&
-      (action === "play_event" || action === "play_operation" || action === "activated_card_ability");
+      (action === "play_event" || action === "play_operation" || action === "activated_card_ability" ||
+       (action === "score_agenda" && first.part.receipt.kind==="agendaPurge"));
     const ownsInstallation = first.part.step === 0 && first.part.receipt.kind === "stackInspection" &&
       matchesPrimary?.(anchor,first.part) === true && action === "install_card" &&
       anchor.publicPayload.actor === first.part.owner && anchor.publicPayload.cardDefinitionId === first.part.sourceDefinitionId;
@@ -338,6 +378,10 @@ export function chronicleResultListPresentation(
       if (receipt.kind === "stackInspection") {
         if (matchesPrimary?.(event,step.part)) claims.inspectionPrimary = step.part;
         if ("effectId" in receipt) claims.effectIds.add(receipt.effectId);
+      }
+      if (receipt.kind === "agendaPurge") {
+        claims.agendaPurgePrimary=step.part;
+        claims.actionSourceDefinitionId=plan.sourceDefinitionId;
       }
       if (receipt.kind === "effect") claims.effectIds.add(receipt.effectId);
       if (receipt.kind === "freeMaintenance") {
@@ -416,6 +460,20 @@ export function chronicleResultListPresentation(
       }
       claimsByEvent.set(event.eventId,claims);
     }
+    if (hasAgendaPurgeClaim(event)) {
+      const claims=claimsByEvent.get(event.eventId)??createClaims();
+      const local=agendaPurgePart(event,cards,language);
+      if (!claims.agendaPurgePrimary && local) {
+        const {part,facts}=local,ownsAction=part.step===0 && event.type==="score_agenda";
+        const plan:ResultListPlan={sourceDefinitionId:facts.sourceDefinitionId,owner:part.owner,anchor:event,
+          startId:part.startId,ownsAction,steps:[{step:{event:publicEventIdentity(event),part,slot:"agendaPurge"},event}]};
+        const anchored=listsByAnchor.get(event.eventId)??[];
+        anchored.push(plan);listsByAnchor.set(event.eventId,anchored);
+        claims.agendaPurgePrimary=part;claims.actionSourceDefinitionId=facts.sourceDefinitionId;
+        claims.ownsAction ||= ownsAction;
+      }
+      claimsByEvent.set(event.eventId,claims);
+    }
     if (!hasRevealedSearchInstallClaim(event)) continue;
     const claims = claimsByEvent.get(event.eventId) ?? createClaims();
     if (claims.revealedSearchInstall) continue;
@@ -444,6 +502,7 @@ export function chronicleResultListPresentation(
       event={...event,revealedStackInstallPrimaryHandled:true};
     if (hasChosenExposureClaim(byId.get(event.eventId) ?? event))
       event = {...event,chosenExposurePrimaryHandled:true,...(hasHqBreachExposureClaim(byId.get(event.eventId) ?? event) && {hqBreachExposurePrimaryHandled:true as const})};
+    if (hasAgendaPurgeClaim(byId.get(event.eventId)??event)) event={...event,agendaPurgePrimaryHandled:true};
     const claims = claimsByEvent.get(event.eventId);
     if (!claims) return event;
     if (claims.revealedSearchInstall) event = withoutRevealedSearchInstallPrimary(event);
@@ -521,6 +580,24 @@ export function chronicleResultListPresentation(
           delete payload[key];
         }
       }
+    }
+    if (event.agendaPurgePrimaryHandled) {
+      // Only this ability's original primary copies, never the generic
+      // score points, credit changes, resolvedEffects or actual hook facts.
+      const keys=["hiddenZoneAction","agendaAbility","agendaPurgeInstallContract","publicRevealDefinitionIds",
+        "publicRevealKind","revealKind","revealedCount","revealedIceCount","pendingTrashCount","installedIceCount",
+        "installedIceDefinitionIds","installedIceServerLabels","trashedCount","trashedDefinitionIds",
+        "agendaPurgeTargetChoiceCount","agendaPurgeRunnerReviewOpened","agendaPurgeRunnerReviewResolved",
+        "agendaPurgeTargetChoiceOpened","agendaPurgeTargetChoiceResolved"] as const;
+      const claim=(key:keyof PublicGameEvent["publicPayload"])=>{
+        const value=payload[key];
+        if(value===undefined)return;
+        if(payload.targets?.[key]===value){payload.targets={...payload.targets};delete payload.targets[key];}
+        if(payload.amounts?.[key]===value){payload.amounts={...payload.amounts};delete payload.amounts[key];}
+        delete payload[key];
+      };
+      for(const key of keys)claim(key);
+      if(payload.abilityId==="agenda_purge")claim("abilityId");
     }
     if (claims.freeMaintenance) {
       delete payload.freeMaintenanceOpened;
@@ -662,7 +739,32 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
         add(key,t("resultList.maintenanceDone",{target:cardName(id,cards,t)}),id?[id]:[]);
       } else if(receipt.phase==="declined") add(key,t("resultList.maintenanceDeclined"));
     }
-    if(chosenExposureReceipt(step.part)) {
+    if(receipt.kind==="agendaPurge") {
+      const facts=readAgendaPurgeReceipt(event,step.part);
+      if(!facts)throw Error("chronicle_agenda_purge_receipt_invalid");
+      if(facts.phase==="reviewOpened") {
+        add("agendaPurge:count",t("resultList.agendaPurgeRevealedCount",{count:facts.revealedDefinitionIds.length}));
+        for(const [i,id] of facts.revealedDefinitionIds.entries()) add(`agendaPurge:revealed:${i}`,t("resultList.agendaPurgeRevealed",{card:cardName(id,cards,t),position:i+1}),[id]);
+        add("agendaPurge:review",t("resultList.agendaPurgeReview"),[],true);
+      } else {
+        rows.delete("agendaPurge:review");
+        if(facts.phase==="targetsOpened") add("agendaPurge:targets",t("resultList.agendaPurgeTargets",{count:facts.installableCount}),[],true);
+        else if(facts.phase==="resolved") {
+          rows.delete("agendaPurge:targets");
+          for(const result of facts.results) {
+            if(result.kind==="trashed") add(`agendaPurge:result:${result.revealIndex}`,t("resultList.agendaPurgeTrashed",{card:cardName(result.definitionId,cards,t)}),[result.definitionId]);
+            else {
+              const location=result.kind==="installed"?exposedInstalledPosition(result.serverId,"ice",result.position,t):chronicleServerLabel(result.serverId,t);
+              add(`agendaPurge:result:${result.revealIndex}`,t(result.kind==="installed"?"resultList.agendaPurgeInstalled":"resultList.agendaPurgeInterrupted",{card:cardName(result.definitionId,cards,t),location}),[result.definitionId]);
+              if(result.installCreditsPaid || result.rezAdditionalCreditsPaid || result.rezAgendaPointsPaid)
+                add(`agendaPurge:cost:${result.revealIndex}`,t("resultList.agendaPurgeAdditionalCosts",{install:result.installCreditsPaid,rez:result.rezAdditionalCreditsPaid,points:result.rezAgendaPointsPaid}));
+            }
+          }
+          if(step.part.step===0) add("agendaPurge:count",t("resultList.agendaPurgeRevealedCount",{count:0}));
+          add("agendaPurge:closed",t("resultList.agendaPurgeClosed"));
+        }
+      }
+    } else if(chosenExposureReceipt(step.part)) {
       const facts=readChosenExposureReceipt(event,step.part);
       if (!facts) throw Error("chronicle_chosen_exposure_receipt_invalid");
       if ("scope" in facts) {
@@ -754,9 +856,9 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
     only.step.part.status!=="open" && rows.size===1
       ? revealedSearchInstallStandaloneTitle(only.event,cards,t) : undefined;
   return {
-    id:`${plan.anchor.eventId}:results:${plan.startId}`, category:"card",importance:"normal",visibility:"public", actor:only?.step.part.receipt.kind==="revealedStackInstall" && only.step.part.step>0 && (plan.anchor.publicPayload.actor==="runner" || plan.anchor.publicPayload.actor==="corp") ? plan.anchor.publicPayload.actor : plan.owner,
-    ...(actionUse ? {actionUse}:{}),title:standaloneTitle ?? t(plan.ownsAction && (action==="play_event"||action==="play_operation")?"resultList.played":plan.ownsAction && action==="activated_card_ability"?"resultList.activated":"resultList.source",{source}),
-    cardDefinitionId:plan.sourceDefinitionId,cardTitle:source,cardDetailLines:[],chips:[],groupLabel:t("group.card"),
+    id:`${plan.anchor.eventId}:results:${plan.startId}`, category:plan.steps[0]?.step.part.receipt.kind==="agendaPurge"?"agenda":"card",importance:plan.ownsAction && action==="score_agenda"?"important":"normal",visibility:"public", actor:only?.step.part.receipt.kind==="revealedStackInstall" && only.step.part.step>0 && (plan.anchor.publicPayload.actor==="runner" || plan.anchor.publicPayload.actor==="corp") ? plan.anchor.publicPayload.actor : plan.owner,
+    ...(actionUse ? {actionUse}:{}),title:standaloneTitle ?? t(plan.ownsAction && action==="score_agenda"?"resultList.agendaPurgeScored":plan.ownsAction && (action==="play_event"||action==="play_operation")?"resultList.played":plan.ownsAction && action==="activated_card_ability"?"resultList.activated":"resultList.source",{source}),
+    cardDefinitionId:plan.sourceDefinitionId,cardTitle:source,cardDetailLines:[],chips:[],groupLabel:t(plan.steps[0]?.step.part.receipt.kind==="agendaPurge"?"group.agenda":"group.card"),
     ...(!standaloneTitle && {resultLines:[...rows.values()]}),
   };
 }

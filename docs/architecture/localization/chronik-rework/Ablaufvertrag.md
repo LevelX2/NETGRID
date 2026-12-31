@@ -784,3 +784,39 @@ Kein früherer Preis/Quelle/Ergebnis aus einem fehlenden Anfang rekonstruieren;
 kein historischer Fallback für beschädigte aktuelle Marker. Andere Exposure-
 Profile behalten ihre eigene bereits gebundene Phase am selben gemeinsamen
 Owner. Kein neues Layout, Modusrückbau, Regelfork oder Replay-Reparatur.
+
+
+### Öffentliche Agenda-Vorlage (CHR-06b.11)
+
+Die vorhandene Score-Fähigkeit `reveal_top_rd_install_and_rez_ice_trash_rest`
+verwendet den tatsächlichen CardSpec-Parameter für den R&D-Präfix. Quelle
+ist die wirklich gewertete Korp-Agenda; bei der regulären verzögerten
+Score-Reaktion beginnt die Vorlage erst nach dem tatsächlichen Runner-Pass.
+Eine bezahlte Verhinderung erzeugt keine neue Vorlage. Native Score-Herkunft,
+Quellinstanz/-definition, Turn, Action-ID, Score-Version, ursprünglicher
+R&D-Präfix und aktuelle Wahl- und Ziel-/Variantenbindung bleiben am privaten
+Owner. Widersprüche werden vor Verbrauch/Mutation am bestehenden Owner
+abgelehnt; keine Rekonstruktion aus History, sichtbarem Titel oder Saldo.
+Der gemeinsame Cursor führt einen Beleg für den ganzen Ablauf. Nur passende
+redundante Präsentationskoordinaten sind hashneutral.
+
+`agendaPurge` unterscheidet den wirklichen Runner-Reviewbeginn, die offene
+obligatorische Ziel-/Rez-Variantenwahl und den wirklichen Abschluss. Leeres
+R&D endet direkt; Nicht-ICE oder tatsächlich nicht legal installierbares ICE
+bleiben getrennt von einer ausgeführten Installation, auch wenn ein nativer
+Installationshook sie unterbricht. Die tatsächlichen geordneten Definitionen,
+Ergebnispositionen, Fort-ID (einschließlich tatsächlich erzeugtem Remote)
+und gezahlten Zusatzkosten stammen vom vorhandenen Mutations-/Zahlungsowner.
+Keine neuen Regel- oder Zufallsmechanismen, keine private angebotene
+Zielvariantenliste, rohe Instanz-ID oder unaufgedeckte Karte im neuen
+öffentlichen Beleg.
+
+Shared-Leser/Sammler und dieselbe ResultList/Formatter/Panel übernehmen
+nur den eigenen aktuellen Primärbeleg und seine gebundenen Spiegel. Score
+und Agendapunkte, tatsächliche lokale Aktionsmarken, unabhängige Effekte
+und tatsächliche Zusatzkosten bleiben erhalten. Ein defekter aktueller
+Primärbeleg erzeugt eine Diagnose statt eines erfundenen Abschlusses;
+fehlende Anfangsschritte oder Mittellücken werden nicht rekonstruiert.
+Unbeanspruchte historische Meldungen und andere Receiptprofile bleiben
+getrennt erhalten. Kein Layout-/Modusrückbau und keine Migration alter
+offener Zustände.

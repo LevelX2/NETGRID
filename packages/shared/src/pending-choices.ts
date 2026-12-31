@@ -317,6 +317,8 @@ export type CorpForcedIceRezPaymentOption = {
 };
 
 export type ChoiceOption = {
+  /** Private native price bound to the current scored-agenda target/variant. */
+  agendaPurgeInstallQuote?: import("./chronicle-sequence").AgendaPurgePayment;
   /** Native install binding. Views receive only the public ICE position. */
   installIceId?: CardInstanceId;
   forcedIceRezPayment?: CorpForcedIceRezPaymentOption;
@@ -551,7 +553,18 @@ export type StackInspectionOrigin = StackInspectionProfile & {
   lookedCount: number;
 };
 
+export type AgendaPurgeOrigin = {
+  sourceCardId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  scoreStateVersion: number;
+  turnSerial: number;
+  scoreActionId: string;
+  revealedIds: CardInstanceId[];
+};
 export type ChoiceRequest = {
+  /** Private exact score and R&D prefix bound by the native Agenda Purge owner. */
+  agendaPurgeOrigin?: AgendaPurgeOrigin;
+  agendaPurgeChronicle?: import("./chronicle-sequence").ChronicleFlowCursor;
   /** Current mechanical binding; retained across the private remainder choice. */
   stackInspectionOrigin?: StackInspectionOrigin;
   /** Presentation-only cursor of the actual native inspection; never a live output context. */
