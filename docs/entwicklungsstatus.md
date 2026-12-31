@@ -61,8 +61,11 @@ a shared strength decision and seven groups of test helpers.
 [U29 through U32](architecture/engine/proper-engine.md#p2-aufträge-aus-p11-und-p12)
 are queued with Dot at P2. P14 verified the inventory. Of its 325 paths,
 44 changed again and another 59 joined the review scope by `4352d1cfbd`.
-Match those changes to current evidence before reviewing the remaining
-behavioral gaps.
+[P14 follow-up reviews](architecture/engine/proper-engine.md#p3-folgeprüfungen-zu-p14)
+are queued as 13 P3 tasks. The first five cover those 103 paths. The
+other eight cover 280 paths. The JSON fixture passed local review.
+For 47 paths the GitHub version differs or is missing. Check outstanding
+claims against the local version before closing P14.
 
 ### Better Tests
 
