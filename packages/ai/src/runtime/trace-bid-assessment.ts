@@ -207,17 +207,23 @@ export function assessTraceBidCandidates(
         left.optionId.localeCompare(right.optionId),
     );
   const rationalTarget = ranked[0]!.bid;
+  // No response can change the outcome here. Once the priced guarantee
+  // wins, neither nearby bids nor polarized edges may buy a certain loss.
+  const variation =
+    rationalTarget === ceiling && maximumRunnerStrength === currentLink
+      ? [ranked[0]!]
+      : ranked;
   const tolerance = stakesTolerance(stakes);
-  let rational = eligibleUtilities.filter(
+  let rational = variation.filter(
     (candidate) => ranked[0]!.utility - candidate.utility <= tolerance,
   );
   if (rational.length === 1 && stakes !== "terminal") {
-    const neighbor = ranked.find(
+    const neighbor = variation.find(
       (candidate) => candidate.optionId !== rational[0]!.optionId,
     );
     if (neighbor) rational = [...rational, neighbor];
   }
-  if (behavioralBias === "polarized") {
+  if (behavioralBias === "polarized" && variation.length > 1) {
     for (const edge of [eligibleUtilities[0], eligibleUtilities.at(-1)]) {
       if (
         edge &&

@@ -2053,6 +2053,10 @@ erfolgreiche Gebot. Classic-Credits allein erzeugen keine Linkstärke; gedruckte
 Base-Link-Umrechnung und Gleichstandsregel bleiben maßgeblich. Zusätzliche
 After-Reveal-Link-/Abbruchfähigkeiten oder unbekanntes Rig begründen keine
 solche Garantie. Variable Effektmengen behalten ihren eigenen Vergleich.
+Kann der Runner seinen sichtbaren Link nicht erhöhen und bewertet die Corp
+die bezahlbare Garantie höher als das Sparen, bleibt allein dieses Gebot
+in der Auswahl. Auch Nachbargebote und Randwerte dürfen dann keinen sicheren
+Fehlschlag ergänzen.
 Die Variation und Engine-RNG-Bindung ändern weder Root noch Action oder Choice.
 Auf Runnerseite stammen Linkzuwachs und ein erforderlicher sicherer
 Stärkeboden aus derselben gebundenen Engine-Choice. Der bezahlte Betrag wird
