@@ -56,7 +56,17 @@ mit unterschiedlichen Ursachen. In Start 1 verpasst Defense eine
 [bezahlbare Kombination vor F&E](#warum-die-äußere-aktivierung-in-start-1-zählt).
 Sie verhindert im Gegenlauf den siegbringenden Zugriff. Ein zweiter
 unabhängiger Fall für denselben Fehler fehlt.
-Die reguläre Spielweise bleibt gleich. Etappe 5 steht aus.
+In Etappe 4 blieb die reguläre Spielweise gleich.
+
+**Etappe 5 ist umgesetzt.** Die [Gegenproben in weiteren Deckfamilien](#gegenproben-in-weiteren-deckfamilien-in-etappe-5)
+bestätigen einen gemeinsamen Finanzierungsfehler beider Bots.
+Nach dem Übertragen von zwei Markern konnten zwei weitere Auszahlungen
+die Wertung von *Konzernkrieg* von null auf 24 Credits verbessern.
+Die Engine weist jetzt aus, wie oft die Quelle noch zahlen kann.
+Die vorhandene Finanzierungssuche nutzt diesen Bestand.
+Für die Reihenfolge der Suche und den Umgang mit bedingter ICE-Abwehr
+ergeben die Gegenproben keine allgemeine Änderung. H bleibt die reguläre
+Suche. Die Spielstärke ist offen. Etappe 6 hat nicht begonnen.
 
 **Heute im Spiel.** Oldboy Bot bleibt [Standard](controller-contract.md#corporation-ki), [Maestro Bot H](../../../packages/ai/src/runtime/maestro.ts) ist wählbar.
 In `main` sind die Korrekturen der zehn Planmodule, die Erweiterungen bis S/T und die [Werkstattkorrektur](#eine-offene-entscheidung-des-runners) enthalten.
@@ -792,7 +802,9 @@ Diebstähle bei bekanntem Risiko belegen für sich keinen Fehler beim Rez.
 Danach ist die verlorene Geldfolge aus 091 der erste Prüffall für die
 Verteilung der Suche über mehrere Deckfamilien. Für eine pauschale
 Bevorzugung von Grundgeld, nützlichen Forts oder der bisherigen
-Fortsetzung reicht der Befund nicht. Beide Etappen bleiben offen.
+Fortsetzung reicht der Befund nicht. Die [Abwehrprüfung](#eingeplante-und-tatsächliche-abwehr-in-etappe-4)
+und die [Gegenproben zur Suchverteilung](#zwei-verschiedene-fortsetzungen-der-kampagne)
+liegen inzwischen vor.
 
 #### Wahl zwischen besseren Agendaeinbauten
 
@@ -1492,6 +1504,11 @@ Die [erste Messung und die beiden Kontrollstellungen](#eingeplante-und-tatsächl
 
 ### 5. Häufige Ursachen in anderen Deckfamilien prüfen
 
+**Ergebnis.** Die [Übertragungsprüfung](#gegenproben-in-weiteren-deckfamilien-in-etappe-5)
+trennt fehlende Suchbesuche, eine gebundene Folgeaktion und die
+tatsächlich fehlende Auskunft über wiederholte Auszahlungen. Nur für
+den letzten Punkt war eine Verhaltensänderung begründet.
+
 Die nächste Aufgabe ergibt sich aus der Nachzählung und der Wirkung der ersten Korrektur. Je Ursache eine andere Deckfamilie und einen Gegenfall mit genau einer geänderten Voraussetzung prüfen. Gibt es keinen übertragbaren Fehler, endet die Prüfung dort. Je nach Befund kommen diese [Modulproben](../../runbooks/corp-plan-module-review.md#konkrete-gegenproben-je-modul) infrage.
 
 - **Fehlende Bewertung.** Bei [Scheinoperationen und Konzernkrieg](#scheinoperationen-und-konzernkrieg) Zulassung, Engine-Projektion, Bindung und Reihenfolge der Zahlungen auseinanderhalten. Bei der [Werkstatt unter Gleis vier](#eine-offene-entscheidung-des-runners) nur eine unter allen offenen Antworten gemeinsame Schutzwirkung ansetzen.
@@ -1701,7 +1718,8 @@ zeigen, warum die Ausnahme auf den Sieg im nächsten Zug begrenzt bleibt.
 
 ### Nächste Gegenproben
 
-Die Tabelle nennt geeignete Kontrollfälle. Welche davon in Etappe 4 und 5 nötig sind, ergibt sich aus der [Nachmessung](#zwischenvergleich-vor-der-ausweitung).
+Die Tabelle nennt geeignete Kontrollfälle. Die [Abwehrprüfung](#eingeplante-und-tatsächliche-abwehr-in-etappe-4)
+und die [Gegenproben zur Fortsetzung](#bindung-offene-antworten-und-abwehr) halten ihren jeweiligen Prüfstand fest.
 
 | Zugehörige Etappe | Vergleich und Gegenfall | Woran die Entscheidung hängt |
 | --- | --- | --- |
@@ -1754,7 +1772,7 @@ zur Runner-Planung.
 
 In der [Prüfung des Deckwissens](../deck-library/first-blood/nachweise.md#vapor-ops) sah H nur eine Option (`priority`). Beide Bots übertrugen Marker. Die Vorschau berechnete Entwickeln, meldete aber für Auszahlung und Übertragung `outside_forecast`. Den [Vorrat](../../../packages/ai/src/corp/score/corp-counter-bank-score-plan.ts), die [konkrete Agenda](../../../packages/ai/src/plans/corp-opponent-campaign-continuity.ts), die Zulassung und die Engine-Projektion einzeln prüfen, bevor die Bewertung verglichen wird.
 
-**Geplante Regelprobe für Etappe 5.** Ein Klick, ein Marker auf [Konzernkrieg](../../../packages/cards/src/specs/originalset-v1/onr_v1_196_corporate-war.card-spec.ts), aktive [Scheinoperationen](../../../packages/cards/src/specs/originalset-v1/onr_v1_347_vapor-ops.card-spec.ts), keine Zusatzwirkungen. Die Wertung beendet die Partie nicht. Die Wertung erfordert zwei weitere Marker. Sie bringt ab zwölf Credits weitere zwölf, sonst verliert die Corp alle Credits. Die [Auszahlung nach dem letzten Klick](../../../packages/engine/src/game/turn/corp-main-actions.ts) bleibt möglich, sofern ein Marker übrig ist.
+**Regelprobe in Etappe 5.** Ein Klick, ein Marker auf [Konzernkrieg](../../../packages/cards/src/specs/originalset-v1/onr_v1_196_corporate-war.card-spec.ts), aktive [Scheinoperationen](../../../packages/cards/src/specs/originalset-v1/onr_v1_347_vapor-ops.card-spec.ts), keine Zusatzwirkungen. Die Wertung beendet die Partie nicht. Die Wertung erfordert zwei weitere Marker. Sie bringt ab zwölf Credits weitere zwölf, sonst verliert die Corp alle Credits. Die [Auszahlung nach dem letzten Klick](../../../packages/engine/src/game/turn/corp-main-actions.ts) bleibt möglich, sofern ein Marker übrig ist.
 
 | Startcredits und Marker auf Scheinoperationen | Einen auszahlen, dann übertragen und werten | Erst übertragen und werten, dann Rest auszahlen |
 | --- | --- | --- |
@@ -1762,11 +1780,17 @@ In der [Prüfung des Deckwissens](../deck-library/first-blood/nachweise.md#vapor
 | 10 und 3 | Alle elf verlieren, danach 0 | Alle zehn verlieren, danach 1 |
 | 11 und 2 | Ein Marker fehlt zur sofortigen Wertung | Alle elf verlieren, kein Restmarker, danach 0 |
 
+Die Bots wählen bei elf Credits und drei Markern einen dritten Weg.
+Sie übertragen zwei, zahlen den übrigen Marker **vor** der Wertung aus
+und enden bei 24 Credits. Bei zehn Credits und **vier** Markern waren
+dafür zwei Auszahlungen nötig. Erst dieser [erweiterte Versuch](#mehrere-auszahlungen-vor-der-wertung)
+zeigt die fehlende Information.
+
 ### Prüfaufträge zu First Blood
 
 - Ein Credit Unterschied prüft die Reihenfolge, ein Marker die Erreichbarkeit. Die Tabelle vergleicht nur diese beiden Wege. Bei freier Wahl bleibt auch Abwarten möglich.
 - Quelle, Fort, Zielmenge und Empfänger vom Aufbau bis zur Verwendung verfolgen. Frist, Verfügbarkeit und Kosten je Schritt belegen. Kein Marker darf zugleich ausgezahlt und übertragen werden.
-- Zusätzlich bei zwei und drei Klicks Legalität, Zulassung, Vorschau, Vergleich und Vollzug je Markernutzung verfolgen. Erst bei zwei bewerteten Nutzungen desselben Vorrats lässt sich die Wirkung zusätzlichen Deckwissens messen.
+- Auch bei zwei und drei Klicks war die Übertragung im geprüften Aufbau der einzige zugelassene Einstieg. Erst bei zwei bewerteten Nutzungen desselben Vorrats lässt sich die Wirkung zusätzlichen Deckwissens messen.
 - Ziel und Reserve über den Runner-Zug verfolgen. Die Wirkung auf Prognose und tatsächliche Wahl getrennt auf unbekannten Deckfamilien prüfen.
 
 ## Alternativen und spätere Arbeiten
@@ -4006,3 +4030,147 @@ Die privaten Daten liegen im Hauptcheckout unter
 `docs/Berichte/Projekt-Meister/Etappe-4-Abwehr-81944fcb15/`.
 `Bericht.md` nennt die Startliste, die Auswertung und die Einzelproben.
 Die historischen Kontrollen gehen nicht in die acht Partien ein.
+
+## Gegenproben in weiteren Deckfamilien in Etappe 5
+
+**Entscheidung.** Nur die Zahl der noch möglichen Auszahlungen fehlte
+nachweislich für eine bessere Ausführung. Die Suche behält ihre Verteilung,
+die Planmodule ihre Aufgaben. Eine vermutete Fortsetzung erhält keinen
+Vorrang. Wir haben zwei Ausschnitte des Zwischenvergleichs, historische
+Aufzeichnungen und gezielt aufgebaute Stellungen getrennt geprüft.
+Sie liefern keine weitere Siegquote.
+
+### Zwei verschiedene Fortsetzungen der Kampagne
+
+Die [Nachstellung](../../../scripts/meister-suchprobe/prefix.mts) spielt
+die Anfänge von 091 und 037 mit H und `uniform` bis zum betreffenden
+Zugende nach. Die Befehle und ausgeführten Schritte stimmen jeweils mit
+dem zugehörigen alten Verlauf überein. An der ersten unterschiedlichen Wahl
+stimmen Sicht, Plangedächtnis und Zufallsstand überein. In 091 unterschieden
+sich die Gedächtnisstände der beiden Verfahren vorübergehend bei 4 und 5.
+Die [kontrollierten Tauschproben](../../../packages/ai/src/simulation/meister-search-transfer.native.test.ts)
+ändern nur die Reihenfolge bereits angebotener Fortsetzungen innerhalb
+des Suchanteils der *BBS-Flüsterkampagne*.
+
+- **091/20 mit Rent to Own War Engine.** Von 44 Besuchen gehen bei
+  `uniform` fünf an die Kampagne. Erst der letzte erreicht ihre Aktivierung.
+  Ihre beste berechnete Folge hat −3. Zieht man die Aktivierung und
+  die erste Auszahlung in diesem Anteil vor, erreicht die Suche auch
+  die zweite Auszahlung. Dafür entfallen zwei Folgen, die *Personalabbau*
+  entwickeln. Alle anderen bepreisten Einstiege behalten ihre Ergebnisse.
+  Kampagne und Archivschutz liegen jetzt bei −2. Die Kampagne lässt zwei
+  Credits mehr frei und gewinnt den bestehenden Gleichstandsvergleich.
+  Wie H spielt die Corp Einbau, Aktivierung und beide Auszahlungen zu
+  Ende. Sie hat sechs Credits.
+- **091/21 nach dem Archivschutz.** Zweimal Grundgeld wäre weiterhin
+  möglich und ergäbe vier Credits. Die neue Auskunft bestätigt diese
+  Prognose. Der priorisierte Nachzug auf ICE zum Schutz einer Agenda
+  bleibt die Referenz ohne gesicherten Vergleichswert
+  (`conditional_reference`). Defense lässt ziehen, die Corp endet mit
+  drei Credits. Der erste Unterschied betraf die Suche. Hier scheitert
+  ein Wechsel trotz erinnerter Fortsetzung am Vergleich mit dem neuen
+  Schutzbedarf.
+- **037/3 mit Ivory Bastion.** Der vierte und letzte Besuch der Kampagne
+  erreicht bei `uniform` die zweite Auszahlung. F&E bleibt offen.
+  Tauscht man allein diesen Besuch gegen den Einbau von *Fels ist stark*
+  vor F&E, steigt der Wert des Weges von −260,87 auf +1. Grundgeld
+  bleibt mit +2 vorn. Der Einbau ist eine geprüfte Alternative. Nach
+  Einbau der Kampagne, Aktivierung, einer Auszahlung und dem ICE-Einbau
+  bleiben bei fünf, vier oder drei Startcredits sieben, sechs oder fünf.
+  Die Aktivierung für sechs stoppt den vorgegebenen Run in den ersten
+  beiden Fällen. Im dritten fehlt ein Credit, obwohl beide Einbauten
+  legal bleiben.
+
+Die zweite Auszahlung verbessert in 091 den gewählten Weg, verdrängt in
+037 aber innerhalb desselben Einstiegs rechtzeitigen Schutz. Weder ein
+fester Vorrang der Auszahlung noch das bloße Festhalten am vorhergesagten
+Geldweg löst beide Situationen. Die Wirkung auf den späteren Spielausgang
+ist offen.
+
+### Mehrere Auszahlungen vor der Wertung
+
+In den [Regelproben](#scheinoperationen-und-konzernkrieg) mit Original
+Speed v1.0 und Universal Fast Advance wählt das Wertungsmodul bei einem,
+zwei und drei Klicks und elf Credits aus drei Markern die Übertragung
+von zwei auf *Konzernkrieg*. H sieht durch den bestehenden Vorrang P3
+nur diesen Einstieg. Entwickeln ist in der Zugvorschau berechenbar.
+Für Übertragung und Auszahlung meldet sie `outside_forecast`.
+Die Engine bietet die konkrete Empfängerwahl erst nach dem ersten Schritt
+an. In der anschließenden Stellung ist die Wertung frei möglich.
+
+**Die Lücke liegt in der Finanzierung der bereits möglichen Wertung.**
+Bei zehn Credits und vier Markern auf *Scheinoperationen* bleiben nach
+der Übertragung zwei Marker. Bisher kannte die Finanzierungssuche nur
+eine sichere Auszahlung. Sie gab die Wertung bei zehn Credits frei,
+die Corp verlor alle zehn. Bei zwei vorgegebenen Auszahlungen erreichte
+sie vor der Wertung zwölf und danach 24. Veränderte man nur die Angabe
+der möglichen Nutzungen, fand die vorhandene Suche diesen Weg selbst.
+
+Die [Auskunft der Engine](../../../packages/engine/src/ability-engine/card-implementation-runtime-activated-targets.ts)
+begrenzt die gleichartigen Auszahlungen aus der aktuellen Quelle. Die
+[Finanzierung vor einer kostenlosen Wertung](corp-plan-contracts.md#2-corpscore_agenda)
+berücksichtigt den tatsächlich übrigen Vorrat und Pfändungen. Das
+Wertungsmodul prüft den Empfänger und lässt den Restbestand neu bewerten.
+Kein Marker kann gleichzeitig übertragen und ausgezahlt werden.
+
+| Bei einem Klick und einem Marker auf der Agenda | Ergebnis des tatsächlich gespielten Restzugs bis zur Wertung |
+| --- | --- |
+| 10 Credits, 4 Marker | Nach Übertragung zweimal auszahlen. 24 Credits und 3 Punkte. |
+| 10 Credits, 3 Marker | Die Schwelle ist unerreichbar. Bei der Wertung 0 Credits, ein Marker bleibt. |
+| 11 Credits, 3 Marker | Eine Auszahlung reicht. 24 Credits. |
+| 11 Credits, 2 Marker | Beide Marker sind für die Wertung nötig. 0 Credits und 3 Punkte. |
+| 12 Credits, 3 Marker | Ohne Auszahlung werten. 24 Credits, ein Marker bleibt. |
+
+Die [nativen Prüfungen](../../../packages/ai/src/simulation/meister-counter-funding.native.test.ts)
+decken auch umgekehrte Angebotsreihenfolge, bis zu drei Auszahlungen,
+Grundgeld als Ergänzung und eine bereits siegbringende Wertung ab.
+Dann hat der Sieg Vorrang. Bei zehn Credits und einem gepfändeten
+Einkommen reichen zwei Restmarker nicht, drei dagegen schon.
+Die erste Gruppe von 40 kontrollierten Abläufen blieb im Endzustand
+unverändert. In acht von 32 erweiterten Abläufen und sechs von 24
+separaten Proben ab wertbarer Agenda stieg der Bestand bei gleicher
+Punktzahl von null auf 24. Das sind Varianten desselben Mechanismus.
+Der freie Vergleich mehrerer im Voraus bewerteter Markernutzungen und
+der Nutzen zusätzlichen Deckwissens bleiben offen.
+
+### Bindung, offene Antworten und Abwehr
+
+- **Zugende.** Bei Original Speed v1.0 und Ivory Bastion blieb nach
+  vorgegebenem Grundgeld mit sechs Karten bei Limit fünf die Abwehr
+  in der Vorschau offen (`pending_resolution`). Mit fünf war sie
+  berechenbar. Beide Bots beendeten den Zug. Nur bei Überhand übernahm
+  das Handmodul die neu angebotene Abwurfwahl. Der Runner begann jeweils
+  mit fünf Karten im HQ der Corp. Die offene Bewertung ist kein
+  verlorener Ausführungsauftrag.
+- **Werkstatt unter Gleis vier.** Mit Ivory Bastion und Rent to Own War
+  Engine gegen einen kontrollierten Runner schützt der *Eiswall* bei
+  null oder einem Runner-Credit gegen *Zwerg* nur in einer der beiden
+  offenen Antworten. Die Corp lässt den Schutz unbekannt. Bleibt
+  *Zwerg* auf der Hand, halten beide Antworten den Zugang geschlossen.
+  H installiert *Tycho-Erweiterung* hinter dem *Eiswall*. Die
+  [Werkstattregel](#eine-offene-entscheidung-des-runners) bleibt bestehen.
+- **Gemeinsame Abwehr.** Bei Ivory Bastion schützt die Corp im
+  kontrollierten Run auf HQ *Priorisierte Anforderung*. Das Siegziel
+  ist für diese Probe auf drei Punkte gesetzt. *Datenwall 2.0* und
+  *Kristallwall* kosten zusammen sechs Credits. Beide Bots aktivieren
+  beide ICE und stoppen *Korrosion* mit drei Runner-Credits. Einzeln
+  gestatten sie den Zugriff. Bei vier Runner-Credits reicht selbst die
+  gemeinsame Aktivierung nicht. Hier bestätigt die Engine die gemeinsame
+  Verwendung. Die [Stärkung durch Kleiner Hund](#warum-die-äußere-aktivierung-in-start-1-zählt)
+  aus Etappe 4 fehlt. Ein weiterer unabhängiger Fall für diese Lücke
+  steht aus.
+- **Historische Kontrolle auf `68e9fc74c6e`.** In 047/269–270 blieb
+  derselbe Wirtschaftsplan gebunden. Zweimal Geld lag mit −6 noch
+  vor dem ICE-Weg mit −21,3. Der günstigere vorhergesagte Einbau blieb
+  ungespielt. In 069/39 konkurriert laut damaliger Nachrechnung weniger
+  unmittelbare Diebstahlsgefahr mit einem offeneren Wertungsfort.
+  Die Corp entwickelte dieselbe Agenda nach dem Runner-Zug bei 54
+  erneut. In 077/156 folgten bei 176 bis 178 drei weitere Entwicklungen
+  derselben Agenda und bei 179 ihre Wertung. Diese Archivbefunde belegen
+  weder einen Gedächtnisverlust noch einen besseren alternativen
+  Spielausgang.
+
+Die privaten Nachweise stehen im Hauptcheckout unter
+`docs/Berichte/Projekt-Meister/Etappe-5-ad224b4657/Bericht.md`.
+Die technische Prüfung verwendet ausschließlich Entwicklungsstellungen
+und die benannten Archivkontrollen.
