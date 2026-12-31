@@ -1,3 +1,4 @@
+import { playerActionFor } from "../test-fixtures/player-action";
 import type {
   GameState,
   LegalAction,
@@ -124,17 +125,6 @@ function actionOfType(
   return action;
 }
 
-function playerActionFor(
-  state: GameState,
-  legalAction: LegalAction,
-): PlayerAction {
-  return {
-    matchId: state.matchId,
-    side: legalAction.side,
-    actionId: legalAction.actionId,
-    clientKnownStateVersion: state.stateVersion,
-  };
-}
 
 function applyType(
   state: GameState,

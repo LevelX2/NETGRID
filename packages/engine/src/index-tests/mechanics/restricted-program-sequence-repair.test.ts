@@ -1,3 +1,4 @@
+import { expectReplayStable } from "../proteus/proteus-replay-assertion";
 import { expect, it } from "vitest";
 import { DEMO_DECKS, type GameState, type LegalAction } from "@netgrid/shared";
 import {
@@ -10,7 +11,6 @@ import {
   createGameAfterSetup,
   getLegalActions,
   hashState,
-  replayEvents,
 } from "../../index";
 import {
   apply,
@@ -91,14 +91,14 @@ function noForeignClickActions(state: GameState) {
     ),
   ).toEqual([]);
 }
-function assertReplay(before: GameState, after: GameState) {
-  const replay = replayEvents(
-    before,
-    after.eventLog.slice(before.eventLog.length),
-  );
-  expect(replay.ok).toBe(true);
-  expect(hashState(replay.state)).toBe(hashState(after));
-}
+it("rejects a replay result with one invented Runner credit", () => {
+  const { state: before } = setup();
+  const after = apply(before, "runner", (a) => a.type === "gain_credit" && a.source === "basic_action");
+  const wrong = structuredClone(after);
+  wrong.runner.credits++;
+  expectReplayStable(before, after);
+  expect(() => expectReplayStable(before, wrong)).toThrow();
+});
 
 it.each([0, 3])(
   "Valu-Pak blocks Hardwired repair between reserved installations (free=%s)",
@@ -148,7 +148,7 @@ it.each([0, 3])(
         ?.valu_pak_program_install,
     ).toBeUndefined();
     expect(!!repairOffer(stopped.state, f.repair)).toBe(free > 0);
-    assertReplay(f.state, stopped.state);
+    expectReplayStable(f.state, stopped.state);
   },
 );
 
@@ -186,7 +186,7 @@ it.each([2, 4])(
     expect(stopped.state.runner.credits).toBe(f.state.runner.credits);
     expect(stopped.state.runner.coreDamage).toBe(1);
     expect(!!repairOffer(stopped.state, f.repair)).toBe(clicks > 2);
-    assertReplay(f.state, stopped.state);
+    expectReplayStable(f.state, stopped.state);
   },
 );
 
@@ -271,7 +271,7 @@ it("Club with no suitable program can stop immediately without borrowing ordinar
     stopped.state.runnerTurnFlags?.restrictedActionGrants
       ?.valu_pak_program_install,
   ).toBeUndefined();
-  assertReplay(f.state, stopped.state);
+  expectReplayStable(f.state, stopped.state);
 });
 
 it("Valu-Pak consumes five actual installs, a single temporary credit and preserves public offer/receipt privacy", () => {
@@ -346,5 +346,5 @@ it("Valu-Pak consumes five actual installs, a single temporary credit and preser
   expect(state.runner.clicks).toBe(3);
   expect(state.runner.credits).toBe(11);
   expect(state.randomCounter).toBe(f.state.randomCounter);
-  assertReplay(f.state, state);
+  expectReplayStable(f.state, state);
 });
