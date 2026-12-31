@@ -28,12 +28,15 @@ export function CyberDeck({
   );
 }
 
-// Purely visual. The control next to it carries name and exact count.
+// Purely visual. It lies over the control that carries name and exact count,
+// never inside it, because a card contains a button of its own.
 export function RunnerPileCards({
+  zone,
   count,
   top,
   displayMode,
 }: {
+  zone: "stack" | "grip" | "heap";
   count: number;
   top?: DisplayVisibleCard | undefined;
   displayMode: CardDisplayMode;
@@ -41,6 +44,7 @@ export function RunnerPileCards({
   return (
     <span
       inert
+      data-runner-pile={zone}
       className={`runnerPileCards${count > 1 ? " stacked" : ""}`}
       aria-hidden="true"
     >
@@ -122,14 +126,15 @@ export function RunnerHeapControl({
         <span>{t("heap")}</span>
         <strong>{count}</strong>
         <Maximize2 size={14} />
-        {deck ? (
-          <RunnerPileCards
-            count={count}
-            top={top && enrichCard(top)}
-            displayMode={displayMode}
-          />
-        ) : null}
       </button>
+      {deck ? (
+        <RunnerPileCards
+          zone="heap"
+          count={count}
+          top={top && enrichCard(top)}
+          displayMode={displayMode}
+        />
+      ) : null}
       <dialog
         ref={dialog}
         className="fortContents runnerHeapDialog"

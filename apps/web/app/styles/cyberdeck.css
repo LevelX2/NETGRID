@@ -108,10 +108,14 @@
   .cyberdeck .runnerOpponentGripDetails {
     grid-area: details;
   }
-  .cyberdeck .runnerOpponentZoneControl {
+  .cyberdeck :is(.runnerOpponentZoneControl, .runnerPileCards) {
     --pile-width: clamp(56px, calc(84px * var(--zone-card-scale, 1)), 96px);
+  }
+  /* Equal rows above and below keep the free space for the pile centred. */
+  .cyberdeck .runnerOpponentZoneControl {
     display: grid;
     grid-template-columns: auto auto;
+    grid-template-rows: 24px calc(var(--pile-width) * 1.4) 24px;
     justify-content: center;
     justify-items: center;
     align-content: center;
@@ -131,32 +135,32 @@
     border-color: var(--deck);
     background: color-mix(in srgb, var(--deck) 14%, transparent);
   }
-  .cyberdeck [data-runner-zone="stack"] {
+  .cyberdeck :is([data-runner-zone="stack"], [data-runner-pile="stack"]) {
     grid-area: stack;
   }
-  .cyberdeck [data-runner-zone="grip"] {
+  .cyberdeck :is([data-runner-zone="grip"], [data-runner-pile="grip"]) {
     grid-area: grip;
   }
-  .cyberdeck [data-runner-zone="heap"] {
+  .cyberdeck :is([data-runner-zone="heap"], [data-runner-pile="heap"]) {
     grid-area: heap;
   }
   .cyberdeck .runnerPileCards {
-    order: 1;
-    grid-column: 1 / -1;
+    z-index: 1;
     display: block;
+    place-self: center;
     width: var(--pile-width);
-    min-height: calc(var(--pile-width) * 1.4);
+    height: calc(var(--pile-width) * 1.4);
+    pointer-events: none;
   }
   .cyberdeck .runnerOpponentZoneControl strong {
-    order: 2;
-    grid-column: 1 / -1;
+    grid-area: 3 / 1 / auto / -1;
   }
   .cyberdeck .runnerOpponentZoneControl > svg {
     position: absolute;
     display: none;
   }
 }
-.cyberdeck .runnerOpponentZoneControl > span:not(.runnerPileCards) {
+.cyberdeck .runnerOpponentZoneControl > span {
   font-family: "Chakra Petch", Arial, Helvetica, sans-serif;
   font-size: 15px;
 }
@@ -183,7 +187,7 @@
     6px 6px 0 -1px var(--fort-base),
     6px 6px 0 0 color-mix(in srgb, var(--deck) 40%, var(--fort-base));
 }
-.cyberdeck [data-runner-zone="heap"] .card {
+.cyberdeck [data-runner-pile="heap"] .card {
   filter: saturate(0.6);
 }
 
