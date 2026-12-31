@@ -118,8 +118,8 @@ bleiben vom historischen Prüfumfang getrennt.
   [U29 bis U32](#lokale-abnahme-von-u29-bis-u32) sind mit `4a698ba1b0`
   lokal integriert. P11, P12 und P14 einschließlich der [13 Folgeanalysen](#lokale-auswertung-von-p14-a-bis-p14-m)
   sind abgenommen. [U33 bis U35](#p2-aufträge-aus-den-p14-folgeprüfungen)
-  betreffen Rez-Varianten, Agendazahlungen und die gemeinsame Zielprüfung
-  dreier Suchaktionen. Die [sieben P3-Aufträge P15 bis P21](#p3-gegenproben-aus-p14)
+  sind im Worktree abgenommen. Sie vereinfachen Rez-Varianten,
+  Agendazahlungen und die Zielprüfung dreier Suchaktionen. Die [sieben P3-Aufträge P15 bis P21](#p3-gegenproben-aus-p14)
   ergänzen die offenen fachlichen Nachweise. Die Auslegung mehrerer
   gleichzeitiger Tags bleibt bis zur Quellenprüfung offen.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
@@ -795,8 +795,8 @@ abnehmbaren Etappen im [Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2
 als **BEREIT · P3** eingereiht. Engine, Karten und Tests auf
 [GitHub bei 8a891e2211](https://github.com/LevelX2/NETGRID/commit/8a891e22117c30ea68ca2451d1fa42417e9a7c69)
 entsprechen dem lokalen Integrationsstand `d9779a2820`. Die P2-Aufträge
-U33 bis U35 waren bei der Einreihung aktiv und haben Vorrang.
-Ihre Patches sind für die Gegenproben nicht erforderlich.
+U33 bis U35 waren bei der Einreihung aktiv. Ihre Patches sind für die
+Gegenproben nicht erforderlich.
 
 | Auftrag | Aus P14 | Offene Gegenprobe |
 | --- | --- | --- |
@@ -825,17 +825,60 @@ dauerhafte Änderungen werden getrennt behandelt.
 
 ### P2-Aufträge aus den P14-Folgeprüfungen
 
-Alle drei Aufträge wurden im [Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
-als **BEREIT · P2** eingereiht. Die betroffenen Produktionsdateien auf
-[GitHub bei c068090a15](https://github.com/LevelX2/NETGRID/commit/c068090a15f538bab39531368c9e77fd72d79886)
-stimmen mit `4a698ba1b0` überein. Die folgenden Werte beschreiben den
-Ausgangsaufwand. Die tatsächliche Einsparung ist bei Rückgabe zu messen.
+Die drei Rückgaben wurden am 31.12.2026 auf Basis von `ea53bf186f`
+im Worktree abgenommen. Größe und SHA-256 aller sieben Anlagen stimmen.
+Die drei Patches ergeben jeweils auf [c068090a15](https://github.com/LevelX2/NETGRID/commit/c068090a15f538bab39531368c9e77fd72d79886)
+den von Dot angegebenen Git-Baum. Die folgenden Ergebnisse berücksichtigen
+die lokalen Anpassungen.
 
-| Auftrag | Lokal bestätigt | Bei der Abnahme prüfen |
-| --- | --- | --- |
-| [U33](https://chatgpt.com/space/page_cefa4af3251c819185c3f4f585e7c45c) aus B | [Freie Rez-Auswahl](../../../packages/engine/src/game/corp/scored-agenda/scored-agenda-free-rez-sequence.ts) ruft für ein geeignetes ICE mit einer Variante zweimal `effectDrivenRezVariants` auf. | Einmal je Kandidat beim Öffnen. Sortierung, Varianten und Verzicht erhalten. Bei der Ausführung Quelle, Ziel und Kosten neu prüfen. |
-| [U34](https://chatgpt.com/space/page_bc7b32f390fc819186ce75cce4c1a38c) aus H | [Agendazahlung](../../../packages/engine/src/game/state/corp-agenda-point-cost.ts) mit zwei Agenden und einem Bonuspunkt liest die Werte für 1, 4 und 50 verlangte Punkte 8-, 8- und 6-mal. | Wert je Eintrag einmal ermitteln. Deckung vor Mutation, Bonus zuerst, gleiche Reihenfolge, Identität und getrennte Vorschau erhalten. |
-| [U35](https://chatgpt.com/space/page_5b82efa4cd588191a350b88d1c0ced96) aus F | [Drei Suchaktionen](../../../packages/engine/src/game/hidden-zone/search-choice-activations.ts) durchsuchen je Option erneut die Zielliste. Bei 48 Karten und 24 abwechselnd passenden Zielen ergeben sich je Pfad 48 Abfragen und rechnerisch 876 lineare Vergleiche. | Gemeinsame Prüfung nach Instanz-ID einschließlich Aufbaukosten bei kleinen und großen Listen messen. Reihenfolge, private Angaben, reservierte Credits, nicht wählbare Karten und Mischen erhalten. Nur bei belegtem Vorteil umstellen. |
+**[U33](https://chatgpt.com/space/page_cefa4af3251c819185c3f4f585e7c45c) aus B · Freie Rez-Auswahl** (`bea307fa08`).
+Beim Öffnen ermittelt [Priority Requisition](../../../packages/engine/src/game/corp/scored-agenda/scored-agenda-free-rez-sequence.ts)
+je geeignetem ICE die Varianten einmal. Ein Durchlauf sammelt nur Karten
+mit Varianten. Kosten und Instanz-ID bestimmen die Reihenfolge. Die
+Kandidatenzahl zählt Karten, auch wenn ein ICE mehrere Varianten hat.
+Bei vier geeigneten ICE, davon einem ohne Variante, sank die Zahl der
+Abfragen von sieben auf vier. Die Ausführung prüft die gewählte Variante
+erneut. Die native Gegenprobe deckt auch den Verzicht und den tatsächlich
+gezahlten Zusatzcredit für Caryatid ab.
+
+**[U34](https://chatgpt.com/space/page_bc7b32f390fc819186ce75cce4c1a38c) aus H · Agendazahlung** (`2c6b212457`).
+[spendCorpAgendaPoints](../../../packages/engine/src/game/state/corp-agenda-point-cost.ts)
+ermittelt vor der ersten Änderung den Wert jeder eindeutigen Karteninstanz.
+Die Prüfung umfasst bei vollständiger Bonusdeckung auch fehlende Instanzen.
+Sortiert wird nur, wenn die Zahlung gedeckt ist und Punkte von Agenden
+braucht. Bonus, aufsteigender Restwert und Instanz-ID bleiben maßgeblich.
+Bei zwei Agenden und einem Bonuspunkt erforderten Zahlungen von 1, 4
+und 50 Punkten zuvor 8, 8 und 6 Wertabfragen, jetzt jeweils 2.
+In 90 Vergleichen mit eindeutigen IDs blieben Zustand, Quittung oder
+Fehler und Hash gleich.
+
+Die bisherige Funktion und Dots Entwurf bestätigten im künstlichen
+Fehlerfall vier Punkte, obwohl dieselbe Zweipunktekarte zweimal in der
+Wertungszone stand und nur zwei Punkte abgebucht wurden. Die lokale
+Fassung zählt jede ID einmal zur Deckung und lehnt diese Zahlung vor
+jeder Mutation ab. Der [Import](../../../packages/engine/src/game/state-validation/board-invariants.ts)
+weist doppelte Platzierungen bereits ab. Ein regulärer Spielablauf mit
+diesem Fehler wurde nicht nachgewiesen.
+
+**[U35](https://chatgpt.com/space/page_5b82efa4cd588191a350b88d1c0ced96) aus F · Zielprüfung bei der Suche** (`0f72a7d3ca`).
+[searchTargetMembership](../../../packages/engine/src/game/hidden-zone/search-choice-activations.ts)
+prüft für Trash und Stack auf die Hand sowie für Installation aus dem
+Stack nach Instanz-ID. Ab 48 Optionen und 24 Zielen entsteht pro Öffnung
+eine lokale Menge. Darunter bleibt die lineare Suche. Die Grenzwerte
+berücksichtigen den Aufbau der Menge. Im isolierten lokalen Vergleich
+des Optionenaufbaus mit Node 24.22.3 sank der Median bei 48/24 von
+2.487 auf 1.419 ns, bei 96/24 von 5.961 auf 2.536 ns. Bei 16/1 stieg
+er von 316 auf 323 ns. Daraus folgt keine Laufzeitprognose für eine Partie.
+Die [gemeinsame Sichtprüfung](../../../packages/engine/src/index-tests/mechanics/runner-search-visibility.test-support.ts)
+deckt Heap und Mantis ab. Ein weiterer Test ändert die Berechtigung bei
+gleichbleibender ID und prüft das erneute Öffnen.
+
+**Lokale Prüfungen.** 53 gezielte Tests in neun Dateien bestanden,
+davon zehn für U33, 23 für U34 und 20 für U35. Die strikte Typprüfung
+der zehn geänderten Dateien samt Imports lief ohne Diagnose durch,
+einschließlich der nativen U33-Datei, bei der Dot die Speichergrenze
+erreicht hatte. Die zusätzlichen Zahlungsvergleiche und Messungen
+liefen im Speicher.
 
 ### P2-Aufträge aus P11 und P12
 

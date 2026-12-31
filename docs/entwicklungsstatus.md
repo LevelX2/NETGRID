@@ -70,8 +70,11 @@ verified separately. The local comparison covers 20 subsequent changes
 and 32 additional paths. All 32 targeted tests passed. The treatment of
 multiple saved tag preventions in a single event remains an open rule question.
 [U33 through U35](architecture/engine/proper-engine.md#p2-aufträge-aus-den-p14-folgeprüfungen)
-were queued with Dot at P2 for free rez variants, agenda point payments
-and target membership in three search actions.
+passed local review in the worktree. Free rez choices compute variants
+once per candidate. Each scored agenda contributes once to a payment.
+Three search actions share a local target lookup. All 53 targeted cases
+passed, along with a strict type check of the ten changed files and their
+imports. The payment comparison matched in 90 cases with unique IDs.
 [P15 through P21](architecture/engine/proper-engine.md#p3-gegenproben-aus-p14)
 are queued at P3. Their 21 stages cover payments, trace bids, tag prevention,
 turn starts, ICE movement, run resolution and private choices.
