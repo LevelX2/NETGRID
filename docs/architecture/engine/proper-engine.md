@@ -137,8 +137,10 @@ bleiben vom historischen Prüfumfang getrennt.
   verwendete Ergebnisse erhalten. [P26](#lokale-abnahme-von-p26)
   und [P27](#lokale-abnahme-von-p27) sind als Analysen abgenommen.
   [P28](#lokale-abnahme-von-p28) und [P29](#lokale-abnahme-von-p29)
-  sind lokal abgenommen. Drei Fehler aus P28 haben Vorrang. U46 ist
-  geliefert, die lokale Prüfung steht aus. U47 läuft bei Dot.
+  sind mit `bb5cb44061` auf lokalem `main`. [U46](#lokale-abnahme-von-u46)
+  ist im Worktree abgenommen. Dot hat U47 geliefert. Die lokale Abnahme
+  steht aus. Für die drei offenen Fehler aus P28 sind U48 bis U50
+  einzeln als P2 eingereiht.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -149,7 +151,7 @@ bleiben vom historischen Prüfumfang getrennt.
 ### Offene Arbeiten nach U39
 
 **Stand vom 31.12.2026.** Der Optimierungsplan ist mit `51fa0304f2` auf
-lokalem `main` integriert. U01 bis U45 sind abgenommen. Die 36 ursprünglichen
+lokalem `main` integriert. U01 bis U46 sind abgenommen. Die 36 ursprünglichen
 HIGH-Befunde und die drei später bestätigten Fehler aus P17 und P19 sind
 korrigiert. Die [neun Folgeaufträge](#dot-aufträge-nach-u39) wurden als
 fünf P2- und vier P3-Aufträge eingereiht und sind abgenommen.
@@ -598,10 +600,52 @@ P26-Dokumentation.
   Quittungen bleiben getrennt.
 - [U47](https://chatgpt.com/space/page_6befa83c40d08191957c2033ab7715f6) bündelt G12
   und G16. Definitionsquelle und Sichtrechte bleiben beim Aufrufer.
+  Dot hat beide Teile am 31.12.2026 geliefert. Bei der lokalen Prüfung
+  die fünf Vergleichsfälle zu Identitäten und die 40 Übergänge zu
+  Untertypen gegen die getrennten Sicht- und Fehlerverträge prüfen.
 
 An jedem geänderten Ablauf Angebote, Ausführung, Ereignisse und
 gegebenenfalls Zufall und Replay vergleichen. Ziel ist weniger doppelte
 Regellogik. Eine Laufzeitersparnis wurde nicht gemessen.
+
+#### Lokale Abnahme von U46
+
+**Mit Testkorrekturen im Worktree `5e1fdc3171` abgenommen.** Alle sieben
+Anlagen, die beiden Teildiffs und alle 13 Zielobjekte stimmen mit der
+Lieferung überein. Auf der Basis `bfe66a968d` ergibt sich der Zielbaum
+`711cfce3d2`. Die neun Produktdateien blieben bei der Abnahme unverändert.
+Fünf Funktionskopien und netto 38 Zeilen Produktcode entfallen.
+
+- **G22.** [Der gemeinsame Vergleich](../../../packages/engine/src/game/randomized-selection-preview-equality.ts)
+  ignoriert die Reihenfolge der Objektschlüssel. Die Reihenfolge von
+  Kandidaten und anderen Arrays bleibt bindend. Trace, SecretGuess,
+  Zugplanung und ICE-Installation prüfen das Angebot vor der Ziehung
+  erneut. Bei allen vier Wahlen stimmten Zustand, Kosten, Quittung,
+  Ereignisse und Replay-Hash mit `bb5cb44061` überein. Veraltete oder
+  veränderte Angebote ließen beide Zufallsjournale unverändert.
+- **G24.** [Die gemeinsame Ergänzung](../../../packages/engine/src/game/run/encounter-legal-action-payload.ts)
+  lässt eine fehlende Aktion aus. Sonst entsteht eine neue flache Kopie,
+  auch bei leerer Ergänzung. Neue Felder überschreiben alte einschließlich
+  `false`, `0` und Leertext. Die Argumente aller 29 Aufrufe in vier
+  Modulen sind identisch geblieben. Die öffentliche Prüfung aus U25
+  bleibt separat.
+
+**Nachweis.** 30 gezielte Tests bestanden. Bei Tutor, Viral-15, Deflector,
+Vacuum Link und Spot Check stimmten in zwölf Abläufen die Ereignisse,
+Zufallsjournale und alle 38 Replay-Schritte samt beiden Spielersichten
+überein. Die offene Schadensprobe ist geklärt. Der
+[Spot-Check-Test](../../../tests/maintenance-window/spot-check/engine.test.ts)
+liest den Wurf aus `resolvedEffects`. Alle sechs Werte führen zum
+erwarteten Gewinn von zwei Credits oder zu zwei Netzwerkschaden und
+anschließend zum Run-Ende.
+
+Die strikte lokale Prüfung fand zwei unvollständige Testaktionen
+(`TS2352`). Die Tests verwenden nun vollständig typisierte Aktionen und
+[eine gemeinsame Testhilfe](../../../packages/engine/src/test-fixtures/reorder-object-keys.test-support.ts)
+für die Schlüsselreihenfolge. Alle 20 Fälle der vier geänderten
+Testdateien bestanden erneut. Die 14 geänderten Dateien und ihre Importe
+sind ohne Typdiagnose. Die Strukturprüfung meldet 1.083 Produktdateien
+und keine Importzyklen.
 
 #### Lokale Abnahme von P27
 
@@ -666,8 +710,11 @@ der Korp-Zugbeginn und der Zustandshash. Die drei fehlgeschlagenen
 Gegenproben sind reproduzierbar. 30 verschiedene Bestandsfälle und die
 Journalprobe bestanden. Die folgenden drei Fehler sind offen. Die
 Zusatzproben verwenden vorbereitete Stellungen und echte Engine-Abläufe.
+Dot hat dafür am 31.12.2026 drei getrennte P2-Umsetzungsaufträge auf
+[demselben Ausgangsstand](https://github.com/LevelX2/NETGRID/commit/9e0b3186676c319054655e8b63f7120321504d63)
+erhalten. Jede Korrektur muss ihre eigene Gegenprobe bestehen.
 
-**1. RGE-01 S7-C · Demolition Run mit Scalper Mattison.**
+**1. RGE-01 S7-C · Demolition Run mit Scalper Mattison.** [U48](https://chatgpt.com/space/page_09881817d7488191b125ad6ab5a7de8d)
 Die [Engine](../../../packages/engine/src/game/turn/runner-fort-ice-trash-quote.ts)
 zählt nur zulässige Trash-Ziele. Die [KI](../../../packages/ai/src/run-target/payoffs.ts)
 verlangt so viele wie sichtbare gerezzte ICE. Bei zwei ICE mit Schutz ist
@@ -679,7 +726,7 @@ Ertrag aus den gebundenen Engine-Angaben ableiten. Bei null Zielen keinen
 Abriss anrechnen. Kosten, Tags, Umleitung, Quellen- und Versionsprüfung
 bleiben wirksam. Rusty mit Infinity Jest ist separat geprüft.
 
-**2. RGE-06 S2-A · Pox und Fait Accompli.**
+**2. RGE-06 S2-A · Pox und Fait Accompli.** [U49](https://chatgpt.com/space/page_ea1398b0635c8191b75baf6cc8e7da54)
 [Beim Fortkollaps](../../../packages/engine/src/game/state/zone-mutation.ts)
 bleiben `poxCountersByServer` und `serverAgendaCostCountersByServer`
 erhalten. Laut [Fait Accompli](../../source/Netrunner%20Errata%201.70.md#L1865-L1871)
@@ -698,7 +745,7 @@ zu `fnv1a:6fa7b1e4`. Nur tatsächlich aufgelöste Forts bereinigen.
 Während Run, Zielbindung oder Austausch erhaltene Forts, zentrale
 Forts und übrige Zähler unverändert lassen.
 
-**3. RGE-01 S2-C · Bargain with Viacox.**
+**3. RGE-01 S2-C · Bargain with Viacox.** [U50](https://chatgpt.com/space/page_d2737bd853448191b31912f749450884)
 Bei Wurf sechs verlangt die [Errata](../../source/Netrunner%20Errata%201.70.md#L1569-L1578)
 auch für eine unbezahlbare Karte die Offenlegung an die Korp.
 In der [Zugbeginn-Probe](../../../packages/engine/src/index-tests/proteus/action-economy-debt-suite.test.ts)
@@ -1023,7 +1070,8 @@ eigenständig anwendbaren Patch auf derselben GitHub-Basis.
 bestätigt G13, G15 und G19. [U41](#gemeinsame-lokale-abnahme-von-u41-und-u42)
 setzt die Zusammenführung um. [P26](#lokale-abnahme-von-p26) bestätigt G12 und G16 für
 Identitätswerte und wirksame Untertypen, G22 für die Gleichheit von
-Vorschauen und G24 für optionale Aktionsdaten.
+Vorschauen und G24 für optionale Aktionsdaten. [U46](#lokale-abnahme-von-u46)
+setzt G22 und G24 um. Die lokale Prüfung von G12 und G16 in U47 steht aus.
 
 **Getrennt bleiben** G05 und G20 wegen der unterschiedlichen Zuständigkeiten
 für Sicht und Fortsetzung sowie G26 für die unabhängige Zustandsdiagnose.

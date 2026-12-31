@@ -146,7 +146,14 @@ confirmed four opportunities to share logic across ten functions.
 All 21 synthetic comparisons, 13 targeted tests and six additional
 checks passed. The local review also confirmed that ICE installation
 can share the quote comparison with Trace and turn planning.
-Dot received U46 and U47 as P2 implementation tasks.
+[U46](architecture/engine/proper-engine.md#lokale-abnahme-von-u46)
+passed local review in worktree commit `5e1fdc3171`. Two shared helpers
+replace seven implementations. All 30 focused tests passed. Four
+randomized selections and 38 replay steps matched the baseline,
+including both player views for all six Spot Check rolls. The local
+review corrected two incomplete test actions and shared the test helper
+for key order. Dot delivered U47 for identity modifiers and effective
+subtypes. Local review is pending.
 [P27](architecture/engine/proper-engine.md#lokale-abnahme-von-p27)
 passed 29 targeted checks plus one local check. The draw replacements
 need separate completion rules. All three search cards already share
@@ -161,7 +168,9 @@ questions remain open.
 [P29](architecture/engine/proper-engine.md#lokale-abnahme-von-p29)
 verified all 26 assigned paths and distinguished eight later changes.
 All 65 focused tests and an additional numbered Mystery Box offer check
-passed. U46 awaits local review and U47 is in progress.
+passed. Both reviews are on local `main` at `bb5cb44061`. Dot received
+three separate P2 tasks for the P28 defects, U48 for Demolition Run,
+U49 for fort counters and U50 for Viacox.
 
 ### Better Tests
 
