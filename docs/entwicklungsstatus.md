@@ -72,6 +72,10 @@ multiple saved tag preventions in a single event remains an open rule question.
 [U33 through U35](architecture/engine/proper-engine.md#p2-aufträge-aus-den-p14-folgeprüfungen)
 were queued with Dot at P2 for free rez variants, agenda point payments
 and target membership in three search actions.
+[P15 through P21](architecture/engine/proper-engine.md#p3-gegenproben-aus-p14)
+are queued at P3. Their 21 stages cover payments, trace bids, tag prevention,
+turn starts, ICE movement, run resolution and private choices.
+They use the engine at `8a891e2211` and do not depend on the P2 patches.
 
 ### Better Tests
 

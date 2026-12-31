@@ -119,7 +119,9 @@ bleiben vom historischen Prüfumfang getrennt.
   lokal integriert. P11, P12 und P14 einschließlich der [13 Folgeanalysen](#lokale-auswertung-von-p14-a-bis-p14-m)
   sind abgenommen. [U33 bis U35](#p2-aufträge-aus-den-p14-folgeprüfungen)
   betreffen Rez-Varianten, Agendazahlungen und die gemeinsame Zielprüfung
-  dreier Suchaktionen. Die Auslegung mehrerer gleichzeitiger Tags bleibt offen.
+  dreier Suchaktionen. Die [sieben P3-Aufträge P15 bis P21](#p3-gegenproben-aus-p14)
+  ergänzen die offenen fachlichen Nachweise. Die Auslegung mehrerer
+  gleichzeitiger Tags bleibt bis zur Quellenprüfung offen.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -786,26 +788,40 @@ A, B, F, H und K. Kein neuer Fehler im regulären Spielablauf bestätigt.
   ist bisher unbelegt. Bei einem neuen Importpfad die Bindung an die
   eingesehenen Karten gesondert prüfen.
 
-**Verbleibende Gegenproben in fachlicher Reihenfolge**
+### P3-Gegenproben aus P14
 
-Bei veränderten Abhängigkeiten auch bei gleichem Dateiinhalt neu prüfen.
-Die offene RGE-01-Frage zu `turn-runner-start-runtime-resolvers.ts`
-überschneidet sich mit U27. Der Incubator-Fall deckt nur seine eigene
-Entscheidung ab.
+Am 31.12.2026 wurden sieben Prüfaufträge mit jeweils drei einzeln
+abnehmbaren Etappen im [Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
+als **BEREIT · P3** eingereiht. Engine, Karten und Tests auf
+[GitHub bei 8a891e2211](https://github.com/LevelX2/NETGRID/commit/8a891e22117c30ea68ca2451d1fa42417e9a7c69)
+entsprechen dem lokalen Integrationsstand `d9779a2820`. Die P2-Aufträge
+U33 bis U35 waren bei der Einreihung aktiv und haben Vorrang.
+Ihre Patches sind für die Gegenproben nicht erforderlich.
 
-1. **D, I, J, K.** Eine optionale Zahlungsquelle vor der Rez-Fortsetzung
-   verbrauchen. Die alte Wahl darf keine Zahlung auslösen. Reservierte
-   Credits, verdeckte Trace-Gebote und die zeitliche Grenze der
-   Rez-Freigabe jeweils mit veralteter und frischer Wahl vergleichen.
-2. **C, E, G, H.** Weitere Startauslöser neben Incubator, entfernte
-   Quellen nach Kontrollwechsel, verschobenes ICE und die Zuordnung von
-   Run-Guthaben bei mehreren Quellen von Raymond Ellison nativ prüfen. Die abgewiesene
-   alte Boardwalk-Wahl belegt nur den konkreten Übergang zu Deep Thought.
-3. **J, L, M.** Die echte Pattel-Fortsetzung und das erneut erreichte
-   innere ICE mit beiden Empfängersichten prüfen. In L stehen elf
-   konkrete Pfadbelege neben 17 statischen Bewertungen. In M sind sieben
-   direkte und vier über Verbraucher belegte Fälle getrennt ausgewiesen.
-   Die zwei statisch geprüften Release-Fälle bleiben ohne Laufnachweis.
+| Auftrag | Aus P14 | Offene Gegenprobe |
+| --- | --- | --- |
+| [P15](https://chatgpt.com/space/page_ec79178b80a4819198eac56dba3dedf8) | D, I, J | Optionale Quelle vor der Rez-Zahlung verbrauchen, X-Kosten belegen, Sysop und Pavit im richtigen Zeitfenster prüfen. Die Archivwahl darf keine zweite Aktivierung auslösen. |
+| [P16](https://chatgpt.com/space/page_ef4c53c3e75c8191b9c313a0952f5f3f) | J, K, L | Verdeckte Gebote, Abbruch und Restguthaben untersuchen. Für skalierbaren Zugriffsschaden Vorschau und zulässige Zahlung mit unterschiedlichen Reserven vergleichen. |
+| [P17](https://chatgpt.com/space/page_ccea5b867fa0819184df9c6570e6fcd5) | K, L, M | Zwei gespeicherte Gutschriften von Total Genetic Retrofit gegen gleichzeitige und getrennte Tags prüfen. Fall Guy, bezahlte Umgehung, Würfel und die Zuordnung der Damage-Control-Reaktion belegen. |
+| [P18](https://chatgpt.com/space/page_484a4eb6d9ec81918badf5e6e355e06a) | C, G | Viacox und konkurrierende Startfähigkeiten bei Unterbrechung verfolgen. Kontrollwechsel, regulär bezahlten Abgang und eine andere gleichnamige Quelle auseinanderhalten. |
+| [P19](https://chatgpt.com/space/page_ad776a08fc68819180e19dbbaadb06a3) | E, J, L | Verschiebung und Aufdeckung kombinieren. Die Passage eines inneren ICE bei Umleitung und Rückkehr sowie Bewegungs- und Stärkevorschauen aus beiden Sichten prüfen. |
+| [P20](https://chatgpt.com/space/page_da1d259a786481919fa101bfeb44dda3) | G, H, J, L | Start nach Opfer und Abgangsreaktion, Restguthaben aus mehreren Raymond-Ellison-Quellen und die tatsächliche Pattel- und Dupré-Fortsetzung am Run-Ende belegen. |
+| [P21](https://chatgpt.com/space/page_a51cb740671c8191b93094c2ed663843) | A, F, L, M | Temple Microcode Outlet mit unterschiedlicher Suchtiefe prüfen. Private F&E-Einsicht, Herkunft der Restwahl und beide Empfängersichten bei Wiederaufnahme vergleichen. |
+
+**Abgrenzung.** Die RGE-01-Frage zu `turn-runner-start-runtime-resolvers.ts`
+überschneidet sich mit U27. Incubator und die abgewiesene Boardwalk-Wahl
+vor Deep Thought belegen nur ihre jeweiligen Abläufe. Die zwei bislang
+statisch geprüften Release-Fälle aus M gehören zu P17 und P21.
+Die ursprünglichen elf konkreten und 17 statischen Pfadbelege in L sowie
+sieben direkte und vier über Verbraucher belegte Fälle in M bleiben
+von neuen Testläufen getrennt.
+
+**Abnahme.** Pro Etappe Regelquelle, Ausgangsstellung, gültigen Ablauf und
+Gegenfall, Befehl, Soll und Ist vergleichen. Native Spielabläufe, isolierte
+Zustandsänderungen und statische Begründungen getrennt ausweisen. Bei
+veränderten Abhängigkeiten auch bei gleichem Dateiinhalt neu prüfen.
+Die Aufträge erlauben temporäre Gegenproben. Regelentscheidungen und
+dauerhafte Änderungen werden getrennt behandelt.
 
 ### P2-Aufträge aus den P14-Folgeprüfungen
 
