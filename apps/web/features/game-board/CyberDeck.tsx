@@ -70,7 +70,6 @@ export function RunnerPileCards({
 export function RunnerHeapControl({
   cards,
   count,
-  deck,
   className,
   displayMode,
   selectedId,
@@ -84,7 +83,6 @@ export function RunnerHeapControl({
 }: {
   cards: VisibleCard[];
   count: number;
-  deck: boolean;
   className: string;
   displayMode: CardDisplayMode;
   selectedId: string | null;
@@ -106,7 +104,7 @@ export function RunnerHeapControl({
   const top = cards.at(-1);
   // The cards are behind one more click here, so say that one can be used.
   const offered =
-    deck && !actionDisabled && cards.some((card) => actionsFor(card).length);
+    !actionDisabled && cards.some((card) => actionsFor(card).length);
   return (
     <>
       <button
@@ -127,14 +125,12 @@ export function RunnerHeapControl({
         <strong>{count}</strong>
         <Maximize2 size={14} />
       </button>
-      {deck ? (
-        <RunnerPileCards
-          zone="heap"
-          count={count}
-          top={top && enrichCard(top)}
-          displayMode={displayMode}
-        />
-      ) : null}
+      <RunnerPileCards
+        zone="heap"
+        count={count}
+        top={top && enrichCard(top)}
+        displayMode={displayMode}
+      />
       <dialog
         ref={dialog}
         className="fortContents runnerHeapDialog"

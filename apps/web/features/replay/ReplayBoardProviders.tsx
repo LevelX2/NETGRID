@@ -18,14 +18,12 @@ export function ReplayBoardProviders({
   settings,
   cardScale,
   phone,
-  playerBars = false,
   cardPresentationsById,
   children,
 }: {
   settings: ReplayBoardSettings;
   cardScale: ReturnType<typeof usePersistentCardScaleSettings>;
   phone: boolean;
-  playerBars?: boolean;
   cardPresentationsById: PublicCardPresentationsById;
   children: ReactNode;
 }) {
@@ -62,11 +60,7 @@ export function ReplayBoardProviders({
               value={{
                 runFortRef,
                 phone,
-                columns: phone || settings.fortColumns,
-                preferColumns: settings.fortColumns,
                 iceOverlap: settings.iceOverlap,
-                handInfo: playerBars,
-                playerBars,
               }}
             >
               {children}

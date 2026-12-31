@@ -13,7 +13,7 @@ import {
   runnerNegotiationFixture,
   wnsLicense,
 } from "../../../tests/cards/negotiated-exchange/fixture";
-import { ActiveMatchResourceStrip } from "../features/game-board/ResourceStrip";
+import { ScoreAreaStat } from "../features/game-board/ResourceStrip";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import en from "../messages/en.json";
 import de from "../messages/de.json";
@@ -91,11 +91,14 @@ it.each([
         expect(view.runnerAgendaWinBlocked ?? false).toBe(present);
         const html = renderToStaticMarkup(
           <IntlProvider locale={locale} messages={messages} timeZone="UTC">
-            <ActiveMatchResourceStrip
-              view={view}
-              agendaPointsToWin={view.agendaPointsToWin}
-              actionCapacities={{ runner: 4, corp: 3 }}
-              ariaHidden={false}
+            <ScoreAreaStat
+              points={view.own.agendaPoints}
+              target={view.agendaPointsToWin}
+              winBlocked={view.runnerAgendaWinBlocked === true}
+              open={false}
+              highlighted={false}
+              interactive={false}
+              onToggle={() => undefined}
             />
           </IntlProvider>,
         );

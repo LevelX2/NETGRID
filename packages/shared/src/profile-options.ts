@@ -23,6 +23,10 @@ const choice =
   (value) =>
     choices.includes(value);
 const bool = choice(true, false);
+const optional =
+  (check: Check): Check =>
+  (value) =>
+    value === undefined || check(value);
 const level: Check = (v) => typeof v === "number" && v >= 0 && v <= 1;
 const step =
   (min: number, max: number, by: number): Check =>
@@ -110,7 +114,20 @@ const validators = {
       }),
     }),
   ),
-  gameplay: json((value) => {
+  gameplay: json((stored) => {
+    // Profiles saved before the board had a single layout still name these
+    // choices. The next ordinary profile write drops them.
+    const { resourceStripMode, fortColumns, handInfo, ...value } = record(
+      stored,
+    )
+      ? stored
+      : {};
+    if (
+      !optional(choice("auto", "on", "off"))(resourceStripMode) ||
+      !optional(bool)(fortColumns) ||
+      !optional(bool)(handInfo)
+    )
+      return false;
     const validate = shape({
       autoEndTurnEnabled: bool,
       autoCorpMandatoryDrawEnabled: bool,
@@ -118,11 +135,8 @@ const validators = {
       windowHoldMode: choice("off", "normal", "reinforced"),
       topbarStickyEnabled: bool,
       cyberspaceBackgroundEnabled: bool,
-      resourceStripMode: choice("auto", "on", "off"),
       handPlacement: choice("desktop", "board"),
-      fortColumns: bool,
       iceOverlap: (v) => v === "auto" || step(0, 60, 1)(v),
-      handInfo: bool,
       actionPanelMode: choice("docked", "floating"),
       exposedCardHighlightEnabled: bool,
       playableHandHighlightEnabled: bool,
@@ -130,7 +144,6 @@ const validators = {
     // The next ordinary profile write replaces the immediately preceding
     // personal preference format with the three-level setting.
     if (
-      record(value) &&
       !Object.hasOwn(value, "windowHoldMode") &&
       typeof value.priorityWindowHoldEnabled === "boolean"
     ) {

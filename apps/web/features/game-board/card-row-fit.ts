@@ -134,7 +134,7 @@ function cost(row: HTMLElement, inner: string) {
   return total;
 }
 
-type Region = "board" | "rig" | "zone";
+type Region = "board" | "zone";
 
 export function useFittedHandStyle(
   ref: RefObject<HTMLElement | null>,
@@ -240,20 +240,13 @@ export function useFittedRows(region: Region) {
               );
           };
           const measure = () => {
-            if (forts && row.classList.contains("columns"))
+            if (forts)
               return (
                 phone.matches ? fortsExceedHalf(row) : fortColumnsOverflow(row)
               )
                 ? Infinity
                 : 1;
-            return cost(
-              row,
-              forts
-                ? ".pairedServerLanes, .rootLane, .iceLane, .archivesOverlapRow"
-                : region === "rig"
-                  ? ".rigGroupCards"
-                  : ".runnerHeapOverlapRow, .runnerOpponentGripPreview",
-            );
+            return cost(row, ".runnerOpponentGripPreview");
           };
           // Enlarge the Forts and Archives together before using any space
           // left when one of the two reaches its maximum.

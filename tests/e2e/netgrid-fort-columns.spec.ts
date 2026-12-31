@@ -10,103 +10,6 @@ const stylesheet = readFileSync(css, "utf8").replace(
   (_, src: string) => readFileSync(new URL(src, css), "utf8"),
 );
 
-test("Rig resizes across rows and stays in place during program selection", async ({
-  page,
-}) => {
-  const result = await build({
-    stdin: {
-      resolveDir: fileURLToPath(web),
-      loader: "tsx",
-      contents: `
-        import { createRoot } from "react-dom/client";
-        import { IntlProvider } from "use-intl/react";
-        import de from "./messages/de.json";
-        import { RunnerRigStrip } from "./features/game-board/RunnerBoardStrips";
-        import { CardScaleSettingsContext } from "./features/cards/card-display-settings";
-        import { CatalogCardPresentationsProvider } from "./features/catalog/catalog-card-presentations";
-        import { useState } from "react";
-        const rig = Array.from({length:6}, (_, i) => ({
-          instanceId: "program-" + i, definitionId: 597, title: "Simple Fracter",
-          type: "program", known: true, rezzed: true,
-        }));
-        const noop = () => {};
-        function Fixture() {
-          const [choose, setChoose] = useState(false);
-          return <IntlProvider locale="de" messages={de} timeZone="UTC">
-            <CatalogCardPresentationsProvider value={{}}>
-              <CardScaleSettingsContext.Provider value={{rigPercent:120, minimums:{rigPercent:70}}}>
-                <button onClick={() => setChoose(!choose)}>Choose program</button>
-                <section className="boardPanel"><div className="fortColumns"/>
-                  <div className="opponentRunnerBoardStrip">
-                    <RunnerRigStrip view={{side:"corp", opponent:{rig,scoreArea:[]}, own:{gripOrHq:[],heapOrArchives:[],scoreArea:[]}, servers:[],legalActions:[]}}
-                      cardDetailsById={{}} displayMode="text-card" contextualActions={[]}
-                      fieldChoiceCardProps={() => choose ? { choiceShortcut: {
-                        label:"Select", selectedLabel:"Selected", selected:false, disabled:false, onToggle:noop,
-                      }} : {}}
-                      actionDisabled onFocus={noop} onActionContext={noop} onAction={noop} />
-                  </div>
-                </section>
-              </CardScaleSettingsContext.Provider>
-            </CatalogCardPresentationsProvider>
-          </IntlProvider>;
-        }
-        createRoot(document.querySelector("#root")).render(<Fixture />);
-      `,
-    },
-    bundle: true,
-    outfile: "rig.js",
-    write: false,
-    platform: "browser",
-    format: "iife",
-    jsx: "automatic",
-    define: { "process.env.NODE_ENV": '"production"' },
-    logLevel: "silent",
-  });
-  await page.setContent('<div id="root"></div>');
-  await page.addStyleTag({ content: stylesheet });
-  for (const file of result.outputFiles) {
-    if (file.path.endsWith(".css"))
-      await page.addStyleTag({ content: file.text });
-    else await page.addScriptTag({ content: file.text });
-  }
-  const cards = page.locator(".rigGroupCards .cardSlot");
-  await expect(cards).toHaveCount(6);
-  const rig = page.getByTestId("runner-rig");
-  await expect(rig).not.toHaveAttribute("title");
-  await expect(rig).toHaveAttribute("aria-label", /6/);
-  const layout = () =>
-    cards.evaluateAll((elements) => ({
-      width: Math.round(elements[0]!.getBoundingClientRect().width),
-      rows: new Set(elements.map((el) => el.getBoundingClientRect().top)).size,
-    }));
-  for (const [width, rows] of [
-    [1200, 1],
-    [680, 1],
-    [550, 2],
-    [1200, 1],
-  ] as const) {
-    await page.setViewportSize({ width, height: 800 });
-    await expect
-      .poll(layout)
-      .toEqual({ rows, width: width === 680 ? 86 : 130 });
-  }
-  await page.addStyleTag({
-    content: "body { padding-top: 750px; padding-bottom: 200px; }",
-  });
-  await page.evaluate(() =>
-    window.scrollTo(0, document.documentElement.scrollHeight),
-  );
-  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-  const before = await cards.first().boundingBox();
-  for (const count of [6, 0]) {
-    await page.getByText("Choose program").dispatchEvent("click");
-    await expect(rig.getByTestId("field-card-choice-shortcut")).toHaveCount(
-      count,
-    );
-    expect(await cards.first().boundingBox()).toEqual(before);
-  }
-});
-
 async function renderFortColumns(page: Page, minimum = 70) {
   const result = await build({
     stdin: {
@@ -268,7 +171,7 @@ async function renderFortColumns(page: Page, minimum = 70) {
                   minimums: adaptive ? { archivePercent: ${minimum}, boardPercent: ${minimum} } : {},
                 }}>
                 <BoardLayoutContext.Provider
-                  value={{ phone, columns: true, preferColumns: true, handInfo: false, runFortRef, iceOverlap, setIceOverlap }}
+                  value={{ phone, runFortRef, iceOverlap, setIceOverlap }}
                 >
                   <div className={phone ? "phoneBoard" : ""} style={{ padding: 8 }}>
                     <button onClick={() => request("stack")}>Stack choice</button>

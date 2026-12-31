@@ -278,3 +278,34 @@ for (const side of ["runner", "corp"] as const) {
     expect(errors).toEqual([]);
   });
 }
+
+for (const width of [1400, 390]) {
+  test(`the Corp inspects the Runner's piles without moving them at ${width}px`, async ({
+    page,
+  }) => {
+    await openCyberDeck(page);
+    await show(page, width, 900, { side: "corp" });
+    const strip = page.getByTestId("runner-opponent-zones");
+    const controls = strip.locator(".runnerOpponentZoneControl");
+    await expect(controls).toHaveText(["Stack28", "Hand4/5", "Ablage2"]);
+    const boxes = () =>
+      controls.evaluateAll((items) =>
+        items.map((item) => {
+          const { x, y, width, height } = item.getBoundingClientRect();
+          return [x, y + scrollY, width, height].map(Math.round);
+        }),
+      );
+    const before = await boxes();
+    const details = strip.locator(".runnerOpponentGripDetails");
+    await strip.locator("button[aria-expanded]").click();
+    await expect(details.getByTestId("hidden-card")).toHaveCount(4);
+    await expect(details.getByTestId("known-card")).toHaveCount(0);
+    expect(await boxes()).toEqual(before);
+    await strip.locator('button[aria-haspopup="dialog"]').click();
+    await expect(
+      page.getByRole("dialog").getByTestId("known-card"),
+    ).toHaveCount(2);
+    await page.keyboard.press("Escape");
+    expect(await boxes()).toEqual(before);
+  });
+}

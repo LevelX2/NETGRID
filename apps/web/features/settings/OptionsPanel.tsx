@@ -67,7 +67,6 @@ import {
   type ColorScheme,
   type CueAutoDismissMs,
   type CueDisplayMode,
-  type ResourceStripMode,
   type HandPlacement,
 } from "./settings-model";
 import { useAiDetailInformationSetting } from "./ai-detail-information-setting";
@@ -82,7 +81,6 @@ export function OptionsPanel({
   autoEndTurnEnabled,
   topbarStickyEnabled,
   cyberspaceBackgroundEnabled,
-  resourceStripMode,
   actionPanelMode,
   handPlacement,
   aiDecisionDebugOverlayEnabled,
@@ -126,7 +124,6 @@ export function OptionsPanel({
   onAutoEndTurnEnabled,
   onTopbarStickyEnabled,
   onCyberspaceBackgroundEnabled,
-  onResourceStripMode,
   onActionPanelMode,
   onHandPlacement,
   onAiDecisionDebugOverlayEnabled,
@@ -163,7 +160,6 @@ export function OptionsPanel({
   autoEndTurnEnabled: boolean;
   topbarStickyEnabled: boolean;
   cyberspaceBackgroundEnabled: boolean;
-  resourceStripMode: ResourceStripMode;
   actionPanelMode: ActionPanelMode;
   handPlacement: HandPlacement;
   aiDecisionDebugOverlayEnabled: boolean;
@@ -207,7 +203,6 @@ export function OptionsPanel({
   onAutoEndTurnEnabled(value: boolean): void;
   onTopbarStickyEnabled(value: boolean): void;
   onCyberspaceBackgroundEnabled(value: boolean): void;
-  onResourceStripMode(value: ResourceStripMode): void;
   onActionPanelMode(value: ActionPanelMode): void;
   onHandPlacement(value: HandPlacement): void;
   onAiDecisionDebugOverlayEnabled(value: boolean): void;
@@ -488,35 +483,13 @@ export function OptionsPanel({
                   checked={topbarStickyEnabled}
                   onChange={onTopbarStickyEnabled}
                 />
-                <div className="resourceStripSettings">
-                  <span className="settingsTitle">{g("resourceStrip")}</span>
-                  <div
-                    className="segmented resourceStripModeSelector"
-                    role="group"
-                    aria-label={g("resourceStrip")}
-                    aria-describedby="strip-help"
-                  >
-                    {(["auto", "on", "off"] as const).map((mode) => (
-                      <button
-                        type="button"
-                        key={mode}
-                        className={resourceStripMode === mode ? "active" : ""}
-                        aria-pressed={resourceStripMode === mode}
-                        onClick={() => onResourceStripMode(mode)}
-                      >
-                        {g(mode)}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="settingsHelp" id="strip-help">
-                    {g("stripHelp")}
-                  </p>
-                </div>
                 <Switch
                   label={g("floatingActions")}
                   data-testid="floating-action-panel-toggle"
                   checked={actionPanelMode === "floating"}
-                  onChange={(on) => onActionPanelMode(on ? "floating" : "docked")}
+                  onChange={(on) =>
+                    onActionPanelMode(on ? "floating" : "docked")
+                  }
                 />
               </section>
             </div>
@@ -1439,7 +1412,11 @@ function ActionCueSettings({
         <summary>
           {t("placement")}
           <span>
-            {t(position.kind === "custom" ? "custom" : presetLabels[position.preset])}
+            {t(
+              position.kind === "custom"
+                ? "custom"
+                : presetLabels[position.preset],
+            )}
           </span>
         </summary>
         <div className="settingsControlGrid">
@@ -1477,7 +1454,10 @@ function ActionCueSettings({
             <span className="settingsTitle">{t("placementPreview")}</span>
             <span className="meta">{t("placementHelp")}</span>
           </div>
-          <div className="cuePositionPreview" aria-label={t("placementPreview")}>
+          <div
+            className="cuePositionPreview"
+            aria-label={t("placementPreview")}
+          >
             <div className="cuePositionPreviewBoard" ref={previewRef}>
               <button
                 className="cuePositionMarker"

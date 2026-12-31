@@ -4,7 +4,6 @@ import type { ComponentProps } from "react";
 import { Sparkles } from "lucide-react";
 import { useTranslations } from "use-intl/react";
 import { RunnerOpponentZonesStrip, RunnerRigStrip } from "./RunnerBoardStrips";
-import { useBoardLayout } from "./BoardLayout";
 import { CyberDeck } from "./CyberDeck";
 import { ActiveServerGrid } from "./ActiveServerGrid";
 import { ActiveRunnerZoneBoard } from "./ActiveRunnerZoneBoard";
@@ -20,7 +19,6 @@ type Shared = Pick<
   | "selectedActionContext"
   | "selectedDiscardOptionIdSet"
   | "handCardsStyle"
-  | "zoneCardsStyle"
   | "cardDisplayMode"
   | "boardZoneCollapsedFor"
   | "toggleBoardZoneCollapsed"
@@ -32,7 +30,8 @@ type Shared = Pick<
   | "onAction"
   | "onFocus"
   | "onActionContextSelect"
->;
+> &
+  Pick<Runner, "zoneCardsStyle">;
 export function BoardField({
   shared,
   servers,
@@ -60,7 +59,6 @@ export function BoardField({
     onActionContext: shared.onActionContextSelect,
     onAction: shared.onAction,
   };
-  const { columns } = useBoardLayout();
   const zones = (
     <>
       <RunnerOpponentZonesStrip
@@ -81,7 +79,7 @@ export function BoardField({
           className="opponentRunnerBoardStrip"
           aria-label={gameT("runnerArea")}
         >
-          {columns ? <CyberDeck viewer="corp">{zones}</CyberDeck> : zones}
+          <CyberDeck viewer="corp">{zones}</CyberDeck>
         </section>
       ) : (
         <RunnerRigStrip

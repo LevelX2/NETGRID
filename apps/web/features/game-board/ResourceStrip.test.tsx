@@ -28,9 +28,7 @@ import {
   actionSlotSideForView,
   currentTurnNumberForView,
 } from "./board-view-helpers";
-import { BoardLayoutContext } from "./BoardLayout";
 import {
-  ActiveMatchResourceStrip,
   CreditBadge,
   ScoreAreaStat,
 } from "./ResourceStrip";
@@ -46,15 +44,7 @@ it.each([
   ({ points, target, interactive }) => {
     const html = renderToStaticMarkup(
       <IntlProvider locale="de" messages={de} timeZone="UTC">
-        <BoardLayoutContext.Provider
-          value={{
-            columns: true,
-            phone: false,
-            preferColumns: true,
-            handInfo: true,
-            playerBars: true,
-          }}
-        >
+        <>
           <CreditBadge credits={12} />
           <ScoreAreaStat
             points={points}
@@ -64,7 +54,7 @@ it.each([
             highlighted={false}
             onToggle={() => undefined}
           />
-        </BoardLayoutContext.Provider>
+        </>
       </IntlProvider>,
     );
     expect(markupAttributes(html, "span", "data-filled")).toEqual(
@@ -81,41 +71,9 @@ it.each([
   },
 );
 
-it("keeps the numeric score outside player bars", () => {
-  const html = renderToStaticMarkup(
-    <IntlProvider locale="de" messages={de} timeZone="UTC">
-      <ScoreAreaStat
-        points={3}
-        target={7}
-        interactive
-        open={false}
-        highlighted={false}
-        onToggle={() => undefined}
-      />
-    </IntlProvider>,
-  );
-  expect(markupText(html)).toContain("3 / 7");
-  expect(html).not.toContain("agendaBoxes");
-});
-
-function renderStrip(state: GameState, side: Side) {
-  const view = getPlayerView(state, side);
-  return renderToStaticMarkup(
-    <IntlProvider locale="de" messages={de} timeZone="UTC">
-      <ActiveMatchResourceStrip
-        view={view}
-        actionCapacities={{ corp: 3, runner: 4 }}
-        agendaPointsToWin={view.agendaPointsToWin}
-        ariaHidden={false}
-      />
-    </IntlProvider>,
-  );
-}
-
 function renderTurn(
   state: GameState,
   side: Side,
-  playerBars = true,
   locale: "de" | "en" | "fr" = "de",
   disconnected = false,
 ) {
@@ -138,22 +96,14 @@ function renderTurn(
       messages={{ de, en, fr }[locale]}
       timeZone="UTC"
     >
-      <BoardLayoutContext.Provider
-        value={{
-          columns: true,
-          phone: false,
-          preferColumns: true,
-          handInfo: playerBars,
-          playerBars,
-        }}
-      >
+      <>
         <OpponentPanel {...props} disconnected={disconnected} />
         <PlayerPanel {...props} title="Du" />
         <TurnActionSummary
           view={view}
           actionCapacities={{ corp: 3, runner: 4 }}
         />
-      </BoardLayoutContext.Provider>
+      </>
     </IntlProvider>,
   );
 }
@@ -164,7 +114,7 @@ it.each([
   ["fr", "3 actions"],
 ] as const)("localizes the action meter for observers in %s", (locale, label) => {
   const state = createGameAfterSetup({ seed: "observer-action-count" });
-  const html = renderTurn(state, "runner", false, locale);
+  const html = renderTurn(state, "runner", locale);
   expect(markupText(html)).toContain(label);
   if (locale !== "de") expect(html).not.toContain("Aktionen");
 });
@@ -243,15 +193,14 @@ describe("turn number in player bars and the standalone action panel", () => {
       expect(markupText(html)).toContain("Zug 27");
       expect(html).toContain("Wartet");
       expect(html).toContain("Noch 3 Aktionen");
-      expect(renderTurn(state, side, false)).toContain("Zug: 27");
     }
     const runner = toRunnerTurn(state);
     for (const side of ["corp", "runner"] as const) {
       expect(renderTurn(runner, side)).toContain("Zug 28");
       expect(renderTurn(runner, side)).toContain("Noch 4 Aktionen");
     }
-    expect(renderTurn(runner, "runner", true, "en")).toContain("Turn 28");
-    expect(renderTurn(runner, "runner", true, "fr")).toContain("Tour 28");
+    expect(renderTurn(runner, "runner", "en")).toContain("Turn 28");
+    expect(renderTurn(runner, "runner", "fr")).toContain("Tour 28");
   });
 
   it("keeps the number during discard and switches after the choice", () => {
@@ -283,7 +232,7 @@ describe("turn number in player bars and the standalone action panel", () => {
   });
 });
 
-describe("turn actions in the resource strip", () => {
+describe("turn actions in the player bars", () => {
   it.each([
     ["corp_draw_phase", "runner", "corp"],
     ["corp_action_phase", "runner", "corp"],
@@ -324,15 +273,13 @@ describe("turn actions in the resource strip", () => {
     );
 
     for (const side of ["corp", "runner"] as const) {
-      expect(renderStrip(corpTurn, side)).toContain("Korp am Zug");
-      expect(renderStrip(runnerTurn, side)).toContain(
-        "Runner am Zug, 4 Aktionen",
-      );
+      expect(renderTurn(corpTurn, side)).toContain("turnActionHeader side-corp");
+      expect(markupText(renderTurn(runnerTurn, side))).toContain("4 Aktionen");
       for (const runState of [approach, encounter]) {
-        expect(renderTurn(runState, side)).toContain("Zug 2");
-        const strip = renderStrip(runState, side);
-        expect(strip).toContain("Runner am Zug, 3 Aktionen");
-        expect(strip).toContain("resourceStripTurn side-runner");
+        const strip = renderTurn(runState, side);
+        expect(strip).toContain("Zug 2");
+        expect(markupText(strip)).toContain("3 Aktionen");
+        expect(strip).toContain("turnActionHeader side-runner");
         expect(strip.match(/class="actionSlot available\b/g)).toHaveLength(3);
         expect(strip.match(/class="actionSlot spent\b/g)).toHaveLength(1);
       }
@@ -342,10 +289,10 @@ describe("turn actions in the resource strip", () => {
 
 it("shows an offline opponent immediately in the board heading", () => {
   const state = createGameAfterSetup({ seed: "opponent-offline" });
-  expect(renderTurn(state, "corp", true, "de", true)).toContain(
+  expect(renderTurn(state, "corp", "de", true)).toContain(
     'role="status">Offline',
   );
-  expect(renderTurn(state, "corp", true, "fr", true)).toContain(
+  expect(renderTurn(state, "corp", "fr", true)).toContain(
     'role="status">Hors ligne',
   );
   expect(renderTurn(state, "corp")).not.toContain("opponentOffline");

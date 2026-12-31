@@ -1,10 +1,5 @@
 import { useCallback } from "react";
-import {
-  affectsRowLayout,
-  cardRowLines,
-  useFittedRows,
-  useScaleBounds,
-} from "./card-row-fit";
+import { affectsRowLayout, cardRowLines, useScaleBounds } from "./card-row-fit";
 import { CARD_SCALE_PERCENT_STEP as STEP } from "../settings/settings-model";
 
 // From most to least readable. A step is the visible part of an overlapped
@@ -59,10 +54,9 @@ function overflows(track: HTMLElement) {
   );
 }
 
-export function useFittedRig(deck: boolean, viewer: "own" | "opponent") {
+export function useFittedRig(viewer: "own" | "opponent") {
   const { min, max } = useScaleBounds("rigPercent");
-  const fitRows = useFittedRows("rig");
-  const fitDeck = useCallback(
+  return useCallback(
     (track: HTMLElement | null) => {
       if (!track) return;
       const container =
@@ -144,5 +138,4 @@ export function useFittedRig(deck: boolean, viewer: "own" | "opponent") {
     },
     [min, max, viewer],
   );
-  return deck ? fitDeck : fitRows;
 }
