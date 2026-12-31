@@ -22,11 +22,12 @@ games show both the first signal and the last genuine choice in each case.
 
 ### Meister
 
-[Meister](architecture/ai/projekt-meister.md) compares how Corp bots spend
-clicks and credits on defense and scoring. Oldboy remains the default,
-and the available results do not establish an advantage for Maestro H.
-Next, determine how H should weigh a prepared scoring fort on later
-clicks when a different plan competes with the forecast that justified it.
+[Meister](architecture/ai/projekt-meister.md) aims to improve Maestro’s play
+while keeping response times practical. The [agreed design](architecture/ai/projekt-meister.md#verbindliches-zielbild-für-maestro)
+gives plan modules responsibility for proposing moves and assessing what
+remains possible, while the turn planner compares the Corp’s strategic options.
+Oldboy remains the default, and the [first planned step](architecture/ai/projekt-meister.md#umsetzungsplan-für-maestro)
+is to trace two decisions and measure their computational cost.
 
 ### Proper Engine
 

@@ -1,6 +1,6 @@
 # AI-Architektur
 
-Stand 28.12.2026
+Stand 31.12.2026
 
 Diese Karte führt vom aktuellen Entscheidungspfad und Planowner zu Code und
 maßgeblichem Vertrag. Implementierungsprozesse und historische Reviewstände
@@ -21,7 +21,7 @@ Für Spieler erklärt [How the AI makes decisions](../../wiki/How-the-AI-makes-d
 | Wo entstehen hohe KI-Laufzeiten; welche Optimierungen sind belegt?             | [Laufzeit und Optimierungsansätze](corp-agenda-risk-projection.md#laufzeit-und-optimierungsansätze): Input, Trace-Doppelarbeit, Engine-Faktenframe, Registryabfragen und UI-Pacing     |
 | Wann bleibt ein Zugcommitment bestehen, wann wird neu geplant?                 | [Revalidierung](turn-campaign-planner.md#8-revalidierung-und-neuplanung)                                                                                                               |
 | Welche Strategie trägt die eigene Liste und welche Teile beherrscht der Bot? | [First Blood](../deck-library/first-blood/first-blood.md) · Deckanalyse, Nutzung und Grenzen der Nachweise |
-| Was können die Corp-Bots und welche strategischen Fragen sind offen? | [Projekt Meister](projekt-meister.md) · Gemeinsame Planung, Weiterentwicklung von Maestro und geprüfte Spielentscheidungen |
+| Was können die Corp-Bots heute und wie soll Maestro entscheiden? | [Projekt Meister](projekt-meister.md) · [Verbindliches Zielbild](projekt-meister.md#verbindliches-zielbild-für-maestro), [Aufgaben der Planmodule](projekt-meister.md#aufgaben-der-zehn-planmodule), [Umsetzungsplan](projekt-meister.md#umsetzungsplan-für-maestro) und [geprüfte Spielentscheidungen](projekt-meister.md#aktuelle-stellungsprüfungen) |
 | Was lässt sich aus beobachteten Karten und ausgelassenen Angriffen ableiten? | [Projekt Enemy](projekt-enemy.md) · Geplante Vorhersagen für Fortangriffe und Tag-Schaden, Abgrenzung zu First Blood und Meister |
 | Welche Fachentscheidung gehört zu welchem Owner?                               | [Runner-](runner-plan-contracts.md) und [Corp-Planverträge](corp-plan-contracts.md), Codekarte unten                                                                                   |
 | Welche Fähigkeiten sind offen oder nur begrenzt abgenommen?                    | [Implementierungsgrenzen](planning-architecture.md#2-implementierungsstand-und-offene-grenzen), [Capability-Review](hidden-node-capability-review.md)                                  |
