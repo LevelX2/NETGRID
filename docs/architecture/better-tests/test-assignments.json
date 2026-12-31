@@ -5451,7 +5451,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "BEREIT",
+      "currentStatus": "GELIEFERT · LOKALE ABNAHME OFFEN",
       "currentScopes": [
         {
           "path": "apps/server/src/ai-decision-input-worker.native.test.ts",
@@ -9871,7 +9871,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "BEREIT",
+      "currentStatus": "GELIEFERT · LOKALE ABNAHME OFFEN",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/corp-strategy-choice-review.native.test.ts",
@@ -9986,7 +9986,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "BEREIT",
+      "currentStatus": "GELIEFERT · TEILPATCH · LOKALE ABNAHME OFFEN",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10149,7 +10149,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "BEREIT",
+      "currentStatus": "GELIEFERT · LOKALE ABNAHME OFFEN",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10212,7 +10212,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "BEREIT",
+      "currentStatus": "LOKAL ABGENOMMEN · WORKTREE",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10271,6 +10271,24 @@
         "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
         "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
         "status": "bereitgestellt_keine_abnahme"
+      },
+      "localAcceptance": {
+        "date": "2026-12-31",
+        "commit": "9737fc97ae2db3d695861a680d1680dea6fd36e9",
+        "tests": 4,
+        "changed": true,
+        "scopes": [
+          {
+            "path": "packages/ai/src/simulation/meister-midgame.native.test.ts",
+            "kind": "cases",
+            "sourceSha256": "947d1ac6f5d96c9bc7a12a122b6156206de41e7eee39441a064b72f7cfcb0cb0",
+            "finalSha256": "3d4d045c42287b237039fb0664762428ba8e3857a3916ec7c8a0554982efa28d",
+            "tests": 4
+          }
+        ],
+        "variants": 11,
+        "timeoutChecks": 3,
+        "previouslyPassed": 8
       }
     },
     {
@@ -10280,7 +10298,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "BEREIT",
+      "currentStatus": "LOKAL ABGENOMMEN · WORKTREE",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10329,6 +10347,24 @@
         "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
         "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
         "status": "bereitgestellt_keine_abnahme"
+      },
+      "localAcceptance": {
+        "date": "2026-12-31",
+        "commit": "9737fc97ae2db3d695861a680d1680dea6fd36e9",
+        "tests": 7,
+        "changed": true,
+        "scopes": [
+          {
+            "path": "packages/ai/src/simulation/meister-development.native.test.ts",
+            "kind": "cases",
+            "sourceSha256": "e6f98177bf6a108f88c0deb03db621011960564d67824463755a045e17b3eb91",
+            "finalSha256": "14c8a15cf0a27888e11e25bfb638e78e364b57860ccef7bd685c7d7f6ec5e9e1",
+            "tests": 7
+          }
+        ],
+        "variants": 13,
+        "timeoutChecks": 2,
+        "previouslyPassed": 11
       }
     },
     {
@@ -10338,7 +10374,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "BEREIT",
+      "currentStatus": "LOKAL ABGENOMMEN · WORKTREE",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10382,6 +10418,24 @@
         "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
         "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
         "status": "bereitgestellt_keine_abnahme"
+      },
+      "localAcceptance": {
+        "date": "2026-12-31",
+        "commit": "9737fc97ae2db3d695861a680d1680dea6fd36e9",
+        "tests": 7,
+        "changed": true,
+        "scopes": [
+          {
+            "path": "packages/ai/src/simulation/meister-last-click.native.test.ts",
+            "kind": "cases",
+            "sourceSha256": "39148a99efebf55321248adb3eea85e7e01d54079164ca85bf96931905c63b86",
+            "finalSha256": "e6bc2304084e70cf65150344d9277d6dc66fc9e3c69e46ffeabeb8afc88cd557",
+            "tests": 7
+          }
+        ],
+        "variants": 10,
+        "timeoutChecks": 3,
+        "previouslyPassed": 7
       }
     },
     {
@@ -10391,7 +10445,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "BEREIT",
+      "currentStatus": "LOKAL ABGENOMMEN · WORKTREE",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10440,6 +10494,31 @@
         "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
         "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
         "status": "bereitgestellt_keine_abnahme"
+      },
+      "localAcceptance": {
+        "date": "2026-12-31",
+        "commit": "9737fc97ae2db3d695861a680d1680dea6fd36e9",
+        "tests": 16,
+        "changed": true,
+        "scopes": [
+          {
+            "path": "packages/ai/src/simulation/meister-two-forts.native.test.ts",
+            "kind": "cases",
+            "sourceSha256": "2dc6021b5d4c18ed45e23498fe56a97c8313ca928526be08f0d415d82b47fd1c",
+            "finalSha256": "8b1aa2c2fcaa4c8026208331ef9b6fd1bb17d9e76555e69b173114df82ef00e8",
+            "tests": 9
+          },
+          {
+            "path": "packages/ai/src/simulation/meister-bound-agenda.native.test.ts",
+            "kind": "cases",
+            "sourceSha256": "5d6f10f663365639e406e2fded95100925b11dc35de9a5ca91ea8c07f5cfb452",
+            "finalSha256": "9e2cf9a52a468ae81db90245ce6582be6622fb0a9496cbb8808bd0f1520f9f8f",
+            "tests": 7
+          }
+        ],
+        "variants": 17,
+        "timeoutChecks": 2,
+        "previouslyPassed": 15
       }
     },
     {
@@ -10449,7 +10528,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "BEREIT",
+      "currentStatus": "LOKAL ABGENOMMEN · UNVERÄNDERT",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10498,6 +10577,24 @@
         "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
         "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
         "status": "bereitgestellt_keine_abnahme"
+      },
+      "localAcceptance": {
+        "date": "2026-12-31",
+        "commit": "9737fc97ae2db3d695861a680d1680dea6fd36e9",
+        "tests": 4,
+        "changed": false,
+        "scopes": [
+          {
+            "path": "packages/ai/src/simulation/meister-funded-stop.native.test.ts",
+            "kind": "cases",
+            "sourceSha256": "b2d6740d6ed5cd00f424ffe08898a38153f27566a1d5bdae9430ef40da54069e",
+            "finalSha256": "b2d6740d6ed5cd00f424ffe08898a38153f27566a1d5bdae9430ef40da54069e",
+            "tests": 4
+          }
+        ],
+        "variants": 23,
+        "timeoutChecks": 4,
+        "previouslyPassed": 19
       }
     },
     {
@@ -10507,7 +10604,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "BEREIT",
+      "currentStatus": "LOKAL ABGENOMMEN · WORKTREE",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10571,6 +10668,24 @@
         "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
         "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
         "status": "bereitgestellt_keine_abnahme"
+      },
+      "localAcceptance": {
+        "date": "2026-12-31",
+        "commit": "9737fc97ae2db3d695861a680d1680dea6fd36e9",
+        "tests": 7,
+        "changed": true,
+        "scopes": [
+          {
+            "path": "packages/ai/src/simulation/meister-exposure.native.test.ts",
+            "kind": "cases",
+            "sourceSha256": "f78a7cd04bf5979489f8a655e30a2b4cee1d72c013e0884de09c4a418251c04f",
+            "finalSha256": "d9feee119aa8512e24812efdd4ff9372f06cf0ee38f96c46f7a642b3d4996bcd",
+            "tests": 7
+          }
+        ],
+        "variants": 19,
+        "timeoutChecks": 4,
+        "previouslyPassed": 15
       }
     },
     {
@@ -10580,7 +10695,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "BEREIT",
+      "currentStatus": "LOKAL ABGENOMMEN · WORKTREE",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10644,6 +10759,24 @@
         "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
         "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
         "status": "bereitgestellt_keine_abnahme"
+      },
+      "localAcceptance": {
+        "date": "2026-12-31",
+        "commit": "9737fc97ae2db3d695861a680d1680dea6fd36e9",
+        "tests": 9,
+        "changed": true,
+        "scopes": [
+          {
+            "path": "packages/ai/src/simulation/meister-install-window.native.test.ts",
+            "kind": "cases",
+            "sourceSha256": "7a75ac33d787b5166bee26af5bca7148b744a554c412d3e32edceefabbfb9e37",
+            "finalSha256": "7d16664ea1bc8daeef23f346f5ab6b63a935aef47c95437d97c5163d82f63305",
+            "tests": 9
+          }
+        ],
+        "variants": 19,
+        "timeoutChecks": 1,
+        "previouslyPassed": 18
       }
     },
     {
@@ -10653,7 +10786,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "BEREIT",
+      "currentStatus": "LOKAL ABGENOMMEN · WORKTREE",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10717,6 +10850,24 @@
         "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
         "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
         "status": "bereitgestellt_keine_abnahme"
+      },
+      "localAcceptance": {
+        "date": "2026-12-31",
+        "commit": "9737fc97ae2db3d695861a680d1680dea6fd36e9",
+        "tests": 4,
+        "changed": true,
+        "scopes": [
+          {
+            "path": "packages/ai/src/simulation/meister-transfer.native.test.ts",
+            "kind": "cases",
+            "sourceSha256": "ab315c131e5ef718f276b776edc766d78bbc6e7a44df93793b7c9f340a05610c",
+            "finalSha256": "a197038e0d30a346726312a20f58e81c95c21334d6ac401da105788ba303f392",
+            "tests": 4
+          }
+        ],
+        "variants": 12,
+        "timeoutChecks": 3,
+        "previouslyPassed": 9
       }
     },
     {
@@ -13772,9 +13923,9 @@
     }
   ],
   "currentState": {
-    "observedMain": "5c8bb1403f934f832d951df35a32f963b748f24a",
-    "activeNewPackets": 13,
-    "ready": 13,
+    "observedMain": "ff44d27b8700a639576c650fbec8320af4db82c4",
+    "activeNewPackets": 5,
+    "ready": 1,
     "blocked": 0,
     "withdrawn": 1,
     "activeNewlyAssignedFiles": 275,
@@ -13783,7 +13934,7 @@
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
     "originalOpenTQPackets": 2,
-    "activeTestQualityPackets": 15,
+    "activeTestQualityPackets": 7,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13793,17 +13944,18 @@
       "packages/engine/src/index-tests/mechanics/delayed-agenda-installation.test.ts",
       "packages/engine/src/index-tests/mechanics/territory-trash.test.ts"
     ],
-    "note": "485 Aufträge abgenommen, 15 offen. F42 und F45 sind vollständig in main und archiviert. F42 verändert nur das freigegebene deutsche MW-R22-Bild; FR-Originale unverändert, Sicherung und attestierter Bildrelease samt inkrementellem Bezug abgeschlossen. F44-Ursachenfix und MSI-Logbindung in main 00f9d9c3f8: sechs lokale Etappen grün einschließlich Originalmatrix, Sprache, Standardbenutzer und LAN samt Rückbau. Offen bleiben ausschließlich 07/08 mit echtem Launcher-Handoff und passendem veröffentlichtem GitHub-Programmkandidaten; Gesamt-F44 nicht archiviert. 13 BT-Aufträge und Linux-HTTP bleiben getrennt.",
-    "previousObservedMain": "d3c797d7d5be881350e88c6c9fc63e803c71031f",
+    "note": "BT-098 bis BT-105 lokal abgenommen. Sieben geänderte Pakete im Worktree, BT-102 unverändert. BT-003, BT-093, BT-095 und BT-097 zur lokalen Prüfung geliefert, BT-096 zur Fortsetzung bereit. Bei den TQ-Aufträgen bleiben F44 (07/08) und der Linux-Nachweis F07 offen.",
+    "previousObservedMain": "5c8bb1403f934f832d951df35a32f963b748f24a",
     "sourceReconciliationPackets": 0,
-    "observedAt": "2026-12-30",
-    "acceptedNewPackets": 156,
+    "observedAt": "2026-12-31",
+    "acceptedNewPackets": 164,
     "remainingFilesWithUnacceptedScope": 4,
-    "lastAcceptanceCommit": "b74a4522b3ed3b14221f5a60e50343e9eb5fc2d7",
+    "lastAcceptanceCommit": "9737fc97ae2db3d695861a680d1680dea6fd36e9",
     "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
     "acceptedOriginalTQPackets": 329,
-    "acceptedTestQualityPackets": 485,
-    "partialReturns": 1
+    "acceptedTestQualityPackets": 493,
+    "partialReturns": 2,
+    "deliveredPendingLocalReview": 4
   },
   "meisterDRelease": {
     "date": "2026-12-30",
@@ -14113,6 +14265,34 @@
         "support-economy.json.gz": "077fd5f968559fe3e87e1a53984c65fd06676bc0cdc8d7d9d3ae850da0958f4c",
         "support-hand.json.gz": "a9bee700a44b3a3867d26ed802496ee596d4e3172d66f660d3e2616d7a9ef139"
       }
+    },
+    {
+      "date": "2026-12-31",
+      "commit": "9737fc97ae2db3d695861a680d1680dea6fd36e9",
+      "packets": 8,
+      "changedPackets": 7,
+      "unchangedPackets": 1,
+      "distinctFiles": 9,
+      "changedFiles": 8,
+      "tests": 58,
+      "orders": [
+        "BT-098",
+        "BT-099",
+        "BT-100",
+        "BT-101",
+        "BT-102",
+        "BT-103",
+        "BT-104",
+        "BT-105"
+      ],
+      "strictTypecheckRoots": 8,
+      "strictTypecheckDiagnostics": 0,
+      "testsExecuted": true,
+      "timeoutChecks": 22,
+      "patchChecks": 37,
+      "overlap": 1,
+      "variants": 124,
+      "packageTimeoutMs": 30000
     }
   ],
   "oldTQReview": {
