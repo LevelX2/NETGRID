@@ -26,8 +26,10 @@ games show both the first signal and the last genuine choice in each case.
 while keeping response times practical. The [agreed design](architecture/ai/projekt-meister.md#verbindliches-zielbild-für-maestro)
 gives plan modules responsibility for proposing moves and assessing what
 remains possible, while the turn planner compares the Corp’s strategic options.
-Oldboy remains the default, and the [first planned step](architecture/ai/projekt-meister.md#umsetzungsplan-für-maestro)
-is to trace two decisions and measure their computational cost.
+Oldboy remains the default. The [first-stage checks](architecture/ai/projekt-meister.md#vergleichsstand-und-messungen-für-maestro)
+trace the opening and the damage counterplay, distinguish historical evidence
+from controlled replay and measure the cost of the current search.
+Play remains unchanged. Stage two has not started.
 
 ### Proper Engine
 
@@ -84,11 +86,16 @@ They use the engine at `8a891e2211` and do not depend on the P2 patches.
 local review on `d88f803193`. All 30 existing tests and seven independently
 reconstructed cases passed. Local review of
 [P16 through P20](architecture/engine/proper-engine.md#lokale-abnahme-von-p16-bis-p20)
-confirmed three bugs. Two Total Genetic Retrofits prevent only one of two
-simultaneous tags. Moving Walking Wall can skip Smarteye’s opportunity
-to expose ICE. A Vortex redirect leaves Dr. Dreff’s temporary ICE and
-delayed success pending. [All three fixes](architecture/engine/proper-engine.md#korrekturplan-zu-p17-und-p19)
-remain open. P21 is queued with Dot.
+confirmed three bugs. [U36 through U38](architecture/engine/proper-engine.md#lokale-abnahme-von-u36-bis-u38)
+fixed all three on local `main` in `4aa65e7030`. Vortex now clears
+Dr. Dreff’s temporary encounter on redirection. Moving Walking Wall
+preserves Smarteye’s opportunity to expose the newly approached ICE.
+Multiple Total Genetic Retrofits prevent simultaneous tags cumulatively.
+All 63 selected engine tests and 36 web tests passed. The engine structure
+check still reports a pre-existing import cycle in the access module.
+[P21](architecture/engine/proper-engine.md#lokale-abnahme-von-p21)
+completed the seven P3 reviews. All 11 existing tests, three probes from
+Dot and four independent checks passed. No further fix was identified.
 
 ### Better Tests
 

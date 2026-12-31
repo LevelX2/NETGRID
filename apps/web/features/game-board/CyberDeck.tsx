@@ -8,7 +8,7 @@ import type { LegalAction } from "../../lib/presented-player-view";
 import { CardView } from "../cards/CardView";
 import type { DisplayVisibleCard } from "../cards/card-view-model";
 import type { CardDisplayMode } from "../settings/settings-model";
-import { useFittedRows, useZoneCardStyle } from "./card-row-fit";
+import { useFittedRows, useScaleBounds, useZoneCardStyle } from "./card-row-fit";
 import { ZoneIdentityIcon } from "./ZoneFrame";
 
 // The hull around the Runner's zones on the playmat. Its raised part with the
@@ -20,8 +20,13 @@ export function CyberDeck({
   viewer: Side;
   children: ReactNode;
 }) {
+  const { max } = useScaleBounds("boardPercent");
   return (
-    <div className="cyberdeck" data-viewer={viewer}>
+    <div
+      className="cyberdeck"
+      data-viewer={viewer}
+      style={{ "--pile-scale": max / 100 } as CSSProperties}
+    >
       <span className="cyberdeckHull" aria-hidden="true" />
       {children}
     </div>
@@ -70,7 +75,6 @@ export function RunnerPileCards({
 export function RunnerHeapControl({
   cards,
   count,
-  deck,
   className,
   displayMode,
   selectedId,
@@ -84,7 +88,6 @@ export function RunnerHeapControl({
 }: {
   cards: VisibleCard[];
   count: number;
-  deck: boolean;
   className: string;
   displayMode: CardDisplayMode;
   selectedId: string | null;
@@ -106,7 +109,7 @@ export function RunnerHeapControl({
   const top = cards.at(-1);
   // The cards are behind one more click here, so say that one can be used.
   const offered =
-    deck && !actionDisabled && cards.some((card) => actionsFor(card).length);
+    !actionDisabled && cards.some((card) => actionsFor(card).length);
   return (
     <>
       <button
@@ -127,14 +130,12 @@ export function RunnerHeapControl({
         <strong>{count}</strong>
         <Maximize2 size={14} />
       </button>
-      {deck ? (
-        <RunnerPileCards
-          zone="heap"
-          count={count}
-          top={top && enrichCard(top)}
-          displayMode={displayMode}
-        />
-      ) : null}
+      <RunnerPileCards
+        zone="heap"
+        count={count}
+        top={top && enrichCard(top)}
+        displayMode={displayMode}
+      />
       <dialog
         ref={dialog}
         className="fortContents runnerHeapDialog"

@@ -4,10 +4,12 @@ import {
   normalizeIceOverlap,
   type IceOverlap,
 } from "../game-board/ice-overlap";
-import { useState } from "react";
 import { isWindowHoldMode, type WindowHoldMode } from "@netgrid/shared";
 import { DEFAULT_ACTION_PANEL_MODE } from "../../lib/player-defaults";
-import { useCanViewAiDiagnostics, useProfileStorage } from "./ProfilePreferences";
+import {
+  useCanViewAiDiagnostics,
+  useProfileStorage,
+} from "./ProfilePreferences";
 import {
   ACTION_PANEL_OVERLAY_POSITION_STORAGE_KEY,
   AI_DECISION_DEBUG_OVERLAY_POSITION_STORAGE_KEY,
@@ -20,10 +22,8 @@ import {
 } from "../../lib/overlay-position";
 import {
   normalizeActionPanelMode,
-  normalizeResourceStripMode,
   normalizeHandPlacement,
   type ActionPanelMode,
-  type ResourceStripMode,
   type HandPlacement,
 } from "./settings-model";
 import { parsePreferenceObject } from "./preference-storage";
@@ -39,11 +39,8 @@ export const DEFAULT_GAMEPLAY_PREFERENCES = {
   windowHoldMode: "off" as WindowHoldMode,
   topbarStickyEnabled: true,
   cyberspaceBackgroundEnabled: true,
-  resourceStripMode: "auto" as ResourceStripMode,
   handPlacement: "desktop" as HandPlacement,
-  fortColumns: true,
   iceOverlap: "auto" as IceOverlap,
-  handInfo: true,
   actionPanelMode: DEFAULT_ACTION_PANEL_MODE as ActionPanelMode,
   exposedCardHighlightEnabled: true,
   playableHandHighlightEnabled: true,
@@ -58,8 +55,6 @@ export function parseGameplayPreferences(raw: string) {
     "autoDiscardEnabled",
     "topbarStickyEnabled",
     "cyberspaceBackgroundEnabled",
-    "fortColumns",
-    "handInfo",
     "exposedCardHighlightEnabled",
     "playableHandHighlightEnabled",
   ] as const) {
@@ -76,9 +71,6 @@ export function parseGameplayPreferences(raw: string) {
     preferences.windowHoldMode = parsed.priorityWindowHoldEnabled
       ? "normal"
       : "off";
-  preferences.resourceStripMode = normalizeResourceStripMode(
-    parsed.resourceStripMode,
-  );
   preferences.actionPanelMode = normalizeActionPanelMode(
     parsed.actionPanelMode,
   );
@@ -127,16 +119,10 @@ export function useGameplayPreferences() {
     parse: parsePosition,
     serialize: serializeOverlayPositionPreference,
   });
-  const [statusPanelsVisible, setStatusPanelsVisible] = useState(true);
 
   return {
     ...preferences.value,
-    preferColumns: preferences.value.fortColumns,
-    setColumns: setters.fortColumns,
     setIceOverlap: setters.iceOverlap,
-    setHandInfo: setters.handInfo,
-    statusPanelsVisible,
-    setStatusPanelsVisible,
     // A profile write keeps the last confirmed settings available for joining.
     gameplaySettingsInitialized:
       profile === undefined ? preferences.loaded : profile !== null,
@@ -147,7 +133,6 @@ export function useGameplayPreferences() {
     setAutoEndTurnEnabled: setters.autoEndTurnEnabled,
     setTopbarStickyEnabled: setters.topbarStickyEnabled,
     setCyberspaceBackgroundEnabled: setters.cyberspaceBackgroundEnabled,
-    setResourceStripMode: setters.resourceStripMode,
     setActionPanelMode: setters.actionPanelMode,
     setHandPlacement: setters.handPlacement,
     aiDecisionDebugOverlayEnabled: canViewAiDiagnostics && debug.value,

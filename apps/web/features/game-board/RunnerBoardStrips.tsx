@@ -25,14 +25,10 @@ import {
 import { useCardScaleSettings } from "../cards/card-display-settings";
 import { useFittedRows, useZoneCardStyle } from "./card-row-fit";
 import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
-import {
-  CARD_SCALE_PERCENT_MIN,
-  type CardDisplayMode,
-} from "../settings/settings-model";
+import type { CardDisplayMode } from "../settings/settings-model";
 import { CardView, type CardChoiceShortcut } from "../cards/CardView";
 import { RunnerHostedCardCluster } from "./RunnerHostedCardCluster";
 import { useBoardCardRows } from "./board-card-order";
-import { useBoardLayout } from "./BoardLayout";
 import { RunnerHeapControl, RunnerPileCards } from "./CyberDeck";
 import { MemoryCells } from "./MemoryCells";
 import { useFittedRig } from "./rig-fit";
@@ -75,7 +71,6 @@ export function RunnerOpponentZonesStrip({
 }) {
   const t = useTranslations("Board.runnerZones");
   const fitZones = useFittedRows("zone");
-  const { columns } = useBoardLayout();
   const zoneCardsStyle = useZoneCardStyle();
   const zoneT = useTranslations("Board.zone");
   const [gripOpen, setGripOpen] = useState(false);
@@ -134,13 +129,11 @@ export function RunnerOpponentZonesStrip({
         <span>{t("stack")}</span>
         <strong>{view.opponent.deckCount}</strong>
       </div>
-      {columns ? (
-        <RunnerPileCards
-          zone="stack"
-          count={view.opponent.deckCount}
-          displayMode={displayMode}
-        />
-      ) : null}
+      <RunnerPileCards
+        zone="stack"
+        count={view.opponent.deckCount}
+        displayMode={displayMode}
+      />
       <button
         type="button"
         className={zoneClass("grip")}
@@ -159,17 +152,14 @@ export function RunnerOpponentZonesStrip({
         </strong>
         {gripOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
       </button>
-      {columns ? (
-        <RunnerPileCards
-          zone="grip"
-          count={gripCount}
-          displayMode={displayMode}
-        />
-      ) : null}
+      <RunnerPileCards
+        zone="grip"
+        count={gripCount}
+        displayMode={displayMode}
+      />
       <RunnerHeapControl
         cards={heapCards}
         count={heapCount}
-        deck={columns}
         className={zoneClass("heap")}
         displayMode={displayMode}
         selectedId={
@@ -242,10 +232,9 @@ export function RunnerRigStrip({
   const t = useTranslations("Board.runnerZones");
   const cardPresentationsById = useCatalogCardPresentations();
   const locale = useLocale();
-  const { rigPercent } = useCardScaleSettings();
-  const { columns } = useBoardLayout();
-  const fitRig = useFittedRig(columns, "opponent");
-  const rigCardScale = Math.max(CARD_SCALE_PERCENT_MIN / 100, rigPercent / 100);
+  const { boardPercent } = useCardScaleSettings();
+  const fitRig = useFittedRig("opponent");
+  const rigCardScale = boardPercent / 100;
   const opponentRigStyle = useMemo(
     () =>
       ({
@@ -307,12 +296,10 @@ export function RunnerRigStrip({
                     })}
                   >
                     MU <strong>{memorySummary.text}</strong>
-                    {columns ? (
-                      <MemoryCells
-                        used={memorySummary.used}
-                        limit={memorySummary.limit}
-                      />
-                    ) : null}
+                    <MemoryCells
+                      used={memorySummary.used}
+                      limit={memorySummary.limit}
+                    />
                   </span>
                 ) : null}
               </div>

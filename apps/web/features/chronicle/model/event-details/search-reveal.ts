@@ -160,6 +160,43 @@ export function exposeDetail(
     say,
     detail,
   } = facts;
+  if (hidden === "approach_ice_expose" ||
+      hidden === "approach_ice_expose_decline" ||
+      hidden === "approach_ice_expose_finish") {
+    if (p.actor !== "runner" || facts.action !== "trigger_ability" ||
+        s("runPhase") !== "approach_ice")
+      throw Error("chronicle_approach_expose_action_unbound");
+    // On this native path cardDefinitionId is the exposed target, never a
+    // source identifier. The source is not published structurally by all
+    // openings; do not infer it from a label or from a neighbouring event.
+    const sourceId = d("sourceDefinitionId");
+    const sourceName = name(sourceId);
+    if (hidden === "approach_ice_expose") {
+      const id = d("publicRevealDefinitionId");
+      const card = name(id);
+      if (!id || !card || d("cardDefinitionId") !== id ||
+          s("publicRevealKind") !== "expose" || s("revealKind") !== "expose")
+        throw Error("chronicle_approach_expose_public_target_unbound");
+      return {
+        ...say("approachIceExposed", { card }, undefined, "run"),
+        replaceCardContext: true,
+        cardDefinitionId: id,
+        cardTitle: card,
+        chips: sourceName ? [sourceName] : [],
+      };
+    }
+    // Declining or ending the viewing window does not reveal a card.
+    if (p.publicRevealDefinitionId !== undefined || p.publicRevealKind !== undefined ||
+        p.revealKind !== undefined || p.cardDefinitionId !== undefined)
+      throw Error("chronicle_approach_expose_nonreveal_unbound");
+    return {
+      ...say(hidden === "approach_ice_expose_decline"
+        ? "approachIceExposeDeclined" : "approachIceExposeFinished", {}, undefined, "run"),
+      replaceCardContext: true,
+      ...(sourceId && sourceName ? { cardDefinitionId: sourceId, cardTitle: sourceName } : {}),
+      chips: sourceName ? [sourceName] : [],
+    };
+  }
   if (hidden === "schematics_search_engine_expose_installed_cards_finish")
     return say("exposeReviewFinished", {}, undefined, "hidden");
   if (hidden === "expose_installed_card_finish" || hidden === "expose_installed_card_review") {

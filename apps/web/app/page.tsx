@@ -192,8 +192,6 @@ import { NETGRID_APP_STATUS_LABEL } from "../lib/app-build-info";
 
 import {
   ActiveMatchChrome,
-  matchViewportTop,
-  observeMatchViewport,
 } from "../features/app-shell/ActiveMatchChrome";
 import { MatchTopbarToggle } from "../features/app-shell/MatchTopbarToggle";
 import {
@@ -315,7 +313,6 @@ import {
   type TurnDecisionAudience,
 } from "../features/game-board/TurnDecisionHeader";
 import { PhoneBoardBar } from "../features/game-board/PhoneBoardBar";
-import { ActiveMatchResourceStrip } from "../features/game-board/ResourceStrip";
 import { RunTimelineOverlay } from "../features/game-board/RunTimelineOverlay";
 import { type FieldChoiceCardProps } from "../features/game-board/RunnerBoardStrips";
 import { ScoredAgendaActions } from "../features/game-board/ScoredAgendaActions";
@@ -497,7 +494,8 @@ function GamePage({
   }, [accountId]);
   useEffect(() => {
     const openInvitation = () => {
-      if (/^#(invite|reset)=/.test(window.location.hash)) openAccountFromHash.current();
+      if (/^#(invite|reset)=/.test(window.location.hash))
+        openAccountFromHash.current();
     };
     openInvitation();
     window.addEventListener("hashchange", openInvitation);
@@ -848,19 +846,12 @@ function GamePage({
 
   const {
     storageIssues: gameplayStorageIssues,
-    preferColumns,
     iceOverlap,
     setIceOverlap,
-    handInfo,
-    setColumns,
-    setHandInfo,
     handPlacement,
-    resourceStripMode,
     actionPanelMode,
-    setStatusPanelsVisible,
     topbarStickyEnabled,
     aiDecisionDebugOverlayEnabled,
-    statusPanelsVisible,
     cyberspaceBackgroundEnabled,
     exposedCardHighlightEnabled,
     priorityWindowHoldEnabled,
@@ -877,7 +868,6 @@ function GamePage({
     setAutoEndTurnEnabled,
     setTopbarStickyEnabled,
     setCyberspaceBackgroundEnabled,
-    setResourceStripMode,
     setActionPanelMode,
     setHandPlacement,
     setAiDecisionDebugOverlayEnabled,
@@ -903,18 +893,12 @@ function GamePage({
 
   const phone = usePhoneBoard();
 
-  const columns = phone || preferColumns;
   const runFortRef = useRef<HTMLElement>(null);
   const boardLayout = {
     runFortRef,
     phone,
-    columns,
-    preferColumns,
     iceOverlap,
     setIceOverlap,
-    handInfo,
-    setColumns,
-    setHandInfo,
   };
   const desktopHandEnabled = useDesktopHandEnabled(handPlacement === "desktop");
 
@@ -932,22 +916,10 @@ function GamePage({
 
   const {
     storageIssues: scaleStorageIssues,
-    minimums,
-    setMinimum,
-    cardTooltipScalePercent,
-    cardHandScalePercent,
-    cardArchiveScalePercent,
-    cardZoneScalePercent,
-    cardBoardScalePercent,
-    cardRigScalePercent,
-    cardSpecialZoneScalePercent,
+    cardScale,
     setCardTooltipScalePercent,
     setCardHandScalePercent,
-    setCardArchiveScalePercent,
-    setCardZoneScalePercent,
     setCardBoardScalePercent,
-    setCardRigScalePercent,
-    setCardSpecialZoneScalePercent,
   } = usePersistentCardScaleSettings();
   const [selectedActionContext, setSelectedActionContext] =
     useState<ActionContext | null>(null);
@@ -976,8 +948,6 @@ function GamePage({
   const pendingAiAdvanceKeyRef = useRef<string | null>(null);
   const reconnectInFlightRef = useRef(false);
 
-  const statusPanelsRef = useRef<HTMLElement | null>(null);
-  const resourceStripRef = useRef<HTMLElement | null>(null);
   const lastActionSlotTurnRef = useRef<{
     matchId: string;
     turnSide: Side;
@@ -1389,11 +1359,12 @@ function GamePage({
   const isHumanVsAi = playMode === "human_vs_ai";
   const isAiVsAiMatch = session?.mode === "ai_vs_ai";
   const simulationPacing = (session?.mode ?? gameMode) === "ai_vs_ai";
-  const { tempo: localAiPacingMode, trigger: aiPacingTrigger } = aiPacingForGame(
-    savedAiPacingMode,
-    simulationPacing,
-    priorityWindowHoldEnabled,
-  );
+  const { tempo: localAiPacingMode, trigger: aiPacingTrigger } =
+    aiPacingForGame(
+      savedAiPacingMode,
+      simulationPacing,
+      priorityWindowHoldEnabled,
+    );
   const phoneBoard = phone && !isAiVsAiMatch;
   const [phoneLog, setPhoneLog] = useState(false);
   const railScope = payload
@@ -1413,10 +1384,8 @@ function GamePage({
   const allDetached = rail.inline.length === 0;
   const rightRailCollapsed = allDetached || chronicleWidth === "off";
   const showDesktopHand = desktopHandEnabled && !isAiVsAiMatch && !phoneBoard;
-  const playerBars =
-    !isAiVsAiMatch && (phoneBoard ? resourceStripMode !== "off" : handInfo);
   const handOutsideBoard = showDesktopHand || phoneBoard;
-  const inlineRun = phoneBoard || (columns && actionPanelMode === "docked");
+  const inlineRun = phoneBoard || actionPanelMode === "docked";
   const humanOpponentIsAi = isHumanVsAiMatchMode(session?.mode);
   const effectiveStartMatchFormat = matchFormat;
   const aiTurnPresentation = effectiveAiTurnPresentation(payload);
@@ -1800,52 +1769,6 @@ function GamePage({
   );
   const activeMatchClockAnchor =
     matchClockAnchor?.matchId === payload?.matchId ? matchClockAnchor : null;
-  useEffect(() => {
-    if (!activeMatchIsGame || playerBars || resourceStripMode !== "auto") {
-      setStatusPanelsVisible(true);
-      return;
-    }
-    const statusPanels = statusPanelsRef.current;
-    if (!statusPanels) {
-      setStatusPanelsVisible(true);
-      return;
-    }
-    const resourceRows = Array.from(
-      statusPanels.querySelectorAll(".sideStatusPanel > .stats"),
-    );
-    let animationFrame = 0;
-    const topOffset = topbarStickyEnabled && !phoneBoard ? topbarHeightPx : 0;
-    const updateVisibility = () => {
-      animationFrame = 0;
-      const resourceRowsBottom = Math.max(
-        ...resourceRows.map((row) => row.getBoundingClientRect().bottom),
-      );
-      const stripHeight = resourceStripRef.current?.offsetHeight ?? 0;
-      // A returning row counts as visible once it clears the pinned strip.
-      const visibleTop = matchViewportTop() + topOffset + stripHeight;
-      setStatusPanelsVisible(
-        (current) => resourceRowsBottom > visibleTop + (current ? 0 : 8),
-      );
-    };
-    const scheduleUpdate = () => {
-      if (animationFrame) return;
-      animationFrame = window.requestAnimationFrame(updateVisibility);
-    };
-    const stopObserving = observeMatchViewport(scheduleUpdate);
-    return () => {
-      stopObserving();
-      if (animationFrame) window.cancelAnimationFrame(animationFrame);
-    };
-  }, [
-    activeMatchIsGame,
-    payload?.matchId,
-    resourceStripMode,
-    phoneBoard,
-    playerBars,
-    topbarHeightPx,
-    topbarStickyEnabled,
-  ]);
-
   const activeCueHighlight = currentActionCue?.highlight ?? null;
   const hasDecisionCue = Boolean(
     !matchEnded &&
@@ -1976,10 +1899,6 @@ function GamePage({
     setScoreAreaOverlays((value) => ({ ...value, [side]: !value[side] }));
   };
   const effectiveAgendaTarget = activeView?.agendaPointsToWin ?? 7;
-  const resourceStripVisible =
-    !playerBars &&
-    (resourceStripMode === "on" ||
-      (resourceStripMode === "auto" && !statusPanelsVisible));
   const activeMatchClassName = [
     "app",
     "activeMatch",
@@ -1988,8 +1907,6 @@ function GamePage({
       ? "actionPanelFloatingMode"
       : "",
     phoneBoard ? "phoneBoard" : "",
-    `resourceStrip-${resourceStripMode}`,
-    resourceStripVisible ? "resourceStripVisible" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -2025,7 +1942,9 @@ function GamePage({
           setAiDecisionDebugTurnPlanTrace((retained) =>
             retainPreparedAiDecisionDebugTurnPlanTrace(retained, prepared),
           );
-        setAiDecisionDebugWithoutPreviewKey(prepared ? "" : aiDecisionDebugPreparationKey);
+        setAiDecisionDebugWithoutPreviewKey(
+          prepared ? "" : aiDecisionDebugPreparationKey,
+        );
         setAiDecisionDebugStatus("live");
       })
       .catch((error) => {
@@ -2989,7 +2908,12 @@ function GamePage({
   function switchDeckWorkspace(switchTo: () => void, checkPersonal = true) {
     if (deckSwitchLock.current || deckSwitch) return;
     const sealed = ownSealedEditor ? sealedEditorHandle.current : null;
-    if (sealed?.busy || (ownSealedEditor && sealedDirty && !sealed) || (!sealed && accountDeckBusy && checkPersonal)) return;
+    if (
+      sealed?.busy ||
+      (ownSealedEditor && sealedDirty && !sealed) ||
+      (!sealed && accountDeckBusy && checkPersonal)
+    )
+      return;
     const source = sealed?.dirty
       ? sealed
       : !ownSealedEditor && checkPersonal && selectedDeckDirty && selectedDeck
@@ -3257,12 +3181,7 @@ function GamePage({
   );
 
   const { handCardsStyle, boardLaneStyle, zoneCardsStyle, ownRigCardsStyle } =
-    useBoardCardStyles({
-      cardHandScalePercent,
-      cardZoneScalePercent,
-      cardBoardScalePercent,
-      cardRigScalePercent,
-    });
+    useBoardCardStyles(cardScale);
 
   const audioLab = audioLabEnabled ? (
     <AudioLab
@@ -3279,19 +3198,7 @@ function GamePage({
         setMode={setWindowHoldMode}
         pending={Boolean(session) && !windowHoldReady}
       >
-        <CardScaleSettingsContext.Provider
-          value={{
-            minimums,
-            setMinimum,
-            tooltipPercent: cardTooltipScalePercent,
-            handPercent: cardHandScalePercent,
-            archivePercent: cardArchiveScalePercent,
-            zonePercent: cardZoneScalePercent,
-            boardPercent: cardBoardScalePercent,
-            rigPercent: cardRigScalePercent,
-            specialZonePercent: cardSpecialZoneScalePercent,
-          }}
-        >
+        <CardScaleSettingsContext.Provider value={cardScale}>
           <CatalogCardPresentationsProvider
             value={catalogCardPresentationsById}
           >
@@ -3337,7 +3244,7 @@ function GamePage({
             ),
         }}
       >
-        <BoardLayoutContext.Provider value={{ ...boardLayout, playerBars }}>
+        <BoardLayoutContext.Provider value={boardLayout}>
           {resourceNotices}
           {session && payload && activeView ? (
             <MatchClockProvider
@@ -3545,7 +3452,6 @@ function GamePage({
     autoEndTurnEnabled,
     topbarStickyEnabled,
     cyberspaceBackgroundEnabled,
-    resourceStripMode,
     actionPanelMode,
     handPlacement,
     aiDecisionDebugOverlayEnabled,
@@ -3558,13 +3464,9 @@ function GamePage({
     cardTooltipHoverDelayMs,
     cardTooltipMode,
     cardTooltipLanguage,
-    cardTooltipScalePercent,
-    cardHandScalePercent,
-    cardArchiveScalePercent,
-    cardZoneScalePercent,
-    cardBoardScalePercent,
-    cardRigScalePercent,
-    cardSpecialZoneScalePercent,
+    cardTooltipScalePercent: cardScale.tooltipPercent,
+    cardHandScalePercent: cardScale.handPercent,
+    cardBoardScalePercent: cardScale.boardPercent,
     cardDisplayMode,
     cardLanguage,
     cardImageSourcePreference,
@@ -3583,7 +3485,6 @@ function GamePage({
     onAutoEndTurnEnabled: setAutoEndTurnEnabled,
     onTopbarStickyEnabled: setTopbarStickyEnabled,
     onCyberspaceBackgroundEnabled: setCyberspaceBackgroundEnabled,
-    onResourceStripMode: setResourceStripMode,
     onActionPanelMode: setActionPanelMode,
     onHandPlacement: setHandPlacement,
     onAiDecisionDebugOverlayEnabled: setAiDecisionDebugOverlayEnabled,
@@ -3598,11 +3499,7 @@ function GamePage({
     onCardTooltipLanguage: setCardTooltipLanguage,
     onCardTooltipScalePercent: setCardTooltipScalePercent,
     onCardHandScalePercent: setCardHandScalePercent,
-    onCardArchiveScalePercent: setCardArchiveScalePercent,
-    onCardZoneScalePercent: setCardZoneScalePercent,
     onCardBoardScalePercent: setCardBoardScalePercent,
-    onCardRigScalePercent: setCardRigScalePercent,
-    onCardSpecialZoneScalePercent: setCardSpecialZoneScalePercent,
     onCardDisplayMode: setCardDisplayMode,
     onCardLanguage: setCardLanguage,
     onCardImageSourcePreference: setCardImageSourcePreference,
@@ -3682,7 +3579,9 @@ function GamePage({
                 error: accountSession.error,
                 perform: async () => {
                   if (ownSealedEditor) {
-                    switchDeckWorkspace(() => { void accountSession.logout(); }, false);
+                    switchDeckWorkspace(() => {
+                      void accountSession.logout();
+                    }, false);
                     return false;
                   }
                   return accountSession.logout();
@@ -3975,13 +3874,28 @@ function GamePage({
                   onRetryCatalog={retryDeckCatalog}
                   onDirtyChange={setSealedDirty}
                   onClosed={(outcome) => {
-                    if (workspaceBinding !== sealedWorkspaceCache.current || sealedEditorIdentity.current !== ownSealedEditor.session.sessionId) return;
+                    if (
+                      workspaceBinding !== sealedWorkspaceCache.current ||
+                      sealedEditorIdentity.current !==
+                        ownSealedEditor.session.sessionId
+                    )
+                      return;
                     setSealedDirty(false);
                     sealedEditorIdentity.current = undefined;
                     setSealedEditor(undefined);
-                    workspaceBinding.states.delete(ownSealedEditor.session.sessionId);
+                    workspaceBinding.states.delete(
+                      ownSealedEditor.session.sessionId,
+                    );
                     setEntryTab("recent");
-                    setNotice(sealedT(outcome === "withdrawn" ? "invitationWithdrawn" : outcome === "cancelled" ? "preparationCancelled" : "preparationClosed"));
+                    setNotice(
+                      sealedT(
+                        outcome === "withdrawn"
+                          ? "invitationWithdrawn"
+                          : outcome === "cancelled"
+                            ? "preparationCancelled"
+                            : "preparationClosed",
+                      ),
+                    );
                   }}
                   getReadyId={getResumeReadyId}
                   play={{
@@ -4047,7 +3961,6 @@ function GamePage({
   } satisfies ComponentProps<typeof OptionsPanel>;
   const resourcesFor = (side: Side) => ({
     view: activeView,
-    showResourceStats: playerBars || resourceStripMode !== "on",
     scoreAreaCards: scoreAreaCardsBySide(side),
     scoreAreaOpen: scoreAreaOverlays[side],
     agendaPointsToWin: effectiveAgendaTarget,
@@ -4098,7 +4011,6 @@ function GamePage({
       aiControlled={isAiVsAiMatch}
       deckIconId={payload.deckIcons?.[activeView.side]}
       {...payload.ownPortrait}
-      windowControls={!playerBars && !phoneBoard && windowControls}
       title={
         isAiVsAiMatch
           ? gameT("aiPlayerTitle", {
@@ -4107,15 +4019,12 @@ function GamePage({
             })
           : gameT("youTitle", { side: gameT(`side.${activeView.side}`) })
       }
-    >
-      {!playerBars && scoredActions}
-    </PlayerPanel>
+    />
   );
   const matchClock =
     activeMatchClockAnchor || payload.playerClock ? (
       <MatchClockCluster
         anchor={activeMatchClockAnchor}
-        showPlayerClocks={!playerBars}
         scopeLabel={
           payload.winner
             ? gameT("gameEnded")
@@ -4138,7 +4047,6 @@ function GamePage({
             <TurnActionSummary
               view={activeView}
               actionCapacities={actionSlotCapacities}
-              activeAiSide={aiTurnPresentation?.activeAiSide ?? undefined}
             />
           )}
         {side === activeView.side && !phoneBoard && (
@@ -4249,7 +4157,6 @@ function GamePage({
     !floatingPanelNeededDuringRun &&
     !iceCounterRepairSelection.active ? null : (
       <LegalActionsPanel
-        statusProvided
         botControlVisible={botControl !== null}
         key={offerKey}
         cardPreview={{
@@ -4276,12 +4183,6 @@ function GamePage({
         }
         cardContextActive={selectedActionContext?.kind === "card"}
         hiddenContextHint={hiddenContextHint}
-        actionCapacities={actionSlotCapacities}
-        {...(aiTurnPresentation?.activeAiSide
-          ? {
-              activeAiSide: aiTurnPresentation.activeAiSide,
-            }
-          : {})}
         disabled={actionInputDisabled}
         highlighted={hasDecisionCue}
         selectedDiscardOptionIds={selectedDiscardOptionIds}
@@ -4505,13 +4406,7 @@ function GamePage({
               />
             )}
             {activeMatchIsGame && (
-              <div
-                className={
-                  !topbarHidden && !playerBars && !resourceStripVisible
-                    ? "matchStatusRow inlineToggle"
-                    : "matchStatusRow"
-                }
-              >
+              <div className="matchStatusRow">
                 <MatchTopbarToggle
                   badge={topbarHidden && chat && <ChatUnread chat={chat} />}
                   hidden={topbarHidden}
@@ -4519,20 +4414,9 @@ function GamePage({
                     setHiddenTopbarMatch(topbarHidden ? null : payload.matchId)
                   }
                 />
-                {playerBars ? (
-                  <div className={`playerBar opponentBar side-${otherSide}`}>
-                    {statusFor(otherSide)}
-                  </div>
-                ) : activeView ? (
-                  <ActiveMatchResourceStrip
-                    ref={resourceStripRef}
-                    view={activeView}
-                    agendaPointsToWin={effectiveAgendaTarget}
-                    actionCapacities={actionSlotCapacities}
-                    ariaHidden={!resourceStripVisible}
-                    observerMode={isAiVsAiMatch}
-                  />
-                ) : null}
+                <div className={`playerBar opponentBar side-${otherSide}`}>
+                  {statusFor(otherSide)}
+                </div>
               </div>
             )}
           </ActiveMatchChrome>
@@ -4684,7 +4568,6 @@ function GamePage({
             >
               {statusHost === "floating" && turnStatus}
               <LegalActionsPanel
-                statusProvided
                 botControlVisible={botControl !== null}
                 key={offerKey}
                 cardPreview={{
@@ -4700,10 +4583,6 @@ function GamePage({
                 hasHiddenContextActions={floatingPanelHasHiddenContextActions}
                 cardContextActive={selectedActionContext?.kind === "card"}
                 hiddenContextHint={hiddenContextHint}
-                actionCapacities={actionSlotCapacities}
-                {...(aiTurnPresentation?.activeAiSide
-                  ? { activeAiSide: aiTurnPresentation.activeAiSide }
-                  : {})}
                 disabled={actionInputDisabled}
                 highlighted={hasDecisionCue}
                 selectedDiscardOptionIds={selectedDiscardOptionIds}
@@ -4811,14 +4690,9 @@ function GamePage({
               }}
               chronicleWidth={rightRailCollapsed ? "off" : chronicleWidth}
               rightRailCollapsed={rightRailCollapsed}
-              statusPanelsRef={statusPanelsRef}
               phoneBoard={phoneBoard}
-              playerBars={playerBars}
               inlineRun={inlineRun}
-              opponentPanel={opponentPanel}
-              playerPanel={playerPanel}
               scoredActions={scoredActions}
-              matchClock={matchClock}
               pacing={isAiVsAiMatch ? pacingControls : null}
               runWindow={runWindow}
               offerKey={offerKey}
@@ -4842,7 +4716,7 @@ function GamePage({
                     key={session.matchId}
                     view={activeView}
                     hand={bottomHand}
-                    status={playerBars && statusFor(activeView.side)}
+                    status={statusFor(activeView.side)}
                     turnStatus={statusHost === "phone" ? turnStatus : null}
                     decision={
                       <>
@@ -4862,10 +4736,10 @@ function GamePage({
                 ) : null
               }
               desktopHand={
-                showDesktopHand || (playerBars && !phoneBoard) ? (
+                !phoneBoard ? (
                   <DesktopHand
                     statusOnly={!showDesktopHand}
-                    status={playerBars && statusFor(activeView.side)}
+                    status={statusFor(activeView.side)}
                     side={activeView.side}
                     count={activeView.own.gripOrHq.length}
                     limit={activeView.own.maxHandSize}
@@ -4953,7 +4827,11 @@ function GamePage({
               retentionProtected={payload?.retentionProtected === true}
               onRetentionProtection={setRetentionProtection}
               {...(isAiVsAiMatch
-                ? { opponentName: opponentDisplayName ?? gameT(session.side === "corp" ? "runnerAi" : "corpAi") }
+                ? {
+                    opponentName:
+                      opponentDisplayName ??
+                      gameT(session.side === "corp" ? "runnerAi" : "corpAi"),
+                  }
                 : opponentDisplayName
                   ? { opponentName: opponentDisplayName }
                   : {})}

@@ -135,7 +135,6 @@ function panel(view: PlayerView, source: string, onAction = vi.fn()) {
       )}
       selectedContext={{ kind: "card", id: source, label: "Mara Voss" }}
       hasHiddenContextActions={false}
-      actionCapacities={{ corp: 3, runner: 4 }}
       disabled={false}
       selectedDiscardOptionIds={[]}
       selectedFieldCardChoiceOptionIds={[]}

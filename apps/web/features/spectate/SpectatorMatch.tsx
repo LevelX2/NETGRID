@@ -50,7 +50,7 @@ export function SpectatorMatch({
   const { settings, loaded, issue } = useReplayBoardSettings();
   const gameplay = useGameplayPreferences();
   const shell = useShellPreferences();
-  const cardScale = usePersistentCardScaleSettings();
+  const cardScaleSettings = usePersistentCardScaleSettings();
   const chronicleWidth = useChronicleWidthPreference(accountSession);
   const {
     status,
@@ -98,20 +98,13 @@ export function SpectatorMatch({
     board: settings.cyberspaceBackgroundEnabled ? settings.colorScheme : null,
     settingsReady,
   });
-  const playerBars = phone
-    ? gameplay.resourceStripMode !== "off"
-    : gameplay.handInfo;
   const floatingActions = !phone && gameplay.actionPanelMode === "floating";
-  const inlineRun = phone || (gameplay.preferColumns && !floatingActions);
-  const resourceStripVisible =
-    !playerBars && gameplay.resourceStripMode === "on";
+  const inlineRun = phone || !floatingActions;
   const className = [
     "app",
     "activeMatch",
     settings.topbarStickyEnabled ? "" : "topbarStickyDisabled",
     floatingActions ? "actionPanelFloatingMode" : "",
-    `resourceStrip-${gameplay.resourceStripMode}`,
-    resourceStripVisible ? "resourceStripVisible" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -144,11 +137,20 @@ export function SpectatorMatch({
         {match ? (
           <strong>
             {match.aiSides.includes("runner")
-              ? computerParticipantName("runner", boardT("runnerAi"), match.participantNames.runner)
-              : match.participantNames.runner ?? replayT("side.runner")} vs{" "}
+              ? computerParticipantName(
+                  "runner",
+                  boardT("runnerAi"),
+                  match.participantNames.runner,
+                )
+              : (match.participantNames.runner ?? replayT("side.runner"))}{" "}
+            vs{" "}
             {match.aiSides.includes("corp")
-              ? computerParticipantName("corp", boardT("corpAi"), match.participantNames.corp)
-              : match.participantNames.corp ?? replayT("side.corp")}
+              ? computerParticipantName(
+                  "corp",
+                  boardT("corpAi"),
+                  match.participantNames.corp,
+                )
+              : (match.participantNames.corp ?? replayT("side.corp"))}
           </strong>
         ) : null}
         <span className="replayLearningHint" data-testid="spectator-status">
@@ -220,7 +222,7 @@ export function SpectatorMatch({
           ...profileIssues,
           ...gameplay.storageIssues,
           ...shell.storageIssues,
-          ...cardScale.storageIssues,
+          ...cardScaleSettings.storageIssues,
           ...(issue ? [issue] : []),
         ]}
       />
@@ -239,9 +241,8 @@ export function SpectatorMatch({
       {settingsReady && match ? (
         <ReplayBoardProviders
           settings={settings}
-          cardScale={cardScale}
+          cardScale={cardScaleSettings.cardScale}
           phone={phone}
-          playerBars={playerBars}
           cardPresentationsById={cardPresentationsById}
         >
           <SpectatorTable
@@ -249,7 +250,6 @@ export function SpectatorMatch({
             perspective={perspective}
             settings={settings}
             gameplay={gameplay}
-            playerBars={playerBars}
             inlineRun={inlineRun}
             rail={rail}
             chronicleWidth={chronicleWidth.width}

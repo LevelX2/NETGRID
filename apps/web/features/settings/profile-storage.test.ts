@@ -98,18 +98,15 @@ describe("profile preferences", () => {
   it("starts with floating actions and preserves an explicitly docked panel", () => {
     expect(parseGameplayPreferences("{}")).toMatchObject({
       handPlacement: "desktop",
-      fortColumns: true,
-      handInfo: true,
       actionPanelMode: "floating",
     });
-    expect(
-      parseGameplayPreferences(
-        '{"handPlacement":"board","fortColumns":false,"handInfo":false,"actionPanelMode":"docked"}',
-      ),
-    ).toMatchObject({
+    // Older profiles still contain the removed layout choices.
+    const stored = parseGameplayPreferences(
+      '{"handPlacement":"board","fortColumns":false,"handInfo":false,"resourceStripMode":"off","actionPanelMode":"docked"}',
+    );
+    expect(stored).toEqual({
+      ...DEFAULT_GAMEPLAY_PREFERENCES,
       handPlacement: "board",
-      fortColumns: false,
-      handInfo: false,
       actionPanelMode: "docked",
     });
   });
@@ -138,38 +135,47 @@ describe("profile preferences", () => {
       }),
     ).toBe(true);
   });
-  it("keeps saved single sizes fixed and fills only absent zones", () => {
-    const partial = parseScaleSettings('{"rigPercent":95,"boardPercent":100}');
-    expect(partial).toMatchObject({ rigPercent: 95, boardPercent: 100 });
-    expect(partial.minimums).toEqual({
-      handPercent: 40,
-      archivePercent: 25,
-      zonePercent: 25,
-      specialZonePercent: 25,
-    });
-    const fixed = { ...DEFAULT_SCALE_SETTINGS, minimums: {}, handPercent: 100 };
-    expect(parseScaleSettings(JSON.stringify(fixed))).toEqual(fixed);
-  });
-  it("keeps small board and hand sizes separate from the preview", () => {
-    const sizes = {
-      minimums: { boardPercent: 25, rigPercent: 25, handPercent: 40 },
+  it("takes over the fort and hand maximum of a profile with sizes per zone", () => {
+    const earlier = {
+      minimums: { boardPercent: 40, rigPercent: 25, handPercent: 40 },
       tooltipPercent: 135,
-      handPercent: 40,
+      handPercent: 90,
       archivePercent: 25,
       zonePercent: 25,
-      boardPercent: 25,
-      rigPercent: 80,
+      boardPercent: 80,
+      rigPercent: 70,
       specialZonePercent: 25,
     };
+    expect(isProfileOptions({ sizes: JSON.stringify(earlier) })).toBe(true);
+    expect(parseScaleSettings(JSON.stringify(earlier))).toEqual({
+      tooltipPercent: 135,
+      handPercent: 90,
+      boardPercent: 80,
+    });
+    expect(
+      parseScaleSettings(
+        JSON.stringify({ ...earlier, handPercent: 40, boardPercent: 25 }),
+      ),
+    ).toMatchObject({ handPercent: 60, boardPercent: 65 });
+    for (const invalid of [
+      { rigPercent: 20 },
+      { minimums: { handPercent: 35 } },
+      { minimums: { boardPercent: 85 } },
+      { extraPercent: 100 },
+    ])
+      expect(
+        isProfileOptions({ sizes: JSON.stringify({ ...earlier, ...invalid }) }),
+      ).toBe(false);
+  });
+  it("raises unreadable sizes to the readable minimum", () => {
+    const sizes = { tooltipPercent: 135, handPercent: 60, boardPercent: 65 };
     expect(parseScaleSettings(JSON.stringify(sizes))).toEqual(sizes);
     expect(isProfileOptions({ sizes: JSON.stringify(sizes) })).toBe(true);
     for (const invalid of [
-      { boardPercent: 20 },
-      { handPercent: 35 },
+      { boardPercent: 60 },
+      { handPercent: 55 },
       { tooltipPercent: 45 },
-      { minimums: { handPercent: 35 } },
-      { minimums: { rigPercent: 20 } },
-      { minimums: { boardPercent: 30 } },
+      { boardPercent: 175 },
     ]) {
       const raw = JSON.stringify({ ...sizes, ...invalid });
       expect(isProfileOptions({ sizes: raw })).toBe(false);
@@ -193,9 +199,9 @@ describe("profile preferences", () => {
       { values: {}, save },
       "gameplay",
     );
-    first.update((v) => ({ ...v, handInfo: false }));
+    first.update((v) => ({ ...v, topbarStickyEnabled: false }));
     await Promise.resolve();
-    first.update((v) => ({ ...v, fortColumns: false }));
+    first.update((v) => ({ ...v, autoDiscardEnabled: false }));
     expect(first.getSnapshot().loaded).toBe(false);
     expect(save).toHaveBeenCalledTimes(1);
     const secondSave = vi.fn(async (_group: string, _raw: string) => {});
@@ -205,8 +211,8 @@ describe("profile preferences", () => {
         values: {
           gameplay: JSON.stringify({
             ...DEFAULT_GAMEPLAY_PREFERENCES,
-            handInfo: true,
-            fortColumns: true,
+            topbarStickyEnabled: true,
+            autoDiscardEnabled: true,
           }),
         },
         save: secondSave,
@@ -216,20 +222,20 @@ describe("profile preferences", () => {
     finish();
     await vi.waitFor(() => expect(first.getSnapshot().loaded).toBe(true));
     expect(first.getSnapshot().value).toMatchObject({
-      handInfo: false,
-      fortColumns: false,
+      topbarStickyEnabled: false,
+      autoDiscardEnabled: false,
     });
     expect(second.getSnapshot().value).toMatchObject({
-      handInfo: true,
-      fortColumns: true,
+      topbarStickyEnabled: true,
+      autoDiscardEnabled: true,
     });
     expect(save).toHaveBeenCalledTimes(2);
     expect(secondSave).not.toHaveBeenCalled();
     const [group, raw] = save.mock.lastCall!;
     expect(group).toBe("gameplay");
     expect(JSON.parse(raw)).toMatchObject({
-      handInfo: false,
-      fortColumns: false,
+      topbarStickyEnabled: false,
+      autoDiscardEnabled: false,
     });
   });
   it("blocks automatic actions and writes before profile load", () => {
@@ -246,33 +252,33 @@ describe("profile preferences", () => {
       values: {
         gameplay: JSON.stringify({
           ...DEFAULT_GAMEPLAY_PREFERENCES,
-          handInfo: false,
+          topbarStickyEnabled: false,
         }),
       },
       save,
     };
     const store = createProfilePreference(config, profile, "gameplay");
-    expect(store.getSnapshot().value.handInfo).toBe(false);
+    expect(store.getSnapshot().value.topbarStickyEnabled).toBe(false);
     expect(save).not.toHaveBeenCalled();
-    store.update((v) => ({ ...v, handInfo: true }));
-    store.update((v) => ({ ...v, fortColumns: false }));
+    store.update((v) => ({ ...v, topbarStickyEnabled: true }));
+    store.update((v) => ({ ...v, autoDiscardEnabled: false }));
     await vi.waitFor(() =>
       expect(store.getSnapshot().issue?.operation).toBe("write"),
     );
-    expect(store.getSnapshot().value.handInfo).toBe(false);
+    expect(store.getSnapshot().value.topbarStickyEnabled).toBe(false);
     expect(store.getSnapshot().loaded).toBe(false);
     store.retry();
     await vi.waitFor(() => expect(store.getSnapshot().loaded).toBe(true));
     expect(store.getSnapshot().value).toMatchObject({
-      handInfo: true,
-      fortColumns: false,
+      topbarStickyEnabled: true,
+      autoDiscardEnabled: false,
     });
     expect(save).toHaveBeenCalledTimes(2);
     const [group, raw] = save.mock.lastCall!;
     expect(group).toBe("gameplay");
     expect(JSON.parse(raw)).toMatchObject({
-      handInfo: true,
-      fortColumns: false,
+      topbarStickyEnabled: true,
+      autoDiscardEnabled: false,
     });
   });
 });

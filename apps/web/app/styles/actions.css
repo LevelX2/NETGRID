@@ -303,13 +303,6 @@
   --turn-action-header-accent: var(--runner-zone-accent);
 }
 
-.turnActionHeaderTop {
-  min-width: 0;
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-
 .turnActionHeader h2 {
   flex: 1 1 auto;
   min-width: 0;

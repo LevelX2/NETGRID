@@ -43,7 +43,7 @@ import { formatAppDateTime } from "../../i18n/format";
 import {
   CARD_TOOLTIP_HOVER_DELAY_OPTIONS,
   CARD_SCALE_PERCENT_MAX,
-  CARD_SCALE_PERCENT_MIN,
+  BOARD_SCALE_PERCENT_MIN,
   HAND_SCALE_PERCENT_MIN,
   TOOLTIP_SCALE_PERCENT_MIN,
   CARD_SCALE_PERCENT_STEP,
@@ -56,7 +56,6 @@ import {
   normalizeCardTooltipHoverDelayMs,
   normalizeCueAutoDismissMs,
   type ActionPanelMode,
-  type ScalableZone,
   type AiPacingMode,
   type CardDisplayMode,
   type CardLanguage,
@@ -67,7 +66,6 @@ import {
   type ColorScheme,
   type CueAutoDismissMs,
   type CueDisplayMode,
-  type ResourceStripMode,
   type HandPlacement,
 } from "./settings-model";
 import { useAiDetailInformationSetting } from "./ai-detail-information-setting";
@@ -82,7 +80,6 @@ export function OptionsPanel({
   autoEndTurnEnabled,
   topbarStickyEnabled,
   cyberspaceBackgroundEnabled,
-  resourceStripMode,
   actionPanelMode,
   handPlacement,
   aiDecisionDebugOverlayEnabled,
@@ -100,11 +97,7 @@ export function OptionsPanel({
   cardTooltipLanguage,
   cardTooltipScalePercent,
   cardHandScalePercent,
-  cardArchiveScalePercent,
-  cardZoneScalePercent,
   cardBoardScalePercent,
-  cardRigScalePercent,
-  cardSpecialZoneScalePercent,
   cardDisplayMode,
   cardLanguage,
   cardImageSourcePreference,
@@ -126,7 +119,6 @@ export function OptionsPanel({
   onAutoEndTurnEnabled,
   onTopbarStickyEnabled,
   onCyberspaceBackgroundEnabled,
-  onResourceStripMode,
   onActionPanelMode,
   onHandPlacement,
   onAiDecisionDebugOverlayEnabled,
@@ -140,11 +132,7 @@ export function OptionsPanel({
   onCardTooltipLanguage,
   onCardTooltipScalePercent,
   onCardHandScalePercent,
-  onCardArchiveScalePercent,
-  onCardZoneScalePercent,
   onCardBoardScalePercent,
-  onCardRigScalePercent,
-  onCardSpecialZoneScalePercent,
   onCardDisplayMode,
   onCardLanguage,
   onCardImageSourcePreference,
@@ -163,7 +151,6 @@ export function OptionsPanel({
   autoEndTurnEnabled: boolean;
   topbarStickyEnabled: boolean;
   cyberspaceBackgroundEnabled: boolean;
-  resourceStripMode: ResourceStripMode;
   actionPanelMode: ActionPanelMode;
   handPlacement: HandPlacement;
   aiDecisionDebugOverlayEnabled: boolean;
@@ -181,11 +168,7 @@ export function OptionsPanel({
   cardTooltipLanguage: CardLanguage;
   cardTooltipScalePercent: number;
   cardHandScalePercent: number;
-  cardArchiveScalePercent: number;
-  cardZoneScalePercent: number;
   cardBoardScalePercent: number;
-  cardRigScalePercent: number;
-  cardSpecialZoneScalePercent: number;
   cardDisplayMode: CardDisplayMode;
   cardLanguage: CardLanguage;
   cardImageSourcePreference: CardImageSourcePreference;
@@ -207,7 +190,6 @@ export function OptionsPanel({
   onAutoEndTurnEnabled(value: boolean): void;
   onTopbarStickyEnabled(value: boolean): void;
   onCyberspaceBackgroundEnabled(value: boolean): void;
-  onResourceStripMode(value: ResourceStripMode): void;
   onActionPanelMode(value: ActionPanelMode): void;
   onHandPlacement(value: HandPlacement): void;
   onAiDecisionDebugOverlayEnabled(value: boolean): void;
@@ -221,11 +203,7 @@ export function OptionsPanel({
   onCardTooltipLanguage(value: CardLanguage): void;
   onCardTooltipScalePercent(value: number): void;
   onCardHandScalePercent(value: number): void;
-  onCardArchiveScalePercent(value: number): void;
-  onCardZoneScalePercent(value: number): void;
   onCardBoardScalePercent(value: number): void;
-  onCardRigScalePercent(value: number): void;
-  onCardSpecialZoneScalePercent(value: number): void;
   onCardDisplayMode(value: CardDisplayMode): void;
   onCardLanguage(value: CardLanguage): void;
   onCardImageSourcePreference(value: CardImageSourcePreference): void;
@@ -488,35 +466,13 @@ export function OptionsPanel({
                   checked={topbarStickyEnabled}
                   onChange={onTopbarStickyEnabled}
                 />
-                <div className="resourceStripSettings">
-                  <span className="settingsTitle">{g("resourceStrip")}</span>
-                  <div
-                    className="segmented resourceStripModeSelector"
-                    role="group"
-                    aria-label={g("resourceStrip")}
-                    aria-describedby="strip-help"
-                  >
-                    {(["auto", "on", "off"] as const).map((mode) => (
-                      <button
-                        type="button"
-                        key={mode}
-                        className={resourceStripMode === mode ? "active" : ""}
-                        aria-pressed={resourceStripMode === mode}
-                        onClick={() => onResourceStripMode(mode)}
-                      >
-                        {g(mode)}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="settingsHelp" id="strip-help">
-                    {g("stripHelp")}
-                  </p>
-                </div>
                 <Switch
                   label={g("floatingActions")}
                   data-testid="floating-action-panel-toggle"
                   checked={actionPanelMode === "floating"}
-                  onChange={(on) => onActionPanelMode(on ? "floating" : "docked")}
+                  onChange={(on) =>
+                    onActionPanelMode(on ? "floating" : "docked")
+                  }
                 />
               </section>
             </div>
@@ -554,18 +510,10 @@ export function OptionsPanel({
               <CardSizeSettings
                 tooltipPercent={cardTooltipScalePercent}
                 handPercent={cardHandScalePercent}
-                archivePercent={cardArchiveScalePercent}
-                zonePercent={cardZoneScalePercent}
                 boardPercent={cardBoardScalePercent}
-                rigPercent={cardRigScalePercent}
-                specialZonePercent={cardSpecialZoneScalePercent}
                 onTooltipPercent={onCardTooltipScalePercent}
                 onHandPercent={onCardHandScalePercent}
-                onArchivePercent={onCardArchiveScalePercent}
-                onZonePercent={onCardZoneScalePercent}
                 onBoardPercent={onCardBoardScalePercent}
-                onRigPercent={onCardRigScalePercent}
-                onSpecialZonePercent={onCardSpecialZoneScalePercent}
               />
             </section>
           </>
@@ -1103,166 +1051,69 @@ function CardTooltipModeSelector({
 function CardSizeSettings({
   tooltipPercent,
   handPercent,
-  archivePercent,
-  zonePercent,
   boardPercent,
-  rigPercent,
-  specialZonePercent,
   onTooltipPercent,
   onHandPercent,
-  onArchivePercent,
-  onZonePercent,
   onBoardPercent,
-  onRigPercent,
-  onSpecialZonePercent,
 }: {
   tooltipPercent: number;
   handPercent: number;
-  archivePercent: number;
-  zonePercent: number;
   boardPercent: number;
-  rigPercent: number;
-  specialZonePercent: number;
   onTooltipPercent(value: number): void;
   onHandPercent(value: number): void;
-  onArchivePercent(value: number): void;
-  onZonePercent(value: number): void;
   onBoardPercent(value: number): void;
-  onRigPercent(value: number): void;
-  onSpecialZonePercent(value: number): void;
 }) {
   const t = useTranslations("Settings.cardSizes");
   return (
     <div className="cardSizeSettings">
       <h3>{t("title")}</h3>
       <CardSizeSliderRow
-        label={t("tooltip")}
-        value={tooltipPercent}
-        min={TOOLTIP_SCALE_PERCENT_MIN}
-        max={CARD_SCALE_PERCENT_MAX}
-        onChange={onTooltipPercent}
-      />
-      <p className="meta">{t("rangeHelp")}</p>
-      <CardSizeSliderRow
-        zone="handPercent"
-        label={t("hand")}
-        value={handPercent}
-        min={HAND_SCALE_PERCENT_MIN}
-        max={CARD_SCALE_PERCENT_MAX}
-        onChange={onHandPercent}
-      />
-      <CardSizeSliderRow
-        label={t("archives")}
-        zone="archivePercent"
-        value={archivePercent}
-        min={CARD_SCALE_PERCENT_MIN}
-        max={CARD_SCALE_PERCENT_MAX}
-        onChange={onArchivePercent}
-      />
-      <CardSizeSliderRow
-        label={t("stackHeap")}
-        zone="zonePercent"
-        value={zonePercent}
-        min={CARD_SCALE_PERCENT_MIN}
-        max={CARD_SCALE_PERCENT_MAX}
-        onChange={onZonePercent}
-      />
-      <CardSizeSliderRow
-        label={t("boardRemotes")}
-        zone="boardPercent"
+        label={t("board")}
         value={boardPercent}
-        min={CARD_SCALE_PERCENT_MIN}
-        max={CARD_SCALE_PERCENT_MAX}
+        min={BOARD_SCALE_PERCENT_MIN}
         onChange={onBoardPercent}
       />
       <CardSizeSliderRow
-        label={t("rig")}
-        zone="rigPercent"
-        value={rigPercent}
-        min={CARD_SCALE_PERCENT_MIN}
-        max={CARD_SCALE_PERCENT_MAX}
-        onChange={onRigPercent}
+        label={t("hand")}
+        value={handPercent}
+        min={HAND_SCALE_PERCENT_MIN}
+        onChange={onHandPercent}
       />
       <CardSizeSliderRow
-        label={t("specialZones")}
-        zone="specialZonePercent"
-        value={specialZonePercent}
-        min={CARD_SCALE_PERCENT_MIN}
-        max={CARD_SCALE_PERCENT_MAX}
-        onChange={onSpecialZonePercent}
+        label={t("tooltip")}
+        value={tooltipPercent}
+        min={TOOLTIP_SCALE_PERCENT_MIN}
+        onChange={onTooltipPercent}
       />
+      <p className="settingsHelp">{t("help")}</p>
     </div>
   );
 }
 
 function CardSizeSliderRow({
-  zone,
   label,
   value,
   min,
-  max,
   onChange,
 }: {
-  zone?: ScalableZone;
   label: string;
   value: number;
   min: number;
-  max: number;
   onChange(value: number): void;
 }) {
-  const { minimums, setMinimum } = useCardScaleSettings();
-  const t = useTranslations("Settings.cardSizes");
-  if (zone && setMinimum) {
-    const low = minimums?.[zone] ?? value;
-    return (
-      <div className="cardSizeRange" role="group" aria-label={label + " (%)"}>
-        <span>{label}</span>
-        {(["min", "max"] as const).map((bound) => {
-          const current = bound === "min" ? low : value;
-          return (
-            <label key={bound}>
-              {t(bound)}
-              <input
-                type="range"
-                min={min}
-                max={max}
-                step={CARD_SCALE_PERCENT_STEP}
-                aria-label={label + " · " + t(bound)}
-                aria-valuetext={current + "%"}
-                value={current}
-                onChange={(event) => {
-                  const next = normalizeCardScalePercent(
-                    event.target.value,
-                    min,
-                    max,
-                  );
-                  setMinimum(
-                    zone,
-                    bound === "min" ? next : Math.min(low, next),
-                  );
-                  onChange(bound === "max" ? next : Math.max(value, next));
-                }}
-              />
-              <strong>{current}%</strong>
-            </label>
-          );
-        })}
-      </div>
-    );
-  }
   return (
     <label className="cardSizeSliderRow">
       <span>{label}</span>
       <input
         type="range"
         min={min}
-        max={max}
+        max={CARD_SCALE_PERCENT_MAX}
         step={CARD_SCALE_PERCENT_STEP}
         value={value}
         aria-label={label}
         aria-valuetext={value + "%"}
         onChange={(event) =>
-          onChange(normalizeCardScalePercent(event.target.value, min, max))
+          onChange(normalizeCardScalePercent(event.target.value, min))
         }
       />
       <strong>{value}%</strong>
@@ -1439,7 +1290,11 @@ function ActionCueSettings({
         <summary>
           {t("placement")}
           <span>
-            {t(position.kind === "custom" ? "custom" : presetLabels[position.preset])}
+            {t(
+              position.kind === "custom"
+                ? "custom"
+                : presetLabels[position.preset],
+            )}
           </span>
         </summary>
         <div className="settingsControlGrid">
@@ -1477,7 +1332,10 @@ function ActionCueSettings({
             <span className="settingsTitle">{t("placementPreview")}</span>
             <span className="meta">{t("placementHelp")}</span>
           </div>
-          <div className="cuePositionPreview" aria-label={t("placementPreview")}>
+          <div
+            className="cuePositionPreview"
+            aria-label={t("placementPreview")}
+          >
             <div className="cuePositionPreviewBoard" ref={previewRef}>
               <button
                 className="cuePositionMarker"

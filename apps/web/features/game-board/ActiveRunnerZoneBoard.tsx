@@ -26,7 +26,6 @@ import { useFittedRows, useZoneCardStyle } from "./card-row-fit";
 import type { FieldChoiceCardProps } from "./RunnerBoardStrips";
 import { RunnerHostedCardCluster } from "./RunnerHostedCardCluster";
 import { useBoardCardRows } from "./board-card-order";
-import { useBoardLayout } from "./BoardLayout";
 import { CyberDeck, RunnerHeapControl, RunnerPileCards } from "./CyberDeck";
 import { MemoryCells } from "./MemoryCells";
 import { useFittedRig } from "./rig-fit";
@@ -100,9 +99,8 @@ export function ActiveRunnerZoneBoard({
 }) {
   const t = useTranslations("Board.runnerZones");
   const cardActionLabel = useBoardCardActionLabel(view);
-  const { columns } = useBoardLayout();
   const fitZones = useFittedRows("zone");
-  const fitRig = useFittedRig(columns, "own");
+  const fitRig = useFittedRig("own");
   const zoneCardsStyle = useZoneCardStyle(fixedZoneStyle);
   const runnerRig = view.own.rig ?? [];
   const rowFor = useBoardCardRows(runnerRig, true);
@@ -156,12 +154,10 @@ export function ActiveRunnerZoneBoard({
                     <strong>
                       {view.own.memoryUsed ?? 0}/{view.own.memoryLimit ?? 0}
                     </strong>
-                    {columns ? (
-                      <MemoryCells
-                        used={view.own.memoryUsed ?? 0}
-                        limit={view.own.memoryLimit ?? 0}
-                      />
-                    ) : null}
+                    <MemoryCells
+                      used={view.own.memoryUsed ?? 0}
+                      limit={view.own.memoryLimit ?? 0}
+                    />
                   </span>
                 ) : null}
               </div>
@@ -289,138 +285,49 @@ export function ActiveRunnerZoneBoard({
           />
         </SideZoneFrame>
       ) : null}
-      {columns ? (
-        <CyberDeck viewer="runner">
-          <section
-            className="runnerOpponentZonesStrip ownRunnerZones"
-            aria-label={t("runnerZones")}
-          >
-            <div
-              className={pileClass("stack")}
-              data-runner-zone="stack"
-              role="group"
-              aria-label={t("stackAria", {
-                count: t("cardCount", { count: view.own.stackOrRdCount }),
-              })}
-            >
-              <ZoneIdentityIcon side="runner" kind="stack" label={t("stack")} />
-              <span>{t("stack")}</span>
-              <strong>{view.own.stackOrRdCount}</strong>
-            </div>
-            <RunnerPileCards
-              zone="stack"
-              count={view.own.stackOrRdCount}
-              displayMode={cardDisplayMode}
-            />
-            <RunnerHeapControl
-              cards={view.own.heapOrArchives}
-              count={view.own.heapOrArchives.length}
-              deck
-              className={pileClass("heap")}
-              displayMode={cardDisplayMode}
-              selectedId={
-                selectedActionContext?.kind === "card"
-                  ? selectedActionContext.id
-                  : null
-              }
-              actionsFor={cardActionsFor}
-              actionLabelForAction={cardActionLabel}
-              actionDisabled={actionDisabled}
-              enrichCard={enrichCard}
-              onAction={onAction}
-              onFocus={onFocus}
-              onActionContextSelect={onActionContextSelect}
-            />
-          </section>
-          {rigZone}
-        </CyberDeck>
-      ) : (
-        <>
-          <SideZoneFrame
-            side="runner"
-            label={t("stack")}
-            countLabel={t("cardCount", { count: view.own.stackOrRdCount })}
-            iconKind="stack"
-            highlighted={zoneHighlighted(activeHighlight, view.side, "stack")}
-            className="runnerStackZone"
-            style={zoneCardsStyle}
-            collapsed={boardZoneCollapsedFor("runner:stack")}
-            onToggleCollapse={() => toggleBoardZoneCollapsed("runner:stack")}
-          >
-            <div
-              className="runnerStackPreview"
-              style={zoneCardsStyle}
-              aria-label={t("stackAria", {
-                count: t("cardCount", { count: view.own.stackOrRdCount }),
-              })}
-            >
-              {view.own.stackOrRdCount > 0 ? (
-                <div className="runnerStackBack" aria-hidden="true">
-                  <span />
-                </div>
-              ) : (
-                <p className="archivesPileEmpty">{t("emptyStack")}</p>
-              )}
-            </div>
-          </SideZoneFrame>
-          <SideZoneFrame
-            side="runner"
-            label={t("heap")}
-            countLabel={t("cardCount", {
-              count: view.own.heapOrArchives.length,
+      <CyberDeck viewer="runner">
+        <section
+          className="runnerOpponentZonesStrip ownRunnerZones"
+          aria-label={t("runnerZones")}
+        >
+          <div
+            className={pileClass("stack")}
+            data-runner-zone="stack"
+            role="group"
+            aria-label={t("stackAria", {
+              count: t("cardCount", { count: view.own.stackOrRdCount }),
             })}
-            iconKind="heap"
-            highlighted={zoneHighlighted(activeHighlight, view.side, "heap")}
-            className="runnerHeapZone"
-            style={zoneCardsStyle}
-            collapsed={boardZoneCollapsedFor("runner:heap")}
-            onToggleCollapse={() => toggleBoardZoneCollapsed("runner:heap")}
-            collapseLabel={t("heap")}
           >
-            {view.own.heapOrArchives.length > 0 ? (
-              <div
-                className="runnerHeapOverlapRow"
-                style={
-                  {
-                    ...zoneCardsStyle,
-                    "--zone-stack-visible-steps": String(
-                      Math.max(0, view.own.heapOrArchives.length - 1),
-                    ),
-                  } as CSSProperties
-                }
-              >
-                {view.own.heapOrArchives.map((card) => {
-                  const displayCard = enrichCard(card);
-                  return (
-                    <CardView
-                      key={card.instanceId}
-                      card={displayCard}
-                      compact
-                      displayMode={cardDisplayMode}
-                      inactiveZone="heap"
-                      selected={
-                        selectedActionContext?.kind === "card" &&
-                        selectedActionContext.id === card.instanceId
-                      }
-                      actions={cardActionsFor(card)}
-                      actionLabelForAction={cardActionLabel}
-                      actionDisabled={actionDisabled}
-                      onAction={onAction}
-                      onFocus={onFocus}
-                      onActionContextSelect={onActionContextSelect}
-                    />
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="archivesPileEmpty" style={zoneCardsStyle}>
-                {t("emptyHeap")}
-              </p>
-            )}
-          </SideZoneFrame>
-          {rigZone}
-        </>
-      )}
+            <ZoneIdentityIcon side="runner" kind="stack" label={t("stack")} />
+            <span>{t("stack")}</span>
+            <strong>{view.own.stackOrRdCount}</strong>
+          </div>
+          <RunnerPileCards
+            zone="stack"
+            count={view.own.stackOrRdCount}
+            displayMode={cardDisplayMode}
+          />
+          <RunnerHeapControl
+            cards={view.own.heapOrArchives}
+            count={view.own.heapOrArchives.length}
+            className={pileClass("heap")}
+            displayMode={cardDisplayMode}
+            selectedId={
+              selectedActionContext?.kind === "card"
+                ? selectedActionContext.id
+                : null
+            }
+            actionsFor={cardActionsFor}
+            actionLabelForAction={cardActionLabel}
+            actionDisabled={actionDisabled}
+            enrichCard={enrichCard}
+            onAction={onAction}
+            onFocus={onFocus}
+            onActionContextSelect={onActionContextSelect}
+          />
+        </section>
+        {rigZone}
+      </CyberDeck>
     </div>
   );
 }

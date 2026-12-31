@@ -23,6 +23,10 @@ const choice =
   (value) =>
     choices.includes(value);
 const bool = choice(true, false);
+const optional =
+  (check: Check): Check =>
+  (value) =>
+    value === undefined || check(value);
 const level: Check = (v) => typeof v === "number" && v >= 0 && v <= 1;
 const step =
   (min: number, max: number, by: number): Check =>
@@ -45,22 +49,25 @@ const json = (check: Check) => (raw: string) => {
     return false;
   }
 };
-export const CARD_SCALE_PERCENT_MIN = 25;
-export const HAND_SCALE_PERCENT_MIN = 40;
+// The smallest size at which a card remains readable. Cards shrink to it on
+// their own when space runs out, so it is also the lowest selectable maximum.
+export const BOARD_SCALE_PERCENT_MIN = 65;
+export const HAND_SCALE_PERCENT_MIN = 60;
 export const TOOLTIP_SCALE_PERCENT_MIN = 50;
 export const CARD_SCALE_PERCENT_MAX = 170;
 export const CARD_SCALE_PERCENT_STEP = 5;
 
 const scaleFrom = (min: number) =>
   step(min, CARD_SCALE_PERCENT_MAX, CARD_SCALE_PERCENT_STEP);
-const percent = scaleFrom(CARD_SCALE_PERCENT_MIN);
-const zones = {
-  handPercent: scaleFrom(HAND_SCALE_PERCENT_MIN),
-  archivePercent: percent,
-  zonePercent: percent,
-  boardPercent: percent,
-  rigPercent: percent,
-  specialZonePercent: percent,
+// Profiles saved before the sizes were combined hold a range per zone. The
+// next ordinary profile write replaces them.
+const retiredZones = {
+  handPercent: scaleFrom(40),
+  archivePercent: scaleFrom(25),
+  zonePercent: scaleFrom(25),
+  boardPercent: scaleFrom(25),
+  rigPercent: scaleFrom(25),
+  specialZonePercent: scaleFrom(25),
 };
 const language = choice("en", "de", "fr");
 const validators = {
@@ -110,7 +117,20 @@ const validators = {
       }),
     }),
   ),
-  gameplay: json((value) => {
+  gameplay: json((stored) => {
+    // Profiles saved before the board had a single layout still name these
+    // choices. The next ordinary profile write drops them.
+    const { resourceStripMode, fortColumns, handInfo, ...value } = record(
+      stored,
+    )
+      ? stored
+      : {};
+    if (
+      !optional(choice("auto", "on", "off"))(resourceStripMode) ||
+      !optional(bool)(fortColumns) ||
+      !optional(bool)(handInfo)
+    )
+      return false;
     const validate = shape({
       autoEndTurnEnabled: bool,
       autoCorpMandatoryDrawEnabled: bool,
@@ -118,11 +138,8 @@ const validators = {
       windowHoldMode: choice("off", "normal", "reinforced"),
       topbarStickyEnabled: bool,
       cyberspaceBackgroundEnabled: bool,
-      resourceStripMode: choice("auto", "on", "off"),
       handPlacement: choice("desktop", "board"),
-      fortColumns: bool,
       iceOverlap: (v) => v === "auto" || step(0, 60, 1)(v),
-      handInfo: bool,
       actionPanelMode: choice("docked", "floating"),
       exposedCardHighlightEnabled: bool,
       playableHandHighlightEnabled: bool,
@@ -130,7 +147,6 @@ const validators = {
     // The next ordinary profile write replaces the immediately preceding
     // personal preference format with the three-level setting.
     if (
-      record(value) &&
       !Object.hasOwn(value, "windowHoldMode") &&
       typeof value.priorityWindowHoldEnabled === "boolean"
     ) {
@@ -144,19 +160,24 @@ const validators = {
   }),
   sizes: json(
     (v) =>
-      record(v) &&
       shape({
-        ...zones,
         tooltipPercent: scaleFrom(TOOLTIP_SCALE_PERCENT_MIN),
-        minimums: (m) =>
-          record(m) &&
-          Object.entries(m).every(
-            ([key, low]) =>
-              Object.hasOwn(zones, key) &&
-              zones[key as keyof typeof zones](low) &&
-              Number(low) <= Number(v[key]),
-          ),
-      })(v),
+        handPercent: scaleFrom(HAND_SCALE_PERCENT_MIN),
+        boardPercent: scaleFrom(BOARD_SCALE_PERCENT_MIN),
+      })(v) ||
+      (record(v) &&
+        shape({
+          ...retiredZones,
+          tooltipPercent: scaleFrom(TOOLTIP_SCALE_PERCENT_MIN),
+          minimums: (m) =>
+            record(m) &&
+            Object.entries(m).every(
+              ([key, low]) =>
+                Object.hasOwn(retiredZones, key) &&
+                retiredZones[key as keyof typeof retiredZones](low) &&
+                Number(low) <= Number(v[key]),
+            ),
+        })(v)),
   ),
 };
 export type ProfileOption = keyof typeof validators;

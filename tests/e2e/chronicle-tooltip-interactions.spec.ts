@@ -49,8 +49,8 @@ test.beforeAll(async () => {
         function ReplayFixture(props) {
           const rail=useMatchWindows("example",false,"black",defaultLayout,()=>true,()=>{});
           return <ReplayBoard {...props} openHands rail={rail} matchId="example" mode="human_vs_human"
-            playerBars inlineRun={false} topbarHeight={0} chronicleWidth="wide"
-            gameplay={{handPlacement:"desktop",resourceStripMode:"auto"}}
+            inlineRun={false} topbarHeight={0} chronicleWidth="wide"
+            gameplay={{handPlacement:"desktop"}}
             settings={{...DEFAULT_REPLAY_BOARD_SETTINGS,cardDisplayMode:"text-card",chronicleDetailMode:"simple"}}/>;
         }
         function Fixture() {

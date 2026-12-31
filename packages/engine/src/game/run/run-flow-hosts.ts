@@ -529,6 +529,12 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
             amount,
           ),
       },
+      rules: {
+        approachIceExposeCanBeOfferedForCurrentIce: () =>
+          approachIceExposeCanBeOfferedForCurrentIce(
+            encounterEntryHostForState(state),
+          ),
+      },
     };
   }
 

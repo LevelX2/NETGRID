@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
 import type { ApiCreateMatchResponse } from "../../packages/shared/src/index";
-import { GAMEPLAY_SETTINGS_STORAGE_KEY } from "../../apps/web/lib/storage-keys";
 import names from "../../apps/web/i18n/standard-deck-names.json" with { type: "json" };
 import deckCatalog from "../../data/decks/standard-deck-catalog-1.0.0.json" with { type: "json" };
 import {
@@ -101,15 +100,11 @@ test.describe("Spielablauf im Browser", () => {
   test("Spieleruhr gegen die KI pausiert im Hintergrund und läuft sichtbar weiter", async ({
     page,
   }) => {
-    await page.addInitScript((key) => {
-      localStorage.setItem(key, JSON.stringify({ handInfo: false }));
-    }, GAMEPLAY_SETTINGS_STORAGE_KEY);
     await createHumanVsAiGame(page, "player-clock-visibility");
-    const clock = page.getByTestId("player-clock");
+    const clock = page.locator(".handValues").getByTestId("player-clock");
     const runnerTime = clock.locator(
       ".playerClockSide.runner .playerClockValue",
     );
-    const decisionTime = page.getByTestId("match-clock").locator("span").last();
     await expect(clock).toHaveAttribute("aria-label", /Runner entscheidet/);
     await expect(runnerTime).not.toHaveText("0:00");
 
@@ -125,10 +120,8 @@ test.describe("Spielablauf im Browser", () => {
     await setVisibility("hidden");
     await expect(clock).toHaveAttribute("aria-label", /Spieleruhr pausiert/);
     const pausedRunnerTime = await runnerTime.innerText();
-    const pausedDecisionTime = await decisionTime.innerText();
     await page.waitForTimeout(2_000);
     await expect(runnerTime).toHaveText(pausedRunnerTime);
-    await expect(decisionTime).toHaveText(pausedDecisionTime);
 
     await setVisibility("visible");
     await expect(clock).toHaveAttribute("aria-label", /Runner entscheidet/);

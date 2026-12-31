@@ -556,17 +556,11 @@
       "seconds": "{seconds, number} s"
     },
     "cardSizes": {
-      "min": "Min.",
-      "max": "Max.",
-      "rangeHelp": "Cards adapt to the available space. Set both sliders to the same value for a fixed size.",
       "title": "Card sizes",
-      "tooltip": "Preview",
+      "board": "Board",
       "hand": "Cards in hand",
-      "archives": "Archives",
-      "stackHeap": "Stack/Heap",
-      "boardRemotes": "Forts except Archives",
-      "rig": "Rig",
-      "specialZones": "Special zones"
+      "tooltip": "Preview",
+      "help": "The slider sets the largest size. When space runs out, cards on the board and in hand shrink on their own."
     },
     "gameplay": {
       "title": "Automatic actions",
@@ -587,10 +581,6 @@
       "aiDetails": "Bot analysis of cards and decks",
       "highlightExposed": "Highlight exposed cards",
       "highlightPlayableHandCards": "Highlight playable cards in hand",
-      "resourceStrip": "Game status strip",
-      "auto": "Auto",
-      "on": "On",
-      "off": "Off",
       "optionHelp": {
         "followActionCard": "For either side, the preview shows the card played or the source of an ability. Move the pointer over a card to preview it instead.",
         "highlightPlayableHandCards": "A green outline marks cards you can play or install now.",
@@ -603,7 +593,6 @@
       },
       "controls": "Bars and action panel",
       "highlights": "Card preview and highlights",
-      "stripHelp": "Without player bars, Auto shows the strip when the counters scroll out of view.",
       "diagnostics": "Bot diagnostics on this device"
     },
     "aiPacing": {
@@ -2641,9 +2630,7 @@
       "noActionForSelection": "No action for this selection in this window.",
       "chooseActionHint": "Choose an action here, or select one of your cards or another visible game object on the board for more options.",
       "noAction": "No action in this window.",
-      "turnActions": "Turn: {turn}  {actor} actions",
-      "barActions": "{count, plural, one {# action left} other {# actions left}}",
-      "remainingActions": "{count} remaining"
+      "barActions": "{count, plural, one {# action left} other {# actions left}}"
     },
     "iceRezPayment": {
       "price": "Ice rez cost: {amount}",
@@ -3101,15 +3088,11 @@
     },
     "layout": {
       "layout": "Game board",
-      "classic": "Classic",
       "columns": "Playmat",
-      "extras": "Player bars at the top and bottom",
       "iceOverlap": "ICE overlap",
       "iceAuto": "Automatic",
       "iceFixed": "Fixed",
-      "iceHelp": "Starting with the third piece of ICE, cards overlap by up to 60%. On the playmat, shorter stacks use the space available to the longest stack.",
-      "mobileActive": "Portrait phones use the playmat and hand bar automatically. Player bars appear unless the game status strip is off. These settings apply to larger screens and landscape mode.",
-      "help": "The playmat arranges forts side by side. It is automatic on portrait phones.",
+      "iceHelp": "Starting with the third piece of ICE, cards overlap by up to 60%. Shorter stacks use the space available to the longest stack.",
       "fort": "Show fort",
       "run": "Run on {fort}",
       "installed": "{count} installed",
@@ -3195,13 +3178,9 @@
       "you": "You",
       "actions": "Actions",
       "actionCount": "{count, plural, one {# action} other {# actions}}",
-      "turnAria": "{side}'s turn, {actions}",
-      "sideAria": "{label} {side}: {credits} credits, {points} of {target} agenda points",
       "runnerAgendaWinBlocked": "The Runner cannot win by agenda points while the license is active.",
-      "tagCount": "{count, plural, one {# tag} other {# tags}}",
       "cyberPsychosis": "Cyber-Psychosis counters: {markers}",
       "runnerRunQuota": "Net-Psychosis: {runs} runs for {markers} counters",
-      "coreDamageCount": "{count} core damage",
       "slotsAvailable": "{label} available",
       "slotsCurrent": "{label} currently",
       "creditsHelp": "Credits are the available currency for cards, runs, rezzes, and other costs.",
@@ -3243,7 +3222,6 @@
       "runnerRigAria": "Runner rig {count}",
       "stackAria": "Stack {count}",
       "emptyGrip": "No cards in the grip.",
-      "emptyStack": "No cards in the stack.",
       "heapActions": "At least one card in the heap has an action.",
       "emptyHeap": "No cards in the heap.",
       "emptyRig": "No cards in the rig.",
@@ -3323,12 +3301,9 @@
       "laneEmpty": "{lane} empty",
       "currentIce": "Current ICE",
       "startAction": "Start {action}",
-      "runShort": "Run",
       "confirmRun": "Tap again to start",
       "chooseRun": "Choose a run on {server}",
-      "runUnavailable": "Run on {server} currently unavailable",
-      "hiddenCorpHq": "Corp HQ: {count}, hidden cards",
-      "emptyHq": "No cards in HQ."
+      "runUnavailable": "Run on {server} currently unavailable"
     },
     "page": {
       "side": {
@@ -5008,6 +4983,7 @@
       "futureStrengthAllowed": "{subject}: allowed the bonus from {source}; later ICE gain +{strength} strength in this run.",
       "temporaryEncounterFinished": "{subject}: passed and trashed {ice} after the additional encounter from {source}; the original run can now continue successfully.",
       "temporaryEncounterRunEnded": "{subject}: the run ends; {ice} is trashed after the additional encounter.",
+      "temporaryEncounterDeflected": "{subject}: The additional encounter with {ice} ends. The ICE is trashed and the run continues.",
       "socialAutoPass": "{subject}: automatically passed ICE {number} on {server} through Social Engineering; the run continues.",
       "passProgramTrashChoice": "{source} requires the Runner to trash a program ({count, select, 1 {1 installed program} other {{count} installed programs}} to choose from).",
       "passProgramTrashEmpty": "{source} has no effect because no program is installed.",
@@ -5286,6 +5262,9 @@
       "stackToHand": "{subject}: revealed {card} from the stack and added it to hand.",
       "privateStackToHand": "{subject}: took {count} hidden cards from the stack into hand.",
       "exposeReviewFinished": "{subject}: finished reviewing the Corp cards exposed by {source}.",
+      "approachIceExposed": "{subject}: exposed {card} before the rez decision.",
+      "approachIceExposeDeclined": "{subject}: skipped exposing the approached ICE.",
+      "approachIceExposeFinished": "{subject}: closed the exposure window. The run continues to the rez decision.",
       "exposeSingleReviewFinished": "{subject}: finished reviewing {card} at {location} exposed by {source}.",
       "exposeSingle": "{subject}: temporarily exposed {card} at {location} with {source}.",
       "exposeMultiple": "{subject}: used {source} to expose {count} installed Corp {count, select, 1 {card} other {cards}}.",

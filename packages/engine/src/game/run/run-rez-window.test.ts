@@ -212,6 +212,7 @@ function hostFor(state: GameState): {
       },
       fortPass: {
         state,
+        rules: { approachIceExposeCanBeOfferedForCurrentIce: () => false },
         cards: {
           definitionFor: (cardId) =>
             definitions[state.cardInstances[cardId]!.definitionId]!,

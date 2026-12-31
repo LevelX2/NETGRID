@@ -13,10 +13,7 @@ import { useCardScaleSettings } from "../cards/card-display-settings";
 import type { DisplayVisibleCard } from "../cards/card-view-model";
 import { CardView } from "../cards/CardView";
 import type { FieldChoiceCardProps } from "./RunnerBoardStrips";
-import {
-  CARD_SCALE_PERCENT_MIN,
-  type CardDisplayMode,
-} from "../settings/settings-model";
+import type { CardDisplayMode } from "../settings/settings-model";
 
 const ARCHIVES_STACK_PREVIEW_LIMIT = 18;
 
@@ -60,11 +57,7 @@ export function ArchivesDualStackLane({
   const [corpArchivesFacedownView, setCorpArchivesFacedownView] = useState<
     "details" | "backs"
   >("details");
-  const { archivePercent } = useCardScaleSettings();
-  const archiveCardScale = Math.max(
-    CARD_SCALE_PERCENT_MIN / 100,
-    archivePercent / 100,
-  );
+  const { boardPercent } = useCardScaleSettings();
   const hasFieldChoice = visibleCards.some((card) => {
     const props = fieldChoiceCardProps(card);
     return Boolean(props.choiceShortcut || props.onSelect);
@@ -94,7 +87,7 @@ export function ArchivesDualStackLane({
   const showCorpFacedownBacks =
     viewerSide === "corp" && corpArchivesFacedownView === "backs";
   const archiveCardsStyle = {
-    "--archive-card-scale": `var(--fitted-archive-scale, ${archiveCardScale})`,
+    "--archive-card-scale": String(boardPercent / 100),
   } as CSSProperties;
 
   if (collapsed) {

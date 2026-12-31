@@ -70,7 +70,6 @@ function renderDiscard(
         contextualActions={[]}
         selectedContext={null}
         hasHiddenContextActions={false}
-        actionCapacities={{ corp: 3, runner: 4 }}
         disabled={disabled}
         selectedDiscardOptionIds={selected}
         selectedFieldCardChoiceOptionIds={[]}
@@ -150,7 +149,6 @@ describe("hand discard presentation", () => {
           selectedDiscardOptionIdSet={new Set([selected.id])}
           boardLaneStyle={{}}
           handCardsStyle={{}}
-          zoneCardsStyle={{}}
           cardDisplayMode="text-card"
           boardZoneCollapsedFor={() => false}
           toggleBoardZoneCollapsed={noop}

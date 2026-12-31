@@ -556,17 +556,11 @@
       "seconds": "{seconds, number} s"
     },
     "cardSizes": {
-      "min": "Min.",
-      "max": "Max.",
-      "rangeHelp": "Die Karten passen sich dem Platz an. Für eine feste Größe beide Regler gleich einstellen.",
       "title": "Kartengrößen",
-      "tooltip": "Vorschau",
+      "board": "Spielfeld",
       "hand": "Handkarten",
-      "archives": "Archiv",
-      "stackHeap": "Stack/Ablage",
-      "boardRemotes": "Forts außer Archiv",
-      "rig": "Rig",
-      "specialZones": "Spezialzonen"
+      "tooltip": "Vorschau",
+      "help": "Der Regler legt die größte Größe fest. Wird der Platz knapp, werden Karten im Spielfeld und auf der Hand von selbst kleiner."
     },
     "gameplay": {
       "title": "Automatische Aktionen",
@@ -587,10 +581,6 @@
       "aiDetails": "Bot-Analyse von Karten und Decks",
       "highlightExposed": "Aufgedeckte Karten hervorheben",
       "highlightPlayableHandCards": "Spielbare Handkarten hervorheben",
-      "resourceStrip": "Spielstandsstreifen",
-      "auto": "Auto",
-      "on": "Ein",
-      "off": "Aus",
       "optionHelp": {
         "followActionCard": "Die Vorschau folgt den Kartenaktionen beider Seiten. Bei einer Fähigkeit zeigt sie die auslösende Karte. Fahre mit der Maus über eine andere Karte, um sie anzusehen.",
         "highlightPlayableHandCards": "Ein grüner Rahmen zeigt, was Du jetzt spielen oder installieren kannst.",
@@ -603,7 +593,6 @@
       },
       "controls": "Leisten und Aktionsfenster",
       "highlights": "Kartenvorschau und Markierungen",
-      "stripHelp": "Ohne Spielerleisten zeigt „Auto“ den Spielstand beim Scrollen, sobald die Zähler aus dem Blick geraten.",
       "diagnostics": "Bot-Diagnose auf diesem Gerät"
     },
     "aiPacing": {
@@ -2641,9 +2630,7 @@
       "noActionForSelection": "Keine Aktion für diese Auswahl in diesem Fenster.",
       "chooseActionHint": "Wähle hier eine Aktion oder wähle im Spielfeld eine eigene Spielkarte bzw. ein sichtbares Spielobjekt für weitere Optionen.",
       "noAction": "Keine Aktion in diesem Fenster.",
-      "turnActions": "Zug: {turn}  {actor} Aktionen",
-      "barActions": "Noch {count, plural, one {# Aktion} other {# Aktionen}}",
-      "remainingActions": "noch {count}"
+      "barActions": "Noch {count, plural, one {# Aktion} other {# Aktionen}}"
     },
     "iceRezPayment": {
       "price": "ICE-Rezkosten: {amount}",
@@ -3101,15 +3088,11 @@
     },
     "layout": {
       "layout": "Spielfeld",
-      "classic": "Klassisch",
       "columns": "Spielmatte",
-      "extras": "Spielerleisten oben und unten",
       "iceOverlap": "ICE-Überdeckung",
       "iceAuto": "Automatisch",
       "iceFixed": "Fest",
-      "iceHelp": "Ab dem dritten ICE rücken die Karten um bis zu 60 % zusammen. Auf der Spielmatte nutzen kürzere Stapel den Platz des längsten Stapels.",
-      "mobileActive": "Im Hochformat sind Spielmatte und Handleiste automatisch aktiv. Die Spielerleisten erscheinen, solange der Spielstandsstreifen eingeschaltet ist oder auf „Auto“ steht. Die Auswahl hier gilt für größere Fenster und das Querformat.",
-      "help": "Die Spielmatte ordnet Forts nebeneinander an. Auf dem Handy im Hochformat ist sie automatisch aktiv.",
+      "iceHelp": "Ab dem dritten ICE rücken die Karten um bis zu 60 % zusammen. Kürzere Stapel nutzen den Platz des längsten Stapels.",
       "fort": "Fort anzeigen",
       "run": "Run auf {fort}",
       "installed": "{count} installiert",
@@ -3195,13 +3178,9 @@
       "you": "Du",
       "actions": "Aktionen",
       "actionCount": "{count, plural, one {# Aktion} other {# Aktionen}}",
-      "turnAria": "{side} am Zug, {actions}",
-      "sideAria": "{label} {side}: {credits} Credits, {points} von {target} Agenda-Punkten",
       "runnerAgendaWinBlocked": "Solange die Lizenz aktiv ist, kann der Runner nicht durch Agendapunkte gewinnen.",
-      "tagCount": "{count, plural, one {# Tag} other {# Tags}}",
       "cyberPsychosis": "Cyberpsychosemarker: {markers}",
       "runnerRunQuota": "Netzpsychose: {runs} Runs bei {markers} Markern",
-      "coreDamageCount": "{count} Core Damage",
       "slotsAvailable": "{label} verfügbar",
       "slotsCurrent": "{label} aktuell",
       "creditsHelp": "Credits sind die verfügbare Währung für Karten, Runs, Rezzes und andere Kosten.",
@@ -3243,7 +3222,6 @@
       "runnerRigAria": "Runner-Rig {count}",
       "stackAria": "Stack {count}",
       "emptyGrip": "Keine Karten auf der Hand.",
-      "emptyStack": "Keine Karten im Stack.",
       "heapActions": "Mindestens eine Karte in der Ablage hat eine Aktion.",
       "emptyHeap": "Keine Karten in der Ablage.",
       "emptyRig": "Keine Karten im Rig.",
@@ -3323,12 +3301,9 @@
       "laneEmpty": "{lane} leer",
       "currentIce": "Aktuelles ICE",
       "startAction": "{action} starten",
-      "runShort": "Run",
       "confirmRun": "Zum Starten erneut tippen",
       "chooseRun": "Run auf {server} auswählen",
-      "runUnavailable": "Run auf {server} derzeit nicht möglich",
-      "hiddenCorpHq": "Korp-HQ: {count}, verdeckte Karten",
-      "emptyHq": "Keine Karten in HQ."
+      "runUnavailable": "Run auf {server} derzeit nicht möglich"
     },
     "page": {
       "side": {
@@ -5008,6 +4983,7 @@
       "futureStrengthAllowed": "{subject}: den Bonus von {source} zugelassen; spätere ICE erhalten in diesem Run +{strength} Stärke.",
       "temporaryEncounterFinished": "{subject}: {ice} nach der zusätzlichen Begegnung mit {source} passiert und getrasht; der ursprüngliche Run kann erfolgreich fortgesetzt werden.",
       "temporaryEncounterRunEnded": "{subject}: Der Run endet; {ice} wird nach der zusätzlichen Begegnung getrasht.",
+      "temporaryEncounterDeflected": "{subject}: Die zusätzliche Begegnung mit {ice} endet. Das ICE wird getrasht und der Run geht weiter.",
       "socialAutoPass": "{subject}: ICE {number} auf {server} durch Social Engineering automatisch passiert; der Run läuft weiter.",
       "passProgramTrashChoice": "Durch {source} muss ein Programm getrasht werden ({count, select, 1 {1 installiertes Programm} other {{count} installierte Programme}} zur Auswahl).",
       "passProgramTrashEmpty": "{source} hat keine Wirkung, da kein Programm installiert ist.",
@@ -5286,6 +5262,9 @@
       "stackToHand": "{subject}: {card} aus dem Stack vorgezeigt und auf die Hand genommen.",
       "privateStackToHand": "{subject}: {count} {count, select, 1 {Karte} other {Karten}} verdeckt aus dem Stack auf die Hand genommen.",
       "exposeReviewFinished": "{subject}: Ansehen der durch {source} aufgedeckten Korp-Karten beendet.",
+      "approachIceExposed": "{subject}: {card} vor der Rez-Entscheidung aufgedeckt.",
+      "approachIceExposeDeclined": "{subject}: Aufdecken des angenäherten ICE übersprungen.",
+      "approachIceExposeFinished": "{subject}: Aufdeckfenster geschlossen. Der Run wird zur Rez-Entscheidung fortgesetzt.",
       "exposeSingleReviewFinished": "{subject}: Ansehen von {card} bei {location} durch {source} beendet.",
       "exposeSingle": "{subject}: mit {source} {card} bei {location} vorübergehend offengelegt.",
       "exposeMultiple": "{subject}: mit {source} {count} {count, select, 1 {installierte Korp-Karte} other {installierte Korp-Karten}} vorübergehend offengelegt.",

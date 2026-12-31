@@ -115,7 +115,7 @@ import {
   runnerHostedCardsForHost,
   runnerRigCardInstanceMarker,
   runnerRigMemorySummary,
-  serverBoardRows,
+  boardServers,
   serverCounterChipsForDisplays,
   serverStatusChips,
   serverStatusTooltip,
@@ -3438,34 +3438,17 @@ describe("V1.0.5 action board UI helpers", () => {
     });
   });
 
-  it("orders server rows by viewer side perspective", () => {
-    const servers = [
-      { id: "hq", label: "HQ", ice: [], root: [] },
-      { id: "rd", label: "R&D", ice: [], root: [] },
-      { id: "archives", label: "Archives", ice: [], root: [] },
-      { id: "r10", label: "Remote 10", ice: [], root: [] },
-      { id: "r2", label: "Remote 2", ice: [], root: [] },
-      { id: "r1", label: "Remote 1", ice: [], root: [] },
-    ];
-
-    expect(
-      serverBoardRows(servers, "runner").map((row) => [
-        row.kind,
-        row.servers.map((server) => server.id),
-      ]),
-    ).toEqual([
-      ["centrals", ["archives", "rd", "hq"]],
-      ["remotes", ["r1", "r2", "r10"]],
-    ]);
-
-    expect(
-      serverBoardRows(servers, "corp").map((row) => [
-        row.kind,
-        row.servers.map((server) => server.id),
-      ]),
-    ).toEqual([
-      ["remotes", ["r1", "r2", "r10"]],
-      ["centrals", ["archives", "rd", "hq"]],
+  it("orders forts from Archives to the last remote", () => {
+    const servers = ["hq", "rd", "archives", "r10", "r2", "r1"].map((id) => ({
+      id,
+    }));
+    expect(boardServers(servers).map((server) => server.id)).toEqual([
+      "archives",
+      "rd",
+      "hq",
+      "r1",
+      "r2",
+      "r10",
     ]);
   });
 

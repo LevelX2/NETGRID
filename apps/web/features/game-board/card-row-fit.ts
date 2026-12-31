@@ -16,7 +16,8 @@ import {
 import { useCardScaleSettings } from "../cards/card-display-settings";
 import {
   CARD_SCALE_PERCENT_STEP as STEP,
-  type ScalableZone,
+  BOARD_SCALE_PERCENT_MIN,
+  HAND_SCALE_PERCENT_MIN,
 } from "../settings/settings-model";
 
 // Increasing the width can only reduce the capacity of an ordered row.
@@ -39,24 +40,26 @@ export function largestFittingPercent(
   return left;
 }
 
-export function useScaleBounds(zone: ScalableZone) {
-  const settings = useCardScaleSettings();
-  const max = settings[zone];
-  const min = settings.minimums?.[zone] ?? max;
-  return { min, max, adaptive: min < max };
+const READABLE = {
+  boardPercent: BOARD_SCALE_PERCENT_MIN,
+  handPercent: HAND_SCALE_PERCENT_MIN,
+};
+
+export function useScaleBounds(zone: keyof typeof READABLE) {
+  const max = useCardScaleSettings()[zone];
+  return { min: Math.min(READABLE[zone], max), max };
 }
 
 export function useZoneCardStyle(fixed?: CSSProperties) {
-  const { max, adaptive } = useScaleBounds("zonePercent");
-  return useMemo(() => {
-    if (!adaptive && fixed) return fixed;
-    return {
-      ...fixed,
-      "--zone-card-scale": adaptive
-        ? `var(--fitted-zone-scale, ${max / 100})`
-        : String(max / 100),
-    } as CSSProperties;
-  }, [fixed, adaptive, max]);
+  const { max } = useScaleBounds("boardPercent");
+  return useMemo(
+    () =>
+      ({
+        ...fixed,
+        "--zone-card-scale": `var(--fitted-zone-scale, ${max / 100})`,
+      }) as CSSProperties,
+    [fixed, max],
+  );
 }
 
 export function cardRowCount(
@@ -134,7 +137,7 @@ function cost(row: HTMLElement, inner: string) {
   return total;
 }
 
-type Region = "board" | "rig" | "zone";
+type Region = "board" | "zone";
 
 export function useFittedHandStyle(
   ref: RefObject<HTMLElement | null>,
@@ -144,11 +147,11 @@ export function useFittedHandStyle(
   maxRows = 1,
   minimumVisibleStep = HAND_CARD_MINIMUM_VISIBLE_STEP_PX,
 ) {
-  const { min, max, adaptive } = useScaleBounds("handPercent");
+  const { min, max } = useScaleBounds("handPercent");
   const [width, setWidth] = useState<number>();
   useLayoutEffect(() => {
     const parent = ref.current?.parentElement;
-    if (!parent || !adaptive) return;
+    if (!parent) return;
     const update = () => {
       const css = getComputedStyle(parent);
       const available =
@@ -188,13 +191,13 @@ export function useFittedHandStyle(
     const observer = new ResizeObserver(update);
     observer.observe(mode === "fan" ? document.documentElement : parent);
     return () => observer.disconnect();
-  }, [ref, count, mode, maxRows, minimumVisibleStep, min, max, adaptive]);
+  }, [ref, count, mode, maxRows, minimumVisibleStep, min, max]);
   return useMemo(
     () =>
-      adaptive && width
+      width
         ? ({ ...style, "--cards-min-width": width + "px" } as CSSProperties)
         : style,
-    [adaptive, width, style],
+    [width, style],
   );
 }
 
@@ -213,13 +216,11 @@ export function affectsRowLayout(change: MutationRecord) {
 }
 
 export function useFittedRows(region: Region) {
-  const { min, max } = useScaleBounds(`${region}Percent`);
-  const { min: archiveMin, max: archiveMax } = useScaleBounds("archivePercent");
+  const { min, max } = useScaleBounds("boardPercent");
   return useCallback(
     (root: HTMLElement | null) => {
       const forts = region === "board";
-      if (!root || (min === max && (!forts || archiveMin === archiveMax)))
-        return;
+      if (!root || min === max) return;
       const container = root.closest(".boardPanel") ?? root.parentElement!;
       root.dataset.adaptive = region;
       const variable = `--fitted-${region}-scale`;
@@ -229,48 +230,23 @@ export function useFittedRows(region: Region) {
           ? root.querySelectorAll<HTMLElement>(".serverRow")
           : [root];
         for (const row of rows) {
-          const archive =
-            forts && row.querySelector('[data-server-id="archives"]');
-          const apply = (size: number, archiveSize: number) => {
+          const apply = (size: number) =>
             row.style.setProperty(variable, String(size / 100));
-            if (archive)
-              row.style.setProperty(
-                "--fitted-archive-scale",
-                String(archiveSize / 100),
-              );
-          };
           const measure = () => {
-            if (forts && row.classList.contains("columns"))
+            if (forts)
               return (
                 phone.matches ? fortsExceedHalf(row) : fortColumnsOverflow(row)
               )
                 ? Infinity
                 : 1;
-            return cost(
-              row,
-              forts
-                ? ".pairedServerLanes, .rootLane, .iceLane, .archivesOverlapRow"
-                : region === "rig"
-                  ? ".rigGroupCards"
-                  : ".runnerHeapOverlapRow, .runnerOpponentGripPreview",
-            );
+            return cost(row, ".runnerOpponentGripPreview");
           };
-          // Enlarge the Forts and Archives together before using any space
-          // left when one of the two reaches its maximum.
-          const span = Math.max(
-            max - min,
-            archive ? archiveMax - archiveMin : 0,
+          apply(
+            largestFittingPercent(min, max, (size) => {
+              apply(size);
+              return measure();
+            }),
           );
-          const delta = largestFittingPercent(0, span, (step) => {
-            apply(
-              Math.min(max, min + step),
-              Math.min(archiveMax, archiveMin + step),
-            );
-            return measure();
-          });
-          const size = Math.min(max, min + delta);
-          const archiveSize = Math.min(archiveMax, archiveMin + delta);
-          apply(size, archiveSize);
         }
       };
       const adjust = () => {
@@ -304,10 +280,9 @@ export function useFittedRows(region: Region) {
           ? root.querySelectorAll<HTMLElement>(".serverRow")
           : [root]) {
           row.style.removeProperty(variable);
-          if (forts) row.style.removeProperty("--fitted-archive-scale");
         }
       };
     },
-    [region, min, max, archiveMin, archiveMax],
+    [region, min, max],
   );
 }

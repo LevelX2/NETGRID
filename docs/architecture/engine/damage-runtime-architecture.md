@@ -157,17 +157,24 @@ offener Einheiten; eine monotone Ordinalzahl ist nur öffentliche
 Quittungsidentität, kein zweiter Mengenzähler. Positive ungebundene
 Altzähler und inkonsistente Quellen-/Versions-/Ordinalbindungen werden vor
 Fensteröffnung oder automatischer Schildzahlung diagnostisch abgelehnt.
-Unmittelbare Vermeidung und restlicher Tag nach beantworteter Schildwahl
-verbrauchen wie bisher je nativem Aufruf höchstens eine Einheit. Die
-Schildentscheidung selbst ist kein Einmalverbrauch. Die öffentlichen
-`tag_prevention`-Quittungen tragen tatsächliche Restanzahl und getrennte
-Schutzquelle/gebundene Tagursache, keine private Instanz-ID.
-Aktuelle JSON-/Replay-Gleichheit ist Bestandteil der nativen Abnahme;
-historische Legacy-Hashes werden nicht rekonstruiert.
-Reine Trace- und Programmtauschvorschauen lesen ausschließlich die
-Listenlänge in O(1). Die vollständige Herkunftsprüfung bleibt an Gewährung,
-Verbrauch und unmittelbar vor Fensteröffnung beziehungsweise Korp-Zahlung;
-sie wird nicht für jedes Angebot oder Ziel wiederholt.
+Nach den [Errata 1.70 zu Total Genetic Retrofit](../../source/Netrunner%20Errata%201.70.md#L2589-L2593)
+wirken mehrere Gutschriften auch bei gleichzeitiger Vergabe mehrerer Tags.
+Direkte Vergabe und Fortsetzung nach der Schildwahl verwenden denselben
+Verbrauchspfad. Er verbraucht für jeden noch anstehenden Tag höchstens
+eine Gutschrift, beginnend mit der ältesten, und liefert die verbrauchte
+Anzahl zurück. Bleibt nach der Schildwahl kein Tag übrig, bleibt der
+Vorrat unverändert. Jede verbrauchte Einheit erzeugt eine öffentliche
+`tag_prevention`-Quittung mit Restbestand, Schutzquelle und, soweit
+gebunden, öffentlicher Tagursache. Private Instanz-IDs bleiben verborgen.
+
+Die Engine prüft die Herkunft bei der Gewährung und bindet den geprüften
+Vorrat vor Fensteröffnung oder automatischer Zahlung der Korp. Der
+synchrone Verbrauch nutzt diese Bindung ohne erneute Prüfung pro Einheit.
+Trace- und Programmtauschvorschauen lesen nur die Listenlänge in O(1).
+Die Trace-Antwortvorschau unterstützt keinen vorhandenen Einmalvorrat.
+Die Reinstallationsvorschau betrifft genau einen Tag. Die Abnahme prüft
+JSON und Replay auf dem aktuellen Stand. Historische Hashes werden
+nicht rekonstruiert.
 
 ## Schaden nach dem ersten tatsächlichen Tag-Erhalt
 

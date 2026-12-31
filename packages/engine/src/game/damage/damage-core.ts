@@ -1,4 +1,4 @@
-import { assertRunnerTagAvoidanceStock, consumeRunnerTagAvoidance } from "./runner-tag-avoidance";
+import { bindRunnerTagAvoidanceStock, consumeRunnerTagAvoidance } from "./runner-tag-avoidance";
 import { accessRigProtection } from "../access/rig-trash-receipt";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { openRemainingDamageWindows } from "./after-replacement";
@@ -112,7 +112,7 @@ export function addRunnerTagsWithPrevention(
   issuer: "corp" | "runner" = "corp",
 ): boolean {
   if (amount <= 0) return false;
-  assertRunnerTagAvoidanceStock(state); // Validate before opening a paid or automatic prevention window.
+  const tagAvoidance = bindRunnerTagAvoidanceStock(state); // Validate before opening a paid or automatic prevention window.
   const event = createAddTagImminentEvent(
     state,
     amount,
@@ -138,12 +138,13 @@ export function addRunnerTagsWithPrevention(
     resolveAddTagImminentEvent(state, event, legalAction);
     return resumeTagDamageReactions(state, legalAction);
   }
-  if (consumeRunnerTagAvoidance(state, legalAction, event)) {
-    const remainingTags = Math.max(0, amount - 1);
+  const prevented = consumeRunnerTagAvoidance(tagAvoidance, legalAction, event);
+  if (prevented > 0) {
+    const remainingTags = amount - prevented;
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       tagsAdded: 0,
-      preventedTags: 1,
+      preventedTags: prevented,
       runnerTagsAfter: state.runner.tags,
     };
     if (remainingTags <= 0) {

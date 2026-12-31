@@ -18,10 +18,6 @@ test("Runner starts a legal HQ run directly from the playmat", async ({
 }) => {
   await page.setViewportSize(desktop);
   await createHumanVsAiGame(page, "v1-0-7-ai-desktop");
-  await openHandOptions(page);
-  await page.getByRole("button", { name: "Spielmatte", exact: true }).click();
-  await page.getByRole("checkbox", { name: /Spielerleisten/ }).check();
-  await returnToGame(page);
   const run = (id: string) =>
     page.locator(`article[data-server-id="${id}"] .fortHeader.canRun`);
   for (const id of ["hq", "rd", "archives"]) {
@@ -122,7 +118,7 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
         if (!localStorage.getItem(key))
           localStorage.setItem(
             key,
-            JSON.stringify({ handPlacement: "board", handInfo: false, fortColumns: false }),
+            JSON.stringify({ handPlacement: "board" }),
           );
       }, GAMEPLAY_SETTINGS_STORAGE_KEY);
     }
@@ -134,7 +130,7 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
     const corpHq = corp
       .getByTestId("server")
       .and(corp.locator('[data-server-id="hq"]'));
-    const corpInlineHand = corpHq.locator(".corpHqHandPanel");
+    const corpInlineHand = corp.locator(".fortBoardHand");
     const runnerInlineHand = runner.locator(".runnerGripZone");
     for (const [page, inlineHand] of [
       [corp, corpInlineHand],
@@ -170,9 +166,7 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
       await expectBoardClearsHand(page);
     }
 
-    await expect(corpHq.locator(".rootLane")).toBeVisible();
     await expect(corpHq.locator(".iceLane")).toBeVisible();
-    await expect(runner.locator(".corpOpponentHqHandPanel")).toBeVisible();
 
     const corpHand = corp.locator(".desktopHandPanel");
     const marker = corpHand.getByTestId("card-action-marker").first();
@@ -196,10 +190,8 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
     const runnerHand = runner.locator(".desktopHandPanel");
     await openHandOptions(runner);
     await runner.getByRole("tab", { name: "Karten", exact: true }).click();
-    const low = runner.getByRole("slider", { name: "Handkarten · Min." });
-    const high = runner.getByRole("slider", { name: "Handkarten · Max." });
-    await low.fill("70");
-    await high.fill("120");
+    const handSize = runner.getByRole("slider", { name: "Handkarten" });
+    await handSize.fill("70");
     await returnToGame(runner);
     await expect
       .poll(() =>
@@ -209,14 +201,12 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
           ),
         ),
       )
-      .toMatchObject({ handPercent: 120, minimums: { handPercent: 70 } });
+      .toMatchObject({ handPercent: 70 });
     const smallerHeight = (await runnerHand.boundingBox())!.height;
     await openHandOptions(runner);
     await runner.getByRole("tab", { name: "Karten", exact: true }).click();
-    await expect(low).toHaveValue("70");
-    await expect(high).toHaveValue("120");
-    await low.fill("170");
-    await expect(high).toHaveValue("170");
+    await expect(handSize).toHaveValue("70");
+    await handSize.fill("170");
     await returnToGame(runner);
     await expect
       .poll(async () => (await runnerHand.boundingBox())?.height ?? 0)
@@ -239,7 +229,7 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
     const options = await openHandOptions(runner);
     await options.getByRole("button", { name: "Im Spielfeld" }).click();
     await returnToGame(runner);
-    await expect(runnerHand).toHaveCount(0);
+    await expect(runnerHand.locator(".desktopHandFanCard")).toHaveCount(0);
     await expect(runnerInlineHand).toBeVisible();
   } finally {
     await runnerContext.close();
@@ -269,7 +259,6 @@ async function showActionPanels(page: Page) {
         import {GameScreen} from "./features/game-board/GameScreen";
         import {WindowHoldControls} from "./features/settings/WindowHoldControls";
         import {TurnDecisionHeader} from "./features/game-board/TurnDecisionHeader";
-        import {PlayerPanel} from "./features/game-board/SideStatusPanels";
         import {RunTimelineOverlay} from "./features/game-board/RunTimelineOverlay";
         import {parseOverlayPositionPreference, serializeOverlayPositionPreference} from "./lib/overlay-position";
         const view = {
@@ -278,7 +267,6 @@ async function showActionPanels(page: Page) {
           run: {phase:"movement", attackedServerId:"hq", position:{kind:"server",serverId:"hq"}},
         };
         function Fixture() {
-          const [bars, setBars] = useState(true);
           const [collapsed, setCollapsed] = useState(false);
           const [zones, setZones] = useState(false);
           const [mode, setMode] = useState("docked");
@@ -308,7 +296,6 @@ async function showActionPanels(page: Page) {
                 <div style={{height:50}}>
                   <button onClick={()=>setRows(5)}>Mehr</button>
                   <button onClick={()=>setRows(40)}>Lang</button>
-                  <button onClick={()=>setBars(!bars)}>Leisten</button>
                   <button onClick={()=>setCollapsed(!collapsed)}>Chronik</button>
                   <button onClick={()=>setZones(!zones)}>Sonderzonen</button>
                   <button onClick={()=>setRows(0)}>Run</button>
@@ -319,13 +306,12 @@ async function showActionPanels(page: Page) {
               </ActiveMatchChrome>
               {notice && <div className="matchNotice" role="status">Über die Starthand entscheiden</div>}
               <GameScreen chronicleWidth={collapsed ? "off" : "wide"} rightRailCollapsed={collapsed}
-                playerBars={bars} inlineRun={mode==="docked"}
+                inlineRun={mode==="docked"}
                 specialZones={zones && <div className="specialZoneStrip">Zone</div>}
-                playerPanel={<PlayerPanel view={view} title="Du" showResourceStats={false} scoreAreaCards={[]} windowControls={controls} />}
                 runWindow={!rows && <RunTimelineOverlay inline turnStatusAudience="human" view={{...view,legalActions:[],activeSide:"runner"}} legalActions={[]} runActions={[]} cardDetailsById={{}} />}
                 actionStatus={rows && mode==="docked" ? header : null}
                 actions={rows && mode==="docked" ? actions : null}
-                desktopHand={<DesktopHand side="corp" count={1} limit={5} statusOnly={!handWidth} status={bars && controls}>
+                desktopHand={<DesktopHand side="corp" count={1} limit={5} statusOnly={!handWidth} status={controls}>
                   <div style={{height:155,width:handWidth}} />
                 </DesktopHand>}>
                 <div style={{height:1700}} />
@@ -584,10 +570,6 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
   await expect(dock.getByTestId("run-timeline")).toBeVisible();
   await checkDockWhileScrolling();
   await page.evaluate(() => window.scrollTo(0, 400));
-  await button("Leisten").click();
-  await expect(
-    page.locator(".sideStatusPanel .actionPanelModeToggle"),
-  ).toBeVisible();
   await toggle.click();
   await expect(dock).toBeHidden();
   await toggle.click();
@@ -732,7 +714,7 @@ test("every card and shortcut remains reachable in a densely overlapped hand", a
   await expectBoardClearsHand(page);
 });
 
-test("portrait phone uses a temporary playmat, hand and decisions without changing desktop preferences", async ({
+test("portrait phone uses its own hand and decision bar without changing desktop preferences", async ({
   browser,
   page: corp,
 }) => {
@@ -745,10 +727,6 @@ test("portrait phone uses a temporary playmat, hand and decisions without changi
     await readyAndWaitForActive(corp, runner);
     for (const page of [corp, runner]) {
       await openHandOptions(page);
-      await page
-        .getByRole("button", { name: "Spielmatte", exact: true })
-        .click();
-      await page.getByRole("checkbox", { name: /Spielerleisten/ }).check();
       // The pinned-rails check needs an occupied action column.
       await page.getByTestId("floating-action-panel-toggle").uncheck();
       await page
@@ -773,7 +751,7 @@ test("portrait phone uses a temporary playmat, hand and decisions without changi
       ).toBeVisible();
       await expect(
         page.locator(
-          ".sidePanel .turnActionHeader, .sidePanel .sideStatusPanel, .handContext, .matchResourceStrip",
+          ".sidePanel .turnActionHeader, .sidePanel .sideStatusPanel, .handContext",
         ),
       ).toHaveCount(0);
       await expect(page.locator(".playerBar .turnActionHeader")).toHaveCount(1);
@@ -866,12 +844,6 @@ test("portrait phone uses a temporary playmat, hand and decisions without changi
         .count();
       expect(count).toBeGreaterThan(0);
       await checkPinnedRails(page);
-      await openHandOptions(page);
-      await page
-        .getByRole("button", { name: "Klassisch", exact: true })
-        .click();
-      await returnToGame(page);
-      await expect(page.locator(".fortColumns")).toHaveCount(0);
       const key = "netgrid.gameplaySettings.v1";
       const initial = await page.evaluate(
         (key) => localStorage.getItem(key),
@@ -887,7 +859,7 @@ test("portrait phone uses a temporary playmat, hand and decisions without changi
         await expect(upper.locator(".playerClockSide." + theirs)).toBeVisible();
         await expect(page.locator(".fortColumns")).toBeVisible();
         await expect(
-          page.locator(".desktopHandPanel,.runnerGripZone,.corpHqHandPanel"),
+          page.locator(".desktopHandPanel,.runnerGripZone,.fortBoardHand"),
         ).toHaveCount(0);
         const hand = bar.getByRole("button", { name: /^Hand / });
         if ((await hand.getAttribute("aria-expanded")) === "false")
@@ -921,9 +893,7 @@ test("portrait phone uses a temporary playmat, hand and decisions without changi
         [1920, 1080],
       ] as const) {
         await page.setViewportSize({ width, height });
-        await expect(page.locator(".phoneBoardBar,.fortColumns")).toHaveCount(
-          0,
-        );
+        await expect(page.locator(".phoneBoardBar")).toHaveCount(0);
         await expect(page.locator(".desktopHandCards")).toHaveCount(
           width >= 1181 && height >= 640 ? 1 : 0,
         );

@@ -9,7 +9,7 @@ const fitting =
 describe("chooseRigLayout", () => {
   it("uses the largest whole cards before saving space", () => {
     const { stage, percent } = chooseRigLayout(
-      25,
+      65,
       120,
       fitting({ full: 100, heads: 120 }),
     );
@@ -19,16 +19,16 @@ describe("chooseRigLayout", () => {
 
   it("overlaps cards instead of shrinking them below a readable size", () => {
     expect(
-      chooseRigLayout(25, 100, fitting({ full: 60, stagger: 80, heads: 100 })),
+      chooseRigLayout(65, 100, fitting({ full: 60, stagger: 80, heads: 100 })),
     ).toMatchObject({ stage: { name: "stagger" }, percent: 80 });
   });
 
   it("falls back to name plates when nothing else fits", () => {
-    expect(chooseRigLayout(25, 100, fitting({})).stage.name).toBe("chips");
+    expect(chooseRigLayout(65, 100, fitting({})).stage.name).toBe("chips");
   });
 
-  it("respects a fixed or smaller configured size", () => {
+  it("respects a fixed size", () => {
     expect(chooseRigLayout(170, 170, fitting({ full: 170 })).percent).toBe(170);
-    expect(chooseRigLayout(25, 40, fitting({ full: 40 })).percent).toBe(40);
+    expect(chooseRigLayout(65, 65, fitting({ full: 65 })).percent).toBe(65);
   });
 });

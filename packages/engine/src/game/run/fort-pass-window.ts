@@ -432,6 +432,7 @@ export function resolveStartRunIceRepositionWindow(
       faceup: true,
     };
   }
+  const previousApproachedIceId = run.approachedIceId;
   const newApproachIndex = outermostIceIndex(server);
   const approachedIceId = mustArrayValue(
     server.ice,
@@ -452,6 +453,7 @@ export function resolveStartRunIceRepositionWindow(
     ].sort();
   host.state.activeSide = "corp";
   host.state.timingPoint = "run.approach_ice";
+  refreshRepositionedApproachPriority(host, run, previousApproachedIceId);
   const revealPayload =
     !wasRevealed && implementation.revealIfUnrezzed
       ? {
@@ -551,6 +553,7 @@ function resolveStartRunOtherFortIceMove(
       : {}),
     zone: { side: "corp", zone: "serverIce", serverId: targetServer.id },
   };
+  const previousApproachedIceId = run.approachedIceId;
   host.state.activeSide = "corp";
   refreshRunApproachAfterOtherFortIceMove(
     host,
@@ -559,6 +562,7 @@ function resolveStartRunOtherFortIceMove(
     sourceServer,
     targetServer,
   );
+  refreshRepositionedApproachPriority(host, run, previousApproachedIceId);
   if (implementation.limit === "once_per_run_per_source")
     run.iceRepositionUsedSourceIdsThisRun = [
       ...(run.iceRepositionUsedSourceIdsThisRun ?? []),
@@ -596,6 +600,24 @@ function resolveStartRunOtherFortIceMove(
     resolvedPayload: legalAction.payload,
     stateChanged: true,
   };
+}
+
+/** Re-evaluate the ordinary pre-rez decision only for a newly approached
+ * physical ICE. A move elsewhere or behind an unchanged outer layer cannot
+ * reopen its window. Source use and instance-specific declines remain bound
+ * by the canonical encounter-entry predicate. */
+function refreshRepositionedApproachPriority(
+  host: FortPassWindowHost,
+  run: ActiveRun,
+  previousApproachedIceId: CardInstanceId | undefined,
+): void {
+  if (
+    run.phase === "approach_ice" &&
+    run.approachedIceId &&
+    run.approachedIceId !== previousApproachedIceId &&
+    host.rules.approachIceExposeCanBeOfferedForCurrentIce()
+  )
+    host.state.activeSide = "runner";
 }
 
 function refreshRunApproachAfterOtherFortIceMove(

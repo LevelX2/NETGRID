@@ -84,8 +84,10 @@ export function runnerTagAvoidanceRemaining(state: GameState): number {
   return state.runnerTagAvoidance?.grants.length ?? 0;
 }
 
-export function assertRunnerTagAvoidanceStock(state: GameState): void {
-  currentStock(state);
+/** Bind once before a possible payment. Only this synchronous tag transition
+ * may consume the validated stock; no historical scalar or second snapshot. */
+export function bindRunnerTagAvoidanceStock(state: GameState) {
+  return { state, stock: currentStock(state) } as const;
 }
 
 export function grantRunnerTagAvoidance(
@@ -147,35 +149,43 @@ function publicCause(state: GameState, event: ImminentEvent) {
   return bound.definitionId;
 }
 
-/** The existing two native call sites each consume at most one unit per
- * incoming packet; neither a grant nor an opened choice counts as prevention. */
+/** Consume one FIFO grant per still incoming tag, never one per packet.
+ * Every actual unit has its own existing public receipt and remaining count. */
 export function consumeRunnerTagAvoidance(
-  state: GameState,
+  binding: ReturnType<typeof bindRunnerTagAvoidanceStock>,
   action: LegalAction,
   event: ImminentEvent,
-): boolean {
-  const stock = currentStock(state);
-  const grant = stock?.grants[0];
-  if (!stock || !grant) return false;
+): number {
+  const { state, stock } = binding;
+  const amount = event.payload.amount;
+  if (state.runnerTagAvoidance !== stock || event.eventType !== "add_tag" ||
+      event.affectedSide !== "runner" || typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) || amount < 0)
+    throw Error("runner_tag_avoidance_consumption_unbound");
+  if (!stock || !amount) return 0;
+  const count = Math.min(amount, stock.grants.length);
+  if (!count) return 0;
   const cause = publicCause(state, event);
-  stock.grants.shift();
+  const grants = stock.grants.splice(0, count);
   const remaining = stock.grants.length;
-  const grantId = grantKey(grant);
-  (action.resolvedEffects ??= []).push({
-    effectId: `${grantId}:consumed`,
-    kind: "tag_prevention",
-    visibility: "public",
-    side: "runner",
-    reason: "tag_avoidance_consumed",
-    ...(cause !== undefined ? { sourceDefinitionId: cause } : {}),
-    amount: 1,
-    tagPrevention: {
-      kind: "one_shot_consumed",
-      grantId,
-      shieldDefinitionId: grant.sourceDefinitionId,
-      remaining,
-    },
-  });
+  for (const [index, grant] of grants.entries()) {
+    const grantId = grantKey(grant);
+    (action.resolvedEffects ??= []).push({
+      effectId: `${grantId}:consumed`,
+      kind: "tag_prevention",
+      visibility: "public",
+      side: "runner",
+      reason: "tag_avoidance_consumed",
+      ...(cause !== undefined ? { sourceDefinitionId: cause } : {}),
+      amount: 1,
+      tagPrevention: {
+        kind: "one_shot_consumed",
+        grantId,
+        shieldDefinitionId: grant.sourceDefinitionId,
+        remaining: remaining + count - index - 1,
+      },
+    });
+  }
   action.payload = { ...action.payload, tagAvoidanceCreditsAfter: remaining };
-  return true;
+  return count;
 }

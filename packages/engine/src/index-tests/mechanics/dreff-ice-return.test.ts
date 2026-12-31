@@ -1,4 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { dreffVortexFixture, progressDreffVortex } from "../../test-fixtures/dreff-vortex";
+import { prepareClassicDeflectorRedirect } from "../../game/run/encounter-printed-nontrace-effects";
+import { removeFromAllZones } from "../../game/state/zone-mutation";
+import type { LegalAction } from "@netgrid/shared";
 import { RandomPurposeCode, type GameState } from "@netgrid/shared";
 import { resolveEncounterRolledIceSubtype } from "../../game/run/encounter-rolled-ice-subtype";
 import {
@@ -284,5 +288,100 @@ describe("Dr. Dreff temporary ICE pass lifecycle", () => {
     expect(state.corp.archives.filter((id) => id === iceId)).toHaveLength(1);
     expect(state.corp.hq).not.toContain(iceId);
     assertReplay(initial, state);
+  });
+});
+
+describe("Dreff Vortex redirect ends only the old temporary encounter", () => {
+  it("does not trash a removed temporary card again on redirect", () => {
+    const f = dreffVortexFixture("r1");
+    // Isolated zone departure countercase: no second native offer is
+    // claimed while the Corp's Vortex choice is open.
+    const state = structuredClone(f.opened);
+    removeFromAllZones(state, f.temporary);
+    state.corp.hq.push(f.temporary);
+    Object.assign(state.cardInstances[f.temporary]!, {
+      zone: { side: "corp", zone: "hq" }, faceup: false, rezzed: false,
+    });
+    const action = { payload: {} } as LegalAction;
+    prepareClassicDeflectorRedirect(state, "r2", action);
+    expect(state.run?.delayedSuccessfulRun).toBeUndefined();
+    expect(state.corp.hq.filter(id => id === f.temporary)).toHaveLength(1);
+    expect(state.corp.archives).not.toContain(f.temporary);
+    expect(action.payload?.temporaryEncounterTrashed).not.toBe(true);
+    expect(state.run?.lastIcePassage).toEqual(f.passage);
+  });
+  it.each(["r1", "r3"] as const)("returns to %s with the physical passage preserved", (destination) => {
+    const f = dreffVortexFixture(destination);
+    expect(f.passage).toMatchObject({ iceId: f.inner, innermostServerId: "r1", kind: "encounter" });
+    expect(f.encounter.run?.encounteredIceId).toBe(f.temporary);
+    expect(f.opened.run?.delayedSuccessfulRun?.temporaryIceId).toBe(f.temporary);
+    expect(f.opened.corp.credits).toBe(30);
+    expect(f.opened.run?.lastIcePassage).toEqual(f.passage);
+    const before = hashState(f.opened);
+    const quoteBefore = hashState(f.encounter);
+    expect(getPlayerView(f.encounter, "runner").run?.classicDeflectionQuote?.destinations.some(d => d.serverId === "r2")).toBe(true);
+    expect(hashState(f.encounter)).toBe(quoteBefore);
+    const choice = f.opened.pendingChoice!;
+    const legal = getLegalActions(f.opened, "corp").find(a => a.type === "resolve_choice")!;
+    const invalid = applyAction(f.opened, {
+      matchId: f.opened.matchId, side: "corp", actionId: legal.actionId,
+      clientKnownStateVersion: f.opened.stateVersion,
+      selectedChoices: { choiceId: choice.choiceId, selectedOptionIds: ["server_r99"] },
+    });
+    expect(invalid.ok).toBe(false);
+    expect(hashState(invalid.state)).toBe(before);
+    let state = applyChoice(f.opened, "corp", "server_r2");
+    expect(state.run?.encounteredIceId).toBe(f.intermediate);
+    expect(state.run?.delayedSuccessfulRun).toBeUndefined();
+    expect(state.specialZones?.setAside ?? []).not.toContain(f.temporary);
+    expect(state.corp.archives.filter(id => id === f.temporary)).toHaveLength(1);
+    expect(state.cardInstances[f.temporary]?.zone).toEqual({ side: "corp", zone: "archives" });
+    expect(state.run?.lastIcePassage).toEqual(f.passage);
+    expect(state.run?.encounterPassageContext?.previousPassage).toEqual(f.passage);
+    expect(state.run?.successful).not.toBe(true);
+    const redirected = state.eventLog.at(-1)!;
+    expect(redirected.publicPayload).toMatchObject({
+      deflectedRun: true, paidCredits: 2, temporaryEncounterTrashed: true,
+      temporaryIceDefinitionId: 19,
+    });
+    expect(redirected.publicPayload.successfulRunFinalizedAfterIntervention).not.toBe(true);
+    for (const side of ["runner", "corp"] as const) {
+      const view = getPlayerView(state, side);
+      expect(view.run?.encounteredIce?.definitionId).toBe(19);
+      const event = view.publicEvents.find(e => e.eventId === redirected.eventId)!;
+      expect(event.publicPayload).toMatchObject({
+        deflectedRun: true, paidCredits: 2, temporaryEncounterTrashed: true, temporaryIceDefinitionId: 19,
+      });
+      if (side === "runner") expect(JSON.stringify(view)).not.toContain(f.secret);
+    }
+    state = apply(state, "runner", a => a.type === "continue_run");
+    state = applyChoice(state, "corp", "server_" + destination);
+    expect(state.run?.encounteredIceId).toBe(f.targetIce);
+    expect(state.run?.lastIcePassage).toEqual(f.passage);
+    expect(state.run?.encounterPassageContext?.previousPassage).toEqual(f.passage);
+    expect(state.run?.delayedSuccessfulRun).toBeUndefined();
+    expect(state.eventLog.at(-1)?.publicPayload.temporaryEncounterTrashed).not.toBe(true);
+    state = apply(state, "runner", a => a.type === "continue_run");
+    state = applyChoice(state, "corp", "decline");
+    for (let i = 0; i < 4 && state.run?.lastIcePassage?.passageNumber === f.passage.passageNumber; i++)
+      state = progressDreffVortex(state);
+    expect(state.run?.lastIcePassage).toMatchObject({
+      iceId: f.targetIce, innermostServerId: destination,
+      passageNumber: f.passage.passageNumber + 1, kind: "encounter",
+    });
+    for (let i = 0; i < 4 && state.run?.phase !== "access"; i++)
+      state = progressDreffVortex(state);
+    expect(state.run).toMatchObject({ attackedServerId: destination, successful: true, phase: "access" });
+    state = apply(state, "runner", a => a.type === "access_card");
+    expect(state.run?.accessedCardId).toBe(f.targetRoot);
+    state = apply(state, "runner", a => a.type === "decline_trash");
+    expect(state.run).toBeUndefined();
+    expect(state.runnerTurnFlags?.lastSuccessfulRunServerId).toBe(destination);
+    expect(state.corp.credits).toBe(26);
+    expect(state.runner.credits).toBe(f.initial.runner.credits);
+    expect(state.corp.archives.filter(id => id === f.temporary)).toHaveLength(1);
+    expect(state.eventLog.slice(f.initial.eventLog.length).filter(e => e.publicPayload.temporaryEncounterTrashed === true)).toHaveLength(1);
+    expect(state.randomCounter).toBe(f.initial.randomCounter);
+    assertReplay(f.initial, state);
   });
 });

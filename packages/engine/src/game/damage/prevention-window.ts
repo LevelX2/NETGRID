@@ -1,5 +1,5 @@
 import { assertTurnStartTagRollPreventionBinding } from "../events/public-choice-context";
-import { assertRunnerTagAvoidanceStock, consumeRunnerTagAvoidance } from "./runner-tag-avoidance";
+import { bindRunnerTagAvoidanceStock, consumeRunnerTagAvoidance } from "./runner-tag-avoidance";
 import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
 import { recordAccessRigTrash } from "../access/rig-trash-receipt";
 import { queueRunEndAfterPrevention } from "../run/run-end-after-prevention";
@@ -614,7 +614,7 @@ export function resolveEventModificationChoice(
     throw new Error("Es ist kein Event-Modification-Fenster offen.");
   assertTurnStartTagRollPreventionBinding(state, event, window);
   if (state.pendingChoice?.source === AUTOMATIC_TAG_AVOIDANCE_CHOICE) {
-    assertRunnerTagAvoidanceStock(state); // Fail closed before the native Corp payment.
+    const tagAvoidance = bindRunnerTagAvoidanceStock(state); // Fail closed before the native Corp payment.
     const publicCause = eventModificationPublicContext(state, event);
     const remaining = resolveAutomaticTagAvoidanceChoice(
       state,
@@ -624,12 +624,9 @@ export function resolveEventModificationChoice(
     );
     legalAction.payload = { ...legalAction.payload, ...publicCause };
     clearEventModificationState(state);
-    if (
-      numberPayload(remaining, "amount") > 0 &&
-      consumeRunnerTagAvoidance(state, legalAction, remaining)
-    ) {
-      remaining.payload.amount = numberPayload(remaining, "amount") - 1;
-    }
+    const prevented = consumeRunnerTagAvoidance(tagAvoidance, legalAction, remaining);
+    if (prevented > 0)
+      remaining.payload.amount = numberPayload(remaining, "amount") - prevented;
     if (
       numberPayload(remaining, "amount") > 0 &&
       openEventModificationWindow(state, remaining, legalAction)

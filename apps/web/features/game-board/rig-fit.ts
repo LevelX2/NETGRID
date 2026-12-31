@@ -1,10 +1,5 @@
 import { useCallback } from "react";
-import {
-  affectsRowLayout,
-  cardRowLines,
-  useFittedRows,
-  useScaleBounds,
-} from "./card-row-fit";
+import { affectsRowLayout, cardRowLines, useScaleBounds } from "./card-row-fit";
 import { CARD_SCALE_PERCENT_STEP as STEP } from "../settings/settings-model";
 
 // From most to least readable. A step is the visible part of an overlapped
@@ -18,17 +13,13 @@ export const RIG_STAGES = [
 ] as const;
 export type RigStage = (typeof RIG_STAGES)[number];
 
-// Below this size a further stage reads better than an even smaller card.
-export const RIG_READABLE_PERCENT = 65;
-
 // Take the largest scale of the first stage that fits. Name plates have a
 // fixed size, so they may exceed the budget and let the page scroll.
 export function chooseRigLayout(
-  min: number,
+  low: number,
   max: number,
   fits: (stage: RigStage, percent: number) => boolean,
 ): { stage: RigStage; percent: number } {
-  const low = Math.min(max, Math.max(min, RIG_READABLE_PERCENT));
   for (const stage of RIG_STAGES) {
     if (stage.name === "chips") break;
     if (!fits(stage, low)) continue;
@@ -59,10 +50,9 @@ function overflows(track: HTMLElement) {
   );
 }
 
-export function useFittedRig(deck: boolean, viewer: "own" | "opponent") {
-  const { min, max } = useScaleBounds("rigPercent");
-  const fitRows = useFittedRows("rig");
-  const fitDeck = useCallback(
+export function useFittedRig(viewer: "own" | "opponent") {
+  const { min, max } = useScaleBounds("boardPercent");
+  return useCallback(
     (track: HTMLElement | null) => {
       if (!track) return;
       const container =
@@ -144,5 +134,4 @@ export function useFittedRig(deck: boolean, viewer: "own" | "opponent") {
     },
     [min, max, viewer],
   );
-  return deck ? fitDeck : fitRows;
 }
