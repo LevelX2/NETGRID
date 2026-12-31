@@ -3244,6 +3244,7 @@
       "stackAria": "Stack {count}",
       "emptyGrip": "No cards in the grip.",
       "emptyStack": "No cards in the stack.",
+      "heapActions": "At least one card in the heap has an action.",
       "emptyHeap": "No cards in the heap.",
       "emptyRig": "No cards in the rig.",
       "memoryAria": "MU {used} of {limit}",

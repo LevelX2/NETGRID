@@ -1,8 +1,8 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { useMemo, useRef, useState } from "react";
-import { ChevronDown, ChevronUp, Maximize2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import type { Side, VisibleCard } from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
 import { useLocale, useTranslations } from "use-intl/react";
@@ -32,6 +32,10 @@ import {
 import { CardView, type CardChoiceShortcut } from "../cards/CardView";
 import { RunnerHostedCardCluster } from "./RunnerHostedCardCluster";
 import { useBoardCardRows } from "./board-card-order";
+import { useBoardLayout } from "./BoardLayout";
+import { RunnerHeapControl, RunnerPileCards } from "./CyberDeck";
+import { MemoryCells } from "./MemoryCells";
+import { useFittedRig } from "./rig-fit";
 import { SideZoneFrame, ZoneIdentityIcon, zoneSideClass } from "./ZoneFrame";
 
 const RUNNER_OPPONENT_GRIP_PREVIEW_LIMIT = 18;
@@ -71,13 +75,10 @@ export function RunnerOpponentZonesStrip({
 }) {
   const t = useTranslations("Board.runnerZones");
   const fitZones = useFittedRows("zone");
-  const fitHeap = useFittedRows("zone");
+  const { columns } = useBoardLayout();
   const zoneCardsStyle = useZoneCardStyle();
   const zoneT = useTranslations("Board.zone");
-  const layoutT = useTranslations("Board.layout");
   const [gripOpen, setGripOpen] = useState(false);
-  const [heapOpen, setHeapOpen] = useState(false);
-  const heapDialog = useRef<HTMLDialogElement>(null);
   if (view.side !== "corp") return null;
   const heapCards = view.opponent.discardCards ?? [];
   const heapCount = view.opponent.discardCount ?? heapCards.length;
@@ -87,7 +88,6 @@ export function RunnerOpponentZonesStrip({
     limit: view.opponent.maxHandSize,
   });
   const stackCountLabel = t("cardCount", { count: view.opponent.deckCount });
-  const heapCountLabel = t("cardCount", { count: heapCount });
   const gripPreviewCount = Math.min(
     gripCount,
     RUNNER_OPPONENT_GRIP_PREVIEW_LIMIT,
@@ -115,146 +115,97 @@ export function RunnerOpponentZonesStrip({
   const zoneClass = (zone: "stack" | "grip" | "heap") =>
     `runnerOpponentZoneControl${zoneHighlighted(highlightedZone, "runner", zone) ? " cueHighlightSoft" : ""}`;
   const gripLabel = t("runnerGripAria", { count: gripCountLabel });
-  const heapLabel = t("runnerHeapAria", { count: heapCountLabel });
 
   return (
-    <>
-      <section
-        className="runnerOpponentZonesStrip"
-        ref={fitZones}
-        aria-label={t("runnerZones")}
-        data-testid="runner-opponent-zones"
+    <section
+      className="runnerOpponentZonesStrip"
+      ref={fitZones}
+      aria-label={t("runnerZones")}
+      data-testid="runner-opponent-zones"
+    >
+      <div
+        className={zoneClass("stack")}
+        data-runner-zone="stack"
+        title={t("stackOpponentHelp")}
+        role="group"
+        aria-label={t("runnerStackAria", { count: stackCountLabel })}
       >
-        <div
-          className={zoneClass("stack")}
-          title={t("stackOpponentHelp")}
-          role="group"
-          aria-label={t("runnerStackAria", { count: stackCountLabel })}
-        >
-          <ZoneIdentityIcon side="runner" kind="stack" label={t("stack")} />
-          <span>{t("stack")}</span>
-          <strong>{view.opponent.deckCount}</strong>
-        </div>
-        <button
-          type="button"
-          className={zoneClass("grip")}
-          title={t("gripOpponentHelp")}
-          aria-label={zoneT(gripOpen ? "collapse" : "expand", {
-            label: gripLabel,
-          })}
-          aria-expanded={gripOpen}
-          onClick={() => setGripOpen((open) => !open)}
-        >
-          <ZoneIdentityIcon side="runner" kind="grip" label={t("grip")} />
-          <span>{t("grip")}</span>
-          <strong>
-            {gripCount}/{view.opponent.maxHandSize}
-          </strong>
-          {gripOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-        </button>
-        <button
-          type="button"
-          className={zoneClass("heap")}
-          title={t("heapHelp")}
-          aria-label={heapLabel}
-          aria-haspopup="dialog"
-          onClick={() => {
-            heapDialog.current!.showModal();
-            setHeapOpen(true);
-          }}
-        >
-          <ZoneIdentityIcon side="runner" kind="heap" label={t("heap")} />
-          <span>{t("heap")}</span>
-          <strong>{heapCount}</strong>
-          <Maximize2 size={14} />
-        </button>
-        {gripOpen && (
-          <div className="runnerOpponentGripDetails" style={zoneCardsStyle}>
-            {gripPreviewCards.length > 0 ? (
-              <div
-                className="runnerOpponentGripPreview"
-                aria-label={t("hiddenGripAria", { count: gripCountLabel })}
-              >
-                {gripPreviewCards.map((card) => (
-                  <CardView
-                    key={card.instanceId}
-                    card={card}
-                    compact
-                    displayMode={displayMode}
-                    hiddenSide="runner"
-                    onFocus={onFocus}
-                  />
-                ))}
-              </div>
-            ) : (
-              <p>{t("emptyGrip")}</p>
-            )}
-            {gripCount > gripPreviewCount && (
-              <span className="archivesOverflowBadge">
-                +{gripCount - gripPreviewCount}
-              </span>
-            )}
-          </div>
-        )}
-      </section>
-      <dialog
-        ref={heapDialog}
-        className="fortContents runnerHeapDialog"
-        aria-label={heapLabel}
-        onClose={() => setHeapOpen(false)}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) event.currentTarget.close();
-        }}
+        <ZoneIdentityIcon side="runner" kind="stack" label={t("stack")} />
+        <span>{t("stack")}</span>
+        <strong>{view.opponent.deckCount}</strong>
+        {columns ? (
+          <RunnerPileCards
+            count={view.opponent.deckCount}
+            displayMode={displayMode}
+          />
+        ) : null}
+      </div>
+      <button
+        type="button"
+        className={zoneClass("grip")}
+        data-runner-zone="grip"
+        title={t("gripOpponentHelp")}
+        aria-label={zoneT(gripOpen ? "collapse" : "expand", {
+          label: gripLabel,
+        })}
+        aria-expanded={gripOpen}
+        onClick={() => setGripOpen((open) => !open)}
       >
-        <section>
-          <header>
-            <strong>{heapLabel}</strong>
-            <button
-              type="button"
-              className="button"
-              onClick={() => heapDialog.current!.close()}
+        <ZoneIdentityIcon side="runner" kind="grip" label={t("grip")} />
+        <span>{t("grip")}</span>
+        <strong>
+          {gripCount}/{view.opponent.maxHandSize}
+        </strong>
+        {gripOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+        {columns ? (
+          <RunnerPileCards count={gripCount} displayMode={displayMode} />
+        ) : null}
+      </button>
+      <RunnerHeapControl
+        cards={heapCards}
+        count={heapCount}
+        deck={columns}
+        className={zoneClass("heap")}
+        displayMode={displayMode}
+        selectedId={
+          selectedContext?.kind === "card" ? selectedContext.id : null
+        }
+        actionsFor={cardActionsForHeap}
+        actionDisabled={actionDisabled}
+        enrichCard={(card) => enrichVisibleCard(card, cardDetailsById)}
+        onAction={onAction}
+        onFocus={onFocus}
+        onActionContextSelect={onActionContext}
+      />
+      {gripOpen && (
+        <div className="runnerOpponentGripDetails" style={zoneCardsStyle}>
+          {gripPreviewCards.length > 0 ? (
+            <div
+              className="runnerOpponentGripPreview"
+              aria-label={t("hiddenGripAria", { count: gripCountLabel })}
             >
-              {layoutT("close")}
-            </button>
-          </header>
-          {heapOpen &&
-            (heapCards.length > 0 ? (
-              <div
-                className="runnerHeapDialogCards"
-                ref={fitHeap}
-                style={zoneCardsStyle}
-              >
-                {heapCards.map((card) => {
-                  const displayCard = enrichVisibleCard(card, cardDetailsById);
-                  return (
-                    <CardView
-                      key={card.instanceId}
-                      card={displayCard}
-                      compact
-                      displayMode={displayMode}
-                      inactiveZone="heap"
-                      selected={
-                        selectedContext?.kind === "card" &&
-                        selectedContext.id === card.instanceId
-                      }
-                      actions={cardActionsForHeap(card)}
-                      actionDisabled={actionDisabled}
-                      onAction={(action) => {
-                        heapDialog.current!.close();
-                        onAction(action);
-                      }}
-                      onFocus={onFocus}
-                      onActionContextSelect={onActionContext}
-                    />
-                  );
-                })}
-              </div>
-            ) : (
-              <p>{t("emptyHeap")}</p>
-            ))}
-        </section>
-      </dialog>
-    </>
+              {gripPreviewCards.map((card) => (
+                <CardView
+                  key={card.instanceId}
+                  card={card}
+                  compact
+                  displayMode={displayMode}
+                  hiddenSide="runner"
+                  onFocus={onFocus}
+                />
+              ))}
+            </div>
+          ) : (
+            <p>{t("emptyGrip")}</p>
+          )}
+          {gripCount > gripPreviewCount && (
+            <span className="archivesOverflowBadge">
+              +{gripCount - gripPreviewCount}
+            </span>
+          )}
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -287,7 +238,8 @@ export function RunnerRigStrip({
   const cardPresentationsById = useCatalogCardPresentations();
   const locale = useLocale();
   const { rigPercent } = useCardScaleSettings();
-  const fitRig = useFittedRows("rig");
+  const { columns } = useBoardLayout();
+  const fitRig = useFittedRig(columns, "opponent");
   const rigCardScale = Math.max(CARD_SCALE_PERCENT_MIN / 100, rigPercent / 100);
   const opponentRigStyle = useMemo(
     () =>
@@ -334,6 +286,7 @@ export function RunnerRigStrip({
             <div
               className="rigGroup rigGroupHorizontal"
               key={group.key}
+              data-rig-group={group.key}
               style={opponentRigStyle}
             >
               <div className="rigGroupLead">
@@ -349,6 +302,12 @@ export function RunnerRigStrip({
                     })}
                   >
                     MU <strong>{memorySummary.text}</strong>
+                    {columns ? (
+                      <MemoryCells
+                        used={memorySummary.used}
+                        limit={memorySummary.limit}
+                      />
+                    ) : null}
                   </span>
                 ) : null}
               </div>
@@ -372,6 +331,7 @@ export function RunnerRigStrip({
                               card={displayCard}
                               compact
                               displayMode={displayMode}
+                              slotLabel={displayCard.title ?? t("card")}
                               instanceMarker={runnerRigCardInstanceMarker(
                                 runnerRig,
                                 rigCard.instanceId,

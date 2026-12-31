@@ -137,6 +137,7 @@ export function CardView({
   actionMenuAboveMarker = false,
   actionLabelForAction,
   slotClassName,
+  slotLabel,
   instanceMarker,
   handCopy,
   positionBadge,
@@ -177,6 +178,8 @@ export function CardView({
   actionMenuAboveMarker?: boolean;
   actionLabelForAction?: (action: LegalAction, part?: CardMenuLabel) => string;
   slotClassName?: string;
+  /** Name plate drawn by the Rig once its cards become too small to read. */
+  slotLabel?: string;
   instanceMarker?: string | null;
   handCopy?: number;
   positionBadge?: string;
@@ -1006,6 +1009,7 @@ export function CardView({
   return (
     <div
       className={`cardSlot${slotClassName ? ` ${slotClassName}` : ""}${showCardActions ? " actionMenuOpen" : ""}${viewMarkerActive ? " viewMarkerActiveSlot" : ""}`}
+      data-card-name={slotLabel}
     >
       {handCopy ? (
         <span className="cardPositionBadge" aria-hidden="true">{copyMarker}</span>

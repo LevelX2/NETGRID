@@ -458,19 +458,41 @@ und gegebenenfalls die Anzahl weiterer Karten. Die drei Bereiche behalten
 ihren Platz. Die Ablage öffnet die für die Korp sichtbaren Karten in
 einem eigenen Dialog.
 
-Die Spielmatte zentriert das offene Rig in einer eigenen Zeile. Der Rahmen
-wächst mit den Karten bis zur verfügbaren Breite. Die Gruppen und die
-Karten jeder Gruppe bleiben beim Umbruch je Zeile zentriert.
-Der Rahmen des gegnerischen Rigs trägt die zugängliche Beschriftung mit
-Kartenzahl. Beim Überfahren einer Karte bleibt die Kartenvorschau frei von
-einem zusätzlichen Browserhinweis des Rahmens.
+Auf der Spielmatte liegen die Runner-Zonen in einem gemeinsamen Cyberdeck
+(`CyberDeck.tsx`, `cyberdeck.css`). Seine erhöhte Kante mit der Rig-Überschrift
+zeigt zum ICE, aus Runner-Sicht also nach oben und aus Korp-Sicht nach unten.
+Programme, Hardware und Ressourcen haben je einen Schacht mit eigener Farbe,
+die Programme zusätzlich eine MU-Anzeige. Ab 980 Pixel Zeilenbreite stehen
+Stack, Ablage und aus Korp-Sicht die Hand als Stapel neben dem Rig, darunter
+als kompakte Leiste. Die eigene Ablage öffnet sich wie die gegnerische in einem
+Dialog. Bietet eine Karte darin eine Aktion an, ist der Stapel markiert.
+Stack und Ablage lassen sich auf der Spielmatte nicht mehr einklappen, das Rig
+weiterhin. Das klassische Layout behält die bisherigen Rahmen.
+
 Vom ICE zum Runner folgen Programme, Hardware und Ressourcen. Deshalb
 bricht das Rig aus Korp-Sicht nach oben und aus Runner-Sicht nach unten um.
-Ab 498 Pixel verfügbarer Zeilenbreite (426 Pixel für Karten plus Rahmen
-und Bedienung) überlappen sich die Karten desselben Hosts bei Mausbedienung.
-Mauszeiger, Tastaturfokus oder ein geöffnetes Aktionsmenü holen die Karte
-nach vorn. Ein gehosteter Daemon mit eigenen Gästen bleibt als Gruppe
-erkennbar. Auf Touchgeräten bleiben alle Karten einzeln zugänglich.
+Passen alle Schächte nebeneinander, stehen die Programme in der Mitte.
+
+`rig-fit.ts` spart Platz in Stufen und nimmt die erste, die in Breite und
+Höhe passt: volle Karten, gestaffelte Karten, Kartenköpfe mit Namen,
+Namensschilder. Vor der nächsten Stufe verkleinert es die Karten bis auf 65 %
+der Ausgangsgröße oder die höhere eingestellte Untergrenze. Das eigene Rig
+darf 40 % der Fensterhöhe belegen, das gegnerische 30 %, auf dem Handy sind es
+80 %, weil dort ohnehin gescrollt wird. Eine einzelne Kartenreihe ist immer
+erlaubt. Eine Karte mit Aktion bleibt so breit wie die übrigen und verschiebt
+nichts. Sie leuchtet und trägt einen Aktionsknopf auf ihrem sichtbaren Teil.
+Mauszeiger, Tastaturfokus, Auswahl oder ein geöffnetes Aktionsmenü holen jede
+Karte vollständig nach vorn.
+
+Ein Host bildet mit seinen gehosteten Karten und Ersatzteilen ein Modul, das
+beim Umbruch und Verschieben zusammenbleibt. Gehostete Karten hängen an einer
+durchgezogenen, Ersatzteile an einer gestrichelten Verbindung. Als
+Namensschild zeigt das Modul nur deren Anzahl und öffnet sich bei Mauszeiger,
+Fokus oder Auswahl. Hat eine enthaltene Karte eine Aktion oder ist sie
+auswählbar, bleibt es offen. Zähler auf der Karte zeigt ein Namensschild erst,
+wenn die Karte nach vorn kommt. `tests/e2e/netgrid-cyberdeck.spec.ts` prüft
+Stufen, Erreichbarkeit, Module und Ablage in beiden Sichten.
+
 Bei angedockten Aktionen zeigt die Spielmatte die Run-Steuerung im
 Aktionsbereich.
 Eine anstehende Auswahl verwendet die vorhandenen Auswahlkomponenten.
@@ -553,6 +575,10 @@ Kartenmenüs lösen keine neue Messung aus. Bei Änderungen an der Reihe
 oder der verfügbaren Breite reserviert `card-row-fit.ts` die bisherige
 Höhe während der Messung. Erst die endgültige Kartengröße bestimmt wieder
 die Höhe. So verkürzt die kleinste Probegröße den Scrollbereich nicht.
+
+Auf Handys im Hochformat zeigt die Spielmatte zwei Forts nebeneinander und
+scrollt zu den übrigen. Die Karten füllen dort die halbe Breite. Sie
+schrumpfen nicht, um alle Forts gleichzeitig unterzubringen.
 
 Für die Größe der Fortspalten und die Anzeige „Fort anzeigen“ zählt die
 rechte Kante des letzten Forts. Hilfetexte von Markern im letzten Fort

@@ -4,6 +4,8 @@ import type { ComponentProps } from "react";
 import { Sparkles } from "lucide-react";
 import { useTranslations } from "use-intl/react";
 import { RunnerOpponentZonesStrip, RunnerRigStrip } from "./RunnerBoardStrips";
+import { useBoardLayout } from "./BoardLayout";
+import { CyberDeck } from "./CyberDeck";
 import { ActiveServerGrid } from "./ActiveServerGrid";
 import { ActiveRunnerZoneBoard } from "./ActiveRunnerZoneBoard";
 type Server = ComponentProps<typeof ActiveServerGrid>;
@@ -58,6 +60,20 @@ export function BoardField({
     onActionContext: shared.onActionContextSelect,
     onAction: shared.onAction,
   };
+  const { columns } = useBoardLayout();
+  const zones = (
+    <>
+      <RunnerOpponentZonesStrip
+        {...rigProps}
+        highlightedZone={shared.activeHighlight}
+      />
+      <RunnerRigStrip
+        {...rigProps}
+        highlightedZone={shared.activeHighlight}
+        fieldChoiceCardProps={shared.fieldChoiceCardProps}
+      />
+    </>
+  );
   return (
     <>
       {shared.view.side === "corp" ? (
@@ -65,15 +81,7 @@ export function BoardField({
           className="opponentRunnerBoardStrip"
           aria-label={gameT("runnerArea")}
         >
-          <RunnerOpponentZonesStrip
-            {...rigProps}
-            highlightedZone={shared.activeHighlight}
-          />
-          <RunnerRigStrip
-            {...rigProps}
-            highlightedZone={shared.activeHighlight}
-            fieldChoiceCardProps={shared.fieldChoiceCardProps}
-          />
+          {columns ? <CyberDeck viewer="corp">{zones}</CyberDeck> : zones}
         </section>
       ) : (
         <RunnerRigStrip
