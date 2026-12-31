@@ -136,8 +136,9 @@ bleiben vom historischen Prüfumfang getrennt.
   `2635f638ee` auf lokalem `main`. Bei U44 bleibt der Rahmen für mehrfach
   verwendete Ergebnisse erhalten. [P26](#lokale-abnahme-von-p26)
   und [P27](#lokale-abnahme-von-p27) sind als Analysen abgenommen.
-  U46 und U47 sind als P2 eingereiht. P28 und P29 sind geliefert,
-  die lokale Abnahme steht aus.
+  [P28](#lokale-abnahme-von-p28) und [P29](#lokale-abnahme-von-p29)
+  sind lokal abgenommen. Drei Fehler aus P28 haben Vorrang. U46 ist
+  geliefert, die lokale Prüfung steht aus. U47 läuft bei Dot.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -148,10 +149,13 @@ bleiben vom historischen Prüfumfang getrennt.
 ### Offene Arbeiten nach U39
 
 **Stand vom 31.12.2026.** Der Optimierungsplan ist mit `51fa0304f2` auf
-lokalem `main` integriert. U01 bis U40 sind abgenommen. Die 36 ursprünglichen
+lokalem `main` integriert. U01 bis U45 sind abgenommen. Die 36 ursprünglichen
 HIGH-Befunde und die drei später bestätigten Fehler aus P17 und P19 sind
 korrigiert. Die [neun Folgeaufträge](#dot-aufträge-nach-u39) wurden als
-fünf P2- und vier P3-Aufträge eingereiht. Den aktuellen Bearbeitungsstand
+fünf P2- und vier P3-Aufträge eingereiht und sind abgenommen.
+Offen sind der Abbruch der KI bei Demolition Run mit Scalper, alte
+Fortzähler bei Neuanlage und die fehlende Korp-Sicht bei Viacox.
+Den aktuellen Bearbeitungsstand
 führen die [Auftragsliste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
 und die verlinkten Arbeitsseiten.
 
@@ -183,7 +187,7 @@ stimmen mit den Ergebnisprüfsummen und den neu berechneten Medianen
 | P08 | Bei null Zählern bleibt es bei 971 betrachteten Einträgen, bei positivem Bestand sinkt die Zahl im Vergleich von 1.942 auf 971. U27 belegt die Umsetzung. Für Rig und Forts ist keine weitere doppelte Ausführung belegt. P24 misst andere Aufrufe. |
 | P09 | Die längere Zahlung war im begrenzten Versuch 11,7 Prozent langsamer. [P25](#lokale-abnahme-von-p25) bestätigt diese Verlangsamung für die vollständige gebundene Finanzierung nach Meister Etappe 3 nicht. |
 | P10 | Die geprüften Preise stimmen überein. P22 ergänzt private Antworten, Zahlungsunterbrechung, veraltete Aktionen und die Klickbelege aus RGE-04. |
-| P13 | 19 Kennungen stehen für 18 Ursachen. P28 übernimmt die sieben ungeprüften Hinweise und fünf Regelfragen. Die Wartungsfrage zur Aktionsverteilung bleibt an die nächste Erweiterung gebunden. |
+| P13 | 19 Kennungen stehen für 18 Ursachen. [P28](#lokale-abnahme-von-p28) ordnet die sieben Hinweise ein. Fünf Regelfragen bleiben offen. Die Wartungsfrage zur Aktionsverteilung bleibt an die nächste Erweiterung gebunden. |
 
 **Ergänzende lokale Gegenproben.** 32 ausgewählte Fälle in sechs Dateien
 bestanden. Sie betreffen AI Board Member, Viacox, den Verfall von
@@ -192,12 +196,11 @@ Weiterleitung durch die Aktionsschnittstellen, Chiba-Zahlung und die
 wirksamen ICE-Untertypen bei Arasaka. Der [Viacox-Test](../../../packages/engine/src/index-tests/proteus/action-economy-debt-suite.test.ts)
 für die unspielbare Karte bei Wurf 6 belegt den Schutz der öffentlichen
 Ereignisse. Die [gesonderte Einsicht der Korp](../../source/Netrunner%20Errata%201.70.md#L1573-L1578)
-bleibt in P28 zu prüfen. Aus den Abnahmen ergibt sich kein weiterer
-bestätigter Spielfehler.
+fehlt im geprüften Fall aus [P28](#lokale-abnahme-von-p28).
 
 #### Abdeckung und Wiederverwendung
 
-**Prüfumfang.** Das Git-Inventar unter `packages/engine/src` einschließlich
+**Prüfumfang auf `2f4c072f6e`.** Das Git-Inventar unter `packages/engine/src` einschließlich
 der separat gezählten Paketdatei `vitest.config.ts` umfasst 1.716 Pfade.
 Von den 1.637 ursprünglichen Pfaden sind 1.281 unverändert und 356
 geändert. 79 kamen hinzu. Bezogen auf [P14](#lokale-auswertung-von-p14-a-bis-p14-m)
@@ -205,11 +208,9 @@ auf `4352d1cfbd` sind 71 Dateien geändert und 19 neu. Von diesen 90 waren
 39 bereits in der P14-Liste. Für die übrigen 51 gab es dort keinen
 Änderungseintrag. Alle 90 aktuellen Git-Objekte
 stimmen mit dem jeweils letzten zugeordneten Änderungscommit überein.
-64 stammen aus den abgenommenen Arbeiten U29 bis U39. Für 24 aus der
-Chronik, den [Run-Rez-Test](../../../packages/engine/src/game/run/run-rez-window.test.ts)
-und die [Korp-Risikoprojektion](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
-zuerst die Nachweise der anderen Projekte anrechnen. Bei der Chronik die [gemeinsame Importstelle](#u39-importzyklus-im-zugriffsmodul)
-beachten.
+64 stammen aus den abgenommenen Arbeiten U29 bis U39.
+[P29](#lokale-abnahme-von-p29) bestätigt die übrigen 26 und trennt
+spätere Änderungen vom damaligen Prüfstand.
 
 **Gemeinsame Funktionen.** Erneute Zählung nach [P05](#p05-und-die-umsetzungen-u21-bis-u25)
 mit TypeScript 6.0.3 in 1.000 produktiven Dateien und 5.069 benannten
@@ -229,8 +230,9 @@ Suchabläufe separat. Bei den Testhilfen bleiben nach dem Leerraumvergleich
 Alle neun Aufträge wurden am 31.12.2026 in dieser Reihenfolge freigegeben.
 Der [U40-Patch](#lokale-abnahme-von-u40) ist lokal abgenommen.
 Von den acht Analyseaufträgen sind [P22 bis P24](#lokale-abnahme-von-p22-bis-p24),
-[P25](#lokale-abnahme-von-p25), [P26](#lokale-abnahme-von-p26)
-und [P27](#lokale-abnahme-von-p27) abgenommen. Die Tabelle beschreibt den ursprünglichen Prüfumfang.
+[P25](#lokale-abnahme-von-p25), [P26](#lokale-abnahme-von-p26),
+[P27](#lokale-abnahme-von-p27), [P28](#lokale-abnahme-von-p28)
+und [P29](#lokale-abnahme-von-p29) abgenommen. Die Tabelle beschreibt den ursprünglichen Prüfumfang.
 Die [GitHub-Basis](https://github.com/LevelX2/NETGRID/commit/b7bebc6e68082953932f1c79787b03825dfdde26)
 unterscheidet sich bei der Engine ausschließlich durch die sechs lokalen
 Dateiänderungen aus U39 vom Prüfstand `2f4c072f6e`. Alle 26 Pfade von P29
@@ -655,6 +657,130 @@ Unterstützungszahlung. Eine andere gleichnamige Handkarte und eine
 veraltete Auswahl wurden abgewiesen. Kein weiterer gemeinsamer Suchablauf
 erforderlich.
 
+#### Lokale Abnahme von P28
+
+Am 31.12.2026 auf `9e0b318667` geprüft. Sieben Anlagen, 56 Git-Objekte
+auf `b7bebc6e68` und die zwölf offenen Kennungen aus dem P13-Verzeichnis
+stimmen. Seitdem änderten sich unter diesen Pfaden die Projektseite,
+der Korp-Zugbeginn und der Zustandshash. Die drei fehlgeschlagenen
+Gegenproben sind reproduzierbar. 30 verschiedene Bestandsfälle und die
+Journalprobe bestanden. Die folgenden drei Fehler sind offen. Die
+Zusatzproben verwenden vorbereitete Stellungen und echte Engine-Abläufe.
+
+**1. RGE-01 S7-C · Demolition Run mit Scalper Mattison.**
+Die [Engine](../../../packages/engine/src/game/turn/runner-fort-ice-trash-quote.ts)
+zählt nur zulässige Trash-Ziele. Die [KI](../../../packages/ai/src/run-target/payoffs.ts)
+verlangt so viele wie sichtbare gerezzte ICE. Bei zwei ICE mit Schutz ist
+null korrekt. Auch `chooseAiAction` bricht über die reguläre Eingabe mit
+`runner_fort_ice_trash_replacement_quote_invalid` ab. Ohne Scalper sind
+beide Ziele erlaubt und die KI entscheidet ohne Ausweichaktion. Beide
+Ausgangszustände bestehen `validateGameState`. Bei der Korrektur den
+Ertrag aus den gebundenen Engine-Angaben ableiten. Bei null Zielen keinen
+Abriss anrechnen. Kosten, Tags, Umleitung, Quellen- und Versionsprüfung
+bleiben wirksam. Rusty mit Infinity Jest ist separat geprüft.
+
+**2. RGE-06 S2-A · Pox und Fait Accompli.**
+[Beim Fortkollaps](../../../packages/engine/src/game/state/zone-mutation.ts)
+bleiben `poxCountersByServer` und `serverAgendaCostCountersByServer`
+erhalten. Laut [Fait Accompli](../../source/Netrunner%20Errata%201.70.md#L1865-L1871)
+und [Pox](../../source/Netrunner%20Errata%201.70.md#L2207-L2213)
+verfallen die Zähler mit dem Fort. Die direkte Probe reproduzierte
+je zwei übernommene Zähler bei unverändertem HQ.
+
+Die Zusatzprobe beginnt in der [Fait-Teststellung](../../../packages/engine/src/index-tests/mechanics/agenda-global-random.test.ts)
+mit Seed `v1919-fait-remote-counter`, beiden Programmen, Karte 575
+in `r1`, Agenda 588 im HQ und ohne Zähler. Zwei erfolgreiche Runs,
+erst Verzicht und dann Trash der letzten Karte, entfernen das Fort.
+Nach Zugwechsel und Pflichtziehung erhält die neue Agenda im neu
+angelegten `r1` beide Zählerpaare und dadurch **+1 Schwierigkeit**.
+Start und Ende sind valide, 13 Ereignisse führen im Replay ebenfalls
+zu `fnv1a:6fa7b1e4`. Nur tatsächlich aufgelöste Forts bereinigen.
+Während Run, Zielbindung oder Austausch erhaltene Forts, zentrale
+Forts und übrige Zähler unverändert lassen.
+
+**3. RGE-01 S2-C · Bargain with Viacox.**
+Bei Wurf sechs verlangt die [Errata](../../source/Netrunner%20Errata%201.70.md#L1569-L1578)
+auch für eine unbezahlbare Karte die Offenlegung an die Korp.
+In der [Zugbeginn-Probe](../../../packages/engine/src/index-tests/proteus/action-economy-debt-suite.test.ts)
+fehlt die Definition der gewählten Hardware 356 in der Korp-Sicht
+vor und nach dem vergeblichen Versuch. Die Runner-Sicht kennt sie,
+die öffentliche Tischsicht bleibt verdeckt. Das gilt auch bei null
+Credits bereits vor dem Zugwechsel mit Seed `pro017-viacox-6-1`.
+Fünf Ereignisse bis zum stabilen Replay, ein Klick verbraucht, Karte
+weiter auf der Hand. Die Information zur gewählten Karte ausschließlich
+der Korp bereitstellen. Bei einer verdeckten Ressource muss die
+anschließende Installation verdeckt bleiben.
+
+**Weitere Einordnungen der sieben Hinweise**
+
+- RGE-01 S1-B und RGE-06 S1-A sind durch die Bindung der Zusatzaktionen
+  an Quelle, Profil, Seite, Menge und Zahlungszweck im geprüften Umfang
+  behoben. RGE-02 S1-B ist am untersuchten regulären Serverausgang widerlegt.
+- RGE-12 S4B-A betrifft die [mechanische Historie](../../../packages/engine/src/mechanics/recent-corp-agenda-score.ts).
+  Nach zwei Insider-Trading-Auszahlungen bei vier Wertungspunkten bleibt
+  das dritte Angebot gesperrt, auch bei nur einem angezeigten Ereignis.
+  Entfernt man künstlich die Auszahlungen aus dem Journal, erscheint es
+  bei gleichem StateHash erneut. Ohne Wertungsereignisse entfällt der
+  Anspruch. Auf den gekürzten Kopien wurde keine Aktion ausgeführt.
+  Bei Wiederaufnahme den nötigen Verlauf wiederherstellen. Kein Fehler
+  im regulären Replay oder Undo nachgewiesen.
+
+**Fünf Entscheidungen bleiben offen**
+
+| Kennung | Zu klären |
+| --- | --- |
+| RGE-01 S1-C | Welche klickfreien Reaktionen sind zwischen den Installationen von Edgerunner erlaubt? Die Umwandlung aller drei ungenutzten Aktionen zur Virusbereinigung ist belegt. |
+| RGE-01 S3-A | Muss die Korp über das gewürfelte Angebot von AI Board Member vor der Pflichtziehung entscheiden? Derzeit würfelt sie davor und antwortet danach. |
+| RGE-05 S1-A | Soll die Bestätigung eines Zugplans neben der aktuell legalen ersten Aktion auch Kosten, konkrete Ziele und Finanzierung aus der Planung festschreiben? |
+| RGE-08 S2C-A | Bedeutet garantierter Handzuwachs den unmittelbaren Zieheffekt oder den verbleibenden Mindestbestand nach unabhängigen Reaktionen? |
+| RGE-09 S4A-A mit RGE-15 | Welchen Anteil trifft unfreiwilliger Credit-Verlust bei temporären Run-Credits zuerst? Welche bereits entstandenen Rückgaben gelten bei Spielende noch? Die getrennten Fälle zu Executive Boot Camp, Priority Wreck und tödlichem Schaden entscheiden die Kombination nicht. |
+
+#### Lokale Abnahme von P29
+
+Am 31.12.2026 auf `9e0b318667` geprüft. Die sechs Anlagen enthalten
+unter anderem die [26 Einzelbewertungen](https://chatgpt.com/space/page_9ae99504b800819196c4eaf1cbcee3e8)
+mit Nachweisen und Grenzen. Für alle 26 vorgegebenen Pfade stimmen die
+letzten Änderungscommits und Git-Objekte der Auftragsbasis. Zwölf stehen
+schon im ursprünglichen P14-Verzeichnis mit 325 Pfaden. Fünf davon hatten
+sich bis zum lokalen P14-Stand `4352d1cfbd` geändert.
+
+Gegenüber diesem Stand änderten sich auf `b7bebc6e68` 84 Engine-Pfade,
+auf `2f4c072f6e` einschließlich U39 insgesamt 90. Auf `9e0b318667`
+sind es 114 (86 geändert, 28 neu). P29 betrifft die vereinbarten 26.
+Davon sind 18 unverändert. Sechs änderten sich mit [Scope-Exposure](../localization/chronik-rework/Messung.md)
+in `e027159e50`, der Ereignisaufbau mit U41 in `ca8f7e70f7` und die
+[Korp-Risikoprojektion](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+mit Meister in `dc5882c21e`.
+
+**Alle 65 ausgewählten Tests bestanden auf dem aktuellen Stand.**
+
+- **Aufdeckung und Fortwahl, neun Pfade.** Die tatsächliche Reihenfolge
+  der gewählten Ziele, Sichtrechte, leere Auswahl, Quellenbindung,
+  Wiederaufnahme und Replay sind in den 51 gemeinsamen Fällen zu
+  Aufdeckung und Mystery Box enthalten.
+- **Stack und Installation, 15 Pfade.** Geprüft sind die öffentliche
+  Vorlage, verdeckte Restkarten, Bestätigung, Installation oder
+  Leerfall, Schutz vor Trash, Speicherwahl und einmalige Abrechnung.
+  Eine zusätzliche lokale Probe über [nummerierte Angebote](../../../packages/engine/src/game/apply-action.ts)
+  bestätigt die Korp-Prüfung und die Installation durch den Runner.
+  Je vier beschädigte Bindungen und die erneute Verwendung alter Angebote
+  wurden abgelehnt. Beide gültigen Übergänge stimmen bei öffentlichem
+  Ergebnis, Zufall und Zustandshash mit dem direkten Weg überein.
+  Replay `fnv1a:0aa337e2`. Nur [Mystery Box](../../../packages/cards/src/specs/originalset-v1/onr_v1_043_mystery-box.card-spec.ts)
+  nutzt das Profil im aktuellen Bestand und aktiviert es während eines
+  Runs. Die Weiterleitung beim Ausspielen ist nur statisch belegt.
+- **Run und Korp, zwei Pfade.** Elf weitere Engine-Fälle betreffen
+  Mystery Box, Rez-Fenster, Smarteye und Risikoprojektion. Die drei
+  [Meister-Vergleiche](../../../packages/ai/src/simulation/meister-mixed-hq.native.test.ts)
+  bestanden mit 90 Sekunden Testgrenze. Nach tatsächlichem Klickgewinn
+  bleibt die kostenlose Wertung nach dem fünften Schritt an ihre Variante
+  gebunden. Der Plan setzt weder unbekannte Nachzüge noch ungesicherten
+  Schutz voraus.
+
+P29 ergibt keinen zusätzlichen Korrekturauftrag. Die Abnahme gilt für
+die aufgeführten Pfade und Fälle. Die bestehenden Nachweise zur
+Darstellung bleiben separat.
+
 ### Was die Dot-Aufträge abdecken
 
 Der Abgleich im Space bestätigt alle 22 Verweise in RGE-23 und die
@@ -1073,7 +1199,7 @@ mit Pfad, und 19 unnummerierte Hinweise sind keine zusätzlichen Fehlerzahlen.
 | --- | --- |
 | Sechs korrigiert | P01 für beide Gutschrifthinweise, RGE-13 S1-A und RGE-17 S2-A sind auf `main` bestätigt. RGE-04 S1-A (tatsächlicher Klickverbrauch) und RGE-06 S1-B (Diagnose für sichere Ganzzahlen) sind im Quelltext bestätigt. [P22](#lokale-abnahme-von-p22-bis-p24) bestätigt für Chiba und Cascade auch den durchgehenden Ereignisnachweis. |
 | Fünf Regelentscheidungen | RGE-01 S1-C und S3-A für freie Reaktionen bzw. Ziehreihenfolge, RGE-05 S1-A für den Umfang des Zugplans, RGE-08 S2C-A für die garantierte Reserve und RGE-09 S4A-A für die Reihenfolge von Niederlage und Run-Endpflichten. |
-| Sieben ungeprüft | RGE-01 S1-B, S2-C und S7-C für Aktionsbindung, Viacox-Empfänger und KI-Ertrag. RGE-02 S1-B für Diagnosesichten. RGE-06 S1-A und S2-A für importierte Zusatzaktionen und Fortwiederverwendung. RGE-12 S4B-A für Wertung und Nutzungslimit nach Fortsetzung. |
+| Sieben in [P28](#lokale-abnahme-von-p28) geprüfte Hinweise | RGE-01 S1-B und RGE-06 S1-A behoben. RGE-02 S1-B am geprüften Ausgang widerlegt. RGE-12 S4B-A setzt ein vollständiges mechanisches Journal voraus. RGE-01 S2-C und S7-C sowie RGE-06 S2-A sind bestätigte offene Fehler. |
 | Ein Wartungshinweis | RGE-02 S1-A bei der nächsten Erweiterung der typisierten Aktionsverteilung prüfen. Keine aktuelle Lücke belegt. |
 
 #### Lokale Abnahme von U26 bis U28
@@ -2793,10 +2919,9 @@ Rez-Auswahl sind in einer Funktion zusammengeführt.
 Von den beiden MEDIUM-Gruppen ist S1-A gemeinsam mit RGE-08 S2B-A
 durch [P01](#weitere-prüfaufträge-für-dot) geklärt. Die Gegenproben
 umfassen auch den Aufdeckungseffekt mit Subtyp.
-Für S4B-A bei Insider Trading einen vollständigen Verlauf mit einem
-Snapshot mit gekürztem Journal vergleichen. Wertungszeitpunkt, Punkte,
-Subtyp und bereits genutzte Aktion müssen dieselbe Legalität ergeben.
-Ein aktueller Replayfehler ist damit noch nicht belegt.
+Bei Insider Trading (S4B-A) bleibt die Legalität trotz gekürzter
+Anzeige erhalten. [P28](#lokale-abnahme-von-p28) zeigt den Unterschied
+zu einem unvollständigen mechanischen Journal.
 
 ## Auswertung RGE-02 bis RGE-10
 
@@ -2812,7 +2937,7 @@ bestätigte Spielfehler und die Abnahme im Space getrennt zählen.
 | [RGE-03 · Spielersichten](https://chatgpt.com/space/page_88a0c41e55ac8191a8c7f22a674b41d6) | 32 | Kein neuer HIGH. Sichtbare Zielpositionen mit vertauschten verdeckten Karten vergleichen und private Auswahlwerte auf die berechtigte Seite begrenzen. |
 | [RGE-04 · Öffentliche Ereignisse](https://chatgpt.com/space/page_c4332d239c048191adf1d297ee955702) | 48 | S1-A prüft, ob die Chronik schon beim Öffnen einer Zahlungshilfe einen Klick meldet und ihn beim Installieren erneut ausweist. Beide Ereignisse mit der tatsächlichen Zahlung vergleichen. |
 | [RGE-05 · Zufall und Replay](https://chatgpt.com/space/page_a4e98c0a8830819191bc3525c6f670c7) | 20 | Bei S1-A klären, welche Änderungen an einem Angebot eine neue Bewertung des Zugplans erfordern. Gleichwertige Kopien müssen gültig bleiben. Keine Fehlentscheidung belegt. |
-| [RGE-06 · Zustandsprüfung und Lebenszyklus](https://chatgpt.com/space/page_806b1f59acfc819181f9340f28134034) | 81 | Bei S1-A importierte Zusatzaktionsfolgen mit unpassender Kostenbindung zurückweisen. Bei S2-A prüfen, ob Pox- und Fait-Markierungen beim Auflösen und Wiederverwenden eines Forts fortbestehen. |
+| [RGE-06 · Zustandsprüfung und Lebenszyklus](https://chatgpt.com/space/page_806b1f59acfc819181f9340f28134034) | 81 | [P28](#lokale-abnahme-von-p28) bestätigt die Ablehnung falsch gebundener Zusatzaktionen (S1-A) und die fehlerhafte Übernahme der Pox- und Fait-Zähler bei einem neuen Fort mit gleicher ID (S2-A). |
 | [RGE-07 · Fähigkeiten und Bindungen](https://chatgpt.com/space/page_205dc410eee0819183a9f3a91bc7b7cf) | 64 | Kein neuer HIGH oder MEDIUM. Valu-Pak (5/1) und Beta-of-the-Month Club (3/0) haben bewusst verschiedene Profile. Die Vermutung einer Verwechslung hat sich nicht bestätigt. |
 | [RGE-08 · Effekte und Werte](https://chatgpt.com/space/page_ba648c3ec8f88191ace4890903e6f50a) | 110 | S1-A betrifft dieselbe Zielregel wie RGE-02 S4-A. S3A-A betrifft den effektiven ICE-Typ, S4A-A die freie Zählerzahl und S4B-A die erste Schadensreaktion. Danach vorläufige Gutschriften von Abrechnungen trennen und die Mindesthandreserve bei optionalen Reaktionen prüfen. |
 | [RGE-09 · Zahlungen](https://chatgpt.com/space/page_8965ce30f544819196a3ecad86f2f214) | 64 | S1-A betrifft variable Rez-Alternativen, S4B-A die Reihenfolge der Geldquellen. Für S4A-A erst klären, wie Verlust und Rückgabe zeitlich beschränkter Korp-Credits zusammenwirken. |
@@ -3093,9 +3218,9 @@ der Hand zu prüfen. Eine fehlerhafte Ausführung ist bislang unbelegt.
 
 **Weitere Prüfgrenzen.** S7-C betrifft die Zahl der [zulässigen ICE-Ziele](../../../packages/engine/src/game/turn/runner-fort-ice-trash-quote.ts)
 im Vergleich zur [KI-Bewertung](../../../packages/ai/src/run-target/payoffs.ts).
-Mit Scalper können weniger ICE angreifbar sein als sichtbar sind. Den
-Fall mit null erlaubten Zielen und das Verbot durch Infinity Jest prüfen.
-Eine tatsächliche Fehlentscheidung der KI ist bisher nicht belegt.
+[P28](#lokale-abnahme-von-p28) bestätigt bei Scalper mit null erlaubten
+Zielen einen Abbruch der KI vor der Aktionswahl. Der getrennte
+Schutzfall mit Infinity Jest bestand.
 Bei einer Wartung mit anschließender Auswahl ist noch zu prüfen, ob der
 Zeitpunkt einer Abgangsreaktion Zahlung oder Endzustand verändert.
 
@@ -3109,8 +3234,8 @@ Einsicht und die Entscheidung über einen Zusatzklick bleiben getrennt.
 im jeweiligen Zeitfenster prüfen (S1-C). Bei Viacox mit Wurf 6 muss die
 Korp [laut Errata](../../source/Netrunner%20Errata%201.70.md#L1569-L1578)
 die ausgewählte Karte sehen können, auch wenn sie nicht spielbar ist
-(S2-C). Dafür beide Sichten und den öffentlichen
-Verlauf vergleichen. Ein Informationsleck ist bisher nicht belegt.
+(S2-C). [P28](#lokale-abnahme-von-p28) bestätigt die fehlende Korp-Sicht.
+Der öffentliche Verlauf bleibt im geprüften Fall verdeckt.
 S1-A wurde durch RGE-U01 behoben. Für die doppelt geführten Angaben
 zur Berechtigung aus S1-B ist nach dem Umbau kein zusätzlicher Fehler
 nachgewiesen.

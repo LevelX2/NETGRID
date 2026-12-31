@@ -152,7 +152,16 @@ passed 29 targeted checks plus one local check. The draw replacements
 need separate completion rules. All three search cards already share
 selection and movement. Strategic Planning Group builds the same set
 twice when resolving one choice. Reuse remains a small follow-up.
-P28 and P29 have been delivered and await local review.
+[P28](architecture/engine/proper-engine.md#lokale-abnahme-von-p28)
+confirmed three open defects. Demolition Run with Scalper Mattison
+stops AI action selection. A new remote inherits Pox and Fait Accompli
+counters from a collapsed fort. The Corp misses the required Viacox
+reveal when the Runner cannot pay for the selected card. Five rules
+questions remain open.
+[P29](architecture/engine/proper-engine.md#lokale-abnahme-von-p29)
+verified all 26 assigned paths and distinguished eight later changes.
+All 65 focused tests and an additional numbered Mystery Box offer check
+passed. U46 awaits local review and U47 is in progress.
 
 ### Better Tests
 
