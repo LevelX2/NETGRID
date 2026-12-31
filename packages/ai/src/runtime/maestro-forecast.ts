@@ -1,12 +1,11 @@
 import {
-  applyAction,
-  getLegalActions,
   createCorpTurnForecast,
   type CorpTurnForecast,
   type CorpTurnOption,
   type CorpTurnStep,
 } from "@netgrid/engine";
 import type { DeckSnapshot } from "@netgrid/decks";
+import type { CorpSearchMethod } from "../plans/corp-strategy-choice";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import type { AiDeckStrategyDeckSnapshot } from "../deck-strategy-snapshot";
 import { buildAiDecisionInput } from "./ai-decision-input";
@@ -34,14 +33,20 @@ type Request =
   | { kind: "position"; head: string; path: number[] };
 
 type Reply =
-  | { kind: "context"; value: ReturnType<typeof corpStrategyContext> }
+  | {
+      kind: "context";
+      value: ReturnType<typeof corpStrategyContext>;
+      searchMethod?: CorpSearchMethod;
+    }
   | { kind: "wait"; value: ReturnType<CorpTurnForecast["wait"]> }
   | { kind: "step"; value: Step }
   | { kind: "matches"; value: boolean }
   | { kind: "position"; value: ReturnType<typeof projectedCorpInput> };
 
 export type MaestroQuote = (request: Request) => Reply;
-export type ForecastQuote = (request: Exclude<Request, { kind: "context" }>) => Reply;
+export type ForecastQuote = (
+  request: Exclude<Request, { kind: "context" }>,
+) => Reply;
 
 // Server side of a single decision. Keep native projections, match functions
 // and authoritative state here. Only known steps can unlock a plan review.
@@ -49,16 +54,22 @@ export function createMaestroQuote(
   state: GameState,
   input: Input,
   deck: DeckSnapshot,
+  searchMethod?: CorpSearchMethod,
 ): MaestroQuote {
   const forecast = createForecastQuote(state, input, deck, true);
   return (request) => {
     if (request.kind !== "context") return forecast(request);
-    if (state.stateVersion !== input.playerView.stateVersion) throw Error("maestro:stale");
+    if (state.stateVersion !== input.playerView.stateVersion)
+      throw Error("maestro:stale");
     const preparation = prepareBoundCorpDeck(deck);
     return {
       kind: "context",
+      ...(searchMethod !== undefined ? { searchMethod } : {}),
       value: corpStrategyContext(
-        input, preparation, corpOfferDeck(preparation), projectCorpPosition(input),
+        input,
+        preparation,
+        corpOfferDeck(preparation),
+        projectCorpPosition(input),
       ),
     };
   };
@@ -80,10 +91,15 @@ export function createForecastQuote(
     input.ownDeckSnapshot.deckSnapshotId !== deck.deckSnapshotId
   )
     throw Error("maestro:input_binding");
-  const forecast = createCorpTurnForecast(state, includeIncome);
+  const positions = new WeakMap<CorpTurnStep, GameState>();
+  const forecast = createCorpTurnForecast(state, includeIncome, positions);
   const options: { option: CorpTurnOption; head: string; path: number[] }[] =
     [];
-  const prefixes = new Set<string>();
+  // A handle identifies one edge, including its entire native parent path.
+  // Never reuse by action type, nominal cost, site or equal-looking view.
+  const starts = new Map<string, Reply>();
+  const next = new Map<number, Reply>();
+  const prefixes = new Map<string, GameState>();
   function resolve(handle: number) {
     const row = options[handle];
     if (!Number.isSafeInteger(handle) || !row)
@@ -92,7 +108,8 @@ export function createForecastQuote(
   }
   function publish(step: CorpTurnStep, head: string, path: number[]): Reply {
     if (!step.known) return { kind: "step", value: step };
-    if (!step.terminal) prefixes.add(JSON.stringify([head, ...path]));
+    const after = positions.get(step);
+    if (after) prefixes.set(JSON.stringify([head, ...path]), after);
     const continuations = step.continuations.map((option) => {
       const handle = options.push({ option, head, path }) - 1;
       const { matches, project, ...facts } = option;
@@ -105,76 +122,61 @@ export function createForecastQuote(
     switch (request.kind) {
       case "wait":
         return { kind: "wait", value: forecast.wait() };
-      case "start":
-        if (!input.legalActions.some((a) => a.actionId === request.head))
+      case "start": {
+        const { head } = request;
+        if (!input.legalActions.some((a) => a.actionId === head))
           throw Error("maestro:unknown_head");
-        return publish(forecast.start(request.head), request.head, []);
+        const hit = starts.get(head);
+        if (hit) return hit;
+        const result = publish(forecast.start(head), head, []);
+        starts.set(head, result);
+        return result;
+      }
       case "next": {
         const { option, head, path } = resolve(request.handle);
-        return publish(option.project(), head, [...path, request.handle]);
+        const hit = next.get(request.handle);
+        if (hit) return hit;
+        const result = publish(option.project(), head, [
+          ...path,
+          request.handle,
+        ]);
+        next.set(request.handle, result);
+        return result;
       }
       case "matches":
         return {
           kind: "matches",
           value: resolve(request.handle).option.matches(request.action),
         };
-      case "position":
-        if (!prefixes.has(JSON.stringify([request.head, ...request.path])))
-          throw Error("maestro:uncertified_prefix");
+      case "position": {
+        const after = prefixes.get(
+          JSON.stringify([request.head, ...request.path]),
+        );
+        if (!after) throw Error("maestro:uncertified_prefix");
         return {
           kind: "position",
           value: projectedCorpInput(
-            state,
+            after,
             input,
             deck,
-            request.head,
-            request.path.map((id) => resolve(id).option),
+            request.path.length + 1,
           ),
         };
+      }
     }
   };
 }
 
-function continuationAction(state: GameState, step: CorpTurnOption) {
-  const hits = getLegalActions(state, "corp").filter(step.matches);
-  if (hits.length !== 1) throw Error("corp_projection:action_binding");
-  return hits[0]!.actionId;
-}
-
-function project(state: GameState, actionId: string) {
-  const result = applyAction(state, {
-    matchId: state.matchId,
-    side: "corp",
-    clientKnownStateVersion: state.stateVersion,
-    actionId,
-  }, { publicEventsMode: "latest" });
-  if (
-    !result.ok ||
-    result.state.timingPoint !== "corp_action.main" ||
-    result.state.winner !== null ||
-    result.state.randomCounter !== state.randomCounter
-  )
-    throw Error("corp_projection:invalid_prefix");
-  return result.state;
-}
-
-// Only a known prefix certified by the native forecast may be projected.
-// The authoritative state stays with the simulator or the server.
+// Rebuild the side-filtered input on the exact native state certified by
+// this forecast. No replay of earlier clicks or reuse of old legal actions.
 function projectedCorpInput(
-  state: GameState,
+  after: GameState,
   current: Input,
   deck: AiDeckStrategyDeckSnapshot,
-  head: string,
-  path: readonly CorpTurnOption[],
+  depth: number,
 ) {
-  let after = project(state, head);
-  for (const step of path)
-    after = project(
-      after,
-      continuationAction(after, step),
-    );
   const input = buildAiDecisionInput(after, "corp", {
-    actionNumber: current.actionNumber + path.length + 1,
+    actionNumber: current.actionNumber + depth,
     decisionId: current.decisionId + ":projected:" + after.stateVersion,
     profileId: current.profileId,
     difficulty: current.difficulty,

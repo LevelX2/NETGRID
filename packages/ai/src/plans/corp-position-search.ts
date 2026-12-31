@@ -32,6 +32,12 @@ import { actionCapacityProjectionForLegalAction } from "../actions/action-capaci
 import type { AgendaWindowObservation } from "./corp-agenda-observation";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import {
+  orderedContinuations,
+  scheduleCorpSearch,
+  type CorpSearchPlan,
+  type Refinement,
+} from "./corp-search-schedule";
+import {
   agendaAfterIce,
   type AgendaAfterIceReview,
 } from "./corp-agenda-after-ice";
@@ -190,6 +196,7 @@ export function positionContinuation(o: Frozen<CorpPositionOutlook>) {
   return path;
 }
 type Node = {
+  effect?: Refinement;
   finishesDefense?: true;
   cashTail?: true;
   installReview?: InstallReview;
@@ -258,6 +265,7 @@ export function positionOutlooks(
   reviewProject = false,
   experiment?: SearchExperiment,
   fairComparison = false,
+  searchPlan?: CorpSearchPlan,
 ) {
   const { input } = s;
   if (forecast.version !== input.playerView.stateVersion)
@@ -273,8 +281,11 @@ export function positionOutlooks(
       input.playerView.own.clicks >= 3 &&
       input.playerView.own.gripOrHq.length > input.playerView.own.maxHandSize &&
       input.playerView.own.gripOrHq.filter(c => c.type === "agenda").length >= 2);
+  const commandCount = searchPlan
+    ? new Set(searchPlan.groups.map((g) => g.command)).size
+    : entries.length;
   const limit = fairComparison
-    ? independentSearchLimit(entries.length, compareHands)
+    ? independentSearchLimit(commandCount, compareHands)
     : corpPositionSearchLimit;
   const firstEnd =
     fairComparison || (experiment && experiment.mode !== "breadth_first");
@@ -300,11 +311,12 @@ export function positionOutlooks(
   const hit = memo.get(key);
   // Test observations count actual work. Warm experiment calls with an
   // observer must reproduce visits instead of returning an empty trace.
-  if (hit && !(experiment && observation)) return hit;
+  if (!searchPlan && hit && !(experiment && observation)) return hit;
   if (observation) {
     observation.searchLimit = limit;
     observation.previews = [];
     observation.projectedIce = [];
+    delete observation.search;
     delete observation.waitWindow;
   }
   const opening = earlyDefense && c.position.turnSerial <= 4;
@@ -540,7 +552,7 @@ export function positionOutlooks(
         preferred: false,
       });
       if (!q.known && !b.steps.length) b.stop = q.reason;
-      return;
+      return q.known ? refused! : q.reason;
     }
     const { view } = q;
     const head = heads[n.root]!;
@@ -588,9 +600,15 @@ export function positionOutlooks(
         preferred: false,
       });
     let inspect: ReturnType<PlanCheck> | undefined;
+    // The trials compare a contested installation only against holds of
+    // this parent. A stop here must never transfer it to another queue.
+    let localInstalls: Node[] | undefined;
+    const continuations = searchPlan
+      ? orderedContinuations(q.continuations)
+      : q.continuations;
     const project =
       reviewProject && !n.path.length && !q.terminal
-        ? agendaAfterIce(input, entries[n.root]!, head, view, q.continuations)
+        ? agendaAfterIce(input, entries[n.root]!, head, view, continuations)
         : undefined;
     if (project) {
       projects.set(b, {
@@ -655,7 +673,27 @@ export function positionOutlooks(
     const scoreSite = accelerators.size && head.payload?.placement === "ice" &&
       view.servers.find(s => isRemoteServerId(s.id) &&
         !s.root.length && s.ice.some(c => c.instanceId === head.source));
-    const options = (noContinuationValue ? [] : q.continuations)
+    // A protected, still empty site can have a financing question even
+    // without an agenda in HQ. Keep the unspent-credit line as a control.
+    // This is a question for the existing end evaluator, not a fort bonus.
+    const emptyFort =
+      searchPlan &&
+      head.type === "install_card" &&
+      head.payload?.placement === "ice" &&
+      !entries[n.root]!.recipient &&
+      view.servers.find(
+        (site) =>
+          isRemoteServerId(site.id) &&
+          !site.root.length &&
+          site.ice.some((card) => card.instanceId === head.source),
+      );
+    const cashPath =
+      searchPlan &&
+      !entries[n.root]!.recipient &&
+      !entries[n.root]!.binding.need &&
+      (emptyFort || head.type === "gain_credit") &&
+      steps.slice(1).every((step) => step.type === "gain_credit");
+    const options = (noContinuationValue ? [] : continuations)
       .flatMap((move) => {
         const { source, type, server } = move;
         // A second new_remote opens another fort. The original owner
@@ -877,6 +915,14 @@ export function positionOutlooks(
           view.own.gripOrHq.some(
             (card) => card.instanceId === source && card.type === "ice",
           );
+        const fortAsset =
+          emptyFort &&
+          !n.path.length &&
+          type === "install_card" &&
+          server === emptyFort.id &&
+          view.own.gripOrHq.some(
+            (card) => card.instanceId === source && card.type === "asset",
+          );
         const rank =
           type === "score_agenda" && agenda
             ? 0
@@ -896,7 +942,7 @@ export function positionOutlooks(
                       ? 2.75
                       : build || place
                         ? 3.5
-                        : (offered >= 0 || fundedTarget) &&
+                        : (offered >= 0 || fundedTarget || fortAsset) &&
                             type !== "gain_credit"
                           ? 3
                           : type === "gain_credit"
@@ -906,7 +952,7 @@ export function positionOutlooks(
           ? ("defense" as const)
           : place || accelerate
             ? ("score" as const)
-            : ordinaryIncome
+            : ordinaryIncome || (fortAsset && offered < 0)
               ? ("economy" as const)
               : offered >= 0
                 ? entries[offered]!.option.provider
@@ -1019,7 +1065,8 @@ export function positionOutlooks(
             if (record) {
               record.extra = true;
               pendingProjects.set(n.root, node);
-            } else laterProjects.push(node);
+            } else if (searchPlan) (localInstalls ??= []).push(node);
+            else laterProjects.push(node);
           }
           return [];
         }
@@ -1097,7 +1144,7 @@ export function positionOutlooks(
       ? new Map<(typeof options)[number], string>()
       : undefined;
     for (const option of options) {
-      if (branches.length === 3) {
+      if (!searchPlan && branches.length === 3) {
         if (fairComparison && b.review)
           b.review.pruned =
             (b.review.pruned ?? 0) + options.length - options.indexOf(option);
@@ -1106,7 +1153,8 @@ export function positionOutlooks(
             skippedReasons.set(rest, "branch_limit");
         break;
       }
-      const admitted = branches.find((x) => x.rank === option.rank);
+      const admitted =
+        !searchPlan && branches.find((x) => x.rank === option.rank);
       if (admitted && !option.offeredAgenda) {
         if (fairComparison && b.review)
           b.review.pruned = (b.review.pruned ?? 0) + 1;
@@ -1137,9 +1185,10 @@ export function positionOutlooks(
         inspect ??= planCheck(head.actionId, n.path, view);
         const entry = entries[n.root]!;
         const recipient = entry.recipient;
-        const funding = fundingPurposes?.has(entry)
-          ? s.funding.get(entry.binding.candidate)
-          : undefined;
+        const funding =
+          searchPlan || fundingPurposes?.has(entry)
+            ? s.funding.get(entry.binding.candidate)
+            : undefined;
         // A funding or protection head cannot claim the progress of a
         // different score project. The next live decision may replan.
         const switched =
@@ -1199,6 +1248,7 @@ export function positionOutlooks(
     // Spend the same bounded search on the two actual installations
     // when both are available now. Keep the final money click under each.
     if (
+      !searchPlan &&
       branches.some((x) => x.build) &&
       branches.some(
         (x) => x.move.type === "install_card" && x.move.server === "hq",
@@ -1212,7 +1262,7 @@ export function positionOutlooks(
     }
     // Reserve room for the no-sale line, then a second protected target
     // when it fits. Both share the same search budget.
-    if (branches.some((x) => x.move.activation === "ice_sale")) {
+    if (!searchPlan && branches.some((x) => x.move.activation === "ice_sale")) {
       const keep = options.find((x) => x.move.type === "gain_credit");
       if (keep && !branches.includes(keep) && branches.at(-1)!.rank > 2.5)
         branches[branches.length - 1] = keep;
@@ -1230,7 +1280,8 @@ export function positionOutlooks(
         ? "turn_complete"
         : steps.length >= depth
           ? "depth_limit"
-          : branches.length
+          : branches.length ||
+              (searchPlan && (pendingProjects?.has(n.root) || localInstalls?.length))
             ? "expanded"
             : "no_successor";
     if (stop === "turn_complete") {
@@ -1361,6 +1412,18 @@ export function positionOutlooks(
     }
     if (stop === "expanded") {
       const queue = queues[n.root]!;
+      if (searchPlan) {
+        const project = pendingProjects?.get(n.root);
+        if (project) {
+          project.effect = "score";
+          queue.unshift(project);
+          pendingProjects!.delete(n.root);
+        }
+        // A contested installation is checked against the actual holds
+        // reached from this very parent. Do not review it before those.
+        if (localInstalls) queue.push(...localInstalls);
+        if (!branches.length) return stop;
+      }
       const finish = measurableEnd && !measurableEnd.has(n.root);
       const extraProject =
         finish && agendaFirst ? pendingProjects?.get(n.root) : undefined;
@@ -1405,13 +1468,19 @@ export function positionOutlooks(
         finishOrder && after.attack?.terminal && next.income
           ? branches.find((b) => b.exposed && b.move.clicks === 1)
           : undefined;
-      const firstMove = hold
-        ? hold.move
-        : finishOrder && !extraProject
-          ? (lastCover ?? next).move
-          : finish && (!extraProject || next.rank < 3)
-            ? next.move
-            : undefined;
+      const savings =
+        cashPath &&
+        next.rank >= 3 &&
+        branches.find((b) => b.move.type === "gain_credit");
+      const firstMove = savings
+        ? savings.move
+        : hold
+          ? hold.move
+          : finishOrder && !extraProject
+            ? (lastCover ?? next).move
+            : finish && (!extraProject || next.rank < 3)
+              ? next.move
+              : undefined;
       // Finish the paid campaign within its own fair share before
       // trying unrelated siblings. Score and advancement retain priority.
       const collectFirst =
@@ -1459,6 +1528,25 @@ export function positionOutlooks(
             },
           ],
         };
+        if (searchPlan) {
+          if (
+            move.type === "score_agenda" ||
+            move.type === "advance_card" ||
+            branch.place ||
+            branch.accelerate
+          )
+            child.effect = "score";
+          else if (branch.exposed || branch.fundedCentral)
+            child.effect = "protection";
+          else if (financed || branch.income || move.activation)
+            child.effect = "income";
+          else if (
+            move.type === "gain_credit" &&
+            (emptyFort ||
+              (free.funding?.target != null && free.funding.target > after.cash))
+          )
+            child.effect = "funding";
+        }
         if (laterInstalls?.includes(branch)) laterProjects.push(child);
         else if (
           move === firstMove ||
@@ -1466,6 +1554,16 @@ export function positionOutlooks(
         )
           queue.unshift(child);
         else queue.push(child);
+      }
+      if (searchPlan) {
+        // Keep all owner-approved siblings, including equal ranks.
+        // Finish a different end from the shared prefix before starting
+        // another line. Delayed installations still need their own holds.
+        queue.sort(
+          (a, b) =>
+            Number(!!a.installReview) - Number(!!b.installReview) ||
+            b.steps.length - a.steps.length,
+        );
       }
     } else if (agendaFirst && stop === "no_successor" && !n.path.length) {
       // A checked project can be the only successor; its depth is two.
@@ -1475,6 +1573,7 @@ export function positionOutlooks(
         pendingProjects!.delete(n.root);
       }
     }
+    return stop;
   }
   function drain(firstPass = false, recommendedOnly = false) {
     while (budget > 0) {
@@ -1495,10 +1594,24 @@ export function positionOutlooks(
       }
     }
   }
-  if (fairComparison) drain(true);
+  if (searchPlan) {
+    scheduleCorpSearch(
+      searchPlan,
+      queues,
+      limit,
+      visit,
+      best,
+      observation
+        ? (record) => {
+            observation.search = record;
+          }
+        : undefined,
+    );
+  } else if (fairComparison) drain(true);
   if (
-    !fairComparison ||
-    !queues.some((q) => q.length && !measurableEnd!.has(q[0]!.root))
+    !searchPlan &&
+    (!fairComparison ||
+      !queues.some((q) => q.length && !measurableEnd!.has(q[0]!.root)))
   ) {
     if (fairComparison) {
       // After one path per start, finish the funded defensive alternative
@@ -1536,11 +1649,11 @@ export function positionOutlooks(
     }
     drain();
   }
-  if (pendingProjects?.size) {
+  if (!searchPlan && pendingProjects?.size) {
     for (const [option, node] of pendingProjects) queues[option]!.push(node);
     drain();
   }
-  if (laterProjects.length) {
+  if (!searchPlan && laterProjects.length) {
     for (const node of laterProjects) queues[node.root]!.push(node);
     drain();
   }
@@ -1568,6 +1681,6 @@ export function positionOutlooks(
     if (b.stop === "expanded")
       b.stop = b.limited ? "budget" : "unresolved_continuation";
   });
-  memo.set(key, best);
+  if (!searchPlan) memo.set(key, best);
   return best;
 }

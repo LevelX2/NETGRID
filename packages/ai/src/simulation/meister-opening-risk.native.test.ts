@@ -1,0 +1,204 @@
+import {
+  applyRandomizedTurnPlanSelection,
+  createCorpTurnForecast,
+  hashState,
+  quoteRandomizedTurnPlanSelection,
+} from "@netgrid/engine";
+import { expect, it } from "vitest";
+import { createMaestroQuote } from "../runtime/maestro-forecast";
+import { buildAiDecisionInput } from "../runtime/ai-decision-input";
+import { assertAiInputIsSideSafe } from "./side-safe-input";
+import { assessOpeningVariation } from "./corp-opening-variation";
+import { play, read, verifyReplay } from "./corp-fort.test-support";
+import { corp, diagnose } from "./meister-money-clicks.test-support";
+import { meisterOpening } from "./meister-opening.test-support";
+
+// Two controlled income clicks. Every legal head is available at the fork.
+function lastClick(credits: number, seed?: string) {
+  let state = meisterOpening(45, credits, undefined, seed);
+  for (let i = 0; i < 2; i++)
+    state = play(state, read(state, "corp", "gain_credit"));
+  return state;
+}
+
+function compare(state: ReturnType<typeof lastClick>, reverse = false) {
+  const run = diagnose(state, "Maestro", corp, true, false, reverse);
+  const c = run.summary.probe.search!.strategicChoice!;
+  const forecast = createCorpTurnForecast(state, true);
+  const assess = (choice: typeof c) =>
+    assessOpeningVariation(run.input, run.decision, choice, forecast);
+  return { ...run, c, assess, variation: assess(c) };
+}
+
+it("certifies a real HQ stop against the earlier score without drawing in the comparison", () => {
+  const state = lastClick(9);
+  const before = hashState(state);
+  const { variation, summary, c, assess } = compare(state);
+  expect(variation.reason).toBe("eligible");
+  if (variation.reason !== "eligible") throw Error(variation.reason);
+  const { request } = variation;
+  expect(variation).toMatchObject({
+    earlierScores: 4,
+    remainingCards: 45,
+    hq: { hq: 0, jointRez: 6, funds: 5 },
+    remote: { jointRez: 6, funds: 5 },
+  });
+  expect(variation.difference).toBeCloseTo((3 * 4) / 45);
+  expect(summary.choice).toBe(request.candidates[0]!.actionId);
+  expect(summary.after.randomCounter).toBe(state.randomCounter);
+  expect(request.candidates.map((c) => c.weight)).toEqual([3, 1]);
+  const quote = quoteRandomizedTurnPlanSelection(state, request);
+  if (!quote.ok) throw Error(quote.error.code);
+  expect(compare(state, true).variation).toEqual(variation);
+  expect(hashState(state)).toBe(before);
+  expect(assess({ ...c, block: "priority" }).reason).toBe("not_free");
+  expect(assess({ ...c, version: c.version - 1 }).reason).toBe("not_free");
+  const expensive = structuredClone(c);
+  const lower = expensive.competition!.rows!.find(
+    (p) => p.index === c.reference,
+  )!;
+  lower.total -= 1;
+  expect(assess(expensive).reason).toBe("outside_band");
+
+  // Isolated execution proof. Never replace the live plan's selected route.
+  const command = {
+    kind: "engine_randomized_turn_plan_selection",
+    quote: quote.quote,
+  } as const;
+  const result = applyRandomizedTurnPlanSelection(state, command);
+  if (!result.ok) throw Error(result.error.code);
+  expect(
+    request.candidates.some(
+      (a) => a.actionId === result.receipt.selectedLegalAction.actionId,
+    ),
+  ).toBe(true);
+  verifyReplay(state, result.state);
+  expect(applyRandomizedTurnPlanSelection(result.state, command).ok).toBe(
+    false,
+  );
+
+  const wall = state.corp.hq.find(
+    (id) => state.cardInstances[id]!.definitionId === 450,
+  )!;
+  const hq = read(state, "corp", "install_card", wall, "hq");
+  expect(request.candidates[1]!.actionId).toBe(hq.actionId);
+  let stop = play(state, hq);
+  stop = play(stop, read(stop, "corp", "end_turn"));
+  stop = play(stop, read(stop, "runner", "start_run", undefined, "hq"));
+  stop = play(stop, read(stop, "corp", "rez_ice", wall));
+  stop = play(stop, read(stop, "corp", "decline_rez"));
+  stop = play(stop, read(stop, "runner", "continue_run"));
+  expect(stop.run).toBeUndefined();
+  expect(stop.corp.credits).toBe(9);
+  verifyReplay(state, stop);
+});
+
+it("can execute each priced alternative on the private Engine stream", () => {
+  const selected = new Set<string>();
+  for (const seed of [
+    "meister-synthetic-second",
+    "meister-variation-a",
+    "meister-variation-b",
+    "meister-variation-c",
+  ]) {
+    const state = lastClick(9, seed);
+    const { variation } = compare(state);
+    if (variation.reason !== "eligible") throw Error(variation.reason);
+    const quote = quoteRandomizedTurnPlanSelection(state, variation.request);
+    if (!quote.ok) throw Error(quote.error.code);
+    const result = applyRandomizedTurnPlanSelection(state, {
+      kind: "engine_randomized_turn_plan_selection",
+      quote: quote.quote,
+    });
+    if (!result.ok) throw Error(result.error.code);
+    selected.add(result.receipt.selectedCandidate.familyKey);
+    expect(result.receipt.randomDraw.domain).toBe("ai_turn_plan_selection");
+    expect(result.state.aiTurnPlanRandomCounter).toBe(
+      (state.aiTurnPlanRandomCounter ?? 0) + 1,
+    );
+    expect(result.state.randomCounter).toBe(state.randomCounter);
+    expect(result.state.randomDrawRecords).toEqual(state.randomDrawRecords);
+    verifyReplay(state, result.state);
+  }
+  expect(selected).toEqual(new Set(["earlier_score", "hq_stop"]));
+});
+
+it("binds two identical income continuations to different installations and expires both at the next version", () => {
+  const state = meisterOpening(45);
+  const input = buildAiDecisionInput(state, "corp", {
+    ownDeckSnapshot: corp,
+    profileId: "corp-maestro-v0.1-hard",
+    difficulty: "hard",
+    decisionId: "two-prefixes",
+    actionNumber: state.stateVersion,
+  });
+  const quote = createMaestroQuote(state, input, corp);
+  const wall = state.corp.hq.find(
+    (id) => state.cardInstances[id]!.definitionId === 450,
+  )!;
+  const advance = (site: string) => {
+    const install = read(state, "corp", "install_card", wall, site);
+    const head = install.actionId;
+    const start = quote({ kind: "start", head });
+    if (start.kind !== "step" || !start.value.known)
+      throw Error("missing_install");
+    const handle = start.value.continuations.find(
+      (c) => c.type === "gain_credit",
+    )!.handle;
+    const step = quote({ kind: "next", handle });
+    expect(quote({ kind: "next", handle })).toEqual(step);
+    const position = quote({ kind: "position", head, path: [handle] });
+    if (position.kind !== "position") throw Error("missing_position");
+    const after = play(state, install);
+    const native = play(after, read(after, "corp", "gain_credit"));
+    const actual = buildAiDecisionInput(native, "corp", {
+      ownDeckSnapshot: corp,
+      profileId: input.profileId,
+      difficulty: input.difficulty,
+      decisionId: input.decisionId + ":projected:" + native.stateVersion,
+      actionNumber: input.actionNumber + 2,
+    });
+    expect(assertAiInputIsSideSafe(position.value)).toBe(true);
+    expect(position.value.legalActions).toEqual(actual.legalActions);
+    expect(position.value.playerView.servers).toEqual(
+      actual.playerView.servers,
+    );
+    expect(position.value.playerView.own).toEqual(actual.playerView.own);
+    return { head, handle, native };
+  };
+  const hq = advance("hq");
+  const remote = advance("new_remote");
+  expect(() =>
+    quote({ kind: "position", head: hq.head, path: [remote.handle] }),
+  ).toThrow("maestro:uncertified_prefix");
+  const later = buildAiDecisionInput(remote.native, "corp", {
+    ownDeckSnapshot: corp,
+    profileId: input.profileId,
+    difficulty: input.difficulty,
+  });
+  expect(() =>
+    createMaestroQuote(
+      remote.native,
+      later,
+      corp,
+    )({ kind: "next", handle: remote.handle }),
+  ).toThrow("maestro:unknown_option");
+});
+
+it("loses the funded counterchance one credit below the deadline", () => {
+  const { variation, c, summary } = compare(lastClick(8));
+  expect(variation.reason).toBe("no_earlier_score");
+  expect(variation).not.toHaveProperty("request");
+  const remote = summary.legal.find(
+    (a) => a.definition === 450 && a.target === "new_remote",
+  )!;
+  const slot = c.bindings.findIndex((b) => b.action === remote.id);
+  expect(
+    c.competition!.rows!.find((p) => p.index === slot)?.fort,
+  ).toMatchObject({
+    status: "protected",
+    jointRez: 6,
+    funds: 4,
+    earlierScores: 0,
+  });
+});

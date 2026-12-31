@@ -32,8 +32,13 @@ from controlled replay and measure the cost of the current search.
 [Stage two](architecture/ai/projekt-meister.md#fortbau-und-freie-fortsetzung-in-etappe-2)
 reassesses scoring opportunities after ICE installation. With nine starting
 credits, Maestro funds the prepared fort on both remaining clicks in the
-controlled opening. The ordinary first search still selects HQ. Stage three
-has not started. The effect on win rate remains unknown.
+controlled opening. The ordinary first search still selects HQ.
+Both [stage three search variants](architecture/ai/projekt-meister.md#suchverfahren-und-risikoprobe-in-etappe-3)
+find the funded remote from the first click in the reconstructed opening.
+Uniform search is the candidate for a future comparison against H. Guided
+search made the same choices on the matched development positions.
+The weighted opening was tested separately. Live selection is unchanged.
+Response time limits and the effect on win rate remain open.
 
 ### Proper Engine
 

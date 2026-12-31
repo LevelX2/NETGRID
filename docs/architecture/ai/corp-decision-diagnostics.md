@@ -362,6 +362,39 @@ eigenen Nachweis. Sie erhält keinen weiteren Planvergleich. Ein
 `corpStrategyCapture` ist für die Detailausgabe erforderlich. Einzelne
 Versuchsindizes, Strategieversuche und Projektvarianten laufen getrennt.
 
+### Suchvergleich mit der freien Aktionswahl
+
+Die Simulatoroption `corpOrderTrial: { ...maestroPlanCompetition, searchMethod }`
+aktiviert für Meister ausdrücklich die freie Aktionswahl des Spielbetriebs.
+Dafür sind `corpStrategyCapture`, `corpDifficulty: "hard"` und
+`corpProfileId: "corp-maestro-v0.1-hard"` erforderlich. Zulässig sind
+`reference` für das bisherige H sowie `uniform` und `guided` für den
+[Suchvergleich](turn-campaign-planner.md#suchvergleich-von-maestro).
+Bewertung und Fachregeln bleiben fest. Auch mit zwei Klicks ist die
+ICE-Empfehlung eine Eingabe für den anschließenden Vergleich. Der
+bisherige Versuch ohne `searchMethod`, auch über `--maestro`, bleibt
+separat. Sein Planvergleich allein belegt keine unabhängige Aktionswahl.
+
+Mit `corpDecisionDetails: true` enthalten die beiden neuen Varianten
+bei freier Wahl zusätzlich `observation.search`. Für H bleibt die
+bisherige Vorschau maßgeblich.
+
+- `method` und `commands` nennen Verfahren und Anzahl unterschiedlicher
+  Befehle. In `groups` stehen Planungsgruppe, Vergleichsplatz, Aktion,
+  gemeinsamer Befehlsindex und die Empfehlung des Moduls. `boundary`
+  hält das erste Ende oder die erste Grenze fest. `visits` zählt alle
+  Besuche der Bindung, `pending` die noch offenen Fortsetzungen.
+- `coverageVisits` und `visits` der Suche trennen die erste Prüfung aller
+  Gruppen vom Gesamtaufwand. `refinements` benennt für jeden weiteren
+  Besuch den Platz, die Besuchsnummer, die Art der Zuteilung und
+  gegebenenfalls die offene Wirkung. Eine Budgetgrenze lässt den Wert
+  eines fehlenden Weges offen.
+- Die [Auswertung](../../../packages/ai/src/simulation/corp-search-coverage.ts)
+  prüft den Zusammenhang mit den tatsächlichen Besuchen. Sie zählt eine
+  Folge mit mehreren Angeboten nicht als mehrere Stimmen. Die Rohdaten
+  bleiben im privaten Mitschnitt. Der normale Simulatorbericht enthält
+  keine neuen Suchdaten.
+
 ## Oldboy und Maestro getrennt beobachten
 
 ```powershell

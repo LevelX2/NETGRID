@@ -18,7 +18,14 @@ Eine andere Reihenfolge der Fortsetzungen änderte dagegen alle 15 erreichten Fo
 In 004/22 sind die damalige Wahl und der abweichende Geldweg getrennt nachgeprüft.
 Die [Spielstärkegrenzen](#entscheidungen-vor-dem-spielvergleich) sind festgelegt. Die zulässigen Antwortzeiten bleiben offen.
 **Etappe 2 ist umgesetzt.** Nach dem [Fortbeginn](#fortbau-und-freie-fortsetzung-in-etappe-2) erkennt H bei neun Startcredits den Nutzen von zweimal Grundgeld erneut.
-Die reguläre Suche beginnt in dieser Stellung weiterhin vor HQ. Etappe 3 hat nicht begonnen. Welche Spielweise stärker ist, bleibt offen.
+Die reguläre Suche beginnt in dieser Stellung weiterhin vor HQ.
+
+**Etappe 3 ist technisch geprüft.** Beide [Suchvarianten](#suchverfahren-und-risikoprobe-in-etappe-3)
+finden in den Nachstellungen den Fortbau schon beim ersten Klick. Die gleichmäßige
+Suche ist der Kandidat für einen späteren Zwischenvergleich mit H. Die gezielte
+Vertiefung brachte bisher keinen zusätzlichen Spielvorteil. Der Spielbetrieb
+bleibt bei der bisherigen Auswahl. Zeitgrenzen, Zwischenvergleich und
+Spielstärke sind offen. Etappe 4 hat nicht begonnen.
 
 **Heute im Spiel.** Oldboy Bot bleibt [Standard](controller-contract.md#corporation-ki), [Maestro Bot H](../../../packages/ai/src/runtime/maestro.ts) ist wählbar.
 In `main` sind die Korrekturen der zehn Planmodule, die Erweiterungen bis S/T und die [Werkstattkorrektur](#eine-offene-entscheidung-des-runners) enthalten.
@@ -629,6 +636,9 @@ Nur die jeweils zulässige Corp-Sicht verwenden. [Veraltete und ungültige Befeh
 - **Abnahme.** Bei acht, neun und zehn Startcredits auch die Angebotsreihenfolge umkehren. Die gleiche Gelegenheit muss auch dann erkennbar sein, wenn ein anderer Plan das Fort gebaut hat. Ein Wechsel braucht eine bessere Folge, eine geänderte Voraussetzung oder eine Pflicht. Der [HQ-Gegenfall](#warum-der-vorteil-im-restzug-verloren-geht) schließt pauschalen Prognosevorrang aus. Gleiche Wirkung darf gleich bewertet bleiben.
 
 ### 3. Zwei Suchverfahren bei gleicher Antwortzeit vergleichen
+
+[Umsetzung, Reichweite und Messungen](#suchverfahren-und-risikoprobe-in-etappe-3) liegen für Entwicklungsstellungen vor.
+Die beiden Versuche bleiben getrennt von der Risikoprobe und von der regulären Suche.
 
 - Den [Vergleich der Einstiege](../../../packages/ai/src/plans/corp-strategy-choice.ts) und die [Folgesuche](../../../packages/ai/src/plans/corp-position-search.ts) getrennt prüfen. Identische Engine-Übergänge bei belegtem Aufwand innerhalb derselben Sicht, Version und Bindung wiederverwenden. Verschiedene Ziele, Empfänger, Kostenfolgen und Ausführungsrechte erhalten. Mehrere Angebote für denselben Befehl geben ihm keine zusätzlichen Stimmen.
 - Zuerst pro [geschützter Gruppe](turn-campaign-planner.md#26-sichere-beschneidung-und-geschützte-fronten) mindestens einen Weg bis zu einem Ende oder einer benannten Grenze untersuchen. Auch andersartige legale Einstiege außerhalb der führenden Empfehlung einbeziehen. Erst danach gezielt vertiefen, wo eine offene Wirkung die Wahl noch ändern kann.
@@ -2484,7 +2494,7 @@ verwenden dieselben [beiden Nachstellungen](../../../packages/ai/src/simulation/
 | --- | --- |
 | Gemeinsame Grundlage | Ein Stand von Engine, Karten, Planmodulen, Sicht und hartem Runner je Vergleich. Vor jedem Paar Commit, Variantenparameter, Deckprüfsummen, beide Seeds und Anfangssicht einschließlich Gedächtnis zuordnen. Neue Fachkorrekturen erfordern eine neue gemeinsame Referenz. |
 | H und Oldboy | H nutzt [`maestroPlanCompetition`](../../../packages/ai/src/runtime/maestro.ts) mit unabhängigen Einstiegen, Zentralenschutz, Entwicklungsfaktor 0,5, Halten in HQ, umkämpftem Einbau, frühem Fort und Wertungshorizont. Oldboy nutzt die reguläre Vorauswahl. Beide auf schwer. |
-| Spätere Suchen | Für die gezielte und die gleichmäßige Vertiefung denselben Stand und dasselbe Wissen wie für H vorsehen. Nur die Verteilung der Sucharbeit darf sich unterscheiden. Beide Varianten sind noch offen. Die Umkehr der Angebotsfolge ist eine Gegenprobe der heutigen Suche. |
+| Suchvarianten | Für die gezielte und die gleichmäßige Vertiefung denselben Stand und dasselbe Wissen wie für H vorsehen. Zwischen den beiden Varianten darf sich nur die Verteilung der Sucharbeit unterscheiden. [Etappe 3](#suchverfahren-und-risikoprobe-in-etappe-3) prüft beide auch mit umgekehrten Angeboten. |
 | Eröffnung | *Ivory Bastion* (`fnv1a:2e20930e`) und *R&D Express* (`fnv1a:74ba18f2`), unbegrenzt, drei Klicks und neun Credits. Keine vorherige Planbindung aus einer Partie. Beide Seiten der Messung beginnen mit geleertem Gedächtnis. |
 | 004/22 | Corp `fnv1a:7c4c0d3c`, Runner `fnv1a:dbe255c6`. Der private Start bindet Listen und Seeds. Der Simulator verwendet den harten Runner und den H-Vergleich. Die historische Auswertung bleibt nach Spielversion getrennt. |
 
@@ -2591,7 +2601,8 @@ Netzwerk zum Client, Speicherung und Ausführung des gewählten Befehls gehören
 Jede Anfrage hat eine Antwort. Dazu kommen die zwei Aufträge für Eingabe und Wahl samt Ergebnissen.
 Oldboy brauchte in diesen Stellungen keine weiteren Anfragen. Das erfasst nur die Arbeit über diese Schnittstelle.
 Die Anzahl der Abgleiche allein belegt noch keinen Zeitengpass. Einträge aus vier Tiefen der Suche bedeuten auch nicht,
-dass die erneute Stellungsprüfung alle vier Tiefen erreicht. Pro geprüfter Stellung wird der Pfad vom Ausgangszustand erneut ausgeführt.
+dass die erneute Stellungsprüfung alle vier Tiefen erreicht. In Etappe 1 wurde dazu der Pfad vom Ausgangszustand erneut ausgeführt.
+Seit [Etappe 3](#aufwand-der-drei-verfahren) bleibt die bestätigte Stellung für dieselbe Entscheidung verfügbar.
 
 | Variante, 46 Karten | Entscheidungen | Median | 95. Perzentil | 99. Perzentil |
 | --- | ---: | ---: | ---: | ---: |
@@ -2655,7 +2666,8 @@ unter der jeweiligen Verlustschwelle liegen. Technische Fehler, Sichtverletzung 
 
 **Die Zeitgrenzen sind ausdrücklich zurückgestellt.** Die drei lokalen Stellungstypen zeigen die Spannweite.
 Vor einer Festlegung durch den Projektinhaber weitere typische und aufwendige Stellungen berücksichtigen. Die Uhr steuert keine Aktion.
-Für Entscheidung 8 weiterhin 64 Suchbesuche als feste Grenze verwenden. Die 435 Anfragen und 193 Anwendungen gelten nur für diese Stellung.
+Für Entscheidung 8 weiterhin 64 Suchbesuche als feste Grenze verwenden. Die 435 Anfragen und 193 Anwendungen beschreiben den damaligen Stand.
+Die [Wiederverwendung erreichter Stellungen](#aufwand-der-drei-verfahren) senkt hier den Aufwand je Anfrage.
 Die späteren Suchbudgets auf Entwicklungsstellungen vor dem Paarvergleich festlegen.
 
 Für den [Zwischenvergleich und die Schlussprüfung](#wann-lohnt-sich-eine-größere-serie) bleiben rund 200 bzw. 550 bis 1.300 vollständige Paare
@@ -2769,3 +2781,195 @@ beschreiben den produktiven Weg. Die Tests prüfen aktuelle Routen und Replay
 ab den synthetischen Stellungen. Beide neuen Testdateien enthalten je
 14 Fälle. Die gezielten Typ-, Struktur-, Erreichbarkeits- und
 Hint-Prüfungen bestanden. Es gab keine Vergleichsserie.
+
+## Suchverfahren und Risikoprobe in Etappe 3
+
+**Entscheidung für die weitere Prüfung.** Die gleichmäßige Suche
+(`uniform`) ist der erste Kandidat gegen H. Die gezielte Suche
+(`guided`) bleibt als Gegenprobe erhalten. Sie fand andere Folgen,
+erzielte in den geprüften Stellungen aber weder eine frühere Wertung
+noch besseren Schutz oder mehr Restgeld als `uniform`. Für einen Ausbau
+der gezielten Vertiefung fehlt damit der Nachweis. Oldboy bleibt Standard,
+Maestro spielt weiter mit H. Es gab keine Vergleichsserie.
+
+### Was sich in der Suche ändert
+
+Grundlage ist Etappe 2 auf `c7cc721373` mit den Änderungen dieser Etappe.
+Die [private Simulatorauswahl](corp-decision-diagnostics.md#suchvergleich-mit-der-freien-aktionswahl)
+nutzt die freie Aktionswahl von Maestro einschließlich der Empfehlung
+bei zwei Klicks. `reference` steht für H. Die beiden neuen Verfahren
+prüfen auch gleichrangige Fortsetzungen und direkte Einstiege, die
+außerhalb der führenden Empfehlung liegen. Sie halten die Bindungen
+getrennt und teilen das Suchbudget nach ausführbaren Befehlen auf.
+Die [Planmodule](corp-plan-contracts.md#freie-pläne-gemeinsam-bewerten)
+prüfen weiterhin, welche Schritte sie in der erreichten Stellung anbieten
+und für wen eine Zahlung bestimmt ist.
+
+Erst nachdem jede geschützte Bindung ein Ende oder eine benannte Grenze
+erreicht hat, unterscheidet sich die [Verteilung der weiteren Besuche](turn-campaign-planner.md#suchvergleich-von-maestro).
+`uniform` gleicht die Besuchszahlen an. `guided` vertieft bevorzugt
+Modulvorschläge und Wege mit einer offenen Wirkung. Die Bewertung ist gleich.
+Weder zusätzliche Hinweise aus Enemy oder First Blood noch die neue
+Risikomischung fließen in diesen Vergleich ein.
+
+### Entscheidung 8 mit festem Budget
+
+Die gespielte Partie auf Build 14224 begann vor HQ. Die folgenden Ergebnisse
+stammen aus den [synthetischen Nachstellungen](../../../packages/ai/src/simulation/meister-search.native.test.ts)
+mit 45 und 46 Karten in F&E. Die früher nur im Speicher erprobten Änderungen
+gehören zu keiner der drei Varianten.
+
+- **Zulassung.** Alle 17 legalen Aktionen sind zugeordnet. Wegen ungenutzter
+  Klicks scheidet Zugende aus. Ziehen erreicht die Informationsgrenze. Für
+  die übrigen 15 Anfänge liegt je mindestens ein gemessenes Ende vor.
+  H verwendet 60 seiner 64 Besuche. Beide Varianten erreichen alle ersten
+  Enden oder Grenzen nach 47 Besuchen und vertiefen mit den übrigen 17.
+  In der 45er-Stellung entfallen auf jeden messbaren Anfang vier bis fünf
+  Besuche bei `uniform` und drei bis sechs bei `guided`.
+- **Erster Klick.** Mit neun Credits findet H für Datenwall 2.0 am neuen
+  Außenfort einen Weg mit zwei weiteren ICE und −9 Punkten. Beide neuen
+  Suchen finden dort zweimal Grundgeld. Der Preis steigt auf
+  −9 + 3 × 4/45 bzw. −9 + 3 × 4/46. Von elf Credits decken sechs die
+  gemeinsame Abwehr von F&E und Fort. Fünf bleiben für die Entwicklung.
+  Der frühere Termin ist eine [bedingte Aussicht](#was-den-zeitgewinn-belegt).
+  Bei acht Startcredits bleiben vier. Derselbe Geldweg erreicht dann
+  −9 und gewinnt in der 45er-Stellung bei keinem der beiden Verfahren.
+- **Andere Fortwege.** Grundgeld und danach Endloser Korridor vor HQ
+  erhalten einen eigenen Preis von −9. Für Endloser Korridor am neuen Fort
+  und danach Datenmaurer fehlt in der Projektion der aktuelle Auftrag
+  der Wirtschaft. Die Suche meldet `no_current_campaign`. Ein auf ein
+  bestimmtes ICE gerichteter Finanzierungsauftrag darf ebenso wenig ein
+  anderes ICE absichern. Das belegt die gesonderte Ein-Credit-Probe.
+- **Freie Ausführung mit 45 Karten.** H setzt Datenwall 2.0 vor HQ, baut die
+  Datenmaurer ein, aktiviert sie und schützt das belegte Fort mit Endlosem
+  Korridor. Es bleiben acht Credits. Beide Varianten bauen Datenwall 2.0
+  vor das neue Fort. Die Wirtschaft wählt bei beiden folgenden Entscheidungen
+  erneut Grundgeld. Das Fort ist bei der Übergabe frei und die Corp hat elf
+  Credits. Die Aussicht auf die frühere Wertung ordnet keine Folgeaktion an.
+
+### Reichweite und verdrängte Folgen
+
+Die [Entwicklungsproben](../../../packages/ai/src/simulation/meister-development-search.native.test.ts)
+vergleichen den vollständigen Eingang, den Laufzeitspeicher samt aktueller
+Bindung und die Vorgeschichte bis zur ersten Abweichung. Nach einer
+abweichenden Aktion werden keine Klicknummern mehr gepaart. Die Endpunkte
+lassen sich weiterhin am gleichen Spielereignis vergleichen.
+
+| Stellung | Erste abweichende Aktion gegenüber H | Gemeinsamer Prüfpunkt |
+| --- | --- | --- |
+| Eröffnung mit 45 Karten | Neuer Fortbau statt HQ am ersten Klick | Übergabe an den Runner mit elf bzw. acht Credits. Weder Angriff noch Wertung sind dadurch entschieden. |
+| Zwei Projekte, 13 Credits, zwei Klicks | Zunächst bei allen Endloser Korridor und Priorisierte Anforderung. Im nächsten Corp-Zug entwickeln beide Varianten zuerst. H nimmt Grundgeld. | Nach zwei kontrollierten Runner-Pässen und den Pflichtzügen werten alle dieselbe Agenda im Corp-Zug mit `turnSerial` 16 für drei Punkte. Je neun Credits bleiben. |
+| Schutz von HQ | Alle wählen Kortexscanner vor HQ. | Nach zwei vorgegebenen Auszahlungen stoppt die Abwehr den ausgeführten HQ-Run. Die Agenda bleibt auf der Hand, acht Credits bleiben verfügbar. |
+
+Beim ersten Einbau der Stellung mit zwei Projekten stimmen Befehl und
+erreichter Spielzustand überein. Das Plangedächtnis unterscheidet sich
+danach. Deshalb endet der direkte Vergleich mit H dort. Zwei zusätzliche
+Einzelproben stellen den vollständigen H-Speicher einschließlich der
+Ausführungsrechte wieder her. Beim Agendaeinbau bleibt die Wahl gleich.
+Im nächsten Corp-Zug findet H nach Entwicklung höchstens sieben Punkte.
+Beide Varianten finden **zweimal Entwicklung, dann Grundgeld** für acht
+Punkte. Grundgeld vor den beiden Entwicklungen hat ebenfalls acht Punkte.
+Der andere Einstieg erklärt sich durch den erreichten Gleichstand.
+
+- **H gegen jede Variante.** Drei direkt vergleichbare freie Entscheidungen
+  mit einer anderen Wahl. In den zwei gesonderten Entscheidungen mit dem
+  Speicher von H wechselt die Wahl einmal. Keine Doppelzählung späterer Klicks.
+- **Gleichmäßig gegen gezielt.** Drei freie Entscheidungen in der Eröffnung,
+  fünf bei den zwei Projekten und eine vor dem HQ-Run. Alle neun Wahlen
+  stimmen überein. Die zwei Einzelproben mit H-Speicher ändern diesen
+  Befund nicht. Daraus folgt keine Gleichwertigkeit in anderen Stellungen.
+
+Die Tabelle zählt verschiedene beobachtete Aktionsfolgen je Entscheidung
+nach Anfangsbefehl, Aktionsarten, Quellen und Zielorten. Mehrere Bindungen
+derselben Folge zählen hier einmal. Für die fachliche Ausführung bleiben
+sie getrennt. „Entfallen / neu“ bezieht sich jeweils auf H.
+
+| Freie Entscheidung | Folgen H | Folgen gleichmäßig | Entfallen / neu | Folgen gezielt | Entfallen / neu |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Eröffnung, 45 Karten | 15 | 32 | 12 / 29 | 31 | 12 / 28 |
+| Zwei Projekte, erster Einbau | 22 | 24 | 0 / 2 | 24 | 0 / 2 |
+| Agendaeinbau mit H-Speicher | 11 | 11 | 0 / 0 | 11 | 0 / 0 |
+| Entwicklung mit H-Speicher | 27 | 29 | 4 / 6 | 31 | 3 / 7 |
+| HQ-Schutz | 10 | 10 | 0 / 0 | 10 | 0 / 0 |
+
+In der Eröffnung bleiben also nur drei der 15 bisherigen Folgen erhalten,
+obwohl alle 15 Einstiege weiter messbar sind. Zwei Folgen erreicht nur
+die gleichmäßige Suche, eine nur die gezielte. Der Verlust anderer
+Fortsetzungen bleibt ein Risiko für die Spielstärke.
+
+### Aufwand der drei Verfahren
+
+Die [Vorschau](controller-contract.md#corporation-ki) verwendet innerhalb
+einer Entscheidung die von der Engine bestätigte Stellung des exakten
+Pfads erneut. Bei H entfallen in der Eröffnung die bisherigen 74 erneuten
+Aktionsanwendungen für bereits geprüfte Schritte. Einmal bestätigte
+Zustände erlauben weiterhin neue Auskünfte zu der erreichten Stellung.
+So entstehen bei den zwei Projekten allein aus diesen Auskünften 402 bzw.
+426 Anwendungen. Der Server prüft dabei keinen früheren Schritt erneut.
+
+| Erster Vergleich | Anfragen H / gleichmäßig / gezielt | Serverseitige Aktionsanwendungen H / gleichmäßig / gezielt |
+| --- | ---: | ---: |
+| Eröffnung, je 45 und 46 Karten | 435 / 1.007 / 1.024 | 119 / 127 / 127 |
+| Zwei Projekte | 270 / 341 / 341 | 487 / 515 / 515 |
+| HQ-Schutz | 15 / 15 / 15 | 25 / 25 / 25 |
+
+Auf den Abgleich einer Fortsetzung gegen eine legale Aktion entfallen
+in der Eröffnung 329 / 910 / 926 Anfragen ohne Aktionsanwendung. Die
+[Zeitmessung im Server](../../../apps/server/src/meister-decision-cost.native.test.ts)
+lief getrennt von den Zählern. Sechs Runden je Verfahren in wechselnder
+Reihenfolge nach dem Aufwärmen. Vom Bau der Eingabe bis zur Übernahme des
+Plangedächtnisses, ohne künstliche Wartezeit, Ausführung oder Speicherung.
+
+| Stellung | H einzeln / parallel | Gleichmäßig einzeln / parallel | Gezielt einzeln / parallel |
+| --- | ---: | ---: | ---: |
+| Eröffnung | 1.189 / 1.786 ms | 1.036 / 1.594 ms | 1.061 / 1.565 ms |
+| Zwei Projekte | 1.595 / 1.569 ms | 1.689 / 1.633 ms | 1.720 / 1.634 ms |
+| HQ-Schutz | 242 / 450 ms | 245 / 374 ms | 244 / 363 ms |
+
+Mediane auf dem lokalen Rechner. Einzeln lief die Eröffnung mit 45 Karten,
+parallel liefen 45 und 46 Karten zusammen. Für diesen Parallelwert liegen
+zwölf Einzelzeiten je Verfahren vor, für alle anderen Werte je sechs.
+Die zwei Projekte und der HQ-Schutz liefen im Parallelfall gleichzeitig.
+Der Aufwand beider Varianten liegt in diesen Proben nahe beieinander.
+Gegenüber H sind sie in der Eröffnung schneller und bei den zwei Projekten
+langsamer. Die Stichprobe trägt keine Aussage zu seltenen Verzögerungen,
+ganzen Partien oder dem VPS. Die [Zeitgrenzen](#entscheidungen-vor-dem-spielvergleich)
+bleiben dem Projektinhaber vorbehalten.
+
+### Getrennte Prüfung der Risikoneigung
+
+Nach zwei vorgegebenen Geldklicks bleiben elf Credits und ein freier
+Klick. Die [Risikoprobe](../../../packages/ai/src/simulation/corp-opening-variation.ts)
+vergleicht Datenwall 2.0 vor dem neuen Außenfort und vor HQ. In beiden
+Fällen kosten die gemeinsam finanzierbaren ICE sechs Credits. Aktuell
+ist keine Agenda in HQ gefährdet. Das Fort eröffnet für vier von 45 Karten
+die frühere Wertung. Der Schutz von HQ verhindert in der Gegenprobe den
+tatsächlichen Zugriff. Unterbleibt der Angriff, hat die Corp für diesen
+Schutz auf die frühere Gelegenheit verzichtet.
+
+Der Abstand beträgt rund 0,267 Punkte. Die [festgelegte Versuchsregel](#ausgewogene-risikoneigung-und-zusätzliche-hinweise)
+ergibt drei Anteile für das Fort und einen für HQ. Der Vergleich selbst
+zieht keinen Zufall. Nur die [isolierte Ausführungsprobe](../../../packages/ai/src/simulation/meister-opening-risk.native.test.ts)
+nutzt den privaten Zufallsstrom der Engine. Bei vier festen Seeds kommen
+beide Aktionen vor. Die Spielzufallsfolge bleibt unverändert, das Replay
+reproduziert die Wahl. Ein Credit weniger beseitigt die frühere
+Wertungsmöglichkeit und damit die Mischung. Auch Vorrang, veraltete
+Bindung und zu großer Abstand schließen sie aus. Die Probe gilt nur für
+diese Art der freien Wahl. Eine allgemeine Stilwahl ist weiterhin offen.
+
+### Nachweise und Grenze von Etappe 3
+
+Die [Simulatorprobe](../../../packages/ai/src/simulation/meister-simulator.native.test.ts)
+prüft einen kurzen Partiebeginn mit Replay und verwirft abweichende
+Versuchseinstellungen. Die Suchtests prüfen auch umgekehrte und doppelte
+Angebote, getrennte Empfänger sowie veraltete und ungültige Befehle.
+Für die privaten Rohdaten im Hauptcheckout dient
+`docs/Berichte/Projekt-Meister/Suchvergleich-c7cc721373/`. Zur Wiederholung
+`MEISTER_PATH_REPORT` für die Entwicklungsproben und `MEISTER_SEARCH_REPORT`
+für die Servermessung jeweils im Testprozess auf eine neue private
+JSONL-Datei setzen.
+
+Vor einer Ausweitung bleiben die [Voraussetzungen des Zwischenvergleichs](#zwischenvergleich-vor-der-ausweitung)
+maßgeblich. Die wenigen Entwicklungsstellungen belegen einen Unterschied
+in der Suche. Über den Anteil betroffener Entscheidungen auf frischen
+Starts und den Einfluss auf Siege ist noch keine Aussage möglich.
