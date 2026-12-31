@@ -156,6 +156,11 @@ Alle temporären Pools sind bereits im angezeigten Guthaben enthalten.
 Eine Zahlung wird daher nur einmal zugeordnet: zuerst dem aktuellen
 Tracepool, danach dem Runpool, zuletzt dem Installations-/Rez-Pool des Zuges.
 Die jeweilige Abschlussbereinigung entfernt ausschließlich ungenutzte Reste.
+Beim [erzwungenen Korp-Verlust](../../../packages/engine/src/ability-engine/credit-loss.ts)
+verbraucht die Engine zuerst das Guthaben außerhalb des Run-Anteils.
+Nur der darüber hinausgehende Verlust mindert den verbleibenden Run-Anteil.
+Ein späterer Gewinn erhöht ihn nicht. Der öffentliche Rückgabebeleg nennt
+den tatsächlich verbliebenen Betrag.
 
 ## Exklusive Operationseffekte beim Ausspielen
 

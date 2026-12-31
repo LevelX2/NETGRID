@@ -220,14 +220,14 @@ twice when resolving one choice. Reuse remains a small follow-up.
 [P28](architecture/engine/proper-engine.md#lokale-abnahme-von-p28)
 confirmed three defects, now fixed on local `main`. The
 [five P28 decisions](architecture/engine/proper-engine.md#fachentscheidungen-zu-p28)
-identify four further corrections. Restore the normal ability window
-between Edgerunner installs, resolve AI Board Member before the mandatory
-draw, report only the remaining temporary credits and stop subsequent
-repayments at flatline. The plan selection and direct hand growth
-contracts stand. No incorrect AI decision was reproduced.
-[U51 to U54](architecture/engine/proper-engine.md#p2-aufträge-u51-bis-u54)
-are queued with Dot at P2 against `ea08b3ab21`. Each fix requires an
-independent patch and local review.
+identify four further corrections. The plan selection and direct hand
+growth contracts stand. No incorrect AI decision was reproduced in those
+two cases. The decisions and [four P2 orders](architecture/engine/proper-engine.md#p2-aufträge-u51-bis-u54)
+are on local `main` at `77510a938b`. U51 and U52 passed local review in
+the worktree. Only the remaining temporary credits are returned, and
+flatline stops further payments and pending rewards. U53 is ready for
+local review of AI Board Member before the mandatory draw. U54 remains
+blocked on AI plan coverage between Edgerunner installs.
 [P29](architecture/engine/proper-engine.md#lokale-abnahme-von-p29)
 verified all 26 assigned paths and distinguished eight later changes.
 All 65 focused tests and an additional numbered Mystery Box offer check

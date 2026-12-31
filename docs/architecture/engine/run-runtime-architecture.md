@@ -254,6 +254,12 @@ ihnen aber nicht zurückimportiert.
 
 ## Nicht offensichtliche Verträge
 
+- Endet die Partie während der Run-Abrechnung, enthält der Beleg genau
+  die bis dahin ausgeführten Zahlungen einschließlich der Zahlung, deren
+  Schaden die Partie beendet. Weitere Rückzahlungen, vorgemerkte Gewinne
+  und Folgeauswahlen entfallen. Das Verwerfen des Runs bei bereits
+  feststehendem Gewinner löst keine weitere Abrechnung aus.
+
 - Ein aktueller ICE-Stärkeschub mit deklarierter `encounterEndCounter`-Folge
   bindet die spätere Markerwirkung an genau diese Begegnung und ICE-Instanz.
   Der gemeinsame Encounterabschluss entfernt den Bonus und vergibt die Marker

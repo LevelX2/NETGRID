@@ -22,7 +22,7 @@ Projekt. Der [Optimierungsplan](#optimierungsplan-über-paketgrenzen-hinweg)
 führt dafür eigene Gegenproben. Auch eine fehlerfreie Mechanik kommt für
 eine Vereinfachung infrage.
 
-**Stand vom 31.12.2026.** [RGE-U01](https://chatgpt.com/space/page_d2debf3f78148191a20d76ecb617e92e), der [Pilot RGE-U02](#pilot-rge-u02)
+**Stand vom 01.01.2027.** [RGE-U01](https://chatgpt.com/space/page_d2debf3f78148191a20d76ecb617e92e), der [Pilot RGE-U02](#pilot-rge-u02)
 und die 29 bestätigten HIGH-Gruppen bis einschließlich RGE-13 sind auf
 lokalem `main` enthalten. Auf den Pilot und die fünf [Korrekturen aus RGE-13](#auswertung-rge-13)
 in `189b505a2c` folgten RGE-U03, U04 und U06 in `e8c1746aaa`.
@@ -140,7 +140,9 @@ bleiben vom historischen Prüfumfang getrennt.
   sind mit `bb5cb44061` auf lokalem `main`. [U46](#lokale-abnahme-von-u46)
   ist mit `0c0f9ea837` auf lokalem `main`. [U47](#lokale-abnahme-von-u47)
   ist mit `474f761b72` auf lokalem `main`. [U48 bis U50](#gemeinsame-lokale-abnahme-von-u48-bis-u50)
-  sind mit `325d8a99e7` ebenfalls lokal integriert.
+  sind mit `325d8a99e7` ebenfalls lokal integriert. Die P28-Entscheidungen
+  und vier Folgeaufträge sind mit `77510a938b` auf lokalem `main`.
+  [U51 und U52](#p2-aufträge-u51-bis-u54) sind im Worktree abgenommen.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -150,15 +152,16 @@ bleiben vom historischen Prüfumfang getrennt.
 
 ### Offene Arbeiten nach U39
 
-**Stand vom 31.12.2026.** Der Optimierungsplan ist mit `51fa0304f2` auf
-lokalem `main` integriert. U01 bis U50 sind abgenommen. Die 36 ursprünglichen
+**Stand vom 01.01.2027.** Der Optimierungsplan ist mit `51fa0304f2` auf
+lokalem `main` integriert. U01 bis U52 sind abgenommen. Die 36 ursprünglichen
 HIGH-Befunde und die drei später bestätigten Fehler aus P17 und P19 sind
 korrigiert. Die [neun Folgeaufträge](#dot-aufträge-nach-u39) wurden als
 fünf P2- und vier P3-Aufträge eingereiht und sind abgenommen.
 Die drei zuerst bestätigten Fehler aus P28 sind auf lokalem `main`
 behoben. Die fünf [Fachentscheidungen zu P28](#fachentscheidungen-zu-p28) ergeben
-vier weitere Korrekturen. Die [P2-Aufträge U51 bis U54](#p2-aufträge-u51-bis-u54)
-liegen bei Dot. Für Zugplan und Handreserve ist kein Fehler nachgewiesen.
+vier weitere Korrekturen. Von den [P2-Aufträgen U51 bis U54](#p2-aufträge-u51-bis-u54)
+steht bei U53 die lokale Abnahme aus. U54 ist bei der KI-Planung blockiert.
+Für Zugplan und Handreserve ist kein Fehler nachgewiesen.
 Den aktuellen Bearbeitungsstand
 führen die [Auftragsliste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
 und die verlinkten Arbeitsseiten.
@@ -864,17 +867,17 @@ freies Guthaben vorhanden war. Bei einer echten Zahlung bleibt die
 [bestehende Reihenfolge](ability-contract-structure.md) erhalten.
 Den Run-Rest bereits [beim Verlust](../../../packages/engine/src/ability-engine/credit-loss.ts)
 um den über das freie Guthaben hinausgehenden Anteil mindern. Ein späterer
-Gewinn füllt ihn nicht auf. Bei [Runende](../../../packages/engine/src/game/run/run-end-cleanup.ts#L923-L985)
+Gewinn füllt ihn nicht auf. Bei [Runende](../../../packages/engine/src/game/run/run-end-cleanup.ts)
 nur diesen Rest zurückgeben und ausweisen.
 
-**Abweichung.** `runAccess("p28-boot-wreck")`, Runner acht Credits,
+**Ausgangsbefund vor U51.** `runAccess("p28-boot-wreck")`, Runner acht Credits,
 Korp drei, 317 im Grip, 116 aktiv in `r1`, 491 inaktiv vor HQ. Auf HQ
 laufen, bei Annäherung 116 nutzen, ICE nicht rezzen, Run fortsetzen und
 in den übrigen Fenstern passen. Alle fünf Wege über je sieben Ereignisse
 bestehen Zustandsprüfung und Replay. Der öffentliche Beleg weist auch
 bei weniger als zwei verbleibenden Credits die volle Rückgabe aus.
 
-| Runner zahlt | Korp verliert | Rückgabe Ist | Rückgabe Soll | Korp danach | Replay |
+| Runner zahlt | Korp verliert | Rückgabe vor U51 | Rückgabe mit U51 | Korp danach | Replay vor U51 |
 | ---: | ---: | ---: | ---: | ---: | --- |
 | 1 | 1 | 2 | 2 | 2 | `fnv1a:6a608972` |
 | 3 | 3 | 2 | 2 | 0 | `fnv1a:079a54c2` |
@@ -889,7 +892,7 @@ anderen Quelle entfällt. Nach dem Sieg nur noch den Endzustand sichern,
 keine weitere Abbuchung, kein Schaden, keine Auswahl. Das Verwerfen
 eines Runs bei vorzeitigem Spielende startet keine Abrechnung.
 
-**Abweichung.** Die [Schleife](../../../packages/engine/src/game/run/run-end-credit-repayment.ts)
+**Ausgangsbefund vor U52.** Die [Schleife](../../../packages/engine/src/game/run/run-end-credit-repayment.ts)
 stoppt nur weiteren Schaden. Zwei Gegenproben mit der
 [Auto-Inject-Stellung](../../../tests/cards/celeritine-auto-inject/fixture.ts),
 zwei installierten Kopien, null Startcredits und leerem Grip beim Schaden
@@ -904,19 +907,42 @@ Endstand und den Beleg, der Gewinner stimmt.
 
 #### P2-Aufträge U51 bis U54
 
-Am 31.12.2026 in dieser Reihenfolge als **BEREIT · P2** im Netgrid-Space
-eingereiht und auf allen vier Seiten sowie in der Liste geprüft. Für jeden
-Auftrag gilt derselbe [GitHub-Stand `ea08b3ab21`](https://github.com/LevelX2/NETGRID/commit/ea08b3ab219f82905b674a5185eaf600dd0f6f07).
-Die Auftragsseiten enthalten die lokalen Entscheidungen und Gegenproben
-von `325d8a99e7`. Dot reproduziert sie vor der jeweiligen Änderung und
-liefert vier unabhängig anwendbare Patches. Die lokale Abnahme steht aus.
+Die vier P2-Aufträge vom 31.12.2026 beziehen sich auf den
+[GitHub-Stand `ea08b3ab21`](https://github.com/LevelX2/NETGRID/commit/ea08b3ab219f82905b674a5185eaf600dd0f6f07)
+und die Gegenproben auf `325d8a99e7`. Stand am 01.01.2027
 
-| Auftrag | Entscheidend für die Abnahme |
+| Auftrag | Ergebnis und offene Prüfung |
 | --- | --- |
-| [U51 · Credit-Verlust](https://chatgpt.com/space/page_95d7ec576440819190a9f86b5b063051) | Freies Korp-Guthaben zuerst belasten. Nach Verlust von vier der fünf Credits bleibt genau einer für die Rückgabe. Alle fünf Belege aus 5a prüfen. |
-| [U52 · Spielende](https://chatgpt.com/space/page_5029d5a2e0c88191ab8489269ffd1b96) | Nach Flatline keine weiteren Abbuchungen. Beide Folgen aus 5b mit Endbestand, Zahlungsbelegen und Replay vergleichen. |
-| [U53 · AI Board Member](https://chatgpt.com/space/page_0af3061fa8f881918989db98513d95d9) | Jede Kopie vor der Pflichtziehung einzeln entscheiden. Alle vier Antwortkombinationen, Wiederaufnahme und automatische Ziehung prüfen. |
-| [U54 · Edgerunner](https://chatgpt.com/space/page_822d7b5459c4819180616ef24c92111f) | Nach der Installation von 116 muss der Rez bei zwei verbleibenden Installationen möglich sein. Priorität, Wertung und Rückkehr in die Folge prüfen. |
+| [U51 · Credit-Verlust](https://chatgpt.com/space/page_95d7ec576440819190a9f86b5b063051) | Lokal abgenommen in `56796f0c47`. Alle fünf Belege aus 5a und die Nullzahlung stimmen. |
+| [U52 · Spielende](https://chatgpt.com/space/page_5029d5a2e0c88191ab8489269ffd1b96) | Lokal abgenommen in `d731c80e00`. Nach Flatline bleiben in den beiden Fällen aus 5b sechs bzw. drei Credits. |
+| [U53 · AI Board Member](https://chatgpt.com/space/page_0af3061fa8f881918989db98513d95d9) | Geliefert. Lokal alle vier Antwortkombinationen der beiden Kopien vor der Pflichtziehung, Wiederaufnahme und automatische Ziehung prüfen. |
+| [U54 · Edgerunner](https://chatgpt.com/space/page_822d7b5459c4819180616ef24c92111f) | Blockiert. Dot meldet in fünf von fünf KI-Gegenproben `missing_plan_module_coverage`. Vor der Abnahme die KI-Planung an das Rez-Fenster nach Installation von 116 bei zwei übrigen Installationen anbinden und Priorität, Wertung und Fortsetzung prüfen. |
+
+**Gemeinsame Abnahme von U51 und U52.** Alle sechs Anlagen und beide
+Zielbäume geprüft. Auf `77510a938b` scheiterten vor der Korrektur sechs
+von zehn neuen Engine-Fällen zu U51, alle acht zu U52 und alle sieben
+neuen Chronikfälle. Mit beiden Änderungen bestanden 74 gezielte Engine-
+und 19 Chronikfälle einschließlich beider Spielersichten in DE, EN und FR.
+
+- **U51.** Der [Verlust](../../../packages/engine/src/ability-engine/credit-loss.ts)
+  mindert den Run-Anteil erst nach Verbrauch des freien Guthabens. Spätere
+  Gewinne erhöhen die Rückgabe nicht. Freiwillige Rez-Zahlungen, gehostete
+  Credits und Erstattung des tatsächlichen Verlusts wurden getrennt geprüft.
+  Die Runner-Sicht bleibt bei zwei unterschiedlichen verdeckten HQ-Karten
+  gleich. Die Chronik ergänzt die bestehende Liste um Beträge und Quelle.
+- **U52.** Die [Abrechnung](../../../packages/engine/src/game/run/run-end-credit-repayment.ts)
+  belegt noch die Zahlung, die zum tödlichen Treffer führte. Spätere
+  Verpflichtungen entfallen. Bei vorherigem Spielende startet sie gar nicht.
+  Auch der vorgemerkte Gewinn für Tokyo-Chiba entfällt. Der Korp behält fünf
+  Credits. Endstände, Belege, fehlende Folgeangebote und Replays stimmen.
+
+Die gezielten Typprüfungen einschließlich der Web-Sprachdeklarationen,
+Paketgrenzen, Engine-Struktur, ChoiceSource und i18n bestanden.
+`check:engine-credit-gain-boundary` meldet auf unverändertem `77510a938b`
+und mit beiden Patches dieselbe Zeile in
+[`cumulative-tag-avoidance-fixture.ts`](../../../packages/engine/src/test-fixtures/cumulative-tag-avoidance-fixture.ts).
+Separat klären, wie die Pfadprüfung `test-fixtures/` direkt unter `src`
+erfasst.
 
 Für Zugplan und Handreserve genügen die bestehenden Verträge mit den
 oben beschriebenen Prüfgrenzen.
