@@ -11,6 +11,7 @@ import {
   breakRdWall,
   defendRun,
   passRunnerAndDraw,
+  projectedWindowRisk,
 } from "./meister-money-clicks.test-support";
 
 it.each([521, 451])(
@@ -39,6 +40,7 @@ it.each([521, 451])(
       const fort = state.corp.servers.find((s) => s.id === "r2")!;
       expect(fort.root).toHaveLength(1);
       expect(state.corp.credits).toBe(17);
+      expect(state.cardInstances[fort.root[0]!]!.advancementCounters).toBe(0);
       state = play(state, read(state, "corp", "end_turn"));
       state = saveToEleven(state);
       state = passRunnerAndDraw(state);
@@ -48,8 +50,27 @@ it.each([521, 451])(
       const rows = validateCompetitionPriceReceipt(c).rows!;
       const chosen = rows.find((row) => row.index === c.selected)!;
       state = after.state;
-      for (let i = 0; i < 2; i++)
-        state = diagnose(state, "Maestro", corp, true, true).state;
+      const planned = c.options[c.selected]!.outlook!.steps.map(
+        (step) => step.type,
+      );
+      for (let i = 1; i < 3; i++) {
+        const result = diagnose(state, "Maestro", corp, true, true);
+        const decision = result.summary.probe.search!.strategicChoice!;
+        validateCompetitionPriceReceipt(decision);
+        expect(
+          decision.options[decision.selected]!.outlook!.steps.map(
+            (step) => step.type,
+          ),
+        ).toEqual(planned.slice(i));
+        state = result.state;
+      }
+      const { risk } = projectedWindowRisk(state);
+      expect(risk).toMatchObject({
+        knowledge: "known",
+        terminalAccessPossible: draw !== 451,
+        maximumAccessiblePoints: draw === 451 ? 0 : 8,
+        jointRezCredits: draw === 451 ? 11 : 7,
+      });
       state = play(state, read(state, "corp", "end_turn"));
       if (draw === 451) {
         expect(chosen.attack).toMatchObject({
@@ -74,13 +95,36 @@ it.each([521, 451])(
         state = defendRun(state, fort.ice[0]!);
         expect(state.corp.credits).toBe(3);
         expect(state.cardInstances[fort.root[0]!]!.advancementCounters).toBe(2);
+        expect(planned).toEqual([
+          "install_card",
+          "advance_card",
+          "advance_card",
+        ]);
+        state = passRunnerAndDraw(state);
+        for (let i = 0; i < 4; i++) {
+          const result = diagnose(state, "Maestro", corp, true, true);
+          expect(
+            result.summary.legal.find((a) => a.id === result.summary.choice),
+          ).toMatchObject({
+            type: i === 3 ? "score_agenda" : "advance_card",
+            source: fort.root[0],
+          });
+          state = result.state;
+        }
+        expect(state.corp.scoreArea).toContain(fort.root[0]);
+        expect(state.corp.credits).toBe(0);
       } else {
         expect(chosen.attack).toMatchObject({
           rd: 1,
           maximum: 8,
           terminal: true,
         });
-        expect(state.cardInstances[fort.root[0]!]!.advancementCounters).toBe(3);
+        expect(planned).toEqual([
+          "advance_card",
+          "advance_card",
+          "gain_credit",
+        ]);
+        expect(state.cardInstances[fort.root[0]!]!.advancementCounters).toBe(2);
         for (const agenda of cards.slice(1)) {
           expect(state.corp.rd[0]).toBe(agenda);
           state = breakRdWall(state);

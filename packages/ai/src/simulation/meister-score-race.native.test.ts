@@ -389,6 +389,24 @@ it.each([
           (a) => a.id === result.summary.choice,
         )!;
         steps.push([pick.type, pick.definition, pick.target]);
+        if (!multiAccess && runnerCredits === 5) {
+          const c = result.summary.probe.search!.strategicChoice!;
+          validateCompetitionPriceReceipt(c);
+          expect(
+            c.options[c.selected]!.outlook!.steps.map((step) => step.type),
+          ).toEqual(
+            ["install_card", "install_card", "play_operation"].slice(click),
+          );
+          if (click === 2)
+            expect(c.competition).toMatchObject({
+              tieBreak: {
+                method: "funded_turn",
+                comparisons: expect.arrayContaining([
+                  { against: c.reference, criterion: "score_margin", delta: 3 },
+                ]),
+              },
+            });
+        }
         if (multiAccess && click > 0) {
           const c = result.summary.probe.search!.strategicChoice!;
           expect(c.block).toBeNull();
@@ -419,7 +437,7 @@ it.each([
               ...(runnerCredits === 5
                 ? [
                     ["install_card", 424, "r2"],
-                    ["advance_card", 424, undefined],
+                    ["play_operation", 493, undefined],
                   ]
                 : [
                     ["install_card", 567, "rd"],
@@ -428,7 +446,7 @@ it.each([
             ],
       );
       expect(state.corp.credits).toBe(
-        multiAccess ? 14 : runnerCredits === 5 ? 12 : 8,
+        multiAccess ? 14 : runnerCredits === 5 ? 17 : 8,
       );
       const protectedAgenda = state.corp.servers.find((s) => s.id === "r2")
         ?.root[0];
@@ -438,7 +456,7 @@ it.each([
       ).toBe(true);
       if (!multiAccess && runnerCredits === 5) {
         expect(state.cardInstances[protectedAgenda!]!.advancementCounters).toBe(
-          1,
+          0,
         );
         const scanner = state.corp.servers.find((s) => s.id === "r2")!.ice[0]!;
         state = play(state, read(state, "corp", "end_turn"));
@@ -447,14 +465,14 @@ it.each([
           read(state, "runner", "start_run", undefined, "r2"),
         );
         state = defendRun(state, scanner);
-        expect(state.corp.credits).toBe(5);
-        for (const actions of [4, 2]) {
+        expect(state.corp.credits).toBe(10);
+        for (const actions of [4, 4]) {
           state = passRunnerAndDraw(state);
           for (let i = 0; i < actions; i++)
             state = diagnose(state, "Maestro", corp, true, true).state;
         }
         expect(state.corp.scoreArea).toContain(protectedAgenda);
-        expect(state.corp.credits).toBe(1);
+        expect(state.corp.credits).toBe(6);
       }
       verifyReplay(opening, state);
     } finally {

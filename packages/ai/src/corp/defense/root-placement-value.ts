@@ -6,6 +6,7 @@ import {
   corpScoreProjectReservesSlotAfterCampaign,
 } from "../../runtime/corp-scoreline/score-hand-support";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
+import { creditDiversionProfile } from "../economy/credit-diversion-investment";
 import { readCampaignIncome } from "../economy/campaign-income-facts";
 import { corpUnsuccessfulRunIncomeProfile } from "../economy/unsuccessful-run-income";
 import { campaignTrashEffort } from "../economy/deferred-start-campaign";
@@ -24,6 +25,7 @@ export function assessRootPlacement(
   action: LegalAction,
   forecast: CorpTurnForecast,
   projects: readonly CorpScoreProjectSignal[],
+  step: ReturnType<CorpTurnForecast["start"]>,
 ) {
   const v = input.playerView;
   if (action.type !== "install_card" || action.payload?.placement !== "root")
@@ -36,8 +38,11 @@ export function assessRootPlacement(
     card.trashCost === undefined
   )
     return;
-  const step = forecast.start(action.actionId);
-  if (!step.known || step.terminal) return;
+  // Bind activation and defense to the selected final branch. Only the
+  // installation payment belongs to the first step, not later income.
+  const install = forecast.start(action.actionId);
+  if (!install.known || install.terminal || !step.known || step.terminal)
+    return;
   const target = action.payload.serverId;
   const site = step.view.servers.find(
     (s) =>
@@ -178,8 +183,9 @@ export function assessRootPlacement(
         ? { afterActivation: trashCost(afterActivation) }
         : {}),
     },
-    spent: v.own.credits - step.view.own.credits,
+    spent: v.own.credits - install.view.own.credits,
     activationVisits: rez ? 1 : 0,
+    ...(creditDiversionProfile(card) ? { investment: true as const } : {}),
     ...(exact ? { activation: rez!.credits, impact, supportRisk, income } : {}),
   };
 }

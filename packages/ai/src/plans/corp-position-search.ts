@@ -237,6 +237,7 @@ export function positionOutlooks(
   forecast: CorpTurnForecast & {
     // Opt-in comparison evidence, local to this forecast. Never serialized.
     windows?: WeakMap<object, ReturnType<CorpTurnForecast["wait"]>>;
+    rootEnds?: WeakMap<object, CorpTurnStep>;
     openingFort?: true;
     compareDefense?: import("../simulation/corp-funded-window").DefenseComparison;
   },
@@ -1193,7 +1194,10 @@ export function positionOutlooks(
           : branches.length
             ? "expanded"
             : "no_successor";
-    if (stop === "turn_complete") forecast.windows?.set(after, q.runnerWindow);
+    if (stop === "turn_complete") {
+      forecast.windows?.set(after, q.runnerWindow);
+      if (steps[0]?.inactiveRoot) forecast.rootEnds?.set(after, q);
+    }
     const measurement =
       fairComparison &&
       collection === "competition" &&

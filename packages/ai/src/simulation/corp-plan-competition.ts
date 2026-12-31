@@ -5,7 +5,7 @@ import { drawInventory } from "../corp/hand-management/stock-draw-terms";
 import { beatsHeldDraw, preparedHand, reviewHandDraws } from "./corp-hand-outlook";
 import { assessRootPlacement } from "../corp/defense/root-placement-value";
 import type { CorpTurnForecast, CorpTurnStep } from "@netgrid/engine";
-import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import { isRemoteServerId, type AiDecisionInput, type LegalAction } from "@netgrid/shared";
 import { currentLegalActionsById } from "../actions/current-legal-action";
 import { inactiveCampaignTerms } from "../corp/economy/deferred-start-campaign";
 import type {
@@ -737,6 +737,7 @@ export function preparePlanCompetition(
     hqHold || earlyFort ? new WeakMap() : undefined;
   const forecast: CorpTurnForecast & {
     windows?: HoldWindows;
+    rootEnds: WeakMap<object, CorpTurnStep>;
     openingFort?: true;
     compareDefense?: DefenseComparison;
   } = {
@@ -744,6 +745,7 @@ export function preparePlanCompetition(
       ? { compareDefense: compareFundedDefense(discount, runs) }
       : {}),
     ...(windows ? { windows } : {}),
+    rootEnds: new WeakMap(),
     ...(earlyFort ? { openingFort: true as const } : {}),
     ...engine,
     start(id) {
@@ -1216,11 +1218,11 @@ export function preparePlanCompetition(
       // Reserve a complete round or abstain for all sites, regardless of order.
       const reviewRoots =
         freeComparison && searchCoverage && !partial && !transfer && !soleRd &&
-        v.own.clicks === 1 &&
+        v.own.clicks >= 1 && v.own.clicks <= 3 &&
         searchCoverage.reduce((count, row) => count + row.visits, 0) +
           selected.filter((slot) => {
             const path = offers[slot]!.outlook?.steps;
-            return path?.length === 1 && path[0]?.inactiveRoot;
+            return path?.[0]?.inactiveRoot;
           }).length <=
           projectionLimit;
       const rows = selected.map<Price>((slot, i) => {
@@ -1296,12 +1298,12 @@ export function preparePlanCompetition(
         if (estimates) estimates[index]!.economy = economy;
         const root =
           reviewRoots &&
-          options[index]!.outlook?.steps.length === 1 &&
           options[index]!.outlook?.steps[0]?.inactiveRoot
             ? currentLegalActionsById(s.input).get(entries[index]!.binding.action)
             : undefined;
-        const placement = root
-          ? assessRootPlacement(s.input, root, forecast, s.domain.scoreProjects)
+        const rootEnd = root && forecast.rootEnds.get(end);
+        const placement = root && rootEnd
+          ? assessRootPlacement(s.input, root, forecast, s.domain.scoreProjects, rootEnd)
           : undefined;
         return {
           index,
@@ -1407,6 +1409,44 @@ export function preparePlanCompetition(
             : {}),
         };
       });
+      // Only compare displacement for this exact held agenda and its
+      // measured alternative. A second vacant ICE fort defeats uniqueness.
+      const priorRoot = rows.find(row => row.index === reference);
+      const old = priorRoot?.placement;
+      if (old && priorRoot.hold && holding && installs && compareTurns &&
+          s.input.profileId === "corp-maestro-v0.1-hard" &&
+          v.servers.some(site => site.id === old.server && site.ice.length &&
+            !visibleInstalledRoot(site).length)) {
+        const path = options[reference]!.outlook!;
+        const site = windows?.get(path.after);
+        if (site?.complete && !site.projectedView.servers.some(other =>
+            other.id !== old.server && isRemoteServerId(other.id) &&
+            other.ice.length && !visibleInstalledRoot(other).length) &&
+            path.steps.slice(1).every(step => step.type === "gain_credit")) {
+          for (const row of rows) {
+            const card = installs.get(row.index);
+            const held = card && holding.usable.get(card)?.get(path.after);
+            if (!held || !path.after.attack || row.schedule?.points !== held.points ||
+                (row.additionalProject && !row.additionalProject.counted) ||
+                !(row.protected || (row.contested?.funded && !row.contested.theftWins)))
+              continue;
+            const action = currentLegalActionsById(s.input).get(entries[row.index]!.binding.action);
+            if (action?.payload?.serverId !== old.server || action.payload.rootReplacement)
+              continue;
+            // The held quote may already include extra defense at a
+            // different site. Charge the larger reserve once, never both.
+            const included = held.site?.status === "protected" ? held.site.extra : 0;
+            const extraRez = Math.max(0,
+              row.schedule.jointRez - path.after.attack.rez - included);
+            if (held.balance < extraRez) continue;
+            priorRoot.siteUse = {
+              route: row.index, required: held.required, points: held.points,
+              balance: held.balance - extraRez,
+            };
+            break;
+          }
+        }
+      }
       // Only measured, selected endings. This observation does not add
       // votes, extend the search, or change any action's primary price.
       if (independentActions && windows)
@@ -1627,7 +1667,7 @@ export function preparePlanCompetition(
           ranked.tieBreak = tie;
           ranked.leaders = [tie.selected];
         }
-        if (tie || prefersMeasuredPlan(rows, ranked.leaders, measuredSearch, iceSearch?.estimate))
+        if (tie || prefersMeasuredPlan(rows, ranked.leaders, measuredSearch, options, iceSearch?.estimate))
           ranked.reason = "change";
       }
       const offense = singleProject

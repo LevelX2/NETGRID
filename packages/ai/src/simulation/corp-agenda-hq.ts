@@ -163,7 +163,11 @@ export function compareHolding(
   // one. Keep each copy's actual clock private, keyed by its endpoint.
   type Window = ReturnType<typeof priceHeldAgenda>["hold"]["window"];
   const byAgenda = new Map<string, Map<object, Window>>();
-  const done = { status: "known" as const, values, byAgenda };
+  const usable = new Map<
+    string,
+    WeakMap<object, ReturnType<typeof priceHeldAgenda>["hold"]>
+  >();
+  const done = { status: "known" as const, values, byAgenda, usable };
   if (
     lines.some(
       ({ outlook: o }) =>
@@ -204,6 +208,11 @@ export function compareHolding(
   for (const agenda of [...agendas].sort()) {
     const clocks = agendas.size > 1 ? new Map<object, Window>() : undefined;
     if (clocks) byAgenda.set(agenda, clocks);
+    const funded = new WeakMap<
+      object,
+      ReturnType<typeof priceHeldAgenda>["hold"]
+    >();
+    usable.set(agenda, funded);
     const delay = scoreDelayOnInstall(input, agenda);
     if (delay === undefined) return open("hq_install_timing");
     for (const end of ends) {
@@ -238,6 +247,13 @@ export function compareHolding(
           : undefined,
       );
       clocks?.set(end, held.hold.window);
+      // Only a nominal deadline. Even a funded copy can be stolen.
+      if (
+        held.hold.window !== "none" &&
+        !held.hold.funding &&
+        held.hold.balance >= 0
+      )
+        funded.set(end, held.hold);
       const previous = values.get(end);
       if (!previous || held.hold.credited > previous.hold.credited)
         values.set(end, held);
