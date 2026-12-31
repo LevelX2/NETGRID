@@ -492,6 +492,18 @@ export function cleanupEmptyRemotes(state: GameState): void {
   );
   if (collapsedServerIds.length > 0) {
     const collapsed = new Set(collapsedServerIds);
+    // These counters belong to the lifetime of the fort, not its reusable ID.
+    for (const key of [
+      "poxCountersByServer",
+      "serverAgendaCostCountersByServer",
+      "spyCountersByServer",
+    ] as const) {
+      const counters = state[key];
+      if (!counters) continue;
+      const next = { ...counters };
+      for (const serverId of collapsedServerIds) delete next[serverId];
+      state[key] = next;
+    }
     const virusPools = state.purgeableRunnerVirusCounters;
     if (virusPools?.servers)
       for (const serverId of collapsedServerIds)
@@ -514,11 +526,6 @@ export function cleanupEmptyRemotes(state: GameState): void {
       if (history[key] !== null)
         history[key] = history[key].filter((id) => remainingServerIds.has(id));
     }
-  }
-  if (state.spyCountersByServer && collapsedServerIds.length > 0) {
-    const nextSpyCounters = { ...state.spyCountersByServer };
-    for (const serverId of collapsedServerIds) delete nextSpyCounters[serverId];
-    state.spyCountersByServer = nextSpyCounters;
   }
   if (state.corpTurnFlags?.fortActivityServerIdsSinceCorpTurnStart) {
     state.corpTurnFlags.fortActivityServerIdsSinceCorpTurnStart =
