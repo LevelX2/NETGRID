@@ -9,7 +9,7 @@ import type {
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { buildLegalAction } from "../turn/action-builders";
-import { accessQueueZone } from "./access-flow-context";
+import { accessQueueZone } from "./access-queue-zone";
 import {
   buildRunnerAccessActions,
   freeTrashAccessSourceForCurrentAccessCard,
@@ -192,6 +192,40 @@ describe("access action generation", () => {
     expect(check()).toBe(true);
     run.accessServerOverride = "archives";
     expect(check()).toBe(false);
+    expect(run.attackedServerId).toBe("r1");
+    // Synthetic queue: a central root is not the central stored-card zone.
+    run.accessServerOverride = "hq";
+    run.breach = {
+      breachId: "1.breach",
+      serverId: "hq",
+      accessMode: "multi",
+      completed: false,
+      accessedSummaries: [],
+      currentIndex: 0,
+      queue: [
+        {
+          entryId: "entry_0",
+          serverId: "hq",
+          cardInstanceId: "root",
+          status: "accessed",
+          zone: "remote_root",
+          hiddenInfo: true,
+        },
+        {
+          entryId: "entry_1",
+          serverId: "hq",
+          cardInstanceId: "stored",
+          status: "pending",
+          zone: "hq",
+          hiddenInfo: true,
+        },
+      ],
+    };
+    expect(check()).toBe(false);
+    run.breach.currentIndex = 1;
+    expect(check()).toBe(true);
+    run.breach.currentIndex = 2;
+    expect(check()).toBe(true);
     expect(run.attackedServerId).toBe("r1");
   });
 
