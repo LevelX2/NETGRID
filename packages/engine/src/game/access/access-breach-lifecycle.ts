@@ -2,6 +2,7 @@ import { startAccessedIceInstallation } from "./accessed-ice-installation";
 import { grantRunCrewOccurrencePayout } from "../run/crew-occurrence-payout";
 import {
   bindChoiceSource,
+  CHRONICLE_START_SLOTS,
   type CardDefinition,
   type CardInstanceId,
   type GameState,
@@ -13,7 +14,8 @@ import { accessCountPayloadForBreach } from "./breach-state";
 import { accessProgressForBreach } from "./access-progress";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { credits } from "../state/economy-mutation";
-import { installedCorpExposureBindings } from "../mechanics/installed-corp-exposure";
+import { createChronicleFlowCursor, reportExposure } from "../../mechanics/chronicle-flow-cursor";
+import { installedCorpCardServerContext, installedCorpExposureBindings } from "../mechanics/installed-corp-exposure";
 import {
   accessFlowBreachStateHost,
   accessQueueZone,
@@ -304,20 +306,10 @@ export function applyHqAccessExposeInstalledCorpCards(
   legalAction: LegalAction,
 ): void {
   if (serverId !== "hq") return;
-  const sourceCardId = host.state.runner.rig.programs
-    .slice()
-    .sort()
-    .find((cardId) => {
-      const sourceDefinition = host.cards.definitionFor(cardId);
-      return (
-        cardImplementationForDefinitionId(sourceDefinition.id)
-          ?.runnerUtilityLongtail?.kind ===
-        "hq_access_expose_all_installed_corp_cards"
-      );
-    });
+  const sourceCardId = hqBreachExposureSource(host.state, host.cards.definitionFor);
   if (!sourceCardId) return;
 
-  const exposedCardIds = unrezzedInstalledCorpCardIds(host);
+  const exposedCardIds = unrezzedInstalledCorpCardIds(host.state);
   if (exposedCardIds.length === 0) return;
 
   const existingExposedCardIds =
@@ -333,8 +325,29 @@ export function applyHqAccessExposeInstalledCorpCards(
   );
   const sourceDefinition = host.cards.definitionFor(sourceCardId);
   const openedReviewChoice = !host.state.pendingChoice;
+  const run = host.state.run;
+  const breach = run?.breach;
+  // Only an actual HQ breach belongs to this Chronicle scope; the old direct
+  // access path remains unchanged.
+  const chronicle = breach && run && (breach.pileServerId ?? breach.serverId) === "hq"
+    ? createChronicleFlowCursor(host.state, CHRONICLE_START_SLOTS.expose) : undefined;
+  const binding = chronicle && run && breach ? {
+    runId: run.runId, breachId: breach.breachId, serverId:breach.serverId,
+    ...(breach.pileServerId !== undefined && {pileServerId:breach.pileServerId}),
+  } : undefined;
+  if (chronicle && binding) {
+    const tuples = (ids: CardInstanceId[]) => ids.map(cardId => {
+      const slot = installedCorpCardServerContext(host.state, cardId);
+      if (!slot) throw Error("hq_breach_exposure_position_missing");
+      return {definitionId: host.cards.definitionFor(cardId).id, serverId:slot.server.id, area:slot.area, index:slot.index};
+    });
+    reportExposure(host.state, legalAction, chronicle, sourceDefinition.id,
+      openedReviewChoice ? "breachReview" : "breachObserved", tuples(exposedCardIds),
+      { ...binding, observations: tuples(observationCardIds) });
+  }
   if (openedReviewChoice) {
     host.state.pendingChoice = {
+      ...(chronicle && binding ? {exposureChronicle: chronicle, hqBreachExposure: binding} : {}),
       choiceId: `p3_36_schematics_expose_installed_cards_review_${host.state.stateVersion + 1}`,
       side: "runner",
       source: bindChoiceSource("p3_36.expose_installed_cards_review", {
@@ -384,13 +397,18 @@ export function splitPublicRevealTitles(value: string): string[] {
   return value.includes("||") ? value.split("||") : value.split(",");
 }
 
-export function unrezzedInstalledCorpCardIds(
-  host: AccessFlowHost,
-): CardInstanceId[] {
-  return host.state.corp.servers
-    .flatMap((server) => [...server.root, ...server.ice])
-    .filter((cardId) => host.state.cardInstances[cardId])
-    .filter((cardId) => !host.cards.cardInstanceFor(cardId).rezzed);
+/** Same deterministic capability owner at entry and close. */
+export function hqBreachExposureSource(
+  state: GameState, definitionFor: (cardId: CardInstanceId) => CardDefinition,
+): CardInstanceId | undefined {
+  return state.runner.rig.programs.slice().sort().find(cardId =>
+    cardImplementationForDefinitionId(definitionFor(cardId).id)?.runnerUtilityLongtail?.kind ===
+      "hq_access_expose_all_installed_corp_cards");
+}
+
+export function unrezzedInstalledCorpCardIds(state: GameState): CardInstanceId[] {
+  return state.corp.servers.flatMap(server => [...server.root, ...server.ice])
+    .filter(cardId => state.cardInstances[cardId] && !state.cardInstances[cardId]!.rezzed);
 }
 
 export function installedCorpCardLabel(

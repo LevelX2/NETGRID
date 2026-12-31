@@ -883,6 +883,17 @@ export type BreachState = {
   }>;
 };
 
+/** Native review origin. The exact actual breach fort and optional redirected
+ * pile are part of the authority, not inferred from its effective HQ label. */
+export type HqBreachExposureOrigin = Pick<BreachState,"breachId"|"serverId"|"pileServerId"> & {runId: RunId};
+export function matchesHqBreachExposureOrigin(origin: HqBreachExposureOrigin | undefined, run: RunState | undefined): boolean {
+  const breach=run?.breach;
+  return !!origin && !!run && !!breach &&
+    Object.keys(origin).length === (breach.pileServerId === undefined ? 3 : 4) &&
+    origin.runId === run.runId && origin.breachId === breach.breachId &&
+    origin.serverId === breach.serverId && origin.pileServerId === breach.pileServerId;
+}
+
 /** Public access positions by origin, without queue entries or hidden card types. */
 export type AccessProgress = {
   serverCardOrigin: "rd" | "hq" | "archives" | "remote_root";

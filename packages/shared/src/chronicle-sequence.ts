@@ -29,7 +29,7 @@ export type ChronicleSequenceStatus =
   | "aborted";
 
 export type ScalarExposureReceiptPhase = "prevention" | "revealed" | "closed" | "prevented";
-export type ExposureReceiptPhase = ScalarExposureReceiptPhase | "selection" | "selected" | "fortSelection" | "fortSelected" | "fortDeclined" | "fortTargetsSelected";
+export type ExposureReceiptPhase = ScalarExposureReceiptPhase | "selection" | "selected" | "fortSelection" | "fortSelected" | "fortDeclined" | "fortTargetsSelected" | "breachReview" | "breachObserved" | "breachClosed";
 export type ExposureTarget = {
   definitionId: CardDefinitionId;
   serverId: Exclude<ServerId, "new_remote">;
@@ -40,7 +40,9 @@ export type ExposureReceipt =
   | { kind: "exposure"; phase: ScalarExposureReceiptPhase; measurementIndex?: number; targets?: never; paidCredits?: never }
   | { kind: "exposure"; phase: "selection" | "fortSelection"; paidCredits: number; measurementIndex?: never; targets?: never }
   | { kind: "exposure"; phase: "selected" | "fortTargetsSelected"; targets: ExposureTarget[]; measurementIndex?: never; paidCredits?: never }
-  | { kind: "exposure"; phase: "fortSelected" | "fortDeclined"; measurementIndex?: never; targets?: never; paidCredits?: never };
+  | { kind: "exposure"; phase: "fortSelected" | "fortDeclined"; measurementIndex?: never; targets?: never; paidCredits?: never }
+  | { kind: "exposure"; phase: "breachReview" | "breachObserved"; runId: number; breachId: string; targets: ExposureTarget[]; observations: ExposureTarget[]; measurementIndex?: never; paidCredits?: never }
+  | { kind: "exposure"; phase: "breachClosed"; runId: number; breachId: string; measurementIndex?: never; targets?: never; paidCredits?: never };
 export type DiscardPriceHqReceiptPhase = "choose" | "shown" | "done" | "empty";
 export type RevealedSearchInstallReceiptPhase = "opened" | "found" | "offered" | "installing" | "installed" | "declined" | "unavailable" | "empty" | "searched";
 export type RevealedSearchInstallReceipt =
@@ -90,6 +92,20 @@ export function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function readExposureTargets(value: unknown): ExposureTarget[] | undefined {
+  if (!Array.isArray(value)) return;
+  const targets: ExposureTarget[] = [];
+  for (const target of value) {
+    if (!record(target) || !fields(target, ["definitionId", "serverId", "area", "index"]) ||
+      !isCardDefinitionId(target.definitionId) ||
+      !(target.serverId === "hq" || target.serverId === "rd" || target.serverId === "archives" || isRemoteServerId(target.serverId)) ||
+      !(target.area === "root" || target.area === "ice") || !integer(target.index)) return;
+    targets.push({ definitionId: target.definitionId, serverId: target.serverId, area: target.area, index: target.index });
+  }
+  if (new Set(targets.map(({serverId,area,index}) => `${serverId}:${area}:${index}`)).size !== targets.length) return;
+  return targets;
+}
+
 function fields(value: Record<string, unknown>, expected: readonly string[]) {
   return (
     Object.keys(value).length === expected.length &&
@@ -122,18 +138,24 @@ function readReceipt(value: unknown): ChronicleReceipt | undefined {
   if (kind === "exposure" && (value.phase === "selection" || value.phase === "fortSelection") &&
       fields(value, ["kind", "phase", "paidCredits"]) && integer(value.paidCredits))
     return { kind, phase: value.phase, paidCredits: value.paidCredits };
-  if (kind === "exposure" && (value.phase === "selected" || value.phase === "fortTargetsSelected") && fields(value, ["kind", "phase", "targets"]) &&
-      Array.isArray(value.targets)) {
-    const targets: ExposureTarget[] = [];
-    for (const target of value.targets) {
-      if (!record(target) || !fields(target, ["definitionId", "serverId", "area", "index"]) ||
-          !isCardDefinitionId(target.definitionId) ||
-          !(target.serverId === "hq" || target.serverId === "rd" || target.serverId === "archives" || isRemoteServerId(target.serverId)) ||
-          !(target.area === "root" || target.area === "ice") || !integer(target.index)) return;
-      targets.push({ definitionId: target.definitionId, serverId: target.serverId, area: target.area, index: target.index });
+  if (kind === "exposure" && (value.phase === "selected" || value.phase === "fortTargetsSelected") &&
+      fields(value, ["kind", "phase", "targets"])) {
+    const targets = readExposureTargets(value.targets);
+    if (targets) return {kind, phase:value.phase, targets};
+  }
+  if (kind === "exposure" && (value.phase === "breachReview" || value.phase === "breachObserved" || value.phase === "breachClosed") &&
+      integer(value.runId) && value.breachId === `${value.runId}.breach`) {
+    const {phase,runId,breachId}=value;
+    if (phase === "breachClosed" && fields(value, ["kind","phase","runId","breachId"]))
+      return {kind,phase,runId,breachId};
+    if ((phase === "breachReview" || phase === "breachObserved") &&
+        fields(value,["kind","phase","runId","breachId","targets","observations"])) {
+      const targets=readExposureTargets(value.targets), observations=readExposureTargets(value.observations);
+      if (targets?.length && observations?.length && targets.every(target=>observations.some(observation=>
+        target.definitionId===observation.definitionId && target.serverId===observation.serverId && target.area===observation.area && target.index===observation.index)))
+        return {kind,phase,runId,breachId,targets,observations};
     }
-    if (new Set(targets.map(({serverId,area,index}) => `${serverId}:${area}:${index}`)).size !== targets.length) return;
-    return { kind, phase: value.phase, targets };
+    return;
   }
   if (kind === "exposure" && (value.phase === "fortSelected" || value.phase === "fortDeclined") && fields(value, ["kind", "phase"]))
     return { kind, phase: value.phase };

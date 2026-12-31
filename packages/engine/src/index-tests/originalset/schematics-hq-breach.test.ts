@@ -335,3 +335,159 @@ function visibleInstalledCard(
     .flatMap((server) => [...server.root, ...server.ice])
     .find((card) => card.instanceId === cardId);
 }
+
+import { hqBreachExposureFixture, enterHqBreachExposure, closeHqBreachExposure } from "../../test-fixtures/hq-breach-exposure";
+import { bindChoiceSource, projectChronicleSequences, readChosenExposureReceipt } from "@netgrid/shared";
+it("HQ exposure binds actual review continuation and native replay, not prior same-definition source or changed breach/target",()=>{
+  const f=hqBreachExposureFixture("hq-receipt-owner");
+  // Synthetic second installed same-definition candidate; the sorted current
+  // native source must remain the originating source, not a second candidate.
+  const second=f.sourceIds.find(id=>!f.state.runner.rig.programs.includes(id))!;
+  removeEverywhere(f.state,second);
+  f.state.runner.rig.programs.push(second);f.state.runner.memoryUsed++;
+  f.state.cardInstances[second]={...f.state.cardInstances[second]!,zone:{side:"runner",zone:"rig"},faceup:true,rezzed:true};
+  const started=enterHqBreachExposure(f.state);
+  const original=readCompleteChoiceBindings(started.pendingChoice?.source,"p3_36.expose_installed_cards_review")!;
+  const other=f.sourceIds.find(id=>id!==original.sourceCardId)!;
+  const event=getPlayerView(started,"runner").publicEvents.find(e=>e.publicPayload.hiddenZoneAction===REVIEW)!;
+  const part=event.publicPayload.chronicleParts!.find(p=>p.receipt.kind==="exposure")!;
+  expect(readChosenExposureReceipt(event,part)).toMatchObject({phase:"breachReview",targets:[
+    {definitionId:606,serverId:"hq",area:"root",index:0},
+    {definitionId:594,serverId:"r1",area:"root",index:0},
+    {definitionId:589,serverId:"r1",area:"ice",index:0},
+    {definitionId:589,serverId:"r1",area:"ice",index:1},
+  ]});
+  const old=structuredClone(started); delete old.pendingChoice!.hqBreachExposure;delete old.pendingChoice!.exposureChronicle;
+  expect(hashState(old)).toBe(hashState(started));
+  expect(getPlayerView(old,"runner").pendingChoice).toEqual(getPlayerView(started,"runner").pendingChoice);
+  expect(getLegalActions(old,"runner")).toEqual(getLegalActions(started,"runner"));
+  // All controlled mutations submit the actual current option and Choice-ID,
+  // then prove rejection at the native owner, not the input validator.
+  const submit=(s:typeof started)=>{
+    const choice=s.pendingChoice!;
+    const offer=getLegalActions(s,"runner").find(a=>a.type==="resolve_choice")!;
+    expect(choice.options.map(o=>o.id)).toEqual(["done"]);
+    return applyAction(s,{matchId:s.matchId,side:"runner",actionId:offer.actionId,clientKnownStateVersion:s.stateVersion,idempotencyKey:"invalid-hq-review",selectedChoices:{choiceId:choice.choiceId,selectedOptionIds:["done"]}});
+  };
+  expect(submit(structuredClone(started)).ok).toBe(true);
+  for (const change of [
+    (s:typeof started)=>{s.pendingChoice!.source=bindChoiceSource("p3_36.expose_installed_cards_review",{...original,sourceCardId:other});},
+    (s:typeof started)=>{s.pendingChoice!.source=bindChoiceSource("p3_36.expose_installed_cards_review",{...original,targetCardIds:original.targetCardIds.slice(1)});},
+    (s:typeof started)=>{s.pendingChoice!.source=bindChoiceSource("p3_36.expose_installed_cards_review",{...original,stateVersion:s.stateVersion-1});},
+    (s:typeof started)=>{s.pendingChoice!.hqBreachExposure!.breachId="invalid";},
+    (s:typeof started)=>{delete s.pendingChoice!.hqBreachExposure;delete s.pendingChoice!.exposureChronicle;},
+  ]) {
+    const s=structuredClone(started);change(s);
+    const snapshot=structuredClone(s);
+    const result=submit(s);
+    expect(result.ok).toBe(false);
+    if(result.ok) throw Error("counterprobe_invalid_acceptance");
+    expect(result.error).toEqual({code:"ERR_INVALID_TARGET",message:"hq_breach_exposure_origin_invalid"});
+    expect(s).toEqual(snapshot);
+    expect(result.state).toEqual(snapshot);
+    for(const side of ["runner","corp"] as const){
+      expect(getPlayerView(s,side)).toEqual(getPlayerView(snapshot,side));
+      expect(getPlayerView(result.state,side)).toEqual(getPlayerView(snapshot,side));
+    }
+  }
+  const ended=closeHqBreachExposure(JSON.parse(JSON.stringify(started)));
+  const events=getPlayerView(ended,"runner").publicEvents.filter(e=>e.stateVersionAfter>f.state.stateVersion);
+  expect(projectChronicleSequences(events).diagnostics).toEqual([]);
+  const final=events.find(e=>e.publicPayload.hiddenZoneAction===FINISH)!;
+  expect(final.publicPayload.chronicleParts?.find(p=>p.receipt.kind==="exposure")?.receipt).toMatchObject({phase:"breachClosed"});
+  expect(final.publicPayload.revealedCount).toBeUndefined();
+  expect(ended.randomCounter).toBe(started.randomCounter);
+  expect(ended.randomDrawRecords).toEqual(started.randomDrawRecords);
+  const replay=replayEvents(f.state,ended.eventLog.slice(f.state.eventLog.length));
+  expect(replay.ok).toBe(true);expect(replay.actualFinalStateHash).toBe(hashState(ended));
+});
+it("HQ receipt absent without actual source, targets, or HQ breach",()=>{
+  for (const [source,targets,server] of [[false,true,"hq"],[true,false,"hq"],[true,true,"rd"]] as const) {
+    const f=hqBreachExposureFixture("hq-none-"+source+targets+server,source,targets);
+    const s=enterHqBreachExposure(f.state,server);
+    expect(s.eventLog.some(e=>e.publicPayload.exposureChroniclePhase==="breachReview"||e.publicPayload.exposureChroniclePhase==="breachObserved")).toBe(false);
+  }
+});
+
+it("native R&D-to-HQ pile shunt retains actual breach fort and closes the same review",()=>{
+  const f=hqBreachExposureFixture("hq-shunt-owner",true,true,true);
+  const started=enterHqBreachExposure(f.state,"rd");
+  expect(started.run?.breach).toMatchObject({serverId:"rd",pileServerId:"hq"});
+  const ended=closeHqBreachExposure(started);
+  const closing=getPlayerView(ended,"runner").publicEvents.find(e=>e.publicPayload.hiddenZoneAction===FINISH)!;
+  expect(closing.publicPayload).toMatchObject({serverId:"rd",accessServerId:"hq",breachId:started.run!.breach!.breachId});
+  expect(projectChronicleSequences(getPlayerView(ended,"runner").publicEvents.filter(e=>e.stateVersionAfter>f.state.stateVersion)).diagnostics).toEqual([]);
+  expect(replayEvents(f.state,ended.eventLog.slice(f.state.eventLog.length)).actualFinalStateHash).toBe(hashState(ended));
+});
+
+it("two separate real HQ breaches carry distinct origins and no hidden HQ candidate into public results",()=>{
+  const f=hqBreachExposureFixture("hq-repeated",true,true,false,false);
+  const a=f.state,b=structuredClone(a);
+  // Controlled initial hidden candidate swap: identical public game, same RNG.
+  const h=b.corp.hq[0]!,r=b.corp.rd.find(id=>b.cardInstances[id]!.definitionId!==b.cardInstances[h]!.definitionId)!;
+  const ri=b.corp.rd.indexOf(r); b.corp.hq[0]=r;b.corp.rd[ri]=h;
+  b.cardInstances[h]!.zone={side:"corp",zone:"rd"}; b.cardInstances[r]!.zone={side:"corp",zone:"hq"};
+  const first=closeHqBreachExposure(enterHqBreachExposure(a));
+  const twin=closeHqBreachExposure(enterHqBreachExposure(b));
+  const views=(s:typeof first,side:"runner"|"corp")=>getPlayerView(s,side).publicEvents.filter(e=>e.stateVersionAfter>a.stateVersion);
+  for(const side of ["runner","corp"] as const) expect(views(first,side)).toEqual(views(twin,side));
+  let state=first;
+  for(let n=0;state.run&&n<20;n++){
+    const offer=getLegalActions(state,state.activeSide).find(a=>["access_card","decline_access","decline_trash","continue_run","decline_rez","steal_agenda"].includes(a.type));
+    if(!offer)throw Error("fixture_access_completion_missing");
+    state=apply(state,offer.side,a=>a.actionId===offer.actionId);
+  }
+  expect(state.run).toBeUndefined();
+  const second=closeHqBreachExposure(enterHqBreachExposure(state));
+  const events=views(second,"runner");
+  const reviews=events.filter(e=>e.publicPayload.exposureChroniclePhase==="breachReview");
+  expect(reviews).toHaveLength(2); expect(new Set(reviews.map(e=>e.publicPayload.breachId)).size).toBe(2);
+  expect(events.filter(e=>e.publicPayload.exposureChroniclePhase==="breachClosed")).toHaveLength(2);
+  expect(projectChronicleSequences(events).diagnostics).toEqual([]);
+  const replay=replayEvents(a,second.eventLog.slice(a.eventLog.length));
+  expect(replay.ok).toBe(true);expect(replay.actualFinalStateHash).toBe(hashState(second));
+});
+
+it("Codex bound counterprobe: HQ breach rejects a changed attacked fort after real shunt (synthetic current state mutation)",()=>{
+  const f=hqBreachExposureFixture("codex-hq-shunt-bound-pair",true,true,true);
+  const started=enterHqBreachExposure(f.state,"rd");
+  expect(started.run?.breach).toMatchObject({serverId:"rd",pileServerId:"hq"});
+  const submit=(state:typeof started)=>{
+    const offer=getLegalActions(state,"runner").find(a=>a.type==="resolve_choice");
+    expect(offer).toBeDefined();
+    if(!offer||!state.pendingChoice) throw Error("counterprobe_review_action_missing");
+    return applyAction(state,{
+      matchId:state.matchId,side:"runner",actionId:offer.actionId,
+      clientKnownStateVersion:state.stateVersion,idempotencyKey:"codex-bound-attacked-fort",
+      selectedChoices:{choiceId:state.pendingChoice.choiceId,selectedOptionIds:["done"]},
+    });
+  };
+  expect(submit(started).ok).toBe(true);
+  const old=structuredClone(started);
+  delete old.pendingChoice!.hqBreachExposure;
+  delete old.pendingChoice!.exposureChronicle;
+  expect(hashState(old)).toBe(hashState(started));
+  expect(getPlayerView(old,"runner").pendingChoice).toEqual(getPlayerView(started,"runner").pendingChoice);
+  expect(getLegalActions(old,"runner")).toEqual(getLegalActions(started,"runner"));
+  for (const change of [
+    (s:typeof started)=>{s.run!.breach!.serverId="archives";},
+    (s:typeof started)=>{s.run!.breach!.serverId="hq";delete s.run!.breach!.pileServerId;},
+    (s:typeof started)=>{s.pendingChoice!.hqBreachExposure!.serverId="archives";},
+    (s:typeof started)=>{s.pendingChoice!.hqBreachExposure!.pileServerId="rd";},
+  ]){
+    const changed=structuredClone(started);change(changed);
+    const snapshot=structuredClone(changed);
+    const without=structuredClone(changed);delete without.pendingChoice!.hqBreachExposure;
+    expect(hashState(changed)).not.toBe(hashState(without));
+    const result=submit(changed);
+    expect(result.ok).toBe(false);
+    if(result.ok) throw Error("counterprobe_invalid_acceptance");
+    expect(result.error).toEqual({code:"ERR_INVALID_TARGET",message:"hq_breach_exposure_origin_invalid"});
+    expect(changed).toEqual(snapshot);
+    expect(result.state).toEqual(snapshot);
+    for(const side of ["runner","corp"] as const){
+      expect(getPlayerView(changed,side)).toEqual(getPlayerView(snapshot,side));
+      expect(getPlayerView(result.state,side)).toEqual(getPlayerView(snapshot,side));
+    }
+  }
+});

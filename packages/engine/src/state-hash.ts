@@ -4,6 +4,7 @@ import {
   DISCARD_PRICE_HQ_VIEW,
   isChoiceSourceOf,
   readCompleteChoiceBindings,
+  matchesHqBreachExposureOrigin,
   type CardDefinitionId,
   type GameState,
   type StateHash,
@@ -172,11 +173,18 @@ export function stripEventLogForHash(state: GameState): unknown {
   const exactFortExposureMirror = fortExposureBinding && exposureChoice &&
     exposureChoice.sourceCardInstanceId === fortExposureBinding.sourceCardId &&
     exposureChoice.sourceCardDefinitionId === fortExposureBinding.sourceDefinitionId;
+  const exactBreachExposureMirror = exposureChoice && state.run?.breach &&
+    isChoiceSourceOf(exposureChoice.source, "p3_36.expose_installed_cards_review") &&
+    matchesHqBreachExposureOrigin(exposureChoice.hqBreachExposure,state.run);
   const chosenExposureProjection = exposureChoice &&
-    isChoiceSourceOf(exposureChoice.source, "p3_36.expose_installed_cards", "p3_36.expose_installed_cards_fort_select") &&
-    (Object.hasOwn(exposureChoice, "exposureChronicle") || exactFortExposureMirror)
+    isChoiceSourceOf(exposureChoice.source, "p3_36.expose_installed_cards", "p3_36.expose_installed_cards_fort_select", "p3_36.expose_installed_cards_review") &&
+    (Object.hasOwn(exposureChoice, "exposureChronicle") || exactFortExposureMirror || exactBreachExposureMirror)
     ? (() => {
       const { exposureChronicle: _presentation, ...mechanics } = exposureChoice;
+      if (exactBreachExposureMirror) {
+        const { hqBreachExposure: _mirror, ...binding } = mechanics;
+        return {pendingChoice: binding};
+      }
       if (exactFortExposureMirror) {
         const { sourceCardInstanceId: _mirrorId, sourceCardDefinitionId: _mirrorDefinition, ...binding } = mechanics;
         return { pendingChoice: binding };
