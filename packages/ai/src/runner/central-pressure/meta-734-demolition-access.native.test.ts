@@ -5,6 +5,8 @@ import {
   getPlayerView,
   hashState,
   replayEvents,
+  playerRuleQueries,
+  validateGameState,
 } from "@netgrid/engine";
 import {
   ORIGINALSET_DEFAULT_DECKS,
@@ -23,6 +25,7 @@ import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 import { activeRunRootPlan } from "../run-window/run-window-origin";
 import { buildAiDecisionInputDto } from "../../input-dto";
+import { validateRunContext } from "../../input-dto/run-view";
 import { runnerRunProjectionPreservesNormalAccess } from "../../actions/run-action-projection";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 
@@ -30,7 +33,7 @@ import {
   addRezzedCorpIceForTest,
   addRezzedCorpRootForTest,
 } from "../../../../engine/src/test-fixtures/index-test-helpers";
-import { applyChoice } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { applyChoice, breakCurrentSubroutine } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 
 const demolition = 163;
 const dwarf = 233;
@@ -212,6 +215,253 @@ describe("Demolition Run's native successful-run replacement", () => {
         successfulRunRunnerTagGain: 3,
       });
     }
+  });
+
+  it("accepts the Engine's zero trash targets and makes a bound legal decision at a protected fort", () => {
+    // Controlled fixture, but all offers and the free AI decision are native.
+    const { state, runnerDeck } = fixture(true, "r1");
+    const unprotected = getLegalActions(state, "runner").find(
+      (action) =>
+        action.payload?.successfulRunAccessReplacement ===
+          "trash_rezzed_ice_on_fort_and_tag_runner" &&
+        action.payload.serverId === "r1",
+    )!;
+    expect(unprotected.payload?.runnerFortIceTrashRezzedIceCount).toBe(2);
+    expect(validateGameState(state).ok).toBe(true);
+    addRezzedCorpRootForTest(state, 1310, "r1", "p28_scalper");
+    expect(validateGameState(state).ok).toBe(true);
+    const input = buildAiDecisionInput(state, "runner", {
+      difficulty: "hard",
+      ownDeckSnapshot: {
+        deckSnapshotId: "demolition-protected-runner",
+        side: "runner",
+        cards: runnerDeck.cards.map((card) => ({
+          cardId: card.id,
+          quantity: card.quantity,
+        })),
+      },
+    });
+    const selected = input.legalActions.find(
+      (action) =>
+        action.payload?.successfulRunAccessReplacement ===
+          "trash_rezzed_ice_on_fort_and_tag_runner" &&
+        action.payload.serverId === "r1",
+    )!;
+    expect(selected.payload?.runnerFortIceTrashRezzedIceCount).toBe(0);
+    const decision = chooseAiAction(input, playerRuleQueries(state, "runner"));
+    if (!decision.actionId) throw Error("Missing selected legal action");
+    const target = evaluateRunnerRunTargets({ input }).find(
+      (target) => target.actionId === selected.actionId,
+    )!;
+    expect(target.knownAccessState).toBe("known_no_current_payoff");
+    expect(target.fortIceTrashObjective).toBeUndefined();
+    expect(target.evidence).toContain(
+      "fort_ice_trash_one_run_liquid_savings:0",
+    );
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+    expect(
+      input.legalActions.some(
+        (action) => action.actionId === decision.actionId,
+      ),
+    ).toBe(true);
+    const applied = applyAction(state, {
+      matchId: state.matchId,
+      side: "runner",
+      actionId: decision.actionId,
+      clientKnownStateVersion: state.stateVersion,
+      ...(decision.selectedChoices
+        ? { selectedChoices: decision.selectedChoices }
+        : {}),
+    });
+    expect(applied.ok).toBe(true);
+  });
+
+  it.each([true, false])(
+    "rebinds the native replacement throughout a controlled run (protected=%s)",
+    (protectedFort) => {
+      let { state, selected, runnerDeck } = fixture(true, "r1");
+      if (protectedFort)
+        addRezzedCorpRootForTest(state, 1310, "r1", "p28_scalper");
+      const fortIce = [
+        ...state.corp.servers.find((server) => server.id === "r1")!.ice,
+      ];
+      const initial = structuredClone(state);
+      selected = getLegalActions(state, "runner").find(
+        (action) =>
+          action.payload?.successfulRunAccessReplacement ===
+            "trash_rezzed_ice_on_fort_and_tag_runner" &&
+          action.payload.serverId === "r1",
+      )!;
+      const started = applyAction(state, {
+        matchId: state.matchId,
+        side: "runner",
+        actionId: selected.actionId,
+        clientKnownStateVersion: state.stateVersion,
+      });
+      if (!started.ok) throw Error(started.error.code);
+      state = started.state;
+      for (let step = 0; state.run && step < 30; step++) {
+        const side = state.activeSide;
+        if (side === "runner") {
+          const input = buildAiDecisionInput(state, side, {
+            difficulty: "hard",
+            ownDeckSnapshot: {
+              deckSnapshotId: "demolition-control-runner",
+              side,
+              cards: runnerDeck.cards.map((card) => ({
+                cardId: card.id,
+                quantity: card.quantity,
+              })),
+            },
+          });
+          expect(
+            input.playerView.run?.successfulRunFortIceTrashQuote,
+          ).toMatchObject({
+            stateVersion: state.stateVersion,
+            serverId: "r1",
+            sourceCardInstanceId: selected.source,
+            rezzedIceCount: protectedFort ? 0 : 2,
+            tagsAdded: 3,
+          });
+          expect(
+            getPlayerView(state, "corp").run?.successfulRunFortIceTrashQuote,
+          ).toBeUndefined();
+          if (
+            state.run.phase === "encounter_ice" &&
+            !state.run.brokenSubroutineIndexes.includes(0)
+          ) {
+            state = breakCurrentSubroutine(state, krash, 0);
+            continue;
+          }
+        }
+        const offers = getLegalActions(state, side);
+        const action = offers.find((offer) => offer.type === "continue_run");
+        if (!action)
+          throw Error(
+            `Missing controlled continuation ${state.timingPoint}: ${offers.map((offer) => offer.type).join(",")}`,
+          );
+        const applied = applyAction(state, {
+          matchId: state.matchId,
+          side,
+          actionId: action.actionId,
+          clientKnownStateVersion: state.stateVersion,
+        });
+        if (!applied.ok) throw Error(applied.error.code);
+        state = applied.state;
+      }
+      expect(state.run).toBeUndefined();
+      expect(state.runner.tags).toBe(initial.runner.tags + 3);
+      if (protectedFort)
+        expect(
+          state.corp.servers.find((server) => server.id === "r1")?.ice,
+        ).toEqual(fortIce);
+      else
+        expect(
+          state.corp.servers.find((server) => server.id === "r1"),
+        ).toBeUndefined();
+      expect(
+        fortIce.every(
+          (ice) => state.corp.archives.includes(ice) === !protectedFort,
+        ),
+      ).toBe(true);
+      const replay = replayEvents(
+        initial,
+        state.eventLog.slice(initial.eventLog.length),
+      );
+      expect(replay.ok).toBe(true);
+      if (!replay.ok) throw Error("Replay failed");
+      expect(hashState(replay.state)).toBe(hashState(state));
+      expect(replay.state.randomDrawRecords).toEqual(state.randomDrawRecords);
+      expect(replay.state.eventLog).toEqual(state.eventLog);
+      for (const side of ["runner", "corp"] as const)
+        expect(getPlayerView(replay.state, side)).toEqual(
+          getPlayerView(state, side),
+        );
+    },
+  );
+
+  it("rejects malformed or oversized quotes and gives no unsupported partial clearance credit", () => {
+    const { state, input, selected, eventTarget } = fixture(true);
+    expect(eventTarget.knownAccessState).toBe("known_payoff");
+    const mutate = (count: number) => {
+      const damaged = structuredClone(input);
+      damaged.legalActions.find(
+        (action) => action.actionId === selected.actionId,
+      )!.payload!.runnerFortIceTrashRezzedIceCount = count;
+      return damaged;
+    };
+    for (const count of [-1, 0.5, 3])
+      expect(() => evaluateRunnerRunTargets({ input: mutate(count) })).toThrow(
+        "runner_fort_ice_trash_replacement_quote_invalid",
+      );
+    // Synthetic count-only boundary, NOT a currently reachable partial board:
+    // protection in the present native fort is all-or-nothing for its ICE.
+    const partial = evaluateRunnerRunTargets({ input: mutate(1) }).find(
+      (target) => target.actionId === selected.actionId,
+    )!;
+    expect(partial.knownAccessState).toBe("known_no_current_payoff");
+    expect(partial.fortIceTrashObjective).toBeUndefined();
+    expect(partial.evidence).toContain(
+      "fort_ice_trash_one_run_liquid_savings:0",
+    );
+    const started = applyAction(state, {
+      matchId: state.matchId,
+      side: "runner",
+      actionId: selected.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    if (!started.ok) throw Error(started.error.code);
+    const current = getPlayerView(started.state, "runner");
+    expect(() => validateRunContext(current)).not.toThrow();
+    for (const change of [
+      { rezzedIceCount: -1 },
+      { rezzedIceCount: 0.5 },
+      { rezzedIceCount: 3 },
+      { stateVersion: 0 },
+      { serverId: "hq" as const },
+    ]) {
+      const forged = structuredClone(current);
+      Object.assign(forged.run!.successfulRunFortIceTrashQuote!, change);
+      expect(() => validateRunContext(forged)).toThrow(
+        "Invalid Engine active successful-run ICE-trash quote.",
+      );
+    }
+  });
+
+  it("keeps successful-run tolls out of the known ICE clearance savings", () => {
+    const { state, eventTarget, selected } = fixture(true);
+    const baseSaving = eventTarget.evidence.find((code) =>
+      code.startsWith("fort_ice_trash_one_run_liquid_savings:"),
+    );
+    expect(baseSaving).toBeDefined();
+    addRezzedCorpRootForTest(state, 725, "rd", "demolition_toll");
+    const actions = getLegalActions(state, "runner");
+    const targetAction = actions.find(
+      (action) =>
+        action.source === selected.source && action.payload?.serverId === "rd",
+    )!;
+    const input = buildAiDecisionInputDto({
+      matchId: state.matchId,
+      playerView: getPlayerView(state, "runner"),
+      legalActions: actions,
+      eventTail: [],
+      side: "runner",
+      difficulty: "hard",
+      seed: state.seed,
+      decisionId: state.matchId + ":demolition-toll",
+      actionNumber: state.stateVersion,
+      profileId: "runner-ai-v0.9-hard",
+    });
+    const target = evaluateRunnerRunTargets({ input }).find(
+      (target) => target.actionId === targetAction.actionId,
+    )!;
+    expect(
+      target.evidence.some((code) =>
+        code.startsWith("successful_run_toll_pay:"),
+      ),
+    ).toBe(true);
+    expect(target.evidence).toContain(baseSaving);
+    expect(target.creditsAfterRun).toBeLessThan(eventTarget.creditsAfterRun);
   });
 
   it("retains a positive payoff for clearing two expensive ICE", () => {
