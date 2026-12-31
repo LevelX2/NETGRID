@@ -41,13 +41,12 @@
 }
 
 .actionPanelFloatingOverlay {
-  --action-panel-width: clamp(260px, 32vw, 420px);
+  --action-panel-width: min(var(--side-panel-width), 100vw - 16px);
   position: fixed;
   top: 72px;
   left: 18px;
   z-index: 208;
   width: var(--action-panel-width);
-  max-width: calc(100vw - 24px);
   max-height: calc(100dvh - 92px);
   transform: none;
   pointer-events: none;

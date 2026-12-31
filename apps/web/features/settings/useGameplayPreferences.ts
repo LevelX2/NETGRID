@@ -4,6 +4,7 @@ import {
   normalizeIceOverlap,
   type IceOverlap,
 } from "../game-board/ice-overlap";
+import { normalizeBoardView, type BoardView } from "../game-board/board-view";
 import { isWindowHoldMode, type WindowHoldMode } from "@netgrid/shared";
 import { DEFAULT_ACTION_PANEL_MODE } from "../../lib/player-defaults";
 import {
@@ -40,6 +41,7 @@ export const DEFAULT_GAMEPLAY_PREFERENCES = {
   topbarStickyEnabled: true,
   cyberspaceBackgroundEnabled: true,
   handPlacement: "desktop" as HandPlacement,
+  boardView: "tall" as BoardView,
   iceOverlap: "auto" as IceOverlap,
   actionPanelMode: DEFAULT_ACTION_PANEL_MODE as ActionPanelMode,
   exposedCardHighlightEnabled: true,
@@ -74,6 +76,7 @@ export function parseGameplayPreferences(raw: string) {
   preferences.actionPanelMode = normalizeActionPanelMode(
     parsed.actionPanelMode,
   );
+  preferences.boardView = normalizeBoardView(parsed.boardView);
   preferences.iceOverlap = normalizeIceOverlap(parsed.iceOverlap);
   preferences.handPlacement = normalizeHandPlacement(parsed.handPlacement);
   return preferences;
@@ -122,6 +125,7 @@ export function useGameplayPreferences() {
 
   return {
     ...preferences.value,
+    setBoardView: setters.boardView,
     setIceOverlap: setters.iceOverlap,
     // A profile write keeps the last confirmed settings available for joining.
     gameplaySettingsInitialized:

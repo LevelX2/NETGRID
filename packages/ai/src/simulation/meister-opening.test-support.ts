@@ -13,10 +13,11 @@ export function meisterOpening(
   rd: 45 | 46,
   credits = 9,
   matchId = "meister-D-dec8",
+  seed = "meister-synthetic-second",
 ): GameState {
   let state = createGameAfterSetup({
     matchId,
-    seed: "meister-synthetic-second",
+    seed,
     rulesFormatId: "unlimited",
     corpDeck: buildEngineDeck(corp),
     runnerDeck: buildEngineDeck(runner),

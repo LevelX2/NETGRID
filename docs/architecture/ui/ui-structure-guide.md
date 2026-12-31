@@ -452,6 +452,22 @@ mit derselben Sichtfilterung wie in anderen Forts. Das nummerierte Angebot
 entfernt auch dort private Aktionsbezüge. Die Anzeige trennt die beiden
 Bereiche ohne Rückschlüsse aus dem Kartentyp.
 
+Das Spielfeld gibt es in zwei Anordnungen, `boardView: tall | wide`. „Hoch“
+ist die Vorgabe und stellt die Bezeichnungen über die Karten. „Breit“ stellt
+sie daneben und braucht dadurch weniger Höhe. Formen, Farben, Reihenfolge und
+Bedienung sind gleich. `BoardViewToggle` rechts in der oberen Spielerleiste
+wechselt mit einem Klick, dieselbe Wahl steht in den Optionen. Im Hochformat
+auf dem Handy gilt immer „Hoch“, und der Knopf entfällt (`useWideBoard`).
+Replay und Zuschauer übernehmen die gespeicherte Wahl.
+
+`FortColumns` und `CyberDeck` tragen in der breiten Ansicht `data-wide`. Alle
+Abweichungen stehen in `wide-board.css`: Der Fortname steht links, der
+Root eines zentralen Forts neben dem Stapel, „RIG“ und die Namen der Schächte
+an der Seite. ICE bleibt vor dem Fort. Bei automatischer ICE-Überdeckung
+liegt es ab der zweiten Karte zu 66 % übereinander; ein fester Prozentwert
+gilt unverändert. Das Rig darf höchstens 34 % der Fensterhöhe einnehmen und
+verkleinert volle Karten lieber, als eine zweite Zeile zu beginnen.
+
 Beide Ansichten zentrieren die Runner-Zonen und Forts je Zeile, auch nach
 einem Umbruch. Aus Korp-Sicht stehen **Stack → Hand → Ablage** in dieser
 Reihenfolge, auch auf dem Handy und im Replay. Der Stack zeigt die Anzahl. Die Hand zeigt Anzahl und Handlimit.
@@ -468,7 +484,7 @@ die Programme zusätzlich eine MU-Anzeige. Ab 980 Pixel Zeilenbreite stehen
 Stack, Ablage und aus Korp-Sicht die Hand als Stapel neben dem Rig, darunter
 als kompakte Leiste. Die eigene Ablage öffnet sich wie die gegnerische in einem
 Dialog. Bietet eine Karte darin eine Aktion an, ist der Stapel markiert.
-Einklappen lässt sich nur das Rig.
+Das Rig lässt sich nicht einklappen, weil es selbst Platz spart.
 
 Vom ICE zum Runner folgen Programme, Hardware und Ressourcen. Deshalb
 bricht das Rig aus Korp-Sicht nach oben und aus Runner-Sicht nach unten um.
@@ -719,6 +735,10 @@ Bei reduzierter Bewegung bleibt der Balken statisch. Bis zur Antwort sind
 weitere Bot-Schritte auch über den Aktionshinweis gesperrt. Ein neuer
 Spielstand, ein Serverfehler, ein Sitzungswechsel oder der Verlust der
 Verbindung beendet die Anzeige. Ein Layoutwechsel lässt sie bestehen.
+
+Das schwebende Aktionsfenster ist wie die angedockte Desktop-Spalte
+300 CSS-Pixel breit. Unter 316 CSS-Pixeln Fensterbreite bleiben auf beiden
+Seiten je 8 CSS-Pixel frei.
 
 Beim Loslassen des schwebenden Aktionsfensters bestimmt die nächstgelegene
 Bildschirmecke den Anker. Nur Verschieben ändert die gespeicherten

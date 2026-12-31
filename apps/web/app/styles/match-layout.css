@@ -8,10 +8,17 @@
 }
 
 .matchStatusRow {
-  --topbar-toggle-width: 28px;
   display: flex;
-  flex: 0 0 var(--topbar-toggle-width);
+  flex: 0 0 28px;
   background: var(--panel);
+}
+
+.matchStatusRow:has(> .matchTopbarToggle) {
+  --topbar-toggle-width: 28px;
+}
+
+.matchStatusRow:has(> .boardViewToggle) {
+  --board-view-toggle-width: 40px;
 }
 
 .matchStatusRow > .playerBar {
@@ -22,6 +29,11 @@
   flex: 0 0 var(--topbar-toggle-width);
   min-width: 0;
   flex-direction: column;
+}
+
+.boardViewToggle {
+  flex: 0 0 var(--board-view-toggle-width);
+  min-width: 0;
 }
 
 .matchTopbarToggle:has(.chatUnread) {
@@ -59,8 +71,11 @@
   line-height: 1;
 }
 
-.main {
+:root {
   --side-panel-width: 300px;
+}
+
+.main {
   --side-column: minmax(250px, var(--side-panel-width));
   grid-template-columns: var(--side-column) minmax(0, 1fr) minmax(290px, 360px);
   align-items: start;
@@ -119,7 +134,8 @@
 }
 
 .railToggle,
-.matchTopbarToggle {
+.matchTopbarToggle,
+.boardViewToggle {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -142,7 +158,7 @@
   margin-bottom: 4px;
 }
 
-:is(.railToggle, .matchTopbarToggle):is(:hover, :focus-visible) {
+:is(.railToggle, .matchTopbarToggle, .boardViewToggle):is(:hover, :focus-visible) {
   background: var(--line);
   color: var(--text);
   outline-offset: -2px;
@@ -150,7 +166,8 @@
 
 @media (pointer: coarse) {
   .railToggle,
-  .matchTopbarToggle {
+  .matchTopbarToggle,
+  .boardViewToggle {
     min-height: 28px;
   }
 }

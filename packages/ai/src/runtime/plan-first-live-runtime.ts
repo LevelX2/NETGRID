@@ -657,11 +657,30 @@ export function choosePlanFirstLiveAction(
                 )
                 .map((a) => a.actionId);
               if (!ids.length) return [];
+              // The direct executor materializes one step for all eligible
+              // semantic types. Canonicalize its private frame before that
+              // step (and its candidate fingerprints) is constructed.
+              const ordered =
+                request.searchMethod === "uniform" ||
+                request.searchMethod === "guided";
+              if (ordered) ids.sort();
               const maestroActionIds = new Set(ids);
               return [
                 schedule({
                   variant: {
                     ...context,
+                    ...(ordered
+                      ? {
+                          actionCandidates: [...context.actionCandidates].sort(
+                            (a, b) =>
+                              a.actionId < b.actionId
+                                ? -1
+                                : a.actionId > b.actionId
+                                  ? 1
+                                  : 0,
+                          ),
+                        }
+                      : {}),
                     domain: { ...domain, maestroActionIds },
                     actionDispositions: (
                       context.actionDispositions ?? []

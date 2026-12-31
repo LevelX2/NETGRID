@@ -55,6 +55,7 @@ describe("replay board settings", () => {
         JSON.stringify({
           topbarStickyEnabled: false,
           cyberspaceBackgroundEnabled: false,
+          boardView: "wide",
           iceOverlap: 35,
         }),
       ],
@@ -69,6 +70,7 @@ describe("replay board settings", () => {
       colorScheme: "white",
       cyberspaceBackgroundEnabled: false,
       cardLanguage: "en",
+      boardView: "wide",
       iceOverlap: 35,
       cardImageSourcePreference: "personal",
       showSetBadges: false,

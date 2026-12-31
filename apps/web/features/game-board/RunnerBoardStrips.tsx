@@ -243,7 +243,6 @@ export function RunnerRigStrip({
       }) as CSSProperties,
     [rigCardScale],
   );
-  const [rigCollapsed, setRigCollapsed] = useState(false);
   const rowFor = useBoardCardRows(view.opponent.rig ?? [], false);
   if (opponentSide(view.side) !== "runner") return null;
   const runnerRig = view.opponent.rig ?? [];
@@ -267,9 +266,6 @@ export function RunnerRigStrip({
         count: t("cardCount", { count: runnerRig.length }),
       })}
       testId="runner-rig"
-      collapsed={rigCollapsed}
-      onToggleCollapse={() => setRigCollapsed((current) => !current)}
-      collapseLabel={t("rig")}
     >
       {groups.length > 0 ? (
         <div

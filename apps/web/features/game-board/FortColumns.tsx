@@ -12,7 +12,7 @@ import { normalizeActionPresentationLocale } from "../../i18n/action-presentatio
 import { localizedServerDisplayLabel } from "../../app/action-board-ui";
 import type { PlayerView } from "../../lib/presented-player-view";
 import { fortColumnsOverflow } from "./card-row-fit";
-import { useBoardLayout } from "./BoardLayout";
+import { useBoardLayout, useWideBoard } from "./BoardLayout";
 
 export function scrollToFort(fort: HTMLElement, focus: boolean) {
   const target =
@@ -68,6 +68,7 @@ export function FortColumns({
     return () => observer.disconnect();
   }, [servers]);
   const { phone } = useBoardLayout();
+  const wide = useWideBoard();
   const t = useTranslations("Board.layout");
   const locale = normalizeActionPresentationLocale(useLocale());
   const label = (id: string) => localizedServerDisplayLabel(id, locale);
@@ -100,7 +101,12 @@ export function FortColumns({
     return () => cancelAnimationFrame(frame);
   }, [run, position]);
   return (
-    <section className="fortColumns" data-viewer={view.side} style={style}>
+    <section
+      className="fortColumns"
+      data-viewer={view.side}
+      data-wide={wide || undefined}
+      style={style}
+    >
       {overflow && (
         <div className="fortNav">
           <select

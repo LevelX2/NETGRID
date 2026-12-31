@@ -6,6 +6,7 @@ import {
   revalidateForecast,
 } from "./corp-free-forecast";
 import { centralCover } from "./corp-position-tie";
+import type { CorpSearchMethod, CorpSearchPlan } from "./corp-search-schedule";
 import { priceRdPointWindow } from "../corp/defense/rd-point-window";
 import { basicCreditPurpose, fundedCard } from "./corp-funding-orders";
 import { observeHead, observeLine } from "./corp-decision-observation";
@@ -117,7 +118,9 @@ export type CorpStrategyExperiment =
       evaluate: CorpStrategicEvaluator;
       actionIndex?: number;
     };
+export type { CorpSearchMethod } from "./corp-search-schedule";
 export type CorpStrategyRequest = {
+  searchMethod?: CorpSearchMethod;
   observation?: import("./corp-decision-observation").CorpDecisionObservation;
   combinations: readonly CorpCombination[];
   context: CorpStrategicContext;
@@ -502,6 +505,7 @@ export function compareCorpStrategies(
       ? advanceStarts()
       : [];
   const independent = !!(request.independentActions && request.compete);
+  const searchMethod = request.searchMethod ?? "reference";
   const namedObligation = due.requiredObligationIds.some(
     (id) => !id.startsWith("priority-band:"),
   );
@@ -573,6 +577,11 @@ export function compareCorpStrategies(
             : first.priorityCoverage.violatedObligationIds.length
               ? "obligations"
               : null;
+  const compareSearch =
+    independent && free && !restriction && searchMethod !== "reference";
+  const allocationSources = compareSearch
+    ? new Map<typeof reference, string>()
+    : undefined;
   const exactCommand = (
     entry: typeof reference,
     source: CorpStrategySources,
@@ -592,6 +601,7 @@ export function compareCorpStrategies(
       economy?.kind === "develop_campaign"
         ? economy.investmentAllocation
         : undefined;
+    if (allocation) allocationSources?.set(entry, allocation.sourceInstanceId);
     return JSON.stringify([
       entry.binding.action,
       entry.binding.invocation,
@@ -696,6 +706,21 @@ export function compareCorpStrategies(
     ...advances,
     ...additionalLines.map((b) => b.line),
   ];
+  // The chosen reference stays fixed. Repeated appearances of the same
+  // head refer to its one executable step. Do not let an input permutation
+  // choose which of its projected lines describes that step.
+  if (compareSearch) {
+    const order = new Map([
+      ...additionalLines.map(({ line }) => [line, 2] as const),
+      ...search.lines.map((line) => [line, 0] as const),
+    ]);
+    lines.sort((a, b) => {
+      if (a === b) return 0;
+      if (a === first || b === first) return a === first ? -1 : 1;
+      const bySource = (order.get(a) ?? 1) - (order.get(b) ?? 1);
+      return bySource || (a.lineId < b.lineId ? -1 : a.lineId > b.lineId ? 1 : 0);
+    });
+  }
   const selectedLines = new Map<typeof reference, TurnRemainderSearchLine>();
   const observation = request.observation;
   if (observation) {
@@ -727,8 +752,8 @@ export function compareCorpStrategies(
           stage: "additional",
         });
     }
-    // The first eligible head still owns the command. Only another exact
-    // funding contract for the same basic action can add an option.
+    // The reference search keeps one owner per command unless the
+    // funding experiment explicitly splits the underlying purposes.
     const command = request.independentActions
       ? exactCommand(item, source)
       : item.binding.action;
@@ -802,7 +827,7 @@ export function compareCorpStrategies(
         !line.priorityCoverage.violatedObligationIds.length);
     const why =
       independent && !restriction
-        ? !split && sameReferenceCommand && line !== first
+        ? !compareSearch && !split && sameReferenceCommand && line !== first
           ? "same_reference_command"
           : lockedExecution(item.option) || item.option.role === "completion"
             ? "locked_sequence"
@@ -860,13 +885,18 @@ export function compareCorpStrategies(
       rejected.push({ candidate: id, reason: why });
       continue;
     }
-    const goal = portfolio
-      ? split
-        ? JSON.stringify([command, purpose])
-        : command
-      : task
-        ? item.option.role
-        : strategicPurpose(item);
+    // Independent trials compare each plan's own beneficiary and proof.
+    // Multiple bindings may spend the same first action. They receive
+    // one shared search allowance and only one place in the final ranking.
+    const goal = compareSearch
+      ? id
+      : portfolio
+        ? split
+          ? JSON.stringify([command, purpose])
+          : command
+        : task
+          ? item.option.role
+          : strategicPurpose(item);
     if (alternatives.has(goal)) {
       if (portfolio)
         observation?.merged.push({
@@ -934,6 +964,13 @@ export function compareCorpStrategies(
       };
       known.set(item, extra);
       key = JSON.stringify({ ...item.option, ...extra });
+    }
+    if (compareSearch) {
+      distinct.set(
+        JSON.stringify([commands.get(item), item.binding.candidate]),
+        item,
+      );
+      continue;
     }
     // Only collapse interchangeable copies. A trap's destination matters even
     // when the public features of two forts coincide. Use identity privately,
@@ -1059,6 +1096,26 @@ export function compareCorpStrategies(
   const guarded =
     (protectedCentral && entries.length > 1) ||
     (!!rdDraw && entries.length === 2);
+  const searchPlan: CorpSearchPlan | undefined =
+    compareSearch && !block
+      ? {
+          method: searchMethod,
+          groups: entries.map((entry, option) => ({
+            option,
+            partition: selectedLines.get(entry)!.partitionKey,
+            action: entry.binding.action,
+            command: entries.findIndex(
+              (other) => commands.get(other) === commands.get(entry),
+            ),
+            recommended:
+              entry.option.provider !== "action" &&
+              !additionalLines.some(
+                ({ line }) => line === selectedLines.get(entry),
+              ),
+          })),
+        }
+      : undefined;
+  const commandGroups = searchPlan?.groups.map((g) => g.command);
   const outlooks =
     portfolio &&
     request.forecast &&
@@ -1080,6 +1137,7 @@ export function compareCorpStrategies(
           request.compete ? true : request.agendaAfterIce,
           undefined,
           request.independentActions === true && !!request.compete,
+          searchPlan,
         )
       : undefined;
   const alternateFor = (entry: typeof reference) =>
@@ -1173,6 +1231,7 @@ export function compareCorpStrategies(
             central: !!central,
             transfer: !!transfer,
             independentActions: request.independentActions === true,
+            ...(commandGroups ? { commandGroups } : {}),
             freeComparison: !!free && !block,
             ...(reviewedCandidate ? { reviewedCandidate } : {}),
             ...(predicted ? { predicted } : {}),
@@ -1323,6 +1382,7 @@ export function compareCorpStrategies(
       index: request.index,
       version: request.version,
       block,
+      ...(commandGroups ? { commandGroups } : {}),
       ...(offense ? { offense } : {}),
       ...(guarded && outlooks ? { protectedFortReview: true as const } : {}),
       ...(reviewed
@@ -1409,6 +1469,9 @@ export function compareCorpStrategies(
       ...(paths ? { paths } : {}),
       bindings: entries.map((x) => ({
         ...x.binding,
+        ...(commandGroups && allocationSources?.has(x)
+          ? { allocationSource: allocationSources.get(x)! }
+          : {}),
         priority: selectedLines.get(x)!.priorityClass,
         ...(purposes?.has(x)
           ? {

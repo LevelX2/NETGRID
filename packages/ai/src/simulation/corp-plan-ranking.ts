@@ -352,6 +352,25 @@ export function leadingPlanPrices<T extends Pick<Price, "total">>(
   return rows.filter((r) => best - r.total <= 1e-9);
 }
 
+// Keep every binding and measured result. Only the leading commands enter
+// a tie once. A tied incumbent keeps its own execution rights, even if a
+// different plan quotes precisely the same current invocation.
+export function leadingCommandPrices(
+  rows: Price[],
+  reference: number,
+  commands?: readonly number[],
+) {
+  const leaders = leadingPlanPrices(rows);
+  if (!commands) return leaders;
+  const representatives = new Map<number, Price>();
+  for (const row of leaders) {
+    const command = commands[row.index]!;
+    if (!representatives.has(command) || row.index === reference)
+      representatives.set(command, row);
+  }
+  return leaders.filter((row) => representatives.get(commands[row.index]!) === row);
+}
+
 // A known board-price tie is not proof of equal economic potential.
 // Compare conditional *incremental credits* only between free economic
 // choices, and only on a tied, no-worse immediate board. Do not mix the
@@ -1645,6 +1664,7 @@ export function rankCorpPlans(
   reviewedIndex?: number,
   freeComparison = false,
   turn?: TurnChoice,
+  commands?: readonly number[],
 ): {
   reason: string;
   rdRace?: true;
@@ -1687,7 +1707,7 @@ export function rankCorpPlans(
   )
     throw Error("corp_competition:invalid_prices");
   const transfer = transferRankingRows(rows, reference);
-  const tied = leadingPlanPrices(transfer.eligible);
+  const tied = leadingCommandPrices(transfer.eligible, reference, commands);
   const followUp =
     independentActions && !soleRd ? fundedRdTie(tied) : undefined;
   const strategicTie =

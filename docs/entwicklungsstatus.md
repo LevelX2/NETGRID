@@ -32,8 +32,13 @@ from controlled replay and measure the cost of the current search.
 [Stage two](architecture/ai/projekt-meister.md#fortbau-und-freie-fortsetzung-in-etappe-2)
 reassesses scoring opportunities after ICE installation. With nine starting
 credits, Maestro funds the prepared fort on both remaining clicks in the
-controlled opening. The ordinary first search still selects HQ. Stage three
-has not started. The effect on win rate remains unknown.
+controlled opening. The ordinary first search still selects HQ.
+Both [stage three search variants](architecture/ai/projekt-meister.md#suchverfahren-und-risikoprobe-in-etappe-3)
+find the funded remote from the first click in the reconstructed opening.
+Uniform search is the candidate for a future comparison against H. Guided
+search made the same choices on the matched development positions.
+The weighted opening was tested separately. Live selection is unchanged.
+Response time limits and the effect on win rate remain open.
 
 ### Proper Engine
 
@@ -98,16 +103,34 @@ Multiple Total Genetic Retrofits prevent simultaneous tags cumulatively.
 All 63 selected engine tests and 36 web tests passed. The subsequent
 [U39 review](architecture/engine/proper-engine.md#u39-importzyklus-im-zugriffsmodul)
 passed on `e8c5a9e5e0` and is integrated on local `main` at `2f4c072f6e`.
-Moving the shared zone mapping to an
-independent module removed the only relative import cycle. All 21 selected
+Moving the shared zone mapping to an independent module removed the only relative import cycle. All 21 selected
 access tests passed before and after the change.
 [P21](architecture/engine/proper-engine.md#lokale-abnahme-von-p21)
 completed the seven P3 reviews. All 11 existing tests, three probes from
 Dot and four independent checks passed. No further fix was identified.
 The [remaining work](architecture/engine/proper-engine.md#offene-arbeiten-nach-u39)
-includes seven groups of similar functions, repeated registry searches
-and follow-up checks on 26 files last changed outside U29 through U39.
-The proposed Dot assignments have not been queued.
+includes four groups of similar functions still under review and follow-up
+checks on 26 files last changed outside U29 through U39.
+All 25 older reports have passed local review within their documented scope.
+The [next nine assignments](architecture/engine/proper-engine.md#dot-aufträge-nach-u39)
+were assigned to Dot. [U40](architecture/engine/proper-engine.md#lokale-abnahme-von-u40)
+was integrated into local `main` at `3547de92d2`. Each Cascade lookup
+now uses the registry index after checking for a unique source. The seven
+final state hashes and 14 player views matched across both versions.
+[P22 through P24](architecture/engine/proper-engine.md#lokale-abnahme-von-p22-bis-p24)
+passed 31 targeted checks. The Chiba payment flow records exactly one click
+for installing Cascade. Dot received three P2 implementation tasks. U41
+will consolidate 15 functions into two readers. U42 and U43 will narrow
+virus rule lookups for access, public counter labels and hand size.
+The measured reduction in entries inspected does not establish a general
+speedup for complete actions.
+[P25](architecture/engine/proper-engine.md#lokale-abnahme-von-p25)
+confirmed all 13 paired decisions after Meister stage 3. Fact reuse
+reduced computations from 146 to 64 in the two Corp main-phase cases.
+Dot received two P2 tasks to avoid unnecessary Runner input copies (U44)
+and reuse side-specific event history in simulations (U45). Their effect
+on complete decisions remains to be measured on the patches.
+P26 through P29 remain P3 follow-ups.
 
 ### Better Tests
 

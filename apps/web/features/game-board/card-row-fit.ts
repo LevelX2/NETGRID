@@ -6,6 +6,7 @@ import {
   type CSSProperties,
   type RefObject,
 } from "react";
+import { useWideBoard } from "./BoardLayout";
 import { isCardActionSurfaceTarget } from "../../app/card-action-menu-ui";
 import {
   HAND_CARD_MINIMUM_VISIBLE_STEP_PX,
@@ -216,6 +217,8 @@ export function affectsRowLayout(change: MutationRecord) {
 }
 
 export function useFittedRows(region: Region) {
+  // The wide view changes the width of the forts, so fit them again.
+  const wide = useWideBoard() && region === "board";
   const { min, max } = useScaleBounds("boardPercent");
   return useCallback(
     (root: HTMLElement | null) => {
@@ -283,6 +286,6 @@ export function useFittedRows(region: Region) {
         }
       };
     },
-    [region, min, max],
+    [region, min, max, wide],
   );
 }

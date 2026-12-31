@@ -1,0 +1,324 @@
+/* The wide view of the playmat: names stand beside the cards instead of above
+   them, so forts and Rig need less height. Loaded after fort-columns.css and
+   cyberdeck.css, whose shapes, colours and patterns it keeps. */
+
+/* Forts */
+.fortColumns[data-wide] .serverRow.columns {
+  column-gap: clamp(5px, calc(10px * var(--lane-card-scale)), 10px);
+}
+.fortColumns[data-wide] .serverRow .server {
+  width: max-content;
+  min-width: calc(151px * var(--lane-card-scale) + 26px);
+}
+.fortColumns[data-wide] .serverRow .server.serverCollapsed {
+  min-width: 0;
+}
+.fortColumns[data-wide] .fortBox {
+  flex-direction: row;
+  align-items: stretch;
+}
+.fortColumns[data-wide] .server .serverLead {
+  container-type: normal;
+  flex: none;
+  flex-direction: column;
+  width: calc(26px + 58px * var(--lane-card-scale));
+  min-height: calc(100px * var(--lane-card-scale));
+}
+.fortColumns[data-wide] .serverLead::before {
+  clip-path: none;
+}
+.fortColumns[data-wide] .server .fortHeader.fortHeader {
+  flex: 1;
+  grid-template-columns: auto 1fr;
+  grid-auto-rows: min-content;
+  justify-items: start;
+  gap: 3px 5px;
+  margin: 0;
+  padding: 6px 4px 6px 6px;
+}
+.fortColumns[data-wide] .fortHeader .zoneIdentityIcon svg {
+  width: 17px;
+}
+.fortColumns[data-wide] .fortName {
+  grid-column: 1 / -1;
+  font-size: clamp(15px, calc(17px * var(--lane-card-scale)), 22px);
+}
+.fortColumns[data-wide] .fortHeader .fortNumber {
+  grid-row: auto;
+  font-size: clamp(24px, calc(30px * var(--lane-card-scale)), 40px);
+}
+.fortColumns[data-wide] .fortNumber ~ .fortName {
+  font-size: clamp(12px, calc(14px * var(--lane-card-scale)), 18px);
+}
+.fortColumns[data-wide] .fortHeader .fortDetail {
+  grid-column: 1 / -1;
+  font-size: 11.5px;
+}
+.fortColumns[data-wide] .fortRunIcon {
+  grid-area: 1 / 2;
+  justify-self: end;
+}
+.fortColumns[data-wide] .fortRunIcon svg {
+  width: 20px;
+}
+.fortColumns[data-wide]
+  .server
+  .serverLead
+  .zoneCollapseButton.zoneCollapseButton {
+  position: absolute;
+  inset: auto 0 0 auto;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+
+/* The shapes follow the name column. */
+.fortColumns[data-wide] .serverRow .server[data-server-id="archives"] {
+  --tab: calc(18px + 58px * var(--lane-card-scale));
+  --fort-shape: polygon(
+    0 0,
+    var(--tab) 0,
+    calc(var(--tab) + 8px) 8px,
+    100% 8px,
+    100% 100%,
+    0 100%
+  );
+}
+.fortColumns[data-wide][data-viewer="corp"] .server[data-server-id="archives"] {
+  --fort-shape: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 8px),
+    calc(var(--tab) + 8px) calc(100% - 8px),
+    var(--tab) 100%,
+    0 100%
+  );
+}
+.fortColumns[data-wide] .server[data-server-id="archives"] .serverLead::before {
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+}
+.fortColumns[data-wide][data-viewer="corp"]
+  .server[data-server-id="archives"]
+  .serverLead::before {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    0 100%
+  );
+}
+.fortColumns[data-wide] .server[data-server-id="hq"] .serverLead::before {
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%, 0 14px);
+}
+.fortColumns[data-wide][data-viewer="corp"]
+  .server[data-server-id="hq"]
+  .serverLead::before {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+
+/* Root and stored pile stand side by side, counters above and below them. */
+.fortColumns[data-wide] .server .serverBody {
+  display: grid;
+  flex: 1;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+}
+.fortColumns[data-wide] .server .serverBody:has(> .rootLane + .fortPileLane) {
+  grid-template-columns: auto auto;
+}
+.fortColumns[data-wide]
+  .serverBody
+  > :is(.serverStatusStrip, .serverCounterStrip) {
+  grid-column: 1 / -1;
+}
+.fortColumns[data-wide] .serverBody > .serverStatusStrip {
+  grid-row: 1;
+}
+.fortColumns[data-wide] .serverBody > .serverCounterStrip {
+  grid-row: 3;
+  padding-block: 0 8px;
+}
+.fortColumns[data-wide] .serverBody > .lane {
+  grid-row: 2;
+}
+.fortColumns[data-wide]
+  .server
+  .serverBody
+  > :is(.fortPileLane, .rootLane:last-child) {
+  min-height: calc(122px * var(--lane-card-scale) + 16px);
+  padding: 7px calc(9px * var(--lane-card-scale)) 9px;
+}
+.fortColumns[data-wide][data-viewer="corp"]
+  .server
+  .serverBody
+  > :is(.fortPileLane, .rootLane:last-child) {
+  padding-block: 9px 7px;
+}
+.fortColumns[data-wide] .server .serverBody > .rootLane:has(+ .fortPileLane) {
+  padding: 7px 10px;
+  border: 0;
+  border-inline-end: 1.5px dashed
+    color-mix(in srgb, var(--fort) 45%, transparent);
+}
+.fortColumns[data-wide] .server .rootLane:has(+ .fortPileLane) .cardSlot {
+  width: calc(70px * var(--lane-card-scale));
+  flex-basis: calc(70px * var(--lane-card-scale));
+}
+/* Clear of the lower edge beside the tab. */
+.fortColumns[data-wide]
+  .server[data-server-id="archives"]
+  .serverBody
+  > .lane.lane {
+  padding-block-start: 14px;
+}
+.fortColumns[data-wide][data-viewer="corp"]
+  .server[data-server-id="archives"]
+  .serverBody
+  > .lane.lane {
+  padding-block: 9px 14px;
+}
+.fortColumns[data-wide] .fortPile.hq {
+  padding-inline: 4px;
+}
+.fortColumns[data-wide] .fortPile.hq .fortPileCard + .fortPileCard {
+  margin-inline-start: calc(-62px * var(--lane-card-scale));
+}
+.fortColumns[data-wide] .fortPile.rd {
+  padding: 0 14px 8px 2px;
+}
+
+/* The path keeps its width in front of a wider fort. */
+.fortColumns[data-wide] .server .iceLane {
+  padding: 8px 0 18px;
+}
+.fortColumns[data-wide][data-viewer="corp"] .server .iceLane {
+  padding: 18px 0 8px;
+}
+.fortColumns[data-wide] .iceLane::before {
+  inset-inline: calc(50% - 28px * var(--lane-card-scale));
+}
+.fortColumns[data-wide] .iceLane::after {
+  width: calc(64px * var(--lane-card-scale));
+}
+
+/* Rig */
+.cyberdeck[data-wide] {
+  --deck-notch: 0px;
+  --deck-shape: polygon(
+    0 16px,
+    16px 0,
+    calc(100% - 16px) 0,
+    100% 16px,
+    100% calc(100% - 16px),
+    calc(100% - 16px) 100%,
+    16px 100%,
+    0 calc(100% - 16px)
+  );
+  padding: 8px 8px 8px 58px;
+}
+.cyberdeck[data-wide][data-viewer="corp"] {
+  --deck-shape: polygon(
+    0 16px,
+    16px 0,
+    calc(100% - 16px) 0,
+    100% 16px,
+    100% calc(100% - 16px),
+    calc(100% - 16px) 100%,
+    16px 100%,
+    0 calc(100% - 16px)
+  );
+  padding: 8px 8px 8px 58px;
+}
+.cyberdeck[data-wide]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1.5px auto 1.5px 1.5px;
+  width: 50px;
+  background: color-mix(in srgb, var(--deck) 22%, var(--fort-base));
+  clip-path: polygon(
+    0 15px,
+    15px 0,
+    100% 0,
+    100% 100%,
+    15px 100%,
+    0 calc(100% - 15px)
+  );
+}
+.cyberdeck[data-wide][data-viewer] .runnerRigZone > .sideZoneLead {
+  inset: 0 auto 0 0;
+  flex-direction: column;
+  gap: 4px;
+  width: 52px;
+  height: auto;
+  margin: 0;
+}
+.cyberdeck[data-wide] :is(.sideZoneLeadTop, .sideZoneLeadBottom) {
+  flex-direction: column;
+  gap: 4px;
+}
+.cyberdeck[data-wide] .sideZoneTitle.rigGroupSideLabel {
+  font-size: 18px;
+}
+.cyberdeck[data-wide] .sideZoneCount {
+  max-width: 46px;
+  font-size: 11.5px;
+  text-align: center;
+  white-space: normal;
+}
+.cyberdeck[data-wide] .rigGroupHorizontal {
+  grid-template: 1fr / auto minmax(0, 1fr);
+  gap: 5px;
+  padding: 6px 7px 6px 4px;
+}
+.cyberdeck[data-wide] .rigGroupLead {
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 0;
+}
+.cyberdeck[data-wide] .rigGroupLead .rigGroupSideLabel {
+  font-size: 14px;
+}
+/* Beside whole cards, the name reads upwards. Name plates are too low for it. */
+.cyberdeck[data-wide]
+  .rigGroupsTrack:not([data-rig-stage="chips"])
+  .rigGroupLead {
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  width: 20px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.cyberdeck[data-wide]
+  .rigGroupsTrack:not([data-rig-stage="chips"])
+  .rigGroupLead
+  * {
+  writing-mode: inherit;
+}
+.cyberdeck[data-wide]
+  .rigGroupsTrack:not([data-rig-stage="chips"])
+  .rigMemoryCells {
+  display: none;
+}
+.cyberdeck[data-wide] [data-rig-stage="chips"] .rigMemoryBadge {
+  flex-wrap: wrap;
+  gap: 3px 5px;
+  max-width: 76px;
+}
+.cyberdeck[data-wide] [data-rig-stage="chips"] .rigMemoryCells {
+  flex-basis: 100%;
+}
+@container rig-row (width >= 980px) {
+  .cyberdeck[data-wide] .runnerRigZone {
+    margin-inline: 4px;
+  }
+  .cyberdeck[data-wide] .runnerOpponentZoneControl {
+    grid-template-rows: 20px calc(var(--pile-width) * 1.4) 17px;
+    gap: 2px 5px;
+    min-width: calc(var(--pile-width) + 14px);
+    padding: 2px 3px;
+  }
+}
