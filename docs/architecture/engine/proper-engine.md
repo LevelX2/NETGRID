@@ -139,8 +139,8 @@ bleiben vom historischen Prüfumfang getrennt.
   [P28](#lokale-abnahme-von-p28) und [P29](#lokale-abnahme-von-p29)
   sind mit `bb5cb44061` auf lokalem `main`. [U46](#lokale-abnahme-von-u46)
   ist mit `0c0f9ea837` auf lokalem `main`. [U47](#lokale-abnahme-von-u47)
-  ist im Worktree abgenommen. Dot hat die drei P2-Korrekturen U48 bis
-  U50 zu P28 geliefert. Die lokale Prüfung steht für alle drei aus.
+  ist mit `474f761b72` auf lokalem `main`. [U48 bis U50](#gemeinsame-lokale-abnahme-von-u48-bis-u50)
+  sind im Worktree abgenommen.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -151,12 +151,12 @@ bleiben vom historischen Prüfumfang getrennt.
 ### Offene Arbeiten nach U39
 
 **Stand vom 31.12.2026.** Der Optimierungsplan ist mit `51fa0304f2` auf
-lokalem `main` integriert. U01 bis U47 sind abgenommen. Die 36 ursprünglichen
+lokalem `main` integriert. U01 bis U50 sind abgenommen. Die 36 ursprünglichen
 HIGH-Befunde und die drei später bestätigten Fehler aus P17 und P19 sind
 korrigiert. Die [neun Folgeaufträge](#dot-aufträge-nach-u39) wurden als
 fünf P2- und vier P3-Aufträge eingereiht und sind abgenommen.
-Offen sind der Abbruch der KI bei Demolition Run mit Scalper, alte
-Fortzähler bei Neuanlage und die fehlende Korp-Sicht bei Viacox.
+Die drei Fehler aus P28 sind im Worktree behoben. Die fünf fachlichen
+Entscheidungen aus [P28](#lokale-abnahme-von-p28) bleiben offen.
 Den aktuellen Bearbeitungsstand
 führen die [Auftragsliste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
 und die verlinkten Arbeitsseiten.
@@ -198,7 +198,7 @@ Weiterleitung durch die Aktionsschnittstellen, Chiba-Zahlung und die
 wirksamen ICE-Untertypen bei Arasaka. Der [Viacox-Test](../../../packages/engine/src/index-tests/proteus/action-economy-debt-suite.test.ts)
 für die unspielbare Karte bei Wurf 6 belegt den Schutz der öffentlichen
 Ereignisse. Die [gesonderte Einsicht der Korp](../../source/Netrunner%20Errata%201.70.md#L1573-L1578)
-fehlt im geprüften Fall aus [P28](#lokale-abnahme-von-p28).
+ist seit [U50](#gemeinsame-lokale-abnahme-von-u48-bis-u50) ebenfalls belegt.
 
 #### Abdeckung und Wiederverwendung
 
@@ -647,7 +647,7 @@ und keine Importzyklen.
 
 #### Lokale Abnahme von U47
 
-**Im Worktree `ff3a25888c` abgenommen.** Die sieben Anlagen, die
+**Mit `474f761b72` auf lokalem `main`.** Der Code liegt in `ff3a25888c`. Die sieben Anlagen, die
 Teildiffs und alle acht Zielobjekte stimmen mit der Lieferung überein.
 Auf `bfe66a968d` ergibt sich der Zielbaum `f47cfee31a`. Beim lokalen
 Einbau entfallen zusätzlich zwei reine Weiterleitungen. Der Spielaufbau
@@ -742,60 +742,18 @@ auf `b7bebc6e68` und die zwölf offenen Kennungen aus dem P13-Verzeichnis
 stimmen. Seitdem änderten sich unter diesen Pfaden die Projektseite,
 der Korp-Zugbeginn und der Zustandshash. Die drei fehlgeschlagenen
 Gegenproben sind reproduzierbar. 30 verschiedene Bestandsfälle und die
-Journalprobe bestanden. Die folgenden drei Fehler sind offen. Die
-Zusatzproben verwenden vorbereitete Stellungen und echte Engine-Abläufe.
-Dot hat dafür am 31.12.2026 drei getrennte P2-Umsetzungsaufträge auf
-[demselben Ausgangsstand](https://github.com/LevelX2/NETGRID/commit/9e0b3186676c319054655e8b63f7120321504d63)
-erhalten. Alle drei Rückgaben liegen vor. Dot meldet für U48 16 bestandene
-Fälle, für U49 neun und für U50 24 über Engine, Server und Webclient.
-Die lokale Abnahme steht aus. Dabei jeden Fehler zuerst auf der Basis
-reproduzieren und die Gegenprobe mit der jeweiligen Korrektur wiederholen.
-Bei U50 zusätzlich die private Anzeige nach Wiederverbindung und im
-Replay sowie die unveränderte öffentliche Sicht prüfen.
+Journalprobe bestanden. Die drei Fehler wurden mit vorbereiteten
+Stellungen und echten Engine-Abläufen nachgewiesen und mit
+[U48 bis U50](#gemeinsame-lokale-abnahme-von-u48-bis-u50) korrigiert.
 
-**1. RGE-01 S7-C · Demolition Run mit Scalper Mattison.** [U48](https://chatgpt.com/space/page_09881817d7488191b125ad6ab5a7de8d)
-Die [Engine](../../../packages/engine/src/game/turn/runner-fort-ice-trash-quote.ts)
-zählt nur zulässige Trash-Ziele. Die [KI](../../../packages/ai/src/run-target/payoffs.ts)
-verlangt so viele wie sichtbare gerezzte ICE. Bei zwei ICE mit Schutz ist
-null korrekt. Auch `chooseAiAction` bricht über die reguläre Eingabe mit
-`runner_fort_ice_trash_replacement_quote_invalid` ab. Ohne Scalper sind
-beide Ziele erlaubt und die KI entscheidet ohne Ausweichaktion. Beide
-Ausgangszustände bestehen `validateGameState`. Bei der Korrektur den
-Ertrag aus den gebundenen Engine-Angaben ableiten. Bei null Zielen keinen
-Abriss anrechnen. Kosten, Tags, Umleitung, Quellen- und Versionsprüfung
-bleiben wirksam. Rusty mit Infinity Jest ist separat geprüft.
-
-**2. RGE-06 S2-A · Pox und Fait Accompli.** [U49](https://chatgpt.com/space/page_ea1398b0635c8191b75baf6cc8e7da54)
-[Beim Fortkollaps](../../../packages/engine/src/game/state/zone-mutation.ts)
-bleiben `poxCountersByServer` und `serverAgendaCostCountersByServer`
-erhalten. Laut [Fait Accompli](../../source/Netrunner%20Errata%201.70.md#L1865-L1871)
-und [Pox](../../source/Netrunner%20Errata%201.70.md#L2207-L2213)
-verfallen die Zähler mit dem Fort. Die direkte Probe reproduzierte
-je zwei übernommene Zähler bei unverändertem HQ.
-
-Die Zusatzprobe beginnt in der [Fait-Teststellung](../../../packages/engine/src/index-tests/mechanics/agenda-global-random.test.ts)
-mit Seed `v1919-fait-remote-counter`, beiden Programmen, Karte 575
-in `r1`, Agenda 588 im HQ und ohne Zähler. Zwei erfolgreiche Runs,
-erst Verzicht und dann Trash der letzten Karte, entfernen das Fort.
-Nach Zugwechsel und Pflichtziehung erhält die neue Agenda im neu
-angelegten `r1` beide Zählerpaare und dadurch **+1 Schwierigkeit**.
-Start und Ende sind valide, 13 Ereignisse führen im Replay ebenfalls
-zu `fnv1a:6fa7b1e4`. Nur tatsächlich aufgelöste Forts bereinigen.
-Während Run, Zielbindung oder Austausch erhaltene Forts, zentrale
-Forts und übrige Zähler unverändert lassen.
-
-**3. RGE-01 S2-C · Bargain with Viacox.** [U50](https://chatgpt.com/space/page_d2737bd853448191b31912f749450884)
-Bei Wurf sechs verlangt die [Errata](../../source/Netrunner%20Errata%201.70.md#L1569-L1578)
-auch für eine unbezahlbare Karte die Offenlegung an die Korp.
-In der [Zugbeginn-Probe](../../../packages/engine/src/index-tests/proteus/action-economy-debt-suite.test.ts)
-fehlt die Definition der gewählten Hardware 356 in der Korp-Sicht
-vor und nach dem vergeblichen Versuch. Die Runner-Sicht kennt sie,
-die öffentliche Tischsicht bleibt verdeckt. Das gilt auch bei null
-Credits bereits vor dem Zugwechsel mit Seed `pro017-viacox-6-1`.
-Fünf Ereignisse bis zum stabilen Replay, ein Klick verbraucht, Karte
-weiter auf der Hand. Die Information zur gewählten Karte ausschließlich
-der Korp bereitstellen. Bei einer verdeckten Ressource muss die
-anschließende Installation verdeckt bleiben.
+- RGE-01 S7-C. Bei zwei durch Scalper geschützten ICE brach
+  `chooseAiAction` mit `runner_fort_ice_trash_replacement_quote_invalid`
+  ab, obwohl die Engine korrekt null zulässige Ziele meldete.
+- RGE-06 S2-A. Beim erneuten Anlegen von `r1` erbte das neue Fort
+  jeweils zwei Pox- und Fait-Accompli-Zähler. Der alte Fehler war im
+  Replay mit `fnv1a:6fa7b1e4` reproduzierbar.
+- RGE-01 S2-C. Der Korp fehlte bei Viacox die Offenlegung der
+  unbezahlbaren Karte. Die öffentliche Tischsicht blieb korrekt verdeckt.
 
 **Weitere Einordnungen der sieben Hinweise**
 
@@ -820,6 +778,62 @@ anschließende Installation verdeckt bleiben.
 | RGE-05 S1-A | Soll die Bestätigung eines Zugplans neben der aktuell legalen ersten Aktion auch Kosten, konkrete Ziele und Finanzierung aus der Planung festschreiben? |
 | RGE-08 S2C-A | Bedeutet garantierter Handzuwachs den unmittelbaren Zieheffekt oder den verbleibenden Mindestbestand nach unabhängigen Reaktionen? |
 | RGE-09 S4A-A mit RGE-15 | Welchen Anteil trifft unfreiwilliger Credit-Verlust bei temporären Run-Credits zuerst? Welche bereits entstandenen Rückgaben gelten bei Spielende noch? Die getrennten Fälle zu Executive Boot Camp, Priority Wreck und tödlichem Schaden entscheiden die Kombination nicht. |
+
+#### Gemeinsame lokale Abnahme von U48 bis U50
+
+Am 31.12.2026 alle 15 Anlagen samt Prüfsummen und Zielbäumen gegen
+[Dots Ausgangsstand](https://github.com/LevelX2/NETGRID/commit/9e0b3186676c319054655e8b63f7120321504d63)
+geprüft. Auf `474f761b72` scheiterten zunächst vier, vier und sechs
+Gegenproben. Nach der Umsetzung bestanden **54 gezielte Fälle**.
+Die strikte Typprüfung der betroffenen Dateien und die Prüfungen für
+KI-Struktur, Engine-Struktur, Choices und Übersetzungen bestanden.
+
+**[U48](https://chatgpt.com/space/page_09881817d7488191b125ad6ab5a7de8d) · Demolition Run · `ac44093968` · 16 Fälle.**
+Die [KI](../../../packages/ai/src/run-target/payoffs.ts) bewertet die
+[zulässigen Abrissziele](../../../packages/engine/src/game/turn/runner-fort-ice-trash-quote.ts)
+der Engine. Ihre Anzahl darf zwischen null und der Zahl sichtbarer
+gerezzter ICE liegen. Mit Scalper Mattison bleibt die Aktionswahl
+möglich und der Abrissertrag bei null. Ohne Schutz verschwinden beide
+ICE. Beide Runs erzeugen drei Tags. Eine Teilmenge rechtfertigt keinen
+Vorteil für einen vollständig freien Weg. Nur tatsächlich anfallende
+ICE-Kosten fließen ein. Zwölf Demolition-Run- und vier Remote-Detonator-
+Fälle decken auch die Bindung an Quelle und Version ab.
+
+**[U49](https://chatgpt.com/space/page_ea1398b0635c8191b75baf6cc8e7da54) · Fortkollaps · `7f91178632` · neun Fälle.**
+[Beim tatsächlichen Kollaps](../../../packages/engine/src/game/state/zone-mutation.ts)
+verfallen die fortgebundenen Zähler von
+[Pox](../../source/Netrunner%20Errata%201.70.md#L2207-L2213),
+[Fait Accompli](../../source/Netrunner%20Errata%201.70.md#L1865-L1871)
+und Spy gemeinsam. Die Bereinigung lässt durch Run, Zielbindung oder
+Austausch erhaltene Forts sowie zentrale Forts und Virusvorräte unberührt.
+Die [Partie mit Seed `v1919-fait-remote-counter`](../../../packages/engine/src/index-tests/mechanics/agenda-global-random.test.ts)
+belegt über 13 Schritte die Wiederverwendung von `r1`. Agenda 588 hat
+wieder Schwierigkeit drei statt vier. Zusätzliche ICE-Kosten entfallen.
+
+**[U50](https://chatgpt.com/space/page_d2737bd853448191b31912f749450884) · Bargain with Viacox · `1029eb4a85` · 29 Fälle.**
+Bei Wurf sechs sehen beide Spielseiten die gewählte Karte gemäß
+[Errata](../../source/Netrunner%20Errata%201.70.md#L1569-L1578).
+Die Engine bindet die Definition bei der Effektnummerierung an das
+Ereignis. Die konkrete Karteninstanz bleibt privat. Bei Seed
+`pro017-viacox-6-1` bleibt die unbezahlbare Hardware 356 nach einem
+verbrauchten Klick in der Hand. Eine nachfolgende verdeckte Installation
+bleibt verdeckt. Gleichnamige Kopien werden getrennt geprüft.
+
+Die gelieferte Wiederverbindungsprobe nutzte das vollständige Journal.
+Die [zusätzliche Serverprobe](../../../apps/server/src/viacox-reveal.test.ts)
+zeigte, dass der reguläre SQLite-Verbindungsaufbau ohne dieses Journal
+beiden Seiten die Offenlegung entzog. Der [SQLite-Adapter](../../../apps/server/src/storage-sqlite.ts)
+liest für betroffene Ereignisse im Fenster der letzten 80 Einträge nur
+die privaten Belege beider Seiten per Primärschlüssel in derselben
+Lesetransaktion. Revision und Ereignisbindung müssen stimmen.
+
+19 Engine-, sieben Server- und drei Chronikfälle in DE, EN und FR
+bestanden. Für beide Seiten stimmten Live-Chronik und `reconnectMatch`
+überein. Teilnehmer-Replays enthalten die Auswahl. Öffentliche Ansichten
+und Downloads enthalten weder den Beleg noch die physische Kartenkennung.
+Der öffentliche Export verweigert die lokale Analyseperspektive.
+Siehe [Sichtrechte](hidden-information-architecture.md) und
+[Persistenz](../maintenance/action-persistence-contract.md).
 
 #### Lokale Abnahme von P29
 
@@ -1286,7 +1300,7 @@ mit Pfad, und 19 unnummerierte Hinweise sind keine zusätzlichen Fehlerzahlen.
 | --- | --- |
 | Sechs korrigiert | P01 für beide Gutschrifthinweise, RGE-13 S1-A und RGE-17 S2-A sind auf `main` bestätigt. RGE-04 S1-A (tatsächlicher Klickverbrauch) und RGE-06 S1-B (Diagnose für sichere Ganzzahlen) sind im Quelltext bestätigt. [P22](#lokale-abnahme-von-p22-bis-p24) bestätigt für Chiba und Cascade auch den durchgehenden Ereignisnachweis. |
 | Fünf Regelentscheidungen | RGE-01 S1-C und S3-A für freie Reaktionen bzw. Ziehreihenfolge, RGE-05 S1-A für den Umfang des Zugplans, RGE-08 S2C-A für die garantierte Reserve und RGE-09 S4A-A für die Reihenfolge von Niederlage und Run-Endpflichten. |
-| Sieben in [P28](#lokale-abnahme-von-p28) geprüfte Hinweise | RGE-01 S1-B und RGE-06 S1-A behoben. RGE-02 S1-B am geprüften Ausgang widerlegt. RGE-12 S4B-A setzt ein vollständiges mechanisches Journal voraus. RGE-01 S2-C und S7-C sowie RGE-06 S2-A sind bestätigte offene Fehler. |
+| Sieben in [P28](#lokale-abnahme-von-p28) geprüfte Hinweise | RGE-01 S1-B und RGE-06 S1-A behoben. RGE-02 S1-B am geprüften Ausgang widerlegt. RGE-12 S4B-A setzt ein vollständiges mechanisches Journal voraus. RGE-01 S2-C und S7-C sowie RGE-06 S2-A sind mit U48 bis U50 behoben. |
 | Ein Wartungshinweis | RGE-02 S1-A bei der nächsten Erweiterung der typisierten Aktionsverteilung prüfen. Keine aktuelle Lücke belegt. |
 
 #### Lokale Abnahme von U26 bis U28
@@ -3024,7 +3038,7 @@ bestätigte Spielfehler und die Abnahme im Space getrennt zählen.
 | [RGE-03 · Spielersichten](https://chatgpt.com/space/page_88a0c41e55ac8191a8c7f22a674b41d6) | 32 | Kein neuer HIGH. Sichtbare Zielpositionen mit vertauschten verdeckten Karten vergleichen und private Auswahlwerte auf die berechtigte Seite begrenzen. |
 | [RGE-04 · Öffentliche Ereignisse](https://chatgpt.com/space/page_c4332d239c048191adf1d297ee955702) | 48 | S1-A prüft, ob die Chronik schon beim Öffnen einer Zahlungshilfe einen Klick meldet und ihn beim Installieren erneut ausweist. Beide Ereignisse mit der tatsächlichen Zahlung vergleichen. |
 | [RGE-05 · Zufall und Replay](https://chatgpt.com/space/page_a4e98c0a8830819191bc3525c6f670c7) | 20 | Bei S1-A klären, welche Änderungen an einem Angebot eine neue Bewertung des Zugplans erfordern. Gleichwertige Kopien müssen gültig bleiben. Keine Fehlentscheidung belegt. |
-| [RGE-06 · Zustandsprüfung und Lebenszyklus](https://chatgpt.com/space/page_806b1f59acfc819181f9340f28134034) | 81 | [P28](#lokale-abnahme-von-p28) bestätigt die Ablehnung falsch gebundener Zusatzaktionen (S1-A) und die fehlerhafte Übernahme der Pox- und Fait-Zähler bei einem neuen Fort mit gleicher ID (S2-A). |
+| [RGE-06 · Zustandsprüfung und Lebenszyklus](https://chatgpt.com/space/page_806b1f59acfc819181f9340f28134034) | 81 | [P28](#lokale-abnahme-von-p28) bestätigt die Ablehnung falsch gebundener Zusatzaktionen (S1-A). U49 behebt die Übernahme der Pox- und Fait-Zähler bei einem neuen Fort mit gleicher ID (S2-A). |
 | [RGE-07 · Fähigkeiten und Bindungen](https://chatgpt.com/space/page_205dc410eee0819183a9f3a91bc7b7cf) | 64 | Kein neuer HIGH oder MEDIUM. Valu-Pak (5/1) und Beta-of-the-Month Club (3/0) haben bewusst verschiedene Profile. Die Vermutung einer Verwechslung hat sich nicht bestätigt. |
 | [RGE-08 · Effekte und Werte](https://chatgpt.com/space/page_ba648c3ec8f88191ace4890903e6f50a) | 110 | S1-A betrifft dieselbe Zielregel wie RGE-02 S4-A. S3A-A betrifft den effektiven ICE-Typ, S4A-A die freie Zählerzahl und S4B-A die erste Schadensreaktion. Danach vorläufige Gutschriften von Abrechnungen trennen und die Mindesthandreserve bei optionalen Reaktionen prüfen. |
 | [RGE-09 · Zahlungen](https://chatgpt.com/space/page_8965ce30f544819196a3ecad86f2f214) | 64 | S1-A betrifft variable Rez-Alternativen, S4B-A die Reihenfolge der Geldquellen. Für S4A-A erst klären, wie Verlust und Rückgabe zeitlich beschränkter Korp-Credits zusammenwirken. |
@@ -3071,7 +3085,7 @@ Fälle ist RGE-08 S2B-A durch [P01](#weitere-prüfaufträge-für-dot) geklärt.
 
 1. RGE-04 S1-A ist mit [P22](#lokale-abnahme-von-p22-bis-p24) geklärt.
    Bei Chiba und Cascade stimmen Klickverbrauch und öffentlicher Beleg überein.
-2. RGE-06 S2-A mit Entfernung und Wiederverwendung des Forts nachstellen.
+2. RGE-06 S2-A ist mit U49 bei Entfernung und Wiederverwendung geprüft.
    Bei S1-A reguläre und gezielt beschädigte importierte Folgen vergleichen.
 3. Bei RGE-05 S1-A,
    RGE-08 S2C-A und RGE-09 S4A-A zuerst die garantierte Aussage des
@@ -3305,8 +3319,8 @@ der Hand zu prüfen. Eine fehlerhafte Ausführung ist bislang unbelegt.
 
 **Weitere Prüfgrenzen.** S7-C betrifft die Zahl der [zulässigen ICE-Ziele](../../../packages/engine/src/game/turn/runner-fort-ice-trash-quote.ts)
 im Vergleich zur [KI-Bewertung](../../../packages/ai/src/run-target/payoffs.ts).
-[P28](#lokale-abnahme-von-p28) bestätigt bei Scalper mit null erlaubten
-Zielen einen Abbruch der KI vor der Aktionswahl. Der getrennte
+U48 behebt den in [P28](#lokale-abnahme-von-p28) bestätigten Abbruch
+der KI bei Scalper mit null erlaubten Zielen. Der getrennte
 Schutzfall mit Infinity Jest bestand.
 Bei einer Wartung mit anschließender Auswahl ist noch zu prüfen, ob der
 Zeitpunkt einer Abgangsreaktion Zahlung oder Endzustand verändert.
@@ -3318,10 +3332,12 @@ Fortsetzung noch fälliger Quellen der gemeinsame Schritt. Die private
 Einsicht und die Entscheidung über einen Zusatzklick bleiben getrennt.
 
 **Noch zu klären.** Bei Edgerunner die zulässigen klickfreien Reaktionen
-im jeweiligen Zeitfenster prüfen (S1-C). Bei Viacox mit Wurf 6 muss die
+im jeweiligen Zeitfenster prüfen (S1-C).
+
+**Geklärt.** Bei Viacox mit Wurf 6 muss die
 Korp [laut Errata](../../source/Netrunner%20Errata%201.70.md#L1569-L1578)
 die ausgewählte Karte sehen können, auch wenn sie nicht spielbar ist
-(S2-C). [P28](#lokale-abnahme-von-p28) bestätigt die fehlende Korp-Sicht.
+(S2-C). U50 stellt diese Einsicht auch nach Wiederverbindung sicher.
 Der öffentliche Verlauf bleibt im geprüften Fall verdeckt.
 S1-A wurde durch RGE-U01 behoben. Für die doppelt geführten Angaben
 zur Berechtigung aus S1-B ist nach dem Umbau kein zusätzlicher Fehler
