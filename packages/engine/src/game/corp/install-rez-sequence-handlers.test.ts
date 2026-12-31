@@ -1,3 +1,4 @@
+import { makeActionId } from "../turn/action-builders";
 import { syntheticCardDefinitionId } from "../../test-fixtures/synthetic-card-definition-id";
 import type {
   ChoiceSource,
@@ -111,6 +112,14 @@ function selectCardsChoice(
   };
 }
 
+// Host-only contract test, explicitly advance simulated version at each native boundary.
+function advancePurgeHostChoice(host:CorpInstallRezSequenceHandlerHost,side:"runner"|"corp",ids:string[]) {
+  const choice=host.state.pendingChoice!;
+  host.state.stateVersion=choice.stateVersion;
+  Object.assign(host.legalAction,{side,type:"resolve_choice",payload:{},expiresAtStateVersion:choice.stateVersion,choiceRequirements:[{choiceId:choice.choiceId}]});
+  host.playerAction={...playerAction(ids),selectedChoices:{choiceId:choice.choiceId,selectedOptionIds:ids}};
+}
+
 type MakeHostInput = {
   hq?: CardInstanceId[];
   rd?: CardInstanceId[];
@@ -172,7 +181,9 @@ function makeHost(
       ),
     ]),
   );
-  const legalAction = { side: "corp", payload: {} } as LegalAction;
+  const isPurge=!!input.scoreArea?.includes("agenda_purge_agenda");
+  const legalAction = (isPurge ? {side:"corp",type:"score_agenda",payload:{cardId:"agenda_purge_agenda"},source:"agenda_purge_agenda",actionId:makeActionId("score_agenda","corp",{cardId:"agenda_purge_agenda"},"agenda_purge_agenda"),expiresAtStateVersion:7} : { side: "corp", payload: {} }) as unknown as LegalAction;
+  if (isPurge) Object.assign(cardInstances.agenda_purge_agenda!,{scoredAtStateVersion:8,faceup:true,rezzed:true});
   const scoredAgendas: Record<string, unknown> = {
     data_fort_agenda: DATA_FORT_SEQUENCE,
     priority_agenda: {
@@ -181,12 +192,14 @@ function makeHost(
     },
     agenda_purge_agenda: {
       kind: "reveal_top_rd_install_and_rez_ice_trash_rest",
+      count: 3,
       visibility: "hidden_info_barrier",
     },
     ...input.scoredAgendas,
   };
   const state = {
     stateVersion: 7,
+    turnSerial: 1,
     pendingChoice: input.pendingChoice,
     cardInstances,
     corp: {
@@ -555,10 +568,9 @@ function makeHost(
         };
       },
       preflightInstallAndRezIceWaivingBaseCosts: () => undefined,
-      canInstallAndRezIceWaivingBaseCosts: (cardId, serverId, variantId) =>
-        variantId === "fixed" &&
-        (input.canEffectDrivenInstallRez?.(cardId, serverId, variantId) ??
-          true),
+      quoteInstallAndRezIceWaivingBaseCosts: (cardId, serverId, variantId) =>
+        variantId === "fixed" && (input.canEffectDrivenInstallRez?.(cardId, serverId, variantId) ?? true)
+          ? {installCreditsPaid:0,rezAdditionalCreditsPaid:0,rezAgendaPointsPaid:0} : undefined,
     },
   };
 }
@@ -1238,16 +1250,14 @@ describe("corp install rez sequence handlers", () => {
       publicRevealDefinitionIds: "3274351864,1990551442,2099279373",
     });
 
-    host.playerAction = playerAction(["done"]);
-    host.legalAction.side = "runner";
-    host.legalAction.payload = {};
+    advancePurgeHostChoice(host,"runner",["done"]);
     const reviewResult = handleCorpInstallRezSequenceChoice(host);
 
     expect(reviewResult.handled).toBe(true);
     expect(host.state.pendingChoice).toMatchObject({
       side: "corp",
       source:
-        "card_implementation.agenda_purge_install_targets:agenda_purge_agenda:ice_1,operation_1,ice_2:8",
+        "card_implementation.agenda_purge_install_targets:agenda_purge_agenda:ice_1,operation_1,ice_2:9",
       kind: "select_option",
       minSelections: 2,
       maxSelections: 2,
@@ -1306,9 +1316,7 @@ describe("corp install rez sequence handlers", () => {
       host,
       "agenda_purge_agenda" as CardInstanceId,
     );
-    host.playerAction = playerAction(["done"]);
-    host.legalAction.side = "runner";
-    host.legalAction.payload = {};
+    advancePurgeHostChoice(host,"runner",["done"]);
     handleCorpInstallRezSequenceChoice(host);
     const rdOption = host.state.pendingChoice?.options.find(
       (option) => option.value === "ice_1|rd|fixed",
@@ -1318,9 +1326,7 @@ describe("corp install rez sequence handlers", () => {
     )?.id;
     expect(rdOption).toBeDefined();
     expect(newRemoteOption).toBeDefined();
-    host.playerAction = playerAction([rdOption!, newRemoteOption!]);
-    host.legalAction.side = "corp";
-    host.legalAction.payload = {};
+    advancePurgeHostChoice(host,"corp",[rdOption!,newRemoteOption!]);
 
     const result = handleCorpInstallRezSequenceChoice(host);
 
@@ -1382,9 +1388,7 @@ describe("corp install rez sequence handlers", () => {
     expect(host.state.corp.rd).toEqual(["operation_1", "asset_1", "upgrade_1"]);
     expect(host.state.pendingChoice?.side).toBe("runner");
 
-    host.playerAction = playerAction(["done"]);
-    host.legalAction.side = "runner";
-    host.legalAction.payload = {};
+    advancePurgeHostChoice(host,"runner",["done"]);
     const result = handleCorpInstallRezSequenceChoice(host);
 
     expect(result.deletePendingChoice).toBe(true);
@@ -1428,9 +1432,7 @@ describe("corp install rez sequence handlers", () => {
       host,
       "agenda_purge_agenda" as CardInstanceId,
     );
-    host.playerAction = playerAction(["done"]);
-    host.legalAction.side = "runner";
-    host.legalAction.payload = {};
+    advancePurgeHostChoice(host,"runner",["done"]);
     const result = handleCorpInstallRezSequenceChoice(host);
 
     expect(result.deletePendingChoice).toBe(true);

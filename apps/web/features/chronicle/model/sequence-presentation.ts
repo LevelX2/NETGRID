@@ -12,7 +12,7 @@ import {
   type PublicGameEvent,
 } from "@netgrid/shared";
 import { discardPriceHqFacts, discardPriceHqTitles, isCompletedDiscardPriceHqReview } from "./chronicle-discard-price-hq";
-import { chronicleResultListPresentation, hasRevealedSearchInstallClaim, revealedSearchInstallRenderable, hasStackInspectionPrimary, hasStackInspectionClaim, stackInspectionRenderable, revealedStackInstallRenderable, hasChosenExposureClaim, chosenExposurePart } from "./result-list";
+import { chronicleResultListPresentation, hasRevealedSearchInstallClaim, revealedSearchInstallRenderable, hasStackInspectionPrimary, hasStackInspectionClaim, stackInspectionRenderable, revealedStackInstallRenderable, hasChosenExposureClaim, chosenExposurePart, hasAgendaPurgeClaim, agendaPurgePart } from "./result-list";
 import { hasRevealedStackInstallClaim, type ChoiceEvent } from "./resolved-choices";
 import { turnStartTagRollReceipts, turnStartTagRollRejectedClaims, turnStartTagRollConflictAt, turnStartTagRollReceivedPresentation } from "./chronicle-turn-start-order";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
@@ -123,7 +123,8 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     const hasInspection = hasStackInspectionClaim(event);
     const hasStackReveal = hasRevealedStackInstallClaim(p);
     const hasChosenExposure = hasChosenExposureClaim(event);
-    if (!hasSearch && !hasHq && !hasInspection && !hasStackReveal && !hasChosenExposure && !gain && !withdrawal && !p.chronicleParts && !p.crashEverettChoiceOpened && p.crashEverettDisposition === undefined && !hasRoll) continue;
+    const hasAgendaPurge = hasAgendaPurgeClaim(event);
+    if (!hasSearch && !hasHq && !hasInspection && !hasStackReveal && !hasChosenExposure && !hasAgendaPurge && !gain && !withdrawal && !p.chronicleParts && !p.crashEverettChoiceOpened && p.crashEverettDisposition === undefined && !hasRoll) continue;
     const order = byEventId.get(eventId)?.map(step => step.part.receipt.kind) ?? [];
     const claims = Array.isArray(p.chronicleParts)
       ? p.chronicleParts.map(part => part?.receipt?.kind) : [];
@@ -148,6 +149,10 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
       const part = parts.length===1 ? readPublicChroniclePart(parts[0]) : undefined;
       if (!parts.length) diagnose("invalid_part");
       else if (!part || !revealedStackInstallRenderable(event,part,cards,language)) diagnose("invalid_receipt");
+    }
+    if (hasAgendaPurge) {
+      if (!claims.includes("agendaPurge")) diagnose("invalid_part");
+      else if (!agendaPurgePart(event,cards,language)) diagnose("invalid_receipt");
     }
     if (hasChosenExposure) {
       if (!claims.includes("exposure")) diagnose("invalid_part");

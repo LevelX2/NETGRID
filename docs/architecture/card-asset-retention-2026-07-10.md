@@ -14,7 +14,7 @@ geprüften Textbindungen und die Bezugsdatei. Vor jeder Freigabe den
 [Abgleich](../runbooks/card-asset-delivery.md) mit dem Paketstand durchführen.
 
 Für den eigenen NETGRID-Bildbestand gilt bereits die
-[Bildsicherung im privaten OneDrive](../runbooks/netgrid-asset-migration.md#bildsicherung-im-privaten-onedrive).
+[externe Bildsicherung](../runbooks/netgrid-asset-migration.md#externe-bildsicherung).
 Vor einer Bereinigung die Abdeckung und Wiederherstellbarkeit des betroffenen
 Stands nachweisen. Eine Löschung erfordert eine gesonderte Freigabe.
 

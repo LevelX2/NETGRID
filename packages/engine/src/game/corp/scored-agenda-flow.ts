@@ -246,6 +246,7 @@ export function handleScoredAgendaFlowChoice(
               }
             : {}),
         };
+        if (originAction.agendaPurgeChronicle) host.legalAction.agendaPurgeChronicle=originAction.agendaPurgeChronicle;
         (host.legalAction.resolvedEffects ??= []).push(
           ...(originAction.resolvedEffects ?? []),
         );

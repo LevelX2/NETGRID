@@ -14,6 +14,7 @@ import {
   type PublicChroniclePart,
   readPublicChroniclePart,
   readScopeExposureReaction,
+  readAgendaPurgePayment,
 } from "./chronicle-sequence";
 
 const rollBindingKeys = ["originStateVersion", "sourceDefinitionId", "turnSerial", "sourceOrdinal", "runAttempts", "dieFaces", "tagOn"];
@@ -415,6 +416,41 @@ export function readRevealedStackInstallReceipt(event: PublicGameEvent, part: Pu
 
 /** Read the applied chosen-list exposure, using only the actual public tuple
  * mirrors. No reconstruction from labels, options or other events. */
+/** The score-time agenda's actual native R&D sequence, independent of local action ownership. */
+export function readAgendaPurgeReceipt(event: PublicGameEvent, input: PublicChroniclePart) {
+  const part=readPublicChroniclePart(input);
+  if (!part || part.receipt.kind!=="agendaPurge") return;
+  const {receipt,owner,startId,step,originStateVersion,status,sourceDefinitionId}=part;
+  const p=event.publicPayload, phase=receipt.phase;
+  if (!isCardDefinitionId(sourceDefinitionId) || owner!=="corp" || startId!==CHRONICLE_START_SLOTS.agendaPurge ||
+    p.agendaPurgeChronicleSourceDefinitionId!==sourceDefinitionId || p.sourceDefinitionId!==sourceDefinitionId ||
+    p.agendaPurgeChroniclePhase!==phase || p.abilityId!=="agenda_purge" || p.publicRevealTitles!==undefined || p.revealedCardInstanceIds!==undefined || p.exposedCardInstanceIds!==undefined ||
+    (p.actionType!==undefined && p.actionType!==event.type) || originStateVersion+step!==event.stateVersionAfter ||
+    (originStateVersion-receipt.scoreStateVersion!==0 && originStateVersion-receipt.scoreStateVersion!==1) || p.publicRevealKind!=="reveal" || p.revealKind!=="reveal" || p.agendaPurgeInstallContract!=="corp_server_choice_per_ice" || p.revealedCount!==receipt.revealedDefinitionIds.length ||
+    p.publicRevealDefinitionIds!==receipt.revealedDefinitionIds.join(",") || status!==(phase==="resolved"?"completed":"open")) return;
+  if (step===0 ? (receipt.scoreStateVersion===originStateVersion ? event.type!=="score_agenda" || p.actor!=="corp" || p.cardDefinitionId!==sourceDefinitionId :
+      event.type!=="resolve_choice" || p.actor!=="runner") : event.type!=="resolve_choice") return;
+  const flatPaymentKeys=["effectDrivenAdditionalInstallCreditsPaid","effectDrivenAdditionalRezCreditsPaid","effectDrivenRezAgendaPointsPaid"] as const;
+  if (flatPaymentKeys.some(key=>p.amounts?.[key]!==undefined && p.amounts[key]!==p[key])) return;
+  const noResults=p.installedIceDefinitionIds===undefined&&p.installedIceServerLabels===undefined&&p.trashedDefinitionIds===undefined&&p.agendaPurgeInstalledPositions===undefined&&p.agendaPurgePayment===undefined&&p.effectDrivenAdditionalInstallCreditsPaid===undefined&&p.effectDrivenAdditionalRezCreditsPaid===undefined&&p.effectDrivenRezAgendaPointsPaid===undefined;
+  if (phase==="reviewOpened") {
+    if (step!==0 || p.hiddenZoneAction!=="agenda_purge_runner_review" || p.agendaPurgeRunnerReviewOpened!==true || p.agendaPurgeTargetChoiceOpened!==false || p.agendaPurgeRunnerReviewResolved!==undefined || p.agendaPurgeTargetChoiceResolved!==undefined || p.agendaPurgeTargetChoiceCount!==receipt.revealedIceCount || p.revealedIceCount!==receipt.revealedIceCount || p.pendingTrashCount!==receipt.revealedDefinitionIds.length-receipt.revealedIceCount || !noResults || p.installedIceCount!==0 || p.trashedCount!==0) return;
+  } else if (phase==="targetsOpened") {
+    if (step!==1 || p.actor!=="runner" || p.hiddenZoneAction!=="agenda_purge_runner_review_completed" || p.agendaPurgeRunnerReviewOpened!==false || p.agendaPurgeRunnerReviewResolved!==true || p.agendaPurgeTargetChoiceOpened!==true || p.agendaPurgeTargetChoiceResolved!==undefined || p.agendaPurgeTargetChoiceCount!==receipt.installableCount || p.revealedIceCount!==receipt.revealedIceCount || p.pendingTrashCount!==receipt.revealedDefinitionIds.length-receipt.installableCount || !noResults || p.installedIceCount!==0 || p.trashedCount!==0) return;
+  } else {
+    const installed=receipt.results.filter(r=>r.kind==="installed"), trashed=receipt.results.filter(r=>r.kind==="trashed"), attempted=receipt.results.filter(r=>r.kind!=="trashed");
+    const payment=readAgendaPurgePayment(p.agendaPurgePayment);
+    const places=p.agendaPurgeInstalledPositions;
+    if (!Array.isArray(places)||places.length!==attempted.length||places.some((r,i)=>{const a=attempted[i];return !a||!record(r)||!exactKeys(r,a.kind==="installed"?["revealIndex","serverId","position"]:["revealIndex","serverId"])||r.revealIndex!==a.revealIndex||r.serverId!==a.serverId||(a.kind==="installed"&&r.position!==a.position);})) return;
+    const label=(id:string)=>id==="rd"?"R&D":id==="hq"?"HQ":id==="archives"?"Archives":`Remote ${id.slice(1)}`;
+    if (!payment || payment.installCreditsPaid!==attempted.reduce((n,r)=>n+r.installCreditsPaid,0) || payment.rezAdditionalCreditsPaid!==attempted.reduce((n,r)=>n+r.rezAdditionalCreditsPaid,0) || payment.rezAgendaPointsPaid!==attempted.reduce((n,r)=>n+r.rezAgendaPointsPaid,0) ||
+      p.installedIceCount!==installed.length || p.trashedCount!==trashed.length || p.pendingTrashCount!==0 || p.agendaPurgeTargetChoiceOpened!==false || p.agendaPurgeTargetChoiceCount!==undefined ||
+      (step===2 ? p.effectDrivenAdditionalInstallCreditsPaid!==payment.installCreditsPaid || p.effectDrivenAdditionalRezCreditsPaid!==payment.rezAdditionalCreditsPaid || p.effectDrivenRezAgendaPointsPaid!==payment.rezAgendaPointsPaid || p.revealedIceCount!==installed.length || p.installedIceDefinitionIds!==installed.map(r=>r.definitionId).join(",") || p.installedIceServerLabels!==installed.map(r=>label(r.serverId)).join(",") : p.effectDrivenAdditionalInstallCreditsPaid!==undefined||p.effectDrivenAdditionalRezCreditsPaid!==undefined||p.effectDrivenRezAgendaPointsPaid!==undefined||p.revealedIceCount!==receipt.revealedIceCount||p.installedIceDefinitionIds!==undefined||p.installedIceServerLabels!==undefined) || p.trashedDefinitionIds!==trashed.map(r=>r.definitionId).join(",") ||
+      (step===0 ? receipt.results.length!==0 || p.hiddenZoneAction!=="agenda_purge_rd_top3" || p.agendaPurgeRunnerReviewOpened!==undefined || p.agendaPurgeRunnerReviewResolved!==undefined || p.agendaPurgeTargetChoiceResolved!==undefined : p.agendaPurgeRunnerReviewOpened!==false||p.agendaPurgeRunnerReviewResolved!==true||p.agendaPurgeTargetChoiceResolved!==true || (step===1 ? p.actor!=="runner" || p.hiddenZoneAction!=="agenda_purge_runner_review_completed" || attempted.length!==0 : step!==2 || p.actor!=="corp" || p.hiddenZoneAction!=="agenda_purge_install_targets" || !attempted.length))) return;
+  }
+  return {...receipt,sourceDefinitionId};
+}
+
 export function readChosenExposureReceipt(event: PublicGameEvent, input: PublicChroniclePart) {
   const part = readPublicChroniclePart(input);
   if (!part || part.receipt.kind !== "exposure") return;
@@ -541,7 +577,7 @@ export function chronicleReceiptSlot(
   const { kind, effectId } = value.receipt;
   if (kind === "stackInspection" && integer(value.originStateVersion) && integer(value.startId))
     return `stackInspection:${value.originStateVersion}:${value.startId}`;
-  if (kind === "exposure" || kind === "freeMaintenance" || kind === "discardPriceHq" || kind === "revealedSearchInstall" || kind === "revealedStackInstall") return kind;
+  if (kind === "agendaPurge" || kind === "exposure" || kind === "freeMaintenance" || kind === "discardPriceHq" || kind === "revealedSearchInstall" || kind === "revealedStackInstall") return kind;
   if (kind === "turnStartTagRoll") return typeof value.receipt.phase === "string" ? `turnStartTagRoll:${value.receipt.phase}` : kind;
   if (kind === "completionDraw") {
     const { profile, phase } = value.receipt;
@@ -594,6 +630,10 @@ export function chronicleReceiptBinding(
   event?: PublicGameEvent,
 ): string | undefined {
   const { receipt, sourceDefinitionId, owner, status, step } = part;
+  if (receipt.kind === "agendaPurge") {
+    if (!event || !readAgendaPurgeReceipt(event,part)) return;
+    return JSON.stringify([receipt.kind,sourceDefinitionId,receipt.scoreStateVersion,receipt.revealedDefinitionIds,receipt.revealedIceCount,event.turnSerial]);
+  }
   if (receipt.kind === "revealedStackInstall") {
     if (!event || !readRevealedStackInstallReceipt(event,part)) return;
     return JSON.stringify(["revealedStackInstall",sourceDefinitionId,event.turnSerial]);
@@ -929,6 +969,7 @@ export function isValidWithdrawalReceipt(
 
 /** Questions settle on an answer; cumulative progress settles on completion. */
 export function chronicleReceiptPresentationRole(receipt: PublicChroniclePart["receipt"]) {
+  if (receipt.kind === "agendaPurge") return receipt.phase === "resolved" ? "outcome" : "question";
   if (receipt.kind === "revealedStackInstall") return receipt.phase === "installed" || receipt.phase === "empty" ? "outcome" : "cumulative";
   if (receipt.kind === "stackInspection") return receipt.phase === "opened" ? "cumulative" : "outcome";
   if (receipt.kind === "revealedSearchInstall")
@@ -959,6 +1000,10 @@ export function chronicleReceiptTransitionValid(
   before: PublicEventPayload, after: PublicEventPayload,
 ): boolean {
   const a = prior.receipt, b = part.receipt;
+  if (a.kind === "agendaPurge" || b.kind === "agendaPurge") {
+    if (a.kind!=="agendaPurge" || b.kind!=="agendaPurge" || a.scoreStateVersion!==b.scoreStateVersion || a.revealedIceCount!==b.revealedIceCount || JSON.stringify(a.revealedDefinitionIds)!==JSON.stringify(b.revealedDefinitionIds)) return false;
+    return a.phase==="reviewOpened" ? b.phase==="targetsOpened" || b.phase==="resolved" : a.phase==="targetsOpened" && b.phase==="resolved" && b.results.filter(r=>r.kind!=="trashed").length===a.installableCount;
+  }
   if (a.kind === "revealedStackInstall" || b.kind === "revealedStackInstall") {
     if (a.kind !== "revealedStackInstall" || b.kind !== "revealedStackInstall") return false;
     if (a.phase === "opened") return (b.phase === "offered" || b.phase === "empty") &&

@@ -33,6 +33,8 @@ import {
   runnerMaintenancePayment,
   isChoiceSourceOf,
   isCardDefinitionId,
+  CHRONICLE_START_SLOTS,
+  readPublicChroniclePart,
   isRunnerPaymentWindowId,
   type CardInstanceId,
   type EventVisibilityClass,
@@ -489,6 +491,21 @@ export function buildEventWithHost(
   const revealedStackInstallPart = publicRevealedStackInstallPart(state, legalAction);
   if (revealedStackInstallPart) publicPayload.chronicleParts = [...(publicPayload.chronicleParts ?? []), revealedStackInstallPart]
     .sort((left,right) => left.originStateVersion - right.originStateVersion || left.startId - right.startId);
+  const purge=legalAction.agendaPurgeChronicle;
+  if (purge) {
+    const {cursor,receipt,sourceDefinitionId}=purge;
+    const part=readPublicChroniclePart({originStateVersion:cursor.originStateVersion,startId:cursor.startId,step:cursor.step,owner:"corp",sourceDefinitionId,status:receipt.phase==="resolved"?"completed":"open",receipt});
+    if (!part || cursor.startId!==CHRONICLE_START_SLOTS.agendaPurge || cursor.lastReportedStateVersion!==state.stateVersion || cursor.originStateVersion+cursor.step!==state.stateVersion) throw Error("public_agenda_purge_chronicle_invalid");
+    publicPayload.agendaPurgeChroniclePhase=receipt.phase;
+    publicPayload.agendaPurgeChronicleSourceDefinitionId=sourceDefinitionId;
+    publicPayload.sourceDefinitionId=sourceDefinitionId;
+    if (receipt.phase==="resolved") {
+      const entries=receipt.results.filter(r=>r.kind!=="trashed");
+      publicPayload.agendaPurgeInstalledPositions=entries.map(r=>({revealIndex:r.revealIndex,serverId:r.serverId,...(r.kind==="installed"&&{position:r.position})}));
+      publicPayload.agendaPurgePayment={installCreditsPaid:entries.reduce((n,r)=>n+r.installCreditsPaid,0),rezAdditionalCreditsPaid:entries.reduce((n,r)=>n+r.rezAdditionalCreditsPaid,0),rezAgendaPointsPaid:entries.reduce((n,r)=>n+r.rezAgendaPointsPaid,0)};
+    }
+    publicPayload.chronicleParts=[...(publicPayload.chronicleParts ?? []),part].sort((a,b)=>a.originStateVersion-b.originStateVersion||a.startId-b.startId);
+  }
   // Execution discriminators may reach this point through actionContext so the
   // normalized ability metadata can be derived. They are not part of the
   // public contract: Chronicle, replay and AI consume `abilityId` instead.

@@ -12,7 +12,7 @@ export type CompletionDrawPhase = "opened" | "result";
 /** New multi-start producers share this reserved per-transition namespace. */
 export const CHRONICLE_DYNAMIC_START_BASE = 32;
 
-export const CHRONICLE_START_SLOTS = { choice: 0, drawInstall: 1, firstDamage: 2, expose: 3, freeMaintenance: 4, turnStartTagRoll: 5, discardPriceHq: 6, revealedSearchInstall: 7 } as const;
+export const CHRONICLE_START_SLOTS = { choice: 0, drawInstall: 1, firstDamage: 2, expose: 3, freeMaintenance: 4, turnStartTagRoll: 5, discardPriceHq: 6, revealedSearchInstall: 7, agendaPurge: 8 } as const;
 
 /** Private continuation provenance; its public part contains no report clock. */
 export type ChronicleFlowCursor = {
@@ -69,7 +69,20 @@ export type StackInspectionReceipt =
 
 export type RevealedStackInstallReceiptPhase = "opened" | "offered" | "trash_prevention" | "memory" | "installed" | "empty";
 
+export type AgendaPurgePayment = { installCreditsPaid: number; rezAdditionalCreditsPaid: number; rezAgendaPointsPaid: number };
+export type AgendaPurgeResult = { revealIndex: number; definitionId: CardDefinitionId } & (
+  | { kind: "trashed" }
+  | ({ kind: "installed"; serverId: Exclude<ServerId, "new_remote">; position: number } & AgendaPurgePayment)
+  | ({ kind: "installInterrupted"; serverId: Exclude<ServerId, "new_remote"> } & AgendaPurgePayment)
+);
+export type AgendaPurgeReceipt = { kind: "agendaPurge"; scoreStateVersion: number; revealedDefinitionIds: CardDefinitionId[]; revealedIceCount: number } & (
+  | { phase: "reviewOpened" }
+  | { phase: "targetsOpened"; installableCount: number }
+  | { phase: "resolved"; results: AgendaPurgeResult[] }
+);
+
 export type ChronicleReceipt =
+  | AgendaPurgeReceipt
   | { kind: "revealedStackInstall"; phase: RevealedStackInstallReceiptPhase }
   | StackInspectionReceipt
   | RevealedSearchInstallReceipt
@@ -161,9 +174,40 @@ function readScopedExposure(value: Record<string,unknown>): ScopedExposureReceip
   }
 }
 
+export function readAgendaPurgePayment(value: unknown): AgendaPurgePayment | undefined {
+  if (!record(value) || !fields(value,["installCreditsPaid","rezAdditionalCreditsPaid","rezAgendaPointsPaid"]) ||
+    !integer(value.installCreditsPaid) || !integer(value.rezAdditionalCreditsPaid) || !integer(value.rezAgendaPointsPaid)) return;
+  return {installCreditsPaid:value.installCreditsPaid,rezAdditionalCreditsPaid:value.rezAdditionalCreditsPaid,rezAgendaPointsPaid:value.rezAgendaPointsPaid};
+}
+function readAgendaPurge(value: Record<string,unknown>): AgendaPurgeReceipt | undefined {
+  const {phase,scoreStateVersion,revealedDefinitionIds,revealedIceCount}=value;
+  if (!integer(scoreStateVersion) || scoreStateVersion===0 || !Array.isArray(revealedDefinitionIds) || !revealedDefinitionIds.every(isCardDefinitionId) || !integer(revealedIceCount) || revealedIceCount>revealedDefinitionIds.length) return;
+  const keys=["kind","phase","scoreStateVersion","revealedDefinitionIds","revealedIceCount"];
+  const base={kind:"agendaPurge" as const,scoreStateVersion,revealedDefinitionIds:[...revealedDefinitionIds],revealedIceCount};
+  if (phase==="reviewOpened" && revealedDefinitionIds.length && fields(value,keys)) return {...base,phase};
+  if (phase==="targetsOpened" && integer(value.installableCount) && value.installableCount>0 && value.installableCount<=revealedIceCount && fields(value,[...keys,"installableCount"])) return {...base,phase,installableCount:value.installableCount};
+  if (phase!=="resolved" || !fields(value,[...keys,"results"]) || !Array.isArray(value.results) || value.results.length!==revealedDefinitionIds.length) return;
+  const results:AgendaPurgeResult[]=[];
+  for (const [i,r] of value.results.entries()) {
+    if (!record(r) || r.revealIndex!==i || r.definitionId!==revealedDefinitionIds[i]) return;
+    const common={revealIndex:i,definitionId:revealedDefinitionIds[i]!};
+    if (r.kind==="trashed" && fields(r,["kind","revealIndex","definitionId"])) {results.push({...common,kind:r.kind});continue;}
+    if (!(r.serverId==="hq" || r.serverId==="rd" || r.serverId==="archives" || isRemoteServerId(r.serverId))) return;
+    const payment=readAgendaPurgePayment({installCreditsPaid:r.installCreditsPaid,rezAdditionalCreditsPaid:r.rezAdditionalCreditsPaid,rezAgendaPointsPaid:r.rezAgendaPointsPaid});
+    const resultKeys=["kind","revealIndex","definitionId","serverId","installCreditsPaid","rezAdditionalCreditsPaid","rezAgendaPointsPaid"];
+    if (!payment) return;
+    if (r.kind==="installed" && integer(r.position) && fields(r,[...resultKeys,"position"])) results.push({...common,...payment,kind:r.kind,serverId:r.serverId,position:r.position});
+    else if (r.kind==="installInterrupted" && fields(r,resultKeys)) results.push({...common,...payment,kind:r.kind,serverId:r.serverId});
+    else return;
+  }
+  if (results.filter(r=>r.kind!=="trashed").length>revealedIceCount || new Set(results.filter(r=>r.kind==="installed").map(r=>`${r.serverId}:${r.position}`)).size!==results.filter(r=>r.kind==="installed").length) return;
+  return {...base,phase,results};
+}
+
 function readReceipt(value: unknown): ChronicleReceipt | undefined {
   if (!record(value)) return;
   const { kind, effectId } = value;
+  if (kind === "agendaPurge") return readAgendaPurge(value);
   if (kind === "revealedStackInstall") {
     const { phase } = value;
     if (fields(value, ["kind", "phase"]) &&

@@ -213,6 +213,16 @@ export function stripEventLogForHash(state: GameState): unknown {
       }
       return { pendingChoice: mechanics };
     })() : {};
+  const purge=state.pendingChoice, purgeOrigin=purge?.agendaPurgeOrigin, purgeCursor=purge?.agendaPurgeChronicle;
+  // Only the exact redundant presentation coordinates are omitted. The actual
+  // score and prefix binding is mechanical. Invalid coordinates remain hashed.
+  const purgeProjection=purge&&purgeOrigin&&purgeCursor&&Object.keys(purgeCursor).length===4&&
+    purgeCursor.startId===CHRONICLE_START_SLOTS.agendaPurge&&purgeCursor.lastReportedStateVersion===state.stateVersion&&
+    Number.isSafeInteger(purgeCursor.originStateVersion)&&(purgeCursor.originStateVersion-purgeOrigin.scoreStateVersion===0||purgeCursor.originStateVersion-purgeOrigin.scoreStateVersion===1)&&
+    purgeCursor.originStateVersion+purgeCursor.step===state.stateVersion&&
+    ((isChoiceSourceOf(purge.source,"card_implementation.agenda_purge_runner_review")&&purgeCursor.step===0)||
+      (isChoiceSourceOf(purge.source,"card_implementation.agenda_purge_install_targets")&&purgeCursor.step===1))
+    ? (()=>{const {agendaPurgeChronicle:_presentation,...mechanics}=purge;return {pendingChoice:mechanics};})() : {};
   const stackInspectionChoice = state.pendingChoice;
   const stackInspectionProjection = stackInspectionChoice?.stackInspectionOrigin &&
     (isChoiceSourceOf(stackInspectionChoice.source, "p3_37.look_top_stack_take_matching") ||
@@ -247,6 +257,7 @@ export function stripEventLogForHash(state: GameState): unknown {
     ...searchChoiceProjection,
     ...chosenExposureProjection,
     ...scopedExposureProjection,
+    ...purgeProjection,
     ...stackInspectionProjection,
     ...revealedStackChoiceProjection,
     ...parkedRevealedStackProjection,

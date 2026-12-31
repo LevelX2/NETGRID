@@ -381,7 +381,7 @@ direkt benannten Symbolfälle sind erneut grün. Der neue lokale Plan
 auf, erhält 2.929 andere Bildbindungen und fügt nur diesen einen Hash hinzu.
 Plan-SHA-256: `8e346099ba32d4a103808d8744438dce26e9956e558d5cdc1ebb6e743c4930cb`.
 Genau Index und ZIP mit insgesamt 2.906.890 Byte sind vorbereitet.
-Die konkrete Freigabe wurde erteilt. Vier private Sicherungsdateien sind synchronisiert; der unveränderliche Release 504301231, beide serverseitigen Digests und die GitHub-Attestierung sind bestätigt. Der normale unabhängige Bezug hat 2.393.316 Index- und 513.574 neue Bildbytes geladen, alle 2.930 aktuellen Bindungen geprüft und keine Fehler gemeldet. Integration nach main: `5c8bb1403f`. F42 ist vollständig abgenommen.
+Die konkrete Freigabe wurde erteilt. Die Sicherung, der unveränderliche Release 504301231, beide serverseitigen Digests und die GitHub-Attestierung sind bestätigt. Der normale unabhängige Bezug hat 2.393.316 Index- und 513.574 neue Bildbytes geladen, alle 2.930 aktuellen Bindungen geprüft und keine Fehler gemeldet. Integration nach main: `5c8bb1403f`. F42 ist vollständig abgenommen.
 
 ### Lokale Bearbeitung der 29 ausführbaren Altaufträge
 

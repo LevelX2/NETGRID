@@ -600,14 +600,13 @@ Bereinigung erhalten. Siehe [Bildauswahl](card-asset-workspaces.md).
 
 ## Große Selbstspiel-Datenbanken und tägliche Speicherprüfung
 
-Für neue NETGRID-Aufträge gilt `C:\Users\Lui\.codex\worktrees\<Arbeitsname>\NETGRID`.
+Bei der Bestandsaufnahme alle registrierten NETGRID-Worktrees berücksichtigen.
 Bei der Übernahme in `main` den Abschluss und die weitere Verwendung prüfen.
 Entbehrliche Worktrees nach obiger Prüfung über Git entfernen, anschließend
 den integrierten Arbeitszweig mit `git branch -d` löschen. Sperren, aktive
 Aufträge und dauerhaft benötigte Produktions-Worktrees bleiben erhalten.
 Im gemeinsam genutzten Codex-Stamm nur NETGRID zugeordnete Pfade prüfen.
-Die tägliche Speicherprüfung erfasst auch den bisherigen Ablageort
-`C:\Projekte\NETGRID-worktrees` sowie
+Auch frühere Worktree-Verzeichnisse prüfen sowie
 `%LOCALAPPDATA%\NETGRID\selfplay-jobs`, `selfplay` und `retired-worktrees`.
 Abgeschlossene 40er- und 100er-Serien können große Matchdatenbanken und
 Registry-JSON-Exporte in ihren eigenen `data/local`- oder Runtime-Verzeichnissen
@@ -635,57 +634,23 @@ abweichende Zuordnung wird abgewiesen. Die Bestandsaufnahme führt
 der Trace- und Debugausgaben unter `tmp*` und `output`. Beim Entfernen des
 Worktrees über Git entfällt die Zuordnung mit dessen Verwaltungsverzeichnis.
 
-Die lokale Codex-Aufgabe „NETGRID – tägliche Speicher- und Restedateiprüfung“
-prüft um 09:00 Uhr freie Kapazität, Wachstum und offene Übergaben. Die Datei
-`%LOCALAPPDATA%\NETGRID\workspace-cleanup\inventory\daily-plan.json` und die
-zugehörige CSV sind von manuellen Plänen getrennt. Der Auftrag vergleicht
-die Zuordnung mit aktiven und archivierten Chats. Neu archivierte Aufträge
-kommen zuerst an die Reihe. Bei fehlender eindeutiger Zuordnung bleibt der
-Bestand erhalten. Eine Archivierung löst keinen Sofortlauf aus und erteilt
-keine Löschfreigabe. Die Aufgabe meldet lokale Kandidaten zur Bestätigung.
-Sie verändert weder lokale Branches noch den Serverbetrieb.
+### Offene Löschziele prüfen
 
-### Rollierende Decklabor-Sicherung
+Die Bestandsaufnahme läuft ohne `-Execute`. Weder ein Inventarfund noch
+die Archivierung eines Chats oder ein Listeneintrag erteilt eine
+Löschfreigabe. Vor jeder Entfernung den ausdrücklich bestätigten Umfang,
+Herkunft, Inhalt, Pfad, Nutzung, Verweise, Sperren, Links und Nachweisbedarf
+prüfen. Bei Zweifeln den Bestand erhalten.
 
-Seit der Freigabe vom 31.12.2026 aktualisiert der tägliche Lauf im primären
-Checkout mit `node scripts/deck-lab/rolling-backup.mjs` dieselbe geprüfte
-Vollsicherung wie der [Laborabgleich](deck-lab.md#automatischer-abgleich).
-Einziges Routineziel ist `G:\NETGRID-Work\Backups\AI-Evidence\deck-lab-rolling.sqlite`.
-Exitcode, Pfad und fertige Einzeldatei prüfen. Bei Fehlern die letzte
-gültige Kopie bewahren und die Ursache melden. Keine Sperren aufheben.
-Es gibt keine tägliche, wöchentliche oder monatliche Staffelung mehr.
-Die einmalige Bereinigung der Altbestände erteilt keine laufende Freigabe
-für die Entfernung von Abnahmen, historischen Ständen oder anderen Backups.
+Die lokale Übergabeliste `data/local/workspace-cleanup/pending-deletions.txt`
+enthält je Ziel Status, absoluten Pfad, Herkunft, Entbehrlichkeitsgrund,
+Blocker und Folgeprüfung. Hinterlegte SHA256-Werte binden einzelne
+Hilfsdateien. Veränderte Inhalte und neu belegte Pfade erfordern eine
+neue Bewertung. Verzeichnisse erst nach den einzeln gebundenen Dateien
+und nur leer entfernen.
 
-### GitHub-Prüfung im täglichen Codex-Auftrag
-
-Die lokale Codex-Aufgabe `eb2e5909-11cb-4b8d-99fe-8b26cbc88db9` prüft
-zusätzlich die Branches und Pull Requests in `LevelX2/NETGRID`. Die
-PowerShell-Bestandsaufnahme bleibt davon unabhängig. Die Freigabe vom
-19.12.2026 gilt nur für den täglichen Auftrag und die dort eingegrenzten
-Remote-Arbeitsbranches unter `codex/`, `dot/`, `fix/` oder `merge/`.
-
-Automatisch entfernbar ist nur ein ungeschützter Arbeitsbranch mit
-abgeschlossenem PR gegen `main` aus demselben Repository. Sein aktueller
-Kopf muss dem letzten PR-Stand entsprechen und vollständig in GitHubs
-`main` enthalten sein. Bei Schließung ohne GitHub-Merge muss die lokale
-Integration belegt sein. Kein offener PR, laufender Auftrag, Worktree,
-Tracking-Branch oder Workflow darf ihn noch benötigen. Dauerhafte Branches,
-Sicherungen, Trainingsdaten, Übergaben und Nachweise bleiben geschützt.
-
-Vor jeder Löschung die aktuellen Referenzen und Schutzbedingungen erneut
-prüfen, danach das Ergebnis auf GitHub bestätigen. Bei fehlenden Daten
-nichts auf GitHub ändern. Zweifelsfälle mit Link, Integrationsstand und
-konkreter Empfehlung im lokalen Bericht zur Freigabe vorlegen. PRs bleiben
-unverändert. Der Auftrag selbst enthält die vollständigen Ausführungsregeln.
-
-Die führende lokale Übergabeliste ist
-`data/local/workspace-cleanup/pending-deletions.txt`. Jeder Eintrag nennt Status,
-absoluten Pfad, Herkunft, Entbehrlichkeitsgrund, Blocker und erforderliche
-Folgeprüfung. Hinterlegte SHA256-Werte binden einzelne Hilfsdateien; veränderte
-Inhalte brauchen eine neue Bewertung. Verzeichnisse mit Hilfsdateien werden
-erst nach den einzeln gebundenen Dateien und nur als leere Ordner entfernt.
-Die Liste ist keine pauschale Löschfreigabe und wird selbst nicht bereinigt.
-Nachgewiesen entfernte Ziele werden ausgetragen; bei neu belegten Pfaden gilt
-keine frühere Freigabe. Andere offene Einträge und noch benötigte Inventare,
-Quellabgleich-Nachweise und Replay-Nachweise bleiben erhalten.
+Das Ergebnis für jedes Ziel prüfen. Nachweislich entfernte oder bereits
+fehlende Ziele austragen. Bei Zugriffsfehlern oder neu belegten Pfaden
+den Eintrag offen lassen und Prüfdatum, Blocker und nächste Prüfung
+aktualisieren. Die Liste samt Kopf, parallele Ergänzungen, andere offene
+Einträge und benötigte Inventare, Quellabgleich- und Replay-Nachweise erhalten.

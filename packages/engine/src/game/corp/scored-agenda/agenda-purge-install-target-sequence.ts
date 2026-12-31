@@ -2,14 +2,20 @@ import { requireInstallRezPlayerAction } from "./scored-agenda-sequence-host";
 import {
   isChoiceSourceOf,
   bindChoiceSource,
-  readChoiceBindings,
+  readCompleteChoiceBindings,
+  CHRONICLE_START_SLOTS,
+  isCardDefinitionId,
+  readAgendaPurgePayment,
 } from "@netgrid/shared";
 import type {
+  AgendaPurgeOrigin, AgendaPurgeReceipt, AgendaPurgeResult, ChronicleFlowCursor,
   CardInstanceId,
   ChoiceRequest,
   CorpServer,
   ServerId,
 } from "@netgrid/shared";
+import { createChronicleFlowCursor, reportChronicleFlowCursor } from "../../../mechanics/chronicle-flow-cursor";
+import { makeActionId } from "../../turn/action-builders";
 import { selectedChoiceIds } from "../../choices/choice-validation";
 import { hiddenZoneChoicePayload } from "../../choices/hidden-zone-choice";
 import type {
@@ -78,7 +84,14 @@ export function resolveAgendaPurgeInstallTargets(
       "reveal_top_rd_install_and_rez_ice_trash_rest"
   )
     throw new Error("Security Purge ist nicht mehr in der Korp-ScoreArea.");
-  const revealedIds = host.state.corp.rd.slice(0, 3);
+  const profile=host.cards.scoredAgendaForCard(agendaId);
+  if (profile?.kind!=="reveal_top_rd_install_and_rez_ice_trash_rest" || !Number.isSafeInteger(profile.count) || profile.count<0) throw Error("agenda_purge_profile_invalid");
+  const revealedIds = host.state.corp.rd.slice(0, profile.count);
+  const scoreStateVersion=host.cards.mustInstance(agendaId).scoredAtStateVersion;
+  if (host.legalAction.type!=="score_agenda" || host.legalAction.side!=="corp" || host.legalAction.payload?.cardId!==agendaId ||
+    scoreStateVersion===undefined || scoreStateVersion!==host.legalAction.expiresAtStateVersion+1 || !Number.isSafeInteger(host.state.turnSerial)) throw Error("agenda_purge_score_origin_invalid");
+  const origin:AgendaPurgeOrigin={sourceCardId:agendaId,sourceDefinitionId:host.cards.definitionFor(agendaId).id,scoreStateVersion,turnSerial:host.state.turnSerial!,scoreActionId:host.legalAction.actionId,revealedIds:[...revealedIds]};
+  const cursor=createChronicleFlowCursor(host.state,CHRONICLE_START_SLOTS.agendaPurge);
   const revealedIceIds = agendaPurgeIceIds(host, revealedIds);
   const pendingTrashIds = revealedIds.filter(
     (cardId) => !revealedIceIds.includes(cardId),
@@ -90,6 +103,7 @@ export function resolveAgendaPurgeInstallTargets(
       agendaId,
       revealedIds,
     );
+    reportAgendaPurge(host,origin,cursor,{phase:"reviewOpened"});
     applySequencePayloadPatch(host.legalAction, {
       ...basePayload,
       ...hiddenZoneChoicePayload("agenda_purge_runner_review"),
@@ -114,6 +128,7 @@ export function resolveAgendaPurgeInstallTargets(
       resolvedPayload: host.legalAction.payload ?? {},
     };
   }
+  reportAgendaPurge(host,origin,cursor,{phase:"resolved",results:[]});
   const trashedIds: CardInstanceId[] = [];
   for (const cardId of revealedIds) {
     host.zones.removeFromAllZones(cardId);
@@ -158,8 +173,8 @@ export function resolveAgendaPurgeRunnerReviewChoice(
   );
   if (host.legalAction.side !== "runner")
     throw new Error("Nur der Runner darf die Security-Purge-Anzeige beenden.");
-  const { sourceCardId: agendaId, revealedCardIds: revealedIds = [] } =
-    readChoiceBindings(
+  const { sourceCardId: agendaId, revealedCardIds: revealedIds = [], stateVersion: boundVersion } =
+    readCompleteChoiceBindings(
       choice.source,
       SECURITY_PURGE_RUNNER_REVIEW_CHOICE_SOURCE,
     ) ?? {};
@@ -171,7 +186,12 @@ export function resolveAgendaPurgeRunnerReviewChoice(
   )
     throw new Error("Security Purge ist nicht mehr in der Korp-ScoreArea.");
 
+  if (boundVersion!==host.state.stateVersion) throw Error("agenda_purge_choice_version_invalid");
+  const {origin,cursor}=requireAgendaPurgeOrigin(host,choice,agendaId,revealedIds,"runner");
   validateAgendaPurgeRevealedCards(host, revealedIds);
+  if (choice.kind!=="select_cards" || choice.visibility!=="public" || choice.minSelections!==1 || choice.maxSelections!==1 ||
+    choice.options.length!==revealedIds.length+1 || agendaPurgeRevealedCardOptions(host,revealedIds).some((o,i)=>!samePurgeOption(o,choice.options[i])) ||
+    !samePurgeOption({id:"done",label:"",value:"done"},choice.options.at(-1))) throw Error("agenda_purge_review_options_invalid");
   validateAgendaPurgeRunnerReviewSelection(host, choice);
   const revealedIceIds = agendaPurgeIceIds(host, revealedIds);
   const installableIceIds = agendaPurgeInstallableIceIds(
@@ -190,6 +210,7 @@ export function resolveAgendaPurgeRunnerReviewChoice(
       revealedIds,
       installableIceIds,
     );
+    reportAgendaPurge(host,origin,cursor,{phase:"targetsOpened",installableCount:installableIceIds.length});
     return applySequenceResolution(host.legalAction, {
       result: {
         handled: true,
@@ -226,6 +247,7 @@ export function resolveAgendaPurgeRunnerReviewChoice(
     trashedIds.push(cardId);
   }
   delete host.state.pendingChoice;
+  reportAgendaPurge(host,origin,cursor,{phase:"resolved",results:revealedIds.map((id,revealIndex)=>({kind:"trashed",revealIndex,definitionId:host.cards.definitionFor(id).id}))});
   return applySequenceResolution(host.legalAction, {
     result: {
       handled: true,
@@ -269,8 +291,8 @@ export function resolveAgendaPurgeInstallTargetChoice(
   );
   if (host.legalAction.side !== "corp")
     throw new Error("Nur die Korp darf Security Purge resolven.");
-  const { sourceCardId: agendaId, revealedCardIds: revealedIds = [] } =
-    readChoiceBindings(
+  const { sourceCardId: agendaId, revealedCardIds: revealedIds = [], stateVersion: boundVersion } =
+    readCompleteChoiceBindings(
       choice.source,
       SECURITY_PURGE_INSTALL_TARGET_CHOICE_SOURCE,
     ) ?? {};
@@ -282,6 +304,8 @@ export function resolveAgendaPurgeInstallTargetChoice(
   )
     throw new Error("Security Purge ist nicht mehr in der Korp-ScoreArea.");
 
+  if (boundVersion!==host.state.stateVersion) throw Error("agenda_purge_choice_version_invalid");
+  const {origin,cursor}=requireAgendaPurgeOrigin(host,choice,agendaId,revealedIds,"corp");
   validateAgendaPurgeRevealedCards(host, revealedIds);
   const revealedIceIds = agendaPurgeIceIds(host, revealedIds);
   const installableIceIds = agendaPurgeInstallableIceIds(
@@ -291,6 +315,7 @@ export function resolveAgendaPurgeInstallTargetChoice(
   );
   if (installableIceIds.length === 0)
     throw new Error("Security Purge hat keine ICE-Zielwahl offen.");
+  if (choice.kind!=="select_option" || choice.visibility!=="hidden_info_barrier" || choice.minSelections!==installableIceIds.length || choice.maxSelections!==installableIceIds.length) throw Error("agenda_purge_target_choice_invalid");
   const targetByCardId = selectedAgendaPurgeTargets(
     host,
     choice,
@@ -311,7 +336,8 @@ export function resolveAgendaPurgeInstallTargetChoice(
   let installCreditsPaid = 0;
   let rezAdditionalCreditsPaid = 0;
   let rezAgendaPointsPaid = 0;
-  for (const cardId of revealedIds) {
+  const results:AgendaPurgeResult[]=[];
+  for (const [revealIndex,cardId] of revealedIds.entries()) {
     const definition = host.cards.definitionFor(cardId);
     if (definition.type === "ice") {
       const selectedTarget = targetByCardId.get(cardId);
@@ -319,6 +345,7 @@ export function resolveAgendaPurgeInstallTargetChoice(
         host.zones.removeFromAllZones(cardId);
         host.zones.moveCardToArchivesFaceup(cardId);
         trashedIds.push(cardId);
+        results.push({kind:"trashed",revealIndex,definitionId:definition.id});
         continue;
       }
       const server =
@@ -333,15 +360,21 @@ export function resolveAgendaPurgeInstallTargetChoice(
       installCreditsPaid += receipt.installCreditsPaid;
       rezAdditionalCreditsPaid += receipt.rezAdditionalCreditsPaid;
       rezAgendaPointsPaid += receipt.rezAgendaPointsPaid;
-      if (receipt.installed && receipt.rezzed)
+      const {installCreditsPaid:install,rezAdditionalCreditsPaid:rez,rezAgendaPointsPaid:points}=receipt;
+      const payment={installCreditsPaid:install,rezAdditionalCreditsPaid:rez,rezAgendaPointsPaid:points};
+      if (receipt.installed && receipt.rezzed) {
         installedIce.push({ cardId, server });
+        results.push({kind:"installed",revealIndex,definitionId:definition.id,serverId:server.id,position:server.ice.indexOf(cardId),...payment});
+      } else results.push({kind:"installInterrupted",revealIndex,definitionId:definition.id,serverId:server.id,...payment});
       continue;
     }
     host.zones.removeFromAllZones(cardId);
     host.zones.moveCardToArchivesFaceup(cardId);
     trashedIds.push(cardId);
+    results.push({kind:"trashed",revealIndex,definitionId:definition.id});
   }
   delete host.state.pendingChoice;
+  reportAgendaPurge(host,origin,cursor,{phase:"resolved",results});
   return applySequenceResolution(host.legalAction, {
     result: {
       handled: true,
@@ -385,6 +418,29 @@ export function resolveAgendaPurgeInstallTargetChoice(
       }),
     },
   });
+}
+
+type PhaseDetail=AgendaPurgeReceipt extends infer T ? T extends AgendaPurgeReceipt ? Omit<T,"kind"|"scoreStateVersion"|"revealedDefinitionIds"|"revealedIceCount"> : never : never;
+function reportAgendaPurge(host:CorpInstallRezSequenceHandlerHost, origin:AgendaPurgeOrigin, cursor:ChronicleFlowCursor, detail:PhaseDetail) {
+  const receipt:AgendaPurgeReceipt={kind:"agendaPurge",scoreStateVersion:origin.scoreStateVersion,revealedDefinitionIds:origin.revealedIds.map(id=>host.cards.definitionFor(id).id),revealedIceCount:agendaPurgeIceIds(host,origin.revealedIds).length,...detail};
+  host.legalAction.agendaPurgeChronicle={cursor:reportChronicleFlowCursor(host.state,cursor),sourceDefinitionId:origin.sourceDefinitionId,receipt};
+  if (host.state.pendingChoice) {
+    host.state.pendingChoice.agendaPurgeOrigin=structuredClone(origin);
+    host.state.pendingChoice.agendaPurgeChronicle={...cursor};
+  }
+}
+function requireAgendaPurgeOrigin(host:CorpInstallRezSequenceHandlerHost, choice:ChoiceRequest, agendaId:CardInstanceId, revealedIds:readonly CardInstanceId[], side:"runner"|"corp") {
+  const origin=choice.agendaPurgeOrigin, cursor=choice.agendaPurgeChronicle, action=host.legalAction, input=requireInstallRezPlayerAction(host);
+  const profile=host.cards.scoredAgendaForCard(agendaId), card=host.cards.mustInstance(agendaId);
+  const prefix=side==="runner"?"choice_agenda_purge_runner_review_":"choice_agenda_purge_install_targets_";
+  if (!origin || !cursor || Object.keys(origin).length!==6 || Object.keys(cursor).length!==4 ||
+      card.owner!=="corp" || card.controller!=="corp" || card.zone.side!=="corp" || card.zone.zone!=="scoreArea" || !card.faceup || origin.sourceCardId!==agendaId || origin.sourceDefinitionId!==card.definitionId || !isCardDefinitionId(origin.sourceDefinitionId) || origin.scoreStateVersion!==card.scoredAtStateVersion ||
+      origin.turnSerial!==host.state.turnSerial || !Number.isSafeInteger(origin.turnSerial) || origin.turnSerial<0 || !Number.isSafeInteger(origin.scoreStateVersion) || origin.scoreStateVersion<1 ||
+      origin.scoreActionId!==makeActionId("score_agenda","corp",{cardId:agendaId},agendaId) ||
+      !Number.isSafeInteger(cursor.originStateVersion) || cursor.originStateVersion<1 || cursor.startId!==CHRONICLE_START_SLOTS.agendaPurge || cursor.step!==(side==="runner"?0:1) || cursor.lastReportedStateVersion!==host.state.stateVersion || cursor.originStateVersion+cursor.step!==host.state.stateVersion || (cursor.originStateVersion-origin.scoreStateVersion!==0 && cursor.originStateVersion-origin.scoreStateVersion!==1) ||
+      choice.choiceId!==`${prefix}${host.state.stateVersion}` || choice.side!==side || choice.stateVersion!==host.state.stateVersion || action.type!=="resolve_choice" || action.side!==side || action.expiresAtStateVersion!==host.state.stateVersion || action.choiceRequirements?.[0]?.choiceId!==choice.choiceId || input.selectedChoices?.choiceId!==choice.choiceId ||
+      profile?.kind!=="reveal_top_rd_install_and_rez_ice_trash_rest" || !Array.isArray(origin.revealedIds) || JSON.stringify(origin.revealedIds)!==JSON.stringify(revealedIds) || JSON.stringify(host.state.corp.rd.slice(0,profile.count))!==JSON.stringify(revealedIds)) throw Error("agenda_purge_continuation_origin_invalid");
+  return {origin,cursor};
 }
 
 function agendaPurgeBasePayload(
@@ -505,14 +561,10 @@ function agendaPurgeInstallTargetOptions(
     return serverTargets.flatMap((target) =>
       host.callbacks
         .effectDrivenRezVariants(cardId)
-        .filter((variant) =>
-          host.callbacks.canInstallAndRezIceWaivingBaseCosts(
-            cardId,
-            target.serverId,
-            variant.variantId,
-          ),
-        )
-        .map((variant) => ({
+        .flatMap((variant) => {
+          const quote=host.callbacks.quoteInstallAndRezIceWaivingBaseCosts(cardId,target.serverId,variant.variantId);
+          if (!quote) return [];
+          return [{agendaPurgeInstallQuote:quote,
           id: `agenda_purge_${cardId}_${target.serverId}_${variant.variantId}`,
           label: `${agendaPurgeTargetLabel(target)}: ${variant.label}`,
           publicLabel: "Security-Purge-Zielserver",
@@ -526,7 +578,7 @@ function agendaPurgeInstallTargetOptions(
               ? { targetTitle: variant.payload.selectedSubtypesAfterRez }
               : {}),
           },
-        })),
+        }];}),
     );
   });
   return [...revealedCardOptions, ...targetOptions];
@@ -562,8 +614,6 @@ function validateAgendaPurgeRevealedCards(
   host: CorpInstallRezSequenceHandlerHost,
   revealedIds: readonly CardInstanceId[],
 ): void {
-  if (revealedIds.length > 3)
-    throw new Error("Security Purge darf hoechstens drei R&D-Karten zeigen.");
   for (const [index, cardId] of revealedIds.entries()) {
     if (host.state.corp.rd[index] !== cardId)
       throw new Error("Die Security-Purge-R&D-Karten sind nicht mehr gueltig.");
@@ -592,6 +642,10 @@ function validateAgendaPurgeRunnerReviewSelection(
     );
 }
 
+function samePurgeOption(a: ChoiceRequest["options"][number], b:ChoiceRequest["options"][number]|undefined):boolean {
+  return !!b && a.id===b.id && a.value===b.value && a.selectable===b.selectable && a.metadata?.targetServerId===b.metadata?.targetServerId && a.metadata?.optionKind===b.metadata?.optionKind && a.metadata?.creditCost===b.metadata?.creditCost && a.metadata?.targetTitle===b.metadata?.targetTitle &&
+    (a.agendaPurgeInstallQuote===undefined ? b.agendaPurgeInstallQuote===undefined : JSON.stringify(a.agendaPurgeInstallQuote)===JSON.stringify(readAgendaPurgePayment(b.agendaPurgeInstallQuote)));
+}
 function selectedAgendaPurgeTargets(
   host: CorpInstallRezSequenceHandlerHost,
   choice: ChoiceRequest,
@@ -603,9 +657,9 @@ function selectedAgendaPurgeTargets(
   );
   if (selectedOptionIds.length !== iceIds.length)
     throw new Error("Security Purge braucht fuer jedes ICE genau ein Ziel.");
-  const optionById = new Map(
-    choice.options.map((option) => [option.id, option]),
-  );
+  const optionById = new Map(choice.options.map((option) => [option.id, option]));
+  const freshOptions=agendaPurgeInstallTargetOptions(host,host.state.corp.rd.slice(0,choice.agendaPurgeOrigin!.revealedIds.length),iceIds);
+  if (freshOptions.length!==choice.options.length || freshOptions.some((o,i)=>!samePurgeOption(o,choice.options[i]))) throw Error("agenda_purge_target_quote_invalid");
   const targetByCardId = new Map<CardInstanceId, AgendaPurgeInstallTarget>();
   for (const optionId of selectedOptionIds) {
     const option = optionById.get(optionId);
@@ -620,7 +674,7 @@ function selectedAgendaPurgeTargets(
       throw new Error("Ein Security-Purge-ICE hat mehrere Zielserver.");
     if (serverId !== "new_remote") host.servers.mustServer(serverId);
     if (
-      !host.callbacks.canInstallAndRezIceWaivingBaseCosts(
+      !host.callbacks.quoteInstallAndRezIceWaivingBaseCosts(
         cardId,
         serverId,
         variantId,

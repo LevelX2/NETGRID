@@ -716,9 +716,9 @@ export function createScoredEconomyRuntimeHosts(
             );
           }
         },
-        canInstallAndRezIceWaivingBaseCosts: (cardId, serverId, variantId) => {
+        quoteInstallAndRezIceWaivingBaseCosts: (cardId, serverId, variantId) => {
           if (serverId === "new_remote" && corpNewDataFortCreationLocked(state))
-            return false;
+            return undefined;
           const definition = definitionFor(state, cardId);
           const server =
             serverId === "new_remote"
@@ -737,19 +737,17 @@ export function createScoredEconomyRuntimeHosts(
             !server ||
             !canInstallCorpIceInServer(definition, server)
           )
-            return false;
+            return undefined;
           const variant = availableEffectDrivenRezVariants(cardId).find(
             (candidate) => candidate.variantId === variantId,
           );
-          if (!variant) return false;
+          if (!variant) return undefined;
           const { installCreditsPaid } = effectDrivenInstallCredits(
             cardId,
             server,
           );
-          return (
-            state.corp.credits >=
-            installCreditsPaid + variant.additionalCreditCost
-          );
+          if (state.corp.credits < installCreditsPaid + variant.additionalCreditCost) return undefined;
+          return {installCreditsPaid,rezAdditionalCreditsPaid:variant.additionalCreditCost,rezAgendaPointsPaid:effectDrivenCorpIceRezAgendaPointCost(definition)};
         },
       },
     };
