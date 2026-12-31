@@ -1223,6 +1223,48 @@ Die Routenenumeration meldet fehlende kompatible Kandidaten als fachliches
 Ergebnis. Ein Vertragsfehler beim Materialisieren beendet die Entscheidung
 mit klassifizierter Diagnose zum verantwortlichen Modul und zur Ursache.
 
+#### Suchvergleich von Maestro
+
+Für die [Versuche in Meister](projekt-meister.md#suchverfahren-und-risikoprobe-in-etappe-3)
+arbeiten zwei Varianten innerhalb der freien Aktionswahl von H.
+Sie verwenden dieselben Planangebote, Engine-Übergänge, Kosten, Preisregeln
+und Ausführungsrechte. Die [Einstiegsauswahl](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+ordnet die Angebote vor dem Vergleich eindeutig. Sie behält pro zugelassener
+Bindung die geschützte Gruppe des Zugplaners. Auch ein eigenständig
+ausführbarer, bisher nur nachgeordneter Befehl kann untersucht werden.
+Eine Modulpriorität erteilt keine Erlaubnis, eine Pflicht zu umgehen.
+
+Die [Folgesuche](../../../packages/ai/src/plans/corp-position-search.ts)
+prüft an jeder neuen Stellung die zulässigen Fortsetzungen. Dieselbe
+Projektion darf mehrfach angeboten werden. Unterschiedliche Optionen
+gleicher Art und gleichen Rangs bleiben getrennt. Bei sonst gleichen
+Merkmalen bestimmt die Engine die relative Reihenfolge ihrer eigenen
+Optionen. Diese Ordnungszahl ist weder ein Ausführungsrecht noch ein
+Äquivalenznachweis. Ein anderer Empfänger, ein fehlender aktueller
+Auftrag und eine ausstehende Beobachtung haben jeweils ihren eigenen
+Ausschlussgrund.
+
+Die [Budgetverteilung](../../../packages/ai/src/plans/corp-search-schedule.ts)
+arbeitet in zwei Schritten.
+
+1. Alle noch offenen Bindungen reihum bis zum ersten Ende oder einer
+   benannten Grenze untersuchen. Reicht das Budget dafür nicht aus, die
+   offenen Gruppen als solche ausweisen. Keine Vertiefung vor diesem Schritt.
+2. Unter den verbleibenden Wegen zählt die Summe der Besuche je
+   eindeutigem Befehl. `uniform` nimmt zuerst den bisher am wenigsten
+   besuchten Befehl. `guided` teilt dessen Besuchszahl durch einen
+   Grundanteil plus je einen Anteil für eine Modulempfehlung und eine
+   in der jeweiligen Gruppe noch prüfbare Wirkung. Dazu zählen Wertung,
+   Schutz, Einkommen und Finanzierung. In dieser Gruppe kommt die offene
+   Wirkung zuerst. Bei Gleichstand entscheiden die bisherigen Besuche der
+   Bindung und danach die feste Reihenfolge.
+
+Ein Besuch verbraucht eine Einheit des gemeinsamen Projektionsbudgets,
+auch wenn derselbe Engine-Übergang schon vorliegt. Die tatsächliche
+Laufzeit steuert weder die Reihenfolge noch einen Abbruch. Die
+[private Diagnose](corp-decision-diagnostics.md#suchvergleich-mit-der-freien-aktionswahl)
+trennt die Kosten der Suche von den Ausgaben für die gewählte Spielaktion.
+
 ### 2.5 Action Capacity, Tiefe und Budgets
 
 Suchtiefe ist nicht gleich Anzahl normaler Klicks. Jeder Knoten verbraucht

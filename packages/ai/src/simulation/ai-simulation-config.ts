@@ -76,6 +76,8 @@ export type AiSimulationConfig = {
     | {
         actionIndex?: number;
         mode: "plan_competition";
+        /** Explicit H comparison only. Omitted on the older portfolio trials. */
+        searchMethod?: import("../plans/corp-strategy-choice").CorpSearchMethod;
         /** Fraction of ordinary development at stake for certain fort access. */
         developmentDiscount?: number;
         /** Compare an offered installation with retaining that agenda. */

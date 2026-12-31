@@ -227,6 +227,7 @@ export type CorpDecisionObservation = {
     quote: ReturnType<typeof observeIceInstall>;
   }[];
   searchLimit?: number;
+  search?: import("./corp-search-schedule").CorpSearchObservation;
   previews: {
     visit: number | "excluded" | "pending";
     option: number;

@@ -38,7 +38,7 @@ import {
   reviewContinuations,
   reviewOffense,
   scoreRaceAdjustment,
-  leadingPlanPrices,
+  leadingCommandPrices,
   prefersMeasuredPlan,
   protectedScoreInsteadOfSearch,
   protectedAdvanceTie,
@@ -228,6 +228,7 @@ function finalClick(
   independentActions = false,
   preparationFor?: (index: number) => Price["preparation"],
   separateBudgets = false,
+  commands?: readonly number[],
 ) {
   const { input } = s;
   const view = input.playerView;
@@ -375,6 +376,7 @@ function finalClick(
     hqHold,
     contestedInstall,
     scoreHorizon,
+    commands,
   );
 }
 
@@ -394,6 +396,7 @@ export function compareFinalAgendaPlans(
   hqHold = false,
   contestedInstall = false,
   scoreHorizon = false,
+  commands?: readonly number[],
 ) {
   if (scoreHorizon && (!hqHold || discount === undefined))
     throw Error("corp_competition:horizon_config");
@@ -573,7 +576,13 @@ export function compareFinalAgendaPlans(
       ...(contested ? { contested } : {}),
     });
   }
-  return { ...rankCorpPlans(rows, reference), reserve };
+  return {
+    ...rankCorpPlans(
+      rows, reference, undefined, undefined, undefined, false, false,
+      undefined, false, undefined, commands,
+    ),
+    reserve,
+  };
 }
 
 // An unseen draw keeps its original slot without a synthetic price.
@@ -865,6 +874,7 @@ export function preparePlanCompetition(
         central,
         transfer,
         independentActions,
+        commandGroups,
         freeComparison,
         reviewedCandidate,
         predicted,
@@ -875,6 +885,7 @@ export function preparePlanCompetition(
         central: boolean;
         transfer: boolean;
         independentActions?: boolean;
+        commandGroups?: readonly number[];
         freeComparison?: boolean;
         reviewedCandidate?: string;
         predicted?: import("./corp-plan-ranking").PredictedContinuation;
@@ -936,7 +947,7 @@ export function preparePlanCompetition(
           }))
         : undefined;
       const projectionLimit = independentSearchLimit(
-        entries.length,
+        commandGroups ? new Set(commandGroups).size : entries.length,
         !!independentActions && compareHandRoutes(s.input),
       );
       const searchEvidence = searchCoverage
@@ -1060,6 +1071,7 @@ export function preparePlanCompetition(
           // A joint invoice resolved for one endpoint must not be sent
           // back through the single-reserve last-click comparator.
           independentActions && slots.some((i) => !!outlooks[i]!.after.defenseBudget),
+          commandGroups,
         );
       if (final && !("placements" in final))
         return {
@@ -1588,7 +1600,8 @@ export function preparePlanCompetition(
       const ranked: ReturnType<typeof rankCorpPlans> = !pricedReference
         ? {
             rows,
-            leaders: leadingPlanPrices(rows).map((row) => row.index),
+            leaders: leadingCommandPrices(rows, reference, commandGroups)
+              .map((row) => row.index),
             reason: "conditional_reference",
           }
         : rankCorpPlans(
@@ -1611,6 +1624,7 @@ export function preparePlanCompetition(
             compareTurns
               ? { options, bindings: entries.map((e) => e.binding) }
               : undefined,
+            commandGroups,
           );
       if (checkAdvances && ranked.reason === "change") {
         const leader = rows.find((row) => row.index === ranked.leaders[0]);

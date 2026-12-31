@@ -1,5 +1,6 @@
 import { actionClickCost, actionCreditCost } from "./action-cost";
 import type { CorpStrategyProbe } from "../plans/corp-strategy-probe";
+import type { CorpSearchMethod } from "../plans/corp-strategy-choice";
 import type {
   CorpTurnForecast,
   CorpTurnOption,
@@ -116,6 +117,27 @@ export function maestroDecisionOptions(
     context.value.decisionId !== input.decisionId
   )
     throw Error("maestro:context_binding");
+  const { strategy, order, competition } = prepareMaestroSearch(
+    input,
+    { forecast, review },
+    preview,
+    context.searchMethod,
+  );
+  return {
+    corpAgendaProbe: { strategy },
+    ...(order ? { corpProtectionOrder: order } : {}),
+    corpStrategyRequest: { ...context.value, ...competition },
+  };
+}
+
+// A private comparison in the simulator must include the same direct
+// heads and the same two-click ICE recommendation as the live worker.
+export function prepareMaestroSearch(
+  input: Input,
+  { forecast, review }: ReturnType<typeof bindPlanForecast>,
+  preview: IcePreview,
+  searchMethod?: CorpSearchMethod,
+) {
   const strategy: CorpStrategyProbe = {
     independentActions: {
       legal: input.legalActions.map((action) => ({
@@ -148,17 +170,16 @@ export function maestroDecisionOptions(
       reviews: [],
     },
   };
-  const corpAgendaProbe = { strategy };
-  const corpProtectionOrder =
+  const order =
     input.playerView.own.clicks === 2
       ? prepareIceDestinationTrial(input, forecast, preview)
       : undefined;
   return {
-    corpAgendaProbe,
-    ...(corpProtectionOrder ? { corpProtectionOrder } : {}),
-    corpStrategyRequest: {
-      ...context.value,
-      independentActions: true,
+    strategy,
+    order,
+    competition: {
+      ...(searchMethod !== undefined ? { searchMethod } : {}),
+      independentActions: true as const,
       ...preparePlanCompetition(
         forecast,
         review(false, maestroPlanCompetition.developmentDiscount, true),

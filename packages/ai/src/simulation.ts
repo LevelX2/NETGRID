@@ -45,6 +45,7 @@ export {
 } from "./simulation/corp-decision-explanation";
 export { explainCreditVsProtectionDraw } from "./simulation/corp-credit-vs-protection-draw";
 export { compareCorpFirstClick } from "./simulation/corp-first-click-comparison";
+export { assessOpeningVariation } from "./simulation/corp-opening-variation";
 export { explainProtectionDrawCopyBound } from "./simulation/corp-protection-draw-copy-bound";
 export type { CorpPlanOffer } from "./simulation/corp-plan-offer-contract";
 export type { CorpReviewedDeckAdvice } from "./simulation/corp-offer-deck";
