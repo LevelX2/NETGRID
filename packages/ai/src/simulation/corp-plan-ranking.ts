@@ -30,7 +30,16 @@ export type EconomicOpportunity = {
 };
 export type Price = {
   index: number;
-  components: Components & { fort?: number; handTempo?: number };
+  components: Components & { fort?: number; handTempo?: number; scoreCost?: number };
+  scoreTrade?: {
+    kind: "extra_layer" | "same_date";
+    accessGain: number;
+    protection: number;
+    delay: number;
+    correction: number;
+    reserveDelta: number;
+    margin: number;
+  };
   demand?: { target: number; free: number; shortfall: number; price: number };
   handTempo?: ReturnType<typeof import("./corp-hand-outlook").preparedHand>;
   total: number;
@@ -87,6 +96,7 @@ export type Price = {
   development?: ReturnType<typeof priceDevelopment>["development"];
   endings?: {
     visit?: number;
+    scoreTrade?: Price["scoreTrade"];
     demand?: Price["demand"];
     path: string[];
     free: number;
@@ -507,6 +517,55 @@ function contestedRisk(winner: Price, prior: Price, rows: readonly Price[]) {
   return risk;
 }
 
+// A protection request is for one project. Another project may already
+// convert without that draw. Compare the chosen complete endpoint with
+// the actual board, not with a fictitious successful draw.
+export function protectedScoreInsteadOfSearch(
+  rows: readonly Pick<Price, "index" | "total" | "attack" | "schedule" |
+    "protected" | "hqTransfer" | "development">[],
+  leaders: readonly number[],
+  options: readonly CentralOption[],
+) {
+  const best = leadingPlanPrices(rows);
+  // A money click and an installation can produce the same funded
+  // deadline. Prefer the unique direct score start only when every tied
+  // end proves the same or a worse risk and no better score window.
+  const direct = best.filter(r => options[r.index]!.provider === "score" &&
+    options[r.index]!.investment === "install_card");
+  const win = best.length === 1 ? best[0] : direct.length === 1 ? direct[0] : undefined;
+  if (!win || win.hqTransfer === "unproved" || win.protected === false ||
+      !leaders.includes(win.index)) return;
+  const path = options[win.index]!.outlook;
+  const prior = path?.before.attack;
+  const plan = win.schedule;
+  if (!path || !prior || path.stop !== "turn_complete" ||
+      path.after.agendas !== 1 || path.before.agendas > 1 ||
+      !plan || plan.kind === "none" || plan.shortfall ||
+      plan.access !== 0 ||
+      (plan.kind === "second" && plan.afterSaving?.access !== 0) ||
+      !win.development || win.development.credited <= 0 ||
+      !path.steps.some(s => s.type === "advance_card" ||
+        (path.before.agendas === 0 && s.type === "install_card")) ||
+      win.attack.maximum > prior.maximum ||
+      win.attack.exposure > prior.exposure + 1e-9 ||
+      (win.attack.terminal && (!prior.terminal || rows.some(r => !r.attack.terminal))))
+    return;
+  if (best.length > 1 && best.some(r =>
+      !r.development || r.schedule?.kind !== plan.kind ||
+      r.schedule.points !== plan.points || r.schedule.jointRez !== plan.jointRez ||
+      r.attack.maximum < win.attack.maximum || r.attack.exposure < win.attack.exposure ||
+      options[r.index]?.outlook?.after.agendas !== 1)) return;
+  return { index: win.index, window: plan.kind, points: plan.points,
+    reserve: plan.jointRez, advances: plan.advance,
+    ...(best.length > 1 ? { tie: {
+      method: "direct_score" as const, target: "protected" as const,
+      selected: win.index, linearLeaders: best.map(r => r.index),
+      comparisons: best.filter(r => r !== win).map(r => ({
+        against: r.index, criterion: "same_deadline", delta: 0,
+      })),
+    } } : {}) };
+}
+
 // A draw for unknown ICE cannot veto a measured stop or a funded score.
 // A tie, an unresolved transfer or a new loss is not evidence for a switch.
 export function prefersMeasuredPlan(
@@ -578,6 +637,48 @@ export function prefersMeasuredPlan(
     (!winner.attack.terminal && winner.schedule?.kind === "next") ||
     (estimate.value !== undefined && estimate.value + 1e-9 < winner.total)
   );
+}
+
+// A free optional rez can precede the exact same advances. Neither
+// order warrants losing the only protected deadline to an unpriced draw.
+export function protectedAdvanceTie(
+  rows: readonly Pick<Price, "index" | "attack" | "total" | "schedule" |
+    "protected" | "hqTransfer" | "development">[],
+  options: readonly CentralOption[],
+) {
+  const best = leadingPlanPrices(rows);
+  const direct = best.filter(r => options[r.index]!.investment === "advance_card");
+  if (best.length < 2 || direct.length !== 1) return;
+  const winner = direct[0]!;
+  const end = options[winner.index]!.outlook!;
+  const plan = winner.schedule;
+  if (!plan || plan.kind !== "next" || plan.access || plan.funding ||
+      !winner.development || end.before.agendas !== 1 || end.after.agendas !== 1 ||
+      end.steps.some(s => s.type !== "advance_card") ||
+      rows.some(r => r.attack.maximum < winner.attack.maximum ||
+        r.attack.exposure < winner.attack.exposure ||
+        (!r.attack.terminal && winner.attack.terminal)) ||
+      best.some(r => {
+        const path = options[r.index]!.outlook;
+        if (!path || path.stop !== "turn_complete" ||
+            r.protected === false || r.hqTransfer === "unproved" ||
+            path.after.agendas !== 1 || path.after.free > end.after.free ||
+            !r.development || r.schedule?.kind !== "next" || r.schedule.access ||
+            r.schedule.points !== plan.points || r.schedule.advance !== plan.advance)
+          return true;
+        const advances = path.steps.filter(s => s.type === "advance_card");
+        return advances.length !== end.steps.length ||
+          path.steps.some(s => s.type !== "advance_card" && (s.type !== "rez_card" || s.clicks));
+      })) return;
+  return {
+    method: "direct_development" as const,
+    target: "next" as const,
+    selected: winner.index,
+    linearLeaders: best.map(r => r.index),
+    comparisons: best.filter(r => r !== winner).map(r => ({
+      against: r.index, criterion: "same_advances", delta: 0,
+    })),
+  };
 }
 
 // If spending the income click would break the defense, keep a measured
@@ -1447,8 +1548,9 @@ export function rankCorpPlans(
       | typeof placementTie
       | typeof preparedHandTie
       | typeof fundedSearchTie
+      | typeof protectedAdvanceTie
       | typeof fundedTurnTie
-    >
+    > | NonNullable<ReturnType<typeof protectedScoreInsteadOfSearch>>["tie"]
   >;
   beyondVictory?: { pointsNeeded: number };
   removesCentralLoss?: { pointsNeeded: number };

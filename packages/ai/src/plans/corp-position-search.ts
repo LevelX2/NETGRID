@@ -27,6 +27,8 @@ import {
 import { readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
 import { protectedSaleTargets } from "../corp/defense/corp-ice-liquidation";
 import { creditUse } from "./corp-credit-use";
+import { isRemoteServerId } from "@netgrid/shared";
+import { actionCapacityProjectionForLegalAction } from "../actions/action-capacity-projection";
 import type { AgendaWindowObservation } from "./corp-agenda-observation";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import {
@@ -44,7 +46,7 @@ type Move = Pick<
   inactiveRoot?: true;
   financed: boolean;
 };
-type ReviewStep = Pick<CorpTurnOption, "matches"> & { openingScore?: true };
+type ReviewStep = Pick<CorpTurnOption, "matches"> & { openingScore?: true; acceleration?: true };
 type HoldAlternative = { step: ReviewStep; end: CorpTurnStep };
 type InstallComparison = NonNullable<
   import("./corp-decision-observation").CorpDecisionObservation["previews"][number]["incomeComparison"]
@@ -205,7 +207,7 @@ function followUps(n: Node, extra?: CorpTurnOption) {
 }
 export const corpPositionSearchLimit = 24;
 // A full hand with competing central installations needs both the
-// cash route and the hand-reducing alternative. Depth stays at four.
+// cash route and the hand-reducing alternative.
 export function independentSearchLimit(size: number, compareHands = false) {
   return Math.max(corpPositionSearchLimit, size * (compareHands ? 5 : 4));
 }
@@ -400,6 +402,17 @@ export function positionOutlooks(
         ? [[action.source, order.gain] as const]
         : [];
     }),
+  );
+  const accelerators = new Set(
+    fairComparison && collection === "competition" && planCheck &&
+      input.profileId === "corp-maestro-v0.1-hard"
+      ? heads.flatMap(action => {
+          if (action.type !== "play_operation") return [];
+          const capacity = actionCapacityProjectionForLegalAction(action);
+          return capacity.kind === "immediate_unrestricted_gain" &&
+            capacity.netCurrentTurnActionDelta > 0 ? [action.source] : [];
+        })
+      : [],
   );
   const prepared = new Set(
     [...s.funding.values()].flatMap((f) =>
@@ -636,6 +649,12 @@ export function positionOutlooks(
       after.attack?.terminal &&
       after.attack.rd > 0 &&
       input.playerView.own.gripOrHq.filter((c) => c.type === "ice").length >= 2;
+    const accelerated = fairComparison && collection === "competition" &&
+      steps.some((s, i) => s.type === "play_operation" &&
+        s.clicksAfter > (i ? steps[i - 1]!.clicksAfter : before.clicks));
+    const scoreSite = accelerators.size && head.payload?.placement === "ice" &&
+      view.servers.find(s => isRemoteServerId(s.id) &&
+        !s.root.length && s.ice.some(c => c.instanceId === head.source));
     const options = (noContinuationValue ? [] : q.continuations)
       .flatMap((move) => {
         const { source, type, server } = move;
@@ -753,8 +772,11 @@ export function positionOutlooks(
                 ? !input.playerView.servers.some((before) => before.id === s.id)
                 : s.id === head.payload?.serverId),
           );
-        const directFort =
-          atLayer &&
+        const freshAgenda = accelerated && scoreSite &&
+          scoreSite.id === server && type === "install_card" &&
+          !entries[n.root]!.recipient &&
+          view.own.gripOrHq.find(c => c.type === "agenda" && c.instanceId === source);
+        const directFort = !!freshAgenda || !!atLayer &&
           (projectFort
             ? projectFort.site === head.payload?.serverId &&
               projectFort.agenda === source
@@ -775,6 +797,12 @@ export function positionOutlooks(
           view.own.gripOrHq.some(
             (c) => c.type === "agenda" && c.instanceId === source,
           );
+        // Only explore a speed-up for an actual agenda route behind
+        // this layer. Score must approve it again at the reached position.
+        const accelerate =
+          !n.path.length && type === "play_operation" &&
+          accelerators.has(source) && !!scoreSite &&
+          view.own.gripOrHq.some(card => card.type === "agenda");
         const ordinaryIncome =
           collection === "competition" &&
           planCheck &&
@@ -852,6 +880,7 @@ export function positionOutlooks(
         const rank =
           type === "score_agenda" && agenda
             ? 0
+            : accelerate ? 0.5
             : directFort || dueAdvance
               ? 1
               : (type === "play_operation" &&
@@ -875,7 +904,7 @@ export function positionOutlooks(
                             : null;
         const provider = build || renewedCover
           ? ("defense" as const)
-          : place
+          : place || accelerate
             ? ("score" as const)
             : ordinaryIncome
               ? ("economy" as const)
@@ -1033,6 +1062,8 @@ export function positionOutlooks(
             slots,
             build,
             place: directFort,
+            scorePoints: freshAgenda ? freshAgenda.agendaPoints : undefined,
+            accelerate,
             offeredAgenda,
             exposed,
             coverCost,
@@ -1045,6 +1076,9 @@ export function positionOutlooks(
         (a, b) =>
           a.rank - b.rank ||
           Number(b.exposed) - Number(a.exposed) ||
+          (a.scorePoints !== undefined && b.scorePoints !== undefined
+            ? b.scorePoints - a.scorePoints
+            : 0) ||
           (fairComparison &&
           a.coverCost !== undefined &&
           b.coverCost !== undefined
@@ -1128,9 +1162,11 @@ export function positionOutlooks(
             : otherIce
               ? "defense_recipient_changed"
               : (inspect(
-                  option.build
-                    ? { matches: move.matches, openingScore: true }
-                    : move,
+                  option.accelerate
+                    ? { matches: move.matches, acceleration: true }
+                    : option.build
+                      ? { matches: move.matches, openingScore: true }
+                      : move,
                   provider,
                   observation
                     ? (quote) =>
@@ -1185,11 +1221,14 @@ export function positionOutlooks(
       );
       if (other && branches.length < 3) branches.push(other);
     }
+    // A real extra action can buy the last advance. The optional
+    // cost-free score is still a separate Engine step, never a bonus.
+    const depth = accelerated ? (view.own.clicks ? 5 : 6) : 4;
     const stop = q.terminal
       ? "game_over"
       : !view.own.clicks && !options.some((o) => o.rank === 0)
         ? "turn_complete"
-        : steps.length === 4
+        : steps.length >= depth
           ? "depth_limit"
           : branches.length
             ? "expanded"

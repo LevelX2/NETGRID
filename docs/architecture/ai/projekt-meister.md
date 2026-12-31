@@ -144,7 +144,9 @@ von H hat für alle Anfänge zusammen normalerweise höchstens
 mindestens zwei bekannten ICE und mindestens drei Klicks steigt der Faktor
 auf fünf, wenn Geldnehmen und Ziehen legal sind. Die übrigen Suchmodi
 behalten ihre Grenze von 24 Projektionen. Je Weg sind
-bis zu vier Schritte möglich. Für installierte Agenden
+gewöhnlich vier Schritte möglich. Nach einem tatsächlichen Klickgewinn
+durch eine Operation kann H einen fünften Schritt und die anschließende
+kostenlose Wertung prüfen. Für installierte Agenden
 schätzt die [Wertungsvorschau](../../../packages/ai/src/simulation/corp-score-windows.ts)
 auch Termine in den nächsten beiden eigenen Zügen. Ob der Runner den
 erwarteten Weg nimmt und ob die Corp den vorgesehenen Schutz bezahlt,
@@ -2096,7 +2098,7 @@ die Kampagne durch den Austausch. Der unmittelbare Agendaweg erreicht
 bei gleicher Passivität die Wertung einen Zug früher mit 16 Credits.
 Bei sofortigem Angriff kann der Runner den Konzernputsch stehlen.
 
-**Tatsächliche Fortsetzung.** Bei drei Klicks folgt auf die Kampagne
+**Fortsetzung mit einem Rauschwall vor der Änderung.** Bei drei Klicks folgt auf die Kampagne
 im neuen Fort ein gebundener Nachzug zum Schutz einer konkreten Agenda.
 Der Planer hatte zwei Geldklicks vorausberechnet. Nach dem Nachzug
 installiert H die Investmentgesellschaft ebenfalls separat. Im Folgezug
@@ -2120,10 +2122,47 @@ bleibt der finanzierte Konzernputsch trotz anderer Einbauangebote
 ausführbar. Diese Kontrollen belegen die Planbarkeit. Sie erlauben
 keine Aussage über die Gewinnquote gegen aktive Gegenwehr.
 
-**Nächste Prüfung.** Den Zielkonflikt zwischen einem gebundenen
-Schutznachzug und dem sofortigen Einbau hinter durchbrechbarem ICE
-mit aktiver Gegenwehr prüfen. Außerdem untersuchen,
-welche aktuell legalen Handentlastungen bei noch ausstehender
+**Schutzaufwand und Wertungsverzug.** Die folgenden Gegenproben
+verwenden die [native Kontrollstellung](../../../packages/ai/src/simulation/meister-mixed-hq.native.test.ts)
+mit zwei Rauschwällen vor Fort 1 und einer eigenen Kartenfolge. Nach
+Kampagne, Nachzug und Investmentgesellschaft erhält H den Endlosen
+Korridor. Der Runner hat elf Credits. Die Zahlen sind keine Rekonstruktion
+der vollständigen historischen Partie.
+
+- Mit Korrosion und vier wiederkehrenden Credits kommt der Runner durch
+  beide Rauschwälle, ohne seine elf normalen Credits zu verbrauchen.
+  Beim sofortigen Angriff stiehlt er den Konzernputsch. Der Korridor
+  stoppt diesen Angriff. Bei 23 Credits kann der um einen Zug langsamere
+  Weg trotzdem die gemeinsame Reserve und alle Entwicklungen bezahlen.
+  Für dieselbe Agenda in Fort 1 liegt der geschützte Weg 13,69
+  Bewertungspunkte vor dem sofortigen Einbau mit zwei Markern.
+- Unter der Vorgabe Korridor vor Fort 1 reichen bei 21 Credits die
+  verbleibenden Mittel einschließlich des möglichen Grundgelds nicht
+  für fünf Marker und die gemeinsame Abwehr im betrachteten Zeitraum.
+  Die gebundene Schutzsuche bleibt. Mit 23 oder 28 Credits wählt H den
+  geschützten Einbau der Sicherheitsnetz-Optimierung mit Termin im zweiten
+  Folgezug. Mit 29 Credits reichen zwei für den Einbau des Korridors,
+  vier für Überstundenprämien, fünf für die Marker und 18 für die
+  gemeinsame Abwehr. Dann ist die Wertung im nächsten Zug möglich.
+  Das ist eine hinreichende Reserve. Gegen einen einzelnen Angriff kann
+  der tatsächliche Aufwand geringer ausfallen.
+- Bei freier Wahl mit 29 Credits stellt H den Korridor vor ein neues Fort.
+  Der Einbau spart zwei Credits. H spielt Überstundenprämien, installiert
+  die Sicherheitsnetz-Optimierung und entwickelt zweimal. Grundziehen
+  und Jahresgespräche gehören beide zur selben F&E-Suche. Sie verhindern
+  gemeinsam keinen der beiden Marker. Beim Angriff auf das Wertungsfort
+  bezahlt H vier Credits für den Korridor. Nach drei weiteren Entwicklungen
+  wertet H für drei Punkte und behält 16 Credits. Andere Angriffsziele
+  und Kombinationen des Runners bleiben offen.
+- Ohne sichtbare Korrosion genügt die vorhandene Mauer. Der Kauf eines
+  weiteren Markers für vier Credits verbessert dann den Termin nicht.
+  Der [Planvergleich](corp-plan-contracts.md#freie-pläne-gemeinsam-bewerten)
+  berücksichtigt die entgangenen Mittel auch oberhalb des üblichen
+  Liquiditätspuffers. Weder der zusätzliche Korridor noch die
+  Überstundenprämien gewinnen den ersten Klick.
+
+**Nächste Prüfung.** Untersuchen, welche aktuell legalen
+Handentlastungen bei noch ausstehender
 Abwurfwahl einen belegbaren Zugabschluss ermöglichen. Das erfordert
 eine Folgeprojektion bis nach der Wahl.
 

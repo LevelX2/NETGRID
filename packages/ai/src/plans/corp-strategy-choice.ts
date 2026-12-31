@@ -626,7 +626,18 @@ export function compareCorpStrategies(
             head.priorityClass === "P2" &&
             head.candidateId !== reference.binding.candidate,
         );
-  const rival = competing.length === 1 ? competing[0]!.head : undefined;
+  // A basic draw and an operation can serve the very same ICE search.
+  // Count obligations here, keeping every command in the later comparison.
+  const rivals = competing.filter(({ head }) =>
+    head.moduleId !== "corp.defend_servers" ||
+    head.rootPlanInstanceId !== reference.binding.root ||
+    head.executorParentNeedId ||
+    !s.domain.defenseNeeds.some(d =>
+      d.kind === "generic" && !d.parentProjectId &&
+      d.phase === "draw_for_ice" && d.serverId === main.site &&
+      d.actionIds?.includes(head.currentBinding.actionId) &&
+      d.actionIds.includes(reference.binding.action)));
+  const rival = rivals.length === 1 ? rivals[0]!.head : undefined;
   const advance =
     rival?.moduleId === "corp.score_agenda"
       ? currentLegalActionsById(input).get(rival.currentBinding.actionId)

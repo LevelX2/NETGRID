@@ -39,6 +39,8 @@ import {
   scoreRaceAdjustment,
   leadingPlanPrices,
   prefersMeasuredPlan,
+  protectedScoreInsteadOfSearch,
+  protectedAdvanceTie,
   fundedSearchTie,
   type Hold,
   type Price,
@@ -72,6 +74,7 @@ import {
   priceDevelopment,
   priceHeldAgenda,
   priceScheduledScore,
+  ordinary,
 } from "./corp-linear-comparison";
 
 export { rankCorpPlans } from "./corp-plan-ranking";
@@ -84,6 +87,86 @@ function installedAgendas(servers: readonly RootProjection[]) {
       .filter((card) => card.known && card.type === "agenda")
       .map((card) => ({ id: card.instanceId, site: server.id })),
   );
+}
+
+// Compare the very same agenda at the same site with an additional
+// layer or a paid click gain. The actual Runner windows include breaker pools, joint rez costs
+// and (for a second turn) the Runner's opportunity to save. Keep identities
+// local to this comparison. Different projects cannot lend each other time.
+function compareScoreInvestments(
+  windows: HoldWindows,
+  paths: readonly { outlook?: Frozen<CorpPositionOutlook> }[],
+  prices: readonly Pick<Price, "schedule" | "development" | "total" | "components">[],
+) {
+  const finishes = prices.flatMap((price, slot) => {
+    const plan = price.schedule;
+    const path = paths[slot]!.outlook;
+    const board = path?.after;
+    if (!plan || !price.development || !board?.attack || board.agendas !== 1 ||
+        path?.stop !== "turn_complete" || plan.kind === "none") return [];
+    const window = windows.get(board);
+    if (!window?.complete) return [];
+    const sites = window.projectedView.servers;
+    const [agenda] = installedAgendas(sites);
+    if (!agenda || !isRemoteServerId(agenda.site)) return [];
+    const site = sites.find(s => s.id === agenda.site)!;
+    const acceleration = path.steps.reduce((cost, step, i) =>
+      step.type === "play_operation" &&
+        step.clicksAfter > (i ? path.steps[i - 1]!.clicksAfter : path.before.clicks)
+        ? cost + step.credits : cost, 0);
+    return [{ slot, price, plan, attack: board.attack, agenda, ice: site.ice, acceleration,
+      access: accessBound(plan), base: price.development.base }];
+  });
+  const result = new Map<number, NonNullable<Price["scoreTrade"]>>();
+  for (const slow of finishes) {
+    if (slow.plan.kind !== "second" && !slow.acceleration) continue;
+    for (const early of finishes) {
+      if (early.plan.kind !== "next" || early.agenda.id !== slow.agenda.id ||
+          early.agenda.site !== slow.agenda.site ||
+          early.ice.length > slow.ice.length ||
+          !early.ice.every(c => slow.ice.some(x => x.instanceId === c.instanceId)))
+        continue;
+      const delayed = slow.plan.kind === "second" && early.ice.length + 1 === slow.ice.length;
+      const sameDate = slow.plan.kind === "next" && early.ice.length === slow.ice.length &&
+        slow.acceleration > 0 && !early.acceleration && !early.plan.funding &&
+        !slow.plan.funding && early.plan.jointRez === slow.plan.jointRez;
+      if (!delayed && !sameDate) continue;
+      const gain = early.access - slow.access;
+      const protection = slow.price.components.exposure - early.price.components.exposure +
+        slow.price.components.threat - early.price.components.threat;
+      const delay = early.base - slow.base;
+      // Do not pay a second penalty for a delay already in the two
+      // endpoint prices. A conversion premium must not erase the ordinary
+      // deadline gap when the earlier fort already stops the same attack.
+      const redundant = early.access === 0 && slow.access === 0 &&
+        early.attack.maximum <= slow.attack.maximum &&
+        early.attack.exposure <= slow.attack.exposure &&
+        (!early.attack.terminal || slow.attack.terminal);
+      if (sameDate && !redundant) continue;
+      const next = ordinary("next", early.plan.points);
+      const later = ordinary("second", slow.plan.points);
+      const gap = next.timing + next.potential - later.timing - later.potential;
+      const premium = Math.max(0, slow.base - later.timing - later.potential);
+      // A paid extra click can buy progress at an unchanged deadline.
+      // Charge only the actual loss of spare credits still invisible
+      // above the liquidity cap, never the marker paid early itself.
+      const spare = early.plan.free - early.plan.advance -
+        (slow.plan.free - slow.plan.advance);
+      const paid = early.price.components.liquidity - slow.price.components.liquidity;
+      const correction = sameDate
+        ? -Math.max(0, Math.min(spare, slow.acceleration) - Math.max(0, paid))
+        : redundant && slow.price.development?.kind === "second"
+          ? -Math.min(premium, Math.max(0, gap - delay)) : 0;
+      const trade = { kind: sameDate ? "same_date" as const : "extra_layer" as const,
+        accessGain: gain, protection, delay, correction,
+        reserveDelta: slow.plan.jointRez - early.plan.jointRez,
+        margin: slow.price.total - early.price.total + correction };
+      const previous = result.get(slow.slot);
+      if (!previous || trade.correction < previous.correction ||
+          (trade.correction === previous.correction && trade.margin < previous.margin)) result.set(slow.slot, trade);
+    }
+  }
+  return result;
 }
 
 // Only an additional copy at the requested site may join the comparison.
@@ -1198,11 +1281,17 @@ export function preparePlanCompetition(
               ),
             )
           : undefined;
+      const scoreTrades = windows && freeComparison && independentActions &&
+        scoreHorizon && !transfer && !soleRd &&
+        s.input.profileId === "corp-maestro-v0.1-hard"
+        ? compareScoreInvestments(windows, offers, priced.rows)
+        : undefined;
       const scores = priced.rows.map(
         (row, k) =>
           row.total +
           (forts?.[k]?.total ?? 0) +
           (tempo?.[k]?.value ?? 0) +
+          (scoreTrades?.get(k)?.correction ?? 0) +
           (adjustments?.[k]?.credit ?? 0),
       );
 
@@ -1230,6 +1319,7 @@ export function preparePlanCompetition(
         options[index] = offers[slot]!;
         const { components, development, hold, schedule } = priced.rows[slot]!;
         const fort = forts?.[slot];
+        const scoreTrade = scoreTrades?.get(slot);
         const displaced =
           transfer &&
           (isFortReuse(options[index]!) ||
@@ -1323,6 +1413,7 @@ export function preparePlanCompetition(
               ? { demand: priced.rows[k]!.demand }
               : {}),
             ...(tempo?.[k] ? { handTempo: tempo[k] } : {}),
+            ...(scoreTrades?.has(k) ? { scoreTrade: scoreTrades.get(k)! } : {}),
             ...(priced.rows[k]!.schedule
               ? { schedule: priced.rows[k]!.schedule }
               : {}),
@@ -1337,6 +1428,7 @@ export function preparePlanCompetition(
             ? { demand: priced.rows[slot]!.demand }
             : {}),
           ...(tempo?.[slot] ? { handTempo: tempo[slot] } : {}),
+          ...(scoreTrade ? { scoreTrade } : {}),
           ...(options[index]!.investment === "install_card" &&
           (options[index]!.provider === "action" ||
             (independentActions &&
@@ -1351,6 +1443,7 @@ export function preparePlanCompetition(
             ...components,
             ...(fort ? { fort: fort.total } : {}),
             ...(tempo?.[slot] ? { handTempo: tempo[slot].value } : {}),
+            ...(scoreTrade ? { scoreCost: scoreTrade.correction } : {}),
             ...(adjustments?.[slot]
               ? { threat: components.threat + adjustments[slot].credit }
               : {}),
@@ -1618,6 +1711,25 @@ export function preparePlanCompetition(
         }
       }
       const search = options[reference]!;
+      const scoreOverSearch =
+        compareTurns && !pricedReference &&
+        s.input.profileId === "corp-maestro-v0.1-hard" &&
+        search.defense?.kind === "score_protection_draw" &&
+        search.defense.phase === "draw_for_ice" &&
+        search.outlook?.stop === "information_boundary" &&
+        entries[reference]!.binding.need &&
+        ranked.reason === "conditional_reference" &&
+        drawReview?.preferred === undefined &&
+        !drawReview?.draws.some(d => d.index === reference && d.best)
+          ? protectedScoreInsteadOfSearch(rows, ranked.leaders, options)
+          : undefined;
+      if (scoreOverSearch) {
+        if (scoreOverSearch.tie) {
+          ranked.leaders = [scoreOverSearch.index];
+          ranked.tieBreak = scoreOverSearch.tie;
+        }
+        ranked.reason = "change";
+      }
       const measuredSearch =
         compareTurns && !pricedReference &&
         s.input.profileId === "corp-maestro-v0.1-hard" &&
@@ -1662,7 +1774,8 @@ export function preparePlanCompetition(
         !ranked.tieBreak && !drawReview?.draws.some(d => d.best) &&
         profitableIceSearch(iceSearch, ranked.leaders, rows);
       if (measuredSearch) {
-        const tie = fundedSearchTie(rows, iceSearch);
+        const tie = iceSearch ? fundedSearchTie(rows, iceSearch)
+          : protectedAdvanceTie(rows, options);
         if (tie) {
           ranked.tieBreak = tie;
           ranked.leaders = [tie.selected];
@@ -1703,6 +1816,7 @@ export function preparePlanCompetition(
             ? { originDevelopment: priced.origin.development }
             : {}),
           ...ranked,
+          ...(scoreOverSearch ? { scoreOverSearch } : {}),
           ...(measuredSearch ? { measuredSearch } : {}),
           ...(iceSearch ? { iceSearch } : {}),
           ...(preferIce ? { preferredIce: iceSearch.index, reason: "conditional_draw" } : {}),
