@@ -1,3 +1,7 @@
+import { temporaryProgramInstallProfile } from "../hidden-zone/temporary-program-install-origin";
+import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
+import { createChronicleFlowCursor, reportChronicleFlowCursor } from "../../mechanics/chronicle-flow-cursor";
+import { CHRONICLE_START_SLOTS, type TemporaryProgramReturnResult } from "@netgrid/shared";
 import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 import { discardRunAtGameEnd } from "../../mechanics/discard-run-at-game-end";
 import { holdsEmptyWindows } from "../window-hold";
@@ -630,14 +634,51 @@ export function createTurnEndRuntimeResolvers(
     legalAction: LegalAction,
   ): void {
     const pending = state.temporaryProgramInstallReturns ?? [];
+    // The marker is produced by the actual installation. It is not a second
+    // return list: validate the existing obligation against current rig
+    // installations, including a missing duty or a coherent same-def swap.
+    for(const id of state.runner.rig.programs){
+      const marker=state.cardInstances[id]?.temporaryProgramReturnAnchor;
+      if(marker!==undefined){
+        const duties=pending.filter(e=>e.cardId===id);
+        if(duties.length!==1||duties[0]!.chronicle?.installationOriginStateVersion!==marker.originStateVersion||duties[0]!.chronicle?.installedStateVersion!==marker.installedStateVersion)throw Error("temporary_program_return_duty_missing");
+      }
+    }
     if (pending.length === 0) return;
-    const { returnedDefinitionIds, trashedDefinitionIds } =
+    const currentOrigins=new Set<number>();
+    for(const entry of pending){
+      const c=entry.chronicle;
+      // Every current producer binds this obligation at actual installation.
+      // An absent context (even when its independent anchor is also absent)
+      // is not evidence of a historical producer or a valid legacy state.
+      if(!c)throw Error("temporary_program_return_origin_invalid");
+      const binding=temporaryProgramInstallProfile(CARD_DEFINITIONS_BY_ID[c.sourceDefinitionId]);
+      if(!binding||binding.sourceAbilityId!==c.sourceAbilityId||c.sourceDefinitionId!==entry.sourceCardDefinitionId||!Number.isSafeInteger(c.installationOriginStateVersion)||c.installationOriginStateVersion<1||!Number.isSafeInteger(c.installedStateVersion)||![2,3].includes(c.installedStateVersion-c.installationOriginStateVersion)||c.installedStateVersion>state.stateVersion||c.turnSerial!==state.turnSerial||currentOrigins.has(c.installationOriginStateVersion)||state.cardInstances[entry.cardId]?.definitionId!==c.definitionId||state.cardInstances[entry.cardId]?.temporaryProgramReturnAnchor?.originStateVersion!==c.installationOriginStateVersion||state.cardInstances[entry.cardId]?.temporaryProgramReturnAnchor?.installedStateVersion!==c.installedStateVersion||!state.runner.rig.programs.includes(entry.cardId))throw Error("temporary_program_return_origin_invalid");
+      currentOrigins.add(c.installationOriginStateVersion);
+    }
+    const { trashedDefinitionIds, returns } =
       deps.returnRunnerInstalledProgramsToGrip(
         state,
         pending.map((entry) => entry.cardId),
       );
     state.temporaryProgramInstallReturns = [];
-    if (!returnedDefinitionIds.length) return;
+    const returnedDefinitionIds=returns.map(row=>row.definitionId);
+    if (!returnedDefinitionIds.length&&!trashedDefinitionIds.length) return;
+    if(returnedDefinitionIds.length){
+      const results:TemporaryProgramReturnResult[]=returns.map(row=>{
+        const source=pending.find(e=>e.cardId===row.cardId);
+        if(!source?.chronicle||source.chronicle.definitionId!==row.definitionId)throw Error("temporary_program_return_result_unbound");
+        return {sourceDefinitionId:source.sourceCardDefinitionId,installationOriginStateVersion:source.chronicle.installationOriginStateVersion,definitionId:row.definitionId,trashedDefinitionIds:row.trashedDefinitionIds};
+      });
+      // An independently resolved destination is authoritative. If a valid
+      // lifecycle does not actually return every guest-bearing host to grip,
+      // retain its truthful flat consequences without inventing a grouped
+      // return or interrupting the native end-turn transition for presentation.
+      if(results.flatMap(r=>r.trashedDefinitionIds).join(",")===trashedDefinitionIds.join(",")&&(legalAction.type==="end_turn"||legalAction.type==="resolve_choice")&&Number.isSafeInteger(state.turnSerial)){
+        const cursor=createChronicleFlowCursor(state,CHRONICLE_START_SLOTS.temporaryProgramInstall);
+        legalAction.temporaryProgramInstallChronicle={sourceDefinitionId:results[0]!.sourceDefinitionId,cursor:reportChronicleFlowCursor(state,cursor),receipt:{kind:"temporaryProgramInstall",phase:"returned",boundary:{endingSide:"runner",endingTurnSerial:state.turnSerial!,completionAction:legalAction.type,completionActor:legalAction.side},results}};
+      }
+    }
     legalAction.payload = {
       ...legalAction.payload,
       hiddenZoneBarrier: true,

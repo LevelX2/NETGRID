@@ -767,6 +767,7 @@ export function createAiGameSimulator(
               ),
               preview,
               corpOrderTrial.searchMethod,
+              corpDecisionDetails === true,
             );
             corpProtectionOrder = maestro.order;
           } else if (input.playerView.own.clicks === 2 && trialHere)

@@ -83,6 +83,7 @@ function compareCapacity(
 
 export type RunReview = {
   mode: "observation";
+  rezScenarios?: RunEconomy["rezScenarios"];
   startingCredits: number;
   startingClicks: number;
   twoClickCash?: number;

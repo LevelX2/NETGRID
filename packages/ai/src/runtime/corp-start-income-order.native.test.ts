@@ -22,6 +22,50 @@ import {
 import { selectedCorpStartOfTurnOrderChoiceOptionId } from "./corp-start-of-turn-order-choice";
 import { selectedByLiveCorp } from "../test-fixtures/mw-live-corp-choice.test-support";
 
+it("ordnet beide fälligen Auszahlungen ohne erneute Umleitung vor dem Pflichtziehen", () => {
+  let start = createGameAfterSetup({
+    seed: "meister-start-income-order",
+    corpDeck: DEMO_DECKS.demo_corp_001,
+    runnerDeck: DEMO_DECKS.demo_runner_001,
+  });
+  start = apply(start, "corp", (a) => a.type === "mandatory_draw");
+  start = toRunnerTurnFromCorpMain(start);
+  const campaign = addRezzedCorpRootForTest(start, 523, "r1", "campaign");
+  const firm = addRezzedCorpRootForTest(start, 541, "r2", "firm");
+  start.cardInstances[campaign]!.counters = { bit: 10 };
+  start.cardInstances[firm]!.counters = { recurring_credit: 4 };
+  const initial = structuredClone(start);
+  let state = apply(start, "runner", (a) => a.type === "end_turn");
+  while (state.pendingChoice?.source === "discard_phase")
+    state = applyChoice(state, "runner", state.pendingChoice.options[0]!.id);
+  const offered = state.pendingChoice!.options.map((option) => option.id);
+  expect(offered).toEqual([campaign, firm].sort().map((id) => `source_${id}`));
+  expect(selectedByLiveCorp(state)).toEqual([offered[0]]);
+
+  // Neither an empty balance nor counters of the wrong kind establish
+  // the offered payment. The other source still has a valid payout.
+  const empty = structuredClone(state);
+  empty.cardInstances[firm]!.counters = { recurring_credit: 0, bit: 4 };
+  expect(() => selectedByLiveCorp(empty)).toThrow(/window_origin_missing/);
+
+  for (const id of offered) {
+    let paid = applyChoice(structuredClone(state), "corp", id);
+    expect(paid.pendingChoice).toBeUndefined();
+    expect(paid.corp.credits).toBe(initial.corp.credits + 3);
+    expect(paid.cardInstances[campaign]!.counters?.bit).toBe(8);
+    expect(paid.cardInstances[firm]!.counters?.recurring_credit).toBe(3);
+    paid = apply(paid, "corp", (a) => a.type === "mandatory_draw");
+    expect(paid.corp.hq).toHaveLength(initial.corp.hq.length + 1);
+    expect(validateGameState(paid).ok).toBe(true);
+    const replay = replayEvents(
+      initial,
+      paid.eventLog.slice(initial.eventLog.length),
+    );
+    expect(replay.errors).toEqual([]);
+    expect(replay.actualFinalStateHash).toBe(hashState(paid));
+  }
+});
+
 it.each([1, 2])(
   "orders actual scored and finite installed start income, then lets the Engine resolve it (%i counters)",
   (bits) => {

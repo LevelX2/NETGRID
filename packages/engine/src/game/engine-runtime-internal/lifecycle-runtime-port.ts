@@ -53,6 +53,7 @@ export type LifecycleRuntimePort = {
   ) => {
     returnedDefinitionIds: CardDefinitionId[];
     trashedDefinitionIds: CardDefinitionId[];
+    returns: {cardId:CardInstanceId;definitionId:CardDefinitionId;trashedDefinitionIds:CardDefinitionId[]}[];
   };
   returnRunnerInstalledProgramsToGripForAccess: (
     state: GameState,

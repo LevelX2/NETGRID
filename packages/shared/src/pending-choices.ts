@@ -517,9 +517,24 @@ export type CardSearchPresentation = Omit<
   temporaryReturnAtEndOfTurn?: boolean;
 };
 
+/** Actual paid temporary-install Play; private continuation authority. */
+export type TemporaryProgramInstallOrigin = {
+  sourceCardId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  sourceAbilityId: CanonicalCapabilityId;
+  actionId: string;
+  turnSerial: number;
+  originStateVersion: number;
+  paidCredits: number;
+  paidClicks: number;
+  disposition: {kind: "played_heap"} | {kind: "played_grant"; grantSourceId: CardInstanceId; grantDefinitionId: CardDefinitionId};
+};
+
 export type TemporaryProgramInstallReturn = {
   cardId: CardInstanceId;
   sourceCardDefinitionId: CardDefinitionId;
+  /** Native installation context; the actual cardId remains the mechanical return obligation. */
+  chronicle?: {sourceDefinitionId:CardDefinitionId;sourceAbilityId:CanonicalCapabilityId;installationOriginStateVersion:number;installedStateVersion:number;turnSerial:number;definitionId:CardDefinitionId};
 };
 
 export type AdvancementDistributionParameters = {
@@ -837,6 +852,29 @@ export type ChoiceRequest = {
   visibility: EventVisibilityClass;
   stackSearchResolution?: StackSearchResolution;
   cardSearchPresentation?: CardSearchPresentation;
+  /** Temporary free installation continuation: never public choice data. */
+  temporaryProgramInstallOrigin?: TemporaryProgramInstallOrigin;
+  temporaryProgramInstallChronicle?: import("./chronicle-sequence").ChronicleFlowCursor;
+  temporaryProgramInstallZone?: "heap" | "stack";
+  temporaryProgramInstallSelection?: {programId: CardInstanceId; definitionId: CardDefinitionId; originalChoiceId: string; originalChoiceSource: ChoiceSource};
+  /** Native private direct Stack-to-Rig authority, including original Play even across MU/target choices. */
+  directStackInstallOrigin?: {
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    sourceAbilityId: CanonicalCapabilityId;
+    actionId: string;
+    turnSerial: number;
+    sourceDisposition: "activation_trash" | "played_heap" | "played_grant";
+    originStateVersion: number;
+    installCost: "normal" | "two_reserved_credits";
+    reserve: number;
+    paidCredits: number;
+    paidClicks: number;
+    heapPlayGrantSourceId?: CardInstanceId;
+    heapPlayGrantDefinitionId?: CardDefinitionId;
+  };
+  directStackInstallChronicle?: import("./chronicle-sequence").ChronicleFlowCursor;
+  directStackInstallSelection?: { programId: CardInstanceId; definitionId: CardDefinitionId; fullPrice: number; originalChoiceId?: string; originalChoiceSource?: ChoiceSource };
   /** Current public search presentation provenance only. */
   revealedSearchInstallChronicle?: import("./chronicle-sequence").ChronicleFlowCursor;
   /** Current native search authority; hashed as mechanics, never a public receipt. */

@@ -42,11 +42,13 @@ export type HiddenZonePostInstallSideEffectPlan =
 export function createTemporaryProgramInstallPostInstallSideEffectPlan(input: {
   execution: FreeProgramInstallExecutionResult;
   sourceCardDefinitionId: CardDefinitionId;
+  chronicle?: NonNullable<TemporaryProgramInstallReturn["chronicle"]>;
 }): TemporaryProgramInstallPostInstallSideEffectPlan {
   const temporaryReturnRecord = input.execution.temporaryReturnNeeded
     ? {
         cardId: input.execution.installedProgramId,
         sourceCardDefinitionId: input.sourceCardDefinitionId,
+        ...(input.chronicle&&{chronicle:input.chronicle}),
       }
     : undefined;
   return {

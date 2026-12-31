@@ -305,6 +305,27 @@ export type CorpScoredAgendaHqShuffleProfile = Readonly<{
   targetPurpose: "choose_hq_agenda_subset_for_reveal_credit_and_shuffle";
 }>;
 
+// Only the mandatory payout is ordered here. Funding the source on an
+// earlier action belongs to Economy. Start gains cannot fund it again.
+export function corpStartOfTurnRecurringCreditProfile(
+  definitionId: number | undefined,
+) {
+  const card = planningCard(definitionId);
+  const effect = card?.engine.remainingReplacementLongtail;
+  return (
+    card?.side === "corp" &&
+    card.cardType === "asset" &&
+    effect?.kind === "basic_credit_diversion_to_recurring_credits" &&
+    effect.visibility === "public" &&
+    effect.excludeStartTurnCreditGains === true &&
+    effect.counterType === "recurring_credit" &&
+    positiveSafeInteger(effect.startTurnTakeCredits) &&
+    Object.keys(card.engine).every((key) =>
+      ["schemaVersion", "characteristics", "remainingReplacementLongtail"].includes(key),
+    )
+  );
+}
+
 /**
  * Pure gains commute in an Engine-offered start ordering choice.
  * Historical fort conditions cannot change when another source gains credits.

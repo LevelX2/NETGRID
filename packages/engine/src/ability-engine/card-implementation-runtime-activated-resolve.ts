@@ -745,8 +745,9 @@ export function resolveActivatedCardImplementationAbility(
           match.cardId,
           match.definition.id,
         ),
-      startSearchStackInstall: (filter, installCost, shuffleAfterwards) =>
-        deps.startSearchStackInstallChoice(
+      startSearchStackInstall: (filter, installCost, shuffleAfterwards) => {
+        legalAction.payload={...legalAction.payload,...costPublicPayload};
+        return deps.startSearchStackInstallChoice(
           state,
           legalAction,
           match.cardId,
@@ -754,7 +755,8 @@ export function resolveActivatedCardImplementationAbility(
           filter,
           installCost,
           shuffleAfterwards,
-        ),
+        );
+      },
       startChooseStackOrTrashProgramInstall: (
         installCost,
         shuffleStackAfterwards,

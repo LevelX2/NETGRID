@@ -95,17 +95,8 @@ it.each(
       messages: messages[locale],
       namespace: "Chronicle.details",
     });
-    const source =
-      locale === "de" ? "Rekombinanter Quellcode" : "Recombinant Source Code";
-    expect(text).toContain(
-      normalize(
-        details("runnerRecombinedInstalled", {
-          source,
-          card: testCardTitle(268, locale === "de" ? "de" : "en"),
-          used: 2,
-          returned: 0,
-        }),
-      ).replace(/\.$/u, ""),
-    );
+    const rows=createTranslator({locale,messages:messages[locale],namespace:"Chronicle.resultList"});
+    expect(text).toContain(normalize(rows("directReserve",{spent:2,returned:0})));
+    expect(text).toContain(normalize(`${testCardTitle(268,locale === "de" ? "de" : "en")} ${details("searchInstalled",{credits:3})}`));
   },
 );

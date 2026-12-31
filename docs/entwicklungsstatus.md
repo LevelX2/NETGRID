@@ -35,7 +35,7 @@ credits, Maestro funds the prepared fort on both remaining clicks in the
 controlled opening. The ordinary first search still selects HQ.
 Both [stage three search variants](architecture/ai/projekt-meister.md#suchverfahren-und-risikoprobe-in-etappe-3)
 find the funded remote from the first click in the reconstructed opening.
-Uniform search is the candidate for comparison against H. Guided
+Uniform search was compared with H. Guided
 search made the same choices on the matched development positions.
 The weighted opening was tested separately. In the [checks before stage four](architecture/ai/projekt-meister.md#auswahl-und-ausführung-im-zwischenschritt),
 Maestro can keep a safer improvement when a higher-priced option fails
@@ -46,18 +46,53 @@ even after the attack. The [64 paired development starts](architecture/ai/projek
 all completed with verified replays. In five starts, a tie among better
 admissible actions left a lower-rated suggestion in place. The win-rate
 effect remains open. The [comparison against H before stage two](architecture/ai/projekt-meister.md#zwischenvergleich-vor-der-ausweitung)
-uses 192 new paired starts. Development runs record decision times
+used 192 new paired starts. Development runs record decision times
 without a time cutoff. Search budgets, the 600-action cap and technical
 stops remain in force. The owner will set [response-time limits](architecture/ai/projekt-meister.md#entscheidungen-vor-dem-spielvergleich)
 before the final evaluation.
-Live play retains H's ordinary search. Stage four has not started.
+Live play retains H's ordinary search.
 The resumed comparison stopped at start 028 with
 `corp_ice_destination:missing_result` in the ICE recording. The original
 Defense recommendation now keeps its own bound receipt when strategic
 selection chooses another route. All three procedures complete the original
 start with matching journals with and without extra diagnostics and verified
 replay. The 27 earlier pairs remain bound to their original source version.
-The series and win-rate evaluation remain pending.
+The [fixed comparison](architecture/ai/projekt-meister.md#zwischenvergleich-vor-der-ausweitung)
+has now completed all 192 pairs with verified replay and no technical
+failure. Eight pairs reached the action cap and were excluded from win
+scoring. Both procedures won 70 of 184 scored pairs. Twelve winner changes
+favoured each procedure. The paired 95% score interval for the difference
+is −5.51 to +5.51 percentage points. No agreed loss boundary triggered a
+stop, and a strength gain remains unproven. Rent to Own War Engine lost
+four wins without an offsetting gain. In [one of those games](architecture/ai/projekt-meister.md#vier-verlorene-siege-mit-rent-to-own-war-engine),
+H already chose a different action when it reassessed the planned
+continuation. In the other three, only uniform search changed the action.
+
+The [selection correction before stage four](architecture/ai/projekt-meister.md#wahl-zwischen-besseren-agendaeinbauten)
+lets the planner select among tied, higher-rated agenda installations
+that passed the existing risk checks. Six recorded decisions changed
+in isolation. All 20 vetoes held. In three older positions the runner
+stole the newly installed agenda. In eight fresh pairs one selection
+changed in 821 decisions. Maestro scored three points with the new
+choice but still lost. All 16 games completed with verified replay.
+Only start 005 required another paired run after a fix for ordering
+two automatic payouts at the start of a Corp turn.
+The selection correction would leave all four lost wins unchanged.
+There is no established playing-strength gain.
+
+The [stage four defense check](architecture/ai/projekt-meister.md#eingeplante-und-tatsächliche-abwehr-in-etappe-4)
+matched the last priced Corp choice to the first relevant encounter
+in the next Runner turn. Eight fresh H games across eight Corp decks
+finished with verified replays. The Runner reached 17 of 54 ICE with
+consistent activation forecasts. The Corp could activate all 17 and
+paid the expected cost for 14. Three declines came from two attacks.
+In a controlled branch, activating the ICE at 15/166 prevented access.
+At 004/25 swapping two unseen cards left the Corp input and choice
+unchanged. In [one losing run](architecture/ai/projekt-meister.md#warum-die-äußere-aktivierung-in-start-1-zählt)
+the Corp could have combined three activations to prevent the winning
+access. One additional Runner credit reversed the result. The six
+controlled variants share one origin. There is no second independent
+case of that error. Live play is unchanged and stage five has not started.
 
 ### Proper Engine
 
@@ -226,8 +261,9 @@ Der [Chronik-Rework](architecture/localization/chronik-rework/Projektblatt.md)
 führt Live-Spiel und Replay auf gemeinsame Ereignisfolgen zurück.
 Dot setzt jeweils ein P2-Paket um; Codex prüft die Rückgaben unabhängig und
 integriert abgenommene Änderungen im vereinbarten 30-Minuten-Zyklus.
-Die öffentliche Agenda-Vorlage ist abgenommen; als Nächstes folgt die direkte
-Stack→Rig-Programminstallation, während weitere Familien und Gesamtabnahme offen bleiben.
+Die direkte Stack→Rig-Programminstallation ist einschließlich N1-Nacharbeit abgenommen;
+als Nächstes folgt der vorhandene temporäre Stack-/Heap-Installationsowner samt Zugendrückgabe,
+während weitere Familien und Gesamtabnahme offen bleiben.
 
 ## Paused projects
 

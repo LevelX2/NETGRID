@@ -428,6 +428,10 @@ export function payActivatedCardImplementationCosts(
     deps.spendClick(state, side);
   }
   if (creditCost > 0) deps.spendCredits(state, side, creditCost);
+  if (side === "runner" && ability.effects.some(e=>e.kind==="search_stack_install" && e.installCost==="normal")) {
+    publicPayload.directStackInstallPaidCredits=creditCost;
+    publicPayload.directStackInstallPaidClicks=clicks;
+  }
   if (side === "runner" && ability.effects.some(effect => effect.kind === "search_stack_to_grip" &&
       effect.shuffleAfterwards && (effect.revealToCorp || effect.installFoundCard !== true)))
     publicPayload.revealedSearchActivationPaidCredits = creditCost;

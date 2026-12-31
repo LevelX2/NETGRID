@@ -1,3 +1,4 @@
+import { bindDirectStackInstall, requireDirectStackInstall, startDirectStackInstallCursor, reportDirectStackInstall } from "../hidden-zone/direct-stack-install-chronicle";
 import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
 import { ownUninstallablePrograms } from "../../mechanics/own-uninstallable-programs";
 import type {
@@ -35,7 +36,9 @@ export function startRunnerUninstallForStackInstall(
     candidates.length < 2
   )
     throw Error("runner_uninstall_two_programs_unavailable");
+  const origin=bindDirectStackInstall(state,action,source,definition,"two_reserved_credits"), cursor=startDirectStackInstallCursor(state);
   state.pendingChoice = {
+    directStackInstallOrigin:origin,directStackInstallChronicle:cursor,
     choiceId: `${RUNNER_UNINSTALL_FOR_STACK_INSTALL}:${source}:${state.stateVersion + 1}`,
     source: RUNNER_UNINSTALL_FOR_STACK_INSTALL,
     sourceCardInstanceId: source,
@@ -54,6 +57,7 @@ export function startRunnerUninstallForStackInstall(
     stateVersion: state.stateVersion + 1,
     visibility: "public",
   };
+  reportDirectStackInstall(state,action,origin,cursor,{kind:"directStackInstall",phase:"prepare"});
   return { publicPayload: {} };
 }
 
@@ -101,6 +105,7 @@ export function resolveRunnerUninstallForStackInstall(
   )
     throw Error("runner_uninstall_two_programs_selection_invalid");
 
+  const binding=requireDirectStackInstall(state,choice,"prepare");
   const depth = (id: CardInstanceId) => {
     const seen = new Set<CardInstanceId>();
     let at = state.cardInstances[id]?.hostedOn;
@@ -136,6 +141,7 @@ export function resolveRunnerUninstallForStackInstall(
     filter: "program",
     installCost: RESERVED_PROGRAM_SEARCH_INSTALL,
     shuffleAfterwards: true,
+    continuation:{...binding,uninstalledDefinitionIds:[priorDefinitions[0]!,priorDefinitions[1]!],preShuffled:true},
   });
   action.payload = {
     ...action.payload,

@@ -144,6 +144,8 @@ export function retireScoredAgendaHostedOperations(
 
 export function removeFromAllZones(state: GameState, cardId: string): void {
   const instanceBeforeMove = mustInstance(state.cardInstances, cardId);
+  delete instanceBeforeMove.temporaryProgramInstallOriginVersion;
+  delete instanceBeforeMove.temporaryProgramReturnAnchor;
   if (instanceBeforeMove.corpHostedArchivesIce) {
     delete instanceBeforeMove.corpHostedArchivesIce;
     delete instanceBeforeMove.hostedOn;

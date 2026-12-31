@@ -746,6 +746,12 @@ export type PublicEventPayload = Partial<AccessProgress> & {
       };
   /** Ordered references to public receipts from this transition. */
   chronicleParts?: PublicChroniclePart[];
+  /** Native private Stack-to-Rig search phase; independent marker for a damaged receipt. */
+  temporaryProgramInstallPhase?: import("./chronicle-sequence").TemporaryProgramInstallReceipt["phase"];
+  temporaryProgramInstallLocal?: import("./chronicle-sequence").TemporaryProgramInstallLocalFacts;
+  directStackInstallPhase?: import("./chronicle-sequence").DirectStackInstallReceipt["phase"];
+  directStackInstallTargetPending?: true;
+  directStackInstallLocal?: import("./chronicle-sequence").DirectStackInstallLocalFacts;
   /** Native public Stack-to-Grip search with an optional found-card install. */
   revealedSearchInstall?: true;
   /** Actual validated activation price for the revealed search without an install grant. */

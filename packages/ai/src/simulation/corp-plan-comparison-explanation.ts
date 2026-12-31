@@ -804,17 +804,34 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
     )
       throw Error("corp_explanation:hand_tempo");
   }
-  if ("tieBreak" in receipt && receipt.tieBreak?.method === "funded_turn") {
+  const fundedTurn =
+    "tieBreak" in receipt && receipt.tieBreak?.method === "funded_turn"
+      ? receipt.tieBreak
+      : undefined;
+  const contested =
+    reason === "change" && !c.preStage2 && c.independentComparison &&
+    leading.length > 1 && leading.every((r) => r.protected === false && r.contested);
+  if (fundedTurn || contested) {
     const expected =
-      prior && admissible && c.independentComparison && !c.block
-        ? fundedTurnTie(leading, prior, c, c.preStage2)
+      prior && admissible && c.independentComparison && !c.block && !c.hqTransfer
+        ? fundedTurnTie(leading, prior, c, c.preStage2, admissible.provedImprovement)
         : undefined;
     if (
       !expected ||
-      JSON.stringify(receipt.tieBreak) !== JSON.stringify(expected) ||
+      JSON.stringify(fundedTurn) !== JSON.stringify(expected) ||
       expected.selected !== leaders[0]
     )
       throw Error("corp_explanation:funded_turn");
+    if (expected.installRisk) {
+      const selected = leading.find((r) => r.index === expected.selected)!;
+      const review = reviewPlanSwitch(selected, prior!, rows!, comparison!);
+      if (
+        review.reason !== "change" ||
+        (reason === "change" && c.selected !== selected.index) ||
+        JSON.stringify(review.risk) !== JSON.stringify("risk" in receipt ? receipt.risk : undefined)
+      )
+        throw Error("corp_explanation:agenda_risk");
+    }
   }
   if ("tieBreak" in receipt && receipt.tieBreak?.method === "trash_effort") {
     const expected =
