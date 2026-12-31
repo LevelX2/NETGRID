@@ -126,13 +126,78 @@ bleiben vom historischen Prüfumfang getrennt.
   P3-Analysen abgeschlossen. Die [drei P2-Korrekturen U36 bis U38](#lokale-abnahme-von-u36-bis-u38)
   sind mit `4aa65e7030` lokal integriert. Sie betreffen Dr. Dreff mit Vortex,
   Walking Wall mit Smarteye und Total Genetic Retrofit.
-  [U39](#u39-importzyklus-im-zugriffsmodul) ist lokal abgenommen.
+  [U39](#u39-importzyklus-im-zugriffsmodul) ist mit `2f4c072f6e` auf lokalem
+  `main` integriert. Der [aktuelle Plan](#offene-arbeiten-nach-u39) trennt
+  verbleibende Prüfungen und mögliche Umsetzungen.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
   Priorität und Abnahme bleiben getrennt.
 
 ## Optimierungsplan über Paketgrenzen hinweg
+
+### Offene Arbeiten nach U39
+
+**Abgleich vom 31.12.2026 auf `2f4c072f6e`.** Alle 39 Umsetzungsaufträge
+U01 bis U39 sind abgenommen. Kein Proper-Engine-Auftrag steht in der
+[Dot-Liste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
+auf BEREIT oder in Arbeit. 25 gelieferte Analysen haben noch keinen Haken.
+Bei RGE-01 bis RGE-20 die jeweilige Einzelabnahme mit den späteren
+Korrekturen und dem [Gesamtabgleich](#auswertung-rge-23) abgleichen.
+P06, P08, P09, P10 und P13 sind [lokal ausgewertet](#auswertung-von-p06-bis-p10-und-p13).
+Ihre Teilfragen einzeln entscheiden. Für P08 die Nachweise von U27
+und die Gegenproben zu Rig und Forts anrechnen. Die 25 Einträge sind
+keine 25 neuen Fehler. Die 36 ursprünglichen HIGH-Befunde und die drei
+später bestätigten Fehler aus P17 und P19 sind korrigiert.
+
+**Prüfumfang.** Das Git-Inventar unter `packages/engine/src` einschließlich
+der separat gezählten Paketdatei `vitest.config.ts` umfasst 1.716 Pfade.
+Von den 1.637 ursprünglichen Pfaden sind 1.281 unverändert und 356
+geändert. 79 kamen hinzu. Bezogen auf [P14](#lokale-auswertung-von-p14-a-bis-p14-m)
+auf `4352d1cfbd` sind 71 Dateien geändert und 19 neu. Von diesen 90 waren
+39 bereits in der P14-Liste. Für die übrigen 51 gab es dort keinen
+Änderungseintrag. Alle 90 aktuellen Git-Objekte
+stimmen mit dem jeweils letzten zugeordneten Änderungscommit überein.
+64 stammen aus den abgenommenen Arbeiten U29 bis U39. Für 24 aus der
+Chronik, den [Run-Rez-Test](../../../packages/engine/src/game/run/run-rez-window.test.ts)
+und die [Korp-Risikoprojektion](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+zuerst die Nachweise der anderen Projekte anrechnen. Bei der Chronik die [gemeinsame Importstelle](#u39-importzyklus-im-zugriffsmodul)
+beachten.
+
+**Gemeinsame Funktionen.** Erneute Zählung nach [P05](#p05-und-die-umsetzungen-u21-bis-u25)
+mit TypeScript 6.0.3 in 1.000 produktiven Dateien und 5.069 benannten
+Funktionsdeklarationen. Ab 120 Zeichen in mindestens zwei Dateien bleiben
+sechs textgleiche Gruppen mit 16 Funktionen, nach einheitlicher Formatierung
+elf Gruppen mit 33 Funktionen. Die erste Menge ist in der zweiten enthalten.
+Sieben Gruppen mit 25 Funktionen könnten rechnerisch bis zu 18 Kopien
+einsparen. Vier Gruppen mit acht Funktionen bleiben wegen Sichtrechten,
+abweichender Untertypprüfung, unabhängiger Diagnose oder getrennter
+Suchabläufe separat. Bei den Testhilfen bleiben nach dem Leerraumvergleich
+40 Gruppen mit 96 Körpern. Erst bei gleichem Prüfzweck zusammenlegen.
+
+#### Vorschläge für Dot
+
+Die Kennungen sind Vorschläge. Es wurde noch kein Auftrag eingereiht.
+U40 ist ein Umsetzungsauftrag. P22 bis P29 liefern Prüfberichte mit
+konkreten Entscheidungen pro Teilfrage. Für neue Aufträge jeweils die
+erreichbare Git-Basis und die geänderten Pfade abgleichen.
+
+| Reihenfolge | Auftrag und Umfang | Entscheidender Nachweis |
+| --- | --- | --- |
+| P2 · U40 | **Cascade beim Korp-Zugstart.** [virusCounterCascadeTrashAtCorpStart](../../../packages/engine/src/game/engine-runtime-internal/turn-corp-start-runtime-resolvers.ts) sucht die eindeutige Quelle und durchsucht danach erneut die Registry nach deren ID. Die gefundene Implementierung weiterreichen oder den [vorhandenen Index](../../../packages/engine/src/card-implementations/registry.ts) nutzen. | Zweite lineare Suche entfällt. Eindeutigkeit, Fehlerzeitpunkt, Skivviss, null bis mehrere Zähler, knappes F&E, Archivfolge und Replay bleiben gleich. Aufrufe zählen. |
+| P2 · P22 | **Unterbrochene Zahlungen und private Trace-Antworten** aus P10. P15 und P16 anrechnen. | Angebot, Ablehnung einer veralteten Aktion, beide Sichten, tatsächliche Kosten und Replay vergleichen. Den öffentlichen Klickbeleg bei Chiba und Cascade aus P13 separat verfolgen. |
+| P2 · P23 | **Gedruckte Kartendaten und Instanzen** aus P05 G13, G15 und G19. 15 Funktionen in drei Gruppen. | Gültige und fehlende Instanzen, fehlende Definition, formatabhängige Einzigartigkeit, Ereignissicht und Importdiagnose vergleichen. Nur gleichwertige Leser empfehlen. |
+| P2 · P24 | **Virenregeln je Zugriff und Spielersicht.** Registry-Durchläufe bei [Crumble und Garbage In](../../../packages/engine/src/game/access/access-actions.ts), [öffentlichen Zählertexten](../../../packages/engine/src/game/view/card-view.ts) und [Gremlins](../../../packages/engine/src/ability-engine/effective-values.ts) zählen. | Nullbestand, mehrere Marker, Schwellen und Purge vergleichen. Statische Regelzuordnung von aktuellem Bestand trennen. Nutzen über die ganze Abfrage messen. |
+| P2 · P25 | **Kosten einer vollständigen Entscheidung** aus P09 am [KI-Einstieg](../../../packages/ai/src/runtime/ai-decision-input.ts) und im [Entscheidungsrahmen](../../../packages/engine/src/game/engine-fact-frame.ts). | Lange Zahlung und Begegnung getrennt messen. Kopien, Vergleiche, Historie, Zeit und Speicher ausweisen. Gleiche Version bei verschiedenen verdeckten Karten und parallelen Varianten prüfen. Keine globale Wiederverwendung. |
+| P3 · P26 | **Weitere gemeinsame Funktionen** aus P05. G12 und G16 für Identitätswerte und wirksame Untertypen, G22 und G24 für Vorschauvergleich und optionale Aktionsdaten in getrennten Etappen. | Auswahl der Quelle, Empfängerrechte, Reihenfolge, leere Werte und fehlende Aktion bewahren. Pro Gruppe Zusammenführung oder begründete Trennung. |
+| P3 · P27 | **Kartenfamilien aus P06.** Strategic Planning Group und Crash Everett sowie Mantis, Word on the Street und Spare Parts getrennt prüfen. | Nur die Bindung an tatsächlich gezogene oder gewählte Karten vergleichen. Pflichtfolge, Zielzone, private Auswahl, Abbruch und Rückgabe separat belegen. U35 und P21 anrechnen. |
+| P3 · P28 | **Restbefunde aus P13.** Nachweise für sieben damals ungeprüfte Hinweise und fünf Regelfragen aktualisieren. Zuerst Viacox bei unspielbarer Karte, Fortwiederverwendung, Wertung nach Fortsetzung und Run-Endpflichten bei Niederlage. | Je Kennung Fundstelle, spätere Gegenprobe, aktuell erreichbarer Spielablauf und offene Regelauslegung unterscheiden. Kein Codewechsel aufgrund künstlich veränderter Zustände. |
+| P3 · P29 | **Änderungen seit P14.** Zuerst die 26 Pfade außerhalb von U29 bis U39 gegen die Nachweise der zuständigen Projekte prüfen. Nur die verbleibenden Lücken nach Fachbereich bündeln. | Pro Pfad den aktuellen Stand, vorhandene Abnahme und fehlende Aussage zu Regel, Sicht, Wiederaufnahme oder Replay nachweisen. Spätere Änderungen gesondert erfassen. |
+
+Für die lokale Abnahme bleiben der aktuelle Worktree, die unveränderten
+Strukturprüfungen und direkt betroffene Gegenproben maßgeblich. Eine
+gezählte Suche oder gleiche Funktionskörper belegen für sich noch keinen
+Zeitgewinn.
 
 ### Was die Dot-Aufträge abdecken
 

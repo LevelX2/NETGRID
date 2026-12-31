@@ -34,7 +34,7 @@ Play remains unchanged. Stage two has not started.
 ### Proper Engine
 
 [Proper Engine](architecture/engine/proper-engine.md) reviews the Rules
-Engine for errors and repeated work. The static review is complete.
+Engine for errors and repeated work. The initial static review is complete.
 The shared installed-card lookup, fort counters and Proteus replay checks are integrated.
 The Broker assertions and shared Corp test setup are integrated.
 The Corp preview passes each bound choice directly to the projection.
@@ -93,12 +93,17 @@ preserves Smarteye’s opportunity to expose the newly approached ICE.
 Multiple Total Genetic Retrofits prevent simultaneous tags cumulatively.
 All 63 selected engine tests and 36 web tests passed. The subsequent
 [U39 review](architecture/engine/proper-engine.md#u39-importzyklus-im-zugriffsmodul)
-passed locally on `e8c5a9e5e0`. Moving the shared zone mapping to an
+passed on `e8c5a9e5e0` and is integrated on local `main` at `2f4c072f6e`.
+Moving the shared zone mapping to an
 independent module removed the only relative import cycle. All 21 selected
 access tests passed before and after the change.
 [P21](architecture/engine/proper-engine.md#lokale-abnahme-von-p21)
 completed the seven P3 reviews. All 11 existing tests, three probes from
 Dot and four independent checks passed. No further fix was identified.
+The [remaining work](architecture/engine/proper-engine.md#offene-arbeiten-nach-u39)
+includes seven groups of similar functions, repeated registry searches
+and follow-up checks on 26 files last changed outside U29 through U39.
+The proposed Dot assignments have not been queued.
 
 ### Better Tests
 
