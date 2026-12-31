@@ -115,20 +115,33 @@ function verifySupport(
     difficulty: input.difficulty,
   });
   const rez = chooseAiAction(nextInput);
-  expect(
-    nextInput.legalActions.find((a) => a.actionId === rez.actionId),
-  ).toMatchObject({ type: "rez_card", source });
+  const selected = nextInput.legalActions.find(
+    (a) => a.actionId === rez.actionId,
+  )!;
   expect(rez.fallbackUsed).toBe(false);
-  expect(
-    rez.decisionDebug?.planFirstDecision?.portfolio.find(
-      (instance) => instance.instanceId === rez.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
-    )?.moduleId,
-  ).toBe("corp.defend_servers");
-  if (!rez.actionId) throw Error("native_rez_action_missing");
+  if (expectedTarget === "r2") {
+    // On the last click Oldboy can wait for an approach. Exercise the
+    // immediate rez separately as a controlled funding check below.
+    expect(selected.type).toBe("end_turn");
+    expect(installed.corp.clicks).toBe(0);
+    expect(installed.cardInstances[source]!.rezzed).toBe(false);
+  } else {
+    expect(selected).toMatchObject({ type: "rez_card", source });
+    expect(
+      rez.decisionDebug?.planFirstDecision?.portfolio.find(
+        (instance) =>
+          instance.instanceId ===
+          rez.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
+      )?.moduleId,
+    ).toBe("corp.defend_servers");
+  }
+  const immediate = nextInput.legalActions.find(
+    (a) => a.type === "rez_card" && a.source === source,
+  )!;
   result = applyAction(installed, {
     matchId: state.matchId,
     side: "corp",
-    actionId: rez.actionId,
+    actionId: immediate.actionId,
     clientKnownStateVersion: installed.stateVersion,
   });
   expect(result.ok).toBe(true);

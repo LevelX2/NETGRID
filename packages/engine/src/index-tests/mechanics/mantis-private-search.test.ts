@@ -1,4 +1,4 @@
-import { expectRunnerSearchVisibility } from "./runner-search-visibility.test-support";
+import { expectRunnerSearchVisibility } from "../../test-fixtures/runner-search-visibility.test-support";
 import { expect, it } from "vitest";
 import { getLegalActions, getPlayerView, hashState, replayEvents } from "../../index";
 import { readRevealedSearchInstallReceipt } from "@netgrid/shared";
