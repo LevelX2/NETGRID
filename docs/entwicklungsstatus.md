@@ -25,8 +25,8 @@ games show both the first signal and the last genuine choice in each case.
 [Meister](architecture/ai/projekt-meister.md) compares how Corp bots spend
 clicks and credits on defense and scoring. Oldboy remains the default,
 and the available results do not establish an advantage for Maestro H.
-Next, check which follow-up plays H considers when it holds no agenda
-and whether the planned defense still leaves a usable scoring fort.
+Next, determine how H should weigh a prepared scoring fort on later
+clicks when a different plan competes with the forecast that justified it.
 
 ### Proper Engine
 

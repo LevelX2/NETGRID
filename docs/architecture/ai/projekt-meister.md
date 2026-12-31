@@ -19,10 +19,14 @@ mehrere Agenden getrennt vergleichen und vom Vorschlag der Module abweichen.
 Ein allgemeiner Spielstärkevorteil bleibt offen. Die bisherigen Serien
 zum Vergleich von Oldboy und H liegen vor diesen Änderungen.
 
-**Als Nächstes [Aufbau ohne Agenda bewerten](#aufbau-ohne-agenda-bewerten).**
-Im zweiten Corp-Zug einer Kontrollpartie blieben 14 Anfänge
-punktgleich. Zuerst prüfen, welche Zugenden Maestro überhaupt
-vergleicht und ob die erwartete Fortsetzung im Spiel erreichbar bleibt.
+**Offene Entscheidung zum [Aufbau ohne Agenda](#aufbau-ohne-agenda-bewerten).**
+In der Kontrollpartie lagen 14 Anfänge gleichauf. In der
+[Nachstellung mit erweiterter Suche](#warum-der-vorteil-im-restzug-verloren-geht)
+bevorzugte H ein freies Wertungsfort mit elf Credits. Bei freier
+Fortsetzung endete der Zug mit acht Credits und belegtem Fort.
+Vor der Umsetzung ist zu entscheiden, wie H bei jedem Folgeklick den
+noch erreichbaren Vorteil prüft und konkurrierende Empfehlungen abwägt.
+Die Versuche haben die produktive KI nicht verändert.
 
 Der aktuelle Arbeitsstand trennt [Wertungstempo und Restgeld](#entscheidung-24-im-gesamtkatalog).
 H kann eine allgemeine ICE-Suche gegen eine ausführbare Entwicklung
@@ -550,20 +554,23 @@ Gleichstand.
 
 ### Aufbau ohne Agenda bewerten
 
-**Nächster Arbeitsschritt für Maestro H.** Bei [Entscheidung 8](#aufbau-ohne-agenda-in-entscheidung-8)
-erreichte die Suche je vergleichbarem Anfang nur ein Zugende. Die
-ursprüngliche Idee war, zuerst die allgemeine Bewertung auszubauen.
-Beide Gutachten empfehlen, zuerst die fehlenden Fortsetzungen zu prüfen.
+**Vorschlag nach der ersten Konzeptprüfung und dem externen Abgleich.**
 Das Spielgutachten fragt, welcher Aufbau einen späteren Klick spart.
-Das technische Gutachten prüft, welche zusätzliche Folge innerhalb des
-Suchbudgets erreichbar ist. Andere Gewichte wirken erst auf die tatsächlich
-verglichenen Wege.
+Das technische Gutachten prüft, welche Fortsetzungen ins Budget passen.
+Die [Gegenproben zu Entscheidung 8](#warum-der-vorteil-im-restzug-verloren-geht)
+zeigen eine weitere Frage. Was bleibt vom errechneten Vorteil übrig,
+wenn H nach jedem Klick neu entscheidet? Suche, Bewertung und Ausführung
+deshalb an denselben Wegen untersuchen. Die Eingriffe einzeln und zusammen
+vergleichen. Die Reihenfolge und der Umfang der Umsetzung sind noch offen.
 
 **Ziel.** H soll erklären können, welcher Aufbau nach einem möglichen
 Angriff noch Geld, eine freie Einbaustelle oder einen früheren
 Wertungstermin bringt. Gleiche Wirkung darf gleich bewertet bleiben.
 Der [Gesamtkatalog](#strategischer-gesamtkatalog-als-zentrales-arbeitsprinzip)
-führt die Fragen. Der folgende Plan ist noch nicht umgesetzt.
+führt die Fragen. Vor einem größeren Umbau in den vorhandenen
+Kontrollpartien zählen, wie oft H ohne Agenda mehrere gleich bewertete
+Anfänge hat und wie oft ein entscheidender Vorteil beim nächsten Klick
+verschwindet. Fehlende Aufzeichnungen getrennt ausweisen.
 
 1. **Unterschiedliche Folgen erreichen.** Auf derselben Ausgangslage mit
    unveränderten Gewichten drei Varianten vergleichen. Zuerst H wie bisher,
@@ -579,7 +586,10 @@ führt die Fragen. Der folgende Plan ist noch nicht umgesetzt.
    64 Projektionen erhalten. Fachprüfungen, verdrängte Folgen und Laufzeit
    separat erfassen. Bei fehlendem Fortprojekt die Ursache in der
    [Einbauprüfung](../../../packages/ai/src/plans/corp-installation-review.ts)
-   verfolgen. Eine fehlende Empfehlung allein soll keine legale
+   verfolgen. Nach dem Bau den Übergang von `new_remote` zur konkreten
+   Fortkennung anhand der beteiligten Karten nachweisen. Ein fehlender
+   [Folgerang](../../../packages/ai/src/plans/corp-position-search.ts#L1026)
+   ist eine eigene Ursache. Eine fehlende Empfehlung allein soll keine legale
    Fortsetzung ausschließen. Jede Fortsetzung braucht aktuelle
    Engine-Kosten und die Prüfung von Pflichten und Zweckbindungen.
 2. **Offene Risiken abgrenzen.** Schon im ersten Versuch je Zugende
@@ -603,9 +613,10 @@ führt die Fragen. Der folgende Plan ist noch nicht umgesetzt.
    Gegenfall kann der Runner mit einem sichtbaren Brecher durchkommen.
    Jeden belegten Unterschied bei Geld, Zugriff oder Termin nur einmal
    werten.
-4. **Ziehen gegen Warten bewerten.** Zuerst prüfen, ob die Geldfolge aus
-   Schritt 1 eine gültige [Nachzugschätzung](#ziehen-und-platz-für-die-nächste-hand)
-   liefert. Bei einer Lücke den Ablehnungsgrund nennen. Eine eigenständige
+4. **Ziehen gegen Warten bewerten.** Die Geldfolge aus Schritt 1
+   liefert in der Nachstellung eine gültige [Nachzugschätzung](#ziehen-und-platz-für-die-nächste-hand)
+   ohne positiven Zusatznutzen. Bei anderen Stellungen den verwendeten
+   Vergleichsweg oder den Ablehnungsgrund nennen. Eine eigenständige
    Schätzung erst erproben, wenn der frühe Nachzug vor dem Pflichtziehen
    eine konkrete zusätzliche Nutzung ermöglichen kann. Restbestand ohne
    Kartenreihenfolge, verbleibende Klicks, Finanzierbarkeit, Handlimit
@@ -619,13 +630,18 @@ führt die Fragen. Der folgende Plan ist noch nicht umgesetzt.
    in [unabhängigen Deckfamilien](#wann-lohnt-sich-eine-größere-serie)
    auf identischen Zugenden vergleichen.
 
-**Abnahme und Abbruch.** Der erste Versuch soll neben dem Geldweg
-mindestens ein zusätzliches Zugende mit anderer Fortnutzung im bisherigen
-Budget belegen. Die vier Varianten aus Schritt 3 einzeln als Kontrollen
-vorgeben. In der freien Wahl anschließend Vorhersage und tatsächliche
-Folgeklicks vergleichen. Neue Informationen und geänderte Kosten können
-eine Abweichung erklären. Auch Fälle mit bereits nutzbarem Fort,
-gefährdeter Agenda in HQ und knappem F&E-Schutz prüfen.
+**Abnahme und Abbruch.** Die vier Varianten aus Schritt 3, den gespielten
+Zug und den Fortbeginn mit zwei Geldklicks einzeln vorgeben. Anschließend
+frei weiterspielen und jeweils die erste Abweichung erklären. Zusätzliche
+Zugenden belegen die Reichweite der Suche. Für die fachliche Abnahme muss H
+den entscheidenden Vorteil bei unveränderten Voraussetzungen erhalten
+oder einen belegten Grund für den Wechsel zeigen. Den Wert des vorhandenen
+Forts bei Erhalt, Finanzierung und Belegung erneut vergleichen. Den Bau
+nur einmal anrechnen. Im Gleichstand ohne solchen Vorteil darf die alte
+Vorschau keine Folge erzwingen. Bei acht, neun und zehn Credits auch die
+Angebotsfolge umkehren. Ein neu erreichbarer Wertungstermin kann einen
+Wechsel bei einem Credit Unterschied begründen. Bereits nutzbares Fort,
+gefährdete Agenda in HQ und knapper F&E-Schutz bleiben Gegenfälle.
 
 Ändert sich nur die Reihenfolge bei gleicher Wirkung, genügt der
 einfachere Vergleich. Bei verletzten Bindungen oder Sichtgrenzen,
@@ -847,7 +863,7 @@ zeigen, warum die Ausnahme auf den Sieg im nächsten Zug begrenzt bleibt.
 
 | Reihenfolge | Vergleich und Gegenfall | Woran die Entscheidung hängt |
 | --- | --- | --- |
-| 1. [Aufbau ohne Agenda](#aufbau-ohne-agenda-bewerten) | In Entscheidung 8 die Fortsetzungen nach dem ersten ICE mit denselben Mitteln prüfen. | Erreicht H den Geldweg und einen anderen nutzbaren Fortweg? Welche Wirkung bleibt nach einem Angriff bestehen? |
+| 1. [Aufbau ohne Agenda](#aufbau-ohne-agenda-bewerten) | In Entscheidung 8 die sechs Wege und ihre freie Fortsetzung vergleichen. Die Häufigkeit in weiteren Kontrollpartien erheben. | Welcher Vorteil bleibt beim nächsten Klick und nach einem bezahlbaren Angriff erhalten? Wann rechtfertigt eine neue Lage den Planwechsel? |
 | 2. Kontrollspiel gegen einen Menschen | Bei der ersten freien Wahl zwischen HQ und [Wertungsfort](#wertungsfort-oder-hq-schützen) die mögliche Frist vor dem Run festhalten. Danach Ausgaben, neue Informationen und tatsächliche Wertung vergleichen. | Welcher Angriff oder Nachzug ändert die Rechnung? Bei einem leeren Fort zusätzlich den Preis der Abwehr dem sichtbaren Erfolgseffekt gegenüberstellen. |
 | 3. Verwendung des Geldes verfolgen | Bei 15/160 und 004/22 erwartete Abwehr gegen tatsächliche Rez-Wahl und Ausgaben prüfen. Bei 004 trennen, ob ein Diebstahl ausbleibt, eine Gegenaktion ermöglicht oder sofort das Spiel beendet. | Nur eine noch mögliche Gegenaktion darf als zweiter Siegweg gelten. Schutz und Gegenaktion dürfen dieselben Credits nicht zugleich ausgeben. |
 | 4. Fortsetzung über den Runner-Zug prüfen | Für ein bekanntes Wertungsziel die Absicht vor dem Run und die neue Lage danach vergleichen. Bei 047/269–270 den Folgeklick, bei 069/39 das Risiko und bei 077/156 den erfolgreichen Entwicklungsweg kontrollieren. | Ging das Ziel verloren, machte eine neue Information den Wechsel sinnvoll oder endete die Vorschau zu früh? Nur der erste Fall spricht für zusätzliches Gedächtnis, der letzte für eine gezielt tiefere Suche. |
@@ -1038,7 +1054,11 @@ neu bewerten. Serienberichte und zentrale Evidence-Registry gesondert schützen.
 - `Konzeptreview-Aufbau-b3b4dfd64/` hält die geprüfte Fassung, die
   getrennten Gutachten zu Spielstrategie und Machbarkeit sowie die
   Auswertung der [Kontrollstellung ohne Agenda](#aufbau-ohne-agenda-in-entscheidung-8)
-  mit den vier Einbau- und Finanzierungsvarianten fest.
+  mit den vier Einbau- und Finanzierungsvarianten fest. `04-Abgleich-Claude.md`
+  enthält den ersten externen Abgleich, den Aufbau beider Nachstellungen,
+  die Einzelmessungen und die Gegenprobe zur Planausführung.
+- `Fachentscheidungen-Decklabor-BT096-2026-12-31.md` führt die
+  Originalnachweise und Auftragsseiten der [parallelen Fachfragen](#parallele-fachfragen-der-corp-bots).
 - `Konzeptreview-833e43510d1/Gegenproben.md` und `Einzelproben.json`
   unterscheiden die Eingriffe in 15 und 004. `Auswertung.md` ordnet die
   Gegenfälle 047, 069 und 077 zu. Für die erneute Prüfung die gebundenen
@@ -1137,6 +1157,85 @@ acht Credits und derselben sichtbaren Anordnung am Zugende. Die erste
 Vorschau für den HQ-Start enthielt dagegen drei Einbauten und sechs Credits.
 Die Abweichung betrifft die Vorhersage. Einen besseren Erstklick belegt
 sie nicht.
+
+#### Warum der Vorteil im Restzug verloren geht
+
+**Einzelproben zum KI-Stand `8a891e2211`.** Zwei synthetische Stellungen
+mit 46 und 45 Karten in F&E reproduzieren die Verteilung der 15 Preise.
+Die zweite berücksichtigt zusätzlich den gespielten Forderungseinzug
+und den Kurzzeitvertrag des Runners. Kartenfolge und Vorgeschichte bleiben
+verschieden vom Original. Das Plangedächtnis bleibt ab dem ersten
+untersuchten Klick bis zum Zugende erhalten. Die Tabelle gilt für
+45 Karten, neun Credits und unveränderte Gewichte.
+
+| Suche | Projektionen | Zugenden | Davon −9 | Erste Wahl |
+| --- | ---: | ---: | ---: | --- |
+| Unverändert | 60/64 | 15 | 14 | Datenwall 2.0 vor HQ |
+| Abschlüsse vorgezogen | 60/64 | 28 | 27 | Datenwall 2.0 vor HQ |
+| Vier offene Geldfolgen abgeschlossen | 64/64 | 19 | 16 | Datenwall 2.0 vor neuem Fort |
+| Nur Limit angehoben | 114/128 | 64 | 61 | Datenwall 2.0 vor neuem Fort |
+
+Die letzten 13 Besuche der unveränderten Suche erreichten jeweils erst
+den zweiten Klick. Vier dieser Wege ließen sich mit je einem Geldklick
+abschließen. Mit acht Startcredits bevorzugte diese Auswahl Geld,
+die erweiterte Suche behielt den HQ-Vorschlag. Die 64 Enden unterliegen
+weiterhin den vorhandenen Suchregeln. Dreimal Grundgeld lieferte einen
+Vergleich für Ziehen mit −14,08 gegenüber −9. Im Original fehlte er.
+
+**Warum der Fortbeginn gewinnt.** Nur mit zwei weiteren Geldklicks
+erreicht der Datenwall vor dem neuen Fort −8,7333. Von elf Credits
+bleiben nach sechs für die gemeinsame Abwehr fünf. Für vier Agenden
+im Restbestand ist damit eine [frühere Wertung](../../../packages/ai/src/simulation/corp-fort-value.ts#L10)
+erreichbar. Der Beitrag beträgt `3 × 4/45`. Das ist ein bedingter
+Zeitgewinn. Die Spielstärke dieses Aufbaus gegen Gegenwehr ist offen.
+
+**Erste Abweichung beim zweiten Klick.** Ohne Nachzug oder Runneraktion
+erreicht H zweimal Geld weiterhin. Nun liegen 14 Anfänge bei −6.
+H legt den Endlosen Korridor vor HQ, installiert die Datenmaurer
+hinter dem Datenwall und rezzt sie. Acht Credits bleiben. Zwei
+Mechanismen erklären den Verlust der ursprünglichen Begründung.
+
+1. Die [Fortprüfung](../../../packages/ai/src/simulation/corp-fort-opportunity.ts#L323)
+   bewertet neu hinzugekommenes ICE aus der aktuellen Hand. Nach dem
+   Einbau fehlt der Beitrag für das nun bestehende Fort. Ob der nächste
+   Klick dessen frühere Nutzung noch finanziert, bleibt unbewertet.
+2. Der gespeicherte Hinweis auf Geld passt eindeutig zur neuen Stellung
+   und zur legalen Aktion. Die [freie Auswahl](../../../packages/ai/src/plans/corp-strategy-choice.ts#L1249)
+   greift darauf nur ohne bereits vorliegende Planempfehlung zurück.
+   Der [Gleichstandsvergleich](../../../packages/ai/src/simulation/corp-plan-ranking.ts#L1116)
+   erhielt deshalb den Korridor vor HQ.
+
+**Gegenprobe.** Vorrang für die erneut gültige Prognose beim zweiten
+Klick führte im Fortzweig zu elf Credits und freiem Fort. Beim
+ursprünglichen HQ-Beginn legte H dagegen zusätzlich „Fels ist stark“
+vor HQ und rezzte die Datenmaurer in einem offenen Fort. Sieben Credits
+blieben. Der Versuch spricht gegen den pauschalen Vorrang der Prognose.
+Die Häufigkeit dieses Konflikts und eine bessere Spielbilanz sind offen.
+
+#### Parallele Fachfragen der Corp-Bots
+
+Die folgenden Aufträge laufen getrennt vom Aufbau ohne Agenda. Der
+gemeinsame KI-Stand für die Rückgaben ist `4d881d8f13`. Vor einer
+Übernahme die Änderungen gegen die aktuelle lokale Engine prüfen.
+
+- **Gratis-Rez bei Priorisierter Anforderung.** Ein gemeinsamer
+  Defense-Patch soll zwei Fälle unter öffentlicher Unsicherheit über
+  eine mögliche Programminstallation im Run unterscheiden. Bei F&E
+  spricht die Neuralklinge vor der Zwickmühle für den Schutz der einzigen
+  gefährdeten wählbaren Zentrale. Bei HQ kann die Feuerwall vor Fort 2
+  sinnvoller sein, wenn beide kostenlosen HQ-ICE regulär rechtzeitig
+  aktivierbar bleiben und ihre Sofortzahlung keinen Engpass löst.
+  Unbekannter Zugriff bleibt von belegtem Nullverlust getrennt.
+- **Schlaghund.** Nach dem Treffer soll Punish die günstigste wirksame
+  Zahlung aus den aktuellen Angeboten bestimmen. Bei vier Handkarten
+  und einer Vollkörper-Konversion reichen im gesicherten Gegenast fünf
+  Credits. Weitere Prävention, Ersetzung und die Finanzierung eines
+  Folgeangriffs können die Entscheidung ändern.
+- **BT-096.** Nur den Testpatch mit den inzwischen aufgeteilten
+  Prüfungen abgleichen. Mit sechs Runner-Credits wählte H in drei
+  Kontrollen die verdeckte Braindance-Kampagne, mit zwölf den Credit.
+  Der zusätzliche Geldklick zum Trash unterscheidet die Fälle.
+  Die drei aktuellen Prüfungen bestanden. Daraus folgt kein Produktfix.
 
 #### Entscheidung 24 im Gesamtkatalog
 
