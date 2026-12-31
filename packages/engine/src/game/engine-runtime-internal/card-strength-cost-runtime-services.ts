@@ -1,62 +1,14 @@
-import { scoredFortIceStrengthBonus } from "../../mechanics/scored-fort-ice-strength";
 import { runRemainderStrengthBonusForBreaker } from "../state/temporary-breaker-strength";
 import { currentEffectiveIceStrength } from "../state/current-effective-ice-strength";
 import { type CardInstanceId, type GameState } from "@netgrid/shared";
-import { corpServerIdForInstalledCard } from "../payment";
 import { definitionFor, mustRun } from "../state/card-server-lookup";
-import { cardCounter } from "../state/turn-flags-counters";
 import { quoteBreakSubroutineCostModifiers } from "../../ability-engine/break-subroutine-cost-modifiers";
-import { iceStrengthModifierBonusFor } from "../../ability-engine/ice-strength-modifiers";
-import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
-import type {
-  BreakSubroutineCostBreakdown,
-  RuntimeDeps,
-} from "./runtime-shared";
+import { installedRunnerApHardwareSource } from "../run/trode-set";
+import type { BreakSubroutineCostBreakdown } from "./runtime-shared";
 
-export function createCardStrengthCostRuntimeServices(
-  deps: RuntimeDeps,
-  _runtime: Pick<
-    import("./lookup-runtime-port").LookupRuntimePort,
-    "relativeIceStrengthBonusFor"
-  >,
-): import("./card-strength-cost-runtime-port").CardStrengthCostRuntimePort {
-  function iceStrengthBonusFor(
-    state: GameState,
-    iceId: CardInstanceId,
-  ): number {
-    const iceServerId = corpServerIdForInstalledCard(state, iceId);
-    let bonus = scoredFortIceStrengthBonus(state, iceServerId);
-    bonus += iceStrengthModifierBonusFor(state, iceId);
-    bonus += cardCounter(state, iceId, "mark");
-    return bonus;
-  }
-
+export function createCardStrengthCostRuntimeServices(): import("./card-strength-cost-runtime-port").CardStrengthCostRuntimePort {
   function iceStrengthFor(state: GameState, iceId: CardInstanceId): number {
     return currentEffectiveIceStrength(state, iceId);
-  }
-
-  function runBreakSubroutineAdditionalCost(run: GameState["run"]): number {
-    if (!run) return 0;
-    return (
-      run.runBreakSubroutineCostModifiers?.reduce(
-        (sum, source) => sum + source.amount,
-        0,
-      ) ?? 0
-    );
-  }
-
-  function runnerHardwareBreakSubroutineAdditionalCost(
-    state: GameState,
-  ): number {
-    return runnerHardwareBreakCostSource(state) ? 1 : 0;
-  }
-
-  function runnerHardwareBreakCostSource(state: GameState) {
-    return state.runner.rig.hardware.find(
-      (cardId) =>
-        cardImplementationForDefinitionId(definitionFor(state, cardId).id)
-          ?.runnerUtilityLongtail?.kind === "access_point_subroutine_modifier",
-    );
   }
 
   function breakSubroutineCostBreakdown(
@@ -71,8 +23,8 @@ export function createCardStrengthCostRuntimeServices(
     const encounteredIceId = run.encounteredIceId;
     if (!encounteredIceId)
       throw new Error("Break-Subroutine-Kosten brauchen ein encountered ICE.");
-    const runnerHardwareAdditionalCost =
-      runnerHardwareBreakSubroutineAdditionalCost(state) * subroutineCount;
+    const hardwareSource = installedRunnerApHardwareSource(state);
+    const runnerHardwareAdditionalCost = hardwareSource ? subroutineCount : 0;
     const cardImplementationQuote = quoteBreakSubroutineCostModifiers(
       state,
       encounteredIceId,
@@ -90,7 +42,6 @@ export function createCardStrengthCostRuntimeServices(
       runnerHardwareAdditionalCost +
       cardImplementationQuote.totalAdditionalCost;
     const totalCost = baseCost + additionalCost;
-    const hardwareSource = runnerHardwareBreakCostSource(state);
     const sources: import("@netgrid/shared").PublicBreakCostReceipt["sources"] =
       [
         ...cardImplementationQuote.modifiers.map((source) => ({
@@ -157,11 +108,8 @@ export function createCardStrengthCostRuntimeServices(
   }
 
   return {
-    iceStrengthBonusFor,
     iceStrengthFor,
     runRemainderStrengthBonusForBreaker,
-    runBreakSubroutineAdditionalCost,
-    runnerHardwareBreakSubroutineAdditionalCost,
     breakSubroutineCostBreakdown,
   };
 }

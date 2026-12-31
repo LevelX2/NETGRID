@@ -317,7 +317,6 @@ export let cardHasSubtype: RuntimePortGroups["stateRuntimeServices"]["cardHasSub
 export let stableSubtypeList: RuntimePortGroups["stateRuntimeServices"]["stableSubtypeList"];
 export let effectiveSubtypesForCard: RuntimePortGroups["stateRuntimeServices"]["effectiveSubtypesForCard"];
 export let rezzedIceOutsideThisIceCount: RuntimePortGroups["stateRuntimeServices"]["rezzedIceOutsideThisIceCount"];
-export let relativeIceStrengthBonusFor: RuntimePortGroups["stateRuntimeServices"]["relativeIceStrengthBonusFor"];
 export let isRegionUpgrade: RuntimePortGroups["stateRuntimeServices"]["isRegionUpgrade"];
 export let isUniqueCard: RuntimePortGroups["stateRuntimeServices"]["isUniqueCard"];
 export let rezzedBlackIceIds: RuntimePortGroups["stateRuntimeServices"]["rezzedBlackIceIds"];
@@ -332,11 +331,8 @@ export let hostedProgramStrengthModifier: RuntimePortGroups["stateRuntimeService
 export let icebreakerEncounterStrengthBonus: RuntimePortGroups["stateRuntimeServices"]["icebreakerEncounterStrengthBonus"];
 export let rezzedCorpRootCardIds: RuntimePortGroups["stateRuntimeServices"]["rezzedCorpRootCardIds"];
 export let visibleVirusCounterTargetIds: RuntimePortGroups["stateRuntimeServices"]["visibleVirusCounterTargetIds"];
-export let iceStrengthBonusFor: RuntimePortGroups["stateRuntimeServices"]["iceStrengthBonusFor"];
 export let iceStrengthFor: RuntimePortGroups["stateRuntimeServices"]["iceStrengthFor"];
 export let runRemainderStrengthBonusForBreaker: RuntimePortGroups["stateRuntimeServices"]["runRemainderStrengthBonusForBreaker"];
-export let runBreakSubroutineAdditionalCost: RuntimePortGroups["stateRuntimeServices"]["runBreakSubroutineAdditionalCost"];
-export let runnerHardwareBreakSubroutineAdditionalCost: RuntimePortGroups["stateRuntimeServices"]["runnerHardwareBreakSubroutineAdditionalCost"];
 export let breakSubroutineCostBreakdown: RuntimePortGroups["stateRuntimeServices"]["breakSubroutineCostBreakdown"];
 export let hasInstalledRunnerApDamageReducerHardware: RuntimePortGroups["stateRuntimeServices"]["hasInstalledRunnerApDamageReducerHardware"];
 export let runnerHasInstalledCardDefinition: RuntimePortGroups["stateRuntimeServices"]["runnerHasInstalledCardDefinition"];
@@ -994,8 +990,6 @@ export function installRuntimePortBindings(ports: RuntimePortGroups): void {
     ports.stateRuntimeServices.effectiveSubtypesForCard;
   rezzedIceOutsideThisIceCount =
     ports.stateRuntimeServices.rezzedIceOutsideThisIceCount;
-  relativeIceStrengthBonusFor =
-    ports.stateRuntimeServices.relativeIceStrengthBonusFor;
   isRegionUpgrade = ports.stateRuntimeServices.isRegionUpgrade;
   isUniqueCard = ports.stateRuntimeServices.isUniqueCard;
   rezzedBlackIceIds = ports.stateRuntimeServices.rezzedBlackIceIds;
@@ -1015,14 +1009,9 @@ export function installRuntimePortBindings(ports: RuntimePortGroups): void {
   rezzedCorpRootCardIds = ports.stateRuntimeServices.rezzedCorpRootCardIds;
   visibleVirusCounterTargetIds =
     ports.stateRuntimeServices.visibleVirusCounterTargetIds;
-  iceStrengthBonusFor = ports.stateRuntimeServices.iceStrengthBonusFor;
   iceStrengthFor = ports.stateRuntimeServices.iceStrengthFor;
   runRemainderStrengthBonusForBreaker =
     ports.stateRuntimeServices.runRemainderStrengthBonusForBreaker;
-  runBreakSubroutineAdditionalCost =
-    ports.stateRuntimeServices.runBreakSubroutineAdditionalCost;
-  runnerHardwareBreakSubroutineAdditionalCost =
-    ports.stateRuntimeServices.runnerHardwareBreakSubroutineAdditionalCost;
   breakSubroutineCostBreakdown =
     ports.stateRuntimeServices.breakSubroutineCostBreakdown;
   hasInstalledRunnerApDamageReducerHardware =

@@ -339,7 +339,6 @@ export function createLookupRuntimeServices(): import("./lookup-runtime-port").L
     stableSubtypeList,
     effectiveSubtypesForCard,
     rezzedIceOutsideThisIceCount,
-    relativeIceStrengthBonusFor,
     isRegionUpgrade,
     isUniqueCard,
     rezzedBlackIceIds,
@@ -370,4 +369,3 @@ export function createLookupRuntimeServices(): import("./lookup-runtime-port").L
     leavePlayCleanupImplementationsForCard,
   };
 }
-import { relativeIceStrengthBonusFor } from "../../mechanics/relative-ice-strength";

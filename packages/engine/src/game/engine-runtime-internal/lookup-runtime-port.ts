@@ -27,10 +27,6 @@ export type LookupRuntimePort = {
     state: GameState,
     iceId: CardInstanceId,
   ) => number;
-  relativeIceStrengthBonusFor: (
-    state: GameState,
-    iceId: CardInstanceId,
-  ) => number;
   isRegionUpgrade: (definition: CardDefinition) => boolean;
   isUniqueCard: (definition: CardDefinition) => boolean;
   rezzedBlackIceIds: (state: GameState) => CardInstanceId[];
