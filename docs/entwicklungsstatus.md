@@ -126,7 +126,7 @@ U41 replaced 15 functions with two readers. All 203 observed transitions
 matched before and after the change. U42 reduced the number of entries
 inspected per virus access lookup from 971 to two.
 [U43](architecture/engine/proper-engine.md#lokale-abnahme-von-u43)
-passed all 58 comparisons in the worktree at `d0a2a286a2`. For three
+passed all 58 comparisons and reached local `main` at `2635f638ee`. For three
 markers across both views, counter label checks fell from 5,826 to 18
 and hand size checks from 1,942 to two.
 The measured reduction in entries inspected does not establish a general
@@ -137,11 +137,16 @@ reduced computations from 146 to 64 in the two Corp main-phase cases.
 [U44 and U45](architecture/engine/proper-engine.md#gemeinsame-lokale-abnahme-von-u44-und-u45)
 passed local review. U44 retains the input frame because agenda, reserve
 and run toll offers already reuse results. U45 shares side-specific
-event history within each simulation run in the worktree at `44dcc7f816`.
+event history within each simulation run and reached local `main` at `2635f638ee`.
 Projection and sanitization calls each fell from 21 to seven over six
 actions. All 45 controlled comparisons matched, including ten full
 decisions. End-to-end timing remains inconclusive.
-P26 through P29 remain P3 follow-ups.
+[P26](architecture/engine/proper-engine.md#lokale-abnahme-von-p26)
+confirmed four opportunities to share logic across ten functions.
+All 21 synthetic comparisons, 13 targeted tests and six additional
+checks passed. The local review also confirmed that ICE installation
+can share the quote comparison with Trace and turn planning.
+Implementation is pending. P27 through P29 remain P3 follow-ups.
 
 ### Better Tests
 

@@ -132,9 +132,10 @@ bleiben vom historischen Prüfumfang getrennt.
   lokalem `main` integriert. [P22 bis P24](#lokale-abnahme-von-p22-bis-p24)
   sowie [P25](#lokale-abnahme-von-p25) sind abgenommen. [U41 und U42](#gemeinsame-lokale-abnahme-von-u41-und-u42)
   sind mit `8554266795` auf lokalem `main`. [U43](#lokale-abnahme-von-u43)
-  und [U45](#gemeinsame-lokale-abnahme-von-u44-und-u45) sind im Worktree
-  geprüft. Bei U44 bleibt der Rahmen für mehrfach verwendete Ergebnisse
-  erhalten. P26 bis P29 bleiben P3.
+  und [U45](#gemeinsame-lokale-abnahme-von-u44-und-u45) sind mit
+  `2635f638ee` auf lokalem `main`. Bei U44 bleibt der Rahmen für mehrfach
+  verwendete Ergebnisse erhalten. [P26](#lokale-abnahme-von-p26)
+  ist als Analyse abgenommen. P27 bis P29 bleiben P3.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -214,7 +215,8 @@ Funktionsdeklarationen. Ab 120 Zeichen in mindestens zwei Dateien bleiben
 sechs textgleiche Gruppen mit 16 Funktionen, nach einheitlicher Formatierung
 elf Gruppen mit 33 Funktionen. Die erste Menge ist in der zweiten enthalten.
 U41 bündelt drei der sieben Gruppen mit ursprünglich 25 Funktionen.
-P26 prüft die übrigen vier Gruppen mit zehn Funktionen.
+[P26](#lokale-abnahme-von-p26) bestätigt für die übrigen vier Gruppen mit
+zehn Funktionen jeweils einen gemeinsamen Teil.
 Vier weitere Gruppen mit acht Funktionen bleiben wegen Sichtrechten,
 abweichender Untertypprüfung, unabhängiger Diagnose oder getrennter
 Suchabläufe separat. Bei den Testhilfen bleiben nach dem Leerraumvergleich
@@ -224,8 +226,9 @@ Suchabläufe separat. Bei den Testhilfen bleiben nach dem Leerraumvergleich
 
 Alle neun Aufträge wurden am 31.12.2026 in dieser Reihenfolge freigegeben.
 Der [U40-Patch](#lokale-abnahme-von-u40) ist lokal abgenommen.
-Von den acht Analyseaufträgen sind [P22 bis P24](#lokale-abnahme-von-p22-bis-p24)
-und [P25](#lokale-abnahme-von-p25) abgenommen. Die Tabelle beschreibt den ursprünglichen Prüfumfang.
+Von den acht Analyseaufträgen sind [P22 bis P24](#lokale-abnahme-von-p22-bis-p24),
+[P25](#lokale-abnahme-von-p25) und [P26](#lokale-abnahme-von-p26)
+abgenommen. Die Tabelle beschreibt den ursprünglichen Prüfumfang.
 Die [GitHub-Basis](https://github.com/LevelX2/NETGRID/commit/b7bebc6e68082953932f1c79787b03825dfdde26)
 unterscheidet sich bei der Engine ausschließlich durch die sechs lokalen
 Dateiänderungen aus U39 vom Prüfstand `2f4c072f6e`. Alle 26 Pfade von P29
@@ -337,7 +340,7 @@ Der Zeitgewinn im Produktivbetrieb bleibt offen.
 [GitHub-Stand f3b1b87369](https://github.com/LevelX2/NETGRID/commit/f3b1b8736905477a9048d08d86b5f4c1113a4c52)
 mit U39 freigegeben. Die Engine unterscheidet sich vom lokalen Prüfstand
 nur in den zwei U40-Dateien. [U41 und U42](#gemeinsame-lokale-abnahme-von-u41-und-u42)
-sind auf lokalem `main`. [U43](#lokale-abnahme-von-u43) ist im Worktree geprüft.
+und [U43](#lokale-abnahme-von-u43) sind auf lokalem `main`.
 
 | Auftrag | Umfang und Prüfziel |
 | --- | --- |
@@ -529,6 +532,64 @@ Importen bestand lokal. In Dots 54 Zeitpaaren und 36 Speicherpaaren
 stimmen die Ergebnisprüfsummen je Fall überein. Im langen Runner-Folgefall
 band die aktive Chronik rund 57 KiB zusätzlich, nach Freigabe waren die
 Werte ähnlich. Ein Zeitvorteil für ganze Entscheidungen ist nicht belegt.
+
+#### Lokale Abnahme von P26
+
+Am 31.12.2026 auf `2635f638ee` geprüft. Die fünf Anlagen, der Baum
+`c20e4c477e` und alle zehn Git-Objekte passen zu Dots Basis `b7bebc6e68`.
+Inzwischen änderten sich vier Dateien. Alle zehn Funktionskörper und die
+Zahl ihrer direkten Aufrufe stimmen weiterhin. Die 21 künstlichen
+Vergleichsfälle ergaben exakt Dots Ergebnisse. 13 gezielte Tests und
+sechs lokale Zusatzprüfungen bestanden. Die Analyse bestätigt vier
+gemeinsame Aufgaben. Die Umsetzung steht aus.
+
+**Identitätswerte und Untertypen**
+
+- **G12.** `identityModifierAmount` kann die vorgelagerte Kartendefinition
+  entgegennehmen und nach Seite, Art und Dauer filtern. Nur passende
+  ganzzahlige Beträge addieren. Der [Spielaufbau](../../../packages/engine/src/game/create-game.ts)
+  liest gedruckte Werte, die [Laufzeit](../../../packages/engine/src/game/engine-runtime-internal/state-runtime-resolvers.ts)
+  die formatabhängige Definition. Startcredits weiter einzeln buchen und
+  je Modifikator belegen. Beide geladenen Identitäten haben keine
+  Modifikatoren. Der Zusatztest mit künstlichen Einträgen bestätigte
+  zwei getrennte Belege, das Speicherlimit und die Fehlergrenzen für
+  negative Startcredits und ein negatives Speicherlimit.
+- **G16.** Die [Regelausführung](../../../packages/engine/src/game/engine-runtime-internal/lookup-runtime-services.ts)
+  und die [Kartensicht](../../../packages/engine/src/game/view/card-view.ts)
+  können `effectiveSubtypesForCard` mit expliziter Definition teilen.
+  Die Sichtprüfung bleibt vor der Projektion. Ein aktives kopiertes
+  Profil behält Reihenfolge und Mehrfacheinträge. Sonst die wirksamen
+  Untertypen normalisieren, deduplizieren und sortieren. Bei expliziter
+  Definition ohne Instanz können beide lokalen Leser gedruckte Untertypen
+  projizieren. Der [dritte Leser](../../../packages/engine/src/ability-engine/card-implementation-modifiers.ts)
+  verlangt hier eine Instanz. Ihn und den exakten Vergleich G17 getrennt
+  lassen. Variable ICE und House of Mirrors sind gezielt geprüft.
+
+**Vorschauvergleich und optionale Aktionsdaten**
+
+- **G22.** Nur den Vergleich der neu ermittelten mit der vorgelegten
+  Vorschau teilen. Neben [Trace](../../../packages/engine/src/game/randomized-trace-bid-selection.ts)
+  und [Zugplan](../../../packages/engine/src/game/randomized-turn-plan-selection.ts)
+  eignet sich laut lokaler Zusatzprüfung auch die [ICE-Installation](../../../packages/engine/src/game/randomized-ice-install-selection.ts).
+  Die drei `canonicalValue`-Funktionen ergaben für zwölf Werte identische
+  Ergebnisse. Die ICE-Ausführung akzeptierte umgeordnete Objektschlüssel
+  und wies vertauschte Aktionen vor dem Zufallszug ab. Neubindung,
+  Kandidatenreihenfolge, Zufallsdomänen und StateHash unverändert lassen.
+- **G24.** Vier `legalActionPayload` mit 29 Aufrufen in den Begegnungsmodulen
+  können einen Helfer nutzen. Bei fehlender Aktion geschieht nichts.
+  Sonst ein neues flaches Objekt bilden und vorhandene Felder gezielt
+  überschreiben, auch mit `false`, `0` oder leerem Text. Die
+  [öffentliche Ergänzung aus U25](../../../packages/engine/src/game/events/public-primitive-payload-patch.ts)
+  verlangt eine Aktion und lehnt verschachtelte Werte vor dem Schreiben
+  ab. Die Modulproben erfassen einzelne Zweige, darunter Deflector,
+  Vacuum Link, Tutor, Viral-15 und beide Ergebnisse des Schadenswurfs.
+
+Für die Umsetzung zwei getrennt abnehmbare Pakete vorsehen. Zuerst
+G22 und G24 mit unveränderter Neubindung und getrennten öffentlichen
+Belegen, dann G12 und G16 mit den jeweiligen Quellen und Sichtrechten.
+An jedem geänderten Ablauf Angebote, Ausführung, Ereignisse und
+gegebenenfalls Zufall und Replay vergleichen. Ziel ist weniger doppelte
+Regellogik. Eine Laufzeitersparnis wurde nicht gemessen.
 
 ### Was die Dot-Aufträge abdecken
 
@@ -770,7 +831,7 @@ eigenständig anwendbaren Patch auf derselben GitHub-Basis.
 
 **Weitere Zusammenführungen.** [P23](#lokale-abnahme-von-p22-bis-p24)
 bestätigt G13, G15 und G19. [U41](#gemeinsame-lokale-abnahme-von-u41-und-u42)
-setzt die Zusammenführung um. P26 prüft G12 und G16 für
+setzt die Zusammenführung um. [P26](#lokale-abnahme-von-p26) bestätigt G12 und G16 für
 Identitätswerte und wirksame Untertypen, G22 für die Gleichheit von
 Vorschauen und G24 für optionale Aktionsdaten.
 
