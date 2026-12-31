@@ -636,10 +636,23 @@ export function withStrategicDefense(
       CORP_ACTION_DISPOSITION_CONTRIBUTOR_FACTS,
     ),
   };
-  if (!layer) return { variant, strategy };
+  return {
+    variant,
+    strategy: layer
+      ? observeStrategicDefense(context.input, strategy, domain, actionId, staging)
+      : strategy,
+  };
+}
 
-  // The reviewed branch can add a service or replace an existing central
-  // allocation. Keep the incumbent and sibling observations independent.
+// Both strategic investments and independent ICE routes can add a service
+// or replace an existing allocation. Observe the actual branch only.
+function observeStrategicDefense(
+  input: AiDecisionInput,
+  strategy: CorpStrategyProbe,
+  domain: CorpPlanDomain,
+  actionId: string,
+  staging: DefenseInvestment["staging"],
+) {
   if (!strategy.resources) throw Error("corp_strategy:missing_defense_resources");
   const observed: CorpStrategyProbe = {
     ...strategy,
@@ -647,7 +660,7 @@ export function withStrategicDefense(
       ...strategy.resources,
       services: serviceClaims(domain.defenseNeeds),
     },
-    defense: observeIceClaims(context.input, domain.defenseNeeds),
+    defense: observeIceClaims(input, domain.defenseNeeds),
   };
   if (staging && strategy.exclusions) {
     observed.exclusions = strategy.exclusions.map((row) =>
@@ -656,7 +669,7 @@ export function withStrategicDefense(
         : row,
     );
   }
-  return { variant, strategy: observed };
+  return observed;
 }
 
 function corpTransientPlanSignals(
@@ -1267,6 +1280,7 @@ export function independentCorpActionFrames(
     domain: CorpPlanDomain,
     ownerModuleId: Owner,
     actionId: string,
+    staging?: DefenseInvestment["staging"],
   ) {
     const actionDispositions = collectCorpActionDispositions(
       input,
@@ -1287,7 +1301,9 @@ export function independentCorpActionFrames(
     record(actionId, ownerModuleId, "bound_alternative", "owner_current_route");
     frames.push({
       variant,
-      strategy: { ...strategy },
+      strategy: ownerModuleId === "corp.defend_servers"
+        ? observeStrategicDefense(input, strategy, domain, actionId, staging)
+        : { ...strategy },
       actionId,
       alternativeSite: false,
       scoreVariant: false,
@@ -1330,6 +1346,7 @@ export function independentCorpActionFrames(
           },
           "corp.defend_servers",
           id,
+          service.staging,
         );
       } else record(id, "corp.defend_servers", "unknown", review.reason);
     } else if (action.type === "draw_card") {

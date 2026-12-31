@@ -381,6 +381,10 @@ export function prepareCorpTurnPlanner(params: {
     : undefined;
   if (strategyProbe && defense)
     strategyProbe.band = observeDefenseBand(defense);
+  // The chosen strategic branch owns its own band. Keep the original
+  // two-click comparison separate even when another route wins.
+  if (params.agendaProbe && domain?.iceDestination && defense?.band.decision?.iceDestination)
+    params.agendaProbe.iceRecommendation = defense.band.decision;
   const defenseSlice =
     domain && defense
       ? buildCorpDefenseTurnPlanningSlice({

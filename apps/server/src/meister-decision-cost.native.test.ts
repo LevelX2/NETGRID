@@ -8,7 +8,8 @@ import {
 } from "@netgrid/ai";
 import { applyAction, hashState, playerRuleQueries } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
-import { appendFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { appendFileSync, readFileSync } from "node:fs";
 import { expect, it, vi } from "vitest";
 import * as engineActions from "../../../packages/engine/src/game/apply-action";
 import { verifyReplay } from "../../../packages/ai/src/simulation/corp-fort.test-support";
@@ -20,6 +21,7 @@ import {
   finalChoice,
   twoProjectFork,
   scannerDecision,
+  campaignOpening,
 } from "../../../packages/ai/src/simulation/meister-money-clicks.test-support";
 import { meisterOpening } from "../../../packages/ai/src/simulation/meister-opening.test-support";
 import { assertAiInputIsSideSafe } from "../../../packages/ai/src/simulation/side-safe-input";
@@ -86,31 +88,57 @@ function observe(quotes: LiveAiQuotes, samples: Sample[]): LiveAiQuotes {
   };
 }
 
+type SavedPosition = {
+  state: GameState;
+  input: Parameters<typeof exportAiRuntimeCheckpoint>[0];
+  saved: ReturnType<typeof exportAiRuntimeCheckpoint>;
+  deckSnapshot: Parameters<
+    typeof createAiDecisionInputJob
+  >[2]["ownDeckSnapshot"];
+  quoteDeck: Parameters<typeof createMaestroQuote>[2];
+  execution: { action: string; state: string; after: string };
+  actionIndex: number;
+  choice: object;
+  method: "uniform";
+  plan: string;
+};
+
 async function measure(
   pool: AiDecisionWorkerPool,
   state: GameState,
   maestro: boolean,
   samples?: Sample[],
   searchMethod?: Parameters<typeof createMaestroQuote>[3],
+  previous?: SavedPosition,
 ) {
+  const deck = previous?.deckSnapshot ?? corp;
   const start = performance.now();
   const input = await pool.buildInput(
     createAiDecisionInputJob(state, "corp", {
       difficulty: "hard",
       profileId: maestro ? "corp-maestro-v0.1-hard" : "corp-ai-v0.9-hard",
-      decisionId: state.matchId + ":" + state.stateVersion + ":corp",
-      actionNumber: state.stateVersion,
-      ownDeckSnapshot: corp,
+      decisionId:
+        previous?.input.decisionId ??
+        state.matchId + ":" + state.stateVersion + ":corp",
+      actionNumber: previous?.actionIndex ?? state.stateVersion,
+      ownDeckSnapshot: deck,
     }),
   );
   const built = performance.now();
   const quotes = {
     ...playerRuleQueries(state, "corp"),
     ...(maestro
-      ? { quoteMaestro: createMaestroQuote(state, input, corp, searchMethod) }
+      ? {
+          quoteMaestro: createMaestroQuote(
+            state,
+            input,
+            previous ? previous.quoteDeck : corp,
+            searchMethod,
+          ),
+        }
       : {}),
   };
-  const id = corp.deckSnapshotId;
+  const id = deck.deckSnapshotId;
   const { decision, runtime } = await pool.choose(
     input,
     exportAiRuntimeCheckpoint(input, id),
@@ -136,6 +164,16 @@ async function measure(
     if (!applied.ok) throw Error(applied.error.code);
     const end = applied.state;
     verifyReplay(state, end);
+    if (previous) {
+      expect(JSON.parse(JSON.stringify(input))).toEqual(previous.input);
+      expect(decision.actionId).toBe(previous.execution.action);
+      const c = decision.privateMaestroReceipt?.search?.strategicChoice;
+      expect(c?.bindings[c.selected]).toEqual(previous.choice);
+      expect(hashState(end)).toBe(previous.execution.state);
+      expect(
+        createHash("sha256").update(JSON.stringify(runtime)).digest("hex"),
+      ).toBe(previous.execution.after);
+    }
     return {
       timing: { input: built - start, total: ready - start },
       evidence: {
@@ -312,24 +350,40 @@ if (process.env.MEISTER_COST_REPORT) {
 
 // Private, opt-in measurement. Keep the work counters, checks and disk I/O
 // out of every clocked sample. Rotate the first method over six paired runs.
-if (process.env.MEISTER_SEARCH_REPORT) {
-  const report = process.env.MEISTER_SEARCH_REPORT;
-  const methods = ["reference", "uniform", "guided"] as const;
-  const loads = [
-    {
-      name: "opening",
-      boards: () => [
-        meisterOpening(45),
-        meisterOpening(46, 9, "meister-second-46"),
-      ],
-      groups: [[0], [0, 1]],
-    },
-    {
-      name: "projects_and_hq",
-      boards: () => [twoProjectFork(), scannerDecision().fork],
-      groups: [[0], [1], [0, 1]],
-    },
-  ];
+const comparisonReport = process.env.MEISTER_BRIDGE_REPORT;
+const report = comparisonReport ?? process.env.MEISTER_SEARCH_REPORT;
+if (report) {
+  // Additional development positions for choosing the single and paired
+  // response time limits. Neither the decision nor a budget uses wall time.
+  const methods = comparisonReport
+    ? (["reference", "uniform"] as const)
+    : (["reference", "uniform", "guided"] as const);
+  const loads = comparisonReport
+    ? [
+        {
+          name: "campaign_and_agendas",
+          boards: () => [
+            campaignOpening(),
+            finalChoice([424, 405, 493, 582, 567]),
+          ],
+          groups: [[0], [1], [0, 1]],
+        },
+      ]
+    : [
+        {
+          name: "opening",
+          boards: () => [
+            meisterOpening(45),
+            meisterOpening(46, 9, "meister-second-46"),
+          ],
+          groups: [[0], [0, 1]],
+        },
+        {
+          name: "projects_and_hq",
+          boards: () => [twoProjectFork(), scannerDecision().fork],
+          groups: [[0], [1], [0, 1]],
+        },
+      ];
   it.each(loads)(
     "compares warmed search procedures on $name",
     async ({ name, boards, groups }) => {
@@ -398,7 +452,10 @@ if (process.env.MEISTER_SEARCH_REPORT) {
         }
         for (const group of groups) {
           for (let round = 0; round < 6; round++) {
-            const order = round % 2 ? [...methods].reverse() : [...methods];
+            const order =
+              methods.length === 3 && round % 2
+                ? [...methods].reverse()
+                : [...methods];
             for (let j = 0; j < methods.length; j++) {
               const method = order[(round + j) % methods.length]!;
               const pending = await Promise.all(
@@ -423,6 +480,70 @@ if (process.env.MEISTER_SEARCH_REPORT) {
         pool.close();
       }
     },
-    300000,
+    comparisonReport ? 600000 : 300000,
   );
+}
+
+// Follow up the slowest observed decisions in two independent games.
+// The clock starts only after restoring the observed live commitment.
+// Each measurement must reproduce the original input, binding and execution.
+const savedPaths = process.env.MEISTER_TIMING_POSITIONS;
+const savedReport = process.env.MEISTER_TIMING_REPORT;
+if (savedPaths && savedReport) {
+  it("replays costly paired development positions on the warm server", async () => {
+    const boards = savedPaths
+      .split(";")
+      .map((file) => JSON.parse(readFileSync(file, "utf8")) as SavedPosition);
+    expect(new Set(boards.map((b) => b.state.matchId)).size).toBe(2);
+    expect(boards).toHaveLength(2);
+    expect(boards[0]!.plan).toBe(boards[1]!.plan);
+    const pool = new AiDecisionWorkerPool(2);
+    const run = async (position: number) => {
+      const row = boards[position]!;
+      const { state, input, deckSnapshot, saved, method } = row;
+      releaseAiMatchRuntime(state.matchId);
+      try {
+        expect(method).toBe("uniform");
+        expect(row.quoteDeck.deckSnapshotId).toBe(deckSnapshot.deckSnapshotId);
+        expect(row.quoteDeck.deckHash).toBe(deckSnapshot.deckHash);
+        restoreAiRuntimeCheckpoint(input, deckSnapshot.deckSnapshotId, saved, {
+          preserveLiveCommitment: true,
+        });
+        return await measure(pool, state, true, undefined, method, row);
+      } finally {
+        releaseAiMatchRuntime(state.matchId);
+      }
+    };
+    try {
+      await pool.warmUp();
+      for (const test of await Promise.all([run(0), run(1)])) test();
+      for (let round = 0; round < 6; round++) {
+        const order = round % 2 ? [1, 0] : [0, 1];
+        const groups = [[order[0]!], [order[1]!], order];
+        for (const group of round % 2 ? groups.reverse() : groups) {
+          const batch = await Promise.all(group.map(run));
+          for (const [j, check] of batch.entries()) {
+            const { timing } = check();
+            const position = group[j]!;
+            const { actionIndex, plan, method, state } = boards[position]!;
+            appendFileSync(
+              savedReport,
+              JSON.stringify({
+                plan,
+                method,
+                match: state.matchId,
+                actionIndex,
+                round,
+                position,
+                parallel: group.length,
+                ...timing,
+              }) + "\n",
+            );
+          }
+        }
+      }
+    } finally {
+      pool.close();
+    }
+  }, 900000);
 }

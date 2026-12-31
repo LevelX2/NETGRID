@@ -79,6 +79,12 @@ it("binds automatic finite income before convoy and lets the Engine refresh the 
   expect(state.pendingChoice?.source).toBe("corp.start_ice_convoy");
   expect(state.pendingChoice?.sourceCardInstanceId).toBe(jorm);
 
+  expect(state.corp.servers.some((s) => s.id === "r1")).toBe(false);
+  expect(
+    state.pendingChoice?.options.some(
+      (o) => o.metadata?.targetServerId === "r1",
+    ),
+  ).toBe(false);
   const convoy = selectedByLiveCorp(state);
   expect(convoy).toHaveLength(1);
   if (!Array.isArray(convoy) || typeof convoy[0] !== "string")

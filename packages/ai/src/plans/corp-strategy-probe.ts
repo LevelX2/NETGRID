@@ -529,6 +529,8 @@ export function observeStrategySearch(
         : {}),
       plan: route.instance.instanceId,
       step: route.step.stepId,
+      stepFingerprint: h.stepFingerprint,
+      invocation: h.invocation.invocationKey,
       module: h.moduleId,
       root: h.rootPlanModuleId ?? null,
       rootPlan: h.rootPlanInstanceId,

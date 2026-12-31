@@ -1,5 +1,5 @@
 import { toPublicEvent, toPublicEventForSide } from "../../game/view/public-event-view";
-import { expectReplayStable } from "./proteus-replay-assertion";
+import { expectReplayStable } from "../../test-fixtures/proteus-replay-assertion";
 import { RandomPurposeCode } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import {

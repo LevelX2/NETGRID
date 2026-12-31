@@ -7,7 +7,13 @@ import {
   offered,
 } from "../../../../tests/maintenance-window/final-support/fixture";
 import { assertReplay } from "../../../../tests/maintenance-window/repair-reactive-group/fixture";
-import { simulateAiGame, type CorpStrategyBatch } from "../simulation";
+import {
+  explainCorpDecisions,
+  maestroPlanCompetition,
+  simulateAiGame,
+  type CorpStrategyBatch,
+} from "../simulation";
+import { deck } from "./corp-strategy-choice.test-support";
 import { developmentStart, iceOpening } from "./corp-competition.test-support";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
@@ -104,9 +110,14 @@ function play(
         expect(() =>
           createIceDestinationTrace().applied(input, action, true, trial, undefined, observation),
         ).toThrow("corp_ice_destination:missing_result");
+        // Even an equal price copied from a diagnostic frame has no
+        // authority to certify the current trial.
+        expect(() =>
+          createIceDestinationTrace().applied(input, action, true, trial, band, observation),
+        ).toThrow("corp_ice_destination:result_binding");
       }
     }
-    trace.applied(input, action, true, trial, band?.iceDestination);
+    trace.applied(input, action, true, trial, probe.iceRecommendation);
     return { action, head, band };
   }
   releaseAiMatchRuntime(initial.matchId);
@@ -209,6 +220,83 @@ it("does not count a different second command as execution of the priced pair", 
     { execution: "replanned", result: { choice: "fort" } },
   ]);
 });
+
+// Two opening clicks. Defense recommends HQ in both deals. Only the
+// first comparison switches to a separate frame for the same ICE at R&D.
+it.each([
+  { seed: "ice-competition-1057", target: "rd", execution: "other_plan" },
+  { seed: "ice-competition-980", target: "hq", execution: "first_only" },
+] as const)(
+  "keeps the original ICE recommendation separate from Maestro's $target installation",
+  ({ seed, target, execution }) => {
+    const batches: CorpStrategyBatch[] = [];
+    const game = simulateAiGame({
+      matchId: seed,
+      seed,
+      simulationRngSeed: seed + ":rng",
+      maxActions: 5,
+      rulesFormatId: "unlimited",
+      corpDifficulty: "hard",
+      runnerDifficulty: "hard",
+      corpProfileId: "corp-maestro-v0.1-hard",
+      deckSnapshots: {
+        corp: deck("standard_corp_shadoe_tag_bag"),
+        runner: deck("standard_runner_ice_destruction_runner"),
+      },
+      replayPolicy: "always",
+      corpOrderTrial: { ...maestroPlanCompetition, searchMethod: "uniform" },
+      corpDecisionDetails: true,
+      corpStrategyCapture: (b) => batches.push(b),
+      diagnosticAppliedActionCapture({ legalAction, stateAfter }) {
+        if (legalAction.payload?.placement !== "ice") return;
+        expect(legalAction.payload.serverId).toBe(target);
+        expect(stateAfter.corp.servers.find((s) => s.id === target)?.ice)
+          .toContain(legalAction.source);
+      },
+    });
+    expect(game.errors).toEqual([]);
+    expect(game.replayOk).toBe(true);
+    const batch = batches[0]!;
+    expect(batch.iceDestinations).toHaveLength(1);
+    const row = batch.iceDestinations![0]!;
+    const w = batch.windows.find((entry) => entry.index === row.index)!;
+    const choice = w.domain!.search.strategicChoice!;
+    const selected = choice.bindings[choice.selected]!;
+    const recommendation = w.observation!.iceRecommendation!;
+    expect(recommendation.decision.iceDestination).toEqual(row.result);
+    expect(w.observation!.procedure).toBe("plan_competition");
+    expect(choice.bindings[choice.reference]!.site).toBe("hq");
+    expect(selected.site).toBe(target);
+    expect(w.comparison!.winner).toMatchObject({
+      module: "corp.defend_servers",
+      plan: selected.plan,
+      candidate: selected.candidate,
+      stepFingerprint: selected.step,
+      actionId: selected.action,
+    });
+    // Alternative frames can admit the actual ICE through a different
+    // service. Bind its exact native command, source and destination.
+    expect(w.domain!.legalIce).toContainEqual({
+      actionId: selected.action,
+      ice: recommendation.decision.scoreInstall!.ice,
+      fort: target,
+    });
+    if (target === "rd")
+      expect(w.domain!.band.decision?.iceDestination).toBeUndefined();
+    const explained = explainCorpDecisions(batch).find((d) => d.index === w.index)!;
+    expect(explained.execution.action).toBe(selected.action);
+    expect(explained.iceDestination).toMatchObject({
+      execution,
+      target: "hq",
+      appliedTarget: target,
+      result: { status: "decided", choice: "central" },
+    });
+    // Keep the new binding intact but remove the original comparison.
+    delete w.observation!.iceRecommendation;
+    expect(() => explainCorpDecisions(batch)).toThrow("ice_procedure");
+  },
+  30000,
+);
 
 function opening(
   suffix: number,
@@ -459,10 +547,12 @@ it("finds the last-click agenda newly offered after an operation without pricing
     expect.arrayContaining([
       {
         path: ["play_operation", "install_card"],
+        free: 8,
         total: expect.closeTo(0.6, 6),
       },
       {
         path: ["play_operation", "gain_credit"],
+        free: 9,
         total: expect.closeTo(-16.4, 6),
       },
     ]),

@@ -310,6 +310,17 @@ function createIceDestinationTrial(
     // Only the owner of the cached comparison can attest that neither
     // planner pass reached it. An open price is already a comparison.
     uncompared: () => (cache ? undefined : reference),
+    verify(input: AiDecisionInput, result: IceDestinationResult) {
+      if (
+        input.matchId !== origin.matchId ||
+        input.decisionId !== origin.decisionId ||
+        input.actionNumber !== origin.actionNumber ||
+        input.playerView.stateVersion !== origin.playerView.stateVersion ||
+        cache?.result !== result
+      )
+        throw Error("corp_ice_destination:result_binding");
+      return reference;
+    },
     compare(
       input: AiDecisionInput,
       offers: CorpAllocationOffers,

@@ -169,7 +169,7 @@ it.each([
 });
 
 // The exposed HQ needs immediate protection. Behind a second Corridor,
-// preparation can break a real tie without changing the linear price.
+// both the scoring deadline and the value of holding the agenda matter.
 it.each([
   { cash: 13, covered: false },
   { cash: 13, covered: true },
@@ -205,14 +205,16 @@ it.each([
   });
   if (!options.covered) {
     expect(c.selected).toBe(hq.index);
-    expect(hq.total - fort.total).toBe(39);
+    expect(hq.demand?.price).toBe(3);
+    expect(fort.demand?.price).toBe(0);
+    expect(hq.total - fort.total).toBe(39 - hq.demand!.price);
   } else {
     expect(existing.preparation).toMatchObject({
       status: "known",
       defended: null,
     });
-    expect(existing.total).toBe(fort.total);
     if (options.cash === 16) {
+      expect(existing.total).toBe(fort.total);
       // Neither location covers all three attacks. Don't invent a winner
       // between equal deadlines just because one spare credit remains.
       expect(fort.preparation).toMatchObject({ margin: -1 });
@@ -220,11 +222,20 @@ it.each([
         "tieBreak.method",
         "prepared_fort_deadline",
       );
-    } else {
+    } else if (options.cash === 17) {
       expect(c.selected).toBe(fort.index);
-      expect(c.competition).toMatchObject({
-        tieBreak: { method: "prepared_fort_deadline", selected: fort.index },
+      expect(fort.hold).toMatchObject({
+        balance: 0,
+        credited: 6,
+        counted: true,
       });
+      expect(existing.hold).toMatchObject({
+        balance: -1,
+        credited: 0,
+        counted: false,
+      });
+      expect(fort.total - existing.total).toBe(6);
+      expect(c.competition).not.toHaveProperty("tieBreak");
       expect(summary.owner).toBe("corp.defend_servers");
       expect(summary.route).toMatchObject({
         actionId: summary.choice,
@@ -241,6 +252,12 @@ it.each([
       expect(() => validateCompetitionPriceReceipt(tampered)).toThrow(
         "prepared_fort_tie",
       );
+    } else {
+      expect(existing.total).toBe(fort.total);
+      expect(c.selected).toBe(fort.index);
+      expect(c.competition).toMatchObject({
+        tieBreak: { method: "prepared_fort_deadline", selected: fort.index },
+      });
     }
   }
   verifyReplay(start, state);

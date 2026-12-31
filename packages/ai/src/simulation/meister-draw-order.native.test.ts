@@ -1,6 +1,7 @@
 import { validateGameState } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
+import * as positions from "../plans/corp-position-search";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
 import { validateCompetitionPriceReceipt } from "./corp-plan-comparison-explanation";
@@ -53,7 +54,41 @@ it.each([
         const action = summary.legal.find((a) => a.id === summary.choice)!;
         return { after, action, comparison, resolution: summary.resolution };
       };
-      const first = click(start);
+      const live = click(start);
+      expect(live.action).toMatchObject({ definition: 449, target: "rd" });
+      const winner = live.comparison.competition!.rows!.find(
+        (r) => r.index === live.comparison.selected,
+      )!;
+      expect(winner.total).toBe(-50);
+      expect(winner.endings).toContainEqual(
+        expect.objectContaining({
+          path: ["install_card", "gain_credit", "gain_credit"],
+          total: -50,
+        }),
+      );
+      expect(live.comparison.competition).not.toHaveProperty("drawOrder");
+      verifyReplay(start, live.after);
+      // Isolate the draw versus payout comparison on its measured path.
+      // The unrestricted search above also considers saving both clicks.
+      releaseAiMatchRuntime(start.matchId);
+      const siblings = positions.completedSiblings;
+      const probe = vi
+        .spyOn(positions, "completedSiblings")
+        .mockImplementation((roots, collection) =>
+          siblings(roots, collection).filter(
+            ({ outlook }) =>
+              collection !== "competition" ||
+              outlook.steps.map((s) => s.type).join(",") !==
+                "install_card,gain_credit,gain_credit",
+          ),
+        );
+      const first = (() => {
+        try {
+          return click(start);
+        } finally {
+          probe.mockRestore();
+        }
+      })();
       expect(first.action.type).toBe("draw_card");
       const receipt = first.comparison.competition!;
       if (!("drawOrder" in receipt) || !receipt.drawOrder)

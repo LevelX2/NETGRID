@@ -10,8 +10,15 @@ import { priceDrawOrder } from "./corp-draw-order";
 import { preparedAgendaDeadlines } from "./corp-fort-value";
 import { fortContribution } from "./corp-fort-opportunity";
 import { planInstanceIdForProposal } from "../plans/plan-instance";
+import {
+  isAgendaTransferLayer,
+  isFortReuse,
+  strategicRole,
+} from "../plans/corp-strategic-offers";
+import type { CorpStrategyProbe } from "../plans/corp-strategy-probe";
 import { provesRdPriorityChange } from "./corp-rd-priority-receipt";
-import type { CorpStrategyBatch } from "./corp-strategy-recorder";
+import type { CorpStudyBatch } from "./corp-agenda-recorder";
+import type { CorpDecisionObservation } from "../plans/corp-decision-observation";
 import {
   economicOpportunityForOffer,
   planPriceSlots,
@@ -30,17 +37,79 @@ import {
   protectedScoreInsteadOfSearch,
   protectedAdvanceTie,
   fundedSearchTie,
-  transferRankingRows,
+  eligiblePlanPrices,
+  reviewPlanSwitch,
 } from "./corp-plan-ranking";
 import { independentSearchLimit } from "../plans/corp-position-search";
 
-type Frame = CorpStrategyBatch["windows"][number];
-type Receipt = NonNullable<
-  NonNullable<Frame["domain"]>["search"]["strategicChoice"]
->;
+type Observation = CorpDecisionObservation;
+type Search = NonNullable<CorpStrategyProbe["search"]>;
+type Receipt = NonNullable<Search["strategicChoice"]>;
 
-type Observation = NonNullable<Frame["observation"]>;
+// The recorder checks a single choice before a batch exists. The later
+// explanation also needs the recorded execution and the observed window.
+type Frame = {
+  index: number;
+  before: { stateVersion: number };
+  observation?: Observation;
+  domain: Required<Pick<CorpStrategyProbe, "final" | "resources" | "legalIce">> | null;
+  comparison: { winner: Search["heads"][number] } | null;
+};
+type ComparisonBatch = {
+  study: Pick<CorpStudyBatch, "agendaWindows" | "finalStateHash">;
+  windows: readonly Frame[];
+  planExecutions?: readonly PlanExecution[];
+};
 type Outlook = NonNullable<Receipt["options"][number]["outlook"]>;
+
+// The last-click agenda price has its own reserve and no search coverage
+// vector. Its independent action reviews still bind the chosen command.
+export function usesIndependentExecution(c: Receipt) {
+  return !c.block && (
+    c.independentComparison === true ||
+    (c.competition?.basis === "agenda" && !!c.actionReviews)
+  );
+}
+
+// hqTransfer records an available alternative. Only a selected transfer
+// must prove the agenda's destination. Other actions retain their own
+// execution rights, even in a mixed P3 comparison.
+export function matchesIndependentExecution(
+  c: Receipt,
+  head: Search["heads"][number],
+  legalIce: NonNullable<CorpStrategyProbe["legalIce"]>,
+) {
+  const link = c.bindings[c.selected];
+  const option = c.options[c.selected];
+  const ice = legalIce.find((a) => a.actionId === head.actionId);
+  const row = c.competition?.rows?.find((r) => r.index === c.selected);
+  return !!(
+    link && option && c.competition &&
+    link.action === head.actionId &&
+    link.candidate === head.candidate &&
+    link.plan === head.plan &&
+    link.root === head.rootPlan &&
+    link.need === head.need &&
+    link.priority === head.priority &&
+    link.step === head.stepFingerprint &&
+    link.invocation === head.invocation &&
+    option.provider === strategicRole(head.module) &&
+    head.root && option.role === strategicRole(head.root) &&
+    (!ice || ice.fort === link.site) &&
+    (!head.centralInstall ||
+      (ice?.fort === head.centralInstall.fort &&
+        ice.ice === head.centralInstall.ice &&
+        option.site === ice.fort)) &&
+    c.actionReviews?.some(
+      (review) => review.action === link.action && review.slots.includes(c.selected),
+    ) &&
+    (c.reference === c.selected ||
+      (row?.hqTransfer !== "unproved" &&
+        (!c.hqTransfer ||
+          !(isAgendaTransferLayer(option) || isFortReuse(option)) ||
+          row?.hqTransfer === "secured")))
+  );
+}
 
 export function matchesPlanPreview(
   p: Observation["previews"][number],
@@ -61,7 +130,7 @@ export function matchesPlanPreview(
 // The planner already priced the endings. Bind its original slots to the
 // commands actually applied, including a confirmed prefix before replanning.
 function executionOf(
-  batch: CorpStrategyBatch,
+  batch: ComparisonBatch,
   c: Receipt,
   execution: PlanExecution,
 ) {
@@ -294,6 +363,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
     const source = c.options[c.reference]!;
     if (!independent || c.block || !rows || search || ice ||
         reason !== "change" || !hidden.includes(c.reference) ||
+        scoreOverSearch.index !== c.selected ||
         source.defense?.kind !== "score_protection_draw" ||
         source.defense.phase !== "draw_for_ice" ||
         source.outlook?.stop !== "information_boundary" ||
@@ -314,7 +384,8 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
       receipt.tieBreak?.method === "direct_development")
       ? receipt.tieBreak
       : undefined;
-  if (JSON.stringify(paidTie) !== JSON.stringify(recordedTie))
+  if (JSON.stringify(paidTie) !== JSON.stringify(recordedTie) ||
+      (paidTie && paidTie.selected !== c.selected))
     throw Error("corp_explanation:funded_search_anchor");
   if (search) {
     const source = c.options[c.reference]!;
@@ -446,6 +517,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
             (row.endings &&
               !row.endings.some(
                 (end) =>
+                  !end.excluded &&
                   end.total === row.total &&
                   end.free === c.options[row.index]!.outlook?.after.free &&
                   JSON.stringify(end.fort) === JSON.stringify(row.fort) &&
@@ -465,9 +537,65 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
     c.values?.some((v, i) => v !== rows?.[i]?.total)
   )
     throw Error("corp_explanation:competition_prices");
+  const prior = rows?.find((row) => row.index === c.reference);
+  if (receipt.basis === "agenda" && reason === "change" && usesIndependentExecution(c)) {
+    const chosen = rows?.find((row) => row.index === c.selected);
+    if (!rows || !prior || !chosen || leaders.length !== 1 || leaders[0] !== c.selected)
+      throw Error("corp_explanation:agenda_selection");
+    const review = reviewPlanSwitch(chosen, prior, rows, {
+      freeComparison: !c.preStage2,
+    });
+    if (
+      review.reason !== "change" ||
+      JSON.stringify(review.risk) !==
+        JSON.stringify("risk" in receipt ? receipt.risk : undefined)
+    )
+      throw Error("corp_explanation:agenda_risk");
+  }
+  const comparison =
+    !c.block && !c.preStage2 &&
+    (independent || (receipt.basis === "agenda" && !!c.actionReviews))
+      ? {
+          pointsNeeded: "switchThreshold" in receipt ? receipt.switchThreshold : undefined,
+          centralOptions: c.options,
+          independentActions: independent,
+          freeComparison: true,
+        }
+      : undefined;
   const admissible = rows
-    ? transferRankingRows([...rows], c.reference)
+    ? eligiblePlanPrices([...rows], c.reference, comparison)
     : undefined;
+  if (
+    JSON.stringify(admissible?.rejected ?? []) !==
+    JSON.stringify("switchExcluded" in receipt ? (receipt.switchExcluded ?? []) : [])
+  )
+    throw Error("corp_explanation:switch_risk");
+  for (const row of rows ?? []) {
+    for (const end of row.endings ?? []) {
+      if (!end.excluded) {
+        if (end.total > row.total) throw Error("corp_explanation:ending_price");
+        continue;
+      }
+      const { reason, ...proof } = end.excluded;
+      if (
+        !comparison || !prior || prior === row ||
+        row.total <= prior.total + 1e-9 ||
+        reason === "change" ||
+        reviewPlanSwitch(
+          {
+            ...proof,
+            index: row.index,
+            total: end.total,
+            ...(row.centralTarget ? { centralTarget: row.centralTarget } : {}),
+          },
+          prior,
+          rows!,
+          comparison,
+        ).reason !== reason
+      )
+        throw Error("corp_explanation:ending_risk");
+    }
+  }
   if (
     JSON.stringify(admissible?.excluded ?? []) !==
     JSON.stringify(
@@ -548,8 +676,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
           (partial &&
             (!coverage[row.index]?.firstMeasured ||
               !row.endings?.length ||
-              row.endings.length > coverage[row.index]!.visits ||
-              row.total !== Math.max(...row.endings.map((end) => end.total)))),
+              row.endings.length > coverage[row.index]!.visits)),
       )
     )
       throw Error("corp_explanation:comparison_coverage");
@@ -643,7 +770,6 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
     )
       throw Error("corp_explanation:draw_order");
   }
-  const prior = rows?.find((row) => row.index === c.reference);
   if (retained) {
     const kept = rows?.find((r) => r.index === retained.selected);
     if (
@@ -681,7 +807,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
   if ("tieBreak" in receipt && receipt.tieBreak?.method === "funded_turn") {
     const expected =
       prior && admissible && c.independentComparison && !c.block
-        ? fundedTurnTie(leading, prior, c)
+        ? fundedTurnTie(leading, prior, c, c.preStage2)
         : undefined;
     if (
       !expected ||
@@ -693,7 +819,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
   if ("tieBreak" in receipt && receipt.tieBreak?.method === "trash_effort") {
     const expected =
       prior && admissible && c.independentComparison && !c.block
-        ? placementTie(leading, prior, rows!, c)
+        ? placementTie(leading, prior, rows!, c, c.preStage2)
         : undefined;
     if (
       !expected ||
@@ -791,7 +917,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
 // A plan competition has its own receipt. A missing full vector can mean
 // a partial decision, a tie, a veto, or a wholly open comparison.
 export function explainPlanCompetition(
-  batch: CorpStrategyBatch,
+  batch: ComparisonBatch,
   w: Frame,
   c: Receipt,
 ) {
@@ -817,6 +943,9 @@ export function explainPlanCompetition(
     c.paths?.measured ||
     c.measuredTrial ||
     c.agendaAfterIce ||
+    (usesIndependentExecution(c) && c.reference !== c.selected &&
+      (!w.comparison || !w.domain ||
+        !matchesIndependentExecution(c, w.comparison.winner, w.domain.legalIce))) ||
     c.bindings.some(
       (binding, i) =>
         !w.observation!.legal.some(

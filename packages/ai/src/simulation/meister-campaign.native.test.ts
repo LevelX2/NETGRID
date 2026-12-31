@@ -54,13 +54,23 @@ it("C compares the carried campaign with all measured leaders in both offer orde
     expect(reference.economicOpportunity?.kind).toBe("deferred_campaign");
     // Check the older strict-leader rule separately. The larger search now
     // reaches the campaign's payoff, so that rule must not decide this turn.
-    const weaker = c.rows!.find((r) => r.total < reference.total)!;
-    const former = c.rows!.filter(
-      (r) =>
-        r === weaker ||
-        r.economicOpportunity?.kind === "residual_credit" ||
-        r.economicOpportunity?.kind === "credit_diversion_setup",
-    );
+    // Lower only liquidity by one point in this controlled ranking input.
+    const weaker = {
+      ...reference,
+      total: reference.total - 1,
+      components: {
+        ...reference.components,
+        liquidity: reference.components.liquidity - 1,
+      },
+    };
+    const former = [
+      weaker,
+      ...c.rows!.filter(
+        (r) =>
+          r.economicOpportunity?.kind === "residual_credit" ||
+          r.economicOpportunity?.kind === "credit_diversion_setup",
+      ),
+    ].sort((a, b) => a.index - b.index);
     expect(former).toHaveLength(3);
     const isolated = rankCorpPlans(
       former,

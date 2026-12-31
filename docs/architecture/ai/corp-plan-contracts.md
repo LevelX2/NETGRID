@@ -557,8 +557,23 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl. Für den [zwe
    Fortbau, Verteidigung und Wirtschaft wertet er alle in der begrenzten Suche
    erreichten, vom jeweiligen Modul geprüften Zugenden mit
    [derselben Formel](../../../packages/ai/src/simulation/corp-linear-comparison.ts).
-   Das beste Ende vertritt den Anfang. Mehrere Enden verschaffen ihm keine
-   zusätzlichen Stimmen. Die unabhängige Suche betrachtet gewöhnlich vier
+   Im freien Vergleich von Maestro vertritt das beste **zulässige** Ende
+   die Bindung, wenn es die messbare Referenz strikt verbessert. Die
+   [Auswahl](../../../packages/ai/src/simulation/corp-plan-competition.ts)
+   hält die bisherige Wahl und die gemeinsam betrachteten Gefahren fest.
+   Sie prüft einen solchen Wechsel bereits vor der Reduktion der Enden.
+   Die [Rangfolge](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+   prüft die verbliebenen Bindungen vor der Zusammenfassung gleicher
+   Befehle. Eine gesperrte Spitze darf einen eigenständig besseren sicheren
+   Weg weder im selben Befehl noch bei einem anderen verdrängen. Bleibt
+   kein belegter besserer Weg, bleibt die Ablehnung der Spitze erklärbar.
+   Eine von mehreren Wegen geteilte Gefahr bleibt wirksam. Für die
+   Haltealternative derselben Agenda zählt weiterhin die ursprünglich
+   gemessene Spitze, auch wenn sie selbst nicht gewählt werden darf.
+   Die Referenz, ein offener Nachweis, ein Gleichstand und der gebundene
+   Sondervergleich zum Schutz von F&E behalten jeweils ihre eigenen Regeln.
+   Mehrere Enden verschaffen einem Anfang keine zusätzlichen Stimmen.
+   Die unabhängige Suche betrachtet gewöhnlich vier
    Schritte je Weg. Nur wenn eine Operation die verbleibenden Klicks in
    der Engine tatsächlich erhöht, darf sie einen fünften Schritt und
    anschließend eine kostenlose Wertung prüfen. Nach einem ICE-Einbau
@@ -610,7 +625,8 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl. Für den [zwe
    [erste native Schritt](../../../packages/ai/src/plans/corp-position-search.ts)
    die inaktive Karte am Ziel belegen. H vergleicht dann die messbaren
    Folgen des Einbaus auch bei offener späterer Aktivierung. Derselbe
-   Befehl erhält unabhängig vom Anbieter nur einen Platz. Ein Austausch
+   Befehl zählt bei der Wahl nur einmal. Die Ausführungsrechte seiner
+   verschiedenen Bindungen bleiben getrennt. Ein Austausch
    mit unbekanntem Verlust bleibt ohne Preis. Eine spätere Ermäßigung
    oder Schutzwirkung braucht einen eigenen Nachweis.
 4. Beim [Einbau am letzten Klick](#einbau-am-letzten-klick) tragen Einbau,
@@ -2039,10 +2055,17 @@ gleichem Maximalverlust und höchstens gleicher Exposition fortbestehen
 lassen. Der Vergleich verwendet das tatsächliche Abwarten.
 
 [Reservierungen](../../../packages/ai/src/runtime/corp-scoreline/score-hand-support.ts)
-behalten ausführbare Projekte und aktuelle Abschlüsse. Ein verschobener
-Einbau, eine Schutzanforderung oder eine Finanzierungslücke allein sperren
-den Platz nicht. Eine gebundene Fortsetzung, ein konkreter Aufbau,
-kurzfristige Finanzierung oder aktuell belegter Schutz können ihn sichern.
+behalten ausführbare Projekte und aktuelle Abschlüsse. Oldboy hält
+vorbereitete Standorte für geplante Agenda-Einbauten frei. Globale
+ICE-Unterstützung darf einen blockierten Platz ohne gebundene Fortsetzung
+oder Finanzierungsziel nutzen, wenn das vorhandene ICE nach Einbau und
+Rez der Unterstützung einen direkten Run ohne Vorbereitung sicher stoppt.
+Ein vorbereiteter Run kann die Agenda dort weiterhin gefährden. Maestro H
+vergleicht auch andere Einbauten an ungebundenen Standorten ohne diese
+Bedingung. Ein Finanzierungsziel allein bindet
+bei ihm den Platz nur bei einer offenen Lücke mit kurzfristiger Frist.
+Eine gebundene Fortsetzung, ein konkreter Aufbau oder aktuell belegter
+Schutz können ihn ebenfalls sichern.
 Die Anforderung an die Abwehr bleibt separat bestehen. Ohne feste Bindung
 reserviert H von den verbleibenden Standorten höchstens einen. Er vergleicht
 Ausführbarkeit, finanzierten Schutz, bezahlbares ICE, verbleibende
@@ -8904,6 +8927,18 @@ veraltete Bindungen scheitern fail-closed. Die menschliche Zahlung bleibt
 regellegal; Engine-Ausführung und Zielprüfung bleiben unverändert maßgeblich.
 
 ### Vertikale Implementierung von Ambush und Bluff
+
+Für die Rücknahme einer installierten Karte ins HQ führt die konkrete
+Semantik `corp_board.return_installed_card_to_hq`. Das Fallenmodul kann
+ein bestimmtes Ziel für seinen Plan anfordern. Andere Ziele derselben
+Fähigkeit verwirft es dann ausdrücklich. Ohne solchen Auftrag verwirft
+das Handmodul die ungebundene Rücknahme. Das gilt auch bei
+*Cowboy-Sysop*, dessen Fähigkeit technisch als `gain_credit` angeboten
+wird. Sie ist kein Einkommen. Die [Abdeckungsprüfung](../../../packages/ai/src/plans/corp-turn-planning-coverage.ts)
+erkennt genau diese beiden Zuständigkeiten für die Rücknahme an.
+[Die Tests](../../../packages/ai/src/plans/corp-turn-planning-coverage.test.ts)
+prüfen den zulässigen Plan, beide Ablehnungen und die falsche Zuordnung
+zur Wirtschaft.
 
 Öffentliche Programm- und Hardware-Trash-Choices eines installierten
 Zugriffseffekts gehören ebenfalls dem Ambush-Owner. Er prüft Quellkarte,

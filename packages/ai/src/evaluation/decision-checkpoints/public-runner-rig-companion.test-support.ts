@@ -43,6 +43,13 @@ export function withPublicRunnerRigCompanion(
   return checkpoint;
 }
 
+// The staged breaker costs two credits. Keep the public card in place but
+// make its immediate installation unaffordable for this five-credit control.
+export function hqFundingCompanion(checkpoint: AiDecisionCheckpointV1) {
+  checkpoint.engine.testOnlyGameState.runner.credits = 1;
+  return withPublicRunnerRigCompanion(checkpoint);
+}
+
 export function expectConcealedRunnerFutureQuotesClosed(
   checkpoint: AiDecisionCheckpointV1,
 ): void {

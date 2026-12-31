@@ -31,7 +31,12 @@ function cash(step: CorpTurnStep): CorpTurnStep {
   };
 }
 
-function decide(state: State, reverse: boolean, head?: string) {
+function decide(
+  state: State,
+  reverse: boolean,
+  head?: string,
+  method?: choices.CorpSearchMethod,
+) {
   const original = search.positionOutlooks;
   const project =
     head &&
@@ -55,6 +60,9 @@ function decide(state: State, reverse: boolean, head?: string) {
       true,
       true,
       reverse,
+      false,
+      undefined,
+      method,
     );
     const c = summary.probe.search!.strategicChoice!;
     const { rows, top, reason } = validateCompetitionPriceReceipt(c);
@@ -97,6 +105,147 @@ function remote(start: State) {
   )!;
   return read(start, "corp", "install_card", wall, "new_remote");
 }
+
+// The contract of this private baseline is the decision at 04dd51e527.
+// Keep today's Engine, owner facts and exact bindings. Never import an
+// action identifier or a future command from the earlier execution.
+function earlierH(state: State, head?: string) {
+  const result = decide(state, false, head, "pre_stage_2");
+  const { c, summary, selected } = result;
+  expect(c.preStage2).toBe(true);
+  expect(c.commandGroups).toBeUndefined();
+  expect(summary.observation!.search).toBeUndefined();
+  expect(summary.owner).toBe("corp.defend_servers");
+  const binding = c.bindings[c.selected]!;
+  expect(binding).toMatchObject({
+    root: summary.plan,
+    plan: summary.plan,
+    need: null,
+    action: selected.id,
+    site: selected.target,
+  });
+  const selectedHead = summary.probe.search!.heads.find(
+    (h) => h.candidate === binding.candidate,
+  );
+  expect(selectedHead).toMatchObject({
+    rootPlan: binding.root,
+    plan: binding.plan,
+    module: summary.owner,
+    step: summary.step,
+    stepFingerprint: binding.step,
+    invocation: binding.invocation,
+    actionId: selected.id,
+  });
+  expect(summary.route).toMatchObject({
+    actionId: selected.id,
+    stateVersion: state.stateVersion,
+    planInstanceId: summary.plan,
+    stepId: summary.step,
+    capabilityId: "allocate_server_defense",
+  });
+  return result;
+}
+
+it.each([45, 46] as const)(
+  "reproduces the free pre-stage-2 HQ opening and bound remainder with %i cards",
+  (rd) => {
+    const start = meisterOpening(rd);
+    releaseAiMatchRuntime(start.matchId);
+    try {
+      const wall = earlierH(start);
+      expect(wall.selected).toMatchObject({ definition: 450, target: "hq" });
+      expect(wall.price(wall.c.selected).total).toBe(-9);
+      expect(wall.summary.legal).toHaveLength(17);
+      expect(wall.rows).toHaveLength(15);
+      const asset = earlierH(wall.after);
+      expect(asset.selected).toMatchObject({
+        type: "install_card",
+        definition: 529,
+        target: "new_remote",
+      });
+      const rez = earlierH(asset.after);
+      expect(rez.selected).toMatchObject({
+        type: "rez_card",
+        source: asset.selected.source,
+        target: "r1",
+      });
+      const corridor = earlierH(rez.after);
+      expect(corridor.selected).toMatchObject({
+        definition: 451,
+        target: "r1",
+      });
+      expect(corridor.after.corp).toMatchObject({ clicks: 0, credits: 8 });
+      expect(
+        corridor.after.corp.servers.find((s) => s.id === "r1"),
+      ).toMatchObject({
+        root: [asset.selected.source],
+        ice: [corridor.selected.source],
+      });
+      verifyReplay(start, corridor.after);
+    } finally {
+      releaseAiMatchRuntime(start.matchId);
+    }
+  },
+);
+
+it.each([45, 46] as const)(
+  "separates the pre-stage-2 construction price from today's free remainder with %i cards",
+  (rd) => {
+    const start = meisterOpening(rd);
+    const wall = remote(start);
+    releaseAiMatchRuntime(start.matchId);
+    try {
+      // Only this first projection has a controlled suffix. All actual
+      // decisions are free and carry the selected plan's memory forward.
+      const first = earlierH(start, wall.actionId);
+      expect(first.selected.id).toBe(wall.actionId);
+      expect(first.c.bindings[first.c.selected]!.additionalDefense).toBe(true);
+      expect(first.price(first.c.selected).total).toBeCloseTo(
+        -9 + 3 * (4 / rd),
+      );
+      const forecast = first.summary.currentCommitment!.corpForecastTie!;
+      expect(forecast.expected.fort).toMatchObject({
+        site: "r1",
+        ice: [wall.source],
+        earlier: 4 / rd,
+      });
+      const next = earlierH(first.after);
+      expect(next.summary.previousCommitment?.corpForecastTie).toEqual(
+        forecast,
+      );
+      expect(next.review).toBeUndefined();
+      expect(next.reason).toBe("tie");
+      const money = next.price(next.slot("gain_credit"));
+      expect(money.fort).toBeUndefined();
+      expect(money.total).toBe(-6);
+      expect(next.price(next.c.selected).total).toBe(money.total);
+      expect(next.selected).toMatchObject({ definition: 451, target: "hq" });
+      const last = earlierH(next.after);
+      expect(last.selected).toMatchObject({ definition: 529, target: "r1" });
+      expect(last.after.corp).toMatchObject({ clicks: 0, credits: 9 });
+      verifyReplay(start, last.after);
+
+      // Compare from the same free construction on the same board. The
+      // current H variant prices the already installed ICE once per choice.
+      releaseAiMatchRuntime(start.matchId);
+      const current = decide(start, false, wall.actionId, "reference");
+      expect(current.summary.after).toEqual(first.summary.after);
+      expect(current.c.bindings[current.c.selected]).toEqual(
+        first.c.bindings[first.c.selected],
+      );
+      const gain = decide(current.after, false, undefined, "reference");
+      expect(gain.c.preStage2).toBeUndefined();
+      expect(gain.selected.type).toBe("gain_credit");
+      expect(gain.price(gain.c.selected).total).toBeCloseTo(-6 + 3 * (4 / rd));
+      const finish = decide(gain.after, false, undefined, "reference");
+      expect(finish.selected.type).toBe("gain_credit");
+      expect(finish.after.corp).toMatchObject({ clicks: 0, credits: 11 });
+      verifyReplay(start, finish.after);
+    } finally {
+      releaseAiMatchRuntime(start.matchId);
+    }
+  },
+);
 
 const cases = [8, 9, 10].flatMap((credits) =>
   [false, true].map((reverse) => ({ credits, reverse })),
