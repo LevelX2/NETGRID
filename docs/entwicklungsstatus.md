@@ -123,8 +123,14 @@ for installing Cascade. Dot received three P2 implementation tasks. U41
 will consolidate 15 functions into two readers. U42 and U43 will narrow
 virus rule lookups for access, public counter labels and hand size.
 The measured reduction in entries inspected does not establish a general
-speedup for complete actions. P25 awaits local review. P26 through P29
-remain P3 follow-ups.
+speedup for complete actions.
+[P25](architecture/engine/proper-engine.md#lokale-abnahme-von-p25)
+confirmed all 13 paired decisions after Meister stage 3. Fact reuse
+reduced computations from 146 to 64 in the two Corp main-phase cases.
+Dot received two P2 tasks to avoid unnecessary Runner input copies (U44)
+and reuse side-specific event history in simulations (U45). Their effect
+on complete decisions remains to be measured on the patches.
+P26 through P29 remain P3 follow-ups.
 
 ### Better Tests
 

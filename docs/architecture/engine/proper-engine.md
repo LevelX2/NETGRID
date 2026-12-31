@@ -130,8 +130,8 @@ bleiben vom historischen Prüfumfang getrennt.
   `main` integriert. Die [25 älteren Rückgaben](#lokale-abnahme-der-25-älteren-rückgaben)
   sind abgenommen. [U40](#lokale-abnahme-von-u40) ist mit `3547de92d2` auf
   lokalem `main` integriert. [P22 bis P24](#lokale-abnahme-von-p22-bis-p24)
-  sind abgenommen. U41 bis U43 liegen bei Dot. P25 ist geliefert und
-  lokal noch zu prüfen. P26 bis P29 bleiben P3.
+  sowie [P25](#lokale-abnahme-von-p25) sind abgenommen. U41 bis U45
+  liegen als P2 bei Dot. P26 bis P29 bleiben P3.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -175,7 +175,7 @@ stimmen mit den Ergebnisprüfsummen und den neu berechneten Medianen
 | --- | --- |
 | P06 | Acht Familien nutzen gemeinsame Funktionen, zwei weitere sind durch U27 und U28 behandelt. P27 prüft die zwei verbleibenden Familien. |
 | P08 | Bei null Zählern bleibt es bei 971 betrachteten Einträgen, bei positivem Bestand sinkt die Zahl im Vergleich von 1.942 auf 971. U27 belegt die Umsetzung. Für Rig und Forts ist keine weitere doppelte Ausführung belegt. P24 misst andere Aufrufe. |
-| P09 | Die längere Zahlung war im begrenzten Versuch 11,7 Prozent langsamer. P25 prüft die Übertragbarkeit auf vollständige Entscheidungen. Spätere Änderungen der KI aus Projekt Meister bei der lokalen Auswertung berücksichtigen. |
+| P09 | Die längere Zahlung war im begrenzten Versuch 11,7 Prozent langsamer. [P25](#lokale-abnahme-von-p25) bestätigt diese Verlangsamung für die vollständige gebundene Finanzierung nach Meister Etappe 3 nicht. |
 | P10 | Die geprüften Preise stimmen überein. P22 ergänzt private Antworten, Zahlungsunterbrechung, veraltete Aktionen und die Klickbelege aus RGE-04. |
 | P13 | 19 Kennungen stehen für 18 Ursachen. P28 übernimmt die sieben ungeprüften Hinweise und fünf Regelfragen. Die Wartungsfrage zur Aktionsverteilung bleibt an die nächste Erweiterung gebunden. |
 
@@ -222,7 +222,7 @@ Suchabläufe separat. Bei den Testhilfen bleiben nach dem Leerraumvergleich
 Alle neun Aufträge wurden am 31.12.2026 in dieser Reihenfolge freigegeben.
 Der [U40-Patch](#lokale-abnahme-von-u40) ist lokal abgenommen.
 Von den acht Analyseaufträgen sind [P22 bis P24](#lokale-abnahme-von-p22-bis-p24)
-abgenommen. Die Tabelle beschreibt den ursprünglichen Prüfumfang.
+und [P25](#lokale-abnahme-von-p25) abgenommen. Die Tabelle beschreibt den ursprünglichen Prüfumfang.
 Die [GitHub-Basis](https://github.com/LevelX2/NETGRID/commit/b7bebc6e68082953932f1c79787b03825dfdde26)
 unterscheidet sich bei der Engine ausschließlich durch die sechs lokalen
 Dateiänderungen aus U39 vom Prüfstand `2f4c072f6e`. Alle 26 Pfade von P29
@@ -340,6 +340,77 @@ nur in den zwei U40-Dateien. Die drei Patches werden unabhängig abgenommen.
 | [U41](https://chatgpt.com/space/page_77933eab2280819194c4a389a58b4d97) | G15 sowie G13 und G19 zusammenführen. Importreihenfolge, Diagnosezeitpunkt, Damage-Export, Sichtgrenzen und gedruckte Werte bewahren. |
 | [U42](https://chatgpt.com/space/page_7432a7fd37b08191804c5db8a5e40a38) | Crumble und Garbage In beim Zugriff und beim Root-Budget vorauswählen. Auch die äußere Vorschau und den Folgezugriff nach dem Upgrade bis zur einmaligen Abbuchung am Runende prüfen. |
 | [U43](https://chatgpt.com/space/page_80319451c5cc8191ac6db3e010450b2f) | Regelquellen für öffentliche Zählertexte und Gremlins-Handlimit vorauswählen. Beide vollständigen Sichten, verdeckte Vergleichsstellungen, fehlerhafte Metadaten und Purge prüfen. |
+
+#### Lokale Abnahme von P25
+
+Am 31.12.2026 auf `9d69985f32` mit Meister Etappe 3 geprüft.
+Alle 14 Anlagen stimmen mit den ausgewiesenen Prüfsummen überein.
+Die 40 Git-Objekte passen zur Analysebasis `b7bebc6e68`. Seitdem
+änderten sich unter diesen Pfaden der Korp-Planvertrag, die
+Planlaufzeit und der Zustandshash. Die lokale Wiederholung mit
+temporären Vitest-Proben bestätigte in allen 13 Vergleichspaaren
+die Strukturzähler und die vollständigen Entscheidungsergebnisse.
+Dazu gehören seitengerechte Eingaben, Angebote, Auswahl, Kosten,
+Ereignisse, beide Zufallsjournale und Replay. Bei gleicher Version
+blieben verdeckte Karten, geänderte Finanzierung und die getrennten
+Folgen von Verstärken und Brechen korrekt voneinander isoliert.
+
+**Entscheidungsrahmen.** Verglichen wurden dieselben vorbereiteten
+Stellungen ohne Wiederverwendung und mit dem bestehenden
+[Rahmen](../../../packages/engine/src/game/engine-fact-frame.ts).
+Die Zeit reicht vom Aufbau der KI-Eingabe bis zur nativen Ausführung.
+Lokale Mediane in Millisekunden aus sechs wechselnd angeordneten
+Paaren je Stellung nach Aufwärmung, insgesamt 48 Paare.
+
+| Stellung | Kurze Historie ohne / mit Rahmen | Lange Historie ohne / mit Rahmen |
+| --- | ---: | ---: |
+| Korp-Hauptphase | 242,72 / 149,77 | 210,18 / 148,16 |
+| Runner-Hauptphase | 20,20 / 23,01 | 17,34 / 20,42 |
+| ICE-Begegnung | 18,07 / 18,48 | 21,74 / 20,42 |
+| Gebundene Finanzierung | 14,02 / 14,10 | 17,81 / 16,63 |
+
+In der Korp-Hauptphase bleiben Rahmen und abgetrennte Historie erhalten.
+Bei 69 Treffern sanken die Faktenberechnungen von 146 auf 64 und die
+Aufrufe von `structuredClone` von 2.558 auf 1.159. Ein wiederverwendetes
+Ergebnis spart auch nachgelagerte Abfragen. Aus Dots Rohdaten wurden
+60 Zeitpaare und 144 Speicherpaare einschließlich Iris und Kontrollläufen
+nachgerechnet. Die unmittelbare Heap-Zunahme der Korp lag bei kontrollierter
+Speicherbereinigung im Median mit Rahmen bei rund 17 bis 18 MiB gegenüber
+43 MiB ohne Rahmen. Die Messung erfasst keine Speicherspitzen.
+
+**Zahlungsgrenze.** Die ursprüngliche Iris-Stellung hat keinen vorher
+gebundenen KI-Plan. Alle drei reinen Engine-Vergleiche einschließlich
+Replay bestanden lokal. Für die vollständige Entscheidung eröffnete
+eine kontrollierte vorherige KI-Suche mit Temple Microcode Outlet das
+Zahlungsfenster. Die KI setzte die Suche für einen Credit und einen Klick
+fort. Chiba Bank Account stand als Alternative zur Wahl. Dots Probe
+wechselte nach Aufbau der Eingabe von `hard` auf `normal`. Zwei lokale
+Gegenproben mit durchgehend normalem Profil bestätigten Auswahl und
+Endhashes. Die 11,7 Prozent aus P09 lassen sich auf diese vollständige
+Zahlungsentscheidung nicht übertragen.
+
+**P2-Umsetzungen bei Dot** auf [b75dc91a8c](https://github.com/LevelX2/NETGRID/commit/b75dc91a8c7d66e1121774ac782132d47a998e2e)
+mit identischem KI- und Engine-Code zum lokalen Prüfstand.
+
+- [U44](https://chatgpt.com/space/page_34b25a0dfd5c81918df066c5767040b7) soll im
+  [Eingabeaufbau](../../../packages/ai/src/runtime/ai-decision-input.ts)
+  unnötige Kopien vermeiden. In elf Runner-Vergleichen ergaben sich
+  bei drei Produktionen null Treffer, ein zusätzlicher Snapshot, drei
+  Vergleiche und zwei zusätzliche Kopien. Ohne Rahmen war der Aufbau
+  in 32 von 36 Zeitpaaren schneller. Für die vollständige Entscheidung
+  schwankt der Effekt. Echte Mehrfachleser und bereits aktive Rahmen
+  vor der Änderung eingrenzen und beim Umbau erhalten.
+- [U45](https://chatgpt.com/space/page_f59274ea36bc8191b414cadd51bb335f) soll die
+  [bestehende Chronik](../../../packages/ai/src/input-dto/chronicle.ts)
+  je [Simulationslauf](../../../packages/ai/src/simulation/ai-game-simulator.ts)
+  verwenden. Der lokale Versuch mit dem Simulationsbuilder ergab 18
+  gleiche Eingaben und zehn gleiche vollständige Entscheidungen.
+  Nach einem zusätzlichen Ereignis war eine Projektion statt 3, 13,
+  27 oder 85 nötig, bei Wiederholung keine. Beim Wechsel zum anderen
+  Zweig, Rücksprung und nach Freigabe wurde vollständig neu aufgebaut.
+  Auch bei 85 Ereignissen blieb die gesamte Historie erhalten, der
+  separate Ausschnitt umfasste 80. Die Anbindung in der Schleife,
+  Laufzeit und Speicherwirkung sind am Patch zu prüfen.
 
 ### Was die Dot-Aufträge abdecken
 
@@ -740,8 +811,8 @@ Begegnung von 27 auf neun. Die Anzahl der Zustandskopien bleibt gleich.
 Die nachgerechneten Mediane sinken für kurze und lange Begegnungsverläufe
 um 18,9 und 17,8 Prozent. Bei langer Zahlung steigt der Median um 11,7
 Prozent. Den Rahmen nur bei belegtem Nutzen erweitern. Speichergrößen
-sind Schätzungen. Der Vergleich mit verdeckten Karten bei gleicher Version
-und die Übertragbarkeit auf vollständige KI-Entscheidungen bleiben offen.
+sind Schätzungen. [P25](#lokale-abnahme-von-p25) ergänzt den Vergleich mit
+verdeckten Karten bei gleicher Version und vollständigen KI-Entscheidungen.
 
 **P10.** Die neun Endhashes im öffentlichen Replay-Protokoll stimmen mit
 dem Bericht überein. Für die geprüften Installationen, Rez-Kosten und
@@ -3018,9 +3089,9 @@ Beschleunigung für ganze Partien ableiten.
 **Weitere Messungen.** [O6](#o6-doppelte-abfragen-in-der-korp-vorschau)
 erfasst die Abrufe innerhalb einer konkreten Vorschau.
 [P09](#auswertung-von-p06-bis-p10-und-p13) vergleicht Hauptphase,
-ICE-Auswahl und Zahlung mit kurzer und langer Historie. Am konkreten
-Aufrufer noch den Speicherbedarf und die Kosten für Erzeugung, Vergleich,
-Kopie und Ereignisprojektion getrennt messen.
+ICE-Auswahl und Zahlung mit kurzer und langer Historie. [P25](#lokale-abnahme-von-p25)
+trennt am KI-Einstieg Speicherbedarf, Erzeugung, Vergleich, Kopien
+und Ereignisprojektion. U44 und U45 prüfen die Wirkung am jeweiligen Patch.
 Nur bei wiederholbarem Vorteil die Reichweite der Wiederverwendung
 ändern. Gleiche Version bei anderer Finanzierung, verdeckter Karte oder
 anderem Geschwisterzweig muss verschiedene Ergebnisse erlauben.
