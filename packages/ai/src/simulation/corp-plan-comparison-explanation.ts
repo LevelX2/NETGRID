@@ -310,7 +310,8 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
           (d) => d.index === c.reference && d.best,
         )) ||
       reason !==
-        (paidTie || prefersMeasuredPlan(rows, leaders, search, ice?.estimate)
+        (paidTie ||
+        prefersMeasuredPlan(rows, leaders, search, c.options, ice?.estimate)
           ? "change"
           : "conditional_reference")
     )
@@ -382,6 +383,17 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
           const sum = Object.values(row.components).reduce((a, b) => a + b, 0);
           return (
             row.index !== slots[j] ||
+            (row.siteUse &&
+              (row.index !== c.reference ||
+                !row.placement ||
+                c.bindings[row.siteUse.route]?.site !== row.placement.server ||
+                c.options[row.siteUse.route]?.investment !== "install_card" ||
+                !Number.isSafeInteger(row.siteUse.required) ||
+                row.siteUse.required < 1 ||
+                !Number.isSafeInteger(row.siteUse.balance) ||
+                row.siteUse.balance < 0 ||
+                rows.find((r) => r.index === row.siteUse!.route)?.schedule
+                  ?.points !== row.siteUse.points)) ||
             row.components.handTempo !== row.handTempo?.value ||
             (row.handTempo &&
               (!independent ||
@@ -460,7 +472,12 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
           typeof r.complete !== "boolean",
       ) ||
       receipt.projectionLimit === undefined ||
-      coverage.reduce((n, r) => n + r.visits, 0) > receipt.projectionLimit ||
+      coverage.reduce((n, r) => n + r.visits, 0) +
+        (rows?.reduce(
+          (n, row) => n + (row.placement?.activationVisits ?? 0),
+          0,
+        ) ?? 0) >
+        receipt.projectionLimit ||
       ![
         independentSearchLimit(c.options.length),
         independentSearchLimit(c.options.length, true),
@@ -622,7 +639,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
   if ("tieBreak" in receipt && receipt.tieBreak?.method === "trash_effort") {
     const expected =
       prior && admissible && c.independentComparison && !c.block
-        ? placementTie(leadingPlanPrices(admissible.eligible), prior)
+        ? placementTie(leadingPlanPrices(admissible.eligible), prior, rows!, c)
         : undefined;
     if (
       !expected ||

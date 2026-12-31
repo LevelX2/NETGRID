@@ -40,6 +40,12 @@ export type Price = {
   // A placement may tie on the measured board while having no priced
   // activation or future use. It must not restore a strictly worse prior.
   optionalPlacement?: true;
+  siteUse?: {
+    route: number;
+    required: number;
+    balance: number;
+    points: number;
+  };
   placement?: NonNullable<
     ReturnType<
       typeof import("../corp/defense/root-placement-value").assessRootPlacement
@@ -516,6 +522,7 @@ export function prefersMeasuredPlan(
   >[],
   leaders: readonly number[],
   site: "hq" | "rd",
+  options: readonly CentralOption[],
   estimate?: { value?: number; preservesReserve: boolean },
 ) {
   const best = leadingPlanPrices(rows);
@@ -529,6 +536,28 @@ export function prefersMeasuredPlan(
     (winner.attack.terminal && rows.some((r) => !r.attack.terminal))
   )
     return false;
+  const candidate = options[winner.index]!;
+  if (candidate.investment === "advance_card") {
+    const path = candidate.outlook;
+    const schedule = winner.schedule;
+    // Do not attribute a different project's score to the proposed marker.
+    if (
+      !path ||
+      path.before.agendas !== 1 ||
+      path.after.agendas !== 1 ||
+      path.steps.some(
+        (step) => step.type !== "advance_card" && step.type !== "gain_credit",
+      ) ||
+      schedule?.kind !== "next" ||
+      schedule.access !== 0 ||
+      rows.some(
+        (r) =>
+          r.attack.maximum < winner.attack.maximum ||
+          r.attack.exposure < winner.attack.exposure,
+      )
+    )
+      return false;
+  }
   if (winner.protected === false) {
     const trial = winner.contested;
     return (
@@ -1018,7 +1047,12 @@ function continuationTie(tied: Price[], prior: Price, index?: number) {
 
 // Compare the cost of removing useful investments only on otherwise
 // equivalent turn ends. A vacant score slot is not free storage.
-export function placementTie(tied: Price[], prior: Price) {
+export function placementTie(
+  tied: Price[],
+  prior: Price,
+  rows: Price[] = tied,
+  choice?: TurnChoice,
+) {
   const old = prior.placement;
   if (
     !old ||
@@ -1027,7 +1061,6 @@ export function placementTie(tied: Price[], prior: Price) {
     old.effort.route !== "readily_paid_trash" ||
     old.effort.fundingClicks !== 0 ||
     old.activation === undefined ||
-    old.effort.trashCredits > old.spent + old.activation ||
     !tied.every(
       (r) =>
         r.attack.terminal === prior.attack.terminal &&
@@ -1044,6 +1077,67 @@ export function placementTie(tied: Price[], prior: Price) {
     )
   )
     return;
+  // Preserve a single usable fort when the same campaign can be kept
+  // elsewhere at the same cash exposure. Replacing it later consumes
+  // the asset, not a second installation click. Never assume a safe run.
+  const use = prior.siteUse;
+  const route = use && rows.find((r) => r.index === use.route);
+  const base = choice?.options[prior.index]?.outlook;
+  if (
+    use &&
+    choice &&
+    base &&
+    use.balance >= 0 &&
+    !prior.hold?.counted &&
+    route &&
+    route.schedule?.points === use.points &&
+    base.after.attack &&
+    base.after.free >=
+      use.balance +
+        use.required -
+        1 +
+        route.schedule.floor +
+        Math.max(0, route.schedule.jointRez - base.after.attack.rez) &&
+    (route.protected === true ||
+      (route.contested?.funded && !route.contested.theftWins)) &&
+    (old.income?.cadence === "automatic_start_of_turn" || old.investment) &&
+    old.removal.funded?.netCostIfTrashed != null &&
+    old.removal.funded?.payable &&
+    old.removal.funded.cashSpent === 0 &&
+    old.effort.trashCredits > old.spent + old.activation
+  ) {
+    const matches = tied.filter((r) => {
+      const p = r.placement,
+        path = choice.options[r.index]?.outlook;
+      return (
+        p &&
+        p.source === old.source &&
+        p.server !== old.server &&
+        !p.reserved &&
+        !p.effort.iceProtection &&
+        p.activation === old.activation &&
+        p.spent === old.spent &&
+        p.removal.withoutRez?.payable &&
+        p.removal.withoutRez.netCostIfTrashed ===
+          old.removal.funded!.netCostIfTrashed &&
+        path?.stop === "turn_complete" &&
+        path.after.free === base.after.free &&
+        path.steps.length === base.steps.length &&
+        path.steps.slice(1).every((s) => s.type === "gain_credit")
+      );
+    });
+    if (matches.length === 1)
+      return {
+        linearLeaders: tied.map((r) => r.index),
+        selected: matches[0]!.index,
+        target: "asset" as const,
+        method: "trash_effort" as const,
+        comparisons: [
+          { against: prior.index, criterion: "preserve_score_site", delta: 1 },
+        ],
+      };
+  }
+  if (old.effort.trashCredits > old.spent + old.activation) return;
   // A passive effect survives a move of the same card only if its
   // projected benefit is preserved. Compare the affordable break both
   // before and after activation. No runner expenditure is guaranteed.
@@ -1212,6 +1306,24 @@ type TurnChoice = {
   bindings: readonly { action: string }[];
 };
 
+// Compare the same protected project at the same deadline. A spare
+// click could also earn one basic credit. Compare both margins after
+// that alternative use, without spending hypothetical income on ICE.
+function scoreMargin(row: Price) {
+  const p = row.schedule,
+    use = p?.opportunity;
+  if (
+    !p?.progress ||
+    !use?.sameInstalledAgenda ||
+    p.gainDebt ||
+    p.funding ||
+    row.attack.terminal ||
+    use.rdFollowUp?.status === "funded"
+  )
+    return;
+  return use.spareCredits + use.spareClicks;
+}
+
 // Apply only after the specialised comparisons. A tie between better
 // alternatives cannot promote a worse recommendation. A tied incumbent
 // retains its plan unless an equivalent cash or ICE line frees more money.
@@ -1222,8 +1334,13 @@ export function fundedTurnTie(tied: Price[], prior: Price, choice: TurnChoice) {
   if (base?.stop !== "turn_complete") return;
   const incumbent = tied.includes(prior);
   const head = base.steps[0]!;
+  const margin =
+    incumbent && head.type === "advance_card" && base.steps.length === 1
+      ? scoreMargin(prior)
+      : undefined;
   if (
     incumbent &&
+    margin === undefined &&
     head.type !== "gain_credit" &&
     !(head.type === "play_operation" && head.cashAfter > base.before.cash) &&
     !(
@@ -1244,7 +1361,15 @@ export function fundedTurnTie(tied: Price[], prior: Price, choice: TurnChoice) {
       (!r.attack.terminal || prior.attack.terminal) &&
       r.attack.maximum <= prior.attack.maximum &&
       r.attack.exposure <= prior.attack.exposure &&
-      (!incumbent || freesCredits(end, base))
+      (!incumbent || freesCredits(end, base)) &&
+      (margin === undefined ||
+        (end.steps.length === 1 &&
+          end.steps[0]!.type === "play_operation" &&
+          end.after.cash > base.before.cash &&
+          r.schedule?.kind === prior.schedule?.kind &&
+          r.schedule?.jointRez === prior.schedule?.jointRez &&
+          scoreMargin(r) !== undefined &&
+          scoreMargin(r)! > margin))
     );
   });
   if (!viable.length) return;
@@ -1263,6 +1388,10 @@ export function fundedTurnTie(tied: Price[], prior: Price, choice: TurnChoice) {
       },
     );
     if (delta) return { criterion, delta };
+    if (margin !== undefined) {
+      const net = scoreMargin(a)! - scoreMargin(b)!;
+      if (net) return { criterion: "score_margin", delta: net };
+    }
     const free = outlook(a).after.free - outlook(b).after.free;
     if (free) return { criterion: "free_credits", delta: free };
     const first = invests(a) - invests(b);
@@ -1370,7 +1499,7 @@ export function rankCorpPlans(
     strategicTie ??
     (!economicTie && freeComparison && independentActions && !soleRd
       ? (continuationTie(tied, prior, reviewedIndex) ??
-        placementTie(tied, prior) ??
+        placementTie(tied, prior, rows, turn) ??
         (turn && fundedTurnTie(tied, prior, turn)))
       : undefined);
   const leaders = tieBreak

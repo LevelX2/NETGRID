@@ -13,9 +13,9 @@ export function serverBoardRows<T extends { id: string }>(
   viewerSide: Side,
 ): Array<{ kind: "remotes" | "centrals"; servers: T[] }> {
   const centralOrder = new Map([
-    ["hq", 0],
+    ["archives", 0],
     ["rd", 1],
-    ["archives", 2],
+    ["hq", 2],
   ]);
   const central = servers
     .filter((server) => centralOrder.has(server.id))

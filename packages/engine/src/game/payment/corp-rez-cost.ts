@@ -1348,7 +1348,7 @@ function selfRezAdditionalCostsForIce(
   );
 }
 
-function selfRezAgendaPointCostForIce(definition: CardDefinition): number {
+export function selfRezAgendaPointCostForIce(definition: CardDefinition): number {
   return selfRezAdditionalCostsForIce(definition)
     .filter(
       (cost) => cost.kind === "agenda_point" && cost.visibility === "public",

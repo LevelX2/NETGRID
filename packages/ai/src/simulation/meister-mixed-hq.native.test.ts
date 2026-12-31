@@ -13,6 +13,7 @@ import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-buil
 import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
 import {
   campaignOpening,
+  passRunnerAndDraw,
   chooseRunDefense,
   corp,
   diagnose,
@@ -23,7 +24,11 @@ import { priceIceSearch, profitableIceSearch } from "./corp-ice-search";
 import { validateCompetitionPriceReceipt } from "./corp-plan-comparison-explanation";
 
 // Synthetic visible forks. The opponent's hand and deck order are independent.
-function mixedHand(stage: "early" | "late" | "oldboy", breaker = true) {
+function mixedHand(
+  stage: "early" | "late" | "oldboy",
+  breaker = true,
+  layer?: "wall" | "corridor",
+) {
   const state = campaignOpening();
   const old = stage === "oldboy";
   state.matchId = "meister-mixed-" + stage;
@@ -87,11 +92,12 @@ function mixedHand(stage: "early" | "late" | "oldboy", breaker = true) {
       .withCorpIceOnServer("r2", 490)
       .withCorpRemoteRoot("r2", 523);
     for (const def of [450, 477, 475]) addIceCopy(def, "hq");
-    if (stage === "late") addIceCopy(491, "r1");
+    if (stage === "late" || layer)
+      addIceCopy(layer === "corridor" ? 451 : 491, "r1");
   }
   for (const def of old
     ? [431, 572, 475, 477, 451, 529]
-    : [427, 405, 494, 541, 523, stage === "late" ? 529 : 491]) {
+    : [427, 405, 494, 541, 523, stage === "late" || layer ? 529 : 491]) {
     const id = take(def);
     state.corp.hq.push(id);
     Object.assign(state.cardInstances[id]!, {
@@ -228,7 +234,11 @@ it.each(["early", "late"] as const)(
       });
       // More capital alone does not let a draw replace a better plan.
       const favorable = {
-        ...terms, site: "rd" as const, hand: 4, free: 18, hqAccess: 0,
+        ...terms,
+        site: "rd" as const,
+        hand: 4,
+        free: 18,
+        hqAccess: 0,
       };
       const leader = [
         { index: terms.anchor, total: terms.value, attack: { terminal: true } },
@@ -290,7 +300,7 @@ it.each(["early", "late"] as const)(
       });
       expect(s.legal.find((a) => a.id === s.choice)).toMatchObject({
         definition: 523,
-        target: "r1",
+        target: "new_remote",
       });
       const short = sites.map((r) =>
         r === guarded
@@ -388,6 +398,178 @@ it("commits two developments when the visible wall breaker is absent", () => {
     releaseAiMatchRuntime(start.matchId);
   }
 });
+
+it.each([true, false])(
+  "executes both protected markers against a competing P2 search (memory %s)",
+  (carry) => {
+    const start = mixedHand("early", true, "corridor");
+    start.corp.credits = 23;
+    releaseAiMatchRuntime(start.matchId);
+    try {
+      let state = start;
+      const agenda = start.corp.hq.find(
+        (i) => start.cardInstances[i]!.definitionId === 427,
+      )!;
+      const steps = ["install_card", "advance_card", "advance_card"];
+      for (let i = 0; i < 3; i++) {
+        const result = diagnose(state, "Maestro", corp, true, carry);
+        const s = result.summary;
+        const c = s.probe.search!.strategicChoice!;
+        validateCompetitionPriceReceipt(c);
+        expect(s.legal.find((a) => a.id === s.choice)).toMatchObject({
+          type: steps[i],
+          source: agenda,
+        });
+        expect(
+          c.options[c.selected]!.outlook!.steps.map((a) => a.type),
+        ).toEqual(steps.slice(i));
+        if (i === 1) {
+          expect(
+            s.legal.find((a) => a.id === c.bindings[c.reference]!.action)?.type,
+          ).toBe("draw_card");
+          expect(
+            c.competition!.rows!.find((r) => r.index === c.selected)?.schedule,
+          ).toMatchObject({
+            kind: "next",
+            advance: 3,
+            funding: 0,
+            access: 0,
+            jointRez: 18,
+          });
+        }
+        state = result.state;
+      }
+      expect(state.cardInstances[agenda]!.advancementCounters).toBe(2);
+      const close = diagnose(state, "Maestro", corp, true, carry);
+      expect(close.summary.choice).toBe(
+        read(state, "corp", "end_turn").actionId,
+      );
+      state = passRunnerAndDraw(close.state);
+      for (let i = 0; i < 4; i++) {
+        const result = diagnose(state, "Maestro", corp, true, carry);
+        expect(
+          result.summary.legal.find((a) => a.id === result.summary.choice),
+        ).toMatchObject({
+          type: i === 3 ? "score_agenda" : "advance_card",
+          source: agenda,
+        });
+        state = result.state;
+      }
+      expect(state.corp.scoreArea).toContain(agenda);
+      expect(state.corp.credits).toBe(18);
+      verifyReplay(start, state);
+    } finally {
+      releaseAiMatchRuntime(start.matchId);
+    }
+  },
+);
+
+it.each([2, 3])(
+  "preserves the vacant scoring site across %i clicks",
+  (clicks) => {
+    const start = mixedHand("early", true, "wall");
+    start.corp.clicks = clicks;
+    releaseAiMatchRuntime(start.matchId);
+    try {
+      let state = start;
+      for (let i = 0; i < clicks; i++) {
+        const result = diagnose(state, "Maestro", corp, true, true);
+        const s = result.summary,
+          c = s.probe.search!.strategicChoice!;
+        const { rows } = validateCompetitionPriceReceipt(c);
+        const chosen = s.legal.find((a) => a.id === s.choice)!;
+        if (!i || (clicks === 3 && i === 2)) {
+          const reference = rows!.find((r) => r.index === c.reference)!;
+          expect(reference.siteUse).toMatchObject({ required: 6, points: 2 });
+          expect(reference.placement).toMatchObject({
+            spent: 0,
+            server: "r1",
+            removal: { funded: { cashSpent: 0 } },
+          });
+          expect(rows!.find((r) => r.index === c.selected)?.total).toBe(
+            reference.total,
+          );
+          expect(chosen).toMatchObject({
+            type: "install_card",
+            definition: i ? 541 : 523,
+            target: "new_remote",
+          });
+          expect(c.competition).toMatchObject({
+            tieBreak: { comparisons: [{ criterion: "preserve_score_site" }] },
+          });
+          const short = structuredClone(rows!);
+          const late = short.find((r) => r.index === reference.siteUse!.route)!;
+          late.schedule!.jointRez =
+            c.options[c.reference]!.outlook!.after.cash - 4;
+          expect(
+            placementTie(
+              short.filter((r) => r.total === reference.total),
+              short.find((r) => r.index === c.reference)!,
+              short,
+              c,
+            ),
+          ).toBeUndefined();
+          const guarded = structuredClone(rows!);
+          guarded.find(
+            (r) => r.index === c.reference,
+          )!.placement!.removal.funded!.cashSpent = 1;
+          expect(
+            placementTie(
+              guarded.filter((r) => r.total === reference.total),
+              guarded.find((r) => r.index === c.reference)!,
+              guarded,
+              c,
+            ),
+          ).toBeUndefined();
+        } else if (clicks === 3) {
+          expect(chosen.type).toBe("draw_card");
+          expect(c.options[c.reference]!.defense?.kind).toBe(
+            "score_protection_draw",
+          );
+          expect(c.bindings[c.reference]!.need).toBeTruthy();
+        } else expect(chosen.type).toBe("gain_credit");
+        state = result.state;
+      }
+      expect(state.corp.servers.find((s) => s.id === "r1")!.root).toHaveLength(
+        0,
+      );
+      expect(state.corp.clicks).toBe(0);
+      verifyReplay(start, state);
+    } finally {
+      releaseAiMatchRuntime(start.matchId);
+    }
+  },
+);
+
+it.each(["r1", "new_remote"])(
+  "checks actual campaign displacement on a later score via %s",
+  (site) => {
+    const start = mixedHand("early", true, "wall");
+    const held = (def: number) =>
+      start.corp.hq.find((i) => start.cardInstances[i]!.definitionId === def)!;
+    const asset = held(523),
+      agenda = held(405);
+    let state = play(start, read(start, "corp", "install_card", asset, site));
+    for (let i = 0; i < 2; i++)
+      state = play(state, read(state, "corp", "gain_credit"));
+    state = passRunnerAndDraw(play(state, read(state, "corp", "end_turn")));
+    const install = read(state, "corp", "install_card", agenda, "r1");
+    expect(!!install.payload?.rootReplacement).toBe(site === "r1");
+    state = play(state, install);
+    expect(state.corp.clicks).toBe(2);
+    for (const steps of [2, 3]) {
+      for (let i = 0; i < steps; i++)
+        state = play(state, read(state, "corp", "advance_card", agenda));
+      if (steps === 2)
+        state = passRunnerAndDraw(play(state, read(state, "corp", "end_turn")));
+    }
+    state = play(state, read(state, "corp", "score_agenda", agenda));
+    expect(state.corp.scoreArea).toContain(agenda);
+    expect(state.corp.credits).toBe(18);
+    expect(state.corp.archives.includes(asset)).toBe(site === "r1");
+    verifyReplay(start, state);
+  },
+);
 
 it("releases a stalled agenda slot to Oldboy's support installation", () => {
   const start = mixedHand("oldboy");

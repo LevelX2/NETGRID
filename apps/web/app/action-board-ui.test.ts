@@ -3454,7 +3454,7 @@ describe("V1.0.5 action board UI helpers", () => {
         row.servers.map((server) => server.id),
       ]),
     ).toEqual([
-      ["centrals", ["hq", "rd", "archives"]],
+      ["centrals", ["archives", "rd", "hq"]],
       ["remotes", ["r1", "r2", "r10"]],
     ]);
 
@@ -3465,7 +3465,7 @@ describe("V1.0.5 action board UI helpers", () => {
       ]),
     ).toEqual([
       ["remotes", ["r1", "r2", "r10"]],
-      ["centrals", ["hq", "rd", "archives"]],
+      ["centrals", ["archives", "rd", "hq"]],
     ]);
   });
 

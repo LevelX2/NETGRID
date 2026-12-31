@@ -1,3 +1,4 @@
+import { clickCostForAction, creditCostForAction } from "../payment/cost-quote";
 import { installedCorpPosition } from "../../mechanics/public-counter-mutations";
 import { appendFortVirusCounterEffect, fortVirusCounterRemaining, isAttackedServerVirusCounterTarget, isBoundBrokenIceVirusCounterTarget } from "../run/run-end-counter-triggers";
 import { beginTraceHardwareTrash, hardwareOutcome, recordHardwareTrace } from "../trace/hardware-trace";
@@ -505,23 +506,6 @@ export function createStateRuntimeResolvers(
 
   function withoutVariableIceState(instance: CardInstance): CardInstance {
     return stripVariableIceState(instance);
-  }
-
-  function clickCostForAction(legalAction: LegalAction): number {
-    return legalAction.costs.reduce(
-      (sum, cost) =>
-        sum + (Number.isInteger(cost.clicks) && cost.clicks ? cost.clicks : 0),
-      0,
-    );
-  }
-
-  function creditCostForAction(legalAction: LegalAction): number {
-    return legalAction.costs.reduce(
-      (sum, cost) =>
-        sum +
-        (Number.isInteger(cost.credits) && cost.credits ? cost.credits : 0),
-      0,
-    );
   }
 
   function agendaPoints(state: GameState, side: Side): number {

@@ -14,6 +14,8 @@ import {
 } from "../../../../../tests/cards/breaker-trio/fixture";
 import { CARD_DEFINITIONS } from "../../card-definitions";
 import { buildMatchPlayerOffer } from "../../game/player-offer";
+import { runnerHasTrodeSet, trodeSetIgnoresSubroutine } from "../../game/run/trode-set";
+import { createLookupRuntimeServices } from "../../game/engine-runtime-internal/lookup-runtime-services";
 
 function replay(f: ReturnType<typeof trioFixture>, state: typeof f.state) {
   const result = replayEvents(
@@ -181,18 +183,41 @@ describe("normal Deep Bore, Master Key and Faultline mechanics", () => {
         2 + 2 * action.subroutineIndexes!.length,
       );
   });
-  it("pays the actual Trode Set hardware surcharge for each selected subroutine", () => {
+  it.each([false, true])("pays actual native AP encounter break cost with Trode Set installed=%s", (installed) => {
     const trode = CARD_DEFINITIONS.find((c) => c.id === 344)!;
-    const f = trioFixture([665, trode.id], "Cortical Scanner");
+    const f = trioFixture(installed ? [665, trode.id] : [665], "Cortical Scanner");
+    expect(runnerHasTrodeSet(f.state)).toBe(installed);
+    expect(createLookupRuntimeServices().hasInstalledRunnerApDamageReducerHardware(f.state)).toBe(installed);
     const chosen = getLegalActions(f.state, "runner").find(
       (a) => a.type === "break_subroutine" && a.subroutineIndexes?.length === 3,
     )!;
-    expect(chosen.costs[0]?.credits).toBe(5);
+    const expectedCost = installed ? 5 : 2;
+    expect(chosen.costs[0]?.credits).toBe(expectedCost);
     const paid = applyOfferedTrioAction(f.state, chosen.actionId);
     expect(paid.ok).toBe(true);
     if (!paid.ok) return;
-    expect(paid.state.runner.credits).toBe(f.state.runner.credits - 5);
+    expect(paid.state.runner.credits).toBe(f.state.runner.credits - expectedCost);
+    expect(paid.state.run!.brokenSubroutineIndexes).toEqual(chosen.subroutineIndexes);
     replay(f, paid.state);
+    if (!installed) {
+      // Controlled active-run protection fact, not a played activation. Presence
+      // and the independent already-active protection must not be conflated.
+      const active = structuredClone(f.state);
+      active.run!.ignoreApSubroutinesAndNetCoreDamage = true;
+      const ap = CARD_DEFINITIONS.find(c => c.id === 480)!;
+      expect(runnerHasTrodeSet(active)).toBe(false);
+      expect(createLookupRuntimeServices().hasInstalledRunnerApDamageReducerHardware(active)).toBe(false);
+      expect(trodeSetIgnoresSubroutine(active, ap, ap.subroutines![0]!)).toBe(true);
+    }
+    const runner = getPlayerView(paid.state, "runner");
+    const corp = getPlayerView(paid.state, "corp");
+    expect(runner.own.credits).toBe(paid.state.runner.credits);
+    expect(corp.opponent.credits).toBe(paid.state.runner.credits);
+    for (const view of [runner, corp]) {
+      expect(view.publicEvents.at(-1)?.type).toBe("break_subroutine");
+      expect(Object.keys(view.run!.brokenSubroutineBreakerByIndex ?? {}).map(Number))
+        .toEqual(chosen.subroutineIndexes);
+    }
   });
   it("pays Faultline's actual self-trash, stacks signed ICE strength and clears it at encounter end", () => {
     const wildcard = CARD_DEFINITIONS.find((c) => c.title === "Wild Card")!,

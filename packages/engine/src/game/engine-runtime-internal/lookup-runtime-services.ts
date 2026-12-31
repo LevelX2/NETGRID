@@ -1,4 +1,9 @@
-import { copiedEncounterIceSubtypes } from "../../ability-engine/card-implementation-modifiers";
+import {
+  cardHasNormalizedSubtype as cardHasSubtype,
+  copiedEncounterIceSubtypes,
+  normalizeSubtypeLabel,
+} from "../../ability-engine/card-implementation-modifiers";
+import { runnerHasTrodeSet as hasInstalledRunnerApDamageReducerHardware } from "../run/trode-set";
 import {
   CARD_VIRUS_COUNTER_TYPES,
   type CardDefinition,
@@ -32,23 +37,6 @@ import type {
 } from "../../ability-engine/definition-types";
 
 export function createLookupRuntimeServices(): import("./lookup-runtime-port").LookupRuntimePort {
-  function normalizeSubtypeLabel(subtype: string): string {
-    return subtype
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "_")
-      .replace(/^_+|_+$/g, "");
-  }
-
-  function cardHasSubtype(
-    definition: CardDefinition,
-    subtype: string,
-  ): boolean {
-    const target = normalizeSubtypeLabel(subtype);
-    return definition.subtypes.some(
-      (candidate) => normalizeSubtypeLabel(candidate) === target,
-    );
-  }
-
   function stableSubtypeList(subtypes: readonly string[]): string[] {
     return [
       ...new Set(subtypes.map((subtype) => normalizeSubtypeLabel(subtype))),
@@ -235,16 +223,6 @@ export function createLookupRuntimeServices(): import("./lookup-runtime-port").L
         targets.add(cardId);
     }
     return [...targets];
-  }
-
-  function hasInstalledRunnerApDamageReducerHardware(
-    state: GameState,
-  ): boolean {
-    return state.runner.rig.hardware.some(
-      (cardId) =>
-        cardImplementationForDefinitionId(definitionFor(state, cardId).id)
-          ?.runnerUtilityLongtail?.kind === "access_point_subroutine_modifier",
-    );
   }
 
   function runnerInstalledCardCountByDefinition(

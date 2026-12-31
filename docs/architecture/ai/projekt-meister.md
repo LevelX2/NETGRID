@@ -12,12 +12,17 @@ Wie gut stimmen ihre erwarteten Folgen mit dem tatsächlichen Spiel überein?
 [Proper Engine](../engine/proper-engine.md) behandelt die Optimierung der
 Regelengine als eigenes Vorhaben.
 
-**Stand 30.12.2026.** In `main` sind die Korrekturen der zehn Planmodule,
+**Stand 31.12.2026.** In `main` sind die Korrekturen der zehn Planmodule,
 die Erweiterungen bis S/T und die [Werkstattkorrektur](#eine-offene-entscheidung-des-runners)
 enthalten. H kann in geprüften Stellungen früher ein Wertungsfort bauen,
 mehrere Agenden getrennt vergleichen und vom Vorschlag der Module abweichen.
 Ein allgemeiner Spielstärkevorteil bleibt offen. Die bisherigen Serien
 zum Vergleich von Oldboy und H liegen vor diesen Änderungen.
+
+Der aktuelle Arbeitsstand trennt [Wertungstempo und Restgeld](#entscheidung-24-im-gesamtkatalog).
+H kann eine allgemeine ICE-Suche gegen eine ausführbare Entwicklung
+abwägen und den [Einbauort einer Wirtschaftskarte](corp-plan-contracts.md#gleichwertige-orte-und-verdrängung)
+schon beim ersten Klick mit der späteren Nutzung desselben Forts vergleichen.
 
 Seit `e0a91791bb` teilen beide Bots die
 [korrigierte Schutzrechnung](#strategisches-stellungswissen).
@@ -1071,7 +1076,7 @@ Run gelten für diese knappere Lage.
 | --- | --- | --- |
 | Doppelzugriff | Beide Fortwege erreichen als P4 die Vorschau. Die P2-Pflicht für F&E sperrt die Auswahl vor der numerischen Abstimmung. | Kortexscanner vor F&E, zweimal Grundgeld. 14 Credits und eine Agenda unter vier Karten in HQ. |
 | Einfacher Zugriff, sieben Credits | Beide gesicherten Fortwege liegen drei Punkte vor HQ. Zwei sofortige Runs sind möglich. | Kortexscanner vor ein neues Fort, Stationsnetz Crystal Palace vor F&E, Priorisierte Anforderung hinter den Scanner. Acht Credits. |
-| Einfacher Zugriff, fünf Credits | Der Neubau kostet einen Credit weniger als die Verstärkung. Der zweite sofortige Run ist zu teuer. | Kortexscanner vor ein neues Fort, Priorisierte Anforderung hinter den Scanner, einmal entwickeln. Zwölf Credits. |
+| Einfacher Zugriff, fünf Credits | Der Neubau kostet einen Credit weniger als die Verstärkung. Der zweite sofortige Run ist zu teuer. | Kortexscanner vor ein neues Fort, Priorisierte Anforderung hinter den Scanner, Forderungseinzug. 17 Credits. |
 
 **Die Sperre allein erklärt die Wahl nicht.** Der getrennte private
 [Preisvergleich](corp-plan-contracts.md#frühes-wertungsfort-und-freie-geldklicks)
@@ -1110,14 +1115,20 @@ jeweils mit 1,5 Bewertungspunkten Vorsprung.
 Das erklärt die heutige Wahl im Kontrollpaar. Die damaligen Wechselgründe
 bei 25 und 26 bleiben davon getrennt.
 
-**Frühe Entwicklung und Geldreserve.** Beim einfachen Zugriff und fünf
-Runner-Credits liegt der sofortige Einbau mit einer Entwicklung drei
-Bewertungspunkte vor Forderungseinzug mit anschließendem Einbau.
-Der Scanner stoppt den Angriff auf das Fort für sieben Credits.
-Bei anschließend passivem Runner wertet H im zweiten Folgezug mit
-einem Credit Rest. Der Marker zieht den Wertungstermin gegenüber dem
-Geldweg nicht vor. Ob die zusätzliche Flexibilität eines freien Klicks
-vier Credits Reserve wert ist, bleibt zu prüfen.
+**Frühe Entwicklung und Geldreserve.** Mit fünf Runner-Credits und
+einfachem Zugriff bestätigt H in allen drei Entscheidungen die
+[angekündigte Folge](../../../packages/ai/src/simulation/meister-score-race.native.test.ts).
+Ein Marker ließe zwölf Credits und vier Entwicklungen übrig, der
+Forderungseinzug 17 Credits und fünf Entwicklungen. Beide Wege
+erreichen die Wertung im zweiten Folgezug. Nach sieben Credits für den
+Scanner und den ausstehenden Markern bleiben ein bzw. fünf Credits.
+Der Marker lässt einen zusätzlichen Klick. Bei Grundgeld als Verwendung
+verbleibt ein Vorsprung von drei Credits für die Operation. Der früher
+pauschal gezahlte Markerbonus von drei Bewertungspunkten entfällt.
+Nach dem Angriff aufs Fort und anschließendem Passen des Runners
+erzielt H mit einem weiteren Geldklick die drei Punkte bei sechs Credits.
+Die Gegenrechnung schließt eine bessere Nutzung des freien Klicks in
+einer anderen Stellung nicht aus.
 
 **Kontrollweg mit vorgegebenem Forderungseinzug.** Bei fünf Startcredits
 und einfachem Zugriff beträgt der Höchstverlust an F&E vier Punkte,
@@ -1144,7 +1155,7 @@ diesen Nachweis nicht.
 
 #### Folgeabwehr vor dem zweiten Runner-Zug
 
-Die [Kontrollstellungen](../../../packages/ai/src/simulation/meister-midgame.native.test.ts)
+Die [Kontrollstellungen](../../../packages/ai/src/simulation/meister-rd-access.native.test.ts)
 setzen die Variante von Entscheidung 24 **ohne F&E-Schnittstelle und
 mit fünf Runner-Credits** fort. Bei sieben Credits ist die Bedrohung
 [schon im ersten Zeitfenster](#entscheidung-24-im-gesamtkatalog) größer.
@@ -1153,7 +1164,7 @@ Schutz von F&E bleibt der Beginn des zweiten Runner-Zugs. Erst nach
 dem Pflichtziehen lässt sich die neue Hand an dieser Frist messen.
 
 **Der Runner spart.** H baut in beiden Fällen den Kortexscanner vor ein
-neues Fort, spielt Forderungseinzug und installiert Priorisierte Anforderung.
+neues Fort, installiert Priorisierte Anforderung und spielt Forderungseinzug.
 Der Runner spart mit zwei Vertragsauszahlungen und zwei Geldklicks
 sechs Credits und hat nun elf. Korrosion überwindet
 „Fels ist stark“ für fünf Credits je Run. Ohne weitere Abwehr steigt
@@ -1162,8 +1173,8 @@ sind gezielte Gegenproben mit Replay und Zustands-Hash.
 
 | Pflichtkarte | Tatsächlicher Verlauf mit Maestro H |
 | --- | --- |
-| Braindance-Kampagne | H erkennt zwei mögliche Zugriffe und entwickelt dreimal. Bei gezielt vorgegebener Kartenfolge stiehlt der Runner erst die Tycho-Erweiterung, dann Priorisierte Anforderung. Die sieben Punkte entscheiden die Partie vor der Wertung. |
-| Endloser Korridor | H baut das ICE vor F&E und entwickelt zweimal. H stoppt erst den Run auf F&E, dann den Run auf das neue Fort. Von 17 Credits bleiben nach Einbau, zwei Markern und beiden Aktivierungen genau drei für die übrigen Marker. |
+| BBS-Flüsterkampagne | H erkennt zwei mögliche Zugriffe, entwickelt zweimal und nimmt einen Credit. Bei gezielt vorgegebener Kartenfolge stiehlt der Runner erst die Tycho-Erweiterung, dann Priorisierte Anforderung. Die sieben Punkte entscheiden die Partie vor der Wertung. |
+| Endloser Korridor | H baut das ICE vor F&E und entwickelt zweimal. H stoppt erst den Run auf F&E, dann den Run auf das neue Fort. Von 17 Credits bleiben nach Einbau, zwei Markern und beiden Aktivierungen genau drei für die übrigen Marker. H entwickelt dreimal und wertet bei null Credits. |
 
 **Der Runner greift zuerst das neue Fort an.** In einem zweiten Aufbau
 sind Eröffnung und Stopp durch den Scanner vorgegeben. H entscheidet ab
@@ -2057,33 +2068,61 @@ Ohne sichtbaren Mauerbrecher aktiviert H dagegen die Braindance-Kampagne,
 installiert die Sicherheitsnetz-Optimierung in Fort 1 und entwickelt sie
 zweimal. Das belegt einen situationsabhängigen Offensivversuch.
 
-**Offene Gegenprobe.** Liegt der zweite Rauschwall bereits vor Fort 1
-und befinden sich dafür die Datenmaurer auf der Hand, baut H bei drei
-Klicks die Braindance-Kampagne in Fort 1 ein, zieht und legt die
-Datenmaurer in ein neues offenes Fort. Hier ändern sich zugleich Hand
-und Brett. Die Folge belegt weder einen sofortigen Rez noch den Grund
-für den Verzicht auf die Agenda. Vor einer Gewichtsänderung die Nutzung
-des vorbereiteten Forts mit dem Agendaeinbau an diesem Ort vergleichen.
+**Wann der zweite Marker zählt.** Mit einem Rauschwall und einem
+Endlosen Korridor vor Fort 1 sowie 23 Credits installiert H die
+Sicherheitsnetz-Optimierung. Beim zweiten Klick konkurriert die
+allgemeine P2-Suche nach ICE mit der Entwicklung. Die Entwicklung
+gewinnt. Beide Marker kommen wie geplant auf die Agenda. Bei passivem
+Runner entwickelt H dreimal und wertet selbst. 18 Credits bleiben für
+die gemeinsame Abwehr. Dasselbe gelingt bei jeder Entscheidung mit
+frischem Plangedächtnis. Die Zentralen können weiterhin gefährdet sein.
 
-Am letzten Klick der getrennten späten Variante rechnet H bis zum
-zweiten Folgezug und wählt die Braindance-Kampagne hinter ICE. Für die
-Datenmaurer kann der Brecheraufwand nach Aktivierung von null auf zwei
-Credits steigen. Das ist eine Option der Abwehr. Ein Run und dessen
-Kosten sind nicht garantiert. Bei vorgegebenem offenem Einbau warten
-beide Bots und aktivieren die Karte bei einem passenden Anlauf vor
-dem ICE. Der tatsächliche Spielverlauf nach einem anderen ersten Klick
-bleibt offen.
+**Ein nutzbares Fort ist kein sicherer Stopp.** In der Variante mit zwei
+Rauschwällen vor Fort 1 und 21 Credits bleibt der sofortige Konzernputsch
+mit zwei Markern bei −705. Die besten Wirtschaftseinbauten liegen bei
+−702. Die sichtbaren wiederkehrenden Mittel ermöglichen es dem Runner,
+beide Mauern ohne Verbrauch seiner elf normalen Credits zu überwinden.
+Die Braindance-Kampagne kostet ihn an beiden Orten sieben Credits zum
+Entfernen. Seine verbrauchten wiederkehrenden Mittel sind dabei relevant,
+auch wenn der Geldvorrat vor dem Zugriff gleich bleibt.
 
-Alle 16 bisherigen Kontrollstellungen behalten mit dieser Erweiterung
-ihren ersten Klick. Die fünf Korridor-Fortsetzungen erreichen weiterhin
-ihre Wertung bei passivem Runner. Bei [vollem Agenda-HQ](../../../packages/ai/src/simulation/meister-capacity.native.test.ts)
+H hält Fort 1 bei einem, zwei oder drei verbleibenden Klicks für den
+finanzierbaren Konzernputsch frei. In der kontrollierten Gegenprobe
+folgen auf die verdeckte Kampagne zwei Geldklicks. Der spätere
+Agendaeinbau in Fort 1 kostet in beiden Varianten genau einen Klick.
+Nach fünf Entwicklungen und passivem Runner bleiben beide Male
+18 Credits. Nur beim Einbau der Kampagne in Fort 1 verliert die Corp
+die Kampagne durch den Austausch. Der unmittelbare Agendaweg erreicht
+bei gleicher Passivität die Wertung einen Zug früher mit 16 Credits.
+Bei sofortigem Angriff kann der Runner den Konzernputsch stehlen.
+
+**Tatsächliche Fortsetzung.** Bei drei Klicks folgt auf die Kampagne
+im neuen Fort ein gebundener Nachzug zum Schutz einer konkreten Agenda.
+Der Planer hatte zwei Geldklicks vorausberechnet. Nach dem Nachzug
+installiert H die Investmentgesellschaft ebenfalls separat. Im Folgezug
+kommt der Endlose Korridor vor Fort 1. Bei 20 Credits beansprucht die
+gemeinsame Abwehr 18. Für fünf Entwicklungen fehlen drei Credits.
+H zieht erneut und nutzt das Fort bei passivem Runner im darauffolgenden
+Zug für Priorisierte Anforderung. Die Abweichung vom ersten Entwurf ist
+belegt. Die Vorschau bewertet die späteren Schutzaufträge noch nicht
+als vollständige Zugfolge. Die zusätzlichen offenen Forts sichern
+keinen Ertrag. Für die Datenmaurer kann der Brecheraufwand hinter den
+Mauern nach Aktivierung von null auf zwei normale Credits steigen.
+Der Vergleich berücksichtigt diesen Vorteil getrennt.
+
+Alle 16 bisherigen Kontrollstellungen behalten ihren ersten Klick.
+Die fünf Korridor-Fortsetzungen erreichen weiterhin drei Punkte im
+zweiten Folgezug bei passivem Runner. In Q mit 14 Credits und einer
+Agenda bringt H nur zwei Marker im ersten Folgezug unter und nimmt
+einen Credit. Bei Wertung bleiben zehn statt neun Credits, dafür wird
+der dritte Klick im Wertungszug benötigt. Bei [vollem Agenda-HQ](../../../packages/ai/src/simulation/meister-capacity.native.test.ts)
 bleibt der finanzierte Konzernputsch trotz anderer Einbauangebote
 ausführbar. Diese Kontrollen belegen die Planbarkeit. Sie erlauben
 keine Aussage über die Gewinnquote gegen aktive Gegenwehr.
 
-**Nächste Prüfung.** Den tatsächlichen Gewinn an Wertungstempo von
-bloß vorgezogenen Markern trennen. Für den frei werdenden Klick und die
-Geldreserve jeweils die beste realisierbare Verwendung vergleichen. Außerdem prüfen,
+**Nächste Prüfung.** Den Zielkonflikt zwischen einem gebundenen
+Schutznachzug und dem sofortigen Einbau hinter durchbrechbarem ICE
+mit aktiver Gegenwehr prüfen. Außerdem untersuchen,
 welche aktuell legalen Handentlastungen bei noch ausstehender
 Abwurfwahl einen belegbaren Zugabschluss ermöglichen. Das erfordert
 eine Folgeprojektion bis nach der Wahl.

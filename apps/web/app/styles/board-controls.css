@@ -614,12 +614,8 @@
 .phoneBoard .fortColumns .server {
   scroll-margin-block: 18dvh;
 }
-.phoneBoard .fortColumns .serverRunButton {
-  min-width: 34px;
-}
-.phoneBoard .fortColumns .serverLeadBottom button {
-  min-width: 28px;
-  min-height: 32px;
+.phoneBoard .fortColumns .serverLead .zoneCollapseButton {
+  width: 30px;
 }
 .phoneBoard .phoneDecision .actionButton {
   min-height: 42px;

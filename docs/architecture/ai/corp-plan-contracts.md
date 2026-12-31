@@ -1298,8 +1298,15 @@ Schätzung gilt für die allgemeine Abwehrsuche der folgende Vergleich.
 
 **Suche nach zentralem ICE.** Bei Maestro H darf eine alleinige freie
 P2-Suche für HQ oder F&E auch ohne gemischten Agendastau gegen gemessene
-Zugenden antreten. Ein aktiver Plan, konkrete Pflichten, konkurrierende
-dringende Aufträge und gebundene Wertungshilfe behalten ihre Regeln.
+Zugenden antreten. Konkurriert genau eine legale P2-Entwicklung des
+Wertungsmoduls mit dieser Suche, bleibt der Vergleich auch mit aktivem,
+frei überprüfbarem Plan offen. Gegen einen unbepreisten Nachzug braucht
+der Marker ein eigenes geschütztes Fenster im nächsten Zug. Dafür darf
+die Folge bei nur einer installierten Agenda ausschließlich Entwicklung
+und Grundgeld enthalten. Höchstverlust und Exposition dürfen gegenüber
+keiner gemessenen Alternative steigen. Bindende Fortsetzungen, konkrete
+Pflichten, weitere dringende Aufträge und angeforderte Schutzsuche für
+eine bestimmte Agenda behalten ihren Vorrang.
 Ohne eigenen Preis kann die Empfehlung einem eindeutigen belegten
 Sieger weichen. Neue unmittelbare Niederlage, unbelegter HQ-Transfer
 und unfinanzierter Agendaeinbau bleiben gesperrt. Ein ungeschützter
@@ -1821,6 +1828,41 @@ prüfen beide Anordnungen des Stadtnetzes, den HQ-Verlust, die
 Pflichtwertung und eine reine Ablage.
 
 ### Gleichwertige Orte und Verdrängung
+
+**Künftiger Platzbedarf in Maestro H.** Bei einem bis drei freien Klicks
+bindet die [Ortsprüfung](../../../packages/ai/src/corp/defense/root-placement-value.ts)
+den Einbaupreis an die erste Aktion, Aktivierung und Run an das wirklich
+erreichte Zugende. Die bedingte Aktivierung wird nur bei abgeschlossener
+Suche und ausreichendem Projektionsbudget für alle geprüften Orte simuliert.
+Es entsteht kein zusätzlicher Klick im Spiel.
+
+Bei gleichem Preis und Risiko kann H das einzige freie Fort mit ICE für
+eine konkrete HQ-Agenda freihalten. Dafür muss dieselbe Agenda dort
+bereits zum Vergleich stehen und nach dem Aufschub mit Einbau und
+Entwicklung finanzierbar bleiben. Die gemeinsame Aktivierungsreserve
+des Agendawegs wird mit der bereits eingeplanten Abwehr verrechnet.
+Nur der Mehrbedarf senkt den Spielraum. Ein angreifbarer Versuch darf durch
+den Diebstahl dieser Agenda allein keine Niederlage ermöglichen.
+Die Alternative muss dieselbe verdeckte Kampagne oder Investition
+mit gleicher Restkasse und gegebenenfalls denselben Geldklicks
+unterbringen. Der Runner muss die Karte an beiden Orten sofort zum
+gleichen Nettopreis aus dem Geldvorrat entfernen können. Ein wirksamer
+zusätzlicher Geldaufwand hinter ICE, unbekannte Preise oder niedrige
+Trash-Kosten schließen diesen Ortswechsel aus. Wiederkehrende Mittel
+und spätere Auszahlungen sind keine sicheren Erträge der Corp.
+Der Vergleich schützt den möglichen Fortnutzen nur bei Gleichstand.
+Er vergibt weder Punkte pro leerem Fort noch einen sicheren Wertungstermin.
+
+**Wirkung von Markern.** Im [Preis des geschützten Projekts](../../../packages/ai/src/simulation/corp-linear-comparison.ts)
+zählt der Wertungstermin. Die reine Markerzahl bringt keinen Zuschlag.
+Ein zusätzlicher Klick zählt einmal, wenn er die bereits finanzierbare
+F&E-Folge gerade ermöglicht. Bei weiterer Agenda in HQ bleibt die
+gesonderte Bewertung der Restarbeit erhalten. Beide Preise konkurrieren.
+Am letzten Klick kann bei gleicher Frist und Abwehr eine sichere
+Einnahme den Marker übertreffen. Bei derselben einzigen geschützten
+Agenda vergleicht H dafür Restgeld nach Wertung plus je einen
+Grundcredit pro freiem Klick. Hypothetisches späteres Geld finanziert
+keine heutige Aktivierung.
 
 Der [Ortsvergleich](../../../packages/ai/src/plans/corp-score-site-costs.ts)
 bevorzugt bei sonst gleichem bedingtem P4-Wertungsweg einen freien Platz,

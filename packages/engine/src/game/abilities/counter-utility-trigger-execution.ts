@@ -1,3 +1,4 @@
+import { clickCostForAction, creditCostForAction } from "../payment/cost-quote";
 import { archiveServiceMarkerCount, ARCHIVE_SERVICE_REMOVAL, assertArchiveServiceRule } from "../state/archive-service";
 import type {
   CardDefinition,
@@ -428,22 +429,6 @@ function resolveRemoveRunnerTraceCounter(
     remainingCounters: countersAfter,
     runnerCreditsAfter: state.runner.credits,
   };
-}
-
-function clickCostForAction(legalAction: LegalAction): number {
-  return legalAction.costs.reduce(
-    (sum, cost) =>
-      sum + (Number.isInteger(cost.clicks) && cost.clicks ? cost.clicks : 0),
-    0,
-  );
-}
-
-function creditCostForAction(legalAction: LegalAction): number {
-  return legalAction.costs.reduce(
-    (sum, cost) =>
-      sum + (Number.isInteger(cost.credits) && cost.credits ? cost.credits : 0),
-    0,
-  );
 }
 
 function handled(

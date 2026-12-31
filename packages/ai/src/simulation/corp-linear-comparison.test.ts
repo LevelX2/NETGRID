@@ -168,6 +168,27 @@ it("distinguishes a nominal HQ clock from a defended and jointly funded site", (
   ).toBe("next");
 });
 
+it("prices a shorter score window, not a prepaid marker at the same date", () => {
+  const quote = (counters: number) =>
+    priceScheduledScore(
+      {
+        ...scoreSchedule(5 - counters, 0, 10 - counters, [3, 3], 3),
+        points: 3,
+        jointRez: 7,
+        access: 0,
+        afterSaving:
+          counters < 2 ? { creditsGained: 4, clicks: 4, access: 0 } : null,
+        progress: { counters, remainingInHq: 0 },
+      },
+      7,
+      false,
+      0.5,
+    ).development!.credited;
+  expect(quote(1)).toEqual(quote(0));
+  expect(quote(2)).toBeGreaterThan(quote(1));
+  expect(quote(3)).toEqual(quote(2));
+});
+
 it("credits progress only once and withdraws it when saving buys access", () => {
   const quote = (counters: number, access = 0, terminal = false) =>
     priceScheduledScore(
