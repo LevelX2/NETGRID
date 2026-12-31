@@ -28,10 +28,17 @@ import {
 import { scoringTurns } from "./corp-score-schedule";
 import { spareIce } from "./corp-ice-supply";
 import {
+  fortWindow,
+  iceForts,
+  openFort,
+  type FortPlacement,
+} from "./corp-fort-window";
+import {
   fortTiming,
   preparedAgendaDeadlines,
   missingReserve,
-  priceFort,
+  fortUseValue,
+  fortChange,
   type FortUse,
   type ReserveDemand,
 } from "./corp-fort-value";
@@ -316,36 +323,32 @@ export type PreparedAgendaSite = NonNullable<
   ReturnType<typeof preparedAgendaSite>
 >;
 
-const neutral = (reason: string) => ({ reason, total: 0 }) as const;
+type OpeningEnd = End & {
+  defenseBudget?: { readonly eligible: readonly string[] };
+};
 
-// A single marginal installation. Already occupied sites and simultaneous
-// score bonuses cannot sell the same free slot or click a second time.
-export function fortOpportunity(
+// During the opening only one slot can move the next scoring or income
+// milestone forward. Use identical dates and the same reserve at both ends.
+function quoteFort(
   input: AiDecisionInput,
-  origin: End,
-  end: End,
+  origin: OpeningEnd,
+  end: OpeningEnd,
   windows: HoldWindows,
-  counted: boolean,
+  renew: boolean,
+  placements: () => readonly FortPlacement[],
 ) {
-  if (
-    !isCorpOpeningTurnSerial(input.playerView.turnSerial) ||
-    end.ice <= origin.ice
-  )
-    return;
   const close = windows.get(end);
-  if (!close?.complete || !end.attack) return neutral("no_window");
+  if (!close?.complete || !end.attack) return openFort("no_window");
   const v = close.projectedView;
   const hand = input.playerView.own.gripOrHq;
-  const sites = v.servers.filter(
+  const sites = iceForts(v).filter(
     (s) =>
-      isRemoteServerId(s.id) &&
-      !visibleInstalledRoot(s).length &&
-      s.ice.some((c) => hand.some((h) => h.instanceId === c.instanceId)),
+      renew ||
+      (!visibleInstalledRoot(s).length &&
+        s.ice.some((c) => hand.some((h) => h.instanceId === c.instanceId))),
   );
   if (!sites.length) return;
-  if (sites.length !== 1 || counted || end.agendas)
-    return neutral("competing_use");
-  const site = sites[0]!;
+  if (!renew && sites.length !== 1) return openFort("competing_use");
   const doctrine = (input as AiDecisionInputWithDeckCapabilities)
     .ownRemoteDoctrineProfile;
   if (
@@ -355,134 +358,223 @@ export function fortOpportunity(
     !doctrine.investmentBudget.backgroundActionsPerTurn ||
     !doctrine.purposes.some((p) => p === "scoreline" || p === "mixed")
   )
-    return neutral("doctrine");
+    return openFort("doctrine");
   const turns = v.own.corpFutureFlexibleClicks;
+  const draws = scoringTurns(v);
   if (
     !turns ||
+    draws === undefined ||
+    v.own.corpCreditGainDebt ||
     restrictedRezSource(v) ||
     v.own.corpEndTurnCreditObligation?.creditsDue
   )
-    return neutral("budget");
+    return openFort("budget");
   const current: AiDecisionInput = {
     ...input,
     playerView: { ...v, legalActions: [], publicEvents: [] },
     legalActions: [],
     eventTail: [],
   };
+  if (!renew) {
+    const obstacle = priorFortObstacle(current, origin, windows);
+    if (obstacle) return openFort(obstacle);
+  }
+  const eligible = end.defenseBudget && new Set(end.defenseBudget.eligible);
+  const installs = placements();
+  const quotes = sites.map((site) =>
+    fortWindow(input, current, site, installs, eligible),
+  );
+  const unknown = quotes.find((q) => q.status === "open");
+  if (unknown) return unknown;
+  const protectedSites = quotes.filter((q) => q.status === "protected");
+  if (!protectedSites.length)
+    return quotes.find((q) => q.status === "unavailable");
   const inventory = knownCorpRdDefinitionCounts(current);
   const cards = v.own.stackOrRdCount;
-  if (!inventory || cards < 2) return neutral("inventory");
-  const risk = assessCorpAgendaWindowRisk(
-    current,
-    0,
-    undefined,
-    undefined,
-    undefined,
-    site.id,
-  );
-  if (risk.knowledge !== "known") return neutral(risk.reason);
-  const access = risk.servers.find(
-    (s) => s.serverId === site.id,
-  )?.accessProbability;
-  if (access?.numerator !== 0) return neutral("no_stop");
-  const obstacle = priorFortObstacle(current, origin, windows);
-  if (obstacle) return neutral(obstacle);
-  const funds = v.own.credits - risk.jointRezCredits;
+  if (!inventory || cards < 2) return openFort("inventory");
+  const prebuild = doctrine.buildTiming === "prebuild";
   const economy = doctrine.purposes.some(
     (p) => p === "asset_economy" || p === "mixed",
   );
-  const timing = (use: FortUse) => fortTiming(use, funds, turns, cards);
   const goal = v.agendaPointsToWin - v.own.agendaPoints;
-  const uses = [];
-  for (const card of v.own.gripOrHq) {
-    if (!card.known || !card.definitionId) return neutral("unknown_hand");
-    if (card.type === "agenda") {
-      const facts = heldAgendaFacts({ input, agenda: card.instanceId }, close);
-      const delay = scoreDelayOnInstall(input, card.instanceId);
-      if (facts.status !== "known" || delay === undefined)
-        return neutral("agenda_terms");
-      uses.push(
-        timing({
-          kind: "agenda",
-          advance: facts.info.advance,
-          afterScore: facts.info.afterScore,
-          delay,
-        }),
-      );
-    } else if (card.type === "asset") {
-      const use = prospectiveUse(card.definitionId, goal, economy);
-      if (use) uses.push(timing(use));
-    }
-  }
-  const inHand = uses.some((u) => u.earlier);
-  const prebuild = doctrine.buildTiming === "prebuild";
-  if (!inHand && !prebuild) return neutral("on_demand");
-  let agendas = 0,
-    earlierScores = 0,
-    earlierIncome = 0;
-  for (const [id, n] of inventory) {
-    if (!n) continue;
-    if (planningCardFactsByDefinitionId(id)?.type === "agenda") agendas += n;
-    if (!prebuild) continue;
-    const use = prospectiveUse(id, goal, economy);
-    if (!use || !timing(use).earlier) continue;
-    if (use.kind === "agenda") earlierScores += n;
-    else earlierIncome += n;
-  }
-  const earlier = inHand ? 1 : (earlierScores + earlierIncome) / cards;
-  // With no points in HQ the ordinary risk proof omits that server.
-  // An installed card alone cannot certify cover against the visible rig.
-  const hq = v.servers.find((s) => s.id === "hq");
-  let hqCovered = end.pressureHQ > 0 && end.attack.hq === 0;
-  if (!end.pressureHQ && hq?.ice.length) {
-    const central = assessCorpAgendaWindowRisk(
-      current,
-      risk.jointRezCredits - end.attack.rez,
-      undefined,
-      undefined,
-      undefined,
-      "hq",
-    );
-    if (central.knowledge !== "known") return neutral("hq_protection");
-    hqCovered =
-      central.servers.find((s) => s.serverId === "hq")?.accessProbability
-        .numerator === 0;
-  }
-  const demand: ReserveDemand =
-    end.attack.rd > 0 || (end.pressureHQ > 1 && !hqCovered)
-      ? "central"
-      : hqCovered
-        ? "covered"
-        : end.pressureHQ
-          ? "next_agenda"
-          : "second_agenda";
-  const reserves = spareIce(current, inventory, funds);
-  if (!reserves && demand !== "covered") return neutral("replacement_unknown");
-  const missing =
-    demand === "covered"
-      ? 0
-      : missingReserve(
-          demand,
-          cards,
-          agendas,
-          reserves!.inDeck,
-          reserves!.inHand,
+  const candidates = protectedSites.map(({ afterSaving, ...slot }) => {
+    const { funds, hqCovered } = slot;
+    const timing = (use: FortUse) => fortTiming(use, funds, turns, draws);
+    const uses = [];
+    for (const card of v.own.gripOrHq) {
+      if (!card.known || !card.definitionId) return openFort("unknown_hand");
+      if (card.type === "agenda") {
+        const facts = heldAgendaFacts(
+          { input, agenda: card.instanceId },
+          close,
         );
-  if (missing === null) return neutral("reserve_horizon");
-  return {
-    reason: "priced" as const,
-    uses,
-    cards,
-    earlierScores,
-    earlierIncome,
-    earlier,
-    demand,
-    reserves,
-    missing,
-    funds,
-    jointRez: risk.jointRezCredits,
-    ...priceFort(earlier, missing, end.free, funds),
+        const delay = scoreDelayOnInstall(input, card.instanceId);
+        if (facts.status !== "known" || delay === undefined)
+          return openFort("agenda_terms");
+        uses.push(
+          timing({
+            kind: "agenda",
+            advance: facts.info.advance,
+            afterScore: facts.info.afterScore,
+            delay,
+          }),
+        );
+      } else if (card.type === "asset") {
+        const use = prospectiveUse(card.definitionId, goal, economy);
+        if (use) uses.push(timing(use));
+      }
+    }
+    const inHand = uses.some((u) => u.earlier);
+    if (!inHand && !prebuild) return openFort("on_demand");
+    let agendas = 0,
+      earlierScores = 0,
+      earlierIncome = 0;
+    const deadlines = [];
+    for (const [id, n] of inventory) {
+      if (!n) continue;
+      const agenda = planningCardFactsByDefinitionId(id)?.type === "agenda";
+      if (agenda) agendas += n;
+      if (!prebuild) continue;
+      const use = prospectiveUse(id, goal, economy);
+      if (!use) {
+        if (agenda) return openFort("agenda_terms");
+        continue;
+      }
+      const when = timing(use);
+      if (use.kind === "agenda") {
+        deadlines.push({
+          definitionId: id,
+          copies: n,
+          advance: use.advance,
+          afterScore: use.afterScore,
+          ...when,
+        });
+        if (when.earlier) earlierScores += n;
+      } else if (when.earlier) earlierIncome += n;
+    }
+    const earlier = inHand ? 1 : (earlierScores + earlierIncome) / cards;
+    // The Runner can save through the first window. Do not promise
+    // protection after an intervening draw using the original wallet.
+    if (renew && earlier) {
+      const later = afterSaving();
+      if (later === undefined) return openFort("later_window_unknown");
+      if (later > 0)
+        return {
+          status: "unavailable" as const,
+          reason: "saved_runner_access" as const,
+          binding: { site: slot.site, ice: slot.ice, root: slot.root },
+          jointRez: slot.jointRez,
+        };
+    }
+    const option = fortUseValue(earlier, end.free, funds, renew);
+    const demand: ReserveDemand =
+      end.attack!.rd > 0 || (end.pressureHQ > 1 && !hqCovered)
+        ? "central"
+        : hqCovered
+          ? "covered"
+          : end.pressureHQ
+            ? "next_agenda"
+            : "second_agenda";
+    // A card already in this fort is no longer an alternative in hand.
+    // No new scarcity charge or replacement quote is needed to keep it.
+    const reserves =
+      slot.added && demand !== "covered"
+        ? spareIce(current, inventory, option.use ? funds : end.free)
+        : undefined;
+    if (reserves === null) return openFort("replacement_unknown");
+    const missing = reserves
+      ? missingReserve(demand, cards, agendas, reserves.inDeck, reserves.inHand)
+      : 0;
+    if (missing === null) return openFort("reserve_horizon");
+    return {
+      ...slot,
+      reason: "priced" as const,
+      uses,
+      deadlines,
+      cards,
+      earlierScores,
+      earlierIncome,
+      option,
+      earlier: option.use ? earlier : 0,
+      demand,
+      reserves,
+      missing,
+    };
+  });
+  const uncertain = candidates.find((c) => c.status === "open");
+  if (uncertain) return uncertain;
+  // Alternative sites do not accumulate. Prefer an existing, equally
+  // useful fort before requiring another layer for the same deadline.
+  return (
+    candidates
+      .filter((c) => c.status === "protected")
+      .sort(
+        (a, b) =>
+          b.option.value - a.option.value ||
+          Number(a.added) - Number(b.added) ||
+          a.jointRez - b.jointRez ||
+          (a.site < b.site ? -1 : a.site > b.site ? 1 : 0),
+      )[0] ?? candidates.find((c) => c.status === "unavailable")
+  );
+}
+
+// One origin for every completed path, independent of the recommending
+// module. A protected slot can be funded, retained or consumed on later
+// clicks without buying the construction again.
+export function fortOpportunity(
+  input: AiDecisionInput,
+  origin: OpeningEnd,
+  windows: HoldWindows,
+  freeComparison: boolean,
+) {
+  if (!isCorpOpeningTurnSerial(input.playerView.turnSerial)) return;
+  const renew = freeComparison && !origin.pressureHQ && !origin.agendas;
+  const prior =
+    renew &&
+    iceForts(input.playerView).some((s) => !visibleInstalledRoot(s).length)
+      ? quoteFort(input, origin, origin, windows, renew, () => [])
+      : undefined;
+  return (
+    end: OpeningEnd,
+    counted: boolean,
+    placements: () => readonly FortPlacement[],
+  ) => {
+    if (counted || end.agendas || (!renew && end.ice <= origin.ice)) return;
+    if (prior?.status === "open") return openFort("prior_" + prior.reason);
+    const previous = prior?.status === "protected" ? prior.option : undefined;
+    const current = quoteFort(input, origin, end, windows, renew, placements);
+    if (current?.status === "open") {
+      // The end is unknown. Remove a previously proven benefit from the
+      // lower bound without claiming to have proved it lost.
+      return previous && previous.value > 0
+        ? {
+            ...current,
+            previous: previous.earlier,
+            optionLowerBound: -previous.value,
+          }
+        : current;
+    }
+    if (!current && !previous?.use) return;
+    if (!current || current.status === "unavailable") {
+      return {
+        ...(current ?? {
+          status: "unavailable" as const,
+          reason: "lost_site" as const,
+        }),
+        ...fortChange(previous, undefined, 0),
+      };
+    }
+    const purchase = current.added && prior?.status !== "protected";
+    return {
+      ...current,
+      ...fortChange(previous, current.option, purchase ? current.missing : 0),
+    };
   };
 }
 
-export type FortReceipt = NonNullable<ReturnType<typeof fortOpportunity>>;
+type FortComparison = NonNullable<ReturnType<typeof fortOpportunity>>;
+export type FortReceipt = NonNullable<ReturnType<FortComparison>>;
+
+export function fortContribution(fort: FortReceipt | undefined) {
+  return fort?.status === "open" ? fort.optionLowerBound : fort?.total;
+}

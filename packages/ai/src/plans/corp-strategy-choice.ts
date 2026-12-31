@@ -1,9 +1,10 @@
 import { currentLegalActionsById } from "../actions/current-legal-action";
 import { visibleOwnCardByInstanceId } from "../runtime/runner-action-source-facts";
 import {
-  turnPlanningFingerprint,
-  type ObservedTurnPlanAction,
-} from "./turn-planning-contracts";
+  compatibleCampaign,
+  projectedTie,
+  revalidateForecast,
+} from "./corp-free-forecast";
 import { centralCover } from "./corp-position-tie";
 import { priceRdPointWindow } from "../corp/defense/rd-point-window";
 import { basicCreditPurpose, fundedCard } from "./corp-funding-orders";
@@ -14,7 +15,6 @@ import {
   projectReviews,
   type EndCollection,
   positionOutlooks,
-  positionContinuation,
   type CorpPositionOutlook,
 } from "./corp-position-search";
 import {
@@ -402,116 +402,6 @@ function reviewActions(
         : {}),
     };
   });
-}
-
-type ForecastTie = NonNullable<
-  import("./turn-plan-commitment").TurnPlanCommitment["corpForecastTie"]
->;
-type StrategyInput = CorpStrategySources["input"];
-
-// Keep only side-safe fingerprints. The projected command itself never
-// enters the portfolio. A fresh, unique native binding must exist next time.
-function positionKey(
-  view: Omit<StrategyInput["playerView"], "legalActions" | "publicEvents">,
-) {
-  // Forecast views omit the two per-action quotes. Recheck the live
-  // offers and their current prices separately before any tie can stand.
-  return turnPlanningFingerprint("corp-position", {
-    ...view,
-    servers: view.servers.map(
-      ({
-        corpRemoteRezPlanning: _rez,
-        corpAgendaRootPlacement: _root,
-        ...server
-      }) => server,
-    ),
-  });
-}
-
-function projectedTie(
-  input: StrategyInput,
-  forecast: CorpStrategyRequest["forecast"],
-  action: string,
-  outlook?: Frozen<CorpPositionOutlook>,
-): ForecastTie | undefined {
-  if (
-    !forecast ||
-    !outlook ||
-    outlook.stop !== "turn_complete" ||
-    outlook.limited ||
-    outlook.steps.length < 2
-  )
-    return;
-  const [first, next] = outlook.steps;
-  if (
-    !["install_card", "gain_credit", "advance_card", "play_operation"].includes(
-      first!.type,
-    ) ||
-    !["install_card", "gain_credit", "advance_card"].includes(next!.type)
-  )
-    return;
-  const step = forecast.start(action);
-  if (
-    !step.known ||
-    step.terminal ||
-    step.view.stateVersion !== input.playerView.stateVersion + 1
-  )
-    return;
-  const { source, server } = positionContinuation(outlook)[0]!;
-  const same = step.continuations.filter(
-    (a) =>
-      a.type === next!.type &&
-      a.source === source &&
-      a.server === server &&
-      a.clicks === next!.clicks &&
-      a.credits === next!.credits,
-  );
-  if (same.length !== 1) return;
-  return {
-    head: turnPlanningFingerprint("corp-head", action),
-    position: positionKey(step.view),
-    step: turnPlanningFingerprint("corp-next", [
-      next!.type,
-      source,
-      server,
-      next!.clicks,
-      next!.credits,
-    ]),
-  };
-}
-
-function revalidateForecast(
-  input: StrategyInput & { observedTurnPlanAction?: ObservedTurnPlanAction },
-  hint: ForecastTie,
-) {
-  const {
-    legalActions: _actions,
-    publicEvents: _events,
-    ...view
-  } = input.playerView;
-  const applied = input.observedTurnPlanAction;
-  if (
-    !applied ||
-    applied.matchId !== input.matchId ||
-    applied.side !== "corp" ||
-    applied.engineSelectionKey !== undefined ||
-    applied.stateVersionAfter !== view.stateVersion ||
-    applied.stateVersionBefore + 1 !== view.stateVersion ||
-    turnPlanningFingerprint("corp-head", applied.actionId) !== hint.head ||
-    positionKey(view) !== hint.position
-  )
-    return;
-  const moves = input.legalActions.filter(
-    (a) =>
-      turnPlanningFingerprint("corp-next", [
-        a.type,
-        a.source,
-        a.payload?.serverId ?? null,
-        a.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
-        a.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
-      ]) === hint.step,
-  );
-  return moves.length === 1 ? moves[0]!.actionId : undefined;
 }
 
 export function compareCorpStrategies(
@@ -1246,22 +1136,30 @@ export function compareCorpStrategies(
         (isScoreFortLayer(entry.option) &&
           sourceCard(entry) === sourceCard(reference)),
     );
-  if (
+  // A soft recommendation must not veto an independent prediction.
+  const prediction =
     free &&
     independent &&
     !block &&
-    !reviewedCandidate &&
     prior?.status === "active" &&
-    prior.corpForecastTie &&
     prior.createdAtStateIdentity.stateVersion + 1 ===
       input.playerView.stateVersion
-  ) {
-    const action = revalidateForecast(input, prior.corpForecastTie);
-    const matches =
-      action && entries.filter((e) => e.binding.action === action);
-    if (matches && matches.length === 1)
-      reviewedCandidate = matches[0]!.binding.candidate;
-  }
+      ? prior.corpForecastTie
+      : undefined;
+  const action = prediction && revalidateForecast(input, prediction);
+  const matches =
+    action && entries.filter((entry) => entry.binding.action === action);
+  const predicted =
+    prediction && matches && matches.length === 1
+      ? {
+          index: entries.indexOf(matches[0]!),
+          expected: prediction.expected,
+          compatible: compatibleCampaign(
+            prediction,
+            selectedLines.get(matches[0]!)!,
+          ),
+        }
+      : undefined;
   const measuredPlans =
     ((free && !block) || reviewForts) && request.compete
       ? request.compete(
@@ -1277,6 +1175,7 @@ export function compareCorpStrategies(
             independentActions: request.independentActions === true,
             freeComparison: !!free && !block,
             ...(reviewedCandidate ? { reviewedCandidate } : {}),
+            ...(predicted ? { predicted } : {}),
             parallelAdvances: advances.length > 0,
             soleRd,
             ...(guarded && rdDraw ? { rdDraw } : {}),
@@ -1404,16 +1303,17 @@ export function compareCorpStrategies(
       alternativeSite: branch.alternativeSite,
     };
   }
+  const price = competition?.rows?.find((r) => r.index === selected);
   const forecastTie =
-    independent &&
-    completed &&
-    !block &&
-    competition?.rows?.some((r) => r.index === selected)
+    independent && completed && !block && price
       ? projectedTie(
           input,
           request.forecast,
-          chosen.binding.action,
+          entries,
+          line,
+          selected,
           completed.options[selected]?.outlook,
+          price.fort?.status === "protected" ? price.fort : undefined,
         )
       : undefined;
   return {

@@ -1999,10 +1999,10 @@ die Rechnung nur eine gleichzeitig ansetzen.
 
 **Den freien Platz bewerten.** Im privaten Planvergleich mit `--early-fort`
 prüft die [Meta-Ebene](../../../packages/ai/src/simulation/corp-fort-opportunity.ts)
-für die Eröffnung bis einschließlich `turnSerial` 4, ob das zusätzliche ICE
-einen bislang fehlenden, gemeinsam mit den Zentralen finanzierbaren Stopp
-schafft. Der Bericht weist unter `price.fort` den Grund oder die einzelnen
-Beträge aus. Der leere Platz enthält selbst keine stehlbaren Punkte.
+für die Eröffnung bis einschließlich `turnSerial` 4, ob ein freier Platz
+zusammen mit den Zentralen geschützt werden kann. Der Bericht weist unter
+`price.fort` und je erreichtem Ende den Grund oder die einzelnen Beträge
+aus. Der leere Platz enthält selbst keine stehlbaren Punkte.
 
 Für ein Deck mit Wertungsfort oder gemischter Nutzung vergleicht die
 [Zeitrechnung](../../../packages/ai/src/simulation/corp-fort-value.ts)
@@ -2013,7 +2013,33 @@ Auszahlung vorzieht. Kosten, Wertungssperre und Geldreserve gehören dazu.
 Ein schon bewertetes Projekt oder ein bereits ausreichend geschütztes
 freies Fort bringt keinen weiteren Bonus.
 
-`Fortwert = 3 × früherer Nutzen − 3 × fehlender Ersatz + Änderung des Liquiditätswerts`
+Im [freien Vergleich von H](corp-plan-contracts.md#verteidigung-der-zentralen-und-früher-fortbau)
+ohne Agenda wird die nutzbare Gelegenheit vor und nach der Folge berechnet.
+Eine nur dafür nötige zusätzliche Reserve kann abgelehnt werden.
+Die Kosten des Einbaus und die Knappheit des verbauten ICE bleiben bestehen.
+
+`Gelegenheit = max(0, 3 × Anteil mit früherem Termin + Liquiditätsänderung durch die Reserve)`
+
+`Fortbeitrag = Gelegenheit am Ende − Gelegenheit zu Beginn − 3 × neu entstandene Ersatzknappheit`
+
+- `protected` nennt Ort, ICE, gemeinsame Aktivierungskosten und Restbetrag.
+  `deadlines` vergleicht den Termin je Agenda mit und ohne Vorbau.
+  `option` zeigt auch die abgelehnte Reserve. `previous` und `earlier`
+  beziehen sich auf die genutzte Chance. Ein unverändert erreichbarer
+  Termin bringt keinen erneuten Zeitgewinn.
+- `unavailable` benennt ein belegtes Hindernis wie einen besetzten Platz,
+  einen Durchbruch oder die Finanzierungslücke. Bei `open` fehlt der
+  Nachweis. Es gibt dann keinen bezifferten Endwert. Ist zu Beginn ein
+  positiver Vorteil belegt, zieht `optionLowerBound` diesen für die
+  Untergrenze ab. Der tatsächliche Verlust bleibt ungeklärt.
+  Bei mehreren Forts wird nur eine Gelegenheit bewertet. Bleibt ein
+  relevanter Ort ungeklärt, bleibt auch der gemeinsame Vergleich der
+  Fortgelegenheiten offen.
+- `competition.continuation` ordnet die bestätigte Aktion der vorigen
+  Prognose und gegebenenfalls den konkurrierenden Vorschlag den aktuellen
+  Angebotsplätzen zu. `outcome` beschreibt die erneute Prüfung. `retained`
+  kennzeichnet einen für Gleichstand geeigneten Hinweis. Die tatsächliche
+  Wahl steht weiter in `selected`.
 
 - Bei bekannter früherer Nutzung in HQ zählt höchstens eine Gelegenheit.
   Sonst zählt nur bei `prebuild` der Anteil der nächsten möglichen Karten
