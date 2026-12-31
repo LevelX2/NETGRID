@@ -150,3 +150,39 @@ Ausgang 25.677, weiterhin +1.552. Das gesamte Produkt wächst dagegen:
 15 Produktpfade +198/−180, netto +18; zwei Testpfade +534/−138. Dokumentation
 wird getrennt im Git-Diff geführt. Panel und Kataloge außerhalb des Modells
 zählen zur Produktbilanz. Keine Gesamtreduktion und keine Verlagerung als Einsparung.
+
+
+### Öffentliche Mehrfachfunde im bestehenden Suchprofil (CHR-06a.6, abgenommen)
+
+Feste Basis `190e7d83833e07358cf76f9b74d889d2108ae792`, Baum
+`fec016a9e5f093ded3a8c3758967fab7b739434c`. Keine Produktänderung.
+Vier bestehende Engine-Fälle unverändert auf Basis grün; vier gezielte
+Parameterfälle 0/1/2/3 mit tatsächlicher nativer Auswahl und Handbewegung,
+einmaliger Zahlung/Mischen, Slot 7, öffentlichen Funddefinitionen und
+Replay-Endhash grün. Leerer Fund darf den optionalen Offenlegungszähler
+weglassen; die fachliche Ergebnismenge ist exakt null.
+
+Webdatei: drei bisherige Sprachfälle auf Basis grün; sechs überarbeitete
+Sprachfälle auf Kandidat grün. 4 Mengen × 3 Sprachen × 3 Sichten × 3 Modi
+= 108 Kombinationen vollständiger Liste, Öffnung, Ausschnitt und Replay;
+zusätzlich 27 Kombinationen zweier realer Ausspiele in derselben künstlichen
+Partie mit kontrolliert ergänztem, klar getrenntem unabhängigem Effekt.
+Strukturierte Ergebniszeilen und sichtbare Listenzeilen vergleichen
+die tatsächlichen Funde samt Kopien und Preis exakt. Ausgeschnittener
+Abschluss bleibt Einzelquittung ohne erfundene frühere Zahlung oder Marke.
+Gezielte strikte Web- und Engine-Testroots: je 0 Diagnosen.
+
+Die 25 Quellen des lokal abgenommenen CHR-06b.1c-N1/N2-Nachweises sind
+gegen diese Basis exakt gebunden; die 18 damaligen Engine-/Shared-/
+Katalogfälle bleiben historische Nachweise, nicht neu ausgeführte Tests.
+Die gemeinsame Web-Konflikt-Testdatei ist zum früheren CHR-06a.1-N1-Baum
+identisch; die damaligen Shared-Dateien sind inzwischen weiterentwickelt.
+Daher wird aus dieser früheren Datei allein keine neue integrale Abnahme
+abgeleitet. Unveränderte aktuell akzeptierte gemeinsame Owner nutzen die
+bestehenden Prüfungen; detaillierter Blob-Abgleich im privaten Auftragsbericht.
+
+Modell ohne Tests: 138 TS/TSX-Dateien, 27.229 → 27.229 physische Zeilen
+(Δ0), gegenüber Ausgang 25.677 weiterhin +1.552. Produkt und Katalog
+Δ0; zwei Testpfade, +179/−73 Zeilen, Dokumentation separat.
+Unabhängige Etappenreviews und erneuter Engine-Typnachreview dokumentiert.
+Codex hat vier neue native Enginefälle und sechs Webfälle am exakten gelieferten Baum frisch ausgeführt: alle grün. Zwei neue unabhängige rein lesende Fachreviews PASS. Die strikten Typnachweise der unveränderten Dot-Fassung sind wiederverwendet, keine zusätzlichen lokalen Typprüfungen. Browserbedienung und Gesamtabnahme weiterhin offen.

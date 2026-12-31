@@ -41,8 +41,8 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 | Gesamtgoal | Das persistente Gesamtgoal wurde vom Nutzer gelöscht. Die weitere Umsetzung erfolgt über den ausdrücklich neu beauftragten Dot-Paketzyklus; kein paralleles lokales Umsetzungsgoal |
 | Gesonderter Paketzyklus | Vom Nutzer erneut beauftragt: P2-Paket an Dot, alle 30 Minuten Rückgabe prüfen, unabhängig lokal abnehmen, nach main übernehmen und normal pushen, danach die nächste abnehmbare Einheit einreihen. Tatsächlicher Zeitplan- und Auftragsstatus im privaten Wiederaufnahmejournal und im Space |
 | Letzte vollständig abgenommene sichtbare Chronikfunktion | CHR-06b.1c N2: gemeinsame Stack-Inspektionsliste, lokale Aktions-/Diagnosegrenzen und native Vier-Profil-/Replay-/Mehrsichtabnahme; Produkt und Tests frisch unabhängig bestanden |
-| Aktuelles Arbeitspaket | CHR-06b.1c ist lokal abgenommen. Als nächster begrenzter P2-Schritt folgt CHR-06a.6: Mehrfachfunde des bereits vorhandenen Suchparameters 1213 am gemeinsamen Pfad abnehmen. Jeweils nur ein ausführbares eigenes Dot-Paket; dessen tatsächlich erreichbare Basis steht auf seiner Auftragsseite |
-| Produktumfang | Chronikmodell ohne Tests: 138 Dateien/27.229 physische TS/TSX-Zeilen, −12 gegenüber Paketbasis 27.241. Ausgang 25.677, insgesamt +1.552. Gesamtes Produkt im Paket: 15 Pfade +198/−180, netto +18; Tests zwei Pfade +534/−138; Dokumentation getrennt. Keine Gesamtreduktion und keine Verlagerung als Einsparung |
+| Aktuelles Arbeitspaket | CHR-06a.6 ist lokal unabhängig abgenommen. Mehrfachfunde des vorhandenen Suchparameters 1213 verwenden unverändert denselben Owner und dieselbe Ergebnisliste. Das nächste begrenzte P2-Paket wird aus den offenen Grenzen der Migrationskarte gewählt; seine feste erreichbare Basis und sein Ausführungsstatus stehen auf der Auftragsseite |
+| Produktumfang | CHR-06a.6: Chronikmodell ohne Tests unverändert 138 Dateien/27.229 physische TS/TSX-Zeilen, Δ0. Ausgang 25.677, insgesamt +1.552. Produkt und Katalog unverändert; Tests zwei Pfade +179/−73, Dokumentation getrennt. Keine Gesamtreduktion und keine Verlagerung als Einsparung |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
 CHR-01 bis CHR-03 haben Bestand, Messbasis, strukturierte Zug-/Runzuordnung,
@@ -405,8 +405,12 @@ Katalognachweise über 25 exakte Quellblobs gebunden wiederverwendet. Historisch
 14 strikte Fachroots plus zwei Umgebungsdeklarationen, 3.641 Programmdateien:
 auf exakter Basis und N2 dieselben zehn vorbestehenden TS2345, keine neue Diagnose.
 Browserbedienung bleibt separat CHR-14a, übrige Such-/Look-Abnahmen und die
-Gesamtabnahme bleiben offen. Nächster kleiner Schritt ist CHR-06a.6:
-Mehrfachfunde des vorhandenen Suchparameters 1213 am gemeinsamen Pfad abnehmen.
+Gesamtabnahme bleiben offen. CHR-06a.6 ist als Dot-Lieferung gegen
+`190e7d83833e07358cf76f9b74d889d2108ae792` geprüft: tatsächliche
+0/1/2/3 Mehrfachfunde (auch gleiche Definition), Kosten, Mischen, zwei
+getrennte Ausspiele, Ausschnitt und Replay in DE/EN/FR, drei Sichten und
+drei Modi. Keine Produktänderung; gezielte Tests und Details in Messung.
+Lokale Codex-Abnahme bestanden: vier neue native Enginefälle und sechs Webfälle frisch grün, zwei unabhängige rein lesende Fachreviews PASS. Die unveränderten gezielten strikten Typnachweise der exakten Dot-Fassung werden wiederverwendet; kein vollständiger Typecheck. Keine neue Familie.
 
 Ein unterbrochener lokaler Consumer-Entwurf ist separat und vollständig
 gesichert. Er ist ungeprüft, gehört nicht zur Produktbasis und wird weder

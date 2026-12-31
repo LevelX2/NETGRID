@@ -172,3 +172,42 @@ it("can install the retrieved Derek normally and count him for the existing Team
   const paid = apply(installed, "runner", (a) => a.source === f.teamwork);
   expect(paid.runner.credits).toBe(1);
 });
+
+it.each([0, 1, 2, 3])("reports exactly %i actual public search results with the shared receipt", count => {
+  const f = wordFixture();
+  const open = begin(f);
+  expect(open.runner.credits).toBe(f.state.runner.credits - 1);
+  expect(open.pendingChoice).toMatchObject({ minSelections: 0, maxSelections: 3 });
+  expect(open.pendingChoice!.options.filter(o => o.selectable !== false).map(o => o.value)).toEqual(f.targets);
+  const picked = f.targets.slice(0, count);
+  const completion = resolve(open, picked);
+  if (!("ok" in completion) || !completion.ok) throw Error("native search completion rejected");
+  const end = completion.state;
+  expect(end.runner.credits).toBe(open.runner.credits);
+  expect(end.runner.grip).toEqual([...open.runner.grip, ...picked]);
+  expect(end.runner.stack.slice().sort()).toEqual(open.runner.stack.filter(id => !picked.includes(id)).sort());
+  expect(end.pendingChoice).toBeUndefined();
+  for (const side of ["runner", "corp", "observer"] as const) {
+    const view = getPlayerView(end, side === "observer" ? "corp" : side, side === "observer" ? {publicTable: true} : {});
+    const events = view.publicEvents.filter(e => e.stateVersionAfter > f.state.stateVersion);
+    expect(events).toHaveLength(2);
+    const opening = events[0]!;
+    const terminal = events[1]!;
+    const part = (e: typeof opening) => e.publicPayload.chronicleParts?.find(p => p.receipt.kind === "revealedSearchInstall");
+    const first = part(opening)!;
+    const second = part(terminal)!;
+    expect(first).toMatchObject({startId:7, step:0, receipt:{kind:"revealedSearchInstall",phase:"opened"}});
+    expect(second).toMatchObject({startId:7, step:1, status:"completed", receipt:{kind:"revealedSearchInstall",phase:"searched"}});
+    expect(second.originStateVersion).toBe(first.originStateVersion);
+    expect(readRevealedSearchInstallReceipt(opening, first)).toMatchObject({phase:"opened",paidCredits:1,searchOnly:true});
+    expect(readRevealedSearchInstallReceipt(terminal, second)).toMatchObject({phase:"searched",foundDefinitionIds:Array(count).fill(derek)});
+    expect(terminal.publicPayload).toMatchObject({selectedCount:count,movedCardCount:count,shufflePerformed:true});
+    expect(terminal.publicPayload.revealedCount ?? 0).toBe(count);
+    expect(events.filter(e => e.publicPayload.shufflePerformed === true)).toEqual([terminal]);
+    expect(terminal.publicPayload.revealedCardDefinitionIds ?? "").toBe(Array(count).fill(derek).join(","));
+    if(side !== "runner") for(const id of [f.control, f.controlResource, ...f.targets]) expect(JSON.stringify(events)).not.toContain(id);
+  }
+  const replay = replayEvents(f.state, end.eventLog.slice(f.state.eventLog.length));
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(end));
+});
