@@ -104,16 +104,22 @@ access tests passed before and after the change.
 completed the seven P3 reviews. All 11 existing tests, three probes from
 Dot and four independent checks passed. No further fix was identified.
 The [remaining work](architecture/engine/proper-engine.md#offene-arbeiten-nach-u39)
-includes seven groups of similar functions, repeated registry searches
-and follow-up checks on 26 files last changed outside U29 through U39.
+includes four groups of similar functions still under review and follow-up
+checks on 26 files last changed outside U29 through U39.
 All 25 older reports have passed local review within their documented scope.
 The [next nine assignments](architecture/engine/proper-engine.md#dot-aufträge-nach-u39)
 were assigned to Dot. [U40](architecture/engine/proper-engine.md#lokale-abnahme-von-u40)
-passed local review in the worktree at `b777bfef29`. Each Cascade lookup
+was integrated into local `main` at `3547de92d2`. Each Cascade lookup
 now uses the registry index after checking for a unique source. The seven
 final state hashes and 14 player views matched across both versions.
-P22 through P25 are P2 reviews and measurements. P26 through P29 are P3
-follow-ups.
+[P22 through P24](architecture/engine/proper-engine.md#lokale-abnahme-von-p22-bis-p24)
+passed 31 targeted checks. The Chiba payment flow records exactly one click
+for installing Cascade. Dot received three P2 implementation tasks. U41
+will consolidate 15 functions into two readers. U42 and U43 will narrow
+virus rule lookups for access, public counter labels and hand size.
+The measured reduction in entries inspected does not establish a general
+speedup for complete actions. P25 awaits local review. P26 through P29
+remain P3 follow-ups.
 
 ### Better Tests
 

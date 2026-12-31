@@ -128,8 +128,10 @@ bleiben vom historischen Prüfumfang getrennt.
   Walking Wall mit Smarteye und Total Genetic Retrofit.
   [U39](#u39-importzyklus-im-zugriffsmodul) ist mit `2f4c072f6e` auf lokalem
   `main` integriert. Die [25 älteren Rückgaben](#lokale-abnahme-der-25-älteren-rückgaben)
-  sind abgenommen. [U40](#lokale-abnahme-von-u40) ist im Worktree geprüft.
-  P22 bis P29 sind an Dot übergeben.
+  sind abgenommen. [U40](#lokale-abnahme-von-u40) ist mit `3547de92d2` auf
+  lokalem `main` integriert. [P22 bis P24](#lokale-abnahme-von-p22-bis-p24)
+  sind abgenommen. U41 bis U43 liegen bei Dot. P25 ist geliefert und
+  lokal noch zu prüfen. P26 bis P29 bleiben P3.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -140,7 +142,7 @@ bleiben vom historischen Prüfumfang getrennt.
 ### Offene Arbeiten nach U39
 
 **Stand vom 31.12.2026.** Der Optimierungsplan ist mit `51fa0304f2` auf
-lokalem `main` integriert. U01 bis U39 sind abgenommen. Die 36 ursprünglichen
+lokalem `main` integriert. U01 bis U40 sind abgenommen. Die 36 ursprünglichen
 HIGH-Befunde und die drei später bestätigten Fehler aus P17 und P19 sind
 korrigiert. Die [neun Folgeaufträge](#dot-aufträge-nach-u39) wurden als
 fünf P2- und vier P3-Aufträge eingereiht. Den aktuellen Bearbeitungsstand
@@ -208,8 +210,9 @@ mit TypeScript 6.0.3 in 1.000 produktiven Dateien und 5.069 benannten
 Funktionsdeklarationen. Ab 120 Zeichen in mindestens zwei Dateien bleiben
 sechs textgleiche Gruppen mit 16 Funktionen, nach einheitlicher Formatierung
 elf Gruppen mit 33 Funktionen. Die erste Menge ist in der zweiten enthalten.
-Sieben Gruppen mit 25 Funktionen könnten rechnerisch bis zu 18 Kopien
-einsparen. Vier Gruppen mit acht Funktionen bleiben wegen Sichtrechten,
+Von sieben Gruppen mit 25 Funktionen sind drei für U41 bestätigt.
+P26 prüft die übrigen vier Gruppen mit zehn Funktionen.
+Vier weitere Gruppen mit acht Funktionen bleiben wegen Sichtrechten,
 abweichender Untertypprüfung, unabhängiger Diagnose oder getrennter
 Suchabläufe separat. Bei den Testhilfen bleiben nach dem Leerraumvergleich
 40 Gruppen mit 96 Körpern. Erst bei gleichem Prüfzweck zusammenlegen.
@@ -218,7 +221,8 @@ Suchabläufe separat. Bei den Testhilfen bleiben nach dem Leerraumvergleich
 
 Alle neun Aufträge wurden am 31.12.2026 in dieser Reihenfolge freigegeben.
 Der [U40-Patch](#lokale-abnahme-von-u40) ist lokal abgenommen.
-P22 bis P29 sind Analyseaufträge.
+Von den acht Analyseaufträgen sind [P22 bis P24](#lokale-abnahme-von-p22-bis-p24)
+abgenommen. Die Tabelle beschreibt den ursprünglichen Prüfumfang.
 Die [GitHub-Basis](https://github.com/LevelX2/NETGRID/commit/b7bebc6e68082953932f1c79787b03825dfdde26)
 unterscheidet sich bei der Engine ausschließlich durch die sechs lokalen
 Dateiänderungen aus U39 vom Prüfstand `2f4c072f6e`. Alle 26 Pfade von P29
@@ -270,6 +274,72 @@ stimmten im lokalen Vorher-Nachher-Vergleich überein. Replay und
 Zufallszähler blieben stabil. Die unveränderten Strukturprüfungen
 ergaben null relative Importzyklen und 276 Auswahlarten. Die gezielte
 Typprüfung beider geänderten Dateien und ihrer Abhängigkeiten bestand.
+
+#### Lokale Abnahme von P22 bis P24
+
+Am 31.12.2026 bestanden auf `3547de92d2` alle 31 gezielten Prüfungen.
+Die 26 Anlagen der drei Rückgaben stimmen mit den ausgewiesenen
+SHA-256-Werten überein, ebenso die beiden eingebetteten Hilfsskripte
+von P23. Die Git-Objekte der drei Inventare passen zur Analysebasis
+`b7bebc6e68`. Die Gegenproben liefen im Arbeitsspeicher auf dem neueren
+Stand mit U39, U40 und der aktuellen Chronik. Für die Webprüfung wurden
+die lokalen Pakete direkt aufgelöst.
+
+**P22 · Zahlung und Chronik.** Acht Prüfungen ergaben dieselben neun
+Endhashes wie Dot. In allen drei Trace-Profilen bleibt die Antwort mit
+Back Door to Netwatch bis zur Nutzung privat. Veraltete Angebote scheitern
+vor der Angebotssuche. Die frische Fortsetzung prüft die Berechtigung einmal.
+Bei Cascade bleiben beim Öffnen und bei der Finanzierung mit Chiba Bank Account
+vier Klicks. Erst die Installation kostet vier Credits und einen Klick.
+Direkte Zahlung, erforderliche und freiwillige Finanzierung enden jeweils
+mit drei Klicks. Das Fenster bietet keinen Abbruch an.
+
+Alle 60 Vergleiche der Zahlungsstufen in DE, EN und FR aus beiden Sichten
+in beiden Detailgraden stimmen überein. Das serverseitig gerenderte
+[Chronikpanel](../../../apps/web/features/chronicle/ChroniclePanel.tsx)
+zeigt auch im Replay genau eine Aktionsmarke beim Abschluss.
+RGE-04 S1-A ist für diesen Ablauf geklärt. Browserdarstellung und Undo
+waren außerhalb der Prüfung. Kein weiterer Patch.
+
+**P23 · Zwei gemeinsame Leser.** 18 Prüfungen mit temporären Exporten
+der echten Funktionen in zehn Modulen bestätigten alle 18 Ergebniszeilen.
+Sieben Leser greifen direkt auf den Instanzbestand zu. Acht lesen daraus
+die gedruckte Definition. Fünf Module nutzen beides. Damit können
+13 Funktionskörper entfallen. Der [strengere Leser](../../../packages/engine/src/game/state/card-server-lookup.ts)
+verwirft auch geerbte Einträge. Das ist am künstlichen Grenzfall sichtbar.
+Die aufgelöste Definition ergänzt bei Scaldan und Viral Pipeline im Format
+`revised_constructed` den Untertyp `unique`. Beide Unterschiede bleiben
+erhalten. Die Wertung benötigt weiterhin nur `cardInstances`.
+
+**P24 · Statische Virusregeln.** Fünf Prüfungen mit 16 Zugriffslagen,
+acht Budgetfällen, sechs gezielten Änderungen an Regelmetadaten und
+Purge bestätigten alle 209 Messzeilen ohne Zeitangaben. Der Versuch
+ersetzt die vollständige Registry bei den betroffenen Suchen durch eine
+statische Vorauswahl. Er liest den Zählerbestand bei jedem Aufruf neu.
+
+| Vorgang im Versuch | Geprüfte Einträge bisher | Mit Vorauswahl |
+| --- | ---: | ---: |
+| Zugriff, Angebot oder Budget je passendem Aufruf | 971 | 2 |
+| Ausführung mit erneuter Prüfung | 1.942 | 4 |
+| Drei öffentliche Zähler in beiden Sichten | 5.826 | 18 |
+| Handlimit in beiden Sichten | 1.942 | 2 |
+
+Nach Purge entfallen die Abfragen der Zählertexte in beiden Varianten.
+Lokal sank der Median aus sechs Serien zu je 20 Angeboten von 0,513
+auf 0,262 ms. Beide Varianten liefen mit einem Proxy. Bei der gesamten
+Ausführung zeigten Dots und die lokale Messung unterschiedliche Tendenzen.
+Der Zeitgewinn im Produktivbetrieb bleibt offen.
+
+**P2-Umsetzungen bei Dot.** Am 31.12.2026 in dieser Reihenfolge auf
+[GitHub-Stand f3b1b87369](https://github.com/LevelX2/NETGRID/commit/f3b1b8736905477a9048d08d86b5f4c1113a4c52)
+mit U39 freigegeben. Die Engine unterscheidet sich vom lokalen Prüfstand
+nur in den zwei U40-Dateien. Die drei Patches werden unabhängig abgenommen.
+
+| Auftrag | Umfang und noch erforderlicher Nachweis |
+| --- | --- |
+| [U41](https://chatgpt.com/space/page_77933eab2280819194c4a389a58b4d97) | G15 sowie G13 und G19 zusammenführen. Importreihenfolge, Diagnosezeitpunkt, Damage-Export, Sichtgrenzen und gedruckte Werte bewahren. |
+| [U42](https://chatgpt.com/space/page_7432a7fd37b08191804c5db8a5e40a38) | Crumble und Garbage In beim Zugriff und beim Root-Budget vorauswählen. Auch die äußere Vorschau und den Folgezugriff nach dem Upgrade bis zur einmaligen Abbuchung am Runende prüfen. |
+| [U43](https://chatgpt.com/space/page_80319451c5cc8191ac6db3e010450b2f) | Regelquellen für öffentliche Zählertexte und Gremlins-Handlimit vorauswählen. Beide vollständigen Sichten, verdeckte Vergleichsstellungen, fehlerhafte Metadaten und Purge prüfen. |
 
 ### Was die Dot-Aufträge abdecken
 
@@ -509,10 +579,10 @@ eigenständig anwendbaren Patch auf derselben GitHub-Basis.
 | [RGE-U24](https://chatgpt.com/space/page_10def8cfa46c819192dee849574992a1) | G04, G23, G25, G27 | 8 | Run-Fenster, ICE-Zugehörigkeit und Zugriffszone bündeln |
 | [RGE-U25](https://chatgpt.com/space/page_96a7071f94cc8191a7be4dd1e232bbb8) | G07, G08, G10, G11 | 12 | Aktionsbindungen und öffentliche Folgedaten vereinheitlichen |
 
-**Weitere Gegenproben vor einer Entscheidung** brauchen G12, G13, G15,
-G16 und G19 für Identitätswerte, Instanzen und gedruckte oder wirksame
-Definitionen, G22 für die Gleichheit von Vorschauen sowie G24 für optionale
-Aktionsdaten. Diese sieben Gruppen umfassen 25 Funktionen.
+**Weitere Zusammenführungen.** [P23](#lokale-abnahme-von-p22-bis-p24)
+bestätigt G13, G15 und G19 für U41. P26 prüft G12 und G16 für
+Identitätswerte und wirksame Untertypen, G22 für die Gleichheit von
+Vorschauen und G24 für optionale Aktionsdaten.
 
 **Getrennt bleiben** G05 und G20 wegen der unterschiedlichen Zuständigkeiten
 für Sicht und Fortsetzung sowie G26 für die unabhängige Zustandsdiagnose.
@@ -677,8 +747,9 @@ und die Übertragbarkeit auf vollständige KI-Entscheidungen bleiben offen.
 dem Bericht überein. Für die geprüften Installationen, Rez-Kosten und
 zweckgebundenen Zahlungen ist kein widersprüchlicher Preis belegt.
 Die gemeinsame Kostenrechnung und die unabhängige erneute Prüfung bleiben.
-Offen sind die private Trace-Reaktion, unterbrochene Zahlung, beide
-Spielersichten und die Ablehnung veralteter externer Aktionen.
+[P22](#lokale-abnahme-von-p22-bis-p24) bestätigt die private Trace-Reaktion,
+die unterbrochene Zahlung, beide Spielersichten und die Ablehnung
+veralteter externer Aktionen für die geprüften Abläufe.
 
 **P13.** 19 Kennungen ergeben 18 Ursachen. Die Gutschrift aus RGE-08
 S2B-A und RGE-12 S1-A zählt einmal. Die 367 Textvorkommen, davon 202
@@ -686,7 +757,7 @@ mit Pfad, und 19 unnummerierte Hinweise sind keine zusätzlichen Fehlerzahlen.
 
 | Einordnung | Kennungen und nächste Prüfung |
 | --- | --- |
-| Sechs korrigiert | P01 für beide Gutschrifthinweise, RGE-13 S1-A und RGE-17 S2-A sind auf `main` bestätigt. RGE-04 S1-A (tatsächlicher Klickverbrauch) und RGE-06 S1-B (Diagnose für sichere Ganzzahlen) sind im Quelltext bestätigt. Bei Chiba und Cascade steht der durchgehende Ereignisnachweis aus. |
+| Sechs korrigiert | P01 für beide Gutschrifthinweise, RGE-13 S1-A und RGE-17 S2-A sind auf `main` bestätigt. RGE-04 S1-A (tatsächlicher Klickverbrauch) und RGE-06 S1-B (Diagnose für sichere Ganzzahlen) sind im Quelltext bestätigt. [P22](#lokale-abnahme-von-p22-bis-p24) bestätigt für Chiba und Cascade auch den durchgehenden Ereignisnachweis. |
 | Fünf Regelentscheidungen | RGE-01 S1-C und S3-A für freie Reaktionen bzw. Ziehreihenfolge, RGE-05 S1-A für den Umfang des Zugplans, RGE-08 S2C-A für die garantierte Reserve und RGE-09 S4A-A für die Reihenfolge von Niederlage und Run-Endpflichten. |
 | Sieben ungeprüft | RGE-01 S1-B, S2-C und S7-C für Aktionsbindung, Viacox-Empfänger und KI-Ertrag. RGE-02 S1-B für Diagnosesichten. RGE-06 S1-A und S2-A für importierte Zusatzaktionen und Fortwiederverwendung. RGE-12 S4B-A für Wertung und Nutzungslimit nach Fortsetzung. |
 | Ein Wartungshinweis | RGE-02 S1-A bei der nächsten Erweiterung der typisierten Aktionsverteilung prüfen. Keine aktuelle Lücke belegt. |
@@ -2472,9 +2543,8 @@ Von den ursprünglich sieben MEDIUM-Hinweisen einschließlich bedingter
 Fälle ist RGE-08 S2B-A durch [P01](#weitere-prüfaufträge-für-dot) geklärt.
 [P13](#auswertung-von-p06-bis-p10-und-p13) ordnet die übrigen Hinweise ein.
 
-1. RGE-04 S1-A mit Chiba und Cascade vom Öffnen der Zahlungshilfe bis
-   zur Installation verfolgen. Den öffentlichen Klickbeleg und den
-   tatsächlichen Verbrauch über beide Ereignisse getrennt zählen.
+1. RGE-04 S1-A ist mit [P22](#lokale-abnahme-von-p22-bis-p24) geklärt.
+   Bei Chiba und Cascade stimmen Klickverbrauch und öffentlicher Beleg überein.
 2. RGE-06 S2-A mit Entfernung und Wiederverwendung des Forts nachstellen.
    Bei S1-A reguläre und gezielt beschädigte importierte Folgen vergleichen.
 3. Bei RGE-05 S1-A,
