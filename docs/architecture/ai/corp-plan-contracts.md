@@ -3209,6 +3209,26 @@ nach dem jeweiligen Einstieg erneut anbieten und den Kontostand belegen.
 Eine offene Auswahl, unbekannte Folgekosten oder ein erforderlicher
 ICE-Verkauf liefern hier keine gesicherte Einnahme.
 
+Für eine feste, klickfreie Auszahlung aus Entwicklungsmarkern der Quelle
+gibt die [Engine](../../../packages/engine/src/ability-engine/card-implementation-runtime-activated-targets.ts)
+im regulären Aktionsfenster der Corp die verbleibende Zahl identischer
+Nutzungen einschließlich der angebotenen Aktion an
+(`cardImplementationAdvancementCashOutMaxUses`). Die einzige Zahlung sind
+Marker der Quelle. Vor jeder Entnahme müssen sowohl die Kosten als auch
+der Mindestbestand gedeckt sein. Eine einmalige Fähigkeit erlaubt eine
+Nutzung. Andere Bedingungen, zusätzliche Kosten oder Wirkungen und
+abweichende Zeitfenster erhalten daraus keine Wiederholungszusage.
+
+Die [Einkommensprojektion](../../../packages/ai/src/actions/action-economy-projection.ts)
+reicht die Grenze als `maxCurrentTurnUses` an die vorhandene
+[Finanzierungssuche](../../../packages/ai/src/plans/funding-route.ts) weiter.
+Diese verrechnet Pfändungen je Zahlung. Übertragene Marker stehen der
+Geldquelle anschließend nicht mehr zur Verfügung. Jeder Einsatz braucht
+das neue Angebot derselben Quelle und die aktuelle freie Wertung am Ziel.
+Die Zahl der Nutzungen ist weder ein vorab ausgezahlter Betrag noch eine
+Bindung für den nächsten Schritt. Die [native Gegenprobe](../../../packages/ai/src/simulation/meister-counter-funding.native.test.ts)
+prüft Restbestand, fehlende Deckung, Pfändung und sofortigen Spielsieg.
+
 Nur wenn mindestens ein Weg die Schwelle im aktuellen Zug sicher erreicht,
 erhält `corp.economy` den Finanzierungsauftrag des Wertungsprojekts.
 Bei mehreren Schritten prüft die bestehende Finanzierungssuche die Deckung.

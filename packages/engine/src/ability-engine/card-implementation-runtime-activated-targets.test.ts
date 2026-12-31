@@ -293,6 +293,76 @@ describe("activatedAbilityPayload advancement semantics", () => {
     });
   });
 
+  it("quotes the finite activation count separately from cost, condition and credit gain", () => {
+    const state = createGameAfterSetup({
+      seed: "counter-capacity",
+      corpDeck: DEMO_DECKS.demo_corp_001,
+      runnerDeck: DEMO_DECKS.demo_runner_001,
+    });
+    state.timingPoint = "corp_action.main";
+    const source = state.corp.hq[0]!;
+    state.cardInstances[source]!.advancementCounters = 8;
+    const income = {
+      kind: "gain_credits",
+      recipient: "controller",
+      amount: 5,
+      visibility: "public",
+    } as const;
+    const fixed: ActivatedCardAbilityImplementation = {
+      kind: "activated",
+      timing: "corp_paid",
+      costs: [{ kind: "advancement_counter", amount: 2, source: "source" }],
+      condition: { kind: "source_has_advancement_counters", minimum: 3 },
+      effects: [income],
+    };
+    const quote = (changes: Partial<ActivatedCardAbilityImplementation>) => {
+      const a = { ...fixed, ...changes };
+      return activatedAbilityPayload(source, a, binding(a), state);
+    };
+    // At 8, 6 and 4 counters the condition still holds. At 2 it fails.
+    expect(quote({})).toMatchObject({
+      gainCreditsAmount: 5,
+      cardImplementationAdvancementCounterCost: 2,
+      cardImplementationAdvancementCashOutMaxUses: 3,
+    });
+    const field = "cardImplementationAdvancementCashOutMaxUses";
+    expect(
+      quote({
+        condition: { kind: "source_has_advancement_counters", minimum: 1 },
+      })[field],
+    ).toBe(4);
+    expect(
+      quote({
+        limit: {
+          kind: "once_per_turn_per_source",
+          scope: "any_ability_on_source",
+        },
+      })[field],
+    ).toBe(1);
+    expect(
+      quote({ costs: [...fixed.costs, { kind: "trash_source", amount: 1 }] })[
+        field
+      ],
+    ).toBeUndefined();
+    expect(
+      quote({
+        effects: [
+          {
+            ...income,
+            condition: {
+              kind: "controller_credits_at_most",
+              maximumCredits: 5,
+              amountIfMet: 2,
+            },
+          },
+        ],
+      })[field],
+    ).toBeUndefined();
+    expect(quote({ effects: [income, income] })[field]).toBeUndefined();
+    state.timingPoint = "run.approach_ice";
+    expect(quote({})[field]).toBeUndefined();
+  });
+
   it("publishes an exact visible advancement-counter cashout", () => {
     const ability: ActivatedCardAbilityImplementation = {
       kind: "activated",

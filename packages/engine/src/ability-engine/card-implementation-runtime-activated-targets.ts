@@ -76,6 +76,18 @@ export function activatedAbilityPayload(
     gainCreditsPerAdvancementCounterOnSourceEffect(ability);
   const visibleAdvancementCounterCount =
     state?.cardInstances[cardId]?.advancementCounters;
+  const advancementCost = advancementCounterCostForActivatedAbility(ability);
+  const advancementUses =
+    advancementCost > 0 &&
+    state?.timingPoint === "corp_action.main" &&
+    state.cardInstances[cardId]?.controller === "corp" &&
+    offeredTiming === binding.ability.timing
+      ? advancementCashOutMaxUses(
+          ability,
+          advancementCost,
+          visibleAdvancementCounterCount,
+        )
+      : undefined;
   const advancementCounterCreditGain =
     advancementCounterCreditPayout &&
     Number.isSafeInteger(visibleAdvancementCounterCount) &&
@@ -322,11 +334,11 @@ export function activatedAbilityPayload(
             : {}),
         }
       : {}),
-    ...(advancementCounterCostForActivatedAbility(ability) > 0
-      ? {
-          cardImplementationAdvancementCounterCost:
-            advancementCounterCostForActivatedAbility(ability),
-        }
+    ...(advancementCost > 0
+      ? { cardImplementationAdvancementCounterCost: advancementCost }
+      : {}),
+    ...(advancementUses !== undefined
+      ? { cardImplementationAdvancementCashOutMaxUses: advancementUses }
       : {}),
     ...sourceCounterCostsForActivatedAbility(ability).reduce<
       Record<string, string | number | boolean>
@@ -491,6 +503,35 @@ function effectiveHostedCreditTakeAmount(
   if (effect.mode === "all") return availableAmount ?? configuredAmount;
   if (availableAmount === undefined) return configuredAmount;
   return Math.min(configuredAmount, availableAmount);
+}
+
+// The source is unchanged apart from one known debit per use. Check the
+// activation minimum *before* each debit, independently of the payout.
+function advancementCashOutMaxUses(
+  ability: ActivatedCardAbilityImplementation,
+  cost: number,
+  counters: number | undefined,
+): number | undefined {
+  const effect = ability.effects[0];
+  const condition = ability.condition;
+  if (
+    ability.costs.length !== 1 ||
+    !Number.isSafeInteger(cost) ||
+    counters === undefined ||
+    !Number.isSafeInteger(counters) ||
+    ability.effects.length !== 1 ||
+    effect?.kind !== "gain_credits" ||
+    effect.condition !== undefined ||
+    effect.recipient !== "controller" ||
+    effect.visibility !== "public" ||
+    !Number.isSafeInteger(effect.amount) ||
+    effect.amount <= 0 ||
+    (condition && condition.kind !== "source_has_advancement_counters")
+  )
+    return;
+  const required = Math.max(cost, condition?.minimum ?? 0);
+  if (counters < required) return;
+  return ability.limit ? 1 : 1 + Math.floor((counters - required) / cost);
 }
 
 function hostedCreditCashOutMaxUsesFromState(

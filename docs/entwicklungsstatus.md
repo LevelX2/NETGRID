@@ -92,7 +92,20 @@ unchanged. In [one losing run](architecture/ai/projekt-meister.md#warum-die-√§u√
 the Corp could have combined three activations to prevent the winning
 access. One additional Runner credit reversed the result. The six
 controlled variants share one origin. There is no second independent
-case of that error. Live play is unchanged and stage five has not started.
+case of that error.
+
+[Stage five](architecture/ai/projekt-meister.md#gegenproben-in-weiteren-deckfamilien-in-etappe-5)
+corrected a funding error shared by both Corp bots. For a fixed, click-free
+credit payout the Engine now reports how many uses the source's remaining
+advancement counters can fund. The existing search checks the scoring
+threshold and credit forfeits. Each payment needs a fresh legal action.
+In 14 of 96 controlled sequences across two development decks the Corp
+finished the score with 24 credits instead of zero at the same score.
+The other 82 final states were identical. In two separate search probes
+the second campaign payout helped in one position and displaced timely
+R&D protection in the other. The regular search and module priorities
+remain unchanged. A playing-strength gain remains unproven. Stage six
+has not started.
 
 ### Proper Engine
 
