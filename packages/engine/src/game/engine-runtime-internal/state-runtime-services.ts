@@ -24,7 +24,7 @@ export function createStateRuntimeServices(
     runtime,
     createEconomyRuntimeServices(deps),
     createLookupRuntimeServices(),
-    createCardStrengthCostRuntimeServices(deps, runtime),
+    createCardStrengthCostRuntimeServices(),
     createCounterTurnRuntimeServices(runtime),
     createZoneRuntimeServices(),
   );

@@ -13,7 +13,7 @@ import {
   normalizeSubtypeLabel,
 } from "../../ability-engine/card-implementation-modifiers";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
-import { runnerHasTrodeSet, trodeSetIgnoresSubroutine } from "../run/trode-set";
+import { installedRunnerApHardwareSource, runnerHasTrodeSet, trodeSetIgnoresSubroutine } from "../run/trode-set";
 import { trashRunnerInstalledCardToHeap } from "../damage/damage-runtime-context";
 
 it("keeps installed-definition presence side-specific, independent of activation and copy count", () => {
@@ -90,23 +90,25 @@ it("classifies installed AP modifier hardware independently of copy count and re
     };
     return id;
   };
-  const check = (expected: boolean) => {
+  const check = (source?: CardInstanceId) => {
+    const expected = source !== undefined;
     const before = hashState(state);
+    expect(installedRunnerApHardwareSource(state)).toBe(source);
     expect(runnerHasTrodeSet(state)).toBe(expected);
     expect(lookup.hasInstalledRunnerApDamageReducerHardware(state)).toBe(expected);
     expect(hashState(state)).toBe(before);
   };
-  check(false);
+  check();
   install(unrelated.id, "other");
-  check(false);
+  check();
   const a = install(344, "a");
-  check(true);
+  check(a);
   const b = install(344, "b");
-  check(true);
+  check(a);
   trashRunnerInstalledCardToHeap(state, a);
-  check(true);
+  check(b);
   trashRunnerInstalledCardToHeap(state, b);
-  check(false);
+  check();
   expect(state.runner.heap).toEqual(expect.arrayContaining([a, b]));
   const ap = CARD_DEFINITIONS_BY_ID[480]!;
   expect(trodeSetIgnoresSubroutine(state, ap, ap.subroutines![0]!)).toBe(false);

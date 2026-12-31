@@ -6,12 +6,16 @@ import type {
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { definitionFor } from "../state/card-server-lookup";
 
-export function runnerHasTrodeSet(state: GameState): boolean {
-  return state.runner.rig.hardware.some(
+export function installedRunnerApHardwareSource(state: GameState) {
+  return state.runner.rig.hardware.find(
     (cardId) =>
       cardImplementationForDefinitionId(definitionFor(state, cardId).id)
         ?.runnerUtilityLongtail?.kind === "access_point_subroutine_modifier",
   );
+}
+
+export function runnerHasTrodeSet(state: GameState): boolean {
+  return installedRunnerApHardwareSource(state) !== undefined;
 }
 
 export function isAccessPointIce(ice: CardDefinition): boolean {

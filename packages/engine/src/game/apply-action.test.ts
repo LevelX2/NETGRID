@@ -1,4 +1,6 @@
-import type { GameState, LegalAction, PlayerAction } from "@netgrid/shared";
+import { playerActionFor } from "../test-fixtures/player-action";
+import { mandatoryDrawLegalAction } from "../test-fixtures/mandatory-draw-legal-action";
+import type { PlayerAction } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { applyAction as engineApplyAction, getLegalActions } from "../index";
 import {
@@ -14,6 +16,14 @@ import { hashState } from "./hash";
 import { replayGameEvents } from "./replay";
 
 describe("game apply-action core", () => {
+  it("fails closed when the mandatory Corp draw is no longer offered", () => {
+    const initial = createGame({ seed: "arch-61-missing-mandatory-draw", setupMode: "completed" });
+    const result = engineApplyAction(initial, playerActionFor(initial, mandatoryDrawLegalAction(initial)));
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw Error(result.error.message);
+    expect(() => mandatoryDrawLegalAction(result.state)).toThrow("Missing mandatory draw action.");
+  });
+
   it("matches the public Engine API for a simple Corp action", () => {
     const state = createGame({
       seed: "arch-61-apply-action-corp",
@@ -418,23 +428,3 @@ describe("game apply-action core", () => {
     }
   });
 });
-
-function mandatoryDrawLegalAction(state: GameState): LegalAction {
-  const legalAction = getLegalActions(state, "corp").find(
-    (action) => action.type === "mandatory_draw",
-  );
-  if (!legalAction) throw new Error("Missing mandatory draw action.");
-  return legalAction;
-}
-
-function playerActionFor(
-  state: GameState,
-  legalAction: LegalAction,
-): PlayerAction {
-  return {
-    matchId: state.matchId,
-    side: legalAction.side,
-    actionId: legalAction.actionId,
-    clientKnownStateVersion: state.stateVersion,
-  };
-}

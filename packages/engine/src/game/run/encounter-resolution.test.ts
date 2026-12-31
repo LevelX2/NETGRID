@@ -1,6 +1,6 @@
+import { instance } from "./encounter-instance.test-support";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
-  type CardInstance,
   type CardInstanceId,
   type GameState,
   type ImminentEvent,
@@ -26,24 +26,6 @@ import {
   runDurationPaymentHost,
 } from "./run-duration-payment";
 
-function instance(
-  id: string,
-  definitionId: number,
-  zone: CardInstance["zone"],
-  options: Partial<CardInstance> = {},
-): CardInstance {
-  return {
-    id: id as CardInstanceId,
-    definitionId,
-    owner: zone.side,
-    controller: zone.side,
-    zone,
-    faceup: options.faceup ?? true,
-    rezzed: options.rezzed ?? true,
-    counters: options.counters,
-    ...options,
-  } as CardInstance;
-}
 
 function makeState(): GameState {
   return {

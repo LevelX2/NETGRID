@@ -237,7 +237,7 @@ describe("engine runtime internal domains", () => {
       typeof createLookupRuntimeServices().canHostProgramOnDaemon,
     ).toBe("function");
     expect(
-      typeof createCardStrengthCostRuntimeServices(deps, deps)
+      typeof createCardStrengthCostRuntimeServices()
         .breakSubroutineCostBreakdown,
     ).toBe("function");
     expect(

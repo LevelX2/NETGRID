@@ -219,6 +219,28 @@ describe("normal Deep Bore, Master Key and Faultline mechanics", () => {
         .toEqual(chosen.subroutineIndexes);
     }
   });
+  it.each([1, 3])("charges the existing single Trode Set surcharge for %i grouped routines with two installed copies", (count) => {
+    const f = trioFixture([665, 344, 344], "Cortical Scanner");
+    expect(f.state.runner.rig.hardware).toEqual(f.ids.slice(1));
+    const chosen = getLegalActions(f.state, "runner").find(
+      (a) => a.type === "break_subroutine" && a.source === f.ids[0] && a.subroutineIndexes?.length === count,
+    )!;
+    const expectedCost = 2 + count;
+    expect(chosen.costs[0]?.credits).toBe(expectedCost);
+    const result = applyOfferedTrioAction(f.state, chosen.actionId);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state.runner.credits).toBe(f.state.runner.credits - expectedCost);
+    expect(result.state.run!.brokenSubroutineIndexes).toEqual(chosen.subroutineIndexes);
+    for (const side of ["runner", "corp"] as const) {
+      expect(getPlayerView(result.state, side).publicEvents.at(-1)?.publicPayload.breakCostReceipt).toEqual({
+        runId: f.state.run!.runId, serverId: "hq",
+        iceDefinitionId: f.iceDef.id, subroutineCount: count, baseCredits: 2,
+        sources: [{ sourceDefinitionId: 344, scope: "perSubroutine", credits: count }],
+      });
+    }
+    replay(f, result.state);
+  });
   it("pays Faultline's actual self-trash, stacks signed ICE strength and clears it at encounter end", () => {
     const wildcard = CARD_DEFINITIONS.find((c) => c.title === "Wild Card")!,
       f = trioFixture([666, 666, wildcard.id], "Cortical Scrub");

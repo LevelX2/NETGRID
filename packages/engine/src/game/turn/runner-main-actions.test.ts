@@ -1,7 +1,7 @@
+import { minimalRunnerMainState } from "./main-state.test-support";
 import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
-import { createGame } from "../create-game";
 import { applyAction, getLegalActions } from "../../index";
 import { apply } from "../../test-fixtures/mechanic-smoke-fixtures";
 import { normalMaintenanceRewardFixture } from "../../test-fixtures/normal-maintenance-reward-fixture";
@@ -461,19 +461,6 @@ describe("runner main action generation", () => {
   });
 });
 
-function minimalRunnerMainState(seed: string): GameState {
-  const state = createGame({ seed, setupMode: "completed" });
-  state.activeSide = "runner";
-  state.timingPoint = "runner_action.main";
-  state.runner.clicks = 4;
-  state.runner.tags = 0;
-  state.runner.grip = [];
-  state.runner.rig = { programs: [], hardware: [], resources: [] };
-  state.corp.servers = state.corp.servers.filter((server) =>
-    ["hq", "rd", "archives"].includes(server.id),
-  );
-  return state;
-}
 
 function testRunnerMainHost(state: GameState): RunnerMainActionGenerationHost {
   const unexpected = (name: string) => () => {

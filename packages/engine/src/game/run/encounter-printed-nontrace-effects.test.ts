@@ -1,6 +1,6 @@
+import { instance } from "./encounter-instance.test-support";
 import {
   type CardDefinition,
-  type CardInstance,
   type CardInstanceId,
   type GameState,
   type LegalAction,
@@ -33,24 +33,6 @@ function definition(
   } as CardDefinition;
 }
 
-function instance(
-  id: string,
-  definitionId: number,
-  zone: CardInstance["zone"],
-  options: Partial<CardInstance> = {},
-): CardInstance {
-  return {
-    id: id as CardInstanceId,
-    definitionId,
-    owner: zone.side,
-    controller: zone.side,
-    zone,
-    faceup: options.faceup ?? true,
-    rezzed: options.rezzed ?? true,
-    counters: options.counters,
-    ...options,
-  } as CardInstance;
-}
 
 function makeState(): GameState {
   return {

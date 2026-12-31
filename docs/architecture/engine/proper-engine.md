@@ -115,7 +115,8 @@ bleiben vom historischen Prüfumfang getrennt.
   bestätigten P05-Gruppen umgesetzt.
 - Die [Auswertung von P11, P12 und P14](#lokale-auswertung-von-p11-p12-und-p14)
   führte zu [vier P2-Aufträgen](#p2-aufträge-aus-p11-und-p12) für Dot.
-  P11 und P12 sind abgenommen. Bei P14 ist das Inventar bestätigt.
+  P11 und P12 sind abgenommen. Auch [U29 bis U32](#lokale-abnahme-von-u29-bis-u32)
+  sind im Worktree abgenommen. Bei P14 ist das Inventar bestätigt.
   Für die offenen Einzelnachweise sind [13 P3-Folgeaufträge](#p3-folgeprüfungen-zu-p14)
   eingereiht.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
@@ -662,7 +663,7 @@ Zusammenziehen von Leerraum und Vorkommen in mindestens zwei Dateien.
 RGE-21/22, 23 mit 57 außerhalb und drei mit sechs in beiden. Fachlich
 entfallen 21 Gruppen auf den Aufbau, acht auf Aktionen und 18 auf Replay.
 Für sieben Gruppen sind die Bindungen ausreichend geklärt. Aus 19
-Definitionen können sieben werden. Die übrigen 40 Gruppen bleiben
+Definitionen wurden sieben gemeinsame Funktionen. Die übrigen 40 Gruppen bleiben
 getrennt, bis auch ihre Verträge und der Nutzen einer gemeinsamen
 Funktion belegt sind. Besonders zu beachten sind der JSON-Rundlauf
 (G25), die Versionsgrenze (G28) und die zusätzliche Zustandsvalidierung
@@ -751,9 +752,8 @@ bleibt bis zum Abgleich der Einzelnachweise offen.
 
 ### P2-Aufträge aus P11 und P12
 
-Dot hat vier getrennt abnehmbare Aufträge auf der erreichbaren Basis
-`ea2e6de7cc` erhalten. Alle vier sind am 31.12.2026 als **BEREIT · P2**
-eingereiht. Bei der lokalen Abnahme U24 bis U28 erhalten.
+Die vier P2-Aufträge vom 31.12.2026 auf Basis von `ea2e6de7cc`
+sind [lokal abgenommen](#lokale-abnahme-von-u29-bis-u32).
 
 | Auftrag | Gemeinsame Aufgabe | Grenze und Gegenprobe |
 | --- | --- | --- |
@@ -768,8 +768,67 @@ bestätigten die Kostenbefunde und beide Wiederverwendungen. Der U14-Helfer
 erkannte bei beiden Valu-Pak-Varianten einen zusätzlichen Runner-Credit
 im Endzustand. Die Startzustände beider Aufbauhelfer stimmten mit
 Standarddecks, je einem expliziten PRO007-Deck und beiden Decks überein.
-Diese Ergebnisse gelten vor dem Umbau. Die vier Rückgaben sind gesondert
-zu prüfen.
+Diese Ergebnisse beziehen sich auf den Stand vor der Umstellung.
+
+### Lokale Abnahme von U29 bis U32
+
+Alle vier Rückgaben wurden am 31.12.2026 auf Basis von `30d55b5ef6`
+im Worktree abgenommen. Die 17 Anlagen stimmen in Größe und SHA-256.
+Die vier Patches ergeben auf `ea2e6de7cc` die angegebenen Git-Bäume.
+Die lokalen Abweichungen betreffen U29.
+
+**U29** (`9f2bf4334b`) ermittelt die erste passende Hardware einmal pro
+[Kostenberechnung](../../../packages/engine/src/game/engine-runtime-internal/card-strength-cost-runtime-services.ts).
+Preis und Beleg nutzen dieselbe Quelle. Bei der Abnahme wurde der
+verbliebene doppelte Zugriff auf die Kartenfähigkeit mit U21 in
+[installedRunnerApHardwareSource](../../../packages/engine/src/game/run/trode-set.ts)
+zusammengeführt. Die erste von zwei installierten Kopien liefert die
+Quelle, nach ihrem Abgang die zweite. Der Zuschlag fällt je Routine
+einmal an. Die getrennte Schutzwirkung bleibt bestehen. In den beiden
+nativen AP-Fällen mit und ohne Trode Set sank die Zahl der Suchen je
+27 Kostenberechnungen von 54 auf 27. Die Messung bezieht sich auf die
+Berechnung, eine Aussage zur gesamten Spielzeit ist daraus nicht ableitbar.
+
+Die private Factory benötigt keine Argumente mehr. Vier ungenutzte
+Durchleitungen für ICE-Stärke und Brecherkosten entfallen. Die genutzten
+Berechnungen für Begegnung und Sicht, der Lookup aus U12 und die im
+lokalen Stand hinzugekommene Incubator-Bindung aus U27 bleiben erhalten.
+
+**U30** (`2820966fdb`) verwendet [readCurrentBreakerStrength](../../../packages/engine/src/game/engine-runtime-internal/current-breaker-strength-reader.ts)
+für den Abgang bei negativer Stärke und die öffentliche Folge einer
+fortgesetzten Verstärkung. Der Leser fordert den Begegnungshost nur
+bei gebundenem ICE in `encounter_ice` an. Sonst gilt die eigene sichtbare
+Stärke. Beim Runbeginn bleibt der bisherige Leser zuständig.
+Die Tests unterscheiden Stärke null von negativem Wert und prüfen die
+bezahlte Worm-Fortsetzung, beide Sichten und das Replay.
+
+**U31** (`ec175f8960`) nutzt die bestehenden Hilfen für Replay und
+Deckvorgaben. [Pflichtziehung](../../../packages/engine/src/test-fixtures/mandatory-draw-legal-action.ts)
+und [Ableitung der Spieleraktion](../../../packages/engine/src/test-fixtures/player-action.ts)
+sind getrennte Testfunktionen. Zwei Gegenproben erkennen eine bereits
+verbrauchte Pflichtziehung und einen erfundenen Runner-Credit im Endzustand.
+
+**U32** (`6b69498bfb`) bündelt fünf [Instanzhelfer](../../../packages/engine/src/game/run/encounter-instance.test-support.ts)
+und je zwei [Zustandsaufbauten für Korp und Runner](../../../packages/engine/src/game/turn/main-state.test-support.ts).
+Explizite Werte, die Reihenfolge der Optionen und unabhängige Zustände
+bleiben erhalten. Die gemeinsame Zählung nach P12 ergibt in 703 Test-
+und Hilfsdateien 40 Gruppen mit 96 mehrfach vorkommenden Körpern. Genau
+G06, G07, G14, G18, G19, G31 und G43 entfallen aus dem Inventar.
+Ihre 19 Definitionen sind auf sieben gemeinsame Funktionen reduziert.
+
+**Prüfungen.** 59 unterschiedliche gezielte Fälle bestanden, davon
+17 für U29, zehn für U30, 19 für U31 und 13 für U32. Nach der lokalen
+Ergänzung wurden 22 betroffene Fälle erneut erfolgreich ausgeführt.
+Zusätzliche Messungen und Objektvergleiche liefen nur im Speicher.
+Die strikte Typprüfung der 31 Patchdateien samt Importen und anschließend
+der drei lokal nachgearbeiteten Einstiegspunkte blieb ohne Diagnose.
+
+**Abgleich mit P14.** Bei den Rückgaben aus A, C, E, G, H, I und J
+die neun durch U29 bis U32 erneut geänderten Pfade gegen die obigen
+Belege prüfen. In L hat sich die Korp-Risikoprojektion bereits vor
+der Abnahme auf `main` geändert. Die beauftragte P14-Dateiliste bleibt
+an ihren Stand gebunden. Die seitdem hinzugekommenen Hilfen und Tests
+sind in den jeweiligen Umsetzungen nachgewiesen.
 
 ### Gemeinsame Regelentscheidungen
 

@@ -58,8 +58,12 @@ Private choice paths and several rule questions remain open.
 [Reviews P11, P12 and P14](architecture/engine/proper-engine.md#lokale-auswertung-von-p11-p12-und-p14)
 confirmed two redundant factory parameters, duplicate hardware lookups,
 a shared strength decision and seven groups of test helpers.
-[U29 through U32](architecture/engine/proper-engine.md#p2-aufträge-aus-p11-und-p12)
-are queued with Dot at P2. P14 verified the inventory. Of its 325 paths,
+[U29 through U32](architecture/engine/proper-engine.md#lokale-abnahme-von-u29-bis-u32)
+passed local review in the worktree. Break costs and receipts share one
+hardware lookup. The two native AP cases each required 27 searches
+instead of 54. Breaker removal and events share the phase decision.
+Seven test helpers now replace 19 definitions. All 59 targeted cases passed.
+P14 verified the inventory. Of its 325 paths,
 44 changed again and another 59 joined the review scope by `4352d1cfbd`.
 [P14 follow-up reviews](architecture/engine/proper-engine.md#p3-folgeprüfungen-zu-p14)
 are queued as 13 P3 tasks. The first five cover those 103 paths. The

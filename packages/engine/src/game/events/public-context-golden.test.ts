@@ -1,3 +1,4 @@
+import { playerActionFor } from "../../test-fixtures/player-action";
 import { RandomPurposeCode } from "@netgrid/shared";
 import { syntheticCardDefinitionId } from "../../test-fixtures/synthetic-card-definition-id";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
@@ -6,7 +7,6 @@ import {
   type CardInstanceId,
   type GameState,
   type LegalAction,
-  type PlayerAction,
   type StateHash,
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
@@ -801,17 +801,6 @@ function addCorpRootCard(
   server.root = [cardId, ...server.root.filter((id) => id !== cardId)];
 }
 
-function playerActionFor(
-  state: GameState,
-  legalAction: LegalAction,
-): PlayerAction {
-  return {
-    matchId: state.matchId,
-    side: legalAction.side,
-    actionId: legalAction.actionId,
-    clientKnownStateVersion: state.stateVersion,
-  };
-}
 
 function expectGoldenPayload(
   payload: Record<string, unknown>,
