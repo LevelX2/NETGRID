@@ -12,6 +12,7 @@ import {
   strategicDefenseInvestments,
 } from "../corp/defense/defense-plan-module";
 import { contestedScoreCandidates } from "../corp/score/score-discovery";
+import { corpCandidateIsScoreAccelerationSupport } from "../corp/score/score-project-signals";
 import { contestedScoreFrame, corpContext } from "../runtime/plan-first/corp";
 import { compareFinalAgendaPlans } from "./corp-plan-competition";
 import { compareFundedDefense } from "./corp-funded-window";
@@ -104,6 +105,17 @@ export function projectedPlanReview(
       );
       // Several operation targets can have the same source, site and
       // price. Only an exact current route can own this particular variant.
+      if (action.type === "play_operation" && step.acceleration) {
+        const support = candidates.find(c => c.actionId === action.actionId);
+        const capacity = support?.actionCapacityProjection;
+        return provider === "score" && support &&
+          corpCandidateIsScoreAccelerationSupport(support) &&
+          capacity?.kind === "immediate_unrestricted_gain" &&
+          capacity.netCurrentTurnActionDelta > 0 &&
+          capacity.reliability === "guaranteed" &&
+          support.costProfile.costKnownStatus === "known"
+          ? null : "no_current_acceleration";
+      }
       if (action.type === "play_operation")
         return claimed ? null : "no_current_operation_route";
       if (action.type === "advance_card" && provider !== "score")

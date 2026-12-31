@@ -26,6 +26,8 @@ import {
   scoreRezTie,
   leadingPlanPrices,
   prefersMeasuredPlan,
+  protectedScoreInsteadOfSearch,
+  protectedAdvanceTie,
   fundedSearchTie,
   transferRankingRows,
 } from "./corp-plan-ranking";
@@ -285,9 +287,30 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
       !profitableIceSearch(ice, leaders, rows))
   )
     throw Error("corp_explanation:preferred_ice");
-  const paidTie = rows && search ? fundedSearchTie(rows, ice) : undefined;
+  const scoreOverSearch =
+    "scoreOverSearch" in receipt ? receipt.scoreOverSearch : undefined;
+  if (scoreOverSearch) {
+    const source = c.options[c.reference]!;
+    if (!independent || c.block || !rows || search || ice ||
+        reason !== "change" || !hidden.includes(c.reference) ||
+        source.defense?.kind !== "score_protection_draw" ||
+        source.defense.phase !== "draw_for_ice" ||
+        source.outlook?.stop !== "information_boundary" ||
+        !c.bindings[c.reference]?.need ||
+        ("drawReview" in receipt && (receipt.drawReview?.preferred !== undefined ||
+          receipt.drawReview?.draws.some(d => d.index === c.reference && d.best))) ||
+        JSON.stringify(scoreOverSearch.tie) !==
+          JSON.stringify("tieBreak" in receipt ? receipt.tieBreak : undefined) ||
+        JSON.stringify(scoreOverSearch) !==
+          JSON.stringify(protectedScoreInsteadOfSearch(rows, leaders, c.options)))
+      throw Error("corp_explanation:score_over_search");
+  }
+  const paidTie = rows && search
+    ? ice ? fundedSearchTie(rows, ice) : protectedAdvanceTie(rows, c.options)
+    : undefined;
   const recordedTie =
-    "tieBreak" in receipt && receipt.tieBreak?.method === "funded_search_anchor"
+    "tieBreak" in receipt && (receipt.tieBreak?.method === "funded_search_anchor" ||
+      receipt.tieBreak?.method === "direct_development")
       ? receipt.tieBreak
       : undefined;
   if (JSON.stringify(paidTie) !== JSON.stringify(recordedTie))
@@ -367,7 +390,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
                 c.reference,
                 c.selected,
               )) ||
-            (reason === "change" && !!search) ||
+            (reason === "change" && (!!search || !!scoreOverSearch)) ||
             (reason === "change" &&
               !c.block &&
               independent &&
@@ -394,6 +417,10 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
                 row.siteUse.balance < 0 ||
                 rows.find((r) => r.index === row.siteUse!.route)?.schedule
                   ?.points !== row.siteUse.points)) ||
+            row.components.scoreCost !== row.scoreTrade?.correction ||
+            (row.scoreTrade && (row.schedule?.kind !== (row.scoreTrade.kind === "same_date" ? "next" : "second") ||
+              row.scoreTrade.correction > 0 ||
+              !Object.entries(row.scoreTrade).every(([key, n]) => key === "kind" || Number.isFinite(n)))) ||
             row.components.handTempo !== row.handTempo?.value ||
             (row.handTempo &&
               (!independent ||
@@ -419,6 +446,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
                 (end) =>
                   end.total === row.total &&
                   end.free === c.options[row.index]!.outlook?.after.free &&
+                  JSON.stringify(end.scoreTrade) === JSON.stringify(row.scoreTrade) &&
                   JSON.stringify(end.handTempo) ===
                     JSON.stringify(row.handTempo) &&
                   JSON.stringify(end.path) ===

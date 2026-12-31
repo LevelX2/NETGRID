@@ -986,6 +986,7 @@ function branch(
   depth: number,
   includeIncome: boolean,
   knowledge?: ReadonlyMap<string, VisibleCard["definitionId"]>,
+  accelerated = false,
 ): CorpTurnStep {
   if (action.type === "draw_card")
     return { known: false, reason: "information_boundary" };
@@ -1002,9 +1003,13 @@ function branch(
     knowledge,
     (after, actions, known) => {
       terminal = after.winner !== null;
+      // Only a real gain in this branch extends the normal horizon. At
+      // five paid steps leave room exclusively for the free score.
+      const extended = accelerated ||
+        (action.type === "play_operation" && after.corp.clicks > state.corp.clicks);
       if (
         terminal ||
-        depth >= 4 ||
+        depth >= (extended ? 6 : 4) ||
         after.activeSide !== "corp" ||
         after.timingPoint !== "corp_action.main"
       )
@@ -1013,6 +1018,7 @@ function branch(
         if (
           a.side !== "corp" ||
           a.timingPoint !== "corp_action.main" ||
+          (depth === 5 && a.type !== "score_agenda") ||
           (a.type !== "gain_credit" && !known.has(a.source))
         )
           continue;
@@ -1057,7 +1063,7 @@ function branch(
               a.costs.reduce((sum, c) => sum + (c.clicks ?? 0), 0) &&
             current.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0) ===
               a.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
-          project: () => branch(after, a, depth + 1, includeIncome, known),
+          project: () => branch(after, a, depth + 1, includeIncome, known, extended),
         });
       }
     },
