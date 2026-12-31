@@ -35,6 +35,7 @@ import { forecastScoreWindows } from "./corp-score-windows";
 import { scoringTurns, accessBound } from "./corp-score-schedule";
 import {
   rankCorpPlans,
+  reviewContinuations,
   reviewOffense,
   scoreRaceAdjustment,
   leadingPlanPrices,
@@ -51,7 +52,12 @@ import { inspectIceSupply } from "./corp-ice-supply";
 import { profitableIceSearch, reviewIceSearch } from "./corp-ice-search";
 import { unconfirmedHqCover } from "./corp-planned-hq-draw";
 import { earlyFortRefusal } from "./corp-early-fort";
-import { fortOpportunity, preparedAgendaSite, transferReceipt } from "./corp-fort-opportunity";
+import {
+  fortContribution,
+  fortOpportunity,
+  preparedAgendaSite,
+  transferReceipt,
+} from "./corp-fort-opportunity";
 import {
   isAgendaTransferLayer,
   isFortReuse,
@@ -861,6 +867,7 @@ export function preparePlanCompetition(
         independentActions,
         freeComparison,
         reviewedCandidate,
+        predicted,
         parallelAdvances,
         soleRd,
         rdDraw,
@@ -870,6 +877,7 @@ export function preparePlanCompetition(
         independentActions?: boolean;
         freeComparison?: boolean;
         reviewedCandidate?: string;
+        predicted?: import("./corp-plan-ranking").PredictedContinuation;
         parallelAdvances?: boolean;
         soleRd?: boolean;
         rdDraw?: string;
@@ -1232,18 +1240,41 @@ export function preparePlanCompetition(
           return { receipt: { basis: "turn", hidden,
             ...open(checkAdvances ? "unbound_advance" : "unbound_early_agenda") } };
       }
-      const forts =
+      const measureFort =
         earlyFort && windows
-          ? offers.map(({ outlook }, k) =>
-              fortOpportunity(
-                s.input,
-                outlook!.before,
-                outlook!.after,
-                windows,
-                !!priced.rows[k]!.hold?.counted,
+          ? fortOpportunity(
+              s.input,
+              offers[0]!.outlook!.before,
+              windows,
+              !!(
+                independentActions &&
+                freeComparison &&
+                !transfer &&
+                !soleRd &&
+                s.input.profileId === "corp-maestro-v0.1-hard"
               ),
             )
           : undefined;
+      const forts =
+        measureFort &&
+        offers.map(({ outlook }, k) =>
+          measureFort(outlook!.after, !!priced.rows[k]!.hold?.counted, () => {
+            const index = slots[extra[k - first.length]?.option ?? k]!;
+            const head = currentLegalActionsById(s.input).get(
+              entries[index]!.binding.action,
+            );
+            if (!head) throw Error("corp_competition:unbound");
+            const path = positionContinuation(outlook!);
+            return outlook!.steps.flatMap((step, n) => {
+              if (step.type !== "install_card") return [];
+              const source = n ? path[n - 1]!.source : head.source;
+              const server = n ? path[n - 1]!.server : head.payload?.serverId;
+              if (typeof server !== "string")
+                throw Error("corp_competition:unbound_install");
+              return [{ source, server }];
+            });
+          }),
+        );
       // Price each completed continuation before choosing the best ending
       // for a first action. Preserve the linear price of every other ending.
       const adjustments =
@@ -1289,7 +1320,7 @@ export function preparePlanCompetition(
       const scores = priced.rows.map(
         (row, k) =>
           row.total +
-          (forts?.[k]?.total ?? 0) +
+          (fortContribution(forts?.[k]) ?? 0) +
           (tempo?.[k]?.value ?? 0) +
           (scoreTrades?.get(k)?.correction ?? 0) +
           (adjustments?.[k]?.credit ?? 0),
@@ -1319,6 +1350,7 @@ export function preparePlanCompetition(
         options[index] = offers[slot]!;
         const { components, development, hold, schedule } = priced.rows[slot]!;
         const fort = forts?.[slot];
+        const fortDelta = fortContribution(fort);
         const scoreTrade = scoreTrades?.get(slot);
         const displaced =
           transfer &&
@@ -1441,7 +1473,7 @@ export function preparePlanCompetition(
           ...(placement ? { placement } : {}),
           components: {
             ...components,
-            ...(fort ? { fort: fort.total } : {}),
+            ...(fortDelta !== undefined ? { fort: fortDelta } : {}),
             ...(tempo?.[slot] ? { handTempo: tempo[slot].value } : {}),
             ...(scoreTrade ? { scoreCost: scoreTrade.correction } : {}),
             ...(adjustments?.[slot]
@@ -1546,14 +1578,13 @@ export function preparePlanCompetition(
         reviewRunEconomy(s.input, rows, options, windows, runs);
       // Show measured siblings even when their incumbent is conditional.
       // No risk comparison or switch can be certified against an unpriced path.
-      const reviewedIndex =
-        freeComparison &&
-        independentActions &&
-        !transfer &&
-        !soleRd &&
-        reviewedCandidate
-          ? entries.findIndex((e) => e.binding.candidate === reviewedCandidate)
-          : undefined;
+      const proposal = reviewedCandidate
+        ? entries.findIndex((e) => e.binding.candidate === reviewedCandidate)
+        : undefined;
+      const continuation = compareTurns
+        ? reviewContinuations(rows, options, proposal, predicted)
+        : undefined;
+      const reviewedIndex = continuation?.retained;
       const ranked: ReturnType<typeof rankCorpPlans> = !pricedReference
         ? {
             rows,
@@ -1816,6 +1847,7 @@ export function preparePlanCompetition(
             ? { originDevelopment: priced.origin.development }
             : {}),
           ...ranked,
+          ...(continuation?.review ? { continuation: continuation.review } : {}),
           ...(scoreOverSearch ? { scoreOverSearch } : {}),
           ...(measuredSearch ? { measuredSearch } : {}),
           ...(iceSearch ? { iceSearch } : {}),

@@ -1674,6 +1674,28 @@ verwendet für Klicks und freie Credits ihre eigene Skala. Eine direkte
   Rängen Preis, Vergleichbarkeit, Rangfolge und freie Wahl von H unverändert
   lassen. Eine veränderte echte Zahlungsgrenze muss dagegen erkennbar bleiben.
 
+**Freie Fortsetzung von H.** Nach einer freien Wahl speichert die
+[Prognose](../../../packages/ai/src/plans/corp-free-forecast.ts) für den
+nächsten Vergleich die erwarteten Punkte, freie Mittel und Zugriffsrisiken.
+Bei einer früheren Nutzung gehören Ort, ICE, Zeitgewinn, die betroffenen
+Agenden und Termine dazu. Ziel, Abhängigkeiten und Ausschlüsse laufender
+Kampagnen werden über Prüfsummen zugeordnet. Ein geänderter Elternbedarf
+oder eine konkurrierende exklusive Verwendung entkräftet den Hinweis.
+Eine neue Zuständigkeit allein entkräftet die belegte Wirkung nicht.
+
+Erst nach Prüfung der [verbindlichen Fortsetzung](#8-revalidierung-und-neuplanung)
+gelangen die noch passende Prognose und die aktuelle Planempfehlung unabhängig
+in den [Vergleich](../../../packages/ai/src/simulation/corp-plan-ranking.ts).
+Voraussetzung für den Hinweis ist eine eindeutige neue Aktion direkt nach
+dem erwarteten Schritt ohne neue Beobachtung. Die neue Stellung liefert
+sämtliche Preise. Eine frühere Wertung muss hinter denselben ICE am selben
+Ort noch rechtzeitig finanzierbar sein. Bei unterschiedlichen, gleich guten
+Vorschlägen entscheidet die übliche Fachprüfung ohne einen Vorrang aus dem
+Gedächtnis. Bleiben die belegte frühere Nutzung und das Risiko unter den
+führenden Wegen gleich, zählt im Geldvergleich der Rest nach gemeinsamer
+Abwehr. Die Hilfsregel für eine frühere Investition entfällt dort.
+Keine Prognose verleiht Ausführungsrechte oder speichert künftige Aktionskennungen.
+
 ### 4.4 Planungshorizont
 
 Es wird ein hybrider Horizont verwendet:

@@ -1113,6 +1113,93 @@ export function preparedFortTie(tied: Price[], prior: Price) {
   };
 }
 
+export type PredictedContinuation = {
+  index: number;
+  expected: import("../plans/corp-free-forecast").CorpFreeForecast["expected"];
+  compatible: boolean;
+};
+
+// Both proposals have already passed the current action and obligation checks.
+// Re-price each one from this position. An old price or a local plan weight
+// cannot make an unpriced, displaced or inferior continuation competitive.
+export function reviewContinuations(
+  rows: Price[],
+  options: TurnChoice["options"],
+  proposal?: number,
+  prediction?: PredictedContinuation,
+) {
+  const suggested =
+    proposal !== undefined && proposal >= 0 ? proposal : undefined;
+  if (!prediction) return { retained: suggested };
+  const { index, expected, compatible } = prediction;
+  const row = rows.find((r) => r.index === index);
+  const end = options[index]?.outlook;
+  function verify():
+    | "confirmed"
+    | "unmeasured"
+    | "campaign_changed"
+    | "effect_changed" {
+    if (!row || end?.stop !== "turn_complete") return "unmeasured";
+    if (!compatible) return "campaign_changed";
+    if (
+      row.protected === false ||
+      row.hqTransfer === "unproved" ||
+      row.attack.maximum > expected.maximum ||
+      row.attack.exposure > expected.exposure ||
+      end.after.points < expected.points
+    )
+      return "effect_changed";
+    const target = expected.fort;
+    if (!target)
+      return end.after.free >= expected.free ? "confirmed" : "effect_changed";
+    const f = row.fort;
+    if (f?.status === "open") return "unmeasured";
+    if (
+      f?.status !== "protected" ||
+      f.site !== target.site ||
+      !target.ice.every((id) => f.ice.includes(id)) ||
+      f.cards !== target.cards ||
+      f.earlierScores < target.earlierScores ||
+      f.earlierIncome < target.earlierIncome ||
+      f.earlier < target.earlier
+    )
+      return "effect_changed";
+    const onTime = target.deadlines.every((t) =>
+      f.deadlines.some(
+        (d) =>
+          d.definitionId === t.definitionId &&
+          d.earlier &&
+          d.prepared !== null &&
+          d.prepared <= t.prepared,
+      ),
+    );
+    return onTime ? "confirmed" : "effect_changed";
+  }
+  const outcome = verify();
+  const conflict = suggested !== undefined && suggested !== index;
+  // A disagreement supplies no tie preference by itself. A priced, confirmed
+  // gain can still distinguish the forecast from a worse proposal.
+  function preference() {
+    if (outcome !== "confirmed") return conflict ? suggested : undefined;
+    if (!conflict) return index;
+    const rival = rows.find((r) => r.index === suggested);
+    if (!rival || !row) return;
+    if (row.total > rival.total + 1e-9) return index;
+    if (rival.total > row.total + 1e-9) return suggested;
+    return;
+  }
+  const retained = preference();
+  return {
+    retained,
+    review: {
+      prediction: index,
+      ...(suggested !== undefined ? { proposal: suggested } : {}),
+      outcome,
+      ...(retained !== undefined ? { retained } : {}),
+    },
+  };
+}
+
 // A revalidated soft continuation may settle an otherwise unresolved
 // tie with the current recommendation, never rescue an inferior line.
 function continuationTie(tied: Price[], prior: Price, index?: number) {
@@ -1173,7 +1260,8 @@ export function placementTie(
         !r.advanceProject &&
         !r.hqTransfer &&
         !r.schedule &&
-        !r.fort?.total &&
+        r.fort?.status !== "open" &&
+        !r.components.fort &&
         !r.preparation,
     )
   )
@@ -1475,6 +1563,21 @@ export function fundedTurnTie(tied: Price[], prior: Price, choice: TurnChoice) {
   });
   if (!viable.length) return;
   const outlook = (r: Price) => options[r.index]!.outlook!;
+  // When the leading lines preserve the same earlier use, the joint
+  // payment is known. A generic cash surplus before that payment or an
+  // investment for its own sake cannot decide this comparison.
+  const site = viable[0]!.fort;
+  const commonUse =
+    site?.status === "protected" &&
+    site.earlier > 0 &&
+    viable.every(
+      ({ fort }) =>
+        fort?.status === "protected" &&
+        fort.site === site.site &&
+        fort.earlier === site.earlier &&
+        fort.earlierScores === site.earlierScores &&
+        fort.earlierIncome === site.earlierIncome,
+    );
   // With the same measured finish, put the investment before a plain
   // credit. A new priority on the next click can displace the investment.
   const invests = (r: Price) =>
@@ -1492,6 +1595,17 @@ export function fundedTurnTie(tied: Price[], prior: Price, choice: TurnChoice) {
     if (margin !== undefined) {
       const net = scoreMargin(a)! - scoreMargin(b)!;
       if (net) return { criterion: "score_margin", delta: net };
+    }
+    if (
+      commonUse &&
+      a.fort?.status === "protected" &&
+      b.fort?.status === "protected"
+    ) {
+      const remaining = a.fort.funds - b.fort.funds;
+      return {
+        criterion: remaining ? "fort_funds" : "stable_action",
+        delta: remaining,
+      };
     }
     const free = outlook(a).after.free - outlook(b).after.free;
     if (free) return { criterion: "free_credits", delta: free };
