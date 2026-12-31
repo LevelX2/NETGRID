@@ -688,6 +688,9 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   await expect
     .poll(async () => (await handle.boundingBox())!.x)
     .toBeGreaterThan(before.x + 50);
+  // Both jump targets must be fully off screen after selecting the last fort.
+  const wide = page.viewportSize()!;
+  await page.setViewportSize({ width: 620, height: wide.height });
   await chooser.selectOption("r6");
   await expect(ice.nth(1)).not.toBeInViewport();
   await jump.click();
@@ -697,8 +700,6 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   ).toBeFocused();
   const changeTarget = page.getByRole("button", { name: "Change target" });
   const hqRoot = row.locator('article[data-server-id="hq"] .rootLane');
-  const wide = page.viewportSize()!;
-  await page.setViewportSize({ width: 620, height: wide.height });
   await chooser.selectOption("r6");
   await expect(hqRoot).not.toBeInViewport();
   await changeTarget.click();
@@ -743,7 +744,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
     "3",
   );
   await checkFortAlignment("corp");
-  await checkIceNumbers();
+  await checkIceNumbers(0.65);
   await checkOverlap();
   expect((await ice.first().boundingBox())!.y).toBeGreaterThan(
     (await ice.last().boundingBox())!.y,
