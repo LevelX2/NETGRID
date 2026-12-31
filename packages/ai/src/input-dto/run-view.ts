@@ -71,6 +71,8 @@ export function validateRunContext(view: AiPlayerView) {
     throw Error("run_view_rez_surcharge_rule_invalid");
   const agendaImpactQuote = sanitizeRunnerAccessAgendaImpactQuote(view);
   const fortTrash = view.run?.successfulRunFortIceTrashQuote;
+  const fortTrashServer = fortTrash &&
+    view.servers.find((server) => server.id === fortTrash.serverId);
   const knownAgendaStealCredits = view.run?.corpKnownAgendaStealCreditCeiling;
   if (
     fortTrash &&
@@ -84,11 +86,10 @@ export function validateRunContext(view: AiPlayerView) {
       !fortTrash.sourceCardInstanceId ||
       !Number.isSafeInteger(fortTrash.tagsAdded) ||
       fortTrash.tagsAdded <= 0 ||
-      !Number.isSafeInteger(fortTrash.rezzedIceCount) ||
-      fortTrash.rezzedIceCount !==
-        view.servers
-          .find((server) => server.id === fortTrash.serverId)
-          ?.ice.filter((ice) => ice.rezzed === true).length)
+      !isNonNegativeSafeInteger(fortTrash.rezzedIceCount) ||
+      !fortTrashServer ||
+      fortTrash.rezzedIceCount >
+        fortTrashServer.ice.filter((ice) => ice.rezzed === true).length)
   )
     throw new Error("Invalid Engine active successful-run ICE-trash quote.");
   const runEndTrashUsed = view.run?.runEndTrashUsedBreakerIdsThisRun;

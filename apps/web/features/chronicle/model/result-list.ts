@@ -1,5 +1,6 @@
 import {
-  isCardDefinitionId, readPublicChroniclePart, readRevealedSearchInstallReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, readChosenExposureReceipt, readScopeExposureReaction, readAgendaPurgeReceipt, readAgendaPurgePayment, publicEventIdentity,
+  isCardDefinitionId, readPublicChroniclePart, readRevealedSearchInstallReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, readChosenExposureReceipt, readScopeExposureReaction, readAgendaPurgeReceipt, readAgendaPurgePayment, readDirectStackInstallReturns, readDirectStackInstallPayment, readDirectStackInstallReceipt, readTemporaryProgramInstallReceipt, readTemporaryProgramInstallLocal, readTemporaryProgramInstallIndependentFacts, publicEventIdentity,
+  type TemporaryProgramInstallReceipt, type TemporaryProgramReturnResult,
   type CardDefinitionId,
   type ChronicleSequence,
   type ChronicleStep,
@@ -34,6 +35,8 @@ type Claims = {
   exposure: boolean;
   chosenExposurePrimary?: PublicChroniclePart;
   agendaPurgePrimary?: PublicChroniclePart;
+  directStackInstallPrimary?: PublicChroniclePart;
+  temporaryProgramInstallPrimary?: PublicChroniclePart;
   freeMaintenance: boolean;
   revealedSearchInstall: boolean;
   renderedSearchPrimary: boolean;
@@ -304,8 +307,82 @@ export function agendaPurgePaymentRows(event: PublicGameEvent,t:ChronicleTransla
   if (!install && !rez && !points) return [];
   return [{key:"agendaPurge:payment",text:t("resultList.agendaPurgeAdditionalCosts",{install,rez,points}),cardDefinitionIds:[]}];
 }
+export function hasDirectStackInstallClaim(event:PublicGameEvent) {
+  const p=event.publicPayload;
+  return p.directStackInstallPhase!==undefined || p.directStackInstallLocal!==undefined || p.hiddenZoneAction==="p3_38_search_stack_install" || (Array.isArray(p.chronicleParts)&&p.chronicleParts.some(part=>part?.receipt?.kind==="directStackInstall"));
+}
+export function directStackInstallPart(event:PublicGameEvent) {
+  const raw=(Array.isArray(event.publicPayload.chronicleParts)?event.publicPayload.chronicleParts:[]).filter(part=>part?.receipt?.kind==="directStackInstall");
+  const part=raw.length===1?readPublicChroniclePart(raw[0]):undefined;
+  const facts=part&&readDirectStackInstallReceipt(event,part);
+  return part&&facts?{part,facts}:undefined;
+}
+export function directStackInstallLocalActionUse(event:PublicGameEvent,t?:ChronicleTranslate) {
+  const p=event.publicPayload;
+  if(!hasDirectStackInstallClaim(event)||p.actor!=="runner"||(p.actionType!==undefined&&p.actionType!==event.type))return;
+  return actionUseFromPayload(p,t);
+}
+/** Local actual payment facts remain independent of accepting a broken primary claim. */
+export function directStackInstallLocalRows(event:ChoiceEvent,t:ChronicleTranslate,cards?:PublicCardPresentationsById):ChronicleResultLine[]{
+  if(!hasDirectStackInstallClaim(event)||event.publicPayload.actor!=="runner")return [];
+  const rows:ChronicleResultLine[]=[];
+  const local={...event,publicPayload:event.ownPayload??event.publicPayload};
+  const payment=readDirectStackInstallPayment(local);
+  const returned=readDirectStackInstallReturns(local);
+  if(returned){rows.push({key:"direct:uninstalled",text:t("resultList.directReturned",{cards:returned.definitionIds.map(id=>cardName(id,cards,t)).join(", ")}),cardDefinitionIds:[...returned.definitionIds]},{key:"direct:preShuffle",text:t("details.searchShuffled"),cardDefinitionIds:[]});}
+  if(payment?.amount!==undefined&&payment.amount>0)rows.push({key:"direct:localPayment",text:t("resultList.paid",{amount:payment.amount}),cardDefinitionIds:[]});
+  if(payment?.reserve)rows.push({key:"direct:localReserve",text:t("resultList.directReserve",payment.reserve),cardDefinitionIds:[]});
+  return rows;
+}
+export function hasTemporaryProgramInstallClaim(event: PublicGameEvent) {
+  const p=event.publicPayload;
+  return p.temporaryProgramInstallPhase!==undefined || p.temporaryProgramInstallLocal!==undefined || p.hiddenZoneAction==="p3_38_stack_or_trash_program_install_source_choice" || p.hiddenZoneAction==="p3_38_stack_or_trash_program_install_source_selected" || p.hiddenZoneAction==="p3_38_stack_or_trash_program_install" || (Array.isArray(p.chronicleParts)&&p.chronicleParts.some(part=>part?.receipt?.kind==="temporaryProgramInstall"));
+}
+export function temporaryProgramInstallPart(event:PublicGameEvent) {
+  const raw=(Array.isArray(event.publicPayload.chronicleParts)?event.publicPayload.chronicleParts:[]).filter(part=>part?.receipt?.kind==="temporaryProgramInstall");
+  const part=raw.length===1?readPublicChroniclePart(raw[0]):undefined;
+  const facts=part&&readTemporaryProgramInstallReceipt(event,part);
+  return part&&facts?{part,facts}:undefined;
+}
+export function temporaryProgramInstallLocalActionUse(event:ChoiceEvent,t?:ChronicleTranslate) {
+  const local={...event,publicPayload:event.ownPayload??event.publicPayload};const p=local.publicPayload;
+  if(!hasTemporaryProgramInstallClaim(local)||p.actor!=="runner"||event.type!=="play_event"||(p.actionType!==undefined&&p.actionType!==event.type))return;
+  return actionUseFromPayload(p,t);
+}
+type TemporaryIndependent=NonNullable<ReturnType<typeof readTemporaryProgramInstallIndependentFacts>> & {returns?:TemporaryProgramReturnResult[]};
+function temporaryProgramRows(facts:TemporaryIndependent|undefined,t:ChronicleTranslate,cards?:PublicCardPresentationsById):ChronicleResultLine[]{
+  const rows:ChronicleResultLine[]=[];
+  const add=(key:string,text:string,ids:CardDefinitionId[]=[])=>rows.push({key,text,cardDefinitionIds:ids});
+  if(!facts)return rows;
+  if(facts.payment)add("temporary:paid",t("resultList.paid",{amount:facts.payment.credits}));
+  const mu=facts.muTrashedDefinitionIds??[];
+  if(mu.length)add("temporary:muTrash",t("details.muTrashed",{count:mu.length,cards:mu.map(id=>cardName(id,cards,t)).join(", ")}),[...mu]);
+  if(facts.installed){const {zone,definitionId:id}=facts.installed;
+    if(zone==="stack")add("temporary:revealed",t("details.programStackReveal",{program:cardName(id,cards,t)}),[id]);
+    add("temporary:installed",t("resultList.temporaryInstalled",{program:cardName(id,cards,t),origin:t(zone==="stack"?"details.temporaryInstallFromStack":"details.temporaryInstallFromHeap")}),[id]);
+    add("temporary:shuffle",t("details.searchShuffled"));
+    add("temporary:laterReturn",t("details.returnsAtTurnEnd"));
+  }
+  for(const [index,result] of (facts.returns??[]).entries()){
+    const ids=result.trashedDefinitionIds;
+    add(`temporary:return:${index}`,t("resultList.temporaryReturned",{source:cardName(result.sourceDefinitionId,cards,t),program:cardName(result.definitionId,cards,t)}),[result.sourceDefinitionId,result.definitionId]);
+    if(ids.length)add(`temporary:hostTrash:${index}`,t("details.hostedProgramsTrashed",{count:ids.length,cards:ids.map(id=>cardName(id,cards,t)).join(", ")}),[...ids]);
+  }
+  for(const [index,id] of (facts.returnedDefinitionIds??[]).entries())add(`temporary:return:local:${index}`,t("resultList.temporaryReturnedLocal",{program:cardName(id,cards,t)}),[id]);
+  if(facts.hostTrashedDefinitionIds?.length && !(facts.returns??[]).some(result=>result.trashedDefinitionIds.length)){const ids=facts.hostTrashedDefinitionIds;add("temporary:hostTrash:local",t("details.hostedProgramsTrashed",{count:ids.length,cards:ids.map(id=>cardName(id,cards,t)).join(", ")}),[...ids]);}
+  return rows;
+}
+export function temporaryProgramInstallLocalRows(event:ChoiceEvent,t:ChronicleTranslate,cards?:PublicCardPresentationsById):ChronicleResultLine[]{
+  const local={...event,publicPayload:event.ownPayload??event.publicPayload};
+  return hasTemporaryProgramInstallClaim(local)?temporaryProgramRows(readTemporaryProgramInstallIndependentFacts(local),t,cards):[];
+}
+function temporaryPrimaryRows(facts:TemporaryProgramInstallReceipt,t:ChronicleTranslate,cards?:PublicCardPresentationsById){
+  return temporaryProgramRows(facts.phase==="source"?{payment:{credits:facts.paidCredits,clicks:facts.paidClicks}}:facts.phase==="installed"?{installed:{zone:facts.zone,definitionId:facts.definitionId,creditsPaid:facts.creditsPaid,shuffled:facts.shuffled},muTrashedDefinitionIds:facts.muTrashedDefinitionIds}:facts.phase==="returned"?{returns:facts.results}:undefined,t,cards);
+}
 function supported(step: ChronicleStep, event: PublicGameEvent, cards?: PublicCardPresentationsById, language?: CardLanguage) {
   const receipt = step.part.receipt;
+  if(receipt.kind==="directStackInstall")return !!directStackInstallPart(event);
+  if(receipt.kind==="temporaryProgramInstall")return !!temporaryProgramInstallPart(event);
   if (receipt.kind === "agendaPurge") return !!agendaPurgePart(event,cards,language);
   if (receipt.kind === "stackInspection") return stackInspectionRenderable(event,step.part,cards,language);
   if (receipt.kind === "revealedStackInstall") return revealedStackInstallRenderable(event,step.part,cards,language);
@@ -328,7 +405,7 @@ export function chronicleResultListPresentation(
   const reactionByEvent = new Map<MatchEventId, PublicGameEvent>();
   const presentations = sequences.flatMap(sequence =>
     sequence.condition === "continuous" ? [sequence] :
-      sequence.steps.every(step=>step.part.receipt.kind==="agendaPurge" || step.part.receipt.kind==="stackInspection" || step.part.receipt.kind==="revealedStackInstall" || chosenExposureReceipt(step.part)) ?
+      sequence.steps.every(step=>step.part.receipt.kind==="temporaryProgramInstall" || step.part.receipt.kind==="directStackInstall" || step.part.receipt.kind==="agendaPurge" || step.part.receipt.kind==="stackInspection" || step.part.receipt.kind==="revealedStackInstall" || chosenExposureReceipt(step.part)) ?
         sequence.steps.filter(step=>!(step.part.receipt.kind==="exposure" && step.part.receipt.phase==="breachClosed")).map(step=>({steps:[step],condition:"continuous" as const,anchor:step.event})) : []);
   for (const sequence of presentations) {
     if (!sequence.anchor) continue;
@@ -383,6 +460,8 @@ export function chronicleResultListPresentation(
         if (matchesPrimary?.(event,step.part)) claims.inspectionPrimary = step.part;
         if ("effectId" in receipt) claims.effectIds.add(receipt.effectId);
       }
+      if(receipt.kind==="directStackInstall"){claims.directStackInstallPrimary=step.part;claims.actionSourceDefinitionId=plan.sourceDefinitionId;}
+      if(receipt.kind==="temporaryProgramInstall"){claims.temporaryProgramInstallPrimary=step.part;if(receipt.phase!=="returned")claims.actionSourceDefinitionId=plan.sourceDefinitionId;}
       if (receipt.kind === "agendaPurge") {
         claims.agendaPurgePrimary=step.part;
         claims.actionSourceDefinitionId=plan.sourceDefinitionId;
@@ -464,6 +543,28 @@ export function chronicleResultListPresentation(
       }
       claimsByEvent.set(event.eventId,claims);
     }
+    if(hasDirectStackInstallClaim(event)) {
+      const claims=claimsByEvent.get(event.eventId)??createClaims(),local=directStackInstallPart(event);
+      if(!claims.directStackInstallPrimary&&local){
+        const {part,facts}=local,ownsAction=part.step===0;
+        const plan:ResultListPlan={sourceDefinitionId:facts.sourceDefinitionId,owner:part.owner,anchor:event,startId:part.startId,ownsAction,steps:[{step:{event:publicEventIdentity(event),part,slot:"directStackInstall"},event}]};
+        const anchored=listsByAnchor.get(event.eventId)??[];
+        anchored.push(plan);listsByAnchor.set(event.eventId,anchored);
+        claims.directStackInstallPrimary=part;claims.actionSourceDefinitionId=facts.sourceDefinitionId;claims.ownsAction||=ownsAction;
+      }
+      claimsByEvent.set(event.eventId,claims);
+    }
+    if(hasTemporaryProgramInstallClaim(event)) {
+      const claims=claimsByEvent.get(event.eventId)??createClaims(),local=temporaryProgramInstallPart(event);
+      if(!claims.temporaryProgramInstallPrimary&&local){
+        const {part,facts}=local,ownsAction=part.step===0&&facts.phase==="source";
+        const plan:ResultListPlan={sourceDefinitionId:facts.sourceDefinitionId,owner:part.owner,anchor:event,startId:part.startId,ownsAction,steps:[{step:{event:publicEventIdentity(event),part,slot:"temporaryProgramInstall"},event}]};
+        const anchored=listsByAnchor.get(event.eventId)??[];
+        anchored.push(plan);listsByAnchor.set(event.eventId,anchored);
+        claims.temporaryProgramInstallPrimary=part;if(facts.phase!=="returned")claims.actionSourceDefinitionId=facts.sourceDefinitionId;claims.ownsAction||=ownsAction;
+      }
+      claimsByEvent.set(event.eventId,claims);
+    }
     if (hasAgendaPurgeClaim(event)) {
       const claims=claimsByEvent.get(event.eventId)??createClaims();
       const local=agendaPurgePart(event,cards,language);
@@ -506,6 +607,8 @@ export function chronicleResultListPresentation(
       event={...event,revealedStackInstallPrimaryHandled:true};
     if (hasChosenExposureClaim(byId.get(event.eventId) ?? event))
       event = {...event,chosenExposurePrimaryHandled:true,...(hasHqBreachExposureClaim(byId.get(event.eventId) ?? event) && {hqBreachExposurePrimaryHandled:true as const})};
+    if(hasTemporaryProgramInstallClaim(byId.get(event.eventId)??event))event={...event,temporaryProgramInstallPrimaryHandled:true,ownPayload:event.ownPayload??(byId.get(event.eventId)??event).publicPayload};
+    if(hasDirectStackInstallClaim(byId.get(event.eventId)??event))event={...event,directStackInstallPrimaryHandled:true,ownPayload:event.ownPayload??(byId.get(event.eventId)??event).publicPayload};
     if (hasAgendaPurgeClaim(byId.get(event.eventId)??event)) event={...event,agendaPurgePrimaryHandled:true};
     const claims = claimsByEvent.get(event.eventId);
     if (!claims) return event;
@@ -585,6 +688,57 @@ export function chronicleResultListPresentation(
         }
       }
     }
+    if(event.directStackInstallPrimaryHandled){
+      // Only current direct-search facts are represented here, not another
+      // family's MU/payment or independently resolved effects.
+      const local=claims.directStackInstallPrimary;
+      const keys=["hiddenZoneAction","runnerRecombinedInstallResolved","runnerRecombinedInstalled","runnerRecombinedSourceDefinitionId","runnerRecombinedReserveSpent","runnerRecombinedReserveReturned"] as const;
+      const claim=(key:keyof PublicGameEvent["publicPayload"])=>{
+        const value=payload[key];if(value===undefined)return;
+        if(payload.targets?.[key]===value){payload.targets={...payload.targets};delete payload.targets[key];}
+        if(payload.amounts?.[key]===value){payload.amounts={...payload.amounts};delete payload.amounts[key];}
+        delete payload[key];
+      };
+      if(local?.receipt.kind==="directStackInstall"){
+        for(const key of keys)if(key!=="hiddenZoneAction"||payload.hiddenZoneAction==="p3_38_search_stack_install")claim(key);
+        if(local.step===0&&payload.sourceTrashed===true&&payload.trashedCardDefinitionId===local.sourceDefinitionId){claim("sourceTrashed");claim("trashedCardDefinitionId");if(payload.publicRevealDefinitionId===local.sourceDefinitionId)claim("publicRevealDefinitionId");}
+        if(local.receipt.phase==="selection"){claim("runnerRecombinedUninstalledDefinitionIds");claim("runnerRecombinedUninstalledCount");}
+        if(local.receipt.phase==="unavailable"){for(const k of ["installed","shufflePerformed","shuffled","selectedCount"] as const)claim(k);}
+        if(local.receipt.phase==="installed"){
+          for(const k of ["publicRevealDefinitionId","publicRevealKind","installedProgramDefinitionId","installedCardDefinitionId","installed","installCostPaid","searchDestination","shufflePerformed","shuffled","selectedCount","selectedTargetServerId","selectedTargetIcePosition","selectedTargetDefinitionId","installedProgramSubtype"] as const)claim(k);
+        }
+      }
+    }
+    if(event.temporaryProgramInstallPrimaryHandled){
+      const native=byId.get(event.eventId)??event,p=native.publicPayload,local=claims.temporaryProgramInstallPrimary;
+      const phase=local?.receipt.kind==="temporaryProgramInstall"?local.receipt.phase:undefined;
+      const claim=(key:keyof PublicGameEvent["publicPayload"])=>{
+        if(payload.targets?.[key]!==undefined){payload.targets={...payload.targets};delete payload.targets[key];}
+        if(payload.amounts?.[key]!==undefined){payload.amounts={...payload.amounts};delete payload.amounts[key];}
+        delete payload[key];};
+      if(p.hiddenZoneAction==="p3_38_stack_or_trash_program_install_source_choice"||p.hiddenZoneAction==="p3_38_stack_or_trash_program_install_source_selected"||p.hiddenZoneAction==="p3_38_stack_or_trash_program_install"||p.hiddenZoneAction==="temporary_program_install_end_turn_return")claim("hiddenZoneAction");
+      // Current primary aliases must not feed legacy inference. Actual independent
+      // facts are validated against the untouched local payload by Shared.
+      if(phase==="installed"||p.hiddenZoneAction==="p3_38_stack_or_trash_program_install"){
+        for(const key of ["installedProgramDefinitionId","publicRevealDefinitionId","publicRevealKind","revealKind","searchReveal","searchDestination","searchShuffleAfter","shuffled","selectedCount","temporaryInstall"] as const)claim(key);
+        if(p.abilityId==="runner_program_trash_before_install"||phase==="installed"&&local?.receipt.kind==="temporaryProgramInstall"&&local.receipt.phase==="installed"&&local.receipt.muTrashedDefinitionIds.length){claim("trashedCount");claim("trashedCardDefinitionIds");}
+      }
+      if(phase==="installed"||p.hiddenZoneAction==="p3_38_stack_or_trash_program_install"){
+        claim("cardDefinitionId");
+        if(!readTemporaryProgramInstallLocal(native)){claim("sourceDefinitionId");claim("sourceTitle");claim("title");}
+      }
+      if(phase==="returned"||p.hiddenZoneAction==="temporary_program_install_end_turn_return"){claim("returnedCount");claim("returnedCardDefinitionIds");claim("trashedCount");claim("trashedCardDefinitionIds");}
+      if(phase==="memory"||p.abilityId==="runner_program_trash_before_install")claim("installDeferredForMemory");
+      if(phase==="source"||phase==="selection"||phase==="memory"||p.hiddenZoneAction==="p3_38_stack_or_trash_program_install_source_choice"||p.hiddenZoneAction==="p3_38_stack_or_trash_program_install_source_selected"||p.installDeferredForMemory===true){
+        for(const key of ["installedProgramDefinitionId","installedCardDefinitionId","publicRevealDefinitionId","publicRevealDefinitionIds","publicRevealTitles","revealedCardInstanceIds","publicRevealKind","revealKind","searchReveal","shuffled"] as const)claim(key);
+        // Native opening names the actually played source; source/selection/MU
+        // must never inherit an unproved candidate alias from a corrupt mirror.
+        const openingCardProven=native.type==="play_event"&&!!readTemporaryProgramInstallIndependentFacts(native).payment;
+        const sourceProven=native.type==="play_event"?openingCardProven&&p.sourceDefinitionId===p.cardDefinitionId&&(p.targets?.sourceDefinitionId===undefined||p.targets.sourceDefinitionId===p.sourceDefinitionId)&&(p.amounts?.sourceDefinitionId===undefined||p.amounts.sourceDefinitionId===p.sourceDefinitionId):!!readTemporaryProgramInstallLocal(native);
+        if(!openingCardProven)claim("cardDefinitionId");
+        if(!sourceProven){claim("sourceDefinitionId");claim("sourceTitle");if(!openingCardProven)claim("title");}
+      }
+    }
     if (event.agendaPurgePrimaryHandled) {
       // Only this ability's original primary copies, never the generic
       // score points, credit changes, resolvedEffects or actual hook facts.
@@ -656,6 +810,39 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
         add(`${prefix}:effect:${id}`,effectText(effect,plan.owner,t));
       }
     };
+    if(receipt.kind==="temporaryProgramInstall"){
+      const facts=readTemporaryProgramInstallReceipt(event,step.part);
+      if(!facts)throw Error("chronicle_temporary_program_install_receipt_invalid");
+      rows.delete("temporary:progress");for(const row of temporaryPrimaryRows(facts,t,cards))rows.set(row.key,row);
+      if(facts.phase==="source"||facts.phase==="selection"||facts.phase==="memory")add("temporary:progress",t(facts.phase==="source"?"resultList.temporarySource":facts.phase==="selection"?"resultList.temporarySelection":"resultList.directMemory"),[],true);
+    }
+    if(receipt.kind==="directStackInstall") {
+      const facts=readDirectStackInstallReceipt(event,step.part);
+      if(!facts)throw Error("chronicle_direct_stack_install_receipt_invalid");
+      if(step.part.step===0){
+        const paid=p.directStackInstallPaidCredits;
+        if(typeof paid==="number"&&paid>0)add("direct:paid",t("resultList.paid",{amount:paid}));
+        if(p.sourceTrashed===true)add("direct:trash",t("details.sourceTrashed",{source}));
+      }
+      if(facts.phase==="prepare")add("direct:progress",t("resultList.directUninstall"),[],true);
+      else if(facts.phase==="selection"){
+        rows.delete("direct:progress");
+        const ids=facts.uninstalledDefinitionIds;
+        if(ids&&facts.preShuffled===true){add("direct:uninstalled",t("resultList.directReturned",{cards:ids.map(id=>cardName(id,cards,t)).join(", ")}),ids);add("direct:preShuffle",t("details.searchShuffled"));}
+        add("direct:progress",t("resultList.searchOpen"),[],true);
+      } else if(facts.phase==="memory")add("direct:progress",t("resultList.directMemory"),[],true);
+      else if(facts.phase==="target")add("direct:progress",t("resultList.directTarget"),[],true);
+      else if(facts.phase==="installed"||facts.phase==="unavailable"){
+        if(facts.phase==="installed"){
+          add("direct:progress",`${cardName(facts.definitionId,cards,t)} ${t("details.searchInstalled",{credits:facts.creditsPaid})}`,[facts.definitionId]);
+          const target=facts.target;
+          if(target?.kind==="ice")add("direct:target",t("resultList.directTargetAt",{target:exposedInstalledPosition(target.serverId,"ice",target.position-1,t)+(target.definitionId===undefined?"":` (${cardName(target.definitionId,cards,t)})`)}),target.definitionId===undefined?[]:[target.definitionId]);
+          else if(target?.kind==="subtype")add("direct:target",t("details.installedProgramSubtype",{subtype:t(`details.subtype_${target.subtype}`)}));
+        }else add("direct:progress",t("resultList.directUnavailable"));
+        if(facts.reserveSpent!==undefined&&facts.reserveReturned!==undefined)add("direct:reserve",t("resultList.directReserve",{spent:facts.reserveSpent,returned:facts.reserveReturned}));
+        add("direct:shuffle",t("details.searchShuffled"));
+      }
+    }
     if (receipt.kind === "revealedSearchInstall") {
       const facts = readRevealedSearchInstallReceipt(event, step.part);
       if (!facts) throw Error("chronicle_search_install_receipt_invalid");
@@ -854,6 +1041,7 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
   const actionUse=plan.ownsAction ? plan.steps[0]?.step.part.receipt.kind==="revealedStackInstall"
     ? revealedStackInstallLocalActionUse(plan.anchor,t) : actionUseFromPayload(plan.anchor.publicPayload,t) : undefined;
   const only=plan.steps.length===1 ? plan.steps[0] : undefined;
+  const temporaryReturn=only?.step.part.receipt.kind==="temporaryProgramInstall" && only.step.part.receipt.phase==="returned";
   const standaloneTitle=only && !plan.ownsAction &&
     only.step.part.receipt.kind==="revealedSearchInstall" &&
     (only.step.part.step>1 || only.step.part.receipt.phase === "searched") &&
@@ -861,8 +1049,8 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
       ? revealedSearchInstallStandaloneTitle(only.event,cards,t) : undefined;
   return {
     id:`${plan.anchor.eventId}:results:${plan.startId}`, category:plan.steps[0]?.step.part.receipt.kind==="agendaPurge"?"agenda":"card",importance:plan.ownsAction && action==="score_agenda"?"important":"normal",visibility:"public", actor:only?.step.part.receipt.kind==="revealedStackInstall" && only.step.part.step>0 && (plan.anchor.publicPayload.actor==="runner" || plan.anchor.publicPayload.actor==="corp") ? plan.anchor.publicPayload.actor : plan.owner,
-    ...(actionUse ? {actionUse}:{}),title:standaloneTitle ?? t(plan.ownsAction && action==="score_agenda"?"resultList.agendaPurgeScored":plan.ownsAction && (action==="play_event"||action==="play_operation")?"resultList.played":plan.ownsAction && action==="activated_card_ability"?"resultList.activated":"resultList.source",{source}),
-    cardDefinitionId:plan.sourceDefinitionId,cardTitle:source,cardDetailLines:[],chips:[],groupLabel:t(plan.steps[0]?.step.part.receipt.kind==="agendaPurge"?"group.agenda":"group.card"),
+    ...(actionUse ? {actionUse}:{}),title:temporaryReturn?t("resultList.temporaryReturnTitle"):standaloneTitle ?? t(plan.ownsAction && action==="score_agenda"?"resultList.agendaPurgeScored":plan.ownsAction && (action==="play_event"||action==="play_operation")?"resultList.played":plan.ownsAction && action==="activated_card_ability"?"resultList.activated":"resultList.source",{source}),
+    ...(!temporaryReturn&&{cardDefinitionId:plan.sourceDefinitionId,cardTitle:source}),cardDetailLines:[],chips:[],groupLabel:t(plan.steps[0]?.step.part.receipt.kind==="agendaPurge"?"group.agenda":"group.card"),
     ...(!standaloneTitle && {resultLines:[...rows.values()]}),
   };
 }

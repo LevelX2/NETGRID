@@ -840,9 +840,14 @@ export function chronicleEffectDetail(
     if (forced) {
       if (forced === "start_run" && !effect.serverId)
         throw Error("chronicle_forced_run_target_missing");
+      const revealed = forced === "play_or_install_card" && side !== "observer"
+        ? publicCardTitle(effect.knownForcedGripCardDefinitionId, catalog)
+        : undefined;
       return say("forcedAction", {
         roll,
-        action: t(`details.forced_${forced}`, { server: chronicleServerLabel(effect.serverId, t) }),
+        action: revealed
+          ? t("details.forced_revealed_card", { card: revealed })
+          : t(`details.forced_${forced}`, { server: chronicleServerLabel(effect.serverId, t) }),
       }, "turn");
     }
     if (outcome === "no_effect") return say("randomNoEffect", { roll }, "card");

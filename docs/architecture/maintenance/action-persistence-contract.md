@@ -25,8 +25,14 @@ Engine-Historie einmal vollständig ein.
 
 Reconnect, WebSocket-Bootstrap und WebSocket-Präsenz laden den Kernzustand,
 Sessions, Tokens, Lobby, ausstehendes Undo und die öffentliche Chronik mit bis
-zu 80 Ereignissen samt jeweils neuestem KI-Trace. Der Verbindungsload lädt keine
-Engine-Ereignisse, Receipts, Undo-Historie oder Spielstandssnapshots. Reconnect
+zu 80 Ereignissen samt jeweils neuestem KI-Trace. Das Engine-Journal,
+Aktionsquittungen, Undo-Historie und Spielstandssnapshots bleiben ungeladen.
+Enthält das Fenster eine [erzwungene Handkartenoffenlegung](../engine/hidden-information-architecture.md#rechtmäßig-erworbenes-wissen),
+liest SQLite in derselben Transaktion über Partie- und Ereignisnummer
+nur die zwei Empfängerbelege aus `engine_events`. Typ, Versionen und
+interner Zustandshash müssen zum öffentlichen Eintrag passen. Die
+temporäre Zuordnung berücksichtigt die Chronikrevision und wird weder in
+`matches.record_json` noch im öffentlichen Verlauf gespeichert. Reconnect
 speichert Session und Spieluhr gezielt. Ein unterbrochener Lobby-Countdown
 schreibt die geänderte Lobby, ein Zeitablauf nutzt den atomaren Delta-Save für
 Ergebnis, Ereignis und Tokenwiderruf.

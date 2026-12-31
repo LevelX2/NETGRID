@@ -1,3 +1,5 @@
+import { temporaryProgramInstall } from "../../test-fixtures/temporary-program-install";
+import { directNormalInstallFixture } from "../../test-fixtures/direct-stack-install-fixtures";
 import { bindChoiceSource, type RandomPurpose } from "@netgrid/shared";
 import type {
   ChoiceSource,
@@ -432,147 +434,64 @@ describe("hidden-zone search choice handlers", () => {
     });
   });
 
-  it("handles Sneak Preview source choices by opening a program choice", () => {
-    const testHost = host(
-      choice({
-        source: `p3_38.stack_or_trash_program_install_source:${sneakPreviewInstanceId}:${sneakPreviewDefinitionId}:1`,
-        options: [{ id: "source_stack", label: "Stack", value: "stack" }],
-      }),
-      playerAction("source_stack"),
-    );
+  // These synthetic hosts have canonical-looking current source strings, but
+  // no actual paid Play authority. Never repair them into current Choices.
+  // Preserve the original positive behavioral checks with actual native offers.
+  function expectUnboundTemporaryChoice(testHost:HiddenZoneSearchChoiceHandlerHost){
+    const before=structuredClone(testHost.state);
+    const payload=structuredClone(testHost.legalAction.payload);
+    expect(()=>handleHiddenZoneSearchChoice(testHost)).toThrow("temporary_program_install_origin_invalid");
+    expect(testHost.state).toEqual(before);
+    expect(testHost.legalAction.payload).toEqual(payload);
+  }
 
-    const result = handleHiddenZoneSearchChoice(testHost);
-
-    expect(result).toMatchObject({
-      handled: true,
-      stateChanged: true,
-    });
-    expect(testHost.state.pendingChoice?.source).toContain(
-      `p3_38.stack_or_trash_program_install:${sneakPreviewInstanceId}:${sneakPreviewDefinitionId}:stack`,
-    );
-    expect(testHost.legalAction.payload).toMatchObject({
-      hiddenZoneAction: "p3_38_stack_or_trash_program_install_source_selected",
-      choiceVisibility: "runner_private",
-    });
+  it("handles Sneak Preview source choices only from a real bound Play", () => {
+    const testHost=host(choice({source:`p3_38.stack_or_trash_program_install_source:${sneakPreviewInstanceId}:${sneakPreviewDefinitionId}:1`,options:[{id:"source_stack",label:"Stack",value:"stack"}]}),playerAction("source_stack"));
+    expectUnboundTemporaryChoice(testHost);
+    const {played,chosen,preview}=temporaryProgramInstall("stack");
+    expect(played.pendingChoice?.temporaryProgramInstallOrigin?.sourceCardId).toBe(preview);
+    expect(chosen.pendingChoice?.source).toContain(`p3_38.stack_or_trash_program_install:${preview}:${sneakPreviewDefinitionId}:stack`);
+    expect(chosen.eventLog.at(-1)?.publicPayload).toMatchObject({hiddenZoneAction:"p3_38_stack_or_trash_program_install_source_selected",choiceVisibility:"runner_private"});
   });
 
-  it("handles Sneak Preview program choices with free install and temporary return", () => {
-    const installed: CardInstanceId[] = [];
-    const testHost = host(
-      choice({
-        source: `p3_38.stack_or_trash_program_install:${sneakPreviewInstanceId}:${sneakPreviewDefinitionId}:stack:1`,
-      }),
-      playerAction(`card_${programId}`),
-      {
-        installForFree: (cardId) => {
-          installed.push(cardId);
-          return cardId;
-        },
-      },
-    );
-
-    const result = handleHiddenZoneSearchChoice(testHost);
-
-    expect(result).toMatchObject({
-      handled: true,
-      deletePendingChoice: true,
-      shufflePerformed: true,
-      installedCardId: programId,
-    });
-    expect(installed).toEqual([programId]);
-    expect(testHost.state.temporaryProgramInstallReturns).toEqual([
-      {
-        cardId: programId,
-        sourceCardDefinitionId: sneakPreviewDefinitionId,
-      },
-    ]);
-    expect(testHost.legalAction.payload).toMatchObject({
-      hiddenZoneAction: "p3_38_stack_or_trash_program_install",
-      temporaryInstall: true,
-      publicRevealKind: "reveal",
-      sourceTitle: "Sneak Preview",
-    });
+  it("handles Sneak Preview program choices with actual free install and temporary return", () => {
+    const syntheticInstalled:CardInstanceId[]=[];
+    const testHost=host(choice({source:`p3_38.stack_or_trash_program_install:${sneakPreviewInstanceId}:${sneakPreviewDefinitionId}:stack:1`}),playerAction(`card_${programId}`),{installForFree:cardId=>{syntheticInstalled.push(cardId);return cardId;}});
+    expectUnboundTemporaryChoice(testHost);
+    expect(syntheticInstalled).toEqual([]);
+    const {before,played,chosen,installed,target}=temporaryProgramInstall("stack");
+    expect(installed.runner.rig.programs).toContain(target);
+    expect(installed.runner.credits).toBe(before.runner.credits-3);
+    expect(installed.temporaryProgramInstallReturns).toMatchObject([{cardId:target,sourceCardDefinitionId:sneakPreviewDefinitionId,chronicle:{installationOriginStateVersion:played.stateVersion}}]);
+    expect(installed.randomDrawRecords.length).toBeGreaterThan(chosen.randomDrawRecords.length);
+    expect(installed.eventLog.at(-1)?.publicPayload).toMatchObject({hiddenZoneAction:"p3_38_stack_or_trash_program_install",temporaryInstall:true,publicRevealKind:"reveal",sourceTitle:"Sneak Preview"});
   });
 
-  it("shuffles the stack after Sneak Preview installs from the heap", () => {
-    const testHost = host(
-      choice({
-        source: `p3_38.stack_or_trash_program_install:${sneakPreviewInstanceId}:${sneakPreviewDefinitionId}:heap:1`,
-      }),
-      playerAction(`card_${programId}`),
-      {
-        stack: [secondProgramId],
-        heap: [programId],
-      },
-    );
-
-    const result = handleHiddenZoneSearchChoice(testHost);
-
-    expect(result).toMatchObject({
-      handled: true,
-      deletePendingChoice: true,
-      shufflePerformed: true,
-      installedCardId: programId,
-    });
-    expect(testHost.legalAction.payload).toMatchObject({
-      searchShuffleAfter: true,
-      shuffled: true,
-    });
+  it("shuffles the stack after a real Sneak Preview installation from the heap", () => {
+    const testHost=host(choice({source:`p3_38.stack_or_trash_program_install:${sneakPreviewInstanceId}:${sneakPreviewDefinitionId}:heap:1`}),playerAction(`card_${programId}`),{stack:[secondProgramId],heap:[programId]});
+    expectUnboundTemporaryChoice(testHost);
+    const {chosen,installed,target}=temporaryProgramInstall("heap");
+    expect(chosen.runner.heap).toContain(target);
+    expect(installed.runner.rig.programs).toContain(target);
+    expect(installed.randomDrawRecords.length).toBeGreaterThan(chosen.randomDrawRecords.length);
+    expect(installed.eventLog.at(-1)?.publicPayload).toMatchObject({searchShuffleAfter:true,shuffled:true,searchReveal:"hidden"});
+    expect(installed.eventLog.at(-1)?.publicPayload.publicRevealDefinitionId).toBeUndefined();
   });
 
-  it("keeps Sneak Preview selectable at full MU and resumes after trashing a program", () => {
-    const installed: CardInstanceId[] = [];
-    const testHost = host(
-      choice({
-        source: `p3_38.stack_or_trash_program_install:${sneakPreviewInstanceId}:${sneakPreviewDefinitionId}:stack:1`,
-      }),
-      playerAction(`card_${programId}`),
-      {
-        memoryUsed: 4,
-        rigPrograms: [secondProgramId],
-        definitions: {
-          [secondProgramId]: definition(
-            2364053046 as CardDefinitionId,
-            "program",
-            { memoryCost: 1 },
-          ),
-        },
-        installForFree: (cardId) => {
-          installed.push(cardId);
-          return cardId;
-        },
-      },
-    );
-
-    const deferred = handleHiddenZoneSearchChoice(testHost);
-
-    expect(deferred).toMatchObject({ handled: true, stateChanged: true });
-    expect(testHost.state.pendingChoice?.source).toContain(
-      "runner.program_install_memory:hidden_search",
-    );
-    expect(testHost.state.pendingChoice?.options).toEqual([
-      expect.objectContaining({ value: secondProgramId }),
-    ]);
-    expect(installed).toEqual([]);
-
-    testHost.choice = testHost.state.pendingChoice!;
-    testHost.playerAction = playerAction(`card_${secondProgramId}`);
-    testHost.legalAction.payload = {};
-    const resolved = handleHiddenZoneSearchChoice(testHost);
-
-    expect(resolved).toMatchObject({
-      handled: true,
-      deletePendingChoice: true,
-      installedCardId: programId,
-    });
-    expect(testHost.state.runner.rig.programs).not.toContain(secondProgramId);
-    expect(testHost.state.runner.heap).toContain(secondProgramId);
-    expect(installed).toEqual([programId]);
-    expect(testHost.legalAction.payload).toMatchObject({
-      runnerProgramTrashBeforeInstallResolved: true,
-      trashedCount: 1,
-      installedProgramDefinitionId: 2683187541,
-    });
+  it("keeps real Sneak Preview selectable at full MU and resumes after trashing a program", () => {
+    const syntheticInstalled:CardInstanceId[]=[];
+    const testHost=host(choice({source:`p3_38.stack_or_trash_program_install:${sneakPreviewInstanceId}:${sneakPreviewDefinitionId}:stack:1`}),playerAction(`card_${programId}`),{memoryUsed:4,rigPrograms:[secondProgramId],installForFree:cardId=>{syntheticInstalled.push(cardId);return cardId;}});
+    expectUnboundTemporaryChoice(testHost);
+    expect(syntheticInstalled).toEqual([]);
+    const {chosen,selected,installed,target,installedBefore}=temporaryProgramInstall("stack",213,false,true);
+    expect(chosen.pendingChoice?.options.find(o=>o.value===target)?.selectable).not.toBe(false);
+    expect(selected.pendingChoice?.source).toContain("runner.program_install_memory:hidden_search");
+    expect(selected.pendingChoice?.options.map(o=>o.value)).toEqual(installedBefore);
+    expect(selected.runner.rig.programs).not.toContain(target);
+    expect(installed.runner.rig.programs).not.toContain(installedBefore[0]);
+    expect(installed.runner.heap).toContain(installedBefore[0]);
+    expect(installed.runner.rig.programs).toContain(target);
+    expect(installed.eventLog.at(-1)?.publicPayload).toMatchObject({trashedCount:1,installedProgramDefinitionId:213});
   });
 
   it("handles Mystery Box activation no-install path", () => {
@@ -642,56 +561,18 @@ describe("hidden-zone search choice handlers", () => {
       playerAction(`card_${programId}`),
     );
 
-    const result = handleHiddenZoneSearchChoice(testHost);
-
-    expect(result).toMatchObject({
-      handled: true,
-      deletePendingChoice: true,
-      shufflePerformed: true,
-      installedCardId: programId,
-    });
-    expect(testHost.legalAction.payload).toMatchObject({
-      hiddenZoneAction: "p3_38_search_stack_install",
-      searchDestination: "runner_rig",
-      installedProgramCount: 1,
-    });
+    const before=structuredClone(testHost.state);
+    expect(()=>handleHiddenZoneSearchChoice(testHost)).toThrow("direct_stack_install_origin_invalid");
+    expect(testHost.state).toEqual(before);
   });
 
-  it("defers the shared paid stack-install effect at full MU and resumes after trash", () => {
-    const installed: CardInstanceId[] = [];
-    const testHost = host(
-      choice({
-        source: `p3_38.search_stack_install:${sourceCardId}:${sourceDefinitionId}:program:normal:shuffle`,
-      }),
-      playerAction(`card_${programId}`),
-      {
-        memoryUsed: 4,
-        rigPrograms: [secondProgramId],
-        installFromZone: (cardId) => {
-          installed.push(cardId);
-          return true;
-        },
-      },
-    );
-
-    handleHiddenZoneSearchChoice(testHost);
-    expect(testHost.state.pendingChoice?.source).toContain(
-      "runner.program_install_memory:hidden_search",
-    );
-    expect(installed).toEqual([]);
-
-    testHost.choice = testHost.state.pendingChoice!;
-    testHost.playerAction = playerAction(`card_${secondProgramId}`);
-    testHost.legalAction.payload = {};
-    handleHiddenZoneSearchChoice(testHost);
-
-    expect(testHost.state.runner.heap).toContain(secondProgramId);
-    expect(installed).toEqual([programId]);
-    expect(testHost.legalAction.payload).toMatchObject({
-      hiddenZoneAction: "p3_38_search_stack_install",
-      runnerProgramTrashBeforeInstallResolved: true,
-      trashedCount: 1,
-    });
+  it("defers the shared paid stack-install effect at full MU and resumes after trash (native normal-price owner)", () => {
+    const f=directNormalInstallFixture(186,false,true);
+    expect(f.memoryOpened?.pendingChoice?.source).toContain("runner.program_install_memory:hidden_search");
+    expect(f.memoryOpened?.runner.rig.programs).not.toContain(f.target);
+    expect(f.after.runner.heap).toContain(f.memoryProgram);
+    expect(f.after.runner.rig.programs).toContain(f.target);
+    expect(f.after.eventLog.at(-1)?.publicPayload).toMatchObject({hiddenZoneAction:"p3_38_search_stack_install",trashedCount:1,installed:true,installCostPaid:2});
   });
 
   it("turns p3_38 Mystery Box Corp review into the Runner install choice", () => {

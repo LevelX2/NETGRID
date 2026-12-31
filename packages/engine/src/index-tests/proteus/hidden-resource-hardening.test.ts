@@ -1,3 +1,4 @@
+import {readDirectStackInstallReceipt} from "@netgrid/shared";
 import { expectReplayStable } from "../../test-fixtures/proteus-replay-assertion";
 import { serializedDefinitionReferences } from "../../test-fixtures/serialized-definition-references";
 import { describe, expect, it } from "vitest";
@@ -650,6 +651,9 @@ describe("PRO011 hidden resource timing hardening", () => {
       installed: true,
     });
     expectReplayStable(before, state);
+    const directEvents=getPlayerView(state,"runner").publicEvents.filter(e=>e.stateVersionAfter>before.stateVersion);
+    expect(directEvents.map(e=>e.publicPayload.directStackInstallPhase)).toEqual(["selection","installed"]);
+    for(const e of directEvents){const part=e.publicPayload.chronicleParts?.find(p=>p.receipt.kind==="directStackInstall");expect(part).toBeDefined();expect(readDirectStackInstallReceipt(e,part!),JSON.stringify(e.publicPayload)).toBeDefined();}
 
     const lowFunds = runnerState("pro011-airport-locker-low-funds");
     const lowFundsLockerId = installHiddenResource(

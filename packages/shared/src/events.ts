@@ -171,6 +171,8 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   targetCardInstanceId?: CardInstanceId;
   /** Identity of the counter recipient, only when publicly known. */
   targetCardDefinitionId?: CardDefinitionId;
+  /** Authorized player projection only: the exact hand card selected by a forced turn-start reveal. Never in the public journal effect. */
+  knownForcedGripCardDefinitionId?: CardDefinitionId;
   /** Public intended recipient before a counter placement was redirected. */
   redirectedCounterFromDefinitionId?: CardDefinitionId;
   /** Ordered tag offer, automatic shield, or actual one-shot grant/consumption. */
@@ -744,6 +746,12 @@ export type PublicEventPayload = Partial<AccessProgress> & {
       };
   /** Ordered references to public receipts from this transition. */
   chronicleParts?: PublicChroniclePart[];
+  /** Native private Stack-to-Rig search phase; independent marker for a damaged receipt. */
+  temporaryProgramInstallPhase?: import("./chronicle-sequence").TemporaryProgramInstallReceipt["phase"];
+  temporaryProgramInstallLocal?: import("./chronicle-sequence").TemporaryProgramInstallLocalFacts;
+  directStackInstallPhase?: import("./chronicle-sequence").DirectStackInstallReceipt["phase"];
+  directStackInstallTargetPending?: true;
+  directStackInstallLocal?: import("./chronicle-sequence").DirectStackInstallLocalFacts;
   /** Native public Stack-to-Grip search with an optional found-card install. */
   revealedSearchInstall?: true;
   /** Actual validated activation price for the revealed search without an install grant. */

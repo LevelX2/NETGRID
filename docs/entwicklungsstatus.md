@@ -208,7 +208,7 @@ including both player views for all six Spot Check rolls. The local
 review corrected two incomplete test actions and shared the test helper
 for key order.
 [U47](architecture/engine/proper-engine.md#lokale-abnahme-von-u47)
-passed local review in worktree commit `ff3a25888c`. Setup and runtime
+is on local `main` at `474f761b72`. Setup and runtime
 share identity modifier arithmetic. Card views and runtime share
 subtype projection. All 18 comparison records matched across 55
 transitions, including both player views and legal actions.
@@ -218,17 +218,18 @@ need separate completion rules. All three search cards already share
 selection and movement. Strategic Planning Group builds the same set
 twice when resolving one choice. Reuse remains a small follow-up.
 [P28](architecture/engine/proper-engine.md#lokale-abnahme-von-p28)
-confirmed three open defects. Demolition Run with Scalper Mattison
-stops AI action selection. A new remote inherits Pox and Fait Accompli
-counters from a collapsed fort. The Corp misses the required Viacox
-reveal when the Runner cannot pay for the selected card. Five rules
+confirmed three defects, now fixed in the worktree. Five rules
 questions remain open.
 [P29](architecture/engine/proper-engine.md#lokale-abnahme-von-p29)
 verified all 26 assigned paths and distinguished eight later changes.
 All 65 focused tests and an additional numbered Mystery Box offer check
-passed. Both reviews are on local `main` at `bb5cb44061`. Dot delivered
-three P2 fixes for the P28 defects, U48 for Demolition Run, U49 for
-fort counters and U50 for Viacox. All three await local review.
+passed. Both reviews are on local `main` at `bb5cb44061`.
+[U48 to U50](architecture/engine/proper-engine.md#gemeinsame-lokale-abnahme-von-u48-bis-u50)
+passed 54 focused tests in the worktree. U48 handles protected ICE
+during Demolition Run. U49 clears Pox, Fait Accompli and Spy counters
+when a remote collapses. U50 includes a local SQLite fix. Both players
+see the Viacox selection live, after reconnecting and in participant
+replays. Public replay views and downloads omit the private reveal.
 
 ### Better Tests
 
@@ -251,8 +252,9 @@ Der [Chronik-Rework](architecture/localization/chronik-rework/Projektblatt.md)
 führt Live-Spiel und Replay auf gemeinsame Ereignisfolgen zurück.
 Dot setzt jeweils ein P2-Paket um; Codex prüft die Rückgaben unabhängig und
 integriert abgenommene Änderungen im vereinbarten 30-Minuten-Zyklus.
-Die öffentliche Agenda-Vorlage ist abgenommen; als Nächstes folgt die direkte
-Stack→Rig-Programminstallation, während weitere Familien und Gesamtabnahme offen bleiben.
+Die direkte Stack→Rig-Programminstallation ist einschließlich N1-Nacharbeit abgenommen;
+als Nächstes folgt der vorhandene temporäre Stack-/Heap-Installationsowner samt Zugendrückgabe,
+während weitere Familien und Gesamtabnahme offen bleiben.
 
 ## Paused projects
 

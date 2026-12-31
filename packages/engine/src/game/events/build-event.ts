@@ -1,3 +1,8 @@
+import {
+  isForcedGripRevealEffect,
+  privateForcedGripRevealReceipt,
+  type ForcedGripRevealReceipt,
+} from "./private-forced-grip-reveal";
 import { printedDefinitionFor as definitionForEvent } from "../state/printed-card-definition";
 import { publicRevealedStackInstallPart } from "./public-revealed-stack-install-context";
 import { clickCostForAction } from "../payment/cost-quote";
@@ -271,11 +276,16 @@ export function buildEventWithHost(
     actionContext.programReserveChanges = reserveChanges;
   Object.assign(actionContext, pendingCorpDrawPublicResultContext(state));
   const inspectionContext = publicStackInspectionContext(previousState, state, legalAction, stackInspectionReports);
+  let forcedGripReveals: ForcedGripRevealReceipt[] | undefined;
   let resolvedEffects: PublicResolvedGameEffect[] | undefined =
-    legalAction.resolvedEffects?.map((effect, effectId) => ({
-      ...effect,
-      effectId,
-    }));
+    legalAction.resolvedEffects?.map((effect, effectId) => {
+      if (isForcedGripRevealEffect(effect)) {
+        (forcedGripReveals ??= []).push(
+          privateForcedGripRevealReceipt(previousState, state, effect, effectId),
+        );
+      }
+      return { ...effect, effectId };
+    });
   for (const effect of orderedProgramDepartureEffects(previousState, state)) {
     resolvedEffects ??= [];
     resolvedEffects.push({ ...effect, effectId: resolvedEffects.length });
@@ -491,6 +501,44 @@ export function buildEventWithHost(
   const revealedStackInstallPart = publicRevealedStackInstallPart(state, legalAction);
   if (revealedStackInstallPart) publicPayload.chronicleParts = [...(publicPayload.chronicleParts ?? []), revealedStackInstallPart]
     .sort((left,right) => left.originStateVersion - right.originStateVersion || left.startId - right.startId);
+  const temporary=legalAction.temporaryProgramInstallChronicle;
+  if(temporary){
+    const {cursor,receipt,sourceDefinitionId}=temporary;
+    const completed=receipt.phase==="installed"||receipt.phase==="returned";
+    const part=readPublicChroniclePart({originStateVersion:cursor.originStateVersion,startId:cursor.startId,step:cursor.step,owner:"runner",sourceDefinitionId,status:completed?"completed":"open",receipt});
+    if(!part||cursor.startId!==CHRONICLE_START_SLOTS.temporaryProgramInstall||cursor.lastReportedStateVersion!==state.stateVersion||cursor.originStateVersion+cursor.step!==state.stateVersion)throw Error("public_temporary_program_install_invalid");
+    if(!completed && (state.pendingChoice?.temporaryProgramInstallOrigin?.sourceDefinitionId!==sourceDefinitionId||state.pendingChoice.temporaryProgramInstallChronicle?.step!==cursor.step))throw Error("public_temporary_program_install_unbound");
+    publicPayload.temporaryProgramInstallPhase=receipt.phase;
+    publicPayload.temporaryProgramInstallLocal={sourceDefinitionId,originStateVersion:cursor.originStateVersion,step:cursor.step,turnSerial:state.turnSerial!,receipt};
+    if(receipt.phase!=="returned") publicPayload.sourceDefinitionId=sourceDefinitionId;
+    publicPayload.chronicleParts=[...(publicPayload.chronicleParts??[]),part].sort((a,b)=>a.originStateVersion-b.originStateVersion||a.startId-b.startId);
+  }
+  const direct=legalAction.directStackInstallChronicle;
+  if(direct) {
+    const {cursor,receipt,sourceDefinitionId}=direct;
+    const part=readPublicChroniclePart({originStateVersion:cursor.originStateVersion,startId:cursor.startId,step:cursor.step,owner:"runner",sourceDefinitionId,status:receipt.phase==="installed"||receipt.phase==="unavailable"?"completed":"open",receipt});
+    if (!part || cursor.startId!==CHRONICLE_START_SLOTS.directStackInstall || cursor.lastReportedStateVersion!==state.stateVersion || cursor.originStateVersion+cursor.step!==state.stateVersion) throw Error("public_direct_stack_install_chronicle_invalid");
+    if(receipt.phase==="target" && (state.pendingChoice?.kind!=="select_option" || state.pendingChoice.directStackInstallOrigin?.sourceDefinitionId!==sourceDefinitionId || !state.pendingChoice.directStackInstallSelection)) throw Error("public_direct_stack_install_target_unbound");
+    if(receipt.phase==="memory" && (state.pendingChoice?.kind!=="select_cards" || state.pendingChoice.directStackInstallOrigin?.sourceDefinitionId!==sourceDefinitionId || !state.pendingChoice.directStackInstallSelection)) throw Error("public_direct_stack_install_memory_unbound");
+    publicPayload.directStackInstallPhase=receipt.phase;
+    // This local receipt is emitted by the same native owner that resolved
+    // the action, not reconstructed from the public narrative or balance.
+    publicPayload.directStackInstallLocal={
+      sourceDefinitionId,originStateVersion:cursor.originStateVersion,turnSerial:state.turnSerial!,step:cursor.step,
+      installCost:receipt.installCost,phase:receipt.phase,
+      ...(cursor.step===0&&{paidCredits:receipt.paidCredits,paidClicks:receipt.paidClicks}),
+      ...(receipt.phase==="selection"&&receipt.uninstalledDefinitionIds&&{uninstalledDefinitionIds:receipt.uninstalledDefinitionIds,preShuffled:receipt.preShuffled}),
+      ...(receipt.phase==="installed"&&{installCredits:receipt.creditsPaid}),
+      ...((receipt.phase==="installed"||receipt.phase==="unavailable")&&receipt.reserveSpent!==undefined&&{reserveSpent:receipt.reserveSpent,reserveReturned:receipt.reserveReturned}),
+    };
+    if(receipt.phase==="target")publicPayload.directStackInstallTargetPending=true;
+    publicPayload.sourceDefinitionId=sourceDefinitionId;
+    if(cursor.step===0) {
+      publicPayload.directStackInstallPaidCredits=legalAction.payload?.directStackInstallPaidCredits;
+      publicPayload.directStackInstallPaidClicks=legalAction.payload?.directStackInstallPaidClicks;
+    }
+    publicPayload.chronicleParts=[...(publicPayload.chronicleParts??[]),part].sort((a,b)=>a.originStateVersion-b.originStateVersion||a.startId-b.startId);
+  }
   const purge=legalAction.agendaPurgeChronicle;
   if (purge) {
     const {cursor,receipt,sourceDefinitionId}=purge;
@@ -577,6 +625,7 @@ export function buildEventWithHost(
     previousState, state, publicPayload, controlledSource,
   );
   const other = actor === "corp" ? "runner" : "corp";
+  const forcedGripRevealReceipt = forcedGripReveals ? { forcedGripReveals } : {};
   // A Corp reaction can open a Runner payment window. The origin belongs
   // to the paying Runner, not to the actor that opened the window.
   const runnerPaymentOrigin =
@@ -598,11 +647,12 @@ export function buildEventWithHost(
     publicPayload,
     privatePayload: {
       ...(owners[other] ||
-      (other === "runner" && runnerPaymentOrigin !== undefined)
+      (other === "runner" && runnerPaymentOrigin !== undefined) || forcedGripReveals
         ? {
             [other]: {
               ...(owners[other] ? { ownerBindings: owners[other] } : {}),
               ...(other === "runner" ? runnerPaymentReceipt : {}),
+              ...forcedGripRevealReceipt,
             },
           }
         : {}),
@@ -613,6 +663,7 @@ export function buildEventWithHost(
         legalAction,
         actorReferences: actorActionReferences(previousState, legalAction, playerAction),
         ...(actor === "runner" ? runnerPaymentReceipt : {}),
+        ...forcedGripRevealReceipt,
       },
     },
   };

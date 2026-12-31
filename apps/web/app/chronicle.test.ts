@@ -2058,11 +2058,11 @@ describe("formatChronicleEvent", () => {
     expect(installed.title).not.toContain("Entscheidung beantwortet");
   });
 
-  it("shows temporary free program installs and their end-of-turn return", () => {
+  it("shows historical temporary free program installs and their end-of-turn return, and diagnoses a missing current receipt", () => {
     const installed = formatChronicleEvent(
       makeEvent("resolve_choice", {
         actor: "runner",
-        hiddenZoneAction: "p3_38_stack_or_trash_program_install",
+        hiddenZoneAction: "temporary_program_install",
         sourceDefinitionId: 322,
         sourceTitle: "Sneak Preview",
         searchReveal: "public",
@@ -2097,6 +2097,16 @@ describe("formatChronicleEvent", () => {
     );
     expect(returned.chips).toEqual(expect.arrayContaining(["Rig → Hand"]));
     expect(returned.description).toBeFalsy();
+    // Synthetic current-family event lacking its native typed receipt. The
+    // modern actual play, cost, result and return are covered by the native
+    // temporary-program-install-chronicle matrix, not inferred from flat data.
+    const missingCurrent = formatChronicleEvent(makeEvent("resolve_choice", {
+      actor: "runner", hiddenZoneAction: "p3_38_stack_or_trash_program_install",
+      sourceDefinitionId: 322, installedProgramDefinitionId: 35,
+      searchReveal: "public", searchDestination: "install_program", temporaryInstall: true,
+    }), "runner");
+    expect(missingCurrent.diagnostic).toBe("temporary-program-install-invalid");
+    expect(missingCurrent.resultLines??[]).toEqual([]);
   });
 
   it("shows The Short Circuit activation and selected program concretely", () => {

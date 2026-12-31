@@ -1,6 +1,5 @@
 import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 import {
-  programInstallTargets,
   assertProgramInstallSelection,
   type InstallSelection,
 } from "../install/runner-program-install-targets";
@@ -21,10 +20,7 @@ import type {
   RuntimeDeps,
 } from "./runtime-shared";
 import { completeRunnerProgramRigInstall } from "../install/runner-rig-install-finalization";
-import {
-  runnerInstalledProgramMemoryCost,
-  runnerProgramInstallMemoryReachable,
-} from "../install/runner-program-install-memory";
+import { canInstallHiddenZoneProgram } from "../install/hidden-zone-program-admission";
 import {
   createRunnerInstalledTrashImminentEvent,
   openRunnerInstalledTrashPreventionWindow,
@@ -98,6 +94,7 @@ export function createHiddenZoneSearchRuntime(
         deps.availableRunnerProgramInstallCredits(state),
       runnerMemoryLimit: () => deps.runnerMemoryLimit(state),
       install: {
+        quoteDirectStackInstallPrice:(cardId:CardInstanceId,kind:"normal"|"two_reserved_credits")=>kind==="normal"?(deps.definitionFor(state,cardId).installCost??0):runnerInstallCreditCost(state,cardId,deps.definitionFor(state,cardId)),
         canInstallRunnerProgramFromZone: (cardId, sourceZone, installCost) =>
           canInstallRunnerProgramFromZone(
             state,
@@ -278,36 +275,7 @@ export function createHiddenZoneSearchRuntime(
     zone: "heap" | "stack",
     installCost: "normal" | "free" | "two_reserved_credits",
   ): boolean {
-    const zoneIds = zone === "heap" ? state.runner.heap : state.runner.stack;
-    if (!zoneIds.includes(cardId)) return false;
-    const definition = deps.definitionFor(state, cardId);
-    if (
-      definition.type !== "program" ||
-      programInstallTargets(state, definition).length === 0
-    )
-      return false;
-
-    if (
-      installCost !== "free" &&
-      deps.availableRunnerProgramInstallCredits(state) <
-        (installCost === "two_reserved_credits"
-          ? Math.max(0, runnerInstallCreditCost(state, cardId, definition) - 2)
-          : (definition.installCost ?? 0))
-    )
-      return false;
-    return runnerProgramInstallMemoryReachable({
-      memoryUsed: state.runner.memoryUsed,
-      targetMemoryCost: definition.memoryCost ?? 0,
-      memoryLimit: deps.runnerMemoryLimit(state),
-      trashableMemoryCosts: state.runner.rig.programs.map((installedCardId) =>
-        deps.runnerProgramUsesMemory(state, installedCardId)
-          ? runnerInstalledProgramMemoryCost(
-              state.cardInstances[installedCardId],
-              deps.definitionFor(state, installedCardId),
-            )
-          : 0,
-      ),
-    });
+    return canInstallHiddenZoneProgram(deps,state,cardId,zone,installCost);
   }
 
   function installRunnerProgramFromZoneWithoutClick(

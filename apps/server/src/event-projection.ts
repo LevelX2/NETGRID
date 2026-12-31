@@ -1,5 +1,5 @@
-import { redactPublicEventForSide } from "@netgrid/engine";
-import type { GameEvent, MatchEventId, PublicGameEvent, Side } from "@netgrid/shared";
+import { isForcedGripRevealEffect, projectPrivateForcedGripReveals, redactPublicEventForSide } from "@netgrid/engine";
+import type { GameEvent, GameState, MatchEventId, PublicGameEvent, Side } from "@netgrid/shared";
 
 export type EngineEvent = GameEvent;
 
@@ -57,13 +57,46 @@ export function projectEngineEventToPublicEvent(
   };
 }
 
+export type ConnectionGripReveal = Parameters<typeof projectPrivateForcedGripReveals>[0] &
+  Pick<GameEvent, "stateHashAfter" | "historyRevision">;
+
+export function hasForcedGripReveal(event: PublicGameEvent): boolean {
+  return event.publicPayload.resolvedEffects?.some(isForcedGripRevealEffect) === true;
+}
+
+/** The server's bounded public history stays public. Only a matching rare
+ * forced-reveal event reads its event-local native receipt from the journal;
+ * no per-update history traversal or hidden state copied into the record. */
+export function projectStoredForcedGripReveal(
+  state: GameState,
+  record: ServerEventRecord,
+  side: Side,
+  projected: PublicGameEvent,
+  connectionReveals?: ReadonlyMap<MatchEventId, ConnectionGripReveal>,
+): PublicGameEvent {
+  if (!hasForcedGripReveal(projected)) return projected;
+  let native: ConnectionGripReveal | undefined;
+  if (connectionReveals) {
+    native = connectionReveals.get(record.eventId);
+    if (native?.historyRevision !== projected.historyRevision) return projected;
+  } else {
+    const journal = state.eventLog;
+    const first = journal[0];
+    native = first && journal[record.eventId - first.eventId];
+  }
+  if (!native || native.eventId !== record.eventId || native.stateHashAfter !== record.stateHashAfter) return projected;
+  return projectPrivateForcedGripReveals(native, side, projected);
+}
+
 export function projectReplayEventsForPerspective(
   events: ServerEventRecord[],
   perspective: ReplayPerspective,
+  nativeState?: GameState,
 ): PublicGameEvent[] {
   if (perspective === "local_analysis")
     return events.map((event) => event.publicPayload);
-  return events.map((event) =>
-    redactPublicEventForSide(event.publicPayload, perspective),
-  );
+  return events.map(event => {
+    const projected = redactPublicEventForSide(event.publicPayload, perspective);
+    return nativeState ? projectStoredForcedGripReveal(nativeState, event, perspective, projected) : projected;
+  });
 }

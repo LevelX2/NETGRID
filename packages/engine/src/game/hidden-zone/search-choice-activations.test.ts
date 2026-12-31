@@ -16,6 +16,7 @@ import {
   startLookTopStackShowToCorpThenInstallMatchingActivation,
   startLookTopStackTakeMatchingActivation,
   startSearchStackInstallActivation,
+  buildDirectStackInstallChoiceForHost,
   startSearchStackToGripActivation,
   startSearchTrashToGripActivation,
   startTemporaryProgramInstallSourceActivation,
@@ -161,8 +162,8 @@ describe("hidden-zone search choice activations", () => {
             revealToCorp: true,
             shuffleAfterwards: true,
           });
-        else
-          startSearchStackInstallActivation(host, {
+        else // Controlled option-construction probe, not a native activation.
+          host.state.pendingChoice=buildDirectStackInstallChoiceForHost(host, {
             sourceCardId,
             sourceDefinitionId,
             filter: "program",
@@ -349,29 +350,14 @@ describe("hidden-zone search choice activations", () => {
     expect(searchStackInstallTargets(host, "program", "free")).toEqual([
       installable,
     ]);
-    const result = startSearchStackInstallActivation(host, {
-      sourceCardId,
-      sourceDefinitionId,
-      filter: "program",
-      installCost: "free",
-      shuffleAfterwards: true,
-    });
-
-    expect(host.state.pendingChoice?.choiceId).toBe(
-      "p3_38_search_stack_install_11",
-    );
-    expect(host.state.pendingChoice).toMatchObject({
-      sourceCardInstanceId: sourceCardId,
-      sourceCardDefinitionId: sourceDefinitionId,
-    });
-    expect(host.state.pendingChoice?.options[1]).toMatchObject({
-      value: blocked,
-      selectable: false,
-    });
-    expect(result.publicPayload).toMatchObject({
-      hiddenZoneAction: "p3_38_search_stack_install",
-      searchDestination: "install_program",
-    });
+    const input={sourceCardId,sourceDefinitionId,filter:"program" as const,installCost:"free" as const,shuffleAfterwards:true as const};
+    const preview=buildDirectStackInstallChoiceForHost(host,input);
+    expect(preview.choiceId).toBe("p3_38_search_stack_install_11");
+    expect(preview).toMatchObject({sourceCardInstanceId:sourceCardId,sourceCardDefinitionId:sourceDefinitionId});
+    expect(preview.options[1]).toMatchObject({value:blocked,selectable:false});
+    // This typed preview has no active native free-start capability.
+    expect(()=>startSearchStackInstallActivation(host,input)).toThrow("direct_stack_install_profile_invalid");
+    expect(host.state.pendingChoice).toBeUndefined();
   });
 
   it("starts p3_38 Mystery Box with a Corp review before Runner program choice", () => {

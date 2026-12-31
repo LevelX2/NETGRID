@@ -196,6 +196,7 @@ import {
   projectEngineEventToPublicEvent,
   projectReplayEventsForPerspective,
   type ReplayPerspective,
+  type ConnectionGripReveal,
   type ServerEventRecord,
 } from "./event-projection";
 import {
@@ -590,6 +591,8 @@ export type StoredMatch = {
   actionPersistenceBaseline?: ActionPersistenceBaseline;
   /** Prefix preceding the SQL-bounded public tail; never part of player payloads. */
   publicHistoryPrefix?: PublicEventHistorySummary;
+  /** Recipient receipts for the current connection window only. */
+  connectionGripReveals?: Map<MatchEventId, ConnectionGripReveal>;
 };
 
 export type AiDecisionTraceRecord = {
@@ -10590,7 +10593,7 @@ function replayEventsForPerspective(
   record: StoredMatch,
   perspective: ReplayPerspective,
 ): PublicGameEvent[] {
-  return projectReplayEventsForPerspective(record.eventLog, perspective);
+  return projectReplayEventsForPerspective(record.eventLog, perspective, record.gameState);
 }
 
 function replayStateHashChecks(record: StoredMatch): {

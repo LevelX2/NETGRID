@@ -438,18 +438,21 @@ export function createLifecycleRuntime(
   ) {
     const returnedDefinitionIds: CardDefinitionId[] = [];
     const trashedDefinitionIds: CardDefinitionId[] = [];
+    const returns: {cardId:CardInstanceId;definitionId:CardDefinitionId;trashedDefinitionIds:CardDefinitionId[]}[]=[];
     for (const cardId of cardIds) {
       if (!state.runner.rig.programs.includes(cardId)) continue;
       const definition = deps.definitionFor(state, cardId);
       if (definition.type !== "program") continue;
       // Daemon guests leave before their host. This is a rule consequence,
       // independent of which side initiated the return.
+      const guestStart=trashedDefinitionIds.length;
       for (const guest of deps.hostedCardsOn(state, cardId))
         trashRunnerInstalledProgram(state, guest, "system", trashedDefinitionIds);
       returnRunnerInstalledCardToGrip(state, cardId);
       returnedDefinitionIds.push(definition.id);
+      if(state.runner.grip.includes(cardId))returns.push({cardId,definitionId:definition.id,trashedDefinitionIds:trashedDefinitionIds.slice(guestStart)});
     }
-    return { returnedDefinitionIds, trashedDefinitionIds };
+    return { returnedDefinitionIds, trashedDefinitionIds, returns };
   }
 
   function returnRunnerInstalledProgramsToGripForAccess(
