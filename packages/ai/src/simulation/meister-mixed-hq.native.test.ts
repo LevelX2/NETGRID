@@ -3,7 +3,7 @@ import { buildAiDecisionInput } from "../runtime/ai-decision-input";
 import { corpMissingConcreteDefenseDrawNeed } from "../runtime/corp-economy/corp-defensive-draw";
 import { assessGlobalDefenseEntrance } from "../corp/defense/corp-defense-domain-signals";
 import { allocateCorpCentralDefenseFromAiFacts } from "../corp/defense/corp-central-defense-facts-adapter";
-import { validateGameState } from "@netgrid/engine";
+import { createCorpTurnForecast, getLegalActions, validateGameState } from "@netgrid/engine";
 import { removeFromAllZones } from "../../../engine/src/game/state/zone-mutation";
 import {
   installRunnerHardwareForTest,
@@ -570,6 +570,165 @@ it.each(["r1", "new_remote"])(
     verifyReplay(start, state);
   },
 );
+
+function protectionTurn(credits: number, breaker = true) {
+  let state = mixedHand("early", breaker, "wall");
+  state.corp.credits = credits;
+  for (const def of [523, 541]) {
+    const card = state.corp.hq.find(i => state.cardInstances[i]!.definitionId === def)!;
+    state = play(state, read(state, "corp", "install_card", card, "new_remote"));
+    if (def === 523) state = play(state, read(state, "corp", "draw_card"));
+  }
+  state = passRunnerAndDraw(play(state, read(state, "corp", "end_turn")));
+  expect(validateGameState(state).errors).toEqual([]);
+  return state;
+}
+
+function measuredStep(state: ReturnType<typeof mixedHand>) {
+  const { summary, state: after } = diagnose(state, "Maestro", corp, true, true);
+  const c = summary.probe.search!.strategicChoice!;
+  if (c.competition) validateCompetitionPriceReceipt(c);
+  const action = summary.legal.find(a => a.id === summary.choice)!;
+  return { after, action, c, summary };
+}
+
+it("keeps the free score after the fifth step bound to its native variant", () => {
+  const start = protectionTurn(29);
+  const own = (definition: number) =>
+    start.corp.hq.find(i => start.cardInstances[i]!.definitionId === definition)!;
+  const agenda = own(427);
+  let state = play(start, read(start, "corp", "install_card", own(451), "r1"));
+  state = play(state, read(state, "corp", "install_card", agenda, "r1"));
+  state = play(state, read(state, "corp", "advance_card", agenda));
+  state = passRunnerAndDraw(play(state, read(state, "corp", "end_turn")));
+  const operation = read(state, "corp", "play_operation", own(509));
+  let projected = createCorpTurnForecast(state, true).start(operation.actionId);
+  state = play(state, operation);
+  for (let i = 0; i < 4; i++) {
+    if (!projected.known) throw Error(projected.reason);
+    const advance = read(state, "corp", "advance_card", agenda);
+    const options = projected.continuations.filter(o => o.matches(advance));
+    expect(options).toHaveLength(1);
+    projected = options[0]!.project();
+    state = play(state, advance);
+  }
+  if (!projected.known) throw Error(projected.reason);
+  const scores = getLegalActions(state, "corp").filter(a =>
+    a.type === "score_agenda" && a.source === agenda);
+  expect(scores.length).toBeGreaterThan(1);
+  expect(projected.continuations).toHaveLength(scores.length);
+  for (const option of projected.continuations) {
+    expect(option.type).toBe("score_agenda");
+    expect(scores.filter(option.matches)).toHaveLength(1);
+  }
+  verifyReplay(start, state);
+});
+
+it("plans the funded five-step stop from the first click", () => {
+  const state = protectionTurn(29);
+  releaseAiMatchRuntime(state.matchId);
+  try {
+    const { c, action, after, summary } = measuredStep(state);
+    expect(action).toMatchObject({ type: "install_card", definition: 451 });
+    const row = c.competition!.rows!.find(r => r.index === c.selected)!;
+    expect(c.options[c.selected]!.outlook!.steps.map(s => s.type)).toEqual([
+      "install_card", "play_operation", "install_card", "advance_card", "advance_card",
+    ]);
+    expect(row.schedule).toMatchObject({
+      kind: "next", access: 0, points: 3, advance: 3, funding: 0, jointRez: 18,
+    });
+    const layer = summary.legal.find(a => a.definition === 451 && a.target === "r1")!;
+    const endings = c.competition!.rows!.find(r => c.bindings[r.index]!.action === layer.id)!.endings!;
+    expect(endings.some(e => e.scoreTrade?.kind === "extra_layer" &&
+      e.scoreTrade.accessGain === 1 && e.scoreTrade.reserveDelta === 4 &&
+      e.scoreTrade.delay === 12 && e.scoreTrade.margin > 0)).toBe(true);
+    const fast = summary.legal.find(a => a.definition === 405 && a.target === "r1")!;
+    expect(c.competition!.rows!.find(r => c.bindings[r.index]!.action === fast.id)
+      ?.schedule).toMatchObject({ kind: "next", points: 2, access: 1 });
+    verifyReplay(state, after);
+  } finally { releaseAiMatchRuntime(state.matchId); }
+});
+
+it("revalidates the funded score against a bound draw and both P2 draw variants", () => {
+  const start = protectionTurn(29);
+  const ice = start.corp.hq.find(i => start.cardInstances[i]!.definitionId === 451)!;
+  const agenda = start.corp.hq.find(i => start.cardInstances[i]!.definitionId === 427)!;
+  // Fix only the first ICE location. The four remaining steps must be free.
+  let state = play(start, read(start, "corp", "install_card", ice, "r1"));
+  releaseAiMatchRuntime(state.matchId);
+  try {
+    for (const [i, type] of ["play_operation", "install_card", "advance_card", "advance_card"].entries()) {
+      const { action, after, c } = measuredStep(state);
+      expect(action).toMatchObject(i ? { type, source: agenda } : { type, definition: 509 });
+      if (!i) {
+        expect(c.options[c.reference]!.defense?.kind).toBe("score_protection_draw");
+        expect(c.competition).toMatchObject({
+          reason: "change",
+          scoreOverSearch: { index: c.selected, window: "next", points: 3, reserve: 18, advances: 3 },
+        });
+      }
+      if (i === 2) {
+        expect(c.bindings[c.reference]?.priority).toBe("P2");
+        expect(c.competition).toMatchObject({ measuredSearch: "rd", reason: "change" });
+      }
+      state = after;
+    }
+    expect(state.corp.credits).toBe(21);
+    expect(state.cardInstances[agenda]!.advancementCounters).toBe(2);
+    state = play(state, read(state, "corp", "end_turn"));
+    state = play(state, read(state, "runner", "start_run", undefined, "r1"));
+    const chosen = chooseRunDefense(state);
+    expect(chosen).toMatchObject({ type: "rez_ice", source: ice });
+    state = play(state, chosen);
+    state = play(state, chooseRunDefense(state));
+    state = play(state, read(state, "runner", "continue_run"));
+    expect(state.run).toBeUndefined();
+    expect(state.corp.credits).toBe(17);
+    state = passRunnerAndDraw(state);
+    // The live Score owner must select the full scoring variant as well.
+    for (let i = 0; i < 4; i++) {
+      const result = diagnose(state, "Maestro", corp, true, true);
+      expect(result.summary.legal.find(a => a.id === result.summary.choice))
+        .toMatchObject({ type: i === 3 ? "score_agenda" : "advance_card", source: agenda });
+      state = result.state;
+    }
+    expect(state.corp.scoreArea).toContain(agenda);
+    expect(state.corp.credits).toBe(14);
+    verifyReplay(start, state);
+  } finally { releaseAiMatchRuntime(start.matchId); }
+});
+
+it("saves the paid click when the existing wall already stops the Runner", () => {
+  const start = protectionTurn(29, false);
+  releaseAiMatchRuntime(start.matchId);
+  try {
+    const { after, action, summary, c } = measuredStep(start);
+    const operation = summary.legal.find(a => a.definition === 509)!;
+    const paid = c.competition!.rows!.find(r => c.bindings[r.index]!.action === operation.id)!;
+    expect(paid.scoreTrade).toMatchObject({
+      kind: "same_date", accessGain: 0, correction: -4,
+    });
+    expect(action.definition).not.toBe(509);
+    expect(action.definition).not.toBe(451);
+    expect(c.competition!.rows!.find(r => r.index === c.selected)?.schedule)
+      .toMatchObject({ kind: "next", points: 3, access: 0 });
+    verifyReplay(start, after);
+  } finally { releaseAiMatchRuntime(start.matchId); }
+});
+
+it("does not promise a protected conversion without the joint reserve", () => {
+  const start = protectionTurn(21);
+  const ice = start.corp.hq.find(i => start.cardInstances[i]!.definitionId === 451)!;
+  const state = play(start, read(start, "corp", "install_card", ice, "r1"));
+  releaseAiMatchRuntime(state.matchId);
+  try {
+    const { action, c, after } = measuredStep(state);
+    expect(action.type).toBe("draw_card");
+    expect(c.competition).toMatchObject({ reason: "conditional_reference" });
+    expect(c.competition!.rows!.some(r => r.schedule?.kind === "next")).toBe(false);
+    verifyReplay(start, after);
+  } finally { releaseAiMatchRuntime(start.matchId); }
+});
 
 it("releases a stalled agenda slot to Oldboy's support installation", () => {
   const start = mixedHand("oldboy");

@@ -82,7 +82,7 @@ export function accessInsteadOfIce(
  * at turn close. A reserve-invalid support must not suppress the real close
  * route and then fail only at the TurnPlanner's obligation gate. Reuse its
  * existing terminal-claim and exact repricing proofs, never an action fallback. */
-function closingRootRezConsumesTerminalReserve(
+export function closingRootRezConsumesTerminalReserve(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
   scoreProjects: readonly CorpScoreProjectSignal[],

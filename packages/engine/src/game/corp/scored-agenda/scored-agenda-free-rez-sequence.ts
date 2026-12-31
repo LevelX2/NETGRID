@@ -1,3 +1,4 @@
+import { requireInstallRezPlayerAction } from "./scored-agenda-sequence-host";
 import {
   isChoiceSourceOf,
   bindChoiceSource,
@@ -6,7 +7,6 @@ import {
 import type {
   CardInstanceId,
   ChoiceRequest,
-  PlayerAction,
 } from "@netgrid/shared";
 import { selectedChoiceIds } from "../../choices/choice-validation";
 import { hiddenZoneChoicePayload } from "../../choices/hidden-zone-choice";
@@ -117,7 +117,7 @@ export function resolveScoredAgendaFreeRezChoice(
   }
   const sourceDefinitionId = host.cards.definitionFor(agendaId as CardInstanceId).id;
   const selectedOptionIds = selectedChoiceIds(
-    requirePlayerAction(host).selectedChoices,
+    requireInstallRezPlayerAction(host).selectedChoices,
   );
   if (selectedOptionIds.length === 1 && selectedOptionIds[0] === "skip") {
     delete host.state.pendingChoice;
@@ -205,11 +205,4 @@ function requireChoice(
   const choice = host.state.pendingChoice;
   if (!choice) throw new Error(message);
   return choice;
-}
-
-function requirePlayerAction(
-  host: CorpInstallRezSequenceHandlerHost,
-): PlayerAction {
-  if (!host.playerAction) throw new Error("Diese Choice hat keine Auswahl.");
-  return host.playerAction;
 }

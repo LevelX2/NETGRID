@@ -160,3 +160,10 @@ export type CorpInstallRezSequenceHandlerResult = {
   shownCount?: number;
   resolvedPayload?: SequencePayload;
 };
+
+export function requireInstallRezPlayerAction(
+  host: CorpInstallRezSequenceHandlerHost,
+): PlayerAction {
+  if (!host.playerAction) throw new Error("Diese Choice hat keine Auswahl.");
+  return host.playerAction;
+}

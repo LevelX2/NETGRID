@@ -955,14 +955,12 @@ export function createTurnRunnerStartRuntimeResolvers(
   function queueIncubatorStartOfTurnTransforms(state: GameState): boolean {
     const flags = ensureRunnerTurnFlags(state);
     if (flags.incubatorPendingTransforms === undefined) {
-      const counterTotal = deps.incubatorCounterTotal(state);
-      if (counterTotal <= 0) {
+      const rule = deps.incubatorStartCounterRule(state);
+      if (rule.kind === "empty") {
         flags.incubatorPendingTransforms = 0;
         return false;
       }
-      const sourceDefinitionId = uniqueVirusCounterOwnerDefinitionId(
-        "incubator_duplicate_virus_counter",
-      );
+      const { counterTotal, sourceDefinitionId } = rule;
       let pending = 0;
       for (let index = 0; index < counterTotal; index += 1) {
         const die = rollDeterministicDie(state, [
@@ -977,26 +975,6 @@ export function createTurnRunnerStartRuntimeResolvers(
     }
     if ((flags.incubatorPendingTransforms ?? 0) <= 0) return false;
     return startIncubatorTransformChoice(state);
-  }
-
-  function uniqueVirusCounterOwnerDefinitionId(
-    startKind: "incubator_duplicate_virus_counter",
-  ): CardDefinitionId {
-    const ownerDefinitionIds = CARD_IMPLEMENTATIONS.filter((implementation) => {
-      const virusCounter = implementation.virusCounter;
-      return (
-        virusCounter?.startOfRunnerTurn?.kind === startKind &&
-        virusCounter.startOfRunnerTurn.rollPerCounter === true &&
-        virusCounter.startOfRunnerTurn.successDieValue === 6 &&
-        virusCounter.addOnSuccessfulRun?.counterScope.kind ===
-          "shared_corp_pool"
-      );
-    }).map((implementation) => implementation.cardDefinitionId);
-    if (ownerDefinitionIds.length !== 1)
-      throw new Error(
-        `Expected exactly one installed virus-counter owner for ${startKind}; received ${ownerDefinitionIds.length}.`,
-      );
-    return ownerDefinitionIds[0]!;
   }
 
   function startIncubatorTransformChoice(state: GameState): boolean {

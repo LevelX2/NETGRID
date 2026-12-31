@@ -2157,14 +2157,16 @@ function cashOnlyExitDominatesPayment(
       payment.cashCost > origin.encounterCreditSpendLimit)
   )
     return true;
-  const remainder = currentRunRemainingIce(input);
+  // The paid break can change the rig and the bound future ICE quotes.
+  const continuationInput = payment.continuationInput ?? input;
+  const remainder = currentRunRemainingIce(continuationInput);
   if (
     remainder.length === 0 ||
     !remainder.every((ice) => ice.known && ice.rezzed && ice.effectiveRunQuote)
   )
     return false;
-  const server = input.playerView.servers.find(
-    (s) => s.id === input.playerView.run?.attackedServerId,
+  const server = continuationInput.playerView.servers.find(
+    (s) => s.id === continuationInput.playerView.run?.attackedServerId,
   );
   return Boolean(
     server &&
@@ -2173,8 +2175,8 @@ function cashOnlyExitDominatesPayment(
       payment.rig,
       payment.budget,
       visibleInstalledRoot(server),
-      input.playerView.opponent.credits,
-      currentRunPathContext(input),
+      continuationInput.playerView.opponent.credits,
+      currentRunPathContext(continuationInput),
     ).canReachAccess,
   );
 }

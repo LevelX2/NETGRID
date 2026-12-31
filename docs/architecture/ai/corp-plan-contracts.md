@@ -471,7 +471,7 @@ Gleiche Quelle, Kosten und Fort reichen dafür nicht aus.
 
 Ein abgelehnter Schritt verbraucht keinen der drei Folgeplätze. Die
 Suche prüft weitere Kandidaten derselben Priorität. Es gelten das gemeinsame
-[Suchbudget](#freie-pläne-gemeinsam-bewerten) und vier Schritte je Pfad. Die erneute
+[Suchbudget und die dort beschriebene Pfadtiefe](#freie-pläne-gemeinsam-bewerten). Die erneute
 Ausführung bekannter Präfixe für die Prüfung kostet zusätzliche Zeit.
 Die Diagnose zählt geprüfte und abgelehnte Zweige einschließlich
 Mehrfachprüfungen. Der Bewertungsfunktion stehen weder Befehle noch
@@ -540,8 +540,14 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl.
    erreichten, vom jeweiligen Modul geprüften Zugenden mit
    [derselben Formel](../../../packages/ai/src/simulation/corp-linear-comparison.ts).
    Das beste Ende vertritt den Anfang. Mehrere Enden verschaffen ihm keine
-   zusätzlichen Stimmen. Die unabhängige Suche hat maximal vier Schritte
-   je Weg und normalerweise ein gemeinsames Budget von
+   zusätzlichen Stimmen. Die unabhängige Suche betrachtet gewöhnlich vier
+   Schritte je Weg. Nur wenn eine Operation die verbleibenden Klicks in
+   der Engine tatsächlich erhöht, darf sie einen fünften Schritt und
+   anschließend eine kostenlose Wertung prüfen. Nach einem ICE-Einbau
+   vor einem freien Fort darf das Wertungsmodul dafür eine sofortige,
+   unbeschränkt nutzbare Aktionserhöhung in der neu erreichten Stellung
+   bestätigen. Die Einbau- und Entwicklungsschritte benötigen eigene
+   aktuelle Angebote. Die Suche behält das gemeinsame Budget von
    `max(24, 4 × Vergleichsplätze)` Projektionen. Für den
    [Handvergleich](#handplatz-und-frühes-ziehen) kann der Faktor auf fünf
    steigen. Sie besucht die Anfänge in vollständigen Runden. Erst nach
@@ -1305,8 +1311,47 @@ der Marker ein eigenes geschütztes Fenster im nächsten Zug. Dafür darf
 die Folge bei nur einer installierten Agenda ausschließlich Entwicklung
 und Grundgeld enthalten. Höchstverlust und Exposition dürfen gegenüber
 keiner gemessenen Alternative steigen. Bindende Fortsetzungen, konkrete
-Pflichten, weitere dringende Aufträge und angeforderte Schutzsuche für
-eine bestimmte Agenda behalten ihren Vorrang.
+Pflichten und weitere dringende Aufträge behalten ihren Vorrang.
+Grundziehen und Ziehoperationen desselben Abwehrauftrags zählen dabei
+als ein Bedarf. Erreichen ausschließlich der direkte Entwicklungsweg
+und seine Varianten mit freiwilligem Rez denselben geschützten Termin,
+kann der direkte Weg bei mindestens gleichem Restgeld übernehmen.
+Der Nachweis gilt nur bei einer einzigen installierten Agenda und ohne
+eigenen Preis für die Suche.
+
+**Schutzsuche für eine Agenda.** Im freien Vergleich von Maestro H kann
+eine geschützte Wertung einen solchen unbepreisten Nachzug ablösen.
+Dafür muss die Suche an der Informationsgrenze enden. Der vollständige
+Konkurrenzweg braucht ein eigenes Projekt, einen finanzierten Termin
+und keinen belegten Zugriff auf diese Agenda, im zweiten Folgezug
+auch nach Ansparen des Runners. Höchstverlust und Exposition dürfen
+gegenüber der Ausgangslage nicht steigen. Bei Gleichstand kann der
+eindeutige direkte Agendaeinbau vorziehen, wenn alle führenden Wege
+denselben Termin, Punktwert und dieselbe Abwehrreserve erreichen
+und kein gleichauf liegender Weg das Risiko senkt. Die Prüfung
+verwendet keine hypothetisch gezogene Karte.
+
+**Zusätzliche Schicht am Wertungsfort.** Bei zwei gemessenen Zugenden
+mit derselben einzelnen Agenda am selben Ort vergleicht H den
+früheren Termin mit einem um eine ICE-Schicht verstärkten späteren
+Termin. Die Zugriffsgrenze, der Preis der Gesamtgefahr und die Änderung
+der gemeinsamen Rezreserve bleiben getrennt. Ist die frühere Wertung
+ebenso geschützt und die Gesamtgefahr höchstens gleich, darf die
+Prämie für den späteren Abbau eines Agendastaus den üblichen Abstand
+der beiden Termine nicht verkleinern. Nur der fehlende Anteil mindert
+diese Prämie. Der vorhandene Risiko- und Terminpreis bleibt erhalten.
+
+Beim gleichen geschützten Termin im nächsten Zug kann ein bezahlter
+Zusatzklick einen Marker vorziehen. H vergleicht die Restmittel nach
+den ausstehenden Markern bei gleicher Agenda, gleichem Ort, denselben
+ICE und gleicher gemeinsamer Reserve. Der zusätzliche Abzug ist durch
+den tatsächlichen Preis der Operation begrenzt. Bereits eingepreiste
+Liquiditätsverluste werden abgezogen. Diese Rechnung gilt nur, wenn
+der Weg ohne diese Ausgabe ebenfalls finanziert ist und das gemessene
+Risiko nicht erhöht. Die [Kontrollstellung](projekt-meister.md#kontrollstellungen)
+trennt diesen Fall vom früheren Wertungstermin durch die Zusatzaktion.
+
+**Allgemeine Suche ohne eigenen Preis.**
 Ohne eigenen Preis kann die Empfehlung einem eindeutigen belegten
 Sieger weichen. Neue unmittelbare Niederlage, unbelegter HQ-Transfer
 und unfinanzierter Agendaeinbau bleiben gesperrt. Ein ungeschützter
@@ -3501,6 +3546,11 @@ darf ein sie sonst verbrauchender Support als produktiver Routenkopf gelten.
 Ein nicht finanzierbarer Support darf die reguläre Zugabschluss-Route nicht
 verdrängen; die eigentliche Verpflichtungsprüfung im TurnPlanner bleibt
 unverändert. Kein Abschluss als Ersatzaktion außerhalb eines Plans.
+Auch ein bedingter Quellen-Rez zur Fort-Vorbereitung unterliegt bereits bei
+der Kandidatenzulassung derselben terminalen Reserveprüfung. Ein erst künftig
+gebundener Rabatt-Empfänger oder eine noch ausstehende Sortenwahl ist kein
+aktuell bezahlter ICE-Schutz; nur der bestehende exakte Repricing-Nachweis
+darf die Reserveprüfung entlasten.
 
 Ein zusätzlich enger Repricing-Fall betrifft die weiterhin nicht vollständig
 finanzierte gemeinsame Rezmenge: Der tatsächliche native Rez darf eine schon

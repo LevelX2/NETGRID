@@ -131,15 +131,45 @@ export function icebreakerStrengthContributions(
   return contributions;
 }
 
+function sumIcebreakerStrengthContributions(
+  contributions: readonly IcebreakerStrengthContribution[],
+  breakerId: CardInstanceId,
+): number {
+  return contributions.reduce(
+    (sum, entry) =>
+      sum + (entry.targetCardInstanceId === breakerId ? entry.amount : 0),
+    0,
+  );
+}
+
+/** One unchanged read owner only. The first target lazily builds the same
+ * ordered list as the independent scalar lookup. Never keep across states,
+ * receiver projections, encounter boundaries or scopes. */
+export function icebreakerStrengthModifierReader(
+  state: GameState,
+  encounteredIceId?: CardInstanceId,
+  scope: "all" | "encounter" = "all",
+): (breakerId: CardInstanceId) => number {
+  let contributions: IcebreakerStrengthContribution[] | undefined;
+  return (breakerId) =>
+    sumIcebreakerStrengthContributions(
+      (contributions ??= icebreakerStrengthContributions(
+        state,
+        encounteredIceId,
+        scope,
+      )),
+      breakerId,
+    );
+}
+
 export function icebreakerStrengthModifier(
   state: GameState,
   breakerId: CardInstanceId,
   encounteredIceId?: CardInstanceId,
   scope: "all" | "encounter" = "all",
 ): number {
-  return icebreakerStrengthContributions(state, encounteredIceId, scope).reduce(
-    (sum, entry) =>
-      sum + (entry.targetCardInstanceId === breakerId ? entry.amount : 0),
-    0,
+  return sumIcebreakerStrengthContributions(
+    icebreakerStrengthContributions(state, encounteredIceId, scope),
+    breakerId,
   );
 }

@@ -1,6 +1,7 @@
 import { noteTrashedProgramForReserve } from "../install/trashed-program-reserve";
 import type { CardInstanceId, GameState } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { runnerProgramUsesMemory } from "../../mechanics/runner-program-memory-state";
 import { definitionFor, mustInstance } from "./card-server-lookup";
 import { moveCard } from "./move-card";
 
@@ -136,23 +137,9 @@ export function trashMicrotechBackedProgram(
   noteTrashedProgramForReserve(state, cardId);
 }
 
-function runnerProgramUsesMemory(
-  state: GameState,
-  cardId: CardInstanceId,
-): boolean {
-  const hostId = mustInstance(state.cardInstances, cardId).hostedOn;
-  if (!hostId) return true;
-  const hostDefinition = definitionFor(state, hostId);
-  return !(
-    (hostDefinition.type === "program" &&
-      hostDefinition.subtypes.some(
-        (subtype) => subtype.toLowerCase() === "daemon",
-      )) ||
-    cardImplementationForDefinitionId(hostDefinition.id)?.runnerUtilityLongtail
-      ?.kind === MICROTECH_BACKUP_KIND
-  );
-}
-
+// Keep the placement owner's historical printed-MU fallback for incomplete
+// installed-program metadata. The shared release reader deliberately uses zero
+// in that case, and its underflow handling belongs to another rule owner.
 function runnerProgramMemoryCost(
   state: GameState,
   cardId: CardInstanceId,

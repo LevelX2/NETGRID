@@ -186,7 +186,7 @@ function runDurationAdditionalSubroutinesForIce(
   });
 }
 
-function iceIsOnCurrentRunServer(
+export function iceIsOnCurrentRunServer(
   state: GameState,
   iceId: CardInstanceId,
 ): boolean {

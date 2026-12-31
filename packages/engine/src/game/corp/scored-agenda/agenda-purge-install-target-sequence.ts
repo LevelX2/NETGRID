@@ -1,3 +1,4 @@
+import { requireInstallRezPlayerAction } from "./scored-agenda-sequence-host";
 import {
   isChoiceSourceOf,
   bindChoiceSource,
@@ -7,7 +8,6 @@ import type {
   CardInstanceId,
   ChoiceRequest,
   CorpServer,
-  PlayerAction,
   ServerId,
 } from "@netgrid/shared";
 import { selectedChoiceIds } from "../../choices/choice-validation";
@@ -575,7 +575,7 @@ function validateAgendaPurgeRunnerReviewSelection(
   choice: ChoiceRequest,
 ): void {
   const selectedOptionIds = selectedChoiceIds(
-    requirePlayerAction(host).selectedChoices,
+    requireInstallRezPlayerAction(host).selectedChoices,
   );
   if (
     selectedOptionIds.length !== 1 ||
@@ -599,7 +599,7 @@ function selectedAgendaPurgeTargets(
 ): Map<CardInstanceId, AgendaPurgeInstallTarget> {
   const iceIdSet = new Set<CardInstanceId>(iceIds);
   const selectedOptionIds = selectedChoiceIds(
-    requirePlayerAction(host).selectedChoices,
+    requireInstallRezPlayerAction(host).selectedChoices,
   );
   if (selectedOptionIds.length !== iceIds.length)
     throw new Error("Security Purge braucht fuer jedes ICE genau ein Ziel.");
@@ -645,11 +645,4 @@ function requireChoice(
   const choice = host.state.pendingChoice;
   if (!choice) throw new Error(message);
   return choice;
-}
-
-function requirePlayerAction(
-  host: CorpInstallRezSequenceHandlerHost,
-): PlayerAction {
-  if (!host.playerAction) throw new Error("Diese Choice hat keine Auswahl.");
-  return host.playerAction;
 }

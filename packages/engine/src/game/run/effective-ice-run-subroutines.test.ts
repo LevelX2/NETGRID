@@ -200,6 +200,22 @@ describe("effective ICE run subroutines", () => {
       sourceDefinitionId: TUTOR,
     });
     expect(state).toEqual(before);
+    // A public access redirect does not move the ICE to another fort.
+    state.run!.accessServerOverride = "hq";
+    expect(effectiveIceRunSubroutines(state, targetId, definition)).toHaveLength(3);
+    const onDifferentFort = structuredClone(state);
+    onDifferentFort.cardInstances[targetId]!.zone = { side: "corp", zone: "serverIce", serverId: "hq" };
+    onDifferentFort.corp.servers[0]!.ice = [tutorId];
+    onDifferentFort.corp.servers.push({ id: "hq", kind: "hq", label: "HQ", ice: [targetId], root: [] });
+    expect(effectiveIceRunSubroutines(onDifferentFort, targetId, definition)).toHaveLength(2);
+    const temporary = structuredClone(state);
+    temporary.cardInstances[targetId]!.zone = { side: "special", zone: "set_aside", visibility: "public" };
+    temporary.specialZones = { setAside: [targetId], removedFromGame: [] };
+    temporary.corp.servers[0]!.ice = [tutorId];
+    expect(effectiveIceRunSubroutines(temporary, targetId, definition)).toHaveLength(2);
+    const noRun = structuredClone(state);
+    delete noRun.run;
+    expect(effectiveIceRunSubroutines(noRun, targetId, definition)).toHaveLength(2);
   });
 
   it.each([

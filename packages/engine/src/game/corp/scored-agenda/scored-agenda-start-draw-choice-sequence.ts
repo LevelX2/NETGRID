@@ -1,3 +1,7 @@
+import {
+  requireScoredAgendaLegalAction as requireLegalAction,
+  requireScoredAgendaPlayerAction as requirePlayerAction,
+} from "./scored-agenda-flow-host";
 import { selectedChoiceIds } from "../../choices/choice-validation";
 import {
   isChoiceSourceOf,
@@ -6,8 +10,6 @@ import {
 } from "@netgrid/shared";
 import type {
   CardInstanceId,
-  LegalAction,
-  PlayerAction,
 } from "@netgrid/shared";
 import type {
   ScoredAgendaFlowHost,
@@ -203,14 +205,4 @@ function scoredAgendaStartDrawSourceIds(
       );
     })
     .sort();
-}
-
-function requireLegalAction(host: ScoredAgendaFlowHost): LegalAction {
-  if (!host.legalAction) throw new Error("Scored-Agenda LegalAction fehlt.");
-  return host.legalAction;
-}
-
-function requirePlayerAction(host: ScoredAgendaFlowHost): PlayerAction {
-  if (!host.playerAction) throw new Error("Scored-Agenda PlayerAction fehlt.");
-  return host.playerAction;
 }

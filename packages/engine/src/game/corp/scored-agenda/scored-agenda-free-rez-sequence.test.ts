@@ -49,6 +49,20 @@ describe("priority requisition sequence routing", () => {
     expect(JSON.stringify(host.legalAction.payload)).not.toContain("Archer");
   });
 
+  it("rejects a missing install/rez player action before mutating the choice", () => {
+    const host = makeScoredAgendaFreeRezHost({
+      pendingChoice: selectChoice(["ice_1" as CardInstanceId]),
+    });
+    delete host.playerAction;
+    const before = structuredClone(host.state);
+    const action = structuredClone(host.legalAction);
+    expect(() => resolveScoredAgendaFreeRezChoice(host)).toThrow(
+      new Error("Diese Choice hat keine Auswahl."),
+    );
+    expect(host.state).toEqual(before);
+    expect(host.legalAction).toEqual(action);
+  });
+
   it("resolves the selected ICE at no cost with explicit waived-cost payload", () => {
     const host = makeScoredAgendaFreeRezHost({
       pendingChoice: selectChoice(["ice_1" as CardInstanceId]),

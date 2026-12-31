@@ -17,7 +17,7 @@ import type {
   ServerId,
 } from "@netgrid/shared";
 import type { CardFortRunWindowImplementation } from "../../ability-engine/definition-types";
-import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { fortRunWindowImplementationForDefinition } from "../../mechanics/fort-run-window-implementation";
 import { buildLegalAction } from "../turn/action-builders";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import { visibleMobileIceMoveQuote } from "../view/visible-mobile-ice-move-quote";
@@ -867,13 +867,7 @@ function fortRunWindowImplementationForCard<
   cardId: CardInstanceId,
   kind: K,
 ): Extract<CardFortRunWindowImplementation, { kind: K }> | undefined {
-  return (
-    cardImplementationForDefinitionId(host.cards.definitionFor(cardId).id)
-      ?.fortRunWindows ?? []
-  ).find(
-    (window): window is Extract<CardFortRunWindowImplementation, { kind: K }> =>
-      window.kind === kind,
-  );
+  return fortRunWindowImplementationForDefinition(host.cards.definitionFor(cardId).id, kind);
 }
 
 function isFortIceSwapSource(
