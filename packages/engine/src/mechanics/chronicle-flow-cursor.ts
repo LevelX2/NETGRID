@@ -1,4 +1,4 @@
-import type { CardDefinitionId, ExposureReceiptPhase, FreeMaintenanceReceiptPhase, ChronicleFlowCursor, CompletionDrawPhase, CompletionDrawProfile, GameState, LegalAction } from "@netgrid/shared";
+import type { CardDefinitionId, ExposureReceiptPhase, ExposureTarget, FreeMaintenanceReceiptPhase, ChronicleFlowCursor, CompletionDrawPhase, CompletionDrawProfile, GameState, LegalAction } from "@netgrid/shared";
 
 /** Source owners reserve their public slot when their continuation is created. */
 export function createChronicleFlowCursor(
@@ -38,9 +38,9 @@ export function reportChronicleFlowCursor(
 
 export function reportExposure(
   state: GameState, action: LegalAction, cursor: ChronicleFlowCursor,
-  sourceDefinitionId: CardDefinitionId, phase: ExposureReceiptPhase,
+  sourceDefinitionId: CardDefinitionId, phase: ExposureReceiptPhase, targets?: ExposureTarget[],
 ): void {
-  action.exposureChronicle = { cursor: reportChronicleFlowCursor(state, cursor), sourceDefinitionId, phase };
+  action.exposureChronicle = { cursor: reportChronicleFlowCursor(state, cursor), sourceDefinitionId, phase, ...(targets !== undefined && { targets }) };
 }
 
 export function reportFreeMaintenance(

@@ -106,12 +106,48 @@ function publicHostedCreditWithdrawalContext(
 function publicBoundContinuationContext(
   before: GameState, state: GameState, action: LegalAction,
 ): Pick<PublicEventPayload, "chronicleParts" | "exposureChronicleSourceDefinitionId" |
-  "exposureChroniclePhase" | "freeMaintenanceChroniclePhase" | "freeMaintenanceSourceDefinitionId" | "exposePreventionDecision" | "exposureActivationPaidCredits" | "exposurePreventionRez" | "freeMaintenancePlayPaidCredits"> {
+  "exposureChroniclePhase" | "exposurePlayPaidCredits" | "freeMaintenanceChroniclePhase" | "freeMaintenanceSourceDefinitionId" | "exposePreventionDecision" | "exposureActivationPaidCredits" | "exposurePreventionRez" | "freeMaintenancePlayPaidCredits"> {
   const result: PublicEventPayload = {};
   const parts: PublicChroniclePart[] = [];
   const exposure = action.exposureChronicle;
   const maintenance = action.freeMaintenanceChronicle;
-  if (exposure) {
+  if (exposure?.phase === "selection" || exposure?.phase === "selected") {
+    const { cursor, sourceDefinitionId, phase, targets } = exposure;
+    const opening = phase === "selection";
+    const choice = opening ? state.pendingChoice : before.pendingChoice;
+    const bindings = readChoiceBindings(choice?.source, "p3_36.expose_installed_cards");
+    const origin = choice?.exposureChronicle;
+    const source = bindings?.sourceCardId;
+    const paid = action.payload?.exposurePlayPaidCredits;
+    if (!origin || !source || !bindings || bindings.sourceDefinitionId !== sourceDefinitionId ||
+        before.cardInstances[source]?.definitionId !== sourceDefinitionId ||
+        origin.startId !== CHRONICLE_START_SLOTS.expose || cursor.startId !== origin.startId ||
+        origin.originStateVersion !== cursor.originStateVersion ||
+        origin.originStateVersion !== choice?.stateVersion || bindings.stateVersion !== choice.stateVersion ||
+        origin.step !== 0 || origin.lastReportedStateVersion !== choice.stateVersion ||
+        cursor.lastReportedStateVersion !== state.stateVersion || cursor.step !== (opening ? 0 : 1) ||
+        action.type !== (opening ? "play_event" : "resolve_choice") ||
+        action.side !== "runner" || action.payload?.sourceDefinitionId !== sourceDefinitionId ||
+        action.payload?.hiddenZoneAction !== (opening ? "multi_expose_installed_corp_cards_choice" : "multi_expose_installed_corp_cards") ||
+        (opening ? action.payload?.cardId !== source || typeof paid !== "number" || !Number.isSafeInteger(paid) || paid < 0 ||
+            targets !== undefined
+          : paid !== undefined || !Array.isArray(targets) ||
+            action.payload?.revealedCount !== targets.length ||
+            action.payload?.publicRevealDefinitionIds !== targets.map(target => target.definitionId).join(",") ||
+            action.payload?.exposedServerIds !== targets.map(target => target.serverId).join(",") ||
+            action.payload?.exposedPositionKeys !== targets.map(target => `${target.area}:${target.index}`).join(",")))
+      throw Error("public_chosen_exposure_chronicle_invalid");
+    const part = readPublicChroniclePart({
+      originStateVersion: cursor.originStateVersion, startId: cursor.startId, step: cursor.step,
+      owner: "runner", sourceDefinitionId, status: opening ? "open" : "completed",
+      receipt: opening ? { kind: "exposure", phase, paidCredits: paid } : { kind: "exposure", phase, targets },
+    });
+    if (!part) throw Error("public_chosen_exposure_receipt_invalid");
+    result.exposureChronicleSourceDefinitionId = sourceDefinitionId;
+    result.exposureChroniclePhase = phase;
+    if (opening) result.exposurePlayPaidCredits = paid as number;
+    parts.push(part);
+  } else if (exposure) {
     const { cursor, sourceDefinitionId, phase } = exposure;
     const bound = [before.pendingChoice, state.pendingChoice].some(choice =>
       choice?.exposureChronicle?.originStateVersion === cursor.originStateVersion &&

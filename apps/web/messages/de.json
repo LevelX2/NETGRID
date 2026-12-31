@@ -3803,6 +3803,8 @@
       "maintenanceDeclined": "Auf die kostenlose Wartung verzichtet",
       "measurementPrepared": "Messung von {server}, ICE {position} ({target}) gesetzt; {amount} Stärke bei erster Zielbegegnung im nächsten Run",
       "measurementReplaced": "Messung von {server}, ICE {position} ({target}) ersetzt; {amount} Stärke bei erster Zielbegegnung im nächsten Run",
+      "exposureSelectionOpen": "Auswahl der aufzudeckenden Karten offen",
+      "exposureSelectedCount": "Aufgedeckte Karten: {count}",
       "exposureOpen": "Aufdeckung: Präventionsentscheidung offen",
       "exposed": "{card} bei {location} vorübergehend offengelegt",
       "reviewOpen": "Kartenansicht offen",

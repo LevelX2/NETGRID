@@ -1,5 +1,5 @@
 import {
-  isCardDefinitionId, readPublicChroniclePart, readRevealedSearchInstallReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, publicEventIdentity,
+  isCardDefinitionId, readPublicChroniclePart, readRevealedSearchInstallReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, readChosenExposureReceipt, publicEventIdentity,
   type CardDefinitionId,
   type ChronicleSequence,
   type ChronicleStep,
@@ -32,6 +32,7 @@ type Claims = {
   effectIds: Set<number>;
   measurementIndexes: Set<number>;
   exposure: boolean;
+  chosenExposurePrimary?: PublicChroniclePart;
   freeMaintenance: boolean;
   revealedSearchInstall: boolean;
   renderedSearchPrimary: boolean;
@@ -202,11 +203,41 @@ export function revealedStackInstallRenderable(event: PublicGameEvent, part: Pub
     ...("backupDefinitionId" in facts && facts.backupDefinitionId !== undefined ? [facts.backupDefinitionId] : []),
   ].every(id => isCardDefinitionId(id) && !!publicCardTitle(id, cards, language)));
 }
+/** Recognise the native chosen profile, including damaged current claims, without
+ * capturing unbound old multi-exposure events or scalar exposure. */
+export function hasChosenExposureClaim(event: PublicGameEvent) {
+  const p = event.publicPayload;
+  return p.exposureChroniclePhase === "selection" || p.exposureChroniclePhase === "selected" ||
+    p.exposurePlayPaidCredits !== undefined ||
+    (p.exposureChronicleSourceDefinitionId !== undefined &&
+      (p.hiddenZoneAction === "multi_expose_installed_corp_cards_choice" || p.hiddenZoneAction === "multi_expose_installed_corp_cards")) ||
+    (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part =>
+      part?.receipt?.kind === "exposure" && (part.receipt.phase === "selection" || part.receipt.phase === "selected")));
+}
+function chosenExposureReceipt(part: PublicChroniclePart) {
+  return part.receipt.kind === "exposure" && (part.receipt.phase === "selection" || part.receipt.phase === "selected");
+}
+export function chosenExposurePart(event: PublicGameEvent, cards?: PublicCardPresentationsById, language?: CardLanguage) {
+  const raw = (Array.isArray(event.publicPayload.chronicleParts) ? event.publicPayload.chronicleParts : [])
+    .filter(part => part?.receipt?.kind === "exposure");
+  const part = raw.length === 1 ? readPublicChroniclePart(raw[0]) : undefined;
+  const facts = part && readChosenExposureReceipt(event, part);
+  return part && facts && (!cards ||
+    [part.sourceDefinitionId, ...(facts.phase === "selected" ? facts.targets.map(target => target.definitionId) : [])]
+      .every(id => isCardDefinitionId(id) && !!publicCardTitle(id, cards, language))) ? {part,facts} : undefined;
+}
+export function chosenExposureLocalActionUse(event: PublicGameEvent, t?: ChronicleTranslate) {
+  const p = event.publicPayload;
+  if (!hasChosenExposureClaim(event) || (p.actor !== "runner" && p.actor !== "corp") ||
+      (p.actionType !== undefined && p.actionType !== event.type)) return;
+  return actionUseFromPayload(p,t);
+}
 function supported(step: ChronicleStep, event: PublicGameEvent, cards?: PublicCardPresentationsById, language?: CardLanguage) {
   const receipt = step.part.receipt;
   if (receipt.kind === "stackInspection") return stackInspectionRenderable(event,step.part,cards,language);
   if (receipt.kind === "revealedStackInstall") return revealedStackInstallRenderable(event,step.part,cards,language);
   if (receipt.kind === "revealedSearchInstall") return revealedSearchInstallRenderable(event, cards, language);
+  if (chosenExposureReceipt(step.part)) return !!chosenExposurePart(event,cards,language);
   if (receipt.kind === "exposure" || receipt.kind === "freeMaintenance") return true;
   if (receipt.kind !== "effect") return false;
   const effect = exactEffect(event, receipt.effectId);
@@ -224,7 +255,7 @@ export function chronicleResultListPresentation(
   const reactionByEvent = new Map<MatchEventId, PublicGameEvent>();
   const presentations = sequences.flatMap(sequence =>
     sequence.condition === "continuous" ? [sequence] :
-      sequence.steps.every(step=>step.part.receipt.kind==="stackInspection" || step.part.receipt.kind==="revealedStackInstall") ?
+      sequence.steps.every(step=>step.part.receipt.kind==="stackInspection" || step.part.receipt.kind==="revealedStackInstall" || chosenExposureReceipt(step.part)) ?
         sequence.steps.map(step=>({steps:[step],condition:"continuous" as const,anchor:step.event})) : []);
   for (const sequence of presentations) {
     if (!sequence.anchor) continue;
@@ -282,7 +313,10 @@ export function chronicleResultListPresentation(
         claims.freeMaintenance = true;
         for (const id of receipt.effectIds) claims.effectIds.add(id);
       }
-      if (receipt.kind === "exposure") {
+      if (chosenExposureReceipt(step.part)) {
+        claims.chosenExposurePrimary = step.part;
+        claims.actionSourceDefinitionId = plan.sourceDefinitionId;
+      } else if (receipt.kind === "exposure") {
         claims.exposure = true;
         if (receipt.measurementIndex !== undefined) claims.measurementIndexes.add(receipt.measurementIndex);
         if (event.publicPayload.exposePreventionDecision === "rez" || event.publicPayload.exposePreventionDecision === "use")
@@ -319,6 +353,28 @@ export function chronicleResultListPresentation(
       }
       claimsByEvent.set(event.eventId,claims);
     }
+    if (hasChosenExposureClaim(event)) {
+      const claims = claimsByEvent.get(event.eventId) ?? createClaims();
+      if (!claims.chosenExposurePrimary) {
+        const local = chosenExposurePart(event,cards,language);
+        const source = local?.part.sourceDefinitionId;
+        if (local && isCardDefinitionId(source)) {
+          const {part} = local;
+          const ownsAction = part.step === 0;
+          const plan: ResultListPlan = {sourceDefinitionId:source,
+            owner:part.owner,anchor:event,startId:part.startId,ownsAction,
+            steps:[{step:{event:publicEventIdentity(event),part,slot:"exposure"},event}]};
+          const anchored = listsByAnchor.get(event.eventId) ?? [];
+          if (!anchored.some(list=>list.steps.some(entry=>chosenExposureReceipt(entry.step.part)))) {
+            anchored.push(plan); listsByAnchor.set(event.eventId,anchored);
+          }
+          claims.chosenExposurePrimary = part;
+          claims.actionSourceDefinitionId = plan.sourceDefinitionId;
+          claims.ownsAction ||= ownsAction;
+        }
+      }
+      claimsByEvent.set(event.eventId,claims);
+    }
     if (!hasRevealedSearchInstallClaim(event)) continue;
     const claims = claimsByEvent.get(event.eventId) ?? createClaims();
     if (claims.revealedSearchInstall) continue;
@@ -345,6 +401,8 @@ export function chronicleResultListPresentation(
     if (inspection) event={...event,stackInspectionPrimaryHandled:true};
     if (hasRevealedStackInstallClaim((byId.get(event.eventId) ?? event).publicPayload))
       event={...event,revealedStackInstallPrimaryHandled:true};
+    if (hasChosenExposureClaim(byId.get(event.eventId) ?? event))
+      event = {...event,chosenExposurePrimaryHandled:true};
     const claims = claimsByEvent.get(event.eventId);
     if (!claims) return event;
     if (claims.revealedSearchInstall) event = withoutRevealedSearchInstallPrimary(event);
@@ -405,6 +463,22 @@ export function chronicleResultListPresentation(
       }
       if (facts.phase === "empty") {claim("installedProgramCount");claim("selfTrashed");}
       event={...event,revealedStackInstallPrimaryAccepted:true};
+    }
+    if (event.chosenExposurePrimaryHandled) {
+      // The marker is scoped to the ordinary chosen profile only. Quarantine
+      // its primary display copy, not the independently reported effects.
+      if (payload.hiddenZoneAction === "multi_expose_installed_corp_cards_choice" ||
+          payload.hiddenZoneAction === "multi_expose_installed_corp_cards") {
+        const keys = ["hiddenZoneAction","publicRevealKind","publicRevealDefinitionIds","publicRevealTitles",
+          "revealedCount","exposedServerIds","exposedPositionKeys","exposedServerLabels"] as const;
+        for (const key of keys) {
+          const value=payload[key];
+          if (value === undefined) continue;
+          if (payload.targets?.[key]===value) {payload.targets={...payload.targets}; delete payload.targets[key];}
+          if (payload.amounts?.[key]===value) {payload.amounts={...payload.amounts}; delete payload.amounts[key];}
+          delete payload[key];
+        }
+      }
     }
     if (claims.freeMaintenance) {
       delete payload.freeMaintenanceOpened;
@@ -546,7 +620,21 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
         add(key,t("resultList.maintenanceDone",{target:cardName(id,cards,t)}),id?[id]:[]);
       } else if(receipt.phase==="declined") add(key,t("resultList.maintenanceDeclined"));
     }
-    if(receipt.kind==="exposure") {
+    if(chosenExposureReceipt(step.part)) {
+      const facts=readChosenExposureReceipt(event,step.part);
+      if (!facts) throw Error("chronicle_chosen_exposure_receipt_invalid");
+      if (facts.phase === "selection") {
+        add(`${prefix}:play-cost`,t("resultList.paid",{amount:facts.paidCredits}));
+        add("exposure:selection",t("resultList.exposureSelectionOpen"),[],true);
+      } else {
+        rows.delete("exposure:selection");
+        add("exposure:count",t("resultList.exposureSelectedCount",{count:facts.targets.length}));
+        for (const [index,target] of facts.targets.entries()) {
+          const location=exposedInstalledPosition(target.serverId,target.area,target.index,t);
+          add(`exposure:target:${index}`,t("resultList.exposed",{card:cardName(target.definitionId,cards,t),location}),[target.definitionId]);
+        }
+      }
+    } else if(receipt.kind==="exposure") {
       if(step.part.step===0 && typeof p.exposureActivationPaidCredits==="number")
         add(`${prefix}:activation-cost`,t("resultList.paid",{amount:p.exposureActivationPaidCredits}));
       if(receipt.measurementIndex!==undefined) {

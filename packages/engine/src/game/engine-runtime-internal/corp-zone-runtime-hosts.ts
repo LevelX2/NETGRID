@@ -25,6 +25,7 @@ import {
   quoteCorpRootRezCost,
 } from "../payment";
 import { rezCard as executeRezCard } from "../rez/rez-card";
+import { ordinaryChosenExposureProfile, printedCostOnPlayImplementation } from "../../ability-engine/card-implementation-runtime-shared";
 import { createChronicleFlowCursor, reportExposure } from "../../mechanics/chronicle-flow-cursor";
 import { moveCard } from "../state/move-card";
 import { cleanupEmptyRemotes } from "../state/zone-mutation";
@@ -886,7 +887,18 @@ export function createCorpZoneRuntimeHosts(
       };
       return { publicPayload: payload };
     }
+    const profile = targetScope === "any_installed" ? ordinaryChosenExposureProfile(printedCostOnPlayImplementation(deps.definitionFor(state, sourceCardId))) : undefined;
+    const chronicle = profile ? createChronicleFlowCursor(state, CHRONICLE_START_SLOTS.expose) : undefined;
+    if (profile) {
+      if (profile.min !== min || profile.max !== max ||
+          deps.definitionFor(state, sourceCardId).id !== sourceDefinitionId ||
+          legalAction.type !== "play_event" || legalAction.side !== "runner" ||
+          legalAction.payload?.cardId !== sourceCardId)
+        throw Error("chosen_exposure_opening_invalid");
+      reportExposure(state, legalAction, chronicle!, sourceDefinitionId, "selection");
+    }
     state.pendingChoice = {
+      ...(chronicle && { exposureChronicle: chronicle }),
       choiceId: `p3_36_expose_installed_cards_${state.stateVersion + 1}`,
       side: "runner",
       source: bindChoiceSource("p3_36.expose_installed_cards", {
@@ -1307,7 +1319,7 @@ export function createCorpZoneRuntimeHosts(
       };
       return;
     }
-    const { sourceCardId, sourceDefinitionId } =
+    const { sourceCardId, sourceDefinitionId, stateVersion } =
       readChoiceBindings(choice.source, "p3_36.expose_installed_cards") ?? {};
     if (!sourceCardId || !state.cardInstances[sourceCardId])
       throw new Error("Die Expose-Quelle ist nicht mehr installiert.");
@@ -1323,6 +1335,27 @@ export function createCorpZoneRuntimeHosts(
         throw new Error(
           "Diese installierte Korp-Karte darf nicht exposed werden.",
         );
+    }
+    const profile = ordinaryChosenExposureProfile(printedCostOnPlayImplementation(sourceDefinition));
+    const cursor = choice.exposureChronicle;
+    if (profile || cursor) {
+      if (!profile || !cursor || cursor.startId !== CHRONICLE_START_SLOTS.expose ||
+          cursor.step !== 0 || !Number.isSafeInteger(cursor.originStateVersion) || cursor.originStateVersion <= 0 ||
+          cursor.originStateVersion !== state.stateVersion || cursor.lastReportedStateVersion !== state.stateVersion ||
+          stateVersion !== state.stateVersion || choice.stateVersion !== state.stateVersion ||
+          legalAction.side !== "runner" || legalAction.type !== "resolve_choice" ||
+          choice.side !== "runner" || choice.kind !== "select_cards" || choice.visibility !== "hidden_info_barrier" ||
+          choice.minSelections !== Math.min(profile.min, legalTargets.size) ||
+          choice.maxSelections !== Math.min(profile.max, legalTargets.size) ||
+          selectedIds.length < choice.minSelections || selectedIds.length > choice.maxSelections ||
+          new Set(selectedIds).size !== selectedIds.length)
+        throw Error("chosen_exposure_origin_invalid");
+      const targets = selectedIds.map(cardId => {
+        const context = installedCorpCardServerContext(state, cardId);
+        if (!context) throw Error("chosen_exposure_position_missing");
+        return { definitionId: deps.definitionFor(state, cardId).id, serverId: context.server.id, area: context.area, index: context.index };
+      });
+      reportExposure(state, legalAction, cursor, sourceDefinition.id, "selected", targets);
     }
     const labels = selectedIds.map((cardId: CardInstanceId) =>
       exposeInstalledCorpCardLabel(state, cardId),

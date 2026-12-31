@@ -11,6 +11,7 @@ import {
   CHRONICLE_START_SLOTS,
   CHRONICLE_DYNAMIC_START_BASE,
   type PublicChroniclePart,
+  readPublicChroniclePart,
 } from "./chronicle-sequence";
 
 const rollBindingKeys = ["originStateVersion", "sourceDefinitionId", "turnSerial", "sourceOrdinal", "runAttempts", "dieFaces", "tagOn"];
@@ -410,6 +411,41 @@ export function readRevealedStackInstallReceipt(event: PublicGameEvent, part: Pu
   return {phase,sourceDefinitionId,selectedDefinitionId:selected,shownDefinitionIds:shown,installCredits:0,selfTrashed:p.selfTrashed,shuffled:true,...protection};
 }
 
+/** Read the applied chosen-list exposure, using only the actual public tuple
+ * mirrors. No reconstruction from labels, options or other events. */
+export function readChosenExposureReceipt(event: PublicGameEvent, input: PublicChroniclePart) {
+  const part = readPublicChroniclePart(input);
+  if (!part || part.receipt.kind !== "exposure" ||
+      (part.receipt.phase !== "selection" && part.receipt.phase !== "selected")) return;
+  const { receipt, owner, startId, step, originStateVersion, status, sourceDefinitionId } = part;
+  const p = event.publicPayload;
+  const type = p.actionType ?? event.type;
+  if ((p.actionType !== undefined && p.actionType !== event.type) ||
+      owner !== "runner" || p.actor !== "runner" || startId !== CHRONICLE_START_SLOTS.expose ||
+      !isCardDefinitionId(sourceDefinitionId) || p.exposureChronicleSourceDefinitionId !== sourceDefinitionId ||
+      p.sourceDefinitionId !== sourceDefinitionId || p.exposureChroniclePhase !== receipt.phase ||
+      originStateVersion + step !== event.stateVersionAfter) return;
+  if (receipt.phase === "selection") {
+    if (step !== 0 || status !== "open" || type !== "play_event" ||
+        p.cardDefinitionId !== sourceDefinitionId ||
+        p.hiddenZoneAction !== "multi_expose_installed_corp_cards_choice" ||
+        p.choiceVisibility !== "runner_private" ||
+        !integer(p.exposurePlayPaidCredits) || p.exposurePlayPaidCredits !== receipt.paidCredits ||
+        p.revealedCount !== undefined || p.publicRevealKind !== undefined ||
+        p.publicRevealDefinitionIds !== undefined || p.publicRevealTitles !== undefined ||
+        p.exposedServerIds !== undefined || p.exposedPositionKeys !== undefined ||
+        p.exposedServerLabels !== undefined || p.exposedCardInstanceIds !== undefined) return;
+    return { phase: receipt.phase, paidCredits: receipt.paidCredits };
+  }
+  if (step !== 1 || status !== "completed" || type !== "resolve_choice" ||
+      p.hiddenZoneAction !== "multi_expose_installed_corp_cards" || p.publicRevealKind !== "expose" ||
+      p.exposurePlayPaidCredits !== undefined || p.revealedCount !== receipt.targets.length ||
+      p.publicRevealDefinitionIds !== receipt.targets.map(target => target.definitionId).join(",") ||
+      p.exposedServerIds !== receipt.targets.map(target => target.serverId).join(",") ||
+      p.exposedPositionKeys !== receipt.targets.map(target => `${target.area}:${target.index}`).join(",")) return;
+  return { phase: receipt.phase, targets: receipt.targets };
+}
+
 /** A malformed claim still blocks a second assignment to its slot. */
 export function chronicleReceiptSlot(
   value: unknown,
@@ -537,6 +573,9 @@ export function chronicleReceiptBinding(
   }
   if (receipt.kind === "exposure") {
     const { phase } = receipt;
+    if (phase === "selection" || phase === "selected")
+      return event && readChosenExposureReceipt(event, part)
+        ? JSON.stringify(["chosenExposure", sourceDefinitionId, event.turnSerial]) : undefined;
     const expected = phase === "closed" ? "completed" : phase === "prevented" ? "declined" : "open";
     const measurement = receipt.measurementIndex === undefined ? undefined :
       Array.isArray(payload.iceMeasurementChanges) ? payload.iceMeasurementChanges[receipt.measurementIndex] : undefined;
@@ -808,7 +847,7 @@ export function chronicleReceiptPresentationRole(receipt: PublicChroniclePart["r
   if (receipt.kind === "turnStartTagRoll")
     return receipt.phase === "opened" ? "question" : receipt.phase === "pending" ? "cumulative" : "outcome";
   if (receipt.kind === "exposure")
-    return receipt.phase === "prevention" ? "question" : "outcome";
+    return receipt.phase === "prevention" || receipt.phase === "selection" ? "question" : "outcome";
   if (receipt.kind === "freeMaintenance")
     return receipt.phase === "offered" ? "question" : "outcome";
   if (receipt.kind === "completionDraw") return receipt.phase === "opened" ? "question" : "cumulative";
@@ -887,6 +926,8 @@ export function chronicleReceiptTransitionValid(
       effect?.dieRolls === decision.rolls.join(",");
   }
   if (a.kind === "exposure" && b.kind === "exposure") {
+    if (a.phase === "selection" || a.phase === "selected" || b.phase === "selection" || b.phase === "selected")
+      return a.phase === "selection" && b.phase === "selected";
     if (a.phase === "prevention") return b.phase === "prevention" || b.phase === "revealed" || b.phase === "prevented";
     return a.phase === "revealed" && b.phase === "closed" &&
       before.publicRevealDefinitionId === after.publicRevealDefinitionId &&

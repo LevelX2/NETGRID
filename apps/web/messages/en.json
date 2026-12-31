@@ -3803,6 +3803,8 @@
       "maintenanceDeclined": "Declined free maintenance",
       "measurementPrepared": "Measurement set on {server}, ice {position} ({target}); {amount} strength on first target encounter during the next run",
       "measurementReplaced": "Measurement replaced on {server}, ice {position} ({target}); {amount} strength on first target encounter during the next run",
+      "exposureSelectionOpen": "Selection of cards to expose pending",
+      "exposureSelectedCount": "Exposed cards: {count}",
       "exposureOpen": "Exposure: prevention decision pending",
       "exposed": "{card} temporarily exposed at {location}",
       "reviewOpen": "Card review open",
