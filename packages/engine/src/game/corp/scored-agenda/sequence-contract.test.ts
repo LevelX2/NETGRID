@@ -1,4 +1,5 @@
 import { assertSafeEventPayloadForSurface } from "../../view/surface-policy";
+import { applyRunWindowPayloadPatch } from "../../run/windows/run-window-sequence-types";
 import type { ChoiceRequest, LegalAction } from "@netgrid/shared";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -394,6 +395,35 @@ describe("scored agenda sequence contract matrix", () => {
       assertSafeEventPayloadForSurface(payload, "public_event"),
     ).toThrow(/hidden card data/i);
   });
+
+  it.each([
+    ["agenda", applySequencePayloadPatch],
+    ["run-window", applyRunWindowPayloadPatch],
+  ] as const)(
+    "merges only primitive public sequence values, validating before mutation (%s)",
+    (_owner, applyPatch) => {
+      const action = { side: "corp", costs: [] } as unknown as LegalAction;
+      expect(applyPatch(action, {})).toEqual({});
+      const patch = { zero: 0, flag: false, empty: "", finite: 0.5 };
+      const first = applyPatch(action, patch);
+      expect(first).toBe(action.payload);
+      expect(first).toEqual(patch);
+      const overwritten = applyPatch(action, { zero: 2, flag: true, extra: "ok" });
+      expect(overwritten).toBe(action.payload);
+      expect(overwritten).toEqual({ zero: 2, flag: true, empty: "", finite: 0.5, extra: "ok" });
+      for (const invalid of [null, {}, [], NaN, Infinity, -Infinity]) {
+        const input = { changed: 1, invalid } as unknown as Record<string, string | number | boolean>;
+        const fingerprint = { ...action.payload };
+        const before = action.payload;
+        const expected = typeof invalid === "number"
+          ? "runtime_non_serializable_surface_number:public_event:invalid"
+          : "Surface public_event payload field invalid has an unsupported value.";
+        expect(() => applyPatch(action, input)).toThrow(new Error(expected));
+        expect(action.payload).toBe(before);
+        expect(action.payload).toEqual(fingerprint);
+      }
+    },
+  );
 
   it("applies sequence resolutions through primitive payload patches", () => {
     const legalAction = {

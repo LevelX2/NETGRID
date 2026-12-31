@@ -1,3 +1,4 @@
+import { requireScoredAgendaLegalAction as requireLegalAction } from "./scored-agenda/scored-agenda-flow-host";
 import { paidRdMaintenanceSearchActions } from "./scored-agenda/paid-rd-maintenance-search";
 import type {
   CardDefinition,
@@ -432,9 +433,4 @@ function isScoredAgendaInstallRezCreditAvailable(
     ) === "scored_agenda_credit_until_install_or_rez" &&
     host.counters.cardCounter(agendaId, "mark") > 0
   );
-}
-
-function requireLegalAction(host: ScoredAgendaAbilityHost): LegalAction {
-  if (!host.legalAction) throw new Error("Scored-Agenda LegalAction fehlt.");
-  return host.legalAction;
 }

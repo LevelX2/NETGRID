@@ -1,5 +1,5 @@
 import type { LegalAction } from "@netgrid/shared";
-import { assertPrimitivePayload } from "../../view/surface-policy";
+import { applyPublicPrimitivePayloadPatch } from "../../events/public-primitive-payload-patch";
 
 export type RunWindowSequencePayloadValue = string | number | boolean;
 export type RunWindowSequencePayloadPatch = Record<
@@ -11,10 +11,5 @@ export function applyRunWindowPayloadPatch(
   legalAction: LegalAction,
   payloadPatch: RunWindowSequencePayloadPatch,
 ): NonNullable<LegalAction["payload"]> {
-  assertPrimitivePayload(payloadPatch, "public_event");
-  legalAction.payload = {
-    ...(legalAction.payload ?? {}),
-    ...payloadPatch,
-  };
-  return legalAction.payload;
+  return applyPublicPrimitivePayloadPatch(legalAction, payloadPatch);
 }
