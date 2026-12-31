@@ -105,7 +105,10 @@ bleiben vom historischen Prüfumfang getrennt.
   der Agenda-Einnahmen ist mit `4529db89a2` in lokalem `main` integriert.
   [U19](#lokale-abnahme-der-ziehzahlung) ist mit `ea4a29bd4a` auf lokalem
   `main` integriert. [U20](#lokale-abnahme-der-selbstschadensvorschau)
-  ist im Worktree lokal abgenommen.
+  ist mit `e8a61d18ee` auf lokalem `main` integriert.
+- [P05 ist lokal abgenommen](#p05-und-die-umsetzungen-u21-bis-u25).
+  Dot hat für die 15 bestätigten Gruppen fünf P2-Umsetzungsaufträge
+  erhalten. Die Umsetzung und ihre lokale Abnahme stehen aus.
 - Die [Prüfserie P05 bis P14](#prüfserie-p05-bis-p14) ist mit sieben
   P2- und drei P3-Aufträgen eingereiht. Sie ergänzt die Erstprüfung um
   die Suche nach gemeinsamen Regelschritten, Messungen je Entscheidung
@@ -317,30 +320,65 @@ die betroffenen Dateifassungen abgleichen. Bereits erledigte Befunde nur
 einmal zählen. Die lokalen Abnahmen von U19 und U20 beim Abgleich
 späterer Vorschauänderungen berücksichtigen.
 
-**P05 und P06.** Das [bisherige Verfahren](#wo-sich-gemeinsame-funktionen-lohnen-können)
-findet lokal in 991 produktiven Dateien mit 5.067 benannten Deklarationen
-15 Gruppen mit 34 Funktionen. Ein zweiter Durchgang gibt die Körper vor
-dem Vergleich mit `ts.createPrinter({ removeComments: true })` und
+#### P05 und die Umsetzungen U21 bis U25
+
+Die [Prüfung P05](https://chatgpt.com/space/page_ff6ef598cd0081919eee63d758823e04)
+ist am 30.12.2026 auf `e8a61d18ee` lokal abgenommen. Größe und SHA-256
+aller drei Anlagen stimmen mit der Rückgabe überein. Das Inventar ließ
+sich auf `42e8619f39` bytegenau reproduzieren. Die G-Nummern beziehen
+sich durchgehend auf die formatierten Gruppen dieses Inventars.
+
+Das [bisherige Verfahren](#wo-sich-gemeinsame-funktionen-lohnen-können)
+findet lokal in 991 produktiven Dateien mit 5.072 benannten Deklarationen
+15 exakte Gruppen mit 34 Funktionen. Ein zweiter Durchgang gibt die Körper
+vor dem Vergleich mit `ts.createPrinter({ removeComments: true })` und
 `printNode(ts.EmitHint.Unspecified, body, source)` aus. Ab 120 Zeichen
 und über mindestens zwei Dateien ergeben sich 26 Gruppen mit 68 Funktionen
-in 45 Dateien. Die 15 exakten Gruppen sind darin enthalten. Auf GitHub
-sind es 16 bzw. 27 Gruppen. Dort kommt noch `appendScoreCreditEffect`
-hinzu. P01 hat diese Doppelung lokal beseitigt.
+in 45 Dateien. Die 15 exakten Gruppen sind darin enthalten. Auf der
+GitHub-Basis sind es 16 bzw. 27 Gruppen. Dort kommt noch G09 mit
+`appendScoreCreditEffect` hinzu. P01 hat diese Doppelung lokal beseitigt.
 
-Für P05 etwa die Stärkeberechnung gehosteter Programme in
-[Regelausführung](../../../packages/engine/src/game/engine-runtime-internal/lookup-runtime-services.ts)
-und [Kartenansicht](../../../packages/engine/src/game/view/card-view.ts)
-sowie die Hardwareabfrage für [Trode Set](../../../packages/engine/src/game/run/trode-set.ts)
-vergleichen. P06 sucht zusätzlich fachlich gleiche Schritte mit anderem
-Code. Vor einer Zusammenführung Aufrufer, äußere Bindungen und den
-abweichenden Fall prüfen. Die Trefferzahl ist kein Einsparziel.
+Für alle 26 Gruppen stimmen Funktionen, Pfade und formatierte Körper mit
+dem Bericht überein. Nach Prüfung von Aufrufern, Signaturen und äußeren
+Bindungen sind **15 Gruppen für die Umsetzung bestätigt**. Isolierte
+Gegenproben für alle 35 Funktionen bestanden. Sie verwendeten die lokalen
+Funktionskörper und kontrollierte Eingaben für Registry und Kartenauflösung.
+Die nativen Vergleiche vor und nach dem Umbau gehören zur jeweiligen
+Umsetzung. Bis zu 20 Körperkopien könnten entfallen. Die Zahl sagt nichts
+über die Laufzeit aus.
 
-**P05 ist geliefert, die lokale Abnahme steht aus.** Dot empfiehlt auf
-der GitHub-Basis 15 Gruppen zur Zusammenführung. Dabei könnten 20
-Funktionskörper entfallen. Sieben Gruppen benötigen zuerst fachliche
-Gegenproben, vier sollen getrennt bleiben. Der Bericht ist eine statische
-Bewertung. Die Vorschläge und ihre Aufrufer vor einer Umsetzung gegen
-den aktuellen lokalen Stand prüfen.
+Die fünf P2-Aufträge wurden als **BEREIT** eingereiht. Jeder verlangt einen
+eigenständig anwendbaren Patch auf derselben GitHub-Basis.
+
+| Auftrag | Gruppen | Funktionen | Umfang |
+| --- | --- | ---: | --- |
+| [RGE-U21](https://chatgpt.com/space/page_c756fd4e51748191ba0d2de2d801a765) | G01, G18 | 4 | Untertypen und installierte Hardware gemeinsam abfragen |
+| [RGE-U22](https://chatgpt.com/space/page_ac3d42d28904819185ab2078883adbae) | G06, G14 | 4 | Sonderzonen und Mulligan beim Spielaufbau vereinheitlichen |
+| [RGE-U23](https://chatgpt.com/space/page_1f5ad84ae48481919d253a27b78dcd36) | G02, G03, G21 | 7 | Aktionskosten und zusätzliche ICE-Rez-Kosten gemeinsam lesen |
+| [RGE-U24](https://chatgpt.com/space/page_10def8cfa46c819192dee849574992a1) | G04, G23, G25, G27 | 8 | Run-Fenster, ICE-Zugehörigkeit und Zugriffszone bündeln |
+| [RGE-U25](https://chatgpt.com/space/page_96a7071f94cc8191a7be4dd1e232bbb8) | G07, G08, G10, G11 | 12 | Aktionsbindungen und öffentliche Folgedaten vereinheitlichen |
+
+Beim Zusammenführen U23 und U24 gemeinsam gegen `fort-pass-window.ts`
+prüfen. U23 ändert dort nur die Creditsumme, U24 nur die Fensterabfrage.
+Für U25 die drei durch P01 verschobenen Fundstellen aus G07 und G11 in
+[Agenda-Fähigkeiten](../../../packages/engine/src/game/corp/scored-agenda-abilities.ts)
+und [Aufdeckung mit Subtyp](../../../packages/engine/src/game/corp/scored-agenda/subtype-reveal-economy-sequence.ts)
+anhand der Symbole zuordnen und die Gutschriftenkorrektur erhalten.
+
+**Weitere Gegenproben vor einer Entscheidung** brauchen G12, G13, G15,
+G16 und G19 für Identitätswerte, Instanzen und gedruckte oder wirksame
+Definitionen, G22 für die Gleichheit von Vorschauen sowie G24 für optionale
+Aktionsdaten. Diese sieben Gruppen umfassen 25 Funktionen.
+
+**Getrennt bleiben** G05 und G20 wegen der unterschiedlichen Zuständigkeiten
+für Sicht und Fortsetzung sowie G26 für die unabhängige Zustandsdiagnose.
+Bei G17 normalisiert die [Regelausführung](../../../packages/engine/src/game/engine-runtime-internal/lookup-runtime-services.ts)
+Untertypen, die [Kartenansicht](../../../packages/engine/src/game/view/card-view.ts)
+vergleicht sie exakt. Eine Regelabweichung ist damit nicht belegt.
+Diese vier Gruppen umfassen acht Funktionen. P06 untersucht weitere
+fachlich gleiche Schritte mit unterschiedlich geschriebenem Code.
+
+#### Weitere Abnahmekriterien
 
 **P07 bis P10.** Aufrufe, tatsächliche Neuberechnungen und Kopien getrennt
 zählen. Für Zeitvergleiche dieselben Eingaben, Seeds und Messgrenzen nutzen.

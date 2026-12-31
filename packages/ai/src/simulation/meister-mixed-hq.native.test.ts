@@ -1,4 +1,8 @@
 import { expect, it } from "vitest";
+import { buildAiDecisionInput } from "../runtime/ai-decision-input";
+import { corpMissingConcreteDefenseDrawNeed } from "../runtime/corp-economy/corp-defensive-draw";
+import { assessGlobalDefenseEntrance } from "../corp/defense/corp-defense-domain-signals";
+import { allocateCorpCentralDefenseFromAiFacts } from "../corp/defense/corp-central-defense-facts-adapter";
 import { validateGameState } from "@netgrid/engine";
 import { removeFromAllZones } from "../../../engine/src/game/state/zone-mutation";
 import {
@@ -15,10 +19,11 @@ import {
 } from "./meister-money-clicks.test-support";
 import { play, read, verifyReplay } from "./corp-fort.test-support";
 import { placementTie } from "./corp-plan-ranking";
+import { priceIceSearch, profitableIceSearch } from "./corp-ice-search";
 import { validateCompetitionPriceReceipt } from "./corp-plan-comparison-explanation";
 
 // Synthetic visible forks. The opponent's hand and deck order are independent.
-function mixedHand(stage: "early" | "late" | "oldboy") {
+function mixedHand(stage: "early" | "late" | "oldboy", breaker = true) {
   const state = campaignOpening();
   const old = stage === "oldboy";
   state.matchId = "meister-mixed-" + stage;
@@ -55,7 +60,7 @@ function mixedHand(stage: "early" | "late" | "oldboy") {
       rezzed: true,
     });
   }
-  for (const def of old ? [141, 226] : [141, 283, 283]) {
+  for (const def of old ? [141, 226] : breaker ? [141, 283, 283] : [283, 283]) {
     const id = installRunnerProgramCopyForTest(state, def);
     if (def === 283) state.cardInstances[id]!.counters = { bit: 2 };
   }
@@ -99,6 +104,57 @@ function mixedHand(stage: "early" | "late" | "oldboy") {
   return state;
 }
 
+it.each([6, 7])(
+  "checks the whole HQ defense after three legal income clicks from %i",
+  (cash) => {
+    const start = mixedHand("early");
+    start.corp.credits = cash;
+    const input = buildAiDecisionInput(start, "corp", {
+      difficulty: "hard",
+      profileId: "corp-maestro-v0.1-hard",
+      ownDeckSnapshot: corp,
+    });
+    const allocation = allocateCorpCentralDefenseFromAiFacts({ input });
+    expect(allocation).toMatchObject({
+      status: "known",
+      selectedServerId: "hq",
+    });
+    const draw = input.legalActions.find((a) => a.type === "draw_card")!;
+    const need = corpMissingConcreteDefenseDrawNeed(
+      input,
+      draw,
+      undefined,
+      allocation,
+      {
+        knowledge: "known",
+        disposition: "effect_missing",
+      },
+    );
+    let end = start;
+    for (let i = 0; i < 3; i++)
+      end = play(end, read(end, "corp", "gain_credit"));
+    verifyReplay(start, end);
+    const hq = input.playerView.servers.find((s) => s.id === "hq")!;
+    const payment = { credits: end.corp.credits, clicks: 0 };
+    expect(payment.credits).toBe(cash + 3);
+    const combined = assessGlobalDefenseEntrance(input, hq, payment);
+    expect(combined).toMatchObject({
+      knowledge: "known",
+      fundedProtection: cash === 7,
+    });
+    if (cash === 7) {
+      expect(combined).toMatchObject({ totalSelectedRezCost: 10 });
+      for (const layer of hq.ice.filter((i) => !i.rezzed))
+        expect(
+          assessGlobalDefenseEntrance(input, hq, payment, {
+            eligibleRezSources: new Set([layer.instanceId]),
+          }),
+        ).toMatchObject({ knowledge: "known", fundedProtection: false });
+      expect(need).toBeUndefined();
+    } else expect(need?.serverId).toBe("hq");
+  },
+);
+
 it.each(["early", "late"] as const)(
   "prices the funded nonwinning steal in a mixed hand (%s)",
   (stage) => {
@@ -129,7 +185,92 @@ it.each(["early", "late"] as const)(
         "advance_card",
         "advance_card",
       ]);
-      expect(s.legal.find((a) => a.id === s.choice)?.type).toBe("draw_card");
+      expect(s.legal.find((a) => a.id === s.choice)).toMatchObject({
+        type: "install_card",
+        definition: 491,
+        target: "hq",
+      });
+      const draw = s.legal.find((a) => a.type === "draw_card")!;
+      expect(c.actionReviews!.find((r) => r.action === draw.id)?.reason).toBe(
+        "conditional_value",
+      );
+      const receipt = c.competition!;
+      if (!("iceSearch" in receipt) || !receipt.iceSearch)
+        throw Error("missing search price");
+      const search = receipt.iceSearch;
+      const { terms, estimate } = search;
+      expect(terms).toMatchObject({
+        stock: 32,
+        agendas: 4,
+        ice: 7,
+        free: 9,
+        installFloor: 4,
+      });
+      expect(estimate).toMatchObject({
+        affordable: 0,
+        effective: 3,
+        benefit: 0,
+        chance: 0,
+        discards: 1,
+      });
+      expect(estimate.value).toBeCloseTo(-709.1125);
+      expect(row.total).toBeGreaterThan(estimate.value!);
+      expect(row.total).toBe(-705);
+      expect(rows!.find((r) => r.index === c.selected)?.total).toBe(-700.125);
+      expect(priceIceSearch({ ...terms, free: 10 })).toMatchObject({
+        affordable: 2,
+        chance: 2 / 32,
+      });
+      expect(priceIceSearch({ ...terms, free: 18 })).toMatchObject({
+        affordable: 3,
+        chance: 3 / 32,
+        benefit: 2.5,
+      });
+      // More capital alone does not let a draw replace a better plan.
+      const favorable = {
+        ...terms, site: "rd" as const, hand: 4, free: 18, hqAccess: 0,
+      };
+      const leader = [
+        { index: terms.anchor, total: terms.value, attack: { terminal: true } },
+      ];
+      const quote = {
+        ...receipt.iceSearch,
+        terms: favorable,
+        estimate: priceIceSearch(favorable),
+      };
+      expect(profitableIceSearch(quote, [terms.anchor], leader)).toBe(true);
+      expect(
+        profitableIceSearch(
+          quote,
+          [terms.anchor],
+          [{ ...leader[0]!, schedule: { kind: "next" } }],
+        ),
+      ).toBe(false);
+      expect(
+        profitableIceSearch(receipt.iceSearch, [terms.anchor], leader),
+      ).toBe(false);
+      const room = priceIceSearch({ ...terms, hand: 4 });
+      expect(room.discards).toBe(0);
+      expect(room.drawCost).toBeCloseTo(estimate.drawCost - 5);
+      expect(() =>
+        validateCompetitionPriceReceipt({
+          ...c,
+          competition: {
+            ...receipt,
+            iceSearch: {
+              ...search,
+              estimate: { ...estimate, affordable: 7 },
+            },
+          },
+        }),
+      ).toThrow("corp_explanation:ice_search");
+      expect(row.attack.exposure).toBe(3.625);
+      expect(row.components).toMatchObject({
+        exposure: -39,
+        threat: -238,
+        timing: 7,
+        potential: 3,
+      });
     }
     if (stage === "late") {
       const sites = rows!.filter((r) => r.placement?.effort.trashCredits === 1);
@@ -171,6 +312,82 @@ it.each(["early", "late"] as const)(
     verifyReplay(start, state);
   },
 );
+
+it.each([false, true])(
+  "preserves both income clicks against a generic HQ search (reverse %s)",
+  (reverse) => {
+    const start = mixedHand("early");
+    start.corp.credits = 6;
+    const { summary: s, state } = diagnose(
+      start,
+      "Maestro",
+      corp,
+      true,
+      false,
+      reverse,
+    );
+    const c = s.probe.search!.strategicChoice!;
+    const { reason } = validateCompetitionPriceReceipt(c);
+    expect(reason).toBe("change");
+    expect(c.competition).toMatchObject({
+      measuredSearch: "hq",
+      iceSearch: {
+        index: c.reference,
+        terms: { free: 0 },
+        estimate: { preservesReserve: false, affordable: 0 },
+      },
+      tieBreak: { method: "funded_search_anchor", selected: c.selected },
+    });
+    expect(s.legal.find((a) => a.id === s.choice)).toMatchObject({
+      type: "install_card",
+      target: "r1",
+    });
+    const result = c.options[c.selected]!.outlook!;
+    expect(result.steps.map((step) => step.type)).toEqual([
+      "install_card",
+      "gain_credit",
+      "gain_credit",
+    ]);
+    expect(result.after.attack?.rez).toBe(8);
+    let end = state;
+    for (let i = 0; i < 2; i++)
+      end = play(end, read(end, "corp", "gain_credit"));
+    expect(end.corp.credits).toBe(8);
+    verifyReplay(start, end);
+  },
+);
+
+it("commits two developments when the visible wall breaker is absent", () => {
+  const start = mixedHand("early", false);
+  releaseAiMatchRuntime(start.matchId);
+  try {
+    let state = start;
+    const steps = [];
+    for (let i = 0; i < 4; i++) {
+      const result = diagnose(state, "Maestro", corp, true, true);
+      const s = result.summary;
+      const c = s.probe.search!.strategicChoice!;
+      if (c.competition) validateCompetitionPriceReceipt(c);
+      const action = s.legal.find((a) => a.id === s.choice)!;
+      steps.push([action.type, action.definition]);
+      state = result.state;
+    }
+    expect(steps).toEqual([
+      ["rez_card", 523],
+      ["install_card", 427],
+      ["advance_card", 427],
+      ["advance_card", 427],
+    ]);
+    const agenda = state.corp.servers.find((s) => s.id === "r1")!.root[0]!;
+    expect(state.cardInstances[agenda]).toMatchObject({
+      definitionId: 427,
+      advancementCounters: 2,
+    });
+    verifyReplay(start, state);
+  } finally {
+    releaseAiMatchRuntime(start.matchId);
+  }
+});
 
 it("releases a stalled agenda slot to Oldboy's support installation", () => {
   const start = mixedHand("oldboy");

@@ -492,6 +492,7 @@ export function compareLinearEndings(
   holds?: ReadonlyMap<object, Held>,
   lookup?: ScheduleLookup,
   demand?: (key: object) => number | undefined,
+  capLoss = false,
 ) {
   if (
     !Number.isSafeInteger(target) ||
@@ -558,6 +559,14 @@ export function compareLinearEndings(
       endValue(b, target, extra, discount, lookup),
       holds?.get(b),
     );
+    // E[min(loss, need)] <= min(E[loss], need). Preserve the uncapped
+    // measurements and the distinct threat of an immediate loss.
+    if (value && capLoss && b.attack.terminal) {
+      const need = target - b.runnerPoints;
+      if (need > 0)
+        value.components.exposure =
+          -linearExposurePrice(need) * Math.min(need, b.attack.exposure);
+    }
     if (value && demand && !value.hold?.counted) {
       // A paid defense can push an installed project out of reach.
       // Charge only the part that additional credits can actually fix.

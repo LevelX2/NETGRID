@@ -501,6 +501,93 @@ function contestedRisk(winner: Price, prior: Price, rows: readonly Price[]) {
   return risk;
 }
 
+// A draw for unknown ICE cannot veto a measured stop or a funded score.
+// A tie, an unresolved transfer or a new loss is not evidence for a switch.
+export function prefersMeasuredPlan(
+  rows: readonly Pick<
+    Price,
+    | "index"
+    | "attack"
+    | "total"
+    | "protected"
+    | "hqTransfer"
+    | "schedule"
+    | "contested"
+  >[],
+  leaders: readonly number[],
+  site: "hq" | "rd",
+  estimate?: { value?: number; preservesReserve: boolean },
+) {
+  const best = leadingPlanPrices(rows);
+  const winner = best[0];
+  if (
+    !winner ||
+    best.length !== 1 ||
+    leaders.length !== 1 ||
+    leaders[0] !== winner.index ||
+    winner.hqTransfer === "unproved" ||
+    (winner.attack.terminal && rows.some((r) => !r.attack.terminal))
+  )
+    return false;
+  if (winner.protected === false) {
+    const trial = winner.contested;
+    return (
+      !!trial?.next &&
+      trial.funded &&
+      !trial.theftWins &&
+      !rows.some(
+        (r) =>
+          r.attack.maximum < winner.attack.maximum ||
+          r.attack.exposure < winner.attack.exposure,
+      )
+    );
+  }
+  return (
+    !estimate ||
+    !estimate.preservesReserve ||
+    winner.attack[site] === 0 ||
+    (!winner.attack.terminal && winner.schedule?.kind === "next") ||
+    (estimate.value !== undefined && estimate.value + 1e-9 < winner.total)
+  );
+}
+
+// If spending the income click would break the defense, keep a measured
+// completion that actually pays it. Never authorize an exposed agenda by tie.
+export function fundedSearchTie(
+  rows: readonly Pick<
+    Price,
+    "index" | "attack" | "total" | "protected" | "hqTransfer"
+  >[],
+  search?: {
+    terms: { anchor: number };
+    estimate: { preservesReserve: boolean };
+  },
+) {
+  if (!search || search.estimate.preservesReserve) return;
+  const best = leadingPlanPrices(rows);
+  const winner = best.find((r) => r.index === search.terms.anchor);
+  if (
+    !winner ||
+    best.length < 2 ||
+    winner.protected === false ||
+    winner.hqTransfer === "unproved" ||
+    (winner.attack.terminal && rows.some((r) => !r.attack.terminal)) ||
+    best.some(
+      (r) =>
+        r.attack.exposure < winner.attack.exposure ||
+        r.attack.maximum < winner.attack.maximum,
+    )
+  )
+    return;
+  return {
+    method: "funded_search_anchor" as const,
+    target: "reserve" as const,
+    selected: winner.index,
+    linearLeaders: best.map((r) => r.index),
+    comparisons: [{ criterion: "preserved_income_click", delta: 1 }],
+  };
+}
+
 // A switch requires one bound slot and a strict advantage over the incumbent.
 // A proved, strictly superior HQ transfer is an independent admissible
 // purpose. An unexecutable or unsafe high scalar sibling cannot veto it.
@@ -1230,6 +1317,7 @@ export function rankCorpPlans(
       | typeof continuationTie
       | typeof placementTie
       | typeof preparedHandTie
+      | typeof fundedSearchTie
       | typeof fundedTurnTie
     >
   >;

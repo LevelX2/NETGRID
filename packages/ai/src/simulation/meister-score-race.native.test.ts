@@ -113,7 +113,7 @@ it.each([7, 8])(
   },
 );
 
-it("does not bypass P2 for a fort without the preceding score commitment", () => {
+it("prices an independent score against a generic P2 search without a preceding commitment", () => {
   const start = rdRaceStart(7);
   const scanner = start.corp.hq.find(
     (id) => start.cardInstances[id]!.definitionId === 442,
@@ -125,8 +125,32 @@ it("does not bypass P2 for a fort without the preceding score commitment", () =>
   const { summary, state } = diagnose(placed, "Maestro");
   const c = summary.probe.search!.strategicChoice!;
   expect(c.options[c.reference]!.defense?.phase).toBe("draw_for_ice");
-  expect(c.selected).toBe(c.reference);
   expect(c.protectedFortPrices?.followUp).toBeUndefined();
+  expect(c.competition).toMatchObject({
+    measuredSearch: "rd",
+    reason: "change",
+  });
+  const { rows } = validateCompetitionPriceReceipt(c);
+  const win = rows!.find((r) => r.index === c.selected)!;
+  expect(summary.legal.find((a) => a.id === summary.choice)).toMatchObject({
+    type: "install_card",
+    definition: 432,
+    target: "r2",
+  });
+  expect(win.schedule).toMatchObject({ kind: "next", access: 0, jointRez: 7 });
+  const others = rows!.filter((r) => r.index !== c.selected);
+  expect(
+    others.every(
+      (r) =>
+        r.attack.exposure === win.attack.exposure &&
+        r.attack.maximum === win.attack.maximum,
+    ),
+  ).toBe(true);
+  expect(win.total - Math.max(...others.map((r) => r.total))).toBeCloseTo(7);
+  expect(c.options[c.selected]!.outlook!.steps.map((s) => s.type)).toEqual([
+    "install_card",
+    "advance_card",
+  ]);
   verifyReplay(start, state);
 });
 
@@ -392,14 +416,19 @@ it.each([
             ]
           : [
               ["install_card", 442, "new_remote"],
-              runnerCredits === 5
-                ? ["play_operation", 493, undefined]
-                : ["install_card", 567, "rd"],
-              ["install_card", 424, "r2"],
+              ...(runnerCredits === 5
+                ? [
+                    ["install_card", 424, "r2"],
+                    ["advance_card", 424, undefined],
+                  ]
+                : [
+                    ["install_card", 567, "rd"],
+                    ["install_card", 424, "r2"],
+                  ]),
             ],
       );
       expect(state.corp.credits).toBe(
-        multiAccess ? 14 : runnerCredits === 5 ? 17 : 8,
+        multiAccess ? 14 : runnerCredits === 5 ? 12 : 8,
       );
       const protectedAgenda = state.corp.servers.find((s) => s.id === "r2")
         ?.root[0];
@@ -407,6 +436,26 @@ it.each([
       expect(
         location.some((id) => state.cardInstances[id]?.definitionId === 424),
       ).toBe(true);
+      if (!multiAccess && runnerCredits === 5) {
+        expect(state.cardInstances[protectedAgenda!]!.advancementCounters).toBe(
+          1,
+        );
+        const scanner = state.corp.servers.find((s) => s.id === "r2")!.ice[0]!;
+        state = play(state, read(state, "corp", "end_turn"));
+        state = play(
+          state,
+          read(state, "runner", "start_run", undefined, "r2"),
+        );
+        state = defendRun(state, scanner);
+        expect(state.corp.credits).toBe(5);
+        for (const actions of [4, 2]) {
+          state = passRunnerAndDraw(state);
+          for (let i = 0; i < actions; i++)
+            state = diagnose(state, "Maestro", corp, true, true).state;
+        }
+        expect(state.corp.scoreArea).toContain(protectedAgenda);
+        expect(state.corp.credits).toBe(1);
+      }
       verifyReplay(opening, state);
     } finally {
       releaseAiMatchRuntime(opening.matchId);
