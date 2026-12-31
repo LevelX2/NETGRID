@@ -307,14 +307,16 @@ function completeFrame(
         : choice.hqTransfer
           ? transfer
           : kind === "plan" || central || race;
-    // Require the same draw or last-click agenda proof with and without
-    // the optional full explanation.
+    // Keep the draw, agenda and contested-install proofs binding even
+    // without the optional full explanation.
     const receipt = choice.competition;
     if (
       changed &&
       (receipt?.reason === "conditional_draw" ||
         (receipt?.reason === "change" &&
           (receipt.basis === "agenda" ||
+            ("tieBreak" in receipt && receipt.tieBreak?.method === "funded_turn" &&
+              receipt.tieBreak.installRisk) ||
             !receipt.rows?.some((r) => r.index === choice.reference))))
     )
       validateCompetitionPriceReceipt(choice);

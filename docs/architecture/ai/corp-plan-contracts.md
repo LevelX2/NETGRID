@@ -1120,12 +1120,29 @@ Zwischen Einstiegen gehen die fachlichen Vergleiche etwa zur Wertung,
 Wirtschaft und bereits geprüften Fortsetzung vor. Bleiben mehrere
 Spitzenwege über der Empfehlung, vergleicht
 [`fundedTurnTie`](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
-die finanzierten Zugenden ohne erhöhtes Risiko. Es gelten zuerst die
+die finanzierten Zugenden grundsätzlich ohne erhöhtes Risiko. Es gelten zuerst die
 Kriterien von `compareTurnEnds`, dann die freien Credits. Bei weiterem
 Gleichstand kommt eine Kartenaktion vor einem einfachen Geldklick.
 Zuletzt entscheidet die gebundene Aktionskennung stabil. Der Beleg
 `funded_turn` nennt die ursprüngliche Spitze und je Alternative das
 entscheidende Merkmal.
+
+**Mehrere gleich gute Agendaeinbauten über der Empfehlung.** Sind alle
+führenden Befehle Einbauten des Wertungsplans mit `protected: false`,
+kann der Zugplaner zwischen ihnen wählen. Dafür muss jeder die
+[Wechselprüfung](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+gegen die bepreiste Empfehlung und alle besten Haltewege der betreffenden
+Kopie bestanden haben. Der Vorsprung muss strikt sein. Der Zug muss
+vollständig gemessen und die Wertung im nächsten Zug finanziert sein.
+Eine höhere Exposition ist nur zulässig, wenn der bereits berechnete
+Fortschritt durch frühere Wertung ihre Kosten übersteigt. Neue unmittelbare
+Niederlage, siegbringender Diebstahl und höherer erreichbarer Höchstverlust
+bleiben gesperrt. Der allgemeine Vergleich darf diese Freigabe weder
+erneut wegen fehlender Deckung verwerfen noch aus der bloß angezeigten
+Spitze abgelehnter Angebote folgern. Gleiche Befehle zählen einmal.
+Die [Gegenproben](../../../packages/ai/src/simulation/meister-contested-tie.native.test.ts)
+umfassen zwei Kopien, die Haltewege, einen sofortigen Angriff und einen
+Pass. Der historische Vergleich `pre_stage_2` behält seine frühere Wahl.
 
 Liegt die Empfehlung selbst an der Spitze, darf dieser Vergleich nur
 einen Geldklick, eine unmittelbare Einnahme oder eine bezahlte zusätzliche
@@ -7380,7 +7397,15 @@ oder geschlossene, kostenlose Kartenreserve-Entnahmen. Ein fester nativer
 Startzug-Cashout mit anschließendem eigenen Leer-Trash ist ebenfalls bindbar,
 wenn der aktuelle rezzte Vorrat positiv ist und keine weitere Wirkung vorliegt.
 Eine Bedingung über den letzten Runnerzug bleibt unter den reinen Gewinnen
-unverändert. Der Helfer ordnet nur die Quellen; die Engine führt die tatsächliche
+unverändert. Auch die feste Auszahlung einer zuvor gefüllten
+*Investmentgesellschaft* ist so gebunden. Die bekannte, aktive eigene
+Quelle braucht einen positiven ganzzahligen Vorrat `recurring_credit`.
+Ihr öffentliches Kartenprofil schließt die erneute Umleitung von Gewinnen
+zu Zugbeginn und weitere gleichzeitige Wirkungen dieser Quelle aus.
+Der [native Test](../../../packages/ai/src/runtime/corp-start-income-order.native.test.ts)
+prüft beide Reihenfolgen mit *Braindance-Kampagne*, die getrennten
+Restbestände, den Pflichtnachzug und eine leere Quelle.
+Der Helfer ordnet nur die Quellen. Die Engine führt die tatsächliche
 Zahlung und einen etwaigen Quellentrash aus. Eine spätere optionale
 Mengenentscheidung bleibt im Wirtschaftsowner. Choice-ID, StateVersion, Aktion, Optionen und Quellen müssen
 exakt passen. Andere oder gemischte strategische Wirkungen erhalten dadurch
