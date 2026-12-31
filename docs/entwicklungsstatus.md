@@ -183,14 +183,20 @@ need separate completion rules. All three search cards already share
 selection and movement. Strategic Planning Group builds the same set
 twice when resolving one choice. Reuse remains a small follow-up.
 [P28](architecture/engine/proper-engine.md#lokale-abnahme-von-p28)
-confirmed three defects, now fixed in the worktree. Five rules
-questions remain open.
+confirmed three defects, now fixed on local `main`. The
+[five P28 decisions](architecture/engine/proper-engine.md#fachentscheidungen-zu-p28)
+identify four further corrections. Restore the normal ability window
+between Edgerunner installs, resolve AI Board Member before the mandatory
+draw, report only the remaining temporary credits and stop subsequent
+repayments at flatline. The plan selection and direct hand growth
+contracts stand. No incorrect AI decision was reproduced.
 [P29](architecture/engine/proper-engine.md#lokale-abnahme-von-p29)
 verified all 26 assigned paths and distinguished eight later changes.
 All 65 focused tests and an additional numbered Mystery Box offer check
 passed. Both reviews are on local `main` at `bb5cb44061`.
 [U48 to U50](architecture/engine/proper-engine.md#gemeinsame-lokale-abnahme-von-u48-bis-u50)
-passed 54 focused tests in the worktree. U48 handles protected ICE
+passed 54 focused tests and reached local `main` at `325d8a99e7`.
+U48 handles protected ICE
 during Demolition Run. U49 clears Pox, Fait Accompli and Spy counters
 when a remote collapses. U50 includes a local SQLite fix. Both players
 see the Viacox selection live, after reconnecting and in participant
