@@ -1,3 +1,4 @@
+import { canCanonicalizeDirectStackInstallCursor } from "./game/hidden-zone/direct-stack-install-chronicle";
 import {
   DEFAULT_TRACE_RULES_PROFILE,
   CHRONICLE_START_SLOTS,
@@ -223,6 +224,9 @@ export function stripEventLogForHash(state: GameState): unknown {
     ((isChoiceSourceOf(purge.source,"card_implementation.agenda_purge_runner_review")&&purgeCursor.step===0)||
       (isChoiceSourceOf(purge.source,"card_implementation.agenda_purge_install_targets")&&purgeCursor.step===1))
     ? (()=>{const {agendaPurgeChronicle:_presentation,...mechanics}=purge;return {pendingChoice:mechanics};})() : {};
+  const direct = state.pendingChoice;
+  const directStackInstallProjection = direct && canCanonicalizeDirectStackInstallCursor(state)
+    ? (()=>{const {directStackInstallChronicle:_presentation,...mechanics}=direct;return {pendingChoice:mechanics};})() : {};
   const stackInspectionChoice = state.pendingChoice;
   const stackInspectionProjection = stackInspectionChoice?.stackInspectionOrigin &&
     (isChoiceSourceOf(stackInspectionChoice.source, "p3_37.look_top_stack_take_matching") ||
@@ -258,6 +262,7 @@ export function stripEventLogForHash(state: GameState): unknown {
     ...chosenExposureProjection,
     ...scopedExposureProjection,
     ...purgeProjection,
+    ...directStackInstallProjection,
     ...stackInspectionProjection,
     ...revealedStackChoiceProjection,
     ...parkedRevealedStackProjection,

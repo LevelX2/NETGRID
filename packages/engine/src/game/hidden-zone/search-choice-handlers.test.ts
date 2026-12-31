@@ -1,3 +1,4 @@
+import { directNormalInstallFixture } from "../../test-fixtures/direct-stack-install-fixtures";
 import { bindChoiceSource, type RandomPurpose } from "@netgrid/shared";
 import type {
   ChoiceSource,
@@ -642,56 +643,18 @@ describe("hidden-zone search choice handlers", () => {
       playerAction(`card_${programId}`),
     );
 
-    const result = handleHiddenZoneSearchChoice(testHost);
-
-    expect(result).toMatchObject({
-      handled: true,
-      deletePendingChoice: true,
-      shufflePerformed: true,
-      installedCardId: programId,
-    });
-    expect(testHost.legalAction.payload).toMatchObject({
-      hiddenZoneAction: "p3_38_search_stack_install",
-      searchDestination: "runner_rig",
-      installedProgramCount: 1,
-    });
+    const before=structuredClone(testHost.state);
+    expect(()=>handleHiddenZoneSearchChoice(testHost)).toThrow("direct_stack_install_origin_invalid");
+    expect(testHost.state).toEqual(before);
   });
 
-  it("defers the shared paid stack-install effect at full MU and resumes after trash", () => {
-    const installed: CardInstanceId[] = [];
-    const testHost = host(
-      choice({
-        source: `p3_38.search_stack_install:${sourceCardId}:${sourceDefinitionId}:program:normal:shuffle`,
-      }),
-      playerAction(`card_${programId}`),
-      {
-        memoryUsed: 4,
-        rigPrograms: [secondProgramId],
-        installFromZone: (cardId) => {
-          installed.push(cardId);
-          return true;
-        },
-      },
-    );
-
-    handleHiddenZoneSearchChoice(testHost);
-    expect(testHost.state.pendingChoice?.source).toContain(
-      "runner.program_install_memory:hidden_search",
-    );
-    expect(installed).toEqual([]);
-
-    testHost.choice = testHost.state.pendingChoice!;
-    testHost.playerAction = playerAction(`card_${secondProgramId}`);
-    testHost.legalAction.payload = {};
-    handleHiddenZoneSearchChoice(testHost);
-
-    expect(testHost.state.runner.heap).toContain(secondProgramId);
-    expect(installed).toEqual([programId]);
-    expect(testHost.legalAction.payload).toMatchObject({
-      hiddenZoneAction: "p3_38_search_stack_install",
-      runnerProgramTrashBeforeInstallResolved: true,
-      trashedCount: 1,
-    });
+  it("defers the shared paid stack-install effect at full MU and resumes after trash (native normal-price owner)", () => {
+    const f=directNormalInstallFixture(186,false,true);
+    expect(f.memoryOpened?.pendingChoice?.source).toContain("runner.program_install_memory:hidden_search");
+    expect(f.memoryOpened?.runner.rig.programs).not.toContain(f.target);
+    expect(f.after.runner.heap).toContain(f.memoryProgram);
+    expect(f.after.runner.rig.programs).toContain(f.target);
+    expect(f.after.eventLog.at(-1)?.publicPayload).toMatchObject({hiddenZoneAction:"p3_38_search_stack_install",trashedCount:1,installed:true,installCostPaid:2});
   });
 
   it("turns p3_38 Mystery Box Corp review into the Runner install choice", () => {

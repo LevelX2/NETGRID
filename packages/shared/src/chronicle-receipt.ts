@@ -417,6 +417,159 @@ export function readRevealedStackInstallReceipt(event: PublicGameEvent, part: Pu
 /** Read the applied chosen-list exposure, using only the actual public tuple
  * mirrors. No reconstruction from labels, options or other events. */
 /** The score-time agenda's actual native R&D sequence, independent of local action ownership. */
+/** These are the native local facts of the direct Stack-to-Rig owner. They
+ * are independent of whether the public sequence part is valid or present. */
+function directStackLocal(event: PublicGameEvent) {
+  const p=event.publicPayload, raw=p.directStackInstallLocal;
+  if (!record(raw) || p.actor!=="runner" || (p.actionType!==undefined&&p.actionType!==event.type) ||
+      !isCardDefinitionId(raw.sourceDefinitionId) || p.sourceDefinitionId!==raw.sourceDefinitionId ||
+      !integer(raw.originStateVersion) || raw.originStateVersion<1 || !integer(raw.step) ||
+      raw.originStateVersion+raw.step!==event.stateVersionAfter || !integer(raw.turnSerial) || raw.turnSerial!==event.turnSerial ||
+      (raw.installCost!=="normal"&&raw.installCost!=="two_reserved_credits")) return;
+  const {phase,installCost,step}=raw;
+  const reserved=installCost==="two_reserved_credits", base=reserved?1:0, opening=step===0;
+  if (phase==="prepare" ? !reserved||!opening||event.type!=="play_event" :
+      phase==="selection" ? step!==base||event.type!==(reserved?"resolve_choice":"activated_card_ability") :
+      phase==="memory" ? step!==base+1||event.type!=="resolve_choice" :
+      phase==="target" ? step<base+1||step>base+2||event.type!=="resolve_choice" :
+      phase==="installed" ? step<base+1||step>base+3||event.type!=="resolve_choice" :
+      phase==="unavailable" ? !reserved||step<base+1||step>base+2||event.type!=="resolve_choice" : true) return;
+  const completed=phase==="installed"||phase==="unavailable";
+  // A continuation emitted by the actual MU owner occupies its one allowed
+  // next step. A target resolution is the actual select_option action; a
+  // non-target completion cannot pretend to have had an extra target step.
+  const resumedMemory=p.abilityId==="runner_program_trash_before_install";
+  if(phase==="selection"&&reserved&&p.choiceKind!=="select_cards" ||
+     phase==="memory"&&(p.choiceKind!=="select_cards"||!resumedMemory) ||
+     phase==="target"&&(p.choiceKind!=="select_cards"||step!==(base+(resumedMemory?2:1))) ||
+     completed&&(p.choiceKind==="select_option"?phase!=="installed"||step<base+2||step>base+3:
+       p.choiceKind!=="select_cards"||step!==(base+(resumedMemory?2:1))))return;
+  if(!exactKeys(raw,["sourceDefinitionId","originStateVersion","turnSerial","step","installCost","phase",...(opening?["paidCredits","paidClicks"]:[]),
+    ...(reserved&&phase==="selection"?["uninstalledDefinitionIds","preShuffled"]:[]),
+    ...(phase==="installed"?["installCredits"]:[]),...(reserved&&completed?["reserveSpent","reserveReturned"]:[])]))return;
+  return raw as PublicEventPayload["directStackInstallLocal"];
+}
+
+function sameDirectMirror(p:PublicEventPayload,key:keyof PublicEventPayload):boolean {
+  return (p.targets?.[key]===undefined||p.targets[key]===p[key]) &&
+         (p.amounts?.[key]===undefined||p.amounts[key]===p[key]);
+}
+
+/** The existing activated source-trash cost survives a broken sequence part. */
+export function readDirectStackInstallSourceTrash(event:PublicGameEvent) {
+  const local=directStackLocal(event), p=event.publicPayload;
+  return !!local&&local.phase==="selection"&&local.installCost==="normal"&&p.cardDefinitionId===local.sourceDefinitionId&&
+    p.sourceTrashed===true&&p.trashedCardDefinitionId===local.sourceDefinitionId&&
+    (["sourceDefinitionId","cardDefinitionId","sourceTrashed","trashedCardDefinitionId"] as const).every(k=>sameDirectMirror(p,k));
+}
+
+/** Actual public two-program return and shuffle at the preceding native owner. */
+export function readDirectStackInstallReturns(event:PublicGameEvent) {
+  const local=directStackLocal(event), p=event.publicPayload;
+  if(!local||local.phase!=="selection"||local.installCost!=="two_reserved_credits"||
+     p.runnerRecombinedSourceDefinitionId!==local.sourceDefinitionId||p.runnerRecombinedUninstalledCount!==2||
+     !Array.isArray(local.uninstalledDefinitionIds)||local.uninstalledDefinitionIds.length!==2||
+     !local.uninstalledDefinitionIds.every(isCardDefinitionId)||local.preShuffled!==true||
+     p.runnerRecombinedUninstalledDefinitionIds!==local.uninstalledDefinitionIds.join(",")||
+     !(["sourceDefinitionId","runnerRecombinedSourceDefinitionId","runnerRecombinedUninstalledCount","runnerRecombinedUninstalledDefinitionIds"] as const).every(k=>sameDirectMirror(p,k)))return;
+  return {definitionIds:local.uninstalledDefinitionIds,shuffled:true as const};
+}
+
+/** Each actually emitted local payment is validated independently: a broken
+ * reserve mirror does not falsify a separately proven pool payment and vice versa. */
+export function readDirectStackInstallPayment(event:PublicGameEvent) {
+  const p=event.publicPayload, local=directStackLocal(event);
+  if(!local||!sameDirectMirror(p,"sourceDefinitionId"))return;
+  const {phase,installCost,step}=local, reserved=installCost==="two_reserved_credits";
+  if(step===0) {
+    if(p.cardDefinitionId!==local.sourceDefinitionId || !integer(local.paidCredits)||!integer(local.paidClicks) ||
+       p.directStackInstallPaidCredits!==local.paidCredits || p.directStackInstallPaidClicks!==local.paidClicks ||
+       (p.actionCostClicks??0)!==local.paidClicks || (p.normalCreditsSpent!==undefined&&p.normalCreditsSpent!==local.paidCredits) ||
+       !["cardDefinitionId","directStackInstallPaidCredits","directStackInstallPaidClicks","actionCostClicks","normalCreditsSpent"].every(key=>sameDirectMirror(p,key as keyof PublicEventPayload))) return;
+    return {amount:local.paidCredits,clicks:local.paidClicks};
+  }
+  if(phase!=="installed"&&phase!=="unavailable")return;
+  // The actual action's result, not a phase label or balance delta, proves
+  // payment/return. Neither a wrong primary step nor a missing part owns it.
+  if(p.hiddenZoneAction!=="p3_38_search_stack_install"||p.searchedZone!=="runner_stack"||
+     p.installed!==(phase==="installed")||!sameDirectMirror(p,"installed")||
+     !sameDirectMirror(p,"hiddenZoneAction")||!sameDirectMirror(p,"searchedZone"))return;
+  const reserveBinding=reserved&&p.runnerRecombinedSourceDefinitionId===local.sourceDefinitionId&&
+    p.runnerRecombinedInstallResolved===true&&p.runnerRecombinedInstalled===p.installed&&
+    (["runnerRecombinedSourceDefinitionId","runnerRecombinedInstallResolved","runnerRecombinedInstalled"] as const).every(key=>sameDirectMirror(p,key));
+  const amount=phase==="installed"&&integer(local.installCredits)&&p.installCostPaid===local.installCredits&&sameDirectMirror(p,"installCostPaid")?local.installCredits:undefined;
+  const reserve=reserveBinding&&integer(local.reserveSpent)&&integer(local.reserveReturned)&&local.reserveSpent+local.reserveReturned===2&&
+    (phase!=="unavailable"||local.reserveSpent===0)&&p.runnerRecombinedReserveSpent===local.reserveSpent&&p.runnerRecombinedReserveReturned===local.reserveReturned&&
+    sameDirectMirror(p,"runnerRecombinedReserveSpent")&&sameDirectMirror(p,"runnerRecombinedReserveReturned")?
+      {spent:local.reserveSpent,returned:local.reserveReturned}:undefined;
+  return {amount,reserve};
+}
+
+/** Validate the direct native search receipt against the independently emitted local facts. */
+export function readDirectStackInstallReceipt(event: PublicGameEvent, input: PublicChroniclePart) {
+  const part=readPublicChroniclePart(input);
+  if (!part || part.receipt.kind!=="directStackInstall") return;
+  const {receipt,owner,sourceDefinitionId,step,status,startId,originStateVersion}=part;
+  const p=event.publicPayload, local=directStackLocal(event), type=event.type;
+  if (!local || owner!=="runner" || startId!==CHRONICLE_START_SLOTS.directStackInstall ||
+    local.sourceDefinitionId!==sourceDefinitionId || local.installCost!==receipt.installCost || local.phase!==receipt.phase ||
+    local.originStateVersion!==originStateVersion || local.step!==step || p.directStackInstallPhase!==receipt.phase ||
+    status!==((receipt.phase==="installed" || receipt.phase==="unavailable")?"completed":"open")) return;
+  const {phase}=receipt, reserved=receipt.installCost==="two_reserved_credits", opening=step===0;
+  const completed=phase==="installed"||phase==="unavailable", payment=readDirectStackInstallPayment(event);
+  // Only actual fields owned by this receipt, including fields that must be
+  // absent for a given profile or phase, are candidates for an exact claim.
+  const mirrors=["sourceDefinitionId","cardDefinitionId","choiceKind","abilityId","directStackInstallPhase","directStackInstallTargetPending",
+    "directStackInstallPaidCredits","directStackInstallPaidClicks","hiddenZoneAction","searchedZone","searchDestination","sourceTrashed","trashedCardDefinitionId",
+    "installed","installedProgramDefinitionId","installedCardDefinitionId","installedProgramCount","installCostPaid",
+    "installedFromZone","runnerRecombinedSourceDefinitionId","runnerRecombinedInstallResolved","runnerRecombinedInstalled",
+    "runnerRecombinedReserveSpent","runnerRecombinedReserveReturned","runnerRecombinedUninstalledDefinitionIds","runnerRecombinedUninstalledCount",
+    "shufflePerformed","shuffled","selectedCount","publicRevealKind","revealKind","publicRevealDefinitionId","selectedTargetServerId","selectedTargetIcePosition","selectedTargetDefinitionId","selectedTargetLabel","installedProgramSubtype","installDeferredForMemory"] as const;
+  if(!mirrors.every(key=>sameDirectMirror(p,key)))return;
+  if(phase==="target" ? p.directStackInstallTargetPending!==true : p.directStackInstallTargetPending!==undefined)return;
+  if(opening ? !payment||payment.amount!==receipt.paidCredits||payment.clicks!==receipt.paidClicks :
+      receipt.paidCredits!==undefined||receipt.paidClicks!==undefined||p.directStackInstallPaidCredits!==undefined||p.directStackInstallPaidClicks!==undefined)return;
+  const recombinedSource=reserved&&(phase==="selection"||completed);
+  if(recombinedSource?p.runnerRecombinedSourceDefinitionId!==sourceDefinitionId:p.runnerRecombinedSourceDefinitionId!==undefined)return;
+  if(reserved&&phase==="selection"){
+    const returned=readDirectStackInstallReturns(event);
+    if(!returned||receipt.preShuffled!==true||receipt.uninstalledDefinitionIds?.join(",")!==returned.definitionIds.join(","))return;
+  }else if(p.runnerRecombinedUninstalledCount!==undefined||p.runnerRecombinedUninstalledDefinitionIds!==undefined)return;
+  const ownSourceTrash=phase==="selection"&&!reserved;
+  if(!ownSourceTrash&&(p.sourceTrashed!==undefined||p.trashedCardDefinitionId===sourceDefinitionId))return;
+  if(phase!=="installed"&&(p.publicRevealKind!==undefined||p.revealKind!==undefined))return;
+  if(reserved&&completed){
+    if(p.runnerRecombinedInstallResolved!==true||p.runnerRecombinedInstalled!==(phase==="installed")||
+       !payment?.reserve||payment.reserve.spent!==receipt.reserveSpent||payment.reserve.returned!==receipt.reserveReturned)return;
+  }else if(p.runnerRecombinedInstallResolved!==undefined||p.runnerRecombinedInstalled!==undefined||p.runnerRecombinedReserveSpent!==undefined||p.runnerRecombinedReserveReturned!==undefined)return;
+  // Public direct installations do NOT emit the generic count or from-zone mirror.
+  if(p.installedProgramCount!==undefined||p.installedFromZone!==undefined)return;
+  if(p.selectedTargetLabel!==undefined&&(phase!=="installed"||receipt.target?.kind!=="ice"||receipt.target.definitionId===undefined||typeof p.selectedTargetLabel!=="string"))return;
+  if(phase==="prepare"){
+    if(type!=="play_event"||p.cardDefinitionId!==sourceDefinitionId)return;
+  }else if(phase==="selection"){
+    if(p.hiddenZoneAction!=="p3_38_search_stack_install"||p.searchedZone!=="runner_stack"||p.searchDestination!=="install_program"||p.shufflePerformed!==false||p.shuffled!==undefined||p.abilityId!=="p3_38_search_stack_install"||
+       (!reserved&&!readDirectStackInstallSourceTrash(event)))return;
+  }else if(phase==="memory"){
+    if(p.installDeferredForMemory!==true||p.abilityId!=="runner_program_trash_before_install")return;
+  }else if(completed){
+    if(p.hiddenZoneAction!=="p3_38_search_stack_install"||p.searchedZone!=="runner_stack"||p.selectedCount!==1||p.shufflePerformed!==true||p.shuffled!==true)return;
+    if(phase==="installed"){
+      const target=receipt.target, definition=receipt.definitionId;
+      if(!!target!==(p.choiceKind==="select_option"))return;
+      if(target?.kind==="ice" ? p.selectedTargetServerId!==target.serverId||p.selectedTargetIcePosition!==target.position||p.selectedTargetDefinitionId!==target.definitionId||p.installedProgramSubtype!==undefined :
+        target?.kind==="subtype" ? p.installedProgramSubtype!==target.subtype||p.selectedTargetServerId!==undefined||p.selectedTargetIcePosition!==undefined||p.selectedTargetDefinitionId!==undefined : p.selectedTargetServerId!==undefined||p.selectedTargetIcePosition!==undefined||p.selectedTargetDefinitionId!==undefined||p.installedProgramSubtype!==undefined)return;
+      if(p.installed!==true||p.cardDefinitionId!==definition||p.publicRevealKind!=="reveal"||p.revealKind!=="reveal"||p.publicRevealDefinitionId!==definition||p.installedProgramDefinitionId!==definition||p.installedCardDefinitionId!==definition||!payment||payment.amount!==receipt.creditsPaid||p.searchDestination!=="runner_rig")return;
+    }else if(p.installed!==false||p.cardDefinitionId!==undefined||p.installCostPaid!==undefined||p.searchDestination!==undefined)return;
+  }
+  const revealedSource=phase==="selection"&&opening&&p.sourceTrashed===true&&p.trashedCardDefinitionId===sourceDefinitionId&&p.publicRevealDefinitionId===sourceDefinitionId;
+  if (phase!=="installed" && ((!revealedSource&&p.publicRevealDefinitionId!==undefined)||p.publicRevealDefinitionIds!==undefined||p.publicRevealTitles!==undefined||p.revealedCardInstanceIds!==undefined||p.installedProgramDefinitionId!==undefined||p.installedCardDefinitionId!==undefined||p.selectedTargetDefinitionId!==undefined||p.selectedTargetIcePosition!==undefined||p.selectedTargetServerId!==undefined||p.installedProgramSubtype!==undefined))return;
+  if(!completed&&(p.installed!==undefined||p.installCostPaid!==undefined||p.selectedCount!==undefined))return;
+  if(phase!=="selection"&&!completed&&(p.shufflePerformed!==undefined||p.shuffled!==undefined||p.hiddenZoneAction!==undefined||p.searchedZone!==undefined||p.searchDestination!==undefined))return;
+  if (phase!=="memory"&&p.installDeferredForMemory===true)return;
+  return {...receipt,sourceDefinitionId};
+}
+
 export function readAgendaPurgeReceipt(event: PublicGameEvent, input: PublicChroniclePart) {
   const part=readPublicChroniclePart(input);
   if (!part || part.receipt.kind!=="agendaPurge") return;
@@ -577,7 +730,7 @@ export function chronicleReceiptSlot(
   const { kind, effectId } = value.receipt;
   if (kind === "stackInspection" && integer(value.originStateVersion) && integer(value.startId))
     return `stackInspection:${value.originStateVersion}:${value.startId}`;
-  if (kind === "agendaPurge" || kind === "exposure" || kind === "freeMaintenance" || kind === "discardPriceHq" || kind === "revealedSearchInstall" || kind === "revealedStackInstall") return kind;
+  if (kind === "directStackInstall" || kind === "agendaPurge" || kind === "exposure" || kind === "freeMaintenance" || kind === "discardPriceHq" || kind === "revealedSearchInstall" || kind === "revealedStackInstall") return kind;
   if (kind === "turnStartTagRoll") return typeof value.receipt.phase === "string" ? `turnStartTagRoll:${value.receipt.phase}` : kind;
   if (kind === "completionDraw") {
     const { profile, phase } = value.receipt;
@@ -630,6 +783,10 @@ export function chronicleReceiptBinding(
   event?: PublicGameEvent,
 ): string | undefined {
   const { receipt, sourceDefinitionId, owner, status, step } = part;
+  if (receipt.kind === "directStackInstall") {
+    if (!event || !readDirectStackInstallReceipt(event,part)) return;
+    return JSON.stringify([receipt.kind,sourceDefinitionId,receipt.installCost,event.turnSerial]);
+  }
   if (receipt.kind === "agendaPurge") {
     if (!event || !readAgendaPurgeReceipt(event,part)) return;
     return JSON.stringify([receipt.kind,sourceDefinitionId,receipt.scoreStateVersion,receipt.revealedDefinitionIds,receipt.revealedIceCount,event.turnSerial]);
@@ -969,6 +1126,7 @@ export function isValidWithdrawalReceipt(
 
 /** Questions settle on an answer; cumulative progress settles on completion. */
 export function chronicleReceiptPresentationRole(receipt: PublicChroniclePart["receipt"]) {
+  if (receipt.kind === "directStackInstall") return receipt.phase === "installed" || receipt.phase === "unavailable" ? "outcome" : "cumulative";
   if (receipt.kind === "agendaPurge") return receipt.phase === "resolved" ? "outcome" : "question";
   if (receipt.kind === "revealedStackInstall") return receipt.phase === "installed" || receipt.phase === "empty" ? "outcome" : "cumulative";
   if (receipt.kind === "stackInspection") return receipt.phase === "opened" ? "cumulative" : "outcome";
@@ -1000,6 +1158,12 @@ export function chronicleReceiptTransitionValid(
   before: PublicEventPayload, after: PublicEventPayload,
 ): boolean {
   const a = prior.receipt, b = part.receipt;
+  if (a.kind === "directStackInstall" || b.kind === "directStackInstall") {
+    if (a.kind!=="directStackInstall" || b.kind!=="directStackInstall"||a.installCost!==b.installCost) return false;
+    return a.phase==="prepare" ? b.phase==="selection" :
+      a.phase==="selection" ? b.phase==="memory" || b.phase==="target" || b.phase==="installed" || b.phase==="unavailable" :
+      a.phase==="memory" ? b.phase==="target" || b.phase==="installed" : a.phase==="target" && b.phase==="installed";
+  }
   if (a.kind === "agendaPurge" || b.kind === "agendaPurge") {
     if (a.kind!=="agendaPurge" || b.kind!=="agendaPurge" || a.scoreStateVersion!==b.scoreStateVersion || a.revealedIceCount!==b.revealedIceCount || JSON.stringify(a.revealedDefinitionIds)!==JSON.stringify(b.revealedDefinitionIds)) return false;
     return a.phase==="reviewOpened" ? b.phase==="targetsOpened" || b.phase==="resolved" : a.phase==="targetsOpened" && b.phase==="resolved" && b.results.filter(r=>r.kind!=="trashed").length===a.installableCount;

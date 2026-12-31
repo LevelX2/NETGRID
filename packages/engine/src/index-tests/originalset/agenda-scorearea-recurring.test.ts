@@ -1,3 +1,4 @@
+import {readDirectStackInstallReceipt} from "@netgrid/shared";
 import { playerOutput } from "../../test-fixtures/hidden-information-twin";
 import { serializedDefinitionReferences } from "../../test-fixtures/serialized-definition-references";
 import { describe, expect, it } from "vitest";
@@ -1963,6 +1964,7 @@ describe("Originalset Spotcheck 2026-05-15 Agenda/Run/Recurring Nachtest", () =>
     });
     expect(ability.payload?.cardImplementationTrashesSource).toBeUndefined();
 
+    const initial=structuredClone(state);
     state = apply(
       state,
       "runner",
@@ -1980,6 +1982,14 @@ describe("Originalset Spotcheck 2026-05-15 Agenda/Run/Recurring Nachtest", () =>
     expect(
       state.pendingChoice?.options.map((option) => option.value),
     ).toContain(targetId);
+    const e=state.eventLog.at(-1)!;const part=e.publicPayload.chronicleParts?.find(p=>p.receipt.kind==="directStackInstall");
+    expect(part).toBeDefined();expect(readDirectStackInstallReceipt(e,part!),JSON.stringify(e.publicPayload)).toBeDefined();
+    const selected=state.pendingChoice!.options.find(o=>o.value===targetId)!;
+    state=applyChoice(state,"runner",selected.id);
+    expect(state.runner.rig.programs).toContain(targetId);
+    const final=state.eventLog.at(-1)!;const finalPart=final.publicPayload.chronicleParts?.find(p=>p.receipt.kind==="directStackInstall");
+    expect(finalPart?.receipt).toMatchObject({kind:"directStackInstall",phase:"installed",definitionId:591});expect(readDirectStackInstallReceipt(final,finalPart!)).toBeDefined();
+    const replay=replayEvents(initial,state.eventLog.slice(initial.eventLog.length));expect(replay.ok).toBe(true);if(replay.ok)expect(hashState(replay.state)).toBe(hashState(state));
   });
 
   it("loads Corolla Speed Chip with one restricted Killer recurring credit and refreshes it", () => {

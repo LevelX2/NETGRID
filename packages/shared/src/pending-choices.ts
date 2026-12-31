@@ -821,6 +821,24 @@ export type ChoiceRequest = {
   visibility: EventVisibilityClass;
   stackSearchResolution?: StackSearchResolution;
   cardSearchPresentation?: CardSearchPresentation;
+  /** Native private direct Stack-to-Rig authority, including original Play even across MU/target choices. */
+  directStackInstallOrigin?: {
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    sourceAbilityId: CanonicalCapabilityId;
+    actionId: string;
+    turnSerial: number;
+    sourceDisposition: "activation_trash" | "played_heap" | "played_grant";
+    originStateVersion: number;
+    installCost: "normal" | "two_reserved_credits";
+    reserve: number;
+    paidCredits: number;
+    paidClicks: number;
+    heapPlayGrantSourceId?: CardInstanceId;
+    heapPlayGrantDefinitionId?: CardDefinitionId;
+  };
+  directStackInstallChronicle?: import("./chronicle-sequence").ChronicleFlowCursor;
+  directStackInstallSelection?: { programId: CardInstanceId; definitionId: CardDefinitionId; fullPrice: number; originalChoiceId?: string; originalChoiceSource?: ChoiceSource };
   /** Current public search presentation provenance only. */
   revealedSearchInstallChronicle?: import("./chronicle-sequence").ChronicleFlowCursor;
   /** Current native search authority; hashed as mechanics, never a public receipt. */

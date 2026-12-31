@@ -562,6 +562,12 @@ export function programInstallationMemoryDetail(
     say,
     detail,
   } = facts;
+  if(facts.event.directStackInstallPrimaryHandled&&programMemoryStep(p,ability)==="install"){
+    const count=n("trashedCount");
+    if(!count)return;
+    const {cards}=trashedPrograms(facts,count,"chronicle_runner_program_install_result_unbound");
+    return {title:detail("muTrashed",{count,cards:cards.join(", ")}),visibility:"public",category:"card",groupLabel:facts.t("group.card"),chips:[]};
+  }
   const stackInstall =
     hidden === "search_stack" && s("searchDestination") === "install_program";
   if (

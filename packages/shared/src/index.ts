@@ -271,12 +271,16 @@ export {
   type RevealedStackInstallReceiptPhase,
   type RevealedSearchInstallReceiptPhase,
   type RevealedSearchInstallReceipt,
+  type DirectStackInstallReceipt,
+  type DirectStackInstallPhaseReceipt,
+  type DirectStackInstallTarget,
+  type DirectStackInstallLocalFacts,
   type ChronicleSequenceStatus,
   type PublicChroniclePart,
   type ChronicleReceipt,
 } from "./chronicle-sequence";
 export { readCompletionDrawReceipt } from "./completion-draw-receipt";
-export { readAgendaPurgeReceipt, readChosenExposureReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, readRevealedSearchInstallReceipt, readDiscardPriceHqReceipt, chronicleReceiptPresentationRole, readTurnStartTagRollReceipts, isTurnStartTagRollEffect, readTurnStartTagRollResult } from "./chronicle-receipt";
+export { readDirectStackInstallReturns, readDirectStackInstallSourceTrash, readDirectStackInstallPayment, readDirectStackInstallReceipt, readAgendaPurgeReceipt, readChosenExposureReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, readRevealedSearchInstallReceipt, readDiscardPriceHqReceipt, chronicleReceiptPresentationRole, readTurnStartTagRollReceipts, isTurnStartTagRollEffect, readTurnStartTagRollResult } from "./chronicle-receipt";
 export { isValidDrawInstallReceipt, isValidCreditGainReceipt, isValidWithdrawalReceipt, isValidDrawReplacementReceipt, drawReplacementTrashEffect } from "./chronicle-receipt";
 export {
   projectChronicleSequences,

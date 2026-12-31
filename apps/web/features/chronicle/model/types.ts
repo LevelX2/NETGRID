@@ -74,7 +74,7 @@ export type ChronicleResultLine = { key: string; text: string; cardDefinitionIds
 export type ChronicleItem = {
   id: string;
   category: ChronicleCategory;
-  diagnostic?: "break-cost-invalid" | "rewind-receipt-invalid" | "access-replacement-invalid" | "revealed-search-install-invalid" | "stack-inspection-invalid" | "revealed-stack-install-invalid" | "chosen-exposure-invalid" | "agenda-purge-invalid";
+  diagnostic?: "break-cost-invalid" | "rewind-receipt-invalid" | "access-replacement-invalid" | "revealed-search-install-invalid" | "stack-inspection-invalid" | "revealed-stack-install-invalid" | "chosen-exposure-invalid" | "agenda-purge-invalid" | "direct-stack-install-invalid";
   importance: ChronicleImportance;
   visibility: ChronicleVisibility;
   icon?: ChronicleIcon;

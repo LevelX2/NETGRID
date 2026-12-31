@@ -3763,6 +3763,13 @@
   },
   "Chronicle": {
     "resultList": {
+      "directUninstall": "Zwei Programme für die Rückgabe in den Stack wählen",
+      "directReturned": "In den Stack zurückgelegt: {cards}",
+      "directMemory": "Speicher für das Programm freimachen",
+      "directTarget": "Installationsziel wählen",
+      "directTargetAt": "Ziel: {target}",
+      "directUnavailable": "Programm konnte nicht installiert werden",
+      "directReserve": "Reserve: {spent} verbraucht, {returned} ungenutzt",
       "stackRevealShown": "Der Korp vorgelegt ({count}): {cards}",
       "stackRevealReview": "Korp-Bestätigung offen",
       "stackRevealChoose": "Programmauswahl des Runners offen",

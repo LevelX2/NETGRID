@@ -12,7 +12,7 @@ export type CompletionDrawPhase = "opened" | "result";
 /** New multi-start producers share this reserved per-transition namespace. */
 export const CHRONICLE_DYNAMIC_START_BASE = 32;
 
-export const CHRONICLE_START_SLOTS = { choice: 0, drawInstall: 1, firstDamage: 2, expose: 3, freeMaintenance: 4, turnStartTagRoll: 5, discardPriceHq: 6, revealedSearchInstall: 7, agendaPurge: 8 } as const;
+export const CHRONICLE_START_SLOTS = { choice: 0, drawInstall: 1, firstDamage: 2, expose: 3, freeMaintenance: 4, turnStartTagRoll: 5, discardPriceHq: 6, revealedSearchInstall: 7, agendaPurge: 8, directStackInstall: 9 } as const;
 
 /** Private continuation provenance; its public part contains no report clock. */
 export type ChronicleFlowCursor = {
@@ -81,8 +81,41 @@ export type AgendaPurgeReceipt = { kind: "agendaPurge"; scoreStateVersion: numbe
   | { phase: "resolved"; results: AgendaPurgeResult[] }
 );
 
+/** One native Stack-to-Rig flow. No selected program or private quote is published until installation succeeds. */
+export type DirectStackInstallTarget = {kind:"ice";serverId:Exclude<ServerId,"new_remote">;position:number;definitionId?:CardDefinitionId} | {kind:"subtype";subtype:string};
+export type DirectStackInstallPhaseReceipt = { kind: "directStackInstall" } & (
+  | { phase: "prepare" }
+  | { phase: "selection"; uninstalledDefinitionIds?: [CardDefinitionId,CardDefinitionId]; preShuffled?: true }
+  | { phase: "memory" }
+  | { phase: "target" }
+  | { phase: "installed"; definitionId: CardDefinitionId; creditsPaid: number; reserveSpent?: number; reserveReturned?: number; target?:DirectStackInstallTarget }
+  | { phase: "unavailable"; reserveSpent: number; reserveReturned: number }
+);
+
+export type DirectStackInstallReceipt=DirectStackInstallPhaseReceipt & {installCost:"normal"|"two_reserved_credits"; paidCredits?:number;paidClicks?:number};
+
+/** Local native action coordinates and actual payment, independent of accepting a sequence part.
+ * No private selected program or quote is present. */
+export type DirectStackInstallLocalFacts = {
+  sourceDefinitionId: CardDefinitionId;
+  originStateVersion: number;
+  turnSerial: number;
+  step: number;
+  installCost: DirectStackInstallReceipt["installCost"];
+  phase: DirectStackInstallReceipt["phase"];
+  paidCredits?: number;
+  paidClicks?: number;
+  uninstalledDefinitionIds?: [CardDefinitionId,CardDefinitionId];
+  preShuffled?: true;
+  installCredits?: number;
+  reserveSpent?: number;
+  reserveReturned?: number;
+};
+
+
 export type ChronicleReceipt =
   | AgendaPurgeReceipt
+  | DirectStackInstallReceipt
   | { kind: "revealedStackInstall"; phase: RevealedStackInstallReceiptPhase }
   | StackInspectionReceipt
   | RevealedSearchInstallReceipt
@@ -208,6 +241,39 @@ function readReceipt(value: unknown): ChronicleReceipt | undefined {
   if (!record(value)) return;
   const { kind, effectId } = value;
   if (kind === "agendaPurge") return readAgendaPurge(value);
+  if (kind === "directStackInstall") {
+    const {phase, definitionId, creditsPaid, reserveSpent, reserveReturned,installCost}=value;
+    if(installCost!=="normal"&&installCost!=="two_reserved_credits")return;
+    if (phase === "prepare" || phase === "selection" || phase === "memory" || phase === "target") {
+      const opening=phase==="prepare"||phase==="selection"&&installCost==="normal";
+      if(opening&&integer(value.paidCredits)&&integer(value.paidClicks)&&fields(value,["kind","phase","installCost","paidCredits","paidClicks"]))return {kind,phase,installCost,paidCredits:value.paidCredits,paidClicks:value.paidClicks};
+      if(phase==="selection"&&installCost==="two_reserved_credits"){
+        const ids=value.uninstalledDefinitionIds;
+        if(!Array.isArray(ids)||ids.length!==2||!ids.every(isCardDefinitionId)||value.preShuffled!==true||!fields(value,["kind","phase","installCost","uninstalledDefinitionIds","preShuffled"]))return;
+        return {kind,phase,installCost,uninstalledDefinitionIds:[ids[0]!,ids[1]!],preShuffled:true};
+      }
+      if(!opening&&fields(value,["kind","phase","installCost"]))return {kind,phase,installCost};
+      return;
+    }
+    const reserves = integer(reserveSpent) && integer(reserveReturned);
+    if (phase === "unavailable" && installCost==="two_reserved_credits" && reserves && reserveSpent === 0 && fields(value,["kind","phase","installCost","reserveSpent","reserveReturned"]))
+      return {kind,phase,installCost,reserveSpent,reserveReturned};
+    if (phase === "installed" && isCardDefinitionId(definitionId) && integer(creditsPaid)) {
+      const target=value.target;
+      let bound:DirectStackInstallTarget|undefined;
+      if(target!==undefined){
+        if(!record(target))return;
+        if(target.kind==="subtype" && typeof target.subtype==="string" && target.subtype.length && fields(target,["kind","subtype"])) bound={kind:"subtype",subtype:target.subtype};
+        else if(target.kind==="ice" && (target.serverId==="hq"||target.serverId==="rd"||target.serverId==="archives"||isRemoteServerId(target.serverId)) && integer(target.position)&&target.position>0 && (target.definitionId===undefined||isCardDefinitionId(target.definitionId)) && fields(target,["kind","serverId","position",...(target.definitionId===undefined?[]:["definitionId"])])) bound={kind:"ice",serverId:target.serverId,position:target.position,...(target.definitionId!==undefined&&{definitionId:target.definitionId})};
+        else return;
+      }
+      const keys=["kind","phase","installCost","definitionId","creditsPaid",...(bound?["target"]:[])];
+      const base={kind,phase,installCost,definitionId,creditsPaid,...(bound&&{target:bound})} as const;
+      if (installCost==="normal"&&fields(value,keys)) return base;
+      if (installCost==="two_reserved_credits"&&reserves && reserveSpent+reserveReturned===2 && fields(value,[...keys,"reserveSpent","reserveReturned"])) return {...base,reserveSpent,reserveReturned};
+    }
+    return;
+  }
   if (kind === "revealedStackInstall") {
     const { phase } = value;
     if (fields(value, ["kind", "phase"]) &&

@@ -3763,6 +3763,13 @@
   },
   "Chronicle": {
     "resultList": {
+      "directUninstall": "Choisir deux programmes à remettre dans la pile",
+      "directReturned": "Remis dans la pile : {cards}",
+      "directMemory": "Libérer de la mémoire pour le programme",
+      "directTarget": "Choisir la cible d’installation",
+      "directTargetAt": "Cible : {target}",
+      "directUnavailable": "Le programme n’a pas pu être installé",
+      "directReserve": "Réserve : {spent} utilisés, {returned} inutilisés",
       "stackRevealShown": "Montrées à la Corpo ({count}) : {cards}",
       "stackRevealReview": "Confirmation de la Corpo en attente",
       "stackRevealChoose": "Choix du programme par le Runner en attente",

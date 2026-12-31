@@ -38,6 +38,7 @@ import { spendLimitWindow } from "./run-spend-limit";
 import { runStartMoveWindow, runStartReorderWindow } from "./run-start-movement";
 import { chronicleServerLabel, runStartStrengthSources } from "./chronicle-public-location";
 import {
+  readDirectStackInstallSourceTrash,
   isCardDefinitionId,
   type CardDefinitionId,
   type PublicResolvedGameEffect,
@@ -278,7 +279,7 @@ export function chronicleEventSupplement(
             : t("details.hiddenTemporaryConnectionInstalled", { source })
           : t("details.temporaryConnectionNotFound", { source }));
   }
-  if (p.runnerRecombinedInstallResolved === true) {
+  if (!event.directStackInstallPrimaryHandled && p.runnerRecombinedInstallResolved === true) {
     const source = name(
       firstDefinitionId(p, ["runnerRecombinedSourceDefinitionId"]),
     );
@@ -1388,6 +1389,7 @@ export function chronicleEventSupplement(
     add("recurringLoaded", { amount: n("recurringCreditsLoaded")! });
   if (
     boolean(p, "sourceTrashed") === true &&
+    (!event.directStackInstallPrimaryHandled || readDirectStackInstallSourceTrash(event)) &&
     !activation?.trashed &&
     !endTurnSourceTrash(p) &&
     !isPaymentSupport(event) &&
@@ -1412,6 +1414,10 @@ export function chronicleEventSupplement(
       const protection = name(firstDefinitionId(p, ["sourceDefinitionId"]));
       if (!protection) throw Error("chronicle_trash_prevention_source_missing");
       outcomes.push(t("details.protectionConsumed", { source: protection }));
+    } else if (event.directStackInstallPrimaryHandled) {
+      // The independent native source-trash proof survives a broken sequence
+      // part. Its public definition, not an expired raw display title, names it.
+      outcomes.push(t("details.sourceTrashed", {source:name(p.directStackInstallLocal?.sourceDefinitionId)??t("card.unknown")}));
     } else if (action === "activated_card_ability")
       outcomes.push(t("details.sourceTrashed", { source }));
     else add("sourceTrashed", { source });
@@ -1568,6 +1574,7 @@ export function chronicleEventSupplement(
     add("memoryFreed", { amount: n("memoryFreed")! });
   if (
     event.choiceSummary?.kind !== "search" &&
+    !event.directStackInstallPrimaryHandled &&
     !(event.revealedStackInstallPrimaryHandled && !event.revealedStackInstallPrimaryAccepted && p.hiddenZoneAction === "p3_38_look_top_stack_show_to_corp_then_install_matching") &&
     !(event.stackInspectionPrimaryHandled && (p.hiddenZoneAction === "p3_37_look_top_stack_take_matching" || p.hiddenZoneAction === "stack_inspection_remainder")) &&
     (boolean(p, "shuffled") === true ||
@@ -1608,11 +1615,11 @@ export function chronicleEventSupplement(
   if (n("passedIcePosition") !== undefined)
     add("passedIce", { number: n("passedIcePosition")! });
   const programSubtype = s("installedProgramSubtype");
-  if (programSubtype)
+  if (programSubtype && !event.directStackInstallPrimaryHandled)
     add("installedProgramSubtype", {
       subtype: t(`details.subtype_${programSubtype}`),
     });
-  if (n("selectedTargetIcePosition") !== undefined)
+  if (!event.directStackInstallPrimaryHandled && n("selectedTargetIcePosition") !== undefined)
     add("selectedIce", {
       card:
         name(firstDefinitionId(p, ["selectedTargetDefinitionId"])) ??

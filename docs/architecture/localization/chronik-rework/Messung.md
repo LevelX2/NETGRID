@@ -299,3 +299,56 @@ Web-Chronikmodell ohne Tests: 138 TS/TSX-Dateien, 27.662 → 27.773 physische Ze
 Lokale Codex-Abnahme: neuer Eingangs-, Native-, Shared- und Webreview jeweils PASS. Der vollständige Originaldiff (166874 Bytes/SHA27dff30e22aad9cf7831b17669fb0e13e226ee157161132de4732ce15f8d4484) wurde auf sauberer fester Basis exakt zu Baumab7a238c5d673e970c0ce5a7d56b71fb9de66b4b angewendet und über einen eigenen Index exakt zur Basis zurückgeprüft. Frisch lokal18gezielte native/Shared-Fälle und beide vollständig gelieferten unabhängigen Gegenproben grün; bei letzteren ausschließlich Importpfade an den isolierten privaten Testort angepasst, ursprüngliche6400Bytes/SHA83ce6fe89d0f7f6101904a3cae722202d0cac8ffb884becf1c1c2a0eab6ccb49 separat erhalten. Web15Fälle (9Agenda/6Scope) und10gezielt ausgewählte Legacy-/Review-/Zielanzeigefälle grün. I18n5961/3/74 und dieselben expliziten strikten Engine2-/Web2-Einstiege mit tatsächlichen Imports ohne Diagnose. Alle26Produkt-/Testblobs entsprechen exakt der Originalrückgabe; Änderungen von Codex betreffen nur Dokumentation. Keine Browser-/Undo-/Gesamt- oder Performanceabnahme; spätere Integration bleibt gesondert gebunden.
 
 Nach konfliktfreiem Abgleich mit main `b854ca45a6f87ffc2baf077239650319b5f41e7e`: 30 eigene und13fremdePfade zunächst disjunkt exakt erhalten, Merge `b7845e563fffeb5728f485503533335d2a9c1137`. Sämtliche zwölf gebundenen Produkt-/Prüfquellen bleiben gegenüber der lokal geprüften Originalfassung identisch; der fremde Umfang besteht ausschließlich aus Dokumentation. Deshalb gelten dieselben sieben lokalen Prüfungen ohne Wiederholung. Anschließende Änderungen betreffen nur Dokumentation; der zentrale Entwicklungsstatus ersetzt ausschließlich die Chronik-Folgeetappe, alle fremden übrigen Bytes bleiben erhalten. Modell unverändert138/27773,+111zumPaketstart. Keine neue Gesamt- oder Browserabnahme.
+
+
+### Direkte private Stack→Rig-Programminstallation – CHR-06b.12 N1
+
+Feste Basis `56270384fdab5ef18ac0100d62316c7df0322c54`, Baum
+`277a18341b22a4fc377020ccc990006dca6ad4b0`; ursprünglicher Migrationskartenblob
+`04a6d397334003108d701e2f7d2d88a0ffbff959`. A wurde lokal nicht abgenommen.
+Der vollständige N1-Ersatz hält die zwei Normalpreis-Aktivierungsquellen und
+RSC samt realem generischen Heap-Play-Grant am selben Owner. N1 schließt
+fehlende bzw. widersprüchliche Herkunft auch bei umkodiertem free-Quelltupel;
+nur der exakt redundante gültige Cursor ist hashneutral. Echte mechanische
+Bindungen bleiben hashwirksam. Der Shared-Leser prüft die tatsächliche
+Phasen-/Schritt-/Profilbindung und die eigenen Flat-/Nested-Spiegel. Der
+native lokale Beleg hält bewiesene Zahlung, Reserve und tatsächliche
+Rückgabe/Mischen unabhängig vom anderen Primärteil. Keine Legacy-Fallbacks.
+
+Nativ: 22 gezielt ausgeführte Engine-/Options-/Nativfälle in fünf Dateien
+grün (84 ungebundene Fälle bewusst übersprungen). Kontrollierte native
+Stellungen und reine Host-Optionsproben getrennt; die tatsächliche Auswahl,
+MU-, Ziel- und Preisfortsetzung sowie Grip-/Heap-Quellenbindung bleiben
+über die realen Angebote und Replays nachweisbar. Der unveränderte
+endgültige Codex-Nativsuffix war in A 2/2 rot und wird in N1 2/2 grün
+ausgeführt. Der unveränderte endgültige Websuffix (A 10 rot, 1 positive
+Kontrolle) ist in N1 11/11 grün. Keine abgeschwächte Root-Erwartung. Die
+temporären Gegenproben bleiben außerhalb des Produktdiffs.
+
+Die sechs Sprachvarianten der gezielten Web-Matrix sind grün. Elf
+kontrollierte echte native Stellungen mit 35 tatsächlichen Phasenpräfixen
+einschließlich Normalpreis-MU, Grip- und Heap-Grant, verdecktem/öffentlichem
+ICE-Ziel, Subtyp, vollständiger/teilweiser Reserve und Nichterfolg, plus
+zwei echte getrennte Quellenstarts. Unabhängig vorgegebene vollständige
+geordnete strukturierte und sichtbare Zeilen, Überschriften, Diagnosen,
+Aktionsmarken in DE/EN/FR ×Runner/Korp/echtem Serverbeobachter
+×simple/medium/full; Replays mit identischer Projektion. Kaputte
+Quell-/Phasen-/Ziel-/Preis-/Reserve-/Rückgabespiegel, enge Ausschnitte,
+Lücken, Delivery-/Revisionskonflikte und unabhängige gleiche Effekte
+kontrolliert. Der fehlerhafte Quellentrash-Fallback in DE/FR wurde bei
+gebundener tatsächlicher Definition lokalisiert statt die Erwartung
+abzuschwächen. Frischer unabhängiger Produkt-/Matrixreview PASS. Abschließend
+15/15 gezielte Webtests in zwei Dateien (einschließlich der sechs
+Matrixvarianten) grün, gezielte strikte Engine-/Shared- und Web-Roots
+Exit 0. Engine-Struktur 1084 Produktdateien / 0 relative Zyklen,
+Choice-Quellen 276, I18n 5968 Nachrichten in 3 Sprachen und 74 Oberflächen
+grün.
+
+Chronikmodell ohne Tests: 138 TS/TSX-Dateien, 27.773 → 27.880 (+107 zum
+Paketstart, +2203 gegenüber dem Ausgang 25.677), keine Gesamtreduktion.
+Quellenbindung, exakte Befehle, vollständige Matrix und Diffbilanz im
+privaten N1-Nachweis. Zum Zeitpunkt der Dot-Rückgabe war die lokale
+Codex-Abnahme offen; deren nachfolgende Ergebnisse stehen unten. Kein Browser-/Undo-/
+Gesamt-/Performance-Nachweis und keine historische Replay-Reparatur.
+
+Lokale Codex-Abnahme N1: frischer Eingang sowie unabhängige Native-/Hash-/Heap-, Shared-/Public-/Claims- und Web-/Matrixreviews jeweils PASS. Auf exakt angewandtem Originalbaum `feb65f0533abd21b5425f99367f7860770e99445` bestanden 22 gezielte native/Hostfälle,15 Webfälle und zwei angrenzende tatsächliche Heap-Grant-Proben. Beide unveränderten endgültigen Root-Suffixe lokal tatsächlich erneut ausgeführt: Native2/2 und Web11/11 grün; geliefert waren zuvor gültige Native2RED sowie Web10RED/1positive. Die fehlerhaft konstruierte Vorprobe1 bleibt ausgeschlossen. Gelieferte dauerhafte Testdateien nach den temporären Suffixen bytegenau wiederhergestellt; alle37Produkt-/Testblobs entsprechen exakt N1. Die vollständigen gelieferten strikten Typkonfigurationen wurden ausschließlich vom Cloudpräfix auf den eigenen Worktree relokiert: Native24/Web11Roots mit echten Imports, beide ohne Diagnose. Struktur1084/0Zyklen,Choice276,I18n5968/3/74 grün.16Stashes erhalten, einschließlich frisch vollständig geprüfter A+Root-Sicherung; keine frühere A-Fassung abgenommen. Der Abgleich mit späterem main, dessen gezielte Prüfungen und Integration stehen separat aus. Kein Browser-/Undo-/Gesamt- oder Performancenachweis.

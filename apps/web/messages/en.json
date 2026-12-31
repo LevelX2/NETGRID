@@ -3763,6 +3763,13 @@
   },
   "Chronicle": {
     "resultList": {
+      "directUninstall": "Choose two programs to return to the Stack",
+      "directReturned": "Returned to the Stack: {cards}",
+      "directMemory": "Free memory for the program",
+      "directTarget": "Choose installation target",
+      "directTargetAt": "Target: {target}",
+      "directUnavailable": "Program could not be installed",
+      "directReserve": "Reserve: {spent} used, {returned} unused",
       "stackRevealShown": "Shown to the Corp ({count}): {cards}",
       "stackRevealReview": "Corp confirmation pending",
       "stackRevealChoose": "Runner program selection pending",

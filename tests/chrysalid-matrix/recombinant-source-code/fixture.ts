@@ -2,6 +2,8 @@ import { createGameAfterSetup } from "../../../packages/engine/src/index";
 import { DEMO_DECKS, type GameState } from "../../../packages/shared/src/index";
 import {
   installRunnerProgramForTest,
+  installRunnerResourceForTest,
+  putCorpIceOnServer,
   moveRunnerCardToGrip,
   toRunnerTurnFromCorpMain,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
@@ -21,8 +23,11 @@ export function ready({
   installed = 2,
   memory = 4,
   hosted = false,
+  heapGrant = false,
+  targetProgram:targetDefinition = 268,
+  publicIce=false,
 } = {}) {
-  let s = createGameAfterSetup({ seed: "cm-r031", runnerDeck });
+  let s = createGameAfterSetup({ seed: "cm-r031", ...(targetDefinition===138&&{corpDeck:DEMO_DECKS.demo_corp_001}), runnerDeck:{...runnerDeck,cards:[...runnerDeck.cards,...(heapGrant?[{id:1300,quantity:1}]:[]),...(targetDefinition!==268?[{id:targetDefinition,quantity:1}]:[])]} });
   s = apply(
     s,
     offer(s, "corp", (a) => a.type === "mandatory_draw"),
@@ -49,11 +54,15 @@ export function ready({
     };
     return cardId;
   };
-  const expensive = stack(268);
+  const expensive = stack(targetDefinition);
+  const ice=targetDefinition===138?putCorpIceOnServer(s,"rd",589):undefined;
+  if(ice&&publicIce)Object.assign(s.cardInstances[ice]!,{faceup:true,rezzed:true});
   const other = stack(283);
   s.runner.credits = credits;
   s.runner.memoryLimit = memory;
-  return { s, source, programs, expensive, other, host };
+  const grant=heapGrant?installRunnerResourceForTest(s,1300):undefined;
+  if(grant){removeFromAllZones(s,source);s.runner.heap.push(source);Object.assign(s.cardInstances[source]!,{faceup:true,rezzed:false,zone:{side:"runner",zone:"heap"}});}
+  return { s, source, programs, expensive, other, host, grant, ice };
 }
 export function play(s: GameState, source: string) {
   return apply(

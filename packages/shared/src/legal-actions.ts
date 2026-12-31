@@ -289,6 +289,7 @@ export type LegalAction = EncounterActionTargets & {
   revealedStackInstallChronicle?: { cursor: ChronicleFlowCursor; sourceDefinitionId: CardDefinitionId; phase: import("./chronicle-sequence").RevealedStackInstallReceiptPhase };
   revealedSearchInstallChronicle?: { cursor: ChronicleFlowCursor; sourceDefinitionId: CardDefinitionId; receipt: import("./chronicle-sequence").RevealedSearchInstallReceipt };
   discardPriceHqChronicle?: { cursor: ChronicleFlowCursor; sourceDefinitionId: CardDefinitionId; phase: import("./chronicle-sequence").DiscardPriceHqReceiptPhase };
+  directStackInstallChronicle?: { cursor: ChronicleFlowCursor; sourceDefinitionId: CardDefinitionId; receipt: import("./chronicle-sequence").DirectStackInstallReceipt };
   agendaPurgeChronicle?: { cursor: ChronicleFlowCursor; sourceDefinitionId: CardDefinitionId; receipt: import("./chronicle-sequence").AgendaPurgeReceipt };
   exposureChronicle?: { cursor: ChronicleFlowCursor; sourceDefinitionId: CardDefinitionId; phase: import("./chronicle-sequence").ExposureReceiptPhase; scopeReceipt?: import("./chronicle-sequence").ScopedExposureReceipt; scopeReactionSourceId?: string; measurementIndex?: number; targets?: import("./chronicle-sequence").ExposureTarget[]; breach?: import("./run-state").HqBreachExposureOrigin & {observations?: import("./chronicle-sequence").ExposureTarget[]} };
   freeMaintenanceChronicle?: { cursor: ChronicleFlowCursor; sourceDefinitionId: CardDefinitionId; phase: import("./chronicle-sequence").FreeMaintenanceReceiptPhase; effectIds: number[] };

@@ -1,3 +1,4 @@
+import { requireDirectStackInstall, reportDirectStackInstall } from "./direct-stack-install-chronicle";
 import { assertRevealedStackInstallMemoryBinding, requireRevealedStackInstallCursor, reportRevealedStackInstall } from "./revealed-stack-install-chronicle";
 import {
   programInstallTargets,
@@ -12,7 +13,7 @@ import {
 import { assertStackInspectionOrigin, requireStackInspectionCursor } from "./stack-inspection-origin";
 import { deckSearchOrder } from "./deck-search-order";
 import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
-import { CHRONICLE_START_SLOTS, isChoiceSourceOf, readChoiceBindings } from "@netgrid/shared";
+import { CHRONICLE_START_SLOTS, isChoiceSourceOf, readCompleteChoiceBindings, readChoiceBindings } from "@netgrid/shared";
 import { reportChronicleFlowCursor } from "../../mechanics/chronicle-flow-cursor";
 import { revealedSearchInstallEffect, searchOnlyChoiceProfile, revealedSearchOriginMatches } from "../install/runner-draw-install-state";
 import {
@@ -107,6 +108,7 @@ export type HiddenZoneSearchChoiceHandlerHost = {
     | "run"
     | "pendingRevealedStackProgramInstall"
     | "specialZones"
+    | "turnSerial"
   >;
   cards: {
     definitionFor: (cardId: CardInstanceId) => CardDefinition;
@@ -140,6 +142,7 @@ export type HiddenZoneSearchChoiceHandlerHost = {
   availableRunnerProgramInstallCredits: () => number;
   runnerMemoryLimit: () => number;
   install: {
+    quoteDirectStackInstallPrice?: (cardId:CardInstanceId, installCost: "normal"|"two_reserved_credits")=>number;
     canInstallRunnerProgramFromZone: (
       cardId: CardInstanceId,
       sourceZone: SearchInstallSourceZone,
@@ -304,8 +307,10 @@ export function handleRevealedStackProgramInstallChoice(
 
 export function handleSearchStackInstallChoice(
   host: HiddenZoneSearchChoiceHandlerHost,
+  resumed?: ReturnType<typeof requireDirectStackInstall>,
 ): HiddenZoneChoiceHandlerResult {
   const { choice, state } = host;
+  const direct=resumed??requireDirectStackInstall(state,choice,choice.installProgramId!==undefined?"target":"selection");
   const selection = resolveSearchStackInstallSelection({
     choice,
     selectedCardId: selectedChoiceCardIds(choice, host.playerAction)[0],
@@ -318,8 +323,16 @@ export function handleSearchStackInstallChoice(
       selection.sourceDefinitionId
   )
     throw new Error("Die CardImplementation-Install-Choice ist ungueltig.");
+  if (selection.installCost!==direct.origin.installCost) throw Error("direct_stack_install_profile_invalid");
+  if(direct&&!resumed&&!choice.installProgramId){
+    const legal=new Set(host.install.searchStackInstallTargets(selection.filter,selection.installCost));
+    if(choice.options.some(o=>typeof o.value!=="string"||((o.selectable!==false)!==legal.has(o.value))||(direct.origin.installCost==="two_reserved_credits"&&legal.has(o.value)&&o.metadata?.optionKind!==(host.install.canInstallRunnerProgramFromZone(o.value,"stack",selection.installCost)?"installable_with_reserve":"not_installable_with_reserve"))))throw Error("direct_stack_install_options_invalid");
+  }
   const cardId = selection.selectedCardId;
   const definition = host.cards.definitionFor(cardId);
+  const price=direct?host.install.quoteDirectStackInstallPrice?.(cardId,direct.origin.installCost):undefined;
+  if(direct && (price===undefined || !Number.isSafeInteger(price) || price<0 || (choice.directStackInstallSelection && (choice.directStackInstallSelection.programId!==cardId || choice.directStackInstallSelection.definitionId!==definition.id || (!resumed && choice.directStackInstallSelection.fullPrice!==price))))) throw Error("direct_stack_install_price_or_selection_invalid");
+  if(direct && choice.installProgramId && !choice.directStackInstallSelection) throw Error("direct_stack_install_selection_missing");
   const reserved = selection.installCost === "two_reserved_credits";
   const boundProgram = choice.installProgramId;
   if (boundProgram !== undefined && boundProgram !== cardId)
@@ -350,6 +363,7 @@ export function handleSearchStackInstallChoice(
       runnerRecombinedReserveSpent: 0,
       runnerRecombinedReserveReturned: 2,
     };
+    if(direct)reportDirectStackInstall(state,host.legalAction,direct.origin,direct.cursor,{kind:"directStackInstall",phase:"unavailable",reserveSpent:0,reserveReturned:direct.origin.reserve});
     return {
       handled: true,
       stateChanged: true,
@@ -359,7 +373,15 @@ export function handleSearchStackInstallChoice(
     };
   }
   const deferred = deferHiddenSearchProgramInstallForMemory(host, cardId);
-  if (deferred) return deferred;
+  if (deferred) {
+    if(direct) {
+      const next=state.pendingChoice!;
+      next.directStackInstallOrigin=direct.origin;next.directStackInstallChronicle=direct.cursor;
+      next.directStackInstallSelection={programId:cardId,definitionId:definition.id,fullPrice:price!,originalChoiceId:choice.choiceId,originalChoiceSource:choice.source};
+      reportDirectStackInstall(state,host.legalAction,direct.origin,direct.cursor,{kind:"directStackInstall",phase:"memory"});
+    }
+    return deferred;
+  }
   // Bind the target only after any required memory choice. The program and
   // its source stay private until installation actually succeeds.
   let target: InstallSelection | undefined;
@@ -368,6 +390,14 @@ export function handleSearchStackInstallChoice(
     const option = choice.options.find((item) => item.id === optionId);
     if (!option || option.metadata?.targetDefinitionId !== definition.id)
       throw Error("search_program_install_target_missing");
+    if(direct) {
+      const all=programInstallOptions(state,definition,[{id:"rig",value:cardId,label:definition.title,metadata:{optionKind:"rig"}}]);
+      const same=(o:ChoiceRequest["options"][number])=>{
+        const canonical=all.find(c=>c.id===o.id);
+        return !!canonical&&canonical.value===o.value&&canonical.installIceId===o.installIceId&&canonical.metadata?.targetDefinitionId===o.metadata?.targetDefinitionId&&canonical.metadata?.targetServerId===o.metadata?.targetServerId&&canonical.metadata?.targetIcePosition===o.metadata?.targetIcePosition&&canonical.metadata?.delayedInstallSubtype===o.metadata?.delayedInstallSubtype&&canonical.metadata?.installIceDefinitionId===o.metadata?.installIceDefinitionId&&canonical.metadata?.optionKind===o.metadata?.optionKind&&o.selectable!==false;
+      };
+      if(choice.options.length!==all.length||new Set(choice.options.map(o=>o.id)).size!==all.length||!choice.options.every(same))throw Error("direct_stack_install_target_invalid");
+    }
     target = programInstallChoiceSelection(state, definition, option);
   } else if (programInstallTargets(state, definition)[0]) {
     const next = buildSearchStackInstallChoice({
@@ -388,6 +418,11 @@ export function handleSearchStackInstallChoice(
     next.kind = "select_option";
     next.installProgramId = cardId;
     next.presentationKey = "delayed_install_destination";
+    if(direct){
+      next.directStackInstallOrigin=direct.origin;next.directStackInstallChronicle=direct.cursor;
+      next.directStackInstallSelection={programId:cardId,definitionId:definition.id,fullPrice:price!};
+      reportDirectStackInstall(state,host.legalAction,direct.origin,direct.cursor,{kind:"directStackInstall",phase:"target"});
+    }
     state.pendingChoice = next;
     return { handled: true, stateChanged: true };
   }
@@ -424,6 +459,24 @@ export function handleSearchStackInstallChoice(
     shufflePerformed: true,
     shuffled: true,
   };
+  if(direct) {
+    const p=host.legalAction.payload!;
+    const paid=p.installCostPaid, spent=p.runnerRecombinedReserveSpent, returned=p.runnerRecombinedReserveReturned;
+    if(typeof paid!=="number" || paid<0 || (reserved ? typeof spent!=="number" || typeof returned!=="number" || spent+returned!==direct.origin.reserve || paid+spent!==price : paid!==price))throw Error("direct_stack_install_payment_invalid");
+    const program=state.cardInstances[cardId];
+    let targetReceipt:import("@netgrid/shared").DirectStackInstallTarget|undefined;
+    if(target?.selectedCardId) {
+      const ice=state.cardInstances[target.selectedCardId],zone=ice?.zone;
+      const server=zone?.side==="corp"&&zone.zone==="serverIce"?state.corp.servers.find(s=>s.id===zone.serverId):undefined;
+      const position=server?server.ice.indexOf(ice!.instanceId)+1:0;
+      if(program?.selectedCardId!==target.selectedCardId || !server || position<1)throw Error("direct_stack_install_target_receipt_invalid");
+      targetReceipt={kind:"ice",serverId:server.id,position,...(ice!.rezzed&&{definitionId:ice!.definitionId})};
+    } else if(target?.selectedSubtype) {
+      if(program?.selectedSubtype!==target.selectedSubtype)throw Error("direct_stack_install_target_receipt_invalid");
+      targetReceipt={kind:"subtype",subtype:target.selectedSubtype};
+    }
+    reportDirectStackInstall(state,host.legalAction,direct.origin,direct.cursor,{kind:"directStackInstall",phase:"installed",definitionId:definition.id,creditsPaid:paid,...(reserved&&{reserveSpent:spent as number,reserveReturned:returned as number}),...(targetReceipt&&{target:targetReceipt})});
+  }
   return {
     handled: true,
     stateChanged: true,
@@ -1388,6 +1441,13 @@ function handleHiddenSearchProgramInstallMemoryChoice(
     selection.continuation,
   );
   assertRevealedStackInstallMemoryBinding(host.state, host.choice);
+  const fromDirect=isChoiceSourceOf(originalChoiceSource,"p3_38.search_stack_install") || selection.continuation.originalChoiceId.startsWith("p3_38_search_stack_install_") || host.choice.directStackInstallOrigin!==undefined || host.choice.directStackInstallChronicle!==undefined || host.choice.directStackInstallSelection!==undefined;
+  const direct=fromDirect ? requireDirectStackInstall(host.state,host.choice,"memory") : undefined;
+  if (direct) {
+    const binding=host.choice.directStackInstallSelection;
+    const original=readCompleteChoiceBindings(originalChoiceSource,"p3_38.search_stack_install");
+    if(!binding || binding.programId!==targetCardId || binding.definitionId!==targetDefinition.id || binding.originalChoiceId!==selection.continuation.originalChoiceId || binding.originalChoiceSource!==originalChoiceSource || original?.sourceCardId!==direct.origin.sourceCardId || original.sourceDefinitionId!==direct.origin.sourceDefinitionId || original.installCost!==direct.origin.installCost || original.filter!=="program" || original.shuffle!=="shuffle" || original.stateVersion!==host.state.stateVersion-1 || binding.fullPrice!==host.install.quoteDirectStackInstallPrice?.(targetCardId,direct.origin.installCost)) throw Error("direct_stack_install_memory_invalid");
+  }
   const trashedDefinitionIds = selection.trashCardIds.map(
     (cardId) => host.cards.definitionFor(cardId).id,
   );
@@ -1405,7 +1465,7 @@ function handleHiddenSearchProgramInstallMemoryChoice(
       },
     ],
   };
-  const continued = handleHiddenZoneSearchChoice({
+  const resumedHost={
     ...host,
     choice: originalChoice,
     playerAction: {
@@ -1415,7 +1475,8 @@ function handleHiddenSearchProgramInstallMemoryChoice(
         selectedOptionIds: [`card_${targetCardId}`],
       },
     },
-  });
+  };
+  const continued=direct?handleSearchStackInstallChoice(resumedHost,direct):handleHiddenZoneSearchChoice(resumedHost);
   if (continued.resolvedPayload?.installDeferredForMemory === true)
     throw new Error(
       "Die MU-Installation konnte nach dem Trash nicht fortgesetzt werden.",

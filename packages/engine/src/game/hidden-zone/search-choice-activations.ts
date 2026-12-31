@@ -1,3 +1,4 @@
+import { bindDirectStackInstall, reportDirectStackInstall, startDirectStackInstallCursor } from "./direct-stack-install-chronicle";
 import { deckSearchOrder } from "./deck-search-order";
 import { reportRevealedStackInstall } from "./revealed-stack-install-chronicle";
 import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
@@ -52,6 +53,8 @@ export type HiddenZoneSearchActivationBaseHost = {
     | "run"
     | "randomCounter"
     | "cardInstances"
+    | "turnSerial"
+    | "specialZones"
   >;
   cards: {
     definitionFor: (cardId: CardInstanceId) => CardDefinition;
@@ -373,8 +376,9 @@ export function startLookTopStackTakeMatchingActivation(
   return { publicPayload: payload };
 }
 
-export function startSearchStackInstallActivation(
-  host: HiddenZoneSearchActivationHost,
+/** Pure native choice construction, shared by the actual owner and narrowly scoped option tests. */
+export function buildDirectStackInstallChoiceForHost(
+  host: HiddenZoneSearchActivationBaseHost,
   input: {
     sourceCardId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
@@ -382,9 +386,7 @@ export function startSearchStackInstallActivation(
     installCost: SearchInstallCost;
     shuffleAfterwards: true;
   },
-): HiddenZoneSearchActivationResult {
-  if (host.state.pendingChoice)
-    throw new Error("Es ist bereits eine Choice offen.");
+): ChoiceRequest {
   const targets = searchStackInstallTargets(
     host,
     input.filter,
@@ -393,7 +395,7 @@ export function startSearchStackInstallActivation(
   if (targets.length === 0)
     throw new Error("Im Stack liegt kein legal installierbares Programm.");
   const isTarget = searchTargetMembership(targets, host.state.runner.stack.length);
-  host.state.pendingChoice = buildSearchStackInstallChoice({
+  return buildSearchStackInstallChoice({
     stateVersion: host.state.stateVersion,
     sourceCardId: input.sourceCardId,
     sourceDefinitionId: input.sourceDefinitionId,
@@ -424,6 +426,23 @@ export function startSearchStackInstallActivation(
       };
     }),
   });
+}
+
+export function startSearchStackInstallActivation(host:HiddenZoneSearchActivationHost,input:Parameters<typeof buildDirectStackInstallChoiceForHost>[1]&{
+  continuation?: {origin:NonNullable<ChoiceRequest["directStackInstallOrigin"]>;cursor:NonNullable<ChoiceRequest["directStackInstallChronicle"]>;uninstalledDefinitionIds:[CardDefinitionId,CardDefinitionId];preShuffled:true};
+}):HiddenZoneSearchActivationResult {
+  if(host.state.pendingChoice)throw Error("Es ist bereits eine Choice offen.");
+  if(input.installCost==="free")throw Error("direct_stack_install_profile_invalid");
+  const carried=input.continuation;
+  if(input.installCost==="two_reserved_credits" ? !carried||carried.origin.installCost!==input.installCost||carried.origin.sourceCardId!==input.sourceCardId||carried.origin.sourceDefinitionId!==input.sourceDefinitionId||carried.cursor.step!==0||carried.cursor.lastReportedStateVersion!==host.state.stateVersion||carried.preShuffled!==true||carried.uninstalledDefinitionIds.length!==2 : carried!==undefined)throw Error("direct_stack_install_transition_invalid");
+  const next=buildDirectStackInstallChoiceForHost(host,input);
+  {
+    const binding=input.continuation ?? {origin:bindDirectStackInstall(host.state,host.legalAction,input.sourceCardId,input.sourceDefinitionId,input.installCost),cursor:startDirectStackInstallCursor(host.state)};
+    next.directStackInstallOrigin=binding.origin;
+    next.directStackInstallChronicle=binding.cursor;
+    reportDirectStackInstall(host.state,host.legalAction,binding.origin,binding.cursor,{kind:"directStackInstall",phase:"selection",...(carried&&{uninstalledDefinitionIds:carried.uninstalledDefinitionIds,preShuffled:carried.preShuffled})});
+  }
+  host.state.pendingChoice=next;
   const payload = buildSearchStackInstallPayload({
     sourceDefinitionId: input.sourceDefinitionId,
     filter: input.filter,

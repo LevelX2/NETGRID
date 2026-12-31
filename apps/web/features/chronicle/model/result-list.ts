@@ -1,5 +1,5 @@
 import {
-  isCardDefinitionId, readPublicChroniclePart, readRevealedSearchInstallReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, readChosenExposureReceipt, readScopeExposureReaction, readAgendaPurgeReceipt, readAgendaPurgePayment, publicEventIdentity,
+  isCardDefinitionId, readPublicChroniclePart, readRevealedSearchInstallReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, readChosenExposureReceipt, readScopeExposureReaction, readAgendaPurgeReceipt, readAgendaPurgePayment, readDirectStackInstallReturns, readDirectStackInstallPayment, readDirectStackInstallReceipt, publicEventIdentity,
   type CardDefinitionId,
   type ChronicleSequence,
   type ChronicleStep,
@@ -34,6 +34,7 @@ type Claims = {
   exposure: boolean;
   chosenExposurePrimary?: PublicChroniclePart;
   agendaPurgePrimary?: PublicChroniclePart;
+  directStackInstallPrimary?: PublicChroniclePart;
   freeMaintenance: boolean;
   revealedSearchInstall: boolean;
   renderedSearchPrimary: boolean;
@@ -300,8 +301,36 @@ export function agendaPurgePaymentRows(event: PublicGameEvent,t:ChronicleTransla
   if (!install && !rez && !points) return [];
   return [{key:"agendaPurge:payment",text:t("resultList.agendaPurgeAdditionalCosts",{install,rez,points}),cardDefinitionIds:[]}];
 }
+export function hasDirectStackInstallClaim(event:PublicGameEvent) {
+  const p=event.publicPayload;
+  return p.directStackInstallPhase!==undefined || p.directStackInstallLocal!==undefined || p.hiddenZoneAction==="p3_38_search_stack_install" || (Array.isArray(p.chronicleParts)&&p.chronicleParts.some(part=>part?.receipt?.kind==="directStackInstall"));
+}
+export function directStackInstallPart(event:PublicGameEvent) {
+  const raw=(Array.isArray(event.publicPayload.chronicleParts)?event.publicPayload.chronicleParts:[]).filter(part=>part?.receipt?.kind==="directStackInstall");
+  const part=raw.length===1?readPublicChroniclePart(raw[0]):undefined;
+  const facts=part&&readDirectStackInstallReceipt(event,part);
+  return part&&facts?{part,facts}:undefined;
+}
+export function directStackInstallLocalActionUse(event:PublicGameEvent,t?:ChronicleTranslate) {
+  const p=event.publicPayload;
+  if(!hasDirectStackInstallClaim(event)||p.actor!=="runner"||(p.actionType!==undefined&&p.actionType!==event.type))return;
+  return actionUseFromPayload(p,t);
+}
+/** Local actual payment facts remain independent of accepting a broken primary claim. */
+export function directStackInstallLocalRows(event:ChoiceEvent,t:ChronicleTranslate,cards?:PublicCardPresentationsById):ChronicleResultLine[]{
+  if(!hasDirectStackInstallClaim(event)||event.publicPayload.actor!=="runner")return [];
+  const rows:ChronicleResultLine[]=[];
+  const local={...event,publicPayload:event.ownPayload??event.publicPayload};
+  const payment=readDirectStackInstallPayment(local);
+  const returned=readDirectStackInstallReturns(local);
+  if(returned){rows.push({key:"direct:uninstalled",text:t("resultList.directReturned",{cards:returned.definitionIds.map(id=>cardName(id,cards,t)).join(", ")}),cardDefinitionIds:[...returned.definitionIds]},{key:"direct:preShuffle",text:t("details.searchShuffled"),cardDefinitionIds:[]});}
+  if(payment?.amount!==undefined&&payment.amount>0)rows.push({key:"direct:localPayment",text:t("resultList.paid",{amount:payment.amount}),cardDefinitionIds:[]});
+  if(payment?.reserve)rows.push({key:"direct:localReserve",text:t("resultList.directReserve",payment.reserve),cardDefinitionIds:[]});
+  return rows;
+}
 function supported(step: ChronicleStep, event: PublicGameEvent, cards?: PublicCardPresentationsById, language?: CardLanguage) {
   const receipt = step.part.receipt;
+  if(receipt.kind==="directStackInstall")return !!directStackInstallPart(event);
   if (receipt.kind === "agendaPurge") return !!agendaPurgePart(event,cards,language);
   if (receipt.kind === "stackInspection") return stackInspectionRenderable(event,step.part,cards,language);
   if (receipt.kind === "revealedStackInstall") return revealedStackInstallRenderable(event,step.part,cards,language);
@@ -324,7 +353,7 @@ export function chronicleResultListPresentation(
   const reactionByEvent = new Map<MatchEventId, PublicGameEvent>();
   const presentations = sequences.flatMap(sequence =>
     sequence.condition === "continuous" ? [sequence] :
-      sequence.steps.every(step=>step.part.receipt.kind==="agendaPurge" || step.part.receipt.kind==="stackInspection" || step.part.receipt.kind==="revealedStackInstall" || chosenExposureReceipt(step.part)) ?
+      sequence.steps.every(step=>step.part.receipt.kind==="directStackInstall" || step.part.receipt.kind==="agendaPurge" || step.part.receipt.kind==="stackInspection" || step.part.receipt.kind==="revealedStackInstall" || chosenExposureReceipt(step.part)) ?
         sequence.steps.filter(step=>!(step.part.receipt.kind==="exposure" && step.part.receipt.phase==="breachClosed")).map(step=>({steps:[step],condition:"continuous" as const,anchor:step.event})) : []);
   for (const sequence of presentations) {
     if (!sequence.anchor) continue;
@@ -379,6 +408,7 @@ export function chronicleResultListPresentation(
         if (matchesPrimary?.(event,step.part)) claims.inspectionPrimary = step.part;
         if ("effectId" in receipt) claims.effectIds.add(receipt.effectId);
       }
+      if(receipt.kind==="directStackInstall"){claims.directStackInstallPrimary=step.part;claims.actionSourceDefinitionId=plan.sourceDefinitionId;}
       if (receipt.kind === "agendaPurge") {
         claims.agendaPurgePrimary=step.part;
         claims.actionSourceDefinitionId=plan.sourceDefinitionId;
@@ -460,6 +490,17 @@ export function chronicleResultListPresentation(
       }
       claimsByEvent.set(event.eventId,claims);
     }
+    if(hasDirectStackInstallClaim(event)) {
+      const claims=claimsByEvent.get(event.eventId)??createClaims(),local=directStackInstallPart(event);
+      if(!claims.directStackInstallPrimary&&local){
+        const {part,facts}=local,ownsAction=part.step===0;
+        const plan:ResultListPlan={sourceDefinitionId:facts.sourceDefinitionId,owner:part.owner,anchor:event,startId:part.startId,ownsAction,steps:[{step:{event:publicEventIdentity(event),part,slot:"directStackInstall"},event}]};
+        const anchored=listsByAnchor.get(event.eventId)??[];
+        anchored.push(plan);listsByAnchor.set(event.eventId,anchored);
+        claims.directStackInstallPrimary=part;claims.actionSourceDefinitionId=facts.sourceDefinitionId;claims.ownsAction||=ownsAction;
+      }
+      claimsByEvent.set(event.eventId,claims);
+    }
     if (hasAgendaPurgeClaim(event)) {
       const claims=claimsByEvent.get(event.eventId)??createClaims();
       const local=agendaPurgePart(event,cards,language);
@@ -502,6 +543,7 @@ export function chronicleResultListPresentation(
       event={...event,revealedStackInstallPrimaryHandled:true};
     if (hasChosenExposureClaim(byId.get(event.eventId) ?? event))
       event = {...event,chosenExposurePrimaryHandled:true,...(hasHqBreachExposureClaim(byId.get(event.eventId) ?? event) && {hqBreachExposurePrimaryHandled:true as const})};
+    if(hasDirectStackInstallClaim(byId.get(event.eventId)??event))event={...event,directStackInstallPrimaryHandled:true,ownPayload:event.ownPayload??(byId.get(event.eventId)??event).publicPayload};
     if (hasAgendaPurgeClaim(byId.get(event.eventId)??event)) event={...event,agendaPurgePrimaryHandled:true};
     const claims = claimsByEvent.get(event.eventId);
     if (!claims) return event;
@@ -581,6 +623,27 @@ export function chronicleResultListPresentation(
         }
       }
     }
+    if(event.directStackInstallPrimaryHandled){
+      // Only current direct-search facts are represented here, not another
+      // family's MU/payment or independently resolved effects.
+      const local=claims.directStackInstallPrimary;
+      const keys=["hiddenZoneAction","runnerRecombinedInstallResolved","runnerRecombinedInstalled","runnerRecombinedSourceDefinitionId","runnerRecombinedReserveSpent","runnerRecombinedReserveReturned"] as const;
+      const claim=(key:keyof PublicGameEvent["publicPayload"])=>{
+        const value=payload[key];if(value===undefined)return;
+        if(payload.targets?.[key]===value){payload.targets={...payload.targets};delete payload.targets[key];}
+        if(payload.amounts?.[key]===value){payload.amounts={...payload.amounts};delete payload.amounts[key];}
+        delete payload[key];
+      };
+      if(local?.receipt.kind==="directStackInstall"){
+        for(const key of keys)if(key!=="hiddenZoneAction"||payload.hiddenZoneAction==="p3_38_search_stack_install")claim(key);
+        if(local.step===0&&payload.sourceTrashed===true&&payload.trashedCardDefinitionId===local.sourceDefinitionId){claim("sourceTrashed");claim("trashedCardDefinitionId");if(payload.publicRevealDefinitionId===local.sourceDefinitionId)claim("publicRevealDefinitionId");}
+        if(local.receipt.phase==="selection"){claim("runnerRecombinedUninstalledDefinitionIds");claim("runnerRecombinedUninstalledCount");}
+        if(local.receipt.phase==="unavailable"){for(const k of ["installed","shufflePerformed","shuffled","selectedCount"] as const)claim(k);}
+        if(local.receipt.phase==="installed"){
+          for(const k of ["publicRevealDefinitionId","publicRevealKind","installedProgramDefinitionId","installedCardDefinitionId","installed","installCostPaid","searchDestination","shufflePerformed","shuffled","selectedCount","selectedTargetServerId","selectedTargetIcePosition","selectedTargetDefinitionId","installedProgramSubtype"] as const)claim(k);
+        }
+      }
+    }
     if (event.agendaPurgePrimaryHandled) {
       // Only this ability's original primary copies, never the generic
       // score points, credit changes, resolvedEffects or actual hook facts.
@@ -652,6 +715,33 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
         add(`${prefix}:effect:${id}`,effectText(effect,plan.owner,t));
       }
     };
+    if(receipt.kind==="directStackInstall") {
+      const facts=readDirectStackInstallReceipt(event,step.part);
+      if(!facts)throw Error("chronicle_direct_stack_install_receipt_invalid");
+      if(step.part.step===0){
+        const paid=p.directStackInstallPaidCredits;
+        if(typeof paid==="number"&&paid>0)add("direct:paid",t("resultList.paid",{amount:paid}));
+        if(p.sourceTrashed===true)add("direct:trash",t("details.sourceTrashed",{source}));
+      }
+      if(facts.phase==="prepare")add("direct:progress",t("resultList.directUninstall"),[],true);
+      else if(facts.phase==="selection"){
+        rows.delete("direct:progress");
+        const ids=facts.uninstalledDefinitionIds;
+        if(ids&&facts.preShuffled===true){add("direct:uninstalled",t("resultList.directReturned",{cards:ids.map(id=>cardName(id,cards,t)).join(", ")}),ids);add("direct:preShuffle",t("details.searchShuffled"));}
+        add("direct:progress",t("resultList.searchOpen"),[],true);
+      } else if(facts.phase==="memory")add("direct:progress",t("resultList.directMemory"),[],true);
+      else if(facts.phase==="target")add("direct:progress",t("resultList.directTarget"),[],true);
+      else if(facts.phase==="installed"||facts.phase==="unavailable"){
+        if(facts.phase==="installed"){
+          add("direct:progress",`${cardName(facts.definitionId,cards,t)} ${t("details.searchInstalled",{credits:facts.creditsPaid})}`,[facts.definitionId]);
+          const target=facts.target;
+          if(target?.kind==="ice")add("direct:target",t("resultList.directTargetAt",{target:exposedInstalledPosition(target.serverId,"ice",target.position-1,t)+(target.definitionId===undefined?"":` (${cardName(target.definitionId,cards,t)})`)}),target.definitionId===undefined?[]:[target.definitionId]);
+          else if(target?.kind==="subtype")add("direct:target",t("details.installedProgramSubtype",{subtype:t(`details.subtype_${target.subtype}`)}));
+        }else add("direct:progress",t("resultList.directUnavailable"));
+        if(facts.reserveSpent!==undefined&&facts.reserveReturned!==undefined)add("direct:reserve",t("resultList.directReserve",{spent:facts.reserveSpent,returned:facts.reserveReturned}));
+        add("direct:shuffle",t("details.searchShuffled"));
+      }
+    }
     if (receipt.kind === "revealedSearchInstall") {
       const facts = readRevealedSearchInstallReceipt(event, step.part);
       if (!facts) throw Error("chronicle_search_install_receipt_invalid");

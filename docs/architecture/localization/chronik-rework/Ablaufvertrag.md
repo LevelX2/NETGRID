@@ -820,3 +820,53 @@ fehlende Anfangsschritte oder Mittellücken werden nicht rekonstruiert.
 Unbeanspruchte historische Meldungen und andere Receiptprofile bleiben
 getrennt erhalten. Kein Layout-/Modusrückbau und keine Migration alter
 offener Zustände.
+
+
+### Direkte private Stack→Rig-Programminstallation (CHR-06b.12)
+
+Der gemeinsame native `p3_38.search_stack_install` führt beide wirklichen
+Aktivierungsstarts mit Normalpreis und die bestehende vorbereitete Reserve.
+Am ursprünglichen tatsächlichen Play bzw. der bezahlten Aktivierung wird die
+Quellinstanz/-definition, Capability, Aktion, Turn, Version, tatsächliche
+Zahlung und Ablage gebunden. Der Heap-Grant ist nur gültig mit dem konkreten
+aktiven Grantpaar, dem öffentlichen entfernten Prep und dem passenden
+Turnmarker. Beim vorgelagerten RSC-Schritt bleiben tatsächliche zwei
+Deinstallationen und Mischen erhalten; dieselbe Bindung wandert zur privaten
+Suchwahl. Keine pauschale Zulassung älterer RFG-Quellen. Das kanonische vollständige
+Choice-Quelltupel gilt auch für den MU-Elternauftrag; eine Umkodierung in
+`free` entbindet keinen ausführbaren aktuellen Auftrag von der Herkunftsprüfung.
+
+Die aktuelle Wahl, der ausgewählte Stack-Programmtyp, die bestehende
+Preis-/Reservequote, echtes MU-Freimachen und Zielvariantenauswahl werden
+vor Verbrauch am vorhandenen Owner geprüft. Nach realem MU-Trash wird der
+Preis am bestehenden Installationsowner erneut geprüft. Die Phasen des
+`directStackInstall`-Belegs sind Vorbereitung, Auswahl, MU-/Zielweiterführung
+und Abschluss bzw. tatsächlicher Reserve-Nichterfolg. Öffentliche Fakten
+enthalten keine Kandidaten, private Auswahl-ID oder privaten ICE-Namen;
+bei echter Installation erst Definition und tatsächliches zulässiges Ziel,
+Zahlung, verbrauchte/ungenutzte Reserve und Mischen. Mechanische Bindung
+bleibt Bestandteil des Zustands. Ausschließlich der vollständige, am
+aktuellen nativen Auftrag erneut validierte redundante Präsentationscursor
+wird im Regelhash kanonisiert; Herkunft, Auswahl und widersprüchliche
+Spiegel bleiben hashwirksam. Ein fehlender Cursor ist nicht ausführbar.
+Keine nachträgliche Replay-Reparatur alter ungebundener Fortsetzungen.
+
+Shared-Leser, gemeinsamer Sammler, ResultList und Panel übernehmen denselben
+Receipt. Der vorhandene native Report erzeugt einen lokalen typisierten
+Beleg derselben tatsächlichen Quelle, Turn-/Versions-/Phasenbindung und
+Zahlung sowie die tatsächlich zurückgegebenen zwei Programmdefinitionen
+mit erfolgtem Mischen am vorgelagerten Owner. Er enthält keine private
+Auswahl oder Quote. Die Shared-Prüfung
+bindet aktuelle Phase, Preisprofil und erforderliche bzw. unzulässige
+eigene Flat-/Nested-Spiegel; nur bestätigte eigene Primärfakten werden
+aus der allgemeinen Darstellung übernommen. Poolzahlung und verbrauchte/
+ungenutzte Reserve werden getrennt am tatsächlichen lokalen Beleg geprüft;
+kein widersprüchlicher eigener Betrag dient als Ersatzbeweis. Auch die
+echte Rückgabe und ihr Mischen überleben einen anderen kaputten Primärteil
+nur mit ihrem unabhängig bestätigten lokalen Beleg. MU-Trash,
+Quellentrash und sonstige unabhängige Effektfolgen sowie tatsächliche lokale
+Aktionsmarken bleiben sichtbar. Fehlende oder widersprüchliche eigene Teile
+werden diagnostiziert; eine enge Ansicht darf keinen früheren Preis
+hinzuerfinden. Das ungenutzte typisierte `free`-Profil bildet keine weitere
+aktive Fähigkeit. Andere Such-/Installationsfamilien, Spielregeln,
+KI und RNG bleiben außerhalb.

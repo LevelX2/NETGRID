@@ -98,6 +98,7 @@ export function createHiddenZoneSearchRuntime(
         deps.availableRunnerProgramInstallCredits(state),
       runnerMemoryLimit: () => deps.runnerMemoryLimit(state),
       install: {
+        quoteDirectStackInstallPrice:(cardId:CardInstanceId,kind:"normal"|"two_reserved_credits")=>kind==="normal"?(deps.definitionFor(state,cardId).installCost??0):runnerInstallCreditCost(state,cardId,deps.definitionFor(state,cardId)),
         canInstallRunnerProgramFromZone: (cardId, sourceZone, installCost) =>
           canInstallRunnerProgramFromZone(
             state,
