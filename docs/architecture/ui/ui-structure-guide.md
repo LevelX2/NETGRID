@@ -736,6 +736,10 @@ weitere Bot-Schritte auch über den Aktionshinweis gesperrt. Ein neuer
 Spielstand, ein Serverfehler, ein Sitzungswechsel oder der Verlust der
 Verbindung beendet die Anzeige. Ein Layoutwechsel lässt sie bestehen.
 
+Das schwebende Aktionsfenster ist wie die angedockte Desktop-Spalte
+300 CSS-Pixel breit. Unter 316 CSS-Pixeln Fensterbreite bleiben auf beiden
+Seiten je 8 CSS-Pixel frei.
+
 Beim Loslassen des schwebenden Aktionsfensters bestimmt die nächstgelegene
 Bildschirmecke den Anker. Nur Verschieben ändert die gespeicherten
 prozentualen Randabstände. Die Aktionen wachsen von der gewählten Ecke

@@ -282,7 +282,8 @@ async function showActionPanels(page: Page) {
             {Array.from({length:rows}, (_, i) =>
               <OverflowAwareActionButton key={i} className="button actionButton primary"
                 action={{type:"resolve_choice",side:"corp",costs:[],payload:{}}}
-                label={"Option " + i} tooltipLabel={"Lege 1 Verschleißmarker auf dieses ICE. ".repeat(6) + "Wähle die Auflösung dieser Subroutine."} />
+                label={i === 1 ? "Lege 1 Verschleißmarker auf das ausgewählte ICE." : "Option " + i}
+                tooltipLabel={"Lege 1 Verschleißmarker auf dieses ICE. ".repeat(6) + "Wähle die Auflösung dieser Subroutine."} />
             )}
           </div></section>;
           const header = <TurnDecisionHeader audience="human" view={{
@@ -391,8 +392,16 @@ test("floating actions keep the dropped corner across content and viewport chang
   page,
 }) => {
   await showActionPanels(page);
+  await expect(page.locator(".actionDock")).toHaveCSS("width", "300px");
   await page.locator(".playerWindowControls > .actionPanelModeToggle").click();
   const panel = page.getByTestId("floating-legal-actions");
+  await expect(panel).toHaveCSS("width", "300px");
+  const label = panel.locator(".actionButtonLabel").filter({ hasText: "Verschleißmarker" });
+  expect(
+    await label.evaluate((el) =>
+      el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight,
+    ),
+  ).toBe(true);
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
   const bounds = () =>
@@ -434,6 +443,10 @@ test("floating actions keep the dropped corner across content and viewport chang
       await button("Lang").click();
       await checkAnchor();
       await page.setViewportSize({ width: 580, height: 390 });
+      await expect(panel).toHaveCSS("width", "300px");
+      await expect(panel).toBeInViewport({ ratio: 1 });
+      await page.setViewportSize({ width: 300, height: 390 });
+      await expect(panel).toHaveCSS("width", "284px");
       await expect(panel).toBeInViewport({ ratio: 1 });
       await page.setViewportSize(desktop);
       await button("Mehr").press("Enter");

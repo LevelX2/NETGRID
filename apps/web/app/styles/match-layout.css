@@ -71,8 +71,11 @@
   line-height: 1;
 }
 
-.main {
+:root {
   --side-panel-width: 300px;
+}
+
+.main {
   --side-column: minmax(250px, var(--side-panel-width));
   grid-template-columns: var(--side-column) minmax(0, 1fr) minmax(290px, 360px);
   align-items: start;

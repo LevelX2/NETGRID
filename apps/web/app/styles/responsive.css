@@ -612,10 +612,8 @@
   }
 
   .actionPanelFloatingOverlay {
-    --action-panel-width: calc(100vw - 16px);
     top: 58px;
     left: 8px;
-    max-width: calc(100vw - 16px);
     max-height: calc(100dvh - 72px);
   }
 
