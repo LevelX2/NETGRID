@@ -150,9 +150,13 @@ it("N keeps the risk veto when an exposed second-turn project beats its hold pri
     installedRd: 442,
   });
   const result = diagnose(state, "Maestro");
-  const price = result.summary.observation!.previews.find(
-    (p) => p.incomeComparison,
-  )!;
+  const agenda = state.corp.hq.find((id) => state.cardInstances[id]!.definitionId === 424)!;
+  const income = result.summary.legal.find((a) => a.type === "gain_credit")!;
+  const c = result.summary.probe.search!.strategicChoice!;
+  const previews = result.summary.observation!.previews;
+  const isRiskTrial = (p: (typeof previews)[number]) => !!p.incomeComparison &&
+    c.bindings[p.option]?.action === income.id && p.followUps[0]?.source === agenda && p.followUps[0]?.server === "r1";
+  const price = previews.find(isRiskTrial)!;
   const trial = price.incomeComparison!;
   expect(trial.install).toBeGreaterThan(trial.bestHold);
   expect(trial.risk).toBe("no_score_next");
@@ -184,12 +188,12 @@ it.each([
       const first = diagnose(opening, "Maestro", corp, true, true, a === 405);
       const c = first.summary.probe.search!.strategicChoice!;
       const prices = validateCompetitionPriceReceipt(c).rows!;
-      const receipts = first.summary.observation!.previews.filter(
-        (p) =>
-          p.stop === "turn_complete" &&
-          p.path[1] === "install_card" &&
-          ["gain_credit", "play_operation"].includes(p.path[0]!),
-      );
+      const previews = first.summary.observation!.previews;
+      const isSiblingReceipt = (p: (typeof previews)[number]) =>
+        p.stop === "turn_complete" && p.path[1] === "install_card" &&
+        ["gain_credit", "play_operation"].includes(p.path[0]!) &&
+        p.followUps[0]?.server === "r1" && projects.includes(p.followUps[0].source);
+      const receipts = previews.filter(isSiblingReceipt);
       expect(receipts).toHaveLength(4);
       for (const type of ["gain_credit", "play_operation"]) {
         const paths = receipts.filter((p) => p.path[0] === type);
@@ -238,12 +242,25 @@ it.each([
         true,
         a === 405,
       );
+      const operation = first.summary.legal.find(
+        (m) => m.id === c.bindings[c.reference]!.action,
+      )!;
+      expect(operation).toMatchObject({ type: "play_operation", definition: 493 });
+      const project = projects.find((id) => opening.cardInstances[id]!.definitionId === 424)!;
+      const winning = prices.find((row) => row.index === c.selected)!;
+      const income = prices.find((row) => row.index === c.reference)!;
+      expect(winning.total).toBeGreaterThan(income.total);
+      expect(winning.components.potential).toBeGreaterThan(income.components.potential);
+      expect(winning.endings).toContainEqual(expect.objectContaining({
+        path: ["install_card", "advance_card"], total: winning.total,
+      }));
       expect(
         first.summary.legal.find((m) => m.id === first.summary.choice),
-      ).toMatchObject({ type: "play_operation", definition: 493 });
+      ).toMatchObject({ type: "install_card", source: project, target: "r1" });
       expect(
         last.summary.legal.find((m) => m.id === last.summary.choice),
-      ).toMatchObject({ type: "install_card", definition: 424, target: "r1" });
+      ).toMatchObject({ type: "advance_card", source: project });
+      expect(last.state.cardInstances[project]!.advancementCounters).toBe(1);
       verifyReplay(opening, last.state);
     } finally {
       releaseAiMatchRuntime(opening.matchId);
@@ -427,7 +444,10 @@ it.each([
     });
     const { summary } = diagnose(state, "Maestro");
     const c = summary.probe.search!.strategicChoice!;
-    const slot = c.bindings.findIndex((b) => b.additionalScore);
+    const agenda = state.corp.hq.find((id) => state.cardInstances[id]!.definitionId === card)!;
+    const offer = summary.legal.find((a) => a.type === "install_card" && a.source === agenda && a.target === "r1")!;
+    const isBoundProject = (b: (typeof c.bindings)[number]) => !!b.additionalScore && b.action === offer.id;
+    const slot = c.bindings.findIndex(isBoundProject);
     const project = validateCompetitionPriceReceipt(c).rows!.find(
       (r) => r.index === slot,
     )!;
@@ -515,7 +535,10 @@ it("F accepts a funded four-advance line with just two clicks, with a binding to
   });
   const { summary } = diagnose(state, "Maestro");
   const receipt = summary.probe.search!.strategicChoice!;
-  const slot = receipt.bindings.findIndex((b) => b.additionalScore);
+  const agenda = state.corp.hq.find((id) => state.cardInstances[id]!.definitionId === 432)!;
+  const offer = summary.legal.find((a) => a.type === "install_card" && a.source === agenda && a.target === "r1")!;
+  const isBoundProject = (b: (typeof receipt.bindings)[number]) => !!b.additionalScore && b.action === offer.id;
+  const slot = receipt.bindings.findIndex(isBoundProject);
   expect(receipt.options[slot]!.outlook!.steps.map((s) => s.type)).toEqual([
     "install_card",
     "advance_card",
@@ -651,8 +674,13 @@ it("F reserves clicks only for the selected install and its immediate, requoted 
     });
     const previous = residentPlanPortfolioSnapshot(input)!;
     const lease = previous.turnPlanExecutionLease!;
-    const advance = input.legalActions.find((a) => a.type === "advance_card")!;
-    expect(selectedInstallDevelopment(input, previous)).toEqual({
+    const agenda = opening.corp.hq.find(
+      (id) => opening.cardInstances[id]!.definitionId === 424,
+    )!;
+    const advance = input.legalActions.find(
+      (a) => a.type === "advance_card" && a.source === agenda,
+    )!;
+    expect(selectedInstallDevelopment(input, previous)).toMatchObject({
       actionId: advance.actionId,
       developmentClicks: 2,
     });
@@ -704,8 +732,11 @@ it("F leaves the real immediate counterplay visible even after rezzing the Data 
     let next = opening;
     for (let i = 0; i < 3; i++)
       next = diagnose(next, "Maestro", corp, true, true).state;
-    const agenda = next.corp.servers.find((s) => s.id === "r1")!.root[0]!;
-    expect(next.cardInstances[agenda]!.definitionId).toBe(424);
+    const agenda = opening.corp.hq.find(
+      (id) => opening.cardInstances[id]!.definitionId === 424,
+    )!;
+    const root = next.corp.servers.find((s) => s.id === "r1")!.root;
+    expect(root).toContain(agenda);
     expect(next.cardInstances[agenda]!.advancementCounters).toBe(2);
     // Controlled opponent reply, including the paid rez. No assumption
     // about a real Runner's choice enters the preceding Corp decision.

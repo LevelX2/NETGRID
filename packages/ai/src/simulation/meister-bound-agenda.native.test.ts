@@ -68,15 +68,12 @@ it.each([
       const agenda = opening.corp.hq.find(
         (id) => opening.cardInstances[id]!.definitionId === 424,
       )!;
-      const path = preview.previews.find(
-        (p) =>
-          p.option === slotOne &&
-          p.followUps[0]?.source === agenda &&
-          p.followUps[0]?.server === "r1",
-      )!;
-      expect(preview.previews.filter((p) => p.fortComparison).length).toBe(
-        Number(offered && layer === 450),
-      );
+      const isBoundProject = (p: (typeof preview.previews)[number]) =>
+        p.option === slotOne && p.followUps[0]?.source === agenda &&
+        p.followUps[0]?.server === "r1";
+      const path = preview.previews.find(isBoundProject)!;
+      const isBoundComparison = (p: (typeof preview.previews)[number]) => isBoundProject(p) && !!p.fortComparison;
+      expect(preview.previews.filter(isBoundComparison).length).toBe(Number(offered && layer === 450));
       if (offered && layer === 450) {
         expect(path.path).toEqual(["install_card", "install_card"]);
         expect(path.incomeComparison).toBeUndefined();

@@ -83,6 +83,37 @@ function fixture(tags = 1) {
 }
 
 describe("Defense hand-buffer phase ownership", () => {
+  it("defers only a current partial tag clear behind a reachable next-turn buffer", () => {
+    const { defense, candidates, clear, draw } = fixture(3);
+    defense.nextCorpTurnBufferTarget = 4;
+    defense.nextCorpTurnPartialTagClearIds = [clear.actionId];
+    const check = (owned: string[] = []) => runnerDefenseDeferredHandBufferDispositions({
+      actionCandidates: candidates, signals: defense, stateVersion: 1,
+      independentlyOwnedActionIds: new Set(owned),
+    });
+    expect(check()).toEqual([{
+      actionId: clear.actionId, ownerModuleId: "runner.defense_and_recovery",
+      disposition: "explicitly_nonproductive",
+      evidenceCode: "runner_partial_tag_clear_deferred_for_next_corp_turn_buffer",
+    }]);
+    expect(check([clear.actionId])).toEqual([]);
+    defense.handBufferActionIds = [];
+    expect(check()).toEqual([]);
+    defense.handBufferActionIds = [draw.actionId];
+    defense.activeTags = 1;
+    expect(check()).toEqual([]);
+    defense.activeTags = 3;
+    defense.handSize = 4;
+    expect(check()).toEqual([{
+      actionId: draw.actionId, ownerModuleId: "runner.defense_and_recovery",
+      disposition: "explicitly_nonproductive",
+      evidenceCode: "runner_hand_buffer_deferred_for_current_defense_phase:clear_tags",
+    }]);
+    defense.handSize = 3;
+    delete defense.nextCorpTurnPartialTagClearIds;
+    expect(check()).toEqual([]);
+  });
+
   it("revalidates the reaction-reserve need when materializing its route", () => {
     const f = fixture(0);
     f.defense.handBufferActionIds = [];

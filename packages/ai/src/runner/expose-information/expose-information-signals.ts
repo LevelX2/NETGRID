@@ -440,6 +440,56 @@ function runnerCurrentExposeInformationSignal(
     observedMovement.stateVersionBefore === movement.stateVersionBefore &&
     observedMovement.stateVersionAfter === movement.stateVersionAfter &&
     observedMovement.boundChoices.length === 0;
+  // A last movement can open a delayed success intervention. Only the
+  // public receipt for installation at this fort links it to a new approach.
+  const installation = continuationEvents.at(-1);
+  const opening = continuationEvents.at(-2);
+  const source = installation?.publicPayload.sourceDefinitionId;
+  const fort = input.playerView.servers.find((s) => s.id === attackedServerId);
+  const exactReserveInstall =
+    exactLeaseAndEventSequence &&
+    executionLease.actionType === "continue_run" &&
+    executor?.moduleId === "runner.convert_run_window" &&
+    runId !== undefined &&
+    executor.dedupeKey === `run:${runId}` &&
+    executor.target?.kind === "window" &&
+    executor.target.id === executor.dedupeKey &&
+    run.phase === "approach_ice" &&
+    run.position?.kind === "ice" &&
+    run.position.iceIndex === 0 &&
+    fort?.ice[0]?.instanceId === iceId &&
+    fort?.ice[0]?.rezzed === false &&
+    iceId === iceInstallation &&
+    movement?.type === "continue_run" &&
+    movement.publicPayload.result === "continued" &&
+    movement.publicPayload.encounterContinue === undefined &&
+    continuationEvents.every((event) =>
+      event.turnSerial === input.playerView.turnSerial &&
+      event.publicPayload.serverId === attackedServerId &&
+      event.type === event.publicPayload.actionType
+    ) &&
+    (opening === movement ||
+      (opening?.type === "decline_rez" &&
+        opening.publicPayload.actor === "corp" &&
+        continuationEvents.slice(1, -2).every((event) =>
+          event.type === "rez_card" && event.publicPayload.actor === "corp" &&
+          event.publicPayload.installPlacement === "root"
+        ))) &&
+    opening?.visibilityClass === "hidden_info_barrier" &&
+    opening.publicPayload.redactedKind === "hidden_zone" &&
+    opening.publicPayload.hiddenZoneAction === "p3_54_delayed_success_intervention_choice" &&
+    opening.publicPayload.sourceDefinitionId === source &&
+    installation?.type === "resolve_choice" &&
+    installation.visibilityClass === "hidden_info_barrier" &&
+    installation.publicPayload.actor === "corp" &&
+    installation.publicPayload.redactedKind === "hidden_zone" &&
+    installation.publicPayload.hiddenZoneAction === "successful_run_install_approach" &&
+    typeof source === "number" &&
+    fort.root.some((card) =>
+      card.known && card.rezzed && card.definitionId === source
+    ) &&
+    planningCardByDefinitionId(source)?.engine.corpIceReserve?.installWindow ===
+      "before_successful_run_finalizes_on_this_fort";
   const exactPlanBinding =
     previous !== undefined &&
     previous.side === "runner" &&
@@ -464,6 +514,7 @@ function runnerCurrentExposeInformationSignal(
     (exactSelectedOrigin ||
       exactTurnPlanLease ||
       exactRunStartResponse ||
+      exactReserveInstall ||
       exactEncounterContinuationLease);
   const previousExpose =
     executor?.moduleId === "runner.expose_information"

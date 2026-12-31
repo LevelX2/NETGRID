@@ -796,11 +796,6 @@ it("D native delegated funding values two actual payouts once each, not the same
   const initial = play(opening, wall);
   const choice = diagnose(initial, "Maestro", corp, true, false);
   const heads = choice.summary.probe.search?.heads ?? [];
-  const funding = heads.find(
-    (h) => h.fundingOrder?.kind === "defense" && h.fundingOrder.gain === 4,
-  );
-  expect(funding?.economyLine?.steps).toHaveLength(2);
-  expect(funding?.economyLine?.value).toBe(70);
   const gain4 = getLegalActions(initial, "corp").find(
     (a) =>
       a.type === "play_operation" &&
@@ -813,6 +808,14 @@ it("D native delegated funding values two actual payouts once each, not the same
       one.cardInstances[a.source]?.definitionId === 502,
   )!;
   const both = play(one, gain3);
+  const funding = heads.find(
+    (h) => h.fundingOrder?.kind === "defense" && h.fundingOrder.gain === 4 &&
+      h.economyLine?.steps[0]?.source === gain4.source,
+  );
+  expect(funding?.economyLine?.steps.map(step=>step.source).sort()).toEqual(
+    [gain4.source,gain3.source].sort(),
+  );
+  expect(funding?.economyLine?.value).toBe(70);
   expect(one.corp.credits - initial.corp.credits).toBe(4);
   expect(both.corp.credits - one.corp.credits).toBe(3);
   verifyReplay(initial, both);

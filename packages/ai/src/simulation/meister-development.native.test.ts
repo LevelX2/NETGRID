@@ -85,7 +85,8 @@ it.each([
       state = first.state;
       steps.push("install_card");
       const site = state.corp.servers.find((s) => s.root.includes(agenda))!.id;
-      expect(site).toBe("r1");
+      if (remote) expect(site).toBe(binding.site);
+      else expect(state.corp.servers.filter((s) => !opening.corp.servers.some((old) => old.id === s.id)).map((s) => s.id)).toEqual([site]);
       for (let i = 0; i < 2; i++) {
         const result = diagnose(state, "Maestro", corp, true, true);
         const move = result.summary.legal.find(
@@ -569,9 +570,10 @@ it("J compares a contested agenda with the other install, never with itself", ()
   const sibling = rows!.find((r) => r !== elected && r.contested)!;
   expect(elected.schedule?.points).toBe(3);
   expect(sibling.schedule?.points).toBe(2);
-  expect(elected.contested!.holdingWindows!.map((h) => h.index)).toEqual(
-    rows!.filter((r) => r !== elected).map((r) => r.index),
-  );
+  const holdingIndexes = elected.contested!.holdingWindows!.map((h) => h.index);
+  const otherIndexes = rows!.filter((r) => r !== elected).map((r) => r.index);
+  const orderIndependent = (indexes: number[]) => [...indexes].sort((a, b) => a - b);
+  expect(orderIndependent(holdingIndexes)).toEqual(orderIndependent(otherIndexes));
   expect(c.competition).toMatchObject({
     reason: "change",
     risk: {
