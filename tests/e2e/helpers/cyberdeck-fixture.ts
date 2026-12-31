@@ -135,7 +135,7 @@ function script() {
     platform: "browser",
     format: "iife",
     jsx: "automatic",
-    define: { "process.env.NODE_ENV": '"production"' },
+    define: { "process.env.NODE_ENV": '"development"' },
     logLevel: "silent",
   }).then(
     (result) =>

@@ -133,13 +133,14 @@ export function RunnerOpponentZonesStrip({
         <ZoneIdentityIcon side="runner" kind="stack" label={t("stack")} />
         <span>{t("stack")}</span>
         <strong>{view.opponent.deckCount}</strong>
-        {columns ? (
-          <RunnerPileCards
-            count={view.opponent.deckCount}
-            displayMode={displayMode}
-          />
-        ) : null}
       </div>
+      {columns ? (
+        <RunnerPileCards
+          zone="stack"
+          count={view.opponent.deckCount}
+          displayMode={displayMode}
+        />
+      ) : null}
       <button
         type="button"
         className={zoneClass("grip")}
@@ -157,10 +158,14 @@ export function RunnerOpponentZonesStrip({
           {gripCount}/{view.opponent.maxHandSize}
         </strong>
         {gripOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-        {columns ? (
-          <RunnerPileCards count={gripCount} displayMode={displayMode} />
-        ) : null}
       </button>
+      {columns ? (
+        <RunnerPileCards
+          zone="grip"
+          count={gripCount}
+          displayMode={displayMode}
+        />
+      ) : null}
       <RunnerHeapControl
         cards={heapCards}
         count={heapCount}

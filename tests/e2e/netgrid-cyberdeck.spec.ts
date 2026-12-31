@@ -249,3 +249,32 @@ for (const side of ["runner", "corp"] as const) {
     ).toBeLessThanOrEqual(390);
   });
 }
+
+for (const side of ["runner", "corp"] as const) {
+  test(`the deck renders valid HTML without React errors for ${side}`, async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error" && !message.text().includes("load"))
+        errors.push(message.text());
+    });
+    await openCyberDeck(page);
+    await show(page, 1400, 900, { side, modules: true, heapActing: true });
+    // The pile lies over the control, but clicks still open the heap.
+    const heap = page.locator('[data-runner-zone="heap"]');
+    const pile = (await page
+      .locator('[data-runner-pile="heap"]')
+      .boundingBox())!;
+    const control = (await heap.boundingBox())!;
+    expect(pile.x).toBeGreaterThanOrEqual(control.x);
+    expect(pile.y).toBeGreaterThanOrEqual(control.y);
+    expect(pile.y + pile.height).toBeLessThanOrEqual(
+      control.y + control.height,
+    );
+    await page.mouse.click(pile.x + pile.width / 2, pile.y + pile.height / 2);
+    await expect(page.getByRole("dialog")).toBeVisible();
+    expect(await page.locator("button button").count()).toBe(0);
+    expect(errors).toEqual([]);
+  });
+}
