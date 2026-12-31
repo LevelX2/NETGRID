@@ -4431,6 +4431,8 @@
       "licenseCorpTrashResolved": "{source}: {count} icebreakers trashed at no cost: {targets}.",
       "runCreditAdvance": "{source}: run {runNumber}, {granted} credits advanced. {due} credits are due at run end.",
       "runCreditAdvanceDamageDue": "At run end, {amount} meat damage cannot be prevented.",
+      "corpRunTemporaryGrant": "The Corp gains {amount, plural, one {# credit} other {# credits}} for this run only.",
+      "corpRunTemporaryReturn": "{amount, plural, =0 {The Corp returns no temporary run credits.} one {The Corp returns # temporary run credit.} other {The Corp returns # temporary run credits.}}",
       "runTemporaryGrant": "{amount, plural, one {# credit for this run only} other {# credits for this run only}}",
       "runTemporaryBonus": "including {amount, plural, one {# credit} other {# credits}} from {source}",
       "runEndCoreDue": "At the end of the run, the Runner will suffer {amount} unpreventable core damage",

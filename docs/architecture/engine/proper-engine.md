@@ -22,7 +22,7 @@ Projekt. Der [Optimierungsplan](#optimierungsplan-über-paketgrenzen-hinweg)
 führt dafür eigene Gegenproben. Auch eine fehlerfreie Mechanik kommt für
 eine Vereinfachung infrage.
 
-**Stand vom 31.12.2026.** [RGE-U01](https://chatgpt.com/space/page_d2debf3f78148191a20d76ecb617e92e), der [Pilot RGE-U02](#pilot-rge-u02)
+**Stand vom 01.01.2027.** [RGE-U01](https://chatgpt.com/space/page_d2debf3f78148191a20d76ecb617e92e), der [Pilot RGE-U02](#pilot-rge-u02)
 und die 29 bestätigten HIGH-Gruppen bis einschließlich RGE-13 sind auf
 lokalem `main` enthalten. Auf den Pilot und die fünf [Korrekturen aus RGE-13](#auswertung-rge-13)
 in `189b505a2c` folgten RGE-U03, U04 und U06 in `e8c1746aaa`.
@@ -140,7 +140,9 @@ bleiben vom historischen Prüfumfang getrennt.
   sind mit `bb5cb44061` auf lokalem `main`. [U46](#lokale-abnahme-von-u46)
   ist mit `0c0f9ea837` auf lokalem `main`. [U47](#lokale-abnahme-von-u47)
   ist mit `474f761b72` auf lokalem `main`. [U48 bis U50](#gemeinsame-lokale-abnahme-von-u48-bis-u50)
-  sind im Worktree abgenommen.
+  sind mit `325d8a99e7` ebenfalls lokal integriert. Die P28-Entscheidungen
+  und vier Folgeaufträge sind mit `77510a938b` auf lokalem `main`.
+  [U51 und U52](#p2-aufträge-u51-bis-u54) sind im Worktree abgenommen.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -150,13 +152,16 @@ bleiben vom historischen Prüfumfang getrennt.
 
 ### Offene Arbeiten nach U39
 
-**Stand vom 31.12.2026.** Der Optimierungsplan ist mit `51fa0304f2` auf
-lokalem `main` integriert. U01 bis U50 sind abgenommen. Die 36 ursprünglichen
+**Stand vom 01.01.2027.** Der Optimierungsplan ist mit `51fa0304f2` auf
+lokalem `main` integriert. U01 bis U52 sind abgenommen. Die 36 ursprünglichen
 HIGH-Befunde und die drei später bestätigten Fehler aus P17 und P19 sind
 korrigiert. Die [neun Folgeaufträge](#dot-aufträge-nach-u39) wurden als
 fünf P2- und vier P3-Aufträge eingereiht und sind abgenommen.
-Die drei Fehler aus P28 sind im Worktree behoben. Die fünf fachlichen
-Entscheidungen aus [P28](#lokale-abnahme-von-p28) bleiben offen.
+Die drei zuerst bestätigten Fehler aus P28 sind auf lokalem `main`
+behoben. Die fünf [Fachentscheidungen zu P28](#fachentscheidungen-zu-p28) ergeben
+vier weitere Korrekturen. Von den [P2-Aufträgen U51 bis U54](#p2-aufträge-u51-bis-u54)
+steht bei U53 die lokale Abnahme aus. U54 ist bei der KI-Planung blockiert.
+Für Zugplan und Handreserve ist kein Fehler nachgewiesen.
 Den aktuellen Bearbeitungsstand
 führen die [Auftragsliste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
 und die verlinkten Arbeitsseiten.
@@ -189,7 +194,7 @@ stimmen mit den Ergebnisprüfsummen und den neu berechneten Medianen
 | P08 | Bei null Zählern bleibt es bei 971 betrachteten Einträgen, bei positivem Bestand sinkt die Zahl im Vergleich von 1.942 auf 971. U27 belegt die Umsetzung. Für Rig und Forts ist keine weitere doppelte Ausführung belegt. P24 misst andere Aufrufe. |
 | P09 | Die längere Zahlung war im begrenzten Versuch 11,7 Prozent langsamer. [P25](#lokale-abnahme-von-p25) bestätigt diese Verlangsamung für die vollständige gebundene Finanzierung nach Meister Etappe 3 nicht. |
 | P10 | Die geprüften Preise stimmen überein. P22 ergänzt private Antworten, Zahlungsunterbrechung, veraltete Aktionen und die Klickbelege aus RGE-04. |
-| P13 | 19 Kennungen stehen für 18 Ursachen. [P28](#lokale-abnahme-von-p28) ordnet die sieben Hinweise ein. Fünf Regelfragen bleiben offen. Die Wartungsfrage zur Aktionsverteilung bleibt an die nächste Erweiterung gebunden. |
+| P13 | 19 Kennungen stehen für 18 Ursachen. [P28](#lokale-abnahme-von-p28) ordnet die sieben Hinweise ein. Die fünf [Fachentscheidungen zu P28](#fachentscheidungen-zu-p28) sind dokumentiert. Die Wartungsfrage zur Aktionsverteilung bleibt an die nächste Erweiterung gebunden. |
 
 **Ergänzende lokale Gegenproben.** 32 ausgewählte Fälle in sechs Dateien
 bestanden. Sie betreffen AI Board Member, Viacox, den Verfall von
@@ -769,15 +774,178 @@ Stellungen und echten Engine-Abläufen nachgewiesen und mit
   Bei Wiederaufnahme den nötigen Verlauf wiederherstellen. Kein Fehler
   im regulären Replay oder Undo nachgewiesen.
 
-**Fünf Entscheidungen bleiben offen**
+#### Fachentscheidungen zu P28
 
-| Kennung | Zu klären |
+**Stand 31.12.2026 auf `325d8a99e7`.** Maßgeblich sind die aktuellen
+[CardSpecs](../../source/README.md), das [Phasenmodell](../../source/NETGRID_MVP_0.1_Konsolidiertes_Konzept_geprueft.md#L626-L634)
+und die [aktive Regelversion](../../../packages/shared/src/baselines.ts#L14)
+[26.03](../../source/Null_Signal_Games_NETGRID_Comprehensive_Rules_v26.03.pdf).
+Die historischen Errata ergänzen Kartendetails. Allgemeine Timingregeln
+aus unterschiedlichen Editionen dürfen sich nicht vermischen.
+
+**1 · RGE-01 S1-C · Edgerunner.** Die drei
+[aufeinanderfolgenden Aktionen](../../../packages/cards/src/specs/originalset-v1/onr_v1_289_edgerunner-inc-temps.card-spec.ts)
+beschränken die nächste Aktion auf eine Installation. Nach deren vollständigem
+Abschluss gilt das normale Fenster nach 5.6.2 und 9.2.7. Die aktive Korp hat
+zuerst Priorität. Beide Seiten dürfen ihre jeweils zulässigen Fähigkeiten
+ohne Aktionskosten nutzen. Die Korp darf Assets und Upgrades rezzen und
+wertungsreife Agenden werten. Kosten, Verbote und zusätzliche Zeitbedingungen
+gelten weiter. Kein freier ICE-Rez, keine andere Klickaktion und kein
+Eingriff in eine laufende Wahl. Die Restmenge bleibt dabei erhalten.
+Nur alle drei ungenutzten Aktionen tragen die [Virusbereinigung](../../source/Netrunner%20Errata%201.70.md#L737-L740).
+Die historische [Runner-Priorität](../../source/Netrunner%20Errata%201.70.md#L159-L169)
+weicht für das gemeinsame Fenster von 9.2.7a ab.
+
+**Abweichung.** Seed `p28-edgerunner`, Grundstellung `globalModifiers`
+mit 501 und 116 im Korpdeck. Nach Pflichtziehung beide ins HQ legen,
+501 spielen, 116 installieren. Bei zwei verbleibenden Installationen
+fehlt der legale Rez von 116. Erst Verzicht bringt ihn zurück
+(Replay `fnv1a:a3b12250`). Der [Aktionsfilter](../../../packages/engine/src/game/turn/corp-main-actions.ts#L1004-L1054)
+und der [einzelne Rez-Aufruf](../../../packages/engine/src/game/turn/corp-main-actions.ts#L615-L625)
+müssen dieselbe Fensterregel nutzen. Auch Wertung, gegnerische Priorität
+und Rückkehr nach einer Folgeauswahl prüfen. Keine generelle Freigabe
+anhand von null Klickkosten.
+
+**2 · RGE-01 S3-A · AI Board Member.** Jede fällige
+[Kopie](../../../packages/cards/src/specs/proteus/onr_proteus_001_ai-board-member.card-spec.ts)
+am Zugbeginn einzeln würfeln und unmittelbar annehmen oder ablehnen.
+Alle Angebote vor der Pflichtziehung abschließen (5.6.1d–e, 9.2.8).
+Erst im Aktionsfenster lässt sich die angenommene Zusatzaktion einsetzen.
+Die [historische Einordnung der Pflichtziehung](../../source/Netrunner%20Errata%201.70.md#L271-L277)
+als gleichzeitiger Zugbeginn-Effekt würde eine andere Reihenfolge erlauben.
+Auch dann wäre das Aufteilen eines einzelnen Effekts unzulässig.
+
+**Abweichung.** Der [Zugbeginn](../../../packages/engine/src/game/engine-runtime-internal/turn-corp-start-runtime-resolvers.ts#L460-L471)
+würfelt bereits. Das [Angebot](../../../packages/engine/src/game/engine-runtime-internal/turn-action-economy-runtime.ts#L613-L652)
+bleibt über die [Pflichtziehung](../../../packages/engine/src/game/legal-actions.ts#L513-L517)
+offen. Damit kennt die Korp vor der Entscheidung eine zusätzliche Karte.
+Die [vier Antwortkombinationen](../../../packages/engine/src/index-tests/proteus/action-economy-debt-suite.test.ts#L450-L493)
+belegen die Bindung der Kopien, schreiben aber auch diese falsche
+Reihenfolge fest. Beim Umbau vor der automatischen Ziehung anhalten.
+Ausstehende Quellen, RNG-Zähler, abgewiesene alte Antworten, Ziehersatz,
+leeres F&E, Wiederaufnahme und Replay gezielt prüfen.
+
+**3 · RGE-05 S1-A · Zugplan.** Der [Controller-Vertrag](../ai/controller-contract.md#gewichtete-zugplanauswahl)
+und die [Engine](../../../packages/engine/src/game/randomized-turn-plan-selection.ts)
+bestätigen die gewichteten Alternativen und die aktuelle Ausführbarkeit
+ihrer ersten Aktion ohne offene Ziele oder Wahl. Aktionskennung,
+gebundene Variante, Seite, Match, Version und Zeitpunkt gelten weiterhin.
+Vor der Ziehung alle Kandidaten erneut prüfen, bei Ausführung Kosten und
+Ziel gemäß aktueller LegalAction validieren. Die Vorschau reserviert
+weder Credits noch spätere Schritte. Ändert sich eine bewertungsrelevante
+Zahlung, Zielbindung oder Finanzierungsquelle, muss die KI die betroffene
+Linie vor Wiederverwendung neu bewerten. Gleiche Inhalte in einer Kopie
+bleiben gleichwertig. Kein zusätzlicher Vergleich ganzer Zustände.
+Die [fünf Auswahltests](../../../packages/engine/src/game/randomized-turn-plan-selection.test.ts)
+belegen Ablehnung und Replay. Keine Fehlentscheidung nachgewiesen.
+
+**4 · RGE-08 S2C-A · Handreserve.** Die [Ziehvorschau](../../../packages/engine/src/ability-engine/runner-draw-projection.ts)
+garantiert den unmittelbaren Nettozuwachs aus dem Ziehen nach Pflichtablage.
+Bei zwei gezogenen Karten und einer Pflichtablage wächst die Hand dadurch
+um eine Karte. Wurde dafür ein Ereignis aus der Hand gespielt, ist die
+Gesamtänderung null. Sichtbare Ziehkosten richten sich nach dem Bruttowert.
+Für eine [Finanzierung vor dem Run](../../../packages/ai/src/runtime/runner-exact-funding-routes.ts)
+zählt der sichere Mindestbestand bis zum Verbrauch. Eine unabhängige
+offene Reaktion beendet die sichere Vorausschau, sobald sie diesen Bestand
+verringern kann. Dann die Fortsetzung nur bedingt planen und nach Auflösung
+[neu bewerten](../../../packages/ai/src/runtime/runner-reserve-hand-preparation.ts).
+Keine verdeckten Informationen vorwegnehmen. Die neun gezielten Fälle zu
+Handbestand, Ersatz, Stapelende und Ziehkosten bestanden. Kein belegter
+Fehlzug durch eine unabhängige Reaktion. Diese Kombination bleibt ein
+gezielter Testfall für die nächste Änderung an der Reserveberechnung.
+
+**5a · RGE-09 S4A-A · Erzwungener Verlust.** Nach 1.10.3–4 trifft
+[Priority Wreck](../../../packages/cards/src/specs/originalset-v1/onr_v1_105_priority-wreck.card-spec.ts)
+nur den Pool. Gehostete Credits bleiben unberührt.
+[Executive Boot Camp](../../../packages/cards/src/specs/proteus/onr_proteus_058_executive-boot-camp.card-spec.ts)
+erhöht den Pool selbst. Die Quellen geben keine Reihenfolge innerhalb
+dieses Guthabens vor. **NETGRID-Auslegung für die Korrektur** ist, zuerst
+freies Guthaben und dann den im Pool enthaltenen Run-Anteil zu verlieren.
+Das bewahrt die Wirkung kleiner Verluste und verhindert, dass ein Verlust
+wie eine freiwillige Zahlung den Rückgabebetrag senkt, obwohl noch genug
+freies Guthaben vorhanden war. Bei einer echten Zahlung bleibt die
+[bestehende Reihenfolge](ability-contract-structure.md) erhalten.
+Den Run-Rest bereits [beim Verlust](../../../packages/engine/src/ability-engine/credit-loss.ts)
+um den über das freie Guthaben hinausgehenden Anteil mindern. Ein späterer
+Gewinn füllt ihn nicht auf. Bei [Runende](../../../packages/engine/src/game/run/run-end-cleanup.ts)
+nur diesen Rest zurückgeben und ausweisen.
+
+**Ausgangsbefund vor U51.** `runAccess("p28-boot-wreck")`, Runner acht Credits,
+Korp drei, 317 im Grip, 116 aktiv in `r1`, 491 inaktiv vor HQ. Auf HQ
+laufen, bei Annäherung 116 nutzen, ICE nicht rezzen, Run fortsetzen und
+in den übrigen Fenstern passen. Alle fünf Wege über je sieben Ereignisse
+bestehen Zustandsprüfung und Replay. Der öffentliche Beleg weist auch
+bei weniger als zwei verbleibenden Credits die volle Rückgabe aus.
+
+| Runner zahlt | Korp verliert | Rückgabe vor U51 | Rückgabe mit U51 | Korp danach | Replay vor U51 |
+| ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 1 | 2 | 2 | 2 | `fnv1a:6a608972` |
+| 3 | 3 | 2 | 2 | 0 | `fnv1a:079a54c2` |
+| 4 | 4 | 2 | 1 | 0 | `fnv1a:0d6c884b` |
+| 5 | 5 | 2 | 0 | 0 | `fnv1a:bc2e3f00` |
+| 6 | 5 | 2 | 0 | 0 | `fnv1a:001557b1` |
+
+**5b · RGE-15 · Spielende.** Nach 1.7.1 und 1.7.2b beendet Flatline
+die Partie sofort. Vorher abgewickelte Zahlungen bleiben bestehen.
+Auch eine schon vorgemerkte, aber noch nicht ausgeführte Folge einer
+anderen Quelle entfällt. Nach dem Sieg nur noch den Endzustand sichern,
+keine weitere Abbuchung, kein Schaden, keine Auswahl. Das Verwerfen
+eines Runs bei vorzeitigem Spielende startet keine Abrechnung.
+
+**Ausgangsbefund vor U52.** Die [Schleife](../../../packages/engine/src/game/run/run-end-credit-repayment.ts)
+stoppt nur weiteren Schaden. Zwei Gegenproben mit der
+[Auto-Inject-Stellung](../../../tests/cards/celeritine-auto-inject/fixture.ts),
+zwei installierten Kopien, null Startcredits und leerem Grip beim Schaden
+bestätigen weitere Abbuchungen. Beim Archives-Run mit Booster sind seine
+sechs Credits vor dem tödlichen Treffer bezahlt. Danach bucht die Engine
+noch zweimal drei ab (Replay `fnv1a:057999b3`). Beim zweiten normalen
+Archives-Run tötet die erste Kopie nach ihrer Zahlung. Die zweite bucht
+noch drei ab (Replay `fnv1a:24c33436`). In dieser Auflösungsreihenfolge
+müssen sechs bzw. drei Credits übrig bleiben. Beide Endzustände sind
+reproduzierbar, ohne weitere legale Aktionen. Der Fehler betrifft den
+Endstand und den Beleg, der Gewinner stimmt.
+
+#### P2-Aufträge U51 bis U54
+
+Die vier P2-Aufträge vom 31.12.2026 beziehen sich auf den
+[GitHub-Stand `ea08b3ab21`](https://github.com/LevelX2/NETGRID/commit/ea08b3ab219f82905b674a5185eaf600dd0f6f07)
+und die Gegenproben auf `325d8a99e7`. Stand am 01.01.2027
+
+| Auftrag | Ergebnis und offene Prüfung |
 | --- | --- |
-| RGE-01 S1-C | Welche klickfreien Reaktionen sind zwischen den Installationen von Edgerunner erlaubt? Die Umwandlung aller drei ungenutzten Aktionen zur Virusbereinigung ist belegt. |
-| RGE-01 S3-A | Muss die Korp über das gewürfelte Angebot von AI Board Member vor der Pflichtziehung entscheiden? Derzeit würfelt sie davor und antwortet danach. |
-| RGE-05 S1-A | Soll die Bestätigung eines Zugplans neben der aktuell legalen ersten Aktion auch Kosten, konkrete Ziele und Finanzierung aus der Planung festschreiben? |
-| RGE-08 S2C-A | Bedeutet garantierter Handzuwachs den unmittelbaren Zieheffekt oder den verbleibenden Mindestbestand nach unabhängigen Reaktionen? |
-| RGE-09 S4A-A mit RGE-15 | Welchen Anteil trifft unfreiwilliger Credit-Verlust bei temporären Run-Credits zuerst? Welche bereits entstandenen Rückgaben gelten bei Spielende noch? Die getrennten Fälle zu Executive Boot Camp, Priority Wreck und tödlichem Schaden entscheiden die Kombination nicht. |
+| [U51 · Credit-Verlust](https://chatgpt.com/space/page_95d7ec576440819190a9f86b5b063051) | Lokal abgenommen in `56796f0c47`. Alle fünf Belege aus 5a und die Nullzahlung stimmen. |
+| [U52 · Spielende](https://chatgpt.com/space/page_5029d5a2e0c88191ab8489269ffd1b96) | Lokal abgenommen in `d731c80e00`. Nach Flatline bleiben in den beiden Fällen aus 5b sechs bzw. drei Credits. |
+| [U53 · AI Board Member](https://chatgpt.com/space/page_0af3061fa8f881918989db98513d95d9) | Geliefert. Lokal alle vier Antwortkombinationen der beiden Kopien vor der Pflichtziehung, Wiederaufnahme und automatische Ziehung prüfen. |
+| [U54 · Edgerunner](https://chatgpt.com/space/page_822d7b5459c4819180616ef24c92111f) | Blockiert. Dot meldet in fünf von fünf KI-Gegenproben `missing_plan_module_coverage`. Vor der Abnahme die KI-Planung an das Rez-Fenster nach Installation von 116 bei zwei übrigen Installationen anbinden und Priorität, Wertung und Fortsetzung prüfen. |
+
+**Gemeinsame Abnahme von U51 und U52.** Alle sechs Anlagen und beide
+Zielbäume geprüft. Auf `77510a938b` scheiterten vor der Korrektur sechs
+von zehn neuen Engine-Fällen zu U51, alle acht zu U52 und alle sieben
+neuen Chronikfälle. Mit beiden Änderungen bestanden 74 gezielte Engine-
+und 19 Chronikfälle einschließlich beider Spielersichten in DE, EN und FR.
+
+- **U51.** Der [Verlust](../../../packages/engine/src/ability-engine/credit-loss.ts)
+  mindert den Run-Anteil erst nach Verbrauch des freien Guthabens. Spätere
+  Gewinne erhöhen die Rückgabe nicht. Freiwillige Rez-Zahlungen, gehostete
+  Credits und Erstattung des tatsächlichen Verlusts wurden getrennt geprüft.
+  Die Runner-Sicht bleibt bei zwei unterschiedlichen verdeckten HQ-Karten
+  gleich. Die Chronik ergänzt die bestehende Liste um Beträge und Quelle.
+- **U52.** Die [Abrechnung](../../../packages/engine/src/game/run/run-end-credit-repayment.ts)
+  belegt noch die Zahlung, die zum tödlichen Treffer führte. Spätere
+  Verpflichtungen entfallen. Bei vorherigem Spielende startet sie gar nicht.
+  Auch der vorgemerkte Gewinn für Tokyo-Chiba entfällt. Der Korp behält fünf
+  Credits. Endstände, Belege, fehlende Folgeangebote und Replays stimmen.
+
+Die gezielten Typprüfungen einschließlich der Web-Sprachdeklarationen,
+Paketgrenzen, Engine-Struktur, ChoiceSource und i18n bestanden.
+`check:engine-credit-gain-boundary` meldet auf unverändertem `77510a938b`
+und mit beiden Patches dieselbe Zeile in
+[`cumulative-tag-avoidance-fixture.ts`](../../../packages/engine/src/test-fixtures/cumulative-tag-avoidance-fixture.ts).
+Separat klären, wie die Pfadprüfung `test-fixtures/` direkt unter `src`
+erfasst.
+
+Für Zugplan und Handreserve genügen die bestehenden Verträge mit den
+oben beschriebenen Prüfgrenzen.
 
 #### Gemeinsame lokale Abnahme von U48 bis U50
 
@@ -1299,7 +1467,7 @@ mit Pfad, und 19 unnummerierte Hinweise sind keine zusätzlichen Fehlerzahlen.
 | Einordnung | Kennungen und nächste Prüfung |
 | --- | --- |
 | Sechs korrigiert | P01 für beide Gutschrifthinweise, RGE-13 S1-A und RGE-17 S2-A sind auf `main` bestätigt. RGE-04 S1-A (tatsächlicher Klickverbrauch) und RGE-06 S1-B (Diagnose für sichere Ganzzahlen) sind im Quelltext bestätigt. [P22](#lokale-abnahme-von-p22-bis-p24) bestätigt für Chiba und Cascade auch den durchgehenden Ereignisnachweis. |
-| Fünf Regelentscheidungen | RGE-01 S1-C und S3-A für freie Reaktionen bzw. Ziehreihenfolge, RGE-05 S1-A für den Umfang des Zugplans, RGE-08 S2C-A für die garantierte Reserve und RGE-09 S4A-A für die Reihenfolge von Niederlage und Run-Endpflichten. |
+| Fünf [Fachentscheidungen zu P28](#fachentscheidungen-zu-p28) | RGE-01 S1-C und S3-A für freie Reaktionen bzw. Ziehreihenfolge, RGE-05 S1-A für den Umfang des Zugplans, RGE-08 S2C-A für die garantierte Reserve und RGE-09 S4A-A für die Reihenfolge von Niederlage und Run-Endpflichten. |
 | Sieben in [P28](#lokale-abnahme-von-p28) geprüfte Hinweise | RGE-01 S1-B und RGE-06 S1-A behoben. RGE-02 S1-B am geprüften Ausgang widerlegt. RGE-12 S4B-A setzt ein vollständiges mechanisches Journal voraus. RGE-01 S2-C und S7-C sowie RGE-06 S2-A sind mit U48 bis U50 behoben. |
 | Ein Wartungshinweis | RGE-02 S1-A bei der nächsten Erweiterung der typisierten Aktionsverteilung prüfen. Keine aktuelle Lücke belegt. |
 
@@ -2506,11 +2674,10 @@ Die 36 HIGH-Befunde sind bereits auf lokalem `main` behoben.
   reicht gebundene Aktionen direkt weiter. [U17 und U18](#weitere-doppelabfragen-in-vorschauen)
   teilen Angebote innerhalb einer unveränderten Wahl oder Zahlungsstufe.
   Die Reichweite des Entscheidungsrahmens bleibt unverändert.
-- **Regelfragen getrennt weiterführen.** Die [Gutschrift bei offener
+- **Regelfragen.** Die [Gutschrift bei offener
   Verteilung](#weitere-prüfaufträge-für-dot) ist mit P01 geklärt.
-  Bei RGE-09 S4A-A und RGE-15 bleiben die Auslegung von
-  Credit-Verlust und Rückgabe sowie der Vorrang des Spielendes zu klären.
-  Die statische Rückgabe allein begründet dort keine Verhaltensänderung.
+  Die [Fachentscheidungen zu P28](#fachentscheidungen-zu-p28) enthalten die
+  kombinierten Gegenproben zu RGE-09 S4A-A und RGE-15.
 
 ## Auswertung RGE-21
 
@@ -2948,12 +3115,9 @@ Ermäßigungen einmal je Abfrage. Eine neue Abfrage prüft den aktuellen Zustand
 Ablehnung, Runende und Replay, ein Wartungsfall und drei KI-Fälle.
 Die Typprüfung der elf geänderten Dateien und die Strukturprüfung bestanden.
 
-**Offene Regelfrage mit niedriger Priorität.** Nach einem entscheidenden
-Schaden stoppt die [Abrechnung am Runende](../../../packages/engine/src/game/run/run-end-credit-repayment.ts)
-weitere Schadenspakete. Bereits fällige Credits aus Celeritine Booster
-und Auto-Inject werden weiter abgerechnet. Vor einer Änderung ist zu klären,
-ob das Spielende auch diese reine Abrechnung beendet. Ein Regelverstoß
-ist bislang nicht belegt.
+**Korrektur aus P28.** Bei tödlichem Schaden während der Abrechnung
+entfallen nachfolgende Zahlungen. Die [Fachentscheidungen zu P28](#fachentscheidungen-zu-p28)
+belegen zwei unzulässige Folgeabbuchungen.
 
 ## Auswertung RGE-14
 
@@ -3037,11 +3201,11 @@ bestätigte Spielfehler und die Abnahme im Space getrennt zählen.
 | [RGE-02 · Aktionsausführung und Angebote](https://chatgpt.com/space/page_6cdb73bec55881918c3e247c69b3874b) | 43 | S3-A schützt den verdeckten Trash bei Insider Negotiations. S4-A prüft Installationsziele nach privater Suche. Interne Fehlermeldungen an der Ausgabegrenze prüfen, ein öffentliches Datenleck ist bisher unbelegt. |
 | [RGE-03 · Spielersichten](https://chatgpt.com/space/page_88a0c41e55ac8191a8c7f22a674b41d6) | 32 | Kein neuer HIGH. Sichtbare Zielpositionen mit vertauschten verdeckten Karten vergleichen und private Auswahlwerte auf die berechtigte Seite begrenzen. |
 | [RGE-04 · Öffentliche Ereignisse](https://chatgpt.com/space/page_c4332d239c048191adf1d297ee955702) | 48 | S1-A prüft, ob die Chronik schon beim Öffnen einer Zahlungshilfe einen Klick meldet und ihn beim Installieren erneut ausweist. Beide Ereignisse mit der tatsächlichen Zahlung vergleichen. |
-| [RGE-05 · Zufall und Replay](https://chatgpt.com/space/page_a4e98c0a8830819191bc3525c6f670c7) | 20 | Bei S1-A klären, welche Änderungen an einem Angebot eine neue Bewertung des Zugplans erfordern. Gleichwertige Kopien müssen gültig bleiben. Keine Fehlentscheidung belegt. |
+| [RGE-05 · Zufall und Replay](https://chatgpt.com/space/page_a4e98c0a8830819191bc3525c6f670c7) | 20 | S1-A ist in den [Fachentscheidungen zu P28](#fachentscheidungen-zu-p28) geklärt. Aktuelle Ausführbarkeit und spätere Planung bleiben getrennt. |
 | [RGE-06 · Zustandsprüfung und Lebenszyklus](https://chatgpt.com/space/page_806b1f59acfc819181f9340f28134034) | 81 | [P28](#lokale-abnahme-von-p28) bestätigt die Ablehnung falsch gebundener Zusatzaktionen (S1-A). U49 behebt die Übernahme der Pox- und Fait-Zähler bei einem neuen Fort mit gleicher ID (S2-A). |
 | [RGE-07 · Fähigkeiten und Bindungen](https://chatgpt.com/space/page_205dc410eee0819183a9f3a91bc7b7cf) | 64 | Kein neuer HIGH oder MEDIUM. Valu-Pak (5/1) und Beta-of-the-Month Club (3/0) haben bewusst verschiedene Profile. Die Vermutung einer Verwechslung hat sich nicht bestätigt. |
-| [RGE-08 · Effekte und Werte](https://chatgpt.com/space/page_ba648c3ec8f88191ace4890903e6f50a) | 110 | S1-A betrifft dieselbe Zielregel wie RGE-02 S4-A. S3A-A betrifft den effektiven ICE-Typ, S4A-A die freie Zählerzahl und S4B-A die erste Schadensreaktion. Danach vorläufige Gutschriften von Abrechnungen trennen und die Mindesthandreserve bei optionalen Reaktionen prüfen. |
-| [RGE-09 · Zahlungen](https://chatgpt.com/space/page_8965ce30f544819196a3ecad86f2f214) | 64 | S1-A betrifft variable Rez-Alternativen, S4B-A die Reihenfolge der Geldquellen. Für S4A-A erst klären, wie Verlust und Rückgabe zeitlich beschränkter Korp-Credits zusammenwirken. |
+| [RGE-08 · Effekte und Werte](https://chatgpt.com/space/page_ba648c3ec8f88191ace4890903e6f50a) | 110 | S1-A betrifft dieselbe Zielregel wie RGE-02 S4-A. S3A-A betrifft den effektiven ICE-Typ, S4A-A die freie Zählerzahl und S4B-A die erste Schadensreaktion. Vorläufige Gutschriften von Abrechnungen trennen. Zur Handreserve siehe [Fachentscheidungen zu P28](#fachentscheidungen-zu-p28). |
+| [RGE-09 · Zahlungen](https://chatgpt.com/space/page_8965ce30f544819196a3ecad86f2f214) | 64 | S1-A betrifft variable Rez-Alternativen, S4B-A die Reihenfolge der Geldquellen. S4A-A meldet zu viele zurückgegebene Credits. Siehe [Fachentscheidungen zu P28](#fachentscheidungen-zu-p28). |
 | [RGE-10 · Installation und Kartenabgang](https://chatgpt.com/space/page_8de0a94c76ec819181cc14fdaf95e9c6) | 67 | S4A-A prüft Prävention vor der Verbuchung von Bad Publicity aus WNS License. Agendaerwerb und Siegsperre getrennt belegen. |
 
 ### Lokal bestätigte Regelabweichungen
@@ -3087,9 +3251,9 @@ Fälle ist RGE-08 S2B-A durch [P01](#weitere-prüfaufträge-für-dot) geklärt.
    Bei Chiba und Cascade stimmen Klickverbrauch und öffentlicher Beleg überein.
 2. RGE-06 S2-A ist mit U49 bei Entfernung und Wiederverwendung geprüft.
    Bei S1-A reguläre und gezielt beschädigte importierte Folgen vergleichen.
-3. Bei RGE-05 S1-A,
-   RGE-08 S2C-A und RGE-09 S4A-A zuerst die garantierte Aussage des
-   jeweiligen Angebots klären. Keine Änderung allein aufgrund einer Prognose.
+3. Die [Fachentscheidungen zu P28](#fachentscheidungen-zu-p28) für RGE-05 S1-A,
+   RGE-08 S2C-A und RGE-09 S4A-A anwenden. Nur für den letzten Fall
+   ist hier eine Korrektur des Produktcodes belegt.
 4. Laufzeitideen erst nach einer Vergleichsmessung am selben Zustand umsetzen.
 
 ## Ergebnisse und nächste Schritte aus RGE-01
@@ -3232,7 +3396,8 @@ und die gewürfelte Aktion gebunden. Die [Regeltests](../../../packages/engine/s
 prüfen alle vier Antwortkombinationen. Bei den Würfen 4 und 3 kann die Korp
 erst den Credit nehmen und dann ziehen. Würfelt sie zweimal eine 2,
 verbraucht jede Creditaktion genau eine Bindung. Die alte Antwort ist beim zweiten
-Angebot ungültig.
+Angebot ungültig. Die Reihenfolge zur Pflichtziehung ist ein separater
+Fehler, siehe [Fachentscheidungen zu P28](#fachentscheidungen-zu-p28).
 
 **S3-B · Boardwalk und Deep Thought.** Nach dem Blick ins HQ fehlte
 der Blick auf die oberste Karte von F&E. Die
@@ -3331,8 +3496,8 @@ die Abrechnung einer tatsächlich verbrauchten Aktion. Bei S3 ist die
 Fortsetzung noch fälliger Quellen der gemeinsame Schritt. Die private
 Einsicht und die Entscheidung über einen Zusatzklick bleiben getrennt.
 
-**Noch zu klären.** Bei Edgerunner die zulässigen klickfreien Reaktionen
-im jeweiligen Zeitfenster prüfen (S1-C).
+**Offene Umsetzung.** Bei Edgerunner fehlt das reguläre Fenster
+zwischen Installationen (S1-C). Siehe [Fachentscheidungen zu P28](#fachentscheidungen-zu-p28).
 
 **Geklärt.** Bei Viacox mit Wurf 6 muss die
 Korp [laut Errata](../../source/Netrunner%20Errata%201.70.md#L1569-L1578)

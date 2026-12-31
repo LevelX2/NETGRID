@@ -10,7 +10,14 @@ export function resolveRunEndCreditRewards(
   action: LegalAction,
 ): void {
   const pending = state.pendingRunEndCreditRewards;
-  if (!pending || state.pendingCorpCreditGainReplacement) return;
+  if (!pending) return;
+  // Capture is not execution. A lethal repayment can end the game before
+  // this checkpoint reaches the queued unsuccessful-run rewards.
+  if (state.winner) {
+    delete state.pendingRunEndCreditRewards;
+    return;
+  }
+  if (state.pendingCorpCreditGainReplacement) return;
   pending.returnActiveSide ??= state.activeSide;
   if (state.pendingChoice) {
     if (pending.suspendedChoice) throw Error("run_end_reward_choice_conflict");

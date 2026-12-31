@@ -1,4 +1,5 @@
 import { actionWithOutcomes } from "./wording";
+import { appendCorpRunTemporaryCreditOutcomes } from "./run-temporary-credits";
 import { scorePayoutText } from "./effect-outcomes";
 import { publicityTradeItem } from "./chronicle-runner-bad-publicity";
 import { accessPositionFromPayload } from "../../actions/access-progress";
@@ -98,7 +99,8 @@ export function chronicleEventSupplement(
         { amount: p.runnerTagsAfter },
       ),
     );
-  const outcomes: string[] = trashProtectionOutcomes(p, context);
+  const outcomes = trashProtectionOutcomes(p, context);
+  appendCorpRunTemporaryCreditOutcomes(outcomes, p, t);
   if (p.scoredAgendaFreeRezChoiceOpened === true)
     outcomes.push(t("details.agendaFreeRezOffered"));
   if (p.pdcaDamageReplacementWindowOpened === true && p.actionType === "activated_card_ability") {

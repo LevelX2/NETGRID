@@ -4431,6 +4431,8 @@
       "licenseCorpTrashResolved": "{source} : {count} brise-glaces détruits gratuitement : {targets}.",
       "runCreditAdvance": "{source} : piratage {runNumber}, {granted} crédits avancés. {due} crédits sont dus à la fin du piratage.",
       "runCreditAdvanceDamageDue": "À la fin du piratage, {amount, plural, one {# dégât physique ne peut pas être prévenu} other {# dégâts physiques ne peuvent pas être prévenus}}.",
+      "corpRunTemporaryGrant": "La Corpo gagne {amount, plural, one {# crédit} other {# crédits}} pour ce piratage uniquement.",
+      "corpRunTemporaryReturn": "{amount, plural, =0 {La Corpo ne rend aucun crédit de piratage temporaire.} one {La Corpo rend # crédit de piratage temporaire.} other {La Corpo rend # crédits de piratage temporaires.}}",
       "runTemporaryGrant": "{amount, plural, one {# crédit pour ce piratage uniquement} other {# crédits pour ce piratage uniquement}}",
       "runTemporaryBonus": "dont {amount, plural, one {# crédit} other {# crédits}} grâce à {source}",
       "runEndCoreDue": "À la fin du piratage, le Runner subira {amount, plural, one {# dégât cérébral impossible à prévenir} other {# dégâts cérébraux impossibles à prévenir}}",
