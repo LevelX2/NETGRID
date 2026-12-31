@@ -3776,6 +3776,10 @@
   },
   "Chronicle": {
     "resultList": {
+      "inspectionEmpty": "La pile était vide.",
+      "inspectionLooked": "Consultation privée {count, plural, one {de la première carte} other {des # premières cartes}} de la pile.",
+      "inspectionOpen": "Sélection parmi les cartes consultées en attente.",
+      "inspectionNoRemainder": "Aucune carte restante.",
       "gripTrashed": "{count, plural, one {# carte de la main détruite} other {# cartes de la main détruites}}",
       "searchOpen": "Recherche dans la pile : sélection en attente",
       "heapSearchOpen": "Recherche dans le Tas : sélection en attente",

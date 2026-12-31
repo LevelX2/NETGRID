@@ -1568,7 +1568,7 @@ export function chronicleEventSupplement(
     add("memoryFreed", { amount: n("memoryFreed")! });
   if (
     event.choiceSummary?.kind !== "search" &&
-    event.choiceSummary?.kind !== "inspection" &&
+    !(event.stackInspectionPrimaryHandled && (p.hiddenZoneAction === "p3_37_look_top_stack_take_matching" || p.hiddenZoneAction === "stack_inspection_remainder")) &&
     (boolean(p, "shuffled") === true ||
       boolean(p, "searchShuffleAfter") === true ||
       boolean(p, "shufflePerformed") === true)

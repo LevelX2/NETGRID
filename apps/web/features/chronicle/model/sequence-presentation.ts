@@ -12,9 +12,8 @@ import {
   type PublicGameEvent,
 } from "@netgrid/shared";
 import { discardPriceHqFacts, discardPriceHqTitles, isCompletedDiscardPriceHqReview } from "./chronicle-discard-price-hq";
-import { chronicleResultListPresentation, hasRevealedSearchInstallClaim, revealedSearchInstallRenderable } from "./result-list";
+import { chronicleResultListPresentation, hasRevealedSearchInstallClaim, revealedSearchInstallRenderable, hasStackInspectionPrimary, hasStackInspectionClaim, stackInspectionRenderable } from "./result-list";
 import type { ChoiceEvent } from "./resolved-choices";
-import { quantity } from "./detail-payload";
 import { turnStartTagRollReceipts, turnStartTagRollRejectedClaims, turnStartTagRollConflictAt, turnStartTagRollReceivedPresentation } from "./chronicle-turn-start-order";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
 import type { CardLanguage } from "../../settings/settings-model";
@@ -47,12 +46,11 @@ function inspectionPrimaryMatches(event: PublicGameEvent, part: PublicChronicleP
 }
 
 /** The already-grouped Shared projection owns the sequence. Its presentation
- * only assigns a validated primary effect slot and positive adjacent edges.
- * A missing or ambiguous receipt is not a continuation permission. */
+ * only assigns the validated local primary ownership. A missing or ambiguous
+ * receipt cannot claim the event's old primary text or effect slot. */
 export function chroniclePrimaryPresentation(accepted: ReturnType<typeof projectChronicleSequences>) {
   const matches = new Map<MatchEventId, PublicChroniclePart[]>();
   for (const sequence of accepted.sequences) {
-    if (sequence.condition !== "continuous") continue;
     for (const step of sequence.steps) {
       const current = accepted.history.eventAt(step.event);
       if (!current || step.part.receipt.kind !== "stackInspection" ||
@@ -66,29 +64,8 @@ export function chroniclePrimaryPresentation(accepted: ReturnType<typeof project
     const list = matches.get(eventId);
     return list?.length === 1 ? list[0] : undefined;
   };
-  const continuationByEvent = new Map<MatchEventId, MatchEventId>();
-  for (const sequence of accepted.sequences) {
-    if (sequence.condition !== "continuous") continue;
-    for (let i = 1; i < sequence.steps.length; i++) {
-      const left = sequence.steps[i - 1]!, right = sequence.steps[i]!;
-      const previous = accepted.history.eventAt(left.event), result = accepted.history.eventAt(right.event);
-      if (!previous || !result || left.part.receipt.kind !== "stackInspection" ||
-          right.part.receipt.kind !== "stackInspection" || exact(previous.eventId) !== left.part ||
-          exact(result.eventId) !== right.part || left.part.step + 1 !== right.part.step) continue;
-      // A current action that already owns a separate paid badge is not a fold target.
-      if (quantity(result.publicPayload.actionCostClicks) && result.publicPayload.actionCostClicks > 0) continue;
-      continuationByEvent.set(previous.eventId, result.eventId);
-    }
-  }
   return {
-    ownedEffects(event: PublicGameEvent) {
-      const part = exact(event.eventId);
-      return part?.receipt.kind === "stackInspection" && "effectId" in part.receipt
-        ? new Set([part.receipt.effectId]) : undefined;
-    },
-    hasContinuation(previous: MatchEventId, result: MatchEventId) {
-      return continuationByEvent.get(previous) === result;
-    },
+    matchesPrimary(event: PublicGameEvent, part: PublicChroniclePart) { return exact(event.eventId) === part; },
   };
 }
 
@@ -97,7 +74,7 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
   const projection = projectChronicleSequences(events);
   const { sequences, diagnostics, byEventId, rejectedGroups } = projection;
   const rollConflicts = turnStartTagRollRejectedClaims(rejectedGroups);
-  const resultLists = chronicleResultListPresentation(events, sequences, cards, language);
+  const resultLists = chronicleResultListPresentation(events, sequences, cards, language, chroniclePrimaryPresentation(projection).matchesPrimary);
   const hqRenderable = (event: PublicGameEvent) => {
     const facts = discardPriceHqFacts(event);
     // Structural callers deliberately have no catalog. Panel callers supply
@@ -141,10 +118,8 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     const hasSearch = hasRevealedSearchInstallClaim(event);
     const hasHq = ["discardPriceHqSource", "discardPriceHqPaidDefinitionId", "discardPriceHqValue", "discardPriceHqCount", "discardPriceHqStage"].some(key => p[key] !== undefined) ||
       (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part => part?.receipt?.kind === "discardPriceHq"));
-    const hasInspectionPrimary = p.hiddenZoneAction === "p3_37_look_top_stack_take_matching" ||
-      p.hiddenZoneAction === "stack_inspection_remainder";
-    const hasInspection = hasInspectionPrimary || p.stackInspectionResults !== undefined ||
-      (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part => part?.receipt?.kind === "stackInspection"));
+    const hasInspectionPrimary = hasStackInspectionPrimary(event);
+    const hasInspection = hasStackInspectionClaim(event);
     if (!hasSearch && !hasHq && !hasInspection && !gain && !withdrawal && !p.chronicleParts && !p.crashEverettChoiceOpened && p.crashEverettDisposition === undefined && !hasRoll) continue;
     const order = byEventId.get(eventId)?.map(step => step.part.receipt.kind) ?? [];
     const claims = Array.isArray(p.chronicleParts)
@@ -159,7 +134,8 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
       else {
         const valid = (Array.isArray(p.chronicleParts) ? p.chronicleParts : [])
           .map(readPublicChroniclePart).filter(part => part?.receipt.kind === "stackInspection" && readStackInspectionReceipt(event, part));
-        if (!valid.length || (hasInspectionPrimary && valid.filter(part => part && inspectionPrimaryMatches(event, part)).length !== 1))
+        if (!valid.length || valid.some(part=>part && !stackInspectionRenderable(event,part,cards,language)) ||
+            (hasInspectionPrimary && valid.filter(part => part && inspectionPrimaryMatches(event, part)).length !== 1))
           diagnose("invalid_receipt");
       }
     }

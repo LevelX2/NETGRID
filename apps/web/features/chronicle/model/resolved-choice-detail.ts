@@ -15,7 +15,6 @@ export function resolvedChoiceDetail({
     !summary ||
     summary.kind === "privateLook" ||
     summary.kind === "overload" ||
-    summary.kind === "inspection" ||
     summary.kind === "normalAdvance"
   )
     return;

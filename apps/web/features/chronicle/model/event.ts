@@ -14,6 +14,8 @@ import { groupLabelFor } from "./grouping";
 import { applyCounterDetails } from "./counters";
 import { applyInstallationDetails } from "./installation";
 import { citySurveillanceChronicleDetails } from "./card-summary";
+import { hasStackInspectionPrimary, formatChronicleResultList, stackInspectionLocalActionUse } from "./result-list";
+import { chronicleSequencePresentation } from "./sequence-presentation";
 
 export function formatChronicleEvent(
   event: ChoiceEvent,
@@ -54,6 +56,52 @@ export function formatChronicleEvent(
   if (rig) return action === "resolve_choice" ? { ...rig, hasProjectedOutcome: true } : rig;
   const hardware = traceHardwareSelection(event, normalized);
   if (hardware) return action === "resolve_choice" ? { ...hardware, hasProjectedOutcome: true } : hardware;
+  // The legacy direct primary is also presented by the same Shared/list
+  // owner. A single-event caller cannot manufacture a missing predecessor.
+  // Panel already passes its established projection and renders each list separately.
+  if (!event.stackInspectionPrimaryHandled && hasStackInspectionPrimary(event)) {
+    const sequence = chronicleSequencePresentation([event], normalized.cardPresentationsById);
+    const claims = sequence.resultLists.claimsByEvent.get(event.eventId);
+    const plans = (sequence.resultLists.listsByAnchor.get(event.eventId) ?? []).filter(plan =>
+      plan.steps[0]?.step.part === claims?.inspectionPrimary);
+    if (plans.length !== 1 || !claims?.inspectionPrimary) {
+      const actionUse=stackInspectionLocalActionUse(event,t);
+      // The normal semantic owner may format independent facts, but the
+      // presentation copy has already marked the rejected inspection primary
+      // as handled. It cannot reconstruct an inspection list from flat aliases.
+      const ordinary=formatSemanticChronicleEvent(sequence.present(event),side,normalized);
+      return {
+        id:String(event.eventId),category:"system",importance:"important",visibility:"redacted",
+        diagnostic:"stack-inspection-invalid",hasProjectedOutcome:true,
+        title:t("panel.sequenceInvalid",{eventId:event.eventId}),chips:[],cardDetailLines:[],groupLabel:t("category.system"),
+        ...(actionUse && {actionUse}),
+        ...(!ordinary.diagnostic && ordinary.hasProjectedOutcome===true && {description:ordinary.title}),
+        ...(!ordinary.diagnostic && ordinary.resultLines?.length && {resultLines:ordinary.resultLines}),
+      };
+    }
+    const plan = plans[0]!;
+    const item = formatChronicleResultList(plan,normalized.cardPresentationsById,t);
+    const localContinuationAction=action==="resolve_choice" ? stackInspectionLocalActionUse(event,t) : undefined;
+    const ordinary = formatSemanticChronicleEvent(sequence.present(event),side,{
+      ...normalized,...(plan.ownsAction && {resultListOwnsAction:true,resultListSourceDefinitionId:plan.sourceDefinitionId}),
+      ...(plan.ownsInstallation && {resultListInstallationSourceDefinitionId:plan.sourceDefinitionId}),
+      ...(action==="resolve_choice" && {actionUse:localContinuationAction??null}),
+    });
+    // A standalone inspection continuation cannot inherit an earlier paid
+    // action from its formatting context, even when its own claim is valid.
+    if (action==="resolve_choice") {
+      if (localContinuationAction) ordinary.actionUse=localContinuationAction;
+      else delete ordinary.actionUse;
+    }
+    if (ordinary.diagnostic) return ordinary;
+    // A real installation or other independent action remains the primary
+    // action; the actual inspection rows are appended instead of replacing it.
+    if (!plan.ownsAction && action !== "resolve_choice")
+      return {...ordinary,...(item.actionUse && !ordinary.actionUse && {actionUse:item.actionUse}),resultLines:[...(ordinary.resultLines??[]),...(item.resultLines??[])]};
+    if (ordinary.hasProjectedOutcome === true)
+      return {...ordinary,...(item.actionUse && !ordinary.actionUse && {actionUse:item.actionUse}),resultLines:[...(ordinary.resultLines??[]),...(item.resultLines??[])]};
+    return {...item,...(ordinary.actionUse && !item.actionUse && {actionUse:ordinary.actionUse})};
+  }
   return formatSemanticChronicleEvent(event, side, normalized);
 }
 

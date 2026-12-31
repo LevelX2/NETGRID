@@ -3776,6 +3776,10 @@
   },
   "Chronicle": {
     "resultList": {
+      "inspectionEmpty": "The stack was empty.",
+      "inspectionLooked": "Privately looked at the top {count, plural, one {card} other {# cards}} of the stack.",
+      "inspectionOpen": "Selection from inspected cards pending.",
+      "inspectionNoRemainder": "No cards remaining.",
       "gripTrashed": "{count, plural, one {# card from grip trashed} other {# cards from grip trashed}}",
       "searchOpen": "Stack search: selection pending",
       "heapSearchOpen": "Heap search: selection pending",

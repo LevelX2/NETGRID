@@ -63,64 +63,6 @@ export function stackAndHeapSearchDetail(
   }
   const stackInstall =
     hidden === "search_stack" && s("searchDestination") === "install_program";
-  if (hidden === "stack_inspection_remainder")
-    return say("stackInspectionOrdered", {
-      count: known(n("stackRemainderCount")),
-    });
-  if (hidden === "p3_37_look_top_stack_take_matching") {
-    const count = n("takenCardCount");
-    const looked = n("privateLookCount");
-    if (count === undefined || looked === 0)
-      return say(
-        action === "install_card"
-          ? "stackInspectionInstalled"
-          : "stackInspectionOpened",
-        { count: known(looked) },
-      );
-    const cards = titles("publicRevealDefinitionIds");
-    const paid = n("paidCredits");
-    if (cards.length !== count || (count > 0 && paid === undefined))
-      throw Error("chronicle_stack_inspection_result_unbound");
-    const joined =
-      action === "install_card" ||
-      facts.event.choiceSummary?.kind === "inspection";
-    const result = joined
-      ? say(
-          action === "install_card"
-            ? "stackInspectionInstalled"
-            : "stackInspectionOpened",
-          { count: known(looked) },
-        )
-      : say(count ? "stackInspectionTaken" : "stackInspectionDeclined", {
-          cards: cards.join(", "),
-          count,
-          paid: known(paid),
-        });
-    if (joined) {
-      result.title +=
-        " " +
-        detail(count ? "stackInspectionAdded" : "stackInspectionSkipped", {
-          cards: cards.join(", "),
-          count,
-        });
-      if (paid)
-        result.title +=
-          " " + t("effect.creditsPaidChip", { amount: paid }) + ".";
-    }
-    const remainder = n("stackRemainderCount");
-    if (remainder !== undefined && remainder > 0)
-      result.title +=
-        " " +
-        detail(
-          b("stackRemainderPending")
-            ? "stackInspectionOrderPending"
-            : "stackInspectionBottomDone",
-          { count: remainder },
-        );
-    else if (b("shufflePerformed") && joined)
-      result.title += " " + detail("stackShuffled");
-    return result;
-  }
   if (hidden === "sneak_preview_choose_source")
     return say("sneakSource", {
       zone:

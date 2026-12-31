@@ -1,11 +1,12 @@
-import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { accessibleCreditText } from "../test-utils/markup";
 import { presentation } from "../test-utils/chronicle-run-start";
 import {
   applyMatchActionOffer,
   buildMatchPlayerOffer,
   getPlayerView,
+  replayEvents, hashState,
 } from "@netgrid/engine";
+import { toPublicEvent } from "../../../packages/engine/src/game/view/public-event-view";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
@@ -26,16 +27,17 @@ import {
   cardCounter,
   setCardCounter,
 } from "../../../packages/engine/src/game/state/turn-flags-counters";
+import * as engineCards from "@netgrid/cards/engine";
 import * as registry from "../../../packages/engine/src/card-implementations/registry";
 import { CardChoicePanel } from "../features/actions/CardChoicePanel";
 import { cardChoiceOrderBadge } from "../features/actions/card-choice-order-badge";
 import { CatalogCardPresentationsProvider } from "../features/catalog/catalog-card-presentations";
 import { CardImagePreferenceContext } from "../features/cards/card-display-settings";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import { chronicleSequencePresentation } from "../features/chronicle/model/sequence-presentation";
 import {
   chronicleEventProjectionPlan,
   formatChronicleEvent,
-  formatChronicleEffectItems,
   type ChronicleTranslate,
 } from "./chronicle";
 import de from "../messages/de.json";
@@ -43,6 +45,11 @@ import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 
 import { cardSpec as pico } from "../../../packages/cards/src/specs/maintenance-window/mw_r67_pico-t-5-component-tester.card-spec";
+vi.mock("@netgrid/cards/engine", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@netgrid/cards/engine")>();
+  return {...actual, engineCardByDefinitionId:vi.fn(actual.engineCardByDefinitionId)};
+});
+const originalEngineCard = vi.mocked(engineCards.engineCardByDefinitionId).getMockImplementation()!;
 const messages = { de, en, fr };
 const inspected = pico.engine.lifecycle.on_install[0]!.count;
 const plain = (s: string) =>
@@ -55,6 +62,7 @@ beforeEach(() => vi.stubGlobal("document", { body: {} }));
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  vi.mocked(engineCards.engineCardByDefinitionId).mockImplementation(originalEngineCard);
 });
 
 it.each(
@@ -65,7 +73,9 @@ it.each(
 )(
   "presents native and numbered choices and chronology in $locale at price $costPerTaken, cap $maxTaken",
   ({ locale, costPerTaken, maxTaken }) => {
+    const stock = costPerTaken === pico.engine.lifecycle.on_install[0]!.costPerTaken && maxTaken === pico.engine.lifecycle.on_install[0]!.maxTaken;
     const original = registry.cardImplementationForDefinitionId;
+    if (!stock) {
     vi.spyOn(registry, "cardImplementationForDefinitionId").mockImplementation(
       (id) => {
         const rule = original(id);
@@ -84,6 +94,15 @@ it.each(
             };
       },
     );
+    // Parameter variants are deliberately synthetic: keep the canonical CardSpec
+    // lifecycle authority consistent with the fixture registry, not the Engine validation.
+    vi.mocked(engineCards.engineCardByDefinitionId).mockImplementation(id=>{
+      const card=originalEngineCard(id);
+      if (id!==1236) return card;
+      return {...card!,engine:{...card!.engine,lifecycle:{...card!.engine.lifecycle,
+        on_install:card!.engine.lifecycle!.on_install!.map(effect=>effect.kind==="look_top_stack_take_matching"?{...effect,costPerTaken,maxTaken}:effect)}}};
+    });
+    }
     const presentations = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -119,6 +138,7 @@ it.each(
           state.runner.heap.push(id);
           state.cardInstances[id]!.zone = { side: "runner", zone: "heap" };
         }
+      const initial=state;
       const before = state.eventLog.length;
       state = apply(
         state,
@@ -218,54 +238,36 @@ it.each(
         expect(state.runner.stack.slice(-orderedIds.length)).toEqual(orderedIds);
         expect(state.pendingChoice).toBeUndefined();
       }
-      for (const side of ["runner", "corp"] as const) {
-        const events = getPlayerView(state, side).publicEvents.slice(before);
-        const titles = events.map(
-          (e) =>
-            formatChronicleEvent(e, side, {
-              translate,
-              cardPresentationsById: presentations,
-            }).title,
-        );
-        expect(titles).toHaveLength(mode === "empty" ? 1 : 3);
-        for (const title of titles)
-          expect(title).toContain(presentations[1236]!.title);
-        if (mode === "empty")
-          expect(titles[0]).toMatch(
-            /Stack war leer|stack was empty|pile était vide/,
-          );
-        else
-          expect(titles[0]).toContain(
-            {
-              de: `${inspected} Stackkarten`,
-              en: `${inspected} cards`,
-              fr: `${inspected} premières cartes`,
-            }[locale],
-          );
+      const native=state.eventLog.slice(before);
+      const replay=replayEvents(initial,native);
+      expect(replay.ok).toBe(true);
+      expect(hashState(replay.state)).toBe(hashState(state));
+      for (const side of ["runner", "corp", "observer"] as const) {
+        const events = side==="observer"?native.map(toPublicEvent):getPlayerView(state, side).publicEvents.slice(-native.length);
+        const replayPublic=side==="observer"?replay.state.eventLog.slice(-native.length).map(toPublicEvent):getPlayerView(replay.state,side).publicEvents.slice(-native.length);
+        expect(replayPublic).toEqual(events);
+        const items = events.map(e => formatChronicleEvent(e,side,{
+          translate,cardPresentationsById:presentations,
+        }));
+        expect(items).toHaveLength(mode === "empty" ? 1 : 3);
+        for (const item of items) {
+          expect(item.title).toContain(presentations[1236]!.title);
+          expect(item.diagnostic).toBeUndefined();
+        }
+        expect(items[0]!.resultLines?.some(row=>row.text===translate(mode==="empty"?
+          "resultList.inspectionEmpty":"resultList.inspectionLooked",mode==="empty"?undefined:{count:inspected}))).toBe(true);
         if (mode !== "empty") {
           const rest = mode === "take" ? inspected - maxTaken : inspected;
-          expect(titles[2]!.replace(presentations[1236]!.title, "")).toMatch(
-            new RegExp(`\\b${rest}\\b`),
-          );
+          expect(items[2]!.resultLines?.some(row=>row.text===translate("details.stackInspectionBottomDone",{count:rest}))).toBe(true);
           if (mode === "take") {
-            expect(events[1]!.publicPayload.paidCredits).toBe(
-              costPerTaken * maxTaken,
-            );
-            expect(titles[1]).toContain(
-              translate("details.stackInspectionTaken", {
-                subject: translate(
-                  side === "runner" ? "actor.you" : "actor.runner",
-                ),
-                source: presentations[1236]!.title,
-                cards: shownCards,
-                count: maxTaken,
-                paid: costPerTaken * maxTaken,
-              }),
-            );
+            expect(events[1]!.publicPayload.paidCredits).toBe(costPerTaken * maxTaken);
+            expect(items[1]!.resultLines?.map(row=>row.text)).toContain(translate("details.stackInspectionAdded",{
+              cards:shownCards,count:maxTaken}));
+            expect(items[1]!.resultLines?.map(row=>row.text)).toContain(translate("resultList.paid",{amount:costPerTaken*maxTaken}));
           }
         }
         // Synthetic exchange at one step of the real three-event inspection.
-        if (mode === "take" && !costPerTaken) {
+        if (mode === "take" && !costPerTaken && side!=="observer") {
           const ui = presentation(listPublicCardViews(), locale, side);
           const trade = translate("details.runnerBadPublicityCreditSwap", {
             source: presentations[1069]!.title, amount: 2, gained: 6,
@@ -283,7 +285,7 @@ it.each(
           }
         }
         const originalEvents = structuredClone(events);
-        const render = (length: number, detailMode: "simple" | "full") => {
+        const render = (length: number, detailMode: "simple" | "medium" | "full", sourceEvents=events) => {
           const html = renderToStaticMarkup(
             <IntlProvider
               locale={locale}
@@ -291,7 +293,7 @@ it.each(
               timeZone="UTC"
             >
               <ChroniclePanel
-                events={events.slice(0, length)}
+                events={sourceEvents.slice(0, length)}
                 side={side}
                 cardDetailsById={{}}
                 cardPresentationsById={presentations}
@@ -302,50 +304,45 @@ it.each(
               />
             </IntlProvider>,
           );
-          expect(chronicleEventProjectionPlan(events.slice(0, length)).suppressedEventIds.size).toBe(length - 1);
+          expect(chronicleEventProjectionPlan(events.slice(0, length)).suppressedEventIds.size).toBe(0);
           const rendered = plain(html);
+          const sourceTitle=presentations[1236]!.title;
+          const headings=[...html.matchAll(/<strong>([\s\S]*?)<\/strong>/g)].map(m=>plain(m[1]!)).filter(title=>title.includes(sourceTitle));
+          expect(headings).toHaveLength(1);
+          expect(headings[0]!.split(sourceTitle)).toHaveLength(2);
           for (const id of [591, 227, 381])
             expect(rendered).not.toContain(presentations[id]!.title);
-          expect(rendered).not.toMatch(
-            /Auswahl aufgelöst|Choice resolved|Choix résolu/,
-          );
-          const title = html.match(/<strong>([\s\S]*?)<\/strong>/)![1]!;
+          expect(rendered).not.toMatch(/Auswahl aufgelöst|Choice resolved|Choix résolu/);
           const taken = mode === "take" && length > 1 ? maxTaken : 0;
-          const shownTitle = plain(title);
           for (const id of [668, 1236].slice(0, taken))
-            expect(shownTitle).toContain(presentations[id]!.title);
-          if (!taken) expect(shownTitle).not.toContain(presentations[668]!.title);
-          return plain(title);
+            expect(rendered).toContain(presentations[id]!.title);
+          if (!taken) expect(rendered).not.toContain(presentations[668]!.title);
+          expect(html.match(/class="turnActionBadge /g)).toHaveLength(1);
+          expect(html.match(new RegExp(`data-read-key="${events[0]!.eventId}:results:`,"g"))).toHaveLength(1);
+          return {html,rendered};
         };
-        for (const detailMode of ["simple", "full"] as const) {
-          expect(render(1, detailMode)).toBe(titles[0]);
+        for (const detailMode of ["simple", "medium", "full"] as const) {
+          const opening=render(1,detailMode);
+          expect(render(1,detailMode,replayPublic).html).toBe(opening.html);
+          expect(opening.rendered).toContain(translate("details.installCost",{total:0}));
+          expect(opening.rendered).toContain(translate(mode==="empty"?"resultList.inspectionEmpty":"resultList.inspectionLooked",
+            mode==="empty"?undefined:{count:inspected}));
           if (mode === "empty") continue;
-          const count = mode === "take" ? maxTaken : 0;
-          const result = count
-            ? translate("details.stackInspectionAdded", {
-                cards: shownCards,
-                count,
-              })
-            : translate("details.stackInspectionSkipped");
-          const paid = count * costPerTaken;
-          const payment = paid
-            ? " " + translate("effect.creditsPaidChip", { amount: paid }) + "."
-            : "";
-          const cost = translate("details.installCost", { total: 0 });
-          expect(titles[0]!.endsWith(" " + cost)).toBe(true);
-          const opening = titles[0]!.slice(0, -cost.length - 1);
-          const summary = `${opening} ${result}${payment}`;
-          const remaining = { count: inspected - count };
-          expect(render(2, detailMode)).toBe(
-            summary +
-              " " +
-              translate("details.stackInspectionOrderPending", remaining) + " " + cost,
-          );
-          expect(render(3, detailMode)).toBe(
-            summary +
-              " " +
-              translate("details.stackInspectionBottomDone", remaining) + " " + cost,
-          );
+          expect(opening.html).toContain('data-result-status="open"');
+          const count=mode==="take"?maxTaken:0;
+          const selected=render(2,detailMode), completed=render(3,detailMode);
+          expect(render(2,detailMode,replayPublic).html).toBe(selected.html);
+          expect(render(3,detailMode,replayPublic).html).toBe(completed.html);
+          const result=count?translate("details.stackInspectionAdded",{cards:shownCards,count}):translate("details.stackInspectionSkipped");
+          for (const display of [selected,completed]) {
+            expect(display.rendered).toContain(result);
+            if(count) expect(display.rendered).toContain(translate("resultList.paid",{amount:count*costPerTaken}));
+            expect(display.rendered).toContain(translate("details.installCost",{total:0}));
+          }
+          expect(selected.rendered).toContain(translate("details.stackInspectionOrderPending",{count:inspected-count}));
+          expect(selected.html).toContain('data-result-status="open"');
+          expect(completed.rendered).toContain(translate("details.stackInspectionBottomDone",{count:inspected-count}));
+          expect(completed.html).not.toContain('data-result-status="open"');
         }
         expect(events).toEqual(originalEvents);
       }
@@ -396,14 +393,12 @@ it.each(
       const effect = event.publicPayload.resolvedEffects!.find(
         (e) => e.kind === "look_top_stack_take_matching",
       )!;
-      const item = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, translate).find((i) => i.id === `${event.eventId}:effect:${effect.effectId}`)!;
-      expect(item.title).toBe(
-        translate("details.stackInspectionOpened", {
-          subject: translate(side === "runner" ? "actor.you" : "actor.runner"),
-          source: presentations[1236]!.title,
-          count: inspected,
-        }),
-      );
+      const projected=chronicleSequencePresentation([event],presentations,locale);
+      const list=projected.resultLists.listsByAnchor.get(event.eventId)?.find(plan=>
+        plan.steps.some(({step})=>step.part.receipt.kind==="stackInspection"));
+      expect(list?.sourceDefinitionId).toBe(1236);
+      expect(list?.ownsAction).toBe(false);
+      expect(projected.present(event).publicPayload.resolvedEffects?.some(e=>e.effectId===effect.effectId)).toBe(false);
       const html = plain(
         renderToStaticMarkup(
           <IntlProvider
@@ -424,10 +419,9 @@ it.each(
           </IntlProvider>,
         ),
       );
-      const grouped = withChroniclePresentationForTest(event, presentation => formatChronicleEffectItems(presentation.event, presentation.side, presentation.cards, presentation.translate, presentation.context), side, presentations, translate, { omitTurnActorPrefix: true }).find((entry) => entry.id === item.id)!;
-      expect(grouped.title).toContain(presentations[1236]!.title);
-      expect(grouped.title).toContain(String(inspected));
-      expect(html).toContain(grouped.title);
+      expect(html).toContain(presentations[1236]!.title);
+      expect(html).toContain(translate("resultList.inspectionLooked",{count:inspected}));
+      expect(html).toContain(translate("resultList.inspectionOpen"));
       for (const id of [591, 602, 227, 381])
         expect(html).not.toContain(presentations[id]!.title);
     }
@@ -460,19 +454,20 @@ it("keeps unrelated or interrupted stack inspections separate", () => {
         ...next,
         publicPayload: { ...next.publicPayload, ...changes },
       };
-      expect(
-        chronicleEventProjectionPlan([previous, mismatched]).suppressedEventIds
-          .size,
-      ).toBe(0);
+      const history=[previous,mismatched];
+      const display=chronicleSequencePresentation(history);
+      expect(display.resultLists.claimsByEvent.get(previous.eventId)?.inspectionPrimary).toBeDefined();
+      expect(display.resultLists.claimsByEvent.get(next.eventId)?.inspectionPrimary).toBeUndefined();
+      expect(display.diagnostics.some(d=>d.eventId===next.eventId && d.code==="invalid_receipt")).toBe(true);
+      // A consistent closed local receipt is still factual, but the wrong
+      // legacy primary is not claimed or used to establish a continuation.
+      expect([...display.resultLists.listsByAnchor.values()].flat().flatMap(list=>list.steps.map(step=>step.event.eventId))).toContain(next.eventId);
     }
-    expect(
-      chronicleEventProjectionPlan([
-        previous,
-        {
-          ...next,
-          stateVersionBefore: previous.stateVersionBefore,
-        },
-      ]).suppressedEventIds.size,
-    ).toBe(0);
+    const interrupted=[previous,{...next,stateVersionBefore:previous.stateVersionBefore}];
+    const display=chronicleSequencePresentation(interrupted);
+    expect(display.resultLists.claimsByEvent.get(previous.eventId)?.inspectionPrimary).toBeUndefined();
+    expect(display.resultLists.claimsByEvent.get(next.eventId)?.inspectionPrimary).toBeUndefined();
+    expect([...display.resultLists.listsByAnchor.values()].flat().flatMap(list=>list.steps.map(step=>step.event.eventId))).not.toContain(next.eventId);
+    expect(display.diagnostics.some(d=>d.eventId===next.eventId && d.code==="binding_mismatch")).toBe(true);
   }
 });

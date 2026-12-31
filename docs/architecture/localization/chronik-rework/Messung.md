@@ -116,4 +116,37 @@ Nach Abgleich mit main `39a81b67ff983fe7996d00baf6dac19be84300d9`:
 138 Modelldateien/27.241 Zeilen. Die zusätzlichen 16 Produktzeilen und 341
 Testzeilen der Agenda-Gewinnchronik stammen unabhängig aus main; b bleibt
 bei +112 Modellzeilen. Keine Gesamtreduktion und keine Verlagerung als Einsparung. Die vollständige
-gemeinsame Familien-Ergebnisliste folgt in c.
+gemeinsame Familien-Ergebnisliste ist mit c nachgewiesen.
+
+
+### Gemeinsame Stack-Inspektionsliste (CHR-06b.1c, N2 abgenommen)
+
+Feste Paketbasis `6391c4b44001044970b60d5ee1118ce02d8df523`, Original-
+N2-Ergebnisbaum `24a10675b9b6af20ed012df495fc28cf24225a82`.
+Codex hat 21 direkt betroffene Webfälle frisch ausgeführt: zwölf native und
+neun kontrollierte synthetische Varianten. Alle grün. Die frühere kombinierte
+Gegenprobe einer unabhängigen Aktionsmarke mit ungültigem Inspektionsbeleg ist
+in DE/EN/FR grün; direkte Kontextordinal-Gegenproben verhindern erfundene oder
+ersetzte Marken. Kontrollierte Kombinationen sind keine neuen nativen Partien.
+
+Vier reale Profile mit nativen Aktionen/Choices, tatsächlichem Replay-Endhash,
+öffentlichen Ereignissen und Panel-Markup in 27 Sprach-/Sicht-/Moduskombinationen.
+Stock-Pico unverändert; zusätzliche Preis-/Cap-/On-play-Parameter synthetisch.
+14 Engine-, drei Shared- und ein Katalognachweis aus N1 sind über 25
+unveränderte Quellblobs gebunden wiederverwendet, nicht erneut ausgeführt.
+Die 133 älteren Transport-/Faktenbelege werden nicht zur neuen Testzahl addiert.
+Keine Browserbedienungs-, Gesamt- oder Performanceabnahme.
+
+Der lokale TypeScript-API-Vergleich verwendet unveränderte strikte Weboptionen,
+14 Fachroots und zwei vorhandene Deklarationen samt 3.641 Programmdateien.
+Die ursprünglichen Git-Quellen werden ausschließlich im Baseline-Compilerhost
+überlagert; der Produktworktree bleibt auf N2. Basis und Kandidat liefern exakt
+dieselben zehn vorbestehenden TS2345-Diagnosen, keine neue Diagnose.
+Dies ist kein global grüner Typecheck. Einzelheiten und Originale bleiben im
+privaten gebundenen Abnahmejournal; kein breiter Paketlauf.
+
+138 Modell-TS/TSX-Dateien ohne Tests: 27.241 → 27.229 physische Zeilen (−12).
+Ausgang 25.677, weiterhin +1.552. Das gesamte Produkt wächst dagegen:
+15 Produktpfade +198/−180, netto +18; zwei Testpfade +534/−138. Dokumentation
+wird getrennt im Git-Diff geführt. Panel und Kataloge außerhalb des Modells
+zählen zur Produktbilanz. Keine Gesamtreduktion und keine Verlagerung als Einsparung.

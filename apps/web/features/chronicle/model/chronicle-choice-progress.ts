@@ -1,9 +1,7 @@
 import { corpDrawReplacement, corpDrawResultEffect } from "./chronicle-corp-draw";
 import { quantity } from "./detail-payload";
-import { chroniclePrimaryPresentation } from "./sequence-presentation";
 import {
   isCardDefinitionId,
-  projectChronicleSequences,
   type MatchEventId,
   type PublicEventPayload,
   type PublicGameEvent,
@@ -23,18 +21,11 @@ export type ChronicleChoiceProgressProjection = {
 /** Projects completed public choices; the engine journal stays unchanged. */
 export function chronicleChoiceProgressProjection(
   events: readonly PublicGameEvent[],
-  primary = chroniclePrimaryPresentation(projectChronicleSequences(events)),
 ): ChronicleChoiceProgressProjection {
   const eventOverridesById: Record<MatchEventId, ChoiceEvent> = {};
   const supersededByEventId: Record<MatchEventId, MatchEventId> = {};
   const openedTurnStartOrders = new Map<string, PublicGameEvent>();
-  const baseDisplay = (event: PublicGameEvent): ChoiceEvent => {
-    const ids = primary.ownedEffects(event);
-    return ids ? { ...event, primaryClaimedEffectIds: ids } : event;
-  };
   for (const event of events) {
-    const display = baseDisplay(event);
-    if (display !== event) eventOverridesById[event.eventId] = display;
     const resolved = event.publicPayload.turnStartOrderResolved;
     if (resolved) {
       const previous = openedTurnStartOrders.get(
@@ -48,7 +39,7 @@ export function chronicleChoiceProgressProjection(
         delete publicPayload.runnerStartOrderOpened;
         delete publicPayload.runnerStartOrderSourceDefinitionIds;
         delete publicPayload.runnerStartOrderHiddenSourceCount;
-        eventOverridesById[previous.eventId] = { ...(eventOverridesById[previous.eventId] ?? baseDisplay(previous)), publicPayload };
+        eventOverridesById[previous.eventId] = { ...(eventOverridesById[previous.eventId] ?? previous), publicPayload };
       }
     }
     const opened = event.publicPayload.turnStartOrderOpened;
@@ -58,9 +49,8 @@ export function chronicleChoiceProgressProjection(
   for (let index = 1; index < events.length; index += 1) {
     const originalPrevious = events[index - 1]!;
     const originalResult = events[index]!;
-    const previous = baseDisplay(originalPrevious);
-    const result = baseDisplay(originalResult);
-    const hasBoundPrimaryContinuation = primary.hasContinuation(originalPrevious.eventId, originalResult.eventId);
+    const previous = originalPrevious;
+    const result = originalResult;
     if (
       result.eventId !== previous.eventId + 1 ||
       result.stateVersionBefore !== previous.stateVersionAfter ||
@@ -260,54 +250,7 @@ export function chronicleChoiceProgressProjection(
     projectResolvedChoice(previous, result, {
       eventOverridesById,
       supersededByEventId,
-    }, hasBoundPrimaryContinuation);
-
-    if (
-      sameActor &&
-      progress.actor === "runner" &&
-      progress.hiddenZoneAction === "p3_37_look_top_stack_take_matching" &&
-      sameSource("sourceDefinitionId") &&
-      hasBoundPrimaryContinuation &&
-      !hasSeparateOutcome(progress, previous.primaryClaimedEffectIds) &&
-      !hasSeparateOutcome(outcome, result.primaryClaimedEffectIds)
-    ) {
-      const taken = outcome.takenCardCount;
-      const remaining = outcome.stackRemainderCount;
-      if (
-        (progress.actionType ?? previous.type) === "install_card" &&
-        progress.takenCardCount === undefined &&
-        outcome.hiddenZoneAction === progress.hiddenZoneAction &&
-        progress.privateLookCount === outcome.privateLookCount &&
-        typeof taken === "number" &&
-        typeof remaining === "number" &&
-        taken + remaining === progress.privateLookCount &&
-        typeof outcome.stackRemainderPending === "boolean"
-      ) {
-        const { resolvedEffects: _effects, chronicleParts: _parts, stackInspectionResults: _facts, ...primary } = progress;
-        combine({
-          ...primary,
-          ...outcome,
-          actionType: "install_card",
-          creditChanges: [...(progress.creditChanges ?? []), ...(outcome.creditChanges ?? [])],
-        });
-      } else if (
-        (progress.actionType ?? previous.type) === "resolve_choice" &&
-        progress.stackRemainderPending === true &&
-        outcome.hiddenZoneAction === "stack_inspection_remainder" &&
-        outcome.stackRemainderPending === false &&
-        !outcome.creditChanges?.length &&
-        typeof remaining === "number" &&
-        remaining === progress.stackRemainderCount
-      ) {
-        // Carry the installation and the public reveal through the private ordering.
-        const selection = eventOverridesById[previous.eventId] ?? previous;
-        const { resolvedEffects: _effects, chronicleParts: _parts, stackInspectionResults: _facts, ...primary } = selection.publicPayload;
-        combine({ ...primary, stackRemainderPending: false,
-          ...(outcome.chronicleParts && {chronicleParts:outcome.chronicleParts}),
-          ...(outcome.stackInspectionResults && {stackInspectionResults:outcome.stackInspectionResults}),
-        });
-      }
-    }
+    });
 
     if (
       progress.scoreBuildStatus === "choice" &&

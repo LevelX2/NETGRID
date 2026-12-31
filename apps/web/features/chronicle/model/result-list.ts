@@ -1,10 +1,11 @@
 import {
-  isCardDefinitionId, readPublicChroniclePart, readRevealedSearchInstallReceipt, publicEventIdentity,
+  isCardDefinitionId, readPublicChroniclePart, readRevealedSearchInstallReceipt, readStackInspectionReceipt, publicEventIdentity,
   type CardDefinitionId,
   type ChronicleSequence,
   type ChronicleStep,
   type MatchEventId,
   type PublicGameEvent,
+  type PublicChroniclePart,
   type PublicResolvedGameEffect,
 } from "@netgrid/shared";
 import { publicCardTitle, type PublicCardPresentationsById } from "../../cards/public-card-presentation";
@@ -23,6 +24,8 @@ export type ResultListPlan = {
   anchor: PublicGameEvent;
   startId: number;
   ownsAction: boolean;
+  /** The existing real installation entry already owns this public source. */
+  ownsInstallation?: true;
   steps: { step: ChronicleStep; event: PublicGameEvent }[];
 };
 type Claims = {
@@ -32,6 +35,7 @@ type Claims = {
   freeMaintenance: boolean;
   revealedSearchInstall: boolean;
   renderedSearchPrimary: boolean;
+  inspectionPrimary?: PublicChroniclePart;
   ownsAction: boolean;
   actionSourceDefinitionId?: CardDefinitionId;
 };
@@ -44,6 +48,22 @@ function exactEffect(event: PublicGameEvent, id: number) {
   return event.publicPayload.resolvedEffects?.find(effect => effect.effectId === id);
 }
 /** Recognise the scoped contract even when its current receipt is damaged. */
+export function hasStackInspectionPrimary(event: PublicGameEvent) {
+  return event.publicPayload.hiddenZoneAction === "p3_37_look_top_stack_take_matching" ||
+    event.publicPayload.hiddenZoneAction === "stack_inspection_remainder";
+}
+export function hasStackInspectionClaim(event: PublicGameEvent) {
+  return hasStackInspectionPrimary(event) || event.publicPayload.stackInspectionResults !== undefined ||
+    (Array.isArray(event.publicPayload.chronicleParts) && event.publicPayload.chronicleParts.some(part=>part?.receipt?.kind==="stackInspection"));
+}
+/** An independently paid current action is a fact of the scoped event, not
+ * a consequence of accepting the inspection receipt or a carried-over badge. */
+export function stackInspectionLocalActionUse(event: PublicGameEvent, translate?: ChronicleTranslate) {
+  const p=event.publicPayload;
+  if (!hasStackInspectionClaim(event) || (p.actor!=="runner" && p.actor!=="corp") ||
+      (p.actionType!==undefined && p.actionType!==event.type)) return;
+  return actionUseFromPayload(p,translate);
+}
 export function hasRevealedSearchInstallClaim(event: PublicGameEvent) {
   const p = event.publicPayload;
   return p.revealedSearchInstall === true || p.drawInstallFromSearch === true || (Array.isArray(p.chronicleParts) &&
@@ -161,8 +181,14 @@ export function revealedSearchInstallStandaloneTitle(event: PublicGameEvent, car
   } else parts.unshift(t("resultList.source",{source}));
   return parts.join(" · ");
 }
+export function stackInspectionRenderable(event: PublicGameEvent, part: PublicChroniclePart, cards?: PublicCardPresentationsById, language?: CardLanguage) {
+  const facts = readStackInspectionReceipt(event,part);
+  return !!facts && (!cards || [part.sourceDefinitionId,
+    ...(facts.phase === "selected" ? facts.foundDefinitionIds : [])].every(id => isCardDefinitionId(id) && !!publicCardTitle(id,cards,language)));
+}
 function supported(step: ChronicleStep, event: PublicGameEvent, cards?: PublicCardPresentationsById, language?: CardLanguage) {
   const receipt = step.part.receipt;
+  if (receipt.kind === "stackInspection") return stackInspectionRenderable(event,step.part,cards,language);
   if (receipt.kind === "revealedSearchInstall") return revealedSearchInstallRenderable(event, cards, language);
   if (receipt.kind === "exposure" || receipt.kind === "freeMaintenance") return true;
   if (receipt.kind !== "effect") return false;
@@ -173,13 +199,18 @@ function supported(step: ChronicleStep, event: PublicGameEvent, cards?: PublicCa
 export function chronicleResultListPresentation(
   events: readonly PublicGameEvent[], sequences: readonly ChronicleSequence[],
   cards?: PublicCardPresentationsById, language?: CardLanguage,
+  matchesPrimary?: (event: PublicGameEvent, part: PublicChroniclePart) => boolean,
 ) {
   const byId = new Map(events.map(event => [event.eventId, event]));
   const listsByAnchor = new Map<MatchEventId, ResultListPlan[]>();
   const claimsByEvent = new Map<MatchEventId, Claims>();
   const reactionByEvent = new Map<MatchEventId, PublicGameEvent>();
-  for (const sequence of sequences) {
-    if (sequence.condition !== "continuous" || !sequence.anchor) continue;
+  const presentations = sequences.flatMap(sequence =>
+    sequence.condition === "continuous" ? [sequence] :
+      sequence.steps.every(step=>step.part.receipt.kind==="stackInspection") ?
+        sequence.steps.map(step=>({steps:[step],condition:"continuous" as const,anchor:step.event})) : []);
+  for (const sequence of presentations) {
+    if (!sequence.anchor) continue;
     const first = sequence.steps[0]!;
     if (!isCardDefinitionId(first.part.sourceDefinitionId)) continue;
     const anchor = byId.get(sequence.anchor.eventId);
@@ -193,10 +224,16 @@ export function chronicleResultListPresentation(
     const action = anchor.publicPayload.actionType ?? anchor.type;
     const source = action === "activated_card_ability" ? anchor.publicPayload.sourceDefinitionId
       : anchor.publicPayload.cardDefinitionId;
-    const ownsAction = first.part.owner === anchor.publicPayload.actor &&
+    const ownsAction = first.part.step === 0 &&
+      (first.part.receipt.kind !== "stackInspection" || matchesPrimary?.(anchor,first.part) === true) &&
+      first.part.owner === anchor.publicPayload.actor &&
       first.part.sourceDefinitionId === source &&
       (action === "play_event" || action === "play_operation" || action === "activated_card_ability");
+    const ownsInstallation = first.part.step === 0 && first.part.receipt.kind === "stackInspection" &&
+      matchesPrimary?.(anchor,first.part) === true && action === "install_card" &&
+      anchor.publicPayload.actor === first.part.owner && anchor.publicPayload.cardDefinitionId === first.part.sourceDefinitionId;
     const plan: ResultListPlan = {
+      ...(ownsInstallation && {ownsInstallation:true}),
       sourceDefinitionId: first.part.sourceDefinitionId, owner: first.part.owner,
       anchor, startId: first.part.startId, ownsAction, steps: bound,
     };
@@ -214,6 +251,10 @@ export function chronicleResultListPresentation(
         claims.revealedSearchInstall = true;
         claims.renderedSearchPrimary = true;
         claims.actionSourceDefinitionId = plan.sourceDefinitionId;
+      }
+      if (receipt.kind === "stackInspection") {
+        if (matchesPrimary?.(event,step.part)) claims.inspectionPrimary = step.part;
+        if ("effectId" in receipt) claims.effectIds.add(receipt.effectId);
       }
       if (receipt.kind === "effect") claims.effectIds.add(receipt.effectId);
       if (receipt.kind === "freeMaintenance") {
@@ -255,6 +296,8 @@ export function chronicleResultListPresentation(
     claimsByEvent.set(event.eventId, claims);
   }
   function present(event: ChoiceEvent): ChoiceEvent {
+    const inspection = hasStackInspectionClaim(byId.get(event.eventId) ?? event);
+    if (inspection) event={...event,stackInspectionPrimaryHandled:true};
     const claims = claimsByEvent.get(event.eventId);
     if (!claims) return event;
     if (claims.revealedSearchInstall) event = withoutRevealedSearchInstallPrimary(event);
@@ -265,6 +308,25 @@ export function chronicleResultListPresentation(
       const remaining = payload.iceMeasurementChanges.filter((_, i) => !claims.measurementIndexes.has(i));
       if (remaining.length) payload.iceMeasurementChanges = remaining;
       else delete payload.iceMeasurementChanges;
+    }
+    if (claims.inspectionPrimary) {
+      // The accepted existing primary binding matches the closed receipt.
+      // Remove only its exact flat/nested mirrors, not independent effects.
+      const receipt = claims.inspectionPrimary.receipt;
+      if (receipt.kind !== "stackInspection") throw Error("chronicle_inspection_primary_unbound");
+      const phase = receipt.phase;
+      const keys = phase === "ordered" ? ["hiddenZoneAction","shufflePerformed","stackRemainderCount","stackRemainderPending"] as const :
+        phase === "selected" ? ["hiddenZoneAction","privateLookCount","takenCardCount","paidCredits",
+          "publicRevealKind","publicRevealDefinitionIds","shufflePerformed","stackRemainderCount","stackRemainderPending"] as const :
+        phase === "empty" ? ["hiddenZoneAction","privateLookCount","takenCardCount"] as const :
+          ["hiddenZoneAction","privateLookCount"] as const;
+      for (const key of keys) {
+        const value = payload[key];
+        if (value === undefined) continue;
+        if (payload.targets?.[key] === value) {payload.targets = {...payload.targets}; delete payload.targets[key];}
+        if (payload.amounts?.[key] === value) {payload.amounts = {...payload.amounts}; delete payload.amounts[key];}
+        delete payload[key];
+      }
     }
     if (claims.freeMaintenance) {
       delete payload.freeMaintenanceOpened;
@@ -345,6 +407,28 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
           add("search:progress",`${cardName(id,cards,t)} ${t("details.searchInstalled",{credits:facts.installCredits})}`,[id]);
         } else if (phase === "empty" || phase === "searched") rows.delete("search:progress");
       }
+    }
+    if (receipt.kind === "stackInspection") {
+      const facts = readStackInspectionReceipt(event, step.part);
+      if (!facts) throw Error("chronicle_stack_inspection_receipt_invalid");
+      if ("lookedCount" in facts) add("inspection:looked",
+        facts.lookedCount === 0 ? t("resultList.inspectionEmpty") :
+          t("resultList.inspectionLooked", {count:facts.lookedCount}));
+      if (facts.phase === "opened") add("inspection:choice",t("resultList.inspectionOpen"),[],true);
+      if (facts.phase === "selected") {
+        rows.delete("inspection:choice");
+        const ids = facts.foundDefinitionIds;
+        add("inspection:found", ids.length ? t("details.stackInspectionAdded",{
+          cards:ids.map(id=>cardName(id,cards,t)).join(", "), count:ids.length,
+        }) : t("details.stackInspectionSkipped"),ids);
+        if (ids.length) add("inspection:payment",t("resultList.paid",{amount:facts.paidCredits}));
+        add("inspection:remainder", facts.remainder === "shuffled" ? t("details.searchShuffled") :
+          facts.remainder === "ordering" ? t("details.stackInspectionOrderPending",{count:facts.remainderCount}) :
+          facts.remainderCount === 0 ? t("resultList.inspectionNoRemainder") :
+          t("details.stackInspectionBottomDone",{count:facts.remainderCount}),[],facts.remainder === "ordering");
+      }
+      if (facts.phase === "ordered") add("inspection:remainder",
+        t("details.stackInspectionBottomDone",{count:facts.remainderCount}));
     }
     if (receipt.kind==="effect") addEffects([receipt.effectId]);
     if (receipt.kind==="freeMaintenance") {

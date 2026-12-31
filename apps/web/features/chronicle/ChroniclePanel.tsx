@@ -42,7 +42,7 @@ import {
   chronicleRunGroupLabel,
 } from "./model/grouping";
 import { encounterTax, runStartFunding } from "./model/run-credit-payment";
-import { formatChronicleResultList, formatExposureReaction, type chronicleResultListPresentation } from "./model/result-list";
+import { formatChronicleResultList, formatExposureReaction, stackInspectionLocalActionUse, type chronicleResultListPresentation } from "./model/result-list";
 import { chronicleSequencePresentation } from "./model/sequence-presentation";
 import { chronicleTurnWindows, turnStartSuccessor, windowTurns } from "./model/turn-windows";
 import { chronicleDeliveries } from "./model/chronicle-deliveries";
@@ -699,10 +699,12 @@ function chronicleEntriesWithRunGroups(
     const listItems = listPlans.map(plan=>formatChronicleResultList(plan,cards,translate));
     const reactionEvent = resultLists.reactionByEvent.get(event.eventId);
     const reactionItem = reactionEvent ? formatExposureReaction(reactionEvent,cards,translate) : undefined;
+    const installationList = listPlans.findIndex(plan=>plan.ownsInstallation);
     const eventItem = formatChronicleEvent(event, side, {
       ...((listClaims?.ownsAction || listClaims?.renderedSearchPrimary) && {resultListOwnsAction:true, ...(listClaims.actionSourceDefinitionId && {resultListSourceDefinitionId:listClaims.actionSourceDefinitionId})}),
       runFundingSettled,
       ...(contextByEventId[event.eventId] ?? {}),
+      ...(installationList >= 0 && {resultListInstallationSourceDefinitionId:listPlans[installationList]!.sourceDefinitionId}),
       omitTurnActorPrefix: true,
       runServerLabel: run?.target ?? null,
       runGroupServerId: run?.serverId ?? null,
@@ -710,7 +712,23 @@ function chronicleEntriesWithRunGroups(
         accessOutcomePlan.accessContextByOutcomeEventId[event.eventId] ?? null,
       translate,
     });
-    const eventItemSuppressed = !eventItem.diagnostic && (
+    // A real installation of this exact public source already has its
+    // normal action heading and cost. Add the accepted result rows to it
+    // rather than repeat the same source as a separate automatic activation.
+    if (!eventItem.diagnostic && installationList >= 0) {
+      const [list] = listItems.splice(installationList,1);
+      if (list) {
+        eventItem.id = list.id;
+        eventItem.resultLines = [...(eventItem.resultLines??[]),...(list.resultLines??[])];
+      }
+    }
+    // A genuinely paid local continuation is independent of whether the
+    // inspection primary is accepted. Use its own action facts, never a
+    // badge carried by the projection from an earlier event.
+    const independentInspectionAction = !listClaims?.ownsAction && actionType==="resolve_choice"
+      ? stackInspectionLocalActionUse(event,translate) : undefined;
+    if (independentInspectionAction) eventItem.actionUse=independentInspectionAction;
+    const eventItemSuppressed = !eventItem.diagnostic && !independentInspectionAction && (
       ((listClaims?.ownsAction === true || listClaims?.renderedSearchPrimary === true) && eventItem.hasProjectedOutcome !== true) ||
       eventItem.coveredByEncounterTax ||
       settledExits.has(event) ||

@@ -48,6 +48,8 @@ export type ChronicleContext = {
   /** The source action already has a separately bound result-list header. */
   resultListOwnsAction?: boolean;
   resultListSourceDefinitionId?: CardDefinitionId;
+  /** Public installation source established by an accepted result-list plan; title only. */
+  resultListInstallationSourceDefinitionId?: CardDefinitionId;
   accessContext?: ChronicleAccessContext | null;
 };
 
@@ -72,7 +74,7 @@ export type ChronicleResultLine = { key: string; text: string; cardDefinitionIds
 export type ChronicleItem = {
   id: string;
   category: ChronicleCategory;
-  diagnostic?: "break-cost-invalid" | "rewind-receipt-invalid" | "access-replacement-invalid" | "revealed-search-install-invalid";
+  diagnostic?: "break-cost-invalid" | "rewind-receipt-invalid" | "access-replacement-invalid" | "revealed-search-install-invalid" | "stack-inspection-invalid";
   importance: ChronicleImportance;
   visibility: ChronicleVisibility;
   icon?: ChronicleIcon;

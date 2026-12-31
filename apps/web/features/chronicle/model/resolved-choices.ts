@@ -22,6 +22,8 @@ import { shouldMergeCardResolverEffect } from "./card-summary";
 export type ChoiceEvent = PublicGameEvent & {
   /** The scoped search presentation is already owned or quarantined, not proof of sequence settlement. */
   revealedSearchPrimaryHandled?: true;
+  /** Scope quarantined or represented by the existing result-list owner. */
+  stackInspectionPrimaryHandled?: true;
   /** Exact effects already represented by a verified primary receipt of this event. */
   primaryClaimedEffectIds?: ReadonlySet<number>;
   /** Original public facts when the display payload also describes a previous step. */
@@ -54,8 +56,7 @@ export type ChoiceEvent = PublicGameEvent & {
     | { kind: "recovery"; trashCost: number }
     | { kind: "normalAdvance"; earlier: readonly PublicEventPayload[] }
     | { kind: "privateLook"; gains: PublicResolvedGameEffect[] }
-    | { kind: "overload" }
-    | { kind: "inspection" };
+    | { kind: "overload" };
 };
 
 export function ownOutcomes(event: ChoiceEvent): PublicEventPayload {
@@ -279,7 +280,6 @@ export function projectResolvedChoice(
   previous: ChoiceEvent,
   result: ChoiceEvent,
   plan: ChronicleChoiceProgressProjection,
-  hasBoundPrimaryContinuation: boolean,
 ) {
   const pair = choicePair(previous, result, plan);
   if (
@@ -296,7 +296,7 @@ export function projectResolvedChoice(
   if (pair.corp) projectCorpSelection(pair);
   if (pair.runner) {
     projectRunDecisions(pair);
-    projectSearch(pair, hasBoundPrimaryContinuation);
+    projectSearch(pair);
   }
 }
 
@@ -759,7 +759,7 @@ function projectSearch({
   source,
   replace,
   payment,
-}: ChoicePair, hasBoundPrimaryContinuation: boolean) {
+}: ChoicePair) {
   // The native revealed Stack-to-Grip flow (with or without an install grant)
   // remains the owner even if its presentation marker itself is damaged.
   if ([p, q].some(payload => payload.revealedSearchInstall === true || payload.drawInstallFromSearch === true ||
@@ -772,17 +772,6 @@ function projectSearch({
     (action !== "play_event" && action !== "activated_card_ability")
   )
     return;
-  if (
-    p.hiddenZoneAction === "p3_37_look_top_stack_take_matching" &&
-    hasBoundPrimaryContinuation &&
-    quantity(p.privateLookCount) &&
-    p.privateLookCount === q.privateLookCount &&
-    quantity(q.takenCardCount) &&
-    q.takenCardCount <= p.privateLookCount &&
-    q.shufflePerformed === true
-  )
-    return replace({ kind: "inspection" });
-
   const heap = p.hiddenZoneAction === "p3_37_search_trash_to_grip";
   if (
     (heap || p.hiddenZoneAction === "p3_37_search_stack_to_grip") &&

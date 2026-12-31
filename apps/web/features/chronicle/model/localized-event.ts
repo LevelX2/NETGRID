@@ -1067,13 +1067,19 @@ export function formatSemanticChronicleEvent(
       subject, server, card: cardTitle,
     });
   }
+  const installedListTitle = actionType === "install_card" && actor === "runner" &&
+    payload.hiddenRunnerResourceInstall !== true &&
+    context.resultListInstallationSourceDefinitionId === cardDefinitionIdValue(payload.cardDefinitionId) &&
+    context.resultListInstallationSourceDefinitionId !== undefined
+      ? publicCardTitle(context.resultListInstallationSourceDefinitionId, context.cardPresentationsById)
+      : undefined;
   const title =
     explicitTitle ??
     translate(titleKey, {
       subject: titleSubject,
       amount: paidTrash?.amount ?? amount,
       count: titleCount,
-      card: visibility === "redacted" ? translate("card.unknown") : cardTitle,
+      card: installedListTitle ?? (visibility === "redacted" ? translate("card.unknown") : cardTitle),
       server,
       strength: Math.abs(
         presentedPumpStrength ?? numberValue(payload.pumpStrengthAmount) ?? 1,

@@ -1,6 +1,6 @@
 # Chronik-Rework
 
-Stand: 30.12.2026 · Status: teilweise umgesetzt, Gesamtabnahme offen
+Stand: 31.12.2026 · Status: teilweise umgesetzt, Gesamtabnahme offen
 
 Diese Seite führt Ziel, Entscheidungen, Umsetzungsstand, offene Arbeit und
 Abnahme des Chronik-Reworks. Sie gilt für alle beteiligten Chats, den
@@ -36,13 +36,13 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 
 | Gegenstand | Belegter Stand |
 | --- | --- |
-| Produktstand | CHR-06a.5 ist lokal fachlich abgenommen (`4d67b4a4b8`). Zusätzlich sind Herkunft, Root, Dispatcher, die native Kontextweiterleitung CHR-06b.1a einschließlich der Hijack-Installationskorrektur und die öffentlichen Belege mit Shared-Leser und bestehender Web-Faltung CHR-06b.1b unabhängig abgenommen. Die vollständige Inspektionschronik fehlt noch. Der feste erreichbare Ausgangscommit des nächsten Dot-Pakets steht auf dessen Auftragsseite; eine Branchbereitstellung ist keine Übernahme nach main |
+| Produktstand | CHR-06b.1c N2 ist lokal fachlich abgenommen: öffentliche native Inspektionsbelege, Shared-Leser und gemeinsame Ergebnisliste einschließlich präzisem Primär-/Effektbesitz und unabhängigem lokalen Aktionsbesitz. Die vier aktuellen Profile sind eng nativ abgedeckt. Weitere Suchparameter, andere Familien und die Gesamtabnahme bleiben offen; eine Branchbereitstellung ist keine Übernahme nach main |
 | Eigener Arbeitsbereich | `codex/chronik-rework` in `C:/Users/Lui/.codex/worktrees/chronik-rework/NETGRID`; main entwickelt sich durch andere Threads weiter |
 | Gesamtgoal | Das persistente Gesamtgoal wurde vom Nutzer gelöscht. Die weitere Umsetzung erfolgt über den ausdrücklich neu beauftragten Dot-Paketzyklus; kein paralleles lokales Umsetzungsgoal |
 | Gesonderter Paketzyklus | Vom Nutzer erneut beauftragt: P2-Paket an Dot, alle 30 Minuten Rückgabe prüfen, unabhängig lokal abnehmen, nach main übernehmen und normal pushen, danach die nächste abnehmbare Einheit einreihen. Tatsächlicher Zeitplan- und Auftragsstatus im privaten Wiederaufnahmejournal und im Space |
-| Letzte vollständig abgenommene sichtbare Chronikfunktion | CHR-06a.5: Engine/Shared und Präsentation jeweils frisch unabhängig bestanden; bestätigte Befunde korrigiert und gezielt nachgeprüft |
-| Aktuelles Arbeitspaket | CHR-06b.1b N2 ist nach enger lokaler Faktenbindungskorrektur abgenommen: öffentliche native Belege, Shared-Leser und positiv gebundene bestehende Web-Faltung. Nächstes Paket CHR-06b.1c: gemeinsame Ergebnisliste und Familienabnahme. Jeweils nur ein ausführbares eigenes Dot-Paket. CHR-06a.5 bleibt die letzte vollständig abgenommene Chronikfunktion |
-| Produktumfang | Chronikmodell ohne Tests: 138 Dateien/27.241 physische TS/TSX-Zeilen nach main-Abgleich: +112 aus b, weitere +16 aus unabhängigen main-Änderungen gegenüber Basis 27.113; keine neue Modelldatei aus b. Ausgang 25.677, insgesamt +1.564; keine Gesamtreduktion. CHR-06a.5: 8 Produktdateien +142/−29, Sprachkataloge +3, Tests/Hilfen +322; Dokumentation getrennt. Messbasis und offene Rückbauten bleiben erhalten |
+| Letzte vollständig abgenommene sichtbare Chronikfunktion | CHR-06b.1c N2: gemeinsame Stack-Inspektionsliste, lokale Aktions-/Diagnosegrenzen und native Vier-Profil-/Replay-/Mehrsichtabnahme; Produkt und Tests frisch unabhängig bestanden |
+| Aktuelles Arbeitspaket | CHR-06b.1c ist lokal abgenommen. Als nächster begrenzter P2-Schritt folgt CHR-06a.6: Mehrfachfunde des bereits vorhandenen Suchparameters 1213 am gemeinsamen Pfad abnehmen. Jeweils nur ein ausführbares eigenes Dot-Paket; dessen tatsächlich erreichbare Basis steht auf seiner Auftragsseite |
+| Produktumfang | Chronikmodell ohne Tests: 138 Dateien/27.229 physische TS/TSX-Zeilen, −12 gegenüber Paketbasis 27.241. Ausgang 25.677, insgesamt +1.552. Gesamtes Produkt im Paket: 15 Pfade +198/−180, netto +18; Tests zwei Pfade +534/−138; Dokumentation getrennt. Keine Gesamtreduktion und keine Verlagerung als Einsparung |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
 CHR-01 bis CHR-03 haben Bestand, Messbasis, strukturierte Zug-/Runzuordnung,
@@ -299,7 +299,7 @@ Die Produktionshostfabriken reichen denselben Kontext über Aktivierung,
 On-play-Fortsetzung, Installation und automatische Zugstart-/Wiederaufnahmewege
 weiter. Gecachte Choice-Services speichern ihn nicht; frische Kindcollector
 verwenden denselben Allocator. Native Reportcarrier und öffentliche Belegleser
-sind mit b abgenommen; die gemeinsame sichtbare Ergebnisliste bleibt in c offen.
+sind mit b abgenommen; die gemeinsame sichtbare Ergebnisliste ist mit c ebenfalls abgenommen.
 
 **Kontextvertrag der Dot-Einheiten.** CHR-06b.1a verbindet denselben kurzlebigen
 Übergangskontext mit sämtlichen nativen Erzeuger- und Fortsetzungswegen der
@@ -334,7 +334,7 @@ Die vier aktuellen CardSpec-Profile und der ausdrücklich synthetische On-play-P
 sind geprüft; keine neue Kartenregel oder sichtbare Familie. Fortsetzung, Grant,
 Replay und Sichten bleiben getrennt. Codex hat auf der exakten N1-Fassung 84 gezielte native Varianten und 45 strikte
 Roots mit 2.464 Importdateien ohne Diagnose geprüft. Produkt- und Testdelta
-sind frisch unabhängig bestanden; die vollständige sichtbare Familienabnahme bleibt offen.
+sind frisch unabhängig bestanden; die sichtbare Vier-Profil-Familienabnahme ist in c nachgewiesen.
 
 Nacharbeit 1: Die abgeschlossene, verifizierte und bezahlte Handinstallationswahl
 wird im nativen Installationsowner vor dem Lifecycle konsumiert. Dadurch
@@ -360,27 +360,53 @@ und bei Öffnung/Leerabschluss den wirklichen Effektplatz. Private Herkunft,
 Top-/Restkarten, Reihenfolge und physische IDs sind kein Teil dieses Vertrags.
 Der gemeinsame Shared-Leser prüft Phasen, Quelle, Ursprung, Ansprüche und die
 fachliche Kontinuität. Die bestehende Projektion bleibt der einzige Gruppierer.
-Nacharbeit N2 erhält die bestehende Web-Faltung über den vorhandenen
-Präsentationsowner. Nur ein einmalig beanspruchter tatsächlicher Effektplatz
-eines akzeptierten, semantisch passenden Shared-Schritts gehört zur eigenen
-Haupterzählung. Für die Faltung müssen beide Schritte positiv gebunden und
-aufeinanderfolgend sein; vollständig fehlende Folgebelege sind keine
-Freigabe. Unabhängige Effekte und reale Aktionsmarken verbleiben. Der
-Präsentationsowner weist fehlende/ungültige Belege aus; der gemeinsame
-Faltungsweg konsumiert ausschließlich generische Besitz-/Kanteninformation.
-Keine neue Familienpipeline und kein Ersatzbeleg aus unmarkierter Historie.
-Eine lokal ergänzte Gegenprobe weist widersprüchliche alte Restfelder bei
-belegtem Mischen vor der Faltung zurück. Sie war vor der engen Korrektur rot;
-danach sind die sieben direkt betroffenen Webfälle und die strikte Prüfung
-mit 28 Roots/3.544 Programmdateien ohne Diagnose grün. Die 133 nativen
-Engine-/Shared-/Katalognachweise werden an 22 unveränderte Diff-Pfade gebunden
-wiederverwendet; sie wurden nicht erneut ausgeführt.
-CHR-06b.1c verwendet danach
-dieselben Belege in der vorhandenen Ergebnisliste, ersetzt nur belegte
-alte Meldungen und prüft DE/EN/FR, drei Sichten, Ausschnitte, Wiederholungen,
-Revisionen und unabhängige Folgen. Die Folgeeinheiten sind vor ihrer
-jeweiligen Übergabe anhand des tatsächlich abgenommenen Vorgängers zu
-konkretisieren; sie starten nicht parallel auf einer erfundenen Lieferbasis.
+Der Präsentationsowner ordnet nur einen eindeutig beanspruchten und fachlich
+passenden alten Primärtext seiner eigenen Ergebnisdarstellung zu. Fehlende
+oder widersprüchliche Belege erteilen keine Primärfreigabe; insbesondere
+passen zusätzliche alte Restfelder nicht zu einem belegten Mischabschluss.
+Unabhängige Effekte und reale Aktionsmarken bleiben erhalten. Die gemeinsame
+Gruppenbildung bleibt beim Shared-Sammler. Mit c übernimmt die Ergebnisliste
+die Darstellung; die zuvor benutzte besondere Faltungsschnittstelle entfällt.
+
+**CHR-06b.1c · gemeinsame Stack-Inspektionsliste (N2 abgenommen).** Auf der
+festen Basis `6391c4b44001044970b60d5ee1118ce02d8df523` liefert derselbe
+geschlossene öffentliche Inspektionsbeleg Beiträge zur gemeinsamen Ergebnisliste.
+Der Shared-Sammler bleibt die Quelle von Gruppen, lokalen gültigen Ausschnitten,
+Lücken und Ablehnungen. Nur eindeutig zugeordnete eigene Primärtexte und exakt
+beanspruchte Effektplätze werden aus der Anzeigekopie übernommen. Derselbe
+Titel-/Belegtest entscheidet über Zulassung und Diagnose; unmarkierte alte
+Fakten sind kein Ersatzbeleg. Alte Such-/Restordnungsfaltung und deren
+ungenutzter Fortsetzungsindex sind entfernt.
+
+Eine echte Installation derselben öffentlich gebundenen Quelle behält ihren
+Installationssatz, Kosten und Aktionsmarke; die Liste ergänzt ihre Ergebnisse.
+Automatische Inspektionen behaupten kein Ausspielen oder Aktivieren.
+Mehrere automatische Starts bleiben beim Panel, der Einzelereignisformatter
+verwendet denselben Listenowner. Verdeckte Inspektionswahl gibt ausschließlich
+den belegten öffentlichen Quellentitel frei, keine privaten Kartendetails.
+
+Eigene lokale Aktionsfakten bleiben von der Gültigkeit des Inspektionsclaims
+getrennt. Panel und Direktpfad erhalten unabhängig belegte Gebühren, Effekte und
+Aktionsmarken auch bei abgelehntem Inspektionsbeleg. Der direkte Fortsetzungspfad
+übernimmt keine geerbte Kontextmarke: ohne lokale Marke keine neue, echter
+Ordinal 2 bleibt gegenüber Kontextordinal 9 maßgeblich. Die entsprechende
+Kombinationsgegenprobe war zuvor in drei Sprachen rot und ist nun grün.
+Ungültige Inspektionszahlung bleibt diagnostiziert und wird nicht dargestellt.
+
+Vier aktuelle Profile 363/381/387/1236 sind mit nativen Aktionen/Choices,
+öffentlichen Ereignissen, Replay-Endzustand/Hash und Panelvergleich in
+DE/EN/FR × Runner/Korp/Beobachter × simple/medium/full abgenommen. Stock-Pico
+behält Preis 0/Cap 1; zusätzliche Preis-/Cap- und On-play-Parameterproben sind
+ausdrücklich synthetisch. Fenster, Wiederholung, Revision/Rücknahme, fehlende
+und widersprüchliche Belege sowie unabhängige Folgen sind eng gegengeprüft.
+Codex: 21 Webfälle auf N2 frisch grün, 18 unveränderte N1-Engine-/Shared-/
+Katalognachweise über 25 exakte Quellblobs gebunden wiederverwendet. Historische
+133 Fakten-/Transportnachweise sind keine weiteren neuen Tests.
+14 strikte Fachroots plus zwei Umgebungsdeklarationen, 3.641 Programmdateien:
+auf exakter Basis und N2 dieselben zehn vorbestehenden TS2345, keine neue Diagnose.
+Browserbedienung bleibt separat CHR-14a, übrige Such-/Look-Abnahmen und die
+Gesamtabnahme bleiben offen. Nächster kleiner Schritt ist CHR-06a.6:
+Mehrfachfunde des vorhandenen Suchparameters 1213 am gemeinsamen Pfad abnehmen.
 
 Ein unterbrochener lokaler Consumer-Entwurf ist separat und vollständig
 gesichert. Er ist ungeprüft, gehört nicht zur Produktbasis und wird weder

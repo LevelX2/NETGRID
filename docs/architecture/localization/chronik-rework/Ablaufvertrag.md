@@ -608,3 +608,42 @@ Native Proben `chronicle-bound-continuations.test.ts` und
 `chronicle-bound-result-list.test.tsx` prüfen LegalActions, beide Sichten,
 Beobachter, JSON, Replay-Endhash, DE/EN/FR und simple/medium/full. Eine
 vollständige Migration aller Chronikfamilien ist nicht Teil dieses Pakets.
+
+
+## CHR-06b.1c · Öffentliche Stack-Inspektionsliste
+
+Die vier geschlossenen Phasen werden aus `readStackInspectionReceipt`
+in derselben Ergebnisliste formatiert: betrachtete Anzahl, echte
+öffentliche Funde, Zahlung einschließlich null bei Fund, Verzicht, Mischen
+und tatsächlicher öffentlicher Reststatus. Die offene Auswahl bzw. Restordnung
+wird erst durch einen akzeptierten passenden Abschluss ersetzt. Im Ausschnitt
+erscheinen vorhandene gültige lokale Fakten ohne rückwirkende Zahlung oder
+Fundliste. Der Sammler erzeugt weiterhin Diagnosen für fehlenden Anfang,
+Lücken, konkurrierende und beschädigte Ansprüche. Fehlende kanonische Titel
+führen zusätzlich zur bestehenden Belegdiagnose. Keine neue Gruppierung,
+keine Rekonstruktion aus flachen Alttexten, keine Änderung der Originalereignisse.
+Unabhängige gleiche Effektplätze bleiben unabhängig und reale spätere
+Aktionsmarken bleiben am tatsächlichen Ereignis. Eigene aktuelle
+Aktionskosten/-ordinale und der gebundene Akteur sind unabhängig von der
+Gültigkeit des Inspektionsprimärclaims. Auch bei fehlendem oder
+widersprüchlichem Claim bleibt eine tatsächlich lokal bezahlte Aktion mit
+eigener Marke erhalten; bei Direktdiagnose bleiben separat durch den
+bestehenden semantischen Owner belegte Gebühren/Folgen sichtbar. Es wird
+keine Marke aus einem früheren Ereignis oder aus einer bloßen Choice
+übernommen; auch eine gültige direkte Fortsetzung darf keine im
+Formatierungskontext geerbte Marke statt ihrer eigenen tatsächlichen Marke
+verwenden. Kein beschädigter Inspektionswert wird als Zahlung übernommen.
+Der ehemalige, produktiv ungenutzte Fortsetzungsindex der Primärbindung ist
+entfernt, lokale exakte `matchesPrimary`-Bindung bleibt. Eine exakt gebundene
+Eigeninstallation erhält die Zeilen an ihrer normalen öffentlichen
+Installationsmeldung. Falls eine gleichzeitig eröffnete Inspektionswahl
+die gewöhnliche Ereignis-Sicht redigiert, darf ausschließlich der schon
+öffentlich belegte kanonische Installationstitel aus der positiv gebundenen
+Liste im Titel erscheinen; kein Ausweiten der Sichtklasse/Kartendetails.
+Ein fehlender Claim kann gültige lokale Öffnungsfakten erhalten; ein
+verbleibender Claim ohne Beleg kann dagegen die identifizierte Gruppe durch
+Shared verwerfen. Ein widersprüchlicher flacher Altwert beansprucht keinen
+Primärtext, auch wenn der unabhängige geschlossene öffentliche Beleg gültig
+ist. Automatische Resultatlisten ohne diese Bindung sind
+keine eigene Spieleraktion. Private Top-/Restkarten und ihre Reihenfolge sind
+kein Präsentationsinput.

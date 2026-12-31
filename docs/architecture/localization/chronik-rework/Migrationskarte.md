@@ -173,7 +173,7 @@ vor deren Mutation abgewiesen. Vier reale Profile, vorhandene synthetische
 Parameter, direkte/indirekte/automatische Installation, Journal-freie
 Fortsetzungen und Replay sind eng nativ geprüft. Startreservierung und Kontextweiterleitung auch bei mehreren Leerstarts sind in a
 abgenommen. Der öffentliche Belegkanal (b) ist ebenfalls abgenommen;
-die gemeinsame Ergebnisliste und vollständige Familienabnahme (c) bleiben offen.
+die gemeinsame Ergebnisliste und native Vier-Profil-Abnahme sind mit c ebenfalls nachgewiesen.
 
 Die vorhandene Vorstufe `trash_grip_search_stack_to_grip_equal_count`
 ist seit CHR-06a.5 ebenfalls im gemeinsamen Suchablauf. Native Proben in
@@ -224,21 +224,17 @@ Kontext bis zum nativen Inspektionsowner. Der Installationsgrant bleibt separat.
 Die abgeschlossene Hijack-Handinstallationswahl wird vor dem Lifecycle
 konsumiert; dessen neue Choice bleibt erhalten. 84 enge native Varianten,
 45 strikte Roots und frische unabhängige Reviews bestanden.
-CHR-06b.1b (N2 einschließlich enger lokaler Faktenbindungskorrektur abgenommen) erfasst öffentliche
-Inspektionsbelege im bestehenden Übergangskontext und bindet Öffnung/Leerfall
-an den normalen tatsächlichen Effekt. Fortsetzungen melden allein die
-nativen Ergebnisfakten und nutzen denselben Cursor. Der Ereignisbau weist
-den endgültigen Effektplatz zu; der Shared-Leser ordnet die Quittungen dem
-bestehenden Sequenzmodell zu. Ergebnisliste und sichtbare Familienabnahme
-(c) bleiben offen. Nacharbeit N2 erhält die bestehende Web-Zusammenfassung
-über den akzeptierten gemeinsamen Shared-Projektor und den bestehenden
-Präsentationsowner: nur eindeutig und fachlich passend beanspruchte eigene
-Effektplätze gehören zur Haupterzählung; nur positiv belegte, aufeinanderfolgende
-Schritte können gefaltet werden. Widersprüchliche alte Restfelder eines
-belegten Mischabschlusses werden vor der Faltung zurückgewiesen. Fehlende Fortsetzung bleibt eigenständig
-und erhält die vorhandene Diagnose. Unabhängige Folgen bleiben eigene
-Ergebnisse. Die neue gemeinsame Familien-Ergebnisliste wird nicht vorgezogen. Einzelheiten führt das
-[Projektblatt](Projektblatt.md).
+CHR-06b.1b bindet öffentliche native Inspektionsbelege im bestehenden Übergangskontext.
+CHR-06b.1c ist einschließlich N2 abgenommen: derselbe Shared-Sammler und dieselbe
+Ergebnisliste übernehmen ausschließlich belegte eigene Primärtexte/Effektplätze.
+Lokale Aktionsfakten, unabhängige Gebühren und Effekte bleiben auch bei abgelehntem
+Inspektionsclaim erhalten; geerbte Kontextmarken werden nicht als neue Aktion
+ausgegeben. Der ungenutzte alte Faltungsindex ist entfernt. Vier aktuelle Profile
+sind mit nativen Aktionen/Choices, tatsächlichem Replay und DE/EN/FR, drei Sichten
+und drei Modi abgenommen; synthetische Zusatzparameter bleiben entsprechend benannt.
+Codex: 21 Webfälle frisch grün, 18 unveränderte Faktennachweise exakt gebunden wiederverwendet.
+Browserbedienung CHR-14a und weitere Such-/Look-Abnahmen bleiben offen.
+Einzelheiten führt das [Projektblatt](Projektblatt.md).
 
 ### Freiwillige und automatische Entnahmen
 
