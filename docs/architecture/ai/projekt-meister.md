@@ -12,13 +12,13 @@ nach jedem Schritt noch erreichbar ist. Bei freier Wahl vergleicht Maestro
 diese Wege im Zugplaner. Das Ziel ist die höchste erreichbare Spielstärke
 bei vertretbarer Antwortzeit über verschiedene Decks und Spielweisen hinweg.
 
-**Die Umsetzung hat noch nicht begonnen.** Der [Plan](#umsetzungsplan-für-maestro) beginnt mit zwei Analysen.
-Beim [synthetischen Fortbeginn in Entscheidung 8](#warum-der-vorteil-im-restzug-verloren-geht)
-verliert ein erreichbarer Vorteil schon im Restzug seine Begründung.
-Daran zuerst die Fachauskünfte und dann zwei Suchverfahren prüfen.
-[004/22](#was-die-neubewertung-geändert-hat) klärt früh die Grenzen bei unbekannten Runner-Antworten.
-Den bedingten Gegenangriff erst [nach dem Zwischenvergleich](#zwischenvergleich-vor-der-ausweitung)
-in die freie Wahl einbeziehen. Welche Spielweise stärker ist, bleibt offen.
+**Etappe 1 ist technisch geprüft.** Der [Vergleichsstand](#vergleichsstand-und-messungen-für-maestro) hält die Diagnose, die Grenzen der historischen Daten und den Aufwand fest.
+Bei festen Enden änderten lokale Punkte und Ränge die Wahl von H nicht.
+Eine andere Reihenfolge der Fortsetzungen änderte dagegen alle 15 erreichten Folgen.
+In 004/22 sind die damalige Wahl und der abweichende Geldweg getrennt nachgeprüft.
+Die [Spielstärkegrenzen](#entscheidungen-vor-dem-spielvergleich) sind festgelegt. Die zulässigen Antwortzeiten bleiben offen.
+**Etappe 2 hat nicht begonnen.** Der [synthetische Fortbeginn in Entscheidung 8](#warum-der-vorteil-im-restzug-verloren-geht)
+bleibt ihr erster Prüfstein. Welche Spielweise stärker ist, bleibt offen.
 
 **Heute im Spiel.** Oldboy Bot bleibt [Standard](controller-contract.md#corporation-ki), [Maestro Bot H](../../../packages/ai/src/runtime/maestro.ts) ist wählbar.
 In `main` sind die Korrekturen der zehn Planmodule, die Erweiterungen bis S/T und die [Werkstattkorrektur](#eine-offene-entscheidung-des-runners) enthalten.
@@ -609,9 +609,9 @@ Erweiterungen mit der jeweiligen Etappe im [Fachvertrag](corp-plan-contracts.md)
 - Für Entscheidung 8 den gespielten HQ-Beginn auf Build 14224, die [Nachstellungen mit 45 und 46 Karten](#warum-der-vorteil-im-restzug-verloren-geht) und die nur im Speicher erprobten Änderungen trennen. Alle 17 Aktionen von der Zulassung bis zum Preis oder zum ersten Ausschluss zuordnen. In bestehenden Partien verlorene Vorteile und fehlende Aufzeichnungen getrennt zählen.
 - **[Punktegrenze](turn-campaign-planner.md#fachgrößen-im-freien-vergleich-von-maestro).** Bei festen Enden, Referenz, Bindungen und Fachgrößen allein Modulwerte, `CampaignValueClaim.amount` und Ränge variieren. Preis, Vergleichbarkeit, Rangfolge und Wahl müssen gleich bleiben. Separat zeigen, was eine andere Suchreihenfolge auslässt. Als Gegenprobe mit einem Credit eine reale Zahlungsgrenze überschreiten.
 - [Engine-Schritte je Pfad](../../../packages/ai/src/runtime/maestro-forecast.ts), Fachabfragen, [Nachrichten an den Server](../../../apps/server/src/ai-decision-worker.ts) und die gesamte Antwortzeit auf dem Zielrechner messen. Bei getrennten Abfragen der Tiefen eins bis vier können zehn Aktionsanwendungen anfallen. Das ist ein Rechenbeispiel. Die eingestellte Wartezeit getrennt ausweisen.
-- **Abnahme und Zuständigkeit.** Mit und ohne Diagnose stimmen Wahl, Bindung und Replay überein. Am Ende dieser Etappe legt der Projektinhaber auf Basis der Messungen die zulässigen Antwortzeiten bei Einzelbetrieb und paralleler Last, Mindestgewinn, tolerierbaren Rückschritt insgesamt und je Familie sowie die Abbruchgrenzen fest. Dazu Fallzahlen und [deterministische Arbeitsbudgets](turn-campaign-planner.md#113-performancebudget) vor dem Vergleich festhalten. Die Wanduhr steuert weder Abbruch noch Wahl.
+- **Abnahme und Zuständigkeit.** Mit und ohne Diagnose stimmen Wahl, Bindung und Replay überein. Für Mindestgewinn und Abbruch gelten die [Entscheidungen des Projektinhabers](#entscheidungen-vor-dem-spielvergleich). Antwortzeiten für Einzelbetrieb und parallele Last nach weiteren Stellungstypen festlegen. Dazu Fallzahlen und [deterministische Arbeitsbudgets](turn-campaign-planner.md#113-performancebudget) vor dem Vergleich festhalten. Die Wanduhr steuert weder Abbruch noch Wahl.
 
-**Dauerhafte Abnahme in den [regulären Paketprüfungen](../../../packages/ai/AGENTS.md).** An reproduzierbaren Stellungen die Punktegrenze und Zuordnung aller 17 Aktionen ab Etappe 1, die vertauschte Angebotsfolge in Etappe 2 und 3 sowie die Sichtgrenze vor F&E in Etappe 4 sichern.
+**Dauerhafte Abnahme in den [regulären Paketprüfungen](../../../packages/ai/AGENTS.md).** An reproduzierbaren Stellungen die Punktegrenze und Zuordnung aller 17 Aktionen ab [Etappe 1](#vergleichsstand-und-messungen-für-maestro), die vertauschte Angebotsfolge in Etappe 2 und 3 sowie die Sichtgrenze vor F&E in Etappe 4 sichern.
 Nur die jeweils zulässige Corp-Sicht verwenden. [Veraltete und ungültige Befehle](../../runbooks/testing.md) müssen scheitern. Bei falscher Bindung, Sichtverletzung oder Abweichung im Replay einschließlich StateHash stoppen.
 
 ### 2. Den Vorteil im Restzug erneut prüfen
@@ -2467,3 +2467,202 @@ von Stellungen. Sie sagen nichts über die Güte einer freien Botwahl aus.
 ```powershell
 corepack pnpm --filter @netgrid/ai exec vitest run src/simulation/meister-rd-history.native.test.ts --maxWorkers=1 --testTimeout=30000
 ```
+
+## Vergleichsstand und Messungen für Maestro
+
+**Etappe 1 auf `04dd51e527`.** Die neuen Prüfungen beobachten die vorhandene Wahl.
+Für das Spiel bleiben H, Oldboy, die Planmodule, die Engine und die bisherige Zufallsauswahl unverändert.
+Die [Eröffnungsprüfung](../../../packages/ai/src/simulation/meister-comparison.native.test.ts)
+und die [Messung im Server](../../../apps/server/src/meister-decision-cost.native.test.ts)
+verwenden dieselben [beiden Nachstellungen](../../../packages/ai/src/simulation/meister-opening.test-support.ts).
+
+### Was für einen Vergleich gleich bleiben muss
+
+| Gegenstand | Bindung |
+| --- | --- |
+| Gemeinsame Grundlage | Ein Stand von Engine, Karten, Planmodulen, Sicht und hartem Runner je Vergleich. Vor jedem Paar Commit, Variantenparameter, Deckprüfsummen, beide Seeds und Anfangssicht einschließlich Gedächtnis zuordnen. Neue Fachkorrekturen erfordern eine neue gemeinsame Referenz. |
+| H und Oldboy | H nutzt [`maestroPlanCompetition`](../../../packages/ai/src/runtime/maestro.ts) mit unabhängigen Einstiegen, Zentralenschutz, Entwicklungsfaktor 0,5, Halten in HQ, umkämpftem Einbau, frühem Fort und Wertungshorizont. Oldboy nutzt die reguläre Vorauswahl. Beide auf schwer. |
+| Spätere Suchen | Für die gezielte und die gleichmäßige Vertiefung denselben Stand und dasselbe Wissen wie für H vorsehen. Nur die Verteilung der Sucharbeit darf sich unterscheiden. Beide Varianten sind noch offen. Die Umkehr der Angebotsfolge ist eine Gegenprobe der heutigen Suche. |
+| Eröffnung | *Ivory Bastion* (`fnv1a:2e20930e`) und *R&D Express* (`fnv1a:74ba18f2`), unbegrenzt, drei Klicks und neun Credits. Keine vorherige Planbindung aus einer Partie. Beide Seiten der Messung beginnen mit geleertem Gedächtnis. |
+| 004/22 | Corp `fnv1a:7c4c0d3c`, Runner `fnv1a:dbe255c6`. Der private Start bindet Listen und Seeds. Der Simulator verwendet den harten Runner und den H-Vergleich. Die historische Auswertung bleibt nach Spielversion getrennt. |
+
+### Was das Ergebnis der Eröffnung bestimmt
+
+Im [Spiel auf Build 14224](#aufbau-ohne-agenda-in-entscheidung-8) begann die Corp mit **Datenwall 2.0 vor HQ**.
+Der damalige Zustand hatte den Hash `fnv1a:3d910ca0`.
+Die Nachstellung mit 46 Karten trifft den früheren synthetischen Hash `fnv1a:101da1ce`.
+Die jetzige 45er-Kontrolle enthält zusätzlich *Forderungseinzug* im Archiv und den *Kurzzeitvertrag* des Runners.
+Ihr Hash `fnv1a:7cd70bbb` weicht von `fnv1a:c4d06cfe` der früheren Nachstellung ab.
+Die Ursache ist offen. Die [damaligen Eingriffe nur im Speicher](#warum-der-vorteil-im-restzug-verloren-geht)
+bleiben eigene Versuche.
+
+In beiden Kontrollen verknüpft die Prüfung jede legale Aktion mit Zulassung, Bindung und Preis oder erstem Ausschluss.
+Von 64 zulässigen Besuchen finden 60 statt. 15 verschiedene Anfänge erreichen je ein bewertetes Ende.
+
+| Anfänge | Zulassung und Ergebnis |
+| ---: | --- |
+| 12 | Datenwall 2.0, Endloser Korridor und Fels ist stark mit je vier Zielen (HQ, F&E, Archiv, neues Außenfort). Defense bietet den Datenwall 2.0 vor HQ an und bindet elf weitere Möglichkeiten. Jedes erreichte Ende hat den Wert −9. |
+| 1 | Grundgeld ist bereits angeboten und erreicht −9. |
+| 2 | Bei Datenmaurern und Falschen Fährten ist der Beitrag der Wirtschaft offen. Die direkte Bindung durch H erreicht −9 bzw. −10. |
+| 1 | Ziehen erreicht die Informationsgrenze. Ein bedingter Preis fehlt. |
+| 1 | Zugende scheidet wegen drei ungenutzter Klicks aus. |
+
+**Punkte und Reihenfolge wirken an verschiedenen Stellen.** Am HQ-Angebot wurden der Rang der Wurzel von 1 auf 0, der Kandidatenrang von 2 auf 0,
+der Verteidigungswert von 31 auf −10.000 und der Kampagnenbetrag von 30 auf 0 jeweils einzeln geändert.
+Die geänderten Angaben erreichten den Vergleich. Bei denselben projizierten Enden, derselben Referenz und denselben Bindungen
+blieben die 15 Preise, die 14 Spitzenplätze, die Ausschlüsse und die Wahl gleich. Das belegt die Grenze für diese Entscheidung.
+Die reguläre Vorauswahl kann auf einen anderen Rang reagieren.
+
+In der 45er-Kontrolle änderte die umgekehrte Reihenfolge der Fortsetzungen alle 15 erreichten Folgen.
+Nach Datenwall 2.0 vor dem neuen Fort lagen die nächsten beiden ICE vor F&E statt vor HQ. Sechs statt acht Credits blieben.
+Zweimal Grundgeld nach dem Fort blieb in beiden Reihenfolgen wegen des Budgets ungeprüft.
+Die Zahlungsprobe mit einem letzten Klick unterscheidet vier von fünf Credits. Erst mit fünf ist *Forderungseinzug* legal.
+H spielt die Operation und endet bei neun Credits. Bei vier nimmt H Grundgeld. Der Eingangs-Hash bleibt nach veralteten und ungültigen Befehlen unverändert.
+
+### Wie oft ein Vorsprung im Restzug verschwindet
+
+Für die [B2.1-Nachweise](#unterlagen-und-nachweise) wurden Archiv, Manifest, Deckbindung, Einzelbericht und beide Replaybestätigungen
+je Start geprüft. Die 78 vollständig gepaarten H-Partien auf `68e9fc74c6e` enthalten 4.439 Hauptentscheidungen.
+Bei 2.206 blieben vor der Wahl mindestens zwei Klicks. 44 ließen sich keinem passenden ausgewählten Angebot zuordnen.
+Bei weiteren 1.866 fehlte ein bepreistes Ende für diesen Vergleich. 296 ließen sich mit dem nächsten Klick desselben Zuges verbinden.
+In 63 davon lag der gespielte Einstieg vor allen anderen bepreisten Einstiegen. Mindestens zwei Preise mussten dafür vorliegen.
+
+Die Prüfung ordnet die tatsächlich gespielte Folge anhand von Aktion, Quelle und Fort einem damals bepreisten Weg zu.
+Sie vergleicht dessen Wert mit der stärksten damaligen Alternative. Die Zahlen betreffen den errechneten Vorteil innerhalb der untersuchten Wege.
+Ein verlorener Sieg oder eine Fehlentscheidung ist damit nicht belegt.
+
+| Auswertung | Unverändert | Kleiner, noch vorn | Gleichstand oder schlechter | Keine eindeutige Zuordnung |
+| --- | ---: | ---: | ---: | ---: |
+| 78 Partien, 63 Fälle | 40 | 1 | 1 | 21 |
+| Separater Nachlauf 029 und 053 auf `a5c17788789`, 169 Hauptentscheidungen, 4 Fälle | 4 | 0 | 0 | 0 |
+
+- **066/155.** Nach Grundgeld brachte weiteres Grundgeld −6. Der gebundene *Forderungseinzug* führte zu rund −7,08 und damit auf den Wert des anderen Einstiegs.
+- **047/269.** Nach Grundgeld kam nochmals gebundenes Grundgeld. Der Preis sank von −1,8 auf −6 und blieb vor −21,3. Dies ist eine andere Partie als Entscheidung 8 auf Build 14224.
+- **022/3.** Die Aktionsart allein genügt als Beleg nicht. Nach dem Einbau folgten *Effizienzexperten* und ein Einbau. Der frühere Preis für *Effizienzexperten* mit anschließendem Grundgeld gilt für eine andere Folge. Dieser Fall bleibt offen.
+
+Beide nachweisbaren Minderungen traten bei gebundener Fortsetzung ein. Ob die engere Frage nach einem **freien** zweiten Klick
+hier ebenfalls häufig auftritt, lässt sich aus den 21 offenen Fällen nicht ableiten.
+
+### Was die Corp in 004/22 wissen konnte
+
+**Historischer Bericht.** Bei 22 waren *Trojanisches Pferd*, *Verbrannte Erde* und *Vergeltungsschlag* auf der Hand.
+Die Prüfung der Alternativen war unvollständig. H entwickelte *Personalabbau* mit vier Credits und einem Klick.
+Die Corp aktivierte bei 27 das ICE vor F&E, wertete bei 33 und verlor nach 325 Befehlen 2 zu 8.
+Der historische Gegenlauf änderte den Vergleich einmalig bei 22. Die Nachrechnung setzte vier Credits Reserve für beide Zentralen an.
+Mit Grundgeld blieben fünf. Der Vorteil der Nachrechnung beruhte auf erwartetem Schutz.
+
+| Zeitpunkt im Geldweg | Kenntnis und tatsächliche Ausgabe |
+| --- | --- |
+| 25 vor F&E | Der Diebstahl steht noch aus. Die Corp verzichtet auf das für einen Credit aktivierbare ICE. Fünf Credits bleiben. |
+| 30 und 32 | Der Diebstahl ist bei 30 bekannt. Vor HQ verzichtet die Corp danach auf eine Aktivierung für drei Credits. Fünf Credits bleiben. |
+| 37 bis 40 | Der Pflichtzug bringt den Jäger. Die drei Operationen verbrauchen alle Klicks. Vor ihnen stehen fünf, drei und null Credits zur Verfügung. Am Ende gewinnt die Corp durch Schaden bei 0 zu 3 Punkten. |
+
+**Heutige Kontrolle.** Bis einschließlich 22 stimmen in den sieben aufgezeichneten Corp-Hauptfenstern die Kennungen der Aktion,
+der Eingabe-Hash und die Befehlsbindung mit dem Archiv überein. Mit und ohne ausführliche Diagnose stimmen die 23 Befehle,
+Sichten, Zufallszähler, gespeicherten Pläne und das jeweilige Replay überein. Der Vergleich bleibt unvollständig.
+Die historischen Befehlsprüfsummen weichen ab Index 2 ab. Bei 22 lautet der neue Zustand nach Entwicklung `fnv1a:2a95aabf`
+gegenüber `fnv1a:ce687569` im Archiv.
+
+Die 19 vorgegebenen Befehle des Geldwegs von 22 bis 40 lassen sich aus der heutigen Kontrollstellung
+eindeutig an legale Aktionen binden. Kassenverlauf und Corp-Sieg stimmen überein.
+Der Zufallszähler steht vor 22 bei 102 und endet bei 108. Das Replay bestätigt `fnv1a:5e9a5909`,
+der historische Bericht nennt `fnv1a:98814347`. Vollständige damalige Sichten, Zufallsstände und Plangedächtnisse
+des Gegenlaufs fehlen. Die erzwungene Kontrollfolge erlaubt keine Aussage darüber, ob H heute freiwillig auf beide Aktivierungen
+verzichten würde oder damals die Operationen bewusst finanzierte. Vor 30 bleibt der Diebstahl als Voraussetzung für das Trojanische Pferd offen.
+
+### Kosten einer Entscheidung
+
+In der [Serverprüfung](../../../apps/server/src/meister-decision-cost.native.test.ts) führt der echte Worker die Eingabeaufbereitung und die Planung aus.
+Nur die Messung der Anfragen beobachtet die Aufrufe von `applyAction` auf der Serverseite.
+Die getrennte Zeitmessung beginnt vor der Eingabeaufbereitung und endet nach Rückgabe und Wiederherstellung des Plangedächtnisses.
+Sie enthält die Übertragungen und Wartezeiten innerhalb des Worker-Pools. Künstliche Wartezeit 0 ms.
+Netzwerk zum Client, Speicherung und Ausführung des gewählten Befehls gehören nicht zur Denkzeit.
+
+| Anfrage von H | Anfragen je Tiefe 1 / 2 / 3 / 4 | Serverseitige Aktionsanwendungen |
+| --- | --- | ---: |
+| Strategiekontext und Abwarten | je eine vor der Suche | 1 |
+| Einstieg und Fortsetzungen | 16 / 28 / 15 / 1 | 30 + 56 + 30 + 2 = 118 |
+| Stellung für die erneute Fachprüfung | 15 / 28 / 1 / 0 | 15 + 56 + 3 = 74 |
+| Abgleich einer Aktion mit einer Fortsetzung | 329 insgesamt | 0 |
+
+**60 Besuche, 435 Anfragen und 193 Aktionsanwendungen** in jeder der beiden Stellungen.
+Jede Anfrage hat eine Antwort. Dazu kommen die zwei Aufträge für Eingabe und Wahl samt Ergebnissen.
+Oldboy brauchte in diesen Stellungen keine weiteren Anfragen. Das erfasst nur die Arbeit über diese Schnittstelle.
+Die Anzahl der Abgleiche allein belegt noch keinen Zeitengpass. Einträge aus vier Tiefen der Suche bedeuten auch nicht,
+dass die erneute Stellungsprüfung alle vier Tiefen erreicht. Pro geprüfter Stellung wird der Pfad vom Ausgangszustand erneut ausgeführt.
+
+| Variante, 46 Karten | Entscheidungen | Median | 95. Perzentil | 99. Perzentil |
+| --- | ---: | ---: | ---: | ---: |
+| H einzeln | 20 | 1.693 ms | 2.530 ms | 2.759 ms |
+| H bei zwei parallelen Partien | 40 | 2.651 ms | 3.201 ms | 3.412 ms |
+| Oldboy einzeln | 20 | 24 ms | 29 ms | 31 ms |
+| Oldboy bei zwei parallelen Partien | 40 | 27 ms | 32 ms | 39 ms |
+
+20 Wiederholungen pro Lastfall nach dem Warmlauf, im Parallelfall jeweils zwei getrennte Partien mit derselben synthetischen Stellung.
+Die oberen Perzentile verwenden den nächsthöheren Rang. Bei dieser Fallzahl entspricht das 99. Perzentil dem Maximum.
+Bei H und Oldboy stimmten Wahl, Bindung, Gedächtnis und Replay mit und ohne Messung überein.
+
+In den [zwei weiteren Stellungen](../../../packages/ai/src/simulation/meister-money-clicks.test-support.ts) steht einmal eine Kampagne
+bei zwei Klicks und neun Credits zur Wahl, einmal *Forderungseinzug* bei einem letzten Klick und genau fünf Credits.
+Beide Bots nehmen im ersten Fall Grundgeld und spielen im zweiten die Operation. H stellt dafür 37 bzw. 5 Anfragen
+mit 36 bzw. 5 serverseitigen Aktionsanwendungen. Oldboy benötigt hier keine Zusatzanfrage.
+
+| Stellung und Bot | Einzeln in ms, Median / P95 / P99 | Parallel in ms, Median / P95 / P99 |
+| --- | ---: | ---: |
+| Kampagne, H | 294 / 353 / 378 | 302 / 326 / 373 |
+| Kampagne, Oldboy | 40 / 77 / 86 | 58 / 76 / 101 |
+| Letzter Klick, H | 52 / 56 / 72 | 92 / 113 / 131 |
+| Letzter Klick, Oldboy | 53 / 68 / 75 | 62 / 83 / 92 |
+
+Je Spalte und Stellung 20 Entscheidungen. Im Parallelfall laufen die Kampagne und der letzte Klick gleichzeitig.
+Diese gemischte Last unterscheidet sich von zwei gleichzeitigen Eröffnungen. Die Werte hängen stark von der Stellung ab.
+Sie beschreiben den lokalen Rechner mit denselben Decks. Für das ganze Spiel und den VPS liegt keine Zeitverteilung vor.
+
+### Ausgewogene Risikoneigung und zusätzliche Hinweise
+
+**Versuchsregel für die spätere Auswahl.** Maßstab ist die [bestehende H-Skala](corp-linear-evaluation.md).
+Ein Klick kostet in Entscheidung 8 drei Punkte, der Unterschied zwischen einem und zwei freien Credits einen Punkt.
+Für einen ersten Versuch höchstens diesen einen Punkt Abstand zulassen. Höchstens ein Viertel des Gewichts darf
+auf schlechter bewertete Wege insgesamt entfallen. Gegenüber dem besten Weg kostet die Mischung damit rechnerisch
+höchstens 0,25 Punkte. Das ist eine zu prüfende Grenze auf der heutigen Skala, keine gemessene Siegchance.
+
+1. Nur vollständige freie Alternativen ohne Vorrang, Bindungskonflikt, bestehende Zufallswahl oder eindeutige Unterlegenheit prüfen.
+   Gleiche Mindestabsicherung verlangen. Keine höhere unmittelbar gefährdete Punktzahl, neue Verlustgefahr, ungedeckte Pflichtzahlung oder spätere zwingende Abwehr.
+   Die konkrete Gegenchance und die Folge bei ihrer Vereitelung müssen belegt sein. Eine offene Voraussetzung erlaubt keine Mischung.
+2. Gleich gute, eigenständige Strategien gleich gewichten. Bei einer schwächer bewerteten Alternative mit belegter Gegenchance zunächst 3 zu 1 zugunsten der besseren.
+   Bei mehreren Wegen das jeweilige Gruppengewicht gleichmäßig teilen. Gleiche Einstiege einmal zählen. In dieser Etappe wird weder gezogen noch eine Wahl verändert.
+3. In 315 Hauptentscheidungen im ersten Corp-Zug der 78 historischen Partien entfielen 218 auf andere Entscheidungsarten als den Planvergleich.
+   Bei 61 weiteren fehlten zwei Preise, bei 16 lag der zweite Weg zu weit zurück. Von 20 nahen Vergleichen waren 13 nur teilweise bewertet.
+   Drei der sieben vollständigen Vergleiche enthielten eine mögliche unmittelbare Niederlage. Die übrigen vier erfordern eine fachliche Prüfung.
+   In 010/5, 023/5 und 070/5 standen *Effizienzexperten* gegen Grundgeld. In 076/5 erreichten *Zwickmühle* vor einem neuen Fort und Grundgeld beide −3.
+   Das Fort brachte keinen nachgewiesenen Zeitgewinn. Weder ein bloßer Gleichstand noch die 14 Spitzenplätze in Entscheidung 8 belegen eine geeignete Gelegenheit.
+   Im getrennten Nachlauf gab es unter acht Eröffnungsfenstern keinen zweiten Weg innerhalb des Abstands.
+
+| Quelle und offene Frage | Empfänger und Sicht | Wann neu prüfen oder verwerfen |
+| --- | --- | --- |
+| First Blood · Welche eigene Agenda oder welcher Ersatz profitiert rechtzeitig vom freien Fort? | Wertungsfort, Wertung und Wirtschaft nutzen ausschließlich die gebundene eigene Liste und aktuelles Wissen der Corp. Die Listenangabe ist eine Tatsache, die künftige Verwendung eine bedingte Aussicht. | Bei anderer Liste, verbrauchtem Partner, belegtem Fort, neuer Hand oder veränderter Zahlungsfrist neu prüfen. Profil und Playbook bleiben die Basis. Frühere Wertung und bereits bekannter Partner zählen jeweils einmal. |
+| Enemy · Beginnt der Runner im nächsten vollständigen Zug einen Run auf das betrachtete Außenfort bei genau diesem Schutz? | Defense erhält später eine befristete Vermutung mit Unsicherheit aus der bisherigen Corp-Sicht. Keine gegnerische Liste, verdeckte Karte oder spätere Beobachtung. | Bei geänderter Bedrohung, anderem Schutz oder Fristablauf verwerfen. Gegen das vorhandene Wissen prüfen. Durchbruch, Kosten und Zugriff bleiben getrennte Fachfragen. Ohne belastbare Aussage bleibt der Schutzbedarf erhalten. |
+
+### Entscheidungen vor dem Spielvergleich
+
+**Verbindliche Spielstärkegrenzen.** Gegen das bisherige H muss der beobachtete Gewinn mindestens **drei Prozentpunkte**
+betragen und das 95-%-Intervall für die gepaarte Differenz der Siegquoten vollständig oberhalb von null liegen.
+Beides zählt für die Schlussprüfung. Ein statistisch belegter Rückgang um **mehr als zwei Prozentpunkte insgesamt**
+oder **mehr als fünf Prozentpunkte in einer Deckfamilie** stoppt den Ausbau. Dazu muss auch die obere Intervallgrenze
+unter der jeweiligen Verlustschwelle liegen. Technische Fehler, Sichtverletzung oder Replayabweichung stoppen den betroffenen Vergleich sofort.
+
+**Die Zeitgrenzen sind ausdrücklich zurückgestellt.** Die drei lokalen Stellungstypen zeigen die Spannweite.
+Vor einer Festlegung durch den Projektinhaber weitere typische und aufwendige Stellungen berücksichtigen. Die Uhr steuert keine Aktion.
+Für Entscheidung 8 weiterhin 64 Suchbesuche als feste Grenze verwenden. Die 435 Anfragen und 193 Anwendungen gelten nur für diese Stellung.
+Die späteren Suchbudgets auf Entwicklungsstellungen vor dem Paarvergleich festlegen.
+
+Für den [Zwischenvergleich und die Schlussprüfung](#wann-lohnt-sich-eine-größere-serie) bleiben rund 200 bzw. 550 bis 1.300 vollständige Paare
+Orientierungswerte. Die zweite Spanne betrifft den Nachweis gegenüber null. Für die Familiengrenzen die Fallzahl vor der Serie getrennt planen.
+Wenige Beobachtungen belegen keine Unbedenklichkeit.
+
+**Wiederholen.** Die beiden verlinkten Testdateien einzeln im jeweiligen Paket ausführen.
+Für die zusätzliche Lastmessung `MEISTER_COST_REPORT` nur im Testprozess auf eine neue private JSONL-Datei setzen.
+Für die Messung der Anfragen enthält sie je Aufruf die Art, bei Pfaden die Zuordnung und die Zahl der Aktionsanwendungen.
+Die Zeitmessung schreibt die Einzelwerte getrennt. Das private Verzeichnis
+`docs/Berichte/Projekt-Meister/Vergleichsstand-04dd51e527/` im Hauptcheckout enthält die Rohwerte, die Archivprüfung und die kontrollierten Verläufe.
+Der Bericht im Verzeichnis beschreibt Quellen und Wiederholung.

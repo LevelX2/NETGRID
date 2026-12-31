@@ -26,8 +26,10 @@ games show both the first signal and the last genuine choice in each case.
 while keeping response times practical. The [agreed design](architecture/ai/projekt-meister.md#verbindliches-zielbild-für-maestro)
 gives plan modules responsibility for proposing moves and assessing what
 remains possible, while the turn planner compares the Corp’s strategic options.
-Oldboy remains the default, and the [first planned step](architecture/ai/projekt-meister.md#umsetzungsplan-für-maestro)
-is to trace two decisions and measure their computational cost.
+Oldboy remains the default. The [first-stage checks](architecture/ai/projekt-meister.md#vergleichsstand-und-messungen-für-maestro)
+trace the opening and the damage counterplay, distinguish historical evidence
+from controlled replay and measure the cost of the current search.
+Play remains unchanged. Stage two has not started.
 
 ### Proper Engine
 
