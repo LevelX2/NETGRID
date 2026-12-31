@@ -3323,6 +3323,7 @@
       "currentIce": "Current ICE",
       "startAction": "Start {action}",
       "runShort": "Run",
+      "confirmRun": "Tap again to start",
       "chooseRun": "Choose a run on {server}",
       "runUnavailable": "Run on {server} currently unavailable",
       "hiddenCorpHq": "Corp HQ: {count}, hidden cards",

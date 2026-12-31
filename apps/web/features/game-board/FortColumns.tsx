@@ -17,6 +17,7 @@ import { useBoardLayout } from "./BoardLayout";
 export function scrollToFort(fort: HTMLElement, focus: boolean) {
   const target =
     fort.querySelector<HTMLElement>(".iceCardSlot:has(.runPositionFrame)") ??
+    fort.querySelector<HTMLElement>(".fortPileLane") ??
     fort.querySelector<HTMLElement>(".rootLane") ??
     fort;
   if (focus)

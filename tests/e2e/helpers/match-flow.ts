@@ -303,6 +303,14 @@ export async function clickFirstAction(
   await action.click();
 }
 
+export function hiddenCorpInstallations(page: Page): Locator {
+  // HQ and R&D also show card backs, even before the first installation.
+  return page
+    .getByTestId("server")
+    .locator(".iceLane, .rootLane")
+    .getByTestId("hidden-card");
+}
+
 export async function installFirstCorpCard(page: Page): Promise<string> {
   await clickActionIfVisible(page, "mandatory_draw");
   const cardSlots = page

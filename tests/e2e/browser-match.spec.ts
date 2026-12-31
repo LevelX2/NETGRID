@@ -15,6 +15,7 @@ import {
   exerciseCardDisplayModes,
   expectActiveBoardBasics,
   expectNoCriticalLayoutOverflow,
+  hiddenCorpInstallations,
   installFirstCorpCard,
   joinHumanVsHumanLobby,
   newContextPage,
@@ -904,7 +905,7 @@ test.describe("Spielablauf im Browser", () => {
       `[data-testid="server"][data-server-id="${targetId}"]`,
     );
     const targetLabel = await target
-      .locator(".serverContextButton")
+      .locator(".fortName, .serverContextButton:not(.fortHeader)")
       .first()
       .textContent();
     await runAction.evaluate((button) =>
@@ -955,7 +956,7 @@ test.describe("Spielablauf im Browser", () => {
       `[data-testid="server"][data-server-id="${targetId}"]`,
     );
     const targetLabel = await target
-      .locator(".serverContextButton")
+      .locator(".fortName, .serverContextButton:not(.fortHeader)")
       .first()
       .textContent();
     await runAction.click();
@@ -979,13 +980,11 @@ test.describe("Spielablauf im Browser", () => {
       await joinHumanVsHumanLobby(runner.page, joinUrl);
       await readyAndWaitForActive(corp.page, runner.page);
 
+      const installed = hiddenCorpInstallations(runner.page);
+      await expect(installed).toHaveCount(0);
       const hiddenTitle = await installFirstCorpCard(corp.page);
-      await expect(
-        runner.page.getByTestId("hidden-card").first(),
-      ).toBeVisible();
-      await expect(
-        runner.page.getByTestId("hidden-card").first(),
-      ).toContainText("Verdeckte Karte");
+      await expect(installed).toBeVisible();
+      await expect(installed).toContainText("Verdeckte Karte");
       await expectNoDomOrLocalStorageLeaks(runner.page, [hiddenTitle]);
       expectNoServerPayloadLeaks(runnerFrames);
       await saveFlowScreenshot(

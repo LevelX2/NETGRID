@@ -11,6 +11,8 @@ import {
   type SelectionId,
 } from "../../lib/presented-player-view";
 import { FortColumns, FortContents } from "./FortColumns";
+import { FortHeader } from "./FortHeader";
+import { FortPile } from "./FortPile";
 import { iceOverlapRatio } from "./ice-overlap";
 import { useBoardLayout } from "./BoardLayout";
 import { Route } from "lucide-react";
@@ -34,6 +36,7 @@ import {
   iceModifierBadgesForServer,
   runPositionStatusLabel,
   serverBoardRows,
+  splitArchiveCardsForDisplay,
   localizedServerDisplayLabel,
   type ActionContext,
 } from "../../app/action-board-ui";
@@ -240,6 +243,7 @@ export function ActiveServerGrid({
             className={`serverRow ${row.kind}`}
             key={row.kind}
             data-testid={`server-row-${row.kind}`}
+            style={columns ? fortLaneStyle : undefined}
           >
             {row.servers.map((server) => {
               const zoneLabel = localizedServerDisplayLabel(server.id, locale);
@@ -250,13 +254,19 @@ export function ActiveServerGrid({
                   label={zoneLabel}
                 />
               );
+              const isCentral = ["hq", "rd", "archives"].includes(server.id);
+              const storedCount =
+                server.id === "hq"
+                  ? view.side === "corp"
+                    ? view.own.gripOrHq.length
+                    : view.opponent.handCount
+                  : view.side === "corp"
+                    ? view.own.stackOrRdCount
+                    : view.opponent.deckCount;
               const countLabel =
                 server.id === "hq"
                   ? t("handCount", {
-                      count:
-                        view.side === "corp"
-                          ? view.own.gripOrHq.length
-                          : view.opponent.handCount,
+                      count: storedCount,
                       limit:
                         view.side === "corp"
                           ? view.own.maxHandSize
@@ -264,10 +274,7 @@ export function ActiveServerGrid({
                     })
                   : server.id === "rd"
                     ? t("cardCount", {
-                        count:
-                          view.side === "corp"
-                            ? view.own.stackOrRdCount
-                            : view.opponent.deckCount,
+                        count: storedCount,
                       })
                     : server.id === "archives"
                       ? t("cardCount", {
@@ -430,6 +437,7 @@ export function ActiveServerGrid({
                     <div
                       key={card.instanceId}
                       className={iceStackSlotClass(card)}
+                      style={{ "--ice-index": index } as CSSProperties}
                     >
                       {cardView}
                       {isCurrentIce && (
@@ -440,6 +448,43 @@ export function ActiveServerGrid({
                   );
                 });
               };
+              const archivePreview = () => {
+                const { faceupCards, facedownCount } =
+                  splitArchiveCardsForDisplay(
+                    view.side,
+                    server.root,
+                    view.side === "runner"
+                      ? (view.opponent.discardCount ?? server.root.length)
+                      : server.root.length,
+                  );
+                const top = faceupCards.at(-1);
+                return (
+                  <>
+                    {top && (
+                      <CardView
+                        card={enrichCard(top)}
+                        compact
+                        displayMode={cardDisplayMode}
+                        hiddenSide="corp"
+                      />
+                    )}
+                    {facedownCount > 0 && (
+                      <CardView
+                        card={{
+                          instanceId: "fort-archives-facedown",
+                          known: false,
+                          rezzed: false,
+                          owner: "corp",
+                        }}
+                        compact
+                        displayMode={cardDisplayMode}
+                        hiddenSide="corp"
+                        slotClassName="fortPreviewFacedown"
+                      />
+                    )}
+                  </>
+                );
+              };
               const renderLaneCards = (
                 lane: Parameters<typeof renderCards>[0],
               ) => {
@@ -447,27 +492,31 @@ export function ActiveServerGrid({
                 const isArchive = server.id === "archives";
                 const archive = isArchive ? (
                   <>
-                    <ArchiveServiceBadge view={view} onAction={onAction} disabled={actionDisabled}/>
+                    <ArchiveServiceBadge
+                      view={view}
+                      onAction={onAction}
+                      disabled={actionDisabled}
+                    />
                     <ArchivesDualStackLane
-                    viewerSide={view.side}
-                    visibleCards={lane.cards}
-                    totalArchivesCount={
-                      view.side === "runner"
-                        ? (view.opponent.discardCount ?? lane.cards.length)
-                        : lane.cards.length
-                    }
-                    emptyLabel={t("lane.root")}
-                    collapsed={false}
-                    displayMode={cardDisplayMode}
-                    selectedContext={selectedActionContext}
-                    actionDisabled={actionDisabled}
-                    cardActionsFor={cardActionsFor}
-                    actionLabelForAction={cardActionLabel}
-                    fieldChoiceCardProps={fieldChoiceCardProps}
-                    onAction={onAction}
-                    onFocus={onFocus}
-                    onActionContextSelect={onActionContextSelect}
-                    enrichCard={enrichCard}
+                      viewerSide={view.side}
+                      visibleCards={lane.cards}
+                      totalArchivesCount={
+                        view.side === "runner"
+                          ? (view.opponent.discardCount ?? lane.cards.length)
+                          : lane.cards.length
+                      }
+                      {...(columns ? {} : { emptyLabel: t("lane.root") })}
+                      collapsed={false}
+                      displayMode={cardDisplayMode}
+                      selectedContext={selectedActionContext}
+                      actionDisabled={actionDisabled}
+                      cardActionsFor={cardActionsFor}
+                      actionLabelForAction={cardActionLabel}
+                      fieldChoiceCardProps={fieldChoiceCardProps}
+                      onAction={onAction}
+                      onFocus={onFocus}
+                      onActionContextSelect={onActionContextSelect}
+                      enrichCard={enrichCard}
                     />
                   </>
                 ) : null;
@@ -490,26 +539,28 @@ export function ActiveServerGrid({
                   view.side === "runner"
                     ? view.opponent.discardCount
                     : view.own.heapOrArchives.length;
-                return (
+                const pile =
+                  isArchive &&
+                  (columns && discardCount > 0 ? (
+                    <FortContents
+                      label={zoneLabel}
+                      count={discardCount}
+                      archive
+                      preview={archivePreview()}
+                      style={serverLaneStyle}
+                      autoChoice={
+                        discardChoice && !installedChoice
+                          ? choice?.choiceId
+                          : undefined
+                      }
+                    >
+                      {archive}
+                    </FortContents>
+                  ) : (
+                    archive
+                  ));
+                const root = (
                   <>
-                    {isArchive &&
-                      (columns && discardCount > 0 ? (
-                        <FortContents
-                          label={zoneLabel}
-                          count={discardCount}
-                          archive
-                          style={serverLaneStyle}
-                          autoChoice={
-                            discardChoice && !installedChoice
-                              ? choice?.choiceId
-                              : undefined
-                          }
-                        >
-                          {archive}
-                        </FortContents>
-                      ) : (
-                        archive
-                      ))}
                     {columns && installed.length > 2 ? (
                       <FortContents
                         label={zoneLabel}
@@ -539,7 +590,54 @@ export function ActiveServerGrid({
                     )}
                   </>
                 );
+                if (!columns)
+                  return (
+                    <>
+                      {pile}
+                      {root}
+                    </>
+                  );
+                return (
+                  <>
+                    {(!isCentral || installed.length > 0) && (
+                      <div className="lane rootLane">{root}</div>
+                    )}
+                    {isCentral && (
+                      <div className="lane fortPileLane">
+                        {server.id === "hq" || server.id === "rd" ? (
+                          <FortPile
+                            kind={server.id}
+                            count={storedCount}
+                            displayMode={cardDisplayMode}
+                          />
+                        ) : (
+                          pile
+                        )}
+                      </div>
+                    )}
+                  </>
+                );
               };
+              const strips = (
+                <>
+                  <ServerCounterStrip
+                    displays={server.counterDisplays}
+                    serverLabel={zoneLabel}
+                  />
+                  <ServerStatusStrip
+                    statuses={server.statuses}
+                    serverLabel={zoneLabel}
+                  />
+                </>
+              );
+              const collapseButton = (
+                <ZoneCollapseButton
+                  side="corp"
+                  label={zoneLabel}
+                  collapsed={serverCollapsed}
+                  onToggle={() => toggleBoardZoneCollapsed(`corp:${server.id}`)}
+                />
+              );
               return (
                 <article
                   className={`server ${isCorpHqComposite ? "corpHqServer" : ""} ${serverCollapsed ? "serverCollapsed" : ""} ${serverHighlighted(activeHighlight, server.id) ? "cueHighlight" : ""} ${activeRunTargetIds.includes(server.id) ? "activeRunTarget" : ""} ${selectedActionContext?.kind === "server" && selectedActionContext.id === server.id ? "selectedActionSource" : ""}`}
@@ -553,195 +651,220 @@ export function ActiveServerGrid({
                   data-server-id={server.id}
                   style={columns ? serverLaneStyle : undefined}
                 >
-                  <div className="serverLayout">
-                    <div className="serverLead">
-                      <div className="serverLeadTop">
-                        <button
-                          className={`serverContextButton serverContextSideButton rigGroupSideLabel ${zoneSideClass("corp")}`}
-                          aria-label={zoneLabel}
-                          type="button"
-                          onClick={selectServer}
-                        >
-                          {columns && zoneIcon}
-                          {zoneLabel}
-                        </button>
-                        {countLabel !== null ? (
-                          <span
-                            className={`serverCount serverCountSideLabel ${zoneSideClass("corp")}`}
+                  {columns ? (
+                    <>
+                      <div className="fortBox">
+                        <span className="fortShape" aria-hidden="true" />
+                        <div className="serverLead">
+                          <FortHeader
+                            serverId={server.id}
+                            label={zoneLabel}
+                            countLabel={countLabel}
+                            offers={offers}
+                            runLabel={runLabel}
+                            disabled={actionDisabled}
+                            onSelect={selectServer}
+                            onAction={onAction}
+                          />
+                          {collapseButton}
+                        </div>
+                        {!serverCollapsed && (
+                          <div className="serverBody">
+                            {strips}
+                            {renderLaneCards(lanes[0]!)}
+                          </div>
+                        )}
+                      </div>
+                      {!serverCollapsed && (
+                        <ServerLanes
+                          lanes={lanes.filter((lane) => lane.kind === "ice")}
+                          laneClassName={laneClassName}
+                          boardLaneStyle={serverLaneStyle}
+                          renderLaneCards={renderLaneCards}
+                        />
+                      )}
+                    </>
+                  ) : (
+                    <div className="serverLayout">
+                      <div className="serverLead">
+                        <div className="serverLeadTop">
+                          <button
+                            className={`serverContextButton serverContextSideButton rigGroupSideLabel ${zoneSideClass("corp")}`}
+                            aria-label={zoneLabel}
+                            type="button"
+                            onClick={selectServer}
                           >
-                            {countLabel}
-                          </span>
+                            {zoneLabel}
+                          </button>
+                          {countLabel !== null ? (
+                            <span
+                              className={`serverCount serverCountSideLabel ${zoneSideClass("corp")}`}
+                            >
+                              {countLabel}
+                            </span>
+                          ) : null}
+                        </div>
+                        {offers.length > 0 ? (
+                          <button
+                            className="serverRunButton serverRunButtonSide serverRunButtonCorner"
+                            type="button"
+                            onClick={
+                              direct ? () => onAction(direct) : selectServer
+                            }
+                            disabled={actionDisabled || !offers.length}
+                            aria-label={runLabel}
+                            data-tooltip={runLabel}
+                            data-testid="server-run-action"
+                            data-server-id={server.id}
+                          >
+                            <span className="serverRunGlyph" aria-hidden="true">
+                              <RunIcon size={14} />
+                            </span>
+                            <span
+                              className="serverRunActionIcon"
+                              aria-hidden="true"
+                            >
+                              {direct && actionConsumesClick(direct) && (
+                                <span className="costActionIcon" />
+                              )}
+                              {!direct && t("runShort")}
+                            </span>
+                          </button>
                         ) : null}
-                      </div>
-                      {offers.length > 0 || (columns && liveRunner) ? (
-                        <button
-                          className="serverRunButton serverRunButtonSide serverRunButtonCorner"
-                          type="button"
-                          onClick={
-                            direct ? () => onAction(direct) : selectServer
-                          }
-                          disabled={actionDisabled || !offers.length}
-                          aria-label={runLabel}
-                          data-tooltip={runLabel}
-                          data-testid="server-run-action"
-                          data-server-id={server.id}
-                          style={columns ? serverLaneStyle : undefined}
-                        >
-                          <span className="serverRunGlyph" aria-hidden="true">
-                            <RunIcon size={columns ? 17 : 14} />
-                          </span>
-                          <span
-                            className="serverRunActionIcon"
-                            aria-hidden="true"
-                          >
-                            {direct && actionConsumesClick(direct) && (
-                              <span className="costActionIcon" />
-                            )}
-                            {(columns || !direct) && t("runShort")}
-                          </span>
-                        </button>
-                      ) : null}
-                      <div className="serverLeadBottom">
-                        {!columns && zoneIcon}
-                        <ZoneCollapseButton
-                          side="corp"
-                          label={zoneLabel}
-                          collapsed={serverCollapsed}
-                          onToggle={() =>
-                            toggleBoardZoneCollapsed(`corp:${server.id}`)
-                          }
-                        />
-                      </div>
-                    </div>
-                    {!serverCollapsed ? (
-                      <div className="serverBody">
-                        <ServerCounterStrip
-                          displays={server.counterDisplays}
-                          serverLabel={zoneLabel}
-                        />
-                        <ServerStatusStrip
-                          statuses={server.statuses}
-                          serverLabel={zoneLabel}
-                        />
-                        <div
-                          className={
-                            isCorpHqComposite
-                              ? "corpHqComposite"
-                              : "pairedServerLanes"
-                          }
-                        >
-                          {showOwnHqHand && !columns ? (
-                            <>
-                              <div
-                                className={`corpHqHandPanel ${zoneHighlighted(activeHighlight, view.side, "hq") ? "cueHighlightSoft" : ""}`}
-                                style={ownCorpHqHandStyle}
-                              >
-                                <ActiveHandCards
-                                  view={view}
-                                  actionDisabled={actionDisabled}
-                                  playableHandHighlightEnabled={
-                                    playableHandHighlightEnabled
-                                  }
-                                  selectedActionContext={selectedActionContext}
-                                  selectedDiscardOptionIdSet={
-                                    selectedDiscardOptionIdSet
-                                  }
-                                  handCardsStyle={handCardsStyle}
-                                  cardDisplayMode={cardDisplayMode}
-                                  cardActionsFor={cardActionsFor}
-                                  enrichCard={enrichCard}
-                                  discardOptionForCard={discardOptionForCard}
-                                  toggleDiscardOption={toggleDiscardOption}
-                                  fieldChoiceCardProps={fieldChoiceCardProps}
-                                  onAction={onAction}
-                                  onFocus={onFocus}
-                                  onActionContextSelect={onActionContextSelect}
-                                  corpScoreAreaCards={scoreAreaCardsBySide(
-                                    "corp",
-                                  )}
-                                />
-                              </div>
-                              <ServerLanes
-                                lanes={lanes}
-                                laneClassName={laneClassName}
-                                boardLaneStyle={serverLaneStyle}
-                                renderLaneCards={renderLaneCards}
-                                wrapForCorpHq
-                              />
-                            </>
-                          ) : isOpponentCorpHq && !columns ? (
-                            <>
-                              <div
-                                className={`corpHqHandPanel corpOpponentHqHandPanel ${zoneHighlighted(activeHighlight, view.side, "hq") ? "cueHighlightSoft" : ""}`}
-                              >
-                                {opponentCorpHqPreviewCards.length > 0 ? (
-                                  <div
-                                    className="corpOpponentHqPreview"
-                                    ref={fitOpponentHand}
-                                    style={
-                                      {
-                                        ...opponentHandStyle,
-                                        "--corp-hq-visible-steps": String(
-                                          Math.max(
-                                            0,
-                                            opponentCorpHqPreviewCards.length -
-                                              1,
-                                          ),
-                                        ),
-                                      } as CSSProperties
-                                    }
-                                    aria-label={t("hiddenCorpHq", {
-                                      count: t("handCount", {
-                                        count: view.opponent.handCount,
-                                        limit: view.opponent.maxHandSize,
-                                      }),
-                                    })}
-                                  >
-                                    {opponentCorpHqPreviewCards.map((card) => (
-                                      <CardView
-                                        key={card.instanceId}
-                                        card={card}
-                                        compact
-                                        displayMode={cardDisplayMode}
-                                        hiddenSide="corp"
-                                        onFocus={onFocus}
-                                      />
-                                    ))}
-                                    {opponentCorpHqCount >
-                                    CORP_OPPONENT_HQ_PREVIEW_LIMIT ? (
-                                      <span className="archivesOverflowBadge">
-                                        +
-                                        {opponentCorpHqCount -
-                                          CORP_OPPONENT_HQ_PREVIEW_LIMIT}
-                                      </span>
-                                    ) : null}
-                                  </div>
-                                ) : (
-                                  <p className="archivesPileEmpty">
-                                    {t("emptyHq")}
-                                  </p>
-                                )}
-                              </div>
-                              <ServerLanes
-                                lanes={lanes}
-                                laneClassName={laneClassName}
-                                boardLaneStyle={serverLaneStyle}
-                                renderLaneCards={renderLaneCards}
-                                wrapForCorpHq
-                              />
-                            </>
-                          ) : (
-                            <ServerLanes
-                              lanes={lanes}
-                              laneClassName={laneClassName}
-                              boardLaneStyle={serverLaneStyle}
-                              renderLaneCards={renderLaneCards}
-                            />
-                          )}
+                        <div className="serverLeadBottom">
+                          {zoneIcon}
+                          {collapseButton}
                         </div>
                       </div>
-                    ) : null}
-                  </div>
+                      {!serverCollapsed ? (
+                        <div className="serverBody">
+                          {strips}
+                          <div
+                            className={
+                              isCorpHqComposite
+                                ? "corpHqComposite"
+                                : "pairedServerLanes"
+                            }
+                          >
+                            {showOwnHqHand ? (
+                              <>
+                                <div
+                                  className={`corpHqHandPanel ${zoneHighlighted(activeHighlight, view.side, "hq") ? "cueHighlightSoft" : ""}`}
+                                  style={ownCorpHqHandStyle}
+                                >
+                                  <ActiveHandCards
+                                    view={view}
+                                    actionDisabled={actionDisabled}
+                                    playableHandHighlightEnabled={
+                                      playableHandHighlightEnabled
+                                    }
+                                    selectedActionContext={
+                                      selectedActionContext
+                                    }
+                                    selectedDiscardOptionIdSet={
+                                      selectedDiscardOptionIdSet
+                                    }
+                                    handCardsStyle={handCardsStyle}
+                                    cardDisplayMode={cardDisplayMode}
+                                    cardActionsFor={cardActionsFor}
+                                    enrichCard={enrichCard}
+                                    discardOptionForCard={discardOptionForCard}
+                                    toggleDiscardOption={toggleDiscardOption}
+                                    fieldChoiceCardProps={fieldChoiceCardProps}
+                                    onAction={onAction}
+                                    onFocus={onFocus}
+                                    onActionContextSelect={
+                                      onActionContextSelect
+                                    }
+                                    corpScoreAreaCards={scoreAreaCardsBySide(
+                                      "corp",
+                                    )}
+                                  />
+                                </div>
+                                <ServerLanes
+                                  lanes={lanes}
+                                  laneClassName={laneClassName}
+                                  boardLaneStyle={serverLaneStyle}
+                                  renderLaneCards={renderLaneCards}
+                                  wrapForCorpHq
+                                />
+                              </>
+                            ) : isOpponentCorpHq ? (
+                              <>
+                                <div
+                                  className={`corpHqHandPanel corpOpponentHqHandPanel ${zoneHighlighted(activeHighlight, view.side, "hq") ? "cueHighlightSoft" : ""}`}
+                                >
+                                  {opponentCorpHqPreviewCards.length > 0 ? (
+                                    <div
+                                      className="corpOpponentHqPreview"
+                                      ref={fitOpponentHand}
+                                      style={
+                                        {
+                                          ...opponentHandStyle,
+                                          "--corp-hq-visible-steps": String(
+                                            Math.max(
+                                              0,
+                                              opponentCorpHqPreviewCards.length -
+                                                1,
+                                            ),
+                                          ),
+                                        } as CSSProperties
+                                      }
+                                      aria-label={t("hiddenCorpHq", {
+                                        count: t("handCount", {
+                                          count: view.opponent.handCount,
+                                          limit: view.opponent.maxHandSize,
+                                        }),
+                                      })}
+                                    >
+                                      {opponentCorpHqPreviewCards.map(
+                                        (card) => (
+                                          <CardView
+                                            key={card.instanceId}
+                                            card={card}
+                                            compact
+                                            displayMode={cardDisplayMode}
+                                            hiddenSide="corp"
+                                            onFocus={onFocus}
+                                          />
+                                        ),
+                                      )}
+                                      {opponentCorpHqCount >
+                                      CORP_OPPONENT_HQ_PREVIEW_LIMIT ? (
+                                        <span className="archivesOverflowBadge">
+                                          +
+                                          {opponentCorpHqCount -
+                                            CORP_OPPONENT_HQ_PREVIEW_LIMIT}
+                                        </span>
+                                      ) : null}
+                                    </div>
+                                  ) : (
+                                    <p className="archivesPileEmpty">
+                                      {t("emptyHq")}
+                                    </p>
+                                  )}
+                                </div>
+                                <ServerLanes
+                                  lanes={lanes}
+                                  laneClassName={laneClassName}
+                                  boardLaneStyle={serverLaneStyle}
+                                  renderLaneCards={renderLaneCards}
+                                  wrapForCorpHq
+                                />
+                              </>
+                            ) : (
+                              <ServerLanes
+                                lanes={lanes}
+                                laneClassName={laneClassName}
+                                boardLaneStyle={serverLaneStyle}
+                                renderLaneCards={renderLaneCards}
+                              />
+                            )}
+                          </div>
+                        </div>
+                      ) : null}
+                    </div>
+                  )}
                 </article>
               );
             })}
