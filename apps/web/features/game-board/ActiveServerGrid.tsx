@@ -14,7 +14,7 @@ import { FortColumns, FortContents } from "./FortColumns";
 import { FortHeader } from "./FortHeader";
 import { FortPile } from "./FortPile";
 import { iceOverlapRatio } from "./ice-overlap";
-import { useBoardLayout } from "./BoardLayout";
+import { useBoardLayout, useWideBoard } from "./BoardLayout";
 import {
   useLayoutEffect,
   useRef,
@@ -158,6 +158,7 @@ export function ActiveServerGrid({
     `lane ${lane.kind === "ice" ? "iceLane" : "rootLane"}${lane.kind === "ice" && lane.cards.length >= 7 ? " scrollableIceLane" : ""}`;
 
   const { runFortRef, iceOverlap = "auto" } = useBoardLayout();
+  const wide = useWideBoard();
   const liveRunner =
     showRunActions &&
     view.side === "runner" &&
@@ -252,6 +253,7 @@ export function ActiveServerGrid({
               iceOverlap,
               server.ice.length,
               longestIceStack,
+              wide,
             );
             const serverLaneStyle = {
               ...fortLaneStyle,
@@ -723,5 +725,4 @@ function ServerLanes({
       ))}
     </>
   );
-
 }

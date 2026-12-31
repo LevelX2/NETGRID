@@ -3089,10 +3089,20 @@
     "layout": {
       "layout": "Game board",
       "columns": "Playmat",
+      "view": "Arrangement",
+      "views": {
+        "tall": "Tall",
+        "wide": "Wide"
+      },
+      "viewHelp": "“Wide” puts the names beside the cards and needs less height. During a match, switch with the button on the right of the upper player bar. Phones in portrait always use “Tall”.",
+      "viewSwitch": {
+        "tall": "Switch to the tall view",
+        "wide": "Switch to the wide view"
+      },
       "iceOverlap": "ICE overlap",
       "iceAuto": "Automatic",
       "iceFixed": "Fixed",
-      "iceHelp": "Starting with the third piece of ICE, cards overlap by up to 60%. Shorter stacks use the space available to the longest stack.",
+      "iceHelp": "Starting with the third piece of ICE, cards overlap by up to 60%. Shorter stacks use the space available to the longest stack. In the wide view, they overlap from the second ICE.",
       "fort": "Show fort",
       "run": "Run on {fort}",
       "installed": "{count} installed",

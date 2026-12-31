@@ -27,6 +27,7 @@ import {
   normalizeIceOverlap,
   type IceOverlap,
 } from "../game-board/ice-overlap";
+import { normalizeBoardView, type BoardView } from "../game-board/board-view";
 
 export type ReplayBoardSettings = {
   cardDisplayMode: CardDisplayMode;
@@ -38,6 +39,7 @@ export type ReplayBoardSettings = {
   cyberspaceBackgroundEnabled: boolean;
   cardLanguage: CardLanguage;
   cardImageSourcePreference: CardImageSourcePreference;
+  boardView: BoardView;
   iceOverlap: IceOverlap;
   showSetBadges: boolean;
   topbarStickyEnabled: boolean;
@@ -53,6 +55,7 @@ export const DEFAULT_REPLAY_BOARD_SETTINGS: ReplayBoardSettings = {
   cyberspaceBackgroundEnabled: true,
   cardLanguage: "en",
   cardImageSourcePreference: "netgrid",
+  boardView: "tall",
   iceOverlap: "auto",
   showSetBadges: true,
   topbarStickyEnabled: true,
@@ -96,6 +99,7 @@ export function loadReplayBoardSettings(
     cardImageSourcePreference: normalizeCardImageSourcePreference(
       cardImageSettings.cardImageSourcePreference,
     ),
+    boardView: normalizeBoardView(gameplaySettings.boardView),
     iceOverlap: normalizeIceOverlap(gameplaySettings.iceOverlap),
     showSetBadges: storedBoolean(
       cardImageSettings.showSetBadges,

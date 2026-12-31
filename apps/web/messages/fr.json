@@ -3089,10 +3089,20 @@
     "layout": {
       "layout": "Plateau",
       "columns": "Tapis de jeu",
+      "view": "Disposition",
+      "views": {
+        "tall": "Haute",
+        "wide": "Large"
+      },
+      "viewHelp": "« Large » place les noms à côté des cartes et prend moins de hauteur. En cours de partie, changez avec le bouton à droite de la barre du joueur en haut. En mode portrait sur téléphone, la vue « Haute » s’applique toujours.",
+      "viewSwitch": {
+        "tall": "Passer à la vue haute",
+        "wide": "Passer à la vue large"
+      },
       "iceOverlap": "Chevauchement des glaces",
       "iceAuto": "Automatique",
       "iceFixed": "Fixe",
-      "iceHelp": "À partir de la troisième glace, les cartes se chevauchent jusqu’à 60 %. Les piles courtes utilisent l’espace de la plus longue.",
+      "iceHelp": "À partir de la troisième glace, les cartes se chevauchent jusqu’à 60 %. Les piles courtes utilisent l’espace de la plus longue. Dans la vue large, elles se chevauchent dès la deuxième glace.",
       "fort": "Afficher le fort",
       "run": "Piratage de {fort}",
       "installed": "{count} en jeu",
