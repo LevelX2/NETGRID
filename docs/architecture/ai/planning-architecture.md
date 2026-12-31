@@ -272,6 +272,13 @@ In `simulateAiGame` prüft `createSimulationInputBuilder` die beiden festen
 Decks einmal vor der Aktionsschleife. Die Deckstrategie verwendet in beiden
 Fällen das bereits geprüfte Deck.
 
+Jeder Aufruf der [Simulationsschleife](../../../packages/ai/src/simulation/ai-game-simulator.ts)
+erhält eine eigene [AiDecisionChronicle](../../../packages/ai/src/input-dto/chronicle.ts).
+Sie projiziert und bereinigt je Seite nur neu hinzugekommene Ereignisse
+eines fortgesetzten Verlaufs. Die KI erhält die vollständige öffentliche
+Historie und separat die letzten höchstens 80 Ereignisse. Nach einem
+Abbruch oder Neustart beginnt auch bei gleicher Match-ID eine neue Chronik.
+
 Der Planer berechnet die Fingerabdrücke von Regelkontext und kanonischem
 Aktionsaufruf beim Aufbau jeweils einmal. Beim Prüfen eines vorgelegten
 Plans oder eines Zugabschlusses kann er die Bindungen erneut abgleichen.

@@ -131,8 +131,10 @@ bleiben vom historischen Prüfumfang getrennt.
   sind abgenommen. [U40](#lokale-abnahme-von-u40) ist mit `3547de92d2` auf
   lokalem `main` integriert. [P22 bis P24](#lokale-abnahme-von-p22-bis-p24)
   sowie [P25](#lokale-abnahme-von-p25) sind abgenommen. [U41 und U42](#gemeinsame-lokale-abnahme-von-u41-und-u42)
-  sind im Worktree geprüft. U43 ist geliefert. U44 und U45 laufen bei Dot.
-  P26 bis P29 bleiben P3.
+  sind mit `8554266795` auf lokalem `main`. [U43](#lokale-abnahme-von-u43)
+  und [U45](#gemeinsame-lokale-abnahme-von-u44-und-u45) sind im Worktree
+  geprüft. Bei U44 bleibt der Rahmen für mehrfach verwendete Ergebnisse
+  erhalten. P26 bis P29 bleiben P3.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -335,7 +337,7 @@ Der Zeitgewinn im Produktivbetrieb bleibt offen.
 [GitHub-Stand f3b1b87369](https://github.com/LevelX2/NETGRID/commit/f3b1b8736905477a9048d08d86b5f4c1113a4c52)
 mit U39 freigegeben. Die Engine unterscheidet sich vom lokalen Prüfstand
 nur in den zwei U40-Dateien. [U41 und U42](#gemeinsame-lokale-abnahme-von-u41-und-u42)
-sind gemeinsam geprüft. Die Abnahme von U43 steht aus.
+sind auf lokalem `main`. [U43](#lokale-abnahme-von-u43) ist im Worktree geprüft.
 
 | Auftrag | Umfang und Prüfziel |
 | --- | --- |
@@ -393,6 +395,28 @@ Die gezielte strikte Typprüfung der 17 Dateien samt Importen bestand.
 Die unveränderten Strukturprüfungen ergaben bei 1.081 produktiven
 Dateien null relative Importzyklen und 276 Auswahlarten.
 
+#### Lokale Abnahme von U43
+
+Am 31.12.2026 auf `8554266795` mit U41 und U42 geprüft, Commit
+`d0a2a286a2`. Acht Anlagen, 19 Git-Objekte und der Zielbaum `5af90a4e9c`
+auf Dots Basis stimmen. Der gemeinsame Instanzleser aus U41 bleibt erhalten.
+
+Beim Laden wählen [Kartensicht](../../../packages/engine/src/game/view/card-view.ts)
+und [Handlimit](../../../packages/engine/src/ability-engine/effective-values.ts)
+je einmal aus 971 Einträgen die passenden Regeln aus. Zählerstand,
+Sichtbarkeit und Wirkung werden weiter für die aktuelle Stellung ausgewertet.
+Bei drei Markern in beiden Sichten sinkt die Zahl geprüfter Einträge für
+die Texte von 5.826 auf 18 und für das Handlimit von 1.942 auf zwei.
+Nach Purge entfallen die Textsuchen und das reguläre Handlimit gilt.
+
+Alle 58 Messzeilen je Stand stimmen mit Dots Rückgabe überein. Beide
+Spielersichten, verdeckte Vergleichsfälle, Diagnosen, Zustand, Zufall und
+Replay blieben gleich. Acht gezielte Tests, die Messprobe und die strikte
+Typprüfung der fünf Dateien mit Importen bestanden. Die Strukturprüfung
+ergab null relative Importzyklen und 276 Auswahlarten. Dots Median für
+zehn Sichtpaare sank bei drei Markern von 22,61 auf 21,82 ms und stieg
+nach Purge von 3,96 auf 4,55 ms. Die Messbereiche überlappen jeweils.
+
 #### Lokale Abnahme von P25
 
 Am 31.12.2026 auf `9d69985f32` mit Meister Etappe 3 geprüft.
@@ -441,28 +465,70 @@ Gegenproben mit durchgehend normalem Profil bestätigten Auswahl und
 Endhashes. Die 11,7 Prozent aus P09 lassen sich auf diese vollständige
 Zahlungsentscheidung nicht übertragen.
 
-**P2-Umsetzungen bei Dot** auf [b75dc91a8c](https://github.com/LevelX2/NETGRID/commit/b75dc91a8c7d66e1121774ac782132d47a998e2e)
-mit identischem KI- und Engine-Code zum lokalen Prüfstand.
+**Ausgangspunkt für U44 und U45.** In elf Runner-Vergleichen brachten
+drei Berechnungen keinen Treffer. Hinzu kamen ein Snapshot, drei
+Vergleiche und zwei Kopien. Ohne Rahmen war der Eingabeaufbau in 32 von
+36 Paaren schneller. Beim getrennten Versuch mit expliziter Chronik
+blieben 18 Eingaben und zehn vollständige Entscheidungen gleich.
 
-- [U44](https://chatgpt.com/space/page_34b25a0dfd5c81918df066c5767040b7) soll im
-  [Eingabeaufbau](../../../packages/ai/src/runtime/ai-decision-input.ts)
-  unnötige Kopien vermeiden. In elf Runner-Vergleichen ergaben sich
-  bei drei Produktionen null Treffer, ein zusätzlicher Snapshot, drei
-  Vergleiche und zwei zusätzliche Kopien. Ohne Rahmen war der Aufbau
-  in 32 von 36 Zeitpaaren schneller. Für die vollständige Entscheidung
-  schwankt der Effekt. Echte Mehrfachleser und bereits aktive Rahmen
-  vor der Änderung eingrenzen und beim Umbau erhalten.
-- [U45](https://chatgpt.com/space/page_f59274ea36bc8191b414cadd51bb335f) soll die
-  [bestehende Chronik](../../../packages/ai/src/input-dto/chronicle.ts)
-  je [Simulationslauf](../../../packages/ai/src/simulation/ai-game-simulator.ts)
-  verwenden. Der lokale Versuch mit dem Simulationsbuilder ergab 18
-  gleiche Eingaben und zehn gleiche vollständige Entscheidungen.
-  Nach einem zusätzlichen Ereignis war eine Projektion statt 3, 13,
-  27 oder 85 nötig, bei Wiederholung keine. Beim Wechsel zum anderen
-  Zweig, Rücksprung und nach Freigabe wurde vollständig neu aufgebaut.
-  Auch bei 85 Ereignissen blieb die gesamte Historie erhalten, der
-  separate Ausschnitt umfasste 80. Die Anbindung in der Schleife,
-  Laufzeit und Speicherwirkung sind am Patch zu prüfen.
+#### Gemeinsame lokale Abnahme von U44 und U45
+
+Beide Aufträge beruhen auf [b75dc91a8c](https://github.com/LevelX2/NETGRID/commit/b75dc91a8c7d66e1121774ac782132d47a998e2e).
+Lokal am 31.12.2026 mit U43 auf `d0a2a286a2` geprüft. Die vier bzw.
+acht Anhänge und je 24 Git-Objekte stimmen. Die beiden Optimierungen
+betreffen unterschiedliche Lebensdauern. Regelfakten werden innerhalb
+einer Eingabe geteilt, öffentliche Ereignisse über die Folgeentscheidungen
+derselben Spielerseite im selben Simulationslauf.
+
+**[U44](https://chatgpt.com/space/page_34b25a0dfd5c81918df066c5767040b7) · Rahmen beibehalten.**
+Im einfachen Runner-Fall erzeugen zwei Abfragen beim
+[Eingabeaufbau](../../../packages/ai/src/runtime/ai-decision-input.ts)
+zwei Ergebnisse. Die dritte Abfrage der vollständigen Entscheidung
+gehört zur erneuten Prüfung durch `applyAction`. In derselben Hauptphase
+ohne Run, Trace oder offene Auswahl nutzt jedoch eine installierte
+Agenda bereits ein Ergebnis mehrfach. Ohne eigenen Rahmen steigen die
+Berechnungen für Agenda und Run-Maut jeweils von zwei auf drei, für die
+Reserveauswahl von vier auf fünf. Eine Vorauswahl nach Timing oder
+Auswahlstatus reicht daher nicht aus. Keine zweite Liste von Kartenregeln
+in der KI einführen. Dot maß ohne Rahmen in 29 von 36 Paaren kürzere
+Eingabezeiten, bei der gesamten Entscheidung nur in 20 Paaren.
+
+Fünf lokale Proben bestätigten alle 33 gelieferten Messzeilen mit
+20 vollständigen Entscheidungen einschließlich Zufallsjournalen und
+Replay. Ein zusätzlicher Vergleich bestätigte den Treffer im äußeren
+Rahmen bei ausgelassenem inneren Rahmen. Der künstliche Maut-Einstieg
+ohne vorangegangenen KI-Plan belegt nur den Eingabeaufbau. Die Fortsetzung
+scheitert reproduzierbar mit `window_origin_missing`. Zwei getrennte
+[reguläre Maut-Fälle](../../../packages/ai/src/runtime/successful-run-tag-planning.native.test.ts)
+mit vorheriger KI-Planung bestanden bis zum Replay.
+
+**[U45](https://chatgpt.com/space/page_f59274ea36bc8191b414cadd51bb335f) · Chronik je Simulationslauf.**
+Der [Simulator](../../../packages/ai/src/simulation/ai-game-simulator.ts)
+übergibt in `44dcc7f816` die [bestehende Chronik](../../../packages/ai/src/input-dto/chronicle.ts)
+an den Eingabeaufbau. Der Zielbaum `2da8bdfe99` auf Dots Basis und alle
+drei Dateiinhalte stimmen. Die Änderung bleibt lokal im Simulator.
+
+Alle 46 Zeilen je Stand stimmen mit Dots Messdaten überein. Im echten
+Sechs-Aktionen-Lauf sinken Projektionen und Bereinigungen jeweils von
+21 auf sieben. Eingaben, Angebote, Pläne, Ausführung, Kosten, Ereignisse,
+beide Zufallsjournale und Replay sind gleich. Die 45 kontrollierten
+Vergleiche enthalten zehn vollständige Entscheidungen. Bei einem neuen
+Ereignis genügt eine Projektion statt 3, 13, 27 oder 85. Wiederholungen
+brauchen keine. Der Wechsel zwischen Verstärken und Brechen bei gleicher
+Version erfordert alle 85. Die vollständige Historie bleibt erhalten,
+der getrennte Ausschnitt enthält bei 79, 80 und 81 Ereignissen jeweils
+79, 80 und 80 Einträge.
+
+Beide Messproben je Stand und beide dauerhaften Tests bestanden.
+Der [Simulationstest](../../../packages/ai/src/simulation/ai-game-simulator-chronicle.test.ts)
+prüft auch Abbruch und getrennte Läufe mit gleicher Match-ID. Der
+[Chroniktest](../../../packages/ai/src/deck-strategy-snapshot-validation.test.ts)
+prüft beide Seiten, Rücksprung, Freigabe und Manipulationsversuche.
+Die in der Cloud abgebrochene strikte Typprüfung der drei Dateien mit
+Importen bestand lokal. In Dots 54 Zeitpaaren und 36 Speicherpaaren
+stimmen die Ergebnisprüfsummen je Fall überein. Im langen Runner-Folgefall
+band die aktive Chronik rund 57 KiB zusätzlich, nach Freigabe waren die
+Werte ähnlich. Ein Zeitvorteil für ganze Entscheidungen ist nicht belegt.
 
 ### Was die Dot-Aufträge abdecken
 
@@ -3144,7 +3210,9 @@ erfasst die Abrufe innerhalb einer konkreten Vorschau.
 [P09](#auswertung-von-p06-bis-p10-und-p13) vergleicht Hauptphase,
 ICE-Auswahl und Zahlung mit kurzer und langer Historie. [P25](#lokale-abnahme-von-p25)
 trennt am KI-Einstieg Speicherbedarf, Erzeugung, Vergleich, Kopien
-und Ereignisprojektion. U44 und U45 prüfen die Wirkung am jeweiligen Patch.
+und Ereignisprojektion. [U44 und U45](#gemeinsame-lokale-abnahme-von-u44-und-u45)
+bestätigen die Wiederverwendung von Regelfakten innerhalb der Eingabe
+und von Ereignissen innerhalb des Simulationslaufs.
 Nur bei wiederholbarem Vorteil die Reichweite der Wiederverwendung
 ändern. Gleiche Version bei anderer Finanzierung, verdeckter Karte oder
 anderem Geschwisterzweig muss verschiedene Ergebnisse erlauben.
