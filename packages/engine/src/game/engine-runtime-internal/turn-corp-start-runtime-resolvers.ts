@@ -1241,9 +1241,7 @@ export function createTurnCorpStartRuntimeResolvers(
     const sourceDefinitionId = uniqueVirusCounterOwnerDefinitionId(
       "trash_top_rd_cards_faceup_per_two_counters",
     );
-    const implementation = CARD_IMPLEMENTATIONS.find(
-      (candidate) => candidate.cardDefinitionId === sourceDefinitionId,
-    );
+    const implementation = cardImplementationForDefinitionId(sourceDefinitionId);
     const virusCounter = implementation?.virusCounter;
     const start = virusCounter?.startOfCorpTurn;
     if (

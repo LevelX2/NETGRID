@@ -618,6 +618,159 @@ describe("Originalset Spotcheck 2026-05-15 Ramming/Galveston Nachtest", () => {
     );
   });
 
+  it("applies Cascade at Corp start before Skivviss draws from the remaining R&D", () => {
+    // Controlled counter/pile fixtures; each transition is a native offered action.
+    for (const [cascade, skivviss, rdCount] of [
+      [0, 0, 6],
+      [1, 0, 6],
+      [2, 0, 6],
+      [5, 0, 6],
+      [6, 0, 1],
+      [0, 2, 6],
+      [4, 2, 6],
+    ] as const) {
+      let state = toRunnerTurn(
+        MECHANIC_SMOKE_GAMES.counterRecurring(
+          `cascade-start-${cascade}-${skivviss}-${rdCount}`,
+        ),
+      );
+      state.corp.maxHandSize = 100;
+      for (const cardId of state.corp.rd.slice(rdCount)) {
+        removeEverywhere(state, cardId);
+        state.corp.archives.push(cardId);
+        state.cardInstances[cardId] = {
+          ...state.cardInstances[cardId]!,
+          faceup: false,
+          rezzed: false,
+          zone: { side: "corp", zone: "archives" },
+        };
+      }
+      state.purgeableRunnerVirusCounters = {
+        corp: {
+          ...(cascade > 0 ? { cascade } : {}),
+          ...(skivviss > 0 ? { skivviss } : {}),
+        },
+      };
+      expect(state.corp.rd).toHaveLength(rdCount);
+      const initial = structuredClone(state);
+      const trashCount = Math.min(rdCount, Math.floor(cascade / 2));
+      const trashed = initial.corp.rd.slice(0, trashCount);
+      state = apply(state, "runner", (action) => action.type === "end_turn");
+      expect(state.corp.archives).toEqual([...initial.corp.archives, ...trashed]);
+      expect(state.corp.rd).toEqual(initial.corp.rd.slice(trashCount));
+      expect(state.corp.hq).toEqual(initial.corp.hq);
+      expect(state.purgeableRunnerVirusCounters).toEqual(
+        initial.purgeableRunnerVirusCounters,
+      );
+      expect(state.randomCounter).toBe(initial.randomCounter);
+      for (const id of trashed) {
+        expect(state.cardInstances[id]).toMatchObject({
+          faceup: true,
+          rezzed: false,
+          zone: { side: "corp", zone: "archives" },
+        });
+      }
+      for (const side of ["runner", "corp"] as const) {
+        const view = getPlayerView(state, side);
+        const existingVisible = initial.corp.archives.filter(
+          (id) => side === "corp" || initial.cardInstances[id]!.faceup,
+        ).length;
+        const visible = view.servers
+          .find((s) => s.id === "archives")!
+          .root.slice(existingVisible);
+        expect(
+          visible.map((c) => ({ known: c.known, definitionId: c.definitionId })),
+        ).toEqual(
+          trashed.map((id) => ({
+            known: true,
+            definitionId: initial.cardInstances[id]!.definitionId,
+          })),
+        );
+        const effects =
+          view.publicEvents.at(-1)?.publicPayload.resolvedEffects ?? [];
+        expect(
+          effects.filter(
+            (effect) =>
+              effect.sourceDefinitionId === 222 && effect.kind === "trash_card",
+          ),
+        ).toEqual(
+          trashCount
+            ? [
+                expect.objectContaining({
+                  amount: trashCount,
+                  kind: "trash_card",
+                  sourceDefinitionId: 222,
+                  side: "corp",
+                }),
+              ]
+            : [],
+        );
+      }
+      if (rdCount > trashCount) {
+        const drawn = initial.corp.rd.slice(
+          trashCount,
+          trashCount + 1 + skivviss,
+        );
+        state = apply(
+          state,
+          "corp",
+          (action) => action.type === "mandatory_draw",
+        );
+        expect(state.corp.hq).toEqual([...initial.corp.hq, ...drawn]);
+        expect(state.corp.rd).toEqual(
+          initial.corp.rd.slice(trashCount + drawn.length),
+        );
+        expect(state.corp.clicks).toBe(3);
+        expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
+          corpMandatoryCardCount: 1,
+          corpMandatorySkivvissCardCount: skivviss,
+          corpMandatoryTotalBaseDrawCount: 1 + skivviss,
+        });
+        for (const side of ["runner", "corp"] as const) {
+          const effects =
+            getPlayerView(state, side).publicEvents.at(-1)?.publicPayload
+              .resolvedEffects ?? [];
+          expect(
+            effects.filter(
+              (effect) =>
+                effect.sourceDefinitionId === 276 && effect.kind === "draw_cards",
+            ),
+          ).toEqual(
+            skivviss
+              ? [
+                  expect.objectContaining({
+                    amount: skivviss,
+                    sourceDefinitionId: 276,
+                  }),
+                ]
+              : [],
+          );
+        }
+      }
+      expect(state.randomCounter).toBe(initial.randomCounter);
+      const replay = replayEvents(
+        initial,
+        state.eventLog.slice(initial.eventLog.length),
+      );
+      expect(replay.ok).toBe(true);
+      expect(hashState(replay.state)).toBe(hashState(state));
+      for (const side of ["runner", "corp"] as const) {
+        const nativeView = getPlayerView(state, side);
+        const replayView = getPlayerView(replay.state, side);
+        // Compare the replayed interval; the original setup prefix can differ.
+        const inInterval = (event: (typeof nativeView.publicEvents)[number]) =>
+          event.eventId > initial.eventLog.at(-1)!.eventId;
+        expect({
+          ...replayView,
+          publicEvents: replayView.publicEvents.filter(inInterval),
+        }).toEqual({
+          ...nativeView,
+          publicEvents: nativeView.publicEvents.filter(inInterval),
+        });
+      }
+    }
+  });
+
   it("uses P3.49 virus CardImplementations for hidden looks, Cascade trash and Gremlins hand size", () => {
     const p349VirusCards = [
       220,
