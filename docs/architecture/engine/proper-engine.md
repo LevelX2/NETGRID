@@ -135,7 +135,9 @@ bleiben vom historischen Prüfumfang getrennt.
   und [U45](#gemeinsame-lokale-abnahme-von-u44-und-u45) sind mit
   `2635f638ee` auf lokalem `main`. Bei U44 bleibt der Rahmen für mehrfach
   verwendete Ergebnisse erhalten. [P26](#lokale-abnahme-von-p26)
-  ist als Analyse abgenommen. P27 bis P29 bleiben P3.
+  und [P27](#lokale-abnahme-von-p27) sind als Analysen abgenommen.
+  U46 und U47 sind als P2 eingereiht. P28 und P29 sind geliefert,
+  die lokale Abnahme steht aus.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -177,7 +179,7 @@ stimmen mit den Ergebnisprüfsummen und den neu berechneten Medianen
 
 | Bericht | Abgenommene Aussage und weitere Bearbeitung |
 | --- | --- |
-| P06 | Acht Familien nutzen gemeinsame Funktionen, zwei weitere sind durch U27 und U28 behandelt. P27 prüft die zwei verbleibenden Familien. |
+| P06 | Acht Familien nutzen gemeinsame Funktionen, zwei weitere sind durch U27 und U28 behandelt. [P27](#lokale-abnahme-von-p27) bestätigt getrennte Ziehfolgen und eine bereits gemeinsame Suche. |
 | P08 | Bei null Zählern bleibt es bei 971 betrachteten Einträgen, bei positivem Bestand sinkt die Zahl im Vergleich von 1.942 auf 971. U27 belegt die Umsetzung. Für Rig und Forts ist keine weitere doppelte Ausführung belegt. P24 misst andere Aufrufe. |
 | P09 | Die längere Zahlung war im begrenzten Versuch 11,7 Prozent langsamer. [P25](#lokale-abnahme-von-p25) bestätigt diese Verlangsamung für die vollständige gebundene Finanzierung nach Meister Etappe 3 nicht. |
 | P10 | Die geprüften Preise stimmen überein. P22 ergänzt private Antworten, Zahlungsunterbrechung, veraltete Aktionen und die Klickbelege aus RGE-04. |
@@ -227,8 +229,8 @@ Suchabläufe separat. Bei den Testhilfen bleiben nach dem Leerraumvergleich
 Alle neun Aufträge wurden am 31.12.2026 in dieser Reihenfolge freigegeben.
 Der [U40-Patch](#lokale-abnahme-von-u40) ist lokal abgenommen.
 Von den acht Analyseaufträgen sind [P22 bis P24](#lokale-abnahme-von-p22-bis-p24),
-[P25](#lokale-abnahme-von-p25) und [P26](#lokale-abnahme-von-p26)
-abgenommen. Die Tabelle beschreibt den ursprünglichen Prüfumfang.
+[P25](#lokale-abnahme-von-p25), [P26](#lokale-abnahme-von-p26)
+und [P27](#lokale-abnahme-von-p27) abgenommen. Die Tabelle beschreibt den ursprünglichen Prüfumfang.
 Die [GitHub-Basis](https://github.com/LevelX2/NETGRID/commit/b7bebc6e68082953932f1c79787b03825dfdde26)
 unterscheidet sich bei der Engine ausschließlich durch die sechs lokalen
 Dateiänderungen aus U39 vom Prüfstand `2f4c072f6e`. Alle 26 Pfade von P29
@@ -541,7 +543,7 @@ Inzwischen änderten sich vier Dateien. Alle zehn Funktionskörper und die
 Zahl ihrer direkten Aufrufe stimmen weiterhin. Die 21 künstlichen
 Vergleichsfälle ergaben exakt Dots Ergebnisse. 13 gezielte Tests und
 sechs lokale Zusatzprüfungen bestanden. Die Analyse bestätigt vier
-gemeinsame Aufgaben. Die Umsetzung steht aus.
+gemeinsame Aufgaben. Die Umsetzung ist bei Dot beauftragt.
 
 **Identitätswerte und Untertypen**
 
@@ -584,12 +586,74 @@ gemeinsame Aufgaben. Die Umsetzung steht aus.
   ab. Die Modulproben erfassen einzelne Zweige, darunter Deflector,
   Vacuum Link, Tutor, Viral-15 und beide Ergebnisse des Schadenswurfs.
 
-Für die Umsetzung zwei getrennt abnehmbare Pakete vorsehen. Zuerst
-G22 und G24 mit unveränderter Neubindung und getrennten öffentlichen
-Belegen, dann G12 und G16 mit den jeweiligen Quellen und Sichtrechten.
+**P2-Umsetzung bei Dot.** Beide Aufträge wurden am 31.12.2026
+in dieser Reihenfolge auf [bfe66a968d](https://github.com/LevelX2/NETGRID/commit/bfe66a968d13963049fa71fd8e52d97e237ef3bb)
+eingereiht. Der lokale Integrationsstand `73ed5b26ee` ergänzt nur die
+P26-Dokumentation.
+
+- [U46](https://chatgpt.com/space/page_f5514c6305e88191af05223b4fdde705) bündelt G22
+  einschließlich der ICE-Installation und G24. Neubindung und öffentliche
+  Quittungen bleiben getrennt.
+- [U47](https://chatgpt.com/space/page_6befa83c40d08191957c2033ab7715f6) bündelt G12
+  und G16. Definitionsquelle und Sichtrechte bleiben beim Aufrufer.
+
 An jedem geänderten Ablauf Angebote, Ausführung, Ereignisse und
 gegebenenfalls Zufall und Replay vergleichen. Ziel ist weniger doppelte
 Regellogik. Eine Laufzeitersparnis wurde nicht gemessen.
+
+#### Lokale Abnahme von P27
+
+Am 31.12.2026 auf `73ed5b26ee` geprüft. Die vier Anhänge stimmen in Größe
+und SHA-256. Alle 28 verzeichneten Git-Objekte passen zur Basis
+`b7bebc6e68` und zum lokalen Stand. 27 gezielte Bestandstests und Dots
+zwei temporäre Crash-Proben bestanden lokal. Die Proben starten in
+kontrollierten Stellungen und führen die angebotenen Aktionen über die
+Engine bis zum Replay aus.
+
+**A1 · Ziehersatz.** Beide Karten ziehen bei einem positiven Ziehvorgang
+eine zusätzliche Karte und binden die Pflichtwahl an wirklich gezogene
+Instanzen. Der Abschluss bleibt getrennt.
+
+- [Strategic Planning Group](../../../packages/engine/src/game/choices/strategic-planning-group-draw-choice.ts)
+  legt die Karten beiseite. Die Korp legt eine verdeckt unter F&E und
+  nimmt den Rest ins HQ. Scheitert der zusätzliche Zug an leerem F&E,
+  endet das Spiel ohne offene Transaktion.
+- [Crash Everett](../../../packages/engine/src/game/engine-runtime-internal/lifecycle-runtime.ts)
+  bietet nur gezogene Karten an, die nach Steuern und Reaktionen noch
+  auf der Hand sind. Der Runner legt eine verdeckt oben auf den Stack
+  oder wirft sie offen auf den Heap. Bei einer einzigen Restkarte
+  bestanden beide Möglichkeiten ohne Handzuwachs oder Spielende.
+  Jack ’n’ Joe ergab vier gezogene Karten und acht Optionen. Eine ältere
+  Handkarte wurde abgewiesen. Nach Rücklage blieben drei neue Karten.
+
+**Lokale Zusatzprobe.** Bei Strategic Planning Group scheiterten die
+Wahl einer älteren HQ-Karte und ein zweiter Abschluss ohne Zustandsänderung.
+Das gültige Ergebnis entsprach dem Replay (`fnv1a:c59da4bc`). Eine
+temporäre Zählung beim Auflösen der Wahl bestätigte zwei `Set`-Aufbauten
+aus derselben Liste von zwei Instanzen. `resolveStrategicPlanningGroupDrawChoice`
+kann die bereits für die Auswahl gebildete Menge an
+`completeStrategicPlanningGroupDraw` weitergeben. Eindeutigkeit, Ablageort
+und Reihenfolge der Fehlerprüfungen müssen erhalten bleiben. Das ist
+eine kleine offene Optimierung ohne gemessenen Zeitvorteil. Für die
+beiden kurzen Zugehörigkeitsprüfungen allein lohnt sich derzeit kein
+gemeinsamer Helfer über beide Karten hinweg.
+
+**A2 · Private Suche.** Die drei Karten nutzen bereits dieselbe
+[Zielprüfung](../../../packages/engine/src/game/hidden-zone/search-choice-resolvers.ts)
+und [Übernahme auf die Hand](../../../packages/engine/src/game/hidden-zone/search-choice-move-intents.ts).
+Die Auswahl wird am aktuellen Stack geprüft. Die Optimierung aus U35
+und die Nachweise aus P21 bleiben gültig.
+
+| Karte | Auswahl und Sicht | Folge |
+| --- | --- | --- |
+| Mantis, Fixer-at-Large | Eine Pflichtwahl, bei leerem Stack kein Angebot. Öffentlich bleibt nur die Zahl der Karten. | Mischen. |
+| Word on the Street (RIP-R036) | Null bis drei Cyberpunk-Ressourcen, auch verschiedene Kopien desselben Titels. Nur entnommene Karten aufdecken. | Auch ohne Treffer oder bei Verzicht mischen. Die gleichnamige Korp-Karte CM-C013 ist eine andere Regel. |
+| Spare Parts Catalogue | Null bis zwei Hardwarekarten mit verschiedenen Titeln. Ausgewählte Karten aufdecken. | Mischen, dann optional genau eine gefundene Instanz zu normalen Kosten ohne weitere Aktion [installieren](../../../packages/engine/src/game/install/runner-draw-install-state.ts). |
+
+Die sieben Suchfälle bestätigen auch die Bindung nach einer
+Unterstützungszahlung. Eine andere gleichnamige Handkarte und eine
+veraltete Auswahl wurden abgewiesen. Kein weiterer gemeinsamer Suchablauf
+erforderlich.
 
 ### Was die Dot-Aufträge abdecken
 
@@ -960,9 +1024,8 @@ ergänzt die folgenden Messungen und Entscheidungen.
 Für B6 stimmen beide Leser bei den kontrollierten Hostvarianten mit allen
 Programm- und Hardwaredefinitionen sowie den gedruckten und expliziten
 Programmkosten 0, 1 und 2 überein. Beide nativen Microtech-Fälle bestehen.
-Bei A1 bleiben Ziehersatz und Pflichtfolge von Strategic Planning Group
-und Crash Everett offen. Bei A2 sind Suche, Rückgabe und Sichtrechte für
-Mantis, Word on the Street und Spare Parts noch getrennt nachzuweisen.
+[P27](#lokale-abnahme-von-p27) schließt A1 und A2 ab. Die Ziehfolgen
+bleiben getrennt. Die drei Suchkarten nutzen bereits gemeinsame Funktionen.
 
 **P07.** Alle 48 Paare der Messung haben gleiche Ergebnisprüfsummen.
 Beim skalaren Leser wurden mit drei und vier Programmen drei bzw. vier
@@ -3211,7 +3274,7 @@ Regelentscheidungen und Zustandsänderungen.
 | Reihenfolge | Beleg und Risiko | Vorschlag und Abnahme |
 | --- | --- | --- |
 | Wiederverwendung · umgesetzt | [RGE-09](https://chatgpt.com/space/page_8965ce30f544819196a3ecad86f2f214) umfasst die verfügbare Punktzahl für Rez-Kosten. | RGE-U07 teilt Restwert und Summe im regulären Spiel. Die strengere Vorschau prüft die Angaben vor jeder Begrenzung. |
-| Bei weiterer Nutzung · mittel | [Strategic Planning Group](../../../packages/engine/src/game/choices/strategic-planning-group-draw-choice.ts) teilt bereits die Ermittlung der Quelle für Vorschau und Ziehen. Prompt, Choice und Ergebnisfelder nennen die Karte. [Crash Everett](../../../packages/engine/src/game/engine-runtime-internal/lifecycle-runtime.ts) hat andere Zielzonen und Auswahlmöglichkeiten. | RGE-11 belegt als gemeinsamen Schritt bei positiver Ziehzahl eine zusätzliche Karte und eine Pflichtwahl aus den tatsächlich gezogenen Karten. Erst bei weiterer Nutzung diese Bindung und den einmaligen Abschluss teilen. Die Korp legt unter F&E, der Runner legt zurück oder trasht. Zielzone, Sicht, Reaktionen und Spielende bleiben getrennt. Leeres Deck, kurze und mehrfache Ziehvorgänge sowie doppelt gewählte Instanzen prüfen. |
+| Bei weiterer Nutzung · mittel | [Strategic Planning Group](../../../packages/engine/src/game/choices/strategic-planning-group-draw-choice.ts) teilt bereits die Ermittlung der Quelle für Vorschau und Ziehen. Prompt, Choice und Ergebnisfelder nennen die Karte. [Crash Everett](../../../packages/engine/src/game/engine-runtime-internal/lifecycle-runtime.ts) hat andere Zielzonen und Auswahlmöglichkeiten. | RGE-11 belegt als gemeinsamen Schritt bei positiver Ziehzahl eine zusätzliche Karte und eine Pflichtwahl aus den tatsächlich gezogenen Karten. [P27](#lokale-abnahme-von-p27) bestätigt unterschiedliche Zielzonen, Sicht, Reaktionen und Folgen bei leerem Deck. Den Abschluss getrennt lassen. Bei Strategic Planning Group die bereits gebildete Menge gezogener Instanzen für den Abschluss wiederverwenden. |
 | Bewusst speziell lassen | [Murphy](../../../packages/engine/src/mechanics/murphy-program-markers.ts) reagiert auf bezahlte Programmfähigkeiten und würfelt pro Marker. [Trode Set](../../../packages/engine/src/game/run/trode-set.ts) erkennt die Quelle schon am mechanischen Merkmal. | Kartennamen im Dateinamen sind allein kein Mangel. Gemeinsame Zählermutation, Zufallsnachweis und Verhinderung nutzen. Eigene Auslöser und abweichende Subroutinenregeln erhalten. |
 
 ### Agendapunkte für Rez-Kosten

@@ -146,7 +146,13 @@ confirmed four opportunities to share logic across ten functions.
 All 21 synthetic comparisons, 13 targeted tests and six additional
 checks passed. The local review also confirmed that ICE installation
 can share the quote comparison with Trace and turn planning.
-Implementation is pending. P27 through P29 remain P3 follow-ups.
+Dot received U46 and U47 as P2 implementation tasks.
+[P27](architecture/engine/proper-engine.md#lokale-abnahme-von-p27)
+passed 29 targeted checks plus one local check. The draw replacements
+need separate completion rules. All three search cards already share
+selection and movement. Strategic Planning Group builds the same set
+twice when resolving one choice. Reuse remains a small follow-up.
+P28 and P29 have been delivered and await local review.
 
 ### Better Tests
 
