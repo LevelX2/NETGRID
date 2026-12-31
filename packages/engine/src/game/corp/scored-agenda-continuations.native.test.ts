@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { getPlayerView } from "../../index";
+import { applyAction, createGameAfterSetup, getLegalActions, getPlayerView, hashState, replayEvents } from "../../index";
+import type { CardInstance, CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
 import { assertCorpDiscardReplay } from "../../test-fixtures/corp-draw-discard-fixture";
 import {
   apply,
@@ -84,3 +85,74 @@ it.each([
     assertCorpDiscardReplay(start, ended);
   },
 );
+
+function publicAgendaFixture(): GameState {
+  // A controlled public main-action position; no played setup or private draw.
+  const state = createGameAfterSetup({ seed: "u25-public-scored-agenda" });
+  state.activeSide = "corp";
+  state.phase = "corp_action_phase";
+  state.timingPoint = "corp_action.main";
+  state.corp.clicks = 3;
+  state.corp.credits = 10;
+  return state;
+}
+function publicCard(state: GameState, suffix: string, definitionId: number, zone: CardInstance["zone"], advancement = 0): CardInstanceId {
+  const instanceId = ("u25-" + suffix) as CardInstanceId;
+  state.cardInstances[instanceId] = {
+    instanceId, definitionId, owner: "corp", controller: "corp", zone,
+    faceup: true, rezzed: true, advancementCounters: advancement, strengthModifier: 0,
+  };
+  return instanceId;
+}
+function performPublic(state: GameState, action: LegalAction, selected?: string) {
+  const result = applyAction(state, { matchId: state.matchId, side: action.side,
+    actionId: action.actionId, clientKnownStateVersion: state.stateVersion,
+    ...(selected ? { selectedChoices: { choiceId: state.pendingChoice!.choiceId,
+      selectedOptionIds: [selected] } } : {}) });
+  if (!result.ok) throw Error(result.error.message);
+  return result;
+}
+
+it("runs ordinary public scored-agenda current mark continuation and replay", () => {
+  const start = publicAgendaFixture();
+  const ice = publicCard(start, "ice", 444, { side: "corp", zone: "serverIce", serverId: "rd" });
+  const agenda = publicCard(start, "agenda", 416, { side: "corp", zone: "serverRoot", serverId: "r1" }, 5);
+  start.corp.servers.find(s => s.id === "rd")!.ice.push(ice);
+  start.corp.servers.push({ id: "r1", kind: "remote", label: "Remote 1", ice: [], root: [agenda] });
+  const score = getLegalActions(start, "corp").find(a => a.type === "score_agenda" && a.payload?.cardId === agenda)!;
+  const scored = performPublic(start, score);
+  expect(scored.state.pendingChoice).toMatchObject({ visibility: "public", side: "corp" });
+  const selection = scored.state.pendingChoice!.options.find(o => o.value === ice)!;
+  const action = getLegalActions(scored.state, "corp").find(a => a.type === "resolve_choice")!;
+  const resolved = performPublic(scored.state, action, selection.id);
+  expect(resolved.state.pendingChoice).toBeUndefined();
+  expect(resolved.state.cardInstances[ice]!.counters?.mark).toBe(1);
+  for (const viewer of ["corp", "runner"] as const) {
+    const visible = getPlayerView(resolved.state, viewer);
+    expect(visible.publicEvents.at(-1)?.publicPayload).toMatchObject({
+      abilityId: "scored_rezzed_ice_mark_modifier", targetIceDefinitionId: 444, strengthBonus: 1,
+    });
+  }
+  const replay = replayEvents(start, resolved.state.eventLog.slice(start.eventLog.length));
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(resolved.state));
+});
+
+it("runs ordinary public scored-agenda credit action with actual receipt and replay", () => {
+  const start = publicAgendaFixture();
+  const agenda = publicCard(start, "retreat", 407, { side: "corp", zone: "scoreArea" });
+  start.corp.scoreArea.push(agenda);
+  start.cardInstances[agenda]!.counters = { mark: 1 };
+  const action = getLegalActions(start, "corp").find(a => a.source === agenda &&
+    a.payload?.agendaAbility === "scored_agenda_credit_until_install_or_rez")!;
+  const resolved = performPublic(start, action);
+  expect(resolved.state.pendingChoice).toBeUndefined();
+  expect(resolved.state.corp.credits).toBe(12);
+  for (const viewer of ["corp", "runner"] as const) {
+    const event = getPlayerView(resolved.state, viewer).publicEvents.at(-1)?.publicPayload;
+    expect(event).toMatchObject({ gainedCredits: 2, corpCreditsAfter: 12 });
+  }
+  const replay = replayEvents(start, resolved.state.eventLog.slice(start.eventLog.length));
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(resolved.state));
+});

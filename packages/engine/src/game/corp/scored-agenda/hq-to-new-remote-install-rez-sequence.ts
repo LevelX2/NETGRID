@@ -1,3 +1,4 @@
+import { requireInstallRezPlayerAction } from "./scored-agenda-sequence-host";
 import { isChoiceSourceOf, bindChoiceSource } from "@netgrid/shared";
 import type {
   CardDefinition,
@@ -5,7 +6,6 @@ import type {
   ChoiceRequest,
   CorpServer,
   HqInstallRezSequenceState,
-  PlayerAction,
   ServerId,
 } from "@netgrid/shared";
 import {
@@ -862,19 +862,12 @@ function requireChoice(
   return choice;
 }
 
-function requirePlayerAction(
-  host: CorpInstallRezSequenceHandlerHost,
-): PlayerAction {
-  if (!host.playerAction) throw new Error("Diese Choice hat keine Auswahl.");
-  return host.playerAction;
-}
-
 function selectedChoiceCardIds(
   host: CorpInstallRezSequenceHandlerHost,
   choice: ChoiceRequest,
 ): CardInstanceId[] {
   return selectedHiddenCardChoiceIds(
-    requirePlayerAction(host).selectedChoices,
+    requireInstallRezPlayerAction(host).selectedChoices,
     choice,
   );
 }

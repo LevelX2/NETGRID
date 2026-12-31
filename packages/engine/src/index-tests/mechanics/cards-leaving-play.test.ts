@@ -104,6 +104,7 @@ describe("cards leaving play", () => {
     const drive = installRunnerHardwareForTest(start, MICROTECH_BACKUP_DRIVE);
     const program = installRunnerProgramForTest(start, MISDIRECTION);
     start.cardInstances[program]!.counters = { bit: 2 };
+    const memoryBefore=start.runner.memoryUsed;
 
     let state = passUntil(startRun(start, "rd"), (s) => !!s.pendingChoice);
     state = applyChoice(
@@ -121,14 +122,20 @@ describe("cards leaving play", () => {
       microtechBackupOrder: 1,
     });
     expect(state.cardInstances[program]!.counters).toBe(undefined);
+    expect(state.runner.memoryUsed).toBe(memoryBefore-1);
 
     state = passUntil(state, (s) => s.timingPoint === "runner_action.main");
+    const beforeReturn=state;
     state = apply(
       state,
       "runner",
       (a) => a.type === "activated_card_ability" && a.source === drive,
     );
     expect(state.runner.grip).toContain(program);
+    expect(state.runner.memoryUsed).toBe(beforeReturn.runner.memoryUsed);
+    expect(state.runner.credits).toBe(beforeReturn.runner.credits);
+    expect(state.runner.clicks).toBe(beforeReturn.runner.clicks-1);
+    expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({sourceDefinitionId:MICROTECH_BACKUP_DRIVE,returnedToGrip:true,returnedCardDefinitionId:MISDIRECTION});
     state = apply(
       state,
       "runner",
@@ -136,6 +143,7 @@ describe("cards leaving play", () => {
     );
     // Only the printed amount of the new installation, nothing from the old one.
     expect(state.cardInstances[program]!.counters).toEqual({ bit: 2 });
+    expect(state.runner.memoryUsed).toBe(memoryBefore);
     assertCorpDiscardReplay(start, state);
   });
 

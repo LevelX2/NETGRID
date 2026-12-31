@@ -18,6 +18,7 @@ import {
   startScoredAgendaStartDrawChoice,
 } from "./scored-agenda-flow";
 import type { ScoredAgendaFlowHost } from "./scored-agenda/scored-agenda-flow-host";
+import { resolveScoredRezzedIceMarkModifierChoice } from "./scored-agenda/scored-rezzed-ice-mark-modifier-sequence";
 
 function definition(
   id: number,
@@ -587,9 +588,28 @@ describe("scored agenda flow", () => {
       eligibleIceCount: 1,
     });
 
+    // Presence diagnostics are the contract of this ordinary public resolver;
+    // no protected choice or external stale action is submitted.
+    const before = structuredClone(host.state);
+    const previousPayload = legalAction.payload;
+    const validPlayerAction = playerAction([choice.options[0]!.id]);
+    const missingLegal = { ...host, playerAction: validPlayerAction };
+    delete missingLegal.legalAction;
+    expect(() => resolveScoredRezzedIceMarkModifierChoice(missingLegal))
+      .toThrow(new Error("Scored-Agenda LegalAction fehlt."));
+    const missingPlayer = { ...host };
+    delete missingPlayer.playerAction;
+    expect(() => resolveScoredRezzedIceMarkModifierChoice(missingPlayer))
+      .toThrow(new Error("Scored-Agenda PlayerAction fehlt."));
+    expect(() => resolveScoredRezzedIceMarkModifierChoice({
+      ...host, playerAction: playerAction([]),
+    })).toThrow();
+    expect(host.state).toEqual(before);
+    expect(legalAction.payload).toBe(previousPayload);
+
     const result = handleScoredAgendaFlowChoice({
       ...host,
-      playerAction: playerAction([choice.options[0]!.id]),
+      playerAction: validPlayerAction,
     });
 
     expect(result.handled).toBe(true);

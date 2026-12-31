@@ -1,3 +1,4 @@
+import { accessQueueZone } from "./access-flow-context";
 import { currentStoredAccessTrashOffer } from "../run/stored-access-trash-run";
 import { runnerMayTrashAccessedCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
 import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
@@ -952,15 +953,6 @@ function isCurrentAccessFromArchives(
   return (
     currentEntry?.cardInstanceId === cardId && currentEntry.zone === "archives"
   );
-}
-
-function accessQueueZone(
-  serverId: Exclude<ServerId, "new_remote">,
-): AccessQueueZone {
-  if (serverId === "rd") return "rd";
-  if (serverId === "hq") return "hq";
-  if (serverId === "archives") return "archives";
-  return "remote_root";
 }
 
 function upgradeTrashRecurringCreditSourceIds(

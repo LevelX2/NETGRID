@@ -24,6 +24,7 @@ import { quoteRunStartHostedCredits } from "../payment/run-scoped-hosted-credits
 import {
   conditionalIcebreakerStrengthSourceIds,
   icebreakerStrengthModifier,
+  icebreakerStrengthModifierReader,
 } from "../../ability-engine/icebreaker-strength-modifiers";
 import {
   encounterIceStrengthBonusFor,
@@ -149,15 +150,24 @@ export function visibleFreeNetOrCoreDamagePreventionRemaining(
   }, 0);
 }
 
+type RigStrengthReads = {
+  all: (id: CardInstanceId) => number;
+  encounter: (id: CardInstanceId) => number;
+};
+
 function visibleKnownCardWithReferenceViewer(
   state: GameState,
   id: CardInstanceId,
   referenceViewer: Side | "own",
+  strengthReads?: RigStrengthReads,
 ): VisibleCard {
   const definition = definitionFor(state, id);
   const instance = mustInstance(state.cardInstances, id);
   const orderSide = turnStartOrderSide(definition, instance);
   const concealedHiddenRunnerResource = isConcealedRunnerResource(state, id);
+  const publicRigStrengthReads = concealedHiddenRunnerResource
+    ? undefined
+    : strengthReads;
   const runRemainderStrengthBonus =
     definition.type === "program"
       ? runRemainderStrengthBonusForBreaker(state.run, id)
@@ -194,7 +204,9 @@ function visibleKnownCardWithReferenceViewer(
         : visibleBaseStrength +
           instance.strengthModifier +
           hostedProgramStrengthModifier(state, id) +
-          icebreakerStrengthModifier(state, id) +
+          (publicRigStrengthReads
+            ? publicRigStrengthReads.all(id)
+            : icebreakerStrengthModifier(state, id)) +
           icebreakerStrengthModifierFromDeclarativeCounters(state, id) +
           temporaryBreakerStrengthBonusUntilEndOfTurn(state, id) +
           runRemainderStrengthBonus -
@@ -212,7 +224,9 @@ function visibleKnownCardWithReferenceViewer(
     definition.type === "program" &&
     isInstalledRunnerCard(state, id) &&
     conditionalIcebreakerStrengthSourceIds(state).length > 0
-      ? icebreakerStrengthModifier(state, id, undefined, "encounter")
+      ? publicRigStrengthReads
+        ? publicRigStrengthReads.encounter(id)
+        : icebreakerStrengthModifier(state, id, undefined, "encounter")
       : undefined;
   const unwornBoundary =
     unwornStrength !== undefined &&
@@ -1376,14 +1390,38 @@ function breakerStrengthPenaltyCounterAmount(instance: CardInstance): number {
   );
 }
 
+/** One public rig projection for this exact state and viewer. The normal
+ * card/visibility owner is unchanged; independently projected boards get
+ * their own lazy readers, one for each existing scope. */
+export function visibleRunnerRigCardReader(
+  state: GameState,
+  viewer: Side,
+): (id: CardInstanceId) => VisibleCard {
+  const strengthReads: RigStrengthReads = {
+    all: icebreakerStrengthModifierReader(state),
+    encounter: icebreakerStrengthModifierReader(state, undefined, "encounter"),
+  };
+  return (id) =>
+    visibleRunnerRigCardWithReaders(state, id, viewer, strengthReads);
+}
+
 export function visibleRunnerRigCardForViewer(
   state: GameState,
   id: CardInstanceId,
   viewer: Side,
 ): VisibleCard {
+  return visibleRunnerRigCardWithReaders(state, id, viewer);
+}
+
+function visibleRunnerRigCardWithReaders(
+  state: GameState,
+  id: CardInstanceId,
+  viewer: Side,
+  strengthReads?: RigStrengthReads,
+): VisibleCard {
   if (viewer !== "corp" || !isConcealedRunnerResource(state, id))
     return {
-      ...visibleKnownCardWithReferenceViewer(state, id, viewer),
+      ...visibleKnownCardWithReferenceViewer(state, id, viewer, strengthReads),
       ...(state.cardInstances[id]?.orderedHostedProgramIds?.length
         ? {
             orderedHostedPrograms: state.cardInstances[

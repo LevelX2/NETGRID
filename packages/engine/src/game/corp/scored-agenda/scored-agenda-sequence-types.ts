@@ -1,5 +1,5 @@
 import type { CardInstanceId, LegalAction } from "@netgrid/shared";
-import { assertPrimitivePayload } from "../../view/surface-policy";
+import { applyPublicPrimitivePayloadPatch } from "../../events/public-primitive-payload-patch";
 import type { CorpInstallRezSequenceHandlerResult } from "./scored-agenda-sequence-host";
 
 export type CorpSequencePayloadValue = string | number | boolean;
@@ -64,12 +64,7 @@ export function applySequencePayloadPatch(
   legalAction: LegalAction,
   payloadPatch: SequencePayloadPatch,
 ): NonNullable<LegalAction["payload"]> {
-  assertPrimitivePayload(payloadPatch, "public_event");
-  legalAction.payload = {
-    ...(legalAction.payload ?? {}),
-    ...payloadPatch,
-  };
-  return legalAction.payload;
+  return applyPublicPrimitivePayloadPatch(legalAction, payloadPatch);
 }
 
 export function applySequenceResolution(

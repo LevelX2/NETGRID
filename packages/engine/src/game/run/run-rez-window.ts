@@ -1,3 +1,4 @@
+import { hasRunEncounterInterventionKind } from "../../mechanics/run-encounter-intervention-kind";
 import {
   bindChoiceSource,
   isChoiceSourceOf,
@@ -21,7 +22,6 @@ import type {
   PlayerAction,
 } from "@netgrid/shared";
 import type {
-  CardRunEncounterInterventionImplementation,
   CardVariableRezImplementation,
 } from "../../ability-engine/definition-types";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
@@ -902,8 +902,7 @@ export function resolveRezInterruptJackOutChoice(
   ).id;
   if (
     !hasRunEncounterInterventionKind(
-      host,
-      rezInterruptSourceCardId,
+      rezInterruptSourceDefinitionId,
       "jack_out_after_corp_rezzes_upgrade_or_node_before_effect",
     )
   )
@@ -1199,31 +1198,11 @@ function installedRezInterruptJackOutSourceIds(
     .runnerInstalledProgramIds()
     .filter((cardId) =>
       hasRunEncounterInterventionKind(
-        host,
-        cardId,
+        host.cards.definitionFor(cardId).id,
         "jack_out_after_corp_rezzes_upgrade_or_node_before_effect",
       ),
     )
     .sort();
-}
-
-function runEncounterInterventionsForDefinition(
-  definitionId: number,
-): readonly CardRunEncounterInterventionImplementation[] {
-  return (
-    cardImplementationForDefinitionId(definitionId)
-      ?.runEncounterInterventions ?? []
-  );
-}
-
-function hasRunEncounterInterventionKind(
-  host: RunRezWindowHost,
-  cardId: CardInstanceId,
-  kind: CardRunEncounterInterventionImplementation["kind"],
-): boolean {
-  return runEncounterInterventionsForDefinition(
-    host.cards.definitionFor(cardId).id,
-  ).some((intervention) => intervention.kind === kind);
 }
 
 function mustRun(state: GameState): ActiveRun {

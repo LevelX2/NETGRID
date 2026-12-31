@@ -1,3 +1,4 @@
+import { hasRunEncounterInterventionKind } from "../../mechanics/run-encounter-intervention-kind";
 import { startCounterReserveEncounter } from "../../mechanics/ice-counter-reserve";
 import { resolveEncounterRdExchange } from "./encounter-rd-exchange";
 import type { EncounterEntryHost } from "./encounter-entry-host";
@@ -22,7 +23,6 @@ import type {
   PublicInstallationRef,
   ServerId,
 } from "@netgrid/shared";
-import type { CardRunEncounterInterventionImplementation } from "../../ability-engine/definition-types";
 import {
   canonicalCapabilityId,
   engineCardByDefinitionId,
@@ -798,8 +798,7 @@ function installedApproachIceExposeSources(
       const definition = host.cards.definitionFor(cardId);
       if (
         hasRunEncounterInterventionKind(
-          host,
-          cardId,
+          definition.id,
           "approach_ice_expose_then_jack_out_before_rez",
         )
       )
@@ -849,25 +848,6 @@ function markApproachIceExposeUsedForSource(
   const used = run.approachIceExposeUsedSourceIdsThisRun ?? [];
   if (!used.includes(sourceCardId))
     run.approachIceExposeUsedSourceIdsThisRun = [...used, sourceCardId];
-}
-
-function runEncounterInterventionsForDefinition(
-  definitionId: number,
-): readonly CardRunEncounterInterventionImplementation[] {
-  return (
-    cardImplementationForDefinitionId(definitionId)
-      ?.runEncounterInterventions ?? []
-  );
-}
-
-function hasRunEncounterInterventionKind(
-  host: EncounterEntryHost,
-  cardId: CardInstanceId,
-  kind: CardRunEncounterInterventionImplementation["kind"],
-): boolean {
-  return runEncounterInterventionsForDefinition(
-    host.cards.definitionFor(cardId).id,
-  ).some((intervention) => intervention.kind === kind);
 }
 
 function mustRun(state: GameState): ActiveRun {

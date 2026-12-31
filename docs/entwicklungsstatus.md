@@ -46,13 +46,16 @@ choice and isolate each response and random outcome.
 [P05](architecture/engine/proper-engine.md#p05-und-die-umsetzungen-u21-bis-u25)
 documents 15 groups approved for consolidation. [U21 and U22](architecture/engine/proper-engine.md#lokale-abnahme-von-u21-und-u22)
 are integrated. [U23](architecture/engine/proper-engine.md#lokale-abnahme-von-u23)
-passed local review in the worktree. Seven of the 15 approved groups now
-share implementations. U24, U26 and U28 await local review. U25 and U27
-have partial patches. Seven other groups need checks and four stay separate.
+is integrated. [U24 and U25](architecture/engine/proper-engine.md#gemeinsame-abnahme-von-u24-und-u25)
+passed local review in the worktree, completing all 15 approved groups.
+Seven other groups need checks and four stay separate.
 [Reviews P06 through P10 and P13](architecture/engine/proper-engine.md#auswertung-von-p06-bis-p10-und-p13)
-led to three P2 implementation tasks for strength contributions, virus rules
-and program memory. Private choice paths and several rule questions remain
-open. P11, P12 and P14 remain P3. Reconcile P14 against changes since
+led to [U26 through U28](architecture/engine/proper-engine.md#lokale-abnahme-von-u26-bis-u28).
+All three passed local review. Encounter offers and rig views reuse strength
+contributions. Incubator resolves its rule in one scan. Microtech shares
+the host check while retaining its own memory-cost rules.
+Private choice paths and several rule questions remain open. Dot delivered
+P11, P12 and P14 for review. Reconcile P14 against changes since
 the original comparison with local `2d432f69e9` and the subsequent fixes.
 
 ### Better Tests

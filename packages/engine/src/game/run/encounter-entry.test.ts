@@ -243,6 +243,19 @@ function runnerAction(
 }
 
 describe("encounter entry", () => {
+  it.each([undefined, 279, 277])(
+    "classifies the current public installed approach-intervention source %s without executing expose",
+    (id) => {
+      const state = makeState({ iceRezzed: false,
+        ...(id === undefined ? {} : { runnerProgramDefinitionId: id }) });
+      state.cardInstances.ice_1!.faceup = true;
+      const { host } = hostFor(state);
+      expect(approachIceExposeCanBeOfferedForCurrentIce(host)).toBe(id === 277);
+      state.cardInstances.ice_1!.rezzed = true;
+      expect(approachIceExposeCanBeOfferedForCurrentIce(host)).toBe(false);
+    },
+  );
+
   it("initializes encounter state for the approached ICE", () => {
     const state = makeState({ iceDefinitionId: 589 });
     state.run!.nextEncounterNoBreakSubroutines = true;

@@ -355,6 +355,7 @@ export let leavePlayCleanupImplementationsForCard: RuntimePortGroups["stateRunti
 export let installedRunnerVirusSourceIds: RuntimePortGroups["stateRuntimeServices"]["installedRunnerVirusSourceIds"];
 export let cockroachCounterTotal: RuntimePortGroups["stateRuntimeServices"]["cockroachCounterTotal"];
 export let incubatorCounterTotal: RuntimePortGroups["stateRuntimeServices"]["incubatorCounterTotal"];
+export let incubatorStartCounterRule: RuntimePortGroups["stateRuntimeServices"]["incubatorStartCounterRule"];
 export let cockroachRandomHqDiscardActive: RuntimePortGroups["stateRuntimeServices"]["cockroachRandomHqDiscardActive"];
 export let isVisibleVirusCounterCardForRunner: RuntimePortGroups["stateRuntimeServices"]["isVisibleVirusCounterCardForRunner"];
 export let corpIceInstallBaseCost: RuntimePortGroups["stateRuntimeServices"]["corpIceInstallBaseCost"];
@@ -1055,6 +1056,7 @@ export function installRuntimePortBindings(ports: RuntimePortGroups): void {
     ports.stateRuntimeServices.installedRunnerVirusSourceIds;
   cockroachCounterTotal = ports.stateRuntimeServices.cockroachCounterTotal;
   incubatorCounterTotal = ports.stateRuntimeServices.incubatorCounterTotal;
+  incubatorStartCounterRule = ports.stateRuntimeServices.incubatorStartCounterRule;
   cockroachRandomHqDiscardActive =
     ports.stateRuntimeServices.cockroachRandomHqDiscardActive;
   isVisibleVirusCounterCardForRunner =

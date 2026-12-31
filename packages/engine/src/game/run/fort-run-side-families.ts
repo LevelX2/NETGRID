@@ -20,7 +20,7 @@ import type {
 } from "@netgrid/shared";
 import type { RuntimeIcebreakerAbility } from "../../ability-engine/icebreaker-abilities";
 import type { CardFortRunWindowImplementation } from "../../ability-engine/definition-types";
-import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { fortRunWindowImplementationForDefinition } from "../../mechanics/fort-run-window-implementation";
 import {
   clearFortActivitySinceCorpTurnStart,
   markFortActivitySinceCorpTurnStart,
@@ -130,13 +130,7 @@ export function fortRunWindowImplementationForCard<
   cardId: CardInstanceId,
   kind: K,
 ): Extract<CardFortRunWindowImplementation, { kind: K }> | undefined {
-  return (
-    cardImplementationForDefinitionId(host.cards.definitionFor(cardId).id)
-      ?.fortRunWindows ?? []
-  ).find(
-    (window): window is Extract<CardFortRunWindowImplementation, { kind: K }> =>
-      window.kind === kind,
-  );
+  return fortRunWindowImplementationForDefinition(host.cards.definitionFor(cardId).id, kind);
 }
 
 export function hasFortRunWindowKind(

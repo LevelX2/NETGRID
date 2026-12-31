@@ -1,3 +1,7 @@
+import {
+  requireScoredAgendaLegalAction as requireLegalAction,
+  requireScoredAgendaPlayerAction as requirePlayerAction,
+} from "./scored-agenda-flow-host";
 import { selectedChoiceCardIds } from "../../choices/choice-validation";
 import {
   isChoiceSourceOf,
@@ -7,7 +11,6 @@ import {
 import type {
   CardInstanceId,
   LegalAction,
-  PlayerAction,
 } from "@netgrid/shared";
 import { cardImplementationPrimitivePayload } from "../../../ability-engine/card-implementation-primitives";
 import type { CardScoredAgendaImplementation } from "../../../ability-engine/definition-types";
@@ -206,14 +209,4 @@ function rezzedInstalledIceMarkModifierTargetIds(
     .map(([cardId]) => cardId as CardInstanceId)
     .filter((cardId) => host.cards.definitionFor(cardId).type === "ice")
     .sort();
-}
-
-function requireLegalAction(host: ScoredAgendaFlowHost): LegalAction {
-  if (!host.legalAction) throw new Error("Scored-Agenda LegalAction fehlt.");
-  return host.legalAction;
-}
-
-function requirePlayerAction(host: ScoredAgendaFlowHost): PlayerAction {
-  if (!host.playerAction) throw new Error("Scored-Agenda PlayerAction fehlt.");
-  return host.playerAction;
 }

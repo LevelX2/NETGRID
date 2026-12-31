@@ -1,3 +1,4 @@
+import { iceIsOnCurrentRunServer } from "../../mechanics/effective-ice-run-subroutines";
 import { hostedArchivesIce } from "../../mechanics/corp-archives-ice-host-state";
 import { subroutineTextSource } from "./subroutine-text-source";
 import { breakRestrictedByRunnerResources } from "../run/runner-trace-subroutine-restriction";
@@ -304,20 +305,6 @@ function visibleConditionalEncounterEffects(
     });
   }
   return effects;
-}
-
-function iceIsOnCurrentRunServer(
-  state: GameState,
-  iceId: CardInstanceId,
-): boolean {
-  const run = state.run;
-  const zone = state.cardInstances[iceId]?.zone;
-  return (
-    Boolean(run) &&
-    zone?.side === "corp" &&
-    zone.zone === "serverIce" &&
-    zone.serverId === run?.attackedServerId
-  );
 }
 
 function visibleEffectiveSubroutine(

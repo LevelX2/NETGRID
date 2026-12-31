@@ -1,6 +1,18 @@
 /** Declarative typed port implemented by counter-turn-runtime-services. */
-import type { CardInstanceId, GameState } from "@netgrid/shared";
+import type {
+  CardDefinitionId,
+  CardInstanceId,
+  GameState,
+} from "@netgrid/shared";
 import type { CardVirusCounterImplementation } from "../../ability-engine/definition-types";
+
+export type IncubatorStartCounterRule =
+  | { kind: "empty"; counterTotal: number }
+  | {
+      kind: "positive";
+      counterTotal: number;
+      sourceDefinitionId: CardDefinitionId;
+    };
 
 export type CounterTurnRuntimePort = {
   installedRunnerVirusSourceIds: (
@@ -9,6 +21,7 @@ export type CounterTurnRuntimePort = {
   ) => CardInstanceId[];
   cockroachCounterTotal: (state: GameState) => number;
   incubatorCounterTotal: (state: GameState) => number;
+  incubatorStartCounterRule: (state: GameState) => IncubatorStartCounterRule;
   cockroachRandomHqDiscardActive: (state: GameState) => boolean;
   isVisibleVirusCounterCardForRunner: (
     state: GameState,

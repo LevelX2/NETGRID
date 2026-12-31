@@ -130,6 +130,22 @@ export type ScoredAgendaFlowHost = {
   };
 };
 
+/** Require the already bound scored-agenda action, without changing its authorization. */
+export function requireScoredAgendaLegalAction(
+  host: Pick<ScoredAgendaFlowHost, "legalAction">,
+): LegalAction {
+  if (!host.legalAction) throw new Error("Scored-Agenda LegalAction fehlt.");
+  return host.legalAction;
+}
+
+/** Scored-agenda flow continuation presence check (not the install/rez sequence contract). */
+export function requireScoredAgendaPlayerAction(
+  host: Pick<ScoredAgendaFlowHost, "playerAction">,
+): PlayerAction {
+  if (!host.playerAction) throw new Error("Scored-Agenda PlayerAction fehlt.");
+  return host.playerAction;
+}
+
 export type ScoredAgendaFlowResult = {
   handled: boolean;
   stateChanged?: boolean;
