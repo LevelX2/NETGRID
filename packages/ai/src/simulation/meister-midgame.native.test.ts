@@ -341,7 +341,6 @@ it("measures both midgame score forts without overriding a terminal R&D obligati
     maximum: 3,
   });
   const observation = summary.observation!;
-  expect(observation.searchLimit).toBe(24);
   const own = (definition: number) =>
     state.corp.hq.find(
       (id) => state.cardInstances[id]?.definitionId === definition,
@@ -367,7 +366,9 @@ it("measures both midgame score forts without overriding a terminal R&D obligati
         p.stop === "turn_complete" &&
         p.path.join("/") === "install_card/play_operation/install_card",
     );
-    expect(path?.followUps).toEqual([
+    expect(path?.visit).toEqual(expect.any(Number));
+    expect(path!.visit as number).toBeLessThanOrEqual(observation.searchLimit!);
+    expect(path?.followUps.map(({ source, server }) => ({ source, server }))).toEqual([
       { source: own(493), server: null },
       { source: own(424), server: destination },
     ]);

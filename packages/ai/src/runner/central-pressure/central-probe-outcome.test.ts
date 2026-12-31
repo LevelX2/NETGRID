@@ -1,5 +1,6 @@
 import { currentStoredAiInputs } from "../../evaluation/decision-checkpoints/stored-ai-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { visibleCard } from "../../semantic-ai-runtime-cutover.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { aiVariationKey, type AiDecisionInput } from "@netgrid/shared";
@@ -292,6 +293,67 @@ describe("free-stop observation across neutral movement in P926", () => {
     });
     return { input, target };
   }
+
+  it("requires a complete financed redirect history before excluding the final probe", () => {
+    const { input, target } = stoppedRunWithMovement();
+    const view = input.playerView;
+    view.own.clicks = 1;
+    view.opponent.credits = 0;
+    view.turnSerial = 9;
+    const server = view.servers.find(s => s.id === "rd")!;
+    server.ice = [{ ...server.ice[0]!, known: false, rezzed: false }];
+    view.servers.find(s => s.id !== "rd")!.root.push(
+      visibleCard("redirect", "corp", "upgrade", { definitionId: 132, rezzed: true }),
+    );
+    target.visibleDuringRunRezSupport = true;
+    target.accessPayoff = "unknown";
+    target.prerunReserveQuote = { ...target.prerunReserveQuote!, visibleCoverage: "none" };
+    target.routeQuote = { ...target.routeQuote!, effects: [], fundingGap: 0,
+      unknownIceCount: 1, conditionalReasons: ["unknown_ice_on_route"] };
+    const base = input.eventTail.at(-1)!;
+    const events: AiDecisionInput["eventTail"] = [];
+    function add(turnSerial: number, actor: "runner" | "corp", type: typeof base.type,
+      payload: typeof base.publicPayload = {}) {
+      const before = view.stateVersion - 12 + events.length;
+      events.push({ ...base, eventId: 100 + events.length, type, turnSerial, visibilityClass: "public",
+        stateVersionBefore: before, stateVersionAfter: before + 1,
+        publicPayload: { actor, actionType: type, ...payload } });
+    }
+    const start = { serverId: "rd", effectKind: "run", effectiveAccessCount: 1 } as const;
+    function stop(turn: number, sourceDefinitionId: number) {
+      add(turn, "corp", "decline_rez");
+      add(turn, "runner", "continue_run", { result: "ended", encounterContinue: true, encounterWillEndRun: true,
+        sourceDefinitionId, resolvedEffects: [{ effectId: 0, kind: "resolve_subroutine", visibility: "public",
+          side: "runner", reason: "ice_subroutine", sourceDefinitionId, subroutineType: "end_the_run", subroutineIndex: 0 }] });
+    }
+    add(7, "runner", "start_run", start);
+    add(7, "corp", "rez_ice", { serverId: "rd", rezCostPaid: 0, installPlacement: "ice",
+      installedPositionKey: "installed-position-v2:1", cardDefinitionId: 449 });
+    stop(7, 449);
+    add(8, "runner", "end_turn");
+    add(8, "corp", "mandatory_draw", { corpMandatoryDrawCompleted: true });
+    add(8, "corp", "gain_credit", { gainCreditsAmount: 1 });
+    add(8, "corp", "end_turn");
+    add(9, "runner", "start_run", start);
+    add(9, "corp", "resolve_choice", { sourceDefinitionId: 132, paidCredits: 1, corpCreditsAfter: 0,
+      choiceId: "corp_start_of_run_redirect_" + (view.stateVersion - 3) });
+    stop(9, 456);
+    input.eventTail = events;
+    view.publicEvents = events;
+    const evidence = () => runnerRepeatedFreeStopProbeEvidence(structuredClone(input), target);
+    expect(evidence()).toContain(":rd:103");
+    view.opponent.credits = 1;
+    expect(evidence()).toBeUndefined();
+    view.opponent.credits = 0;
+    events[9]!.publicPayload.paidCredits = 0;
+    expect(evidence()).toBeUndefined();
+    events[9]!.publicPayload.paidCredits = 1;
+    events[6]!.publicPayload.gainCreditsAmount = 2;
+    expect(evidence()).toBeUndefined();
+    events[6]!.publicPayload.gainCreditsAmount = 1;
+    events.splice(5, 1);
+    expect(evidence()).toBeUndefined();
+  });
 
   it("keeps the start and matching free stop across both public movement actions", () => {
     const { input, target } = stoppedRunWithMovement();

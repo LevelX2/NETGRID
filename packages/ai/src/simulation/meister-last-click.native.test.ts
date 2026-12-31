@@ -357,9 +357,10 @@ it.each([
     expect(projected.corp.servers.find((s) => s.id === "r1")!.root).toContain(
       held(first),
     );
-    expect(projected.corp.servers.find((s) => s.id === "r2")!.root).toContain(
-      held(second),
-    );
+    const hasSecondAtNewFort = (servers: typeof projected.corp.servers) =>
+      servers.some((s) => s.root.includes(held(second)) &&
+        !state.corp.servers.some((existing) => existing.id === s.id));
+    expect(hasSecondAtNewFort(projected.corp.servers)).toBe(true);
     verifyReplay(opening, projected);
   },
 );

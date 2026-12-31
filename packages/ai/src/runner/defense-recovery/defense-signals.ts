@@ -30,6 +30,7 @@ import type { CreateSideCreditDemandParams } from "../../plans/credit-demand";
 import type { RunnerFundingRouteContract } from "../../plans/runner-funding-contracts";
 import { uniqueBy } from "../../runtime/collection";
 import { runnerPersistentHazardCounterFundingQuotes } from "./persistent-hazard-counter-funding";
+import { hasExactNonNegativeCostProfile } from "../../runtime/exact-action-cost-facts";
 import { currentRunnerTagReduction } from "../../actions/tag-effect-semantics";
 import { quoteRunnerTagClearBankFunding } from "./tag-clear-bank-funding";
 import { runnerNextCorpTurnThreat } from "./next-corp-turn-punish";
@@ -834,6 +835,18 @@ export function buildRunnerDefenseSignals(params: {
     ...(nextCorpTurnBufferTarget !== undefined
       ? {
           nextCorpTurnBufferTarget,
+          ...(exactNextCorpTurnDamage > handSize && !completeTagClearAvailable &&
+          tags > 0 && nextTurnDrawActions.length > 0
+            ? { nextCorpTurnPartialTagClearIds: candidates.filter((candidate) =>
+                candidate.actionType === "remove_tag" &&
+                candidate.semanticActionType === "tag.remove" &&
+                candidate.stateVersion === input.playerView.stateVersion &&
+                candidate.actorSide === "runner" &&
+                candidate.costProfile.costKnownStatus === "known" &&
+                hasExactNonNegativeCostProfile(candidate) &&
+                currentRunnerTagReduction(candidate, tags) < tags
+              ).map((candidate) => candidate.actionId) }
+            : {}),
           ...(preservesBuiltNextTurnGrip
             ? { nextCorpTurnGripPreservation: true as const }
             : {}),

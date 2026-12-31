@@ -1,6 +1,6 @@
 # Better Tests
 
-Stand: 30.12.2026 · Laufende Testpflege mit Priorität **P3 – Hintergrund**.
+Stand: 31.12.2026 · Laufende Testpflege mit Priorität **P3 – Hintergrund**.
 
 Diese Seite führt Ziel, Entscheidungen, Arbeitsstand und nächste Schritte der
 NETGRID-Testüberarbeitung. Bei einer Fortsetzung zuerst hier lesen. Die
@@ -118,10 +118,11 @@ Die Bestandsaufnahme vom 30.12.2026 trennt Aufträge, Dateien und ausgeführte
 Varianten. Diese Einheiten sind nicht gegeneinander austauschbar.
 
 Die bisherige Dot-Liste enthält **2 offene TQ-Fachpakete**. Die verbliebenen Dateien
-des Vergleichs bleiben dort zugeordnet. Hinzu kommen **13 offene BT-Pakete**.
-Damit sind **15 Testqualitätspakete offen**. Von den 170 BT-Paketen sind
-156 lokal abgenommen und in `main` integriert. Zusammen mit 329 abgenommenen
-TQ-Aufträgen sind **485 Aufträge abgenommen**. F42 und F45 sind nach vollständiger
+des Vergleichs bleiben dort zugeordnet. Hinzu kommen **fünf offene BT-Pakete**.
+Damit sind **sieben Testqualitätspakete offen**. Von den 170 BT-Paketen sind
+164 lokal abgenommen. Die ersten 156 sind in `main` integriert. BT-102
+blieb unverändert, sieben weitere Pakete liegen in `9737fc97ae` bereit.
+Mit 329 abgenommenen TQ-Aufträgen sind **493 Aufträge abgenommen**. F42 und F45 sind nach vollständiger
 Abnahme jeweils einmal im bestehenden Dot-Archiv. BT-141 entfällt nach der Entfernung seiner beiden
 Testdateien. Er zählt weder als Abnahme noch als ausführbarer Auftrag.
 
@@ -348,15 +349,10 @@ die zufällige Auswahl aus einem langen Simulationsverlauf. Die harmlose
 Umordnung besteht; eine fehlende Installationsoption scheitert. Zwei gezielte
 aktuelle Tests bestehen, die geänderte Datei samt Imports ist strikt typgeprüft.
 
-Außerhalb der 29 lokalen Pakete bleiben vier TQ-Aufträge offen:
-F44/F45 mit fehlenden Artefaktbindungen sowie F42 und TQ-24-F07 mit offenen
-Restnachweisen. Ein grüner Funktionslauf oder eine Teilübernahme ersetzt keine
-Testqualitätsabnahme. Alle 13 offenen BT-Pakete sind nach Bereitstellung der
-gebundenen Importdaten und eindeutigen Fallauswahl für Dot bereit. BT-093 hat
-seine vier fehlenden Benchmark-Dateien erhalten. BT-105 kann die acht vorhandenen
-D-Kontroll-Deklarationen einzeln prüfen. BT-096 bleibt eine Teilrückgabe: Ein
-Teilpatch ist geliefert, zehn weitere Deklarationen sind offen; lokale Abnahme
-und Archivierung stehen aus.
+Bei den TQ-Aufträgen fehlen noch der echte Windows-Launcher-Handoff mit
+passendem Release für F44 und zwei Linux-HTTP-Varianten für TQ-24-F07.
+F42 und F45 sind abgenommen. Die fünf ausstehenden BT-Abnahmen sind im
+Register je Auftrag ausgewiesen.
 
 Die vorige vollständige Paketabnahme umfasst sieben abgenommene und archivierte
 Pakete: TQ-27-F32, TQ-30-F01/F10, TQ-23-F18/F27/F36 und TQ-27-F41. F32 benötigte
@@ -560,11 +556,25 @@ wurde einschließlich CHR-11c.2 abgeglichen. Die 46 Varianten bestanden
 unverändert. Der ursprüngliche Quellbeleg bleibt im Register erhalten.
 
 Von den 169 nach BT-141 verbliebenen Paketen für 275 vorhandene Dateien sind
-156 abgenommen. Die 13 offenen Pakete betreffen vier Dateien.
+164 abgenommen. Die fünf offenen Pakete betreffen vier ursprüngliche Dateien.
+BT-003, BT-093, BT-095 (Teilpatch) und BT-097 sind zur lokalen Prüfung
+geliefert. Für BT-096 liegt die Fachentscheidung zur Kampagne vor. Dot
+kann die Bearbeitung fortsetzen.
 
-| Status                | Pakete | Voraussetzung                                                                                                         |
-| --------------------- | -----: | --------------------------------------------------------------------------------------------------------------------- |
-| BEREIT/P3 · Meister D |     13 | BT-003, BT-093 und BT-095 bis BT-105 sind nach der lokalen Abnahme von D-v3 und erneutem Quellenabgleich freigegeben. |
+**BT-098 bis BT-105.** Die acht Aufträge decken 124 Varianten ab. Für 102
+lagen erfolgreiche Dot-Nachweise vor. Alle 22 verbliebenen Zeitüberschreitungen
+bestanden mit dem bestehenden Paketbefehl und 30 Sekunden je Fall. Die lokale
+Prüfung der geänderten Deklarationen umfasst 37 Varianten, eine davon auch in
+den 22. Insgesamt bestanden 58 verschiedene lokale Varianten. Die strikte
+Typprüfung der acht geänderten Testdateien mit ihren Importen blieb fehlerfrei.
+Die Zuordnung steht im [Register](test-assignments.json) unter `localAcceptance`.
+
+Die Prüfungen unterscheiden insbesondere die tatsächlich gewählte Wertung
+von einem zweiten, bereits ausgeschlossenen Projekt (M), den besten freien
+Projektpfad von einer Wahl nach festgelegtem Einkommen (N) und das konkret
+verglichene Fort vom zuvor ausgewählten Fort (T). Der Paketaufruf behält
+seine Zeitgrenze. Aus einer Überschreitung der fünf Sekunden im direkten
+Vitest-Aufruf allein folgt kein fachlicher Fehler.
 
 Die Dateipfade der Meister-Aufträge beziehen sich auf den gebundenen
 Ausgangsstand. Bei der lokalen Abnahme die Testnamen in den
