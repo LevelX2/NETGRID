@@ -35,6 +35,7 @@ import { forecastScoreWindows } from "./corp-score-windows";
 import { scoringTurns, accessBound } from "./corp-score-schedule";
 import {
   rankCorpPlans,
+  reviewPlanSwitch,
   reviewContinuations,
   reviewOffense,
   scoreRaceAdjustment,
@@ -86,6 +87,7 @@ import {
 export { rankCorpPlans } from "./corp-plan-ranking";
 
 type Entry = ReturnType<typeof describeStrategyLine>;
+type ExcludedEnding = NonNullable<NonNullable<Price["endings"]>[number]["excluded"]>;
 
 function installedAgendas(servers: readonly RootProjection[]) {
   return servers.flatMap((server) =>
@@ -229,6 +231,7 @@ function finalClick(
   preparationFor?: (index: number) => Price["preparation"],
   separateBudgets = false,
   commands?: readonly number[],
+  compareFree = false,
 ) {
   const { input } = s;
   const view = input.playerView;
@@ -377,6 +380,7 @@ function finalClick(
     contestedInstall,
     scoreHorizon,
     commands,
+    compareFree,
   );
 }
 
@@ -397,6 +401,7 @@ export function compareFinalAgendaPlans(
   contestedInstall = false,
   scoreHorizon = false,
   commands?: readonly number[],
+  compareFree = false,
 ) {
   if (scoreHorizon && (!hqHold || discount === undefined))
     throw Error("corp_competition:horizon_config");
@@ -579,7 +584,7 @@ export function compareFinalAgendaPlans(
   return {
     ...rankCorpPlans(
       rows, reference, undefined, undefined, undefined, false, false,
-      undefined, false, undefined, commands,
+      undefined, compareFree, undefined, commands,
     ),
     reserve,
   };
@@ -875,6 +880,7 @@ export function preparePlanCompetition(
         transfer,
         independentActions,
         commandGroups,
+        preStage2,
         freeComparison,
         reviewedCandidate,
         predicted,
@@ -886,6 +892,7 @@ export function preparePlanCompetition(
         transfer: boolean;
         independentActions?: boolean;
         commandGroups?: readonly number[];
+        preStage2?: true;
         freeComparison?: boolean;
         reviewedCandidate?: string;
         predicted?: import("./corp-plan-ranking").PredictedContinuation;
@@ -1072,6 +1079,7 @@ export function preparePlanCompetition(
           // back through the single-reserve last-click comparator.
           independentActions && slots.some((i) => !!outlooks[i]!.after.defenseBudget),
           commandGroups,
+          !!(independentActions && freeComparison && !preStage2 && !soleRd),
         );
       if (final && !("placements" in final))
         return {
@@ -1258,7 +1266,10 @@ export function preparePlanCompetition(
               s.input,
               offers[0]!.outlook!.before,
               windows,
+              // Earlier H priced a newly built fort only on its construction
+              // path. Both comparisons use today's shared protection quotes.
               !!(
+                !preStage2 &&
                 independentActions &&
                 freeComparison &&
                 !transfer &&
@@ -1339,35 +1350,23 @@ export function preparePlanCompetition(
       );
 
       const compareTurns = freeComparison && independentActions && !transfer && !soleRd;
-      const selected = bestEndingSlots(
-        first.length, extra, scores,
-        compareTurns
-          ? (a, b) => freesCredits(offers[a]!.outlook!, offers[b]!.outlook!)
-          : undefined,
-      );
-      const options = [...facts.alternatives];
-      // Only spend unused search capacity on conditional root activations.
-      // Reserve a complete round or abstain for all sites, regardless of order.
-      const reviewRoots =
-        freeComparison && searchCoverage && !partial && !transfer && !soleRd &&
-        v.own.clicks >= 1 && v.own.clicks <= 3 &&
-        searchCoverage.reduce((count, row) => count + row.visits, 0) +
-          selected.filter((slot) => {
-            const path = offers[slot]!.outlook?.steps;
-            return path?.[0]?.inactiveRoot;
-          }).length <=
-          projectionLimit;
-      const rows = selected.map<Price>((slot, i) => {
+      const preferEqual = compareTurns
+        ? (a: number, b: number) => freesCredits(offers[a]!.outlook!, offers[b]!.outlook!)
+        : undefined;
+      // Preserve the incumbent and all measured holds as a common baseline.
+      // Keep bindings distinct until their own endpoints have been checked.
+      const measured = bestEndingSlots(first.length, extra, scores, preferEqual);
+      const pointsNeeded = facts.context.pointsToWin - v.opponent.agendaPoints;
+      const priceAt = (slot: number, i: number): Price => {
         const index = slots[i]!;
-        options[index] = offers[slot]!;
         const { components, development, hold, schedule } = priced.rows[slot]!;
         const fort = forts?.[slot];
         const fortDelta = fortContribution(fort);
         const scoreTrade = scoreTrades?.get(slot);
         const displaced =
           transfer &&
-          (isFortReuse(options[index]!) ||
-            isAgendaTransferLayer(options[index]!));
+          (isFortReuse(offers[slot]!) ||
+            isAgendaTransferLayer(offers[slot]!));
         const move = displaced
           ? s.input.legalActions.find(
               (a) => a.actionId === entries[index]!.binding.action,
@@ -1375,12 +1374,8 @@ export function preparePlanCompetition(
           : undefined;
         if (displaced && !move)
           throw Error("corp_competition:unbound_transfer");
-        const site = options[index]!.site;
-        const end = options[index]!.outlook!.after;
-        const preparation =
-          !schedule && !development && !fort
-            ? preparationFor(index, options[index]!.outlook!)
-            : undefined;
+        const site = offers[slot]!.site;
+        const end = offers[slot]!.outlook!.after;
         const agenda = installs?.get(index);
         const target = targetClocks.get(end);
         const exact = target ? target.schedule : agenda ? schedule : undefined;
@@ -1391,7 +1386,7 @@ export function preparePlanCompetition(
         const clocks = agenda ? holding?.byAgenda.get(agenda) : undefined;
         // The risk review sees only original slots and the clock for
         // this copy. No agenda identifier enters the price receipt.
-        const holdingWindows = clocks && selected.flatMap((k, j) => {
+        const holdingWindows = clocks && measured.flatMap((k, j) => {
           const timing = clocks.get(offers[k]!.outlook!.after);
           return timing ? [{ index: slots[j]!, window: timing }] : [];
         });
@@ -1424,65 +1419,14 @@ export function preparePlanCompetition(
             transferred.kind !== "none" &&
             accessBound(transferred) === 0;
         }
-        // A selected sibling can reserve different amounts for defense.
-        // Price and explain the same endpoint, including on partial searches.
-        const economy = independentActions
-          ? economicOpportunityForOffer(options[index]!)
-          : undefined;
-        if (estimates) estimates[index]!.economy = economy;
-        const root =
-          reviewRoots &&
-          options[index]!.outlook?.steps[0]?.inactiveRoot
-            ? currentLegalActionsById(s.input).get(entries[index]!.binding.action)
-            : undefined;
-        const rootEnd = root && forecast.rootEnds.get(end);
-        const placement = root && rootEnd
-          ? assessRootPlacement(s.input, root, forecast, s.domain.scoreProjects, rootEnd)
-          : undefined;
         return {
           index,
-          endings: [
-            i,
-            ...extra.flatMap((e, j) =>
-              e.option === i ? [first.length + j] : [],
-            ),
-          ].map((k) => ({
-            ...(offers[k]!.outlook!.endVisit !== undefined
-              ? { visit: offers[k]!.outlook!.endVisit }
-              : {}),
-            path: offers[k]!.outlook!.steps.map((step) => step.type),
-            free: offers[k]!.outlook!.after.free,
-            total: scores[k]!,
-            ...(priced.rows[k]!.demand
-              ? { demand: priced.rows[k]!.demand }
-              : {}),
-            ...(tempo?.[k] ? { handTempo: tempo[k] } : {}),
-            ...(scoreTrades?.has(k) ? { scoreTrade: scoreTrades.get(k)! } : {}),
-            ...(priced.rows[k]!.schedule
-              ? { schedule: priced.rows[k]!.schedule }
-              : {}),
-            ...(forts?.[k] ? { fort: forts[k] } : {}),
-            ...(priced.rows[k]!.hold ? { hold: priced.rows[k]!.hold } : {}),
-            ...(priced.rows[k]!.development
-              ? { development: priced.rows[k]!.development }
-              : {}),
-          })),
           total: scores[slot]!,
           ...(priced.rows[slot]!.demand
             ? { demand: priced.rows[slot]!.demand }
             : {}),
           ...(tempo?.[slot] ? { handTempo: tempo[slot] } : {}),
           ...(scoreTrade ? { scoreTrade } : {}),
-          ...(options[index]!.investment === "install_card" &&
-          (options[index]!.provider === "action" ||
-            (independentActions &&
-              options[index]!.rootActivation === "unpriced" &&
-              options[index]!.outlook?.steps[0]?.inactiveRoot)) &&
-          !entries[index]!.recipient
-            ? { optionalPlacement: true as const }
-            : {}),
-          ...(economy ? { economicOpportunity: economy } : {}),
-          ...(placement ? { placement } : {}),
           components: {
             ...components,
             ...(fortDelta !== undefined ? { fort: fortDelta } : {}),
@@ -1494,7 +1438,6 @@ export function preparePlanCompetition(
           },
           ...(adjustments?.[slot] ? { rdRace: adjustments[slot] } : {}),
           ...(fort ? { fort } : {}),
-          ...(preparation ? { preparation } : {}),
           ...(move
             ? transferReceipt(
                 s.input,
@@ -1540,10 +1483,132 @@ export function preparePlanCompetition(
                   : {}),
               }
             : {}),
-          attack: options[index]!.outlook!.after.attack!,
+          attack: end.attack!,
           ...(central && centralDefense && (site === "hq" || site === "rd")
             ? { centralTarget: site }
             : {}),
+        };
+      };
+      const measuredRows = measured.map(priceAt);
+      const prior = measuredRows.find((r) => r.index === reference);
+      const options = [...facts.alternatives];
+      const bySlot = new Map<number, Price>();
+      measuredRows.forEach((row, i) => {
+        const slot = measured[i]!;
+        options[row.index] = offers[slot]!;
+        bySlot.set(slot, row);
+      });
+      const excluded = new Map<number, ExcludedEnding>();
+      let selected = measured;
+      if (prior && extra.length && independentActions && freeComparison && !preStage2 && !soleRd) {
+        // Only a measurable, strictly better alternative may displace a
+        // veto. Never change the comparison baseline or an open reference.
+        const improved = new Set<number>();
+        const siblings = new Set(extra.map((e) => e.option));
+        for (const [slot, ending] of offers.entries()) {
+          const i = extra[slot - first.length]?.option ?? slot;
+          if (!siblings.has(i) || slots[i] === reference || scores[slot]! <= prior.total + 1e-9)
+            continue;
+          const price = bySlot.get(slot) ?? priceAt(slot, i);
+          bySlot.set(slot, price);
+          const { reason } = reviewPlanSwitch(price, prior, measuredRows, {
+            pointsNeeded, centralOptions: options, ending,
+            independentActions, freeComparison,
+          });
+          if (reason === "change") {
+            improved.add(slot);
+            continue;
+          }
+          const { attack, components, protected: covered, contested, hqTransfer } = price;
+          excluded.set(slot, {
+            reason, attack, components,
+            ...(slot === measured[i] ? { measuredPeak: true as const } : {}),
+            ...(covered !== undefined ? { protected: covered } : {}),
+            ...(contested ? { contested } : {}),
+            ...(hqTransfer ? { hqTransfer } : {}),
+          });
+        }
+        selected = bestEndingSlots(
+          first.length, extra, scores, preferEqual, (slot) => improved.has(slot),
+        );
+      }
+      // Only spend unused search capacity on conditional root activations.
+      // Reserve a complete round or abstain for all sites, regardless of order.
+      const reviewRoots =
+        freeComparison && searchCoverage && !partial && !transfer && !soleRd &&
+        v.own.clicks >= 1 && v.own.clicks <= 3 &&
+        searchCoverage.reduce((count, row) => count + row.visits, 0) +
+          measured.filter((slot) => {
+            const path = offers[slot]!.outlook?.steps;
+            return path?.[0]?.inactiveRoot;
+          }).length <=
+          projectionLimit;
+      const rows = selected.map<Price>((slot, i) => {
+        const index = slots[i]!;
+        options[index] = offers[slot]!;
+        const price = bySlot.get(slot)!;
+        const end = options[index]!.outlook!.after;
+        const preparation =
+          !price.schedule && !price.development && !price.fort
+            ? preparationFor(index, options[index]!.outlook!)
+            : undefined;
+        // A selected sibling can reserve different amounts for defense.
+        // Price and explain the same endpoint, including on partial searches.
+        const economy = independentActions
+          ? economicOpportunityForOffer(options[index]!)
+          : undefined;
+        if (estimates) estimates[index]!.economy = economy;
+        const root =
+          reviewRoots &&
+          options[index]!.outlook?.steps[0]?.inactiveRoot
+            ? currentLegalActionsById(s.input).get(entries[index]!.binding.action)
+            : undefined;
+        const rootEnd = root && forecast.rootEnds.get(end);
+        const placement = root && rootEnd
+          ? assessRootPlacement(s.input, root, forecast, s.domain.scoreProjects, rootEnd)
+          : undefined;
+        return {
+          ...price,
+          endings: [
+            i,
+            ...extra.flatMap((e, j) =>
+              e.option === i ? [first.length + j] : [],
+            ),
+          ].map((k) => ({
+            ...(offers[k]!.outlook!.endVisit !== undefined
+              ? { visit: offers[k]!.outlook!.endVisit }
+              : {}),
+            path: offers[k]!.outlook!.steps.map((step) => step.type),
+            free: offers[k]!.outlook!.after.free,
+            total: scores[k]!,
+            ...(measured[i] !== slot && excluded.has(k)
+              ? { excluded: excluded.get(k)! }
+              : {}),
+            ...(priced.rows[k]!.demand
+              ? { demand: priced.rows[k]!.demand }
+              : {}),
+            ...(tempo?.[k] ? { handTempo: tempo[k] } : {}),
+            ...(scoreTrades?.has(k) ? { scoreTrade: scoreTrades.get(k)! } : {}),
+            ...(priced.rows[k]!.schedule
+              ? { schedule: priced.rows[k]!.schedule }
+              : {}),
+            ...(forts?.[k] ? { fort: forts[k] } : {}),
+            ...(priced.rows[k]!.hold ? { hold: priced.rows[k]!.hold } : {}),
+            ...(priced.rows[k]!.development
+              ? { development: priced.rows[k]!.development }
+              : {}),
+          })),
+          ...(options[index]!.investment === "install_card" &&
+          (options[index]!.provider === "action" ||
+            (independentActions &&
+              options[index]!.rootActivation === "unpriced" &&
+              options[index]!.outlook?.steps[0]?.inactiveRoot)) &&
+          !entries[index]!.recipient
+            ? { optionalPlacement: true as const }
+            : {}),
+          ...(economy ? { economicOpportunity: economy } : {}),
+          ...(placement ? { placement } : {}),
+          ...(preparation ? { preparation } : {}),
         };
       });
       // Only compare displacement for this exact held agenda and its
@@ -1607,7 +1672,7 @@ export function preparePlanCompetition(
         : rankCorpPlans(
             rows,
             reference,
-            facts.context.pointsToWin - v.opponent.agendaPoints,
+            pointsNeeded,
             soleRd ||
               (central && centralDefense) ||
               (transfer && independentActions)
@@ -1620,11 +1685,12 @@ export function preparePlanCompetition(
             independentActions,
             soleRd,
             reviewedIndex,
-            freeComparison,
+            independentActions && freeComparison,
             compareTurns
               ? { options, bindings: entries.map((e) => e.binding) }
               : undefined,
             commandGroups,
+            preStage2,
           );
       if (checkAdvances && ranked.reason === "change") {
         const leader = rows.find((row) => row.index === ranked.leaders[0]);

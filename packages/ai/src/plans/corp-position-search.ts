@@ -169,21 +169,26 @@ export function completedSiblings(
   );
 }
 
-// Each sibling belongs to its original executable head. The price owner
-// may separate equal totals using the measured consequences of that head.
+// Each sibling belongs to its original executable head. A binding with
+// a proven improvement must keep its best admissible end. Without one,
+// retain the measured peak so the owner can explain its veto.
 export function bestEndingSlots(
   count: number,
   extra: readonly { option: number }[],
   scores: readonly number[],
   preferEqual?: (next: number, current: number) => boolean,
+  improves?: (slot: number) => boolean,
 ) {
   const selected = Array.from({ length: count }, (_, i) => i);
   extra.forEach(({ option }, i) => {
     const slot = count + i;
     const current = selected[option]!;
+    const candidate = improves?.(slot);
     if (
-      scores[slot]! > scores[current]! ||
-      (scores[slot] === scores[current] && preferEqual?.(slot, current))
+      candidate !== improves?.(current)
+        ? candidate
+        : scores[slot]! > scores[current]! ||
+          (scores[slot] === scores[current] && preferEqual?.(slot, current))
     ) selected[option] = slot;
   });
   return selected;

@@ -25,6 +25,58 @@ import {
 } from "./turn-planning-contracts";
 
 describe("Corp turn planning coverage", () => {
+  it("covers the exact board return under hand or ambush, never economy", () => {
+    const actionId = "action:recycle";
+    const actionType = "gain_credit";
+    const semanticActionType = "corp_board.return_installed_card_to_hq";
+    const legalActions = [legalAction(actionId, actionType)];
+    const { input, stateIdentity } = coverageSetup();
+    const setup = {
+      input: { ...input, legalActions },
+      stateIdentity,
+      candidates: [candidate(actionId, actionType, semanticActionType)],
+      engineWindowActionIds: [],
+    };
+    const refusal = (owner: PlanModuleId) =>
+      buildCorpTurnPlanningCoverageReport({
+        ...setup,
+        heads: [],
+        dispositions: [disposition(actionId, owner, "explicitly_nonproductive")],
+      });
+
+    // No parent needs the return, or a resident ambush requests another target.
+    assertCompleteCorpTurnPlanningCoverage(
+      refusal("corp.hand_and_agenda_management"),
+    );
+    assertCompleteCorpTurnPlanningCoverage(refusal("corp.ambush_and_bluff"));
+    expect(refusal("corp.economy").issues).toContainEqual(
+      expect.objectContaining({ code: "invalid_disposition_owner", actionId }),
+    );
+
+    // A resident ambush can request this exact return as a productive route.
+    assertCompleteCorpTurnPlanningCoverage(
+      buildCorpTurnPlanningCoverageReport({
+        ...setup,
+        heads: [
+          head({
+            spec: {
+              actionId,
+              actionType,
+              semanticActionType,
+              owner: "corp.ambush_and_bluff",
+              horizonCapability: "campaign_capable",
+              instanceHorizon: "current_turn",
+            },
+            stateIdentity,
+            semanticActionSetFingerprint:
+              buildSemanticActionSetFingerprint(legalActions),
+          }),
+        ],
+        dispositions: [],
+      }),
+    );
+  });
+
   it("keeps program-install payment amounts and program-trash choices as distinct invocations", () => {
     const variants = [0, 1, 2, 2].map((amount, index) => {
       const action: LegalAction = {

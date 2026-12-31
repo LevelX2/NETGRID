@@ -38,8 +38,10 @@ function opening(searchMethod: CorpSearchMethod) {
     const obs = w.observation!;
     expect(choice.actionReviews?.length).toBeGreaterThan(1);
     expect(obs.procedure).toBe("plan_competition");
-    if (searchMethod === "reference") expect(obs.search).toBeUndefined();
-    else expect(obs.search?.method).toBe(searchMethod);
+    expect(!!choice.preStage2).toBe(searchMethod === "pre_stage_2");
+    if (searchMethod === "uniform" || searchMethod === "guided")
+      expect(obs.search?.method).toBe(searchMethod);
+    else expect(obs.search).toBeUndefined();
   }
   expect(explainCorpDecisions(batch)).toHaveLength(batch.windows.length);
   expect(JSON.stringify(game)).not.toContain("coverageVisits");
@@ -47,7 +49,9 @@ function opening(searchMethod: CorpSearchMethod) {
 }
 
 it("uses the chosen H search inside the simulator without changing the prior history", () => {
-  const runs = (["reference", "uniform", "guided"] as const).map(opening);
+  const runs = (["reference", "pre_stage_2", "uniform", "guided"] as const).map(
+    opening,
+  );
   const end = runs[0]!.decisions[0]!.index;
   for (const run of runs.slice(1)) {
     expect(run.decisions[0]!.index).toBe(end);
@@ -66,6 +70,14 @@ it("rejects a search comparison with a different evaluator, controller or search
   };
   for (const invalid of [
     { ...config, corpProfileId: "corp-ai-v0.9-hard" },
+    {
+      ...setup,
+      corpProfileId: comparison.corpProfileId,
+      corpOrderTrial: {
+        ...maestroPlanCompetition,
+        searchMethod: "pre_stage_2" as const,
+      },
+    },
     { ...config, corpOrderTrial: { ...valid, developmentDiscount: 0.1 } },
     {
       ...config,

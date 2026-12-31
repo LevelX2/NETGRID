@@ -29,16 +29,18 @@ export function matchesIcePriority(
   );
 }
 
-// The two-click allocation compares the same physical ICE before either
-// destination is dropped. It has no strategic options or evaluator vector.
+// A standalone comparison owns the execution. In Maestro the same
+// comparison is only a recommendation and has its own continuation.
 export function explainIceDestination(batch: CorpStrategyBatch, k: number) {
   const w = batch.windows[k]!;
   const applied = batch.study.agendaWindows[k]!;
   const o = w.observation!;
-  const band = w.domain?.band.decision;
+  const recommendation = o.iceRecommendation;
+  const band = recommendation ? recommendation.decision : w.domain?.band.decision;
+  const followUp = recommendation ?? o;
   const price = band?.iceDestination;
   const rows = batch.iceDestinations?.filter((x) => x.index === w.index) ?? [];
-  if (o.procedure !== "ice_destination") {
+  if (!recommendation && o.procedure !== "ice_destination") {
     if (price || rows.length) throw Error("corp_explanation:ice_procedure");
     const ref = o.icePriority;
     if (o.procedure === "ice_priority") {
@@ -69,8 +71,11 @@ export function explainIceDestination(batch: CorpStrategyBatch, k: number) {
     !install ||
     !winner ||
     band.version !== o.version ||
-    w.domain?.search.strategicChoice ||
-    batch.planExecutions?.some((p) => p.index === w.index) ||
+    (recommendation
+      ? o.procedure !== "plan_competition" ||
+        !w.domain?.search.strategicChoice?.actionReviews
+      : w.domain?.search.strategicChoice ||
+        batch.planExecutions?.some((p) => p.index === w.index)) ||
     o.scoring ||
     JSON.stringify(row.result) !== JSON.stringify(price) ||
     !matchesExecutedHead(winner, applied)
@@ -111,8 +116,8 @@ export function explainIceDestination(batch: CorpStrategyBatch, k: number) {
   if (price.status === "open") {
     if (
       execution !== "abstained" ||
-      o.plannedFollowUps ||
-      o.iceFollowUpAction !== undefined ||
+      followUp.plannedFollowUps ||
+      followUp.iceFollowUpAction !== undefined ||
       band.reason === "ice_destination"
     )
       throw Error("corp_explanation:ice_open");
@@ -126,7 +131,7 @@ export function explainIceDestination(batch: CorpStrategyBatch, k: number) {
   }
 
   const first = price.choice === "fort" ? remote : central;
-  const planned = o.plannedFollowUps?.[0];
+  const planned = followUp.plannedFollowUps?.[0];
   const installed =
     applied.selection === "direct" && actual.action === first.action;
   if (
@@ -138,7 +143,7 @@ export function explainIceDestination(batch: CorpStrategyBatch, k: number) {
     (price.status === "decided") !== (band.reason === "ice_destination") ||
     (price.choice === "fort") !== (band.kind === "score") ||
     !planned ||
-    o.plannedFollowUps!.length !== 1 ||
+    followUp.plannedFollowUps!.length !== 1 ||
     (execution === "other_plan") !== !installed ||
     execution === "abstained" ||
     (installed &&
@@ -162,7 +167,7 @@ export function explainIceDestination(batch: CorpStrategyBatch, k: number) {
     step.turnSerial === applied.turnSerial
       ? { index: step.actionIndex, command, selection: step.selection }
       : null;
-  const fresh = o.iceFollowUpAction;
+  const fresh = followUp.iceFollowUpAction;
   if (
     (fresh !== undefined) !== (installed && !atEnd) ||
     (execution === "confirmed") !==

@@ -1234,6 +1234,16 @@ Bindung die geschützte Gruppe des Zugplaners. Auch ein eigenständig
 ausführbarer, bisher nur nachgeordneter Befehl kann untersucht werden.
 Eine Modulpriorität erteilt keine Erlaubnis, eine Pflicht zu umgehen.
 
+`reference` und `pre_stage_2` nutzen die reguläre Suche. Die erste
+Variante entspricht der heutigen Spielweise. Die zweite dient ausschließlich
+dem [Gesamtvergleich](projekt-meister.md#zwischenvergleich-vor-der-ausweitung)
+im Simulator. Sie lässt die neue Bewertung des vorbereiteten Forts und
+die spätere Korrektur der Auswahl besserer zulässiger Wege aus. Eine
+erneut bestätigte Prognose ergänzte damals nur eine fehlende Empfehlung.
+Die [heutige Wahl](corp-plan-contracts.md#freie-pläne-gemeinsam-bewerten)
+prüft sie neben einer bestehenden Empfehlung. Beide verlangen eine
+eindeutige aktuelle Bindung.
+
 Die [Folgesuche](../../../packages/ai/src/plans/corp-position-search.ts)
 prüft an jeder neuen Stellung die zulässigen Fortsetzungen. Dieselbe
 Projektion darf mehrfach angeboten werden. Unterschiedliche Optionen
@@ -1260,7 +1270,12 @@ arbeitet in zwei Schritten.
    Bindung und danach die feste Reihenfolge.
 
 Ein Besuch verbraucht eine Einheit des gemeinsamen Projektionsbudgets,
-auch wenn derselbe Engine-Übergang schon vorliegt. Die tatsächliche
+auch wenn derselbe Engine-Übergang schon vorliegt. Im freien Vergleich
+gilt ein Grundbudget von 24 Besuchen. Die [Berechnung](../../../packages/ai/src/plans/corp-position-search.ts)
+berücksichtigt vier Besuche pro Einstieg, beim Vergleich der Handwege
+fünf. Für H zählen die Bindungen. Für `uniform` und `guided` zählt jeder
+ausführbare Befehl einmal. Die 64 Besuche in Entscheidung 8 sind daher
+keine feste Obergrenze für jede Stellung. Die tatsächliche
 Laufzeit steuert weder die Reihenfolge noch einen Abbruch. Die
 [private Diagnose](corp-decision-diagnostics.md#suchvergleich-mit-der-freien-aktionswahl)
 trennt die Kosten der Suche von den Ausgaben für die gewählte Spielaktion.

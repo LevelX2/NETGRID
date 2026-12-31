@@ -472,7 +472,9 @@ export function createAiGameSimulator(
         (chooseIce && config.corpControllerMode === "random_legal_bot") ||
         ("searchMethod" in corpOrderTrial &&
           (!choosePlans ||
-            !["reference", "uniform", "guided"].includes(corpOrderTrial.searchMethod) ||
+            !["pre_stage_2", "reference", "uniform", "guided"].includes(
+              corpOrderTrial.searchMethod,
+            ) ||
             config.corpDifficulty !== "hard" ||
             config.corpProfileId !== "corp-maestro-v0.1-hard" ||
             "plannedHqDraw" in corpOrderTrial ||
@@ -1075,8 +1077,8 @@ export function createAiGameSimulator(
         corpProtectionOrder?.mode === "ice_destination"
           ? corpProtectionOrder
           : undefined,
-        measurement?.probe.strategy?.band?.decision?.iceDestination,
-        measurement?.probe.iceObservation,
+        measurement?.probe.iceRecommendation,
+        maestro ? strategyRequest?.observation : measurement?.probe.iceObservation,
       );
       planTrace?.applied(
         input,

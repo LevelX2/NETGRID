@@ -181,6 +181,12 @@ type InstallComparison = {
   schedule?: import("../simulation/corp-score-schedule").ScoreSchedule;
 };
 
+export type IceRecommendationObservation = {
+  decision: import("./corp-protection-allocation").CorpProtectionDecision;
+  plannedFollowUps?: { source: string; server: string | null }[];
+  iceFollowUpAction?: string | null;
+};
+
 export type CorpDecisionObservation = {
   procedure?:
     | "reference"
@@ -188,6 +194,8 @@ export type CorpDecisionObservation = {
     | "ice_destination"
     | "ice_priority";
   icePriority?: import("../simulation/corp-ice-destination").IceDestinationReference;
+  /** Private Defense recommendation inside a separate strategic comparison. */
+  iceRecommendation?: IceRecommendationObservation;
   /** Private scalar projection of the continuation checked by the engine. */
   plannedFollowUps?: { source: string; server: string | null }[];
   /** A fresh match on the next real command, never the projected ID. */

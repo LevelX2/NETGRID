@@ -161,6 +161,7 @@ const corpPlanOwners: readonly CorpTurnPlanningModuleCoverage[] =
       horizonCapability: "campaign_capable",
       ownerKind: "ambush",
       semanticActionPatterns: [
+        "corp_board.return_installed_card_to_hq",
         "card_state.enter_maintenance",
         "card_state.decline_maintenance",
         "install.card",
@@ -176,6 +177,7 @@ const corpPlanOwners: readonly CorpTurnPlanningModuleCoverage[] =
       horizonCapability: "context_dependent",
       ownerKind: "hand",
       semanticActionPatterns: [
+        "corp_board.return_installed_card_to_hq",
         "corp_window.rez",
         "card_state.repair",
         "draw.*",

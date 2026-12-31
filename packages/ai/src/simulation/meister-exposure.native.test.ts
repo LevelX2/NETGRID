@@ -4,6 +4,7 @@ import { expect, it } from "vitest";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
 import { validateCompetitionPriceReceipt } from "./corp-plan-comparison-explanation";
+import { rankCorpPlans } from "./corp-plan-ranking";
 import { play, verifyReplay } from "./corp-fort.test-support";
 import {
   corp,
@@ -241,6 +242,7 @@ it.each([
 
 it.each([
   { cash: 18, ice: 451, place: true },
+  { cash: 17, ice: 451, place: true },
   { cash: 13, ice: 451, place: false },
   { cash: 18, ice: 449, place: false },
 ])(
@@ -266,12 +268,61 @@ it.each([
       expect(timeline.free).toBe(cash - 1 - timeline.jointRez);
       expect(timeline.kind).toBe(cash === 13 ? "none" : "second");
       expect(extra.index === c.selected).toBe(place);
+      if (ice === 451 && (cash === 13 || cash === 17)) {
+        // Keep the native entries and the common origin fixed. Isolate
+        // only the ranking without the second project, then check the full
+        // live choice with that legal, independently funded route present.
+        const { summary } = first;
+        const prior = prices.find((r) => r.index === c.reference)!;
+        const basic = summary.legal.find((a) => a.type === "gain_credit")!;
+        const safe = prices.find((r) => c.bindings[r.index]!.action === basic.id)!;
+        expect(c.block).toBeNull();
+        expect(c.bindings[prior.index]!.action).toBe(
+          summary.legal.find((a) => a.source === held(493) && a.type === "play_operation")!.id,
+        );
+        expect(prior.attack).toMatchObject({ maximum: 5, exposure: 5, rez: 12, terminal: false });
+        expect(safe.attack).toMatchObject({ maximum: 5, exposure: 13 / 3, rez: 12, terminal: false });
+        expect(extra.attack).toMatchObject({ maximum: 3, exposure: 3, rez: 11, terminal: false });
+        expect(extra.total).toBeGreaterThan(safe.total);
+        expect(safe.total).toBeGreaterThan(prior.total);
+        const without = rankCorpPlans(
+          prices.filter((r) => r !== extra), c.reference, 7,
+          undefined, undefined, true, false, undefined, true,
+        );
+        expect(without).toMatchObject({ reason: "change", leaders: [safe.index] });
+        expect(c.selected).toBe(place ? extra.index : safe.index);
+        expect(c.bindings[c.selected]).toMatchObject({
+          root: summary.plan, plan: summary.plan, action: summary.choice, need: null,
+        });
+        expect(first.state.randomCounter).toBe(start.randomCounter);
+      }
       state = first.state;
       if (!place) {
         expect(state.corp.hq).toContain(held(405));
         if (cash === 13) {
-          expect(c.competition!.reason).toBe("unfunded");
           expect(timeline.shortfall).toBe(3);
+          expect(c.competition).toMatchObject({
+            reason: "change",
+            switchExcluded: [{ index: extra.index, reason: "unfunded" }],
+          });
+          expect(first.summary.owner).toBe("corp.economy");
+          expect(first.summary.route).toMatchObject({
+            actionType: "gain_credit",
+            actionId: first.summary.choice,
+            stateVersion: start.stateVersion,
+            stepId: first.summary.step,
+            planInstanceId: c.bindings[c.selected]!.plan,
+          });
+          expect(state.corp.credits).toBe(start.corp.credits + 1);
+          expect(state.corp.clicks).toBe(0);
+          expect(state.corp.hq).toContain(held(493));
+          const missing = structuredClone(c);
+          if (!missing.competition || !("switchExcluded" in missing.competition))
+            throw Error("missing comparison");
+          delete missing.competition.switchExcluded;
+          expect(() => validateCompetitionPriceReceipt(missing)).toThrow(
+            "corp_explanation:switch_risk",
+          );
         }
       } else {
         expect(state.corp.servers.find((s) => s.id === "r2")!.root).toContain(
