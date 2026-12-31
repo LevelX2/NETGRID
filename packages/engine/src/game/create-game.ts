@@ -1,3 +1,4 @@
+import { sumIdentityModifiers } from "./state/identity-modifier-amount";
 import { printedDefinitionFor as definitionFor } from "./state/printed-card-definition";
 import { mustInstanceFromRecord as mustInstance } from "./state/card-instance-reader";
 import { shuffleIds, recordRandomMarkers } from "./state/draw-random";
@@ -18,7 +19,6 @@ import {
   type CardInstanceId,
   type CreateGameConfig,
   type GameState,
-  type ModifierKind,
   type Side,
 } from "@netgrid/shared";
 import { cardPoolVersionForDecks, metadataForDeck } from "../card-pool";
@@ -332,8 +332,8 @@ function createInstance(
 }
 
 function applyIdentityStaticModifiers(state: GameState): void {
-  const memoryModifier = identityModifierAmount(
-    state,
+  const memoryModifier = sumIdentityModifiers(
+    identityDefinition(state, "runner"),
     "runner",
     "memory_limit",
     "static",
@@ -363,27 +363,6 @@ function applyIdentitySetupAbilities(state: GameState): void {
       recordIdentitySetupAbility(state, side, modifier.modifierId);
     }
   }
-}
-
-function identityModifierAmount(
-  state: GameState,
-  side: Side,
-  kind: ModifierKind,
-  duration: "setup" | "static",
-): number {
-  const identity = identityDefinition(state, side);
-  return (identity.modifiers ?? [])
-    .filter(
-      (modifier) =>
-        modifier.side === side &&
-        modifier.kind === kind &&
-        modifier.duration === duration,
-    )
-    .reduce((sum, modifier) => {
-      if (!Number.isInteger(modifier.amount))
-        throw new Error("Identity-Modifier ist ungueltig.");
-      return sum + modifier.amount;
-    }, 0);
 }
 
 function identityDefinition(state: GameState, side: Side): CardDefinition {

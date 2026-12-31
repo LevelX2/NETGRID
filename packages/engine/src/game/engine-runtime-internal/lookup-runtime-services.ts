@@ -1,6 +1,5 @@
 import {
   cardHasNormalizedSubtype as cardHasSubtype,
-  copiedEncounterIceSubtypes,
   normalizeSubtypeLabel,
 } from "../../ability-engine/card-implementation-modifiers";
 import { runnerHasTrodeSet as hasInstalledRunnerApDamageReducerHardware } from "../run/trode-set";
@@ -13,7 +12,10 @@ import {
   type Side,
 } from "@netgrid/shared";
 import { rezCostForCard } from "../payment";
-import { projectedIceSubtypeSet } from "../../ability-engine/encounter-rolled-ice-subtype";
+import {
+  projectEffectiveCardSubtypes,
+  stableSubtypeList,
+} from "../state/effective-card-subtypes";
 import { icebreakerEncounterStrengthFromFacts } from "../../ability-engine/icebreaker-encounter-strength";
 import { iceEncounterGeometry } from "../run/ice-encounter-geometry";
 import {
@@ -37,22 +39,12 @@ import type {
 } from "../../ability-engine/definition-types";
 
 export function createLookupRuntimeServices(): import("./lookup-runtime-port").LookupRuntimePort {
-  function stableSubtypeList(subtypes: readonly string[]): string[] {
-    return [
-      ...new Set(subtypes.map((subtype) => normalizeSubtypeLabel(subtype))),
-    ].sort();
-  }
-
   function effectiveSubtypesForCard(
     state: GameState,
     cardId: CardInstanceId,
     definition: CardDefinition = definitionFor(state, cardId),
   ): string[] {
-    const copied = copiedEncounterIceSubtypes(state, cardId);
-    if (copied) return copied;
-    return stableSubtypeList(
-      projectedIceSubtypeSet(definition, state.cardInstances[cardId]),
-    );
+    return projectEffectiveCardSubtypes(state, cardId, definition);
   }
 
   function rezzedIceOutsideThisIceCount(
