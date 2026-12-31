@@ -612,10 +612,13 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl. Für den [zwe
    kann die Prognose bestätigen oder von ihr abweichen.
 
    Bei Maestro H darf eine neu bestätigte Fortsetzung einen Gleichstand
-   entscheiden. Hat der bisherige Plan nur einen Schritt, speichert
-   [der Vergleich](../../../packages/ai/src/plans/corp-strategy-choice.ts)
-   für den nächsten Klick Prüfsummen von Kopf, sichtbarer Folgestellung
-   und dem vorgeschlagenen Geldklick, Einbau oder Entwicklungsmarker.
+   entscheiden. Die [freie Prognose](../../../packages/ai/src/plans/corp-free-forecast.ts)
+   merkt sich den Zweck, die belegte Wirkung am Zugende, Alternativen
+   und Prüfsummen von Kopf, sichtbarer Folgestellung und vorgeschlagenem
+   Geldklick, Einbau oder Entwicklungsmarker. Die [freie Auswahl](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+   prüft den Vorschlag auch dann, wenn die bisherige Planprüfung einen
+   anderen Kandidaten empfiehlt. Bei unterschiedlichen gleich bewerteten
+   Vorschlägen hat keiner allein wegen seiner Herkunft Vorrang.
    Ein beobachteter Befehl, genau eine Version Fortschritt, die bestätigte
    Stellung und ein eindeutiges frisches Angebot sind erforderlich. Die
    aktuelle Bewertung liefert alle Preise und Risiken erneut. Eine
@@ -1218,11 +1221,30 @@ dem neuen Fort entfällt der mittlere Geldklick in dieser Vorschau
 Das [gemeinsame Budget](#freie-pläne-gemeinsam-bewerten) und die erneute Wahl nach jeder
 Aktion gelten weiter.
 
-Für einen leer bleibenden, jetzt geschützten Platz bewertet erst die
-[gemeinsame Rechnung](corp-decision-diagnostics.md#früher-fortbau-und-ice-nachschub)
-den möglichen Zeitgewinn und knappen ICE-Nachschub. Schon vorhandener
-ausreichender Schutz, ein belegtes Fort oder ein bereits bewerteter
-Agendaweg erhalten keinen zweiten Nutzungswert.
+Bei freier Wahl von H ohne Agenda in HQ oder im Spiel prüft die
+[Fortrechnung](../../../packages/ai/src/simulation/corp-fort-opportunity.ts)
+eine Gelegenheit zu Beginn des Vergleichs und an jedem erreichten Ende.
+Die [Einbauprüfung](../../../packages/ai/src/plans/corp-installation-review.ts)
+und der native Verlauf liefern Karte und Ziel. Bei `new_remote` muss
+die Karte am tatsächlich entstandenen Fort liegen. Bei einem vorhandenen
+Fort zählen die dort nachgewiesenen ICE-Instanzen. Der ursprüngliche
+Plan und die bloße Übereinstimmung der Fortnummer genügen dafür nicht.
+
+Die [Schutzprüfung](../../../packages/ai/src/simulation/corp-fort-window.ts)
+fragt Defense nach einer gemeinsamen Rechnung für die beanspruchten
+Zentralen und das jeweilige Fort. Auch vor einem leeren HQ kostet
+beanspruchter Schutz Credits. Ein Rabatt setzt die Aktivierung voraus.
+Ein belegter Platz steht für die nächste Agenda erst nach nachgewiesener
+Freigabe zur Verfügung. Beim Austausch sind die Kosten, Stärken und
+Zugriffsmöglichkeiten im aktuellen Zustand maßgeblich.
+
+Die [gemeinsame Rechnung](corp-decision-diagnostics.md#früher-fortbau-und-ice-nachschub)
+verwendet höchstens eine frühere Nutzung. Ein bereits bewertetes Projekt
+bleibt außen vor. Mehrere freie Forts liefern Alternativen für denselben
+Klick. Knappheit durch verbautes ICE entsteht beim Bau. Eine vorhandene
+Gelegenheit kann erhalten bleiben, früher erreichbar werden oder entfallen.
+Die [Gegenproben](projekt-meister.md#fortbau-und-freie-fortsetzung-in-etappe-2)
+trennen diese Fälle vom fehlenden Nachweis.
 
 #### Bezahlbare Schutzvarianten
 

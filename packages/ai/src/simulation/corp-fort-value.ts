@@ -141,3 +141,42 @@ export function priceFort(
     linearResources(before, 0, 0).liquidity;
   return { tempo, scarcity, liquidity, total: tempo - scarcity + liquidity };
 }
+
+// A speculative use can be declined. The alternative keeps the uncommitted
+// credits, but cannot undo the ICE installation or give its card back.
+export function fortUseValue(
+  earlier: number,
+  free: number,
+  funds: number,
+  optional: boolean,
+) {
+  const { tempo, liquidity, total } = priceFort(earlier, 0, free, funds);
+  const use = !optional || total > 0;
+  return {
+    earlier,
+    reserveImpact: liquidity,
+    use,
+    tempo: use ? tempo : 0,
+    liquidity: use ? liquidity : 0,
+    value: use ? total : 0,
+  };
+}
+
+type Opportunity = ReturnType<typeof fortUseValue>;
+
+export function fortChange(
+  before: Opportunity | undefined,
+  after: Opportunity | undefined,
+  missing: number,
+) {
+  const tempo = (after?.tempo ?? 0) - (before?.tempo ?? 0);
+  const liquidity = (after?.liquidity ?? 0) - (before?.liquidity ?? 0);
+  const scarcity = linearResources(0, 1, 0).clicks * missing;
+  return {
+    previous: before?.use ? before.earlier : 0,
+    tempo,
+    liquidity,
+    scarcity,
+    total: tempo + liquidity - scarcity,
+  };
+}

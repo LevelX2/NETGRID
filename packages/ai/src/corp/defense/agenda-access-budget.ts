@@ -39,10 +39,13 @@ export type AccessAttack = {
 
 // Quote protection once per physical entry, including an empty server
 // through which a public ability can reach a different, valuable pile.
+export type VacantSites = string | readonly string[];
 export function agendaAccessEntries(
   input: AiDecisionInput,
-  vacantSite?: string,
+  vacantSite?: VacantSites,
 ) {
+  const include = (id: string) =>
+    typeof vacantSite === "string" ? vacantSite === id : vacantSite?.includes(id);
   const view = input.playerView;
   const rig = view.opponent.rig!;
   const stocks = readCorpCentralAccessStocks(input);
@@ -60,7 +63,7 @@ export function agendaAccessEntries(
       const count = stock.ordinary + (base - 1);
       const exposure = stock.exposure(count);
       if (!exposure) return false;
-      if (exposure.maximumPoints || id === vacantSite)
+      if (exposure.maximumPoints || include(id))
         routes.push({
           entry: server.id,
           access: id,
@@ -90,7 +93,7 @@ export function agendaAccessEntries(
     } else {
       const exposure = corpServerAgendaExposure(input, id);
       if (!exposure) return { reason: `missing_agenda_exposure:${id}` };
-      if (exposure.maximumPoints || id === vacantSite)
+      if (exposure.maximumPoints || include(id))
         routes.push({ entry: id, access: id, clicks: 1, count: 1, exposure });
     }
     if (id === "archives" || id === "hq" || id === "rd") {

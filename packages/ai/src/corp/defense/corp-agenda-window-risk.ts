@@ -26,6 +26,7 @@ import {
 import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-heap-breaker-preparation";
 import {
   type AccessAttack,
+  type VacantSites,
   agendaAccessEntries,
   agendaRunStarts,
   boundAgendaAccess,
@@ -108,9 +109,9 @@ export function assessCorpAgendaWindowRisk(
   eligibleRezSources?: ReadonlySet<string>,
   notes?: AgendaRiskNotes,
   ledger?: AgendaRezLedger,
-  // An optional protection quote adds its activation bill. A vacant fort
-  // has no points and cannot consume slots in the access combinations.
-  vacantSite?: string,
+  // Quote requested vacant targets together with the occupied ones. They
+  // contribute activation costs but no points to access combinations.
+  vacantSite?: VacantSites,
 ): CorpAgendaWindowRisk {
   return assessBudget(
     input,
@@ -133,7 +134,7 @@ export function assessBoundCorpRunnerWindowRisk(
   eligibleRezSources?: ReadonlySet<string>,
   notes?: AgendaRiskNotes,
   ledger?: AgendaRezLedger,
-  vacantSite?: string,
+  vacantSite?: VacantSites,
 ): CorpAgendaWindowRisk {
   const unknown = (reason: string): CorpAgendaWindowRisk => ({
     knowledge: "unknown", stateVersion: input.playerView.stateVersion, reason,
@@ -581,7 +582,7 @@ export function assessAccessAfterSaving(
   input: AiDecisionInput,
   first: Extract<CorpAgendaWindowRisk, { knowledge: "known" }>,
   ledger: AgendaRezLedger,
-  vacantSite?: string,
+  vacantSite?: VacantSites,
 ) {
   const view = input.playerView;
   const allowed = ledger.get(first);
@@ -738,7 +739,7 @@ function assessBudget(
   eligibleRezSources?: ReadonlySet<string>,
   notes?: AgendaRiskNotes,
   ledger?: AgendaRezLedger,
-  vacantSite?: string,
+  vacantSite?: VacantSites,
   saving?: { clicks: number; credits: number; income: number },
 ): CorpAgendaWindowRisk {
   const view = input.playerView;

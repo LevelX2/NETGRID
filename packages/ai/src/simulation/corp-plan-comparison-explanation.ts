@@ -8,6 +8,7 @@ import {
 import { priceIceSearch, profitableIceSearch } from "./corp-ice-search";
 import { priceDrawOrder } from "./corp-draw-order";
 import { preparedAgendaDeadlines } from "./corp-fort-value";
+import { fortContribution } from "./corp-fort-opportunity";
 import { planInstanceIdForProposal } from "../plans/plan-instance";
 import { provesRdPriorityChange } from "./corp-rd-priority-receipt";
 import type { CorpStrategyBatch } from "./corp-strategy-recorder";
@@ -421,6 +422,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
             (row.scoreTrade && (row.schedule?.kind !== (row.scoreTrade.kind === "same_date" ? "next" : "second") ||
               row.scoreTrade.correction > 0 ||
               !Object.entries(row.scoreTrade).every(([key, n]) => key === "kind" || Number.isFinite(n)))) ||
+            row.components.fort !== fortContribution(row.fort) ||
             row.components.handTempo !== row.handTempo?.value ||
             (row.handTempo &&
               (!independent ||
@@ -446,6 +448,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
                 (end) =>
                   end.total === row.total &&
                   end.free === c.options[row.index]!.outlook?.after.free &&
+                  JSON.stringify(end.fort) === JSON.stringify(row.fort) &&
                   JSON.stringify(end.scoreTrade) === JSON.stringify(row.scoreTrade) &&
                   JSON.stringify(end.handTempo) ===
                     JSON.stringify(row.handTempo) &&

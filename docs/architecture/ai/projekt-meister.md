@@ -17,8 +17,8 @@ Bei festen Enden änderten lokale Punkte und Ränge die Wahl von H nicht.
 Eine andere Reihenfolge der Fortsetzungen änderte dagegen alle 15 erreichten Folgen.
 In 004/22 sind die damalige Wahl und der abweichende Geldweg getrennt nachgeprüft.
 Die [Spielstärkegrenzen](#entscheidungen-vor-dem-spielvergleich) sind festgelegt. Die zulässigen Antwortzeiten bleiben offen.
-**Etappe 2 hat nicht begonnen.** Der [synthetische Fortbeginn in Entscheidung 8](#warum-der-vorteil-im-restzug-verloren-geht)
-bleibt ihr erster Prüfstein. Welche Spielweise stärker ist, bleibt offen.
+**Etappe 2 ist umgesetzt.** Nach dem [Fortbeginn](#fortbau-und-freie-fortsetzung-in-etappe-2) erkennt H bei neun Startcredits den Nutzen von zweimal Grundgeld erneut.
+Die reguläre Suche beginnt in dieser Stellung weiterhin vor HQ. Etappe 3 hat nicht begonnen. Welche Spielweise stärker ist, bleibt offen.
 
 **Heute im Spiel.** Oldboy Bot bleibt [Standard](controller-contract.md#corporation-ki), [Maestro Bot H](../../../packages/ai/src/runtime/maestro.ts) ist wählbar.
 In `main` sind die Korrekturen der zehn Planmodule, die Erweiterungen bis S/T und die [Werkstattkorrektur](#eine-offene-entscheidung-des-runners) enthalten.
@@ -616,6 +616,8 @@ Nur die jeweils zulässige Corp-Sicht verwenden. [Veraltete und ungültige Befeh
 
 ### 2. Den Vorteil im Restzug erneut prüfen
 
+**Umgesetzt und [an den sechs Wegen geprüft](#fortbau-und-freie-fortsetzung-in-etappe-2).** Der folgende Prüfauftrag bleibt der Maßstab bei späteren Änderungen.
+
 - Der erste Umbau gilt [Entscheidung 8](#aufbau-ohne-agenda-in-entscheidung-8). Zwischen dem Fortbau und der nächsten freien Wahl liegen weder Nachzug noch Runner-Antwort. Die Erklärung lässt sich damit ohne neue Annahmen über den Gegner prüfen.
 - Aus den [Kampagnenbeiträgen](../../../packages/ai/src/plans/turn-planning-contracts.ts) Ziel, Abhängigkeiten und Konflikte nutzen. Die fehlenden Fachauskünfte für jede erreichte Stellung ergänzen, auch wenn ein anderes Modul sie herbeigeführt hat. Keine zweite vollständige Rückgabe je Modul einführen.
 - **First Blood.** An Entscheidung 8 prüfen, für welche Agenden der eigenen Liste der freie Platz einen früheren Wertungstermin ermöglicht. Wertung und Wirtschaft prüfen Verfügbarkeit, Frist und Finanzierung aus Sicht der Corp. Die verdeckte Nachzugsreihenfolge bleibt unbekannt. Eine schon im Fortvergleich erfasste frühere Wertung zählt nur einmal.
@@ -1160,7 +1162,7 @@ Für den Versuch wurden das Limit erhöht, Einbau und Rez ohne Rang zugelassen, 
 
 #### Warum der Vorteil im Restzug verloren geht
 
-**Einzelproben zum KI-Stand `8a891e2211`.** Zwei synthetische Stellungen
+**Einzelproben zum KI-Stand `8a891e2211` vor der [Korrektur in Etappe 2](#fortbau-und-freie-fortsetzung-in-etappe-2).** Zwei synthetische Stellungen
 mit 46 und 45 Karten in F&E reproduzieren die Verteilung der 15 Preise.
 Die zweite berücksichtigt zusätzlich den gespielten Forderungseinzug
 und den Kurzzeitvertrag des Runners. Kartenfolge und Vorgeschichte bleiben
@@ -1195,14 +1197,14 @@ H legt den Endlosen Korridor vor HQ, installiert die Datenmaurer
 hinter dem Datenwall und rezzt sie. Acht Credits bleiben. Zwei
 Mechanismen erklären den Verlust der ursprünglichen Begründung.
 
-1. Die [Fortprüfung](../../../packages/ai/src/simulation/corp-fort-opportunity.ts#L323)
+1. Die [Fortprüfung](../../../packages/ai/src/simulation/corp-fort-opportunity.ts)
    bewertet neu hinzugekommenes ICE aus der aktuellen Hand. Nach dem
    Einbau fehlt der Beitrag für das nun bestehende Fort. Ob der nächste
    Klick dessen frühere Nutzung noch finanziert, bleibt unbewertet.
 2. Der gespeicherte Hinweis auf Geld passt eindeutig zur neuen Stellung
-   und zur legalen Aktion. Die [freie Auswahl](../../../packages/ai/src/plans/corp-strategy-choice.ts#L1249)
+   und zur legalen Aktion. Die [freie Auswahl](../../../packages/ai/src/plans/corp-strategy-choice.ts)
    greift darauf nur ohne bereits vorliegende Planempfehlung zurück.
-   Der [Gleichstandsvergleich](../../../packages/ai/src/simulation/corp-plan-ranking.ts#L1116)
+   Der [Gleichstandsvergleich](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
    erhielt deshalb den Korridor vor HQ.
 
 **Gegenprobe.** Vorrang für die erneut gültige Prognose beim zweiten
@@ -2666,3 +2668,104 @@ Für die Messung der Anfragen enthält sie je Aufruf die Art, bei Pfaden die Zuo
 Die Zeitmessung schreibt die Einzelwerte getrennt. Das private Verzeichnis
 `docs/Berichte/Projekt-Meister/Vergleichsstand-04dd51e527/` im Hauptcheckout enthält die Rohwerte, die Archivprüfung und die kontrollierten Verläufe.
 Der Bericht im Verzeichnis beschreibt Quellen und Wiederholung.
+
+## Fortbau und freie Fortsetzung in Etappe 2
+
+**Ergebnis.** Erreicht H nach dem Einbau von Datenwall 2.0 ein freies Fort,
+kann es sich lohnen, die nächsten beiden Klicks für Grundgeld einzusetzen.
+Bei neun Startcredits erkennt H das an beiden Folgeentscheidungen, auch
+ohne Erinnerung an den Bau. Das behebt den [Verlust im Restzug](#warum-der-vorteil-im-restzug-verloren-geht).
+**Welche Eröffnung stärker spielt, bleibt offen.** Die reguläre Suche
+erreicht die entscheidende Geldfolge beim ersten Klick weiterhin nicht.
+
+### Welche Folge mit welchem Wissen verglichen wurde
+
+Ausgangspunkt ist `b7bebc6e68`. Im [gespielten Zug auf Build 14224](#aufbau-ohne-agenda-in-entscheidung-8)
+begann die Corp vor HQ. Die [synthetischen Stellungen](../../../packages/ai/src/simulation/meister-opening.test-support.ts)
+mit 45 bzw. 46 Karten in F&E haben eine eigene Vorgeschichte. Die früheren
+Versuche mit mehr Suchbesuchen oder pauschalem Vorrang der Prognose bleiben
+getrennt. Die neuen Prüfungen ändern weder die Besuchsgrenze noch die Suchreihenfolge im Spiel.
+
+1. **Nur die Rechnung wechseln.** Die [sechs festen Wege](../../../packages/ai/src/simulation/meister-fort-value.native.test.ts)
+   beginnen mit acht, neun oder zehn Credits. Die lineare Grundrechnung
+   ergibt an allen sechs Enden je −9. Bei neun Credits bringt das freie
+   Fort nach zweimal Grundgeld zusätzlich `3 × 4/45`. Das erkannte schon
+   die vorige Fassung beim Bau. Beim nächsten Klick bezog sie das bereits
+   installierte ICE nicht mehr in die Fortbewertung ein.
+2. **Nur die Fortsetzung neu prüfen.** Für die [freie Nachstellung](../../../packages/ai/src/simulation/meister-continuation.native.test.ts)
+   erhält beim ersten Vergleich allein der Datenwall vor einem neuen Fort
+   zweimal Grundgeld als vorgegebene Folge. Alle Einstiege bleiben wählbar.
+   Danach entscheidet H frei mit Plangedächtnis. Bei den bisherigen Preisen
+   von −6 für Geld und Endlosen Korridor vor HQ prüft H beide Angebote
+   und behält die Empfehlung für den Korridor vor HQ. Beim HQ-Beginn
+   verdrängt „Fels ist stark“ vor HQ die Datenmaurer ebenfalls nicht.
+3. **Beides verbinden.** Nach dem Fortbau und vor jeder weiteren Wahl prüft
+   H Frist, freie Plätze, gemeinsame Abwehr und Finanzierung erneut.
+   Bei neun Credits liegt Grundgeld mit rund −5,733 vor dem Korridor mit −6.
+   Beim letzten Klick sind es rund −2,733 gegenüber −3. Die drei Vergleiche
+   beginnen in verschiedenen Stellungen. Ihre Prognosewerte werden nie addiert.
+
+| Startcredits bei 45 Karten | Erste Wahl der regulären Suche | Freie Folge nach dem synthetischen Fortbeginn |
+| ---: | --- | --- |
+| 8 | Datenwall 2.0 vor F&E | Zweimal Geld ließe nach der Abwehr vier Credits. Ohne früheren Termin bleibt H beim Endlosen Korridor vor HQ und belegt das Fort mit den Datenmaurern. |
+| 9 | Datenwall 2.0 vor HQ | Zweimal Grundgeld ergibt elf Credits. Sechs decken F&E und das Fort, fünf bleiben für die Entwicklung. |
+| 10 | Datenwall 2.0 vor HQ | Zweimal Grundgeld ergibt zwölf Credits. Schon nach dem ersten Geldklick ist der frühere Termin erreichbar. Ihn zu erhalten bringt im letzten Vergleich null zusätzliche Punkte, ihn zu verlieren kostet `3 × 4/45`. |
+
+Die umgekehrte Reihenfolge der aktuellen Angebote ergibt dieselben
+Entscheidungen. Ein unabhängig vorgegebener Einbau ohne Plangedächtnis
+führt zu derselben Bewertung. Beim Wechsel von der Verteidigung zum Geldklick
+trägt die gemeinsam finanzierbare Folge den Vorteil. Die gesonderte
+Verteidigungslinie für den Datenwall am neuen Fort hat keinen eigenen
+Kampagnenbeitrag. Die Prüfung der Abhängigkeiten und Ausschlüsse nutzt
+deshalb zusätzlich die HQ-Linie mit einem solchen Beitrag.
+Die freie Eröffnung mit neun Credits
+behält 17 legale Aktionen, 15 messbare Anfänge und 60 von 64 Besuchen.
+Sie führt über HQ, Datenmaurer mit Aktivierung und Endlosen Korridor zum
+besetzten Fort mit acht Credits. Der kontrollierte Geldweg belegt keine
+Änderung dieser ersten freien Wahl.
+
+### Was den Zeitgewinn belegt
+
+Die eigene Liste enthält noch sieben Agenden. Für **Konzernputsch**,
+zweimal **Priorisierte Anforderung** und **Sicherheitsnetz-Optimierung**
+reichen die zwei nächsten Corp-Züge bei vorbereitetem Fort und fünf
+verfügbaren Credits. Ein späterer ICE-Einbau verbraucht einen dazu nötigen
+Klick. **Überlegene Netzbarrieren** erreichen in diesem Zeitraum keinen
+der beiden Termine. Die zwei **Tycho-Erweiterungen** erreichen in beiden
+Fällen denselben Termin. Damit passen vier von 45 Karten zum früheren
+Wertungstermin. In der zweiten Nachstellung sind es vier von 46.
+Die Reihenfolge bleibt bis zum Nachzug unbekannt.
+
+- Bei Pässen lässt sich der Konzernputsch nach dem Pflichtziehen einbauen,
+  im selben Zug zweimal und im nächsten dreimal entwickeln und dann werten. Gegen
+  einen sichtbaren, bezahlbaren Brecher entfällt der Schutz. Die kontrollierte
+  Gegenprobe endet mit dem Diebstahl der Agenda.
+- Bei Datenwall 2.0 vor HQ und Endlosem Korridor vor dem neuen Fort kosten
+  alle drei ICE zusammen zehn Credits. Nach dem Geldklick bleibt kein
+  Entwicklungsgeld. Der Zeitgewinn ist nachweislich null. Beim weiteren
+  Einbau scheitert die gemeinsame Finanzierung. Mit „Fels ist stark“
+  fehlen selbst nach dem Geldklick zwei Credits. Die aktivierten Datenmaurer
+  senken die gemeinsame Rechnung in beiden Varianten auf acht, belegen aber
+  den Platz. Nach Trash oder Austausch entfällt der Rabatt. Ein ungeklärter
+  Schutz bleibt von nachgewiesener Unterfinanzierung getrennt.
+- **Verzicht auf die Reserve.** Die bisherige Rechnung prüfte HQ separat.
+  Beim Korridor mit Geld blieben scheinbar zwei Credits, weil der HQ-Anteil
+  in der gemeinsamen Rechnung fehlte. Tatsächlich bleiben null. H kann auf
+  eine zusätzliche Reserve ohne früheren Termin verzichten. Sonst erschiene
+  eine unbezahlbare Abwehr günstiger als eine bezahlbare. Der Einbau und
+  ein belegter Mangel an Ersatz-ICE belasten die Stellung weiterhin.
+- **Ziehen.** Erst die kontrollierte Folge aus dreimal Grundgeld liefert
+  am ersten Klick den Vergleich zwischen −9 für zwölf Credits und rund −14,084
+  für einmal Ziehen statt eines Geldklicks. Bei vier Handkarten, Limit fünf
+  und sieben Agenden mit 22 Punkten unter 45 Karten steigt die erwartete
+  Punktexposition auf rund 0,391. Eine zusätzliche Nutzung vor dem
+  Pflichtziehen ist hier nicht belegt. Der Tausch der unbekannten obersten
+  Karte ändert die Wahl und die Preise nicht.
+
+Die [Fachregeln](corp-plan-contracts.md#verteidigung-der-zentralen-und-früher-fortbau),
+[erneute Prüfung](turn-campaign-planner.md#fachgrößen-im-freien-vergleich-von-maestro)
+und [Belege je Ende](corp-decision-diagnostics.md#früher-fortbau-und-ice-nachschub)
+beschreiben den produktiven Weg. Die Tests prüfen aktuelle Routen und Replay
+ab den synthetischen Stellungen. Beide neuen Testdateien enthalten je
+14 Fälle. Die gezielten Typ-, Struktur-, Erreichbarkeits- und
+Hint-Prüfungen bestanden. Es gab keine Vergleichsserie.

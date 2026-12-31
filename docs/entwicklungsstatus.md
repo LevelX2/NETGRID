@@ -29,7 +29,11 @@ remains possible, while the turn planner compares the Corp’s strategic options
 Oldboy remains the default. The [first-stage checks](architecture/ai/projekt-meister.md#vergleichsstand-und-messungen-für-maestro)
 trace the opening and the damage counterplay, distinguish historical evidence
 from controlled replay and measure the cost of the current search.
-Play remains unchanged. Stage two has not started.
+[Stage two](architecture/ai/projekt-meister.md#fortbau-und-freie-fortsetzung-in-etappe-2)
+reassesses scoring opportunities after ICE installation. With nine starting
+credits, Maestro funds the prepared fort on both remaining clicks in the
+controlled opening. The ordinary first search still selects HQ. Stage three
+has not started. The effect on win rate remains unknown.
 
 ### Proper Engine
 
