@@ -115,10 +115,11 @@ bleiben vom historischen Prüfumfang getrennt.
   bestätigten P05-Gruppen umgesetzt.
 - Die [Auswertung von P11, P12 und P14](#lokale-auswertung-von-p11-p12-und-p14)
   führte zu [vier P2-Aufträgen](#p2-aufträge-aus-p11-und-p12) für Dot.
-  P11 und P12 sind abgenommen. Auch [U29 bis U32](#lokale-abnahme-von-u29-bis-u32)
-  sind im Worktree abgenommen. Bei P14 ist das Inventar bestätigt.
-  Für die offenen Einzelnachweise sind [13 P3-Folgeaufträge](#p3-folgeprüfungen-zu-p14)
-  eingereiht.
+  [U29 bis U32](#lokale-abnahme-von-u29-bis-u32) sind mit `4a698ba1b0`
+  lokal integriert. P11, P12 und P14 einschließlich der [13 Folgeanalysen](#lokale-auswertung-von-p14-a-bis-p14-m)
+  sind abgenommen. [U33 bis U35](#p2-aufträge-aus-den-p14-folgeprüfungen)
+  betreffen Rez-Varianten, Agendazahlungen und die gemeinsame Zielprüfung
+  dreier Suchaktionen. Die Auslegung mehrerer gleichzeitiger Tags bleibt offen.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -623,13 +624,14 @@ Bestand auf `cc7ddd1179` einschließlich Vitest-Konfiguration.
 | Lokal `2d432f69e9` | 1.345 | 292 | 46 | 1.683 | 338 |
 | GitHub `ea2e6de7cc` | 1.332 | 305 | 51 | 1.688 | 356 |
 | Lokal `4352d1cfbd` | 1.313 | 324 | 60 | 1.697 | 384 |
+| Lokal `4a698ba1b0` | 1.291 | 346 | 70 | 1.707 | 416 |
 
 ### Lokale Auswertung von P11, P12 und P14
 
 Am 31.12.2026 auf `4352d1cfbd` geprüft. Die 42 Anlagen der drei
 [P3-Aufträge](#prüfserie-p05-bis-p14) stimmen in Größe und SHA-256.
-P11 und P12 sind als Analysen abgenommen. P14 bleibt nach der
-Bestandsprüfung für die fachlichen Einzelnachweise offen.
+P11 und P12 sind als Analysen abgenommen. Die fachlichen Einzelnachweise
+zu P14 sind in der [Folgeauswertung](#lokale-auswertung-von-p14-a-bis-p14-m) zusammengeführt.
 
 **P11 · Schnittstellen und doppelte Arbeit.** Alle 242 untersuchten
 Dateien stimmen mit den Git-Objekten von `42e8619f39` überein. 17 haben
@@ -693,13 +695,6 @@ unverändert.
   bis U28 und die Chronik 89 Pfade, davon vier der 18 erneut.
   Auf `4352d1cfbd` sind von den 325 Objekten noch 281 identisch und 44
   erneut geändert. Mit 59 zusätzlichen Pfaden ergeben sich 384.
-- Zuerst für die 44 erneut geänderten und die 59 zusätzlichen Pfade
-  die aktuellen Nachweise aus den jeweiligen Umsetzungen zuordnen.
-  Bei `turn-runner-start-runtime-resolvers.ts` überschneiden sich die
-  ältere RGE-01-Lücke und U27. Die Incubator-Prüfung deckt nur ihre
-  konkrete Entscheidung ab. Anschließend offene Fälle zu verdeckten
-  Auswahlen, Fortsetzungen und Zahlungen nach fachlicher Zuständigkeit
-  prüfen. Aus dem Inventar allein folgt kein weiterer Umbau.
 
 ### P3-Folgeprüfungen zu P14
 
@@ -721,8 +716,8 @@ einzelnen Regeln aus.
   [GitHub bei ea2e6de7cc](https://github.com/LevelX2/NETGRID/commit/ea2e6de7cc33b226d3152180b9cacb102fd90986)
   stimmen 336 dieser 383 Objekte überein. Für 38 liegen ältere Fassungen
   vor, neun fehlen dort. Die letzte Spalte zählt beide Fälle zusammen.
-  Dot grenzt diese Befunde mit den Abnahmen U24 bis U28 ab. Für fehlende
-  Zielstände beschreibt Dot den konkreten Gegenfall für die lokale Prüfung.
+  Dot konnte den Zielstand anschließend direkt prüfen. Alle 47 zunächst
+  abweichenden oder fehlenden Objekte stimmen mit der Zielfassung überein.
 
 | Auftrag | Schwerpunkt | Etappen | Pfade | Abweichend auf GitHub |
 | --- | --- | ---: | ---: | ---: |
@@ -741,14 +736,90 @@ einzelnen Regeln aus.
 | [RGE-P14-M](https://chatgpt.com/space/page_4fa196f0ac6c8191912b91683ebebdb0) | Kartentests, Testhilfen und Regressionen | 3 | 28 | 0 |
 | **Gesamt** | | **44** | **383** | **47** |
 
-**Abnahme.** Pro Pfad tatsächliche Fassung, Symbol, Aufrufer, konkrete
-Regel oder Testaussage, Gegenfall, Beleg und offene Abweichung prüfen.
-Zuerst vorhandene Nachweise zuordnen. Bei abweichenden Abhängigkeiten
-auch bei gleichem Dateiinhalt die betroffene Aussage neu beurteilen.
-Regelfehler, mögliche Vereinfachungen und Auslegungsfragen getrennt
-festhalten. Für offene Teile die Gegenprobe auf dem aktuellen lokalen
-Stand nachholen. [P14](https://chatgpt.com/space/page_85165ce452d481919f185862b35f51cb)
-bleibt bis zum Abgleich der Einzelnachweise offen.
+### Lokale Auswertung von P14-A bis P14-M
+
+Am 31.12.2026 wurden alle 13 Berichte und damit [P14](https://chatgpt.com/space/page_85165ce452d481919f185862b35f51cb)
+als Analyse abgenommen. Größe und SHA-256 aller 44 Anlagen stimmen.
+Die 383 Zeilen enthalten je Pfad die geprüfte Fassung, Symbol, Aufrufer,
+Regel, Gegenfall, Beleg, Urteil und verbleibende Lücke. Jeder Zielpfad
+auf `4352d1cfbd` kommt genau einmal vor. Zusammen mit der JSON-Fixture
+ist das Inventar vollständig. Ein statischer Befund zählt weiterhin nur
+für die untersuchte Aussage.
+
+**Abgleich mit lokalem `main` auf `4a698ba1b0`.** Von den 383 TypeScript-Dateien
+sind 363 unverändert. Von den 20 erneut geänderten betreffen neun U29 bis
+U32, zehn die Chronik und eine die Korp-Risikoprojektion. Dazu kommen
+32 weitere Pfade außerhalb der P14-Liste, davon 24 aus U29 bis U32 und
+acht aus der Chronik. Für diese gelten die Nachweise der jeweiligen
+Änderungen. Sie liegen außerhalb der 383 beauftragten Pfade.
+
+**Lokale Gegenproben.** 32 gezielt ausgewählte Bestandstests bestanden.
+27 betreffen unter anderem Stack-Reihenfolge, Herkunft privater Auswahlen,
+Mystery Box, erneuten Zugriff nach Installation, Zahlung, Brecherstärke,
+Risikoprojektion und Replay. Fünf weitere schließen die offene Prüfung
+des zusätzlichen Schadenspreises bei [Through the Sparks](../../../tests/maintenance-window/through-the-sparks/engine.test.ts).
+Mit All-Night Pharmacy wird erst nach Ziehen oder Ablehnen der bezahlte
+Run gestartet. Die drei Handgrößen prüfen zusätzlich den tödlichen und
+den überlebten Schaden. Sechs ergänzende Prüfungen im Speicher betreffen
+A, B, F, H und K. Kein neuer Fehler im regulären Spielablauf bestätigt.
+
+**Regelauslegung und Zustandsgrenzen**
+
+- **K · Total Genetic Retrofit (328).** Nach zwei nativ erzeugten
+  Gutschriften wurde `addRunnerTagsWithPrevention` isoliert mit zwei Tags
+  aufgerufen. [Die Vermeidung](../../../packages/engine/src/game/damage/runner-tag-avoidance.ts)
+  verbraucht eine Gutschrift. Ein Tag und die zweite Gutschrift bleiben.
+  Die [CardSpec](../../../packages/cards/src/specs/originalset-v1/onr_v1_116_total-genetic-retrofit.card-spec.ts)
+  benennt den nächsten Tag. Vor einer Änderung klären, ob mehrere
+  Gutschriften dasselbe Ereignis mehrfach abdecken dürfen. Danach
+  gleichzeitig und nacheinander vergebene Tags nativ vergleichen.
+- **A · Restwahl.** Ein nachgestellter alter Chronikschritt 0 statt 1
+  ergibt denselben mechanischen Hash. Die Engine lehnt ihn vor jeder
+  Mutation ab. Aktuelle Fortsetzung und Replay funktionieren. Ein echter
+  Versionswechsel wurde nicht simuliert. Für private Version 0 besteht
+  kein Anlass, alte Zwischenstände automatisch umzuschreiben.
+- **F · Private Einsicht.** Nach einer geöffneten Einsicht wurde im
+  Speicher die oberste F&E-Karte mit einer anderen vertauscht.
+  Zustandsprüfung und Abschluss akzeptierten den veränderten Stand.
+  Der Hash änderte sich. Der [lokale Diagnoseimport](../../../apps/server/src/private-diagnostic-local-import.ts)
+  prüft zusätzlich den erwarteten Hash. Ein legaler Weg zu diesem Tausch
+  ist bisher unbelegt. Bei einem neuen Importpfad die Bindung an die
+  eingesehenen Karten gesondert prüfen.
+
+**Verbleibende Gegenproben in fachlicher Reihenfolge**
+
+Bei veränderten Abhängigkeiten auch bei gleichem Dateiinhalt neu prüfen.
+Die offene RGE-01-Frage zu `turn-runner-start-runtime-resolvers.ts`
+überschneidet sich mit U27. Der Incubator-Fall deckt nur seine eigene
+Entscheidung ab.
+
+1. **D, I, J, K.** Eine optionale Zahlungsquelle vor der Rez-Fortsetzung
+   verbrauchen. Die alte Wahl darf keine Zahlung auslösen. Reservierte
+   Credits, verdeckte Trace-Gebote und die zeitliche Grenze der
+   Rez-Freigabe jeweils mit veralteter und frischer Wahl vergleichen.
+2. **C, E, G, H.** Weitere Startauslöser neben Incubator, entfernte
+   Quellen nach Kontrollwechsel, verschobenes ICE und die Zuordnung von
+   Run-Guthaben bei mehreren Quellen von Raymond Ellison nativ prüfen. Die abgewiesene
+   alte Boardwalk-Wahl belegt nur den konkreten Übergang zu Deep Thought.
+3. **J, L, M.** Die echte Pattel-Fortsetzung und das erneut erreichte
+   innere ICE mit beiden Empfängersichten prüfen. In L stehen elf
+   konkrete Pfadbelege neben 17 statischen Bewertungen. In M sind sieben
+   direkte und vier über Verbraucher belegte Fälle getrennt ausgewiesen.
+   Die zwei statisch geprüften Release-Fälle bleiben ohne Laufnachweis.
+
+### P2-Aufträge aus den P14-Folgeprüfungen
+
+Alle drei Aufträge wurden im [Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
+als **BEREIT · P2** eingereiht. Die betroffenen Produktionsdateien auf
+[GitHub bei c068090a15](https://github.com/LevelX2/NETGRID/commit/c068090a15f538bab39531368c9e77fd72d79886)
+stimmen mit `4a698ba1b0` überein. Die folgenden Werte beschreiben den
+Ausgangsaufwand. Die tatsächliche Einsparung ist bei Rückgabe zu messen.
+
+| Auftrag | Lokal bestätigt | Bei der Abnahme prüfen |
+| --- | --- | --- |
+| [U33](https://chatgpt.com/space/page_cefa4af3251c819185c3f4f585e7c45c) aus B | [Freie Rez-Auswahl](../../../packages/engine/src/game/corp/scored-agenda/scored-agenda-free-rez-sequence.ts) ruft für ein geeignetes ICE mit einer Variante zweimal `effectDrivenRezVariants` auf. | Einmal je Kandidat beim Öffnen. Sortierung, Varianten und Verzicht erhalten. Bei der Ausführung Quelle, Ziel und Kosten neu prüfen. |
+| [U34](https://chatgpt.com/space/page_bc7b32f390fc819186ce75cce4c1a38c) aus H | [Agendazahlung](../../../packages/engine/src/game/state/corp-agenda-point-cost.ts) mit zwei Agenden und einem Bonuspunkt liest die Werte für 1, 4 und 50 verlangte Punkte 8-, 8- und 6-mal. | Wert je Eintrag einmal ermitteln. Deckung vor Mutation, Bonus zuerst, gleiche Reihenfolge, Identität und getrennte Vorschau erhalten. |
+| [U35](https://chatgpt.com/space/page_5b82efa4cd588191a350b88d1c0ced96) aus F | [Drei Suchaktionen](../../../packages/engine/src/game/hidden-zone/search-choice-activations.ts) durchsuchen je Option erneut die Zielliste. Bei 48 Karten und 24 abwechselnd passenden Zielen ergeben sich je Pfad 48 Abfragen und rechnerisch 876 lineare Vergleiche. | Gemeinsame Prüfung nach Instanz-ID einschließlich Aufbaukosten bei kleinen und großen Listen messen. Reihenfolge, private Angaben, reservierte Credits, nicht wählbare Karten und Mischen erhalten. Nur bei belegtem Vorteil umstellen. |
 
 ### P2-Aufträge aus P11 und P12
 
@@ -773,7 +844,8 @@ Diese Ergebnisse beziehen sich auf den Stand vor der Umstellung.
 ### Lokale Abnahme von U29 bis U32
 
 Alle vier Rückgaben wurden am 31.12.2026 auf Basis von `30d55b5ef6`
-im Worktree abgenommen. Die 17 Anlagen stimmen in Größe und SHA-256.
+im Worktree abgenommen und mit `4a698ba1b0` auf lokalem `main` integriert.
+Die 17 Anlagen stimmen in Größe und SHA-256.
 Die vier Patches ergeben auf `ea2e6de7cc` die angegebenen Git-Bäume.
 Die lokalen Abweichungen betreffen U29.
 
@@ -823,12 +895,9 @@ Zusätzliche Messungen und Objektvergleiche liefen nur im Speicher.
 Die strikte Typprüfung der 31 Patchdateien samt Importen und anschließend
 der drei lokal nachgearbeiteten Einstiegspunkte blieb ohne Diagnose.
 
-**Abgleich mit P14.** Bei den Rückgaben aus A, C, E, G, H, I und J
-die neun durch U29 bis U32 erneut geänderten Pfade gegen die obigen
-Belege prüfen. In L hat sich die Korp-Risikoprojektion bereits vor
-der Abnahme auf `main` geändert. Die beauftragte P14-Dateiliste bleibt
-an ihren Stand gebunden. Die seitdem hinzugekommenen Hilfen und Tests
-sind in den jeweiligen Umsetzungen nachgewiesen.
+**Abgleich mit P14.** Die [Folgeauswertung](#lokale-auswertung-von-p14-a-bis-p14-m)
+berücksichtigt die neun erneut geänderten Pfade aus A, C, E, G, H, I und J
+sowie die 24 weiteren Pfade dieser vier Umsetzungen.
 
 ### Gemeinsame Regelentscheidungen
 

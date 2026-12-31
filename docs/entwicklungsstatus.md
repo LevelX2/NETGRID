@@ -59,17 +59,19 @@ Private choice paths and several rule questions remain open.
 confirmed two redundant factory parameters, duplicate hardware lookups,
 a shared strength decision and seven groups of test helpers.
 [U29 through U32](architecture/engine/proper-engine.md#lokale-abnahme-von-u29-bis-u32)
-passed local review in the worktree. Break costs and receipts share one
+are integrated on local `main` at `4a698ba1b0`. Break costs and receipts share one
 hardware lookup. The two native AP cases each required 27 searches
 instead of 54. Breaker removal and events share the phase decision.
 Seven test helpers now replace 19 definitions. All 59 targeted cases passed.
-P14 verified the inventory. Of its 325 paths,
-44 changed again and another 59 joined the review scope by `4352d1cfbd`.
-[P14 follow-up reviews](architecture/engine/proper-engine.md#p3-folgeprüfungen-zu-p14)
-are queued as 13 P3 tasks. The first five cover those 103 paths. The
-other eight cover 280 paths. The JSON fixture passed local review.
-For 47 paths the GitHub version differs or is missing. Check outstanding
-claims against the local version before closing P14.
+[P14 and all 13 follow-up reviews](architecture/engine/proper-engine.md#lokale-auswertung-von-p14-a-bis-p14-m)
+are accepted as analyses. All 383 TypeScript paths match the target,
+including the 47 initially unavailable versions. The JSON fixture was
+verified separately. The local comparison covers 20 subsequent changes
+and 32 additional paths. All 32 targeted tests passed. The treatment of
+multiple saved tag preventions in a single event remains an open rule question.
+[U33 through U35](architecture/engine/proper-engine.md#p2-aufträge-aus-den-p14-folgeprüfungen)
+were queued with Dot at P2 for free rez variants, agenda point payments
+and target membership in three search actions.
 
 ### Better Tests
 
