@@ -54,6 +54,14 @@ export function printedCostOnPlayImplementation(
 /** Identify the ordinary public chosen-list on-play capability at both its
  * payment and Choice owners. Scalar and other scoped exposure keep their
  * existing owners; no card identifier or text decides the profile. */
+export function scopedExposureProfile(ability: OnPlayCardAbilityImplementation | undefined) {
+  const effects=ability?.effects.filter(effect=>effect.kind==="expose_installed_cards" &&
+    effect.targets==="chosen_installed_corp_cards" && effect.visibility==="public" &&
+    (effect.scope==="all_ice_single_fort" || effect.scope==="one_card_each_of_distinct_forts"));
+  const effect=effects?.length===1?effects[0]:undefined;
+  return effect?.kind==="expose_installed_cards" && (effect.scope==="all_ice_single_fort" || effect.scope==="one_card_each_of_distinct_forts") ? effect : undefined;
+}
+
 export function chosenExposureProfile(ability: OnPlayCardAbilityImplementation | undefined) {
   const effects = ability?.effects.filter(effect =>
     effect.kind === "expose_installed_cards" && effect.targets === "chosen_installed_corp_cards" &&

@@ -256,6 +256,11 @@ export {
   type CompletionDrawProfile,
   type ChronicleFlowCursor,
   type ExposureReceiptPhase,
+  type ScopedExposureProfile,
+  type ScopeExposurePhase,
+  type ScopedExposureReceipt,
+  type ScopeExposureReaction,
+  readScopeExposureReaction,
   type ExposureTarget,
   type FreeMaintenanceReceiptPhase,
   type DiscardPriceHqReceiptPhase,
@@ -423,7 +428,8 @@ export type {
   AccessDamageFrame,
   FirstDamageDrawFrame,
 } from "./execution-stack";
-export type { GameState, AiTurnPlanRandomDrawRecord, RunnerTagAvoidanceSource, RunnerTagAvoidanceGrant, RunnerTagAvoidanceState } from "./game-state";
+export { sameScopedExposureOrigin, sameScopedExposureCursor, sameScopedExposureSlot, sameScopedExposureSlots, sameScopedExposureSelection } from "./game-state";
+export type { GameState, ScopedExposureOrigin, ScopedExposureBatch, ScopedExposureSlot, AiTurnPlanRandomDrawRecord, RunnerTagAvoidanceSource, RunnerTagAvoidanceGrant, RunnerTagAvoidanceState } from "./game-state";
 export {
   CORP_ROOT_REZ_CREDIT_OUTCOME_QUOTE_SCHEMA_VERSION,
   type CorpRootRezCreditOutcomeQuote,

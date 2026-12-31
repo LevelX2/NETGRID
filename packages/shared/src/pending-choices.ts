@@ -710,6 +710,9 @@ export type ChoiceRequest = {
   };
   /** Requests a conditional Engine projection of each selectable program removal. */
   runnerProgramTrashProjection?: true;
+  scopedExposureOrigin?: import("./game-state").ScopedExposureOrigin;
+  /** Independent mirror of the originally selected private native slots. */
+  scopedExposureSelection?: {slots:import("./game-state").ScopedExposureSlot[];fortId?:ServerId};
   scopedExposureTargets?: {
     turnSerial: number;
     targets: Array<{

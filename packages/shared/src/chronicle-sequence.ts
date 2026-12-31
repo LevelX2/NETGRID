@@ -29,14 +29,24 @@ export type ChronicleSequenceStatus =
   | "aborted";
 
 export type ScalarExposureReceiptPhase = "prevention" | "revealed" | "closed" | "prevented";
-export type ExposureReceiptPhase = ScalarExposureReceiptPhase | "selection" | "selected" | "fortSelection" | "fortSelected" | "fortDeclined" | "fortTargetsSelected" | "breachReview" | "breachObserved" | "breachClosed";
+export type ScopedExposureProfile = "all_ice_single_fort" | "one_card_each_of_distinct_forts";
+export type ScopeExposurePhase = "scopeSelection" | "scopePrevention" | "scopeReview" | "scopeResolved" | "scopeClosed";
+export type ScopeExposureReaction = { decision: "pass" } | { decision: "use" | "rez"; sourceDefinitionId: CardDefinitionId; paidCredits: number };
+export type ExposureReceiptPhase = ScopeExposurePhase | ScalarExposureReceiptPhase | "selection" | "selected" | "fortSelection" | "fortSelected" | "fortDeclined" | "fortTargetsSelected" | "breachReview" | "breachObserved" | "breachClosed";
 export type ExposureTarget = {
   definitionId: CardDefinitionId;
   serverId: Exclude<ServerId, "new_remote">;
   area: "ice" | "root";
   index: number;
 };
-export type ExposureReceipt =
+export type ScopedExposureReceipt = ({ kind: "exposure"; scope: ScopedExposureProfile; measurementIndex?: never } & (
+  | { phase: "scopeSelection"; paidCredits: number; targets?: never; reaction?: never }
+  | { phase: "scopePrevention"; reaction?: ScopeExposureReaction; targets?: never; paidCredits?: never }
+  | { phase: "scopeReview"; targets: ExposureTarget[]; reaction?: ScopeExposureReaction; paidCredits?: never }
+  | { phase: "scopeResolved"; targets: []; reaction?: ScopeExposureReaction; paidCredits?: number }
+  | { phase: "scopeClosed"; targets?: never; reaction?: never; paidCredits?: never }
+));
+export type ExposureReceipt = ScopedExposureReceipt
   | { kind: "exposure"; phase: ScalarExposureReceiptPhase; measurementIndex?: number; targets?: never; paidCredits?: never }
   | { kind: "exposure"; phase: "selection" | "fortSelection"; paidCredits: number; measurementIndex?: never; targets?: never }
   | { kind: "exposure"; phase: "selected" | "fortTargetsSelected"; targets: ExposureTarget[]; measurementIndex?: never; paidCredits?: never }
@@ -117,6 +127,40 @@ export function integer(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
+export function readScopeExposureReaction(value: unknown): ScopeExposureReaction | undefined {
+  if (!record(value)) return;
+  if (value.decision === "pass" && fields(value,["decision"])) return {decision:"pass"};
+  if ((value.decision === "use" || value.decision === "rez") && fields(value,["decision","sourceDefinitionId","paidCredits"]) &&
+      isCardDefinitionId(value.sourceDefinitionId) && integer(value.paidCredits))
+    return {decision:value.decision,sourceDefinitionId:value.sourceDefinitionId,paidCredits:value.paidCredits};
+}
+function readScopedExposure(value: Record<string,unknown>): ScopedExposureReceipt | undefined {
+  const {phase,scope}=value;
+  if (scope!=="all_ice_single_fort" && scope!=="one_card_each_of_distinct_forts") return;
+  const base={kind:"exposure",scope} as const;
+  const keys=["kind","phase","scope"];
+  const reaction=value.reaction===undefined ? undefined : readScopeExposureReaction(value.reaction);
+  if (value.reaction!==undefined && !reaction) return;
+  const extra=reaction?{reaction}:{};
+  if (reaction) keys.push("reaction");
+  if (phase==="scopeSelection" && !reaction && integer(value.paidCredits) && fields(value,[...keys,"paidCredits"]))
+    return {...base,phase,paidCredits:value.paidCredits};
+  if (phase==="scopePrevention" && fields(value,keys)) return {...base,phase,...extra};
+  if (phase==="scopeClosed" && !reaction && fields(value,keys)) return {...base,phase};
+  if (phase==="scopeReview" || phase==="scopeResolved") {
+    const targets=readExposureTargets(value.targets);
+    if (!targets) return;
+    if (scope==="all_ice_single_fort" ? targets.some((t,i)=>t.area!=="ice" || t.serverId!==targets[0]?.serverId || (i>0 && targets[i-1]!.index>=t.index)) :
+        targets.length>5 || new Set(targets.map(t=>t.serverId)).size!==targets.length) return;
+    if (phase==="scopeReview" && targets.length && fields(value,[...keys,"targets"])) return {...base,phase,targets,...extra};
+    if (phase==="scopeResolved" && !targets.length) {
+      if (value.paidCredits!==undefined && !reaction && integer(value.paidCredits) && fields(value,[...keys,"targets","paidCredits"]))
+        return {...base,phase,targets:[],paidCredits:value.paidCredits};
+      if (fields(value,[...keys,"targets"])) return {...base,phase,targets:[],...extra};
+    }
+  }
+}
+
 function readReceipt(value: unknown): ChronicleReceipt | undefined {
   if (!record(value)) return;
   const { kind, effectId } = value;
@@ -135,6 +179,7 @@ function readReceipt(value: unknown): ChronicleReceipt | undefined {
       return { kind, phase };
     return;
   }
+  if (kind === "exposure" && typeof value.phase === "string" && value.phase.startsWith("scope")) return readScopedExposure(value);
   if (kind === "exposure" && (value.phase === "selection" || value.phase === "fortSelection") &&
       fields(value, ["kind", "phase", "paidCredits"]) && integer(value.paidCredits))
     return { kind, phase: value.phase, paidCredits: value.paidCredits };

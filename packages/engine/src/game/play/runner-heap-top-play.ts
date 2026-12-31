@@ -14,6 +14,12 @@ export function runnerHeapTopPlayBinding(state: GameState) {
     card.controller !== "runner"
   )
     return;
+  const source=activeRunnerHeapTopPlayGrant(state);
+  return source ? {cardId:card.instanceId,source}:undefined;
+}
+
+/** Same native grant owner, also usable after a bound Prep leaves the Heap. */
+export function activeRunnerHeapTopPlayGrant(state:GameState) {
   for (const id of state.runner.rig.resources) {
     const source = state.cardInstances[id];
     if (
@@ -23,7 +29,7 @@ export function runnerHeapTopPlayBinding(state: GameState) {
       engineCardByDefinitionId(source.definitionId)?.engine.runnerPlayTopOfHeap
         ?.kind === "play_top_as_from_grip_exile_prep"
     )
-      return { cardId: card.instanceId, source };
+      return source;
   }
 }
 
