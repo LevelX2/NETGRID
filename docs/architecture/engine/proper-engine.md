@@ -116,7 +116,8 @@ bleiben vom historischen Prüfumfang getrennt.
 - Die [Auswertung von P11, P12 und P14](#lokale-auswertung-von-p11-p12-und-p14)
   führte zu [vier P2-Aufträgen](#p2-aufträge-aus-p11-und-p12) für Dot.
   P11 und P12 sind abgenommen. Bei P14 ist das Inventar bestätigt.
-  Fachliche Einzelnachweise bleiben offen.
+  Für die offenen Einzelnachweise sind [13 P3-Folgeaufträge](#p3-folgeprüfungen-zu-p14)
+  eingereiht.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -698,6 +699,55 @@ unverändert.
   konkrete Entscheidung ab. Anschließend offene Fälle zu verdeckten
   Auswahlen, Fortsetzungen und Zahlungen nach fachlicher Zuständigkeit
   prüfen. Aus dem Inventar allein folgt kein weiterer Umbau.
+
+### P3-Folgeprüfungen zu P14
+
+Am 31.12.2026 wurden [im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
+13 P3-Aufträge mit 44 einzeln abnehmbaren Etappen eingereiht.
+Die Listen enthalten **383 eindeutige TypeScript-Pfade**. Hinzu kommt die
+bereits lokal geprüfte JSON-Fixture. Zusammen ergeben sie exakt die
+384 Änderungen gegenüber `cc7ddd1179`. Ein Pfad ist nur einem Auftrag
+zugeordnet. Die Zuordnung sagt noch nichts über die Abdeckung seiner
+einzelnen Regeln aus.
+
+- **A bis E** beginnen bei den 44 erneut geänderten und den 59 zusätzlich
+  betroffenen Pfaden. Bei **F bis M** sind die 280 Zielobjekte gegenüber
+  dem P14-Inventar unverändert. Den früheren 14 Teststichproben,
+  darunter zwei in A bis E, werden nur die jeweils belegten Aussagen
+  angerechnet.
+- **Vergleichsstand.** Die Aufträge nennen pro Pfad die Zielkennung von
+  `4352d1cfbd`. Der Engine-Baum ist mit `1e3e841618` identisch. Auf
+  [GitHub bei ea2e6de7cc](https://github.com/LevelX2/NETGRID/commit/ea2e6de7cc33b226d3152180b9cacb102fd90986)
+  stimmen 336 dieser 383 Objekte überein. Für 38 liegen ältere Fassungen
+  vor, neun fehlen dort. Die letzte Spalte zählt beide Fälle zusammen.
+  Dot grenzt diese Befunde mit den Abnahmen U24 bis U28 ab. Für fehlende
+  Zielstände beschreibt Dot den konkreten Gegenfall für die lokale Prüfung.
+
+| Auftrag | Schwerpunkt | Etappen | Pfade | Abweichend auf GitHub |
+| --- | --- | ---: | ---: | ---: |
+| [RGE-P14-A](https://chatgpt.com/space/page_4cf63efe81c081919212bdbcea42d9a2) | Verdeckte Suche und öffentliche Ergebnisse | 3 | 20 | 1 |
+| [RGE-P14-B](https://chatgpt.com/space/page_627690f3cf488191a091df2f6ee95511) | Agenda-Einnahmen und Folgeentscheidungen | 3 | 22 | 14 |
+| [RGE-P14-C](https://chatgpt.com/space/page_dc119b1ad6b08191a7cb5d1a22e70c69) | Zugbeginn, Kartenbestand und Speicher | 3 | 20 | 9 |
+| [RGE-P14-D](https://chatgpt.com/space/page_c0023e752148819181a8caffa66fb33e) | Zahlung und isolierte Vorschauen | 3 | 16 | 0 |
+| [RGE-P14-E](https://chatgpt.com/space/page_323bcc3f0154819199b3b7f17f9a537b) | Run-Fenster, Zugriff und Brecherstärke | 3 | 25 | 23 |
+| [RGE-P14-F](https://chatgpt.com/space/page_21e2e35579748191a9f4f3dbdcdc20a4) | Entscheidungen und verdeckte Zonen | 3 | 33 | 0 |
+| [RGE-P14-G](https://chatgpt.com/space/page_42453ad4bf988191a7b06d0d65ec215f) | Regelaktionen, Zustandswechsel und Laufzeit | 4 | 39 | 0 |
+| [RGE-P14-H](https://chatgpt.com/space/page_2e962f540f008191927820e2ac32606c) | Zugfolge, Sonderaktionen und Wertung | 3 | 33 | 0 |
+| [RGE-P14-I](https://chatgpt.com/space/page_46e57d628c2881918f41ae64827d8869) | Installation, Aktivierung und Finanzierung | 4 | 45 | 0 |
+| [RGE-P14-J](https://chatgpt.com/space/page_e13191cf79c48191bbae0e1340d1a827) | Run, Begegnung und Zugriff | 6 | 46 | 0 |
+| [RGE-P14-K](https://chatgpt.com/space/page_ce65458acfdc8191b9359c0c47d993a4) | Schaden, Tags und Trace | 3 | 28 | 0 |
+| [RGE-P14-L](https://chatgpt.com/space/page_389243005630819185ee6ec9372caaf7) | Spielersichten, Ereignisse und Wiedergabe | 3 | 28 | 0 |
+| [RGE-P14-M](https://chatgpt.com/space/page_4fa196f0ac6c8191912b91683ebebdb0) | Kartentests, Testhilfen und Regressionen | 3 | 28 | 0 |
+| **Gesamt** | | **44** | **383** | **47** |
+
+**Abnahme.** Pro Pfad tatsächliche Fassung, Symbol, Aufrufer, konkrete
+Regel oder Testaussage, Gegenfall, Beleg und offene Abweichung prüfen.
+Zuerst vorhandene Nachweise zuordnen. Bei abweichenden Abhängigkeiten
+auch bei gleichem Dateiinhalt die betroffene Aussage neu beurteilen.
+Regelfehler, mögliche Vereinfachungen und Auslegungsfragen getrennt
+festhalten. Für offene Teile die Gegenprobe auf dem aktuellen lokalen
+Stand nachholen. [P14](https://chatgpt.com/space/page_85165ce452d481919f185862b35f51cb)
+bleibt bis zum Abgleich der Einzelnachweise offen.
 
 ### P2-Aufträge aus P11 und P12
 
