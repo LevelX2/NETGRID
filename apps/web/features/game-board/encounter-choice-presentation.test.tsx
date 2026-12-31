@@ -94,7 +94,6 @@ function renderChoice(
               contextualActions={[]}
               selectedContext={null}
               hasHiddenContextActions={false}
-              actionCapacities={{ corp: 3, runner: 4 }}
               disabled={false}
               selectedDiscardOptionIds={[]}
               selectedFieldCardChoiceOptionIds={[]}

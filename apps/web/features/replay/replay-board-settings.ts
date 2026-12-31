@@ -14,7 +14,6 @@ import {
   normalizeCardLanguage,
   normalizeCardImageSourcePreference,
   normalizeChronicleDetailMode,
-  normalizeResourceStripMode,
   type CardDisplayMode,
   type CardLanguage,
   type CardImageSourcePreference,
@@ -22,7 +21,6 @@ import {
   type CardTooltipMode,
   type ChronicleDetailMode,
   type ColorScheme,
-  type ResourceStripMode,
 } from "../settings/settings-model";
 
 import {
@@ -40,8 +38,6 @@ export type ReplayBoardSettings = {
   cyberspaceBackgroundEnabled: boolean;
   cardLanguage: CardLanguage;
   cardImageSourcePreference: CardImageSourcePreference;
-  resourceStripMode: ResourceStripMode;
-  fortColumns: boolean;
   iceOverlap: IceOverlap;
   showSetBadges: boolean;
   topbarStickyEnabled: boolean;
@@ -57,8 +53,6 @@ export const DEFAULT_REPLAY_BOARD_SETTINGS: ReplayBoardSettings = {
   cyberspaceBackgroundEnabled: true,
   cardLanguage: "en",
   cardImageSourcePreference: "netgrid",
-  resourceStripMode: "auto",
-  fortColumns: true,
   iceOverlap: "auto",
   showSetBadges: true,
   topbarStickyEnabled: true,
@@ -102,14 +96,7 @@ export function loadReplayBoardSettings(
     cardImageSourcePreference: normalizeCardImageSourcePreference(
       cardImageSettings.cardImageSourcePreference,
     ),
-    fortColumns: storedBoolean(
-      gameplaySettings.fortColumns,
-      DEFAULT_REPLAY_BOARD_SETTINGS.fortColumns,
-    ),
     iceOverlap: normalizeIceOverlap(gameplaySettings.iceOverlap),
-    resourceStripMode: normalizeResourceStripMode(
-      gameplaySettings.resourceStripMode,
-    ),
     showSetBadges: storedBoolean(
       cardImageSettings.showSetBadges,
       DEFAULT_REPLAY_BOARD_SETTINGS.showSetBadges,

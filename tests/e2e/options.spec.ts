@@ -50,17 +50,9 @@ test("Neues Profil startet mit flexiblen Kartengrößen und schwebenden Aktionen
   const slider = (name: string) =>
     page.getByRole("slider", { name, exact: true });
   await expect(slider("Vorschau")).toHaveValue("170");
-  for (const [label, low, high] of [
-    ["Handkarten", 40, 170],
-    ["Archiv", 25, 50],
-    ["Stack/Ablage", 25, 70],
-    ["Forts außer Archiv", 40, 80],
-    ["Rig", 25, 70],
-    ["Spezialzonen", 25, 100],
-  ] as const) {
-    await expect(slider(label + " · Min.")).toHaveValue(String(low));
-    await expect(slider(label + " · Max.")).toHaveValue(String(high));
-  }
+  await expect(slider("Handkarten")).toHaveValue("170");
+  await expect(slider("Spielfeld")).toHaveValue("100");
+  await expect(page.locator(".cardSizeSettings input")).toHaveCount(3);
 });
 
 test("Die Optionen trennen Spielablauf, Spielfeld, Karten, Audio und Diagnose", async ({
@@ -143,10 +135,7 @@ test("Die Optionen trennen Spielablauf, Spielfeld, Karten, Audio und Diagnose", 
   await page.getByRole("tab", { name: "Karten", exact: true }).click();
   await area.getByTestId("card-display-text").click();
   await area.getByTestId("card-tooltip-compact").click();
-  await area.getByRole("slider", { name: "Rig · Min." }).fill("140");
-  await expect(area.getByRole("slider", { name: "Rig · Max." })).toHaveValue(
-    "140",
-  );
+  await area.getByRole("slider", { name: "Spielfeld" }).fill("140");
   await page.getByRole("tab", { name: "Karten", exact: true }).press("End");
   await expect(tabs.last()).toBeFocused();
   await page.getByRole("tab", { name: "System", exact: true }).click();
@@ -181,7 +170,7 @@ test("Die Optionen trennen Spielablauf, Spielfeld, Karten, Audio und Diagnose", 
     "aria-pressed",
     "true",
   );
-  await expect(area.getByRole("slider", { name: "Rig · Min." })).toHaveValue(
+  await expect(area.getByRole("slider", { name: "Spielfeld" })).toHaveValue(
     "140",
   );
   await tabs.first().press("ArrowLeft");

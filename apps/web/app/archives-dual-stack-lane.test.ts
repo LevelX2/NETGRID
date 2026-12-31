@@ -101,7 +101,7 @@ describe("Archives card flow", () => {
 });
 
 describe("corp server width contract", () => {
-  it("keeps empty Archives and HQ content-sized", () => {
+  it("keeps empty Archives content-sized", () => {
     expect(globalsCss).not.toMatch(
       /\.server\[data-server-id="archives"\]\s*\{[^}]*flex:\s*1/s,
     );
@@ -109,25 +109,13 @@ describe("corp server width contract", () => {
       /\.server\[data-server-id="archives"\]:has\(\.archivesDualStack\)/,
     );
     expect(globalsCss).toMatch(
-      /\.corpHqServer\s*\{[^}]*flex:\s*0 1 auto[^}]*width:\s*fit-content/s,
-    );
-    expect(globalsCss).toMatch(
       /\.fixedZoneCards\.corpHqHandCards\s*\{[^}]*width:\s*fit-content/s,
     );
   });
 
-  it("keeps the Corp HQ composite shrinkable and exposes the two-row hand layout", () => {
+  it("keeps the two-row hand layout shrinkable", () => {
     expect(globalsCss).toMatch(
       /\.serverBody\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/s,
-    );
-    expect(globalsCss).toMatch(
-      /\.corpHqServer \.serverLayout,\s*\.corpHqServer \.serverBody\s*\{[^}]*width:\s*fit-content/s,
-    );
-    expect(globalsCss).toMatch(
-      /\.corpHqComposite\s*\{[^}]*flex-wrap:\s*wrap[^}]*max-width:\s*100%/s,
-    );
-    expect(globalsCss).toMatch(
-      /\.corpHqHandPanel\s*\{[^}]*flex:\s*1 1 var\(--corp-hq-hand-min-width\)[^}]*max-width:\s*min\(100%, var\(--corp-hq-hand-width\)\)/s,
     );
     expect(globalsCss).toMatch(
       /\.fixedZoneCards\.handCardsRowWrapped\s*\{[^}]*display:\s*grid[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/s,

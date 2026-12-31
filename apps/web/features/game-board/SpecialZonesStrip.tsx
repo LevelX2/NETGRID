@@ -13,7 +13,6 @@ import {
   enrichVisibleCard,
   type DisplayVisibleCard,
 } from "../cards/card-view-model";
-import { useCardScaleSettings } from "../cards/card-display-settings";
 import {
   cardRowCount,
   largestFittingPercent,
@@ -22,7 +21,6 @@ import {
 import type { CardDisplayMode } from "../settings/settings-model";
 
 const SPECIAL_ZONE_PREVIEW_LIMIT = 14;
-const SPECIAL_ZONE_CARD_WIDTH_MIN = 56;
 const SPECIAL_ZONE_CARD_WIDTH_PREFERRED = 140;
 const SPECIAL_ZONE_CARD_GAP = 6;
 
@@ -83,7 +81,6 @@ export function SpecialZonesStrip({
     actionDisabled: actionDisabled || !onAction,
     ...(onAction ? { onAction } : {}),
   };
-  const { specialZonePercent } = useCardScaleSettings();
   const zones = view.specialZones;
   if (!zones || (zones.setAsideCount === 0 && zones.removedFromGameCount === 0))
     return null;
@@ -150,7 +147,6 @@ export function SpecialZonesStrip({
                 cards={group.cards}
                 cardDetailsById={cardDetailsById}
                 displayMode={displayMode}
-                scalePercent={specialZonePercent}
                 {...actionProps}
                 {...(onFocus ? { onFocus } : {})}
               />
@@ -184,7 +180,6 @@ function SpecialZoneOverlapRow({
   cards,
   cardDetailsById,
   displayMode,
-  scalePercent,
   onFocus,
   actionsFor,
   cardActionContextFor,
@@ -195,7 +190,6 @@ function SpecialZoneOverlapRow({
   cards: VisibleCard[];
   cardDetailsById: Record<string, SpecialZoneCatalogDetail>;
   displayMode: CardDisplayMode;
-  scalePercent: number;
   actionsFor(card: VisibleCard): LegalAction[];
   cardActionContextFor(card: VisibleCard): {
     selected?: boolean;
@@ -208,7 +202,7 @@ function SpecialZoneOverlapRow({
   onFocus?(card: DisplayVisibleCard, hiddenSide?: Side): void;
 }) {
   const rowRef = useRef<HTMLDivElement | null>(null);
-  const { min, adaptive } = useScaleBounds("specialZonePercent");
+  const { min, max } = useScaleBounds("boardPercent");
   const previewCards = cards.slice(0, SPECIAL_ZONE_PREVIEW_LIMIT);
   const previewCount = Math.max(1, previewCards.length);
   const [cardWidth, setCardWidth] = useState(SPECIAL_ZONE_CARD_WIDTH_PREFERRED);
@@ -221,19 +215,10 @@ function SpecialZoneOverlapRow({
       const availableWidth = row.clientWidth;
       if (availableWidth <= 0) return;
 
-      const singleRowWidth = Math.floor(
-        (availableWidth - SPECIAL_ZONE_CARD_GAP * (previewCount - 1)) /
-          previewCount,
-      );
-      const baseCardWidth = Math.max(
-        SPECIAL_ZONE_CARD_WIDTH_MIN,
-        Math.min(SPECIAL_ZONE_CARD_WIDTH_PREFERRED, singleRowWidth),
-      );
       const widthAt = (percent: number) =>
         Math.round((SPECIAL_ZONE_CARD_WIDTH_PREFERRED * percent) / 100);
-      const nextCardWidth = adaptive
-        ? widthAt(
-            largestFittingPercent(min, scalePercent, (percent) =>
+      const nextCardWidth = widthAt(
+            largestFittingPercent(min, max, (percent) =>
               cardRowCount(
                 availableWidth - parseFloat(getComputedStyle(row).paddingRight),
                 widthAt(percent),
@@ -241,8 +226,7 @@ function SpecialZoneOverlapRow({
                 previewCount,
               ),
             ),
-          )
-        : Math.round((baseCardWidth * scalePercent) / 100);
+          );
       setCardWidth((current) =>
         current === nextCardWidth ? current : nextCardWidth,
       );
@@ -258,7 +242,7 @@ function SpecialZoneOverlapRow({
 
     window.addEventListener("resize", updateCardWidth);
     return () => window.removeEventListener("resize", updateCardWidth);
-  }, [previewCount, scalePercent, adaptive, min]);
+  }, [previewCount, min, max]);
 
   const rowStyle = {
     "--special-zone-card-width": `${cardWidth}px`,

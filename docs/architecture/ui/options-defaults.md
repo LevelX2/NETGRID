@@ -32,7 +32,7 @@ Ein gemeinsamer Reset könnte ungewollt automatische Spielaktionen aktivieren.
 | Bereich | Einstellungen und Abhängigkeiten |
 | --- | --- |
 | Spielablauf | Pflichtkarte ziehen und Zug beenden greifen nur bei eindeutiger Aktion. Abwurf bestätigen greift nach der eigenen vollständigen Auswahl. Bot-Tempo, Detailgrad der Spielchronik und Aktionshinweise stehen daneben. „Hinweisposition“ zeigt die aktuelle Auswahl. Aufklappen öffnet die Positionswahl, das Zurücksetzen und die verschiebbare Vorschau. Ohne Hinweise bleiben die zugehörigen Werte erhalten und die Regler gesperrt. |
-| Darstellung | Farbschema und Hintergrund stehen zusammen. Kartenvorschau und Markierungen bilden eine eigene Gruppe. Zum Spielfeld gehören die Handposition und die ICE-Überdeckung. Kopfzeile, Spielstandsstreifen und Aktionsfenster stehen unter „Leisten und Aktionsfenster“. Der Prozentregler erscheint nur für feste ICE-Überdeckung. |
+| Darstellung | Farbschema und Hintergrund stehen zusammen. Kartenvorschau und Markierungen bilden eine eigene Gruppe. Zum Spielfeld gehören die Handposition und die ICE-Überdeckung. Kopfzeile und Aktionsfenster stehen unter „Leisten und Aktionsfenster“. Der Prozentregler erscheint nur für feste ICE-Überdeckung. |
 | Karten | Karten im Spiel und Kartenvorschau haben getrennte Modi und Sprachen. Unter der Bildquelle lässt sich die [lokale Paketverwaltung](../card-images/personal-card-image-import.md) aufklappen. Die Bildwahl folgt dem Profil, die Pakete bleiben im Browser. Set-Symbole, Vorschauverzögerung und Größen stehen hier zusammen. |
 | Audio | Gesamtlautstärke, Stummschaltung, Hintergrundverhalten, Menümusik und drei Gruppen von Spielsignalen. |
 | System | Produktversion und Build sind direkt sichtbar. „Technische Details“ zeigt Commit, Quellstand und lokale Änderungen beim Start. Nur Admins sehen die beiden Schalter für die [lokale KI-Diagnose](ui-structure-guide.md#ki-entscheidungen-im-spiel). In der Partie wird zusätzlich die festgelegte Trace-Regel angezeigt. |
@@ -156,25 +156,29 @@ Aktionen des betroffenen Bereichs gesperrt, bis der erneute Versuch gelingt.
 
 Die Werte für neue Spieler stehen in
 [`apps/web/lib/player-defaults.ts`](../../../apps/web/lib/player-defaults.ts).
-In `DEFAULT_SCALE_SETTINGS` enthält `minimums` die Untergrenzen. Die
-gleichnamigen Felder außerhalb von `minimums` legen die Obergrenzen fest.
-Die Vorschau hat einen festen Wert. `DEFAULT_ACTION_PANEL_MODE` legt fest,
+Die Felder in `DEFAULT_SCALE_SETTINGS` legen fest, wie groß Karten höchstens
+werden. `DEFAULT_ACTION_PANEL_MODE` legt fest,
 ob das Aktionsfenster schwebt (`floating`) oder angedockt ist (`docked`).
 
-| Bereich | Feld | Vorgabe |
-| --- | --- | ---: |
-| Vorschau | `tooltipPercent` | 170 % |
-| Handkarten | `handPercent` | 40–170 % |
-| Archiv | `archivePercent` | 25–50 % |
-| Stack/Ablage | `zonePercent` | 25–70 % |
-| Forts außer Archiv | `boardPercent` | 40–80 % |
-| Rig | `rigPercent` | 25–70 % |
-| Spezialzonen | `specialZonePercent` | 25–100 % |
+| Regler | Gilt für | Feld | Vorgabe | Einstellbar |
+| --- | --- | --- | ---: | ---: |
+| Spielfeld | Forts, Archiv, Rig, Stack/Ablage, Spezialzonen | `boardPercent` | 100 % | 65–170 % |
+| Handkarten | eigene Hand | `handPercent` | 170 % | 60–170 % |
+| Vorschau | Kartenvorschau | `tooltipPercent` | 170 % | 50–170 % |
+
+Im Spielfeld und auf der Hand werden Karten bei Platzmangel von selbst
+kleiner, höchstens bis zum kleinsten einstellbaren Wert. Darunter wären sie
+nicht mehr lesbar. Diese Mindestgrößen stehen in
+`packages/shared/src/profile-options.ts`.
 
 Die Vorgaben gelten auch für Gäste und bestehende Profile, solange die
-jeweilige Einstellung fehlt. Gespeicherte Bereiche und feste Einzelwerte
-bleiben erhalten. Die Tabelle `account_ui_preferences` speichert die
-individuelle Auswahl. Eine Änderung der Vorgaben wird mit dem aktualisierten
+jeweilige Einstellung fehlt. Ältere Profile enthalten für jeden Bereich eine
+Unter- und Obergrenze. Davon gelten die Obergrenzen der Forts (jetzt
+„Spielfeld“) und der Handkarten sowie die Vorschau weiter; zu kleine Werte
+steigen auf die Mindestgröße. Die nächste Änderung einer Kartengröße
+speichert das Profil in der neuen Form.
+
+Die Tabelle `account_ui_preferences` speichert die individuelle Auswahl. Eine Änderung der Vorgaben wird mit dem aktualisierten
 Webclient wirksam und erfordert keine Änderung der Datenbank.
 
 ## Weitere Spieloptionen
@@ -185,30 +189,22 @@ Webclient wirksam und erfordert keine Änderung der Datenbank.
   Hinweisposition: benutzerdefiniert bei 37,56 % horizontal und 55,45 % vertikal.
 - Automatische Corp-Pflichtziehung, Abwurf und Zugende an.
 - Kartenvorschau als Bild auf Englisch, Verzögerung 1 Sekunde.
-  Archiv, Stack/Ablage, Forts, Rig und Spezialzonen lassen sich jeweils
-  von 25 bis 170 % einstellen, Handkarten von 40 bis 170 %.
-  Für die Vorschau gelten 50 bis 170 %. Alle Regler haben eine Schrittweite
-  von 5 Prozentpunkten.
-  Ein bisher gespeicherter Einzelwert gilt für beide Grenzen.
+  Alle Größenregler haben eine Schrittweite von 5 Prozentpunkten.
 - Kartendarstellung `placeholder`, Kartensprache Englisch, bevorzugte Bildquelle
   NETGRID (`cardImageSourcePreference: netgrid`), Setkennzeichen an,
   Spielchronik „Kurz“. Die gewählte Sprache hat bei der Bildauswahl Vorrang;
   fehlende Fassungen verwenden die andere Quelle beziehungsweise Englisch.
 - Dunkles Farbschema, fixierte Kopfleiste und Cyberspace-Hintergrund an.
-- Spielstandsstreifen und ICE-Überdeckung automatisch, Aktionsfenster schwebend,
+- ICE-Überdeckung automatisch, Aktionsfenster schwebend,
   Hervorhebung spielbarer Handkarten und aufgedeckter Karten an.
-- Die voreingestellte „Spielmatte“ zeigt die Forts
-  nebeneinander und dreht ICE-Bilder um 90° nach links. Die Einstellung
-  gilt auch im Replay. „Spielerleisten oben und unten“ ist am Desktop
-  zunächst eingeschaltet und unabhängig von Fortansicht und Handposition.
-  Die bisherige Auswahl für Kurzinfos neben der Hand bleibt dafür erhalten.
+- Die Forts liegen immer nebeneinander auf der Spielmatte, ICE-Bilder sind um
+  90° nach links gedreht. Die Spielerleisten oben und unten sind immer sichtbar.
 - Eigene Handkarten schweben in aktiven Partien aus Spielerperspektive
   am unteren Fensterrand. Die Option wirkt ab 1181 Pixel Fensterbreite und 640 Pixel
   Fensterhöhe. In kleineren Fenstern erscheint die Hand im Spielfeld,
   mit einer Ausnahme im Hochformat.
-- Bis einschließlich 600 CSS-Pixel Breite im Hochformat erscheint automatisch
-  die Spielmatte. Im aktiven Spiel aus Spielerperspektive scrollt der Kopf
-  weg. Bei „Auto“ oder „Ein“ erscheinen die Spielerleisten automatisch.
+- Bis einschließlich 600 CSS-Pixel Breite im Hochformat scrollt im aktiven
+  Spiel aus Spielerperspektive der Kopf weg.
   Die Navigation darunter öffnet Hand, Rig, Chronik und die aktuelle Entscheidung. Beim
   Wechsel ins Querformat gelten wieder die gespeicherten Einstellungen.
 - Bot-Tempo `paced`, private KI-Debuganzeige und KI-Detailinformationen aus.
@@ -217,36 +213,21 @@ Die Einstellungshooks und `apps/web/features/settings/settings-model.ts`
 legen die weiteren Vorgaben fest. Spiel, Replay und Zuschaueransicht verwenden
 dieselben Kartengrößen. Die Browserwerte werden pro Origin gespeichert.
 
-Die Kartengröße „Archiv“ steuert den gesamten Archivbereich einschließlich
-abgelegter Karten, ICE-Karten und leerer Root-/ICE-Platzhalter. Das gilt für
-beide Spielerseiten im aktiven Spiel und im Replay. Die übrigen Serverbereiche
-verwenden für Root und ICE weiterhin „Forts außer Archiv“.
-
-Die Kartengröße „Rig“ steuert installierte Runnerkarten einschließlich ihrer
-gehosteten Karten in beiden Spielersichten und im Replay. „Stack/Heap“
-verändert diese Karten nicht; die Größenregler bleiben voneinander unabhängig.
+Die Kartengröße „Spielfeld“ steuert alle Karten auf dem Tisch: Forts mit
+Root und ICE, Archiv, Rig einschließlich gehosteter Karten, Stack/Ablage und
+Spezialzonen. Das gilt für beide Spielerseiten im aktiven Spiel, für
+Zuschauer und im Replay.
 
 Die Größe „Vorschau“ gilt für Karten am Spielbrett, in der Chronik und in den
 Deckansichten. Bild-Tooltips skalieren bis 170 Prozent. Die verfügbare
 Bildschirmbreite begrenzt ihre Größe, ohne eine zusätzliche feste Pixelgrenze.
 
-„Kopfzeile fixieren“ steuert die Kopfzeile. Ein sichtbarer Spielstandsstreifen
+„Kopfzeile fixieren“ steuert die Kopfzeile. Die gegnerische Spielerleiste
 bleibt beim Scrollen direkt darunter oder übernimmt den oberen Rand, sobald
 die unfixierte Kopfzeile wegscrollt. Das gilt für das aktive Spiel und Replays.
 Auf Mobilgeräten ist die Oberkante des gerade sichtbaren Bildausschnitts
 maßgeblich, auch beim Zoomen und Verschieben. Bei wegscrollender Kopfzeile
-bestimmt ihre gemessene Höhe, wann der Streifen die Oberkante erreicht.
-Bei aktiven Spielerleisten steht der gegnerische Status oben und der eigene
-unten. Sie ersetzen den gemeinsamen Spielstandsstreifen und die beiden
-Statusfelder im Aktionsbereich. Im Hochformat bis 600 CSS-Pixel lässt
-„Spielstandsstreifen → Aus“ die Statusfelder im Aktionsbereich.
-
-Ohne Spielerleisten zeigt „Spielstandsstreifen → Ein“ die Ressourcenzähler dauerhaft im Streifen.
-„Auto“ blendet den Streifen im aktiven Spiel ein, sobald die Ressourcenzähler
-der Statusfelder nach oben aus dem sichtbaren Bereich scrollen. Beim
-Zurückscrollen übernehmen die Statusfelder die Anzeige wieder.
-„Aus“ blendet den Streifen aus. Die beiden Einstellungen werden unabhängig
-gespeichert.
+bestimmt ihre gemessene Höhe, wann die Leiste die Oberkante erreicht.
 
 ## Chronik und visuelle Zustandsmarkierungen
 

@@ -1,212 +1,19 @@
 "use client";
 
-import { RunnerCyberPsychosisBadge } from "./RunnerCyberPsychosisBadge";
 import {
   Award,
-  Brain,
-  Goal,
   LockKeyhole,
   PanelTopClose,
   PanelTopOpen,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { CSSProperties, ReactNode, Ref } from "react";
-import type { Side, VisibleRunnerRunQuota } from "@netgrid/shared";
-import { RunnerRunQuotaBadge } from "./RunnerRunQuotaBadge";
-import type { PlayerView } from "../../lib/presented-player-view";
+import type { CSSProperties, ReactNode } from "react";
+import type { Side } from "@netgrid/shared";
 import { useTranslations } from "use-intl/react";
 import { actionSlotDisplay } from "../../app/action-board-ui";
-import { actionSlotSideForView, opponentSide } from "./board-view-helpers";
-import { useBoardLayout } from "./BoardLayout";
 
 const AgendaIcon = Award;
-const TagIcon = Goal;
-const CoreDamageIcon = Brain;
-
-export function ActiveMatchResourceStrip({
-  view,
-  agendaPointsToWin,
-  actionCapacities,
-  ariaHidden,
-  observerMode = false,
-  sideLabels,
-  ref,
-}: {
-  view: PlayerView;
-  agendaPointsToWin: number;
-  actionCapacities: Record<Side, number>;
-  ariaHidden: boolean;
-  observerMode?: boolean;
-  /** Names both sides for a viewer who plays neither of them. */
-  sideLabels?: Record<Side, string>;
-  ref?: Ref<HTMLElement>;
-}) {
-  const t = useTranslations("Board.resources");
-  const opponent = opponentSide(view.side);
-  const turnSide = actionSlotSideForView(view);
-  const turnClicks =
-    turnSide === view.side ? view.own.clicks : view.opponent.clicks;
-  const turnCapacity = actionCapacities[turnSide];
-  const turnDisplay = actionSlotDisplay(
-    turnSide,
-    turnClicks,
-    turnCapacity,
-    true,
-  );
-  return (
-    <section
-      className="matchResourceStrip"
-      ref={ref}
-      aria-hidden={ariaHidden}
-      data-testid="match-resource-strip"
-    >
-      <CompactResourceSide
-        label={
-          sideLabels?.[opponent] ??
-          (observerMode
-            ? t("ai", { side: t(`side.${opponent}`) })
-            : t("opponent"))
-        }
-        side={opponent}
-        credits={view.opponent.credits}
-        agendaPoints={view.opponent.agendaPoints}
-        agendaWinBlocked={
-          opponent === "runner" && view.runnerAgendaWinBlocked === true
-        }
-        agendaPointsToWin={agendaPointsToWin}
-        tags={opponent === "runner" ? view.opponent.tags : 0}
-        runQuota={
-          opponent === "runner" ? view.opponent.runnerRunQuota : undefined
-        }
-        cyberPsychosis={opponent === "runner" ? view.opponent.runnerCyberPsychosis?.markers : undefined}
-        coreDamage={opponent === "runner" ? (view.opponent.coreDamage ?? 0) : 0}
-      />
-      <div
-        className={`resourceStripTurn side-${turnSide}`}
-        aria-label={t("turnAria", {
-          side: t(`side.${turnSide}`),
-          actions: t("actionCount", { count: turnDisplay.available }),
-        })}
-      >
-        <span className="resourceStripTurnLabel">{t(`side.${turnSide}`)}</span>
-        <strong>{turnDisplay.available}</strong>
-        <span>{t("actions")}</span>
-        <ActionSlotMeter
-          side={turnSide}
-          currentClicks={turnClicks}
-          displayCapacity={turnCapacity}
-          active
-          compact
-          slotsOnly
-        />
-      </div>
-      <CompactResourceSide
-        label={
-          sideLabels?.[view.side] ??
-          (observerMode ? t("ai", { side: t(`side.${view.side}`) }) : t("you"))
-        }
-        side={view.side}
-        credits={view.own.credits}
-        agendaPoints={view.own.agendaPoints}
-        agendaWinBlocked={
-          view.side === "runner" && view.runnerAgendaWinBlocked === true
-        }
-        agendaPointsToWin={agendaPointsToWin}
-        tags={view.side === "runner" ? view.own.tags : 0}
-        runQuota={view.side === "runner" ? view.own.runnerRunQuota : undefined}
-        cyberPsychosis={view.side === "runner" ? view.own.runnerCyberPsychosis?.markers : undefined}
-        coreDamage={view.side === "runner" ? (view.own.coreDamage ?? 0) : 0}
-      />
-    </section>
-  );
-}
-
-function CompactResourceSide({
-  label,
-  side,
-  credits,
-  agendaPoints,
-  agendaPointsToWin,
-  agendaWinBlocked,
-  tags,
-  coreDamage,
-  runQuota,
-  cyberPsychosis,
-}: {
-  label: string;
-  side: Side;
-  credits: number;
-  agendaPoints: number;
-  agendaPointsToWin: number;
-  agendaWinBlocked: boolean;
-  tags: number;
-  coreDamage: number;
-  runQuota: VisibleRunnerRunQuota | undefined;
-  cyberPsychosis: number | undefined;
-}) {
-  const t = useTranslations("Board.resources");
-  return (
-    <div
-      className={`resourceStripSide side-${side}`}
-      aria-label={
-        t("sideAria", {
-          label,
-          side: t(`side.${side}`),
-          credits,
-          points: agendaPoints,
-          target: agendaPointsToWin,
-        }) + (agendaWinBlocked ? ` · ${t("runnerAgendaWinBlocked")}` : "")
-      }
-    >
-      <span className="resourceStripSideLabel">
-        {label} · {t(`side.${side}`)}
-      </span>
-      <span className="resourceStripMetric">
-        <span
-          className="cardCreditCounterIcon balanceCreditIcon"
-          aria-hidden="true"
-        />
-        <strong>{credits}</strong>
-      </span>
-      <span
-        className="resourceStripMetric"
-        title={agendaWinBlocked ? t("runnerAgendaWinBlocked") : undefined}
-      >
-        {agendaWinBlocked ? (
-          <LockKeyhole size={13} aria-label={t("runnerAgendaWinBlocked")} />
-        ) : (
-          <AgendaIcon size={13} />
-        )}
-        <strong>
-          {agendaPoints}/{agendaPointsToWin}
-        </strong>
-      </span>
-      {tags > 0 ? (
-        <span
-          className="resourceStripMetric quiet"
-          role="group"
-          aria-label={t("tagCount", { count: tags })}
-        >
-          <TagIcon size={13} aria-hidden="true" />
-          <strong aria-hidden="true">{tags}</strong>
-        </span>
-      ) : null}
-      <RunnerRunQuotaBadge status={runQuota} />
-      <RunnerCyberPsychosisBadge markers={cyberPsychosis} />
-      {coreDamage > 0 ? (
-        <span
-          className="resourceStripMetric quiet"
-          role="group"
-          aria-label={t("coreDamageCount", { count: coreDamage })}
-        >
-          <CoreDamageIcon size={13} aria-hidden="true" />
-          <strong aria-hidden="true">{coreDamage}</strong>
-        </span>
-      ) : null}
-    </div>
-  );
-}
 
 export function ActionSlotMeter({
   side,
@@ -420,10 +227,9 @@ export function ScoreAreaStat({
   const agendaHelpText = winBlocked
     ? t("runnerAgendaWinBlocked")
     : t("agendaHelp");
-  const { playerBars } = useBoardLayout();
   const value = points === undefined ? undefined : `${points} / ${target}`;
   const progress =
-    playerBars && points !== undefined ? (
+    points !== undefined ? (
       <span className="agendaProgress" aria-hidden="true">
         {winBlocked ? <LockKeyhole size={13} /> : null}
         {points}

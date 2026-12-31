@@ -14,7 +14,7 @@
   background: var(--panel);
 }
 
-.matchStatusRow > :is(.playerBar, .matchResourceStrip) {
+.matchStatusRow > .playerBar {
   min-width: 0;
 }
 
@@ -30,78 +30,11 @@
 }
 
 /* Without a second bar, share the open header's row. */
-.activeMatchChrome:has(> .matchStatusRow.inlineToggle) {
-  display: flex;
-  flex-direction: row-reverse;
-}
 
-.activeMatchChrome:has(> .matchStatusRow.inlineToggle) > .topbar {
-  flex: 1;
-  min-width: 0;
-}
-
-.matchResourceStrip {
-  display: none;
-  box-sizing: border-box;
-  width: 100%;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 6px;
-  min-height: 38px;
-  padding: 5px 10px;
-  border-bottom: 1px solid var(--line);
-  background: color-mix(in srgb, var(--panel), var(--bg) 8%);
-  box-shadow: 0 10px 18px rgb(0 0 0 / 0.18);
-}
-
-.app.resourceStripVisible .matchResourceStrip {
-  display: grid;
-}
-
-.resourceStripSide,
-.resourceStripTurn,
 .resourceStripMetric {
   min-width: 0;
   display: flex;
   align-items: center;
-}
-
-.resourceStripSide {
-  gap: 7px;
-  padding: 4px 7px;
-  border: 1px solid
-    color-mix(in srgb, var(--side-status-accent, var(--line)), var(--line) 52%);
-  border-radius: 6px;
-  background: color-mix(
-    in srgb,
-    var(--side-status-accent, var(--section-bg)),
-    var(--section-bg) 86%
-  );
-}
-
-.resourceStripSide.side-corp,
-.resourceStripTurn.side-corp {
-  --side-status-accent: var(--corp-status-accent);
-}
-
-.resourceStripSide.side-runner,
-.resourceStripTurn.side-runner {
-  --side-status-accent: var(--chronicle-run);
-}
-
-.resourceStripSide:last-child {
-  justify-content: flex-end;
-}
-
-.resourceStripSideLabel {
-  flex: 0 1 auto;
-  min-width: 0;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 800;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .resourceStripMetric {
@@ -120,47 +53,10 @@
   color: var(--muted);
 }
 
-.resourceStripTurn {
-  justify-content: center;
-  gap: 6px;
-  padding: 4px 8px;
-  border: 1px solid
-    color-mix(in srgb, var(--side-status-accent, var(--line)), var(--line) 42%);
-  border-radius: 6px;
-  background: color-mix(
-    in srgb,
-    var(--side-status-accent, var(--section-bg)),
-    var(--section-bg) 80%
-  );
-  font-size: 12px;
-  white-space: nowrap;
-}
-
-.resourceStripTurnLabel {
-  color: var(--muted);
-  font-weight: 800;
-}
-
-.resourceStripTurn strong,
 .resourceStripMetric strong {
   color: var(--text);
   font-size: 14px;
   line-height: 1;
-}
-
-.resourceStripTurn .actionSlotsInline {
-  display: inline-flex;
-  min-width: 0;
-}
-
-.resourceStripTurn .actionSlots {
-  min-height: 13px;
-  gap: 3px;
-}
-
-.resourceStripTurn .actionSlot {
-  width: 11px;
-  height: 11px;
 }
 
 .main {

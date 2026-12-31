@@ -124,26 +124,6 @@
 }
 
 @media (max-width: 720px) {
-  .matchResourceStrip {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 5px;
-    padding: 5px 7px;
-  }
-
-  .resourceStripTurn {
-    grid-column: 1 / -1;
-    order: 3;
-    justify-content: center;
-  }
-
-  .resourceStripSide {
-    gap: 5px;
-    padding-inline: 6px;
-  }
-
-  .resourceStripSideLabel {
-    max-width: 9ch;
-  }
 
   .resourceStripMetric {
     font-size: 11px;
@@ -172,39 +152,8 @@
     max-width: 100%;
   }
 
-  .pairedServerLanes {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .corpHqComposite {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .corpHqHandPanel {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-  }
-
   .corpHqHandCards {
     max-width: 100%;
-  }
-
-  .runnerHeapOverlapRow .cardSlot {
-    width: var(
-      --zone-stack-card-width,
-      calc(108px * var(--zone-card-scale, 1))
-    );
-    max-width: var(
-      --zone-stack-card-width,
-      calc(108px * var(--zone-card-scale, 1))
-    );
-  }
-
-  .runnerHeapOverlapRow .cardSlot + .cardSlot {
-    margin-left: 0;
   }
 
   .specialZoneOverlapRow .cardSlot {

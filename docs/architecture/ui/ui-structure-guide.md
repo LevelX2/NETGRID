@@ -390,10 +390,13 @@ Spundwand und ihre Kombination einschließlich des Stärkeschubendes.
 
 ## Spielmatte und Fortwahl
 
-`BoardLayout` verbindet die lokale Wahl `fortColumns` mit der Fensterabfrage
-für Hochformat bis einschließlich 600 CSS-Pixel. Das gilt auch im Replay.
-Der Wechsel der Fenstergröße schreibt keine Einstellungen zurück.
-`ActiveServerGrid` verwendet für die Spielmatte in beiden Sichten die
+Die Spielmatte ist die einzige Darstellung des Spielfelds, auch im Replay und
+beim Zuschauen. `BoardLayout` erkennt das Hochformat bis einschließlich 600
+CSS-Pixel. Der Wechsel der Fenstergröße schreibt keine Einstellungen zurück.
+Ältere Profile enthalten noch `fortColumns`, `handInfo` und
+`resourceStripMode`. `profile-options.ts` nimmt sie an, das nächste Speichern
+entfernt sie.
+`ActiveServerGrid` verwendet in beiden Sichten die
 Reihenfolge Archiv, F&E, HQ, numerisch sortierte Remotes. Die eigene Seite
 liegt unten. Das ICE liegt vor dem Fort auf der Seite des Runners.
 ICE 1 liegt am nächsten am Fort. Die Bildfläche dreht sich
@@ -447,18 +450,17 @@ Im Archiv enthält `server.root` weiterhin die sichtbare Ablage. Die Engine
 projiziert installierte Archivkarten separat in `archivesInstalledRoot`
 mit derselben Sichtfilterung wie in anderen Forts. Das nummerierte Angebot
 entfernt auch dort private Aktionsbezüge. Die Anzeige trennt die beiden
-Bereiche in beiden Layouts ohne Rückschlüsse aus dem Kartentyp.
+Bereiche ohne Rückschlüsse aus dem Kartentyp.
 
 Beide Ansichten zentrieren die Runner-Zonen und Forts je Zeile, auch nach
-einem Umbruch. Aus Korp-Sicht stehen **Stack → Hand → Ablage** in einer festen
-Leiste über dem Rig. Das gilt auch im klassischen Layout, auf dem Handy und
-im Replay. Der Stack zeigt die Anzahl. Die Hand zeigt Anzahl und Handlimit.
+einem Umbruch. Aus Korp-Sicht stehen **Stack → Hand → Ablage** in dieser
+Reihenfolge, auch auf dem Handy und im Replay. Der Stack zeigt die Anzahl. Die Hand zeigt Anzahl und Handlimit.
 Beim Aufklappen erscheinen darunter bis zu 18 anonyme Kartenrückseiten
 und gegebenenfalls die Anzahl weiterer Karten. Die drei Bereiche behalten
 ihren Platz. Die Ablage öffnet die für die Korp sichtbaren Karten in
 einem eigenen Dialog.
 
-Auf der Spielmatte liegen die Runner-Zonen in einem gemeinsamen Cyberdeck
+Die Runner-Zonen liegen in einem gemeinsamen Cyberdeck
 (`CyberDeck.tsx`, `cyberdeck.css`). Seine erhöhte Kante mit der Rig-Überschrift
 zeigt zum ICE, aus Runner-Sicht also nach oben und aus Korp-Sicht nach unten.
 Programme, Hardware und Ressourcen haben je einen Schacht mit eigener Farbe,
@@ -466,8 +468,7 @@ die Programme zusätzlich eine MU-Anzeige. Ab 980 Pixel Zeilenbreite stehen
 Stack, Ablage und aus Korp-Sicht die Hand als Stapel neben dem Rig, darunter
 als kompakte Leiste. Die eigene Ablage öffnet sich wie die gegnerische in einem
 Dialog. Bietet eine Karte darin eine Aktion an, ist der Stapel markiert.
-Stack und Ablage lassen sich auf der Spielmatte nicht mehr einklappen, das Rig
-weiterhin. Das klassische Layout behält die bisherigen Rahmen.
+Einklappen lässt sich nur das Rig.
 
 Vom ICE zum Runner folgen Programme, Hardware und Ressourcen. Deshalb
 bricht das Rig aus Korp-Sicht nach oben und aus Runner-Sicht nach unten um.
@@ -476,7 +477,7 @@ Passen alle Schächte nebeneinander, stehen die Programme in der Mitte.
 `rig-fit.ts` spart Platz in Stufen und nimmt die erste, die in Breite und
 Höhe passt: volle Karten, gestaffelte Karten, Kartenköpfe mit Namen,
 Namensschilder. Vor der nächsten Stufe verkleinert es die Karten bis auf 65 %
-der Ausgangsgröße oder die höhere eingestellte Untergrenze. Das eigene Rig
+der Ausgangsgröße. Das eigene Rig
 darf 40 % der Fensterhöhe belegen, das gegnerische 30 %, auf dem Handy sind es
 80 %, weil dort ohnehin gescrollt wird. Eine einzelne Kartenreihe ist immer
 erlaubt. Eine Karte mit Aktion bleibt so breit wie die übrigen und verschiebt
@@ -550,13 +551,13 @@ bleiben an ihre Instanz gebunden.
 
 ## Kartengrößen im Spielfeld
 
-Für Hand, Archiv, Stack/Ablage, Forts, Rig und Spezialzonen legt der
-Spieler jeweils eine Unter- und Obergrenze fest. Gleiche Werte behalten
-die feste Skalierung bei. Die Untergrenze beträgt für Handkarten 40 %
-und für die übrigen Bereiche 25 % der Ausgangsgröße. Die Spielmatte
-verkleinert auch die Fortspalten und ordnet bei Bedarf die Run- und
-Einklappknöpfe unter dem Fortnamen an. Die Tooltipgröße bleibt ein
-unabhängiger Einzelwert.
+Zwei Regler legen fest, wie groß Karten höchstens werden: „Spielfeld“ für
+Forts, Archiv, Rig, Stack/Ablage und Spezialzonen, „Handkarten“ für die
+Hand. Bei Platzmangel werden Karten von selbst kleiner, höchstens bis zur
+lesbaren Mindestgröße von 65 % im Spielfeld und 60 % auf der Hand. Die
+Spielmatte verkleinert auch die Fortspalten und ordnet bei Bedarf die Run-
+und Einklappknöpfe unter dem Fortnamen an. Die Größe der Vorschau ist davon
+unabhängig.
 Die Einstellungen werden lokal gespeichert und gelten auch bei der
 Wiedergabe für die dort verwendeten Spielfeldkomponenten.
 
@@ -565,8 +566,7 @@ Reihenzahl und sucht in Schritten von fünf Prozentpunkten die größte
 Größe mit derselben Reihenzahl. Nach jedem nötigen Umbruch darf die
 Darstellung wieder wachsen. Für Gruppen zählen die tatsächlichen
 Kartenplätze einschließlich gehosteter Gruppen. Überstehende Marker
-belegen keinen eigenen Platz. Bei Forts mit Archiv wachsen die beiden
-Skalierungen gemeinsam innerhalb ihrer jeweiligen Grenzen.
+belegen keinen eigenen Platz.
 
 Bei unverändertem Layout behalten Forts, Rig und Ablagen ihre Position,
 auch am unteren und seitlichen Scrollrand. Änderungen innerhalb eines
@@ -588,8 +588,7 @@ beim Wechsel eines Fortstatus und prüft das Einfügen eines weiteren Forts.
 
 Die Fortspalten auf der Spielmatte, der Handfächer und die Handyhand
 bleiben einreihig. Reicht der Platz am Minimum nicht aus, bleiben
-Überlagerung bzw. horizontales Scrollen verfügbar. Im klassischen HQ
-gilt weiterhin die Obergrenze von zwei Handreihen.
+Überlagerung bzw. horizontales Scrollen verfügbar.
 
 `CardView` hält Kartenbild und Setsymbol in derselben Bildfläche.
 In den Fortspalten dreht sich diese Fläche für beide Spielseiten um
@@ -620,9 +619,8 @@ entfallen. Auch die Startmeldung und die Partiedetails nennen dann nur
 das eigene Deck. Die [Deckprojektion](../deck-library/local-file-deck-library-2026-05-07.md#decksymbole)
 steuert die Sichtbarkeit bereits in der Serverantwort.
 
-Die Einstellung `handInfo` aktiviert im Spiel aus Spielerperspektive
-die gegnerische Leiste unter der Kopfzeile und die eigene am unteren
-Fensterrand. Eine fixierte Hand liegt direkt darüber. Die Handkartenzahl
+Jede Ansicht zeigt die gegnerische Leiste unter der Kopfzeile und die
+eigene am unteren Fensterrand, auch bei KI gegen KI. Eine fixierte Hand liegt direkt darüber. Die Handkartenzahl
 steht einmal mittig unter dem Fächer. Die Leisten können unabhängig von
 der Handposition umbrechen. Sie übernehmen den Status beider Seiten,
 Credits, Agendapunkte und den Zugriff auf gewertete oder gestohlene Agenden.
@@ -644,15 +642,13 @@ einen hellgrünen Hintergrund und eine kräftige grüne Kante zum Spielfeld.
 Bei einer Reaktion der Gegenseite bleibt die Farbe
 bis zum tatsächlichen Zugwechsel auf derselben Seite. Am Desktop
 sitzt der Schalter zum Schwebenlassen und Andocken ganz links in der eigenen
-Spielerleiste. Ohne Spielerleisten steht er links neben dem eigenen Namen im
-Spielerbereich. Symbol und Tooltip zeigen die nächste Aktion. Auf dem Telefon
+Spielerleiste. Symbol und Tooltip zeigen die nächste Aktion. Auf dem Telefon
 entfällt der Moduswechsel. Die [Fensterhalttaste](#persönliche-fensterhalttaste)
 folgt der Zuganzeige.
 
 Die kompakte Zug- und Entscheidungsanzeige steht im aktuellen Aktionsfenster,
 beim geführten Run in dessen Überschrift und auf dem Telefon stets in der
-festen `PhoneBoardBar` (auch bei geschlossener Hand und Auswahl sowie ausgeschaltetem
-Spielstandsstreifen). `turnDecisionHost` wählt genau einen sichtbaren Träger;
+festen `PhoneBoardBar` (auch bei geschlossener Hand und Auswahl). `turnDecisionHost` wählt genau einen sichtbaren Träger;
 zusätzlich sichtbare Aktions- oder Runfenster wiederholen den Statuskopf nicht.
 Der zweizeilige Kopf bleibt beim Scrollen im eigenen Bereich sichtbar. Die
 erste Zeile trennt Zugseite und entscheidende Seite, die zweite Phase und
@@ -732,9 +728,8 @@ begrenzen die Darstellung, ohne die gewählte Position zu überschreiben.
 
 Ab 1181 Pixeln Breite nutzt das Spielfeld auch die linke Spalte samt
 Zwischenraum, sobald Aktionsdock und Seitenleiste leer sind. Bei schwebendem
-Aktionsfenster und aktiven Spielerleisten ist das der Regelfall. Spielerwerte
-ohne Spielerleisten, KI-Steuerung, Agenda-Aktionen oder Sonderzonen behalten
-bei Bedarf ihren Platz links. Die belegte Spalte ist am Fenster fixiert.
+Aktionsfenster ist das der Regelfall. KI-Steuerung, Agenda-Aktionen oder
+Sonderzonen behalten bei Bedarf ihren Platz links. Die belegte Spalte ist am Fenster fixiert.
 Beim Scrollen bleiben die angedockten Aktionen und das Run-Fenster
 10 Pixel über der eigenen Spielerleiste. Ragt der Handfächer in die Spalte,
 gilt der Abstand zu seiner Oberkante. Ohne beide bleibt der Abstand zum
@@ -749,29 +744,26 @@ Auswahl oder Run-Position. Die Hilfetexte liegen über dem Handfächer.
 
 `MatchClockProvider` versorgt beide Spieleruhren und die gemeinsame
 Anzeige für Match- und Entscheidungszeit mit derselben Zeitbasis.
-Mit Spielerleisten stehen die Angaben zur Gegenseite auf breiten
+Die Angaben zur Gegenseite stehen auf breiten
 Bildschirmen mittig. Die Uhren sitzen rechts, oben für die Gegenseite
 und unten für die eigene Seite. Mauszeiger, Tastaturfokus oder Antippen
 öffnen die Zeitdetails mit Partiedauer, laufender Entscheidung und
 Spielerzeit. Bei Zeitlimit kommen Zeitkonto, Verbrauch und Restzeit
 hinzu. Eine laufende Kulanz zählt nur für die entscheidende Seite zur
-Zeit bis zum Ablauf. Ohne Spielerleisten zeigt `MatchClockCluster` alle
-Zeiten über dem Spielfeld.
+Zeit bis zum Ablauf. Ohne Spieleruhr zeigt `MatchClockCluster` Partie- und
+Entscheidungszeit in der oberen Leiste.
 
-Im Hochformat bis 600 CSS-Pixel bestimmt der Spielstandsstreifen die
-Anzeige der Spielerleisten. „Auto“ und „Ein“ aktivieren sie, „Aus“ lässt
-die Statusfelder im Aktionsbereich. Die Desktop-Auswahl bleibt erhalten.
 Auf dem Handy im Hochformat ersetzt `PhoneBoardBar` die eigene Hand im
 Brett und das Aktionsfenster. Sie reserviert ihre gemessene Höhe am
 Brettende. Die Hand startet geschlossen. Bei einer erforderlichen Handwahl
 öffnet sie sich vorübergehend. Der Knopf für die Entscheidung führt zur
 Bestätigung. Der Rig-Knopf springt zu den installierten Runnerkarten.
-Die Chronik enthält die Kartenvorschau. Replay und KI gegen KI erhalten
-keine private Leiste.
+Die Chronik enthält die Kartenvorschau. Replay und KI gegen KI verwenden
+keine `PhoneBoardBar`.
 
 Beim Zuschauen und im Replay gilt der eigene Spieltisch. Beide Ansichten
 nutzen `SpectatorTable` mit `GameScreen`, `BoardField` und `MatchPanels`.
-Spielerleisten, Handposition, Fortanordnung, Kartengrößen, Vorschau,
+Handposition, Kartengrößen, Vorschau,
 Chronikbreite und abgetrennte Fenster folgen den persönlichen Einstellungen.
 Beim Zuschauen schreibt die Chronik für `observer` in der dritten Person.
 Das Replay behält Zeitleiste, Perspektivwahl und Zustandsprüfung. Seine
@@ -1372,8 +1364,7 @@ Beträge und angebotene variable Kosten wie `X`. Maßgeblich ist die gemeinsame
 [Credit-Layoutvorgabe](../card-rules/card-rule-text-formatting-spec.md#credit-symbol)
 für UI, Kartenbilder, Textkarten, Tooltips und Kostenbuttons.
 
-Für das sichtbare Guthaben verwenden Statusfelder, Spielstandsstreifen
-und Guthabenänderungen das achteckige C der Kartenzähler
+Für das sichtbare Guthaben verwenden Spielerleisten und Guthabenänderungen das achteckige C der Kartenzähler
 (`cardCreditCounterIcon`) mit dem Betrag rechts daneben.
 Der Auffrischungspfeil bleibt wiederkehrenden Guthaben auf Karten vorbehalten.
 
@@ -1536,12 +1527,10 @@ ICE-Karten innerhalb einer Serverreihe haben unabhängig vom Rez-Status
 denselben horizontalen Versatz. Der Versatz skaliert mit der Kartengröße;
 gemischte Reihen behalten gleichmäßige Abstände zwischen den ICE-Positionen.
 Die lokal gespeicherte ICE-Überdeckung gilt für Partien und Replays.
-„Fest“ erlaubt 0 bis 60 % der Kartenbreite bzw. auf der Spielmatte der
-Kartenhöhe. „Automatisch“ ist voreingestellt und lässt bis zu zwei ICE
+„Fest“ erlaubt 0 bis 60 % der Kartenhöhe. „Automatisch“ ist voreingestellt und lässt bis zu zwei ICE
 getrennt. Ab drei ICE verteilt die Ansicht die Karten auf 2,6 Kartenlängen.
-Dabei bleiben mindestens 40 % jeder Karte sichtbar. Auf der Spielmatte
-bestimmt der längste Stapel den gemeinsamen Platz, in der klassischen
-Ansicht zählt jedes Fort für sich.
+Dabei bleiben mindestens 40 % jeder Karte sichtbar. Der längste Stapel
+bestimmt den gemeinsamen Platz.
 
 Archives zeigt aufgedeckte und danach verdeckte Karten in einer gemeinsamen
 überlappenden Kartenfolge. Der Zeilenumbruch richtet sich nach der verfügbaren
@@ -1821,14 +1810,8 @@ die erbeutete Agenda bestätigt. Auch bei KI gegen KI bleibt das Fenster
 bis dahin offen. Eine spätere Flatline bei einer anderen Aktion öffnet
 keinen früheren Diebstahl erneut.
 
-In der eigenen klassischen Runner-Ansicht sammeln sich eingeklappte Zonen
-vor den geöffneten Zonen. Bei ausreichender Breite stehen sie zusammen in
-der ersten Zeile. Geöffnete Zonen behalten die Reihenfolge Hand → Stack →
-Rig → Ablage. Beim Aufklappen kehrt jede Zone an ihre Position zurück.
-
-Die eigene Hand verwendet ihre kompakte Handbreite als Grundlage für den
-Flex-Umbruch mit Stack, Rig und Ablage. Erst danach füllt die geöffnete Hand
-mit mehreren Karten den freien Platz ihrer Zeile.
+Mit der Einstellung „Im Spielfeld“ steht die eigene Hand unter dem Cyberdeck.
+Eine geöffnete Hand mit mehreren Karten füllt den freien Platz ihrer Zeile.
 Die Handbreite ist auf vollständig sichtbare Karten samt normalen Abständen,
 Zonenbeschriftung und Rahmen begrenzt. `SideZoneFrame` misst dafür nur die
 Breite außerhalb seines Inhalts; der Kartenabstand selbst bleibt CSS-gesteuert.
@@ -2040,12 +2023,10 @@ aktuelle LegalAction gebunden. Die Aktionsleiste zählt eine bezahlte Aktion
 über unterbrechende Zahlungsfenster anhand desselben Aktionsordinals nur
 einmal; echte zusätzliche Aktionen bleiben sichtbar.
 
-Der Spielstandsstreifen und der Kopf des Aktionspanels zeigen die
+Die Spielerleisten zeigen die
 verbleibenden Aktionen der Zugseite aus der Spielphase. Während eines Runs
 bleibt der Runner sichtbar, auch wenn die Korp über das Rezzen von ICE
 entscheidet. Die Kapazität der Aktionsleiste gehört zum jeweiligen Zug.
-Im Aktionspanel brechen die Symbole bei Platzmangel neben der Restzahl
-auf weitere Zeilen um. Überschrift und Bedienelemente bleiben im Panel.
 „Zug beenden“ ist rot hinterlegt, solange die Zugseite noch Aktionen hat.
 Nach der letzten Aktion wechselt die Schaltfläche zur Standardfarbe.
 Die Automatik darf nur das reguläre Zugende (`end_turn` mit Quelle

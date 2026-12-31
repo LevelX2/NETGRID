@@ -117,11 +117,9 @@ export function BarClock({ side }: { side: Side }) {
 export function MatchClockCluster({
   anchor,
   scopeLabel,
-  showPlayerClocks,
 }: {
   anchor: { matchStartedAtMs: number; decisionStartedAtMs: number } | null;
   scopeLabel: string;
-  showPlayerClocks: boolean;
 }) {
   const t = useTranslations("Board.page");
   const clockT = useTranslations("Board.clock");
@@ -162,9 +160,6 @@ export function MatchClockCluster({
           </span>
           {clockLabel ? <small>{clockLabel}</small> : null}
         </div>
-      ) : null}
-      {snapshot && showPlayerClocks ? (
-        <PlayerClockStrip snapshot={snapshot} nowMs={clockNowMs} />
       ) : null}
     </div>
   );

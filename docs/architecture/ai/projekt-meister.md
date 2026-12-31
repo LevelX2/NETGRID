@@ -12,13 +12,13 @@ nach jedem Schritt noch erreichbar ist. Bei freier Wahl vergleicht Maestro
 diese Wege im Zugplaner. Das Ziel ist die höchste erreichbare Spielstärke
 bei vertretbarer Antwortzeit über verschiedene Decks und Spielweisen hinweg.
 
-**Die Umsetzung des Zielbilds hat noch nicht begonnen.** Der [Umsetzungsplan](#umsetzungsplan-für-maestro)
-beginnt mit zwei Fällen. In [004/22](#was-die-neubewertung-geändert-hat) muss die
-Vorschau berücksichtigen, wann die Corp über Schutz entscheidet und wann sie
-von einem Diebstahl erfährt. In der [Nachstellung zu Entscheidung 8](#warum-der-vorteil-im-restzug-verloren-geht)
-bleibt eine Fortsetzung spielbar, verliert aber im nächsten Vergleich ihre
-Begründung. [Aufbau ohne Agenda](#aufbau-ohne-agenda-bewerten) dient als
-Prüffall im gemeinsamen Plan. Die stärkere Eröffnung ist offen.
+**Etappe 1 ist technisch geprüft.** Der [Vergleichsstand](#vergleichsstand-und-messungen-für-maestro) hält die Diagnose, die Grenzen der historischen Daten und den Aufwand fest.
+Bei festen Enden änderten lokale Punkte und Ränge die Wahl von H nicht.
+Eine andere Reihenfolge der Fortsetzungen änderte dagegen alle 15 erreichten Folgen.
+In 004/22 sind die damalige Wahl und der abweichende Geldweg getrennt nachgeprüft.
+Die [Spielstärkegrenzen](#entscheidungen-vor-dem-spielvergleich) sind festgelegt. Die zulässigen Antwortzeiten bleiben offen.
+**Etappe 2 hat nicht begonnen.** Der [synthetische Fortbeginn in Entscheidung 8](#warum-der-vorteil-im-restzug-verloren-geht)
+bleibt ihr erster Prüfstein. Welche Spielweise stärker ist, bleibt offen.
 
 **Heute im Spiel.** Oldboy Bot bleibt [Standard](controller-contract.md#corporation-ki), [Maestro Bot H](../../../packages/ai/src/runtime/maestro.ts) ist wählbar.
 In `main` sind die Korrekturen der zehn Planmodule, die Erweiterungen bis S/T und die [Werkstattkorrektur](#eine-offene-entscheidung-des-runners) enthalten.
@@ -38,26 +38,32 @@ Das erweiterte C bezeichnet die Architekturentscheidung.
 ### Verbindliches Zielbild für Maestro
 
 **Die Einheit des Vergleichs ist eine tatsächlich spielbare Strategie.**
-Für jeden freien Einstieg zählt, was die Corp mit dem Wissen erreichen kann,
-das ihr bei der jeweiligen Entscheidung zur Verfügung steht. Eine Antwort
-des Runners kann den weiteren Weg ändern. Die Corp darf ihre frühere Wahl
-dabei nicht nachträglich an das Ergebnis anpassen.
+Für jeden freien Einstieg zählt, was die Corp mit dem Wissen erreichen kann, das sie bei der jeweiligen Entscheidung hat.
+Eine Antwort des Runners kann den weiteren Weg ändern. Die Corp darf ihre frühere Wahl dabei nicht nachträglich an das Ergebnis anpassen.
 
 | Zuständigkeit | Verbindliche Aufgabe |
 | --- | --- |
 | Rules Engine | Bestimmt Legalität, Kosten, Wirkungen und zulässige Projektionen. Nur aus aktuellen `LegalActions` abgeleitete Befehle gelangen zu `applyAction`. Die Engine prüft sie einschließlich Version, Zeitpunkt, Zielen, Kosten und Auswahlen erneut. |
 | Gemeinsame Fachplanung | Beantwortet zwei Fragen. Welche sinnvollen Wege sind jetzt ausführbar? Was ist aus der konkreten Stellung noch erreichbar, auch wenn ein anderes Modul sie herbeigeführt hat? Fachfehler an der Quelle beheben und mit beiden Bots prüfen. |
+| [First Blood](../deck-library/first-blood/first-blood.md#zuständigkeiten) | Beschreibt die eigene Deckliste, Siegwege, Partner, Ersatz und Engpässe. Das zuständige Planmodul prüft, welche Vorbereitung mit den tatsächlich verfügbaren Karten, Mitteln und Fristen noch nützt. |
+| [Enemy](projekt-enemy.md#informationsgrenzen-und-übergabe) | Kann später aus zulässigen Beobachtungen der Corp die Zielwahl des Runners unter benannten Annahmen einschätzen. Defense beurteilt, ob ein Durchbruch möglich ist und was die Abwehr kostet. Die gegnerische Liste und verborgene Karten bleiben ausgeschlossen. |
 | Maestro H im Zugplaner | Führt die Suche und den einzigen strategischen Vergleich bei freien Corp-Hauptentscheidungen. Darf eine Alternative außerhalb der ersten Modulempfehlung prüfen. Respektiert Pflichten, laufende Bindungen, Ressourcen und die Zuständigkeit für Reaktionen. |
 | Ausführung | Bindet die gewählte Planinstanz, den aktuellen Schritt und die konkrete Route. [Maestros direkter Ausführer](../../../packages/ai/src/plans/maestro-action-module.ts) hat keine eigene Präferenz. Er kann nur den einen zulässigen Schritt vertreten. |
 | Oldboy Bot | Behält seine [Vorauswahl](corp-plan-decisions.md). Gemeinsame Korrekturen können seine Angebote ändern. Seine Regeln für Vorrang und Auswahl bleiben erhalten. |
 
-Das Zielbild steuert die weitere Entwicklung. Für das ausgelieferte Verhalten
-gelten die [Corp-Planverträge](corp-plan-contracts.md#freie-pläne-gemeinsam-bewerten),
-der [Zugplanvertrag](turn-campaign-planner.md) und die [Sichtgrenzen](controller-contract.md).
-Beide Bots arbeiten regelbasiert. „KI“ bleibt im Projekt neuronalen Netzen
-vorbehalten. [Proper Engine](../engine/proper-engine.md) optimiert die Regelengine
-als eigenes Vorhaben. Ein späteres Lernverfahren kann Vorschläge oder
-Bewertungen verbessern. Es erhält keine Regel- oder Ausführungsautorität.
+**Maestro muss ohne Enemy und ohne zusätzliche Hinweise aus First Blood vollständig entscheiden können.**
+Die [bestehenden Profile und das Playbook](../deck-library/first-blood/first-blood.md#was-heute-genutzt-wird) gehören zum Ausgangsstand. Jeder weitere Hinweis braucht Quelle, Gültigkeitsbereich und Unsicherheit.
+Die Fachplanung berücksichtigt jede Wirkung einmal. Beide Quellen dürfen weder Punkte vergeben noch Aktionen wählen oder Pflichten aufheben.
+
+Für das ausgelieferte Verhalten gelten die [Corp-Planverträge](corp-plan-contracts.md#freie-pläne-gemeinsam-bewerten), der [Zugplanvertrag](turn-campaign-planner.md) und die [Sichtgrenzen](controller-contract.md).
+Beide Bots arbeiten regelbasiert. „KI“ bleibt im Projekt neuronalen Netzen vorbehalten. [Proper Engine](../engine/proper-engine.md) optimiert die Regelengine als eigenes Vorhaben.
+Ein späteres Lernverfahren kann Vorschläge oder Bewertungen verbessern. Es erhält keine Regel- oder Ausführungsautorität.
+
+#### Abgewogenes Risiko und Bluff
+
+**Maestro soll schon in der Eröffnung zwischen vertretbaren Strategien variieren können.** Ein zusätzliches Außenfort kann eine frühere Wertung ermöglichen. Ein ICE vor F&E oder HQ kann einen teuren Zugriff verhindern.
+Ein etwas schwächer bewerteter Weg bleibt wählbar, wenn er eine konkrete Gegenchance bietet und der mögliche Nachteil begrenzt ist. Bei einem Bluff zählt auch, was die Vorbereitung kostet, wenn der Runner ihn ignoriert.
+Die Bewertung bleibt für alle Spielstile gleich. Die Risikoneigung steuert, wie oft Maestro für eine Chance ein begrenztes Risiko eingeht. Schon das erste Profil **ausgewogen** soll mal das Fort bauen und mal die Zentrale sichern können. **Konservativ** und **risikofreudig** bleiben spätere Optionen derselben Planung.
 
 ### Aufgaben der zehn Planmodule
 
@@ -78,21 +84,15 @@ Die Aufgaben gelten ab der Eröffnung. Ein Bedarf kann auch ohne eigene Aktion b
 | Zugabschluss · `corp.complete_turn` | Offene Pflichten und erlaubte Fenster feststellen, den bestätigten Abschluss ausführen. | Was verfällt, welche Aktivierung bleibt möglich, welche Abwurfwahl steht aus? Auch nach dem letzten Klick bis zur nächsten echten Grenze prüfen. |
 | Wirtschaft · `corp.economy` | Alternative Geldquellen mit Nettozufluss, Vorleistung, Empfänger, Zweck und Zahlungszeitpunkt liefern. | Welche Lücke wird rechtzeitig geschlossen? Welche Zahlung schließt eine andere aus? Freie Mittel, Reserven und tatsächliche Ausgaben trennen. |
 
-**Was den Vergleich erreichen muss.** Jeder fachliche Beitrag nennt, soweit
-einschlägig, Ziel und Empfänger, Karte und Ort, Frist, Ausgangslage und
-Änderung, benötigte und verbrauchte Mittel nach Quelle und Zeitpunkt,
-Abhängigkeiten, Ausschlüsse und die Wissensgrenze. Ein [Planangebot](../../../packages/ai/src/simulation/corp-plan-offer-contract.ts)
-beschreibt einen Vorschlag. Es kann mehrere Zugenden haben. Dieselbe Stellung
-kann über verschiedene Angebote entstehen. Die [Projektionsdienste](turn-campaign-planner.md#14-modulare-projektionsschnittstelle)
-liefern die nötigen Auskünfte über die zuständigen Pläne nach Bedarf.
-Reine Ausführer benötigen keine eigene strategische Bewertung.
+**Was den Vergleich erreichen muss.** Die zuständigen Pläne liefern über ihre [Projektionsdienste](turn-campaign-planner.md#14-modulare-projektionsschnittstelle) Ziel, Empfänger, Karte, Ort, Frist, Ausgangslage und Änderung, Mittel nach Quelle und Zeitpunkt, Abhängigkeiten, Ausschlüsse und Wissensstand.
+Ein [Planangebot](../../../packages/ai/src/simulation/corp-plan-offer-contract.ts) kann mehrere Enden haben. Dieselbe Stellung kann durch verschiedene Pläne entstehen.
 
-**Maßstab für die Weiterentwicklung.** Neue Kartenwirkungen gehören einmal an
-ihre fachliche Quelle. Eine Kombination bekannter Wirkungen muss ohne eigene
-Vorrangregel für das Kartenpaar vergleichbar sein. Andernfalls die erste
-fehlende Information oder Entscheidung suchen. Die Aufgaben sind verbindlich.
-Ob die heutige Aufteilung sich im Spiel bewährt, bleibt zu prüfen.
+**Verbindliche [Grenze für Modulpunkte](turn-campaign-planner.md#fachgrößen-im-freien-vergleich-von-maestro).** H erhält fachliche Aussagen und Messgrößen mit Einheit. Nur die gemeinsame Bewertung rechnet diese in Vergleichswerte um.
+Modulrang, lokale Punkte und `CampaignValueClaim.amount` zählen weder im freien Preis noch im Gleichstand.
+Ein [bedingter Sieg durch Schaden](corp-plan-contracts.md#bedingter-sieg-durch-schaden-im-freien-vergleich) kann die Wahl zunächst nur bei nachgewiesener Überlegenheit ändern.
 
+**Maßstab für die Weiterentwicklung.** Neue Kartenwirkungen gehören einmal an ihre fachliche Quelle. Bekannte Wirkungen müssen sich ohne Vorrangregel für das Kartenpaar vergleichen lassen.
+Die Aufgaben sind verbindlich, die heutige Aufteilung bleibt überprüfbar. Reine Ausführer bewerten keine Strategie.
 ### Strategischer Gesamtkatalog als zentrales Arbeitsprinzip
 
 **Jede auffällige Entscheidung dient dazu, Maestros Stellungswissen zu
@@ -555,7 +555,7 @@ Gleichstand.
 ### Aufbau ohne Agenda bewerten
 
 [Entscheidung 8](#aufbau-ohne-agenda-in-entscheidung-8) ist der Prüffall für
-den Restzug in [Etappe 3](#3-den-vorteil-im-restzug-erneut-prüfen).
+den Restzug in [Etappe 2](#2-den-vorteil-im-restzug-erneut-prüfen).
 Die frühere Reihenfolge einzelner Korrekturen entfällt. Der gespielte
 HQ-Beginn und der synthetische Fortbeginn mit zweimal Grundgeld bleiben
 getrennte Kontrollen. Vier weitere Wege beginnen mit Datenwall 2.0 vor HQ.
@@ -581,10 +581,8 @@ Bei Entscheidung 9 nachweislich null Zeitgewinn von einem ungeklärten Wert tren
 
 ## Umsetzungsplan für Maestro
 
-**Die Umsetzung steht aus.** Die Etappen bauen aufeinander auf.
-Zuerst den Vergleich belegen, dann im Simulator durchgängig erproben und
-vor einer Übernahme die Spielstärke prüfen. Die [parallelen Fachfragen](#parallele-fachfragen-der-corp-bots)
-behalten ihre eigenen Aufträge. Ihre Übernahme ist kein Teil dieser Etappen.
+**Alle Änderungen der freien Wahl von H für dieses Zielbild laufen über diese sechs Etappen.** Erst an festen Folgen die Ursache prüfen, dann im Simulator frei entscheiden lassen.
+Die [parallelen Fachfragen](#parallele-fachfragen-der-corp-bots) behalten ihre eigenen Aufträge. Der Plan erteilt keine Freigabe für Umsetzung, Serien oder Übernahme.
 
 ### Wie der gemeinsame Vergleich entscheidet
 
@@ -595,32 +593,32 @@ behalten ihre eigenen Aufträge. Ihre Übernahme ist kein Teil dieser Etappen.
 | Eigene und fremde Wahl trennen | Das beste selbst wählbare Ende kann einen Einstieg vertreten. Für jede frühere Wahl die dort möglichen Antworten berücksichtigen. Nachzug, Zugriff und fremde Wahl über zulässige Szenarien oder Bandbreiten abbilden. Hinter einer Beobachtungsgrenze weder eine Route noch eine neue Planinstanz vorwegnehmen. |
 | Wirkungen verrechnen | Maßstab ist der erwartete Beitrag zum Sieg. Nach gesicherten Ergebnissen die erreichte Stellung und die Änderung der verbleibenden Chancen gegenüber derselben Ausgangslage bewerten. Nur gemeinsam finanzierbare Folgen verbinden. Eine bereits realisierte Wirkung entfällt im Fortsetzungswert. |
 | Unsicherheit ausweisen | Gesichert, bedingt, nachweislich unmöglich, unbekannt und aus Budgetgründen ausgelassen unterscheiden. Eine unbekannte Wirkung hat keinen belegten Zahlenwert. Fehlt der Vergleichswert der Referenz, lässt sich ein Wechsel nicht mit Punkten rechtfertigen. Ohne belastbare Häufigkeiten zeigen, bei welcher Antwort die Wahl kippt. |
+| [Risiko abwägen](#abgewogenes-risiko-und-bluff) | Vollständig bewertete Wege auf [zulässige Mischung](turn-campaign-planner.md#112-randomisierung) prüfen. Sie müssen dieselben Pflichten und Bindungen erfüllen, im ungünstigsten Fall dieselbe belegte Mindestabsicherung erreichen und beim erwarteten Nutzen den vorab festgelegten Höchstabstand zum besten Weg einhalten. Klare Überlegenheit, ein gesicherter Abschluss oder eine offene entscheidende Größe schließen die Mischung aus. |
+| Spielstil anwenden | Erst jetzt bestimmt das Profil die Gewichte anhand von Chance, möglichem Schaden und Abstand zum besten Weg. Die Punktwerte bleiben unverändert. Für verschiedene Strategien mit unterschiedlichen legalen ersten Aktionen ohne offene Auswahl ist die [gewichtete Zugplanauswahl](controller-contract.md#gewichtete-zugplanauswahl) vorgesehen. Doppelte Angebote ändern die Gewichte nicht. Ein einzelner Weg benötigt keine Ziehung. |
 | Neu entscheiden | Nur den aktuellen Schritt an die Engine binden. Bei einer neuen Beobachtung die zulässige Sicht, Angebote und Kosten neu aufbauen. Eine fachliche Auswahl bleibt beim zuständigen Plan. Ein Resolver darf nur die gebundenen Werte vervollständigen. |
 
-Die [gemeinsamen Dienste](planning-architecture.md#23-gemeinsame-resolver-und-services)
-arbeiten über die zuständigen Fachpläne. Erweiterungen im jeweiligen
-[Fachvertrag](corp-plan-contracts.md) und in der [Zugplanung](turn-campaign-planner.md)
-mit der betroffenen Etappe festhalten. Der Vergleich bleibt Teil des
-bestehenden Zugplaners. Es entsteht kein weiterer Entscheider hinter H.
+Die [gemeinsamen Dienste](planning-architecture.md#23-gemeinsame-resolver-und-services) arbeiten über die zuständigen Fachpläne. Der Vergleich bleibt im bestehenden Zugplaner.
+Erweiterungen mit der jeweiligen Etappe im [Fachvertrag](corp-plan-contracts.md) und in der [Zugplanung](turn-campaign-planner.md) festhalten.
 
-### 1. Vergleichsstand und Aufwand festhalten
+### 1. Vergleichsstand, Bewertungsgrenze und Aufwand festhalten
 
-- Für 004/22 und Entscheidung 8 die [private Diagnose](corp-decision-diagnostics.md#oldboy-und-maestro-getrennt-beobachten) vom legalen Angebot über Pflicht, Zweck, Suchabbruch und Preis bis zur tatsächlichen Bindung und nächsten freien Wahl verfolgen. Oldboy und H getrennt erfassen. Ausgangsstand, Konfiguration, Sichtfolge, Zufallsstand und Plangedächtnis sichern. Fehlt der historische Stand, eine neue Kontrollstellung ausdrücklich als solche kennzeichnen.
-- Für Entscheidung 8 den gespielten HQ-Beginn auf Build 14224, die [Nachstellungen mit 45 und 46 Karten](#warum-der-vorteil-im-restzug-verloren-geht) und die nur im Speicher erprobten Änderungen getrennt führen. In vorhandenen Partien verlorene Vorteile und nicht auswertbare Fälle getrennt zählen. Ihre Häufigkeit bestimmt die Auswahl weiterer Kontrollen.
+- Bisheriges H, beide Suchvarianten und Oldboy an einen gemeinsamen Stand von Engine und Planmodulen binden. Commit, Konfiguration, Deckdaten und Runner-Fassung festhalten. Rückgaben zu Gratis-Rez oder Schlaghund können die gemeinsame Fachrechnung ändern. BT-096 ist ein Testabgleich. Nach relevanten Übernahmen alle betroffenen Varianten auf derselben neuen Basis prüfen. Keine Paare über verschiedene Stände bilden.
+- **First Blood und Enemy von Anfang an berücksichtigen.** Für jeden möglichen Hinweis die offene Fachfrage, den Empfänger, die zulässige Sicht, den Zeitpunkt und den Grund für den Verfall festhalten. Fakten und Vermutungen trennen und mit vorhandenem Wissen abgleichen. Alle sechs Etappen bleiben ohne zusätzliche Daten aus beiden Projekten durchführbar.
+- **Risikoneigung vor dem Versuch festlegen.** Den bisherigen Stand einschließlich bestehender Zufallswahlen als Referenz sichern. Für das ausgewogene Profil an Entwicklungsstellungen begründen, welcher Nachteil tragbar ist, welche Mindestabsicherung gilt und wie die Gewichte daraus folgen. Ab der Eröffnung geeignete Gelegenheiten und Ausschlussgründe zunächst ohne zusätzliche Ziehung erfassen.
+- Für [004/22](#was-die-neubewertung-geändert-hat) zunächst nur analysieren, was vor und nach dem Zugriff bekannt war. Mit der [privaten Diagnose](corp-decision-diagnostics.md#oldboy-und-maestro-getrennt-beobachten) Bindung, Prognose und tatsächliche Ausgaben bis zum Spielende vergleichen. Sichtfolge, Zufallsstand und Plangedächtnis sichern. Fehlende Originaldaten ausweisen und eine neue Kontrollstellung getrennt führen.
+- Für Entscheidung 8 den gespielten HQ-Beginn auf Build 14224, die [Nachstellungen mit 45 und 46 Karten](#warum-der-vorteil-im-restzug-verloren-geht) und die nur im Speicher erprobten Änderungen trennen. Alle 17 Aktionen von der Zulassung bis zum Preis oder zum ersten Ausschluss zuordnen. In bestehenden Partien verlorene Vorteile und fehlende Aufzeichnungen getrennt zählen.
+- **[Punktegrenze](turn-campaign-planner.md#fachgrößen-im-freien-vergleich-von-maestro).** Bei festen Enden, Referenz, Bindungen und Fachgrößen allein Modulwerte, `CampaignValueClaim.amount` und Ränge variieren. Preis, Vergleichbarkeit, Rangfolge und Wahl müssen gleich bleiben. Separat zeigen, was eine andere Suchreihenfolge auslässt. Als Gegenprobe mit einem Credit eine reale Zahlungsgrenze überschreiten.
 - [Engine-Schritte je Pfad](../../../packages/ai/src/runtime/maestro-forecast.ts), Fachabfragen, [Nachrichten an den Server](../../../apps/server/src/ai-decision-worker.ts) und die gesamte Antwortzeit auf dem Zielrechner messen. Bei getrennten Abfragen der Tiefen eins bis vier können zehn Aktionsanwendungen anfallen. Das ist ein Rechenbeispiel. Die eingestellte Wartezeit getrennt ausweisen.
-- Für alle Etappen gelten die [Testregeln](../../runbooks/testing.md). Unzulässige oder veraltete Befehle müssen scheitern. Bei Sichtverletzung, falscher Bindung oder Abweichung im Replay einschließlich StateHash den Versuch stoppen. Der private Vollzustand dient ausschließlich der Nachprüfung. Die Planung erhält nur die jeweils zulässige Corp-Sicht.
-- **Abnahme.** Mit und ohne Diagnose stimmen Wahl, Bindung und Replay für jede Ausgangslage überein. Für jede Alternative ist die erste Grenze erklärbar. Aus der Messung ein [deterministisches Arbeitsbudget](turn-campaign-planner.md#113-performancebudget) sowie zulässige Antwortzeiten für Einzelbetrieb und parallele Last vor dem Variantenvergleich festlegen. Die Wanduhr steuert weder Abbruch noch Wahl.
+- **Abnahme und Zuständigkeit.** Mit und ohne Diagnose stimmen Wahl, Bindung und Replay überein. Für Mindestgewinn und Abbruch gelten die [Entscheidungen des Projektinhabers](#entscheidungen-vor-dem-spielvergleich). Antwortzeiten für Einzelbetrieb und parallele Last nach weiteren Stellungstypen festlegen. Dazu Fallzahlen und [deterministische Arbeitsbudgets](turn-campaign-planner.md#113-performancebudget) vor dem Vergleich festhalten. Die Wanduhr steuert weder Abbruch noch Wahl.
 
-### 2. Schutz und Gegenangriff in 004/22 durchgängig vergleichen
+**Dauerhafte Abnahme in den [regulären Paketprüfungen](../../../packages/ai/AGENTS.md).** An reproduzierbaren Stellungen die Punktegrenze und Zuordnung aller 17 Aktionen ab [Etappe 1](#vergleichsstand-und-messungen-für-maestro), die vertauschte Angebotsfolge in Etappe 2 und 3 sowie die Sichtgrenze vor F&E in Etappe 4 sichern.
+Nur die jeweils zulässige Corp-Sicht verwenden. [Veraltete und ungültige Befehle](../../runbooks/testing.md) müssen scheitern. Bei falscher Bindung, Sichtverletzung oder Abweichung im Replay einschließlich StateHash stoppen.
 
-- Die [bestehenden Kampagnenbeiträge](../../../packages/ai/src/plans/turn-planning-contracts.ts) für Bedarf, Zahlungszeitpunkt und Konflikte nutzen. Die zuständigen Module liefern dieselben Fachauskünfte für ihren Vorschlag und für eine anderweitig erreichte Stellung. Dazu die fehlenden Abfragen ergänzen. Eine zweite vollständige Rückgabe jedes Moduls ist entbehrlich.
-- Zuerst Entwicklung und Grundgeld mit den bisherigen Gewichten nachrechnen. Die Wirtschaft belegt vier Credits vor und fünf nach Grundgeld. Defense prüft den Bedarf von einem Credit vor F&E und drei vor HQ. Die Bestrafungsplanung belegt die Bedingungen für Trojanisches Pferd, Verbrannte Erde und Vergeltungsschlag mit insgesamt fünf Credits und drei Klicks.
-- Im [freien Vergleich](../../../packages/ai/src/simulation/corp-plan-competition.ts) Finanzierung, erwartete Aktivierung und tatsächlich verhinderten Zugriff trennen. Schutz und Gegenangriff sind Alternativen, wenn das Geld nur für einen Weg reicht. Die [Abwägung von Defense](../../../packages/ai/src/corp/defense/defense-plan-module.ts) in Vorschau und Reaktion verwenden. Bleibt die spätere Reaktion unklar, ihre Folgen als bedingt ausweisen.
-- Beide Wege kontrolliert verfolgen und dann H frei wählen lassen. Nur der freie Versuch belegt die Wahl. Sagt H eine konkrete Abwehr voraus, muss Defense bei gleichen Voraussetzungen im erreichten Fenster genauso entscheiden. Bei Abweichung die erste neue Information, andere Mittelverwendung oder fehlerhafte Prognose benennen.
-- **Abnahme.** Zwei Verläufe mit identischer Sichtfolge und gleichen übrigen Eingaben bis 25, aber verschiedenem späterem Zugriffsergebnis, müssen dieselbe Wahl vor F&E ergeben. Im historischen Gegenlauf wird der Diebstahl bei 30 bekannt. Vor HQ bei 32 darf die Entscheidung darauf reagieren. Ausbleibender Diebstahl, überlebbarer Schaden und sofortiger Runner-Sieg brauchen getrennte Aussagen. Nach einem Spielende ist kein Gegenangriff erreichbar. Der historische Sieger ist keine Vorgabe.
+### 2. Den Vorteil im Restzug erneut prüfen
 
-### 3. Den Vorteil im Restzug erneut prüfen
-
+- Der erste Umbau gilt [Entscheidung 8](#aufbau-ohne-agenda-in-entscheidung-8). Zwischen dem Fortbau und der nächsten freien Wahl liegen weder Nachzug noch Runner-Antwort. Die Erklärung lässt sich damit ohne neue Annahmen über den Gegner prüfen.
+- Aus den [Kampagnenbeiträgen](../../../packages/ai/src/plans/turn-planning-contracts.ts) Ziel, Abhängigkeiten und Konflikte nutzen. Die fehlenden Fachauskünfte für jede erreichte Stellung ergänzen, auch wenn ein anderes Modul sie herbeigeführt hat. Keine zweite vollständige Rückgabe je Modul einführen.
+- **First Blood.** An Entscheidung 8 prüfen, für welche Agenden der eigenen Liste der freie Platz einen früheren Wertungstermin ermöglicht. Wertung und Wirtschaft prüfen Verfügbarkeit, Frist und Finanzierung aus Sicht der Corp. Die verdeckte Nachzugsreihenfolge bleibt unbekannt. Eine schon im Fortvergleich erfasste frühere Wertung zählt nur einmal.
 - An den [sechs Aufbauwegen](#aufbau-ohne-agenda-bewerten) zuerst dieselben Enden mit alter und neuer Fachrechnung vergleichen. Den Wechsel von `new_remote` zum tatsächlichen Fort über die Karten der [Einbauprüfung](../../../packages/ai/src/plans/corp-installation-review.ts) belegen. Wertungsfort, Wertung, Defense und Wirtschaft bestimmen aus der neuen Stellung erneut den frühesten finanzierbaren Termin.
 - [Bereits vorhandene und neu gewonnene Möglichkeiten](turn-campaign-planner.md#4-fortsetzungswert-mehrzügiger-kampagnen) unterscheiden. Bei elf Credits kann der freie Platz eine frühere Wertung ermöglichen. Beim nächsten Klick zählt, ob Finanzieren, Belegen oder Austauschen diese Möglichkeit erhält oder vernichtet. Den [Bau](../../../packages/ai/src/simulation/corp-fort-opportunity.ts) nur einmal anrechnen. Die bedingten `3 × 4/45` der Nachstellung sind kein dauerhafter Bonus.
 - Im [Zugplaner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts) die noch passende Prognose und eine konkurrierende Empfehlung beim nächsten **freien** Vergleich beide prüfen. Für die freie Prognose Ziel, erwarteten Vorteil, Voraussetzungen und Alternativen merken. Keine künftige Aktionskennung übernehmen. Bei gebundenem Fortschritt gelten die [Regeln für Neuplanung](turn-campaign-planner.md#8-revalidierung-und-neuplanung).
@@ -628,37 +626,53 @@ bestehenden Zugplaners. Es entsteht kein weiterer Entscheider hinter H.
 - **Trennprobe.** Bei festen Wegen nur die Fachrechnung wechseln. Bei festen Bewertungen nur die Fortsetzung neu prüfen. Erst dann beides verbinden. So lässt sich trennen, ob ein Vorteil falsch berechnet wurde oder der passende Vorschlag den Vergleich verfehlte.
 - **Abnahme.** Bei acht, neun und zehn Startcredits auch die Angebotsreihenfolge umkehren. Die gleiche Gelegenheit muss auch dann erkennbar sein, wenn ein anderer Plan das Fort gebaut hat. Ein Wechsel braucht eine bessere Folge, eine geänderte Voraussetzung oder eine Pflicht. Der [HQ-Gegenfall](#warum-der-vorteil-im-restzug-verloren-geht) schließt pauschalen Prognosevorrang aus. Gleiche Wirkung darf gleich bewertet bleiben.
 
-### 4. Die Suche auf unterschiedliche Folgen ausrichten
+### 3. Zwei Suchverfahren bei gleicher Antwortzeit vergleichen
 
 - Den [Vergleich der Einstiege](../../../packages/ai/src/plans/corp-strategy-choice.ts) und die [Folgesuche](../../../packages/ai/src/plans/corp-position-search.ts) getrennt prüfen. Identische Engine-Übergänge bei belegtem Aufwand innerhalb derselben Sicht, Version und Bindung wiederverwenden. Verschiedene Ziele, Empfänger, Kostenfolgen und Ausführungsrechte erhalten. Mehrere Angebote für denselben Befehl geben ihm keine zusätzlichen Stimmen.
 - Zuerst pro [geschützter Gruppe](turn-campaign-planner.md#26-sichere-beschneidung-und-geschützte-fronten) mindestens einen Weg bis zu einem Ende oder einer benannten Grenze untersuchen. Auch andersartige legale Einstiege außerhalb der führenden Empfehlung einbeziehen. Erst danach gezielt vertiefen, wo eine offene Wirkung die Wahl noch ändern kann.
-- Zusammenführen oder als unterlegen verwerfen nur mit [fachlichem Nachweis](turn-campaign-planner.md#27-äquivalenzgruppierung). Gleicher Rang genügt dafür nicht. Kürzungen wegen Budget getrennt von belegten Ausschlüssen erklären. Bei gleichen Eingaben, Seed und Budget dürfen Rechnerlast und Verarbeitungsreihenfolge die Wahl nicht verändern.
-- **Abnahme.** In Entscheidung 8 alle 17 Aktionen zuordnen und die 15 messbaren Anfänge im bisherigen Rahmen von 64 Projektionen erhalten. Nacheinander die bisherige Suche, die zusätzliche Geldfolge und den zusätzlichen Fortweg vergleichen. Suche, Bewertung und Fortsetzung einzeln sowie zusammen variieren. Verdrängte Wege und den Gesamtaufwand gegen Etappe 1 ausweisen. Mehr Zugenden allein sind kein Erfolg.
+- Zusammenführen oder als unterlegen verwerfen nur mit [fachlichem Nachweis](turn-campaign-planner.md#27-äquivalenzgruppierung). Gleicher Rang genügt dafür nicht. Kürzungen wegen Budget getrennt von belegten Ausschlüssen erklären. Bei gleichem Eingang, Seed und Budget dürfen Rechnerlast und Verarbeitungsreihenfolge die Wahl nicht verändern.
+- **Frühe Gegenprobe.** Eine Suche vertieft gezielt die Vorschläge der Module, die einfachere verteilt ihr Budget möglichst gleichmäßig über die zulässigen Einstiege. Bei vergleichbarer Antwortzeit nur die Auswahl der zu vertiefenden Wege variieren. Beide nutzen dieselben Fachauskünfte, Engine-Projektionen, Pflichten, Bewertungen und Ausführungswege. Die neue Mischung bleibt hier aus. Spätere Zusatzhinweise für beide gleich halten und getrennt prüfen, ob sie Angebot, Suchtiefe oder Bewertung ändern.
+- **Abnahme.** In Entscheidung 8 alle 17 Aktionen und die 15 messbaren Anfänge im bisherigen Rahmen von 64 Projektionen erhalten. Geldfolge und weiteren Fortweg getrennt prüfen. Auf zusätzlichen Entwicklungsstellungen die erreichten Wertungstermine, verhinderten Zugriffe und verbleibenden Mittel bis zum selben Ereignis vergleichen. Verdrängte Alternativen und Gesamtaufwand ausweisen. Weder mehr Enden noch ein höherer eigener Punktwert belegen allein die bessere Suche.
+- **Risikoneigung getrennt prüfen.** In einer freien Eröffnung ein neues Außenfort mit Schutz vor F&E oder HQ vergleichen. Auch der knapp zweitplatzierte Weg muss bei belegter Gegenchance und erfüllten Grenzen wählbar sein. Als Gegenprobe mit einer zusätzlichen Agenda eine Schutzpflicht auslösen oder mit einem Credit weniger die Finanzierung verhindern. Der nun unvertretbare Weg muss unabhängig vom Spielstil ausscheiden.
+
+### Zwischenvergleich vor der Ausweitung
+
+- **Zuerst die Reichweite prüfen.** Bei identischer Eingabe einschließlich Vorgeschichte je Verfahren ausweisen, wie viele freie Entscheidungen vergleichbar waren und wie oft eine andere Wahl folgte. Pro Start den ersten Unterschied und seinen Grund festhalten. Nach auseinanderlaufenden Verläufen keine gleich nummerierten Klicks paaren. Ändert sich die Wahl kaum, zuerst klären, welche Wege fehlen oder warum sie nie gewinnen. Die Serie bis dahin zurückstellen.
+- Auf frischen Entwicklungsstarts die nach Etappe 3 aussichtsreiche Variante gegen das bisherige H prüfen. Als Richtwert dienen rund **200 vollständige Paare**. Der Lauf soll grobe Rückschritte erkennen. Die tatsächliche Fallzahl richtet sich nach der [erwarteten Aussagekraft](#wann-lohnt-sich-eine-größere-serie). Die Schlussgruppe von Etappe 6 bleibt unangetastet.
+- **Halt.** Bei überschrittenen Zeit- oder Verlustgrenzen, unerklärten Ausfällen oder fehlender Wirkung die Ausweitung aussetzen. Die gezielte Suche nur weiter ausbauen, wenn sie bei vergleichbarer Antwortzeit einen belegten Zusatznutzen hat. Sonst mit der einfacheren Suche weiterarbeiten. Beide für den abschließenden Vergleich erhalten. Vor Etappe 4 die Entscheidung mit Nutzen, Kosten und Unsicherheit festhalten.
+
+### 4. Schutz und Gegenangriff in 004/22 vergleichen
+
+- Entwicklung gegen Grundgeld prüfen. Vier Credits werden durch Grundgeld zu fünf. Defense prüft einen Credit vor F&E und drei vor HQ. Die [Bestrafungsplanung](../../../packages/ai/src/corp/punish/punish-campaign-plan-module.ts) prüft den Diebstahl im letzten Runner-Zug als Voraussetzung für [Trojanisches Pferd](../../../packages/cards/src/specs/originalset-v1/onr_v1_306_trojan-horse.card-spec.ts), den Tag für [Verbrannte Erde](../../../packages/cards/src/specs/originalset-v1/onr_v1_302_scorched-earth.card-spec.ts) und [Vergeltungsschlag](../../../packages/cards/src/specs/originalset-v1/onr_v1_301_punitive-counterstrike.card-spec.ts). Die beobachtete Folge braucht fünf Credits und drei Klicks.
+- Im [freien Vergleich](../../../packages/ai/src/simulation/corp-plan-competition.ts) Finanzierung, erwartete Aktivierung und tatsächlich verhinderten Zugriff trennen. Dieselben Credits stehen wahlweise für Abwehr oder Gegenangriff bereit. Die [Abwägung von Defense](../../../packages/ai/src/corp/defense/defense-plan-module.ts) in Vorschau und Reaktion verwenden. Den ersten Unterschied zwischen Vorhersage und freiem Spiel erklären. Zuerst beide Wege kontrolliert verfolgen, dann frei wählen lassen.
+- **Entscheidungsregel für den [zweiten Siegweg](corp-plan-contracts.md#bedingter-sieg-durch-schaden-im-freien-vergleich).** Der zusätzliche Siegweg darf die Wahl nur ändern, wenn die Alternative bei jeder zulässigen Antwort mindestens gleich gut und bei wenigstens einer nachweislich besser ist. Bei entscheidender Ungewissheit oder gegenläufigen Vorteilen die bisherige zulässige Wahl behalten und den Konflikt ausweisen. Der konservative Versuch kann günstige Risiken verpassen. Solche Fälle für eine spätere Prüfung festhalten.
+- **Enemy** am [Beispiel Wertungsfort oder HQ](#wertungsfort-oder-hq-schützen) getrennt betrachten. Beginnt der Runner im nächsten vollständigen Zug einen Run auf das bezeichnete Außenfort, wenn die Corp den jeweils erwogenen Schutz einbaut? Angriff, Durchbruch und Diebstahl bleiben getrennte Fragen. Eine offene Prognose senkt den Schutzbedarf nicht. In 004/22 dürfen weder Risikoneigung noch eine Vermutung über den Runner die Entscheidungsregel für den zweiten Siegweg lockern.
+- **Abnahme.** In zwei Verläufen mit gleicher bisheriger Sicht und gleichen übrigen Eingaben muss die Wahl vor F&E bei 25 trotz verschiedener späterer Zugriffsergebnisse gleich sein. Im historischen Gegenlauf ist der Diebstahl bei 30 bekannt. Vor HQ bei 32 darf Defense darauf reagieren. Ausbleibender Diebstahl, vorheriger Runner-Sieg, vereitelter Tag und überlebbarer Schaden dürfen keinen sicheren Sieg liefern.
+- **Grenzprobe.** Bei fortbestehendem Tag und ohne Zusatzwirkungen reichen vier und danach zwei Fleischschaden ohne Prävention gegen fünf Handkarten. Bei sechs überlebt der Runner. Ein verhinderter Schaden ändert den ersten Fall. Einen belegten Wechsel, gegenläufige Vorteile und einen fehlenden Nachweis getrennt prüfen.
 
 ### 5. Die Übertragbarkeit prüfen
 
 - [Scheinoperationen und Konzernkrieg](#scheinoperationen-und-konzernkrieg) trennen fehlende Vorschau, Bindung und Reihenfolge der Zahlungen. Fehlt die Projektion, zuerst den betroffenen Engine-Pfad mit den nativen Auswahlen abdecken. Bis dahin bleibt die Wirkung im Vergleich offen.
+- **Zusatzwissen abgrenzen.** Beide Bots kennen Quelle und Wertungspartner bereits. Einen weiteren Hinweis aus First Blood erst bei zwei vergleichbaren Nutzungen prüfen. Für beide Quellen müssen fehlende oder veraltete Zusätze den Ausgangsvergleich unverändert lassen. Eine doppelte Meldung muss genauso wirken wie eine einzelne.
+- **Bluff und Beständigkeit.** Eine Falle und eine Agenda so vorbereiten, dass der Runner bis zur Entscheidung dasselbe sieht. Run und Verzicht prüfen. Die Vorschau verbraucht keinen Zufall. Bei einer Mischung zieht allein die Engine nach erneuter Prüfung genau einmal je Gelegenheit in `ai_turn_plan_selection`. Nur den tatsächlich gewählten Weg weiterverfolgen. Ein weiterer Klick oder Phasenwechsel allein löst keine neue Ziehung aus. Geänderte Voraussetzungen erfordern eine neue Prüfung.
 - Bei der [Werkstatt unter Gleis vier](#eine-offene-entscheidung-des-runners) die gemeinsame Schutzwirkung trotz offener Runner-Wahl erhalten. Weichen die Antworten im Schutz ab, bleibt er ungeklärt.
 - Die übrigen Aufgaben anhand der [Modulproben](../../runbooks/corp-plan-module-review.md#konkrete-gegenproben-je-modul) einbeziehen. Falle gegen freien Wertungsplatz, Virusbereinigung gegen Pflichtziehen und Zugabschluss gegen ausstehende Aktivierung oder Abwurfwahl prüfen. Jeweils eine Voraussetzung ändern. Für reine Ausführung genügen gültige Bindung und deren Wegfall.
 - **Abnahme.** Jede Wirkung hat eine fachliche Quelle. Ziel, Frist und Mittel bleiben vom Vorschlag bis zur Auflösung nachvollziehbar. Braucht eine weitere Kombination bekannter Wirkungen eine eigene strategische Vorrangregel, die Ausweitung stoppen und die erste Lücke in Angebot, Fachauskunft, Vergleich oder Ausführung beheben.
 
 ### 6. Spielstärke und Nutzen der Planmodule entscheiden
 
-- Eine einfachere Suche verteilt das Budget möglichst gleichmäßig über zulässige Einstiege. Ihr stehen dieselben Engine-Projektionen, Fachauskünfte, Pflichten, Bewertung und Ausführung zur Verfügung. Nur die gezielte Verfolgung der Modulvorschläge variiert. Beide Suchverfahren auf vergleichbare Antwortzeiten kalibrieren. Zusätzlich bei gleichem Budget mehr eigene Folgen gegen mehr Prüfung gegnerischer Antworten vergleichen.
-- Für den [Spielvergleich](#wann-lohnt-sich-eine-größere-serie) erst nach den fachlichen Abnahmen frische gepaarte Starts gegen bisheriges H, die einfachere Suche und ergänzend Oldboy verwenden. Deckfamilien beider Seiten zurückhalten, verschiedene Runner-Spielweisen abdecken, pro Paar dieselbe Runner-Fassung verwenden. Vorher Mindestgewinn, Stichprobe, zulässige Rückschritte je Familie und Zeitgrenzen festlegen.
-- **Entscheidung.** Den Unterschied der Siegquoten mit einem Unsicherheitsintervall aus den Paaren ausweisen. Rückschritte je Familie, Abbrüche und Antwortzeiten mit Median, 95. und 99. Perzentil berichten. Ist die einfachere Suche bei vergleichbarer Antwortzeit belastbar gleich gut oder besser, die Module für Maestro auf die benötigten Fachauskünfte, Bindungen und Ausführungen begrenzen. Oldboys Planung bleibt erhalten.
-- **Abschluss.** Bei ungenauer Messung bleibt die Stärke offen. Ohne belegte Verbesserung innerhalb der Grenzen bleibt das bisherige H im Spiel. Vor einer Übernahme den im Simulator geprüften Weg mit denselben Eingaben auch im Server prüfen. Wahl, Bindung und Replay müssen übereinstimmen.
+- Beide Suchverfahren im [Spielvergleich](#wann-lohnt-sich-eine-größere-serie) auf zurückgehaltenen Deckfamilien beider Seiten prüfen. Frische gepaarte Starts gegen bisheriges H und ergänzend Oldboy mit mehreren Runner-Spielweisen verwenden. Pro Paar dieselbe Runner-Fassung einsetzen. Die Schlussgruppe von Entwicklung und Zwischenvergleich trennen. Zuvor auf Entwicklungsdaten prüfen, ob dasselbe Budget mehr bringt, wenn es in eigene Fortsetzungen oder in gegnerische Antworten fließt.
+- **Zusatznutzen später getrennt messen.** Sobald ein Hinweis fachlich belegt ist, bei gleichem Suchverfahren, Spielstil und Zeitrahmen auf frischen Paaren jeden Bot mit sich selbst vergleichen. Das bisherige Wissen je um eine Quelle ergänzen. Sind beide verfügbar, auch ihr Zusammenspiel prüfen. Erste geänderte Wahl, Folgewirkung, Siege und Aufwand ausweisen. Eine genauere Prognose allein belegt keine höhere Spielstärke.
+- **Ausgewogenes Profil gegen dieselbe Planung ohne neue Mischung prüfen.** Bei gleicher Stellung über verschiedene Seeds die Häufigkeiten mit den Gewichten vergleichen. Der [Seed bleibt bei der Engine](controller-contract.md#seed-und-zustandshashes). Bei gleichem Seed, Zähler und gleichen Eingaben müssen Wahl, Bindung, `RandomDrawRecord`, Replay und StateHash übereinstimmen. Der Zufallsstrom für Karteneffekte bleibt unabhängig. Gegen Runner, die Muster ausnutzen, neben Siegen auch Kosten und Ertrag von Bluffs sowie vermeidbare Verluste erfassen.
+- **Entscheidung.** Den Unterschied der Siegquoten mit einem Unsicherheitsintervall aus den Paaren ausweisen. Rückschritte je Familie, Abbrüche und Antwortzeiten mit Median, 95. und 99. Perzentil berichten. Ist die einfachere Suche bei vergleichbarer Antwortzeit nach der vorab festgelegten Toleranz gleich gut oder besser, die Module für Maestro auf die benötigten Fachauskünfte, Bindungen und Ausführungen begrenzen. Oldboys Planung bleibt erhalten.
+- **Abschluss.** Ein unklarer Unterschied belegt keine Gleichwertigkeit. Ohne belegte Verbesserung innerhalb der Grenzen bleibt das bisherige H im Spiel. Vor einer Übernahme den im Simulator geprüften Weg mit denselben Eingaben auch im Server prüfen. Wahl, Bindung und Replay müssen übereinstimmen.
 
 ### Offensive Bewertung als Gegenprobe
 
-**Bei den offensiven Gegenproben zählt die früheste tragfähige Wertung.** Eine frühere Wertung
-verkürzt die Zeit zum Eingreifen, bringt die Corp näher an ihr Siegziel
-und kann eine Fähigkeit schon vor dem nächsten Run verfügbar machen.
-Verglichen wird mit dem besten anderen Weg, auch mit Abwarten.
-Bei gleichem Termin kann ein freier Klick für den nächsten Aufbau
-den Ausschlag geben. Ein zusätzlicher Marker allein belegt keinen
-Zeitgewinn. Die Auswahl bleibt deterministisch. Der Zufallsfaktor
-ist zurückgestellt.
+**Bei den offensiven Gegenproben zählt die früheste tragfähige Wertung.** Sie verkürzt die Zeit zum Eingreifen, bringt die Corp näher an ihr Siegziel
+und kann eine Fähigkeit schon vor dem nächsten Run verfügbar machen. Verglichen wird mit dem besten anderen Weg, auch mit Abwarten.
+Bei gleichem Termin kann ein freier Klick für den nächsten Aufbau den Ausschlag geben. Ein zusätzlicher Marker allein belegt keinen Zeitgewinn.
+In diesen Gegenproben bleibt die Auswahl deterministisch. Für die [Risikoneigung](#abgewogenes-risiko-und-bluff) sind ab Etappe 1 eigene Prüfungen vorgesehen.
 
 #### Wo eine Verbesserung ansetzen kann
 
@@ -827,25 +841,11 @@ zeigen, warum die Ausnahme auf den Sieg im nächsten Zug begrenzt bleibt.
    Mit und ohne finanzierbare Folgeabwehr sowie gegen einen vor der
    Wertung möglichen Runner-Sieg prüfen.
 
-6. **Die Wahl von H schrittweise ändern.** Zunächst die neuen Folgen
-   parallel zur bisherigen Wahl protokollieren. Gemeinsame Sachfehler
-   im zuständigen Planmodul korrigieren und mit beiden Bots prüfen.
-   Im [Vergleich von H](../../../packages/ai/src/simulation/corp-plan-competition.ts)
-   zuerst bei gleichem Risiko und Wert die frühere Nutzbarkeit einer
-   Fähigkeit entscheiden lassen, wenn sie einen konkreten Folgezug
-   ermöglicht. Entfällt das Ziel oder steckt der gesamte Vorteil schon
-   im Vergleichswert, muss der Wechsel ausbleiben. Oldboys Auswahlregeln
-   bleiben erhalten.
+6. **Erklärt die frühere Nutzbarkeit einer Fähigkeit die Wahl?** Bei gleichem Risiko und Wert prüfen, ob sie eine konkrete Folge ermöglicht. Entfällt das Ziel oder steckt der Vorteil schon im Preis, rechtfertigt sie keinen zusätzlichen Wechsel. Änderungen an H laufen ausschließlich über den [Umsetzungsplan](#umsetzungsplan-für-maestro).
 
-   Einen riskanteren Wechsel zunächst nur in der Analyse prüfen.
-   Dafür den Zugewinn durch eine frühere, finanzierte Wertung mit den
-   zusätzlichen Abzügen für Punkterisiko und gebundene Mittel in der
-   bestehenden Bewertung vergleichen. Der Vorteil muss überwiegen und
-   die Folgeabwehr belegt sein. Steigt der Höchstverlust oder entsteht
-   eine neue Sieggefahr für den Runner, entfällt der Wechsel im ersten
-   Versuch. Für P2 ist die [Abwägung beim unmittelbaren Sieg](#verhältnismäßigkeit-des-fe-schutzes)
-   umgesetzt. Eine Ausweitung auf weitere Runnerzüge setzt eine dort
-   belegte Folgeabwehr voraus.
+   Bei höherem Risiko die frühere finanzierte Wertung den gebundenen Mitteln und gefährdeten Punkten gegenüberstellen. Ohne belegte Folgeabwehr, bei höherem Höchstverlust oder neuer Sieggefahr für den Runner bleibt die Variante zunächst auf die Analyse beschränkt.
+   Für P2 ist die [Abwägung beim unmittelbaren Sieg](#verhältnismäßigkeit-des-fe-schutzes) umgesetzt.
+   Eine Ausweitung auf weitere Runner-Züge setzt eine dort belegte Folgeabwehr voraus.
 
 7. **Die Prognose am weiteren Spiel prüfen.** Für beide Wege den
    erwarteten und erreichten Wertungszug, Punkte, tatsächlich genutzte
@@ -863,40 +863,40 @@ zeigen, warum die Ausnahme auf den Sieg im nächsten Zug begrenzt bleibt.
 
 | Zugehörige Etappe | Vergleich und Gegenfall | Woran die Entscheidung hängt |
 | --- | --- | --- |
-| 2 · Verwendung des Geldes | Bei 15/160 und 004/22 erwartete Abwehr gegen tatsächliche Rez-Wahl und Ausgaben prüfen. Bei 004 trennen, ob ein Diebstahl ausbleibt, eine Gegenaktion ermöglicht oder sofort das Spiel beendet. | Nur eine noch mögliche Gegenaktion darf als zweiter Siegweg gelten. Schutz und Gegenaktion dürfen dieselben Credits nicht zugleich ausgeben. |
-| 3 und 4 · [Aufbau ohne Agenda](#aufbau-ohne-agenda-bewerten) | In Entscheidung 8 die sechs Wege und ihre freie Fortsetzung vergleichen. Die Häufigkeit in weiteren Kontrollpartien erheben. | Welcher Vorteil bleibt beim nächsten Klick und nach einem bezahlbaren Angriff erhalten? Wann rechtfertigt eine neue Lage den Planwechsel? |
+| 2 und 3 · [Aufbau ohne Agenda](#aufbau-ohne-agenda-bewerten) | In Entscheidung 8 die sechs Wege und ihre freie Fortsetzung vergleichen. Die unterschiedlichen Suchverfahren an denselben Fortsetzungen prüfen. | Welcher Vorteil bleibt beim nächsten Klick und nach einem bezahlbaren Angriff erhalten? Wann rechtfertigt eine neue Lage den Planwechsel? |
+| 1 und 4 · Verwendung des Geldes | Bei 15/160 und 004/22 erwartete Abwehr gegen tatsächliche Rez-Wahl und Ausgaben prüfen. Bei 004 trennen, ob ein Diebstahl ausbleibt, eine Gegenaktion ermöglicht oder sofort das Spiel beendet. | Nur eine noch mögliche Gegenaktion darf als zweiter Siegweg gelten. Schutz und Gegenaktion dürfen dieselben Credits nicht zugleich ausgeben. |
 | 5 · Fortsetzung über den Runner-Zug | Für ein bekanntes Wertungsziel die Absicht vor dem Run und die neue Lage danach vergleichen. Bei 047/269–270 den Folgeklick, bei 069/39 das Risiko und bei 077/156 den erfolgreichen Entwicklungsweg kontrollieren. | Ging das Ziel verloren, machte eine neue Information den Wechsel sinnvoll oder endete die Vorschau zu früh? Nur der erste Fall spricht für zusätzliches Gedächtnis, der letzte für eine gezielt tiefere Suche. |
 | Ergänzende Beobachtung bei einem Spiel gegen einen Menschen | Bei der ersten freien Wahl zwischen HQ und [Wertungsfort](#wertungsfort-oder-hq-schützen) die mögliche Frist vor dem Run festhalten. Danach Ausgaben, neue Informationen und tatsächliche Wertung vergleichen. | Welcher Angriff oder Nachzug ändert die Rechnung? Bei einem leeren Fort zusätzlich den Preis der Abwehr dem sichtbaren Erfolgseffekt gegenüberstellen. |
 
 ### Wann lohnt sich eine größere Serie?
 
 1. **Einzelstellung.** Den ersten Unterschied an derselben Sicht, Version,
-   Vorgeschichte und Bindung belegen. Pro Gegenprobe nur die fragliche
-   Wahl ändern. Danach beide Seiten frei spielen lassen, soweit der
-   Versuch das vorsieht. Ein abweichender früherer Zug trennt die neue
-   Partie vom historischen Entscheidungsfall. Bei Sichtverletzung,
-   illegalem Befehl, Replay- oder StateHash-Abweichung die Auswertung stoppen.
-2. **Bewertung.** Nur an gemeinsam messbaren Angeboten prüfen, ob der
-   falsche Weg gewinnt. Einen gemeinsamen Sachfehler für beide Bots
-   korrigieren. Für eine allgemeine Gewichtsänderung zunächst denselben
-   Mechanismus an mehreren unabhängigen Ursprüngen aus verschiedenen
-   Deckfamilien zeigen. Bleibt die Wahl unverändert, den technischen
-   Befund abschließen und die Reichweite der Variante hinterfragen.
-3. **Spielstärke.** Geändertes H gegen bisheriges H und Oldboy auf
-   frischen, gepaarten Starts mit derselben Runner-Fassung und denselben
-   gemeinsamen Modulen vergleichen. Das trennt den Beitrag von H von
-   Verbesserungen der gemeinsamen Planung. Deckfamilien, Mindestgewinn,
-   Stichprobe, Suchbudget und zulässige Mehrzeit vorab festlegen. Bekannte
-   Fälle dienen der Entwicklung. Die [Lernstudie](corp-learning-plan.md#5-spielstärke-unabhängig-prüfen)
-   hat eigene Voraussetzungen.
+   Vorgeschichte und Bindung belegen. Pro Gegenprobe nur die fragliche Wahl
+   ändern. Danach beide Seiten frei spielen lassen, soweit der Versuch das
+   vorsieht. Ein abweichender früherer Zug trennt die neue Partie vom historischen Fall.
+2. **Bewertung.** Nur an gemeinsam messbaren Angeboten prüfen, ob der falsche
+   Weg gewinnt. Gemeinsame Sachfehler für beide Bots an der Quelle korrigieren.
+   Vor einer allgemeinen Gewichtsänderung denselben Mechanismus an mehreren
+   unabhängigen Ursprüngen aus verschiedenen Deckfamilien belegen.
+3. **Zwischenvergleich.** Die Zahl gültiger Paare und die Siegerwechsel in
+   beiden Richtungen zählen. Bei unabhängigen Paaren, kleinem Unterschied und
+   Wechselanteil `q` beträgt die angenäherte halbe Breite eines 95-%-Intervalls
+   für die Differenz der Siegquoten `1,96 × √(q / Paare)`. Bei 200 Paaren sind
+   das rund 3,5 Prozentpunkte mit [5 Wechseln aus 79 Paaren](#befund-der-80-starts)
+   und 5,4 bei 15 % Wechseln. B2 verglich andere Bots und liefert nur ein Rechenbeispiel.
+4. **Schlussprüfung.** Um einen tatsächlichen Vorteil von drei Prozentpunkten
+   gegenüber null mit rund 80 % Teststärke bei zweiseitig 5 % Fehlerniveau
+   zu erkennen, ergeben dieselben Annahmen grob 550 bis 1.300 Paare.
+   Das ist keine feste Vorgabe und kein Nachweis eines Mindestvorteils von drei
+   Punkten. Die tatsächliche Planung muss Wiederholungen in Deckfamilien,
+   Ausfälle und den vorab bestimmten Mindestgewinn berücksichtigen.
+   Die [Lernstudie](corp-learning-plan.md#5-spielstärke-unabhängig-prüfen) hat eigene Voraussetzungen.
 
-Im unabhängigen Review die stärkste Gegenerklärung prüfen. Eine Variante
-kann auch begründet verworfen werden. Zusätzliche Siege und Niederlagen,
-Rückschritte je Familie, Endgründe, Abbrüche und Laufzeit einschließlich
-des 95. Perzentils getrennt ausweisen. Ein einzelner Siegerwechsel genügt
-nicht. Bei *Remote Lab
-Deflection* und *Hidden Node Control* (je 0 von 10 für beide Bots in B2.1)
-bleiben Deckpassung und gemeinsame Aufbaufehler mögliche Erklärungen.
+Im unabhängigen Review die stärkste Gegenerklärung prüfen. Zusätzliche Siege,
+Niederlagen, Endgründe und Ausfälle getrennt ausweisen. Ein einzelner
+Siegerwechsel genügt nicht. Bei *Remote Lab Deflection* und *Hidden Node Control*
+(je 0 von 10 für beide Bots in B2.1) bleiben Deckpassung und gemeinsame Aufbaufehler mögliche Erklärungen.
+
 
 ## Zusammenarbeit mit First Blood
 
@@ -965,10 +965,10 @@ sind getrennte Befunde.
 
 ### Gegner und Runner
 
-- [Enemy](projekt-enemy.md) könnte aus beobachteten Handlungen und
-  ausgelassenen Gelegenheiten gegnerische Absichten abschätzen.
-  Die Planung der eigenen Ziele ist davon unabhängig. Verdecktes
-  Gegnerwissen bleibt ausgeschlossen.
+- [Enemy](projekt-enemy.md#abschluss-je-seite-und-frage) prüft Vorhersagen zunächst nur privat. Für die Übergabe in EN-06
+  muss der Hinweis gegenüber dem heutigen Wissen und einer einfachen Zählung helfen.
+  Den Empfänger, zwei ausführbare Alternativen und die Folgen einer Fehleinschätzung benennen.
+  Vergleichspartien mit veränderter Wahl und eine Aktivierung benötigen einen eigenen Auftrag.
 - Verfahren für Ziele, Finanzierungsprüfung und Gegenproben sind auf den
   Runner übertragbar. Seine Prioritäten und Merkmale brauchen eine eigene
   Bewertung aus Runner-Sicht.
@@ -1147,16 +1147,16 @@ keine frühere Wertung. Mit einem weiteren Einbau blieb die zusätzliche
 HQ-Prüfung offen. Beide Fortbeiträge lauten im Protokoll null. Nur der
 erste ist ein berechnetes Ergebnis über den Zeitgewinn.
 
-**Vorschau und Spielverlauf.** In Entscheidung 8 verwarf die Vorschau
-nach dem HQ-Einbau weitere Fortanfänge wegen eines fehlenden Projekts.
-Die Engine erlaubt, erst einen Korridor vor ein neues Fort zu legen
-und dann die Datenmaurer dahinter zu installieren und zu rezzen.
-Im Spiel installierte und rezzte H erst die Datenmaurer und legte
-dann den Korridor davor. Beide Reihenfolgen führen zu
-acht Credits und derselben sichtbaren Anordnung am Zugende. Die erste
-Vorschau für den HQ-Start enthielt dagegen drei Einbauten und sechs Credits.
-Die Abweichung betrifft die Vorhersage. Einen besseren Erstklick belegt
-sie nicht.
+**Spiel und Nachstellung unterscheiden.** Nach Datenwall 2.0 vor HQ scheiterte die erste Vorschau eines weiteren Forts am fehlenden Projekt. Sie prognostizierte drei Einbauten und sechs Credits. Gespielt wurden nach dem HQ-Beginn die Datenmaurer mit Rez und dann der Endlose Korridor davor. Der umgekehrte Aufbau des Forts ist ebenfalls legal. Beide enden bei acht Credits und derselben sichtbaren Anordnung.
+
+**Claudes Nachtrag zur 46er-Nachstellung.** Laut `Pruefung-Umsetzungsplan-Maestro.md` waren die Datenmaurer auf beiden Wegen mit Rez schon vor dem letzten Klick aktiv. Die Reihenfolge weicht vom Spiel und vom HQ-Beginn der [vier Kontrollwege](#aufbau-ohne-agenda-bewerten) ab.
+
+| Gemeldete Folge | Besuch | Credits, Klicks und Wert am Ende |
+| --- | --- | --- |
+| Endloser Korridor bzw. „Fels ist stark“ vor neuem Fort, Datenmaurer dahinter, Rez, Datenwall 2.0 vor HQ | 1263 bzw. 1280 | 8, 0, −9 |
+| Datenwall 2.0 vor HQ, eines der beiden ICE vor neuem Fort, Grundgeld | mehrere, ohne Einzelnummern | 10, 0, −9 |
+
+Für den Versuch wurden das Limit erhöht, Einbau und Rez ohne Rang zugelassen, die Dreiergrenze aufgehoben und die Fachprüfung für die betroffenen Zweige übergangen. Die Messwerte wurden hier nicht unabhängig reproduziert. In der [regulären Suche](../../../packages/ai/src/plans/corp-position-search.ts) kann die Bewertung bei null Klicks vor dem [noch legalen Rez](../../../packages/engine/src/game/turn/corp-main-actions.ts) enden. Der Nachtrag belegt weder die Auswahl durch das reguläre H noch einen stärkeren Erstklick.
 
 #### Warum der Vorteil im Restzug verloren geht
 
@@ -2467,3 +2467,202 @@ von Stellungen. Sie sagen nichts über die Güte einer freien Botwahl aus.
 ```powershell
 corepack pnpm --filter @netgrid/ai exec vitest run src/simulation/meister-rd-history.native.test.ts --maxWorkers=1 --testTimeout=30000
 ```
+
+## Vergleichsstand und Messungen für Maestro
+
+**Etappe 1 auf `04dd51e527`.** Die neuen Prüfungen beobachten die vorhandene Wahl.
+Für das Spiel bleiben H, Oldboy, die Planmodule, die Engine und die bisherige Zufallsauswahl unverändert.
+Die [Eröffnungsprüfung](../../../packages/ai/src/simulation/meister-comparison.native.test.ts)
+und die [Messung im Server](../../../apps/server/src/meister-decision-cost.native.test.ts)
+verwenden dieselben [beiden Nachstellungen](../../../packages/ai/src/simulation/meister-opening.test-support.ts).
+
+### Was für einen Vergleich gleich bleiben muss
+
+| Gegenstand | Bindung |
+| --- | --- |
+| Gemeinsame Grundlage | Ein Stand von Engine, Karten, Planmodulen, Sicht und hartem Runner je Vergleich. Vor jedem Paar Commit, Variantenparameter, Deckprüfsummen, beide Seeds und Anfangssicht einschließlich Gedächtnis zuordnen. Neue Fachkorrekturen erfordern eine neue gemeinsame Referenz. |
+| H und Oldboy | H nutzt [`maestroPlanCompetition`](../../../packages/ai/src/runtime/maestro.ts) mit unabhängigen Einstiegen, Zentralenschutz, Entwicklungsfaktor 0,5, Halten in HQ, umkämpftem Einbau, frühem Fort und Wertungshorizont. Oldboy nutzt die reguläre Vorauswahl. Beide auf schwer. |
+| Spätere Suchen | Für die gezielte und die gleichmäßige Vertiefung denselben Stand und dasselbe Wissen wie für H vorsehen. Nur die Verteilung der Sucharbeit darf sich unterscheiden. Beide Varianten sind noch offen. Die Umkehr der Angebotsfolge ist eine Gegenprobe der heutigen Suche. |
+| Eröffnung | *Ivory Bastion* (`fnv1a:2e20930e`) und *R&D Express* (`fnv1a:74ba18f2`), unbegrenzt, drei Klicks und neun Credits. Keine vorherige Planbindung aus einer Partie. Beide Seiten der Messung beginnen mit geleertem Gedächtnis. |
+| 004/22 | Corp `fnv1a:7c4c0d3c`, Runner `fnv1a:dbe255c6`. Der private Start bindet Listen und Seeds. Der Simulator verwendet den harten Runner und den H-Vergleich. Die historische Auswertung bleibt nach Spielversion getrennt. |
+
+### Was das Ergebnis der Eröffnung bestimmt
+
+Im [Spiel auf Build 14224](#aufbau-ohne-agenda-in-entscheidung-8) begann die Corp mit **Datenwall 2.0 vor HQ**.
+Der damalige Zustand hatte den Hash `fnv1a:3d910ca0`.
+Die Nachstellung mit 46 Karten trifft den früheren synthetischen Hash `fnv1a:101da1ce`.
+Die jetzige 45er-Kontrolle enthält zusätzlich *Forderungseinzug* im Archiv und den *Kurzzeitvertrag* des Runners.
+Ihr Hash `fnv1a:7cd70bbb` weicht von `fnv1a:c4d06cfe` der früheren Nachstellung ab.
+Die Ursache ist offen. Die [damaligen Eingriffe nur im Speicher](#warum-der-vorteil-im-restzug-verloren-geht)
+bleiben eigene Versuche.
+
+In beiden Kontrollen verknüpft die Prüfung jede legale Aktion mit Zulassung, Bindung und Preis oder erstem Ausschluss.
+Von 64 zulässigen Besuchen finden 60 statt. 15 verschiedene Anfänge erreichen je ein bewertetes Ende.
+
+| Anfänge | Zulassung und Ergebnis |
+| ---: | --- |
+| 12 | Datenwall 2.0, Endloser Korridor und Fels ist stark mit je vier Zielen (HQ, F&E, Archiv, neues Außenfort). Defense bietet den Datenwall 2.0 vor HQ an und bindet elf weitere Möglichkeiten. Jedes erreichte Ende hat den Wert −9. |
+| 1 | Grundgeld ist bereits angeboten und erreicht −9. |
+| 2 | Bei Datenmaurern und Falschen Fährten ist der Beitrag der Wirtschaft offen. Die direkte Bindung durch H erreicht −9 bzw. −10. |
+| 1 | Ziehen erreicht die Informationsgrenze. Ein bedingter Preis fehlt. |
+| 1 | Zugende scheidet wegen drei ungenutzter Klicks aus. |
+
+**Punkte und Reihenfolge wirken an verschiedenen Stellen.** Am HQ-Angebot wurden der Rang der Wurzel von 1 auf 0, der Kandidatenrang von 2 auf 0,
+der Verteidigungswert von 31 auf −10.000 und der Kampagnenbetrag von 30 auf 0 jeweils einzeln geändert.
+Die geänderten Angaben erreichten den Vergleich. Bei denselben projizierten Enden, derselben Referenz und denselben Bindungen
+blieben die 15 Preise, die 14 Spitzenplätze, die Ausschlüsse und die Wahl gleich. Das belegt die Grenze für diese Entscheidung.
+Die reguläre Vorauswahl kann auf einen anderen Rang reagieren.
+
+In der 45er-Kontrolle änderte die umgekehrte Reihenfolge der Fortsetzungen alle 15 erreichten Folgen.
+Nach Datenwall 2.0 vor dem neuen Fort lagen die nächsten beiden ICE vor F&E statt vor HQ. Sechs statt acht Credits blieben.
+Zweimal Grundgeld nach dem Fort blieb in beiden Reihenfolgen wegen des Budgets ungeprüft.
+Die Zahlungsprobe mit einem letzten Klick unterscheidet vier von fünf Credits. Erst mit fünf ist *Forderungseinzug* legal.
+H spielt die Operation und endet bei neun Credits. Bei vier nimmt H Grundgeld. Der Eingangs-Hash bleibt nach veralteten und ungültigen Befehlen unverändert.
+
+### Wie oft ein Vorsprung im Restzug verschwindet
+
+Für die [B2.1-Nachweise](#unterlagen-und-nachweise) wurden Archiv, Manifest, Deckbindung, Einzelbericht und beide Replaybestätigungen
+je Start geprüft. Die 78 vollständig gepaarten H-Partien auf `68e9fc74c6e` enthalten 4.439 Hauptentscheidungen.
+Bei 2.206 blieben vor der Wahl mindestens zwei Klicks. 44 ließen sich keinem passenden ausgewählten Angebot zuordnen.
+Bei weiteren 1.866 fehlte ein bepreistes Ende für diesen Vergleich. 296 ließen sich mit dem nächsten Klick desselben Zuges verbinden.
+In 63 davon lag der gespielte Einstieg vor allen anderen bepreisten Einstiegen. Mindestens zwei Preise mussten dafür vorliegen.
+
+Die Prüfung ordnet die tatsächlich gespielte Folge anhand von Aktion, Quelle und Fort einem damals bepreisten Weg zu.
+Sie vergleicht dessen Wert mit der stärksten damaligen Alternative. Die Zahlen betreffen den errechneten Vorteil innerhalb der untersuchten Wege.
+Ein verlorener Sieg oder eine Fehlentscheidung ist damit nicht belegt.
+
+| Auswertung | Unverändert | Kleiner, noch vorn | Gleichstand oder schlechter | Keine eindeutige Zuordnung |
+| --- | ---: | ---: | ---: | ---: |
+| 78 Partien, 63 Fälle | 40 | 1 | 1 | 21 |
+| Separater Nachlauf 029 und 053 auf `a5c17788789`, 169 Hauptentscheidungen, 4 Fälle | 4 | 0 | 0 | 0 |
+
+- **066/155.** Nach Grundgeld brachte weiteres Grundgeld −6. Der gebundene *Forderungseinzug* führte zu rund −7,08 und damit auf den Wert des anderen Einstiegs.
+- **047/269.** Nach Grundgeld kam nochmals gebundenes Grundgeld. Der Preis sank von −1,8 auf −6 und blieb vor −21,3. Dies ist eine andere Partie als Entscheidung 8 auf Build 14224.
+- **022/3.** Die Aktionsart allein genügt als Beleg nicht. Nach dem Einbau folgten *Effizienzexperten* und ein Einbau. Der frühere Preis für *Effizienzexperten* mit anschließendem Grundgeld gilt für eine andere Folge. Dieser Fall bleibt offen.
+
+Beide nachweisbaren Minderungen traten bei gebundener Fortsetzung ein. Ob die engere Frage nach einem **freien** zweiten Klick
+hier ebenfalls häufig auftritt, lässt sich aus den 21 offenen Fällen nicht ableiten.
+
+### Was die Corp in 004/22 wissen konnte
+
+**Historischer Bericht.** Bei 22 waren *Trojanisches Pferd*, *Verbrannte Erde* und *Vergeltungsschlag* auf der Hand.
+Die Prüfung der Alternativen war unvollständig. H entwickelte *Personalabbau* mit vier Credits und einem Klick.
+Die Corp aktivierte bei 27 das ICE vor F&E, wertete bei 33 und verlor nach 325 Befehlen 2 zu 8.
+Der historische Gegenlauf änderte den Vergleich einmalig bei 22. Die Nachrechnung setzte vier Credits Reserve für beide Zentralen an.
+Mit Grundgeld blieben fünf. Der Vorteil der Nachrechnung beruhte auf erwartetem Schutz.
+
+| Zeitpunkt im Geldweg | Kenntnis und tatsächliche Ausgabe |
+| --- | --- |
+| 25 vor F&E | Der Diebstahl steht noch aus. Die Corp verzichtet auf das für einen Credit aktivierbare ICE. Fünf Credits bleiben. |
+| 30 und 32 | Der Diebstahl ist bei 30 bekannt. Vor HQ verzichtet die Corp danach auf eine Aktivierung für drei Credits. Fünf Credits bleiben. |
+| 37 bis 40 | Der Pflichtzug bringt den Jäger. Die drei Operationen verbrauchen alle Klicks. Vor ihnen stehen fünf, drei und null Credits zur Verfügung. Am Ende gewinnt die Corp durch Schaden bei 0 zu 3 Punkten. |
+
+**Heutige Kontrolle.** Bis einschließlich 22 stimmen in den sieben aufgezeichneten Corp-Hauptfenstern die Kennungen der Aktion,
+der Eingabe-Hash und die Befehlsbindung mit dem Archiv überein. Mit und ohne ausführliche Diagnose stimmen die 23 Befehle,
+Sichten, Zufallszähler, gespeicherten Pläne und das jeweilige Replay überein. Der Vergleich bleibt unvollständig.
+Die historischen Befehlsprüfsummen weichen ab Index 2 ab. Bei 22 lautet der neue Zustand nach Entwicklung `fnv1a:2a95aabf`
+gegenüber `fnv1a:ce687569` im Archiv.
+
+Die 19 vorgegebenen Befehle des Geldwegs von 22 bis 40 lassen sich aus der heutigen Kontrollstellung
+eindeutig an legale Aktionen binden. Kassenverlauf und Corp-Sieg stimmen überein.
+Der Zufallszähler steht vor 22 bei 102 und endet bei 108. Das Replay bestätigt `fnv1a:5e9a5909`,
+der historische Bericht nennt `fnv1a:98814347`. Vollständige damalige Sichten, Zufallsstände und Plangedächtnisse
+des Gegenlaufs fehlen. Die erzwungene Kontrollfolge erlaubt keine Aussage darüber, ob H heute freiwillig auf beide Aktivierungen
+verzichten würde oder damals die Operationen bewusst finanzierte. Vor 30 bleibt der Diebstahl als Voraussetzung für das Trojanische Pferd offen.
+
+### Kosten einer Entscheidung
+
+In der [Serverprüfung](../../../apps/server/src/meister-decision-cost.native.test.ts) führt der echte Worker die Eingabeaufbereitung und die Planung aus.
+Nur die Messung der Anfragen beobachtet die Aufrufe von `applyAction` auf der Serverseite.
+Die getrennte Zeitmessung beginnt vor der Eingabeaufbereitung und endet nach Rückgabe und Wiederherstellung des Plangedächtnisses.
+Sie enthält die Übertragungen und Wartezeiten innerhalb des Worker-Pools. Künstliche Wartezeit 0 ms.
+Netzwerk zum Client, Speicherung und Ausführung des gewählten Befehls gehören nicht zur Denkzeit.
+
+| Anfrage von H | Anfragen je Tiefe 1 / 2 / 3 / 4 | Serverseitige Aktionsanwendungen |
+| --- | --- | ---: |
+| Strategiekontext und Abwarten | je eine vor der Suche | 1 |
+| Einstieg und Fortsetzungen | 16 / 28 / 15 / 1 | 30 + 56 + 30 + 2 = 118 |
+| Stellung für die erneute Fachprüfung | 15 / 28 / 1 / 0 | 15 + 56 + 3 = 74 |
+| Abgleich einer Aktion mit einer Fortsetzung | 329 insgesamt | 0 |
+
+**60 Besuche, 435 Anfragen und 193 Aktionsanwendungen** in jeder der beiden Stellungen.
+Jede Anfrage hat eine Antwort. Dazu kommen die zwei Aufträge für Eingabe und Wahl samt Ergebnissen.
+Oldboy brauchte in diesen Stellungen keine weiteren Anfragen. Das erfasst nur die Arbeit über diese Schnittstelle.
+Die Anzahl der Abgleiche allein belegt noch keinen Zeitengpass. Einträge aus vier Tiefen der Suche bedeuten auch nicht,
+dass die erneute Stellungsprüfung alle vier Tiefen erreicht. Pro geprüfter Stellung wird der Pfad vom Ausgangszustand erneut ausgeführt.
+
+| Variante, 46 Karten | Entscheidungen | Median | 95. Perzentil | 99. Perzentil |
+| --- | ---: | ---: | ---: | ---: |
+| H einzeln | 20 | 1.693 ms | 2.530 ms | 2.759 ms |
+| H bei zwei parallelen Partien | 40 | 2.651 ms | 3.201 ms | 3.412 ms |
+| Oldboy einzeln | 20 | 24 ms | 29 ms | 31 ms |
+| Oldboy bei zwei parallelen Partien | 40 | 27 ms | 32 ms | 39 ms |
+
+20 Wiederholungen pro Lastfall nach dem Warmlauf, im Parallelfall jeweils zwei getrennte Partien mit derselben synthetischen Stellung.
+Die oberen Perzentile verwenden den nächsthöheren Rang. Bei dieser Fallzahl entspricht das 99. Perzentil dem Maximum.
+Bei H und Oldboy stimmten Wahl, Bindung, Gedächtnis und Replay mit und ohne Messung überein.
+
+In den [zwei weiteren Stellungen](../../../packages/ai/src/simulation/meister-money-clicks.test-support.ts) steht einmal eine Kampagne
+bei zwei Klicks und neun Credits zur Wahl, einmal *Forderungseinzug* bei einem letzten Klick und genau fünf Credits.
+Beide Bots nehmen im ersten Fall Grundgeld und spielen im zweiten die Operation. H stellt dafür 37 bzw. 5 Anfragen
+mit 36 bzw. 5 serverseitigen Aktionsanwendungen. Oldboy benötigt hier keine Zusatzanfrage.
+
+| Stellung und Bot | Einzeln in ms, Median / P95 / P99 | Parallel in ms, Median / P95 / P99 |
+| --- | ---: | ---: |
+| Kampagne, H | 294 / 353 / 378 | 302 / 326 / 373 |
+| Kampagne, Oldboy | 40 / 77 / 86 | 58 / 76 / 101 |
+| Letzter Klick, H | 52 / 56 / 72 | 92 / 113 / 131 |
+| Letzter Klick, Oldboy | 53 / 68 / 75 | 62 / 83 / 92 |
+
+Je Spalte und Stellung 20 Entscheidungen. Im Parallelfall laufen die Kampagne und der letzte Klick gleichzeitig.
+Diese gemischte Last unterscheidet sich von zwei gleichzeitigen Eröffnungen. Die Werte hängen stark von der Stellung ab.
+Sie beschreiben den lokalen Rechner mit denselben Decks. Für das ganze Spiel und den VPS liegt keine Zeitverteilung vor.
+
+### Ausgewogene Risikoneigung und zusätzliche Hinweise
+
+**Versuchsregel für die spätere Auswahl.** Maßstab ist die [bestehende H-Skala](corp-linear-evaluation.md).
+Ein Klick kostet in Entscheidung 8 drei Punkte, der Unterschied zwischen einem und zwei freien Credits einen Punkt.
+Für einen ersten Versuch höchstens diesen einen Punkt Abstand zulassen. Höchstens ein Viertel des Gewichts darf
+auf schlechter bewertete Wege insgesamt entfallen. Gegenüber dem besten Weg kostet die Mischung damit rechnerisch
+höchstens 0,25 Punkte. Das ist eine zu prüfende Grenze auf der heutigen Skala, keine gemessene Siegchance.
+
+1. Nur vollständige freie Alternativen ohne Vorrang, Bindungskonflikt, bestehende Zufallswahl oder eindeutige Unterlegenheit prüfen.
+   Gleiche Mindestabsicherung verlangen. Keine höhere unmittelbar gefährdete Punktzahl, neue Verlustgefahr, ungedeckte Pflichtzahlung oder spätere zwingende Abwehr.
+   Die konkrete Gegenchance und die Folge bei ihrer Vereitelung müssen belegt sein. Eine offene Voraussetzung erlaubt keine Mischung.
+2. Gleich gute, eigenständige Strategien gleich gewichten. Bei einer schwächer bewerteten Alternative mit belegter Gegenchance zunächst 3 zu 1 zugunsten der besseren.
+   Bei mehreren Wegen das jeweilige Gruppengewicht gleichmäßig teilen. Gleiche Einstiege einmal zählen. In dieser Etappe wird weder gezogen noch eine Wahl verändert.
+3. In 315 Hauptentscheidungen im ersten Corp-Zug der 78 historischen Partien entfielen 218 auf andere Entscheidungsarten als den Planvergleich.
+   Bei 61 weiteren fehlten zwei Preise, bei 16 lag der zweite Weg zu weit zurück. Von 20 nahen Vergleichen waren 13 nur teilweise bewertet.
+   Drei der sieben vollständigen Vergleiche enthielten eine mögliche unmittelbare Niederlage. Die übrigen vier erfordern eine fachliche Prüfung.
+   In 010/5, 023/5 und 070/5 standen *Effizienzexperten* gegen Grundgeld. In 076/5 erreichten *Zwickmühle* vor einem neuen Fort und Grundgeld beide −3.
+   Das Fort brachte keinen nachgewiesenen Zeitgewinn. Weder ein bloßer Gleichstand noch die 14 Spitzenplätze in Entscheidung 8 belegen eine geeignete Gelegenheit.
+   Im getrennten Nachlauf gab es unter acht Eröffnungsfenstern keinen zweiten Weg innerhalb des Abstands.
+
+| Quelle und offene Frage | Empfänger und Sicht | Wann neu prüfen oder verwerfen |
+| --- | --- | --- |
+| First Blood · Welche eigene Agenda oder welcher Ersatz profitiert rechtzeitig vom freien Fort? | Wertungsfort, Wertung und Wirtschaft nutzen ausschließlich die gebundene eigene Liste und aktuelles Wissen der Corp. Die Listenangabe ist eine Tatsache, die künftige Verwendung eine bedingte Aussicht. | Bei anderer Liste, verbrauchtem Partner, belegtem Fort, neuer Hand oder veränderter Zahlungsfrist neu prüfen. Profil und Playbook bleiben die Basis. Frühere Wertung und bereits bekannter Partner zählen jeweils einmal. |
+| Enemy · Beginnt der Runner im nächsten vollständigen Zug einen Run auf das betrachtete Außenfort bei genau diesem Schutz? | Defense erhält später eine befristete Vermutung mit Unsicherheit aus der bisherigen Corp-Sicht. Keine gegnerische Liste, verdeckte Karte oder spätere Beobachtung. | Bei geänderter Bedrohung, anderem Schutz oder Fristablauf verwerfen. Gegen das vorhandene Wissen prüfen. Durchbruch, Kosten und Zugriff bleiben getrennte Fachfragen. Ohne belastbare Aussage bleibt der Schutzbedarf erhalten. |
+
+### Entscheidungen vor dem Spielvergleich
+
+**Verbindliche Spielstärkegrenzen.** Gegen das bisherige H muss der beobachtete Gewinn mindestens **drei Prozentpunkte**
+betragen und das 95-%-Intervall für die gepaarte Differenz der Siegquoten vollständig oberhalb von null liegen.
+Beides zählt für die Schlussprüfung. Ein statistisch belegter Rückgang um **mehr als zwei Prozentpunkte insgesamt**
+oder **mehr als fünf Prozentpunkte in einer Deckfamilie** stoppt den Ausbau. Dazu muss auch die obere Intervallgrenze
+unter der jeweiligen Verlustschwelle liegen. Technische Fehler, Sichtverletzung oder Replayabweichung stoppen den betroffenen Vergleich sofort.
+
+**Die Zeitgrenzen sind ausdrücklich zurückgestellt.** Die drei lokalen Stellungstypen zeigen die Spannweite.
+Vor einer Festlegung durch den Projektinhaber weitere typische und aufwendige Stellungen berücksichtigen. Die Uhr steuert keine Aktion.
+Für Entscheidung 8 weiterhin 64 Suchbesuche als feste Grenze verwenden. Die 435 Anfragen und 193 Anwendungen gelten nur für diese Stellung.
+Die späteren Suchbudgets auf Entwicklungsstellungen vor dem Paarvergleich festlegen.
+
+Für den [Zwischenvergleich und die Schlussprüfung](#wann-lohnt-sich-eine-größere-serie) bleiben rund 200 bzw. 550 bis 1.300 vollständige Paare
+Orientierungswerte. Die zweite Spanne betrifft den Nachweis gegenüber null. Für die Familiengrenzen die Fallzahl vor der Serie getrennt planen.
+Wenige Beobachtungen belegen keine Unbedenklichkeit.
+
+**Wiederholen.** Die beiden verlinkten Testdateien einzeln im jeweiligen Paket ausführen.
+Für die zusätzliche Lastmessung `MEISTER_COST_REPORT` nur im Testprozess auf eine neue private JSONL-Datei setzen.
+Für die Messung der Anfragen enthält sie je Aufruf die Art, bei Pfaden die Zuordnung und die Zahl der Aktionsanwendungen.
+Die Zeitmessung schreibt die Einzelwerte getrennt. Das private Verzeichnis
+`docs/Berichte/Projekt-Meister/Vergleichsstand-04dd51e527/` im Hauptcheckout enthält die Rohwerte, die Archivprüfung und die kontrollierten Verläufe.
+Der Bericht im Verzeichnis beschreibt Quellen und Wiederholung.

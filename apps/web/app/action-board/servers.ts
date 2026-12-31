@@ -1,4 +1,4 @@
-import { type Side, isRemoteServerId } from "@netgrid/shared";
+import { isRemoteServerId } from "@netgrid/shared";
 import { actionPresentationText } from "../../i18n/action-presentation";
 import { normalizeVisibleTerms } from "./terminology";
 import type { AppLocale } from "../../i18n/locale";
@@ -8,36 +8,20 @@ import {
   optionServer,
 } from "../../lib/presented-player-view";
 
-export function serverBoardRows<T extends { id: string }>(
-  servers: T[],
-  viewerSide: Side,
-): Array<{ kind: "remotes" | "centrals"; servers: T[] }> {
-  const centralOrder = new Map([
-    ["archives", 0],
-    ["rd", 1],
-    ["hq", 2],
-  ]);
-  const central = servers
-    .filter((server) => centralOrder.has(server.id))
-    .sort(
-      (left, right) => centralOrder.get(left.id)! - centralOrder.get(right.id)!,
-    );
+// Archives, R&D, HQ, then the remotes, for both sides.
+export function boardServers<T extends { id: string }>(servers: T[]): T[] {
+  const central = ["archives", "rd", "hq"].flatMap((id) =>
+    servers.filter((server) => server.id === id),
+  );
   const remotes = servers
     .filter((server) => isRemoteServerId(server.id))
     .sort(
       (left, right) => Number(left.id.slice(1)) - Number(right.id.slice(1)),
     );
   const other = servers.filter(
-    (server) => !centralOrder.has(server.id) && !isRemoteServerId(server.id),
+    (server) => !central.includes(server) && !remotes.includes(server),
   );
-  const centralRow = { kind: "centrals" as const, servers: central };
-  const remoteRow = {
-    kind: "remotes" as const,
-    servers: [...remotes, ...other],
-  };
-  return viewerSide === "corp"
-    ? [remoteRow, centralRow]
-    : [centralRow, remoteRow];
+  return [...central, ...remotes, ...other];
 }
 
 export function serverDisplayLabel(serverIdOrLabel: string): string {

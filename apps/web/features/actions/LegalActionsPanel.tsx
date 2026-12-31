@@ -4,7 +4,6 @@ import { useContext } from "react";
 import { isAmountChoice } from "../../app/action-board/amount-actions";
 import { orderedActionGroups } from "../../app/action-board/run-actions";
 import { AmountActions } from "./AmountActions";
-import { useBoardLayout } from "../game-board/BoardLayout";
 import {
   optionPresentation,
   type SelectionId,
@@ -34,7 +33,6 @@ import {
   isSingleInstalledCorpExposeChoice,
   interactionAmbienceClassName,
   runAwareActionButtonLabel,
-  serverDisplayLabel,
   serverTargetIdForChoiceOption,
   shouldShowEmptyLegalActionMessage,
   shouldUseCardChoicePanel,
@@ -44,7 +42,6 @@ import {
 import { ActionSlotMeter } from "../game-board/ResourceStrip";
 import {
   actionSlotSideForView,
-  currentTurnNumberForView,
 } from "../game-board/board-view-helpers";
 import { OverflowAwareActionButton } from "./ActionControls";
 import {
@@ -83,7 +80,6 @@ import { ChoiceSourceCard, type ChoiceCardPreview } from "./ChoiceSourceCard";
 export function LegalActionsPanel({
   cardPreview,
   view,
-  statusProvided = false,
   botControlVisible = false,
   primaryActions,
   contextualActions,
@@ -91,8 +87,6 @@ export function LegalActionsPanel({
   hasHiddenContextActions,
   cardContextActive = false,
   hiddenContextHint = null,
-  actionCapacities,
-  activeAiSide,
   disabled,
   highlighted = false,
   selectedDiscardOptionIds,
@@ -109,7 +103,6 @@ export function LegalActionsPanel({
 }: {
   cardPreview: ChoiceCardPreview;
   view: PlayerView;
-  statusProvided?: boolean;
   botControlVisible?: boolean;
   primaryActions: LegalAction[];
   contextualActions: LegalAction[];
@@ -117,8 +110,6 @@ export function LegalActionsPanel({
   hasHiddenContextActions: boolean;
   cardContextActive?: boolean;
   hiddenContextHint?: string | null;
-  actionCapacities: Record<Side, number>;
-  activeAiSide?: Side;
   disabled: boolean;
   highlighted?: boolean;
   selectedDiscardOptionIds: SelectionId[];
@@ -148,7 +139,6 @@ export function LegalActionsPanel({
   const cardPresentationsById = useCardDisplayPresentations();
   const windowHold = useWindowHoldControls();
   const iceRepairSelection = useContext(IceCounterRepairSelectionContext);
-  const { playerBars } = useBoardLayout();
   if (iceRepairSelection?.active)
     return (
       <IceCounterRepairSelectionPanel
@@ -374,14 +364,6 @@ export function LegalActionsPanel({
         className={`section setupPanel genericChoicePanel ${genericChoiceAmbienceClass} ${highlighted ? "cueHighlight" : ""}`}
         data-testid="generic-choice-panel"
       >
-        {genericChoiceAmbience === "trace" ? (
-          <TurnActionHeader
-            view={view}
-            showTurnTitle={!statusProvided}
-            actionCapacities={actionCapacities}
-            activeAiSide={activeAiSide}
-          />
-        ) : null}
         <h2>
           <Check size={16} />
           {t("sideDecision", { side: t(`side.${genericChoice.side}`) })}
@@ -554,7 +536,7 @@ export function LegalActionsPanel({
     cardContextActive,
     hasHiddenContextActions,
   });
-  if (botControlVisible && empty && playerBars) return null;
+  if (botControlVisible && empty) return null;
   const actionPanelAmbienceClass = interactionAmbienceClassName(
     actionsInteractionAmbience([...primaryActions, ...contextualActions]),
   );
@@ -563,12 +545,6 @@ export function LegalActionsPanel({
       className={`section ${actionPanelAmbienceClass} ${highlighted ? "cueHighlight" : ""}`}
       data-testid="legal-actions"
     >
-      <TurnActionHeader
-        view={view}
-        showTurnTitle={!statusProvided}
-        actionCapacities={actionCapacities}
-        activeAiSide={activeAiSide}
-      />
       <div
         className="actions"
         data-reserve-action={ordered.reserve || undefined}
@@ -607,60 +583,14 @@ export function LegalActionsPanel({
   );
 }
 
-export function ReadOnlyTurnActionPanel({
-  view,
-  actionCapacities,
-}: {
-  view: PlayerView;
-  actionCapacities: Record<Side, number>;
-}) {
-  return (
-    <section className="section" data-testid="replay-action-status">
-      <TurnActionHeader
-        view={view}
-        actionCapacities={actionCapacities}
-        activeAiSide={undefined}
-      />
-    </section>
-  );
-}
-
-function TurnActionHeader({
-  view,
-  showTurnTitle = true,
-  actionCapacities,
-  activeAiSide,
-}: {
-  view: PlayerView;
-  actionCapacities: Record<Side, number>;
-  activeAiSide: Side | undefined;
-  showTurnTitle?: boolean;
-}) {
-  const { playerBars } = useBoardLayout();
-  if (playerBars) return null;
-  return (
-    <TurnActionSummary
-      view={view}
-      showTurnTitle={showTurnTitle}
-      actionCapacities={actionCapacities}
-      activeAiSide={activeAiSide}
-    />
-  );
-}
-
 export function TurnActionSummary({
   view,
-  showTurnTitle = true,
   actionCapacities,
-  activeAiSide,
 }: {
   view: PlayerView;
   actionCapacities: Record<Side, number>;
-  activeAiSide?: Side | undefined;
-  showTurnTitle?: boolean;
 }) {
   const t = useTranslations("Actions.panel");
-  const { playerBars } = useBoardLayout();
   const currentTurnSide = actionSlotSideForView(view);
   const currentTurnClicks =
     currentTurnSide === view.side ? view.own.clicks : view.opponent.clicks;
@@ -674,26 +604,12 @@ export function TurnActionSummary({
 
   return (
     <div className={`turnActionHeader side-${currentTurnSide}`}>
-      {!playerBars && showTurnTitle && (
-        <div className="turnActionHeaderTop">
-          <h2>
-            {t("turnActions", {
-              turn: currentTurnNumberForView(view),
-              actor: t(
-                activeAiSide === currentTurnSide
-                  ? `sideAi.${currentTurnSide}`
-                  : `side.${currentTurnSide}`,
-              ),
-            })}
-          </h2>
-        </div>
-      )}
       <div
         className={`actionAvailability side-${currentTurnSide}`}
         data-testid="action-availability"
       >
         <span className="actionAvailabilityCount">
-          {t(playerBars ? "barActions" : "remainingActions", {
+          {t("barActions", {
             count: currentTurnDisplay.available,
           })}
         </span>

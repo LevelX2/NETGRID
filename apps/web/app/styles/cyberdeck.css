@@ -109,7 +109,7 @@
     grid-area: details;
   }
   .cyberdeck :is(.runnerOpponentZoneControl, .runnerPileCards) {
-    --pile-width: clamp(56px, calc(84px * var(--zone-card-scale, 1)), 96px);
+    --pile-width: calc(84px * var(--pile-scale, 1));
   }
   /* Equal rows above and below keep the free space for the pile centred. */
   .cyberdeck .runnerOpponentZoneControl {

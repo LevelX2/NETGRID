@@ -50,8 +50,3 @@
     transparent 56%
   );
 }
-
-.corpHqHandPanel {
-  border-color: color-mix(in srgb, var(--corp-zone-accent), var(--line) 52%);
-  background: color-mix(in srgb, var(--corp-status-accent), var(--lane-bg) 82%);
-}

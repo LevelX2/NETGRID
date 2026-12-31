@@ -14,7 +14,7 @@ const cardViewSource = readFileSync(
 );
 
 describe("NETGRID card back display", () => {
-  it.each([".opponentCueCardBack", ".runnerStackBack"])(
+  it.each([".opponentCueCardBack"])(
     "keeps the complete bundled back visible for %s",
     (selector) => {
       const rule = cssRule(selector);
