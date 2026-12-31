@@ -19,6 +19,8 @@ export type DeckState = {
   acting?: string[];
   heapActing?: boolean;
   locale?: "de" | "en" | "fr";
+  boardView?: "tall" | "wide";
+  ice?: number;
 };
 
 let bundle: Promise<string> | undefined;
@@ -38,6 +40,7 @@ function script() {
         import en from "./messages/en.json";
         import fr from "./messages/fr.json";
         import { BoardField } from "./features/game-board/BoardField";
+        import { BoardViewToggle } from "./features/game-board/BoardViewToggle";
         import { BoardLayoutContext, usePhoneBoard } from "./features/game-board/BoardLayout";
         import { groupRunnerRigCards } from "./app/action-board-ui";
         import { CardScaleSettingsContext } from "./features/cards/card-display-settings";
@@ -52,10 +55,11 @@ function script() {
           const [state, setState] = useState({ side: "runner" });
           const [selected, select] = useState(null);
           const [done, setDone] = useState("");
-          window.showDeck = (next) => flushSync(() => { select(null); setState(next); });
+          const [boardView, setBoardView] = useState("tall");
+          window.showDeck = (next) => flushSync(() => { select(null); setState(next); setBoardView(next.boardView ?? "tall"); });
           const phone = usePhoneBoard();
           const { side, programs = 3, hardware = 2, resources = 2, modules = false,
-            acting = [], heapActing = false, locale = "de" } = state;
+            acting = [], heapActing = false, locale = "de", ice = 1 } = state;
           const card = (id, type, title, more = {}) => ({
             instanceId: id, type, title, known: true, rezzed: true, owner: "runner", definitionId: 597, ...more });
           const row = (type, count) => Array.from({ length: count }, (_, i) =>
@@ -83,7 +87,8 @@ function script() {
           const corp = { gripOrHq: [], heapOrArchives: [], stackOrRdCount: 30, maxHandSize: 5,
             handCount: 5, deckCount: 30, discardCount: 0, scoreArea: [] };
           const view = { side, servers: ["hq", "rd", "archives", "r1", "r2"].map((id) => ({
-              id, label: id, root: [], ice: [{ instanceId: "ice-" + id, owner: "corp", known: false }] })),
+              id, label: id, root: [], ice: Array.from({ length: ice }, (_, i) => ({
+                instanceId: "ice-" + id + (i || ""), owner: "corp", known: false })) })),
             own: side === "runner" ? runner : corp, opponent: side === "runner" ? corp : runner,
             specialZones: { setAside: spare, removed: [], removedFromGame: [] }, legalActions: actions };
           const shared = {
@@ -101,8 +106,9 @@ function script() {
             <IntlProvider locale={locale} messages={{ de, en, fr }[locale]} timeZone="UTC">
               <CatalogCardPresentationsProvider value={{}}>
                 <CardScaleSettingsContext.Provider value={{ boardPercent: 100, handPercent: 100, tooltipPercent: 100 }}>
-                  <BoardLayoutContext.Provider value={{ phone }}>
+                  <BoardLayoutContext.Provider value={{ phone, boardView, setBoardView }}>
                     <output data-testid="done" style={{ position: "fixed", bottom: 0, left: 0 }}>{done}</output>
+                    <BoardViewToggle />
                     <div className={phone ? "phoneBoard" : ""}><section className="boardPanel">
                       <BoardField
                         shared={shared}

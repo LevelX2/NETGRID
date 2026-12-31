@@ -51,6 +51,7 @@ export function ReplayBoardProviders({
               value={{
                 runFortRef,
                 phone,
+                boardView: settings.boardView,
                 iceOverlap: settings.iceOverlap,
               }}
             >
