@@ -3763,6 +3763,12 @@
   },
   "Chronicle": {
     "resultList": {
+      "temporarySource": "Choisir la source de l’installation temporaire de programme",
+      "temporarySelection": "Choisir un programme",
+      "temporaryInstalled": "{program} installé temporairement et gratuitement dans la station {origin}",
+      "temporaryReturnTitle": "Renvoi de programmes temporaires en fin de tour :",
+      "temporaryReturnedLocal": "{program} renvoyé de la station vers la main",
+      "temporaryReturned": "{program} renvoyé de la station vers la main avec {source}",
       "directUninstall": "Choisir deux programmes à remettre dans la pile",
       "directReturned": "Remis dans la pile : {cards}",
       "directMemory": "Libérer de la mémoire pour le programme",

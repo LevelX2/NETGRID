@@ -870,3 +870,92 @@ werden diagnostiziert; eine enge Ansicht darf keinen früheren Preis
 hinzuerfinden. Das ungenutzte typisierte `free`-Profil bildet keine weitere
 aktive Fähigkeit. Andere Such-/Installationsfamilien, Spielregeln,
 KI und RNG bleiben außerhalb.
+
+
+### Temporäre Stack-/Heap-Programminstallation (CHR-06b.13 N2)
+
+Der vorhandene `choose_stack_or_trash_program_install`-Owner bleibt für
+beide Zonen und die tatsächliche kostenlose Installation zuständig.
+Die gewöhnliche Play-Zahlung (ggf. Pool plus für Preps nutzbares Kartenguthaben)
+ist getrennt davon. Am tatsächlichen Play-Owner werden die vollständige
+mechanische Herkunft einschließlich Action-ID, Quellinstanz/-definition,
+Fähigkeit, Turn, Version, tatsächlichem Preis und Disposition sowie das
+aktuelle echte Heap-Grant-Paar gebunden. Ein privater aktueller
+Quellmarker an der tatsächlich bewegten Prep ermöglicht die eindeutige
+Prüfung auch nach zwei echten gleichnamigen Plays in demselben Zug über
+die beiden verschiedenen Ablagewege. Der Marker erlischt mit dem Abschluss
+oder der tatsächlichen Zonenabreise; er bleibt in der laufenden Mechanik
+hashwirksam und wird nicht in Spielersichten oder öffentliche Ereignisse
+übernommen.
+
+Die Pflichtquellenwahl bietet ausschließlich Zonen mit tatsächlich legal
+installierbaren Programmen. Der aktuelle gemeinsame Ziel-Leser führt
+Aktivierung, Fortsetzungsprüfung und Cursor-Kanonisierung über denselben
+reinen `hidden-zone-program-admission.ts`-Zulassungsowner, unabhängig von
+der Runtime-Komposition; bloße
+Quell-/Zielanzahl ersetzt keine Optionsbindung. Programmauswahl und ggf.
+der vor der Installation tatsächlich notwendige MU-Trash tragen dieselbe
+Herkunft mit den erwarteten privaten Spiegeln, der aktuellen Choice-ID und
+Version. Die native Prüfung verwirft widersprüchliche oder fehlende
+aktuelle Bindungen vor Verbrauch bzw. Mutation. Nur ein vollständiger,
+gültiger redundanter Präsentationscursor ist hashneutral; Auswahl,
+Herkunft, Marker und beschädigte Spiegel bleiben wirksam. Kein Altchoice-
+oder historischer Replay-Reparaturpfad.
+
+Der gemeinsame ChronicleFlowCursor führt `source`, `selection`, `memory`
+und `installed`. Die private Auswahl verrät weder die gewählte Definition
+noch zuvor nicht öffentlich bekannte Kandidaten; auch die gewählte Zone
+wird erst zusammen mit dem tatsächlich installierten Programm ausgewiesen.
+Für den aktuellen CardSpec wird der Stack auch nach Heap-Installation wie
+bisher gemischt. Der öffentliche Stackfund wird nur im tatsächlich
+vorgelegten Stackfall bezeichnet. Ein eigenständiger lokaler typisierter
+Beleg desselben nativen Owners verknüpft die tatsächlichen Kosten und
+Ergebnisse mit ihren Flat-/Nested-Spiegeln. Actor und Aktion sind mit
+der aktuellen nativen Phase gebunden; ein Heap-Abschluss besitzt keinen
+eigenen Kartenalias, auch nicht mit scheinbar passender Definition.
+In beiden Installationszonen führt der aktuelle Owner ausschließlich
+`installedProgramDefinitionId`; der zusätzliche `installedCardDefinitionId`
+ist in keinem der drei Spiegelorte zulässig, selbst bei identischem Wert.
+Dasselbe gilt für den bereits in früheren Phasen ausgeschlossenen, vom
+nativen Abschlussowner ebenfalls nicht emittierten `searchedZone`-Alias;
+die tatsächliche Zone bleibt an der typisierten Receipt-Bindung.
+Der gemeinsame phasenbezogene lokale Leser diagnostiziert diesen
+Primärwiderspruch vor der Übernahme; der unabhängige tatsächliche
+Installations- und MU-Beleg bleibt davon getrennt.
+Beschädigte Primärteile dürfen unabhängig belegte Kosten, MU-Folgen, tatsächliche Installation oder
+spätere Rückgabefolgen nicht verschlucken.
+
+Die bestehende Rückgabepflicht bleibt an der tatsächlich installierten
+physischen Karte gebunden. Ein privater Installationsanker an dieser Karte
+bindet tatsächliche Ursprungs- und Installationsversion und erlaubt die
+Prüfung der einzigen vorhandenen Pflicht auch dann, wenn ihr eigener
+Kontext oder die gesamte Pflicht fehlt. Der Anker ist hashwirksam, keine
+zweite Rückgabeliste, und wird nicht veröffentlicht. Vor einer fälligen
+Rückgabe müssen alle noch bestehenden Pflichten ihre gültige Kontext-
+und Ankerbindung besitzen. Deren gemeinsamer Verlust gilt nicht als
+Beweis eines historischen Zustands. Auch eine einzelne beschädigte
+Pflicht in einer Gruppe wird vor jeder Lifecycle-Mutation strukturiert
+abgelehnt; kein ungruppiertes Abarbeiten. Die gemeinsame
+Zonenabreise beendet Anker und Pflicht; eine
+spätere Neuinstallation erbt sie nicht. Die vorhandenen Turn-end-/Lifecycle-
+Owner liefern geordnete tatsächliche Rückgaben und tatsächlich mit ihnen
+getrashte gehostete Karten einschließlich verschachtelter Gäste einmalig.
+Bei einer unterbrochenen Zugendfolge bleibt der Beleg bis zum wirklichen
+Fortsetzungsabschluss aus. Der native Rückgabeowner bindet endenden
+Runner-Zug, Turnserial, tatsächlichen Abschlussaktionstyp und deren Actor
+auch bei Tag- oder Schaden-/Belohnungsfortsetzung; keine Liste spezieller
+Fähigkeitskennungen entscheidet über die Rückgabe. Der spätere `returned`-Beleg ist ein eigener abgeschlossener Ergebnisstart,
+keine offen gehaltene Spielerwahl, kein weiterer gezählter Play und keine
+Rekonstruktion aus History. Die tatsächliche Quellenfähigkeit und die
+Installationsversion (normale Auswahl oder wirklicher MU-Zwischenschritt)
+bleiben an der bestehenden Pflicht gebunden. Wenn die primäre
+Quell-/Hostzuordnung beschädigt ist, überleben unabhängig belegte
+Rückgabedefinitionen und gehostete Trashdefinitionen als unzugeordnete
+Fakten, nicht als erfundene neue Zuordnung. Wenn der tatsächliche
+Lifecycle die Karte nicht auf die Hand bewegt, entsteht keine erfundene
+Rückgabe und kein Präsentationsfehler darf diese native Auflösung verhindern. Shared-Leser/Sammler und dieselbe ResultList
+verarbeiten beide Belege mit den allgemeinen Diagnose-/Claimgrenzen und
+unveränderten übrigen lokalen Aktionen, Marken und Folgen. Kein neuer
+allgemeiner Hosting-/Suchowner, keine neue kostenlose B12-Familie und keine
+Übertragung auf Test Spin. Lokale Integration/Abnahme bleibt eine separate
+Prüfung.

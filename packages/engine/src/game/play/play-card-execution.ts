@@ -211,6 +211,8 @@ function executePlayEventAction(
   if (host.payment.spendRunnerEventCredits)
     host.payment.spendRunnerEventCredits(creditCost, legalAction);
   else host.payment.spendCredits("runner", creditCost);
+  if (ability?.effects.some(e=>e.kind==="choose_stack_or_trash_program_install"))
+    legalAction.temporaryProgramInstallPaid={credits:creditCost,clicks:legalAction.costs[0]?.clicks??1};
   if (ability?.effects.some(e=>e.kind==="uninstall_programs_search_stack_install"))
     legalAction.payload={...legalAction.payload,directStackInstallPaidCredits:creditCost,directStackInstallPaidClicks:legalAction.costs[0]?.clicks??1};
   if (chosenExposureProfile(ability) || scopedExposureProfile(ability))
@@ -246,6 +248,8 @@ function executePlayEventAction(
       zone: { side: "runner", zone: "heap" },
     };
   }
+  if(legalAction.temporaryProgramInstallPaid)
+    host.state.cardInstances[cardId]!.temporaryProgramInstallOriginVersion=host.state.stateVersion+1;
   payOnPlayInstalledCardCost(host.state, legalAction);
   const resolver = host.events.runnerEventResolver(definition);
   if (

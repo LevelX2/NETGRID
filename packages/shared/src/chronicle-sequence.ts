@@ -12,7 +12,7 @@ export type CompletionDrawPhase = "opened" | "result";
 /** New multi-start producers share this reserved per-transition namespace. */
 export const CHRONICLE_DYNAMIC_START_BASE = 32;
 
-export const CHRONICLE_START_SLOTS = { choice: 0, drawInstall: 1, firstDamage: 2, expose: 3, freeMaintenance: 4, turnStartTagRoll: 5, discardPriceHq: 6, revealedSearchInstall: 7, agendaPurge: 8, directStackInstall: 9 } as const;
+export const CHRONICLE_START_SLOTS = { choice: 0, drawInstall: 1, firstDamage: 2, expose: 3, freeMaintenance: 4, turnStartTagRoll: 5, discardPriceHq: 6, revealedSearchInstall: 7, agendaPurge: 8, directStackInstall: 9, temporaryProgramInstall: 10 } as const;
 
 /** Private continuation provenance; its public part contains no report clock. */
 export type ChronicleFlowCursor = {
@@ -113,9 +113,30 @@ export type DirectStackInstallLocalFacts = {
 };
 
 
+export type TemporaryProgramReturnResult = {
+  sourceDefinitionId: CardDefinitionId;
+  installationOriginStateVersion: number;
+  definitionId: CardDefinitionId;
+  trashedDefinitionIds: CardDefinitionId[];
+};
+export type TemporaryProgramInstallReceipt = {kind:"temporaryProgramInstall"} & (
+  | {phase:"source"; paidCredits:number; paidClicks:number}
+  | {phase:"selection" | "memory"}
+  | {phase:"installed"; zone:"stack" | "heap"; definitionId:CardDefinitionId; creditsPaid:0; shuffled:true; muTrashedDefinitionIds:CardDefinitionId[]}
+  | {phase:"returned"; boundary:{endingSide:"runner";endingTurnSerial:number;completionAction:"end_turn"|"resolve_choice";completionActor:Side};results:TemporaryProgramReturnResult[]}
+);
+export type TemporaryProgramInstallLocalFacts = {
+  sourceDefinitionId:CardDefinitionId;
+  originStateVersion:number;
+  step:number;
+  turnSerial:number;
+  receipt:TemporaryProgramInstallReceipt;
+};
+
 export type ChronicleReceipt =
   | AgendaPurgeReceipt
   | DirectStackInstallReceipt
+  | TemporaryProgramInstallReceipt
   | { kind: "revealedStackInstall"; phase: RevealedStackInstallReceiptPhase }
   | StackInspectionReceipt
   | RevealedSearchInstallReceipt
@@ -237,10 +258,31 @@ function readAgendaPurge(value: Record<string,unknown>): AgendaPurgeReceipt | un
   return {...base,phase,results};
 }
 
+/** Closed receipt. Private choices never name a candidate or selected zone. */
+export function readTemporaryProgramInstallShape(value:unknown):TemporaryProgramInstallReceipt|undefined {
+  if(!record(value)||value.kind!=="temporaryProgramInstall")return;
+  const {kind,phase}=value;
+  if(phase==="source"&&integer(value.paidCredits)&&integer(value.paidClicks)&&fields(value,["kind","phase","paidCredits","paidClicks"]))return {kind,phase,paidCredits:value.paidCredits,paidClicks:value.paidClicks};
+  if((phase==="selection"||phase==="memory")&&fields(value,["kind","phase"]))return {kind,phase};
+  if(phase==="installed"&&(value.zone==="stack"||value.zone==="heap")&&isCardDefinitionId(value.definitionId)&&value.creditsPaid===0&&value.shuffled===true&&Array.isArray(value.muTrashedDefinitionIds)&&value.muTrashedDefinitionIds.every(isCardDefinitionId)&&fields(value,["kind","phase","zone","definitionId","creditsPaid","shuffled","muTrashedDefinitionIds"]))return {kind,phase,zone:value.zone,definitionId:value.definitionId,creditsPaid:0,shuffled:true,muTrashedDefinitionIds:value.muTrashedDefinitionIds};
+  if(phase==="returned"&&Array.isArray(value.results)&&value.results.length&&fields(value,["kind","phase","boundary","results"])){
+    const boundary=value.boundary;
+    if(!record(boundary)||!fields(boundary,["endingSide","endingTurnSerial","completionAction","completionActor"])||boundary.endingSide!=="runner"||!integer(boundary.endingTurnSerial)||(boundary.completionAction!=="end_turn"&&boundary.completionAction!=="resolve_choice")||(boundary.completionActor!=="runner"&&boundary.completionActor!=="corp")||(boundary.completionAction==="end_turn"&&boundary.completionActor!=="runner"))return;
+    const results:TemporaryProgramReturnResult[]=[];
+    for(const result of value.results){
+      if(!record(result)||!fields(result,["sourceDefinitionId","installationOriginStateVersion","definitionId","trashedDefinitionIds"])||!isCardDefinitionId(result.sourceDefinitionId)||!integer(result.installationOriginStateVersion)||result.installationOriginStateVersion===0||!isCardDefinitionId(result.definitionId)||!Array.isArray(result.trashedDefinitionIds)||!result.trashedDefinitionIds.every(isCardDefinitionId))return;
+      results.push({sourceDefinitionId:result.sourceDefinitionId,installationOriginStateVersion:result.installationOriginStateVersion,definitionId:result.definitionId,trashedDefinitionIds:result.trashedDefinitionIds});
+    }
+    if(new Set(results.map(r=>r.installationOriginStateVersion)).size!==results.length)return;
+    return {kind,phase,boundary:{endingSide:boundary.endingSide,endingTurnSerial:boundary.endingTurnSerial,completionAction:boundary.completionAction,completionActor:boundary.completionActor},results};
+  }
+}
+
 function readReceipt(value: unknown): ChronicleReceipt | undefined {
   if (!record(value)) return;
   const { kind, effectId } = value;
   if (kind === "agendaPurge") return readAgendaPurge(value);
+  if (kind === "temporaryProgramInstall") return readTemporaryProgramInstallShape(value);
   if (kind === "directStackInstall") {
     const {phase, definitionId, creditsPaid, reserveSpent, reserveReturned,installCost}=value;
     if(installCost!=="normal"&&installCost!=="two_reserved_credits")return;

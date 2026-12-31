@@ -3763,6 +3763,12 @@
   },
   "Chronicle": {
     "resultList": {
+      "temporarySource": "Choose the source for temporary program installation",
+      "temporarySelection": "Choose a program",
+      "temporaryInstalled": "{program} installed temporarily in the rig for free {origin}",
+      "temporaryReturnTitle": "Temporary program return at turn end:",
+      "temporaryReturnedLocal": "{program} returned from the rig to hand",
+      "temporaryReturned": "{program} returned from the rig to hand with {source}",
       "directUninstall": "Choose two programs to return to the Stack",
       "directReturned": "Returned to the Stack: {cards}",
       "directMemory": "Free memory for the program",

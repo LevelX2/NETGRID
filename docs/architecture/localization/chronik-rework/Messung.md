@@ -354,3 +354,76 @@ Gesamt-/Performance-Nachweis und keine historische Replay-Reparatur.
 Lokale Codex-Abnahme N1: frischer Eingang sowie unabhängige Native-/Hash-/Heap-, Shared-/Public-/Claims- und Web-/Matrixreviews jeweils PASS. Auf exakt angewandtem Originalbaum `feb65f0533abd21b5425f99367f7860770e99445` bestanden 22 gezielte native/Hostfälle,15 Webfälle und zwei angrenzende tatsächliche Heap-Grant-Proben. Beide unveränderten endgültigen Root-Suffixe lokal tatsächlich erneut ausgeführt: Native2/2 und Web11/11 grün; geliefert waren zuvor gültige Native2RED sowie Web10RED/1positive. Die fehlerhaft konstruierte Vorprobe1 bleibt ausgeschlossen. Gelieferte dauerhafte Testdateien nach den temporären Suffixen bytegenau wiederhergestellt; alle37Produkt-/Testblobs entsprechen exakt N1. Die vollständigen gelieferten strikten Typkonfigurationen wurden ausschließlich vom Cloudpräfix auf den eigenen Worktree relokiert: Native24/Web11Roots mit echten Imports, beide ohne Diagnose. Struktur1084/0Zyklen,Choice276,I18n5968/3/74 grün.16Stashes erhalten, einschließlich frisch vollständig geprüfter A+Root-Sicherung; keine frühere A-Fassung abgenommen. Zum Zeitpunkt dieser lokalen Paketabnahme standen der Abgleich mit späterem main, dessen gezielte Prüfungen und Integration noch aus; die anschließenden Ergebnisse stehen im folgenden Absatz. Kein Browser-/Undo-/Gesamt- oder Performancenachweis.
 
 Nach Abgleich mit main `325d8a99e77caf738ea0ab6617c7d05c20db119c` wurden32eigene und129fremde disjunkte Pfade exakt erhalten. Neun gemeinsame Dateien bewahren beide Änderungen; ein Testimportkonflikt hält den N1-Reader und den durch main verschobenen Replay-Helfer, ohne Assertionsänderung. Neuer unabhängiger kombinierter Produktreview PASS. Auf Indexbaum `848ea8a2a46b7e155e7ea58613813c38b94d690b` bestanden erneut22Native-/Hostfälle,15Webfälle,zweiHeap-Nachbarn sowie unveränderte Root2Native/11Web. Beide identischen gerichteten strikten Native24-/Web11-Konfigurationen ohne Diagnose; Struktur1089/0Zyklen,Choice276,I18n5969/3/74. Die tatsächlichen Testsuffixe anschließend bytegenau entfernt. Modell: fremder main138/27782 → gemeinsam138/27889, eigener Anteil+107; gegenüber fester Paketbasis fremde+9 und eigene+107, insgesamt+2212 zum ursprünglichen Ausgang25677. Keine Gesamtreduktion. Anschließende Änderungen betreffen ausschließlich Dokumentation; dieselben gebundenen Produkt-/Prüfquellen bleiben maßgeblich. Keine neue Gesamt-, Browser-, Undo- oder Performanceabnahme.
+
+
+### CHR-06b.13 – temporäre Programminstallation und spätere Zugendrückgabe
+
+Der lokale N2-Prüfstand basiert auf Commit `ea08b3ab219f82905b674a5185eaf600dd0f6f07`
+mit Baum `ec57e2a181ac2b5e961522ec031dfb3fed79480f`.
+Der vollständig gelieferte Produkt-/Testbaum ist
+`25aa3af64d84bb3cbb22c1f494d465a2bf5e2c23`; die folgende Dokumentationspflege
+ändert seine Produkt- und Prüfquellen nicht. A und N1 wurden nicht abgenommen.
+Originale, Befehle, vollständige Rohlogs und Wiederherstellungsnachweise
+bleiben im privaten Prüfbestand; sie sind keine weitere führende Projektfassung.
+
+**Geprüfter Ablauf.** Der vorhandene temporäre Stack-/Heap→Rig-Owner bindet
+tatsächliches bezahltes Play, aktuelle Grip-/Heap-Grant-Herkunft, Quellplatzierung,
+Pflichtquellenwahl, private Programmwahl, MU-Trash und kostenlose Installation
+mit tatsächlichem Mischen. Zwei echte Nutzungen, getrennte Pool-/Kartenzahlung,
+verdeckte Kandidaten und widersprüchliche Herkunfts-/Auswahlbindungen sind geprüft.
+Aktuelle Rückgabepflichten einschließlich Anker werden vor jeder Lifecycle-Mutation
+gemeinsam validiert. Dualverlust oder eine beschädigte Pflicht unter gültigen
+Pflichten lehnt atomar ab: vollständiger Input, Ergebniszustand, Choice, Journal,
+Version und beide Spielersichten bleiben gleich.
+
+Tatsächliche spätere Rückgaben und verschachtelte Gastfolgen werden einmalig
+ausgewiesen. Echte angebotene Tag-/Schadens-/Belohnungsfortsetzungen, Gast- und
+Hostabreise sowie Microtech-Speicherung, Rückholung und Neuinstallation belegen
+auch die tatsächliche Nicht-Rückgabe. Vorbereitete Positionen sind synthetisch;
+anschließende angebotene Aktionen und Replays sind tatsächlich ausgeführt.
+Direkte Ownerproben bleiben davon getrennt.
+
+**Lokale Ergebnisse auf exakt N2.** 31/31 Native, 11/11 angrenzende
+Sneak-Preview-Fälle (39 andere übersprungen), 26/26 Web und 1/1 historische
+Web-Variante (222 andere übersprungen): insgesamt 69 gezielte Dauerfälle.
+Zusätzlich getrennt ausgeführt: ursprüngliche zehn unveränderte Rootproben
+10/10 grün sowie zwölf unveränderte V2-Aliasgegenproben 12/12 grün.
+Dieselben V2-Eingaben waren auf N1 12/12 rot; jede erreicht zuvor gültige native
+Positivkontrollen und unabhängige Installations-/MU-Fakten. Beide temporären
+Suffixe wurden bytegenau entfernt und der permanente N2-Testblob bestätigt.
+Ungültige Syntax-/Prüfskript-Vorstarts werden nicht als Produktgegenbelege gezählt.
+
+Vollständige geordnete RowDTOs und tatsächlich gerenderte Zeilen, Überschriften,
+Diagnosen und Aktionsbadges sind in DE/EN/FR für Runner, Korp und serverprojizierten
+Beobachter in simple/medium/full gegen unabhängige Sollwerte geprüft.
+Live und tatsächliches `replay.state`, JSON, Ausschnitte, Teilhistorie,
+identische/widersprüchliche Delivery, Revision und getrennte gleiche Folgen
+sind berücksichtigt. Die neue sichtbare Aliasmatrix umfasst Stack/Heap ×
+flach/targets/amounts × passende/fremde `installedCardDefinitionId`.
+`searchedZone` wird separat nativ negativ geprüft; dafür gibt es keinen
+separaten gerenderten Einzelfall. Der statische Webreview fand keinen abweichenden
+Ausgabe-, Claim- oder Lokalisierungspfad. Daraus wird keine vollständige
+sichtbare `searchedZone`-Einzelfallabdeckung abgeleitet.
+
+Strikte Paketoptionen mit expliziten 25 Native- bzw. 13 Web-Einstiegsdateien
+und ihren tatsächlichen Imports: jeweils Exit 0 ohne Diagnose.
+Engine-Struktur 1092 Produktionsmodule/0 relative Zyklen, ChoiceSource 276,
+I18n 5975 Nachrichten/3 Sprachen/74 Oberflächen: lokal bestanden.
+Direkte Einstiegspunkte: `packages/engine/src/index-tests/mechanics/temporary-program-return.test.ts`,
+die sechs Sneak-Preview-Nachbarn unter `game/hidden-zone/`,
+`apps/web/app/temporary-program-install-chronicle.test.tsx`,
+`apps/web/features/chronicle/temporary-program-return.test.tsx` und der benannte
+historische Fall in `apps/web/app/chronicle.test.ts`.
+Die [Testregeln](../../../runbooks/testing.md) bestimmen die gezielte Auswahl.
+
+**Umfang und Grenzen.** 138 Modell-TS/TSX-Dateien ohne Tests,
+27.889 → 27.993 physische Zeilen: eigener Zuwachs 104, insgesamt +2316
+gegenüber dem ursprünglichen Ausgang 25.677. Keine Gesamtreduktion und keine
+Verlagerung als Einsparung. Produkt 34 Pfade +629/−88, Tests/Fixtures 5 Pfade
++881/−147; Dokumentation wird nach dieser Konsolidierung getrennt im finalen
+Diff bilanziert. Keine neue Engine- oder Web-Produktänderung gegenüber N1;
+die Produktkorrektur betrifft allein den gemeinsamen Shared-Leser.
+Keine allgemeine Hostingmigration, historische Replay-Reparatur, Test-Spin-
+Umstellung, interaktive Browser-, CI-, Undo-, Performance- oder Gesamtabnahme.
+Die gebundene N2-Fassung ist lokal unabhängig fachlich abgenommen.
+Die anschließende Git-Integration wird getrennt im Projektstand geführt.

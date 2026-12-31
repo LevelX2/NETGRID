@@ -1,3 +1,6 @@
+import { temporaryProgramInstallSourceOptions } from "./temporary-program-install-targets";
+export { temporaryProgramInstallableProgramIds, temporaryProgramInstallSourceOptions } from "./temporary-program-install-targets";
+import { bindTemporaryProgramInstall, reportTemporaryProgramInstall } from "./temporary-program-install-origin";
 import { bindDirectStackInstall, reportDirectStackInstall, startDirectStackInstallCursor } from "./direct-stack-install-chronicle";
 import { deckSearchOrder } from "./deck-search-order";
 import { reportRevealedStackInstall } from "./revealed-stack-install-chronicle";
@@ -475,6 +478,10 @@ export function startStackOrTrashProgramInstallActivation(
     sourceCardId: input.sourceCardId,
     sourceDefinitionId: input.sourceDefinitionId,
   });
+  const binding=bindTemporaryProgramInstall(host.state,host.legalAction,input.sourceCardId,input.sourceDefinitionId);
+  host.state.pendingChoice!.temporaryProgramInstallOrigin=binding.origin;
+  host.state.pendingChoice!.temporaryProgramInstallChronicle=binding.cursor;
+  reportTemporaryProgramInstall(host.state,host.legalAction,binding,{kind:"temporaryProgramInstall",phase:"source",paidCredits:binding.origin.paidCredits,paidClicks:binding.origin.paidClicks});
   const payload = {
     hiddenZoneBarrier: true,
     hiddenZoneAction: "p3_38_stack_or_trash_program_install_source_choice",
@@ -653,32 +660,6 @@ export function startHiddenStackProgramInstallActivation(
       };
     }),
   });
-}
-
-export function temporaryProgramInstallableProgramIds(
-  host: HiddenZoneSearchActivationBaseHost,
-  zone: SearchInstallSourceZone,
-): CardInstanceId[] {
-  const source =
-    zone === "heap" ? host.state.runner.heap : host.state.runner.stack;
-  return source.filter((cardId) => {
-    const definition = host.cards.definitionFor(cardId);
-    return (
-      definition.type === "program" &&
-      host.install.canInstallRunnerProgramFromZone(cardId, zone, "free")
-    );
-  });
-}
-
-export function temporaryProgramInstallSourceOptions(
-  host: HiddenZoneSearchActivationBaseHost,
-): ChoiceRequest["options"] {
-  const options: ChoiceRequest["options"] = [];
-  if (temporaryProgramInstallableProgramIds(host, "heap").length > 0)
-    options.push({ id: "source_heap", label: "Heap", value: "heap" });
-  if (temporaryProgramInstallableProgramIds(host, "stack").length > 0)
-    options.push({ id: "source_stack", label: "Stack", value: "stack" });
-  return options;
 }
 
 export function startTemporaryProgramInstallSourceActivation(

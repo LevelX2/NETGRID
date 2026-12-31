@@ -3763,6 +3763,12 @@
   },
   "Chronicle": {
     "resultList": {
+      "temporarySource": "Quelle für die temporäre Programminstallation auswählen",
+      "temporarySelection": "Programm auswählen",
+      "temporaryInstalled": "{program} kostenlos und temporär {origin} im Rig installiert",
+      "temporaryReturnTitle": "Temporäre Programmrückgabe am Zugende:",
+      "temporaryReturnedLocal": "{program} vom Rig auf die Hand zurückgenommen",
+      "temporaryReturned": "{program} mit {source} vom Rig auf die Hand zurückgenommen",
       "directUninstall": "Zwei Programme für die Rückgabe in den Stack wählen",
       "directReturned": "In den Stack zurückgelegt: {cards}",
       "directMemory": "Speicher für das Programm freimachen",

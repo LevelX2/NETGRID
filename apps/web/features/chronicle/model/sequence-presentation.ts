@@ -12,7 +12,7 @@ import {
   type PublicGameEvent,
 } from "@netgrid/shared";
 import { discardPriceHqFacts, discardPriceHqTitles, isCompletedDiscardPriceHqReview } from "./chronicle-discard-price-hq";
-import { chronicleResultListPresentation, hasRevealedSearchInstallClaim, revealedSearchInstallRenderable, hasStackInspectionPrimary, hasStackInspectionClaim, stackInspectionRenderable, revealedStackInstallRenderable, hasChosenExposureClaim, chosenExposurePart, hasAgendaPurgeClaim, agendaPurgePart, hasDirectStackInstallClaim, directStackInstallPart } from "./result-list";
+import { chronicleResultListPresentation, hasRevealedSearchInstallClaim, revealedSearchInstallRenderable, hasStackInspectionPrimary, hasStackInspectionClaim, stackInspectionRenderable, revealedStackInstallRenderable, hasChosenExposureClaim, chosenExposurePart, hasAgendaPurgeClaim, agendaPurgePart, hasDirectStackInstallClaim, directStackInstallPart, hasTemporaryProgramInstallClaim, temporaryProgramInstallPart } from "./result-list";
 import { hasRevealedStackInstallClaim, type ChoiceEvent } from "./resolved-choices";
 import { turnStartTagRollReceipts, turnStartTagRollRejectedClaims, turnStartTagRollConflictAt, turnStartTagRollReceivedPresentation } from "./chronicle-turn-start-order";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
@@ -125,7 +125,8 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     const hasChosenExposure = hasChosenExposureClaim(event);
     const hasAgendaPurge = hasAgendaPurgeClaim(event);
     const hasDirectStack=hasDirectStackInstallClaim(event);
-    if (!hasSearch && !hasHq && !hasInspection && !hasStackReveal && !hasChosenExposure && !hasAgendaPurge && !hasDirectStack && !gain && !withdrawal && !p.chronicleParts && !p.crashEverettChoiceOpened && p.crashEverettDisposition === undefined && !hasRoll) continue;
+    const hasTemporaryProgram=hasTemporaryProgramInstallClaim(event);
+    if (!hasSearch && !hasHq && !hasInspection && !hasStackReveal && !hasChosenExposure && !hasAgendaPurge && !hasDirectStack && !hasTemporaryProgram && !gain && !withdrawal && !p.chronicleParts && !p.crashEverettChoiceOpened && p.crashEverettDisposition === undefined && !hasRoll) continue;
     const order = byEventId.get(eventId)?.map(step => step.part.receipt.kind) ?? [];
     const claims = Array.isArray(p.chronicleParts)
       ? p.chronicleParts.map(part => part?.receipt?.kind) : [];
@@ -152,6 +153,7 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
       else if (!part || !revealedStackInstallRenderable(event,part,cards,language)) diagnose("invalid_receipt");
     }
     if(hasDirectStack){if(!claims.includes("directStackInstall"))diagnose("invalid_part");else if(!directStackInstallPart(event))diagnose("invalid_receipt");}
+    if(hasTemporaryProgram){if(!claims.includes("temporaryProgramInstall"))diagnose("invalid_part");else if(!temporaryProgramInstallPart(event))diagnose("invalid_receipt");}
     if (hasAgendaPurge) {
       if (!claims.includes("agendaPurge")) diagnose("invalid_part");
       else if (!agendaPurgePart(event,cards,language)) diagnose("invalid_receipt");

@@ -1,3 +1,4 @@
+import { requireTemporaryProgramInstall, reportTemporaryProgramInstall, temporaryProgramPhase, type TemporaryProgramBinding } from "./temporary-program-install-origin";
 import { requireDirectStackInstall, reportDirectStackInstall } from "./direct-stack-install-chronicle";
 import { assertRevealedStackInstallMemoryBinding, requireRevealedStackInstallCursor, reportRevealedStackInstall } from "./revealed-stack-install-chronicle";
 import {
@@ -687,6 +688,7 @@ function handleTemporaryProgramInstallSourceChoice(
   host: HiddenZoneSearchChoiceHandlerHost,
 ): HiddenZoneChoiceHandlerResult {
   const { choice } = host;
+  const binding=requireTemporaryProgramInstall(host.state,choice,"source",host.install.temporaryProgramInstallableProgramIds);
   const bindings = readChoiceBindings(
     choice.source,
     "p3_38.stack_or_trash_program_install_source",
@@ -710,6 +712,11 @@ function handleTemporaryProgramInstallSourceChoice(
     sourceCardId,
     sourceDefinitionId,
   });
+  const next=host.state.pendingChoice!;
+  next.temporaryProgramInstallOrigin=binding.origin;
+  next.temporaryProgramInstallChronicle=binding.cursor;
+  next.temporaryProgramInstallZone=selectedSource;
+  reportTemporaryProgramInstall(host.state,host.legalAction,binding,{kind:"temporaryProgramInstall",phase:"selection"});
   host.legalAction.payload = {
     ...(host.legalAction.payload ?? {}),
     hiddenZoneBarrier: true,
@@ -726,8 +733,11 @@ function handleTemporaryProgramInstallSourceChoice(
 
 function handleTemporaryProgramInstallChoice(
   host: HiddenZoneSearchChoiceHandlerHost,
+  resumed?: TemporaryProgramBinding,
+  muTrashedDefinitionIds:CardDefinitionId[]=[],
 ): HiddenZoneChoiceHandlerResult {
   const { choice } = host;
+  const binding=resumed??(temporaryProgramPhase(choice)?requireTemporaryProgramInstall(host.state,choice,"program",host.install.temporaryProgramInstallableProgramIds):undefined);
   const selectedCardId = selectedChoiceCardIds(choice, host.playerAction)[0];
   const selectedDefinition =
     selectedCardId && host.state.cardInstances[selectedCardId]
@@ -745,7 +755,10 @@ function handleTemporaryProgramInstallChoice(
     host,
     plan.selectedCardId,
   );
-  if (deferred) return deferred;
+  if (deferred) {
+    if(binding){const next=host.state.pendingChoice!;next.temporaryProgramInstallOrigin=binding.origin;next.temporaryProgramInstallChronicle=binding.cursor;next.temporaryProgramInstallZone=plan.sourceZone;next.temporaryProgramInstallSelection={programId:plan.selectedCardId,definitionId:plan.selectedCardDefinitionId,originalChoiceId:choice.choiceId,originalChoiceSource:choice.source};reportTemporaryProgramInstall(host.state,host.legalAction,binding,{kind:"temporaryProgramInstall",phase:"memory"});}
+    return deferred;
+  }
   const execution = executeFreeProgramInstallPlan({
     plan: createTemporaryProgramFreeInstallInput(plan),
     callbacks: {
@@ -756,15 +769,22 @@ function handleTemporaryProgramInstallChoice(
   const postInstall = createTemporaryProgramInstallPostInstallSideEffectPlan({
     execution,
     sourceCardDefinitionId: plan.sourceDefinitionId,
+    ...(binding&&{chronicle:{sourceDefinitionId:binding.origin.sourceDefinitionId,sourceAbilityId:binding.origin.sourceAbilityId,installationOriginStateVersion:binding.origin.originStateVersion,installedStateVersion:host.state.stateVersion+1,turnSerial:binding.origin.turnSerial,definitionId:plan.selectedCardDefinitionId}}),
   });
   applyTemporaryProgramInstallReturnPlan(postInstall, {
     recordTemporaryReturn: (record) => {
       host.state.temporaryProgramInstallReturns ??= [];
       host.state.temporaryProgramInstallReturns.push(record);
+      if(record.chronicle)host.state.cardInstances[record.cardId]!.temporaryProgramReturnAnchor={originStateVersion:record.chronicle.installationOriginStateVersion,installedStateVersion:record.chronicle.installedStateVersion};
     },
   });
   if (execution.shuffleNeeded)
     host.shuffleRunnerStack([44, choice.stateVersion]);
+  if(binding){
+    if(!host.state.runner.rig.programs.includes(execution.installedProgramId)||!execution.shuffleNeeded)throw Error("temporary_program_install_result_invalid");
+    delete host.state.cardInstances[binding.origin.sourceCardId]!.temporaryProgramInstallOriginVersion;
+    reportTemporaryProgramInstall(host.state,host.legalAction,binding,{kind:"temporaryProgramInstall",phase:"installed",zone:plan.sourceZone,definitionId:plan.selectedCardDefinitionId,creditsPaid:0,shuffled:true,muTrashedDefinitionIds});
+  }
   const sourceTitle = plan.sourceCardId
     ? host.cards.definitionFor(plan.sourceCardId).title
     : undefined;
@@ -1448,6 +1468,7 @@ function handleHiddenSearchProgramInstallMemoryChoice(
     const original=readCompleteChoiceBindings(originalChoiceSource,"p3_38.search_stack_install");
     if(!binding || binding.programId!==targetCardId || binding.definitionId!==targetDefinition.id || binding.originalChoiceId!==selection.continuation.originalChoiceId || binding.originalChoiceSource!==originalChoiceSource || original?.sourceCardId!==direct.origin.sourceCardId || original.sourceDefinitionId!==direct.origin.sourceDefinitionId || original.installCost!==direct.origin.installCost || original.filter!=="program" || original.shuffle!=="shuffle" || original.stateVersion!==host.state.stateVersion-1 || binding.fullPrice!==host.install.quoteDirectStackInstallPrice?.(targetCardId,direct.origin.installCost)) throw Error("direct_stack_install_memory_invalid");
   }
+  const temporary=temporaryProgramPhase(host.choice)?requireTemporaryProgramInstall(host.state,host.choice,"memory",host.install.temporaryProgramInstallableProgramIds):undefined;
   const trashedDefinitionIds = selection.trashCardIds.map(
     (cardId) => host.cards.definitionFor(cardId).id,
   );
@@ -1476,7 +1497,7 @@ function handleHiddenSearchProgramInstallMemoryChoice(
       },
     },
   };
-  const continued=direct?handleSearchStackInstallChoice(resumedHost,direct):handleHiddenZoneSearchChoice(resumedHost);
+  const continued=direct?handleSearchStackInstallChoice(resumedHost,direct):temporary?handleTemporaryProgramInstallChoice(resumedHost,temporary,trashedDefinitionIds):handleHiddenZoneSearchChoice(resumedHost);
   if (continued.resolvedPayload?.installDeferredForMemory === true)
     throw new Error(
       "Die MU-Installation konnte nach dem Trash nicht fortgesetzt werden.",

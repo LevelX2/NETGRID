@@ -1,3 +1,4 @@
+import { canCanonicalizeTemporaryProgramInstallCursor } from "./game/hidden-zone/temporary-program-install-origin";
 import { canCanonicalizeDirectStackInstallCursor } from "./game/hidden-zone/direct-stack-install-chronicle";
 import {
   DEFAULT_TRACE_RULES_PROFILE,
@@ -227,6 +228,9 @@ export function stripEventLogForHash(state: GameState): unknown {
   const direct = state.pendingChoice;
   const directStackInstallProjection = direct && canCanonicalizeDirectStackInstallCursor(state)
     ? (()=>{const {directStackInstallChronicle:_presentation,...mechanics}=direct;return {pendingChoice:mechanics};})() : {};
+  const temporary = state.pendingChoice;
+  const temporaryProgramInstallProjection = temporary && canCanonicalizeTemporaryProgramInstallCursor(state)
+    ? (()=>{const {temporaryProgramInstallChronicle:_presentation,...mechanics}=temporary;return {pendingChoice:mechanics};})() : {};
   const stackInspectionChoice = state.pendingChoice;
   const stackInspectionProjection = stackInspectionChoice?.stackInspectionOrigin &&
     (isChoiceSourceOf(stackInspectionChoice.source, "p3_37.look_top_stack_take_matching") ||
@@ -263,6 +267,7 @@ export function stripEventLogForHash(state: GameState): unknown {
     ...scopedExposureProjection,
     ...purgeProjection,
     ...directStackInstallProjection,
+    ...temporaryProgramInstallProjection,
     ...stackInspectionProjection,
     ...revealedStackChoiceProjection,
     ...parkedRevealedStackProjection,

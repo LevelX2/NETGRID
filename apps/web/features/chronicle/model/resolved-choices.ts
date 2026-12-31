@@ -38,6 +38,7 @@ export type ChoiceEvent = PublicGameEvent & {
   chosenExposurePrimaryHandled?: true;
   agendaPurgePrimaryHandled?: true;
   directStackInstallPrimaryHandled?: true;
+  temporaryProgramInstallPrimaryHandled?: true;
   hqBreachExposurePrimaryHandled?: true;
   /** Exact effects already represented by a verified primary receipt of this event. */
   primaryClaimedEffectIds?: ReadonlySet<number>;
@@ -778,7 +779,7 @@ function projectSearch({
 }: ChoicePair) {
   // The native revealed Stack-to-Grip flow (with or without an install grant)
   // remains the owner even if its presentation marker itself is damaged.
-  if ([p, q].some(payload => payload.directStackInstallPhase!==undefined || payload.directStackInstallLocal!==undefined || payload.hiddenZoneAction==="p3_38_search_stack_install" || payload.revealedSearchInstall === true || payload.drawInstallFromSearch === true ||
+  if ([p, q].some(payload => payload.temporaryProgramInstallPhase!==undefined || payload.temporaryProgramInstallLocal!==undefined || payload.hiddenZoneAction==="p3_38_stack_or_trash_program_install_source_choice" || payload.hiddenZoneAction==="p3_38_stack_or_trash_program_install_source_selected" || payload.hiddenZoneAction==="p3_38_stack_or_trash_program_install" || (Array.isArray(payload.chronicleParts)&&payload.chronicleParts.some(part=>part?.receipt?.kind==="temporaryProgramInstall")) || payload.directStackInstallPhase!==undefined || payload.directStackInstallLocal!==undefined || payload.hiddenZoneAction==="p3_38_search_stack_install" || payload.revealedSearchInstall === true || payload.drawInstallFromSearch === true ||
     (Array.isArray(payload.chronicleParts) && payload.chronicleParts.some(part => part?.receipt?.kind === "revealedSearchInstall")))) return;
 
   if (

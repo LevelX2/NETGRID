@@ -1,3 +1,4 @@
+import { temporaryProgramInstallBindingError } from "./hidden-zone/temporary-program-install-origin";
 import { directStackInstallBindingError } from "./hidden-zone/direct-stack-install-chronicle";
 import { revealedStackInstallBindingError } from "./hidden-zone/revealed-stack-install-chronicle";
 import { createChronicleOutputContext, type ChronicleOutputContext } from "../mechanics/chronicle-output-context";
@@ -197,6 +198,8 @@ export function buildApplyAction(
 ): EngineResult {
   const scopeError = validateActionScope(state, playerAction);
   if (scopeError) return scopeError;
+  const temporaryError=temporaryProgramInstallBindingError(state);
+  if(temporaryError)return fail(state,"ERR_INVALID_TARGET",temporaryError);
   const directStackError=directStackInstallBindingError(state);
   if(directStackError)return fail(state,"ERR_INVALID_TARGET",directStackError);
   const revealedStackError = revealedStackInstallBindingError(state);
@@ -273,6 +276,8 @@ export function applyMatchActionOffer(
     throw new Error("ApplyActionCore-Host ist nicht initialisiert.");
   const scopeError = validateActionScope(state, input);
   if (scopeError) return scopeError;
+  const temporaryError=temporaryProgramInstallBindingError(state);
+  if(temporaryError)return fail(state,"ERR_INVALID_TARGET",temporaryError);
   const directStackError=directStackInstallBindingError(state);
   if(directStackError)return fail(state,"ERR_INVALID_TARGET",directStackError);
   const revealedStackError = revealedStackInstallBindingError(state);

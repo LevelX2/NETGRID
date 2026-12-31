@@ -1575,6 +1575,7 @@ export function chronicleEventSupplement(
   if (
     event.choiceSummary?.kind !== "search" &&
     !event.directStackInstallPrimaryHandled &&
+    !event.temporaryProgramInstallPrimaryHandled &&
     !(event.revealedStackInstallPrimaryHandled && !event.revealedStackInstallPrimaryAccepted && p.hiddenZoneAction === "p3_38_look_top_stack_show_to_corp_then_install_matching") &&
     !(event.stackInspectionPrimaryHandled && (p.hiddenZoneAction === "p3_37_look_top_stack_take_matching" || p.hiddenZoneAction === "stack_inspection_remainder")) &&
     (boolean(p, "shuffled") === true ||

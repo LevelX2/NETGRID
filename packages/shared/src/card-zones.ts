@@ -38,6 +38,10 @@ export type CardInstance = {
   corpHostedArchivesIce?: true;
   /** Public Prep source retained for an already-bound continuation after removal. */
   playedFromHeapTurnSerial?: number;
+  /** Private current paid Prep continuation. Cleared on completion or departure. */
+  temporaryProgramInstallOriginVersion?: number;
+  /** Private actual temporary installation authority; ends on native departure. */
+  temporaryProgramReturnAnchor?: {originStateVersion:number;installedStateVersion:number};
   instanceId: CardInstanceId;
   definitionId: CardDefinitionId;
   owner: Side;

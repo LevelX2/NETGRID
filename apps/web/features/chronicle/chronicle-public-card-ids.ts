@@ -7,6 +7,7 @@ import {
 } from "./model/card-ids";
 import {
   isCardDefinitionId,
+  readTemporaryProgramInstallIndependentFacts, readTemporaryProgramInstallLocal, readTemporaryProgramInstallReceipt, readPublicChroniclePart,
   type CardDefinitionId,
   type PublicGameEvent,
 } from "@netgrid/shared";
@@ -28,7 +29,26 @@ export function publicChronicleCardDefinitionIds(
   if (breakCostReceiptProblem(event) || rewind === "invalid") return [];
   const breakCost = breakCostReceipt(event);
   const ids = new Set<CardDefinitionId>();
-  collectPublicCardDefinitionIds(event.publicPayload, ids);
+  const payload=event.publicPayload;
+  const temporary=payload.temporaryProgramInstallPhase!==undefined||payload.temporaryProgramInstallLocal!==undefined||payload.hiddenZoneAction==="p3_38_stack_or_trash_program_install_source_choice"||payload.hiddenZoneAction==="p3_38_stack_or_trash_program_install_source_selected"||payload.hiddenZoneAction==="p3_38_stack_or_trash_program_install"||(Array.isArray(payload.chronicleParts)&&payload.chronicleParts.some(part=>part?.receipt?.kind==="temporaryProgramInstall"));
+  if(temporary){
+    const scoped:PublicGameEvent["publicPayload"]={...payload,targets:{...payload.targets},amounts:{...payload.amounts}};
+    for(const key of ["installedProgramDefinitionId","installedCardDefinitionId","publicRevealDefinitionId","publicRevealDefinitionIds","publicRevealTitles","returnedCardDefinitionIds","trashedCardDefinitionIds"] as const){delete scoped[key];delete scoped.targets?.[key];delete scoped.amounts?.[key];}
+    const local=readTemporaryProgramInstallIndependentFacts(event);
+    const openingCardProven=event.type==="play_event"&&!!local.payment;
+    const sourceProven=event.type==="play_event"?openingCardProven&&payload.sourceDefinitionId===payload.cardDefinitionId&&(payload.targets?.sourceDefinitionId===undefined||payload.targets.sourceDefinitionId===payload.sourceDefinitionId)&&(payload.amounts?.sourceDefinitionId===undefined||payload.amounts.sourceDefinitionId===payload.sourceDefinitionId):!!readTemporaryProgramInstallLocal(event);
+    if(!openingCardProven){delete scoped.cardDefinitionId;delete scoped.targets?.cardDefinitionId;delete scoped.amounts?.cardDefinitionId;}
+    if(!sourceProven){delete scoped.sourceDefinitionId;delete scoped.targets?.sourceDefinitionId;delete scoped.amounts?.sourceDefinitionId;}
+    collectPublicCardDefinitionIds(scoped,ids);
+    if(local.installed)ids.add(local.installed.definitionId);
+    for(const id of local.muTrashedDefinitionIds??[])ids.add(id);
+    for(const id of local.returnedDefinitionIds??[])ids.add(id);
+    const parts=(Array.isArray(payload.chronicleParts)?payload.chronicleParts:[]).filter(part=>part?.receipt?.kind==="temporaryProgramInstall");
+    const part=parts.length===1?readPublicChroniclePart(parts[0]):undefined;
+    const receipt=part&&readTemporaryProgramInstallReceipt(event,part);
+    if(receipt?.phase==="returned")for(const entry of receipt.results){ids.add(entry.sourceDefinitionId);ids.add(entry.definitionId);for(const id of entry.trashedDefinitionIds)ids.add(id);}
+    for(const id of local.hostTrashedDefinitionIds??[])ids.add(id);
+  }else collectPublicCardDefinitionIds(payload, ids);
   if (rewind) {
     ids.add(rewind.sourceDefinitionId);
     if (rewind.stage !== "miss" && rewind.target.kind === "installed" && rewind.target.definitionId !== undefined)
@@ -73,7 +93,7 @@ function collectPublicCardDefinitionIds(
   }
   for (const [key, entry] of Object.entries(value)) {
     // Only the original receipt can disclose a card, never its sequence reference.
-    if (key === "chronicleParts" || key === "breakCostReceipt" || key === "rezzedIceRewind") continue;
+    if (key === "chronicleParts" || key === "temporaryProgramInstallLocal" || key === "breakCostReceipt" || key === "rezzedIceRewind") continue;
     if (key.endsWith("DefinitionId") && isCardDefinitionId(entry)) {
       ids.add(entry);
     } else if (key.endsWith("DefinitionIds")) {

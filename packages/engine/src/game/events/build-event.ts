@@ -501,6 +501,18 @@ export function buildEventWithHost(
   const revealedStackInstallPart = publicRevealedStackInstallPart(state, legalAction);
   if (revealedStackInstallPart) publicPayload.chronicleParts = [...(publicPayload.chronicleParts ?? []), revealedStackInstallPart]
     .sort((left,right) => left.originStateVersion - right.originStateVersion || left.startId - right.startId);
+  const temporary=legalAction.temporaryProgramInstallChronicle;
+  if(temporary){
+    const {cursor,receipt,sourceDefinitionId}=temporary;
+    const completed=receipt.phase==="installed"||receipt.phase==="returned";
+    const part=readPublicChroniclePart({originStateVersion:cursor.originStateVersion,startId:cursor.startId,step:cursor.step,owner:"runner",sourceDefinitionId,status:completed?"completed":"open",receipt});
+    if(!part||cursor.startId!==CHRONICLE_START_SLOTS.temporaryProgramInstall||cursor.lastReportedStateVersion!==state.stateVersion||cursor.originStateVersion+cursor.step!==state.stateVersion)throw Error("public_temporary_program_install_invalid");
+    if(!completed && (state.pendingChoice?.temporaryProgramInstallOrigin?.sourceDefinitionId!==sourceDefinitionId||state.pendingChoice.temporaryProgramInstallChronicle?.step!==cursor.step))throw Error("public_temporary_program_install_unbound");
+    publicPayload.temporaryProgramInstallPhase=receipt.phase;
+    publicPayload.temporaryProgramInstallLocal={sourceDefinitionId,originStateVersion:cursor.originStateVersion,step:cursor.step,turnSerial:state.turnSerial!,receipt};
+    if(receipt.phase!=="returned") publicPayload.sourceDefinitionId=sourceDefinitionId;
+    publicPayload.chronicleParts=[...(publicPayload.chronicleParts??[]),part].sort((a,b)=>a.originStateVersion-b.originStateVersion||a.startId-b.startId);
+  }
   const direct=legalAction.directStackInstallChronicle;
   if(direct) {
     const {cursor,receipt,sourceDefinitionId}=direct;
