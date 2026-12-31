@@ -13,9 +13,12 @@ import {
   applyChoice,
   toRunnerTurn,
   v181CardReleaseGame,
+  onrV1Game,
 } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { hiddenTwin } from "../../../../packages/engine/src/test-fixtures/hidden-information-twin";
-import { addRezzedCorpIceForTest } from "../../../../packages/engine/src/test-fixtures/index-test-helpers";
+import { dreffVortexFixture, progressDreffVortex } from "../../../../packages/engine/src/test-fixtures/dreff-vortex";
+import { chronicleServerLabel } from "./model/chronicle-public-location";
+import { addRezzedCorpIceForTest, addCorpCardToHqForTest, addRezzedCorpRootForTest } from "../../../../packages/engine/src/test-fixtures/index-test-helpers";
 import { projectEngineEventToPublicEvent } from "../../../server/src/event-projection";
 import { spectatorEvent } from "../../../server/src/spectator-view";
 import {
@@ -504,3 +507,276 @@ function checkDeflection(
     }
   }
 }
+
+it("renders Dreff's actual temporary Vortex redirect without claiming passage or run end", () => {
+  const f = dreffVortexFixture("r1");
+  const after = applyChoice(f.opened, "corp", "server_r2");
+  const replay = replayEvents(
+    f.initial,
+    after.eventLog.slice(f.initial.eventLog.length),
+  );
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(after));
+  const decisionId = after.eventLog.at(-1)!.eventId;
+  for (const viewer of ["runner", "corp", "observer"] as const) {
+    const read = (state: GameState) =>
+      viewer === "observer"
+        ? state.eventLog
+            .slice(-2)
+            .map((e) => spectatorEvent(projectEngineEventToPublicEvent(e)))
+        : getPlayerView(state, viewer).publicEvents.slice(-2);
+    const events = read(after);
+    expect(read(replay.state)).toEqual(events);
+    const decision = events.at(-1)!;
+    expect(decision.eventId).toBe(decisionId);
+    expect(decision.publicPayload).toMatchObject({
+      deflectedRun: true,
+      selectedServerId: "r2",
+      paidCredits: 2,
+      temporaryEncounterTrashed: true,
+      temporaryIceDefinitionId: 19,
+    });
+    expect(
+      decision.publicPayload.successfulRunFinalizedAfterIntervention,
+    ).not.toBe(true);
+    for (const locale of ["de", "en", "fr"] as const) {
+      const t = createTranslator({
+        locale,
+        messages: messages[locale],
+        namespace: "Chronicle",
+        onError(e) {
+          throw e;
+        },
+      }) as unknown as ChronicleTranslate;
+      const ids = events.flatMap(publicChronicleCardDefinitionIds);
+      const catalog = Object.fromEntries(
+        cards
+          .filter((c) => ids.includes(c.cardDefinitionId))
+          .map((c) => [
+            c.cardDefinitionId,
+            { title: c.localizations?.[locale]?.title ?? c.title },
+          ]),
+      );
+      const source = catalog[19]!.title;
+      const fort = chronicleServerLabel("r2", t);
+      const subject = t(viewer === "corp" ? "actor.you" : "actor.corp");
+      const items = withChroniclePresentationForTest(
+        decision,
+        (p) =>
+          formatChronicleEffectItems(
+            p.event,
+            p.side,
+            p.cards,
+            p.translate,
+            p.context,
+          ),
+        viewer,
+        catalog,
+        t,
+      );
+      expect(items).toHaveLength(1);
+      expect(items[0]).toMatchObject({ actor: "corp", cardDefinitionId: 19 });
+      expect(items[0]!.title).toContain(fort);
+      expect(normalize(items[0]!.title)).toMatch(/2 (?:[cC]redits|crédits)/u);
+      const projected = normalize(
+        t("details.groupedRedirectDecision", {
+          source,
+          number: 1,
+          subject,
+          paid: 2,
+        }),
+      );
+      const cleanup = normalize(
+        t("details.temporaryEncounterDeflected", { subject, ice: source }),
+      );
+      for (const detailMode of ["simple", "medium", "full"] as const) {
+        const rendered = normalize(
+          accessibleCreditText(
+            renderToStaticMarkup(
+              <IntlProvider
+                locale={locale}
+                messages={messages[locale]}
+                timeZone="UTC"
+                onError={(e) => {
+                  throw e;
+                }}
+              >
+                <ChroniclePanel
+                  events={events}
+                  side={viewer}
+                  cardPresentationsById={catalog}
+                  cardDetailsById={{}}
+                  displayMode="text-card"
+                  detailMode={detailMode}
+                  cardLanguage={locale}
+                  onFocusCard={() => {}}
+                />
+              </IntlProvider>,
+            ),
+          ),
+        );
+        expect(rendered.split(projected), rendered).toHaveLength(2);
+        expect(rendered.split(cleanup), rendered).toHaveLength(2);
+        expect(rendered).toContain(fort);
+        // Existing generic temporary-trash wording must not falsely label
+        // a continuing deflection as a passage or an ended run.
+        expect(rendered).not.toContain(
+          normalize(
+            t("details.temporaryEncounterRunEnded", { subject, ice: source }),
+          ),
+        );
+        expect(rendered).not.toContain(
+          normalize(
+            t("details.temporaryEncounterFinished", {
+              subject,
+              ice: source,
+              source: "Dr. Dreff",
+            }),
+          ),
+        );
+      }
+    }
+  }
+});
+
+it.each(["successful", "ended"] as const)(
+  "keeps native temporary encounter %s wording distinct from redirect",
+  (outcome) => {
+    let initial: GameState, state: GameState, temporary: string;
+    if (outcome === "successful") {
+      const f = dreffVortexFixture("r1");
+      initial = f.initial;
+      temporary = f.temporary;
+      state = applyChoice(f.opened, "corp", "decline");
+      for (
+        let step = 0;
+        step < 5 &&
+        !state.eventLog.some(
+          (e) => e.publicPayload.temporaryEncounterTrashed === true,
+        );
+        step++
+      )
+        state = progressDreffVortex(state);
+    } else {
+      initial = toRunnerTurn(onrV1Game("native-dreff-run-ended"));
+      initial.corp.credits = 20;
+      initial.runner.credits = 20;
+      addRezzedCorpRootForTest(initial, 570, "r1", "dreff");
+      temporary = addCorpCardToHqForTest(initial, 473, "temporary-ending-ice");
+      state = apply(
+        initial,
+        "runner",
+        (a) => a.type === "start_run" && a.payload?.serverId === "r1",
+      );
+      const option = state.pendingChoice!.options.find(
+        (o) => o.value === temporary,
+      )!;
+      state = applyChoice(state, "corp", option.id);
+      for (
+        let step = 0;
+        step < 5 &&
+        !state.eventLog.some(
+          (e) => e.publicPayload.temporaryEncounterTrashed === true,
+        );
+        step++
+      )
+        state = progressDreffVortex(state);
+    }
+    expect(state.corp.archives.filter((id) => id === temporary)).toHaveLength(
+      1,
+    );
+    expect(state.run?.delayedSuccessfulRun).toBeUndefined();
+    if (outcome === "successful") {
+      for (let step = 0; step < 4 && state.run && !state.run.successful; step++)
+        state = progressDreffVortex(state);
+      expect(state.run?.successful).toBe(true);
+    } else expect(state.run).toBeUndefined();
+    const native = state.eventLog.find(
+      (e) => e.publicPayload.temporaryEncounterTrashed === true,
+    )!;
+    expect(native).toBeDefined();
+    expect(native.publicPayload.deflectedRun).not.toBe(true);
+    expect(
+      native.publicPayload.successfulRunFinalizedAfterIntervention === true,
+    ).toBe(outcome === "successful");
+    const replay = replayEvents(
+      initial,
+      state.eventLog.slice(initial.eventLog.length),
+    );
+    expect(replay).toMatchObject({
+      ok: true,
+      actualFinalStateHash: hashState(state),
+    });
+    for (const viewer of ["runner", "corp", "observer"] as const) {
+      const read = (s: GameState) =>
+        (viewer === "observer"
+          ? s.eventLog.map((e) =>
+              spectatorEvent(projectEngineEventToPublicEvent(e)),
+            )
+          : getPlayerView(s, viewer).publicEvents
+        ).find((e) => e.eventId === native.eventId)!;
+      const event = read(state);
+      expect(read(replay.state)).toEqual(event);
+      for (const locale of ["de", "en", "fr"] as const) {
+        const t = createTranslator({
+          locale,
+          messages: messages[locale],
+          namespace: "Chronicle",
+          onError(e) {
+            throw e;
+          },
+        }) as unknown as ChronicleTranslate;
+        const catalog = Object.fromEntries(
+          cards
+            .filter((c) => [570, 19, 473].includes(c.cardDefinitionId))
+            .map((c) => [
+              c.cardDefinitionId,
+              { title: c.localizations?.[locale]?.title ?? c.title },
+            ]),
+        );
+        const subject = t(
+          viewer === event.publicPayload.actor
+            ? "actor.you"
+            : event.publicPayload.actor === "corp"
+              ? "actor.corp"
+              : "actor.runner",
+        );
+        const ice = catalog[outcome === "successful" ? 19 : 473]!.title;
+        const expected = normalize(
+          outcome === "successful"
+            ? t("details.temporaryEncounterFinished", { subject, ice, source: catalog[570]!.title })
+            : t("effect.numberedEndRunSubroutine", { source: ice, number: 1 }),
+        );
+        const wrong = normalize(
+          t("details.temporaryEncounterDeflected", { subject, ice }),
+        );
+        for (const detailMode of ["simple", "medium", "full"] as const) {
+          const html = normalize(
+            accessibleCreditText(
+              renderToStaticMarkup(
+                <IntlProvider
+                  locale={locale}
+                  messages={messages[locale]}
+                  timeZone="UTC"
+                >
+                  <ChroniclePanel
+                    events={[event]}
+                    side={viewer}
+                    cardPresentationsById={catalog}
+                    cardDetailsById={{}}
+                    displayMode="text-card"
+                    detailMode={detailMode}
+                    cardLanguage={locale}
+                    onFocusCard={() => {}}
+                  />
+                </IntlProvider>,
+              ),
+            ),
+          );
+          expect(html.split(expected), html).toHaveLength(2);
+          expect(html).not.toContain(wrong);
+        }
+      }
+    }
+  },
+);

@@ -987,8 +987,10 @@ export function finalizeDelayedSuccessfulRunAfterPassedIce(
   };
 }
 
+type DelayedSuccessfulRunCleanupHost = Parameters<typeof trashTemporaryEncounterIce>[0];
+
 export function cleanupDelayedSuccessfulRunTemporaryIce(
-  host: SuccessfulRunInterventionHost,
+  host: DelayedSuccessfulRunCleanupHost,
   run: ActiveRun | undefined,
   legalAction?: LegalAction,
 ): SuccessfulRunInterventionExecutionResult {
@@ -1006,8 +1008,8 @@ export function cleanupDelayedSuccessfulRunTemporaryIce(
 /** Repositioning abandons the delayed success but retains the once-per-run
  * intervention receipt. The temporary source has completed its encounter. */
 export function abandonDelayedSuccessfulRun(
-  host: SuccessfulRunInterventionHost,
-  action: LegalAction,
+  host: DelayedSuccessfulRunCleanupHost,
+  action?: LegalAction,
 ): void {
   const run = host.state.run;
   if (!run?.delayedSuccessfulRun)

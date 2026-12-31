@@ -212,6 +212,7 @@ function hostFor(state: GameState): FortPassWindowHost {
         state.corp.credits -= amount;
       },
     },
+    rules: { approachIceExposeCanBeOfferedForCurrentIce: () => false },
   };
 }
 

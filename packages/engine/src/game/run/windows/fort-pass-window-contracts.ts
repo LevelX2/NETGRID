@@ -23,4 +23,7 @@ export type FortPassWindowHost = {
   payment: {
     spendCorpCredits: (amount: number) => void;
   };
+  rules: {
+    approachIceExposeCanBeOfferedForCurrentIce: () => boolean;
+  };
 };

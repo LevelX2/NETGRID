@@ -345,9 +345,11 @@ export function passAndRunContinuationDetail(
     );
   if (b("temporaryEncounterTrashed") === true)
     return say(
-      b("successfulRunFinalizedAfterIntervention") === true
-        ? "temporaryEncounterFinished"
-        : "temporaryEncounterRunEnded",
+      b("deflectedRun") === true
+        ? "temporaryEncounterDeflected"
+        : b("successfulRunFinalizedAfterIntervention") === true
+          ? "temporaryEncounterFinished"
+          : "temporaryEncounterRunEnded",
       { ice: name(d("temporaryIceDefinitionId")) ?? target },
       undefined,
       "run",
