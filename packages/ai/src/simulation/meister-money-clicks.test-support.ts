@@ -7,6 +7,7 @@ import {
   type AgendaRezLedger,
 } from "../corp/defense/corp-agenda-window-risk";
 import { residentPlanPortfolioSnapshot } from "../plans/resident-plan-portfolio-memory";
+import { exportAiRuntimeCheckpoint } from "../evaluation/decision-checkpoints/runtime-checkpoint";
 import { appendFileSync } from "node:fs";
 import {
   applyAction,
@@ -233,6 +234,7 @@ export function diagnose(
   reverseOffers = false,
   scheduledLateWindow = false,
   compareSecondPayout?: (price: Price) => void,
+  searchMethod?: import("../plans/corp-strategy-choice").CorpSearchMethod,
 ) {
   if (!carryMemory) releaseAiMatchRuntime(state.matchId);
   let input = buildAiDecisionInput(state, "corp", {
@@ -255,11 +257,12 @@ export function diagnose(
       },
     };
   expect(assertAiInputIsSideSafe(input)).toBe(true);
-  const previous = carryMemory
-    ? residentPlanPortfolioSnapshot(input)
+  const checkpoint = carryMemory
+    ? exportAiRuntimeCheckpoint(input, snapshot.deckSnapshotId)
     : undefined;
+  const previous = checkpoint?.residentPlanPortfolio;
   const options = simulationEngineRuntimeOptions(state, "corp");
-  const quote = createMaestroQuote(state, input, snapshot);
+  const quote = createMaestroQuote(state, input, snapshot, searchMethod);
   const context = quote({ kind: "context" });
   expect(context.kind).toBe("context");
   if (context.kind !== "context") throw Error("No native quote context");
@@ -502,7 +505,7 @@ export function diagnose(
 
     if (process.env.MEISTER_AUDIT)
       appendFileSync(process.env.MEISTER_AUDIT, JSON.stringify(summary) + "\n");
-    return { decision, summary, state: r.state };
+    return { input, checkpoint, decision, summary, state: r.state };
   } finally {
     if (!carryMemory) releaseAiMatchRuntime(state.matchId);
   }
@@ -530,6 +533,7 @@ export function retainHandStock(state: GameState, keep: string[]) {
 // Midgame, after the opening window. A wall breaker can reach R&D.
 // The same code gate could either secure R&D or shelter an agenda.
 export type MidgameSetup = {
+  matchId?: string;
   corrosion?: boolean;
   hqMulti?: boolean;
   multiAccess?: boolean;
@@ -547,10 +551,10 @@ export type MidgameSetup = {
 // The engine setup and mandatory draw are identical across the midgame
 // variants. Only the private template is reused. Each case mutates a clone.
 let midgame: GameState | undefined;
-function midgameOpening() {
-  if (midgame) return midgame;
+function midgameOpening(matchId?: string) {
+  if (!matchId && midgame) return midgame;
   const initial = createGameAfterSetup({
-    matchId: "meister-E-midgame",
+    matchId: matchId ?? "meister-E-midgame",
     seed: "meister-E",
     rulesFormatId: "unlimited",
     corpDeck: buildEngineDeck(corp),
@@ -563,10 +567,11 @@ function midgameOpening() {
   );
   state.turnSerial = 8;
   state.corpDevelopment.turnSerial = 8;
-  midgame = state;
+  if (!matchId) midgame = state;
   return state;
 }
 export function meisterEMidgame({
+  matchId,
   corrosion = true,
   hqMulti = false,
   multiAccess = true,
@@ -580,7 +585,7 @@ export function meisterEMidgame({
   installedRd = 477,
   cards = [424, 582, 493, 567, ice],
 }: MidgameSetup = {}) {
-  const state = structuredClone(midgameOpening());
+  const state = structuredClone(midgameOpening(matchId));
   state.corp.clicks = clicks;
   const board = RealEngineFixtureBuilder.forState(state)
     .withCorpHqSize(0)
@@ -892,6 +897,18 @@ export function developmentPosition({
 // installed wall breaker unless the test explicitly supplies one.
 export function finalChoice(cards: number[], cash = 13, corrosion = false) {
   return developmentPosition({ cards, cash, clicks: 1, corrosion });
+}
+
+// Same two-project fork for native continuations and worker measurements.
+export function twoProjectFork(cash = 13) {
+  const opening = developmentPosition({
+    matchId: "meister-E-two-projects",
+    cash,
+    clicks: 2,
+    cards: [424, 405, 567, 529, 451],
+  });
+  opening.turnSerial = opening.corpDevelopment.turnSerial = 12;
+  return opening;
 }
 
 export function passRunnerAndDraw(state: GameState) {

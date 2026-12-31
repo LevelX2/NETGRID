@@ -25,7 +25,7 @@ import {
   fundedTurnTie,
   placementTie,
   scoreRezTie,
-  leadingPlanPrices,
+  leadingCommandPrices,
   prefersMeasuredPlan,
   protectedScoreInsteadOfSearch,
   protectedAdvanceTie,
@@ -477,9 +477,32 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
     )
   )
     throw Error("corp_explanation:transfer_risk");
-  const top = admissible
-    ? leadingPlanPrices(admissible.eligible).map((r) => r.index)
+  const { commandGroups } = c;
+  if (commandGroups) {
+    const allocation = (i: number) =>
+      c.options[i]?.campaign?.investmentAllocation?.divertedCredits;
+    if (
+      commandGroups.length !== c.bindings.length ||
+      c.bindings.some(
+        (binding, i) =>
+          (allocation(i) !== undefined) !== !!binding.allocationSource ||
+          commandGroups[i] !==
+            c.bindings.findIndex(
+              (other, j) =>
+                other.action === binding.action &&
+                other.invocation === binding.invocation &&
+                other.allocationSource === binding.allocationSource &&
+                allocation(i) === allocation(j),
+            ),
+      )
+    )
+      throw Error("corp_explanation:command_binding");
+  }
+  const commands = commandGroups ? new Set(commandGroups).size : c.options.length;
+  const leading = admissible
+    ? leadingCommandPrices(admissible.eligible, c.reference, commandGroups)
     : [];
+  const top = leading.map((r) => r.index);
   if ("searchCoverage" in receipt && receipt.searchCoverage) {
     const coverage = receipt.searchCoverage;
     const expected = c.options.map((option, index) => ({
@@ -510,8 +533,8 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
         ) ?? 0) >
         receipt.projectionLimit ||
       ![
-        independentSearchLimit(c.options.length),
-        independentSearchLimit(c.options.length, true),
+        independentSearchLimit(commands),
+        independentSearchLimit(commands, true),
       ].includes(receipt.projectionLimit) ||
       partial !== coverage.some((r) => !r.complete) ||
       (partial &&
@@ -647,7 +670,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
     const actual =
       prior &&
       admissible &&
-      preparedHandTie(leadingPlanPrices(admissible.eligible), prior);
+      preparedHandTie(leading, prior);
     if (
       !actual ||
       JSON.stringify(actual) !== JSON.stringify(receipt.tieBreak) ||
@@ -658,7 +681,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
   if ("tieBreak" in receipt && receipt.tieBreak?.method === "funded_turn") {
     const expected =
       prior && admissible && c.independentComparison && !c.block
-        ? fundedTurnTie(leadingPlanPrices(admissible.eligible), prior, c)
+        ? fundedTurnTie(leading, prior, c)
         : undefined;
     if (
       !expected ||
@@ -670,7 +693,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
   if ("tieBreak" in receipt && receipt.tieBreak?.method === "trash_effort") {
     const expected =
       prior && admissible && c.independentComparison && !c.block
-        ? placementTie(leadingPlanPrices(admissible.eligible), prior, rows!, c)
+        ? placementTie(leading, prior, rows!, c)
         : undefined;
     if (
       !expected ||
@@ -690,7 +713,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
       : undefined;
   const expectedFollowUp =
     prior && admissible && c.independentComparison && !c.block
-      ? fundedRdTie(leadingPlanPrices(admissible.eligible))
+      ? fundedRdTie(leading)
       : undefined;
   if (
     JSON.stringify(followUp) !== JSON.stringify(expectedFollowUp) ||
@@ -704,7 +727,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
       : undefined;
   const expectedPrepared =
     prior && admissible && c.actionReviews && !c.block
-      ? preparedFortTie(leadingPlanPrices(admissible.eligible), prior)
+      ? preparedFortTie(leading, prior)
       : undefined;
   // A copied tie receipt alone cannot certify the arithmetic of its row.
   const invalidWindow = rows?.some((row) => {
@@ -740,7 +763,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
       leaders[0] !== scoreTie.selected ||
       JSON.stringify(scoreTie) !==
         JSON.stringify(
-          scoreRezTie(leadingPlanPrices(admissible.eligible), prior),
+          scoreRezTie(leading, prior),
         ))
   )
     throw Error("corp_explanation:score_rez_tie");
@@ -751,7 +774,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
     receipt.searchCoverage &&
     !("tieBreak" in receipt && receipt.tieBreak) &&
     top.length > 1
-      ? compareEconomicTie(leadingPlanPrices(admissible!.eligible), prior)
+      ? compareEconomicTie(leading, prior)
       : undefined;
   if (JSON.stringify(economicTie) !== JSON.stringify(expectedEconomic))
     throw Error("corp_explanation:economic_tie");

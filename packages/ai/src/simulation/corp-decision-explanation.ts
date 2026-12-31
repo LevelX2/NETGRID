@@ -315,10 +315,17 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
       throw Error("corp_explanation:preview_binding");
   }
   const values = c.values;
+  const search = w.observation?.search;
   if (
     c.index !== w.index ||
     c.version !== w.before.stateVersion ||
     c.options.length !== c.bindings.length ||
+    !!search !== !!c.commandGroups ||
+    search?.groups.some(
+      (group, i) =>
+        group.action !== c.bindings[i]?.action ||
+        group.command !== c.commandGroups?.[i],
+    ) ||
     !c.options[c.reference] ||
     !c.options[c.selected] ||
     (!c.competition && !!values !== !!scoring) ||
@@ -326,6 +333,12 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
   )
     throw Error("corp_explanation:comparison_binding");
   const competition = explainPlanCompetition(batch, w, c);
+  // A partial price can refer to an early endpoint. Its snapshot predates
+  // subsequent visits, whose counters belong to the entire search.
+  const searchCoverage =
+    c.competition && "searchCoverage" in c.competition
+      ? c.competition.searchCoverage
+      : undefined;
   // Use only the same frozen pre-choice facts and the recorded offers. Never
   // call the configured evaluator twice or reconstruct from the full state.
   const { active, phase, decisions, reserve } = w.intent;
@@ -516,7 +529,10 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
     paths: expanded?.paths ?? null,
     coverage: explainSearchCoverage(
       w.observation!,
-      c.paths?.original ?? c.options.map((o) => o.outlook),
+      searchCoverage
+        ? searchCoverage.map((r) => ({ nodes: r.visits, limited: !r.complete }))
+        : c.paths?.original ?? c.options.map((o) => o.outlook),
+      !!searchCoverage && !search,
     ),
     linear:
       linear && input

@@ -18,6 +18,8 @@ import {
   positions,
   fixture,
   finalChoice,
+  twoProjectFork,
+  scannerDecision,
 } from "../../../packages/ai/src/simulation/meister-money-clicks.test-support";
 import { meisterOpening } from "../../../packages/ai/src/simulation/meister-opening.test-support";
 import { assertAiInputIsSideSafe } from "../../../packages/ai/src/simulation/side-safe-input";
@@ -49,6 +51,16 @@ function observe(quotes: LiveAiQuotes, samples: Sample[]): LiveAiQuotes {
               ? [request.head, ...request.path].join("/")
               : undefined;
       const result = count(request.kind, path, () => native(request));
+      if (result.kind === "position") {
+        // Fresh score/install quotes may call applyAction *from* this
+        // position. Replaying a prefix would start at an older version.
+        const { steps } = samples.at(-1)!;
+        const calls = vi.mocked(engineActions.applyAction).mock.calls;
+        for (const [source] of calls.slice(calls.length - steps))
+          expect(source.stateVersion).toBeGreaterThanOrEqual(
+            result.value.playerView.stateVersion,
+          );
+      }
       if (result.kind === "step" && result.value.known) {
         for (const option of result.value.continuations)
           handles.set(option.handle, path + "/" + option.handle);
@@ -79,6 +91,7 @@ async function measure(
   state: GameState,
   maestro: boolean,
   samples?: Sample[],
+  searchMethod?: Parameters<typeof createMaestroQuote>[3],
 ) {
   const start = performance.now();
   const input = await pool.buildInput(
@@ -94,7 +107,7 @@ async function measure(
   const quotes = {
     ...playerRuleQueries(state, "corp"),
     ...(maestro
-      ? { quoteMaestro: createMaestroQuote(state, input, corp) }
+      ? { quoteMaestro: createMaestroQuote(state, input, corp, searchMethod) }
       : {}),
   };
   const id = corp.deckSnapshotId;
@@ -172,8 +185,12 @@ it("preserves the live decision, commitment and replay while counting server wor
           );
           expect(samples.filter((s) => s.kind === "context")).toHaveLength(1);
         } else expect(samples.some((s) => s.kind === "context")).toBe(false);
-        for (const sample of samples.filter((s) => s.kind === "position"))
-          expect(sample.steps).toBe(sample.path!.split("/").length);
+        // A certified prefix already owns its native post-action state.
+        // Rechecking a plan must not apply any of its actions a second time.
+        const inspected = samples.filter((s) => s.kind === "position");
+        if (maestro)
+          expect(inspected.some((s) => s.path!.includes("/"))).toBe(true);
+        for (const sample of inspected) expect(sample.steps).toBe(0);
         if (process.env.MEISTER_COST_REPORT)
           appendFileSync(
             process.env.MEISTER_COST_REPORT,
@@ -283,6 +300,123 @@ if (process.env.MEISTER_COST_REPORT) {
                 timings,
               }) + "\n",
             );
+          }
+        }
+      } finally {
+        pool.close();
+      }
+    },
+    300000,
+  );
+}
+
+// Private, opt-in measurement. Keep the work counters, checks and disk I/O
+// out of every clocked sample. Rotate the first method over six paired runs.
+if (process.env.MEISTER_SEARCH_REPORT) {
+  const report = process.env.MEISTER_SEARCH_REPORT;
+  const methods = ["reference", "uniform", "guided"] as const;
+  const loads = [
+    {
+      name: "opening",
+      boards: () => [
+        meisterOpening(45),
+        meisterOpening(46, 9, "meister-second-46"),
+      ],
+      groups: [[0], [0, 1]],
+    },
+    {
+      name: "projects_and_hq",
+      boards: () => [twoProjectFork(), scannerDecision().fork],
+      groups: [[0], [1], [0, 1]],
+    },
+  ];
+  it.each(loads)(
+    "compares warmed search procedures on $name",
+    async ({ name, boards, groups }) => {
+      const states = boards();
+      expect(new Set(states.map((state) => state.matchId)).size).toBe(
+        states.length,
+      );
+      const pool = new AiDecisionWorkerPool(2);
+      const log = (data: object) =>
+        appendFileSync(report, JSON.stringify({ name, ...data }) + "\n");
+      const run = async (
+        position: number,
+        method: (typeof methods)[number],
+        samples?: Sample[],
+      ) => {
+        const state = states[position]!;
+        releaseAiMatchRuntime(state.matchId);
+        try {
+          return await measure(pool, state, true, samples, method);
+        } finally {
+          releaseAiMatchRuntime(state.matchId);
+        }
+      };
+      try {
+        await pool.warmUp();
+        const controls = new Map<
+          string,
+          ReturnType<Awaited<ReturnType<typeof measure>>>["evidence"]
+        >();
+        for (const method of methods) {
+          const ready = await Promise.all(states.map((_, i) => run(i, method)));
+          for (const [i, check] of ready.entries()) {
+            const { evidence } = check();
+            controls.set(method + i, evidence);
+            const samples: Sample[] = [];
+            const spy = vi.spyOn(engineActions, "applyAction");
+            try {
+              expect((await run(i, method, samples))().evidence).toEqual(
+                evidence,
+              );
+            } finally {
+              spy.mockRestore();
+            }
+            const c =
+              evidence.decision.privateMaestroReceipt?.search?.strategicChoice;
+            expect(c?.independentComparison).toBe(true);
+            expect(c?.bindings[c.selected]?.action).toBe(
+              evidence.decision.actionId,
+            );
+            const counts = counted(samples);
+            expect(samples.some((s) => s.kind === "start")).toBe(true);
+            log({
+              method,
+              position: i,
+              start: hashState(states[i]!),
+              end: evidence.hash,
+              action: evidence.decision.actionId,
+              binding: c?.bindings[c.selected],
+              calls: samples.length,
+              steps: samples.reduce((n, x) => n + x.steps, 0),
+              counts,
+              samples,
+              deck: [corp.deckHash, runner.deckHash],
+            });
+          }
+        }
+        for (const group of groups) {
+          for (let round = 0; round < 6; round++) {
+            const order = round % 2 ? [...methods].reverse() : [...methods];
+            for (let j = 0; j < methods.length; j++) {
+              const method = order[(round + j) % methods.length]!;
+              const pending = await Promise.all(
+                group.map((i) => run(i, method)),
+              );
+              for (const [k, check] of pending.entries()) {
+                const { timing, evidence } = check();
+                const position = group[k]!;
+                expect(evidence).toEqual(controls.get(method + position));
+                log({
+                  method,
+                  round,
+                  position,
+                  parallel: group.length,
+                  ...timing,
+                });
+              }
+            }
           }
         }
       } finally {

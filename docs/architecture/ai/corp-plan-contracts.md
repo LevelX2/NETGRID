@@ -515,6 +515,24 @@ geschützt. Die Wahl verlangt gleiche Verpflichtungen und Rückstellungen.
 
 #### Freie Pläne gemeinsam bewerten
 
+Die beiden [Suchvarianten von Meister](turn-campaign-planner.md#suchvergleich-von-maestro)
+sind ausdrücklich wählbare Simulatorversuche. Der Spielbetrieb und
+`reference` behalten das bisherige H. Für `uniform` und `guided`
+gelten dieselben Fachverträge. Ein Modul muss Ziel, Empfänger,
+Kostenfolge und Ausführungsrecht im aktuellen Angebot belegen. Das gilt
+auch für Grundgeld nach dem Bau eines leeren Forts. Eine freie Geldaktion
+kann einen früheren Wertungstermin ermöglichen. Eine für ein konkretes ICE
+bestimmte Zahlung lässt sich weder auf ein anderes ICE noch auf ein
+anderes Fort umleiten. Gleicher Rang ersetzt keine neue Fachprüfung.
+
+Mehrere legitime Bindungen zu einem Befehl bleiben in der Diagnose
+unterscheidbar. Das beste vergleichbare Ende vertritt ihn bei der
+[Wahl](../../../packages/ai/src/simulation/corp-plan-ranking.ts) einmal.
+Die gewählte Bindung bestimmt den ausführenden Plan und seinen Schritt.
+Die Verteilung der Suchbesuche verändert weder die Punkte noch den
+Vorrang von Pflicht und gesichertem Abschluss. Eine vorgeschlagene
+Fortsetzung ist weiterhin beim nächsten Klick neu zu prüfen.
+
 Im Simulator aktiviert `corpOrderTrial: { mode: "plan_competition" }` mit
 `corpStrategyCapture` die [gemeinsame Auswahl](../../../packages/ai/src/simulation/corp-plan-competition.ts).
 Ohne `actionIndex` gilt sie ab der Eröffnung bei jeder neuen freien
@@ -550,7 +568,7 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl. Für den [zwe
    aktuelle Angebote. Die Suche behält das gemeinsame Budget von
    `max(24, 4 × Vergleichsplätze)` Projektionen. Für den
    [Handvergleich](#handplatz-und-frühes-ziehen) kann der Faktor auf fünf
-   steigen. Sie besucht die Anfänge in vollständigen Runden. Erst nach
+   steigen. H besucht die Anfänge in vollständigen Runden. Erst nach
    einem ersten messbaren Ende oder einer Grenze für jeden Anfang vertieft
    sie bevorzugt die empfohlenen Wege. Andere Suchmodi behalten ihre Grenze
    von 24 Projektionen. Nach einer eigenständigen Geldaktion mit positivem

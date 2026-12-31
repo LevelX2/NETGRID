@@ -922,6 +922,8 @@ function activation(state: GameState, a: LegalAction): Receipt | undefined {
 }
 
 export type CorpTurnOption = {
+  /** Stable only among this step's native continuations. Never an execution key. */
+  ordinal?: number;
   activation?: Receipt;
   saleTarget?: string;
   type: LegalAction["type"];
@@ -947,6 +949,9 @@ export type CorpTurnStep =
 export function createCorpTurnForecast(
   state: GameState,
   includeIncome = false,
+  // Optional private index owned by the issuer of this forecast. Nothing on
+  // a returned step, option or view grants access to the underlying state.
+  positions?: WeakMap<CorpTurnStep, GameState>,
 ): CorpTurnForecast {
   const version = state.stateVersion;
   let roots: LegalAction[] | undefined;
@@ -975,7 +980,7 @@ export function createCorpTurnForecast(
       const roots = current();
       const action = roots.find((a) => a.actionId === id);
       if (!action) throw Error("corp_turn_forecast:unbound_head");
-      return branch(state, action, 1, includeIncome);
+      return branch(state, action, 1, includeIncome, positions);
     },
   };
 }
@@ -985,6 +990,7 @@ function branch(
   action: LegalAction,
   depth: number,
   includeIncome: boolean,
+  positions: WeakMap<CorpTurnStep, GameState> | undefined,
   knowledge?: ReadonlyMap<string, VisibleCard["definitionId"]>,
   accelerated = false,
 ): CorpTurnStep {
@@ -994,6 +1000,7 @@ function branch(
   if (!ordinarySteps.has(action.type) && !receipt)
     return { known: false, reason: "outside_forecast" };
   const continuations: CorpTurnOption[] = [];
+  let position: GameState | undefined;
   let terminal = false;
   let closing: GameState | undefined;
   const q = projectCorpActionRisk(
@@ -1003,6 +1010,12 @@ function branch(
     knowledge,
     (after, actions, known) => {
       terminal = after.winner !== null;
+      if (
+        !terminal &&
+        after.activeSide === "corp" &&
+        after.timingPoint === "corp_action.main"
+      )
+        position = after;
       // Only a real gain in this branch extends the normal horizon. At
       // five paid steps leave room exclusively for the free score.
       const extended = accelerated ||
@@ -1014,6 +1027,7 @@ function branch(
         after.timingPoint !== "corp_action.main"
       )
         return;
+      const ordering: { id: string; option: CorpTurnOption }[] = [];
       for (const a of actions) {
         if (
           a.side !== "corp" ||
@@ -1063,9 +1077,17 @@ function branch(
               a.costs.reduce((sum, c) => sum + (c.clicks ?? 0), 0) &&
             current.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0) ===
               a.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
-          project: () => branch(after, a, depth + 1, includeIncome, known, extended),
+          project: () =>
+            branch(after, a, depth + 1, includeIncome, positions, known, extended),
         });
+        ordering.push({ id: a.actionId, option: continuations.at(-1)! });
       }
+      // Preserve the original offer order for existing callers. Only the
+      // relative order of eligible steps leaves the engine, never future IDs.
+      ordering.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+      ordering.forEach(({ option }, ordinal) => {
+        option.ordinal = ordinal;
+      });
     },
     includeIncome
       ? (after) => {
@@ -1079,7 +1101,7 @@ function branch(
     closing && q.runnerWindow.complete && q.projectedView.own.clicks === 0
       ? heldRdIcePlacement(closing, q.runnerWindow.projectedView)
       : undefined;
-  return {
+  const step: CorpTurnStep = {
     known: true,
     ...(receipt ? { activation: receipt } : {}),
     view: q.projectedView,
@@ -1087,6 +1109,8 @@ function branch(
     continuations,
     terminal,
   };
+  if (position) positions?.set(step, position);
+  return step;
 }
 
 function sameOrder(left: readonly string[], right: readonly string[]) {

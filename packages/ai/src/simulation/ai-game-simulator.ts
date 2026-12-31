@@ -76,7 +76,11 @@ import {
   selfplayTraceFactsForSimulationDecision,
 } from "./selfplay-trace-facts-adapter";
 import { simulationSafeSelectedActionId } from "./selected-action-id";
-import { bindPlanForecast, maestroPlanCompetition } from "../runtime/maestro";
+import {
+  bindPlanForecast,
+  maestroPlanCompetition,
+  prepareMaestroSearch,
+} from "../runtime/maestro";
 import { createForecastQuote } from "../runtime/maestro-forecast";
 import {
   bindSimulationDecks,
@@ -465,6 +469,16 @@ export function createAiGameSimulator(
       corpOrderTrial &&
       (!corpStrategyCapture ||
         (chooseIce && config.corpControllerMode === "random_legal_bot") ||
+        ("searchMethod" in corpOrderTrial &&
+          (!choosePlans ||
+            !["reference", "uniform", "guided"].includes(corpOrderTrial.searchMethod) ||
+            config.corpDifficulty !== "hard" ||
+            config.corpProfileId !== "corp-maestro-v0.1-hard" ||
+            "plannedHqDraw" in corpOrderTrial ||
+            "earlierAgenda" in corpOrderTrial ||
+            Object.entries(maestroPlanCompetition).some(
+              ([key, value]) => Reflect.get(corpOrderTrial, key) !== value,
+            ))) ||
         (("plannedHqDraw" in corpOrderTrial || "earlierAgenda" in corpOrderTrial) &&
           (("plannedHqDraw" in corpOrderTrial && "earlierAgenda" in corpOrderTrial) ||
             ("plannedHqDraw" in corpOrderTrial
@@ -714,6 +728,7 @@ export function createAiGameSimulator(
       if (choosePlans && corpOrderTrial.actionIndex === index && !measurement)
         throw Error("corp_order:main_window");
       let corpProtectionOrder;
+      let maestro: ReturnType<typeof prepareMaestroSearch> | undefined;
       if (
         corpOrderTrial?.mode === "ice_destination" ||
         corpOrderTrial?.mode === "plan_competition"
@@ -734,11 +749,21 @@ export function createAiGameSimulator(
               },
               simulationRng,
             );
-          if (
-            input.playerView.own.clicks === 2 &&
-            (corpOrderTrial.actionIndex === undefined ||
-              corpOrderTrial.actionIndex === index)
-          )
+          const trialHere =
+            corpOrderTrial.actionIndex === undefined ||
+            corpOrderTrial.actionIndex === index;
+          if (choosePlans && corpOrderTrial.searchMethod && trialHere) {
+            maestro = prepareMaestroSearch(
+              input,
+              bindPlanForecast(
+                input,
+                createForecastQuote(state, input, deckSnapshots.corp, true),
+              ),
+              preview,
+              corpOrderTrial.searchMethod,
+            );
+            corpProtectionOrder = maestro.order;
+          } else if (input.playerView.own.clicks === 2 && trialHere)
             corpProtectionOrder = prepareIceDestinationTrial(
               input,
               createCorpTurnForecast(state, true),
@@ -766,6 +791,7 @@ export function createAiGameSimulator(
       // Only a genuinely free decision enters the ordinary portfolio vote.
       const compete =
         choosePlans &&
+        !maestro &&
         measurement &&
         !corpProtectionOrder &&
         (corpOrderTrial.actionIndex === undefined ||
@@ -779,20 +805,26 @@ export function createAiGameSimulator(
               input,
               ranking,
               measurement,
-              compete && competition
-                ? preparePlanCompetition(
-                    competition.forecast,
-                    competition.review(
-                      false,
-                      corpOrderTrial.contestedInstall
-                        ? corpOrderTrial.developmentDiscount
-                        : undefined,
-                    ),
-                    corpOrderTrial,
-                  )
-                : undefined,
+              maestro?.competition ??
+                (compete && competition
+                  ? preparePlanCompetition(
+                      competition.forecast,
+                      competition.review(
+                        false,
+                        corpOrderTrial.contestedInstall
+                          ? corpOrderTrial.developmentDiscount
+                          : undefined,
+                      ),
+                      corpOrderTrial,
+                    )
+                  : undefined),
             )
           : undefined;
+      if (maestro) {
+        if (!measurement?.probe.strategy || !strategyRequest)
+          throw Error("corp_order:missing_maestro_comparison");
+        Object.assign(measurement.probe.strategy, maestro.strategy);
+      }
       if (
         projectTrial &&
         (!measurement || side !== "corp" || !measurement.probe.strategy)

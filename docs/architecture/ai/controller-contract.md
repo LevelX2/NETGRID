@@ -197,7 +197,16 @@ aktiv. Reaktionen und bindende Folgen behalten ihre Zuständigkeit.
 Die [Vorschau](../../../packages/ai/src/runtime/maestro-forecast.ts) hält den
 Spielzustand beim Server und liefert dem Planer nur die Sicht der Corp.
 Nur bereits geprüfte, bekannte Zugfolgen erlauben eine weitere Planprüfung.
-Mit dem Ende der Entscheidung verfallen die Referenzen.
+Die Engine kann dem Aussteller der Vorschau den erreichten Zustand über
+eine private Zuordnung zum konkreten Schritt bereitstellen. Der Aussteller
+verknüpft ihn mit dem legalen Anfang und der **vollständigen** Folge
+ausgegebener Referenzen. Bei derselben Anfrage innerhalb der Entscheidung
+verwendet er den Übergang erneut. Für die erreichte Stellung erstellt er
+eine aktuelle Corp-Sicht mit den dort legalen Aktionen. Neue Auskünfte
+etwa zu einem Einbau können eigene Engine-Anwendungen benötigen.
+Ein identischer Geldklick nach zwei verschiedenen Einbauten begründet
+keinen gemeinsamen Zustand. Unbekannte, fremde und falsch zusammengesetzte
+Pfade sind unzulässig. Mit dem Ende der Entscheidung verfallen die Referenzen.
 
 ## Server-Orchestrierung
 
