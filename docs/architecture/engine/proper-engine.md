@@ -118,9 +118,10 @@ bleiben vom historischen Prüfumfang getrennt.
   [U29 bis U32](#lokale-abnahme-von-u29-bis-u32) sind mit `4a698ba1b0`
   lokal integriert. P11, P12 und P14 einschließlich der [13 Folgeanalysen](#lokale-auswertung-von-p14-a-bis-p14-m)
   sind abgenommen. [U33 bis U35](#p2-aufträge-aus-den-p14-folgeprüfungen)
-  sind im Worktree abgenommen. Sie vereinfachen Rez-Varianten,
+  sind mit `d88f803193` auf lokalem `main` integriert. Sie vereinfachen Rez-Varianten,
   Agendazahlungen und die Zielprüfung dreier Suchaktionen. Die [sieben P3-Aufträge P15 bis P21](#p3-gegenproben-aus-p14)
-  ergänzen die offenen fachlichen Nachweise. Die Auslegung mehrerer
+  ergänzen die offenen fachlichen Nachweise. [P15](#lokale-abnahme-von-p15) ist abgenommen.
+  Die Auslegung mehrerer
   gleichzeitiger Tags bleibt bis zur Quellenprüfung offen.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
@@ -798,7 +799,7 @@ entsprechen dem lokalen Integrationsstand `d9779a2820`. Die P2-Aufträge
 U33 bis U35 waren bei der Einreihung aktiv. Ihre Patches sind für die
 Gegenproben nicht erforderlich.
 
-| Auftrag | Aus P14 | Offene Gegenprobe |
+| Auftrag | Aus P14 | Prüfauftrag |
 | --- | --- | --- |
 | [P15](https://chatgpt.com/space/page_ec79178b80a4819198eac56dba3dedf8) | D, I, J | Optionale Quelle vor der Rez-Zahlung verbrauchen, X-Kosten belegen, Sysop und Pavit im richtigen Zeitfenster prüfen. Die Archivwahl darf keine zweite Aktivierung auslösen. |
 | [P16](https://chatgpt.com/space/page_ef4c53c3e75c8191b9c313a0952f5f3f) | J, K, L | Verdeckte Gebote, Abbruch und Restguthaben untersuchen. Für skalierbaren Zugriffsschaden Vorschau und zulässige Zahlung mit unterschiedlichen Reserven vergleichen. |
@@ -823,10 +824,47 @@ veränderten Abhängigkeiten auch bei gleichem Dateiinhalt neu prüfen.
 Die Aufträge erlauben temporäre Gegenproben. Regelentscheidungen und
 dauerhafte Änderungen werden getrennt behandelt.
 
+### Lokale Abnahme von P15
+
+[P15](https://chatgpt.com/space/page_ec79178b80a4819198eac56dba3dedf8)
+ist am 31.12.2026 auf `d88f803193` als Analyse abgenommen. Die acht
+Hauptdateien und fünf ergänzenden Dateien stimmen mit den angegebenen
+Git-Objekten von `8a891e2211` überein. Alle 27 von Dot genannten
+Bestandstests, drei zusätzliche Fälle zu Pavit und zur Archivinstallation
+und sieben im Speicher nachgestellte Gegenproben bestanden. Der Bericht
+stimmt in Größe und SHA-256. Beim ZIP war nur die Größe prüfbar.
+Die sieben Gegenproben wurden daher aus dem Bericht unabhängig
+rekonstruiert. Kein Fehler im regulären Spielablauf bestätigt.
+
+- **Rez-Zahlung.** Bei Old Server Rack zahlt die Korp wahlweise mit der
+  Reserve oder regulär. Wird die Reserve in einer offenen Wahl künstlich
+  erschöpft, verwirft die [Zahlungsprüfung](../../../packages/engine/src/game/rez/ice-rez-payment-choice.ts)
+  sowohl die alte Auswahl als auch eine neue Aufteilung auf Grundlage
+  des alten Angebots. Die frische Aktion zahlt drei reguläre Credits.
+  Im geprüften Wahlfenster gibt es keine zweite Aktion zum Verbrauch
+  der Quelle. Bei Deus Ex Machina verlangt der X-Vorrat eine echte
+  Zahlung. Die freie Aktivierung ohne diesen Beleg wird nicht angeboten.
+- **Sysop und Pavit Bharat.** Fehlende Mittel oder ein nach der Wahlöffnung
+  gewechseltes Zielfort verhindern die Sysop-Aktivierung. Die [Pavit-Freigabe](../../../packages/engine/src/game/turn/root-rez-timing.ts)
+  gehört zum angegriffenen Nebenfort. Nach der Run-Erklärung ohne ICE
+  entfällt sie bei nachträglich eingesetztem ICE. Nach der tatsächlichen
+  [letzten Passage](../../../packages/engine/src/game/run/windows/after-passing-last-ice-window.ts)
+  blieb sie bei einem künstlich ergänzten ICE erhalten. Offen bleibt,
+  ob ein regelkonformer Einbau in diesem Fenster möglich ist. Erst bei
+  einem solchen Ablauf die Freigabe anhand der [Errata](../../source/Netrunner%20Errata%201.70.md)
+  erneut beurteilen.
+- **Archiv und Zugende.** Eine verschobene Archivinstallation oder ein
+  verschobener Scrap Eater kann die alte Wahl nicht ausführen.
+  [Sympathetic Vibrations](../../../packages/engine/src/game/turn/temporary-named-ice-rez.ts)
+  bietet die nächste Kopie erst nach der gültigen Archivwahl an.
+  Auch bei null gewählten Karten wird die Sequenz einmal fortgesetzt.
+  Zugwechsel, Zahlung, Sicht und Replay stimmen in den geprüften Fällen.
+
 ### P2-Aufträge aus den P14-Folgeprüfungen
 
 Die drei Rückgaben wurden am 31.12.2026 auf Basis von `ea53bf186f`
-im Worktree abgenommen. Größe und SHA-256 aller sieben Anlagen stimmen.
+im Worktree abgenommen und mit `d88f803193` auf lokalem `main` integriert.
+Größe und SHA-256 aller sieben Anlagen stimmen.
 Die drei Patches ergeben jeweils auf [c068090a15](https://github.com/LevelX2/NETGRID/commit/c068090a15f538bab39531368c9e77fd72d79886)
 den von Dot angegebenen Git-Baum. Die folgenden Ergebnisse berücksichtigen
 die lokalen Anpassungen.
