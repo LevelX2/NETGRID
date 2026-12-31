@@ -1,6 +1,5 @@
 import type { RuntimeDeps } from "./runtime-shared";
 import {
-  acceptExtraActionOffer,
   addFutureExtraActionGrant,
   addRunnerFutureActionDebt,
   applyRunnerForgoNextAction,
@@ -8,7 +7,6 @@ import {
   consumeRestrictedExtraActionForAction,
   consumeRunnerFutureActionDebt,
   currentTurnSerial,
-  declineExtraActionOffer,
   ensureActionEconomy,
   expireTurnBoundExtraActionGrants,
   filterActionsForRestrictedExtraActions,
@@ -36,7 +34,6 @@ export function createTurnRuntimeResolvers(deps: RuntimeDeps): TurnRuntimePort {
     createTurnRunnerStartRuntimeResolvers(deps, runtime),
     createTurnEndRuntimeResolvers(deps, runtime),
     {
-      acceptExtraActionOffer,
       addFutureExtraActionGrant,
       addRunnerFutureActionDebt,
       applyRunnerForgoNextAction,
@@ -44,7 +41,6 @@ export function createTurnRuntimeResolvers(deps: RuntimeDeps): TurnRuntimePort {
       consumeRestrictedExtraActionForAction,
       consumeRunnerFutureActionDebt,
       currentTurnSerial,
-      declineExtraActionOffer,
       ensureActionEconomy,
       expireTurnBoundExtraActionGrants,
       filterActionsForRestrictedExtraActions,

@@ -510,13 +510,15 @@ function buildLegalActionsUnchecked(
   )
     return [];
 
-  if (state.timingPoint === "corp_draw.mandatory_draw") {
+  // Pending start offers own the window until the last source is answered.
+  const corpDraw = state.timingPoint === "corp_draw.mandatory_draw";
+  if (corpDraw && state.actionEconomy?.pendingOffer?.side !== "corp") {
     return side === "corp"
       ? [...startSelectiveVirusRemovalActions(state), host.actions.buildMandatoryDrawAction()]
       : [];
   }
 
-  if (state.timingPoint === "corp_action.main")
+  if (corpDraw || state.timingPoint === "corp_action.main")
     return side === "corp"
       ? buildCorpMainActions(
           host.hosts.corpMainActionGenerationHost(),

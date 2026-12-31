@@ -1,3 +1,4 @@
+import { removeFromAllZones } from "../../game/state/zone-mutation";
 import { toPublicEvent, toPublicEventForSide } from "../../game/view/public-event-view";
 import { expectReplayStable } from "../../test-fixtures/proteus-replay-assertion";
 import { RandomPurposeCode } from "@netgrid/shared";
@@ -352,7 +353,7 @@ function aiBoardStateForRoll(roll: number): GameState {
     const state = baseState(`pro017-ai-${roll}-${index}`);
     scoreCorpAgenda(state, AI_BOARD_MEMBER, `ai_${index}`);
     addCorpHq(state, INSTALLABLE_CORP_ASSET, `corp_asset_${index}`);
-    const next = nextCorpActionPhase(state);
+    const next = applyOptionalDiscard(apply(state, "runner", a => a.type === "end_turn"), "runner");
     if (next.actionEconomy?.pendingOffer?.dieRoll === roll) return next;
   }
   throw new Error(`No AI Board Member seed for roll ${roll}`);
@@ -445,6 +446,41 @@ function expectViacoxDisclosure(state: GameState, target: CardInstanceId, eventI
 }
 
 describe("Proteus PRO017 action economy and debt suite", () => {
+  it("keeps AI Board Member offers and views independent of the hidden next draw", () => {
+    const { start } = boardMemberStart();
+    const twin = structuredClone(start);
+    const rd = twin.corp.rd;
+    const different = rd.findIndex(
+      (id) =>
+        twin.cardInstances[id]!.definitionId !==
+        twin.cardInstances[rd[0]!]!.definitionId,
+    );
+    expect(different).toBeGreaterThan(0);
+    [rd[0], rd[different]] = [rd[different]!, rd[0]!];
+    for (const [left, right] of [
+      [start, twin],
+      [answerBoardMember(start, true), answerBoardMember(twin, true)],
+    ] as const) {
+      for (const side of ["corp", "runner"] as const) {
+        expect(getPlayerView(left, side)).toEqual(getPlayerView(right, side));
+        expect(getLegalActions(left, side)).toEqual(
+          getLegalActions(right, side),
+        );
+      }
+    }
+  });
+
+  it("AI Board Member blocks mandatory draw until its start-of-turn decision", () => {
+    const { before, start } = boardMemberStart(1);
+    expect(start.corp.hq).toEqual(before.corp.hq);
+    expect(start.corp.rd).toEqual(before.corp.rd);
+    const offers = getLegalActions(start, "corp");
+    expect(offers.some((a) => a.type === "mandatory_draw")).toBe(false);
+    expect(offers.map((a) => a.payload?.actionEconomyAbility).sort()).toEqual([
+      "accept_extra_action_offer",
+      "decline_extra_action_offer",
+    ]);
+  });
   it.each([
     [true, true],
     [true, false],
@@ -453,16 +489,28 @@ describe("Proteus PRO017 action economy and debt suite", () => {
   ] as const)(
     "offers each AI Board Member once, with separate grants (%s, %s)",
     (first, second) => {
-      const { before, sources, start, drawn } = boardMemberStart();
+      const { before, sources, start } = boardMemberStart();
       const offer1 = start.actionEconomy!.pendingOffer!;
       expect(offer1.sourceCardInstanceId).toBe(sources[0]);
-      const missing = structuredClone(drawn);
+      const missing = structuredClone(start);
       delete missing.actionEconomy!.pendingOffer!.remainingSourceIds;
-      expect(hashState(missing)).not.toBe(hashState(drawn));
+      expect(hashState(missing)).not.toBe(hashState(start));
       expect(start.randomCounter).toBe(before.randomCounter + 1);
-      expect(drawn.randomCounter).toBe(start.randomCounter);
-      expect(drawn.actionEconomy?.pendingOffer).toEqual(offer1);
-      const next = answerBoardMember(drawn, first);
+      expect(start.corp.hq).toEqual(before.corp.hq);
+      expect(start.corp.rd).toEqual(before.corp.rd);
+      const next = answerBoardMember(start, first);
+      expect(next.corp.hq).toEqual(start.corp.hq);
+      expect(next.corp.rd).toEqual(start.corp.rd);
+      const nextDrawId = start.corp.rd[0]!;
+      for (const step of [start, next]) {
+        expect(
+          getPlayerView(step, "corp").own.gripOrHq.map((c) => c.instanceId),
+        ).not.toContain(nextDrawId);
+        expect(JSON.stringify(getPlayerView(step, "runner"))).not.toContain(
+          JSON.stringify(nextDrawId),
+        );
+      }
+      expect(next.timingPoint).toBe("corp_draw.mandatory_draw");
       const offer2 = next.actionEconomy?.pendingOffer;
       expect(offer2?.sourceCardInstanceId).toBe(sources[1]);
       expect(next.randomCounter).toBe(start.randomCounter + 1);
@@ -483,11 +531,26 @@ describe("Proteus PRO017 action economy and debt suite", () => {
         sources[1],
         sources[1],
       ]);
-      expect(next.corp.clicks).toBe(drawn.corp.clicks + Number(first));
+      expect(next.corp.clicks).toBe(start.corp.clicks + Number(first));
       const end = answerBoardMember(next, second);
       expect(end.actionEconomy?.pendingOffer).toBeUndefined();
       expect(end.corp.clicks).toBe(
-        drawn.corp.clicks + Number(first) + Number(second),
+        start.corp.clicks + Number(first) + Number(second),
+      );
+      expect(end.corp.hq).toEqual(start.corp.hq);
+      expect(end.corp.rd).toEqual(start.corp.rd);
+      expect(end.timingPoint).toBe("corp_draw.mandatory_draw");
+      const drawn = apply(end, "corp", (a) => a.type === "mandatory_draw");
+      expect(drawn.corp.hq).toEqual([...start.corp.hq, start.corp.rd[0]]);
+      expect(drawn.corp.rd).toEqual(start.corp.rd.slice(1));
+      expect(drawn.corp.clicks).toBe(end.corp.clicks);
+      expect(drawn.timingPoint).toBe("corp_action.main");
+      expect(drawn.randomDrawRecords).toEqual(end.randomDrawRecords);
+      expect(
+        getPlayerView(drawn, "corp").own.gripOrHq.map((c) => c.instanceId),
+      ).toContain(nextDrawId);
+      expect(JSON.stringify(getPlayerView(drawn, "runner"))).not.toContain(
+        JSON.stringify(nextDrawId),
       );
       const rolls = end.randomDrawRecords.slice(
         before.randomDrawRecords.length,
@@ -513,29 +576,54 @@ describe("Proteus PRO017 action economy and debt suite", () => {
         else expect(grant).toBeUndefined();
       }
       expect(end.randomCounter).toBe(next.randomCounter);
-      expect(validateGameState(end)).toEqual({ ok: true, errors: [] });
-      for (const from of [before, drawn, next]) {
+      expect(validateGameState(drawn)).toEqual({ ok: true, errors: [] });
+      for (const from of [before, start, next, end]) {
         const replay = replayEvents(
           JSON.parse(JSON.stringify(from)),
-          JSON.parse(JSON.stringify(end.eventLog.slice(from.eventLog.length))),
+          JSON.parse(
+            JSON.stringify(drawn.eventLog.slice(from.eventLog.length)),
+          ),
         );
         expect(replay.ok).toBe(true);
-        expect(hashState(replay.state)).toBe(hashState(end));
+        expect(hashState(replay.state)).toBe(hashState(drawn));
+        expect(replay.state.randomDrawRecords).toEqual(drawn.randomDrawRecords);
+        for (const side of ["corp", "runner"] as const) {
+          const live = getPlayerView(drawn, side);
+          const repeated = getPlayerView(replay.state, side);
+          expect(
+            repeated.publicEvents.filter(
+              (e) => e.stateVersionAfter > from.stateVersion,
+            ),
+          ).toEqual(
+            live.publicEvents.filter(
+              (e) => e.stateVersionAfter > from.stateVersion,
+            ),
+          );
+          expect({ ...repeated, publicEvents: [] }).toEqual({
+            ...live,
+            publicEvents: [],
+          });
+        }
       }
     },
   );
 
   it("uses the second AI Board Member credit independently of the first draw and restores the pending decision", () => {
-    const { drawn, sources } = boardMemberStart();
-    const first = answerBoardMember(drawn, true);
-    const restored = JSON.parse(JSON.stringify(drawn)) as GameState;
+    const { start, sources } = boardMemberStart(2, "board-sequence-5");
+    const first = answerBoardMember(start, true);
+    const restored = JSON.parse(JSON.stringify(start)) as GameState;
     const alternative = answerBoardMember(restored, false);
     expect(alternative.randomDrawRecords).toEqual(first.randomDrawRecords);
     expect(alternative.actionEconomy?.pendingOffer).toEqual(
       first.actionEconomy?.pendingOffer,
     );
     expect(alternative.actionEconomy?.grants ?? []).toHaveLength(0);
-    const both = answerBoardMember(first, true);
+    const acceptedBoth = answerBoardMember(first, true);
+    const both = apply(
+      acceptedBoth,
+      "corp",
+      (a) => a.type === "mandatory_draw",
+    );
     const credited = apply(both, "corp", (a) => a.type === "gain_credit");
     expect(credited.corp.credits).toBe(both.corp.credits + 1);
     expect(credited.actionEconomy?.grants).toMatchObject([
@@ -543,32 +631,40 @@ describe("Proteus PRO017 action economy and debt suite", () => {
     ]);
     const used = apply(credited, "corp", (a) => a.type === "draw_card");
     expect(used.corp.hq).toHaveLength(credited.corp.hq.length + 1);
-    expect(used.corp.clicks).toBe(drawn.corp.clicks);
+    expect(used.corp.clicks).toBe(start.corp.clicks);
     expect(used.actionEconomy?.grants ?? []).toHaveLength(0);
     expect(used.randomDrawRecords).toEqual(first.randomDrawRecords);
   });
 
   it("rejects an old AI Board Member answer and consumes identical restrictions one at a time", () => {
-    const { drawn, sources } = boardMemberStart(2, "board-install");
-    const old = getLegalActions(drawn, "corp")[0]!;
-    const second = answerBoardMember(drawn, true);
+    const { start, sources } = boardMemberStart(2, "board-sequence-2");
+    const old = getLegalActions(start, "corp")[0]!;
+    const second = answerBoardMember(start, true);
     expect(() => applyLegal(second, "corp", old)).toThrow();
-    const accepted = answerBoardMember(second, true);
+    const accepted = apply(
+      answerBoardMember(second, true),
+      "corp",
+      (a) => a.type === "mandatory_draw",
+    );
     const spent = apply(accepted, "corp", (a) => a.type === "gain_credit");
     expect(spent.actionEconomy?.grants).toMatchObject([
       { sourceCardInstanceId: sources[1], restriction: "gain_credit" },
     ]);
     const final = apply(spent, "corp", (a) => a.type === "gain_credit");
     expect(final.actionEconomy?.grants ?? []).toHaveLength(0);
-    expect(final.corp.clicks).toBe(drawn.corp.clicks);
+    expect(final.corp.clicks).toBe(start.corp.clicks);
   });
 
   it("does not roll a second time for a single AI Board Member", () => {
-    const { before, drawn } = boardMemberStart(1);
+    const { before, start } = boardMemberStart(1);
     for (const answer of [true, false]) {
-      const end = answerBoardMember(drawn, answer);
+      const end = answerBoardMember(start, answer);
       expect(end.randomCounter).toBe(before.randomCounter + 1);
       expect(end.actionEconomy?.pendingOffer).toBeUndefined();
+      expect(end.corp.hq).toEqual(start.corp.hq);
+      const drawn = apply(end, "corp", (a) => a.type === "mandatory_draw");
+      expect(drawn.corp.hq).toHaveLength(start.corp.hq.length + 1);
+      expect(drawn.corp.clicks).toBe(start.corp.clicks + Number(answer));
     }
   });
 
@@ -625,6 +721,7 @@ describe("Proteus PRO017 action economy and debt suite", () => {
           action.payload?.actionEconomyAbility === "accept_extra_action_offer",
       );
       expect(state.corp.clicks).toBe(beforeAcceptClicks + 1);
+      state = apply(state, "corp", (a) => a.type === "mandatory_draw");
       state.corp.clicks = 1;
       const filteredTypes = new Set(
         getLegalActions(state, "corp").map((action) => action.type),
@@ -637,17 +734,18 @@ describe("Proteus PRO017 action economy and debt suite", () => {
 
   it("keeps AI Board Member's restricted basic draw as one-card SPG input", () => {
     let state = aiBoardStateForRoll(4);
-    addRezzedCorpRootForTest(
-      state,
-      STRATEGIC_PLANNING_GROUP,
-      "r1",
-      "ai_board_spg",
-    );
     state = apply(
       state,
       "corp",
       (action) =>
         action.payload?.actionEconomyAbility === "accept_extra_action_offer",
+    );
+    state = apply(state, "corp", (a) => a.type === "mandatory_draw");
+    addRezzedCorpRootForTest(
+      state,
+      STRATEGIC_PLANNING_GROUP,
+      "r1",
+      "ai_board_spg",
     );
     state.corp.clicks = 1;
     state = apply(state, "corp", (action) => action.type === "draw_card");
@@ -663,6 +761,186 @@ describe("Proteus PRO017 action economy and debt suite", () => {
       String(state.pendingChoice?.options[0]?.id),
     );
     expect(state.pendingChoice).toBeUndefined();
+  });
+
+  it("AI Board Member zero copies leaves the ordinary automatic mandatory draw unchanged", () => {
+    const { before, start } = boardMemberStart(0);
+    expect(start.actionEconomy?.pendingOffer).toBeUndefined();
+    expect(start.randomCounter).toBe(before.randomCounter);
+    expect(getLegalActions(start, "corp").map((a) => a.type)).toEqual([
+      "mandatory_draw",
+    ]);
+    const done = apply(start, "corp", (a) => a.type === "mandatory_draw");
+    expect(done.corp.hq).toHaveLength(start.corp.hq.length + 1);
+    expect(done.corp.clicks).toBe(3);
+    expectReplayStable(before, done);
+  });
+
+  it("AI Board Member rejects forged premature draw, wrong side, and stale first decision without mutation", () => {
+    const { start } = boardMemberStart(2);
+    const ordinary = boardMemberStart(0).start;
+    const mandatory = getLegalActions(ordinary, "corp").find(
+      (a) => a.type === "mandatory_draw",
+    )!;
+    const offer = getLegalActions(start, "corp").find(
+      (a) => a.payload?.actionEconomyAbility === "accept_extra_action_offer",
+    )!;
+    const next = answerBoardMember(start, true);
+    for (const [state, side, actionId, version] of [
+      [start, "corp", mandatory.actionId, start.stateVersion],
+      [start, "runner", offer.actionId, start.stateVersion],
+      [next, "corp", offer.actionId, start.stateVersion],
+      [next, "corp", offer.actionId, next.stateVersion],
+    ] as const) {
+      const snapshot = structuredClone(state);
+      const rejected = applyAction(state, {
+        matchId: state.matchId,
+        side,
+        actionId,
+        clientKnownStateVersion: version,
+        idempotencyKey: `invalid-board-${side}-${version}-${actionId}`,
+      });
+      expect(rejected.ok).toBe(false);
+      expect(rejected.state).toEqual(snapshot);
+      expect(state).toEqual(snapshot);
+    }
+    const restored = answerBoardMember(JSON.parse(JSON.stringify(next)), false);
+    const direct = answerBoardMember(next, false);
+    expect(hashState(restored)).toBe(hashState(direct));
+    expect(restored.randomDrawRecords).toEqual(direct.randomDrawRecords);
+  });
+
+  it("AI Board Member resolves its offer before an exhausted R&D causes a mandatory-draw defeat", () => {
+    const { before, start } = boardMemberStart(1, "board-empty", (state) => {
+      for (const id of state.corp.rd.slice()) {
+        removeFromAllZones(state, id);
+        state.corp.archives.push(id);
+        state.cardInstances[id]!.zone = { side: "corp", zone: "archives" };
+      }
+    });
+    expect(start.winner).toBeNull();
+    expect(start.corp.rd).toEqual([]);
+    const accepted = answerBoardMember(start, true);
+    expect(accepted.winner).toBeNull();
+    expect(accepted.actionEconomy?.grants).toHaveLength(1);
+    const done = apply(accepted, "corp", (a) => a.type === "mandatory_draw");
+    expect(done.winner).toBe("runner");
+    expect(getLegalActions(done, "corp")).toEqual([]);
+    expect(done.randomDrawRecords).toEqual(accepted.randomDrawRecords);
+    expectReplayStable(before, done);
+  });
+
+  it("AI Board Member decisions precede the private Strategic Planning Group mandatory draw replacement", () => {
+    const { before, start } = boardMemberStart(2, "board-spg", (state) => {
+      addRezzedCorpRootForTest(
+        state,
+        STRATEGIC_PLANNING_GROUP,
+        "r1",
+        "board-start-spg",
+      );
+    });
+    const first = answerBoardMember(start, true);
+    const second = answerBoardMember(first, true);
+    expect(second.corp.hq).toEqual(start.corp.hq);
+    expect(second.corp.rd).toEqual(start.corp.rd);
+    expect(second.actionEconomy?.grants).toHaveLength(2);
+    const open = apply(second, "corp", (a) => a.type === "mandatory_draw");
+    expect(open.pendingCorpDraw).toMatchObject({
+      baseDrawCount: 1,
+      replacementDrawCount: 1,
+    });
+    expect(open.pendingChoice?.options).toHaveLength(2);
+    expect(getPlayerView(open, "runner").pendingChoice).toBeUndefined();
+    expect(getLegalActions(open, "runner")).toEqual([]);
+    const done = applyChoice(open, "corp", open.pendingChoice!.options[0]!.id);
+    expect(done.timingPoint).toBe("corp_action.main");
+    expect(done.corp.hq).toHaveLength(start.corp.hq.length + 1);
+    expect(done.corp.clicks).toBe(start.corp.clicks + 2);
+    expect(done.actionEconomy?.grants).toEqual(second.actionEconomy?.grants);
+    expect(done.randomDrawRecords).toEqual(second.randomDrawRecords);
+    expectReplayStable(before, done);
+  });
+
+  it.each([true, false])(
+    "AI Board Member completes the skipped Employee-Owned Franchise draw after the last answer (%s)",
+    (accept) => {
+      const { before, start } = boardMemberStart(
+        1,
+        "board-franchise",
+        (state) => {
+          const id = scoreCorpAgenda(state, 1104, "board-franchise-score");
+          state.cardInstances[id]!.counters = { franchise: 6 };
+        },
+      );
+      expect(start.pendingChoice?.presentationKey).toBe(
+        "franchise_mandatory_draw",
+      );
+      expect(start.actionEconomy?.pendingOffer).toBeUndefined();
+      const skipped = applyChoice(start, "corp", "skip");
+      expect(skipped.actionEconomy?.pendingOffer?.sourceDefinitionId).toBe(59);
+      expect(skipped.timingPoint).toBe("corp_draw.mandatory_draw");
+      expect(skipped.corp.hq).toEqual(start.corp.hq);
+      expect(skipped.corp.rd).toEqual(start.corp.rd);
+      expect(
+        getLegalActions(skipped, "corp").every(
+          (a) => a.type === "trigger_ability",
+        ),
+      ).toBe(true);
+      const done = answerBoardMember(skipped, accept);
+      expect(done.timingPoint).toBe("corp_action.main");
+      expect(done.corp.hq).toEqual(start.corp.hq);
+      expect(done.corp.rd).toEqual(start.corp.rd);
+      expect(done.corp.clicks).toBe(start.corp.clicks + Number(accept));
+      expect(done.actionEconomy?.grants ?? []).toHaveLength(Number(accept));
+      expect(done.randomDrawRecords).toEqual(skipped.randomDrawRecords);
+      expectReplayStable(before, done);
+    },
+  );
+
+  it("AI Board Member starts only after a native suspended Satellite Monitors tag window", () => {
+    let opened:
+      | { before: GameState; start: GameState; tag: GameState }
+      | undefined;
+    for (let i = 0; i < 8 && !opened; i++) {
+      const { before, start } = boardMemberStart(
+        1,
+        `board-satellite-${i}`,
+        (state) => {
+          addRezzedCorpRootForTest(state, 25, "r1", "board-satellite");
+          installRunnerCard(state, 373, "board-fall-guy", "resources");
+          state.runnerTurnFlags = {
+            ...state.runnerTurnFlags!,
+            runAttemptsThisTurn: 6,
+          };
+        },
+      );
+      const tag = applyChoice(start, "corp", "use");
+      if (tag.pendingAddTagContinuation?.kind === "corp_start_turn")
+        opened = { before, start, tag };
+    }
+    expect(opened).toBeDefined();
+    const { before, start, tag } = opened!;
+    expect(tag.actionEconomy?.pendingOffer).toBeUndefined();
+    expect(tag.corp.hq).toEqual(start.corp.hq);
+    expect(getLegalActions(tag, "corp")).toEqual([]);
+    const resumed = applyChoice(
+      JSON.parse(JSON.stringify(tag)),
+      "runner",
+      "pass",
+    );
+    expect(resumed.pendingAddTagContinuation).toBeUndefined();
+    expect(resumed.randomCounter).toBe(tag.randomCounter + 1);
+    expect(
+      resumed.randomDrawRecords.slice(0, tag.randomDrawRecords.length),
+    ).toEqual(tag.randomDrawRecords);
+    expect(resumed.actionEconomy?.pendingOffer?.sourceDefinitionId).toBe(59);
+    expect(resumed.corp.hq).toEqual(start.corp.hq);
+    const answered = answerBoardMember(resumed, true);
+    const done = apply(answered, "corp", (a) => a.type === "mandatory_draw");
+    expect(done.corp.hq).toHaveLength(start.corp.hq.length + 1);
+    expect(done.randomDrawRecords).toEqual(resumed.randomDrawRecords);
+    expect(done.actionEconomy?.grants).toHaveLength(1);
+    expectReplayStable(before, done);
   });
 
   it("Please Don't Choke Anyone opens a Corp choice instead of auto-replacing damage", () => {

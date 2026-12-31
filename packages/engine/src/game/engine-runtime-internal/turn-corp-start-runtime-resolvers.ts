@@ -78,8 +78,10 @@ import {
   hasAdditionalCorpStartOfTurnPath,
 } from "./turn-corp-start-ordering";
 import {
+  acceptExtraActionOffer,
   applyFutureExtraActionGrantsAtTurnStart,
   currentTurnSerial,
+  declineExtraActionOffer,
   expireTurnBoundExtraActionGrants,
   openCorpStartTurnRestrictedActionOffers,
 } from "./turn-action-economy-runtime";
@@ -102,6 +104,8 @@ type TurnCorpStartRuntimeResolvers = Pick<
   | "skivvissCounterTotal"
   | "virusCounterCascadeTrashAtCorpStart"
   | "trashTopRdCardsFaceupForCascade"
+  | "acceptExtraActionOffer"
+  | "declineExtraActionOffer"
 >;
 
 type CorpMandatoryDrawSummary = {
@@ -305,7 +309,9 @@ export function createTurnCorpStartRuntimeResolvers(
     if (
       state.phase !== "corp_draw_phase" ||
       state.timingPoint !== "corp_draw.mandatory_draw" ||
-      state.activeSide !== "corp"
+      state.activeSide !== "corp" ||
+      state.actionEconomy?.pendingOffer ||
+      state.pendingChoice
     )
       throw new Error("Der Korp-Pflichtzug ist jetzt nicht zulässig.");
     const summary = corpMandatoryDrawSummary(state);
@@ -356,6 +362,7 @@ export function createTurnCorpStartRuntimeResolvers(
     if (
       state.pendingChoice ||
       state.pendingCorpDraw ||
+      state.actionEconomy?.pendingOffer ||
       state.phase !== "corp_draw_phase" ||
       state.timingPoint !== "corp_draw.mandatory_draw"
     )
@@ -1046,9 +1053,27 @@ export function createTurnCorpStartRuntimeResolvers(
     applyCorpStartOfTurnEffects(state, effects, legalAction, 0, true);
     if (!state.pendingChoice)
       openCorpStartTurnRestrictedActionOffers(state, effects);
+    completeCorpStartIfNoMandatoryDraw(state, legalAction);
+  }
+
+  function resolveStartOfferWithContinuation(
+    resolve: typeof acceptExtraActionOffer,
+  ): typeof acceptExtraActionOffer {
+    return (state, action) => {
+      resolve(state, action);
+      completeCorpStartIfNoMandatoryDraw(state, action);
+    };
+  }
+
+  // A skipped draw completes on the last decision without a synthetic action.
+  function completeCorpStartIfNoMandatoryDraw(
+    state: GameState,
+    legalAction?: LegalAction,
+  ): void {
     if (
       legalAction &&
       !state.pendingChoice &&
+      !state.actionEconomy?.pendingOffer &&
       state.phase === "corp_draw_phase" &&
       state.corpTurnFlags?.corpMandatoryBaseDrawSkipped &&
       corpMandatoryDrawSummary(state).totalBaseDrawCount === 0
@@ -1304,6 +1329,8 @@ export function createTurnCorpStartRuntimeResolvers(
   return {
     resolvePdcaCounterAction,
     resolveCorpMandatoryDraw,
+    acceptExtraActionOffer: resolveStartOfferWithContinuation(acceptExtraActionOffer),
+    declineExtraActionOffer: resolveStartOfferWithContinuation(declineExtraActionOffer),
     resumeCorpMandatoryDrawAfterChoice,
     startCorpTurn,
     applyInstalledIceCounterLifecycle,
