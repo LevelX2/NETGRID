@@ -645,6 +645,18 @@ Bestand erhalten. Eine Archivierung löst keinen Sofortlauf aus und erteilt
 keine Löschfreigabe. Die Aufgabe meldet lokale Kandidaten zur Bestätigung.
 Sie verändert weder lokale Branches noch den Serverbetrieb.
 
+### Rollierende Decklabor-Sicherung
+
+Seit der Freigabe vom 31.12.2026 aktualisiert der tägliche Lauf im primären
+Checkout mit `node scripts/deck-lab/rolling-backup.mjs` dieselbe geprüfte
+Vollsicherung wie der [Laborabgleich](deck-lab.md#automatischer-abgleich).
+Einziges Routineziel ist `G:\NETGRID-Work\Backups\AI-Evidence\deck-lab-rolling.sqlite`.
+Exitcode, Pfad und fertige Einzeldatei prüfen. Bei Fehlern die letzte
+gültige Kopie bewahren und die Ursache melden. Keine Sperren aufheben.
+Es gibt keine tägliche, wöchentliche oder monatliche Staffelung mehr.
+Die einmalige Bereinigung der Altbestände erteilt keine laufende Freigabe
+für die Entfernung von Abnahmen, historischen Ständen oder anderen Backups.
+
 ### GitHub-Prüfung im täglichen Codex-Auftrag
 
 Die lokale Codex-Aufgabe `eb2e5909-11cb-4b8d-99fe-8b26cbc88db9` prüft
