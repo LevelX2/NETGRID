@@ -27,10 +27,14 @@ export function compareFundedDefense(
     CorpRunnerWindowRiskProjection,
     import("../corp/defense/agenda-run-economy").RunEconomy
   >,
+  captureRezScenarios = false,
 ) {
   return (input: AiDecisionInput, window: CorpRunnerWindowRiskProjection) => {
     const notes: AgendaRiskNotes = new WeakMap();
-    if (receipts) notes.economy = new WeakMap();
+    if (receipts) {
+      notes.economy = new WeakMap();
+      if (captureRezScenarios) notes.economy.captureRezScenarios = true;
+    }
     const record = (
       selected: ReturnType<typeof assessBoundCorpRunnerWindowRisk>,
     ) => {
