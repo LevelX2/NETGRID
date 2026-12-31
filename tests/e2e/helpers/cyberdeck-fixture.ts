@@ -1,0 +1,166 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+import type { Page } from "@playwright/test";
+
+const web = new URL("../../../apps/web/", import.meta.url);
+const css = new URL("app/globals.css", web);
+const stylesheet = readFileSync(css, "utf8").replace(
+  /@import "([^"]+)";/g,
+  (_, src: string) => readFileSync(new URL(src, css), "utf8"),
+);
+
+export type DeckState = {
+  side: "runner" | "corp";
+  programs?: number;
+  hardware?: number;
+  resources?: number;
+  modules?: boolean;
+  acting?: string[];
+  heapActing?: boolean;
+  locale?: "de" | "en" | "fr";
+  scale?: { min: number; max: number };
+};
+
+let bundle: Promise<string> | undefined;
+
+// The production board with invented cards, driven by window.showDeck.
+function script() {
+  bundle ??= build({
+    stdin: {
+      resolveDir: fileURLToPath(web),
+      loader: "tsx",
+      contents: `
+        import { createRoot } from "react-dom/client";
+        import { flushSync } from "react-dom";
+        import { useState } from "react";
+        import { IntlProvider } from "use-intl/react";
+        import de from "./messages/de.json";
+        import en from "./messages/en.json";
+        import fr from "./messages/fr.json";
+        import { BoardField } from "./features/game-board/BoardField";
+        import { BoardLayoutContext, usePhoneBoard } from "./features/game-board/BoardLayout";
+        import { groupRunnerRigCards } from "./app/action-board-ui";
+        import { CardScaleSettingsContext } from "./features/cards/card-display-settings";
+        import { CatalogCardPresentationsProvider } from "./features/catalog/catalog-card-presentations";
+        const noop = () => {};
+        const NAMES = {
+          program: ["Ramme", "Nachschlüssel", "Klinge", "Köder", "Wurm", "Spürhund", "Störsender", "Bohrkopf"],
+          hardware: ["Tragbares Deck", "Speicherchip", "Kühlkörper", "Funkmodul", "Zweitdeck"],
+          resource: ["Kontakt", "Schwarzes Konto", "Unterschlupf", "Kurier", "Werkstatt"],
+        };
+        function Fixture() {
+          const [state, setState] = useState({ side: "runner" });
+          const [selected, select] = useState(null);
+          const [done, setDone] = useState("");
+          window.showDeck = (next) => flushSync(() => { select(null); setState(next); });
+          const phone = usePhoneBoard();
+          const { side, programs = 3, hardware = 2, resources = 2, modules = false,
+            acting = [], heapActing = false, locale = "de", scale = { min: 25, max: 100 } } = state;
+          const card = (id, type, title, more = {}) => ({
+            instanceId: id, type, title, known: true, rezzed: true, owner: "runner", definitionId: 597, ...more });
+          const row = (type, count) => Array.from({ length: count }, (_, i) =>
+            card(type + "-" + i, type, NAMES[type][i % NAMES[type].length]));
+          const rig = [
+            ...row("program", programs), ...row("hardware", hardware), ...row("resource", resources),
+            ...(modules ? [
+              card("daemon", "program", "Daemon"),
+              card("guest", "program", "Köder im Daemon", { hostedOn: "daemon" }),
+              card("subdaemon", "program", "Subdaemon", { hostedOn: "daemon" }),
+              card("nested", "program", "Wurm im Subdaemon", { hostedOn: "subdaemon" }),
+              card("collector", "resource", "Rückholfaden"),
+            ] : []),
+          ];
+          const spare = modules ? [card("spare", "program", "Ersatzklinge",
+            { programReserve: { sourceCardId: "collector" } })] : [];
+          const heap = [card("heap-0", "event", "Kaltstart"), card("heap-1", "event", "Schnellzugriff")];
+          const action = (id) => ({ actionId: "use-" + id, side, type: "use_ability", source: id,
+            label: "Fähigkeit nutzen", costs: [], targetRequirements: [], payload: { cardId: id, cardInstanceId: id } });
+          const ids = [...acting, ...(heapActing ? ["heap-0"] : [])];
+          const actions = ids.map(action);
+          const runner = { gripOrHq: [], heapOrArchives: heap, stackOrRdCount: 28, maxHandSize: 5,
+            handCount: 4, deckCount: 28, discardCards: heap, discardCount: 2, rig, scoreArea: [],
+            memoryUsed: 5, memoryLimit: 7 };
+          const corp = { gripOrHq: [], heapOrArchives: [], stackOrRdCount: 30, maxHandSize: 5,
+            handCount: 5, deckCount: 30, discardCount: 0, scoreArea: [] };
+          const view = { side, servers: ["hq", "rd", "archives", "r1", "r2"].map((id) => ({
+              id, label: id, root: [], ice: [{ instanceId: "ice-" + id, owner: "corp", known: false }] })),
+            own: side === "runner" ? runner : corp, opponent: side === "runner" ? corp : runner,
+            specialZones: { setAside: spare, removed: [], removedFromGame: [] }, legalActions: actions };
+          const shared = {
+            view, desktopHandEnabled: true, actionDisabled: false, playableHandHighlightEnabled: false,
+            activeHighlight: null, selectedActionContext: selected, selectedDiscardOptionIdSet: new Set(),
+            handCardsStyle: {}, zoneCardsStyle: {}, cardDisplayMode: "text-card",
+            boardZoneCollapsedFor: () => false, toggleBoardZoneCollapsed: noop,
+            cardActionsFor: (c) => actions.filter((a) => a.source === c.instanceId),
+            enrichCard: (c) => c, discardOptionForCard: () => null, toggleDiscardOption: noop,
+            fieldChoiceCardProps: () => ({}), onAction: (a) => setDone(a.actionId), onFocus: noop,
+            onActionContextSelect: (c) => select((old) => old?.id === c.instanceId ? null
+              : { kind: "card", id: c.instanceId, label: c.title }),
+          };
+          return (
+            <IntlProvider locale={locale} messages={{ de, en, fr }[locale]} timeZone="UTC">
+              <CatalogCardPresentationsProvider value={{}}>
+                <CardScaleSettingsContext.Provider value={{ boardPercent: 100, archivePercent: 100,
+                  zonePercent: 100, rigPercent: scale.max, handPercent: 100, tooltipPercent: 100,
+                  specialZonePercent: 100, minimums: { rigPercent: scale.min, boardPercent: 25, archivePercent: 25 } }}>
+                  <BoardLayoutContext.Provider value={{ phone, columns: true, preferColumns: true, handInfo: false }}>
+                    <output data-testid="done" style={{ position: "fixed", bottom: 0, left: 0 }}>{done}</output>
+                    <div className={phone ? "phoneBoard" : ""}><section className="boardPanel">
+                      <BoardField
+                        shared={shared}
+                        winner={null}
+                        cardDetailsById={{}}
+                        contextualActions={actions}
+                        servers={{ boardLaneStyle: { "--lane-card-scale": 1 }, activeRunTargetIds: [],
+                          activeRunIceId: null, viewedApproachIceId: null, viewedInstalledExposeCardId: null,
+                          exposedCardHighlightIds: new Set(), scoreAreaCardsBySide: () => [],
+                          onSelectActionContext: noop }}
+                        runner={{ ownRigGroups: groupRunnerRigCards(rig, { includeEmptyProgramGroup: true }),
+                          ownRigCardsStyle: {}, paymentSupportPreselection: null, onTogglePaymentSupportAbility: noop }}
+                      />
+                    </section></div>
+                  </BoardLayoutContext.Provider>
+                </CardScaleSettingsContext.Provider>
+              </CatalogCardPresentationsProvider>
+            </IntlProvider>
+          );
+        }
+        createRoot(document.querySelector("#root")).render(<Fixture />);
+      `,
+    },
+    bundle: true,
+    outfile: "deck.js",
+    write: false,
+    platform: "browser",
+    format: "iife",
+    jsx: "automatic",
+    define: { "process.env.NODE_ENV": '"production"' },
+    logLevel: "silent",
+  }).then(
+    (result) =>
+      result.outputFiles.find((file) => file.path.endsWith(".js"))!.text,
+  );
+  return bundle;
+}
+
+export async function openCyberDeck(
+  page: Page,
+  size = { width: 1400, height: 900 },
+) {
+  await page.setViewportSize(size);
+  await page.route("https://netgrid.test/", (route) =>
+    route.fulfill({ contentType: "text/html", body: '<div id="root"></div>' }),
+  );
+  await page.goto("https://netgrid.test/");
+  await page.addStyleTag({ content: stylesheet });
+  await page.addScriptTag({ content: await script() });
+}
+
+export function showDeck(page: Page, state: DeckState) {
+  return page.evaluate(
+    (next) =>
+      (window as unknown as { showDeck(state: unknown): void }).showDeck(next),
+    state,
+  );
+}

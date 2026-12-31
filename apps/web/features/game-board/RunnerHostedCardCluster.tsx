@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react";
+import { Cog, Plug } from "lucide-react";
 import { runnerHostedCardsForHost } from "../../app/action-board-ui";
 import type { VisibleCard } from "@netgrid/shared";
 import { useTranslations } from "use-intl/react";
@@ -37,6 +38,22 @@ export function RunnerHostedCardCluster({
       data-host-card-id={hostCard.instanceId}
     >
       {renderCard(hostCard)}
+      {hostedCards.length + attached.length > 0 && (
+        <span className="rigModuleCounts" aria-hidden="true">
+          {hostedCards.length > 0 && (
+            <span>
+              <Plug size={12} />
+              {hostedCards.length}
+            </span>
+          )}
+          {attached.length > 0 && (
+            <span className="spare">
+              <Cog size={12} />
+              {attached.length}
+            </span>
+          )}
+        </span>
+      )}
       {orderedPrograms.length > 0 && (
         <ol
           aria-label={t("orderedProgramList")}
@@ -65,11 +82,11 @@ export function RunnerHostedCardCluster({
       )}
       {attached.length > 0 && (
         <>
-          <span className="runnerHostedCardConnector" aria-hidden="true">
+          <span className="runnerHostedCardConnector spare" aria-hidden="true">
             →
           </span>
           <div
-            className="runnerHostedCardLane"
+            className="runnerHostedCardLane sparePartLane"
             role="group"
             aria-label={t("sparePartsFor", { host: hostLabel })}
           >

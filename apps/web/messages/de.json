@@ -3244,6 +3244,7 @@
       "stackAria": "Stack {count}",
       "emptyGrip": "Keine Karten auf der Hand.",
       "emptyStack": "Keine Karten im Stack.",
+      "heapActions": "Mindestens eine Karte in der Ablage hat eine Aktion.",
       "emptyHeap": "Keine Karten in der Ablage.",
       "emptyRig": "Keine Karten im Rig.",
       "memoryAria": "MU {used} von {limit}",

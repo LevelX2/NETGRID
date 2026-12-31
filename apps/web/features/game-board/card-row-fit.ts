@@ -72,7 +72,7 @@ export function cardRowCount(
 
 // Flex groups can contain nested hosts, labels and differently sized piles.
 // Read the actual line breaks instead of assuming every child is a card.
-function lines(row: HTMLElement) {
+export function cardRowLines(row: HTMLElement) {
   const reverse = getComputedStyle(row).flexWrap === "wrap-reverse";
   const bounds = row.getBoundingClientRect();
   const rig = row.classList.contains("rigGroupCards");
@@ -112,10 +112,24 @@ export function fortColumnsOverflow(row: Element) {
   );
 }
 
+// Same condition as the two-fort columns in fort-columns.css. Phones scroll
+// through the forts anyway, so fit the cards to half the width instead of
+// shrinking them until every fort would be visible at once.
+const PHONE_FORTS = "(max-width: 600px) and (orientation: portrait)";
+
+function fortsExceedHalf(row: Element) {
+  const fort = row.firstElementChild;
+  return (
+    fort !== null &&
+    fort.getBoundingClientRect().width >
+      row.parentElement!.getBoundingClientRect().width / 2
+  );
+}
+
 function cost(row: HTMLElement, inner: string) {
-  let total = lines(row);
+  let total = cardRowLines(row);
   for (const group of row.querySelectorAll<HTMLElement>(inner)) {
-    total += Math.max(0, lines(group) - 1);
+    total += Math.max(0, cardRowLines(group) - 1);
   }
   return total;
 }
@@ -186,7 +200,7 @@ export function useFittedHandStyle(
 
 // A card's markers, choices and menus share its slot. A group of cards
 // (e.g. ICE reserves) can itself be a slot, so only skip individual cards.
-function affectsRowLayout(change: MutationRecord) {
+export function affectsRowLayout(change: MutationRecord) {
   if (
     change.target instanceof Element &&
     change.target.closest(".cardSlot:has(> .card)")
@@ -209,6 +223,7 @@ export function useFittedRows(region: Region) {
       const container = root.closest(".boardPanel") ?? root.parentElement!;
       root.dataset.adaptive = region;
       const variable = `--fitted-${region}-scale`;
+      const phone = matchMedia(PHONE_FORTS);
       const fitRows = () => {
         const rows = forts
           ? root.querySelectorAll<HTMLElement>(".serverRow")
@@ -226,7 +241,11 @@ export function useFittedRows(region: Region) {
           };
           const measure = () => {
             if (forts && row.classList.contains("columns"))
-              return fortColumnsOverflow(row) ? Infinity : 1;
+              return (
+                phone.matches ? fortsExceedHalf(row) : fortColumnsOverflow(row)
+              )
+                ? Infinity
+                : 1;
             return cost(
               row,
               forts
