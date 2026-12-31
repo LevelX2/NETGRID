@@ -1926,6 +1926,110 @@ describe("Originalset Spotcheck 2026-05-16 Asset/Upgrade/Trace Modifiers hardeni
     });
   });
 
+  it("preserves Priority Requisition variable-rez options and actual additional payment", () => {
+    let before = createGameAfterSetup({
+      seed: "priority-requisition-variable-rez",
+      runnerDeck: ONR_V1_6_2_RUNNER_DECK,
+      corpDeck: {
+        ...ONR_V1_6_2_CORP_DECK,
+        cards: [
+          ...ONR_V1_6_2_CORP_DECK.cards.filter((card) => card.id !== 71),
+          { id: 71, quantity: 1 },
+        ],
+      },
+    });
+    before = apply(
+      before,
+      "corp",
+      (action) => action.type === "mandatory_draw",
+    );
+    before.corp.credits = 30;
+    before.corp.clicks = 10;
+    before.corp.maxHandSize = 100;
+    moveCorpCardToHq(before, 424);
+    const caryatid = putCorpIceOnServer(before, "hq", 71);
+    const scanner = putCorpIceOnServer(before, "rd", 442);
+    before = apply(
+      before,
+      "corp",
+      (action) =>
+        action.type === "install_card" &&
+        sourceDefinition(before, action) === 424,
+    );
+    for (let i = 0; i < 5; i++)
+      before = apply(
+        before,
+        "corp",
+        (action) =>
+          action.type === "advance_card" &&
+          sourceDefinition(before, action) === 424,
+      );
+    const opened = apply(
+      before,
+      "corp",
+      (action) =>
+        action.type === "score_agenda" &&
+        sourceDefinition(before, action) === 424,
+    );
+    const choices = opened.pendingChoice!.options;
+    const ids = [caryatid, scanner].sort((a, b) => a.localeCompare(b));
+    expect(choices.map((option) => option.id)).toEqual([
+      ...ids.flatMap((id) =>
+        id === caryatid
+          ? [
+              `rez_${id}_alternate_subtype:base`,
+              `rez_${id}_alternate_subtype:alternate`,
+            ]
+          : [`rez_${id}_fixed`],
+      ),
+      "skip",
+    ]);
+    expect(
+      choices
+        .filter((option) => option.metadata?.targetCardInstanceId === caryatid)
+        .map((option) => [
+          option.metadata?.targetTitle,
+          option.metadata?.creditCost,
+        ]),
+    ).toEqual([
+      ["wall", 0],
+      ["code_gate", 1],
+    ]);
+    expect(
+      opened.eventLog.at(-1)?.publicPayload.scoredAgendaFreeRezCandidateCount,
+    ).toBe(2);
+    expect(getPlayerView(opened, "runner").pendingChoice).toBeUndefined();
+    expect(JSON.stringify(getPlayerView(opened, "runner"))).not.toContain(
+      "Caryatid",
+    );
+    const skipped = applyChoices(opened, "corp", ["skip"]);
+    expect(skipped.pendingChoice).toBeUndefined();
+    expect(skipped.corp.credits).toBe(opened.corp.credits);
+    expect(skipped.cardInstances[caryatid]?.rezzed).toBe(false);
+    expect(skipped.cardInstances[scanner]?.rezzed).toBe(false);
+    expect(
+      skipped.eventLog.at(-1)?.publicPayload.scoredAgendaFreeRezDeclined,
+    ).toBe(true);
+    const result = applyChoices(opened, "corp", [
+      `rez_${caryatid}_alternate_subtype:alternate`,
+    ]);
+    expect(result.corp.credits).toBe(opened.corp.credits - 1);
+    expect(result.cardInstances[caryatid]?.rezzed).toBe(true);
+    expect(result.cardInstances[scanner]?.rezzed).toBe(false);
+    expect(result.eventLog.at(-1)?.publicPayload).toMatchObject({
+      scoredAgendaFreeRezFreeRez: true,
+      scoredAgendaFreeRezTargetDefinitionId: 71,
+      rezBaseCreditCostWaived: 7,
+      rezAdditionalCreditsPaid: 1,
+    });
+    const replay = replayEvents(
+      before,
+      result.eventLog.slice(before.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(result));
+  });
+
   it("revalidates migrated tag-condition suppression, Disinfectant targets and Access to Kiribati trace link", () => {
     let omni = MECHANIC_SMOKE_GAMES.assetNodeEffects(
       "spotcheck-tag-condition-drift",

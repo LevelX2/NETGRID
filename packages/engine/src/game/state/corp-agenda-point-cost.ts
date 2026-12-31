@@ -59,29 +59,27 @@ export function spendCorpAgendaPoints(
   if (!Number.isSafeInteger(requiredPoints) || requiredPoints <= 0)
     throw new Error("Agenda-Punkt-Kosten sind ungültig.");
   const bonusBefore = Math.max(0, Math.floor(state.corpBonusAgendaPoints ?? 0));
-  const targets = state.corp.scoreArea
-    .slice()
-    .sort(
-      (a, b) =>
-        scoredAgendaPointValue(state, a) - scoredAgendaPointValue(state, b) ||
-        a.localeCompare(b),
-    )
-    .filter((id) => scoredAgendaPointValue(state, id) >= 1);
+  // Each scored instance can fund this payment only once.
+  const targets = Array.from(new Set(state.corp.scoreArea), (id) => ({
+    id,
+    value: scoredAgendaPointValue(state, id),
+  })).filter(({ value }) => value >= 1);
   if (
-    bonusBefore +
-      targets.reduce((n, id) => n + scoredAgendaPointValue(state, id), 0) <
+    bonusBefore + targets.reduce((n, { value }) => n + value, 0) <
     requiredPoints
   )
     throw new Error("Die Korp hat nicht genug Agenda-Punkte.");
   const bonusPointsSpent = Math.min(bonusBefore, requiredPoints);
   let remaining = requiredPoints - bonusPointsSpent;
+  if (remaining > 0)
+    targets.sort((a, b) => a.value - b.value || a.id.localeCompare(b.id));
   if (bonusPointsSpent > 0)
     state.corpBonusAgendaPoints = bonusBefore - bonusPointsSpent;
   const spentAgendaIds: CardInstanceId[] = [],
     spentAgendaDefinitionIds: CardDefinitionId[] = [];
-  for (const id of targets) {
-    const spent = Math.min(scoredAgendaPointValue(state, id), remaining);
-    if (spent <= 0) continue;
+  for (const { id, value } of targets) {
+    if (remaining === 0) break;
+    const spent = Math.min(value, remaining);
     const card = mustInstance(state.cardInstances, id);
     state.cardInstances[id] = {
       ...card,
@@ -91,7 +89,6 @@ export function spendCorpAgendaPoints(
     spentAgendaIds.push(id);
     spentAgendaDefinitionIds.push(definitionFor(state, id).id);
     remaining -= spent;
-    if (remaining === 0) break;
   }
   return {
     paidPoints: requiredPoints,

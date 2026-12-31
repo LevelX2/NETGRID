@@ -49,6 +49,117 @@ describe("priority requisition sequence routing", () => {
     expect(JSON.stringify(host.legalAction.payload)).not.toContain("Archer");
   });
 
+  it("keeps all option fields, candidate count and tie/variant order", () => {
+    const { host } = multipleCandidatesHost();
+    startScoredAgendaFreeRezChoice(host, "priority_agenda");
+    expect(host.state.pendingChoice?.options).toEqual([
+      {
+        id: "rez_ice_1_fixed",
+        label: "Archer",
+        publicLabel: "Installiertes ICE",
+        value: "ice_1|fixed",
+        metadata: {
+          cardTitle: "Archer",
+          targetCardInstanceId: "ice_1",
+          optionKind: "fixed",
+          creditCost: 0,
+        },
+      },
+      {
+        id: "rez_ice_a_base",
+        label: "Caryatid als wall",
+        publicLabel: "Installiertes ICE",
+        value: "ice_a|base",
+        metadata: {
+          cardTitle: "Caryatid",
+          targetCardInstanceId: "ice_a",
+          optionKind: "base",
+          creditCost: 0,
+          targetTitle: "wall",
+        },
+      },
+      {
+        id: "rez_ice_a_alternate",
+        label: "Caryatid als code_gate",
+        publicLabel: "Installiertes ICE",
+        value: "ice_a|alternate",
+        metadata: {
+          cardTitle: "Caryatid",
+          targetCardInstanceId: "ice_a",
+          optionKind: "alternate",
+          creditCost: 1,
+          targetTitle: "code_gate",
+        },
+      },
+      {
+        id: "rez_ice_low_fixed",
+        label: "Low ICE",
+        publicLabel: "Installiertes ICE",
+        value: "ice_low|fixed",
+        metadata: {
+          cardTitle: "Low ICE",
+          targetCardInstanceId: "ice_low",
+          optionKind: "fixed",
+          creditCost: 2,
+        },
+      },
+      { id: "skip", label: "Überspringen", publicLabel: "Überspringen" },
+    ]);
+    expect(host.legalAction.payload).toEqual({
+      scoredAgendaFreeRezChoiceOpened: true,
+      scoredAgendaFreeRezCandidateCount: 3,
+    });
+  });
+
+  it("resolves each eligible ICE variant list exactly once while opening", () => {
+    const { host, calls } = multipleCandidatesHost();
+    startScoredAgendaFreeRezChoice(host, "priority_agenda");
+    expect(calls).toEqual(["ice_1", "ice_low", "ice_a", "ice_empty"]);
+  });
+
+  it("does not open a skip-only choice when eligible ICE has no variants", () => {
+    const host = makeScoredAgendaFreeRezHost();
+    const calls: string[] = [];
+    host.callbacks.effectDrivenRezVariants = (cardId) => {
+      calls.push(cardId);
+      return [];
+    };
+    expect(
+      startScoredAgendaFreeRezChoice(host, "priority_agenda"),
+    ).toMatchObject({ handled: true });
+    expect(calls).toEqual(["ice_1"]);
+    expect(host.state.pendingChoice).toBeUndefined();
+    expect(host.legalAction.payload).toEqual({
+      scoredAgendaFreeRezChoiceOpened: false,
+      scoredAgendaFreeRezCandidateCount: 0,
+    });
+  });
+
+  it("rechecks the selected variant rather than reusing the opening result", () => {
+    const { host, calls } = multipleCandidatesHost();
+    startScoredAgendaFreeRezChoice(host, "priority_agenda");
+    host.playerAction = {
+      matchId: "fixture",
+      side: "corp",
+      actionId: "fixture",
+      clientKnownStateVersion: host.state.stateVersion,
+      selectedChoices: {
+        choiceId: host.state.pendingChoice!.choiceId,
+        selectedOptionIds: ["rez_ice_a_alternate"],
+      },
+    };
+    const available = host.callbacks.effectDrivenRezVariants;
+    host.callbacks.effectDrivenRezVariants = (cardId) =>
+      available(cardId).filter((variant) => variant.variantId !== "alternate");
+    calls.length = 0;
+    const before = structuredClone(host.state);
+    expect(() => resolveScoredAgendaFreeRezChoice(host)).toThrow(
+      "Das Priority-Requisition-Ziel ist nicht mehr gueltig.",
+    );
+    expect(calls).toEqual(["ice_a"]);
+    expect(host.state).toEqual(before);
+  });
+
   it("rejects a missing install/rez player action before mutating the choice", () => {
     const host = makeScoredAgendaFreeRezHost({
       pendingChoice: selectChoice(["ice_1" as CardInstanceId]),
@@ -245,4 +356,32 @@ function selectChoice(cardIds: CardInstanceId[]): ChoiceRequest {
     stateVersion: 8,
     visibility: "hidden_info_barrier",
   };
+}
+
+// Controlled host data: deliberately non-sort order, two equal base prices,
+// two variants for one ICE, empty variants for another, and an ineligible ICE.
+function multipleCandidatesHost() {
+  const host = makeScoredAgendaFreeRezHost();
+  const definitions = new Map<string, CardDefinition>();
+  for (const [id, title, rezCost] of [
+    ["ice_low", "Low ICE", 2], ["ice_a", "Caryatid", 7], ["ice_empty", "Unavailable ICE", 9],
+    ["ice_ineligible", "Ineligible ICE", 12],
+  ] as const) {
+    host.state.cardInstances[id] = { ...host.state.cardInstances.ice_1!, instanceId: id };
+    definitions.set(id, { ...host.cards.definitionFor("ice_1"), title, rezCost });
+  }
+  const definitionFor = host.cards.definitionFor;
+  host.cards.definitionFor = id => definitions.get(id) ?? definitionFor(id);
+  host.cards.isScoredAgendaFreeRezCandidate = id => id === "ice_1" || (definitions.has(id) && id !== "ice_ineligible");
+  const calls: string[] = [];
+  host.callbacks.effectDrivenRezVariants = id => {
+    calls.push(id);
+    if (id === "ice_empty") return [];
+    if (id === "ice_a") return [
+      { variantId: "base", label: "Caryatid als wall", additionalCreditCost: 0, payload: { selectedSubtypesAfterRez: "wall" } },
+      { variantId: "alternate", label: "Caryatid als code_gate", additionalCreditCost: 1, payload: { selectedSubtypesAfterRez: "code_gate" } },
+    ];
+    return [{ variantId: "fixed", label: host.cards.definitionFor(id).title, additionalCreditCost: id === "ice_low" ? 2 : 0, payload: {} }];
+  };
+  return { host, calls };
 }

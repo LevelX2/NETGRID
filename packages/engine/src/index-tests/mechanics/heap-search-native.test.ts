@@ -1,3 +1,4 @@
+import { expectRunnerSearchVisibility } from "./runner-search-visibility.test-support";
 import { expect, it } from "vitest";
 import { getLegalActions, getPlayerView, hashState, replayEvents } from "../../index";
 import { readRevealedSearchInstallReceipt } from "@netgrid/shared";
@@ -9,6 +10,7 @@ it.each(HEAP_SEARCH_PILOTS)("records two native public Heap searches ($definitio
   const f=heapSearchFixture(pilot);
   const stack=f.state.runner.stack.slice(), rng=f.state.randomCounter;
   const open=openHeapSearch(f.state,f.first);
+  expectRunnerSearchVisibility(open);
   expect(open.runner.credits).toBe(f.state.runner.credits-pilot.price);
   expect(open.pendingChoice).toMatchObject({minSelections:1,maxSelections:1,cardSearchPresentation:{sourceZone:"heap",selectableFilter:pilot.filter,reveal:"hidden",destination:"grip",shuffleAfter:false}});
   expect(open.pendingChoice?.options.find(o=>o.value===f.nonProgram)?.selectable!==false).toBe(pilot.filter==="any_card");

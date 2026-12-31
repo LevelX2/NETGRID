@@ -1,3 +1,4 @@
+import { expectRunnerSearchVisibility } from "./runner-search-visibility.test-support";
 import { expect, it } from "vitest";
 import { getLegalActions, getPlayerView, hashState, replayEvents } from "../../index";
 import { readRevealedSearchInstallReceipt } from "@netgrid/shared";
@@ -7,6 +8,7 @@ import { removeFromAllZones } from "../../game/state/zone-mutation";
 it("records two actual mandatory Mantis searches as public counts and keeps synthetic twin choices indistinguishable", () => {
   const f = mantisSearchFixture();
   const open = openMantisSearch(f.state, f.first);
+  expectRunnerSearchVisibility(open);
   expect(open.runner.credits).toBe(f.state.runner.credits-3);
   expect(open.pendingChoice).toMatchObject({minSelections:1,maxSelections:1});
   const first = chooseMantisSearch(open,f.one);
