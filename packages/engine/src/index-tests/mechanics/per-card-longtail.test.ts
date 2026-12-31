@@ -4638,7 +4638,9 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
         visibility: "public",
       });
     }
-    expect(state.runner.memoryUsed).toBeLessThan(memoryBeforeTrash);
+    // Succubus itself consumes one MU; the hosted programs use its capacity.
+    expect(state.runner.memoryUsed).toBe(memoryBeforeTrash-1);
+    expect(backedUpIds.map(id=>state.cardInstances[id]!.microtechBackupOrder)).toEqual([1,2]);
 
     const returnAction = mustAction(
       state,
@@ -4654,12 +4656,16 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
       "Return the top stored program to your hand",
     );
     const returnedId = succubusId;
+    const beforeReturn=state;
     state = apply(
       state,
       "runner",
       (action) => action.actionId === returnAction.actionId,
     );
     expect(state.runner.grip).toContain(returnedId);
+    expect(state.runner.memoryUsed).toBe(beforeReturn.runner.memoryUsed);
+    expect(state.runner.credits).toBe(beforeReturn.runner.credits);
+    expect(state.runner.clicks).toBe(beforeReturn.runner.clicks-1);
     expect(state.cardInstances[returnedId]?.hostedOn).toBeUndefined();
     expect(state.runner.rig.programs).not.toContain(returnedId);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
