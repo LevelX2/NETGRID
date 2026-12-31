@@ -173,6 +173,40 @@ describe("Blind Trace bid assessment", () => {
       ).toBe(true);
     },
   );
+  it.each([
+    ["classic_blind", 4, 1],
+    ["classic_blind", 0, 0],
+    ["classic_blind_corp_ties", 4, 0],
+  ] as const)(
+    "keeps only the best fixed Hunter bid without opposition (%s, cap %i)",
+    (profile, bidMax, expected) => {
+      const input = decisionInput({
+        profile,
+        side: "corp",
+        sourceDefinitionId: 461,
+        printedTrace: 5,
+        bidMax,
+        ownCredits: bidMax,
+        opponentCredits: 0,
+      });
+      expect(latestTraceContext(input).runnerMaximumPreRevealStrength).toBe(0);
+      expect(assess(input).candidates.map((c) => c.bid)).toEqual([expected]);
+    },
+  );
+  it("preserves saving when a guaranteed tag would exhaust the reserve", () => {
+    const input = decisionInput({
+      profile: "classic_blind",
+      side: "corp",
+      sourceDefinitionId: 461,
+      printedTrace: 5,
+      bidMax: 4,
+      ownCredits: 4,
+      runnerLink: 3,
+      opponentCredits: 0,
+    });
+    expect(latestTraceContext(input).runnerLink).toBe(3);
+    expect(assess(input).assessment.rationalTarget).toBe(0);
+  });
   it("keeps low-stakes variance inside legal rational candidates and skips Modern", () => {
     const blind = decisionInput({
       profile: "classic_blind",
