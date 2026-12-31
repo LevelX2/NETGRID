@@ -141,6 +141,19 @@ export function startRunnerStackSearchChoiceActivation(
   };
 }
 
+/** Build one local membership index for wider searches; for small option
+ * lists or sparse hits the direct lookup avoids allocating a Set.
+ * The cutoffs include index construction in the U35 option benchmarks. */
+function searchTargetMembership(
+  targets: readonly CardInstanceId[],
+  optionCount: number,
+): (cardId: CardInstanceId) => boolean {
+  if (optionCount < 48 || targets.length < 24)
+    return (cardId) => targets.includes(cardId);
+  const targetIds = new Set(targets);
+  return (cardId) => targetIds.has(cardId);
+}
+
 export function startSearchTrashToGripActivation(
   host: HiddenZoneSearchActivationHost,
   input: {
@@ -154,6 +167,7 @@ export function startSearchTrashToGripActivation(
   const targets = searchTrashToGripTargets(host, input.filter);
   if (targets.length === 0)
     throw new Error("Im Trash liegt keine suchbare Karte.");
+  const isTarget = searchTargetMembership(targets, host.state.runner.heap.length);
   host.state.pendingChoice = buildSearchTrashToGripChoice({
     stateVersion: host.state.stateVersion,
     sourceCardId: input.sourceCardId,
@@ -161,7 +175,7 @@ export function startSearchTrashToGripActivation(
     filter: input.filter,
     options: host.state.runner.heap.map((cardId) => {
       const definition = host.cards.definitionFor(cardId);
-      const selectable = targets.includes(cardId);
+      const selectable = isTarget(cardId);
       return {
         id: `card_${cardId}`,
         label: definition.title,
@@ -219,6 +233,7 @@ export function startSearchStackToGripActivation(
   const targets = searchStackToGripTargets(host, input.filter);
   if (targets.length === 0 && !input.optional)
     throw new Error("Im Stack liegt keine suchbare Karte.");
+  const isTarget = searchTargetMembership(targets, host.state.runner.stack.length);
   host.state.pendingChoice = buildSearchStackToGripChoice({
     stateVersion: host.state.stateVersion,
     sourceCardId: input.sourceCardId,
@@ -241,7 +256,7 @@ export function startSearchStackToGripActivation(
       : {}),
     options: deckSearchOrder(host.state, host.state.runner.stack).map((cardId) => {
       const definition = host.cards.definitionFor(cardId);
-      const selectable = targets.includes(cardId);
+      const selectable = isTarget(cardId);
       return {
         id: `card_${cardId}`,
         label: definition.title,
@@ -377,6 +392,7 @@ export function startSearchStackInstallActivation(
   );
   if (targets.length === 0)
     throw new Error("Im Stack liegt kein legal installierbares Programm.");
+  const isTarget = searchTargetMembership(targets, host.state.runner.stack.length);
   host.state.pendingChoice = buildSearchStackInstallChoice({
     stateVersion: host.state.stateVersion,
     sourceCardId: input.sourceCardId,
@@ -386,7 +402,7 @@ export function startSearchStackInstallActivation(
     shuffleAfterwards: input.shuffleAfterwards,
     options: deckSearchOrder(host.state, host.state.runner.stack).map((cardId) => {
       const definition = host.cards.definitionFor(cardId);
-      const selectable = targets.includes(cardId);
+      const selectable = isTarget(cardId);
       return {
         id: `card_${cardId}`,
         label: definition.title,
