@@ -123,12 +123,7 @@ export function SpectatorTable({
   const cardScale = useCardScaleSettings();
   const { cardLanguage } = useCardImagePreference();
   const { handCardsStyle, ownRigCardsStyle, zoneCardsStyle, boardLaneStyle } =
-    useBoardCardStyles({
-      cardHandScalePercent: cardScale.handPercent,
-      cardRigScalePercent: cardScale.rigPercent,
-      cardZoneScalePercent: cardScale.zonePercent,
-      cardBoardScalePercent: cardScale.boardPercent,
-    });
+    useBoardCardStyles(cardScale);
   const actionCapacities = useMemo(
     () => boardActionCapacities(view, publicEvents),
     [view, publicEvents],

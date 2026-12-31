@@ -49,22 +49,25 @@ const json = (check: Check) => (raw: string) => {
     return false;
   }
 };
-export const CARD_SCALE_PERCENT_MIN = 25;
-export const HAND_SCALE_PERCENT_MIN = 40;
+// The smallest size at which a card remains readable. Cards shrink to it on
+// their own when space runs out, so it is also the lowest selectable maximum.
+export const BOARD_SCALE_PERCENT_MIN = 65;
+export const HAND_SCALE_PERCENT_MIN = 60;
 export const TOOLTIP_SCALE_PERCENT_MIN = 50;
 export const CARD_SCALE_PERCENT_MAX = 170;
 export const CARD_SCALE_PERCENT_STEP = 5;
 
 const scaleFrom = (min: number) =>
   step(min, CARD_SCALE_PERCENT_MAX, CARD_SCALE_PERCENT_STEP);
-const percent = scaleFrom(CARD_SCALE_PERCENT_MIN);
-const zones = {
-  handPercent: scaleFrom(HAND_SCALE_PERCENT_MIN),
-  archivePercent: percent,
-  zonePercent: percent,
-  boardPercent: percent,
-  rigPercent: percent,
-  specialZonePercent: percent,
+// Profiles saved before the sizes were combined hold a range per zone. The
+// next ordinary profile write replaces them.
+const retiredZones = {
+  handPercent: scaleFrom(40),
+  archivePercent: scaleFrom(25),
+  zonePercent: scaleFrom(25),
+  boardPercent: scaleFrom(25),
+  rigPercent: scaleFrom(25),
+  specialZonePercent: scaleFrom(25),
 };
 const language = choice("en", "de", "fr");
 const validators = {
@@ -157,19 +160,24 @@ const validators = {
   }),
   sizes: json(
     (v) =>
-      record(v) &&
       shape({
-        ...zones,
         tooltipPercent: scaleFrom(TOOLTIP_SCALE_PERCENT_MIN),
-        minimums: (m) =>
-          record(m) &&
-          Object.entries(m).every(
-            ([key, low]) =>
-              Object.hasOwn(zones, key) &&
-              zones[key as keyof typeof zones](low) &&
-              Number(low) <= Number(v[key]),
-          ),
-      })(v),
+        handPercent: scaleFrom(HAND_SCALE_PERCENT_MIN),
+        boardPercent: scaleFrom(BOARD_SCALE_PERCENT_MIN),
+      })(v) ||
+      (record(v) &&
+        shape({
+          ...retiredZones,
+          tooltipPercent: scaleFrom(TOOLTIP_SCALE_PERCENT_MIN),
+          minimums: (m) =>
+            record(m) &&
+            Object.entries(m).every(
+              ([key, low]) =>
+                Object.hasOwn(retiredZones, key) &&
+                retiredZones[key as keyof typeof retiredZones](low) &&
+                Number(low) <= Number(v[key]),
+            ),
+        })(v)),
   ),
 };
 export type ProfileOption = keyof typeof validators;

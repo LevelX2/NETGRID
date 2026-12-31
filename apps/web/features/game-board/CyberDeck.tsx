@@ -8,7 +8,7 @@ import type { LegalAction } from "../../lib/presented-player-view";
 import { CardView } from "../cards/CardView";
 import type { DisplayVisibleCard } from "../cards/card-view-model";
 import type { CardDisplayMode } from "../settings/settings-model";
-import { useFittedRows, useZoneCardStyle } from "./card-row-fit";
+import { useFittedRows, useScaleBounds, useZoneCardStyle } from "./card-row-fit";
 import { ZoneIdentityIcon } from "./ZoneFrame";
 
 // The hull around the Runner's zones on the playmat. Its raised part with the
@@ -20,8 +20,13 @@ export function CyberDeck({
   viewer: Side;
   children: ReactNode;
 }) {
+  const { max } = useScaleBounds("boardPercent");
   return (
-    <div className="cyberdeck" data-viewer={viewer}>
+    <div
+      className="cyberdeck"
+      data-viewer={viewer}
+      style={{ "--pile-scale": max / 100 } as CSSProperties}
+    >
       <span className="cyberdeckHull" aria-hidden="true" />
       {children}
     </div>

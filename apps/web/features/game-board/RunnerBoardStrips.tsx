@@ -25,10 +25,7 @@ import {
 import { useCardScaleSettings } from "../cards/card-display-settings";
 import { useFittedRows, useZoneCardStyle } from "./card-row-fit";
 import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
-import {
-  CARD_SCALE_PERCENT_MIN,
-  type CardDisplayMode,
-} from "../settings/settings-model";
+import type { CardDisplayMode } from "../settings/settings-model";
 import { CardView, type CardChoiceShortcut } from "../cards/CardView";
 import { RunnerHostedCardCluster } from "./RunnerHostedCardCluster";
 import { useBoardCardRows } from "./board-card-order";
@@ -235,9 +232,9 @@ export function RunnerRigStrip({
   const t = useTranslations("Board.runnerZones");
   const cardPresentationsById = useCatalogCardPresentations();
   const locale = useLocale();
-  const { rigPercent } = useCardScaleSettings();
+  const { boardPercent } = useCardScaleSettings();
   const fitRig = useFittedRig("opponent");
-  const rigCardScale = Math.max(CARD_SCALE_PERCENT_MIN / 100, rigPercent / 100);
+  const rigCardScale = boardPercent / 100;
   const opponentRigStyle = useMemo(
     () =>
       ({

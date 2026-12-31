@@ -556,17 +556,11 @@
       "seconds": "{seconds, number} s"
     },
     "cardSizes": {
-      "min": "Min.",
-      "max": "Max.",
-      "rangeHelp": "Die Karten passen sich dem Platz an. Für eine feste Größe beide Regler gleich einstellen.",
       "title": "Kartengrößen",
-      "tooltip": "Vorschau",
+      "board": "Spielfeld",
       "hand": "Handkarten",
-      "archives": "Archiv",
-      "stackHeap": "Stack/Ablage",
-      "boardRemotes": "Forts außer Archiv",
-      "rig": "Rig",
-      "specialZones": "Spezialzonen"
+      "tooltip": "Vorschau",
+      "help": "Der Regler legt die größte Größe fest. Wird der Platz knapp, werden Karten im Spielfeld und auf der Hand von selbst kleiner."
     },
     "gameplay": {
       "title": "Automatische Aktionen",

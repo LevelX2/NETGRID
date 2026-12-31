@@ -451,7 +451,7 @@ function ReplayContent({
       replay ? (
         <ReplayBoardProviders
           settings={boardSettings}
-          cardScale={cardScaleSettings}
+          cardScale={cardScaleSettings.cardScale}
           phone={phone}
           cardPresentationsById={cardPresentationsById}
         >

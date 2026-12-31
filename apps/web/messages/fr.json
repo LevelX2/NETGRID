@@ -556,17 +556,11 @@
       "seconds": "{seconds, number} s"
     },
     "cardSizes": {
-      "min": "Min.",
-      "max": "Max.",
-      "rangeHelp": "Les cartes s’adaptent à l’espace disponible. Réglez les deux curseurs sur la même valeur pour fixer la taille.",
       "title": "Taille des cartes",
-      "tooltip": "Aperçu",
+      "board": "Plateau",
       "hand": "Cartes en main",
-      "archives": "Archives",
-      "stackHeap": "Pile/Tas",
-      "boardRemotes": "Forts hors Archives",
-      "rig": "Rig",
-      "specialZones": "Zones spéciales"
+      "tooltip": "Aperçu",
+      "help": "Le curseur fixe la taille maximale. Si la place manque, les cartes du plateau et de la main rétrécissent d’elles-mêmes."
     },
     "gameplay": {
       "title": "Actions automatiques",
