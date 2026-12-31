@@ -8,6 +8,7 @@ import type {
   ServerId,
   SpecialZoneState,
 } from "@netgrid/shared";
+import type { AccessQueueZone } from "./access-queue-zone";
 import type { BreachStateHost } from "./breach-state";
 import type { RunnerAccessActionHost } from "./access-actions";
 
@@ -16,8 +17,6 @@ export type ActiveRun = NonNullable<GameState["run"]>;
 export type ActiveBreach = NonNullable<ActiveRun["breach"]>;
 
 export type BreachEntryStatus = ActiveBreach["queue"][number]["status"];
-
-export type AccessQueueZone = ActiveBreach["queue"][number]["zone"];
 
 export type AccessFlowHost = {
   state: GameState;
@@ -129,15 +128,6 @@ export function isBreachEntryHidden(
   const instance = host.cards.cardInstanceFor(cardId);
   if (host.state.corp.archives.includes(cardId)) return !instance.faceup;
   return !instance.rezzed && !instance.faceup;
-}
-
-export function accessQueueZone(
-  serverId: Exclude<ServerId, "new_remote">,
-): AccessQueueZone {
-  if (serverId === "rd") return "rd";
-  if (serverId === "hq") return "hq";
-  if (serverId === "archives") return "archives";
-  return "remote_root";
 }
 
 export function revealAccessedCard(

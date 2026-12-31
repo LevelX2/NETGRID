@@ -1,4 +1,4 @@
-import { accessQueueZone } from "./access-flow-context";
+import { accessQueueZone, type AccessQueueZone } from "./access-queue-zone";
 import { currentStoredAccessTrashOffer } from "../run/stored-access-trash-run";
 import { runnerMayTrashAccessedCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
 import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
@@ -37,8 +37,6 @@ import {
 import { delayedAgendaAccessReplacementEffect } from "./access-run-effects";
 
 type ActiveRun = NonNullable<GameState["run"]>;
-type ActiveBreach = NonNullable<ActiveRun["breach"]>;
-type AccessQueueZone = ActiveBreach["queue"][number]["zone"];
 type AccessTrashCounterType = Extract<
   PurgeableRunnerVirusCounterType,
   "crumble" | "garbage"

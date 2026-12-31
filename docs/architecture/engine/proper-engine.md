@@ -126,6 +126,7 @@ bleiben vom historischen Prüfumfang getrennt.
   P3-Analysen abgeschlossen. Die [drei P2-Korrekturen U36 bis U38](#lokale-abnahme-von-u36-bis-u38)
   sind mit `4aa65e7030` lokal integriert. Sie betreffen Dr. Dreff mit Vortex,
   Walking Wall mit Smarteye und Total Genetic Retrofit.
+  [U39](#u39-importzyklus-im-zugriffsmodul) ist lokal abgenommen.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -454,7 +455,7 @@ alle 15 zur Umsetzung ausgewählten P05-Gruppen im Arbeitsbranch umgesetzt.
 Die sieben bedingten und vier getrennt zu haltenden Gruppen bleiben
 außerhalb dieser Abnahme.
 
-- **U24** (`89ff58ab7a`) nutzt [accessQueueZone](../../../packages/engine/src/game/access/access-flow-context.ts)
+- **U24** (`89ff58ab7a`) nutzt [accessQueueZone](../../../packages/engine/src/game/access/access-queue-zone.ts)
   auch für Zugriffsaktionen. Ein Run auf HQ kann weiterhin zum Zugriff auf
   F&E führen. Die [physische ICE-Zuordnung](../../../packages/engine/src/mechanics/effective-ice-run-subroutines.ts)
   bleibt von einer vorübergehenden Begegnung unterscheidbar.
@@ -1029,11 +1030,40 @@ im Worktree wurden für die Prüfung im Speicher auf lokale Quellen
 aufgelöst. Die gezielte TypeScript-Prüfung, die Sprachkataloge und
 `check-choice-source-access.mjs` waren fehlerfrei.
 
-**Offener Strukturfehler.** `check-engine-source-structure.mjs` meldete
-auf `9c132c2ca0` und mit allen drei Korrekturen denselben Importzyklus
-zwischen `game/access/access-actions.ts` und
-`game/access/access-flow-context.ts`. Die drei Korrekturen ändern keine
-der beiden Dateien.
+### U39 Importzyklus im Zugriffsmodul
+
+[U39](https://chatgpt.com/space/page_be5ba40cbc548191a370d8adc60d60fd)
+wurde am 31.12.2026 auf `8207fee1f0` lokal abgenommen (Commit `e8c5a9e5e0`).
+Seit [U24](#gemeinsame-abnahme-von-u24-und-u25) importierten die
+Zugriffsaktionen die Zonenfunktion aus dem Zugriffskontext. Der Kontext
+importiert seinerseits den Typ `RunnerAccessActionHost` aus den Aktionen.
+Die Strukturprüfung erfasst auch Typimporte. Ein Laufzeitfehler war
+nicht nachgewiesen.
+
+Das unabhängige Modul [access-queue-zone.ts](../../../packages/engine/src/game/access/access-queue-zone.ts)
+enthält die unveränderte Funktion `accessQueueZone` und leitet den zuvor
+dreifach definierten Typ `AccessQueueZone` aus `AccessQueueEntry["zone"]`
+ab. Es importiert ausschließlich Typen aus `@netgrid/shared`. Die
+Zugriffsaktionen und der Aufbau der Zugriffswarteschlange verwenden die
+Funktion direkt. Der aktuelle Warteschlangeneintrag bestimmt die Zone.
+Ohne Eintrag hat das abweichende Zugriffsfort Vorrang vor dem angegriffenen
+Fort. Eine am HQ installierte Karte bleibt von einer Handkarte getrennt.
+
+Beide Anhänge stimmten in Größe und SHA-256. Der Patch über sechs Dateien
+ergab auf `12b23bf750` den von Dot angegebenen Zielbaum `0448fe96ba`.
+Die unveränderte Strukturprüfung meldete vor der Änderung einen relativen
+Importzyklus und danach keinen. Die Prüfung der Auswahlquellen bestand
+beide Male für alle 276 Auswahlarten. Alle 21 Tests in [Zugriffsaktionen](../../../packages/engine/src/game/access/access-actions.test.ts),
+[Warteschlange](../../../packages/engine/src/game/access/breach-state.test.ts)
+und [Kartenherkunft](../../../packages/engine/src/game/access/central-root-source-zone.test.ts)
+bestanden vor und nach der Änderung, einschließlich Sicht und Replay-Hash.
+Nachher prüfte ein ergänzter synthetischer Fall zusätzlich den Vorrang
+des aktuellen Eintrags. Die gezielte TypeScript-Prüfung bestand.
+
+Bei der Zusammenführung mit [CHR-06b.8 N1](https://chatgpt.com/space/page_69a9149446248191bc19c4eb266ad49a)
+die direkten Zonenimporte und die Chronikimporte in
+[access-breach-lifecycle.ts](../../../packages/engine/src/game/access/access-breach-lifecycle.ts)
+erhalten. Die kombinierte Fassung war kein Teil dieser Einzelabnahme.
 
 ### P2-Aufträge aus den P14-Folgeprüfungen
 

@@ -11,12 +11,12 @@ import type {
   ServerId,
 } from "@netgrid/shared";
 import { quoteAccessCountModifiers } from "../../ability-engine/access-count-modifiers";
+import type { AccessQueueZone } from "./access-queue-zone";
 import { accessProgressForBreach } from "./access-progress";
 import { remainingStoredAccessCount } from "./stored-access-limit";
 
 type ActiveRun = NonNullable<GameState["run"]>;
 type ActiveBreach = NonNullable<ActiveRun["breach"]>;
-type AccessQueueZone = ActiveBreach["queue"][number]["zone"];
 
 export type BreachStateHost = {
   state: GameState;
