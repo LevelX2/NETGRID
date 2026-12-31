@@ -91,11 +91,11 @@ fixed all three on local `main` in `4aa65e7030`. Vortex now clears
 Dr. Dreff’s temporary encounter on redirection. Moving Walking Wall
 preserves Smarteye’s opportunity to expose the newly approached ICE.
 Multiple Total Genetic Retrofits prevent simultaneous tags cumulatively.
-All 63 selected engine tests and 36 web tests passed. The engine structure
-check still reports a pre-existing import cycle in the access module.
-[U39](architecture/engine/proper-engine.md#u39-importzyklus-im-zugriffsmodul)
-is queued with Dot at P2 to break the cycle while keeping a single
-access zone mapping.
+All 63 selected engine tests and 36 web tests passed. The subsequent
+[U39 review](architecture/engine/proper-engine.md#u39-importzyklus-im-zugriffsmodul)
+passed locally on `e8c5a9e5e0`. Moving the shared zone mapping to an
+independent module removed the only relative import cycle. All 21 selected
+access tests passed before and after the change.
 [P21](architecture/engine/proper-engine.md#lokale-abnahme-von-p21)
 completed the seven P3 reviews. All 11 existing tests, three probes from
 Dot and four independent checks passed. No further fix was identified.
