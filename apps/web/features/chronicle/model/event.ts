@@ -1,6 +1,6 @@
 import { publicCardTitle } from "../../cards/public-card-presentation";
 import { readRunRewind, runRewindPresentationMissing } from "./chronicle-run-rewind";
-import type { ChoiceEvent } from "./resolved-choices";
+import { hasRevealedStackInstallClaim, type ChoiceEvent } from "./resolved-choices";
 import { accessRigItem } from "./access-rig-trash";
 import { traceHardwareSelection } from "./trace-hardware";
 import { breakCostReceiptProblem } from "./breaker-payment";
@@ -14,7 +14,7 @@ import { groupLabelFor } from "./grouping";
 import { applyCounterDetails } from "./counters";
 import { applyInstallationDetails } from "./installation";
 import { citySurveillanceChronicleDetails } from "./card-summary";
-import { hasStackInspectionPrimary, formatChronicleResultList, stackInspectionLocalActionUse } from "./result-list";
+import { hasStackInspectionPrimary, formatChronicleResultList, stackInspectionLocalActionUse, revealedStackInstallLocalActionUse } from "./result-list";
 import { chronicleSequencePresentation } from "./sequence-presentation";
 
 export function formatChronicleEvent(
@@ -101,6 +101,35 @@ export function formatChronicleEvent(
     if (ordinary.hasProjectedOutcome === true)
       return {...ordinary,...(item.actionUse && !ordinary.actionUse && {actionUse:item.actionUse}),resultLines:[...(ordinary.resultLines??[]),...(item.resultLines??[])]};
     return {...item,...(ordinary.actionUse && !item.actionUse && {actionUse:ordinary.actionUse})};
+  }
+  if (!event.revealedStackInstallPrimaryHandled && hasRevealedStackInstallClaim(event.publicPayload)) {
+    const sequence = chronicleSequencePresentation([event], normalized.cardPresentationsById);
+    const claims = sequence.resultLists.claimsByEvent.get(event.eventId);
+    const plan = sequence.resultLists.listsByAnchor.get(event.eventId)?.find(list =>
+      list.steps[0]?.step.part === claims?.revealedStackPrimary);
+    const currentAction = revealedStackInstallLocalActionUse(event,t);
+    const ordinary = formatSemanticChronicleEvent(sequence.present(event),side,{
+      ...normalized,resultListOwnsAction:true,actionUse:currentAction??null,
+      ...(claims?.actionSourceDefinitionId && {resultListSourceDefinitionId:claims.actionSourceDefinitionId}),
+    });
+    if (currentAction) ordinary.actionUse=currentAction;
+    else delete ordinary.actionUse;
+    if (!plan) return {
+      id:String(event.eventId),category:"system",importance:"important",visibility:"redacted",
+      diagnostic:"revealed-stack-install-invalid",hasProjectedOutcome:true,
+      title:t("panel.sequenceInvalid",{eventId:event.eventId}),chips:[],cardDetailLines:[],groupLabel:t("category.system"),
+      ...(currentAction && {actionUse:currentAction}),
+      ...(!ordinary.diagnostic && ordinary.hasProjectedOutcome===true && {description:ordinary.title}),
+      ...(!ordinary.diagnostic && ordinary.resultLines?.length && {resultLines:ordinary.resultLines}),
+    };
+    const item = formatChronicleResultList(plan,normalized.cardPresentationsById,t);
+    return {...item,...(currentAction && {actionUse:currentAction}),
+      resultLines:[...(item.resultLines??[]),
+        ...(!ordinary.diagnostic && ordinary.hasProjectedOutcome===true ? [{
+          key:"stackReveal:local",text:ordinary.title,
+          cardDefinitionIds:ordinary.cardDefinitionId===undefined ? [] : [ordinary.cardDefinitionId],
+        },...(ordinary.resultLines??[])] : [])],
+    };
   }
   return formatSemanticChronicleEvent(event, side, normalized);
 }

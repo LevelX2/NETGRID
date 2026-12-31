@@ -3778,6 +3778,15 @@
   },
   "Chronicle": {
     "resultList": {
+      "stackRevealShown": "Shown to the Corp ({count}): {cards}",
+      "stackRevealReview": "Corp confirmation pending",
+      "stackRevealChoose": "Runner program selection pending",
+      "stackRevealProtection": "{card}: source-trash protection pending",
+      "stackRevealMemory": "{card}: free MU before installation",
+      "stackRevealEmpty": "No installable program found",
+      "stackRevealSourceTrashed": "Source was trashed.",
+      "stackRevealSourceRemains": "Source remains installed.",
+      "stackRevealSourceBackup": "Source is stored on {backup}.",
       "inspectionEmpty": "The stack was empty.",
       "inspectionLooked": "Privately looked at the top {count, plural, one {card} other {# cards}} of the stack.",
       "inspectionOpen": "Selection from inspected cards pending.",

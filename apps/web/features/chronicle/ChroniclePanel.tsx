@@ -1,5 +1,7 @@
 "use client";
 
+import type { ChoiceEvent } from "./model/resolved-choices";
+
 import {
   isCardDefinitionId,
   type CardDefinitionId,
@@ -42,7 +44,7 @@ import {
   chronicleRunGroupLabel,
 } from "./model/grouping";
 import { encounterTax, runStartFunding } from "./model/run-credit-payment";
-import { formatChronicleResultList, formatExposureReaction, stackInspectionLocalActionUse, type chronicleResultListPresentation } from "./model/result-list";
+import { formatChronicleResultList, formatExposureReaction, stackInspectionLocalActionUse, revealedStackInstallLocalActionUse, type chronicleResultListPresentation } from "./model/result-list";
 import { chronicleSequencePresentation } from "./model/sequence-presentation";
 import { chronicleTurnWindows, turnStartSuccessor, windowTurns } from "./model/turn-windows";
 import { chronicleDeliveries } from "./model/chronicle-deliveries";
@@ -642,7 +644,7 @@ type GroupedEntry = {
 };
 
 function chronicleEntriesWithRunGroups(
-  events: PublicGameEvent[],
+  events: ChoiceEvent[],
   side: ChronicleViewer,
   contextByEventId: Record<MatchEventId, Omit<ChronicleContext, "side">>,
   cardDetailsById: Record<string, CatalogCardDetail>,
@@ -700,10 +702,13 @@ function chronicleEntriesWithRunGroups(
     const reactionEvent = resultLists.reactionByEvent.get(event.eventId);
     const reactionItem = reactionEvent ? formatExposureReaction(reactionEvent,cards,translate) : undefined;
     const installationList = listPlans.findIndex(plan=>plan.ownsInstallation);
+    const localStackAction = event.revealedStackInstallPrimaryHandled && !listClaims?.ownsAction
+      ? revealedStackInstallLocalActionUse(event,translate) : undefined;
     const eventItem = formatChronicleEvent(event, side, {
-      ...((listClaims?.ownsAction || listClaims?.renderedSearchPrimary) && {resultListOwnsAction:true, ...(listClaims.actionSourceDefinitionId && {resultListSourceDefinitionId:listClaims.actionSourceDefinitionId})}),
+      ...((listClaims?.ownsAction || listClaims?.renderedSearchPrimary || event.revealedStackInstallPrimaryHandled) && {resultListOwnsAction:true, ...(listClaims?.actionSourceDefinitionId && {resultListSourceDefinitionId:listClaims.actionSourceDefinitionId})}),
       runFundingSettled,
       ...(contextByEventId[event.eventId] ?? {}),
+      ...(event.revealedStackInstallPrimaryHandled && {actionUse:localStackAction??null}),
       ...(installationList >= 0 && {resultListInstallationSourceDefinitionId:listPlans[installationList]!.sourceDefinitionId}),
       omitTurnActorPrefix: true,
       runServerLabel: run?.target ?? null,
@@ -728,14 +733,18 @@ function chronicleEntriesWithRunGroups(
     const independentInspectionAction = !listClaims?.ownsAction && actionType==="resolve_choice"
       ? stackInspectionLocalActionUse(event,translate) : undefined;
     if (independentInspectionAction) eventItem.actionUse=independentInspectionAction;
-    const eventItemSuppressed = !eventItem.diagnostic && !independentInspectionAction && (
-      ((listClaims?.ownsAction === true || listClaims?.renderedSearchPrimary === true) && eventItem.hasProjectedOutcome !== true) ||
+    if (event.revealedStackInstallPrimaryHandled) {
+      if (localStackAction) eventItem.actionUse=localStackAction;
+      else delete eventItem.actionUse;
+    }
+    const eventItemSuppressed = !eventItem.diagnostic && !independentInspectionAction && !localStackAction && (
+      ((listClaims?.ownsAction === true || listClaims?.renderedSearchPrimary === true || event.revealedStackInstallPrimaryHandled === true) && eventItem.hasProjectedOutcome !== true) ||
       eventItem.coveredByEncounterTax ||
       settledExits.has(event) ||
       (runFundingSettled && event.publicPayload.prepaidRunActivationPaid !== true) ||
       shouldSuppressChronicleEventItem(event, projectionSuppressedEventIds, eventItem.hasProjectedOutcome) ||
       accessOutcomePlan.suppressedAccessEventIds.has(event.eventId));
-    const effectItems = eventItem.diagnostic ? [] : formatChronicleEffectItems(
+    const effectItems = eventItem.diagnostic && eventItem.diagnostic!=="revealed-stack-install-invalid" ? [] : formatChronicleEffectItems(
       event,
       side,
       contextByEventId[event.eventId]?.cardPresentationsById,
@@ -766,7 +775,7 @@ function chronicleEntriesWithRunGroups(
         badgeSeen = true;
       }
     }
-    const items = eventItem.diagnostic ? [eventItem] : [...listItems, ...(reactionItem ? [reactionItem] : []),
+    const items = eventItem.diagnostic && eventItem.diagnostic!=="revealed-stack-install-invalid" ? [eventItem] : [...listItems, ...(reactionItem ? [reactionItem] : []),
       ...(eventItemSuppressed ? effectItems : [eventItem, ...effectItems])];
     for (const item of items) {
       const card = item.diagnostic ? null : item.cardDefinitionId

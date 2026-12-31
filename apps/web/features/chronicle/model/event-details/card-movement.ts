@@ -77,6 +77,37 @@ export function revealedStackInstallationDetail(
     });
   }
   const revealedInstallStatus = s("revealedStackInstallStatus");
+  if (facts.event.revealedStackInstallPrimaryHandled) {
+    // The local protection/MU results do not depend on accepting the primary
+    // installation claim. Bind them against their actual public action facts.
+    const boxId=d("trashPreventionCauseDefinitionId");
+    const guardId=d("sourceDefinitionId");
+    const boxName=name(boxId), guardName=name(guardId);
+    const count=n("preventedTrashCount");
+    const prevented=cardDefinitionIdsFromCsv(facts.p.preventedPublicCardDefinitionIds);
+    const preventedTitles=prevented.map(name);
+    const disposition=b("sourceTrashed") ? "trashed" : b("returnedSourceToGrip") ? "returned" : "retained";
+    const parts:string[]=[];
+    const protectedSource = s("imminentEventType")==="runner_installed_trash" && s("eventModificationDecision")==="apply" &&
+      boxId!==undefined && guardId!==undefined && boxName && guardName && count!==undefined && count>0 &&
+      prevented.length===count && prevented.includes(boxId) && preventedTitles.every(Boolean);
+    if (protectedSource) {
+      parts.push(detail("trashPreventionWithTargets",{source:guardName!,count:count!,targets:preventedTitles.join(", ")}));
+      if (disposition==="trashed" && !b("returnedSourceToGrip")) parts.push(detail("sourceTrashed",{source:guardName!}));
+      if (disposition==="returned") parts.push(detail("preventionSourceReturned",{source:guardName!}));
+      const credits=n("paidCredits");
+      if (credits!==undefined && credits>0) parts.push(detail("preventionCreditsPaid",{amount:credits}));
+    }
+    if (programMemoryStep(facts.p,facts.ability)==="install" && n("trashedCount")) {
+      const cards=titles("trashedCardDefinitionIds");
+      if (cards.length===n("trashedCount"))
+        parts.push(detail("muTrashed",{cards:cards.join(", "),count:cards.length}));
+    }
+    if (!parts.length) return;
+    return { title:parts.join(" "),visibility:"public",category:"card",
+      groupLabel:facts.t("group.card"),chips:[],
+      ...(protectedSource && disposition==="trashed" && !b("returnedSourceToGrip") && {reportedSourceTrash:true}) };
+  }
   if (
     revealedInstallStatus === "installed" ||
     revealedInstallStatus === "memory" ||
@@ -633,6 +664,7 @@ export function programInstallationMemoryDetail(
     };
   }
   const step = programMemoryStep(p, ability);
+  if (step === "install" && facts.event.revealedStackInstallPrimaryHandled) return;
   // The draw/install sequence owns this private memory continuation; its
   // completed receipt has already replaced the earlier open result.
   if (step === "install" && p.drawInstallStatus === "installing" &&

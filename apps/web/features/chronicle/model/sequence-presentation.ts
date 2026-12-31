@@ -1,6 +1,6 @@
 import {
   isValidCreditGainReceipt, CHRONICLE_START_SLOTS,
-  readStackInspectionReceipt, type PublicChroniclePart,
+  readStackInspectionReceipt, readRevealedStackInstallReceipt, type PublicChroniclePart,
   chronicleReceiptPresentationRole, COMPLETION_DRAW_PREFIXES, readCompletionDrawReceipt, readPublicChroniclePart,
   isValidDrawInstallReceipt,
   isValidDrawReplacementReceipt,
@@ -12,8 +12,8 @@ import {
   type PublicGameEvent,
 } from "@netgrid/shared";
 import { discardPriceHqFacts, discardPriceHqTitles, isCompletedDiscardPriceHqReview } from "./chronicle-discard-price-hq";
-import { chronicleResultListPresentation, hasRevealedSearchInstallClaim, revealedSearchInstallRenderable, hasStackInspectionPrimary, hasStackInspectionClaim, stackInspectionRenderable } from "./result-list";
-import type { ChoiceEvent } from "./resolved-choices";
+import { chronicleResultListPresentation, hasRevealedSearchInstallClaim, revealedSearchInstallRenderable, hasStackInspectionPrimary, hasStackInspectionClaim, stackInspectionRenderable, revealedStackInstallRenderable } from "./result-list";
+import { hasRevealedStackInstallClaim, type ChoiceEvent } from "./resolved-choices";
 import { turnStartTagRollReceipts, turnStartTagRollRejectedClaims, turnStartTagRollConflictAt, turnStartTagRollReceivedPresentation } from "./chronicle-turn-start-order";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
 import type { CardLanguage } from "../../settings/settings-model";
@@ -53,8 +53,9 @@ export function chroniclePrimaryPresentation(accepted: ReturnType<typeof project
   for (const sequence of accepted.sequences) {
     for (const step of sequence.steps) {
       const current = accepted.history.eventAt(step.event);
-      if (!current || step.part.receipt.kind !== "stackInspection" ||
-          !inspectionPrimaryMatches(current, step.part)) continue;
+      if (!current || !(step.part.receipt.kind === "stackInspection"
+        ? inspectionPrimaryMatches(current,step.part)
+        : step.part.receipt.kind === "revealedStackInstall" && readRevealedStackInstallReceipt(current,step.part))) continue;
       const list = matches.get(current.eventId) ?? [];
       list.push(step.part);
       matches.set(current.eventId, list);
@@ -120,7 +121,8 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
       (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part => part?.receipt?.kind === "discardPriceHq"));
     const hasInspectionPrimary = hasStackInspectionPrimary(event);
     const hasInspection = hasStackInspectionClaim(event);
-    if (!hasSearch && !hasHq && !hasInspection && !gain && !withdrawal && !p.chronicleParts && !p.crashEverettChoiceOpened && p.crashEverettDisposition === undefined && !hasRoll) continue;
+    const hasStackReveal = hasRevealedStackInstallClaim(p);
+    if (!hasSearch && !hasHq && !hasInspection && !hasStackReveal && !gain && !withdrawal && !p.chronicleParts && !p.crashEverettChoiceOpened && p.crashEverettDisposition === undefined && !hasRoll) continue;
     const order = byEventId.get(eventId)?.map(step => step.part.receipt.kind) ?? [];
     const claims = Array.isArray(p.chronicleParts)
       ? p.chronicleParts.map(part => part?.receipt?.kind) : [];
@@ -138,6 +140,13 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
             (hasInspectionPrimary && valid.filter(part => part && inspectionPrimaryMatches(event, part)).length !== 1))
           diagnose("invalid_receipt");
       }
+    }
+    if (hasStackReveal) {
+      const parts = (Array.isArray(p.chronicleParts) ? p.chronicleParts : [])
+        .filter(part=>part?.receipt?.kind==="revealedStackInstall");
+      const part = parts.length===1 ? readPublicChroniclePart(parts[0]) : undefined;
+      if (!parts.length) diagnose("invalid_part");
+      else if (!part || !revealedStackInstallRenderable(event,part,cards,language)) diagnose("invalid_receipt");
     }
     if (hasSearch) {
       if (!claims.includes("revealedSearchInstall")) diagnose("invalid_part");

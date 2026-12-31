@@ -17,6 +17,15 @@ import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
 import { isAdvancementPlacementEffect } from "./chronicle-advancement-placement";
 import { shouldMergeCardResolverEffect } from "./card-summary";
 
+/** Recognise the native public Stack-reveal owner even if the new receipt
+ * is missing or malformed. The legacy pair cannot consume its facts first. */
+export function hasRevealedStackInstallClaim(p: PublicEventPayload) {
+  return p.hiddenZoneAction === "p3_38_look_top_stack_show_to_corp_then_install_matching" ||
+    p.revealedStackInstallStatus !== undefined ||
+    p.revealedStackInstallSourceDefinitionId !== undefined ||
+    (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part => part?.receipt?.kind === "revealedStackInstall"));
+}
+
 // Only the display copy carries facts from earlier steps. Keep the final event's
 // identity, grouping and effects, including reactions with a different source.
 export type ChoiceEvent = PublicGameEvent & {
@@ -24,6 +33,8 @@ export type ChoiceEvent = PublicGameEvent & {
   revealedSearchPrimaryHandled?: true;
   /** Scope quarantined or represented by the existing result-list owner. */
   stackInspectionPrimaryHandled?: true;
+  revealedStackInstallPrimaryHandled?: true;
+  revealedStackInstallPrimaryAccepted?: true;
   /** Exact effects already represented by a verified primary receipt of this event. */
   primaryClaimedEffectIds?: ReadonlySet<number>;
   /** Original public facts when the display payload also describes a previous step. */
@@ -291,7 +302,8 @@ export function projectResolvedChoice(
   projectDrawDecisions(pair);
   if (!pair.clean) return;
   projectRecovery(pair);
-  projectRevealedInstall(pair);
+  if (!hasRevealedStackInstallClaim(pair.p) && !hasRevealedStackInstallClaim(pair.q))
+    projectRevealedInstall(pair);
   if (!pair.sameActor) return;
   if (pair.corp) projectCorpSelection(pair);
   if (pair.runner) {

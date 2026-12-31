@@ -218,7 +218,7 @@ export function revealedReorderAndInstallationDetail(
     if (!card) throw Error("chronicle_top_program_target_unbound");
     return { ...result, replaceCardContext: true, cardDefinitionId: id, cardTitle: card };
   }
-  if (hidden === "p3_38_look_top_stack_show_to_corp_then_install_matching")
+  if (!facts.event.revealedStackInstallPrimaryHandled && hidden === "p3_38_look_top_stack_show_to_corp_then_install_matching")
     return say(
       b("installed") === true ||
         (n("installedProgramCount") ?? 0) > 0 ||

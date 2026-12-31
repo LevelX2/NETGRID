@@ -3778,6 +3778,15 @@
   },
   "Chronicle": {
     "resultList": {
+      "stackRevealShown": "Der Korp vorgelegt ({count}): {cards}",
+      "stackRevealReview": "Korp-Bestätigung offen",
+      "stackRevealChoose": "Programmauswahl des Runners offen",
+      "stackRevealProtection": "{card}: Schutz vor Entsorgung der Quelle offen",
+      "stackRevealMemory": "{card}: vor der Installation MU freimachen",
+      "stackRevealEmpty": "Kein installierbares Programm gefunden",
+      "stackRevealSourceTrashed": "Quelle wurde getrasht.",
+      "stackRevealSourceRemains": "Quelle bleibt installiert.",
+      "stackRevealSourceBackup": "Quelle wird auf {backup} gespeichert.",
       "inspectionEmpty": "Der Stack war leer.",
       "inspectionLooked": "{count, plural, one {Die oberste Karte} other {Die obersten # Karten}} des Stacks privat angesehen.",
       "inspectionOpen": "Auswahl aus den betrachteten Karten offen.",

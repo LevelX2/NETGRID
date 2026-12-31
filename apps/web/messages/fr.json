@@ -3778,6 +3778,15 @@
   },
   "Chronicle": {
     "resultList": {
+      "stackRevealShown": "Montrées à la Corpo ({count}) : {cards}",
+      "stackRevealReview": "Confirmation de la Corpo en attente",
+      "stackRevealChoose": "Choix du programme par le Runner en attente",
+      "stackRevealProtection": "{card} : protection contre la destruction de la source en attente",
+      "stackRevealMemory": "{card} : libérer des UM avant l’installation",
+      "stackRevealEmpty": "Aucun programme installable trouvé",
+      "stackRevealSourceTrashed": "Source effacée.",
+      "stackRevealSourceRemains": "Source toujours installée.",
+      "stackRevealSourceBackup": "Source stockée sur {backup}.",
       "inspectionEmpty": "La pile était vide.",
       "inspectionLooked": "Consultation privée {count, plural, one {de la première carte} other {des # premières cartes}} de la pile.",
       "inspectionOpen": "Sélection parmi les cartes consultées en attente.",
