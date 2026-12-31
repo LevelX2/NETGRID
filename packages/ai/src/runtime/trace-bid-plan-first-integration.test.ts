@@ -1,12 +1,21 @@
 import {
+  applyAction,
   applyRandomizedTraceBidSelection,
   createGame,
   getLegalActions,
   quoteRandomizedTraceBidSelection,
 } from "@netgrid/engine";
-import type { CardDefinitionId, GameState } from "@netgrid/shared";
+import {
+  DEMO_DECKS,
+  type CardDefinitionId,
+  type GameState,
+} from "@netgrid/shared";
 import { beforeEach, describe, expect, it } from "vitest";
 
+import {
+  applyChoice,
+  installRunnerProgramForTest,
+} from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import type { AiDeckStrategyDeckSnapshot } from "../deck-strategy-snapshot";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
@@ -15,8 +24,56 @@ import { buildAiDecisionInput } from "./ai-decision-input";
 describe("Plan-first Blind Trace bid integration", () => {
   beforeEach(() => resetResidentPlanPortfolioMemory());
 
+  it("executes Hunter's guaranteed bid directly on the bound step without a draw", () => {
+    const state = blindCorpTraceState();
+    const input = buildAiDecisionInput(state, "corp", {
+      ownDeckSnapshot: deckSnapshot(state),
+    });
+    const decision = chooseAiAction(input, {
+      quoteRandomizedTraceBidSelection: () => {
+        throw Error("unopposed bid must not draw");
+      },
+    });
+    const plan = decision.decisionDebug!.planFirstDecision!;
+    expect(plan.selectedStep?.stepId).toBeTruthy();
+    expect(plan.executionOrigin?.stateVersion).toBe(state.stateVersion);
+    expect(decision.selectionKind).toBe("direct");
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+    expect(decision.actionId).toBe(
+      input.legalActions.find((a) => a.type === "resolve_choice")!.actionId,
+    );
+    expect(decision.selectedChoices).toMatchObject({
+      choiceId: state.pendingChoice!.choiceId,
+      selectedOptionIds: [
+        state.pendingChoice!.options.find((o) => o.value === 1)!.id,
+      ],
+    });
+    if (!decision.actionId || !decision.selectedChoices)
+      throw Error("Missing bound Hunter bid");
+    const applied = applyAction(state, {
+      side: "corp",
+      matchId: state.matchId,
+      clientKnownStateVersion: state.stateVersion,
+      actionId: decision.actionId,
+      selectedChoices: decision.selectedChoices,
+      idempotencyKey: "unopposed-hunter",
+    });
+    if (!applied.ok) throw Error(applied.error.message);
+    expect(applied.state.trace).toMatchObject({
+      corpBid: 1,
+      status: "runner_bid",
+    });
+    const zero = applied.state.pendingChoice!.options.find(
+      (o) => o.value === 0,
+    )!;
+    const resolved = applyChoice(applied.state, "runner", zero.id);
+    expect(resolved.corp.credits).toBe(state.corp.credits - 1);
+    expect(resolved.runner.tags).toBe(state.runner.tags + 1);
+  });
+
   it("completes only the already-bound resolve_choice through one Engine-randomized command", () => {
     const state = blindCorpTraceState();
+    installRunnerProgramForTest(state, 216);
     const resolveChoice = getLegalActions(state, "corp").find(
       (action) => action.type === "resolve_choice",
     );
@@ -57,11 +114,7 @@ describe("Plan-first Blind Trace bid integration", () => {
         ),
       ),
     ).toBe(true);
-    expect(
-      decision.engineCommand.quote.candidates.every(
-        (candidate) => candidate.bid <= 1,
-      ),
-    ).toBe(true);
+    expect(decision.engineCommand.quote.candidates.length).toBeGreaterThan(1);
 
     const applied = applyRandomizedTraceBidSelection(state, {
       ...decision.engineCommand,
@@ -75,13 +128,20 @@ describe("Plan-first Blind Trace bid integration", () => {
     expect(applied.receipt.planStepId).toBe(
       decision.engineCommand.quote.planStepId,
     );
-    expect(applied.state.trace?.status).toBe("runner_bid");
+    expect(applied.state.trace?.status).toBe("base_link");
   });
 });
 
 function blindCorpTraceState(): GameState {
   const state = createGame({
     seed: "plan-first-blind-trace",
+    runnerDeck: {
+      ...DEMO_DECKS.demo_runner_001,
+      cards: [
+        ...DEMO_DECKS.demo_runner_001.cards.filter((c) => c.id !== 216),
+        { id: 216, quantity: 1 },
+      ],
+    },
     setupMode: "completed",
     traceRulesProfile: "classic_blind",
   });

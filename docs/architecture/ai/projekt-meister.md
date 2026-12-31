@@ -2973,3 +2973,36 @@ Vor einer Ausweitung bleiben die [Voraussetzungen des Zwischenvergleichs](#zwisc
 maßgeblich. Die wenigen Entwicklungsstellungen belegen einen Unterschied
 in der Suche. Über den Anteil betroffener Entscheidungen auf frischen
 Starts und den Einfluss auf Siege ist noch keine Aussage möglich.
+
+### Was das Konzeptreview nach Etappe 3 gezeigt hat
+
+Zwei unabhängige Gutachten zu Architektur und Spielstrategie sowie die
+Gegenproben beziehen sich auf `b75dc91a8c`. Die Prüffassung, beide Gutachten,
+die Auswertung und die Einzelbelege liegen lokal unter
+`docs/Berichte/Projekt-Meister/Konzeptreview-Etappe-3-b75dc91a8c/`.
+
+- **Rangfolge und Risiko.** Bei konstruierten Eingaben wechselt
+  [`rankCorpPlans`](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+  von der Referenz mit Wert 0 auf eine ebenso sichere Folge mit Wert 1.
+  Kommt eine Folge mit Wert 2 und höherem maximalem Verlust hinzu,
+  lehnt die Funktion den Wechsel wegen dieses Risikos ab. Die sichere
+  Folge mit Wert 1 kommt dabei nicht erneut zum Zug. In der Probe mit zwei
+  Enden derselben Bindung wählt bereits
+  [`bestEndingSlots`](../../../packages/ai/src/plans/corp-position-search.ts)
+  nur die riskantere Folge mit Wert 2 aus. Ob diese Konstellation bei
+  einer vollständigen freien Entscheidung auftritt, ist offen.
+- **Fortbau in Entscheidung 8.** In der Nachstellung mit 45 Karten misst
+  [`fortTiming`](../../../packages/ai/src/simulation/corp-fort-value.ts)
+  den Vorteil gegenüber einem späteren ICE-Einbau. H baut nach dem
+  HQ-Beginn aber noch im selben Zug ein Fort mit Datenmaurern und
+  Endlosem Korridor. Keines der drei Verfahren erfasst diese vollständige
+  Folge beim ersten Klick. Ob das neue Fort gegenüber diesem Verlauf
+  früher werten kann oder unter Gegenwehr besser finanzierbar ist, bleibt offen.
+- **Beitrag der Planmodule.** In drei von neun vergleichbaren freien
+  Entscheidungen untersuchten die beiden Suchvarianten unterschiedliche
+  Folgen. Der beste erreichte Wert blieb für alle 124 bewerteten Befehle
+  gleich. Sie stammen aus drei Stellungen derselben Deckpaarung. Beide
+  Verfahren nutzen dieselben Modulvorschläge und Fachauskünfte. Schon
+  im gemeinsamen ersten Durchgang finden beide den Fortbau mit zweimal
+  Grundgeld. Der Vergleich untersucht nur die Verteilung der weiteren
+  Besuche. Er lässt offen, was ohne diese Modulleistungen verloren ginge.
