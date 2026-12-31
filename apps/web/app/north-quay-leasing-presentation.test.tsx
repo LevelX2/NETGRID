@@ -75,11 +75,12 @@ it.each(["de", "en", "fr"] as const)(
               item.cardDefinitionId === LEASING && item.category === "economy",
           );
           expect(income).toHaveLength(state === final ? 2 : 1);
-          const payout = income.at(-1)!;
-          expect(payout.title).toContain(title);
-          expect(payout.title).toContain(String(amount));
+          // The last payout empties the reserve before the mandatory trash.
+          const [payout, trash] = income;
+          expect(payout!.title).toContain(title);
+          expect(payout!.title).toContain(String(amount));
           if (state === final)
-            expect(income[0]!.title).toContain(
+            expect(trash!.title).toContain(
               translate("details.hostedWithdrawalEmpty", { source: title }),
             );
         }

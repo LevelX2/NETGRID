@@ -5781,7 +5781,7 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
         "589,590,596",
     });
     expect(JSON.stringify(state.eventLog.at(-1)?.publicPayload)).not.toMatch(
-      /"hq"|"rd"|"cardInstances"|"privatePayload"/,
+      /"cardInstances"|"privatePayload"/,
     );
 
     const reviewLegal = mustAction(
@@ -5944,8 +5944,10 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
       trashedDefinitionIds: "596",
     });
     expect(JSON.stringify(state.eventLog.at(-1)?.publicPayload)).not.toMatch(
-      /"hq"|"rd"|"cardInstances"|"privatePayload"/,
+      /"cardInstances"|"privatePayload"/,
     );
+    for (const id of [installedBarrierId,installedCodeGateId,trashedOperationId]) expect(JSON.stringify(state.eventLog.at(-1)?.publicPayload)).not.toContain(`"${id}"`);
+    expect(state.eventLog.at(-1)?.publicPayload.chronicleParts?.find(part=>part.receipt.kind==="agendaPurge")).toMatchObject({receipt:{results:[{serverId:"rd",position:0,installCreditsPaid:1},{serverId:createdRemote?.id,position:0,installCreditsPaid:0},{kind:"trashed",definitionId:596}]}});
     const replay = replayEvents(initial, state.eventLog.slice(replayStart));
     expect(replay.ok).toBe(true);
     expect(hashState(replay.state)).toBe(hashState(state));

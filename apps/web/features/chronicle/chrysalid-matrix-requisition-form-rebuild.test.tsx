@@ -1,3 +1,4 @@
+import { listPublicCardViews } from "@netgrid/cards/server";
 import { markupText } from "../../test-utils/markup";
 import { getPlayerView } from "../../../../packages/engine/src/index";
 import {
@@ -14,6 +15,12 @@ import { ChroniclePanel } from "./ChroniclePanel";
 
 const messages = { de, en, fr };
 const presentations = {
+  ...Object.fromEntries(
+    listPublicCardViews().map((card) => [
+      card.cardDefinitionId,
+      { title: card.title, type: card.cardType },
+    ]),
+  ),
   1072: {
     title: "Requisition Form Rebuild",
     type: "event",
@@ -46,7 +53,7 @@ it.each(
     const html = renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
         <ChroniclePanel
-          events={[receipt!]}
+          events={events}
           side={side}
           cardDetailsById={{}}
           cardPresentationsById={presentations}
@@ -64,9 +71,9 @@ it.each(
     );
     expect(markupText(html)).toContain(
       {
-        de: "2 Karten wurden exponiert",
-        en: "2 cards were exposed",
-        fr: "2 cartes sont exposées",
+        de: "Aufgedeckte Karten: 2",
+        en: "Exposed cards: 2",
+        fr: "Cartes exposées : 2",
       }[locale],
     );
   },

@@ -249,6 +249,10 @@ export {
 } from "./turn-state";
 export {
   readPublicChroniclePart,
+  readAgendaPurgePayment,
+  type AgendaPurgePayment,
+  type AgendaPurgeReceipt,
+  type AgendaPurgeResult,
   CHRONICLE_START_SLOTS,
   CHRONICLE_DYNAMIC_START_BASE,
   COMPLETION_DRAW_PREFIXES,
@@ -256,6 +260,11 @@ export {
   type CompletionDrawProfile,
   type ChronicleFlowCursor,
   type ExposureReceiptPhase,
+  type ScopedExposureProfile,
+  type ScopeExposurePhase,
+  type ScopedExposureReceipt,
+  type ScopeExposureReaction,
+  readScopeExposureReaction,
   type ExposureTarget,
   type FreeMaintenanceReceiptPhase,
   type DiscardPriceHqReceiptPhase,
@@ -267,7 +276,7 @@ export {
   type ChronicleReceipt,
 } from "./chronicle-sequence";
 export { readCompletionDrawReceipt } from "./completion-draw-receipt";
-export { readChosenExposureReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, readRevealedSearchInstallReceipt, readDiscardPriceHqReceipt, chronicleReceiptPresentationRole, readTurnStartTagRollReceipts, isTurnStartTagRollEffect, readTurnStartTagRollResult } from "./chronicle-receipt";
+export { readAgendaPurgeReceipt, readChosenExposureReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, readRevealedSearchInstallReceipt, readDiscardPriceHqReceipt, chronicleReceiptPresentationRole, readTurnStartTagRollReceipts, isTurnStartTagRollEffect, readTurnStartTagRollResult } from "./chronicle-receipt";
 export { isValidDrawInstallReceipt, isValidCreditGainReceipt, isValidWithdrawalReceipt, isValidDrawReplacementReceipt, drawReplacementTrashEffect } from "./chronicle-receipt";
 export {
   projectChronicleSequences,
@@ -332,6 +341,7 @@ export type {
   TemporaryProgramInstallReturn,
   AdvancementDistributionParameters,
   ChoiceRequest,
+  AgendaPurgeOrigin,
   StackInspectionAuthority,
   StackInspectionProfile,
   StackInspectionOrigin,
@@ -423,7 +433,9 @@ export type {
   AccessDamageFrame,
   FirstDamageDrawFrame,
 } from "./execution-stack";
-export type { GameState, AiTurnPlanRandomDrawRecord, RunnerTagAvoidanceSource, RunnerTagAvoidanceGrant, RunnerTagAvoidanceState } from "./game-state";
+export { sameScopedExposureOrigin, sameScopedExposureCursor, sameScopedExposureSlot, sameScopedExposureSlots, sameScopedExposureSelection } from "./game-state";
+export type { ScopedExposureOrigin, ScopedExposureSlot } from "./pending-choices";
+export type { GameState, ScopedExposureBatch, AiTurnPlanRandomDrawRecord, RunnerTagAvoidanceSource, RunnerTagAvoidanceGrant, RunnerTagAvoidanceState } from "./game-state";
 export {
   CORP_ROOT_REZ_CREDIT_OUTCOME_QUOTE_SCHEMA_VERSION,
   type CorpRootRezCreditOutcomeQuote,

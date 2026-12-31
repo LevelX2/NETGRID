@@ -1,3 +1,4 @@
+import { sumIdentityModifiers } from "../state/identity-modifier-amount";
 import { clickCostForAction, creditCostForAction } from "../payment/cost-quote";
 import { installedCorpPosition } from "../../mechanics/public-counter-mutations";
 import { appendFortVirusCounterEffect, fortVirusCounterRemaining, isAttackedServerVirusCounterTarget, isBoundBrokenIceVirusCounterTarget } from "../run/run-end-counter-triggers";
@@ -394,18 +395,7 @@ export function createStateRuntimeResolvers(
     duration: "setup" | "static",
   ): number {
     const identity = identityDefinition(state, side);
-    return (identity.modifiers ?? [])
-      .filter(
-        (modifier) =>
-          modifier.side === side &&
-          modifier.kind === kind &&
-          modifier.duration === duration,
-      )
-      .reduce((sum, modifier) => {
-        if (!Number.isInteger(modifier.amount))
-          throw new Error("Identity-Modifier ist ungueltig.");
-        return sum + modifier.amount;
-      }, 0);
+    return sumIdentityModifiers(identity, side, kind, duration);
   }
 
   function identityDefinition(state: GameState, side: Side): CardDefinition {

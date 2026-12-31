@@ -547,10 +547,12 @@ it("finds the last-click agenda newly offered after an operation without pricing
     expect.arrayContaining([
       {
         path: ["play_operation", "install_card"],
+        free: 8,
         total: expect.closeTo(0.6, 6),
       },
       {
         path: ["play_operation", "gain_credit"],
+        free: 9,
         total: expect.closeTo(-16.4, 6),
       },
     ]),

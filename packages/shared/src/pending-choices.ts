@@ -317,6 +317,8 @@ export type CorpForcedIceRezPaymentOption = {
 };
 
 export type ChoiceOption = {
+  /** Private native price bound to the current scored-agenda target/variant. */
+  agendaPurgeInstallQuote?: import("./chronicle-sequence").AgendaPurgePayment;
   /** Native install binding. Views receive only the public ICE position. */
   installIceId?: CardInstanceId;
   forcedIceRezPayment?: CorpForcedIceRezPaymentOption;
@@ -551,7 +553,34 @@ export type StackInspectionOrigin = StackInspectionProfile & {
   lookedCount: number;
 };
 
+export type AgendaPurgeOrigin = {
+  sourceCardId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  scoreStateVersion: number;
+  turnSerial: number;
+  scoreActionId: string;
+  revealedIds: CardInstanceId[];
+};
+/** Private, actual play provenance. Native scope selection and all responses
+ * remain tied to this single batch, not to an exposed card definition. */
+export type ScopedExposureOrigin = {
+  profile: import("./chronicle-sequence").ScopedExposureProfile;
+  sourceCardId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  turnSerial: number;
+  actionId: string;
+  originStateVersion: number;
+  paidCredits: number;
+  /** Present together only for an actually granted Heap play; retained while
+   * its publicly removed Prep is the native continuation source. */
+  heapPlayGrantSourceId?: CardInstanceId;
+  heapPlayGrantDefinitionId?: CardDefinitionId;
+};
+export type ScopedExposureSlot = { cardId: CardInstanceId; serverId: ServerId; area: "ice" | "root"; index: number };
 export type ChoiceRequest = {
+  /** Private exact score and R&D prefix bound by the native Agenda Purge owner. */
+  agendaPurgeOrigin?: AgendaPurgeOrigin;
+  agendaPurgeChronicle?: import("./chronicle-sequence").ChronicleFlowCursor;
   /** Current mechanical binding; retained across the private remainder choice. */
   stackInspectionOrigin?: StackInspectionOrigin;
   /** Presentation-only cursor of the actual native inspection; never a live output context. */
@@ -710,6 +739,9 @@ export type ChoiceRequest = {
   };
   /** Requests a conditional Engine projection of each selectable program removal. */
   runnerProgramTrashProjection?: true;
+  scopedExposureOrigin?: ScopedExposureOrigin;
+  /** Independent mirror of the originally selected private native slots. */
+  scopedExposureSelection?: {slots:ScopedExposureSlot[];fortId?:ServerId};
   scopedExposureTargets?: {
     turnSerial: number;
     targets: Array<{

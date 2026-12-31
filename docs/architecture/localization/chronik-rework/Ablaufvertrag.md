@@ -734,3 +734,89 @@ ist der Spiegel redundant kanonisiert; widersprüchlicher oder
 unvollständiger Ursprung bleibt mechanisch wirksam. Cursor ist Präsentation.
 Alte bereits offene Reviews ohne Herkunftsbindung sind nicht zur
 Fortsetzung freigegeben (keine Migration).
+
+
+### Scope-Batch (CHR-06b.10)
+
+Ein gemeinsamer Batch für `all_ice_single_fort` und
+`one_card_each_of_distinct_forts`, nicht ein Exposure-Beleg je Ziel. Die
+native tatsächliche Play-Herkunft (Quellinstanz/-definition, Turn, Action-ID,
+Origin-Version und tatsächlicher bezahlter Preis) sowie ursprüngliche Slots,
+genau ausgewählte geordnete Positionen und processed/remaining/current/revealed
+werden privat beim bestehenden Owner gehalten. Der vorhandene reguläre
+Heap-Play-Grant-Owner prüft die tatsächliche Wahl vor Zahlung. Bei einem
+Heap-Play bleibt das gebundene Paar aus Grant-Instanz und -Definition
+privat/hashwirksam; die öffentlich entfernte Prep muss den aktuellen
+Spielzug und denselben aktiven Grant belegen. Ein normaler Grip-Play
+behält die tatsächlich gespielte Prep im Heap; beliebige RFG-Karten
+sind keine zulässige Quelle. Die jeweilige aktuelle Choice muss Herkunft, ursprüngliche Auswahl und Cursor exakt bestätigen,
+bevor pass/use/rez, Zielwechsel oder Review/done verbraucht wird. Nur
+wirklich neue Aufdeckungen werden als öffentliche Definition-/Fort-/Bereich-/
+Positions-Tupel ausgegeben; keine privaten Instanzen, Kandidaten oder
+verhinderten Definitionen. Bereits bekannte oder verhinderte Ziele werden
+nicht als neue Aufdeckung gezählt. Gleiche Definitionen an unterschiedlichen
+Positionen bleiben einzelne Ergebnisse. Echte mechanische Herkunft und
+Slots sind hashwirksam; exakt passende redundante Choice-Spiegel und
+Cursor werden kanonisiert, Widersprüche nicht. Alte offene Scope-Fortsetzungen
+ohne diese Herkunft werden nicht repariert oder als neue Zustände migriert.
+
+`scopeSelection` step 0 besitzt den tatsächlichen Playpreis; ein wirklich
+kandidatenloser Distinct-Play kann stattdessen unmittelbar als `scopeResolved`
+mit Preis und null Zielen enden. Nach tatsächlicher Auswahl folgen
+`scopePrevention` (offen), `scopeReview` (positive neue Ziele, Review offen)
+oder `scopeResolved` (null, abgeschlossen). Eine Korp-Antwort `pass`, `use`
+oder Sonder-Rez `rez` wird in derselben Phase als eigene tatsächliche
+Reaktion mit Quelle/Preis für use/rez quittiert; keine zusätzliche
+Runner-Aktionsmarke. `scopeClosed` ist ausschließlich der wirkliche Abschluss
+einer positiven Review ohne erneut gemeldete Ziele. Der öffentliche
+Scope-/Reaktionsspiegel ist vom Primärclaim getrennt und prüfbar; tatsächliche
+lokale Aktionen und unabhängig gemeldete Effekte bleiben erhalten, auch
+bei beschädigtem Primärclaim. Shared prüft Phasen/Status, Scope, Quelle,
+Actor, Version, tatsächliche Positionspaare und Reaktionsbindung. Der
+Ergebnisquellspiegel gehört ausschließlich zu `scopeReview` und
+`scopeResolved` und muss dort exakt der gebundenen Quelle entsprechen;
+auch ein gleichlautender zusätzlicher Spiegel in Auswahl, Prävention oder
+Abschluss ist ungültig. Die vom Scope beanspruchten `publicRevealKind` und
+`revealKind` sind gemeinsam nur bei einem Ergebnis nach der Eröffnung
+`expose`; beide fehlen sonst. Der gemeinsame Sammler/ResultList/Formatter/Panel
+verwendet diese eine Folge.
+Kein früherer Preis/Quelle/Ergebnis aus einem fehlenden Anfang rekonstruieren;
+kein historischer Fallback für beschädigte aktuelle Marker. Andere Exposure-
+Profile behalten ihre eigene bereits gebundene Phase am selben gemeinsamen
+Owner. Kein neues Layout, Modusrückbau, Regelfork oder Replay-Reparatur.
+
+
+### Öffentliche Agenda-Vorlage (CHR-06b.11)
+
+Die vorhandene Score-Fähigkeit `reveal_top_rd_install_and_rez_ice_trash_rest`
+verwendet den tatsächlichen CardSpec-Parameter für den R&D-Präfix. Quelle
+ist die wirklich gewertete Korp-Agenda; bei der regulären verzögerten
+Score-Reaktion beginnt die Vorlage erst nach dem tatsächlichen Runner-Pass.
+Eine bezahlte Verhinderung erzeugt keine neue Vorlage. Native Score-Herkunft,
+Quellinstanz/-definition, Turn, Action-ID, Score-Version, ursprünglicher
+R&D-Präfix und aktuelle Wahl- und Ziel-/Variantenbindung bleiben am privaten
+Owner. Widersprüche werden vor Verbrauch/Mutation am bestehenden Owner
+abgelehnt; keine Rekonstruktion aus History, sichtbarem Titel oder Saldo.
+Der gemeinsame Cursor führt einen Beleg für den ganzen Ablauf. Nur passende
+redundante Präsentationskoordinaten sind hashneutral.
+
+`agendaPurge` unterscheidet den wirklichen Runner-Reviewbeginn, die offene
+obligatorische Ziel-/Rez-Variantenwahl und den wirklichen Abschluss. Leeres
+R&D endet direkt; Nicht-ICE oder tatsächlich nicht legal installierbares ICE
+bleiben getrennt von einer ausgeführten Installation, auch wenn ein nativer
+Installationshook sie unterbricht. Die tatsächlichen geordneten Definitionen,
+Ergebnispositionen, Fort-ID (einschließlich tatsächlich erzeugtem Remote)
+und gezahlten Zusatzkosten stammen vom vorhandenen Mutations-/Zahlungsowner.
+Keine neuen Regel- oder Zufallsmechanismen, keine private angebotene
+Zielvariantenliste, rohe Instanz-ID oder unaufgedeckte Karte im neuen
+öffentlichen Beleg.
+
+Shared-Leser/Sammler und dieselbe ResultList/Formatter/Panel übernehmen
+nur den eigenen aktuellen Primärbeleg und seine gebundenen Spiegel. Score
+und Agendapunkte, tatsächliche lokale Aktionsmarken, unabhängige Effekte
+und tatsächliche Zusatzkosten bleiben erhalten. Ein defekter aktueller
+Primärbeleg erzeugt eine Diagnose statt eines erfundenen Abschlusses;
+fehlende Anfangsschritte oder Mittellücken werden nicht rekonstruiert.
+Unbeanspruchte historische Meldungen und andere Receiptprofile bleiben
+getrennt erhalten. Kein Layout-/Modusrückbau und keine Migration alter
+offener Zustände.

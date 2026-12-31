@@ -78,9 +78,9 @@ Einen Fehlerbericht sendest du nur, wenn du ihn ausdrücklich bestätigst. Dein 
 GitHub wird von GitHub, Inc. in den USA betrieben. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO). Du kannst sie für die Zukunft widerrufen und die Löschung eines Berichts verlangen.
 
 ## Empfänger und Sicherungen
-Der Server steht bei [Contabo GmbH, München; Serverstandort ergänzen]. E-Mails werden über [E-Mail-Anbieter] versendet.
-Zum Schutz vor Datenverlust wird regelmäßig eine verschlüsselte Sicherung der Konten, bestätigten E-Mail-Adressen, Decks und Einstellungen erstellt und bei Microsoft OneDrive abgelegt. Der Schlüssel liegt nicht dort. Sicherungen werden nach [Zeitraum] gelöscht.
-Rechtsgrundlage ist mein berechtigtes Interesse an einem sicheren und zuverlässigen Betrieb (Art. 6 Abs. 1 Buchst. f DSGVO). Bei Microsoft und GitHub können Daten in die USA gelangen. [Grundlage der Übermittlung ergänzen, zum Beispiel EU-US Data Privacy Framework]
+Der Server steht bei [Hosting-Anbieter, Sitz und Serverstandort]. E-Mails werden über [E-Mail-Anbieter] versendet.
+Zum Schutz vor Datenverlust wird regelmäßig eine verschlüsselte Sicherung der Konten, bestätigten E-Mail-Adressen, Decks und Einstellungen erstellt und bei [Sicherungsanbieter und Speicherort] abgelegt. Der Schlüssel liegt nicht dort. Sicherungen werden nach [Zeitraum] gelöscht.
+Rechtsgrundlage ist mein berechtigtes Interesse an einem sicheren und zuverlässigen Betrieb (Art. 6 Abs. 1 Buchst. f DSGVO). Bei [Sicherungsanbieter] und GitHub können Daten in die USA gelangen. [Grundlage der Übermittlung ergänzen, zum Beispiel EU-US Data Privacy Framework]
 
 ## Speicherdauer und Löschung
 Eine Sperre beendet deine laufenden Sitzungen und verhindert, dass du dich erneut anmeldest. Dein Konto bleibt dabei gespeichert.
@@ -149,9 +149,9 @@ A bug report is sent only if you expressly confirm it. Your text is then publish
 GitHub is operated by GitHub, Inc. in the USA. The legal basis is your consent (Art. 6(1)(a) GDPR). You can withdraw it for the future and ask for a report to be deleted.
 
 ## Recipients and backups
-The server is hosted by [Contabo GmbH, Munich, Germany; add server location]. Emails are sent through [email provider].
-To protect against data loss, an encrypted backup of accounts, verified email addresses, decks and settings is made regularly and stored in Microsoft OneDrive. The key is not kept there. Backups are deleted after [period].
-The legal basis is my legitimate interest in secure and reliable operation (Art. 6(1)(f) GDPR). Data may be transferred to the USA by Microsoft and GitHub. [Add the basis for the transfer, for example the EU-US Data Privacy Framework]
+The server is hosted by [hosting provider, registered office and server location]. Emails are sent through [email provider].
+To protect against data loss, an encrypted backup of accounts, verified email addresses, decks and settings is made regularly and stored with [backup provider and storage location]. The key is not kept there. Backups are deleted after [period].
+The legal basis is my legitimate interest in secure and reliable operation (Art. 6(1)(f) GDPR). Data may be transferred to the USA by [backup provider] and GitHub. [Add the basis for the transfer, for example the EU-US Data Privacy Framework]
 
 ## Storage period and deletion
 Blocking your account ends your active sessions and prevents you from signing in again. Your account remains on file.
@@ -220,9 +220,9 @@ Un rapport d’erreur n’est envoyé que si tu le confirmes expressément. Ton 
 GitHub est exploité par GitHub, Inc. aux États-Unis. La base juridique est ton consentement (art. 6, par. 1, point a) du RGPD). Tu peux le retirer pour l’avenir et demander la suppression d’un rapport.
 
 ## Destinataires et sauvegardes
-Le serveur est hébergé par [Contabo GmbH, Munich, Allemagne ; ajouter l’emplacement du serveur]. Les e-mails sont envoyés par [fournisseur de messagerie].
-Pour éviter la perte de données, une sauvegarde chiffrée des comptes, des adresses e-mail confirmées, des decks et des réglages est créée régulièrement et stockée sur Microsoft OneDrive. La clé n’y est pas conservée. Les sauvegardes sont supprimées après [durée].
-La base juridique est mon intérêt légitime à une exploitation sûre et fiable (art. 6, par. 1, point f) du RGPD). Des données peuvent être transférées aux États-Unis par Microsoft et GitHub. [Ajouter la base du transfert, par exemple le cadre de protection des données UE–États-Unis]
+Le serveur est hébergé par [hébergeur, siège social et emplacement du serveur]. Les e-mails sont envoyés par [fournisseur de messagerie].
+Pour éviter la perte de données, une sauvegarde chiffrée des comptes, des adresses e-mail confirmées, des decks et des réglages est créée régulièrement et stockée chez [prestataire de sauvegarde et lieu de stockage]. La clé n’y est pas conservée. Les sauvegardes sont supprimées après [durée].
+La base juridique est mon intérêt légitime à une exploitation sûre et fiable (art. 6, par. 1, point f) du RGPD). Des données peuvent être transférées aux États-Unis par [prestataire de sauvegarde] et GitHub. [Ajouter la base du transfert, par exemple le cadre de protection des données UE–États-Unis]
 
 ## Durée de conservation et suppression
 Le blocage de ton compte met fin à tes sessions en cours et t’empêche de te reconnecter. Ton compte reste enregistré.

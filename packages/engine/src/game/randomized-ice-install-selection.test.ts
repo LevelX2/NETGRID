@@ -7,6 +7,7 @@ import {
   type LegalAction,
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
+import { reorderObjectKeys } from "../test-fixtures/reorder-object-keys.test-support";
 import {
   applyAction,
   applyRandomizedIceInstallSelection,
@@ -137,6 +138,11 @@ describe("Engine-randomized ICE install near ties", () => {
     expect(applied.ok).toBe(true);
     if (!applied.ok) return;
 
+    const reordered = applyRandomizedIceInstallSelection(initial, {
+      kind: "engine_randomized_ice_install_selection",
+      quote: reorderObjectKeys(quoted.quote),
+    });
+    expect(reordered).toEqual(applied);
     const replay = replayGameEvents(initial, [applied.event]);
 
     expect(replay.ok).toBe(true);
@@ -185,6 +191,20 @@ describe("Engine-randomized ICE install near ties", () => {
         kind: "engine_randomized_ice_install_selection",
         quote: {
           ...quoted.quote,
+          candidates: [...quoted.quote.candidates].reverse(),
+        },
+      },
+      {
+        kind: "engine_randomized_ice_install_selection",
+        quote: {
+          ...quoted.quote,
+          legalActions: [...quoted.quote.legalActions].reverse(),
+        },
+      },
+      {
+        kind: "engine_randomized_ice_install_selection",
+        quote: {
+          ...quoted.quote,
           stateVersion: quoted.quote.stateVersion - 1,
         },
       },
@@ -219,6 +239,13 @@ describe("Engine-randomized ICE install near ties", () => {
       expect(result.state).toEqual(before);
       expect(result.state.randomCounter).toBe(before.randomCounter);
       expect(result.state.randomDrawRecords).toEqual(before.randomDrawRecords);
+      expect(state).toEqual(before);
+      expect(result.state.aiTurnPlanRandomCounter).toBe(
+        before.aiTurnPlanRandomCounter,
+      );
+      expect(result.state.aiTurnPlanRandomDrawRecords).toEqual(
+        before.aiTurnPlanRandomDrawRecords,
+      );
     }
 
     const incomplete = applyRandomizedIceInstallSelection(state, {

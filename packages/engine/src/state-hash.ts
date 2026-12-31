@@ -1,5 +1,7 @@
 import {
   DEFAULT_TRACE_RULES_PROFILE,
+  CHRONICLE_START_SLOTS,
+  sameScopedExposureOrigin, sameScopedExposureCursor, sameScopedExposureSelection,
   DISCARD_PRICE_HQ_SELECT,
   DISCARD_PRICE_HQ_VIEW,
   isChoiceSourceOf,
@@ -176,7 +178,27 @@ export function stripEventLogForHash(state: GameState): unknown {
   const exactBreachExposureMirror = exposureChoice && state.run?.breach &&
     isChoiceSourceOf(exposureChoice.source, "p3_36.expose_installed_cards_review") &&
     matchesHqBreachExposureOrigin(exposureChoice.hqBreachExposure,state.run);
-  const chosenExposureProjection = exposureChoice &&
+  const scopedBatch=state.pendingScopedExposure;
+  const scopedOrigin=scopedBatch?.origin;
+  const scopedCursor=scopedBatch?.chronicle;
+  const scopedMirror=exposureChoice?.scopedExposureOrigin;
+  const scopedChoiceCursor=exposureChoice?.exposureChronicle;
+  const scopedSelection=exposureChoice?.scopedExposureSelection;
+  const scopedClaim=!!scopedBatch || !!scopedMirror || !!scopedSelection || exposureChoice?.choiceId.startsWith("scoped_exposure_");
+  const exactScopeCursor=!!scopedOrigin && !!scopedCursor && sameScopedExposureOrigin(scopedOrigin,scopedOrigin) && sameScopedExposureCursor(scopedCursor,scopedCursor) &&
+    scopedCursor.originStateVersion===scopedOrigin.originStateVersion && scopedCursor.startId===CHRONICLE_START_SLOTS.expose &&
+    scopedCursor.lastReportedStateVersion===state.stateVersion && scopedCursor.originStateVersion+scopedCursor.step===state.stateVersion;
+  const exactScopeMirror=sameScopedExposureOrigin(scopedOrigin,scopedMirror);
+  const exactScopeSelection=sameScopedExposureSelection(scopedBatch?.selected,scopedBatch?.selectedFortId,scopedSelection);
+  const exactScopeChoiceCursor=exactScopeCursor && sameScopedExposureCursor(scopedCursor,scopedChoiceCursor);
+  // Actual origin, target slots and processed outcomes remain mechanical.
+  // Canonicalize only mirrors which exactly agree with that same native owner.
+  const scopedExposureProjection=scopedBatch && exposureChoice && exactScopeMirror && exactScopeChoiceCursor && exactScopeSelection ? (()=>{
+    const {chronicle:_batchPresentation,...batch}=scopedBatch;
+    const {scopedExposureOrigin:_originMirror,scopedExposureSelection:_selectionMirror,exposureChronicle:_choicePresentation,...choice}=exposureChoice;
+    return {pendingScopedExposure:batch,pendingChoice:choice};
+  })() : {};
+  const chosenExposureProjection = !scopedClaim && exposureChoice &&
     isChoiceSourceOf(exposureChoice.source, "p3_36.expose_installed_cards", "p3_36.expose_installed_cards_fort_select", "p3_36.expose_installed_cards_review") &&
     (Object.hasOwn(exposureChoice, "exposureChronicle") || exactFortExposureMirror || exactBreachExposureMirror)
     ? (() => {
@@ -191,6 +213,16 @@ export function stripEventLogForHash(state: GameState): unknown {
       }
       return { pendingChoice: mechanics };
     })() : {};
+  const purge=state.pendingChoice, purgeOrigin=purge?.agendaPurgeOrigin, purgeCursor=purge?.agendaPurgeChronicle;
+  // Only the exact redundant presentation coordinates are omitted. The actual
+  // score and prefix binding is mechanical. Invalid coordinates remain hashed.
+  const purgeProjection=purge&&purgeOrigin&&purgeCursor&&Object.keys(purgeCursor).length===4&&
+    purgeCursor.startId===CHRONICLE_START_SLOTS.agendaPurge&&purgeCursor.lastReportedStateVersion===state.stateVersion&&
+    Number.isSafeInteger(purgeCursor.originStateVersion)&&(purgeCursor.originStateVersion-purgeOrigin.scoreStateVersion===0||purgeCursor.originStateVersion-purgeOrigin.scoreStateVersion===1)&&
+    purgeCursor.originStateVersion+purgeCursor.step===state.stateVersion&&
+    ((isChoiceSourceOf(purge.source,"card_implementation.agenda_purge_runner_review")&&purgeCursor.step===0)||
+      (isChoiceSourceOf(purge.source,"card_implementation.agenda_purge_install_targets")&&purgeCursor.step===1))
+    ? (()=>{const {agendaPurgeChronicle:_presentation,...mechanics}=purge;return {pendingChoice:mechanics};})() : {};
   const stackInspectionChoice = state.pendingChoice;
   const stackInspectionProjection = stackInspectionChoice?.stackInspectionOrigin &&
     (isChoiceSourceOf(stackInspectionChoice.source, "p3_37.look_top_stack_take_matching") ||
@@ -224,6 +256,8 @@ export function stripEventLogForHash(state: GameState): unknown {
     ...stateWithoutTraceProfile,
     ...searchChoiceProjection,
     ...chosenExposureProjection,
+    ...scopedExposureProjection,
+    ...purgeProjection,
     ...stackInspectionProjection,
     ...revealedStackChoiceProjection,
     ...parkedRevealedStackProjection,

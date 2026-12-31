@@ -106,12 +106,57 @@ function publicHostedCreditWithdrawalContext(
 function publicBoundContinuationContext(
   before: GameState, state: GameState, action: LegalAction,
 ): Pick<PublicEventPayload, "chronicleParts" | "exposureChronicleSourceDefinitionId" |
-  "exposureChroniclePhase" | "exposureBreachRunId" | "exposureBreachTargetPositions" | "exposurePlayPaidCredits" | "freeMaintenanceChroniclePhase" | "freeMaintenanceSourceDefinitionId" | "exposePreventionDecision" | "exposureActivationPaidCredits" | "exposurePreventionRez" | "freeMaintenancePlayPaidCredits"> {
+  "exposureChroniclePhase" | "exposureScopeProfile" | "exposureScopeReaction" | "sourceDefinitionId" | "exposureBreachRunId" | "exposureBreachTargetPositions" | "exposurePlayPaidCredits" | "freeMaintenanceChroniclePhase" | "freeMaintenanceSourceDefinitionId" | "exposePreventionDecision" | "exposureActivationPaidCredits" | "exposurePreventionRez" | "freeMaintenancePlayPaidCredits"> {
   const result: PublicEventPayload = {};
   const parts: PublicChroniclePart[] = [];
   const exposure = action.exposureChronicle;
   const maintenance = action.freeMaintenanceChronicle;
-  if (exposure && (exposure.phase === "breachReview" || exposure.phase === "breachObserved" || exposure.phase === "breachClosed")) {
+  if (exposure?.scopeReceipt) {
+    const {cursor,sourceDefinitionId,scopeReceipt:receipt,scopeReactionSourceId}=exposure;
+    const opening=cursor.step===0,phase=receipt.phase,reaction=receipt.reaction;
+    const batch=opening?state.pendingScopedExposure:before.pendingScopedExposure;
+    const origin=batch?.origin;
+    const selectionMarker=receipt.scope==="all_ice_single_fort"?"scoped_exposure_choose_fort":"scoped_exposure_choose_distinct_forts";
+    const marker=opening?selectionMarker:phase==="scopePrevention"?"expose_prevention_choice":phase==="scopeClosed"?"schematics_search_engine_expose_installed_cards_finish":"scoped_fort_exposure";
+    const reported=phase==="scopeReview" || phase==="scopeResolved";
+    const targets=receipt.targets??[];
+    const source=opening?action.payload?.cardId:origin?.sourceCardId;
+    const afterBatch=state.pendingScopedExposure;
+    const afterChoice=state.pendingChoice;
+    if (exposure.phase!==phase || cursor.startId!==CHRONICLE_START_SLOTS.expose || cursor.originStateVersion+cursor.step!==state.stateVersion ||
+        cursor.lastReportedStateVersion!==state.stateVersion || !source || before.cardInstances[String(source)]?.definitionId!==sourceDefinitionId ||
+        (opening ? (phase!=="scopeSelection" && phase!=="scopeResolved") || action.type!=="play_event" || action.side!=="runner" ||
+          action.source!==source || action.payload?.exposurePlayPaidCredits!==receipt.paidCredits :
+          !origin || origin.profile!==receipt.scope || origin.sourceDefinitionId!==sourceDefinitionId || origin.turnSerial!==before.turnSerial ||
+          origin.originStateVersion!==cursor.originStateVersion || action.type!=="resolve_choice" || receipt.paidCredits!==undefined ||
+          before.pendingChoice?.scopedExposureOrigin?.actionId!==origin.actionId) ||
+        action.payload?.sourceDefinitionId!==sourceDefinitionId || action.payload?.hiddenZoneAction!==marker ||
+        (phase==="scopeSelection" || phase==="scopePrevention" || phase==="scopeReview" ?
+          !afterBatch || !afterChoice || afterChoice.exposureChronicle?.lastReportedStateVersion!==state.stateVersion ||
+          afterBatch.origin?.profile!==receipt.scope || afterChoice.scopedExposureOrigin?.actionId!==afterBatch.origin.actionId :
+          afterBatch!==undefined || afterChoice!==undefined) ||
+        (reported ? action.payload?.scopedFortExposureResolved!==true || action.payload.revealedCount!==targets.length ||
+          (targets.length ? action.payload.publicRevealDefinitionIds!==targets.map(t=>t.definitionId).join(",") ||
+            action.payload.exposedServerIds!==targets.map(t=>t.serverId).join(",") ||
+            action.payload.exposedPositionKeys!==targets.map(t=>`${t.area}:${t.index}`).join(",") : action.payload.publicRevealDefinitionIds!==undefined) :
+          action.payload?.scopedFortExposureResolved!==undefined) ||
+        (reaction ? action.side!=="corp" || action.payload?.exposePreventionDecision!==reaction.decision ||
+          (reaction.decision==="pass" ? scopeReactionSourceId!==undefined :
+            !scopeReactionSourceId || before.cardInstances[scopeReactionSourceId]?.definitionId!==reaction.sourceDefinitionId ||
+            !before.pendingChoice?.options.some(o=>o.id===`department_${scopeReactionSourceId}` && o.value===scopeReactionSourceId &&
+              o.metadata?.optionKind===(reaction.decision==="rez"?"rez":"prevent_expose")) ||
+            (reaction.decision==="rez" ? action.payload?.exposurePreventionRezDefinitionId!==reaction.sourceDefinitionId || action.payload.exposurePreventionRezPaidCredits!==reaction.paidCredits :
+              action.payload?.paidCredits!==reaction.paidCredits)) : action.side!=="runner" || scopeReactionSourceId!==undefined))
+      throw Error("public_scoped_exposure_chronicle_invalid");
+    const part=readPublicChroniclePart({originStateVersion:cursor.originStateVersion,startId:cursor.startId,step:cursor.step,owner:"runner",sourceDefinitionId,
+      status:phase==="scopeSelection" || phase==="scopePrevention" || phase==="scopeReview"?"open":"completed",receipt});
+    if (!part) throw Error("public_scoped_exposure_receipt_invalid");
+    result.exposureChronicleSourceDefinitionId=sourceDefinitionId;result.sourceDefinitionId=sourceDefinitionId;
+    result.exposureChroniclePhase=phase;result.exposureScopeProfile=receipt.scope;
+    if (receipt.paidCredits!==undefined) result.exposurePlayPaidCredits=receipt.paidCredits;
+    if (reaction) {result.exposePreventionDecision=reaction.decision;result.exposureScopeReaction=reaction;}
+    parts.push(part);
+  } else if (exposure && (exposure.phase === "breachReview" || exposure.phase === "breachObserved" || exposure.phase === "breachClosed")) {
     const {cursor,sourceDefinitionId,phase,targets,breach}=exposure;
     const closed=phase==="breachClosed";
     const run=(closed?before:state).run;

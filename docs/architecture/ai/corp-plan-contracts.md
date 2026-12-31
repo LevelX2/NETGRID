@@ -2055,10 +2055,17 @@ gleichem Maximalverlust und höchstens gleicher Exposition fortbestehen
 lassen. Der Vergleich verwendet das tatsächliche Abwarten.
 
 [Reservierungen](../../../packages/ai/src/runtime/corp-scoreline/score-hand-support.ts)
-behalten ausführbare Projekte und aktuelle Abschlüsse. Ein verschobener
-Einbau, eine Schutzanforderung oder eine Finanzierungslücke allein sperren
-den Platz nicht. Eine gebundene Fortsetzung, ein konkreter Aufbau,
-kurzfristige Finanzierung oder aktuell belegter Schutz können ihn sichern.
+behalten ausführbare Projekte und aktuelle Abschlüsse. Oldboy hält
+vorbereitete Standorte für geplante Agenda-Einbauten frei. Globale
+ICE-Unterstützung darf einen blockierten Platz ohne gebundene Fortsetzung
+oder Finanzierungsziel nutzen, wenn das vorhandene ICE nach Einbau und
+Rez der Unterstützung einen direkten Run ohne Vorbereitung sicher stoppt.
+Ein vorbereiteter Run kann die Agenda dort weiterhin gefährden. Maestro H
+vergleicht auch andere Einbauten an ungebundenen Standorten ohne diese
+Bedingung. Ein Finanzierungsziel allein bindet
+bei ihm den Platz nur bei einer offenen Lücke mit kurzfristiger Frist.
+Eine gebundene Fortsetzung, ein konkreter Aufbau oder aktuell belegter
+Schutz können ihn ebenfalls sichern.
 Die Anforderung an die Abwehr bleibt separat bestehen. Ohne feste Bindung
 reserviert H von den verbleibenden Standorten höchstens einen. Er vergleicht
 Ausführbarkeit, finanzierten Schutz, bezahlbares ICE, verbleibende

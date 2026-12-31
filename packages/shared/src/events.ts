@@ -545,6 +545,10 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   nextTurnSide?: Side;
   resolvedEffects?: PublicResolvedGameEffect[];
   stackInspectionResults?: PublicStackInspectionResult[];
+  agendaPurgeChroniclePhase?: import("./chronicle-sequence").AgendaPurgeReceipt["phase"];
+  agendaPurgeChronicleSourceDefinitionId?: CardDefinitionId;
+  agendaPurgeInstalledPositions?: Array<{revealIndex:number; serverId:Exclude<ServerId,"new_remote">; position?:number}>;
+  agendaPurgePayment?: import("./chronicle-sequence").AgendaPurgePayment;
   exposureChronicleSourceDefinitionId?: CardDefinitionId;
   exposureActivationPaidCredits?: number;
   exposurePlayPaidCredits?: number;
@@ -552,6 +556,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   freeMaintenancePlayPaidCredits?: number;
   exposePreventionDecision?: "pass" | "rez" | "use";
   exposureChroniclePhase?: import("./chronicle-sequence").ExposureReceiptPhase;
+  exposureScopeProfile?: import("./chronicle-sequence").ScopedExposureProfile;
+  exposureScopeReaction?: import("./chronicle-sequence").ScopeExposureReaction;
   exposureBreachRunId?: RunId;
   /** The actual native review targets, not the merged public observations. */
   exposureBreachTargetPositions?: string;

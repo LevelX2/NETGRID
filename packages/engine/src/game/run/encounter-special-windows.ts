@@ -1,3 +1,4 @@
+import { mergeEncounterLegalActionPayload } from "./encounter-legal-action-payload";
 import { printedDefinitionFor as definitionFor } from "../state/printed-card-definition";
 import { mustInstanceFromRecord as mustInstance } from "../state/card-instance-reader";
 import {
@@ -189,7 +190,7 @@ export function startSecretSpendCompareCorpChoice(
     state.corp.credits,
   );
   state.activeSide = "corp";
-  legalActionPayload(legalAction, {
+  mergeEncounterLegalActionPayload(legalAction, {
     secretSpendStarted: true,
     sourceDefinitionId: definitionFor(state, sourceIceId).id,
     secretSpendAmounts: "0,1,2",
@@ -324,7 +325,7 @@ function startFirstOutermostRewind(
     visibility: "public",
   };
   state.activeSide = "runner";
-  legalActionPayload(action, {
+  mergeEncounterLegalActionPayload(action, {
     firstOutermostRewindDecision: "offered",
     sourceDefinitionId: definition.id,
   });
@@ -358,7 +359,7 @@ function resolveFirstOutermostRewind(
       (rewind.targetIceIndex !== outermostIceIndex(server) ||
         server.ice[rewind.targetIceIndex] !== rewind.targetIceId))
     throw Error("first_outermost_rewind_destination_changed");
-  legalActionPayload(action, {
+  mergeEncounterLegalActionPayload(action, {
     firstOutermostRewindDecision: selected,
     sourceDefinitionId: rewind.sourceDefinitionId,
   });
@@ -446,11 +447,11 @@ export function resolveRezzedIceRewindSubroutine(
   };
   const randomPurpose: RandomPurpose = [17, run.runId, run.encounteredIceId!];
   const die = rollDie(host, randomPurpose);
-  legalActionPayload(legalAction, { rezzedIceRewindDieRoll: die });
+  mergeEncounterLegalActionPayload(legalAction, { rezzedIceRewindDieRoll: die });
   if (die >= 4) {
     if (legalAction && (die === 4 || die === 5 || die === 6))
       legalAction.rezzedIceRewind = { ...binding, stage: "miss", die };
-    legalActionPayload(legalAction, { rezzedIceRewindApplied: false });
+    mergeEncounterLegalActionPayload(legalAction, { rezzedIceRewindApplied: false });
     return {
       handled: true,
       dieRoll: die,
@@ -511,7 +512,7 @@ export function resolveRezzedIceRewindSubroutine(
   if (legalAction)
     legalAction.rezzedIceRewind = { ...publicReceipt, stage: "choice_opened" };
   state.activeSide = "runner";
-  legalActionPayload(legalAction, {
+  mergeEncounterLegalActionPayload(legalAction, {
     rezzedIceRewindChoiceOpened: true,
     rezzedIceRewindRezzedIceBack: die,
     ...(targetIceId
@@ -631,7 +632,7 @@ export function resolveRezzedIceRewindChoice(
       throw new Error("Vacuum-Link-Rewind-Ziel ist nicht mehr gueltig.");
     legalAction.rezzedIceRewind = { ...boundReceipt, stage: "resolved", outcome: "continued_without_installed_ice" };
     delete run.vacuumLinkRewindChoice;
-    legalActionPayload(legalAction, {
+    mergeEncounterLegalActionPayload(legalAction, {
       rezzedIceRewindChoice: "resume_from_rezzed_ice_back",
       rezzedIceRewindApplied: false,
       sourceDefinitionId: pending.sourceDefinitionId,
@@ -706,7 +707,7 @@ export function applyPassedIceRunEndTrigger(
     ];
     const dieRoll = rollDie(host, randomPurpose);
     const runEnded = dieRoll === 1;
-    legalActionPayload(legalAction, {
+    mergeEncounterLegalActionPayload(legalAction, {
       v1921UpgradeAbility: "rio_de_janeiro_passed_ice",
       sourceCardId: rioId,
       sourceDefinitionId: rioDefinitionId,
@@ -1451,16 +1452,6 @@ function mustEncounteredIce(run: ActiveRun): CardInstanceId {
   return run.encounteredIceId;
 }
 
-function legalActionPayload(
-  legalAction: LegalAction | undefined,
-  payload: NonNullable<LegalAction["payload"]>,
-): void {
-  if (!legalAction) return;
-  legalAction.payload = {
-    ...(legalAction.payload ?? {}),
-    ...payload,
-  };
-}
 
 function mustRun(state: GameState): ActiveRun {
   if (!state.run) throw new Error("Es läuft kein Run.");

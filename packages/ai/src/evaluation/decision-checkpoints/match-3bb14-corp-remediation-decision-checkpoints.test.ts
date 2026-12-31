@@ -10,6 +10,7 @@ import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
 import {
   expectConcealedRunnerFutureQuotesClosed,
   withPublicRunnerRigCompanion,
+  hqFundingCompanion,
 } from "./public-runner-rig-companion.test-support";
 import { runAiDecisionCheckpoint } from "./checkpoint-runner";
 import { bindHistoricalRunEventCadence } from "./checkpoint-cadence-fixture.test-support";
@@ -24,8 +25,34 @@ describe("match 3bb14 Corp remediation decision checkpoints", () => {
       );
     },
   );
-  it("funds terminal HQ defense while keeping both agendas and the independent Kali protection need open", () => {
+  it("looks for HQ defense when the staged breaker can be installed", () => {
     const checkpoint = fixture(scoredOnlyTimingJson);
+    checkpoint.expectation.acceptableActions = [{ type: "draw_card" }];
+    checkpoint.expectation.planExecution = {
+      ...checkpoint.expectation.planExecution,
+      acceptablePlanKinds: ["corp.defend_servers"],
+      acceptableCapabilities: ["allocate_server_defense"],
+    };
+    const result = runAiDecisionCheckpoint(checkpoint);
+    expect(result.ok, result.message).toBe(true);
+    expect(result.input.playerView.opponent.credits).toBe(5);
+    const { plan } = expectCurrentPlanBinding(result.input, result.decision!, {
+      root: "corp.defend_servers",
+      executor: "corp.defend_servers",
+    });
+    expect(plan.assessmentEvidenceCodes).toContain(
+      "corp_missing_concrete_defense_draw:hq",
+    );
+  });
+
+  it("funds terminal HQ defense while keeping both agendas and the independent Kali protection need open", () => {
+    const checkpoint = hqFundingCompanion(
+      bindHistoricalRunEventCadence(
+        structuredClone(
+          scoredOnlyTimingJson,
+        ) as unknown as AiDecisionCheckpointV1,
+      ),
+    );
     const result = runAiDecisionCheckpoint(checkpoint);
     expect(result.ok, result.message).toBe(true);
     const { root, executor, action, plan, portfolio } =

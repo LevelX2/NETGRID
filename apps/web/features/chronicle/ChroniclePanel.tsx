@@ -44,7 +44,7 @@ import {
   chronicleRunGroupLabel,
 } from "./model/grouping";
 import { encounterTax, runStartFunding } from "./model/run-credit-payment";
-import { formatChronicleResultList, formatExposureReaction, stackInspectionLocalActionUse, revealedStackInstallLocalActionUse, chosenExposureLocalActionUse, type chronicleResultListPresentation } from "./model/result-list";
+import { formatChronicleResultList, formatExposureReaction, stackInspectionLocalActionUse, revealedStackInstallLocalActionUse, chosenExposureLocalActionUse, agendaPurgeLocalActionUse, agendaPurgePaymentRows, type chronicleResultListPresentation } from "./model/result-list";
 import { chronicleSequencePresentation } from "./model/sequence-presentation";
 import { chronicleTurnWindows, turnStartSuccessor, windowTurns } from "./model/turn-windows";
 import { chronicleDeliveries } from "./model/chronicle-deliveries";
@@ -702,12 +702,13 @@ function chronicleEntriesWithRunGroups(
     const reactionEvent = resultLists.reactionByEvent.get(event.eventId);
     const reactionItem = reactionEvent ? formatExposureReaction(reactionEvent,cards,translate) : undefined;
     const installationList = listPlans.findIndex(plan=>plan.ownsInstallation);
-    const scopedPrimary = event.revealedStackInstallPrimaryHandled || event.chosenExposurePrimaryHandled;
+    const scopedPrimary = event.revealedStackInstallPrimaryHandled || event.chosenExposurePrimaryHandled || event.agendaPurgePrimaryHandled;
     const breachPrimary=event.hqBreachExposurePrimaryHandled;
+    const invalidPurgeScore=event.agendaPurgePrimaryHandled && !listClaims?.agendaPurgePrimary && actionType==="score_agenda";
     const localScopedAction = scopedPrimary && !listClaims?.ownsAction
-      ? (event.chosenExposurePrimaryHandled ? chosenExposureLocalActionUse : revealedStackInstallLocalActionUse)(event,translate) : undefined;
+      ? (event.agendaPurgePrimaryHandled ? agendaPurgeLocalActionUse : event.chosenExposurePrimaryHandled ? chosenExposureLocalActionUse : revealedStackInstallLocalActionUse)(event,translate) : undefined;
     const eventItem = formatChronicleEvent(event, side, {
-      ...((listClaims?.ownsAction || listClaims?.renderedSearchPrimary || (scopedPrimary && !breachPrimary)) && {resultListOwnsAction:true, ...(listClaims?.actionSourceDefinitionId && {resultListSourceDefinitionId:listClaims.actionSourceDefinitionId})}),
+      ...((listClaims?.ownsAction || listClaims?.renderedSearchPrimary || (scopedPrimary && !breachPrimary && !invalidPurgeScore)) && {resultListOwnsAction:true, ...(listClaims?.actionSourceDefinitionId && {resultListSourceDefinitionId:listClaims.actionSourceDefinitionId})}),
       runFundingSettled,
       ...(contextByEventId[event.eventId] ?? {}),
       ...(scopedPrimary && {actionUse:localScopedAction??null}),
@@ -719,6 +720,14 @@ function chronicleEntriesWithRunGroups(
         accessOutcomePlan.accessContextByOutcomeEventId[event.eventId] ?? null,
       translate,
     });
+    if (event.agendaPurgePrimaryHandled && !listClaims?.agendaPurgePrimary) {
+      const payment=agendaPurgePaymentRows(event,translate);
+      if(payment.length) {
+        if(eventItem.hasProjectedOutcome!==true && !localScopedAction)eventItem.title=translate("resultList.agendaPurgePaymentTitle");
+        eventItem.resultLines=[...(eventItem.resultLines??[]),...payment];
+        eventItem.hasProjectedOutcome=true;
+      }
+    }
     // A real installation of this exact public source already has its
     // normal action heading and cost. Add the accepted result rows to it
     // rather than repeat the same source as a separate automatic activation.
@@ -740,7 +749,7 @@ function chronicleEntriesWithRunGroups(
       else delete eventItem.actionUse;
     }
     const eventItemSuppressed = !eventItem.diagnostic && !independentInspectionAction && !localScopedAction && (
-      ((listClaims?.ownsAction === true || listClaims?.renderedSearchPrimary === true || scopedPrimary === true) && eventItem.hasProjectedOutcome !== true) ||
+      ((listClaims?.ownsAction === true || listClaims?.renderedSearchPrimary === true || (scopedPrimary === true && !invalidPurgeScore)) && eventItem.hasProjectedOutcome !== true) ||
       eventItem.coveredByEncounterTax ||
       settledExits.has(event) ||
       (runFundingSettled && event.publicPayload.prepaidRunActivationPaid !== true) ||

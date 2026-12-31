@@ -17264,6 +17264,7 @@ async function expectLiveWorkerTraceQuote(workers: AiDecisionWorkerPool) {
   const { service, matchId } = await joinedCanonicalTraceMatch(
     "worker-blind-trace",
     "classic_blind",
+    true,
   );
   const state = (await service.loadForTest(matchId))?.gameState;
   if (!state) throw new Error("Missing Blind Trace GameState");
@@ -17754,6 +17755,7 @@ async function joinedCanonicalDamageMatch(seed: string) {
 async function joinedCanonicalTraceMatch(
   seed: string,
   traceRulesProfile?: TraceRulesProfile,
+  withBaseLink = false,
 ) {
   const storage = new InMemoryMatchStorage();
   const service = new MultiplayerService(storage, {
@@ -17781,7 +17783,15 @@ async function joinedCanonicalTraceMatch(
     createGameAfterSetup({
       matchId: created.matchId,
       seed,
-      runnerDeck: DEMO_DECKS.demo_runner_008,
+      runnerDeck: withBaseLink
+        ? {
+            ...DEMO_DECKS.demo_runner_008,
+            cards: [
+              ...DEMO_DECKS.demo_runner_008.cards.filter((c) => c.id !== 216),
+              { id: 216, quantity: 1 },
+            ],
+          }
+        : DEMO_DECKS.demo_runner_008,
       corpDeck: SERVER_TRACE_CORP_DECK,
       agendaPointsToWin: 7,
       ...(traceRulesProfile ? { traceRulesProfile } : {}),
@@ -17790,6 +17800,15 @@ async function joinedCanonicalTraceMatch(
   putCorpIceOnServerForTest(ready, "rd", 448);
   ready.corp.credits = 20;
   ready.runner.credits = 10;
+  // Without a printed Link response, a certain winning bid needs no random quote.
+  if (withBaseLink) {
+    const link = moveRunnerCardToGripForTest(ready, 216);
+    ready = applyEngineAction(
+      ready,
+      "runner",
+      (a) => a.type === "install_card" && a.source === link,
+    );
+  }
   ready = applyEngineAction(
     ready,
     "runner",

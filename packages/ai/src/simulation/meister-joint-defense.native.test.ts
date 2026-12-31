@@ -84,7 +84,23 @@ it.each([1, 2, 3])("examines both central stops on click %i", (click) => {
   const draws = "drawReview" in r ? r.drawReview?.draws : undefined;
   expect(draws).toHaveLength(2);
   for (const count of [1, 3]) {
-    const draw = draws!.find((d) => d.count === count)!.best!;
+    const review = draws!.find((d) => d.count === count)!;
+    if (click === 2) {
+      expect(review).toMatchObject({
+        stock: 44,
+        agendas: 6,
+        ice: 16,
+        trials: [],
+      });
+      expect(review.best).toBeUndefined();
+      expect(review.agendaChance).toBeGreaterThan(0);
+      expect(best.endings).toMatchObject([
+        { path: ["play_operation", "gain_credit"] },
+      ]);
+      expect(best.demand?.free).toBe(5);
+      continue;
+    }
+    const draw = review.best!;
     expect(draw.terms.held?.points).toBe(3);
     expect(draw.terms.stock).toBe(click === 1 ? 45 : 44);
     expect(draw.terms.agendas).toBe(6);
@@ -106,7 +122,9 @@ it.each([1, 2, 3])("examines both central stops on click %i", (click) => {
   if (click === 3) {
     const old = r.rows!.find((row) => row.index === c.reference)!;
     expect(old.attack.exposure).toBe(3);
-    expect(best.total - old.total).toBeCloseTo(7.8);
+    expect(old.demand).toMatchObject({ free: 4, shortfall: 1, price: 3 });
+    expect(best.demand).toMatchObject({ free: 5, shortfall: 0, price: 0 });
+    expect(best.total - old.total).toBeCloseTo(7.8 + old.demand!.price);
   }
 });
 it.each([5, 6, 7, 9, 10, 11, 12])(

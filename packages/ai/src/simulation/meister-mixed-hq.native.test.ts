@@ -1,4 +1,6 @@
 import { expect, it } from "vitest";
+import { buildActionSemanticCandidates } from "../action-semantic-candidate";
+import { corpGlobalIceSupportAssetInstallSignal } from "../corp/defense/defense-install-discovery";
 import { buildAiDecisionInput } from "../runtime/ai-decision-input";
 import { corpMissingConcreteDefenseDrawNeed } from "../runtime/corp-economy/corp-defensive-draw";
 import { assessGlobalDefenseEntrance } from "../corp/defense/corp-defense-domain-signals";
@@ -738,6 +740,61 @@ it("releases a stalled agenda slot to Oldboy's support installation", () => {
   ).toMatchObject({ type: "install_card", definition: 529, target: "r1" });
   verifyReplay(start, result.state);
 });
+
+it.each([1, 3])(
+  "checks a stalled agenda slot against an immediate run with %i credits",
+  (credits) => {
+    const start = mixedHand("oldboy");
+    start.runner.credits = credits;
+    const input = buildAiDecisionInput(start, "corp", {
+      difficulty: "hard",
+      profileId: "corp-ai-v0.9-hard",
+      ownDeckSnapshot: corp,
+    });
+    const hand = input.playerView.own.gripOrHq;
+    const agenda = hand.find((c) => c.type === "agenda")!;
+    const candidates = buildActionSemanticCandidates({
+      legalActions: input.legalActions,
+      observerSide: "corp",
+      stateVersion: start.stateVersion,
+      visibleSourceDefinitionsByInstanceId: Object.fromEntries(
+        hand.map((c) => [c.instanceId, c.definitionId!]),
+      ),
+    });
+    const support = read(
+      start,
+      "corp",
+      "install_card",
+      hand.find((c) => c.definitionId === 529)!.instanceId,
+      "r1",
+    );
+    const candidate = candidates.find((c) => c.actionId === support.actionId)!;
+    // Isolate placement from competing HQ draws. Corrosion needs three
+    // credits to break the Crystal Wall before the support is active.
+    const signal = corpGlobalIceSupportAssetInstallSignal(
+      input,
+      candidate,
+      [
+        {
+          projectId: "stalled",
+          agendaInstanceId: agenda.instanceId,
+          agendaPoints: agenda.agendaPoints!,
+          serverId: "r1",
+          phase: "install_agenda",
+          routeAssessment: "corp_score_protection_required",
+          sameTurnCloseout: false,
+          terminalScore: false,
+          feasible: false,
+          deadlinePressure: false,
+          evidenceCode: "corp_score_protection_required:r1",
+        },
+      ],
+      candidates,
+    );
+    if (credits === 1) expect(signal?.serverId).toBe("r1");
+    else expect(signal).toBeUndefined();
+  },
+);
 
 it.each(["late", "oldboy"] as const)(
   "revalidates the delayed wall support on approach (%s)",

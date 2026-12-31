@@ -1,4 +1,5 @@
 import type {
+  AgendaPurgePayment,
   CardDefinition,
   CardDefinitionId,
   CardInstance,
@@ -45,6 +46,7 @@ export type CorpInstallRezSequenceHandlerHost = {
     | "pendingChoice"
     | "hqInstallRezSequence"
     | "stateVersion"
+    | "turnSerial"
   >;
   legalAction: LegalAction;
   playerAction?: PlayerAction;
@@ -137,11 +139,11 @@ export type CorpInstallRezSequenceHandlerHost = {
         variantId: string;
       }[],
     ) => void;
-    canInstallAndRezIceWaivingBaseCosts: (
+    quoteInstallAndRezIceWaivingBaseCosts: (
       cardId: CardInstanceId,
       serverId: string,
       variantId: string,
-    ) => boolean;
+    ) => AgendaPurgePayment | undefined;
   };
 };
 

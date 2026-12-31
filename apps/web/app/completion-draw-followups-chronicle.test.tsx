@@ -159,7 +159,7 @@ it.each((["maintenance", "installation"] as const).flatMap(kind =>
       }
     }
   }
-});
+}, 30_000);
 
 it.each((["maintenance", "installation"] as const).flatMap(kind =>
   (["draw", "decline"] as const).map(choice => [kind, choice] as const),

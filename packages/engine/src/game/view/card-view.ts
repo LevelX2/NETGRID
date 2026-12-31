@@ -5,14 +5,14 @@ import {
   scoredAgendaPointValue,
 } from "../state/corp-agenda-point-cost";
 import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
-import { copiedEncounterIceSubtypes, normalizeSubtypeLabel } from "../../ability-engine/card-implementation-modifiers";
+import { normalizeSubtypeLabel } from "../../ability-engine/card-implementation-modifiers";
+import { projectEffectiveCardSubtypes } from "../state/effective-card-subtypes";
 import { isConcealedRunnerResource } from "../../mechanics/concealed-runner-resource-state";
 export {
   isConcealedRunnerResource,
   resolveHiddenRunnerResourceSlot,
 } from "../../mechanics/concealed-runner-resource-state";
 import {
-  projectedIceSubtypeSet,
   filterIceStrengthIncrease,
 } from "../../ability-engine/encounter-rolled-ice-subtype";
 import { scoredFortIceStrengthBonus } from "../../mechanics/scored-fort-ice-strength";
@@ -306,7 +306,7 @@ function visibleKnownCardWithReferenceViewer(
     ...(instance.installedAsRunnerProgram
       ? { installedAsRunnerProgram: { ...instance.installedAsRunnerProgram } }
       : {}),
-    subtypes: effectiveSubtypesForCard(state, id, definition),
+    subtypes: projectEffectiveCardSubtypes(state, id, definition),
     ...(alternateIceSubtypeIsActive(instance)
       ? { alternateIceSubtypeActive: true }
       : {}),
@@ -1922,12 +1922,6 @@ function cardHasSubtype(definition: CardDefinition, subtype: string): boolean {
   return definition.subtypes?.includes(subtype) ?? false;
 }
 
-function stableSubtypeList(subtypes: readonly string[]): string[] {
-  return [
-    ...new Set(subtypes.map((subtype) => normalizeSubtypeLabel(subtype))),
-  ].sort();
-}
-
 function icebreakerSubtypeLabel(subtype: string): string {
   switch (normalizeSubtypeLabel(subtype)) {
     case "code_gate":
@@ -1945,18 +1939,6 @@ function icebreakerSubtypeLabel(subtype: string): string {
     default:
       return subtype;
   }
-}
-
-function effectiveSubtypesForCard(
-  state: GameState,
-  cardId: CardInstanceId,
-  definition = definitionFor(state, cardId),
-): string[] {
-  const copied = copiedEncounterIceSubtypes(state, cardId);
-  if (copied) return copied;
-  return stableSubtypeList(
-    projectedIceSubtypeSet(definition, state.cardInstances[cardId]),
-  );
 }
 
 function alternateIceSubtypeIsActive(instance: CardInstance): boolean {

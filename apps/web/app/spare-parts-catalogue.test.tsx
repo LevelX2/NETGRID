@@ -341,7 +341,8 @@ it.each(["de", "en", "fr"] as const)(
         expect(markupElementTexts(clipped,"strong",undefined,true)).toContain(clippedTitle);
         expect(clipped).not.toContain(translate("details.searchShuffled"));
         expect(badges(clipped,badgeTitle)).toHaveLength(0);
-        expect(markupAttributes(clipped,"li","data-result-status")).toHaveLength(0);
+        // The installation itself opens Pico’s inspection. Only that new sequence survives the cut.
+        expect(markupAttributes(clipped,"li","data-result-status")).toEqual(["result","open"]);
       }
       for(const variant of [[middle!,end!],[start!,end!]]) {
         const fragmented=chronicleSequencePresentation(variant,titles,locale);

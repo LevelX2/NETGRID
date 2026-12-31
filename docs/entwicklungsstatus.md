@@ -145,7 +145,7 @@ U41 replaced 15 functions with two readers. All 203 observed transitions
 matched before and after the change. U42 reduced the number of entries
 inspected per virus access lookup from 971 to two.
 [U43](architecture/engine/proper-engine.md#lokale-abnahme-von-u43)
-passed all 58 comparisons in the worktree at `d0a2a286a2`. For three
+passed all 58 comparisons and reached local `main` at `2635f638ee`. For three
 markers across both views, counter label checks fell from 5,826 to 18
 and hand size checks from 1,942 to two.
 The measured reduction in entries inspected does not establish a general
@@ -156,11 +156,44 @@ reduced computations from 146 to 64 in the two Corp main-phase cases.
 [U44 and U45](architecture/engine/proper-engine.md#gemeinsame-lokale-abnahme-von-u44-und-u45)
 passed local review. U44 retains the input frame because agenda, reserve
 and run toll offers already reuse results. U45 shares side-specific
-event history within each simulation run in the worktree at `44dcc7f816`.
+event history within each simulation run and reached local `main` at `2635f638ee`.
 Projection and sanitization calls each fell from 21 to seven over six
 actions. All 45 controlled comparisons matched, including ten full
 decisions. End-to-end timing remains inconclusive.
-P26 through P29 remain P3 follow-ups.
+[P26](architecture/engine/proper-engine.md#lokale-abnahme-von-p26)
+confirmed four opportunities to share logic across ten functions.
+All 21 synthetic comparisons, 13 targeted tests and six additional
+checks passed. The local review also confirmed that ICE installation
+can share the quote comparison with Trace and turn planning.
+[U46](architecture/engine/proper-engine.md#lokale-abnahme-von-u46)
+is on local `main` at `0c0f9ea837`. Two shared helpers
+replace seven implementations. All 30 focused tests passed. Four
+randomized selections and 38 replay steps matched the baseline,
+including both player views for all six Spot Check rolls. The local
+review corrected two incomplete test actions and shared the test helper
+for key order.
+[U47](architecture/engine/proper-engine.md#lokale-abnahme-von-u47)
+passed local review in worktree commit `ff3a25888c`. Setup and runtime
+share identity modifier arithmetic. Card views and runtime share
+subtype projection. All 18 comparison records matched across 55
+transitions, including both player views and legal actions.
+[P27](architecture/engine/proper-engine.md#lokale-abnahme-von-p27)
+passed 29 targeted checks plus one local check. The draw replacements
+need separate completion rules. All three search cards already share
+selection and movement. Strategic Planning Group builds the same set
+twice when resolving one choice. Reuse remains a small follow-up.
+[P28](architecture/engine/proper-engine.md#lokale-abnahme-von-p28)
+confirmed three open defects. Demolition Run with Scalper Mattison
+stops AI action selection. A new remote inherits Pox and Fait Accompli
+counters from a collapsed fort. The Corp misses the required Viacox
+reveal when the Runner cannot pay for the selected card. Five rules
+questions remain open.
+[P29](architecture/engine/proper-engine.md#lokale-abnahme-von-p29)
+verified all 26 assigned paths and distinguished eight later changes.
+All 65 focused tests and an additional numbered Mystery Box offer check
+passed. Both reviews are on local `main` at `bb5cb44061`. Dot delivered
+three P2 fixes for the P28 defects, U48 for Demolition Run, U49 for
+fort counters and U50 for Viacox. All three await local review.
 
 ### Better Tests
 
@@ -183,8 +216,8 @@ Der [Chronik-Rework](architecture/localization/chronik-rework/Projektblatt.md)
 führt Live-Spiel und Replay auf gemeinsame Ereignisfolgen zurück.
 Dot setzt jeweils ein P2-Paket um; Codex prüft die Rückgaben unabhängig und
 integriert abgenommene Änderungen im vereinbarten 30-Minuten-Zyklus.
-Als Nächstes werden die Scope-Exposure-Fortsetzungen am gemeinsamen Ablauf geprüft;
-weitere Familien und die Gesamtabnahme bleiben offen.
+Die öffentliche Agenda-Vorlage ist abgenommen; als Nächstes folgt die direkte
+Stack→Rig-Programminstallation, während weitere Familien und Gesamtabnahme offen bleiben.
 
 ## Paused projects
 

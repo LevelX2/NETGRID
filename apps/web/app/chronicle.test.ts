@@ -1,3 +1,13 @@
+import {
+  hqBreachExposureFixture,
+  enterHqBreachExposure,
+} from "../../../packages/engine/src/test-fixtures/hq-breach-exposure";
+import {
+  mysteryBoxPosition,
+  mysteryBoxRevealPosition,
+  chooseBoxProgram,
+} from "../../../packages/engine/src/test-fixtures/mystery-box";
+import { applyChoice } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { germanChronicleTranslate as delayedInstallTranslate } from "../features/chronicle/model/german-chronicle";
 import { withChroniclePresentationForTest } from "../../../tests/fixtures/chronicle-presentation";
 import { poolPump } from "../test-utils/chronicle-pump";
@@ -7,6 +17,7 @@ import {
   applyAction,
   createGameAfterSetup,
   getLegalActions,
+  getPlayerView,
   toPublicEventForSide,
 } from "@netgrid/engine";
 import type {
@@ -1721,39 +1732,47 @@ describe("formatChronicleEvent", () => {
     expect(item.chips).toEqual(["Schematics Search Engine"]);
   });
 
-  it.each(["continue_run", "decline_rez"] as const)(
-    "shows a single Schematics expose at HQ breach start for %s",
-    (actionType) => {
-      const item = formatChronicleEvent(
-        makeEvent(actionType, {
-          actor: actionType === "decline_rez" ? "corp" : "runner",
-          effectSide: "runner",
-          serverLabel: "HQ",
-          breachId: "run_1.breach",
-          hiddenZoneBarrier: true,
-          hiddenZoneAction:
-            "schematics_search_engine_expose_installed_cards_review",
-          publicRevealKind: "expose",
-          sourceDefinitionId: 36,
-          sourceTitle: "Schematics Search Engine",
-          revealedCount: 2,
-          publicRevealDefinitionIds: "589,594",
-          publicRevealTitles: "Simple Barrier ICE||Simple Economy Asset",
-          exposedServerLabels: "R&D ICE 1,Remote 1 Root 1",
-        }),
-        "runner",
+  it.each([false, true])(
+    "shows a single Schematics expose at HQ breach start with HQ root %s",
+    (hqRoot) => {
+      const f = hqBreachExposureFixture(
+        "hq-chronicle",
+        true,
+        true,
+        false,
+        hqRoot,
       );
-
-      expect(item.title).toBe(`${actionType === "decline_rez" ? "Die Korp" : "Du"}: mit Schematics Search Engine 2 installierte Korp-Karten beim HQ-Zugriff aufgedeckt: Simple Barrier ICE, Simple Economy Asset.`);
-      const exposed = item.title.match(/aufgedeckt:\s*([^.]*)\./u)?.[1]
-        ?.split(",").map((part) => part.trim()).sort();
-      expect(exposed).toEqual(["Simple Barrier ICE", "Simple Economy Asset"]);
-      expect(item.description).toBe("Die Ansicht bleibt bis zur Bestätigung durch den Runner offen.");
-      expect(item.category).toBe("run");
-      expect(item.cardDefinitionId).toBe(
-        36,
+      if (!hqRoot) {
+        const asset = f.state.cardInstances[f.targetIds[0]!]!;
+        asset.faceup = asset.rezzed = true;
+      }
+      const state = enterHqBreachExposure(f.state);
+      const event = getPlayerView(state, "runner").publicEvents.at(-1)!;
+      const item = formatChronicleEvent(event, "runner");
+      expect(item).toMatchObject({
+        title: "Schematics Search Engine:",
+        actor: "runner",
+        cardDefinitionId: 36,
+      });
+      expect(event.type).toBe(hqRoot ? "decline_rez" : "start_run");
+      const targets = hqRoot ? [606, 594, 589, 589] : [589, 589];
+      expect(item.resultLines?.map((line) => line.cardDefinitionIds)).toEqual([
+        [],
+        ...targets.map((id) => [id]),
+        [],
+        ...(hqRoot ? [] : [[]]),
+      ]);
+      expect(item.resultLines?.[0]?.text).toBe(
+        "Aufgedeckte Karten: " + targets.length,
       );
-      expect(item.chips).toEqual(["Schematics Search Engine"]);
+      if (!hqRoot) {
+        expect(item.actionUse).toMatchObject({ clicks: 1 });
+        expect(item.resultLines?.at(-1)?.text).toContain("HQ");
+      }
+      expect(item.resultLines?.[targets.length + 1]).toMatchObject({
+        text: "Ansicht der aufgedeckten Karten offen",
+        pending: true,
+      });
     },
   );
 
@@ -2140,73 +2159,58 @@ describe("formatChronicleEvent", () => {
   });
 
   it("shows Mystery Box Runner-AI install choices with selected program and run context", () => {
+    const { state, target } = mysteryBoxPosition("none");
+    const installed = chooseBoxProgram(state, target);
+    expect(installed.run?.attackedServerId).toBe("rd");
+    const event = getPlayerView(installed, "corp").publicEvents.at(-1)!;
     const item = formatChronicleEvent(
-      makeEvent("resolve_choice", {
-        actor: "runner",
-        hiddenZoneAction:
-          "p3_38_look_top_stack_show_to_corp_then_install_matching",
-        sourceDefinitionId: 255,
-        revealCount: 5,
-        revealedCardDefinitionIds: "591,597",
-        publicRevealDefinitionId: 591,
-        installedProgramDefinitionId: 591,
-        installed: true,
-        installedProgramCount: 1,
-        selfTrashed: true,
-        shufflePerformed: true,
-        shuffled: true,
-        aiReasonCode: "runner_stack_top_program_install",
-      }),
+      {
+        ...event,
+        publicPayload: {
+          ...event.publicPayload,
+          aiReasonCode: "runner_stack_top_program_install",
+        },
+      },
       "corp",
     );
-
-    expect(item.title).toBe(
-      "Der Runner-Bot: mit Mystery Box Simple Decoder installiert, nachdem 5 Stack-Karten der Korp gezeigt wurden.",
+    expect(item).toMatchObject({
+      title: "Mystery Box:",
+      category: "card",
+      actor: "runner",
+      cardDefinitionId: 255,
+    });
+    expect(item.resultLines?.[0]?.cardDefinitionIds).toHaveLength(5);
+    expect(item.resultLines).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          text: "Cloak kostenlos ohne zusätzliche Aktion installiert",
+          cardDefinitionIds: [223],
+        }),
+        expect.objectContaining({ text: "Stack gemischt" }),
+        expect.objectContaining({ text: "Quelle wurde getrasht." }),
+      ]),
     );
-    expect(item.description).toBe(
-      "Mystery Box wurde getrasht. Der Stack wurde anschließend gemischt.",
-    );
-    expect(item.category).toBe("run");
-    expect(item.groupLabel).toContain("Run");
-    expect(item.cardDefinitionId).toBe(255);
-    expect(item.chips).toEqual(
-      expect.arrayContaining(["Mystery Box"]),
-    );
-    expect(item.title).not.toContain("Entscheidung beantwortet");
   });
 
   it("shows Mystery Box no-program reviews without the generic choice fallback", () => {
-    const item = formatChronicleEvent(
-      makeEvent("resolve_choice", {
-        actor: "corp",
-        hiddenZoneAction:
-          "p3_38_look_top_stack_show_to_corp_then_install_matching",
-        sourceDefinitionId: 255,
-        revealCount: 5,
-        revealedCardDefinitionIds: "589,595",
-        revealedProgramCount: 0,
-        programFound: false,
-        installedProgramCount: 0,
-        selfTrashed: false,
-        shufflePerformed: true,
-        shuffled: true,
-      }),
+    const { state } = mysteryBoxRevealPosition("none", 12, false);
+    const event = getPlayerView(
+      applyChoice(state, "corp", "done"),
       "runner",
-    );
-
-    expect(item.title).toBe(
-      "Die Korp: Mystery Box bestätigt; unter den 5 der Korp gezeigten Stack-Karten wurde kein installierbares Programm gefunden.",
-    );
-    expect(item.description).toBe(
-      "Mystery Box bleibt installiert. Der Stack wurde anschließend gemischt.",
-    );
-    expect(item.category).toBe("run");
-    expect(item.groupLabel).toContain("Run");
-    expect(item.cardDefinitionId).toBe(255);
-    expect(item.chips).toEqual(
-      expect.arrayContaining(["Mystery Box"]),
-    );
-    expect(item.title).not.toContain("Entscheidung beantwortet");
+    ).publicEvents.at(-1)!;
+    const item = formatChronicleEvent(event, "runner");
+    expect(item).toMatchObject({
+      title: "Mystery Box:",
+      category: "card",
+      actor: "corp",
+      cardDefinitionId: 255,
+    });
+    expect(item.resultLines?.[0]?.cardDefinitionIds).toHaveLength(5);
+    expect(item.resultLines?.slice(1).map((line) => line.text)).toEqual([
+      "Kein installierbares Programm gefunden",
+      "Stack gemischt",
+    ]);
+    expect(event.publicPayload.selfTrashed).toBe(false);
   });
 
   it("shows Systematic Layoffs advancement choices with public target context", () => {
