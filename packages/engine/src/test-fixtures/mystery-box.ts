@@ -1,6 +1,7 @@
 import { isChoiceSourceOf } from "@netgrid/shared";
 import type { CardInstanceId, GameState } from "@netgrid/shared";
 import { createGameAfterSetup, getLegalActions } from "../index";
+import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 import {
   apply,
   applyChoice,
@@ -12,9 +13,10 @@ import {
 } from "./mechanic-smoke-fixtures";
 
 /** A controlled legal opening; all actions after it run through the native engine. */
-export function mysteryBoxPosition(
+export function mysteryBoxRevealPosition(
   protection: "joan" | "umbrella" | "backup" | "none",
   memoryLimit = 12,
+  hasInstallable = true,
 ) {
   let state = toRunnerTurn(
     createGameAfterSetup({
@@ -62,6 +64,23 @@ export function mysteryBoxPosition(
       : undefined;
   if (protection === "umbrella") state.cardInstances[guard!]!.faceup = false;
   const target = putRunnerCardOnTopOfStack(state, 223);
+  if (!hasInstallable) {
+    // Synthetic opening only: five existing nonprogram instances, no draw,
+    // shuffle, or card movement presented as a native action.
+    const top = state.runner.stack
+      .filter(
+        (id) =>
+          CARD_DEFINITIONS_BY_ID[state.cardInstances[id]!.definitionId]
+            ?.type !== "program",
+      )
+      .slice(0, 5);
+    if (top.length !== 5)
+      throw Error("Mystery Box zero fixture lacks five nonprograms");
+    state.runner.stack = [
+      ...top,
+      ...state.runner.stack.filter((id) => !top.includes(id)),
+    ];
+  }
   const initial = structuredClone(state);
   const start = state.eventLog.length;
   state = apply(
@@ -69,13 +88,24 @@ export function mysteryBoxPosition(
     "runner",
     (a) => a.type === "start_run" && a.payload?.serverId === "rd",
   );
+  const runStarted = state;
   state = apply(
     state,
     "runner",
     (a) => a.type === "activated_card_ability" && a.payload?.cardId === box,
   );
-  state = applyChoice(state, "corp", "done");
-  return { state, initial, start, box, guard, target, filler };
+  return { state, initial, runStarted, start, box, guard, target, filler };
+}
+
+export function mysteryBoxPosition(
+  protection: "joan" | "umbrella" | "backup" | "none",
+  memoryLimit = 12,
+) {
+  const { state, ...fixture } = mysteryBoxRevealPosition(
+    protection,
+    memoryLimit,
+  );
+  return { ...fixture, state: applyChoice(state, "corp", "done") };
 }
 
 export function chooseBoxProgram(

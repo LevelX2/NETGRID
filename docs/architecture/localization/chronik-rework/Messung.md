@@ -186,3 +186,25 @@ Modell ohne Tests: 138 TS/TSX-Dateien, 27.229 → 27.229 physische Zeilen
 Δ0; zwei Testpfade, +179/−73 Zeilen, Dokumentation separat.
 Unabhängige Etappenreviews und erneuter Engine-Typnachreview dokumentiert.
 Codex hat vier neue native Enginefälle und sechs Webfälle am exakten gelieferten Baum frisch ausgeführt: alle grün. Zwei neue unabhängige rein lesende Fachreviews PASS. Die strikten Typnachweise der unveränderten Dot-Fassung sind wiederverwendet, keine zusätzlichen lokalen Typprüfungen. Browserbedienung und Gesamtabnahme weiterhin offen.
+
+### Öffentliche Stackvorlage mit Installationsfortsetzung (CHR-06b.2, abgenommener Zuschnitt)
+
+Feste Basis `ea2e6de7cc33b226d3152180b9cacb102fd90986`, Baum
+`48b1121e0c424f5878e7f15b0daaa7e147c3e784`. Zwei gezielte native
+Engine-Minimalverläufe (installierbar / nicht installierbar) grün, Replay-Endhash
+identisch. Im selben synthetischen Ausgangsfall beide Spielersichten und
+den tatsächlichen Server-Beobachter-Owner verglichen: Vorlagestart,
+Korp-Bestätigung, echte Installation bzw. Nullabschluss, Quellen-/Mischbeleg
+und unabhängige Cloak-Counterwirkung. Öffentlicher Replay-Verlauf gleich,
+kein privater Choice-/Karteninstanzverweis im Beobachterereignis. Vorhandene
+Schutz-, MU- und Webvarianten sind mit ihren Git-Blobs und SHA-256 gebunden,
+nicht als neuer Lauf gezählt. Gezielter strikter TypeScript-Nachweis der
+geänderten Fixture-Rückgabe und des Testroots samt Imports: 0 Diagnosen.
+Codex: acht Enginefälle (zwei neue Minimalfälle, sechs direkt betroffene Fixture-Regressionen) und drei bestehende Web-Sprachgruppen frisch grün. Der unveränderte tatsächliche Server-Beobachter-Proof besteht lokal für dieselben zwei Minimalfälle; seine Ausgabe ist bytegleich zur Dot-Rückgabe. Zwei neue unabhängige Fachreviews PASS. Die unveränderten engen strikten Typnachweise der exakten Dot-Fassung werden wiederverwendet; kein neuer lokaler oder vollständiger Typecheck. Produktanschluss, neue gemeinsame Listenprüfung und deren weitere Modi-/Sprachabnahme bleiben offen.
+Kein Browser-, Gesamt- oder Performancebeleg.
+
+Keine Modelländerung: 138 Modell-TS/TSX-Dateien ohne Tests, 27.229 → 27.229
+physische Zeilen (Δ0, dieselben Blobs wie abgenommenes CHR-06a.6);
+gegenüber Ausgang 25.677 weiterhin +1.552. Produkt und Katalog Δ0. Zwei
+Test-/Fixturepfade +195/−3 Zeilen, Dokumentation getrennt. Keine Verlagerung
+als Reduktion und keine neue Produktimplementierung.
