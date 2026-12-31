@@ -25,8 +25,8 @@ games show both the first signal and the last genuine choice in each case.
 [Meister](architecture/ai/projekt-meister.md) compares how Corp bots spend
 clicks and credits on defense and scoring. Oldboy remains the default,
 and the available results do not establish an advantage for Maestro H.
-In a game against a human Runner, check whether H can still score on
-schedule after paying to defend its servers.
+Next, check which follow-up plays H considers when it holds no agenda
+and whether the planned defense still leaves a usable scoring fort.
 
 ### Proper Engine
 
