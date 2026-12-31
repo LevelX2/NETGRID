@@ -120,9 +120,11 @@ bleiben vom historischen Prüfumfang getrennt.
   sind abgenommen. [U33 bis U35](#p2-aufträge-aus-den-p14-folgeprüfungen)
   sind mit `d88f803193` auf lokalem `main` integriert. Sie vereinfachen Rez-Varianten,
   Agendazahlungen und die Zielprüfung dreier Suchaktionen. Die [sieben P3-Aufträge P15 bis P21](#p3-gegenproben-aus-p14)
-  ergänzen die offenen fachlichen Nachweise. [P15](#lokale-abnahme-von-p15) ist abgenommen.
-  Die Auslegung mehrerer
-  gleichzeitiger Tags bleibt bis zur Quellenprüfung offen.
+  ergänzen die offenen fachlichen Nachweise. [P15](#lokale-abnahme-von-p15) und
+  [P16 bis P20](#lokale-abnahme-von-p16-bis-p20) sind abgenommen.
+  P21 steht noch aus. [Drei Korrekturen](#korrekturplan-zu-p17-und-p19)
+  sind offen. Sie betreffen Total Genetic Retrofit, Walking Wall
+  mit Smarteye und Dr. Dreff mit Vortex.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -764,7 +766,8 @@ des zusätzlichen Schadenspreises bei [Through the Sparks](../../../tests/mainte
 Mit All-Night Pharmacy wird erst nach Ziehen oder Ablehnen der bezahlte
 Run gestartet. Die drei Handgrößen prüfen zusätzlich den tödlichen und
 den überlebten Schaden. Sechs ergänzende Prüfungen im Speicher betreffen
-A, B, F, H und K. Kein neuer Fehler im regulären Spielablauf bestätigt.
+A, B, F, H und K. Erst die Folgeprüfungen P17 und P19 bestätigten
+Fehler im regulären Spielablauf.
 
 **Regelauslegung und Zustandsgrenzen**
 
@@ -773,9 +776,9 @@ A, B, F, H und K. Kein neuer Fehler im regulären Spielablauf bestätigt.
   aufgerufen. [Die Vermeidung](../../../packages/engine/src/game/damage/runner-tag-avoidance.ts)
   verbraucht eine Gutschrift. Ein Tag und die zweite Gutschrift bleiben.
   Die [CardSpec](../../../packages/cards/src/specs/originalset-v1/onr_v1_116_total-genetic-retrofit.card-spec.ts)
-  benennt den nächsten Tag. Vor einer Änderung klären, ob mehrere
-  Gutschriften dasselbe Ereignis mehrfach abdecken dürfen. Danach
-  gleichzeitig und nacheinander vergebene Tags nativ vergleichen.
+  benennt den nächsten Tag. [P17](#lokale-abnahme-von-p16-bis-p20)
+  bestätigt den Fehler im Spielablauf und klärt die Mehrfachanwendung
+  anhand der Errata.
 - **A · Restwahl.** Ein nachgestellter alter Chronikschritt 0 statt 1
   ergibt denselben mechanischen Hash. Die Engine lehnt ihn vor jeder
   Mutation ab. Aktuelle Fortsetzung und Replay funktionieren. Ein echter
@@ -811,8 +814,8 @@ Gegenproben nicht erforderlich.
 
 **Abgrenzung.** Die RGE-01-Frage zu `turn-runner-start-runtime-resolvers.ts`
 überschneidet sich mit U27. Incubator und die abgewiesene Boardwalk-Wahl
-vor Deep Thought belegen nur ihre jeweiligen Abläufe. Die zwei bislang
-statisch geprüften Release-Fälle aus M gehören zu P17 und P21.
+vor Deep Thought belegen nur ihre jeweiligen Abläufe. Die zwei in M nur
+statisch geprüften Release-Fälle gehören zu P17 und P21.
 Die ursprünglichen elf konkreten und 17 statischen Pfadbelege in L sowie
 sieben direkte und vier über Verbraucher belegte Fälle in M bleiben
 von neuen Testläufen getrennt.
@@ -859,6 +862,109 @@ rekonstruiert. Kein Fehler im regulären Spielablauf bestätigt.
   bietet die nächste Kopie erst nach der gültigen Archivwahl an.
   Auch bei null gewählten Karten wird die Sequenz einmal fortgesetzt.
   Zugwechsel, Zahlung, Sicht und Replay stimmen in den geprüften Fällen.
+
+### Lokale Abnahme von P16 bis P20
+
+Am 31.12.2026 wurden auf `ff44d27b87` 51 Bestandstests, 14 unabhängig
+rekonstruierte Fälle und acht Dot-Varianten geprüft. Vier dieser acht
+Varianten reproduzieren die beiden Fehler aus P19. P16 bis P18
+umfassen 41 Pfadnachweise, P19 weitere 27 und P20 weitere 25. Die Git-Objekte
+stimmen mit `8a891e2211` überein. Alle fünf Berichte stimmen in Größe und
+SHA-256. Bei P19 gilt das auch für beide Testquellen und vier Protokolle.
+Bei den vier ZIP-Dateien war nur die Größe prüfbar. Die Gegenproben dazu
+wurden anhand der Berichte im Speicher rekonstruiert.
+
+**P16 · Gebote und Zweckbindung.** 23 Bestandstests und fünf unabhängige
+Gegenproben bestanden. Die Profilregeln für offene und verdeckte Gebote
+sowie Gleichstand blieben getrennt. Bei 14 Credits inklusive drei
+reservierten Installations- und Rez-Credits lag das Höchstgebot bei elf.
+Nach Gebot sechs und Sidecar blieben sieben, nach Gebot zwei und Abbruch
+durch Back Door neun Credits. Beide Abläufe erhielten die Reserve.
+Bei Lingering Brain-Death reichten zwölf Credits mit Reserven von null,
+fünf oder zwölf für höchstens drei, einen oder null Schadenspunkte.
+
+**P17 · Total Genetic Retrofit (328).** Vier Bestandstests bestanden.
+Die zusätzliche lokale Gegenprobe bestätigt Dots Beobachtung. Nach zwei
+ausgespielten Kopien und zwei gleichzeitig von Records Vault vergebenen
+Tags bleiben ein Tag und eine Gutschrift. Bei zwei getrennten Hunter-Traces
+belegt Dot den Verbrauch beider Gutschriften ohne Tag. Dots Bericht lässt
+die Auslegung offen. Die [Errata 1.70](../../source/Netrunner%20Errata%201.70.md#L2589-L2593)
+präzisieren den Kartentext ausdrücklich. Zwei Kopien verhindern die nächsten
+zwei Tags. Die Begrenzung auf eine Gutschrift pro Vergabe im
+[aktuellen Ablauf](damage-runtime-architecture.md#automatische-einmal-tagvermeidung)
+verletzt diese Regel. Die Zahl der tatsächlich erhaltenen Tags steuert
+weiterhin die Folgereaktionen. Die Proben zu Fall Guy, Satellite Monitors
+und Damage Control Center ergaben keinen weiteren Fehler.
+
+**P18 · Unterbrochene Aktionen.** Zwölf Bestandstests und eine unabhängige
+Gegenprobe mit zwei Airport Lockern bestanden. Änderungen an Kontrolle,
+Akteur oder Zone machten die alte Aktivierung unzulässig. Bei regulärem
+Trash als Kosten blieb die Folgeauswahl gültig und die zweite Kopie
+installiert. Dot belegt für zwei Viacox-Würfe von sechs und zwei, dass
+Abbruch und Wiederaufnahme der Speicherwahl weder neu würfeln noch
+Zusatzaktionen verdoppeln. Nach Verbrauch beider Aktionen blieben vier
+Klicks. Bei Tenebrum zählte jeweils das aktive Deck. Die isolierte
+Triggerprüfung und der vorbereitete Data-Raven-Zähler belegen keinen
+vollständig erspielten zweiten Auslöser.
+
+**P19 · Wechsel der ICE-Instanz.** Alle acht Dot-Varianten wurden lokal
+mit angepasster Protokollierung und zusätzlichen Zustandsprüfungen
+nachgespielt. Zwei unabhängige Vergleichsfälle prüften die Annäherung
+mit und ohne Verschiebung. Die Replay-Hashes stimmen auch in den beiden
+fehlerhaften Abläufen.
+
+- Verschiebt die Korp Walking Wall am HQ für einen Credit nach innen,
+  bindet die Engine das nun äußere verdeckte ICE korrekt. Die Korp kann
+  es jedoch sofort aktivieren. Bei direkter Annäherung an dasselbe ICE
+  darf der Runner zuvor Smarteye einsetzen. Der Fehler tritt auch nach
+  einem Verzicht auf das Aufdecken der alten Instanz auf.
+- Lenkt ein von Dr. Dreff eingesetzter Vortex den Run um, bleibt er nach
+  Ende der Begegnung in `set_aside` und in `delayedSuccessfulRun` gebunden.
+  Das gilt auch nach einer weiteren Passage im ursprünglichen oder einem
+  anderen Fort. Die [CardSpec](../../../packages/cards/src/specs/originalset-v1/onr_v1_358_dr-dreff.card-spec.ts)
+  verlangt den Abwurf nach der Begegnung. Die tatsächliche Passagehistorie
+  stimmt. Folgen für einen späteren Zugriff sind bislang unbelegt.
+- Glacier, Layered Wall, Sterdroid und zwei Kopien von Wall of Static
+  zeigten in vier Varianten die erwarteten Kosten und Stärken. Die
+  Installations- und Rez-Reserve finanzierte weder Bewegung noch Puls.
+
+**P20 · Run-Kosten und Folgeaktionen.** Zwölf Bestandstests und fünf
+unabhängige Gegenproben bestanden. Die lokalen Proben beginnen mit
+vorbereiteter Auslage und prüfen die Folgeaktionen einschließlich Replay.
+Bei Jayne und Mateo zog Street Enforcer die zwei verfügbaren Credits erst
+beim tatsächlichen Start und genau einmal ab. Zwei Raymonds lieferten
+sechs und drei Run-Credits. Nach Panic Button, Rez-Verzicht der Korp und
+Ausstieg des Runners verfielen die übrigen acht. Zwei Pattel-Quellen auf
+demselben vollständig gebrochenen ICE ergaben zwei Marker ohne Verhinderung
+und einen bei Zahlung für den ersten oder zweiten Marker. Die Korp traf
+die Wahl. Der Runner setzte seinen Zug fort. Dupré erhielt in allen drei
+Varianten genau einen Zähler.
+
+### Korrekturplan zu P17 und P19
+
+Drei getrennt prüfbare P2-Umsetzungen sind empfohlen. Die Abnahme der
+Analysen schließt die Fehlerbehebung nicht ein.
+
+1. **Dr. Dreff und Vortex.** Beim [Wechsel des angegriffenen Forts](../../../packages/engine/src/game/run/encounter-printed-nontrace-effects.ts)
+   die alte temporäre Begegnung mit der [vorhandenen Bereinigung](../../../packages/engine/src/game/run/successful-run-interventions.ts)
+   genau einmal beenden. Nur das noch gebundene ICE abwerfen, keine
+   Passage vortäuschen. Rückkehr und anderes Fort bis zum tatsächlichen
+   Run-Ende prüfen, einschließlich Zugriff, Archiv und Replay.
+2. **Walking Wall und Smarteye.** Nach der [ICE-Bewegung](../../../packages/engine/src/game/run/fort-pass-window.ts)
+   bei einem neuen Annäherungsziel dieselbe [Prioritätsentscheidung](../../../packages/engine/src/game/run/encounter-entry.ts)
+   wie bei regulärer Annäherung verwenden. Aufdecken und Ausstieg vor Rez
+   ermöglichen. Ohne passende Quelle, bei bereits verbrauchter Fähigkeit
+   oder unverändertem Ziel kein zusätzliches Fenster öffnen. Verzicht auf
+   das alte Ziel und echte Verwendung getrennt prüfen.
+3. **Total Genetic Retrofit.** Die [gemeinsame Verbrauchsfunktion](../../../packages/engine/src/game/damage/runner-tag-avoidance.ts)
+   soll die Zahl der noch zu vergebenden Tags berücksichtigen und die
+   tatsächlich verbrauchte Menge zurückgeben. [Direkte Vergabe](../../../packages/engine/src/game/damage/damage-core.ts)
+   und [Fortsetzung nach Schildwahl](../../../packages/engine/src/game/damage/prevention-window.ts)
+   müssen dieselbe Berechnung nutzen. Älteste Gutschrift zuerst, je
+   Verbrauch eine eigene Quittung. Null, eine und zwei Gutschriften
+   gegen gleichzeitige und getrennte Tags sowie Fall Guy, Sidecar,
+   Folgeschaden und Replay prüfen. Den Ablaufvertrag mit der Korrektur
+   aktualisieren.
 
 ### P2-Aufträge aus den P14-Folgeprüfungen
 

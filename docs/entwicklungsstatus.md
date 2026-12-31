@@ -81,7 +81,13 @@ turn starts, ICE movement, run resolution and private choices.
 They use the engine at `8a891e2211` and do not depend on the P2 patches.
 [P15](architecture/engine/proper-engine.md#lokale-abnahme-von-p15) passed
 local review on `d88f803193`. All 30 existing tests and seven independently
-reconstructed cases passed. P16 through P21 await local review.
+reconstructed cases passed. Local review of
+[P16 through P20](architecture/engine/proper-engine.md#lokale-abnahme-von-p16-bis-p20)
+confirmed three bugs. Two Total Genetic Retrofits prevent only one of two
+simultaneous tags. Moving Walking Wall can skip Smarteye’s opportunity
+to expose ICE. A Vortex redirect leaves Dr. Dreff’s temporary ICE and
+delayed success pending. [All three fixes](architecture/engine/proper-engine.md#korrekturplan-zu-p17-und-p19)
+remain open. P21 is queued with Dot.
 
 ### Better Tests
 
