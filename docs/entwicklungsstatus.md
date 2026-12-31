@@ -45,10 +45,10 @@ is integrated. Self-damage previews reuse the steps before a prevention
 choice and isolate each response and random outcome.
 [P05](architecture/engine/proper-engine.md#p05-und-die-umsetzungen-u21-bis-u25)
 documents 15 groups approved for consolidation. [U21 and U22](architecture/engine/proper-engine.md#lokale-abnahme-von-u21-und-u22)
-passed local review in the worktree. Four of the 15 approved groups now
-share subtype, hardware, special-zone and mulligan helpers. U23 awaits local review.
-U24 is active and U25 is queued. Seven other groups need checks and four
-stay separate.
+are integrated. [U23](architecture/engine/proper-engine.md#lokale-abnahme-von-u23)
+passed local review in the worktree. Seven of the 15 approved groups now
+share implementations. U24, U26 and U28 await local review. U25 and U27
+have partial patches. Seven other groups need checks and four stay separate.
 [Reviews P06 through P10 and P13](architecture/engine/proper-engine.md#auswertung-von-p06-bis-p10-und-p13)
 led to three P2 implementation tasks for strength contributions, virus rules
 and program memory. Private choice paths and several rule questions remain

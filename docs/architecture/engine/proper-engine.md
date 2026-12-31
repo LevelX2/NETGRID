@@ -108,8 +108,9 @@ bleiben vom historischen Prüfumfang getrennt.
   ist mit `e8a61d18ee` auf lokalem `main` integriert.
 - Die [P05-Dokumentation](#p05-und-die-umsetzungen-u21-bis-u25) ist mit
   `4fa8f317fc` auf lokalem `main`. [U21 und U22](#lokale-abnahme-von-u21-und-u22)
-  sind im Worktree abgenommen. U23 ist geliefert und wartet auf die lokale
-  Prüfung. U24 ist aktiv, U25 steht bereit.
+  sind mit `fd8e6b7395` auf lokalem `main`. [U23](#lokale-abnahme-von-u23)
+  ist im Worktree abgenommen. Für U24, U26 und U28 liegen Rückgaben vor.
+  U25 und U27 haben Teilpatches mit offenen lokalen Gegenproben.
 - Die [Auswertung von P06 bis P10 und P13](#auswertung-von-p06-bis-p10-und-p13)
   führt zu drei neuen P2-Aufträgen für Stärkebeiträge, Virusregeln und
   Programmspeicher. P11, P12 und P14 bleiben P3.
@@ -358,8 +359,9 @@ eigenständig anwendbaren Patch auf derselben GitHub-Basis.
 | [RGE-U24](https://chatgpt.com/space/page_10def8cfa46c819192dee849574992a1) | G04, G23, G25, G27 | 8 | Run-Fenster, ICE-Zugehörigkeit und Zugriffszone bündeln |
 | [RGE-U25](https://chatgpt.com/space/page_96a7071f94cc8191a7be4dd1e232bbb8) | G07, G08, G10, G11 | 12 | Aktionsbindungen und öffentliche Folgedaten vereinheitlichen |
 
-Beim Zusammenführen U23 und U24 gemeinsam gegen `fort-pass-window.ts`
-prüfen. U23 ändert dort nur die Creditsumme, U24 nur die Fensterabfrage.
+Die Fensteränderung von U24 lässt sich nach U23 in `fort-pass-window.ts`
+konfliktfrei anwenden. Bei der Abnahme von U24 die Fensterabfrage nochmals
+mit den getrennten Kostenpositionen aus U23 prüfen.
 Für U25 die drei durch P01 verschobenen Fundstellen aus G07 und G11 in
 [Agenda-Fähigkeiten](../../../packages/engine/src/game/corp/scored-agenda-abilities.ts)
 und [Aufdeckung mit Subtyp](../../../packages/engine/src/game/corp/scored-agenda/subtype-reveal-economy-sequence.ts)
@@ -410,6 +412,37 @@ und Endhash je Verlauf. Veraltete Wahlkennungen wurden abgelehnt.
 Die strikte TypeScript-Prüfung mit 19 Einstiegsdateien und ihren
 Abhängigkeiten ergab keine Diagnose.
 
+#### Lokale Abnahme von U23
+
+U23 ist am 31.12.2026 mit `dcd2d41007` im Worktree auf Basis von
+`fd8e6b7395` abgenommen. Damit sind sieben der 15 bestätigten P05-Gruppen
+umgesetzt. Acht Gruppen bleiben für die Abnahme von U24 und U25.
+
+- **G02 und G03.** [sumIntegerActionCost](../../../packages/engine/src/game/payment/cost-quote.ts)
+  summiert ganzzahlige Klicks oder Credits je Position. Die beiden
+  typisierten Zugänge bleiben erhalten. Fünf bisherige Summierungen und
+  eine weitere Creditsumme im Laufzeitmodul nutzen dieselbe Berechnung.
+  Eine fehlende Komponente trägt nichts bei. Die Kostenliste selbst
+  bleibt erforderlich. Die Chronik weist bei der Runner-Installation
+  den tatsächlich eingesetzten Klick aus.
+- **G21.** [corp-rez-cost.ts](../../../packages/engine/src/game/payment/corp-rez-cost.ts)
+  liest die zusätzlichen ICE-Kosten in der deklarierten Reihenfolge.
+  Nach dem Dot-Patch waren auch die Folgefunktionen für die Summe der
+  öffentlichen Agendapunkte identisch. Deshalb nutzt die
+  [Rez-Ausführung](../../../packages/engine/src/game/rez/rez-card.ts)
+  direkt `selfRezAgendaPointCostForIce`. Die Kostenliste bleibt modulintern.
+  Auswahl, Deckungsprüfung und Abbuchung bleiben getrennt.
+
+Die sieben Anlagen stimmen in Größe und SHA-256. Der Patch ergibt auf
+`42e8619f39` den gemeldeten Zielbaum. Die neueren Ereignisdaten zur
+Stapelprüfung bleiben erhalten. 16 gezielte Tests vor dem Umbau, 21 mit
+Dots Lösung und 22 mit der lokalen Ergänzung bestanden. Die neue Gegenprobe
+prüft Glacier, gewöhnliches ICE und eine kontrollierte Nicht-ICE-Definition
+mit derselben Kennung wie Glacier. Die fünf Replay-Hashes für Installation,
+Entfernen einer Fort-Sperre, Fort-Passage und zwei ICE-Rez-Aktionen stimmen
+mit Dots Vorher- und Nachherprotokoll überein. Strikte TypeScript-Prüfung mit 13 Einstiegen
+ohne Diagnose. Die Laufzeit wurde hier nicht gemessen.
+
 #### Auswertung von P06 bis P10 und P13
 
 Die 38 Anlagen wurden auf Größe und SHA-256 geprüft. Alle Pfadangaben mit
@@ -420,7 +453,10 @@ Ziehzahlung, Selbstschadensvorschau, Aktions- und Ereignisaufbau sowie die
 Agenda-Gutschrift geändert. Für die neuen Aufträge stimmen die sieben
 zentralen Quelldateien mit dem erreichbaren
 [GitHub-Stand 6391c4b440](https://github.com/LevelX2/NETGRID/commit/6391c4b44001044970b60d5ee1118ce02d8df523)
-überein. Alle drei Umsetzungen sind als **BEREIT · P2** eingereiht.
+überein. Dot hat U26 und U28 geliefert. Für U27 fehlt nach dem Teilpatch
+die lokale Prüfung der Fortsetzung und der Cockroach-Folge. Bei U28 wurde
+nur die Abfrage des Hosts geteilt. Die abweichenden Grenzen der MU-Kosten
+bei unvollständigen Daten sind bei der Abnahme zu prüfen.
 
 | Auftrag | Bestätigter Befund | Abnahme der Umsetzung |
 | --- | --- | --- |
