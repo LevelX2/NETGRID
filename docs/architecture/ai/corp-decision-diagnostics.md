@@ -63,6 +63,15 @@ des gewählten Weges sowie die Wechselprüfung einschließlich ihres
 Risikobelegs übereinstimmen. Das gilt auch bei direkter P3-Ausführung
 und ohne gesonderte Entscheidungsdetails.
 
+Bei einem [Vergleich gleich bewerteter Agendaeinbauten](corp-plan-contracts.md#freie-wahl-bei-gleichen-zugwerten)
+über der bisherigen Empfehlung nennt `tieBreak.linearLeaders` die
+zugelassenen Befehle. Bei `funded_turn` dokumentiert `tieBreak.installRisk`
+die Prüfung des ausgewählten Einbaus gegen die Empfehlung. Der
+abschließende Beleg `risk` berücksichtigt zusätzlich die besten Haltewege
+derselben Kopie. Daher können sich die Vergleichsindizes und die Gründe
+unterscheiden. Beide Belege gehören zur gleichen Auswahl. Die Kennzeichnung
+`protected: false` bleibt erhalten.
+
 `leaders` nennt die Spitze nach einer gegebenenfalls gesondert belegten
 Entscheidung zwischen gleich bewerteten ICE an einer Zentrale.
 `selected` nennt die tatsächlich
@@ -2848,6 +2857,53 @@ ist leer, die mögliche Kombination enthält das ICE für vier. Der
 Preis von zwei für das andere ICE ist dagegen bereits als ausgewählte
 Kombination belegt. Bei beiden Karten stimmt der jeweilige Befund mit
 der späteren Prüfung überein.
+
+### Eingeplante Aktivierung und Reaktion im Run
+
+Die private Maestro-Simulation mit `corpDecisionDetails` und expliziter
+Suchmethode erfasst für die bewerteten Zugenden die bereits berechneten
+`runEconomy.rezScenarios`. Für jeden physischen Zugang hält sie
+Vorbereitungsklicks, Eintrittspreis, Runner-Credits, ausgewählte ICE
+mit ihren Preisen und einen möglichen vollständigen Stopp fest.
+Die Quelle ist die [konkrete Schutzrechnung](../../../packages/ai/src/corp/defense/corp-agenda-window-risk.ts)
+vor der Auswahl erfolgreicher Zugriffswege. Dadurch bleiben auch vollständig
+abgewehrte Angriffe sichtbar. Bei alternativen Finanzierungen gehört nur
+die Rechnung der ausgewählten Variante zum jeweiligen Zugende.
+Eine leere Auswahl ist von einer fehlenden Rechnung zu unterscheiden.
+Die Daten gehen weder in die Rangfolge noch ins Plangedächtnis ein.
+
+Für den [Abgleich in Meister](projekt-meister.md#eingeplante-und-tatsächliche-abwehr-in-etappe-4)
+zeichnet [`observe`](../../../scripts/meister-abwehr/capture.mts) die
+tatsächlichen Befehle und die Corp-Sicht auf. Die
+[`compareDefense`-Auswertung](../../../scripts/meister-abwehr/compare.mts)
+arbeitet auf dieser Aufzeichnung. Sie benötigt keine weitere Partie.
+
+1. Maßgeblich ist die letzte tatsächlich ausgeführte, vollständig
+   bewertete Einzelaktion unmittelbar vor dem Zugende. Kasse, ICE-Kopie
+   und Fort müssen zum Übergang passen. Ältere Prognosen bleiben nachvollziehbar.
+   Ein später geänderter Weg darf keine frühere Prognose wiederbeleben.
+2. Dieselbe Kopie am selben Fort zählt einmal bis zum Ende des nächsten
+   Runner-Zugs. Nur wenn alle berechneten Vorbereitungen für diesen Zugang
+   dieselbe Kopie zum selben Preis nutzen, zählt sie im Hauptvergleich.
+   Varianten mit abweichender Auswahl oder abweichendem Preis bleiben
+   separat. Null Credits sind ein Preis. Eine allgemeine Geldreserve oder
+   die bloße Erlaubnis zur Aktivierung reicht nicht aus.
+3. Der erste Anteil zählt erreichte ICE unter den eindeutigen Erwartungen.
+   Der zweite zählt bestätigte Aktivierungen unter den tatsächlich
+   angebotenen Aktivierungen beim ersten passenden Angriff. Fehlende
+   Legalität und eine Kasse unter dem erwarteten Preis werden getrennt
+   ausgewiesen. Für die Ursache sind die angebotenen Zahlungsmittel zu
+   prüfen. Eine spätere Wiederholung ersetzt den ersten Angriff nicht.
+4. Bei einer Zahlungswahl zählt erst der gebundene Abschluss. Ohne
+   gesonderte Zahlungswahl gelten die verbuchten Kosten und der aktivierte
+   Zustand. Zugriff und Ausgaben sind eigene Befunde. Für mehrere ICE im
+   selben Angriff zählt der Zugriff nur einmal. Nur eine kontrollierte
+   Gegenprobe belegt, dass die Aktivierung einen Zugriff verhinderte.
+5. Bei Verzicht geben Umgehung, sichtbare Ausrüstung, Punktestand und
+   die konkrete Ablehnung der Alternative Hinweise auf die Ursache.
+   Am ersten Unterschied die damalige Sicht auswerten. Ein unerklärter
+   Verzicht bleibt offen. Ein erst später erfolgter Diebstahl begründet
+   die vorherige Entscheidung nicht.
 
 ## Welche Folge schon in der Suche ausscheidet
 

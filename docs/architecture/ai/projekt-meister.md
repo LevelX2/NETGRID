@@ -22,7 +22,7 @@ Die reguläre Suche beginnt in dieser Stellung weiterhin vor HQ.
 
 **Etappe 3 ist technisch geprüft.** Beide [Suchvarianten](#suchverfahren-und-risikoprobe-in-etappe-3)
 finden in den Nachstellungen den Fortbau schon beim ersten Klick. Die gleichmäßige
-Suche ist der Kandidat für einen späteren Zwischenvergleich mit H. Die gezielte
+Suche wurde im Zwischenvergleich mit H geprüft. Die gezielte
 Vertiefung brachte bisher keinen zusätzlichen Spielvorteil.
 
 **Zwischenschritt vor Etappe 4.** Die reguläre Suche bleibt H.
@@ -34,13 +34,29 @@ Korrektur von der Aufzeichnung und der früheren Spielweise. Bei der
 beiden Verfahren verschiedene Wertungstermine. Die [Nachzählung](#nachzählung-auf-frischen-entwicklungsstarts)
 über 64 vollständige Paare zeigt in fünf verschiedenen Starts eine
 besser bewertete, zulässige Wahl, die wegen eines Gleichstands entfällt.
-Schritte 1 und 2 sind geprüft. Für den [Spielvergleich in Schritt 3](#zwischenvergleich-vor-der-ausweitung)
-sind 192 frische Paare festgelegt. Die [Laufzeiten](#antwortzeiten-im-zwischenschritt)
-werden ohne Zeitabbruch gemessen. Der Vergleich stoppte technisch bei
-Paar 28. Die [Aufzeichnung ist korrigiert](#technische-korrektur-für-paar-28),
-die Serie und die Siegwertung stehen weiterhin aus.
-Die Spielstärke über unterschiedliche Decks ist offen. Etappe 4 hat
-nicht begonnen.
+Im [Spielvergleich in Schritt 3](#zwischenvergleich-vor-der-ausweitung)
+mit 192 Paaren erzielen beide Verfahren je 70 Corp-Siege in 184 gewerteten
+Paaren. Die [Laufzeiten](#antwortzeiten-im-zwischenschritt) werden ohne
+Zeitabbruch gemessen.
+
+**[Schritt 4 des Zwischenschritts](#wahl-zwischen-besseren-agendaeinbauten).**
+Mehrere bereits zugelassene, gleich bewertete Agendaeinbauten können
+die schlechter bewertete Empfehlung verdrängen. Beim einzigen Treffer
+in acht frischen Paaren wertete H *Theorembeweis* für drei Punkte.
+In drei früheren Stellungen stahl der Runner die eingebaute Agenda.
+Ein Spielstärkegewinn bleibt offen. Die [vier verlorenen Siege mit
+Rent to Own War Engine](#vier-verlorene-siege-mit-rent-to-own-war-engine)
+liegen außerhalb dieser Änderung.
+
+**Etappe 4 ist für die erste Stichprobe ausgewertet.** In [acht freien
+Partien mit H](#eingeplante-und-tatsächliche-abwehr-in-etappe-4) erreichte
+der Runner 17 von 54 eindeutig eingeplanten ICE. Die Corp aktivierte
+14 davon zum erwarteten Preis. Die drei Verzichte betreffen zwei Angriffe
+mit unterschiedlichen Ursachen. In Start 1 verpasst Defense eine
+[bezahlbare Kombination vor F&E](#warum-die-äußere-aktivierung-in-start-1-zählt).
+Sie verhindert im Gegenlauf den siegbringenden Zugriff. Ein zweiter
+unabhängiger Fall für denselben Fehler fehlt.
+Die reguläre Spielweise bleibt gleich. Etappe 5 steht aus.
 
 **Heute im Spiel.** Oldboy Bot bleibt [Standard](controller-contract.md#corporation-ki), [Maestro Bot H](../../../packages/ai/src/runtime/maestro.ts) ist wählbar.
 In `main` sind die Korrekturen der zehn Planmodule, die Erweiterungen bis S/T und die [Werkstattkorrektur](#eine-offene-entscheidung-des-runners) enthalten.
@@ -608,7 +624,7 @@ Bei Entscheidung 9 nachweislich null Zeitgewinn von einem ungeklärten Wert tren
 **Alle Änderungen der freien Wahl von H für dieses Zielbild laufen über diese sechs Etappen.** Erst an festen Folgen die Ursache prüfen, dann im Simulator frei entscheiden lassen.
 Die [parallelen Fachfragen](#parallele-fachfragen-der-corp-bots) behalten ihre eigenen Aufträge. Der Plan erteilt keine Freigabe für Umsetzung, Serien oder Übernahme.
 
-Nach den technischen Prüfungen der Etappen 1 bis 3 folgt der [Zwischenschritt vor Etappe 4](#zwischenschritt-vor-etappe-4). Die Nachzählung und der spätere Spielvergleich verwenden getrennte Starts.
+Auf die technischen Prüfungen der Etappen 1 bis 3 folgten der [Zwischenschritt vor Etappe 4](#zwischenschritt-vor-etappe-4) und der [Abgleich der Abwehr](#eingeplante-und-tatsächliche-abwehr-in-etappe-4). Die Nachzählung und der spätere Spielvergleich verwenden getrennte Starts.
 
 ### Wie der gemeinsame Vergleich entscheidet
 
@@ -725,13 +741,205 @@ Bei 64 Besuchen zusätzlich nur die gemeinsame Bevorzugung der Geldfolge variier
 
 #### Zwischenvergleich vor der Ausweitung
 
+**Ergebnis des festen Blocks.** 192 Paare mit 384 replaygeprüften
+Partien endeten ohne technischen Fehler. Acht Paare entfielen wegen
+der Aktionsgrenze aus der Siegwertung. Beide Verfahren gewinnen
+70 von 184 gewerteten Paaren (38,04 %). Zwölf Siegerwechsel gehen
+in jede Richtung. Die Differenz ist null, das gepaarte 95-%-Scoreintervall
+reicht von −5,51 bis +5,51 Prozentpunkten. Keine vereinbarte Verlustgrenze
+löst einen Stopp aus. Ein Vorteil oder Gleichwertigkeit ist nicht belegt.
+Bei Rent to Own War Engine stehen 18 gegen 14 Siege, ohne Gegenwechsel
+zugunsten von uniform. Das Einzelintervall von −35,85 bis −0,57 Punkten
+überschreitet die Stoppschwelle von −5 an seiner oberen Grenze nicht.
+Die [Einzelprüfung](#vier-verlorene-siege-mit-rent-to-own-war-engine)
+trennt die erste abweichende Wahl vom späteren Spielausgang.
+
+Die privaten Belege liegen unter
+`docs/Berichte/Projekt-Meister/Zwischenschritt-6fd05a79e7/Zwischenvergleich-3/`.
+Im Simulator unter drei parallelen Prozessen liegen Median/P95/P99
+bei 0,391/7,281/22,168 Sekunden für pre_stage_2 und
+0,427/8,580/26,336 Sekunden für uniform. Diese Zeiten sind keine
+Serverantwortzeiten. Der Block verwendet den integrierten Stand
+`81944fcb15` und dieselben 192 Starts. Alte Ergebnisse wurden nicht
+beigemischt. Der Block liegt vor der nachfolgenden Korrektur.
+
+**Fortschritt bei Fehlern erhalten.** Auf ausdrücklichen Nutzerauftrag
+vom 31.12.2026 lösen technische Fehler und deren Korrekturen keinen
+vollständigen Neustart des Vergleichs aus. Abgeschlossene Paare samt
+Quellstand und Prüfnachweisen erhalten. Zuerst das betroffene Paar mit
+beiden Armen und denselben Seeds nachstellen. Weitere Paare nur bei
+konkret belegter Betroffenheit erneut prüfen. Unterschiedliche Stände
+und Wiederholungen in der Auswertung sichtbar binden und jeden Start
+nur einmal zählen. Erfordert ein Befund einen vollständigen Neustart,
+die konkrete Ursache und den Umfang vorlegen und die ausdrückliche
+Zustimmung des Projektinhabers abwarten. Keine eigenständige Rücksetzung
+der gesamten Serie aus Vorsicht.
+
 **Schritt 3 · Grobe Rückschritte erkennen.** Die [Abnahme und die ersten Unterschiede](#auswahl-und-ausführung-im-zwischenschritt) gegen die festgelegte Referenz sowie die [Zeitmessungen](#antwortzeiten-im-zwischenschritt) liegen vor. Mit festem Suchbudget tritt `uniform` einschließlich der Neubewertung aus Etappe 2 gegen H vor Etappe 2 (`pre_stage_2`) an. Die 192 frischen Entwicklungsstarts folgen dem [Richtwert von rund 200 Paaren](#wann-lohnt-sich-eine-größere-serie). Bei geringer Reichweite zunächst den fehlenden Einfluss klären.
 
 Die [Spielstärkegrenzen](#entscheidungen-vor-dem-spielvergleich) gelten unverändert. Bei technischen Fehlern, Sicht- oder Replayabweichungen den betroffenen Vergleich sofort anhalten. Bei belegtem Rückgang über die Verlustgrenze den Ausbau stoppen. Der Zwischenvergleich kann Rückgänge insbesondere je Deckfamilie übersehen. Auch bei einem tatsächlichen Vorteil von genau drei Prozentpunkten kann die gemessene Differenz in der Schlussprüfung unter der geforderten Schwelle bleiben. Über Änderungen der Grenzen entscheidet der Projektinhaber. Die Schlussgruppe bleibt unberührt.
 
-**Schritt 4 · Eine Ursache beheben und nachmessen.** Aus der Zählung die häufigste wiederholt belegte Ursache wählen, durch die eine bessere zulässige Folge tatsächlich verloren geht. Bei ähnlicher Häufigkeit entscheiden spielerische Folgen und Verbreitung über Deckfamilien. Am ersten fehlerhaften Schritt ansetzen. An derselben Stellung und einem Gegenfall prüfen, dann auf frischen Entwicklungsstarts Häufigkeit, erreichte Wirkung und Aufwand erneut messen. Bleibt nur eine korrekte Pflicht, ein echter Gleichstand oder eine Wissensgrenze, entfällt der Eingriff.
+**Schritt 4 · Eine Ursache beheben und nachmessen.** Die
+[Auswahl unter besseren Agendaeinbauten](#wahl-zwischen-besseren-agendaeinbauten)
+ist korrigiert und nachgemessen. Die Änderung betrifft sechs der zehn
+zulässigen Fälle aus der Nachzählung. Der gesonderte Vergleich bei einem
+Transfer aus HQ bleibt erhalten.
 
-**Schritt 5 · Umfang entscheiden.** Erst anhand der Nachmessung über Bedarf und Reihenfolge der folgenden beiden Prüfungen entscheiden. Ohne belegte Lücke den jeweiligen Ausbau auslassen. Nutzen, Kosten und bleibende Unsicherheit vor der Schlussprüfung festhalten.
+**Schritt 5 · Umfang entscheiden.** Die Nachmessung spricht dafür, vor
+einer Ausweitung zunächst die angenommene und tatsächlich erreichte
+Abwehr bei offenem Wertungsversuch zu unterscheiden. Drei sofortige
+Diebstähle bei bekanntem Risiko belegen für sich keinen Fehler beim Rez.
+Danach ist die verlorene Geldfolge aus 091 der erste Prüffall für die
+Verteilung der Suche über mehrere Deckfamilien. Für eine pauschale
+Bevorzugung von Grundgeld, nützlichen Forts oder der bisherigen
+Fortsetzung reicht der Befund nicht. Beide Etappen bleiben offen.
+
+#### Wahl zwischen besseren Agendaeinbauten
+
+**Ursache.** In sechs der zehn Fälle mit zulässigem Vorsprung aus der
+[Nachzählung](#nachzählung-auf-frischen-entwicklungsstarts) hatte die
+Wechselprüfung den offenen Einbau bereits zugelassen. Bei zwei oder mehr
+gleich guten Befehlen sortierte der Zugplaner diese anschließend wegen
+fehlender Deckung oder höherer Exposition wieder aus. Bei nur einem
+führenden Befehl bestand diese zweite Hürde nicht. Vier andere Fälle
+haben eine andere Ursache. Dort schließt ein Angebot zum Transfer aus HQ
+den allgemeinen Vergleich der Zugenden aus.
+
+**Korrektur.** Der [Zugplaner](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+nutzt bei ausschließlich solchen Einbauten das vorliegende Urteil über
+die Zulässigkeit. Die [Regeln für gleiche Zugwerte](corp-plan-contracts.md#freie-wahl-bei-gleichen-zugwerten)
+entscheiden zwischen den finanzierten Zugenden. Das Wertungsmodul bleibt
+für die konkrete Agenda und den Einbau zuständig. Die Herkunft der
+beiden Risikobelege ist in der [Diagnose](corp-decision-diagnostics.md)
+beschrieben. Neue Suchwege, Gewichte und Zufallsziehungen entfallen.
+Die historische Wahl `pre_stage_2` bleibt erhalten.
+
+**Feste Stellungen.** Die Wiederholung der Rangfolge mit denselben
+Preisen und Befehlen ändert genau sechs der 30 Gleichstände mit
+Vorsprung. Alle 20 Sperren gegen einen Wechsel bleiben wirksam. In
+`uniform` 007/324 übersteigt der Zeitgewinn von 10 die Mehrkosten
+von 7,8. In 007/294 reichen 10 bei Kosten von 12 nicht. Bei H 028/119
+bleiben nach *Datenfort-Rückgewinnung* 19 statt 17 Credits frei.
+In H 014/5 und in 007/162, 179, 197 und 324 entscheidet zuletzt die
+gebundene Aktion. Im Archiv des 192er-Blocks ändert sich die Rangfolge
+für `uniform` bei 12 von 10.112 Entscheidungen in sieben Starts. Die
+77 früheren Gleichstände über der Empfehlung enthalten 23 mit mindestens
+einer zulässigen Alternative. Spätere Stellungen derselben Partie sind
+Einzelproben. Nach der ersten Änderung ist ihr Erreichen offen.
+
+**Gespielte Fortsetzungen.** Pro betroffenem Start wurde nur der erste
+Wechsel mit identischer Eingabe, Plangedächtnis und Zufallsstand frei
+weitergespielt. In 014/5 stiehlt der Runner *KI-Sicherheitsdirektoren*
+und die Corp wertet das zweite Exemplar. Beide Verläufe stehen nach dem
+nächsten Corp-Zug bei 1 zu 1. In 028/119 stiehlt der Runner
+*Datenfort-Rückgewinnung* und in 007/162 *Datenfort-Neukartierung*.
+Am Beginn des nächsten Corp-Zugs hat der Runner jeweils zwei Punkte
+mehr als im bisherigen Verlauf. Die [kontrollierte Gegenprobe](../../../packages/ai/src/simulation/meister-contested-tie.native.test.ts)
+bestätigt in 014/5 auch die frühere Wertung bei einem Pass.
+
+**Acht frische Entwicklungspaare.** Je eine Partie pro Corp-Liste und
+Verfahren, vier Runnerlisten, unveränderte Suche je Verfahren, 600 Aktionen
+als Grenze. Alle 16 Partien endeten regulär mit gültigem Replay. Keine
+fehlenden Entscheidungen oder Aktionsprüfungen. Wie bei der Nachzählung
+zählen nur Corp-Hauptfenster ohne ausgeführtes Zugende.
+
+| Messgröße | H | `uniform` |
+|---|---:|---:|
+| Entscheidungen insgesamt / freie Vergleiche | 421 / 353 | 400 / 326 |
+| Merkmal `independentComparison` | 348 | 317 |
+| Wechsel des Platzes / der Bindung / des Befehls / ausgeführte andere Aktion | 49 / 49 / 49 / 49 | 43 / 43 / 43 / 43 |
+| Durch die Korrektur veränderte Entscheidungen | 1 | 0 |
+| Aufgezeichnete Suchbesuche | 10.781 | 9.686 |
+| Median / P95 / P99 in Sekunden | 0,338 / 4,016 / 13,634 | 0,279 / 4,319 / 12,324 |
+
+Die Zeiten gelten für die Simulation unter wechselnder Last. Sie messen
+keinen isolierten Geschwindigkeitsunterschied. Im **neuen** Start 007/181
+hat H mit 70 Besuchen vor und nach der Korrektur identische Preise.
+*Theorembeweis* in Fort 2 erhält −509,5 gegenüber −521 für *Stadtnetz
+London* in HQ. Nach zwei Entwicklungen, zwei Runs auf das Fort und drei
+weiteren Entwicklungen wertet H die Agenda bei 202. Der Stand wechselt
+von 0 zu 2 auf 3 zu 2. Beim Kontrolllauf auf `81944fcb15` stiehlt der
+Runner stattdessen *Unregistriertes Labor* in Fort 1. Die Corp verliert
+beide Partien, zuvor 2 zu 7, jetzt 4 zu 7. Das ist eine nachgewiesene
+Verbesserung des Punktestands in dieser Partie.
+
+**Fortsetzung der Nachmessung.** Bei 005/263 war die Reihenfolge der
+automatischen Auszahlungen von *Braindance-Kampagne* und
+*Investmentgesellschaft* ungeklärt. Auf dem Ausgangsstand und nach der
+Auswahlkorrektur waren alle 263 vorherigen Schritte sowie der nächste
+Eingang identisch. Der [Löser](../../../packages/ai/src/runtime/corp-start-of-turn-order-choice.ts)
+bindet jetzt auch die zweite Quelle. Beide Reihenfolgen führen von 14
+auf 17 Credits und nach dem Pflichtziehen zum selben Zustand. Nur Paar 005
+wurde mit den gleichen Seeds wiederholt. Sein H-Verlauf blieb vollständig
+gleich. Als der Quellvergleich bei 008 die zwischenzeitliche Änderung
+erkannte, waren beide Mitschnitte bereits geschrieben. Prüfsummen,
+Startvorgaben, gemeinsame Vorgeschichte und Replays sind geprüft.
+Nur Liste 005 enthält das betroffene Auszahlungsprofil. Die privaten
+Nachweise mit getrennter Quellbindung liegen im Hauptcheckout unter
+`docs/Berichte/Projekt-Meister/Zwischenschritt-6fd05a79e7/Schritt4/`.
+
+#### Vier verlorene Siege mit Rent to Own War Engine
+
+**Keine der vier Partien erreicht den korrigierten Fehler.** In den
+24 Spielen dieser Corp-Liste mit `uniform` ändert die neue Rangfolge
+keine der 1.224 aufgezeichneten Entscheidungen. Auch in 147/15 bleiben
+alle höher bewerteten Alternativen gesperrt. Die Exposition steigt
+von 1,8 auf 3. Beide Verfahren spielen dort dieselbe Aktion.
+
+Für die vier Siegerwechsel wurden beide Befehlsfolgen mit der Engine
+bis zum ursprünglichen Endzustand geprüft. Die folgende Tabelle nennt
+die erste tatsächlich andere Aktion und die Endpunkte aus Corp-Sicht.
+Eine dritte Probe mit H nach Etappe 2 trennt den Einfluss der erneuten
+Bewertung vom Wechsel auf `uniform`. Sie endet jeweils bei dieser Aktion.
+Die gegnerischen Karten und späteren Zugriffe waren für die Corp bei
+der Wahl nur im Umfang ihrer damaligen Spielsicht bekannt.
+
+| Paar / Aktion | H vor Etappe 2 | `uniform` | H nach Etappe 2 |
+|---|---|---|---|
+| 051/88 · R&D Express | Grundgeld, 9 zu 4 | *Feindliche Übernahme* in Fort 1, 2 zu 7 | Einbau |
+| 091/20 · Bit-Denial Lock | *BBS-Flüsterkampagne* ins neue Fort, 7 zu 5 | *Geisterinquisition* vor dem Archiv, 2 zu 10 | Kampagne |
+| 131/3 · Ice Destruction Runner | *Rauschwall* vor neuem Fort, 9 zu 3 | *Datenwall* vor F&E, 6 zu 9 | *Rauschwall* |
+| 147/83 · R&D Express | *Wahrheitsoptimierung* in Fort 1, 8 zu 6 | *Kugel und Kette* vor dem Archiv, 6 zu 7 | *Wahrheitsoptimierung* |
+
+- **051.** Nach demselben *Rauschwall* in 87 unterscheiden sich
+  die gespeicherten Alternativen. H nach Etappe 2 hat bei 88 exakt
+  das Gedächtnis der früheren Fassung. Für den Geldweg wurde ein freier
+  Credit erwartet. Die erneute Prüfung ergibt null freie Credits. Die
+  Fortsetzungsprüfung meldet `effect_changed`. Drei Wege liegen bei 240,
+  darunter die Empfehlung. Beide Verfahren spielen danach *Nachtschicht*.
+  Mit Einbau bleiben neun, mit Grundgeld zehn Credits. Auf den Einbau
+  folgen im nächsten Runner-Zug Diebstähle von *Konzernkrieg* aus HQ
+  und *Feindliche Übernahme* aus Fort 1. Das frühere H hält die
+  Geldfortsetzung trotz der veränderten Wirkung. Dieser Gegenfall
+  rechtfertigt keine pauschale Bindung an die alte Folge.
+- **091.** H erreicht bei 15 Besuchen der Kampagne den Einbau, das Rez
+  und zwei Nutzungen. Es spielt alle vier Schritte und endet mit sechs
+  Credits. `uniform` erreicht bei fünf Besuchen für die Kampagne nur
+  −3 statt −2. Vor dem Archiv plant es anschließend zweimal Grundgeld
+  für vier Credits. Es zieht bei 21 stattdessen eine Karte und endet mit
+  drei. Beim nächsten Run auf F&E aktiviert H *Datenwall*, `uniform`
+  verzichtet. Beide werten *Personalabbau*. Die ersten sechs Punkte
+  des Runners gegen `uniform` kommen aus F&E. Eine fehlende Geldfolge
+  in der Suche und die anschließende Neuplanung sind getrennte Befunde.
+- **131.** Bei gleicher Eingabe, gleichem Gedächtnis und je vier
+  Besuchen pro verglichenem Einstieg erreicht die Suche unterschiedliche
+  Zugenden. H schützt nach dem Fort HQ und F&E. `uniform` baut nach
+  dem Schutz von F&E *Filter* und *Personalabbau* in Fort 1 und wertet
+  bei 22, H erst bei 33. Bei 6 zu 3 verliert `uniform` zweimal
+  *Konzernkrieg* aus Fort 2. Die Eröffnung hat ihr frühes Ziel erreicht.
+- **147.** H misst für die Installation von *Wahrheitsoptimierung*
+  auch zweimal Grundgeld und erhält −16,6. `uniform` misst bei fünf
+  statt sechs Besuchen nur zwei Enden, das beste bei −20,5. Der
+  Archivbau erreicht −16,6. Beide nehmen anschließend zweimal Geld
+  und enden mit acht Credits. `uniform` führt später 6 zu 1. Erst
+  der gemeinsame F&E-Zugriff auf *Personalabbau* und *Tycho-Erweiterung*
+  bringt dem Runner die letzten sechs Punkte.
+
+Bei 091, 131 und 147 stimmen auch Plangedächtnis und Zufallsstand
+aller drei Verfahren vor der ersten abweichenden Aktion überein. Das
+belegt andere Suchergebnisse unter gleichen Voraussetzungen. Die
+Gewinnwirkung eines einzelnen alternativen Klicks bleibt in allen vier
+Fällen offen. Es gibt keine Sonderregel für diese Deckliste.
 
 #### Auswahl und Ausführung im Zwischenschritt
 
@@ -969,10 +1177,9 @@ sowie 061/3 und 061/4 betroffen. Bei `uniform` gehören vier Fälle zu 007,
 je einer zu 061 und 064. Die [Gegenprobe mit zwei Exemplaren](#gegenproben-an-tatsächlich-erreichten-entscheidungen)
 belegt den Mechanismus. Er tritt auch bei verschiedenen Einbauorten und
 bei unterschiedlichen Befehlen auf. Hier liegt die erste wiederholt
-nachgewiesene Lücke für Schritt 4 **des Zwischenschritts**. Wenn der
-Zwischenvergleich den Ausbau zulässt, zuerst die Wahl unter zulässigen
-Spitzenwegen prüfen. Die Gefahrenprüfung und echte Gleichstände mit der
-Referenz müssen erhalten bleiben.
+nachgewiesene Lücke für Schritt 4 **des Zwischenschritts**. Die
+[Nachmessung](#wahl-zwischen-besseren-agendaeinbauten) trennt die beiden
+Ursachen und die Wirkung auf dem Brett.
 
 **Vorrang.** Dringende, konkret gebundene Wertungsaufträge erklären 313 bzw. 312 Sperren,
 akute Verlustgefahr an HQ, F&E oder Archiv 270 bzw. 264 und gebundene P1-Folgen
@@ -1231,7 +1438,7 @@ Die ICE-Aufzeichnung erwartet einen Ergebnisbeleg und meldet
 Plan, Seeds, Fortschritt und Fehler liegen privat in
 `docs/Berichte/Projekt-Meister/Zwischenschritt-6fd05a79e7/Zwischenvergleich-2/`.
 Die Siegwertung steht aus. Der folgende gezielte Korrekturauftrag
-wurde mit Astra hoch ausgeführt. Etappe 4 bleibt ausgenommen.
+wurde mit Astra hoch ausgeführt und umfasste nur den technischen Fehler.
 
 #### Technische Korrektur für Paar 28
 
@@ -1273,6 +1480,8 @@ gebunden und geprüft werden. Keine automatische Vermischung der Pläne
 und keine Fortsetzung der Serie im Korrekturauftrag.
 
 ### 4. Vorhergesagte Abwehr mit der tatsächlichen Aktivierung vergleichen
+
+Die [erste Messung und die beiden Kontrollstellungen](#eingeplante-und-tatsächliche-abwehr-in-etappe-4) liegen vor. [Messverfahren und Zählgrenzen](corp-decision-diagnostics.md#eingeplante-aktivierung-und-reaktion-im-run) gelten für die private Diagnose.
 
 **Zuerst messen, wie verlässlich Maestro seine Abwehr einplant.** Für jede erwartete Aktivierung ICE, Fort, Kosten und Frist festhalten. Die Erwartung mit der nächsten passenden Reaktion von [Defense](../../../packages/ai/src/corp/defense/defense-plan-module.ts) abgleichen. Auch Deckfamilien ohne Schadensplan einbeziehen. Wiederholte Prognosen für dieselbe Gelegenheit nur einmal zählen. Eine bloße Finanzreserve enthält noch keine Zusage, das ICE zu aktivieren.
 
@@ -3193,7 +3402,7 @@ Mit Grundgeld blieben fünf. Der Vorteil der Nachrechnung beruhte auf erwartetem
 | 30 und 32 | Der Diebstahl ist bei 30 bekannt. Vor HQ verzichtet die Corp danach auf eine Aktivierung für drei Credits. Fünf Credits bleiben. |
 | 37 bis 40 | Der Pflichtzug bringt den Jäger. Die drei Operationen verbrauchen alle Klicks. Vor ihnen stehen fünf, drei und null Credits zur Verfügung. Am Ende gewinnt die Corp durch Schaden bei 0 zu 3 Punkten. |
 
-**Heutige Kontrolle.** Bis einschließlich 22 stimmen in den sieben aufgezeichneten Corp-Hauptfenstern die Kennungen der Aktion,
+**Kontrolle aus Etappe 1.** Bis einschließlich 22 stimmen in den sieben aufgezeichneten Corp-Hauptfenstern die Kennungen der Aktion,
 der Eingabe-Hash und die Befehlsbindung mit dem Archiv überein. Mit und ohne ausführliche Diagnose stimmen die 23 Befehle,
 Sichten, Zufallszähler, gespeicherten Pläne und das jeweilige Replay überein. Der Vergleich bleibt unvollständig.
 Die historischen Befehlsprüfsummen weichen ab Index 2 ab. Bei 22 lautet der neue Zustand nach Entwicklung `fnv1a:2a95aabf`
@@ -3205,6 +3414,8 @@ Der Zufallszähler steht vor 22 bei 102 und endet bei 108. Das Replay bestätigt
 der historische Bericht nennt `fnv1a:98814347`. Vollständige damalige Sichten, Zufallsstände und Plangedächtnisse
 des Gegenlaufs fehlen. Die erzwungene Kontrollfolge erlaubt keine Aussage darüber, ob H heute freiwillig auf beide Aktivierungen
 verzichten würde oder damals die Operationen bewusst finanzierte. Vor 30 bleibt der Diebstahl als Voraussetzung für das Trojanische Pferd offen.
+Die [separaten Reaktionsproben in Etappe 4](#geld-und-kenntnisstand-in-00422)
+prüfen die Einzelentscheidungen auf dieser Stellung.
 
 ### Kosten einer Entscheidung
 
@@ -3640,3 +3851,158 @@ die Auswertung und die Einzelbelege liegen lokal unter
   im gemeinsamen ersten Durchgang finden beide den Fortbau mit zweimal
   Grundgeld. Der Vergleich untersucht nur die Verteilung der weiteren
   Besuche. Er lässt offen, was ohne diese Modulleistungen verloren ginge.
+
+## Eingeplante und tatsächliche Abwehr in Etappe 4
+
+**Ergebnis.** Die Vorschau darf mit einem bestimmten ICE rechnen, ohne
+Defense an dessen spätere Aktivierung zu binden. Die Abweichungen der
+ersten Messung rechtfertigen keine allgemeine Änderung der Spielweise.
+Insbesondere wäre es bei einer inzwischen sichtbaren Umgehung falsch,
+die vormals eingeplante Ausgabe automatisch durchzusetzen.
+
+Acht frische Entwicklungsstarts mit H decken acht Corp-Listen und vier
+Runner-Listen ab, darunter Decks ohne Schadensplan. Alle acht Partien
+endeten regulär. Die Replays bestätigten die Endzustände nach insgesamt
+2.274 Befehlen. In Start 3 stimmten die ersten 21 Befehle mit und ohne
+Detailaufzeichnung einschließlich Eingaben, Bindungen und Zustand überein.
+Der Vergleich misst die Ausführung. Ein Gewinn an Spielstärke bleibt offen.
+
+Von 145 Corp-Zügen mit Hauptentscheidung ließen sich 80 letzte Entscheidungen
+einer vollständigen Abwehrrechnung zuordnen. In diesen Zügen wählte die
+Vorschau 69 verschiedene Kombinationen aus ICE, Fort und folgendem
+Runner-Zug mindestens einmal aus. Bei 15 hing die Auswahl oder der Preis
+von der Vorbereitung des Runners ab. Keines dieser 15 ICE wurde dort
+erreicht. Die [Auswertung](corp-decision-diagnostics.md#eingeplante-aktivierung-und-reaktion-im-run)
+zählt die übrigen 54 einmal, auch wenn frühere Klicks dasselbe ICE vorsahen.
+
+| Frage | Befund |
+| --- | --- |
+| Hat der Runner das eingeplante ICE erreicht? | 17 von 54, rund 31 %. 37 blieben ungeprüft. |
+| Aktivierte die Corp bei legaler Gelegenheit? | 14 von 17, rund 82 %. In allen 17 Fällen war die Aktivierung legal und bezahlbar. |
+| Was zahlte sie? | Insgesamt 67 Credits. Alle 14 Zahlungen entsprachen dem jeweiligen Preis, einschließlich kostenloser Aktivierungen. |
+| Kam der Runner an Karten? | In 5 von 16 verschiedenen Runs, davon dreimal trotz Aktivierung. Zwei der 17 ICE gehörten zum selben Run. |
+
+### Die ersten Unterschiede
+
+- **Start 1, F&E.** Bei 100 sah die Rechnung *Zwickmühle* für zwei und
+  *Hüter* für vier Credits vor. Auch damit ließ sie einen Zugriff zu.
+  Bei 105 hatte die Corp sechs Credits. Defense bevorzugte die innere
+  Abwehr. Die Berechnung für *Hüter* setzte voraus, dass *Zwickmühle*
+  und *Kleiner Hund* inaktiv blieben. Bei 107 wurde *Kleiner Hund*
+  kostenlos aktiviert.
+  Bei 110 konnte Defense den Nutzen von *Hüter* im aktuellen Run nicht
+  belegen und verzichtete ebenfalls. Der Runner griff zu und gewann.
+  Die beiden Verzichte betreffen eine einzige Angriffslinie.
+- **Start 3, HQ.** Bei 5 rechnete die Vorschau mit *Datenwall*. Erst bei
+  7 zeigte *Hilfe von innen* die Umgehung. Bei 8 verzichtete Defense.
+  In der kontrollierten Fortsetzung stahl der Runner mit und ohne
+  Aktivierung drei Punkte. Der Verzicht sparte einen Credit. Bei 16
+  aktivierte die Corp dieselbe Kopie gegen einen normalen Angriff.
+  Dieser spätere Erfolg ändert den ersten Befund nicht.
+- **Start 5, HQ.** Bei 5 gab es keinen sichtbaren Eisbrecher. Der Runner
+  installierte bei 10 *Korrosion*. Bei 13 gab die Corp die erwarteten
+  zwei Credits für *Datenwall 2.0* aus. Der Runner durchbrach das ICE.
+  Die geänderte Sicht erklärt, warum eine korrekte Aktivierungsprognose
+  hier keinen Stopp garantierte.
+
+Die Bilanz der drei Verzichte lautet damit einmal geänderte Sicht,
+einmal andere Priorität und einmal ungeklärter Nutzen. Es gab keinen
+Wegfall der Legalität und keine fehlenden Mittel.
+
+### Warum die äußere Aktivierung in Start 1 zählt
+
+**Der entscheidende Verzicht liegt bei 105.** Die
+[Reserveprüfung](../../../packages/ai/src/corp/defense/corp-defense-score-reserve.ts)
+vergleicht die äußere Aktivierung mit der inneren Alternative nach dem
+Auslassen der beiden äußeren ICE. Nach zwei Credits für *Zwickmühle*
+blieben die vier für *Hüter* übrig. Die innere Auskunft gilt aber nur
+unter der Bedingung, dass beide äußeren ICE ausgelassen werden. Diese
+Auskunft darf Defense nicht auf die gemeinsame Aktivierung übertragen.
+Was fehlt, ist eine eigene Rechnung für die bezahlbare Kombination.
+
+Der Runner hatte acht Credits und zwei zweckgebundene Credits auf
+*Ganz, ganz leise*. *Kleiner Hund* verstärkt die weiteren ICE um eins.
+Auf dem geprüften Weg brauchen *Codeknacker* und *Korrosion* damit
+zwei, fünf und vier Credits für *Zwickmühle*, *Hüter* und den bereits
+aktiven *Kristallwall*. Elf Credits übersteigen die verfügbaren zehn.
+Diese Mittel und die installierten Eisbrecher waren bei 105 sichtbar.
+Der Inhalt des späteren Zugriffs war es nicht.
+
+| Abwehr vor dem aktiven Kristallwall | Corp-Ausgabe | Ergebnis der kontrollierten Runner-Folge |
+| --- | ---: | --- |
+| Nur Kleiner Hund wie gespielt | 0 | Diebstahl und Runner-Sieg, sechs Credits übrig |
+| Kleiner Hund und Hüter | 4 | Diebstahl und Runner-Sieg, ein Credit übrig |
+| Zwickmühle und Kleiner Hund | 2 | Diebstahl und Runner-Sieg, vier Credits übrig |
+| Zwickmühle und Hüter | 6 | Diebstahl und Runner-Sieg, ein Credit übrig |
+| Alle drei | 6 | Kein Zugriff, der Runner bleibt bei vier Punkten |
+| Alle drei, synthetisch ein Runner-Credit mehr | 6 | Diebstahl und Runner-Sieg, null Credits übrig |
+
+Alle sechs Replays stimmen. Der Ausgangsweg ab 110 reproduziert jeden
+gespielten Zustand bis zum Spielende. In den getrennten Reaktionsproben
+des erfolgreichen Wegs weicht nur die Wahl bei 105 von Defense ab.
+Nach vorgegebener äußerer Aktivierung wählt Defense bei 111 und 114
+selbst *Kleiner Hund* und *Hüter*. Die Stellungen belegen die verhinderte
+Niederlage in diesem Run. Der weitere Spielausgang bleibt offen.
+
+Bei einer Wiederholung zuerst prüfen, ob die Schutzrechnung den
+Stärkezuwachs zwischen Begegnungen und die gemeinsame Zahlung ausweist.
+Erst dann lässt sich die gemeinsame Route mit dem Auslassen der äußeren
+ICE vergleichen. Weder ein erzwungener Rez noch ein höheres Gewicht für
+ein einzelnes ICE würde diese fehlende Auskunft ersetzen. Die sechs
+Varianten zählen als ein Ursprung. Die Schwelle für eine Verhaltensänderung
+in Etappe 4 ist damit noch nicht erreicht.
+
+### Kontrollierter Zugriff in 15/160
+
+Der heutige freie Start reproduziert die alte Lage bei 160 nicht.
+Die historische Fassung `833e43510d1` reproduzierte alle 161
+Befehlsprüfsummen bis zur damaligen Geldwahl. Auf dem so gebundenen
+Zustand wählte H in der heutigen Einzelprobe ebenfalls Grundgeld.
+Die Vorschau kalkulierte sowohl nach Geld als auch nach Entwicklung
+*Rätsel* vor r2 für zwei Credits. Die Summe aller vorgesehenen
+Aktivierungen betrug neun Credits.
+
+Für den damaligen **vorgegebenen Entwicklungsweg** blieben die Befehle
+bis zum Angriff bei 165 gleich. Defense wählte bei 166 die Aktivierung.
+Die Corp zahlte zwei ihrer neun Credits. Der Run endete ohne Zugriff.
+Bei Verzicht aus derselben Lage und ansonsten gleicher Fortsetzung bis
+zur Abzweigung griff der Runner zu und stahl *Datenfort-Neukartierung*.
+Beide Replays stimmen. Damit ist der verhinderte Zugriff für diesen
+Angriff belegt. Welche erste Aktion bei 160 gegen freie Antworten
+insgesamt stärker ist, lässt sich daraus nicht ableiten.
+
+### Geld und Kenntnisstand in 004/22
+
+Ausgangspunkt ist die [nachgestellte Stellung aus Etappe 1](#was-die-corp-in-00422-wissen-konnte).
+Beim heutigen freien Start ist bei 22 der Runner am Zug. In der separaten
+Probe auf der alten Stellung wählte H Grundgeld. Die Einzelproben prüfen
+jeweils die aktuelle Sicht mit neu aufgebautem Planer. Sie rekonstruieren
+keinen durchgehenden freien Verlauf mit dem damaligen Plangedächtnis.
+
+- **22.** Mit dem fünften Credit rechnet die Vorschau mit *Datenwall* vor
+  F&E für einen und *Rauschwall* vor HQ für drei Credits. Nach Entwicklung
+  bleiben drei Credits. Die Vorschau wählt dann nur die Abwehr vor F&E.
+- **25.** Im vorgegebenen Geldweg lehnt Defense die Aktivierung vor F&E
+  in der Einzelprobe ab. Sie verlangt nach der Zahlung noch sechs Credits
+  für andere Zwecke einschließlich HQ, verfügbar wären vier. Die
+  Vertauschung der dritten und vierten unbekannten Karte in F&E ließ
+  Corp-Sicht, KI-Eingabe und Entscheidung identisch. Bei vorgegebener
+  Aktivierung endete dieser Run ohne Zugriff.
+- **30 und 32.** Ohne Aktivierung folgte im Ausgangsfall der Diebstahl von
+  *Solo-Einsatzteam*. In der vertauschten Folge blieb er aus. Bei 32
+  kannte die Corp drei beziehungsweise null Runner-Punkte und lehnte
+  den HQ-Schutz in beiden Einzelproben ab. Beim synthetisch auf drei
+  Punkte verkürzten Ziel gewann der Runner schon bei 30. Dann entfällt
+  jede Gegenaktion der Corp.
+- **37 bis 40.** Nur im nachgespielten Weg mit Diebstahl und beiden
+  Verzichten bleiben die fünf Credits vollständig für *Trojanisches
+  Pferd*, *Verbrannte Erde* und *Vergeltungsschlag* verfügbar. Die Folge
+  verbraucht zwei, drei und null Credits. Alle 19 Befehle und der Endhash
+  `fnv1a:5e9a5909` entsprechen der Nachstellung aus Etappe 1. Eine Zahlung
+  vor F&E ließe vier, allein die vor HQ zwei Credits. Eine bewusste
+  Finanzierung des Schadensplans ist damit nicht belegt.
+
+Die privaten Daten liegen im Hauptcheckout unter
+`docs/Berichte/Projekt-Meister/Etappe-4-Abwehr-81944fcb15/`.
+`Bericht.md` nennt die Startliste, die Auswertung und die Einzelproben.
+Die historischen Kontrollen gehen nicht in die acht Partien ein.
