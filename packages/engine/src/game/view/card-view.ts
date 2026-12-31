@@ -1323,18 +1323,30 @@ function purgeableRunnerVirusCounterDisplaysForBucket(
   return displays.length > 0 ? displays : undefined;
 }
 
+// Only immutable CardSpec labels are selected here. Detect disagreements at
+// the existing display boundary, never while initializing the module.
+const publicVirusCounterLabels = CARD_IMPLEMENTATIONS.flatMap(
+  (implementation) => {
+    const virusCounter = implementation.virusCounter;
+    return virusCounter?.publicLabel
+      ? [
+          {
+            counterKind: virusCounter.counterKind,
+            publicLabel: virusCounter.publicLabel,
+          },
+        ]
+      : [];
+  },
+);
+
 function purgeableRunnerVirusCounterLabel(
   counterType: PurgeableRunnerVirusCounterType,
 ): string {
   const cardSpecLabels = [
     ...new Set(
-      CARD_IMPLEMENTATIONS.flatMap((implementation) => {
-        const virusCounter = implementation.virusCounter;
-        return virusCounter?.counterKind === counterType &&
-          virusCounter.publicLabel
-          ? [virusCounter.publicLabel]
-          : [];
-      }),
+      publicVirusCounterLabels.flatMap(({ counterKind, publicLabel }) =>
+        counterKind === counterType ? [publicLabel] : [],
+      ),
     ),
   ];
   if (cardSpecLabels.length > 1)

@@ -150,44 +150,61 @@ export function maxHandSize(state: GameState, side: Side): number {
   );
 }
 
+// Select only immutable matching declarations. Scope validation and all
+// counter arithmetic still happen at the live hand-size read.
+const corpHandSizeVirusReductions = CARD_IMPLEMENTATIONS.flatMap(
+  (implementation) => {
+    const virusCounter = implementation.virusCounter;
+    const effect = virusCounter?.continuousEffect;
+    return virusCounter &&
+      effect?.kind === "corp_hand_size_reduce_per_two_counters"
+      ? [
+          {
+            cardDefinitionId: implementation.cardDefinitionId,
+            virusCounter,
+            effect,
+          },
+        ]
+      : [];
+  },
+);
+
 function cardImplementationCorpHandSizeVirusReduction(
   state: GameState,
 ): number {
-  return CARD_IMPLEMENTATIONS.reduce((sum, implementation) => {
-    const virusCounter = implementation.virusCounter;
-    const effect = virusCounter?.continuousEffect;
-    if (
-      !virusCounter ||
-      effect?.kind !== "corp_hand_size_reduce_per_two_counters"
-    )
-      return sum;
-    const scope = virusCounter.addOnSuccessfulRun?.counterScope.kind;
-    if (!scope)
-      throw new Error("Virus-Handkartenlimit-Effekt hat keinen Counter-Scope.");
-    const counters =
-      scope === "shared_corp_pool"
-        ? Math.max(
-            0,
-            Math.floor(
-              state.purgeableRunnerVirusCounters?.corp?.[
-                virusCounter.counterKind as PurgeableRunnerVirusCounterType
-              ] ?? 0,
-            ),
-          )
-        : scope === "source_card"
-          ? Object.values(state.cardInstances).reduce(
-              (total, instance) =>
-                instance.definitionId === implementation.cardDefinitionId
-                  ? total +
-                    Math.max(0, Math.floor(instance.counters?.virus ?? 0))
-                  : total,
+  return corpHandSizeVirusReductions.reduce(
+    (sum, { cardDefinitionId, virusCounter, effect }) => {
+      const scope = virusCounter.addOnSuccessfulRun?.counterScope.kind;
+      if (!scope)
+        throw new Error(
+          "Virus-Handkartenlimit-Effekt hat keinen Counter-Scope.",
+        );
+      const counters =
+        scope === "shared_corp_pool"
+          ? Math.max(
               0,
+              Math.floor(
+                state.purgeableRunnerVirusCounters?.corp?.[
+                  virusCounter.counterKind as PurgeableRunnerVirusCounterType
+                ] ?? 0,
+              ),
             )
-          : 0;
-    return (
-      sum + Math.floor(counters / effect.perCounters) * effect.amountPerGroup
-    );
-  }, 0);
+          : scope === "source_card"
+            ? Object.values(state.cardInstances).reduce(
+                (total, instance) =>
+                  instance.definitionId === cardDefinitionId
+                    ? total +
+                      Math.max(0, Math.floor(instance.counters?.virus ?? 0))
+                    : total,
+                0,
+              )
+            : 0;
+      return (
+        sum + Math.floor(counters / effect.perCounters) * effect.amountPerGroup
+      );
+    },
+    0,
+  );
 }
 
 const runnerMemoryCounterReductions = CARD_IMPLEMENTATIONS.flatMap((card) =>
