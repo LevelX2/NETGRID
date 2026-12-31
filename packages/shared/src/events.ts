@@ -552,6 +552,9 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   freeMaintenancePlayPaidCredits?: number;
   exposePreventionDecision?: "pass" | "rez" | "use";
   exposureChroniclePhase?: import("./chronicle-sequence").ExposureReceiptPhase;
+  exposureBreachRunId?: RunId;
+  /** The actual native review targets, not the merged public observations. */
+  exposureBreachTargetPositions?: string;
   freeMaintenanceSourceDefinitionId?: CardDefinitionId;
   freeMaintenanceChroniclePhase?: import("./chronicle-sequence").FreeMaintenanceReceiptPhase;
   /** Paid bank activation. The grant remains in gainedCredits even when the

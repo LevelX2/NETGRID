@@ -3089,10 +3089,20 @@
     "layout": {
       "layout": "Spielfeld",
       "columns": "Spielmatte",
+      "view": "Anordnung",
+      "views": {
+        "tall": "Hoch",
+        "wide": "Breit"
+      },
+      "viewHelp": "„Breit“ stellt die Namen neben die Karten und braucht weniger Höhe. Während der Partie wechselst du mit dem Knopf rechts in der oberen Spielerleiste. Im Hochformat auf dem Handy gilt immer „Hoch“.",
+      "viewSwitch": {
+        "tall": "Zur hohen Ansicht wechseln",
+        "wide": "Zur breiten Ansicht wechseln"
+      },
       "iceOverlap": "ICE-Überdeckung",
       "iceAuto": "Automatisch",
       "iceFixed": "Fest",
-      "iceHelp": "Ab dem dritten ICE rücken die Karten um bis zu 60 % zusammen. Kürzere Stapel nutzen den Platz des längsten Stapels.",
+      "iceHelp": "Ab dem dritten ICE rücken die Karten um bis zu 60 % zusammen. Kürzere Stapel nutzen den Platz des längsten Stapels. In der breiten Ansicht überdecken sie sich schon ab dem zweiten ICE.",
       "fort": "Fort anzeigen",
       "run": "Run auf {fort}",
       "installed": "{count} installiert",
@@ -3778,6 +3788,8 @@
       "maintenanceDeclined": "Auf die kostenlose Wartung verzichtet",
       "measurementPrepared": "Messung von {server}, ICE {position} ({target}) gesetzt; {amount} Stärke bei erster Zielbegegnung im nächsten Run",
       "measurementReplaced": "Messung von {server}, ICE {position} ({target}) ersetzt; {amount} Stärke bei erster Zielbegegnung im nächsten Run",
+      "exposurePriorObservation": "Weitere öffentliche Beobachtung: {card} bei {location}",
+      "exposureReviewOpen": "Ansicht der aufgedeckten Karten offen",
       "exposureSelectionOpen": "Auswahl der aufzudeckenden Karten offen",
       "exposureFortSelectionOpen": "Auswahl des Forts offen",
       "exposureSelectionInFortOpen": "Auswahl der aufzudeckenden Karten in {fort} offen",

@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { affectsRowLayout, cardRowLines, useScaleBounds } from "./card-row-fit";
+import { useWideBoard } from "./BoardLayout";
 import { CARD_SCALE_PERCENT_STEP as STEP } from "../settings/settings-model";
 
 // From most to least readable. A step is the visible part of an overlapped
@@ -41,7 +42,12 @@ export function chooseRigLayout(
 const BAY_CHROME_PX = 48;
 // Share of the window height the Rig may take before it saves space. Phones
 // scroll through the board, so readable cards matter more there.
-const HEIGHT_SHARE = { own: 0.4, opponent: 0.3, phone: 0.8 } as const;
+const HEIGHT_SHARE = {
+  own: 0.4,
+  opponent: 0.3,
+  phone: 0.8,
+  wide: 0.34,
+} as const;
 
 function overflows(track: HTMLElement) {
   if (!Number.isFinite(cardRowLines(track))) return true;
@@ -52,6 +58,7 @@ function overflows(track: HTMLElement) {
 
 export function useFittedRig(viewer: "own" | "opponent") {
   const { min, max } = useScaleBounds("boardPercent");
+  const wide = useWideBoard();
   return useCallback(
     (track: HTMLElement | null) => {
       if (!track) return;
@@ -71,27 +78,34 @@ export function useFittedRig(viewer: "own" | "opponent") {
         const available = container.clientWidth;
         const share = matchMedia("(max-width: 600px)").matches
           ? HEIGHT_SHARE.phone
-          : HEIGHT_SHARE[viewer];
+          : wide
+            ? Math.min(HEIGHT_SHARE[viewer], HEIGHT_SHARE.wide)
+            : HEIGHT_SHARE[viewer];
         deckElement.style.minHeight =
           deckElement.getBoundingClientRect().height + "px";
         delete track.dataset.oneLine;
         try {
+          const fits = (stage: RigStage, percent: number) => {
+            apply(stage, percent);
+            // One row of cards always fits, whatever size is configured.
+            const budget = Math.max(
+              share * window.innerHeight,
+              (151 * percent) / 100 + BAY_CHROME_PX,
+            );
+            return (
+              available > 0 &&
+              !overflows(track) &&
+              track.getBoundingClientRect().height <= budget
+            );
+          };
+          // The wide view would rather shrink whole cards than start a
+          // second row.
+          const inOneRow = (stage: RigStage, percent: number) =>
+            fits(stage, percent) && cardRowLines(track) === 1;
           const { stage, percent } = chooseRigLayout(
             min,
             max,
-            (stage, percent) => {
-              apply(stage, percent);
-              // One row of cards always fits, whatever size is configured.
-              const budget = Math.max(
-                share * window.innerHeight,
-                (151 * percent) / 100 + BAY_CHROME_PX,
-              );
-              return (
-                available > 0 &&
-                !overflows(track) &&
-                track.getBoundingClientRect().height <= budget
-              );
-            },
+            wide && inOneRow(RIG_STAGES[0], min) ? inOneRow : fits,
           );
           apply(stage, percent);
           // Side by side, the programs sit in the middle of the deck.
@@ -132,6 +146,6 @@ export function useFittedRig(viewer: "own" | "opponent") {
         track.style.removeProperty("--rig-step");
       };
     },
-    [min, max, viewer],
+    [min, max, viewer, wide],
   );
 }

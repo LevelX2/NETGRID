@@ -421,6 +421,36 @@ export function readChosenExposureReceipt(event: PublicGameEvent, input: PublicC
   const phase = receipt.phase;
   const p = event.publicPayload;
   const type = p.actionType ?? event.type;
+  if (phase==="breachReview" || phase==="breachObserved" || phase==="breachClosed") {
+    const closed=phase==="breachClosed";
+    if ((p.actionType!==undefined && p.actionType!==event.type) ||
+        owner!=="runner" || (p.actor!=="runner" && p.actor!=="corp") ||
+        p.effectSide!=="runner" || startId!==CHRONICLE_START_SLOTS.expose ||
+        !isCardDefinitionId(sourceDefinitionId) || p.exposureChronicleSourceDefinitionId!==sourceDefinitionId ||
+        p.sourceDefinitionId!==sourceDefinitionId || p.exposureChroniclePhase!==phase ||
+        p.exposurePlayPaidCredits!==undefined || p.exposureBreachRunId!==receipt.runId ||
+        p.breachId!==receipt.breachId || step!==(closed?1:0) ||
+        originStateVersion+step!==event.stateVersionAfter ||
+        status!==(phase==="breachReview"?"open":"completed") ||
+        ((p.serverId!=="hq" && p.serverId!=="rd") || (p.accessServerId??p.serverId)!=="hq") ||
+        p.hiddenZoneAction!==(closed?"schematics_search_engine_expose_installed_cards_finish":
+          phase==="breachReview"?"schematics_search_engine_expose_installed_cards_review":"schematics_search_engine_expose_installed_cards")) return;
+    if (closed) {
+      if (p.actor!=="runner" || type!=="resolve_choice" ||
+          p.exposureBreachTargetPositions!==undefined || p.revealedCount!==undefined ||
+          p.publicRevealKind!==undefined || p.publicRevealDefinitionIds!==undefined || p.publicRevealTitles!==undefined ||
+          p.exposedServerIds!==undefined || p.exposedPositionKeys!==undefined || p.exposedServerLabels!==undefined ||
+          p.exposedCardInstanceIds!==undefined) return;
+      return {phase,runId:receipt.runId,breachId:receipt.breachId};
+    }
+    const {targets,observations}=receipt;
+    if (p.publicRevealKind!=="expose" || p.revealedCount!==observations.length ||
+        p.publicRevealDefinitionIds!==observations.map(t=>t.definitionId).join(",") ||
+        p.exposedServerIds!==observations.map(t=>t.serverId).join(",") ||
+        p.exposedPositionKeys!==observations.map(t=>`${t.area}:${t.index}`).join(",") ||
+        p.exposureBreachTargetPositions!==targets.map(t=>`${t.serverId}:${t.area}:${t.index}`).join(",")) return;
+    return {phase,runId:receipt.runId,breachId:receipt.breachId,targets,observations};
+  }
   if ((p.actionType !== undefined && p.actionType !== event.type) ||
       owner !== "runner" || p.actor !== "runner" || startId !== CHRONICLE_START_SLOTS.expose ||
       !isCardDefinitionId(sourceDefinitionId) || p.exposureChronicleSourceDefinitionId !== sourceDefinitionId ||
@@ -591,6 +621,9 @@ export function chronicleReceiptBinding(
   }
   if (receipt.kind === "exposure") {
     const { phase } = receipt;
+    if (phase==="breachReview" || phase==="breachObserved" || phase==="breachClosed")
+      return event && readChosenExposureReceipt(event,part)
+        ? JSON.stringify(["hqBreachExposure",sourceDefinitionId,receipt.runId,receipt.breachId,payload.serverId,payload.accessServerId,event.turnSerial]) : undefined;
     if (phase === "selection" || phase === "selected" || phase === "fortSelection" || phase === "fortSelected" || phase === "fortDeclined" || phase === "fortTargetsSelected")
       return event && readChosenExposureReceipt(event, part)
         ? JSON.stringify(["chosenExposure", sourceDefinitionId, event.turnSerial, phase.startsWith("fort") ? "single_data_fort" : "any_installed"]) : undefined;
@@ -865,7 +898,7 @@ export function chronicleReceiptPresentationRole(receipt: PublicChroniclePart["r
   if (receipt.kind === "turnStartTagRoll")
     return receipt.phase === "opened" ? "question" : receipt.phase === "pending" ? "cumulative" : "outcome";
   if (receipt.kind === "exposure")
-    return receipt.phase === "prevention" || receipt.phase === "selection" || receipt.phase === "fortSelection" || receipt.phase === "fortSelected" ? "question" : "outcome";
+    return receipt.phase === "breachReview" || receipt.phase === "prevention" || receipt.phase === "selection" || receipt.phase === "fortSelection" || receipt.phase === "fortSelected" ? "question" : "outcome";
   if (receipt.kind === "freeMaintenance")
     return receipt.phase === "offered" ? "question" : "outcome";
   if (receipt.kind === "completionDraw") return receipt.phase === "opened" ? "question" : "cumulative";
@@ -944,6 +977,9 @@ export function chronicleReceiptTransitionValid(
       effect?.dieRolls === decision.rolls.join(",");
   }
   if (a.kind === "exposure" && b.kind === "exposure") {
+    if (a.phase.startsWith("breach") || b.phase.startsWith("breach"))
+      return a.phase==="breachReview" && b.phase==="breachClosed" &&
+        a.runId===b.runId && a.breachId===b.breachId && before.serverId===after.serverId && before.accessServerId===after.accessServerId;
     if (a.phase.startsWith("fort") || b.phase.startsWith("fort"))
       return a.phase === "fortSelection" && (b.phase === "fortSelected" || b.phase === "fortDeclined") ||
         a.phase === "fortSelected" && b.phase === "fortTargetsSelected" && before.serverId === after.serverId;

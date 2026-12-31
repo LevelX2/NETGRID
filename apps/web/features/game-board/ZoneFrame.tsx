@@ -125,7 +125,6 @@ export function SideZoneFrame({
   testId,
   collapsed = false,
   onToggleCollapse,
-  collapseLabel,
   children,
 }: {
   side: Side;
@@ -141,7 +140,6 @@ export function SideZoneFrame({
   testId?: string;
   collapsed?: boolean;
   onToggleCollapse?: () => void;
-  collapseLabel?: string;
   children?: ReactNode;
 }) {
   const hasBody = children !== undefined && children !== null && !collapsed;
@@ -202,7 +200,7 @@ export function SideZoneFrame({
           {onToggleCollapse ? (
             <ZoneCollapseButton
               side={side}
-              label={collapseLabel ?? label}
+              label={label}
               collapsed={collapsed}
               onToggle={onToggleCollapse}
             />

@@ -294,6 +294,7 @@ import {
 } from "../features/match-rail/MatchPanels";
 import { useMatchWindows } from "../features/match-rail/useMatchWindows";
 import { ActiveHandCards } from "../features/game-board/ActiveHandCards";
+import { BoardViewToggle } from "../features/game-board/BoardViewToggle";
 import {
   BoardLayoutContext,
   usePhoneBoard,
@@ -846,6 +847,8 @@ function GamePage({
 
   const {
     storageIssues: gameplayStorageIssues,
+    boardView,
+    setBoardView,
     iceOverlap,
     setIceOverlap,
     handPlacement,
@@ -897,6 +900,8 @@ function GamePage({
   const boardLayout = {
     runFortRef,
     phone,
+    boardView,
+    setBoardView,
     iceOverlap,
     setIceOverlap,
   };
@@ -4417,6 +4422,7 @@ function GamePage({
                 <div className={`playerBar opponentBar side-${otherSide}`}>
                   {statusFor(otherSide)}
                 </div>
+                <BoardViewToggle />
               </div>
             )}
           </ActiveMatchChrome>

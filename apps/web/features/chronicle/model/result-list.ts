@@ -205,18 +205,29 @@ export function revealedStackInstallRenderable(event: PublicGameEvent, part: Pub
 }
 function chosenExposurePhase(phase: unknown) {
   return phase === "selection" || phase === "selected" || phase === "fortSelection" ||
-    phase === "fortSelected" || phase === "fortDeclined" || phase === "fortTargetsSelected";
+    phase === "fortSelected" || phase === "fortDeclined" || phase === "fortTargetsSelected" || phase === "breachReview" || phase === "breachObserved" || phase === "breachClosed";
 }
 function chosenExposureNativeMarker(action: unknown) {
   return action === "multi_expose_installed_corp_cards_choice" || action === "multi_expose_installed_corp_cards" ||
     action === "expose_installed_cards_fort_select" || action === "expose_installed_cards_single_fort_choice" ||
-    action === "expose_installed_cards_single_fort";
+    action === "expose_installed_cards_single_fort" || action === "schematics_search_engine_expose_installed_cards_review" ||
+    action === "schematics_search_engine_expose_installed_cards" || action === "schematics_search_engine_expose_installed_cards_finish";
+}
+/** Current HQ breach claims fail closed; an older no-breach direct
+ * access marker remains on its original path. */
+export function hasHqBreachExposureClaim(event: PublicGameEvent) {
+  const p=event.publicPayload;
+  return p.exposureBreachRunId!==undefined || p.exposureBreachTargetPositions!==undefined ||
+    (typeof p.exposureChroniclePhase==="string" && p.exposureChroniclePhase.startsWith("breach")) ||
+    ((typeof p.breachId==="string" || p.exposureChronicleSourceDefinitionId!==undefined) && (p.hiddenZoneAction==="schematics_search_engine_expose_installed_cards_review" ||
+      p.hiddenZoneAction==="schematics_search_engine_expose_installed_cards" || p.hiddenZoneAction==="schematics_search_engine_expose_installed_cards_finish")) ||
+    (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part=>part?.receipt?.kind==="exposure" && typeof part.receipt.phase==="string" && part.receipt.phase.startsWith("breach")));
 }
 /** Recognise the native chosen profiles, including damaged current claims,
  * without capturing unbound old multi-exposure events or scalar exposure. */
 export function hasChosenExposureClaim(event: PublicGameEvent) {
   const p = event.publicPayload;
-  return chosenExposurePhase(p.exposureChroniclePhase) || p.exposurePlayPaidCredits !== undefined ||
+  return hasHqBreachExposureClaim(event) || chosenExposurePhase(p.exposureChroniclePhase) || p.exposurePlayPaidCredits !== undefined || p.exposureBreachRunId !== undefined ||
     (p.exposureChronicleSourceDefinitionId !== undefined && chosenExposureNativeMarker(p.hiddenZoneAction)) ||
     (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part => part?.receipt?.kind === "exposure" && chosenExposurePhase(part.receipt.phase)));
 }
@@ -229,7 +240,7 @@ export function chosenExposurePart(event: PublicGameEvent, cards?: PublicCardPre
   const part = raw.length === 1 ? readPublicChroniclePart(raw[0]) : undefined;
   const facts = part && readChosenExposureReceipt(event, part);
   return part && facts && (!cards ||
-    [part.sourceDefinitionId, ...("targets" in facts && facts.targets ? facts.targets.map(target => target.definitionId) : [])]
+    [part.sourceDefinitionId, ...("observations" in facts ? facts.observations.map(target=>target.definitionId) : "targets" in facts && facts.targets ? facts.targets.map(target => target.definitionId) : [])]
       .every(id => isCardDefinitionId(id) && !!publicCardTitle(id, cards, language))) ? {part,facts} : undefined;
 }
 export function chosenExposureLocalActionUse(event: ChoiceEvent, t?: ChronicleTranslate) {
@@ -262,7 +273,7 @@ export function chronicleResultListPresentation(
   const presentations = sequences.flatMap(sequence =>
     sequence.condition === "continuous" ? [sequence] :
       sequence.steps.every(step=>step.part.receipt.kind==="stackInspection" || step.part.receipt.kind==="revealedStackInstall" || chosenExposureReceipt(step.part)) ?
-        sequence.steps.map(step=>({steps:[step],condition:"continuous" as const,anchor:step.event})) : []);
+        sequence.steps.filter(step=>!(step.part.receipt.kind==="exposure" && step.part.receipt.phase==="breachClosed")).map(step=>({steps:[step],condition:"continuous" as const,anchor:step.event})) : []);
   for (const sequence of presentations) {
     if (!sequence.anchor) continue;
     const first = sequence.steps[0]!;
@@ -279,6 +290,7 @@ export function chronicleResultListPresentation(
     const source = action === "activated_card_ability" ? anchor.publicPayload.sourceDefinitionId
       : anchor.publicPayload.cardDefinitionId;
     const ownsAction = first.part.step === 0 &&
+      !(first.part.receipt.kind==="exposure" && first.part.receipt.phase.startsWith("breach")) &&
       ((first.part.receipt.kind !== "stackInspection" && first.part.receipt.kind !== "revealedStackInstall") || matchesPrimary?.(anchor,first.part) === true) &&
       first.part.owner === anchor.publicPayload.actor &&
       first.part.sourceDefinitionId === source &&
@@ -321,7 +333,7 @@ export function chronicleResultListPresentation(
       }
       if (chosenExposureReceipt(step.part)) {
         claims.chosenExposurePrimary = step.part;
-        claims.actionSourceDefinitionId = plan.sourceDefinitionId;
+        if (!(receipt.kind==="exposure" && receipt.phase.startsWith("breach"))) claims.actionSourceDefinitionId = plan.sourceDefinitionId;
       } else if (receipt.kind === "exposure") {
         claims.exposure = true;
         if (receipt.measurementIndex !== undefined) claims.measurementIndexes.add(receipt.measurementIndex);
@@ -366,7 +378,12 @@ export function chronicleResultListPresentation(
         const source = local?.part.sourceDefinitionId;
         if (local && isCardDefinitionId(source)) {
           const {part} = local;
-          const ownsAction = part.step === 0;
+          if (part.receipt.kind==="exposure" && part.receipt.phase==="breachClosed") {
+            claims.chosenExposurePrimary=part;
+            claimsByEvent.set(event.eventId,claims);
+            continue;
+          }
+          const ownsAction = part.step === 0 && !(part.receipt.kind==="exposure" && part.receipt.phase.startsWith("breach"));
           const plan: ResultListPlan = {sourceDefinitionId:source,
             owner:part.owner,anchor:event,startId:part.startId,ownsAction,
             steps:[{step:{event:publicEventIdentity(event),part,slot:"exposure"},event}]};
@@ -375,7 +392,7 @@ export function chronicleResultListPresentation(
             anchored.push(plan); listsByAnchor.set(event.eventId,anchored);
           }
           claims.chosenExposurePrimary = part;
-          claims.actionSourceDefinitionId = plan.sourceDefinitionId;
+          if (!(part.receipt.kind==="exposure" && part.receipt.phase.startsWith("breach"))) claims.actionSourceDefinitionId = plan.sourceDefinitionId;
           claims.ownsAction ||= ownsAction;
         }
       }
@@ -408,7 +425,7 @@ export function chronicleResultListPresentation(
     if (hasRevealedStackInstallClaim((byId.get(event.eventId) ?? event).publicPayload))
       event={...event,revealedStackInstallPrimaryHandled:true};
     if (hasChosenExposureClaim(byId.get(event.eventId) ?? event))
-      event = {...event,chosenExposurePrimaryHandled:true};
+      event = {...event,chosenExposurePrimaryHandled:true,...(hasHqBreachExposureClaim(byId.get(event.eventId) ?? event) && {hqBreachExposurePrimaryHandled:true as const})};
     const claims = claimsByEvent.get(event.eventId);
     if (!claims) return event;
     if (claims.revealedSearchInstall) event = withoutRevealedSearchInstallPrimary(event);
@@ -628,7 +645,17 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
     if(chosenExposureReceipt(step.part)) {
       const facts=readChosenExposureReceipt(event,step.part);
       if (!facts) throw Error("chronicle_chosen_exposure_receipt_invalid");
-      if (facts.phase === "selection" || facts.phase === "fortSelection") {
+      if (facts.phase==="breachReview" || facts.phase==="breachObserved") {
+        add("exposure:count",t("resultList.exposureSelectedCount",{count:facts.targets.length}));
+        for (const [index,target] of facts.observations.entries()) {
+          const location=exposedInstalledPosition(target.serverId,target.area,target.index,t);
+          const own=facts.targets.some(t=>t.definitionId===target.definitionId && t.serverId===target.serverId && t.area===target.area && t.index===target.index);
+          add(`exposure:target:${index}`,t(own?"resultList.exposed":"resultList.exposurePriorObservation",{card:cardName(target.definitionId,cards,t),location}),[target.definitionId]);
+        }
+        if (facts.phase==="breachReview") add("exposure:review",t("resultList.exposureReviewOpen"),[],true);
+      } else if (facts.phase==="breachClosed") {
+        rows.delete("exposure:review");
+      } else if (facts.phase === "selection" || facts.phase === "fortSelection") {
         add(`${prefix}:play-cost`,t("resultList.paid",{amount:facts.paidCredits}));
         if (facts.phase === "fortSelection") add("exposure:fort-selection",t("resultList.exposureFortSelectionOpen"),[],true);
         else add("exposure:selection",t("resultList.exposureSelectionOpen"),[],true);

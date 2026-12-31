@@ -120,15 +120,14 @@ const validators = {
   gameplay: json((stored) => {
     // Profiles saved before the board had a single layout still name these
     // choices. The next ordinary profile write drops them.
-    const { resourceStripMode, fortColumns, handInfo, ...value } = record(
-      stored,
-    )
-      ? stored
-      : {};
+    const { resourceStripMode, fortColumns, handInfo, boardView, ...value } =
+      record(stored) ? stored : {};
     if (
       !optional(choice("auto", "on", "off"))(resourceStripMode) ||
       !optional(bool)(fortColumns) ||
-      !optional(bool)(handInfo)
+      !optional(bool)(handInfo) ||
+      // Missing in profiles saved before the wide board view.
+      !optional(choice("tall", "wide"))(boardView)
     )
       return false;
     const validate = shape({

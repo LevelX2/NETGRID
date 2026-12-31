@@ -1,8 +1,8 @@
 import { existsSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { backup, DatabaseSync } from "node:sqlite";
+import { DatabaseSync } from "node:sqlite";
 import { gzipSync } from "node:zlib";
-import { randomUUID } from "node:crypto";
+import { rollBackup } from "./rolling-backup.mjs";
 import { workDirectories } from "../netgrid-work.mjs";
 import { check, digest, primary } from "./plan.mjs";
 import { audit, job, status, tx, home, appendVerified } from "./store.mjs";
@@ -234,11 +234,7 @@ export async function synchronize(q, ids, { publish = false } = {}) {
     );
     let copy;
     if (pending.length) {
-      copy = join(
-        workDirectories().backups.aiEvidence,
-        "deck-lab-sync-" + randomUUID() + ".sqlite",
-      );
-      await backup(db, copy, { rate: 1024 });
+      copy = await rollBackup(db, workDirectories().backups.aiEvidence);
     }
     const results = pending.length ? syncReviewed(db, pending) : [];
     for (const { id, error } of batches) {

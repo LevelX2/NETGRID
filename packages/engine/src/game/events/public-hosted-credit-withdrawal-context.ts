@@ -5,7 +5,7 @@ import type {
   PublicChroniclePart,
   PublicEventPayload,
 } from "@netgrid/shared";
-import { CHRONICLE_START_SLOTS, DISCARD_PRICE_HQ_SELECT, DISCARD_PRICE_HQ_VIEW, readPublicChroniclePart, readChoiceBindings, readCompleteChoiceBindings, isCardDefinitionId } from "@netgrid/shared";
+import { CHRONICLE_START_SLOTS, DISCARD_PRICE_HQ_SELECT, DISCARD_PRICE_HQ_VIEW, readPublicChroniclePart, readChoiceBindings, readCompleteChoiceBindings, isCardDefinitionId, matchesHqBreachExposureOrigin } from "@netgrid/shared";
 import { publicCompletionDrawContext } from "./public-completion-draw-context";
 import { publicRunnerDrawInstallContext } from "./public-runner-draw-install-context";
 import { HOSTED_CREDIT_WITHDRAWAL } from "../../ability-engine/hosted-credit-withdrawal";
@@ -106,12 +106,52 @@ function publicHostedCreditWithdrawalContext(
 function publicBoundContinuationContext(
   before: GameState, state: GameState, action: LegalAction,
 ): Pick<PublicEventPayload, "chronicleParts" | "exposureChronicleSourceDefinitionId" |
-  "exposureChroniclePhase" | "exposurePlayPaidCredits" | "freeMaintenanceChroniclePhase" | "freeMaintenanceSourceDefinitionId" | "exposePreventionDecision" | "exposureActivationPaidCredits" | "exposurePreventionRez" | "freeMaintenancePlayPaidCredits"> {
+  "exposureChroniclePhase" | "exposureBreachRunId" | "exposureBreachTargetPositions" | "exposurePlayPaidCredits" | "freeMaintenanceChroniclePhase" | "freeMaintenanceSourceDefinitionId" | "exposePreventionDecision" | "exposureActivationPaidCredits" | "exposurePreventionRez" | "freeMaintenancePlayPaidCredits"> {
   const result: PublicEventPayload = {};
   const parts: PublicChroniclePart[] = [];
   const exposure = action.exposureChronicle;
   const maintenance = action.freeMaintenanceChronicle;
-  if (exposure && (exposure.phase === "selection" || exposure.phase === "selected" ||
+  if (exposure && (exposure.phase === "breachReview" || exposure.phase === "breachObserved" || exposure.phase === "breachClosed")) {
+    const {cursor,sourceDefinitionId,phase,targets,breach}=exposure;
+    const closed=phase==="breachClosed";
+    const run=(closed?before:state).run;
+    const choice=closed?before.pendingChoice:state.pendingChoice;
+    const origin=choice?.hqBreachExposure;
+    const binding=readCompleteChoiceBindings(choice?.source,"p3_36.expose_installed_cards_review");
+    const observations=breach?.observations;
+    const reportedOrigin=breach && (()=>{const {observations:_observations,...native}=breach;return native;})();
+    const marker=closed?"schematics_search_engine_expose_installed_cards_finish":
+      phase==="breachReview"?"schematics_search_engine_expose_installed_cards_review":"schematics_search_engine_expose_installed_cards";
+    if (!breach || !run?.breach || (run.breach.pileServerId ?? run.breach.serverId)!=="hq" ||
+        !matchesHqBreachExposureOrigin(reportedOrigin,run) ||
+        cursor.startId!==CHRONICLE_START_SLOTS.expose || cursor.step!==(closed?1:0) ||
+        cursor.originStateVersion+cursor.step!==state.stateVersion || cursor.lastReportedStateVersion!==state.stateVersion ||
+        action.payload?.hiddenZoneAction!==marker || action.payload?.sourceDefinitionId!==sourceDefinitionId ||
+        action.payload?.effectSide!=="runner" || action.payload?.breachId!==breach.breachId ||
+        action.payload?.serverId!==run.breach.serverId || action.payload?.accessServerId!==run.breach.pileServerId ||
+        (phase==="breachObserved" ? binding!==undefined :
+          !binding || binding.sourceDefinitionId!==sourceDefinitionId || !origin ||
+          !matchesHqBreachExposureOrigin(origin,run) ||
+          choice?.exposureChronicle?.originStateVersion!==cursor.originStateVersion) ||
+        (closed ? action.type!=="resolve_choice" || action.side!=="runner" || targets!==undefined || observations!==undefined :
+          !targets?.length || !observations?.length || action.payload?.revealedCount!==observations.length ||
+          action.payload.publicRevealDefinitionIds!==observations.map(t=>t.definitionId).join(",") ||
+          action.payload.exposedServerIds!==observations.map(t=>t.serverId).join(",") ||
+          action.payload.exposedPositionKeys!==observations.map(t=>`${t.area}:${t.index}`).join(",")))
+      throw Error("public_hq_breach_exposure_invalid");
+    const part=readPublicChroniclePart({
+      originStateVersion:cursor.originStateVersion,startId:cursor.startId,step:cursor.step,
+      owner:"runner",sourceDefinitionId,status:phase==="breachReview"?"open":"completed",
+      receipt:closed?{kind:"exposure",phase,runId:breach.runId,breachId:breach.breachId}:
+        {kind:"exposure",phase,runId:breach.runId,breachId:breach.breachId,targets,observations},
+    });
+    if (!part) throw Error("public_hq_breach_receipt_invalid");
+    result.exposureChronicleSourceDefinitionId=sourceDefinitionId;
+    result.exposureChroniclePhase=phase;
+    result.exposureBreachRunId=breach.runId;
+    if (targets) result.exposureBreachTargetPositions=targets.map(t=>`${t.serverId}:${t.area}:${t.index}`).join(",");
+    parts.push(part);
+  } else if (exposure && (exposure.phase === "selection" || exposure.phase === "selected" ||
       exposure.phase === "fortSelection" || exposure.phase === "fortSelected" ||
       exposure.phase === "fortDeclined" || exposure.phase === "fortTargetsSelected")) {
     const { cursor, sourceDefinitionId, phase, targets } = exposure;

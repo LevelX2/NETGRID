@@ -706,3 +706,31 @@ Primärtext, auch wenn der unabhängige geschlossene öffentliche Beleg gültig
 ist. Automatische Resultatlisten ohne diese Bindung sind
 keine eigene Spieleraktion. Private Top-/Restkarten und ihre Reihenfolge sind
 kein Präsentationsinput.
+
+### Tatsächliche HQ-Breach-Aufdeckung (CHR-06b.8)
+
+Die bestehende Fähigkeit am tatsächlichen Breachbeginn meldet im selben
+Exposure-Slot die öffentliche Menge in nativer Reihenfolge. `breachReview`
+ist offen, wenn die wirkliche native Bestätigung erstellt wurde;
+`breachObserved` ist ohne diese Bestätigung abgeschlossen.
+`breachClosed` schließt ausschließlich die durch Run/Breach/Quelle,
+aktuelle Zielreihenfolge, Choice und Version gebundene Review. Kein
+erneuter Exposure-Bericht, Play-Poolpreis oder Klick. Die wirklichen
+unabhängigen Run-/Access-Aktionen und Folgen bleiben bei ihrem eigenen
+lokalen Owner. Der Leser bindet Run/Breach sowie das tatsächliche
+Fort-/Pile-Paar und dessen effektiven HQ-Zugang; bloßes HQ-Label genügt
+nicht. Die öffentliche Ergebnisliste unterscheidet native Exposureziele
+von gegebenenfalls zuvor vorhandenen öffentlichen Beobachtungen, die
+nicht neu als eigene Aufdeckung zugerechnet werden. Gleichartige
+Definitionen an verschiedenen Positionen bleiben einzelne Ergebnisse.
+Ein Abschluss ohne Anfang erzeugt keine neue Quellen-/Ergebnisliste.
+Die mechanisch bereits im Run und alten Choice-Source gehashte
+Originbindung bleibt erhalten. Der unabhängig vom Review-Owner belegte geschlossene Run/Breach-Spiegel
+enthält seit N1 ausdrücklich das tatsächliche ursprüngliche Breach-Fort
+und den optionalen Pile-Server; vor Choice-Verbrauch muss das ganze
+Paar exakt erhalten sein, auch wenn das geänderte Paar weiterhin HQ
+effektiv erreicht. Nur bei exakter Übereinstimmung aller Herkunftsfelder
+ist der Spiegel redundant kanonisiert; widersprüchlicher oder
+unvollständiger Ursprung bleibt mechanisch wirksam. Cursor ist Präsentation.
+Alte bereits offene Reviews ohne Herkunftsbindung sind nicht zur
+Fortsetzung freigegeben (keine Migration).

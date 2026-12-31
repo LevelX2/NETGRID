@@ -110,6 +110,22 @@ describe("profile preferences", () => {
       actionPanelMode: "docked",
     });
   });
+  it("accepts gameplay settings with and without the board view", () => {
+    const { boardView, ...earlier } = DEFAULT_GAMEPLAY_PREFERENCES;
+    expect(boardView).toBe("tall");
+    const wide = JSON.stringify({ ...earlier, boardView: "wide" });
+    for (const raw of [JSON.stringify(earlier), wide])
+      expect(isProfileOptions({ gameplay: raw })).toBe(true);
+    expect(parseGameplayPreferences(JSON.stringify(earlier)).boardView).toBe(
+      "tall",
+    );
+    expect(parseGameplayPreferences(wide).boardView).toBe("wide");
+    expect(
+      isProfileOptions({
+        gameplay: JSON.stringify({ ...earlier, boardView: "flat" }),
+      }),
+    ).toBe(false);
+  });
   it("loads the same adaptive ranges for an empty profile and missing zones without saving them", () => {
     const save = vi.fn();
     const store = createProfilePreference(

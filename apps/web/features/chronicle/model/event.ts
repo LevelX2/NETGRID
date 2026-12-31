@@ -14,7 +14,7 @@ import { groupLabelFor } from "./grouping";
 import { applyCounterDetails } from "./counters";
 import { applyInstallationDetails } from "./installation";
 import { citySurveillanceChronicleDetails } from "./card-summary";
-import { hasStackInspectionPrimary, formatChronicleResultList, stackInspectionLocalActionUse, revealedStackInstallLocalActionUse, hasChosenExposureClaim, chosenExposureLocalActionUse } from "./result-list";
+import { hasStackInspectionPrimary, formatChronicleResultList, stackInspectionLocalActionUse, revealedStackInstallLocalActionUse, hasChosenExposureClaim, hasHqBreachExposureClaim, chosenExposureLocalActionUse } from "./result-list";
 import { chronicleSequencePresentation } from "./sequence-presentation";
 
 export function formatChronicleEvent(
@@ -109,24 +109,26 @@ export function formatChronicleEvent(
     const plan = sequence.resultLists.listsByAnchor.get(event.eventId)?.find(list =>
       list.steps[0]?.step.part === (chosenExposure ? claims?.chosenExposurePrimary : claims?.revealedStackPrimary));
     const currentAction = (chosenExposure ? chosenExposureLocalActionUse : revealedStackInstallLocalActionUse)(event,t);
+    const breachPrimary=chosenExposure && hasHqBreachExposureClaim(event);
     const ordinary = formatSemanticChronicleEvent(sequence.present(event),side,{
-      ...normalized,resultListOwnsAction:true,actionUse:currentAction??null,
+      ...normalized,resultListOwnsAction:!breachPrimary,actionUse:currentAction??null,
       ...(claims?.actionSourceDefinitionId && {resultListSourceDefinitionId:claims.actionSourceDefinitionId}),
     });
     if (currentAction) ordinary.actionUse=currentAction;
     else delete ordinary.actionUse;
+    if (!plan && breachPrimary && claims?.chosenExposurePrimary?.receipt.kind==="exposure" && claims.chosenExposurePrimary.receipt.phase==="breachClosed") return ordinary;
     if (!plan) return {
       id:String(event.eventId),category:"system",importance:"important",visibility:"redacted",
       diagnostic:chosenExposure?"chosen-exposure-invalid":"revealed-stack-install-invalid",hasProjectedOutcome:true,
       title:t("panel.sequenceInvalid",{eventId:event.eventId}),chips:[],cardDetailLines:[],groupLabel:t("category.system"),
       ...(currentAction && {actionUse:currentAction}),
-      ...(!ordinary.diagnostic && ordinary.hasProjectedOutcome===true && {description:ordinary.title}),
+      ...(!ordinary.diagnostic && (ordinary.hasProjectedOutcome===true || (breachPrimary && currentAction)) && {description:ordinary.title}),
       ...(!ordinary.diagnostic && ordinary.resultLines?.length && {resultLines:ordinary.resultLines}),
     };
     const item = formatChronicleResultList(plan,normalized.cardPresentationsById,t);
     return {...item,...(currentAction && {actionUse:currentAction}),
       resultLines:[...(item.resultLines??[]),
-        ...(!ordinary.diagnostic && ordinary.hasProjectedOutcome===true ? [{
+        ...(!ordinary.diagnostic && (ordinary.hasProjectedOutcome===true || (breachPrimary && currentAction)) ? [{
           key:chosenExposure?"exposure:local":"stackReveal:local",text:ordinary.title,
           cardDefinitionIds:ordinary.cardDefinitionId===undefined ? [] : [ordinary.cardDefinitionId],
         },...(ordinary.resultLines??[])] : [])],

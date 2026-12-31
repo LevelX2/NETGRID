@@ -558,7 +558,22 @@ Vergleiche weiterhin die ausgewogenen Blöcke im Laborbericht maßgeblich.
 Etappen mit Status `completed`, `stage` oder `review` nach. Der Befehl startet
 keine Spiele. Er prüft Plan, Simulator, Datenbank, Fehlversuche, Zuordnung
 der Partien, Replaystatus, Messwerte und Prüfsummen. Vor neuen Einträgen
-erstellt er eine SQLite-Sicherung unter `Backups/AI-Evidence`. Eine Transaktion
+aktualisiert er die einzige rollierende Vollsicherung der Registry unter
+`Backups/AI-Evidence/deck-lab-rolling.sqlite`. Sie enthält den Stand vor
+der jeweiligen Übernahme. Der tägliche Lauf aktualisiert dieselbe Datei
+auch ohne neue Laborergebnisse mit dem aktuellen Stand.
+
+Für eine manuelle Aktualisierung dient `node scripts/deck-lab/rolling-backup.mjs`.
+Die SQLite-Online-Sicherung wird im Zielverzeichnis separat erstellt und auf
+Integrität, Fremdschlüssel, Registry-Schema und rückläufige Zeilenzahlen
+der zentralen Spiel-, Berichts- und Messtabellen geprüft. Erst dann ersetzt
+sie die geschlossene alte Datei atomar. Bei einem Konflikt oder Fehler
+bleibt der vorige Stand erhalten. Eine nach einem Abbruch verbliebene
+`.lock`-Sperre erst nach Prüfung der Prozesse und Dateien freigeben.
+Der rollierende Pfad ist kein dauerhafter Beleg für einen bestimmten Lauf.
+Unveränderliche Abnahmesicherungen und Archive werden getrennt verwaltet.
+
+Eine Transaktion
 schreibt Messungen, Deckwertungen und die Zuordnung in
 `deck_performance_lab`. Die Stichprobe bleibt eindeutig. Bei einem Fehler
 zeigt der betroffene Auftrag `lab_sync:` mit der Ursache. Die Warteschlange

@@ -416,7 +416,8 @@ export function applyPublicHiddenZoneContext(
       (legalAction.payload.hiddenZoneAction ===
         "schematics_search_engine_expose_installed_cards_review" ||
         legalAction.payload.hiddenZoneAction ===
-          "schematics_search_engine_expose_installed_cards_finish") &&
+          "schematics_search_engine_expose_installed_cards_finish" ||
+        legalAction.payload.hiddenZoneAction === "schematics_search_engine_expose_installed_cards") &&
       legalAction.payload.effectSide === "runner"
     ) {
       context.effectSide = "runner";
@@ -425,10 +426,12 @@ export function applyPublicHiddenZoneContext(
       (legalAction.payload.hiddenZoneAction ===
         "schematics_search_engine_expose_installed_cards_review" ||
         legalAction.payload.hiddenZoneAction ===
-          "schematics_search_engine_expose_installed_cards_finish") &&
+          "schematics_search_engine_expose_installed_cards_finish" ||
+        legalAction.payload.hiddenZoneAction === "schematics_search_engine_expose_installed_cards") &&
       typeof legalAction.payload.breachId === "string"
     ) {
       context.breachId = legalAction.payload.breachId;
+      if (typeof legalAction.payload.accessServerId === "string") context.accessServerId=legalAction.payload.accessServerId;
     }
     if (typeof legalAction.payload.searchedZone === "string")
       context.searchedZone = legalAction.payload.searchedZone;

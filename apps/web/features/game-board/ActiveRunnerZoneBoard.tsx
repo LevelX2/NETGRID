@@ -122,9 +122,6 @@ export function ActiveRunnerZoneBoard({
       highlighted={zoneHighlighted(activeHighlight, view.side, "rig")}
       className="runnerRigZone"
       style={zoneCardsStyle}
-      collapsed={boardZoneCollapsedFor("runner:rig")}
-      onToggleCollapse={() => toggleBoardZoneCollapsed("runner:rig")}
-      collapseLabel={t("rig")}
     >
       {groups.length > 0 ? (
         <div
