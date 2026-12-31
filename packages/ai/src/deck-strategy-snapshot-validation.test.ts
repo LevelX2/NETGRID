@@ -57,6 +57,18 @@ describe("AI deck snapshot runtime validation", () => {
         return current.playerView.publicEvents;
       };
       const before = read(initial);
+      const repeated = read(initial);
+      expect(repeated).not.toBe(before);
+      expect(repeated[0]).toBe(before[0]);
+      // A caller can discard its own array, but cannot poison cached observations.
+      repeated.pop();
+      const event = before[0]!;
+      const originalPayload = structuredClone(event.publicPayload);
+      expect(
+        Reflect.set(event.publicPayload, "actionType", "invalid_test_mutation"),
+      ).toBe(false);
+      expect(event.publicPayload).toEqual(originalPayload);
+      expect(read(initial)).toEqual(before);
       const after = read(keep);
       expect(after.length).toBeGreaterThan(before.length);
       expect(before.length).toBeGreaterThan(0);
