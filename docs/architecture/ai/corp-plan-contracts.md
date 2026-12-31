@@ -520,7 +520,7 @@ Im Simulator aktiviert `corpOrderTrial: { mode: "plan_competition" }` mit
 Ohne `actionIndex` gilt sie ab der Eröffnung bei jeder neuen freien
 Entscheidung. Mit Index prüft sie allein diesen Klick. Im Spiel verwendet
 [Maestro](controller-contract.md#corporation-ki) diesen Vergleich mit den
-festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl.
+festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl. Für den [zweiten Siegweg](#bedingter-sieg-durch-schaden-im-freien-vergleich) gilt eine eigene Nachweisgrenze.
 
 1. Der [Zugplaner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
    prüft die Fortsetzung einer laufenden Bindung. Im unabhängigen Vergleich
@@ -8278,6 +8278,61 @@ Tag-Druck, Credit-Denial und Damage bleiben zunächst Modi dieser gemeinsamen
 Kampagne. Das Modul priorisiert seine internen Linien selbst. Eine spätere
 Trennung ist nur nötig, wenn Spiel-Evidence zeigt, dass ihre Lebenszyklen und
 Fortschrittsbegriffe nicht mehr sinnvoll gemeinsam modellierbar sind.
+
+### Bedingter Sieg durch Schaden im freien Vergleich
+
+**Heutige Grenze.** Der [Vergleich von H](../../../packages/ai/src/simulation/corp-plan-competition.ts)
+kennt keinen gemeinsamen Endpreis für Schaden, Tags, verlorene Runner-Credits
+oder Hardware. Betrifft das eine Bestrafungsroute, bleiben andere messbare
+Einstiege vergleichbar. `unpriced_punish_effect` kann die Grenze bei weniger
+als zwei messbaren Angeboten benennen. Eine offene Referenz erlaubt bei
+mehreren messbaren Alternativen deren Vergleich ohne Wechsel
+(`conditional_reference`). Die [Prioritätsprüfung](../../../packages/ai/src/corp/punish/punish-priority.ts)
+für eine aktuell belegte Schadensfolge bleibt davon unberührt.
+
+**Ziel für den ersten Versuch in [Meister](projekt-meister.md#umsetzungsplan-für-maestro).**
+Der zusätzliche Siegweg darf eine freie Wahl nur durch einen belegten
+Vorteil gegenüber der bisherigen Wahl von H ändern. Für beide Einstiege
+dieselbe Ausgangssicht und Frist verwenden. Der [Maßstab für Fachgrößen](turn-campaign-planner.md#fachgrößen-im-freien-vergleich-von-maestro)
+schließt einen pauschalen Bonus für möglichen Schaden aus.
+
+1. **Entscheidungen zeitlich binden.** Für beide Wege die jeweils möglichen
+   Runner-Antworten prüfen. Dieselbe bis dahin erkennbare Lage verlangt
+   dieselbe eigene Reaktion. Defense wägt Aktivierung und Verzicht vor einem
+   Zugriff ab. Erst neue Beobachtungen dürfen spätere Reaktionen verändern.
+   Eine Aktivierung kann den Zugriff selbst verhindern. Keinem Weg einen
+   auf dem anderen Weg beobachteten Diebstahl unterstellen.
+2. **Den Ausgang belegen.** Bestrafung prüft Auslöser, weiter bestehende
+   Tags, rechtzeitige Klicks und Credits sowie Schaden je Paket nach
+   Prävention und Ersetzung. Für die Hand zählt die dann öffentlich bekannte
+   Zahl, im Voraus nur ein belegter Bereich einschließlich möglicher Änderungen.
+   Jede Abwehrquelle nur im verfügbaren Umfang verbrauchen. Gleich viel
+   wirksamer Schaden wie Handkarten leert die Hand. Erst mehr Schaden kann
+   bei ausbleibender Rettung die Partie beenden. Ungeklärte Abwehr bleibt
+   offen. Ein vorheriger Runner-Sieg schließt die Gegenaktion aus.
+3. **Antworten vergleichen.** Je zulässigem Szenario gilt ein gesicherter
+   Corp-Sieg vor einer laufenden Partie und diese vor einem gesicherten
+   Runner-Sieg. Zwei laufende Partien nach denselben belegbaren Folgen
+   vergleichen, insbesondere Wertungsfrist, Zugriffsrisiko und verfügbare
+   Mittel. Für einen Vorteil durch den zweiten Siegweg darf keine relevante
+   Folge schlechter sein. Unbewerteter, überlebbarer Schaden allein begründet
+   keinen Vorteil. Schutz und Gegenangriff dürfen dieselben Mittel nur in
+   einander ausschließenden Verläufen beanspruchen.
+4. **Wechsel begrenzen.** Nur wechseln, wenn der neue Weg unter jeder
+   zulässigen Antwort mindestens gleich gut und in mindestens einem
+   nachweislich möglichen Fall besser ist. Verändert ein Einstieg die
+   Antwortmenge, die unterschiedlichen Möglichkeiten vollständig einbeziehen.
+   Die bisherigen und neuen Antworten müssen sich aus derselben zulässigen
+   Sicht begründen lassen. Eine nur auf einem Weg mögliche Niederlage darf
+   beim Zuordnen der Fälle nicht verschwinden. Ohne vollständige Abdeckung,
+   bei gegenläufigen Vorteilen oder entscheidenden Lücken die bisherige
+   zulässige Wahl behalten und die offene Bedingung ausweisen. Weder
+   Gleichverteilung noch die Häufigkeit eines historischen Verlaufs annehmen.
+
+Diese Regel begrenzt nur Wechsel aufgrund des zusätzlichen Siegwegs.
+Sie ist kein allgemeines Veto gegen den Vergleich messbarer Alternativen.
+Sie erteilt keine Handlungsbefugnis hinter einer [Beobachtungsgrenze](turn-campaign-planner.md#72-grenzaktion-statt-scheinfortsetzung).
+Nach der Beobachtung binden die zuständigen Pläne die aktuellen Angebote neu.
 
 ## 8. `corp.execute_punish_sequence`
 

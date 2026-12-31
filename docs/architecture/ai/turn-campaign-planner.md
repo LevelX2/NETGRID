@@ -1466,8 +1466,8 @@ für P4 bis P6; der aktuelle Klassenrang bleibt davor maßgeblich. Dadurch kann
 kein Zahlenbonus eine Pflicht imitieren oder überstimmen; P6 für endlichen
 Normalfortschritt und Turn Completion ist ausdrücklich enthalten.
 
-Planmodule liefern Fakten und `CampaignValueClaim`s, nicht ihre eigene
-globale Rangzahl. Die side-spezifische Policy validiert Claims, wendet
+Planmodule liefern Fakten und `CampaignValueClaim`s, keine eigene globale Rangzahl.
+Die seitenspezifische Bewertung prüft die Beiträge, wendet
 registrierte Komponenten an und erzeugt daraus unter anderem:
 
 - Sieg- und Agenda-Fortschritt;
@@ -1480,7 +1480,7 @@ registrierte Komponenten an und erzeugt daraus unter anderem:
 
 Neue Komponenten brauchen Schema, Wertebereich, Ownership,
 Evidenzanforderung, Gegenproben und Tracefeld. Verteilte Magic Numbers oder
-planlokale, nicht registrierte Globalboni sind unzulässig.
+planlokale, nicht registrierte Globalboni sind unzulässig. Für [Maestro](#fachgrößen-im-freien-vergleich-von-maestro) ist die Umrechnung gesondert geregelt.
 
 Rein planinterne Fachbewertungen bleiben im zuständigen Modul, etwa der
 Vergleich zweier ICE-Positionen innerhalb derselben Defense-Variante. Sobald
@@ -1637,6 +1637,42 @@ Zusätzliche Invarianten:
   nicht gleichzeitig voll bewerten;
 - ein nicht auflösbarer Claimkonflikt macht die Linie ungültig und wird
   nicht durch anteilige Heuristik kaschiert.
+
+#### Fachgrößen im freien Vergleich von Maestro
+
+Für das [Zielbild von Meister](projekt-meister.md#verbindliches-zielbild-für-maestro)
+gilt eine engere Grenze als für die [reguläre Restzugsuche](#31-erst-harte-pflichten-dann-nutzen).
+Sie betrifft die freie Bewertung durch H einschließlich des Gleichstands.
+Die generische Suche und Oldboys Vorauswahl behalten ihre eigenen Maßstäbe.
+
+Die [heutigen Beiträge](../../../packages/ai/src/plans/turn-planning-contracts.ts)
+tragen `CampaignValueClaim.amount`. Die [Agendaplanung](../../../packages/ai/src/corp/score/corp-agenda-turn-planning.ts)
+setzt darin beispielsweise Fortschritts- oder Schutzpunkte an. Der
+[Zugplaner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts) führt
+`evaluationValues` und `valueClaims` getrennt. Auch die 400 für unbekanntes
+Risiko aus der [lokalen Routenbewertung](../../../packages/ai/src/corp/score/score-route-risk.ts)
+sind eine interne Wertung. Sie messen weder einen Verlust noch eine Wahrscheinlichkeit.
+Die [lineare Bewertung von H](../../../packages/ai/src/simulation/corp-linear-comparison.ts)
+verwendet für Klicks und freie Credits ihre eigene Skala. Eine direkte
+Übernahme der 400 in diese Rechnung ist nicht belegt.
+
+- Für H aus den Beiträgen Zuständigkeit, Ziel, Vorher- und Nachherbezug,
+  Abhängigkeiten und Konflikte nutzen. Den Effekt aus der Fachauskunft mit
+  Einheit, Quelle, Frist und Wissensstand beziehen. Beispiele sind verfügbare
+  Credits, benötigte Klicks, Wertungszug, Agendapunkte, Handkarten und
+  wirksamer Schaden. Wahrscheinlichkeiten brauchen eine belegte Grundlage.
+  Bindungen, Bedingungen und unbekannte Wirkungen bleiben ausdrücklich erhalten.
+- Erst die gemeinsame Bewertung von H rechnet belegte Größen in vergleichbare
+  Werte um. Weder `amount` noch lokale `evaluationValues`, Modulrang oder
+  daraus abgeleitete Ersatzwerte dürfen einen Preis, Risikoabzug oder
+  Gleichstand entscheiden. Eine unbekannte Größe bleibt ohne Zahlenwert.
+  Nachgewiesene Pflichten und gültige Bindungen sind gesondert zu prüfen.
+- Eine Empfehlung darf Suchreihenfolge und bisherige Referenz beeinflussen.
+  Den Einfluss auf angebotene, besuchte und ausgelassene Wege getrennt
+  nachweisen. Bei festgehaltener Referenz, identischen zulässigen Enden,
+  Fachgrößen und Bindungen müssen Änderungen allein an lokalen Punkten oder
+  Rängen Preis, Vergleichbarkeit, Rangfolge und freie Wahl von H unverändert
+  lassen. Eine veränderte echte Zahlungsgrenze muss dagegen erkennbar bleiben.
 
 ### 4.4 Planungshorizont
 
