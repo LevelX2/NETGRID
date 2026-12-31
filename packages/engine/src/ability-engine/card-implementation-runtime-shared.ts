@@ -51,6 +51,17 @@ export function printedCostOnPlayImplementation(
   );
 }
 
+/** Identify the ordinary public chosen-list on-play capability at both its
+ * payment and Choice owners. Single, fort and scoped exposure keep their
+ * existing owners; no card identifier or text decides the profile. */
+export function ordinaryChosenExposureProfile(ability: OnPlayCardAbilityImplementation | undefined) {
+  const effects = ability?.effects.filter(effect =>
+    effect.kind === "expose_installed_cards" && effect.targets === "chosen_installed_corp_cards" &&
+    effect.visibility === "public" && (effect.scope === undefined || effect.scope === "any_installed") &&
+    (effect.min !== 1 || effect.max !== 1));
+  return effects?.length === 1 && effects[0]?.kind === "expose_installed_cards" ? effects[0] : undefined;
+}
+
 /**
  * Projects direct controller resources from a declarative printed-cost
  * on-play ability into its LegalAction payload. State-bound effects participate

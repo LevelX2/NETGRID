@@ -35,6 +35,7 @@ export type ChoiceEvent = PublicGameEvent & {
   stackInspectionPrimaryHandled?: true;
   revealedStackInstallPrimaryHandled?: true;
   revealedStackInstallPrimaryAccepted?: true;
+  chosenExposurePrimaryHandled?: true;
   /** Exact effects already represented by a verified primary receipt of this event. */
   primaryClaimedEffectIds?: ReadonlySet<number>;
   /** Original public facts when the display payload also describes a previous step. */

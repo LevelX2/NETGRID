@@ -44,7 +44,7 @@ import {
   chronicleRunGroupLabel,
 } from "./model/grouping";
 import { encounterTax, runStartFunding } from "./model/run-credit-payment";
-import { formatChronicleResultList, formatExposureReaction, stackInspectionLocalActionUse, revealedStackInstallLocalActionUse, type chronicleResultListPresentation } from "./model/result-list";
+import { formatChronicleResultList, formatExposureReaction, stackInspectionLocalActionUse, revealedStackInstallLocalActionUse, chosenExposureLocalActionUse, type chronicleResultListPresentation } from "./model/result-list";
 import { chronicleSequencePresentation } from "./model/sequence-presentation";
 import { chronicleTurnWindows, turnStartSuccessor, windowTurns } from "./model/turn-windows";
 import { chronicleDeliveries } from "./model/chronicle-deliveries";
@@ -702,13 +702,14 @@ function chronicleEntriesWithRunGroups(
     const reactionEvent = resultLists.reactionByEvent.get(event.eventId);
     const reactionItem = reactionEvent ? formatExposureReaction(reactionEvent,cards,translate) : undefined;
     const installationList = listPlans.findIndex(plan=>plan.ownsInstallation);
-    const localStackAction = event.revealedStackInstallPrimaryHandled && !listClaims?.ownsAction
-      ? revealedStackInstallLocalActionUse(event,translate) : undefined;
+    const scopedPrimary = event.revealedStackInstallPrimaryHandled || event.chosenExposurePrimaryHandled;
+    const localScopedAction = scopedPrimary && !listClaims?.ownsAction
+      ? (event.chosenExposurePrimaryHandled ? chosenExposureLocalActionUse : revealedStackInstallLocalActionUse)(event,translate) : undefined;
     const eventItem = formatChronicleEvent(event, side, {
-      ...((listClaims?.ownsAction || listClaims?.renderedSearchPrimary || event.revealedStackInstallPrimaryHandled) && {resultListOwnsAction:true, ...(listClaims?.actionSourceDefinitionId && {resultListSourceDefinitionId:listClaims.actionSourceDefinitionId})}),
+      ...((listClaims?.ownsAction || listClaims?.renderedSearchPrimary || scopedPrimary) && {resultListOwnsAction:true, ...(listClaims?.actionSourceDefinitionId && {resultListSourceDefinitionId:listClaims.actionSourceDefinitionId})}),
       runFundingSettled,
       ...(contextByEventId[event.eventId] ?? {}),
-      ...(event.revealedStackInstallPrimaryHandled && {actionUse:localStackAction??null}),
+      ...(scopedPrimary && {actionUse:localScopedAction??null}),
       ...(installationList >= 0 && {resultListInstallationSourceDefinitionId:listPlans[installationList]!.sourceDefinitionId}),
       omitTurnActorPrefix: true,
       runServerLabel: run?.target ?? null,
@@ -733,12 +734,12 @@ function chronicleEntriesWithRunGroups(
     const independentInspectionAction = !listClaims?.ownsAction && actionType==="resolve_choice"
       ? stackInspectionLocalActionUse(event,translate) : undefined;
     if (independentInspectionAction) eventItem.actionUse=independentInspectionAction;
-    if (event.revealedStackInstallPrimaryHandled) {
-      if (localStackAction) eventItem.actionUse=localStackAction;
+    if (scopedPrimary) {
+      if (localScopedAction) eventItem.actionUse=localScopedAction;
       else delete eventItem.actionUse;
     }
-    const eventItemSuppressed = !eventItem.diagnostic && !independentInspectionAction && !localStackAction && (
-      ((listClaims?.ownsAction === true || listClaims?.renderedSearchPrimary === true || event.revealedStackInstallPrimaryHandled === true) && eventItem.hasProjectedOutcome !== true) ||
+    const eventItemSuppressed = !eventItem.diagnostic && !independentInspectionAction && !localScopedAction && (
+      ((listClaims?.ownsAction === true || listClaims?.renderedSearchPrimary === true || scopedPrimary === true) && eventItem.hasProjectedOutcome !== true) ||
       eventItem.coveredByEncounterTax ||
       settledExits.has(event) ||
       (runFundingSettled && event.publicPayload.prepaidRunActivationPaid !== true) ||

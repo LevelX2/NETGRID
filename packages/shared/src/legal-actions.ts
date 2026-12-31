@@ -289,7 +289,7 @@ export type LegalAction = EncounterActionTargets & {
   revealedStackInstallChronicle?: { cursor: ChronicleFlowCursor; sourceDefinitionId: CardDefinitionId; phase: import("./chronicle-sequence").RevealedStackInstallReceiptPhase };
   revealedSearchInstallChronicle?: { cursor: ChronicleFlowCursor; sourceDefinitionId: CardDefinitionId; receipt: import("./chronicle-sequence").RevealedSearchInstallReceipt };
   discardPriceHqChronicle?: { cursor: ChronicleFlowCursor; sourceDefinitionId: CardDefinitionId; phase: import("./chronicle-sequence").DiscardPriceHqReceiptPhase };
-  exposureChronicle?: { cursor: ChronicleFlowCursor; sourceDefinitionId: CardDefinitionId; phase: import("./chronicle-sequence").ExposureReceiptPhase; measurementIndex?: number };
+  exposureChronicle?: { cursor: ChronicleFlowCursor; sourceDefinitionId: CardDefinitionId; phase: import("./chronicle-sequence").ExposureReceiptPhase; measurementIndex?: number; targets?: import("./chronicle-sequence").ExposureTarget[] };
   freeMaintenanceChronicle?: { cursor: ChronicleFlowCursor; sourceDefinitionId: CardDefinitionId; phase: import("./chronicle-sequence").FreeMaintenanceReceiptPhase; effectIds: number[] };
   completionDrawChronicle?: Partial<Record<CompletionDrawProfile, Partial<Record<CompletionDrawPhase, ChronicleFlowCursor>>>>;
   counterMutations?: PublicCounterMutation[];

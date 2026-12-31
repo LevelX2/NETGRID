@@ -255,6 +255,7 @@ export {
   type CompletionDrawProfile,
   type ChronicleFlowCursor,
   type ExposureReceiptPhase,
+  type ExposureTarget,
   type FreeMaintenanceReceiptPhase,
   type DiscardPriceHqReceiptPhase,
   type RevealedStackInstallReceiptPhase,
@@ -265,7 +266,7 @@ export {
   type ChronicleReceipt,
 } from "./chronicle-sequence";
 export { readCompletionDrawReceipt } from "./completion-draw-receipt";
-export { readRevealedStackInstallReceipt, readStackInspectionReceipt, readRevealedSearchInstallReceipt, readDiscardPriceHqReceipt, chronicleReceiptPresentationRole, readTurnStartTagRollReceipts, isTurnStartTagRollEffect, readTurnStartTagRollResult } from "./chronicle-receipt";
+export { readChosenExposureReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, readRevealedSearchInstallReceipt, readDiscardPriceHqReceipt, chronicleReceiptPresentationRole, readTurnStartTagRollReceipts, isTurnStartTagRollEffect, readTurnStartTagRollResult } from "./chronicle-receipt";
 export { isValidDrawInstallReceipt, isValidCreditGainReceipt, isValidWithdrawalReceipt, isValidDrawReplacementReceipt, drawReplacementTrashEffect } from "./chronicle-receipt";
 export {
   projectChronicleSequences,

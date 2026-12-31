@@ -63,14 +63,28 @@ Private Entscheidungen und nachträglich gefilterte Positionen beeinflussen
 diese Nummern nicht.
 
 Der Kern des Piloten `8506e00d45` liefert die Positivliste für Struktur,
-Zahlen, Seiten und Status. Für einen neuen Beleg kommt die fachliche
-Prüfung seines Verweises hinzu. Der Verweis trägt weder Nutzdaten noch
-beliebige Feldnamen oder Pfade. Die erlaubten Belegplätze sind als
-geschlossene Typen mit dezidierten Lesern definiert. Ein Leser prüft die
-Existenz, die Sicht und die für seinen Beleg erforderlichen Bindungen.
-Keine Kopie von Preisen, Mengen oder Zielen im Bezug. Für bereits vorhandene
-Wirkungen zuerst `resolvedEffects` verwenden. Bei mehreren Beweisen für
-dieselbe Zahlung ordnet CHR-04 diese am Erzeuger **einer** Folge zu.
+Zahlen, Seiten und Status. Der allgemeine Ablaufbezug führt Koordinaten,
+Quelle und einen geschlossenen typisierten Beleg. Er enthält keine frei
+gewählten Feldnamen, Pfade oder allgemeinen Nutzdatencontainer. Für einen
+neuen Beleg prüft der zuständige fachliche Leser Existenz, Sicht und alle
+für seinen Übergang erforderlichen Bindungen.
+
+Bereits vorhandene Wirkungen werden über `resolvedEffects` und ihre
+`effectId` referenziert; Preis, Menge und Ziel werden hierfür nicht nochmals
+in einen zweiten Beleg kopiert. Geschlossene fachliche Receipt-Varianten
+dürfen dagegen ausschließlich die in ihrem Vertrag ausdrücklich definierten
+öffentlichen Übergangsfakten tragen. Bestehende Beispiele sind die Fundliste
+beziehungsweise Fundzahl von `RevealedSearchInstallReceipt` und bei
+`ExposureReceipt` die tatsächlich gezahlten Credits der Auswahlöffnung sowie
+die geordneten Definition-/Positionspaare des tatsächlichen Abschlusses.
+Diese Fakten stammen aus demselben nativen Mutations- oder Zahlungsowner;
+sie begründen keine zweite Regel-, Preis- oder Ergebnisautorität. Vorhandene
+flache Projektionsfelder sind gebundene Spiegel, keine weiteren Folgen.
+Der fachliche Leser prüft ihre erforderliche vollständige Übereinstimmung,
+bevor der gemeinsame Besitzer den Beleg übernimmt. Keine freie Kopie aus
+Aktionseingaben, privaten Angaben, späteren Salden oder Anzeigetexten.
+Bei mehreren Beweisen für dieselbe Zahlung ordnet CHR-04 diese am Erzeuger
+**einer** Folge zu.
 
 Ein Belegplatz oder eine `effectId` darf innerhalb seines Ursprungsereignisses
 nur einmal beansprucht werden. Mehrfachbeanspruchung sperrt die konkurrierenden
@@ -575,6 +589,25 @@ Der Beleg fordert dann zusätzlich die öffentliche Präventionsquelle
 einschließlich 0. Fehlende oder ungültige Quelle beziehungsweise Zahlung führen
 zur Diagnose; die eigenständige Reaktion darf nicht still entfallen.
 Fehlender Anfang oder eine Lücke sind keine zusätzliche Quelle von Wissen.
+
+Die gewöhnliche gewählte Mehrfachaufdeckung verwendet denselben Startplatz 3
+und `exposure`-Belegtyp, aber die getrennten Phasen selection (offen) und
+selected (abgeschlossen). `ordinaryChosenExposureProfile` prüft die tatsächliche
+öffentliche on-play-Fähigkeit ohne Fortvorwahl; min/max bleiben mechanische
+Parameter. Der native Start schreibt den Cursor auf die vorhandene gebundene
+Choice, die Report-Koordinate ist hashneutral. Der Play-Zahlungsowner meldet
+`exposurePlayPaidCredits`, die Eröffnung trägt denselben bezahlten Betrag und
+keine vorzeitigen Targetdaten. Der Abschluss enthält eine geordnete Liste aus
+`definitionId`, `serverId`, `area`, `index`, exakt gegen tatsächlich emittierte
+Anzahl und Positions-/Definitionsfelder geprüft. Bei zulässiger leerer Wahl ist
+die Menge leer; es wird kein Reviewfenster oder Sofortabschluss ohne zulässige
+Aktion erfunden. Der Shared-Leser trennt diese Bindung von skalaren Einzelphasen
+und überprüft die Herkunft und Aktionsart. Der bestehende ResultList-Owner
+ersetzt nur die aktuelle native gewählte Primärquittung; fehlerhafte Claims
+diagnostizieren, geschnittene Historie liefert nur einzeln belegte Quittungen,
+keine geerbte Aktion oder Zahlung. Gleichartige unabhängige Ergebnisse bleiben
+bei gültiger und ungültiger Hauptquittung separat. Rohinstanzkennungen und
+ungewählte Kandidaten sind nicht Bestandteil des typisierten Ergebnisbelegs.
 
 Die optionale freie Wartung reserviert den Cursor vor dem ersten On-play-Effekt
 (Startplatz 4), im vorhandenen `pendingRunnerOnPlay`. Der tatsächliche

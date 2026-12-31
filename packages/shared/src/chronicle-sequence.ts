@@ -1,4 +1,5 @@
 import type { Side } from "./game-types";
+import { isRemoteServerId, type ServerId } from "./server-ids";
 import { isCardDefinitionId, type CardDefinitionId } from "./identifiers";
 
 export const COMPLETION_DRAW_PREFIXES = {
@@ -27,7 +28,18 @@ export type ChronicleSequenceStatus =
   | "declined"
   | "aborted";
 
-export type ExposureReceiptPhase = "prevention" | "revealed" | "closed" | "prevented";
+export type ScalarExposureReceiptPhase = "prevention" | "revealed" | "closed" | "prevented";
+export type ExposureReceiptPhase = ScalarExposureReceiptPhase | "selection" | "selected";
+export type ExposureTarget = {
+  definitionId: CardDefinitionId;
+  serverId: Exclude<ServerId, "new_remote">;
+  area: "ice" | "root";
+  index: number;
+};
+export type ExposureReceipt =
+  | { kind: "exposure"; phase: ScalarExposureReceiptPhase; measurementIndex?: number; targets?: never; paidCredits?: never }
+  | { kind: "exposure"; phase: "selection"; paidCredits: number; measurementIndex?: never; targets?: never }
+  | { kind: "exposure"; phase: "selected"; targets: ExposureTarget[]; measurementIndex?: never; paidCredits?: never };
 export type DiscardPriceHqReceiptPhase = "choose" | "shown" | "done" | "empty";
 export type RevealedSearchInstallReceiptPhase = "opened" | "found" | "offered" | "installing" | "installed" | "declined" | "unavailable" | "empty" | "searched";
 export type RevealedSearchInstallReceipt =
@@ -49,7 +61,7 @@ export type ChronicleReceipt =
   | StackInspectionReceipt
   | RevealedSearchInstallReceipt
   | { kind: "discardPriceHq"; phase: DiscardPriceHqReceiptPhase }
-  | { kind: "exposure"; phase: ExposureReceiptPhase; measurementIndex?: number }
+  | ExposureReceipt
   | { kind: "freeMaintenance"; phase: FreeMaintenanceReceiptPhase; effectIds: number[] }
   | { kind: "effect"; effectId: number }
   | { kind: "turnStartTagRoll"; phase: "opened" | "pending" | "declined" }
@@ -105,6 +117,22 @@ function readReceipt(value: unknown): ChronicleReceipt | undefined {
     if ((phase === "selected" || phase === "ordered") && fields(value, ["kind", "phase"]))
       return { kind, phase };
     return;
+  }
+  if (kind === "exposure" && value.phase === "selection" &&
+      fields(value, ["kind", "phase", "paidCredits"]) && integer(value.paidCredits))
+    return { kind, phase: value.phase, paidCredits: value.paidCredits };
+  if (kind === "exposure" && value.phase === "selected" && fields(value, ["kind", "phase", "targets"]) &&
+      Array.isArray(value.targets)) {
+    const targets: ExposureTarget[] = [];
+    for (const target of value.targets) {
+      if (!record(target) || !fields(target, ["definitionId", "serverId", "area", "index"]) ||
+          !isCardDefinitionId(target.definitionId) ||
+          !(target.serverId === "hq" || target.serverId === "rd" || target.serverId === "archives" || isRemoteServerId(target.serverId)) ||
+          !(target.area === "root" || target.area === "ice") || !integer(target.index)) return;
+      targets.push({ definitionId: target.definitionId, serverId: target.serverId, area: target.area, index: target.index });
+    }
+    if (new Set(targets.map(({serverId,area,index}) => `${serverId}:${area}:${index}`)).size !== targets.length) return;
+    return { kind, phase: value.phase, targets };
   }
   if (kind === "exposure" && fields(value, value.measurementIndex === undefined ? ["kind", "phase"] : ["kind", "phase", "measurementIndex"]) &&
       (value.measurementIndex === undefined || integer(value.measurementIndex)) &&

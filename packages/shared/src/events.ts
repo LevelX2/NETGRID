@@ -547,6 +547,7 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   stackInspectionResults?: PublicStackInspectionResult[];
   exposureChronicleSourceDefinitionId?: CardDefinitionId;
   exposureActivationPaidCredits?: number;
+  exposurePlayPaidCredits?: number;
   exposurePreventionRez?: { sourceDefinitionId: CardDefinitionId; paidCredits: number };
   freeMaintenancePlayPaidCredits?: number;
   exposePreventionDecision?: "pass" | "rez" | "use";

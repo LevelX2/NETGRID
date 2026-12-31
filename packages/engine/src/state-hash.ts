@@ -162,6 +162,11 @@ export function stripEventLogForHash(state: GameState): unknown {
         searchChoice.revealedSearchOrigin?.searchSourceZone === "heap")) &&
     Object.hasOwn(searchChoice, "revealedSearchInstallChronicle")
     ? (() => { const { revealedSearchInstallChronicle: _presentation, ...mechanics } = searchChoice; return { pendingChoice: mechanics }; })() : {};
+  const exposureChoice = state.pendingChoice;
+  const chosenExposureProjection = exposureChoice &&
+    isChoiceSourceOf(exposureChoice.source, "p3_36.expose_installed_cards") &&
+    Object.hasOwn(exposureChoice, "exposureChronicle")
+    ? (() => { const { exposureChronicle: _presentation, ...mechanics } = exposureChoice; return { pendingChoice: mechanics }; })() : {};
   const stackInspectionChoice = state.pendingChoice;
   const stackInspectionProjection = stackInspectionChoice?.stackInspectionOrigin &&
     (isChoiceSourceOf(stackInspectionChoice.source, "p3_37.look_top_stack_take_matching") ||
@@ -194,6 +199,7 @@ export function stripEventLogForHash(state: GameState): unknown {
   return {
     ...stateWithoutTraceProfile,
     ...searchChoiceProjection,
+    ...chosenExposureProjection,
     ...stackInspectionProjection,
     ...revealedStackChoiceProjection,
     ...parkedRevealedStackProjection,

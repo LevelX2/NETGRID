@@ -14,7 +14,7 @@ import { groupLabelFor } from "./grouping";
 import { applyCounterDetails } from "./counters";
 import { applyInstallationDetails } from "./installation";
 import { citySurveillanceChronicleDetails } from "./card-summary";
-import { hasStackInspectionPrimary, formatChronicleResultList, stackInspectionLocalActionUse, revealedStackInstallLocalActionUse } from "./result-list";
+import { hasStackInspectionPrimary, formatChronicleResultList, stackInspectionLocalActionUse, revealedStackInstallLocalActionUse, hasChosenExposureClaim, chosenExposureLocalActionUse } from "./result-list";
 import { chronicleSequencePresentation } from "./sequence-presentation";
 
 export function formatChronicleEvent(
@@ -102,12 +102,13 @@ export function formatChronicleEvent(
       return {...ordinary,...(item.actionUse && !ordinary.actionUse && {actionUse:item.actionUse}),resultLines:[...(ordinary.resultLines??[]),...(item.resultLines??[])]};
     return {...item,...(ordinary.actionUse && !item.actionUse && {actionUse:ordinary.actionUse})};
   }
-  if (!event.revealedStackInstallPrimaryHandled && hasRevealedStackInstallClaim(event.publicPayload)) {
+  const chosenExposure = !event.chosenExposurePrimaryHandled && hasChosenExposureClaim(event);
+  if (chosenExposure || (!event.revealedStackInstallPrimaryHandled && hasRevealedStackInstallClaim(event.publicPayload))) {
     const sequence = chronicleSequencePresentation([event], normalized.cardPresentationsById);
     const claims = sequence.resultLists.claimsByEvent.get(event.eventId);
     const plan = sequence.resultLists.listsByAnchor.get(event.eventId)?.find(list =>
-      list.steps[0]?.step.part === claims?.revealedStackPrimary);
-    const currentAction = revealedStackInstallLocalActionUse(event,t);
+      list.steps[0]?.step.part === (chosenExposure ? claims?.chosenExposurePrimary : claims?.revealedStackPrimary));
+    const currentAction = (chosenExposure ? chosenExposureLocalActionUse : revealedStackInstallLocalActionUse)(event,t);
     const ordinary = formatSemanticChronicleEvent(sequence.present(event),side,{
       ...normalized,resultListOwnsAction:true,actionUse:currentAction??null,
       ...(claims?.actionSourceDefinitionId && {resultListSourceDefinitionId:claims.actionSourceDefinitionId}),
@@ -116,7 +117,7 @@ export function formatChronicleEvent(
     else delete ordinary.actionUse;
     if (!plan) return {
       id:String(event.eventId),category:"system",importance:"important",visibility:"redacted",
-      diagnostic:"revealed-stack-install-invalid",hasProjectedOutcome:true,
+      diagnostic:chosenExposure?"chosen-exposure-invalid":"revealed-stack-install-invalid",hasProjectedOutcome:true,
       title:t("panel.sequenceInvalid",{eventId:event.eventId}),chips:[],cardDetailLines:[],groupLabel:t("category.system"),
       ...(currentAction && {actionUse:currentAction}),
       ...(!ordinary.diagnostic && ordinary.hasProjectedOutcome===true && {description:ordinary.title}),
@@ -126,7 +127,7 @@ export function formatChronicleEvent(
     return {...item,...(currentAction && {actionUse:currentAction}),
       resultLines:[...(item.resultLines??[]),
         ...(!ordinary.diagnostic && ordinary.hasProjectedOutcome===true ? [{
-          key:"stackReveal:local",text:ordinary.title,
+          key:chosenExposure?"exposure:local":"stackReveal:local",text:ordinary.title,
           cardDefinitionIds:ordinary.cardDefinitionId===undefined ? [] : [ordinary.cardDefinitionId],
         },...(ordinary.resultLines??[])] : [])],
     };
