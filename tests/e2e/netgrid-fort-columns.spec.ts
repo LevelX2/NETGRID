@@ -636,6 +636,8 @@ test("Fort columns preserve positions, focus and separate installed Archives car
     }
   };
   const checkFortAlignment = async (side: "runner" | "corp") => {
+    // Firefox rounds adjacent DOMRect edges independently at fractional pixels.
+    const tolerance = 0.01;
     const forts = await row.locator("article.server").evaluateAll((servers) =>
       servers.map((server) => {
         const { top, bottom } = server
@@ -649,10 +651,13 @@ test("Fort columns preserve positions, focus and separate installed Archives car
           .querySelector(".serverBody")!
           .getBoundingClientRect();
         return {
+          id: server.dataset.serverId,
           top,
           bottom,
-          leadAbove: lead.bottom <= body.top && bottom <= ice.top + 0.01,
-          leadBelow: lead.top >= body.bottom && top >= ice.bottom - 0.01,
+          leadAbove: body.top - lead.bottom,
+          leadBelow: lead.top - body.bottom,
+          iceAbove: top - ice.bottom,
+          iceBelow: ice.top - bottom,
         };
       }),
     );
@@ -660,9 +665,13 @@ test("Fort columns preserve positions, focus and separate installed Archives car
     // The walls facing the ICE are level, whatever a fort holds behind them.
     const edge = side === "corp" ? "top" : "bottom";
     const edges = forts.map((fort) => fort[edge]);
-    expect(Math.max(...edges) - Math.min(...edges)).toBeLessThan(0.01);
+    expect(Math.max(...edges) - Math.min(...edges)).toBeLessThan(tolerance);
     for (const fort of forts) {
-      expect(side === "corp" ? fort.leadBelow : fort.leadAbove).toBe(true);
+      const leadGap = side === "corp" ? fort.leadBelow : fort.leadAbove;
+      const iceGap = side === "corp" ? fort.iceAbove : fort.iceBelow;
+      const label = `${side} ${fort.id}`;
+      expect(leadGap, `${label} header`).toBeGreaterThanOrEqual(-tolerance);
+      expect(iceGap, `${label} ICE`).toBeGreaterThanOrEqual(-tolerance);
     }
   };
   const chooser = page.locator(".fortNav select");
@@ -872,7 +881,17 @@ test("Fort columns preserve positions, focus and separate installed Archives car
       ),
     ).toBe(true);
   }
-  await advance.last().hover();
+  // Locator.hover() can scroll the menu by one pixel and dismiss the tooltip.
+  await dialog.getByRole("menu").evaluate(async (menu) => {
+    await Promise.all(
+      menu.getAnimations().map((animation) => animation.finished),
+    );
+  });
+  const action = (await advance.last().boundingBox())!;
+  await page.mouse.move(
+    action.x + action.width / 2,
+    action.y + action.height / 2,
+  );
   await expect(dialog.getByRole("tooltip")).toContainText(
     "Mit Linie Neun insgesamt 2 Entwicklungsmarker legen.",
   );

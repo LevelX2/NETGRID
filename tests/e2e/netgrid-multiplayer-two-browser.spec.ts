@@ -4,6 +4,7 @@ import {
   createHumanVsHumanLobby,
   createHumanVsHumanSeriesLobby,
   exerciseCardDisplayModes,
+  hiddenCorpInstallations,
   installFirstCorpCard,
   joinHumanVsHumanLobby,
   readyAndWaitForActive,
@@ -69,15 +70,17 @@ test.describe("Zwei-Browser-Multiplayer", () => {
       await expectCredits(pair.joiner, "corp", beforeCredits);
       await expectCredits(pair.host, "corp", beforeCredits);
 
+      const installed = hiddenCorpInstallations(pair.host);
+      await expect(installed).toHaveCount(0);
       const hiddenTitle = await installFirstCorpCard(pair.joiner);
-      await expect(pair.host.getByTestId("hidden-card").first()).toBeVisible();
+      await expect(installed).toBeVisible();
       await expectNoDomOrLocalStorageLeaks(pair.host, [hiddenTitle]);
 
       await pair.host.reload();
       await expect(pair.host.getByTestId("active-game")).toBeVisible({
         timeout: 20_000,
       });
-      await expect(pair.host.getByTestId("hidden-card").first()).toBeVisible();
+      await expect(installed).toBeVisible();
       await expectNoDomOrLocalStorageLeaks(pair.host, [hiddenTitle]);
       await exerciseCardDisplayModes(pair.host);
       await expectNoDomOrLocalStorageLeaks(pair.joiner);
