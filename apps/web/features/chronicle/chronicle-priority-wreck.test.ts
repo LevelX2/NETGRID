@@ -1,5 +1,6 @@
 import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
-import { getPlayerView } from "@netgrid/engine";
+import { getPlayerView, hashState, replayEvents } from "@netgrid/engine";
+import { prepareBootCampWreck } from "../../../../packages/engine/src/test-fixtures/boot-camp-priority-wreck-fixture";
 import { createTranslator } from "use-intl/core";
 import { describe, expect, it } from "vitest";
 import {
@@ -123,3 +124,81 @@ describe("Priority Wreck chronicle", () => {
     },
   );
 });
+
+it.each(["de", "en", "fr"] as const)(
+  "shows actual Corp run-credit return independently from the Priority Wreck loss (%s)",
+  (locale) => {
+    const { initial, grant, choice } = prepareBootCampWreck();
+    const translate = translator(locale);
+    for (const [paid, lost, returned] of [
+      [1, 1, 2],
+      [3, 3, 2],
+      [4, 4, 1],
+      [5, 5, 0],
+      [6, 5, 0],
+      [0, 0, 2],
+    ] as const) {
+      const ended = applyChoice(choice, "runner", `pay_${paid}`);
+      const replay = replayEvents(initial, ended.eventLog.slice(initial.eventLog.length));
+      expect(replay.ok).toBe(true);
+      expect(hashState(replay.state)).toBe(hashState(ended));
+      for (const side of ["runner", "corp"] as const) {
+        const grantEvent = getPlayerView(grant, side).publicEvents.at(-1)!;
+        const result = getPlayerView(ended, side).publicEvents.at(-1)!;
+        const grantItem = formatChronicleEvent(grantEvent, side, { translate });
+        const item = formatChronicleEvent(result, side, { translate, runServerLabel: "HQ" });
+        expect(grantEvent.publicPayload).toMatchObject({
+          actor: "corp",
+          sourceDefinitionId: 116,
+          amounts: { temporaryRunCredits: 2, temporaryRunCreditsRemaining: 2 },
+        });
+        expect(grantItem.title).toContain(
+          {
+            de: "Die Korp erhält 2 Credits nur für diesen Run.",
+            en: "The Corp gains 2 credits for this run only.",
+            fr: "La Corpo gagne 2 crédits pour ce piratage uniquement.",
+          }[locale],
+        );
+        expect(result.publicPayload).toMatchObject({
+          runnerPaidAmount: paid,
+          corpLostCredits: lost,
+          corpTemporaryRunCreditsReturned: returned,
+        });
+        expect(item.title).toContain("Priority Wreck");
+        expect(item.title).toContain(
+          {
+            de: lost === 1 ? "Die Korp verlor 1 Credit." : `Die Korp verlor ${lost} Credits.`,
+            en: lost === 1 ? "The Corp lost 1 credit." : `The Corp lost ${lost} credits.`,
+            fr:
+              lost === 1 ? "La Corpo a perdu 1 crédit." : `La Corpo a perdu ${lost} crédits.`,
+          }[locale],
+        );
+        const expected = {
+          de: [
+            "Die Korp gibt keine temporären Run-Credits zurück.",
+            "Die Korp gibt 1 temporären Run-Credit zurück.",
+            "Die Korp gibt 2 temporäre Run-Credits zurück.",
+          ],
+          en: [
+            "The Corp returns no temporary run credits.",
+            "The Corp returns 1 temporary run credit.",
+            "The Corp returns 2 temporary run credits.",
+          ],
+          fr: [
+            "La Corpo ne rend aucun crédit de piratage temporaire.",
+            "La Corpo rend 1 crédit de piratage temporaire.",
+            "La Corpo rend 2 crédits de piratage temporaires.",
+          ],
+        }[locale][returned]!;
+        expect(item.title).toContain(expected);
+        expect(item.title.split(expected)).toHaveLength(2);
+        expect(
+          formatChronicleEvent(getPlayerView(replay.state, side).publicEvents.at(-1)!, side, {
+            translate,
+            runServerLabel: "HQ",
+          }),
+        ).toEqual(item);
+      }
+    }
+  },
+);

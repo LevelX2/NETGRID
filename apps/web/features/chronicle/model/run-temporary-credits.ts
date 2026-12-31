@@ -31,6 +31,31 @@ export function temporaryRunGrant(
   return parts;
 }
 
+/** Show only the public grant and the amount actually returned. */
+export function appendCorpRunTemporaryCreditOutcomes(
+  parts: string[],
+  p: PublicGameEvent["publicPayload"],
+  t: ChronicleTranslate,
+): void {
+  if (p.actor === "corp" && p.actionType === "activated_card_ability") {
+    const granted = p.amounts?.temporaryRunCredits;
+    const remaining = p.amounts?.temporaryRunCreditsRemaining;
+    if (
+      granted !== undefined && Number.isSafeInteger(granted) && granted > 0 &&
+      remaining !== undefined && Number.isSafeInteger(remaining) && remaining >= granted
+    )
+      parts.push(t("details.corpRunTemporaryGrant", { amount: granted }));
+  }
+  const returned = p.corpTemporaryRunCreditsReturned;
+  if (
+    typeof returned === "number" && Number.isSafeInteger(returned) && returned >= 0 &&
+    p.corpTemporaryRunCreditsRemaining === 0 &&
+    (p.amounts?.corpTemporaryRunCreditsReturned === undefined || p.amounts.corpTemporaryRunCreditsReturned === returned) &&
+    (p.amounts?.corpTemporaryRunCreditsRemaining === undefined || p.amounts.corpTemporaryRunCreditsRemaining === 0)
+  )
+    parts.push(t("details.corpRunTemporaryReturn", { amount: returned }));
+}
+
 export function runEndCoreDamageItem(
   event: PublicGameEvent,
   cards: ChronicleContext["cardPresentationsById"],
