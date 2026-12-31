@@ -137,8 +137,16 @@ it.each([
           type: "advance_card",
           source: held(agenda),
         });
+        // For the exposed two-point agenda the protected three-point
+        // alternative still sets the price. Its clock cannot count twice.
+        const betterProtectedProject = !chosen && exposed === 405 && other === 424;
+        if (betterProtectedProject) {
+          expect(row.schedule).toMatchObject({ points: 3, access: 0 });
+        } else {
+          expect(row.schedule).toEqual(row.advanceProject!.schedule);
+        }
         expect(row.advanceProject).toMatchObject({
-          counted: true,
+          counted: !betterProtectedProject,
           schedule: {
             kind: "next",
             advance: 3,
@@ -244,9 +252,10 @@ it.each([
     try {
       const first = diagnose(state, "Maestro", corp, true, true);
       const c = first.summary.probe.search!.strategicChoice!;
-      const extra = validateCompetitionPriceReceipt(c).rows!.find(
-        (r) => r.additionalProject,
-      )!;
+      const offered = first.summary.legal.find((a) => a.type === "install_card" && a.source === held(405) && a.target === "r2")!;
+      const prices = validateCompetitionPriceReceipt(c).rows!;
+      const isBoundSecondProject = (r: (typeof prices)[number]) => !!r.additionalProject && c.bindings[r.index]!.action === offered.id;
+      const extra = prices.find(isBoundSecondProject)!;
       expect(c.bindings[extra.index]!.site).toBe("r2");
       expect(extra.protected).toBe(place);
       const timeline = extra.additionalProject!.schedule;
