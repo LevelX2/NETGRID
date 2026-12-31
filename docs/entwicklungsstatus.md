@@ -184,8 +184,8 @@ Der [Chronik-Rework](architecture/localization/chronik-rework/Projektblatt.md)
 führt Live-Spiel und Replay auf gemeinsame Ereignisfolgen zurück.
 Dot setzt jeweils ein P2-Paket um; Codex prüft die Rückgaben unabhängig und
 integriert abgenommene Änderungen im vereinbarten 30-Minuten-Zyklus.
-Scope-Exposure ist abgenommen; als Nächstes folgt die öffentliche Agenda-Vorlage,
-während weitere Familien und die Gesamtabnahme offen bleiben.
+Die öffentliche Agenda-Vorlage ist abgenommen; als Nächstes folgt die direkte
+Stack→Rig-Programminstallation, während weitere Familien und Gesamtabnahme offen bleiben.
 
 ## Paused projects
 
