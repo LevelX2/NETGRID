@@ -1,3 +1,4 @@
+import { publicRevealedStackInstallPart } from "./public-revealed-stack-install-context";
 import { clickCostForAction } from "../payment/cost-quote";
 import type { RunPaymentAction } from "../payment/run-credit-receipt";
 import { publicAccessRigTrash } from "../access/rig-trash-receipt";
@@ -485,6 +486,9 @@ export function buildEventWithHost(
     publicPayload.chronicleParts = [...(publicPayload.chronicleParts ?? []), ...inspectionContext.chronicleParts]
       .sort((left,right) => left.originStateVersion - right.originStateVersion);
   }
+  const revealedStackInstallPart = publicRevealedStackInstallPart(state, legalAction);
+  if (revealedStackInstallPart) publicPayload.chronicleParts = [...(publicPayload.chronicleParts ?? []), revealedStackInstallPart]
+    .sort((left,right) => left.originStateVersion - right.originStateVersion || left.startId - right.startId);
   // Execution discriminators may reach this point through actionContext so the
   // normalized ability metadata can be derived. They are not part of the
   // public contract: Chronicle, replay and AI consume `abilityId` instead.

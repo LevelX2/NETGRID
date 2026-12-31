@@ -329,6 +329,87 @@ export function readStackInspectionReceipt(event: PublicGameEvent, part: PublicC
   if (f.phase === "ordered" && step === 2 && status === "completed") return f;
 }
 
+/** Read the real existing public facts; the closed phase claim adds no payload copy. */
+const revealedStackAction = "p3_38_look_top_stack_show_to_corp_then_install_matching";
+function revealedStackShown(payload: PublicEventPayload) {
+  const raw = payload.revealedCardDefinitionIds;
+  if (typeof raw !== "string" || !/^\d+(,\d+)*$/.test(raw)) return;
+  const shown = raw.split(",").map(Number);
+  if (!shown.every(isCardDefinitionId) || shown.length !== payload.revealCount || shown.length > 5 ||
+      !integer(payload.revealedProgramCount) || payload.revealedProgramCount > shown.length ||
+      (payload.shownCardDefinitionIds !== undefined && payload.shownCardDefinitionIds !== raw)) return;
+  return shown;
+}
+function revealedStackProtection(payload: PublicEventPayload) {
+  const source = payload.revealedStackInstallPreventionSourceDefinitionId;
+  const disposition = payload.revealedStackInstallPreventionDisposition;
+  const prevented = payload.revealedStackInstallPreventedCount;
+  const paidCredits = payload.revealedStackInstallPreventionPaidCredits;
+  const backup = payload.revealedStackInstallBackupSourceDefinitionId;
+  const none = source === undefined && disposition === undefined && prevented === undefined && paidCredits === undefined;
+  if ((!none && (!isCardDefinitionId(source) || (disposition !== "trashed" && disposition !== "returned" && disposition !== "retained") ||
+       !positiveInteger(prevented) || (paidCredits !== undefined && !integer(paidCredits)) ||
+       payload.eventModificationDecision !== "apply" || payload.sourceDefinitionId !== source || payload.preventedTrashCount !== prevented ||
+       payload.trashPreventionCauseDefinitionId !== payload.revealedStackInstallSourceDefinitionId ||
+       typeof payload.preventedPublicCardDefinitionIds !== "string" ||
+       !payload.preventedPublicCardDefinitionIds.split(",").includes(String(payload.revealedStackInstallSourceDefinitionId)) ||
+       disposition !== (payload.sourceTrashed === true ? "trashed" : payload.returnedSourceToGrip === true ? "returned" : "retained") ||
+       (payload.sourceTrashed === true && payload.returnedSourceToGrip === true) || payload.paidCredits !== paidCredits)) ||
+       (backup !== undefined && (!isCardDefinitionId(backup) || !none))) return;
+  return { ...(none ? {} : { prevention: { sourceDefinitionId: source, disposition, prevented, ...(paidCredits === undefined ? {} : { paidCredits }) } }),
+    ...(backup === undefined ? {} : { backupDefinitionId: backup }) };
+}
+function revealedStackBackupResolved(payload: PublicEventPayload, sourceDefinitionId: unknown) {
+  return payload.replacementDecision === "apply" && payload.replacementOutcome === "trash_destination_replaced" &&
+    payload.trashPreventionCauseDefinitionId === sourceDefinitionId;
+}
+export function readRevealedStackInstallReceipt(event: PublicGameEvent, part: PublicChroniclePart) {
+  const {receipt,owner,startId,step,originStateVersion,status,sourceDefinitionId} = part;
+  if (receipt.kind !== "revealedStackInstall" || owner !== "runner" || startId < CHRONICLE_DYNAMIC_START_BASE ||
+      !isCardDefinitionId(sourceDefinitionId) || originStateVersion + step !== event.stateVersionAfter) return;
+  const phase = receipt.phase, p = event.publicPayload, type = p.actionType ?? event.type;
+  const completed = phase === "empty" || phase === "installed";
+  if (status !== (completed ? "completed" : "open") ||
+      (phase === "opened" ? step !== 0 || p.actor !== "runner" || type !== "activated_card_ability" :
+        step === 0 || type !== "resolve_choice" || p.actor !== (phase === "offered" || phase === "empty" ? "corp" : "runner"))) return;
+  if (phase === "opened" || phase === "offered" || phase === "empty") {
+    const shown = revealedStackShown(p);
+    if (!shown || p.hiddenZoneAction !== revealedStackAction || p.sourceDefinitionId !== sourceDefinitionId ||
+        p.revealedStackInstallStatus !== undefined ||
+        p.choiceVisibility !== (phase === "opened" ? "corp_review" : "public") ||
+        (phase === "offered" && (step !== 1 || p.programFound === false || p.revealedProgramCount === 0)) ||
+        (phase === "empty" ? step !== 1 || p.programFound !== false || p.installedProgramCount !== 0 || p.selfTrashed !== false ||
+           p.shufflePerformed !== true || p.shuffled !== true : p.shufflePerformed !== false || p.installedProgramCount !== undefined)) return;
+    return {phase,sourceDefinitionId,shownDefinitionIds:shown,shuffled:phase === "empty"};
+  }
+  const selected = p.revealedStackInstallProgramDefinitionId;
+  const protection = revealedStackProtection(p);
+  if (step < 2 || p.programFound === false || !isCardDefinitionId(selected) || !protection ||
+      p.revealedStackInstallSourceDefinitionId !== sourceDefinitionId || p.revealedStackInstallStatus !== phase) return;
+  const backupResolved = revealedStackBackupResolved(p, sourceDefinitionId);
+  if (protection.backupDefinitionId !== undefined && !backupResolved && (phase !== "installed" || step === 2)) return;
+  if (phase === "trash_prevention") {
+    const targets = typeof p.trashPreventionTargetDefinitionIds === "string" && /^\d+(,\d+)*$/.test(p.trashPreventionTargetDefinitionIds)
+      ? p.trashPreventionTargetDefinitionIds.split(",").map(Number) : [];
+    if (p.installed === true || p.shufflePerformed === true || p.installDeferredForMemory === true ||
+        p.imminentEventType !== "runner_installed_trash" || p.trashPreventionCauseDefinitionId !== sourceDefinitionId ||
+        !targets.every(isCardDefinitionId) || !targets.includes(sourceDefinitionId) || p.trashPreventionTargetCount !== targets.length ||
+        (step === 2 && (p.installed !== false || p.eventModificationWindowOpened !== true))) return;
+    return {phase,sourceDefinitionId,selectedDefinitionId:selected,...protection};
+  }
+  if (phase === "memory") {
+    if (p.installDeferredForMemory !== true || p.installed === true || p.shufflePerformed === true) return;
+    return {phase,sourceDefinitionId,selectedDefinitionId:selected,...protection};
+  }
+  const shown = revealedStackShown(p);
+  if (!shown || !shown.includes(selected) || p.hiddenZoneAction !== revealedStackAction ||
+      p.installed !== true || p.installedProgramCount !== 1 || p.installedProgramDefinitionId !== selected || p.installCostPaid !== 0 ||
+      p.shufflePerformed !== true || p.shuffled !== true || typeof p.selfTrashed !== "boolean" ||
+      (p.selfTrashed && (protection.prevention !== undefined || protection.backupDefinitionId !== undefined)) ||
+      (step === 2 && !p.selfTrashed && protection.prevention === undefined && protection.backupDefinitionId === undefined)) return;
+  return {phase,sourceDefinitionId,selectedDefinitionId:selected,shownDefinitionIds:shown,installCredits:0,selfTrashed:p.selfTrashed,shuffled:true,...protection};
+}
+
 /** A malformed claim still blocks a second assignment to its slot. */
 export function chronicleReceiptSlot(
   value: unknown,
@@ -338,7 +419,7 @@ export function chronicleReceiptSlot(
   const { kind, effectId } = value.receipt;
   if (kind === "stackInspection" && integer(value.originStateVersion) && integer(value.startId))
     return `stackInspection:${value.originStateVersion}:${value.startId}`;
-  if (kind === "exposure" || kind === "freeMaintenance" || kind === "discardPriceHq" || kind === "revealedSearchInstall") return kind;
+  if (kind === "exposure" || kind === "freeMaintenance" || kind === "discardPriceHq" || kind === "revealedSearchInstall" || kind === "revealedStackInstall") return kind;
   if (kind === "turnStartTagRoll") return typeof value.receipt.phase === "string" ? `turnStartTagRoll:${value.receipt.phase}` : kind;
   if (kind === "completionDraw") {
     const { profile, phase } = value.receipt;
@@ -391,6 +472,10 @@ export function chronicleReceiptBinding(
   event?: PublicGameEvent,
 ): string | undefined {
   const { receipt, sourceDefinitionId, owner, status, step } = part;
+  if (receipt.kind === "revealedStackInstall") {
+    if (!event || !readRevealedStackInstallReceipt(event,part)) return;
+    return JSON.stringify(["revealedStackInstall",sourceDefinitionId,event.turnSerial]);
+  }
   if (receipt.kind === "stackInspection") {
     if (!event || !readStackInspectionReceipt(event,part)) return;
     return JSON.stringify(["stackInspection",sourceDefinitionId,event.turnSerial]);
@@ -714,6 +799,7 @@ export function isValidWithdrawalReceipt(
 
 /** Questions settle on an answer; cumulative progress settles on completion. */
 export function chronicleReceiptPresentationRole(receipt: PublicChroniclePart["receipt"]) {
+  if (receipt.kind === "revealedStackInstall") return receipt.phase === "installed" || receipt.phase === "empty" ? "outcome" : "cumulative";
   if (receipt.kind === "stackInspection") return receipt.phase === "opened" ? "cumulative" : "outcome";
   if (receipt.kind === "revealedSearchInstall")
     return receipt.phase === "opened" || receipt.phase === "offered" || receipt.phase === "found" || receipt.phase === "installing" ? "cumulative" : "outcome";
@@ -743,6 +829,30 @@ export function chronicleReceiptTransitionValid(
   before: PublicEventPayload, after: PublicEventPayload,
 ): boolean {
   const a = prior.receipt, b = part.receipt;
+  if (a.kind === "revealedStackInstall" || b.kind === "revealedStackInstall") {
+    if (a.kind !== "revealedStackInstall" || b.kind !== "revealedStackInstall") return false;
+    if (a.phase === "opened") return (b.phase === "offered" || b.phase === "empty") &&
+      before.revealedCardDefinitionIds === after.revealedCardDefinitionIds && before.revealedProgramCount === after.revealedProgramCount &&
+      (before.programFound !== false || b.phase === "empty");
+    if (a.phase === "offered") return b.phase === "trash_prevention" || b.phase === "memory" || b.phase === "installed";
+    if (before.revealedStackInstallProgramDefinitionId !== after.revealedStackInstallProgramDefinitionId) return false;
+    if (b.phase === "installed") {
+      const final = revealedStackProtection(after);
+      const priorMemory = a.phase === "memory" ? revealedStackProtection(before) : undefined;
+      const finalProof = final?.prevention !== undefined || final?.backupDefinitionId !== undefined;
+      const priorProof = priorMemory?.prevention !== undefined || priorMemory?.backupDefinitionId !== undefined;
+      const backupResolved = revealedStackBackupResolved(after, part.sourceDefinitionId);
+      if (a.phase === "memory") {
+        // The native MU owner already recorded the source disposition. A backup
+        // host ID is carried; a second protection/replacement is not.
+        if (final?.prevention !== undefined || backupResolved ||
+            priorMemory?.backupDefinitionId !== final?.backupDefinitionId) return false;
+      } else if (final?.backupDefinitionId !== undefined && !backupResolved) return false;
+      if (after.selfTrashed === true ? finalProof || priorProof : !finalProof && !priorProof) return false;
+    }
+    return a.phase === "trash_prevention" ? b.phase === "trash_prevention" || b.phase === "memory" || b.phase === "installed" :
+      a.phase === "memory" && b.phase === "installed";
+  }
   if (a.kind === "stackInspection" || b.kind === "stackInspection") {
     if (a.kind !== "stackInspection" || b.kind !== "stackInspection") return false;
     const first = stackInspectionFacts(before,prior), next = stackInspectionFacts(after,part);
@@ -796,6 +906,15 @@ export function chronicleOpeningReceiptCompatible(
   opening: PublicEventPayload, current: PublicEventPayload,
 ): boolean {
   const a = first.receipt, b = part.receipt;
+  if (a.kind === "revealedStackInstall" && b.kind === "revealedStackInstall") {
+    const shown = revealedStackShown(opening);
+    if (!shown) return false;
+    const selected = current.revealedStackInstallProgramDefinitionId;
+    if (selected !== undefined && (!isCardDefinitionId(selected) || !shown.includes(selected))) return false;
+    if (current.revealedCardDefinitionIds !== undefined && (current.revealedCardDefinitionIds !== opening.revealedCardDefinitionIds ||
+        current.revealedProgramCount !== opening.revealedProgramCount)) return false;
+    return true;
+  }
   if (a.kind !== "exposure" || a.measurementIndex === undefined || b.kind !== "exposure" ||
       b.phase !== "revealed") return true;
   const measurement = opening.iceMeasurementChanges?.[a.measurementIndex];

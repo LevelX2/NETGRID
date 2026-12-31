@@ -786,6 +786,7 @@ export function resolveActivatedCardImplementationAbility(
           installCost,
           trashSourceIfInstalled,
           shuffleAfterwards,
+          output,
         ),
       startLookTopStackTakeMatching: (
         count,

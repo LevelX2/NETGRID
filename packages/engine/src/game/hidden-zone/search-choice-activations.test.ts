@@ -1,3 +1,4 @@
+import { createChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 import { syntheticCardDefinitionId } from "../../test-fixtures/synthetic-card-definition-id";
 import type {
   CardDefinition,
@@ -277,6 +278,9 @@ describe("hidden-zone search choice activations", () => {
       },
     });
 
+    // Controlled same-transition reservation by another independent producer.
+    const output=createChronicleOutputContext(host.state);
+    const earlierStart=output.reserveStart();
     const result = startLookTopStackShowToCorpThenInstallMatchingActivation(
       host,
       {
@@ -288,6 +292,7 @@ describe("hidden-zone search choice activations", () => {
         trashSourceIfInstalled: true,
         shuffleAfterwards: true,
       },
+      output,
     );
 
     expect(result.publicPayload).toMatchObject({
@@ -309,6 +314,8 @@ describe("hidden-zone search choice activations", () => {
     expect(
       host.state.pendingChoice?.options.map((option) => option.id),
     ).toEqual([`shown_${program}`, `shown_${resource}`, "done"]);
+    expect(host.state.pendingChoice?.revealedStackInstallChronicle).toMatchObject({originStateVersion:11,startId:earlierStart.startId+1,step:0});
+    expect(host.legalAction.revealedStackInstallChronicle?.cursor.startId).toBe(earlierStart.startId+1);
     expect(host.state.run?.successfulRunAbilityUsedSourceIds).toBeUndefined();
   });
 

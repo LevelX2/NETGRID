@@ -1,4 +1,6 @@
 import { deckSearchOrder } from "./deck-search-order";
+import { reportRevealedStackInstall } from "./revealed-stack-install-chronicle";
+import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 import { bindChoiceSource, CHRONICLE_START_SLOTS } from "@netgrid/shared";
 import { createChronicleFlowCursor, reportChronicleFlowCursor } from "../../mechanics/chronicle-flow-cursor";
 import type { CardToGripSearchFilter, RandomPurpose } from "@netgrid/shared";
@@ -462,7 +464,10 @@ export function startLookTopStackShowToCorpThenInstallMatchingActivation(
     trashSourceIfInstalled: true;
     shuffleAfterwards: true;
   },
+  output?: ChronicleOutputContext,
 ): HiddenZoneSearchActivationResult {
+  if (!output || output.originStateVersion !== host.state.stateVersion + 1)
+    throw Error("revealed_stack_install_current_output_missing");
   if (
     input.count !== 5 ||
     input.installCost !== "free" ||
@@ -519,6 +524,9 @@ export function startLookTopStackShowToCorpThenInstallMatchingActivation(
       };
     }),
   });
+  const cursor = output.reserveStart();
+  host.state.pendingChoice.revealedStackInstallChronicle = cursor;
+  reportRevealedStackInstall(host.state, host.legalAction, cursor, input.sourceDefinitionId, "opened");
   return { publicPayload: host.legalAction.payload as HiddenZonePayload };
 }
 

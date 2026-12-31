@@ -556,6 +556,8 @@ export type ChoiceRequest = {
   stackInspectionOrigin?: StackInspectionOrigin;
   /** Presentation-only cursor of the actual native inspection; never a live output context. */
   stackInspectionChronicle?: import("./chronicle-sequence").ChronicleFlowCursor;
+  /** Presentation-only continuation bound to the existing public Stack reveal choice. */
+  revealedStackInstallChronicle?: import("./chronicle-sequence").ChronicleFlowCursor;
   /** Private program selected before the mandatory install target. */
   installProgramId?: CardInstanceId;
   advancementRunCredits?: {

@@ -1,3 +1,5 @@
+import { isChoiceSourceOf } from "@netgrid/shared";
+import { assertRevealedStackInstallProtection, requireRevealedStackInstallCursor, reportRevealedStackInstall } from "./revealed-stack-install-chronicle";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -196,6 +198,7 @@ export function publishPendingRevealedStackInstall(
   state: GameState,
   legalAction: LegalAction,
 ): void {
+  assertRevealedStackInstallProtection(state);
   const bound = state.pendingRevealedStackProgramInstall;
   if (!bound) return;
   const program = state.cardInstances[bound.selectedProgramId];
@@ -235,4 +238,14 @@ export function publishRevealedStackInstallPrevention(
       : {}),
   };
   delete bound.prevention;
+}
+
+/** A protection transition may leave the same native window open. The final owner
+ * reports a synchronous completion itself; never add a second intermediate step. */
+export function reportPendingRevealedStackInstall(state: GameState, action: LegalAction): void {
+  const bound = state.pendingRevealedStackProgramInstall;
+  if (!bound || action.revealedStackInstallChronicle ||
+      !isChoiceSourceOf(bound.choice.source, "p3_38.look_top_stack_show_to_corp_then_install_matching")) return;
+  const cursor = requireRevealedStackInstallCursor(state, bound.choice);
+  reportRevealedStackInstall(state, action, cursor, bound.sourceDefinitionId, bound.trashResolved ? "memory" : "trash_prevention");
 }

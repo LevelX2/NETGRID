@@ -390,6 +390,7 @@ export function executeOnPlayCardImplementationAbility(
           installCost,
           trashSourceIfInstalled,
           shuffleAfterwards,
+          output,
         ),
       startLookTopStackTakeMatching: (
         count,

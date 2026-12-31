@@ -18,7 +18,7 @@ import { turnStartTagRollReceipts, turnStartTagRollRejectedClaims, turnStartTagR
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
 import type { CardLanguage } from "../../settings/settings-model";
 
-type Kind = ChronicleReceipt["kind"];
+type WindowKind = Extract<ChronicleReceipt["kind"], "drawInstall" | "drawReplacementOpened" | "drawReplacementResolved" | "withdrawalOpened" | "withdrawalResolved" | "creditGainOpened" | "creditGainResolved">;
 
 /** Existing primary presentation must actually describe the claimed facts.
  * Automatic effects without that primary stay ordinary, independently visible effects. */
@@ -149,7 +149,7 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     }
     // Broken associations cannot settle a question. An independently valid
     // receipt still describes its own event, even at a cut or after a conflict.
-    const read = <T>(kind: Exclude<Kind, "effect" | "completionDraw" | "exposure" | "freeMaintenance" | "turnStartTagRoll" | "discardPriceHq" | "revealedSearchInstall" | "stackInspection">, value: T | undefined) => {
+    const read = <T>(kind: WindowKind, value: T | undefined) => {
       if (!order.includes(kind)) {
         if (!claims.includes(kind)) {
           if (value === undefined) return;

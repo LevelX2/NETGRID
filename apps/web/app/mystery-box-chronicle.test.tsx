@@ -1,3 +1,6 @@
+import { projectEngineEventToPublicEvent } from "../../server/src/event-projection";
+import { spectatorEvent } from "../../server/src/spectator-view";
+import type { PublicGameEvent } from "@netgrid/shared";
 import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
@@ -9,6 +12,7 @@ import { applyChoice } from "../../../packages/engine/src/test-fixtures/mechanic
 import {
   chooseBoxProgram,
   mysteryBoxPosition,
+  mysteryBoxRevealPosition,
   preventBoxTrash,
 } from "../../../packages/engine/src/test-fixtures/mystery-box";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
@@ -152,3 +156,43 @@ it.each(["de", "en", "fr"] as const)(
     }
   },
 );
+
+// The only synthetic variant is the explicitly removed new receipt. All other
+// payload fields in both renders come from the same accepted native actions.
+it.each(["de","en","fr"] as const)("keeps the existing Stack reveal output byte-identical across modes and actual views (%s)", locale=>{
+  const presentations=Object.fromEntries(listPublicCardViews().map(c=>[c.cardDefinitionId,{title:c.localizations?.[locale]?.title??c.title}]));
+  for(const [protection,hasProgram,memoryLimit] of [["none",true,12],["none",false,12],["joan",true,12],["umbrella",true,2],["backup",true,12]] as const){
+    const f=mysteryBoxRevealPosition(protection,memoryLimit,hasProgram);
+    let state=applyChoice(f.state,"corp","done");
+    const snapshots=[f.state,state];
+    if(hasProgram){
+      state=chooseBoxProgram(state,f.target); snapshots.push(state);
+      if(protection!=="none"){ state=preventBoxTrash(state,f.guard!,f.box); snapshots.push(state); }
+      if(state.pendingChoice?.source.startsWith("runner.program_install_memory")){
+        state=applyChoice(state,"runner",state.pendingChoice.options.find(o=>o.value===f.filler)!.id); snapshots.push(state);
+      }
+    }
+    for(const observed of snapshots) for(const side of ["runner","corp","observer"] as const){
+      const events=(side==="observer"?observed.eventLog.map(e=>spectatorEvent(projectEngineEventToPublicEvent(e))):getPlayerView(observed,side).publicEvents).filter(e=>e.stateVersionAfter>=f.state.stateVersion);
+      expect(events.some(e=>e.publicPayload.chronicleParts?.some(p=>p.receipt.kind==="revealedStackInstall"))).toBe(true);
+      const previousRepresentation=events.map(e=>{
+        const p={...e.publicPayload};
+        if(p.chronicleParts){p.chronicleParts=p.chronicleParts.filter(part=>part.receipt.kind!=="revealedStackInstall");if(!p.chronicleParts.length) delete p.chronicleParts;}
+        return {...e,publicPayload:p};
+      });
+      for(const detailMode of ["simple","medium","full"] as const){
+        const render=(input:PublicGameEvent[])=>renderToStaticMarkup(<IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC"><ChroniclePanel events={input} side={side} cardDetailsById={{}} cardPresentationsById={presentations} displayMode="text-card" detailMode={detailMode} cardLanguage="en" onFocusCard={()=>{}} /></IntlProvider>);
+        const actual=render(events), prior=render(previousRepresentation);
+        expect(actual).toBe(prior);
+        const visible=accessibleCreditText(actual);
+        expect(visible).toContain(presentations[255]!.title);
+        if(observed===state&&hasProgram){
+          expect(visible).toContain(presentations[223]!.title);
+          const last=events.at(-1)!;
+          expect(last.publicPayload).toMatchObject({installedProgramDefinitionId:223,installCostPaid:0,shufflePerformed:true});
+          expect(last.publicPayload.resolvedEffects).toContainEqual(expect.objectContaining({kind:"add_hosted_credits",amount:3,sourceDefinitionId:223}));
+        }
+      }
+    }
+  }
+});

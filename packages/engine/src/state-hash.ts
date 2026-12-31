@@ -168,6 +168,17 @@ export function stripEventLogForHash(state: GameState): unknown {
       isChoiceSourceOf(stackInspectionChoice.source, "p3_37.look_top_stack_order_remainder")) &&
     Object.hasOwn(stackInspectionChoice, "stackInspectionChronicle")
     ? (() => { const { stackInspectionChronicle: _presentation, ...mechanics } = stackInspectionChoice; return { pendingChoice: mechanics }; })() : {};
+  const revealedStackChoice = state.pendingChoice;
+  const revealedStackChoiceProjection = revealedStackChoice &&
+    (isChoiceSourceOf(revealedStackChoice.source, "p3_38.revealed_stack_program_install_corp_review") ||
+     isChoiceSourceOf(revealedStackChoice.source, "p3_38.look_top_stack_show_to_corp_then_install_matching")) &&
+    Object.hasOwn(revealedStackChoice, "revealedStackInstallChronicle")
+    ? (() => { const { revealedStackInstallChronicle: _presentation, ...mechanics } = revealedStackChoice; return { pendingChoice: mechanics }; })() : {};
+  const parkedRevealedStack = state.pendingRevealedStackProgramInstall;
+  const parkedRevealedStackProjection = parkedRevealedStack &&
+    isChoiceSourceOf(parkedRevealedStack.choice.source, "p3_38.look_top_stack_show_to_corp_then_install_matching") &&
+    Object.hasOwn(parkedRevealedStack.choice, "revealedStackInstallChronicle")
+    ? (() => { const { revealedStackInstallChronicle: _presentation, ...mechanics } = parkedRevealedStack.choice; return { pendingRevealedStackProgramInstall: { ...parkedRevealedStack, choice: mechanics } }; })() : {};
   const pendingSearchInstall = state.pendingRunnerDrawInstall;
   const search = pendingSearchInstall?.searchResult;
   const searchInstallProjection = pendingSearchInstall && search && (Object.hasOwn(search, "chronicle") || Object.hasOwn(search, "resolvedAtStateVersion"))
@@ -184,6 +195,8 @@ export function stripEventLogForHash(state: GameState): unknown {
     ...stateWithoutTraceProfile,
     ...searchChoiceProjection,
     ...stackInspectionProjection,
+    ...revealedStackChoiceProjection,
+    ...parkedRevealedStackProjection,
     ...searchInstallProjection,
     ...installWindowProjection,
     ...inspectionProjection,

@@ -719,6 +719,7 @@ describe("hidden-zone search choice handlers", () => {
       { stack: [programId, hardwareId] },
     );
     testHost.state.run!.successfulRunAbilityUsedSourceIds = [sourceCardId];
+    testHost.choice.revealedStackInstallChronicle={originStateVersion:1,startId:32,step:0,lastReportedStateVersion:1};
 
     const result = handleHiddenZoneSearchChoice(testHost);
 
@@ -757,6 +758,11 @@ describe("hidden-zone search choice handlers", () => {
       { stack: [programId, hardwareId] },
     );
     testHost.state.run!.successfulRunAbilityUsedSourceIds = [sourceCardId];
+    testHost.state.stateVersion=2;
+    testHost.choice.stateVersion=2;
+    testHost.choice.sourceCardInstanceId=sourceCardId;
+    testHost.choice.sourceCardDefinitionId=sourceDefinitionId;
+    testHost.choice.revealedStackInstallChronicle={originStateVersion:1,startId:32,step:1,lastReportedStateVersion:2};
 
     const result = handleHiddenZoneSearchChoice(testHost);
 
@@ -801,6 +807,7 @@ describe("hidden-zone search choice handlers", () => {
       { stack: [hardwareId] },
     );
     testHost.state.run!.successfulRunAbilityUsedSourceIds = [sourceCardId];
+    testHost.choice.revealedStackInstallChronicle={originStateVersion:1,startId:32,step:0,lastReportedStateVersion:1};
 
     const result = handleHiddenZoneSearchChoice(testHost);
 

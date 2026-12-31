@@ -320,6 +320,7 @@ export function createHiddenZoneCardImplementationRuntimeDeps(
       installCost,
       trashSourceIfInstalled,
       shuffleAfterwards,
+      output,
     ) =>
       startLookTopStackShowToCorpThenInstallMatchingActivation(
         host.hiddenZone.searchActivationHandlerHost(state, legalAction),
@@ -332,6 +333,7 @@ export function createHiddenZoneCardImplementationRuntimeDeps(
           trashSourceIfInstalled,
           shuffleAfterwards,
         },
+        output,
       ),
     startLookTopStackTakeMatchingChoice: (
       state, legalAction, sourceCardId, sourceDefinitionId, count, allowedTypes,

@@ -166,6 +166,7 @@ export type CardImplementationRuntimeHiddenDependencies = {
     installCost: "free",
     trashSourceIfInstalled: true,
     shuffleAfterwards: true,
+    output?: ChronicleOutputContext,
   ) => CardEffectHiddenInfoResult;
   startLookTopStackTakeMatchingChoice: (
     state: GameState,

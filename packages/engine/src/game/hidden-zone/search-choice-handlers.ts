@@ -1,3 +1,4 @@
+import { assertRevealedStackInstallMemoryBinding, requireRevealedStackInstallCursor, reportRevealedStackInstall } from "./revealed-stack-install-chronicle";
 import {
   programInstallTargets,
   programInstallOptions,
@@ -437,6 +438,7 @@ export function handleRevealedStackProgramInstallCorpReviewChoice(
   host: HiddenZoneSearchChoiceHandlerHost,
 ): HiddenZoneChoiceHandlerResult {
   const { choice, state } = host;
+  const cursor = requireRevealedStackInstallCursor(state, state.pendingRevealedStackProgramInstall?.choice ?? choice);
   const bindings = readChoiceBindings(
     choice.source,
     "p3_38.revealed_stack_program_install_corp_review",
@@ -489,6 +491,7 @@ export function handleRevealedStackProgramInstallCorpReviewChoice(
       shuffled: true,
       randomCounterAfter: host.state.randomCounter,
     };
+    reportRevealedStackInstall(state, host.legalAction, cursor, sourceDefinitionId!, "empty");
     return {
       handled: true,
       stateChanged: true,
@@ -528,6 +531,8 @@ export function handleRevealedStackProgramInstallCorpReviewChoice(
     choiceVisibility: "public",
     shufflePerformed: false,
   };
+  state.pendingChoice!.revealedStackInstallChronicle = cursor;
+  reportRevealedStackInstall(state, host.legalAction, cursor, sourceDefinitionId!, "offered");
   return {
     handled: true,
     stateChanged: true,
@@ -539,6 +544,7 @@ export function handleLookTopStackShowInstallChoice(
   host: HiddenZoneSearchChoiceHandlerHost,
 ): HiddenZoneChoiceHandlerResult {
   const { choice, state } = host;
+  requireRevealedStackInstallCursor(state, state.pendingRevealedStackProgramInstall?.choice ?? choice);
   const bindings = readChoiceBindings(
     choice.source,
     "p3_38.look_top_stack_show_to_corp_then_install_matching",
@@ -571,10 +577,17 @@ export function handleLookTopStackShowInstallChoice(
     throw new Error("Das gewaehlte Programm ist nicht legal installierbar.");
   const selectedDefinition = host.cards.definitionFor(selectedId);
   const sourceInstanceId = sourceCardId as CardInstanceId;
-  if (trashRevealedStackInstallSource(host, sourceInstanceId, selectedId))
+  const waitingForTrash = trashRevealedStackInstallSource(host, sourceInstanceId, selectedId);
+  const carried = state.pendingRevealedStackProgramInstall!.choice.revealedStackInstallChronicle!;
+  if (waitingForTrash) {
+    reportRevealedStackInstall(state, host.legalAction, carried, sourceDefinitionId!, "trash_prevention");
     return { handled: true, stateChanged: true };
+  }
   const deferred = deferHiddenSearchProgramInstallForMemory(host, selectedId);
-  if (deferred) return deferred;
+  if (deferred) {
+    reportRevealedStackInstall(state, host.legalAction, carried, sourceDefinitionId!, "memory");
+    return deferred;
+  }
   const installed = host.install.installRunnerProgramFromZoneWithoutClick(
     selectedId,
     "stack",
@@ -605,6 +618,7 @@ export function handleLookTopStackShowInstallChoice(
     shuffled: true,
     randomCounterAfter: host.state.randomCounter,
   };
+  reportRevealedStackInstall(state, host.legalAction, carried, sourceDefinitionId!, "installed");
   return {
     handled: true,
     stateChanged: true,
@@ -1373,6 +1387,7 @@ function handleHiddenSearchProgramInstallMemoryChoice(
   const originalChoiceSource = interruptedProgramInstallChoiceSource(
     selection.continuation,
   );
+  assertRevealedStackInstallMemoryBinding(host.state, host.choice);
   const trashedDefinitionIds = selection.trashCardIds.map(
     (cardId) => host.cards.definitionFor(cardId).id,
   );

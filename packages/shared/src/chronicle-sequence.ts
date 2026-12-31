@@ -42,7 +42,10 @@ export type StackInspectionReceipt =
   | { kind: "stackInspection"; phase: "opened" | "empty"; effectId: number }
   | { kind: "stackInspection"; phase: "selected" | "ordered" };
 
+export type RevealedStackInstallReceiptPhase = "opened" | "offered" | "trash_prevention" | "memory" | "installed" | "empty";
+
 export type ChronicleReceipt =
+  | { kind: "revealedStackInstall"; phase: RevealedStackInstallReceiptPhase }
   | StackInspectionReceipt
   | RevealedSearchInstallReceipt
   | { kind: "discardPriceHq"; phase: DiscardPriceHqReceiptPhase }
@@ -88,6 +91,13 @@ export function integer(value: unknown): value is number {
 function readReceipt(value: unknown): ChronicleReceipt | undefined {
   if (!record(value)) return;
   const { kind, effectId } = value;
+  if (kind === "revealedStackInstall") {
+    const { phase } = value;
+    if (fields(value, ["kind", "phase"]) &&
+      (phase === "opened" || phase === "offered" || phase === "trash_prevention" ||
+       phase === "memory" || phase === "installed" || phase === "empty")) return { kind, phase };
+    return;
+  }
   if (kind === "stackInspection") {
     const { phase } = value;
     if ((phase === "opened" || phase === "empty") && fields(value, ["kind", "phase", "effectId"]) && integer(effectId))

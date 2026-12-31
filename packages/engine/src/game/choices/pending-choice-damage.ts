@@ -7,6 +7,7 @@ import type { PendingChoiceResolutionHost } from "./pending-choice-resolution-ho
 import { resumeTagDamageReactions } from "../damage/damage-core";
 import {
   publishPendingRevealedStackInstall,
+  reportPendingRevealedStackInstall,
   resumeRevealedStackInstallAfterTrash,
 } from "../hidden-zone/revealed-stack-install-trash";
 
@@ -32,8 +33,12 @@ export function resolveEventModificationAndResume(
     legalAction,
     playerAction,
   );
-  if (resumeTagDamageBeforeContinuations(host, legalAction)) return;
+  if (resumeTagDamageBeforeContinuations(host, legalAction)) {
+    reportPendingRevealedStackInstall(state, legalAction);
+    return;
+  }
   resumeRevealedStackInstallAfterTrash(host, legalAction);
+  reportPendingRevealedStackInstall(state, legalAction);
   if (
     !state.pendingChoice &&
     !state.eventModificationWindow &&
