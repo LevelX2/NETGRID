@@ -126,6 +126,7 @@ bleiben vom historischen Prüfumfang getrennt.
   P3-Analysen abgeschlossen. Die [drei P2-Korrekturen U36 bis U38](#lokale-abnahme-von-u36-bis-u38)
   sind mit `4aa65e7030` lokal integriert. Sie betreffen Dr. Dreff mit Vortex,
   Walking Wall mit Smarteye und Total Genetic Retrofit.
+  [U39](#u39-importzyklus-im-zugriffsmodul) ist als P2 bei Dot eingereiht.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -1029,11 +1030,28 @@ im Worktree wurden für die Prüfung im Speicher auf lokale Quellen
 aufgelöst. Die gezielte TypeScript-Prüfung, die Sprachkataloge und
 `check-choice-source-access.mjs` waren fehlerfrei.
 
-**Offener Strukturfehler.** `check-engine-source-structure.mjs` meldete
+### U39 Importzyklus im Zugriffsmodul
+
+`check-engine-source-structure.mjs` meldete
 auf `9c132c2ca0` und mit allen drei Korrekturen denselben Importzyklus
 zwischen `game/access/access-actions.ts` und
 `game/access/access-flow-context.ts`. Die drei Korrekturen ändern keine
 der beiden Dateien.
+
+[U39](https://chatgpt.com/space/page_be5ba40cbc548191a370d8adc60d60fd) wurde am 31.12.2026
+als eigenständiger P2-Umsetzungsauftrag bei Dot eingereiht. Seit
+[U24](#gemeinsame-abnahme-von-u24-und-u25) importieren die Zugriffsaktionen
+`accessQueueZone` aus dem Zugriffskontext. Dieser importiert umgekehrt den
+Typ `RunnerAccessActionHost`. Der Strukturprüfer erfasst auch Typimporte.
+Ein Laufzeitfehler ist damit nicht belegt.
+
+Dot soll die gemeinsame Zonenfunktion erhalten und die Abhängigkeit
+auflösen. Auf der GitHub-Basis `12b23bf750` stimmen Zugriffsmodul und
+Strukturprüfer mit dem lokal geprüften Stand `d1deeb3b84` überein.
+Für die Abnahme müssen die unveränderten Strukturprüfungen bestehen.
+Geprüft werden insbesondere die aktuelle Zugriffszone, die Trennung von
+angegriffenem Fort und Zugriffsfort sowie installierte Karten an zentralen
+Forts. Rückgabe und lokale Abnahme stehen aus.
 
 ### P2-Aufträge aus den P14-Folgeprüfungen
 
