@@ -306,11 +306,12 @@ export function ActiveRunnerZoneBoard({
               <ZoneIdentityIcon side="runner" kind="stack" label={t("stack")} />
               <span>{t("stack")}</span>
               <strong>{view.own.stackOrRdCount}</strong>
-              <RunnerPileCards
-                count={view.own.stackOrRdCount}
-                displayMode={cardDisplayMode}
-              />
             </div>
+            <RunnerPileCards
+              zone="stack"
+              count={view.own.stackOrRdCount}
+              displayMode={cardDisplayMode}
+            />
             <RunnerHeapControl
               cards={view.own.heapOrArchives}
               count={view.own.heapOrArchives.length}

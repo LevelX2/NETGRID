@@ -1,7 +1,7 @@
+import { instance } from "./encounter-instance.test-support";
 import { moveCorpCardToArchivesFaceup } from "../state/zone-mutation";
 import { DEMO_DECKS, RandomPurposeCode, type RandomPurpose } from "@netgrid/shared";
 import {
-  type CardInstance,
   type CardInstanceId,
   type GameState,
   type LegalAction,
@@ -24,24 +24,6 @@ import {
   fullyBrokenPassedIceTrashPostPassActions,
 } from "./encounter-special-windows";
 
-function instance(
-  id: string,
-  definitionId: number,
-  zone: CardInstance["zone"],
-  options: Partial<CardInstance> = {},
-): CardInstance {
-  return {
-    id: id as CardInstanceId,
-    definitionId,
-    owner: zone.side,
-    controller: zone.side,
-    zone,
-    faceup: options.faceup ?? true,
-    rezzed: options.rezzed ?? true,
-    counters: options.counters,
-    ...options,
-  } as CardInstance;
-}
 
 function playerChoice(optionId: string, side: "corp" | "runner" = "runner"): PlayerAction {
   return {

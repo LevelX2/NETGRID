@@ -112,6 +112,122 @@ function makeHost(
 }
 
 describe("hidden-zone search choice activations", () => {
+  it.each(["heap", "stack", "normal", "free", "two_reserved_credits"] as const)(
+    "preserves complete duplicate-title options and target-query counts for %s",
+    (variant) => {
+      const ids = Array.from(
+        { length: 48 },
+        (_, index) =>
+          `duplicate_${String(index).padStart(2, "0")}` as CardInstanceId,
+      );
+      const matching = ids.filter((_, index) => index % 2 === 0);
+      const allowed = matching.filter((_, index) => index % 2 === 0);
+      const definitions = Object.fromEntries(
+        ids.map((id, index) => [
+          id,
+          card(id, index % 2 === 0 ? "program" : "resource", "Same Title"),
+        ]),
+      );
+      const host = makeHost({
+        stack: variant === "heap" ? [] : ids,
+        heap: variant === "heap" ? ids : [],
+        definitions,
+        canInstallIds: variant === "two_reserved_credits" ? allowed : matching,
+      });
+      const definitionFor = host.cards.definitionFor;
+      const canInstall = host.install.canInstallRunnerProgramFromZone;
+      const definitionCalls: CardInstanceId[] = [];
+      const installCalls: CardInstanceId[] = [];
+      host.cards.definitionFor = (id) => {
+        definitionCalls.push(id);
+        return definitionFor(id);
+      };
+      host.install.canInstallRunnerProgramFromZone = (id, zone, cost) => {
+        installCalls.push(id);
+        return canInstall(id, zone, cost);
+      };
+      const start = () => {
+        if (variant === "heap")
+          startSearchTrashToGripActivation(host, {
+            sourceCardId,
+            sourceDefinitionId,
+            filter: "program",
+          });
+        else if (variant === "stack")
+          startSearchStackToGripActivation(host, {
+            sourceCardId,
+            sourceDefinitionId,
+            filter: "program",
+            revealToCorp: true,
+            shuffleAfterwards: true,
+          });
+        else
+          startSearchStackInstallActivation(host, {
+            sourceCardId,
+            sourceDefinitionId,
+            filter: "program",
+            installCost: variant,
+            shuffleAfterwards: true,
+          });
+      };
+      const expectedOrder =
+        variant === "heap"
+          ? ids
+          : [...ids].sort(
+              (a, b) =>
+                definitions[a]!.id - definitions[b]!.id ||
+                (a < b ? -1 : a > b ? 1 : 0),
+            );
+      start();
+      expect(host.state.pendingChoice?.options).toEqual(
+        expectedOrder.map((id) => ({
+          id: `card_${id}`,
+          value: id,
+          label: "Same Title",
+          ...(variant === "heap" ? { publicLabel: "Same Title" } : {}),
+          ...(!matching.includes(id) ? { selectable: false } : {}),
+          ...(variant === "two_reserved_credits" && matching.includes(id)
+            ? {
+                metadata: {
+                  optionKind: allowed.includes(id)
+                    ? "installable_with_reserve"
+                    : "not_installable_with_reserve",
+                },
+              }
+            : {}),
+        })),
+      );
+      expect(definitionCalls).toEqual(
+        variant === "normal" || variant === "free"
+          ? expectedOrder
+          : [...ids, ...expectedOrder],
+      );
+      expect(installCalls).toEqual(
+        variant === "normal" || variant === "free"
+          ? ids
+          : variant === "two_reserved_credits"
+            ? expectedOrder.filter((id) => matching.includes(id))
+            : [],
+      );
+      // A new call re-evaluates the current source, not a stale target set.
+      delete host.state.pendingChoice;
+      const changed = matching[0]!;
+      if (variant === "normal" || variant === "free") {
+        host.install.canInstallRunnerProgramFromZone = (id) =>
+          id !== changed && matching.includes(id);
+      } else {
+        definitions[changed] = card(changed, "resource", "Same Title");
+      }
+      start();
+      const updated = host.state
+        .pendingChoice as HiddenZoneSearchActivationHost["state"]["pendingChoice"];
+      expect(updated?.options).toHaveLength(48);
+      expect(
+        updated?.options.find((option) => option.value === changed)?.selectable,
+      ).toBe(false);
+    },
+  );
+
   it("builds p3_37 search-to-grip pending choices with stable payload markers", () => {
     const stackProgram = "stack_program" as CardInstanceId;
     const stackResource = "stack_resource" as CardInstanceId;

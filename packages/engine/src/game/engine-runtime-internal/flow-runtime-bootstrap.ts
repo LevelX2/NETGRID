@@ -1,3 +1,4 @@
+import { readCurrentBreakerStrength } from "./current-breaker-strength-reader";
 import { recordRunSpendLimitOffer, recordRunSpendLimitRequest } from "../run/run-spend-limit-receipt";
 import { recordRunStartReorderWindow } from "../run/run-start-reorder";
 import { canRunOnFort } from "../run/run-destination-lock";
@@ -62,8 +63,6 @@ import {
   ensureSpecialZones,
   removeFromAllZones,
 } from "../state/zone-mutation";
-import { runnerCurrentEncounterBreakerStrength } from "../run/encounter-actions";
-import { visibleOwnCard } from "../view/card-view";
 import { configureEventContextHostComposition } from "../events/event-context-hosts";
 import { BAD_PUBLICITY_LOSS_THRESHOLD } from "../win-conditions";
 import {
@@ -1124,13 +1123,11 @@ export function configureFlowRuntimeBootstrap() {
       agendaPointsForScoredCard,
       cardCounter,
       breakerStrengthAfter: (state, id) =>
-        state.run?.encounteredIceId && state.run.phase === "encounter_ice"
-          ? runnerCurrentEncounterBreakerStrength(
-              runtimePorts.runnerEncounterActionHostForState(state),
-              id,
-              state.run.encounteredIceId,
-            )
-          : visibleOwnCard(state, id).strength,
+        readCurrentBreakerStrength(
+          state,
+          id,
+          runtimePorts.runnerEncounterActionHostForState,
+        ),
     },
     publicContext: {
       creditCostForAction: runtimePorts.creditCostForAction,

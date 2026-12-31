@@ -1,6 +1,8 @@
-import type { GameState, LegalAction, PlayerAction } from "@netgrid/shared";
+import { playerActionFor } from "../../test-fixtures/player-action";
+import { mandatoryDrawLegalAction } from "../../test-fixtures/mandatory-draw-legal-action";
+import type { GameState, LegalAction } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
-import { applyAction, getLegalActions } from "../../index";
+import { applyAction } from "../../index";
 import type { PublicContextForActionDependencies } from "../../public-context";
 import { createGame } from "../create-game";
 import { hashState } from "../hash";
@@ -815,25 +817,7 @@ describe("game event builder", () => {
   });
 });
 
-function mandatoryDrawLegalAction(state: GameState): LegalAction {
-  const legalAction = getLegalActions(state, "corp").find(
-    (action) => action.type === "mandatory_draw",
-  );
-  if (!legalAction) throw new Error("Missing mandatory draw action.");
-  return legalAction;
-}
 
-function playerActionFor(
-  state: GameState,
-  legalAction: LegalAction,
-): PlayerAction {
-  return {
-    matchId: state.matchId,
-    side: legalAction.side,
-    actionId: legalAction.actionId,
-    clientKnownStateVersion: state.stateVersion,
-  };
-}
 
 function nextState(state: GameState): GameState {
   return {

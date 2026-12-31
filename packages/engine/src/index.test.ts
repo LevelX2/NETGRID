@@ -26,6 +26,7 @@ import { cardImplementationForDefinitionId } from "./card-implementations/regist
 import { buildPublicAbilitySchemaContext } from "./mechanics/public-payload-schema";
 import { publicContextForAction } from "./public-context";
 import {
+  createMechanicFixtureGameAfterSetup,
   MECHANIC_SMOKE_CARD_IDS,
   MECHANIC_SMOKE_DECKS,
   MECHANIC_SMOKE_GAMES,
@@ -186,16 +187,6 @@ import {
   addRezzedCorpIceForTest,
   addInstalledRunnerProgramForTest,
 } from "./test-fixtures/index-test-helpers";
-
-function createMechanicFixtureGameAfterSetup(
-  config: Parameters<typeof createGameAfterSetup>[0] = {},
-) {
-  return createGameAfterSetup({
-    ...config,
-    runnerDeck: config.runnerDeck ?? DEMO_DECKS.demo_runner_001,
-    corpDeck: config.corpDeck ?? DEMO_DECKS.demo_corp_001,
-  });
-}
 
 const PRO007_CORP_DECK: DeckDefinition = {
   ...ONR_V1_CORP_DECK,
