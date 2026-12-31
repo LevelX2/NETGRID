@@ -138,9 +138,9 @@ bleiben vom historischen Prüfumfang getrennt.
   und [P27](#lokale-abnahme-von-p27) sind als Analysen abgenommen.
   [P28](#lokale-abnahme-von-p28) und [P29](#lokale-abnahme-von-p29)
   sind mit `bb5cb44061` auf lokalem `main`. [U46](#lokale-abnahme-von-u46)
-  ist im Worktree abgenommen. Dot hat U47 geliefert. Die lokale Abnahme
-  steht aus. Für die drei offenen Fehler aus P28 sind U48 bis U50
-  einzeln als P2 eingereiht.
+  ist mit `0c0f9ea837` auf lokalem `main`. [U47](#lokale-abnahme-von-u47)
+  ist im Worktree abgenommen. Dot hat die drei P2-Korrekturen U48 bis
+  U50 zu P28 geliefert. Die lokale Prüfung steht für alle drei aus.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -151,7 +151,7 @@ bleiben vom historischen Prüfumfang getrennt.
 ### Offene Arbeiten nach U39
 
 **Stand vom 31.12.2026.** Der Optimierungsplan ist mit `51fa0304f2` auf
-lokalem `main` integriert. U01 bis U46 sind abgenommen. Die 36 ursprünglichen
+lokalem `main` integriert. U01 bis U47 sind abgenommen. Die 36 ursprünglichen
 HIGH-Befunde und die drei später bestätigten Fehler aus P17 und P19 sind
 korrigiert. Die [neun Folgeaufträge](#dot-aufträge-nach-u39) wurden als
 fünf P2- und vier P3-Aufträge eingereiht und sind abgenommen.
@@ -600,9 +600,7 @@ P26-Dokumentation.
   Quittungen bleiben getrennt.
 - [U47](https://chatgpt.com/space/page_6befa83c40d08191957c2033ab7715f6) bündelt G12
   und G16. Definitionsquelle und Sichtrechte bleiben beim Aufrufer.
-  Dot hat beide Teile am 31.12.2026 geliefert. Bei der lokalen Prüfung
-  die fünf Vergleichsfälle zu Identitäten und die 40 Übergänge zu
-  Untertypen gegen die getrennten Sicht- und Fehlerverträge prüfen.
+  Beide Teile sind [lokal abgenommen](#lokale-abnahme-von-u47).
 
 An jedem geänderten Ablauf Angebote, Ausführung, Ereignisse und
 gegebenenfalls Zufall und Replay vergleichen. Ziel ist weniger doppelte
@@ -610,7 +608,7 @@ Regellogik. Eine Laufzeitersparnis wurde nicht gemessen.
 
 #### Lokale Abnahme von U46
 
-**Mit Testkorrekturen im Worktree `5e1fdc3171` abgenommen.** Alle sieben
+**Mit Testkorrekturen (`5e1fdc3171`) auf lokalem `main` integriert.** Alle sieben
 Anlagen, die beiden Teildiffs und alle 13 Zielobjekte stimmen mit der
 Lieferung überein. Auf der Basis `bfe66a968d` ergibt sich der Zielbaum
 `711cfce3d2`. Die neun Produktdateien blieben bei der Abnahme unverändert.
@@ -646,6 +644,42 @@ für die Schlüsselreihenfolge. Alle 20 Fälle der vier geänderten
 Testdateien bestanden erneut. Die 14 geänderten Dateien und ihre Importe
 sind ohne Typdiagnose. Die Strukturprüfung meldet 1.083 Produktdateien
 und keine Importzyklen.
+
+#### Lokale Abnahme von U47
+
+**Im Worktree `ff3a25888c` abgenommen.** Die sieben Anlagen, die
+Teildiffs und alle acht Zielobjekte stimmen mit der Lieferung überein.
+Auf `bfe66a968d` ergibt sich der Zielbaum `f47cfee31a`. Beim lokalen
+Einbau entfallen zusätzlich zwei reine Weiterleitungen. Der Spielaufbau
+und die Kartenansicht rufen die gemeinsamen Funktionen direkt auf.
+Beide Laufzeitschnittstellen bleiben erhalten.
+
+- **G12.** [Die gemeinsame Summe](../../../packages/engine/src/game/state/identity-modifier-amount.ts)
+  prüft Beträge erst nach der Auswahl nach Seite, Art und Dauer.
+  Für das Speicherlimit gilt die gedruckte Identität, für den Basislink
+  die formatabhängige Definition. Der Spielaufbau bucht Startcredits
+  weiterhin einzeln und belegt jede Buchung mit ihrer `modifierId`.
+  Der reguläre Spielaufbau und der Trace mit Access through Alpha
+  stimmen mit der Basis überein. Künstliche Identitätsmodifikatoren
+  decken getrennte Startbuchungen, negative Werte, Bruchteile,
+  Speicherunterlauf und die Linkreduktion ab.
+- **G16.** [Die gemeinsame Projektion](../../../packages/engine/src/game/state/effective-card-subtypes.ts)
+  gibt ein aktives kopiertes ICE-Profil als eigenständige Liste in
+  Originalreihenfolge einschließlich Mehrfacheinträgen zurück. Andernfalls
+  werden die wirksamen Untertypen normalisiert, dedupliziert und sortiert.
+  Die Kartenansicht entscheidet vorab über die Sichtbarkeit. Der dritte
+  Leser mit seiner strengeren Instanzprüfung und G17 bleiben getrennt.
+
+**Nachweis gegen `0c0f9ea837`.** Fünf Datensätze zu Identitäten und
+13 zu Untertypen stimmten überein. 15 Trace-Schritte und 40 Schritte
+mit variablen oder kopierten ICE ergaben dieselben Angebote und Sichten
+beider Seiten, Ereignisse, Zufallsjournale und Replay-Hashes. Geprüft
+wurden auch ausgeführte Breaks und verdeckte Zwillinge bei House of
+Mirrors. 18 gezielte Tests bestanden. Ohne Messzusätze bestanden die
+acht Identitätsfälle erneut sowie ein weiterer Basislink-Test.
+Die strikte Typprüfung der acht Dateien und ihrer Importe blieb ohne
+Diagnose. Die Strukturprüfung meldete 1.086 Produktdateien und keine
+Importzyklen. Die Prüfung der Choice-Zugriffe bestand für 276 Arten.
 
 #### Lokale Abnahme von P27
 
@@ -712,7 +746,12 @@ Journalprobe bestanden. Die folgenden drei Fehler sind offen. Die
 Zusatzproben verwenden vorbereitete Stellungen und echte Engine-Abläufe.
 Dot hat dafür am 31.12.2026 drei getrennte P2-Umsetzungsaufträge auf
 [demselben Ausgangsstand](https://github.com/LevelX2/NETGRID/commit/9e0b3186676c319054655e8b63f7120321504d63)
-erhalten. Jede Korrektur muss ihre eigene Gegenprobe bestehen.
+erhalten. Alle drei Rückgaben liegen vor. Dot meldet für U48 16 bestandene
+Fälle, für U49 neun und für U50 24 über Engine, Server und Webclient.
+Die lokale Abnahme steht aus. Dabei jeden Fehler zuerst auf der Basis
+reproduzieren und die Gegenprobe mit der jeweiligen Korrektur wiederholen.
+Bei U50 zusätzlich die private Anzeige nach Wiederverbindung und im
+Replay sowie die unveränderte öffentliche Sicht prüfen.
 
 **1. RGE-01 S7-C · Demolition Run mit Scalper Mattison.** [U48](https://chatgpt.com/space/page_09881817d7488191b125ad6ab5a7de8d)
 Die [Engine](../../../packages/engine/src/game/turn/runner-fort-ice-trash-quote.ts)
@@ -1071,7 +1110,7 @@ bestätigt G13, G15 und G19. [U41](#gemeinsame-lokale-abnahme-von-u41-und-u42)
 setzt die Zusammenführung um. [P26](#lokale-abnahme-von-p26) bestätigt G12 und G16 für
 Identitätswerte und wirksame Untertypen, G22 für die Gleichheit von
 Vorschauen und G24 für optionale Aktionsdaten. [U46](#lokale-abnahme-von-u46)
-setzt G22 und G24 um. Die lokale Prüfung von G12 und G16 in U47 steht aus.
+setzt G22 und G24 um, [U47](#lokale-abnahme-von-u47) G12 und G16.
 
 **Getrennt bleiben** G05 und G20 wegen der unterschiedlichen Zuständigkeiten
 für Sicht und Fortsetzung sowie G26 für die unabhängige Zustandsdiagnose.
