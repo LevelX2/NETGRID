@@ -5,6 +5,7 @@ import {
   isChoiceSourceOf,
   readChoiceBindings,
   readCompleteChoiceBindings,
+  matchesHqBreachExposureOrigin,
 } from "@netgrid/shared";
 import type {
   CardDefinition,
@@ -28,6 +29,7 @@ import {
 import { rezCard as executeRezCard } from "../rez/rez-card";
 import { chosenExposureProfile, printedCostOnPlayImplementation } from "../../ability-engine/card-implementation-runtime-shared";
 import { createChronicleFlowCursor, reportExposure } from "../../mechanics/chronicle-flow-cursor";
+import { hqBreachExposureSource, unrezzedInstalledCorpCardIds } from "../access/access-breach-lifecycle";
 import { moveCard } from "../state/move-card";
 import { cleanupEmptyRemotes } from "../state/zone-mutation";
 import { buildLegalAction } from "../turn/action-builders";
@@ -1111,10 +1113,36 @@ export function createCorpZoneRuntimeHosts(
         throw new Error("Die Expose-Quelle ist nicht mehr installiert.");
       if (deps.definitionFor(state, sourceCardId).id !== sourceDefinitionId)
         throw new Error("Die Expose-Quelle passt nicht mehr zur Choice.");
-      const selected =
-        deps.selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
-      if (selected !== "done")
+      const selected = deps.selectedChoiceIds(playerAction.selectedChoices);
+      if (selected.length !== 1 || selected[0] !== "done")
         throw new Error("Diese Expose-Ansicht kann nur beendet werden.");
+      const nativeBreach = state.run?.breach;
+      if (nativeBreach || choice.hqBreachExposure || choice.exposureChronicle) {
+        const binding = readCompleteChoiceBindings(choice.source, "p3_36.expose_installed_cards_review");
+        const origin = choice.hqBreachExposure;
+        const cursor = choice.exposureChronicle;
+        const currentTargets = unrezzedInstalledCorpCardIds(state);
+        if (!binding || !origin || !cursor || !nativeBreach || !state.run ||
+            (nativeBreach.pileServerId ?? nativeBreach.serverId) !== "hq" ||
+            !matchesHqBreachExposureOrigin(origin,state.run) ||
+            nativeBreach.breachId !== `${state.run.runId}.breach` || nativeBreach.completed ||
+            state.run.phase !== "access" ||
+            hqBreachExposureSource(state, cardId => deps.definitionFor(state, cardId)) !== sourceCardId ||
+            state.cardInstances[sourceCardId!]?.owner !== "runner" ||
+            binding.sourceDefinitionId !== sourceDefinitionId ||
+            binding.stateVersion !== state.stateVersion || choice.stateVersion !== state.stateVersion ||
+            choice.choiceId !== `p3_36_schematics_expose_installed_cards_review_${state.stateVersion}` ||
+            choice.side !== "runner" || legalAction.side !== "runner" || legalAction.type !== "resolve_choice" ||
+            choice.kind !== "select_option" || choice.visibility !== "hidden_info_barrier" ||
+            choice.minSelections !== 1 || choice.maxSelections !== 1 || choice.options.length !== 1 ||
+            choice.options[0]?.id !== "done" || choice.options[0]?.value !== "done" ||
+            cursor.startId !== CHRONICLE_START_SLOTS.expose || cursor.step !== 0 ||
+            cursor.originStateVersion !== state.stateVersion || cursor.lastReportedStateVersion !== state.stateVersion ||
+            currentTargets.length !== targetCardIds.length ||
+            currentTargets.some((target,i) => target !== targetCardIds[i]))
+          throw Error("hq_breach_exposure_origin_invalid");
+        reportExposure(state, legalAction, cursor, sourceDefinitionId!, "breachClosed", undefined, origin);
+      }
       delete state.pendingChoice;
       state.activeSide = "runner";
       legalAction.payload = {
@@ -1125,10 +1153,11 @@ export function createCorpZoneRuntimeHosts(
         effectSide: "runner",
         sourceCardId,
         sourceDefinitionId,
-        ...(state.run?.breach?.serverId === "hq"
+        ...(nativeBreach && (nativeBreach.pileServerId ?? nativeBreach.serverId) === "hq"
           ? {
-              serverId: "hq",
-              breachId: state.run.breach.breachId,
+              serverId: nativeBreach.serverId,
+              ...(nativeBreach.pileServerId && {accessServerId:nativeBreach.pileServerId}),
+              breachId: nativeBreach.breachId,
             }
           : {}),
       };

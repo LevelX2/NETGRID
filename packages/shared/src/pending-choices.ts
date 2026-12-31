@@ -570,6 +570,8 @@ export type ChoiceRequest = {
   installIceId?: CardInstanceId;
   /** Internal single-exposure provenance, preserved through prevention/review. */
   exposureChronicle?: import("./chronicle-sequence").ChronicleFlowCursor;
+  /** Native HQ exposure review origin, not public choice metadata. */
+  hqBreachExposure?: import("./run-state").HqBreachExposureOrigin;
   /** Private run and source/approach binding; public options carry no hidden ICE identity. */
   runnerRunCounterBypass?: {
     runId: RunId;

@@ -703,10 +703,11 @@ function chronicleEntriesWithRunGroups(
     const reactionItem = reactionEvent ? formatExposureReaction(reactionEvent,cards,translate) : undefined;
     const installationList = listPlans.findIndex(plan=>plan.ownsInstallation);
     const scopedPrimary = event.revealedStackInstallPrimaryHandled || event.chosenExposurePrimaryHandled;
+    const breachPrimary=event.hqBreachExposurePrimaryHandled;
     const localScopedAction = scopedPrimary && !listClaims?.ownsAction
       ? (event.chosenExposurePrimaryHandled ? chosenExposureLocalActionUse : revealedStackInstallLocalActionUse)(event,translate) : undefined;
     const eventItem = formatChronicleEvent(event, side, {
-      ...((listClaims?.ownsAction || listClaims?.renderedSearchPrimary || scopedPrimary) && {resultListOwnsAction:true, ...(listClaims?.actionSourceDefinitionId && {resultListSourceDefinitionId:listClaims.actionSourceDefinitionId})}),
+      ...((listClaims?.ownsAction || listClaims?.renderedSearchPrimary || (scopedPrimary && !breachPrimary)) && {resultListOwnsAction:true, ...(listClaims?.actionSourceDefinitionId && {resultListSourceDefinitionId:listClaims.actionSourceDefinitionId})}),
       runFundingSettled,
       ...(contextByEventId[event.eventId] ?? {}),
       ...(scopedPrimary && {actionUse:localScopedAction??null}),

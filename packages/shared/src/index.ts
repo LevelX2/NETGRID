@@ -1,4 +1,5 @@
-export type { RezzedIceRewindBinding, RezzedIceRewindChoiceReceipt, RezzedIceRewindReceipt } from "./run-state";
+export type { RezzedIceRewindBinding, RezzedIceRewindChoiceReceipt, RezzedIceRewindReceipt, HqBreachExposureOrigin } from "./run-state";
+export { matchesHqBreachExposureOrigin } from "./run-state";
 export {
   ACCESSED_AGENDA_PROGRAM_INSTALL_ACTION_ID,
   parseAccessProgramInstallRoute,

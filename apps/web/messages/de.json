@@ -3788,6 +3788,8 @@
       "maintenanceDeclined": "Auf die kostenlose Wartung verzichtet",
       "measurementPrepared": "Messung von {server}, ICE {position} ({target}) gesetzt; {amount} Stärke bei erster Zielbegegnung im nächsten Run",
       "measurementReplaced": "Messung von {server}, ICE {position} ({target}) ersetzt; {amount} Stärke bei erster Zielbegegnung im nächsten Run",
+      "exposurePriorObservation": "Weitere öffentliche Beobachtung: {card} bei {location}",
+      "exposureReviewOpen": "Ansicht der aufgedeckten Karten offen",
       "exposureSelectionOpen": "Auswahl der aufzudeckenden Karten offen",
       "exposureFortSelectionOpen": "Auswahl des Forts offen",
       "exposureSelectionInFortOpen": "Auswahl der aufzudeckenden Karten in {fort} offen",
