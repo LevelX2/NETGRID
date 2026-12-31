@@ -190,6 +190,9 @@ between Edgerunner installs, resolve AI Board Member before the mandatory
 draw, report only the remaining temporary credits and stop subsequent
 repayments at flatline. The plan selection and direct hand growth
 contracts stand. No incorrect AI decision was reproduced.
+[U51 to U54](architecture/engine/proper-engine.md#p2-aufträge-u51-bis-u54)
+are queued with Dot at P2 against `ea08b3ab21`. Each fix requires an
+independent patch and local review.
 [P29](architecture/engine/proper-engine.md#lokale-abnahme-von-p29)
 verified all 26 assigned paths and distinguished eight later changes.
 All 65 focused tests and an additional numbered Mystery Box offer check

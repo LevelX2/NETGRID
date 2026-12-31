@@ -157,8 +157,8 @@ korrigiert. Die [neun Folgeaufträge](#dot-aufträge-nach-u39) wurden als
 fünf P2- und vier P3-Aufträge eingereiht und sind abgenommen.
 Die drei zuerst bestätigten Fehler aus P28 sind auf lokalem `main`
 behoben. Die fünf [Fachentscheidungen zu P28](#fachentscheidungen-zu-p28) ergeben
-vier weitere Korrekturen bei Rez und Wertung, Zugbeginn, Credit-Verlust
-und Spielende. Für Zugplan und Handreserve ist kein Fehler nachgewiesen.
+vier weitere Korrekturen. Die [P2-Aufträge U51 bis U54](#p2-aufträge-u51-bis-u54)
+liegen bei Dot. Für Zugplan und Handreserve ist kein Fehler nachgewiesen.
 Den aktuellen Bearbeitungsstand
 führen die [Auftragsliste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
 und die verlinkten Arbeitsseiten.
@@ -902,11 +902,24 @@ müssen sechs bzw. drei Credits übrig bleiben. Beide Endzustände sind
 reproduzierbar, ohne weitere legale Aktionen. Der Fehler betrifft den
 Endstand und den Beleg, der Gewinner stimmt.
 
-**Nächste Umsetzung.** Vier getrennt prüfbare P2-Korrekturen vorbereiten.
-Zuerst die beiden Buchungsfehler an der jeweiligen Ursache korrigieren,
-danach die Zugbeginnfolge und das Edgerunner-Fenster. Für Zugplan und
-Handreserve genügt der bestehende Vertrag mit den genannten Prüfgrenzen.
-Kein Produktionscode wurde in dieser Klärung geändert.
+#### P2-Aufträge U51 bis U54
+
+Am 31.12.2026 in dieser Reihenfolge als **BEREIT · P2** im Netgrid-Space
+eingereiht und auf allen vier Seiten sowie in der Liste geprüft. Für jeden
+Auftrag gilt derselbe [GitHub-Stand `ea08b3ab21`](https://github.com/LevelX2/NETGRID/commit/ea08b3ab219f82905b674a5185eaf600dd0f6f07).
+Die Auftragsseiten enthalten die lokalen Entscheidungen und Gegenproben
+von `325d8a99e7`. Dot reproduziert sie vor der jeweiligen Änderung und
+liefert vier unabhängig anwendbare Patches. Die lokale Abnahme steht aus.
+
+| Auftrag | Entscheidend für die Abnahme |
+| --- | --- |
+| [U51 · Credit-Verlust](https://chatgpt.com/space/page_95d7ec576440819190a9f86b5b063051) | Freies Korp-Guthaben zuerst belasten. Nach Verlust von vier der fünf Credits bleibt genau einer für die Rückgabe. Alle fünf Belege aus 5a prüfen. |
+| [U52 · Spielende](https://chatgpt.com/space/page_5029d5a2e0c88191ab8489269ffd1b96) | Nach Flatline keine weiteren Abbuchungen. Beide Folgen aus 5b mit Endbestand, Zahlungsbelegen und Replay vergleichen. |
+| [U53 · AI Board Member](https://chatgpt.com/space/page_0af3061fa8f881918989db98513d95d9) | Jede Kopie vor der Pflichtziehung einzeln entscheiden. Alle vier Antwortkombinationen, Wiederaufnahme und automatische Ziehung prüfen. |
+| [U54 · Edgerunner](https://chatgpt.com/space/page_822d7b5459c4819180616ef24c92111f) | Nach der Installation von 116 muss der Rez bei zwei verbleibenden Installationen möglich sein. Priorität, Wertung und Rückkehr in die Folge prüfen. |
+
+Für Zugplan und Handreserve genügen die bestehenden Verträge mit den
+oben beschriebenen Prüfgrenzen.
 
 #### Gemeinsame lokale Abnahme von U48 bis U50
 
