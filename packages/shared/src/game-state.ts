@@ -74,6 +74,77 @@ import type { TraceState } from "./trace-state";
 
 import type { ArchiveServiceState } from "./archive-service";
 
+/** Private, actual play provenance. Native scope selection and all responses
+ * remain tied to this single batch, not to an exposed card definition. */
+export type ScopedExposureOrigin = {
+  profile: import("./chronicle-sequence").ScopedExposureProfile;
+  sourceCardId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  turnSerial: number;
+  actionId: string;
+  originStateVersion: number;
+  paidCredits: number;
+  /** Present together only for an actually granted Heap play; retained while
+   * its publicly removed Prep is the native continuation source. */
+  heapPlayGrantSourceId?: CardInstanceId;
+  heapPlayGrantDefinitionId?: CardDefinitionId;
+};
+export type ScopedExposureSlot = { cardId: CardInstanceId; serverId: ServerId; area: "ice" | "root"; index: number };
+export type ScopedExposureBatch = {
+  sourceCardId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  remaining: ScopedExposureSlot[];
+  revealed: CardInstanceId[];
+  current?: CardInstanceId;
+  /** Optional for deserialized old states; the native owner rejects missing bindings. */
+  origin?: ScopedExposureOrigin;
+  chronicle?: ChronicleFlowCursor;
+  stage?: "selection" | "prevention" | "review";
+  candidates?: ScopedExposureSlot[];
+  forts?: ServerId[];
+  selected?: ScopedExposureSlot[];
+  selectedFortId?: ServerId;
+  processed?: Array<"revealed" | "prevented" | "known">;
+};
+
+// Scope continuation mirrors are private JSON objects. Equality checks the
+// complete closed shape, not just selected fields: unknown or contradictory
+// data must not disappear from the state hash or pass the native owner.
+const scopeInteger=(value:unknown):value is number=>typeof value==="number"&&Number.isSafeInteger(value)&&value>=0;
+function scopeFields(value:unknown,keys:readonly string[]):value is Record<string,unknown>{
+  return !!value&&typeof value==="object"&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
+}
+function equalScopeFields(a:unknown,b:unknown,keys:readonly string[]):boolean{
+  return scopeFields(a,keys)&&scopeFields(b,keys)&&keys.every(key=>a[key]===b[key]);
+}
+const originFields=["profile","sourceCardId","sourceDefinitionId","turnSerial","actionId","originStateVersion","paidCredits"] as const;
+export function sameScopedExposureOrigin(a:ScopedExposureOrigin|undefined,b:ScopedExposureOrigin|undefined):boolean{
+  if (!a || !b) return false;
+  const granted=Object.hasOwn(a,"heapPlayGrantSourceId")||Object.hasOwn(a,"heapPlayGrantDefinitionId");
+  const keys=granted?[...originFields,"heapPlayGrantSourceId","heapPlayGrantDefinitionId"]:originFields;
+  return equalScopeFields(a,b,keys)&&
+    (!granted || typeof a.heapPlayGrantSourceId==="string"&&!!a.heapPlayGrantSourceId&&scopeInteger(a.heapPlayGrantDefinitionId)&&a.heapPlayGrantDefinitionId>0)&&
+    (a.profile==="all_ice_single_fort"||a.profile==="one_card_each_of_distinct_forts")&&
+    typeof a.sourceCardId==="string"&&!!a.sourceCardId&&scopeInteger(a.sourceDefinitionId)&&scopeInteger(a.turnSerial)&&
+    typeof a.actionId==="string"&&!!a.actionId&&scopeInteger(a.originStateVersion)&&scopeInteger(a.paidCredits);
+}
+const cursorFields=["originStateVersion","startId","step","lastReportedStateVersion"] as const;
+export function sameScopedExposureCursor(a:ChronicleFlowCursor|undefined,b:ChronicleFlowCursor|undefined):boolean{
+  return !!a&&!!b&&equalScopeFields(a,b,cursorFields)&&scopeInteger(a.originStateVersion)&&scopeInteger(a.startId)&&scopeInteger(a.step)&&scopeInteger(a.lastReportedStateVersion);
+}
+const slotFields=["cardId","serverId","area","index"] as const;
+export function sameScopedExposureSlot(a:ScopedExposureSlot|undefined,b:ScopedExposureSlot|undefined):boolean{
+  return !!a&&!!b&&equalScopeFields(a,b,slotFields)&&typeof a.cardId==="string"&&!!a.cardId&&typeof a.serverId==="string"&&!!a.serverId&&
+    (a.area==="ice"||a.area==="root")&&scopeInteger(a.index);
+}
+export function sameScopedExposureSlots(a:readonly ScopedExposureSlot[]|undefined,b:readonly ScopedExposureSlot[]|undefined):boolean{
+  return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&Object.keys(a).length===a.length&&Object.keys(b).length===b.length&&
+    a.every((slot,i)=>sameScopedExposureSlot(slot,b[i]));
+}
+export function sameScopedExposureSelection(slots:readonly ScopedExposureSlot[]|undefined,fortId:ServerId|undefined,mirror:{slots:ScopedExposureSlot[];fortId?:ServerId}|undefined):boolean{
+  return !!mirror&&scopeFields(mirror,fortId===undefined?["slots"]:["slots","fortId"])&&mirror.fortId===fortId&&sameScopedExposureSlots(slots,mirror.slots);
+}
+
 /** Captured at the native effect, before later movement or protection choices. */
 export type RunnerTagAvoidanceSource = {
   sourceCardInstanceId: CardInstanceId;
@@ -836,18 +907,7 @@ export type GameState = {
     runner: DeckPublicMetadata;
     corp: DeckPublicMetadata;
   };
-  pendingScopedExposure?: {
-    sourceCardId: CardInstanceId;
-    sourceDefinitionId: import("./identifiers").CardDefinitionId;
-    remaining: Array<{
-      cardId: CardInstanceId;
-      serverId: ServerId;
-      area: "ice" | "root";
-      index: number;
-    }>;
-    revealed: CardInstanceId[];
-    current?: CardInstanceId;
-  };
+  pendingScopedExposure?: ScopedExposureBatch;
   pendingCorpMulticompile?: {
     sourceId: CardInstanceId;
     rows: import("./pending-choices").CorpMulticompileStep[];

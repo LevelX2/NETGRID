@@ -1,5 +1,5 @@
 import {
-  isCardDefinitionId, readPublicChroniclePart, readRevealedSearchInstallReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, readChosenExposureReceipt, publicEventIdentity,
+  isCardDefinitionId, readPublicChroniclePart, readRevealedSearchInstallReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, readChosenExposureReceipt, readScopeExposureReaction, publicEventIdentity,
   type CardDefinitionId,
   type ChronicleSequence,
   type ChronicleStep,
@@ -203,8 +203,21 @@ export function revealedStackInstallRenderable(event: PublicGameEvent, part: Pub
     ...("backupDefinitionId" in facts && facts.backupDefinitionId !== undefined ? [facts.backupDefinitionId] : []),
   ].every(id => isCardDefinitionId(id) && !!publicCardTitle(id, cards, language)));
 }
+function scopeExposurePhase(phase: unknown) {
+  return phase === "scopeSelection" || phase === "scopePrevention" || phase === "scopeReview" ||
+    phase === "scopeResolved" || phase === "scopeClosed";
+}
+export function hasScopedExposureClaim(event: PublicGameEvent) {
+  const p = event.publicPayload;
+  return (p.exposureChronicleSourceDefinitionId!==undefined &&
+      (p.hiddenZoneAction==="scoped_exposure_choose_fort" || p.hiddenZoneAction==="scoped_exposure_choose_distinct_forts" ||
+       p.hiddenZoneAction==="scoped_fort_exposure")) || p.exposureScopeProfile !== undefined || p.exposureScopeReaction !== undefined ||
+    scopeExposurePhase(p.exposureChroniclePhase) ||
+    (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part => part?.receipt?.kind === "exposure" &&
+      ("scope" in part.receipt || scopeExposurePhase(part.receipt.phase))));
+}
 function chosenExposurePhase(phase: unknown) {
-  return phase === "selection" || phase === "selected" || phase === "fortSelection" ||
+  return scopeExposurePhase(phase) || phase === "selection" || phase === "selected" || phase === "fortSelection" ||
     phase === "fortSelected" || phase === "fortDeclined" || phase === "fortTargetsSelected" || phase === "breachReview" || phase === "breachObserved" || phase === "breachClosed";
 }
 function chosenExposureNativeMarker(action: unknown) {
@@ -217,17 +230,17 @@ function chosenExposureNativeMarker(action: unknown) {
  * access marker remains on its original path. */
 export function hasHqBreachExposureClaim(event: PublicGameEvent) {
   const p=event.publicPayload;
-  return p.exposureBreachRunId!==undefined || p.exposureBreachTargetPositions!==undefined ||
+  return !hasScopedExposureClaim(event) && (p.exposureBreachRunId!==undefined || p.exposureBreachTargetPositions!==undefined ||
     (typeof p.exposureChroniclePhase==="string" && p.exposureChroniclePhase.startsWith("breach")) ||
     ((typeof p.breachId==="string" || p.exposureChronicleSourceDefinitionId!==undefined) && (p.hiddenZoneAction==="schematics_search_engine_expose_installed_cards_review" ||
       p.hiddenZoneAction==="schematics_search_engine_expose_installed_cards" || p.hiddenZoneAction==="schematics_search_engine_expose_installed_cards_finish")) ||
-    (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part=>part?.receipt?.kind==="exposure" && typeof part.receipt.phase==="string" && part.receipt.phase.startsWith("breach")));
+    (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part=>part?.receipt?.kind==="exposure" && typeof part.receipt.phase==="string" && part.receipt.phase.startsWith("breach"))));
 }
 /** Recognise the native chosen profiles, including damaged current claims,
  * without capturing unbound old multi-exposure events or scalar exposure. */
 export function hasChosenExposureClaim(event: PublicGameEvent) {
   const p = event.publicPayload;
-  return hasHqBreachExposureClaim(event) || chosenExposurePhase(p.exposureChroniclePhase) || p.exposurePlayPaidCredits !== undefined || p.exposureBreachRunId !== undefined ||
+  return hasScopedExposureClaim(event) || hasHqBreachExposureClaim(event) || chosenExposurePhase(p.exposureChroniclePhase) || p.exposurePlayPaidCredits !== undefined || p.exposureBreachRunId !== undefined ||
     (p.exposureChronicleSourceDefinitionId !== undefined && chosenExposureNativeMarker(p.hiddenZoneAction)) ||
     (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part => part?.receipt?.kind === "exposure" && chosenExposurePhase(part.receipt.phase)));
 }
@@ -239,8 +252,8 @@ export function chosenExposurePart(event: PublicGameEvent, cards?: PublicCardPre
     .filter(part => part?.receipt?.kind === "exposure");
   const part = raw.length === 1 ? readPublicChroniclePart(raw[0]) : undefined;
   const facts = part && readChosenExposureReceipt(event, part);
-  return part && facts && (!cards ||
-    [part.sourceDefinitionId, ...("observations" in facts ? facts.observations.map(target=>target.definitionId) : "targets" in facts && facts.targets ? facts.targets.map(target => target.definitionId) : [])]
+  return part && facts && hasScopedExposureClaim(event) === ("scope" in facts) && (!cards ||
+    [part.sourceDefinitionId, ...("scope" in facts && facts.reaction && facts.reaction.decision!=="pass" ? [facts.reaction.sourceDefinitionId] : []), ...("observations" in facts ? facts.observations.map(target=>target.definitionId) : "targets" in facts && facts.targets ? facts.targets.map(target => target.definitionId) : [])]
       .every(id => isCardDefinitionId(id) && !!publicCardTitle(id, cards, language))) ? {part,facts} : undefined;
 }
 export function chosenExposureLocalActionUse(event: ChoiceEvent, t?: ChronicleTranslate) {
@@ -372,6 +385,11 @@ export function chronicleResultListPresentation(
       claimsByEvent.set(event.eventId,claims);
     }
     if (hasChosenExposureClaim(event)) {
+      // A paid, local Korp reaction has its own public receipt. A damaged
+      // batch claim cannot consume it or infer any prior Runner action.
+      const reaction = hasScopedExposureClaim(event) ? scopeReaction(event) : undefined;
+      if (reaction && !chosenExposurePart(event,cards,language))
+        reactionByEvent.set(event.eventId,event);
       const claims = claimsByEvent.get(event.eventId) ?? createClaims();
       if (!claims.chosenExposurePrimary) {
         const local = chosenExposurePart(event,cards,language);
@@ -490,10 +508,12 @@ export function chronicleResultListPresentation(
     if (event.chosenExposurePrimaryHandled) {
       // Quarantine only the exact current chosen primary display copy, not
       // independently reported effects or an unbound older exposure profile.
-      if (chosenExposureNativeMarker(payload.hiddenZoneAction)) {
+      const scope = hasScopedExposureClaim(byId.get(event.eventId) ?? event);
+      if (scope || chosenExposureNativeMarker(payload.hiddenZoneAction)) {
         const keys = ["hiddenZoneAction","publicRevealKind","publicRevealDefinitionIds","publicRevealTitles",
           "revealedCount","exposedServerIds","exposedPositionKeys","exposedServerLabels"] as const;
-        for (const key of keys) {
+        for (const key of [...keys,...(scope ? ["scopedFortExposureResolved","scopedFortExposureSourceDefinitionId","scopedFortExposureCount",
+          "revealKind","exposePreventionDecision"] as const : [])]) {
           const value=payload[key];
           if (value === undefined) continue;
           if (payload.targets?.[key]===value) {payload.targets={...payload.targets}; delete payload.targets[key];}
@@ -645,7 +665,34 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
     if(chosenExposureReceipt(step.part)) {
       const facts=readChosenExposureReceipt(event,step.part);
       if (!facts) throw Error("chronicle_chosen_exposure_receipt_invalid");
-      if (facts.phase==="breachReview" || facts.phase==="breachObserved") {
+      if ("scope" in facts) {
+        if (typeof facts.paidCredits === "number") add(`${prefix}:play-cost`,t("resultList.paid",{amount:facts.paidCredits}));
+        if (facts.phase === "scopeSelection") {
+          add("exposure:selection",t(facts.scope === "all_ice_single_fort" ? "resultList.exposureFortSelectionOpen" : "resultList.exposureSelectionOpen"),[],true);
+        } else {
+          rows.delete("exposure:selection");
+          rows.delete("exposure:prevention");
+          if (facts.reaction?.decision === "pass")
+            add(`${prefix}:reaction`,t("resultList.scopePreventionPassed"));
+          else if (facts.reaction) {
+            const reaction = facts.reaction;
+            add(`${prefix}:reaction`,t(reaction.decision === "rez" ? "resultList.preventionRez" : "resultList.preventionPaid",{
+              source:cardName(reaction.sourceDefinitionId,cards,t),amount:reaction.paidCredits}),[reaction.sourceDefinitionId]);
+          }
+          if (facts.phase === "scopePrevention")
+            add("exposure:prevention",t("resultList.exposureOpen"),[],true);
+          else if (facts.phase === "scopeReview" || facts.phase === "scopeResolved") {
+            add("exposure:count",t("resultList.exposureSelectedCount",{count:facts.targets.length}));
+            for (const [index,target] of facts.targets.entries())
+              add(`exposure:target:${index}`,t("resultList.exposed",{card:cardName(target.definitionId,cards,t),
+                location:exposedInstalledPosition(target.serverId,target.area,target.index,t)}),[target.definitionId]);
+            if (facts.phase === "scopeReview") add("exposure:review",t("resultList.exposureReviewOpen"),[],true);
+          } else if (facts.phase === "scopeClosed") {
+            rows.delete("exposure:review");
+            add("exposure:closed",t("resultList.scopeReviewFinished"));
+          }
+        }
+      } else if (facts.phase==="breachReview" || facts.phase==="breachObserved") {
         add("exposure:count",t("resultList.exposureSelectedCount",{count:facts.targets.length}));
         for (const [index,target] of facts.observations.entries()) {
           const location=exposedInstalledPosition(target.serverId,target.area,target.index,t);
@@ -714,14 +761,31 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
   };
 }
 
+function scopeReaction(event: PublicGameEvent) {
+  const p=event.publicPayload;
+  const reaction=readScopeExposureReaction(p.exposureScopeReaction);
+  return p.actor==="corp" && event.type==="resolve_choice" &&
+    (p.actionType===undefined || p.actionType===event.type) &&
+    reaction && reaction.decision===p.exposePreventionDecision &&
+    (reaction.decision!=="use" || reaction.paidCredits===p.paidCredits) &&
+    (reaction.decision!=="rez" || p.exposurePreventionRez===undefined ||
+      (p.exposurePreventionRez.sourceDefinitionId===reaction.sourceDefinitionId &&
+       p.exposurePreventionRez.paidCredits===reaction.paidCredits)) ? reaction : undefined;
+}
 export function formatExposureReaction(event: PublicGameEvent,cards:PublicCardPresentationsById|undefined,t:ChronicleTranslate):ChronicleItem|undefined {
   const p=event.publicPayload, rez=p.exposurePreventionRez;
-  const source=rez?.sourceDefinitionId??(isCardDefinitionId(p.sourceDefinitionId)?p.sourceDefinitionId:undefined);
-  const paid=rez?.paidCredits??p.paidCredits;
+  const scoped=hasScopedExposureClaim(event) ? scopeReaction(event) : undefined;
+  if (hasScopedExposureClaim(event) && !scoped) return;
+  if (scoped?.decision === "pass") return {
+    id:`${event.eventId}:exposure-reaction`,category:"card",importance:"normal",visibility:"public",actor:"corp",
+    title:t("resultList.scopePreventionPassed"),chips:[],cardDetailLines:[],groupLabel:t("group.card"),
+  };
+  const source=scoped ? scoped.sourceDefinitionId : rez?.sourceDefinitionId??(isCardDefinitionId(p.sourceDefinitionId)?p.sourceDefinitionId:undefined);
+  const paid=scoped ? scoped.paidCredits : rez?.paidCredits??p.paidCredits;
   if(!isCardDefinitionId(source) || typeof paid!=="number" || !Number.isSafeInteger(paid) || paid<0)
     throw Error("chronicle_exposure_reaction_payment_unbound");
   const title=cardName(source,cards,t);
   return {id:`${event.eventId}:exposure-reaction`,category:"card",importance:"normal",visibility:"public",actor:"corp",
-    title:t(rez?"resultList.preventionRez":"resultList.preventionPaid",{source:title,amount:paid}),
+    title:t((scoped?.decision==="rez" || rez)?"resultList.preventionRez":"resultList.preventionPaid",{source:title,amount:paid}),
     cardDefinitionId:source,cardTitle:title,chips:[],cardDetailLines:[],groupLabel:t("group.card")};
 }

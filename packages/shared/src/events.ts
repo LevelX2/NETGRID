@@ -552,6 +552,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   freeMaintenancePlayPaidCredits?: number;
   exposePreventionDecision?: "pass" | "rez" | "use";
   exposureChroniclePhase?: import("./chronicle-sequence").ExposureReceiptPhase;
+  exposureScopeProfile?: import("./chronicle-sequence").ScopedExposureProfile;
+  exposureScopeReaction?: import("./chronicle-sequence").ScopeExposureReaction;
   exposureBreachRunId?: RunId;
   /** The actual native review targets, not the merged public observations. */
   exposureBreachTargetPositions?: string;

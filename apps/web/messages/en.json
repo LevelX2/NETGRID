@@ -3789,6 +3789,8 @@
       "measurementPrepared": "Measurement set on {server}, ice {position} ({target}); {amount} strength on first target encounter during the next run",
       "measurementReplaced": "Measurement replaced on {server}, ice {position} ({target}); {amount} strength on first target encounter during the next run",
       "exposurePriorObservation": "Other public observation: {card} at {location}",
+      "scopePreventionPassed": "Corp: declined prevention",
+      "scopeReviewFinished": "Review of exposed cards completed",
       "exposureReviewOpen": "Review of exposed cards pending",
       "exposureSelectionOpen": "Selection of cards to expose pending",
       "exposureFortSelectionOpen": "Selection of data fort pending",

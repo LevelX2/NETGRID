@@ -3789,6 +3789,8 @@
       "measurementPrepared": "Messung von {server}, ICE {position} ({target}) gesetzt; {amount} Stärke bei erster Zielbegegnung im nächsten Run",
       "measurementReplaced": "Messung von {server}, ICE {position} ({target}) ersetzt; {amount} Stärke bei erster Zielbegegnung im nächsten Run",
       "exposurePriorObservation": "Weitere öffentliche Beobachtung: {card} bei {location}",
+      "scopePreventionPassed": "Korp: auf Prävention verzichtet",
+      "scopeReviewFinished": "Ansicht der aufgedeckten Karten abgeschlossen",
       "exposureReviewOpen": "Ansicht der aufgedeckten Karten offen",
       "exposureSelectionOpen": "Auswahl der aufzudeckenden Karten offen",
       "exposureFortSelectionOpen": "Auswahl des Forts offen",

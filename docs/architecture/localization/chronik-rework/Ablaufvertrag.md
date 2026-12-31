@@ -734,3 +734,53 @@ ist der Spiegel redundant kanonisiert; widersprüchlicher oder
 unvollständiger Ursprung bleibt mechanisch wirksam. Cursor ist Präsentation.
 Alte bereits offene Reviews ohne Herkunftsbindung sind nicht zur
 Fortsetzung freigegeben (keine Migration).
+
+
+### Scope-Batch (CHR-06b.10)
+
+Ein gemeinsamer Batch für `all_ice_single_fort` und
+`one_card_each_of_distinct_forts`, nicht ein Exposure-Beleg je Ziel. Die
+native tatsächliche Play-Herkunft (Quellinstanz/-definition, Turn, Action-ID,
+Origin-Version und tatsächlicher bezahlter Preis) sowie ursprüngliche Slots,
+genau ausgewählte geordnete Positionen und processed/remaining/current/revealed
+werden privat beim bestehenden Owner gehalten. Der vorhandene reguläre
+Heap-Play-Grant-Owner prüft die tatsächliche Wahl vor Zahlung. Bei einem
+Heap-Play bleibt das gebundene Paar aus Grant-Instanz und -Definition
+privat/hashwirksam; die öffentlich entfernte Prep muss den aktuellen
+Spielzug und denselben aktiven Grant belegen. Ein normaler Grip-Play
+behält die tatsächlich gespielte Prep im Heap; beliebige RFG-Karten
+sind keine zulässige Quelle. Die jeweilige aktuelle Choice muss Herkunft, ursprüngliche Auswahl und Cursor exakt bestätigen,
+bevor pass/use/rez, Zielwechsel oder Review/done verbraucht wird. Nur
+wirklich neue Aufdeckungen werden als öffentliche Definition-/Fort-/Bereich-/
+Positions-Tupel ausgegeben; keine privaten Instanzen, Kandidaten oder
+verhinderten Definitionen. Bereits bekannte oder verhinderte Ziele werden
+nicht als neue Aufdeckung gezählt. Gleiche Definitionen an unterschiedlichen
+Positionen bleiben einzelne Ergebnisse. Echte mechanische Herkunft und
+Slots sind hashwirksam; exakt passende redundante Choice-Spiegel und
+Cursor werden kanonisiert, Widersprüche nicht. Alte offene Scope-Fortsetzungen
+ohne diese Herkunft werden nicht repariert oder als neue Zustände migriert.
+
+`scopeSelection` step 0 besitzt den tatsächlichen Playpreis; ein wirklich
+kandidatenloser Distinct-Play kann stattdessen unmittelbar als `scopeResolved`
+mit Preis und null Zielen enden. Nach tatsächlicher Auswahl folgen
+`scopePrevention` (offen), `scopeReview` (positive neue Ziele, Review offen)
+oder `scopeResolved` (null, abgeschlossen). Eine Korp-Antwort `pass`, `use`
+oder Sonder-Rez `rez` wird in derselben Phase als eigene tatsächliche
+Reaktion mit Quelle/Preis für use/rez quittiert; keine zusätzliche
+Runner-Aktionsmarke. `scopeClosed` ist ausschließlich der wirkliche Abschluss
+einer positiven Review ohne erneut gemeldete Ziele. Der öffentliche
+Scope-/Reaktionsspiegel ist vom Primärclaim getrennt und prüfbar; tatsächliche
+lokale Aktionen und unabhängig gemeldete Effekte bleiben erhalten, auch
+bei beschädigtem Primärclaim. Shared prüft Phasen/Status, Scope, Quelle,
+Actor, Version, tatsächliche Positionspaare und Reaktionsbindung. Der
+Ergebnisquellspiegel gehört ausschließlich zu `scopeReview` und
+`scopeResolved` und muss dort exakt der gebundenen Quelle entsprechen;
+auch ein gleichlautender zusätzlicher Spiegel in Auswahl, Prävention oder
+Abschluss ist ungültig. Die vom Scope beanspruchten `publicRevealKind` und
+`revealKind` sind gemeinsam nur bei einem Ergebnis nach der Eröffnung
+`expose`; beide fehlen sonst. Der gemeinsame Sammler/ResultList/Formatter/Panel
+verwendet diese eine Folge.
+Kein früherer Preis/Quelle/Ergebnis aus einem fehlenden Anfang rekonstruieren;
+kein historischer Fallback für beschädigte aktuelle Marker. Andere Exposure-
+Profile behalten ihre eigene bereits gebundene Phase am selben gemeinsamen
+Owner. Kein neues Layout, Modusrückbau, Regelfork oder Replay-Reparatur.

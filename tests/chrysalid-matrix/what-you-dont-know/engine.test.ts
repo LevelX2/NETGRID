@@ -38,13 +38,15 @@ it.each([false, true])("native scoped batch (paid prevention=%s) binds actual ac
       expect(readChoiceBindings(f.selected.pendingChoice?.source, "corp.expose_prevention")).toMatchObject({
         sourceCardId: f.source, sourceDefinitionId: 1071, targetCardId: f.inner, scope: "any_installed",
       });
-      expect(f.selected.pendingScopedExposure).toEqual({
+      expect(f.selected.pendingScopedExposure).toMatchObject({
+        stage:"prevention",processed:[],
         sourceCardId: f.source, sourceDefinitionId: 1071, current: f.inner,
         remaining: [{ cardId: f.outer, serverId: "r1", area: "ice", index: 1 }],
         revealed: [],
       });
       expect(f.blocked?.corp.credits).toBe(f.selected.corp.credits - 1);
-      expect(f.blocked?.pendingScopedExposure).toEqual({
+      expect(f.blocked?.pendingScopedExposure).toMatchObject({
+        stage:"prevention",processed:["prevented"],
         sourceCardId: f.source, sourceDefinitionId: 1071, current: f.outer,
         remaining: [], revealed: [],
       });
@@ -63,7 +65,8 @@ it.each([false, true])("native scoped batch (paid prevention=%s) binds actual ac
       expect(getPlayerView(f.blocked!, "runner").servers.find(s => s.id === "r1")?.ice.map(c => c.known)).toEqual([false, false]);
     }
 
-    expect(f.reviewed.pendingScopedExposure).toBeUndefined();
+    expect(f.reviewed.pendingScopedExposure).toMatchObject({stage:"review",remaining:[],revealed:prevent?[f.outer]:[f.inner,f.outer],processed:prevent?["prevented","revealed"]:["revealed","revealed"]});
+    expect(f.reviewed.pendingScopedExposure?.current).toBeUndefined();
     expect(f.reviewed.pendingChoice).toMatchObject({
       source: expect.stringContaining("p3_36.expose_installed_cards_review"),
       side: "runner", stateVersion: f.reviewed.stateVersion,
@@ -162,4 +165,137 @@ it("rejects a mismatched current Fort option before exposing any card (controlle
   expect(result.state).toEqual(snapshot);
   for (const side of ["runner", "corp"] as const)
     expect(getPlayerView(result.state, side)).toEqual(getPlayerView(snapshot, side));
+});
+
+import { projectChronicleSequences,readChosenExposureReceipt,bindChoiceSource,type GameState,type ScopedExposureReceipt } from "../../../packages/shared/src/index";
+import { scopedExposureVariants,secondScopePlay,assertScopeNative } from "./fixture";
+const scope="all_ice_single_fort" as const;
+const target=(index:number)=>({definitionId:449,serverId:"r1" as const,area:"ice" as const,index});
+const open={kind:"exposure",phase:"scopeSelection",scope,paidCredits:1} as const;
+const prevent = (reaction?:ScopedExposureReceipt["reaction"]):ScopedExposureReceipt=>({kind:"exposure",phase:"scopePrevention",scope,...(reaction&&{reaction})});
+const review=(targets:ReturnType<typeof target>[],reaction?:ScopedExposureReceipt["reaction"]):ScopedExposureReceipt=>({kind:"exposure",phase:"scopeReview",scope,targets,...(reaction&&{reaction})});
+const done={kind:"exposure",phase:"scopeClosed",scope} as const;
+it.each([false,true])("Scope common receipt on actual duplicate-definition ICE, separate payment=%s",(paid)=>{
+ const f=scopedExposureMinimal(paid);assertScopeNative(f.s,f.done,paid?[open,prevent(),prevent({decision:"use",sourceDefinitionId:114,paidCredits:1}),review([target(1)],{decision:"pass"}),done]:[open,review([target(0),target(1)]),done]);
+ expect(f.opened.pendingScopedExposure?.origin).toMatchObject({sourceCardId:f.source,sourceDefinitionId:1071,actionId:f.playOffer.actionId,originStateVersion:f.opened.stateVersion,turnSerial:f.s.turnSerial,paidCredits:1});
+});
+it.each(["rez","allPrevented","empty","known"] as const)("Scope actual %s terminal path",mode=>{
+ const f=scopedExposureVariants(mode);const pay={decision:"use",sourceDefinitionId:114,paidCredits:1} as const;
+ const zero:ScopedExposureReceipt={kind:"exposure",phase:"scopeResolved",scope,targets:[]};
+ const expected=mode==="rez"?[open,prevent(),prevent({decision:"rez",sourceDefinitionId:114,paidCredits:0}),prevent(pay),review([target(1)],{decision:"pass"}),done]:mode==="allPrevented"?[open,prevent(),prevent(pay),{...zero,reaction:pay} as ScopedExposureReceipt]:mode==="empty"?[open,zero]:[open,review([target(0)]),done];
+ assertScopeNative(f.s,f.done,expected);
+ expect(f.done.pendingScopedExposure).toBeUndefined();expect(f.done.pendingChoice).toBeUndefined();
+ expect(f.done.corp.credits).toBe(f.s.corp.credits-(mode==="rez"?1:mode==="allPrevented"?2:0));
+ expect(f.done.runner.credits).toBe(f.s.runner.credits-1);
+ for(const state of f.steps)if(state.pendingChoice){const visible=getPlayerView(state,state.pendingChoice.side).pendingChoice;expect(JSON.stringify(visible)).not.toContain("scopedExposureOrigin");expect(JSON.stringify(visible)).not.toContain("scopedExposureSelection");expect(JSON.stringify(visible)).not.toContain("exposureChronicle");}
+});
+function rejectedScope(state:GameState,id:string,message:string){
+ const choice=state.pendingChoice!,action=getLegalActions(state,choice.side).find(a=>a.type==="resolve_choice")!;
+ expect(action).toBeDefined();expect(choice.options.some(o=>o.id===id)).toBe(true);
+ const snapshot=structuredClone(state);const result=applyAction(state,{matchId:state.matchId,side:choice.side,actionId:action.actionId,clientKnownStateVersion:state.stateVersion,selectedChoices:{choiceId:choice.choiceId,selectedOptionIds:[id]}});
+ expect(result.ok).toBe(false);if(!result.ok)expect(result.error).toEqual({code:"ERR_INVALID_TARGET",message});
+ expect(result.state).toEqual(snapshot);expect(state).toEqual(snapshot);expect(hashState(result.state)).toBe(hashState(snapshot));
+ for(const side of ["runner","corp"] as const)expect(getPlayerView(result.state,side)).toEqual(getPlayerView(snapshot,side));
+}
+it("two actual same-definition plays stay distinct; wrong older source fails at current owner",()=>{
+ const first=scopedExposureMinimal(true,491,true),second=secondScopePlay(first);
+ expect(second.source).not.toBe(first.source);expect(second.opened.runner.heap).toContain(first.source);expect(second.opened.runner.heap).toContain(second.source);
+ const normal=choose(second.opened,"runner","fort_rd"),reviewed=choose(normal,"corp","pass"),finished=choose(reviewed,"runner","done");
+ expect(finished.pendingChoice).toBeUndefined();assertReplay(first.s,finished);
+ const twin=structuredClone(second.opened);twin.pendingChoice!.sourceCardInstanceId=first.source;
+ rejectedScope(twin,"fort_rd","scoped_exposure_selection_origin_invalid");
+ const changed=structuredClone(second.opened);changed.pendingScopedExposure!.origin!.actionId=first.playOffer.actionId;changed.pendingChoice!.scopedExposureOrigin!.actionId=first.playOffer.actionId;
+ rejectedScope(changed,"fort_rd","scoped_exposure_origin_invalid");
+ const wrongResponse=structuredClone(normal);wrongResponse.pendingChoice!.source=bindChoiceSource("corp.expose_prevention",{targetCardId:first.other,sourceCardId:first.source,sourceDefinitionId:1071,scope:"any_installed"});
+ rejectedScope(wrongResponse,"pass","scoped_exposure_prevention_binding_invalid");
+ const wrongReview=structuredClone(reviewed);wrongReview.pendingChoice!.source=bindChoiceSource("p3_36.expose_installed_cards_review",{targetCardIds:[first.other],sourceCardId:first.source,sourceDefinitionId:1071,stateVersion:wrongReview.stateVersion});
+ rejectedScope(wrongReview,"done","scoped_exposure_review_binding_invalid");
+ const later=getPlayerView(finished,"runner").publicEvents.filter(e=>e.stateVersionAfter>first.s.stateVersion);
+ expect(projectChronicleSequences(later).sequences).toHaveLength(2);
+});
+it("current scope mutations reject before actual selection, prevention or review (synthetic binding fault)",()=>{
+ const f=scopedExposureMinimal(true);
+ const version=structuredClone(f.opened);version.pendingChoice!.exposureChronicle!.lastReportedStateVersion!-=1;
+ expect(hashState(version)).not.toBe(hashState(f.opened));rejectedScope(version,"fort_r1","scoped_exposure_choice_origin_invalid");
+ const turn=structuredClone(f.opened);turn.pendingScopedExposure!.origin!.turnSerial+=1;rejectedScope(turn,"fort_r1","scoped_exposure_origin_invalid");
+ const scopeChanged=structuredClone(f.opened);scopeChanged.pendingScopedExposure!.origin!.profile="one_card_each_of_distinct_forts";rejectedScope(scopeChanged,"fort_r1","scoped_exposure_origin_invalid");
+ const response=structuredClone(f.selected);response.pendingChoice!.source=bindChoiceSource("corp.expose_prevention",{targetCardId:f.outer,sourceCardId:f.source,sourceDefinitionId:1071,scope:"any_installed"});
+ rejectedScope(response,"pass","scoped_exposure_prevention_binding_invalid");
+ const old=structuredClone(f.selected);delete old.pendingScopedExposure!.origin;delete old.pendingChoice!.scopedExposureOrigin;
+ rejectedScope(old,"pass","scoped_exposure_origin_invalid");
+ const missingBatch=structuredClone(f.selected);delete missingBatch.pendingScopedExposure;delete missingBatch.pendingChoice!.scopedExposureOrigin;
+ expect(missingBatch.pendingChoice!.scopedExposureSelection).toBeDefined();rejectedScope(missingBatch,"pass","scoped_exposure_origin_invalid");
+ const legacyLooking=structuredClone(missingBatch);delete legacyLooking.pendingChoice!.scopedExposureSelection;
+ rejectedScope(legacyLooking,"pass","scoped_exposure_origin_invalid");
+ for(const field of ["origin","cursor","slot","selection"] as const){
+   const corrupted=structuredClone(f.selected);
+   const object=field==="origin"?corrupted.pendingChoice!.scopedExposureOrigin!:field==="cursor"?corrupted.pendingChoice!.exposureChronicle!:field==="slot"?corrupted.pendingChoice!.scopedExposureSelection!.slots[0]!:corrupted.pendingChoice!.scopedExposureSelection!;
+   Object.assign(object,{contradictoryExtra:"must-not-be-erased"});
+   expect(hashState(corrupted)).not.toBe(hashState(f.selected));rejectedScope(corrupted,"pass","scoped_exposure_choice_origin_invalid");
+ }
+ const canonical=structuredClone(f.selected);delete canonical.pendingScopedExposure!.chronicle;delete canonical.pendingChoice!.scopedExposureOrigin;delete canonical.pendingChoice!.scopedExposureSelection;delete canonical.pendingChoice!.exposureChronicle;
+ expect(hashState(canonical)).toBe(hashState(f.selected));rejectedScope(canonical,"pass","scoped_exposure_origin_invalid");
+ const invalidStep=structuredClone(f.selected);invalidStep.pendingScopedExposure!.chronicle!.step=-1;invalidStep.pendingChoice!.exposureChronicle!.step=-1;
+ expect(hashState(invalidStep)).not.toBe(hashState(f.selected));rejectedScope(invalidStep,"pass","scoped_exposure_origin_invalid");
+ const slot=structuredClone(f.selected);slot.pendingScopedExposure!.remaining[0]!.index=0;
+ rejectedScope(slot,"pass","scoped_exposure_target_slot_changed");
+ const close=structuredClone(f.reviewed);close.pendingChoice!.source=bindChoiceSource("p3_36.expose_installed_cards_review",{targetCardIds:[f.inner],sourceCardId:f.source,sourceDefinitionId:1071,stateVersion:close.stateVersion});
+ rejectedScope(close,"done","scoped_exposure_review_binding_invalid");
+});
+
+it("N1 actual offered heap grant scope play and continuations (positive grip control)",()=>{
+ const grip=scopedExposureMinimal(true);expect(grip.opened.runner.heap).toContain(grip.source);
+ expect(grip.opened.pendingScopedExposure!.origin).not.toHaveProperty("heapPlayGrantSourceId");
+ expect(grip.opened.pendingScopedExposure!.origin).not.toHaveProperty("heapPlayGrantDefinitionId");
+ const f=scopedExposureMinimal(true,491,false,true);
+ expect(f.playOffer.payload).toMatchObject({runnerHeapTopPlayGrantSourceId:f.grant,runnerHeapTopPlayGrantDefinitionId:1300});
+ expect(f.opened.specialZones?.removedFromGame).toContain(f.source);
+ expect(f.opened.cardInstances[f.source]?.playedFromHeapTurnSerial).toBe(f.s.turnSerial);
+ expect(f.opened.pendingScopedExposure!.origin).toMatchObject({heapPlayGrantSourceId:f.grant,heapPlayGrantDefinitionId:1300,actionId:f.playOffer.actionId,turnSerial:f.s.turnSerial,sourceCardId:f.source});
+ expect(f.opened.eventLog.at(-1)!.publicPayload).toMatchObject({actionCostClicks:1,turnActionOrdinalStart:1,turnActionOrdinalEnd:1,runnerHeapTopPrepRemoved:true});
+ expect(f.done.pendingChoice).toBeUndefined();
+ expect(f.done.runner.credits).toBe(f.s.runner.credits-1);expect(f.done.corp.credits).toBe(f.s.corp.credits-1);
+ for(const side of ["runner","corp"] as const)for(const e of getPlayerView(f.done,side).publicEvents.filter(e=>e.stateVersionAfter>f.s.stateVersion)){
+   const parts=JSON.stringify(e.publicPayload.chronicleParts);expect(parts).not.toContain(f.grant!);expect(parts).not.toContain(f.source);expect(parts).not.toContain("heapPlayGrant");
+ }
+ assertScopeNative(f.s,f.done,[open,prevent(),prevent({decision:"use",sourceDefinitionId:114,paidCredits:1}),review([target(1)],{decision:"pass"}),done]);
+});
+
+it("N1 true Heap grant zero result and actual same-turn older RFG source rejection",()=>{
+ const zero=scopedExposureVariants("empty",true);
+ assertScopeNative(zero.s,zero.done,[open,{kind:"exposure",phase:"scopeResolved",scope,targets:[]}]);
+ expect(zero.done.pendingScopedExposure).toBeUndefined();expect(zero.done.specialZones?.removedFromGame).toContain(zero.source);
+ const first=scopedExposureMinimal(true,491,true,true),second=secondScopePlay(first);
+ expect(second.source).not.toBe(first.source);expect(second.playOffer.payload?.runnerHeapTopPlayGrantSourceId).toBe(first.grant);
+ expect(second.opened.specialZones?.removedFromGame).toContain(first.source);expect(second.opened.specialZones?.removedFromGame).toContain(second.source);
+ expect(second.opened.cardInstances[first.source]?.playedFromHeapTurnSerial).toBe(second.opened.turnSerial);
+ expect(second.opened.cardInstances[second.source]?.playedFromHeapTurnSerial).toBe(second.opened.turnSerial);
+ expect(second.opened.eventLog.at(-1)!.publicPayload).toMatchObject({actionCostClicks:1,turnActionOrdinalStart:2,turnActionOrdinalEnd:2});
+ const prevention=choose(second.opened,"runner","fort_rd"),reviewed=choose(prevention,"corp","pass"),finished=choose(reviewed,"runner","done");
+ assertReplay(first.s,finished);
+ const old=structuredClone(second.opened);old.pendingChoice!.sourceCardInstanceId=first.source;
+ rejectedScope(old,"fort_rd","scoped_exposure_selection_origin_invalid");
+ const wrongAction=structuredClone(second.opened);wrongAction.pendingScopedExposure!.origin!.actionId=first.playOffer.actionId;wrongAction.pendingChoice!.scopedExposureOrigin!.actionId=first.playOffer.actionId;
+ rejectedScope(wrongAction,"fort_rd","scoped_exposure_origin_invalid");
+ const oldResponse=structuredClone(prevention);oldResponse.pendingChoice!.source=bindChoiceSource("corp.expose_prevention",{targetCardId:first.other,sourceCardId:first.source,sourceDefinitionId:1071,scope:"any_installed"});
+ rejectedScope(oldResponse,"pass","scoped_exposure_prevention_binding_invalid");
+ const oldReview=structuredClone(reviewed);oldReview.pendingChoice!.source=bindChoiceSource("p3_36.expose_installed_cards_review",{targetCardIds:[first.other],sourceCardId:first.source,sourceDefinitionId:1071,stateVersion:oldReview.stateVersion});
+ rejectedScope(oldReview,"done","scoped_exposure_review_binding_invalid");
+});
+it("N1 disallows unproven RFG, stale turn, inactive or changed private heap grant before current selection/response",()=>{
+ const f=scopedExposureMinimal(true,491,false,true);
+ const missing=structuredClone(f.opened);delete missing.pendingScopedExposure!.origin!.heapPlayGrantSourceId;delete missing.pendingScopedExposure!.origin!.heapPlayGrantDefinitionId;delete missing.pendingChoice!.scopedExposureOrigin!.heapPlayGrantSourceId;delete missing.pendingChoice!.scopedExposureOrigin!.heapPlayGrantDefinitionId;
+ expect(hashState(missing)).not.toBe(hashState(f.opened));rejectedScope(missing,"fort_r1","scoped_exposure_origin_invalid");
+ const stale=structuredClone(f.opened);stale.cardInstances[f.source]!.playedFromHeapTurnSerial!-=1;
+ rejectedScope(stale,"fort_r1","scoped_exposure_origin_invalid");
+ const changedGrant=structuredClone(f.selected);changedGrant.pendingScopedExposure!.origin!.heapPlayGrantSourceId=f.source;changedGrant.pendingChoice!.scopedExposureOrigin!.heapPlayGrantSourceId=f.source;
+ expect(hashState(changedGrant)).not.toBe(hashState(f.selected));rejectedScope(changedGrant,"pass","scoped_exposure_origin_invalid");
+ const inactive=structuredClone(f.selected);inactive.cardInstances[f.grant!]!.faceup=false;
+ rejectedScope(inactive,"pass","scoped_exposure_origin_invalid");
+ const unsupported=structuredClone(f.selected);delete unsupported.cardInstances[f.source]!.playedFromHeapTurnSerial;
+ rejectedScope(unsupported,"pass","scoped_exposure_origin_invalid");
+ const mirrorOnly=structuredClone(f.selected);mirrorOnly.pendingChoice!.scopedExposureOrigin!.heapPlayGrantDefinitionId=1071;
+ expect(hashState(mirrorOnly)).not.toBe(hashState(f.selected));rejectedScope(mirrorOnly,"pass","scoped_exposure_choice_origin_invalid");
+ const halfPair=structuredClone(f.selected);delete halfPair.pendingChoice!.scopedExposureOrigin!.heapPlayGrantDefinitionId;
+ expect(hashState(halfPair)).not.toBe(hashState(f.selected));rejectedScope(halfPair,"pass","scoped_exposure_choice_origin_invalid");
 });

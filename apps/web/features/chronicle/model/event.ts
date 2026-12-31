@@ -14,7 +14,7 @@ import { groupLabelFor } from "./grouping";
 import { applyCounterDetails } from "./counters";
 import { applyInstallationDetails } from "./installation";
 import { citySurveillanceChronicleDetails } from "./card-summary";
-import { hasStackInspectionPrimary, formatChronicleResultList, stackInspectionLocalActionUse, revealedStackInstallLocalActionUse, hasChosenExposureClaim, hasHqBreachExposureClaim, chosenExposureLocalActionUse } from "./result-list";
+import { hasStackInspectionPrimary, formatChronicleResultList, formatExposureReaction, stackInspectionLocalActionUse, revealedStackInstallLocalActionUse, hasChosenExposureClaim, hasHqBreachExposureClaim, chosenExposureLocalActionUse } from "./result-list";
 import { chronicleSequencePresentation } from "./sequence-presentation";
 
 export function formatChronicleEvent(
@@ -117,13 +117,18 @@ export function formatChronicleEvent(
     if (currentAction) ordinary.actionUse=currentAction;
     else delete ordinary.actionUse;
     if (!plan && breachPrimary && claims?.chosenExposurePrimary?.receipt.kind==="exposure" && claims.chosenExposurePrimary.receipt.phase==="breachClosed") return ordinary;
+    const independentReaction = sequence.resultLists.reactionByEvent.get(event.eventId);
+    const reactionItem = independentReaction ? formatExposureReaction(independentReaction,normalized.cardPresentationsById,t) : undefined;
     if (!plan) return {
       id:String(event.eventId),category:"system",importance:"important",visibility:"redacted",
       diagnostic:chosenExposure?"chosen-exposure-invalid":"revealed-stack-install-invalid",hasProjectedOutcome:true,
       title:t("panel.sequenceInvalid",{eventId:event.eventId}),chips:[],cardDetailLines:[],groupLabel:t("category.system"),
       ...(currentAction && {actionUse:currentAction}),
       ...(!ordinary.diagnostic && (ordinary.hasProjectedOutcome===true || (breachPrimary && currentAction)) && {description:ordinary.title}),
-      ...(!ordinary.diagnostic && ordinary.resultLines?.length && {resultLines:ordinary.resultLines}),
+      ...((reactionItem || (!ordinary.diagnostic && ordinary.resultLines?.length)) && {resultLines:[
+        ...(reactionItem ? [{key:"exposure:reaction",text:reactionItem.title,cardDefinitionIds:reactionItem.cardDefinitionId===undefined?[]:[reactionItem.cardDefinitionId]}] : []),
+        ...(!ordinary.diagnostic ? ordinary.resultLines??[] : []),
+      ]}),
     };
     const item = formatChronicleResultList(plan,normalized.cardPresentationsById,t);
     return {...item,...(currentAction && {actionUse:currentAction}),

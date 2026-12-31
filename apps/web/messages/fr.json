@@ -3789,6 +3789,8 @@
       "measurementPrepared": "Mesure de {server}, glace {position} ({target}) préparée ; {amount} en force lors de la première rencontre de la cible au prochain piratage",
       "measurementReplaced": "Mesure de {server}, glace {position} ({target}) remplacée ; {amount} en force lors de la première rencontre de la cible au prochain piratage",
       "exposurePriorObservation": "Autre observation publique : {card} à {location}",
+      "scopePreventionPassed": "Corpo : a renoncé à la prévention",
+      "scopeReviewFinished": "Consultation des cartes exposées terminée",
       "exposureReviewOpen": "Consultation des cartes exposées en cours",
       "exposureSelectionOpen": "Sélection des cartes à exposer en attente",
       "exposureFortSelectionOpen": "Sélection du fort de données en attente",

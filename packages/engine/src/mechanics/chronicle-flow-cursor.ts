@@ -38,9 +38,9 @@ export function reportChronicleFlowCursor(
 
 export function reportExposure(
   state: GameState, action: LegalAction, cursor: ChronicleFlowCursor,
-  sourceDefinitionId: CardDefinitionId, phase: ExposureReceiptPhase, targets?: ExposureTarget[], breach?: NonNullable<LegalAction["exposureChronicle"]>["breach"],
+  sourceDefinitionId: CardDefinitionId, phase: ExposureReceiptPhase, targets?: ExposureTarget[], breach?: NonNullable<LegalAction["exposureChronicle"]>["breach"], scopeReceipt?: NonNullable<LegalAction["exposureChronicle"]>["scopeReceipt"],
 ): void {
-  action.exposureChronicle = { cursor: reportChronicleFlowCursor(state, cursor), sourceDefinitionId, phase, ...(targets !== undefined && { targets }), ...(breach !== undefined && {breach}) };
+  action.exposureChronicle = { cursor: reportChronicleFlowCursor(state, cursor), sourceDefinitionId, phase, ...(targets !== undefined && { targets }), ...(breach !== undefined && {breach}), ...(scopeReceipt !== undefined && {scopeReceipt}) };
 }
 
 export function reportFreeMaintenance(
