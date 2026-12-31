@@ -81,6 +81,7 @@ export type RunnerDefenseSignals = {
   handSize: number;
   minimumHandBuffer: number;
   nextCorpTurnBufferTarget?: number;
+  nextCorpTurnPartialTagClearIds?: string[];
   nextCorpTurnTagProtectionActionIds?: string[];
   nextCorpTurnCapacityInstallActionIds?: string[];
   nextCorpTurnGripPreservation?: true;

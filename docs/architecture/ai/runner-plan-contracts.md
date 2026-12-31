@@ -79,6 +79,18 @@ Der Plan endet, sobald:
 
 ## 2. `runner.pressure_central`
 
+Beim letzten Klick kann ein kostenloser Stopp vom vorigen Runnerzug noch
+als beobachtet gelten. Dafür muss die öffentliche Ereignisfolge lückenlos
+den Basisrun, das kostenlose Rez und das Runende durch genau diese
+Subroutine belegen. Dazwischen darf der Konzern nur die später vollständig
+für die Umlenkungen ausgegebenen Credits beschaffen, regulär ziehen und
+gegebenenfalls abwerfen. Jede Umlenkung braucht ihre öffentliche Zahlung,
+die sichtbare Quelle und ein belegtes Runende. Die eng begrenzte Prüfung in
+`central-probe-outcome.ts` gilt bei einer unbekannten, ungedeckten
+ICE-Position, unbekanntem Zugriffsertrag und leerer Konzernkasse. Sie
+erschließt keine verdeckte Kartenidentität. Bei Lücken oder zusätzlicher
+Wirkung bleibt die erneute Probe verfügbar.
+
 Wenn der Runner die erste Karte in F&E liegen lässt und bei einem späteren
 Zugriff desselben Runs eine tiefere Karte stiehlt oder trasht, bleibt die
 Entscheidung über die erste Karte gültig. Voraussetzung ist die weiterhin
@@ -4666,6 +4678,14 @@ unverändert.
 
 ## 7. `runner.defense_and_recovery`
 
+Droht im nächsten Konzernzug mehr Schaden als die Hand auffängt und
+ist vollständiger Tag-Abbau unerreichbar, kann die aktuelle Ziehaktion
+Vorrang vor einem einzelnen Tag-Abbau erhalten. Nur für die gegenwärtige
+legale Teilreduktion mit bekannten Kosten und ohne anderweitige Zuordnung
+gilt `runner_partial_tag_clear_deferred_for_next_corp_turn_buffer`. Mit
+erreichter Handreserve oder ohne produktive Ziehaktion entfällt dieser
+Aufschub. Andere ungedeckte Aktionen bleiben diagnostizierbar.
+
 Eine normale Reparatur, die ausschließlich die kanonische
 Schadensprävention derselben eigenen Quelle wiederherstellt, gehört
 ebenfalls Defense. Bei vollständigem nativen Reparaturangebot ohne
@@ -6794,6 +6814,16 @@ Credit, die finanzierte Alternative, den aktuellen Plan und die echte
 Engine-Auflösung einschließlich Replay.
 
 ## 9. `runner.expose_information`
+
+Installiert der Konzern vor dem endgültigen Runerfolg ein weiteres ICE,
+kann die neue Smarteye-Entscheidung beim laufenden Run verbleiben. Der
+aktive Ausführungsplan muss die letzte Bewegung und die lückenlose
+öffentliche Folge bis zur Installation am selben Fort tragen. Eröffnung
+und Bestätigung müssen dieselbe sichtbare aktive Reservequelle mit dem
+passenden Installationsfenster belegen. Beide Angebote müssen auf die
+erste, noch nicht aktivierte Installation zeigen. Eine verdeckte Auswahl
+wird dafür nicht gelesen. Fehlt diese Bindung, begründet die Installation
+keine Zuständigkeit.
 
 Eine aktuell gebundene Installation kann einen unabhängigen Informations-
 und Verteidigungszweck haben. Fehlender Informationsgewinn sperrt keine

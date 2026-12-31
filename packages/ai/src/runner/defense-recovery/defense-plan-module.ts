@@ -701,6 +701,21 @@ export function runnerDefenseDeferredHandBufferDispositions(params: {
       if (supportInstallDeferred) {
         evidenceCode =
           "runner_defense_support_install_deferred_until_survival_buffer";
+      } else if (
+        semanticActionType === "tag.remove" &&
+        candidate.stateVersion === params.stateVersion &&
+        params.signals.nextCorpTurnBufferTarget !== undefined &&
+        params.signals.handSize < params.signals.nextCorpTurnBufferTarget &&
+        params.signals.nextCorpTurnPartialTagClearIds?.includes(actionId) &&
+        candidates.some((head) =>
+          params.signals.handBufferActionIds?.includes(head.candidate.actionId)
+        ) &&
+        !params.independentlyOwnedActionIds.has(actionId) &&
+        !params.actionDispositions?.some((entry) => entry.actionId === actionId) &&
+        currentRunnerTagReduction(candidate, params.signals.activeTags) > 0 &&
+        currentRunnerTagReduction(candidate, params.signals.activeTags) < params.signals.activeTags
+      ) {
+        evidenceCode = "runner_partial_tag_clear_deferred_for_next_corp_turn_buffer";
       } else if (params.signals.preserveHandBeforeIncompleteTagClear) {
         if (semanticActionType === "tag.remove") {
           evidenceCode = "runner_tag_clear_deferred_until_survival_buffer";
