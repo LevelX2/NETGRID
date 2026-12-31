@@ -174,22 +174,15 @@ beschrieben. Auf dem Server läuft dafür kein zusätzlicher Netzwerkdienst.
 
 ## Dauerbetrieb auf dem Ubuntu-VPS
 
-Die gemeinsame Adresse für Administrator und Spieler lautet
-[https://netgrid-game.de/](https://netgrid-game.de/).
-Für die Hauptadresse und `www.netgrid-game.de` gilt das gemeinsame
-Zertifikat `netgrid-game.de`. Das eigene Zertifikat für
-`vmd216724.contaboserver.net` weiter erneuern. Beide Nebenadressen
-leiten HTTPS-Aufrufe per GET und HEAD mit 302 auf die Hauptadresse
-weiter. Pfad und Abfrage bleiben erhalten. Für alte Einladungen die
-Weiterleitung ohne eigenes Fragment belassen, damit der Browser
-`#invite=…` übernimmt. Nach dem Wechsel ist eine neue Anmeldung nötig.
-Beide NETGRID-Dienste verwenden ausschließlich die Hauptadresse als Origin.
-Bei einer Neuinstallation vor dem Aktivieren der vollständigen Vorlage
-beide Zertifikate über den HTTP-Webroot bereitstellen.
+Beide NETGRID-Dienste benötigen dieselbe öffentliche HTTPS-Adresse als
+`NETGRID_WEB_BASE_URL`. Alle Namen in der erzeugten nginx-Konfiguration
+mit den DNS-Einträgen und Zertifikaten der Installation abgleichen.
+Vor dem Aktivieren der vollständigen Vorlage die Zertifikate über den
+HTTP-Webroot bereitstellen. Bei Weiterleitungen Pfad und Abfrage erhalten.
+Kein eigenes Fragment setzen, damit der Browser `#invite=…` übernimmt.
+Nach einem Wechsel der Hauptadresse ist eine neue Anmeldung nötig.
 
 Anmeldung, Codeeinlösung und Passwortwechsel laufen direkt im Browser.
-Der frühere Windows-Starter und der lokale Vertrauenseintrag für
-`127.0.0.1` wurden entfernt.
 Der lokale Windows-Entwicklungsbetrieb bleibt getrennt.
 
 | Dienst         | Bindung auf dem VPS                | Aufgabe                                                             |
@@ -198,38 +191,19 @@ Der lokale Windows-Entwicklungsbetrieb bleibt getrennt.
 | nginx          | 127.0.0.1:18443                    | VPS-interner Healthcheck und Weiterleitung                          |
 | netgrid-web    | 127.0.0.1:19124                    | Next.js, Kartenkatalog, Kartenbilder und Deckeditor                 |
 | netgrid-server | 127.0.0.1:19125                    | Spiel, Konten, Standarddecks, Replays und `/ws`                     |
-| Postfix        | 127.0.0.1:25 und 95.111.247.158:25 | Lokaler Systemmailversand und begrenzter öffentlicher Mailempfang   |
-| Postfix        | 95.111.247.158:587                 | Authentifizierter Kontaktmailversand mit STARTTLS                   |
+| Postfix        | 127.0.0.1:25                       | Optionaler lokaler SMTP-Versand                                    |
 
-Die Dienste starten über systemd. Das Drop-in `30-origin.conf` setzt
-für beide NETGRID-Dienste `NETGRID_WEB_BASE_URL=https://netgrid-game.de`.
-Der Spielserver vertraut den von nginx gesetzten Clientadressen zur
-Begrenzung von Anfragen. Beide internen Ports bleiben auf Loopback.
-Die Firewall erlaubt SSH, HTTP und HTTPS sowie SMTP auf der öffentlichen
-IPv4-Adresse für den begrenzten Mailempfang. Port 587 ist auf `eth0` für den
-authentifizierten Kontaktmailversand freigegeben.
+Beide NETGRID-Dienste über systemd starten und ihre Ports nur auf Loopback
+binden. Der Spielserver verwendet die von nginx gesetzten Clientadressen
+zur Begrenzung von Anfragen. Ein öffentlicher SMTP-Zugang ist für den
+[Einladungsversand](#postfix-für-einladungen) nicht erforderlich.
 
 Für den [Ticketversand](../architecture/live-match/github-bug-reporting-plan.md)
-gilt auf dem VPS zusätzlich die Netzsperre von `netgrid-server.service`.
-`IPAddressDeny=any` und die Freigabe für Loopback bleiben bestehen.
-`/etc/systemd/system/netgrid-server.service.d/90-github-api.conf` erlaubt
-zusätzlich die Netze aus dem Feld `api` der [GitHub-Metadaten](https://api.github.com/meta).
-Vor jedem Dienststart lädt `ExecStartPre` die Regeln aus
-`/etc/netgrid/github-api.nft` für die aktuelle Cgroup des Spielservers.
-Die beiden nftables-Tabellen `netgrid_server_github` für IPv4 und IPv6
-beschränken ausgehenden Verkehr außerhalb von Loopback auf TCP-Port 443.
-Beide Dateien bei einer Neueinrichtung gemeinsam übernehmen.
-
-Die Netzliste ist ein Stand vom 21.12.2026. Bei der Wartung und bei
-`github_issue_unconfirmed` die [veränderlichen GitHub-Netze](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-githubs-ip-addresses)
-mit `systemctl show netgrid-server -p IPAddressAllow -p IPAddressDeny`
-abgleichen. Die aktuelle DNS-Antwort allein deckt wechselnde Ziele nicht ab.
-Mit `sudo nft list table ip netgrid_server_github` und derselben Abfrage für
-`ip6` die Portbegrenzung prüfen. Nach Änderungen der Netzliste
-`sudo systemd-analyze verify netgrid-server.service` und
-`sudo systemctl daemon-reload` ausführen. Die Verbindung unter den
-Netzwerkregeln der Dienst-Cgroup prüfen. Ein Abruf als Dienstbenutzer
-in einer SSH-Sitzung allein erfasst diese Regeln nicht.
+muss der Spielserver die GitHub-API über HTTPS erreichen. Bei eingeschränktem
+Netzzugang die freigegebenen Netze mit dem Feld `api` der
+[GitHub-Metadaten](https://api.github.com/meta) abgleichen. Die Verbindung
+unter den Netzwerkregeln des Dienstes prüfen. Eine einzelne DNS-Antwort
+oder ein Abruf aus einer SSH-Sitzung genügt dafür nicht.
 
 Beim Stoppen von `netgrid-web` leitet `runtime.mjs web` das `SIGTERM` von
 systemd an Next.js weiter. Next.js beendet sich danach mit Code 143.
@@ -307,9 +281,8 @@ einer Erneuerung neu. Für die Funktionsprüfung
 `sudo certbot renew --dry-run --run-deploy-hooks` verwenden.
 
 Unter `/opt/netgrid` zeigen `current` und `node` auf versionierte
-Programmverzeichnisse. Ab Protokoll 3 liegt die vollständige Spielbildauswahl unveränderlich in `/opt/netgrid/game-assets/game/<indexSha256>`. Der Webstart ermittelt sie aus dem signierten Paket und prüft sämtliche Bindungen. Historische Protokoll-2-WebP-Dateien liegen weiterhin schreibgeschützt in `images-11717`, für Maintenance Window in `images-11793`,
-für Repeat Intrusion Patterns in `images-12011` und für Chrysalid Matrix in
-`images-12071`. Die Laufzeitdaten unter
+Programmverzeichnisse. Ab Protokoll 3 liegt die vollständige Spielbildauswahl unveränderlich in `/opt/netgrid/game-assets/game/<indexSha256>`. Der Webstart ermittelt sie aus dem signierten Paket und prüft sämtliche Bindungen. Für Rückkehrversionen die benötigten Bildbestände erhalten.
+Die Laufzeitdaten unter
 `/var/lib/netgrid` gehören dem Dienstkonto `netgrid`. Der Spielserver
 erhält den beständigen Token-Salt aus der nur für root lesbaren Datei
 `/etc/netgrid/server.env`. Ein Update muss die Laufzeitdaten und
@@ -530,7 +503,7 @@ die Wiederherstellung bestätigen. Bei bestehender Sperre prüft das Kommando
 den laufenden Build und die Spielstände erneut und gibt die Uhren frei.
 Erst anschließend den Planer wieder starten. Den Marker nie von Hand entfernen.
 
-#### Abbruch vor dem Umschalten von Build 12913 auf 13079
+#### Abbruch beim Vergleich der Sicherung
 
 Bei `web_update_step_failed backup` und `switch_failed` zuerst prüfen, ob
 Sicherung und Manifest vorliegen. Die Phase `backup` umfasst auch den
@@ -540,13 +513,10 @@ Zur Diagnose beide `storage-admin.mjs update-probe` als Dienstnutzer mit
 richten. Beide Programme prüfen jeweils eine eigene Kopie. Nur Anzahlen
 und die Gleichheit von `players`, `matches` und `bindings` ausgeben.
 
-Beim Wechsel 12913 → 13079 stimmten `players` und alle zwölf Einträge in
-`matches` überein. Beide Versionen meldeten null Konflikte. Build 13079
-nimmt jedoch [sieben zusätzliche Felder](../../apps/server/src/update-snapshot.ts#L74)
-für Unterbrechungen und Abwesenheit in `bindings` auf. Auch unbelegte Felder
-erscheinen im JSON-Array als `null`. Schon eine offene Partie führt so zu
-verschiedenen Prüfwerten. Der Planer vergleicht sie erst nach dem Dienststopp.
-Den Vergleich beibehalten und vor dem nächsten Versuch
+Neue Felder in `bindings` können selbst bei unbelegten Werten als `null`
+im JSON-Array erscheinen. Damit können sich die Prüfwerte für offene
+Partien trotz gleicher Spieler und Partien unterscheiden. Den Vergleich
+beibehalten und vor dem nächsten Versuch
 [alle Partien auslaufen lassen](#vorbereitung-und-termin).
 
 ### Manueller Versionswechsel
@@ -573,27 +543,11 @@ Den Vergleich beibehalten und vor dem nächsten Versuch
    auch ohne lokale Includes anlegen und zusammen mit ihren Dateien
    root-geschützt halten. Vollständige virtuelle Hosts
    gehören in `/etc/netgrid/nginx-http.d/*.conf` im `http`-Block.
-   Zusätzliche `location`-Blöcke für `https://netgrid-game.de` gehören in
-   `/etc/netgrid/nginx-server.d/*.conf` im HTTPS-Serverblock.
-
-   Für den bereits installierten Beta-Maildienst das vorhandene Fragment
-   `/opt/netgrid/beta-mail/beta.nginx` unverändert lassen. Es enthält einen
-   `location`-Block für `/_netgrid_beta/v1/`. Ein direktes Einbinden unter
-   `nginx-http.d` führt zu einem Konfigurationsfehler. Vor dem ersten
-   Wechsel die Einbindung als eigene Datei anlegen. Vorhandene lokale Regeln
-   zuerst abgleichen und Doppelungen vermeiden.
-
-   ```bash
-   sudo install -d -o root -g root -m 755 /etc/netgrid/nginx-{http,server}.d
-   sudo test -f /opt/netgrid/beta-mail/beta.nginx
-   sudo sh -ec 'set -C; umask 022; echo "include /opt/netgrid/beta-mail/beta.nginx;" > /etc/netgrid/nginx-server.d/beta-mail.conf'
-   ```
-
-   Die Paketvorlage behält den ACME-Pfad für `mail.netgrid-game.de` auf Port
-   80 bei. Nach dem Wechsel für `/_netgrid_beta/v1/requests` ohne Anmeldung
-   HTTP 401 mit dem JSON-Fehler `unauthorized` des Maildienstes prüfen.
+   Zusätzliche `location`-Blöcke gehören in `/etc/netgrid/nginx-server.d/*.conf`
+   im HTTPS-Serverblock. Lokale Includes vor dem Wechsel auf Doppelungen,
+   richtigen Kontext und Leserechte prüfen. Danach die eingebundenen Dienste
+   einschließlich ihrer Zugriffssperren getrennt testen.
    Die installierte `nginx.conf` muss [bytegenau zum Paket passen](#anmeldung-und-einladungen).
-   Weitere lokale Abweichungen vor dem Wechsel klären.
 
 3. Die geprüfte `release/contabo.conf` als reguläre, root-geschützte
    `/etc/netgrid/nginx.conf` installieren und `sudo nginx -t -c /etc/netgrid/nginx.conf`
@@ -638,16 +592,11 @@ speichern. Nach dem Start `idle`, die richtige Buildnummer und das Fehlen
 eines aktuellen Fehlers prüfen. Für den Zustand `manual` gilt das
 [Wiederherstellungsverfahren](#sicherung-prüfung-und-wiederanlauf).
 
-**Frühere Rückkehrstände**
+**Bildbestand bei der Rückkehr**
 
-Für Build `12071` aus `b6176b3ea` ist das vorherige Paket `12011`
-aus `fb59cf313` als Rückkehrversion dokumentiert. Beide
-Pakete verwenden SQLite-Schema 13 und dieselbe Zugangsschicht.
-Bei einer Rückkehr zusammen mit `current` auch den Link
-`/var/lib/netgrid/card-images/generated-chrysalid-matrix` auf
-`/opt/netgrid/images-12011/generated-chrysalid-matrix` zurückstellen.
-Nach einem Wechsel beide Sprachen über die Kartenbild-API gegen die
-SHA-256-Werte im zum Build gehörenden Bildmanifest prüfen.
+Bei älteren Installationen auch separat verknüpfte Bildverzeichnisse
+dem jeweiligen Build zuordnen. Nach einem Wechsel die Kartenbild-API
+gegen das zugehörige Bildmanifest prüfen.
 
 Im Katalog im Hochformat bis 600 CSS-Pixel einen Treffer antippen, die
 Vorschau am Griff aufziehen, durch die gefilterten Karten wischen und zur
@@ -667,21 +616,9 @@ bleibt unsichtbar. Eine falsche PIN lässt den Platz frei. Mit der richtigen
 PIN gelangen beide Spieler zur Bereitschaftsabfrage. Bei einer privaten
 Lobby nur den Link akzeptieren, bei einer öffentlichen den Listenbeitritt.
 
-Nach erfolgreichem Wechsel den eigens für dieses Update angelegten
-temporären Build- und Testordner auf dem VPS nach Pfad-, Inhalts- und
-Prozessprüfung entfernen. Die dauerhafte Freigabe vom 16.12.2026 gilt
-ausschließlich für diesen jeweiligen Ordner. Installierte Versionen,
-Paketarchive, Sicherungen und Laufzeitdaten bleiben erhalten.
-
-Zur Rückkehr zum Tunnelbetrieb mit
-Build `11721` beide Dienst-Origins auf `https://127.0.0.1:18443` setzen,
-`systemctl daemon-reload` ausführen und die Zugangsschicht
-`private-access-11721` mit `with-acme.conf` aktivieren. Dann ist die
-Anmeldung für externe Spieler nicht erreichbar. Für Browserzugriffe im
-Tunnelbetrieb müssten die lokale Weiterleitung und das Vertrauen in das
-geprüfte Loopback-Zertifikat erneut eingerichtet werden.
-Die zugehörigen Archive mit SHA-256-Prüfsummen liegen unter
-`/home/ubuntu/netgrid-packages/`.
+Temporäre Build- und Testverzeichnisse nur im freigegebenen Umfang nach
+Pfad-, Inhalts- und Prozessprüfung bereinigen. Installierte Versionen,
+Paketarchive, Sicherungen und Laufzeitdaten erhalten.
 
 Vor einem manuellen Wechsel den Abschluss aller offenen Partien und das Ende
 aktiver Spielverbindungen abwarten. Bei gleicher nginx-Konfiguration
@@ -954,10 +891,9 @@ CSRF erforderlich. Für sensible Vorgänge das Passwort des angemeldeten
 Admin-Kontos bestätigen. Die Bestätigung gilt einmalig für maximal 60 Sekunden.
 
 Unter **Profil → Administration → Backend öffnen → Status → Cleanup**
-die Aufbewahrung einstellen. Auf diesem VPS setzt
-`/etc/systemd/system/netgrid-server.service.d/40-cleanup.conf` bei fehlender
-Richtlinie `NETGRID_INITIAL_CLEANUP_RETENTION_DAYS=5` und
-`NETGRID_INITIAL_CLEANUP_VACUUM=true`. Der gespeicherte Wert hat Vorrang,
+die Aufbewahrung einstellen. Ohne gespeicherte Richtlinie gelten die
+Startwerte aus `NETGRID_INITIAL_CLEANUP_RETENTION_DAYS` und
+`NETGRID_INITIAL_CLEANUP_VACUUM`. Eine gespeicherte Richtlinie hat Vorrang,
 auch bei deaktivierter Automatik. Die [Bereinigung](netgrid-cleanup.md)
 läuft unabhängig von der Anmeldung. Die Anmeldung lädt das
 NETGRID-Logo und die vorhandene Startgrafik über eigene Bildpfade.
@@ -1006,7 +942,8 @@ Anforderung. Die Zuordnung zum Konto wird ab Build `11726` gespeichert.
 
 ### Postfix für Einladungen
 
-Für den NETGRID-VPS die folgenden Einstellungen nur dem Dienst
+Für den lokalen Versand die Beispieladressen durch eigene Adressen ersetzen
+und die folgenden Einstellungen nur dem Dienst
 `netgrid-server` über ein systemd-Drop-in außerhalb des Releaseverzeichnisses
 mitgeben. Die Aktivierung erfolgt beim nächsten freigegebenen Deployment.
 
@@ -1014,13 +951,13 @@ mitgeben. Die Aktivierung erfolgt beim nächsten freigegebenen Deployment.
 [Service]
 Environment=NETGRID_SMTP_HOST=127.0.0.1
 Environment=NETGRID_SMTP_PORT=25
-Environment=NETGRID_SMTP_FROM=einladung@netgrid-game.de
-Environment=NETGRID_SMTP_BOUNCE=bounces@netgrid-game.de
+Environment=NETGRID_SMTP_FROM=einladung@example.org
+Environment=NETGRID_SMTP_BOUNCE=bounces@example.org
 Environment=NETGRID_ACCOUNT_EMAIL=optional
 ```
 
 Für [E-Mail-Bestätigung und Passwort-Wiederherstellung](account-alpha-operations.md#e-mail-bestätigung-und-passwort-vergessen)
-gibt der NETGRID-VPS mit `optional` den Spielern die Wahl. `required` verlangt
+gibt `optional` den Spielern die Wahl. `required` verlangt
 bei der Registrierung eine bestätigte Adresse. `off` oder eine fehlende
 Variable lässt bei eingerichtetem SMTP nur den Einladungsversand aktiv.
 Beim Wechsel zuerst den Servercode, die Anmeldedateien, die nginx-Vorlage
@@ -1035,242 +972,17 @@ Versionswechsel neu starten. Ohne diese Einstellungen bleibt der Versand
 ausgeschaltet. Die [Bedienung und SMTP-Optionen](account-alpha-operations.md#einladungen-per-e-mail)
 gelten auch für andere Betreiber.
 
-Der SMTP-Zugang für Systemmails nimmt auf diesem VPS nur lokal über IPv4 an.
-Er übergibt die Mail an OpenDKIM (Selektor `ng202612`) und stellt extern über TLS zu.
-Für die Betriebsprüfung `systemctl is-active postfix@- opendkim`,
-`postfix check`, `opendkim-testkey -d netgrid-game.de -s ng202612 -vvv`
-und `postqueue -p` verwenden. Bei Problemen die lokalen Mailprotokolle
-prüfen. Postfix ordnet lokal erzeugte Rückläufer dem Dienstkonto
-`netgrid` zu. Der öffentliche Empfang ist ein separat eingeschränkter
-SMTP-Dienst; er erlaubt keinen externen Versand von Einladungen oder
-anderen Nachrichten an beliebige Empfänger.
+Für die Betriebsprüfung die Erreichbarkeit des lokalen SMTP-Dienstes,
+die Absenderkonfiguration, die Warteschlange und die Behandlung von
+Rückläufern kontrollieren. Öffentlicher Empfang, Kontaktweiterleitung und
+authentifizierter Versand sind getrennte Dienste. Nur vorgesehene Empfänger
+und Absender zulassen.
 
-### Öffentlicher Empfang und Kontaktweiterleitung
-
-`info@netgrid-game.de` ist als reine Weiterleitung an das private Gmail-Konto
-des Betreibers eingerichtet. Das konkrete Ziel steht ausschließlich auf dem
-VPS in `/etc/postfix/contact-aliases`; keine private Zieladresse in das
-Repository übernehmen. Nach Änderungen
-`postmap hash:/etc/postfix/contact-aliases`, `postfix check` und
-`postfix reload` ausführen. `virtual_alias_maps` bindet diese Tabelle ein. Ein
-eigenes IMAP-Postfach ist nicht eingerichtet. Der SMTP-Versand als
-`info@netgrid-game.de` ist über den unten beschriebenen Submission-Zugang
-eingerichtet.
-Weitergeleitete Nachrichten erscheinen im Gmail-Konto und sind damit für
-die bestehende persönliche Mail-Abfrage erreichbar. Antworten aus Gmail
-verwenden ohne gesondert eingerichtete Absenderidentität die private Adresse.
-
-Der DNS-MX zeigt auf `mail.netgrid-game.de`. Der öffentliche IPv4-Listener
-steht in `master.cf` unter `95.111.247.158:smtp`, verwendet das zugehörige
-Let's-Encrypt-Zertifikat und prüft eingehende Nachrichten mit Rspamd.
-`/etc/postfix/beta-recipients` erlaubt die Kontaktadresse, die bestehende
-Adresse `betatest@netgrid-game.de` und gültige SRS-Rückläufer. Die Beta-Adresse
-bleibt auf ausdrücklichen Nutzerwunsch erhalten; ihre bisherige Maildir-
-Zustellung über `beta-mailboxes` und `beta-transport` bleibt bestehen.
-`reject_unauth_destination` verhindert ein offenes Relay.
-`reject_unlisted_recipient` vor der Empfängerfreigabe weist unbekannte
-Empfänger und ungültige SRS-Adressen schon bei `RCPT TO` ab. Seit dem
-ausdrücklichen Folgeauftrag gilt für Empfang und Submission ein Limit von
-**10.000.000 Bytes pro Nachricht** einschließlich Headern und kodierten
-Anhängen. Dazu sind `message_size_limit` in `main.cf` und die Overrides
-beider öffentlichen Dienste in `master.cf` gleich gesetzt. Die maximale
-Größe eines unkodierten Anhangs liegt durch die MIME-/Base64-Kodierung
-darunter. Die sonstigen bisherigen Grenzen bleiben erhalten.
-
-PostSRSd übernimmt die Umschreibung des SMTP-Absenders bei extern eingehenden
-Nachrichten und die Auflösung gültiger Rückläufer. Die Standardkomponente
-lauscht ausschließlich auf `127.0.0.1:10001` und `127.0.0.1:10002`.
-`beta-cleanup` bindet die Sender- und Empfänger-Canonical-Maps nur für den
-externen Empfang ein, mit den Klassen `envelope_sender` und
-`envelope_recipient`. Sichtbare Absender, Empfänger und bestehende
-DKIM-Signaturen bleiben dadurch erhalten; der lokale Systemmailpfad
-verwendet diese Umschreibung nicht. `local_recipient_maps` ergänzt die
-SRS-Rückwärtsprüfung. Dienstkonfiguration und automatisch erzeugtes Secret
-verbleiben unter `/etc/default/postsrsd` und `/etc/postsrsd.secret` auf dem VPS.
-
-Gezielte Betriebsprüfung:
-
-- `postfix check`, `postqueue -p` und
-  `systemctl is-active postfix@- postsrsd rspamd opendkim` prüfen.
-- Von außerhalb STARTTLS mit gültigem Hostnamen-Zertifikat und die Annahme
-  der beiden freigegebenen Adressen prüfen. Unbekannte Empfänger, ungültige
-  SRS-Rückläufer und fremde Relay-Ziele müssen abgewiesen werden.
-- SRS-Vorwärts- und Rückwärtsabbildung mit synthetischen Adressen über
-  `postmap -q` prüfen. Keine echten fremden Rückläufer erzeugen.
-- Eine technische Testmail an `info@netgrid-game.de` senden und sowohl
-  `status=sent` im Postfix-Journal als auch den Eingang im Ziel-Gmail-Konto
-  bestätigen. Spamordner mitprüfen. Die Einrichtung wurde am 24.12.2026
-  über den öffentlichen SMTP-Zugang bis zum Gmail-Posteingang nachgewiesen;
-  anschließend war die Mailwarteschlange leer.
-
-Vor der Einrichtung wurden die betroffenen Postfix-Dateien und die
-PostSRSd-Voreinstellungen unter `/etc/postfix/before-contact.20261224-005200`
-gesichert. Kontaktweiterleitung und öffentlicher Empfang liegen außerhalb
-der Releaseverzeichnisse und benötigen kein NETGRID-Deployment.
-
-### Kontaktmail aus Gmail versenden
-
-Der Submission-Dienst `95.111.247.158:submission` auf Port 587 verlangt
-STARTTLS mit gültigem Zertifikat für `mail.netgrid-game.de` und danach
-SMTP-Authentifizierung. Vor TLS wird AUTH nicht angeboten. Ohne Anmeldung
-wird kein Empfänger zugelassen. `/etc/postfix/contact-sender-logins` bindet
-den SASL-Benutzer `info@netgrid-game.de` an genau diese Envelope-Absenderadresse;
-`reject_authenticated_sender_login_mismatch` weist andere Absender zurück.
-Der lokale Einladungsversand und der öffentliche Empfang auf Port 25
-verwenden weiterhin ihre eigenen Zugriffsregeln.
-
-Cyrus SASL prüft PLAIN/LOGIN innerhalb der TLS-Verbindung über die
-Konfiguration `/etc/postfix/sasl/smtpd.conf` und die Datenbank
-`/etc/postfix/sasl/sasldb2` (`root:postfix`, Modus `0640`). Ein zusätzlicher
-`saslauthd`-Dienst ist dafür nicht erforderlich. Der Submission-Dienst läuft
-ohne chroot und erreicht den vorhandenen OpenDKIM-Socket über seinen
-absoluten Pfad. Die SASL-Makros werden an OpenDKIM übergeben, sodass der
-authentifizierte Kontaktversand mit dem vorhandenen Selektor `ng202612`
-signiert wird. Die SMTP-Zugangsdaten liegen auf dem VPS in
-`/etc/postfix/sasl/contact-gmail.json` (`root:root`, Modus `0600`). Zusätzlich
-ist auf ausdrückliche Nutzerfreigabe eine lokale Einrichtungsdatei mit
-Passwort und Gmail-Anleitung angelegt. Ihre Zugriffsrechte sind auf das
-Windows-Konto des Betreibers und SYSTEM begrenzt; die Vererbung ist
-deaktiviert und die Rechte wurden geprüft. Diese Datei bleibt außerhalb
-des Repositorys. Keine Passwörter in Repository, normale Protokolle oder
-öffentliche Ausgaben übernehmen.
-
-**Gmail-Anbindung noch offen:** Der SMTP-Zugang ist eingerichtet und geprüft.
-Der Gmail-Connector kann Absenderidentitäten nur auflisten; die verfügbare
-Browsersteuerung blockiert Firefox wegen fehlender URL-Policy-Unterstützung.
-Die Identität ist daher im Gmail-Konto noch nicht hinzugefügt oder bestätigt.
-Für die manuelle Einrichtung unter **Einstellungen → Konten und Import →
-Senden als → Weitere E-Mail-Adresse hinzufügen** die folgenden Angaben nutzen:
-
-| Einstellung                       | Wert                                                          |
-| --------------------------------- | ------------------------------------------------------------- |
-| Name                              | NETGRID                                                       |
-| E-Mail-Adresse und Antwortadresse | `info@netgrid-game.de`                                        |
-| SMTP-Server                       | `mail.netgrid-game.de`                                        |
-| Port und Verbindung               | `587`, TLS/STARTTLS                                           |
-| Benutzername                      | `info@netgrid-game.de`                                        |
-| Passwort                          | Geschützte Zugangsdaten auf dem VPS; nicht hier dokumentieren |
-
-Die Bestätigungsmail an `info@netgrid-game.de` erreicht das eingerichtete
-Gmail-Ziel. Nach Bestätigung **Von derselben Adresse antworten, an die die
-Nachricht gesendet wurde** auswählen und die Antwortadresse der neuen
-Identität prüfen. Die private Gmail-Adresse bleibt Standard für neue private
-Nachrichten; für neue Kontaktmails die NETGRID-Adresse im Von-Feld wählen.
-Die Verifikation abschließend mit der Gmail-Absenderliste und einer
-Testantwort aus Gmail prüfen.
-
-Am 24.12.2026 wurden von außerhalb TLS-Pflicht, verweigerte Anmeldung mit
-falschem Passwort, verweigerter Versand ohne Anmeldung und die Absenderbindung
-geprüft. Eine authentifiziert eingereichte Testmail kam im Gmail-Posteingang
-mit `spf=pass`, `dkim=pass` und `dmarc=pass` an. Beide öffentlichen Dienste
-melden das neue Größenlimit; die SMTP-Größenangabe von genau 10.000.000 Bytes
-wird angenommen, 10.000.001 Bytes werden mit 552 abgewiesen. Dabei wurde
-keine Nachricht mit voller Grenzgröße übertragen. Die vorherigen
-Postfix-Konfigurationen liegen unter
-`/etc/postfix/before-gmail-submission.20261224-010447`.
-
-### Aufbewahrung technischer Mailprotokolle auf dem VPS
-
-Die technischen Protokolle mit Maildaten haben im laufenden Betrieb eine
-Aufbewahrung von weniger als 30 Tagen. Das systemweite Journal wird auf
-28 Tage begrenzt und spätestens nach einem Tag rotiert. Die Datei
-`/etc/systemd/journald.conf.d/90-mail-retention.conf` enthält:
-
-```ini
-[Journal]
-MaxRetentionSec=28day
-MaxFileSec=1day
-```
-
-Beide Werte gehören zusammen: journald entfernt ganze archivierte Dateien;
-auch die aktive Datei muss deshalb regelmäßig abgeschlossen werden. Diese
-Einstellung betrifft das gesamte Systemjournal, einschließlich Postfix,
-OpenDKIM und der NETGRID-Maildienste. Nach einer freigegebenen Änderung
-`systemd-journald` neu starten und die wirksame Konfiguration prüfen.
-
-`/etc/logrotate.d/netgrid-mail` übernimmt die vier folgenden Dateien.
-`auth.log` ist eingeschlossen, weil frühere sudo-Kommandos Mailadressen
-enthalten. Keine dieser Dateien darf zusätzlich in der bisherigen
-rsyslog-Regel oder einer anderen Rotationsregel stehen.
-
-```text
-/var/log/mail.log
-/var/log/mail.err
-/var/log/syslog
-/var/log/auth.log
-{
-    su root adm
-    daily
-    rotate 28
-    maxage 28
-    ifempty
-    missingok
-    create
-    compress
-    delaycompress
-    sharedscripts
-    postrotate
-        /usr/lib/rsyslog/rsyslog-rotate
-    endscript
-}
-```
-
-Die verbleibende Regel `/etc/logrotate.d/rsyslog` behält ihre bisherigen
-Einstellungen für `kern.log`, `user.log` und `cron.log`. Der vorhandene
-Wiederöffnungshook bleibt auch in der neuen Mailregel erhalten.
-
-Rspamd schreibt ebenfalls Mailmetadaten, unter anderem Absender und
-Empfänger. `/etc/logrotate.d/rspamd` behält dafür `daily`, `rotate 4`,
-Komprimierung und seinen bisherigen Wiederöffnungshook bei. Zusätzlich
-gelten `maxage 28` und `ifempty`; `notifempty` ist entfernt. Die kürzere
-Aufbewahrung von vier Archiven wird nicht auf 28 Archive verlängert.
-
-`logrotate.timer` läuft täglich. `ifempty` sorgt dafür, dass die Altersprüfung
-auch bei ausbleibenden neuen Mailmeldungen stattfindet. `maxage` begrenzt
-das Dateialter, nicht das Alter einzelner Zeilen: Zusammen mit Tagesarchiven
-und der täglichen Rotation bleibt die Aufbewahrung im normalen Betrieb
-unter 30 Tagen. Beim Umstellen vorhandene mehrtägige Archive deshalb
-einmalig in Tagesarchive aufteilen. Dabei müssen die Logdienste ihre alten
-Dateideskriptoren geschlossen haben. Zeitstempel vollständig auswerten,
-Einträge anhand der freigegebenen 28-Tage-Grenze auswählen und die erhaltenen
-Zeilen einschließlich Duplikaten vor und nach der Aufteilung vergleichen.
-Besitzer und Dateirechte erhalten; bei unbekannten Zeitstempeln abbrechen.
-Auch die aktive `mail.err` in die Prüfung einbeziehen.
-
-Eine Journalbereinigung benötigt eine ausdrückliche Löschfreigabe. Danach
-schließt `sudo journalctl --rotate --vacuum-time=28d` aktive Journaldateien
-ab und bereinigt alte Archive. Konfigurationssicherungen unter
-`/var/backups/netgrid-mail-retention-*` enthalten keine Logkopien. Temporäre
-Originalarchive der Aufteilung nach erfolgreichem Inhaltsvergleich entfernen,
-damit keine unverwalteten Kopien die Frist umgehen.
-
-Nach Änderungen mindestens diese Prüfungen ausführen:
-
-```bash
-sudo systemd-analyze cat-config systemd/journald.conf
-sudo logrotate -d /etc/logrotate.conf
-sudo journalctl --list-boots --no-pager
-systemctl is-active systemd-journald rsyslog rspamd logrotate.timer
-```
-
-Zusätzlich alle fünf aktiven Logdateien und ihre komprimierten Archive
-anhand der Eintragszeitstempel prüfen. `--list-boots` zeigt den ältesten
-Journalbestand, aber nicht speziell den ältesten Maildiensteintrag. Für
-diesen Nachweis die Journalzeitstempel und die Herkunft der Maildienste
-auswerten, ohne Nachrichten oder Adressen in den Prüfbericht zu übernehmen.
-Eindeutige Rotationszuordnung, unveränderte Wiederöffnungshooks und laufende
-NETGRID-Dienste gehören zur Abnahme.
-
-Die Frist gilt für technische Protokolle. Postfächer unter
-`/var/lib/netgrid-inbox/Maildir` und `/var/mail`, Verarbeitungsdaten,
-Versandtickets und Kontendaten haben davon unabhängige Aufbewahrungsregeln.
-Der Empfängerwert im Versandledger ist ein Hash zur Vermeidung doppelter
-Einladungen; ihn nicht als gewöhnliches Log löschen. Die geprüften lokalen
-SQLite-Sicherungen enthalten keine Kopien der genannten Logdateien, wohl
-aber bei neueren Ständen Konten-E-Mail-Adressen. Auch der externe
-Spielerdatenexport sichert diese Adressen. Externe VPS-Snapshots müssen
-gesondert beim Betreiber geprüft werden; ihre Abwesenheit lässt sich aus
-dem Gastbetriebssystem nicht belegen.
+Die Aufbewahrung von Mailprotokollen, Postfächern, Kontodaten und Sicherungen
+getrennt festlegen. Protokollrotation und tatsächliche Löschfristen prüfen.
+Der Empfängerhash im Versandledger verhindert doppelte Einladungen und
+gehört zu den Anwendungsdaten. Die [Datenschutzvorlage](datenschutz-vorlage.md)
+an den tatsächlichen Betrieb anpassen.
 
 ### Spielerdaten sichern und zurückspielen
 
@@ -1285,10 +997,9 @@ und Sicherungsziel für die jeweilige Installation festlegen.
   Decks, Start- und Oberflächeneinstellungen. Ausstehende Einladungen,
   gelöschte Datensätze, Sitzungen, Reset-Codes, Gastdecks, Spielergebnisse,
   Partien, Replays und Debugdaten sind ausgeschlossen.
-- Die Dateien verwenden AES-256-GCM. Der zufällige Schlüssel liegt lokal in
-  `Spielerbackup.dpapi`, geschützt für das Windows-Benutzerkonto. Für einen
-  neuen PC den separat im Passwortmanager gesicherten Schlüssel verwenden.
-  Schlüssel und entschlüsselte Datenbanken außerhalb synchronisierter Ordner halten.
+- Die Archive verwenden AES-256-GCM. Den Wiederherstellungsschlüssel
+  getrennt vom Archiv sichern. Schlüssel und entschlüsselte Datenbanken
+  außerhalb synchronisierter Ordner halten.
 
 Das Werkzeug [spielerbackup.py](../../scripts/linux/player-backup/spielerbackup.py)
 liest den Wiederherstellungsschlüssel bei `verify` und `restore` verdeckt

@@ -101,7 +101,7 @@ fresh store. A release remains necessary as long as it supplies even one
 selected hash or protected production source.
 
 Keep both indexes, all required archives and the synchronization receipt in the
-[independent private backup](../../runbooks/netgrid-asset-migration.md#bildsicherung-im-privaten-onedrive).
+[independent private backup](../../runbooks/netgrid-asset-migration.md#externe-bildsicherung).
 The [publication record](../../runbooks/card-asset-publication.md#veröffentlichter-bestand)
 and [platform checks](../../runbooks/netgrid-asset-migration.md#abnahme-der-paketumstellung)
 apply to the versions they name. Verify the intended build and predecessor
