@@ -17,6 +17,7 @@ import {
 } from "./fixture";
 import {
   scoreCorpAgendaForTest,
+  moveRunnerCardToGrip,
   putCorpRootInRemote,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { uninstallCorpInstalledCardToHq } from "../../../packages/engine/src/game/state/zone-mutation";
@@ -347,4 +348,69 @@ it("does not leave a second copy's choice after the only target is returned", ()
   ).toBeUndefined();
   expect(s.run?.breach?.queue).toHaveLength(2);
   assertReplay(before, s);
+});
+
+it("keeps the actual root rescue quote separate from its private unknown and numbered offers", () => {
+  const f = fixture(675, false);
+  const state = run(f);
+  state.purgeableRunnerVirusCounters = { corp: { crumble: 4, garbage: 4 } };
+  const action = offer(state, "corp", (a) => a.type === "resolve_choice");
+  expect(action.corpRootToHqQuote).toMatchObject({
+    complete: true,
+    visibility: "corp_private",
+    context: "resolve",
+    actionId: action.actionId,
+    targetServerId: f.serverId,
+    targets: [
+      {
+        cardInstanceId: f.target,
+        definitionId: 675,
+        removal: { complete: true, alternativeTrash: false },
+      },
+    ],
+  });
+  const a = state.runner.grip[0]!,
+    b = state.runner.stack.find(
+      (id) =>
+        state.cardInstances[id]!.definitionId !==
+        state.cardInstances[a]!.definitionId,
+    )!;
+  const twin = hiddenTwin(state, a, b);
+  expect(
+    offer(twin, "corp", (a) => a.type === "resolve_choice").corpRootToHqQuote,
+  ).toEqual(action.corpRootToHqQuote);
+  expect(playerOutput(twin, "corp")).toEqual(playerOutput(state, "corp"));
+  // Controlled concealed installed opposing source: only visibility can be
+  // relied on. The actual choice stays legal but the quote is incomplete.
+  const conceal = fixture(675, false, 1, [203]);
+  const resource = moveRunnerCardToGrip(conceal.state, 203);
+  conceal.state = apply(
+    conceal.state,
+    offer(
+      conceal.state,
+      "runner",
+      (a) => a.type === "install_card" && a.source === resource,
+    ),
+  );
+  conceal.state.cardInstances[resource]!.faceup = false;
+  const unknown = run(conceal);
+  const incomplete = offer(unknown, "corp", (a) => a.type === "resolve_choice");
+  expect(incomplete.corpRootToHqQuote).toMatchObject({
+    complete: false,
+    reason: "unproven_runner_visibility",
+  });
+  expect(incomplete.corpRootToHqQuote).not.toHaveProperty("targets");
+  expect(
+    playerOutput(unknown, "corp").offer.legalActions.some(
+      (a) => a.type === "resolve_choice",
+    ),
+  ).toBe(true);
+  const unresolved = run(fixture(674, false));
+  const pending = offer(unresolved, "corp", (a) => a.type === "resolve_choice");
+  expect(pending.corpRootToHqQuote).toMatchObject({
+    complete: true,
+    targets: [
+      { removal: { complete: false, reason: "unresolved_access_effects" } },
+    ],
+  });
 });

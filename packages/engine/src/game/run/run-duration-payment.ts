@@ -1,10 +1,9 @@
+import { printedDefinitionFor as definitionFor } from "../state/printed-card-definition";
 import { runnerInstalledCardIds } from "../../mechanics/runner-installed-cards";
 import { totalPublicRunnerIcebreakerCounters } from "../../ability-engine/public-runner-icebreaker-counters";
-import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   type CardDefinition,
   type CardDefinitionId,
-  type CardInstance,
   type CardInstanceId,
   type CounterType,
   type GameState,
@@ -1117,23 +1116,6 @@ function normalizeSubtypeLabel(subtype: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "");
-}
-
-function definitionFor(state: GameState, id: CardInstanceId): CardDefinition {
-  const instance = mustInstance(state.cardInstances, id);
-  const definition = CARD_DEFINITIONS_BY_ID[instance.definitionId];
-  if (!definition)
-    throw new Error(`Unbekannte Karte: ${instance.definitionId}`);
-  return definition;
-}
-
-function mustInstance(
-  source: Record<CardInstanceId, CardInstance>,
-  id: CardInstanceId,
-): CardInstance {
-  const instance = source[id];
-  if (!instance) throw new Error(`CardInstance fehlt: ${id}`);
-  return instance;
 }
 
 function mustRun(state: GameState): ActiveRun {

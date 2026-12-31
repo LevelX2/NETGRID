@@ -1,3 +1,5 @@
+import { printedDefinitionFor as definitionFor } from "./state/printed-card-definition";
+import { mustInstanceFromRecord as mustInstance } from "./state/card-instance-reader";
 import { shuffleIds, recordRandomMarkers } from "./state/draw-random";
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 // ARCH-3: Setup functions are the first real game-facade extraction step.
@@ -391,13 +393,6 @@ function identityDefinition(state: GameState, side: Side): CardDefinition {
   );
 }
 
-function definitionFor(state: GameState, id: CardInstanceId): CardDefinition {
-  const instance = mustInstance(state.cardInstances, id);
-  const definition = CARD_DEFINITIONS_BY_ID[instance.definitionId];
-  if (!definition)
-    throw new Error(`Unbekannte Karte: ${instance.definitionId}`);
-  return definition;
-}
 
 function recordIdentitySetupAbility(
   state: GameState,
@@ -417,13 +412,4 @@ function recordIdentitySetupAbility(
 function addCredits(state: GameState, side: Side, amount: number): void {
   if (side === "corp") state.corp.credits += amount;
   else state.runner.credits += amount;
-}
-
-function mustInstance(
-  source: Record<CardInstanceId, CardInstance>,
-  id: CardInstanceId,
-): CardInstance {
-  const instance = source[id];
-  if (!instance) throw new Error(`CardInstance fehlt: ${id}`);
-  return instance;
 }

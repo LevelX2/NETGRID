@@ -1,3 +1,4 @@
+import { mustInstanceFromRecord as mustInstance } from "../state/card-instance-reader";
 import { poxCountersForServer, spyCountersForServer } from "../state/fort-counter-readers";
 import {
   agendaPointTotalForSide,
@@ -1963,13 +1964,4 @@ export function definitionFor(
   if (!definition)
     throw new Error(`Unbekannte Karte: ${instance.definitionId}`);
   return definition;
-}
-
-function mustInstance(
-  source: Record<CardInstanceId, CardInstance>,
-  id: CardInstanceId,
-): CardInstance {
-  const instance = source[id];
-  if (!instance) throw new Error(`CardInstance fehlt: ${id}`);
-  return instance;
 }

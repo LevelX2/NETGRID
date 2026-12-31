@@ -1,10 +1,10 @@
+export { mustInstanceFromRecord as mustInstance } from "../state/card-instance-reader";
 export { hiddenRunnerResourceRevealPayload } from "../../mechanics/concealed-runner-resource-state";
 import type { Side } from "@netgrid/shared";
 import type { RandomPurpose } from "@netgrid/shared";
 import type {
   CardDefinition,
   CardDefinitionId,
-  CardInstance,
   CardInstanceId,
   DamageType,
   EventModificationCandidate,
@@ -305,14 +305,6 @@ export function assertPositiveIntegerAmount(amount: number): void {
     throw new Error("Damage amount ist ungueltig.");
 }
 
-export function mustInstance(
-  source: Record<CardInstanceId, CardInstance>,
-  id: CardInstanceId,
-): CardInstance {
-  const instance = source[id];
-  if (!instance) throw new Error(`CardInstance fehlt: ${id}`);
-  return instance;
-}
 
 export function mustArrayValue<T>(
   values: T[],
