@@ -203,19 +203,25 @@ export function revealedStackInstallRenderable(event: PublicGameEvent, part: Pub
     ...("backupDefinitionId" in facts && facts.backupDefinitionId !== undefined ? [facts.backupDefinitionId] : []),
   ].every(id => isCardDefinitionId(id) && !!publicCardTitle(id, cards, language)));
 }
-/** Recognise the native chosen profile, including damaged current claims, without
- * capturing unbound old multi-exposure events or scalar exposure. */
+function chosenExposurePhase(phase: unknown) {
+  return phase === "selection" || phase === "selected" || phase === "fortSelection" ||
+    phase === "fortSelected" || phase === "fortDeclined" || phase === "fortTargetsSelected";
+}
+function chosenExposureNativeMarker(action: unknown) {
+  return action === "multi_expose_installed_corp_cards_choice" || action === "multi_expose_installed_corp_cards" ||
+    action === "expose_installed_cards_fort_select" || action === "expose_installed_cards_single_fort_choice" ||
+    action === "expose_installed_cards_single_fort";
+}
+/** Recognise the native chosen profiles, including damaged current claims,
+ * without capturing unbound old multi-exposure events or scalar exposure. */
 export function hasChosenExposureClaim(event: PublicGameEvent) {
   const p = event.publicPayload;
-  return p.exposureChroniclePhase === "selection" || p.exposureChroniclePhase === "selected" ||
-    p.exposurePlayPaidCredits !== undefined ||
-    (p.exposureChronicleSourceDefinitionId !== undefined &&
-      (p.hiddenZoneAction === "multi_expose_installed_corp_cards_choice" || p.hiddenZoneAction === "multi_expose_installed_corp_cards")) ||
-    (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part =>
-      part?.receipt?.kind === "exposure" && (part.receipt.phase === "selection" || part.receipt.phase === "selected")));
+  return chosenExposurePhase(p.exposureChroniclePhase) || p.exposurePlayPaidCredits !== undefined ||
+    (p.exposureChronicleSourceDefinitionId !== undefined && chosenExposureNativeMarker(p.hiddenZoneAction)) ||
+    (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part => part?.receipt?.kind === "exposure" && chosenExposurePhase(part.receipt.phase)));
 }
 function chosenExposureReceipt(part: PublicChroniclePart) {
-  return part.receipt.kind === "exposure" && (part.receipt.phase === "selection" || part.receipt.phase === "selected");
+  return part.receipt.kind === "exposure" && chosenExposurePhase(part.receipt.phase);
 }
 export function chosenExposurePart(event: PublicGameEvent, cards?: PublicCardPresentationsById, language?: CardLanguage) {
   const raw = (Array.isArray(event.publicPayload.chronicleParts) ? event.publicPayload.chronicleParts : [])
@@ -223,12 +229,12 @@ export function chosenExposurePart(event: PublicGameEvent, cards?: PublicCardPre
   const part = raw.length === 1 ? readPublicChroniclePart(raw[0]) : undefined;
   const facts = part && readChosenExposureReceipt(event, part);
   return part && facts && (!cards ||
-    [part.sourceDefinitionId, ...(facts.phase === "selected" ? facts.targets.map(target => target.definitionId) : [])]
+    [part.sourceDefinitionId, ...("targets" in facts && facts.targets ? facts.targets.map(target => target.definitionId) : [])]
       .every(id => isCardDefinitionId(id) && !!publicCardTitle(id, cards, language))) ? {part,facts} : undefined;
 }
-export function chosenExposureLocalActionUse(event: PublicGameEvent, t?: ChronicleTranslate) {
+export function chosenExposureLocalActionUse(event: ChoiceEvent, t?: ChronicleTranslate) {
   const p = event.publicPayload;
-  if (!hasChosenExposureClaim(event) || (p.actor !== "runner" && p.actor !== "corp") ||
+  if (!(event.chosenExposurePrimaryHandled || hasChosenExposureClaim(event)) || (p.actor !== "runner" && p.actor !== "corp") ||
       (p.actionType !== undefined && p.actionType !== event.type)) return;
   return actionUseFromPayload(p,t);
 }
@@ -465,10 +471,9 @@ export function chronicleResultListPresentation(
       event={...event,revealedStackInstallPrimaryAccepted:true};
     }
     if (event.chosenExposurePrimaryHandled) {
-      // The marker is scoped to the ordinary chosen profile only. Quarantine
-      // its primary display copy, not the independently reported effects.
-      if (payload.hiddenZoneAction === "multi_expose_installed_corp_cards_choice" ||
-          payload.hiddenZoneAction === "multi_expose_installed_corp_cards") {
+      // Quarantine only the exact current chosen primary display copy, not
+      // independently reported effects or an unbound older exposure profile.
+      if (chosenExposureNativeMarker(payload.hiddenZoneAction)) {
         const keys = ["hiddenZoneAction","publicRevealKind","publicRevealDefinitionIds","publicRevealTitles",
           "revealedCount","exposedServerIds","exposedPositionKeys","exposedServerLabels"] as const;
         for (const key of keys) {
@@ -623,12 +628,19 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
     if(chosenExposureReceipt(step.part)) {
       const facts=readChosenExposureReceipt(event,step.part);
       if (!facts) throw Error("chronicle_chosen_exposure_receipt_invalid");
-      if (facts.phase === "selection") {
+      if (facts.phase === "selection" || facts.phase === "fortSelection") {
         add(`${prefix}:play-cost`,t("resultList.paid",{amount:facts.paidCredits}));
-        add("exposure:selection",t("resultList.exposureSelectionOpen"),[],true);
-      } else {
+        if (facts.phase === "fortSelection") add("exposure:fort-selection",t("resultList.exposureFortSelectionOpen"),[],true);
+        else add("exposure:selection",t("resultList.exposureSelectionOpen"),[],true);
+      } else if (facts.phase === "fortSelected") {
+        rows.delete("exposure:fort-selection");
+        add("exposure:selection",t("resultList.exposureSelectionInFortOpen",{fort:chronicleServerLabel(facts.serverId,t)}),[],true);
+      } else if ("targets" in facts && facts.targets) {
+        rows.delete("exposure:fort-selection");
         rows.delete("exposure:selection");
-        add("exposure:count",t("resultList.exposureSelectedCount",{count:facts.targets.length}));
+        add("exposure:count",facts.phase === "fortTargetsSelected" && facts.targets.length === 0
+          ? t("resultList.exposureSelectedEmptyFort",{fort:chronicleServerLabel(facts.serverId,t)})
+          : t("resultList.exposureSelectedCount",{count:facts.targets.length}));
         for (const [index,target] of facts.targets.entries()) {
           const location=exposedInstalledPosition(target.serverId,target.area,target.index,t);
           add(`exposure:target:${index}`,t("resultList.exposed",{card:cardName(target.definitionId,cards,t),location}),[target.definitionId]);

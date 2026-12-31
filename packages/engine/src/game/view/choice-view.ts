@@ -12,6 +12,7 @@ import {
   bindChoiceSource,
   isChoiceSourceOf,
   readChoiceBindings,
+  readCompleteChoiceBindings,
 } from "@netgrid/shared";
 import { SUCCESSFUL_RUN_HQ_OPERATION_REVIEW } from "@netgrid/shared";
 import { runnerTrashPreventionQuotes } from "./runner-trash-prevention-quote";
@@ -53,6 +54,12 @@ export function visibleChoice(
   const trashQuote = runnerTrashPreventionQuotes(state, choice, actorView);
   const knownCards = knownChoiceCards(actorView);
   const context = choiceContext(state, choice.continuation);
+  const fortExposure = readCompleteChoiceBindings(choice.source,
+    "p3_36.expose_installed_cards_fort_select", "p3_36.expose_installed_cards:single_data_fort");
+  // The actual source already exists in this actor-private source binding.
+  // Do not change the actor DTO when the new mechanical mirrors agree.
+  const redundantExposureSource = fortExposure && choice.sourceCardInstanceId === fortExposure.sourceCardId &&
+    choice.sourceCardDefinitionId === fortExposure.sourceDefinitionId;
   const stackSearchResolution =
     choice.stackSearchResolution ?? stackSearchResolutionForChoice(choice);
   const cardSearchPresentation =
@@ -171,10 +178,10 @@ export function visibleChoice(
             sourceCardDefinitionId: traceSource.sourceDefinitionId,
           }
         : {}),
-      ...(choice.sourceCardInstanceId
+      ...(choice.sourceCardInstanceId && !redundantExposureSource
         ? { sourceCardInstanceId: choice.sourceCardInstanceId }
         : {}),
-      ...(choice.sourceCardDefinitionId
+      ...(choice.sourceCardDefinitionId && !redundantExposureSource
         ? { sourceCardDefinitionId: choice.sourceCardDefinitionId }
         : {}),
       ...(context ? { continuation: context } : {}),

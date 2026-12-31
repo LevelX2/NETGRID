@@ -4,6 +4,7 @@ import {
   bindChoiceSource,
   isChoiceSourceOf,
   readChoiceBindings,
+  readCompleteChoiceBindings,
 } from "@netgrid/shared";
 import type {
   CardDefinition,
@@ -25,7 +26,7 @@ import {
   quoteCorpRootRezCost,
 } from "../payment";
 import { rezCard as executeRezCard } from "../rez/rez-card";
-import { ordinaryChosenExposureProfile, printedCostOnPlayImplementation } from "../../ability-engine/card-implementation-runtime-shared";
+import { chosenExposureProfile, printedCostOnPlayImplementation } from "../../ability-engine/card-implementation-runtime-shared";
 import { createChronicleFlowCursor, reportExposure } from "../../mechanics/chronicle-flow-cursor";
 import { moveCard } from "../state/move-card";
 import { cleanupEmptyRemotes } from "../state/zone-mutation";
@@ -818,10 +819,21 @@ export function createCorpZoneRuntimeHosts(
       };
     }
     if (scope === "single_data_fort") {
+      const profile = chosenExposureProfile(printedCostOnPlayImplementation(deps.definitionFor(state, sourceCardId)));
+      if (!profile || profile.scope !== scope || profile.min !== min || profile.max !== max ||
+          deps.definitionFor(state, sourceCardId).id !== sourceDefinitionId ||
+          legalAction.type !== "play_event" || legalAction.side !== "runner" ||
+          legalAction.payload?.cardId !== sourceCardId)
+        throw Error("chosen_exposure_opening_invalid");
+      const chronicle = createChronicleFlowCursor(state, CHRONICLE_START_SLOTS.expose);
       const options = dataFortSelectionOptions(state);
       if (options.length <= 1)
         throw new Error("Es gibt keine installierte verdeckte Korp-Karte.");
+      reportExposure(state, legalAction, chronicle, sourceDefinitionId, "fortSelection");
       state.pendingChoice = {
+        exposureChronicle: chronicle,
+        sourceCardInstanceId: sourceCardId,
+        sourceCardDefinitionId: sourceDefinitionId,
         choiceId: `p3_36_expose_installed_cards_fort_select_${state.stateVersion + 1}`,
         side: "runner",
         source: bindChoiceSource("p3_36.expose_installed_cards_fort_select", {
@@ -887,7 +899,8 @@ export function createCorpZoneRuntimeHosts(
       };
       return { publicPayload: payload };
     }
-    const profile = targetScope === "any_installed" ? ordinaryChosenExposureProfile(printedCostOnPlayImplementation(deps.definitionFor(state, sourceCardId))) : undefined;
+    const candidate = targetScope === "any_installed" ? chosenExposureProfile(printedCostOnPlayImplementation(deps.definitionFor(state, sourceCardId))) : undefined;
+    const profile = candidate?.scope !== "single_data_fort" ? candidate : undefined;
     const chronicle = profile ? createChronicleFlowCursor(state, CHRONICLE_START_SLOTS.expose) : undefined;
     if (profile) {
       if (profile.min !== min || profile.max !== max ||
@@ -1208,18 +1221,30 @@ export function createCorpZoneRuntimeHosts(
         "p3_36.expose_installed_cards_fort_select",
       )
     ) {
-      const { sourceCardId, sourceDefinitionId, min, max } =
-        readChoiceBindings(
-          choice.source,
-          "p3_36.expose_installed_cards_fort_select",
-        ) ?? {};
-      if (!sourceCardId || !state.cardInstances[sourceCardId])
-        throw new Error("Die Expose-Quelle ist nicht mehr installiert.");
-      if (deps.definitionFor(state, sourceCardId).id !== sourceDefinitionId)
-        throw new Error("Die Expose-Quelle passt nicht mehr zur Choice.");
-      const selected =
-        deps.selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
+      const binding = readCompleteChoiceBindings(choice.source, "p3_36.expose_installed_cards_fort_select");
+      if (!binding) throw Error("chosen_exposure_origin_invalid");
+      const { sourceCardId, sourceDefinitionId, min, max, stateVersion } = binding;
+      const profile = chosenExposureProfile(printedCostOnPlayImplementation(deps.definitionFor(state, sourceCardId)));
+      const cursor = choice.exposureChronicle;
+      const currentOptions = dataFortSelectionOptions(state);
+      const selectedIds = deps.selectedChoiceIds(playerAction.selectedChoices);
+      const selected = selectedIds[0];
+      if (!profile || profile.scope !== "single_data_fort" || profile.min !== min || profile.max !== max ||
+          choice.sourceCardInstanceId !== sourceCardId || choice.sourceCardDefinitionId !== sourceDefinitionId ||
+          state.cardInstances[sourceCardId]?.definitionId !== sourceDefinitionId || state.cardInstances[sourceCardId]?.zone.zone !== "heap" ||
+          state.cardInstances[sourceCardId]?.owner !== "runner" || !cursor ||
+          cursor.startId !== CHRONICLE_START_SLOTS.expose || cursor.step !== 0 ||
+          cursor.originStateVersion !== state.stateVersion || cursor.lastReportedStateVersion !== state.stateVersion ||
+          stateVersion !== state.stateVersion || choice.stateVersion !== state.stateVersion ||
+          legalAction.side !== "runner" || legalAction.type !== "resolve_choice" || choice.side !== "runner" ||
+          choice.kind !== "select_option" || choice.visibility !== "hidden_info_barrier" ||
+          choice.minSelections !== 1 || choice.maxSelections !== 1 || currentOptions.length <= 1 ||
+          choice.options.length !== currentOptions.length ||
+          currentOptions.some((o, i) => choice.options[i]?.id !== o.id || choice.options[i]?.value !== o.value) ||
+          selectedIds.length !== 1 || !currentOptions.some(o => o.id === selected))
+        throw Error("chosen_exposure_origin_invalid");
       if (selected === "fort_none") {
+        reportExposure(state, legalAction, cursor, sourceDefinitionId, "fortDeclined");
         delete state.pendingChoice;
         legalAction.payload = {
           ...(legalAction.payload ?? {}),
@@ -1232,16 +1257,18 @@ export function createCorpZoneRuntimeHosts(
         return;
       }
       const serverId = state.corp.servers.find(
-        (server) => selected.replace(/^fort_/, "") === server.id,
+        (server) => selected === `fort_${server.id}`,
       )?.id;
       if (!serverId)
         throw new Error("Dieses Data Fort kann nicht gewählt werden.");
       const options = dataFortExposeChoiceOptions(state, serverId);
       if (options.length === 0)
         throw new Error("Dieses Data Fort enthält keine legalen Expose-Ziele.");
-      if (!sourceDefinitionId || min === undefined || max === undefined)
-        throw new Error("Die Expose-Quelle passt nicht mehr zur Choice.");
+      reportExposure(state, legalAction, cursor, sourceDefinitionId, "fortSelected");
       state.pendingChoice = {
+        exposureChronicle: cursor,
+        sourceCardInstanceId: choice.sourceCardInstanceId,
+        sourceCardDefinitionId: choice.sourceCardDefinitionId,
         choiceId: `p3_36_expose_installed_cards_single_fort_${state.stateVersion + 1}`,
         side: "runner",
         source: bindChoiceSource(
@@ -1271,12 +1298,12 @@ export function createCorpZoneRuntimeHosts(
       };
       return;
     }
-    const singleFort = readChoiceBindings(
+    const singleFort = readCompleteChoiceBindings(
       choice.source,
       "p3_36.expose_installed_cards:single_data_fort",
     );
     if (singleFort) {
-      const { serverId, sourceCardId, sourceDefinitionId } = singleFort;
+      const { serverId, sourceCardId, sourceDefinitionId, stateVersion } = singleFort;
       if (!serverId) throw new Error("Das Data Fort der Expose-Choice fehlt.");
       if (!sourceCardId || !state.cardInstances[sourceCardId])
         throw new Error("Die Expose-Quelle ist nicht mehr installiert.");
@@ -1285,12 +1312,34 @@ export function createCorpZoneRuntimeHosts(
         throw new Error("Die Expose-Quelle passt nicht mehr zur Choice.");
       const selectedIds = selectedChoiceCardIds(choice, playerAction);
       const legalTargets = new Set(installedCorpCardIdsInFort(state, serverId));
+      const currentOptions = dataFortExposeChoiceOptions(state, serverId);
+      const profile = chosenExposureProfile(printedCostOnPlayImplementation(sourceDefinition));
+      const cursor = choice.exposureChronicle;
+      if (!profile || profile.scope !== "single_data_fort" ||
+          choice.sourceCardInstanceId !== sourceCardId || choice.sourceCardDefinitionId !== sourceDefinitionId ||
+          state.cardInstances[sourceCardId]?.zone.zone !== "heap" ||
+          state.cardInstances[sourceCardId]?.owner !== "runner" || !cursor ||
+          cursor.startId !== CHRONICLE_START_SLOTS.expose || cursor.step !== 1 ||
+          cursor.originStateVersion + 1 !== state.stateVersion || cursor.lastReportedStateVersion !== state.stateVersion ||
+          stateVersion !== state.stateVersion || choice.stateVersion !== state.stateVersion ||
+          legalAction.side !== "runner" || legalAction.type !== "resolve_choice" || choice.side !== "runner" ||
+          choice.kind !== "select_cards" || choice.visibility !== "hidden_info_barrier" || legalTargets.size === 0 ||
+          choice.minSelections !== Math.min(profile.min, legalTargets.size) || choice.maxSelections !== Math.min(profile.max, legalTargets.size) ||
+          choice.options.length !== currentOptions.length || currentOptions.some((o, i) => choice.options[i]?.id !== o.id || choice.options[i]?.value !== o.value) ||
+          selectedIds.length < choice.minSelections || selectedIds.length > choice.maxSelections || new Set(selectedIds).size !== selectedIds.length)
+        throw Error("chosen_exposure_origin_invalid");
       for (const cardId of selectedIds) {
         if (!legalTargets.has(cardId))
           throw new Error(
             "Diese installierte Korp-Karte darf in diesem Fort nicht exposed werden.",
           );
       }
+      const targets = selectedIds.map(cardId => {
+        const context = installedCorpCardServerContext(state, cardId);
+        if (!context || context.server.id !== serverId) throw Error("chosen_exposure_position_missing");
+        return { definitionId: deps.definitionFor(state, cardId).id, serverId: context.server.id, area: context.area, index: context.index };
+      });
+      reportExposure(state, legalAction, cursor, sourceDefinitionId, "fortTargetsSelected", targets);
       const labels = selectedIds.map((cardId: CardInstanceId) =>
         exposeInstalledCorpCardLabel(state, cardId),
       );
@@ -1336,10 +1385,10 @@ export function createCorpZoneRuntimeHosts(
           "Diese installierte Korp-Karte darf nicht exposed werden.",
         );
     }
-    const profile = ordinaryChosenExposureProfile(printedCostOnPlayImplementation(sourceDefinition));
+    const profile = chosenExposureProfile(printedCostOnPlayImplementation(sourceDefinition));
     const cursor = choice.exposureChronicle;
     if (profile || cursor) {
-      if (!profile || !cursor || cursor.startId !== CHRONICLE_START_SLOTS.expose ||
+      if (!profile || profile.scope === "single_data_fort" || !cursor || cursor.startId !== CHRONICLE_START_SLOTS.expose ||
           cursor.step !== 0 || !Number.isSafeInteger(cursor.originStateVersion) || cursor.originStateVersion <= 0 ||
           cursor.originStateVersion !== state.stateVersion || cursor.lastReportedStateVersion !== state.stateVersion ||
           stateVersion !== state.stateVersion || choice.stateVersion !== state.stateVersion ||

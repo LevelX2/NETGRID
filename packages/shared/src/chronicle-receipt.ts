@@ -1,5 +1,6 @@
 import { readCompletionDrawReceipt } from "./completion-draw-receipt";
 import { isCardDefinitionId } from "./identifiers";
+import { isRemoteServerId } from "./server-ids";
 import {
   isPublicResolvedGameEffectId, sameTurnStartTagRollBinding,
   type PublicEventPayload, type PublicGameEvent, type PublicResolvedGameEffect,
@@ -415,35 +416,52 @@ export function readRevealedStackInstallReceipt(event: PublicGameEvent, part: Pu
  * mirrors. No reconstruction from labels, options or other events. */
 export function readChosenExposureReceipt(event: PublicGameEvent, input: PublicChroniclePart) {
   const part = readPublicChroniclePart(input);
-  if (!part || part.receipt.kind !== "exposure" ||
-      (part.receipt.phase !== "selection" && part.receipt.phase !== "selected")) return;
+  if (!part || part.receipt.kind !== "exposure") return;
   const { receipt, owner, startId, step, originStateVersion, status, sourceDefinitionId } = part;
+  const phase = receipt.phase;
   const p = event.publicPayload;
   const type = p.actionType ?? event.type;
   if ((p.actionType !== undefined && p.actionType !== event.type) ||
       owner !== "runner" || p.actor !== "runner" || startId !== CHRONICLE_START_SLOTS.expose ||
       !isCardDefinitionId(sourceDefinitionId) || p.exposureChronicleSourceDefinitionId !== sourceDefinitionId ||
-      p.sourceDefinitionId !== sourceDefinitionId || p.exposureChroniclePhase !== receipt.phase ||
+      p.sourceDefinitionId !== sourceDefinitionId || p.exposureChroniclePhase !== phase ||
       originStateVersion + step !== event.stateVersionAfter) return;
-  if (receipt.phase === "selection") {
+  const noTargets = p.publicRevealDefinitionIds === undefined && p.publicRevealTitles === undefined &&
+    p.exposedServerIds === undefined && p.exposedPositionKeys === undefined && p.exposedServerLabels === undefined &&
+    p.exposedCardInstanceIds === undefined;
+  const fort = p.serverId;
+  const validFort = fort === "hq" || fort === "rd" || fort === "archives" || isRemoteServerId(fort);
+  if (phase === "selection" || phase === "fortSelection") {
     if (step !== 0 || status !== "open" || type !== "play_event" ||
         p.cardDefinitionId !== sourceDefinitionId ||
-        p.hiddenZoneAction !== "multi_expose_installed_corp_cards_choice" ||
+        p.hiddenZoneAction !== (phase === "selection" ? "multi_expose_installed_corp_cards_choice" : "expose_installed_cards_fort_select") ||
         p.choiceVisibility !== "runner_private" ||
         !integer(p.exposurePlayPaidCredits) || p.exposurePlayPaidCredits !== receipt.paidCredits ||
-        p.revealedCount !== undefined || p.publicRevealKind !== undefined ||
-        p.publicRevealDefinitionIds !== undefined || p.publicRevealTitles !== undefined ||
-        p.exposedServerIds !== undefined || p.exposedPositionKeys !== undefined ||
-        p.exposedServerLabels !== undefined || p.exposedCardInstanceIds !== undefined) return;
-    return { phase: receipt.phase, paidCredits: receipt.paidCredits };
+        p.revealedCount !== undefined || p.publicRevealKind !== undefined || !noTargets ||
+        (phase === "fortSelection" && fort !== undefined)) return;
+    return { phase, paidCredits: receipt.paidCredits };
   }
-  if (step !== 1 || status !== "completed" || type !== "resolve_choice" ||
-      p.hiddenZoneAction !== "multi_expose_installed_corp_cards" || p.publicRevealKind !== "expose" ||
-      p.exposurePlayPaidCredits !== undefined || p.revealedCount !== receipt.targets.length ||
+  if (p.exposurePlayPaidCredits !== undefined || type !== "resolve_choice") return;
+  if (phase === "fortSelected") {
+    if (step !== 1 || status !== "open" || p.hiddenZoneAction !== "expose_installed_cards_single_fort_choice" ||
+        p.choiceVisibility !== "runner_private" || !validFort ||
+        p.revealedCount !== undefined || p.publicRevealKind !== undefined || !noTargets) return;
+    return { phase, serverId: fort };
+  }
+  if (phase === "fortDeclined") {
+    if (step !== 1 || status !== "completed" || p.hiddenZoneAction !== "expose_installed_cards_single_fort" ||
+        p.publicRevealKind !== "expose" || p.revealedCount !== 0 || fort !== undefined || !noTargets) return;
+    return { phase, targets: [] as import("./chronicle-sequence").ExposureTarget[] };
+  }
+  if (phase !== "selected" && phase !== "fortTargetsSelected") return;
+  if (step !== (phase === "selected" ? 1 : 2) || status !== "completed" ||
+      p.hiddenZoneAction !== (phase === "selected" ? "multi_expose_installed_corp_cards" : "expose_installed_cards_single_fort") || p.publicRevealKind !== "expose" ||
+      p.revealedCount !== receipt.targets.length ||
       p.publicRevealDefinitionIds !== receipt.targets.map(target => target.definitionId).join(",") ||
       p.exposedServerIds !== receipt.targets.map(target => target.serverId).join(",") ||
-      p.exposedPositionKeys !== receipt.targets.map(target => `${target.area}:${target.index}`).join(",")) return;
-  return { phase: receipt.phase, targets: receipt.targets };
+      p.exposedPositionKeys !== receipt.targets.map(target => `${target.area}:${target.index}`).join(",") ||
+      (phase === "fortTargetsSelected" && (!validFort || receipt.targets.some(target => target.serverId !== fort)))) return;
+  return phase === "selected" ? { phase, targets: receipt.targets } : { phase, serverId: fort, targets: receipt.targets };
 }
 
 /** A malformed claim still blocks a second assignment to its slot. */
@@ -573,9 +591,9 @@ export function chronicleReceiptBinding(
   }
   if (receipt.kind === "exposure") {
     const { phase } = receipt;
-    if (phase === "selection" || phase === "selected")
+    if (phase === "selection" || phase === "selected" || phase === "fortSelection" || phase === "fortSelected" || phase === "fortDeclined" || phase === "fortTargetsSelected")
       return event && readChosenExposureReceipt(event, part)
-        ? JSON.stringify(["chosenExposure", sourceDefinitionId, event.turnSerial]) : undefined;
+        ? JSON.stringify(["chosenExposure", sourceDefinitionId, event.turnSerial, phase.startsWith("fort") ? "single_data_fort" : "any_installed"]) : undefined;
     const expected = phase === "closed" ? "completed" : phase === "prevented" ? "declined" : "open";
     const measurement = receipt.measurementIndex === undefined ? undefined :
       Array.isArray(payload.iceMeasurementChanges) ? payload.iceMeasurementChanges[receipt.measurementIndex] : undefined;
@@ -847,7 +865,7 @@ export function chronicleReceiptPresentationRole(receipt: PublicChroniclePart["r
   if (receipt.kind === "turnStartTagRoll")
     return receipt.phase === "opened" ? "question" : receipt.phase === "pending" ? "cumulative" : "outcome";
   if (receipt.kind === "exposure")
-    return receipt.phase === "prevention" || receipt.phase === "selection" ? "question" : "outcome";
+    return receipt.phase === "prevention" || receipt.phase === "selection" || receipt.phase === "fortSelection" || receipt.phase === "fortSelected" ? "question" : "outcome";
   if (receipt.kind === "freeMaintenance")
     return receipt.phase === "offered" ? "question" : "outcome";
   if (receipt.kind === "completionDraw") return receipt.phase === "opened" ? "question" : "cumulative";
@@ -926,6 +944,9 @@ export function chronicleReceiptTransitionValid(
       effect?.dieRolls === decision.rolls.join(",");
   }
   if (a.kind === "exposure" && b.kind === "exposure") {
+    if (a.phase.startsWith("fort") || b.phase.startsWith("fort"))
+      return a.phase === "fortSelection" && (b.phase === "fortSelected" || b.phase === "fortDeclined") ||
+        a.phase === "fortSelected" && b.phase === "fortTargetsSelected" && before.serverId === after.serverId;
     if (a.phase === "selection" || a.phase === "selected" || b.phase === "selection" || b.phase === "selected")
       return a.phase === "selection" && b.phase === "selected";
     if (a.phase === "prevention") return b.phase === "prevention" || b.phase === "revealed" || b.phase === "prevented";

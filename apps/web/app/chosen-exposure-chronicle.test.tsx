@@ -5,7 +5,7 @@ import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
-import { chosenExposureFixture, playChosenExposure, resolveChosenExposure } from "../../../packages/engine/src/test-fixtures/chosen-exposure";
+import { chosenExposureFixture, playChosenExposure, resolveChosenExposure, chosenFortExposureFixture, chooseExposureFort } from "../../../packages/engine/src/test-fixtures/chosen-exposure";
 import { projectEngineEventToPublicEvent } from "../../server/src/event-projection";
 import { spectatorEvent } from "../../server/src/spectator-view";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
@@ -222,7 +222,7 @@ it.each(["direct","panel"] as const)("Codex counterprobe: damaged chosen exposur
   delete unbound.publicPayload.exposureChronicleSourceDefinitionId;
   expect(hasChosenExposureClaim(unbound)).toBe(false);
   expect(hasChosenExposureClaim({...damaged,publicPayload:{...damaged.publicPayload,hiddenZoneAction:"expose_installed_card_review"}})).toBe(false);
-  expect(hasChosenExposureClaim({...damaged,publicPayload:{...damaged.publicPayload,hiddenZoneAction:"expose_installed_cards_single_fort"}})).toBe(false);
+  expect(hasChosenExposureClaim({...unbound,publicPayload:{...unbound.publicPayload,hiddenZoneAction:"expose_installed_cards_single_fort"}})).toBe(false);
   if(mode==="direct"){
     expect(formatChronicleEvent(damaged,"observer",{cardPresentationsById:cards,translate:t}).diagnostic).toBe("chosen-exposure-invalid");
   } else {
@@ -232,4 +232,101 @@ it.each(["direct","panel"] as const)("Codex counterprobe: damaged chosen exposur
         cardLanguage={locale} onFocusCard={()=>{}} /></IntlProvider>);
     expect(html).toMatch(/data-chronicle-diagnostic="(?:invalid_receipt|invalid_part|duplicate_receipt)"/);
   }
+});
+
+const fortLanguage = {
+  de:{paid:"3 Credits bezahlt",fortOpen:"Auswahl des Forts offen",targetOpen:"Auswahl der aufzudeckenden Karten in Remote 1 offen",empty:"Aufgedeckte Karten in Remote 1: 0",loc:(i:number)=>`Remote 1 · ICE ${i+1}`},
+  en:{paid:"3 credits paid",fortOpen:"Selection of data fort pending",targetOpen:"Selection of cards to expose in Remote 1 pending",empty:"Exposed cards in Remote 1: 0",loc:(i:number)=>`Remote 1 · ICE ${i+1}`},
+  fr:{paid:"3 crédits payés",fortOpen:"Sélection du fort de données en attente",targetOpen:"Sélection des cartes à exposer dans Serveur distant 1 en attente",empty:"Cartes exposées dans Serveur distant 1 : 0",loc:(i:number)=>`Serveur distant 1 · glace ${i+1}`},
+};
+it.each(["de","en","fr"] as const)("fort chosen native 0/1/5 and decline: exact facts and replay panels (%s)",locale=>{
+  const cards=catalog(locale), text=language[locale], fort=fortLanguage[locale];
+  const t=createTranslator({locale,messages:messages[locale],namespace:"Chronicle",onError:error=>{throw error;}}) as unknown as ChronicleTranslate;
+  const card=(id:number)=>cards[id]!.title;
+  const render=(events:PublicGameEvent[],side:typeof sides[number],detailMode:typeof modes[number])=>renderToStaticMarkup(
+    <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC"><ChroniclePanel events={events} side={side}
+      cardDetailsById={{}} cardPresentationsById={cards} displayMode="text-card" detailMode={detailMode}
+      cardLanguage={locale} onFocusCard={()=>{}} /></IntlProvider>);
+  for(const count of ["none",0,1,5] as const){
+    const f=chosenFortExposureFixture(`fort-panel-${count}`);
+    const started=playChosenExposure(f.state,f.sourceIds[0]!);
+    const middle=chooseExposureFort(started,count==="none"?"none":"r1");
+    const ended=count==="none"?middle:resolveChosenExposure(middle,f.targetIds.slice(0,count).reverse());
+    const second=count===5?playChosenExposure(ended,f.sourceIds[1]!):undefined;
+    const secondEnd=second?chooseExposureFort(second,"none"):undefined;
+    for(const observed of [started,middle,...(count==="none"?[]:[ended]),...(second&&secondEnd?[second,secondEnd]:[])]){
+      const replay=replayEvents(f.state,observed.eventLog.slice(f.state.eventLog.length));
+      expect(replay).toMatchObject({ok:true,actualFinalStateHash:hashState(observed)});
+      for(const side of sides){
+        const events=project(observed,f.state,side);const plan=chronicleSequencePresentation(events,cards);
+        expect(plan.diagnostics).toEqual([]);
+        const groups=[...plan.resultLists.listsByAnchor.values()].flat().filter(list=>list.steps[0]?.step.part.receipt.kind==="exposure");
+        expect(groups).toHaveLength(observed===second||observed===secondEnd?2:1);
+        const expectedRows:string[][]=[], headings:string[]=[];
+        for(const [index,list] of groups.entries()){
+          const stage=index===0?(observed===started?"fort":observed===middle&&count!=="none"?"target":"done"):(observed===second?"fort":"done");
+          const n=index===0?count:"none";
+          const ident=publicEventIdentity(list.anchor);
+          const expected=[{key:`${ident.historyRevision}:${ident.eventId}:play-cost`,text:fort.paid,cardDefinitionIds:[]},
+            ...(stage==="fort"?[{key:"exposure:fort-selection",text:fort.fortOpen,cardDefinitionIds:[],pending:true}]:stage==="target"?[{key:"exposure:selection",text:fort.targetOpen,cardDefinitionIds:[],pending:true}]:
+              [{key:"exposure:count",text:n===0?fort.empty:text.count(n==="none"?0:n),cardDefinitionIds:[]},...(typeof n==="number"?Array.from({length:n},(_,i)=>({key:`exposure:target:${i}`,text:text.target(card(491),fort.loc(n-1-i)),cardDefinitionIds:[491]})):[])])];
+          const item=formatChronicleResultList(list,cards,t);expect(item.title).toBe(text.play(card(169)));expect(item.resultLines).toEqual(expected);
+          expect(item.actionUse).toMatchObject({clicks:1,start:index+1,end:index+1});
+          expectedRows.push(expected.map(row=>row.text));headings.push(item.title);
+          for(const [j,{event}] of list.steps.entries()){
+            const direct=formatChronicleEvent(event,side,{cardPresentationsById:cards,translate:t});
+            if(j===0)expect(direct.resultLines?.map(r=>r.text)).toEqual([fort.paid,fort.fortOpen]);
+            else {expect(direct.actionUse).toBeUndefined();expect(direct.title).toBe(text.source(card(169)));
+              if(event.publicPayload.exposureChroniclePhase==="fortSelected")expect(direct.resultLines?.map(r=>r.text)).toEqual([fort.targetOpen]);
+              else expect(direct.resultLines?.map(r=>r.text)).toEqual(expected.slice(1).map(r=>r.text));}
+          }
+        }
+        for(const e of events)for(const id of [...f.targetIds,...f.unselectedIds])expect(JSON.stringify(e.publicPayload)).not.toContain(id);
+        for(const mode of modes){
+          const html=render(events,side,mode);expect(markupElementTexts(html,"li",undefined,true)).toEqual([...expectedRows].reverse().flat());
+          expect(markupElementTexts(html,"strong",undefined,true)).toEqual(headings);
+          expect(render(project(replay.state,f.state,side),side,mode)).toBe(html);
+          for(let ordinal=1;ordinal<=groups.length;ordinal++)expect(markupElementTexts(html,"span",{name:"aria-label",value:t("actionUse.single",{start:ordinal})})).toHaveLength(1);
+          expect(accessibleCreditText(html)).not.toContain(card(578));expect(accessibleCreditText(html)).not.toContain(card(117));
+        }
+      }
+    }
+  }
+});
+
+it("fort chosen invalid claims, real local facts and delivery boundaries (synthetic mutations)",()=>{
+  const locale="en",cards=catalog(locale),fort=fortLanguage.en,text=language.en;
+  const t=createTranslator({locale,messages:en,namespace:"Chronicle",onError:error=>{throw error;}}) as unknown as ChronicleTranslate;
+  const f=chosenFortExposureFixture("fort-counterprobes");const start=playChosenExposure(f.state,f.sourceIds[0]!);
+  const middle=chooseExposureFort(start,"r1"),end=resolveChosenExposure(middle,[f.targetIds[1]!,f.targetIds[0]!]);
+  const [a,b,c]=project(end,f.state,"observer");
+  const direct=(e:PublicGameEvent)=>formatChronicleEvent(e,"observer",{cardPresentationsById:cards,translate:t});
+  const render=(events:PublicGameEvent[])=>renderToStaticMarkup(<IntlProvider locale={locale} messages={en} timeZone="UTC"><ChroniclePanel events={events} side="observer" cardDetailsById={{}} cardPresentationsById={cards} displayMode="text-card" detailMode="simple" cardLanguage={locale} onFocusCard={()=>{}} /></IntlProvider>);
+  const rows=(events:PublicGameEvent[])=>markupElementTexts(render(events),"li",undefined,true);
+  const finalRows=[text.count(2),text.target(cards[491]!.title,fort.loc(1)),text.target(cards[491]!.title,fort.loc(0))];
+  expect(rows([a!,b!,c!])).toEqual([fort.paid,...finalRows]);
+  expect(rows([c!])).toEqual(finalRows);
+  expect(rows([b!])).toEqual([fort.targetOpen]);
+  expect(rows([a!,c!])).toEqual([...finalRows,fort.paid,fort.fortOpen]);
+  expect(chronicleSequencePresentation([a!,c!],cards).diagnostics).not.toEqual([]);
+  const malformed:PublicGameEvent[]=[{...a!,publicPayload:{...a!.publicPayload,serverId:"r1"}},
+    {...b!,publicPayload:{...b!.publicPayload,publicRevealDefinitionIds:"491"}},
+    {...c!,publicPayload:{...c!.publicPayload,revealedCount:1}},
+    {...c!,publicPayload:{...c!.publicPayload,exposedPositionKeys:"ice:0,ice:0"}},
+    {...c!,publicPayload:{...c!.publicPayload,chronicleParts:[...c!.publicPayload.chronicleParts!,...c!.publicPayload.chronicleParts!]}},
+    ...[a!,b!,c!].map(e=>{const bad=structuredClone(e);delete bad.publicPayload.exposureChroniclePhase;delete bad.publicPayload.chronicleParts;return bad;})];
+  for(const e of malformed){expect(hasChosenExposureClaim(e)).toBe(true);expect(direct(e).diagnostic).toBe("chosen-exposure-invalid");expect(render([e])).toMatch(/data-chronicle-diagnostic="(?:invalid_receipt|invalid_part|duplicate_receipt)"/);}
+  const mismatched:PublicGameEvent={...b!,publicPayload:{...b!.publicPayload,serverId:"rd"}};
+  expect(chronicleSequencePresentation([a!,mismatched,c!],cards).diagnostics).not.toEqual([]);
+  expect(render([a!,b!,c!,c!])).toBe(render([a!,b!,c!]));
+  expect(render([a!,b!,c!,{...c!,publicPayload:{...c!.publicPayload,revealedCount:0}}])).toContain('data-chronicle-error="conflicting_delivery"');
+  const revision={...c!,historyRevision:(c!.historyRevision??0)+1};expect(rows([a!,b!,revision])).toEqual(rows([a!,b!,c!]));expect(render([a!,b!,c!,revision])).toContain('data-chronicle-error="ambiguous_history"');
+  const independent:PublicGameEvent={...malformed.at(-1)!,publicPayload:{...malformed.at(-1)!.publicPayload,
+    actionCostClicks:1,turnActionOrdinalStart:2,turnActionOrdinalEnd:2,
+    resolvedEffects:[{effectId:0,kind:"add_hosted_credits",side:"runner",visibility:"public",sourceDefinitionId:223,amount:3,reason:"synthetic independent"},{effectId:1,kind:"add_hosted_credits",side:"runner",visibility:"public",sourceDefinitionId:223,amount:3,reason:"synthetic independent"},{effectId:2,kind:"lose_credits",side:"corp",visibility:"public",sourceDefinitionId:491,amount:2,paidCredits:2,reason:"damage_prevention_surcharge_paid"}]}};
+  const independentText=accessibleCreditText(render([independent]));
+  expect(independentText.split(t("details.hostedAdded",{amount:3,source:cards[223]!.title})).length-1).toBe(2);
+  expect(independentText.split(t("details.paidPreventionSurcharge",{source:cards[491]!.title,amount:2,total:2})).length-1).toBe(1);
+  expect(direct(independent).actionUse).toMatchObject({clicks:1,start:2,end:2});
+  expect(markupElementTexts(render([independent]),"span",{name:"aria-label",value:t("actionUse.single",{start:2})})).toHaveLength(1);
 });

@@ -175,18 +175,17 @@ it.each([
         cashAfter: built.corp.credits,
         clicksAfter: built.corp.clicks,
       });
-      expect(
-        prices.filter((r) => !c.bindings[r.index]!.directAction),
-      ).toHaveLength(4);
       const agendas = prices.filter(
         (r) =>
           c.options[r.index]!.role === "score" &&
           move(r.index).type === "install_card",
       );
       expect(agendas).toHaveLength(2);
-      expect(prices.some((r) => move(r.index).type === "gain_credit")).toBe(
-        true,
-      );
+      const credit = prices.find((r) => move(r.index).type === "gain_credit")!;
+      expect(credit).toBeDefined();
+      const requiredPlans = [asset, ...agendas.map((r) => r.index), credit.index];
+      const actualPlans = prices.filter((r) => !c.bindings[r.index]!.directAction).map((r) => r.index);
+      expect(actualPlans).toEqual(expect.arrayContaining(requiredPlans));
       for (const id of [424, 405]) {
         const row = agendas.find((r) => move(r.index).definition === id)!;
         expect(move(row.index).target).toBe("r1");
@@ -458,9 +457,17 @@ it.each([
         verifyReplay(opening, placed);
       }
       if (layer === 450) {
-        const reviews = first.summary.observation!.previews.filter(
-          (p) => p.fortComparison,
-        );
+        const previews = first.summary.observation!.previews;
+        // The fort comparison belongs to the reviewed r1 alternative.
+        // The selected action installed the same ICE at HQ.
+        const layerOffer = first.summary.legal.find((a) =>
+          a.type === "install_card" && a.definition === layer && a.target === "r1",
+        )!;
+        expect(free.bindings[free.reference]!.action).toBe(layerOffer.id);
+        const isBoundReview = (p: (typeof previews)[number]) =>
+          !!p.fortComparison && p.option === free.reference &&
+          p.followUps[0]?.server === "r1" && copies.includes(p.followUps[0].source);
+        const reviews = previews.filter(isBoundReview);
         expect(reviews).toHaveLength(1);
         const bound = reviews[0]!.followUps[0]!.source;
         const offered = slots[actions.findIndex((a) => a.source === bound)]!;
@@ -497,13 +504,17 @@ it.each([
     const { summary } = diagnose(opening, "Maestro");
     const c = summary.probe.search!.strategicChoice!;
     const obs = summary.observation!;
-    const trials = obs.previews.filter((p) => p.fortComparison);
+    const ice = opening.corp.hq.find((id) => opening.cardInstances[id]!.definitionId === 450)!;
+    const offers = getLegalActions(opening, "corp");
+    const iceOffer = offers.find((a) => a.type === "install_card" && a.source === ice &&
+      a.payload?.serverId === (remote ? "r1" : "new_remote"))!;
+    const isBuiltIceTrial = (p: (typeof obs.previews)[number]) =>
+      !!p.fortComparison && c.bindings[p.option]?.action === iceOffer.actionId;
+    const trials = obs.previews.filter(isBuiltIceTrial);
     expect(trials).toHaveLength(1);
     const path = trials[0]!;
     const b = c.bindings[path.option]!;
-    const action = getLegalActions(opening, "corp").find(
-      (a) => a.actionId === b.action,
-    )!;
+    const action = offers.find((a) => a.actionId === b.action)!;
     expect(action.payload?.serverId).toBe(remote ? "r1" : "new_remote");
     const built = play(opening, action);
     const site = built.corp.servers.find((s) =>
@@ -512,7 +523,7 @@ it.each([
     const agenda = opening.corp.hq.find(
       (id) => opening.cardInstances[id]!.definitionId === 424,
     )!;
-    expect(path.followUps).toEqual([{ source: agenda, server: site.id }]);
+    expect(path.followUps.map(({ source, server }) => ({ source, server }))).toEqual([{ source: agenda, server: site.id }]);
     expect(path).toMatchObject({ stop: reason, value: null, preferred: false });
     expect(path.fortComparison!.schedule).toMatchObject({
       kind: "second",

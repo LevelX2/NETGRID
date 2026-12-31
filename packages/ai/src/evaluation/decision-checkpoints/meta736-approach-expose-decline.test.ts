@@ -2,6 +2,7 @@ import { withApproachedInstallations } from "../../test-fixtures/recorded-approa
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import type { ExposeInformationState } from "../../runner/expose-information/expose-information-types";
+import { visibleCard } from "../../semantic-ai-runtime-cutover.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -150,6 +151,54 @@ function expectApproach(
 
 describe("SP-469: a later approach window after a declined exposure", () => {
   beforeEach(resetResidentPlanPortfolioMemory);
+
+  it("binds the private success intervention to its public installation at the same fort", () => {
+    const position = loadCheckpoint(173);
+    const { input, portfolio } = position;
+    const hq = input.playerView.servers.find(s => s.id === "hq")!;
+    hq.root.push(visibleCard("reserve", "corp", "upgrade", { definitionId: 1229, rezzed: true }));
+    const ice = hq.ice[0]!;
+    ice.rezzed = false;
+    ice.faceup = false;
+    input.playerView.run!.position = {kind: "ice", serverId: "hq", iceIndex: 0};
+    for (const action of input.legalActions) {
+      action.payload!.iceId = ice.instanceId;
+      action.payload!.approachedIceInstallation = ice.instanceId;
+    }
+    const before = portfolio.stateVersion;
+    portfolio.turnPlanExecutionLease!.currentBinding.stateVersion = before;
+    input.playerView.stateVersion = before + 2;
+    for (const action of input.legalActions) {
+      action.expiresAtStateVersion = input.playerView.stateVersion;
+    }
+    const base = {
+      ...input.eventTail.at(-1)!,
+      stateVersionBefore: before + 1,
+      stateVersionAfter: before + 2,
+    };
+    const receipt = { serverId: "hq", sourceDefinitionId: 1229, redactedKind: "hidden_zone" } as const;
+    input.eventTail = [
+      { ...base, eventId: base.eventId - 1, stateVersionBefore: before, stateVersionAfter: before + 1,
+        type: "continue_run", visibilityClass: "hidden_info_barrier",
+        publicPayload: { ...receipt, actor: "runner", actionType: "continue_run", result: "continued",
+          hiddenZoneAction: "p3_54_delayed_success_intervention_choice" } },
+      { ...base, type: "resolve_choice", visibilityClass: "hidden_info_barrier",
+        publicPayload: { ...receipt, actor: "corp", actionType: "resolve_choice",
+          hiddenZoneAction: "successful_run_install_approach" } },
+    ];
+    input.playerView.publicEvents = input.eventTail;
+    for (const fault of ["source", "gap", "server", "installation"]) {
+      const bad = structuredClone(position);
+      const tail = bad.input.eventTail;
+      if (fault === "source") tail[1]!.publicPayload.sourceDefinitionId = 1233;
+      if (fault === "server") tail[1]!.publicPayload.serverId = "rd";
+      if (fault === "gap") tail.shift();
+      if (fault === "installation") bad.input.legalActions[0]!.payload!.approachedIceInstallation = "other";
+      restoreResidentPlanPortfolioMemorySnapshot(bad.input, bad.portfolio);
+      expect(() => chooseAiAction(bad.input)).toThrow(/window_origin_missing/);
+    }
+    expectApproach(position, "hq", 0, "decline");
+  });
 
   it("hands the later target to the same live run parent", () => {
     const { input, portfolio } = loadCheckpoint();
