@@ -54,14 +54,14 @@ export function startScoredAgendaFreeRezChoice(
     presentationKey: "free_rez_ice",
     kind: "select_option",
     options: [
-      ...candidates.flatMap((cardId) =>
-        host.callbacks.effectDrivenRezVariants(cardId).map((variant) => ({
+      ...candidates.flatMap(({ cardId, definition, variants }) =>
+        variants.map((variant) => ({
           id: `rez_${cardId}_${variant.variantId}`,
           label: variant.label,
           publicLabel: "Installiertes ICE",
           value: `${cardId}|${variant.variantId}`,
           metadata: {
-            cardTitle: host.cards.definitionFor(cardId).title,
+            cardTitle: definition.title,
             targetCardInstanceId: cardId,
             optionKind: variant.variantId,
             creditCost: variant.additionalCreditCost,
@@ -183,19 +183,23 @@ export function resolveScoredAgendaFreeRezChoice(
 
 function scoredAgendaFreeRezCandidates(
   host: CorpInstallRezSequenceHandlerHost,
-): CardInstanceId[] {
-  return Object.keys(host.state.cardInstances)
-    .filter(
-      (cardId): cardId is CardInstanceId =>
-        host.cards.isScoredAgendaFreeRezCandidate(cardId as CardInstanceId) &&
-        host.callbacks.effectDrivenRezVariants(cardId as CardInstanceId)
-          .length > 0,
-    )
-    .sort((left, right) => {
-      const leftCost = host.cards.definitionFor(left).rezCost ?? 0;
-      const rightCost = host.cards.definitionFor(right).rezCost ?? 0;
-      return rightCost - leftCost || left.localeCompare(right);
+) {
+  const candidates = [];
+  for (const cardId of Object.keys(host.state.cardInstances)) {
+    if (!host.cards.isScoredAgendaFreeRezCandidate(cardId)) continue;
+    const variants = host.callbacks.effectDrivenRezVariants(cardId);
+    if (variants.length === 0) continue;
+    candidates.push({
+      cardId,
+      definition: host.cards.definitionFor(cardId),
+      variants,
     });
+  }
+  return candidates.sort(
+    (left, right) =>
+      (right.definition.rezCost ?? 0) - (left.definition.rezCost ?? 0) ||
+      left.cardId.localeCompare(right.cardId),
+  );
 }
 
 function requireChoice(
