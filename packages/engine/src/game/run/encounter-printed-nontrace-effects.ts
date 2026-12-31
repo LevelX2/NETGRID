@@ -1,3 +1,4 @@
+import { mergeEncounterLegalActionPayload } from "./encounter-legal-action-payload";
 import {
   isChoiceSourceOf,
   bindChoiceSource,
@@ -503,7 +504,7 @@ function resolveClassicDeflectorSubroutine(
       undefined,
       {},
     );
-    legalActionPayload(options.legalAction, {
+    mergeEncounterLegalActionPayload(options.legalAction, {
       classicDeflector: true,
       sourceDefinitionId: options.definition.id,
       deflectedRun: false,
@@ -525,7 +526,7 @@ function resolveClassicDeflectorSubroutine(
         undefined,
         { paidCredits: 0 },
       );
-      legalActionPayload(options.legalAction, {
+      mergeEncounterLegalActionPayload(options.legalAction, {
         classicDeflector: true,
         sourceDefinitionId: options.definition.id,
         deflectedRun: false,
@@ -755,7 +756,7 @@ function startClassicDeflectorChoice(
     visibility: "public",
   };
   host.state.activeSide = "corp";
-  legalActionPayload(input.legalAction, {
+  mergeEncounterLegalActionPayload(input.legalAction, {
     classicDeflector: true,
     sourceDefinitionId: input.definition.id,
     deflectorChoiceOpened: true,
@@ -803,7 +804,7 @@ export function applyClassicDeflectorRedirect(
       host.state.activeSide = "runner";
     }
     mustRun(host.state).jackOutLockedUntilEncounterEnds = true;
-    legalActionPayload(input.legalAction, {
+    mergeEncounterLegalActionPayload(input.legalAction, {
       classicDeflector: true,
       sourceDefinitionId: input.sourceDefinitionId,
       deflectedRun: true,
@@ -827,7 +828,7 @@ export function applyClassicDeflectorRedirect(
   host.state.phase = "run";
   host.state.timingPoint = "run.jack_out_window";
   host.state.activeSide = "runner";
-  legalActionPayload(input.legalAction, {
+  mergeEncounterLegalActionPayload(input.legalAction, {
     classicDeflector: true,
     sourceDefinitionId: input.sourceDefinitionId,
     deflectedRun: true,
@@ -1295,7 +1296,7 @@ function startTrashProgramChoice(
   if (run && !run.resolvedSubroutineIndexes.includes(input.subroutineIndex))
     run.resolvedSubroutineIndexes.push(input.subroutineIndex);
   host.state.activeSide = "corp";
-  legalActionPayload(input.legalAction, {
+  mergeEncounterLegalActionPayload(input.legalAction, {
     sourceDefinitionId: input.definition.id,
     programTrashChoiceOpened: true,
     programTrashCandidateCount: trashProgramTargets(
@@ -1335,7 +1336,7 @@ function resolveDirectRunLockSubroutine(
   const flags = ensureRunnerTurnFlags(host.state);
   flags.runLockActionsPending =
     Math.max(0, Math.floor(flags.runLockActionsPending ?? 0)) + amount;
-  legalActionPayload(options.legalAction, {
+  mergeEncounterLegalActionPayload(options.legalAction, {
     v1922CorpIceAbility: "direct_run_lock",
     runLockActionsAdded: amount,
     runLockActionsPending: flags.runLockActionsPending,
@@ -1388,7 +1389,7 @@ function resolveDirectCorpRdReorderSubroutine(
   const arrangeCount = host.state.corp.rd.slice(0, 2).length;
   const run = mustRun(host.state);
   if (arrangeCount < 2) {
-    legalActionPayload(options.legalAction, {
+    mergeEncounterLegalActionPayload(options.legalAction, {
       hiddenZoneBarrier: true,
       hiddenZoneAction: "v1911_corp_reorder_rd_top2",
       arrangedCount: arrangeCount,
@@ -1473,7 +1474,7 @@ function resolveDirectEndRunSubroutine(
       undefined,
       { endedRun: true },
     );
-    legalActionPayload(options.legalAction, {
+    mergeEncounterLegalActionPayload(options.legalAction, {
       delayedCorpInstalledCardTrashAtTurnEnd: true,
       delayedCorpInstalledCardTrashAtTurnEndId: sourceCardId,
       sourceDefinitionId: options.definition.id,
@@ -1547,16 +1548,6 @@ function ensureRunnerTurnFlags(
   return state.runnerTurnFlags;
 }
 
-function legalActionPayload(
-  legalAction: LegalAction | undefined,
-  payload: NonNullable<LegalAction["payload"]>,
-): void {
-  if (!legalAction) return;
-  legalAction.payload = {
-    ...(legalAction.payload ?? {}),
-    ...payload,
-  };
-}
 
 function mustRun(state: GameState): ActiveRun {
   if (!state.run) throw new Error("Es läuft kein Run.");

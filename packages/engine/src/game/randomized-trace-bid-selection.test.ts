@@ -5,10 +5,21 @@ import {
   type GameState,
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
+import {
+  apply,
+  applyChoice,
+  MECHANIC_SMOKE_DECKS,
+  moveRunnerCardToGrip,
+  putCorpIceOnServer,
+  toRunnerTurn,
+} from "../test-fixtures/mechanic-smoke-fixtures";
+import { reorderObjectKeys } from "../test-fixtures/reorder-object-keys.test-support";
 
 import {
   applyRandomizedTraceBidSelection,
   createGame,
+  createGameAfterSetup,
+  getPlayerView,
   getLegalActions,
   playerRuleQueries,
   quoteRandomizedTraceBidSelection,
@@ -61,6 +72,11 @@ describe("Engine-randomized Blind Trace bid selection", () => {
       "candidateFingerprint",
     );
 
+    const reordered = applyRandomizedTraceBidSelection(initial, {
+      kind: "engine_randomized_trace_bid_selection",
+      quote: reorderObjectKeys(quoted.quote),
+    });
+    expect(reordered).toEqual(applied);
     const replay = replayGameEvents(initial, [applied.event]);
     expect(replay.ok).toBe(true);
     expect(replay.errors).toEqual([]);
@@ -102,6 +118,13 @@ describe("Engine-randomized Blind Trace bid selection", () => {
     const commands: EngineRandomizedTraceBidSelectionCommand[] = [
       {
         kind: "engine_randomized_trace_bid_selection",
+        quote: {
+          ...quoted.quote,
+          candidates: [...quoted.quote.candidates].reverse(),
+        },
+      },
+      {
+        kind: "engine_randomized_trace_bid_selection",
         quote: { ...quoted.quote, stateVersion: state.stateVersion - 1 },
       },
       {
@@ -132,7 +155,136 @@ describe("Engine-randomized Blind Trace bid selection", () => {
       expect(result.state).toEqual(before);
       expect(result.state.randomCounter).toBe(before.randomCounter);
       expect(result.state.randomDrawRecords).toEqual(before.randomDrawRecords);
+      expect(state).toEqual(before);
+      expect(result.state.aiTurnPlanRandomCounter).toBe(
+        before.aiTurnPlanRandomCounter,
+      );
+      expect(result.state.aiTurnPlanRandomDrawRecords).toEqual(
+        before.aiTurnPlanRandomDrawRecords,
+      );
     }
+  });
+
+  it("revalidates a real Social Engineering SecretGuess using only the AI random domain", () => {
+    let state = toRunnerTurn(
+      createGameAfterSetup({
+        seed: "u46-secret-guess",
+        runnerDeck: MECHANIC_SMOKE_DECKS.runAccess.runner,
+        corpDeck: {
+          ...MECHANIC_SMOKE_DECKS.runAccess.corp,
+          cards: [
+            { id: 589, quantity: 1 },
+            ...MECHANIC_SMOKE_DECKS.runAccess.corp.cards.filter(
+              (card) => card.id !== 589,
+            ),
+          ],
+        },
+      }),
+    );
+    state.runner.credits = 5;
+    const source = moveRunnerCardToGrip(state, 323);
+    putCorpIceOnServer(state, "rd", 589);
+    state = apply(
+      state,
+      "runner",
+      (a) => a.type === "play_event" && a.payload?.cardId === source,
+    );
+    state = applyChoice(state, "runner", "hide_3");
+    const snapshot = structuredClone(state);
+    const choice = state.pendingChoice!;
+    const action = getLegalActions(state, "corp").find(
+      (a) => a.type === "resolve_choice",
+    )!;
+    const quoted = quoteRandomizedTraceBidSelection(state, {
+      schemaVersion: ENGINE_RANDOMIZED_TRACE_BID_SELECTION_SCHEMA_VERSION,
+      matchId: state.matchId,
+      side: "corp",
+      stateVersion: state.stateVersion,
+      timingPoint: state.timingPoint,
+      actionId: action.actionId,
+      choiceId: choice.choiceId,
+      planStepId: "corp.resolve_secret_guess",
+      assessment: {
+        kind: "secret_guess",
+        policy: "uniform_access_denial_v1",
+        minimumGuess: 2,
+        maximumGuess: 4,
+      },
+      candidates: [2, 3, 4].map((bid) => ({
+        optionId: `guess_${bid}`,
+        bid,
+        weight: 1,
+        utility: 1,
+      })),
+    });
+    if (!quoted.ok) throw new Error(quoted.error.message);
+    const twin = structuredClone(state);
+    twin.secretSpendGuessRunSecret!.hiddenAmount = 2;
+    expect(
+      playerRuleQueries(twin, "corp").quoteRandomizedTraceBidSelection(
+        quoted.quote,
+      ),
+    ).toStrictEqual(quoted);
+    for (const bad of [
+      { ...quoted.quote, stateVersion: state.stateVersion - 1 },
+      { ...quoted.quote, candidates: [...quoted.quote.candidates].reverse() },
+      {
+        ...quoted.quote,
+        legalAction: { ...quoted.quote.legalAction, costs: [{ credits: 99 }] },
+      },
+    ]) {
+      const rejected = applyRandomizedTraceBidSelection(state, {
+        kind: "engine_randomized_trace_bid_selection",
+        quote: bad,
+      });
+      expect(rejected.ok).toBe(false);
+      expect(rejected.state).toEqual(snapshot);
+      expect(state).toEqual(snapshot);
+    }
+    const result = applyRandomizedTraceBidSelection(state, {
+      kind: "engine_randomized_trace_bid_selection",
+      quote: quoted.quote,
+    });
+    if (!result.ok) throw new Error(result.error.message);
+    const keyed = applyRandomizedTraceBidSelection(state, {
+      kind: "engine_randomized_trace_bid_selection",
+      quote: reorderObjectKeys(quoted.quote),
+    });
+    expect(keyed).toEqual(result);
+    expect(state).toEqual(snapshot);
+    expect(result.state.randomCounter).toBe(state.randomCounter);
+    expect(result.state.randomDrawRecords).toEqual(state.randomDrawRecords);
+    expect(result.state.aiTurnPlanRandomCounter).toBe(
+      (state.aiTurnPlanRandomCounter ?? 0) + 1,
+    );
+    expect(result.receipt.randomDraw).toMatchObject({
+      domain: "ai_turn_plan_selection",
+    });
+    const expectedBid = 2 + Math.floor(result.receipt.randomDraw.value * 3);
+    expect(result.receipt.selectedCandidate.bid).toBe(expectedBid);
+    const guessCorrect = expectedBid === 3;
+    expect(result.state.runner.credits).toBe(guessCorrect ? 1 : 4);
+    expect(result.event.publicPayload).toMatchObject({
+      sourceDefinitionId: 323,
+      hiddenZoneBarrier: true,
+      amounts: {
+        secretHiddenAmountRevealed: 3,
+        secretGuessAmount: expectedBid,
+      },
+      targets: { secretSpendGuessRunGuessCorrect: guessCorrect },
+    });
+    if (guessCorrect) expect(result.state.pendingChoice).toBeUndefined();
+    else
+      expect(result.state.pendingChoice?.source).toContain(
+        "hidden_zone.secret_spend_guess_then_targeted_bypass_run.target",
+      );
+    for (const side of ["runner", "corp"] as const)
+      expect(
+        JSON.stringify(getPlayerView(result.state, side).publicEvents.at(-1)),
+      ).not.toContain("candidateFingerprint");
+    const replay = replayGameEvents(state, [result.event]);
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(result.stateHash);
   });
 
   it.each(["missing counter", "missing history", "missing record"] as const)(

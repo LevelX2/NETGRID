@@ -1,3 +1,4 @@
+import { mergeEncounterLegalActionPayload } from "./encounter-legal-action-payload";
 import { printedDefinitionFor as definitionFor } from "../state/printed-card-definition";
 import { mustInstanceFromRecord as mustInstance } from "../state/card-instance-reader";
 import { aggregateDamageSummaries, type DamageSummary } from "./encounter-damage-summary";
@@ -300,7 +301,7 @@ export function resolveRunDurationMarkerSubroutine(
         },
       ];
     }
-    legalActionPayload(legalAction, {
+    mergeEncounterLegalActionPayload(legalAction, {
       v1922CorpIceAbility: "virizz_break_cost_modifier",
       breakSubroutineAdditionalCost: runBreakSubroutineAdditionalCost(run),
       sourceDefinitionId: definition.id,
@@ -328,7 +329,7 @@ export function resolveRunDurationMarkerSubroutine(
         append: "after_existing",
       },
     ];
-    legalActionPayload(legalAction, {
+    mergeEncounterLegalActionPayload(legalAction, {
       v1922CorpIceAbility: "tutor_future_end_the_run_subroutine",
       sourceDefinitionId: definition.id,
     });
@@ -344,7 +345,7 @@ export function resolveRunDurationMarkerSubroutine(
     if (!run.encounteredIceId)
       throw new Error("Active ICE Program Trash benoetigt ein Encounter-ICE.");
     run.activeIceProgramTrashSourceIceId = run.encounteredIceId;
-    legalActionPayload(legalAction, {
+    mergeEncounterLegalActionPayload(legalAction, {
       v1922CorpIceAbility: "active_ice_program_trash_run_modifier",
       jackOutAdditionalCost: runJackOutAdditionalCost(run, host.state),
       sourceDefinitionId: definition.id,
@@ -377,7 +378,7 @@ export function resolveRunDurationMarkerSubroutine(
       run.jackOutAdditionalCostForRun =
         Math.max(0, Math.floor(run.jackOutAdditionalCostForRun ?? 0)) + amount;
     }
-    legalActionPayload(legalAction, {
+    mergeEncounterLegalActionPayload(legalAction, {
       jackOutAdditionalCost: runJackOutAdditionalCost(run, host.state),
       sourceDefinitionId: definition.id,
     });
@@ -405,7 +406,7 @@ export function resolveRunDurationMarkerSubroutine(
         sourceDefinitionId: definition.id,
       },
     ];
-    legalActionPayload(legalAction, { sourceDefinitionId: definition.id });
+    mergeEncounterLegalActionPayload(legalAction, { sourceDefinitionId: definition.id });
     return {
       handled: true,
       sourceDefinitionId: definition.id,
@@ -712,7 +713,7 @@ export function consumeForcedJackOutAfterEncounter(
 ): PostEncounterResult {
   const run = mustRun(host.state);
   if (!run.forceJackOutAfterEncounterSourceId) return { handled: false };
-  legalActionPayload(legalAction, {
+  mergeEncounterLegalActionPayload(legalAction, {
     forcedRunEndAfterEncounter: true,
     forceRunEndAfterEncounterSourceDefinitionId: definitionFor(
       host.state,
@@ -755,7 +756,7 @@ export function startActiveIceProgramTrashChoice(
       return { id: `card_${cardId}`, label: definition.title, value: cardId };
     });
   if (programOptions.length === 0) {
-    legalActionPayload(legalAction, {
+    mergeEncounterLegalActionPayload(legalAction, {
       v1922CorpIceAbility: "active_ice_program_trash",
       sourceDefinitionId: sourceDefinition.id,
       activeIceProgramTrashChoiceOpened: false,
@@ -783,7 +784,7 @@ export function startActiveIceProgramTrashChoice(
     stateVersion: state.stateVersion + 1,
     visibility: "hidden_info_barrier",
   };
-  legalActionPayload(legalAction, {
+  mergeEncounterLegalActionPayload(legalAction, {
     v1922CorpIceAbility: "active_ice_program_trash",
     sourceDefinitionId: sourceDefinition.id,
     activeIceProgramTrashChoiceOpened: true,
@@ -820,7 +821,7 @@ export function startPassRezzedIceProgramTrashChoice(
     // A follow-up cannot replace the original program loss on this same action.
     const steps = legalAction.passIceProgramTrash ??= [];
     if (!steps.length)
-      legalActionPayload(legalAction, {
+      mergeEncounterLegalActionPayload(legalAction, {
         sourceDefinitionId: sourceDefinition.id,
         ...(!programOptions.length && { programTrashCount: 0 }),
       });
@@ -851,7 +852,7 @@ export function startPassRezzedIceProgramTrashChoice(
     stateVersion: state.stateVersion + 1,
     visibility: "hidden_info_barrier",
   };
-  legalActionPayload(legalAction, { hiddenZoneBarrier: true });
+  mergeEncounterLegalActionPayload(legalAction, { hiddenZoneBarrier: true });
   return {
     handled: true,
     choiceOpened: true,
@@ -955,7 +956,7 @@ export function resolvePassRezzedIceProgramTrashChoice(
   delete state.pendingChoice;
   const lost = losses();
   legalAction.passIceProgramTrash = [{ sourceDefinitionId, lost }];
-  legalActionPayload(legalAction, { sourceDefinitionId, ...target, hiddenZoneBarrier: true, programTrashCount: lost.length });
+  mergeEncounterLegalActionPayload(legalAction, { sourceDefinitionId, ...target, hiddenZoneBarrier: true, programTrashCount: lost.length });
   const next = handlePostPassProgramTrashChoices(host, legalAction);
   return {
     handled: true,
@@ -1251,16 +1252,6 @@ function runBreakSubroutineAdditionalCost(run: GameState["run"]): number {
   );
 }
 
-function legalActionPayload(
-  legalAction: LegalAction | undefined,
-  payload: NonNullable<LegalAction["payload"]>,
-): void {
-  if (!legalAction) return;
-  legalAction.payload = {
-    ...(legalAction.payload ?? {}),
-    ...payload,
-  };
-}
 
 
 export function selectedChoiceCardIds(
