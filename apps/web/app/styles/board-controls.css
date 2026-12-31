@@ -140,8 +140,9 @@
 @media (min-width: 961px) {
   .playerBar.opponentBar:has(.barClock) {
     position: relative;
-    /* The toggle already occupies part of the left clock clearance. */
-    padding-inline: calc(176px - var(--topbar-toggle-width, 0px)) 176px;
+    /* Each visible toggle already occupies part of its side's clearance. */
+    padding-inline: calc(176px - var(--topbar-toggle-width, 0px))
+      calc(176px - var(--board-view-toggle-width, 0px));
     min-height: 40px;
   }
   .playerBar.opponentBar .barTimes:has(.barClock) {
