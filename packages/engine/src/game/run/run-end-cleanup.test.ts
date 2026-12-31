@@ -10,6 +10,7 @@ import type {
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { publicRunEndOutcome } from "./run-end-damage";
+import { settleRunnerRunCreditRepayments } from "./run-end-credit-repayment";
 import { addBrokenIceVirusCounterWithPrevention, captureUnsuccessfulRunCreditRewards, startBrokenIceVirusCounterChoice } from "./run-end-counter-triggers";
 import { resolveRunEndCreditRewards } from "../economy/run-end-credit-rewards";
 import {
@@ -1663,4 +1664,51 @@ describe("run end cleanup", () => {
       expect(legalAction.payload).toEqual({ preserved: true });
     },
   );
+});
+
+// Synthetic owner-only terminal checkpoints: no new mechanical cleanup is allowed.
+it.each([false, true])(
+  "does not re-run completion for an already terminal game (run attached %s)",
+  (attached) => {
+    const { host, state, legalAction } = makeHost();
+    state.winner = "corp";
+    state.gameEndReason = "flatline";
+    state.phase = "game_over";
+    state.timingPoint = "game.checkpoint";
+    state.activeSide = "corp";
+    if (!attached) delete state.run;
+    const expected = structuredClone(state);
+    delete expected.run;
+    host.runner.consumeFutureActionDebt = () => {
+      throw Error("unexpected debt after game end");
+    };
+    host.credits.gainRunner = () => {
+      throw Error("unexpected gain after game end");
+    };
+    handleRunEndCleanup(host, false, legalAction);
+    expect(state).toEqual(expected);
+    expect(legalAction.payload).toEqual({});
+    expect(publicRunEndOutcome(state, {})).toBeUndefined();
+  },
+);
+
+it("discards unpaid obligations at an already terminal repayment owner without fabricating a receipt", () => {
+  const { host, state, legalAction } = makeHost();
+  const run = state.run!;
+  run.runnerCreditRepaymentsAtRunEnd = [
+    {
+      sourceCardInstanceId: "dupre",
+      sourceDefinitionId: 232,
+      credits: 3,
+      unpreventableMeatDamage: 1,
+    },
+  ];
+  state.winner = "corp";
+  state.gameEndReason = "flatline";
+  const credits = state.runner.credits;
+  settleRunnerRunCreditRepayments(host, run, legalAction);
+  expect(state.runner.credits).toBe(credits);
+  expect(run.runnerCreditRepaymentsAtRunEnd).toBeUndefined();
+  expect(legalAction.payload).toEqual({});
+  expect(publicRunEndOutcome(state, {})).toBeUndefined();
 });
