@@ -122,10 +122,10 @@ bleiben vom historischen Prüfumfang getrennt.
   Agendazahlungen und die Zielprüfung dreier Suchaktionen. Die [sieben P3-Aufträge P15 bis P21](#p3-gegenproben-aus-p14)
   ergänzen die offenen fachlichen Nachweise. [P15](#lokale-abnahme-von-p15) und
   [P16 bis P20](#lokale-abnahme-von-p16-bis-p20) sind abgenommen.
-  Die [Vorprüfung von P21](#lokale-vorprüfung-von-p21) ist abgeschlossen.
-  Dots Rückgabe steht noch aus. [Drei Korrekturen](#korrekturplan-zu-p17-und-p19)
-  sind offen. Sie betreffen Total Genetic Retrofit, Walking Wall
-  mit Smarteye und Dr. Dreff mit Vortex.
+  Mit der [Abnahme von P21](#lokale-abnahme-von-p21) sind alle sieben
+  P3-Analysen abgeschlossen. Die [drei P2-Korrekturen U36 bis U38](#korrekturplan-zu-p17-und-p19)
+  liegen zur lokalen Prüfung vor. Sie betreffen Dr. Dreff mit Vortex,
+  Walking Wall mit Smarteye und Total Genetic Retrofit.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -941,19 +941,30 @@ und einen bei Zahlung für den ersten oder zweiten Marker. Die Korp traf
 die Wahl. Der Runner setzte seinen Zug fort. Dupré erhielt in allen drei
 Varianten genau einen Zähler.
 
-### Lokale Vorprüfung von P21
+### Lokale Abnahme von P21
 
-Auf `6e2160d74a` bestanden sieben Bestandstests und vier unabhängig
-erstellte Gegenproben im Speicher. Die Ergebnisse dienen dem Vergleich
-mit der noch ausstehenden Rückgabe von Dot. Gegenüber Dots Basis
-`8a891e2211` ist im betroffenen Suchpfad die Zielprüfung aus U35 enthalten.
+[P21](https://chatgpt.com/space/page_a51cb740671c8191b93094c2ed663843)
+ist am 31.12.2026 auf `f233ba0ac5` als Analyse abgenommen. Auf diesem
+Stand und der inhaltlich gleichen Engine der Vorprüfung auf `6e2160d74a`
+bestanden alle elf Bestandstests, Dots drei temporäre Originalproben und
+vier unabhängige Gegenproben. Die drei Tests zur privaten Einsicht zählen
+zu den elf Bestandstests. Kein Fehler im regulären Spielablauf bestätigt.
+
+Alle acht gelieferten Anlagen stimmen in Größe und SHA-256. Die
+Prüfsummenliste nennt zusätzlich `ac-fixture-v1.log`, das fehlende
+Protokoll des ersten Versuchs mit fehlerhaften Testannahmen. Beide finalen
+Testquellen und die drei Abschlussprotokolle liegen vor. Von 18 lokal
+verglichenen Pfaden hat sich gegenüber `8a891e2211` nur die [Zielprüfung](../../../packages/engine/src/game/hidden-zone/search-choice-activations.ts)
+aus U35 geändert. Die lokalen Tests liefen mit dieser Änderung.
 
 - **Temple Microcode Outlet.** Beim [Suchtest](../../../packages/engine/src/index-tests/releases/mechanic-package-smokes-v163-v172.test.ts)
   lag dasselbe Programm oben, mittig oder am Ende des Stacks. Die Zahlung
   von einem Credit, die öffentliche Quittung, der Zugang zur Hand ohne
   Installation, die Korp-Sicht und die Anzahl der Zufallsziehungen
   stimmten überein. Das Replay ab Spielstellung und ab geöffneter Wahl
-  erreichte jeweils den eigenen Endhash.
+  erreichte jeweils den eigenen Endhash. Die Auswahl verarbeitet
+  [handleCardImplementationSearchToGripChoice](../../../packages/engine/src/game/hidden-zone/search-choice-handlers.ts)
+  mit [resolveSearchToGripSelections](../../../packages/engine/src/game/hidden-zone/search-choice-resolvers.ts).
 - **Technician Lover.** Eine synthetische Partie führte ab Version null
   über Installation und Aktivierung zur [privaten Einsicht](../../../packages/engine/src/game/hidden-zone/private-look-source.native.test.ts).
   Nur der Runner konnte die Wahl abschließen. Wiederaufnahme und Replay
@@ -970,7 +981,9 @@ mit der noch ausstehenden Rückgabe von Dot. Gegenüber Dots Basis
   die Korp-Sicht und die öffentlichen Ereignisse beider Seiten gleich.
   Die private Wahl des Runners unterschied sich bei anderer Restkarte.
   Wiederaufnahme ohne vorheriges Ereignisprotokoll und Replay ab der
-  Ausgangsstellung führten je Variante zum gleichen Endhash.
+  Ausgangsstellung führten je Variante zum gleichen Endhash. Die
+  öffentlichen Angaben zu Pico T-5 erzeugt [publicStackInspectionContext](../../../packages/engine/src/game/events/public-stack-inspection-context.ts)
+  beim [Ereignisaufbau](../../../packages/engine/src/game/events/build-event.ts).
 
 ### Korrekturplan zu P17 und P19
 
@@ -978,19 +991,26 @@ Die Analysen P16 bis P20 sind mit `6e2160d74a` auf lokalem `main` integriert.
 Am 31.12.2026 wurden die folgenden drei Umsetzungen einzeln als **BEREIT · P2**
 im Netgrid-Space eingereiht. Jede Rückgabe muss sich unabhängig auf
 [3c4d586df9](https://github.com/LevelX2/NETGRID/commit/3c4d586df93dabec931433eb396eab0a73dc454c)
-anwenden lassen. Die lokale Abnahme der Korrekturen steht aus.
+anwenden lassen. Alle drei Rückgaben sind **GELIEFERT · P2**. Die lokale Abnahme
+der Korrekturen steht aus. Bei U36 und U37 ersetzt der jeweilige
+Gesamtpatch den ersten Engine-Teilpatch. Die nachgereichten Änderungen
+betreffen die Chronikanzeige aus den öffentlichen Ereignissen.
 
 1. [U36](https://chatgpt.com/space/page_907b2ec0439c8191a5249028016c87e0) · **Dr. Dreff und Vortex.** Beim [Wechsel des angegriffenen Forts](../../../packages/engine/src/game/run/encounter-printed-nontrace-effects.ts)
    die alte temporäre Begegnung mit der [vorhandenen Bereinigung](../../../packages/engine/src/game/run/successful-run-interventions.ts)
    genau einmal beenden. Nur das noch gebundene ICE abwerfen, keine
    Passage vortäuschen. Rückkehr und anderes Fort bis zum tatsächlichen
-   Run-Ende prüfen, einschließlich Zugriff, Archiv und Replay.
+   Run-Ende prüfen, einschließlich Zugriff, Archiv und Replay. Für
+   `RGE-U36-combined.patch` zusätzlich prüfen, dass die Chronik beim
+   Abwurf des temporären ICE die Fortsetzung des Runs anzeigt.
 2. [U37](https://chatgpt.com/space/page_7bc3b20743748191bb88c3f01cf7c36f) · **Walking Wall und Smarteye.** Nach der [ICE-Bewegung](../../../packages/engine/src/game/run/fort-pass-window.ts)
    bei einem neuen Annäherungsziel dieselbe [Prioritätsentscheidung](../../../packages/engine/src/game/run/encounter-entry.ts)
    wie bei regulärer Annäherung verwenden. Aufdecken und Ausstieg vor Rez
    ermöglichen. Ohne passende Quelle, bei bereits verbrauchter Fähigkeit
    oder unverändertem Ziel kein zusätzliches Fenster öffnen. Verzicht auf
-   das alte Ziel und echte Verwendung getrennt prüfen.
+   das alte Ziel und echte Verwendung getrennt prüfen. Bei
+   `RGE-U37-combined.patch` muss die Chronik das Ziel bis zur Aufdeckung
+   schützen und anschließend das aufgedeckte ICE einmal benennen.
 3. [U38](https://chatgpt.com/space/page_1ca237276e8c8191aa8e580f59188c2f) · **Total Genetic Retrofit.** Die [gemeinsame Verbrauchsfunktion](../../../packages/engine/src/game/damage/runner-tag-avoidance.ts)
    soll die Zahl der noch zu vergebenden Tags berücksichtigen und die
    tatsächlich verbrauchte Menge zurückgeben. [Direkte Vergabe](../../../packages/engine/src/game/damage/damage-core.ts)
@@ -999,7 +1019,9 @@ anwenden lassen. Die lokale Abnahme der Korrekturen steht aus.
    Verbrauch eine eigene Quittung. Null, eine und zwei Gutschriften
    gegen gleichzeitige und getrennte Tags sowie Fall Guy, Sidecar,
    Folgeschaden und Replay prüfen. Den Ablaufvertrag mit der Korrektur
-   aktualisieren.
+   aktualisieren. Bei `RGE-U38.patch.txt` die drei von Dot wegen
+   Speicherplatz und fehlender Testabhängigkeit nicht ausgeführten
+   Web-Lokalisierungsfälle gezielt nachholen.
 
 ### P2-Aufträge aus den P14-Folgeprüfungen
 
