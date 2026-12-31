@@ -14,7 +14,7 @@ export function BoardViewToggle() {
   return (
     <button
       type="button"
-      className="matchTopbarToggle boardViewToggle"
+      className="boardViewToggle"
       aria-label={label}
       title={label}
       onClick={() => setBoardView(next)}
