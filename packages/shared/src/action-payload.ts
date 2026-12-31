@@ -119,6 +119,10 @@ export type LegalActionPayload = Record<string, string | number | boolean> &
      * LegalAction facts.
      */
     cardImplementationHostedCreditCashOutMaxUses?: number;
+    /** Remaining identical, click-free payouts from this source's advancement
+     * counters, including this offer. Each use needs a fresh legal action.
+     * The amount is gross income, before any credit-gain debt. */
+    cardImplementationAdvancementCashOutMaxUses?: number;
     runnerDrawProjectionSchemaVersion?: typeof RUNNER_DRAW_PROJECTION_SCHEMA_VERSION;
     projectedGrossDrawCount?: number;
     projectedPostDrawDispositionCount?: number;

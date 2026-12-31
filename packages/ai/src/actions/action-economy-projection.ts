@@ -257,7 +257,9 @@ export function actionEconomyProjectionFor(
       ? "finite"
       : undefined;
   const maxCurrentTurnUses = exactPositiveInteger(
-    action.payload?.cardImplementationHostedCreditCashOutMaxUses,
+    action.payload?.cardImplementationAdvancementCounterCost !== undefined
+      ? action.payload.cardImplementationAdvancementCashOutMaxUses
+      : action.payload?.cardImplementationHostedCreditCashOutMaxUses,
   );
   const evidence = [
     `kind:${kind}`,
