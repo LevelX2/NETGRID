@@ -29,7 +29,10 @@ import {
   type RuntimeIcebreakerAbility,
 } from "../../ability-engine/icebreaker-abilities";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
-import { icebreakerStrengthModifier } from "../../ability-engine/icebreaker-strength-modifiers";
+import {
+  icebreakerStrengthModifier,
+  icebreakerStrengthModifierReader,
+} from "../../ability-engine/icebreaker-strength-modifiers";
 import {
   breakerStrengthAfterStrain,
   breakerStrain,
@@ -145,6 +148,7 @@ export function runnerCurrentEncounterBreakerStrength(
   host: RunnerEncounterActionHost,
   breakerId: CardInstanceId,
   encounteredIceId: CardInstanceId,
+  contributionFor?: (id: CardInstanceId) => number,
 ): number {
   const run = host.run.currentRun();
   const breaker = host.cards.definitionFor(breakerId);
@@ -165,7 +169,9 @@ export function runnerCurrentEncounterBreakerStrength(
         breakerId,
         encounteredIceId,
       ) ?? 0) +
-      icebreakerStrengthModifier(host.state, breakerId) +
+      (contributionFor
+        ? contributionFor(breakerId)
+        : icebreakerStrengthModifier(host.state, breakerId)) +
       icebreakerStrengthModifierFromDeclarativeCounters(host.state, breakerId) +
       (host.cards.permanentIcebreakerStrengthCounterBonus?.(breakerId) ?? 0) +
       host.cards.cardCounter(breakerId, "breaker_strength_penalty") * -1 +
@@ -234,6 +240,7 @@ export function buildRunnerEncounterActions(
       ),
     );
   }
+  const contributionFor = icebreakerStrengthModifierReader(host.state);
   for (const breakerId of host.state.runner.rig.programs) {
     const breaker = host.cards.definitionFor(breakerId);
     if (host.cards.cardInstanceFor(breakerId).maintenance === true) continue;
@@ -279,6 +286,7 @@ export function buildRunnerEncounterActions(
       host,
       breakerId,
       encounteredIceId,
+      contributionFor,
     );
     actions.push(
       ...strengthBoundStealthTrashActions(
