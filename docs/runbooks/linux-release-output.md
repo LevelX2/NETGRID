@@ -189,8 +189,7 @@ beide Zertifikate über den HTTP-Webroot bereitstellen.
 
 Anmeldung, Codeeinlösung und Passwortwechsel laufen direkt im Browser.
 Der frühere Windows-Starter und der lokale Vertrauenseintrag für
-`127.0.0.1` wurden entfernt. Die Spielersicherung verwendet den SSH-Agent
-unabhängig vom Browser.
+`127.0.0.1` wurden entfernt.
 Der lokale Windows-Entwicklungsbetrieb bleibt getrennt.
 
 | Dienst         | Bindung auf dem VPS                | Aufgabe                                                             |
@@ -315,7 +314,7 @@ für Repeat Intrusion Patterns in `images-12011` und für Chrysalid Matrix in
 erhält den beständigen Token-Salt aus der nur für root lesbaren Datei
 `/etc/netgrid/server.env`. Ein Update muss die Laufzeitdaten und
 diesen Wert erhalten. Das Programmarchiv enthält keine Spielstände.
-Die automatische externe Sicherung umfasst ausschließlich Spielerdaten.
+Der Spielerexport umfasst ausschließlich Spielerdaten.
 
 ### Geplante Updates mit laufenden Partien
 
@@ -706,7 +705,7 @@ Die Datenbank und die Konfiguration der Dienstkonten bleiben erhalten.
 - Vor einer Schemaänderung den integrierten SQLite-Sicherungspfad und die
   Wiederherstellung in ein separates Ziel prüfen. Den Migrationslauf zuerst
   auf einer isolierten Datenbank testen. Eine neue Spalte im Spielerbestand
-  auch im selektiven OneDrive-Export und im Restore prüfen. Dieser Export
+  auch im selektiven Spielerexport und bei der Wiederherstellung prüfen. Dieser Export
   enthält weder Einladungen noch die vollständige Spiel-Datenbank.
 - Vor der Umschaltung den Stand der Spielersicherung prüfen. Im ruhenden
   Betrieb serverintern Konten, Decks, Einstellungen und Einladungen mit
@@ -1275,23 +1274,9 @@ dem Gastbetriebssystem nicht belegen.
 
 ### Spielerdaten sichern und zurückspielen
 
-Die Windows-Aufgabe **NETGRID - Spielerdaten in privates OneDrive** läuft um
-20 Uhr und zwei Minuten nach der Benutzeranmeldung. Sie benötigt das
-angemeldete Windows-Konto mit SSH-Agent, eine Verbindung zum VPS und den
-privaten OneDrive-Client. Der Browser und der Spieltunnel müssen nicht
-laufen. Nach einem Fehler versucht die Aufgabe es bis zu fünfmal im
-Abstand von 20 Minuten erneut. Beim ersten erfolgreichen Lauf eines Tages
-entsteht eine Datei. Weitere Läufe prüfen die jüngste Sicherung des Tages.
-Mit `Spielersicherung.ps1 -Jetzt` entsteht eine zusätzliche Sicherung mit
-Uhrzeit im Dateinamen. Es gibt keine automatische Löschung. Eine versäumte Sicherung kann nur
-den Stand zum nächsten erfolgreichen Abruf enthalten.
+Der Spielerexport löscht alte Archive nicht automatisch. Aufbewahrung
+und Sicherungsziel für die jeweilige Installation festlegen.
 
-- Ziel ist `%OneDriveConsumer%\Backups\NETGRID\VPS-Spieler\Spieler-JJJJ-MM-TT.ngbak`.
-- Die Windows-Dateien liegen unter `%LOCALAPPDATA%\NETGRID\VPS`.
-  `Spielersicherung.ps1` ruft `spielerbackup.py` mit Python 3.11 und
-  `cryptography` auf. `Spielersicherung.status` und die Aufgabenplanung
-  zeigen das letzte lokale Ergebnis. Den OneDrive-Synchronisierungsstatus
-  getrennt prüfen.
 - Der Export liest das SQLite-Schema 13 in einer Transaktion und baut im
   Arbeitsspeicher eine neue Datenbank aus sechs Tabellen auf. Bisherige
   Archive aus fünf Tabellen bleiben ohne E-Mail-Zuordnung lesbar.
@@ -1303,7 +1288,7 @@ den Stand zum nächsten erfolgreichen Abruf enthalten.
 - Die Dateien verwenden AES-256-GCM. Der zufällige Schlüssel liegt lokal in
   `Spielerbackup.dpapi`, geschützt für das Windows-Benutzerkonto. Für einen
   neuen PC den separat im Passwortmanager gesicherten Schlüssel verwenden.
-  Weder der Schlüssel noch eine entschlüsselte Datenbank gehören in OneDrive.
+  Schlüssel und entschlüsselte Datenbanken außerhalb synchronisierter Ordner halten.
 
 Das Werkzeug [spielerbackup.py](../../scripts/linux/player-backup/spielerbackup.py)
 liest den Wiederherstellungsschlüssel bei `verify` und `restore` verdeckt
@@ -1311,9 +1296,12 @@ vom Terminal. Zum Prüfen genügt die Sicherungsdatei. `verify` prüft auch
 die referenzielle Integrität und vergleicht eine Rücksicherung im Speicher
 mit allen gesicherten Zeilen.
 
+Im Verzeichnis des Werkzeugs den Archivpfad und für die Wiederherstellung
+den Pfad zur leeren Offline-Datenbank einsetzen.
+
 ```powershell
-python -I -B .\spielerbackup.py verify "D:\Sicherung\Spieler-JJJJ-MM-TT.ngbak"
-python -I -B .\spielerbackup.py restore "D:\Sicherung\Spieler-JJJJ-MM-TT.ngbak" --target "D:\Offline\netgrid.sqlite"
+python -I -B .\spielerbackup.py verify "<Archivpfad.ngbak>"
+python -I -B .\spielerbackup.py restore "<Archivpfad.ngbak>" --target "<Zieldatenbank.sqlite>"
 ```
 
 Eine echte Rücksicherung ausschließlich offline in eine frisch durch den
