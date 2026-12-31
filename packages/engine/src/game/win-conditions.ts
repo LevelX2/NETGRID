@@ -1,10 +1,10 @@
+import { printedDefinitionFor as definitionFor } from "./state/printed-card-definition";
 import {
   agendaPointTotalForSide,
   remainingScoredAgendaPoints,
 } from "./state/corp-agenda-point-cost";
 import { discardRunAtGameEnd } from "../mechanics/discard-run-at-game-end";
 import { runnerAgendaWinBlocked } from "./install/runner-agenda-score-license";
-import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 import {
   BAD_PUBLICITY_LOSS_THRESHOLD,
   type CardInstanceId,
@@ -107,16 +107,4 @@ export function agendaPointsForScoredCard(
     definition.agendaPoints,
     state.cardInstances[cardId]!,
   );
-}
-
-function definitionFor(
-  state: Pick<GameState, "cardInstances">,
-  id: CardInstanceId,
-) {
-  const instance = state.cardInstances[id];
-  if (!instance) throw new Error(`CardInstance fehlt: ${id}`);
-  const definition = CARD_DEFINITIONS_BY_ID[instance.definitionId];
-  if (!definition)
-    throw new Error(`Unbekannte Karte: ${instance.definitionId}`);
-  return definition;
 }

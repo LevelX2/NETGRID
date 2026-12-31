@@ -1,5 +1,5 @@
+import { printedDefinitionFor as definitionFor } from "../state/printed-card-definition";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
-import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   type CardDefinition,
   type CardInstanceId,
@@ -336,13 +336,4 @@ function totalSourceCredits(
   sourcePayments: RunnerProgramInstallPaymentSourcePayment[],
 ): number {
   return sourcePayments.reduce((sum, payment) => sum + payment.amount, 0);
-}
-
-function definitionFor(state: GameState, id: CardInstanceId): CardDefinition {
-  const instance = state.cardInstances[id];
-  if (!instance) throw new Error(`CardInstance fehlt: ${id}`);
-  const definition = CARD_DEFINITIONS_BY_ID[instance.definitionId];
-  if (!definition)
-    throw new Error(`Unbekannte Karte: ${instance.definitionId}`);
-  return definition;
 }

@@ -1,3 +1,4 @@
+import { printedDefinitionFor as definitionForEvent } from "../state/printed-card-definition";
 import { publicRevealedStackInstallPart } from "./public-revealed-stack-install-context";
 import { clickCostForAction } from "../payment/cost-quote";
 import type { RunPaymentAction } from "../payment/run-credit-receipt";
@@ -33,7 +34,6 @@ import {
   isChoiceSourceOf,
   isCardDefinitionId,
   isRunnerPaymentWindowId,
-  type CardDefinition,
   type CardInstanceId,
   type EventVisibilityClass,
   type GameEvent,
@@ -1040,16 +1040,4 @@ function hasAbilityPayloadDiscriminator(
   return abilityPayloadDiscriminatorEntries(payload, [field]).some(
     (entry) => !abilityIds || abilityIds.includes(entry.abilityId),
   );
-}
-
-function definitionForEvent(
-  state: GameState,
-  id: CardInstanceId,
-): CardDefinition {
-  const instance = state.cardInstances[id];
-  if (!instance) throw new Error(`CardInstance fehlt: ${id}`);
-  const definition = CARD_DEFINITIONS_BY_ID[instance.definitionId];
-  if (!definition)
-    throw new Error(`Unbekannte Karte: ${instance.definitionId}`);
-  return definition;
 }

@@ -1,3 +1,5 @@
+import { printedDefinitionFor as definitionFor } from "../state/printed-card-definition";
+import { mustInstanceFromRecord as mustInstance } from "../state/card-instance-reader";
 import {
   selectedBidAmount,
   selectedChoiceIds,
@@ -14,10 +16,8 @@ import {
 import { queueDamageControlIceTrash } from "../corp/damage-control-reactions";
 import { runnerTrashBlockedInFort } from "./fort-trash-protection";
 import type { RandomPurpose, RezzedIceRewindBinding, RezzedIceRewindChoiceReceipt } from "@netgrid/shared";
-import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   type CardDefinition,
-  type CardInstance,
   type CardInstanceId,
   type ChoiceRequest,
   type ChoiceSource,
@@ -1460,23 +1460,6 @@ function legalActionPayload(
     ...(legalAction.payload ?? {}),
     ...payload,
   };
-}
-
-function definitionFor(state: GameState, id: CardInstanceId): CardDefinition {
-  const instance = mustInstance(state.cardInstances, id);
-  const definition = CARD_DEFINITIONS_BY_ID[instance.definitionId];
-  if (!definition)
-    throw new Error(`Unbekannte Karte: ${instance.definitionId}`);
-  return definition;
-}
-
-function mustInstance(
-  source: Record<CardInstanceId, CardInstance>,
-  id: CardInstanceId,
-): CardInstance {
-  const instance = source[id];
-  if (!instance) throw new Error(`CardInstance fehlt: ${id}`);
-  return instance;
 }
 
 function mustRun(state: GameState): ActiveRun {

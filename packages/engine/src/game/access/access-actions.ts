@@ -778,6 +778,24 @@ export function freeTrashAccessSourceForCurrentAccessCard(
   });
 }
 
+// Only immutable CardImplementation rules are selected once. The live
+// context, current counters and lazy uniqueness/contract checks remain below.
+const accessTrashCounterRules = CARD_IMPLEMENTATIONS.flatMap(
+  ({ cardDefinitionId, virusCounter }) => {
+    const accessTrash = virusCounter?.accessTrash;
+    if (
+      !virusCounter ||
+      accessTrash?.kind !== "free_trash_accessed_card_at_counter_threshold"
+    )
+      return [];
+    return [{
+      sourceDefinitionId: cardDefinitionId,
+      counterKind: virusCounter.counterKind,
+      accessTrash,
+    }];
+  },
+);
+
 export function freeTrashAccessSourceForContext(
   state: GameState,
   definition: CardDefinition,
@@ -803,11 +821,8 @@ export function freeTrashAccessSourceForContext(
   if (!zoneMatchesAccessTrashCounter) return { enabled: false };
   if (accessServerId !== "hq" && accessServerId !== "rd")
     return { enabled: false };
-  const owners = CARD_IMPLEMENTATIONS.filter(
-    (implementation) =>
-      implementation.virusCounter?.accessTrash?.kind ===
-        "free_trash_accessed_card_at_counter_threshold" &&
-      implementation.virusCounter.accessTrash.server === accessServerId,
+  const owners = accessTrashCounterRules.filter(
+    (rule) => rule.accessTrash.server === accessServerId,
   );
   if (owners.length === 0) return { enabled: false };
   if (owners.length !== 1)
@@ -815,13 +830,12 @@ export function freeTrashAccessSourceForContext(
       `Expected exactly one virus access-trash owner for ${accessServerId}; received ${owners.length}.`,
     );
   const owner = owners[0]!;
-  const virusCounter = owner.virusCounter!;
-  const accessTrash = virusCounter.accessTrash!;
+  const { accessTrash } = owner;
   if (accessTrash.includeNormallyUntrashable !== true)
     throw new Error(
       "Virus access-trash must explicitly include untrashable cards.",
     );
-  const counterType = virusCounter.counterKind as AccessTrashCounterType;
+  const counterType = owner.counterKind as AccessTrashCounterType;
   if (
     Math.max(0, Math.floor(corpCounters?.[counterType] ?? 0)) >=
     accessTrash.threshold
@@ -829,7 +843,7 @@ export function freeTrashAccessSourceForContext(
     return {
       enabled: true,
       counterType,
-      sourceDefinitionId: owner.cardDefinitionId,
+      sourceDefinitionId: owner.sourceDefinitionId,
       counterRemoval: accessTrash.counterRemoval,
     };
   return { enabled: false };

@@ -29,6 +29,7 @@ import {
 } from "@netgrid/shared";
 
 import type { AiDeckStrategyDeckSnapshot } from "../deck-strategy-snapshot";
+import { AiDecisionChronicle } from "../input-dto";
 import {
   createSimulationInputBuilder,
   selectAiDecisionSideForState,
@@ -653,6 +654,8 @@ export function createAiGameSimulator(
       ),
     };
     const buildAiDecisionInput = createSimulationInputBuilder(deckSnapshots);
+    // This side-aware history belongs only to the current simulation run.
+    const chronicle = new AiDecisionChronicle();
     const actionSequence: AiSimulationSummary["actionSequence"] = [];
     const agendaProgression = createAgendaProgressionObserver();
     const errors: string[] = [];
@@ -682,6 +685,7 @@ export function createAiGameSimulator(
       const ranking: CorpRankingProbe | undefined =
         strategy && side === "corp" ? {} : undefined;
       const input = buildAiDecisionInput(state, side, {
+        chronicle,
         ...(ranking ? { corpRankingProbe: ranking } : {}),
         difficulty:
           side === "runner"

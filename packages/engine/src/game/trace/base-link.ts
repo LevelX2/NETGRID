@@ -1,3 +1,4 @@
+import { printedDefinitionFor as definitionFor } from "../state/printed-card-definition";
 import { runnerInstalledCardIds } from "../../mechanics/runner-installed-cards";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 /**
@@ -11,7 +12,6 @@ import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   type CardDefinition,
   type CardDefinitionId,
-  type CardInstance,
   type CardInstanceId,
   type GameState,
   type LegalAction,
@@ -52,23 +52,6 @@ export type TraceBaseLinkCardImplementationQuote = {
     linkDelta: number;
   };
 };
-
-function mustInstance(
-  source: Record<CardInstanceId, CardInstance>,
-  id: CardInstanceId,
-): CardInstance {
-  const instance = source[id];
-  if (!instance) throw new Error(`CardInstance fehlt: ${id}`);
-  return instance;
-}
-
-function definitionFor(state: GameState, id: CardInstanceId): CardDefinition {
-  const instance = mustInstance(state.cardInstances, id);
-  const definition = CARD_DEFINITIONS_BY_ID[instance.definitionId];
-  if (!definition)
-    throw new Error(`Unbekannte Karte: ${instance.definitionId}`);
-  return definition;
-}
 
 function creditCostForTraceBaseLinkAbility(
   ability: ActivatedCardAbilityImplementation,

@@ -119,17 +119,28 @@ now uses the registry index after checking for a unique source. The seven
 final state hashes and 14 player views matched across both versions.
 [P22 through P24](architecture/engine/proper-engine.md#lokale-abnahme-von-p22-bis-p24)
 passed 31 targeted checks. The Chiba payment flow records exactly one click
-for installing Cascade. Dot received three P2 implementation tasks. U41
-will consolidate 15 functions into two readers. U42 and U43 will narrow
-virus rule lookups for access, public counter labels and hand size.
+for installing Cascade.
+[U41 and U42](architecture/engine/proper-engine.md#gemeinsame-lokale-abnahme-von-u41-und-u42)
+passed 44 targeted checks and reached local `main` at `8554266795`.
+U41 replaced 15 functions with two readers. All 203 observed transitions
+matched before and after the change. U42 reduced the number of entries
+inspected per virus access lookup from 971 to two.
+[U43](architecture/engine/proper-engine.md#lokale-abnahme-von-u43)
+passed all 58 comparisons in the worktree at `d0a2a286a2`. For three
+markers across both views, counter label checks fell from 5,826 to 18
+and hand size checks from 1,942 to two.
 The measured reduction in entries inspected does not establish a general
 speedup for complete actions.
 [P25](architecture/engine/proper-engine.md#lokale-abnahme-von-p25)
 confirmed all 13 paired decisions after Meister stage 3. Fact reuse
 reduced computations from 146 to 64 in the two Corp main-phase cases.
-Dot received two P2 tasks to avoid unnecessary Runner input copies (U44)
-and reuse side-specific event history in simulations (U45). Their effect
-on complete decisions remains to be measured on the patches.
+[U44 and U45](architecture/engine/proper-engine.md#gemeinsame-lokale-abnahme-von-u44-und-u45)
+passed local review. U44 retains the input frame because agenda, reserve
+and run toll offers already reuse results. U45 shares side-specific
+event history within each simulation run in the worktree at `44dcc7f816`.
+Projection and sanitization calls each fell from 21 to seven over six
+actions. All 45 controlled comparisons matched, including ten full
+decisions. End-to-end timing remains inconclusive.
 P26 through P29 remain P3 follow-ups.
 
 ### Better Tests
