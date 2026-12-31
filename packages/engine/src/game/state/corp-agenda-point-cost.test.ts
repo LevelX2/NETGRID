@@ -2,7 +2,7 @@ import { agendaPoints as winAgendaPoints } from "../win-conditions";
 import { agendaPoints as viewAgendaPoints } from "../view/card-view";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { describe, it, expect } from "vitest";
-import { createGameAfterSetup } from "../../index";
+import { createGameAfterSetup, hashState } from "../../index";
 import { ORIGINALSET_DEFAULT_DECKS } from "@netgrid/shared";
 import { removeEverywhere } from "../../test-fixtures/mechanic-smoke-fixtures";
 import {
@@ -90,6 +90,99 @@ describe("deterministic Corp agenda-point payment used by execution and projecti
     expect(viewAgendaPoints(state, "corp")).toBe(0);
     expect(winAgendaPoints(state, "runner")).toBe(5);
     expect(viewAgendaPoints(state, "runner")).toBe(5);
+  });
+  it("validates all scored instances even under complete bonus coverage", () => {
+    const { state, theorem } = fixture();
+    state.corpBonusAgendaPoints = 5;
+    delete state.cardInstances[theorem.instanceId];
+    const before = structuredClone(state);
+    expect(() => spendCorpAgendaPoints(state, 1)).toThrow(
+      "CardInstance fehlt:",
+    );
+    expect(state).toEqual(before);
+  });
+  it.each([0, -1, 0.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1])(
+    "rejects invalid amount %s without changing state or hash",
+    (amount) => {
+      const { state } = fixture();
+      state.corpBonusAgendaPoints = 5;
+      const before = structuredClone(state),
+        hash = hashState(state);
+      expect(() => spendCorpAgendaPoints(state, amount)).toThrow("ungültig");
+      expect(state).toEqual(before);
+      expect(hashState(state)).toBe(hash);
+    },
+  );
+  it("spends only bonus when sufficient and leaves score cards untouched", () => {
+    const { state } = fixture();
+    state.corpBonusAgendaPoints = 3;
+    const expected = structuredClone(state);
+    expected.corpBonusAgendaPoints = 2;
+    expect(spendCorpAgendaPoints(state, 1)).toEqual({
+      paidPoints: 1,
+      bonusPointsSpent: 1,
+      spentAgendaIds: [],
+      spentAgendaDefinitionIds: [],
+    });
+    expect(state).toEqual(expected);
+    expect(hashState(state)).toBe(hashState(expected));
+  });
+  it("orders equal remaining values by instance ID, ignores zero and pays a partial last agenda on an isolated copy", () => {
+    const { state, theorem, remap } = fixture();
+    const zero = Object.values(state.cardInstances).find(
+      (c) =>
+        c.definitionId === remap.definitionId &&
+        c.instanceId !== remap.instanceId,
+    )!;
+    removeEverywhere(state, zero.instanceId);
+    state.cardInstances[zero.instanceId] = {
+      ...zero,
+      zone: { side: "corp", zone: "scoreArea" },
+      faceup: true,
+      agendaPointsSpent: 2,
+    };
+    state.corp.scoreArea.push(zero.instanceId);
+    state.cardInstances[theorem.instanceId]!.agendaPointsSpent = 1;
+    state.corpBonusAgendaPoints = 1;
+    const sorted = [theorem.instanceId, remap.instanceId].sort((a, b) =>
+      a.localeCompare(b),
+    );
+    state.corp.scoreArea = [sorted[1]!, zero.instanceId, sorted[0]!];
+    const before = structuredClone(state),
+      beforeHash = hashState(state);
+    const projected = structuredClone(state);
+    const expected = structuredClone(state);
+    expected.corpBonusAgendaPoints = 0;
+    expected.cardInstances[sorted[0]!]!.agendaPointsSpent =
+      (expected.cardInstances[sorted[0]!]!.agendaPointsSpent ?? 0) + 2;
+    expected.cardInstances[sorted[1]!]!.agendaPointsSpent =
+      (expected.cardInstances[sorted[1]!]!.agendaPointsSpent ?? 0) + 1;
+    const receipt = {
+      paidPoints: 4,
+      bonusPointsSpent: 1,
+      spentAgendaIds: sorted,
+      spentAgendaDefinitionIds: sorted.map(
+        (id) => state.cardInstances[id]!.definitionId,
+      ),
+    };
+    expect(spendCorpAgendaPoints(projected, 4)).toEqual(receipt);
+    expect(projected).toEqual(expected);
+    expect(hashState(projected)).toBe(hashState(expected));
+    expect(state).toEqual(before);
+    expect(hashState(state)).toBe(beforeHash);
+    expect(spendCorpAgendaPoints(state, 4)).toEqual(receipt);
+    expect(state).toEqual(projected);
+    expect(hashState(state)).toBe(hashState(projected));
+    expect(scoredAgendaPointValue(state, zero.instanceId)).toBe(0);
+  });
+  it("cannot fund four points with two references to one two-point agenda", () => {
+    const { state, remap } = fixture();
+    state.corp.scoreArea = [remap.instanceId, remap.instanceId];
+    const before = structuredClone(state);
+    expect(() => spendCorpAgendaPoints(state, 4)).toThrow(
+      "Die Korp hat nicht genug Agenda-Punkte.",
+    );
+    expect(state).toEqual(before);
   });
   it("rejects an ordinary absent instance in the public score area", () => {
     const { state, remap } = fixture();
