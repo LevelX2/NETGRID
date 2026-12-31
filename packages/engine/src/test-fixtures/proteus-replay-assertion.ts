@@ -1,6 +1,6 @@
 import { expect } from "vitest";
 import type { GameState } from "@netgrid/shared";
-import { hashState, replayEvents } from "../../index";
+import { hashState, replayEvents } from "../index";
 
 /** Replay the native suffix from the exact supplied checkpoint. */
 export function expectReplayStable(before: GameState, after: GameState): void {

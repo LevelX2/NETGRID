@@ -2,7 +2,7 @@ import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-bindi
 import { describe, expect, it } from "vitest";
 import { getLegalActions, hashGameState } from "@netgrid/engine";
 import currentFundingControl from "../../../../../data/scenarios/ai-decision-checkpoints/cp-3bb14-01-scored-only-tag-timing-d39.json";
-import { withPublicRunnerRigCompanion } from "./public-runner-rig-companion.test-support";
+import { hqFundingCompanion } from "./public-runner-rig-companion.test-support";
 import { bindHistoricalRunEventCadence } from "./checkpoint-cadence-fixture.test-support";
 
 import inactiveAgendaProtectionJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-baseline-seed02-01-inactive-agenda-protection-d181.json";
@@ -65,7 +65,7 @@ describe("baseline Seed 02 effect-activation checkpoint", () => {
   });
 
   it("funds the current Engine-quoted HQ reserve through its exact Defense-to-Economy continuation", () => {
-    const fixture = withPublicRunnerRigCompanion(
+    const fixture = hqFundingCompanion(
       bindHistoricalRunEventCadence(
         structuredClone(
           currentFundingControl,

@@ -1,3 +1,5 @@
+import { assessBestFundedCorpScoreProtection } from "../../runtime/corp-funded-score-protection";
+import { scoreProtectionRunnerFacts } from "./score-protection-runner-facts";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
@@ -66,6 +68,36 @@ export function corpGlobalIceSupportAssetInstallSignal(
   return betterSite ? undefined : placement.signal;
 }
 
+function stopsDirectRunAfterSupport(
+  input: AiDecisionInput,
+  server: AiDecisionInput["playerView"]["servers"][number],
+  cost: number,
+) {
+  const view = input.playerView;
+  if (!view.opponent.rig || view.opponent.rig.some((c) => !c.known))
+    return false;
+  const quote = assessBestFundedCorpScoreProtection({
+    ...scoreProtectionRunnerFacts(input, 0),
+    serverIce: server.ice,
+    serverRoot: server.root,
+    targetServerId: server.id,
+    observedAtStateVersion: view.stateVersion,
+    availableCorpCredits: view.own.credits - cost,
+    availableCorpClicks: 0,
+    availableCorpAgendaPoints: view.own.agendaPoints,
+    requireCompleteRezAssessment: true,
+    scoreReserve: { creditBreakdown: [], hardClickReserve: 0 },
+    maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
+  });
+  return (
+    quote.knowledge === "known" &&
+    quote.fundedProtection &&
+    !quote.rezSearchIncomplete &&
+    quote.totalSelectedAgendaPointCost === 0 &&
+    quote.protection.runnerAccessSuccessProbability.numerator === 0
+  );
+}
+
 function corpGlobalIceSupportPlacementSignal(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
@@ -121,22 +153,6 @@ function corpGlobalIceSupportPlacementSignal(
     !hasExactNonNegativeCostProfile(candidate)
   )
     return undefined;
-  // This global asset must survive its preparation. An agenda uses the same
-  // exclusive root slot; placing support in a bound scoring fort would make
-  // the subsequent agenda installation immediately destroy that investment.
-  if (
-    existing &&
-    corpReservedScoreServerIds(
-      input,
-      scoreProjects.filter((project) =>
-        // A deferred last-click install alone cannot reserve every open fort.
-        existing.ice.length === 0
-          ? corpScoreProjectNeedsSlot(project)
-          : corpScoreProjectReservesSlotAfterCampaign(input, project),
-      ),
-    ).has(existing.id)
-  )
-    return undefined;
   const p = action.payload;
   if (
     p.postInstallRezQuoteComplete !== true ||
@@ -188,6 +204,32 @@ function corpGlobalIceSupportPlacementSignal(
     ).preservesReserve
   )
     return undefined;
+  if (existing) {
+    const projects = scoreProjects.filter((project) =>
+      existing.ice.length === 0
+        ? corpScoreProjectNeedsSlot(project)
+        : corpScoreProjectReservesSlotAfterCampaign(input, project),
+    );
+    // Giving up an exclusive agenda slot must buy the asset protection
+    // against an immediate run, even if a prepared run can steal an agenda.
+    const protectedSite =
+      input.profileId !== "corp-maestro-v0.1-hard" &&
+      projects.some(
+        (project) =>
+          project.serverId === existing.id &&
+          project.routeAssessment === "corp_score_protection_required" &&
+          !project.fundingMilestone,
+      ) &&
+      stopsDirectRunAfterSupport(
+        input,
+        existing,
+        preparation.costProfile.creditCost,
+      )
+        ? existing.id
+        : undefined;
+    if (corpReservedScoreServerIds(input, projects, protectedSite).has(existing.id))
+      return undefined;
+  }
   return {
     fundedIce: hasIce,
     totalCredits: preparation.costProfile.creditCost,

@@ -27,6 +27,8 @@ import type {
   CardEffectDiscardContinuation,
   ChoiceRequest,
   PendingChoice,
+  ScopedExposureOrigin,
+  ScopedExposureSlot,
   TemporaryProgramInstallReturn,
 } from "./pending-choices";
 import type { RulesBaseline } from "./baselines";
@@ -74,22 +76,6 @@ import type { TraceState } from "./trace-state";
 
 import type { ArchiveServiceState } from "./archive-service";
 
-/** Private, actual play provenance. Native scope selection and all responses
- * remain tied to this single batch, not to an exposed card definition. */
-export type ScopedExposureOrigin = {
-  profile: import("./chronicle-sequence").ScopedExposureProfile;
-  sourceCardId: CardInstanceId;
-  sourceDefinitionId: CardDefinitionId;
-  turnSerial: number;
-  actionId: string;
-  originStateVersion: number;
-  paidCredits: number;
-  /** Present together only for an actually granted Heap play; retained while
-   * its publicly removed Prep is the native continuation source. */
-  heapPlayGrantSourceId?: CardInstanceId;
-  heapPlayGrantDefinitionId?: CardDefinitionId;
-};
-export type ScopedExposureSlot = { cardId: CardInstanceId; serverId: ServerId; area: "ice" | "root"; index: number };
 export type ScopedExposureBatch = {
   sourceCardId: CardInstanceId;
   sourceDefinitionId: CardDefinitionId;

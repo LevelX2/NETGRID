@@ -1942,10 +1942,13 @@ Die unbekannte oberste Karte liefert keinen Eingabewert.
 In der Kontrollstellung können neun von 46 Karten zusammen mit dem Datenwall
 beide Zentralen für fünf Credits schützen. Fünf weitere Agenden erhöhen den
 Schutzbedarf von HQ. Bei den übrigen 32 Karten bleibt die Einnahme verfügbar.
-H bewertet frühes Ziehen mit rund −61,97, die sichere Folge mit −63 und
-Ziehen nach festgelegtem ICE-Ziel mit bestenfalls −79,71. Der kleine Vorsprung
-hängt von der Schätzung der Antworten ab. Die Prüfung umfasst vier verschiedene
-Nachzüge, umgekehrte Angebotsreihenfolge und eine knappe Kasse.
+Im freien Vergleich gewinnt der Datenwall vor F&E mit zwei Geldklicks
+(−50). Die Operation bleibt im HQ. Der gesonderte Vergleich mit der
+sofortigen Einnahme (−63) bewertet frühes Ziehen mit rund −61,97 und
+Ziehen nach festgelegtem ICE-Ziel mit bestenfalls −79,71. Die
+[native Prüfung](../../../packages/ai/src/simulation/meister-draw-order.native.test.ts)
+unterscheidet beide Vergleiche und umfasst vier verschiedene Nachzüge,
+umgekehrte Angebotsreihenfolge und eine knappe Kasse.
 
 Nach dem Nachzug entscheidet H anhand der neuen Hand. Nur bei Maestro H
 darf sich die Risikoprojektion des Bretts aktualisieren,

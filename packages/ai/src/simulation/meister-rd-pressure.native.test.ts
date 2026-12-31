@@ -122,16 +122,32 @@ it.each(
         reviewOffense(rows!, advance.index)?.find(
           (row) => row.index === install!.index,
         )?.response,
-      ).toBe(cash === 12 ? "score_conflict" : "covered");
+      ).toBe("covered");
       expect(first.state.corp.credits).toBe(cash - 4);
       let state = first.state;
       for (let i = 0; i < 2; ++i)
         state = diagnose(state, "Maestro", corp, true, true).state;
-      expect(state.cardInstances[agenda]!.advancementCounters).toBe(2);
+      expect(state.cardInstances[agenda]!.advancementCounters).toBe(
+        cash === 12 ? 1 : 2,
+      );
       state = play(state, read(state, "corp", "end_turn"));
       state = play(state, read(state, "runner", "start_run", undefined, "rd"));
       if (cash === 12) {
-        expect(install!.schedule!.opportunity?.scoreFirst).toMatchObject({
+        expect(install!.schedule).toMatchObject({
+          free: 4,
+          advance: 4,
+          shortfall: 0,
+        });
+        expect(install!.schedule!.opportunity?.scoreFirst).toBeUndefined();
+        state = defendRun(state, top);
+        expect(state.corp.credits).toBe(4);
+        verifyReplay(start, state);
+        // Spending the last click on a second counter leaves the stop unfunded.
+        const rush = install!.endings!.find(
+          (e) => e.path[2] === "advance_card",
+        )!;
+        expect(rush.total).toBe(install!.total);
+        expect(rush.schedule!.opportunity?.scoreFirst).toMatchObject({
           status: "known",
           shortfall: 1,
           reserved: 3,
@@ -141,6 +157,15 @@ it.each(
           maximum: runnerCredits === 7 ? 8 : 4,
           terminal: runnerCredits === 7,
         });
+        releaseAiMatchRuntime(start.matchId);
+        state = first.state;
+        for (let i = 0; i < 2; ++i)
+          state = play(state, read(state, "corp", "advance_card", agenda));
+        state = play(state, read(state, "corp", "end_turn"));
+        state = play(
+          state,
+          read(state, "runner", "start_run", undefined, "rd"),
+        );
         state = defendRun(state, top, false);
         expect(state.cardInstances[top]?.rezzed).toBe(false);
         expect(state.corp.credits).toBe(6);

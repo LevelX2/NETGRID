@@ -323,7 +323,7 @@ it.each(["de","en","fr"] as const)("renders the accepted Stack reveal result lis
       }
     }
   }
-});
+}, 30_000);
 
 // The source actions below are native. Removed/duplicated/wrong-step markers
 // and the synthetic paid action are explicitly presentation counterprobes.

@@ -128,8 +128,15 @@ it.each([
                 origin = receipt.originValue;
               }
               expect(comparison.install).toBe(live.total + origin);
+              const hold = prices.find((p) => p.index === next.selected)!;
+              // Only the live comparison charges the outstanding liquidity demand.
+              expect(hold.demand).toMatchObject({
+                target: 5,
+                shortfall: 3,
+                price: 3,
+              });
               expect(comparison.bestHold).toBe(
-                prices.find((p) => p.index === next.selected)!.total + origin,
+                hold.total + origin + hold.demand!.price,
               );
             }
           }
@@ -325,20 +332,28 @@ it.each([
             const funded = state.corp.credits >= reserve + 5;
             expect(projects).toHaveLength(funded ? (multiple ? 2 : 1) : 0);
             if (multiple && i === 1) {
-              expect(choice).toMatchObject({
-                type: "install_card",
-                definition: 567,
-                target: "hq",
-              });
-              const selected = rows!.find((r) => r.index === c.selected)!;
+              const support = summary.legal.find(
+                (a) => a.definition === 567 && a.target === "hq",
+              )!;
+              const placement = rows!.find(
+                (r) => c.bindings[r.index]!.action === support.id,
+              )!;
               const credit = rows!.find(
                 (r) => r.economicOpportunity?.kind === "residual_credit",
               )!;
-              expect(selected.optionalPlacement).toBe(true);
-              expect(selected.total).toBeGreaterThanOrEqual(credit.total);
-              expect(selected.attack.maximum).toBeLessThanOrEqual(
+              expect(placement.optionalPlacement).toBe(true);
+              expect(placement.attack.maximum).toBeLessThanOrEqual(
                 credit.attack.maximum,
               );
+              if (cash === 16) {
+                expect(choice.type).toBe("gain_credit");
+                expect(placement.demand?.price).toBe(3);
+                expect(credit.demand?.price).toBe(0);
+                expect(credit.total - placement.total).toBe(3);
+              } else {
+                expect(choice.id).toBe(support.id);
+                expect(placement.total).toBeGreaterThanOrEqual(credit.total);
+              }
             } else if (!multiple) expect(choice.type).toBe("gain_credit");
             for (const project of projects) {
               const order = c.bindings[project.index]!;
@@ -402,9 +417,27 @@ it.each([
             }
           }
           if (i === 1 && multiple) {
-            // Check the real last click after the newly preferred HQ
-            // install and the previous funding branch independently.
-            const actual = diagnose(next, "Maestro", corp, true, true, reverse);
+            // Exercise the last click after both HQ support and funding.
+            const placed =
+              cash === 16
+                ? play(
+                    state,
+                    getLegalActions(state, "corp").find(
+                      (a) =>
+                        a.type === "install_card" &&
+                        a.payload?.serverId === "hq" &&
+                        state.cardInstances[a.source]!.definitionId === 567,
+                    )!,
+                  )
+                : next;
+            const actual = diagnose(
+              placed,
+              "Maestro",
+              corp,
+              true,
+              true,
+              reverse,
+            );
             verifyReplay(opening, actual.state);
             records.push({
               choice: actual.summary.choice,
@@ -644,14 +677,19 @@ it.each([
       expect(diagnose(position, "Oldboy").summary.choice).not.toBe(advance.id);
     } else {
       expect(summary.choice).not.toBe(advance.id);
+      expect(state.cardInstances[agenda]!.advancementCounters).toBe(1);
       expect(
         summary.probe.independentActions!.reviews.find(
           (d) => d.actionId === advance.id,
         ),
-      ).toMatchObject({
-        owner: "corp.score_agenda",
-        reason: "corp_score_protection_required:r1",
-      });
+      ).toMatchObject(
+        extra
+          ? { owner: "existing", reason: "current_or_strategic_owner_route" }
+          : {
+              owner: "corp.score_agenda",
+              reason: "corp_score_protection_required:r1",
+            },
+      );
     }
     verifyReplay(opening, state);
   },

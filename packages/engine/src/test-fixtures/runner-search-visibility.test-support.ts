@@ -1,6 +1,6 @@
 import { expect } from "vitest";
 import type { GameState } from "@netgrid/shared";
-import { getPlayerView } from "../../index";
+import { getPlayerView } from "../index";
 
 export function expectRunnerSearchVisibility(open: GameState) {
   const selections = (

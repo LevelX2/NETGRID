@@ -1,4 +1,4 @@
-import { expectReplayStable } from "./proteus-replay-assertion";
+import { expectReplayStable } from "../../test-fixtures/proteus-replay-assertion";
 import { serializedDefinitionReferences } from "../../test-fixtures/serialized-definition-references";
 import { describe, expect, it } from "vitest";
 import {
