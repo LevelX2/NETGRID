@@ -5,7 +5,7 @@ import type {
   PublicChroniclePart,
   PublicEventPayload,
 } from "@netgrid/shared";
-import { CHRONICLE_START_SLOTS, DISCARD_PRICE_HQ_SELECT, DISCARD_PRICE_HQ_VIEW, readPublicChroniclePart, readChoiceBindings, isCardDefinitionId } from "@netgrid/shared";
+import { CHRONICLE_START_SLOTS, DISCARD_PRICE_HQ_SELECT, DISCARD_PRICE_HQ_VIEW, readPublicChroniclePart, readChoiceBindings, readCompleteChoiceBindings, isCardDefinitionId } from "@netgrid/shared";
 import { publicCompletionDrawContext } from "./public-completion-draw-context";
 import { publicRunnerDrawInstallContext } from "./public-runner-draw-install-context";
 import { HOSTED_CREDIT_WITHDRAWAL } from "../../ability-engine/hosted-credit-withdrawal";
@@ -111,36 +111,56 @@ function publicBoundContinuationContext(
   const parts: PublicChroniclePart[] = [];
   const exposure = action.exposureChronicle;
   const maintenance = action.freeMaintenanceChronicle;
-  if (exposure?.phase === "selection" || exposure?.phase === "selected") {
+  if (exposure && (exposure.phase === "selection" || exposure.phase === "selected" ||
+      exposure.phase === "fortSelection" || exposure.phase === "fortSelected" ||
+      exposure.phase === "fortDeclined" || exposure.phase === "fortTargetsSelected")) {
     const { cursor, sourceDefinitionId, phase, targets } = exposure;
-    const opening = phase === "selection";
+    const opening = phase === "selection" || phase === "fortSelection";
+    const fortOpening = phase === "fortSelection" || phase === "fortSelected" || phase === "fortDeclined";
+    const completion = phase === "selected" || phase === "fortTargetsSelected";
     const choice = opening ? state.pendingChoice : before.pendingChoice;
-    const bindings = readChoiceBindings(choice?.source, "p3_36.expose_installed_cards");
+    const bindings = readCompleteChoiceBindings(choice?.source, fortOpening ? "p3_36.expose_installed_cards_fort_select" :
+      phase === "fortTargetsSelected" ? "p3_36.expose_installed_cards:single_data_fort" : "p3_36.expose_installed_cards");
     const origin = choice?.exposureChronicle;
     const source = bindings?.sourceCardId;
     const paid = action.payload?.exposurePlayPaidCredits;
+    const expectedStep = opening ? 0 : phase === "fortTargetsSelected" ? 2 : 1;
+    const hiddenZoneAction = phase === "selection" ? "multi_expose_installed_corp_cards_choice" :
+      phase === "selected" ? "multi_expose_installed_corp_cards" : phase === "fortSelection" ? "expose_installed_cards_fort_select" :
+      phase === "fortSelected" ? "expose_installed_cards_single_fort_choice" : "expose_installed_cards_single_fort";
+    const next = phase === "fortSelected" ? readCompleteChoiceBindings(state.pendingChoice?.source, "p3_36.expose_installed_cards:single_data_fort") : undefined;
+    const fort = phase === "fortTargetsSelected" ? readCompleteChoiceBindings(choice?.source, "p3_36.expose_installed_cards:single_data_fort")?.serverId : next?.serverId;
     if (!origin || !source || !bindings || bindings.sourceDefinitionId !== sourceDefinitionId ||
         before.cardInstances[source]?.definitionId !== sourceDefinitionId ||
+        (phase.startsWith("fort") && (choice?.sourceCardInstanceId !== source || choice.sourceCardDefinitionId !== sourceDefinitionId)) ||
         origin.startId !== CHRONICLE_START_SLOTS.expose || cursor.startId !== origin.startId ||
         origin.originStateVersion !== cursor.originStateVersion ||
-        origin.originStateVersion !== choice?.stateVersion || bindings.stateVersion !== choice.stateVersion ||
-        origin.step !== 0 || origin.lastReportedStateVersion !== choice.stateVersion ||
-        cursor.lastReportedStateVersion !== state.stateVersion || cursor.step !== (opening ? 0 : 1) ||
+        origin.originStateVersion + origin.step !== choice?.stateVersion || bindings.stateVersion !== choice.stateVersion ||
+        origin.step !== (opening ? 0 : expectedStep - 1) || origin.lastReportedStateVersion !== choice.stateVersion ||
+        cursor.lastReportedStateVersion !== state.stateVersion || cursor.step !== expectedStep ||
         action.type !== (opening ? "play_event" : "resolve_choice") ||
         action.side !== "runner" || action.payload?.sourceDefinitionId !== sourceDefinitionId ||
-        action.payload?.hiddenZoneAction !== (opening ? "multi_expose_installed_corp_cards_choice" : "multi_expose_installed_corp_cards") ||
-        (opening ? action.payload?.cardId !== source || typeof paid !== "number" || !Number.isSafeInteger(paid) || paid < 0 ||
-            targets !== undefined
-          : paid !== undefined || !Array.isArray(targets) ||
-            action.payload?.revealedCount !== targets.length ||
-            action.payload?.publicRevealDefinitionIds !== targets.map(target => target.definitionId).join(",") ||
-            action.payload?.exposedServerIds !== targets.map(target => target.serverId).join(",") ||
-            action.payload?.exposedPositionKeys !== targets.map(target => `${target.area}:${target.index}`).join(",")))
+        action.payload?.hiddenZoneAction !== hiddenZoneAction ||
+        (opening ? action.payload?.cardId !== source || typeof paid !== "number" || !Number.isSafeInteger(paid) || paid < 0 : paid !== undefined) ||
+        (completion ? !Array.isArray(targets) || action.payload?.revealedCount !== targets.length ||
+          action.payload?.publicRevealDefinitionIds !== targets.map(target => target.definitionId).join(",") ||
+          action.payload?.exposedServerIds !== targets.map(target => target.serverId).join(",") ||
+          action.payload?.exposedPositionKeys !== targets.map(target => `${target.area}:${target.index}`).join(",") ||
+          (phase === "fortTargetsSelected" && (!fort || action.payload?.serverId !== fort || targets.some(target => target.serverId !== fort)))
+          : targets !== undefined) ||
+        (phase === "fortSelected" && (!next || next.sourceCardId !== source || next.sourceDefinitionId !== sourceDefinitionId ||
+          next.stateVersion !== state.stateVersion || action.payload?.serverId !== fort ||
+          state.pendingChoice?.sourceCardInstanceId !== source || state.pendingChoice.sourceCardDefinitionId !== sourceDefinitionId ||
+          state.pendingChoice.exposureChronicle?.step !== 1 ||
+          state.pendingChoice.exposureChronicle.originStateVersion !== cursor.originStateVersion ||
+          state.pendingChoice.exposureChronicle.lastReportedStateVersion !== state.stateVersion)) ||
+        (phase === "fortDeclined" && (action.payload?.revealedCount !== 0 || action.payload?.serverId !== undefined || state.pendingChoice)))
       throw Error("public_chosen_exposure_chronicle_invalid");
     const part = readPublicChroniclePart({
       originStateVersion: cursor.originStateVersion, startId: cursor.startId, step: cursor.step,
-      owner: "runner", sourceDefinitionId, status: opening ? "open" : "completed",
-      receipt: opening ? { kind: "exposure", phase, paidCredits: paid } : { kind: "exposure", phase, targets },
+      owner: "runner", sourceDefinitionId, status: opening || phase === "fortSelected" ? "open" : "completed",
+      receipt: opening ? { kind: "exposure", phase, paidCredits: paid } :
+        completion ? { kind: "exposure", phase, targets } : { kind: "exposure", phase },
     });
     if (!part) throw Error("public_chosen_exposure_receipt_invalid");
     result.exposureChronicleSourceDefinitionId = sourceDefinitionId;

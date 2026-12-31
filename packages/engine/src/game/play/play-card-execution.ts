@@ -24,7 +24,7 @@ import type {
 } from "@netgrid/shared";
 import {
   onPlayCardImplementationClickCost,
-  ordinaryChosenExposureProfile,
+  chosenExposureProfile,
   printedCostOnPlayImplementation,
 } from "../../ability-engine/card-implementation-runtime-shared";
 import {
@@ -210,7 +210,7 @@ function executePlayEventAction(
   if (host.payment.spendRunnerEventCredits)
     host.payment.spendRunnerEventCredits(creditCost, legalAction);
   else host.payment.spendCredits("runner", creditCost);
-  if (ordinaryChosenExposureProfile(ability))
+  if (chosenExposureProfile(ability))
     legalAction.payload = { ...legalAction.payload, exposurePlayPaidCredits: creditCost };
   if (ability?.effects.at(-1)?.kind === "optional_free_maintenance")
     legalAction.payload = { ...legalAction.payload, freeMaintenancePlayPaidCredits: creditCost };

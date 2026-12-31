@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { projectChronicleSequences, readChosenExposureReceipt, type PublicGameEvent } from "@netgrid/shared";
+import { bindChoiceSource, projectChronicleSequences, readChosenExposureReceipt, type PublicGameEvent } from "@netgrid/shared";
 import { applyAction, getLegalActions, getPlayerView, hashState, replayEvents, validateGameState } from "../../index";
 import { toPublicEvent } from "../../game/view/public-event-view";
-import { chosenExposureFixture, playChosenExposure, resolveChosenExposure } from "../../test-fixtures/chosen-exposure";
+import { chosenExposureFixture, playChosenExposure, resolveChosenExposure, chosenFortExposureFixture, chooseExposureFort } from "../../test-fixtures/chosen-exposure";
 
 const orderedTargets = [
   { definitionId: 491, serverId: "hq", area: "ice", index: 0 },
@@ -164,4 +164,133 @@ describe("ordinary chosen exposure chronicle", () => {
     expect(result.ok).toBe(false);
     expect(bad).toEqual(snapshot);
   });
+});
+
+
+describe("chosen exposure with fort preselection", () => {
+  it.each(["none",0,1,5] as const)("reports native choice %s without inventing steps", count => {
+    const { state: before, sourceIds, targetIds, unselectedIds } = chosenFortExposureFixture(`fort-expose-${count}`);
+    const opened = playChosenExposure(before, sourceIds[0]!);
+    const open = opened.eventLog.at(-1)!;
+    expect(opened.runner.credits).toBe(before.runner.credits-3);
+    expect(opened.runner.clicks).toBe(before.runner.clicks-1);
+    expect(open.publicPayload.actionCostClicks).toBe(1);
+    expect(readChosenExposureReceipt(open,phasePart(open))).toEqual({phase:"fortSelection",paidCredits:3});
+    expect(open.publicPayload.serverId).toBeUndefined();
+    const noCursor = structuredClone(opened);delete noCursor.pendingChoice!.exposureChronicle;
+    expect(hashState(noCursor)).toBe(hashState(opened));
+    const next = chooseExposureFort(opened,count === "none" ? "none" : "r1");
+    const transition = next.eventLog.at(-1)!;
+    let end=next;
+    if(count === "none") {
+      expect(readChosenExposureReceipt(transition,phasePart(transition))).toEqual({phase:"fortDeclined",targets:[]});
+      expect(transition.publicPayload.serverId).toBeUndefined();
+    } else {
+      expect(readChosenExposureReceipt(transition,phasePart(transition))).toEqual({phase:"fortSelected",serverId:"r1"});
+      const noCursor = structuredClone(next);delete noCursor.pendingChoice!.exposureChronicle;
+      expect(hashState(noCursor)).toBe(hashState(next));
+      const chosen=targetIds.slice(0,count).reverse();
+      end=resolveChosenExposure(next,chosen);
+      const completion=end.eventLog.at(-1)!;
+      const targets=chosen.map(id=>({definitionId:491,serverId:"r1",area:"ice",index:before.corp.servers.find(s=>s.id==="r1")!.ice.indexOf(id)}));
+      expect(readChosenExposureReceipt(completion,phasePart(completion))).toEqual({phase:"fortTargetsSelected",serverId:"r1",targets});
+      expect(completion.publicPayload.actionCostClicks).toBeUndefined();
+      expect(completion.publicPayload.exposurePlayPaidCredits).toBeUndefined();
+    }
+    expect(end.pendingChoice).toBeUndefined();expect(end.runner.credits).toBe(opened.runner.credits);expect(end.runner.clicks).toBe(opened.runner.clicks);
+    const events=end.eventLog.slice(before.eventLog.length);expect(events).toHaveLength(count==="none"?2:3);
+    expect(projectChronicleSequences(events).diagnostics).toEqual([]);
+    for(const event of events) for(const id of [...targetIds,...unselectedIds])expect(JSON.stringify(toPublicEvent(event))).not.toContain(id);
+    const replay=replayEvents(before,events);expect(replay).toMatchObject({ok:true,actualFinalStateHash:hashState(end)});
+    expect(validateGameState(end)).toEqual({ok:true,errors:[]});
+    const again=chooseExposureFort(playChosenExposure(end,sourceIds[1]!),"none");
+    expect(projectChronicleSequences(again.eventLog.slice(before.eventLog.length)).sequences).toHaveLength(2);
+  });
+  it("keeps native no-target legal boundary",()=>{
+    const {state,sourceIds}=chosenFortExposureFixture();
+    for(const server of state.corp.servers)for(const id of [...server.ice,...server.root]){state.cardInstances[id]!.rezzed=true;state.cardInstances[id]!.faceup=true;}
+    expect(getLegalActions(state,"runner").some(a=>a.type==="play_event"&&sourceIds.includes(a.source))).toBe(false);
+  });
+});
+
+
+describe("fort-preselection bound counterprobes",()=>{
+  it("keeps concealed twins in both forts out of public facts",()=>{
+    const run=(same:number,other:number)=>{
+      const {state:before,sourceIds,targetIds}=chosenFortExposureFixture("fort-exposure-twin",same,other);
+      const end=resolveChosenExposure(chooseExposureFort(playChosenExposure(before,sourceIds[0]!),"r1"),[targetIds[1]!,targetIds[0]!]);
+      const events=end.eventLog.slice(before.eventLog.length);const replay=replayEvents(before,events);
+      expect(replay).toMatchObject({ok:true,actualFinalStateHash:hashState(end)});
+      return (["runner","corp"] as const).map(side=>getPlayerView(replay.state,side).publicEvents.filter(e=>e.stateVersionAfter>before.stateVersion).map(e=>e.publicPayload));
+    };
+    expect(run(117,578)).toEqual(run(578,117));
+  });
+  it.each(["opening-missing","opening-source","opening-parameters","opening-option","target-missing","target-step","target-fort","target-source","target-limit","target-option"])("atomically rejects current binding mutation %s (synthetic)",kind=>{
+    const {state,sourceIds,targetIds}=chosenFortExposureFixture();const opened=playChosenExposure(state,sourceIds[0]!);
+    const target=kind.startsWith("target-");const bad=structuredClone(target?chooseExposureFort(opened,"r1"):opened);const choice=bad.pendingChoice!;
+    if(kind.endsWith("missing"))delete choice.exposureChronicle;
+    if(kind==="opening-source"||kind==="opening-parameters")choice.source=bindChoiceSource("p3_36.expose_installed_cards_fort_select",{sourceCardId:kind==="opening-source"?sourceIds[1]!:sourceIds[0]!,sourceDefinitionId:169,min:0,max:kind==="opening-parameters"?4:5,stateVersion:bad.stateVersion});
+    if(kind==="opening-option")choice.options.find(o=>o.id==="fort_r1")!.value="rd";
+    if(kind==="target-step")choice.exposureChronicle!.step=0;
+    if(kind==="target-fort"||kind==="target-source")choice.source=bindChoiceSource("p3_36.expose_installed_cards:single_data_fort",{serverId:kind==="target-fort"?"rd":"r1",sourceCardId:kind==="target-source"?sourceIds[1]!:sourceIds[0]!,sourceDefinitionId:169,stateVersion:bad.stateVersion});
+    if(kind==="target-limit")choice.maxSelections--;
+    if(kind==="target-option")choice.options.find(o=>o.value===targetIds[0])!.value=targetIds[1]!;
+    const action=getLegalActions(bad,"runner").find(a=>a.type==="resolve_choice")!;
+    const option=target?choice.options[0]!.id:"fort_r1";const snapshot=structuredClone(bad);
+    expect(applyAction(bad,{matchId:bad.matchId,side:"runner",actionId:action.actionId,clientKnownStateVersion:bad.stateVersion,idempotencyKey:"fort-corruption",selectedChoices:{choiceId:choice.choiceId,selectedOptionIds:[option]}}).ok).toBe(false);
+    expect(bad).toEqual(snapshot);
+  });
+  it("rejects current native public phase and adjacent fort mismatch (synthetic receipts)",()=>{
+    const {state,sourceIds,targetIds}=chosenFortExposureFixture();const opened=playChosenExposure(state,sourceIds[0]!);const middle=chooseExposureFort(opened,"r1");const end=resolveChosenExposure(middle,[targetIds[0]!]);
+    const events=end.eventLog.slice(state.eventLog.length).map(toPublicEvent);
+    const changed=structuredClone(events);changed[1]!.publicPayload.serverId="rd";
+    expect(projectChronicleSequences(changed).diagnostics).not.toEqual([]);
+    for(const [index,field,value] of [[0,"serverId","r1"],[1,"publicRevealDefinitionIds","491"],[2,"revealedCount",0],[2,"exposedPositionKeys","ice:4"]] as const){
+      const bad=structuredClone(events[index]!);Object.assign(bad.publicPayload,{[field]:value});expect(readChosenExposureReceipt(bad,phasePart(bad))).toBeUndefined();
+    }
+  });
+});
+
+it.each(["fort","target"] as const)("rejects substitution of already played same-definition heap source at %s (synthetic binding fault)",phase=>{
+  const {state,sourceIds}=chosenFortExposureFixture(`fort-old-heap-source-${phase}`);
+  const first=chooseExposureFort(playChosenExposure(state,sourceIds[0]!),"none");
+  const second=playChosenExposure(first,sourceIds[1]!);
+  const bad=structuredClone(phase==="target"?chooseExposureFort(second,"r1"):second);
+  expect(bad.runner.heap).toContain(sourceIds[0]);expect(bad.runner.heap).toContain(sourceIds[1]);
+  const c=bad.pendingChoice!;
+  c.source=phase==="fort"
+    ? bindChoiceSource("p3_36.expose_installed_cards_fort_select",{sourceCardId:sourceIds[0]!,sourceDefinitionId:169,min:0,max:5,stateVersion:bad.stateVersion})
+    : bindChoiceSource("p3_36.expose_installed_cards:single_data_fort",{serverId:"r1",sourceCardId:sourceIds[0]!,sourceDefinitionId:169,stateVersion:bad.stateVersion});
+  const action=getLegalActions(bad,"runner").find(a=>a.type==="resolve_choice")!;
+  const snapshot=structuredClone(bad);
+  expect(applyAction(bad,{matchId:bad.matchId,side:"runner",actionId:action.actionId,clientKnownStateVersion:bad.stateVersion,idempotencyKey:"older-heap-source",selectedChoices:{choiceId:c.choiceId,selectedOptionIds:phase==="fort"?["fort_r1"]:[]}}).ok).toBe(false);
+  expect(bad).toEqual(snapshot);
+});
+
+
+it.each(["fort","target"] as const)("canonicalizes only equal redundant source mirrors at %s; absent/contradictory mirrors fail execution (synthetic historical shape)",phase=>{
+  const {state,sourceIds}=chosenFortExposureFixture(`fort-hash-mirror-${phase}`);
+  const first=playChosenExposure(state,sourceIds[0]!);
+  const next=playChosenExposure(chooseExposureFort(first,"none"),sourceIds[1]!);
+  for(const [index,opened] of [first,next].entries()){
+    const current=phase==="target"?chooseExposureFort(opened,"r1"):opened;
+    const choice=current.pendingChoice!;
+    expect(choice.sourceCardInstanceId).toBe(sourceIds[index]);expect(choice.sourceCardDefinitionId).toBe(169);
+    const compare=structuredClone(current);delete compare.pendingChoice!.exposureChronicle;
+    delete compare.pendingChoice!.sourceCardInstanceId;delete compare.pendingChoice!.sourceCardDefinitionId;
+    expect(hashState(compare)).toBe(hashState(current)); // old shape has the identical hashed source string
+    const visible=getPlayerView(current,"runner").pendingChoice;
+    expect(visible).toEqual(getPlayerView(compare,"runner").pendingChoice);
+    expect(visible?.source).toBe(choice.source);
+    expect(visible?.sourceCardInstanceId).toBeUndefined();expect(visible?.sourceCardDefinitionId).toBeUndefined();
+    const missing=structuredClone(current);delete missing.pendingChoice!.sourceCardInstanceId;
+    const wrong=structuredClone(current);wrong.pendingChoice!.sourceCardInstanceId=sourceIds[1-index]!;
+    expect(hashState(wrong)).not.toBe(hashState(current));
+    for(const bad of [missing,wrong]){
+      const action=getLegalActions(bad,"runner").find(a=>a.type==="resolve_choice")!;
+      const snapshot=structuredClone(bad);
+      expect(applyAction(bad,{matchId:bad.matchId,side:"runner",actionId:action.actionId,clientKnownStateVersion:bad.stateVersion,idempotencyKey:"invalid-source-mirror",selectedChoices:{choiceId:bad.pendingChoice!.choiceId,selectedOptionIds:phase==="fort"?["fort_r1"]:[]}}).ok).toBe(false);
+      expect(bad).toEqual(snapshot);
+    }
+  }
 });

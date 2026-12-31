@@ -29,7 +29,7 @@ export type ChronicleSequenceStatus =
   | "aborted";
 
 export type ScalarExposureReceiptPhase = "prevention" | "revealed" | "closed" | "prevented";
-export type ExposureReceiptPhase = ScalarExposureReceiptPhase | "selection" | "selected";
+export type ExposureReceiptPhase = ScalarExposureReceiptPhase | "selection" | "selected" | "fortSelection" | "fortSelected" | "fortDeclined" | "fortTargetsSelected";
 export type ExposureTarget = {
   definitionId: CardDefinitionId;
   serverId: Exclude<ServerId, "new_remote">;
@@ -38,8 +38,9 @@ export type ExposureTarget = {
 };
 export type ExposureReceipt =
   | { kind: "exposure"; phase: ScalarExposureReceiptPhase; measurementIndex?: number; targets?: never; paidCredits?: never }
-  | { kind: "exposure"; phase: "selection"; paidCredits: number; measurementIndex?: never; targets?: never }
-  | { kind: "exposure"; phase: "selected"; targets: ExposureTarget[]; measurementIndex?: never; paidCredits?: never };
+  | { kind: "exposure"; phase: "selection" | "fortSelection"; paidCredits: number; measurementIndex?: never; targets?: never }
+  | { kind: "exposure"; phase: "selected" | "fortTargetsSelected"; targets: ExposureTarget[]; measurementIndex?: never; paidCredits?: never }
+  | { kind: "exposure"; phase: "fortSelected" | "fortDeclined"; measurementIndex?: never; targets?: never; paidCredits?: never };
 export type DiscardPriceHqReceiptPhase = "choose" | "shown" | "done" | "empty";
 export type RevealedSearchInstallReceiptPhase = "opened" | "found" | "offered" | "installing" | "installed" | "declined" | "unavailable" | "empty" | "searched";
 export type RevealedSearchInstallReceipt =
@@ -118,10 +119,10 @@ function readReceipt(value: unknown): ChronicleReceipt | undefined {
       return { kind, phase };
     return;
   }
-  if (kind === "exposure" && value.phase === "selection" &&
+  if (kind === "exposure" && (value.phase === "selection" || value.phase === "fortSelection") &&
       fields(value, ["kind", "phase", "paidCredits"]) && integer(value.paidCredits))
     return { kind, phase: value.phase, paidCredits: value.paidCredits };
-  if (kind === "exposure" && value.phase === "selected" && fields(value, ["kind", "phase", "targets"]) &&
+  if (kind === "exposure" && (value.phase === "selected" || value.phase === "fortTargetsSelected") && fields(value, ["kind", "phase", "targets"]) &&
       Array.isArray(value.targets)) {
     const targets: ExposureTarget[] = [];
     for (const target of value.targets) {
@@ -134,6 +135,8 @@ function readReceipt(value: unknown): ChronicleReceipt | undefined {
     if (new Set(targets.map(({serverId,area,index}) => `${serverId}:${area}:${index}`)).size !== targets.length) return;
     return { kind, phase: value.phase, targets };
   }
+  if (kind === "exposure" && (value.phase === "fortSelected" || value.phase === "fortDeclined") && fields(value, ["kind", "phase"]))
+    return { kind, phase: value.phase };
   if (kind === "exposure" && fields(value, value.measurementIndex === undefined ? ["kind", "phase"] : ["kind", "phase", "measurementIndex"]) &&
       (value.measurementIndex === undefined || integer(value.measurementIndex)) &&
       (value.phase === "prevention" || value.phase === "revealed" || value.phase === "closed" || value.phase === "prevented"))

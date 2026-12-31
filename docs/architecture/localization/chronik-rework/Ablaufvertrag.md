@@ -592,8 +592,8 @@ Fehlender Anfang oder eine Lücke sind keine zusätzliche Quelle von Wissen.
 
 Die gewöhnliche gewählte Mehrfachaufdeckung verwendet denselben Startplatz 3
 und `exposure`-Belegtyp, aber die getrennten Phasen selection (offen) und
-selected (abgeschlossen). `ordinaryChosenExposureProfile` prüft die tatsächliche
-öffentliche on-play-Fähigkeit ohne Fortvorwahl; min/max bleiben mechanische
+selected (abgeschlossen). `chosenExposureProfile` prüft die tatsächliche
+öffentliche on-play-Fähigkeit für den jeweiligen Parameter; min/max bleiben mechanische
 Parameter. Der native Start schreibt den Cursor auf die vorhandene gebundene
 Choice, die Report-Koordinate ist hashneutral. Der Play-Zahlungsowner meldet
 `exposurePlayPaidCredits`, die Eröffnung trägt denselben bezahlten Betrag und
@@ -608,6 +608,32 @@ diagnostizieren, geschnittene Historie liefert nur einzeln belegte Quittungen,
 keine geerbte Aktion oder Zahlung. Gleichartige unabhängige Ergebnisse bleiben
 bei gültiger und ungültiger Hauptquittung separat. Rohinstanzkennungen und
 ungewählte Kandidaten sind nicht Bestandteil des typisierten Ergebnisbelegs.
+
+Bei `scope=single_data_fort` führt derselbe Exposure-Beleg die tatsächliche
+Fortvorwahl (`fortSelection`, Schritt 0), entweder den nativen Verzicht
+(`fortDeclined`, Schritt 1, Anzahl null, ohne Fort-/Zielangaben) oder den
+wirklichen Übergang zur Zielwahl (`fortSelected`, Schritt 1) und den
+Abschluss (`fortTargetsSelected`, Schritt 2). Die bereits öffentlich
+emittierte Fortkennung bindet Übergang und Abschluss, einschließlich leerer
+Zielwahl. Keine private Auswahloption, Rohinstanz oder ungewählte Karte
+legitimiert öffentliche Fakten. Die zwei native Choice-Quellenfelder binden
+die beim tatsächlichen Play festgelegte Instanz/Definition unabhängig vom
+bestehenden mechanisch gehashten Quellenstring; Überleitung und Abschluss
+prüfen beide vor Mutation zusammen mit Version, Parameter, legalem Fort und
+Zieloptionen. Der Hash kanonisiert ausschließlich die exakt gleichen
+redundanten Spiegel der vollständigen Quellenbindung; widersprüchliche
+Spiegel bleiben hashwirksam. Nur einerseits der zusätzliche Cursor und
+andererseits die nachweislich gleichen redundanten Spiegel werden so
+behandelt. Die Actor-Sicht behält ihre vorige Form und den privaten
+Quellenstring. Alte bereits offene Snapshots ohne Cursor/Spiegel bleiben
+hashgleich, aber sind ohne neue Herkunft nicht auflösbar: keine Migration
+und keine Rekonstruktion aus History. Der ResultList-Owner schließt die
+wirklich beantworteten Fragen und zeigt nur die aktuelle öffentliche
+Fort-/Zielquittung, Kosten und Aktionsmarken exakt einmal. Ein bei beschädigter
+Primärquittung bereits erkannter aktueller Claim erhält die echte lokale
+Aktionsmarke auch nach Entfernung ihrer alten Darstellungsspiegel; keine
+geerbte Marke. Skalare und andere Scope-/Breach-Familien bleiben getrennt.
+
 
 Die optionale freie Wartung reserviert den Cursor vor dem ersten On-play-Effekt
 (Startplatz 4), im vorhandenen `pendingRunnerOnPlay`. Der tatsächliche

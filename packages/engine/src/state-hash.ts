@@ -3,6 +3,7 @@ import {
   DISCARD_PRICE_HQ_SELECT,
   DISCARD_PRICE_HQ_VIEW,
   isChoiceSourceOf,
+  readCompleteChoiceBindings,
   type CardDefinitionId,
   type GameState,
   type StateHash,
@@ -163,10 +164,25 @@ export function stripEventLogForHash(state: GameState): unknown {
     Object.hasOwn(searchChoice, "revealedSearchInstallChronicle")
     ? (() => { const { revealedSearchInstallChronicle: _presentation, ...mechanics } = searchChoice; return { pendingChoice: mechanics }; })() : {};
   const exposureChoice = state.pendingChoice;
+  const fortExposureBinding = readCompleteChoiceBindings(exposureChoice?.source,
+    "p3_36.expose_installed_cards_fort_select", "p3_36.expose_installed_cards:single_data_fort");
+  // The old mechanically hashed source string already binds the exact
+  // originating instance/definition. Canonicalize only its independently
+  // supplied, equal mirrors; contradictory mirrors remain hash-effective.
+  const exactFortExposureMirror = fortExposureBinding && exposureChoice &&
+    exposureChoice.sourceCardInstanceId === fortExposureBinding.sourceCardId &&
+    exposureChoice.sourceCardDefinitionId === fortExposureBinding.sourceDefinitionId;
   const chosenExposureProjection = exposureChoice &&
-    isChoiceSourceOf(exposureChoice.source, "p3_36.expose_installed_cards") &&
-    Object.hasOwn(exposureChoice, "exposureChronicle")
-    ? (() => { const { exposureChronicle: _presentation, ...mechanics } = exposureChoice; return { pendingChoice: mechanics }; })() : {};
+    isChoiceSourceOf(exposureChoice.source, "p3_36.expose_installed_cards", "p3_36.expose_installed_cards_fort_select") &&
+    (Object.hasOwn(exposureChoice, "exposureChronicle") || exactFortExposureMirror)
+    ? (() => {
+      const { exposureChronicle: _presentation, ...mechanics } = exposureChoice;
+      if (exactFortExposureMirror) {
+        const { sourceCardInstanceId: _mirrorId, sourceCardDefinitionId: _mirrorDefinition, ...binding } = mechanics;
+        return { pendingChoice: binding };
+      }
+      return { pendingChoice: mechanics };
+    })() : {};
   const stackInspectionChoice = state.pendingChoice;
   const stackInspectionProjection = stackInspectionChoice?.stackInspectionOrigin &&
     (isChoiceSourceOf(stackInspectionChoice.source, "p3_37.look_top_stack_take_matching") ||
