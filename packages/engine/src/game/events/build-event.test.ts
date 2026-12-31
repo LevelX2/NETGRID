@@ -14,6 +14,7 @@ import {
   isHiddenInfoBarrierEvent,
   type BuildEventHost,
 } from "./build-event";
+import { clickCostForAction, creditCostForAction } from "../engine-runtime-internal/runtime-port-bindings";
 import { publicCounterMutation } from "../../mechanics/public-counter-mutations";
 
 describe("game event builder", () => {
@@ -71,6 +72,62 @@ describe("game event builder", () => {
     );
     expect(isHiddenInfoBarrierEvent(event)).toBe(count === 1);
     expect(toPublicEvent(event)).not.toHaveProperty("privatePayload");
+  });
+
+  it("keeps integer cost components and actual install click separately in the public receipt", () => {
+    const previous = createGame({
+      seed: "public-cost-components",
+      setupMode: "completed",
+    });
+    previous.runner.clicks = 4;
+    const after = nextState(previous);
+    // Controlled internal read only, not a submitted or playable external action.
+    const components = [
+      { clicks: 1 },
+      { clicks: 2, credits: 2 },
+      { credits: 3 },
+      {},
+      { clicks: 0, credits: 0 },
+      { clicks: null, credits: null },
+      { clicks: 1.5, credits: 2.5 },
+    ] as unknown as LegalAction["costs"];
+    const base = {
+      ...mandatoryDrawLegalAction(previous),
+      side: "runner",
+      type: "activated_card_ability",
+      costs: components,
+    } satisfies LegalAction;
+    expect(clickCostForAction(base)).toBe(3);
+    expect(creditCostForAction(base)).toBe(5);
+    expect(clickCostForAction({ ...base, costs: [] })).toBe(0);
+    expect(creditCostForAction({ ...base, costs: [] })).toBe(0);
+    const receipt = (action: LegalAction) =>
+      buildEventWithHost(
+        testBuildEventHost(),
+        previous.stateVersion,
+        after.stateVersion,
+        hashState(after),
+        previous,
+        after,
+        action,
+        playerActionFor(previous, action),
+      ).publicPayload;
+    expect(receipt(base)).toMatchObject({
+      actionCostClicks: 3,
+      turnActionOrdinalStart: 1,
+      turnActionOrdinalEnd: 3,
+    });
+    const install = { ...base, type: "install_card" } as const;
+    expect(
+      receipt({ ...install, payload: {} }).actionCostClicks,
+    ).toBeUndefined();
+    expect(
+      receipt({ ...install, payload: { runnerInstallClickSpent: true } }),
+    ).toMatchObject({
+      actionCostClicks: 1,
+      turnActionOrdinalStart: 1,
+      turnActionOrdinalEnd: 1,
+    });
   });
 
   it("reports both public credit pools at the actual boundaries of a payment", () => {

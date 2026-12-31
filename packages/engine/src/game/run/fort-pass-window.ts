@@ -1,3 +1,4 @@
+import { creditCostForAction } from "../payment/cost-quote";
 import {
   bindChoiceSource,
   isChoiceSourceOf,
@@ -894,14 +895,6 @@ function corpRunFortPassWindowKey(run: ActiveRun): string {
       ? `ice:${run.position.serverId}:${run.position.iceIndex}`
       : `server:${run.position.serverId}`;
   return `fort-pass:${run.runId}:${position}`;
-}
-
-function creditCostForAction(legalAction: LegalAction): number {
-  return legalAction.costs.reduce(
-    (sum, cost) =>
-      sum + (Number.isInteger(cost.credits) && cost.credits ? cost.credits : 0),
-    0,
-  );
 }
 
 function outermostIceIndex(server: CorpServer): number {

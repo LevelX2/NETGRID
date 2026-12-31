@@ -1,3 +1,4 @@
+import { clickCostForAction } from "../payment/cost-quote";
 import type { RunPaymentAction } from "../payment/run-credit-receipt";
 import { publicAccessRigTrash } from "../access/rig-trash-receipt";
 import { publicHardwareTrace } from "../trace/hardware-trace";
@@ -825,14 +826,6 @@ function publicActionUseContext(
     turnActionOrdinalStart: usedBefore + 1,
     turnActionOrdinalEnd: usedBefore + actionCostClicks,
   };
-}
-
-function clickCostForAction(legalAction: LegalAction): number {
-  return legalAction.costs.reduce(
-    (sum, cost) =>
-      sum + (Number.isInteger(cost.clicks) && cost.clicks ? cost.clicks : 0),
-    0,
-  );
 }
 
 function clicksForSide(state: GameState, side: Side): number {

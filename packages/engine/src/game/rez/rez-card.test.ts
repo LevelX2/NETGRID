@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { rezCard, type RezCardHost } from "./rez-card";
+import { effectDrivenCorpIceRezAgendaPointCost, rezCard, type RezCardHost } from "./rez-card";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -207,6 +207,13 @@ describe("rez card execution", () => {
       value: 3,
     });
     expect(calls.lifecycle).toEqual([iceId]);
+  });
+
+  it("limits effect-driven agenda point costs to ICE with a public surcharge", () => {
+    expect(effectDrivenCorpIceRezAgendaPointCost(CARD_DEFINITIONS_BY_ID[15]!)).toBe(1);
+    expect(effectDrivenCorpIceRezAgendaPointCost(CARD_DEFINITIONS_BY_ID[491]!)).toBe(0);
+    // Keep the registered surcharge ID to isolate the definition type guard.
+    expect(effectDrivenCorpIceRezAgendaPointCost(definition(15, "asset", {}))).toBe(0);
   });
 
   it("preserves agenda-point rez costs when an effect waives printed credits", () => {

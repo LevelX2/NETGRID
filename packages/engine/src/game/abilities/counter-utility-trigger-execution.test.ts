@@ -287,7 +287,7 @@ describe("counter utility trigger execution", () => {
         cardId: sourceId,
         corpAbility: "trash_new_data_fort_creation_lock_source",
       },
-      [{ clicks: 2, credits: 3 }],
+      [{ clicks: 1 }, { clicks: 1, credits: 1 }, { credits: 2 }, {}],
     );
 
     state.corpTemporaryInstallRezCredits = {
