@@ -47,16 +47,22 @@ choice and isolate each response and random outcome.
 documents 15 groups approved for consolidation. [U21 and U22](architecture/engine/proper-engine.md#lokale-abnahme-von-u21-und-u22)
 are integrated. [U23](architecture/engine/proper-engine.md#lokale-abnahme-von-u23)
 is integrated. [U24 and U25](architecture/engine/proper-engine.md#gemeinsame-abnahme-von-u24-und-u25)
-passed local review in the worktree, completing all 15 approved groups.
+are integrated, completing all 15 approved groups.
 Seven other groups need checks and four stay separate.
 [Reviews P06 through P10 and P13](architecture/engine/proper-engine.md#auswertung-von-p06-bis-p10-und-p13)
 led to [U26 through U28](architecture/engine/proper-engine.md#lokale-abnahme-von-u26-bis-u28).
-All three passed local review. Encounter offers and rig views reuse strength
+All three are integrated. Encounter offers and rig views reuse strength
 contributions. Incubator resolves its rule in one scan. Microtech shares
 the host check while retaining its own memory-cost rules.
-Private choice paths and several rule questions remain open. Dot delivered
-P11, P12 and P14 for review. Reconcile P14 against changes since
-the original comparison with local `2d432f69e9` and the subsequent fixes.
+Private choice paths and several rule questions remain open.
+[Reviews P11, P12 and P14](architecture/engine/proper-engine.md#lokale-auswertung-von-p11-p12-und-p14)
+confirmed two redundant factory parameters, duplicate hardware lookups,
+a shared strength decision and seven groups of test helpers.
+[U29 through U32](architecture/engine/proper-engine.md#p2-aufträge-aus-p11-und-p12)
+are queued with Dot at P2. P14 verified the inventory. Of its 325 paths,
+44 changed again and another 59 joined the review scope by `4352d1cfbd`.
+Match those changes to current evidence before reviewing the remaining
+behavioral gaps.
 
 ### Better Tests
 

@@ -110,12 +110,13 @@ bleiben vom historischen Prüfumfang getrennt.
   `4fa8f317fc` auf lokalem `main`. [U21 und U22](#lokale-abnahme-von-u21-und-u22)
   sind mit `fd8e6b7395` auf lokalem `main`. [U23](#lokale-abnahme-von-u23)
   ist mit `ecc6771a26` auf lokalem `main`. [U24 und U25](#gemeinsame-abnahme-von-u24-und-u25)
-  sind im Worktree abgenommen. Damit sind alle 15 bestätigten P05-Gruppen
-  umgesetzt.
-- [U26 bis U28](#lokale-abnahme-von-u26-bis-u28) sind im Worktree abgenommen.
-  Dot hat auch die drei [P3-Prüfberichte](#prüfserie-p05-bis-p14) zu
-  Schnittstellen (P11), Testhilfen (P12) und geänderten Dateien (P14)
-  geliefert. Die lokale Auswertung steht aus.
+  sind zusammen mit [U26 bis U28](#lokale-abnahme-von-u26-bis-u28)
+  mit `4352d1cfbd` auf lokalem `main` integriert. Damit sind alle 15
+  bestätigten P05-Gruppen umgesetzt.
+- Die [Auswertung von P11, P12 und P14](#lokale-auswertung-von-p11-p12-und-p14)
+  führte zu [vier P2-Aufträgen](#p2-aufträge-aus-p11-und-p12) für Dot.
+  P11 und P12 sind abgenommen. Bei P14 ist das Inventar bestätigt.
+  Fachliche Einzelnachweise bleiben offen.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -294,8 +295,8 @@ ohne Diagnose.
 
 Am 30.12.2026 wurden zehn Prüfaufträge in der
 [Dot-Auftragsliste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
-als **BEREIT** eingereiht. Für P2 gilt innerhalb der Serie die Reihenfolge
-P05 bis P10, dann P13. Bei freier Kapazität folgen P11, P12 und P14 als P3.
+als **BEREIT** eingereiht. P05 bis P10 und P13 hatten P2, P11, P12
+und P14 hatten P3. Alle zehn Rückgaben sind lokal ausgewertet.
 Die Auftragsseiten führen den aktuellen Bearbeitungsstand. Die Erteilung
 umfasst Analyse und gezielte Gegenproben. Über produktive Änderungen wird
 nach der lokalen Abnahme entschieden.
@@ -618,13 +619,107 @@ Bestand auf `cc7ddd1179` einschließlich Vitest-Konfiguration.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | GitHub `42e8619f39` | 1.357 | 280 | 45 | 1.682 | 325 |
 | Lokal `2d432f69e9` | 1.345 | 292 | 46 | 1.683 | 338 |
+| GitHub `ea2e6de7cc` | 1.332 | 305 | 51 | 1.688 | 356 |
+| Lokal `4352d1cfbd` | 1.313 | 324 | 60 | 1.697 | 384 |
 
-Von den 325 Pfaden auf GitHub stimmen 320 mit der lokalen Fassung überein.
-Für fünf liegen weitere lokale Änderungen vor. Dazu kommen zwölf erst
-lokal geänderte Dateien und eine neue Testdatei. Codex gleicht diese
-18 Pfade mit den Nachweisen zu P01, U17 und U18 ab. Bei einer späteren
-Abnahme auch die seit `2d432f69e9` hinzugekommenen Änderungen ermitteln.
-Ein geänderter Pfad kann bereits gezielt geprüft sein.
+### Lokale Auswertung von P11, P12 und P14
+
+Am 31.12.2026 auf `4352d1cfbd` geprüft. Die 42 Anlagen der drei
+[P3-Aufträge](#prüfserie-p05-bis-p14) stimmen in Größe und SHA-256.
+P11 und P12 sind als Analysen abgenommen. P14 bleibt nach der
+Bestandsprüfung für die fachlichen Einzelnachweise offen.
+
+**P11 · Schnittstellen und doppelte Arbeit.** Alle 242 untersuchten
+Dateien stimmen mit den Git-Objekten von `42e8619f39` überein. 17 haben
+sich danach geändert. Von neun vermeintlich ungenutzten Parametern
+können zwei in der [Factory für Stärke und Kosten](../../../packages/engine/src/game/engine-runtime-internal/card-strength-cost-runtime-services.ts)
+entfallen. Nur `state-runtime-services.ts` und der Factory-Test rufen sie
+auf. Sechs kontrollierte Kostenfälle lasen weder `deps` noch `_runtime`.
+Ein Zugriff im Standardwert wie bei der Mulligan-Auswahl zählt als
+Nutzung. Die 57 direkten Weiterleitungen sind nach ihrer jeweiligen Aufgabe
+zu beurteilen. Sie können etwa eigene Typgrenzen oder Kartenzuständigkeiten
+erhalten.
+
+Eine zusätzliche Messung im nativen AP-Test mit und ohne Trode Set
+ergab je 27 Aufrufe von `breakSubroutineCostBreakdown` und 54 Suchen
+über `runnerHardwareBreakCostSource`. Betrag und Beleg beziehen sich
+auf dieselbe erste passende Hardware. Die Messung belegt doppelte
+Arbeit innerhalb eines Aufrufs. Die Laufzeitwirkung ist offen.
+
+**P12 · Testhilfen.** Die erneute Zählung benannter Funktionsdeklarationen
+mit TypeScript bestätigt auf allen drei Ständen dieselben 47 Gruppen
+mit 115 Funktionskörpern. Maßgeblich sind mindestens 120 Zeichen nach
+Zusammenziehen von Leerraum und Vorkommen in mindestens zwei Dateien.
+
+| Stand | Test- und Hilfsdateien | Deklarationen mit Körper | Ab 120 Zeichen |
+| --- | ---: | ---: | ---: |
+| `42e8619f39` | 687 | 1.286 | 1.118 |
+| `ea2e6de7cc` | 691 | 1.298 | 1.130 |
+| `4352d1cfbd` | 697 | 1.311 | 1.143 |
+
+21 Gruppen mit 52 Körpern liegen ganz in der früheren Teilmenge aus
+RGE-21/22, 23 mit 57 außerhalb und drei mit sechs in beiden. Fachlich
+entfallen 21 Gruppen auf den Aufbau, acht auf Aktionen und 18 auf Replay.
+Für sieben Gruppen sind die Bindungen ausreichend geklärt. Aus 19
+Definitionen können sieben werden. Die übrigen 40 Gruppen bleiben
+getrennt, bis auch ihre Verträge und der Nutzen einer gemeinsamen
+Funktion belegt sind. Besonders zu beachten sind der JSON-Rundlauf
+(G25), die Versionsgrenze (G28) und die zusätzliche Zustandsvalidierung
+(G01/G16).
+
+**P14 · Reichweite der Nachweise.** Beide vollständigen Dateilisten,
+alle 325 eindeutigen Paare alter und neuer Objektkennungen und die
+Zeilensummen stimmen mit Git überein. Kein Originalpfad entfiel.
+Bei 262 geänderten Dateien lag bereits ein historischer Einzelbeleg vor.
+18 stammen aus den ersten 54 nur über Pfad und Fundstelle dokumentierten
+Fällen von RGE-01. Die übrigen 36 dieser 54 blieben auf der Prüfbasis
+unverändert.
+
+- Dot führte 15 Fälle in 14 Testdateien aus. Für 30 weitere Pfade gibt
+  es verwandte Tests und für 280 eine statische Auswertung. Sechs
+  allgemeine Gegenfallkriterien ersetzen keine Prüfung der jeweiligen
+  Regel, Sicht oder Fortsetzung.
+- Die zunächst nur per Git identifizierte JSON-Fixture ist lokal über
+  [den nativen Trace-Test](../../../packages/engine/src/game/run/trace-run-end-action.native.test.ts)
+  geprüft. Beide Hardwareentscheidungen, der Verlauf ohne genutzten
+  Brecher und die veraltete Auswahl bestanden. Die zwei inzwischen
+  geänderten Testdateien aus Dots Stichprobe bestanden auch lokal die
+  Fälle zur Stack-Inspektion und zur bereits verbrauchten Zahlungsquelle.
+- Die 18 Unterschiede bis `2d432f69e9` betreffen zwölf Pfade der
+  Agenda-Gutschriften (P01) und sechs Vorschaupfade (U17/U18).
+  Fünf davon waren bereits in den 325 enthalten. Danach änderten U19
+  bis U28 und die Chronik 89 Pfade, davon vier der 18 erneut.
+  Auf `4352d1cfbd` sind von den 325 Objekten noch 281 identisch und 44
+  erneut geändert. Mit 59 zusätzlichen Pfaden ergeben sich 384.
+- Zuerst für die 44 erneut geänderten und die 59 zusätzlichen Pfade
+  die aktuellen Nachweise aus den jeweiligen Umsetzungen zuordnen.
+  Bei `turn-runner-start-runtime-resolvers.ts` überschneiden sich die
+  ältere RGE-01-Lücke und U27. Die Incubator-Prüfung deckt nur ihre
+  konkrete Entscheidung ab. Anschließend offene Fälle zu verdeckten
+  Auswahlen, Fortsetzungen und Zahlungen nach fachlicher Zuständigkeit
+  prüfen. Aus dem Inventar allein folgt kein weiterer Umbau.
+
+### P2-Aufträge aus P11 und P12
+
+Dot hat vier getrennt abnehmbare Aufträge auf der erreichbaren Basis
+`ea2e6de7cc` erhalten. Alle vier sind am 31.12.2026 als **BEREIT · P2**
+eingereiht. Bei der lokalen Abnahme U24 bis U28 erhalten.
+
+| Auftrag | Gemeinsame Aufgabe | Grenze und Gegenprobe |
+| --- | --- | --- |
+| [U29](https://chatgpt.com/space/page_5453fad42934819193bf8cbbee00c72b) | Je Berechnung eine Hardwarequelle für Preis und Beleg. Zwei Factory-Parameter und belegbar ungenutzte interne Durchleitungen entfernen. | Erste Quelle, Mehrfachbruch und Zahlungsbeleg erhalten. Gleichnamige Regeln in Sicht und Begegnung, relative ICE-Stärke sowie den U12-Alias behalten. Beim Abgleich die neue Incubator-Bindung aus U27 schützen. |
+| [U30](https://chatgpt.com/space/page_8478af01b13881918ecb75900c8f09d1) | Abgang und Ereignis lesen die aktuelle Brecherstärke nach derselben Entscheidung. | Nur in der Begegnungsphase mit ICE den Begegnungshost auflösen. Beim Runbeginn bleibt die sichtbare eigene Stärke maßgeblich. Null, negative Stärke, Abgang und beide Sichten prüfen. U26 bleibt zuständig für Stärkebeiträge. |
+| [U31](https://chatgpt.com/space/page_c883b9bb906c8191b1e87b0a4e27bf85) | U14-Replay und vorhandene Deckvorgaben übernehmen (G31/G43). Pflichtziehung und Ableitung der Spieleraktion teilen (G06/G07). | Loganfang, tatsächlicher Endhash, explizite Decks, aktuelle Version, Seite und gebundene Aktion erhalten. |
+| [U32](https://chatgpt.com/space/page_8e727766285481918c7c978c2324dfb6) | Fünf gleiche Instanzhelfer für Begegnungen vereinigen (G14). Je einen eigenen Aufbau für Korp und Runner teilen (G18/G19). | Explizites `false`, Reihenfolge der Optionen, frische Zustände, Zonen und Aktionsreihenfolge erhalten. |
+
+Lokal bestanden 37 gezielt ausgewählte Bestandstests. Sechs zusätzliche
+Prüfläufe mit nur im Speicher eingesetzten Messungen und Gegenproben
+bestätigten die Kostenbefunde und beide Wiederverwendungen. Der U14-Helfer
+erkannte bei beiden Valu-Pak-Varianten einen zusätzlichen Runner-Credit
+im Endzustand. Die Startzustände beider Aufbauhelfer stimmten mit
+Standarddecks, je einem expliziten PRO007-Deck und beiden Decks überein.
+Diese Ergebnisse gelten vor dem Umbau. Die vier Rückgaben sind gesondert
+zu prüfen.
 
 ### Gemeinsame Regelentscheidungen
 
