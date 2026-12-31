@@ -182,6 +182,61 @@ import {
 } from "../../test-fixtures/index-test-helpers";
 
 describe("V1.2.2 Special Zones, Ownership and Control", () => {
+  it.each(["set_aside", "removed_from_game"] as const)(
+    "preserves real public special-zone movement and replay (%s)",
+    (zone) => {
+      // Controlled public board fixture only: no mulligan, private hand choice,
+      // or played turn-start. The movement itself uses native offer + apply.
+      let state = createMechanicFixtureGameAfterSetup({ seed: "u22-public-zone" });
+      state.activeSide = "runner";
+      state.phase = "runner_action_phase";
+      state.timingPoint = "runner_action.main";
+      state.runner.clicks = 4;
+      const cardId = "u22-public-hardware" as CardInstanceId;
+      state.runner.rig.hardware.push(cardId);
+      state.cardInstances[cardId] = {
+        instanceId: cardId, definitionId: 344,
+        owner: "runner", controller: "runner",
+        zone: { side: "runner", zone: "rig" },
+        faceup: true, rezzed: true, advancementCounters: 0, strengthModifier: 0,
+      };
+      delete state.specialZones;
+      state.specialZoneHarness = {
+        actor: "runner", cardInstanceId: cardId,
+        ...(zone === "set_aside"
+          ? { setAside: { visibility: "public", allowReturn: true,
+              returnZone: { side: "runner", zone: "rig" } } }
+          : { removedFromGame: { visibility: "public" } }),
+      };
+      const initial = structuredClone(state);
+      const eventStart = state.eventLog.length;
+      const actionType = zone === "set_aside" ? "move_to_set_aside" : "move_to_removed_from_game";
+      state = apply(state, "runner", a => a.type === actionType);
+      expect(state.runner.rig.hardware).not.toContain(cardId);
+      expect(state.cardInstances[cardId]!.zone).toMatchObject({
+        side: "special", zone, visibility: "public",
+      });
+      const key = zone === "set_aside" ? "setAside" : "removedFromGame";
+      expect(state.specialZones?.[key]).toEqual([cardId]);
+      expect(state.specialZones?.[zone === "set_aside" ? "removedFromGame" : "setAside"]).toEqual([]);
+      for (const side of ["runner", "corp"] as const) {
+        const view = getPlayerView(state, side);
+        expect(view.specialZones?.[key]).toHaveLength(1);
+        expect(view.specialZones?.[key][0]).toMatchObject({ known: true, definitionId: 344 });
+        expect(view.publicEvents.at(-1)?.type).toBe(actionType);
+      }
+      if (zone === "set_aside") {
+        state = apply(state, "runner", a => a.type === "return_from_set_aside");
+        expect(state.specialZones?.setAside).toEqual([]);
+        expect(state.runner.rig.hardware).toContain(cardId);
+      } else expect(getLegalActions(state, "runner").some(a => a.type === "return_from_set_aside")).toBe(false);
+      const replay = replayEvents(initial, state.eventLog.slice(eventStart));
+      expect(replay.ok).toBe(true);
+      expect(replay.actualFinalStateHash).toBe(hashState(state));
+
+    },
+  );
+
   it("supports test-only return from Set Aside without enabling Removed from Game return", () => {
     let state = toRunnerTurn(
       createMechanicFixtureGameAfterSetup({ seed: "v122-return-terminal" }),

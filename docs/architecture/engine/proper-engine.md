@@ -22,7 +22,7 @@ Projekt. Der [Optimierungsplan](#optimierungsplan-über-paketgrenzen-hinweg)
 führt dafür eigene Gegenproben. Auch eine fehlerfreie Mechanik kommt für
 eine Vereinfachung infrage.
 
-**Stand vom 30.12.2026.** [RGE-U01](https://chatgpt.com/space/page_d2debf3f78148191a20d76ecb617e92e), der [Pilot RGE-U02](#pilot-rge-u02)
+**Stand vom 31.12.2026.** [RGE-U01](https://chatgpt.com/space/page_d2debf3f78148191a20d76ecb617e92e), der [Pilot RGE-U02](#pilot-rge-u02)
 und die 29 bestätigten HIGH-Gruppen bis einschließlich RGE-13 sind auf
 lokalem `main` enthalten. Auf den Pilot und die fünf [Korrekturen aus RGE-13](#auswertung-rge-13)
 in `189b505a2c` folgten RGE-U03, U04 und U06 in `e8c1746aaa`.
@@ -106,13 +106,13 @@ bleiben vom historischen Prüfumfang getrennt.
   [U19](#lokale-abnahme-der-ziehzahlung) ist mit `ea4a29bd4a` auf lokalem
   `main` integriert. [U20](#lokale-abnahme-der-selbstschadensvorschau)
   ist mit `e8a61d18ee` auf lokalem `main` integriert.
-- [P05 ist lokal abgenommen](#p05-und-die-umsetzungen-u21-bis-u25).
-  Dot hat für die 15 bestätigten Gruppen fünf P2-Umsetzungsaufträge
-  erhalten. Die Umsetzung und ihre lokale Abnahme stehen aus.
-- Die [Prüfserie P05 bis P14](#prüfserie-p05-bis-p14) ist mit sieben
-  P2- und drei P3-Aufträgen eingereiht. Sie ergänzt die Erstprüfung um
-  die Suche nach gemeinsamen Regelschritten, Messungen je Entscheidung
-  und den Abgleich offener Befunde und geänderter Pfade.
+- Die [P05-Dokumentation](#p05-und-die-umsetzungen-u21-bis-u25) ist mit
+  `4fa8f317fc` auf lokalem `main`. [U21 und U22](#lokale-abnahme-von-u21-und-u22)
+  sind im Worktree abgenommen. U23 ist geliefert und wartet auf die lokale
+  Prüfung. U24 ist aktiv, U25 steht bereit.
+- Die [Auswertung von P06 bis P10 und P13](#auswertung-von-p06-bis-p10-und-p13)
+  führt zu drei neuen P2-Aufträgen für Stärkebeiträge, Virusregeln und
+  Programmspeicher. P11, P12 und P14 bleiben P3.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -312,7 +312,7 @@ nach der lokalen Abnahme entschieden.
 
 #### Prüfbasis und lokale Abnahme
 
-Dot arbeitet auf dem erreichbaren
+Grundlage der Prüfserie ist der
 [GitHub-Stand 42e8619f39](https://github.com/LevelX2/NETGRID/commit/42e8619f396d62668b92415ca8e448d71d915288).
 Der lokale Vergleichsstand `2d432f69e9` enthält zusätzlich die
 Gutschriftenkorrektur P01 sowie U17 und U18. Bei der Abnahme zuerst
@@ -375,14 +375,119 @@ für Sicht und Fortsetzung sowie G26 für die unabhängige Zustandsdiagnose.
 Bei G17 normalisiert die [Regelausführung](../../../packages/engine/src/game/engine-runtime-internal/lookup-runtime-services.ts)
 Untertypen, die [Kartenansicht](../../../packages/engine/src/game/view/card-view.ts)
 vergleicht sie exakt. Eine Regelabweichung ist damit nicht belegt.
-Diese vier Gruppen umfassen acht Funktionen. P06 untersucht weitere
-fachlich gleiche Schritte mit unterschiedlich geschriebenem Code.
+Diese vier Gruppen umfassen acht Funktionen.
+
+#### Lokale Abnahme von U21 und U22
+
+Am 31.12.2026 auf Grundlage von `4fa8f317fc` geprüft. Die 18 Anlagen
+stimmen in Größe und SHA-256. Beide Patches ergeben auf `42e8619f39`
+die gemeldeten Git-Bäume. Für vier der 15 bestätigten Gruppen bleiben
+vier statt acht Funktionskörper. Die elf übrigen Gruppen gehören zu U23
+bis U25.
+
+- **U21** (`7ed6cc8ad2`) nutzt im [Lookup](../../../packages/engine/src/game/engine-runtime-internal/lookup-runtime-services.ts)
+  dieselbe Untertypnormalisierung und Prüfung wie die Modifikatoren.
+  [runnerHasTrodeSet](../../../packages/engine/src/game/run/trode-set.ts)
+  erkennt installierte AP-Hardware an der deklarierten Fähigkeit.
+  Eine bereits aktive Schutzwirkung bleibt unabhängig davon. Die Gegenprobe
+  mit Cortical Scanner kostet ohne Hardware zwei, mit Hardware fünf Credits.
+  Bei zwei Kopien endet der Nachweis erst mit dem letzten Abgang.
+- **U22** (`1e4a7831ef`) nutzt [ensureSpecialZones](../../../packages/engine/src/game/state/zone-mutation.ts)
+  auch für Spielbrettaktionen. Vorhandene Arrays und Reihenfolgen bleiben
+  erhalten. Dot lieferte G06. Für G14 hat Codex lokal die beiden identischen
+  Erzeuger der [Mulligan-Auswahl](../../../packages/engine/src/game/choices/setup-mulligan-choice.ts)
+  vereinigt. Beim Start gilt die aktuelle Zustandsversion für den Runner.
+  Die Korp-Fortsetzung übergibt die nächste Version. Die Wahl ist nur für
+  die handelnde Seite sichtbar. Ziehen und Mischen bleiben getrennt.
+
+Vor und nach der Umstellung bestanden dieselben 24 gezielten Tests in zehn
+Dateien. Darunter sind echte Sonderzonenwechsel und alle vier Kombinationen
+aus Behalten und Mulligan für Runner und Korp. Die Prüfung umfasst beide
+Sichten, veraltete Anfragen, Zufallsjournal und Replay mit Endhash.
+Ein ergänzender Vergleich ergab zwölf identische Prüfsummen für die
+Auswahl und beide Sichten je Schritt sowie für Ereignisse, Zufallsfolge
+und Endhash je Verlauf. Veraltete Wahlkennungen wurden abgelehnt.
+Die strikte TypeScript-Prüfung mit 19 Einstiegsdateien und ihren
+Abhängigkeiten ergab keine Diagnose.
+
+#### Auswertung von P06 bis P10 und P13
+
+Die 38 Anlagen wurden auf Größe und SHA-256 geprüft. Alle Pfadangaben mit
+Git-Objektkennung in den sechs Quellenlisten stimmen mit `42e8619f39`
+überein. P06 bis P10 und P13 enthalten in dieser Reihenfolge 92, 35, 26, 26, 47 und 23
+verschiedene Pfade. Gegenüber dieser Basis haben sich insbesondere Suche,
+Ziehzahlung, Selbstschadensvorschau, Aktions- und Ereignisaufbau sowie die
+Agenda-Gutschrift geändert. Für die neuen Aufträge stimmen die sieben
+zentralen Quelldateien mit dem erreichbaren
+[GitHub-Stand 6391c4b440](https://github.com/LevelX2/NETGRID/commit/6391c4b44001044970b60d5ee1118ce02d8df523)
+überein. Alle drei Umsetzungen sind als **BEREIT · P2** eingereiht.
+
+| Auftrag | Bestätigter Befund | Abnahme der Umsetzung |
+| --- | --- | --- |
+| [U26](https://chatgpt.com/space/page_a270e3b37ca88191819c039099c162ef) aus P07 | Die Stärkeberechnung erstellt dieselbe Beitragsliste für jedes Ziel neu. | Erst Begegnungsangebot, dann beide Spielersichten prüfen. Pro unverändertem Zustand, ICE, Empfänger und Geltungsbereich nur eine benötigte Liste bilden. |
+| [U27](https://chatgpt.com/space/page_d7951bfefd908191a94758567b3e9af4) aus P08 und P06 B3 | Incubator durchsucht bei positivem Bestand die Registry zweimal. Cockroach hat einen ähnlichen Leser für den Korp-Bestand. | Gemeinsame Regelzuordnung mit getrennten Eindeutigkeitsprüfungen. Bestand aktuell lesen, Nullpfad, Schwelle, Würfel und Fehlerzeitpunkt erhalten. |
+| [U28](https://chatgpt.com/space/page_7d76f34d578c8191899c87ac8fc4096b) aus P06 B6 | Microtech Backup Drive berechnet MU-Verbrauch und Kosten gültiger Programme neben den gemeinsamen Lesern. | [Vorhandene Leser](../../../packages/engine/src/mechanics/runner-program-memory-state.ts) nutzen, soweit die Bedeutung gleich ist. Unterschiede bei fehlenden Kosten, Untertypnormalisierung, Unterlauf und Freigabe gezielt prüfen. |
+
+**P06.** Acht der zwölf Familien nutzen bereits gemeinsame Funktionen.
+Für B6 stimmen beide Leser bei den kontrollierten Hostvarianten mit allen
+Programm- und Hardwaredefinitionen sowie den gedruckten und expliziten
+Programmkosten 0, 1 und 2 überein. Beide nativen Microtech-Fälle bestehen.
+Bei A1 bleiben Ziehersatz und Pflichtfolge von Strategic Planning Group
+und Crash Everett offen. Bei A2 sind Suche, Rückgabe und Sichtrechte für
+Mantis, Word on the Street und Spare Parts noch getrennt nachzuweisen.
+
+**P07.** Alle 48 Paare der Messung haben gleiche Ergebnisprüfsummen.
+Mit drei und vier Programmen wurden lokal drei bzw. vier Listen im
+Begegnungsangebot und acht bzw. zehn in der Runner-Sicht reproduziert.
+Die Versuchsvariante benötigt im Angebot eine, in der Sicht zwei Listen
+für `all` und `encounter`. Nachgerechnet ergeben sich bei vier Programmen
+in der Begegnung 34,069 gegenüber 8,311 ms je 1.000 Durchläufe der
+Beitragsrechnung. Das ist keine Messung der gesamten Sicht. Auch bei
+gleicher Version ändern abweichende Verschleißmarker das Ergebnis.
+Ausführung, Verstärkung, Abgang und Ende der Begegnung erfordern neue Werte.
+
+**P08.** Dot verglich für null, einen und vier Zähler einen isolierten
+Versuch mit der Referenz. Bei null bleibt es bei 971 Einträgen, bei positivem
+Bestand ist das Ziel 971 statt 1.942. Lokal sind im positiven Startpfad
+beide Suchen zu je 971 Einträgen belegt. Die drei nativen Fälle für
+Incubator, den HQ-Abwurf durch Cockroach und Purge bestehen. Die getrennte
+Zählung je Cockroach-Effekt und abweichende strenge Regelzuordnungen gehören
+zu U27. Für Suchen im Rig und in Forts ist keine weitere doppelte Ausführung
+derselben Abfrage innerhalb einer Entscheidung belegt.
+
+**P09.** Die sechs Zeitreihen stimmen mit den Ergebnisprüfsummen der
+Strukturmessung überein. Der bestehende Entscheidungsrahmen reduziert
+Neuberechnungen in Hauptphase und Zahlung von neun auf drei, in der
+Begegnung von 27 auf neun. Die Anzahl der Zustandskopien bleibt gleich.
+Die nachgerechneten Mediane sinken für kurze und lange Begegnungsverläufe
+um 18,9 und 17,8 Prozent. Bei langer Zahlung steigt der Median um 11,7
+Prozent. Den Rahmen nur bei belegtem Nutzen erweitern. Speichergrößen
+sind Schätzungen. Der Vergleich mit verdeckten Karten bei gleicher Version
+und die Übertragbarkeit auf vollständige KI-Entscheidungen bleiben offen.
+
+**P10.** Die neun Endhashes im öffentlichen Replay-Protokoll stimmen mit
+dem Bericht überein. Für die geprüften Installationen, Rez-Kosten und
+zweckgebundenen Zahlungen ist kein widersprüchlicher Preis belegt.
+Die gemeinsame Kostenrechnung und die unabhängige erneute Prüfung bleiben.
+Offen sind die private Trace-Reaktion, unterbrochene Zahlung, beide
+Spielersichten und die Ablehnung veralteter externer Aktionen.
+
+**P13.** 19 Kennungen ergeben 18 Ursachen. Die Gutschrift aus RGE-08
+S2B-A und RGE-12 S1-A zählt einmal. Die 367 Textvorkommen, davon 202
+mit Pfad, und 19 unnummerierte Hinweise sind keine zusätzlichen Fehlerzahlen.
+
+| Einordnung | Kennungen und nächste Prüfung |
+| --- | --- |
+| Sechs korrigiert | P01 für beide Gutschrifthinweise, RGE-13 S1-A und RGE-17 S2-A sind auf `main` bestätigt. RGE-04 S1-A (tatsächlicher Klickverbrauch) und RGE-06 S1-B (Diagnose für sichere Ganzzahlen) sind im Quelltext bestätigt. Bei Chiba und Cascade steht der durchgehende Ereignisnachweis aus. |
+| Fünf Regelentscheidungen | RGE-01 S1-C und S3-A für freie Reaktionen bzw. Ziehreihenfolge, RGE-05 S1-A für den Umfang des Zugplans, RGE-08 S2C-A für die garantierte Reserve und RGE-09 S4A-A für die Reihenfolge von Niederlage und Run-Endpflichten. |
+| Sieben ungeprüft | RGE-01 S1-B, S2-C und S7-C für Aktionsbindung, Viacox-Empfänger und KI-Ertrag. RGE-02 S1-B für Diagnosesichten. RGE-06 S1-A und S2-A für importierte Zusatzaktionen und Fortwiederverwendung. RGE-12 S4B-A für Wertung und Nutzungslimit nach Fortsetzung. |
+| Ein Wartungshinweis | RGE-02 S1-A bei der nächsten Erweiterung der typisierten Aktionsverteilung prüfen. Keine aktuelle Lücke belegt. |
 
 #### Weitere Abnahmekriterien
 
 **P07 bis P10.** Aufrufe, tatsächliche Neuberechnungen und Kopien getrennt
 zählen. Für Zeitvergleiche dieselben Eingaben, Seeds und Messgrenzen nutzen.
-Die vollständige Entscheidung in P09 ergänzt die bisherigen Einzelmessungen.
+Der begrenzte Entscheidungsablauf in P09 ergänzt die Einzelmessungen.
 Nach Zustandsänderungen, bei anderen Sichtrechten und in unabhängigen
 Zweigen bleibt eine neue Prüfung erforderlich.
 
@@ -904,7 +1009,7 @@ ergab keine Diagnose.
 | [RGE-U14](https://chatgpt.com/space/page_1b4397486bb881918c143e0be44f56e6) | Die sieben identischen [Proteus-Replay-Prüfungen](#weitere-gemeinsame-testhilfen) bündeln. | Gleicher Loganfang, erfolgreicher Nachvollzug und Endhash. Ein abweichender Endzustand muss weiterhin auffallen. |
 
 - **U12** (`63a01013aa`) bindet beide bisherigen Zugänge an
-  [hasInstalledCardDefinition](../../../packages/engine/src/game/engine-runtime-internal/lookup-runtime-services.ts#L140).
+  [hasInstalledCardDefinition](../../../packages/engine/src/game/engine-runtime-internal/lookup-runtime-services.ts#L128).
   Auch der historisch mit `runner` benannte Zugang akzeptiert beide Seiten.
   Drei Fälle prüfen Seitenbindung, die zweite Kopie, verdecktes ICE
   und die getrennte Entscheidung über einzigartige Karten.
@@ -1184,15 +1289,9 @@ vollständigen Partien ab.
 
 ### Optimierungsplan für die Laufzeit
 
-1. **Doppelte Kartenabfrage entfernen.** Dots LOW-Befund ist bestätigt.
-   [hasInstalledUniqueCardDefinition und runnerHasInstalledCardDefinition](../../../packages/engine/src/game/engine-runtime-internal/lookup-runtime-services.ts)
-   suchen beide für die übergebene Seite nach einer installierten Definition.
-   Die [Suchaktion](../../../packages/engine/src/game/engine-runtime-internal/hidden-zone-search-runtime.ts)
-   prüft die Einzigartigkeit separat. Für den zweiten Namen ergab die
-   Suche im gesamten Repository nur sechs Stellen in Definition, Port und
-   Bindungen. Zuerst diesen ungenutzten Anschluss entfernen und die
-   verbleibende Funktion nach der tatsächlichen Prüfung benennen.
-   Die zehn Gegenfälle einschließlich der letzten entfernten Kopie sichern.
+1. **Doppelte Kartenabfrage erledigt.** [U12](#p2-aufträge-aus-rge-21-und-rge-23)
+   führt die beiden Zugänge für installierte Karten auf eine Abfrage zurück.
+   Die Einzigartigkeit prüfen weiterhin die jeweiligen Aufrufer.
 2. **Brecherstärke einheitlich lesen.** Die [Aktionsausführung](../../../packages/engine/src/game/engine-runtime-internal/action-runtime-bootstrap.ts)
    und der [Ereigniskontext](../../../packages/engine/src/game/engine-runtime-internal/flow-runtime-bootstrap.ts)
    wählen identisch zwischen aktueller Begegnungsstärke und sichtbarer
@@ -1206,12 +1305,13 @@ vollständigen Partien ab.
    [HQ-Abwurf](../../../packages/engine/src/game/engine-runtime-internal/pending-choice-runtime-hosts.ts)
    wird Cockroach für Schwelle und Ergebnis erneut gesucht. Für Incubator
    folgt bei positivem Bestand eine weitere Suche nach der [Würfelregel](../../../packages/engine/src/game/engine-runtime-internal/turn-runner-start-runtime-resolvers.ts).
-   Zuerst die Aufrufe zählen. Eine gemeinsame Auflösung pro Effekt soll
+   [U27](#auswertung-von-p06-bis-p10-und-p13) soll pro Effekt
    die eindeutige Definition und den Zählertyp liefern. Den Bestand immer
    aus dem aktuellen Spiel lesen. Die [Cockroach-Schwelle](../../../packages/cards/src/specs/originalset-v1/onr_v1_013_cockroach.card-spec.ts)
    und die [Incubator-Würfelregel](../../../packages/cards/src/specs/originalset-v1/onr_v1_034_incubator.card-spec.ts)
    bleiben eigenständig. Fehlende und mehrdeutige Zuordnungen, Schwellenwechsel,
-   Bereinigung, Zufallsfolge und Replay gegenprüfen. Ein Zeitgewinn ist nicht gemessen.
+   Bereinigung, Zufallsfolge und Replay gegenprüfen. Bisher liegt ein
+   Zeitvergleich nur für die isolierte Regelsuche vor.
 
 Bei der nächsten Änderung der [Stärke- und Kostenfunktionen](../../../packages/engine/src/game/engine-runtime-internal/card-strength-cost-runtime-services.ts)
 die beiden ungenutzten Parameter `deps` und `_runtime` samt Aufrufern und
@@ -1545,7 +1645,7 @@ offenem Vorzeigen und temporäre Programme aus Stack oder Heap.
 
 Von den ursprünglich sieben MEDIUM-Hinweisen einschließlich bedingter
 Fälle ist RGE-08 S2B-A durch [P01](#weitere-prüfaufträge-für-dot) geklärt.
-[P13](#prüfserie-p05-bis-p14) gleicht die übrigen Hinweise ab.
+[P13](#auswertung-von-p06-bis-p10-und-p13) ordnet die übrigen Hinweise ein.
 
 1. RGE-04 S1-A mit Chiba und Cascade vom Öffnen der Zahlungshilfe bis
    zur Installation verfolgen. Den öffentlichen Klickbeleg und den
@@ -2020,11 +2120,11 @@ diesen Aufwand ausgleichen. Aus einer Stellung lässt sich keine
 Beschleunigung für ganze Partien ableiten.
 
 **Weitere Messungen.** [O6](#o6-doppelte-abfragen-in-der-korp-vorschau)
-erfasst die Abrufe innerhalb einer konkreten Vorschau. Offen ist die
-Häufigkeit identischer Abfragen über eine gesamte Entscheidung hinweg.
-Hauptphase, große ICE-Auswahl, unterbrochene Zahlung sowie kurze und
-lange Historie getrennt messen. Laufzeitverteilung und Speicheraufwand
-für Erzeugung, Vergleich, Kopie und Ereignisprojektion vergleichen.
+erfasst die Abrufe innerhalb einer konkreten Vorschau.
+[P09](#auswertung-von-p06-bis-p10-und-p13) vergleicht Hauptphase,
+ICE-Auswahl und Zahlung mit kurzer und langer Historie. Am konkreten
+Aufrufer noch den Speicherbedarf und die Kosten für Erzeugung, Vergleich,
+Kopie und Ereignisprojektion getrennt messen.
 Nur bei wiederholbarem Vorteil die Reichweite der Wiederverwendung
 ändern. Gleiche Version bei anderer Finanzierung, verdeckter Karte oder
 anderem Geschwisterzweig muss verschiedene Ergebnisse erlauben.
