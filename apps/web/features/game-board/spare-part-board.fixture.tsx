@@ -93,7 +93,6 @@ export function CorpSparePartBoard({ view }: { view: PlayerView }) {
         selectedActionContext={null}
         selectedDiscardOptionIdSet={new Set()}
         handCardsStyle={{}}
-        zoneCardsStyle={{}}
         cardDisplayMode="text-card"
         boardZoneCollapsedFor={() => false}
         toggleBoardZoneCollapsed={noop}

@@ -50,17 +50,6 @@
     var(--board-corp-zone-bg);
 }
 
-.serverLayout {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 8px;
-  align-items: stretch;
-}
-
-.serverCollapsed .serverLayout {
-  grid-template-columns: auto;
-}
-
 .serverLead {
   display: flex;
   flex-direction: column;
@@ -78,15 +67,6 @@
   border-right: 0;
 }
 
-.serverLeadTop {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: auto;
-  align-items: start;
-  gap: 2px;
-}
-
-.serverLeadBottom,
 .sideZoneLeadBottom {
   display: flex;
   align-items: center;
@@ -135,11 +115,6 @@
   );
 }
 
-.serverRunButtonCorner {
-  align-self: flex-start;
-  margin-top: auto;
-}
-
 .serverBody {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -149,28 +124,12 @@
   max-width: 100%;
 }
 
-.corpHqServer {
-  flex: 0 1 auto;
-  width: fit-content;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.server.serverCollapsed,
-.corpHqServer.serverCollapsed {
+.server.serverCollapsed {
   flex: 0 0 auto;
   width: fit-content;
   max-width: fit-content;
 }
 
-.corpHqServer .serverLayout,
-.corpHqServer .serverBody {
-  min-width: 0;
-  width: fit-content;
-  max-width: 100%;
-}
-
-.server[data-server-id="archives"]:has(.archivesDualStack) .serverLayout,
 .server[data-server-id="archives"]:has(.archivesDualStack) .serverBody {
   min-width: 0;
   width: fit-content;
@@ -290,42 +249,6 @@
   );
 }
 
-.corpHqServer.serverCollapsed .serverLayout {
-  width: auto;
-}
-
-.corpHqComposite {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 6px;
-  min-width: 0;
-  width: fit-content;
-  max-width: 100%;
-}
-
-.corpHqHandPanel {
-  --corp-hq-hand-card-minimum-step: 32px;
-  --corp-hq-hand-min-width: calc(
-    var(--cards-min-width, 108px) + 2 * var(--corp-hq-hand-card-minimum-step) +
-      14px
-  );
-  --corp-hq-hand-width: max(
-    var(--corp-hq-hand-min-width),
-    var(--corp-hq-hand-preferred-width)
-  );
-  box-sizing: border-box;
-  flex: 1 1 var(--corp-hq-hand-min-width);
-  width: var(--corp-hq-hand-width);
-  min-width: min(100%, var(--corp-hq-hand-min-width));
-  max-width: min(100%, var(--corp-hq-hand-width));
-  padding: 6px;
-  border: 1px solid
-    color-mix(in srgb, var(--corp-status-accent), var(--line) 72%);
-  border-radius: 6px;
-  background: var(--board-corp-lane-bg);
-}
-
 .fixedZoneCards.corpHqHandCards {
   width: fit-content;
   max-width: 100%;
@@ -352,12 +275,6 @@
   max-width: 100%;
 }
 
-.corpHqServerLanes {
-  flex: 0 0 auto;
-  min-width: 0;
-  max-width: 100%;
-}
-
 .server.activeRunTarget {
   border-color: color-mix(in srgb, var(--cue), var(--runner) 25%);
   box-shadow:
@@ -374,22 +291,6 @@
 .server h3 {
   margin: 0 0 8px;
   font-size: 15px;
-}
-
-.serverContextSideButton {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-weight: 900;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.serverContextSideButton.rigGroupSideLabel {
-  font-size: clamp(11px, calc(var(--cards-min-width, 116px) * 0.12), 15px);
-  border-right: 0;
 }
 
 .runnerZoneSideLabel {
@@ -453,138 +354,6 @@
   color: color-mix(in srgb, var(--corp-zone-accent), white 14%);
 }
 
-.serverRunButton {
-  flex: 0 0 auto;
-  min-width: 30px;
-  height: auto;
-  position: relative;
-  display: inline-grid;
-  justify-items: center;
-  align-items: center;
-  gap: 3px;
-  padding: 3px 4px;
-  border: 1px solid color-mix(in srgb, var(--runner), var(--line) 52%);
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--runner), var(--panel) 72%);
-  color: var(--text);
-  box-shadow:
-    0 2px 6px rgb(0 0 0 / 0.24),
-    inset 0 0 0 1px rgb(255 255 255 / 0.05);
-  cursor: pointer;
-}
-
-.serverRunButton:hover,
-.serverRunButton:focus-visible {
-  border-color: color-mix(in srgb, var(--runner), white 22%);
-  background: color-mix(in srgb, var(--runner), var(--panel) 55%);
-}
-
-.serverRunButton:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-.serverRunButton[data-tooltip]::before,
-.serverRunButton[data-tooltip]::after {
-  position: absolute;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition:
-    opacity 120ms ease,
-    transform 120ms ease;
-}
-
-.serverRunButton[data-tooltip]::before {
-  content: "";
-  left: calc(100% + 2px);
-  top: 50%;
-  z-index: 12;
-  border-top: 5px solid transparent;
-  border-bottom: 5px solid transparent;
-  border-right: 6px solid color-mix(in srgb, var(--runner), var(--line));
-  transform: translateY(-50%) translateX(-3px);
-}
-
-.serverRunButton[data-tooltip]::after {
-  content: attr(data-tooltip);
-  left: calc(100% + 8px);
-  top: 50%;
-  z-index: 13;
-  max-width: min(190px, calc(100vw - 32px));
-  padding: 6px 8px;
-  border: 1px solid color-mix(in srgb, var(--runner), var(--line));
-  border-radius: 6px;
-  background: var(--tooltip-bg);
-  color: var(--text);
-  box-shadow: var(--tooltip-shadow);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.25;
-  white-space: nowrap;
-  transform: translateY(-50%) translateX(-3px);
-}
-
-.serverRunButton[data-tooltip]:hover::before,
-.serverRunButton[data-tooltip]:hover::after,
-.serverRunButton[data-tooltip]:focus-visible::before,
-.serverRunButton[data-tooltip]:focus-visible::after {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(-50%) translateX(0);
-}
-
-.serverRunButton .costChips {
-  margin-left: 0;
-}
-
-.serverRunButton.serverRunButtonSide {
-  height: auto;
-  min-height: 42px;
-  padding: 3px 4px;
-  gap: 3px;
-}
-
-.serverRunGlyph {
-  display: inline-grid;
-  place-items: center;
-  color: color-mix(in srgb, var(--runner-zone-accent), white 12%);
-}
-
-.serverRunActionIcon {
-  width: 18px;
-  height: 18px;
-  display: inline-grid;
-  place-items: center;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
-.serverRunActionIcon .costActionIcon {
-  width: 14px;
-  height: 14px;
-}
-
-.serverCount {
-  flex: 0 0 auto;
-  padding: 3px 7px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  color: var(--muted);
-  background: var(--zone-chip-bg);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.serverCountSideLabel {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  padding: 6px 2px;
-  min-height: 0;
-  font-size: 11px;
-}
-
 .sideZoneCount {
   display: inline-grid;
   place-items: center;
@@ -604,13 +373,11 @@
   transform: rotate(180deg);
 }
 
-.serverCountSideLabel.runnerZoneSideLabel,
 .sideZoneCount.runnerZoneSideLabel {
   border-color: color-mix(in srgb, var(--runner-zone-accent), var(--line) 42%);
   color: var(--runner-zone-accent);
 }
 
-.serverCountSideLabel.corpZoneSideLabel,
 .sideZoneCount.corpZoneSideLabel {
   border-color: color-mix(in srgb, var(--corp-zone-accent), var(--line) 42%);
   color: var(--corp-zone-accent);
@@ -711,15 +478,6 @@
   pointer-events: none;
 }
 
-.pairedServerLanes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: start;
-  width: fit-content;
-  max-width: 100%;
-}
-
 .pairedServerLane {
   min-width: 0;
   max-width: 100%;
@@ -729,10 +487,6 @@
   width: fit-content;
   max-width: 100%;
   min-width: min(100%, calc(108px * var(--lane-card-scale, 1) + 12px));
-}
-
-.server[data-server-id="archives"]:has(.archivesDualStack) .pairedServerLanes {
-  width: 100%;
 }
 
 .server[data-server-id="archives"]:has(.archivesDualStack)

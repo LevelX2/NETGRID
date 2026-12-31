@@ -7,15 +7,10 @@ const runnerBoardSource = readFileSync(
   new URL("../features/game-board/RunnerBoardStrips.tsx", import.meta.url),
   "utf8",
 );
-const corpBoardSource = readFileSync(
-  new URL("../features/game-board/ActiveServerGrid.tsx", import.meta.url),
-  "utf8",
-);
 
 describe("opponent hand card-back scaling", () => {
   it.each([
     ["runnerOpponentGripPreview", "runner-grip", "runner"],
-    ["corpOpponentHqPreview", "corp-hq", "corp"],
   ])(
     "binds %s width, height and hidden-back minimum height to one zone scale",
     (previewClass, variablePrefix, hiddenSide) => {
@@ -35,7 +30,7 @@ describe("opponent hand card-back scaling", () => {
       expect(hiddenBackRule).toContain(
         `min-height: var(--${variablePrefix}-card-height);`,
       );
-      expect(`${runnerBoardSource}\n${corpBoardSource}`).toContain(
+      expect(runnerBoardSource).toContain(
         `hiddenSide="${hiddenSide}"`,
       );
     },

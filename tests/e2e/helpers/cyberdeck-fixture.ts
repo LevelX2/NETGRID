@@ -104,7 +104,7 @@ function script() {
                 <CardScaleSettingsContext.Provider value={{ boardPercent: 100, archivePercent: 100,
                   zonePercent: 100, rigPercent: scale.max, handPercent: 100, tooltipPercent: 100,
                   specialZonePercent: 100, minimums: { rigPercent: scale.min, boardPercent: 25, archivePercent: 25 } }}>
-                  <BoardLayoutContext.Provider value={{ phone, columns: true, preferColumns: true, handInfo: false }}>
+                  <BoardLayoutContext.Provider value={{ phone }}>
                     <output data-testid="done" style={{ position: "fixed", bottom: 0, left: 0 }}>{done}</output>
                     <div className={phone ? "phoneBoard" : ""}><section className="boardPanel">
                       <BoardField

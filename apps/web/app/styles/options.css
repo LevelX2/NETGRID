@@ -90,8 +90,7 @@
 .optionStack,
 .optionGroup,
 .optionGroup
-  :is(
-    .colorSchemeSettings,
+  :is(.colorSchemeSettings,
     .cardDisplaySettings,
     .cardTooltipSettings,
     .cardTooltipSettingsControls,
@@ -104,7 +103,6 @@
     .cueDurationSetting,
     .cuePositionPreviewSetting,
     .handPlacementSettings,
-    .resourceStripSettings,
     .matchRulesSettings,
     .buildInfoSettings
   ) {

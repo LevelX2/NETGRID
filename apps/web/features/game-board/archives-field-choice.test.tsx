@@ -22,7 +22,7 @@ import {
 import type { PlayerView, SelectionId } from "../../lib/presented-player-view";
 import de from "../../messages/de.json";
 import { FieldCardChoicePanel } from "../actions/ChoicePanels";
-import { ActiveServerGrid } from "./ActiveServerGrid";
+import { ArchivesDualStackLane } from "./ArchivesDualStackLane";
 
 function coldStorageChoice(largeArchive = false) {
   const f = corpFixture([675]);
@@ -68,28 +68,17 @@ function renderChoice(
   const noop = vi.fn();
   return renderToStaticMarkup(
     <IntlProvider locale="de" messages={de} timeZone="Europe/Berlin">
-      <ActiveServerGrid
-        view={view}
+      <ArchivesDualStackLane
+        viewerSide="corp"
+        visibleCards={view.own.heapOrArchives}
+        totalArchivesCount={view.own.heapOrArchives.length}
+        collapsed={false}
+        displayMode="text-card"
+        selectedContext={null}
         actionDisabled={disabled}
-        activeHighlight={null}
-        activeRunTargetIds={[]}
-        activeRunIceId={null}
-        viewedApproachIceId={null}
-        viewedInstalledExposeCardId={null}
-        exposedCardHighlightIds={new Set()}
-        selectedActionContext={null}
-        selectedDiscardOptionIdSet={new Set()}
-        boardLaneStyle={{}}
-        handCardsStyle={{}}
-        zoneCardsStyle={{}}
-        cardDisplayMode="text-card"
-        boardZoneCollapsedFor={() => false}
-        toggleBoardZoneCollapsed={noop}
         cardActionsFor={() => []}
+        actionLabelForAction={() => ""}
         enrichCard={(card) => card}
-        scoreAreaCardsBySide={() => []}
-        discardOptionForCard={() => null}
-        toggleDiscardOption={noop}
         fieldChoiceCardProps={(card: VisibleCard) => {
           const option = fieldCardChoiceOptionsForCard(choice, view, card)[0];
           if (!option) return {};
@@ -109,7 +98,6 @@ function renderChoice(
         onAction={noop}
         onFocus={noop}
         onActionContextSelect={noop}
-        onSelectActionContext={noop}
       />
       <FieldCardChoicePanel
         choice={choice}

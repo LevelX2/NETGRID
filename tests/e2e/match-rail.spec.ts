@@ -112,10 +112,10 @@ test("all panel combinations, two players, live windows, reading position and re
   try {
     const runner = await other.newPage();
     await runner.addInitScript(() => {
-      // Exercise the alternate board with opponent HQ backs and a non-overlapping grip.
+      // Exercise the inline hand with a non-overlapping grip.
       localStorage.setItem(
         "netgrid.gameplaySettings.v1",
-        JSON.stringify({ fortColumns: false, handPlacement: "board" }),
+        JSON.stringify({ handPlacement: "board" }),
       );
       window.WebSocket = class extends WebSocket {
         constructor(url: string | URL, protocols?: string | string[]) {
@@ -230,13 +230,6 @@ test("all panel combinations, two players, live windows, reading position and re
         .toContain(selectedTitle);
     }
     await picture(card, "large-preview");
-    const hidden = runner
-      .locator(".corpOpponentHqHandPanel")
-      .getByTestId("hidden-card")
-      .last();
-    await hidden.hover();
-    await expect(card.getByTestId("hidden-card")).toBeVisible();
-    await expect(card.getByTestId("known-card")).toHaveCount(0);
     await expectNoDomOrLocalStorageLeaks(card);
     const history = await detach(runner, "chronicle");
     const latest = history.locator(".chronicleContent").first();

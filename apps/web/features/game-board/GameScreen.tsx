@@ -65,14 +65,9 @@ type GameScreenProps = {
   cardTable?: BoardCardTableState;
   chronicleWidth: ChronicleWidth;
   rightRailCollapsed: boolean;
-  statusPanelsRef: Ref<HTMLElement>;
   phoneBoard: boolean;
-  playerBars: boolean;
   inlineRun: boolean;
-  opponentPanel: ReactNode;
-  playerPanel: ReactNode;
   scoredActions: ReactNode;
-  matchClock: ReactNode;
   pacing: ReactNode;
   runWindow: ReactNode;
   actions: ReactNode;
@@ -88,14 +83,9 @@ export function GameScreen({
   cardTable,
   chronicleWidth,
   rightRailCollapsed,
-  statusPanelsRef,
   phoneBoard,
-  playerBars,
   inlineRun,
-  opponentPanel,
-  playerPanel,
   scoredActions,
-  matchClock,
   pacing,
   runWindow,
   actions,
@@ -125,11 +115,10 @@ export function GameScreen({
       className={`main chronicle-${chronicleWidth}${rightRailCollapsed ? " rightRailCollapsed" : ""}`}
       data-testid="active-game"
     >
-      <aside className="column panel sidePanel" ref={statusPanelsRef}>
+      <aside className="column panel sidePanel">
         <div className="panel sidePanelInfo">
-          {!playerBars && opponentPanel}
           {pacing}
-          {playerBars ? scoredActions : playerPanel}
+          {scoredActions}
           {specialZones}
         </div>
         {!phoneBoard && (
@@ -149,7 +138,6 @@ export function GameScreen({
         className="board boardPanel"
         data-testid="active-board"
       >
-        {!playerBars && matchClock}
         {children}
       </section>
       {phoneBoard ? (

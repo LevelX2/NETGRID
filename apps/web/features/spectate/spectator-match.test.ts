@@ -160,7 +160,7 @@ describe("spectator table", () => {
     corpDeck: DEMO_DECKS.demo_corp_001,
     runnerDeck: DEMO_DECKS.demo_runner_001,
   });
-  const render = (options: { playerBars: boolean; openHands: boolean }) => {
+  const render = (options: { openHands: boolean }) => {
     const match: ApiSpectatorView = {
       matchId: "watched",
       mode: "human_vs_human",
@@ -180,7 +180,6 @@ describe("spectator table", () => {
       perspective: "runner",
       settings: DEFAULT_REPLAY_BOARD_SETTINGS,
       gameplay: DEFAULT_GAMEPLAY_PREFERENCES,
-      playerBars: options.playerBars,
       inlineRun: true,
       rail: {
         inline: ["chronicle"],
@@ -211,11 +210,7 @@ describe("spectator table", () => {
           BoardLayoutContext.Provider,
           {
             value: {
-              columns: true,
               phone: false,
-              preferColumns: true,
-              handInfo: options.playerBars,
-              playerBars: options.playerBars,
             },
           },
           createElement(SpectatorTable, props),
@@ -224,27 +219,21 @@ describe("spectator table", () => {
     );
   };
 
-  it("follows the viewer's choice of bars or side panels", () => {
-    const bars = render({ playerBars: true, openHands: false });
-    expect(bars).toContain("playerBar opponentBar side-corp");
-    expect(bars).not.toContain("replay-action-status");
-    const panels = render({ playerBars: false, openHands: false });
-    expect(panels).not.toContain("playerBar opponentBar");
-    expect(panels).toContain("replay-action-status");
-    for (const html of [bars, panels]) {
-      expect(html).toContain("Nova");
-      expect(html).toContain("Kestrel");
-    }
+  it("shows both players in their bars", () => {
+    const html = render({ openHands: false });
+    expect(html).toContain("playerBar opponentBar side-corp");
+    expect(html).toContain("Nova");
+    expect(html).toContain("Kestrel");
   });
 
   it("counts a closed hand instead of laying it out", () => {
-    expect(render({ playerBars: true, openHands: false })).toContain(
+    expect(render({ openHands: false })).toContain(
       "Hand: 5 von 5",
     );
-    expect(render({ playerBars: true, openHands: false })).not.toContain(
+    expect(render({ openHands: false })).not.toContain(
       "runnerGripZone",
     );
-    expect(render({ playerBars: true, openHands: true })).toContain(
+    expect(render({ openHands: true })).toContain(
       "runnerGripZone",
     );
   });

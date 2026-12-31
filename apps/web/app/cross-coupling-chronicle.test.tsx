@@ -282,7 +282,6 @@ it.each(["de", "en", "fr"] as const)(
                 contextualActions={[]}
                 selectedContext={null}
                 hasHiddenContextActions={false}
-                actionCapacities={{ corp: 3, runner: 4 }}
                 disabled={false}
                 selectedDiscardOptionIds={[]}
                 selectedFieldCardChoiceOptionIds={[]}

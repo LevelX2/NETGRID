@@ -208,37 +208,30 @@ it("selects a single host through docked, floating, inline/separate run, choice 
       audience="human"
     />
   );
-  for (const playerBars of [true, false]) {
-    const html = render(
-      "de",
-      <GameScreen
-        chronicleWidth="off"
-        rightRailCollapsed
-        statusPanelsRef={null}
-        phoneBoard={false}
-        playerBars={playerBars}
-        inlineRun={false}
-        opponentPanel={null}
-        playerPanel={null}
-        scoredActions={null}
-        matchClock={null}
-        pacing={null}
-        runWindow={null}
-        actions={<button>Actual action</button>}
-        actionStatus={status}
-        specialZones={null}
-        railRef={null}
-        phoneBar={null}
-        desktopHand={null}
-      >
-        board
-      </GameScreen>,
-    );
-    expect(count(html)).toBe(1);
-    expect(html.indexOf('data-testid="turn-decision-status"')).toBeLessThan(
-      html.indexOf("Actual action"),
-    );
-  }
+  const html = render(
+    "de",
+    <GameScreen
+      chronicleWidth="off"
+      rightRailCollapsed
+      phoneBoard={false}
+      inlineRun={false}
+      scoredActions={null}
+      pacing={null}
+      runWindow={null}
+      actions={<button>Actual action</button>}
+      actionStatus={status}
+      specialZones={null}
+      railRef={null}
+      phoneBar={null}
+      desktopHand={null}
+    >
+      board
+    </GameScreen>,
+  );
+  expect(count(html)).toBe(1);
+  expect(html.indexOf('data-testid="turn-decision-status"')).toBeLessThan(
+    html.indexOf("Actual action"),
+  );
 });
 
 it("preserves actual public ICE position detail when the common header owns the run", () => {

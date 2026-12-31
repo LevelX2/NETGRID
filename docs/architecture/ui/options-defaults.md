@@ -32,7 +32,7 @@ Ein gemeinsamer Reset könnte ungewollt automatische Spielaktionen aktivieren.
 | Bereich | Einstellungen und Abhängigkeiten |
 | --- | --- |
 | Spielablauf | Pflichtkarte ziehen und Zug beenden greifen nur bei eindeutiger Aktion. Abwurf bestätigen greift nach der eigenen vollständigen Auswahl. Bot-Tempo, Detailgrad der Spielchronik und Aktionshinweise stehen daneben. „Hinweisposition“ zeigt die aktuelle Auswahl. Aufklappen öffnet die Positionswahl, das Zurücksetzen und die verschiebbare Vorschau. Ohne Hinweise bleiben die zugehörigen Werte erhalten und die Regler gesperrt. |
-| Darstellung | Farbschema und Hintergrund stehen zusammen. Kartenvorschau und Markierungen bilden eine eigene Gruppe. Zum Spielfeld gehören die Handposition und die ICE-Überdeckung. Kopfzeile, Spielstandsstreifen und Aktionsfenster stehen unter „Leisten und Aktionsfenster“. Der Prozentregler erscheint nur für feste ICE-Überdeckung. |
+| Darstellung | Farbschema und Hintergrund stehen zusammen. Kartenvorschau und Markierungen bilden eine eigene Gruppe. Zum Spielfeld gehören die Handposition und die ICE-Überdeckung. Kopfzeile und Aktionsfenster stehen unter „Leisten und Aktionsfenster“. Der Prozentregler erscheint nur für feste ICE-Überdeckung. |
 | Karten | Karten im Spiel und Kartenvorschau haben getrennte Modi und Sprachen. Unter der Bildquelle lässt sich die [lokale Paketverwaltung](../card-images/personal-card-image-import.md) aufklappen. Die Bildwahl folgt dem Profil, die Pakete bleiben im Browser. Set-Symbole, Vorschauverzögerung und Größen stehen hier zusammen. |
 | Audio | Gesamtlautstärke, Stummschaltung, Hintergrundverhalten, Menümusik und drei Gruppen von Spielsignalen. |
 | System | Produktversion und Build sind direkt sichtbar. „Technische Details“ zeigt Commit, Quellstand und lokale Änderungen beim Start. Nur Admins sehen die beiden Schalter für die [lokale KI-Diagnose](ui-structure-guide.md#ki-entscheidungen-im-spiel). In der Partie wird zusätzlich die festgelegte Trace-Regel angezeigt. |
@@ -195,20 +195,16 @@ Webclient wirksam und erfordert keine Änderung der Datenbank.
   Spielchronik „Kurz“. Die gewählte Sprache hat bei der Bildauswahl Vorrang;
   fehlende Fassungen verwenden die andere Quelle beziehungsweise Englisch.
 - Dunkles Farbschema, fixierte Kopfleiste und Cyberspace-Hintergrund an.
-- Spielstandsstreifen und ICE-Überdeckung automatisch, Aktionsfenster schwebend,
+- ICE-Überdeckung automatisch, Aktionsfenster schwebend,
   Hervorhebung spielbarer Handkarten und aufgedeckter Karten an.
-- Die voreingestellte „Spielmatte“ zeigt die Forts
-  nebeneinander und dreht ICE-Bilder um 90° nach links. Die Einstellung
-  gilt auch im Replay. „Spielerleisten oben und unten“ ist am Desktop
-  zunächst eingeschaltet und unabhängig von Fortansicht und Handposition.
-  Die bisherige Auswahl für Kurzinfos neben der Hand bleibt dafür erhalten.
+- Die Forts liegen immer nebeneinander auf der Spielmatte, ICE-Bilder sind um
+  90° nach links gedreht. Die Spielerleisten oben und unten sind immer sichtbar.
 - Eigene Handkarten schweben in aktiven Partien aus Spielerperspektive
   am unteren Fensterrand. Die Option wirkt ab 1181 Pixel Fensterbreite und 640 Pixel
   Fensterhöhe. In kleineren Fenstern erscheint die Hand im Spielfeld,
   mit einer Ausnahme im Hochformat.
-- Bis einschließlich 600 CSS-Pixel Breite im Hochformat erscheint automatisch
-  die Spielmatte. Im aktiven Spiel aus Spielerperspektive scrollt der Kopf
-  weg. Bei „Auto“ oder „Ein“ erscheinen die Spielerleisten automatisch.
+- Bis einschließlich 600 CSS-Pixel Breite im Hochformat scrollt im aktiven
+  Spiel aus Spielerperspektive der Kopf weg.
   Die Navigation darunter öffnet Hand, Rig, Chronik und die aktuelle Entscheidung. Beim
   Wechsel ins Querformat gelten wieder die gespeicherten Einstellungen.
 - Bot-Tempo `paced`, private KI-Debuganzeige und KI-Detailinformationen aus.
@@ -230,23 +226,12 @@ Die Größe „Vorschau“ gilt für Karten am Spielbrett, in der Chronik und in
 Deckansichten. Bild-Tooltips skalieren bis 170 Prozent. Die verfügbare
 Bildschirmbreite begrenzt ihre Größe, ohne eine zusätzliche feste Pixelgrenze.
 
-„Kopfzeile fixieren“ steuert die Kopfzeile. Ein sichtbarer Spielstandsstreifen
+„Kopfzeile fixieren“ steuert die Kopfzeile. Die gegnerische Spielerleiste
 bleibt beim Scrollen direkt darunter oder übernimmt den oberen Rand, sobald
 die unfixierte Kopfzeile wegscrollt. Das gilt für das aktive Spiel und Replays.
 Auf Mobilgeräten ist die Oberkante des gerade sichtbaren Bildausschnitts
 maßgeblich, auch beim Zoomen und Verschieben. Bei wegscrollender Kopfzeile
-bestimmt ihre gemessene Höhe, wann der Streifen die Oberkante erreicht.
-Bei aktiven Spielerleisten steht der gegnerische Status oben und der eigene
-unten. Sie ersetzen den gemeinsamen Spielstandsstreifen und die beiden
-Statusfelder im Aktionsbereich. Im Hochformat bis 600 CSS-Pixel lässt
-„Spielstandsstreifen → Aus“ die Statusfelder im Aktionsbereich.
-
-Ohne Spielerleisten zeigt „Spielstandsstreifen → Ein“ die Ressourcenzähler dauerhaft im Streifen.
-„Auto“ blendet den Streifen im aktiven Spiel ein, sobald die Ressourcenzähler
-der Statusfelder nach oben aus dem sichtbaren Bereich scrollen. Beim
-Zurückscrollen übernehmen die Statusfelder die Anzeige wieder.
-„Aus“ blendet den Streifen aus. Die beiden Einstellungen werden unabhängig
-gespeichert.
+bestimmt ihre gemessene Höhe, wann die Leiste die Oberkante erreicht.
 
 ## Chronik und visuelle Zustandsmarkierungen
 

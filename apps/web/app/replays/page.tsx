@@ -210,10 +210,14 @@ function ReplayContent({
   const displayNames = replay
     ? {
         ...replay.metadata.participantNames,
-        ...aiParticipantNames(replay.metadata.matchMode, {
-          runner: boardT("runnerAi"),
-          corp: boardT("corpAi"),
-        }, replay.metadata.participantNames),
+        ...aiParticipantNames(
+          replay.metadata.matchMode,
+          {
+            runner: boardT("runnerAi"),
+            corp: boardT("corpAi"),
+          },
+          replay.metadata.participantNames,
+        ),
       }
     : {};
   const frames = replay?.frames ?? [];
@@ -239,11 +243,8 @@ function ReplayContent({
       if (chronicleWidth.width === "off") chronicleWidth.reset();
     },
   );
-  const playerBars = phone
-    ? gameplay.resourceStripMode !== "off"
-    : gameplay.handInfo;
   const floatingActions = !phone && gameplay.actionPanelMode === "floating";
-  const inlineRun = phone || (gameplay.preferColumns && !floatingActions);
+  const inlineRun = phone || !floatingActions;
 
   useEffect(() => {
     if (!playing || frames.length === 0) return;
@@ -269,8 +270,6 @@ function ReplayContent({
     if (frameIndex >= frames.length - 1) setFrameIndex(0);
     setPlaying(true);
   };
-  const resourceStripVisible =
-    !playerBars && gameplay.resourceStripMode === "on";
   const backgroundStyle = useShellBackgrounds({
     world: false,
     board: boardSettings.cyberspaceBackgroundEnabled
@@ -284,8 +283,6 @@ function ReplayContent({
     "replayApp",
     floatingActions ? "actionPanelFloatingMode" : "",
     boardSettings.topbarStickyEnabled && !phone ? "" : "topbarStickyDisabled",
-    `resourceStrip-${gameplay.resourceStripMode}`,
-    resourceStripVisible ? "resourceStripVisible" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -456,7 +453,6 @@ function ReplayContent({
           settings={boardSettings}
           cardScale={cardScaleSettings}
           phone={phone}
-          playerBars={playerBars}
           cardPresentationsById={cardPresentationsById}
         >
           <ReplayBoard
@@ -471,7 +467,6 @@ function ReplayContent({
             gameplay={gameplay}
             rail={rail}
             chronicleWidth={chronicleWidth.width}
-            playerBars={playerBars}
             inlineRun={inlineRun}
             topbarHeight={topbarHeightPx}
             topbar={topbar}

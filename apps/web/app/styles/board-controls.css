@@ -1,10 +1,10 @@
 /* Measure the available row. Inline containment on the deck itself would
    prevent the cards from sizing its hull. */
-.boardPanel:has(.fortColumns) :is(.runnerGripHeapLayout, .opponentRunnerBoardStrip) {
+.boardPanel :is(.runnerGripHeapLayout, .opponentRunnerBoardStrip) {
   container: rig-row / inline-size;
 }
-.boardPanel:has(.fortColumns) .runnerGripHeapLayout > .runnerGripZone {
-  order: 6;
+.runnerGripHeapLayout > .runnerGripZone {
+  order: 1;
 }
 .actionDock > .runTimelineOverlay,
 .phoneDecision > .runTimelineOverlay {

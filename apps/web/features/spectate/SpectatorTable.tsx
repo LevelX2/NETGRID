@@ -1,7 +1,7 @@
 "use client";
 
 import type { ApiSpectatorView, Side, VisibleCard } from "@netgrid/shared";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "use-intl/react";
 
 import {
@@ -11,10 +11,7 @@ import {
 import type { PublicCardPresentationsById } from "../cards/public-card-presentation";
 import type { LegalAction } from "../../lib/presented-player-view";
 import type { OverlayPositionPreference } from "../../lib/overlay-position";
-import {
-  ReadOnlyTurnActionPanel,
-  TurnActionSummary,
-} from "../actions/LegalActionsPanel";
+import { TurnActionSummary } from "../actions/LegalActionsPanel";
 import { ActiveMatchChrome } from "../app-shell/ActiveMatchChrome";
 import {
   useCardImagePreference,
@@ -34,7 +31,6 @@ import { ActiveHandCards } from "../game-board/ActiveHandCards";
 import { BoardField } from "../game-board/BoardField";
 import { DesktopHand, useDesktopHandEnabled } from "../game-board/DesktopHand";
 import { GameScreen } from "../game-board/GameScreen";
-import { ActiveMatchResourceStrip } from "../game-board/ResourceStrip";
 import type { FieldChoiceCardProps } from "../game-board/RunnerBoardStrips";
 import { RunTimelineOverlay } from "../game-board/RunTimelineOverlay";
 import { ScoredAgendaOverlay } from "../game-board/ScoredAgendaOverlay";
@@ -67,7 +63,6 @@ export function SpectatorTable({
   perspective,
   settings,
   gameplay,
-  playerBars,
   inlineRun,
   rail,
   chronicleWidth,
@@ -92,11 +87,7 @@ export function SpectatorTable({
   statePanel?: ReactNode;
   perspective: Side;
   settings: ReplayBoardSettings;
-  gameplay: Pick<
-    ReturnType<typeof useGameplayPreferences>,
-    "handPlacement" | "resourceStripMode"
-  >;
-  playerBars: boolean;
+  gameplay: Pick<ReturnType<typeof useGameplayPreferences>, "handPlacement">;
   inlineRun: boolean;
   rail: MatchWindows;
   chronicleWidth: ReturnType<typeof useChronicleWidthPreference>["width"];
@@ -129,7 +120,6 @@ export function SpectatorTable({
     card: DisplayVisibleCard;
     hiddenSide?: Side;
   } | null>(null);
-  const statusPanelsRef = useRef<HTMLElement>(null);
   const cardScale = useCardScaleSettings();
   const { cardLanguage } = useCardImagePreference();
   const { handCardsStyle, ownRigCardsStyle, zoneCardsStyle, boardLaneStyle } =
@@ -166,11 +156,19 @@ export function SpectatorTable({
     setScoreAreaOpen((current) => ({ ...current, [side]: !current[side] }));
   const names: Record<Side, string> = {
     runner: match.aiSides.includes("runner")
-      ? computerParticipantName("runner", boardT("runnerAi"), match.participantNames.runner)
-      : match.participantNames.runner ?? t("side.runner"),
+      ? computerParticipantName(
+          "runner",
+          boardT("runnerAi"),
+          match.participantNames.runner,
+        )
+      : (match.participantNames.runner ?? t("side.runner")),
     corp: match.aiSides.includes("corp")
-      ? computerParticipantName("corp", boardT("corpAi"), match.participantNames.corp)
-      : match.participantNames.corp ?? t("side.corp"),
+      ? computerParticipantName(
+          "corp",
+          boardT("corpAi"),
+          match.participantNames.corp,
+        )
+      : (match.participantNames.corp ?? t("side.corp")),
   };
 
   // A closed hand is a number, not a row of identical card backs.
@@ -182,7 +180,6 @@ export function SpectatorTable({
     const shared = {
       view,
       aiControlled: match.aiSides.includes(side),
-      showResourceStats: playerBars || gameplay.resourceStripMode !== "on",
       scoreAreaCards: scoreAreaCardsBySide(side),
       scoreAreaOpen: scoreAreaOpen[side],
       agendaPointsToWin: view.agendaPointsToWin,
@@ -190,9 +187,10 @@ export function SpectatorTable({
       onToggleScoreArea: () => toggleScoreArea(side),
     };
     return side === view.side ? (
-      <PlayerPanel {...shared} title={`${names[side]} · ${t(`side.${side}`)}`}>
-        {!playerBars && !openHands && <p className="meta">{closedHandCount}</p>}
-      </PlayerPanel>
+      <PlayerPanel
+        {...shared}
+        title={`${names[side]} · ${t(`side.${side}`)}`}
+      ></PlayerPanel>
     ) : (
       <OpponentPanel {...shared} displayName={names[side]} />
     );
@@ -255,8 +253,6 @@ export function SpectatorTable({
       onCorpRunAutoPassEnabled={noAction}
     />
   ) : null;
-  const resourceStripVisible =
-    !playerBars && gameplay.resourceStripMode === "on";
   const railCollapsed = rail.inline.length === 0 || chronicleWidth === "off";
 
   return (
@@ -287,19 +283,9 @@ export function SpectatorTable({
       <ActiveMatchChrome topbarHeight={topbarHeight}>
         {topbar}
         <div className="matchStatusRow">
-          {playerBars ? (
-            <div className={`playerBar opponentBar side-${otherSide}`}>
-              {barFor(otherSide)}
-            </div>
-          ) : (
-            <ActiveMatchResourceStrip
-              view={view}
-              agendaPointsToWin={view.agendaPointsToWin}
-              actionCapacities={actionCapacities}
-              ariaHidden={!resourceStripVisible}
-              sideLabels={names}
-            />
-          )}
+          <div className={`playerBar opponentBar side-${otherSide}`}>
+            {barFor(otherSide)}
+          </div>
         </div>
       </ActiveMatchChrome>
       {notices}
@@ -334,24 +320,12 @@ export function SpectatorTable({
       <GameScreen
         chronicleWidth={railCollapsed ? "off" : chronicleWidth}
         rightRailCollapsed={railCollapsed}
-        statusPanelsRef={statusPanelsRef}
         phoneBoard={false}
-        playerBars={playerBars}
         inlineRun={inlineRun}
-        opponentPanel={statusPanel(otherSide)}
-        playerPanel={statusPanel(view.side)}
         scoredActions={null}
-        matchClock={null}
         pacing={statePanel}
         runWindow={runWindow}
-        actions={
-          playerBars ? null : (
-            <ReadOnlyTurnActionPanel
-              view={view}
-              actionCapacities={actionCapacities}
-            />
-          )
-        }
+        actions={null}
         specialZones={
           <SpecialZonesStrip
             view={view}
@@ -364,18 +338,16 @@ export function SpectatorTable({
         railRef={rail.setHost}
         phoneBar={null}
         desktopHand={
-          desktopHand || playerBars ? (
-            <DesktopHand
-              statusOnly={!desktopHand}
-              status={playerBars && barFor(view.side)}
-              side={view.side}
-              count={view.own.gripOrHq.length}
-              limit={view.own.maxHandSize}
-              highlighted={false}
-            >
-              <ActiveHandCards {...zoneProps} desktop />
-            </DesktopHand>
-          ) : null
+          <DesktopHand
+            statusOnly={!desktopHand}
+            status={barFor(view.side)}
+            side={view.side}
+            count={view.own.gripOrHq.length}
+            limit={view.own.maxHandSize}
+            highlighted={false}
+          >
+            <ActiveHandCards {...zoneProps} desktop />
+          </DesktopHand>
         }
       >
         <BoardField

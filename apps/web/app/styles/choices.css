@@ -92,10 +92,6 @@
   grid-template-columns: repeat(auto-fit, minmax(52px, 1fr));
 }
 
-.app.resourceStrip-on .sideStatusPanel .stats {
-  grid-template-columns: minmax(52px, max-content);
-}
-
 .identityCounterStrip {
   display: flex;
   flex-wrap: wrap;

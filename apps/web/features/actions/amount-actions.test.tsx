@@ -108,7 +108,6 @@ function render(
             onFocusCard: () => {},
           }}
           hasHiddenContextActions={false}
-          actionCapacities={{ corp: 3, runner: 4 }}
           disabled={disabled}
           selectedDiscardOptionIds={[]}
           selectedFieldCardChoiceOptionIds={[]}

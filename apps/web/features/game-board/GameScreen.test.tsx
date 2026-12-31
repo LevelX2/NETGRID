@@ -12,14 +12,9 @@ function render(props: Partial<ComponentProps<typeof GameScreen>>) {
       <GameScreen
         chronicleWidth="wide"
         rightRailCollapsed={false}
-        statusPanelsRef={null}
         phoneBoard={false}
-        playerBars={false}
         inlineRun
-        opponentPanel="opponent-panel"
-        playerPanel="player-panel"
         scoredActions="agenda-actions"
-        matchClock="match-clock"
         pacing="pacing-controls"
         runWindow="run-controls"
         actions="desktop-actions"
@@ -37,9 +32,6 @@ function render(props: Partial<ComponentProps<typeof GameScreen>>) {
 it("keeps actions, run controls and the log available in desktop mode", () => {
   const html = render({});
   for (const item of [
-    "opponent-panel",
-    "player-panel",
-    "match-clock",
     "run-controls",
     "desktop-actions",
     "playing-field",
@@ -51,7 +43,7 @@ it("keeps actions, run controls and the log available in desktop mode", () => {
   expect(render({ inlineRun: false })).not.toContain("run-controls");
 });
 it("groups the inline run and actions in the dock without a tools row", () => {
-  const html = render({ playerBars: true });
+  const html = render({});
   expect(markupElementTexts(html, "div", {name: "class", value: "panel actionDock"})).toEqual([
     "run-controlsdesktop-actions",
   ]);
@@ -83,13 +75,9 @@ it.each(["docked", "floating"] as const)(
 it("uses the phone bar without duplicating decisions or the log", () => {
   const html = render({
     phoneBoard: true,
-    playerBars: true,
     desktopHand: null,
   });
   for (const item of [
-    "opponent-panel",
-    "player-panel",
-    "match-clock",
     "run-controls",
     "desktop-actions",
     "matchRail",

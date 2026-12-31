@@ -151,61 +151,6 @@ button.runnerOpponentZoneControl:is(
   z-index: 38;
 }
 
-.corpOpponentHqHandPanel {
-  flex: 0 1 auto;
-  width: fit-content;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.corpOpponentHqPreview {
-  --corp-hq-card-width: calc(108px * var(--zone-card-scale, 1));
-  --corp-hq-card-height: calc(151px * var(--zone-card-scale, 1));
-  --corp-hq-card-step: calc(24px * var(--zone-card-scale, 1));
-  --corp-hq-visible-steps: 5;
-  --corp-hq-stack-width: calc(
-    var(--corp-hq-card-width) +
-      (var(--corp-hq-card-step) * var(--corp-hq-visible-steps))
-  );
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(var(--corp-hq-card-step), var(--corp-hq-card-step))
-  );
-  grid-auto-rows: var(--corp-hq-card-height);
-  align-items: flex-start;
-  width: var(--corp-hq-stack-width);
-  min-width: var(--corp-hq-card-width);
-  max-width: 100%;
-  min-height: var(--corp-hq-card-height);
-  padding-right: calc(var(--corp-hq-card-width) - var(--corp-hq-card-step));
-  overflow: visible;
-}
-
-.corpOpponentHqPreview .cardSlot {
-  width: var(--corp-hq-card-width);
-  max-width: var(--corp-hq-card-width);
-  z-index: 1;
-}
-
-.corpOpponentHqPreview .cardSlot + .cardSlot {
-  margin-left: 0;
-}
-
-.corpOpponentHqPreview .card {
-  height: var(--corp-hq-card-height);
-}
-
-.corpOpponentHqPreview .card.hiddenBack {
-  min-height: var(--corp-hq-card-height);
-}
-
-.corpOpponentHqPreview .cardSlot:hover,
-.corpOpponentHqPreview .cardSlot:focus-within {
-  z-index: 38;
-}
-
 .runnerHeapDialogCards {
   display: flex;
   flex-wrap: wrap;
@@ -621,7 +566,6 @@ button.runnerOpponentZoneControl:is(
 .rigGroupSideLabel:not(button),
 .sideZoneTitle,
 .sideZoneCount,
-.serverCount,
 .cardTooltipStat,
 .strengthBoostBadge,
 .runStrengthBadge,

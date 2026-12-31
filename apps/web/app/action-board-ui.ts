@@ -143,7 +143,7 @@ export {
   accessRevealStatusLabel,
 } from "./action-board/access";
 export {
-  serverBoardRows,
+  boardServers,
   serverDisplayLabel,
   localizedServerDisplayLabel,
   serverTargetIdForAction,

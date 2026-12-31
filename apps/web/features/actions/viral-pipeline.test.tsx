@@ -44,7 +44,6 @@ function panel(view: PlayerView) {
         contextualActions={[]}
         selectedContext={null}
         hasHiddenContextActions={contextualActions.length > 0}
-        actionCapacities={{ corp: 3, runner: 4 }}
         disabled={false}
         selectedDiscardOptionIds={[]}
         selectedFieldCardChoiceOptionIds={[]}

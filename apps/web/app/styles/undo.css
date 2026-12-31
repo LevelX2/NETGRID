@@ -50,10 +50,6 @@
   min-width: 190px;
 }
 
-.statusLine {
-  margin-top: 10px;
-}
-
 @media (max-width: 1080px) {
   .main {
     grid-template-columns: 1fr;

@@ -587,10 +587,6 @@
       "aiDetails": "Analyse des cartes et decks pour les bots",
       "highlightExposed": "Signaler les cartes exposées",
       "highlightPlayableHandCards": "Signaler les cartes jouables en main",
-      "resourceStrip": "Bandeau de score",
-      "auto": "Auto",
-      "on": "Activé",
-      "off": "Désactivé",
       "optionHelp": {
         "followActionCard": "Pour les deux camps, l’aperçu montre la carte jouée ou la source d’une capacité. Survolez une carte pour l’afficher à la place.",
         "highlightPlayableHandCards": "Un cadre vert indique les cartes que vous pouvez jouer ou installer maintenant.",
@@ -603,7 +599,6 @@
       },
       "controls": "Barres et panneau d’actions",
       "highlights": "Aperçu et surbrillance des cartes",
-      "stripHelp": "Sans les barres des joueurs, le mode auto affiche le bandeau quand les compteurs sortent de l’écran.",
       "diagnostics": "Diagnostic du bot sur cet appareil"
     },
     "aiPacing": {
@@ -2641,9 +2636,7 @@
       "noActionForSelection": "Aucune action pour cette sélection dans cette fenêtre.",
       "chooseActionHint": "Choisissez une action ici, ou sélectionnez une de vos cartes ou un autre objet de jeu visible sur le plateau pour plus d'options.",
       "noAction": "Aucune action dans cette fenêtre.",
-      "turnActions": "Actions du tour {turn} · {actor}",
-      "barActions": "{count, plural, =1 {# action restante} other {# actions restantes}}",
-      "remainingActions": "{count, plural, =1 {# restante} other {# restantes}}"
+      "barActions": "{count, plural, =1 {# action restante} other {# actions restantes}}"
     },
     "iceRezPayment": {
       "price": "Coût de rez de la glace : {amount}",
@@ -3101,15 +3094,11 @@
     },
     "layout": {
       "layout": "Plateau",
-      "classic": "Classique",
       "columns": "Tapis de jeu",
-      "extras": "Barres des joueurs en haut et en bas",
       "iceOverlap": "Chevauchement des glaces",
       "iceAuto": "Automatique",
       "iceFixed": "Fixe",
-      "iceHelp": "À partir de la troisième glace, les cartes se chevauchent jusqu’à 60 %. Sur le tapis, les piles courtes utilisent l’espace de la plus longue.",
-      "mobileActive": "Sur téléphone en portrait, le tapis et la barre de main sont automatiques. Les barres des joueurs apparaissent sauf si la bande d’état du jeu est désactivée. Ces réglages s’appliquent aux grands écrans et au mode paysage.",
-      "help": "Le tapis aligne les forts côte à côte. Il est automatique sur téléphone en portrait.",
+      "iceHelp": "À partir de la troisième glace, les cartes se chevauchent jusqu’à 60 %. Les piles courtes utilisent l’espace de la plus longue.",
       "fort": "Afficher le fort",
       "run": "Piratage de {fort}",
       "installed": "{count} en jeu",
@@ -3195,13 +3184,9 @@
       "you": "Vous",
       "actions": "Actions",
       "actionCount": "{count, plural, =1 {# action} other {# actions}}",
-      "turnAria": "{side} joue, {actions}",
-      "sideAria": "{label} {side} : crédits {credits}, {points} des points de l'ordre du jour {target}",
       "runnerAgendaWinBlocked": "Tant que la licence est active, le Runner ne peut pas gagner par points de projet.",
-      "tagCount": "{count, plural, one {# tag} other {# tags}}",
       "cyberPsychosis": "Marqueurs Cyber-psychose : {markers}",
       "runnerRunQuota": "Psychose réseau : {runs} piratages pour {markers} marqueurs",
-      "coreDamageCount": "{count} dégâts cérébraux",
       "slotsAvailable": "Disponible : {label}",
       "slotsCurrent": "{label} actuellement",
       "creditsHelp": "Les crédits sont la monnaie disponible pour les cartes, les courses, les rezzes et autres coûts.",
@@ -3243,7 +3228,6 @@
       "runnerRigAria": "Rig du Runner ({count})",
       "stackAria": "Pile {count}",
       "emptyGrip": "Aucune carte en main.",
-      "emptyStack": "Aucune carte dans la pile.",
       "heapActions": "Au moins une carte du tas a une action.",
       "emptyHeap": "Aucune carte dans le tas.",
       "emptyRig": "Aucune carte dans le rig.",
@@ -3323,12 +3307,9 @@
       "laneEmpty": "{lane} vide",
       "currentIce": "Glace actuelle",
       "startAction": "Démarrer {action}",
-      "runShort": "Pirater",
       "confirmRun": "Touchez encore pour lancer",
       "chooseRun": "Choisir le piratage de {server}",
-      "runUnavailable": "Piratage de {server} indisponible pour le moment",
-      "hiddenCorpHq": "QG de la Corp, cartes cachées ({count})",
-      "emptyHq": "Aucune carte dans le QG."
+      "runUnavailable": "Piratage de {server} indisponible pour le moment"
     },
     "page": {
       "side": {

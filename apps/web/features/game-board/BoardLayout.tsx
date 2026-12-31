@@ -3,56 +3,27 @@
 import { createContext, useContext, type RefObject } from "react";
 import { useTranslations } from "use-intl/react";
 
-import { Switch } from "../settings/Switch";
 import type { IceOverlap } from "./ice-overlap";
 
 export { usePhonePortrait as usePhoneBoard } from "../usePhonePortrait";
 
 export const BoardLayoutContext = createContext<{
-  columns: boolean;
   phone: boolean;
-  preferColumns: boolean;
   iceOverlap?: IceOverlap;
   setIceOverlap?: (value: IceOverlap) => void;
-  handInfo: boolean;
-  playerBars?: boolean;
   runFortRef?: RefObject<HTMLElement | null>;
-  setColumns?: (value: boolean) => void;
-  setHandInfo?: (value: boolean) => void;
-}>({ columns: false, phone: false, preferColumns: false, handInfo: false });
+}>({ phone: false });
 
 export function useBoardLayout() {
   return useContext(BoardLayoutContext);
 }
 
 export function BoardLayoutSettings() {
-  const {
-    iceOverlap = "auto",
-    setIceOverlap,
-    preferColumns,
-    setColumns,
-    handInfo,
-    setHandInfo,
-    phone,
-  } = useBoardLayout();
+  const { iceOverlap = "auto", setIceOverlap, phone } = useBoardLayout();
   const t = useTranslations("Board.layout");
   return (
     <div className="handPlacementSettings">
       <h3>{t("layout")}</h3>
-      <div role="group" className="segmented" aria-label={t("layout")}>
-        {([false, true] as const).map((value) => (
-          <button
-            type="button"
-            className={preferColumns === value ? "active" : ""}
-            key={String(value)}
-            aria-pressed={preferColumns === value}
-            onClick={() => setColumns?.(value)}
-          >
-            {t(value ? "columns" : "classic")}
-          </button>
-        ))}
-      </div>
-      <p className="settingsHelp">{t(phone ? "mobileActive" : "help")}</p>
       <span className="settingsTitle">{t("iceOverlap")}</span>
       <div role="group" className="segmented" aria-label={t("iceOverlap")}>
         <button
@@ -90,11 +61,6 @@ export function BoardLayoutSettings() {
           <output>{iceOverlap} %</output>
         </label>
       )}
-      <Switch
-        label={t("extras")}
-        checked={handInfo}
-        onChange={(on) => setHandInfo?.(on)}
-      />
     </div>
   );
 }
