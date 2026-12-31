@@ -420,7 +420,7 @@ geschützten Laufzeitkonfiguration hinterlegen. Port 465 verwendet direkt
 TLS. Auf anderen Ports verlangt der Client STARTTLS, außer bei der
 lokalen Übergabe an `127.0.0.1` oder `::1`. Eine unvollständige Einrichtung
 bricht den Serverstart mit `invalid_invitation_mail_config` ab.
-Die [VPS-Einstellungen](linux-release-output.md#postfix-für-einladungen)
+Die [Beispieleinstellungen für den Mailversand](linux-release-output.md#postfix-für-einladungen)
 verwenden den lokalen Postfix ohne SMTP-Passwort.
 
 ## E-Mail-Bestätigung und Passwort vergessen
@@ -431,7 +431,7 @@ Im Profil `private_internet` mit `invite_only` wählt der Betreiber mit
 | Wert | Registrierung | Passwort zurücksetzen |
 | --- | --- | --- |
 | `off` (Standard) | Nur Spielername und Passwort | Über die Administration |
-| `optional` (NETGRID-VPS) | Mit Einladung Adresse frei wählbar oder **Ohne E-Mail weiter**, ohne Einladung nur Spielername und Passwort. Per Serversteuerung verpflichtend | Mit bestätigter Adresse selbst, sonst über die Administration |
+| `optional` | Mit Einladung Adresse frei wählbar oder **Ohne E-Mail weiter**, ohne Einladung nur Spielername und Passwort. Per Serversteuerung verpflichtend | Mit bestätigter Adresse selbst, sonst über die Administration |
 | `required` | Bestätigung vor dem Anlegen des Kontos erforderlich | Mit bestätigter Adresse selbst oder über die Administration |
 
 Bei `optional` kann die [Serversteuerung](closed-beta-player-access.md#konten-plätze-und-partien)

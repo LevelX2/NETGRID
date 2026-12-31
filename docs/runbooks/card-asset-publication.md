@@ -19,7 +19,7 @@ bindet einen geprüften Stand an eine Softwareversion.
 
 Bildbasis ist ffd5bdc0dd8803643cf6d734e76cc9556dec8e32. Release 504301231 wurde am 2026-12-30T17:42:32Z unveränderlich am Asset-Commit 5f71e274a58f2b06aa16bd21da0c0001bfad4ff1 veröffentlicht. Beide serverseitigen Digests und die GitHub-Attestierung stimmen mit den lokalen Dateien überein. Das neue Bild ist bytegleich zur bereits unter Firefox und offline geprüften Korrektur: SHA-256 126142abb442a1daf15cbf30a67e343345ea25022948646f00eeaeb49338eec5, 513.324 Byte, 756 × 1056 Pixel.
 
-Die ausdrücklich freigegebene private OneDrive-Sicherung hat vier Dateien mit insgesamt 3.245.446 Byte ergänzt; alle vier sind synchronisiert. Plan-SHA-256 ist 8e346099ba32d4a103808d8744438dce26e9956e558d5cdc1ebb6e743c4930cb, Sicherungslisten-SHA-256 7bdeafd4ddec26934c5e941f81b9efca0837817f073998780a3352cd29f9468a. Freier Cloudspeicher wurde vor dem Kopieren geprüft. Keine neue vollständige Rücksicherungs- oder Frischabrufprobe; der normale inkrementelle Bezug prüft die aktuelle Auswahl.
+Der Plan hat SHA-256 `8e346099ba32d4a103808d8744438dce26e9956e558d5cdc1ebb6e743c4930cb`. Die inkrementelle Sicherung wurde bestätigt. Eine neue vollständige Rücksicherungs- oder Frischabrufprobe fand nicht statt.
 
 ### Spielbilder v11 vom 30.12.2026
 
@@ -32,7 +32,7 @@ Die ausdrücklich freigegebene private OneDrive-Sicherung hat vier Dateien mit i
 
 Die Bildbasis ist `3563b8bc3d8983895eb6fd320b126d6a11530ba3`. GitHub veröffentlichte Release 504143511 am 2026-12-30T15:42:17Z mit unveränderlichem Tag am Asset-Commit `5f71e274a58f2b06aa16bd21da0c0001bfad4ff1`. Die GitHub-Attestierung und beide Prüfsummen stimmen. Paketbau und Plan mit dem v10-Index allein ergaben dieselben Dateien wie mit allen Vorgängerarchiven.
 
-OneDrive erhielt drei zusätzliche Dateien mit 2.730.483 Byte. SHA-256 des Plans ist `4c331adfb5a46d08f51b1e0b80c537a10043da0a7639c2187f9326f2fefc5fbb`, die der Sicherungsliste `6d2a880932b79f9d5944e1f99c195210127601adebe3bc4c5c8bc2292fa31068`. Für v11 waren die Rücksicherung aller 2.930 Spielbilder und der Abgleich der beiden Entwurfsdateien mit allen elf Archiven bereits abgeschlossen. Künftig erfolgen solche Vollprüfungen nur auf ausdrücklichen Auftrag.
+Der Plan hat SHA-256 `4c331adfb5a46d08f51b1e0b80c537a10043da0a7639c2187f9326f2fefc5fbb`. Die Rücksicherung aller 2.930 Spielbilder und der Abgleich der beiden Entwurfsdateien mit allen elf Archiven waren erfolgreich.
 
 ### Zehnte Auswahl vom 30.12.2026
 
@@ -49,7 +49,7 @@ Die Bildbasis ist `f3f836d7111208f5d74c846cba8d9a0f30eba3a3`. Der Plan hat SHA-2
 
 Der anonyme Erstbezug übertrug 1.946.851.049 Byte für das Spiel und 3.317.894.550 Byte für die Produktion. Die Offline-Prüfung bestätigte 2.930 Spielbilder und 979 Produktionsquellen. Die Aktualisierung aus v9 übertrug einschließlich beider Indizes 143.367.891 Byte, der erneute Bezug 0 Byte.
 
-Nach automatischer Prüfung des freien Cloudspeichers kamen in OneDrive sechs Dateien mit 143.822.890 Byte hinzu. Die Synchronisierung aller 25 Dateien wurde vor und nach der Rücksicherung bestätigt. Die Rücksicherung aus dem synchronisierten OneDrive-Ordner in leere lokale Speicher gelang ohne erzwungenen Cloud-Download. Für `assets:backup --verify-only` gelten der oben genannte Planhash und die SHA-256 der Sicherungsliste `bea8dd6c16d54de988f5d61d223b2fd4f9a8f2d282330e1ecb9ba3fb99cff174`.
+Die Rücksicherung aus dem synchronisierten Bestand in leere Speicher war erfolgreich. Ein erneuter Cloud-Download wurde nicht erzwungen.
 
 ### Neunte Auswahl vom 30.12.2026
 
@@ -66,7 +66,7 @@ Die Bildbasis ist `cfef7ca540c7c709907efa2b502b88ef80dd0098`. Der Plan hat SHA-2
 
 Der anonyme Erstbezug übertrug 1.894.113.435 Byte für das Spiel und 3.230.756.593 Byte für die Produktion. Die Offline-Prüfung bestätigte 2.930 Spielbilder und 979 Produktionsquellen mit jeweils ebenso vielen unterschiedlichen Hashes. Die Aktualisierung aus v8 übertrug einschließlich beider Indizes 146.651.807 Byte, der erneute Bezug 0 Byte.
 
-Nach automatischer Prüfung des freien Cloudspeichers kamen in OneDrive sechs Dateien mit 147.086.850 Byte hinzu. Die Synchronisierung aller 23 Dateien wurde vor und nach der Rücksicherung bestätigt. Beide Rücksicherungen aus dem synchronisierten OneDrive-Ordner in leere lokale Speicher gelangen ohne erzwungenen Cloud-Download. Für `assets:backup --verify-only` gelten der oben genannte Planhash und die SHA-256 der Sicherungsliste `5249b85330a154d8681ea6cc8010a4c4e4a2f2b25c6b420d318bf9fb8cba0f71`.
+Die Rücksicherung aus dem synchronisierten Bestand in leere Speicher war erfolgreich. Ein erneuter Cloud-Download wurde nicht erzwungen.
 
 ### Achte Auswahl vom 29.12.2026
 
@@ -83,7 +83,7 @@ Die Bildbasis ist `2c77806f943e9480f562f0c62419803115560415`. Der Plan hat SHA-2
 
 Der anonyme Erstbezug übertrug 1.840.789.696 Byte für das Spiel und 3.140.916.344 Byte für die Produktion. Die Offline-Prüfung bestätigte 2.930 Spielbilder und 983 Produktionsquellen. Die Aktualisierung aus v7 übertrug einschließlich beider Indizes 91.117.221 Byte, der erneute Bezug 0 Byte.
 
-Nach automatischer Prüfung des freien Cloudspeichers kamen in OneDrive sechs Dateien mit 91.532.022 Byte hinzu. Die Synchronisierung aller 21 Dateien wurde vor und nach der Rücksicherung bestätigt. Die Rücksicherung aus dem synchronisierten OneDrive-Ordner in leere lokale Speicher gelang ohne erzwungenen Cloud-Download. Für `assets:backup --verify-only` gelten der oben genannte Planhash und die SHA-256 der Sicherungsliste `541b32801c3873157a125c3ab51523ca24f65cc2f892d03a43bc4e563ca90db9`.
+Die Rücksicherung aus dem synchronisierten Bestand in leere Speicher war erfolgreich. Ein erneuter Cloud-Download wurde nicht erzwungen.
 
 ### Siebte Auswahl vom 29.12.2026
 
@@ -100,7 +100,7 @@ Die Bildbasis ist `ba7ce59f83dfaa36e46d0319ce0066731a70c85f`. Der Plan hat SHA-2
 
 Der anonyme Erstbezug übertrug 1.807.637.007 Byte für das Spiel und 3.086.432.946 Byte für die Produktion. Die Offline-Prüfung bestätigte 2.930 Spielbilder und 983 Produktionsquellen. Die Aktualisierung aus v6 übertrug einschließlich beider Indizes 89.360.231 Byte, der erneute Bezug 0 Byte.
 
-Nach automatischer Prüfung des freien Cloudspeichers kamen in OneDrive sechs Dateien mit 89.761.334 Byte hinzu. Die Synchronisierung aller 19 Dateien wurde vor und nach der Rücksicherung bestätigt. Die Rücksicherung aus dem synchronisierten OneDrive-Ordner in leere lokale Speicher gelang ohne erzwungenen Cloud-Download. Für `assets:backup --verify-only` gelten der oben genannte Planhash und die SHA-256 der Sicherungsliste `ece57e1f280afb05a16df2a04e0cc427c5832cf46e2e09e8e36caae34fd855ce`.
+Die Rücksicherung aus dem synchronisierten Bestand in leere Speicher war erfolgreich. Ein erneuter Cloud-Download wurde nicht erzwungen.
 
 ### Sechste Auswahl vom 28.12.2026
 
@@ -117,7 +117,7 @@ Der Bildstand ist `0315b5b23be2a79819389ae220a10cc519c3c713`. Der Plan hat SHA-2
 
 Die anonyme Erstinstallation übertrug 1.775.411.372 Byte für das Spiel und 3.032.772.797 Byte für die Produktion. Die anschließende Offline-Prüfung bestätigte 2.930 Spielbilder und 983 Produktionsquellen. Die Aktualisierung aus v5 übertrug einschließlich beider Indizes 88.347.070 Byte, der erneute Bezug 0 Byte.
 
-Nach automatischer Prüfung des freien Cloudspeichers kamen in OneDrive sechs Dateien mit 88.734.475 Byte hinzu. Die Synchronisierung aller 17 Dateien wurde vor und nach der Rücksicherung bestätigt. Die Rücksicherung aus dem synchronisierten OneDrive-Ordner in leere lokale Speicher gelang ohne erzwungenen Cloud-Download. Für `assets:backup --verify-only` gelten der oben genannte Planhash und die SHA-256 der Sicherungsliste `0c5f21a7964e5c863fdb2885e244753c1ee0459e55c4eba13cfbe37675b70167`.
+Die Rücksicherung aus dem synchronisierten Bestand in leere Speicher war erfolgreich. Ein erneuter Cloud-Download wurde nicht erzwungen.
 
 ### Fünfte Auswahl vom 27.12.2026
 
@@ -134,7 +134,7 @@ Der Bildstand ist `e2eddbcdca0a72e2b98c97f8fdce0ce7d0be5ef0`. Der Plan hat SHA-2
 
 Die anonyme Erstinstallation übertrug 1.743.548.775 Byte für das Spiel und 2.979.756.101 Byte für die Produktion. Die Offline-Prüfung bestätigte 2.930 Spielbilder und 983 Produktionsquellen. Die Aktualisierung aus v4 benötigte einschließlich beider Indizes 90.715.862 Byte. Beim erneuten Bezug wurden 0 Byte übertragen.
 
-Nach automatischer Prüfung des freien Cloudspeichers kamen in OneDrive sechs Dateien mit 91.089.569 Byte hinzu. Die Synchronisierung aller 15 Dateien wurde vor und nach der Rücksicherung bestätigt. Die Rücksicherung aus dem synchronisierten OneDrive-Ordner in leere lokale Speicher gelang ohne erzwungenen Cloud-Download. Für `assets:backup --verify-only` gelten der oben genannte Planhash und die SHA-256 der Sicherungsliste `a0d32723aa7d7a956219034e31d5d63cbd38cf927bf6b2cf8e09441bbc5d69f9`.
+Die Rücksicherung aus dem synchronisierten Bestand in leere Speicher war erfolgreich. Ein erneuter Cloud-Download wurde nicht erzwungen.
 
 ### Vierte Auswahl vom 27.12.2026
 
@@ -151,7 +151,7 @@ Der NETGRID-Bildstand ist `49d82a580a5999050b2d717666049e61681293db`. Der Plan h
 
 Die anonyme Erstinstallation übertrug 1.712.319.624 Byte für das Spiel und 2.923.730.500 Byte für die Produktion. ZIP-Abgleich, Rekonstruktion und Offline-Prüfung bestätigten 2.930 Spielbilder und 983 Produktionsquellen. Die Aktualisierung aus v3 benötigte einschließlich beider Indizes 104.833.629 Byte. Beim erneuten Bezug wurden 0 Byte übertragen.
 
-Nach automatischer Prüfung des freien Cloudspeichers kamen in OneDrive sechs Dateien mit 105.193.638 Byte hinzu. Die Synchronisierung aller 13 Dateien und die Rücksicherung aus dem synchronisierten Ordner in leere lokale Speicher wurden geprüft. Es wurde kein Cloud-Download erzwungen. Für `assets:backup --verify-only` gelten der oben genannte Planhash und die SHA-256 der Sicherungsliste `6d440d073413da26889ce0d066dc6d35b1894f83f14eea600a46af922e06cdac`.
+Die Rücksicherung aus dem synchronisierten Bestand in leere Speicher war erfolgreich. Ein erneuter Cloud-Download wurde nicht erzwungen.
 
 ### Dritte Auswahl vom 27.12.2026
 
@@ -168,7 +168,7 @@ Bildbasis in NETGRID ist `2c4b4275d4d409820b693e439a151d35e7a96336`. Der Plan ha
 
 Die anonyme Erstinstallation ohne vorhandene Bilddateien lud 1.675.542.121 Byte für das Spiel und 2.859.128.293 Byte für die Produktion. Die ZIP-Prüfung, die Rekonstruktion und die Offline-Prüfung bestätigten 2.930 Spielbilder und 983 Produktionsquellen. Die Aktualisierung aus v2 übertrug einschließlich beider Indizes 100.893.888 Byte. Der erneute Bezug übertrug 0 Byte.
 
-Die private inkrementelle OneDrive-Sicherung hat sechs Dateien mit 101.238.951 Byte hinzugefügt. Die fünf älteren Archive bleiben an ihren bisherigen Orten. Der automatische Speicherabgleich, die Synchronisierungsprüfung aller elf Dateien und die Wiederherstellung aus dem synchronisierten Ordner in leere Speicher waren erfolgreich. Es wurde kein neuer Cloud-Download erzwungen. Für die Wiederholungsprüfung mit `assets:backup --verify-only` gilt der oben angegebene Planhash und die SHA-256 der Sicherungsliste `c38e6e87cbad7bf8b8ec9bfaf8de49e90ea6c4af7e452aa55b180a97d0da0bd6`.
+Die Rücksicherung aus dem synchronisierten Bestand in leere Speicher war erfolgreich. Ein erneuter Cloud-Download wurde nicht erzwungen.
 
 ### Zweite Auswahl vom 27.12.2026
 
@@ -202,23 +202,10 @@ Produktion. ZIP-Prüfung, Rekonstruktion und Offline-Prüfung bestätigten
 Die Aktualisierung von v1 übertrug einschließlich der Indizes nur
 107.293.988 Byte. Beim erneuten Bezug waren es 0 Byte.
 
-Die private lokale Sicherung enthält den Plan, beide Indizes und alle
-fünf benötigten Archive. Die Rücksicherung und die vollständige Prüfung
-beider Pakete waren erfolgreich. Die Sicherungsliste hat SHA-256
-`1a7a467c1cd8b6dfa77dcd464e6d0f06533daacbf9714a31b9f6bedc96453bc8`.
-Am 27.12.2026 um 16:11 Uhr MEZ bestätigte das persönliche OneDrive die
-Synchronisierung aller neun Dateien im Ordner
-`NETGRID/Sicherungen/Bildbestand/2026-12-27_ce00bf019b`
-(4.437.554.334 Byte). Vor dem erneuten Cloudabruf betrug die lokale
-Inhaltsbelegung aller neun Dateien gleichzeitig null Byte. Nach dem
-Download stimmten Größen und SHA-256 mit der separat geprüften Liste
-überein. Alle neun Dateien sind wieder wie zuvor lokal angeheftet.
-
-Aus den fünf frisch geladenen Archiven wurden in leeren, getrennten
-Speichern 2.930 Spielbilder und 983 Produktionsquellen mit insgesamt
-4.354.759.683 Byte rekonstruiert und offline fehlerfrei geprüft.
-Die 20 neuen Motive und 60 Sprachfassungen stimmen zusätzlich mit
-dem Freigabenachweis überein.
+Die unabhängige Rücksicherung nach erneutem Download stellte aus fünf
+Archiven 2.930 Spielbilder und 983 Produktionsquellen wieder her.
+Die Offline-Prüfung und der Abgleich der 20 neuen Motive und
+60 Sprachfassungen mit dem Freigabenachweis waren erfolgreich.
 
 ### Erstveröffentlichung vom 25.12.2026
 
@@ -248,12 +235,8 @@ Die unabhängig bestätigten öffentlichen Indexbindungen sind verbindlich.
 
 Der freigegebene Veröffentlichungsplan hat SHA-256
 `8194ab24ae17d43b5344271e52ed4da3d8476d037447597ba2c3cfa1d3bdfcc4`.
-Die beiden Indizes und der zugehörige lokale Plan sind mit einer separaten
-Sicherungsliste zusätzlich im privaten OneDrive gesichert. Alle vier Dateien
-sind seit 11:50:44 MEZ als synchronisiert bestätigt. Die Sicherungsliste hat
-SHA-256 `7c26b7a7eed36fe8516315d0ce706e3881f27b4bdc724e9d5c65c2c3d1bc411b`.
-Der Plan selbst wird als lokaler Freigabenachweis geführt und ist kein
-zusätzliches öffentliches Release-Asset.
+Beide Indizes und der lokale Plan wurden gesichert. Der Plan bleibt
+ein lokaler Freigabenachweis.
 
 Der anschließende echte anonyme Abruf ist für beide Bestände bestanden.
 Der Text-Checkout enthielt null materialisierte Git-Bilddateien. Downloads,
@@ -262,10 +245,7 @@ Node-Client verwendete keine GitHub-Anmeldung, Betreiber-Tokens oder Browsercook
 Er lud insgesamt 4.333.370.281 Byte aus den öffentlichen festen Releases,
 rekonstruierte 2.930 Spiel- und 983 Produktionsbindungen und bestätigte beide
 Bestände anschließend offline. Die Spielprobe erforderte keinen
-Produktionsbezug. Lokale Nachweise liegen unter
-`output/asset-pilot-dot/publication-prep-9e36c702f8/publication-v1/`
-in `draft-verification.json`, `publication-proof.json`,
-`onedrive-proof.json` und `anonymous-proof.json`.
+Produktionsbezug.
 
 Dieser Nachweis betrifft die Erstveröffentlichung. Für spätere Deltas sind
 vorhandene unveränderliche Archivquellen weiterzuverwenden und nur neue
@@ -383,7 +363,7 @@ Normalbetrieb leer. Die Synchronisationsbestätigung belegt keine Rücksicherung
 
 Nur bei ausdrücklich gewünschter Wiederherstellungsprobe prüft
 `assets:backup --verify-only` die vollständige Sicherung im leeren Speicher.
-Für einen [erzwungenen Cloudbezug](netgrid-asset-migration.md#bildsicherung-im-privaten-onedrive)
+Für einen [erzwungenen Cloudbezug](netgrid-asset-migration.md#externe-bildsicherung)
 bleibt die ausdrückliche Freigabe der Änderung des Cachezustands nötig.
 
 Bei Fehlern keine Veröffentlichung. Vorhandene Dateien bleiben erhalten.
@@ -696,11 +676,12 @@ GitHub-Release samt Unveränderlichkeit und Attestierung, Dateiliste und
 bestätigte private Sicherung dokumentieren. Eine optionale Vollprüfung
 nur vermerken, wenn sie tatsächlich stattgefunden hat.
 
-Vor der Bereinigung die geprüften Ergebnisse oben beim jeweiligen
-Paketstand festhalten. Für eine erneute Rücksicherung die SHA-256-Werte
-des Plans und der Sicherungsliste sowie abweichende Ordnernamen unabhängig
-von OneDrive dokumentieren. `assets:backup --verify-only` liest den Plan
-und die Liste aus der Sicherung. Es benötigt keine alten Prüfprotokolle.
+Vor der Bereinigung die öffentlichen Release- und Indexdaten sowie das
+Prüfergebnis oben beim jeweiligen Paketstand festhalten. Die SHA-256-Werte
+von Plan und Sicherungsliste, abweichende Ordnernamen und Einzelbelege
+für die Wiederherstellung [privat dokumentieren](../decisions/documentation-structure.md#private-dokumentation)
+und getrennt vom Sicherungsziel aufbewahren. `assets:backup --verify-only`
+liest den Plan und die Liste aus der Sicherung. Es benötigt keine alten Prüfprotokolle.
 
 Den Stand in [Picasso](../architecture/card-images/projekt-picasso.md#was-nach-einer-runde-bleibt)
 aktualisieren. Nach erfolgreicher Abnahme und mit ausdrücklicher

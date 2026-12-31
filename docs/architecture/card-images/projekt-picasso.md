@@ -14,7 +14,7 @@ Für die nächste Auswahl bleiben 775 bisher unveränderte Motive.
 
 | Runde | Paketstand | Ergebnis                                                                       |
 | ----- | ---------- | ------------------------------------------------------------------------------ |
-| 1     | v2         | 20 Illustrationen. Rücksicherung nach frischem Download aus OneDrive geprüft.  |
+| 1     | v2         | 20 Illustrationen. Rücksicherung nach erneutem Cloud-Download geprüft.         |
 | 2     | v3         | 20 Illustrationen. Inkrementelle Sicherung mit automatischer Speicherprüfung.  |
 | 3     | v4         | 20 neue Motive und zwei Handkorrekturen. Elf Karten mit neuen Stimmungstexten. |
 | 4     | v5         | 20 Illustrationen. 14 Karten mit neuen Stimmungstexten.                        |
@@ -26,9 +26,9 @@ Für die nächste Auswahl bleiben 775 bisher unveränderte Motive.
 
 Die 202 Änderungen betreffen 201 Karten. „In dieser Reihenfolge“ (MW-R31)
 wurde zweimal überarbeitet. Bei v3 bis v10 erfolgte die Rücksicherung aus
-dem synchronisierten OneDrive-Ordner. Die
+dem synchronisierten Ordner. Die
 [Veröffentlichungsdaten](../../runbooks/card-asset-publication.md#veröffentlichter-bestand)
-enthalten die geprüften Paketstände und die Prüfsummen für eine erneute Rücksicherung.
+enthalten die geprüften Paketstände und die Prüfsummen der veröffentlichten Dateien.
 
 ## Woran wir eine Verbesserung erkennen
 
@@ -110,9 +110,11 @@ Pressemeldung kann die sichtbare Schnittkante einer Fotomontage mehr erzählen.
 ## Was nach einer Runde bleibt
 
 Den Stand hier aktualisieren und pro abgeschlossener Runde eine kurze
-Ergebniszeile ergänzen. Die technischen Werte für die Wiederherstellung
-einmal im Veröffentlichungs-Runbook festhalten. Die eigentlichen Bilder,
-benötigte Vorgängerarchive und privaten Sicherungen bleiben erhalten.
+Ergebniszeile ergänzen. Die veröffentlichten Prüfsummen im
+[Veröffentlichungs-Runbook](../../runbooks/card-asset-publication.md#abschluss-einer-bildrunde)
+festhalten. Die Nachweise für die Wiederherstellung
+[privat aufbewahren](../../decisions/documentation-structure.md#private-dokumentation).
+Die Bilder, benötigte Vorgängerarchive und privaten Sicherungen bleiben erhalten.
 
 Zum Abschluss die Verweise und Nutzer der Arbeitsdateien prüfen. Mit
 expliziter Freigabe für den konkreten Umfang nach dem

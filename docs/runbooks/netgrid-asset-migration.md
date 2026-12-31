@@ -41,120 +41,34 @@ Eine spätere Bereinigung erfordert ein neues Inventar, eine unabhängige
 Wiederherstellungsprobe, den Abgleich aller betroffenen Worktrees und
 eine ausdrückliche Freigabe. Frühere Commits und Tags bleiben erhalten.
 
-## Bildsicherung im privaten OneDrive
+## Externe Bildsicherung
 
-Das private OneDrive des Betreibers ist das externe Sicherungsziel für
-den eigenen NETGRID-Bildbestand. Es ist vom GitHub-Repository getrennt.
-Nur der Betreiber benötigt Zugriff. Anwendung, Studio, CI, Dot und
-Installationsprogramme beziehen daraus keine Dateien. Es gibt keine
-öffentliche Freigabe und keinen automatischen Upload bei einem Renderlauf.
+Die private Sicherung ist von der öffentlichen Auslieferung getrennt.
+Anwendung, Studio, CI, Dot und Installationsprogramme benötigen keinen
+Zugriff. Ein Renderlauf lädt keine Dateien hoch.
 
-Für freigegebene Paketstände übernimmt
-[`assets:stage-publication`](card-asset-publication.md#inkrementelle-paketsicherung)
-die automatische Prüfung des freien Cloudspeichers für neue Dateien,
-die inkrementelle Sicherung und die Prüfung des Windows-Cloudstatus.
-Die Wiederherstellung im leeren Speicher erfolgt nur auf ausdrücklichen
-Auftrag mit `assets:backup --verify-only`. Der Aufruf setzt die Freigabe für
-die private Sicherung voraus. Für eine unabhängige Probe mit erzwungenem
-Cloudbezug gilt weiterhin der gesonderte Ablauf unten. Der folgende
-manuelle Ablauf beschreibt auch Sonderbestände außerhalb der Bildpakete.
+Für freigegebene Pakete den Ablauf zur [inkrementellen Paketsicherung](card-asset-publication.md#inkrementelle-paketsicherung)
+verwenden. Vor einer Bereinigung prüfen, ob alle betroffenen Quellen,
+Indizes und Archive abgedeckt sind. Ältere Archive können auch für neuere
+Pakete erforderlich sein. Private Scans, IMG07- und Maintenance-Importe,
+Datenbanken, Zugänge und Arbeitskopien ausschließen.
 
-1. **Stand auswählen.** Vor einer Bereinigung oder einem umfangreichen
-   Neusatz den zu erhaltenden Bildstand bestimmen. Bei einem neuen Set die
-   benötigten Produktionsquellen und den freigegebenen Stand sichern.
-   Für ein unverändertes Set genügt die vorhandene geprüfte Sicherung.
-   Die Sicherung muss die Dateien abdecken, die später entfallen könnten.
-2. **Privates Ziel prüfen.** Unter Windows das Konto „Persönlich“ mit
-   `$env:OneDriveConsumer` abgleichen. Nur unter diesem Stamm den Ordner
-   `NETGRID\Sicherungen\Bildbestand\JJJJ-MM-TT_<Commit-Kurzkennung>`
-   anlegen. Die allgemeine Variable `$env:OneDrive` kann auf ein geschäftliches
-   Konto zeigen. Bei fehlender oder mehrdeutiger Zuordnung anhalten.
-   Für Sonderbestände den freien Cloudspeicher ohne Oberfläche mit
-   `powershell.exe -NoProfile -NonInteractive -File scripts/get-card-asset-quota.ps1`
-   als Differenz aus `totalBytes` und `usedBytes` prüfen. Bei unklarer
-   Zuordnung oder fehlenden Werten anhalten. Vorhandene Stände erhalten. Bei belegtem
-   Ziel erst den bestehenden Stand prüfen und keine Datei überschreiben.
-3. **Auswahl prüfen und kopieren.** `sicherungsumfang.json` enthält den
-   vollständigen Ausgangscommit sowie je Datei den relativen Pfad, die
-   Bytezahl und SHA-256. Den Hash der Liste getrennt vom Sicherungsordner
-   festhalten. Nur die geprüften Einträge unter ihren relativen Pfaden und
-   die Liste selbst kopieren. Private Scans, IMG07- und Maintenance-Importe,
-   Datenbanken, Zugänge, Arbeitskopien und verworfene Probeexporte ausschließen.
-   Bei späteren Bildpaketen auch den zugehörigen Index und die für diesen
-   Stand erforderlichen Pakete berücksichtigen.
-4. **Synchronisierung belegen.** Pfade, Anzahl, Größen und SHA-256 am Ziel
-   vergleichen. Für jede Datei die abgeschlossene Synchronisierung im
-   persönlichen Konto kontrollieren. Unter Windows lässt sich dazu der
-   [Cloud-Dateistatus](https://learn.microsoft.com/en-us/windows/win32/api/cfapi/ne-cfapi-cf_placeholder_state)
-   `CF_PLACEHOLDER_STATE_IN_SYNC` auswerten. Ein vorhandener Ordner oder
-   eine lokal lesbare Kopie allein belegt keinen abgeschlossenen Upload.
-5. **Wiederherstellen.** Die Sicherung aus OneDrive in einem leeren,
-   getrennten Verzeichnis prüfen. Zuerst den Hash von `sicherungsumfang.json`
-   gegen den separat festgehaltenen Wert und alle Einträge gegen die Liste
-   prüfen. Nur die in `sicherung/verified-archives.json` bezeichneten Archive
-   entpacken. Pfade, Größen und SHA-256 aller Dateien mit
-   `sicherung/inventory.json` vergleichen. Aktive Bindungen und Sonderquellen
-   einschließlich MW-C69 abgleichen. Fehlende, zusätzliche oder abweichende
-   Inhalte sperren die Abnahme. Im Prüfbericht angeben, ob aus dem
-   synchronisierten Ordner oder nach erneutem Download geprüft wurde.
-   Für die unabhängige Rücksicherungsprobe einen frischen Cloudbezug verwenden.
+Bei gesondert gesicherten Beständen den Ausgangscommit, relative Pfade,
+Größen und SHA-256 in einer Liste erfassen. Nur die geprüfte Auswahl und
+die Liste kopieren. Die Prüfsumme der Liste getrennt vom Ziel aufbewahren.
+Abgeschlossene Synchronisierung und Wiederherstellbarkeit getrennt belegen.
 
-Eine Sicherung erteilt keine Freigabe für Bereinigung, Überschreiben oder
-Löschen. Auch die älteren Sicherungsordner bleiben erhalten.
-
-**Cloudbezug auf demselben Rechner prüfen.** Bei Bedarf lässt sich die
-Rücksicherung über [OneDrive-Dateien bei Bedarf](https://learn.microsoft.com/en-us/onedrive/files-on-demand-windows)
-prüfen. Die lokale Projektsicherung bleibt unabhängig davon erhalten.
-Den ursprünglichen Verfügbarkeitsstatus je Datei aufnehmen. Erst nach
-erfolgreicher Synchronisierung, erneutem Hashabgleich beider Kopien und
-ausdrücklicher Freigabe die Cachekopien genau der bestätigten Dateien auf
-„Nur online“ setzen. Keine Änderung am übergeordneten Ordner vornehmen.
-Vor jedem Inhaltszugriff für alle Dateien gleichzeitig die Synchronisierung
-und [null lokal belegte Inhaltsbytes](https://learn.microsoft.com/en-us/windows/win32/api/cfapi/ns-cfapi-cf_placeholder_standard_info)
-(`OnDiskDataSize`) nachweisen. Die angezeigte Dateigröße bleibt dabei
-unverändert. Erneut herunterladen, die vorherige lokale Verfügbarkeit
-wiederherstellen und die Prüfung aus Punkt 5 durchführen.
-
-**Erste Sicherung vom 24.12.2026.** Der Versionsordner
-`2026-12-24_75aaca6038` gehört zum Referenzcommit `75aaca6038`.
-Er enthält vier Archive, neun Nachweisdateien und die Sicherungsliste
-mit insgesamt 6.916.614.770 Byte. Die vier ZIPs unter `sicherung/` heißen
-`sources.zip`, `outputs.zip`, `design-lf.zip` und `renderer.zip`.
-Die Beschränkung für spätere GitHub-Release-Dateien gilt nur für die
-Auslieferung. Die Sicherungsarchive haben einen eigenen Zuschnitt.
-
-Der erwartete SHA-256 von `sicherungsumfang.json` für diesen Stand ist
-`a898403d30d710a7b9e9f5c1ef0902fc035168a42035d05c78b288a7e491bc81`.
-Nach dem Upload meldete OneDrive alle 14 Dateien als synchronisiert.
-Bei der freigegebenen Cloudprobe waren zunächst für jede Datei null
-Inhaltsbytes lokal vorhanden. Nach dem erneuten Download am 25.12.2026
-stimmten alle 14 Größen und Prüfsummen überein. Alle Dateien sind wieder
-wie zuvor lokal angeheftet. Aus den vier neu bezogenen Archiven ließen
-sich alle 9.491 Dateien bytegenau in einem leeren Verzeichnis wiederherstellen.
-Der Abgleich umfasste 2.930 aktive Bilder, zehn Dateien zu MW-C69,
-976 französische Rohlinge und fünf pixelgenau geprüfte Ausschnitte.
-Dieser Nachweis gilt für den Referenzstand. Vor einer späteren Bereinigung
-die Abdeckung der dann betroffenen Dateien erneut prüfen.
-
-Die bestehende geprüfte OneDrive-Sicherung deckt die unveränderten
-3.913 Bildbindungen ab. Für die zusätzliche private Kopie der drei ZIPs,
-vier Indizes, Vorbereitungsliste und Sicherungsliste hat der Betreiber
-am 25.12.2026 neun Dateien mit insgesamt 4.336.806.824 Byte ausdrücklich
-freigegeben. Der neue Ordner unter dem privaten Sicherungsstamm heißt
-`2026-12-25_9e36c702f8-asset-packages`. Hashabgleich, Cloudstatus und
-Rücksicherungsnachweis werden getrennt geführt. Ein lokaler Dateibestand
-allein bestätigt keinen abgeschlossenen Cloud-Upload.
-
-Am 25.12.2026 um 11:28 MEZ bestätigte der Windows-Cloudstatus alle neun
-Dateien als synchronisiert. Die anschließende unabhängige Rücksicherung
-aus dem bestätigten OneDrive-Verzeichnis stellte alle 3.913 Bilddateien
-mit zusammen 4.329.035.562 Byte ohne Abweichung wieder her. Dabei wurde
-kein erneuter Cloud-Download durch Freigabe der lokalen Cachekopien erzwungen.
-Der Hash der neuen Sicherungsliste lautet
-`5ba3e67a4d4ce0fc25b23944015a5150d48d132d661e7d79594a9bbe2c76bdce`.
-
-Die zusätzlichen veröffentlichten Indizes und ihre Sicherungsnachweise
-stehen im [Veröffentlichungs-Runbook](card-asset-publication.md).
+Für eine beauftragte Wiederherstellungsprobe den Listenhash und jeden
+Eintrag prüfen. Nur bestätigte Archive in ein leeres Verzeichnis entpacken.
+Dateien und aktive Bindungen einschließlich Sonderquellen mit dem Inventar
+abgleichen. Abweichungen sperren die Abnahme. Festhalten, ob die Prüfung
+aus dem synchronisierten Ordner oder nach erneutem Download erfolgte.
+Für einen erzwungenen Cloudbezug die Änderung des Cachezustands gesondert
+freigeben lassen. Vorher Synchronisierung, Prüfsummen und ursprüngliche
+Verfügbarkeit je Datei erfassen. Vor dem Download für die gesamte Auswahl
+gleichzeitig null lokal belegte Inhaltsbytes nachweisen. Danach den
+ursprünglichen Verfügbarkeitsstatus wiederherstellen und die Inhalte
+erneut prüfen. Die Sicherung erteilt keine Löschfreigabe.
 
 ## Abnahme der Paketumstellung
 

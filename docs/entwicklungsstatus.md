@@ -126,7 +126,7 @@ U41 replaced 15 functions with two readers. All 203 observed transitions
 matched before and after the change. U42 reduced the number of entries
 inspected per virus access lookup from 971 to two.
 [U43](architecture/engine/proper-engine.md#lokale-abnahme-von-u43)
-passed all 58 comparisons in the worktree at `d0a2a286a2`. For three
+passed all 58 comparisons and reached local `main` at `2635f638ee`. For three
 markers across both views, counter label checks fell from 5,826 to 18
 and hand size checks from 1,942 to two.
 The measured reduction in entries inspected does not establish a general
@@ -137,11 +137,31 @@ reduced computations from 146 to 64 in the two Corp main-phase cases.
 [U44 and U45](architecture/engine/proper-engine.md#gemeinsame-lokale-abnahme-von-u44-und-u45)
 passed local review. U44 retains the input frame because agenda, reserve
 and run toll offers already reuse results. U45 shares side-specific
-event history within each simulation run in the worktree at `44dcc7f816`.
+event history within each simulation run and reached local `main` at `2635f638ee`.
 Projection and sanitization calls each fell from 21 to seven over six
 actions. All 45 controlled comparisons matched, including ten full
 decisions. End-to-end timing remains inconclusive.
-P26 through P29 remain P3 follow-ups.
+[P26](architecture/engine/proper-engine.md#lokale-abnahme-von-p26)
+confirmed four opportunities to share logic across ten functions.
+All 21 synthetic comparisons, 13 targeted tests and six additional
+checks passed. The local review also confirmed that ICE installation
+can share the quote comparison with Trace and turn planning.
+Dot received U46 and U47 as P2 implementation tasks.
+[P27](architecture/engine/proper-engine.md#lokale-abnahme-von-p27)
+passed 29 targeted checks plus one local check. The draw replacements
+need separate completion rules. All three search cards already share
+selection and movement. Strategic Planning Group builds the same set
+twice when resolving one choice. Reuse remains a small follow-up.
+[P28](architecture/engine/proper-engine.md#lokale-abnahme-von-p28)
+confirmed three open defects. Demolition Run with Scalper Mattison
+stops AI action selection. A new remote inherits Pox and Fait Accompli
+counters from a collapsed fort. The Corp misses the required Viacox
+reveal when the Runner cannot pay for the selected card. Five rules
+questions remain open.
+[P29](architecture/engine/proper-engine.md#lokale-abnahme-von-p29)
+verified all 26 assigned paths and distinguished eight later changes.
+All 65 focused tests and an additional numbered Mystery Box offer check
+passed. U46 awaits local review and U47 is in progress.
 
 ### Better Tests
 

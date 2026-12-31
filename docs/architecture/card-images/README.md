@@ -87,7 +87,7 @@ file returns HTTP 404. Releases exclude these faces.
 [Local galleries](../../runbooks/card-asset-workspaces.md#statische-bildverweise-und-galerien)
 show the current package editions. Contact sheets and previews are local
 outputs. For an exact historical comparison, retrieve the original bytes
-from the corresponding Git revision or the [private backup](../../runbooks/netgrid-asset-migration.md#bildsicherung-im-privaten-onedrive).
+from the corresponding Git revision or the [private backup](../../runbooks/netgrid-asset-migration.md#externe-bildsicherung).
 Rendering again can produce different pixels even with the same inputs.
 Removing files from the current tree leaves earlier commits intact.
 
