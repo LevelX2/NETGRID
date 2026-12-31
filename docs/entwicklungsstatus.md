@@ -98,8 +98,7 @@ Multiple Total Genetic Retrofits prevent simultaneous tags cumulatively.
 All 63 selected engine tests and 36 web tests passed. The subsequent
 [U39 review](architecture/engine/proper-engine.md#u39-importzyklus-im-zugriffsmodul)
 passed on `e8c5a9e5e0` and is integrated on local `main` at `2f4c072f6e`.
-Moving the shared zone mapping to an
-independent module removed the only relative import cycle. All 21 selected
+Moving the shared zone mapping to an independent module removed the only relative import cycle. All 21 selected
 access tests passed before and after the change.
 [P21](architecture/engine/proper-engine.md#lokale-abnahme-von-p21)
 completed the seven P3 reviews. All 11 existing tests, three probes from
@@ -107,7 +106,11 @@ Dot and four independent checks passed. No further fix was identified.
 The [remaining work](architecture/engine/proper-engine.md#offene-arbeiten-nach-u39)
 includes seven groups of similar functions, repeated registry searches
 and follow-up checks on 26 files last changed outside U29 through U39.
-The proposed Dot assignments have not been queued.
+All 25 older reports have passed local review within their documented scope.
+The [next nine assignments](architecture/engine/proper-engine.md#dot-aufträge-nach-u39)
+were assigned to Dot. U40, the P2 Cascade patch, awaits local review.
+P22 through P25 are P2 reviews and measurements. P26 through P29 are P3
+follow-ups.
 
 ### Better Tests
 

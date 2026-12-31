@@ -39,49 +39,49 @@ behoben. Die Einzelabnahmen im Space und der [Abgleich späterer Änderungen](#a
 bleiben vom historischen Prüfumfang getrennt.
 
 - [RGE-01](https://chatgpt.com/space/page_4614352b73c08191acb5fb6269c6b395)
-  ist **geliefert**. Der lokale Abgleich der sieben Etappen mit dem
+  ist als Analyse abgenommen. Der lokale Abgleich der sieben Etappen mit dem
   Git-Bestand auf `cc7ddd1179` ergibt 100 eindeutige Einträge für 100
   zugewiesene Pfade. Für die letzten 46 stimmen auch die einzeln angegebenen
-  Git-Objektkennungen. Die fachliche Abnahme im Space ist noch offen.
-- RGE-02 bis RGE-10 sind geliefert und [gemeinsam ausgewertet](#auswertung-rge-02-bis-rge-10).
+  Git-Objektkennungen.
+- RGE-02 bis RGE-10 sind abgenommen und [gemeinsam ausgewertet](#auswertung-rge-02-bis-rge-10).
 - [RGE-11](https://chatgpt.com/space/page_897c5f7a90f88191b85440dff60a193f)
-  ist geliefert. Alle 58 Pfade und Git-Objektkennungen stimmen mit
+  ist als Analyse abgenommen. Alle 58 Pfade und Git-Objektkennungen stimmen mit
   `cc7ddd1179` überein. Die statische Prüfung der verdeckten Zonen und
   Zieheffekte ergab keine neuen HIGH- oder MEDIUM-Befunde.
 - [RGE-12](https://chatgpt.com/space/page_044eff20dd608191b04443ce29cadb65)
-  ist geliefert. Die 97 Pfade und Git-Objektkennungen stimmen mit
+  ist als Analyse abgenommen. Die 97 Pfade und Git-Objektkennungen stimmen mit
   `cc7ddd1179` überein. Alle drei HIGH-Befunde ließen sich
   [lokal nachstellen und beheben](#auswertung-rge-12).
 - [RGE-13](https://chatgpt.com/space/page_311bd8f6199881918e5781bb02e9760c)
-  ist geliefert. Alle 88 Pfade und Git-Objektkennungen stimmen mit der
+  ist als Analyse abgenommen. Alle 88 Pfade und Git-Objektkennungen stimmen mit der
   Ausgangsversion überein. Die [fünf HIGH-Gruppen](#auswertung-rge-13)
   sind integriert. Die Vorschau aus RGE-U03 ist ebenfalls integriert.
 - [RGE-14](https://chatgpt.com/space/page_d9091331ea9c8191b230b447263445b4)
-  ist geliefert. Alle 63 Pfade und Git-Objektkennungen stimmen mit
+  ist als Analyse abgenommen. Alle 63 Pfade und Git-Objektkennungen stimmen mit
   `cc7ddd1179` überein. Alle vier HIGH-Gruppen sind lokal bestätigt.
 - [RGE-15](https://chatgpt.com/space/page_60be5a4afbd881919ed18adc03767a3b)
-  ist geliefert. Alle 68 Pfade und Git-Objektkennungen stimmen mit
+  ist als Analyse abgenommen. Alle 68 Pfade und Git-Objektkennungen stimmen mit
   `cc7ddd1179` überein. Dot meldete eine HIGH-Gruppe und kein MEDIUM.
 - [RGE-16](https://chatgpt.com/space/page_0909730e95348191b57a62eb8ac7f8f9)
-  ist geliefert. Alle 55 Pfade und Git-Objektkennungen stimmen mit
+  ist als Analyse abgenommen. Alle 55 Pfade und Git-Objektkennungen stimmen mit
   `cc7ddd1179` überein. Dot meldete zwei HIGH-Gruppen und kein MEDIUM.
 - [RGE-17](https://chatgpt.com/space/page_1fe7b482b7d48191ba75e0981673f888)
-  ist geliefert. Alle 70 Pfade und Git-Objektkennungen stimmen mit
+  ist als Analyse abgenommen. Alle 70 Pfade und Git-Objektkennungen stimmen mit
   `cc7ddd1179` überein. Dot meldete eine bedingte MEDIUM-Gruppe
   mit zwei Stellen und kein HIGH.
 - [RGE-18](https://chatgpt.com/space/page_72818661fdfc8191aadcaf64eb63cb32)
-  ist geliefert und [lokal ausgewertet](#auswertung-rge-18). Alle 89 Pfade
+  ist abgenommen und [lokal ausgewertet](#auswertung-rge-18). Alle 89 Pfade
   sind zugeordnet. Der [Optimierungsplan für Runner-Vorschauen](#optimierungsplan-für-runner-vorschauen)
   enthält zwei Vorschläge für gemeinsame Funktionen und eine Messaufgabe.
   Die Auswertung ist mit `04eae79b26` auf lokalem `main` integriert.
 - [RGE-19](https://chatgpt.com/space/page_dd226e4d9f6c81918cbb9722b7b39a8e)
-  ist geliefert und [lokal ausgewertet](#auswertung-rge-19). Der
+  ist abgenommen und [lokal ausgewertet](#auswertung-rge-19). Der
   [Optimierungsplan für die Laufzeit](#optimierungsplan-für-die-laufzeit)
   priorisiert die doppelte Kartenabfrage, die Brecherstärke und die
   wiederholte Suche nach Virusregeln. Die Auswertung ist mit `9185750bc1`
   auf lokalem `main` integriert.
 - [RGE-20](https://chatgpt.com/space/page_096b4f3b1df88191b281d3a275e5aecd)
-  ist geliefert und [lokal ausgewertet](#auswertung-rge-20). Der
+  ist abgenommen und [lokal ausgewertet](#auswertung-rge-20). Der
   [Optimierungsplan für Testhilfen](#optimierungsplan-für-testhilfen)
   enthält drei Gruppen für gemeinsame Funktionen und eine wiederholte Suche.
   Die Auswertung ist mit `162fe16f5d` auf lokalem `main` integriert.
@@ -127,8 +127,8 @@ bleiben vom historischen Prüfumfang getrennt.
   sind mit `4aa65e7030` lokal integriert. Sie betreffen Dr. Dreff mit Vortex,
   Walking Wall mit Smarteye und Total Genetic Retrofit.
   [U39](#u39-importzyklus-im-zugriffsmodul) ist mit `2f4c072f6e` auf lokalem
-  `main` integriert. Der [aktuelle Plan](#offene-arbeiten-nach-u39) trennt
-  verbleibende Prüfungen und mögliche Umsetzungen.
+  `main` integriert. Die [25 älteren Rückgaben](#lokale-abnahme-der-25-älteren-rückgaben)
+  sind abgenommen. U40 und P22 bis P29 sind an Dot übergeben.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -138,17 +138,55 @@ bleiben vom historischen Prüfumfang getrennt.
 
 ### Offene Arbeiten nach U39
 
-**Abgleich vom 31.12.2026 auf `2f4c072f6e`.** Alle 39 Umsetzungsaufträge
-U01 bis U39 sind abgenommen. Kein Proper-Engine-Auftrag steht in der
-[Dot-Liste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
-auf BEREIT oder in Arbeit. 25 gelieferte Analysen haben noch keinen Haken.
-Bei RGE-01 bis RGE-20 die jeweilige Einzelabnahme mit den späteren
-Korrekturen und dem [Gesamtabgleich](#auswertung-rge-23) abgleichen.
-P06, P08, P09, P10 und P13 sind [lokal ausgewertet](#auswertung-von-p06-bis-p10-und-p13).
-Ihre Teilfragen einzeln entscheiden. Für P08 die Nachweise von U27
-und die Gegenproben zu Rig und Forts anrechnen. Die 25 Einträge sind
-keine 25 neuen Fehler. Die 36 ursprünglichen HIGH-Befunde und die drei
-später bestätigten Fehler aus P17 und P19 sind korrigiert.
+**Stand vom 31.12.2026.** Der Optimierungsplan ist mit `51fa0304f2` auf
+lokalem `main` integriert. U01 bis U39 sind abgenommen. Die 36 ursprünglichen
+HIGH-Befunde und die drei später bestätigten Fehler aus P17 und P19 sind
+korrigiert. Die [neun Folgeaufträge](#dot-aufträge-nach-u39) wurden als
+fünf P2- und vier P3-Aufträge eingereiht. Den aktuellen Bearbeitungsstand
+führen die [Auftragsliste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
+und die verlinkten Arbeitsseiten.
+
+#### Lokale Abnahme der 25 älteren Rückgaben
+
+**RGE-01 bis RGE-20.** Alle 20 statischen Analysen sind für ihren jeweiligen
+Prüfumfang abgenommen. Die 1.356 Pfade sind disjunkt. 1.302 explizite
+Objektkennungen stimmen mit `cc7ddd1179` überein. Für die ersten 54 Pfade
+aus RGE-01 sind die Dateinamen im Ausgangsinventar eindeutig und den
+Fundstellen zugeordnet. Zusammen mit den bereits abgenommenen RGE-21
+und RGE-22 ergeben sich die 1.637 Pfade des [Gesamtabgleichs](#auswertung-rge-23).
+
+Auf dem Engine-Stand `2f4c072f6e` waren 315 der 1.356 Originaldateien
+verändert. Seit der P14-Fassung haben sich 62 dieser 1.356 Pfade geändert.
+Die Einzelabnahmen beziehen sich auf die historische Fassung. Die
+nachfolgenden Änderungen werden über die zugehörigen Korrektur- und
+Prüfaufträge bewertet. Die Zuordnung der 90 Änderungen seit P14 folgt unten.
+
+**P06, P08, P09, P10 und P13.** Bei den fünf [Prüfberichten](#auswertung-von-p06-bis-p10-und-p13)
+stimmen Größe und SHA-256 aller 31 Anhänge. Die fünf Quellenlisten enthalten
+92, 26, 26, 47 und 23 Pfade, jeweils gegen `42e8619f39` geprüft. Die
+Abnahme gilt für die nachgewiesenen Aussagen. Alle sechs P09-Messreihen
+stimmen mit den Ergebnisprüfsummen und den neu berechneten Medianen
+überein. Die neun P10-Endhashes sind im Protokoll bestätigt.
+
+| Bericht | Abgenommene Aussage und weitere Bearbeitung |
+| --- | --- |
+| P06 | Acht Familien nutzen gemeinsame Funktionen, zwei weitere sind durch U27 und U28 behandelt. P27 prüft die zwei verbleibenden Familien. |
+| P08 | Bei null Zählern bleibt es bei 971 betrachteten Einträgen, bei positivem Bestand sinkt die Zahl im Vergleich von 1.942 auf 971. U27 belegt die Umsetzung. Für Rig und Forts ist keine weitere doppelte Ausführung belegt. P24 misst andere Aufrufe. |
+| P09 | Die längere Zahlung war im begrenzten Versuch 11,7 Prozent langsamer. P25 prüft die Übertragbarkeit auf vollständige Entscheidungen. Spätere Änderungen der KI aus Projekt Meister bei der lokalen Auswertung berücksichtigen. |
+| P10 | Die geprüften Preise stimmen überein. P22 ergänzt private Antworten, Zahlungsunterbrechung, veraltete Aktionen und die Klickbelege aus RGE-04. |
+| P13 | 19 Kennungen stehen für 18 Ursachen. P28 übernimmt die sieben ungeprüften Hinweise und fünf Regelfragen. Die Wartungsfrage zur Aktionsverteilung bleibt an die nächste Erweiterung gebunden. |
+
+**Ergänzende lokale Gegenproben.** 32 ausgewählte Fälle in sechs Dateien
+bestanden. Sie betreffen AI Board Member, Viacox, den Verfall von
+Zusatzaktionen, die Reihenfolge der Hauptaktionen beider Seiten, die
+Weiterleitung durch die Aktionsschnittstellen, Chiba-Zahlung und die
+wirksamen ICE-Untertypen bei Arasaka. Der [Viacox-Test](../../../packages/engine/src/index-tests/proteus/action-economy-debt-suite.test.ts)
+für die unspielbare Karte bei Wurf 6 belegt den Schutz der öffentlichen
+Ereignisse. Die [gesonderte Einsicht der Korp](../../source/Netrunner%20Errata%201.70.md#L1573-L1578)
+bleibt in P28 zu prüfen. Aus den Abnahmen ergibt sich kein weiterer
+bestätigter Spielfehler.
+
+#### Abdeckung und Wiederverwendung
 
 **Prüfumfang.** Das Git-Inventar unter `packages/engine/src` einschließlich
 der separat gezählten Paketdatei `vitest.config.ts` umfasst 1.716 Pfade.
@@ -175,24 +213,28 @@ abweichender Untertypprüfung, unabhängiger Diagnose oder getrennter
 Suchabläufe separat. Bei den Testhilfen bleiben nach dem Leerraumvergleich
 40 Gruppen mit 96 Körpern. Erst bei gleichem Prüfzweck zusammenlegen.
 
-#### Vorschläge für Dot
+#### Dot-Aufträge nach U39
 
-Die Kennungen sind Vorschläge. Es wurde noch kein Auftrag eingereiht.
-U40 ist ein Umsetzungsauftrag. P22 bis P29 liefern Prüfberichte mit
-konkreten Entscheidungen pro Teilfrage. Für neue Aufträge jeweils die
-erreichbare Git-Basis und die geänderten Pfade abgleichen.
+Alle neun Aufträge wurden am 31.12.2026 in dieser Reihenfolge freigegeben.
+Dot hat U40 am 31.12.2026 um 12:20 Uhr MEZ geliefert. Die lokale
+Abnahme des Patches steht aus. P22 bis P29 sind Analyseaufträge.
+Die [GitHub-Basis](https://github.com/LevelX2/NETGRID/commit/b7bebc6e68082953932f1c79787b03825dfdde26)
+unterscheidet sich bei der Engine ausschließlich durch die sechs lokalen
+Dateiänderungen aus U39 vom Prüfstand `2f4c072f6e`. Alle 26 Pfade von P29
+sind in beiden Fassungen identisch. Bei der lokalen U40-Abnahme muss die
+Strukturprüfung einschließlich U39 ohne Importzyklus bestehen.
 
 | Reihenfolge | Auftrag und Umfang | Entscheidender Nachweis |
 | --- | --- | --- |
-| P2 · U40 | **Cascade beim Korp-Zugstart.** [virusCounterCascadeTrashAtCorpStart](../../../packages/engine/src/game/engine-runtime-internal/turn-corp-start-runtime-resolvers.ts) sucht die eindeutige Quelle und durchsucht danach erneut die Registry nach deren ID. Die gefundene Implementierung weiterreichen oder den [vorhandenen Index](../../../packages/engine/src/card-implementations/registry.ts) nutzen. | Zweite lineare Suche entfällt. Eindeutigkeit, Fehlerzeitpunkt, Skivviss, null bis mehrere Zähler, knappes F&E, Archivfolge und Replay bleiben gleich. Aufrufe zählen. |
-| P2 · P22 | **Unterbrochene Zahlungen und private Trace-Antworten** aus P10. P15 und P16 anrechnen. | Angebot, Ablehnung einer veralteten Aktion, beide Sichten, tatsächliche Kosten und Replay vergleichen. Den öffentlichen Klickbeleg bei Chiba und Cascade aus P13 separat verfolgen. |
-| P2 · P23 | **Gedruckte Kartendaten und Instanzen** aus P05 G13, G15 und G19. 15 Funktionen in drei Gruppen. | Gültige und fehlende Instanzen, fehlende Definition, formatabhängige Einzigartigkeit, Ereignissicht und Importdiagnose vergleichen. Nur gleichwertige Leser empfehlen. |
-| P2 · P24 | **Virenregeln je Zugriff und Spielersicht.** Registry-Durchläufe bei [Crumble und Garbage In](../../../packages/engine/src/game/access/access-actions.ts), [öffentlichen Zählertexten](../../../packages/engine/src/game/view/card-view.ts) und [Gremlins](../../../packages/engine/src/ability-engine/effective-values.ts) zählen. | Nullbestand, mehrere Marker, Schwellen und Purge vergleichen. Statische Regelzuordnung von aktuellem Bestand trennen. Nutzen über die ganze Abfrage messen. |
-| P2 · P25 | **Kosten einer vollständigen Entscheidung** aus P09 am [KI-Einstieg](../../../packages/ai/src/runtime/ai-decision-input.ts) und im [Entscheidungsrahmen](../../../packages/engine/src/game/engine-fact-frame.ts). | Lange Zahlung und Begegnung getrennt messen. Kopien, Vergleiche, Historie, Zeit und Speicher ausweisen. Gleiche Version bei verschiedenen verdeckten Karten und parallelen Varianten prüfen. Keine globale Wiederverwendung. |
-| P3 · P26 | **Weitere gemeinsame Funktionen** aus P05. G12 und G16 für Identitätswerte und wirksame Untertypen, G22 und G24 für Vorschauvergleich und optionale Aktionsdaten in getrennten Etappen. | Auswahl der Quelle, Empfängerrechte, Reihenfolge, leere Werte und fehlende Aktion bewahren. Pro Gruppe Zusammenführung oder begründete Trennung. |
-| P3 · P27 | **Kartenfamilien aus P06.** Strategic Planning Group und Crash Everett sowie Mantis, Word on the Street und Spare Parts getrennt prüfen. | Nur die Bindung an tatsächlich gezogene oder gewählte Karten vergleichen. Pflichtfolge, Zielzone, private Auswahl, Abbruch und Rückgabe separat belegen. U35 und P21 anrechnen. |
-| P3 · P28 | **Restbefunde aus P13.** Nachweise für sieben damals ungeprüfte Hinweise und fünf Regelfragen aktualisieren. Zuerst Viacox bei unspielbarer Karte, Fortwiederverwendung, Wertung nach Fortsetzung und Run-Endpflichten bei Niederlage. | Je Kennung Fundstelle, spätere Gegenprobe, aktuell erreichbarer Spielablauf und offene Regelauslegung unterscheiden. Kein Codewechsel aufgrund künstlich veränderter Zustände. |
-| P3 · P29 | **Änderungen seit P14.** Zuerst die 26 Pfade außerhalb von U29 bis U39 gegen die Nachweise der zuständigen Projekte prüfen. Nur die verbleibenden Lücken nach Fachbereich bündeln. | Pro Pfad den aktuellen Stand, vorhandene Abnahme und fehlende Aussage zu Regel, Sicht, Wiederaufnahme oder Replay nachweisen. Spätere Änderungen gesondert erfassen. |
+| P2 · [U40](https://chatgpt.com/space/page_7326a2cc86e08191bcb64a946d891037) | **Cascade beim Korp-Zugstart.** [virusCounterCascadeTrashAtCorpStart](../../../packages/engine/src/game/engine-runtime-internal/turn-corp-start-runtime-resolvers.ts) sucht die eindeutige Quelle und durchsucht danach erneut die Registry nach deren ID. Die gefundene Implementierung weiterreichen oder den [vorhandenen Index](../../../packages/engine/src/card-implementations/registry.ts) nutzen. | Zweite lineare Suche entfällt. Eindeutigkeit, Fehlerzeitpunkt, Skivviss, null bis mehrere Zähler, knappes F&E, Archivfolge und Replay bleiben gleich. Aufrufe zählen. |
+| P2 · [P22](https://chatgpt.com/space/page_486df70c71e881918acd34227758abd7) | **Unterbrochene Zahlungen und private Trace-Antworten** aus P10. P15 und P16 anrechnen. | Angebot, Ablehnung einer veralteten Aktion, beide Sichten, tatsächliche Kosten und Replay vergleichen. Den öffentlichen Klickbeleg bei Chiba und Cascade aus P13 separat verfolgen. |
+| P2 · [P23](https://chatgpt.com/space/page_d1efaa126818819186622000e9db1b28) | **Gedruckte Kartendaten und Instanzen** aus P05 G13, G15 und G19. 15 Funktionen in drei Gruppen. | Gültige und fehlende Instanzen, fehlende Definition, formatabhängige Einzigartigkeit, Ereignissicht und Importdiagnose vergleichen. Nur gleichwertige Leser empfehlen. |
+| P2 · [P24](https://chatgpt.com/space/page_cd2c3753a3fc8191a512ef2540dd5918) | **Virenregeln je Zugriff und Spielersicht.** Registry-Durchläufe bei [Crumble und Garbage In](../../../packages/engine/src/game/access/access-actions.ts), [öffentlichen Zählertexten](../../../packages/engine/src/game/view/card-view.ts) und [Gremlins](../../../packages/engine/src/ability-engine/effective-values.ts) zählen. | Nullbestand, mehrere Marker, Schwellen und Purge vergleichen. Statische Regelzuordnung von aktuellem Bestand trennen. Nutzen über die ganze Abfrage messen. |
+| P2 · [P25](https://chatgpt.com/space/page_95adf3b954a8819188d1f4b6734928d0) | **Kosten einer vollständigen Entscheidung** aus P09 am [KI-Einstieg](../../../packages/ai/src/runtime/ai-decision-input.ts) und im [Entscheidungsrahmen](../../../packages/engine/src/game/engine-fact-frame.ts). | Lange Zahlung und Begegnung getrennt messen. Kopien, Vergleiche, Historie, Zeit und Speicher ausweisen. Gleiche Version bei verschiedenen verdeckten Karten und parallelen Varianten prüfen. Keine globale Wiederverwendung. |
+| P3 · [P26](https://chatgpt.com/space/page_ec26e4bcd4d081919ed55bf137df5b9d) | **Weitere gemeinsame Funktionen** aus P05. G12 und G16 für Identitätswerte und wirksame Untertypen, G22 und G24 für Vorschauvergleich und optionale Aktionsdaten in getrennten Etappen. | Auswahl der Quelle, Empfängerrechte, Reihenfolge, leere Werte und fehlende Aktion bewahren. Pro Gruppe Zusammenführung oder begründete Trennung. |
+| P3 · [P27](https://chatgpt.com/space/page_d4478fb352ac8191b16491e9e9f4d077) | **Kartenfamilien aus P06.** Strategic Planning Group und Crash Everett sowie Mantis, Word on the Street und Spare Parts getrennt prüfen. | Nur die Bindung an tatsächlich gezogene oder gewählte Karten vergleichen. Pflichtfolge, Zielzone, private Auswahl, Abbruch und Rückgabe separat belegen. U35 und P21 anrechnen. |
+| P3 · [P28](https://chatgpt.com/space/page_3b2ba6362e588191b65bbc78971bc33d) | **Restbefunde aus P13.** Nachweise für sieben damals ungeprüfte Hinweise und fünf Regelfragen aktualisieren. Zuerst Viacox bei unspielbarer Karte, Fortwiederverwendung, Wertung nach Fortsetzung und Run-Endpflichten bei Niederlage. | Je Kennung Fundstelle, spätere Gegenprobe, aktuell erreichbarer Spielablauf und offene Regelauslegung unterscheiden. Kein Codewechsel aufgrund künstlich veränderter Zustände. |
+| P3 · [P29](https://chatgpt.com/space/page_9ae99504b800819196c4eaf1cbcee3e8) | **Änderungen seit P14.** Zuerst die 26 Pfade außerhalb von U29 bis U39 gegen die Nachweise der zuständigen Projekte prüfen. Nur die verbleibenden Lücken nach Fachbereich bündeln. | Pro Pfad den aktuellen Stand, vorhandene Abnahme und fehlende Aussage zu Regel, Sicht, Wiederaufnahme oder Replay nachweisen. Spätere Änderungen gesondert erfassen. |
 
 Für die lokale Abnahme bleiben der aktuelle Worktree, die unveränderten
 Strukturprüfungen und direkt betroffene Gegenproben maßgeblich. Eine
@@ -697,6 +739,7 @@ Bestand auf `cc7ddd1179` einschließlich Vitest-Konfiguration.
 | GitHub `ea2e6de7cc` | 1.332 | 305 | 51 | 1.688 | 356 |
 | Lokal `4352d1cfbd` | 1.313 | 324 | 60 | 1.697 | 384 |
 | Lokal `4a698ba1b0` | 1.291 | 346 | 70 | 1.707 | 416 |
+| Lokal `2f4c072f6e` | 1.281 | 356 | 79 | 1.716 | 435 |
 
 ### Lokale Auswertung von P11, P12 und P14
 
@@ -1790,7 +1833,7 @@ Auftragslisten und dem Git-Bestand überein. Für 1.583 Einträge ließ sich
 der historische Git-Hash direkt in der jeweiligen Belegzeile abgleichen.
 Für die ersten 54 aus RGE-01 führen die Dateiverweise und Fundstellen.
 Die dortige Belegform erlaubt keine gleichartige Hashprüfung.
-Die früheren Einzelabnahmen im Space bleiben separat.
+Die [Einzelabnahmen](#lokale-abnahme-der-25-älteren-rückgaben) sind abgeschlossen.
 
 Die acht Gruppen erklären, wo eine Regeländerung ansetzen muss.
 Die 36 HIGH-Befunde sind bereits auf lokalem `main` behoben.
@@ -2219,7 +2262,7 @@ Credits bleiben erhalten. Die Teststellung setzt den Run-Vorrat gezielt.
 36 gezielte Fälle bestanden, einschließlich beider Sichten vor dem Abbruch,
 verdeckter Gebote, Restbetrag null, unveränderter Reserven und Replay.
 Die Typprüfung der zwölf geänderten Dateien und die Strukturprüfung bestanden.
-Die formale Abnahme der P3-Pakete bleibt separat offen. Für die offene
+Für die offene
 Frage zur Wartung von Surge Suppressor gibt es aktuell keine entsprechende
 Wartungsfähigkeit im CardSpec. Bei einer Erweiterung erneut prüfen.
 
@@ -2262,7 +2305,6 @@ Ermäßigungen einmal je Abfrage. Eine neue Abfrage prüft den aktuellen Zustand
 27 gezielte Fälle bestanden, darunter 23 Engine-Fälle mit beiden Sichten,
 Ablehnung, Runende und Replay, ein Wartungsfall und drei KI-Fälle.
 Die Typprüfung der elf geänderten Dateien und die Strukturprüfung bestanden.
-Die abschließende Abnahme des P3-Pakets bleibt offen.
 
 **Offene Regelfrage mit niedriger Priorität.** Nach einem entscheidenden
 Schaden stoppt die [Abrechnung am Runende](../../../packages/engine/src/game/run/run-end-credit-repayment.ts)
@@ -2289,8 +2331,7 @@ Zwei zusätzliche Fehler in denselben Abläufen sind unten mit erfasst.
 Begegnungen, Abbruch, Verzicht, veränderter Zahlungsberechtigung und
 Replay. Die gezielte Typprüfung der 17 Dateien und die Engine-Strukturprüfung
 bestanden. Die acht Prüfungen zum gemeinsamen Suchpfad bei der Integration
-von U05 zählen separat. Die formale Abnahme des gesamten P3-Pakets
-bleibt vom Abschluss der HIGH-Korrekturen getrennt.
+von U05 zählen separat.
 
 ## Auswertung RGE-13
 
@@ -2313,15 +2354,14 @@ durch A Fist in the Jar zeigte die [Vorschau](../../../packages/engine/src/game/
 eine unzulässige Siren-Umleitung. Damit stufte die KI den sonst sicheren
 HQ-Zugriff als bedingt ein. Die [Gegenproben](../../../packages/ai/src/run-analysis/siren-redirect.native.test.ts)
 belegen beides. Die native Zulässigkeit war korrekt. Ein Fehlzug in einer
-gespielten Partie ist damit nicht belegt. Vor der Abnahme des gesamten
-Fachpakets die geänderten Pfade abgleichen.
+gespielten Partie ist damit nicht belegt.
 
 ## Auswertung RGE-12
 
 Die drei Abweichungen ließen sich auf `44e950fc35` mit regulären
 Spielaktionen nachstellen. `eadefb0d0b` ist über `4d5175c6d7` in `main` enthalten.
 Mit den 21 früheren Fällen sind damit 24 HIGH-Befunde lokal bestätigt und
-behoben. Die fachliche Abnahme der gesamten Rückgabe bleibt offen.
+behoben.
 
 | Befund | Korrektur und Gegenprobe |
 | --- | --- |
@@ -2368,8 +2408,7 @@ bestätigte Spielfehler und die Abnahme im Space getrennt zählen.
 Alle neun Fehler ließen sich auf `4644402f61` nachstellen. Die Korrekturen
 aus `22e2f10f2f` sind auf lokalem `main` enthalten. Die beiden
 Installationswege teilen sich eine Korrektur. Zusammen mit RGE-01 sind
-damit 21 HIGH-Befunde bestätigt und behoben. Die formale Abnahme der
-Dot-Berichte bleibt offen.
+damit 21 HIGH-Befunde bestätigt und behoben.
 
 | Befund | Korrektur und Gegenprobe |
 | --- | --- |
@@ -2411,8 +2450,7 @@ Fälle ist RGE-08 S2B-A durch [P01](#weitere-prüfaufträge-für-dot) geklärt.
 3. Bei RGE-05 S1-A,
    RGE-08 S2C-A und RGE-09 S4A-A zuerst die garantierte Aussage des
    jeweiligen Angebots klären. Keine Änderung allein aufgrund einer Prognose.
-4. Vor der Abnahme geänderte und neue Pfade mit den Rückgaben abgleichen.
-   Laufzeitideen erst nach einer Vergleichsmessung am selben Zustand umsetzen.
+4. Laufzeitideen erst nach einer Vergleichsmessung am selben Zustand umsetzen.
 
 ## Ergebnisse und nächste Schritte aus RGE-01
 
@@ -2422,11 +2460,13 @@ sind lokal reproduziert, behoben, gezielt nachgeprüft und auf `main`
 S6-A, S6-B, S7-A, S7-B und S7-D. S1-A und S6-C wurden getrennt
 bearbeitet und zählen nicht zu den zwölf Fällen.
 
-**Nächster Schritt für RGE-01.** Vor der fachlichen Abnahme im Space die
-28 seit der Beauftragung geänderten Pfade dieses Pakets und die beiden
-neuen Pfade mit den Einzelnachweisen vergleichen. Für die verbleibenden
-[Prüffragen](#weitere-prüffragen) jeweils festhalten, ob ein Spielfehler
-belegt ist, eine Regelentscheidung fehlt oder die Gegenprobe bestanden ist.
+**Abgleich von RGE-01.** 28 der 100 Pfade hatten sich bis P14 verändert.
+Auf `2f4c072f6e` sind es 31. Die drei weiteren Änderungen betreffen
+`corp-main-actions.test.ts`, `runner-main-actions.test.ts` und
+`main-action-hosts.test.ts`. Die neuen Dateien für private Einsicht,
+Virusbereinigung und gehostete Installation sind im P14-Inventar
+enthalten. Die [ergänzenden Gegenproben](#lokale-abnahme-der-25-älteren-rückgaben)
+und P28 grenzen die verbleibenden Fragen ab.
 
 **S2-A · Bargain with Viacox.** Bei leerem Stapel (Wurf 1) und einer
 unspielbaren Handkarte (Wurf 6) blieben nach dem Verzicht fünf statt vier
@@ -2653,7 +2693,7 @@ Einsicht und die Entscheidung über einen Zusatzklick bleiben getrennt.
 
 **Noch zu klären.** Bei Edgerunner die zulässigen klickfreien Reaktionen
 im jeweiligen Zeitfenster prüfen (S1-C). Bei Viacox mit Wurf 6 muss die
-Korp [laut Errata](../../source/Netrunner%20Errata%201.70.md#L1569)
+Korp [laut Errata](../../source/Netrunner%20Errata%201.70.md#L1569-L1578)
 die ausgewählte Karte sehen können, auch wenn sie nicht spielbar ist
 (S2-C). Dafür beide Sichten und den öffentlichen
 Verlauf vergleichen. Ein Informationsleck ist bisher nicht belegt.
