@@ -3501,6 +3501,11 @@ darf ein sie sonst verbrauchender Support als produktiver Routenkopf gelten.
 Ein nicht finanzierbarer Support darf die reguläre Zugabschluss-Route nicht
 verdrängen; die eigentliche Verpflichtungsprüfung im TurnPlanner bleibt
 unverändert. Kein Abschluss als Ersatzaktion außerhalb eines Plans.
+Auch ein bedingter Quellen-Rez zur Fort-Vorbereitung unterliegt bereits bei
+der Kandidatenzulassung derselben terminalen Reserveprüfung. Ein erst künftig
+gebundener Rabatt-Empfänger oder eine noch ausstehende Sortenwahl ist kein
+aktuell bezahlter ICE-Schutz; nur der bestehende exakte Repricing-Nachweis
+darf die Reserveprüfung entlasten.
 
 Ein zusätzlich enger Repricing-Fall betrifft die weiterhin nicht vollständig
 finanzierte gemeinsame Rezmenge: Der tatsächliche native Rez darf eine schon

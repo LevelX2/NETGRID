@@ -10,14 +10,16 @@ import type {
 import {
   applyAction,
   buildMatchPlayerOffer,
+  createGame,
   createGameAfterSetup,
+  playerRuleQueries,
   getLegalActions,
   getPlayerView,
   hashState,
   replayEvents,
   validateGameState,
 } from "@netgrid/engine";
-import { toRunnerTurnFromCorpMain } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { scoreRunnerAgendaForTest, toRunnerTurnFromCorpMain } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { buildAiDecisionInputDto } from "../../input-dto";
@@ -25,6 +27,14 @@ import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import type { AiDeckStrategyDeckSnapshot } from "../../deck-strategy-snapshot";
 import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
 import { currentRootRezPreparationFacts } from "../../actions/root-rez-preparation-facts";
+import { ORIGINALSET_DEFAULT_DECKS } from "@netgrid/shared";
+import { corpCentralRezShortfall } from "./corp-defense-domain-signals";
+import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
+import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
+import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
+import { corpContext } from "../../runtime/plan-first/corp";
+import type { CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
+import { corpDefenseSignalOwnsAction } from "./defense-discovery-support";
 import fixture from "../../runner/hand-development/fixtures/wartungsfenster-test-decks.json";
 const matches = new Set<string>();
 afterEach(() => {
@@ -634,3 +644,103 @@ it.each([4, 8])(
     }
   },
 );
+
+
+// A fresh synthetic closing window: two unpaid sentries can receive a future
+// discount, but the currently funded terminal HQ reserve is not pre-paid.
+it.each([9, 11])("keeps the terminal HQ reserve at a conditional root rez with %i credits", (credits) => {
+  const matchId = `conditional-hq-reserve-${credits}`;
+  matches.add(matchId);
+  const corpDeck: DeckDefinition = {
+    id: "conditional-hq-reserve", name: "Conditional HQ reserve", side: "corp",
+    identity: ORIGINALSET_DEFAULT_DECKS.corp.identity,
+    cards: [
+      ...[703, 654, 691, 672, 624, 709, 656, 638, 702, 699, 704, 405, 432, 695, 567].map((id) => ({ id, quantity: 1 })),
+      { id: 493, quantity: 8 }, { id: 502, quantity: 8 },
+    ],
+  };
+  const state = createGame({
+    matchId, seed: `conditional-${credits}`, setupMode: "completed",
+    rulesFormatId: "revised_constructed", traceRulesProfile: "modern_open", corpDeck,
+    runnerDeck: {
+      id: "conditional-hq-runner", name: "Conditional HQ runner", side: "runner",
+      identity: ORIGINALSET_DEFAULT_DECKS.runner.identity,
+      cards: [{ id: 148, quantity: 1 }, { id: 141, quantity: 1 }, { id: 226, quantity: 1 }, { id: 251, quantity: 12 }],
+    },
+  });
+  const board = RealEngineFixtureBuilder.forState(state)
+    .withCorpHqSize(0)
+    .withRezzedCorpIceOnServer("hq", 703)
+    .withCorpIceOnServer("hq", 654)
+    .withCorpIceOnServer("hq", 691)
+    .withCorpRemoteRoot("hq", 672)
+    .withCorpRemoteRoot("hq", 624)
+    .withCorpRemoteRoot("hq", 709, 0, { rezzed: true, faceup: true })
+    .withRezzedCorpIceOnServer("rd", 699)
+    .withRezzedCorpIceOnServer("rd", 704)
+    .withRunnerProgramInstalled(148)
+    .withRunnerProgramInstalled(141)
+    .withRunnerProgramInstalled(226)
+    .withRunnerProgramInstalled(251)
+    .withRunnerCredits(10)
+    .withRunnerGripSize(5)
+    .withCorpCredits(credits);
+  scoreRunnerAgendaForTest(state, 656);
+  scoreRunnerAgendaForTest(state, 638);
+  for (const id of [702, 405, 432, 695, 567]) board.withCorpCardInHq(id);
+  state.phase = "corp_action_phase";
+  state.timingPoint = "corp_action.main";
+  state.corp.clicks = 0;
+  state.runner.memoryUsed = 4;
+  state.turnSerial = 30;
+  state.corpDevelopment.turnSerial = 30;
+  expect(validateGameState(state).ok).toBe(true);
+  const before = hashState(state);
+  const makeInput = (s: GameState) => buildAiDecisionInput(s, "corp", {
+    difficulty: "normal",
+    ownDeckSnapshot: { side: "corp", deckSnapshotId: corpDeck.id,
+      cards: corpDeck.cards.map(({ id, quantity }) => ({ cardId: id, quantity })) },
+  });
+  const input = makeInput(state);
+  const candidates = buildActionSemanticCandidates({
+    legalActions: input.legalActions, observerSide: input.side,
+    stateVersion: input.playerView.stateVersion,
+    visibleSourceDefinitionsByInstanceId: visibleSourceDefinitionsByInstanceId(input.playerView),
+    cardSemanticProfilesByDefinitionId: buildActionCardSemanticProfilesByDefinitionId(),
+  });
+  const domain = corpContext(input, candidates, undefined, undefined).domain as CorpPlanDomain;
+  const rez = input.legalActions.find((a) => a.type === "rez_card" && state.cardInstances[a.source]?.definitionId === 672)!;
+  const close = input.legalActions.find((a) => a.type === "end_turn")!;
+  expect(rez.costs).toEqual([{ credits: 4 }]);
+  const loss = corpCentralRezShortfall(input, domain.centralDefenseAllocation,
+    { credits: credits - 4, clicks: 0, corpCreditGainDebt: 0 },
+    { kind: "discretionary_head", protectTax: false, paidIceInstanceId: rez.source });
+  const signals = domain.defenseNeeds.filter((x) => corpDefenseSignalOwnsAction(x, rez.actionId));
+  if (credits === 9) expect(loss).toMatchObject({ server: "hq", claimCredits: 7, gap: 2 });
+  else expect(loss).toBeUndefined();
+  const decision = chooseAiAction(input, playerRuleQueries(state, "corp"));
+  expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+  expect(hashState(state)).toBe(before);
+  if (credits === 9) {
+    expect(signals).toHaveLength(0);
+    expect(decision.actionId).toBe(close.actionId);
+    const after = apply(state, close);
+    expect(after.corp.credits).toBe(9);
+    expect(after.cardInstances[rez.source]!.rezzed).toBe(false);
+    replay(state, after);
+  } else {
+    expect(signals.some((x) => x.evidenceCode.startsWith("corp_root_preparation:"))).toBe(true);
+    expect(decision.actionId).toBe(rez.actionId);
+    let after = apply(state, rez);
+    expect(after.corp.credits).toBe(7);
+    expect(after.pendingChoice?.source).toBe("corp.rez_ice_subtype");
+    const settingInput = makeInput(after);
+    const setting = chooseAiAction(settingInput, playerRuleQueries(after, "corp"));
+    expect(setting.selectedChoices?.selectedOptionIds).toEqual(["sentry"]);
+    const choice = settingInput.legalActions.find((a) => a.actionId === setting.actionId)!;
+    after = apply(after, choice, setting.selectedChoices);
+    expect(after.cardInstances[rez.source]!.selectedSubtype).toBe("sentry");
+    expect(after.corp.credits).toBe(7);
+    replay(state, after);
+  }
+});

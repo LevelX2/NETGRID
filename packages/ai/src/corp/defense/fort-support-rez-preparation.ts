@@ -14,6 +14,7 @@ import { corpSpendConsumesKnownCentralRezReserve } from "./corp-defense-domain-s
 import { corpRepeatableActionIncomeProfile } from "../economy/repeatable-income-profile";
 import { corpHandArchiveCurrentNeed } from "../hand-management/hand-archive-owner";
 import { corpPreferredRezDiscountSubtype } from "./rez-subtype";
+import { closingRootRezConsumesTerminalReserve } from "./defense-rez-discovery";
 
 /** Defense prepares a conditional receiver, not an imaginary future run/action. */
 export function corpFortSupportRezPreparationSignals(
@@ -110,6 +111,13 @@ export function assessCorpFortSupportPreparation(
 ): CorpGenericDefenseSignal[] {
   if (facts.quote.kind === "unavailable") return [];
   const { quote: q, server } = facts;
+  // The conditional receiver is not a paid current ICE or a certified
+  // repricing of the present reserve. Use the same closing-rez admission
+  // proof as exact root support before advertising a preparatory route.
+  if (
+    q.stage === "prepare_source_rez" &&
+    closingRootRezConsumesTerminalReserve(input, candidate, scoreProjects, allocation)
+  ) return [];
   const installing = q.stage === "prepare_source_install";
   const setupCredits = q.sourceRezCredits + (q.sourceInstallCost?.credits ?? 0);
   let installedAccessReceiver: CorpGenericDefenseSignal["installedAccessReceiver"];

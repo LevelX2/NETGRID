@@ -6550,6 +6550,10 @@ Ist die einzige Folge eines legalen Encounter-Endes
 ein Creditverlust mit anschließendem Run-Ende, verwirft der Run-Window-Owner
 einen gleich teuren oder teureren Zahlungsschritt ohne finanzierbaren
 Fortsetzungspfad. Der Vergleich gilt für dieses konkrete Encounter-Angebot.
+Bei einer nativ quotierten Quellenzahlung verwendet auch dieser Vergleich
+das gebundene Folgeinput für die inneren ICE, den Fort und die Pfadfakten sowie
+das danach verbleibende Rig. Vorherige bedingte Stärkebindungen dürfen nicht
+mit einem bereits verbrauchten Receiver im Folge-Rig kombiniert werden.
 
 Für den sicheren Stärkebonus einer installierten Quelle stellt die Engine
 dem Runner im aktuellen Rig `runnerEncounterStrength` bereit. Die Angabe
