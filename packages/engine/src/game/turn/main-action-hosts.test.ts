@@ -1,7 +1,7 @@
+import { minimalCorpMainState, minimalRunnerMainState } from "./main-state.test-support";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { createGame } from "../create-game";
 import { buildLegalAction, makeActionId } from "./action-builders";
 import {
   buildCorpDrawAction,
@@ -107,35 +107,7 @@ describe("main-action-hosts", () => {
   });
 });
 
-function minimalCorpMainState(seed: string): GameState {
-  const state = createGame({ seed, setupMode: "completed" });
-  state.timingPoint = "corp_action.main";
-  state.corp.hq = [];
-  state.corp.rd = [];
-  state.corp.scoreArea = [];
-  state.corp.servers = state.corp.servers.map((server) => ({
-    ...server,
-    ice: [],
-    root: [],
-  }));
-  state.runner.tags = 0;
-  state.runner.rig.resources = [];
-  return state;
-}
 
-function minimalRunnerMainState(seed: string): GameState {
-  const state = createGame({ seed, setupMode: "completed" });
-  state.activeSide = "runner";
-  state.timingPoint = "runner_action.main";
-  state.runner.clicks = 4;
-  state.runner.tags = 0;
-  state.runner.grip = [];
-  state.runner.rig = { programs: [], hardware: [], resources: [] };
-  state.corp.servers = state.corp.servers.filter((server) =>
-    ["hq", "rd", "archives"].includes(server.id),
-  );
-  return state;
-}
 
 function legalAction(
   type: LegalAction["type"],

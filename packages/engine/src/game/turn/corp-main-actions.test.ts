@@ -1,6 +1,6 @@
+import { minimalCorpMainState } from "./main-state.test-support";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
-import { createGame } from "../create-game";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { buildLegalAction, makeActionId } from "./action-builders";
 import {
@@ -284,21 +284,6 @@ describe("corp main action generation", () => {
   });
 });
 
-function minimalCorpMainState(seed: string): GameState {
-  const state = createGame({ seed, setupMode: "completed" });
-  state.timingPoint = "corp_action.main";
-  state.corp.hq = [];
-  state.corp.rd = [];
-  state.corp.scoreArea = [];
-  state.corp.servers = state.corp.servers.map((server) => ({
-    ...server,
-    ice: [],
-    root: [],
-  }));
-  state.runner.tags = 0;
-  state.runner.rig.resources = [];
-  return state;
-}
 
 function testCorpMainHost(
   state: GameState,
