@@ -86,8 +86,10 @@ reconstructed cases passed. Local review of
 confirmed three bugs. Two Total Genetic Retrofits prevent only one of two
 simultaneous tags. Moving Walking Wall can skip Smarteye’s opportunity
 to expose ICE. A Vortex redirect leaves Dr. Dreff’s temporary ICE and
-delayed success pending. [All three fixes](architecture/engine/proper-engine.md#korrekturplan-zu-p17-und-p19)
-remain open. P21 is queued with Dot.
+delayed success pending. [U36 through U38](architecture/engine/proper-engine.md#korrekturplan-zu-p17-und-p19)
+are separate P2 implementation requests with Dot. P21 is queued at P3.
+[Local preparation for P21](architecture/engine/proper-engine.md#lokale-vorprüfung-von-p21)
+passed seven existing tests and four additional checks. Dot’s report is pending.
 
 ### Better Tests
 
