@@ -36,7 +36,7 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 
 | Gegenstand | Belegter Stand |
 | --- | --- |
-| Produktstand | Gemeinsame Suche, Stack-Inspektionsliste, öffentliche Stackvorlage und gewählte Mehrfachaufdeckung einschließlich Fortvorwahl und tatsächliche HQ-Breach-Aufdeckung sind lokal unabhängig abgenommen. Vorhandene native/Shared-Belege und dieselbe Ergebnisliste führen die tatsächlichen Folgen. Weitere Familien und Gesamtabnahme bleiben offen |
+| Produktstand | Gemeinsame Suche, Stack-Inspektionsliste, öffentliche Stackvorlage und gewählte Mehrfachaufdeckung einschließlich Fortvorwahl, tatsächliche HQ-Breach-Aufdeckung und beide Scope-Parameter einschließlich echter Heap-Grant-Quelle sind lokal unabhängig abgenommen. Vorhandene native/Shared-Belege und dieselbe Ergebnisliste führen die tatsächlichen Folgen. Weitere Familien und Gesamtabnahme bleiben offen |
 | Eigener Arbeitsbereich | `codex/chronik-rework` in `C:/Users/Lui/.codex/worktrees/chronik-rework/NETGRID`; main entwickelt sich durch andere Threads weiter |
 | Gesamtgoal | Das persistente Gesamtgoal wurde vom Nutzer gelöscht. Die weitere Umsetzung erfolgt über den ausdrücklich neu beauftragten Dot-Paketzyklus; kein paralleles lokales Umsetzungsgoal |
 | Gesonderter Paketzyklus | Vom Nutzer erneut beauftragt: P2-Paket an Dot, alle 30 Minuten Rückgabe prüfen, unabhängig lokal abnehmen, nach main übernehmen und normal pushen, danach die nächste abnehmbare Einheit einreihen. Tatsächlicher Zeitplan- und Auftragsstatus im privaten Wiederaufnahmejournal und im Space |
