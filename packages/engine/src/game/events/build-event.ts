@@ -1,3 +1,8 @@
+import {
+  isForcedGripRevealEffect,
+  privateForcedGripRevealReceipt,
+  type ForcedGripRevealReceipt,
+} from "./private-forced-grip-reveal";
 import { printedDefinitionFor as definitionForEvent } from "../state/printed-card-definition";
 import { publicRevealedStackInstallPart } from "./public-revealed-stack-install-context";
 import { clickCostForAction } from "../payment/cost-quote";
@@ -271,11 +276,16 @@ export function buildEventWithHost(
     actionContext.programReserveChanges = reserveChanges;
   Object.assign(actionContext, pendingCorpDrawPublicResultContext(state));
   const inspectionContext = publicStackInspectionContext(previousState, state, legalAction, stackInspectionReports);
+  let forcedGripReveals: ForcedGripRevealReceipt[] | undefined;
   let resolvedEffects: PublicResolvedGameEffect[] | undefined =
-    legalAction.resolvedEffects?.map((effect, effectId) => ({
-      ...effect,
-      effectId,
-    }));
+    legalAction.resolvedEffects?.map((effect, effectId) => {
+      if (isForcedGripRevealEffect(effect)) {
+        (forcedGripReveals ??= []).push(
+          privateForcedGripRevealReceipt(previousState, state, effect, effectId),
+        );
+      }
+      return { ...effect, effectId };
+    });
   for (const effect of orderedProgramDepartureEffects(previousState, state)) {
     resolvedEffects ??= [];
     resolvedEffects.push({ ...effect, effectId: resolvedEffects.length });
@@ -577,6 +587,7 @@ export function buildEventWithHost(
     previousState, state, publicPayload, controlledSource,
   );
   const other = actor === "corp" ? "runner" : "corp";
+  const forcedGripRevealReceipt = forcedGripReveals ? { forcedGripReveals } : {};
   // A Corp reaction can open a Runner payment window. The origin belongs
   // to the paying Runner, not to the actor that opened the window.
   const runnerPaymentOrigin =
@@ -598,11 +609,12 @@ export function buildEventWithHost(
     publicPayload,
     privatePayload: {
       ...(owners[other] ||
-      (other === "runner" && runnerPaymentOrigin !== undefined)
+      (other === "runner" && runnerPaymentOrigin !== undefined) || forcedGripReveals
         ? {
             [other]: {
               ...(owners[other] ? { ownerBindings: owners[other] } : {}),
               ...(other === "runner" ? runnerPaymentReceipt : {}),
+              ...forcedGripRevealReceipt,
             },
           }
         : {}),
@@ -613,6 +625,7 @@ export function buildEventWithHost(
         legalAction,
         actorReferences: actorActionReferences(previousState, legalAction, playerAction),
         ...(actor === "runner" ? runnerPaymentReceipt : {}),
+        ...forcedGripRevealReceipt,
       },
     },
   };

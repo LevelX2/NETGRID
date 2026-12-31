@@ -5307,6 +5307,7 @@
       "forced_start_run": "lancer un piratage de {server}",
       "forced_start_run_remote": "lancer un piratage d'un serveur distant",
       "forced_play_or_install_card": "révéler puis jouer ou installer une carte aléatoire de sa main",
+      "forced_revealed_card": "montrer « {card} » à la Corpo et la jouer ou l’installer si possible",
       "skivviss": "{subject} : {amount} {amount, select, 1 {carte supplémentaire} other {cartes supplémentaires}} piochées au début du tour grâce à {source}.",
       "skivvissCounters": "Cause : {amount} pions Skivviss sur la Corpo.",
       "automaticRez": "{source} a été activé automatiquement.",

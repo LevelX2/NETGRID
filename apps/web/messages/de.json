@@ -5307,6 +5307,7 @@
       "forced_start_run": "einen Run auf {server} starten",
       "forced_start_run_remote": "einen Run auf eine Tochter-Datenfestung starten",
       "forced_play_or_install_card": "eine zufällige Handkarte offenlegen und spielen oder installieren",
+      "forced_revealed_card": "„{card}“ der Korp zeigen und spielen oder installieren, wenn möglich",
       "skivviss": "{subject}: durch {source} zu Zugbeginn {amount} {amount, select, 1 {zusätzliche Karte} other {zusätzliche Karten}} gezogen.",
       "skivvissCounters": "Grund: {amount} Skivviss-Counter auf der Korp.",
       "automaticRez": "{source} wurde automatisch gerezzt.",

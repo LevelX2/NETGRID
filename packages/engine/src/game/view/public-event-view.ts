@@ -1,3 +1,4 @@
+import { projectPrivateForcedGripReveals } from "../events/private-forced-grip-reveal";
 import { eventCardFields } from "../events/public-card-bindings";
 // ARCH-6 read-only View-Helfer.
 // Keine State-Mutation, keine LegalAction-Erzeugung, kein Import aus index.ts,
@@ -30,8 +31,9 @@ export function toPublicEvent(event: GameEvent): PublicGameEvent {
 export function toPublicEventForSide(
   event: GameEvent,
   viewerSide: Side,
+  publicTable = false,
 ): PublicGameEvent {
-  const publicEvent = toPublicEvent(event);
+  let publicEvent = toPublicEvent(event);
   const own = event.privatePayload?.[viewerSide]?.ownerBindings as
     Record<string, string> | undefined;
   if (own) Object.assign(publicEvent.publicPayload,
@@ -40,6 +42,7 @@ export function toPublicEventForSide(
   if (privateProjection) {
     Object.assign(publicEvent.publicPayload, privateProjection);
   }
+  if (!publicTable) publicEvent = projectPrivateForcedGripReveals(event, viewerSide, publicEvent);
   const paymentOrigin = runnerPaymentOriginForSide(event, viewerSide);
   if (paymentOrigin !== undefined) {
     publicEvent.publicPayload.runnerCostPenaltySupportOriginalActionId =
