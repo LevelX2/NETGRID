@@ -284,6 +284,31 @@ describe("fort pass window", () => {
     expect(actions()).toHaveLength(1);
   });
 
+  it("sums the public fort pass price from separate credit components without using install/rez funds", () => {
+    const state = makeState();
+    // Public, controlled fixture: both passed ICE and installed targets are known.
+    for (const id of state.corp.servers[0]!.ice) {
+      state.cardInstances[id]!.faceup = true;
+      state.cardInstances[id]!.rezzed = true;
+    }
+    const host = hostFor(state);
+    setCorpRunBudgetForTest(state, "install_rez", 3);
+    state.corp.credits += 4;
+    expect(buildCorpFortPassWindowActions(host)).toEqual([]);
+    state.corp.credits += 1;
+    const action = buildCorpFortPassWindowActions(host).find(
+      (a) => a.payload?.targetCardId === "target_root",
+    )!;
+    expect(action.costs).toEqual([{ credits: 5 }]);
+    // Only the internal cost list representation changes; this is not a submitted external action.
+    action.costs = [{ credits: 2 }, {}, { credits: 3 }, { credits: 0 }];
+    expect(resolveFortPassAdvancementWindow(host, action)).toMatchObject({
+      handled: true,
+    });
+    expect(state.corp.credits).toBe(3);
+    expect(state.cardInstances.target_root?.advancementCounters).toBe(2);
+  });
+
   it("builds and resolves fort pass advancement actions with stable payload", () => {
     const state = makeState();
     const plainTargetId = "plain_target" as CardInstanceId;

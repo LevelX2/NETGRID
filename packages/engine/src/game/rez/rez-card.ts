@@ -7,7 +7,10 @@ import {
   startCorpRezSubtypeChoice,
 } from "./corp-rez-subtype";
 import { iceRezDerezDiscountForAction } from "../payment/corp-ice-rez-derez-discount";
-import { quoteCorpRezCost } from "../payment/corp-rez-cost";
+import {
+  quoteCorpRezCost,
+  selfRezAgendaPointCostForIce,
+} from "../payment/corp-rez-cost";
 import { loadCounterReserveOnRez } from "../../mechanics/ice-counter-reserve";
 import { recordCorpRezState } from "./corp-rez-state";
 import { derezInstalledCorpIce } from "../../mechanics/corp-ice-derez";
@@ -26,7 +29,6 @@ import {
 } from "@netgrid/shared";
 import { costQuotePublicPayload, type CostQuote } from "../payment";
 import type {
-  CardSelfRezAdditionalCostImplementation,
   CardVariableRezImplementation,
 } from "../../ability-engine/definition-types";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
@@ -340,7 +342,7 @@ export function rezCard(
         : {}),
     };
   }
-  const selfAgendaPointCost = selfRezAgendaPointCostForDefinition(definition);
+  const selfAgendaPointCost = selfRezAgendaPointCostForIce(definition);
   if (selfAgendaPointCost > 0) {
     if (!legalAction)
       throw new Error(
@@ -646,7 +648,7 @@ export function effectDrivenCorpIceRezVariants(
 export function effectDrivenCorpIceRezAgendaPointCost(
   definition: CardDefinition,
 ): number {
-  return selfRezAgendaPointCostForDefinition(definition);
+  return selfRezAgendaPointCostForIce(definition);
 }
 
 /**
@@ -729,26 +731,6 @@ function finalizeCorpRezAfterPayment(
     startCorpRezSubtypeChoice(state, cardId, origin);
   }
   if (legalAction) host.lifecycle.executeOnRez(legalAction, definition, cardId);
-}
-
-function selfRezAdditionalCostsForDefinition(
-  definition: CardDefinition,
-): readonly CardSelfRezAdditionalCostImplementation[] {
-  if (definition.type !== "ice") return [];
-  return (
-    cardImplementationForDefinitionId(definition.id)?.selfRezAdditionalCosts ??
-    []
-  );
-}
-
-function selfRezAgendaPointCostForDefinition(
-  definition: CardDefinition,
-): number {
-  return selfRezAdditionalCostsForDefinition(definition)
-    .filter(
-      (cost) => cost.kind === "agenda_point" && cost.visibility === "public",
-    )
-    .reduce((sum, cost) => sum + Math.max(0, Math.floor(cost.amount)), 0);
 }
 
 function normalizeSubtypeLabel(subtype: string): string {

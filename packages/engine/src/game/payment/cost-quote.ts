@@ -10,6 +10,25 @@ import type {
   LegalAction,
 } from "@netgrid/shared";
 
+/** Reads offered integer action costs only; payment and authorization stay with the caller. */
+function sumIntegerActionCost(
+  legalAction: LegalAction,
+  key: "clicks" | "credits",
+): number {
+  return legalAction.costs.reduce((sum, cost) => {
+    const value = cost[key];
+    return sum + (Number.isInteger(value) && value ? value : 0);
+  }, 0);
+}
+
+export function clickCostForAction(legalAction: LegalAction): number {
+  return sumIntegerActionCost(legalAction, "clicks");
+}
+
+export function creditCostForAction(legalAction: LegalAction): number {
+  return sumIntegerActionCost(legalAction, "credits");
+}
+
 export type CostPurpose = "corp_rez" | "corp_install";
 
 export type CostModifierQuote = {
