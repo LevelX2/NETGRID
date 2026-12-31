@@ -84,12 +84,14 @@ They use the engine at `8a891e2211` and do not depend on the P2 patches.
 local review on `d88f803193`. All 30 existing tests and seven independently
 reconstructed cases passed. Local review of
 [P16 through P20](architecture/engine/proper-engine.md#lokale-abnahme-von-p16-bis-p20)
-confirmed three bugs. Two Total Genetic Retrofits prevent only one of two
-simultaneous tags. Moving Walking Wall can skip Smarteye’s opportunity
-to expose ICE. A Vortex redirect leaves Dr. Dreff’s temporary ICE and
-delayed success pending. [U36 through U38](architecture/engine/proper-engine.md#korrekturplan-zu-p17-und-p19)
-have been delivered and await local review. Use the combined patches
-for U36 and U37. [P21](architecture/engine/proper-engine.md#lokale-abnahme-von-p21)
+confirmed three bugs. [U36 through U38](architecture/engine/proper-engine.md#lokale-abnahme-von-u36-bis-u38)
+fixed all three on local `main` in `4aa65e7030`. Vortex now clears
+Dr. Dreff’s temporary encounter on redirection. Moving Walking Wall
+preserves Smarteye’s opportunity to expose the newly approached ICE.
+Multiple Total Genetic Retrofits prevent simultaneous tags cumulatively.
+All 63 selected engine tests and 36 web tests passed. The engine structure
+check still reports a pre-existing import cycle in the access module.
+[P21](architecture/engine/proper-engine.md#lokale-abnahme-von-p21)
 completed the seven P3 reviews. All 11 existing tests, three probes from
 Dot and four independent checks passed. No further fix was identified.
 

@@ -123,8 +123,8 @@ bleiben vom historischen Prüfumfang getrennt.
   ergänzen die offenen fachlichen Nachweise. [P15](#lokale-abnahme-von-p15) und
   [P16 bis P20](#lokale-abnahme-von-p16-bis-p20) sind abgenommen.
   Mit der [Abnahme von P21](#lokale-abnahme-von-p21) sind alle sieben
-  P3-Analysen abgeschlossen. Die [drei P2-Korrekturen U36 bis U38](#korrekturplan-zu-p17-und-p19)
-  liegen zur lokalen Prüfung vor. Sie betreffen Dr. Dreff mit Vortex,
+  P3-Analysen abgeschlossen. Die [drei P2-Korrekturen U36 bis U38](#lokale-abnahme-von-u36-bis-u38)
+  sind mit `4aa65e7030` lokal integriert. Sie betreffen Dr. Dreff mit Vortex,
   Walking Wall mit Smarteye und Total Genetic Retrofit.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
@@ -885,15 +885,14 @@ Bei Lingering Brain-Death reichten zwölf Credits mit Reserven von null,
 fünf oder zwölf für höchstens drei, einen oder null Schadenspunkte.
 
 **P17 · Total Genetic Retrofit (328).** Vier Bestandstests bestanden.
-Die zusätzliche lokale Gegenprobe bestätigt Dots Beobachtung. Nach zwei
+Die Gegenprobe bestätigte vor U38 Dots Beobachtung. Nach zwei
 ausgespielten Kopien und zwei gleichzeitig von Records Vault vergebenen
-Tags bleiben ein Tag und eine Gutschrift. Bei zwei getrennten Hunter-Traces
+Tags blieben ein Tag und eine Gutschrift. Bei zwei getrennten Hunter-Traces
 belegt Dot den Verbrauch beider Gutschriften ohne Tag. Dots Bericht lässt
 die Auslegung offen. Die [Errata 1.70](../../source/Netrunner%20Errata%201.70.md#L2589-L2593)
 präzisieren den Kartentext ausdrücklich. Zwei Kopien verhindern die nächsten
-zwei Tags. Die Begrenzung auf eine Gutschrift pro Vergabe im
-[aktuellen Ablauf](damage-runtime-architecture.md#automatische-einmal-tagvermeidung)
-verletzt diese Regel. Die Zahl der tatsächlich erhaltenen Tags steuert
+zwei Tags. Die Begrenzung auf eine Gutschrift pro Vergabe verletzte
+diese Regel. [U38](#lokale-abnahme-von-u36-bis-u38) hebt sie auf. Die Zahl der tatsächlich erhaltenen Tags steuert
 weiterhin die Folgereaktionen. Die Proben zu Fall Guy, Satellite Monitors
 und Damage Control Center ergaben keinen weiteren Fehler.
 
@@ -912,7 +911,8 @@ vollständig erspielten zweiten Auslöser.
 mit angepasster Protokollierung und zusätzlichen Zustandsprüfungen
 nachgespielt. Zwei unabhängige Vergleichsfälle prüften die Annäherung
 mit und ohne Verschiebung. Die Replay-Hashes stimmen auch in den beiden
-fehlerhaften Abläufen.
+fehlerhaften Abläufen. Die folgenden Befunde beschreiben den Stand
+vor [U36 und U37](#lokale-abnahme-von-u36-bis-u38).
 
 - Verschiebt die Korp Walking Wall am HQ für einen Credit nach innen,
   bindet die Engine das nun äußere verdeckte ICE korrekt. Die Korp kann
@@ -924,7 +924,7 @@ fehlerhaften Abläufen.
   Das gilt auch nach einer weiteren Passage im ursprünglichen oder einem
   anderen Fort. Die [CardSpec](../../../packages/cards/src/specs/originalset-v1/onr_v1_358_dr-dreff.card-spec.ts)
   verlangt den Abwurf nach der Begegnung. Die tatsächliche Passagehistorie
-  stimmt. Folgen für einen späteren Zugriff sind bislang unbelegt.
+  stimmt. Die damalige Probe endete vor dem Zugriff.
 - Glacier, Layered Wall, Sterdroid und zwei Kopien von Wall of Static
   zeigten in vier Varianten die erwarteten Kosten und Stärken. Die
   Installations- und Rez-Reserve finanzierte weder Bewegung noch Puls.
@@ -985,43 +985,55 @@ aus U35 geändert. Die lokalen Tests liefen mit dieser Änderung.
   öffentlichen Angaben zu Pico T-5 erzeugt [publicStackInspectionContext](../../../packages/engine/src/game/events/public-stack-inspection-context.ts)
   beim [Ereignisaufbau](../../../packages/engine/src/game/events/build-event.ts).
 
-### Korrekturplan zu P17 und P19
+### Lokale Abnahme von U36 bis U38
 
-Die Analysen P16 bis P20 sind mit `6e2160d74a` auf lokalem `main` integriert.
-Am 31.12.2026 wurden die folgenden drei Umsetzungen einzeln als **BEREIT · P2**
-im Netgrid-Space eingereiht. Jede Rückgabe muss sich unabhängig auf
-[3c4d586df9](https://github.com/LevelX2/NETGRID/commit/3c4d586df93dabec931433eb396eab0a73dc454c)
-anwenden lassen. Alle drei Rückgaben sind **GELIEFERT · P2**. Die lokale Abnahme
-der Korrekturen steht aus. Bei U36 und U37 ersetzt der jeweilige
-Gesamtpatch den ersten Engine-Teilpatch. Die nachgereichten Änderungen
-betreffen die Chronikanzeige aus den öffentlichen Ereignissen.
+Am 31.12.2026 wurden alle drei P2-Korrekturen gemeinsam geprüft und mit
+`4aa65e7030` auf lokalem `main` integriert. Die Gesamtpatches von U36 und U37
+sowie der Patch von U38 ergaben einzeln auf [3c4d586df9](https://github.com/LevelX2/NETGRID/commit/3c4d586df93dabec931433eb396eab0a73dc454c)
+jeweils den von Dot angegebenen Git-Baum. Beim Zusammenführen auf
+`9c132c2ca0` blieben beide Ergänzungen im [Engine-Vertrag](../../../packages/engine/mechanic-contracts.md)
+und die jüngeren Chroniktexte erhalten.
 
-1. [U36](https://chatgpt.com/space/page_907b2ec0439c8191a5249028016c87e0) · **Dr. Dreff und Vortex.** Beim [Wechsel des angegriffenen Forts](../../../packages/engine/src/game/run/encounter-printed-nontrace-effects.ts)
-   die alte temporäre Begegnung mit der [vorhandenen Bereinigung](../../../packages/engine/src/game/run/successful-run-interventions.ts)
-   genau einmal beenden. Nur das noch gebundene ICE abwerfen, keine
-   Passage vortäuschen. Rückkehr und anderes Fort bis zum tatsächlichen
-   Run-Ende prüfen, einschließlich Zugriff, Archiv und Replay. Für
-   `RGE-U36-combined.patch` zusätzlich prüfen, dass die Chronik beim
-   Abwurf des temporären ICE die Fortsetzung des Runs anzeigt.
-2. [U37](https://chatgpt.com/space/page_7bc3b20743748191bb88c3f01cf7c36f) · **Walking Wall und Smarteye.** Nach der [ICE-Bewegung](../../../packages/engine/src/game/run/fort-pass-window.ts)
-   bei einem neuen Annäherungsziel dieselbe [Prioritätsentscheidung](../../../packages/engine/src/game/run/encounter-entry.ts)
-   wie bei regulärer Annäherung verwenden. Aufdecken und Ausstieg vor Rez
-   ermöglichen. Ohne passende Quelle, bei bereits verbrauchter Fähigkeit
-   oder unverändertem Ziel kein zusätzliches Fenster öffnen. Verzicht auf
-   das alte Ziel und echte Verwendung getrennt prüfen. Bei
-   `RGE-U37-combined.patch` muss die Chronik das Ziel bis zur Aufdeckung
-   schützen und anschließend das aufgedeckte ICE einmal benennen.
-3. [U38](https://chatgpt.com/space/page_1ca237276e8c8191aa8e580f59188c2f) · **Total Genetic Retrofit.** Die [gemeinsame Verbrauchsfunktion](../../../packages/engine/src/game/damage/runner-tag-avoidance.ts)
-   soll die Zahl der noch zu vergebenden Tags berücksichtigen und die
-   tatsächlich verbrauchte Menge zurückgeben. [Direkte Vergabe](../../../packages/engine/src/game/damage/damage-core.ts)
-   und [Fortsetzung nach Schildwahl](../../../packages/engine/src/game/damage/prevention-window.ts)
-   müssen dieselbe Berechnung nutzen. Älteste Gutschrift zuerst, je
-   Verbrauch eine eigene Quittung. Null, eine und zwei Gutschriften
-   gegen gleichzeitige und getrennte Tags sowie Fall Guy, Sidecar,
-   Folgeschaden und Replay prüfen. Den Ablaufvertrag mit der Korrektur
-   aktualisieren. Bei `RGE-U38.patch.txt` die drei von Dot wegen
-   Speicherplatz und fehlender Testabhängigkeit nicht ausgeführten
-   Web-Lokalisierungsfälle gezielt nachholen.
+- [U36 · Dr. Dreff und Vortex](https://chatgpt.com/space/page_907b2ec0439c8191a5249028016c87e0).
+  Bei einer [Umleitung](../../../packages/engine/src/game/run/encounter-printed-nontrace-effects.ts)
+  beendet die [bestehende Bereinigung](../../../packages/engine/src/game/run/successful-run-interventions.ts)
+  den aufgeschobenen Erfolg der verlassenen Begegnung. Sie wirft nur das
+  noch gebundene, beiseitegelegte ICE einmal ab. Die letzte tatsächliche
+  Passage bleibt erhalten. Die Chronik zeigt den fortgesetzten Run.
+  Geprüft wurden Rückkehr und Fortwechsel bis zum Zugriff oder Run-Ende,
+  Archiv, Vorschau und Replay.
+- [U37 · Walking Wall und Smarteye](https://chatgpt.com/space/page_7bc3b20743748191bb88c3f01cf7c36f).
+  Ändert sich nach einer [Verschiebung](../../../packages/engine/src/game/run/fort-pass-window.ts)
+  das erreichte ICE, prüft die Engine erneut, ob der Runner es vor der
+  Rez-Entscheidung aufdecken darf. Ein Verzicht gilt für die bisherige
+  Instanz, eine verbrauchte Fähigkeit bleibt verbraucht. Ein unverändertes
+  Ziel öffnet kein zweites Fenster. Die Chronik nennt das ICE erst bei
+  der Aufdeckung. Das öffentliche Ereignis enthält keine strukturierte
+  Angabe zur auslösenden Karte. Die Anzeige leitet daraus keinen
+  Quellnamen ab. Der bisherige Bewegungstext nennt keinen Zahlbetrag.
+- [U38 · Total Genetic Retrofit](https://chatgpt.com/space/page_1ca237276e8c8191aa8e580f59188c2f).
+  [Direkte Vergabe](../../../packages/engine/src/game/damage/damage-core.ts)
+  und [Fortsetzung nach Schildwahl](../../../packages/engine/src/game/damage/prevention-window.ts)
+  nutzen denselben [Verbrauch](../../../packages/engine/src/game/damage/runner-tag-avoidance.ts).
+  Für jeden verbleibenden Tag wird, soweit vorhanden, die älteste
+  Gutschrift verbraucht und einzeln quittiert. Geprüft wurden null bis
+  zwei Gutschriften, gleichzeitige und getrennte Tags, Fall Guy, Sidecar,
+  Folgeschaden und Replay. Die Grenzen der Vorschau beschreibt der
+  [Ablaufvertrag](damage-runtime-architecture.md#automatische-einmal-tagvermeidung).
+
+Alle 63 ausgewählten Engine- und 36 Webtests bestanden, darunter die
+drei bei Dot blockierten Lokalisierungsfälle und drei temporäre
+Chronikproben für U38. Die Chronikprüfungen deckten beide Spielseiten
+auf Deutsch, Englisch und Französisch ab. Fehlende Paketverknüpfungen
+im Worktree wurden für die Prüfung im Speicher auf lokale Quellen
+aufgelöst. Die gezielte TypeScript-Prüfung, die Sprachkataloge und
+`check-choice-source-access.mjs` waren fehlerfrei.
+
+**Offener Strukturfehler.** `check-engine-source-structure.mjs` meldete
+auf `9c132c2ca0` und mit allen drei Korrekturen denselben Importzyklus
+zwischen `game/access/access-actions.ts` und
+`game/access/access-flow-context.ts`. Die drei Korrekturen ändern keine
+der beiden Dateien.
 
 ### P2-Aufträge aus den P14-Folgeprüfungen
 
