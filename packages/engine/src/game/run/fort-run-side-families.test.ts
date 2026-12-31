@@ -18,6 +18,7 @@ import {
   isActivityGatedFortRunBlocked,
   markFortActivityForRunGate,
   fortTraceBitPoolSource,
+  fortRunWindowImplementationForCard,
   fortTraceBitPoolTotal,
   resolveAardvarkInterceptionChoice,
   resolveHammerStealthLossChoice,
@@ -534,6 +535,20 @@ describe("fort run side families", () => {
       state.corpTurnFlags?.fortActivityServerIdsSinceCorpTurnStart,
     ).toEqual([]);
     expect(isActivityGatedFortRunBlocked(host, "rd")).toBe(true);
+  });
+
+  it("reads only the matching public fort window from the current effective source definition", () => {
+    const state = makeState();
+    const host = hostFor(state);
+    const id = "paris_1" as CardInstanceId;
+    expect(fortRunWindowImplementationForCard(host, id, "corp_trace_bits_during_runs_on_this_fort")).toMatchObject({
+      kind: "corp_trace_bits_during_runs_on_this_fort", amount: 3,
+    });
+    expect(fortRunWindowImplementationForCard(host, id, "add_advancement_counters_after_passing_last_ice_on_this_fort")).toBeUndefined();
+    expect(fortRunWindowImplementationForCard(host, "ice_1" as CardInstanceId, "corp_trace_bits_during_runs_on_this_fort")).toBeUndefined();
+    const original = host.cards.definitionFor;
+    host.cards.definitionFor = cardId => cardId === id ? { ...original(cardId), id: 0 } : original(cardId);
+    expect(fortRunWindowImplementationForCard(host, id, "corp_trace_bits_during_runs_on_this_fort")).toBeUndefined();
   });
 
   it("spends Paris City Grid trace-pool bits only for the active fort run", () => {

@@ -789,6 +789,21 @@ describe("run rez window", () => {
     expect(calls.continued).toEqual([action]);
   });
 
+  it.each([undefined, 277, 279])(
+    "recognizes only the matching public installed rez-intervention source %s",
+    (id) => {
+      const state = makeState({ rootRezzed: true, positionKind: "server",
+        ...(id === undefined ? {} : { runnerProgramDefinitionId: id }) });
+      state.cardInstances.root_1!.faceup = true;
+      const { host } = hostFor(state);
+      const result = startRezInterruptJackOutChoice(host, "root_1");
+      expect(result.handled).toBe(id === 279);
+      if (id === 279)
+        expect(state.pendingChoice).toMatchObject({ visibility: "public", side: "runner" });
+      else expect(state.pendingChoice).toBeUndefined();
+    },
+  );
+
   it("opens and resolves Speed Trap root-rez interrupt through the run rez window", () => {
     const state = makeState({
       runnerProgramDefinitionId: 279,

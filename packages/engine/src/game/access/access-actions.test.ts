@@ -9,8 +9,10 @@ import type {
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { buildLegalAction } from "../turn/action-builders";
+import { accessQueueZone } from "./access-flow-context";
 import {
   buildRunnerAccessActions,
+  freeTrashAccessSourceForCurrentAccessCard,
   type RunnerAccessActionHost,
 } from "./access-actions";
 
@@ -174,6 +176,25 @@ function makeHost(
 }
 
 describe("access action generation", () => {
+  it("classifies central, remote and overridden access destinations without accessing a concealed card", () => {
+    expect(["hq", "rd", "archives", "r1"].map(id =>
+      accessQueueZone(id as "hq" | "rd" | "archives" | "r1"))).toEqual(["hq", "rd", "archives", "remote_root"]);
+    const definition = demoDefinition("asset");
+    const host = makeHost({ serverId: "r1" });
+    const run = host.state.run!;
+    run.freeTrashAccessZones = ["hq", "rd"];
+    const check = () => freeTrashAccessSourceForCurrentAccessCard(host, run, definition).enabled;
+    expect(check()).toBe(false);
+    run.accessServerOverride = "rd";
+    expect(check()).toBe(true);
+    expect(run.attackedServerId).toBe("r1");
+    run.accessServerOverride = "hq";
+    expect(check()).toBe(true);
+    run.accessServerOverride = "archives";
+    expect(check()).toBe(false);
+    expect(run.attackedServerId).toBe("r1");
+  });
+
   it("builds no actions without an active access context", () => {
     const host = makeHost();
     delete host.state.run;
