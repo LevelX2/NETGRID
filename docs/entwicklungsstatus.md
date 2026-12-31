@@ -108,7 +108,10 @@ includes seven groups of similar functions, repeated registry searches
 and follow-up checks on 26 files last changed outside U29 through U39.
 All 25 older reports have passed local review within their documented scope.
 The [next nine assignments](architecture/engine/proper-engine.md#dot-aufträge-nach-u39)
-were assigned to Dot. U40, the P2 Cascade patch, awaits local review.
+were assigned to Dot. [U40](architecture/engine/proper-engine.md#lokale-abnahme-von-u40)
+passed local review in the worktree at `b777bfef29`. Each Cascade lookup
+now uses the registry index after checking for a unique source. The seven
+final state hashes and 14 player views matched across both versions.
 P22 through P25 are P2 reviews and measurements. P26 through P29 are P3
 follow-ups.
 

@@ -128,7 +128,8 @@ bleiben vom historischen Prüfumfang getrennt.
   Walking Wall mit Smarteye und Total Genetic Retrofit.
   [U39](#u39-importzyklus-im-zugriffsmodul) ist mit `2f4c072f6e` auf lokalem
   `main` integriert. Die [25 älteren Rückgaben](#lokale-abnahme-der-25-älteren-rückgaben)
-  sind abgenommen. U40 und P22 bis P29 sind an Dot übergeben.
+  sind abgenommen. [U40](#lokale-abnahme-von-u40) ist im Worktree geprüft.
+  P22 bis P29 sind an Dot übergeben.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -216,17 +217,16 @@ Suchabläufe separat. Bei den Testhilfen bleiben nach dem Leerraumvergleich
 #### Dot-Aufträge nach U39
 
 Alle neun Aufträge wurden am 31.12.2026 in dieser Reihenfolge freigegeben.
-Dot hat U40 am 31.12.2026 um 12:20 Uhr MEZ geliefert. Die lokale
-Abnahme des Patches steht aus. P22 bis P29 sind Analyseaufträge.
+Der [U40-Patch](#lokale-abnahme-von-u40) ist lokal abgenommen.
+P22 bis P29 sind Analyseaufträge.
 Die [GitHub-Basis](https://github.com/LevelX2/NETGRID/commit/b7bebc6e68082953932f1c79787b03825dfdde26)
 unterscheidet sich bei der Engine ausschließlich durch die sechs lokalen
 Dateiänderungen aus U39 vom Prüfstand `2f4c072f6e`. Alle 26 Pfade von P29
-sind in beiden Fassungen identisch. Bei der lokalen U40-Abnahme muss die
-Strukturprüfung einschließlich U39 ohne Importzyklus bestehen.
+sind in beiden Fassungen identisch.
 
 | Reihenfolge | Auftrag und Umfang | Entscheidender Nachweis |
 | --- | --- | --- |
-| P2 · [U40](https://chatgpt.com/space/page_7326a2cc86e08191bcb64a946d891037) | **Cascade beim Korp-Zugstart.** [virusCounterCascadeTrashAtCorpStart](../../../packages/engine/src/game/engine-runtime-internal/turn-corp-start-runtime-resolvers.ts) sucht die eindeutige Quelle und durchsucht danach erneut die Registry nach deren ID. Die gefundene Implementierung weiterreichen oder den [vorhandenen Index](../../../packages/engine/src/card-implementations/registry.ts) nutzen. | Zweite lineare Suche entfällt. Eindeutigkeit, Fehlerzeitpunkt, Skivviss, null bis mehrere Zähler, knappes F&E, Archivfolge und Replay bleiben gleich. Aufrufe zählen. |
+| P2 · [U40](https://chatgpt.com/space/page_7326a2cc86e08191bcb64a946d891037) | **Cascade beim Korp-Zugstart.** Die [lokale Abnahme](#lokale-abnahme-von-u40) bestätigt den Wechsel zum bestehenden Index. | Pro Aufruf entfallen 212 Eintragsprüfungen. Die Eindeutigkeitsprüfung bleibt erhalten. |
 | P2 · [P22](https://chatgpt.com/space/page_486df70c71e881918acd34227758abd7) | **Unterbrochene Zahlungen und private Trace-Antworten** aus P10. P15 und P16 anrechnen. | Angebot, Ablehnung einer veralteten Aktion, beide Sichten, tatsächliche Kosten und Replay vergleichen. Den öffentlichen Klickbeleg bei Chiba und Cascade aus P13 separat verfolgen. |
 | P2 · [P23](https://chatgpt.com/space/page_d1efaa126818819186622000e9db1b28) | **Gedruckte Kartendaten und Instanzen** aus P05 G13, G15 und G19. 15 Funktionen in drei Gruppen. | Gültige und fehlende Instanzen, fehlende Definition, formatabhängige Einzigartigkeit, Ereignissicht und Importdiagnose vergleichen. Nur gleichwertige Leser empfehlen. |
 | P2 · [P24](https://chatgpt.com/space/page_cd2c3753a3fc8191a512ef2540dd5918) | **Virenregeln je Zugriff und Spielersicht.** Registry-Durchläufe bei [Crumble und Garbage In](../../../packages/engine/src/game/access/access-actions.ts), [öffentlichen Zählertexten](../../../packages/engine/src/game/view/card-view.ts) und [Gremlins](../../../packages/engine/src/ability-engine/effective-values.ts) zählen. | Nullbestand, mehrere Marker, Schwellen und Purge vergleichen. Statische Regelzuordnung von aktuellem Bestand trennen. Nutzen über die ganze Abfrage messen. |
@@ -240,6 +240,36 @@ Für die lokale Abnahme bleiben der aktuelle Worktree, die unveränderten
 Strukturprüfungen und direkt betroffene Gegenproben maßgeblich. Eine
 gezählte Suche oder gleiche Funktionskörper belegen für sich noch keinen
 Zeitgewinn.
+
+#### Lokale Abnahme von U40
+
+Am 31.12.2026 auf `97b9b2ab5c` mit U39 und der aktuellen Chronik geprüft
+und im Worktree als `b777bfef29` festgehalten. Beide Anhänge stimmen in
+Größe und SHA-256. Der Patch über zwei Dateien ergibt auf `b7bebc6e68`
+den von Dot angegebenen Git-Baum `9f92cec3bb`.
+
+Beim [Korp-Zugstart](../../../packages/engine/src/game/engine-runtime-internal/turn-corp-start-runtime-resolvers.ts)
+prüft `uniqueVirusCounterOwnerDefinitionId` weiterhin, ob es genau eine
+passende Quelle gibt. Für die ermittelte ID liest die Engine die Regel
+über [cardImplementationForDefinitionId](../../../packages/engine/src/card-implementations/registry.ts).
+Der aktuelle Zählerstand und die Reihenfolge der Effekte bleiben beim
+Aufrufer. Die lokale Zählung ergab pro Cascade-Aufruf jeweils 971
+Eintragsprüfungen für die Eindeutigkeit. Die anschließende Suche über
+212 Einträge entfällt. Ein Indexzugriff liefert dasselbe Objekt. Diese
+Zahlen gelten für den geprüften Kartenbestand. Die Dauer des gesamten
+Zugstarts wurde nicht gemessen.
+
+Sechs gezielte Tests bestanden vor und nach der Änderung und erneut
+ohne Messcode. Der [Vergleich mit Skivviss](../../../packages/engine/src/index-tests/originalset/per-card-followups.test.ts)
+verwendet sieben vorbereitete Zähler- und Stapelstände. Cascade legt
+zuerst die tatsächlich verfügbaren obersten F&E-Karten offen ins Archiv.
+Skivviss erhöht den anschließenden Pflichtzug aus dem Restbestand.
+Die drei Aktionen der Korp bleiben erhalten. Alle sieben Endhashes
+stimmten mit Dots Bericht überein. Alle 14 vollständigen Spielersichten
+stimmten im lokalen Vorher-Nachher-Vergleich überein. Replay und
+Zufallszähler blieben stabil. Die unveränderten Strukturprüfungen
+ergaben null relative Importzyklen und 276 Auswahlarten. Die gezielte
+Typprüfung beider geänderten Dateien und ihrer Abhängigkeiten bestand.
 
 ### Was die Dot-Aufträge abdecken
 
