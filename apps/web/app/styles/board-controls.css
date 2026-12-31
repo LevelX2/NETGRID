@@ -1,101 +1,10 @@
-/* Measure the available row. Inline containment on the Rig itself would
-   prevent the cards from sizing their frame. */
+/* Measure the available row. Inline containment on the deck itself would
+   prevent the cards from sizing its hull. */
 .boardPanel:has(.fortColumns) :is(.runnerGripHeapLayout, .opponentRunnerBoardStrip) {
   container: rig-row / inline-size;
 }
-.boardPanel:has(.fortColumns) .runnerGripHeapLayout > .runnerRigZone {
-  order: -2;
-}
 .boardPanel:has(.fortColumns) .runnerGripHeapLayout > .runnerGripZone {
   order: 6;
-}
-/* Keep the open Rig on its own centered line above Stack, Grip and Heap. */
-.boardPanel:has(.fortColumns)
-  .runnerGripHeapLayout:has(> .runnerRigZone:not(.sideZoneFrameCountOnly))::before {
-  content: "";
-  order: -1;
-  flex-basis: 100%;
-}
-.boardPanel:has(.fortColumns)
-  .runnerGripHeapLayout > .runnerRigZone:not(.sideZoneFrameCountOnly) {
-  /* The line break adds a second row gap. */
-  margin-bottom: calc(-1 * var(--runner-zone-gap));
-}
-.boardPanel:has(.fortColumns) .runnerRigZone .rigGroupsTrack {
-  display: flex;
-  flex-flow: row wrap;
-  justify-content: center;
-  width: 100%;
-  align-items: flex-start;
-}
-.boardPanel:has(.fortColumns) .opponentRunnerBoardStrip .rigGroupsTrack {
-  flex-wrap: wrap-reverse;
-}
-.boardPanel:has(.fortColumns) .runnerRigZone .rigGroupHorizontal {
-  max-width: 100%;
-  min-width: 0;
-}
-.boardPanel:has(.fortColumns) .runnerRigZone .rigGroupCards {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-/* Keep the host tree intact. Only cards sharing a host overlap. */
-.boardPanel:has(.fortColumns) .runnerRigZone .runnerHostedCardCluster {
-  max-width: 100%;
-}
-/* Allow 72px for frame, controls and gap around the 426px card area. */
-@container rig-row (width < 498px) {
-  .runnerRigZone .runnerHostedCardCluster {
-    flex-direction: column;
-    align-items: center;
-  }
-  .runnerRigZone .runnerHostedCardConnector {
-    margin: 0;
-    transform: rotate(90deg);
-  }
-  .runnerRigZone .runnerHostedCardLane {
-    min-width: 0;
-    max-width: 100%;
-  }
-  .runnerRigZone .runnerHostedCardLaneCards {
-    justify-content: center;
-  }
-}
-@media (hover: hover) and (pointer: fine) {
-  @container rig-row (width >= 498px) {
-    .runnerRigZone .runnerHostedCardLaneCards {
-      display: grid;
-      max-width: none;
-      justify-items: start;
-    }
-    .runnerRigZone .runnerHostedCardLaneCards > .cardSlot {
-      z-index: 0;
-    }
-    .runnerRigZone
-      .runnerHostedCardLaneCards
-      > .cardSlot:has(+ .cardSlot, + .runnerHostedCardCluster) {
-      max-height: 46px;
-    }
-    .runnerRigZone
-      .runnerHostedCardLaneCards
-      > .cardSlot:is(:hover, :focus-within, .actionMenuOpen) {
-      z-index: 5;
-    }
-    .runnerRigZone .runnerHostedCardLaneCards > .runnerHostedCardCluster {
-      position: relative;
-      z-index: 1;
-      flex-direction: row;
-    }
-    .runnerRigZone
-      .runnerHostedCardLaneCards
-      > .runnerHostedCardCluster
-      > .runnerHostedCardConnector {
-      margin-top: calc(var(--rig-group-card-width) * 0.56);
-      transform: none;
-    }
-  }
 }
 .actionDock > .runTimelineOverlay,
 .phoneDecision > .runTimelineOverlay {
@@ -494,6 +403,10 @@
   .phoneBoard .playerBar .sideStatusPanel :is(.stat, .scoreAreaStatButton) {
     padding-inline: 3px;
   }
+}
+/* A single protruding element would make phones zoom the whole page out. */
+.phoneBoard {
+  overflow-x: clip;
 }
 .phoneBoard .main[data-testid="active-game"] {
   display: flex;

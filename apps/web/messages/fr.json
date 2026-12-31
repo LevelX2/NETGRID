@@ -3244,6 +3244,7 @@
       "stackAria": "Pile {count}",
       "emptyGrip": "Aucune carte en main.",
       "emptyStack": "Aucune carte dans la pile.",
+      "heapActions": "Au moins une carte du tas a une action.",
       "emptyHeap": "Aucune carte dans le tas.",
       "emptyRig": "Aucune carte dans le rig.",
       "memoryAria": "MU {used} sur {limit}",

@@ -1,0 +1,730 @@
+/* The Runner's playmat: a deck with bays for the Rig and its piles. Loaded
+   after runner-zones.css, whose frames it replaces inside the hull. */
+.cyberdeck {
+  --deck: var(--runner-zone-accent);
+  --deck-fill: color-mix(in srgb, var(--deck) 9%, var(--fort-base));
+  --deck-notch: 30px;
+  --deck-shape: polygon(
+    0 calc(var(--deck-notch) + 16px),
+    16px var(--deck-notch),
+    calc(50% - 148px) var(--deck-notch),
+    calc(50% - 126px) 0,
+    calc(50% + 126px) 0,
+    calc(50% + 148px) var(--deck-notch),
+    calc(100% - 16px) var(--deck-notch),
+    100% calc(var(--deck-notch) + 16px),
+    100% calc(100% - 16px),
+    calc(100% - 16px) 100%,
+    16px 100%,
+    0 calc(100% - 16px)
+  );
+  position: relative;
+  /* The board scrolls behind raised cards, never between them. */
+  isolation: isolate;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: fit-content;
+  min-width: min(100%, 420px);
+  max-width: 100%;
+  padding: calc(var(--deck-notch) + 8px) 10px 10px;
+}
+.cyberdeck:has(.cardSlot:is(:hover, :focus-within, .actionMenuOpen)) {
+  z-index: 60;
+}
+.cyberdeck[data-viewer="corp"] {
+  --deck-shape: polygon(
+    0 16px,
+    16px 0,
+    calc(100% - 16px) 0,
+    100% 16px,
+    100% calc(100% - var(--deck-notch) - 16px),
+    calc(100% - 16px) calc(100% - var(--deck-notch)),
+    calc(50% + 148px) calc(100% - var(--deck-notch)),
+    calc(50% + 126px) 100%,
+    calc(50% - 126px) 100%,
+    calc(50% - 148px) calc(100% - var(--deck-notch)),
+    16px calc(100% - var(--deck-notch)),
+    0 calc(100% - var(--deck-notch) - 16px)
+  );
+  padding: 10px 10px calc(var(--deck-notch) + 8px);
+}
+/* A filled shape behind the content, so menus and markers are never cut. */
+.cyberdeckHull,
+.cyberdeckHull::before {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--deck-shape);
+  pointer-events: none;
+}
+.cyberdeckHull {
+  z-index: -1;
+  background: var(--deck);
+}
+.cyberdeckHull::before {
+  content: "";
+  inset: 1.5px;
+  background: var(--deck-fill);
+}
+
+/* Piles: compact controls in one row, pictured beside the Rig if it is wide. */
+.cyberdeck .runnerOpponentZonesStrip {
+  container-type: normal;
+  position: relative;
+  width: min(100%, 660px);
+  margin-inline: auto;
+  border: 0;
+  background: none;
+}
+.cyberdeck .ownRunnerZones {
+  order: 2;
+  grid-template-columns: 1fr 1fr;
+  width: min(100%, 440px);
+}
+.cyberdeck .runnerOpponentZoneControl {
+  min-height: 44px;
+}
+.cyberdeck .runnerPileCards {
+  display: none;
+}
+.runnerOpponentZoneControl[data-offered] {
+  box-shadow: 0 0 0 2px var(--runner);
+}
+@container rig-row (width >= 980px) {
+  .cyberdeck {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "stack grip rig heap" "details details details details";
+    align-items: center;
+    column-gap: 0;
+  }
+  .cyberdeck .runnerRigZone {
+    grid-area: rig;
+    margin-inline: 8px;
+  }
+  .cyberdeck .runnerOpponentZonesStrip {
+    display: contents;
+  }
+  .cyberdeck .runnerOpponentGripDetails {
+    grid-area: details;
+  }
+  .cyberdeck .runnerOpponentZoneControl {
+    --pile-width: clamp(56px, calc(84px * var(--zone-card-scale, 1)), 96px);
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    justify-items: center;
+    align-content: center;
+    gap: 5px 6px;
+    min-width: calc(var(--pile-width) + 26px);
+    padding: 8px 6px;
+    border-color: transparent;
+    background: none;
+    color: var(--deck);
+  }
+  .cyberdeck
+    button.runnerOpponentZoneControl:is(
+      :hover,
+      :focus-visible,
+      [aria-expanded="true"]
+    ) {
+    border-color: var(--deck);
+    background: color-mix(in srgb, var(--deck) 14%, transparent);
+  }
+  .cyberdeck [data-runner-zone="stack"] {
+    grid-area: stack;
+  }
+  .cyberdeck [data-runner-zone="grip"] {
+    grid-area: grip;
+  }
+  .cyberdeck [data-runner-zone="heap"] {
+    grid-area: heap;
+  }
+  .cyberdeck .runnerPileCards {
+    order: 1;
+    grid-column: 1 / -1;
+    display: block;
+    width: var(--pile-width);
+    min-height: calc(var(--pile-width) * 1.4);
+  }
+  .cyberdeck .runnerOpponentZoneControl strong {
+    order: 2;
+    grid-column: 1 / -1;
+  }
+  .cyberdeck .runnerOpponentZoneControl > svg {
+    position: absolute;
+    display: none;
+  }
+}
+.cyberdeck .runnerOpponentZoneControl > span:not(.runnerPileCards) {
+  font-family: "Chakra Petch", Arial, Helvetica, sans-serif;
+  font-size: 15px;
+}
+.cyberdeck .runnerOpponentZoneControl .zoneIdentityIcon {
+  width: auto;
+  height: auto;
+  border: 0;
+  background: none;
+  color: var(--deck);
+}
+.runnerPileCards .cardSlot {
+  width: 100%;
+}
+.runnerPileCards .cardSlot > .card {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 5/7;
+}
+.runnerPileCards.stacked .cardSlot > .card {
+  box-shadow:
+    3px 3px 0 -1px var(--fort-base),
+    3px 3px 0 0 color-mix(in srgb, var(--deck) 60%, var(--fort-base)),
+    6px 6px 0 -1px var(--fort-base),
+    6px 6px 0 0 color-mix(in srgb, var(--deck) 40%, var(--fort-base));
+}
+.cyberdeck [data-runner-zone="heap"] .card {
+  filter: saturate(0.6);
+}
+
+/* The Rig itself. Its heading sits in the raised part of the hull. */
+.runnerGripHeapLayout .cyberdeck .sideZoneFrame.runnerRigZone,
+.opponentRunnerBoardStrip .cyberdeck .sideZoneFrame.runnerRigZone {
+  display: block;
+  order: 0;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.cyberdeck .runnerRigZone > .sideZoneLead {
+  position: absolute;
+  inset: 3px 0 auto;
+  height: calc(var(--deck-notch) - 2px);
+  width: 220px;
+  margin-inline: auto;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+}
+.cyberdeck[data-viewer="corp"] .runnerRigZone > .sideZoneLead {
+  inset: auto 0 3px;
+}
+.cyberdeck .sideZoneLeadTop,
+.cyberdeck .sideZoneLeadBottom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.cyberdeck .sideZoneLeadBottom .zoneIdentityIcon {
+  display: none;
+}
+.cyberdeck
+  :is(
+    .sideZoneTitle.rigGroupSideLabel,
+    .sideZoneCount,
+    .rigGroupSideLabel,
+    .rigMemoryBadge
+  ) {
+  writing-mode: horizontal-tb;
+  transform: none;
+}
+.cyberdeck .sideZoneTitle.rigGroupSideLabel {
+  font-family: "Chakra Petch", Arial, Helvetica, sans-serif;
+  font-size: 17px;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  align-self: center;
+  margin: 0;
+}
+.cyberdeck .sideZoneCount {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 12px;
+}
+.cyberdeck .runnerRigZone .sideZoneBody {
+  width: 100%;
+}
+.cyberdeck .rigGroupsTrack {
+  flex-flow: row wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 8px 10px;
+  width: 100%;
+}
+.cyberdeck[data-viewer="corp"] .rigGroupsTrack {
+  flex-wrap: wrap-reverse;
+}
+.cyberdeck .rigGroupsTrack[data-one-line] .rigGroup[data-rig-group="hardware"] {
+  order: -1;
+}
+
+/* Bays */
+.cyberdeck .rigGroupHorizontal {
+  --bay: var(--rig-other);
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 9px 9px;
+  border-color: color-mix(in srgb, var(--bay) 62%, transparent);
+  background: color-mix(in srgb, var(--bay) 7%, var(--fort-base));
+}
+.cyberdeck [data-rig-group="program"] {
+  --bay: var(--rig-program);
+}
+.cyberdeck [data-rig-group="hardware"] {
+  --bay: var(--rig-hardware);
+}
+.cyberdeck [data-rig-group="resource"] {
+  --bay: var(--rig-resource);
+}
+.cyberdeck .rigGroupLead {
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+}
+.cyberdeck .rigGroupLead .rigGroupSideLabel {
+  color: var(--bay);
+  font-family: "Chakra Petch", Arial, Helvetica, sans-serif;
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.cyberdeck .rigMemoryBadge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 12px;
+}
+.cyberdeck .rigMemoryBadge strong {
+  color: var(--text);
+  font-size: 12px;
+}
+.rigMemoryCells {
+  display: flex;
+  gap: 2px;
+}
+.rigMemoryCells i {
+  width: 8px;
+  height: 12px;
+  border: 1.5px solid var(--bay);
+  border-radius: 2px;
+}
+.rigMemoryCells .used {
+  background: var(--bay);
+}
+.rigMemoryCells .exceeded {
+  border-color: var(--danger);
+  background: var(--danger);
+}
+
+/* Cards */
+.cyberdeck .rigGroupCards {
+  --rig-overlap: calc(var(--rig-group-card-width) * (1 - var(--rig-step, 1)));
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+}
+.cyberdeck .rigGroupCards .cardSlot {
+  z-index: 1;
+}
+.cyberdeck .rigGroupCards .cardSlot > .card {
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 5/7;
+}
+.cyberdeck .rigGroupCards .card.hasActions:not(.selectedActionSource) {
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--bay) 40%, var(--text)),
+    0 0 12px var(--bay);
+}
+.cyberdeck .rigGroupCards .cardActionMarker {
+  width: 26px;
+  height: 26px;
+  border-color: color-mix(in srgb, var(--deck) 40%, #fff);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--deck) 62%, #2a0a5c);
+  color: #fff;
+}
+.cyberdeck .rigGroupCards .cardActionMarker > svg {
+  width: 12px;
+  height: 12px;
+  opacity: 1;
+}
+/* Every card comes fully to the front once it is pointed at or selected. */
+.cyberdeck
+  .rigGroupCards
+  > :is(.cardSlot, .runnerHostedCardCluster):is(
+    :hover,
+    :focus-within,
+    .actionMenuOpen,
+    :has(.actionMenuOpen, .selectedActionSource)
+  ) {
+  z-index: 40;
+}
+.cyberdeck
+  .runnerHostedCardLaneCards
+  > *:is(
+    :hover,
+    :focus-within,
+    .actionMenuOpen,
+    :has(.actionMenuOpen, .selectedActionSource)
+  ) {
+  z-index: 20;
+}
+
+/* Stagger: the padding balances the negative margin on every line. */
+.cyberdeck [data-rig-stage="stagger"] .rigGroupCards {
+  gap: 7px 0;
+  padding-inline-start: var(--rig-overlap);
+}
+.cyberdeck [data-rig-stage="stagger"] .rigGroupCards > * {
+  margin-inline-start: calc(-1 * var(--rig-overlap));
+}
+/* A module keeps its guests visible, so nothing slides over it. */
+.cyberdeck
+  [data-rig-stage="stagger"]
+  .rigGroupCards
+  > .runnerHostedCardCluster
+  + * {
+  margin-inline-start: 7px;
+}
+.cyberdeck
+  [data-rig-stage="stagger"]
+  .rigGroupCards
+  > .cardSlot:has(+ .cardSlot, + .runnerHostedCardCluster)
+  > :is(.cardActionMarker, .cardDiscardShortcut, .cardChoiceShortcut) {
+  left: calc(var(--rig-group-card-width) * var(--rig-step) / 2);
+}
+
+/* Counters stay on the part of the card that remains visible. */
+.cyberdeck
+  [data-rig-stage="stagger"]
+  .card:not([data-reserve-card])
+  .cardBadgeFlow {
+  justify-content: flex-start;
+  transform-origin: top left;
+}
+
+/* Modules: a host with its hosted programs or spare parts. */
+.cyberdeck .runnerHostedCardCluster {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  max-width: 100%;
+  gap: 0;
+  padding: 4px;
+  border-color: color-mix(in srgb, var(--bay) 75%, transparent);
+  background: color-mix(in srgb, var(--bay) 13%, var(--fort-base));
+}
+.cyberdeck .runnerHostedCardConnector {
+  --link: var(--bay);
+  flex: none;
+  width: 14px;
+  height: 10px;
+  margin: calc(var(--rig-group-card-width) * 0.35) 0 0;
+  overflow: hidden;
+  border: solid var(--link);
+  border-width: 3px 0;
+  font-size: 0;
+  transform: none;
+}
+.cyberdeck .runnerHostedCardConnector.spare {
+  --link: var(--spare-part);
+  height: 0;
+  border-width: 3px 0 0;
+  border-top-style: dashed;
+}
+.cyberdeck .runnerHostedCardLane {
+  --bay-link: var(--bay);
+  min-width: 0;
+  gap: 2px;
+  align-content: start;
+}
+.cyberdeck .sparePartLane {
+  --bay-link: var(--spare-part-text);
+}
+.cyberdeck .runnerHostedCardBadge {
+  max-width: 100%;
+  padding: 0 1px;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: var(--bay-link, var(--bay));
+  font-size: 11px;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+.cyberdeck .runnerHostedCardLaneCards {
+  --rig-group-card-width: calc(var(--rig-host-width) * 0.86);
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 5px;
+  max-width: none;
+}
+.cyberdeck .rigGroupCards {
+  --rig-host-width: calc(108px * var(--fitted-rig-scale, 1));
+}
+.cyberdeck .runnerHostedCardLaneCards .runnerHostedCardCluster {
+  flex-direction: row;
+  padding: 3px;
+}
+.cyberdeck .runnerHostedCardLaneCards .runnerHostedCardConnector {
+  margin: calc(var(--rig-group-card-width) * 0.35) 0 0;
+  transform: none;
+}
+.cyberdeck [data-rig-stage="stagger"] .runnerHostedCardLaneCards {
+  gap: 0;
+}
+.cyberdeck [data-rig-stage="stagger"] .runnerHostedCardLaneCards > * + * {
+  margin-inline-start: calc(
+    -1 * var(--rig-group-card-width) * (1 - var(--rig-step))
+  );
+}
+.cyberdeck
+  [data-rig-stage="stagger"]
+  .runnerHostedCardLaneCards
+  > .cardSlot:has(+ *)
+  > :is(.cardActionMarker, .cardDiscardShortcut, .cardChoiceShortcut) {
+  left: calc(var(--rig-group-card-width) * var(--rig-step) / 2);
+}
+.rigModuleCounts {
+  display: none;
+}
+
+/* Heads: the upper part of each card under a readable name. */
+.cyberdeck
+  :is([data-rig-stage="heads"], [data-rig-stage="chips"])
+  .cardSlot::before {
+  content: attr(data-card-name);
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  box-sizing: border-box;
+  height: 19px;
+  padding: 0 5px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--bay) 70%, transparent);
+  border-radius: 6px 6px 0 0;
+  background: color-mix(in srgb, var(--bay) 26%, var(--fort-base));
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.cyberdeck [data-rig-stage="heads"] .cardSlot {
+  height: calc(var(--rig-group-card-width) * 0.78);
+}
+.cyberdeck [data-rig-stage="heads"] .cardSlot > .card {
+  clip-path: inset(0 0 44.3% round 6px);
+}
+/* The strip already names the card. */
+.cyberdeck [data-rig-stage="heads"] .card:not(.withImage) .cardTitle {
+  visibility: hidden;
+}
+/* Name plates: also used for hosted cards while the Rig shows heads. */
+.cyberdeck [data-rig-stage="chips"] .cardSlot,
+.cyberdeck [data-rig-stage="heads"] .runnerHostedCardLane .cardSlot {
+  flex: 0 0 112px;
+  width: 112px;
+  max-width: 112px;
+  height: 30px;
+}
+.cyberdeck [data-rig-stage="heads"] .runnerHostedCardLane .cardSlot {
+  height: 24px;
+}
+.cyberdeck [data-rig-stage="chips"] .cardSlot::before,
+.cyberdeck [data-rig-stage="heads"] .runnerHostedCardLane .cardSlot::before {
+  inset: 0;
+  height: auto;
+  padding-inline: 8px;
+  border-radius: 15px;
+  font-size: 12px;
+  line-height: 28px;
+}
+.cyberdeck [data-rig-stage="heads"] .runnerHostedCardLane .cardSlot::before {
+  border-radius: 6px;
+  line-height: 22px;
+}
+.cyberdeck [data-rig-stage="chips"] .cardSlot > .card,
+.cyberdeck [data-rig-stage="heads"] .runnerHostedCardLane .cardSlot > .card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 112px;
+  opacity: 0;
+  clip-path: inset(0 0 calc(100% - 30px));
+}
+.cyberdeck .sparePartLane .cardSlot::before {
+  border: 1px dashed var(--spare-part);
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--spare-part) 12%, var(--fort-base)) 0 5px,
+    var(--fort-base) 5px 10px
+  );
+}
+.cyberdeck
+  :is([data-rig-stage="heads"], [data-rig-stage="chips"])
+  .cardSlot:has(> .card.hasActions)::before {
+  border-color: color-mix(in srgb, var(--bay) 30%, var(--text));
+  box-shadow: 0 0 8px var(--bay);
+}
+.cyberdeck [data-rig-stage="chips"] .cardSlot > .cardActionMarker,
+.cyberdeck
+  [data-rig-stage="heads"]
+  .runnerHostedCardLane
+  .cardSlot
+  > .cardActionMarker {
+  bottom: 50%;
+  left: calc(100% - 15px);
+  transform: translate(-50%, 50%);
+}
+.cyberdeck [data-rig-stage="chips"] .cardSlot:has(> .cardActionMarker)::before {
+  padding-inline-end: 30px;
+}
+/* Raised cards show everything again without moving their neighbours. */
+.cyberdeck
+  :is([data-rig-stage="heads"], [data-rig-stage="chips"])
+  .rigGroupCards
+  .cardSlot:is(
+    :hover,
+    :has(> .card:focus-visible, > .selectedActionSource),
+    .actionMenuOpen
+  )
+  > .card {
+  opacity: 1;
+  clip-path: none;
+}
+.cyberdeck
+  :is([data-rig-stage="heads"], [data-rig-stage="chips"])
+  .cardSlot:is(
+    :hover,
+    :has(> .card:focus-visible, > .selectedActionSource),
+    .actionMenuOpen
+  )::before {
+  visibility: hidden;
+}
+.cyberdeck [data-rig-stage="heads"] .runnerHostedCardBadge {
+  font-size: 10px;
+}
+.cyberdeck
+  :is([data-rig-stage="heads"], [data-rig-stage="chips"])
+  .runnerHostedCardLaneCards {
+  display: grid;
+  gap: 3px;
+}
+
+/* A module as a name plate carries the number of its cards. They open below
+   it, and stay open as long as one of them can be used. */
+.cyberdeck [data-rig-stage="chips"] .runnerHostedCardCluster {
+  align-items: center;
+  flex-wrap: wrap;
+  max-width: 190px;
+  padding: 1px;
+  border-radius: 17px;
+}
+.cyberdeck [data-rig-stage="chips"] .runnerHostedCardConnector,
+.cyberdeck [data-rig-stage="chips"] .runnerHostedCardLane {
+  display: none;
+}
+.cyberdeck [data-rig-stage="chips"] .rigModuleCounts {
+  display: flex;
+  gap: 5px;
+  padding-inline: 6px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+.rigModuleCounts > span {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.rigModuleCounts .spare {
+  color: var(--spare-part-text);
+}
+.cyberdeck
+  [data-rig-stage="chips"]
+  .runnerHostedCardCluster:is(
+    :hover,
+    :focus-within,
+    :has(.selectedActionSource)
+  )
+  > .runnerHostedCardLane {
+  position: absolute;
+  z-index: 30;
+  top: 100%;
+  left: 0;
+  display: grid;
+  padding: 6px;
+  border: 1px solid var(--bay);
+  border-radius: 8px;
+  background: var(--fort-base);
+}
+.cyberdeck
+  [data-rig-stage="chips"]
+  .runnerHostedCardCluster:has(
+    > .runnerHostedCardLane
+      :is(.hasActions, .cardChoiceShortcut, .cardDiscardShortcut)
+  )
+  > .runnerHostedCardLane {
+  position: static;
+  display: grid;
+  flex-basis: 100%;
+  padding: 3px 0 3px 12px;
+  border: 0;
+  background: none;
+}
+.cyberdeck
+  [data-rig-stage="chips"]
+  .runnerHostedCardCluster:has(
+    > .runnerHostedCardLane
+      :is(.hasActions, .cardChoiceShortcut, .cardDiscardShortcut)
+  ) {
+  border-radius: 12px;
+}
+/* Inside an opened module, nested hosts show their own cards directly. */
+.cyberdeck
+  [data-rig-stage="chips"]
+  .runnerHostedCardLane
+  .runnerHostedCardCluster.runnerHostedCardCluster.runnerHostedCardCluster
+  > .runnerHostedCardLane {
+  position: static;
+  display: grid;
+  flex-basis: 100%;
+  padding: 3px 0 3px 12px;
+  border: 0;
+  background: none;
+}
+.cyberdeck
+  [data-rig-stage="chips"]
+  .runnerHostedCardLane
+  .runnerHostedCardCluster {
+  border-radius: 12px;
+}
+@media (pointer: coarse) {
+  .cyberdeck .rigGroupCards .cardActionMarker {
+    width: 30px;
+    height: 30px;
+  }
+}

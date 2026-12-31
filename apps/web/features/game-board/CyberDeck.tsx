@@ -1,0 +1,187 @@
+"use client";
+
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Maximize2 } from "lucide-react";
+import type { Side, VisibleCard } from "@netgrid/shared";
+import { useTranslations } from "use-intl/react";
+import type { LegalAction } from "../../lib/presented-player-view";
+import { CardView } from "../cards/CardView";
+import type { DisplayVisibleCard } from "../cards/card-view-model";
+import type { CardDisplayMode } from "../settings/settings-model";
+import { useFittedRows, useZoneCardStyle } from "./card-row-fit";
+import { ZoneIdentityIcon } from "./ZoneFrame";
+
+// The hull around the Runner's zones on the playmat. Its raised part with the
+// Rig heading points towards the ICE.
+export function CyberDeck({
+  viewer,
+  children,
+}: {
+  viewer: Side;
+  children: ReactNode;
+}) {
+  return (
+    <div className="cyberdeck" data-viewer={viewer}>
+      <span className="cyberdeckHull" aria-hidden="true" />
+      {children}
+    </div>
+  );
+}
+
+// Purely visual. The control next to it carries name and exact count.
+export function RunnerPileCards({
+  count,
+  top,
+  displayMode,
+}: {
+  count: number;
+  top?: DisplayVisibleCard | undefined;
+  displayMode: CardDisplayMode;
+}) {
+  return (
+    <span
+      inert
+      className={`runnerPileCards${count > 1 ? " stacked" : ""}`}
+      aria-hidden="true"
+    >
+      {count > 0 ? (
+        <CardView
+          card={
+            top ?? {
+              instanceId: "runner-pile",
+              known: false,
+              rezzed: false,
+              owner: "runner",
+            }
+          }
+          compact
+          displayMode={displayMode}
+          {...(top ? {} : { hiddenSide: "runner" as const })}
+        />
+      ) : null}
+    </span>
+  );
+}
+
+export function RunnerHeapControl({
+  cards,
+  count,
+  deck,
+  className,
+  displayMode,
+  selectedId,
+  actionsFor,
+  actionLabelForAction,
+  actionDisabled,
+  enrichCard,
+  onAction,
+  onFocus,
+  onActionContextSelect,
+}: {
+  cards: VisibleCard[];
+  count: number;
+  deck: boolean;
+  className: string;
+  displayMode: CardDisplayMode;
+  selectedId: string | null;
+  actionsFor(card: VisibleCard): LegalAction[];
+  actionLabelForAction?: ((action: LegalAction) => string) | undefined;
+  actionDisabled: boolean;
+  enrichCard(card: VisibleCard): DisplayVisibleCard;
+  onAction(action: LegalAction): void;
+  onFocus(card: DisplayVisibleCard, hiddenSide?: Side): void;
+  onActionContextSelect(card: DisplayVisibleCard, hiddenSide?: Side): void;
+}) {
+  const t = useTranslations("Board.runnerZones");
+  const layoutT = useTranslations("Board.layout");
+  const [open, setOpen] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const fitHeap = useFittedRows("zone");
+  const zoneCardsStyle: CSSProperties = useZoneCardStyle();
+  const label = t("runnerHeapAria", { count: t("cardCount", { count }) });
+  const top = cards.at(-1);
+  // The cards are behind one more click here, so say that one can be used.
+  const offered =
+    deck && !actionDisabled && cards.some((card) => actionsFor(card).length);
+  return (
+    <>
+      <button
+        type="button"
+        className={className}
+        title={t("heapHelp")}
+        aria-label={offered ? `${label}. ${t("heapActions")}` : label}
+        aria-haspopup="dialog"
+        data-runner-zone="heap"
+        data-offered={offered ? "" : undefined}
+        onClick={() => {
+          dialog.current!.showModal();
+          setOpen(true);
+        }}
+      >
+        <ZoneIdentityIcon side="runner" kind="heap" label={t("heap")} />
+        <span>{t("heap")}</span>
+        <strong>{count}</strong>
+        <Maximize2 size={14} />
+        {deck ? (
+          <RunnerPileCards
+            count={count}
+            top={top && enrichCard(top)}
+            displayMode={displayMode}
+          />
+        ) : null}
+      </button>
+      <dialog
+        ref={dialog}
+        className="fortContents runnerHeapDialog"
+        aria-label={label}
+        onClose={() => setOpen(false)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+      >
+        <section>
+          <header>
+            <strong>{label}</strong>
+            <button
+              type="button"
+              className="button"
+              onClick={() => dialog.current!.close()}
+            >
+              {layoutT("close")}
+            </button>
+          </header>
+          {open &&
+            (cards.length > 0 ? (
+              <div
+                className="runnerHeapDialogCards"
+                ref={fitHeap}
+                style={zoneCardsStyle}
+              >
+                {cards.map((card) => (
+                  <CardView
+                    key={card.instanceId}
+                    card={enrichCard(card)}
+                    compact
+                    displayMode={displayMode}
+                    inactiveZone="heap"
+                    selected={selectedId === card.instanceId}
+                    actions={actionsFor(card)}
+                    {...(actionLabelForAction ? { actionLabelForAction } : {})}
+                    actionDisabled={actionDisabled}
+                    onAction={(action) => {
+                      dialog.current!.close();
+                      onAction(action);
+                    }}
+                    onFocus={onFocus}
+                    onActionContextSelect={onActionContextSelect}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p>{t("emptyHeap")}</p>
+            ))}
+        </section>
+      </dialog>
+    </>
+  );
+}

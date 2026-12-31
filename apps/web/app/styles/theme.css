@@ -21,6 +21,12 @@
   --fort-base: #ffffff;
   --fort-ink: #ffffff;
   --fort-run: #6f43cf;
+  --rig-program: #a81e80;
+  --rig-hardware: #0b716b;
+  --rig-resource: #5a4bb0;
+  --rig-other: #465a6c;
+  --spare-part: #b87900;
+  --spare-part-text: #7d5000;
   --ice: #4867c7;
   --danger: #b42335;
   --ok: #1d7a45;

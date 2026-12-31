@@ -26,7 +26,11 @@ import { useFittedRows, useZoneCardStyle } from "./card-row-fit";
 import type { FieldChoiceCardProps } from "./RunnerBoardStrips";
 import { RunnerHostedCardCluster } from "./RunnerHostedCardCluster";
 import { useBoardCardRows } from "./board-card-order";
-import { SideZoneFrame, zoneSideClass } from "./ZoneFrame";
+import { useBoardLayout } from "./BoardLayout";
+import { CyberDeck, RunnerHeapControl, RunnerPileCards } from "./CyberDeck";
+import { MemoryCells } from "./MemoryCells";
+import { useFittedRig } from "./rig-fit";
+import { SideZoneFrame, ZoneIdentityIcon, zoneSideClass } from "./ZoneFrame";
 import { HAND_CARD_ROW_GAP_PX } from "./hand-card-layout";
 import { zoneHighlighted } from "./board-view-helpers";
 import {
@@ -96,8 +100,9 @@ export function ActiveRunnerZoneBoard({
 }) {
   const t = useTranslations("Board.runnerZones");
   const cardActionLabel = useBoardCardActionLabel(view);
+  const { columns } = useBoardLayout();
   const fitZones = useFittedRows("zone");
-  const fitRig = useFittedRows("rig");
+  const fitRig = useFittedRig(columns, "own");
   const zoneCardsStyle = useZoneCardStyle(fixedZoneStyle);
   const runnerRig = view.own.rig ?? [];
   const rowFor = useBoardCardRows(runnerRig, true);
@@ -107,6 +112,141 @@ export function ActiveRunnerZoneBoard({
     ...rowFor(group.key, group.cards),
   }));
   const spareParts = attachedSpareParts(view);
+
+  const pileClass = (zone: "stack" | "heap") =>
+    `runnerOpponentZoneControl${zoneHighlighted(activeHighlight, view.side, zone) ? " cueHighlightSoft" : ""}`;
+  const rigZone = view.own.rig ? (
+    <SideZoneFrame
+      side="runner"
+      label={t("rig")}
+      countLabel={t("cardCount", { count: view.own.rig.length })}
+      iconKind="rig"
+      highlighted={zoneHighlighted(activeHighlight, view.side, "rig")}
+      className="runnerRigZone"
+      style={zoneCardsStyle}
+      collapsed={boardZoneCollapsedFor("runner:rig")}
+      onToggleCollapse={() => toggleBoardZoneCollapsed("runner:rig")}
+      collapseLabel={t("rig")}
+    >
+      {groups.length > 0 ? (
+        <div
+          className="rigGroups rigGroupsHorizontal rigGroupsTrack runnerRigZoneGroups"
+          ref={fitRig}
+        >
+          {groups.map((group) => (
+            <div
+              className="rigGroup rigGroupHorizontal"
+              key={group.key}
+              data-rig-group={group.key}
+              style={ownRigCardsStyle}
+            >
+              <div className="rigGroupLead">
+                <h3 className={`rigGroupSideLabel ${zoneSideClass("runner")}`}>
+                  {t(`groups.${group.key}`)}
+                </h3>
+                {group.key === "program" ? (
+                  <span
+                    className="zoneLimitBadge rigMemoryBadge"
+                    aria-label={t("memoryAria", {
+                      used: view.own.memoryUsed ?? 0,
+                      limit: view.own.memoryLimit ?? 0,
+                    })}
+                  >
+                    MU{" "}
+                    <strong>
+                      {view.own.memoryUsed ?? 0}/{view.own.memoryLimit ?? 0}
+                    </strong>
+                    {columns ? (
+                      <MemoryCells
+                        used={view.own.memoryUsed ?? 0}
+                        limit={view.own.memoryLimit ?? 0}
+                      />
+                    ) : null}
+                  </span>
+                ) : null}
+              </div>
+              <div
+                className="cards rigGroupCards rigGroupCardsFull"
+                ref={bindTouchCardRow}
+              >
+                {group.cards.length > 0 ? (
+                  group.cards.map((card) => {
+                    return (
+                      <RunnerHostedCardCluster
+                        key={card.instanceId}
+                        hostCard={card}
+                        rig={runnerRig}
+                        spareParts={spareParts}
+                        renderCard={(rigCard) => {
+                          const displayCard = enrichCard(rigCard);
+                          return (
+                            <CardView
+                              card={displayCard}
+                              {...group.dragProps(rigCard)}
+                              displayMode={cardDisplayMode}
+                              slotLabel={displayCard.title ?? t("card")}
+                              instanceMarker={runnerRigCardInstanceMarker(
+                                runnerRig,
+                                rigCard.instanceId,
+                              )}
+                              selected={
+                                selectedActionContext?.kind === "card" &&
+                                selectedActionContext.id === rigCard.instanceId
+                              }
+                              actions={cardActionsFor(rigCard)}
+                              actionLabelForAction={cardActionLabel}
+                              actionDisabled={actionDisabled}
+                              paymentSupportShortcuts={(
+                                rigCard.runnerPaymentSupportAbilities ?? []
+                              ).map((ability) => ({
+                                identityKey: ability.sourceAbilityId,
+                                selected:
+                                  hiddenResourcePaymentPreselectionEquals(
+                                    paymentSupportPreselection,
+                                    rigCard.instanceId,
+                                    ability,
+                                  ),
+                                disabled: actionDisabled,
+                                label: t("reservePayment", {
+                                  ability: ability.label,
+                                }),
+                                selectedLabel: t("removePaymentReservation", {
+                                  ability: ability.label,
+                                }),
+                                gainCredits: ability.gainCredits,
+                                onToggle: () =>
+                                  onTogglePaymentSupportAbility(
+                                    rigCard,
+                                    ability,
+                                  ),
+                              }))}
+                              {...fieldChoiceCardProps(rigCard)}
+                              onAction={onAction}
+                              onFocus={onFocus}
+                              onActionContextSelect={onActionContextSelect}
+                            />
+                          );
+                        }}
+                      />
+                    );
+                  })
+                ) : (
+                  <span
+                    className="rigProgramEmptyPlaceholder"
+                    aria-hidden="true"
+                  />
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="archivesPileEmpty" style={zoneCardsStyle}>
+          {t("emptyRig")}
+        </p>
+      )}
+    </SideZoneFrame>
+  ) : null;
 
   return (
     <div className="runnerGripHeapLayout" ref={fitZones}>
@@ -149,214 +289,137 @@ export function ActiveRunnerZoneBoard({
           />
         </SideZoneFrame>
       ) : null}
-      <SideZoneFrame
-        side="runner"
-        label={t("stack")}
-        countLabel={t("cardCount", { count: view.own.stackOrRdCount })}
-        iconKind="stack"
-        highlighted={zoneHighlighted(activeHighlight, view.side, "stack")}
-        className="runnerStackZone"
-        style={zoneCardsStyle}
-        collapsed={boardZoneCollapsedFor("runner:stack")}
-        onToggleCollapse={() => toggleBoardZoneCollapsed("runner:stack")}
-      >
-        <div
-          className="runnerStackPreview"
-          style={zoneCardsStyle}
-          aria-label={t("stackAria", {
-            count: t("cardCount", { count: view.own.stackOrRdCount }),
-          })}
-        >
-          {view.own.stackOrRdCount > 0 ? (
-            <div className="runnerStackBack" aria-hidden="true">
-              <span />
-            </div>
-          ) : (
-            <p className="archivesPileEmpty">{t("emptyStack")}</p>
-          )}
-        </div>
-      </SideZoneFrame>
-      <SideZoneFrame
-        side="runner"
-        label={t("heap")}
-        countLabel={t("cardCount", { count: view.own.heapOrArchives.length })}
-        iconKind="heap"
-        highlighted={zoneHighlighted(activeHighlight, view.side, "heap")}
-        className="runnerHeapZone"
-        style={zoneCardsStyle}
-        collapsed={boardZoneCollapsedFor("runner:heap")}
-        onToggleCollapse={() => toggleBoardZoneCollapsed("runner:heap")}
-        collapseLabel={t("heap")}
-      >
-        {view.own.heapOrArchives.length > 0 ? (
-          <div
-            className="runnerHeapOverlapRow"
-            style={
-              {
-                ...zoneCardsStyle,
-                "--zone-stack-visible-steps": String(
-                  Math.max(0, view.own.heapOrArchives.length - 1),
-                ),
-              } as CSSProperties
-            }
+      {columns ? (
+        <CyberDeck viewer="runner">
+          <section
+            className="runnerOpponentZonesStrip ownRunnerZones"
+            aria-label={t("runnerZones")}
           >
-            {view.own.heapOrArchives.map((card) => {
-              const displayCard = enrichCard(card);
-              return (
-                <CardView
-                  key={card.instanceId}
-                  card={displayCard}
-                  compact
-                  displayMode={cardDisplayMode}
-                  inactiveZone="heap"
-                  selected={
-                    selectedActionContext?.kind === "card" &&
-                    selectedActionContext.id === card.instanceId
-                  }
-                  actions={cardActionsFor(card)}
-                  actionLabelForAction={cardActionLabel}
-                  actionDisabled={actionDisabled}
-                  onAction={onAction}
-                  onFocus={onFocus}
-                  onActionContextSelect={onActionContextSelect}
-                />
-              );
-            })}
-          </div>
-        ) : (
-          <p className="archivesPileEmpty" style={zoneCardsStyle}>
-            {t("emptyHeap")}
-          </p>
-        )}
-      </SideZoneFrame>
-      {view.own.rig ? (
-        <SideZoneFrame
-          side="runner"
-          label={t("rig")}
-          countLabel={t("cardCount", { count: view.own.rig.length })}
-          iconKind="rig"
-          highlighted={zoneHighlighted(activeHighlight, view.side, "rig")}
-          className="runnerRigZone"
-          style={zoneCardsStyle}
-          collapsed={boardZoneCollapsedFor("runner:rig")}
-          onToggleCollapse={() => toggleBoardZoneCollapsed("runner:rig")}
-          collapseLabel={t("rig")}
-        >
-          {groups.length > 0 ? (
             <div
-              className="rigGroups rigGroupsHorizontal rigGroupsTrack runnerRigZoneGroups"
-              ref={fitRig}
+              className={pileClass("stack")}
+              data-runner-zone="stack"
+              role="group"
+              aria-label={t("stackAria", {
+                count: t("cardCount", { count: view.own.stackOrRdCount }),
+              })}
             >
-              {groups.map((group) => (
-                <div
-                  className="rigGroup rigGroupHorizontal"
-                  key={group.key}
-                  style={ownRigCardsStyle}
-                >
-                  <div className="rigGroupLead">
-                    <h3
-                      className={`rigGroupSideLabel ${zoneSideClass("runner")}`}
-                    >
-                      {t(`groups.${group.key}`)}
-                    </h3>
-                    {group.key === "program" ? (
-                      <span
-                        className="zoneLimitBadge rigMemoryBadge"
-                        aria-label={t("memoryAria", {
-                          used: view.own.memoryUsed ?? 0,
-                          limit: view.own.memoryLimit ?? 0,
-                        })}
-                      >
-                        MU{" "}
-                        <strong>
-                          {view.own.memoryUsed ?? 0}/{view.own.memoryLimit ?? 0}
-                        </strong>
-                      </span>
-                    ) : null}
-                  </div>
-                  <div
-                    className="cards rigGroupCards rigGroupCardsFull"
-                    ref={bindTouchCardRow}
-                  >
-                    {group.cards.length > 0 ? (
-                      group.cards.map((card) => {
-                        return (
-                          <RunnerHostedCardCluster
-                            key={card.instanceId}
-                            hostCard={card}
-                            rig={runnerRig}
-                            spareParts={spareParts}
-                            renderCard={(rigCard) => {
-                              const displayCard = enrichCard(rigCard);
-                              return (
-                                <CardView
-                                  card={displayCard}
-                                  {...group.dragProps(rigCard)}
-                                  displayMode={cardDisplayMode}
-                                  instanceMarker={runnerRigCardInstanceMarker(
-                                    runnerRig,
-                                    rigCard.instanceId,
-                                  )}
-                                  selected={
-                                    selectedActionContext?.kind === "card" &&
-                                    selectedActionContext.id ===
-                                      rigCard.instanceId
-                                  }
-                                  actions={cardActionsFor(rigCard)}
-                                  actionLabelForAction={cardActionLabel}
-                                  actionDisabled={actionDisabled}
-                                  paymentSupportShortcuts={(
-                                    rigCard.runnerPaymentSupportAbilities ?? []
-                                  ).map((ability) => ({
-                                    identityKey: ability.sourceAbilityId,
-                                    selected:
-                                      hiddenResourcePaymentPreselectionEquals(
-                                        paymentSupportPreselection,
-                                        rigCard.instanceId,
-                                        ability,
-                                      ),
-                                    disabled: actionDisabled,
-                                    label: t("reservePayment", {
-                                      ability: ability.label,
-                                    }),
-                                    selectedLabel: t(
-                                      "removePaymentReservation",
-                                      { ability: ability.label },
-                                    ),
-                                    gainCredits: ability.gainCredits,
-                                    onToggle: () =>
-                                      onTogglePaymentSupportAbility(
-                                        rigCard,
-                                        ability,
-                                      ),
-                                  }))}
-                                  {...fieldChoiceCardProps(rigCard)}
-                                  onAction={onAction}
-                                  onFocus={onFocus}
-                                  onActionContextSelect={onActionContextSelect}
-                                />
-                              );
-                            }}
-                          />
-                        );
-                      })
-                    ) : (
-                      <span
-                        className="rigProgramEmptyPlaceholder"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </div>
-                </div>
-              ))}
+              <ZoneIdentityIcon side="runner" kind="stack" label={t("stack")} />
+              <span>{t("stack")}</span>
+              <strong>{view.own.stackOrRdCount}</strong>
+              <RunnerPileCards
+                count={view.own.stackOrRdCount}
+                displayMode={cardDisplayMode}
+              />
             </div>
-          ) : (
-            <p className="archivesPileEmpty" style={zoneCardsStyle}>
-              {t("emptyRig")}
-            </p>
-          )}
-        </SideZoneFrame>
-      ) : null}
+            <RunnerHeapControl
+              cards={view.own.heapOrArchives}
+              count={view.own.heapOrArchives.length}
+              deck
+              className={pileClass("heap")}
+              displayMode={cardDisplayMode}
+              selectedId={
+                selectedActionContext?.kind === "card"
+                  ? selectedActionContext.id
+                  : null
+              }
+              actionsFor={cardActionsFor}
+              actionLabelForAction={cardActionLabel}
+              actionDisabled={actionDisabled}
+              enrichCard={enrichCard}
+              onAction={onAction}
+              onFocus={onFocus}
+              onActionContextSelect={onActionContextSelect}
+            />
+          </section>
+          {rigZone}
+        </CyberDeck>
+      ) : (
+        <>
+          <SideZoneFrame
+            side="runner"
+            label={t("stack")}
+            countLabel={t("cardCount", { count: view.own.stackOrRdCount })}
+            iconKind="stack"
+            highlighted={zoneHighlighted(activeHighlight, view.side, "stack")}
+            className="runnerStackZone"
+            style={zoneCardsStyle}
+            collapsed={boardZoneCollapsedFor("runner:stack")}
+            onToggleCollapse={() => toggleBoardZoneCollapsed("runner:stack")}
+          >
+            <div
+              className="runnerStackPreview"
+              style={zoneCardsStyle}
+              aria-label={t("stackAria", {
+                count: t("cardCount", { count: view.own.stackOrRdCount }),
+              })}
+            >
+              {view.own.stackOrRdCount > 0 ? (
+                <div className="runnerStackBack" aria-hidden="true">
+                  <span />
+                </div>
+              ) : (
+                <p className="archivesPileEmpty">{t("emptyStack")}</p>
+              )}
+            </div>
+          </SideZoneFrame>
+          <SideZoneFrame
+            side="runner"
+            label={t("heap")}
+            countLabel={t("cardCount", {
+              count: view.own.heapOrArchives.length,
+            })}
+            iconKind="heap"
+            highlighted={zoneHighlighted(activeHighlight, view.side, "heap")}
+            className="runnerHeapZone"
+            style={zoneCardsStyle}
+            collapsed={boardZoneCollapsedFor("runner:heap")}
+            onToggleCollapse={() => toggleBoardZoneCollapsed("runner:heap")}
+            collapseLabel={t("heap")}
+          >
+            {view.own.heapOrArchives.length > 0 ? (
+              <div
+                className="runnerHeapOverlapRow"
+                style={
+                  {
+                    ...zoneCardsStyle,
+                    "--zone-stack-visible-steps": String(
+                      Math.max(0, view.own.heapOrArchives.length - 1),
+                    ),
+                  } as CSSProperties
+                }
+              >
+                {view.own.heapOrArchives.map((card) => {
+                  const displayCard = enrichCard(card);
+                  return (
+                    <CardView
+                      key={card.instanceId}
+                      card={displayCard}
+                      compact
+                      displayMode={cardDisplayMode}
+                      inactiveZone="heap"
+                      selected={
+                        selectedActionContext?.kind === "card" &&
+                        selectedActionContext.id === card.instanceId
+                      }
+                      actions={cardActionsFor(card)}
+                      actionLabelForAction={cardActionLabel}
+                      actionDisabled={actionDisabled}
+                      onAction={onAction}
+                      onFocus={onFocus}
+                      onActionContextSelect={onActionContextSelect}
+                    />
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="archivesPileEmpty" style={zoneCardsStyle}>
+                {t("emptyHeap")}
+              </p>
+            )}
+          </SideZoneFrame>
+          {rigZone}
+        </>
+      )}
     </div>
   );
 }

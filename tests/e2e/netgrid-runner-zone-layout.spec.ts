@@ -28,134 +28,9 @@ const stylesheet = readFileSync(stylesheetUrl, "utf8").replace(
 
 const zoneOrder = ["grip", "stack", "rig", "heap"] as const;
 
-for (const side of ["runner", "corp"]) {
-  test(`playmat Rig grows from the center and wraps toward the Runner for ${side}`, async ({
-    page,
-  }) => {
-    const own = side === "runner";
-    await page.setViewportSize({ width: 2000, height: 900 });
-    await page.setContent(`<section class="boardPanel"><div class="fortColumns"></div>
-      <div class="${own ? "runnerGripHeapLayout" : "opponentRunnerBoardStrip"}">
-        ${own ? '<div class="sideZoneFrame runnerStackZone">Stack</div>' : ""}
-        <div class="sideZoneFrame runner runnerRigZone">
-          <div class="sideZoneLead">Rig</div><div class="sideZoneBody">
-            <div class="rigGroups rigGroupsHorizontal rigGroupsTrack runnerRigZoneGroups">
-              ${["program", "hardware", "resource"].map((type) => `
-                <div class="rigGroup rigGroupHorizontal" style="--cards-min-width:108px">
-                  <div class="rigGroupLead"><h3 class="rigGroupSideLabel">${type}</h3></div>
-                  <div class="cards rigGroupCards rigGroupCardsFull">
-                    <div class="cardSlot" style="height:151px"></div>
-                  </div>
-                </div>`).join("")}
-            </div>
-          </div>
-        </div>
-      </div></section>`);
-    await page.addStyleTag({ content: stylesheet });
-    const rig = page.locator(".runnerRigZone");
-    const centeredWidth = async () => {
-      const box = (await rig.boundingBox())!;
-      expect(box.x + box.width / 2).toBeCloseTo(page.viewportSize()!.width / 2, 0);
-      return box.width;
-    };
-    const compact = await centeredWidth();
-    const groups = rig.locator(".rigGroup");
-    const first = (await groups.first().boundingBox())!;
-    const last = (await groups.last().boundingBox())!;
-    expect(first.y).toBe(last.y);
-    expect((await rig.locator(".sideZoneBody").boundingBox())!.width).toBeCloseTo(
-      last.x + last.width - first.x, 0,
-    );
-    if (own) {
-      const stack = (await page.locator(".runnerStackZone").boundingBox())!;
-      expect(stack.y).toBeGreaterThan(first.y + first.height);
-    }
-    await rig.locator(".rigGroupCards").evaluateAll((rows) => {
-      for (const row of rows) row.append(row.firstElementChild!.cloneNode(true));
-    });
-    expect(await centeredWidth()).toBeGreaterThan(compact);
-    await page.setViewportSize({ width: 390, height: 900 });
-    expect(await centeredWidth()).toBeLessThanOrEqual(390);
-    const rows = await groups.evaluateAll((items) =>
-      items.map((item) => ({
-        type: item.textContent!.trim(),
-        top: item.getBoundingClientRect().top,
-      })).sort((a, b) => a.top - b.top),
-    );
-    expect(new Set(rows.map((row) => row.top)).size).toBe(3);
-    const fromIce = ["program", "hardware", "resource"];
-    expect(rows.map((row) => row.type)).toEqual(own ? fromIce : fromIce.reverse());
-  });
-}
-
-test("playmat centers the Rig and keeps nested hosted programs reachable", async ({
-  page,
-}) => {
-  const card = (name: string) =>
-    `<div class="cardSlot"><button class="card" style="width:108px;height:151px">${name}</button></div>`;
-  const cluster = (name: string, contents: string) => `
-    <div class="runnerHostedCardCluster">${card(name)}
-      <span class="runnerHostedCardConnector">→</span>
-      <div class="runnerHostedCardLane">
-        <div class="runnerHostedCardLaneCards">${contents}</div>
-      </div>
-    </div>`;
-  await page.setViewportSize({ width: 1440, height: 800 });
-  await page.setContent(`<section class="boardPanel"><div class="fortColumns"></div>
-    <div class="runnerGripHeapLayout"><div class="sideZoneFrame runner runnerRigZone">
-      <div class="sideZoneLead">Rig</div><div class="sideZoneBody">
-        <div class="rigGroups rigGroupsHorizontal rigGroupsTrack runnerRigZoneGroups">
-          <div class="rigGroup rigGroupHorizontal" style="--cards-min-width:108px">
-            <div class="rigGroupLead">MU</div><div class="rigGroupCards rigGroupCardsFull">
-              ${cluster("Daemon", card("A") + card("B") + cluster("Nested", card("C")))}
-              ${card("D")}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div></div></section>`);
-  await page.addStyleTag({ content: stylesheet });
-  await page.mouse.move(1, 1);
-  expect(await page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches)).toBe(true);
-  const body = (await page.locator(".sideZoneBody").boundingBox())!;
-  const group = (await page.locator(".rigGroup").boundingBox())!;
-  expect(group.x + group.width / 2).toBeCloseTo(body.x + body.width / 2, 0);
-  const button = (name: string) =>
-    page.getByRole("button", { name, exact: true });
-  const a = (await button("A").boundingBox())!;
-  const b = (await button("B").boundingBox())!;
-  expect(b.y - a.y).toBeGreaterThan(32);
-  expect(b.y - a.y).toBeLessThan(a.height / 2);
-  const topCard = () =>
-    page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.textContent, {
-      x: b.x + 40,
-      y: b.y + 10,
-    });
-  expect(await topCard()).toBe("B");
-  await button("A").hover({ position: { x: 40, y: 12 } });
-  expect(await topCard()).toBe("A");
-  await page.mouse.move(2, 2);
-  await button("A").focus();
-  expect(await topCard()).toBe("A");
-  await page.keyboard.press("Tab");
-  await expect(button("B")).toBeFocused();
-  expect(await topCard()).toBe("B");
-  await button("C").click();
-  await expect(button("C")).toBeFocused();
-  await page.setViewportSize({ width: 390, height: 844 });
-  const narrowA = (await button("A").boundingBox())!;
-  const narrowB = (await button("B").boundingBox())!;
-  expect(
-    narrowB.y >= narrowA.y + narrowA.height ||
-      narrowB.x >= narrowA.x + narrowA.width,
-  ).toBe(true);
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth),
-  ).toBeLessThanOrEqual(390);
-});
 type Zone = (typeof zoneOrder)[number];
 // Production frame hierarchy of the player's own Runner zones.
-async function showRunnerZones(page: Page, playmat = false) {
+async function showRunnerZones(page: Page) {
   const zone = (name: Zone, className: string, width: number) => `
     <div class="sideZoneFrame runner ${className}" data-zone="${name}">
       <div class="sideZoneLead">
@@ -173,11 +48,7 @@ async function showRunnerZones(page: Page, playmat = false) {
   const rig = zone("rig", "runnerRigZone", 1000);
 
   const board = `<div class="runnerGripHeapLayout" data-board>${grip}${stack}${heap}${rig}</div>`;
-  await page.setContent(
-    playmat
-      ? `<section class="boardPanel">${board}<div class="fortColumns"></div></section>`
-      : board,
-  );
+  await page.setContent(board);
   await page.addStyleTag({ content: stylesheet });
 }
 
@@ -390,17 +261,6 @@ test("Corp keeps Stack, Grip and Heap fixed while inspecting the Runner zones", 
     await page.getByText(locale, { exact: true }).click();
     await checkRow();
   }
-});
-
-test(`own playmat centers each row even with a collapsed Rig`, async ({
-  page,
-}) => {
-  await showRunnerZones(page, true);
-  await setCollapsedZones(page, zoneOrder);
-  expectCenteredRows(await zoneGeometry(page));
-  await page.setViewportSize({ width: 390, height: 900 });
-  await setCollapsedZones(page, ["stack", "rig"]);
-  expectCenteredRows(await zoneGeometry(page));
 });
 
 for (const width of [390, 720, 1200]) {
