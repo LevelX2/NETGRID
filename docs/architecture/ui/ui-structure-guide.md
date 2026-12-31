@@ -477,7 +477,7 @@ Passen alle Schächte nebeneinander, stehen die Programme in der Mitte.
 `rig-fit.ts` spart Platz in Stufen und nimmt die erste, die in Breite und
 Höhe passt: volle Karten, gestaffelte Karten, Kartenköpfe mit Namen,
 Namensschilder. Vor der nächsten Stufe verkleinert es die Karten bis auf 65 %
-der Ausgangsgröße oder die höhere eingestellte Untergrenze. Das eigene Rig
+der Ausgangsgröße. Das eigene Rig
 darf 40 % der Fensterhöhe belegen, das gegnerische 30 %, auf dem Handy sind es
 80 %, weil dort ohnehin gescrollt wird. Eine einzelne Kartenreihe ist immer
 erlaubt. Eine Karte mit Aktion bleibt so breit wie die übrigen und verschiebt
@@ -551,13 +551,13 @@ bleiben an ihre Instanz gebunden.
 
 ## Kartengrößen im Spielfeld
 
-Für Hand, Archiv, Stack/Ablage, Forts, Rig und Spezialzonen legt der
-Spieler jeweils eine Unter- und Obergrenze fest. Gleiche Werte behalten
-die feste Skalierung bei. Die Untergrenze beträgt für Handkarten 40 %
-und für die übrigen Bereiche 25 % der Ausgangsgröße. Die Spielmatte
-verkleinert auch die Fortspalten und ordnet bei Bedarf die Run- und
-Einklappknöpfe unter dem Fortnamen an. Die Tooltipgröße bleibt ein
-unabhängiger Einzelwert.
+Zwei Regler legen fest, wie groß Karten höchstens werden: „Spielfeld“ für
+Forts, Archiv, Rig, Stack/Ablage und Spezialzonen, „Handkarten“ für die
+Hand. Bei Platzmangel werden Karten von selbst kleiner, höchstens bis zur
+lesbaren Mindestgröße von 65 % im Spielfeld und 60 % auf der Hand. Die
+Spielmatte verkleinert auch die Fortspalten und ordnet bei Bedarf die Run-
+und Einklappknöpfe unter dem Fortnamen an. Die Größe der Vorschau ist davon
+unabhängig.
 Die Einstellungen werden lokal gespeichert und gelten auch bei der
 Wiedergabe für die dort verwendeten Spielfeldkomponenten.
 
@@ -566,8 +566,7 @@ Reihenzahl und sucht in Schritten von fünf Prozentpunkten die größte
 Größe mit derselben Reihenzahl. Nach jedem nötigen Umbruch darf die
 Darstellung wieder wachsen. Für Gruppen zählen die tatsächlichen
 Kartenplätze einschließlich gehosteter Gruppen. Überstehende Marker
-belegen keinen eigenen Platz. Bei Forts mit Archiv wachsen die beiden
-Skalierungen gemeinsam innerhalb ihrer jeweiligen Grenzen.
+belegen keinen eigenen Platz.
 
 Bei unverändertem Layout behalten Forts, Rig und Ablagen ihre Position,
 auch am unteren und seitlichen Scrollrand. Änderungen innerhalb eines

@@ -49,10 +49,7 @@ import {
 import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
 import type { DisplayVisibleCard } from "../cards/card-view-model";
 import { scoreCardStateBadges } from "../cards/ScoredAgendaState";
-import {
-  CARD_SCALE_PERCENT_MIN,
-  type CardDisplayMode,
-} from "../settings/settings-model";
+import type { CardDisplayMode } from "../settings/settings-model";
 import { ArchivesDualStackLane } from "./ArchivesDualStackLane";
 import { ArchiveServiceBadge } from "./ArchiveServiceBadge";
 import { ActiveHandCards } from "./ActiveHandCards";
@@ -149,19 +146,10 @@ export function ActiveServerGrid({
   const cardActionLabel = useBoardCardActionLabel(view);
   const spareParts = attachedSpareParts(view);
   const fitServers = useFittedRows("board");
-  const board = useScaleBounds("boardPercent");
-  const archive = useScaleBounds("archivePercent");
-  const fortLaneStyle = board.adaptive
-    ? ({
-        ...boardLaneStyle,
-        "--lane-card-scale": `var(--fitted-board-scale, ${board.max / 100})`,
-      } as CSSProperties)
-    : boardLaneStyle;
-  const archiveLaneStyle = {
+  const { max } = useScaleBounds("boardPercent");
+  const fortLaneStyle = {
     ...boardLaneStyle,
-    "--lane-card-scale": archive.adaptive
-      ? `var(--fitted-archive-scale, ${archive.max / 100})`
-      : String(Math.max(CARD_SCALE_PERCENT_MIN / 100, archive.max / 100)),
+    "--lane-card-scale": `var(--fitted-board-scale, ${max / 100})`,
   } as CSSProperties;
   const laneClassName = (lane: {
     kind: "ice" | "root";
@@ -266,7 +254,7 @@ export function ActiveServerGrid({
               longestIceStack,
             );
             const serverLaneStyle = {
-              ...(server.id === "archives" ? archiveLaneStyle : fortLaneStyle),
+              ...fortLaneStyle,
               "--ice-overlap": overlap,
               "--ice-gap": overlap === 0 ? "9px" : "0px",
             } as CSSProperties;

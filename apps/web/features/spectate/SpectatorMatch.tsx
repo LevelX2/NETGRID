@@ -50,7 +50,7 @@ export function SpectatorMatch({
   const { settings, loaded, issue } = useReplayBoardSettings();
   const gameplay = useGameplayPreferences();
   const shell = useShellPreferences();
-  const cardScale = usePersistentCardScaleSettings();
+  const cardScaleSettings = usePersistentCardScaleSettings();
   const chronicleWidth = useChronicleWidthPreference(accountSession);
   const {
     status,
@@ -222,7 +222,7 @@ export function SpectatorMatch({
           ...profileIssues,
           ...gameplay.storageIssues,
           ...shell.storageIssues,
-          ...cardScale.storageIssues,
+          ...cardScaleSettings.storageIssues,
           ...(issue ? [issue] : []),
         ]}
       />
@@ -241,7 +241,7 @@ export function SpectatorMatch({
       {settingsReady && match ? (
         <ReplayBoardProviders
           settings={settings}
-          cardScale={cardScale}
+          cardScale={cardScaleSettings.cardScale}
           phone={phone}
           cardPresentationsById={cardPresentationsById}
         >

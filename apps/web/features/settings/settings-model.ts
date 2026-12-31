@@ -1,5 +1,5 @@
 import {
-  CARD_SCALE_PERCENT_MIN,
+  BOARD_SCALE_PERCENT_MIN,
   CARD_SCALE_PERCENT_MAX,
   CARD_SCALE_PERCENT_STEP,
   HAND_SCALE_PERCENT_MIN,
@@ -17,7 +17,7 @@ export const CARD_TOOLTIP_HOVER_CLOSE_DELAY_MS = 120;
 export const CARD_TOOLTIP_OUTSIDE_CARD_CLICK_CLOSE_DELAY_MS = 450;
 export const CARD_TOOLTIP_PIN_EVENT = "netgrid:card-tooltip-pin";
 export {
-  CARD_SCALE_PERCENT_MIN,
+  BOARD_SCALE_PERCENT_MIN,
   CARD_SCALE_PERCENT_MAX,
   CARD_SCALE_PERCENT_STEP,
   HAND_SCALE_PERCENT_MIN,
@@ -48,27 +48,10 @@ export type CardTooltipSettings = {
   language: CardLanguage;
 };
 
-export const scalableZones = [
-  "handPercent",
-  "archivePercent",
-  "zonePercent",
-  "boardPercent",
-  "rigPercent",
-  "specialZonePercent",
-] as const;
-export type ScalableZone = (typeof scalableZones)[number];
-export type ScaleMinimums = Partial<Record<ScalableZone, number>>;
-
 export type CardScaleSettings = {
-  minimums?: ScaleMinimums;
-  setMinimum?: (zone: ScalableZone, percent: number) => void;
   tooltipPercent: number;
   handPercent: number;
-  archivePercent: number;
-  zonePercent: number;
   boardPercent: number;
-  rigPercent: number;
-  specialZonePercent: number;
 };
 
 export function normalizeCueAutoDismissMs(value: unknown): CueAutoDismissMs {
@@ -145,7 +128,7 @@ export function normalizeActionPanelMode(value: unknown): ActionPanelMode {
 
 export function normalizeCardScalePercent(
   value: unknown,
-  min = CARD_SCALE_PERCENT_MIN,
+  min = BOARD_SCALE_PERCENT_MIN,
   max = CARD_SCALE_PERCENT_MAX,
 ): number {
   const numeric = typeof value === "number" ? value : Number(value);

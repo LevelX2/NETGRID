@@ -916,22 +916,10 @@ function GamePage({
 
   const {
     storageIssues: scaleStorageIssues,
-    minimums,
-    setMinimum,
-    cardTooltipScalePercent,
-    cardHandScalePercent,
-    cardArchiveScalePercent,
-    cardZoneScalePercent,
-    cardBoardScalePercent,
-    cardRigScalePercent,
-    cardSpecialZoneScalePercent,
+    cardScale,
     setCardTooltipScalePercent,
     setCardHandScalePercent,
-    setCardArchiveScalePercent,
-    setCardZoneScalePercent,
     setCardBoardScalePercent,
-    setCardRigScalePercent,
-    setCardSpecialZoneScalePercent,
   } = usePersistentCardScaleSettings();
   const [selectedActionContext, setSelectedActionContext] =
     useState<ActionContext | null>(null);
@@ -3193,12 +3181,7 @@ function GamePage({
   );
 
   const { handCardsStyle, boardLaneStyle, zoneCardsStyle, ownRigCardsStyle } =
-    useBoardCardStyles({
-      cardHandScalePercent,
-      cardZoneScalePercent,
-      cardBoardScalePercent,
-      cardRigScalePercent,
-    });
+    useBoardCardStyles(cardScale);
 
   const audioLab = audioLabEnabled ? (
     <AudioLab
@@ -3215,19 +3198,7 @@ function GamePage({
         setMode={setWindowHoldMode}
         pending={Boolean(session) && !windowHoldReady}
       >
-        <CardScaleSettingsContext.Provider
-          value={{
-            minimums,
-            setMinimum,
-            tooltipPercent: cardTooltipScalePercent,
-            handPercent: cardHandScalePercent,
-            archivePercent: cardArchiveScalePercent,
-            zonePercent: cardZoneScalePercent,
-            boardPercent: cardBoardScalePercent,
-            rigPercent: cardRigScalePercent,
-            specialZonePercent: cardSpecialZoneScalePercent,
-          }}
-        >
+        <CardScaleSettingsContext.Provider value={cardScale}>
           <CatalogCardPresentationsProvider
             value={catalogCardPresentationsById}
           >
@@ -3493,13 +3464,9 @@ function GamePage({
     cardTooltipHoverDelayMs,
     cardTooltipMode,
     cardTooltipLanguage,
-    cardTooltipScalePercent,
-    cardHandScalePercent,
-    cardArchiveScalePercent,
-    cardZoneScalePercent,
-    cardBoardScalePercent,
-    cardRigScalePercent,
-    cardSpecialZoneScalePercent,
+    cardTooltipScalePercent: cardScale.tooltipPercent,
+    cardHandScalePercent: cardScale.handPercent,
+    cardBoardScalePercent: cardScale.boardPercent,
     cardDisplayMode,
     cardLanguage,
     cardImageSourcePreference,
@@ -3532,11 +3499,7 @@ function GamePage({
     onCardTooltipLanguage: setCardTooltipLanguage,
     onCardTooltipScalePercent: setCardTooltipScalePercent,
     onCardHandScalePercent: setCardHandScalePercent,
-    onCardArchiveScalePercent: setCardArchiveScalePercent,
-    onCardZoneScalePercent: setCardZoneScalePercent,
     onCardBoardScalePercent: setCardBoardScalePercent,
-    onCardRigScalePercent: setCardRigScalePercent,
-    onCardSpecialZoneScalePercent: setCardSpecialZoneScalePercent,
     onCardDisplayMode: setCardDisplayMode,
     onCardLanguage: setCardLanguage,
     onCardImageSourcePreference: setCardImageSourcePreference,

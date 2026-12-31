@@ -25,8 +25,7 @@ view.opponent.rig = [
 ];
 
 function renderRig(
-  rigPercent: number,
-  zonePercent: number,
+  boardPercent: number,
   mode: CardDisplayMode,
 ) {
   return renderToStaticMarkup(
@@ -36,11 +35,7 @@ function renderRig(
           value={{
             tooltipPercent: 135,
             handPercent: 100,
-            archivePercent: 100,
-            zonePercent,
-            boardPercent: 100,
-            rigPercent,
-            specialZonePercent: 100,
+            boardPercent,
           }}
         >
           <RunnerRigStrip
@@ -63,23 +58,21 @@ function renderRig(
 describe.each(["placeholder", "text-card", "compact"] as const)(
   "opponent Runner Rig scaling in %s mode",
   (mode) => {
-    it.each([25, 50, 100, 170])(
-      "uses the Rig setting at %i percent independently of Stack/Heap",
-      (rigPercent) => {
-        const expectedWidth = Math.round((108 * rigPercent) / 100);
+    it.each([65, 100, 170])(
+      "uses the board setting at %i percent",
+      (boardPercent) => {
+        const expectedWidth = Math.round((108 * boardPercent) / 100);
 
-        for (const zonePercent of [25, 50, 100, 170]) {
-          const html = renderRig(rigPercent, zonePercent, mode);
-          const rigStyle = markupAttributes(html, "div", "style").find(style => style.includes("--mini-cards-min-width"));
-          expect(rigStyle).toBeDefined();
-          const properties = new Map(rigStyle!.split(";").filter(Boolean).map(property => {
-            const [name, value] = property.split(":");
-            return [name!.trim(), value?.trim()] as const;
-          }));
-          expect(properties.get("--zone-card-scale")).toBe(String(rigPercent / 100));
-          expect(properties.get("--mini-cards-min-width")).toBe(`${expectedWidth}px`);
-          expect(html).toContain('data-testid="known-card"');
-        }
+        const html = renderRig(boardPercent, mode);
+        const rigStyle = markupAttributes(html, "div", "style").find(style => style.includes("--mini-cards-min-width"));
+        expect(rigStyle).toBeDefined();
+        const properties = new Map(rigStyle!.split(";").filter(Boolean).map(property => {
+          const [name, value] = property.split(":");
+          return [name!.trim(), value?.trim()] as const;
+        }));
+        expect(properties.get("--zone-card-scale")).toBe(String(boardPercent / 100));
+        expect(properties.get("--mini-cards-min-width")).toBe(`${expectedWidth}px`);
+        expect(html).toContain('data-testid="known-card"');
       },
     );
   },

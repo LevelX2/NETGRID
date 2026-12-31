@@ -135,38 +135,47 @@ describe("profile preferences", () => {
       }),
     ).toBe(true);
   });
-  it("keeps saved single sizes fixed and fills only absent zones", () => {
-    const partial = parseScaleSettings('{"rigPercent":95,"boardPercent":100}');
-    expect(partial).toMatchObject({ rigPercent: 95, boardPercent: 100 });
-    expect(partial.minimums).toEqual({
-      handPercent: 40,
-      archivePercent: 25,
-      zonePercent: 25,
-      specialZonePercent: 25,
-    });
-    const fixed = { ...DEFAULT_SCALE_SETTINGS, minimums: {}, handPercent: 100 };
-    expect(parseScaleSettings(JSON.stringify(fixed))).toEqual(fixed);
-  });
-  it("keeps small board and hand sizes separate from the preview", () => {
-    const sizes = {
-      minimums: { boardPercent: 25, rigPercent: 25, handPercent: 40 },
+  it("takes over the fort and hand maximum of a profile with sizes per zone", () => {
+    const earlier = {
+      minimums: { boardPercent: 40, rigPercent: 25, handPercent: 40 },
       tooltipPercent: 135,
-      handPercent: 40,
+      handPercent: 90,
       archivePercent: 25,
       zonePercent: 25,
-      boardPercent: 25,
-      rigPercent: 80,
+      boardPercent: 80,
+      rigPercent: 70,
       specialZonePercent: 25,
     };
+    expect(isProfileOptions({ sizes: JSON.stringify(earlier) })).toBe(true);
+    expect(parseScaleSettings(JSON.stringify(earlier))).toEqual({
+      tooltipPercent: 135,
+      handPercent: 90,
+      boardPercent: 80,
+    });
+    expect(
+      parseScaleSettings(
+        JSON.stringify({ ...earlier, handPercent: 40, boardPercent: 25 }),
+      ),
+    ).toMatchObject({ handPercent: 60, boardPercent: 65 });
+    for (const invalid of [
+      { rigPercent: 20 },
+      { minimums: { handPercent: 35 } },
+      { minimums: { boardPercent: 85 } },
+      { extraPercent: 100 },
+    ])
+      expect(
+        isProfileOptions({ sizes: JSON.stringify({ ...earlier, ...invalid }) }),
+      ).toBe(false);
+  });
+  it("raises unreadable sizes to the readable minimum", () => {
+    const sizes = { tooltipPercent: 135, handPercent: 60, boardPercent: 65 };
     expect(parseScaleSettings(JSON.stringify(sizes))).toEqual(sizes);
     expect(isProfileOptions({ sizes: JSON.stringify(sizes) })).toBe(true);
     for (const invalid of [
-      { boardPercent: 20 },
-      { handPercent: 35 },
+      { boardPercent: 60 },
+      { handPercent: 55 },
       { tooltipPercent: 45 },
-      { minimums: { handPercent: 35 } },
-      { minimums: { rigPercent: 20 } },
-      { minimums: { boardPercent: 30 } },
+      { boardPercent: 175 },
     ]) {
       const raw = JSON.stringify({ ...sizes, ...invalid });
       expect(isProfileOptions({ sizes: raw })).toBe(false);

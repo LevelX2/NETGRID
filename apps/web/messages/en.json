@@ -556,17 +556,11 @@
       "seconds": "{seconds, number} s"
     },
     "cardSizes": {
-      "min": "Min.",
-      "max": "Max.",
-      "rangeHelp": "Cards adapt to the available space. Set both sliders to the same value for a fixed size.",
       "title": "Card sizes",
-      "tooltip": "Preview",
+      "board": "Board",
       "hand": "Cards in hand",
-      "archives": "Archives",
-      "stackHeap": "Stack/Heap",
-      "boardRemotes": "Forts except Archives",
-      "rig": "Rig",
-      "specialZones": "Special zones"
+      "tooltip": "Preview",
+      "help": "The slider sets the largest size. When space runs out, cards on the board and in hand shrink on their own."
     },
     "gameplay": {
       "title": "Automatic actions",

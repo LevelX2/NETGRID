@@ -10,7 +10,7 @@ const stylesheet = readFileSync(css, "utf8").replace(
   (_, src: string) => readFileSync(new URL(src, css), "utf8"),
 );
 
-async function renderFortColumns(page: Page, minimum = 70) {
+async function renderFortColumns(page: Page) {
   const result = await build({
     stdin: {
       resolveDir: fileURLToPath(web),
@@ -166,9 +166,9 @@ async function renderFortColumns(page: Page, minimum = 70) {
             >
               <CatalogCardPresentationsProvider value={{722: {displayTitle: "Linie Neun", title: "Line Nine"}}}>
                 <CardScaleSettingsContext.Provider value={{
-                  archivePercent: adaptive ? 120 : 100,
                   boardPercent: adaptive ? 120 : 100,
-                  minimums: adaptive ? { archivePercent: ${minimum}, boardPercent: ${minimum} } : {},
+                  handPercent: 100,
+                  tooltipPercent: 100,
                 }}>
                 <BoardLayoutContext.Provider
                   value={{ phone, runFortRef, iceOverlap, setIceOverlap }}
@@ -426,10 +426,10 @@ test("Corp agenda menu and advancement keep the playmat at the scroll limit", as
   expect(await position()).toEqual(before);
 });
 
-test("Small forts fit together and keep usable run controls", async ({
+test("Crowded forts stay readable and keep usable run controls", async ({
   page,
 }) => {
-  await renderFortColumns(page, 25);
+  await renderFortColumns(page);
   const scroller = page.locator(".fortScroller");
   const chooser = page.locator(".fortNav select");
   await expect(chooser).toBeVisible();
@@ -439,7 +439,6 @@ test("Small forts fit together and keep usable run controls", async ({
   );
   await page.getByRole("button", { name: "Fit", exact: true }).click();
   await page.setViewportSize({ width: 1080, height: 740 });
-  await expect(chooser).toHaveCount(0);
   const forts = scroller.locator("article.server");
   await expect(forts).toHaveCount(9);
   for (const id of ["rd", "archives"]) {
@@ -448,7 +447,7 @@ test("Small forts fit together and keep usable run controls", async ({
       .first();
     await expect
       .poll(async () => (await ice.boundingBox())!.width)
-      .toBeCloseTo(151 * 0.25, 0);
+      .toBeCloseTo(151 * 0.65, 0);
   }
   const { width, height } = (await run.boundingBox())!;
   expect(height).toBeGreaterThanOrEqual(43);
@@ -584,7 +583,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   for (const [width, scale] of [
     [2300, 1.2],
     [1600, 0.9],
-    [1100, 0.7],
+    [1100, 0.65],
   ] as const) {
     await page.setViewportSize({ width, height: 740 });
     await expect
@@ -603,7 +602,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   await fit.click();
   await expect(row.locator("article").first()).toHaveCSS(
     "--lane-card-scale",
-    "1",
+    "0.65",
   );
   await expect(
     row.locator(".serverContextButton > .zoneIdentityIcon"),
@@ -698,6 +697,8 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   ).toBeFocused();
   const changeTarget = page.getByRole("button", { name: "Change target" });
   const hqRoot = row.locator('article[data-server-id="hq"] .rootLane');
+  const wide = page.viewportSize()!;
+  await page.setViewportSize({ width: 620, height: wide.height });
   await chooser.selectOption("r6");
   await expect(hqRoot).not.toBeInViewport();
   await changeTarget.click();
@@ -710,6 +711,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   await expect(hqRoot).toBeInViewport();
   await changeTarget.click();
   await toggleWindow.click();
+  await page.setViewportSize(wide);
 
   const open = row.locator('[data-server-id="r1"] .fortExpand');
   await open.click();

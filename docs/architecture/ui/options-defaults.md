@@ -156,25 +156,29 @@ Aktionen des betroffenen Bereichs gesperrt, bis der erneute Versuch gelingt.
 
 Die Werte für neue Spieler stehen in
 [`apps/web/lib/player-defaults.ts`](../../../apps/web/lib/player-defaults.ts).
-In `DEFAULT_SCALE_SETTINGS` enthält `minimums` die Untergrenzen. Die
-gleichnamigen Felder außerhalb von `minimums` legen die Obergrenzen fest.
-Die Vorschau hat einen festen Wert. `DEFAULT_ACTION_PANEL_MODE` legt fest,
+Die Felder in `DEFAULT_SCALE_SETTINGS` legen fest, wie groß Karten höchstens
+werden. `DEFAULT_ACTION_PANEL_MODE` legt fest,
 ob das Aktionsfenster schwebt (`floating`) oder angedockt ist (`docked`).
 
-| Bereich | Feld | Vorgabe |
-| --- | --- | ---: |
-| Vorschau | `tooltipPercent` | 170 % |
-| Handkarten | `handPercent` | 40–170 % |
-| Archiv | `archivePercent` | 25–50 % |
-| Stack/Ablage | `zonePercent` | 25–70 % |
-| Forts außer Archiv | `boardPercent` | 40–80 % |
-| Rig | `rigPercent` | 25–70 % |
-| Spezialzonen | `specialZonePercent` | 25–100 % |
+| Regler | Gilt für | Feld | Vorgabe | Einstellbar |
+| --- | --- | --- | ---: | ---: |
+| Spielfeld | Forts, Archiv, Rig, Stack/Ablage, Spezialzonen | `boardPercent` | 100 % | 65–170 % |
+| Handkarten | eigene Hand | `handPercent` | 170 % | 60–170 % |
+| Vorschau | Kartenvorschau | `tooltipPercent` | 170 % | 50–170 % |
+
+Im Spielfeld und auf der Hand werden Karten bei Platzmangel von selbst
+kleiner, höchstens bis zum kleinsten einstellbaren Wert. Darunter wären sie
+nicht mehr lesbar. Diese Mindestgrößen stehen in
+`packages/shared/src/profile-options.ts`.
 
 Die Vorgaben gelten auch für Gäste und bestehende Profile, solange die
-jeweilige Einstellung fehlt. Gespeicherte Bereiche und feste Einzelwerte
-bleiben erhalten. Die Tabelle `account_ui_preferences` speichert die
-individuelle Auswahl. Eine Änderung der Vorgaben wird mit dem aktualisierten
+jeweilige Einstellung fehlt. Ältere Profile enthalten für jeden Bereich eine
+Unter- und Obergrenze. Davon gelten die Obergrenzen der Forts (jetzt
+„Spielfeld“) und der Handkarten sowie die Vorschau weiter; zu kleine Werte
+steigen auf die Mindestgröße. Die nächste Änderung einer Kartengröße
+speichert das Profil in der neuen Form.
+
+Die Tabelle `account_ui_preferences` speichert die individuelle Auswahl. Eine Änderung der Vorgaben wird mit dem aktualisierten
 Webclient wirksam und erfordert keine Änderung der Datenbank.
 
 ## Weitere Spieloptionen
@@ -185,11 +189,7 @@ Webclient wirksam und erfordert keine Änderung der Datenbank.
   Hinweisposition: benutzerdefiniert bei 37,56 % horizontal und 55,45 % vertikal.
 - Automatische Corp-Pflichtziehung, Abwurf und Zugende an.
 - Kartenvorschau als Bild auf Englisch, Verzögerung 1 Sekunde.
-  Archiv, Stack/Ablage, Forts, Rig und Spezialzonen lassen sich jeweils
-  von 25 bis 170 % einstellen, Handkarten von 40 bis 170 %.
-  Für die Vorschau gelten 50 bis 170 %. Alle Regler haben eine Schrittweite
-  von 5 Prozentpunkten.
-  Ein bisher gespeicherter Einzelwert gilt für beide Grenzen.
+  Alle Größenregler haben eine Schrittweite von 5 Prozentpunkten.
 - Kartendarstellung `placeholder`, Kartensprache Englisch, bevorzugte Bildquelle
   NETGRID (`cardImageSourcePreference: netgrid`), Setkennzeichen an,
   Spielchronik „Kurz“. Die gewählte Sprache hat bei der Bildauswahl Vorrang;
@@ -213,14 +213,10 @@ Die Einstellungshooks und `apps/web/features/settings/settings-model.ts`
 legen die weiteren Vorgaben fest. Spiel, Replay und Zuschaueransicht verwenden
 dieselben Kartengrößen. Die Browserwerte werden pro Origin gespeichert.
 
-Die Kartengröße „Archiv“ steuert den gesamten Archivbereich einschließlich
-abgelegter Karten, ICE-Karten und leerer Root-/ICE-Platzhalter. Das gilt für
-beide Spielerseiten im aktiven Spiel und im Replay. Die übrigen Serverbereiche
-verwenden für Root und ICE weiterhin „Forts außer Archiv“.
-
-Die Kartengröße „Rig“ steuert installierte Runnerkarten einschließlich ihrer
-gehosteten Karten in beiden Spielersichten und im Replay. „Stack/Heap“
-verändert diese Karten nicht; die Größenregler bleiben voneinander unabhängig.
+Die Kartengröße „Spielfeld“ steuert alle Karten auf dem Tisch: Forts mit
+Root und ICE, Archiv, Rig einschließlich gehosteter Karten, Stack/Ablage und
+Spezialzonen. Das gilt für beide Spielerseiten im aktiven Spiel, für
+Zuschauer und im Replay.
 
 Die Größe „Vorschau“ gilt für Karten am Spielbrett, in der Chronik und in den
 Deckansichten. Bild-Tooltips skalieren bis 170 Prozent. Die verfügbare

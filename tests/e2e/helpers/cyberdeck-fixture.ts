@@ -19,7 +19,6 @@ export type DeckState = {
   acting?: string[];
   heapActing?: boolean;
   locale?: "de" | "en" | "fr";
-  scale?: { min: number; max: number };
 };
 
 let bundle: Promise<string> | undefined;
@@ -56,7 +55,7 @@ function script() {
           window.showDeck = (next) => flushSync(() => { select(null); setState(next); });
           const phone = usePhoneBoard();
           const { side, programs = 3, hardware = 2, resources = 2, modules = false,
-            acting = [], heapActing = false, locale = "de", scale = { min: 25, max: 100 } } = state;
+            acting = [], heapActing = false, locale = "de" } = state;
           const card = (id, type, title, more = {}) => ({
             instanceId: id, type, title, known: true, rezzed: true, owner: "runner", definitionId: 597, ...more });
           const row = (type, count) => Array.from({ length: count }, (_, i) =>
@@ -101,9 +100,7 @@ function script() {
           return (
             <IntlProvider locale={locale} messages={{ de, en, fr }[locale]} timeZone="UTC">
               <CatalogCardPresentationsProvider value={{}}>
-                <CardScaleSettingsContext.Provider value={{ boardPercent: 100, archivePercent: 100,
-                  zonePercent: 100, rigPercent: scale.max, handPercent: 100, tooltipPercent: 100,
-                  specialZonePercent: 100, minimums: { rigPercent: scale.min, boardPercent: 25, archivePercent: 25 } }}>
+                <CardScaleSettingsContext.Provider value={{ boardPercent: 100, handPercent: 100, tooltipPercent: 100 }}>
                   <BoardLayoutContext.Provider value={{ phone }}>
                     <output data-testid="done" style={{ position: "fixed", bottom: 0, left: 0 }}>{done}</output>
                     <div className={phone ? "phoneBoard" : ""}><section className="boardPanel">
