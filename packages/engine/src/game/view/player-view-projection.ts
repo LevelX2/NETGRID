@@ -1154,6 +1154,6 @@ export function buildPlayerViewProjection(
   projected.publicEvents = (limit === undefined
     ? state.eventLog
     : limit === 0 ? [] : state.eventLog.slice(-limit)
-  ).map(event => toPublicEventForSide(event, side));
+  ).map(event => toPublicEventForSide(event, side, options.publicTable === true));
   return projected;
 }

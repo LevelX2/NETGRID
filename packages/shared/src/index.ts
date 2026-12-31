@@ -438,7 +438,8 @@ export type {
   FirstDamageDrawFrame,
 } from "./execution-stack";
 export { sameScopedExposureOrigin, sameScopedExposureCursor, sameScopedExposureSlot, sameScopedExposureSlots, sameScopedExposureSelection } from "./game-state";
-export type { GameState, ScopedExposureOrigin, ScopedExposureBatch, ScopedExposureSlot, AiTurnPlanRandomDrawRecord, RunnerTagAvoidanceSource, RunnerTagAvoidanceGrant, RunnerTagAvoidanceState } from "./game-state";
+export type { ScopedExposureOrigin, ScopedExposureSlot } from "./pending-choices";
+export type { GameState, ScopedExposureBatch, AiTurnPlanRandomDrawRecord, RunnerTagAvoidanceSource, RunnerTagAvoidanceGrant, RunnerTagAvoidanceState } from "./game-state";
 export {
   CORP_ROOT_REZ_CREDIT_OUTCOME_QUOTE_SCHEMA_VERSION,
   type CorpRootRezCreditOutcomeQuote,

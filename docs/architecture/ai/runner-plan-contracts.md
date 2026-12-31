@@ -377,10 +377,14 @@ Informationsrouten bleiben separat bewertbar.
 
 Für den Zugriffsersatz durch Abriss gerezzter Fort-ICE bindet die Engine
 den Make-Run-Effekt an die konkrete Startaktion, das Ziel, die aktuell
-gerezzten ICE und die fälligen Tags. Die Runbewertung erhält daraus den
-möglichen Abrisswert, den Eventpreis und den Standardaufwand zur
-Tag-Bereinigung. Die absehbare Ersparnis stammt aus einer weiteren
-bekannten Durchquerung. Die Auswertung schreibt keine späteren unbekannten
+zulässigen gerezzten ICE und die fälligen Tags. Die Anzahl kann trotz sichtbarer
+gerezzter ICE null sein (Fortschutz). Aktionsquote und aktuelle Runquote
+prüfen die gebundene Anzahl gegen die sichtbare Obergrenze, nicht auf
+Gleichheit. Eine Teilmenge ohne Zielidentitäten belegt keinen vollständig
+freien Folgepfad. Die Runbewertung erhält nur bei vollständiger Deckung den
+belegten ICE-Pfadaufwand ohne gesonderte Run-Maut als mögliche Ersparnis,
+vergleicht Eventpreis und Standardaufwand zur Tag-Bereinigung und lässt
+sonstige Run-Kosten und Folge-Rezzes offen. Die Auswertung schreibt keine späteren unbekannten
 Rezzes oder mehrere zukünftige Läufe gut. Der ersetzte Zugriff erhält
 keinen Agenda-, Multiaccess- oder Contestwert.
 

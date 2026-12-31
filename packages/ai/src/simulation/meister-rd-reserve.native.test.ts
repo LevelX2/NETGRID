@@ -209,18 +209,31 @@ it.each([
       });
       state = install.state;
       for (let i = 0; i < 2; i++) state = step().state;
-      expect(state.cardInstances[agenda]!.advancementCounters).toBe(2);
-      state = play(state, read(state, "corp", "end_turn"));
-      state = play(state, read(state, "runner", "start_run", undefined, fort));
-      state = defendRun(state, fortIce);
-      state = play(state, read(state, "runner", "start_run", undefined, "rd"));
-      state = defendRun(state, rdIce, funded);
+      expect(state.cardInstances[agenda]!.advancementCounters).toBe(
+        funded ? 2 : 1,
+      );
+      const bothRuns = (s: typeof state, activate: boolean) => {
+        s = play(s, read(s, "corp", "end_turn"));
+        s = play(s, read(s, "runner", "start_run", undefined, fort));
+        s = defendRun(s, fortIce);
+        s = play(s, read(s, "runner", "start_run", undefined, "rd"));
+        return defendRun(s, rdIce, activate);
+      };
+      state = bothRuns(state, true);
       if (funded) {
         expect(state.corp.credits).toBe(3);
         state = passRunnerAndDraw(state);
         for (let i = 0; i < 4; i++) state = step().state;
         expect(state.corp.scoreArea).toContain(agenda);
       } else {
+        expect(state.corp.credits).toBe(4);
+        verifyReplay(start, state);
+        // Advancing twice instead of saving loses the second stop.
+        releaseAiMatchRuntime(start.matchId);
+        state = install.state;
+        for (let i = 0; i < 2; ++i)
+          state = play(state, read(state, "corp", "advance_card", agenda));
+        state = bothRuns(state, false);
         expect(state.corp.credits).toBe(6);
         expect(state.cardInstances[rdIce]!.rezzed).toBe(false);
       }

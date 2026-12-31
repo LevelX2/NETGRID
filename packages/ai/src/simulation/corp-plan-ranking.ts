@@ -103,6 +103,15 @@ export type Price = {
     handTempo?: ReturnType<typeof import("./corp-hand-outlook").preparedHand>;
     fort?: import("./corp-fort-opportunity").FortReceipt;
     total: number;
+    excluded?: {
+      reason: string;
+      measuredPeak?: true;
+      attack: Price["attack"];
+      components: Price["components"];
+      protected?: boolean;
+      contested?: NonNullable<Price["contested"]>;
+      hqTransfer?: NonNullable<Price["hqTransfer"]>;
+    };
     hold?: Hold;
     schedule?: import("./corp-score-schedule").ScoreSchedule;
     development?: ReturnType<typeof priceDevelopment>["development"];
@@ -524,10 +533,24 @@ export function compareEconomicTie(tied: Price[], prior: Price) {
   };
 }
 
+// Changing which end may represent a binding cannot erase the original
+// evidence for holding the same agenda. holdingWindows uses these clocks.
+function measuredHold(row: Price): Price {
+  const peak = row.endings?.find((end) => end.excluded?.measuredPeak);
+  if (!peak?.excluded) return row;
+  return {
+    index: row.index,
+    total: peak.total,
+    components: peak.excluded.components,
+    attack: peak.excluded.attack,
+    ...(peak.hold ? { hold: peak.hold } : {}),
+  };
+}
+
 function contestedRisk(winner: Price, prior: Price, rows: readonly Price[]) {
   // The actual incumbent and all equally best holds retain their guard.
   let risk = compareRisk(winner, prior);
-  const holds = rows.filter((r) => holdingWindow(winner, r));
+  const holds = rows.map(measuredHold).filter((r) => holdingWindow(winner, r));
   const bestHold = Math.max(...holds.map((r) => r.total));
   for (const held of holds) {
     if (!risk.allowed) break;
@@ -1259,6 +1282,7 @@ export function placementTie(
   prior: Price,
   rows: Price[] = tied,
   choice?: TurnChoice,
+  preStage2 = false,
 ) {
   const old = prior.placement;
   if (
@@ -1279,7 +1303,7 @@ export function placementTie(
         !r.advanceProject &&
         !r.hqTransfer &&
         !r.schedule &&
-        r.fort?.status !== "open" &&
+        (preStage2 || r.fort?.status !== "open") &&
         !r.components.fort &&
         !r.preparation,
     )
@@ -1535,7 +1559,12 @@ function scoreMargin(row: Price) {
 // Apply only after the specialised comparisons. A tie between better
 // alternatives cannot promote a worse recommendation. A tied incumbent
 // retains its plan unless an equivalent cash or ICE line frees more money.
-export function fundedTurnTie(tied: Price[], prior: Price, choice: TurnChoice) {
+export function fundedTurnTie(
+  tied: Price[],
+  prior: Price,
+  choice: TurnChoice,
+  preStage2 = false,
+) {
   if (tied.length < 2) return;
   const { options, bindings } = choice;
   const base = options[prior.index]!.outlook;
@@ -1587,6 +1616,7 @@ export function fundedTurnTie(tied: Price[], prior: Price, choice: TurnChoice) {
   // investment for its own sake cannot decide this comparison.
   const site = viable[0]!.fort;
   const commonUse =
+    !preStage2 &&
     site?.status === "protected" &&
     site.earlier > 0 &&
     viable.every(
@@ -1653,122 +1683,45 @@ export function fundedTurnTie(tied: Price[], prior: Price, choice: TurnChoice) {
   };
 }
 
-export function rankCorpPlans(
-  rows: Price[],
-  reference: number,
-  pointsNeeded?: number,
-  centralOptions?: readonly CentralOption[],
-  iceAt?: IceAt,
-  independentActions = false,
-  soleRd = false,
-  reviewedIndex?: number,
-  freeComparison = false,
-  turn?: TurnChoice,
-  commands?: readonly number[],
-): {
-  reason: string;
-  rdRace?: true;
-  rows: Price[];
-  leaders: number[];
+type SwitchContext = {
+  pointsNeeded?: number | undefined;
+  centralOptions?: readonly CentralOption[] | undefined;
+  ending?: CentralOption | undefined;
+  independentActions?: boolean;
+  freeComparison?: boolean;
+  soleRd?: boolean;
+};
+
+type SwitchReview = {
+  reason: "change" | "unfunded" | "increased_risk" | "hq_transfer_unproved";
   risk?: ReturnType<typeof compareRisk>;
-  tieBreak?: NonNullable<
-    ReturnType<
-      | typeof centralTie
-      | typeof transferSiteTie
-      | typeof scoreRezTie
-      | typeof fundedRdTie
-      | typeof preparedFortTie
-      | typeof continuationTie
-      | typeof placementTie
-      | typeof preparedHandTie
-      | typeof fundedSearchTie
-      | typeof protectedAdvanceTie
-      | typeof fundedTurnTie
-    > | NonNullable<ReturnType<typeof protectedScoreInsteadOfSearch>>["tie"]
-  >;
+  rdRace?: true;
   beyondVictory?: { pointsNeeded: number };
   removesCentralLoss?: { pointsNeeded: number };
-  economicTie?: NonNullable<ReturnType<typeof compareEconomicTie>>;
-  transferRiskExcluded?: { index: number; reason: string }[];
-} {
-  const prior = rows.find((row) => row.index === reference);
-  if (
-    !prior ||
-    rows.length < 2 ||
-    rows.some(
-      (r, i) =>
-        !Number.isSafeInteger(r.index) ||
-        r.index < 0 ||
-        (i > 0 && r.index <= rows[i - 1]!.index) ||
-        !Number.isFinite(r.total) ||
-        !Number.isFinite(r.attack.exposure) ||
-        !Number.isFinite(r.attack.maximum),
-    )
-  )
-    throw Error("corp_competition:invalid_prices");
-  const transfer = transferRankingRows(rows, reference);
-  const tied = leadingCommandPrices(transfer.eligible, reference, commands);
-  const followUp =
-    independentActions && !soleRd ? fundedRdTie(tied) : undefined;
-  const strategicTie =
-    followUp ??
-    preparedFortTie(tied, prior) ??
-    (freeComparison && independentActions && !soleRd
-      ? preparedHandTie(tied, prior)
-      : undefined) ??
-    (tied.length > 1 && centralOptions && !tied.includes(prior)
-      ? (centralTie(
-          tied,
-          prior,
-          centralOptions,
-          independentActions && !soleRd,
-          iceAt,
-        ) ?? transferSiteTie(tied, prior, centralOptions, iceAt))
-      : independentActions && tied.length > 1
-        ? scoreRezTie(tied, prior)
-        : undefined);
-  const economicTie =
-    independentActions && tied.length > 1 && !strategicTie
-      ? compareEconomicTie(tied, prior)
-      : undefined;
-  const tieBreak =
-    strategicTie ??
-    (!economicTie && freeComparison && independentActions && !soleRd
-      ? (continuationTie(tied, prior, reviewedIndex) ??
-        placementTie(tied, prior, rows, turn) ??
-        (turn && fundedTurnTie(tied, prior, turn)))
-      : undefined);
-  const leaders = tieBreak
-    ? [tieBreak.selected]
-    : economicTie
-      ? [economicTie.selected]
-      : tied.map((r) => r.index);
-  const order = {
-    rows,
-    leaders,
-    ...(transfer.excluded.length
-      ? { transferRiskExcluded: transfer.excluded }
-      : {}),
-    ...(tieBreak ? { tieBreak } : {}),
-    ...(economicTie ? { economicTie } : {}),
-  };
-  if (leaders.length !== 1) return { reason: "tie", ...order };
-  const winner = tied.find((row) => row.index === leaders[0])!;
-  if (winner === prior) return { reason: "reference", ...order };
+};
+
+// An excluded endpoint can still be evidence against a contested install.
+// Always check the full set of holds, before grouping equivalent commands.
+export function reviewPlanSwitch(
+  winner: Price,
+  prior: Price,
+  rows: readonly Price[],
+  { pointsNeeded, centralOptions, independentActions, soleRd, freeComparison, ending }: SwitchContext,
+): SwitchReview {
   if (winner.hqTransfer === "unproved")
-    return { reason: "hq_transfer_unproved", ...order };
+    return { reason: "hq_transfer_unproved" };
   if (winner.protected === false) {
-    if (!winner.contested) return { reason: "unfunded", ...order };
+    if (!winner.contested) return { reason: "unfunded" };
     const risk = contestedRisk(winner, prior, rows);
     const reason = risk.allowed
       ? "change"
       : risk.reason === "shortfall"
         ? "unfunded"
         : "increased_risk";
-    return { reason, risk, ...order };
+    return { reason, risk };
   }
   if (soleRd && acceptsRdRace(winner, prior))
-    return { reason: "change", rdRace: true, ...order };
+    return { reason: "change", rdRace: true };
   const before = prior.attack,
     after = winner.attack;
   // A larger theoretical haul beyond victory is not a second loss.
@@ -1807,7 +1760,7 @@ export function rankCorpPlans(
     winner.total > prior.total &&
     centralOptions &&
     [winner, prior].every((row) => {
-      const offer = centralOptions[row.index];
+      const offer = row === winner && ending ? ending : centralOptions[row.index];
       return (
         offer?.provider === "defense" &&
         offer.investment === "install_card" &&
@@ -1821,7 +1774,6 @@ export function rankCorpPlans(
     return {
       reason: "change",
       removesCentralLoss: { pointsNeeded: pointsNeeded! },
-      ...order,
     };
   const increased =
     (after.maximum > before.maximum && !beyondVictory) ||
@@ -1830,6 +1782,141 @@ export function rankCorpPlans(
   return {
     reason: increased ? "increased_risk" : "change",
     ...(beyondVictory ? { beyondVictory: { pointsNeeded } } : {}),
-    ...order,
   };
+}
+
+// A blocked high score cannot veto a separate, proved improvement. When
+// none exists, preserve the original veto and its concrete evidence. The
+// transfer check also applies outside Maestro's free comparison.
+export function eligiblePlanPrices(
+  rows: Price[],
+  reference: number,
+  comparison?: SwitchContext,
+) {
+  const transfer = transferRankingRows(rows, reference);
+  const prior = rows.find((row) => row.index === reference);
+  const rejected: { index: number; reason: string }[] = [];
+  if (!prior || !comparison) return { ...transfer, rejected };
+  const eligible = transfer.eligible.filter((row) => {
+    if (row.total <= prior.total + 1e-9) return true;
+    const review = reviewPlanSwitch(row, prior, rows, comparison);
+    if (review.reason === "change") return true;
+    rejected.push({ index: row.index, reason: review.reason });
+    return false;
+  });
+  if (!eligible.some((row) => row.total > prior.total + 1e-9))
+    return { ...transfer, rejected: [] };
+  return { ...transfer, eligible, rejected };
+}
+
+export function rankCorpPlans(
+  rows: Price[],
+  reference: number,
+  pointsNeeded?: number,
+  centralOptions?: readonly CentralOption[],
+  iceAt?: IceAt,
+  independentActions = false,
+  soleRd = false,
+  reviewedIndex?: number,
+  freeComparison = false,
+  turn?: TurnChoice,
+  commands?: readonly number[],
+  preStage2 = false,
+): {
+  reason: string;
+  rdRace?: true;
+  rows: Price[];
+  leaders: number[];
+  risk?: ReturnType<typeof compareRisk>;
+  tieBreak?: NonNullable<
+    ReturnType<
+      | typeof centralTie
+      | typeof transferSiteTie
+      | typeof scoreRezTie
+      | typeof fundedRdTie
+      | typeof preparedFortTie
+      | typeof continuationTie
+      | typeof placementTie
+      | typeof preparedHandTie
+      | typeof fundedSearchTie
+      | typeof protectedAdvanceTie
+      | typeof fundedTurnTie
+    > | NonNullable<ReturnType<typeof protectedScoreInsteadOfSearch>>["tie"]
+  >;
+  beyondVictory?: { pointsNeeded: number };
+  removesCentralLoss?: { pointsNeeded: number };
+  economicTie?: NonNullable<ReturnType<typeof compareEconomicTie>>;
+  transferRiskExcluded?: { index: number; reason: string }[];
+  switchExcluded?: { index: number; reason: string }[];
+  switchThreshold?: number;
+} {
+  const prior = rows.find((row) => row.index === reference);
+  if (
+    !prior ||
+    rows.length < 2 ||
+    rows.some(
+      (r, i) =>
+        !Number.isSafeInteger(r.index) ||
+        r.index < 0 ||
+        (i > 0 && r.index <= rows[i - 1]!.index) ||
+        !Number.isFinite(r.total) ||
+        !Number.isFinite(r.attack.exposure) ||
+        !Number.isFinite(r.attack.maximum),
+    )
+  )
+    throw Error("corp_competition:invalid_prices");
+  const context = { pointsNeeded, centralOptions, independentActions, soleRd, freeComparison };
+  const compare = freeComparison && !preStage2 && !soleRd;
+  const pool = eligiblePlanPrices(rows, reference, compare ? context : undefined);
+  const tied = leadingCommandPrices(pool.eligible, reference, commands);
+  const followUp =
+    independentActions && !soleRd ? fundedRdTie(tied) : undefined;
+  const strategicTie =
+    followUp ??
+    preparedFortTie(tied, prior) ??
+    (freeComparison && independentActions && !soleRd
+      ? preparedHandTie(tied, prior)
+      : undefined) ??
+    (tied.length > 1 && centralOptions && !tied.includes(prior)
+      ? (centralTie(
+          tied,
+          prior,
+          centralOptions,
+          independentActions && !soleRd,
+          iceAt,
+        ) ?? transferSiteTie(tied, prior, centralOptions, iceAt))
+      : independentActions && tied.length > 1
+        ? scoreRezTie(tied, prior)
+        : undefined);
+  const economicTie =
+    independentActions && tied.length > 1 && !strategicTie
+      ? compareEconomicTie(tied, prior)
+      : undefined;
+  const tieBreak =
+    strategicTie ??
+    (!economicTie && freeComparison && independentActions && !soleRd
+      ? (continuationTie(tied, prior, reviewedIndex) ??
+        placementTie(tied, prior, rows, turn, preStage2) ??
+        (turn && fundedTurnTie(tied, prior, turn, preStage2)))
+      : undefined);
+  const leaders = tieBreak
+    ? [tieBreak.selected]
+    : economicTie
+      ? [economicTie.selected]
+      : tied.map((r) => r.index);
+  const order = {
+    rows,
+    leaders,
+    ...(pool.excluded.length ? { transferRiskExcluded: pool.excluded } : {}),
+    ...(pool.rejected.length ? { switchExcluded: pool.rejected } : {}),
+    ...(compare && prior.centralTarget && prior.attack.terminal && pointsNeeded !== undefined
+      ? { switchThreshold: pointsNeeded }
+      : {}),
+    ...(tieBreak ? { tieBreak } : {}),
+    ...(economicTie ? { economicTie } : {}),
+  };
+  if (leaders.length !== 1) return { reason: "tie", ...order };
+  const winner = tied.find((row) => row.index === leaders[0])!;
+  if (winner === prior) return { reason: "reference", ...order };
+  return { ...reviewPlanSwitch(winner, prior, rows, context), ...order };
 }

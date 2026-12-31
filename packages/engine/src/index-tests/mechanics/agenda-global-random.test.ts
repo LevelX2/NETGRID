@@ -1313,6 +1313,157 @@ describe("V1.9.19 Agenda/Overadvance WIP", () => {
     });
   });
 
+  it("expires native Pox and Fait markers when the last card leaves a fort and its ID is reused", () => {
+    // Controlled starting board; every counter and subsequent move is native.
+    let state = toRunnerTurn(
+      MECHANIC_SMOKE_GAMES.agendaScoring("v1919-fait-remote-counter"),
+    );
+    state.runner.credits = 20;
+    installRunnerProgramForTest(state, 237);
+    addInstalledRunnerProgramForTest(state, 261, "u49_pox");
+    state.runner.memoryUsed += 1;
+    const oldRoot = putCorpRootInRemote(state, 575);
+    const agendaId = moveCorpCardToHq(state, 588);
+    expect(
+      state.corp.servers.find((server) => server.id === "r1")?.root,
+    ).toEqual([oldRoot]);
+    expect(state.poxCountersByServer?.r1).toBeUndefined();
+    expect(state.serverAgendaCostCountersByServer?.r1).toBeUndefined();
+    expect(validateGameState(state).ok).toBe(true);
+    const initial = structuredClone(state);
+    function runThen(trash: boolean) {
+      state = apply(
+        state,
+        "runner",
+        (action) =>
+          action.type === "start_run" && action.payload?.serverId === "r1",
+      );
+      state = passRootRezWindowBeforeAccessIfOpen(state);
+      if (
+        getLegalActions(state, "runner").some(
+          (action) => action.type === "access_card",
+        )
+      )
+        state = apply(
+          state,
+          "runner",
+          (action) => action.type === "access_card",
+        );
+      state = apply(
+        state,
+        "runner",
+        (action) =>
+          action.type === (trash ? "trash_accessed_card" : "decline_trash"),
+      );
+      expect(state.run).toBeUndefined();
+    }
+    runThen(false);
+    expect(state.poxCountersByServer?.r1).toBe(1);
+    expect(state.serverAgendaCostCountersByServer?.r1).toBe(1);
+    for (const side of ["runner", "corp"] as const) {
+      const counters = getPlayerView(state, side).servers.find(
+        (server) => server.id === "r1",
+      )?.counterDisplays;
+      expect(counters).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ id: "pox", amount: 1 }),
+          expect.objectContaining({ id: "agenda_cost_virus", amount: 1 }),
+        ]),
+      );
+    }
+    runThen(true);
+    expect(state.corp.archives).toContain(oldRoot);
+    expect(state.corp.servers.some((server) => server.id === "r1")).toBe(false);
+    const afterCollapse = [
+      state.poxCountersByServer?.r1,
+      state.serverAgendaCostCountersByServer?.r1,
+    ];
+    state = apply(state, "runner", (action) => action.type === "end_turn");
+    while (state.pendingChoice?.source === "discard_phase")
+      state = applyChoice(
+        state,
+        state.pendingChoice.side,
+        state.pendingChoice.options[0]!.id,
+      );
+    state = apply(state, "corp", (action) => action.type === "mandatory_draw");
+    state = apply(
+      state,
+      "corp",
+      (action) =>
+        action.type === "install_card" &&
+        action.source === agendaId &&
+        action.payload?.serverId === "new_remote" &&
+        action.payload?.placement === "root",
+    );
+    expect(
+      state.corp.servers.find((server) => server.id === "r1")?.root,
+    ).toEqual([agendaId]);
+    expect(validateGameState(state).ok).toBe(true);
+    const replay = replayEvents(
+      initial,
+      state.eventLog.slice(initial.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    if (!replay.ok) throw Error("Fort lifecycle replay failed");
+    expect(hashState(replay.state)).toBe(hashState(state));
+    // Replay intentionally retains the actual journal anchor and new events,
+    // not the pre-anchor history. Compare the same explicit replay window.
+    const matchingReplayFrame = {
+      ...state,
+      eventLog: state.eventLog.slice(initial.eventLog.length - 1),
+    };
+    expect(replay.state.eventLog).toEqual(matchingReplayFrame.eventLog);
+    expect(replay.state.randomDrawRecords).toEqual(state.randomDrawRecords);
+    for (const side of ["runner", "corp"] as const)
+      expect(getPlayerView(replay.state, side)).toEqual(
+        getPlayerView(matchingReplayFrame, side),
+      );
+    const knownAgenda = getPlayerView(state, "corp")
+      .servers.find((server) => server.id === "r1")!
+      .root.find((card) => card.instanceId === agendaId)!;
+    const visibleCounters = (["runner", "corp"] as const).map(
+      (side) =>
+        getPlayerView(state, side)
+          .servers.find((server) => server.id === "r1")
+          ?.counterDisplays?.filter(
+            (counter) =>
+              counter.id === "pox" || counter.id === "agenda_cost_virus",
+          ) ?? [],
+    );
+    // Compare the same legal install with an unburdened new fort. This
+    // companion adds only a known HQ ICE if needed; not another played game.
+    const quoteState = structuredClone(state);
+    const iceId = addCorpCardToHqForTest(quoteState, 450, "u49_ice_quote");
+    const offers = getLegalActions(quoteState, "corp");
+    const reuseOffer = offers.find(
+      (action) =>
+        action.type === "install_card" &&
+        action.source === iceId &&
+        action.payload?.serverId === "r1" &&
+        action.payload?.placement === "ice",
+    );
+    const newOffer = offers.find(
+      (action) =>
+        action.type === "install_card" &&
+        action.source === iceId &&
+        action.payload?.serverId === "new_remote" &&
+        action.payload?.placement === "ice",
+    );
+    expect(reuseOffer).toBeDefined();
+    expect(newOffer).toBeDefined();
+    expect(afterCollapse).toEqual([undefined, undefined]);
+    expect(state.poxCountersByServer?.r1).toBeUndefined();
+    expect(state.serverAgendaCostCountersByServer?.r1).toBeUndefined();
+    expect(visibleCounters).toEqual([[], []]);
+    expect(knownAgenda.advancementRequirement).toBe(3);
+    expect(knownAgenda.agendaDifficultyModifier ?? 0).toBe(0);
+    expect(reuseOffer!.costs).toEqual(newOffer!.costs);
+    const availableCredits = quoteState.corp.credits;
+    const installed = apply(quoteState, "corp", (action) => action.actionId === reuseOffer!.actionId);
+    expect(installed.corp.credits).toBe(availableCredits);
+    expect(installed.corp.servers.find((server) => server.id === "r1")?.ice).toContain(iceId);
+  });
+
   it("binds Fait Accompli counters to the successful remote fort and raises only that agenda difficulty", () => {
     let state = toRunnerTurn(
       MECHANIC_SMOKE_GAMES.agendaScoring("v1919-fait-remote-counter"),

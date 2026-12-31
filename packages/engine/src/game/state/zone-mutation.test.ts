@@ -304,6 +304,111 @@ describe("zone-mutation", () => {
     expect(current.spyCountersByServer?.r2).toBeUndefined();
   });
 
+  it.each(["both", "pox", "fait", "none"] as const)(
+    "expires only the removed fort's Pox/Fait buckets (%s)",
+    (pool) => {
+      // Controlled lifecycle fixture; the native run integration is tested separately.
+      const current = state();
+      current.corp.servers.unshift({
+        id: "hq",
+        kind: "hq",
+        label: "HQ",
+        ice: [],
+        root: [],
+      });
+      const empty = createRemote(current);
+      const withPox = pool === "both" || pool === "pox";
+      const withFait = pool === "both" || pool === "fait";
+      if (withPox)
+        current.poxCountersByServer = { hq: 3, r1: 4, [empty.id]: 2 };
+      if (withFait)
+        current.serverAgendaCostCountersByServer = {
+          hq: 1,
+          r1: 5,
+          [empty.id]: 2,
+        };
+      current.spyCountersByServer = { hq: 3, r1: 4, [empty.id]: 2 };
+      const type = PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES[0]!;
+      current.purgeableRunnerVirusCounters = {
+        corp: { [type]: 4 },
+        servers: { r1: { [type]: 3 }, [empty.id]: { [type]: 2 } },
+        effects: {
+          global: { counterType: type, amount: 1 },
+          preserved: { counterType: type, amount: 2, serverId: "r1" },
+          removed: { counterType: type, amount: 2, serverId: empty.id },
+        },
+      };
+      current.run = { attackedServerId: empty.id } as NonNullable<
+        GameState["run"]
+      >;
+      cleanupEmptyRemotes(current);
+      expect(
+        current.corp.servers.some((server) => server.id === empty.id),
+      ).toBe(true);
+      expect(current.poxCountersByServer?.[empty.id]).toBe(
+        withPox ? 2 : undefined,
+      );
+      expect(current.serverAgendaCostCountersByServer?.[empty.id]).toBe(
+        withFait ? 2 : undefined,
+      );
+      delete current.run;
+      current.runnerRunDestinationLock = { serverId: empty.id } as NonNullable<
+        GameState["runnerRunDestinationLock"]
+      >;
+      cleanupEmptyRemotes(current);
+      expect(
+        current.corp.servers.some((server) => server.id === empty.id),
+      ).toBe(true);
+      expect(current.poxCountersByServer?.[empty.id]).toBe(
+        withPox ? 2 : undefined,
+      );
+      expect(current.serverAgendaCostCountersByServer?.[empty.id]).toBe(
+        withFait ? 2 : undefined,
+      );
+      delete current.runnerRunDestinationLock;
+      current.corpUpgradeExchange = {
+        serverId: empty.id,
+        stage: "install",
+      } as NonNullable<GameState["corpUpgradeExchange"]>;
+      cleanupEmptyRemotes(current);
+      expect(
+        current.corp.servers.some((server) => server.id === empty.id),
+      ).toBe(true);
+      expect(current.poxCountersByServer?.[empty.id]).toBe(
+        withPox ? 2 : undefined,
+      );
+      expect(current.serverAgendaCostCountersByServer?.[empty.id]).toBe(
+        withFait ? 2 : undefined,
+      );
+      delete current.corpUpgradeExchange;
+      cleanupEmptyRemotes(current);
+      cleanupEmptyRemotes(current);
+      expect(
+        current.corp.servers.some((server) => server.id === empty.id),
+      ).toBe(false);
+      expect(current.poxCountersByServer).toEqual(
+        withPox ? { hq: 3, r1: 4 } : undefined,
+      );
+      expect(current.serverAgendaCostCountersByServer).toEqual(
+        withFait ? { hq: 1, r1: 5 } : undefined,
+      );
+      expect(current.spyCountersByServer).toEqual({ hq: 3, r1: 4 });
+      expect(current.purgeableRunnerVirusCounters).toEqual({
+        corp: { [type]: 4 },
+        servers: { r1: { [type]: 3 } },
+        effects: {
+          global: { counterType: type, amount: 1 },
+          preserved: { counterType: type, amount: 2, serverId: "r1" },
+        },
+      });
+      expect(createRemote(current).id).toBe(empty.id);
+      expect(current.poxCountersByServer?.[empty.id]).toBeUndefined();
+      expect(
+        current.serverAgendaCostCountersByServer?.[empty.id],
+      ).toBeUndefined();
+    },
+  );
+
   it.each([0, 2])(
     "removes only collapsed-fort virus pools and effects, including a %i-counter bucket",
     (amount) => {

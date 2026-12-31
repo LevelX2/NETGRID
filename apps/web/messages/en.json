@@ -5314,6 +5314,7 @@
       "forced_start_run": "start a run on {server}",
       "forced_start_run_remote": "start a run on a remote server",
       "forced_play_or_install_card": "reveal and play or install a random card from hand",
+      "forced_revealed_card": "show “{card}” to the Corp and play or install it if possible",
       "skivviss": "{subject}: drew {amount} {amount, select, 1 {additional card} other {additional cards}} at the start of the turn through {source}.",
       "skivvissCounters": "Reason: {amount} Skivviss counters on the Corp.",
       "automaticRez": "{source} was automatically rezzed.",

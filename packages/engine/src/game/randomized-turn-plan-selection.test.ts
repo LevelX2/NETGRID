@@ -4,6 +4,7 @@ import {
   type GameState,
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
+import { reorderObjectKeys } from "../test-fixtures/reorder-object-keys.test-support";
 
 import {
   applyAction,
@@ -74,6 +75,11 @@ describe("Engine-randomized TurnPlan selection", () => {
       "opening-rush:test",
     );
 
+    const reordered = applyRandomizedTurnPlanSelection(initial, {
+      kind: "engine_randomized_turn_plan_selection",
+      quote: reorderObjectKeys(quoted.quote),
+    });
+    expect(reordered).toEqual(applied);
     const replay = replayGameEvents(initial, [applied.event]);
     expect(replay.ok).toBe(true);
     expect(replay.actualFinalStateHash).toBe(applied.stateHash);
@@ -118,6 +124,7 @@ describe("Engine-randomized TurnPlan selection", () => {
     altered.candidates[0]!.weight++;
     for (const quote of [
       altered,
+      { ...quoted.quote, candidates: [...quoted.quote.candidates].reverse() },
       { ...quoted.quote, stateVersion: state.stateVersion - 1 },
       { ...quoted.quote, legalActions: getLegalActions(state, "corp") },
     ]) {
@@ -127,6 +134,8 @@ describe("Engine-randomized TurnPlan selection", () => {
       });
       expect(result.ok).toBe(false);
       expect(result.state).toBe(state);
+      expect(result.state).toEqual(snapshot);
+      expect(state).toEqual(snapshot);
     }
     expect(state).toEqual(snapshot);
   });

@@ -1,6 +1,11 @@
 import type { CorpTurnOption } from "@netgrid/engine";
 
-export type CorpSearchMethod = "reference" | "uniform" | "guided";
+// Both H baselines use the regular search. Only the two trials below
+// construct a new schedule for the free comparison.
+export type CorpSearchMethod =
+  | "pre_stage_2"
+  | "reference"
+  | CorpSearchPlan["method"];
 
 type SearchGroup = {
   partition: string;
@@ -13,7 +18,7 @@ type SearchGroup = {
 // Each admitted binding refines the planner partition. No equivalence
 // between two plans, recipients or costs is inferred from a shared command.
 export type CorpSearchPlan = {
-  method: Exclude<CorpSearchMethod, "reference">;
+  method: "uniform" | "guided";
   groups: SearchGroup[];
 };
 export type Refinement = "funding" | "protection" | "score" | "income";

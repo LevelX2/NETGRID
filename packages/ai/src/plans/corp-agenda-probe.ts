@@ -44,6 +44,8 @@ export type CorpAgendaComparison = {
 };
 
 export type CorpAgendaProbe = {
+  /** The original Defense offer, before the selected strategy replaces its frame. */
+  iceRecommendation?: import("./corp-protection-allocation").CorpProtectionDecision;
   /** Two-click ICE allocation has no strategic request of its own. */
   iceObservation?: import("./corp-decision-observation").CorpDecisionObservation;
   strategy?: import("./corp-strategy-probe").CorpStrategyProbe;

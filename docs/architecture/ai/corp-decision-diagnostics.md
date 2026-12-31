@@ -34,6 +34,35 @@ ursprünglichen Angebot. Die Wertanteile stehen in `rows[].components`.
 Für eine unbekannte Ziehung in `hidden` bleiben der Wert und der Abstand
 zur Spitze leer. Die bekannten Pläne können trotzdem wechseln.
 
+Für einen Wechsel ohne bepreiste Referenz prüft die
+[Aufzeichnung](../../../packages/ai/src/simulation/corp-strategy-recorder.ts)
+denselben [Nachweis](../../../packages/ai/src/simulation/corp-plan-comparison-explanation.ts)
+wie die Erklärung. Dazu gehören die Schätzung des gehaltenen Nachzugs,
+eine geschützte Wertung anstelle einer Suche (`scoreOverSearch`) oder
+der geprüfte Schutznachzug für eine Zentrale (`measuredSearch`). Eine
+vorhandene Schätzung allein erteilt keine Wechselerlaubnis. Das gilt
+auch ohne zusätzliche Entscheidungsdetails.
+
+`kind` beschreibt die Ausführung. Auch eine Ausführung als `priority`
+oder `committed` kann aus einem freien Vergleich stammen. Maßgeblich sind
+die tatsächliche Sperre, der Vergleich und die gewählte Bindung samt
+ausführendem Modul, Empfänger, Bedarf, Aktion, Schritt und Aufruf. Bei
+ICE müssen die konkrete Karte und das Fort passen. Die Belege für eine
+eigenständige Alternative stammen aus deren eigenem Verteidigungsauftrag.
+Ein weiterer Auftrag für denselben Befehl erhält dadurch keine eigene
+Ausführung. `hqTransfer` kann eine andere Option im Feld kennzeichnen.
+Nur ein tatsächlich gewählter Transfer braucht die zugehörige gesicherte
+Übergabe. Ein bloßer P3-Rang entscheidet diese Frage nicht.
+
+Am letzten Klick kann der Vergleich mit `basis: "agenda"` bereits
+entscheiden. Er belegt die freien Angebote mit `actionReviews` und dem
+konkreten Preis der Agenda. Das Merkmal `independentComparison` gehört
+zur Aufzeichnung der mehrstufigen Suche. Es kann hier fehlen. Für einen
+Wechsel müssen die tatsächliche Bindung, die Preise des bisherigen und
+des gewählten Weges sowie die Wechselprüfung einschließlich ihres
+Risikobelegs übereinstimmen. Das gilt auch bei direkter P3-Ausführung
+und ohne gesonderte Entscheidungsdetails.
+
 `leaders` nennt die Spitze nach einer gegebenenfalls gesondert belegten
 Entscheidung zwischen gleich bewerteten ICE an einer Zentrale.
 `selected` nennt die tatsächlich
@@ -56,6 +85,16 @@ den Bedarf. `procedure` lautet `ice_priority`. Der reguläre Vorrang
 bleibt bestehen. Sobald der Vergleich einen Preis oder ein offenes
 Ergebnis liefert, verlangt die Diagnose den tatsächlichen Nachweis.
 Geht er verloren, scheitert auch der Kontrolllauf.
+
+Im freien strategischen Vergleich kann der gewählte Zweig einen anderen
+Einbau derselben ICE-Kopie enthalten. Die ursprüngliche Defense-Empfehlung
+bleibt als `observation.iceRecommendation` mit eigener Folge erhalten.
+Der Aufzeichner prüft ihren Ergebnisbeleg gegen den ausstellenden Vergleich
+und die aktuelle Aktions-, Projekt-, Bedarfs- und Versionsbindung.
+Die strategische Wahl und ihre Ausführung behalten ihren eigenen Beleg.
+Bei abweichendem Einbau lautet der Ausführungsstatus der Empfehlung
+`other_plan`. Eine Empfehlung belegt keine tatsächlich gespielte Folge.
+Fehlende oder fremde Ergebnisse bleiben Diagnosefehler.
 
 Bei zwei Klicks kann die Verteidigung dasselbe ICE für die Zentrale
 und für einen Wertungsplan am Außenfort prüfen. Dann beschreibt
@@ -368,14 +407,18 @@ Die Simulatoroption `corpOrderTrial: { ...maestroPlanCompetition, searchMethod }
 aktiviert für Meister ausdrücklich die freie Aktionswahl des Spielbetriebs.
 Dafür sind `corpStrategyCapture`, `corpDifficulty: "hard"` und
 `corpProfileId: "corp-maestro-v0.1-hard"` erforderlich. Zulässig sind
-`reference` für das bisherige H sowie `uniform` und `guided` für den
-[Suchvergleich](turn-campaign-planner.md#suchvergleich-von-maestro).
-Bewertung und Fachregeln bleiben fest. Auch mit zwei Klicks ist die
+`reference` für das aktuelle H sowie `uniform` und `guided` für den
+[Suchvergleich](turn-campaign-planner.md#suchvergleich-von-maestro)
+bei gleicher Bewertung. `pre_stage_2` steht ausschließlich im Simulator
+für die frühere freie Wahl von H. Diese Referenz verwendet die heutige
+Engine und die gemeinsamen Fachauskünfte. Sie entspricht keinem alten
+Gesamtbuild. Die [Kontrollen](projekt-meister.md#zwischenschritt-vor-etappe-4)
+halten Unterschiede zur historischen Fassung fest. Auch mit zwei Klicks ist die
 ICE-Empfehlung eine Eingabe für den anschließenden Vergleich. Der
 bisherige Versuch ohne `searchMethod`, auch über `--maestro`, bleibt
 separat. Sein Planvergleich allein belegt keine unabhängige Aktionswahl.
 
-Mit `corpDecisionDetails: true` enthalten die beiden neuen Varianten
+Mit `corpDecisionDetails: true` enthalten `uniform` und `guided`
 bei freier Wahl zusätzlich `observation.search`. Für H bleibt die
 bisherige Vorschau maßgeblich.
 

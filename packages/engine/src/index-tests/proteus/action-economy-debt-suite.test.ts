@@ -1,4 +1,5 @@
-import { expectReplayStable } from "./proteus-replay-assertion";
+import { toPublicEvent, toPublicEventForSide } from "../../game/view/public-event-view";
+import { expectReplayStable } from "../../test-fixtures/proteus-replay-assertion";
 import { RandomPurposeCode } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import {
@@ -394,6 +395,53 @@ function viacoxStateForRoll(
     if (rolled === roll) return next;
   }
   throw new Error(`No Bargain with Viacox seed for roll ${roll}`);
+}
+
+function fixedViacoxStart(definitionId: number, credits: number, twins = false) {
+  const initial = baseState("pro017-viacox-6-1");
+  clearRunnerGrip(initial);
+  installRunnerCard(initial, BARGAIN_WITH_VIACOX, "viacox_1", "resources");
+  const copy = addRunnerGrip(initial, definitionId, "runner_grip_1");
+  if (twins) {
+    addRunnerGrip(initial, definitionId, "runner_grip_twin");
+    addRunnerGrip(initial, 325, "runner_grip_unselected");
+  }
+  addRemote(initial, "r1");
+  addRezzedCorpIceForTest(initial, WALL_OF_STATIC, "r1", "viacox_1_r1");
+  initial.runner.credits = credits;
+  const before = structuredClone(initial);
+  const started = nextRunnerActionPhase(initial);
+  const grant = started.actionEconomy?.grants?.find(g => g.sourceDefinitionId === BARGAIN_WITH_VIACOX);
+  expect(grant?.dieRoll).toBe(6);
+  expect(grant?.targetCardInstanceId).toBeDefined();
+  const target = grant!.targetCardInstanceId!;
+  const pick = started.randomDrawRecords.slice().reverse().find(record => record.purpose[0] === 54)!;
+  expect(target).toBe(before.runner.grip[Math.floor(pick.value * before.runner.grip.length)]);
+  if (!twins) expect(target).toBe(copy);
+  const opening = started.eventLog.slice().reverse().find(event => event.publicPayload.resolvedEffects?.some(effect => effect.sourceDefinitionId === BARGAIN_WITH_VIACOX && effect.kind === "gain_actions" && effect.dieRoll === 6))!;
+  return { before, started, target, opening };
+}
+
+function forcedReveal(event: ReturnType<typeof toPublicEvent>) {
+  return event.publicPayload.resolvedEffects?.find(effect => effect.sourceDefinitionId === BARGAIN_WITH_VIACOX && effect.kind === "gain_actions" && effect.dieRoll === 6);
+}
+
+function expectViacoxDisclosure(state: GameState, target: CardInstanceId, eventId: number) {
+  const definitionId = state.cardInstances[target]!.definitionId;
+  const opening = state.eventLog.find(event => event.eventId === eventId)!;
+  const effect = forcedReveal(toPublicEvent(opening))!;
+  expect(effect).toBeDefined();
+  expect(effect).not.toHaveProperty("knownForcedGripCardDefinitionId");
+  expect(opening.publicPayload).not.toHaveProperty("forcedGripReveals");
+  for (const side of ["corp", "runner"] as const) {
+    const received = getPlayerView(state, side).publicEvents.find(event => event.eventId === eventId)!;
+    const selected = forcedReveal(received)!;
+    expect(selected).toMatchObject({effectId:effect.effectId, knownForcedGripCardDefinitionId:definitionId});
+    expect(JSON.stringify(received)).not.toContain(target);
+    expect(forcedReveal(toPublicEventForSide(opening,side))?.knownForcedGripCardDefinitionId).toBe(definitionId);
+    const table = getPlayerView(state, side, {publicTable:true}).publicEvents.find(event => event.eventId === eventId)!;
+    expect(forcedReveal(table)).not.toHaveProperty("knownForcedGripCardDefinitionId");
+  }
 }
 
 describe("Proteus PRO017 action economy and debt suite", () => {
@@ -1068,6 +1116,7 @@ describe("Proteus PRO017 action economy and debt suite", () => {
       const after = applyLegal(state, "runner", actions[0]!);
       expect(after.runner.clicks).toBe(before.runner.clicks - 1);
       if (roll === 6) expect(after.actionEconomy?.grants ?? []).toHaveLength(0);
+      else expect(after.eventLog.every(event => event.privatePayload?.corp?.forcedGripReveals === undefined)).toBe(true);
       expectReplayStable(before, after);
     }
   });
@@ -1226,6 +1275,53 @@ describe("Proteus PRO017 action economy and debt suite", () => {
     },
   );
 
+  it.each([{id:356, credits:0, playable:false}, {id:325,credits:30,playable:false}, {id:356,credits:30,playable:true}, {id:191,credits:30,playable:true}])("Viacox reveals the actual roll-six target before the forced outcome ($id; $credits credits)", ({id,credits,playable})=>{
+    const {before,started,target,opening}=fixedViacoxStart(id,credits);
+    expect(started.cardInstances[target]!.definitionId).toBe(id);
+    expectViacoxDisclosure(started,target,opening.eventId);
+    const action = getLegalActions(started,"runner").find(candidate => playable ? candidate.type === "install_card" && candidate.payload?.cardId === target : candidate.payload?.actionEconomyAbility === "forced_action_not_possible");
+    expect(action).toBeDefined();
+    const after=applyLegal(started,"runner",action!);
+    expect(after.runner.clicks).toBe(started.runner.clicks-1);
+    if (!playable) {expect(after.runner.grip).toContain(target);expect(after.runner.credits).toBe(started.runner.credits);}
+    else if (id===191) {
+      expect(after.runner.rig.resources).toContain(target);
+      expect(after.cardInstances[target]!.faceup).toBe(false);
+      expect(after.cardInstances[target]!.rezzed).toBe(false);
+      expect(getPlayerView(after,"corp").opponent.rig?.some(card=>card.definitionId===id)).toBe(false);
+    } else expect(after.runner.rig.hardware).toContain(target);
+    expectViacoxDisclosure(after,target,opening.eventId);
+    expectReplayStable(before,after);
+    const replay=replayEvents(before,after.eventLog.slice(before.eventLog.length));
+    if (!replay.ok) throw Error("Viacox replay failed");
+    expect(replay.state.randomDrawRecords).toEqual(after.randomDrawRecords);
+    const frame={...after,eventLog:after.eventLog.slice(before.eventLog.length-1)};
+    expect(replay.state.eventLog).toEqual(frame.eventLog);
+    for (const side of ["corp","runner"] as const) expect(getPlayerView(replay.state,side)).toEqual(getPlayerView(frame,side));
+    expect(after.eventLog.slice(before.eventLog.length).map(toPublicEvent)).toEqual(replay.state.eventLog.slice(1).map(toPublicEvent));
+  });
+
+  it.each([356,191])("Viacox binds the selected physical twin without naming the other grip cards (%i)", (definitionId) => {
+    const {before,started,target,opening}=fixedViacoxStart(definitionId,definitionId===191?30:0,true);
+    expect(started.cardInstances[target]!.definitionId).toBe(definitionId);
+    const twins = before.runner.grip.filter(id=>before.cardInstances[id]!.definitionId===definitionId);
+    expect(twins).toHaveLength(2);
+    expectViacoxDisclosure(started,target,opening.eventId);
+    const corpEvent = toPublicEventForSide(opening,"corp");
+    for (const id of before.runner.grip) expect(JSON.stringify(corpEvent)).not.toContain(id);
+    expect(JSON.stringify(corpEvent)).not.toContain('"knownForcedGripCardDefinitionId":325');
+    expect(forcedReveal(corpEvent)?.knownForcedGripCardDefinitionId).toBe(definitionId);
+    if (definitionId===191) {
+      const installed=apply(started,"runner", action=>action.type==="install_card" && action.payload?.cardId===target);
+      expect(installed.runner.rig.resources).toContain(target);
+      expect(installed.cardInstances[target]!.faceup).toBe(false);
+      expect(installed.runner.grip).toContain(twins.find(id=>id!==target));
+      expect(getPlayerView(installed,"corp").opponent.rig?.some(card=>card.definitionId===definitionId)).toBe(false);
+      expectViacoxDisclosure(installed,target,opening.eventId);
+      expectReplayStable(before,installed);
+    } else expectReplayStable(before,started);
+  });
+
   it("Bargain with Viacox resolves an impossible roll-6 target without leaking hidden grip identity", () => {
     let state = viacoxStateForRoll(6, CORP_OPERATION);
     const grant = state.actionEconomy?.grants?.[0];
@@ -1247,14 +1343,11 @@ describe("Proteus PRO017 action economy and debt suite", () => {
     expect(state.runner.grip).toEqual(before.runner.grip);
     expect(state.actionEconomy?.grants ?? []).toHaveLength(0);
     expectReplayStable(before, state);
-    const publicViews = [
-      JSON.stringify(getPlayerView(state, "corp").publicEvents),
-      JSON.stringify(getPlayerView(state, "runner").publicEvents),
-    ];
-    for (const view of publicViews) {
-      expect(view).not.toContain(targetCardId);
-      expect(view).not.toContain(CORP_OPERATION);
-    }
+    const publicEvents = JSON.stringify(state.eventLog.map(toPublicEvent));
+    expect(publicEvents).not.toContain(targetCardId);
+    expect(publicEvents).not.toContain(CORP_OPERATION);
+    const opening = state.eventLog.slice().reverse().find(event => forcedReveal(toPublicEvent(event)))!;
+    expectViacoxDisclosure(state, targetCardId, opening.eventId);
   });
 
   it("Bargain with Viacox keeps the same forced install through memory cancellation and retry", () => {
@@ -1266,6 +1359,8 @@ describe("Proteus PRO017 action economy and debt suite", () => {
     }
     const grant = before.actionEconomy!.grants![0]!;
     const target = grant.targetCardInstanceId!;
+    const revealEventId = before.eventLog.at(-1)!.eventId;
+    expectViacoxDisclosure(before, target, revealEventId);
     const install = (action: LegalAction) =>
       action.type === "install_card" &&
       action.payload?.cardId === target &&
@@ -1275,6 +1370,7 @@ describe("Proteus PRO017 action economy and debt suite", () => {
     expect(waiting.runner.clicks).toBe(5);
     expect(waiting.runner.credits).toBe(before.runner.credits);
     expect(waiting.actionEconomy?.grants).toEqual([grant]);
+    expectViacoxDisclosure(waiting, target, revealEventId);
     expect(waiting.eventLog.at(-1)?.publicPayload).not.toHaveProperty(
       "actionCostClicks",
     );
@@ -1285,6 +1381,7 @@ describe("Proteus PRO017 action economy and debt suite", () => {
     expect(cancelled.runner.credits).toBe(before.runner.credits);
     expect(cancelled.runner.grip).toContain(target);
     expect(cancelled.actionEconomy?.grants).toEqual([grant]);
+    expectViacoxDisclosure(cancelled, target, revealEventId);
     expect(getLegalActions(cancelled, "runner").every(install)).toBe(true);
     expect(cancelled.randomDrawRecords).toEqual(before.randomDrawRecords);
     expectReplayStable(before, cancelled);
@@ -1321,6 +1418,8 @@ describe("Proteus PRO017 action economy and debt suite", () => {
     expect(installed.runner.heap).toContain("filler_0");
     expect(installed.runnerTurnFlags?.runnerActionOrdinal).toBe(1);
     expect(installed.actionEconomy?.grants ?? []).toHaveLength(0);
+    expectViacoxDisclosure(installed, target, revealEventId);
+    expect(installed.eventLog.filter(event => event.privatePayload?.corp?.forcedGripReveals !== undefined)).toHaveLength(1);
     expectSingleInstallClick(before, installed);
     expectReplayStable(before, installed);
   });
@@ -1405,10 +1504,11 @@ describe("Proteus PRO017 action economy and debt suite", () => {
     expectReplayStable(before, state);
   });
 
-  it("Bargain with Viacox exposes the roll-6 forced action without exposing its random grip target", () => {
+  it("Bargain with Viacox exposes the roll-6 chosen definition only to the entitled players", () => {
     const state = viacoxStateForRoll(6);
     const targetCardId = state.actionEconomy?.grants?.[0]?.targetCardInstanceId;
     expect(targetCardId).toBeDefined();
+    expectViacoxDisclosure(state, targetCardId!, state.eventLog.at(-1)!.eventId);
 
     for (const side of ["runner", "corp"] as const) {
       const event = getPlayerView(state, side).publicEvents.at(-1);
@@ -1428,7 +1528,7 @@ describe("Proteus PRO017 action economy and debt suite", () => {
         restrictedActionFamily: "play_or_install_card",
       });
       expect(JSON.stringify(event)).not.toContain(targetCardId!);
-      expect(JSON.stringify(event)).not.toContain(RUNNER_INSTALLABLE_HARDWARE);
+      expect(effect).toMatchObject({ knownForcedGripCardDefinitionId: RUNNER_INSTALLABLE_HARDWARE });
     }
   });
 

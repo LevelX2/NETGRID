@@ -35,10 +35,29 @@ credits, Maestro funds the prepared fort on both remaining clicks in the
 controlled opening. The ordinary first search still selects HQ.
 Both [stage three search variants](architecture/ai/projekt-meister.md#suchverfahren-und-risikoprobe-in-etappe-3)
 find the funded remote from the first click in the reconstructed opening.
-Uniform search is the candidate for a future comparison against H. Guided
+Uniform search is the candidate for comparison against H. Guided
 search made the same choices on the matched development positions.
-The weighted opening was tested separately. Live selection is unchanged.
-Response time limits and the effect on win rate remain open.
+The weighted opening was tested separately. In the [checks before stage four](architecture/ai/projekt-meister.md#auswahl-und-ausführung-im-zwischenschritt),
+Maestro can keep a safer improvement when a higher-priced option fails
+its own risk or funding check. The original recording failures are resolved.
+The simulator can reproduce H's previous selection on the current engine.
+In the controlled remote opening, uniform scores two points by the deadline
+even after the attack. The [64 paired development starts](architecture/ai/projekt-meister.md#nachzählung-auf-frischen-entwicklungsstarts)
+all completed with verified replays. In five starts, a tie among better
+admissible actions left a lower-rated suggestion in place. The win-rate
+effect remains open. The [comparison against H before stage two](architecture/ai/projekt-meister.md#zwischenvergleich-vor-der-ausweitung)
+uses 192 new paired starts. Development runs record decision times
+without a time cutoff. Search budgets, the 600-action cap and technical
+stops remain in force. The owner will set [response-time limits](architecture/ai/projekt-meister.md#entscheidungen-vor-dem-spielvergleich)
+before the final evaluation.
+Live play retains H's ordinary search. Stage four has not started.
+The resumed comparison stopped at start 028 with
+`corp_ice_destination:missing_result` in the ICE recording. The original
+Defense recommendation now keeps its own bound receipt when strategic
+selection chooses another route. All three procedures complete the original
+start with matching journals with and without extra diagnostics and verified
+replay. The 27 earlier pairs remain bound to their original source version.
+The series and win-rate evaluation remain pending.
 
 ### Proper Engine
 
@@ -146,22 +165,36 @@ confirmed four opportunities to share logic across ten functions.
 All 21 synthetic comparisons, 13 targeted tests and six additional
 checks passed. The local review also confirmed that ICE installation
 can share the quote comparison with Trace and turn planning.
-Dot received U46 and U47 as P2 implementation tasks.
+[U46](architecture/engine/proper-engine.md#lokale-abnahme-von-u46)
+is on local `main` at `0c0f9ea837`. Two shared helpers
+replace seven implementations. All 30 focused tests passed. Four
+randomized selections and 38 replay steps matched the baseline,
+including both player views for all six Spot Check rolls. The local
+review corrected two incomplete test actions and shared the test helper
+for key order.
+[U47](architecture/engine/proper-engine.md#lokale-abnahme-von-u47)
+is on local `main` at `474f761b72`. Setup and runtime
+share identity modifier arithmetic. Card views and runtime share
+subtype projection. All 18 comparison records matched across 55
+transitions, including both player views and legal actions.
 [P27](architecture/engine/proper-engine.md#lokale-abnahme-von-p27)
 passed 29 targeted checks plus one local check. The draw replacements
 need separate completion rules. All three search cards already share
 selection and movement. Strategic Planning Group builds the same set
 twice when resolving one choice. Reuse remains a small follow-up.
 [P28](architecture/engine/proper-engine.md#lokale-abnahme-von-p28)
-confirmed three open defects. Demolition Run with Scalper Mattison
-stops AI action selection. A new remote inherits Pox and Fait Accompli
-counters from a collapsed fort. The Corp misses the required Viacox
-reveal when the Runner cannot pay for the selected card. Five rules
+confirmed three defects, now fixed in the worktree. Five rules
 questions remain open.
 [P29](architecture/engine/proper-engine.md#lokale-abnahme-von-p29)
 verified all 26 assigned paths and distinguished eight later changes.
 All 65 focused tests and an additional numbered Mystery Box offer check
-passed. U46 awaits local review and U47 is in progress.
+passed. Both reviews are on local `main` at `bb5cb44061`.
+[U48 to U50](architecture/engine/proper-engine.md#gemeinsame-lokale-abnahme-von-u48-bis-u50)
+passed 54 focused tests in the worktree. U48 handles protected ICE
+during Demolition Run. U49 clears Pox, Fait Accompli and Spy counters
+when a remote collapses. U50 includes a local SQLite fix. Both players
+see the Viacox selection live, after reconnecting and in participant
+replays. Public replay views and downloads omit the private reveal.
 
 ### Better Tests
 
@@ -184,8 +217,9 @@ Der [Chronik-Rework](architecture/localization/chronik-rework/Projektblatt.md)
 führt Live-Spiel und Replay auf gemeinsame Ereignisfolgen zurück.
 Dot setzt jeweils ein P2-Paket um; Codex prüft die Rückgaben unabhängig und
 integriert abgenommene Änderungen im vereinbarten 30-Minuten-Zyklus.
-Die öffentliche Agenda-Vorlage ist abgenommen; als Nächstes folgt die direkte
-Stack→Rig-Programminstallation, während weitere Familien und Gesamtabnahme offen bleiben.
+Die direkte Stack→Rig-Programminstallation ist einschließlich N1-Nacharbeit abgenommen;
+als Nächstes folgt der vorhandene temporäre Stack-/Heap-Installationsowner samt Zugendrückgabe,
+während weitere Familien und Gesamtabnahme offen bleiben.
 
 ## Paused projects
 

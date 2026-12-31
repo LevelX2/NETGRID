@@ -1,4 +1,4 @@
-import { expectReplayStable } from "../proteus/proteus-replay-assertion";
+import { expectReplayStable } from "../../test-fixtures/proteus-replay-assertion";
 import { expect, it } from "vitest";
 import { DEMO_DECKS, type GameState, type LegalAction } from "@netgrid/shared";
 import {

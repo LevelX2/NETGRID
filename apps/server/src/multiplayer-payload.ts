@@ -1,3 +1,4 @@
+import { projectStoredForcedGripReveal } from "./event-projection";
 import { assignedDeckSnapshot } from "./sealed-solo-decks";
 import {
   getPlayerView,
@@ -113,7 +114,7 @@ export function chronicleEventWithoutAiDebug(event: PublicGameEvent): PublicGame
 
 export function visibleEventTail(
   record: Pick<StoredMatch, "eventLog" | "publicHistoryPrefix">,
-  project: (event: PublicGameEvent) => PublicGameEvent,
+  project: (event: PublicGameEvent, stored: StoredMatch["eventLog"][number]) => PublicGameEvent,
 ): PublicGameEvent[] {
   const tail = record.eventLog.slice(-SIDE_PAYLOAD_EVENT_TAIL_LIMIT);
   let prefix = tail[0]?.history?.before;
@@ -130,7 +131,7 @@ export function visibleEventTail(
       );
   return tail.map((event) =>
     withChronicleTurnContext(
-      project(event.publicPayload),
+      project(event.publicPayload, event),
       chronicleTurnContext[event.eventId],
     ),
   );
@@ -145,8 +146,12 @@ export function buildSidePayload(
   const opponentSide = opposite(side);
   const opponentIsAi = deps.isAiSide(opponentSide);
   const showOpponentDeck = opponentIsAi && !record.match.hideAiDeck;
-  const eventTail = visibleEventTail(record, (event) =>
-    chronicleEventWithoutAiDebug(redactPublicEventForSide(event, side)),
+  const eventTail = visibleEventTail(record, (event, stored) =>
+    projectStoredForcedGripReveal(
+      record.gameState, stored, side,
+      chronicleEventWithoutAiDebug(redactPublicEventForSide(event, side)),
+      record.connectionGripReveals,
+    ),
   );
   const engineView = getPlayerView(record.gameState, side, { publicEventLimit: 0 });
   const playerView = {

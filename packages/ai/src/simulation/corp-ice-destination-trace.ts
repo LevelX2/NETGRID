@@ -1,4 +1,5 @@
 import type { CorpDecisionObservation } from "../plans/corp-decision-observation";
+import type { CorpProtectionDecision } from "../plans/corp-protection-allocation";
 import type { CorpTurnForecast } from "@netgrid/engine";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { compareIceFollowUp, type LastClickPrice } from "./corp-ice-follow-up";
@@ -28,7 +29,7 @@ export function createIceDestinationTrace() {
   let pending:
     | {
         row: IceDestinationRecord;
-        observation?: CorpDecisionObservation;
+        observation?: Pick<CorpDecisionObservation, "iceFollowUpAction">;
         match: string;
         turn: number | undefined;
         expected: NonNullable<ReturnType<IceDestinationTrial["expected"]>>;
@@ -77,7 +78,7 @@ export function createIceDestinationTrace() {
       action: LegalAction,
       direct: boolean,
       trial?: IceDestinationTrial,
-      result?: IceDestinationResult,
+      decision?: CorpProtectionDecision,
       observation?: CorpDecisionObservation,
     ) {
       const index = input.actionNumber,
@@ -93,11 +94,12 @@ export function createIceDestinationTrace() {
             ? "confirmed"
             : "replanned";
       }
+      const result = decision?.iceDestination;
       if (!result) {
         if (trial) {
           const reference = trial.uncompared();
           if (!reference) throw Error("corp_ice_destination:missing_result");
-          if (observation) {
+          if (observation && observation.procedure !== "plan_competition") {
             observation.procedure = "ice_priority";
             observation.icePriority = reference;
           }
@@ -105,6 +107,21 @@ export function createIceDestinationTrace() {
         return;
       }
       if (!trial) throw Error("corp_ice_destination:missing_trial");
+      const reference = trial.verify(input, result);
+      if (
+        decision.version !== version ||
+        decision.actions.length !== 1 ||
+        decision.actions[0] !== reference.action ||
+        decision.scoreAction !== reference.scoreAction ||
+        decision.project !== reference.project ||
+        decision.need !== reference.need
+      )
+        throw Error("corp_ice_destination:result_binding");
+      // Plan competition already records the selected path. Keep the
+      // proposed ICE continuation independent, including its fresh match.
+      if (observation?.procedure === "plan_competition")
+        observation.iceRecommendation = { decision: structuredClone(decision) };
+      const followUp = observation?.iceRecommendation ?? observation;
       const row: IceDestinationRecord = {
         index,
         version,
@@ -115,8 +132,8 @@ export function createIceDestinationTrace() {
       if (result.status === "open") return;
       const expected = trial.expected();
       if (!expected) throw Error("corp_ice_destination:missing_continuation");
-      if (observation)
-        observation.plannedFollowUps = [
+      if (followUp)
+        followUp.plannedFollowUps = [
           { source: expected.source, server: expected.server },
         ];
       if (!direct || expected.first !== action.actionId) {
@@ -127,7 +144,7 @@ export function createIceDestinationTrace() {
       row.execution = "first_only";
       pending = {
         row,
-        ...(observation ? { observation } : {}),
+        ...(followUp ? { observation: followUp } : {}),
         match: input.matchId,
         turn: input.playerView.turnSerial,
         expected,

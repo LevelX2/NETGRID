@@ -1084,7 +1084,7 @@ describe("private strategic Corp observation", () => {
       const missing = rows.filter(
         (t) => t.stage === "central_scan" && t.outcome === "uncertified",
       );
-      expect(missing).toHaveLength(name === "C1" ? 28 : 1);
+      expect(missing).toHaveLength(name === "C1" ? 25 : 1);
       expect(missing.every((t) => t.quoteFailure?.source === "engine")).toBe(
         true,
       );
@@ -1132,14 +1132,19 @@ describe("private strategic Corp observation", () => {
           targetReached: false,
           followUp: "different_step",
         });
-        expect(paid.get(79)).toMatchObject({
+        const threshold = uses.find(
+          (x) =>
+            paid.get(x.index)?.purpose === "prepare_operation" &&
+            paid.get(x.index)?.affordability === "crossed_cost",
+        )!;
+        expect(paid.get(threshold.index)).toMatchObject({
           purpose: "prepare_operation",
           target: 5,
           targetReached: true,
           followUp: "target_action",
           affordability: "crossed_cost",
         });
-        const exchanged = structuredClone(uses.find((x) => x.index === 79)!);
+        const exchanged = structuredClone(threshold);
         exchanged.next!.source = "different-copy";
         expect(() =>
           explainCorpCredits({ ...batches[0]!, creditUses: [exchanged] }),
@@ -1218,9 +1223,9 @@ describe("private strategic Corp observation", () => {
         expect(shared.before).toMatchObject({ credits: 3, clicks: 1 });
         expect(shared.after).toMatchObject({ credits: 4, clicks: 0 });
         expect(shared.next).toMatchObject({
-          type: "rez_card",
-          fort: "r2",
-          after: { credits: 3 },
+          type: "end_turn",
+          fort: null,
+          after: null,
           resolution: {
             continuation: false,
             replan: "scheduled_information_boundary",
@@ -1242,7 +1247,15 @@ describe("private strategic Corp observation", () => {
           resolution: { continuation: false, replan: "material_target_drift" },
         });
         guard.verify(batches[0]!);
-        const equal = uses.find((x) => x.index === 78)!;
+        const equal = uses.find(
+          (x) =>
+            x.uses.some(
+              (u) => u.owner === "corp.defend_servers" && u.priority === "P6",
+            ) &&
+            x.uses.some(
+              (u) => u.owner === "corp.economy" && u.priority === "P6",
+            ),
+        )!;
         expect(equal.uses).toHaveLength(2);
         expect(
           equal.uses.every((u) => u.priority === "P6" && u.line?.equalPriority),
@@ -1250,10 +1263,10 @@ describe("private strategic Corp observation", () => {
         expect(
           equal.uses.find((u) => u.candidate === equal.applied)?.owner,
         ).toBe("corp.defend_servers");
-        expect(equal.next?.resolution?.replan).toBe("route_unavailable");
-        const threshold = uses.find((x) => x.index === 79)!;
+        expect(equal.next?.resolution?.replan).toBe("route_completed");
         expect(
-          windows.find((w) => w.index === 79)!.comparison!.winner.fundingOrder,
+          windows.find((w) => w.index === threshold.index)!.comparison!.winner
+            .fundingOrder,
         ).toMatchObject({
           kind: "prepare_operation",
           target: 5,

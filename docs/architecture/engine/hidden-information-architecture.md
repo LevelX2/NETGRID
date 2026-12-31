@@ -153,6 +153,24 @@ bindet die Beobachtung an die öffentliche Position. `BeliefState` und
 Chronik lesen das Wissen von dort. Endet die Referenz, gehört das Wissen zu
 keiner bestimmten verdeckten Karte mehr. Ein Ersatz erbt es nicht.
 
+Bei einer erzwungenen Zufallswahl aus dem Grip am Zugbeginn bindet die
+Engine die gewählte Definition an den öffentlichen Würfeleffekt. Beide
+Spielenden erhalten diesen privaten Beleg im selben Ereignis. Die Korp
+erfährt keine physische Kartenkennung und sieht keine weitere Handkarte.
+Auch eine unbezahlbare oder unspielbare Karte wird gezeigt. Bei einer
+unterbrochenen Installation bleibt der ursprüngliche Beleg erhalten.
+Die Installation einer verdeckten Ressource bleibt verdeckt.
+
+Tischansicht, gespeicherte öffentliche Ereignisse und öffentliche Replays
+einschließlich Download enthalten nur den neutralen Effekt. Die Wahl der
+Replay-Perspektive erteilt keine Teilnehmerrechte. Bei der
+[Wiederverbindung](../maintenance/action-persistence-contract.md) liest
+der Server nur die zum aktuellen Chronikfenster gehörenden privaten
+Belege. Er bindet sie an das Ereignis und dessen Revision. Weder der
+heutige Grip noch eine spätere Installation dienen zur Rekonstruktion.
+Die [Serverproben](../../../apps/server/src/viacox-reveal.test.ts)
+prüfen beide Seiten und die öffentlichen Ausgaben.
+
 Bei einer vollständigen Suche in Stack oder F&E ist die Reihenfolge der
 Optionen unabhängig von der Stapelreihenfolge. Das gilt auch für gesperrte
 Optionen und gleiche Exemplare. Die Engine sortiert nur das Suchangebot.

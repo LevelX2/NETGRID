@@ -16,16 +16,31 @@ bei vertretbarer Antwortzeit über verschiedene Decks und Spielweisen hinweg.
 Bei festen Enden änderten lokale Punkte und Ränge die Wahl von H nicht.
 Eine andere Reihenfolge der Fortsetzungen änderte dagegen alle 15 erreichten Folgen.
 In 004/22 sind die damalige Wahl und der abweichende Geldweg getrennt nachgeprüft.
-Die [Spielstärkegrenzen](#entscheidungen-vor-dem-spielvergleich) sind festgelegt. Die zulässigen Antwortzeiten bleiben offen.
+Die [Spielstärkegrenzen](#entscheidungen-vor-dem-spielvergleich) sind festgelegt. In der Entwicklung messen wir die Antwortzeiten ohne Zeitlimit. Verbindliche Grenzen folgen vor der Schlussprüfung.
 **Etappe 2 ist umgesetzt.** Nach dem [Fortbeginn](#fortbau-und-freie-fortsetzung-in-etappe-2) erkennt H bei neun Startcredits den Nutzen von zweimal Grundgeld erneut.
 Die reguläre Suche beginnt in dieser Stellung weiterhin vor HQ.
 
 **Etappe 3 ist technisch geprüft.** Beide [Suchvarianten](#suchverfahren-und-risikoprobe-in-etappe-3)
 finden in den Nachstellungen den Fortbau schon beim ersten Klick. Die gleichmäßige
 Suche ist der Kandidat für einen späteren Zwischenvergleich mit H. Die gezielte
-Vertiefung brachte bisher keinen zusätzlichen Spielvorteil. Der Spielbetrieb
-bleibt bei der bisherigen Auswahl. Zeitgrenzen, Zwischenvergleich und
-Spielstärke sind offen. Etappe 4 hat nicht begonnen.
+Vertiefung brachte bisher keinen zusätzlichen Spielvorteil.
+
+**Zwischenschritt vor Etappe 4.** Die reguläre Suche bleibt H.
+Bei freier Wahl kann Maestro jetzt einen sicheren, besser bewerteten
+Weg behalten, wenn eine noch höher bewertete Alternative ausscheidet.
+Die [Kontrollen](#auswahl-und-ausführung-im-zwischenschritt) trennen diese
+Korrektur von der Aufzeichnung und der früheren Spielweise. Bei der
+[Fortprobe](#was-der-frühe-fortbau-tatsächlich-bringt) erreichen die
+beiden Verfahren verschiedene Wertungstermine. Die [Nachzählung](#nachzählung-auf-frischen-entwicklungsstarts)
+über 64 vollständige Paare zeigt in fünf verschiedenen Starts eine
+besser bewertete, zulässige Wahl, die wegen eines Gleichstands entfällt.
+Schritte 1 und 2 sind geprüft. Für den [Spielvergleich in Schritt 3](#zwischenvergleich-vor-der-ausweitung)
+sind 192 frische Paare festgelegt. Die [Laufzeiten](#antwortzeiten-im-zwischenschritt)
+werden ohne Zeitabbruch gemessen. Der Vergleich stoppte technisch bei
+Paar 28. Die [Aufzeichnung ist korrigiert](#technische-korrektur-für-paar-28),
+die Serie und die Siegwertung stehen weiterhin aus.
+Die Spielstärke über unterschiedliche Decks ist offen. Etappe 4 hat
+nicht begonnen.
 
 **Heute im Spiel.** Oldboy Bot bleibt [Standard](controller-contract.md#corporation-ki), [Maestro Bot H](../../../packages/ai/src/runtime/maestro.ts) ist wählbar.
 In `main` sind die Korrekturen der zehn Planmodule, die Erweiterungen bis S/T und die [Werkstattkorrektur](#eine-offene-entscheidung-des-runners) enthalten.
@@ -322,7 +337,9 @@ mit den verfallenden Klicks und dem Handlimit geprüft. Die Corporation
 darf einen produktiven Zug nicht über einen vorzeitigen Abschluss umgehen.
 
 Der [Vergleich](corp-plan-contracts.md#freie-pläne-gemeinsam-bewerten)
-verwendet je Anfang das beste gemessene Zugende. Die unbekannte nächste
+prüft vor der Kürzung, welche gemessenen Zugenden die Referenz zulässig
+verbessern. Der [Zwischenschritt](#auswahl-und-ausführung-im-zwischenschritt)
+zeigt, wann die Wahl dadurch von der reinen Preisspitze abweicht. Die unbekannte nächste
 Karte, ein ungeklärter Verlust beim Austausch einer Einrichtung und ein
 fehlender Nachweis der Wertungsfrist erhalten keinen erfundenen Preis.
 Eine offene Alternative soll messbare Geschwister nicht blockieren. Bleibt
@@ -591,7 +608,7 @@ Bei Entscheidung 9 nachweislich null Zeitgewinn von einem ungeklärten Wert tren
 **Alle Änderungen der freien Wahl von H für dieses Zielbild laufen über diese sechs Etappen.** Erst an festen Folgen die Ursache prüfen, dann im Simulator frei entscheiden lassen.
 Die [parallelen Fachfragen](#parallele-fachfragen-der-corp-bots) behalten ihre eigenen Aufträge. Der Plan erteilt keine Freigabe für Umsetzung, Serien oder Übernahme.
 
-Nach den technischen Prüfungen der Etappen 1 bis 3 folgt der [Zwischenschritt vor Etappe 4](#zwischenschritt-vor-etappe-4). Die dort vorgeschlagene Nachzählung und der spätere Spielvergleich verwenden getrennte Starts.
+Nach den technischen Prüfungen der Etappen 1 bis 3 folgt der [Zwischenschritt vor Etappe 4](#zwischenschritt-vor-etappe-4). Die Nachzählung und der spätere Spielvergleich verwenden getrennte Starts.
 
 ### Wie der gemeinsame Vergleich entscheidet
 
@@ -618,7 +635,7 @@ Erweiterungen mit der jeweiligen Etappe im [Fachvertrag](corp-plan-contracts.md)
 - Für Entscheidung 8 den gespielten HQ-Beginn auf Build 14224, die [Nachstellungen mit 45 und 46 Karten](#warum-der-vorteil-im-restzug-verloren-geht) und die nur im Speicher erprobten Änderungen trennen. Alle 17 Aktionen von der Zulassung bis zum Preis oder zum ersten Ausschluss zuordnen. In bestehenden Partien verlorene Vorteile und fehlende Aufzeichnungen getrennt zählen.
 - **[Punktegrenze](turn-campaign-planner.md#fachgrößen-im-freien-vergleich-von-maestro).** Bei festen Enden, Referenz, Bindungen und Fachgrößen allein Modulwerte, `CampaignValueClaim.amount` und Ränge variieren. Preis, Vergleichbarkeit, Rangfolge und Wahl müssen gleich bleiben. Separat zeigen, was eine andere Suchreihenfolge auslässt. Als Gegenprobe mit einem Credit eine reale Zahlungsgrenze überschreiten.
 - [Engine-Schritte je Pfad](../../../packages/ai/src/runtime/maestro-forecast.ts), Fachabfragen, [Nachrichten an den Server](../../../apps/server/src/ai-decision-worker.ts) und die gesamte Antwortzeit auf dem Zielrechner messen. Bei getrennten Abfragen der Tiefen eins bis vier können zehn Aktionsanwendungen anfallen. Das ist ein Rechenbeispiel. Die eingestellte Wartezeit getrennt ausweisen.
-- **Abnahme und Zuständigkeit.** Mit und ohne Diagnose stimmen Wahl, Bindung und Replay überein. Für Mindestgewinn und Abbruch gelten die [Entscheidungen des Projektinhabers](#entscheidungen-vor-dem-spielvergleich). Antwortzeiten für Einzelbetrieb und parallele Last nach weiteren Stellungstypen festlegen. Dazu Fallzahlen und [deterministische Arbeitsbudgets](turn-campaign-planner.md#113-performancebudget) vor dem Vergleich festhalten. Die Wanduhr steuert weder Abbruch noch Wahl.
+- **Abnahme und Zuständigkeit.** Mit und ohne Diagnose stimmen Wahl, Bindung und Replay überein. Für Mindestgewinn und Abbruch gelten die [Entscheidungen des Projektinhabers](#entscheidungen-vor-dem-spielvergleich). Fallzahlen und [deterministische Arbeitsbudgets](turn-campaign-planner.md#113-performancebudget) vor dem Vergleich festhalten. Die Wanduhr steuert in der Entwicklung weder Abbruch noch Wahl. Verbindliche Antwortzeiten für Einzelbetrieb und parallele Last vor der Schlussprüfung festlegen.
 
 **Dauerhafte Abnahme in den [regulären Paketprüfungen](../../../packages/ai/AGENTS.md).** An reproduzierbaren Stellungen die Punktegrenze und Zuordnung aller 17 Aktionen ab [Etappe 1](#vergleichsstand-und-messungen-für-maestro), die vertauschte Angebotsfolge in Etappe 2 und 3 sowie die Sichtgrenze vor F&E in Etappe 4 sichern.
 Nur die jeweils zulässige Corp-Sicht verwenden. [Veraltete und ungültige Befehle](../../runbooks/testing.md) müssen scheitern. Bei falscher Bindung, Sichtverletzung oder Abweichung im Replay einschließlich StateHash stoppen.
@@ -708,13 +725,552 @@ Bei 64 Besuchen zusätzlich nur die gemeinsame Bevorzugung der Geldfolge variier
 
 #### Zwischenvergleich vor der Ausweitung
 
-**Schritt 3 · Grobe Rückschritte erkennen.** Vor dem Lauf die Abnahme aus Schritt 1, den ersten Unterschied des Kandidaten gegen die festgelegte Referenz auf frischen Starts und den Zeitbedarf an weiteren typischen und aufwendigen Stellungen belegen. Erst nach Festlegung der [Zeitgrenzen durch den Projektinhaber](#entscheidungen-vor-dem-spielvergleich), des Suchbudgets und der Fallzahl den ausgewählten Kandidaten gegen H vor Etappe 2 prüfen. Erster Kandidat ist `uniform` mit der Neubewertung aus Etappe 2. Rund **200 vollständige Paare** auf frischen Entwicklungsstarts sind ein [Richtwert](#wann-lohnt-sich-eine-größere-serie). Bei geringer Reichweite zunächst den fehlenden Einfluss klären.
+**Schritt 3 · Grobe Rückschritte erkennen.** Die [Abnahme und die ersten Unterschiede](#auswahl-und-ausführung-im-zwischenschritt) gegen die festgelegte Referenz sowie die [Zeitmessungen](#antwortzeiten-im-zwischenschritt) liegen vor. Mit festem Suchbudget tritt `uniform` einschließlich der Neubewertung aus Etappe 2 gegen H vor Etappe 2 (`pre_stage_2`) an. Die 192 frischen Entwicklungsstarts folgen dem [Richtwert von rund 200 Paaren](#wann-lohnt-sich-eine-größere-serie). Bei geringer Reichweite zunächst den fehlenden Einfluss klären.
 
-Die [Spielstärkegrenzen](#entscheidungen-vor-dem-spielvergleich) gelten unverändert. Der Zwischenvergleich kann Rückgänge insbesondere je Deckfamilie übersehen. Auch bei einem tatsächlichen Vorteil von genau drei Prozentpunkten kann die gemessene Differenz in der Schlussprüfung unter der geforderten Schwelle bleiben. Über Änderungen der Grenzen entscheidet der Projektinhaber. Bei Überschreitung der Zeit- oder Verlustgrenzen, technischen Fehlern, Sicht- oder Replayabweichungen anhalten. Die Schlussgruppe bleibt unberührt.
+Die [Spielstärkegrenzen](#entscheidungen-vor-dem-spielvergleich) gelten unverändert. Bei technischen Fehlern, Sicht- oder Replayabweichungen den betroffenen Vergleich sofort anhalten. Bei belegtem Rückgang über die Verlustgrenze den Ausbau stoppen. Der Zwischenvergleich kann Rückgänge insbesondere je Deckfamilie übersehen. Auch bei einem tatsächlichen Vorteil von genau drei Prozentpunkten kann die gemessene Differenz in der Schlussprüfung unter der geforderten Schwelle bleiben. Über Änderungen der Grenzen entscheidet der Projektinhaber. Die Schlussgruppe bleibt unberührt.
 
 **Schritt 4 · Eine Ursache beheben und nachmessen.** Aus der Zählung die häufigste wiederholt belegte Ursache wählen, durch die eine bessere zulässige Folge tatsächlich verloren geht. Bei ähnlicher Häufigkeit entscheiden spielerische Folgen und Verbreitung über Deckfamilien. Am ersten fehlerhaften Schritt ansetzen. An derselben Stellung und einem Gegenfall prüfen, dann auf frischen Entwicklungsstarts Häufigkeit, erreichte Wirkung und Aufwand erneut messen. Bleibt nur eine korrekte Pflicht, ein echter Gleichstand oder eine Wissensgrenze, entfällt der Eingriff.
 
 **Schritt 5 · Umfang entscheiden.** Erst anhand der Nachmessung über Bedarf und Reihenfolge der folgenden beiden Prüfungen entscheiden. Ohne belegte Lücke den jeweiligen Ausbau auslassen. Nutzen, Kosten und bleibende Unsicherheit vor der Schlussprüfung festhalten.
+
+#### Auswahl und Ausführung im Zwischenschritt
+
+**Kann ein unzulässiger Weg einen besseren sicheren verdrängen?** Beim
+Ausgangsstand `6fd05a79e7` war das möglich. Der
+[neue Vergleich](corp-plan-contracts.md#freie-pläne-gemeinsam-bewerten)
+prüft unabhängig bessere Folgen vor der Kürzung nach Preis. Die reguläre
+freie Wahl von H und die beiden Suchvarianten erhalten diese Korrektur.
+Der [Dreiervergleich](../../../packages/ai/src/simulation/meister-eligible-paths.native.test.ts)
+prüft verschiedene Befehle, zwei Bindungen desselben Befehls sowie zwei
+Enden einer Bindung. Beim letzten Fall ist die Stellung nach
+*Effizienzexperten* nativ, die beiden Preise für Grundgeld und
+*Forderungseinzug* sind gezielt vorgegeben. Die Referenz bleibt fest.
+Eine geteilte Gefahr kann einen Wechsel weiterhin verhindern.
+
+Im [Einbaufall](../../../packages/ai/src/simulation/meister-exposure.native.test.ts)
+erreicht *Forderungseinzug* rund −2,167 und Grundgeld −2.
+Beide brauchen zwölf Credits für den gemeinsamen Schutz. Der maximale
+Zugriff beträgt jeweils fünf Punkte. Die erwartete Exposition sinkt von
+fünf auf 13/3. *Konzernputsch* im zweiten Fort erreicht einen höheren
+Wert und braucht elf Credits Abwehr. Bei 13 Credits fehlen ihm drei für
+die Wertungsfrist. H nimmt Grundgeld. Bei 17 Credits gelingt der Einbau
+mit späterer Wertung. Die offenen Referenzen, der geschützte Transfer
+aus HQ und die Abwehr einer unmittelbaren Niederlage bleiben gesondert geprüft.
+
+**Warum drei Mitschnitte abbrachen.** Die ursprünglichen Starts mit den
+beiden Aktionsgrenzen reproduzieren den Fehler. Bei *Neon Escrow* bestätigt
+`measuredSearch` für HQ die Wahl von Platz 3 statt 2. Die Aufzeichnung
+kannte nur einen Teil der zulässigen Nachweise. Bei *Tycho ICE Stack*
+gehört der mögliche Transfer aus HQ zu einer anderen Alternative. Das
+tatsächlich gewählte ICE vor F&E hat eine eigenständige Bindung. Ein
+P3-Rang belegt keine Sperre. Der [Mitschnitt](corp-decision-diagnostics.md#suchvergleich-mit-der-freien-aktionswahl)
+prüft den konkreten Wechsel und den Vollzug auch ohne zusätzliche Details.
+Die Erklärung verwendet den Auftrag, der das ICE wirklich bereitgestellt
+hat. [Gegenproben](../../../packages/ai/src/simulation/meister-recorder.native.test.ts)
+mit fehlendem Nachweis oder abweichender Bindung scheitern.
+
+| Kontrollstart gegen harten Runner | Verfahren | Befehle | Corp-Hauptfenster mit Zugende | StateHash |
+| --- | --- | ---: | ---: | --- |
+| Neon Escrow gegen Deep Market Engine | H | 121 | 33 | `fnv1a:5187b814` |
+| Tycho ICE Stack gegen Redline Riot | H | 56 | 16 | `fnv1a:fa498bc8` |
+| Tycho ICE Stack gegen Redline Riot | `uniform` | 56 | 16 | `fnv1a:ee46f9de` |
+| Neon Escrow gegen Deep Market Engine | `uniform` | 130 | 31 | `fnv1a:4738f689` |
+
+Je Verfahren stimmen Aufzeichnung mit und ohne Details sowie bei H
+zusätzlich die reguläre Wahl überein. Alle zehn Läufe bestätigen Befehle,
+Gedächtnis, Zufallsfolge, Replay und Hashfolge. Alle 96 Fenster sind
+erklärbar. Der vierte Fall zeigt eine **geänderte Wahl**. Vor der Korrektur
+blieb bei Aktion 3 *Forderungseinzug* vorn. Jetzt scheiden fünf
+riskantere Wege aus. Platz 6 und 8 vertreten denselben Befehl für
+*Datenwall* am neuen Fort. Er erreicht −243 gegenüber −260 der Referenz.
+Beide Stände getrennt auswerten. Der Sieger dieser Einzelpartie ist kein
+Nachweis für die Spielstärke.
+
+**Weiterer Abbruch vor dem Vergleich.** Beim ersten frischen Start der
+Reichweitenprobe scheiterten in Zustand 56 alle vier Verfahren und die
+reguläre H-Wahl. Für vier Rücknahmeziele von *Cowboy-Sysop* erkannte die
+[gemeinsame Prüfung](corp-plan-contracts.md#vertikale-implementierung-von-ambush-und-bluff)
+die fachlich zuständigen Module nicht an. Auf derselben Eingabe mit dem
+ursprünglichen Gedächtnis wählen alle fünf Wege nach der Korrektur
+gewöhnliches Grundgeld. Der Zufallszähler bleibt bei 146. Replay und
+Zustand stimmen mit `fnv1a:0b445c46` überein. Das gespeicherte Vorhaben
+unterscheidet sich bereits. Die beiden vollständigen Paare mit denselben
+Starts laufen nach der Korrektur bis zum Ergebnis und bestehen das Replay.
+
+**Ein freier Vergleich am letzten Klick.** In Start 038 der Nachzählung
+wählt `uniform` bei 48 *KI-Sicherheitsdirektoren* im neuen Fort anstelle
+von *Geisterinquisition* vor HQ. Die Preiszeilen beider Wege und die
+Risikoprüfung erlauben den Wechsel. Trotz P3 gibt es keine Sperre.
+Die [Aufzeichnung](corp-decision-diagnostics.md#einen-vergleich-lesen)
+hatte den eigenständigen Agenda-Vergleich ohne Angaben zur mehrstufigen
+Suche übersehen. Sie prüft nun dessen Aktionsbindung und Risikonachweis
+auch ohne Zusatzdetails. Beim Wiederholen der 56 Befehle stimmen beide
+Verfahren jeweils mit ihrer ursprünglichen Ausführung und mit dem
+Replay überein. Alle 17 Fenster von `uniform` sind erklärbar. Die
+[Gegenproben](../../../packages/ai/src/simulation/meister-recorder.native.test.ts)
+weisen einen fehlenden Risikonachweis und einen fremden Aufruf zurück.
+
+**Wann unterscheiden sich die Verfahren erstmals?** In den beiden
+Reichweitenproben gegen `pre_stage_2` unterscheidet sich bei Aktion 3
+bzw. 34 zuerst die gespeicherte Liste möglicher Fortsetzungen. In beiden
+Fällen bleiben der aktuelle Befehl und die Bindung gleich. Bei `uniform`
+kommt ein ICE-Einbau vor HQ bzw. ein Grundgeldklick als Alternative
+hinzu. Das belegt die Wiederholung mit allen vorherigen Eingaben und
+Speicherständen. Danach bleiben sogar die Zustandsfolgen bis zum
+Spielende gleich. Eine andere Platznummer im Suchprotokoll und auch
+eine geänderte Prognose allein belegen keinen Einfluss auf die Partie.
+
+**Acht weitere Entwicklungsstarts.** Je eine frische Partie pro Corp-Liste
+gegen dieselbe Runnerliste, jeweils für `pre_stage_2` und `uniform`.
+Alle 16 Partien enden mit Ergebnis und gültigem Replay. Beim ersten
+Unterschied sind Vorgeschichte, Eingabe, Zufallsstand und bisheriges
+Gedächtnis gleich. In sieben Paaren ändert sich zunächst nur der
+gespeicherte Plan. Zweimal ändert sich allein die Reihenfolge der
+Alternativen, zweimal auch ihre Mehrfachnennung. In zwei weiteren Fällen
+kommen neue Alternativen hinzu. Einmal ändern sich der vorgesehene Schritt
+und die erwarteten freien Mittel. Im achten Fall wechselt die Bindung.
+
+- **004, Aktion 3.** *Zwickmühle* vor F&E statt HQ wählen alle drei
+  Varianten. Die Gegenprobe mit dem heutigen H bestätigt den früheren
+  Plan mit zweimal Grundgeld und identischem Folgegedächtnis. `uniform`
+  prüft zwei Bindungen für denselben Befehl und wählt die mit einer
+  Operation und Grundgeld als Fortsetzung. Beim zweiten Klick nehmen
+  beide Geld. Bei Aktion 5 spielt das frühere H *Forderungseinzug*,
+  `uniform` nimmt wieder Geld. Beide Partien gewinnt der Runner.
+- **003, Aktion 32.** *Shock.r* vor HQ mit derselben Bindung. Unter
+  `uniform` stehen die neun gespeicherten Alternativen in anderer
+  Reihenfolge. Die [erneute Prüfung](../../../packages/ai/src/plans/corp-free-forecast.ts)
+  nutzt diese Reihenfolge nicht. Nach Aktion 33 ist das Gedächtnis
+  wieder gleich. Erst bei 137 ändert sich der Spielverlauf. Der spätere
+  Siegerwechsel lässt sich der Reihenfolge bei 32 nicht zurechnen.
+
+In den sechs anderen Paaren bleiben alle Zustandsfolgen gleich. Die
+zwei ersten und die acht zusätzlichen Paare belegen einen Einfluss auf
+die Partie in zwei Fällen. Sie erlauben keine Schätzung des Vorteils
+über die unterschiedlichen Runnerlisten hinweg.
+
+**Welches H ist der Maßstab?** `reference` enthält die Fortbewertung aus
+Etappe 2 und die heutige Auswahl. `pre_stage_2` bildet nur im Simulator
+die frühere Wahl nach. Der Abgleich mit den im Speicher aus `04dd51e527`
+geladenen Quellen prüft die freie Eröffnung, den vorgegebenen Fortbeginn
+und die auf Grundgeld begrenzte Vorschau mit 45 und 46 Karten in F&E.
+Bei allen 18 Entscheidungen stimmen gewählte Bindung, Prognose, Vollzug,
+Replay und StateHash überein. Alle 224 verglichenen Einstiegspreise sind
+gleich. Die gemeinsame aktuelle Schutzrechnung verändert einzelne
+Kostenbelege. Bei zwei ungewählten Alternativen nach dem HQ-Beginn vertritt
+ein anderer Weg den Preis −6 für *Endloser Korridor* vor dem neuen Fort.
+Dort blieben früher zehn und jetzt acht Credits. Nach dem vorgegebenen
+Fortbeginn spielt das frühere H *Endloser Korridor* vor HQ und baut
+*Datenmaurer* ein. Das heutige H wählt zweimal Grundgeld. Den Unterschied
+entscheidet der Wert des früheren Termins von `3 × 4/45` bzw. `3 × 4/46`.
+
+#### Nachzählung auf frischen Entwicklungsstarts
+
+**Messstand.** Die [Nachzählung](../../../scripts/meister-zwischen/design.mts)
+verwendet acht Corp- und vier Runnerlisten aus der Entwicklung. Für
+jede Paarung wurden vorab zwei Starts festgelegt. Beide Seiten eines
+Paars verwenden dieselben Listen, Seeds und denselben harten Runner.
+H (`reference`) und `uniform` enthalten die Fortbewertung aus Etappe 2
+und die korrigierte Auswahl. Die Reihenfolge wechselt. Am Limit von 600
+Aktionen zählt der belegte Verlauf bis dahin, ohne einen Sieger zu
+unterstellen. Die anfänglichen Speicherabbrüche und der Fehler bei der
+Rücknahme ins HQ sind in der privaten Ablage getrennt nachgewiesen.
+Die betroffenen Starts wurden nach Korrektur mit denselben Vorgaben wiederholt.
+
+Die [Auswertung](../../../scripts/meister-auswertung.mts) zählt pro
+Verfahren jedes Corp-Hauptfenster ohne ausgeführtes Zugende. Vorrang
+hat der Vergleichsgrund, sonst die Sperre. Ein freier Vergleich erfordert
+mindestens zwei verschiedene ausführbare Befehle mit Bindung in den
+Aktionsprüfungen, einen Vergleich und keine Sperre. Ein Eintrag
+`independentComparison` allein genügt dafür nicht. Ein Preis ist erst
+mit der zugehörigen Bindung und dem ausgewerteten Ende aussagekräftig.
+Der [Vergleich der Eingaben](../../../scripts/meister-zwischen/pair.mts)
+endet beim ersten Unterschied mit identischer Vorgeschichte. Danach
+zählen nur noch Häufigkeiten pro Verfahren und vergleichbare Ereignisse.
+
+Die privaten Messdaten, Nachstellungen und Wiederholungsbefehle liegen
+im Hauptcheckout in `docs/Berichte/Projekt-Meister/Zwischenschritt-6fd05a79e7/`.
+
+**64 vollständige Paare, 128 Partien mit gültigem Replay.** Keine Partie
+erreichte die Aktionsgrenze. Nach dem Aufzeichnungsfehler in 038 wurden
+beide Seiten erneut geprüft. Bei den betroffenen früheren Paaren 014 und
+023 stimmen vor und nach der Korrektur alle Befehle, Speicherstände und
+Vergleichsdaten bis auf die Messdauer überein. 35 unveränderte und 29
+neu geprüfte Paare ergeben 64 verschiedene Starts. Die folgenden
+Häufigkeiten beschreiben die heutige Wahl, einschließlich der Korrektur
+aus Schritt 1. Zum Vergleich mit H **vor** Etappe 2 dienen bisher nur
+die gesonderten [Reichweitenproben](#auswahl-und-ausführung-im-zwischenschritt).
+
+| Hauptentscheidungen der Corp | H | `uniform` |
+| --- | ---: | ---: |
+| Ohne ausgeführtes Zugende | 3.016 | 2.777 |
+| Davon freie Vergleiche | 2.411 (79,9 %) | 2.180 (78,5 %) |
+| Gleichstand | 794 (26,3 %) | 771 (27,8 %) |
+| Sperre wegen Vorrang | 596 (19,8 %) | 589 (21,2 %) |
+| Offene Referenz | 549 (18,2 %) | 450 (16,2 %) |
+| **Gleichstand, Vorrang oder offene Referenz** | **1.939 (64,3 %)** | **1.810 (65,2 %)** |
+| Wechsel | 470 | 449 |
+| Bestätigung der Referenz | 249 | 202 |
+| Nur ein bekannter Wert | 275 | 219 |
+| Übrige Gründe | 83 | 97 |
+
+Bei gleichem Gewicht je Partie beträgt der gemeinsame Anteil 64,3 bzw.
+63,6 %. Über die acht Corp-Listen reicht er von 49,1 bis 75,2 % bei H
+und von 39,6 bis 77,3 % bei `uniform`. Pro Liste liegen acht Starts vor.
+Lange Partien und wiederholte Entscheidungen im selben Spiel sind keine
+unabhängigen Beobachtungen. Die drei Gründe überschneiden sich in diesen
+Daten nicht. Ihr gemeinsamer Anteil misst keine Fehlerquote.
+
+**Reichweite und Vollzug.** Bis zur ersten Abweichung einschließlich
+der gemeinsamen Eingabe sind 142 Hauptentscheidungen vergleichbar.
+47-mal unterscheidet sich zunächst das Gedächtnis, dreimal die Bindung
+bei gleichem Befehl und 14-mal der Befehl. In 39 Paaren ändert sich
+irgendwann der Spielverlauf, in fünf der Sieger. Davon gewinnt zweimal
+die Corp mit `uniform` und dreimal mit H. Die Nachzählung ist keine
+Spielstärkeprüfung.
+
+| Änderung gegenüber der vorgeschlagenen Referenz | H | `uniform` |
+| --- | ---: | ---: |
+| Anderer Platz | 470 | 449 |
+| Andere Bindung | 470 | 449 |
+| Anderer Befehl des Planers | 470 | 446 |
+| Andere von der Engine ausgeführte Aktion | 472 | 448 |
+
+Bei 013/70, 032/20 und 045/4 wechselt `uniform` die Bindung für denselben
+Befehl. Je acht freie Vergleiche münden in eine Auslosung durch die
+Engine. Zweimal ändert sich dadurch das Ziel, bei 036/3 und 042/3.
+Alle direkten Ausführungen stimmen mit der gewählten Bindung überein.
+Für jedes Fenster liegen die Entscheidung und ihre Aktionsprüfungen vor.
+Bei 44 bzw. 62 freien Vergleichen fehlt das Kennzeichen
+`independentComparison`. 302 bzw. 241 freie Vergleiche tragen die
+Ausführungsklasse `priority`. 31 bzw. 18 davon wechseln den Platz.
+
+**Wirkung der Auswahl aus Schritt 1.** Beide Verfahren weisen je
+18 Wechsel mit ausgeschlossenen Kandidaten aus. In sechs bzw. sieben
+dieser Fälle liegt der ausgeschlossene Wert sogar über dem gewählten.
+Das betrifft vier bzw. sieben Starts. Diese Zählung allein beweist
+keine Änderung gegenüber der alten Auswahl. Dafür dient der direkte
+Vergleich bei *Neon Escrow*.
+
+**Was ein Gleichstand kostet.** In 785 von 794 bzw. 750 von 771 Fällen
+führt die Referenz mit. Über alle Gleichstände stimmen bei 146 bzw. 116
+die gemessenen Wertungsaussichten, Zugriffe und Mittel überein. Bei 648
+bzw. 654 unterscheiden sich schon die Mittel. Gleiche Messgrößen belegen
+keine vollständige Gleichwertigkeit.
+
+Bei neun bzw. 21 Gleichständen liegen mehrere verschiedene Befehle
+über der Referenz. Die [Wechselprüfung](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+schließt in fünf bzw. 15 Fällen sämtliche Spitzenwege wegen höherer
+Gefahr oder eines ungesicherten Transfers aus HQ aus. In **vier bzw.
+sechs Entscheidungen** bestehen dagegen höher bewertete Wege diese
+Prüfung und die Wahl bleibt auf der Referenz. Zusammen betrifft das
+fünf verschiedene Starts mit fünf Corp-Listen. H ist bei 014/5, 028/119
+sowie 061/3 und 061/4 betroffen. Bei `uniform` gehören vier Fälle zu 007,
+je einer zu 061 und 064. Die [Gegenprobe mit zwei Exemplaren](#gegenproben-an-tatsächlich-erreichten-entscheidungen)
+belegt den Mechanismus. Er tritt auch bei verschiedenen Einbauorten und
+bei unterschiedlichen Befehlen auf. Hier liegt die erste wiederholt
+nachgewiesene Lücke für Schritt 4 **des Zwischenschritts**. Wenn der
+Zwischenvergleich den Ausbau zulässt, zuerst die Wahl unter zulässigen
+Spitzenwegen prüfen. Die Gefahrenprüfung und echte Gleichstände mit der
+Referenz müssen erhalten bleiben.
+
+**Vorrang.** Dringende, konkret gebundene Wertungsaufträge erklären 313 bzw. 312 Sperren,
+akute Verlustgefahr an HQ, F&E oder Archiv 270 bzw. 264 und gebundene P1-Folgen
+des Moduls `corp.execute_punish_sequence` je 13. Von den Sperren betreffen
+225 bzw. 224 P3. In 064/159 bei H steht neben dem P2-Schutz vor HQ ein
+P4-Einbau zum Schutz eines Wertungsforts. In allen anderen gesperrten
+Vergleichen bleibt nur ein Befehl übrig. Die Rangklasse allein reicht
+weder zum Sperren noch zum Freigeben.
+
+**Offene Referenz.** Bei 932 bzw. 788 freien Vergleichen hat der
+Referenzplatz keine Preiszeile, bei 337 bzw. 299 fehlt jeder Preis.
+Für 53 bzw. 56 liegen eigene bedingte Werte vor. Die 46 bzw. 39
+tatsächlichen Wechsel ohne Referenzpreis haben jeweils einen gesonderten
+Nachweis. In 051/96 bei `uniform` hat derselbe Befehl als Geldweg einen
+Preis, als gebundener Schutzweg aber das Suchlimit erreicht. Der Preis
+des Geldwegs darf die fehlende Zeile nicht ersetzen.
+
+Von den 549 bzw. 450 Fällen mit `conditional_reference` erreichen 383
+bzw. 318 ein Zugende. Bei 352 bzw. 300 davon steht bei zu vielen Karten
+im HQ die Auflösung noch aus. Die gemeinsame Abwehr ist hier offen.
+Bei 137 bzw. 120 der gesamten Gruppe stoppt die Informationsgrenze.
+Eine Budgetkürzung ist bei H in dieser Gruppe nie, bei `uniform` elfmal
+vermerkt, davon zehnmal zusammen mit der offenen Auflösung. Beim
+ebenfalls häufigen `single_known` fehlt der Referenzpreis jedes Mal.
+Auch dort ist die offene Auflösung die häufigste einzelne Ursache
+(138 bzw. 117). Die [Abwurfproben](#gegenproben-an-tatsächlich-erreichten-entscheidungen)
+zeigen eine messbare Lücke. Ein entgangener besserer Weg folgt daraus
+noch nicht.
+
+Auch Alternativen bleiben ohne Preis. Bei 1.625 bzw. 1.382 Entscheidungen
+fehlt für mindestens einen Einbau oder eine Entwicklung die
+[Projektbewertung](../../../packages/ai/src/plans/corp-strategic-offers.ts).
+Bei 62 bzw. 63 freien Vergleichen ist mindestens eine weitere legale
+Aktion ohne ausführbare Bindung. Diese Häufigkeiten zählen offene Fragen
+zu Alternativen. Sie belegen weder eine bessere Fortsetzung noch einen
+Grund für eine pauschale Änderung der Planmodule.
+
+#### Gegenproben an tatsächlich erreichten Entscheidungen
+
+Die Nummern beziehen sich auf die [Nachzählung](#nachzählung-auf-frischen-entwicklungsstarts)
+mit dem heutigen H. Die Alternativen wurden ab der jeweiligen Eingabe
+mit gleichem Gedächtnis und Zufallsstand nachgestellt. Alle Befehle
+stammen aus der Engine. Die vorgegebenen Wege haben ein gültiges Replay.
+
+**Wann verdeckt ein Gleichstand eine bessere zulässige Wahl?**
+
+- **001/125.** Grundgeld und die kostenlose Aktivierung von *Bizarre
+  Verschlüsselung* gefolgt von Grundgeld erreichen jeweils −2.
+  Am Beginn des Runner-Zugs stimmen Punkte, Zugriff und Mittel überein.
+  Von sechs Credits sind nach vier für die Abwehr zwei frei.
+  Die aktivierte Karte unterscheidet die Stellungen weiterhin.
+- **014/78.** Die zehn Einbauten von *Geisterinquisition* und der
+  Geldklick erreichen alle −3. Beim gleichen Zugriff bleiben je nach
+  Einbauort vier oder fünf Credits, bei Grundgeld sechs. H nimmt Geld.
+  Ein gleicher Preis beweist keine gleiche Wirkung.
+- **003/301, hier `uniform`.** Vier verschiedene Befehle erreichen
+  −119 statt −120. Jeder erhöht den maximalen Zugriff von sieben auf elf
+  Punkte bei gleicher Exposition von 3,2. Der mögliche sofortige Verlust
+  bleibt. Die [Wechselprüfung](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+  lehnt die vier Wege einzeln ab.
+- **014/5.** Beide Exemplare von *KI-Sicherheitsdirektoren* im neuen Fort
+  erhalten 5,5 statt −3 für *Straßensperre* vor HQ. Beide bestehen die
+  Wechselprüfung. In der isolierten Rangfolge genügt es, einen der beiden
+  Preise wegzulassen, damit der andere gewinnt. Mit beiden bleibt die
+  deutlich schlechter bewertete Referenz vorn. Die übrigen Preise und
+  alle geprüften Risiken bleiben gleich.
+
+**Welche Folgen hat 014/5?** Bei einem Pass kann die Corp jedes der
+beiden Exemplare im nächsten Zug dreimal entwickeln und für einen Punkt
+werten. Fünf Credits bleiben. Nach dem HQ-Bau reichen die drei Klicks
+für den Einbau und zwei Entwicklungen. Sechs Credits bleiben. Greift
+der Runner das neue ungeschützte Fort sofort an, stiehlt er in beiden
+Fällen die Agenda. Die Auswahl verliert also eine zulässige Möglichkeit
+mit früherem Termin. Die Wahl der stärkeren Spielweise bleibt offen.
+Ein Gleichstand ist weder eine zusätzliche Stimme für identische
+Karten noch ein Grund, die Risikoprüfung auszulassen.
+
+**Eine Auslosung trotz verschiedener Restzüge.** Bei 042/3 ist
+*Datenwall* vor HQ oder F&E im
+[unmittelbaren Schutzvergleich](../../../packages/ai/src/corp/defense/corp-central-defense-allocation.ts)
+nah genug für das bestehende Losverfahren. Beide Einbauten kosten einen
+Klick und null Credits. Für den Restzug ergibt H dagegen −261,67 vor HQ
+und −40 vor F&E. Die erwartete Exposition steigt beim Wechsel von rund
+1,74 auf drei Punkte. H behält wegen der höheren Gefahr HQ bei,
+`uniform` wegen eines Gleichstands mehrerer Alternativen. In beiden
+Fällen zieht die Engine mit Zähler 147 F&E. Die Ausführung und das Replay
+stimmen überein. Das Los bezieht sich auf den lokalen Einbauschritt.
+Eine Gleichwertigkeit der vollständigen Folgen ist damit nicht belegt.
+Diese bereits bestehende Zufallswahl getrennt von der späteren
+Risikoneigung auswerten.
+
+**Wann die Sperre fällt.** In 003/19 hat *Personalabbau* noch keine
+Marke. Mit den ursprünglichen fünf und mit genau drei Credits bleibt
+nur der P3-Weg über die sofortige Wertung im Vergleich. Dreimal
+Entwickeln und Werten ist legal. Mit zwei Credits bleiben sowohl das
+Entwickeln als auch Grundgeld legal. Für die Wertung in diesem Zug
+fehlt aber ein Credit. Es gibt jetzt neun Bindungen ohne Sperre.
+Die Corp wählt Grundgeld, weiterhin mit P3. Die erste Entwicklung
+bleibt ohne Projektpreis. Vor dem Vergleich wurde das ursprüngliche
+Gedächtnis wiederhergestellt und nur der Creditbestand variiert.
+
+Die [Gegenprobe vor F&E](../../../packages/ai/src/simulation/meister-rd-rez.native.test.ts)
+lässt bei gleichem Decoder und eingebautem *Endloser Korridor* den
+*Kortexscanner* als legalen Einbau bestehen. Bei drei Credits des
+Runners hat er P2 und sperrt die freie Wahl. Bei vier entfällt diese
+Sperre. Beide Fälle sprechen gegen eine pauschale Freigabe nach Rang.
+
+**Warum ein Zugende ohne Preis bleibt.** Nach dreimal Grundgeld in 001/123
+und einmal Grundgeld in 014/118 liegen sechs Karten bei einem Handlimit
+von fünf im HQ. Die Vorschau endet vor der eigenen Abwurfwahl. Die
+[Engine](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+berechnet einen gemeinsamen Abwurf bereits unter engen Bedingungen nach
+Einbau oder Entwicklung einer Agenda. Der Geldklick erfüllt sie nicht.
+Nach jedem der sechs einzeln ausgeführten Abwürfe ist die Abwehr messbar.
+
+| Stellung | Credits vor Abwehr | Gemeinsame Abwehr | Frei | Zugriff |
+| --- | ---: | ---: | ---: | --- |
+| 001/123 | 7 | 4 | 3 | Bei Abwurf von *Projekt Babylon* wandert die Agenda aus HQ ins Archiv. Ein Punkt genügt dem Runner. |
+| 014/118 | 14 | 8 | 6 | Keine Agenda auf der Hand. Alle Abwürfe ergeben für das nächste Fenster dasselbe gemessene Risiko über F&E. |
+
+In 001/123 hat H im tatsächlichen Restzug *Großer Hund* vor dem Archiv
+eingebaut. Dreimal Grundgeld ist die damals geprüfte Prognose. In
+014/118 spielt H den Geldklick und wirft danach ab. Der gemeinsame
+Abwehrbedarf belegt weder einen gemeinsamen Wert aller abgegebenen Karten
+noch eine bessere Alternative. Ohne Messung darf `free` vor dem Abwurf
+nicht als Rest nach Abwehr gelten.
+
+#### Was der frühe Fortbau tatsächlich bringt
+
+Die [native Fortprobe](../../../packages/ai/src/simulation/meister-remote-followup.native.test.ts)
+verwendet die synthetische 45er-Stellung. In der ursprünglichen Partie
+begann die Corp vor HQ. Die folgenden Verläufe wurden nachgestellt.
+Der nächste Pflichtnachzug *Konzernputsch* ist bei der Eröffnung unbekannt.
+Der Tausch mit einer anderen verdeckten Karte lässt alle Eröffnungswahlen
+einschließlich der Bindung unverändert. Der Runner passt einmal. Im
+zweiten Zug passt er erneut oder greift das inzwischen belegte Fort an.
+Die Corp wählt in den vier Hauptproben selbst. Der Vergleich endet nach
+dem zweiten folgenden Corp-Zug.
+
+| Wahl | Zweiter Runner-Zug | Einbau der Agenda | Aktivierung für den Angriff | Wertung | Credits am Ende |
+| --- | --- | --- | ---: | ---: | ---: |
+| H | Pass | Zweiter Folgezug | 0 | keine | 10 |
+| H | Angriff vorgesehen, noch keine Agenda im Fort | Zweiter Folgezug | 0 | keine | 10 |
+| `uniform` | Pass | Erster Folgezug | 0 | 2 Punkte | 6 |
+| `uniform` | Angriff | Erster Folgezug | 2 | 2 Punkte | 4 |
+
+H beginnt mit acht Credits und aktiven *Datenmaurern*. Für den Austausch
+fehlt zunächst die Projektbewertung. Nach einmal Grundgeld verliert der
+bepreiste Einbau im Vergleich. H nimmt nochmal Geld und installiert
+*Fels ist stark*. Beide H-Verläufe sind bis zum Endzustand identisch.
+Es gab dort keine ausgeführte Angriffsprobe. `uniform` beginnt mit elf
+Credits, entwickelt zweimal und dann dreimal. *Datenwall 2.0* hält beim
+Angriff den Runner auf. Die Agenda bleibt bis zur Wertung geschützt.
+
+**Zwei getrennte Kontrollen.** Wird H nur der erste Einbau vorgegeben,
+wertet es bis zur Frist weder bei Pässen noch unter Angriff. Es bleiben
+acht bzw. sieben Credits. Werden zusätzlich alle fünf Entwicklungen
+versucht, gelingt die Wertung bei Pässen mit drei Credits Rest. Mit dem
+Austausch der *Datenmaurer* entfällt ihr Rabatt.
+Die Aktivierung von *Endloser Korridor* kostet vier Credits. Für die letzte
+Entwicklung fehlt genau ein Credit. In dieser Stellung unterscheiden sich
+somit sowohl die freie Fortsetzung als auch die Finanzierbarkeit des Schutzes.
+
+**Was der Vorrang der Geldfolge bewirkt.** Eine private Gegenprobe entfernt
+im Speicher nur das Vorziehen von Grundgeld in der gemeinsamen Reihenfolge.
+Mit Vorrang erreicht die gleichmäßige Suche den Fortweg mit zweimal
+Grundgeld bei Besuch 35 von 64. Ohne Vorrang entfallen 13 besuchte Wege
+und 13 andere kommen hinzu. Der Fortweg erreicht nur −9 und der erste
+Klick geht an HQ. Die gezielte Suche tauscht 14 Wege aus und erreicht
+die entscheidende Folge bei Besuch 60 noch. Die Bewertung ist dieselbe.
+
+Bei den [zwei Projekten](#suchverfahren-und-risikoprobe-in-etappe-3)
+bleiben im ersten Vergleich dieselben 42 Aktionsfolgen bei 45 Besuchen
+erreichbar. Im nächsten
+Corp-Zug mit dem gespeicherten H-Plan greift dieser Vorrang gar nicht.
+Bei 18 Befehlen beträgt das reguläre Budget 72. Die gezielte Suche findet
+zweimal Entwicklung und dann Grundgeld für acht bei Besuch 59, die
+gleichmäßige bei Besuch 71. Eine zusätzliche Kürzung auf 64 trennt die
+Verfahren. Nur die gezielte Suche erreicht den Gleichstand mit Grundgeld.
+Die verschiedenen ersten Klicks führen bei den geprüften Pässen zum selben
+Wertungstermin. Ein zusätzlicher Spielvorteil bleibt offen.
+
+**Nach einem Geldklick.** Bei null statt neun Startcredits finanziert
+ein Geldklick den Einbau von *Datenwall 2.0*, *Endloser Korridor* oder
+*Fels ist stark* vor F&E und das Aktivieren von *Falsche Fährten*.
+Die bisherige Sortierung lässt alle vier Fortsetzungen vor der
+Fachprüfung ohne Rang. Eine frische Anfrage nach dem tatsächlichen
+Geldklick liefert für alle vier einen Preis. Die drei Einbauten erreichen
+−6, die Aktivierung −5 wie das vorn liegende Grundgeld. Das belegt eine
+Lücke in der Suche, hier aber keinen verlorenen besseren Zug. Die
+zusätzlichen Varianten mit 12 und 16 Credits bei zwei Projekten ergeben
+keine neu legalen Befehle nach Grundgeld.
+
+#### Antwortzeiten im Zwischenschritt
+
+Der [Serverversuch](../../../apps/server/src/meister-decision-cost.native.test.ts)
+misst am warmen lokalen Worker vom Erstellen der KI-Eingabe bis zur
+Rückgabe der Wahl mit Gedächtnis. Die künstliche Wartezeit entfällt.
+Jede Stellung wurde sechsmal allein und sechsmal gleichzeitig mit der
+anderen Stellung ihres Blocks gemessen. Die Reihenfolge wechselt.
+Die Tabelle nennt Median und Maximum in Millisekunden. Bei sechs
+Messungen fällt das 95. Perzentil mit dem Maximum zusammen.
+
+| Stellung | Verfahren | Einzeln | Zwei Partien |
+| --- | --- | ---: | ---: |
+| Zwei Kampagnen | H | 868 / 938 | 883 / 958 |
+| Zwei Kampagnen | `uniform` | 849 / 915 | 879 / 895 |
+| Zwei Agenden am letzten Klick | H | 239 / 252 | 363 / 477 |
+| Zwei Agenden am letzten Klick | `uniform` | 253 / 369 | 363 / 387 |
+| Entwicklungsstart 001, Aktion 191, 20 Bindungen | `uniform` | 2.759 / 3.046 | 8.640 / 9.725 |
+| Entwicklungsstart 002, Aktion 173, 27 Bindungen | `uniform` | 11.151 / 11.790 | 12.444 / 13.017 |
+
+Die letzten beiden Zeilen sind **gezielte Belastungsproben**. Aus den
+ersten beiden vollständigen Kandidatenpartien der ersten Nachzählung
+wurde jeweils die im Simulator langsamste Corp-Hauptentscheidung gewählt.
+Die Vorgeschichte wurde bis zu diesem Punkt einschließlich Zufallsstand
+und Gedächtnis wiederhergestellt. Eingabe, gewählte Bindung, Befehl,
+Folgegedächtnis und Replay mussten mit dem ursprünglichen Verlauf
+übereinstimmen. Die Nachzählung ruhte beim Messen dieser Zeiten.
+Die langen Wartezeiten sind damit reproduzierbar. Ihre Häufigkeit im
+Spielbetrieb ist unbekannt. Aus diesen sechs Zeilen kein gemeinsames
+Perzentil für den Spielbetrieb berechnen. Die parallel gemessenen
+Simulationszeiten enthalten eine andere Last und einen anderen Anteil
+der Arbeit. Die [Entscheidung über die Grenzen](#entscheidungen-vor-dem-spielvergleich)
+liegt beim Projektinhaber.
+
+**Festlegung vor Schritt 3.** Der [Versuchsplan](../../../scripts/meister-zwischen/design.mts) umfasst 192 frische Paare mit
+sechs Starts je Kombination der acht Corp- und vier Runnerlisten. Das
+ergibt 24 pro Corp-Liste. Beide Seiten verwenden denselben harten Runner,
+dieselben Deckstände und Seeds sowie die Grenze von 600 Befehlen. Erreicht
+ein Arm die Grenze, den Verlauf beider Seiten sichern und das Paar aus
+der Siegwertung herausnehmen. Keinen Ersatzstart ergänzen. Das
+[Suchbudget](../../../packages/ai/src/plans/corp-position-search.ts)
+für freie Vergleiche beträgt `max(24, 4 × n)`, im besonderen
+Handvergleich `max(24, 5 × n)`. Beim früheren H zählt `n` die
+Vergleichsplätze, bei `uniform` die verschiedenen Befehle. Je Paarung
+beginnt jedes Verfahren dreimal. Startnummern und Seeds sind von der
+Nachzählung und den Reichweitenproben getrennt.
+
+Die Siegwertung erfolgt einmal nach Abschluss des festen Blocks.
+Ein zusätzlicher Corp-Sieg mit `uniform` zählt +1, ein verlorener −1,
+ein gleiches Ergebnis 0. Der Mittelwert dieser Paardifferenzen ergibt
+die Differenz der Siegquoten. Das zweiseitige 95-%-Scoreintervall
+berücksichtigt die Paarung. Für jeden geprüften Unterschied wird der
+Anteil der Siegerwechsel unter dieser Annahme aus den drei Häufigkeiten
+geschätzt. Gesamtwert, beide Wechselrichtungen und alle acht Corp- sowie
+vier Runnerlisten getrennt ausweisen. Die Listen bilden die verfügbaren
+Entwicklungsgruppen mit je 24 bzw. 48 Starts. Die Intervalle gelten je
+Gruppe für diese Deckauswahl. Andere Deckfamilien bleiben ungeprüft.
+
+**Technischer Stopp im Zwischenvergleich.** Bei der Fortsetzung am
+31.12.2026 scheitert Start 028 (`standard_corp_shadoe_tag_bag` gegen
+`standard_runner_ice_destruction_runner`) im ersten Arm `uniform`.
+Die ICE-Aufzeichnung erwartet einen Ergebnisbeleg und meldet
+`corp_ice_destination:missing_result`. Der Starter hält neue Starts an.
+Plan, Seeds, Fortschritt und Fehler liegen privat in
+`docs/Berichte/Projekt-Meister/Zwischenschritt-6fd05a79e7/Zwischenvergleich-2/`.
+Die Siegwertung steht aus. Der folgende gezielte Korrekturauftrag
+wurde mit Astra hoch ausgeführt. Etappe 4 bleibt ausgenommen.
+
+#### Technische Korrektur für Paar 28
+
+Bei Index und StateVersion 4 empfiehlt die Verteidigung dieselbe ICE-Kopie
+vor HQ, der gemeinsame Vergleich wählt F&E. Bei `uniform` übernimmt
+die Diagnose den tatsächlich gewählten Zweig und überschreibt damit
+den Beleg der ursprünglichen Empfehlung. Die Engine hatte den gültigen
+Befehl bereits angenommen, als die Aufzeichnung das fehlende Ergebnis
+meldete. `pre_stage_2` behält den Beleg und lief schon vorher durch.
+
+Die Probe bewahrt nun den ersten Verteidigungsbeleg unabhängig vom
+ausgeführten Zweig. Der Aufzeichner prüft Ergebnis, ausstellenden
+Vergleich und aktuelle Bindung. Empfehlung und strategische Wahl
+erhalten getrennte Fortsetzungsbelege. Der Wechsel nach F&E wird für
+die Empfehlung als `other_plan` ausgewiesen. Fehlende und fremde
+Belege bleiben Fehler. Auswahl und Bewertung wurden dafür nicht geändert.
+
+Der private Nachweis liegt unter
+`docs/Berichte/Projekt-Meister/Zwischenschritt-6fd05a79e7/Fehler028/`.
+Jeweils `uniform`, `pre_stage_2` und heutiges H (`reference`) laufen
+mit und ohne Zusatzdetails mit 186 Befehlen, gültigem Replay und Endhash
+`fnv1a:1ea2ff67` durch. Je Verfahren stimmen die Journale einschließlich
+Eingaben, Bindungen, Zufall und Gedächtnis überein. Bei `pre_stage_2`
+gilt dies zusätzlich vor und nach dem Fix.
+
+Alle 14 gezielten Prüfungen bestehen, einschließlich der zwei neuen
+synthetischen Eröffnungen mit Wechsel nach F&E beziehungsweise Beibehaltung
+von HQ. Sie prüfen den tatsächlichen Einbau und die unabhängigen Belege.
+Ein entfernter Empfehlungsbeleg und ein fremder Ergebnisbeleg werden
+weiterhin zurückgewiesen. Die gezielte strikte Typprüfung und
+`git diff --check` sind unauffällig.
+
+Die 27 alten Paare und ihre 54 Mitschnitte bleiben unter dem ursprünglichen
+Plan gültig. Der korrigierte Quellstand hat einen anderen Hash.
+Die alte Ablage enthält keine vollständigen Rohproben des ICE-Vergleichs.
+Die Lesbarkeitsprüfung belegt daher keine rückwirkende Neuabnahme dieser
+Proben. Vor einer Fortsetzung muss der Übergang zwischen den Ständen
+gebunden und geprüft werden. Keine automatische Vermischung der Pläne
+und keine Fortsetzung der Serie im Korrekturauftrag.
 
 ### 4. Vorhergesagte Abwehr mit der tatsächlichen Aktivierung vergleichen
 
@@ -1942,10 +2498,13 @@ Die unbekannte oberste Karte liefert keinen Eingabewert.
 In der Kontrollstellung können neun von 46 Karten zusammen mit dem Datenwall
 beide Zentralen für fünf Credits schützen. Fünf weitere Agenden erhöhen den
 Schutzbedarf von HQ. Bei den übrigen 32 Karten bleibt die Einnahme verfügbar.
-H bewertet frühes Ziehen mit rund −61,97, die sichere Folge mit −63 und
-Ziehen nach festgelegtem ICE-Ziel mit bestenfalls −79,71. Der kleine Vorsprung
-hängt von der Schätzung der Antworten ab. Die Prüfung umfasst vier verschiedene
-Nachzüge, umgekehrte Angebotsreihenfolge und eine knappe Kasse.
+Im freien Vergleich gewinnt der Datenwall vor F&E mit zwei Geldklicks
+(−50). Die Operation bleibt im HQ. Der gesonderte Vergleich mit der
+sofortigen Einnahme (−63) bewertet frühes Ziehen mit rund −61,97 und
+Ziehen nach festgelegtem ICE-Ziel mit bestenfalls −79,71. Die
+[native Prüfung](../../../packages/ai/src/simulation/meister-draw-order.native.test.ts)
+unterscheidet beide Vergleiche und umfasst vier verschiedene Nachzüge,
+umgekehrte Angebotsreihenfolge und eine knappe Kasse.
 
 Nach dem Nachzug entscheidet H anhand der neuen Hand. Nur bei Maestro H
 darf sich die Risikoprojektion des Bretts aktualisieren,
@@ -2729,8 +3288,18 @@ Beides zählt für die Schlussprüfung. Ein statistisch belegter Rückgang um **
 oder **mehr als fünf Prozentpunkte in einer Deckfamilie** stoppt den Ausbau. Dazu muss auch die obere Intervallgrenze
 unter der jeweiligen Verlustschwelle liegen. Technische Fehler, Sichtverletzung oder Replayabweichung stoppen den betroffenen Vergleich sofort.
 
-**Die Zeitgrenzen sind ausdrücklich zurückgestellt.** Die drei lokalen Stellungstypen zeigen die Spannweite.
-Vor einer Festlegung durch den Projektinhaber weitere typische und aufwendige Stellungen berücksichtigen. Die Uhr steuert keine Aktion.
+**Entwicklung ohne Zeitlimit.** Auf Entscheidung des Projektinhabers
+vom 31.12.2026 laufen Entwicklungsserien einschließlich Zwischenvergleich
+und Nachmessung auch bei langen Entscheidungen weiter. Für die
+Corp-Hauptentscheidungen Median, 95. und 99. Perzentil sowie die
+langsamsten Fälle ausweisen. [Messungen am Server](#antwortzeiten-im-zwischenschritt)
+und Zeiten im Simulator unter Last getrennt halten. Die Uhr steuert
+keine Aktion. Suchbudget, 600 Befehle je Partie und die genannten
+Abbruchkriterien bleiben bestehen. Die langen Fälle für die Optimierung
+sichern. Vor der Schlussprüfung legt der Projektinhaber die verbindlichen
+Antwortzeiten für Einzelbetrieb und zwei parallele Partien fest. Das
+gewählte Budget dann an einer gemischten Stichprobe am Server prüfen.
+Die Zeitregel für Entwicklungsserien ändert keine Frist im Spielbetrieb.
 Für Entscheidung 8 weiterhin 64 Suchbesuche als feste Grenze verwenden. Die 435 Anfragen und 193 Anwendungen beschreiben den damaligen Stand.
 Die [Wiederverwendung erreichter Stellungen](#aufwand-der-drei-verfahren) senkt hier den Aufwand je Anfrage.
 Die späteren Suchbudgets auf Entwicklungsstellungen vor dem Paarvergleich festlegen.

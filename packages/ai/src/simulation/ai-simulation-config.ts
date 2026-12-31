@@ -76,7 +76,8 @@ export type AiSimulationConfig = {
     | {
         actionIndex?: number;
         mode: "plan_competition";
-        /** Explicit H comparison only. Omitted on the older portfolio trials. */
+        /** Simulator only. pre_stage_2 uses the earlier H choice, reference
+         * uses today's H. Both keep the ordinary search and current owners. */
         searchMethod?: import("../plans/corp-strategy-choice").CorpSearchMethod;
         /** Fraction of ordinary development at stake for certain fort access. */
         developmentDiscount?: number;

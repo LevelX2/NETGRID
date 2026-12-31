@@ -674,7 +674,8 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
       throw Error("corp_explanation:requested_ice_binding");
     const iceDestination = explainIceDestination(batch, k);
     const iceTrial =
-      !!iceDestination || observation.procedure === "ice_priority";
+      observation.procedure === "ice_destination" ||
+      observation.procedure === "ice_priority";
     if (w.domain && ((!c && !iceTrial) || !observation.admission))
       throw Error("corp_explanation:missing_search");
     const decision = c ? explainOptions(batch, w, c) : null;

@@ -7,13 +7,12 @@ import { corpScorelineFeasibilityForDecisionInput } from "../corp-scoreline-feas
 export function corpReservedScoreServerIds(
   input: AiDecisionInput,
   scoreProjects: readonly CorpScoreProjectSignal[],
+  protectedSupportSite?: string,
 ): ReadonlySet<string> {
   if (input.side !== "corp") return new Set();
   const scoreline = corpScorelineFeasibilityForDecisionInput(input);
+  const maestro = input.profileId === "corp-maestro-v0.1-hard";
   const claims = scoreProjects.flatMap((project) => {
-    // A request for better ICE is not an exclusive claim on the root.
-    // Keep funded routes and bound preparations. Re-evaluate the slot
-    // after each change to the actual protection or available credits.
     if (
       !project.feasible &&
       !project.sameTurnCloseout &&
@@ -28,7 +27,16 @@ export function corpReservedScoreServerIds(
       project.routeAssessment === "corp_last_click_score_install_deferred";
     const protection = project.protectionNeed?.agendaInstallProtection;
     const funding = project.fundingMilestone;
+    // Oldboy can let passive ICE support use a stalled site without a
+    // funding commitment. Other installations still respect the score plan.
+    const stalledSupportSite =
+      protectedSupportSite !== undefined &&
+      project.serverId === protectedSupportSite &&
+      project.routeAssessment === "corp_score_protection_required" &&
+      !funding &&
+      !project.conversion?.residentParent;
     if (
+      (maestro || stalledSupportSite) &&
       !project.feasible &&
       !project.sameTurnCloseout &&
       (exactLastClickContinuation ||
@@ -60,8 +68,7 @@ export function corpReservedScoreServerIds(
       : [];
   });
   const sites = new Set(claims.map((c) => c.site));
-  if (input.profileId !== "corp-maestro-v0.1-hard" || sites.size <= 1)
-    return sites;
+  if (!maestro || sites.size <= 1) return sites;
   // A list of alternative installations is not a set of simultaneous
   // commitments. Preserve actual commitments. For an unassigned project
   // hold only the strongest current option until a route is chosen.

@@ -563,6 +563,7 @@ export function accessReplacementPayoffForTarget(
   economyPosture: RunnerEconomyPosture,
   creditsAfterRun: number,
   creditsAfterAction: number,
+  knownIceLiquidSpend: number,
 ): ReturnType<typeof payoffForTarget> | undefined {
   if (
     targetKind === "remote" &&
@@ -742,6 +743,9 @@ export function accessReplacementPayoffForTarget(
     );
     const rezzedIceCount = payload?.runnerFortIceTrashRezzedIceCount;
     const tags = payload?.runnerFortIceTrashTagsAdded;
+    const visibleRezzedCount = offeredFort?.ice.filter(
+      (ice) => ice.rezzed === true,
+    ).length;
     if (
       !fort ||
       !offeredFort ||
@@ -755,8 +759,10 @@ export function accessReplacementPayoffForTarget(
         input.playerView.stateVersion ||
       payload.runnerFortIceTrashServerId !== offeredFort.id ||
       typeof rezzedIceCount !== "number" ||
-      rezzedIceCount !==
-        offeredFort.ice.filter((ice) => ice.rezzed === true).length ||
+      !Number.isSafeInteger(rezzedIceCount) ||
+      rezzedIceCount < 0 ||
+      visibleRezzedCount === undefined ||
+      rezzedIceCount > visibleRezzedCount ||
       typeof tags !== "number" ||
       tags !== projection.successfulRunSelfTags
     )
@@ -781,12 +787,19 @@ export function accessReplacementPayoffForTarget(
         ],
       };
     }
-    // On the known path, compare one future traversal with the extra event
-    // spend and the standard cost of clearing the new tags (2 credits and
-    // one income click each). Unknown future rezzes give no current credit.
+    // The Engine quotes eligible targets, not all visible rezzed ICE.
+    // A count without identities proves full clearance only when it covers
+    // every currently rezzed ICE. For a strict subset the remaining path
+    // is unquoted: do not claim a cost saving or remove the visible ICE.
+    // An unrezzed ICE can also contribute to the projected route, so the
+    // aggregate path spend cannot prove savings for the rezzed subset.
+    // Compare the known ICE-path liquid spend, not unrelated run tolls,
+    // with the event price and standard tag cleanup. Future rezzes are unknown.
     const oneRunSavings =
-      rezzedIceCount > 0
-        ? Math.max(0, creditsAfterAction - creditsAfterRun)
+      rezzedIceCount > 0 &&
+      rezzedIceCount === visibleRezzedCount &&
+      fort.ice.length === visibleRezzedCount
+        ? knownIceLiquidSpend
         : 0;
     const eventSpend = Math.max(
       0,

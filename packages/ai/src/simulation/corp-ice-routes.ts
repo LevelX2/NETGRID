@@ -90,9 +90,13 @@ function bindOrder(w: Frame, action: string, order: Order, index: number) {
     throw Error("corp_explanation:ice_order");
   const eligible = band.eligible.includes(order.id);
   const retained = band.services.includes(order.id);
-  const materialized = retained && band.actions.includes(action);
+  const enumerated = band.actions.includes(action);
+  const materialized = retained && enumerated;
   const heads = search.heads.filter(
     (h) =>
+      // The same ICE command can serve a central allocation or a separate
+      // staging request. Only the retained service supplied this band.
+      (!enumerated || retained) &&
       h.module === "corp.defend_servers" &&
       h.actionId === action &&
       h.need === order.need &&

@@ -954,6 +954,18 @@ function evaluateRunnerRunPath(
     economyPosture,
     creditsAfterRun,
     creditsAfterAction,
+    projection.accessReplacement === "trash_rezzed_ice_on_fort_and_tag_runner" &&
+      beforeTolls.canReachAccess
+      ? Math.max(
+          0,
+          Math.min(
+            creditsAfterAction - generalCreditsRemainingAfterRun(
+              beforeTolls, creditsAfterAction, runOnlyCredits,
+            ),
+            beforeTolls.visibleBreakCost ?? 0,
+          ),
+        )
+      : 0,
   );
   const availableHqInspection =
     targetServerId === "archives" &&

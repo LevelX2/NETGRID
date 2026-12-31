@@ -561,6 +561,22 @@ export type AgendaPurgeOrigin = {
   scoreActionId: string;
   revealedIds: CardInstanceId[];
 };
+/** Private, actual play provenance. Native scope selection and all responses
+ * remain tied to this single batch, not to an exposed card definition. */
+export type ScopedExposureOrigin = {
+  profile: import("./chronicle-sequence").ScopedExposureProfile;
+  sourceCardId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  turnSerial: number;
+  actionId: string;
+  originStateVersion: number;
+  paidCredits: number;
+  /** Present together only for an actually granted Heap play; retained while
+   * its publicly removed Prep is the native continuation source. */
+  heapPlayGrantSourceId?: CardInstanceId;
+  heapPlayGrantDefinitionId?: CardDefinitionId;
+};
+export type ScopedExposureSlot = { cardId: CardInstanceId; serverId: ServerId; area: "ice" | "root"; index: number };
 export type ChoiceRequest = {
   /** Private exact score and R&D prefix bound by the native Agenda Purge owner. */
   agendaPurgeOrigin?: AgendaPurgeOrigin;
@@ -723,9 +739,9 @@ export type ChoiceRequest = {
   };
   /** Requests a conditional Engine projection of each selectable program removal. */
   runnerProgramTrashProjection?: true;
-  scopedExposureOrigin?: import("./game-state").ScopedExposureOrigin;
+  scopedExposureOrigin?: ScopedExposureOrigin;
   /** Independent mirror of the originally selected private native slots. */
-  scopedExposureSelection?: {slots:import("./game-state").ScopedExposureSlot[];fortId?:ServerId};
+  scopedExposureSelection?: {slots:ScopedExposureSlot[];fortId?:ServerId};
   scopedExposureTargets?: {
     turnSerial: number;
     targets: Array<{

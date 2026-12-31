@@ -63,6 +63,7 @@ import {
   projectMaintenanceOwnDeckSnapshot,
   type StorageMaintenanceOwnDeckSnapshot,
 } from "./maintenance-own-deck-snapshot";
+import { hasForcedGripReveal, type ConnectionGripReveal } from "./event-projection";
 import { SIDE_PAYLOAD_EVENT_TAIL_LIMIT } from "./multiplayer-payload";
 import { advancePublicEventHistory, initialPublicEventHistory, isStoredPublicEventHistory, type StoredPublicEventHistory } from "./public-event-history";
 import { preserveStoppedSqliteTarget } from "./storage-restore-snapshot";
@@ -3195,6 +3196,11 @@ export class SqliteMatchStorage implements MultiplayerStorage {
       const publicEvents = events.map(decodeStoredPublicEvent);
       for (let index = 0; index < events.length; index += 1) {
         const history = histories[index]!;
+        const visible = publicEvents[index]!;
+        if (options.connection && hasForcedGripReveal(visible)) {
+          const receipt = this.readConnectionGripReveal(matchId, visible, events[index]!.stateHashAfter);
+          (record.connectionGripReveals ??= new Map()).set(visible.eventId, receipt);
+        }
         const next = advancePublicEventHistory(history.before, publicEvents[index]!);
         if (
           JSON.stringify(next.stored.context) !== JSON.stringify(history.context) ||
@@ -3394,6 +3400,33 @@ export class SqliteMatchStorage implements MultiplayerStorage {
         loadedAiDecisionTraceCount: record.aiDecisionTraces?.length ?? 0,
       };
     }
+  }
+
+  // Primary-key lookup inside the same read transaction as the public tail.
+  // Never load the full event or another private field for a connection.
+  private readConnectionGripReveal(
+    matchId: string,
+    event: PublicEvent,
+    stateHashAfter: string,
+  ): ConnectionGripReveal {
+    const row = this.db.prepare(`
+      SELECT json_extract(event_json, '$.privatePayload.corp.forcedGripReveals',
+                                     '$.privatePayload.runner.forcedGripReveals') AS receipts
+      FROM engine_events WHERE match_id = ? AND event_id = ?
+        AND json_extract(event_json, '$.stateHashAfter') = ?
+        AND json_extract(event_json, '$.type') = ?
+        AND json_extract(event_json, '$.stateVersionBefore') = ?
+        AND json_extract(event_json, '$.stateVersionAfter') = ?
+    `).get(matchId, event.eventId, stateHashAfter, event.type, event.stateVersionBefore,
+      event.stateVersionAfter) as { receipts: string } | undefined;
+    if (!row) throw invalidStoredGameState("Die private Handkartenoffenlegung hat kein passendes Ereignis.");
+    const [corp, runner] = JSON.parse(row.receipts) as [unknown, unknown];
+    return {
+      eventId: event.eventId, type: event.type, stateHashAfter,
+      stateVersionBefore: event.stateVersionBefore, stateVersionAfter: event.stateVersionAfter,
+      ...(event.historyRevision !== undefined ? { historyRevision: event.historyRevision } : {}),
+      privatePayload: { corp: { forcedGripReveals: corp }, runner: { forcedGripReveals: runner } },
+    };
   }
 
   private readEngineEvents(
@@ -6424,6 +6457,7 @@ function compactRecordForStorage(record: StoredMatch): StoredMatchMetadata {
   const {
     actionPersistenceBaseline: _actionPersistenceBaseline,
     publicHistoryPrefix: _publicHistoryPrefix,
+    connectionGripReveals: _connectionGripReveals,
     gameState: _gameState,
     ...persistedRecord
   } = record;

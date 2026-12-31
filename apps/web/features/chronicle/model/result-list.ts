@@ -53,6 +53,10 @@ function exactEffect(event: PublicGameEvent, id: number) {
 }
 /** Recognise the scoped contract even when its current receipt is damaged. */
 export function hasStackInspectionPrimary(event: PublicGameEvent) {
+  // A searched card can start a separate inspection during installation.
+  // Its effect slot belongs to that list, the parent retains the primary entry.
+  if (event.publicPayload.drawInstallFromSearch === true &&
+      event.publicPayload.drawInstallStatus === "installed") return false;
   return event.publicPayload.hiddenZoneAction === "p3_37_look_top_stack_take_matching" ||
     event.publicPayload.hiddenZoneAction === "stack_inspection_remainder";
 }

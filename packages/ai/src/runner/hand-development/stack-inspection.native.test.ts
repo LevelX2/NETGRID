@@ -1,5 +1,6 @@
 import { printedInstall } from "../../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it, vi } from "vitest";
+import * as bindings from "../../../../engine/src/ability-engine/card-capability-binding";
 import * as registry from "../../../../engine/src/card-implementations/registry";
 import { applyAction, getLegalActions } from "@netgrid/engine";
 import {
@@ -209,6 +210,14 @@ it.each([
               },
             };
       },
+    );
+    // The same controlled price must authorize both activation and resolution.
+    const lifecycle = bindings.lifecycleForDefinition;
+    vi.spyOn(bindings, "lifecycleForDefinition").mockImplementation(
+      (definition, sources) =>
+        definition.id === 1236
+          ? registry.cardImplementationForDefinitionId(definition.id)?.lifecycle
+          : lifecycle(definition, sources),
     );
     let { state, sourceId } = stackInspectionFixture(matchId);
     const top = inspectedStack(state, [591, 602, 227, 591, 381]);

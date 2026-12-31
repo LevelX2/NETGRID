@@ -171,6 +171,8 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   targetCardInstanceId?: CardInstanceId;
   /** Identity of the counter recipient, only when publicly known. */
   targetCardDefinitionId?: CardDefinitionId;
+  /** Authorized player projection only: the exact hand card selected by a forced turn-start reveal. Never in the public journal effect. */
+  knownForcedGripCardDefinitionId?: CardDefinitionId;
   /** Public intended recipient before a counter placement was redirected. */
   redirectedCounterFromDefinitionId?: CardDefinitionId;
   /** Ordered tag offer, automatic shield, or actual one-shot grant/consumption. */

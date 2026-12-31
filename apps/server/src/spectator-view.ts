@@ -114,9 +114,13 @@ export function spectatorEvent(event: PublicGameEvent): PublicGameEvent {
       ...publicPayload,
       ...(resolvedEffects
         ? {
-            resolvedEffects: resolvedEffects.filter(
-              (effect) => effect.visibility === "public",
-            ),
+            resolvedEffects: resolvedEffects
+              .filter((effect) => effect.visibility === "public")
+              .map((effect) => {
+                if (effect.knownForcedGripCardDefinitionId === undefined) return effect;
+                const { knownForcedGripCardDefinitionId: _recipientOnly, ...publicEffect } = effect;
+                return publicEffect;
+              }),
           }
         : {}),
     },

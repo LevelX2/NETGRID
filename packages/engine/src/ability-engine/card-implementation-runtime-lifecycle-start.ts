@@ -5,6 +5,7 @@ import type {
   LegalAction,
   Side,
 } from "@netgrid/shared";
+import { trashEmptyCorpCreditSource } from "./hosted-credit-checkpoint";
 import { startHostedCreditWithdrawal } from "./hosted-credit-withdrawal";
 import { executeCardImplementationEffects } from "./effect-interpreter";
 import type {
@@ -310,6 +311,12 @@ export function executeCardImplementationStartOfCorpTurnEffects(
             : effect,
         ),
       );
+      if (
+        ability.effects.some((effect) => effect.kind === "take_hosted_credits")
+      ) {
+        const departure = trashEmptyCorpCreditSource(deps, state, cardId);
+        if (departure) effects?.push(...departure);
+      }
       if (
         !isActiveCardImplementationStartOfCorpTurnSource(
           state,

@@ -506,6 +506,7 @@ export function compareCorpStrategies(
       : [];
   const independent = !!(request.independentActions && request.compete);
   const searchMethod = request.searchMethod ?? "reference";
+  const preStage2 = searchMethod === "pre_stage_2";
   const namedObligation = due.requiredObligationIds.some(
     (id) => !id.startsWith("priority-band:"),
   );
@@ -578,7 +579,10 @@ export function compareCorpStrategies(
               ? "obligations"
               : null;
   const compareSearch =
-    independent && free && !restriction && searchMethod !== "reference";
+    independent &&
+    free &&
+    !restriction &&
+    (searchMethod === "uniform" || searchMethod === "guided");
   const allocationSources = compareSearch
     ? new Map<typeof reference, string>()
     : undefined;
@@ -1194,8 +1198,11 @@ export function compareCorpStrategies(
         (isScoreFortLayer(entry.option) &&
           sourceCard(entry) === sourceCard(reference)),
     );
-  // A soft recommendation must not veto an independent prediction.
+  // Before stage 2 a matching prediction could supply a missing soft
+  // recommendation, never challenge an existing one. Both methods require
+  // the same fresh, uniquely bound step in the current position.
   const prediction =
+    (!preStage2 || !reviewedCandidate) &&
     free &&
     independent &&
     !block &&
@@ -1207,8 +1214,10 @@ export function compareCorpStrategies(
   const action = prediction && revalidateForecast(input, prediction);
   const matches =
     action && entries.filter((entry) => entry.binding.action === action);
+  if (preStage2 && matches && matches.length === 1)
+    reviewedCandidate = matches[0]!.binding.candidate;
   const predicted =
-    prediction && matches && matches.length === 1
+    !preStage2 && prediction && matches && matches.length === 1
       ? {
           index: entries.indexOf(matches[0]!),
           expected: prediction.expected,
@@ -1232,6 +1241,7 @@ export function compareCorpStrategies(
             transfer: !!transfer,
             independentActions: request.independentActions === true,
             ...(commandGroups ? { commandGroups } : {}),
+            ...(preStage2 ? { preStage2 } : {}),
             freeComparison: !!free && !block,
             ...(reviewedCandidate ? { reviewedCandidate } : {}),
             ...(predicted ? { predicted } : {}),
@@ -1382,6 +1392,7 @@ export function compareCorpStrategies(
       index: request.index,
       version: request.version,
       block,
+      ...(preStage2 ? { preStage2 } : {}),
       ...(commandGroups ? { commandGroups } : {}),
       ...(offense ? { offense } : {}),
       ...(guarded && outlooks ? { protectedFortReview: true as const } : {}),

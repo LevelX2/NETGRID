@@ -1,3 +1,4 @@
+import { sameRandomizedSelectionPreview } from "./randomized-selection-preview-equality";
 import { randomContextFingerprint, type RandomPurpose } from "@netgrid/shared";
 import {
   ENGINE_RANDOMIZED_TURN_PLAN_SELECTION_SCHEMA_VERSION,
@@ -183,7 +184,7 @@ export function buildApplyRandomizedTurnPlanSelection(
     candidates: quote.candidates,
   });
   if (!requoted.ok) return { ok: false, error: requoted.error, state };
-  if (canonicalValue(requoted.quote) !== canonicalValue(quote)) {
+  if (!sameRandomizedSelectionPreview(requoted.quote, quote)) {
     return applyFail(
       state,
       "ERR_STALE_STATE",
@@ -304,17 +305,6 @@ function turnPlanSelectionPurpose(
 
 function encodeParts(parts: readonly string[]): string {
   return `${parts.length};${parts.map((part) => `${part.length}:${part}`).join("")}`;
-}
-
-function canonicalValue(value: unknown): string {
-  if (value === null || typeof value !== "object") return JSON.stringify(value);
-  if (Array.isArray(value))
-    return `[${value.map((entry) => canonicalValue(entry)).join(",")}]`;
-  const record = value as Record<string, unknown>;
-  return `{${Object.keys(record)
-    .sort()
-    .map((key) => `${JSON.stringify(key)}:${canonicalValue(record[key])}`)
-    .join(",")}}`;
 }
 
 function fail(

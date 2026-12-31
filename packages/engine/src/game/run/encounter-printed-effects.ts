@@ -1,3 +1,4 @@
+import { mergeEncounterLegalActionPayload } from "./encounter-legal-action-payload";
 import { aggregateDamageSummaries } from "./encounter-damage-summary";
 import { openTraceStartReaction } from "../trace/trace-start-reaction";
 import type { RandomPurpose } from "@netgrid/shared";
@@ -289,7 +290,7 @@ export function resolvePrintedRandomDamageSubroutine(
   ]);
   const damageOnResults = subroutine.damageOnResults ?? [1];
   const damageApplies = damageOnResults.includes(dieRoll);
-  legalActionPayload(legalAction, {
+  mergeEncounterLegalActionPayload(legalAction, {
     printedRandomDamageDieRoll: dieRoll,
     printedRandomDamageApplies: damageApplies,
     printedRandomDamageResults: damageOnResults.join(","),
@@ -1055,16 +1056,6 @@ function rollDie(
   return die;
 }
 
-function legalActionPayload(
-  legalAction: LegalAction | undefined,
-  payload: NonNullable<LegalAction["payload"]>,
-): void {
-  if (!legalAction) return;
-  legalAction.payload = {
-    ...(legalAction.payload ?? {}),
-    ...payload,
-  };
-}
 
 function cardHasSubtype(definition: CardDefinition, subtype: string): boolean {
   return (definition.subtypes ?? []).includes(subtype);
