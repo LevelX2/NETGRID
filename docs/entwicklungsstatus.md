@@ -119,9 +119,13 @@ now uses the registry index after checking for a unique source. The seven
 final state hashes and 14 player views matched across both versions.
 [P22 through P24](architecture/engine/proper-engine.md#lokale-abnahme-von-p22-bis-p24)
 passed 31 targeted checks. The Chiba payment flow records exactly one click
-for installing Cascade. Dot received three P2 implementation tasks. U41
-will consolidate 15 functions into two readers. U42 and U43 will narrow
-virus rule lookups for access, public counter labels and hand size.
+for installing Cascade.
+[U41 and U42](architecture/engine/proper-engine.md#gemeinsame-lokale-abnahme-von-u41-und-u42)
+passed 44 targeted checks together in the worktree at `ca8f7e70f7`.
+U41 replaced 15 functions with two readers. All 203 observed transitions
+matched before and after the change. U42 reduced the number of entries
+inspected per virus access lookup from 971 to two. U43 covers public
+counter labels and hand size.
 The measured reduction in entries inspected does not establish a general
 speedup for complete actions.
 [P25](architecture/engine/proper-engine.md#lokale-abnahme-von-p25)

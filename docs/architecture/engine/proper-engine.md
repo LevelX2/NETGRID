@@ -130,8 +130,9 @@ bleiben vom historischen Prüfumfang getrennt.
   `main` integriert. Die [25 älteren Rückgaben](#lokale-abnahme-der-25-älteren-rückgaben)
   sind abgenommen. [U40](#lokale-abnahme-von-u40) ist mit `3547de92d2` auf
   lokalem `main` integriert. [P22 bis P24](#lokale-abnahme-von-p22-bis-p24)
-  sowie [P25](#lokale-abnahme-von-p25) sind abgenommen. U41 bis U45
-  liegen als P2 bei Dot. P26 bis P29 bleiben P3.
+  sowie [P25](#lokale-abnahme-von-p25) sind abgenommen. [U41 und U42](#gemeinsame-lokale-abnahme-von-u41-und-u42)
+  sind im Worktree geprüft. U43 ist geliefert. U44 und U45 laufen bei Dot.
+  P26 bis P29 bleiben P3.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -210,7 +211,7 @@ mit TypeScript 6.0.3 in 1.000 produktiven Dateien und 5.069 benannten
 Funktionsdeklarationen. Ab 120 Zeichen in mindestens zwei Dateien bleiben
 sechs textgleiche Gruppen mit 16 Funktionen, nach einheitlicher Formatierung
 elf Gruppen mit 33 Funktionen. Die erste Menge ist in der zweiten enthalten.
-Von sieben Gruppen mit 25 Funktionen sind drei für U41 bestätigt.
+U41 bündelt drei der sieben Gruppen mit ursprünglich 25 Funktionen.
 P26 prüft die übrigen vier Gruppen mit zehn Funktionen.
 Vier weitere Gruppen mit acht Funktionen bleiben wegen Sichtrechten,
 abweichender Untertypprüfung, unabhängiger Diagnose oder getrennter
@@ -333,13 +334,64 @@ Der Zeitgewinn im Produktivbetrieb bleibt offen.
 **P2-Umsetzungen bei Dot.** Am 31.12.2026 in dieser Reihenfolge auf
 [GitHub-Stand f3b1b87369](https://github.com/LevelX2/NETGRID/commit/f3b1b8736905477a9048d08d86b5f4c1113a4c52)
 mit U39 freigegeben. Die Engine unterscheidet sich vom lokalen Prüfstand
-nur in den zwei U40-Dateien. Die drei Patches werden unabhängig abgenommen.
+nur in den zwei U40-Dateien. [U41 und U42](#gemeinsame-lokale-abnahme-von-u41-und-u42)
+sind gemeinsam geprüft. Die Abnahme von U43 steht aus.
 
-| Auftrag | Umfang und noch erforderlicher Nachweis |
+| Auftrag | Umfang und Prüfziel |
 | --- | --- |
 | [U41](https://chatgpt.com/space/page_77933eab2280819194c4a389a58b4d97) | G15 sowie G13 und G19 zusammenführen. Importreihenfolge, Diagnosezeitpunkt, Damage-Export, Sichtgrenzen und gedruckte Werte bewahren. |
 | [U42](https://chatgpt.com/space/page_7432a7fd37b08191804c5db8a5e40a38) | Crumble und Garbage In beim Zugriff und beim Root-Budget vorauswählen. Auch die äußere Vorschau und den Folgezugriff nach dem Upgrade bis zur einmaligen Abbuchung am Runende prüfen. |
 | [U43](https://chatgpt.com/space/page_80319451c5cc8191ac6db3e010450b2f) | Regelquellen für öffentliche Zählertexte und Gremlins-Handlimit vorauswählen. Beide vollständigen Sichten, verdeckte Vergleichsstellungen, fehlerhafte Metadaten und Purge prüfen. |
+
+#### Gemeinsame lokale Abnahme von U41 und U42
+
+Beide Patches sind am 31.12.2026 auf `c9240e722f` im Worktree als
+`ca8f7e70f7` abgenommen. Die 21 verlinkten Anlagen stimmen in Größe
+und SHA-256. Die Zielbäume auf `f3b1b87369` sind für U41 `90298bf74b`
+und für U42 `6ddc34b6a3`. Die Patches betreffen getrennte Dateien.
+Nach dem Abgleich aller 17 Git-Objekte wurden nur die drei neuen
+Testabschnitte von U42 formatiert. Ihr übersetzter Code blieb gleich.
+
+**U41 · Gemeinsame Kartenleser.** In zehn Modulen ersetzen zwei Funktionen
+15 lokale Implementierungen aus G15, G13 und G19.
+[mustInstanceFromRecord](../../../packages/engine/src/game/state/card-instance-reader.ts) liest die Instanz direkt aus dem übergebenen Bestand.
+Der bisherige Export für Schaden verweist auf dieselbe Funktion.
+[Die gedruckte Definition](../../../packages/engine/src/game/state/printed-card-definition.ts)
+benötigt nur diesen Bestand und die Instanz-ID. Fehlt die Instanz,
+scheitert die Abfrage vor der Suche im Katalog. Die Prüfung auf eigene
+Objekteigenschaften und die Auflösung formatabhängiger Untertypen
+bleiben beim [strengeren Leser](../../../packages/engine/src/game/state/card-server-lookup.ts).
+Die Aufrufer bestimmen weiterhin Sichtrechte, Preise und Wertung.
+
+30 lokale Prüfungen einschließlich fünf neuer [Lesertests](../../../packages/engine/src/game/state/printed-card-definition.test.ts)
+und einer temporären Pflichtzugprobe bestanden. Für 203 native Übergänge
+stimmten vor und nach beiden Patches die Häufigkeiten aller protokollierten
+Ergebnisse mit Dots beiden Messreihen für U41 überein. Verglichen wurden
+die Angebote und Sichten beider Seiten, Auswahl, Ereignisse,
+Zufallsverlauf und Zustandswerte. Alle Replays erreichten den Endhash.
+
+**U42 · Virusregeln beim Zugriff.** Die [Zugriffsaktionen](../../../packages/engine/src/game/access/access-actions.ts)
+wählen beim Laden aus 971 Registry-Einträgen die beiden passenden
+Regeln aus. Fort, Zone, Verbote, Eindeutigkeit, Schwelle und aktueller
+Zählerbestand werden bei Bedarf geprüft. Fehlerhafte Regelangaben
+werden erst beim betroffenen Zugriff gemeldet. Die Ausführung prüft
+weiterhin zweimal und betrachtet dabei vier statt 1.942 Einträge.
+
+13 gezielte Tests und eine zusätzliche Messprobe bestanden. In 64
+Messphasen mit 76 Suchen sank die Zahl betrachteter Einträge von
+73.796 auf 152 zuzüglich des einmaligen Aufbaus. Alle 16 Zugriffslagen
+und die äußere [Back-Exit-Vorschau](../../../tests/maintenance-window/back-exit/engine.test.ts)
+stimmten mit beiden Messreihen überein. Die äußere Vorschau selbst
+führte in der geprüften Lage keine solche Suche aus. Die [Quellentests](../../../packages/engine/src/game/access/access-trash-counter-sources.test.ts)
+belegen die Zählererzeugung durch erfolgreiche Runs und die getrennte
+Abrechnung. Garbage In verbraucht auch bei Nutzung für Upgrade und
+Stapel zusammen einmal zwei Zähler am Runende. Crumble verbraucht keine.
+Dots Zeitspannen für den vollständigen Zugriff und die Ausführung
+überlappen. Ein allgemeiner Zeitgewinn bleibt offen.
+
+Die gezielte strikte Typprüfung der 17 Dateien samt Importen bestand.
+Die unveränderten Strukturprüfungen ergaben bei 1.081 produktiven
+Dateien null relative Importzyklen und 276 Auswahlarten.
 
 #### Lokale Abnahme von P25
 
@@ -651,7 +703,8 @@ eigenständig anwendbaren Patch auf derselben GitHub-Basis.
 | [RGE-U25](https://chatgpt.com/space/page_96a7071f94cc8191a7be4dd1e232bbb8) | G07, G08, G10, G11 | 12 | Aktionsbindungen und öffentliche Folgedaten vereinheitlichen |
 
 **Weitere Zusammenführungen.** [P23](#lokale-abnahme-von-p22-bis-p24)
-bestätigt G13, G15 und G19 für U41. P26 prüft G12 und G16 für
+bestätigt G13, G15 und G19. [U41](#gemeinsame-lokale-abnahme-von-u41-und-u42)
+setzt die Zusammenführung um. P26 prüft G12 und G16 für
 Identitätswerte und wirksame Untertypen, G22 für die Gleichheit von
 Vorschauen und G24 für optionale Aktionsdaten.
 
