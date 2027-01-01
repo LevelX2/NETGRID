@@ -8,6 +8,12 @@ welchen Verlust muss sie verhindern und welcher andere Siegweg bleibt offen?
 
 **Alle zehn Planmodule sind einzeln abgenommen. Die
 [gemeinsame Abnahme](#gemeinsame-abnahme-aller-zehn-module) läuft.**
+Danach folgt die [mehrzügige Siegplanung mit First Blood](#zusammenarbeit-mit-first-blood).
+Sie bestimmt, welche Fortschritte die [Bewertungsmatrix](#bewertungsmatrix-nach-der-modulabnahme)
+erfassen muss. Die [neue Reihenfolge](#umsetzungsplan-für-maestro) gilt
+für die weitere Entwicklung. Der lokale [TRQ-Versuch](#vier-varianten-für-das-nächste-testspiel)
+läuft davon unabhängig.
+
 Die [Gegenprobe zum Korridor](#gemeinsame-gegenprobe-zum-korridor)
 bestätigt die Korrektur der Suche nach einem freien ICE-Einbau.
 Der [Vergleich nach zehn Einzelabnahmen](#vergleich-nach-zehn-einzelabnahmen)
@@ -154,7 +160,10 @@ für einen Abbruch. Die freie Wahl trifft allein Maestro im Zugplaner.
 | Ausführung | Bindet die gewählte Planinstanz, den aktuellen Schritt und die konkrete Route. [Maestros direkter Ausführer](../../../packages/ai/src/plans/maestro-action-module.ts) hat keine eigene Präferenz. Er kann nur den einen zulässigen Schritt vertreten. |
 | Oldboy Bot | Behält seine [Vorauswahl](corp-plan-decisions.md). Gemeinsame Korrekturen können seine Angebote ändern. Seine Regeln für Vorrang und Auswahl bleiben erhalten. |
 
-**Maestro muss ohne Enemy und ohne zusätzliche Hinweise aus First Blood vollständig entscheiden können.**
+**Maestro plant aus der Strategie des eigenen Decks.** First Blood liefert
+dafür die Grundlage. Auch wenn einzelne Auskünfte fehlen oder Enemy
+keine Einschätzung liefert, muss Maestro anhand der belegten Möglichkeiten
+entscheiden können. Offene Voraussetzungen bleiben erkennbar.
 Die [bestehenden Profile und das Playbook](../deck-library/first-blood/first-blood.md#was-heute-genutzt-wird) gehören zum Ausgangsstand. Jeder weitere Hinweis braucht Quelle, Gültigkeitsbereich und Unsicherheit.
 Die Fachplanung berücksichtigt jede Wirkung einmal. Beide Quellen dürfen weder Punkte vergeben noch Aktionen wählen oder Pflichten aufheben.
 
@@ -831,7 +840,7 @@ Bei Entscheidung 9 nachweislich null Zeitgewinn von einem ungeklärten Wert tren
 
 ## Umsetzungsplan für Maestro
 
-**Die Umstellung aller zehn Planmodule kommt zuerst.** Die frühere
+**Die zehn [Einzelabnahmen](#umstellung-aller-zehn-planmodule) sind abgeschlossen.** Die frühere
 [Prüfung mit festen Zugenden](#vergleichsstand-und-messungen-für-maestro)
 zeigte, dass lokale Punkte und Ränge den Preis der vorgelegten Wege
 nicht bestimmten. Sie ließ offen, welche Wege die Vorauswahl
@@ -840,11 +849,17 @@ ging. Deshalb beginnt die Prüfung bei der Entstehung der Alternativen.
 
 | Reihenfolge | Ergebnis, bevor es weitergeht |
 | --- | --- |
-| 1. [Alle zehn Module umstellen](#umstellung-aller-zehn-planmodule) | Für jedes Modul sind Oldboys Vorauswahl und Maestros Fachauskünfte in den tatsächlich benutzten Wegen getrennt und einzeln belegt. |
-| 2. [Vollständigkeit und Zusammenspiel prüfen](#gemeinsame-abnahme-aller-zehn-module) | Alle zehn Einzelabnahmen gelten auf demselben Stand. Auch bei konkurrierenden Plänen, über einen Zugwechsel und nach neuer Information stimmen die Auskünfte. |
-| 3. [Bewertung weiterentwickeln](#bewertungsmatrix-nach-der-modulabnahme) | Die wesentlichen Stellungsunterschiede erfassen und neue Merkmale zunächst mit Gewicht null prüfen. Danach moderate Ausgangsgewichte an [Gegenfällen](#strategische-bewertung-an-gegenfällen-prüfen) vergleichen und schrittweise verfeinern. |
-| 4. Suche und Ausführung optimieren | Bei gleicher Bewertung zeigen, welche spielbaren Wege die Suche erreicht und welche Folge tatsächlich ausgeführt wird. Suchgrenze, neue Information, zulässige Neuplanung und verlorene Bindung auseinanderhalten. Antwortzeiten am neuen Stand prüfen. |
-| 5. Spielstärke messen | Erst bei belegter Wirkung in Entwicklungsstellungen über [Umfang und Zweck eines Spielvergleichs](#wann-lohnt-sich-eine-größere-serie) entscheiden. Eine große Serie setzt einen eigenen Auftrag voraus. |
+| 1. [Gemeinsame Abnahme abschließen](#gemeinsame-abnahme-aller-zehn-module) | Alle zehn Module liefern auf demselben Stand die ausführbaren Alternativen und ihre Folgen, auch über Zugwechsel, bei konkurrierenden Plänen und nach neuer Information. |
+| 2. [Deckstrategie und mehrzügige Siegplanung konkretisieren](#zusammenarbeit-mit-first-blood) | Maestro kann aus dem eigenen Deck mehrere Wege zum Sieg ableiten, ihre Fristen und Engpässe vergleichen und begründen, wann er den Plan fortsetzt oder wechselt. |
+| 3. Fehlende Informationen zunächst neutral erfassen | Für dieselben Angebote die Folgen für jeden aussichtsreichen Siegweg mit Gewicht null ausweisen. Die freie Wahl muss bei reiner Erfassung gleich bleiben. |
+| 4. [Bewertungsmatrix vervollständigen](#bewertungsmatrix-nach-der-modulabnahme) | Die wesentlichen Unterschiede für den eigenen Abschluss und die Gefahr eines gegnerischen Siegs sind messbar. Lücken und Überschneidungen sind benannt. Jede Wirkung zählt einmal. |
+| 5. [Gewichte abstimmen](#strategische-bewertung-an-gegenfällen-prüfen) | Moderate Ausgangswerte über mehrere Deckstrategien und Gegenfälle prüfen. Die erste veränderte Wahl und ihre tatsächliche Folge erklären. |
+| 6. Suche und Ausführung optimieren | Bei gleicher Bewertung zeigen, welche spielbaren Wege die Suche erreicht und welche Folge tatsächlich ausgeführt wird. Suchgrenze, neue Information, zulässige Neuplanung und verlorene Bindung auseinanderhalten. Antwortzeiten am neuen Stand prüfen. |
+
+Erst bei belegter Wirkung in Entwicklungsstellungen über [Umfang und Zweck eines Spielvergleichs](#wann-lohnt-sich-eine-größere-serie) entscheiden. Eine große Serie setzt einen eigenen Auftrag voraus.
+Der [lokale Versuch A bis D](#vier-varianten-für-das-nächste-testspiel)
+kann parallel weiterlaufen. Seine Gewichte bleiben vorläufig.
+Er liefert Vergleichsstellungen für die spätere Abstimmung.
 
 Die [bisherigen sechs Etappen](#bisherige-sechs-etappen) behalten ihre
 Nummern als Verweise auf die damaligen Arbeiten. Ihre Befunde, Messverfahren
@@ -1579,8 +1594,8 @@ sind, das Modul als abgenommen führen.
 
 ### Gemeinsame Abnahme aller zehn Module
 
-**Erst nach zehn Einzelabnahmen und den folgenden gemeinsamen Nachweisen
-geht die Arbeit an der Bewertung weiter.** Alle Fälle auf demselben
+**Die gemeinsame Abnahme sichert die Alternativen für die
+[mehrzügige Siegplanung](#zusammenarbeit-mit-first-blood).** Alle Fälle auf demselben
 Entwicklungsstand prüfen. Sicht, Vorgeschichte, Plangedächtnis und
 Zufallsstand festhalten. Jeweils nur die untersuchte Voraussetzung
 ändern. Den [Vergleichsstand nach sieben Modulen](#vergleichsstand-nach-sieben-modulen)
@@ -1804,7 +1819,9 @@ Bewertung muss sich erklären lassen, unter welchen Bedingungen die
 bevorzugte Strategie ihren Vorteil verliert. Die
 [Prüfstellungen aus Manhunt Pressure Bureau gegen R&D Express](#manhunt-pressure-bureau-gegen-rd-express)
 dienen schon bei der gemeinsamen Modulabnahme dazu, fehlende Auskünfte
-zu finden. Danach zeigt die [Bewertungsmatrix](#bewertungsmatrix-nach-der-modulabnahme), welche Unterschiede Maestro bereits erkennt.
+zu finden. Aus den [Siegwegen des Decks](#zusammenarbeit-mit-first-blood)
+ergibt sich anschließend, welche Folgen die
+[Bewertungsmatrix](#bewertungsmatrix-nach-der-modulabnahme) unterscheiden muss.
 
 1. **Die erste Abweichung finden.** Vom legalen Einstieg bis zum
    ausgeführten Schritt verfolgen, welche Fortsetzungen das Modul
@@ -1856,7 +1873,12 @@ Danach stimmen wir ab, wie stark sie seine Wahl beeinflussen.** Die
 [gemeinsame Abnahme aller zehn Module](#gemeinsame-abnahme-aller-zehn-module)
 liefert dafür ausführbare Alternativen und Gegenfälle auf demselben Stand.
 Diesen Stand mit seinen bisherigen Gewichten als Referenz behalten.
-Die folgenden Schritte sind geplant.
+Für die Matrix zuerst die [Siegplanung](#zusammenarbeit-mit-first-blood)
+konkretisieren. Pro Alternative festhalten, wie sich der früheste finanzierbare
+Abschluss, die Zahl der Runner-Züge bis dahin und der verbleibende Ersatzweg
+ändern. Ein gesparter Klick, ein behaltener Berater und der dadurch frühere
+Sieg können denselben Vorteil beschreiben. Die folgenden Schritte übersetzen
+diese Unterschiede in die gemeinsame Bewertung.
 
 **1. Bestand und Lücken erfassen.** Die zwölf Bereiche des
 [Gesamtkatalogs](#strategischer-gesamtkatalog-als-zentrales-arbeitsprinzip)
@@ -2874,7 +2896,7 @@ und der Start der Serie sind getrennte Schritte.
 - **Entscheidung.** Die gepaarte Differenz der Siegquoten mit 95-%-Intervall, Siegerwechsel in beiden Richtungen, Rückschritte je Familie, Endgründe, Ausfälle und Antwortzeiten mit Median, 95. und 99. Perzentil berichten. Die [festgelegten Grenzen](#entscheidungen-vor-dem-spielvergleich) gelten. Ein unklarer Unterschied belegt keine Gleichwertigkeit. Ohne nachgewiesenen Vorteil innerhalb der Grenzen bleibt das derzeit spielbare H im Einsatz. Vor einer Übernahme müssen Simulator und Server bei denselben Eingaben in Wahl, Bindung und Replay übereinstimmen.
 - **Erst nach positivem Spielstärkenachweis** zusätzliche Vergleiche auf neuen Daten ansetzen. Oldboy, die andere Suchverteilung und der Beitrag einzelner Modulleistungen sind eigene Fragen. Ein Gleichstand von `uniform` und `guided` spricht allenfalls für die einfachere Verteilung weiterer Besuche. Vor einem Verzicht auf Modulvorschläge nur deren Herkunft oder Vorrang variieren. Fachauskünfte, Bindungen und Ausführungsrechte gleich halten und bei vergleichbarer Antwortzeit nach vorab vereinbarter Toleranz prüfen. Nur die tatsächlich geprüfte Leistung beurteilen. Oldboys Planung bleibt erhalten.
 - **Bluff und Profile.** Die [Eröffnungsprobe](#getrennte-prüfung-der-risikoneigung) bleibt ein technischer Test. Keine weiteren stellungsspezifischen Mischregeln ergänzen. Erst nach belegtem Spielstärkegewinn Falle und Agenda für den Runner gleich aussehen lassen und Angriff und Verzicht prüfen. Das ausgewogene Profil gegen dieselbe Planung ohne Mischung messen. Kosten, Erträge, vermeidbare Verluste und Häufigkeiten über Seeds erfassen. Vorschau ohne Ziehung, bei zulässiger Mischung genau eine [Engine-Wahl](controller-contract.md#gewichtete-zugplanauswahl) je Gelegenheit in `ai_turn_plan_selection`. Ein weiterer Klick allein löst keine neue Ziehung aus. Gleicher Seed und Zähler müssen bei gleichen Eingaben Wahl, Bindung, `RandomDrawRecord`, Replay und StateHash reproduzieren. Der Zufallsstrom für Karteneffekte bleibt unabhängig.
-- **First Blood und Enemy.** Die [vorgesehenen Fachfragen und Sichtgrenzen](#ausgewogene-risikoneigung-und-zusätzliche-hinweise) gelten von Anfang an. Zusätzliche Hinweise erst nach positivem Hauptnachweis einzeln, dann gemeinsam gegen dieselbe Planung ohne sie prüfen. Eigene Karten und Zahlungspartner getrennt von Vermutungen über Angriffsziele behandeln. Fehlende, veraltete oder doppelte Hinweise dürfen keinen zusätzlichen Wert erzeugen. Bei gleichem Stil und Budget erste geänderte Wahl, Folgewirkung, Siege und Aufwand ausweisen.
+- **First Blood und Enemy.** Die [vorgesehenen Fachfragen und Sichtgrenzen](#ausgewogene-risikoneigung-und-zusätzliche-hinweise) gelten von Anfang an. Die damalige Vorgabe, zusätzliche Hinweise erst nach positivem Hauptnachweis zu vergleichen, gilt für diesen Spielstärkeversuch. Für die eigene Deckstrategie gilt inzwischen der [Umsetzungsplan](#umsetzungsplan-für-maestro). Eigene Karten und Zahlungspartner getrennt von Vermutungen über Angriffsziele behandeln. Fehlende, veraltete oder doppelte Hinweise dürfen keinen zusätzlichen Wert erzeugen. Bei gleichem Stil und Budget erste geänderte Wahl, Folgewirkung, Siege und Aufwand ausweisen.
 
 ### Offensive Bewertung als Gegenprobe
 
@@ -3116,11 +3138,95 @@ Siegerwechsel genügt nicht. Bei *Remote Lab Deflection* und *Hidden Node Contro
 
 ## Zusammenarbeit mit First Blood
 
-[First Blood](../deck-library/first-blood/first-blood.md#zuständigkeiten)
-beschreibt die eigene Liste, Siegwege, Partner, Ersatz und Engpässe.
-Die Bots verantworten aktuelle Verfügbarkeit, Fristen, Finanzierung und
-Wahl. Das frühere FB-13 gehört zur Corp-Planung und zu Meister, FB-12
-zur Runner-Planung.
+**Ziel nach der gemeinsamen Modulabnahme.** Maestro soll schon vor dem
+ersten freien Klick wissen, wie sein Deck gewinnen kann. Im Zugplaner
+vergleicht er fortlaufend, welche dieser Möglichkeiten noch rechtzeitig
+und mit vertretbarem Risiko erreichbar sind. Die
+[heutigen Profile und das Playbook](../deck-library/first-blood/first-blood.md#was-heute-genutzt-wird),
+das [strategische Gedächtnis und die bisherigen Kampagnen](#wie-weit-die-planung-reicht)
+bilden den Ausgangspunkt. Die folgende durchgängige Planung ist vorgesehen.
+Das frühere FB-13 gehört zur Corp-Planung und zu Meister, FB-12 zur Runner-Planung.
+
+### Vom eigenen Deck zum nächsten Klick
+
+1. **Vor Spielbeginn** ermittelt [First Blood](../deck-library/first-blood/first-blood.md#zuständigkeiten)
+   aus der eigenen Liste und dem Regelkontext Siegbedingungen,
+   Schlüsselkomponenten, Kombinationen, Ersatz und Engpässe. Bereits
+   vorhandene Auskünfte wiederverwenden. Kopien in der Liste belegen
+   weder die nächste Ziehung noch eine gegnerische Antwort.
+2. **Aus der aktuellen Stellung** entwickelt Maestro mehrere aussichtsreiche
+   Wege. Je Weg hält er Ziel, nächsten notwendigen Schritt, spätesten Beginn,
+   frühesten finanzierbaren Abschluss und die dazwischenliegenden Runner-Züge
+   fest. Für fehlende Partner unterscheidet er bekannte Verfügbarkeit und
+   bedingten Nachzug. Gezieltes Ziehen für einen Partner lohnt nur, wenn
+   noch eine Kopie erreichbar ist und sie rechtzeitig eingesetzt werden kann.
+   Für jede Einnahme prüft Maestro, wie viele Klicks sie kostet, wann sie
+   eintrifft und ob die [Quelle bis dahin erhalten bleibt](#auszahlung-nach-dem-austausch).
+   Für die Verteidigung gebundene Credits fehlen bei der Beschleunigung.
+3. **Bei der freien Entscheidung** liefern die zehn Module auch Wege,
+   die dem bisherigen Plan widersprechen. Maestro vergleicht Fortsetzung,
+   Vorbereitung, Abwehr und Wechsel anhand ihrer Folgen für die Siegwege.
+   Der Plan lenkt die fachlichen Fragen. Er darf keine Alternative aus
+   der Suche entfernen oder einen pauschalen Bonus für eine Karte auslösen.
+4. **Über den Zugwechsel** merkt sich Maestro die Absicht und ihre
+   Voraussetzungen. Nach einem Nachzug, einer Zahlung, einem neuen
+   ICE-Brecher oder einem Diebstahl prüft er die betroffenen Annahmen erneut.
+   Bleibt der Weg aussichtsreich, kann er ihn trotz eines kurzfristig besseren
+   Geldklicks fortsetzen. Entfällt der Schutz oder verstreicht die Frist,
+   vergleicht er die verbleibenden Wege neu. Bestehende Ausführungsbindungen
+   und die erneute Legalitätsprüfung der Engine bleiben maßgeblich.
+
+### TRQ 12 als Beispiel für die Siegplanung
+
+Die [Standardliste](../../../data/decks/standard-deck-catalog-1.0.0.json)
+enthält sechs *Weltherrschaften*, drei *Projektberater* und drei
+*Silberstreif-Protokolle*. Eine gewertete *Weltherrschaft* mit zwölf
+Markern bringt hier sieben Punkte und gewinnt. Daraus ergeben sich drei
+mögliche Pläne für dieselbe Agenda.
+
+| Plan | Was Maestro rechtzeitig klären muss | Wann neu vergleichen? |
+| --- | --- | --- |
+| Frühes Fort nutzen | Welches ICE hält das sichtbare Rig auf? Wie viele Marker lassen sich in diesem Zeitfenster finanzieren? Welcher Schutz fehlt dann vor HQ oder F&E? | Der passende Brecher kommt ins Spiel oder der Runner kann nach einem Geldklick durchbrechen. |
+| Geschützten Einbau vorbereiten und beschleunigen | Welche Berater lassen sich nach Einbau und Rez bezahlen? Wie viele Runner-Züge spart die Beschleunigung gegenüber gewöhnlicher Entwicklung? | Ein Nachzug erzwingt einen Abwurf, eine Zahlung verbraucht die Reserve oder der letzte mögliche Beginn rückt näher. |
+| Nach Diebstahl erneut ansetzen | Ist die Partie noch offen? Bleiben eine weitere Agenda, ein nutzbares Fort, Zeit und eine finanzierbare Entwicklung? | Das [Silberstreif-Protokoll](../../../packages/cards/src/specs/originalset-v1/onr_v1_303_silver-lining-recovery-protocol.card-spec.ts) kann im folgenden Corp-Zug je gestohlenem Entwicklungsmarker drei Credits bringen. Bei vier Markern sind das zwölf, bei den unentwickelten Archivagenden null. |
+
+**Schlüsselentscheidung [97](#projektberater-und-wertungsfrist).**
+Mit zwei Agenden, allen drei Beratern, drei Klicks und 32 Credits war die
+Kombination bereits in HQ. Ein weiterer Berater war in F&E ausgeschlossen.
+Vor dem freiwilligen Nachzug bei 97 und erneut bei 106 den möglichen
+Schutzgewinn für HQ mit dem drohenden Abwurf bei 101 bzw. 110 vergleichen.
+Dazu den Nachzug mit Geldnehmen und einem sofortigen Einbau vergleichen.
+Für jede Folge bis zum frühesten Abschluss rechnen. Ein Berater kostet
+zwölf Credits und einen Klick für vier Marker. Beide Abwurfgruppen meldeten
+`corp_discard_retained_score_support:0`. Offen ist, ob der Zeitgewinn schon
+in der Vorschau fehlte, beim Übergang zur Handplanung verloren ging oder
+im Vergleich zu wenig zählte.
+
+| Berater eingesetzt | Startguthaben | Früheste geprüfte Wertung ab sofortigem Einbau | Runner-Züge dazwischen |
+| ---: | ---: | ---: | ---: |
+| 3 | 36 | Im zweiten eigenen Zug | 1 |
+| 2 | 32 | Im dritten eigenen Zug | 2 |
+| 1 | 32 | Im vierten eigenen Zug | 3 |
+
+Die [Engine-Gegenproben](#vier-varianten-für-das-nächste-testspiel)
+zählen den aktuellen Zug mit und unterstellen einen passiven Runner.
+Die erste Zeile verändert auch das Guthaben. Bei 32 Credits bleiben nach
+zwei Beratern acht. Für den dritten fehlen vier, noch vor jedem Rez.
+Der Vergleich von zwei mit einem Berater bei gleichem Guthaben zeigt
+einen Zug Unterschied. Ob ein bestimmter Abwurf den Sieg verzögert,
+hängt von der erreichbaren Finanzierung und dem Schutz ab.
+
+**Nachweis vor der Gewichtung.** Die [fünf Prüfstellungen](#fünf-prüfstellungen-aus-trq-12)
+aus damaliger Corp-Sicht durchgehen. Bei 38–40 den Nutzen des ersten Forts
+mit und ohne passenden Brecher zeigen. Bei 49–51 die beiden ICE-Reihenfolgen
+mit dem tatsächlichen Geldbedarf des Runners verbinden. Bei 68 und 87–90
+das gemeinsame Diebstahlrisiko in HQ und Archiv samt möglichem zweiten
+Versuch prüfen. Bei 97–110 die veränderte Frist schon vor dem Ziehen
+ausweisen. Bei 123–130 muss die Planung erkennen, dass bei drei verbleibenden
+Pflichtzügen der Geldklick bei 124 selbst gegen einen passiven Runner die
+letzte Chance kostet. Gegen einen direkten Angriff bleibt der Einbau
+gefährdet. Zu jedem Planwechsel die geänderte Voraussetzung nennen und
+an einer anderen Deckfamilie prüfen, ob dieselbe Rechnung auch dort trägt.
 
 <a id="vapor-ops-als-referenzfall-für-die-vorschau"></a>
 
