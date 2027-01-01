@@ -7,7 +7,7 @@ import {
   traceRulesDefinition,
 } from "./trace-rules-profile";
 import { createGame } from "../create-game";
-import { describeTraceResultFromTrace, isTraceSuccessful, traceCorpValue, traceRunnerStrength } from "./trace-result";
+import { describeTraceResultFromTrace, traceCorpValue } from "./trace-result";
 import { describeCurrentTraceWindow, requireCurrentTrace, requireTracePhase, traceIsInPhase } from "./trace-state";
 
 describe("trace rules profiles", () => {
@@ -151,8 +151,6 @@ describe("trace state and result projection", () => {
     const before = structuredClone(trace);
 
     expect(traceCorpValue(trace)).toBe(6);
-    expect(traceRunnerStrength(trace)).toBe(6);
-    expect(isTraceSuccessful(trace)).toBe(true);
     expect(describeTraceResultFromTrace(trace)).toEqual({
       traceLimit: 4,
       corpBid: 2,

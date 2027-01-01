@@ -6,8 +6,10 @@ import {
   corpAdvancementSacrificeQuote,
 } from "@netgrid/shared";
 import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
-import { requireVisibleCardDefinition } from "../runtime/visible-agenda-facts";
-import { quoteAgendaDefinitionScorePoints } from "@netgrid/engine";
+import {
+  requireAgendaPointsWhenScored,
+  requireAgendaScoreQuote,
+} from "../runtime/visible-agenda-facts";
 import { corpInstalledAdvancementPreparations } from "./corp-installed-advancement-preparation";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { scoreNormalAdvanceCompletions } from "../corp/score/score-normal-advance-completion";
@@ -186,7 +188,7 @@ function buildCorpSameTurnScoreConversionPaths(
       const direct = conversionPathForTarget(input, target, fundingCandidates);
       const recovered =
         input.playerView.own.agendaPoints +
-          visibleAgendaPoints(input, target.card) >=
+          requireAgendaPointsWhenScored(input, target.card) >=
         input.playerView.agendaPointsToWin
           ? recoveryPreparations.flatMap(
               (preparation) =>
@@ -291,7 +293,7 @@ function conversionPathForTarget(
   const initialCounters = Math.max(0, target.card.advancementCounters ?? 0);
   const terminalBonusTarget =
     target.card.overadvanceReward === "agenda_points"
-      ? projectedBonusAgendaScore(
+      ? requireAgendaScoreQuote(
           input,
           target.card,
           requirement,
@@ -1300,15 +1302,12 @@ function completedPath(
         target.card.overadvanceThreshold ?? desiredCounters - requirement
       }`
     : undefined;
-  const agendaPoints =
-    target.card.overadvanceReward === "agenda_points"
-      ? projectedBonusAgendaScore(
-          input,
-          target.card,
-          requirement,
-          initialCounters + advancementAdded,
-        ).agendaPoints
-      : visibleAgendaPoints(input, target.card);
+  const agendaPoints = requireAgendaPointsWhenScored(
+    input,
+    target.card,
+    requirement,
+    initialCounters + advancementAdded,
+  );
   return {
     agendaCardId: target.card.instanceId,
     agendaPoints,
@@ -1408,53 +1407,6 @@ function bindOffTargetAdvancementSteps(
       ),
     };
   });
-}
-
-function projectedBonusAgendaScore(
-  input: AiDecisionInput,
-  card: VisibleCard,
-  requirement: number,
-  advancementCounters: number,
-) {
-  const quote = quoteAgendaDefinitionScorePoints(
-    requireVisibleCardDefinition(input, card, "agenda").id,
-    requirement,
-    advancementCounters,
-    Math.max(
-      0,
-      input.playerView.agendaPointsToWin - input.playerView.own.agendaPoints,
-    ),
-  );
-  if (!quote.complete)
-    throw new PlanResolutionFailure("missing_card_definition", {
-      side: input.side,
-      stateVersion: input.playerView.stateVersion,
-      timingPoint: input.playerView.timingPoint,
-      legalActionTypes: input.legalActions.map((action) => action.type),
-      owner: "rules_contract",
-      removalCondition: `Provide a complete Engine score-point quote for ${card.definitionId ?? card.instanceId}: ${quote.reason}.`,
-    });
-  return quote;
-}
-
-function visibleAgendaPoints(
-  input: AiDecisionInput,
-  card: VisibleCard,
-): number {
-  const definition = card.definitionId
-    ? planningCardFactsByDefinitionId(card.definitionId)
-    : undefined;
-  const agendaPoints = card.agendaPoints ?? definition?.agendaPoints;
-  if (typeof agendaPoints !== "number" || !Number.isFinite(agendaPoints))
-    throw new PlanResolutionFailure("missing_card_definition", {
-      side: input.side,
-      stateVersion: input.playerView.stateVersion,
-      timingPoint: input.playerView.timingPoint,
-      legalActionTypes: input.legalActions.map((action) => action.type),
-      owner: "rules_contract",
-      removalCondition: `Provide finite agenda points for ${card.definitionId ?? card.instanceId}.`,
-    });
-  return Math.max(0, agendaPoints);
 }
 
 function installTargetStep(

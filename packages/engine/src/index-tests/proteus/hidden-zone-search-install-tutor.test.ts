@@ -422,7 +422,7 @@ describe("Proteus PRO018 hidden-zone search/install tutor suite", () => {
       publicRevealDefinitionId: JACKHAMMER,
       installedProgramDefinitionId: JACKHAMMER,
       shufflePerformed: true,
-      testSpinRunStarted: true,
+      searchedInstallRunStarted: true,
       serverId: "rd",
     });
     if (state.run) {
@@ -618,7 +618,7 @@ describe("Proteus PRO018 hidden-zone search/install tutor suite", () => {
       installedProgramDefinitionId: JACKHAMMER,
       returnedProgramDefinitionId: JACKHAMMER,
       returnedToStack: true,
-      testSpinRunStarted: true,
+      searchedInstallRunStarted: true,
       serverId: "archives",
     });
     expectReplayStable(before, state);

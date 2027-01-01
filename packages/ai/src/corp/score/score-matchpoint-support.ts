@@ -7,6 +7,7 @@ import {
   corpGuaranteedOnPlayAdvancementCountersPerTarget,
 } from "../../runtime/corp-canonical-card-facts";
 import {
+  agendaScoreWinsMatch,
   requireVisibleAgendaAdvancementRequirement,
   requireVisibleAgendaPoints,
   visibleHqAgendas,
@@ -17,10 +18,12 @@ import { scoringTurns } from "./score-funding-windows";
 
 function matchpointTargets(input: AiDecisionInput) {
   return decisionDerivedValue(input, matchpointTargets, () => {
-    const { own, servers, agendaPointsToWin } = input.playerView;
+    const { own, servers } = input.playerView;
     function target(card: VisibleCard, install: 0 | 1) {
-      const points = requireVisibleAgendaPoints(input, card);
-      if (points <= 0 || own.agendaPoints + points < agendaPointsToWin)
+      if (
+        requireVisibleAgendaPoints(input, card) <= 0 ||
+        !agendaScoreWinsMatch(input, card)
+      )
         return [];
       const required = requireVisibleAgendaAdvancementRequirement(input, card);
       return [

@@ -8,8 +8,8 @@ import type {
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-encounter";
 import { clearEncounterIceStrengthBonuses } from "../../ability-engine/encounter-ice-strength";
+import { installedCorpPosition } from "../../mechanics/installed-corp-position";
 import {
-  installedCorpPosition,
   publicCounterMutation,
 } from "../../mechanics/public-counter-mutations";
 

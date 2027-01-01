@@ -28,9 +28,9 @@ export {
   type CorpTurnForecast,
   type CorpTurnStep,
   type CorpTurnOption,
-  quoteCorpActionRisk,
-  quoteCorpTurnCompletion,
-} from "./game/view/corp-action-risk-projection";
+} from "./game/view/corp-turn-forecast";
+export { quoteCorpActionRisk } from "./game/view/corp-action-risk-projection";
+export { quoteCorpTurnCompletion } from "./game/view/corp-turn-completion-quote";
 export {
   withEngineFactFrame,
   withEngineFactFrameForState,
