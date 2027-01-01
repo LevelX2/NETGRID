@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "7867c5659a77a56ea2c93c3b4239e00d9ad0a96b61874c78e1ae4ddf768411a0",
+  "frameSHA256": "b20cba12af328b835162c4fa34477023bb2eefe0c81e75ba20eab21e66109c43",
   "cards": [
     {
       "cardId": 622,
@@ -1137,21 +1137,21 @@
         "en": "Aster B-3",
         "fr": "Aster B-3"
       },
-      "artifactHash": "fc540d1717e445764caa954f9acb84fa9682f6d8d4c7f35e960fca4da95d9443",
+      "artworkSHA256": "20d8e8c6b4b579c39d70a95b452efdd994820be7edf95a4fbea821440523e708",
       "en": {
-        "file": "generated-maintenance-window/mw_r11_buffer_core-en-6e50e185f90cbef8.webp",
-        "sha256": "6e50e185f90cbef8389237713cf1df3d7454bf7e4dbf2792115c6c72f5b624ff",
-        "byteSize": 578398
+        "file": "generated-maintenance-window/mw_r11_buffer_core-en-5228b898b6ed1ee3.webp",
+        "sha256": "5228b898b6ed1ee338e734dbf8dc56daeb9dfb7c99e58483cb85141dab5b6f2a",
+        "byteSize": 608550
       },
       "de": {
-        "file": "generated-maintenance-window/mw_r11_buffer_core-de-0c6c0d566aa7d830.webp",
-        "sha256": "0c6c0d566aa7d8302613ca73c229d40c3abf77f8fce922f5b80b6d1dc243ff04",
-        "byteSize": 580336
+        "file": "generated-maintenance-window/mw_r11_buffer_core-de-63ca81701e9ad339.webp",
+        "sha256": "63ca81701e9ad339c7ebea4137343202ac8f9ac3bc555ea37a3c83e27d7f6472",
+        "byteSize": 609334
       },
       "fr": {
-        "file": "generated-maintenance-window/mw_r11_buffer_core-fr-e5d28dcaff527451.webp",
-        "sha256": "e5d28dcaff5274519a607d6b664b0dec3e0d2c5b75153a308aec796469f1b5f5",
-        "byteSize": 568208
+        "file": "generated-maintenance-window/mw_r11_buffer_core-fr-7d6161d66cbb97e5.webp",
+        "sha256": "7d6161d66cbb97e5425a9cd9af281f0feff71c05969e82f1f72b7b764266aa00",
+        "byteSize": 607006
       }
     },
     {
@@ -1462,21 +1462,21 @@
         "en": "Cashout",
         "fr": "Encaissement"
       },
-      "artworkSHA256": "2c100f4269a4ec7e8772d43c0cd68fc7dac5203f61c93d9a273540f414721a94",
+      "artworkSHA256": "e26b9f24f7853489d680fe1978dc586410af7913c6e589b1532dd1ab826b71ba",
       "en": {
-        "file": "generated-maintenance-window/mw_r24_cashout-en-86f4a4162e2887f2.webp",
-        "sha256": "86f4a4162e2887f243fe414bf873118ee0fd55f9fc9bafc3aa4ccf38173e2448",
-        "byteSize": 323180
+        "file": "generated-maintenance-window/mw_r24_cashout-en-cf3a65f83f419f60.webp",
+        "sha256": "cf3a65f83f419f60cc650bddc35946841643a709259a1417e27135eccc845489",
+        "byteSize": 578008
       },
       "de": {
-        "file": "generated-maintenance-window/mw_r24_cashout-de-8d8903568b82fa96.webp",
-        "sha256": "8d8903568b82fa96dc8a7db8ce16ff9624e471f96c2de8ec2cfbb1963905af55",
-        "byteSize": 324828
+        "file": "generated-maintenance-window/mw_r24_cashout-de-a6de00d6a82ee83a.webp",
+        "sha256": "a6de00d6a82ee83aa1029bad6815e517946d8bb441dc0a0f1537447fe7d64c76",
+        "byteSize": 579804
       },
       "fr": {
-        "file": "generated-maintenance-window/mw_r24_cashout-fr-92c90b375defccaa.webp",
-        "sha256": "92c90b375defccaa719f465c0762acbb6cbc567edc3a8966da2bd9159c237cc5",
-        "byteSize": 327890
+        "file": "generated-maintenance-window/mw_r24_cashout-fr-d69230d177567651.webp",
+        "sha256": "d69230d17756765184ced92e1893e0d89a97df2dfe7b3673817ba36930b06666",
+        "byteSize": 578636
       }
     },
     {
@@ -2612,21 +2612,21 @@
         "en": "Field Operations Budget",
         "fr": "Budget des opérations de terrain"
       },
-      "artifactHash": "2feb0985c94fe99315c2f916fbe81773efcf8d28c9d39a2714fb4d857d53164f",
+      "artworkSHA256": "ddb027248f8b865875d9ed462d2ca8503dbea1a7f14f8e7cb1bb1faa258798e0",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c56-en-a676e1effdb6c1bb.webp",
-        "sha256": "a676e1effdb6c1bb93243e69a2290217c1e8449fe187b113b05c5246d6e6ac99",
-        "byteSize": 563162
+        "file": "generated-maintenance-window/maintenance_window_mw-c56-en-b0cf7a0eb2d84cc7.webp",
+        "sha256": "b0cf7a0eb2d84cc72b6f787114def33ef2f07ed801cc557d7e916193dd56fb16",
+        "byteSize": 465310
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c56-de-1729dea7f8ab3e50.webp",
-        "sha256": "1729dea7f8ab3e500f04207825ec387de01cd9e8dae60d9ee90ba4c836813785",
-        "byteSize": 561512
+        "file": "generated-maintenance-window/maintenance_window_mw-c56-de-f399692e5999e4e9.webp",
+        "sha256": "f399692e5999e4e9dc6e38d24b8c6975a01c793175b2ab5d403831e79651fa15",
+        "byteSize": 464932
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c56-fr-930dbc1ec8994a3e.webp",
-        "sha256": "930dbc1ec8994a3e18daa5637c90fab53550c1cbd6fdf7c76ff185c91118473d",
-        "byteSize": 563744
+        "file": "generated-maintenance-window/maintenance_window_mw-c56-fr-8484011c21745e2a.webp",
+        "sha256": "8484011c21745e2aafb33b4d2050103751b1270760570d0e5bca4e6f16cad1d4",
+        "byteSize": 462642
       }
     },
     {
@@ -3337,21 +3337,21 @@
         "en": "Uncalibrated Test Adapter",
         "fr": "Adaptateur de test non étalonné"
       },
-      "artifactHash": "b9b299aa75e837c8b5e00b77d3ae129e1f1d39ddfe56832dca31ad7b29d1b248",
+      "artworkSHA256": "e5d7a79cd706082ee6d9f1963b67637c0eca5968101bfc7067668fc8577c9d0b",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r68-en-eba1ccfe3aef5cb9.webp",
-        "sha256": "eba1ccfe3aef5cb980ec682c293d445033f39832d0e329c4c63d67009c43318e",
-        "byteSize": 539086
+        "file": "generated-maintenance-window/maintenance_window_mw-r68-en-bf69ec0e63609531.webp",
+        "sha256": "bf69ec0e63609531aa6e8af3db27b8cab1b081fc0a7055060a32e6bc3ad859d7",
+        "byteSize": 544670
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r68-de-92faf250f163ce50.webp",
-        "sha256": "92faf250f163ce50356ac59e0af1c4d633cb8f414ad038d6de4338aeaffc8c6b",
-        "byteSize": 540690
+        "file": "generated-maintenance-window/maintenance_window_mw-r68-de-4e72302d819f3dbc.webp",
+        "sha256": "4e72302d819f3dbc356f969fc71f30f9ffcfbc53a37cd90a6c949212eba8a05b",
+        "byteSize": 546100
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r68-fr-cab10003ddd621c7.webp",
-        "sha256": "cab10003ddd621c7e9f1335686afe409824559a6aef83cbaf4448e80d8e8470d",
-        "byteSize": 528984
+        "file": "generated-maintenance-window/maintenance_window_mw-r68-fr-3249853f28727bbb.webp",
+        "sha256": "3249853f28727bbb171931273c9d3738ab2bb79daf2584eafdfaae9430999843",
+        "byteSize": 544960
       }
     },
     {

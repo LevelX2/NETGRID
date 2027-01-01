@@ -1195,12 +1195,12 @@
       "trashCost": null,
       "sourceText": "Show the top three cards of R&D to Runner when you score Security Purge. If any of those cards are ice, install and rez them, at no cost. Trash the rest of those cards.",
       "localizedRulesText": "Wenn du diese Agenda wertest, zeige dem Runner die obersten 3 Karten von F&E. Installiere und rezze alle gezeigten ICE kostenlos. Trashe die übrigen gezeigten Karten.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Low-key neo-noir lithograph with ink wash. Chiaroscuro, heavy velvet shadows and shafts of dull light, restraint and unease. Three former department heads erased from a group portrait, their pale silhouettes echoed by three empty chairs. Dark paneled boardroom, afternoon shafts. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. One original full bleed illustration for NETGRID, a sardonic 1996 cyberpunk card game. Art only. Widescreen landscape 16:9. The illustration will be cropped on each side and covered by a title across its top fifth. Compose the focal action large and clearly inside the middle 60 percent of width, BELOW the top quarter, with generous surroundings. Continue the natural setting to all edges. No actual title, lettering, digits, symbols of brands, logos, signatures, watermarks, borders, panels, diagrams, card design, modern holographic UI or photographic gloss. Distinct bold shapes and strong contrast legible at thumbnail size. Security Purge. Low angle inside the corporate archive. A large angular guard dog made of translucent emerald green glass leaps snarling straight out at us from inside a steel sieve, front paws over its rim. Three red folders, ears and head of dog big and unmistakable in center of scene. Shredded paper falling through sieve into wastebin. The sieve is being held by a pair of white rubber lab gloves entering from opposite sides, NO visible body, NO human head. Background rows of huge dark mainframe tape drives going all the way up. Surreal early 1990s 3D raytraced graphics with chunky triangular prisms, razor hard shadows, distorted refraction and glossy unreal materials. Bold playful scale.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "48d278f9d6518f44e70dd45ac9eada626849f8214a9846cc30dd3c059d0f05ae",
+        "generatedOn": "2026-12-30",
+        "sha256": "c4884b6ca98c5af7b2ac609b3df7a0f92728060e322dfd60befb8c535e97681a",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -1213,8 +1213,8 @@
       "art": "art/onr_v1_216_security-purge.png",
       "rendered": {
         "full": "rendered/full/onr_v1_216_security-purge.webp",
-        "fullSha256": "d8cc95bceaff97d174026ea7d2caf0f0352f4121f5573a720dc31294f2192341",
-        "fullByteSize": 505274
+        "fullSha256": "ffa95802b8a3afaa6e4ba95ea6cad85d71d3f46177c56a86d1d545381e39e203",
+        "fullByteSize": 559162
       }
     },
     {
@@ -4943,12 +4943,12 @@
       "playCost": 12,
       "sourceText": "Add four advancement counters to any combination of installed cards that can be advanced.",
       "localizedRulesText": "Verteile vier Entwicklungsmarker auf installierte Karten, die entwickelt werden können.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Hand-painted narrative realism on board. Small observed human details, strange light on skin, rubbed oil paint, crisp foreground, muted distance. No modern concept art. In a concrete conference room a consultant uses both palms to frame the distant skeleton of a construction site between his fingers. Dusty ochre light, steel hair. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. One original full bleed illustration for NETGRID, a sardonic 1996 cyberpunk card game. Art only. Widescreen landscape 16:9. The illustration will be cropped on each side and covered by a title across its top fifth. Compose the focal action large and clearly inside the middle 60 percent of width, BELOW the top quarter, with generous surroundings. Continue the natural setting to all edges. No actual title, lettering, digits, symbols of brands, logos, signatures, watermarks, borders, panels, diagrams, card design, modern holographic UI or photographic gloss. Distinct bold shapes and strong contrast legible at thumbnail size. Project Consultants. A giant grinning corporate consultant with slick black hair, prominent nose and angular multifaceted mirrored spectacles leans over an architectural scale model of several different skyscrapers in progress on a workstation. Four bright orange modular floors like toy blocks with window strips. With absurdly precise steel tweezers he plucks a single orange floor from one tower to place it on another. Skyscrapers reflected repeatedly on faceted spectacles. Extreme perspective, face and tweezers and miniature towers tightly grouped center. Dramatic hand painted retrofuturist 80s constructivist poster, large angular planes, cream charcoal and shocking orange, looming shadow, no typography.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "7644f239609c66c8d9c529de2f7c3020772033b1d914bb742bf5e86ec365832c",
+        "generatedOn": "2026-12-30",
+        "sha256": "71697af1514a4d4f1d1fc99d5a70d15b4d2cea9575a8b48ea31d4f11de3c78b1",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -4961,8 +4961,8 @@
       "art": "art/onr_v1_300_project-consultants.png",
       "rendered": {
         "full": "rendered/full/onr_v1_300_project-consultants.webp",
-        "fullSha256": "28639bb94195ebcc45fe0ae2802a0d48b0f4483d351b8e3cdf9a0289225c62b0",
-        "fullByteSize": 545742
+        "fullSha256": "dfca8b203108a7304a96a8af63394af2429cf535ebc000517f789ac098b7af03",
+        "fullByteSize": 553080
       }
     },
     {
@@ -5791,12 +5791,12 @@
       "trashCost": 3,
       "sourceText": "A: Draw two cards.",
       "localizedRulesText": "A: Ziehe zwei Karten.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Hand-painted narrative realism on board. Small observed human details, strange light on skin, rubbed oil paint, crisp foreground, muted distance. No modern concept art. A weary spaceport engineer countersigns a clear document against a round porthole. The matching hull of a space station hangs outside. Arctic blue. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. One original full bleed illustration for NETGRID, a sardonic 1996 cyberpunk card game. Art only. Widescreen landscape 16:9. The illustration will be cropped on each side and covered by a title across its top fifth. Compose the focal action large and clearly inside the middle 60 percent of width, BELOW the top quarter, with generous surroundings. Continue the natural setting to all edges. No actual title, lettering, digits, symbols of brands, logos, signatures, watermarks, borders, panels, diagrams, card design, modern holographic UI or photographic gloss. Distinct bold shapes and strong contrast legible at thumbnail size. ESA Contract in orbit. Wide shot. EXACTLY in the middle a fat adult astronaut with a golden mirrored helmet in a bulky white pressure suit and absurdly businesslike red tie holds a contract scroll with large red wax seal and walks two file folders on red leashes in weightlessness! Two mustard yellow file folders have little paper legs like dogs and are trotting SIDE BY SIDE CLOSE TOGETHER right underneath the astronaut in the foreground. See BOTH folders complete, fully visible side by side in bottom center of picture. Helmet at mid height right above documents. Plenty of surrounding space. Top quarter just the dark ceiling pipes of a space station. A round porthole to the side shows a curved blue Earth, a drifting pen. Vintage space age illustration in luminous gouache with midnight blue shadows, warm paper highlights. Absolutely no visible text.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "582a79137354e12c926aabc4ba91c18b6de37eecf819fd10cb4cfffa3469ccd4",
+        "generatedOn": "2026-12-30",
+        "sha256": "013b5882a4a101ccc4999c13425556174e6f68fc080738798485b748eef1bc05",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -5809,8 +5809,8 @@
       "art": "art/onr_v1_321_esa-contract.png",
       "rendered": {
         "full": "rendered/full/onr_v1_321_esa-contract.webp",
-        "fullSha256": "0249ab8539b817508db837b9f877031aaa21b6d8f413f84d99bcc0b13768e818",
-        "fullByteSize": 467906
+        "fullSha256": "2998ed0fe72c8cff62a2196ae3abe9b75b100b72a74680374a407fd8630a8dac",
+        "fullByteSize": 471464
       }
     },
     {
@@ -6472,12 +6472,12 @@
       "trashCost": 2,
       "sourceText": "Hand size +2.",
       "localizedRulesText": "Handgröße +2.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Expressionist gouache and broken drybrush with gritty scumbles, extreme close perspective, coloured shadows, single hard edge at the point of action. Through a shattered brick factory wall, a new mirrored boardroom grows among huge sleeping turbines. Rust and dirty pale blue mist. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. One original full bleed illustration for NETGRID, a sardonic 1996 cyberpunk card game. Art only. Widescreen landscape 16:9. The illustration will be cropped on each side and covered by a title across its top fifth. Compose the focal action large and clearly inside the middle 60 percent of width, BELOW the top quarter, with generous surroundings. Continue the natural setting to all edges. No actual title, lettering, digits, symbols of brands, logos, signatures, watermarks, borders, panels, diagrams, card design, modern holographic UI or photographic gloss. Distinct bold shapes and strong contrast legible at thumbnail size. Rustbelt HQ Branch. An obese little factory manager in white shirt and red tie sits at a puny desk with a beige CRT, trapped between TWO enormous green steel filing cabinets being lowered together by a yellow overhead steel mill crane. Files bulge from open drawers. The desk and wooden floor under the load are visibly bowing into a deep U. Expression of mounting panic, arms braced. Immense defunct rust-red rolling mill with streaks of light through broken skylights behind. Head, crane hook and desk occupy center, cabinets loom immediately to both sides, very tight cluster. Satirical american industrial mural painted with warm ochre and rust, chunky geometric volumes and moody angled sunlight.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "890069cab7e2d06ea782d94dc66c5197599d5644512809b77d6b297822f1df3b",
+        "generatedOn": "2026-12-30",
+        "sha256": "339caa92896ce1458aa0eb2546e130d5021b61ed9f53f878eccf902b925466cc",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -6490,8 +6490,8 @@
       "art": "art/onr_v1_338_rustbelt-hq-branch.png",
       "rendered": {
         "full": "rendered/full/onr_v1_338_rustbelt-hq-branch.webp",
-        "fullSha256": "be6116eca5290139f4760594fe77a6e8de71b268677bb04dbcec90fa1da94880",
-        "fullByteSize": 501986
+        "fullSha256": "6abd1c4ba197862fa96df08eab1cfcb9494d3a70df619a687cf34bff59a32c92",
+        "fullByteSize": 496854
       }
     },
     {
@@ -10303,12 +10303,12 @@
       "trashCost": 0,
       "sourceText": "Shuffle Bel-Digmo Antibody into R&D when it is rezzed. When Runner accesses Bel-Digmo Antibody from R&D, do 1 Net damage, and Runner must show it to you.",
       "localizedRulesText": "Mische Bel-Digmo Antibody beim Rezzen in F&E. Greift der Runner aus F&E auf Bel-Digmo Antibody zu, verursache 1 Netzwerkschaden; der Runner muss dir die Karte zeigen.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Actual early 1990s workstation computer graphic. Flat untextured polygons, black mathematical void, ugly-beautiful hard shadows and a few mirror spheres, impossible scale, primitive Phong gradients. No brush marks. A sharp ivory polymer star catches a tiny tangled purple geometric virus in an almost blank cobalt arena, perfectly circular shadow. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. One original full bleed illustration for NETGRID, a sardonic 1996 cyberpunk card game. Art only. Widescreen landscape 16:9. The illustration will be cropped on each side and covered by a title across its top fifth. Compose the focal action large and clearly inside the middle 60 percent of width, BELOW the top quarter, with generous surroundings. Continue the natural setting to all edges. No actual title, lettering, digits, symbols of brands, logos, signatures, watermarks, borders, panels, diagrams, card design, modern holographic UI or photographic gloss. Distinct bold shapes and strong contrast legible at thumbnail size. Bel-Digmo Antibody, corporate ambush. Close focus on a pale rubber lab glove pulling one suspect black 3.5 inch floppy disk from a dense orderly indexed box of identical disks. Attached to its silver shutter, a large pearly white immune cell with the nasty little face of a pufferfish suddenly balloons, spikes popping out in every direction almost pricking the finger. Red warning light from beneath. Tactile plasticine stop motion maquette, putty fingerprints, jade-green floppy box, pastel biochemical lab with vintage beige monitors. Major shapes center, disk unmistakable.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "377341891a7bc4a172e93fb3dfad49cd52c6ff306de57361e09da3a261d86016",
+        "generatedOn": "2026-12-30",
+        "sha256": "fdac162a89c62c6cf3d8a1a31b5d3d8cceea875b9daa50ce11ae7e6175fbc875",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -10321,8 +10321,8 @@
       "art": "art/onr_proteus_054_bel-digmo-antibody.png",
       "rendered": {
         "full": "rendered/full/onr_proteus_054_bel-digmo-antibody.webp",
-        "fullSha256": "4bf4868532e5e3251de4d7612ee768479792cb73dcff6c45bfb825b13903e6d9",
-        "fullByteSize": 211486
+        "fullSha256": "b9099b0455a48c2d3b0116e5cb8d3710e7017039b816b854bcef40bf2412a133",
+        "fullByteSize": 465700
       }
     },
     {
@@ -10743,12 +10743,12 @@
       "trashCost": 3,
       "sourceText": "The difficulty of Gray Ops agendas installed in this fort is reduced by 1.\n\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
       "localizedRulesText": "Die Entwicklungsanforderung von Agenden des Typs Graue Operation in diesem Datenfort ist um 1 reduziert.\n\nRezze eine Region bei der Installation. Installiere sie nur, wenn du ihre Rezkosten bezahlen kannst. Pro Datenfort darf nur eine Region installiert sein; trashe ältere Regionen.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Actual early 1990s workstation computer graphic. Flat untextured polygons, black mathematical void, ugly-beautiful hard shadows and a few mirror spheres, impossible scale, primitive Phong gradients. No brush marks. A central chrome nerve node held up by six elevated purple fibre highways above scattered white satellite buildings. Low flyover. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. One original full bleed illustration for NETGRID, a sardonic 1996 cyberpunk card game. Art only. Widescreen landscape 16:9. The illustration will be cropped on each side and covered by a title across its top fifth. Compose the focal action large and clearly inside the middle 60 percent of width, BELOW the top quarter, with generous surroundings. Continue the natural setting to all edges. No actual title, lettering, digits, symbols of brands, logos, signatures, watermarks, borders, panels, diagrams, card design, modern holographic UI or photographic gloss. Distinct bold shapes and strong contrast legible at thumbnail size. Networked Center, a bureaucratic shortcut in a virtual corporate district. Architectural model of three square 1980s office towers. A bright scarlet pneumatic tube arcs like a bridge from one tower to the other, jumping right over a tiny central booth where one huge frustrated suited official leans out with a rubber stamp. Inside a transparent section of tube, a parade of gray file folders zips right above his head. Central focus official's baffled expression directly below the tube bypass. Sculptural early low-poly 3D computer graphics from the late 1980s, chunky geometric structures, shiny plastic, crisp black shadows, lavender checkerboard city, faintly banded cyan sky, bizarre forced perspective. No lines of text.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "30eabad2caef9de0e59283b05f2fd60c17c50950acaf2f49e86f6a8437bbcb0f",
+        "generatedOn": "2026-12-30",
+        "sha256": "9fe36e23dd32cae8a35839abca2cdd06c53c2ca2bc0476981ceec738f56b76a3",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -10761,8 +10761,8 @@
       "art": "art/onr_proteus_065_networked-center.png",
       "rendered": {
         "full": "rendered/full/onr_proteus_065_networked-center.webp",
-        "fullSha256": "3d5c30c14f21886753ef288648ad9b5a75a1bcacaa53bbebec0ce7c6a7e232f1",
-        "fullByteSize": 298514
+        "fullSha256": "dfd67c56af70ac769b4e089de689e093b747e86c44e8536148cc178f42a8c396",
+        "fullByteSize": 485546
       }
     },
     {

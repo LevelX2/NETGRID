@@ -300,11 +300,11 @@
       "collectorNumber": "CM-C023",
       "title": "Pare-feu comptable",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c023.png",
-      "artSHA256": "a64b8d55cfbc91a4305e5da6e1235fdbabdcba6175408d27c046bad749fc6d98",
+      "artSHA256": "e8ec14ab50de46548662b9c2809cbc8f24f00d0a13471ed8e037d1545760f344",
       "frenchRulesSHA256": "6bc847152646da44129fbd1c1a91ff18d80833d25cb55de6d06218de6c3d20c6",
       "printedSpecSHA256": "d2a1136eaf57ff62d9b680fc3908dfb533d165c60345bdf2ccb225b578931e27",
       "file": "chrysalid_matrix_cm-c023-fr-sans-titre.webp",
-      "sha256": "968ad7f0f93b16e0bc14a45caebd711af3f3fd9922af0b5aa29c81bfd2c66abb",
+      "sha256": "db69ab069b45e2aade8cc121082892b2ba47aa3992ff16e06dcdd9ec0cb934ff",
       "ruleFont": 36
     },
     {
@@ -690,11 +690,11 @@
       "collectorNumber": "CM-R016",
       "title": "TENEBRUM™ Runabout",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r016.png",
-      "artSHA256": "abc9b669237822b27898405c216de2fb84880d22ec4fabba640f3acae45c6284",
+      "artSHA256": "a8b06a5d76daa0fb2f1e65605589d6c1bf39255e9d84f7cd9b3b97403083ff67",
       "frenchRulesSHA256": "b8d769a55b5fca4e20e3cac236f4f199f1fb45687611de755808871422148342",
       "printedSpecSHA256": "a272df8ec20a85ff09191193ec69d993f75abc6783ab49729bc5a5f5156000dd",
       "file": "chrysalid_matrix_cm-r016-fr-sans-titre.webp",
-      "sha256": "071dd2a54c8c7af3b8c174e5647be5f4f8038b2c870ba6aa0562531af7d93182",
+      "sha256": "cf54a1c58a60d1b9508332411a2fd0430a26dbb5f0ae5234397837bfb9539579",
       "ruleFont": 36
     },
     {
