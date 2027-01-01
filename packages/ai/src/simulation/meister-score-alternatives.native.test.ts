@@ -1,10 +1,12 @@
 import { hashState, validateGameState } from "@netgrid/engine";
+import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
 import { expect, it } from "vitest";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import { validateCompetitionPriceReceipt } from "./corp-plan-comparison-explanation";
 import { actions, play, read, verifyReplay } from "./corp-fort.test-support";
 import {
   corp,
+  chooseRunDefense,
   diagnose,
   developmentPosition,
   retainHandStock,
@@ -246,13 +248,93 @@ it.each([3, 4])(
       expect(board.nextTurn).toBe(cash - 3);
       expect(board.secondTurn).toBe(0);
       expect(row.demand).toBeUndefined();
-      verifyReplay(
+      const layer = root.corp.servers.find((s) => s.id === "r2")!.ice[0]!;
+      const defense = board.defenseBudget!.alternatives;
+      expect(defense).toHaveLength(2);
+      expect(defense[0]).toMatchObject({
+        paid: [{ source: layer, server: "r2", credits: 1 }],
+        free: cash - 1,
+      });
+      expect(defense[1]).toMatchObject({ paid: [], free: cash });
+      for (const q of defense) {
+        const open = q.servers
+          .filter((s) => s.accessProbability.numerator > 0)
+          .map((s) => s.serverId);
+        expect(open).toContain("r1");
+        expect(open.includes("r2")).toBe(q.rez === 0);
+      }
+      const placed = play(
         root,
-        play(
-          root,
-          read(root, "corp", "install_card", asset.source, "new_remote"),
-        ),
+        read(root, "corp", "install_card", asset.source, "new_remote"),
       );
+      const wait = play(placed, read(placed, "corp", "end_turn"));
+      const run = play(
+        wait,
+        read(wait, "runner", "start_run", undefined, "r2"),
+      );
+      const bot = reverse ? "Oldboy" : "Maestro";
+      const other = defense.find((d) => !d.rez)!;
+      expect(other.scoreReserve).toEqual(
+        cash === 3 ? { server: "r1", credits: 3 } : undefined,
+      );
+      expect(other.competing).toBe(false);
+      releaseAiMatchRuntime(root.matchId);
+      try {
+        expect(actions(run, "corp", "rez_ice", layer)).toHaveLength(1);
+        const first = chooseRunDefense(run, bot);
+        if (cash === 3) {
+          // The forecast prices both answers. Live defense protects the
+          // earlier score in r1. The Runner can now steal the copy in r2.
+          expect(first.type).toBe("decline_rez");
+          let pass = play(run, first);
+          expect(pass.corp.credits).toBe(other.free);
+          pass = play(pass, read(pass, "runner", "continue_run"));
+          if (actions(pass, "corp", "decline_rez").length) {
+            const after = chooseRunDefense(pass, bot);
+            expect(after.type).toBe("decline_rez");
+            pass = play(pass, after);
+          }
+          if (actions(pass, "runner", "continue_run").length)
+            pass = play(pass, read(pass, "runner", "continue_run"));
+          pass = play(pass, read(pass, "runner", "access_card"));
+          const stolen = root.corp.servers.find((s) => s.id === "r2")!.root[0]!;
+          pass = play(pass, read(pass, "runner", "steal_agenda"));
+          expect(pass.runner.scoreArea).toContain(stolen);
+          verifyReplay(root, pass);
+          // The controlled paid defense would actually prevent that steal.
+          const paid = play(run, read(run, "corp", "rez_ice", layer));
+          expect(paid.corp.credits).toBe(board.free);
+          const leaveSupportInactive = play(
+            paid,
+            read(paid, "corp", "decline_rez"),
+          );
+          const stop = play(
+            leaveSupportInactive,
+            read(leaveSupportInactive, "runner", "continue_run"),
+          );
+          expect(stop.run).toBeUndefined();
+          verifyReplay(root, stop);
+        } else {
+          // A separate activation changes the price. Use the new legal
+          // action before taking credit for the discounted wall.
+          expect(first).toMatchObject({
+            type: "rez_card",
+            source: asset.source,
+          });
+          const support = play(run, first);
+          expect(support.corp.credits).toBe(3);
+          const reply = chooseRunDefense(support, bot);
+          expect(reply).toMatchObject({ type: "rez_ice", source: layer });
+          const paid = play(support, reply);
+          expect(paid.corp.credits).toBe(support.corp.credits);
+          expect(paid.corp.credits).toBe(board.free);
+          const stop = play(paid, read(paid, "runner", "continue_run"));
+          expect(stop.run).toBeUndefined();
+          verifyReplay(root, stop);
+        }
+      } finally {
+        releaseAiMatchRuntime(root.matchId);
+      }
     }
   },
 );

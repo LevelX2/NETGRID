@@ -852,6 +852,7 @@ function protectedScoreInstall(
     move.source,
     undefined,
     true,
+    end.after.defenseBudget && new Set(end.after.defenseBudget.eligible),
   )?.[0];
   const adjustment = scoreRaceAdjustment(schedule);
   if (!schedule || !adjustment || adjustment.timing <= adjustment.price + 1e-9)
@@ -1131,7 +1132,8 @@ export function preparePlanCompetition(
           preparationFor,
           // A joint invoice resolved for one endpoint must not be sent
           // back through the single-reserve last-click comparator.
-          independentActions && slots.some((i) => !!outlooks[i]!.after.defenseBudget),
+          independentActions &&
+            slots.some((i) => outlooks[i]!.after.defenseBudget?.restricted),
           commandGroups,
           !!(independentActions && freeComparison && !preStage2 && !soleRd),
         );

@@ -11,6 +11,8 @@ import { expect, it } from "vitest";
 import { installRunnerHardwareForTest } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import { compareFundedDefense } from "./corp-funded-window";
+import { holdSiteQuote } from "./corp-agenda-hq";
+import { heldAgendaFacts } from "./corp-draw-runner-window";
 import { forecastScoreWindows } from "./corp-score-windows";
 import { buildAiDecisionInput } from "../runtime/ai-decision-input";
 import { readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
@@ -145,25 +147,33 @@ it.each([5, 6, 7, 9, 10, 11, 12])(
     expect(c.options[c.selected]!.outlook!.after.attack?.rez).toBe(
       cash >= 11 ? 12 : 5,
     );
-    if (cash < 7 || cash >= 12) expect(end.defenseBudget).toBeUndefined();
-    else {
-      const q = end.defenseBudget!;
-      expect(q.required).toBe(12);
-      expect(q.available).toBe(cash);
-      expect(q.alternatives).toHaveLength(3);
-      expect(q.alternatives[0]).toMatchObject({
-        rez: 5,
-        maximum: 3,
-        terminal: false,
-        paid: [{ server: "rd", credits: 5 }],
-      });
+    const q = end.defenseBudget!;
+    expect(q.required).toBe(cash < 7 ? 5 : 12);
+    expect(q.available).toBe(cash);
+    expect(q.restricted).toBe(cash >= 7 && cash < 12);
+    expect(q.alternatives).toHaveLength(cash < 7 ? 2 : cash < 12 ? 3 : 4);
+    expect(q.alternatives[0]!.rez).toBe(end.attack!.rez);
+    expect(q.alternatives.find((a) => a.rez === 5)).toMatchObject({
+      maximum: 3,
+      terminal: false,
+      paid: [{ server: "rd", credits: 5 }],
+    });
+    if (cash >= 7)
       expect(q.alternatives.find((a) => a.rez === 7)).toMatchObject({
         maximum: 19,
         terminal: true,
       });
-      for (const a of q.alternatives) {
-        expect(a.paid.reduce((n, x) => n + x.credits, 0)).toBe(a.rez);
-        expect(a.rez).toBeLessThanOrEqual(cash);
+    for (const a of q.alternatives) {
+      expect(a.paid.reduce((n, x) => n + x.credits, 0)).toBe(a.rez);
+      expect(a.free).toBe(cash - a.rez);
+      expect(a.free).toBeGreaterThanOrEqual(0);
+      for (const server of ["hq", "rd"]) {
+        const access = a.servers.find(
+          (s) => s.serverId === server,
+        )!.accessProbability;
+        expect(access.numerator === 0).toBe(
+          a.paid.some((p) => p.server === server),
+        );
       }
     }
   },
@@ -198,6 +208,54 @@ it("joint comparison follows the newly funded turn without replaying the old dra
   } finally {
     releaseAiMatchRuntime(opening.matchId);
   }
+});
+
+it("keeps the affordable central selection when pricing the empty destination for HQ", () => {
+  const root = secondTurn();
+  root.corp.credits = 9;
+  root.corp.clicks = 1;
+  RealEngineFixtureBuilder.forState(root).withCorpIceOnServer("r1", 449);
+  expect(validateGameState(root).ok).toBe(true);
+  const agenda = root.corp.hq.find(
+    (i) => root.cardInstances[i]!.definitionId === 424,
+  )!;
+  const layer = root.corp.servers.find((s) => s.id === "r1")!.ice[0]!;
+  const input = buildAiDecisionInput(root, "corp", {
+    difficulty: "hard",
+    ownDeckSnapshot: corp,
+    profileId: "corp-maestro-v0.1-hard",
+  });
+  const exit = input.legalActions.find((a) => a.type === "end_turn")!;
+  const q = readCorpActionRiskProjection(input, exit);
+  if (!q.complete || !q.runnerWindow.complete)
+    throw Error("missing runner window");
+  const measured = compareFundedDefense(0.5)(input, q.runnerWindow);
+  const bill = measured.comparison!;
+  expect(bill.required).toBe(12);
+  expect(bill.eligible).toContain(layer);
+  const chosen = bill.alternatives[0]!;
+  expect(chosen.paid).toMatchObject([{ server: "rd", credits: 5 }]);
+  const held = heldAgendaFacts({ input, agenda }, q.runnerWindow);
+  if (held.status !== "known") throw Error("missing HQ facts");
+  expect(holdSiteQuote(input, held.current, agenda, chosen.rez)!()).toEqual({
+    status: "unproved",
+  });
+  expect(
+    holdSiteQuote(input, held.current, agenda, chosen.rez, bill.eligible)!(),
+  ).toEqual({ status: "protected", extra: 1 });
+  // Control the placement and the attack, and leave the activation free.
+  const place = play(root, read(root, "corp", "install_card", agenda, "r1"));
+  const wait = play(place, read(place, "corp", "end_turn"));
+  const run = play(wait, read(wait, "runner", "start_run", undefined, "r1"));
+  releaseAiMatchRuntime(root.matchId);
+  const rez = chooseRunDefense(run);
+  releaseAiMatchRuntime(root.matchId);
+  expect(rez).toMatchObject({ type: "rez_ice", source: layer });
+  const paid = play(run, rez);
+  expect(paid.corp.credits).toBe(8);
+  const stop = play(paid, read(paid, "runner", "continue_run"));
+  expect(stop.run).toBeUndefined();
+  verifyReplay(root, stop);
 });
 
 it("joint defense binds the scoring clock to the money left after defense", () => {

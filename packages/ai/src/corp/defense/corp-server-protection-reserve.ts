@@ -163,6 +163,8 @@ type CorpProtectionClaimScope = Readonly<{
 
 type CorpServerProtectionClaims = Readonly<{
   claims: readonly CorpServerProtectionClaim[];
+  /** A proven stop with the current board, even without a free activation. */
+  stoppedWithoutRez: readonly string[];
   unknownServerIds: readonly string[];
 }>;
 
@@ -300,6 +302,7 @@ function quoteServerProtectionClaims(
   availableCorpCredits: number,
 ): CorpServerProtectionClaims {
   const claims: CorpServerProtectionClaim[] = [];
+  const stoppedWithoutRez: string[] = [];
   const unknownServerIds: string[] = [];
   for (const server of input.playerView.servers) {
     if (scope.centralOnly && server.id !== "hq" && server.id !== "rd") continue;
@@ -396,6 +399,8 @@ function quoteServerProtectionClaims(
       else unknownServerIds.push(server.id);
       continue;
     }
+    if (protection.fundedProtection && protection.selectedRezCosts.length === 0)
+      stoppedWithoutRez.push(server.id);
     const partialTerminalProtection =
       terminal &&
       protection.protection.runnerAccessSuccessProbability.numerator <
@@ -450,7 +455,7 @@ function quoteServerProtectionClaims(
       a.credits - b.credits ||
       a.serverId.localeCompare(b.serverId),
   );
-  return { claims, unknownServerIds };
+  return { claims, stoppedWithoutRez, unknownServerIds };
 }
 
 export type CorpRezOpportunityAssessment = Readonly<{
