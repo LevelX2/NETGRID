@@ -8609,19 +8609,48 @@ lethal; bei vier Handkarten sind exakt vier Damage noch keine Flatline. Ein
 zusätzlicher Damage-Step darf daher weder pauschal verlangt noch unnötig
 ausgeführt werden.
 
-Der erste produktive Stand muss nicht jede Punish-Kartenfamilie optimal
-beherrschen. Abnahmeziel ist ein repräsentativer vertikaler Slice, der
-Opportunity-Root, variable Route, Engine-Quote, Parent-Support,
-Schedulerübergabe und Requote-Continuation vollständig durchläuft. Noch nicht
-unterstützte Capabilities bleiben explizit unknown und fail-closed. Weitere
-Karten, Reaktionszweige und Bewertungsbedingungen werden iterativ über
-konkrete Spielsituationen und Szenarioverträge innerhalb des Moduls ergänzt,
-ohne den gemeinsamen Planmodul- oder Schedulervertrag zu verändern.
+**Empfehlung und freier Vergleich.** Markierungen, Traces, Creditverlust,
+Hardware und Schaden gehören zur selben Kampagne. Oldboys Empfehlung
+folgt der [Priorität der Kampagne](../../../packages/ai/src/corp/punish/punish-priority.ts)
+und der Reihenfolge der zulässigen Folgen. Für Maestro liefert die
+[Kampagne](../../../packages/ai/src/corp/punish/punish-outlook.ts) je
+aktuellem Befehl die vollständigen Auskünfte der begrenzten Anfrage.
+Sie unterscheidet den Befehl selbst, seine Finanzierung, einen möglichen
+Treffer beim Nachzug und eine Vorbereitung. Der Vergleich erhält die
+Messgrößen ohne interne Kennungen, Rang oder Punkte der Kampagne.
 
-Tag-Druck, Credit-Denial und Damage bleiben zunächst Modi dieser gemeinsamen
-Kampagne. Das Modul priorisiert seine internen Linien selbst. Eine spätere
-Trennung ist nur nötig, wenn Spiel-Evidence zeigt, dass ihre Lebenszyklen und
-Fortschrittsbegriffe nicht mehr sinnvoll gemeinsam modellierbar sind.
+**Zeit und Zahlung.** Die [Engine](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts)
+prüft jede Quelle und die Reihenfolge der Zahlungen. Für Operationen
+und Gebote zählen frei verfügbare Credits. Einbau- und Rez-Guthaben
+bleibt auch in einer Probe mit zusätzlichem Geld zweckgebunden.
+Ein sicherer Zufluss vor dem Gebot kann den nötigen Anfangsbestand
+senken. Dieselbe Kopie darf in der Zwischenzeit keine andere Zahlung
+finanzieren. Die [sichtbare Verteuerung](../../../packages/engine/src/game/payment/corp-operation-surcharge.ts)
+gilt je Operation in HQ, auch bei der Vorauswahl und in den bedingten
+Kosten eines Nachzugtreffers. Aktivierungen behalten ihren eigenen Preis.
+Bei X bestimmt der aufgedruckte variable Anteil die Zielzahl. Die Engine
+bindet den Gesamtpreis einschließlich Aufschlag. Beide Angaben müssen
+zur aktuellen Aktion passen.
+
+**Folgen und Wissen.** Maestro erhält den Auslöser, die Markierungen,
+die aktuellen freien Credits, den Zeit- und Geldbedarf und die Grenzen
+der möglichen Zahlungen und Schäden. Die Angabe, ob der Schaden die
+Handgröße übersteigt, gilt für die sichtbaren Antworten und zusammen
+mit der ausgewiesenen Gewissheit. Ein möglicher Wurf, eine noch freie
+Runner-Antwort und eine unbekannte Reaktion bleiben unterscheidbar.
+Ein Einbau nennt die vorbereitete Wirkung und gegebenenfalls den
+Austausch derselben Quelle. Bei einer Ressourcenaktion bleiben Rückgabe,
+Entsorgung und spätere Zielwahl getrennt. Würde die Entfernung einer
+Punktesperre dem Runner unmittelbar den Sieg geben, gilt der Ausschluss
+auch bei Maestros direktem Einstieg.
+
+**Nach einem fremden Schritt** prüft die Vorschau die verbleibenden
+Karten und die aktuelle Engine-Auskunft der erreichten Stellung.
+Ein fehlender Auslöser oder eine verbrauchte Quelle, fehlende Zeit
+und eine unbekannte Folge sind kein neuer Ausführungsauftrag.
+Bei fehlender oder veralteter Auskunft erlöschen die bisherige
+Schrittfolge und die Befehls- und Gebotsbindung. Die [Einzelabnahme](projekt-meister.md#einzelabnahme-der-bestrafungsplanung)
+dokumentiert die Fälle und die verbleibenden Bewertungsgrenzen.
 
 ### Bedingter Sieg durch Schaden im freien Vergleich
 
@@ -8692,13 +8721,16 @@ Antwort mit ausschließlich `resolve_choice` erzeugt keine neuen
 Routenanfragen. Das geprüfte Gebot läuft mit dem Scheduler-Ergebnis
 bis zur Entscheidung. Die Engine validiert beim Vollzug erneut.
 
-Vor einer freien Wahl gibt es je Kampagne einen Ausführungsbedarf mit
-einem Kind. Die Kampagne behält für jeden unterschiedlichen, sofort
-ausführbaren Anfangsbefehl derselben Priorität die höchstrangige
-vollständige Route. Der belegte P1-Abschluss bleibt gebunden. Spätere
-Schritte, bloße Beobachtungen und Geldaufträge sind keine eigenen
-Ausführungsbefehle. Eine nachrangige ausführbare Alternative wird als
-durch die Kampagnenpriorität verdrängt ausgewiesen.
+Jede angebotene Ausführungsfolge gehört zu einem konkreten Bedarf
+der Kampagne. Bei gleicher Priorität können mehrere ausführbare
+Befehle denselben Bedarf bedienen. Mehrere Folgen mit identischem
+Einstieg ergeben nur einen aktuellen Befehl. Die Kampagne hält die
+bevorzugte vollständige Folge für dessen Ausführung bereit.
+Eine im Vorrang zurückgestellte Aktion bleibt als solche erkennbar.
+Im freien Vergleich kann Maestro sie mit eigener Priorität und
+eigenem Bedarf prüfen, sofern die Engine sie aktuell bestätigt.
+Ein belegter P1-Abschluss bleibt gebunden. Spätere Schritte, bloße
+Beobachtungen und Geldaufträge verleihen keine Ausführungsbefugnis.
 
 [Die gemeinsame Routenauskunft](../../../packages/ai/src/corp/punish/punish-route-facts.ts)
 verknüpft den aktuellen Befehl mit Kosten, Markierungen, Schaden,
@@ -8707,8 +8739,11 @@ Creditverlust und öffentlicher Hardwarewirkung. Der
 behält alle Deutungen einer Aktion für genau diese Eingabe und Liste.
 Die Suche unterscheidet die Zwischenziele der Routen. Nach der
 [Planwahl](turn-campaign-planner.md#gemeinsame-planwahl-der-corporation-im-simulator)
-tragen Elternplan und Kind ausschließlich den gewählten Befehl mit
-seiner Quelle, seinem Wert und einer etwaigen Gebotsbindung.
+tragen Elternplan und Kind nur die gewählte Folge. Der private Auftrag
+bewahrt Quellen in Reihenfolge, Kosten und bei Hardware die zulässigen
+sichtbaren Zielpositionen und die Anzahl. Der aktuelle Befehl mit
+seiner Quelle und gegebenenfalls seinem Gebot gilt nur für die
+gebundene Version. Eine spätere Auswahl braucht ihr eigenes Angebot.
 Wird ein Schritt am weiter vorhandenen Spielerziel nicht erneuert,
 erhält er `proposal_not_renewed`. Ein neuer Ausführer belegt allein
 keine Verdrängung durch eine höhere Klasse.
@@ -8738,11 +8773,12 @@ denselben Zahlungsbetrag belegen. Zusätzliche Zahlungs- und Linkfenster
 liegen außerhalb dieser Quote.
 
 Die Routensuche hält pro Länge eine begrenzte Auswahl sichtbarer
-Schadenskombinationen. Sie berücksichtigt aktuelle Heads, gedruckte
-Aktionskosten, verbleibende Klicks und die Runner-Handgröße, bevor sie bis
-zu acht Routen mit höchstens sechs Steps anfragt. Austauschbare Kopien
-einer Operation belegen für dieselbe Reihenfolge einen Platz. Mehrere
-Steps dürfen verschiedene Instanzen dieser Operation verwenden. Die
+Schadenskombinationen. Sie berücksichtigt aktuelle Einstiege, bekannte
+Operationskosten samt Aufschlag, freie Credits, verbleibende Klicks und
+die Handgröße des Runners. Sie fragt höchstens acht Folgen mit bis zu
+sechs Schritten an. Austauschbare Kopien einer Operation belegen für dieselbe
+Reihenfolge einen Platz. Mehrere Schritte dürfen verschiedene Instanzen
+dieser Operation verwenden. Die
 Auswahl behält Vertreter für Tag-Druck, Credit-Denial, Hardware-Trash und
 Schaden gegen Agendapunkte. Ausführbarkeit und Priorität folgen erst aus
 der aktuellen Engine-Quote.
