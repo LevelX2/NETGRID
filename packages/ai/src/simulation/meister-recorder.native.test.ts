@@ -102,8 +102,13 @@ it.each(["reference", "uniform"] as const)(
       ice: executed.ice,
       fort: "hq",
     });
+    // The HQ incumbent has P3. Uniform search admits the separate P5
+    // Defense offer for the same ICE at R&D and must retain its own band.
+    expect(prior.priority).toBe("P3");
+    if (searchMethod === "uniform")
+      expect(chosen).toMatchObject({ additionalDefense: true, fromFront: false });
     expect(chosen).toMatchObject({
-      priority: "P3",
+      priority: searchMethod === "uniform" ? "P5" : "P3",
       site: "rd",
       action: executed.action,
     });
@@ -117,11 +122,24 @@ it.each(["reference", "uniform"] as const)(
     });
     expect(w.comparison!.winner).toMatchObject({
       candidate: chosen.candidate,
+      priority: chosen.priority,
       plan: chosen.plan,
       module: "corp.defend_servers",
       stepFingerprint: chosen.step,
-      centralInstall: { ice: executed.ice, fort: "rd" },
+      actionId: executed.action,
     });
+    expect(w.domain!.legalIce).toContainEqual({
+      actionId: chosen.action,
+      ice: executed.ice,
+      fort: "rd",
+    });
+    // centralInstall belongs only to the original P3 central offers.
+    if (searchMethod === "reference")
+      expect(w.comparison!.winner.centralInstall).toMatchObject({
+        ice: executed.ice,
+        fort: "rd",
+      });
+    else expect(w.comparison!.winner).not.toHaveProperty("centralInstall");
 
     // Keep the command unchanged. A different target or stale execution
     // right must fail even when the action and all prices still match.

@@ -116,10 +116,14 @@ it.each(["funded", "unfunded", "agenda_in_hq", "occupied"] as const)(
     input.playerView.own.stackOrRdCount = 20;
     input.playerView.own.credits = variant === "unfunded" ? 0 : 12;
     if (variant === "agenda_in_hq") input.playerView.own.gripOrHq[0] = agenda;
-    if (variant === "occupied")
-      input.playerView.servers
-        .find((server) => server.id === "r1")!
-        .root.push(agenda);
+    const fort = input.playerView.servers.find((server) => server.id === "r1")!;
+    if (variant === "occupied") fort.root.push(agenda);
+    fort.corpAgendaRootPlacement = {
+      serverId: "r1",
+      stateVersion: input.playerView.stateVersion,
+      canReceiveAgenda: variant !== "occupied",
+      replacesAssets: false,
+    };
     expect(chooseAiAction(input).selectedChoices?.selectedOptionIds).toEqual([
       variant === "funded" ? "draw" : "skip",
     ]);

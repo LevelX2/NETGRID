@@ -1061,7 +1061,13 @@
               }
             }
           ],
-          "root": []
+          "root": [],
+          "corpAgendaRootPlacement": {
+            "serverId": "r1",
+            "stateVersion": 112,
+            "canReceiveAgenda": true,
+            "replacesAssets": false
+          }
         },
         {
           "id": "r2",

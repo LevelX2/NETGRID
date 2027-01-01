@@ -22,8 +22,7 @@ describe("Rent-I-Con versus CODE ROT cycle-nine remediation checkpoint", () => {
     const checkpoint = structuredClone(
       affordableHqIceJson,
     ) as unknown as AiDecisionCheckpointV1;
-    // The historical JSON retains its old scheduler expectation. Today's
-    // Score contract admits the funded three-advance agenda in this same board.
+    // The full HQ makes the funded three-advance agenda a capacity conversion.
     checkpoint.expectation = {
       acceptableActions: [
         { type: "install_card", sourceDefinitionId: 415, targetServerId: "r1" },
@@ -32,7 +31,7 @@ describe("Rent-I-Con versus CODE ROT cycle-nine remediation checkpoint", () => {
         acceptablePlanKinds: ["corp.score_agenda"],
         acceptableCapabilities: ["install_score_agenda"],
         requiredAssessmentEvidence: [
-          "corp_engine_certified_mature_remote_score_install:r1",
+          "corp_hq_capacity_score_conversion_attempt:r1",
         ],
       },
     };
@@ -53,7 +52,7 @@ describe("Rent-I-Con versus CODE ROT cycle-nine remediation checkpoint", () => {
       serverId: "r1",
       phase: "install_agenda",
       feasible: true,
-      routeAssessment: "corp_engine_certified_mature_remote_score_install",
+      routeAssessment: "corp_hq_capacity_score_conversion_attempt",
       protectionNeed: {
         parentProjectId: project.projectId,
         targetServerId: "r1",
@@ -166,119 +165,170 @@ describe("Rent-I-Con versus CODE ROT cycle-nine remediation checkpoint", () => {
   });
 
   it.each([
-    { credits: 3, removeShortAgenda: true, agendaDefinitionId: 409 },
-    { credits: 2, removeShortAgenda: false, agendaDefinitionId: 415 },
+    { definitionId: 405, advances: 5 },
+    { definitionId: 409, advances: 4 },
   ])(
-    "funds the one-credit shortfall for $agendaDefinitionId instead of over-layering HQ",
-    ({ credits, removeShortAgenda, agendaDefinitionId }) => {
+    "secures agenda $definitionId without claiming a funded score next turn",
+    ({ definitionId, advances }) => {
       const checkpoint = structuredClone(
         affordableHqIceJson,
       ) as unknown as AiDecisionCheckpointV1;
-      const position = checkpoint.engine.testOnlyGameState;
-      position.corp.credits = credits;
-      if (removeShortAgenda) {
-        // Preserve the original four-advance funding regression in a controlled
-        // hand without the newly admitted, already funded three-advance sibling.
-        const shortAgendas = position.corp.hq.filter(
-          (id) => position.cardInstances[id]!.definitionId === 415,
-        );
-        position.corp.hq = position.corp.hq.filter(
-          (id) => !shortAgendas.includes(id),
-        );
-        for (const id of shortAgendas) {
-          position.corp.rd.push(id);
-          position.cardInstances[id]!.zone = { side: "corp", zone: "rd" };
-        }
-      }
-      checkpoint.engine.stateHash = hashGameState(position);
-      expect(validateGameState(position).errors).toEqual([]);
-      const result = runAiDecisionCheckpoint(checkpoint);
-
-      expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
-
       const state = checkpoint.engine.testOnlyGameState;
-      state.eventLog = structuredClone(checkpoint.engine.eventPrefix);
-      const { root, executor, action, portfolio, plan } =
-        expectCurrentPlanBinding(result.input, result.decision!, {
-          root: "corp.score_agenda",
-          executor: "corp.economy",
-        });
-      const project = (root.moduleState as ScoreState).signal;
-      expect(project).toMatchObject({
-        agendaDefinitionId,
-        serverId: "r1",
-        phase: "install_agenda",
-        fundingGap: 1,
-      });
-      expect(state.corp.hq).toContain(project.agendaInstanceId);
-      expect(state.cardInstances[project.agendaInstanceId!]!.definitionId).toBe(
-        agendaDefinitionId,
-      );
-      expect(executor.parentNeedId).toBeDefined();
-      expect(executor.parentNeedId).toBe(plan.priority?.parentNeedId);
-      expect(plan.priority?.delegatedFromPlanInstanceId).toBe(root.instanceId);
-      expect(action).toMatchObject({
-        source: "basic_action",
-        costs: [{ clicks: 1 }],
-        payload: { gainCreditsAmount: 1 },
-      });
-      expect(state.corp.clicks).toBe(1);
-      const after = applyNativeDecision(state, "corp", result.decision!);
-      expect(after.corp.clicks).toBe(0);
-      expect(after.corp.credits).toBe(state.corp.credits + 1);
-      expectNativeReplay(state, after);
-      expect(after.corp.servers.find((s) => s.id === "hq")!.ice).toEqual(
-        state.corp.servers.find((s) => s.id === "hq")!.ice,
-      );
-      const { actionId } = action;
-      expect(plan.route?.capabilityId).toBe("develop_or_convert_corp_economy");
-      expect(project.routeAssessment).toBe("corp_last_click_score_install_deferred");
-
-      const planning =
-        result.decision?.decisionDebug?.planFirstDecision?.turnPlanning;
-      expect(
-        result.decision?.decisionDebug?.planFirstDecision?.selectionAuthority,
-      ).toBe("turn_plan_commitment");
-      expect(planning).toMatchObject({
-        mode: "cutover",
-        shadowComparison: {
-          liveActionId: actionId,
-          shadowActionId: actionId,
-          agreement: true,
-        },
-        commitment: {
-          status: "active",
-          rematerialization: {
-            status: "executable",
-            actionId,
+      // Move shorter agendas back to R&D and isolate 409 from the
+      // competing five-advance agenda in the second case.
+      for (const id of [...state.corp.hq]) {
+        const card = state.cardInstances[id]!;
+        if (
+          card.definitionId !== 415 &&
+          !(definitionId === 409 && card.definitionId === 405)
+        )
+          continue;
+        state.corp.hq.splice(state.corp.hq.indexOf(id), 1);
+        state.corp.rd.push(id);
+        card.zone = { side: "corp", zone: "rd" };
+      }
+      checkpoint.engine.stateHash = hashGameState(state);
+      checkpoint.expectation = {
+        acceptableActions: [
+          {
+            type: "install_card",
+            sourceDefinitionId: definitionId,
+            targetServerId: "r1",
           },
+        ],
+        planExecution: {
+          acceptablePlanKinds: ["corp.score_agenda"],
+          acceptableCapabilities: ["install_score_agenda"],
+          requiredAssessmentEvidence: [
+            "corp_agenda_safekeeping_equal_safe_window_later_score_unproved",
+          ],
         },
-      });
-
-      expect(portfolio.rootForegroundInstanceId).toBe(root.instanceId);
-      expect(portfolio.executorInstanceId).toBe(executor.instanceId);
-      expect(portfolio).toMatchObject({
-        turnPlanCommitment: { status: "active" },
-        turnPlanExecutionLease: {
-          currentBinding: { actionId },
+      };
+      const result = runAiDecisionCheckpoint(checkpoint);
+      expect(result.ok, result.message).toBe(true);
+      const { root, action } = expectCurrentPlanBinding(
+        result.input,
+        result.decision!,
+        {
+          root: "corp.score_agenda",
+          executor: "corp.score_agenda",
         },
+      );
+      const project = (root.moduleState as ScoreState).signal;
+      expect(project.safekeeping).toBeDefined();
+      expect(project.sameTurnCloseout).toBe(false);
+      expect(
+        action.payload?.agendaInstallScoreHorizonQuoteAdvancementRequirement,
+      ).toBe(advances);
+      state.eventLog = structuredClone(checkpoint.engine.eventPrefix);
+      const after = applyNativeDecision(state, "corp", result.decision!);
+      expect(after.corp).toMatchObject({ credits: 3, clicks: 0 });
+      expect(after.cardInstances[action.source]!.zone).toMatchObject({
+        zone: "serverRoot",
+        serverId: "r1",
       });
-      expect(portfolio?.turnPlanExecutionLease?.sourcePlanId).toBe(
-        portfolio?.turnPlanCommitment?.sourcePlanId,
-      );
-      expect(portfolio?.turnPlanExecutionLease?.commitmentId).toBe(
-        portfolio?.turnPlanCommitment?.commitmentId,
-      );
-      const cursor = portfolio?.turnPlanCommitment?.cursor;
-      const committedNode = cursor
-        ? portfolio?.turnPlanCommitment?.phases[cursor.phaseIndex]?.nodes[
-            cursor.nodeIndex
-          ]
-        : undefined;
-      expect(committedNode).toBeDefined();
-      expect(portfolio.turnPlanExecutionLease!.routeKey).toBe(
-        committedNode?.invocation.routeKey,
-      );
+      expect(validateGameState(after).errors).toEqual([]);
+      expectNativeReplay(state, after);
     },
   );
+
+  it("funds the one-credit shortfall for Hostile Takeover instead of over-layering HQ", () => {
+    const checkpoint = structuredClone(
+      affordableHqIceJson,
+    ) as unknown as AiDecisionCheckpointV1;
+    const position = checkpoint.engine.testOnlyGameState;
+    const agendaDefinitionId = 415;
+    position.corp.credits = 2;
+    checkpoint.engine.stateHash = hashGameState(position);
+    expect(validateGameState(position).errors).toEqual([]);
+    const result = runAiDecisionCheckpoint(checkpoint);
+
+    expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
+
+    const state = checkpoint.engine.testOnlyGameState;
+    state.eventLog = structuredClone(checkpoint.engine.eventPrefix);
+    const { root, executor, action, portfolio, plan } =
+      expectCurrentPlanBinding(result.input, result.decision!, {
+        root: "corp.score_agenda",
+        executor: "corp.economy",
+      });
+    const project = (root.moduleState as ScoreState).signal;
+    expect(project).toMatchObject({
+      agendaDefinitionId,
+      serverId: "r1",
+      phase: "install_agenda",
+      fundingGap: 1,
+    });
+    expect(state.corp.hq).toContain(project.agendaInstanceId);
+    expect(state.cardInstances[project.agendaInstanceId!]!.definitionId).toBe(
+      agendaDefinitionId,
+    );
+    expect(executor.parentNeedId).toBeDefined();
+    expect(executor.parentNeedId).toBe(plan.priority?.parentNeedId);
+    expect(plan.priority?.delegatedFromPlanInstanceId).toBe(root.instanceId);
+    expect(action).toMatchObject({
+      source: "basic_action",
+      costs: [{ clicks: 1 }],
+      payload: { gainCreditsAmount: 1 },
+    });
+    expect(state.corp.clicks).toBe(1);
+    const after = applyNativeDecision(state, "corp", result.decision!);
+    expect(after.corp.clicks).toBe(0);
+    expect(after.corp.credits).toBe(state.corp.credits + 1);
+    expectNativeReplay(state, after);
+    expect(after.corp.servers.find((s) => s.id === "hq")!.ice).toEqual(
+      state.corp.servers.find((s) => s.id === "hq")!.ice,
+    );
+    const { actionId } = action;
+    expect(plan.route?.capabilityId).toBe("develop_or_convert_corp_economy");
+    expect(project.routeAssessment).toBe(
+      "corp_last_click_score_install_deferred",
+    );
+
+    const planning =
+      result.decision?.decisionDebug?.planFirstDecision?.turnPlanning;
+    expect(
+      result.decision?.decisionDebug?.planFirstDecision?.selectionAuthority,
+    ).toBe("turn_plan_commitment");
+    expect(planning).toMatchObject({
+      mode: "cutover",
+      shadowComparison: {
+        liveActionId: actionId,
+        shadowActionId: actionId,
+        agreement: true,
+      },
+      commitment: {
+        status: "active",
+        rematerialization: {
+          status: "executable",
+          actionId,
+        },
+      },
+    });
+
+    expect(portfolio.rootForegroundInstanceId).toBe(root.instanceId);
+    expect(portfolio.executorInstanceId).toBe(executor.instanceId);
+    expect(portfolio).toMatchObject({
+      turnPlanCommitment: { status: "active" },
+      turnPlanExecutionLease: {
+        currentBinding: { actionId },
+      },
+    });
+    expect(portfolio?.turnPlanExecutionLease?.sourcePlanId).toBe(
+      portfolio?.turnPlanCommitment?.sourcePlanId,
+    );
+    expect(portfolio?.turnPlanExecutionLease?.commitmentId).toBe(
+      portfolio?.turnPlanCommitment?.commitmentId,
+    );
+    const cursor = portfolio?.turnPlanCommitment?.cursor;
+    const committedNode = cursor
+      ? portfolio?.turnPlanCommitment?.phases[cursor.phaseIndex]?.nodes[
+          cursor.nodeIndex
+        ]
+      : undefined;
+    expect(committedNode).toBeDefined();
+    expect(portfolio.turnPlanExecutionLease!.routeKey).toBe(
+      committedNode?.invocation.routeKey,
+    );
+  });
 });

@@ -97,7 +97,7 @@ it.each([
   "g19-d269",
   "completed-defense-draw",
 ])(
-  "uses only current Economy offers without an executable Remote protection window: %s",
+  "distinguishes a current Defense install from an Economy investment in future ICE: %s",
   (name) => {
     const f = JSON.parse(
       readFileSync(
@@ -140,8 +140,10 @@ it.each([
     expect(decision.timeoutUsed).toBe(false);
     expect(f.input.playerView).toEqual(view);
     expect(observed.length).toBeGreaterThan(0);
-    expect(windows.length).toBeGreaterThan(0);
-    expect(windows.every((w) => w.actionIds.length === 0)).toBe(true);
+    if (name !== "g5-d333") {
+      expect(windows.length).toBeGreaterThan(0);
+      expect(windows.every((w) => w.actionIds.length === 0)).toBe(true);
+    }
     const selected = f.input.legalActions.find(
       (a) => a.actionId === decision.actionId,
     );
@@ -150,21 +152,23 @@ it.each([
       f.input.playerView.stateVersion,
     );
     const plan = decision.decisionDebug?.planFirstDecision;
-    expect(plan?.selectedPlan?.moduleId).toBe("corp.economy");
     if (name === "g5-d333") {
-      // This capture's future composed ICE route is uncertified. It cannot
-      // supply a bank-investment need; the bounded residual action is direct.
-      expect(selected).toMatchObject({
-        type: "gain_credit",
-        payload: { gainCreditsAmount: 1 },
-      });
-      expect(plan?.selectedPlan?.dedupeKey).toContain(
-        "economy-residual-capacity",
+      // Defense can now stage a new fort for the HQ agenda. This is a
+      // current installation, not an Economy investment in future ICE.
+      expect(windows).toHaveLength(0);
+      expect(plan?.selectedPlan?.moduleId).toBe("corp.defend_servers");
+      expect(plan?.route?.capabilityId).toBe("develop_score_protection");
+      expect(plan?.selectedPlan?.evidenceCodes).toContain(
+        "score_protection_staging_install:agenda:c2o7:new_remote:new_remote:development_risk_unmodeled_access_path",
       );
-      expect(windows.some((window) => window.unknown.length > 0)).toBe(true);
+      expect(selected).toMatchObject({
+        type: "install_card", source: "c30e",
+        payload: { placement: "ice", serverId: "new_remote" },
+      });
     } else if (
       selected.payload?.cardImplementationTakesHostedCredits === true
     ) {
+      expect(plan?.selectedPlan?.moduleId).toBe("corp.economy");
       // The Runner's removed event cannot make Corp's defensive follow-up unknown.
       if (name === "g18-d237")
         expect(buildCorpIceDensityProfile(f.input)).toMatchObject({
@@ -186,6 +190,7 @@ it.each([
         dedupeKey: expect.stringContaining("economy-visible-card-payout"),
       });
     } else {
+      expect(plan?.selectedPlan?.moduleId).toBe("corp.economy");
       expect(selected.payload?.hostedCreditAddAmount).toBe(3);
       expect(
         plan?.portfolio.find(

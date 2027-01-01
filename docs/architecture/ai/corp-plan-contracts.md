@@ -654,7 +654,10 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl. Für den [zwe
    anderen Kandidaten empfiehlt. Bei unterschiedlichen gleich bewerteten
    Vorschlägen hat keiner allein wegen seiner Herkunft Vorrang.
    Ein beobachteter Befehl, genau eine Version Fortschritt, die bestätigte
-   Stellung und ein eindeutiges frisches Angebot sind erforderlich. Die
+   Stellung und ein eindeutiges frisches Angebot sind erforderlich.
+   Die KI-Sicht übernimmt auch den öffentlichen Aktionszähler
+   `turnActionsSpent` aus der Engine. So enthält die geprüfte Folgestellung
+   denselben Zähler wie die Vorschau, auch nach zusätzlichen Aktionen. Die
    aktuelle Bewertung liefert alle Preise und Risiken erneut. Eine
    ausgeführte Aktion mit Zufallsauswahl oder ein unbekannter Kartenzug
    unterbricht diese Vorschau. Die Empfehlung erzeugt keine Ausführungsrechte.
