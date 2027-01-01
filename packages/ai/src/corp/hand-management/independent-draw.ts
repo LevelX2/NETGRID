@@ -66,8 +66,9 @@ export function fixedIncomeOpportunity(id: number) {
     return;
   return { cost: cost.credits, net: effect.amount - cost.credits };
 }
+type DrawContext = Pick<PlanSchedulerContext, "input" | "actionCandidates">;
 function ownStockOpportunity(
-  context: PlanSchedulerContext,
+  context: DrawContext,
   stock: ReadonlyMap<number, number> | undefined,
   extraDiscards: number,
   agendaCount: number,
@@ -271,6 +272,30 @@ function ownStockOpportunity(
     },
   };
 }
+// The same conditional terms apply when another module owns the draw.
+// No recommendation, strategy rank or binding is needed for this query.
+export function basicDrawOpportunity(context: DrawContext) {
+  const { input } = context;
+  const own = input.playerView.own;
+  const stock = knownCorpRdDefinitionCounts(input);
+  const extraDiscards =
+    Math.max(0, own.gripOrHq.length + 1 - own.maxHandSize) -
+    Math.max(0, own.gripOrHq.length - own.maxHandSize);
+  const agendaCount = own.gripOrHq.filter(
+    (c) => c.known && c.type === "agenda",
+  ).length;
+  return {
+    agendaCount,
+    terms: {
+      stockKnown: stock !== undefined,
+      remaining: own.stackOrRdCount,
+      extraDiscards,
+      remainingClicksAfter: own.clicks - 1,
+      ...ownStockOpportunity(context, stock, extraDiscards, agendaCount),
+    },
+  };
+}
+
 export function independentCorpDraw(
   context: PlanSchedulerContext,
   actionId: string,
@@ -282,19 +307,7 @@ export function independentCorpDraw(
   if (!corpCandidatePreservesVoluntaryDrawHorizon(input, candidate))
     return { reason: "unsafe_mandatory_draw_horizon" };
   const own = input.playerView.own;
-  const stock = knownCorpRdDefinitionCounts(input);
-  const extraDiscards =
-    Math.max(0, own.gripOrHq.length + 1 - own.maxHandSize) -
-    Math.max(0, own.gripOrHq.length - own.maxHandSize);
-  const agendaCount = own.gripOrHq.filter(
-    (c) => c.known && c.type === "agenda",
-  ).length;
-  const opportunity = ownStockOpportunity(
-    context,
-    stock,
-    extraDiscards,
-    agendaCount,
-  );
+  const { agendaCount, terms } = basicDrawOpportunity(context);
   return {
     signal: {
       phase: "independent_draw",
@@ -312,11 +325,7 @@ export function independentCorpDraw(
       independentDraw: {
         actionId,
         stateVersion: input.playerView.stateVersion,
-        stockKnown: stock !== undefined,
-        remaining: own.stackOrRdCount,
-        extraDiscards,
-        remainingClicksAfter: own.clicks - 1,
-        ...opportunity,
+        ...terms,
       },
     },
   };

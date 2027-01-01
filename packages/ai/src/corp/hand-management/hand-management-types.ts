@@ -207,6 +207,10 @@ export type CorpHandManagementSignal = CorpHandPlanSignal &
         routeValues: Readonly<Record<string, number>>;
       }
     | {
-        phase: "develop_card" | "preserve_draw_horizon" | "root_departure_draw";
+        phase: "develop_card";
+        overflowCandidate?: true;
+      }
+    | {
+        phase: "preserve_draw_horizon" | "root_departure_draw";
       }
   );

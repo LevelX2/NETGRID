@@ -991,7 +991,7 @@ export function preparePlanCompetition(
         ? facts.alternatives.map((option, index) => ({
             index,
             economy: economicOpportunityForOffer(option),
-            draw: option.hand?.drawOpportunity?.mixedEstimate,
+            draw: option.handEffect?.basic?.mixedEstimate,
             reason: option.campaign?.investmentAllocation
               ? "exact_allocation_not_in_action_only_forecast"
               : option.rootActivation === "unpriced"
@@ -1800,7 +1800,8 @@ export function preparePlanCompetition(
                   entries[index]!.binding.action,
                 );
                 if (!action) throw Error("corp_competition:unbound");
-                return [{ index, action }];
+                const hand = options[index]!.handEffect;
+                return hand ? [{ index, action, hand }] : [];
               }),
               offers.map(({ outlook }, slot) => {
                 const index =

@@ -14,6 +14,7 @@ import { type CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import {
+  currentCorpSearchDrawIncome,
   exactCurrentBasicCorpDrawCandidate,
   exactCurrentCorpDrawAdmissionProjection,
 } from "../../runtime/corp-draw-action-facts";
@@ -27,6 +28,7 @@ import {
   type CorpHandDomainRouteClaimInput,
   type CorpHandInventoryFacts,
 } from "./hand-inventory-facts";
+import { handReleaseCapacity, requiredHandCards } from "./hand-reserve";
 import { corpHandPriorityClass } from "./hand-management-plan-module";
 import { corpDefenseSignalOwnsAction } from "../defense/defense-discovery-support";
 import { corpTerminalCentralDrawFundingHead } from "../defense/terminal-central-draw-funding";
@@ -196,7 +198,7 @@ export function arbitrateCorpHandConversionBeforeDraw(
 ): CorpPlanDomain {
   let releaseRoutes: CorpDrawCapacityReleaseRoute[] | undefined;
   const assessments: CorpDrawAdmissionAssessment[] = [];
-  let knownNonAgendaCount: number | undefined;
+  let capacity: ReturnType<typeof handReleaseCapacity> | undefined;
   const consequenceFacts = {
     knownAgendaCount: facts.pressure.agendaCount,
     remainingDeckCardsBeforeDraw: input.playerView.own.stackOrRdCount,
@@ -222,21 +224,28 @@ export function arbitrateCorpHandConversionBeforeDraw(
     const drawProjection = candidate
       ? exactCurrentCorpDrawAdmissionProjection(input, candidate)
       : undefined;
-    const projectedSourceConsumption =
-      candidate?.economyProjection?.cardsConsumed;
-    knownNonAgendaCount ??= input.playerView.own.gripOrHq.filter(
-      (card) =>
-        card.known === true &&
-        card.type !== undefined &&
-        card.type !== "agenda",
-    ).length;
+    const consumption = candidate?.economyProjection?.cardsConsumed;
+    const source =
+      consumption === 1 ? candidate?.sourceCardInstanceId : undefined;
+    const income =
+      candidate && drawProjection
+        ? currentCorpSearchDrawIncome(input, candidate, drawProjection)
+        : undefined;
+    const cost = candidate?.costProfile.creditCost;
+    capacity ??= handReleaseCapacity(input, requiredHandCards(domain));
+    const { available } = capacity(
+      source,
+      income !== undefined && cost !== undefined ? income - cost : undefined,
+    );
     const knownNonAgendaCleanupCandidates = Math.max(
       0,
-      knownNonAgendaCount -
+      available -
         (drawProjection?.hqCardsRecycledBeforeDrawCount ?? 0) -
-        (Number.isSafeInteger(projectedSourceConsumption) &&
-        (projectedSourceConsumption ?? -1) >= 0
-          ? projectedSourceConsumption!
+        (source === undefined &&
+        consumption !== undefined &&
+        Number.isSafeInteger(consumption) &&
+        consumption > 0
+          ? consumption
           : 0),
     );
     const assessment = assessCorpDrawAdmission({
