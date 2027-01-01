@@ -1,3 +1,4 @@
+import { isRezzedCorpControlledRoot } from "../../mechanics/corp-root-zone";
 import type { CardInstanceId, GameState, LegalAction, PlayerAction } from "@netgrid/shared";
 import { effectiveSubtypesForCard } from "../../ability-engine/card-implementation-modifiers";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
@@ -15,7 +16,7 @@ export const CORP_START_SUBTYPE_STRAIN_REPAIR = "corp_start.subtype_strain_repai
 
 function quote(state: GameState, sourceId: CardInstanceId) {
   const source = state.cardInstances[sourceId];
-  if (!source?.rezzed || source.maintenance || source.controller !== "corp" || source.zone.side !== "corp" || source.zone.zone !== "serverRoot") return;
+  if (!isRezzedCorpControlledRoot(source) || source.maintenance) return;
   const rule = cardImplementationForDefinitionId(source.definitionId)?.lifecycle?.on_corp_start_optional_strain_repair;
   if (!rule) return;
   const fort = state.corp.servers.find((candidate) => candidate.root.includes(sourceId));

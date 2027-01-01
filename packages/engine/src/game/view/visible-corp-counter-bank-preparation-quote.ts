@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../../mechanics/corp-root-zone";
 import {
   CORP_COUNTER_BANK_PREPARATION_QUOTE_SCHEMA_VERSION,
   type CardInstanceId,
@@ -29,7 +30,7 @@ export function visibleCorpCounterBankPreparationQuote(
   const location =
     instance.zone.side === "corp" && instance.zone.zone === "hq"
       ? ({ kind: "corp_hq" } as const)
-      : instance.zone.side === "corp" && instance.zone.zone === "serverRoot"
+      : isCorpRootZone(instance.zone)
         ? ({
             kind: "installed_root",
             serverId: instance.zone.serverId,

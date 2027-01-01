@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../../mechanics/corp-root-zone";
 import { openAdvancementRunCredits } from "../advancement-run-credits";
 import { grantRunnerHardwareInstallAction } from "../../mechanics/runner-hardware-action-grant";
 import type { CardEffectFamilyInput } from "./family-runtime";
@@ -38,7 +39,7 @@ export function executeResourceCostLinkEffect(
       const source = state.cardInstances[context.sourceCardId];
       const serverId =
         context.sourceServerId ??
-        (source?.zone.side === "corp" && source.zone.zone === "serverRoot"
+        (!!source && isCorpRootZone(source.zone)
           ? source.zone.serverId
           : undefined);
       if (!serverId)

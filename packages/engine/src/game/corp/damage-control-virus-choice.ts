@@ -1,3 +1,4 @@
+import { isRezzedCorpControlledRoot } from "../../mechanics/corp-root-zone";
 import type {
   CardInstanceId,
   GameState,
@@ -79,11 +80,7 @@ export function resolveDamageControlVirusChoice(
   const source = state.cardInstances[receipt.sourceId];
   const definition = definitionFor(state, receipt.sourceId);
   if (
-    !source?.rezzed ||
-    !source.faceup ||
-    source.controller !== "corp" ||
-    source.zone.side !== "corp" ||
-    source.zone.zone !== "serverRoot" ||
+    !isRezzedCorpControlledRoot(source) || !source.faceup ||
     definition.id !== choice.sourceCardDefinitionId
   )
     throw Error("damage_control_virus_source_unbound");

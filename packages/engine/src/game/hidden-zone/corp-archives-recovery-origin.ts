@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../../mechanics/corp-root-zone";
 import { isCorpMain } from "../../mechanics/corp-main";
 import { CHRONICLE_START_SLOTS, bindChoiceSource, isChoiceSourceOf, readCorpArchivesRecoveryShape, type CardInstanceId, type GameState, type LegalAction, type CorpArchivesRecoveryProfile } from "@netgrid/shared";
 import { canonicalCapabilityId, engineCardByDefinitionId } from "@netgrid/cards/engine";
@@ -18,7 +19,7 @@ export function bindActualArchivesRecovery(state:State,sourceCardId:CardInstance
   const source=state.cardInstances[sourceCardId];
   if(!source || state.corpArchivesRecoveryOrigin || state.pendingChoice || typeof action.actionId!=="string"||!action.actionId||!isCorpMain(state))throw Error("archives_recovery_source_unbound");
   const profile=recoveryProfile(utility);
-  if(origin.kind==="installed"&&source.zone.side==="corp"&&source.zone.zone==="serverRoot"){
+  if(origin.kind==="installed"&&isCorpRootZone(source.zone)){
     state.corpArchivesRecoveryOrigin={sourceCardId,sourceDefinitionId:source.definitionId,sourceCapability:sourceCapability(source.definitionId,utility),openingActionId:action.actionId,originStateVersion:state.stateVersion+1,turnSerial:state.turnSerial??0,profile,origin:{kind:"installed"},installedServerId:source.zone.serverId,paidCredits,paidClicks};
   }else if(origin.kind!=="installed"){
     state.corpArchivesRecoveryOrigin={sourceCardId,sourceDefinitionId:source.definitionId,sourceCapability:sourceCapability(source.definitionId,utility),openingActionId:action.actionId,originStateVersion:state.stateVersion+1,turnSerial:state.turnSerial??0,profile,origin:origin.kind==="hq"?{kind:"hq"}:{kind:"scored_agenda_hosted",hostDefinitionId:origin.agendaDefinitionId},...(origin.kind==="scored_agenda_hosted"?{hostCardId:origin.agendaId}:{}),paidCredits,paidClicks};

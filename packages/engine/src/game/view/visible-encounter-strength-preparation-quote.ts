@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../../mechanics/corp-root-zone";
 import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import type {
   GameState,
@@ -51,7 +52,7 @@ export function visibleEncounterStrengthPreparationQuote(
   const context: "install" | "rez" =
     action.type === "install_card" ? "install" : "rez";
   const sourceServerId =
-    source.zone.side === "corp" && source.zone.zone === "serverRoot"
+    isCorpRootZone(source.zone)
       ? source.zone.serverId
       : null;
   const target =

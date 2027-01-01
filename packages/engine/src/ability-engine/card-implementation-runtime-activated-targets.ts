@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../mechanics/corp-root-zone";
 import { hostedCreditAdditionAmount } from "./hosted-credit-amount";
 import {
   countedCreditEffect,
@@ -946,7 +947,7 @@ export function sourceServerId(
   sourceCardId: CardInstanceId,
 ): Exclude<ServerId, "new_remote"> | undefined {
   const source = state.cardInstances[sourceCardId];
-  return source?.zone.side === "corp" && source.zone.zone === "serverRoot"
+  return !!source && isCorpRootZone(source.zone)
     ? source.zone.serverId
     : undefined;
 }

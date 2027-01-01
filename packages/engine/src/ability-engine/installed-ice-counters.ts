@@ -1,3 +1,4 @@
+import { isCorpRootAt } from "../mechanics/corp-root-zone";
 import { isCorpMain } from "../mechanics/corp-main";
 import { filterIceStrengthIncrease } from "./encounter-rolled-ice-subtype";
 import {
@@ -132,9 +133,7 @@ export function iceCounterTargets(
     .filter(
       (server) =>
         allForts ||
-        (source.zone.side === "corp" &&
-          source.zone.zone === "serverRoot" &&
-          source.zone.serverId === server.id),
+        (isCorpRootAt(source.zone, server.id)),
     )
     .flatMap((server) =>
       server.ice.filter((id) => {

@@ -1,3 +1,4 @@
+import { isCorpRootAt, isCorpRootZone } from "../../mechanics/corp-root-zone";
 import { isCorpMain } from "../../mechanics/corp-main";
 import { quoteCorpRootInstallRezCredits } from "../payment/corp-rez-cost";
 import { requiresFortReplacementRezWindow } from "../turn/root-rez-timing";
@@ -185,7 +186,7 @@ export function installCorpRootFromFaceupArchives(
   );
   const target = host.state.cardInstances[quote.targetCardInstanceId];
   const installedServerId =
-    target?.zone.side === "corp" && target.zone.zone === "serverRoot"
+    !!target && isCorpRootZone(target.zone)
       ? target.zone.serverId
       : undefined;
   // Install lifecycle (including legal trash triggers) runs before the optional rez.
@@ -266,9 +267,7 @@ export function openCorpArchivesRootRezChoice(
   if (
     !target ||
     target.definitionId !== continuation.targetCardDefinitionId ||
-    target.zone.side !== "corp" ||
-    target.zone.zone !== "serverRoot" ||
-    target.zone.serverId !== continuation.targetServerId
+    !isCorpRootAt(target.zone, continuation.targetServerId)
   )
     throw Error("ARCHIVES_INSTALL_REZ_TARGET_DRIFT");
   const rezQuote = quoteCorpRootRezCost(state, target.instanceId);

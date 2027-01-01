@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../../mechanics/corp-root-zone";
 import { sameOrder } from "../../mechanics/same-order";
 import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import {
@@ -127,7 +128,7 @@ export function visibleCorpIceReserveQuote(
   const sourceServerId =
     context === "install"
       ? action.payload?.serverId
-      : source.zone.side === "corp" && source.zone.zone === "serverRoot"
+      : isCorpRootZone(source.zone)
         ? source.zone.serverId
         : null;
   const acrossForts = rule.installWindow === "start_of_owner_turn";

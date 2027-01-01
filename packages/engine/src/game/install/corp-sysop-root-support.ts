@@ -1,3 +1,4 @@
+import { isCorpRootAt } from "../../mechanics/corp-root-zone";
 import { isCorpMain } from "../../mechanics/corp-main";
 import type {
   CardInstanceId,
@@ -633,9 +634,7 @@ export function resolveCorpRootSupportChoice(
       );
       const installed = state.cardInstances[targetId];
       if (
-        installed?.zone.side !== "corp" ||
-        installed.zone.zone !== "serverRoot" ||
-        installed.zone.serverId !== placed.id
+        !installed || !isCorpRootAt(installed.zone, placed.id)
       ) {
         // Canonical install replacements such as Armageddon's Doom rolls can
         // trash the just-installed card before the mandatory rez can happen.

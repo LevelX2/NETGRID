@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../mechanics/corp-root-zone";
 import {
   RUNNER_RECYCLE_DRAW_PROJECTION_SCHEMA_VERSION,
   type RunnerRecycleDrawProjection,
@@ -592,8 +593,7 @@ export function cardImplementationConditionMet(
         state.timingPoint !== "run.encounter_ice" ||
         run?.phase !== "encounter_ice" ||
         !source ||
-        source.zone.side !== "corp" ||
-        source.zone.zone !== "serverRoot" ||
+        !isCorpRootZone(source.zone) ||
         run.position.kind !== "ice"
       )
         return false;

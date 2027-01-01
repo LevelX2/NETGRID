@@ -1,3 +1,4 @@
+import { isRezzedCorpControlledRoot } from "../../mechanics/corp-root-zone";
 import type {
   CardDefinitionId,
   CardInstanceId,
@@ -53,9 +54,7 @@ function quote(state: GameState, sourceId: CardInstanceId) {
   const card = state.cardInstances[sourceId];
   const rule = card && ruleOf(card.definitionId);
   if (!run?.successfulRunCounterTriggersApplied || run.breach || state.winner ||
-      !capture?.sourceIds.includes(sourceId) || !card?.rezzed || !rule ||
-      card.controller !== "corp" || card.maintenance ||
-      card.zone.side !== "corp" || card.zone.zone !== "serverRoot") return;
+      !capture?.sourceIds.includes(sourceId) || !isRezzedCorpControlledRoot(card) || !rule || card.maintenance) return;
   const server = state.corp.servers.find((candidate) => candidate.id === run.attackedServerId);
   if (!server) throw Error("corp_successful_run_ice_strain_attacked_fort_missing");
   const targets = server.ice.flatMap((id) => {
