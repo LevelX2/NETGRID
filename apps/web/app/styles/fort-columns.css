@@ -13,24 +13,49 @@
   gap: 6px;
 }
 .fortNav {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
+  display: grid;
+  min-width: 0;
 }
-.fortNav select {
-  max-width: 100%;
-  min-height: 36px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  color: var(--text);
-  background: var(--panel);
-  padding: 4px 8px;
+.fortNav input {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: linear-gradient(var(--line), var(--line)) center / 100% 5px no-repeat;
+  cursor: pointer;
+  touch-action: pan-y;
+  --grip-color: color-mix(in srgb, var(--text) 60%, var(--panel));
+}
+.fortNav input:is(:hover, :focus-visible, :active) {
+  --grip-color: var(--text);
+}
+.fortNav input::-moz-range-thumb {
+  width: var(--fort-thumb);
+  height: 10px;
+  border: none;
+  border-radius: 6px;
+  background: var(--grip-color);
+  cursor: grab;
+}
+.fortNav input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--fort-thumb);
+  height: 10px;
+  border: none;
+  border-radius: 6px;
+  background: var(--grip-color);
+  cursor: grab;
+}
+.fortNav:focus-within + .fortScroller,
+.fortNav:has(input:active) + .fortScroller {
+  scroll-snap-type: none;
 }
 .fortScroller {
   overflow-x: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
   scroll-snap-type: x proximity;
   overscroll-behavior-x: contain;
   padding: 5px 0 9px;
@@ -795,7 +820,6 @@
     width: calc(50% - 3px);
     flex-basis: calc(50% - 3px);
   }
-  .fortNav select,
   .fortExpand.button {
     min-height: 42px;
   }

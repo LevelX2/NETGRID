@@ -930,6 +930,9 @@ export function buildPlayerViewProjection(
       : {}),
     stateVersion: state.stateVersion,
     turnSerial: Math.max(0, Math.floor(state.turnSerial ?? 0)),
+    ...(state.turnActionsSpent !== undefined
+      ? { turnActionsSpent: state.turnActionsSpent }
+      : {}),
     traceRulesProfile,
     timingPoint: state.timingPoint,
     activeSide: state.activeSide,

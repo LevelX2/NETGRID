@@ -4,7 +4,7 @@ import {
   type CreditGainRequest,
   type CreditGainResult,
 } from "../economy/credit-gain";
-import { recordRunnerActionSpent } from "./turn-flags-counters";
+import { recordRunnerActionSpent, recordTurnActionsSpent } from "./turn-flags-counters";
 
 export function credits(
   state: GameState,
@@ -86,6 +86,7 @@ export function spendClick(state: GameState, side: Side): void {
     if (state.corp.clicks <= 0)
       throw new Error("Die Korp hat keine Clicks mehr.");
     state.corp.clicks -= 1;
+    recordTurnActionsSpent(state, 1);
     return;
   }
   if (state.runner.clicks <= 0)
@@ -105,6 +106,7 @@ export function spendClicks(
     if (state.corp.clicks < amount)
       throw new Error("Die Korp hat nicht genug Clicks.");
     state.corp.clicks -= amount;
+    recordTurnActionsSpent(state, amount);
     return;
   }
   if (state.runner.clicks < amount)

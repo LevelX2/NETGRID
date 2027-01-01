@@ -3133,7 +3133,7 @@
       "step": {
         "mulligan": "Starthand wählen",
         "mandatoryDraw": "Pflichtziehen",
-        "actions": "Aktionen",
+        "actions": "Aktion {number}",
         "beforeEnd": "Vor dem Zugende",
         "endConfirm": "Abschluss bestätigen",
         "endAbilities": "Zugende-Fähigkeiten",
@@ -3170,7 +3170,7 @@
       "iceAuto": "Automatisch",
       "iceFixed": "Fest",
       "iceHelp": "Ab dem dritten ICE rücken die Karten um bis zu 60 % zusammen. Kürzere Stapel nutzen den Platz des längsten Stapels. In der breiten Ansicht überdecken sie sich schon ab dem zweiten ICE.",
-      "fort": "Fort anzeigen",
+      "fort": "Fortreihe verschieben",
       "run": "Run auf {fort}",
       "installed": "{count} installiert",
       "close": "Schließen",

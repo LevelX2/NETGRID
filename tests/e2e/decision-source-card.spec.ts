@@ -14,7 +14,7 @@ const stylesheet = readFileSync(stylesheetUrl, "utf8").replace(
   (_, path: string) => readFileSync(new URL(path, stylesheetUrl), "utf8"),
 );
 // The native fixture uses the same tsx JSON loader as the engine's own tools.
-const { card, presentations, view, traces, traceCard, searchView, orderView, rdView, recallView, wuView, wuCard } =
+const { card, presentations, view, serverViews, traces, traceCard, searchView, orderView, rdView, recallView, wuView, wuCard } =
   JSON.parse(
     execFileSync(
       process.execPath,
@@ -28,6 +28,13 @@ const { card, presentations, view, traces, traceCard, searchView, orderView, rdV
   import { listPublicCardViews } from "./packages/cards/src/server/index.ts";
   import { getPlayerView, buildMatchPlayerOffer } from "./packages/engine/src/index.ts";
   import { fixture } from "./tests/maintenance-window/sheet-pile/fixture.ts";
+  import { bypassCodeFixture } from "./tests/cards/bypass-code/fixture.ts";
+  const { state: board, source } = bypassCodeFixture({ duplicate: true });
+  for (const id of ["inside-a", "inside-b"]) {
+    board.runner.grip.push(id);
+    board.cardInstances[id] = { ...board.cardInstances[source], instanceId: id, definitionId: 306 };
+  }
+  const serverView = getPlayerView(board, "runner");
   import { wu, beginWu, wuFixture } from "./tests/cards/wu/fixture.ts";
   import { applyChoice as resolveChoice } from "./packages/engine/src/test-fixtures/mechanic-smoke-fixtures.ts";
   const wuResponse = resolveChoice(beginWu(wuFixture({ copies: 1 })), "runner", "done");
@@ -51,13 +58,14 @@ const { card, presentations, view, traces, traceCard, searchView, orderView, rdV
     return { profile, corp: buildMatchPlayerOffer(getPlayerView(state, "corp")), runner: buildMatchPlayerOffer(getPlayerView(chooseTraceAmount(state, 2), "runner")) };
   });
   process.stdout.write(JSON.stringify({ card: createRuntimeCardsById()[703],
+    serverViews: [serverView, buildMatchPlayerOffer(serverView)],
     searchView: buildMatchPlayerOffer(getPlayerView(search, "runner")),
     rdView: buildMatchPlayerOffer(getPlayerView(rd, "corp")),
     recallView: buildMatchPlayerOffer(getPlayerView(playSelectiveRecall(recall.state, recall.source), "corp")),
     orderView: buildMatchPlayerOffer(getPlayerView(order, "corp")),
     wuView: buildMatchPlayerOffer(getPlayerView(wuResponse, "corp")),
     wuCard: createRuntimeCardsById()[wu],
-    presentations: Object.fromEntries(listPublicCardViews().filter(card => [108, 683, 703, 1002, 1256, 1294, wu].includes(card.cardDefinitionId)).map(card => [card.cardDefinitionId, card])),
+    presentations: Object.fromEntries(listPublicCardViews().filter(card => [108, 306, 683, 703, 1002, 1196, 1256, 1294, wu].includes(card.cardDefinitionId)).map(card => [card.cardDefinitionId, card])),
     view: buildMatchPlayerOffer(getPlayerView(fixture().state, "corp")), traces,
     traceCard: createRuntimeCardsById()[108] }));
 `,
@@ -78,8 +86,8 @@ const client = build({
     import { createRoot } from "react-dom/client";
     import { IntlProvider } from "use-intl/react";
     import { LegalActionsPanel } from "./features/actions/LegalActionsPanel";
-    import { FloatingActionPanelOverlay } from "./features/actions/FloatingActionPanelOverlay";
-    import { runWindowActions, splitLegalActions } from "./app/action-board-ui";
+    import { FloatingActionPanelOverlay, useFloatingActionAnchor } from "./features/actions/FloatingActionPanelOverlay";
+    import { actionMatchesContext, runWindowActions, splitLegalActions } from "./app/action-board-ui";
     import { enrichVisibleCard } from "./features/cards/card-view-model";
     import { PhoneBoardBar } from "./features/game-board/PhoneBoardBar";
     import { CatalogCardPresentationsProvider } from "./features/catalog/catalog-card-presentations";
@@ -88,15 +96,22 @@ const client = build({
     // The classic dock keeps the full primary list. Only the floating panel
     // and phone layout leave run decisions to the run window.
     const run = d.floating || d.inspect ? runWindowActions(d.view, d.view.legalActions) : [];
-    const primary = splitLegalActions(d.view.legalActions).primaryActions
+    const groups = splitLegalActions(d.view.legalActions);
+    const context = d.server ? { kind: "server", id: "r1", label: "Remote 1" } : null;
+    const contextual = context ? groups.contextualActions.filter(a => actionMatchesContext(a, context)) : [];
+    const primary = groups.primaryActions
       .filter(a => !run.some(r => r.actionId === a.actionId));
     const noop = () => {};
-    const Panel = ({ children }) => d.floating ? (
-      <FloatingActionPanelOverlay position={{ kind: "custom", xPercent: 55, yPercent: 12 }}
+    const savedPosition = { kind: "custom", xPercent: 55, yPercent: 12 };
+    const Panel = ({ children }) => {
+      const anchor = useFloatingActionAnchor(savedPosition);
+      return d.floating ? (
+      <FloatingActionPanelOverlay {...anchor}
         onPosition={noop} onDock={noop}>
         {children}
       </FloatingActionPanelOverlay>
     ) : d.inspect ? children : <div className="actionDock">{children}</div>;
+    };
     createRoot(document.getElementById("root")).render(
       <IntlProvider locale="de" messages={d.messages} timeZone="Europe/Berlin">
         <CatalogCardPresentationsProvider value={d.presentations}>
@@ -113,13 +128,13 @@ const client = build({
                   handRequired={false} log={null} logOpen={false} onLog={noop} serverContext={null} repairActive={false} />
               </>}
               <Panel>
-              <LegalActionsPanel view={d.view} primaryActions={primary} contextualActions={[]}
-                selectedContext={null} hasHiddenContextActions={false} actionCapacities={{ corp: 3, runner: 4 }}
+              <LegalActionsPanel view={d.view} primaryActions={primary} contextualActions={contextual}
+                selectedContext={context} hasHiddenContextActions={false} actionCapacities={{ corp: 3, runner: 4 }}
                 disabled={false} selectedDiscardOptionIds={[]} selectedFieldCardChoiceOptionIds={[]}
                 cardPreview={{ cardDetailsById: d.ready ? { [d.card.catalogCardId]: d.card } : {}, displayMode: "placeholder",
                   cardDetailRequests: { failedDetailIds: new Set(d.failed ? [703] : []), requestCardDetail: id => { document.body.dataset.requestedCard = String(id); } },
                   onFocusCard: card => { document.body.dataset.focusedCard = String(card.definitionId); } }}
-                onAction={noop} onChoiceOption={(action, choiceId, optionId) => { document.body.dataset.choiceSubmitted = "true"; document.body.dataset.submittedOption = String(optionId); }}
+                onAction={action => { document.body.dataset.actionId = String(action.actionId); }} onChoiceOption={(action, choiceId, optionId) => { document.body.dataset.choiceSubmitted = "true"; document.body.dataset.submittedOption = String(optionId); }}
                 onChoiceOptions={(action, choiceId, ids) => { document.body.dataset.selection = JSON.stringify([choiceId, ids]); }}
                 onDiscardChoiceToggle={noop} onFieldCardChoiceClear={noop}
                 enrichCard={card => enrichVisibleCard(card, {}, d.view)} connection="online" onClearContext={noop}
@@ -146,7 +161,7 @@ async function showChoice(
   mode: string,
   ready = true,
   failed = false,
-  fixture?: { view: unknown; card: unknown; inspect?: boolean; floating?: boolean },
+  fixture?: { view: unknown; card: unknown; inspect?: boolean; floating?: boolean; server?: boolean },
 ) {
   await page.route("**/api/card-images/**", (route) =>
     route.fulfill({
@@ -179,10 +194,47 @@ async function showChoice(
   });
   await expect(
     page.getByTestId(
-      fixture?.inspect ? "card-choice-panel" : "generic-choice-panel",
+      fixture?.server ? "legal-actions" : fixture?.inspect ? "card-choice-panel" : "generic-choice-panel",
     ),
   ).toBeVisible();
 }
+
+test("Fortaktionen zeigen Karten, Exemplare und ICE-Varianten vor dem Spielen", async ({ page }) => {
+  await page.setViewportSize({ width: 340, height: 800 });
+  for (const offer of serverViews) {
+    await showChoice(page, "enhanced", true, false, { view: offer, card, server: true });
+    const panel = page.locator(".selectedActionGroup");
+    const events = panel.locator('[data-action-type="play_event"]');
+    await expect(events).toHaveCount(4);
+    for (const n of [1, 2]) {
+      await expect(events.filter({ hasText: "Hilfe von innen #" + n })).toHaveCount(1);
+      const variant = events.filter({ hasText: "ICE " + n });
+      await expect(variant).toContainText("Umgehungscode");
+      const label = (await variant.getAttribute("aria-label"))!;
+      await expect(variant).toHaveAttribute("data-tooltip", label);
+      await variant.hover();
+      await expect(page.getByRole("tooltip")).toHaveText(label);
+      await variant.click();
+      const action = offer.legalActions.find((a: { payload?: { runRezLockTargetPosition?: number } }) =>
+        a.payload?.runRezLockTargetPosition === n);
+      await expect(page.locator("body")).toHaveAttribute("data-action-id", String(action.actionId));
+    }
+    await expect(panel.locator('[data-action-type="start_run"]')).toHaveText("Run auf Remote 1");
+  }
+});
+
+test.describe("Fortaktionen auf Touchscreens", () => {
+  test.use({ hasTouch: true, viewport: { width: 340, height: 800 } });
+  test("lange Varianten sind vor dem Antippen vollständig lesbar", async ({ page }) => {
+    await showChoice(page, "enhanced", true, false, { view: serverViews[1], card, server: true });
+    const text = page.locator('.selectedActionGroup [data-action-type="play_event"] .actionButtonLabel');
+    await expect(text).toHaveCount(4);
+    expect(await text.evaluateAll(items => items.every(el =>
+      el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1,
+    ))).toBe(true);
+    await expect(page.locator("body")).not.toHaveAttribute("data-action-id");
+  });
+});
 
 for (const width of [375, 840, 1280]) {
   test(`Stack-Suche bleibt beim Blick aufs Spielfeld erhalten (${width}px)`, async ({

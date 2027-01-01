@@ -3133,7 +3133,7 @@
       "step": {
         "mulligan": "Choose starting hand",
         "mandatoryDraw": "Mandatory draw",
-        "actions": "Actions",
+        "actions": "Action {number}",
         "beforeEnd": "Before turn end",
         "endConfirm": "Confirm end",
         "endAbilities": "Turn-end abilities",
@@ -3170,7 +3170,7 @@
       "iceAuto": "Automatic",
       "iceFixed": "Fixed",
       "iceHelp": "Starting with the third piece of ICE, cards overlap by up to 60%. Shorter stacks use the space available to the longest stack. In the wide view, they overlap from the second ICE.",
-      "fort": "Show fort",
+      "fort": "Scroll forts",
       "run": "Run on {fort}",
       "installed": "{count} installed",
       "close": "Close",

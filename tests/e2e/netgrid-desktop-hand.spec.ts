@@ -254,7 +254,7 @@ async function showActionPanels(page: Page) {
         import messages from "./messages/de.json";
         import {ActiveMatchChrome} from "./features/app-shell/ActiveMatchChrome";
         import {PlayerWindowControls, OverflowAwareActionButton} from "./features/actions/ActionControls";
-        import {FloatingActionPanelOverlay} from "./features/actions/FloatingActionPanelOverlay";
+        import {FloatingActionPanelOverlay, useFloatingActionAnchor} from "./features/actions/FloatingActionPanelOverlay";
         import {DesktopHand} from "./features/game-board/DesktopHand";
         import {GameScreen} from "./features/game-board/GameScreen";
         import {WindowHoldControls} from "./features/settings/WindowHoldControls";
@@ -272,6 +272,7 @@ async function showActionPanels(page: Page) {
           const [mode, setMode] = useState("docked");
           const [position, setPosition] = useState({kind:"default"});
           const save = next => setPosition(parseOverlayPositionPreference(serializeOverlayPositionPreference(next)));
+          const anchor = useFloatingActionAnchor(position);
           const [rows, setRows] = useState(2);
           const [handWidth, setHandWidth] = useState(0);
           const [notice, setNotice] = useState(true);
@@ -281,6 +282,7 @@ async function showActionPanels(page: Page) {
           const actions = <section className="section"><div className="actions">
             {Array.from({length:rows}, (_, i) =>
               <OverflowAwareActionButton key={i} className="button actionButton primary"
+                data-preferred-action={i === rows - 1 || undefined}
                 action={{type:"resolve_choice",side:"corp",costs:[],payload:{}}}
                 label={i === 1 ? "Lege 1 Verschleißmarker auf das ausgewählte ICE." : "Option " + i}
                 tooltipLabel={"Lege 1 Verschleißmarker auf dieses ICE. ".repeat(6) + "Wähle die Auflösung dieser Subroutine."} />
@@ -295,6 +297,7 @@ async function showActionPanels(page: Page) {
             <main className={sticky ? "app activeMatch" : "app activeMatch topbarStickyDisabled"}>
               <ActiveMatchChrome topbarHeight={50}>
                 <div style={{height:50}}>
+                  <button onClick={()=>setRows(3)}>Weniger</button>
                   <button onClick={()=>setRows(5)}>Mehr</button>
                   <button onClick={()=>setRows(40)}>Lang</button>
                   <button onClick={()=>setCollapsed(!collapsed)}>Chronik</button>
@@ -317,7 +320,7 @@ async function showActionPanels(page: Page) {
                 </DesktopHand>}>
                 <div style={{height:1700}} />
               </GameScreen>
-              {mode==="floating" && rows>0 && <FloatingActionPanelOverlay position={position} onPosition={save} onDock={()=>setMode("docked")}>{header}{actions}</FloatingActionPanelOverlay>}
+              {mode==="floating" && rows>0 && <FloatingActionPanelOverlay {...anchor} onPosition={save} onDock={()=>setMode("docked")}>{header}{actions}</FloatingActionPanelOverlay>}
             </main>
             </WindowHoldControls>
           </IntlProvider>;
@@ -388,7 +391,7 @@ test("docked actions keep keyboard focus between the sticky status and player ba
   }
 });
 
-test("floating actions keep the dropped corner across content and viewport changes", async ({
+test("floating actions keep the bottom left corner across content and viewport changes", async ({
   page,
 }) => {
   await showActionPanels(page);
@@ -409,7 +412,9 @@ test("floating actions keep the dropped corner across content and viewport chang
       const { left, right, top, bottom } = element.getBoundingClientRect();
       return { left, right, top, bottom };
     });
-  await button("Mehr").click();
+  const initial = await bounds();
+  await button("Weniger").click();
+  expect(Math.abs((await bounds()).bottom - initial.bottom)).toBeLessThan(1);
   for (const x of ["left", "right"] as const) {
     for (const y of ["top", "bottom"] as const) {
       const start = await bounds();
@@ -426,11 +431,19 @@ test("floating actions keep the dropped corner across content and viewport chang
       expect(Math.abs(dropped.top - top)).toBeLessThan(1);
       const checkAnchor = async () => {
         const now = await bounds();
-        expect(Math.abs(now[x] - dropped[x])).toBeLessThan(1);
-        expect(Math.abs(now[y] - dropped[y])).toBeLessThan(1);
+        expect(Math.abs(now.left - dropped.left)).toBeLessThan(1);
+        expect(Math.abs(now.bottom - dropped.bottom)).toBeLessThan(1);
         await expect(panel).toBeInViewport({ ratio: 1 });
       };
-      await button("Lang").click();
+      const lastBottom = () => panel.locator(".actionButton").last()
+        .evaluate(el => el.getBoundingClientRect().bottom);
+      const before = await lastBottom();
+      await button("Mehr").press("Enter");
+      await checkAnchor();
+      expect(Math.abs(await lastBottom() - before)).toBeLessThan(1);
+      await button("Weniger").press("Enter");
+      await checkAnchor();
+      await button("Lang").press("Enter");
       await checkAnchor();
       expect(
         await panel
@@ -449,7 +462,7 @@ test("floating actions keep the dropped corner across content and viewport chang
       await expect(panel).toHaveCSS("width", "284px");
       await expect(panel).toBeInViewport({ ratio: 1 });
       await page.setViewportSize(desktop);
-      await button("Mehr").press("Enter");
+      await button("Weniger").press("Enter");
       await checkAnchor();
     }
   }

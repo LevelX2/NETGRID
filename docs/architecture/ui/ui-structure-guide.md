@@ -427,7 +427,10 @@ vom ICE weg. Aus Korp-Sicht stehen Fortname, Kartenanzahl und Einklappknopf
 unter dem Fortinhalt, aus Runner-Sicht darüber. Aus Korp-Sicht verdeckt
 inneres ICE die äußere Karte, damit Rez-Kosten und Nummer sichtbar bleiben.
 Bei Überbreite bleibt der Anfang der Reihe erreichbar. Nur wenn die Reihe
-horizontal scrollbar ist, erscheint „Fort anzeigen“. Der Fortname im
+horizontal scrollbar ist, erscheint darüber eine flache Scrollleiste.
+Die Grifflänge entspricht dem sichtbaren Anteil der Fortreihe. Ziehen,
+Wischen in der Fortreihe und Tastatur halten die Position synchron.
+Der Fortname im
 Run-Fenster führt per Klick oder Tastatur zurück zum aktuellen ICE oder
 zum Root des angegriffenen Forts. Die übrige Kopfzeile des schwebenden
 Fensters bleibt zum Verschieben nutzbar.
@@ -605,7 +608,7 @@ Auf Handys im Hochformat zeigt die Spielmatte zwei Forts nebeneinander und
 scrollt zu den übrigen. Die Karten füllen dort die halbe Breite. Sie
 schrumpfen nicht, um alle Forts gleichzeitig unterzubringen.
 
-Für die Größe der Fortspalten und die Anzeige „Fort anzeigen“ zählt die
+Für die Größe der Fortspalten und die Scrollleiste zählt die
 rechte Kante des letzten Forts. Hilfetexte von Markern im letzten Fort
 öffnen sich nach links. Die Firefox-Prüfung in
 `tests/e2e/netgrid-fort-columns.spec.ts` vergleicht die Positionen auch
@@ -702,6 +705,12 @@ Aktion samt Fokusrahmen zwischen dem Statuskopf und der eigenen Spielerleiste
 sichtbar. Bei Tab und Umschalt+Tab verschiebt sich der Ausschnitt nur so weit,
 wie es die aktuellen Positionen der beiden Leisten erfordern.
 
+In der Aktionsphase sehen beide Seiten „Aktionsphase › Aktion 1“ und
+danach die jeweils nächste Aktionsnummer. Die Engine zählt verbrauchte
+Aktionen je Zug in `turnActionsSpent`. Vor dem ersten Verbrauch fehlt das
+Feld. Zusatzaktionen erhöhen den Vorrat und lassen die Zählung weiterlaufen.
+Mehrere bezahlte Aktionen belegen entsprechend viele Nummern.
+
 In der Aktionsphase zeigen beide Sichten bei null verbleibenden Aktionen
 der Zugseite „Aktionsphase › Vor dem Zugende“. Maßgeblich ist der öffentliche
 Aktionszähler der Zugseite, auch wenn die Gegenseite gerade entscheidet.
@@ -749,11 +758,12 @@ Das schwebende Aktionsfenster ist wie die angedockte Desktop-Spalte
 300 CSS-Pixel breit. Unter 316 CSS-Pixeln Fensterbreite bleiben auf beiden
 Seiten je 8 CSS-Pixel frei.
 
-Beim Loslassen des schwebenden Aktionsfensters bestimmt die nächstgelegene
-Bildschirmecke den Anker. Nur Verschieben ändert die gespeicherten
-prozentualen Randabstände. Die Aktionen wachsen von der gewählten Ecke
-aus nach innen und scrollen bei Platzmangel im Fenster. Größenänderungen
-begrenzen die Darstellung, ohne die gewählte Position zu überschreiben.
+Das schwebende Aktionsfenster behält seine linke untere Ecke bei, auch
+wenn die Zahl der Aktionen wechselt. Beim ersten Anzeigen bestimmt die
+bisherige Platzierung diese Ecke. Nur Verschieben speichert die prozentualen
+Abstände zum linken und unteren Rand. Das Fenster wächst nach oben und
+scrollt bei Platzmangel intern. Größenänderungen begrenzen die Darstellung,
+ohne die gewählte Position zu überschreiben.
 
 Ab 1181 Pixeln Breite nutzt das Spielfeld auch die linke Spalte samt
 Zwischenraum, sobald Aktionsdock und Seitenleiste leer sind. Bei schwebendem

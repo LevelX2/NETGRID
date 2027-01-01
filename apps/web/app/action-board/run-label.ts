@@ -21,12 +21,41 @@ import {
   viewRezActionLabel,
 } from "./rez";
 import { actionPresentationText } from "../../i18n/action-presentation";
-import { visibleActionCards } from "./references";
+import { sourceCardTitleForAction, visibleActionCards } from "./references";
 import {
   runCurrentIceLabel,
   activeRunIceInstanceId,
   runCurrentIceTargetLabel,
 } from "./run-status";
+
+/** The fort heading identifies the target, but unlike a hand menu it does
+ * not identify the card being played. Keep the full bound action alongside it. */
+export function serverRunEventLabel(
+  view: PlayerView,
+  action: LegalAction,
+  cardPresentationsById: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+): string {
+  const title = sourceCardTitleForAction(view, action, cardPresentationsById, locale);
+  if (!title) throw new Error("card_action_run_source_missing");
+  const source = action.abilityRef?.sourceCardInstanceId ?? action.source;
+  const offered = new Set(
+    view.legalActions
+      .filter(a => a.type === "play_event" && a.payload?.runnerEventRun === true &&
+        a.payload.serverId === action.payload?.serverId)
+      .map(a => a.abilityRef?.sourceCardInstanceId ?? a.source),
+  );
+  const cards = [...view.own.gripOrHq, ...view.own.heapOrArchives].filter(c =>
+    offered.has(c.instanceId),
+  );
+  const card = cards.find(c => c.instanceId === source);
+  const copies = card?.known && card.definitionId !== undefined
+    ? cards.filter(c => c.known && c.definitionId === card.definitionId)
+    : [];
+  const marker = copies.length > 1 ? ` #${copies.findIndex(c => c.instanceId === source) + 1}` : "";
+  const label = runAwareActionButtonLabel(view, action, cardPresentationsById, locale);
+  return `${title}${marker} · ${label}`;
+}
 
 export function runAwareActionButtonLabel(
   view: PlayerView,
