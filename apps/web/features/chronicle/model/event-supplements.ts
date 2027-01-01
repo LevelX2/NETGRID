@@ -16,7 +16,7 @@ import {
 } from "./breaker-payment";
 import { activatedRun, activatedRunEnd, activatedRunOutcomes } from "./activated-run";
 import { runCreditPaymentText, runStartLoss, runStartLossText } from "./run-credit-payment";
-import { hostedCreditActionTitle, installPaymentText, runnerInstallPayment, runnerReservePaymentText } from "./credit-payment";
+import { hostedCreditActionTitle, installPaymentText, paidRunnerInstallAgendaPoints, runnerInstallPayment, runnerReservePaymentText } from "./credit-payment";
 import { HACKER_TRACKER_CENTRAL_ID } from "./card-ids";
 import { chronicleResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
 import { chronicleAccessedIceInstallation } from "./accessed-ice-installation";
@@ -1458,6 +1458,9 @@ export function chronicleEventSupplement(
       .join(", ");
     if (replacements) add("replacedDecks", { cards: replacements });
   }
+  const installAgendaPoints = paidRunnerInstallAgendaPoints(event);
+  if (installAgendaPoints !== undefined)
+    outcomes.push(t("details.delayedInstallAgendaPaid", { amount: installAgendaPoints }));
   if (action === "score_agenda" || action === "steal_agenda") {
     if (
       s("agendaAccessReplacement") !==

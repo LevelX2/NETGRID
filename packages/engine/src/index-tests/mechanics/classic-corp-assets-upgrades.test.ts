@@ -19,6 +19,7 @@ import { cardImplementationCoverageForDefinitionId } from "../../card-implementa
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { executeEffectCommands } from "../../game/engine-runtime-internal/runtime-port-bindings";
 import { drawCorpCards } from "../../game/state/draw-random";
+import { resolveStrategicPlanningGroupDrawChoice } from "../../game/choices/strategic-planning-group-draw-choice";
 import {
   addCorpCardToHqForTest,
   addInstalledRunnerProgramForTest,
@@ -1110,6 +1111,44 @@ describe("Classic Corp Asset and Upgrade Implementation Smokes", () => {
       expect(hashState(rejected.state)).toBe(beforeChoiceHash);
       expect(hashState(state)).toBe(beforeChoiceHash);
     }
+    // Current native action: unrelated card/option and stale state are not
+    // valid merely because the same draw resolver remains registered.
+    for (const [optionId, version, side] of [
+      ["bottom_unrelated_hq_card", state.stateVersion, "corp"],
+      [String(baseOptionId), state.stateVersion - 1, "corp"],
+      [String(baseOptionId), state.stateVersion, "runner"],
+    ] as const) {
+      const wrong = applyAction(state, {
+        ...selection, side, clientKnownStateVersion: version,
+        selectedChoices: { choiceId: state.pendingChoice!.choiceId, selectedOptionIds: [optionId] },
+      });
+      expect(wrong.ok).toBe(false);
+      expect(hashState(wrong.state)).toBe(beforeChoiceHash);
+      expect(hashState(state)).toBe(beforeChoiceHash);
+    }
+    // Synthetic invalid transaction/zone bindings: no mutation even when
+    // invoking the local owner directly after the outer validator.
+    const direct = (invalid: GameState, message: string) => {
+      const unchanged = structuredClone(invalid), action = structuredClone(bound);
+      expect(() => resolveStrategicPlanningGroupDrawChoice(invalid, action, {
+        ...selection,
+        selectedChoices: { choiceId: state.pendingChoice!.choiceId, selectedOptionIds: [String(baseOptionId)] },
+      })).toThrow(message);
+      expect(invalid).toEqual(unchanged);
+      expect(action).toEqual(bound);
+    };
+    const changed = structuredClone(state);
+    changed.pendingCorpDraw!.transactionId += 1;
+    direct(changed, "Strategic Planning Group ist nicht mehr aktiv.");
+    const duplicated = structuredClone(state);
+    duplicated.pendingCorpDraw!.drawnCardIds.push(baseDrawId);
+    direct(duplicated, "Der Strategic-Planning-Group-Draw enthält Duplikate.");
+    const missing = structuredClone(state);
+    missing.specialZones!.setAside = missing.specialZones!.setAside.filter(id => id !== extraDrawId);
+    direct(missing, "Nicht alle gezogenen Karten sind beiseitegelegt.");
+    const wrongSource = structuredClone(state);
+    wrongSource.pendingCorpDraw!.drawnCardIds = [extraDrawId];
+    direct(wrongSource, "Die gewählte Karte wurde nicht in diesem Draw gezogen.");
     expect(bottomBase.corp.hq).toContain(extraDrawId);
     expect(bottomBase.corp.hq).not.toContain(baseDrawId);
     expect(bottomBase.corp.rd.at(-1)).toBe(baseDrawId);
@@ -1689,6 +1728,17 @@ describe("Classic Corp Asset and Upgrade Implementation Smokes", () => {
         zone: { side: "corp", zone: "archives" },
       };
     }
+
+    const nativeInitial = structuredClone(state);
+    const native = apply(nativeInitial, "corp", (action) => action.type === "draw_card");
+    expect(native.winner).toBe("runner");
+    expect(native.gameEndReason).toBe("corp_deck_empty");
+    expect(native.pendingCorpDraw).toBeUndefined();
+    expect(native.pendingChoice).toBeUndefined();
+    expect(native.corp.hq).toContain(onlyCardId);
+    const nativeReplay = replayEvents(nativeInitial, native.eventLog.slice(nativeInitial.eventLog.length));
+    expect(nativeReplay.ok).toBe(true);
+    expect(hashState(nativeReplay.state)).toBe(hashState(native));
 
     drawCorpCards(state, 1);
 

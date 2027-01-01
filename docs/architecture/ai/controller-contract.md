@@ -208,6 +208,25 @@ Ein identischer Geldklick nach zwei verschiedenen Einbauten begründet
 keinen gemeinsamen Zustand. Unbekannte, fremde und falsch zusammengesetzte
 Pfade sind unzulässig. Mit dem Ende der Entscheidung verfallen die Referenzen.
 
+Für eine [Planprüfung innerhalb der Vorschau](../../../packages/ai/src/runtime/maestro-review.ts)
+stehen beide Listen legaler Aktionen vollständig zur Verfügung.
+Die Engine prüft mit `matches`, ob eine Aktion zu einer konkreten
+Fortsetzung gehört. Diese Prüfung und der Versand der Aktion lösen
+keine Berechnung weiterer Risiken aus. Soweit Risikoprognosen erforderlich
+sind, liefert der Aussteller sie bei Agendaeinbau, Fortschritt und
+Zugende unmittelbar mit. Bei den übrigen Aktionen bezeichnet `pending`
+die verfügbaren Auskünfte. Erst eine ausdrückliche Anfrage `risk`
+veranlasst die Engine, die Folgen auf dem bestätigten Brett zu berechnen.
+
+Partie, Entscheidung, Ausgangsversion und vollständiger Zugweg binden
+die Stellung. Die Auskunft gilt für genau eine dort angebotene Aktion
+in der erreichten Version. Der Aussteller prüft die Corp-Sicht wie bei
+der normalen Eingabe. Beide Aktionslisten teilen die einmal abgerufene
+Auskunft. Eine fehlende oder unpassende Pflichtauskunft beendet die
+Prüfung mit Fehler. Die Vorschau hat keinen eigenen Planungsfingerabdruck
+und kann keine aktuelle Entscheidung einleiten. Die vollständige
+Eingabe beim tatsächlich erreichten Klick bleibt unverändert.
+
 ## Server-Orchestrierung
 
 Der Server ermittelt die legalen Angebote beider Seiten. Für einen

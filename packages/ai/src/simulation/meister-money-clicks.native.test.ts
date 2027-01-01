@@ -327,7 +327,11 @@ it.each(positions)(
     const oldboy = diagnose(state, "Oldboy", corp, false);
     const maestro = diagnose(state, "Maestro", corp, false);
     for (const result of [oldboy, maestro]) {
-      if (!position.advanced) expect(result.summary.choice).toBe("cb");
+      if (!position.advanced)
+        expect(
+          result.summary.legal.find((a) => a.id === result.summary.choice)
+            ?.type,
+        ).toBe("gain_credit");
       else {
         const campaign = result.summary.probe.resources?.campaigns?.find(
           (c) => c.definition === 523 && c.phase === "install",
@@ -482,7 +486,9 @@ it("declines an affordable-to-trash campaign and preserves the actual credit dec
     (c) => c.definition === 523 && c.phase === "install",
   );
   expect(campaign?.deferredStart).toBeUndefined();
-  expect(chosen.summary.choice).toBe("cb");
+  expect(
+    chosen.summary.legal.find((a) => a.id === chosen.summary.choice)?.type,
+  ).toBe("gain_credit");
   expect(chosen.state.corp.credits).toBe(state.corp.credits + 1);
 });
 
@@ -510,7 +516,9 @@ it.each([
       });
     } else {
       expect(campaign?.deferredStart).toBeUndefined();
-      expect(chosen.summary.choice).toBe("cb");
+      expect(
+        chosen.summary.legal.find((a) => a.id === chosen.summary.choice)?.type,
+      ).toBe("gain_credit");
     }
   },
 );
@@ -524,7 +532,9 @@ it("rechecks the actual rez offer, not the previous hidden-install forecast", ()
   )!;
   expect(install.state.cardInstances[source]!.rezzed).toBe(false);
   const saving = diagnose(install.state, "Oldboy");
-  expect(saving.summary.choice).toBe("cb");
+  expect(
+    saving.summary.legal.find((a) => a.id === saving.summary.choice)?.type,
+  ).toBe("gain_credit");
   expect(saving.state.corp.credits).toBe(10);
   expect(saving.state.cardInstances[source]!.rezzed).toBe(false);
   const funded = fixture(positions[0]);
@@ -844,9 +854,18 @@ it("admits a protected Investment Firm setup and binds actual separate allocatio
     });
     expect(fake.ok).toBe(false);
     const allocation = chooseInvestmentStep(head.state);
-    expect(allocation.decision.selectedChoices?.selectedOptionIds).toEqual([
-      "redirect_1",
-    ]);
+    const allocationIds =
+      allocation.decision.selectedChoices?.selectedOptionIds;
+    if (!Array.isArray(allocationIds))
+      throw new Error("Missing selected investment allocation options");
+    expect(
+      allocationIds.map((id: unknown) => {
+        const option = head.state.pendingChoice?.options.find(
+          (o) => o.id === id,
+        );
+        return { source: option?.value, amount: option?.metadata?.amount };
+      }),
+    ).toEqual([{ source, amount: 1 }]);
     expect(allocation.portfolio.executorInstanceId).toBe(
       head.portfolio.executorInstanceId,
     );
@@ -891,9 +910,15 @@ it("keeps the selected immediate-liquidity promise and never redirects it to Inv
     expect(head.exec.liquidGainContinuation).toBeDefined();
     expect(head.exec.investmentGainContinuation).toBeUndefined();
     const choice = chooseInvestmentStep(head.state, snapshot);
-    expect(choice.decision.selectedChoices?.selectedOptionIds).toEqual([
-      "redirect_0",
-    ]);
+    const liquidityIds = choice.decision.selectedChoices?.selectedOptionIds;
+    if (!Array.isArray(liquidityIds))
+      throw new Error("Missing selected liquidity allocation options");
+    expect(
+      liquidityIds.map(
+        (id: unknown) =>
+          head.state.pendingChoice?.options.find((o) => o.id === id)?.value,
+      ),
+    ).toEqual([0]);
     expect(choice.portfolio.executorInstanceId).toBe(
       head.portfolio.executorInstanceId,
     );

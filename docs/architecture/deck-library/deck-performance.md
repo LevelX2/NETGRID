@@ -1,6 +1,6 @@
 # Deckleistung messen und beurteilen
 
-Stand 29.12.2026 · Messfassung 3 · Fachvertrag für Auswertung und Vergleich
+Stand 01.01.2027 · Messfassung 3 · Fachvertrag für Auswertung und Vergleich
 
 **Wie zuverlässig kommt eine konkrete Kartenliste ins Spiel, und was erreicht
 sie mit den verfügbaren Zügen?** Die fünf Werte beschreiben die gespielten
@@ -37,6 +37,11 @@ kompakt. Das Labor wird über die CLI bedient.
   Hauptcheckout die gemeinsame Deckwertung um alle einzeln geprüften Partien.
   Fehlversuche bleiben zur Diagnose im Labor. Für die Netzversion nimmt der
   nächste Linux-Export die freigegebenen Standarddeck-Messungen mit.
+
+- Die [Aufbewahrung im Labor](deck-lab.md#was-bleibt-nach-einer-serie-erhalten)
+  erhält die fünf berechneten Kennzahlen je Partie und Seite dauerhaft.
+  Filter, Stichproben, Deckvergleiche und Buildauswahl arbeiten mit diesen
+  Werten. Die Archivierung ändert weder Messfassung noch Gewichtung.
 
 - Die [Anzeige für Standarddecks und eigene Decks](README.md#deckleistung-in-auswahl-und-editor)
   ist in `main` enthalten. Build 12346 (`f7b7c284d9`) integriert die

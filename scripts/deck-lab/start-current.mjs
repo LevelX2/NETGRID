@@ -1,7 +1,7 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { check, digest, plan, bundle } from "./plan.mjs";
-import { createJobFiles, tx, run, job, now } from "./store.mjs";
+import { createJobFiles, storageMode, tx, run, job, now } from "./store.mjs";
 
 export function unstarted(j) {
   return (
@@ -66,12 +66,19 @@ export async function refreshUnstarted(j, capture) {
   return tx(j.db, () => {
     binding(j);
     if (!unstarted(j)) return j; // A concurrent pause or stop has priority.
-    check(
-      digest(readFileSync(join(j.dir, "game.mjs"))) === j.package,
-      "lab_runtime_changed",
+    const mode = storageMode(j.db);
+    const file = join(j.dir, "game.mjs");
+    if (mode === "planned") {
+      check(!existsSync(file), "lab_unexpected_runtime");
+    } else {
+      check(digest(readFileSync(file)) === j.package, "lab_runtime_changed");
+      if (digest(p) === j.hash && digest(bytes) === j.package) return j;
+    }
+    const dir = createJobFiles(
+      p,
+      bytes,
+      mode === "planned" || mode === "slim" ? "slim" : "frozen",
     );
-    if (digest(p) === j.hash && digest(bytes) === j.package) return j;
-    const dir = createJobFiles(p, bytes);
     const hash = digest(p),
       pkg = digest(bytes);
     writeFileSync(

@@ -1,3 +1,4 @@
+import { corpRunFortPassWindowKey } from "./run-window-pass-key";
 import { creditCostForAction } from "../payment/cost-quote";
 import {
   bindChoiceSource,
@@ -903,14 +904,6 @@ function isFortIceSwapSource(
       "swap_unrezzed_fort_ice_with_hq_ice",
     ),
   );
-}
-
-function corpRunFortPassWindowKey(run: ActiveRun): string {
-  const position =
-    run.position.kind === "ice"
-      ? `ice:${run.position.serverId}:${run.position.iceIndex}`
-      : `server:${run.position.serverId}`;
-  return `fort-pass:${run.runId}:${position}`;
 }
 
 function outermostIceIndex(server: CorpServer): number {

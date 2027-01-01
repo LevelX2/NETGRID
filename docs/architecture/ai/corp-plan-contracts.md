@@ -1302,8 +1302,8 @@ trennen diese Fälle vom fehlenden Nachweis.
 Wenn nur die gemeinsame Rechnung scheitert, verwendet H in der freien
 Zugplanung und für den freiwilligen Rez am Zugende denselben
 [Vergleich](../../../packages/ai/src/simulation/corp-funded-window.ts).
-Defense berechnet bis zu sieben inaktive ICE in allen erlaubten Teilmengen
-neu. Die Erlaubnis gibt keinen Rez vor. Die tatsächliche Rechnung,
+Defense prüft bei bis zu sieben inaktiven ICE jede erlaubte Teilmenge.
+Die Erlaubnis gibt keinen Rez vor. Die tatsächliche Rechnung,
 Zugriffsexposition, möglicher Spielverlust, Restgeld und das beste finanzierte
 Wertungsfenster gehören jeweils zusammen. Gleich bezahlte Kombinationen
 mit identischen Risikodaten zählen einmal. Die Suche übernimmt genau
@@ -1311,6 +1311,18 @@ eine Variante je Stellung. Der spätere Vergleich des Wertungstermins bindet
 dieselben zulässigen Quellen. Nach einer Aktion mit zusätzlichen Klicks
 zählt der abgeschlossene Verlauf. Unterschiedliche Schutzbudgets gehen
 auch am letzten Klick in den gemeinsamen Vergleich der Zugenden ein.
+
+Innerhalb [einer Aufzählung](../../../packages/ai/src/corp/defense/corp-agenda-window-alternatives.ts)
+stehen Brett, Wertungsreserve, Mittel der Corp und die sichtbaren
+Vorbereitungsmöglichkeiten des Runners fest. Für die
+[lokale Schutzrechnung](../../../packages/ai/src/corp/defense/corp-agenda-window-risk.ts)
+zählen nur die erlaubten ICE des angegriffenen Forts. Bei gleichem Fort,
+Vorbereitungsaufwand, verfügbarem Geld, Restaktionen und Bedarf an
+Zugriffswegen darf Defense das Ergebnis einschließlich Belegen und
+Zahlungswegen wiederverwenden. Offene Ergebnisse bleiben offen.
+Für jede Teilmenge stellt Defense die gemeinsamen Kosten und Zugriffe
+erneut zusammen. Eine neue Aufzählung beginnt mit leerem Speicher,
+auch wenn die Zustandsversion gleich ist.
 
 Bleiben nach einer Einnahme mindestens zwei Klicks, sind zwei ICE
 bekannt und droht bei offenem F&E ein Verlust, darf die Suche die

@@ -1,6 +1,6 @@
 import type { CorpTurnOption } from "@netgrid/engine";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
-import type { AiDecisionInputWithDeckCapabilities } from "../runtime/ai-decision-input-types";
+import type { readPlanReview } from "../runtime/maestro-review";
 import { buildActionSemanticCandidates } from "../action-semantic-candidate";
 import { visibleSourceDefinitionsByInstanceId } from "../runtime/visible-source-definitions";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../actions/action-card-semantic-profiles";
@@ -40,7 +40,7 @@ export function projectedPlanReview(
   position: (
     head: string,
     path: Parameters<PlanCheck>[1],
-  ) => AiDecisionInputWithDeckCapabilities,
+  ) => ReturnType<typeof readPlanReview>,
   defenseVariants: boolean,
   contestedDiscount?: number,
   developAgenda = false,

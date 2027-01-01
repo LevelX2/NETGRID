@@ -163,7 +163,7 @@ export function resolveStrategicPlanningGroupDrawChoice(
     throw new Error("Die gewählte Karte wurde nicht in diesem Draw gezogen.");
   if (!(state.specialZones?.setAside ?? []).includes(cardId as CardInstanceId))
     throw new Error("Die gewählte Karte ist nicht mehr beiseitegelegt.");
-  completeStrategicPlanningGroupDraw(state, cardId as CardInstanceId);
+  completeStrategicPlanningGroupDraw(state, cardId as CardInstanceId, drawnCardIds);
   delete state.pendingChoice;
   delete state.pendingCorpDraw;
   legalAction.payload = {
@@ -201,10 +201,10 @@ function isActiveStrategicPlanningGroup(
 function completeStrategicPlanningGroupDraw(
   state: GameState,
   bottomedCardId: CardInstanceId,
+  drawnSet: ReadonlySet<CardInstanceId>,
 ): void {
   const transaction = state.pendingCorpDraw;
   if (!transaction) throw new Error("Der Strategic-Planning-Group-Draw fehlt.");
-  const drawnSet = new Set(transaction.drawnCardIds);
   if (drawnSet.size !== transaction.drawnCardIds.length)
     throw new Error("Der Strategic-Planning-Group-Draw enthält Duplikate.");
   const setAside = state.specialZones?.setAside ?? [];

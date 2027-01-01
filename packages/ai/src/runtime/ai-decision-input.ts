@@ -23,6 +23,7 @@ import {
 import { reserveRunFacts } from "../runner/hand-development/reserve-run-follow-up";
 import { deferredNormalAdvanceActions } from "../actions/normal-advance-actions";
 import { collectCorpAgendaInstallRiskQuotes } from "./corp-agenda-risk-quote-input";
+import { sanitizeLegalAction } from "../input-dto/player-view";
 import { collectCorpRestrictedCreditInstalledQuotes } from "./corp-restricted-credit-quote-input";
 import {
   type AiPublicEvent,
@@ -126,11 +127,63 @@ export function buildAiDecisionInput(
   side: Side,
   options: AiDecisionInputOptions,
 ): AiDecisionInputWithDeckCapabilities {
+  return buildForDecision(state, side, options);
+}
+
+function buildForDecision(
+  state: GameState,
+  side: Side,
+  options: AiDecisionInputOptions,
+  reviewActions?: Map<string, LegalAction>,
+) {
   assertValidAiDeckSnapshotForRuntime(options?.ownDeckSnapshot, {
     ...options?.expectedDeckSnapshot,
     side,
   });
-  return buildWithValidatedDeck(state, side, options);
+  return buildWithValidatedDeck(state, side, options, reviewActions);
+}
+
+// Only the forecast issuer holds the native actions. The reduced input
+// cannot start a turn plan: it has no full planning identity.
+export function buildCorpReview(
+  state: GameState,
+  options: AiDecisionInputOptions,
+) {
+  const actions = new Map<string, LegalAction>();
+  const input = buildForDecision(state, "corp", options, actions);
+  return {
+    input,
+    pending: [...actions.keys()],
+    risk(actionId: string, version: number) {
+      const action = actions.get(actionId);
+      if (
+        !action ||
+        state.stateVersion !== version ||
+        action.expiresAtStateVersion !== version
+      )
+        throw Error("maestro:risk_binding");
+      return withEngineFactFrameForState(decisionState(state), (source) => {
+        const native = actionRisk(source, action);
+        if (!native) throw Error("corp_action_risk_quote_missing");
+        const clean = sanitizeLegalAction({
+          ...action,
+          payload: {
+            ...action.payload,
+            corpActionRiskProjectionJson: JSON.stringify(native),
+          },
+        });
+        const json = clean.payload?.corpActionRiskProjectionJson;
+        if (typeof json !== "string") throw Error("maestro:risk_quote");
+        return json;
+      });
+    },
+  };
+}
+
+function actionRisk(state: GameState, action: LegalAction) {
+  return quoteCorpActionRisk(state, action, {
+    includeAgendaContinuations: true,
+  });
 }
 
 // A simulation owns both fixed decks for its entire action loop.
@@ -154,19 +207,23 @@ export function createSimulationInputBuilder(
     });
 }
 
+function decisionState(state: GameState) {
+  // Human pacing is not part of strategic simulation. The server selects the
+  // real decision owner before building an AI job; materialized choices remain.
+  if (state.reinforcedWindowHold === undefined) return state;
+  const { reinforcedWindowHold: _humanPacing, ...automaticState } = state;
+  return automaticState;
+}
+
 function buildWithValidatedDeck(
   state: GameState,
   side: Side,
   options: AiDecisionInputOptions,
+  reviewActions?: Map<string, LegalAction>,
 ): AiDecisionInputWithDeckCapabilities {
-  // Human pacing is not part of strategic simulation. The server selects the
-  // real decision owner before building an AI job; materialized choices remain.
-  if (state.reinforcedWindowHold !== undefined) {
-    const { reinforcedWindowHold: _humanPacing, ...automaticState } = state;
-    state = automaticState;
-  }
+  state = decisionState(state);
   const build = (source: GameState) =>
-    buildAiDecisionInputInFrame(source, side, options);
+    buildAiDecisionInputInFrame(source, side, options, reviewActions);
   // Corp main-action quotes can project many successive states sharing the journal.
   if (side === "corp" && state.timingPoint === "corp_action.main")
     return withEngineFactFrameForState(state, build);
@@ -177,6 +234,7 @@ function buildAiDecisionInputInFrame(
   state: GameState,
   side: Side,
   options: AiDecisionInputOptions,
+  reviewActions?: Map<string, LegalAction>,
 ): AiDecisionInputWithDeckCapabilities {
   const { ownDeckSnapshot } = options;
   const playerView = getPlayerView(state, side, {
@@ -190,12 +248,15 @@ function buildAiDecisionInputInFrame(
   playerView.legalActions = deferredNormalAdvanceActions(
     playerView.legalActions,
   );
-  const riskQuotedActions = collectCorpAgendaInstallRiskQuotes(playerView, {
-    action: (action) =>
-      quoteCorpActionRisk(state, action, { includeAgendaContinuations: true }),
-    agenda: (action) => quoteCorpAgendaInstallRisk(state, action),
-    score: (action) => quoteCorpScoreDevelopment(state, action),
-  });
+  const riskQuotedActions = collectCorpAgendaInstallRiskQuotes(
+    playerView,
+    {
+      action: (action) => actionRisk(state, action),
+      agenda: (action) => quoteCorpAgendaInstallRisk(state, action),
+      score: (action) => quoteCorpScoreDevelopment(state, action),
+    },
+    reviewActions,
+  );
   const legalActions =
     side === "corp" && playerView.own.clicks === 0
       ? riskQuotedActions.map((action) =>
@@ -399,7 +460,9 @@ function buildAiDecisionInputInFrame(
         ownDeckSnapshot.cardPoolSnapshotId ??
         "unknown-card-pool",
     }),
-    planningStateIdentity: buildPlanningStateIdentity(input),
+    ...(!reviewActions
+      ? { planningStateIdentity: buildPlanningStateIdentity(input) }
+      : {}),
     ...(observedTurnPlanAction ? { observedTurnPlanAction } : {}),
     ...(observedRandomizedRunnerRunStart
       ? { observedRandomizedRunnerRunStart }

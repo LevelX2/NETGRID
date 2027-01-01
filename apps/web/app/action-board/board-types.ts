@@ -25,7 +25,7 @@ export type ActionSlotDisplay = {
 export type AiPacingTriggerMode = "fast" | "paced" | "manual";
 
 export type CostChipView = {
-  kind: "action" | "credit" | "maintenance";
+  kind: "action" | "credit" | "maintenance" | "agenda";
   amount: number;
   label: string;
 };

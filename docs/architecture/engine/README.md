@@ -1,14 +1,18 @@
 # Engine-Architektur
 
-Stand: 2026-12-30
+Stand: 2027-01-01
 
 Dieser Ordner enthält die aktuellen Architektur- und Strukturverträge der NETGRID Rules Engine. Abgeschlossene Arbeiten bleiben über Git nachvollziehbar.
 
 ## Proper Engine
 
-[Proper Engine](proper-engine.md) bündelt Auftrag, Prüfergebnisse,
-Optimierungsplan und offene Gegenproben der Regelengine. Die
-[Zugarchitektur](turn-runtime-architecture.md) beschreibt unter anderem
+Die [Gesamtbilanz von Proper Engine](proper-engine.md#gesamtbilanz-nach-u54)
+fasst Prüfumfang, gemeinsame Regelfunktionen und gemessene Einsparungen
+zusammen. Die [Korrekturen U57 bis U60](proper-engine.md#lokale-abnahme-von-u57-bis-u60)
+betreffen neue ICE-Passagen, Pflichtabgänge und die Herkunft und Kosten
+installierter Karten. [Offen](proper-engine.md#weitere-fehler-und-nächste-schritte)
+sind die Korp-Planung nach Edgerunner und die Wartungsvorschau bei zwei
+überlasteten Zielen. Die [Zugarchitektur](turn-runtime-architecture.md) beschreibt unter anderem
 gebundene Aktionen und die Rückgabe installierter Programme. Die
 [Runarchitektur](run-runtime-architecture.md#öffentliche-vorschau-einer-umleitung)
 erklärt, welche Fortbeschränkungen die Vorschau einer Umleitung berücksichtigt.

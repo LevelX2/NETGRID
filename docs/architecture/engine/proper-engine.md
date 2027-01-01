@@ -5,9 +5,301 @@ Regelengine, die zulässige Aktionen zuverlässig ausführt, gemeinsame
 Mechaniken für weitere Karten nutzbar macht und wiederholte Arbeit dort
 vermeidet, wo ein messbarer Vorteil entsteht.
 
+## Gesamtbilanz nach U54
+
+**01.01.2027 · lokaler Stand `97fcfb8f83`.** Die Erstprüfung und alle
+beauftragten Folgearbeiten bis U54 sind abgenommen. Die
+[Dot-Liste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
+führt auch die [fünf Folgeaufträge](#verbleibende-optimierungspotenziale)
+als abgenommen. Die folgenden Bestandszahlen beziehen sich auf U54.
+Mit `568dfcbd66` sind U55, U56 und die Abnahmen auf lokalem `main`.
+Die [Folgeaufträge nach U56](#dot-aufträge-nach-u56) sind mit
+`d32a0e07a0` auf lokalem `main` dokumentiert. U57 bis U60 und die
+Diagnose P33 sind lokal abgenommen. Offen sind die
+[KI-Planung und die Wartungsvorschau](#weitere-fehler-und-nächste-schritte)
+sowie die Auswertung der Messungen P34 und P35.
+
+### Was ist geprüft?
+
+RGE-01 bis RGE-22 erfassten den damaligen Bestand genau einmal.
+[RGE-23](#auswertung-rge-23) führte die Befunde zusammen. P01 bis P29
+und die fachlichen Gegenproben vertieften ausgewählte Abläufe. U01 bis
+U54 umfassen Korrekturen, Vereinheitlichungen und begründete Entscheidungen,
+bestehendes Verhalten beizubehalten. Beispiel dafür ist
+[U44](#gemeinsame-lokale-abnahme-von-u44-und-u45).
+
+| Engine-Bestand | Ausgang `cc7ddd1179` | Unverändert | Geändert | Neu | Nach U54 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Produktive TypeScript-Dateien | 980 | 721 | 259 | 32 | 1.012 |
+| Testdateien | 593 | 483 | 110 | 47 | 640 |
+| Testhilfen und Testdaten in TypeScript | 60 | 47 | 13 | 29 | 89 |
+| Sonstige Dateien und Konfiguration | 4 | 3 | 1 | 0 | 4 |
+| **Gesamt** | **1.637** | **1.254** | **383** | **108** | **1.745** |
+
+Verglichen wurden Pfade und Git-Objekte aus `git ls-tree -r` für
+`packages/engine/src` und `packages/engine/vitest.config.ts`. Die 491 geänderten
+oder neuen Dateien enthalten auch die bereits geprüften Korrekturen.
+Die Erstprüfung gilt für ihre Ausgangsfassung. Eine erneute Vollprüfung
+aller 1.745 Dateien oder aller möglichen Kartenkombinationen ist damit
+nicht belegt.
+
+### Welche Verbesserungen sind belegt?
+
+**Regelkorrektheit.** Die 36 ursprünglichen HIGH-Befunde sind korrigiert.
+Hinzu kamen drei bestätigte Fehler aus P17 und P19 sowie aus
+[P28](#lokale-abnahme-von-p28) zunächst drei Fehler und nach den
+[Fachentscheidungen](#fachentscheidungen-zu-p28) vier weitere Korrekturen.
+Besonders wichtig bleiben die Grenzen zwischen Angebot, Zahlung und
+Fortsetzung. Bei Valu-Pak war das Replay trotz falschem Klickverbrauch
+reproduzierbar. Deshalb bei der Abnahme auch die erlaubten Alternativen,
+abgewiesene Aktionen, Restmengen und sichtbaren Folgen prüfen. Bei Viacox
+gehören die berechtigte Einsicht nach Wiederverbindung und die verdeckte
+öffentliche Wiedergabe zur selben Gegenprobe.
+
+**Gemeinsame Mechaniken.** [Gebundene Aktionen](#gebundene-aktionen) teilen
+die Abrechnung. Berechtigung und Kosten richten sich nach dem jeweiligen
+Installationsprofil. Die [elf Auswahlpfade](#auswahlfunktionen) lesen
+Optionskennungen gemeinsam. Zielregeln und Fortsetzungen bleiben beim
+Aufrufer. Bei [Edgerunner](#p2-aufträge-u51-bis-u54) nutzt das bezahlte
+Zwischenfenster den vorhandenen Aufbau der Runner-Fähigkeiten und spart
+reguläre Hauptaktionen sowie eine zweite Filterung. Für weitere Karten
+zuerst den gemeinsamen Regelschritt bestimmen. Nur Werte parametrisieren,
+deren Bedeutung in allen Aufrufern gleich ist.
+
+| Gleich aufgebaute Produktionsfunktionen | P05 lokal `e8a61d18ee` | U39 `2f4c072f6e` | Nach U54 |
+| --- | ---: | ---: | ---: |
+| Benannte Funktionen mit Körper | 5.072 | 5.069 | 5.100 |
+| Textgleiche Gruppen / Funktionen | 15 / 34 | 6 / 16 | 3 / 6 |
+| Einheitlich formatierte Gruppen / Funktionen | 26 / 68 | 11 / 33 | 4 / 8 |
+
+Erneute Zählung nach [P05](#p05-und-die-umsetzungen-u21-bis-u25) mit
+TypeScript 6.0.3, ab 120 Zeichen in mindestens zwei Dateien. Die
+formatierte Zählung schließt die textgleichen Treffer ein. Von 26 Gruppen
+sind 22 zusammengeführt. 15 entfielen mit U21 bis U25, drei mit U41
+und vier mit U46 und U47. Die vier verbliebenen Paare bleiben getrennt.
+
+- `hostedProgramStrengthModifier` bindet in Regelausführung und Sicht
+  unterschiedliche Vergleiche der Untertypen.
+- `hasHostingCycle` schützt eine Zustandsänderung und dient unabhängig
+  davon der Diagnose.
+- `isBreachEntryHidden` und `searchStackToGripTargets` gehören zu
+  getrennten Aufrufern für Zugriff und Suche. Bei einer Änderung Sicht,
+  Beginn und Fortsetzung gemeinsam prüfen.
+
+Der Vergleich erfasst weder Methoden und Pfeilfunktionen noch fachlich
+gleichwertige, anders formulierte Abläufe. In Tests und Testhilfen ergab
+die getrennte P12-Zählung mit vereinheitlichten Leerzeichen 40 Gruppen
+mit 96 Funktionen gegenüber 47 mit 115 auf `42e8619f39`. Das ist eine
+Kandidatenliste. Gleichlautende Helfer können andere Decks, Karten oder
+lokale Funktionen verwenden.
+
+**Wiederholte Arbeit.** Die Zähler beziehen sich jeweils auf denselben
+Prüffall vor und nach der Änderung.
+
+| Ablauf | Gemessene Arbeit | Vorher | Nachher |
+| --- | --- | ---: | ---: |
+| [O6](#o6-doppelte-abfragen-in-der-korp-vorschau) | Angebotsabrufe für 173 projizierte Auswahlen | 346 | 173 |
+| [U29](#lokale-abnahme-von-u29-bis-u32) | Hardwaresuchen für 27 Kostenberechnungen | 54 | 27 |
+| [U42](#gemeinsame-lokale-abnahme-von-u41-und-u42) | Geprüfte Registry-Einträge je passendem Abruf | 971 | 2 |
+| [U43](#lokale-abnahme-von-u43) | Geprüfte Einträge für drei öffentliche Zähler in beiden Sichten | 5.826 | 18 |
+| [U45](#gemeinsame-lokale-abnahme-von-u44-und-u45) | Jeweils Projektionen und Bereinigungen in sechs Aktionen | 21 | 7 |
+
+Bei O6 sank der Median der beiden gemessenen Vorschauarten mit gemeinsamem
+Rahmen um 7 bis 15 bzw. 17 bis 22 Prozent. Für ganze Partien gibt es
+keinen entsprechenden Geschwindigkeitsnachweis. Wiederverwendung endet
+an der jeweiligen Gültigkeitsgrenze. `applyAction` prüft die Aktion im
+aktuellen Zustand erneut.
+
+### Verbleibende Optimierungspotenziale
+
+Die fünf Aufträge nach U54 sind am 01.01.2027 lokal abgenommen. Die 54
+Anlagen stimmen in Bytezahl und SHA-256. Dot prüfte `97fcfb8f83`.
+Die lokalen Nachprüfungen berücksichtigen die späteren Änderungen bis
+`7c5ccd5a6b`.
+
+#### Dot-Aufträge nach U56
+
+Die [vier Korrekturen](#lokale-abnahme-von-u57-bis-u60) und die Analyse
+P33 sind am 01.01.2027 lokal abgenommen. Die P3-Messungen P34 und P35
+bleiben separat, damit entfallene Zugriffe pro Suchlauf und pro Kandidat
+nur einmal zählen.
+
+| Auftrag | Priorität | Erwartetes Ergebnis |
+| --- | --- | --- |
+| [RGE-U57](https://chatgpt.com/space/page_9ef91f56f9e08191959e1fc191ca7ef7) | P2 | Neue letzte ICE-Passage nach Jenny Jett von der früheren Rez-Ablehnung trennen. |
+| [RGE-U58](https://chatgpt.com/space/page_d983a493f3f08191bd931bd619583833) | P2 | Pflichtabgang von Private Kelp Tank vor der nächsten optionalen Wartungswahl ausführen. |
+| [RGE-U59](https://chatgpt.com/space/page_00a8ae58077881919df726a7b84d6dcc) | P2 | Tatsächliche Quellzone der Graumarktreserve in allen Angeboten abbilden. |
+| [RGE-U60](https://chatgpt.com/space/page_315dfa4ef9408191a3a7f8feb32aef86) | P2 | Geforderte und bezahlte Agendapunkte in Auswahl und Chronik in DE, EN und FR anzeigen. |
+| [RGE-P33](https://chatgpt.com/space/page_0c20aa3c8ae48191816ffe1a6278858f) | P2 | Planungsabbruch der Korp nach Edgerunner auf reguläre Erreichbarkeit und Deckkontext prüfen. |
+| [RGE-P34](https://chatgpt.com/space/page_725620b0f500819185c06b13ff6076bc) | P3 | Wiederholte Ermittlung der vollständigen Zielliste bei einer temporären Installation messen. |
+| [RGE-P35](https://chatgpt.com/space/page_987f3405a29481918fc7049f4fa4ae90) | P3 | Erneuten Definitionszugriff je Kandidat bei unveränderter Zahl der Zielsuchen messen. |
+
+Die gemeinsame [GitHub-Basis d9511ef18b](https://github.com/LevelX2/NETGRID/commit/d9511ef18b0a470a63407ce8cf802f344edb0d5b) enthält die geprüften
+Ausgangspfade. Die lokale Prüfung schließt die neuere Korp-Planung ein.
+
+#### Lokale Abnahme von U57 bis U60
+
+Die [Rückgabe P31](https://chatgpt.com/space/page_5aa2d8dcc8908191ac31f6c252d1c18e)
+hatte vier Fehler belegt. Zur Abnahme stimmten alle 30 Anlagen der vier
+Umsetzungen nach Länge und SHA-256 sowie die vier Zielbäume auf der
+Auftragsbasis. Alle 28 betroffenen Pfade ließen sich auf `d32a0e07a0`
+übernehmen. Die Webtests von U59 und U60 verwenden lokal denselben
+[Arasaka-Aufbau](../../../packages/engine/src/test-fixtures/arasaka-reserve-origin.ts).
+
+1. **U57 · Pavit Bharat nach Jenny Jett** (`7fdfafc02c`).
+   Nach einer abgelehnten Rez-Gelegenheit kann Jenny Jett neues innerstes
+   ICE installieren. Erst die [tatsächliche Passage](../../../packages/engine/src/game/run/ice-passage-history.ts)
+   erneuert die [Rez- und Passfenster](../../../packages/engine/src/game/run/run-window-pass-key.ts)
+   für dieses Fort. Die Korp erhält erneut genau eine Gelegenheit, Pavit
+   für zwei Credits zu rezzen. Ein bloßer Tausch und eine vorübergehende
+   Begegnung genügen nicht. Andere Fenster behalten ihre Markierungen.
+2. **U58 · Private Kelp Tank** (`e21207bc53`).
+   Die [Wartungsfortsetzung](../../../packages/engine/src/game/turn/normal-maintenance-followup.ts)
+   wartet, bis Pflichtabgänge und laufende Reaktionen erledigt sind.
+   Der Tank geht mit dem auslösenden Ereignis ab, auch wenn die nächste
+   Wahl abgelehnt wird. Geprüft wurden eine und zwei Quellen, alle
+   Kombinationen aus Annahme und Ablehnung sowie der Hardwareabgang
+   mit und ohne Verhinderung durch Umbrella Policy.
+3. **U59 · Arasaka Portable Prototype** (`ac71f207e4`).
+   Der [gemeinsame Angebotsaufbau](../../../packages/engine/src/game/turn/runner-install-context-actions.ts)
+   erhält die Quellzone vom Installationsweg. Graumarkt bindet
+   `special.set_aside`, Hand und Sev binden `runner.grip` bzw.
+   `runner.heap`. Die Reserve kostet neun Credits und einen Agendapunkt
+   ohne Klick. Die Vergleichswege kosten elf Credits, einen Punkt und
+   einen Klick. Ohne Agendapunkt fehlt das Angebot.
+4. **U60 · Kostenanzeige** (`fb64d40f81`).
+   Die [Auswahl](../../../apps/web/app/action-board/costs.ts) liest
+   `installAgendaPointCost`, die [Chronik](../../../apps/web/features/chronicle/model/credit-payment.ts)
+   die tatsächliche Zahlung `agendaPointCostPaid`. Verkauf und
+   punktfreie Installationen zeigen keinen zusätzlichen Preis.
+
+Auf dem Ausgangsstand schlugen drei Engine- und sechs Webproben wie
+erwartet fehl. Nach der Zusammenführung bestanden 62 ausgewählte
+Engine- und 40 Webtests. Die Prüfungen umfassen native Aktionen, Replay
+und Zustandshash sowie gerenderte Komponenten für beide Seiten in DE,
+EN und FR. Bei Pavit bleibt die einzelne ICE-Rez-Ablehnung im Chronikpanel
+ausgeblendet. Öffentliches Ereignis und Formatierung wurden getrennt
+geprüft. Keine Live-Verbindung und kein Browserlauf.
+
+Importzyklen, Choice-Zugriffe, Paketgrenzen und Sprachabgleich waren
+unauffällig. Die gezielte Typprüfung der 17 Engine-Dateien bestand.
+Der Web-Vergleich mit den Next-Typdeklarationen ergab auf beiden Ständen
+dieselben zwölf TS2345-Diagnosen in sechs unveränderten Dateien. Dort
+werden allgemeine Zeichenketten an Funktionen für `de`, `en` oder `fr`
+übergeben.
+
+#### Weitere Fehler und nächste Schritte
+
+**Wartungsvorschau.** Mit `maintenanceDeparturePosition(2)`, zwei
+überlasteten Zielen und Karte 715 im Spiel scheitert die Ermittlung
+legaler Aktionen bereits auf `d32a0e07a0` und ebenso nach U58.
+Die [Finanzierungsvorschau](../../../packages/engine/src/game/view/maintenance-funding-preparation.ts)
+simuliert eine weitere Reparatur bei noch offener Fortsetzung.
+`captureNormalMaintenanceFollowup` meldet
+`normal_maintenance_followup_already_pending`. Mit einem Ziel besteht
+die Kontrolle. Für die Korrektur den zulässigen Fortgang der Vorschau bei
+offener Wahl klären und gegen reale Zahlungsfolgen prüfen. Belegt ist
+ein vorbereiteter Spielstand. Die Erreichbarkeit ab Spielstart ist offen.
+
+**P33 · Korp-KI nach Edgerunner Temps.** Die fünf Diagnoseproben
+bestanden auch mit der neueren lokalen Planung. Die Soll-Regression
+für eine gebundene Planentscheidung scheitert wie erwartet mit
+`missing_plan_module_coverage`. Nach erstem Einbau, Rez und beiden
+Pässen bleibt genau das [Angebot zum Verzicht](../../../packages/engine/src/game/turn/corp-main-actions.ts)
+`cx.decline_edgerunner_temps_install_actions` als `card_ability.trigger`
+ohne fachliche Zuordnung. Die Planprüfung erfasst in der vorbereiteten
+Version 6 elf von zwölf Angeboten. Mit regulärem Start, beidseitigem
+Behalten, Pflichtziehen und Seed `p33-fixture-0` sind es in Version 8
+neun von zehn (`fnv1a:7ec6fb20`). Eigener Deckkontext, frische oder
+fortgesetzte Planung und der Ausbau des Rigs erklären den Abbruch nicht.
+
+Den freiwilligen Verzicht an die tatsächlich verbleibenden gebundenen
+Aktionen koppeln und in der [Korp-Planung](../ai/corp-plan-contracts.md)
+gegen weitere Installationen bewerten. Der Verzicht verbraucht hier
+beide Restaktionen und senkt die Klicks von vier auf zwei. Danach
+entscheidet die KI wieder. Der zweite Einbau lässt drei Klicks und eine
+gebundene Aktion übrig und öffnet erneut das Zwischenfenster. Beide
+Wege sind reproduzierbar, eine veraltete Aktion wird abgewiesen.
+Ein gewöhnlicher Pass verbraucht diese Restaktionen nicht.
+
+Bei TRQ 18 gegen Bit-Denial Lock (`p33-catalog-5`) meldet hingegen
+der Scheduler in Version 7 null verfügbare Pläne. Diesen Fall nach der
+Korrektur getrennt prüfen. Die gemeinsame Ursache ist noch offen.
+
+#### P32 · Messung und Ausgangsfall für P33
+
+[P32](https://chatgpt.com/space/page_0d482960c1008191b8b53f387da8ef2c) belegt im großen bezahlten Runner-Fenster zehn
+Aufrufe von `restrictedInstallWindowGrant` gegenüber einem beim
+Versuch mit weitergegebener Berechtigung. Der lokale Vergleich der
+17 Stellungen bestätigte die Aufrufzahlen, Angebote, Sichten,
+Aktionsfolgen und Replay-Ergebnisse. Auch verschiedene Zustände gleicher
+Version und die Ablehnung der veralteten Aktion bestanden. Die Messänderung
+blieb auf den Testprozess beschränkt.
+
+Die 21 Zeitreihen von Dot ergeben bei vollständigen Runner-Entscheidungen
+mit kurzer Chronik 9,75 gegenüber 9,60 ms und mit langer Chronik 9,22
+gegenüber 9,25 ms im Median. Beide Korp-Vergleiche wurden langsamer.
+Auch die vier Speichervergleiche zeigen keinen stabilen Vorteil.
+**Bestehende Berechnung beibehalten.** Lokal wurden die Mediane aus
+den Rohdaten nachgerechnet und die Abläufe geprüft.
+
+Bei 16 Entscheidungen gelangen beide Varianten. In `small-closed`
+diente ein legaler Kontrollzug dem Engine-Vergleich. Vor dem Schließen
+des Fensters gelingen die KI-Entscheidungen. Der anschließende Abbruch
+ist [unabhängig von der Messänderung belegt](#weitere-fehler-und-nächste-schritte).
+
+#### P30 · Geänderte Pfade und weitere Messkandidaten
+
+[P30](https://chatgpt.com/space/page_d312fa3863d8819199cb0a1fda1526c5) bestätigt die 63 seit der
+[P29-Basis](#lokale-abnahme-von-p29) geänderten oder neuen Produktionspfade
+unter den 102 heutigen Änderungen (weitere 30 Tests und neun Hilfen).
+38 entfallen auf U46 bis U54. Für die übrigen 25 stimmen Pfade und
+Git-Objekte mit den fünf angegebenen Änderungsständen überein. Dot
+prüfte 45 Fälle. Lokal bestanden vier Zusatzproben zu Wiederaufnahme
+aus Stack und Heap, letzter Creditentnahme und wiederholter Auszahlung
+vor der Wertung. Nach den neueren Änderungen an `build-event.ts` und
+`play-card-execution.ts` bestanden elf betroffene Installationsfälle.
+Die Wiederaufnahme aus serialisiertem Zustand deckt keinen echten
+Netzwerkabbruch ab. Kein weiterer Produktfehler im geprüften Umfang.
+
+Zwei Kandidaten vor einem Umbau messen. Die [Auflösung der Suchwahl](../../../packages/engine/src/game/hidden-zone/search-choice-handlers.ts)
+ermittelt bei der Prüfung der Herkunft und der Installationsabsicht
+erneut zulässige Programme. Die [Zielsuche](../../../packages/engine/src/game/hidden-zone/temporary-program-install-targets.ts)
+und die [Zulassungsprüfung](../../../packages/engine/src/game/install/hidden-zone-program-admission.ts)
+lesen dieselbe Definition. Wiederverwendung auf den unveränderten Aufruf
+begrenzen. Bei Speicherwahl, geänderter Quelle oder Zahlung neu prüfen.
+
+#### Gemeinsame Funktionen aus U55 und U56
+
+- [U55](https://chatgpt.com/space/page_786ef8dba28481919f1fd78fabe11614) bündelt in `5b00d0f7cb` drei öffentliche
+  Trace-Abfragen im [gemeinsamen Sichtfilter](../../../packages/engine/src/game/view/visible-trace-auto-success-source.ts).
+  Die eigene Reaktion bleibt getrennt. 42 Tests bestanden, darunter
+  verdeckte Zwillinge und Quellenwechsel. Die 29 gelieferten Vergleiche
+  sind vor und nach der Änderung identisch.
+- [U56](https://chatgpt.com/space/page_de06a154435c8191a47bdcac09adfd76) reicht in `e190d47ed8` die Menge gezogener
+  Instanzen von Strategic Planning Group schreibgeschützt weiter.
+  13 Fälle prüfen unter anderem ungültige Bindungen und das Spielende
+  bei leerem F&E. In `7f99cca4b6` nutzen zwei Proteus-Suiten einen
+  [gemeinsamen Spielaufbau](../../../packages/engine/src/test-fixtures/proteus-prepared-main-state.ts).
+  37 Fälle bestanden. `addRunnerProgram` bleibt getrennt, weil die
+  lokalen Helfer einmal Hand und Heap, einmal das Rig bereinigen.
+
+Die drei unabhängigen Git-Zielbäume und alle neun Ergebnisdateien stimmen.
+Die gezielte Typprüfung dieser Dateien samt Importen, Engine-Struktur
+ohne relative Importzyklen, Choice-Zugriffe und Paketgrenzen bestanden.
+
+**Bei der nächsten fachlichen Änderung** die großen Funktionen
+`createPendingChoiceRuntimeHosts`, `applyPublicCardAbilityContext` und
+`buildRunnerMainActions` auf abtrennbare Entscheidungen prüfen. Einen
+Helfer herauslösen, wenn er eine klar begrenzte Aufgabe wie Zielermittlung
+oder Kostenberechnung selbstständig erfüllt. Einen neuen gemeinsamen
+Kartenschalter mit vielen Sonderparametern vermeiden. Die folgenden
+Einzelabnahmen dokumentieren die jeweiligen Prüfstände. Für die weitere
+Planung gilt diese Bilanz.
+
 ## Auftrag und Stand
 
-Die gesamte Regelengine wird dateiweise geprüft. Die Engine bleibt die
+Die dateiweise Erstprüfung ist abgeschlossen. Die Engine bleibt die
 einzige Regelautorität. Für jeden Pfad zählen Angebot und erneute Prüfung,
 Kosten, Ziele, Timing, Unterbrechungen, Zustandsänderung, Sicht beider
 Seiten, öffentliche Folgen und deterministisches Replay. Gleiche
@@ -143,7 +435,8 @@ bleiben vom historischen Prüfumfang getrennt.
   sind mit `325d8a99e7` ebenfalls lokal integriert. Die P28-Entscheidungen
   und vier Folgeaufträge sind mit `77510a938b` auf lokalem `main`.
   [U51 und U52](#p2-aufträge-u51-bis-u54) sind mit `8825aa4d00` lokal integriert.
-  U53 ist mit `b2cdd9329a` auf lokalem `main`. U54 ist im Worktree abgenommen.
+  U53 ist mit `b2cdd9329a` auf lokalem `main`. U54 und die korrigierte
+  Credit-Prüfung sind mit `97fcfb8f83` auf lokalem `main`.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -151,7 +444,7 @@ bleiben vom historischen Prüfumfang getrennt.
 
 ## Optimierungsplan über Paketgrenzen hinweg
 
-### Offene Arbeiten nach U39
+### Abnahmen nach U39
 
 **Stand vom 01.01.2027.** Der Optimierungsplan ist mit `51fa0304f2` auf
 lokalem `main` integriert. U01 bis U54 sind abgenommen. Die 36 ursprünglichen
@@ -717,10 +1010,9 @@ Wahl einer älteren HQ-Karte und ein zweiter Abschluss ohne Zustandsänderung.
 Das gültige Ergebnis entsprach dem Replay (`fnv1a:c59da4bc`). Eine
 temporäre Zählung beim Auflösen der Wahl bestätigte zwei `Set`-Aufbauten
 aus derselben Liste von zwei Instanzen. `resolveStrategicPlanningGroupDrawChoice`
-kann die bereits für die Auswahl gebildete Menge an
-`completeStrategicPlanningGroupDraw` weitergeben. Eindeutigkeit, Ablageort
-und Reihenfolge der Fehlerprüfungen müssen erhalten bleiben. Das ist
-eine kleine offene Optimierung ohne gemessenen Zeitvorteil. Für die
+gibt seit [U56](#gemeinsame-funktionen-aus-u55-und-u56) die Menge an
+`completeStrategicPlanningGroupDraw` weiter. Eindeutigkeit, Ablageort
+und Fehlerreihenfolge bleiben erhalten. Für die
 beiden kurzen Zugehörigkeitsprüfungen allein lohnt sich derzeit kein
 gemeinsamer Helfer über beide Karten hinweg.
 
@@ -1805,10 +2097,9 @@ rekonstruiert. Kein Fehler im regulären Spielablauf bestätigt.
   gehört zum angegriffenen Nebenfort. Nach der Run-Erklärung ohne ICE
   entfällt sie bei nachträglich eingesetztem ICE. Nach der tatsächlichen
   [letzten Passage](../../../packages/engine/src/game/run/windows/after-passing-last-ice-window.ts)
-  blieb sie bei einem künstlich ergänzten ICE erhalten. Offen bleibt,
-  ob ein regelkonformer Einbau in diesem Fenster möglich ist. Erst bei
-  einem solchen Ablauf die Freigabe anhand der [Errata](../../source/Netrunner%20Errata%201.70.md)
-  erneut beurteilen.
+  blieb sie bei einem künstlich ergänzten ICE erhalten. [U57](#lokale-abnahme-von-u57-bis-u60)
+  korrigiert die erneute Gelegenheit nach der ersten Ablehnung und einer
+  weiteren tatsächlichen Passage.
 - **Archiv und Zugende.** Eine verschobene Archivinstallation oder ein
   verschobener Scrap Eater kann die alte Wahl nicht ausführen.
   [Sympathetic Vibrations](../../../packages/engine/src/game/turn/temporary-named-ice-rez.ts)
@@ -2933,31 +3224,16 @@ vollständigen Partien ab.
 1. **Doppelte Kartenabfrage erledigt.** [U12](#p2-aufträge-aus-rge-21-und-rge-23)
    führt die beiden Zugänge für installierte Karten auf eine Abfrage zurück.
    Die Einzigartigkeit prüfen weiterhin die jeweiligen Aufrufer.
-2. **Brecherstärke einheitlich lesen.** Die [Aktionsausführung](../../../packages/engine/src/game/engine-runtime-internal/action-runtime-bootstrap.ts)
-   und der [Ereigniskontext](../../../packages/engine/src/game/engine-runtime-internal/flow-runtime-bootstrap.ts)
-   wählen identisch zwischen aktueller Begegnungsstärke und sichtbarer
-   eigener Stärke. Diese Entscheidung in einer Funktion mit Zustand und
-   Karteninstanz bündeln. Trash und Ereignisausgabe bleiben getrennt.
-   Negative Stärke, Stärke null und das Ende der Begegnung vergleichen.
-   Der [Runbeginn](../../../packages/engine/src/game/engine-runtime-internal/encounter-movement-runtime-hosts.ts)
-   liest nur die eigene Stärke und bleibt als Gegenfall getrennt.
-3. **Wiederholte Kartensuchen reduzieren.** Die [Zählerabfragen](../../../packages/engine/src/game/engine-runtime-internal/counter-turn-runtime-services.ts)
-   durchsuchen die Kartendefinitionen bei jedem Aufruf. Beim zufälligen
-   [HQ-Abwurf](../../../packages/engine/src/game/engine-runtime-internal/pending-choice-runtime-hosts.ts)
-   wird Cockroach für Schwelle und Ergebnis erneut gesucht. Für Incubator
-   entfällt die zweite Suche nach der [Würfelregel](../../../packages/engine/src/game/engine-runtime-internal/turn-runner-start-runtime-resolvers.ts).
-   [U27](#lokale-abnahme-von-u26-bis-u28) liefert die eindeutige Definition
-   und den Zählertyp in einem Durchlauf. Den Bestand weiterhin aus dem
-   aktuellen Spiel lesen. Die [Cockroach-Schwelle](../../../packages/cards/src/specs/originalset-v1/onr_v1_013_cockroach.card-spec.ts)
-   und die [Incubator-Würfelregel](../../../packages/cards/src/specs/originalset-v1/onr_v1_034_incubator.card-spec.ts)
-   bleiben eigenständig. Fehlende und mehrdeutige Zuordnungen, Schwellenwechsel,
-   Bereinigung, Zufallsfolge und Replay gegenprüfen. Bisher liegt ein
-   Zeitvergleich nur für die isolierte Regelsuche vor.
-
-Bei der nächsten Änderung der [Stärke- und Kostenfunktionen](../../../packages/engine/src/game/engine-runtime-internal/card-strength-cost-runtime-services.ts)
-die beiden ungenutzten Parameter `deps` und `_runtime` samt Aufrufern und
-zugehörigem Test bereinigen. Für reine Weiterleitungen ohne doppelte Entscheidung
-ist kein Umbau vorgesehen.
+2. **Brecherstärke und Hardwarekosten vereinheitlicht.**
+   [U29 und U30](#lokale-abnahme-von-u29-bis-u32) teilen die Hardwarequelle
+   für Preis und Beleg sowie den Leser für die aktuelle Brecherstärke
+   bei Abgang und Ereignis. Die ungenutzten Parameter sind entfernt.
+   Beim Runbeginn bleibt die sichtbare eigene Stärke maßgeblich.
+3. **Regelsuche für Zähler gebündelt.** [U27](#lokale-abnahme-von-u26-bis-u28)
+   ordnet Cockroach und Incubator die jeweilige Definition und den Zählertyp
+   in einem Durchlauf zu. Bestand, Schwellen und Würfelregel bleiben
+   getrennt. [U43](#lokale-abnahme-von-u43) beschränkt die Suche für
+   öffentliche Zähler und Handlimit auf die passenden Regeln.
 
 ## Auswertung RGE-18
 
@@ -3010,7 +3286,7 @@ Die Laufzeitprüfungen betreffen die genannten Gegenfälle.
    Zweige der [Gebotswirkung](../../../packages/engine/src/game/view/visible-trace-bid-effect.ts)
    und die [Startverstärkung](../../../packages/engine/src/game/view/visible-trace-start-boost.ts)
    übergeben denselben Filter für offene Runner-Karten an
-   `traceAutoSuccessSource`. Den Aufruf einmal kapseln. Die
+   `traceAutoSuccessSource`. [U55](#gemeinsame-funktionen-aus-u55-und-u56) kapselt den Aufruf. Die
    [eigene Reaktion des Runners](../../../packages/engine/src/game/view/trace-start-reaction-quote.ts)
    benötigt die eigene Kartensicht. Sie bleibt getrennt. Die beiden
    Gebotszweige schließen einander aus. Hier sinkt der Pflegeaufwand,
@@ -3512,16 +3788,17 @@ Still Worth Something bei einer aktiven EBM-Lizenz. Der
 [Kostenfilter](../../../packages/engine/src/mechanics/on-play-installed-card-cost.ts)
 auf `454bcea7ea` entspricht dem korrigierten Stand aus `e3a2d88b14`
 (Blob `ba0ff79d1a`). Damit entfällt ein zweiter Korrekturauftrag.
-Für Arasaka bleibt die angezeigte Quellzone beim Installieren von außerhalb
-der Hand zu prüfen. Eine fehlerhafte Ausführung ist bislang unbelegt.
+[U59 und U60](#lokale-abnahme-von-u57-bis-u60) beheben die falsche Quellzone beim
+Graumarkt und die unvollständige Anzeige des Preises. Ausführung und
+Zahlung waren korrekt.
 
 **Weitere Prüfgrenzen.** S7-C betrifft die Zahl der [zulässigen ICE-Ziele](../../../packages/engine/src/game/turn/runner-fort-ice-trash-quote.ts)
 im Vergleich zur [KI-Bewertung](../../../packages/ai/src/run-target/payoffs.ts).
 U48 behebt den in [P28](#lokale-abnahme-von-p28) bestätigten Abbruch
 der KI bei Scalper mit null erlaubten Zielen. Der getrennte
 Schutzfall mit Infinity Jest bestand.
-Bei einer Wartung mit anschließender Auswahl ist noch zu prüfen, ob der
-Zeitpunkt einer Abgangsreaktion Zahlung oder Endzustand verändert.
+Bei der Wartung behebt [U58](#lokale-abnahme-von-u57-bis-u60) den
+verspäteten Pflichtabgang von Private Kelp Tank.
 
 Die allgemeinen Zugaktionen aus S2 und die Installationsfolgen aus
 RGE-U01 haben unterschiedliche Zuständigkeiten. Gemeinsam nutzbar ist

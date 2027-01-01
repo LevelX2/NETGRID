@@ -104,6 +104,8 @@ const schema = {
   scan: ["input"],
   diagnose: ["case", "limit", "input"],
   finding: ["case", "input"],
+  "archive-plan": [],
+  archive: ["expect"],
   "cleanup-plan": [],
   cleanup: ["expect"],
   list: [],
@@ -223,13 +225,28 @@ async function main() {
             j.db.close();
           }
         });
-    const j = job(q, p ? enqueue(q, p, bytes).id : id);
+    const j = job(
+      q,
+      p
+        ? enqueue(
+            q,
+            p,
+            bytes,
+            root === primary && !process.env.NETGRID_LAB_TEST_DIR,
+          ).id
+        : id,
+    );
     try {
       if (
         ["scan", "diagnose", "finding", "cleanup-plan", "cleanup"].includes(cmd)
       ) {
         const { diagnostics } = await import("./diagnostics.mjs");
         return await diagnostics(j, cmd, v);
+      }
+      if (cmd === "archive-plan" || cmd === "archive") {
+        check(root === primary, "lab_sync_primary_required");
+        const { archiveCommand } = await import("./archive.mjs");
+        return archiveCommand(j, v.expect);
       }
       if (cmd === "status")
         return {

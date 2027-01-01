@@ -1241,6 +1241,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   runCurrentBeforeIce: "Current: before {ice}",
   nounCreditOne: "credit",
   nounCreditOther: "credits",
+  nounAgendaPointOne: "agenda point",
+  nounAgendaPointOther: "agenda points",
   nounActionOne: "action",
   nounActionOther: "actions",
   nounCardOne: "card",
@@ -2533,6 +2535,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   runCurrentBeforeIce: "Aktuell: vor {ice}",
   nounCreditOne: "Credit",
   nounCreditOther: "Credits",
+  nounAgendaPointOne: "Agendapunkt",
+  nounAgendaPointOther: "Agendapunkte",
   nounActionOne: "Aktion",
   nounActionOther: "Aktionen",
   nounCardOne: "Karte",
@@ -3861,6 +3865,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   runCurrentBeforeIce: "Actuellement : devant {ice}",
   nounCreditOne: "crédit",
   nounCreditOther: "crédits",
+  nounAgendaPointOne: "point de projet",
+  nounAgendaPointOther: "points de projet",
   nounActionOne: "action",
   nounActionOther: "actions",
   nounCardOne: "carte",
@@ -3928,13 +3934,15 @@ export function actionPresentationText(
 
 export function actionPresentationNoun(
   locale: unknown,
-  noun: "credit" | "action" | "card" | "tag",
+  noun: "credit" | "action" | "card" | "tag" | "agendaPoint",
   count: number,
 ): string {
   const suffix = count === 1 ? "One" : "Other";
   const key = `noun${noun[0]!.toUpperCase()}${noun.slice(1)}${suffix}` as
     | "nounCreditOne"
     | "nounCreditOther"
+    | "nounAgendaPointOne"
+    | "nounAgendaPointOther"
     | "nounActionOne"
     | "nounActionOther"
     | "nounCardOne"

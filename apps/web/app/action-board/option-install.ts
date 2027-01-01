@@ -5,6 +5,7 @@ import { optionPresentation } from "../../lib/presented-player-view";
 import { isCardDefinitionId } from "@netgrid/shared";
 import { publicCardTitle } from "../public-card-presentation";
 import { boardCardActionLabel } from "./card-menu";
+import { installAgendaPointCostChip } from "./costs";
 
 export function corpInstallOption({
   choice,
@@ -291,7 +292,9 @@ export function runnerDrawInstallOption({
     action.payload?.hardwareBundleUseDiscount === true
       ? ` · ${actionPresentationText(normalizedLocale, "choiceHardwareInstallBundleDiscount")}`
       : "";
-  return `${cardTitle}: ${label} · ${credits} ${creditLabel(credits)}${suffix}`;
+  const agendaCost = installAgendaPointCostChip(action, normalizedLocale);
+  const price = [`${credits} ${creditLabel(credits)}`, ...(agendaCost ? [agendaCost.label] : [])].join(" + ");
+  return `${cardTitle}: ${label} · ${price}${suffix}`;
 }
 
 export function normalAdvanceRewardOption({

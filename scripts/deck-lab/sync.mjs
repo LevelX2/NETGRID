@@ -5,13 +5,25 @@ import { gzipSync } from "node:zlib";
 import { rollBackup } from "./rolling-backup.mjs";
 import { workDirectories } from "../netgrid-work.mjs";
 import { check, digest, primary } from "./plan.mjs";
-import { audit, job, status, tx, home, appendVerified } from "./store.mjs";
+import { archiveAfterSync, verifyRegistry } from "./archive.mjs";
+import {
+  storageMode,
+  audit,
+  job,
+  status,
+  tx,
+  home,
+  appendVerified,
+} from "./store.mjs";
 import {
   measurementVersion,
   standardPerformanceDeck,
   sides,
 } from "../../packages/ai/src/deck-performance.ts";
-import { performanceBatch } from "../../packages/ai/src/deck-performance-local.ts";
+import {
+  performanceBatch,
+  readPerformanceTurns,
+} from "../../packages/ai/src/deck-performance-local.ts";
 import {
   checkedReferences,
   exportPerformance,
@@ -20,7 +32,8 @@ import {
 // Read a consistent snapshot per job. A retry or a later stage can only add
 // observations. A failed slot never becomes a loss or a synthetic replacement.
 export function reviewedJobs(q, ids) {
-  const batches = [],
+  const archived = [],
+    batches = [],
     skipped = [];
   for (const id of ids) {
     const j = job(q, id, true);
@@ -40,10 +53,12 @@ export function reviewedJobs(q, ids) {
           (s.state === "review" ? s.failed > 0 : s.failed === 0),
         "lab_unfinished",
       );
-      check(
-        digest(readFileSync(join(j.dir, "game.mjs"))) === j.package,
-        "lab_runtime_changed",
-      );
+      const sealed = storageMode(j.db) === "archived";
+      if (!sealed || existsSync(join(j.dir, "game.mjs")))
+        check(
+          digest(readFileSync(join(j.dir, "game.mjs"))) === j.package,
+          "lab_runtime_changed",
+        );
       check(
         j.db.prepare("PRAGMA quick_check").get().quick_check === "ok",
         "lab_sqlite_integrity",
@@ -62,6 +77,10 @@ export function reviewedJobs(q, ids) {
         rows.length === s.verified && s.verified + s.failed === s.stageTarget,
         "lab_incomplete_audit",
       );
+      if (sealed) {
+        archived.push({ id, hash: j.hash, p: j.p, rows });
+        continue;
+      }
       batches.push({
         id,
         planHash: j.hash,
@@ -74,7 +93,7 @@ export function reviewedJobs(q, ids) {
       j.db.close();
     }
   }
-  return { batches, skipped };
+  return { batches, skipped, archived };
 }
 
 function hasLedger(db) {
@@ -155,7 +174,7 @@ export function releaseSelection(db) {
     }
   }
   const rows =
-    db.prepare(`SELECT l.job,l.checksum,g.source,g.purpose,g.revision,b.build_number,g.result,g.players,g.turns
+    db.prepare(`SELECT l.job,l.checksum,g.source,g.purpose,g.revision,b.build_number,g.result,g.players,g.turns,g.metrics
     FROM deck_performance_lab l LEFT JOIN deck_performance_games g ON g.id=l.game AND g.sample=l.sample
     LEFT JOIN deck_performance_builds b ON b.revision=g.revision ORDER BY l.rowid`);
   for (const row of rows.iterate()) {
@@ -167,7 +186,21 @@ export function releaseSelection(db) {
     );
     const result = JSON.parse(row.result),
       players = JSON.parse(row.players),
-      turns = JSON.parse(row.turns);
+      stored = JSON.parse(row.turns);
+    if (stored?.storage === "lab-summary-1") {
+      check(
+        row.purpose === "selfplay" &&
+          result.status === "finished" &&
+          result.replayOk === null &&
+          stored.checksum === row.checksum &&
+          stored.binding ===
+            digest([result, players, JSON.parse(row.metrics), row.checksum]),
+        "lab_measurement_changed",
+      );
+      skipped++;
+      continue;
+    }
+    const turns = readPerformanceTurns(row.turns);
     check(
       digest([result, players, turns]) === row.checksum,
       "lab_measurement_changed",
@@ -216,12 +249,13 @@ export function releaseSelection(db) {
 
 export async function synchronize(q, ids, { publish = false } = {}) {
   check(!process.env.NETGRID_LAB_TEST_DIR, "lab_test_no_central_access");
-  const { batches, skipped } = reviewedJobs(q, ids);
+  const { batches, skipped, archived } = reviewedJobs(q, ids);
   const target = join(primary, "data/local/ai-selfplay-evidence.sqlite");
   check(existsSync(target), "lab_registry_missing");
   const db = new DatabaseSync(target);
   try {
     db.exec("PRAGMA busy_timeout=15000");
+    for (const j of archived) verifyRegistry(db, j, j.rows);
     const known =
       hasLedger(db) &&
       db.prepare(
@@ -251,8 +285,10 @@ export async function synchronize(q, ids, { publish = false } = {}) {
     const summary = {
       results,
       unchanged: batches.filter((b) => !pending.includes(b)).map((b) => b.id),
+      archived: archived.map((j) => j.id),
       skippedJobs: skipped,
       backup: copy,
+      automaticArchive: archiveAfterSync(q),
     };
     if (!publish) return summary;
     const { packets, ...stats } = releaseSelection(db);

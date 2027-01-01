@@ -4,6 +4,7 @@ import type {
   GameState,
   LastIcePassageConditionQuote,
 } from "@netgrid/shared";
+import { renewServerPassOpportunity } from "./run-window-pass-key";
 import { iceEncounterGeometry } from "./ice-encounter-geometry";
 
 /** Encounter entry freezes the previous passage, including an explicit absence. */
@@ -57,6 +58,8 @@ export function recordCompletedIcePassage(
         ? (run.executedSubroutineCountThisEncounter ?? 0)
         : 0,
   };
+  if (run.lastIcePassage.innermostServerId === server.id)
+    renewServerPassOpportunity(run, server.id);
   delete run.bypassedCurrentIce;
 }
 

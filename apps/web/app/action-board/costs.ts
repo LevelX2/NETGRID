@@ -109,6 +109,24 @@ export function positiveInteger(value: unknown): number {
     : 0;
 }
 
+/** Additional agenda points are bound to an installation offer, not inferred
+ * from a card name, printed price or current score. */
+export function installAgendaPointCostChip(
+  action: Partial<Pick<LegalAction, "type" | "payload">>,
+  locale: AppLocale | string = "de",
+): CostChipView | undefined {
+  if (action.type !== "install_card") return;
+  const amount = action.payload?.installAgendaPointCost;
+  if (amount === undefined || amount === 0) return;
+  if (typeof amount !== "number" || !Number.isSafeInteger(amount) || amount < 0)
+    throw Error("install_agenda_point_cost_invalid");
+  return {
+    kind: "agenda",
+    amount,
+    label: `${amount} ${actionPresentationNoun(locale, "agendaPoint", amount)}`,
+  };
+}
+
 export function actionCostChips(
   action: Pick<LegalAction, "costs"> &
     Partial<Pick<LegalAction, "type" | "payload">>,
@@ -138,6 +156,8 @@ export function actionCostChips(
       label: `${totals.credits} ${actionPresentationNoun(locale, "credit", totals.credits)}`,
     });
   }
+  const agendaCost = installAgendaPointCostChip(action, locale);
+  if (agendaCost) chips.push(agendaCost);
   const maintenanceSources = new Set(
     action.costs.flatMap((cost) =>
       cost.maintenanceSourceCardId !== undefined

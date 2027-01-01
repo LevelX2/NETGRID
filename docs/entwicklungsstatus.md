@@ -24,160 +24,30 @@ games show both the first signal and the last genuine choice in each case.
 
 [Meister](architecture/ai/projekt-meister.md) aims to improve Maestro’s play
 at practical response times while Oldboy remains the default.
-[Stage five](architecture/ai/projekt-meister.md#gegenproben-in-weiteren-deckfamilien-in-etappe-5)
-corrected a funding error shared by both Corp bots, and the playing-strength
-effect of Maestro’s own selection changes remains open.
-The [stage six comparison](architecture/ai/projekt-meister.md#vorbereitung-der-schlussprüfung-in-etappe-6)
-between regular H and its pre-stage-two selection is on hold at the owner’s
-request, with response-time limits open and all 1,280 pairs unplayed.
+The [stage six comparison](architecture/ai/projekt-meister.md#unterbrechungen-der-schlussprüfung)
+paused at pair 53 with 51 of 1,280 pairs complete.
+The Runner fix passed replay at the failing decision, and all completed
+pairs will be retained on resumption.
 
 ### Proper Engine
 
-[Proper Engine](architecture/engine/proper-engine.md) reviews the Rules
-Engine for errors and repeated work. The initial static review is complete.
-The shared installed-card lookup, fort counters and Proteus replay checks are integrated.
-The Broker assertions and shared Corp test setup are integrated.
-The Corp preview passes each bound choice directly to the projection.
-U17 and U18 are integrated. Each unchanged response window or
-funding step reuses its current offer. Each transition binds a fresh one.
-The scored agenda credit fix is integrated. The Runner turn-start checks
-found no rules error. [U19](architecture/engine/proper-engine.md#lokale-abnahme-der-ziehzahlung)
-is integrated. A resumed draw payment uses one copy each of the state
-and action. [U20](architecture/engine/proper-engine.md#lokale-abnahme-der-selbstschadensvorschau)
-is integrated. Self-damage previews reuse the steps before a prevention
-choice and isolate each response and random outcome.
-[P05](architecture/engine/proper-engine.md#p05-und-die-umsetzungen-u21-bis-u25)
-documents 15 groups approved for consolidation. [U21 and U22](architecture/engine/proper-engine.md#lokale-abnahme-von-u21-und-u22)
-are integrated. [U23](architecture/engine/proper-engine.md#lokale-abnahme-von-u23)
-is integrated. [U24 and U25](architecture/engine/proper-engine.md#gemeinsame-abnahme-von-u24-und-u25)
-are integrated, completing all 15 approved groups.
-Seven other groups need checks and four stay separate.
-[Reviews P06 through P10 and P13](architecture/engine/proper-engine.md#auswertung-von-p06-bis-p10-und-p13)
-led to [U26 through U28](architecture/engine/proper-engine.md#lokale-abnahme-von-u26-bis-u28).
-All three are integrated. Encounter offers and rig views reuse strength
-contributions. Incubator resolves its rule in one scan. Microtech shares
-the host check while retaining its own memory-cost rules.
-Private choice paths and several rule questions remain open.
-[Reviews P11, P12 and P14](architecture/engine/proper-engine.md#lokale-auswertung-von-p11-p12-und-p14)
-confirmed two redundant factory parameters, duplicate hardware lookups,
-a shared strength decision and seven groups of test helpers.
-[U29 through U32](architecture/engine/proper-engine.md#lokale-abnahme-von-u29-bis-u32)
-are integrated on local `main` at `4a698ba1b0`. Break costs and receipts share one
-hardware lookup. The two native AP cases each required 27 searches
-instead of 54. Breaker removal and events share the phase decision.
-Seven test helpers now replace 19 definitions. All 59 targeted cases passed.
-[P14 and all 13 follow-up reviews](architecture/engine/proper-engine.md#lokale-auswertung-von-p14-a-bis-p14-m)
-are accepted as analyses. All 383 TypeScript paths match the target,
-including the 47 initially unavailable versions. The JSON fixture was
-verified separately. The local comparison covers 20 subsequent changes
-and 32 additional paths. All 32 targeted tests passed. The treatment of
-multiple saved tag preventions in a single event remains an open rule question.
-[U33 through U35](architecture/engine/proper-engine.md#p2-aufträge-aus-den-p14-folgeprüfungen)
-are integrated on local `main` at `d88f803193`. Free rez choices compute variants
-once per candidate. Each scored agenda contributes once to a payment.
-Three search actions share a local target lookup. All 53 targeted cases
-passed, along with a strict type check of the ten changed files and their
-imports. The payment comparison matched in 90 cases with unique IDs.
-[P15 through P21](architecture/engine/proper-engine.md#p3-gegenproben-aus-p14)
-are P3 reviews. Their 21 stages cover payments, trace bids, tag prevention,
-turn starts, ICE movement, run resolution and private choices.
-They use the engine at `8a891e2211` and do not depend on the P2 patches.
-[P15](architecture/engine/proper-engine.md#lokale-abnahme-von-p15) passed
-local review on `d88f803193`. All 30 existing tests and seven independently
-reconstructed cases passed. Local review of
-[P16 through P20](architecture/engine/proper-engine.md#lokale-abnahme-von-p16-bis-p20)
-confirmed three bugs. [U36 through U38](architecture/engine/proper-engine.md#lokale-abnahme-von-u36-bis-u38)
-fixed all three on local `main` in `4aa65e7030`. Vortex now clears
-Dr. Dreff’s temporary encounter on redirection. Moving Walking Wall
-preserves Smarteye’s opportunity to expose the newly approached ICE.
-Multiple Total Genetic Retrofits prevent simultaneous tags cumulatively.
-All 63 selected engine tests and 36 web tests passed. The subsequent
-[U39 review](architecture/engine/proper-engine.md#u39-importzyklus-im-zugriffsmodul)
-passed on `e8c5a9e5e0` and is integrated on local `main` at `2f4c072f6e`.
-Moving the shared zone mapping to an independent module removed the only relative import cycle. All 21 selected
-access tests passed before and after the change.
-[P21](architecture/engine/proper-engine.md#lokale-abnahme-von-p21)
-completed the seven P3 reviews. All 11 existing tests, three probes from
-Dot and four independent checks passed. No further fix was identified.
-The [remaining work](architecture/engine/proper-engine.md#offene-arbeiten-nach-u39)
-includes four groups of similar functions still under review and follow-up
-checks on 26 files last changed outside U29 through U39.
-All 25 older reports have passed local review within their documented scope.
-The [next nine assignments](architecture/engine/proper-engine.md#dot-aufträge-nach-u39)
-were assigned to Dot. [U40](architecture/engine/proper-engine.md#lokale-abnahme-von-u40)
-was integrated into local `main` at `3547de92d2`. Each Cascade lookup
-now uses the registry index after checking for a unique source. The seven
-final state hashes and 14 player views matched across both versions.
-[P22 through P24](architecture/engine/proper-engine.md#lokale-abnahme-von-p22-bis-p24)
-passed 31 targeted checks. The Chiba payment flow records exactly one click
-for installing Cascade.
-[U41 and U42](architecture/engine/proper-engine.md#gemeinsame-lokale-abnahme-von-u41-und-u42)
-passed 44 targeted checks and reached local `main` at `8554266795`.
-U41 replaced 15 functions with two readers. All 203 observed transitions
-matched before and after the change. U42 reduced the number of entries
-inspected per virus access lookup from 971 to two.
-[U43](architecture/engine/proper-engine.md#lokale-abnahme-von-u43)
-passed all 58 comparisons and reached local `main` at `2635f638ee`. For three
-markers across both views, counter label checks fell from 5,826 to 18
-and hand size checks from 1,942 to two.
-The measured reduction in entries inspected does not establish a general
-speedup for complete actions.
-[P25](architecture/engine/proper-engine.md#lokale-abnahme-von-p25)
-confirmed all 13 paired decisions after Meister stage 3. Fact reuse
-reduced computations from 146 to 64 in the two Corp main-phase cases.
-[U44 and U45](architecture/engine/proper-engine.md#gemeinsame-lokale-abnahme-von-u44-und-u45)
-passed local review. U44 retains the input frame because agenda, reserve
-and run toll offers already reuse results. U45 shares side-specific
-event history within each simulation run and reached local `main` at `2635f638ee`.
-Projection and sanitization calls each fell from 21 to seven over six
-actions. All 45 controlled comparisons matched, including ten full
-decisions. End-to-end timing remains inconclusive.
-[P26](architecture/engine/proper-engine.md#lokale-abnahme-von-p26)
-confirmed four opportunities to share logic across ten functions.
-All 21 synthetic comparisons, 13 targeted tests and six additional
-checks passed. The local review also confirmed that ICE installation
-can share the quote comparison with Trace and turn planning.
-[U46](architecture/engine/proper-engine.md#lokale-abnahme-von-u46)
-is on local `main` at `0c0f9ea837`. Two shared helpers
-replace seven implementations. All 30 focused tests passed. Four
-randomized selections and 38 replay steps matched the baseline,
-including both player views for all six Spot Check rolls. The local
-review corrected two incomplete test actions and shared the test helper
-for key order.
-[U47](architecture/engine/proper-engine.md#lokale-abnahme-von-u47)
-is on local `main` at `474f761b72`. Setup and runtime
-share identity modifier arithmetic. Card views and runtime share
-subtype projection. All 18 comparison records matched across 55
-transitions, including both player views and legal actions.
-[P27](architecture/engine/proper-engine.md#lokale-abnahme-von-p27)
-passed 29 targeted checks plus one local check. The draw replacements
-need separate completion rules. All three search cards already share
-selection and movement. Strategic Planning Group builds the same set
-twice when resolving one choice. Reuse remains a small follow-up.
-[P28](architecture/engine/proper-engine.md#lokale-abnahme-von-p28)
-confirmed three defects, now fixed on local `main`. The
-[five P28 decisions](architecture/engine/proper-engine.md#fachentscheidungen-zu-p28)
-identify four further corrections. The plan selection and direct hand
-growth contracts stand. No incorrect AI decision was reproduced in those
-two cases. The decisions and [four P2 orders](architecture/engine/proper-engine.md#p2-aufträge-u51-bis-u54)
-are on local `main` at `77510a938b`. U51 and U52 are integrated locally
-at `8825aa4d00`. Only remaining temporary credits are returned, and
-flatline stops further payments and pending rewards. U53 is integrated
-locally at `b2cdd9329a`. Each AI Board Member offer resolves before the
-mandatory draw. U54 passed local review in the worktree, including the
-five AI cases for priority between Edgerunner installs. The credit-gain
-check now skips fixture directories at every depth.
-[P29](architecture/engine/proper-engine.md#lokale-abnahme-von-p29)
-verified all 26 assigned paths and distinguished eight later changes.
-All 65 focused tests and an additional numbered Mystery Box offer check
-passed. Both reviews are on local `main` at `bb5cb44061`.
-[U48 to U50](architecture/engine/proper-engine.md#gemeinsame-lokale-abnahme-von-u48-bis-u50)
-passed 54 focused tests and reached local `main` at `325d8a99e7`.
-U48 handles protected ICE
-during Demolition Run. U49 clears Pox, Fait Accompli and Spy counters
-when a remote collapses. U50 includes a local SQLite fix. Both players
-see the Viacox selection live, after reconnecting and in participant
-replays. Public replay views and downloads omit the private reveal.
+The [Proper Engine review](architecture/engine/proper-engine.md#gesamtbilanz-nach-u54)
+covers the original 1,637 files and the follow-up work through U54.
+Local `main` includes the Edgerunner timing and AI changes and the credit
+check fix at `97fcfb8f83`. All 36 initial high-severity findings are
+resolved. Of the 1,745 files at U54, 383 had changed and 108 were new
+since the initial review. Groups of matching production function bodies
+fell from 26 to four using the same formatting rules.
+
+[All five follow-up assignments](architecture/engine/proper-engine.md#verbleibende-optimierungspotenziale)
+passed local review. Local `main` includes U55 and U56 at `568dfcbd66`.
+P32 found no consistent benefit for full AI decisions.
+[U57 through U60](architecture/engine/proper-engine.md#lokale-abnahme-von-u57-bis-u60)
+passed local review for ICE passage timing, mandatory departures and
+installation details. [P33 and the maintenance review](architecture/engine/proper-engine.md#weitere-fehler-und-nächste-schritte)
+identified two remaining failures in Corp planning after Edgerunner Temps
+and in the funding preview for multiple repairs. The two P3 measurements
+of repeated work during temporary installation still await local review.
 
 ### Better Tests
 

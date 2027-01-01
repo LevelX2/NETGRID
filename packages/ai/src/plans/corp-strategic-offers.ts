@@ -7,7 +7,7 @@ import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import { punishExecutionForAction } from "../corp/punish/punish-route-facts";
 import { currentLegalActionsById } from "../actions/current-legal-action";
-import { readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
+import { hasCorpActionRiskProjection, readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
 import { currentIceSaleConsequences } from "../corp/defense/corp-ice-liquidation";
 import { isCorpOpeningTurnSerial } from "../runtime/corp-opening-rush";
 import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
@@ -484,7 +484,7 @@ function rootActivation(
     return;
   // Risk quotes are optional outside agenda windows. Missing evidence
   // leaves the slot explicitly unpriced. A supplied quote must validate.
-  if (action.payload.corpActionRiskProjectionJson === undefined)
+  if (!hasCorpActionRiskProjection(input, action))
     return "unpriced";
   const target = action.payload.serverId;
   const projection = readCorpActionRiskProjection(input, action);
