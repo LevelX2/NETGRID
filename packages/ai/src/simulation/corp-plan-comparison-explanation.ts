@@ -496,6 +496,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
               row.scoreTrade.correction > 0 ||
               !Object.entries(row.scoreTrade).every(([key, n]) => key === "kind" || Number.isFinite(n)))) ||
             row.components.fort !== fortContribution(row.fort) ||
+            row.components.readiness !== row.readiness?.value ||
             row.components.handTempo !== row.handTempo?.value ||
             (row.handTempo &&
               (!independent ||
@@ -523,6 +524,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
                   end.total === row.total &&
                   end.free === c.options[row.index]!.outlook?.after.free &&
                   JSON.stringify(end.fort) === JSON.stringify(row.fort) &&
+                  JSON.stringify(end.readiness) === JSON.stringify(row.readiness) &&
                   JSON.stringify(end.scoreTrade) === JSON.stringify(row.scoreTrade) &&
                   JSON.stringify(end.handTempo) ===
                     JSON.stringify(row.handTempo) &&

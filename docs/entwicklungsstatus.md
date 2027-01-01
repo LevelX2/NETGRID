@@ -89,7 +89,9 @@ and paid enough to put a two-card R&D access beyond the visible budget
 on the following turn. Passing would have preserved more scoring options.
 No change to the rez decision was justified in this position. The five
 [TRQ 12 positions](architecture/ai/projekt-meister.md#fünf-prüfstellungen-aus-trq-12)
-and both BBS cases remain open.
+and both BBS cases remain open. A [local four-way trial](architecture/ai/projekt-meister.md#vier-varianten-für-das-nächste-testspiel)
+for hard Maestro changed one of 22 TRQ decisions. The wall moved from
+R&D to HQ. Earlier scoring still needs work.
 The [earlier comparison](architecture/ai/projekt-meister.md#unterbrechungen-der-schlussprüfung)
 remains paused with 51 of 1,280 pairs complete.
 

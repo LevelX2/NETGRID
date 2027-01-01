@@ -30,7 +30,8 @@ export type EconomicOpportunity = {
 };
 export type Price = {
   index: number;
-  components: Components & { fort?: number; handTempo?: number; scoreCost?: number };
+  components: Components & { fort?: number; handTempo?: number; scoreCost?: number; readiness?: number };
+  readiness?: ReturnType<typeof import("./corp-fort-opportunity").trialFortUse>;
   scoreTrade?: {
     kind: "extra_layer" | "same_date";
     accessGain: number;
@@ -96,6 +97,7 @@ export type Price = {
   development?: ReturnType<typeof priceDevelopment>["development"];
   endings?: {
     visit?: number;
+    readiness?: Price["readiness"];
     scoreTrade?: Price["scoreTrade"];
     demand?: Price["demand"];
     path: string[];
@@ -1305,6 +1307,7 @@ export function placementTie(
         !r.schedule &&
         (preStage2 || r.fort?.status !== "open") &&
         !r.components.fort &&
+        !r.components.readiness &&
         !r.preparation,
     )
   )

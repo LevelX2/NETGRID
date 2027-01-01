@@ -43,7 +43,19 @@ export type LiveAiQuoteRequest = {
 
 type PrivateMaestroProbe = NonNullable<RuntimeOptions["corpAgendaProbe"]>;
 type PrivateMaestroStrategy = NonNullable<PrivateMaestroProbe["strategy"]>;
+// A trial is scoped to the local server process, including its worker pool.
+// Neither clients nor the deck can choose the evaluation policy.
+export function localMaestroTrial(env: NodeJS.ProcessEnv) {
+  const value = env.NETGRID_MAESTRO_TRIAL;
+  if (env.NETGRID_DEPLOYMENT_PROFILE !== "local" || value === undefined)
+    return "A";
+  if (value === "A" || value === "B" || value === "C" || value === "D")
+    return value;
+  throw Error("invalid_NETGRID_MAESTRO_TRIAL");
+}
+
 export type PrivateMaestroReceipt = {
+  trial?: ReturnType<typeof localMaestroTrial>;
   matchId: string | undefined;
   decisionId: string;
   stateVersion: number;
@@ -65,6 +77,8 @@ export function chooseLiveAiAction(
   persistTacticalPlanMemory: boolean,
   choose = chooseAiAction,
 ): LiveAiDecision {
+  const trial = quoteMaestro && input.profileId === "corp-maestro-v0.1-hard"
+    ? localMaestroTrial(process.env) : "A";
   const options = quoteMaestro
     ? maestroDecisionOptions(input, quoteMaestro, (corpAgendaProbe) =>
         choose(input, {
@@ -72,6 +86,7 @@ export function chooseLiveAiAction(
           persistTacticalPlanMemory: false,
           corpAgendaProbe,
         }),
+        trial,
       )
     : {};
   const decision = choose(input, {
@@ -84,6 +99,7 @@ export function chooseLiveAiAction(
   return {
     ...decision,
     privateMaestroReceipt: structuredClone({
+      ...(trial !== "A" ? { trial } : {}),
       matchId: input.matchId,
       decisionId: input.decisionId,
       stateVersion: input.playerView.stateVersion,

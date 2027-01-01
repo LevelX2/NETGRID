@@ -240,6 +240,7 @@ export function diagnose(
   scheduledLateWindow = false,
   compareSecondPayout?: (price: Price) => void,
   searchMethod?: import("../plans/corp-strategy-choice").CorpSearchMethod,
+  trial?: import("../runtime/maestro").MaestroTrial,
 ) {
   if (!carryMemory) releaseAiMatchRuntime(state.matchId);
   let input = buildAiDecisionInput(state, "corp", {
@@ -281,6 +282,7 @@ export function diagnose(
             persistTacticalPlanMemory: false,
             corpAgendaProbe,
           }),
+          trial,
         )
       : undefined;
   // Diagnostic comparison only: leave both changed Fachmodule active and

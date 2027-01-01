@@ -21,6 +21,7 @@ import type { AiDecisionInputWithDeckCapabilities } from "../runtime/ai-decision
 import { remoteCapacity } from "../corp/scoring-remote/scoring-remote-sites";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import type { CorpPositionOutlook } from "../plans/corp-position-search";
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import type { HoldWindows } from "./corp-agenda-hq";
 import {
   scoreDelayOnInstall,
@@ -527,6 +528,57 @@ function quoteFort(
       (c) => c !== best && c.status !== "open",
     ),
   };
+}
+
+// A trial values one newly protected, usable slot, not the number of forts.
+// The source must still be in hand. This is no forecast of a payout or score.
+export function trialFortUse(
+  input: AiDecisionInput,
+  origin: End,
+  end: End,
+  windows: HoldWindows,
+  installs: readonly FortPlacement[],
+) {
+  const close = windows.get(end);
+  if (!close?.complete || !end.attack || end.agendas || end.ice <= origin.ice)
+    return;
+  const v = close.projectedView;
+  if (v.own.corpEndTurnCreditObligation?.creditsDue ||
+      restrictedRezSource(v) || v.own.corpCreditGainDebt ||
+      !v.own.corpFutureFlexibleClicks?.[0] || !scoringTurns(v) ||
+      v.own.gripOrHq.length > v.own.maxHandSize)
+    return;
+  const candidates = iceForts(v).filter(site =>
+    site.ice.some(c => installs.some(a => a.source === c.instanceId)) &&
+    remoteCapacity(v, site) === "vacant");
+  if (!candidates.length) return;
+  const current: AiDecisionInput = {
+    ...input, playerView: { ...v, legalActions: [], publicEvents: [] },
+    legalActions: [], eventTail: [],
+  };
+  if (priorFortObstacle(current, origin, windows)) return;
+  const eligible = end.defenseBudget && new Set(end.defenseBudget.eligible);
+  for (const site of candidates) {
+    const target = input.playerView.servers.some(s => s.id === site.id)
+      ? site.id : "new_remote";
+    const slot = fortWindow(input, current, site, installs, eligible);
+    if (slot.status !== "protected" || !slot.added) continue;
+    for (const card of v.own.gripOrHq) {
+      if (!card.known || (card.type !== "agenda" && card.type !== "asset")) continue;
+      const install = input.legalActions.find(a =>
+        a.type === "install_card" && a.source === card.instanceId &&
+        a.payload?.placement === "root" && a.payload.serverId === target &&
+        !a.payload.rootReplacement);
+      if (!install || actionClickCost(install) !== 1 ||
+          install.costs.some(c => Object.keys(c).some(
+            key => key !== "clicks" && key !== "credits",
+          ))) continue;
+      const cost = actionCreditCost(install);
+      if (cost > slot.funds) continue;
+      return { site: site.id, use: card.type, jointRez: slot.jointRez,
+        installCredits: cost, value: 24 };
+    }
+  }
 }
 
 // One origin for every completed path, independent of the recommending

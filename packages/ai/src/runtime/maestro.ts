@@ -106,12 +106,17 @@ export function bindPlanForecast(input: Input, quote: ForecastQuote) {
   return { forecast, review };
 }
 
+export type MaestroTrial = "A" | "B" | "C" | "D";
+
 export function maestroDecisionOptions(
   input: Input,
   quote: MaestroQuote,
   preview: IcePreview,
+  trial: MaestroTrial = "A",
 ): AiDecisionRuntimeOptions {
   if (!isMaestroWindow(input)) throw Error("maestro:wrong_window");
+  if (trial !== "A" && input.profileId !== "corp-maestro-v0.1-hard")
+    throw Error("maestro:trial_profile");
   const { forecast, review } = bindPlanForecast(input, quote);
   const context = quote({ kind: "context" });
   if (
@@ -125,6 +130,8 @@ export function maestroDecisionOptions(
     { forecast, review },
     preview,
     context.searchMethod,
+    false,
+    trial,
   );
   return {
     corpAgendaProbe: { strategy },
@@ -141,6 +148,7 @@ export function prepareMaestroSearch(
   preview: IcePreview,
   searchMethod?: CorpSearchMethod,
   captureRezScenarios = false,
+  trial: MaestroTrial = "A",
 ) {
   const strategy: CorpStrategyProbe = {
     independentActions: {
@@ -180,6 +188,7 @@ export function prepareMaestroSearch(
         review(false, maestroPlanCompetition.developmentDiscount, true),
         maestroPlanCompetition,
         captureRezScenarios,
+        trial,
       ),
     },
   };

@@ -33,7 +33,7 @@ class RecordingPool extends AiDecisionWorkerPool {
   }
 }
 
-async function play(workers?: AiDecisionWorkerPool, maestro = false) {
+async function play(workers?: AiDecisionWorkerPool, maestro = false, trial = false) {
   const directory = maestro
     ? mkdtempSync(join(tmpdir(), "meister-private-trace-"))
     : undefined;
@@ -54,6 +54,7 @@ async function play(workers?: AiDecisionWorkerPool, maestro = false) {
       mode: "ai_vs_ai",
       aiPacingMode: "manual",
       ...(maestro ? { corpAiVariant: "maestro" as const } : {}),
+      ...(trial ? { corpDifficulty: "hard" as const } : {}),
       aiTraceMode: "detailed",
       seed: SEED,
     });
@@ -79,6 +80,8 @@ async function play(workers?: AiDecisionWorkerPool, maestro = false) {
       });
       if (maestro && trace.traceJson.privateMaestroReceipt) {
         const receipt = trace.traceJson.privateMaestroReceipt;
+        if (trial) expect(receipt).toMatchObject({ trial: "D" });
+        else expect(receipt).not.toHaveProperty("trial");
         expect(receipt).toMatchObject({
           matchId: match.matchId,
           stateVersion: event.stateVersionBefore,
@@ -123,6 +126,19 @@ async function play(workers?: AiDecisionWorkerPool, maestro = false) {
 }
 
 describe("AI input in the decision worker", () => {
+  it("applies the local hard Maestro trial in both decision paths", async () => {
+    vi.stubEnv("NETGRID_DEPLOYMENT_PROFILE", "local");
+    vi.stubEnv("NETGRID_MAESTRO_TRIAL", "D");
+    const workers = new RecordingPool(1);
+    try {
+      const direct = await play(undefined, true, true);
+      expect(await play(workers, true, true)).toEqual(direct);
+    } finally {
+      workers.close();
+      vi.unstubAllEnvs();
+    }
+  }, 120_000);
+
   it("uses Maestro for the Corporation alone and makes identical moves on the worker", async () => {
     const direct = await play(undefined, true);
     const workers = new RecordingPool(1);
