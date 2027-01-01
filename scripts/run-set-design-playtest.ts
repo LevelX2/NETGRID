@@ -9,7 +9,12 @@
  * never re-simulated. Changing a job/source/deck binding requires a new assignment.
  */
 import { execFileSync } from "node:child_process";
-import { workDirectories } from "./netgrid-work.mjs";
+import { DatabaseSync } from "node:sqlite";
+import {
+  backupEvidenceRegistry,
+  exportEvidenceSnapshot,
+  registryCheck,
+} from "./lib/ai-selfplay-evidence-registry.mjs";
 import {
   closeSync,
   existsSync,
@@ -105,6 +110,45 @@ export function sameRegistryEvidence(
     isDeepStrictEqual(leftEvidence, rightEvidence)
   );
 }
+// Verify the same closed snapshot that will be published, while the
+// shared writer lock still excludes the next backup.
+export async function savePlaytestEvidence(
+  databasePath: string,
+  jobId: string,
+  pairingIds: string[],
+  exported: Record<string, unknown>,
+) {
+  const db = new DatabaseSync(databasePath, { readOnly: true });
+  try {
+    let proof:
+      | { backupCheck: ReturnType<typeof registryCheck>; backupSha256: string }
+      | undefined;
+    const backup = await backupEvidenceRegistry(db, undefined, {
+      async verify(copy, file) {
+        const snapshot = exportEvidenceSnapshot(copy, pairingIds);
+        requireFact(
+          sameRegistryEvidence(JSON.parse(JSON.stringify(snapshot)), exported),
+          "REGISTRY_BACKUP_MISMATCH",
+          jobId,
+        );
+        const backupCheck = registryCheck(copy);
+        requireFact(
+          isDeepStrictEqual(backupCheck.integrity, ["ok"]) &&
+            backupCheck.foreignKeyIssues.length === 0 &&
+            !backupCheck.activeJobs.some((job) => job.job_id === jobId),
+          "REGISTRY_BACKUP_INTEGRITY",
+          jobId,
+        );
+        proof = { backupCheck, backupSha256: await hashFile(file) };
+      },
+    });
+    if (!proof) throw Error("REGISTRY_BACKUP_PROOF_MISSING");
+    return { backup, ...proof };
+  } finally {
+    db.close();
+  }
+}
+
 type StoredGame = {
   schemaVersion: "netgrid.set-design-playtest-game.v1";
   binding: CaptureBinding;
@@ -600,22 +644,6 @@ export async function runPlaytest(options: PlaytestRunOptions): Promise<{
       ["complete-job", "--job-id", assignment.jobId, "--status", "completed"],
       state.databasePath,
     );
-    const managed =
-      !options.registryDb && workDirectories({ cwd: root, optional: true });
-    const backup: string = registryCommand(
-      root,
-      managed
-        ? ["backup"]
-        : [
-            "backup",
-            "--output",
-            resolve(
-              dirname(state.databasePath),
-              "backups/ai-selfplay-evidence-latest.sqlite",
-            ),
-          ],
-      state.databasePath,
-    ).outputPath;
     const checks = registryCommand(
       root,
       ["check", "--json"],
@@ -636,38 +664,17 @@ export async function runPlaytest(options: PlaytestRunOptions): Promise<{
       "REGISTRY_JOB_NOT_CLOSED",
       assignment.jobId,
     );
-    const backupExport = registryCommand(
-      root,
-      ["export", "--pairings", Object.values(state.pairings).join(",")],
-      backup,
-    );
-    requireFact(
-      sameRegistryEvidence(backupExport, exported),
-      "REGISTRY_BACKUP_MISMATCH",
-      backup,
-    );
-    const backupCheck = registryCommand(
-      root,
-      ["check", "--json"],
-      backup,
-      true,
-    );
-    requireFact(
-      isDeepStrictEqual(backupCheck.integrity, ["ok"]) &&
-        backupCheck.foreignKeyIssues?.length === 0 &&
-        !backupCheck.activeJobs?.some(
-          (job: any) => job.job_id === assignment.jobId,
-        ),
-      "REGISTRY_BACKUP_INTEGRITY",
-      backup,
+    const proof = await savePlaytestEvidence(
+      state.databasePath,
+      assignment.jobId,
+      Object.values(state.pairings),
+      exported,
     );
     atomicJson(resolve(output, "registry-closure-proof.json"), {
       jobId: assignment.jobId,
       pairings: state.pairings,
       check: checks,
-      backupCheck,
-      backup,
-      backupSha256: await hashFile(backup),
+      ...proof,
       ownBundlesMatchBackup: true,
     });
     state.status = "completed";

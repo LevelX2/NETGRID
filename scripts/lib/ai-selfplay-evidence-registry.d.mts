@@ -182,8 +182,12 @@ export function openEvidenceRegistry(databasePath: string): {
 };
 export function backupEvidenceRegistry(
   db: DatabaseSync,
-  outputPath: string,
-): Promise<void>;
+  outputPath?: string,
+  options?: {
+    additional?: boolean;
+    verify?: (copy: DatabaseSync, path: string) => void | Promise<void>;
+  },
+): Promise<string>;
 export function applySchema(db: DatabaseSync): void;
 export function withImmediateTransaction<T>(db: DatabaseSync, work: () => T): T;
 export function registerJob(db: DatabaseSync, input: RegistryJob): void;

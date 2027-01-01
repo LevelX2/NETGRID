@@ -124,7 +124,7 @@ if (import.meta.main) {
   const { execFileSync } = await import("node:child_process");
   const { DatabaseSync } = await import("node:sqlite");
   const { workDirectories } = await import("../netgrid-work.mjs");
-  const { rollBackup } = await import("./rolling-backup.mjs");
+  const { backupEvidenceRegistry } = await import("../lib/evidence-backup.mjs");
   const primary = resolve(
     execFileSync(
       "git",
@@ -144,14 +144,14 @@ if (import.meta.main) {
   const file = lstatSync(path);
   if (!file.isFile() || file.nlink !== 1 || realpathSync.native(path) !== path)
     throw Error("registry_path_invalid");
-  const dir = workDirectories().backups.aiEvidence;
+  workDirectories(); // Check the configured backup location before compaction.
   const db = new DatabaseSync(path, { timeout: 15000 });
   try {
     db.exec("PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL");
     const result = compactRegistry(db);
-    const copy = await rollBackup(db, dir, (candidate) =>
-      verifyContents(candidate, result.hash),
-    );
+    const copy = await backupEvidenceRegistry(db, undefined, {
+      verify: (candidate) => verifyContents(candidate, result.hash),
+    });
     const checkpoint = db.prepare("PRAGMA wal_checkpoint(TRUNCATE)").get();
     console.log(
       JSON.stringify({
