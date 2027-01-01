@@ -6,6 +6,7 @@ import type {
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import { getLegalActions, quoteSingleHqIcePlacement } from "../legal-actions";
+import type { ForecastDiscard } from "./corp-discard-risk-window";
 import { projectCorpActionRisk } from "./corp-action-risk-projection";
 import {
   projectCorpBoard,
@@ -149,6 +150,7 @@ export function createCorpTurnForecast(
   // Optional private index owned by the issuer of this forecast. Nothing on
   // a returned step, option or view grants access to the underlying state.
   positions?: WeakMap<CorpTurnStep, GameState>,
+  selectDiscard?: ForecastDiscard,
 ): CorpTurnForecast {
   const version = state.stateVersion;
   let roots: LegalAction[] | undefined;
@@ -178,7 +180,7 @@ export function createCorpTurnForecast(
     start(id) {
       const action = current().find((a) => a.actionId === id);
       if (!action) throw Error("corp_turn_forecast:unbound_head");
-      return forecastStep(state, action, 1, includeIncome, positions);
+      return forecastStep(state, action, 1, includeIncome, positions, undefined, false, selectDiscard);
     },
   };
 }
@@ -191,6 +193,7 @@ function forecastStep(
   positions: WeakMap<CorpTurnStep, GameState> | undefined,
   knowledge?: KnownCards,
   accelerated = false,
+  selectDiscard?: ForecastDiscard,
 ): CorpTurnStep {
   if (action.type === "draw_card")
     return { known: false, reason: "information_boundary" };
@@ -207,6 +210,7 @@ function forecastStep(
   let closing: GameState | undefined;
   const purpose = includeIncome ? "comparison" : "forecast";
   const q = projectCorpActionRisk(state, action, purpose, knowledge, {
+    ...(selectDiscard ? {selectDiscard} : {}),
     transition: (after, actions, known) => {
       terminal = after.winner !== null;
       if (
@@ -303,6 +307,7 @@ function forecastStep(
               positions,
               known,
               extended,
+              selectDiscard,
             ),
         });
         ordering.push({ id: a.actionId, option: continuations.at(-1)! });

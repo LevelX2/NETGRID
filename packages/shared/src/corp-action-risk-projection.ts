@@ -59,6 +59,14 @@ export type CorpRunnerWindowRiskProjection =
   | Readonly<{
       complete: true;
       additionalActions: 2;
+      /** Private comparison after the Hand owner assessed this exact batch.
+       * The actual choice is rebound at execution. Not a public action quote. */
+      plannedDiscardCount: number;
+      projectedView: Omit<PlayerView, "legalActions" | "publicEvents">;
+    }>
+  | Readonly<{
+      complete: true;
+      additionalActions: 2;
       /** Risk-only representative of every native single discard. No option
        * is selected for execution. Hand re-evaluates the actual choice. */
       equivalentNonAgendaDiscards: readonly string[];

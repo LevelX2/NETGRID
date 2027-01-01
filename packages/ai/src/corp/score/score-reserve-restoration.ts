@@ -8,7 +8,16 @@ import { corpFundedCentralProtectionReserve } from "../defense/corp-server-prote
 import { corpSpendConsumesKnownCentralRezReserve } from "../defense/corp-defense-domain-signals";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { corpExactCurrentBasicLiquidCreditAction } from "../economy/economy-domain-signals";
-import { corpScoredAgendaFreeRezProfile } from "../../runtime/corp-canonical-card-facts";
+import { agendaScoreWinsMatch } from "../../runtime/visible-agenda-facts";
+import { openTerminalTax } from "../defense/score-open-tax";
+import {
+  protectedScoreShuffle,
+  scoreShuffleAlternatives,
+} from "../defense/score-shuffle-protection";
+import {
+  corpScoredAgendaFreeRezProfile,
+  corpScoredAgendaHqShuffleProfile,
+} from "../../runtime/corp-canonical-card-facts";
 import {
   fixedScoreRezTarget,
   scoredFreeRezCoversCentralReserve,
@@ -110,6 +119,61 @@ export function withCorpSameTurnScoreDefenseReserve(
     project.terminalScore
   )
     return project;
+  // A pre-existing claim can disappear between two steps as cash is spent.
+  // Continue to compare the reachable inventories until the score window.
+  const shuffle = corpScoredAgendaHqShuffleProfile(project.agendaDefinitionId);
+  const fixed = project.sameTurnConversionResourceCost;
+  if (
+    input.profileId === "corp-maestro-v0.1-hard" &&
+    shuffle &&
+    project.agendaInstanceId &&
+    fixed &&
+    fixed.clicks <= input.playerView.own.clicks &&
+    fixed.credits <= input.playerView.own.credits &&
+    !project.sameTurnFundingActionIds &&
+    fixed.stateVersion === input.playerView.stateVersion
+  ) {
+    const before = input.playerView.own.credits - fixed.credits;
+    const horizon = project.sameTurnConversionCreditHorizon;
+    if (
+      !horizon ||
+      (horizon.stateVersion === fixed.stateVersion &&
+        horizon.creditsBeforeScorePayout === before)
+    ) {
+      const view = input.playerView;
+      const scored = {
+        ...input,
+        playerView: {
+          ...view,
+          own: {
+            ...view.own,
+            agendaPoints: view.own.agendaPoints + project.agendaPoints,
+          },
+        },
+      };
+      const available = view.own.gripOrHq
+        .filter(
+          (c) =>
+            c.known && c.type === "agenda" && !agendaScoreWinsMatch(scored, c),
+        )
+        .map((c) => c.instanceId)
+        .sort();
+      const lines = scoreShuffleAlternatives(
+        input,
+        project.agendaInstanceId,
+        shuffle.creditPerAgendaPoint,
+        before,
+        available,
+      );
+      const scoreShuffle = protectedScoreShuffle(lines);
+      if (scoreShuffle)
+        return {
+          ...project,
+          scoreShuffle,
+          evidenceCode: `${project.evidenceCode}:score_shuffle_defense:${scoreShuffle.reserved}`,
+        };
+    }
+  }
   const reserve = corpFundedCentralProtectionReserve(
     input,
     project.agendaInstanceId,
@@ -260,6 +324,29 @@ export function withCorpSameTurnScoreDefenseReserve(
           evidenceCode: `corp_same_turn_score_joint_defense_funding:${gap}:${reserve}`,
         };
     }
+  }
+  if (
+    project.agendaInstanceId &&
+    cost &&
+    cost.clicks <= input.playerView.own.clicks &&
+    cost.credits <= input.playerView.own.credits &&
+    cost.stateVersion === input.playerView.stateVersion &&
+    !reserve &&
+    consumesTerminalTax &&
+    !shuffle &&
+    project.agendaPoints > 0
+  ) {
+    const taxTrade = openTerminalTax(
+      input,
+      project.agendaInstanceId,
+      endCredits,
+    );
+    if (taxTrade)
+      return {
+        ...project,
+        taxTrade,
+        evidenceCode: `${project.evidenceCode}:score_open_terminal_tax:${taxTrade.perRun}`,
+      };
   }
   return {
     ...project,

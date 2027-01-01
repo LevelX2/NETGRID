@@ -65,6 +65,7 @@ export function standardSnapshot(
   id: string,
   campaign = 523,
   agendaSwap?: { from: number; to: number },
+  expectedVersion = "1.1.0",
 ) {
   const deck = standardDeckCatalog.decks.find((d) => d.standardDeckId === id)!;
   const profile = classicFormatProfile("unlimited");
@@ -104,7 +105,7 @@ export function standardSnapshot(
     createdAt: "2026-12-28T00:00:00Z",
     updatedAt: "2026-12-28T00:00:00Z",
   };
-  expect(deck.version).toBe("1.1.0");
+  expect(deck.version).toBe(expectedVersion);
   return createDeckSnapshot(
     editable,
     { cardsById, profile },

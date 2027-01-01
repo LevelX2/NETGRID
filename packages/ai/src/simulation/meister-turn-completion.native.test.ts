@@ -87,7 +87,7 @@ it.each(["Oldboy", "Maestro"] as const)(
 );
 
 it.each([false, true])(
-  "measures a last credit through exactly one equivalent discard only (HQ agenda %s)",
+  "separates equivalent discards from the hand owner's measured selection (HQ agenda %s)",
   (agenda) => {
     const state = lastClick(agenda);
     const original = hashState(state);
@@ -113,19 +113,20 @@ it.each([false, true])(
         complete: false,
         reason: "pending_resolution",
       });
-      expect(path.stop).toBe("pending_resolution");
-      expect(row).not.toHaveProperty("value");
-      return;
+      // The unbound Engine quote stays open. Maestro obtains the actual
+      // batch through Hand and can compare the surviving cards.
+      expect(path.after.hand).toMatchObject({ size: 5, discards: 0 });
+    } else {
+      expect(forecast.runnerWindow).toMatchObject({
+        complete: true,
+        additionalActions: 2,
+        equivalentNonAgendaDiscards: state.corp.hq,
+      });
     }
     expect(row.reason).toBe("priced");
     expect(path).toMatchObject({
       stop: "turn_complete",
       after: { window: "measured", free: state.corp.credits + 1 },
-    });
-    expect(forecast.runnerWindow).toMatchObject({
-      complete: true,
-      additionalActions: 2,
-      equivalentNonAgendaDiscards: state.corp.hq,
     });
     expect(hashState(state)).toBe(original);
     const after = play(state, gain);

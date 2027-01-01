@@ -237,7 +237,7 @@ export function corpRunnerWindowProjectionIsBound(
           (view.specialZones?.setAside?.length ?? 0) === 0)
     );
   }
-  if (!before) return false;
+  if (!before || "plannedDiscardCount" in quote) return false;
   if (quote.additionalActions === 2) {
     const ids = quote.equivalentNonAgendaDiscards;
     const hand = before.own?.gripOrHq,

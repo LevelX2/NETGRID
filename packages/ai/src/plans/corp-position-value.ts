@@ -76,7 +76,11 @@ export function positionBoard(
   if (observe && next && risk)
     observe(observeAgendaWindow(input.playerView, next, risk));
   const own = v.own;
-  const hand = handPosition(v);
+  const retained =
+    window.complete && "plannedDiscardCount" in window
+      ? window.projectedView
+      : v;
+  const hand = handPosition(retained);
   const balance = economyBalance(own);
   const cash = balance.general;
   // The Runner window already reflects turn-end payments and expiration.
@@ -206,7 +210,7 @@ export function positionBoard(
             ...hand,
             placementCost:
               attack && (hand.agendas || agendas)
-                ? heldPlacementCost(input, v, free)
+                ? heldPlacementCost(input, retained, free)
                 : null,
           },
         }

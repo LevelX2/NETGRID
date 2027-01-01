@@ -12,7 +12,8 @@ import type { AiDeckStrategyDeckSnapshot } from "../deck-strategy-snapshot";
 import { hasPunishSource } from "../corp/punish/punish-outlook";
 import { withDecisionLocalCorpPunishRouteQuotes } from "../corp/punish/punish-route-quote-input";
 import { reviewPrefix } from "./maestro-review-prefix";
-import { buildCorpReview } from "./ai-decision-input";
+import { chooseAiAction } from "../ai-runtime-public-entrypoints";
+import { buildAiDecisionInput, buildCorpReview } from "./ai-decision-input";
 import type { AiDecisionInputWithDeckCapabilities as Input } from "./ai-decision-input-types";
 import { corpStrategyContext } from "../plans/corp-strategy-context";
 import { prepareBoundCorpDeck } from "../simulation/corp-deck-preparation";
@@ -103,7 +104,43 @@ export function createForecastQuote(
   )
     throw Error("maestro:input_binding");
   const positions = new WeakMap<CorpTurnStep, GameState>();
-  const forecast = createCorpTurnForecast(state, includeIncome, positions);
+  const forecast = createCorpTurnForecast(
+    state,
+    includeIncome,
+    positions,
+    includeIncome && input.profileId === "corp-maestro-v0.1-hard"
+      ? (discard) => {
+          const current = buildAiDecisionInput(discard, "corp", {
+            profileId: input.profileId,
+            difficulty: input.difficulty,
+            ownDeckSnapshot: deck,
+            decisionId: input.decisionId + ":discard:" + discard.stateVersion,
+            actionNumber:
+              input.actionNumber + discard.stateVersion - state.stateVersion,
+          });
+          const decision = chooseAiAction(current, {
+            persistTacticalPlanMemory: false,
+          });
+          const selection = decision.selectedChoices;
+          if (
+            !decision.actionId ||
+            typeof selection?.choiceId !== "string" ||
+            !Array.isArray(selection.selectedOptionIds) ||
+            !selection.selectedOptionIds.every(
+              (id): id is string => typeof id === "string",
+            )
+          )
+            throw Error("maestro:discard_selection");
+          return {
+            actionId: decision.actionId,
+            selectedChoices: {
+              choiceId: selection.choiceId,
+              selectedOptionIds: selection.selectedOptionIds,
+            },
+          };
+        }
+      : undefined,
+  );
   const options: { option: CorpTurnOption; head: string; path: number[] }[] =
     [];
   // A handle identifies one edge, including its entire native parent path.

@@ -6,14 +6,16 @@ welchen Verlust muss sie verhindern und welcher andere Siegweg bleibt offen?
 
 ## Arbeitsstand
 
-**Alle zehn Planmodule sind einzeln abgenommen. Die
-[gemeinsame Prüfung auf main](#gemeinsame-prüfung-auf-main) ist abgeschlossen.
-Die Freigabe steht wegen vier Lücken aus.** Zuerst bei *Personalabbau*
-die Auszahlung und den Schutz nach der Wertung gemeinsam prüfen.
-Die [Reihenfolge der Korrekturen](#was-vor-der-freigabe-fehlt) bestimmt
-die nächste Abnahme. Nach der Freigabe folgt die
+**Alle zehn Planmodule sind einzeln abgenommen.** Die
+[Nachprüfung der vier Übergaben](#nachprüfung-der-vier-übergaben)
+bestätigt die Korrekturen zu Auszahlung, Fortbau, Wertungsfrist und
+Abwurf. Sie bezieht TRQ 25 ein. Für die gemeinsame Freigabe gelten
+die [Abnahmekriterien](#gemeinsame-abnahme-aller-zehn-module).
+Danach folgt die
 [mehrzügige Siegplanung mit First Blood](#zusammenarbeit-mit-first-blood).
-Sie bestimmt, welche Fortschritte die [Bewertungsmatrix](#bewertungsmatrix-nach-der-modulabnahme)
+Dafür zuerst die [KI-Hints](#was-kartenhinweise-deckanalyse-und-spielplanung-entscheiden)
+an ausgewählten Kartenfamilien prüfen. Die Siegplanung bestimmt,
+welche Fortschritte die [Bewertungsmatrix](#bewertungsmatrix-nach-der-modulabnahme)
 erfassen muss. Die [neue Reihenfolge](#umsetzungsplan-für-maestro) gilt
 für die weitere Entwicklung. Der lokale [TRQ-Versuch](#vier-varianten-für-das-nächste-testspiel)
 läuft davon unabhängig.
@@ -36,7 +38,8 @@ Ortswahl bleibt der Preis für die verdrängte Quelle offen.
 Die [fünf Fälle aus TRQ 12](#fünf-prüfstellungen-aus-trq-12) und die
 [sechs aus TRQ 24](#sechs-prüfstellungen-aus-trq-24) sind nachgeprüft.
 Die [vier Prüfstellungen aus TRQ 25](#vier-prüfstellungen-aus-trq-25)
-ergänzen die noch offene gemeinsame Abnahme.
+ergänzen die Nachprüfung um Schutz, Kampagnen, Umleitung und
+Wertung vor dem letzten Pflichtzug.
 
 Auf die [Bestandsaufnahme](#bestandsaufnahme-der-zehn-module) folgten
 [Hand und Agenden](#einzelabnahme-von-hand-und-agenden),
@@ -209,7 +212,7 @@ benennen die betroffenen Module und die erforderlichen Gegenproben
 | Bestrafung planen · `corp.punish_campaign` · [Abgenommen](#einzelabnahme-der-bestrafungsplanung) `d122fb28dd` | Auslöser, Markierung, Trace, Zahlungsfolge, Klicks, Schaden und Prävention je Folge ausweisen. Gesicherte Siegwege von solchen trennen, die eine bestimmte Runner-Antwort voraussetzen. | Gleicher Einstieg, konkurrierende Verwendung, fehlende Mittel, Prävention und ein früherer Runner-Sieg sind geprüft. Die gewählte Folge erreicht den Ausführer mit den gebundenen Quellen und Zielen. |
 | Bestrafung ausführen · `corp.execute_punish_sequence` · [Abgenommen](#einzelabnahme-der-bestrafungsausführung) `7019cc7ae7` | Die gebundene Folge schrittweise ausführen. Aktuelle Quelle, Kosten, Ziel, Auswahl und Gültigkeit an den auftraggebenden Plan zurückmelden. | Gebot, Zielreihenfolge und tatsächliche Zahlungen sind geprüft. Nach einer legalen Antwort bestätigt die Kampagne den zweiten Treffer oder gibt den Sieganspruch frei. Eine unpassende Pflichtauswahl stoppt ohne Zielwechsel. |
 | Virusdruck · `corp.respond_to_virus_pressure` · [Abgenommen](#einzelabnahme-des-virusdrucks) `2e27434881` | Globale, lokale und gezielte Entfernung mit Aufschub vergleichen. Wirkung, Pflichtziehung, Aktionsschuld, Finanzierung und entgangene Wertung ausweisen. | Gleiche Markerzahl mit unterschiedlicher Wirkung, Erhaltung durch den Runner, Auswahl durch die Korp, Rettung bei null Klicks sowie rechtzeitige und zu teure Wertung sind geprüft. |
-| Zugabschluss · `corp.complete_turn` · [Abgenommen](#einzelabnahme-des-zugabschlusses) `80beaebb25` | Freie Aktionen, Aktivierungen, Restklicks, Zahlungen und Abwürfe im aktuellen und im erreichten Zustand ausweisen. Die Ausführung an die bestätigte Wahl binden. | Restklicks, kostenlose Wertung und Zusatzaktion, Zahlung, Abwurf, Kartenwirkung, Einbauverzicht und Zugwechsel sind geprüft. Unterschiedliche Abwurffolgen bleiben offen. |
+| Zugabschluss · `corp.complete_turn` · [Abgenommen](#einzelabnahme-des-zugabschlusses) `80beaebb25` | Freie Aktionen, Aktivierungen, Restklicks, Zahlungen und Abwürfe im aktuellen und im erreichten Zustand ausweisen. Die Ausführung an die bestätigte Wahl binden. | Restklicks, kostenlose Wertung und Zusatzaktion, Zahlung, Abwurf, Kartenwirkung, Einbauverzicht und Zugwechsel sind geprüft. Bei gemischter Hand prüft Maestro die konkrete Auswahl der Handplanung im erreichten Fenster. |
 
 Die letzte Spalte nennt unterscheidende Gegenproben. Für die Vollständigkeit
 zählt die [Abdeckung aller produktiven Wege](#umstellung-aller-zehn-planmodule)
@@ -857,15 +860,25 @@ zeigte, dass lokale Punkte und Ränge den Preis der vorgelegten Wege
 nicht bestimmten. Sie ließ offen, welche Wege die Vorauswahl
 ausschloss und ob unterwegs ein Ziel oder eine Fachauskunft verloren
 ging. Deshalb beginnt die Prüfung bei der Entstehung der Alternativen.
+Das [Erfolgskriterium für neue Decks](#erfolgskriterium-für-neue-decks)
+verbindet die sechs Schritte.
 
 | Reihenfolge | Ergebnis, bevor es weitergeht |
 | --- | --- |
 | 1. [Gemeinsame Abnahme abschließen](#gemeinsame-abnahme-aller-zehn-module) | Alle zehn Module liefern auf demselben Stand die ausführbaren Alternativen und ihre Folgen, auch über Zugwechsel, bei konkurrierenden Plänen und nach neuer Information. |
-| 2. [Deckstrategie und mehrzügige Siegplanung konkretisieren](#zusammenarbeit-mit-first-blood) | Maestro kann aus dem eigenen Deck mehrere Wege zum Sieg ableiten, ihre Fristen und Engpässe vergleichen und begründen, wann er den Plan fortsetzt oder wechselt. |
-| 3. Fehlende Informationen zunächst neutral erfassen | Für dieselben Angebote die Folgen für jeden aussichtsreichen Siegweg mit Gewicht null ausweisen. Die freie Wahl muss bei reiner Erfassung gleich bleiben. |
-| 4. [Bewertungsmatrix vervollständigen](#bewertungsmatrix-nach-der-modulabnahme) | Die wesentlichen Unterschiede für den eigenen Abschluss und die Gefahr eines gegnerischen Siegs sind messbar. Lücken und Überschneidungen sind benannt. Jede Wirkung zählt einmal. |
-| 5. [Gewichte abstimmen](#strategische-bewertung-an-gegenfällen-prüfen) | Moderate Ausgangswerte über mehrere Deckstrategien und Gegenfälle prüfen. Die erste veränderte Wahl und ihre tatsächliche Folge erklären. |
-| 6. Suche und Ausführung optimieren | Bei gleicher Bewertung zeigen, welche spielbaren Wege die Suche erreicht und welche Folge tatsächlich ausgeführt wird. Suchgrenze, neue Information, zulässige Neuplanung und verlorene Bindung auseinanderhalten. Antwortzeiten am neuen Stand prüfen. |
+| 2. Syntax und Qualität der [KI-Hints](#was-kartenhinweise-deckanalyse-und-spielplanung-entscheiden) festlegen | Die vorhandenen Hinweise und ihre Verwendung sind erfasst. Für allgemeine Karteneigenschaften gibt es ein gemeinsames, prüfbares Vokabular. Die Hinweise bleiben beim Deckwechsel gleich. Mechanisch ableitbare Angaben kommen aus den Kartenregeln. |
+| 3. An ausgewählten Kartenfamilien erproben | [Weltherrschaft, Projektberater und Silberstreif-Protokoll](#trq-12-als-beispiel-für-die-siegplanung) prüfen Beschleunigung und einen zweiten Anlauf. [Sirene, Erdferkel und Walls](#von-den-ki-hints-zur-deckstrategie-am-beispiel-der-sirene) prüfen Umleitung und dauerhaften Schutz. Die [Braindance-Kampagne](#zwei-braindance-kampagnen) prüft, wie lange eine Investition Erträge bringt. Für jede Familie ist belegt, wann ein Partner hilft und wann sein Vorteil entfällt. |
+| 4. [First Blood mit der mehrzügigen Siegplanung verbinden](#vom-eigenen-deck-zum-nächsten-klick) | First Blood begründet aus der eigenen Liste mögliche Siegwege, Partner, Ersatz und Engpässe. Maestro prüft die verfügbaren Mittel und Fristen in der Partie. Er kann erklären, weshalb er einen Weg vorbereitet, fortsetzt, wechselt oder aufgibt. |
+| 5. [Bewertungsmatrix vervollständigen](#bewertungsmatrix-nach-der-modulabnahme) | Die Folgen für den eigenen Abschluss und die gegnerische Sieggefahr sind für dieselben Angebote vergleichbar. Fehlende Merkmale zuerst mit Gewicht null erfassen. Dabei bleibt die Wahl gleich. Lücken benennen und jede Wirkung nur einmal zählen. |
+| 6. [Gewichte mit Spielanalysen und Selbstspiel abstimmen](#strategische-bewertung-an-gegenfällen-prüfen) | Moderate Ausgangswerte über mehrere Deckfamilien und Gegenfälle prüfen. Die erste veränderte Entscheidung und ihre Folgen am Brett erklären. An unabhängigen Starts prüfen, ob sich die Verbesserung überträgt. |
+
+**Suche und Ausführung getrennt prüfen.** Bei festen Gewichten feststellen,
+welche spielbaren Wege die Suche erreicht und welche Folge Maestro
+tatsächlich ausführt. Suchgrenze, neue Information, zulässige Neuplanung
+und verlorene Bindung auseinanderhalten. Antwortzeiten mitmessen.
+So bleibt bei einer Fehlentscheidung nachvollziehbar, ob Kartenwissen,
+Deckanalyse, Planung, Suche, Bewertung oder Ausführung die Ursache war.
+Ein [späteres Lernverfahren](#phase-e--lernen) kann auf diesen Befunden aufbauen.
 
 Erst bei belegter Wirkung in Entwicklungsstellungen über [Umfang und Zweck eines Spielvergleichs](#wann-lohnt-sich-eine-größere-serie) entscheiden. Eine große Serie setzt einen eigenen Auftrag voraus.
 Der [lokale Versuch A bis D](#vier-varianten-für-das-nächste-testspiel)
@@ -878,6 +891,31 @@ und Gegenproben bleiben nutzbar. Die Arbeitsfolge oben gilt ab jetzt.
 Die [parallelen Fachfragen](#parallele-fachfragen-der-corp-bots) behalten
 ihre eigenen Aufträge. Dieser Plan erteilt keine Freigabe zur Umsetzung,
 Integration oder Simulation.
+
+### Erfolgskriterium für neue Decks
+
+**Maestro soll ein neu zusammengestelltes Corp-Deck aus unterstützten
+Karten sinnvoll spielen können, ohne dass jemand für diese Liste eine
+Spielanweisung hinterlegt.** Die drei Kartenfamilien aus Schritt 3
+dienen der Entwicklung. Für den Nachweis neue Listen zurückhalten,
+die bei der Auswahl der Hinweise und Gewichte unbenutzt bleiben.
+Deckname, Listen-ID, redaktionelle Anleitung und eigens hinterlegte
+Eröffnungen oder Kartenprioritäten dürfen die Lösung nicht vorgeben.
+
+| Prüfung | Woran die Übertragung erkennbar ist |
+| --- | --- |
+| Liste verstehen | First Blood nennt einen durch die Karten belegten Siegweg, die dafür benötigten Funktionen und fehlende Voraussetzungen. Bei mehreren plausiblen Wegen bleibt die Wahl offen. Eine bloße Umbenennung ändert den Befund nicht. |
+| Plan ausführen | Aus der jeweiligen Corp-Sicht lässt sich der Weg vom Deckbefund über konkrete Vorbereitungen bis zur ersten erreichbaren Wertung oder einem begründeten Planwechsel verfolgen. Maestro nutzt legale Angebote und kann die gewählte Folge rechtzeitig bezahlen. |
+| Auf Veränderungen reagieren | Bei gleichen Kartenhinweisen einen wichtigen Partner in der Liste durch eine funktionale Alternative ersetzen und separat ohne Ersatz entfernen. Danach bei unveränderter Liste nur die Spielsituation ändern, etwa durch einen sichtbaren Brecher. Festhalten, welche Voraussetzung weiter gilt, welche entfällt und ob die Reaktion dazu passt. |
+
+Für jede Prüfliste vorab festhalten, welche Entscheidungen den Plan
+erkennen lassen und welche Gegenbeispiele ihn widerlegen würden.
+Diese Erwartungen bleiben außerhalb der Bot-Eingabe. Wird eine Liste
+für Nacharbeit verwendet, zählt sie künftig zur Entwicklung.
+Eine einzelne gewonnene Partie genügt als Nachweis ebenso wenig wie
+ein korrekt erkanntes Deckprofil ohne passende Spielzüge. Für Aussagen
+zur Spielstärke gelten die [Voraussetzungen für einen neuen Spielvergleich](#voraussetzungen-für-einen-neuen-spielvergleich).
+Die [Schlussgruppe](#umfang-und-trennung-der-schlussgruppe) bleibt unberührt.
 
 ### Bestandsaufnahme der zehn Module
 
@@ -1605,10 +1643,12 @@ sind, das Modul als abgenommen führen.
 
 ### Gemeinsame Abnahme aller zehn Module
 
-Der [Prüflauf auf `132a7c0646`](#gemeinsame-prüfung-auf-main) hat vier
-offene Übergaben ergeben. Bei der Wiederholung zuerst die betroffenen
-Fälle und Gegenfälle auf demselben korrigierten Stand nachprüfen.
-Für unveränderte Pfade bleiben die Belege gültig.
+Der [Prüflauf auf `132a7c0646`](#gemeinsame-prüfung-auf-main) ergab vier
+offene Übergaben. Die [Nachprüfung](#nachprüfung-der-vier-übergaben)
+dokumentiert die Korrekturen und die geänderten freien Wahlen.
+Für unveränderte Pfade bleiben die Belege gültig. Die noch offenen
+strategischen Preise für Quellenverlust, Fortnutzung und Risiko gehören
+in die Siegplanung und den anschließenden Vergleich.
 
 **Die gemeinsame Abnahme sichert die Alternativen für die
 [mehrzügige Siegplanung](#zusammenarbeit-mit-first-blood).** Alle Fälle auf demselben
@@ -2156,6 +2196,9 @@ erfassen, dann gegen die vorhandenen Beiträge für Risiko, Geld und
 Wertungszeit abgleichen. Bereits erfasste Folgen nur einmal zählen.
 Die Varianten sind offene Prüfaufträge. Die Partie allein begründet
 keinen pauschalen Bonus für gerezztes ICE.
+Bei der [Sirene](#von-den-ki-hints-zur-deckstrategie-am-beispiel-der-sirene)
+zusätzlich prüfen, wie der Schutz eines Forts die Zugriffskosten an
+anderen Orten beeinflusst.
 
 ### Voraussetzungen für einen neuen Spielvergleich
 
@@ -3330,6 +3373,31 @@ das [strategische Gedächtnis und die bisherigen Kampagnen](#wie-weit-die-planun
 bilden den Ausgangspunkt. Die folgende durchgängige Planung ist vorgesehen.
 Das frühere FB-13 gehört zur Corp-Planung und zu Meister, FB-12 zur Runner-Planung.
 
+### Was Kartenhinweise, Deckanalyse und Spielplanung entscheiden
+
+**KI-Hints enthalten ausschließlich allgemeine Eigenschaften der Karte.**
+Für dieselbe Kartenfassung bleiben sie beim Wechsel der Deckliste gleich.
+Das gemeinsame Vokabular beschreibt mögliche Beiträge, Abhängigkeiten
+und Risiken. Regeln, Kosten und legale Aktionen liefert die Engine.
+Erst die Deckanalyse darf daraus Empfehlungen für eine bestimmte Liste
+ableiten. Ob Maestro eine Karte behält, ein Fort reserviert oder Geld
+ausgibt, entscheidet sich in der Partie.
+
+| Ebene | Beispiel aus [TRQ 12](#trq-12-als-beispiel-für-die-siegplanung) |
+| --- | --- |
+| KI-Hints | *Projektberater* beschleunigt die Entwicklung. Der Hinweis gilt auch in einem Deck ohne *Weltherrschaft*. |
+| First Blood | Aus Siegziel, passenden Karten und Kopien ergeben sich mögliche Abschlüsse, Ersatz, Engpässe und Finanzierungsbedarf. Drei Berater können eine bereits installierte *Weltherrschaft* in drei Klicks für 36 Credits zur Wertung bringen. Das *Silberstreif-Protokoll* kann nach einem Diebstahl einen weiteren Versuch finanzieren. |
+| Maestro | Welche dieser Wege sind mit den bekannten Karten, dem verfügbaren Geld und der verbleibenden Zeit erreichbar? Vor einem Abwurf prüft Maestro, ob dadurch ein Abschluss verloren geht und welche Alternative bleibt. |
+| [Bewertungsmatrix](#bewertungsmatrix-nach-der-modulabnahme) | Wie ändern sich frühester Wertungstermin, Finanzierungslücke und Zahl der gegnerischen Reaktionsfenster? Den Zeitgewinn nur einmal zählen. Die Rollenbezeichnung gibt keinen festen Kartenbonus. |
+
+**Gegenprobe für die Übergabe.** Zuerst bei unveränderten Kartenhinweisen
+die unterstützten Agenden in der Liste austauschen. First Blood muss
+neu begründen, wofür und wie dringend die Berater gebraucht werden.
+Dann dieselbe Liste behalten und in der Partie nur das verfügbare Geld
+von 36 auf 35 Credits senken. Ohne weitere Geldquelle oder Rabatt
+entfällt der beschriebene Abschluss in drei Klicks. Die Deckstrategie
+bleibt eine mögliche Grundlage für einen späteren Versuch.
+
 ### Vom eigenen Deck zum nächsten Klick
 
 1. **Vor Spielbeginn** ermittelt [First Blood](../deck-library/first-blood/first-blood.md#zuständigkeiten)
@@ -3410,6 +3478,104 @@ Pflichtzügen der Geldklick bei 124 selbst gegen einen passiven Runner die
 letzte Chance kostet. Gegen einen direkten Angriff bleibt der Einbau
 gefährdet. Zu jedem Planwechsel die geänderte Voraussetzung nennen und
 an einer anderen Deckfamilie prüfen, ob dieselbe Rechnung auch dort trägt.
+
+### Von den KI-Hints zur Deckstrategie am Beispiel der Sirene
+
+**KI-Hinweise sollen schon bei der Ermittlung der Deckstrategie helfen.**
+[First Blood](../deck-library/first-blood/first-blood.md#kartenfakten)
+verwendet heute Kartenregeln und strukturierte Hinweise. Der nächste
+Schritt ist, aus dem Zusammenspiel mehrerer Karten einen begründeten
+Plan für den eigenen Siegweg abzuleiten. Bei der *Sirene* lautet die
+Frage, ob sich ein eigenes Umleitungsfort lohnt, das wiederholt Angriffe
+von den Zentralen oder dem Wertungsfort fernhält.
+
+#### Was die Sirene heute erkennen lässt
+
+Die Kartendefinition `onr_proteus_074_siren.card-spec.ts` trennt
+Spielregeln und strategische Hinweise.
+
+- Die Engine liefert den verpflichtenden Rez beim Einbau für drei
+  Credits, die Umleitung zu Runbeginn für einen Credit auf das eigene
+  Fort, soweit möglich, und die Trashkosten von null. Nach einem
+  direkten Zugriff kann der Runner die *Sirene* kostenlos entfernen.
+- Die Planungshinweise ordnen die Karte dem Aufbau eines Wertungsforts
+  (`build_scoring_remote`) und der Strategie `corp.remote_scoring` zu.
+  Die Rolle `defensive_tool` ist als `remote_run_control` mit hoher
+  Sicherheit eingeordnet. Der Hint-Compiler leitet aus der Umleitungsfähigkeit unter
+  anderem Run-Umleitung (`run.corp_redirect`) und die Rolle als Köder
+  (`remote.bait`) ab.
+  Die Einstufung `remote_root_value: low` für den Kartenwert im Fort
+  ist getrennt von ihrem Nutzen für andere Forts zu prüfen.
+
+Die Einbauplanung in `start-run-redirect-install.ts` liest diese niedrige
+Einstufung nicht direkt. Sie prüft die Bedrohung
+einer Zentrale, den Einbau, das Geld für eine Umleitung und bestehende
+Reserven. Belegte oder für Wertung reservierte Plätze können hier
+ausscheiden. Für den Schutz des Zielforts zählt in `server-exposure.ts`
+nur, ob mindestens ein ICE aktiv ist.
+Kein ICE und mehrere finanzierbare, noch inaktive ICE ergeben jeweils
+null Schutzbeitrag. Ein schwaches und drei starke aktive ICE ergeben
+jeweils 1.000. Das ist eine lokale Rechengröße der Fortwahl. Aus ihr
+lässt sich kein allgemeines Gewicht für die Bewertungsmatrix ableiten.
+
+#### Wie First Blood und Maestro die Hinweise nutzen sollen
+
+1. **Karte beschreiben.** Als allgemeine, maschinenlesbare Hinweise
+   prüfen, welche anderen Ziele eine Karte schützt, wovon ihr
+   Fortbestand abhängt, ob Vorbereitung sinnvoll ist und wodurch
+   wiederholte Nutzung an Wert gewinnt. Bei der *Sirene* entscheiden
+   die Kosten eines direkten Runs und die mögliche weitere Umleitung
+   über den Nutzen zusätzlicher ICE-Schichten. Nur strategische
+   Deutungen in `planningAnnotations` ergänzen. Mechanisch ableitbare
+   Bedingungen einmal aus der [Kartenspezifikation](../central-card-specification-and-registry-target-state-2026-08-09.md)
+   gewinnen. Eine feste Mindestzahl an ICE wäre dafür ungeeignet.
+2. **Strategie aus der Liste ableiten.** In der [Standardliste](../../../data/decks/standard-deck-catalog-1.0.0.json)
+   *TRQ 25 – The Toughest-Walls Fortress – 1/15* stehen zwei *Sirenen*,
+   zehn Walls unter 13 ICE, ein *Erdferkel* und drei *Überlegene
+   Netzbarrieren*. First Blood soll daraus prüfen, ob wiederholte
+   Umleitung hinter Walls den Agendaweg unterstützt. *Erdferkel* kann
+   dort Worms sperren. Der Stärkebonus der Agenda setzt ihre Wertung
+   voraus. Kopien, verfügbare Ersatzkarten, Finanzierung, Konkurrenz
+   um ICE und Fortplätze sowie fehlende Partner bestimmen, wie gut die
+   Liste diesen Plan trägt. Die [Einordnung der Siegwege](../deck-library/first-blood/first-blood.md#siegwege)
+   soll die Belege und offenen Voraussetzungen nennen. Hohe Sicherheit
+   bei der Kartenrolle allein begründet noch keine Hauptstrategie.
+3. **Den Plan in der Partie prüfen.** Maestro vergleicht Soforteinbau,
+   vorherigen ICE-Aufbau, ein eigenes Umleitungsfort, direkte Verstärkung
+   des bedrohten Ziels und Verzicht. Die Planmodule liefern dazu die
+   ausführbaren Folgen. Ein freier Platz hinter wirksamer Abwehr kann
+   für die *Sirene* oder die nächste Agenda wertvoll sein. Beim
+   Wechsel des sichtbaren Rigs, nach einer Zahlung oder einem Angriff
+   den Bedarf neu prüfen. Auch ein einmaliger Einsatz kann genügen,
+   wenn er den entscheidenden Wertungszug sichert.
+4. **Folgen bewerten.** In der [Bewertungsmatrix](#bewertungsmatrix-nach-der-modulabnahme)
+   bis zur gleichen Wertungsfrist den direkten Angriff auf die *Sirene*,
+   den umgeleiteten Run und einen Folgeangriff getrennt betrachten.
+   Nach jedem Schritt festhalten, welche Zugriffe entfallen oder teurer
+   werden, welche Credits und Klicks beiden Seiten bleiben, ob die
+   *Sirene* noch nutzbar ist und welche eigene Wertung sich verschiebt.
+   Den [Nutzen des aktiven ICE](#zwei-prüfstellungen-zum-dauerhaften-nutzen-von-ice)
+   nur einmal anrechnen. Die strategische Rolle selbst gibt keine
+   Zusatzpunkte.
+
+**Prüfauftrag für die Übergabe.** Zuerst bei gleicher Liste die
+vorhandenen und die ergänzten Hinweise vergleichen. Festhalten, welche
+zusätzliche Beziehung First Blood erkennt und welche Frage Maestro
+deshalb vor dem ersten Einbau prüft. Danach in getrennten Listenvarianten
+die *Sirenen* durch Karten ohne Umleitung ersetzen oder den passenden
+Schutz verringern. Im ersten Fall entfällt dieser Weg, im zweiten kann
+er trotz derselben Kartenrolle schwächer werden. Das Ergebnis muss bei
+gleichem Inhalt und Regelkontext unabhängig vom Decknamen bleiben.
+
+An [TRQ 25, Entscheidungen 3 und 117](#sirene-und-die-wahl-des-forts)
+den Übergang von der Liste zur konkreten Wahl prüfen. Bei 3 fehlte
+das vorbereitete Fort. Bei 117 stand Fort 3 hinter einer bezahlbaren
+*Toughonium™-Mauer* zur Verfügung, war aber für die spätere Agenda
+vorgesehen. Jeweils nur eine Voraussetzung ändern, etwa die Reservierung,
+den sichtbaren Brecher oder das Geld für eine zweite Umleitung.
+Ausweisen, ob die Alternative angeboten, bis zur nächsten Nutzung
+verfolgt und im Vergleich unterscheidbar wird. Die neuen Merkmale
+zunächst mit Gewicht null erfassen. Diese Gegenproben stehen noch aus.
 
 <a id="vapor-ops-als-referenzfall-für-die-vorschau"></a>
 
@@ -4682,6 +4848,207 @@ Ausgangspunkt. Die Vorschau nennt den Gesamtwert. Weist der letzte
 Klick nur die Veränderung aus, ergibt erst die Summe aus Ausgangswert
 (`originValue`) und Veränderung den vergleichbaren Wert.
 
+### Nachprüfung der vier Übergaben
+
+**Die vier technischen Lücken aus der [gemeinsamen Prüfung](#was-vor-der-freigabe-fehlt)
+sind in den betroffenen Stellungen behoben.** Grundlage ist `e66ddd3263`
+mit den [Prüfstellungen aus TRQ 25](#vier-prüfstellungen-aus-trq-25).
+Geprüft wurde Maestro mit der normalen Bewertung A. Die aufgezeichneten
+Entscheidungen sind Ausgangspunkte. Die folgenden Ergebnisse stammen
+aus einzelnen Nachstellungen und gezielten Gegenproben. Sie beschreiben
+weder einen neuen Verlauf der Partien noch einen gemessenen Stärkegewinn.
+
+Für freie Klicks wurde die damalige Corp-Sicht mit den legalen
+Befehlen, Kosten und dem bisherigen Planstand nachgestellt. Reale
+Auswahlfenster und kontrollierte Änderungen an den Ausgangsstellungen
+sind gesondert geprüft. Der Hashvergleich gilt jeweils innerhalb der
+nachgespielten Folge. Die [synthetischen Tests](../../../packages/ai/src/simulation/meister-score-windows.native.test.ts)
+benötigen keine privaten Spielprotokolle. In der gezielten Testauswahl
+bestanden 102 KI-Fälle und 13 Engine-Fälle, Wiederholungen nur einmal
+gezählt. Die TypeScript-Prüfung der 47 betroffenen Dateien und die
+Strukturprüfungen für KI, Engine und Auswahlquellen waren fehlerfrei.
+
+#### 1. Wertung und verfügbare Abwehr
+
+Bei **TRQ 24** baut Maestro in den Entscheidungen **69, 75, 81 und 87** jeweils
+*Personalabbau* ein, aktiviert *Niederlassung Chicago*, legt zwei
+Marker auf diese Agenda, entwickelt sie einmal und wertet sie für
+zwei Punkte. Erst dann entscheidet er, welche Agenden aus HQ er für
+die Auszahlung zurückmischt. Die vier Chancen schließen einander aus.
+
+| Entscheidung | Credits nach Auszahlung | Karten in F&E | Auswahl |
+| --- | ---: | ---: | --- |
+| 69 | 10 | 22 | beide übrigen Agenden |
+| 75 | 8 | 19 | *Überlegene Netzbarrieren* |
+| 81 | 10 | 17 | *Überlegene Netzbarrieren* |
+| 87 | 15 | 15 | die zweite Kopie von *Personalabbau* und *Überlegene Netzbarrieren* |
+
+Ab 87 wertet Maestro eine andere Kopie als in der früheren
+[Gegenprobe](#personalabbau-und-fortbelegung). Die Zielwahl bleibt bei
+derselben physischen Karte bis zur Wertung. Bei fünf statt sechs Credits,
+zwei statt drei Klicks oder ohne Chicago fehlt der sofortige Abschluss.
+Die Auszahlung finanziert keinen vorherigen Schritt. Der Wertungsvergleich
+berücksichtigt den neuen Bestand beider Zentralen, die bezahlbaren
+Abwehransprüche und die Möglichkeit, auf die Auszahlung zu verzichten.
+Welche Karte der Runner anschließend sieht, bleibt unbekannt.
+
+#### 2. Zwei ICE und eine Agenda im neuen Fort
+
+Bei **TRQ 12, 49** erreichen nach *Datenwall 2.0* beide Reihenfolgen
+mit *Shock.r* und *Weltherrschaft* im selben neuen Fort das Zugende.
+Elf Credits bleiben vor dem Rez. Das gilt bei null, vier und fünf
+Runner-Credits. Mit zwei Corp-Klicks fehlt der dritte Einbau. Der
+[Durchbruch](#fortbau-und-schutzzeit-in-trq-12) bleibt vom Guthaben und
+der Reihenfolge der ICE abhängig. Eine riskante Installation behält
+den Grund für die fehlende Schutzzusage. Die freie Wahl bei vier und
+fünf Credits bleibt *Shock.r* vor HQ. Bei null beginnt Maestro das Fort.
+
+**TRQ 25.** Bei 49 wählt Maestro den *Eiswall*. Dem *Gletscher* fehlt
+bei 70 und 147 ein Agendapunkt für den Rez. In der Gegenprobe bei 70
+verbraucht die Aktivierung den zusätzlich verfügbaren Punkt und lässt
+alle 26 Credits stehen. Die *Imperiale Garde* bei 77 bleibt für zehn
+Credits aktivierbar.
+
+Bei [HQ 186](#erdferkel-und-hilfe-von-innen) aktiviert Maestro zuerst
+*Erdferkel* kostenlos und dann *Sandsturm* für vier Credits ohne Zusatz.
+Nach Schließen des Fensters ist *Hilfe von innen* verbraucht. Es bleiben
+16 Credits und innen liegt der aktive *Rasierdraht*. Die Worm-Sperre
+nimmt *Korrosion* die Möglichkeit zu brechen. Vier Credits reichen,
+drei nicht. Mit einem zusätzlichen geeigneten Brecher, der kein Worm
+ist, oder bei noch inaktivem *Rasierdraht* entfällt diese Vorabentscheidung.
+Ohne *Hilfe von innen* kostet die gewählte Variante des *Sandsturms*
+sechs. Über eine Reaktion auf einen tatsächlich eingesetzten Worm
+entscheidet das jeweilige neue Fenster. Ein weiterer Run und der
+Schutz anderer Orte sind damit nicht zugesichert.
+
+#### 3. Behalten, Beschleunigung und spätester Beginn
+
+**TRQ 12.** Bei 97 ist *Projektberater* dreimal bekannt. Mit Einbau
+und ohne Abwehrkosten brauchen drei Exemplare vier Klicks und 36
+Credits für zwölf Marker. Mit 32 freien Credits sind zwei
+Exemplare und vier Grundentwicklungen in sieben Klicks für 28 Credits
+möglich. Mit einem Exemplar und acht Grundentwicklungen sind es zehn
+Klicks und 20 Credits. Die Rechnung berücksichtigt jede verfügbare
+Karte einmal. Ausgaben für einen Rez gehen vorher ab. Eine Hand ohne
+Ziel erhält keinen Beschleunigungswert. Bei 97, 106 und 123 bleibt
+die freie Wahl der Nachzug.
+
+Bei **124** wechselt Maestro von Grundgeld auf *Weltherrschaft* in
+Fort 1. Mit einem Klick jetzt und drei weiteren Zügen hat der Weg
+genau zehn Klicks. In der Kontrolle mit zwei verbleibenden Pflichtzügen
+ist es bereits zu spät. Bei vier darf der Einbau warten. Beide Male
+bleibt es bei Grundgeld. Der Wechsel im Gleichstand verlangt nach der
+Abwehr und dem Abwurf einen finanzierten letzten Beginn und höchstens
+das bisherige Zugriffsrisiko. Die [Angriffsprobe](#projektberater-und-letzter-beginn)
+zeigt, warum selbst der rechtzeitige Beginn noch keinen Sieg verspricht.
+Bei 130 kann die Vorschau die einzige legale Verteilung von vier
+Markern mit 31 Credits Rest bis zum Zugende verfolgen. Acht weitere
+Marker in zwei Zügen sind zu viel. Die tatsächliche Wahl bleibt Grundgeld.
+
+**TRQ 25.** Bei 100, 106 und 111 erreicht *ICE-Transmutation* jeweils
+drei Punkte. Die nachfolgende Wahl trifft die aktive *Imperiale Garde*.
+Bei 161 und 167 erreicht der *KI-Finanzvorstand* zwei Punkte, mit zwei
+bzw. vier Credits Rest und drei bzw. zwei Karten in F&E. Die fünf
+getrennten Nachstellungen laufen vom freien Einbau über *Projektberater*,
+die Zielwahl und die letzte Grundentwicklung bis zur Wertung. Bei
+100 reichen 13 Credits und drei Klicks auch in einem neuen Fort. Ein
+Credit, ein Klick oder die Operation weniger verhindert diese Folge.
+Eine leere F&E verhindert die aktuelle Wertung nicht. Bei null Restklicks
+ist ein weiterer Pflichtzug damit noch nicht gesichert.
+
+Bei den [historischen Abwürfen](#projektberater-vor-dem-letzten-pflichtzug)
+115 und 171 ging jeweils der *Projektberater* verloren. Aus dem
+gespeicherten Abwurffenster bei 115 gibt Maestro jetzt einen der
+beiden *KI-Finanzvorstände* ab. Damit bleibt die Kombination erhalten.
+Bei 171 wirft er weiterhin den Berater ab. Alle fünf anderen Karten
+sind Agenden. Die frühere Wertung bei 167 und die Wahl bei 171 sind
+getrennte Gegenproben.
+
+Die weggefallene Abwehr verteuert dort einen schon bezahlbaren Zugang.
+Die [enge Ausnahme](corp-plan-contracts.md#wertung-und-schutz-im-selben-zug)
+verlangt, dass der Runner selbst die teuerste geprüfte Verteidigung
+zweimal aus demselben regulären Budget überwinden kann. Ein sicherer
+Stopp, eine offene Wirkung oder eine echte Mindestreserve bleiben
+maßgeblich. Im synthetischen Grenzfall kosten beide Runs je vier.
+Mit zwei Geldklicks reichen sechs vorhandene Credits, fünf reichen
+nicht. Bei der gemeinsamen Gegenprobe verdrängte diese Ausnahme
+zunächst *Personalabbau* durch die gleich hohe *Meeresarkologie*.
+Jetzt behält der Abschluss mit gedeckter Abwehr und weniger möglichen
+Siegzugriffen seinen Vorrang. Beide Angebote bleiben erhalten.
+
+#### 4. Resthand und Nutzung des Forts
+
+**TRQ 12.** Der [private Vergleich](corp-agenda-risk-projection.md)
+verwendet die Auswahl der Handplanung im erreichten Abwurffenster.
+Die zugänglichen Punkte in HQ und Archiv werden für beide Reihenfolgen
+mit gemeinsamem Budget ermittelt. Bei 68 ergeben sich in der geprüften
+Stellung 6,6 statt 4,8 erwartete Punkte, wenn eine Agenda ins Archiv
+wandert. Bei 90 sind es 8,4 statt 6,6. Das sind bedingte Erwartungen
+bei zwei möglichen Zugriffen, keine sicheren Punktverluste. Die
+Handplanung entscheidet weiterhin auch nach dem Nutzen der übrigen
+Karten. Bei 87 lassen zwei Geldklicks nach dem Abwurf sechs Punkte
+in HQ und sechs im Archiv bei 31 Credits. *Shock.r* vor dem Archiv
+und ein Geldklick lassen neun und drei bei 29 Credits. Dann wird nur
+*Silberstreif-Protokoll* abgeworfen. Bei freier Wahl setzt Maestro
+*Shock.r* vor F&E. Die drei Zentralen liegen bei −321,8. Die Umkehr
+der Angebote ändert diese Wahl und die bei 97, 106, 123 und 124
+geprüften Entscheidungen nicht.
+
+**TRQ 24.** Bei 30 erhalten die *Datenmaurer* im Neubau und in Fort 1
+weiter +2. Maestro wählt Grundgeld. Bei 88 erreichen Neubau und Fort 2
+jetzt mit der tatsächlichen Resthand jeweils −618. Maestro wählt den
+Neubau. Sechs für den aktuellen Zugriff relevante
+ICE liegen innerhalb der Grenze von sieben. Der spätere Einbau von
+*Personalabbau* in Fort 2 verdrängt die dortigen *Datenmaurer*. Beim
+Neubau bleiben sie für den Rez der *Mobilen Barrikade* nutzbar.
+Vier statt sechs Credits sind eine mögliche Ersparnis, die Aktivierung
+der *Datenmaurer* kostet selbst einen Credit. Die Alternative enthält
+den Ort, die verbliebenen Agenden und die betroffenen Rez-Kosten.
+Der Vergleich addiert weder alle denkbaren Ersparnisse noch einen
+allgemeinen Bonus für Neubau. Der Quellenverlust in Fort 1 und 3
+bleibt ohne Preis.
+
+**TRQ 25.** Bei 3 spielt Maestro eine Wirtschaftsoperation und bei
+117 belegt *ICE-Transmutation* Fort 3. Eine kostenlos entfernbare
+*Sirene* ohne wirksame Abwehr liefert keine finanzierte Schutzzusage.
+Das lässt ihren sonstigen Nutzen als Umleitung offen. Bei 68 und 75
+bleiben die Einbauten der *Braindance-Kampagnen* erhalten. Mit 36 Credits
+vor Aktivierung und ohne weitere Einnahmen ergeben sich folgende
+Zahlungsfolgen, falls der Runner die Kampagnen stehen lässt.
+
+| Aktive Kampagnen | Nach Rez | Nach drei Auszahlungen je Karte | Nach vier | Nach sechs |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 36 | 36 | 36 | 36 |
+| 1 | 30 | 36 | 38 | 42 |
+| 2 | 24 | 36 | 40 | 48 |
+
+Die Gegenprobe mit nur einer Kampagne gilt für beide Orte. Eine frühe
+Entsorgung beendet künftige Zahlungen. Die sechs Auszahlungen sind
+keine Annahme der Vorschau über das Verhalten des Runners.
+
+#### Auswirkungen auf bereits geprüfte Wahlen
+
+Bei **BBS 19** bleiben nach Einbau, Rez und zwei Entnahmen vier Credits.
+Bei **33** bringt die Entnahme vor dem Austausch weiterhin sechs Credits
+am Zugende. Bei **108** erreicht die Quelle in der Zweiklickprobe an
+allen fünf Orten weiter fünf Credits. Die freie Wahl ändert sich jedoch.
+Maestro beginnt in beiden Angebotsreihenfolgen mit einer ausdrücklich
+ungeschützten Agenda in Fort 1 und legt danach eine weitere in Fort 3.
+Der erste Einbau erreicht −826, das bisherige Grundgeld −830.
+In beiden Fällen bleibt ein siegbringender Zugriff möglich. Ob das verteilte Risiko besser ist, bleibt zu bewerten.
+
+Bei **Golden Loop 5** bleibt es beim Geldklick und bei **72** beim
+Rez für 17 Credits. Bei **74** tauschen Einbau und Geldklick die
+Reihenfolge. Die Wertung erreicht denselben Endzustand
+(`fnv1a:19fa1083`). Bei **80** erfolgt der Geldklick zuerst.
+
+Die Nachprüfung betrifft die vier Übergaben und ihre direkten
+Gegenfälle. Bei einer späteren Gewichtung bleibt zu klären, wie die
+langfristigen Siegwege des Decks gegeneinander abzuwägen sind. Die
+[mehrzügige Siegplanung](#zusammenarbeit-mit-first-blood) und die
+[Bewertungsmatrix](#bewertungsmatrix-nach-der-modulabnahme) haben eigene
+Aufgaben. Die Schlussserie bleibt pausiert.
+
 ### Gemeinsame Prüfung auf main
 
 **Abnahme auf `132a7c0646` nicht erteilt.** Alle zehn Fachmodule
@@ -4693,6 +5060,9 @@ Die [Einzelabnahmen](#aufgaben-der-zehn-planmodule) bleiben als Belege
 für die dort genannten Fälle erhalten.
 
 #### Was vor der Freigabe fehlt
+
+Die Tabelle beschreibt den Ausgangsbefund auf `132a7c0646`. Den aktuellen
+Stand zeigt die [Nachprüfung](#nachprüfung-der-vier-übergaben).
 
 | Reihenfolge | Erste Abweichung und Zuständigkeit | Nachweis für die erneute Abnahme |
 | --- | --- | --- |
@@ -6133,7 +6503,8 @@ im neuen Fort 33 Credits und zwei Klicks. Die Handplanung reservierte
 Fort 3 für die Agenda, die bei 129 tatsächlich dorthin kam. Den Preis
 der Verdrängung deshalb mit Aufschub und dem Aufbau eines eigenen
 Umleitungsforts vergleichen. Die Zahl der ICE allein sagt wenig über
-Kosten und Folgen eines direkten Runs aus.
+Kosten und Folgen eines direkten Runs aus. Das [Beispiel für die KI-Hints](#von-den-ki-hints-zur-deckstrategie-am-beispiel-der-sirene)
+verbindet diese beiden Stellungen mit der Strategieerkennung aus der Deckliste.
 
 #### Projektberater vor dem letzten Pflichtzug
 

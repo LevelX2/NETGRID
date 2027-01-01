@@ -119,6 +119,18 @@ function placement(
 
 afterEach(resetResidentPlanPortfolioMemory);
 describe("funded run redirection from an agenda-free fort", () => {
+  it("keeps a freely removable redirect legal but outside Maestro's funded defense", () => {
+    const { readInput } = board(4);
+    const input = readInput();
+    const maestro = placement({
+      ...input,
+      profileId: "corp-maestro-v0.1-hard",
+    });
+    expect(maestro.action.payload?.serverId).toBe("new_remote");
+    expect(maestro.signal).toBeUndefined();
+    expect(placement(input).signal?.phase).toBe("install_defense_support");
+  });
+
   it("assigns the exact native install to Defense when HQ contains match-winning agendas", () => {
     const { state, readInput, source } = board(4),
       input = readInput();

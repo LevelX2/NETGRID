@@ -78,6 +78,32 @@ vollständige geprüfte Hand an die Sicht. Der tatsächliche Abwurf bleibt
 Sache der Handplanung an der aktuellen Choice. Bei abweichenden Kosten,
 Empfängern oder offenen Reaktionen bleibt das Fenster unbekannt.
 
+Für die private Zugvorschau von Maestro gibt es zwei weitere
+belegbare Fortsetzungen.
+
+- Bei einer verpflichtenden Markerverteilung führt die Engine die
+  gebundene Auswahl nur dann mit aus, wenn die aktuelle Quelle, die
+  verursachende Aktion, die Version und genau eine legale Verteilung
+  zusammenpassen. Für die Kosten der Operation gilt ihr Angebot.
+  Die Auswahl hat einen eigenen Zustandsübergang.
+  Bei mehreren Verteilungen bleibt das Fenster offen.
+- Bei einer gemischten oder um mehrere Karten übervollen Hand nach dem
+  letzten Klick kann die [private Vorschau](../../../packages/ai/src/runtime/maestro-forecast.ts)
+  die Handplanung aus der dann gültigen Corp-Sicht aufrufen. Sie
+  speichert dabei keine neue Planbindung. Die [Engine](../../../packages/engine/src/game/view/corp-discard-risk-window.ts)
+  führt Zugende und die vollständige ausgewählte Gruppe unter den
+  aktuellen Regeln aus. `plannedDiscardCount` mit `additionalActions: 2`
+  bezeichnet ausschließlich dieses Ergebnis. Es behauptet keine
+  Gleichwertigkeit anderer Abwürfe. Der Vergleich benutzt die so
+  verbliebenen Karten in HQ und Archiv. Ohne gebundene Auswahl bleibt
+  die bisherige Grenze für unterschiedliche Abwurffolgen bestehen.
+
+Die zusätzlichen Ergebnisse gehören allein zur privaten Vorschau.
+Der normale Aktionsvertrag nimmt `plannedDiscardCount` nicht an.
+Verdeckte Änderungen, neuer Zufall oder weitere offene Entscheidungen
+bleiben Grenzen. Die Ausführung muss die dann angebotene Auswahl
+erneut treffen.
+
 Der AI-DTO führt den projizierten Zustand durch dieselbe explizite
 PlayerView-Filterung wie den aktuellen Zustand. Zusätzliche Datenfelder aus
 einer gegnerischen Hand werden entfernt. Der Defense-seitige Leser

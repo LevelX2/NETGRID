@@ -10,7 +10,12 @@ import {
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import { isConcealedRunnerResource } from "../../mechanics/concealed-runner-resource-state";
-import { singleDiscardRiskWindow } from "./corp-discard-risk-window";
+import { getLegalActions } from "../legal-actions";
+import {
+  plannedDiscardRiskWindow,
+  type ForecastDiscard,
+  singleDiscardRiskWindow,
+} from "./corp-discard-risk-window";
 import {
   applyProjectedAction,
   cardsKnownToCorp,
@@ -44,6 +49,7 @@ type ProjectionObserver = (
 ) => void;
 /** Engine-private access to the projected states behind a quote. */
 type ProjectionObservers = {
+  selectDiscard?: ForecastDiscard;
   transition?: ProjectionObserver;
   /** The state after the turn that follows the projected action has ended. */
   closing?: ProjectionObserver;
@@ -76,7 +82,52 @@ export function projectCorpActionRisk(
   });
   if (!result.ok)
     return { ...binding, complete: false, reason: "native_action_rejected" };
-  const after = result.state;
+  let after = result.state;
+  if (!hiddenZonesUnchanged(state, after))
+    return { ...binding, complete: false, reason: "information_boundary" };
+  // Only private turn forecasts can include the forced second transition.
+  // Leave the actual submitted command, choices and action quotes untouched.
+  const choice = after.pendingChoice;
+  if (
+    placement &&
+    action.type === "play_operation" &&
+    choice?.side === "corp" &&
+    choice.kind === "select_option" &&
+    choice.sourceCardInstanceId === action.source &&
+    choice.continuation?.family === "corp_advancement_counter" &&
+    choice.continuation.mode === "place" &&
+    choice.continuation.originActionId === action.actionId &&
+    choice.continuation.createdAtStateVersion === after.stateVersion &&
+    choice.stateVersion === after.stateVersion &&
+    !after.pendingCorpCreditGainReplacement &&
+    choice.minSelections === 1 &&
+    choice.maxSelections === 1 &&
+    choice.options.length === 1
+  ) {
+    const [resolve] = getLegalActions(after, "corp").filter(
+      (a) => a.type === "resolve_choice",
+    );
+    const [requirement] = resolve?.choiceRequirements ?? [];
+    const optionId = choice.options[0]!.id;
+    if (
+      resolve &&
+      requirement?.choiceId === choice.choiceId &&
+      requirement.optionIds.length === 1 &&
+      requirement.optionIds[0] === optionId
+    ) {
+      const resolved = applyProjectedAction(after, resolve, {
+        choiceId: choice.choiceId,
+        optionId,
+      });
+      if (!resolved.ok)
+        return {
+          ...binding,
+          complete: false,
+          reason: "native_action_rejected",
+        };
+      after = resolved.state;
+    }
+  }
   if (!hiddenZonesUnchanged(state, after))
     return { ...binding, complete: false, reason: "information_boundary" };
   if (after.pendingChoice || after.pendingCorpCreditGainReplacement) {
@@ -108,6 +159,19 @@ export function projectCorpActionRisk(
       after.timingPoint === "runner_action.main"
         ? { complete: true, additionalActions: 0, projectedView }
         : { complete: false, reason: "runner_window_not_reached" };
+  } else if (
+    purpose === "comparison" &&
+    observers.selectDiscard &&
+    !after.corp.clicks &&
+    projectedView.own.gripOrHq.length > projectedView.own.maxHandSize &&
+    projectedView.own.gripOrHq.some((c) => c.known && c.type === "agenda")
+  ) {
+    runnerWindow = plannedDiscardRiskWindow(
+      after,
+      actions,
+      knownAfter,
+      observers.selectDiscard,
+    );
   } else if (
     projectedView.own.gripOrHq.length === projectedView.own.maxHandSize + 1 &&
     projectedView.own.gripOrHq.every(

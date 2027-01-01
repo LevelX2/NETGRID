@@ -127,6 +127,11 @@ export type CorpScoreProjectSignal = {
     stateVersion: number;
     creditsBeforeScorePayout: number;
   };
+  /** Conditional comparison only. No command, choice id or advance funding. */
+  scoreShuffle?: import("../corp/defense/score-shuffle-protection").ScoreShuffle;
+  taxTrade?: NonNullable<
+    ReturnType<typeof import("../corp/defense/score-open-tax").openTerminalTax>
+  > & { coveredAlternative?: true };
   /** Disposition only. Never include a rejected cashout in the direct route. */
   rejectedCounterCashout?: {
     stateVersion: number;

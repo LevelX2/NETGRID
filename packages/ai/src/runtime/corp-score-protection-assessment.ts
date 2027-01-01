@@ -63,6 +63,8 @@ export type ExactProbabilityComparison = -1 | 0 | 1;
  * Compares exact probabilities without floating-point division or unsafe
  * Number cross-products. Undefined means at least one input is invalid.
  */
+import { blocksWorms, lockedWorm } from "./corp-worm-lock";
+
 export function compareExactProbabilities(
   left: ExactProbability,
   right: ExactProbability,
@@ -690,8 +692,11 @@ export function assessCorpScoreProtection(
       ["scoreProtectionKnown:false", "unknownRunnerRigCard:true"],
     );
   }
+  // A locked program remains installed. It can still affect strength
+  // and memory, but it cannot pay for breaking on this server.
+  const lock = input.serverRoot?.some(card => card.rezzed && blocksWorms(card));
   const breakRig = runnerRig.filter(
-    (card) => !randomStrengthCannotAffectIcePath(card, activeIce),
+    (card) => !(lock && lockedWorm(card)) && !randomStrengthCannotAffectIcePath(card, activeIce),
   );
   const supportedIce: SupportedIce[] = [];
   for (const card of activeIce) {

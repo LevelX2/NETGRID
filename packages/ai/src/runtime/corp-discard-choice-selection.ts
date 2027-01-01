@@ -293,14 +293,19 @@ export function selectedCorpDiscardChoiceOptionIds(
     risk &&
     comparable.map((group) => {
       const forecast = risk(group.agendaPoints);
-      return { ...forecast, first: Math.max(forecast.hq, forecast.archives) };
+      return {
+        ...forecast,
+        first: Math.max(forecast.hq, forecast.archives),
+        // Both directions access the same two stocks at most once.
+        combined: forecast.archivesThenHq ?? forecast.hqThenArchives,
+      };
     });
   const safest = exposures?.reduce((left, right) =>
     right.first < left.first ||
     (right.first === left.first &&
-      right.archivesThenHq !== undefined &&
-      left.archivesThenHq !== undefined &&
-      right.archivesThenHq < left.archivesThenHq)
+      right.combined !== undefined &&
+      left.combined !== undefined &&
+      right.combined < left.combined)
       ? right
       : left,
   );
@@ -314,9 +319,9 @@ export function selectedCorpDiscardChoiceOptionIds(
         safest !== undefined &&
         exposure.archives === safest.first &&
         exposure.first === safest.first &&
-        exposure.archivesThenHq !== undefined &&
-        safest.archivesThenHq !== undefined &&
-        exposure.archivesThenHq > safest.archivesThenHq;
+        exposure.combined !== undefined &&
+        safest.combined !== undefined &&
+        exposure.combined > safest.combined;
       if (losesTie) comparedSequence = true;
       const discarded = new Set(
         group.picks.map((index) => candidates[index]!.card.instanceId),
@@ -368,7 +373,12 @@ export function selectedCorpDiscardChoiceOptionIds(
         ? ["corp_discard_limited_open_archives_exposure"]
         : []),
       ...(risk ? ["corp_discard_compared_central_exposure"] : []),
-      ...(comparedSequence ? ["corp_discard_compared_archives_then_hq"] : []),
+      ...(comparedSequence && safest?.archivesThenHq !== undefined
+        ? ["corp_discard_compared_archives_then_hq"]
+        : []),
+      ...(comparedSequence && safest?.hqThenArchives !== undefined
+        ? ["corp_discard_compared_hq_then_archives"]
+        : []),
       ...(best.matchpoint ? ["corp_discard_kept_matchpoint_route"] : []),
       ...(best.acuteDefense ? ["corp_discard_retained_acute_defense"] : []),
     ],

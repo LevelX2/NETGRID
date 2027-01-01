@@ -261,6 +261,9 @@ function finalClick(
         p.capacityAttempt.action === entry.binding.action,
     ),
   );
+  const ownEndpoints =
+    mixedOffer ||
+    (separateProjects && entries.some((e) => e.option.exposedInstall));
   const existing = separateProjects ? installedAgendas(view.servers) : [];
   let extendedTurn = false;
   const projects = new Map<number, DrawProject>();
@@ -272,7 +275,7 @@ function finalClick(
       // A face-down installation has a measured end like any other
       // independent placement. Its economic owner need not activate it.
       if (
-        mixedOffer && move.type === "install_card" &&
+        ownEndpoints && move.type === "install_card" &&
         move.payload?.placement === "root" &&
         root?.known && !root.terminal && root.view.own.clicks === 0 &&
         root.view.servers.some(s => s.root.some(
@@ -284,8 +287,27 @@ function finalClick(
       }
       // A voluntary root rez has its own measured Runner window and
       // defense invoice. Keep it alongside the contested installation.
-      if (mixedOffer && move.type === "rez_card" &&
+      if (ownEndpoints && move.type === "rez_card" &&
           move.payload?.rootRez === true && root?.known && !root.terminal) {
+        separateBudgets = true;
+        continue;
+      }
+      // A mandatory placement has already been resolved by the Engine.
+      // Compare its measured position, with the installed target unchanged.
+      if (
+        independentActions &&
+        move.type === "play_operation" &&
+        root?.known &&
+        root.view.stateVersion === view.stateVersion + 2 &&
+        existing.some((p) => {
+          const before = view.servers.find((s) => s.id === p.site)?.root
+            .find((a) => a.instanceId === p.id);
+          const after = root.view.servers.find((s) => s.id === p.site)?.root
+            .find((a) => a.instanceId === p.id);
+          return before && after &&
+            (after.advancementCounters ?? 0) > (before.advancementCounters ?? 0);
+        })
+      ) {
         separateBudgets = true;
         continue;
       }
@@ -318,6 +340,10 @@ function finalClick(
       return open("other_effect");
     }
     const e = entries[i]!;
+    if (independentActions && e.option.exposedInstall) {
+      separateBudgets = true;
+      continue;
+    }
     const source = sourceFor(e);
     const head = source.offers.find(
       (o) => o.head.candidateId === e.binding.candidate,
@@ -1663,8 +1689,24 @@ export function preparePlanCompetition(
         const placement = root && rootEnd
           ? assessRootPlacement(s.input, root, forecast, s.domain.scoreProjects, rootEnd)
           : undefined;
+        // A last feasible start is conditional on surviving the Runner.
+        // Confirm it with the post-discard hand and the selected defense bill.
+        const clock = options[index]!.exposedInstall?.schedule;
+        const scoring = end.horizon?.scoring;
+        const target =
+          scoring?.status === "known" && scoring.installed.length === 1
+            ? scoring.installed[0]
+            : undefined;
+        const lastStart =
+          clock?.lastStart &&
+          !v.servers.some((s) => s.root.some((c) => c.type === "agenda")) &&
+          target?.wins &&
+          target.deadline?.slack === 0
+            ? { credits: target.deadline.credits, turns: target.deadline.turns }
+            : undefined;
         return {
           ...price,
+          ...(lastStart ? { lastStart } : {}),
           endings: [
             i,
             ...extra.flatMap((e, j) =>

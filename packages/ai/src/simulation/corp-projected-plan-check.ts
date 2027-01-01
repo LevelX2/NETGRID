@@ -13,6 +13,8 @@ import {
   corpDefensePlanningPortfolio,
   strategicDefenseInvestments,
 } from "../corp/defense/defense-plan-module";
+import { exposedAgendaLayer } from "../corp/defense/ice-layer-review";
+import { exposedAgendaInstall } from "../corp/score/score-install-at-risk";
 import { contestedScoreCandidates } from "../corp/score/score-discovery";
 import { corpCandidateIsScoreAccelerationSupport } from "../corp/score/score-project-signals";
 import { contestedScoreFrame, corpContext } from "../runtime/plan-first/corp";
@@ -248,6 +250,18 @@ export function projectedPlanReview(
       )
         recordIce(observeIceInstall(context, action));
       if (review.stage === "route") return null;
+      if (
+        provider === "defense" &&
+        step.exposedRecipient &&
+        exposedAgendaLayer(context, review, step.exposedRecipient)
+      )
+        return null;
+      if (
+        step.exposedInstall &&
+        provider === "score" &&
+        exposedAgendaInstall(input, domain.scoreProjects, action)
+      )
+        return null;
       if (
         contestedDiscount !== undefined &&
         compareWithHold &&
