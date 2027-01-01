@@ -72,6 +72,7 @@ describe("runner install context action builders", () => {
       installAgendaPointCost: 1,
       spentAgendaCardId,
       targetRequirementId: "hardwareCard",
+      sourceZone: "runner.grip",
     });
 
     expect(action).toMatchObject({

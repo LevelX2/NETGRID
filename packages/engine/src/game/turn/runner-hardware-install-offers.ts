@@ -99,6 +99,14 @@ export function buildRunnerGripHardwareInstallActions(
         installAgendaPointCost: points,
         spentAgendaCardId: agenda,
         targetRequirementId: "hardwareCard",
+        // The route was already validated above; the granted installation
+        // does not move the card to Grip before the player chooses it.
+        sourceZone:
+          from === "reserve_trade"
+            ? "special.set_aside"
+            : from === "heap_top"
+              ? "runner.heap"
+              : "runner.grip",
       })
     : host.actions.buildRunnerHardwareInstallAction(state, id, definition);
   action.costs = action.costs.map((c) => ({

@@ -942,6 +942,7 @@ export function buildRunnerMainActions(
             installAgendaPointCost,
             spentAgendaCardId: spentAgendaId,
             targetRequirementId: "resourceCard",
+            sourceZone: fromHeap ? "runner.heap" : "runner.grip",
           }),
         );
         continue;

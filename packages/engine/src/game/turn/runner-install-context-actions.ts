@@ -9,6 +9,7 @@ import type {
 import { buildLegalAction, type LegalActionMetadata } from "./action-builders";
 
 export type RunnerInstallGripTargetId = "hardwareCard" | "resourceCard";
+type RunnerInstallSourceZone = "runner.grip" | "runner.heap" | "special.set_aside";
 
 export type RunnerAgendaPointInstallActionInput = {
   cardId: CardInstanceId;
@@ -16,6 +17,7 @@ export type RunnerAgendaPointInstallActionInput = {
   installAgendaPointCost: number;
   spentAgendaCardId: CardInstanceId;
   targetRequirementId: RunnerInstallGripTargetId;
+  sourceZone: RunnerInstallSourceZone;
 };
 
 export type RunnerSelectedServerInstallActionInput = {
@@ -25,8 +27,9 @@ export type RunnerSelectedServerInstallActionInput = {
   selectedServerLabel: string;
 };
 
-function runnerGripTargetMetadata(
+function runnerInstallTargetMetadata(
   targetRequirementId: RunnerInstallGripTargetId,
+  sourceZone: RunnerInstallSourceZone,
 ): LegalActionMetadata {
   return {
     targetRequirements: [
@@ -34,7 +37,7 @@ function runnerGripTargetMetadata(
         id: targetRequirementId,
         kind: "card",
         side: "runner",
-        zoneScope: ["runner.grip"],
+        zoneScope: [sourceZone],
         visibility: "known_to_actor",
       },
     ],
@@ -66,7 +69,7 @@ export function buildRunnerAgendaPointInstallAction(
       spentAgendaCardId: input.spentAgendaCardId,
       installCostReason: "card_implementation_agenda_point_cost",
     },
-    runnerGripTargetMetadata(input.targetRequirementId),
+    runnerInstallTargetMetadata(input.targetRequirementId, input.sourceZone),
   );
 }
 
@@ -91,6 +94,6 @@ export function buildRunnerSelectedServerInstallAction(
       selectedServerId: input.selectedServerId,
       selectedServerLabel: input.selectedServerLabel,
     },
-    runnerGripTargetMetadata("resourceCard"),
+    runnerInstallTargetMetadata("resourceCard", "runner.grip"),
   );
 }
