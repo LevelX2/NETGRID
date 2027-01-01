@@ -4,6 +4,7 @@ import type {
   CorpTurnStep,
 } from "@netgrid/engine";
 import type { AiDecisionInput } from "@netgrid/shared";
+import { corpGeneralCredits } from "../plans/corp-credit-obligation";
 import type { CorpFundingOrder } from "../plans/corp-funding-orders";
 import type {
   CorpStrategySources,
@@ -36,9 +37,12 @@ export function creditThreshold(
   const before = input.playerView.own;
   const after = step.view.own;
   const goal = { purpose: order.kind, target: order.target };
+  const operation = order.kind === "prepare_operation";
+  const opening = operation ? corpGeneralCredits(before) : before.credits;
+  const closing = operation ? corpGeneralCredits(after) : after.credits;
   if (
-    order.balance !== after.credits ||
-    order.gain !== after.credits - before.credits ||
+    order.balance !== closing ||
+    order.gain !== closing - opening ||
     step.view.stateVersion !== input.playerView.stateVersion + 1
   )
     throw Error("corp_click:funding_receipt");
@@ -48,11 +52,14 @@ export function creditThreshold(
       : 1;
   if (step.terminal || after.clicks < required)
     return { ...goal, status: "no_time" as const };
-  if (before.installRezOnlyCredits || after.installRezOnlyCredits)
+  if (
+    !operation &&
+    (before.installRezOnlyCredits || after.installRezOnlyCredits)
+  )
     return { ...goal, status: "restricted" as const };
-  if (order.target <= before.credits)
+  if (order.target <= opening)
     return { ...goal, status: "already_covered" as const };
-  if (order.target > after.credits)
+  if (order.target > closing)
     return { ...goal, status: "still_short" as const };
   // An advance is bound by the installed card. Its native action has no
   // serverId, so verify the exact fort against the visible installed root.

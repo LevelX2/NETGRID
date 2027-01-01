@@ -10,7 +10,7 @@ import { agendaTerms } from "./corp-draw-runner-window";
 import { readCorpAgendaInstallTiming } from "../actions/corp-agenda-install-score-horizon";
 import { scoreSchedule } from "./corp-score-schedule";
 import { spareIce } from "./corp-ice-supply";
-import { fixedIncomeOpportunity } from "../corp/hand-management/independent-draw";
+import { fixedIncomeOpportunity } from "../corp/economy/economy-alternatives";
 import { knownCorpRdDefinitionCounts } from "../corp/defense/corp-central-defense-facts-adapter";
 import { vacantFortStopCost } from "../corp/defense/corp-server-protection-reserve";
 import { assessInstalledIceLayer } from "../corp/defense/optional-root-rez";

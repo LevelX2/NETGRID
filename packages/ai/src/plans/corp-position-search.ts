@@ -26,6 +26,7 @@ import {
 
 import { hasCorpActionRiskProjection, readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
 import { protectedSaleTargets } from "../corp/defense/corp-ice-liquidation";
+import { economyBalance, operationFundingTargets } from "../corp/economy/economy-alternatives";
 import { creditUse } from "./corp-credit-use";
 import { isRemoteServerId } from "@netgrid/shared";
 import { actionCapacityProjectionForLegalAction } from "../actions/action-capacity-projection";
@@ -48,6 +49,8 @@ type Move = Pick<
   "type" | "clicks" | "credits" | "activation"
 > & {
   cashAfter: number;
+  restrictedAfter?: number;
+  forfeitAfter?: number;
   clicksAfter: number;
   inactiveRoot?: true;
   financed: boolean;
@@ -347,6 +350,24 @@ export function positionOutlooks(
     return a;
   });
   const offers = entries.map((e) => e.option);
+  // A preparation can take several clicks. Only the projected Engine
+  // command and its fresh owner check can confirm the payment.
+  const targets =
+    fairComparison && collection === "competition" && planCheck
+      ? operationFundingTargets(input)
+      : undefined;
+  const freeOperations = entries.flatMap(({ binding, option }, i) => {
+    const effect = option.economyEffect;
+    return binding.need === null &&
+      binding.plan === binding.root &&
+      effect?.kind === "receipt" &&
+      effect.source === "operation" &&
+      effect.timing === "immediate" &&
+      !effect.cardsDrawn &&
+      effect.net > 0
+      ? [{ source: heads[i]!.source, gain: effect.net }]
+      : [];
+  });
   // A plan that spends two cards can make holding in HQ look worse
   // than it is. Under pressure, sample the intact hand and a single
   // payout as well as the ordinary operation chains. Pick only a unique
@@ -357,17 +378,7 @@ export function positionOutlooks(
     before.agendas === 0 &&
     !!before.attack?.hq &&
     entries.some((entry) => entry.recipient?.development);
-  const receipts = compareHolding
-    ? entries.flatMap(({ binding, option }, i) =>
-        binding.need === null &&
-        option.role === "economy" &&
-        option.provider === "economy" &&
-        option.funding?.kind === "income" &&
-        heads[i]!.type === "play_operation"
-          ? [{ source: heads[i]!.source, gain: option.funding.gain }]
-          : [],
-      )
-    : [];
+  const receipts = compareHolding ? freeOperations : [];
   const bestGain = Math.max(...receipts.map((r) => r.gain));
   const leaders = receipts.filter((r) => r.gain === bestGain);
   const singlePayout = leaders.length === 1 ? leaders[0]!.source : undefined;
@@ -394,21 +405,11 @@ export function positionOutlooks(
   // An ordinary payment and a central installation compete for different
   // jobs. Keep both orders inside the existing search, with a new owner
   // check after each step. No score, state or permission travels with it.
-  const independentIncome = new Map<string, number>();
-  if (fairComparison && collection === "competition" && planCheck) {
-    for (const [i, { binding, option }] of entries.entries()) {
-      const action = heads[i]!;
-      if (
-        action.type === "play_operation" &&
-        option.provider === "economy" &&
-        option.role === "economy" &&
-        binding.need === null &&
-        option.funding?.kind === "income" &&
-        option.funding.gain > 0
-      )
-        independentIncome.set(action.source, option.funding.gain);
-    }
-  }
+  const independentIncome = new Map(
+    targets
+      ? freeOperations.map(({ source, gain }) => [source, gain] as const)
+      : [],
+  );
   const currentIncomeSources = new Map(
     (transferComparison ? s.offers : []).flatMap(({ head }) => {
       const order = s.funding.get(head.candidateId);
@@ -580,6 +581,7 @@ export function positionOutlooks(
           card.rezzed === false,
         ),
       );
+    const balance = economyBalance(view.own);
     const steps = [
       ...n.steps,
       {
@@ -589,6 +591,10 @@ export function positionOutlooks(
         clicks: n.move.clicks,
         credits: n.move.credits,
         cashAfter: view.own.credits,
+        ...(balance.installRezOnly
+          ? { restrictedAfter: balance.installRezOnly }
+          : {}),
+        ...(balance.forfeit ? { forfeitAfter: balance.forfeit } : {}),
         clicksAfter: view.own.clicks,
         financed: n.financed,
       },
@@ -667,7 +673,7 @@ export function positionOutlooks(
       collection === "competition" &&
       planCheck &&
       head.type === "play_operation" &&
-      steps[0]!.cashAfter > before.cash &&
+      steps[0]!.cashAfter - (steps[0]!.restrictedAfter ?? 0) > before.cash &&
       steps[0]!.clicksAfter >= 2 &&
       after.attack?.terminal &&
       after.attack.rd > 0 &&
@@ -775,9 +781,24 @@ export function positionOutlooks(
           skipped(move, "activation_not_offered");
           return [];
         }
+        const flexible = type === "install_card" || type === "rez_card";
         const financed =
-          move.credits > input.playerView.own.credits &&
-          view.own.credits >= move.credits;
+          move.credits >
+            (flexible ? input.playerView.own.credits : before.cash) &&
+          (flexible ? view.own.credits : balance.general) >= move.credits;
+        const entry = entries[n.root]!;
+        const target = targets?.get(source);
+        const preparedOperation =
+          type === "play_operation" &&
+          financed &&
+          (entry.operation
+            ? entry.operation === source
+            : !targets
+              ? prepared.has(source)
+              : !entry.binding.need &&
+                !entry.recipient &&
+                (prepared.has(source) ||
+                  (target?.cost === move.credits && move.clicks === 1)));
         const fundedTarget =
           type === "install_card" &&
           [...s.funding.values()].find(
@@ -934,10 +955,7 @@ export function positionOutlooks(
             : accelerate ? 0.5
             : directFort || dueAdvance
               ? 1
-              : (type === "play_operation" &&
-                    prepared.has(source) &&
-                    financed) ||
-                  ordinaryIncome
+              : preparedOperation || ordinaryIncome
                 ? 1.5
                 : type === "advance_card" && agenda
                   ? 2
@@ -957,7 +975,7 @@ export function positionOutlooks(
           ? ("defense" as const)
           : place || accelerate
             ? ("score" as const)
-            : ordinaryIncome || (fortAsset && offered < 0)
+            : preparedOperation || ordinaryIncome || (fortAsset && offered < 0)
               ? ("economy" as const)
               : offered >= 0
                 ? entries[offered]!.option.provider
@@ -984,12 +1002,19 @@ export function positionOutlooks(
         const afterFreeIncome =
           collection === "competition" &&
           !n.path.length &&
-          (head.type === "gain_credit" || head.type === "play_operation") &&
-          offers[n.root]!.role === "economy" &&
-          offers[n.root]!.provider === "economy" &&
+          (fairComparison
+            ? rootOffer.economyEffect?.kind === "receipt" &&
+              rootOffer.economyEffect.timing === "immediate" &&
+              rootOffer.economyEffect.net > 0 &&
+              (head.type === "gain_credit" ||
+                head.type === "play_operation" ||
+                q.activation === "payout")
+            : (head.type === "gain_credit" || head.type === "play_operation") &&
+              rootOffer.role === "economy" &&
+              rootOffer.provider === "economy") &&
           entries[n.root]!.binding.need === null &&
           entries[n.root]!.binding.root === entries[n.root]!.binding.plan &&
-          view.own.credits > input.playerView.own.credits &&
+          balance.general > before.cash &&
           view.own.clicks === 1 &&
           type === "install_card" &&
           move.clicks === 1 &&
@@ -1179,12 +1204,7 @@ export function positionOutlooks(
           move.type === "play_operation")
       ) {
         const provider =
-          option.provider ??
-          (move.type === "advance_card"
-            ? "score"
-            : move.type === "play_operation" && prepared.has(move.source)
-              ? "economy"
-              : undefined);
+          option.provider ?? (move.type === "advance_card" ? "score" : undefined);
         if (!provider || !b.review)
           throw Error("corp_position:missing_provider");
         inspect ??= planCheck(head.actionId, n.path, view);
@@ -1303,14 +1323,15 @@ export function positionOutlooks(
         : undefined;
     // A closed turn takes precedence over an unresolved prefix. Never
     // use paid income as if it still remained in the treasury.
-    const income = purposeCredits
-      ? traceIncome(c, before, after, steps)
-      : undefined;
+    const income =
+      purposeCredits || (fairComparison && collection === "competition")
+        ? traceIncome(c, before, after, steps)
+        : undefined;
     const contributions = positionDelta(
       c,
       before,
       after,
-      income,
+      purposeCredits ? income : undefined,
       opening,
       goalPressure,
     );

@@ -445,7 +445,8 @@ export function compareCorpStrategies(
     request.context.position.clicks !== input.playerView.own.clicks
   )
     throw Error("corp_strategy:decision_binding");
-  const reference = describeStrategyLine(s, first);
+  const independent = !!(request.independentActions && request.compete);
+  const reference = describeStrategyLine(s, first, independent);
   const main = reference.option;
   const portfolio = request.scope === "portfolio" || !!request.compete;
   const mid = request.scope === "midgame" || portfolio;
@@ -510,7 +511,6 @@ export function compareCorpStrategies(
     advanceStarts
       ? advanceStarts()
       : [];
-  const independent = !!(request.independentActions && request.compete);
   const searchMethod = request.searchMethod ?? "reference";
   const preStage2 = searchMethod === "pre_stage_2";
   const namedObligation = due.requiredObligationIds.some(
@@ -748,7 +748,9 @@ export function compareCorpStrategies(
     const alternate = additionalLines.find((b) => b.line === line);
     const source = alternate?.source ?? s;
     const item =
-      line === first ? reference : describeStrategyLine(source, line);
+      line === first
+        ? reference
+        : describeStrategyLine(source, line, independent);
     selectedLines.set(item, line);
     const h = source.offers.find((o) => o.head.candidateId === id)!.head;
     if (observation) {

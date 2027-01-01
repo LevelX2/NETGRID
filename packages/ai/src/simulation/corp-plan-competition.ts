@@ -955,8 +955,10 @@ export function preparePlanCompetition(
         throw Error("corp_competition:stale");
       if (!outlooks || outlooks.length !== entries.length)
         throw Error("corp_competition:missing_forecast");
+      // Free independent paths use the measured balance after expiration.
+      // An outstanding compulsory payment stays with the bound planner.
       if (
-        v.own.installRezOnlyCredits ||
+        (v.own.installRezOnlyCredits && !(independentActions && freeComparison)) ||
         v.own.corpEndTurnCreditObligation?.creditsDue
       )
         return { receipt: { basis: "turn", ...open("restricted_credits") } };

@@ -20,6 +20,67 @@ import {
 } from "./meister-money-clicks.test-support";
 
 it.each([
+  { cash: 10, bit: 1, provider: "action" },
+  { cash: 11, bit: 1, provider: "action" },
+  { cash: 10, bit: 2, provider: "economy" },
+])(
+  "checks the last-click agenda after a hosted withdrawal %j",
+  ({ cash, bit, provider }) => {
+    const covered = diagnose(meisterEMidgame({ cash: 12 }), "Maestro").state;
+    RealEngineFixtureBuilder.forState(covered)
+      .withCorpCredits(cash)
+      .withCorpRemoteRoot("r2", 521, 0, { faceup: true, rezzed: true });
+    const source = covered.corp.servers.find((s) => s.id === "r2")!.root[0]!;
+    covered.cardInstances[source]!.counters = { bit };
+    const { probe, observation } = diagnose(covered, "Maestro").summary;
+    const choice = probe.search!.strategicChoice!;
+    const paths = observation!.previews.filter(
+      (p) =>
+        p.path[0] === "activated_card_ability" &&
+        p.path[1] === "install_card" &&
+        p.followUps[0]?.server === "r1" &&
+        observation!.hqAgendas.some((a) => a.source === p.followUps[0]?.source),
+    );
+    expect(paths).toHaveLength(1);
+    const path = paths[0]!;
+    expect(choice.options[path.option]).toMatchObject({
+      provider,
+      economyEffect: {
+        source: "hosted_credit_pool",
+        stockBefore: bit,
+        withdrawn: bit,
+        net: bit,
+      },
+    });
+    const offer = getLegalActions(covered, "corp").find(
+      (a) => a.actionId === choice.bindings[path.option]!.action,
+    )!;
+    expect(offer.source).toBe(source);
+    const available = play(covered, offer);
+    expect(available.corp).toMatchObject({ credits: cash + bit, clicks: 1 });
+    verifyReplay(covered, available);
+    const free = available.corp.credits - 7;
+    if (free < 5) {
+      expect(path.visit).toBe("excluded");
+      expect(path.stop).toBe("corp_last_click_score_install_deferred");
+      expect(path.incomeComparison).toBeUndefined();
+    } else {
+      expect(typeof path.visit).toBe("number");
+      expect(path.incomeComparison).toMatchObject({
+        scope: "same_copy",
+        schedule: {
+          kind: "second",
+          advance: 5,
+          jointRez: 7,
+          free,
+          shortfall: 0,
+        },
+      });
+    }
+  },
+);
+
+it.each([
   { cash: 12, multiple: false },
   { cash: 13, multiple: false },
   { cash: 16, multiple: true },

@@ -1,6 +1,6 @@
 import { heldPlacementCost } from "../corp/hand-management/hand-reserve";
 import { handPosition } from "../corp/hand-management/hand-inventory-facts";
-import { corpGeneralCredits } from "./corp-credit-obligation";
+import { economyBalance } from "../corp/economy/economy-alternatives";
 import type { AiDecisionInput, PlayerView } from "@netgrid/shared";
 import type { CorpRunnerWindowRiskProjection } from "@netgrid/shared";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
@@ -73,8 +73,10 @@ export function positionBoard(
     observe(observeAgendaWindow(input.playerView, next, risk));
   const own = v.own;
   const hand = handPosition(v);
-  const cash = corpGeneralCredits(own);
-  const spendable = next ? corpGeneralCredits(next.own) : cash;
+  const balance = economyBalance(own);
+  const cash = balance.general;
+  // The Runner window already reflects turn-end payments and expiration.
+  const spendable = next ? economyBalance(next.own).general : cash;
   const free = spendable - (attack?.rez ?? 0);
   const budget = own.corpFutureFlexibleClicks;
   const projects:
@@ -140,6 +142,15 @@ export function positionBoard(
     runnerPoints: v.opponent.agendaPoints,
     cash,
     free,
+    ...(measureDevelopment
+      ? {
+          settlement: {
+            ...balance,
+            atRunnerWindow: next ? spendable : null,
+            afterDefense: attack ? free : null,
+          },
+        }
+      : {}),
     clicks: own.clicks,
     agendas,
     progress,
@@ -188,6 +199,7 @@ type ReceiptStep = {
   clicks?: number;
   type: string;
   cashAfter: number;
+  restrictedAfter?: number;
   credits: number;
 };
 export type IncomeUse = {
@@ -215,15 +227,15 @@ export function traceIncome(
     first.type === "gain_credit" || first.type === "play_operation"
       ? 0
       : receipt;
+  const general = (step: ReceiptStep) =>
+    step.cashAfter - (step.restrictedAfter ?? 0);
   const amount =
     start < 0
       ? 0
       : Math.max(
           0,
-          steps[start]!.cashAfter -
-            (start === 0
-              ? c.position.corpCredits
-              : steps[start - 1]!.cashAfter),
+          general(steps[start]!) -
+            (start === 0 ? before.cash : general(steps[start - 1]!)),
         );
   // Count only consecutive collections. Compare with the same clicks
   // spent on basic credits, including investment costs. Never reward a
@@ -243,10 +255,7 @@ export function traceIncome(
         throw Error("corp_position:missing_income_clicks");
       return n + s.clicks;
     }, 0);
-    extra = Math.max(
-      0,
-      steps[end]!.cashAfter - c.position.corpCredits - clicks,
-    );
+    extra = Math.max(0, general(steps[end]!) - before.cash - clicks);
   }
   const use = (
     kind: IncomeUse["kind"],
@@ -270,10 +279,14 @@ export function traceIncome(
   for (let i = start + 1; i < steps.length; i++) {
     const prev = steps[i - 1]!,
       step = steps[i]!;
+    const available =
+      step.type === "install_card" || step.type === "rez_card"
+        ? prev.cashAfter
+        : general(prev);
     if (
       step.credits > 0 &&
-      step.credits <= prev.cashAfter &&
-      step.credits > prev.cashAfter - amount
+      step.credits <= available &&
+      step.credits > available - amount
     )
       return use("payment", step.credits, i, step.type);
   }

@@ -1,3 +1,5 @@
+import { createMaestroQuote } from "./maestro-forecast";
+import { maestroDecisionOptions } from "./maestro";
 import { buildActionSemanticCandidates } from "../action-semantic-candidate";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../actions/action-card-semantic-profiles";
 import { visibleSourceDefinitionsByInstanceId } from "./visible-source-definitions";
@@ -7,6 +9,7 @@ import { afterEach, expect, it } from "vitest";
 import {
   applyAction,
   getLegalActions,
+  playerRuleQueries,
   createGameAfterSetup,
   validateGameState,
 } from "@netgrid/engine";
@@ -74,7 +77,7 @@ function position(deck: string) {
     .withRunnerCredits(10);
   return { state, b };
 }
-function decide(state: GameState, deck: string) {
+function decide(state: GameState, deck: string, maestro = false) {
   expect(validateGameState(state).errors).toEqual([]);
   const side = deck === toll ? "corp" : "runner",
     d = standardDeck(deck),
@@ -97,7 +100,22 @@ function decide(state: GameState, deck: string) {
     ownDeckSnapshot: snap,
   });
   Object.assign(input, buildAiDecisionInputDto(input));
-  const dcn = chooseAiAction(input);
+  const options = maestro
+    ? maestroDecisionOptions(
+        input,
+        createMaestroQuote(state, input, snap),
+        (corpAgendaProbe) =>
+          chooseAiAction(input, {
+            ...playerRuleQueries(state, "corp"),
+            persistTacticalPlanMemory: false,
+            corpAgendaProbe,
+          }),
+      )
+    : undefined;
+  const dcn = chooseAiAction(
+    input,
+    options ? { ...playerRuleQueries(state, "corp"), ...options } : undefined,
+  );
   expect(dcn.fallbackUsed || dcn.timeoutUsed).toBe(false);
   const plan = dcn.decisionDebug!.planFirstDecision!;
   const action = input.legalActions.find((a) => a.actionId === dcn.actionId)!;
@@ -114,7 +132,13 @@ function decide(state: GameState, deck: string) {
     if (!result.ok) throw Error(JSON.stringify(result.error));
     return result.state;
   };
-  return { action, plan, input, next };
+  return {
+    action,
+    plan,
+    input,
+    next,
+    comparison: options?.corpAgendaProbe?.strategy?.search?.strategicChoice,
+  };
 }
 it("does not use a historical maintenance receipt to revive the former Fremdwartung post-pass route", () => {
   const { state, b } = position(archive);
@@ -400,27 +424,44 @@ it("does not rez a trace hub on income potential alone", () => {
   ).toBeUndefined();
   expect(action.type).not.toBe("rez_card");
 });
-it("compares restored income against an ordinary credit action when the hub is down", () => {
-  const { state, b } = position(toll);
-  b.withCorpRemoteRoot("r1", 726, 0, { faceup: true, rezzed: true })
-    .withCorpRemoteRoot("r2", 1252, 1, { faceup: true, rezzed: true })
-    .withRezzedCorpIceOnServer("rd", 658)
-    .withCorpCredits(0);
-  const hub = state.corp.servers.find((s) => s.id === "r1")!.root[0]!;
-  state.cardInstances[hub]!.maintenance = true;
-  const { action, input, next, plan } = decide(state, toll);
-  expect(
-    input.legalActions.some(
-      (a) =>
-        a.type === "repair_card" &&
-        a.source === hub &&
-        a.payload?.maintenanceReserveId,
-    ),
-  ).toBe(true);
-  expect(action.type).toBe("repair_card");
-  expect(plan.selectedPlan?.moduleId).toBe("corp.economy");
-  expect(next().cardInstances[hub]!.maintenance).not.toBe(true);
-});
+it.each([false, true])(
+  "compares restored income against an ordinary credit action when the hub is down (Maestro %s)",
+  (maestro) => {
+    const { state, b } = position(toll);
+    b.withCorpRemoteRoot("r1", 726, 0, { faceup: true, rezzed: true })
+      .withCorpRemoteRoot("r2", 1252, 1, { faceup: true, rezzed: true })
+      .withRezzedCorpIceOnServer("rd", 658)
+      .withCorpCredits(0);
+    const hub = state.corp.servers.find((s) => s.id === "r1")!.root[0]!;
+    state.cardInstances[hub]!.maintenance = true;
+    const { action, input, next, plan, comparison } = decide(
+      state,
+      toll,
+      maestro,
+    );
+    if (maestro) {
+      const option = comparison!.options.find(
+        (o) => o.economyEffect?.kind === "repair",
+      )!;
+      expect(option.economyEffect).toMatchObject({
+        timing: "require_fresh_engine_offer",
+        upfront: 0,
+      });
+      expect(option.outlook!.steps).toHaveLength(0);
+    }
+    expect(
+      input.legalActions.some(
+        (a) =>
+          a.type === "repair_card" &&
+          a.source === hub &&
+          a.payload?.maintenanceReserveId,
+      ),
+    ).toBe(true);
+    expect(action.type).toBe("repair_card");
+    expect(plan.selectedPlan?.moduleId).toBe("corp.economy");
+    expect(next().cardInstances[hub]!.maintenance).not.toBe(true);
+  },
+);
 
 it.each(["no-breaker", "open", "active-pool"] as const)(
   "does not prepay without uncovered breaker demand (%s)",
