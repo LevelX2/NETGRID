@@ -8,8 +8,8 @@ Dieser Ordner enthält die aktuellen Architektur- und Strukturverträge der NETG
 
 Die [Gesamtbilanz von Proper Engine](proper-engine.md#gesamtbilanz-nach-u54)
 fasst Prüfumfang, gemeinsame Regelfunktionen und gemessene Einsparungen
-zusammen. Die [nächsten Prüfungen](proper-engine.md#verbleibende-optimierungspotenziale)
-beginnen mit den Änderungen seit P29. Die
+zusammen. Die [fünf Folgeaufträge für Dot](proper-engine.md#verbleibende-optimierungspotenziale)
+umfassen drei Prüfungen und zwei Umsetzungen. Die
 [Zugarchitektur](turn-runtime-architecture.md) beschreibt unter anderem
 gebundene Aktionen und die Rückgabe installierter Programme. Die
 [Runarchitektur](run-runtime-architecture.md#öffentliche-vorschau-einer-umleitung)

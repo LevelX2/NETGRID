@@ -113,12 +113,13 @@ The [Proper Engine review](architecture/engine/proper-engine.md#gesamtbilanz-nac
 covers the original 1,637 files and the follow-up work through U54.
 Local `main` includes the Edgerunner timing and AI changes and the credit
 check fix at `97fcfb8f83`. All 36 initial high-severity findings are
-resolved. No Proper Engine assignment remains open on the Dot list.
+resolved. Dot has three new reviews (P30–P32) and two implementation
+assignments (U55 and U56) in the queue. Local acceptance is pending.
 
 Of the 1,745 current files, 383 have changed and 108 are new since the
 initial review. The number of groups of matching production function
 bodies fell from 26 to four using the same formatting rules. The
-[recommended next steps](architecture/engine/proper-engine.md#verbleibende-optimierungspotenziale)
+[follow-up assignments](architecture/engine/proper-engine.md#verbleibende-optimierungspotenziale)
 start with checking existing evidence for 25 production files changed
 outside the U46–U54 work since the P29 baseline.
 

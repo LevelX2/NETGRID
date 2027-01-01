@@ -10,11 +10,10 @@ vermeidet, wo ein messbarer Vorteil entsteht.
 **01.01.2027 · lokaler Stand `97fcfb8f83`.** Die Erstprüfung und alle
 beauftragten Folgearbeiten bis U54 sind abgenommen. Die
 [Dot-Liste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
-enthält zum Abgleich keinen offenen Auftrag für Proper Engine. Die größte
+enthält fünf neue [Aufträge nach U54](#verbleibende-optimierungspotenziale). Die größte
 verbleibende Unsicherheit liegt im Zusammenspiel späterer Änderungen.
 Bei gleich aufgebauten Produktionsfunktionen ist das Potenzial weitgehend
-ausgeschöpft. Die nächste Prüfung sollte bei den seit P29 geänderten
-Regelpfaden beginnen.
+ausgeschöpft. P30 beginnt bei den seit P29 geänderten Regelpfaden.
 
 ### Was ist geprüft?
 
@@ -109,10 +108,12 @@ aktuellen Zustand erneut.
 
 ### Verbleibende Optimierungspotenziale
 
-Die folgenden Prioritäten sind Empfehlungen. Es wurden keine neuen
-Dot-Aufträge eingereiht.
+Am 01.01.2027 wurden die fünf Aufträge im Netgrid-Space mit **BEREIT**
+eingereiht. Alle beziehen sich auf `97fcfb8f83`. P30 bis P32 liefern
+Prüfbelege. U55 und U56 liefern unabhängig anwendbare Patches für die
+bestätigten Zusammenführungen. Die lokale Abnahme steht jeweils aus.
 
-1. **P2 · Änderungen seit [P29](#lokale-abnahme-von-p29) fachlich abgleichen.**
+1. [RGE-P30](https://chatgpt.com/space/page_d312fa3863d8819199cb0a1fda1526c5) · **P2 · Änderungen seit [P29](#lokale-abnahme-von-p29) fachlich abgleichen.**
    Gegenüber `9e0b318667` sind 80 Pfade verändert und 22 hinzugekommen.
    Zwei alte Pfade gingen durch Umzüge in die Testhilfen auf. Die 102
    heutigen Pfade verteilen sich auf 63 Produktionsdateien, 30 Tests
@@ -133,14 +134,14 @@ Dot-Aufträge eingereiht.
      Nur fehlende Gegenproben ergänzen. Für jeden Pfad den bestehenden
      Beleg, eine begründete Abgrenzung oder einen reproduzierbaren
      Befund festhalten.
-2. **P2 · Offene Regelfragen mit regulären Aktionen eingrenzen.**
+2. [RGE-P31](https://chatgpt.com/space/page_5aa2d8dcc8908191ac31f6c252d1c18e) · **P2 · Offene Regelfragen mit regulären Aktionen eingrenzen.**
    Bei [Arasaka und Wartung](#weitere-prüffragen) die angezeigte
    Quellzone außerhalb der Hand sowie den Zeitpunkt der Abgangsreaktion
    vor einer Folgeauswahl prüfen. Zahlung und Endzustand vergleichen.
    Bei Pavit Bharat zuerst klären, ob nach der letzten ICE-Passage noch
    regelkonform ICE installiert werden kann. Der künstlich ergänzte
    Zustand allein begründet keine Regeländerung.
-3. **P3 · Wiederholungen im Angebotsaufbau messen.** Im
+3. [RGE-P32](https://chatgpt.com/space/page_0d482960c1008191b8b53f387da8ef2c) · **P3 · Wiederholungen im Angebotsaufbau messen.** Im
    [Installationsfenster](../../../packages/engine/src/mechanics/restricted-install-paid-window.ts)
    die Zugriffe aus `legal-actions.ts`, Korp-Aktionen und aktivierten
    Runner-Fähigkeiten bei kleinem und großem Rig zählen. Regulären Zug,
@@ -148,14 +149,14 @@ Dot-Aufträge eingereiht.
    bereits bestimmte Berechtigung innerhalb desselben Aufrufs weitergeben.
    Bei KI-Messungen auch vollständige Entscheidungen beider Seiten,
    kurze und lange Chroniken und gebundenen Speicher erfassen.
-4. **P3 · Gemeinsamen Sichtfilter für Trace-Vorschauen kapseln.**
+4. [RGE-U55](https://chatgpt.com/space/page_786ef8dba28481919f1fd78fabe11614) · **P3 · Gemeinsamen Sichtfilter für Trace-Vorschauen kapseln.**
    Drei Aufrufe von `traceAutoSuccessSource` in zwei
    [Runner-Vorschauen](#optimierungsplan-für-runner-vorschauen) verwenden
    dieselben offenen Runner-Karten und dieselbe Definitionssuche.
    Ein gemeinsamer Leser kann alle drei bedienen. Die private Reaktion
    bleibt getrennt. Offene und verdeckte Quellen gegenprüfen. Der Gewinn
    liegt in der einheitlichen Sichtregel, die Aufrufzahl bleibt gleich.
-5. **P3 · Kleine Vereinfachungen gezielt umsetzen.** Bei
+5. [RGE-U56](https://chatgpt.com/space/page_de06a154435c8191a47bdcac09adfd76) · **P3 · Kleine Vereinfachungen gezielt umsetzen.** Bei
    [Strategic Planning Group](#lokale-abnahme-von-p27) kann dieselbe Menge
    gezogener Karten bis zum Abschluss der Auswahl verwendet werden.
    Fehlerreihenfolge und Ablageort beibehalten. Für die Testpflege
