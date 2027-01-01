@@ -87,7 +87,7 @@ import {
   quoteCorpArchivesFixedRezComposition,
 } from "./post-install-rez-composition";
 import { quoteCorpRemoteRezPlanning } from "./corp-remote-rez-planning";
-import { corpRemoteCanReceiveAgenda } from "../install/corp-root-placement";
+import { corpRemoteAgendaPlacement } from "../install/corp-root-placement";
 import { definitionFor } from "../state/card-server-lookup";
 import { visibleCorpScoreContinuationQuote } from "./visible-corp-score-continuation-quote";
 import { visibleCorpCounterBankPreparationQuote } from "./visible-corp-counter-bank-preparation-quote";
@@ -123,7 +123,8 @@ export function buildPlayerViewProjection(
     publicEventLimit?: number;
     /** Normalize visible cards on both sides before intersecting spectator views. */
     publicTable?: boolean;
-    includeCorpRemotePlanning?: boolean;
+    /** Closing forecasts need only placement, not another rez search. */
+    includeCorpRemotePlanning?: boolean | "placement";
     includeRunnerRootObservations?: boolean;
   } = {},
 ): PlayerView {
@@ -159,7 +160,10 @@ export function buildPlayerViewProjection(
       : undefined;
   const includeCorpRemotePlanning =
     side === "corp" && options.includeCorpRemotePlanning === true;
-  const hqAgendaDefinitions = includeCorpRemotePlanning
+  const includePlacement =
+    includeCorpRemotePlanning ||
+    (side === "corp" && options.includeCorpRemotePlanning === "placement");
+  const hqAgendaDefinitions = includePlacement
     ? state.corp.hq
         .map((id) => definitionFor(state, id))
         .filter((definition) => definition.type === "agenda")
@@ -393,17 +397,13 @@ export function buildPlayerViewProjection(
       ? quoteCorpRemoteRezPlanning(state, server, ice)
       : undefined;
     const corpAgendaRootPlacement =
-      includeCorpRemotePlanning &&
+      includePlacement &&
       server.kind === "remote" &&
       isRemoteServerId(server.id)
         ? {
             serverId: server.id,
             stateVersion: state.stateVersion,
-            canReceiveAgenda: corpRemoteCanReceiveAgenda(
-              state,
-              server,
-              hqAgendaDefinitions,
-            ),
+            ...corpRemoteAgendaPlacement(state, server, hqAgendaDefinitions),
           }
         : undefined;
     const installedRoot = server.root.map((id) => {

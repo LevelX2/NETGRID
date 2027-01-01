@@ -1,3 +1,4 @@
+import { remoteCapacity } from "../scoring-remote/scoring-remote-sites";
 import { visibleCorpIceDefenseProfile } from "../../runtime/semantic-runtime-corp-effective-defense";
 import { isRemoteServerId } from "@netgrid/shared";
 import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-heap-breaker-preparation";
@@ -333,7 +334,7 @@ export function corpScoreProtectionStagingInstallSignal(
       input.playerView.servers.some(
         (server) =>
           isRemoteServerId(server.id) &&
-          server.root.length === 0 &&
+          remoteCapacity(input.playerView, server) === "vacant" &&
           server.ice.length >= 2,
       ));
   if (
@@ -387,7 +388,10 @@ export function corpScoreProtectionStagingInstallSignal(
     centralAllocation.evidence[centralAllocation.selectedServerId].threat ===
       "terminal" &&
     input.playerView.servers.some(
-      (s) => isRemoteServerId(s.id) && s.root.length === 0 && s.ice.length > 0,
+      (s) =>
+        isRemoteServerId(s.id) &&
+        remoteCapacity(input.playerView, s) === "vacant" &&
+        s.ice.length > 0,
     )
   )
     return undefined;
@@ -404,7 +408,7 @@ export function corpScoreProtectionStagingInstallSignal(
       input.playerView.servers.some(
         (server) =>
           isRemoteServerId(server.id) &&
-          server.root.length === 0 &&
+          remoteCapacity(input.playerView, server) === "vacant" &&
           server.ice.length > 0,
       ) ||
       !corpScorePreparationPressure(input, project)
@@ -599,7 +603,7 @@ export function corpPreparedScoreProjectHasImmediateFundingSupport(
   );
   if (
     !preparedRemote ||
-    preparedRemote.root.length > 0 ||
+    remoteCapacity(input.playerView, preparedRemote) !== "vacant" ||
     preparedRemote.ice.length === 0
   ) {
     return false;

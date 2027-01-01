@@ -1328,6 +1328,11 @@ Aktion gelten weiter.
 Bei freier Wahl von H ohne Agenda in HQ oder im Spiel prüft die
 [Fortrechnung](../../../packages/ai/src/simulation/corp-fort-opportunity.ts)
 eine Gelegenheit zu Beginn des Vergleichs und an jedem erreichten Ende.
+Nach der Eröffnung gilt das für Decks mit `buildTiming: prebuild`.
+Die [Standortprüfung](#3-corpestablish_scoring_remote) unterscheidet
+einen freien Platz vom möglichen Austausch. Für jeden geschützten
+Ort bleiben Zeitgewinn und gemeinsame Abwehrkosten erhalten. Für einen
+abgewiesenen Ort bleibt der Grund samt belegten Kosten erhalten.
 Die [Einbauprüfung](../../../packages/ai/src/plans/corp-installation-review.ts)
 und der native Verlauf liefern Karte und Ziel. Bei `new_remote` muss
 die Karte am tatsächlich entstandenen Fort liegen. Bei einem vorhandenen
@@ -1665,7 +1670,7 @@ passive Verstärkung für bereits passierte Schichten zu spät.
 Bei freier Wahl von Maestro H kann ein heute eingebautes ICE genau den
 Klick sparen, den eine bekannte Agenda aus HQ später zur Wertung braucht.
 [Die Stellungsprüfung](../../../packages/ai/src/simulation/corp-fort-opportunity.ts)
-ordnet das ICE dem tatsächlich entstandenen leeren Fort zu. Sie setzt ein
+ordnet das ICE dem tatsächlich entstandenen Fort mit freiem Platz zu. Sie setzt ein
 einziges Agendaprojekt, einen abgeschlossenen Zugentwurf und eine belegte
 Schutzwirkung voraus. Ein bereits ausreichend geschütztes freies Fort,
 offene Schutzfragen oder eine eigene Wertungsvorschau schließen die
@@ -2114,9 +2119,23 @@ bevorzugt bei sonst gleichem bedingtem P4-Wertungsweg einen freien Platz,
 wenn der andere Einbau ein eigenes Asset verdrängen würde. Die
 [Engine](../../../packages/engine/src/game/view/corp-score-development-quote.ts)
 kann den Austausch eines einzelnen inaktiven Assets über den normalen
-Einbau projizieren. Zusätzliche Auswahl, Ziehen beim Abgang, ein aktives
-Asset oder ein uneindeutiger Platz schließen diesen Nachweis aus. Die
-legale Einbauaktion steht unabhängig davon zur Verfügung.
+Einbau projizieren. Bei einem aktiven Asset dürfen ausschließlich
+belegte Modifikatoren für Aktivierungskosten oder ICE-Stärke vorliegen.
+Ein ausgelöster Effekt, Ziehen beim Abgang, eine zusätzliche Auswahl
+oder mehrere betroffene Assets schließen diese Fristauskunft aus.
+Die legale Einbauaktion steht unabhängig davon zur Verfügung.
+
+Für einen zusätzlichen Einbau im freien Vergleich von Maestro prüft
+[Wertungsfort](../../../packages/ai/src/corp/scoring-remote/scoring-remote-sites.ts)
+die Übereinstimmung von Aktion, Agenda, Ort und Zustandsversion mit der
+Entwicklungsvorschau. Beim Austausch muss die Agenda unmittelbar danach
+und im Runner-Fenster am Ziel liegen und das verdrängte Asset weg sein.
+Die [Wertung](../../../packages/ai/src/corp/score/score-project-signals.ts)
+verlangt weiter einen eigenen finanzierbaren Termin samt Abwehr.
+Der wegfallende Rabatt darf weder die Abwehr noch die Wertung finanzieren.
+In der [Gegenprobe](projekt-meister.md#einzelabnahme-des-wertungsforts)
+bleiben nach vier Credits für die Abwehr bei neun Credits fünf für
+die Entwicklung, bei acht nur vier.
 
 Für die Präferenz müssen heutige Restmittel und Zähler, der verbleibende
 Klick- und Entwicklungsbedarf, die Pflichtziehung und das Mindestguthaben im
@@ -4218,15 +4237,20 @@ Revision. Generische Defense darf weiterhin kein ungebundenes neues Remote
 erfinden. Die Neuwahl eines bestehenden Remotes für eine sichtbare Agenda
 stützt sich auf eine aktuelle legale Engine-Zieloption. Eine bestehende
 Zielbindung verwendet zusätzlich die private Engine-Projektion
-`corpAgendaRootPlacement` für das Fort und die aktuelle StateVersion. Sie
-prüft die Root-Platzierung einschließlich freier und austauschbarer Plätze
-unabhängig von verbleibenden Klicks und dem aktiven Spieler. Fehlt bei der
-Corp eine Agenda auf der Hand, kann diese Auskunft auch bei der ersten
-Wahl ein bereits ausreichend geschütztes Fort nachweisen. Dafür muss
-der vorhandene Schutz das Zielband mit dem verfügbaren Rez-Budget
-erreichen. Ein nur vorbereiteter, derzeit unbezahlbarer Schutz lässt die
-Neuanlage weiterhin zu. Jede tatsächliche Installation bindet eine
-aktuelle LegalAction.
+`corpAgendaRootPlacement` für das Fort und die aktuelle StateVersion.
+Die [Platzprüfung der Engine](../../../packages/engine/src/game/install/corp-root-placement.ts)
+berücksichtigt die wirkliche Kapazität einschließlich zusätzlicher Plätze.
+`canReceiveAgenda` schließt den legalen Austausch ein. `replacesAssets`
+kennzeichnet, ob dafür installierte Assets weichen müssen. Beide Angaben
+gelten unabhängig von den verbleibenden Klicks und dem aktiven Spieler.
+
+Ohne Agenda in HQ kommt für die erste Reservierung ein freier Platz
+mit finanziertem Schutz im Zielband infrage. Ein Upgrade kann diesen
+Platz frei lassen. Erfordert die Belegung einen Austausch, endet auch
+eine bisherige Vorbaureservierung. Ein vorbereiteter, derzeit unbezahlbarer
+Schutz lässt die Neuanlage weiterhin zu. Mit Agenda in HQ kann die
+Wertung den konkreten Austausch prüfen.
+Jede tatsächliche Installation bindet eine aktuelle `LegalAction`.
 
 Ein finanzierter Pfad im Zielband schließt weiteren Ausbau. Für einen
 gestagten Pfad im Zielband übernimmt `corp.economy` die Finanzierung, sobald
@@ -4289,6 +4313,8 @@ finanzierten Rez-Pfaden führt der
 
 Unter `packages/ai/src/corp/scoring-remote/` liegen:
 
+- `scoring-remote-sites.ts` prüft die private Platzangabe und den
+  Nachweis des Austauschs für einen konkreten Agendaeinbau.
 - `scoring-remote-discovery.ts`: Zusammenstellung von Belegung, Doctrine und
   aktueller Reifequote aus sichtbaren Serverfakten;
 - `scoring-remote-signals.ts`: Zielbindung, Cadence, Wiederverwendung, Score-Lease

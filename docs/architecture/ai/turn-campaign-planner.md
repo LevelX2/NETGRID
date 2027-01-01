@@ -1775,6 +1775,19 @@ bleibt deren Auswahl erhalten. Ein bisher freies Fort kann dadurch
 zusätzliche Ausgaben erfordern. Bereits ausgeschlossene Aktivierungen
 vor den Zentralen dürfen dabei nicht wieder in die Rechnung gelangen.
 
+**Fortplatz bei freier Wahl.** Die [private Zugvorschau](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+führt die Platzangabe der Engine nach dem jeweiligen Schritt und für
+das Runner-Fenster mit. Sie bleibt aus den Risikodaten der legalen
+Aktionen heraus. Diese Daten gehen in die Kennungen der Planvorschläge
+ein und könnten sonst auch sachfremde Gleichstände verändern.
+Für [Wertungsfort](corp-plan-contracts.md#3-corpestablish_scoring_remote)
+prüft der Vergleich die Bindung am erreichten Ort und die Kosten unter
+der gewählten Abwehr. Ein vorbereiteter Platz kann nach der Eröffnung
+auch bei fehlender Agenda eine frühere Nutzung ermöglichen. Die
+Alternativen behalten ihren Einzelnachweis. Höchstens ein Zeitgewinn
+zählt. Bei tatsächlicher Belegung entscheidet der neue Zustand über
+die weitere Reservierung.
+
 **Freie Fortsetzung von H.** Nach einer freien Wahl speichert die
 [Prognose](../../../packages/ai/src/plans/corp-free-forecast.ts) für den
 nächsten Vergleich die erwarteten Punkte, freie Mittel und Zugriffsrisiken.

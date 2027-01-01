@@ -8,11 +8,11 @@ welchen Verlust muss sie verhindern und welcher andere Siegweg bleibt offen?
 
 **Oberste Priorität hat die vollständige Umstellung aller zehn Planmodule.**
 Nach dem [Umsetzungsplan](#umsetzungsplan-für-maestro) sind
-**4 von 10 Modulen einzeln abgenommen.** Auf die [Bestandsaufnahme](#bestandsaufnahme-der-zehn-module)
+**5 von 10 Modulen einzeln abgenommen.** Auf die [Bestandsaufnahme](#bestandsaufnahme-der-zehn-module)
 folgten [Hand und Agenden](#einzelabnahme-von-hand-und-agenden),
-[Wirtschaft](#einzelabnahme-der-wirtschaft), [Wertung](#einzelabnahme-der-wertung)
-und [Verteidigung](#einzelabnahme-der-verteidigung).
-Als Nächstes folgt das Wertungsfort mit denselben Fort- und Abwehrstellungen.
+[Wirtschaft](#einzelabnahme-der-wirtschaft), [Wertung](#einzelabnahme-der-wertung),
+[Verteidigung](#einzelabnahme-der-verteidigung) und [Wertungsfort](#einzelabnahme-des-wertungsforts).
+Als Nächstes folgen Fallen und Bluff.
 Die [gemeinsame Abnahme](#gemeinsame-abnahme-aller-zehn-module)
 geht jeder weiteren Optimierung von Bewertung, Suche und Ausführung voraus.
 
@@ -167,7 +167,7 @@ bleiben nutzbar.
 | Wirtschaft · `corp.economy` · [Abgenommen](#einzelabnahme-der-wirtschaft) `1961f650a1` | Grundgeld, Operationen, aktive und künftige Quellen nach Kosten, Nettozufluss, Zweckbindung und Fälligkeit unterscheiden. Für jeden Auftrag Empfänger und Zahlungsweg erhalten. | Mit und ohne Pfändung bis zum Rez geprüft. Auch die verfügbare Summe neben verfallenden Credits, die Entnahme vor dem Agendaeinbau und die tatsächliche Anlage über eine gebundene Auswahl sind belegt. |
 | Wertung · `corp.score_agenda` · [Abgenommen](#einzelabnahme-der-wertung) `c34ceee395` | Je Kopie und Ort Halten, Verwahrung, Einbau, Entwicklung und Wertung trennen. Frist, freie Mittel nach der Abwehr, Punkte und rechtzeitige Nutzung der Fähigkeit auch für fremde Wege bestimmen. | Zwei Agenden, zwei Forts, ein fehlender Klick oder Credit, Pfändung und entfallendes Aktivierungsziel sind geprüft. Die Fälle reichen bis zur Wertung, zum Diebstahl oder zur verpassten Frist. |
 | Verteidigung · `corp.defend_servers` · [Abgenommen](#einzelabnahme-der-verteidigung) `a1aa8e6e91` | Allein für ICE-Zuteilung, Einbau, Schutz und Aktivierung zuständig. Bezahlbare Kombinationen und Verzicht mit gemeinsamem Preis, verbleibenden Zugriffen und Schutzverlust an anderen Orten ausweisen. | Dieselbe ICE-Kopie vor HQ, F&E und dem Fort, der sichtbare Brecher und ein Credit an der Wertungsfrist sind geprüft. Beide Angriffsreihenfolgen sowie der Verzicht bis zum Diebstahl in der gemeinsamen Wertungsstellung sind belegt. |
-| Wertungsfort · `corp.establish_scoring_remote` · Offen | Neubau, Wiederverwendung und Austausch je Ort mit Belegung, Freigabe, Frist und Finanzierungsbedarf anbieten. Den Schutz bei der Verteidigung anfragen. | Auch ohne Agenda in HQ den Weg vom Bedarf bis zum gebauten Fort verfolgen. Ein Fort belegen oder seinen Schutz entziehen. Bei späterer Agenda prüfen, ob der reservierte Ort noch frei, bezahlbar und rechtzeitig nutzbar ist. |
+| Wertungsfort · `corp.establish_scoring_remote` · [Abgenommen](#einzelabnahme-des-wertungsforts) `ab2711b27d` | Neubau, Wiederverwendung und Austausch je Ort mit Belegung, Freigabe, Frist und Finanzierungsbedarf anbieten. Den Schutz bei der Verteidigung anfragen. | Vorbau, Reservierung, Finanzierung und tatsächliche Nutzung sind geprüft. Zwei vertauschte Forts, ein Upgrade, ein zusätzlicher Platz, die Belegung durch eine Falle und ein fehlender Credit beim Austausch trennen die Fälle. |
 | Fallen und Bluff · `corp.ambush_and_bluff` · Offen | Vorbereitung, sichtbare Hinweise, Ort, Aktivierungskosten und bedingte Wirkung bei Zugriff sowie Kosten bei ausbleibendem Zugriff melden. | Falle und Agenda um das letzte geeignete Fort konkurrieren lassen. Zugriff und Verzicht getrennt verfolgen, die Bezahlbarkeit ändern und die spätere Freigabe von Ort und Geld prüfen. |
 | Bestrafung planen · `corp.punish_campaign` · Offen | Auslöser, Markierung, Trace, Zahlungsfolge, Klicks, Schaden und Prävention darstellen. Gesicherte Siegwege von solchen trennen, die eine bestimmte Runner-Antwort voraussetzen. | Zwei Folgen mit gleichem Einstieg prüfen. Eine Zahlung oder den Auslöser entziehen, einen früheren Runner-Sieg zulassen. Die gewählte Folge mit Quellen und Zielen an das ausführende Modul übergeben. |
 | Bestrafung ausführen · `corp.execute_punish_sequence` · Offen | Die gebundene Folge schrittweise ausführen. Aktuelle Quelle, Kosten, Ziel, Auswahl und Gültigkeit an den auftraggebenden Plan zurückmelden. | Dieselbe Folge einmal zu Ende spielen und einmal durch legale Reaktion unterbrechen. Bei ungültiger Bindung muss die Neuplanung an den zuständigen Plan zurückgehen. Kein eigenmächtiger Zielwechsel. |
@@ -872,7 +872,7 @@ Schritten. Die Zuordnung folgt den [Einstiegen im Prüfablauf](../../runbooks/co
 | Wirtschaft | `buildCorpEconomySignals` und `economySignalCanPropose` bestimmen die Angebote und binden Quelle und Zweck. `independentEconomyInstall` prüft weitere Einbauten. `economyAlternative` beurteilt auch fremde Einstiege. `operationFundingTargets` ermittelt den Preis sichtbarer, noch unbezahlbarer Geldoperationen. | Empfänger und Nettozufluss vom Einstieg bis zur tatsächlichen Zahlung verfolgen. Verfall, Pfändung, Pflichtzahlung und Abwehr nur einmal berücksichtigen. Nach Einbau, Rez, Entnahme oder einer Auswahl die verfügbaren Mittel neu bestimmen. |
 | Wertung | `discoverCorpDirectScoreProjects` und `reconcileCorpScoreProjects` behandeln Kopien, Ort, Frist und bestehende Bindungen. `contestedScoreFrame` öffnet einzelne Vergleiche erneut. `scoreObjective` beschreibt den Auftrag. `scoreAlternatives` ermittelt die Bedingungen im erreichten Runner-Fenster. | Nach freien Einnahmen am letzten Klick neu prüfen. Halten, Einbau und Fortschritt einer konkreten Kopie samt Abwehr und Folgekosten bis zur tatsächlichen Wertung oder zum Verlust verfolgen. |
 | Verteidigung | `buildCorpDefenseProtectionSignals` und `corpDefensePlanningPortfolio` ordnen Einbauvarianten, feste Aufträge und Reserven. Die separate Prüfung einzelner ICE erschließt weitere Routen. `agendaDefenseOffers` liefert die gemeinsamen Abwehrkosten und Zugriffe je Variante. | `compareFundedDefense` bindet Wertung und Halten an denselben Schutz. Im Run prüfen `corpServerProtectionClaims` und `assessCorpExactIceRezAgainstScoreReserves` den verbleibenden Bedarf am tatsächlichen Brett. |
-| Wertungsfort | `buildCorpScoringRemoteDiscovery` berücksichtigt Belegung, Nutzung durch die Wertung und verfügbare Unterstützung. Der Plan kann ohne ausführbaren eigenen Schritt fortbestehen. | `remoteResourceGaps` reicht den Bedarf weiter. Die Verteidigung baut das ICE. Bei Ortswechsel, tatsächlichem Bau und Belegung den Bedarf des ursprünglichen Plans prüfen. |
+| Wertungsfort | `buildCorpScoringRemoteDiscovery` verbindet die Platzangabe der Engine mit Belegung, Schutz, Finanzierung und konkreten Wertungsvorhaben. Der Plan kann ohne ausführbaren eigenen Schritt fortbestehen. | `remoteResourceGaps` reicht den Bedarf weiter. Die Verteidigung baut das ICE. [Geprüft](#einzelabnahme-des-wertungsforts) sind die Bindung an das neue Fort, ihre Freigabe und Maestros Vergleich der tatsächlich erreichten Orte. |
 | Fallen und Bluff | `buildCorpAmbushPlanSignals` berücksichtigt reservierte Orte und Mittel. `corpSpecialDevelopmentAdmission` prüft Auftrag, Zweck, Duplikat und Finanzierbarkeit. | Einbau über den gebundenen Schritt, Entwicklung und Aktivierung getrennt verfolgen. Ohne Zugriff bleiben Kosten und belegter Ort, die Wirkung bleibt bedingt. |
 | Bestrafung planen | `punishSignals` liefert die Kampagne. Bei Suchbedarf oder konkreter Folge hält der Hauptplan das Ziel. `punishRootResourceGaps` nennt den fehlenden Beitrag. | Die Hand kann eine Komponente suchen, die Wirtschaft eine Lücke finanzieren. Wirkung nur unter der jeweiligen Runner-Antwort und mit tatsächlichem Zahlungsweg ausweisen. |
 | Bestrafung ausführen | `punishSequenceModule` verlangt eine vollständige Quote, Ausführungszeitpunkt, aktuellen Einstieg und den Bedarf des übergeordneten Plans. | `punishMaterialization` bindet die gewählte Variante. Quelle, Ziel und Zahlung nach jedem Schritt erneut prüfen. Eine verlorene Bindung geht an die Kampagne zurück. |
@@ -1175,6 +1175,58 @@ nicht. Eine veraltete Frist gibt kein Geld frei. Für mehr als sieben
 inaktive ICE und unklare Zahlungen gelten die [Grenzen der Schutzvarianten](corp-plan-contracts.md#bezahlbare-schutzvarianten).
 Die gemeinsame Abnahme, Antwortzeiten und Spielstärke bleiben offen.
 Die Schlussprüfung bleibt pausiert.
+
+### Einzelabnahme des Wertungsforts
+
+**Abgenommen auf `ab2711b27d`.** Das [Wertungsfort](corp-plan-contracts.md#3-corpestablish_scoring_remote)
+prüft den Platz, hält die Reservierung und meldet den fehlenden Schutz
+oder die Finanzierungslücke. Die Verteidigung baut und aktiviert ICE.
+Die Wirtschaft beschafft Credits. Die Wertung übernimmt eine konkrete
+Agenda samt Ort und Termin. Ein eigener ausführbarer Schritt ist für
+die Reservierung nicht erforderlich.
+
+Zwei bisherige Antworten auf dieselbe Frage widersprachen sich. Ein
+legaler Austausch galt dem Vorbau schon als freier Platz. In der Vorschau
+konnte dagegen selbst ein Upgrade die Wiederverwendung ausschließen.
+Die [Engine](../../../packages/engine/src/game/install/corp-root-placement.ts)
+weist jetzt aus, ob der Agendaeinbau vorhandene Assets verdrängen würde.
+Beide Bots nutzen diese Unterscheidung. Oldboy behält seine Regeln für
+Vorrang und Auswahl.
+
+Bei freier Wahl vergleicht Maestro nach der Eröffnung auch ohne Agenda
+die [erreichbaren Forts](../../../packages/ai/src/simulation/corp-fort-opportunity.ts),
+wenn das Deck einen Vorbau vorsieht. Das gilt auch für Zugenden, die
+durch einen Geldklick oder eine Operation entstehen. Für jedes Fort
+zählen die tatsächlich gebundenen Karten und die noch verfügbare Abwehr.
+Höchstens eine frühere Nutzung geht in den Wert ein. Für einen Austausch
+mit Agenda gelten die Frist und die Kosten **nach** dem Abgang des Assets.
+
+Die [Gegenproben](../../../packages/ai/src/simulation/meister-scoring-remote.native.test.ts)
+verwenden echte Engine-Angebote. Vorgegebene Schritte sind eigens bezeichnet.
+
+| Frage | Befund |
+| --- | --- |
+| Welches Fort eignet sich? | Gegen die sichtbare *Korrosion* lässt der *Datenwall* den Runner durch. Das ICE *Endloser Korridor* stoppt den Run. Beide Bots wählen dieses Fort, auch nach Vertauschen von Ortskennungen und Angebotsfolge. *Stationsnetz Crystal Palace* bleibt beim Agendaeinbau liegen. Mit *Namatoki Plaza* belegt auch ein zusätzliches Asset noch nicht den letzten Platz. |
+| Was bringt der Vorbau? | Mit 14 Credits und dem letzten Klick nach der Eröffnung baut Oldboy das ICE *Endloser Korridor* vor HQ. Maestro baut ein Fort. Die gemeinsame Abwehr kostet neun Credits. Fünf bleiben übrig. Eine andere verdeckte oberste Karte ändert die Wahl und die Rechnung von Maestro nicht. Nach einem vorgegebenen Zugverzicht des Runners und Pflichtziehen baut er *Priorisierte Anforderung* am tatsächlich entstandenen Ort ein. |
+| Wann endet der Geldbedarf? | Mit drei Credits bauen beide Bots das Fort. Der Bau verbraucht das Kontingent für diesen Zug. Nach dem Zugwechsel fehlt Maestro ein Credit für die Aktivierung. Mit dem Geldklick endet die Anforderung. |
+| Wann endet die Reservierung? | Nach dem *Forderungseinzug* belegt ein vorgegebener Einbau von *FALLE!* das vorgesehene Fort. Mit erhaltenem Plangedächtnis gibt Maestro den Ort frei und fordert Schutz für einen Neubau an. Auch ohne Fallenauftrag zählt ein nur durch Austausch nutzbarer Platz ohne Agenda als belegt. |
+| Wann ist der Austausch tragfähig? | Mit 14 Credits zieht Oldboy für die Verteidigung. Maestro baut *Priorisierte Anforderung* im geschützten Fort ein und verdrängt die *Datenmaurer*. Ohne die Auskunft zum Austausch wählte er das zugängliche Fort. Der *Feuerwall* vor HQ kostet danach fünf statt drei Credits. Bei neun Credits und einem vorgegebenen Run auf das Fort aktiviert Maestro das ICE *Endloser Korridor* für vier. Die kontrollierte Folge mit drei und zwei Entwicklungen erreicht die Wertung. Bei acht Credits lässt dieselbe Abwehr nur vier übrig. Maestro erhält für diesen Ort keinen finanzierten Wertungstermin und wählt das zugängliche Fort. |
+
+**Grenzen.** Der geschützte Termin setzt die geprüften Reaktionen
+und Pflichtziehungen voraus. Ob der offene Einbau bei acht Credits
+besser ist als Halten, bleibt eine Spielstärkefrage. Zusätzliche
+Auswahlen, Abgang mit Nachzug und ungeklärte Wirkungen erlauben keine
+vorgezogene Zusage. Eine spätere Änderung des Gegners, der Belegung oder
+der Mittel erfordert eine neue Prüfung.
+
+**Prüfumfang.** 424 gezielte Fälle aus 31 Dateien, die direkte Typprüfung
+von 39 Dateien und `corepack pnpm check:ai` bestanden. Die neue Auskunft
+bleibt auf die Corp-Planung beschränkt. Im [F&E-Fall](../../../packages/ai/src/simulation/corp-strategy-choice-routes.native.test.ts)
+entsprechen die 42 Aktionen bis zur Runner-Auswahl wieder dem Ausgangsstand.
+Die [gemeinsame Abwehrprobe](../../../packages/ai/src/simulation/meister-joint-defense.native.test.ts)
+belegt bei gleichem Preis die Grenze zwischen der Risikoauskunft einer
+Aktion und dem Platznachweis der Zugvorschau. Die gemeinsame Abnahme,
+Antwortzeiten und Spielstärke bleiben offen.
 
 ### Umstellung aller zehn Planmodule
 

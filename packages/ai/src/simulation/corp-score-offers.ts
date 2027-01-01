@@ -235,6 +235,7 @@ export function remoteOffers(d: CorpOfferDomain): OfferRow[] {
               band: sites.band,
               retained: s.retained,
               placement: s.placement,
+              capacity: s.capacity,
               cadenceOpen: sites.cadenceOpen,
               access: known?.fundedPath.accessStatus ?? null,
             },

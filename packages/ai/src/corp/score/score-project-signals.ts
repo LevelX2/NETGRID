@@ -68,6 +68,11 @@ import {
 } from "../../runtime/exact-action-cost-facts";
 import { projectKnownCorpCardAccessEffect } from "../../runtime/known-corp-card-access-effect-projection";
 import { visibleOwnCardByInstanceId } from "../../runtime/runner-action-source-facts";
+import {
+  agendaReplacement,
+  remoteCapacity,
+} from "../scoring-remote/scoring-remote-sites";
+import { readCorpAgendaInstallFacts } from "../defense/agenda-install-risk-projection";
 import { technicalIdCompare } from "../../runtime/runtime-identifiers";
 import {
   candidateIsVisibleCorpAgendaInstall,
@@ -583,7 +588,7 @@ export function scoreProjectForCandidate(
       (serverId === "new_remote" ||
         input.playerView.servers.some((server) => {
           if (server.id !== serverId) return false;
-          if (server.root.length === 0) return true;
+          if (remoteCapacity(input.playerView, server) === "vacant") return true;
           const action = input.legalActions.find(
             (action) => action.actionId === candidate.actionId,
           );
@@ -629,7 +634,10 @@ export function scoreProjectForCandidate(
             (s) => s.id === "archives" && s.ice.length === 0,
           ) &&
           input.playerView.servers.some(
-            (s) => s.id === serverId && s.ice.length > 0 && s.root.length === 0,
+            (s) =>
+              s.id === serverId &&
+              s.ice.length > 0 &&
+              remoteCapacity(input.playerView, s) === "vacant",
           ))) &&
       !corpForcedAgendaDiscardHasSaferTerminalAlternative(input, agenda);
     const certifiedNearTermScoreHorizon =
@@ -845,7 +853,8 @@ export function scoreProjectForCandidate(
       fundedProtectionSupportsExtendedScoreHorizon &&
       serverId !== undefined &&
       input.playerView.servers.some(
-        (s) => s.id === serverId && s.root.length === 0,
+        (s) =>
+          s.id === serverId && remoteCapacity(input.playerView, s) === "vacant",
       ) &&
       input.playerView.opponent.agendaPoints + agendaPoints <
         input.playerView.agendaPointsToWin &&
@@ -949,7 +958,13 @@ export function scoreProjectForCandidate(
         (laterTrial &&
           input.playerView.own.clicks === 1 &&
           (continuesDefense || separateProject))) &&
-      !installAction.payload?.rootReplacement &&
+      (!installAction.payload?.rootReplacement ||
+        (input.profileId === "corp-maestro-v0.1-hard" &&
+          agendaReplacement(
+            input,
+            installAction,
+            readCorpAgendaInstallFacts(input, installAction).projection,
+          ) !== undefined)) &&
       agendaPoints > 0 &&
       input.playerView.opponent.agendaPoints + agendaPoints <
         input.playerView.agendaPointsToWin &&

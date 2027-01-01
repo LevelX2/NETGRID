@@ -1,8 +1,5 @@
-import {
-  type AiPlayerView,
-  isRemoteServerId,
-  type PlayerView,
-} from "@netgrid/shared";
+import { type AiPlayerView, type PlayerView } from "@netgrid/shared";
+import { readRemotePlacement } from "../corp/scoring-remote/scoring-remote-sites";
 import { sanitizeVisibleCardWithOptions } from "./visible-card";
 import { sanitizeArchivesInstalledRootCard } from "./archives-installed-root";
 import {
@@ -62,6 +59,14 @@ function currentRezComposition(
   };
 }
 
+function placementFields(
+  view: AiPlayerView,
+  server: AiPlayerView["servers"][number],
+) {
+  const corpAgendaRootPlacement = readRemotePlacement(view, server);
+  return corpAgendaRootPlacement ? { corpAgendaRootPlacement } : {};
+}
+
 export function sanitizeServers(view: AiPlayerView): PlayerView["servers"] {
   return view.servers.map((server) => ({
     id: server.id,
@@ -70,19 +75,7 @@ export function sanitizeServers(view: AiPlayerView): PlayerView["servers"] {
     ...(view.side === "corp"
       ? sanitizeCorpRemoteRezPlanningFields(server, view.stateVersion)
       : {}),
-    ...(view.side === "corp" &&
-    isRemoteServerId(server.id) &&
-    server.corpAgendaRootPlacement?.serverId === server.id &&
-    server.corpAgendaRootPlacement.stateVersion === view.stateVersion &&
-    typeof server.corpAgendaRootPlacement.canReceiveAgenda === "boolean"
-      ? {
-          corpAgendaRootPlacement: {
-            serverId: server.id,
-            stateVersion: view.stateVersion,
-            canReceiveAgenda: server.corpAgendaRootPlacement.canReceiveAgenda,
-          },
-        }
-      : {}),
+    ...placementFields(view, server),
     ...(view.side === "corp" &&
     server.id === "archives" &&
     Array.isArray(server.corpArchivesFixedRezComposition?.iceOrder) &&
