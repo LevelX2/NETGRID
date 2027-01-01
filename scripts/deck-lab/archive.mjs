@@ -3,12 +3,13 @@ import { join, dirname, basename, resolve } from "node:path";
 import { workDirectories } from "../netgrid-work.mjs";
 import { DatabaseSync } from "node:sqlite";
 import { readPerformanceTurns } from "../../packages/ai/src/deck-performance-local.ts";
-import { check, digest, primary } from "./plan.mjs";
+import { check, digest, primary, root } from "./plan.mjs";
 import { intervals } from "./stalls.mjs";
 import {
   archiveBinding,
   audit,
   home,
+  job,
   status,
   storageMode,
   tx,
@@ -138,21 +139,30 @@ export function archive(j, registry, backup, expect) {
     return { id: j.id, games: rows.length, fingerprint, ...file };
   });
   if (expect !== undefined) {
-    unlinkSync(runtime(j).file);
     db.exec("VACUUM");
+    unlinkSync(runtime(j).file);
   }
   return { ...preview, archived: expect !== undefined };
 }
 
-export function archiveCommand(j, expect) {
-  check(!process.env.NETGRID_LAB_TEST_DIR, "lab_test_no_central_access");
-  const dirs = workDirectories();
+// Only a new main selfplay enqueue opts in. Never infer eligibility from
+// the age of a directory, the existence of a result, or the absence of a worker.
+function checkDirectory(dir, parent) {
   check(
-    dirname(resolve(j.dir)) === resolve(dirs.jobs.Selfplay) &&
-      /^job-[a-zA-Z0-9]+$/.test(basename(j.dir)) &&
-      !lstatSync(j.dir).isSymbolicLink(),
+    dirname(resolve(dir)) === resolve(parent) &&
+      /^job-[a-zA-Z0-9]+$/.test(basename(dir)) &&
+      !lstatSync(dir).isSymbolicLink() &&
+      !lstatSync(join(dir, "lab.sqlite")).isSymbolicLink(),
     "lab_archive_directory",
   );
+}
+
+function withEvidence(fn) {
+  check(
+    root === primary && !process.env.NETGRID_LAB_TEST_DIR,
+    "lab_archive_primary_required",
+  );
+  const dirs = workDirectories();
   const db = new DatabaseSync(
     join(primary, "data/local/ai-selfplay-evidence.sqlite"),
     { readOnly: true, timeout: 15000 },
@@ -162,13 +172,16 @@ export function archiveCommand(j, expect) {
     try {
       lock.exec("BEGIN IMMEDIATE");
       db.exec("BEGIN");
-      const backup = new DatabaseSync(
-        join(dirs.backups.aiEvidence, "deck-lab-rolling.sqlite"),
-        { readOnly: true, timeout: 15000 },
+      const file = join(dirs.backups.aiEvidence, "deck-lab-rolling.sqlite");
+      const st = lstatSync(file);
+      check(
+        st.isFile() && st.nlink === 1 && !st.isSymbolicLink(),
+        "lab_backup_unsafe_target",
       );
+      const backup = new DatabaseSync(file, { readOnly: true, timeout: 15000 });
       try {
         backup.exec("BEGIN");
-        return archive(j, db, backup, expect);
+        return fn(db, backup, dirs.jobs.Selfplay);
       } finally {
         backup.close();
       }
@@ -177,5 +190,108 @@ export function archiveCommand(j, expect) {
     }
   } finally {
     db.close();
+  }
+}
+
+export function archiveCommand(j, expect) {
+  return withEvidence((db, backup, parent) => {
+    checkDirectory(j.dir, parent);
+    return archive(j, db, backup, expect);
+  });
+}
+
+export function archiveDue(q, registry, backup, parent) {
+  const result = { completed: [], errors: [] };
+  if (
+    !backup
+      .prepare(
+        "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='deck_performance_lab'",
+      )
+      .get()
+  )
+    return result;
+  const pending = q
+    .prepare(
+      `SELECT a.id,a.games,j.hash,j.dir FROM lab_archive_queue a
+    JOIN jobs j ON j.id=a.id WHERE a.archived_at IS NULL`,
+    )
+    .all();
+  if (!pending.length) return result;
+  // The snapshot normally predates the latest import. Never compact a partial series.
+  const backed = new Map(
+    backup
+      .prepare(
+        "SELECT job,plan_hash,count(*) n FROM deck_performance_lab GROUP BY job,plan_hash",
+      )
+      .all()
+      .map((r) => [r.job + "/" + r.plan_hash, r.n]),
+  );
+  for (const { id, games, hash, dir } of pending) {
+    if (backed.get(id + "/" + hash) !== games) continue;
+    let j;
+    try {
+      checkDirectory(dir, parent);
+      j = job(q, id);
+      check(j.dir === dir && j.hash === hash, "lab_job_changed");
+      const s = status(j);
+      if (
+        s.state !== "completed" ||
+        s.error ||
+        s.failures ||
+        existsSync(join(dir, "diagnostics.sqlite"))
+      )
+        continue;
+      if (s.storage === "archived" && !existsSync(join(dir, "game.mjs"))) {
+        // A previous run finished the file operation before recording its receipt.
+        const rows = audit(j);
+        verifyRegistry(registry, j, rows);
+        verifyRegistry(backup, j, rows);
+      } else {
+        const { fingerprint } = archive(j, registry, backup);
+        archive(j, registry, backup, fingerprint);
+      }
+      q.prepare(
+        "UPDATE lab_archive_queue SET archived_at=?,error=NULL WHERE id=?",
+      ).run(new Date().toISOString(), id);
+      result.completed.push(id);
+    } catch (e) {
+      const error = e.code || e.message;
+      q.prepare("UPDATE lab_archive_queue SET error=? WHERE id=?").run(
+        error,
+        id,
+      );
+      result.errors.push({ id, error });
+    } finally {
+      j?.db.close();
+    }
+  }
+  return result;
+}
+
+export function archiveAfterBackup() {
+  check(
+    root === primary && !process.env.NETGRID_LAB_TEST_DIR,
+    "lab_archive_primary_required",
+  );
+  const index = join(home, "index.sqlite");
+  if (!existsSync(index)) return;
+  const q = new DatabaseSync(index, { timeout: 10000 });
+  try {
+    if (
+      !q
+        .prepare(
+          "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='lab_archive_queue'",
+        )
+        .get() ||
+      !q
+        .prepare("SELECT 1 FROM lab_archive_queue WHERE archived_at IS NULL")
+        .get()
+    )
+      return;
+    return withEvidence((db, backup, parent) =>
+      archiveDue(q, db, backup, parent),
+    );
+  } finally {
+    q.close();
   }
 }

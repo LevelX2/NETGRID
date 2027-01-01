@@ -73,8 +73,10 @@ ohne Replay nur die Kennzahlen und den Prüfnachweis zum Ergebnis.
 Replaybestätigte Messungen behalten komprimierte Zugzähler für den
 Referenzexport. Diese Zähler sind kein vollständiger Aktionsverlauf.
 
-Nach [geprüfter Archivierung](../../runbooks/deck-lab.md#serien-archivieren)
-genügen auch im Auftrag die Kennzahlen und die zusammengefassten Pausen.
+Die [automatische Archivierung](../../runbooks/deck-lab.md#serien-archivieren)
+beginnt für neu eingereihte, fehlerfreie Selbstspielserien nach dem Abgleich
+mit einer vollständigen Sicherung. Dann entfallen der Simulator und die
+Zugdetails im Auftrag. Kennzahlen und zusammengefasste Pausen bleiben erhalten.
 Berichte und Vergleiche bleiben möglich. Wer später neue Kenngrößen aus
 den einzelnen Zügen berechnen will, braucht dafür noch vorhandene Zugdaten.
 Die Archivierung lässt offene Fehler, Diagnosen und die Referenzmatrix

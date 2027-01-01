@@ -71,6 +71,15 @@ export function enqueue(q, p, bytes, deferRuntime = false) {
       deferRuntime && p.cfg.purpose !== "diagnostic" ? "planned" : "frozen",
     );
     q.prepare("insert into jobs values(?,?,?,?)").run(id, dir, hash, pkg);
+    if (deferRuntime && p.cfg.purpose === "selfplay") {
+      q.exec(`CREATE TABLE IF NOT EXISTS lab_archive_queue(
+        id TEXT PRIMARY KEY REFERENCES jobs(id), games INTEGER NOT NULL,
+        archived_at TEXT, error TEXT) STRICT`);
+      q.prepare("INSERT INTO lab_archive_queue(id,games) VALUES(?,?)").run(
+        id,
+        p.size * p.cfg.stages.at(-1),
+      );
+    }
     return { id, dir, hash, package: pkg };
   });
 }
@@ -175,6 +184,14 @@ export function status(j) {
     .prepare("select name from cases where state='running'")
     .get();
   const open = total - verified - failed;
+  const storage = storageMode(db);
+  const archiveError =
+    (storage === "slim" || storage === "archived") &&
+    p.cfg.purpose === "selfplay"
+      ? j.queueDb
+          .prepare("SELECT error FROM lab_archive_queue WHERE id=?")
+          .get(id)?.error
+      : null;
   const lastStall = db
     .prepare("select 1 from sqlite_schema where type='table' and name='stalls'")
     .get()
@@ -197,7 +214,8 @@ export function status(j) {
   return {
     id,
     ...current,
-    storage: storageMode(db),
+    storage,
+    archiveError,
     stageTarget: total,
     verified,
     failed,

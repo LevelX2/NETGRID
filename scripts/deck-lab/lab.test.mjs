@@ -671,7 +671,7 @@ test("reviewed lab runs publish only audited games, survive retries and never ex
 
 test("slim storage defers workers, keeps metrics and release data and archives only confirmed series", async () => {
   const { storageMode } = await import("./store.mjs");
-  const { archive, verifyRegistry } = await import("./archive.mjs");
+  const { archive, archiveDue, verifyRegistry } = await import("./archive.mjs");
   const { reviewedJobs, syncReviewed, releaseSelection } =
     await import("./sync.mjs");
   const { refreshUnstarted } = await import("./start-current.mjs");
@@ -741,11 +741,24 @@ test("slim storage defers workers, keeps metrics and release data and archives o
     assert.equal(packet.count, 1);
     assert.equal(packet.skipped, 1);
     assert.equal(exportPerformance(registry, "dot").count, 1);
+    const due = () => archiveDue(q, registry, backup, home);
+    assert.deepEqual(due(), { completed: [], errors: [] });
     syncReviewed(backup, batches);
+    backup.exec(
+      "SAVEPOINT partial; DELETE FROM deck_performance_lab WHERE rowid=1",
+    );
+    assert.deepEqual(due(), { completed: [], errors: [] });
+    assert.equal(storageMode(j.db), "slim");
+    backup.exec("ROLLBACK TO partial; RELEASE partial");
     backup.exec(
       "SAVEPOINT damage; UPDATE deck_performance_games SET metrics='{}'",
     );
     assert.throws(() => archive(j, registry, backup), /archive_registry/);
+    assert.deepEqual(due().errors, [
+      { id: j.id, error: "lab_archive_registry" },
+    ]);
+    assert.equal(status(j).archiveError, "lab_archive_registry");
+    assert.equal(storageMode(j.db), "slim");
     backup.exec("ROLLBACK TO damage; RELEASE damage");
     const preview = archive(j, registry, backup);
     assert.throws(
@@ -762,10 +775,19 @@ test("slim storage defers workers, keeps metrics and release data and archives o
     assert.throws(() => releaseSelection(registry), /measurement_changed/);
     registry.exec("ROLLBACK TO damage; RELEASE damage");
     assert(existsSync(preview.file));
-    assert.equal(
-      archive(j, registry, backup, preview.fingerprint).archived,
-      true,
+    // A diagnostic file protects even a fully backed-up series.
+    const diagnostic = new DatabaseSync(join(j.dir, "diagnostics.sqlite"));
+    diagnostic.close();
+    assert.deepEqual(due(), { completed: [], errors: [] });
+    assert(existsSync(preview.file));
+    const { renameSync } = await import("node:fs");
+    renameSync(
+      join(j.dir, "diagnostics.sqlite"),
+      join(j.dir, "fixture.sqlite"),
     );
+    assert.deepEqual(due(), { completed: [j.id], errors: [] });
+    assert.equal(status(j).archiveError, null);
+    assert.deepEqual(due(), { completed: [], errors: [] });
     assert(!existsSync(preview.file));
     assert.equal(storageMode(j.db), "archived");
     const after = audit(j);
@@ -830,6 +852,10 @@ test("slim storage protects stopped, diagnostic and failed jobs and retains the 
         assert.deepEqual(readFileSync(join(j.dir, "game.mjs")), bytes);
       }
       assert.throws(() => archive(j, null), /archive_protected/);
+      assert.equal(
+        !!q.prepare("select id from lab_archive_queue where id=?").get(id),
+        id !== "slim-diagnostic",
+      );
     } finally {
       if (j !== initial) j.db.close();
       initial.db.close();

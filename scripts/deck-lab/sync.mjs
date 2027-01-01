@@ -5,7 +5,7 @@ import { gzipSync } from "node:zlib";
 import { rollBackup } from "./rolling-backup.mjs";
 import { workDirectories } from "../netgrid-work.mjs";
 import { check, digest, primary } from "./plan.mjs";
-import { verifyRegistry } from "./archive.mjs";
+import { archiveAfterBackup, verifyRegistry } from "./archive.mjs";
 import {
   storageMode,
   audit,
@@ -288,6 +288,7 @@ export async function synchronize(q, ids, { publish = false } = {}) {
       archived: archived.map((j) => j.id),
       skippedJobs: skipped,
       backup: copy,
+      automaticArchive: copy ? archiveAfterBackup() : undefined,
     };
     if (!publish) return summary;
     const { packets, ...stats } = releaseSelection(db);

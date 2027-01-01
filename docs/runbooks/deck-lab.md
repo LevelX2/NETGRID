@@ -188,8 +188,10 @@ Laboraufträgen** einschließlich zugehöriger Tests und Dokumentation nach
 ergänzend den **regulären Push des geprüften `main`-Stands nach
 `origin/main` vor neuen Dot-Übergaben** freigegeben, damit Dot die genaue
 Codebasis über GitHub erhält. PR, Force-Push, andere Remoteziele,
-Remote-Merge, Deployment und Löschungen sind nicht freigegeben. Fremde
-Änderungen bleiben erhalten. Rückstau wird gemeldet, nicht automatisch
+Remote-Merge und Deployment bleiben ausgeschlossen. Für Löschungen gilt
+ausschließlich die am 01.01.2027 freigegebene [automatische Archivierung](#serien-archivieren)
+neuer, abgeschlossener und gesicherter Selbstspielserien. Altbestand und
+fremde Änderungen bleiben erhalten. Rückstau wird gemeldet, nicht automatisch
 höher priorisiert.
 
 Jede Betreuung beginnt mit dem [Bestandsabgleich](#bestand-prüfen).
@@ -215,6 +217,8 @@ Bei paralleler Betreuung nur noch nicht übernommene Aufgaben bearbeiten.
    Spiel. Diagnosen, Fehler und gestoppte Partien bleiben ungewertet.
    [Archivierte Serien](#serien-archivieren) sind bereits übernommen.
    Die Originalmessung vor der ersten Übernahme bleibt Pflicht.
+   Nach der rollierenden Sicherung `archiveError` kontrollieren und
+   Fehler getrennt von Spielfehlern melden. Keine Altserien nachtragen.
 4. **Auf 48 Stunden Vorrat auffüllen.**
    - Nur ausführbare Starts aus `running` und `queued` zählen. `open`
      enthält die laufende Partie. Ersetzte, gesperrte, gestoppte und
@@ -554,21 +558,32 @@ erste Startprüfung, `slim` enthält komprimierte Zugmessungen, `archived`
 die dauerhaften Einzelwerte und Pausen. `legacy` bezeichnet bisherige
 Serien, `frozen` die separat gebundenen. Diese beiden bleiben erhalten.
 
-Die [Archivierung](../../scripts/deck-lab/archive.mjs) ist ein eigener
-Schritt. Sie kommt nur für abgeschlossene neue Selbstspielserien ohne
-Fehlversuche, offene Fälle oder Diagnoseablage infrage. Nach dem regulären
-Abgleich muss auch die [rollierende Sicherung](#automatischer-abgleich)
-die Serie bereits enthalten. Die Sicherung unmittelbar vor dem Import
-reicht für die neuen Messungen noch nicht.
+Die [Archivierung](../../scripts/deck-lab/archive.mjs) läuft automatisch
+nach einer erfolgreichen [rollierenden Sicherung](#automatischer-abgleich)
+beim Laborabgleich und beim separaten täglichen Sicherungslauf. Nur neu im
+Hauptcheckout eingereihte Selbstspielserien werden in `lab_archive_queue`
+vorgemerkt. Bestehende Aufträge bleiben auch bei einem späteren Start ausgenommen.
+Referenzserien, Diagnosen, Fehlversuche, offene Fälle, blockierte Übernahmen
+und Serien mit Diagnoseablage sind geschützt.
+
+Die Sicherung vor der Messübernahme enthält die neue Serie meist noch
+nicht vollständig. Dann wartet die Archivierung auf die nächste Sicherung.
+Sie prüft die Messungen und Kennzahlen sowohl in der zentralen Datenbank
+als auch in der Sicherung. Ein Fehler bei einer Serie erscheint in
+`status ID` und `list` unter `archiveError`. Die nächste Sicherung prüft
+die vorgemerkte Serie erneut. Ein erfolgreicher Abschluss erhält einen
+Zeitstempel im Index.
+
+Für die gezielte Prüfung und Fortsetzung gelten dieselben Grenzen.
 
 1. `corepack pnpm --silent deck:lab archive-plan ID` prüft Plan, Simulator,
    alle Ergebnisse, Prüfsummen, beide Deckwertungen und Zuordnungen gegen
    Datenbank und Sicherung. Die Vorschau nennt Pfad, Dateigröße und Fingerabdruck.
-2. Nur mit ausdrücklicher Freigabe für den Umfang
-   `corepack pnpm --silent deck:lab archive ID --expect FINGERABDRUCK`
-   ausführen. Nach erneuter Prüfung ersetzt eine Transaktion die lokalen
-   Zugdetails durch gebundene Pausenwerte. Erst nach erfolgreichem Rücklesen
-   entfällt die geprüfte `game.mjs` dieser Serie. SQLite verdichtet die Datei.
+2. `corepack pnpm --silent deck:lab archive ID --expect FINGERABDRUCK`
+   führt die Archivierung für die geprüfte Serie aus. Nach erneuter Prüfung
+   ersetzt eine Transaktion die lokalen Zugdetails durch gebundene Pausenwerte.
+   Erst nach erfolgreichem Rücklesen und Verdichten der SQLite-Datei
+   entfällt die geprüfte `game.mjs` dieser Serie.
    Bleibt bei einer Unterbrechung der Simulator liegen, die Vorschau erneut
    prüfen. Bei einem Fehler der Verdichtung bleibt das Archiv auswertbar.
 3. `sync` prüft archivierte Messungen gegen die zentrale Zuordnung.

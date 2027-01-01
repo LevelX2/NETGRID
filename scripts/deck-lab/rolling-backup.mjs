@@ -123,6 +123,19 @@ if (import.meta.main) {
   const source = new DatabaseSync(path, { readOnly: true });
   try {
     console.log(await rollBackup(source, workDirectories().backups.aiEvidence));
+    if (
+      resolve(import.meta.dirname, "../..") === primary &&
+      !process.env.NETGRID_LAB_TEST_DIR
+    ) {
+      const { tsImport } = await import("tsx/esm/api");
+      const { archiveAfterBackup } = await tsImport(
+        "./archive.mjs",
+        import.meta.url,
+      );
+      const result = archiveAfterBackup();
+      if (result?.errors.length)
+        throw Error("lab_archive_failed: " + JSON.stringify(result.errors));
+    }
   } finally {
     source.close();
   }
