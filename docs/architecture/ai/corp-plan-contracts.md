@@ -11128,6 +11128,33 @@ einen bezahlten Variante. Ohne den passenden Frische-, ICE- und Rig-Nachweis
 bleibt ihre Wirkung unbekannt. Die Projektion behauptet keine beliebige
 andere Rez-Variante oder eine bereits finanzierte Zahlung.
 
+### Zugabschluss und auslaufende Einbauaktionen
+
+Die [gemeinsame Auskunft](../../../packages/ai/src/plans/corp-turn-completion.ts)
+zählt Angebote ohne Klickkosten getrennt nach Wertung, Aktivierung,
+Kartenwirkung mit Zugende und weiteren Aktionen. Mehrere Zielvarianten
+derselben Agenda zählen einzeln. Für das reguläre Ende gilt ausschließlich
+`end_turn` aus `game_rule`. Das gilt auch beim Vergleich mit Warten in
+Verteidigung, Wertung und Handplanung, unabhängig von der Angebotsreihenfolge.
+
+Oldboy und Maestro benötigen die ausdrückliche Ablehnung der übrigen
+Angebote durch die Fachmodule. Das [Abschlussmodul](../../../packages/ai/src/plans/turn-completion-plan-module.ts)
+behält die Priorität P6. Reguläres Ende, Übergabe der Einbaupriorität und
+Aufgabe gebundener Einbauaktionen sind [getrennte Entscheidungen](planning-architecture.md#17-endturn-vertrag).
+Maestros allgemeiner Ausführer darf keine davon übernehmen. Für einen
+Verzicht zählt der Verlust aller verbleibenden gebundenen Klicks,
+auch wenn der Listenpreis null ist.
+
+Nennt die Verteidigung einen ICE-Einbau nur als Finanzierungsziel, prüft
+die [Zuordnung](../../../packages/ai/src/plans/corp-action-disposition-contributors.ts)
+den tatsächlich verfügbaren Schritt. Ein zulässiger vorbereitender Einbau,
+ein begründeter Bluff oder eine andere ausführbare Nutzung bleiben erhalten.
+Sonst erreicht die ausdrückliche Ablehnung wegen fehlender Finanzierung
+das Abschlussmodul. Eine offene Beurteilung erlaubt keinen Verzicht.
+
+[Nachweis mit beiden Bots](../../../packages/ai/src/simulation/meister-turn-completion.native.test.ts)
+· [Vorschau und Bestätigung](turn-campaign-planner.md#75-zugabschluss)
+
 ### Wertungsgebundener Fortstärkekauf am Zugende
 
 Ein Engine-Angebot für den Fortstärkekauf aus einer gewerteten Agenda

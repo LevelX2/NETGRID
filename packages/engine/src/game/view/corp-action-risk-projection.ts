@@ -36,7 +36,7 @@ export function quoteCorpActionRisk(
   );
 }
 
-type ProjectionPurpose = "risk" | "agenda" | "forecast";
+type ProjectionPurpose = "risk" | "agenda" | "forecast" | "comparison";
 type ProjectionObserver = (
   after: GameState,
   actions: readonly LegalAction[],
@@ -61,7 +61,7 @@ export function projectCorpActionRisk(
   // A forecast is a private planner view. Enriching a legal action's risk
   // payload here would also change the identity of unrelated plan candidates.
   const includeAgendaContinuations = purpose === "agenda";
-  const placement = purpose === "forecast";
+  const placement = purpose === "forecast" || purpose === "comparison";
   const binding = {
     schemaVersion: CORP_ACTION_RISK_VERSION,
     stateVersion: state.stateVersion,
@@ -113,10 +113,16 @@ export function projectCorpActionRisk(
     projectedView.own.gripOrHq.every(
       (c) => c.known && c.type && c.type !== "agenda",
     ) &&
-    (action.type === "install_card" || action.type === "advance_card") &&
-    projectedView.servers.some((s) =>
-      s.root.some((c) => c.instanceId === action.source && c.type === "agenda"),
-    )
+    // The extended private forecast also needs the last money click or
+    // installation by another owner. Never extrapolate a later discard
+    // across unspent clicks or change the public action risk payload.
+    ((purpose === "comparison" && after.corp.clicks === 0) ||
+      ((action.type === "install_card" || action.type === "advance_card") &&
+        projectedView.servers.some((s) =>
+          s.root.some(
+            (c) => c.instanceId === action.source && c.type === "agenda",
+          ),
+        )))
   ) {
     runnerWindow = singleDiscardRiskWindow(
       after,
@@ -125,7 +131,9 @@ export function projectCorpActionRisk(
       placement,
     );
   } else {
-    const end = actions.find((item) => item.type === "end_turn");
+    const end = actions.find(
+      (item) => item.type === "end_turn" && item.source === "game_rule",
+    );
     runnerWindow = windowAfterClosing(
       end &&
         projectCorpActionRisk(

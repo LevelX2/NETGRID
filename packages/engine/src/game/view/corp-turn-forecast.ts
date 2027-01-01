@@ -165,7 +165,9 @@ export function createCorpTurnForecast(
   return {
     version,
     wait() {
-      const end = current().find((a) => a.type === "end_turn");
+      const end = current().find(
+        (a) => a.type === "end_turn" && a.source === "game_rule",
+      );
       if (!end) return { complete: false, reason: "no_native_end_turn" };
       const q = projectCorpActionRisk(state, end, "forecast");
       if (!q) throw Error("corp_turn_forecast:timing");
@@ -203,7 +205,8 @@ function forecastStep(
   let position: GameState | undefined;
   let terminal = false;
   let closing: GameState | undefined;
-  const q = projectCorpActionRisk(state, action, "forecast", knowledge, {
+  const purpose = includeIncome ? "comparison" : "forecast";
+  const q = projectCorpActionRisk(state, action, purpose, knowledge, {
     transition: (after, actions, known) => {
       terminal = after.winner !== null;
       if (

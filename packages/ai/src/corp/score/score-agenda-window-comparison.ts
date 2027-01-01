@@ -651,7 +651,9 @@ export function compareCorpAgendaInstallWindow(
         risk.knowledge === "unknown" &&
         bill?.kind === "joint_budget"
       ) {
-        const exit = input.legalActions.find((a) => a.type === "end_turn")!;
+        const exit = input.legalActions.find(
+          (a) => a.type === "end_turn" && a.source === "game_rule",
+        )!;
         const q = readCorpActionRiskProjection(input, exit);
         const views = corpRunnerRiskWindowViews(q.runnerWindow);
         if (

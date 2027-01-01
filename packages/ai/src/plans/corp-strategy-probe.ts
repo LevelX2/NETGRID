@@ -73,7 +73,7 @@ export type CorpStrategyProbe = {
       target?: string;
       placement?: string;
       cost: { clicks: number; credits: number };
-      completion?: { unusedClicks: number; excessCards: number };
+      completion?: ReturnType<typeof import("./corp-turn-completion").corpCompletionWindow>;
     }[];
     reviews: {
       actionId: string;

@@ -2399,9 +2399,33 @@ Die gewählte Aktion und die Zustandsversion bleiben separat gebunden.
 Die private Diagnose übernimmt den Endgrund der gewählten Linie und
 unterscheidet projiziertes Zugende, Beobachtungsgrenze und Suchlimit.
 
-Für hypothetische Suchknoten gibt es nur ein
-`ProjectedTurnStopEnvelope`. Es schätzt, ob und wie die Linie voraussichtlich
-an einem regelkonformen Zugabschluss ankommt.
+Maestros [Vergleich](../../../packages/ai/src/plans/corp-position-search.ts)
+fragt bei null Klicks die [Abschlussauskunft](../../../packages/ai/src/plans/corp-turn-completion.ts)
+aus der erreichten Corp-Sicht ab. Die begrenzte Menge der untersuchten
+Fortsetzungen kann legale Gratisaktionen auslassen. Deshalb führt die
+[Prüfung](../../../packages/ai/src/simulation/corp-projected-plan-check.ts)
+die vollständige Angebotsmenge und nötigenfalls die aktuellen Fachurteile
+mit. Die Auskunft enthält Restklicks, Handüberhang, fällige Credits,
+zweckgebundene Einbau- und Aktivierungsmittel sowie die Zahl der noch
+möglichen Aktionen. Eine belegte Zahlung zählt einmal. Bei einer offenen
+Reaktion bleibt die Abbuchung unbestimmt.
+
+Ein noch offener Schritt wie eine kostenlose Wertung oder eine weitere
+Aktion verhindert die Bewertung als abgeschlossenes Ende. Bei einem
+freiwilligen Rez kann der Vergleich das Warten mit der inaktiven Karte
+messen. Schutz oder Ertrag einer späteren Aktivierung erfordern einen
+eigenen Nachweis. Die [Abwurfprojektion](corp-agenda-risk-projection.md)
+darf die Folge nur bei gleichwertigem Schutz aller geprüften Abwürfe
+bewerten. Die Handplanung wählt erst am tatsächlichen Auswahlfenster.
+Eine unbezahlte Pflicht, eine fehlende Bestätigung oder eine ungeklärte
+Folge liefert keinen frei verwendbaren Preis.
+
+Das `ProjectedTurnStopEnvelope` beschreibt im Suchknoten das erwartete
+Ende. Die [aktuelle Planinstanz](../../../packages/ai/src/plans/turn-completion-plan-module.ts)
+ist an die Zustandsversion gebunden. Auch eine wiederkehrende Aktionskennung
+verlangt eine neue Prüfung. Die [Bestätigung](../../../packages/ai/src/plans/corp-turn-planner-cutover.ts)
+gilt für das Schließen des aktuellen Aktionsfensters. Eine anschließende
+Auswahl bleibt eine eigene Entscheidung.
 
 Ein autoritatives `CurrentTurnCompletionCertificate` darf ausschließlich im
 tatsächlichen aktuellen Zustand ausgestellt werden. Es bestätigt:

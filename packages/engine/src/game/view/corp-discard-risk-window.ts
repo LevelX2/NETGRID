@@ -27,7 +27,9 @@ export function singleDiscardRiskWindow(
 ): CorpRunnerWindowRiskProjection {
   const pending = { complete: false, reason: "pending_resolution" } as const;
   const boundary = { complete: false, reason: "information_boundary" } as const;
-  const end = actions.find((a) => a.type === "end_turn");
+  const end = actions.find(
+    (a) => a.type === "end_turn" && a.source === "game_rule",
+  );
   if (!end || turnExitMayTriggerResponse(state)) return pending;
   const close = applyProjectedAction(state, end);
   if (!close.ok) return pending;

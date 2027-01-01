@@ -26,6 +26,7 @@ import {
 } from "../plans/corp-installation-review";
 import { reviewIceLayer, centralCover } from "../corp/defense/ice-layer-review";
 import type { CorpPlanDomain } from "../plans/corp-tactical-plan-contracts";
+import { projectedCompletion } from "../plans/corp-turn-completion";
 import type { PlanCheck } from "../plans/corp-position-search";
 
 function exact(
@@ -72,8 +73,8 @@ export function projectedPlanReview(
     last = { head, path, input };
     return input;
   };
-  const inspect: PlanCheck = (head, path, view) => {
-    const input = read(head, path, view);
+  function owners(input: ReturnType<typeof read>) {
+    const view = input.playerView;
     const candidates = buildActionSemanticCandidates({
       legalActions: input.legalActions,
       observerSide: "corp",
@@ -102,6 +103,11 @@ export function projectedPlanReview(
           }
         : undefined,
     );
+    return { candidates, strategy, context };
+  }
+  const inspect: PlanCheck = (head, path, view) => {
+    const input = read(head, path, view);
+    const { candidates, strategy, context } = owners(input);
     const domain = context.domain as CorpPlanDomain;
     const claims = corpHandDomainRouteClaims(domain);
     function hasPriorityDefense() {
@@ -386,6 +392,13 @@ export function projectedPlanReview(
       }
       return review.reason;
     };
+  };
+  inspect.completion = (...args) => {
+    const input = read(...args);
+    return projectedCompletion(
+      input,
+      () => owners(input).context.actionDispositions ?? [],
+    );
   };
   inspect.virus = (...args) => projectedVirusWindow(read(...args));
   inspect.punish = (...args) => punishWindow(read(...args));

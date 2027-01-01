@@ -1,3 +1,5 @@
+import { actionCapacityProjectionForLegalAction } from "../actions/action-capacity-projection";
+import { corpCompletionWindow, corpWindowExit } from "./corp-turn-completion";
 import { agendaReplacement } from "../corp/scoring-remote/scoring-remote-sites";
 import { readCorpAgendaInstallFacts } from "../corp/defense/agenda-install-risk-projection";
 import { prepareHandAlternatives, type HandAlternative } from "../corp/hand-management/hand-outcomes";
@@ -325,9 +327,20 @@ function reviewActions(
     const draw = drawReview?.draws.find(
       (d) => d.action === id && slots.includes(d.index),
     );
-    if (action.type === "end_turn")
+    const exit = corpWindowExit(action);
+    if (exit === "card") return { ...key, reason: "card_exit" };
+    if (exit === "priority" || exit === "grant")
       return {
         ...key,
+        reason:
+          exit === "priority" ? "restricted_priority" : "restricted_grant",
+        forfeitedClicks:
+          actionCapacityProjectionForLegalAction(action).preExistingActionCost,
+      };
+    if (exit === "standard")
+      return {
+        ...key,
+        completion: corpCompletionWindow(input),
         reason:
           closing?.exit === id && closing.wait
             ? "compared_wait"

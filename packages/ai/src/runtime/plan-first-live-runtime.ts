@@ -160,6 +160,7 @@ import { selectResidentPlanPortfolioExecutor } from "../plans/resident-plan-port
 import { createCorpCorePlanModules } from "../plans/corp-core-plan-modules";
 import { createCorpTacticalPlanModules } from "../plans/corp-tactical-plan-modules";
 import { createMaestroActionModule } from "../plans/maestro-action-module";
+import { corpWindowExit } from "../plans/corp-turn-completion";
 import { createTurnCompletionPlanModule } from "../plans/turn-completion-plan-module";
 import { createRunnerCorePlanModules } from "../plans/runner-core-plan-modules";
 import { createRunnerTacticalPlanModules } from "../plans/runner-tactical-plan-modules";
@@ -660,7 +661,7 @@ export function choosePlanFirstLiveAction(
               const ids = input.legalActions
                 .filter(
                   (a) =>
-                    a.type !== "end_turn" &&
+                    !corpWindowExit(a) &&
                     !admitted.has(a.actionId) &&
                     !losing.has(a.actionId),
                 )
