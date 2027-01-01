@@ -345,29 +345,6 @@ export function corpIceReservePreparationSignal(
   };
 }
 
-/** Ordering spends nothing. Defense requests currently offered income/information
- * before optional installs, then opens reserves in stable source order. Each
- * installation is re-evaluated in its own later native window; this is a policy,
- * not a claim that different stocks or installation payments commute. */
-export function corpIceReserveStartOrder(
-  options: readonly {
-    optionId: string;
-    sourceCardInstanceId: string;
-    orderClass: "pure_credit_gain" | "optional_draw" | "optional_ice_install";
-  }[],
-): string | undefined {
-  const priority = {
-    pure_credit_gain: 0,
-    optional_draw: 1,
-    optional_ice_install: 2,
-  };
-  return [...options].sort(
-    (a, b) =>
-      priority[a.orderClass] - priority[b.orderClass] ||
-      a.sourceCardInstanceId.localeCompare(b.sourceCardInstanceId),
-  )[0]?.optionId;
-}
-
 export function isCorpIceReserveChoice(input: AiDecisionInput) {
   const c = input.playerView.pendingChoice;
   return (
