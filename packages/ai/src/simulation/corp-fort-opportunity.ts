@@ -20,11 +20,12 @@ import { corpConditionalScoreCreditProfile } from "../runtime/corp-canonical-cre
 import type { AiDecisionInputWithDeckCapabilities } from "../runtime/ai-decision-input-types";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import type { CorpPositionOutlook } from "../plans/corp-position-search";
-import { scoreDelayOnInstall, type HoldWindows } from "./corp-agenda-hq";
+import type { HoldWindows } from "./corp-agenda-hq";
 import {
-  heldAgendaFacts,
+  scoreDelayOnInstall,
   restrictedRezSource,
-} from "./corp-draw-runner-window";
+} from "../corp/score/score-alternatives";
+import { heldAgendaFacts } from "./corp-draw-runner-window";
 import { scoringTurns } from "./corp-score-schedule";
 import { spareIce } from "./corp-ice-supply";
 import {

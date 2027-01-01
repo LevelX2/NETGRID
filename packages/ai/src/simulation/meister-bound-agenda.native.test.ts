@@ -60,6 +60,29 @@ it.each([
       const row = rows!.find(
         (r) => receipt.bindings[r.index]!.action === install.id,
       )!;
+      const after = receipt.options[row.index]!.outlook!.after;
+      expect(after.horizon?.scoring).toMatchObject({
+        status: "known",
+        gainDebt: debt,
+        free: 2,
+        jointRez: 1,
+        draws: stock,
+        installed: [
+          {
+            points: 3,
+            counters,
+            advance: 5 - counters,
+            afterScore: 0,
+            creditShortfall: missing,
+            kind: missing === 0 ? "second" : "none",
+            effort: row.schedule!.effort,
+            funding: row.schedule!.funding,
+          },
+        ],
+        held: [],
+      });
+      expect(after.nextTurn).toBe(0);
+      expect(after.secondTurn).toBe(missing === 0 ? 1 : 0);
       expect(row.schedule).toMatchObject({
         advance: 5 - counters,
         jointRez: 1,

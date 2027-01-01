@@ -18,7 +18,7 @@ import {
 } from "./corp-linear-comparison";
 import { forecastScoreWindows } from "./corp-score-windows";
 import { visibleInstalledRoot } from "../visible-installed-root";
-import { restrictedRezSource } from "./corp-draw-runner-window";
+import { restrictedRezSource } from "../corp/score/score-alternatives";
 
 export type DefenseComparison = ReturnType<typeof compareFundedDefense>;
 export function compareFundedDefense(

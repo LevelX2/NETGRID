@@ -71,10 +71,9 @@ import {
 import {
   compareHolding,
   holdSiteQuote,
-  agendaDemand,
-  scoreDelayOnInstall,
   type HoldWindows,
 } from "./corp-agenda-hq";
+import { scoreDelayOnInstall } from "../corp/score/score-alternatives";
 import { fixedIncome } from "./corp-funding-paths";
 import {
   compareLinearEndings,
@@ -292,6 +291,7 @@ function finalClick(
       }
       if (
         move.type === "gain_credit" ||
+        (independentActions && root?.known && root.activation === "payout") ||
         (move.type === "advance_card" &&
           existing.some((p) => p.id === move.source) &&
           entries[i]!.option.provider === "score") ||
@@ -1292,10 +1292,8 @@ export function preparePlanCompetition(
               );
             }
           : undefined,
-        independentActions && freeComparison && scoreHorizon && windows &&
-        s.input.profileId === "corp-maestro-v0.1-hard"
-          ? (key) => agendaDemand(s.input, windows.get(key))
-          : undefined,
+        !!(independentActions && freeComparison && scoreHorizon && windows &&
+          s.input.profileId === "corp-maestro-v0.1-hard"),
         !!(independentActions && freeComparison && scoreHorizon &&
           s.input.profileId === "corp-maestro-v0.1-hard"),
       );

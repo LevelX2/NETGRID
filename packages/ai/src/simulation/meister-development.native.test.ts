@@ -198,8 +198,65 @@ it.each([
       install = byType("install_card", card);
     expect(c.reference).toBe(operation);
     expect(c.selected).toBe(credit);
-    expect(coverage[operation]).toMatchObject({ visits: 3, complete: true });
-    expect(coverage[credit]).toMatchObject({ visits: 6, complete: true });
+    // The original holds are all still reached. Score now also admits
+    // last-click placements after two payments. Their unvisited nodes
+    // must keep each parent open without contributing a price.
+    expect(coverage[operation]).toMatchObject({
+      visits: 3,
+      firstMeasured: true,
+      complete: false,
+    });
+    expect(coverage[credit]).toMatchObject({
+      visits: 6,
+      firstMeasured: true,
+      complete: false,
+    });
+    const waiting = a.summary.observation!.previews.filter(
+      (p) =>
+        (p.option === operation || p.option === credit) &&
+        p.visit === "pending",
+    );
+    expect(new Set(waiting.map((p) => p.path.join("/")))).toEqual(
+      new Set([
+        "play_operation/gain_credit/install_card",
+        "gain_credit/play_operation/install_card",
+        "gain_credit/gain_credit/install_card",
+      ]),
+    );
+    const copy = opening.corp.hq.find(
+      (id) => opening.cardInstances[id]!.definitionId === card,
+    )!;
+    for (const pending of waiting) {
+      expect(pending).toMatchObject({
+        stop: "budget",
+        preferred: false,
+        value: null,
+      });
+      expect(pending.incomeComparison).toBeUndefined();
+      expect(pending.followUps).toHaveLength(2);
+      const target = pending.followUps[1]!;
+      expect(target.source).toBe(copy);
+      let at = opening;
+      for (const type of pending.path.slice(0, 2)) {
+        const action = getLegalActions(at, "corp").find(
+          (a) =>
+            a.type === type &&
+            (type !== "play_operation" ||
+              at.cardInstances[a.source]!.definitionId === 493),
+        )!;
+        at = play(at, action);
+      }
+      expect(at.corp.clicks).toBe(1);
+      expect(
+        getLegalActions(at, "corp").some(
+          (a) =>
+            a.type === "install_card" &&
+            a.source === copy &&
+            a.payload?.serverId === target.server,
+        ),
+      ).toBe(true);
+      verifyReplay(opening, at);
+    }
     expect(coverage[install]!.visits).toBeGreaterThanOrEqual(3);
     expect(coverage[install]).toMatchObject({
       firstMeasured: true,
