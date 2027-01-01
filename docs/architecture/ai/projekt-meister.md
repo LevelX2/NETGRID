@@ -1651,6 +1651,57 @@ Für die Abnahme zählt, dass die geprüften Wege mit ihren Bedingungen
 und Kosten vergleichbar sind. Bei der späteren Bewertung prüfen, ob ein
 anderer Preis auch die Entscheidungen in den Gegenfällen verbessert.
 
+#### Fünf Prüfstellungen aus TRQ 12
+
+Die [Partie mit Weltherrschaft](#trq-12-gegen-rd-express) ergänzt die
+gemeinsame Abnahme um eine Frage. Erkennt Maestro, wie lange ein Fort den
+Runner mit den sichtbaren Mitteln aufhält und was die Corp in dieser Zeit
+für die eigene Wertung erreichen kann? Die folgenden Gegenproben sind offen.
+Zuerst die freie Entscheidung auf dem gemeinsamen Stand wiederholen.
+Dann pro Durchlauf nur die genannte Bedingung ändern.
+
+1. **Früher Fortbau · [38–40](#kristallwall-vor-dem-ersten-fort).**
+   Den Kristallwall vor F&E und vor einem neuen Fort bis zum nächsten
+   möglichen Agendaeinbau vergleichen. Einmal *Corrosion* einsatzbereit
+   ergänzen und mit vollständig ausgerüstetem Runner wiederholen.
+   Separat die unmittelbare Sieggefahr über die Zentralen
+   beseitigen. Bei echter Sieggefahr den bezahlbaren Angriffsweg belegen.
+   Für beide Orte ausweisen, wann der Runner reagieren muss und wie viele
+   Entwicklungen bei einem Angriff oder einem Verzicht möglich bleiben.
+2. **Vollständige Zugfolge · [49–51](#zwei-ice-und-eine-agenda).**
+   Beide geprüften Einbaureihenfolgen mit gleichem Endzustand bis zum
+   Vergleich verfolgen. Die erste Stelle zeigen, an der eine Fortsetzung
+   wegfällt. Als Kontrollen die ICE-Reihenfolge im Fort umkehren, nur
+   zwei Corp-Klicks geben oder das Runner-Guthaben von vier auf fünf
+   erhöhen. Geänderte Schutzwirkung, fehlende Aktion und sofort bezahlbarer
+   Durchbruch müssen unterscheidbar bleiben.
+3. **Abwurfrisiko · [68 und 87–90](#sechs-punkte-im-archiv).**
+   Für die gesamte verbleibende Hand und das gesamte Archiv die Punkte
+   eines bezahlbaren Runs und möglicher Folgeangriffe vergleichen.
+   Einmal die erste Agenda im Archiv durch eine punktlose Karte ersetzen.
+   Separat den Zugang durch wirksames ICE sperren oder den
+   Mehrfachzugriff auf HQ erhöhen.
+   Auch prüfen, wann der Einbau vor dem Abwurf eine Handkarte einspart.
+4. **Projektberater behalten · [97–110](#projektberater-und-wertungsfrist).**
+   Mit drei, zwei und einem verfügbaren Exemplar für dieselbe Agenda
+   früheste Wertung, Finanzierung, Rez-Reserve und dazwischenliegende
+   Runner-Züge bestimmen. Getrennt das Geld für die nächste Operation
+   verknappen und das Archiv für einen siegbringenden Zugriff öffnen.
+   Auch den Verzicht auf freiwilliges Ziehen vor dem Abwurf vergleichen.
+5. **Letzter möglicher Beginn · [123–130](#der-letzte-klick-für-den-einbau).**
+   Mit zwei, drei und vier verbleibenden Pflichtzügen bei Entscheidung
+   124 den frühesten Abschluss mit und ohne sofortigen Einbau berechnen.
+   Bei drei Zügen bleibt genau die sofort begonnene Folge rechtzeitig,
+   bei zwei keine der beiden, bei vier auch ein Beginn im Folgezug.
+   Die zusätzliche Karte darf keine Beschleunigung liefern.
+   Zuerst ohne Eingriff des Runners prüfen, dann mit einem Angriff und
+   den tatsächlich benötigten Rez-Kosten.
+
+Für jeden Fall Angebot, besuchte Fortsetzung, fehlende oder vorhandene
+Bewertung und freie Wahl getrennt festhalten. Die historischen Zahlen
+dienen dem Vergleich. Ob ein früherer Wertungsversuch das Risiko
+rechtfertigt, bleibt bei vollständigen Angeboten eine Bewertungsfrage.
+
 #### Zusätzliche Prüfungen für modulübergreifende Zugfolgen
 
 Die beiden BBS-Fälle und ihre Gegenproben auf dem gemeinsamen Stand
@@ -4749,6 +4800,128 @@ In Zug 9 erreichte die
 im selben Zug. Die Aktivierungen bei 44 und 55 stoppten zwei Runs auf
 F&E. Bei 115–116 baute Maestro die letzte Agenda ein und wertete sie
 ohne Entwicklung mit zwei übrigen Klicks zum Sieg.
+
+### TRQ 12 gegen R&D Express
+
+**Der Runner gewann am 1. Januar 2027 mit 9 zu 0.** In
+`match_95ec4cb6c7b3f02b` spielte Maestro 0.1 *TRQ 12 – The World Would
+Swing If I Were King*. Die Auswertung umfasst alle 308 Ereignisse und
+140 Corp-Entscheidungen. Die Nummern bezeichnen Entscheidungen der Corp.
+Die Engine bestätigte die genannten Alternativen ab der jeweiligen
+gespeicherten Stellung. Spätere Reaktionen und alternative Spielausgänge
+bleiben offen. Die [fünf Prüfstellungen](#fünf-prüfstellungen-aus-trq-12)
+sind auf dem gemeinsamen Entwicklungsstand erneut zu prüfen.
+
+Maestro hielt *Weltherrschaft* und *Projektberater* schon zu Beginn.
+Zwölf Marker bringen der Corp bei Wertung drei plus vier Punkte und
+damit den Sieg. Der Runner erhält beim Diebstahl drei. Von den ersten
+48 regulären Aktionen verwendete Maestro 22 für Grundeinkommen und zehn
+für zusätzliche Karten. Die ersten beiden separaten Forts entstanden
+in Zug 33, das dritte in Zug 39, das vierte in Zug 45. Erst dann baute
+Maestro die erste Agenda ein.
+
+#### Kristallwall vor dem ersten Fort
+
+In Zug 13 zog Maestro bei 39 gezielt ICE für ein Wertungsfort. Der
+Runner hatte als einzigen Brecher *Codecracker* installiert. Damit
+konnte er den gezogenen *Kristallwall* nicht brechen. *Corrosion* und *Loony Goon* kamen erst in
+Zug 16 ins Spiel. Bei 40 erreichten beide Einbauorte den Vergleich.
+
+| Einbau bei 40 | Vergleichswert | Modelliertes Punktemaximum des Runners | Beitrag des eigenen Wertungspotenzials |
+| --- | ---: | ---: | ---: |
+| Drittes ICE vor F&E | 219,4 | 6 | 0 |
+| Erstes ICE vor neuem Fort | −18,6 | 9 | 0 |
+
+Die Differenz von 238 entstand vollständig durch den Wegfall eines
+modellierten sofortigen Runner-Siegs. Der neue Einbauort war legal und
+ließ zwölf Credits übrig. Ab 38 bestätigte die Engine auch zuerst ziehen,
+nach dem tatsächlichen Nachzug den Wall vor ein neues Fort legen und
+*Weltherrschaft* einbauen. Dann blieben 13 Credits. Bei 38 war die
+gezogene Karte unbekannt. Die geänderte Reihenfolge ist nur eine bedingte
+Alternative. Der Wert des Zeitgewinns und die Gefahr für die Zentralen
+sind getrennt zu prüfen.
+
+#### Zwei ICE und eine Agenda
+
+In Zug 17 gingen *Shock.r* und *Datenwall 2.0* bei 49–51 mit einem
+Geldklick dazwischen vor HQ. Dort lagen nun vier ICE, vor F&E drei.
+Bei 49 erschien der Datenwall vor einem neuen Fort mit zwei Geldklicks.
+Der Agendaeinbau scheiterte in der Vorschau an
+`corp_score_protection_required`. Die vollständige Folge fehlte im
+Vergleich.
+
+Die Engine erlaubte den Datenwall innen, *Shock.r* außen und
+*Weltherrschaft* im Fort. Auch der Agendaeinbau zwischen den beiden
+ICE war möglich. Von zwölf Credits blieben elf, beide Aktivierungen
+kosteten zusammen drei. Wer *Shock.r* durchlässt, kann die Subroutine
+des folgenden Datenwalls nicht brechen. Der reguläre Durchbruch mit
+*Loony Goon* und *Corrosion* kostete vier plus einen Credit. Der Runner
+hatte vier und konnte vor dem Run noch Geld nehmen. Das Fort hätte
+also eine Reaktion verlangt. Ein sicherer Schutz bis zur Wertung ist
+damit nicht belegt.
+
+#### Sechs Punkte im Archiv
+
+Bei 68 in Zug 23 warf Maestro *Weltherrschaft* ins offene Archiv.
+Der Runner hatte es bereits zweimal erfolgreich angegriffen. Der
+geprüfte Abwurf des *Silberstreif-Protokolls* hätte die Agenda in HQ
+gehalten. Für unentwickelt gestohlene Agenden zahlt das Protokoll nichts.
+
+Bei 87 in Zug 31 lagen bereits drei Punkte hinter einem Datenwall.
+Mit sieben Handkarten und zwei Klicks nahm Maestro zweimal Geld und
+warf bei 90 das Protokoll und eine zweite *Weltherrschaft* ab. Die
+Verteidigung hatte den Einbau von *Shock.r* vor dem Datenwall mit
+anschließendem Geldklick angeboten. Die Folge blieb im Vergleich
+ohne Preis (`unpriced_effect`). Die Engine bestätigte sie einschließlich
+des alleinigen Abwurfs des Protokolls mit 29 statt 31 Credits Rest.
+
+Beide Abwurfentscheidungen melden vollständige Gruppensuche und einen
+Vergleich der Zentralen. In Zug 36 brach der Runner den Datenwall mit
+einem Credit aus *Vewy Vewy Quiet* und stahl beide Agenden in einem Run
+(Ereignisse 215–226). Beim Vergleich zählt auch das Risiko der in HQ
+behaltenen Kopien.
+
+#### Projektberater und Wertungsfrist
+
+Bei 97 in Zug 35 hielt Maestro zwei *Weltherrschaften* und alle drei
+*Projektberater* des Decks. Ein Berater kostet einen Klick und zwölf
+Credits für vier Marker. Einbau und drei Berater erforderten vier
+Klicks und 36 Credits. Verfügbar waren drei Klicks und 32 Credits.
+Einbau und zwei Berater einschließlich beider Zielwahlen ergaben in
+der Engine acht Marker und acht Credits Rest. Die Fortsetzung hing
+vom Überleben der Agenda ab. Ein anderer geprüfter Weg behielt mit
+drei Geldklicks alle fünf Karten und endete bei 35 Credits.
+
+Maestro zog bei 97 und 106 jeweils für den Schutz von HQ nach. Bei
+101 und 110 warf er je einen Berater ab. Beide gewählten Abwurfgruppen
+meldeten `corp_discard_retained_score_support:0`. Nach dem Archiv-Run
+bei sechs Runner-Punkten hätte auch ein weiterer Agendaabwurf den Sieg
+gefährdet. Deshalb bereits die Entstehung des Abwurfzwangs untersuchen.
+
+#### Der letzte Klick für den Einbau
+
+In Zug 43 erlaubte die Engine bei 123 den Einbau in Fort 1 mit sofortigem
+Projektberater und Zielwahl. Vier Marker und 30 Credits wären geblieben.
+Maestro zog stattdessen einen Kristallwall. Bei 124 blieben 42 Credits,
+ein Klick und drei Karten in F&E. Aus eigenem Deck und bereits gesehenen
+Karten ergab sich, dass F&E keine weitere Beschleunigung enthielt.
+
+Ohne Eingriff des Runners blieben ein Klick und dreimal drei Klicks
+nach den Pflichtzügen. Einbau, ein Berater und acht gewöhnliche
+Entwicklungen brauchten genau diese zehn Klicks und 20 Credits.
+Die Wertung selbst ist kostenlos. Die Engine bestätigte den Einbau
+mit dem letzten Klick. Die weitere Frist ergibt sich aus der Rechnung.
+
+Bei 124 fehlte dem Einbau die Projektbewertung (`missing_project_quote`).
+Maestro nahm einen Credit und warf bei 126 den Kristallwall ab. Damit
+fehlte selbst bei passivem Runner ein Klick. In Zug 45 eröffnete der
+nächste Kristallwall bei 128 Fort 4. Bei 129 kam die Agenda zur sicheren
+Verwahrung in Fort 1. Bei 130 stieg das Guthaben auf 44, während die
+Vorschau des Beraters vor der Zielwahl endete (`pending_resolution`).
+Die Engine bestätigte ab 128 auch den Wall vor Fort 1, Agendaeinbau
+und Berater samt Zielwahl mit 29 Credits Rest. Auch das war bereits
+zu spät. In Zug 46 stoppte *Rio de Janeiro City Grid* den ersten
+*Inside Job*. Der zweite brachte dem Runner die letzten drei Punkte.
 
 ### Datenmaurer im offenen Fort
 
