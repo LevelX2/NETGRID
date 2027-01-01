@@ -1545,6 +1545,44 @@ Ein Wechsel der Aktion oder ein Spielstärkegewinn ist dafür kein
 Erfordernis. Die [Fragen des Gesamtkatalogs](#strategischer-gesamtkatalog-als-zentrales-arbeitsprinzip)
 gelten danach weiter für die Bewertung.
 
+#### Zusätzliche Prüfungen für modulübergreifende Zugfolgen
+
+Die beiden BBS-Fälle und ihre Gegenproben auf dem gemeinsamen Stand
+aller zehn Module wiederholen. Empfehlung des Fachmoduls, verbliebene
+Folgen der Restzugsuche, Maestros strategischen Vergleich und Ausführung
+getrennt festhalten. Die folgenden Fragen gelten auch für andere Karten
+mit denselben Abhängigkeiten.
+
+1. **Was fällt vor dem Vergleich weg?** Bei der [ersten Auszahlung](#die-erste-auszahlung-im-einbauzug)
+   zwei und drei Klicks vergleichen. Ist ein Weg regeltechnisch unmöglich,
+   fehlt eine Voraussetzung oder rät das Modul wegen des erwarteten
+   Ertrags ab? Auch bei gleichem Sofortertrag müssen Handplatz,
+   Restguthaben und mögliche Entfernung für Maestro erkennbar bleiben.
+2. **Welche Angaben fehlen beim Wechsel des Moduls?** Denselben Einbau
+   über Wirtschaft, Handplanung und direkte Aktion untersuchen. Für
+   dieselbe Karte am selben Ort müssen nach dem Einbau die erreichbaren
+   Aktivierungen und Auszahlungen mit ihren Kosten ermittelbar sein.
+   Prüfen, ob ein Schritt fehlt, verworfen wurde oder das Suchbudget
+   erschöpft war. Die Auszahlung bleibt eine freie Wahl.
+3. **Wann entscheidet die lokale Empfehlung?** Beim [Austausch der
+   Kampagne](#einbauort-und-verlust-einer-einnahmequelle) den Ortsbonus
+   bis zur Wahl verfolgen. Neubau und Austausch getrennt halten, solange
+   sie unterschiedliche Quellen erhalten. Den Restvorrat und die
+   Wirksamkeit des ICE einzeln variieren. Festhalten, ob ein fehlender
+   Vergleichswert die Vorauswahl bestehen lässt.
+4. **Welche Voraussetzung entfällt?** In der [Zwei-Klick-Probe](#auszahlung-nach-dem-austausch)
+   nach jedem Schritt prüfen, ob die konkrete Quelle noch verfügbar ist.
+   Auch eine andere als die gerade gespielte Karte kann wegfallen.
+   Die Entnahme vor und nach dem Austausch sowie nach einem separaten
+   Einbau prüfen. Nur vor dem Austausch und nach separatem Einbau darf
+   die Suche die Auszahlung anrechnen.
+5. **Stimmt die Prognose mit der Ausführung überein?** Vorhergesagte
+   Schritte bis zur nächsten neuen Information mit den jeweiligen
+   `LegalActions` und dem Engine-Ergebnis abgleichen. Erste Abweichung,
+   Klicks, freie Credits, Handgröße und Kartenguthaben festhalten.
+   Eine schon bei der Planung absehbar unmögliche Folge bleibt ein
+   Fehler, selbst wenn die Neuplanung einen legalen Zug findet.
+
 ### Strategische Bewertung an Gegenfällen prüfen
 
 **Eine auffällige Partie liefert eine Frage.** Für eine Änderung der
@@ -3948,11 +3986,57 @@ Auch hier blieben vier Credits und fünf Handkarten, die Kampagne blieb
 liegen. Eine Entnahme stattdessen ergab sechs Credits und sechs
 Handkarten. Den Verlust der künftigen Entnahmen mit ihren Klickkosten
 und dem Risiko einer Entfernung bewerten. Die zehn gespeicherten Credits
-sind kein frei verfügbares Geld. Als Gegenfall den Restvorrat verringern
-und prüfen, wann der Platz wichtiger wird. Die neue
+sind kein frei verfügbares Geld. Offen bleibt, bei welchem Restvorrat
+der Platz wichtiger wird. Die neue
 [Bestrafungsplanung](#einzelabnahme-der-bestrafungsplanung) hat den
 Austausch derselben Markierungsquelle bereits geprüft. Hier geht beim
 Austausch eine Einkommensquelle verloren.
+
+**Ortswahl auf `d022160616` nach acht Einzelabnahmen.** Beide Einbauten
+erreichten die Bestrafungsplanung. Der [Ortsbonus](../../../packages/ai/src/corp/punish/punish-plan-support.ts#L412)
+betrug 0 für ein neues Fort, 10 für ein bestehendes ohne ICE und 50
+für eines mit ICE. Für diesen Bonus zählten weder das verdrängte
+Guthaben noch die tatsächlichen Brecherkosten. Mit zehn gespeicherten
+Credits gewann der Austausch in der Vorauswahl mit 310 zu 300. Mit
+nur zwei Credits auf der BBS blieben Werte und Wahl gleich. Die [Restzugsuche](../../../packages/ai/src/plans/turn-remainder-search.ts#L1318)
+sonderte den Neubau als unterlegen aus (`dominated_in_partition`).
+
+Maestro sah beide Orte anschließend wieder. Der [Preisvergleich](../../../packages/ai/src/simulation/corp-plan-competition.ts#L661)
+ließ den Austausch wegen des ungeklärten Verlusts aus. Für den separaten
+Einbau fehlte eine Bewertung der Bestrafungsvorbereitung
+(`unpriced_effect`). Der [gemeinsame Vergleich](../../../packages/ai/src/simulation/corp-linear-comparison.ts#L598)
+endete mit `outside_scope`. Die lokale Wahl blieb bestehen. Die 310
+und 300 sind daher nur Werte der Vorauswahl.
+
+**Gegenprobe mit ICE.** Mit *Wall of Static* vor Fort 1 statt vor HQ
+stieg der Wert des Austauschs auf 350. Der Neubau blieb bei 300.
+Maestro installierte zuerst *Keeper* vor HQ. Das Verschieben des ICE
+änderte auch den Schutz von HQ. Die Probe belegt den Ortsbonus, lässt
+aber offen, wie viel Schutz das ICE vor Fort 1 tatsächlich bot.
+
+#### Auszahlung nach dem Austausch
+
+**Kontrollstellung auf `d022160616`.** Ausgehend von Entscheidung 33
+nur die verbleibenden Klicks von eins auf zwei erhöhen. Die Corp hat
+vier Credits, die BBS in Fort 1 enthält zehn. Die gewählte Folge der
+Restzugsuche erhielt 390 Punkte gegenüber 380 beim separaten Einbau.
+Sie setzte erst *City Surveillance* an die Stelle der BBS und plante
+dann zwei Credits aus genau dieser BBS ein. Die native Vorschau
+meldete nach dem Austausch
+`no_successor`. Die beiden Planungsstufen widersprachen sich.
+
+| Folge | Ergebnis |
+| --- | --- |
+| Prognose der Restzugsuche | Sechs freie Credits nach der Entnahme aus der verdrängten BBS. |
+| Tatsächliche Ausführung in der Kontrollstellung | Die BBS lag nach dem Einbau im Archiv. Die Engine bot keine Entnahme mehr an. Maestro nahm Grundgeld und endete bei fünf Credits. |
+| Vorgegebener Gegenweg mit separatem Einbau und Entnahme | Die Engine bestätigte sechs freie Credits und acht weitere auf der BBS. Replay und StateHash stimmten. |
+
+Die [Suche](../../../packages/ai/src/plans/turn-remainder-search.ts#L526)
+prüft, ob die Quelle eines Folgeschritts schon verbraucht wurde.
+Beim [Fortschreiben der verbrauchten Karten](../../../packages/ai/src/plans/turn-remainder-search.ts#L832)
+erfasst sie hier nur die unmittelbar benutzte Quelle. Die zusätzlich
+verdrängte BBS fehlt. Diese Lücke in der gemeinsamen Planung ist vor
+einer Änderung der Bewertungsgewichte zu klären.
 
 #### Vier leere Forts und eine Agenda im HQ
 
@@ -3995,6 +4079,46 @@ die [Wirtschaft](#einzelabnahme-der-wirtschaft) diese Folge auch nach
 einem Vorschlag der Handplanung bis zur Auszahlung verfolgt. Den ersten
 Ertrag von späteren Entnahmen trennen. Als Gegenfälle den letzten Klick
 anderweitig binden oder den Runner die Kampagne sofort entfernen lassen.
+
+**Auszahlung auf `d022160616` nach acht Einzelabnahmen.** Bei 108
+erkannte die Wirtschaft den Vorrat von 16 Credits, den kostenlosen Rez und
+zwei Credits je Entnahme für einen Klick. Wegen des möglichen Zugriffs
+verkürzte sie den betrachteten Zeitraum von drei Zügen auf einen.
+Beim Einbau mit zwei Klicks entsprach der Ertrag der ersten Entnahme
+genau dem Grundgeld für beide Klicks. Die [Wirtschaft](../../../packages/ai/src/corp/economy/economy-signals.ts#L990)
+verwarf deshalb alle fünf Orte (`campaign_break_even`).
+
+Die [unabhängige Prüfung](../../../packages/ai/src/corp/economy/independent-economy-install.ts#L98)
+erfasste automatische Auszahlungen aus endlichem Vorrat und die
+Umleitung von Credits. Die manuelle BBS-Entnahme fiel heraus
+(`no_supported_independent_income_terms`). Die vier bestehenden
+Forts blieben über die Handplanung, der Neubau als direkte Aktion
+verfügbar. Ohne die Angaben zur Kampagne gab die
+[Fortsetzungssuche](../../../packages/ai/src/plans/corp-position-search.ts#L877)
+dem angebotenen Rez an keinem der fünf Orte einen Rang
+(`no_continuation_rank`). Die Suche erreichte keine Auszahlung.
+
+In den Gegenproben zu 108 und 19 änderte sich jeweils nur die Zahl der
+verbleibenden Klicks. Die Differenz bezieht sich auf den laufenden Zug.
+
+| Stellung | Unmittelbarer Vergleich mit Grundgeld | Erreichte Folge |
+| --- | --- | --- |
+| 108, ursprünglich zwei Klicks | Zwei Credits für zwei Klicks, Differenz 0 | Kein Wirtschaftsangebot für die BBS. Maestro nahm Grundgeld. |
+| 108, Gegenprobe mit drei Klicks | Vier Credits für drei Klicks, Differenz +1 | An allen fünf Orten erreichte die Suche Rez und zwei Entnahmen. Maestro nahm trotzdem zuerst Grundgeld. |
+| 19, ursprünglich drei Klicks | Vier Credits für drei Klicks, Differenz +1 | Maestro wählte den Einbau im neuen Fort. Die Vorschau erreichte zwei Entnahmen. |
+| 19, Gegenprobe mit zwei Klicks | Zwei Credits für zwei Klicks, Differenz 0 | Die Wirtschaftsplanung verwarf den Einbau. Maestro nahm Grundgeld. |
+
+Bei 108 war auch die Bewertung des Grundgelds offen. Nach zwei
+Geldklicks standen sechs Handkarten einem Limit von fünf gegenüber.
+Der Abwurf war noch ungeklärt (`pending_resolution`). Die Vorauswahl
+blieb mit `conditional_reference` bestehen.
+
+**Freie Fortsetzung nach vorgegebenem Einbau.** In einer getrennten
+Probe mit frischem Plangedächtnis nach dem Einbau in Fort 1 aktivierte
+Maestro die BBS selbst. Jetzt erreichte die Entnahme den Vergleich
+mit einem Wert von 0. Den letzten Klick nutzte Maestro zur Verwahrung von
+*Netwatch Operations Office* in Fort 3. Diese Wahl ist getrennt von
+der zuvor fehlenden Vorschau zu beurteilen.
 
 #### Agenda-Stau und erzwungene Suche nach Schutz
 
