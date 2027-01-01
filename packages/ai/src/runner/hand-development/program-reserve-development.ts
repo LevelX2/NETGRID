@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { deckTactic } from "../../deck-tactics";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
@@ -36,7 +37,7 @@ export function assessProgramReserveDevelopment(
       priorityClass: "P5" as const,
       evidenceCodes: ["program_reserve_development:deferred"],
     };
-  const setupCredits = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
+  const setupCredits = actionCreditCost(action);
   const target = assessProgramReserveTargets(
     input,
     input.playerView.own.heapOrArchives,
@@ -69,7 +70,7 @@ export function assessProgramReserveDevelopment(
       Object.keys(c).every((k) => k === "clicks" || k === "credits"),
     ) &&
     own.credits - setupCredits >= economy.minimumCreditFloor &&
-    own.clicks > action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) &&
+    own.clicks > actionClickCost(action) &&
     own.tags === 0 &&
     safePresentOpportunity &&
     !targets.some((t) => t.scoreThreat || t.accessPayoff === "agenda");

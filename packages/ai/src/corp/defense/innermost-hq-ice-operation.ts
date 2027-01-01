@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
@@ -74,7 +75,7 @@ export function innermostHqIceOperationDefenseSignal(
         a.source === receiver.instanceId &&
         a.payload?.serverId === fort.id,
     )
-    .map((a) => a.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0));
+    .map(actionCreditCost);
   if (direct.length && Math.min(...direct) < cost) return;
   // An exposed agenda behind already-passable or unrezzed ICE is a concrete receiver.
   const agenda = fort.root.some((c) => c.known && c.type === "agenda");

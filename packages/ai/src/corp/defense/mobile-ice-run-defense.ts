@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import {
   currentRunEncounterPath,
   currentRunPathContext,
@@ -62,7 +63,7 @@ export function assessMobileIceRunDefense(
   const target = input.playerView.servers.find(
     (s) => s.id === q?.targetServerId,
   );
-  const cost = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
+  const cost = actionCreditCost(action);
   const source = origin?.ice.find((c) => c.instanceId === action.source);
   const payment = q?.continuation;
   const exactNonNegative = (n: unknown): n is number =>

@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -130,8 +131,8 @@ export function bindRunnerCentralSelfTagProtection(params: {
           (c) => c.instanceId === install.source,
         );
         if (!source?.definitionId) return [];
-        const credits = install.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
-        const clicks = install.costs.reduce((n, c) => n + (c.clicks ?? 0), 0);
+        const credits = actionCreditCost(install);
+        const clicks = actionClickCost(install);
         if (
           !Number.isSafeInteger(credits) ||
           credits < 0 ||
@@ -172,7 +173,7 @@ export function bindRunnerCentralSelfTagProtection(params: {
             reserve.status === "blocked" ||
             after.creditsAfterRun < reactionCredits + reserve.requiredCredits ||
             quote.input.playerView.own.clicks <
-              nativeRun.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) ||
+              actionClickCost(nativeRun) ||
             // Installation and event both leave the grip before access.
             quote.input.playerView.own.gripOrHq.length -
               (run.actionType === "play_event" ? 1 : 0) <

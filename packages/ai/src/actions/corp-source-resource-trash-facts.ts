@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import {
   canonicalCapabilityId,
   planningCardByDefinitionId,
@@ -56,9 +57,9 @@ export function corpSourceResourceTrashProfile(action: LegalAction) {
     action.costs.some((cost) =>
       Object.keys(cost).some((key) => key !== "clicks" && key !== "credits"),
     ) ||
-    action.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0) !==
+    actionClickCost(action) !==
       rule.cost.clicks ||
-    action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0) !==
+    actionCreditCost(action) !==
       rule.cost.credits
   )
     return fail(action);

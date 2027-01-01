@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import type { LegalAction } from "@netgrid/shared";
 import type {
   ActionEconomyProjection,
@@ -14,14 +15,8 @@ export function corpRestrictedCreditProjection(
     return undefined;
   const amount = payload.restrictedCreditGainAmount;
   const counterCost = payload.cardImplementationAdvancementCounterCost;
-  const clickCost = action.costs.reduce(
-    (total, cost) => total + (cost.clicks ?? 0),
-    0,
-  );
-  const creditCost = action.costs.reduce(
-    (total, cost) => total + (cost.credits ?? 0),
-    0,
-  );
+  const clickCost = actionClickCost(action);
+  const creditCost = actionCreditCost(action);
   const exact =
     action.side === "corp" &&
     action.type === "activated_card_ability" &&

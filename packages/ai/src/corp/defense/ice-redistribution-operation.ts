@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -38,7 +39,7 @@ export function iceRedistributionOperationSignal(
     action.source !== source.instanceId
   )
     return;
-  const creditCost = action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0);
+  const creditCost = actionCreditCost(action);
   const forRez = view.own.credits - creditCost;
   if (!Number.isSafeInteger(forRez) || forRez < 0) return;
   const active = view.servers

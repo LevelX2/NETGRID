@@ -1,3 +1,4 @@
+import { actionClickCost } from "../runtime/action-cost";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
@@ -12,7 +13,6 @@ import {
   runnerRunTargetCanConvertNow,
 } from "./runner-plan-run-funding";
 import { runnerTerminalRemoteContestIsDirectlyMandatory } from "../runner/remote-contest/remote-contest-admission";
-import { currentLegalActionResourceCost } from "../runtime/visible-action-facts";
 import type { RunnerRunFundingSupport } from "../plans/runner-funding-service-contract";
 
 /** Certify a bank-owned prefix with the existing non-bank funding owner.
@@ -29,7 +29,7 @@ export function runnerBankRunFundingContinuation(
     (action) => action.actionId === target.actionId,
   );
   if (!actionMatchesCurrentDecision(input, run)) return undefined;
-  const runClicks = currentLegalActionResourceCost(run, "clicks");
+  const runClicks = actionClickCost(run);
   if (!Number.isSafeInteger(runClicks) || runClicks < 0) return undefined;
   const bank = candidates.find(
     (candidate) => candidate.actionId === cashOutActionId,

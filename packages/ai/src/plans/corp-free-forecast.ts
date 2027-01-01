@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import { currentLegalActionsById } from "../actions/current-legal-action";
 import type { CorpTurnForecast } from "@netgrid/engine";
 import {
@@ -238,8 +239,8 @@ export function revalidateForecast(
         a.type,
         a.source,
         a.payload?.serverId ?? null,
-        a.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
-        a.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+        actionClickCost(a),
+        actionCreditCost(a),
       ]) === hint.step,
   );
   return moves.length === 1 ? moves[0]!.actionId : undefined;

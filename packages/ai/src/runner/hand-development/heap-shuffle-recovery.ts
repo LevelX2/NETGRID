@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
   canonicalCapabilityId,
@@ -125,14 +126,8 @@ export function runnerHeapShuffleRecoveryDevelopments(
         "move_top_trash_to_grip",
   );
   if (!recovery) return [];
-  const recoveryCredits = recovery.costs.reduce(
-    (n, cost) => n + (cost.credits ?? 0),
-    0,
-  );
-  const recoveryClicks = recovery.costs.reduce(
-    (n, cost) => n + (cost.clicks ?? 0),
-    0,
-  );
+  const recoveryCredits = actionCreditCost(recovery);
+  const recoveryClicks = actionClickCost(recovery);
   if (recoveryClicks !== 1 || own.credits < recoveryCredits) return [];
   const memory = (own.memoryLimit ?? 0) - (own.memoryUsed ?? 0);
   const rigOrGrip = [...(own.rig ?? []), ...own.gripOrHq];
@@ -188,7 +183,7 @@ export function runnerHeapShuffleRecoveryDevelopments(
       !binding?.source?.definitionId ||
       effect?.kind !== "shuffle_runner_pile" ||
       effect.pile !== "heap" ||
-      action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) !== 1 ||
+      actionClickCost(action) !== 1 ||
       action.costs.some((c) => (c.credits ?? 0) !== 0)
     )
       return [];

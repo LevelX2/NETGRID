@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import type { RunnerDevelopmentInstallServices } from "./development-services";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { currentRunnerSparePartMemoryFacts } from "../../actions/runner-spare-part-memory-facts";
@@ -42,9 +43,9 @@ export function assessRunnerSparePartMemoryRoutes(
           (a) =>
             a.type === "install_card" &&
             a.payload?.cardId === card.instanceId &&
-            a.costs.reduce((n, c) => n + (c.credits ?? 0), 0) <=
+            actionCreditCost(a) <=
               input.playerView.own.credits &&
-            a.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) +
+            actionClickCost(a) +
               facts.profile.actions <=
               input.playerView.own.clicks,
         );

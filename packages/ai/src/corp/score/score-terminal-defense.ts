@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
@@ -59,14 +60,8 @@ export function withCorpTerminalAgendaDefense(
       actionMatchesCurrentDecision(input, action),
   );
   if (!advance) return project;
-  const advanceCredits = advance.costs.reduce(
-    (sum, cost) => sum + (cost.credits ?? 0),
-    0,
-  );
-  const advanceClicks = advance.costs.reduce(
-    (sum, cost) => sum + (cost.clicks ?? 0),
-    0,
-  );
+  const advanceCredits = actionCreditCost(advance);
+  const advanceClicks = actionClickCost(advance);
   // Fund the defense first. Progress may use only the surplus once it can no
   // longer improve the selected survival probability this Runner window.
   const canFundAdvance =

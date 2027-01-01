@@ -3,7 +3,10 @@ import {
   runnerCandidateExecutesProgramSearch,
   runnerProgramSearchSourceCardInstanceId,
 } from "../../runtime/runner-program-search-facts";
-import { nonNegativeActionCreditCost } from "../../runtime/action-cost";
+import {
+  actionClickCost,
+  nonNegativeActionCreditCost,
+} from "../../runtime/action-cost";
 import {
   runnerCandidateSourceDefinitionId,
   runnerInstallSourceInstanceId,
@@ -353,10 +356,7 @@ export function runnerBreakerUpgradeSearchRoute(
       ) {
         return [];
       }
-      const clickCost = action.costs.reduce(
-        (sum, cost) => sum + Math.max(0, cost.clicks ?? 0),
-        0,
-      );
+      const clickCost = actionClickCost(action);
       return [
         {
           actionId: candidate.actionId,
@@ -398,10 +398,7 @@ export function runnerVisibleBreakerUpgradeInstallRoute(
         {
           actionId: candidate.actionId,
           creditCost: nonNegativeActionCreditCost(action),
-          clickCost: action.costs.reduce(
-            (sum, cost) => sum + Math.max(0, cost.clicks ?? 0),
-            0,
-          ),
+          clickCost: actionClickCost(action),
         },
       ];
     })
@@ -436,10 +433,7 @@ export function runnerVisibleBreakerUpgradeMemoryBlockedInstallRoute(
         {
           actionId: candidate.actionId,
           creditCost: nonNegativeActionCreditCost(action),
-          clickCost: action.costs.reduce(
-            (sum, cost) => sum + Math.max(0, cost.clicks ?? 0),
-            0,
-          ),
+          clickCost: actionClickCost(action),
         },
       ];
     })
@@ -492,10 +486,7 @@ export function runnerBreakerUpgradeMemorySupportRoutes(
           definitionId: card.definitionId,
           additionalMu,
           creditCost: nonNegativeActionCreditCost(action),
-          clickCost: action.costs.reduce(
-            (sum, cost) => sum + Math.max(0, cost.clicks ?? 0),
-            0,
-          ),
+          clickCost: actionClickCost(action),
         },
       ];
     })

@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import { runnerAgendaSubtypeLicensePreparationSignals } from "./agenda-subtype-license-preparation";
 import { runnerProtectedRunInstallationSignals } from "./protected-run-installation";
 import { emptyFortRunDestinationRelease } from "./fort-run-destination-release";
@@ -704,7 +705,7 @@ export function buildRunnerRemoteContestSignals({
           });
         const currentRunCost =
           current.pathCost +
-          currentRun.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0);
+          actionCreditCost(currentRun);
         const preparation = coverageGaps
           .filter(
             (gap) =>

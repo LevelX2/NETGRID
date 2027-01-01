@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type {
   AiDecisionInput,
@@ -122,7 +123,7 @@ export function fullyHostedKnownDeckInstall(
     !!target &&
     usefulDeck(input, target) &&
     paid > 0 &&
-    paid === action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)
+    paid === actionCreditCost(action)
   );
 }
 
@@ -152,10 +153,7 @@ export function runnerDeckCreditDevelopments(
     );
     if (!card?.definitionId) return [];
     const paid = visibleDeckPayment(input, action);
-    const price = action.costs.reduce(
-      (sum, cost) => sum + (cost.credits ?? 0),
-      0,
-    );
+    const price = actionCreditCost(action);
     const fundedDeck = paid > 0 && paid === price && usefulDeck(input, card);
     const sourceRule = planned(card)?.engine.restrictedHostedCreditSource;
     const quote =

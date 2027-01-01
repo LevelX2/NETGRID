@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "./runtime/action-cost";
 import { normalizeIdFragment } from "./runtime/runtime-identifiers";
 import type { LegalAction, Side } from "@netgrid/shared";
 import { containsForbiddenSemanticMarker } from "./diagnostics/semantic-redaction";
@@ -360,13 +361,11 @@ function selectedChoiceForAction(
 function costProfileForAction(
   action: LegalAction,
 ): LegalActionWitnessCostProfile {
-  let clickCost = 0;
-  let creditCost = 0;
-  for (const cost of action.costs) {
-    clickCost += cost.clicks ?? 0;
-    creditCost += cost.credits ?? 0;
-  }
-  return { clickCost, creditCost, additionalCosts: [] };
+  return {
+    clickCost: actionClickCost(action),
+    creditCost: actionCreditCost(action),
+    additionalCosts: [],
+  };
 }
 
 function stringPayload(action: LegalAction, key: string): string | undefined {

@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import type {
   CorpMaintenancePreparationQuote,
   LegalAction,
@@ -242,13 +243,13 @@ export function validateMaintenancePreparationQuote(
             (c.clicks !== undefined && !integer(c.clicks)) ||
             (c.credits !== undefined && !integer(c.credits)),
         ) ||
-        !integer(action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0)) ||
-        !integer(action.costs.reduce((n, c) => n + (c.credits ?? 0), 0)) ||
+        !integer(actionClickCost(action)) ||
+        !integer(actionCreditCost(action)) ||
         !cost(q.currentCost) ||
         q.currentCost.clicks !==
-          action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) ||
+          actionClickCost(action) ||
         q.currentCost.credits !==
-          action.costs.reduce((n, c) => n + (c.credits ?? 0), 0)))
+          actionCreditCost(action)))
   )
     return fail();
   if (q.complete === true) {

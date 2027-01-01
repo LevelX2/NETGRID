@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { visibleRunnerDrawTaxSourceCosts } from "@netgrid/engine";
 import {
   runPurposeForEvaluation,
@@ -122,11 +123,11 @@ export function runnerTemporaryCoverageSearchHorizonBinding(
     const installCost = modes.has("free") ? 0 : answer.installCost;
     // A to-grip recovery still needs the standard program install action.
     const sourceClicks =
-      source.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) +
+      actionClickCost(source) +
       (acquireThenInstall ? 1 : 0);
-    const runClicks = run.costs.reduce((n, c) => n + (c.clicks ?? 0), 0);
+    const runClicks = actionClickCost(run);
     const sourceCredits =
-      source.costs.reduce((n, c) => n + (c.credits ?? 0), 0) +
+      actionCreditCost(source) +
       (boundedSearch?.costPerTaken ?? 0);
     if (
       !Number.isSafeInteger(installCost) ||
@@ -238,7 +239,7 @@ export function runnerTemporaryCoverageSearchHorizonBinding(
         actionMatchesCurrentDecision(input, a) &&
         a.payload?.projectedNetHandDelta === 1 &&
         visibleRunnerDrawTaxSourceCosts(projected.playerView.servers).every((cost) => cost === 0) &&
-        a.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) === 1 &&
+        actionClickCost(a) === 1 &&
         a.costs.every((c) => (c.credits ?? 0) === 0),
     );
     const reservedClicks =

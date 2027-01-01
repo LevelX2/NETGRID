@@ -1,3 +1,4 @@
+import { actionCreditCost } from "./action-cost";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import { exactCurrentChoiceAction } from "./plan-bound-choice-contract";
@@ -56,7 +57,7 @@ export function resolveRunnerConsecutiveProgramWindow({
         .filter((a) => a.type === "install_card")
         .sort((a, b) => {
           const liquid = (x: typeof a) =>
-            x.costs.reduce((n, c) => n + (c.credits ?? 0), 0) -
+            actionCreditCost(x) -
             Number(x.payload?.runnerInstallPaymentHostedCredits ?? 0);
           return liquid(a) - liquid(b) || a.actionId.localeCompare(b.actionId);
         })[0] ??

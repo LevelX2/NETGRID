@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { isRemoteServerId } from "@netgrid/shared";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
@@ -262,16 +263,10 @@ export function visibleTagPayoffConversionIsAffordable(
   input: AiDecisionInput,
   tagSourceAction: AiDecisionInput["legalActions"][number],
 ): boolean {
-  const sourceCost = tagSourceAction.costs.reduce<{
-    credits: number;
-    clicks: number;
-  }>(
-    (total, entry) => ({
-      credits: total.credits + (entry.credits ?? 0),
-      clicks: total.clicks + (entry.clicks ?? 0),
-    }),
-    { credits: 0, clicks: 0 },
-  );
+  const sourceCost = {
+    credits: actionCreditCost(tagSourceAction),
+    clicks: actionClickCost(tagSourceAction),
+  };
   const remainingCredits = input.playerView.own.credits - sourceCost.credits;
   const remainingClicks = input.playerView.own.clicks - sourceCost.clicks;
   if (remainingClicks < 1 || remainingCredits < 0) return false;

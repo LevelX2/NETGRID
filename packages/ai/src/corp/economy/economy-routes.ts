@@ -1,3 +1,4 @@
+import { actionClickCost } from "../../runtime/action-cost";
 import { independentEconomyInstall } from "./independent-economy-install";
 import { currentCreditDiversionAllocation } from "./credit-diversion-investment";
 import { readCorpActionRiskProjection } from "../defense/corp-action-risk-projection";
@@ -20,7 +21,6 @@ import { reserveLoadFacts } from "./hosted-credit-reserve-facts";
 import { reserveWithdrawalFacts } from "../hosted-credit-withdrawal-choice";
 import { currentLegalActionsById } from "../../actions/current-legal-action";
 import { basicCorpPoolGain } from "../../runtime/corp-basic-credit-facts";
-import { currentLegalActionResourceCost } from "../../runtime/visible-action-facts";
 import { currentIncomeRepairQuote } from "../../actions/maintenance-income-repair-facts";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
@@ -953,7 +953,7 @@ export function guaranteedCorpIncomeWithinClicks(
   if (gain <= 0 || projection?.reliability !== "guaranteed") return 0;
   const action = currentLegalActionsById(input).get(candidate.actionId);
   if (!action) return 0;
-  const clicks = currentLegalActionResourceCost(action, "clicks");
+  const clicks = actionClickCost(action);
   if (clicks <= 0 || clicks > availableClicks) return 0;
   const debt = input.playerView.own.corpCreditGainDebt ?? 0;
   if (

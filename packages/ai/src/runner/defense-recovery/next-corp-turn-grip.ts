@@ -1,10 +1,9 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { runnerDrawProjectionFor } from "../../actions/action-economy-projection";
 import { runnerDrawTaxLiabilityProjection } from "../../runtime/runner-draw-tax-liability-score";
-import { currentLegalActionResourceCost } from "../../runtime/visible-action-facts";
-
 type GripBudget = {
   handSize: number;
   clicks: number;
@@ -100,9 +99,9 @@ function nextCorpTurnBufferDraws(
       return [];
     const credits =
       tax.liquidCreditCost ??
-      currentLegalActionResourceCost(action, "credits") +
+      actionCreditCost(action) +
         tax.projectedCreditsPaid;
-    const clicks = currentLegalActionResourceCost(action, "clicks");
+    const clicks = actionClickCost(action);
     const stackUsed = projection.drawPileCardsConsumed ?? tax.drawCount;
     if (
       credits > budget.credits ||
@@ -212,8 +211,8 @@ export function nextCorpTurnCapacityInstalls(
       0,
     );
     if (bonus <= 0 || own.maxHandSize + bonus < target) return [];
-    const credits = currentLegalActionResourceCost(install, "credits");
-    const clicks = currentLegalActionResourceCost(install, "clicks");
+    const credits = actionCreditCost(install);
+    const clicks = actionClickCost(install);
     const budget = {
       handSize: own.gripOrHq.length - 1,
       clicks: own.clicks - clicks,

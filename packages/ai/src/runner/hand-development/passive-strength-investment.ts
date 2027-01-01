@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { projectVisibleIceAfterPassiveRunnerInstall } from "@netgrid/engine";
@@ -86,8 +87,8 @@ export function assessPassiveStrengthInvestment(
     )
   )
     return deferred;
-  const installCredits = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
-  const installClicks = action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0);
+  const installCredits = actionCreditCost(action);
+  const installClicks = actionClickCost(action);
   if (
     !Number.isSafeInteger(installCredits) ||
     !Number.isSafeInteger(installClicks) ||
@@ -142,7 +143,7 @@ export function assessPassiveStrengthInvestment(
       liquid < reserve.requiredCredits ||
       liquid < economy.minimumCreditFloor ||
       own.clicks <
-        installClicks + run.costs.reduce((n, c) => n + (c.clicks ?? 0), 0)
+        installClicks + actionClickCost(run)
     )
       return [];
     const knownIce = server.ice.filter((ice) => ice.known && ice.rezzed);

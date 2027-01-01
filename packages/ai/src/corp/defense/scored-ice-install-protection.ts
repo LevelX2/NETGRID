@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput, ServerId } from "@netgrid/shared";
 import { visibleRunnerNextTurnPreparationCreditGain } from "@netgrid/engine";
@@ -108,11 +109,8 @@ export function scoredIceInstallProtection(
     ...(server ? { currentServer: server } : {}),
     projectedInstallCredits:
       option.credits +
-      action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
-    projectedInstallClicks: action.costs.reduce(
-      (sum, c) => sum + (c.clicks ?? 0),
-      0,
-    ),
+      actionCreditCost(action),
+    projectedInstallClicks: actionClickCost(action),
     need: {
       needId: `scored-install:${choice.choiceId}:${option.serverId}`,
       parentProjectId: `scored-install:${sourceId}`,

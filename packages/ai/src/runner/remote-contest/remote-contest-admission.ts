@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { RunnerRunTargetEvaluation } from "../../runner-run-target-evaluation";
 import type { RunnerEconomyPosture } from "../../runner-run-target-evaluation";
@@ -237,14 +238,8 @@ function terminalContestHasCompleteFixedTagCleanup(
   )
     return false;
   const tagsToClear = input.playerView.own.tags + newTags;
-  const runClicks = action.costs.reduce(
-    (sum, cost) => sum + (cost.clicks ?? 0),
-    0,
-  );
-  const runCredits = action.costs.reduce(
-    (sum, cost) => sum + (cost.credits ?? 0),
-    0,
-  );
+  const runClicks = actionClickCost(action);
+  const runCredits = actionCreditCost(action);
   // The engine's basic remove_tag costs one click and two general credits.
   // Run-only money, persistent counters and speculative future removal cards
   // do not certify this complete same-turn sequence.

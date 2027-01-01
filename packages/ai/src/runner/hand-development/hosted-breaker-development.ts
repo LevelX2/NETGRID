@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
@@ -149,10 +150,10 @@ export function assessHostedBreakerDevelopment(
       return [];
     const existing = rig.some((b) => b.definitionId === breaker.definitionId);
     const credits =
-      action.costs.reduce((n, c) => n + (c.credits ?? 0), 0) +
+      actionCreditCost(action) +
       (installingHost ? breaker.installCost! : 0);
     const clicks =
-      action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) +
+      actionClickCost(action) +
       (installingHost ? 1 : 0);
     const cash = own.credits - credits;
     if (

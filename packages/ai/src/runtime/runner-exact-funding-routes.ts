@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "./action-cost";
 import { runnerDrawTaxCreditsRequired, visibleRunnerDrawTaxSourceCosts } from "@netgrid/engine";
 import { runnerInstalledCardCostExclusion } from "../runner/economy/installed-card-cost-assessment";
 import { selfDamageFundingCandidates } from "../runner/economy/self-damage-funding-outcome";
@@ -667,14 +668,8 @@ function runnerFundingBufferRepair(
   if (!draw || !projection || projection.projectedNetHandDelta <= 0)
     return undefined;
   const draws = Math.ceil(gap / projection.projectedNetHandDelta);
-  const drawClicks = draw.costs.reduce(
-    (total, cost) => total + (cost.clicks ?? 0),
-    0,
-  );
-  const drawCredits = draw.costs.reduce(
-    (total, cost) => total + (cost.credits ?? 0),
-    0,
-  );
+  const drawClicks = actionClickCost(draw);
+  const drawCredits = actionCreditCost(draw);
   const clickCost = draws * drawClicks;
   const creditCost =
     draws *

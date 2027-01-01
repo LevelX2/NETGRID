@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -157,7 +158,7 @@ function quotedCost(
   )
     return undefined;
   return {
-    credits: action.costs.reduce((s, c) => s + (c.credits ?? 0), 0),
-    clicks: action.costs.reduce((s, c) => s + (c.clicks ?? 0), 0),
+    credits: actionCreditCost(action),
+    clicks: actionClickCost(action),
   };
 }

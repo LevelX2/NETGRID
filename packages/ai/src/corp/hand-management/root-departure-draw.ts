@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { CorpHandManagementSignal } from "./hand-management-types";
@@ -33,10 +34,7 @@ export function corpRootDepartureDrawSignal(
         draw < 3 ||
         draw > own.maxHandSize + 1 - own.gripOrHq.length ||
         own.stackOrRdCount - draw < 3 ||
-        (action.costs ?? []).reduce(
-          (sum, cost) => sum + (cost.credits ?? 0),
-          0,
-        ) > own.credits
+        actionCreditCost(action) > own.credits
       )
         return [];
       return [{ candidate, draw }];

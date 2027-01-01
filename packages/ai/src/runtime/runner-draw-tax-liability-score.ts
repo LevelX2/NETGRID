@@ -1,3 +1,4 @@
+import { actionCreditCost } from "./action-cost";
 import {
   projectRunnerDrawTaxes,
   visibleRunnerDrawTaxSourceCosts,
@@ -106,13 +107,10 @@ export function runnerDrawTaxLiabilityProjection(
       ? visibleRunnerDrawTaxSourceCosts(input.playerView.servers)
       : [];
   const sourceCount = sourceCosts.length;
-  const actionCreditCost = action.costs.reduce(
-    (sum, cost) => sum + Math.max(0, cost.credits ?? 0),
-    0,
-  );
+  const listedCredits = actionCreditCost(action);
   const availableCredits = Math.max(
     0,
-    (input.playerView.own.credits ?? 0) - actionCreditCost,
+    (input.playerView.own.credits ?? 0) - listedCredits,
   );
   const taxes = projectRunnerDrawTaxes(
     drawCount,

@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -47,7 +48,7 @@ export function upgradeExchangeSearchSignals(
       .flatMap((s) => s.root)
       .find((c) => c.instanceId === action.payload?.targetCardId);
     if (!predecessor?.known || !predecessor.maintenance) return [];
-    const price = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
+    const price = actionCreditCost(action);
     if (input.playerView.own.credits <= price) return [];
     return [
       {

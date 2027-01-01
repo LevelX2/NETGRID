@@ -1,3 +1,4 @@
+import { actionClickCost } from "../runtime/action-cost";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { AI_HINTS_BY_CARD } from "../ai-hints";
 import { runnerReserveTradeProfile } from "../runner-canonical-hint-semantics";
@@ -37,7 +38,7 @@ export function currentRunnerReserveTradePreparation(
     !profile ||
     !profile.target.some((t) => t === target.type) ||
     action.expiresAtStateVersion !== input.playerView.stateVersion ||
-    action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) !== profile.actions ||
+    actionClickCost(action) !== profile.actions ||
     action.payload.reserveTradeFromZone !== profile.fromZone ||
     action.payload.reserveTradeDecline !== profile.decline ||
     action.payload.reserveTradeSaleCredits !==

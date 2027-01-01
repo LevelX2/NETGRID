@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "./action-cost";
 import {
   runnerDrawTaxCreditsRequired,
   visibleRunnerDrawTaxSourceCosts,
@@ -60,12 +61,9 @@ export function runnerReserveHandPreparation(
     projection.projectedPostDrawDispositionCount !== 0
   )
     return undefined;
-  const drawClickCost = draw.costs.reduce(
-    (sum, cost) => sum + (cost.clicks ?? 0),
-    0,
-  );
+  const drawClickCost = actionClickCost(draw);
   const drawCreditCost =
-    draw.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0) +
+    actionCreditCost(draw) +
     runnerDrawTaxCreditsRequired(
       projection.projectedGrossDrawCount,
       visibleRunnerDrawTaxSourceCosts(input.playerView.servers),

@@ -1,3 +1,4 @@
+import { actionCreditCost } from "./action-cost";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 
@@ -492,7 +493,7 @@ function memoryCapacityDemand(
           !a.targetRequirements.length &&
           !a.choiceRequirements?.length &&
           params.input.playerView.own.credits -
-            a.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0) -
+            actionCreditCost(a) -
             followupCredits >=
             floor,
       ),

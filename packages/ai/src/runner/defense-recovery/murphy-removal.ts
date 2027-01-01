@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
@@ -14,7 +15,7 @@ export function runnerMurphyRemovalValues(input: AiDecisionInput): Record<string
       card.known && card.faceup && card.instanceId === action.source && card.controller === "runner",
     );
     const marked = target?.counters?.murphy ?? 0;
-    const cost = action.costs.reduce((sum, item) => sum + (item.credits ?? 0), 0);
+    const cost = actionCreditCost(action);
     if (!target || target.definitionId === undefined || marked < 1 ||
         action.payload.murphyCounterCount !== marked || !Number.isSafeInteger(cost) ||
         cost <= 0 || input.playerView.own.credits < cost + 2)

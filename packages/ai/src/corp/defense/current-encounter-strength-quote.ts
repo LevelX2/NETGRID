@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type {
   AiDecisionInput,
@@ -400,8 +401,8 @@ export function assessCurrentEncounterStrength(
     q.runId !== action.payload?.encounterStrengthRunId ||
     q.stateVersion !== input.playerView.stateVersion ||
     q.stateVersion !== action.payload?.encounterStrengthStateVersion ||
-    q.creditCost !== action.costs.reduce((n, c) => n + (c.credits ?? 0), 0) ||
     action.costs.some((c) => !closed(c, ["credits"]) || !integer(c.credits)) ||
+    q.creditCost !== actionCreditCost(action) ||
     q.sourceTrashed !==
       (action.payload?.cardImplementationTrashSourceCost === true)
   )

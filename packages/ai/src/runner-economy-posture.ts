@@ -1,3 +1,4 @@
+import { actionCreditCost } from "./runtime/action-cost";
 import { isRemoteServerId } from "@netgrid/shared";
 import { assessVisibleRunnerServerPath } from "./run-analysis/visible-run-server-path";
 import { mergedPublicHistory, serverIdFromEvent } from "./public-event-history";
@@ -522,10 +523,7 @@ function buildRunnerCreditReservePolicy(params: {
   const belowReserveNow = params.currentCredits < desiredCreditReserve;
   const spendingWouldDropBelowReserve = params.input.legalActions.some(
     (action) => {
-      const cost = action.costs.reduce(
-        (sum, entry) => sum + Math.max(0, entry.credits ?? 0),
-        0,
-      );
+      const cost = actionCreditCost(action);
       return cost > 0 && params.currentCredits - cost < desiredCreditReserve;
     },
   );

@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import { currentRunnerHeapPlaySource } from "./runner-heap-play-source";
 import type {
   AiDecisionInput,
@@ -65,8 +66,8 @@ export function validateRunnerDrawTaxQuote(
     !q.cost ||
     !integer(q.cost.clicks) ||
     !integer(q.cost.credits) ||
-    q.cost.clicks !== action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) ||
-    q.cost.credits !== action.costs.reduce((n, c) => n + (c.credits ?? 0), 0)
+    q.cost.clicks !== actionClickCost(action) ||
+    q.cost.credits !== actionCreditCost(action)
   )
     return fail();
   const base = {

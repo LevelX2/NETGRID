@@ -1,3 +1,4 @@
+import { actionCreditCost } from "./action-cost";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import { visibleRunnerRunOnlyCredits } from "../run-analysis/visible-run-credit-budget";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
@@ -71,7 +72,7 @@ export function runnerFortPassTollWindow(input: AiDecisionInput) {
         !actionMatchesCurrentDecision(input, a) ||
         a.payload?.serverId !== server.id ||
         a.payload?.paymentAmount !== amount ||
-        a.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0) !==
+        actionCreditCost(a) !==
           (runnerFortPassTollDecision(a) === "pay" ? amount : 0),
     );
   if (invalid)

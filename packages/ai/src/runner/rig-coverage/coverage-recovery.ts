@@ -1,3 +1,4 @@
+import { actionClickCost } from "../../runtime/action-cost";
 import {
   currentRunnerProgramSwapInstallProjection,
   hasCurrentDirectProgramInstallAlternative,
@@ -464,10 +465,7 @@ function runnerReserveDeferredBreakerInstall(
       action.costs.some((cost) => (cost.credits ?? 0) > 0)
     )
       return [];
-    const clickCost = action.costs.reduce(
-      (clicks, cost) => clicks + (cost.clicks ?? 0),
-      0,
-    );
+    const clickCost = actionClickCost(action);
     const draw = runnerDrawProjectionFor(action);
     return clickCost < own.clicks - install.clickCost &&
       draw !== undefined &&
