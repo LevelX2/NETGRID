@@ -1878,6 +1878,11 @@ auch wenn der vorherige R&D-Zugriff für die Korp redigiert war. Das
 Ergebnisfenster erscheint erst nach dieser Bestätigung. Die Spielformat-ID
 `rules_match` heißt dort Standardspiel / Standard game / Partie standard.
 
+Bei Zugriffsschaden stehen Karte und Schadensanzeige ab 721 Pixel Fensterbreite
+nebeneinander. In schmaleren Fenstern folgen sie untereinander. „Weiter“
+bleibt beim Scrollen am unteren Dialogrand sichtbar und erhält beim Öffnen
+des Schadensdialogs den Tastaturfokus.
+
 Endet die Partie während des abschließenden öffentlichen Diebstahls
 durch eine Flatline, gilt dieselbe Bestätigung für dieses Ereignis.
 Im Zugriffsfenster werden zuerst die einzelnen Treffer und anschließend
