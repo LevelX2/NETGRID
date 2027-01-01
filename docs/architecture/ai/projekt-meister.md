@@ -14,7 +14,9 @@ Der [Vergleich nach zehn Einzelabnahmen](#vergleich-nach-zehn-einzelabnahmen)
 zeigt zwei geänderte Einbauorte und offene Fragen zur Folgeentscheidung.
 Nach einem [freien Geldklick](#sofortige-wertung-nach-freiem-einkommen)
 erreicht die sofortige Wertung auch ohne Zeitdruck auf HQ den Vergleich.
-Offen bleiben insbesondere die weiteren [Prüfstellungen aus Golden Loop](#drei-prüfstellungen-aus-golden-loop)
+Bei [Golden Loop 5](#beschleunigung-beim-behalten-der-agenda) erkennt
+Maestro die beschleunigte Wertung aus HQ und behält die Agenda.
+Offen bleiben insbesondere der [Rez für HQ bei 72](#alle-credits-für-den-schutz-von-hq)
 und die beiden [BBS-Fälle](#zusätzliche-prüfungen-für-modulübergreifende-zugfolgen).
 
 Auf die [Bestandsaufnahme](#bestandsaufnahme-der-zehn-module) folgten
@@ -1633,12 +1635,13 @@ die bewerteten Alternativen und die ausgeführte Folge festhalten.
    auch ohne diesen Druck in den Vergleich gelangen. Mit einem Klick
    weniger oder einem zusätzlich benötigten Marker darf die gleiche
    Folge keinen Punkt versprechen.
-2. **Hoch · Agenda in HQ behalten.** Bei [Entscheidung 5](#beschleunigung-beim-behalten-der-agenda)
-   für dieselbe Kopie den frühesten Termin im Fort und in HQ mit und
-   ohne *Systematischen Stellenabbau* vergleichen. Bei sonst gleicher
-   Stellung sechs und fünf verfügbare Credits im Folgezug prüfen.
-   Einbau, Operation, Zielwahl und Entwicklung müssen zusammen bezahlbar
-   sein. Das Risiko bis zum Folgezug für beide Orte getrennt ausweisen.
+2. **Agenda in HQ behalten · [geprüft und korrigiert](#beschleunigung-beim-behalten-der-agenda).**
+   Bei Entscheidung 5 für dieselbe Kopie den frühesten Termin im Fort
+   und in HQ mit und ohne *Systematischen Stellenabbau* vergleichen.
+   Bei sonst gleicher Stellung sechs und fünf verfügbare Credits im
+   Folgezug prüfen. Einbau, Operation, Zielwahl und Entwicklung müssen
+   zusammen bezahlbar sein. Das Risiko bis zum Folgezug für beide Orte
+   getrennt ausweisen.
 3. **Mittel · Gesamtes Guthaben für HQ.** Bei [Entscheidung 72](#alle-credits-für-den-schutz-von-hq)
    Rez und Verzicht bei identischer sichtbarer Lage prüfen. Den Preis
    des günstigsten Durchbruchs, drohende Programmverluste, den Schutz bei
@@ -4561,9 +4564,9 @@ Ereignissen überein. Es gab weder Timeouts noch Fallbacks.
 Die Nummern bezeichnen den damaligen `decisionIndex`. Die Gegenwege
 beginnen am jeweiligen gespeicherten Zustand. Die Nachprüfung einzelner
 Planungsfunktionen auf `3312b9fc9c` ist vom Mitschnitt zu unterscheiden.
-Der genaue Code-Stand während der Partie ist offen. Die drei Fälle sind
-für die [gemeinsame Abnahme](#drei-prüfstellungen-aus-golden-loop)
-vorgemerkt und stammen aus derselben Partie.
+Der genaue Code-Stand während der Partie ist offen. Die
+[gemeinsame Abnahme](#drei-prüfstellungen-aus-golden-loop) prüft drei
+Fälle aus dieser Partie.
 
 #### Ein Credit zur sofortigen Wertung
 
@@ -4706,11 +4709,11 @@ offen.
 Maestro *Führungskräfte-Extraktion* ohne ICE in ein neues Fort. Der
 Runner stahl sie im folgenden Zug. Maestro kannte den offenen Zugriff.
 Sein Vergleich gab dem Einbau +4,2, einem Grundcredit −3 und
-*Accounts Receivable* −10,8. Die Engine bestätigte für die Operation
+*Forderungseinzug* −10,8. Die Engine bestätigte für die Operation
 zehn Credits und vier Handkarten. Mit Grundgeld blieben sieben Credits
 und fünf Handkarten.
 
-Die [Berechnung für das Behalten](../../../packages/ai/src/simulation/corp-linear-comparison.ts#L375)
+Die [Berechnung für das Behalten](../../../packages/ai/src/simulation/corp-linear-comparison.ts)
 veranschlagte einen Einbau und drei einzelne Entwicklungen. Daraus
 ergab sich die Wertung im zweiten Folgezug. Im Fort rechnete Maestro
 schon mit dem nächsten Zug. *Systematischer Stellenabbau* lag bereits
@@ -4723,6 +4726,66 @@ Das beanspruchte genau drei Klicks und sechs Credits. Derselbe Termin
 war beim Behalten ab 5 erreichbar, sofern Agenda, Operation und Geld
 verfügbar blieben. Die spätere Ausführung belegt die Kombination. Die
 Runner-Antwort auf einen Verzicht auf den offenen Einbau bleibt offen.
+
+**Korrektur auf `610cebaee9`.** Die erste Abweichung lag in der
+[Wertungsauskunft](../../../packages/ai/src/corp/score/score-funding-windows.ts).
+Die Ausführung kannte die Verteilung der Marker. Auch die Handplanung
+berücksichtigte die Operation schon vor einer möglichen Siegwertung.
+Für den gewöhnlichen Vergleich fehlten dieselben Angaben sowohl in der
+Zugvorschau als auch beim direkten Vergleich am letzten Klick.
+Beide verwenden jetzt die [gemeinsamen Kosten](../../../packages/ai/src/corp/score/score-placement.ts)
+für eine sichtbare Operation mit festem Preis und einem zulässigen
+Einzelziel. Am Maßstab für Zeit, Punkte und Risiko ändert sich nichts.
+
+**Nachstellung von 5.** Mit dem gespeicherten Planstand vor der Wahl
+und denselben Engine-Angeboten samt Kosten reproduzierte `f9b2a4db1f`
+den offenen Einbau. Jetzt gewinnt der Grundcredit. Alle drei Wege
+können im nächsten Corp-Zug einen Punkt erzielen, wenn die jeweils
+benötigten Karten und Credits verfügbar bleiben.
+
+| Letzter Klick | Credits danach | Bedingter Zugriff auf diese Kopie | Vergleich vorher | Vergleich jetzt |
+| --- | ---: | ---: | ---: | ---: |
+| Grundcredit, Agenda in HQ | 7 | 1 von 5 | −3,00 | −3,00 |
+| *Führungskräfte-Extraktion* offen einbauen | 6 | 1 von 1 | +4,20 | −4,65 |
+| *Forderungseinzug*, Agenda in HQ | 10 | 1 von 4 | −10,80 | −11,15 |
+
+Die Zugriffswerte gelten für einen Angriff auf den jeweiligen Ort.
+Sie sagen nicht voraus, welches Ziel der Runner wählt. Die Preise sind
+Differenzen zur ebenfalls neu bewerteten Ausgangsstellung. Deshalb bleibt
+der Geldklick bei −3. Nach dem Einbau liegt eine weitere schnell wertbare
+Agenda in HQ. Nur die beste Aussicht zählt. Bei fünf statt vier Karten
+beträgt ihr Beitrag 12,60 statt 12,25. Der Abzug für die gesamte Hand
+und die bedrohten Forts sinkt um 1,30. Zusammen ergibt das einen
+Vorsprung von 1,65 Bewertungspunkten für den Geldklick.
+Der offene Zugriff auf die eingebaute Kopie bleibt separat ausgewiesen.
+
+**Gegenproben mit identischem Guthaben.** In der
+[unabhängigen Teststellung](../../../packages/ai/src/simulation/meister-score-from-hq.native.test.ts)
+verzichtete die Corp auf dem vorgegebenen HQ-Weg auf ihren letzten
+Klick. Nach vorgegebenem Runner-Pass und Pflichtziehung hatte sie damit
+in beiden Fällen gleich viel Geld. Die bereits eingebaute Kopie ließ
+sich mit drei einzelnen Entwicklungen für drei Credits werten. Aus HQ
+kosteten Einbau, Operation und eine Entwicklung zusammen drei Klicks
+und sechs Credits. Mit fünf Credits blieben nach der Zielwahl zwei
+Marker und ein Klick. Grundgeld verbrauchte den für die Entwicklung
+benötigten Klick. Ohne die Operation braucht die gewöhnliche Folge aus
+HQ vier Klicks und damit einen weiteren Zug.
+
+Bei freier Wahl nahm Maestro mit fünf Startcredits den sechsten Credit.
+Der Runner passte im Test und die Corp zog ein ICE. Maestro baute selbst
+die Agenda ein, spielte die Operation, legte beide Marker auf dieselbe
+Kopie und entwickelte sie. Mit null Credits und null Klicks wertete er
+sie kostenlos. Bei vier Startcredits oder ausgetauschter
+Operation blieb der offene Einbau vorn. Oldboy spielte in der
+Ausgangsstellung weiter *Forderungseinzug*.
+
+Angebotsreihenfolge, verdeckte nächste Karte und zusätzliche Diagnose
+änderten die geprüften Entscheidungen nicht. Replay und StateHash
+stimmten. 113 gezielte Tests, die Typprüfung der neun betroffenen
+Dateien mit Abhängigkeiten und `check:ai` bestanden. Die Rechnung
+umfasst eine Operation im nächsten Zug. Mehrere Einsätze über mehrere
+Züge, die tatsächliche Runner-Antwort und der Spielstärkegewinn bleiben
+offen.
 
 #### Alle Credits für den Schutz von HQ
 
