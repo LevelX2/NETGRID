@@ -38,7 +38,7 @@ export function buildRunnerValuPakInstallAction(
     grant.binding !== "consecutive"
   )
     throw new Error(
-      "Valu-Pak Software Bundle requires positive restricted actions.",
+      "The program install sequence requires positive restricted actions.",
     );
   return {
     ...install,
@@ -65,7 +65,7 @@ export function buildRunnerValuPakSequenceEndAction(
     grant.binding !== "consecutive"
   ) {
     throw new Error(
-      "Valu-Pak Software Bundle cannot end an inactive restricted sequence.",
+      "An inactive program install sequence cannot be ended.",
     );
   }
   return buildLegalAction(

@@ -691,7 +691,7 @@ export function resolveCorpUtilityOperation(
         !sourceCardId ||
         definitionFor(host.state, sourceCardId).id !== definition.id
       )
-        throw new Error("Off-Site Backups fehlt als Quelle.");
+        throw new Error("Die Quelle für die Archives-Rückholung fehlt.");
       host.hiddenZone.startCorpArchivesToHqChoice(legalAction, sourceCardId);
       return;
     }

@@ -214,14 +214,14 @@ function startRunnerProgramInstallActionBundle(
     host.install.runnerInstallableProgramIdsForValuPak(state);
   if (freeReserve && installablePrograms.length === 0)
     throw new Error(
-      "Valu-Pak Software Bundle findet kein installierbares Programm.",
+      "Es gibt kein installierbares Programm für diese Installationsfolge.",
     );
   const flags = host.runner.ensureTurnFlags(state);
   const sourceCardId = String(
     legalAction.payload?.cardId ?? legalAction.source ?? "",
   ) as CardInstanceId;
   if (!sourceCardId)
-    throw new Error("Valu-Pak Software Bundle fehlt als Quelle.");
+    throw new Error("Die Quelle der Programm-Installationsfolge fehlt.");
   const sourceDefinitionId = host.cards.definitionFor(state, sourceCardId).id;
   setRestrictedActionGrant(
     flags,

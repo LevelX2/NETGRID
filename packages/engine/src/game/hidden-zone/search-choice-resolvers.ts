@@ -263,14 +263,14 @@ export function resolvePaidStackProgramInstallSelection(input: {
     !choice ||
     !isChoiceSourceOf(choice.source, "v1911.hidden_stack_program_install")
   )
-    throw new Error("Es ist keine Self-Modifying-Code-Choice offen.");
+    throw new Error("Es ist keine Programmauswahl aus dem Stack offen.");
   if (
     !input.selectedCardId ||
     !input.stackCardIds.includes(input.selectedCardId)
   )
     throw new Error("Die gewählte Karte liegt nicht im Stack.");
   if (!input.isSelectedProgram)
-    throw new Error("Self-Modifying Code kann nur Programme installieren.");
+    throw new Error("Die Stack-Installation erlaubt nur Programme.");
   return {
     selectedCardId: input.selectedCardId,
     shuffleNeeded: true,

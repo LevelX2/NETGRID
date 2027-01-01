@@ -64,7 +64,7 @@ export function resolvePaidStackProgramInstallIntent(input: {
   });
   const selectedDefinition = input.selectedCardDefinition;
   if (!selectedDefinition)
-    throw new Error("Self-Modifying Code kann nur Programme installieren.");
+    throw new Error("Die Stack-Installation erlaubt nur Programme.");
   const sourceCardId = readChoiceBindings(
     input.choice?.source,
     "v1911.hidden_stack_program_install",
