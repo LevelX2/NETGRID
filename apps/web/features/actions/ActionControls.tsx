@@ -241,8 +241,8 @@ function presentedCostChips(
         ...displayCostChips,
         ...actionChips.filter(
           (chip) =>
-            chip.kind === "maintenance" &&
-            !displayCostChips.some((display) => display.kind === "maintenance"),
+            (chip.kind === "maintenance" || chip.kind === "agenda") &&
+            !displayCostChips.some((display) => display.kind === chip.kind),
         ),
       ]
     : actionChips;
@@ -289,6 +289,8 @@ export function CostChips({
               <Wrench size={14} aria-hidden="true" />
               {chip.amount > 1 ? chip.amount : null}
             </>
+          ) : chip.kind === "agenda" ? (
+            chip.label
           ) : (
             <CreditAmount
               className="costCreditIcon"

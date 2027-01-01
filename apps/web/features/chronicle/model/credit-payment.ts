@@ -127,6 +127,25 @@ export function runnerInstallPayment(
   };
 }
 
+/** The ordinary Runner installation receipt owns this actual additional cost.
+ * Reserve-trade and draw continuations reuse that receipt; unrelated AP
+ * payments (Rez, prevention, delayed installations) keep their own owners. */
+export function paidRunnerInstallAgendaPoints(event: PublicGameEvent): number | undefined {
+  const p = event.publicPayload;
+  const action = p.actionType ?? event.type;
+  if (p.actor !== "runner" ||
+    !(action === "install_card" || p.drawInstallStatus === "installed" ||
+      p.programReserveChanges?.some(change => change.status === "installed")))
+    return;
+  const amount = p.agendaPointCostPaid;
+  if (amount === undefined || amount === 0) return;
+  if (typeof amount !== "number" || !Number.isSafeInteger(amount) || amount < 0)
+    throw Error("chronicle_install_agenda_point_payment_invalid");
+  // The actual public install debit must be present even when it is zero.
+  paymentAmount(p.installCostPaid);
+  return amount;
+}
+
 export function installPaymentText(
   payment: InstallPayment,
   reportedCost: number | undefined,
