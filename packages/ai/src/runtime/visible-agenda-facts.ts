@@ -3,6 +3,7 @@ import {
   planningCardFactsByDefinitionId,
   type CardPlanningFacts,
 } from "@netgrid/cards/planning";
+import { quoteAgendaDefinitionScorePoints } from "@netgrid/engine";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 import {
   visibleCardIsAgenda,
@@ -84,6 +85,60 @@ export function requireVisibleAgendaPoints(
       removalCondition: `Provide agenda points for ${definition.id}.`,
     });
   return agendaPoints;
+}
+
+/** Points the Corp gains by scoring this agenda. A stolen agenda is worth only
+ * its printed points, see `requireVisibleAgendaPoints`. */
+export function requireAgendaPointsWhenScored(
+  input: AiDecisionInput,
+  card: VisibleCard,
+  // Without overadvancement only a fixed scoring bonus applies.
+  requirement = 0,
+  advancementCounters = requirement,
+): number {
+  const quote = requireAgendaScoreQuote(
+    input,
+    card,
+    requirement,
+    advancementCounters,
+  );
+  return requireVisibleAgendaPoints(input, card) + quote.bonusAgendaPoints;
+}
+
+export function agendaScoreWinsMatch(
+  input: AiDecisionInput,
+  card: VisibleCard,
+): boolean {
+  const { own, agendaPointsToWin } = input.playerView;
+  return (
+    own.agendaPoints + requireAgendaPointsWhenScored(input, card) >=
+    agendaPointsToWin
+  );
+}
+
+export function requireAgendaScoreQuote(
+  input: AiDecisionInput,
+  card: VisibleCard,
+  requirement: number,
+  advancementCounters: number,
+) {
+  const { own, agendaPointsToWin } = input.playerView;
+  const quote = quoteAgendaDefinitionScorePoints(
+    requireVisibleCardDefinition(input, card, "agenda").id,
+    requirement,
+    advancementCounters,
+    Math.max(0, agendaPointsToWin - own.agendaPoints),
+  );
+  if (!quote.complete)
+    throw new PlanResolutionFailure("missing_card_definition", {
+      side: input.side,
+      stateVersion: input.playerView.stateVersion,
+      timingPoint: input.playerView.timingPoint,
+      legalActionTypes: input.legalActions.map((action) => action.type),
+      owner: "rules_contract",
+      removalCondition: `Provide a complete Engine score-point quote for ${card.definitionId ?? card.instanceId}: ${quote.reason}.`,
+    });
+  return quote;
 }
 
 export function requireVisibleAgendaAdvancementRequirement(

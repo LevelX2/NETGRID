@@ -12,8 +12,8 @@ import {
 } from "../../mechanics/advancement-distribution";
 import { cardDefinitionForInstance } from "../../ability-engine/card-implementation-modifiers";
 import { visibleCorpCard } from "../view/card-view";
+import { installedCorpPosition } from "../../mechanics/installed-corp-position";
 import {
-  installedCorpPosition,
   publicCounterMutation,
 } from "../../mechanics/public-counter-mutations";
 

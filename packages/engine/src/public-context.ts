@@ -15,10 +15,8 @@ import { applyPublicInstallContext } from "./game/events/public-install-context"
 import { applyPublicChoiceContext } from "./game/events/public-choice-context";
 import { applyPublicTraceStartContext } from "./game/events/public-trace-context";
 import { applyPublicDamageContext } from "./game/events/public-damage-context";
-import {
-  applyPublicHiddenZoneContext,
-  applyPublicHandArchiveChoiceContext,
-} from "./game/events/public-hidden-zone-context";
+import { applyPublicHandArchiveChoiceContext } from "./game/events/public-hand-archive-choice-context";
+import { applyPublicHiddenZoneContext } from "./game/events/public-hidden-zone-context";
 import { applyPublicCardAbilityContext } from "./game/events/public-card-ability-context";
 import { applyPublicAdvancementCardProjection } from "./game/events/public-advancement-context";
 import type { PublicContextForActionDependencies } from "./game/events/public-context-dependencies";

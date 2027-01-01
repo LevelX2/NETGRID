@@ -23,6 +23,7 @@ import { corpRemoteContestabilityAssessment } from "../defense/corp-remote-conte
 import { finiteNonNegativeIntegerOrResolutionFailure } from "../../runtime/exact-action-cost-facts";
 import { corpFundedCentralProtectionReserve } from "../defense/corp-server-protection-reserve";
 import { corpSpendConsumesKnownCentralRezReserve } from "../defense/corp-defense-domain-signals";
+import { agendaScoreWinsMatch } from "../../runtime/visible-agenda-facts";
 
 import { readCorpCounterBankPreparationQuote } from "../../plans/corp-counter-bank-preparation-quote";
 
@@ -433,9 +434,7 @@ function counterBankAgendaInstallProjects(
       return [];
     }
     const agendaPoints = agenda.agendaPoints ?? 0;
-    const terminalScore =
-      input.playerView.own.agendaPoints + agendaPoints >=
-      input.playerView.agendaPointsToWin;
+    const terminalScore = agendaScoreWinsMatch(input, agenda);
     // Finish an exposed consumer before admitting another claim on the same
     // bank. A new immediate game win may dominate a nonterminal continuation.
     if (
@@ -610,10 +609,7 @@ function counterBankInstalledScoreTargets(
                 agenda: card,
                 serverId: server.id,
                 remaining,
-                terminalScore:
-                  input.playerView.own.agendaPoints +
-                    (card.agendaPoints ?? 0) >=
-                  input.playerView.agendaPointsToWin,
+                terminalScore: agendaScoreWinsMatch(input, card),
               },
             ]
           : [];

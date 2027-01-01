@@ -1093,6 +1093,8 @@ Fortsetzungen verwenden. Bei der Zugwahl teilen sich Zustands- und
 Aktionsfingerprint die einmal kanonisch aufbereitete Angebotsliste.
 Die KI bewertet weiterhin alle bisherigen Varianten.
 [Risikoprojektion](../../../packages/engine/src/game/view/corp-action-risk-projection.ts) ·
+[Zugvorschau](../../../packages/engine/src/game/view/corp-turn-forecast.ts) ·
+[Zugabschluss](../../../packages/engine/src/game/view/corp-turn-completion-quote.ts) ·
 [Planungskennungen](../../../packages/ai/src/plans/turn-planning-contracts.ts)
 
 In allen zwölf Ausgangsstellungen stimmten die vollständige KI-Eingabe,

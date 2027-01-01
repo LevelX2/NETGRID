@@ -3812,7 +3812,7 @@ Die Kette für Syd-Meyer-Megamärkte hat zwei getrennte Engpässe.
    mit der Engine geprüft. Es gab 55 Zielmöglichkeiten über diese
    Fenster, davon 33 vor F&E und 22 vor HQ. Jeder Verkauf kostet einen
    Klick und das gerezzte ICE und bringt vier Credits. Die
-   [Zugvorschau](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+   [Zugvorschau](../../../packages/engine/src/game/view/corp-turn-forecast.ts)
    bildet keine der aktivierten Verkaufsaktionen ab.
 2. **Nach dem Rez.** Auf Start 59 installiert und rezzt die
    Datenfort-Rückgewinnung Syd über ihren Effekt. Dies ist die sechste

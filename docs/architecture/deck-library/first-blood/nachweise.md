@@ -316,12 +316,12 @@ Transfer und Auszahlung um denselben Vorrat.
    separat wurde je Anfang eine neue Vorschau befragt. Nach Entwicklung
    der Quelle waren Basiscredit, erneute Entwicklung der Quelle und
    Entwicklung der Agenda als nächste Schritte bekannt. Die
-   [Aktivierungsprüfung](../../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+   [Aktivierungsprüfung](../../../../packages/engine/src/game/view/corp-turn-forecast.ts)
    verlangt positive Aktionskosten und unterstützt hier nur bestimmte
    Einnahmen oder ICE-Verkauf. Die [Auszahlung](../../../../packages/cards/src/specs/originalset-v1/onr_v1_347_vapor-ops.card-spec.ts)
    ist eine bezahlte Fähigkeit (`corp_paid`) für einen Marker. Die Vorschau
    verlangt `corp_main`. Der Transfer verschiebt Marker. Beide scheitern
-   schon am [Anfang der Vorschau](../../../../packages/engine/src/game/view/corp-action-risk-projection.ts).
+   schon am [Anfang der Vorschau](../../../../packages/engine/src/game/view/corp-turn-forecast.ts).
 
 Das betrifft die gesonderte Folgeabfrage. Bereits im Eingang liefert
 `corpActionRiskProjectionJson` bei Maestro mit zwei und drei Klicks für

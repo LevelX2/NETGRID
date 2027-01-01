@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import {
-  appendPublicCounterMutation,
-  canonicalPublicCounterMutations,
-  publicCounterMutation,
   publicCounterMutationsForEvent,
+} from "../../mechanics/public-counter-event-mutations";
+import {
+  appendPublicCounterMutation,
+  mergePublicCounterMutations,
+  publicCounterMutation,
 } from "../../mechanics/public-counter-mutations";
 
 describe("public counter mutations", () => {
@@ -53,9 +55,29 @@ describe("public counter mutations", () => {
       after: 0,
     });
 
-    expect(canonicalPublicCounterMutations([runner, remote])).toEqual([
+    expect(mergePublicCounterMutations([runner, remote])).toEqual([
       remote,
       runner,
+    ]);
+  });
+
+  it("keeps every step of one counter in order and drops second reports", () => {
+    const step = (before: number, after: number) =>
+      publicCounterMutation({
+        operation: after > before ? "add" : "remove",
+        counterType: "virus",
+        scope: { kind: "server", serverId: "r1" },
+        before,
+        after,
+      });
+    expect(mergePublicCounterMutations([step(9, 10), step(10, 11)])).toEqual([
+      step(9, 10),
+      step(10, 11),
+    ]);
+    const steps = [step(1, 2), step(2, 1), step(1, 2)];
+    expect(mergePublicCounterMutations(steps, [step(2, 1)])).toEqual(steps);
+    expect(mergePublicCounterMutations([step(1, 2), step(1, 2)])).toEqual([
+      step(1, 2),
     ]);
   });
 
@@ -87,7 +109,7 @@ describe("public counter mutations", () => {
     ]);
   });
 
-  it("normalizes legacy public removal fields and keeps private actions closed", () => {
+  it("derives the mutation from public removal amounts and keeps private actions closed", () => {
     const publicAction = {
       actionId: "corp.trigger.counter",
       side: "corp",

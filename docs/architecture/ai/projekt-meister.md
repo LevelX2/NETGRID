@@ -2197,7 +2197,7 @@ Sperre. Beide Fälle sprechen gegen eine pauschale Freigabe nach Rang.
 **Warum ein Zugende ohne Preis bleibt.** Nach dreimal Grundgeld in 001/123
 und einmal Grundgeld in 014/118 liegen sechs Karten bei einem Handlimit
 von fünf im HQ. Die Vorschau endet vor der eigenen Abwurfwahl. Die
-[Engine](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+[Engine](../../../packages/engine/src/game/view/corp-discard-risk-window.ts)
 berechnet einen gemeinsamen Abwurf bereits unter engen Bedingungen nach
 Einbau oder Entwicklung einer Agenda. Der Geldklick erfüllt sie nicht.
 Nach jedem der sechs einzeln ausgeführten Abwürfe ist die Abwehr messbar.

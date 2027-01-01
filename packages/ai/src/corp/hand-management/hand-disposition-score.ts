@@ -1,6 +1,7 @@
 import { corpHandDuplicateCount } from "../../runtime/visible-hand-facts";
 import { corpArchivesPreparationDiscardValue } from "../ambush/corp-access-zone-preparation";
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
+import { agendaScoreWinsMatch } from "../../runtime/visible-agenda-facts";
 
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { corpTerminalHqAgendaShuffleExposure } from "../defense/corp-server-protection-reserve";
@@ -77,10 +78,7 @@ export function corpHandDispositionScore(params: {
     : 1;
   const agendaPoints = card.agendaPoints ?? definition?.agendaPoints ?? 0;
   const advancementRequirement = definition?.advancementRequirement;
-  const matchpoint =
-    agendaPoints > 0 &&
-    input.playerView.own.agendaPoints + agendaPoints >=
-      input.playerView.agendaPointsToWin;
+  const matchpoint = agendaPoints > 0 && agendaScoreWinsMatch(input, card);
   const terminalRelocation =
     matchpoint &&
     destination === "rd_shuffle" &&

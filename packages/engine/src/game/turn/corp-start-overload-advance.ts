@@ -12,7 +12,7 @@ import {
 import { advancementTargetIds } from "../../mechanics/corp-development";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import { spendClick, spendCredits } from "../state/economy-mutation";
-import { installedCorpPosition } from "../../mechanics/public-counter-mutations";
+import { installedCorpPosition } from "../../mechanics/installed-corp-position";
 import { definitionFor } from "../state/card-server-lookup";
 import { placeAdvancementCounters } from "../counters/place-advancement-counters";
 import { selectedChoiceIds } from "../choices/choice-validation";

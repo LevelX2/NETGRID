@@ -1,6 +1,7 @@
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
-import { overadvanceAgendaPointBonus } from "./overadvance-agenda-points";
+import type { CardScoredAgendaImplementation } from "./definition-types";
+import { scoredAgendaPointBonus } from "./scored-agenda-point-bonus";
 
 export type AgendaDefinitionScoreQuote =
   | {
@@ -37,39 +38,35 @@ export function quoteAgendaDefinitionScorePoints(
       effectiveAdvancementRequirement,
       advancementCounters,
       requestedAgendaPoints,
-    ].every((n) => Number.isSafeInteger(n) && n >= 0)
+    ].every(isNonNegativeInteger)
   )
     return { complete: false, reason: "invalid_score_projection" };
-  const basePoints = definition.agendaPoints;
-  const implementation =
+  const printedPoints = definition.agendaPoints;
+  const scoredAgenda =
     cardImplementationForDefinitionId(definitionId)?.scoredAgenda;
-  const group =
-    implementation?.kind === "overadvance_bonus_agenda_points"
-      ? implementation.perExcessAdvancementCounters
-      : undefined;
-  if (
-    typeof basePoints !== "number" ||
-    !Number.isSafeInteger(basePoints) ||
-    basePoints < 0 ||
-    (group !== undefined && (!Number.isSafeInteger(group) || group <= 0))
-  )
+  if (!isNonNegativeInteger(printedPoints) || !hasValidPointBonus(scoredAgenda))
     return { complete: false, reason: "invalid_score_implementation" };
-  const bonusAgendaPoints =
-    group === undefined
-      ? 0
-      : overadvanceAgendaPointBonus(
-          advancementCounters,
-          effectiveAdvancementRequirement,
-          group,
-        );
-  const agendaPoints = basePoints + bonusAgendaPoints;
-  const missingPoints = Math.max(0, requestedAgendaPoints - basePoints);
+  const bonusAt = (counters: number) =>
+    scoredAgendaPointBonus(
+      scoredAgenda,
+      counters,
+      effectiveAdvancementRequirement,
+    );
+  const bonusAgendaPoints = bonusAt(advancementCounters);
+  const agendaPoints = printedPoints + bonusAgendaPoints;
+  const missingPoints = Math.max(
+    0,
+    requestedAgendaPoints -
+      printedPoints -
+      bonusAt(effectiveAdvancementRequirement),
+  );
   const minimumAdvancementCountersForRequestedPoints =
     missingPoints === 0
       ? effectiveAdvancementRequirement
-      : group === undefined
-        ? null
-        : effectiveAdvancementRequirement + missingPoints * group;
+      : scoredAgenda?.kind === "overadvance_bonus_agenda_points"
+        ? effectiveAdvancementRequirement +
+          missingPoints * scoredAgenda.perExcessAdvancementCounters
+        : null;
   if (
     !Number.isSafeInteger(agendaPoints) ||
     (minimumAdvancementCountersForRequestedPoints !== null &&
@@ -85,4 +82,24 @@ export function quoteAgendaDefinitionScorePoints(
     bonusAgendaPoints,
     minimumAdvancementCountersForRequestedPoints,
   };
+}
+
+function isNonNegativeInteger(value: unknown): value is number {
+  return Number.isSafeInteger(value) && Number(value) >= 0;
+}
+
+function hasValidPointBonus(
+  scoredAgenda: CardScoredAgendaImplementation | undefined,
+): boolean {
+  switch (scoredAgenda?.kind) {
+    case "fixed_bonus_agenda_points_on_score":
+      return isNonNegativeInteger(scoredAgenda.amount);
+    case "overadvance_bonus_agenda_points":
+      return (
+        isNonNegativeInteger(scoredAgenda.perExcessAdvancementCounters) &&
+        scoredAgenda.perExcessAdvancementCounters > 0
+      );
+    default:
+      return true;
+  }
 }

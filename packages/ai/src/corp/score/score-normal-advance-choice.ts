@@ -1,3 +1,4 @@
+import { requireAgendaPointsWhenScored } from "../../runtime/visible-agenda-facts";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { previousNormalAdvanceExecutor } from "../normal-advance-choice";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -36,8 +37,6 @@ export function scoreNormalAdvanceChoiceSignals(
     ? Math.min(f.reward.amount, Math.max(0, requirement! - counters))
     : 0;
   const scored = f.canonical.engine.scoredAgenda;
-  let extraPoints = 0;
-  let existingExtraPoints = 0;
   if (
     agenda &&
     scored &&
@@ -53,10 +52,6 @@ export function scoreNormalAdvanceChoiceSignals(
       Math.max(0, counters + f.reward.amount - requirement!) / group,
     );
     benefit += after - before;
-    if (scored.kind === "overadvance_bonus_agenda_points") {
-      extraPoints = after;
-      existingExtraPoints = before;
-    }
   }
   if (transfer) {
     const quote = readCorpCounterBankPreparationQuote(
@@ -83,20 +78,22 @@ export function scoreNormalAdvanceChoiceSignals(
         ),
       );
   }
-  const terminal =
+  const winsWith = (advancementCounters: number) =>
     agenda &&
-    (!scored || scored.kind === "overadvance_bonus_agenda_points") &&
-    counters + f.reward.amount >= requirement! &&
-    input.playerView.own.agendaPoints + f.target.agendaPoints! + extraPoints >=
-      input.playerView.agendaPointsToWin;
-  const alreadyTerminal =
-    agenda &&
-    (!scored || scored.kind === "overadvance_bonus_agenda_points") &&
-    counters >= requirement! &&
+    (!scored ||
+      scored.kind === "overadvance_bonus_agenda_points" ||
+      scored.kind === "fixed_bonus_agenda_points_on_score") &&
+    advancementCounters >= requirement! &&
     input.playerView.own.agendaPoints +
-      f.target.agendaPoints! +
-      existingExtraPoints >=
+      requireAgendaPointsWhenScored(
+        input,
+        f.target,
+        requirement!,
+        advancementCounters,
+      ) >=
       input.playerView.agendaPointsToWin;
+  const terminal = winsWith(counters + f.reward.amount);
+  const alreadyTerminal = winsWith(counters);
   const liquid = corpGeneralCredits(input.playerView.own);
   const after = liquid - f.reward.creditCost;
   const reserve = Math.max(

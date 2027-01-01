@@ -262,7 +262,7 @@ Befehlsbindung bleiben gleich. Die Vorschau beginnt erst bei mindestens
 zwei unterscheidbaren, frei wählbaren Einstiegen. Der normale
 Spielbetrieb und die Runner-Planung verwenden diesen Versuch nicht.
 
-1. Die [Engine](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+1. Die [Engine](../../../packages/engine/src/game/view/corp-turn-forecast.ts)
    bindet die Vorschau an die aktuelle Version. Sie berechnet auch das
    sofortige Zugende aus derselben Stellung. Eine vorab befüllte
    Risikoprojektion am Ausführungsbefehl ist dafür nicht erforderlich.
@@ -386,7 +386,7 @@ ist separat zuschaltbar.
 Die Versuchsoption `incomeActions: true` verlangt im Simulator die
 gebundene Planung mit `purposeCredits`, `followUpOffers` und
 `resolveTies`. Der reguläre Betrieb aktiviert diese Erweiterung nicht.
-Die [Engine-Vorschau](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+Die [Engine-Vorschau](../../../packages/engine/src/game/view/corp-turn-forecast.ts)
 führt jede Variante aus der aktuellen LegalAction in einem eigenen
 Zweig aus. Die [Suche](../../../packages/ai/src/plans/corp-position-search.ts)
 teilt das [Suchbudget](#freie-pläne-gemeinsam-bewerten) auf alle Angebote
@@ -817,7 +817,7 @@ nur als `covered`, wenn er auch dann geschlossen bleibt.
 
 **Ein zweites ICE für F&E behalten.** Bei einem abgeschlossenen Zugende
 mit genau einem ICE in HQ und einer eingebauten Agenda kann die private
-[Engine-Vorschau](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+[Engine-Vorschau](../../../packages/engine/src/game/view/corp-turn-forecast.ts)
 den Einbaupreis und das Brett mit diesem ICE vor F&E liefern. Diese
 bedingte Rechnung enthält keinen Befehl für den nächsten Zug. Die
 [Verteidigung](../../../packages/ai/src/corp/defense/corp-agenda-window-risk.ts)
@@ -2430,6 +2430,13 @@ verwenden eigene Teststapel und einen Runner, der seinen Zug sofort beendet.
 Die Tests prüfen die ausgeführten Aktionen und den StateHash des Replays.
 
 ## 2. `corp.score_agenda`
+
+**Punkte beim Werten.** Ob eine Wertung das Spiel gewinnt, entscheidet
+[`agendaScoreWinsMatch`](../../../packages/ai/src/runtime/visible-agenda-facts.ts)
+über die [Punkteauskunft der Engine](../../../packages/engine/src/ability-engine/agenda-definition-score-quote.ts).
+Sie enthält feste Zusatzpunkte (World Domination, Beneficial Merger) und den
+Bonus für Überentwicklung. Beim Stehlen zählen nur die aufgedruckten Punkte
+(`requireVisibleAgendaPoints`).
 
 **Ablaufende Einbaufrist.** Neben dem letzten Klick berücksichtigt die
 [Projektabstimmung](../../../packages/ai/src/corp/score/score-discovery.ts)

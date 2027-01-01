@@ -1,7 +1,7 @@
 import { directScoreCreditGain } from "./score-credit-gain";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import type { ChoiceRequest } from "@netgrid/shared";
-import { overadvanceAgendaPointBonus } from "../../../ability-engine/overadvance-agenda-points";
+import { scoredAgendaPointBonus } from "../../../ability-engine/scored-agenda-point-bonus";
 import { selectedChoiceIds } from "../../choices/choice-validation";
 import type { ScoredAgendaFlowHost } from "./scored-agenda-flow-host";
 
@@ -40,16 +40,11 @@ export function offerRunnerScoreBonusResponse(
   const agenda = receipt.agendaBefore.instanceId;
   const definition = host.cards.definitionFor(agenda);
   const bonus = host.cards.scoredAgendaForDefinition(definition);
-  const bonusPoints =
-    bonus?.kind === "overadvance_bonus_agenda_points"
-      ? overadvanceAgendaPointBonus(
-          receipt.agendaBefore.advancementCounters,
-          receipt.requiredDifficulty,
-          bonus.perExcessAdvancementCounters,
-        )
-      : bonus?.kind === "fixed_bonus_agenda_points_on_score"
-        ? bonus.amount
-        : 0;
+  const bonusPoints = scoredAgendaPointBonus(
+    bonus,
+    receipt.agendaBefore.advancementCounters,
+    receipt.requiredDifficulty,
+  );
   const immediateCredits = directScoreCreditGain(host.state, agenda, bonus) ?? 0;
   const optionalDraw =
     bonus?.kind === "optional_draw_on_score" ? bonus.maximum : 0;

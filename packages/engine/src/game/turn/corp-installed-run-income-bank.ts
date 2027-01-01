@@ -6,8 +6,8 @@ import type {
   ServerId,
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { installedCorpPosition } from "../../mechanics/installed-corp-position";
 import {
-  installedCorpPosition,
   publicCounterMutation,
 } from "../../mechanics/public-counter-mutations";
 import {

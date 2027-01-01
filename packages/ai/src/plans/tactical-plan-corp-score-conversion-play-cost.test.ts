@@ -40,6 +40,7 @@ function inputWithProjectedConsultants(
   playCost?: VisibleCard["playCost"],
 ): AiDecisionInput {
   const agenda = card("agenda", "agenda", {
+    definitionId: 405,
     advancementRequirement: 4,
     agendaPoints: 2,
   });
