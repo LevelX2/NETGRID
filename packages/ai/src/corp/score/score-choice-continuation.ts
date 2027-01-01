@@ -14,6 +14,7 @@ import {
 import type { DiscardKeepScorer } from "../../runtime/discard-choice-selection";
 import { visibleInstalledCard } from "../../runtime/visible-action-facts";
 import { corpHandDispositionScore } from "../hand-management/hand-disposition-score";
+import { protectedScoreShuffle, scoreShuffleAlternatives } from "../defense/score-shuffle-protection";
 import { corpScoreDrawBinding } from "./score-draw-choice";
 export function bindSelectedCorpScoreChoiceContinuation(
   input: AiDecisionInput,
@@ -170,6 +171,7 @@ export function bindSelectedCorpScoreChoiceContinuation(
   const hqAgendaShuffleChoiceBinding = hqShuffleProfile
     ? corpScoredAgendaHqShuffleChoiceBinding({
         input: corpPostScoreHandDispositionInput(input, scoredAgendaPoints),
+        agendaId: targetCardId,
         profile: hqShuffleProfile,
         fundingGap:
           typeof moduleState.signal?.fundingGap === "number" &&
@@ -251,6 +253,7 @@ function corpPostScoreHandDispositionInput(
 
 function corpScoredAgendaHqShuffleChoiceBinding(params: {
   input: AiDecisionInput;
+  agendaId: string;
   profile: NonNullable<ReturnType<typeof corpScoredAgendaHqShuffleProfile>>;
   fundingGap: number;
   discardKeepScore: DiscardKeepScorer | undefined;
@@ -296,6 +299,33 @@ function corpScoredAgendaHqShuffleChoiceBinding(params: {
           right.disposition.destinationAdjustment ||
         left.card.instanceId.localeCompare(right.card.instanceId),
     );
+  const available = ranked
+    .filter(
+      ({ disposition }) =>
+        !disposition.evidence.some(
+          (code) =>
+            code === "corp_hand_destination_matchpoint_protected" ||
+            code === "corp_hand_destination_current_plan_protected",
+        ),
+    )
+    .map(({ card }) => card.instanceId);
+  const protectedLine =
+    params.input.profileId === "corp-maestro-v0.1-hard" &&
+    protectedScoreShuffle(
+      scoreShuffleAlternatives(
+        params.input,
+        params.agendaId,
+        params.profile.creditPerAgendaPoint,
+        params.input.playerView.own.credits,
+        available,
+      ),
+    );
+  if (protectedLine)
+    return {
+      sourceCapabilityId: params.profile.sourceCapabilityId,
+      creditPerAgendaPoint: params.profile.creditPerAgendaPoint,
+      selectedCardInstanceIds: [...protectedLine.cardIds],
+    };
   let remainingFundingGap = params.fundingGap;
   const selectedCardInstanceIds: string[] = [];
   for (const candidate of ranked) {

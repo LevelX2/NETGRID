@@ -1,9 +1,11 @@
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, PlayerView, VisibleCard } from "@netgrid/shared";
+import { requireAgendaPointsWhenScored } from "../../runtime/visible-agenda-facts";
 import { readCorpAgendaInstallTiming } from "../../actions/corp-agenda-install-score-horizon";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { CorpAgendaWindowRisk } from "../defense/corp-agenda-window-risk";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
+import { placementDeadline } from "./score-placement-deadline";
 import { heldScoreOperations } from "./score-placement";
 import { scoreFundingWindow, scoringTurns } from "./score-funding-windows";
 import { corpConditionalScoreCreditReserve } from "./score-protection-needs";
@@ -54,12 +56,20 @@ function visibleTerms(current: AiDecisionInput, card: VisibleCard) {
     return unavailable("agenda_terms");
 
   const advance = Math.max(0, required - (card.advancementCounters ?? 0));
+  // Evaluate the Corp's score reward. Access elsewhere still uses printed
+  // steal points, including for a card that wins on scoring alone.
+  const reward = requireAgendaPointsWhenScored(
+    current,
+    card,
+    required,
+    Math.max(required, card.advancementCounters ?? 0),
+  );
   const afterScore = corpConditionalScoreCreditReserve(
     current,
     card,
-    view.own.agendaPoints + points >= view.agendaPointsToWin,
+    view.own.agendaPoints + reward >= view.agendaPointsToWin,
   );
-  return { status: "known" as const, points, advance, afterScore };
+  return { status: "known" as const, points: reward, advance, afterScore };
 }
 
 // The Engine certifies any wait after installation on the current offers.
@@ -178,8 +188,21 @@ export function scoreAlternatives(
     if (terms.status === "open") return terms;
     const { advance, afterScore, points } = terms;
     const p = risk.servers.find((s) => s.serverId === site)?.accessProbability;
+    const deadline =
+      operations.length && placement !== "from_hq_delayed"
+        ? placementDeadline(
+            current,
+            card,
+            view.own.gripOrHq,
+            advance,
+            Number(placement === "from_hq"),
+            free - afterScore,
+            0,
+          )
+        : undefined;
     return {
       ...terms,
+      ...(deadline ? { deadline } : {}),
       placement,
       counters: card.advancementCounters ?? 0,
       wins: view.own.agendaPoints + points >= view.agendaPointsToWin,

@@ -132,6 +132,39 @@ export function readCorpCentralAgendaExposure(
     : undefined;
 }
 
+/** Score can transfer a known subset into R&D. Reconcile against the real
+ * deck once, then change the two populations, never the order or the view. */
+export function corpScoreShuffleInventory(
+  input: AiDecisionInput,
+  agendaId: string,
+) {
+  const quotes = quotesForCurrentView(input);
+  const known = knownCorpRdDefinitionCounts(input);
+  if (!quotes || !known) return;
+  const hand = input.playerView.own.gripOrHq.filter(
+    (c) => c.instanceId !== agendaId,
+  );
+  const count = (id: CorpCentralDefenseServerId) =>
+    planningAccessCount(input, id, quotes[id].effectiveAccessCount);
+  return (selected: readonly string[]) => {
+    const rd = new Map(known);
+    const remaining = hand.filter(
+      (card) => !selected.includes(card.instanceId),
+    );
+    if (hand.length !== remaining.length + selected.length) return;
+    for (const card of hand) {
+      if (!selected.includes(card.instanceId)) continue;
+      if (!card.known || !card.definitionId || card.type !== "agenda") return;
+      rd.set(card.definitionId, (rd.get(card.definitionId) ?? 0) + 1);
+    }
+    const a = inventoryForCards(remaining);
+    const b = inventoryForDefinitionCounts(rd);
+    const hq = a && exposureForAccesses(a, count("hq"));
+    const research = b && exposureForAccesses(b, count("rd"));
+    if (hq && research) return { hq, rd: research };
+  };
+}
+
 /** Order-free point inventory for a private comparison of R&D breaches.
  * Use the same access count and inventory as central prioritization. */
 export function readCorpRdPointSample(input: AiDecisionInput) {

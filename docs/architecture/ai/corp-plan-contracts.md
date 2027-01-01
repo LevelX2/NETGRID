@@ -1389,6 +1389,39 @@ Gelegenheit kann erhalten bleiben, früher erreichbar werden oder entfallen.
 Die [Gegenproben](projekt-meister.md#fortbau-und-freie-fortsetzung-in-etappe-2)
 trennen diese Fälle vom fehlenden Nachweis.
 
+#### Wertung und Schutz im selben Zug
+
+Bei einer durch die Engine belegten sofortigen Wertung trennt Maestro
+die Ausgaben bis zum Abschluss vom verfügbaren Geld danach. Beträge
+aus einer nachfolgenden Auswahl dürfen keinen früheren Schritt decken.
+Die [Wertung](../../../packages/ai/src/corp/score/score-reserve-restoration.ts)
+fordert für eine mögliche Rückgabe von Agenden die
+[gemeinsame Rechnung](../../../packages/ai/src/corp/defense/score-shuffle-protection.ts)
+der Verteidigung an. Diese vergleicht den Verzicht und die erreichbaren
+Punktekombinationen anhand der bekannten Bestände in HQ und F&E.
+Bei gleichem Punktbestand vertritt eine Gruppe die gleich teuren
+Möglichkeiten. Die Reihenfolge nach dem Mischen bleibt unbekannt.
+Der Anspruch auf Abwehr und der verbliebene Betrag werden gemeinsam
+ausgewiesen. Eine bezahlbare Erschwernis garantiert keinen Stopp.
+
+Die [Auswahl nach der Wertung](../../../packages/ai/src/corp/score/score-choice-continuation.ts)
+prüft im aktuellen Angebot die zulässigen Kopien, die Bindungen der
+Handplanung und den tatsächlichen Kassenstand erneut. Eine gedeckte
+Wertung mit weniger Orten für einen siegbringenden Zugriff geht einer
+gleich hohen Wertung mit bloßem Verzicht auf eine Erschwernis vor.
+
+Für einen sonst gesperrten Abschluss kann Maestro den
+[Verzicht auf eine Verteuerung](../../../packages/ai/src/corp/defense/score-open-tax.ts)
+gegen Nachzug abwägen. Dazu müssen die sofortige Wertung vollständig
+bezahlt und die harte Reserve null sein. Alle betroffenen Ansprüche
+dürfen den Run nur verteuern. Auch bei voller Abwehr am jeweiligen
+Ort muss der Runner zweimal den höchsten belegten Preis bezahlen
+können. Zwei Run-Klicks und die öffentliche Vorbereitung teilen sich
+ein Budget. Temporäre Guthaben tragen diesen Nachweis nicht. Offene
+Schutzwirkung, ein möglicher Stopp oder ein verbrauchter Brecher
+schließen diese Ausnahme aus. Der Nachweis erteilt keine Zusage für
+das Überleben bis zum nächsten Zug.
+
 #### Bezahlbare Schutzvarianten
 
 H nutzt in der freien Zugplanung und für den freiwilligen Rez am
@@ -1397,6 +1430,11 @@ Defense prüft bei bis zu sieben inaktiven ICE jede erlaubte Teilmenge
 einschließlich des Verzichts. Das gilt bei einer gemeinsamen Deckungslücke
 und auch dann, wenn der uneingeschränkte Schutz eine oder mehrere
 bezahlbare Aktivierungen vorsieht. Ein kostenloser Rez zählt mit.
+Bei der privaten Vorschau mit konkret bestimmtem Abwurf und ohne
+installierte Agenda beschränkt sich die Auswahl auf die physischen
+Zugangswege zu den verbleibenden Agenden. Dazu gehören auch Wege über
+andere Server. Ein leeres Fort ohne solchen Zugang verbraucht hierfür
+keinen Platz. Ändert sich die Belegung, wird die Auswahl neu bestimmt.
 Die Erlaubnis gibt keinen Rez vor. Jede Variante weist gemeinsam aus,
 welche ICE an welchen Orten wie viel kosten, wo Zugriff möglich bleibt,
 ob ein Spielverlust droht und welchen Wertungstermin das Restgeld trägt.
@@ -2279,6 +2317,14 @@ gleich geschützter Abwurfgruppen. Pflichtbindungen und die Vermeidung
 eines unmittelbar verlorenen Spiels bleiben vorrangig. Die Wirtschaft
 behält ihren bisherigen Auftrag für Restklicks. Ein freier Klick ist
 kein Beleg für einen Finanzierungsbedarf.
+
+Für Maestro prüft die [Handplanung](../../../packages/ai/src/corp/defense/discard-agenda-exposure.ts)
+zusätzlich die Reihenfolgen HQ vor Archiv und Archiv vor HQ. Der
+zweite Run erhält nur die verbleibenden Klicks und Mittel. Ungeklärte
+Nebeneffekte und ein nicht belegbarer zweiter Zugang ergeben keinen
+kombinierten Wert. Die Einzelschätzungen bleiben getrennt verfügbar.
+Eine Installation, die den Abwurf einer weiteren Karte erspart, muss
+mit der tatsächlich verbleibenden Hand verglichen werden.
 
 [Native Gegenproben](../../../packages/ai/src/corp/score/remote-pressure.native.test.ts)
 prüfen Standortwechsel, Fortsetzung, Sichtgrenze, Finanzierung und Zeit.

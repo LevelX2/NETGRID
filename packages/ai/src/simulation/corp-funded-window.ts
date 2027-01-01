@@ -101,7 +101,17 @@ export function compareFundedDefense(
       legalActions: [],
       eventTail: [],
     };
-    const { risk, offers } = agendaDefenseOffers(current, notes);
+    const accessOnly =
+      input.profileId === "corp-maestro-v0.1-hard" &&
+      "plannedDiscardCount" in window &&
+      !window.projectedView.servers.some((s) =>
+        visibleInstalledRoot(s).some((c) => c.type === "agenda"),
+      );
+    const { risk, offers } = agendaDefenseOffers(
+      current,
+      notes,
+      accessOnly ? "access_only" : "board",
+    );
     const result = offers && fundedWindow(input, window, offers, discount);
     record(result?.risk ?? risk);
     return result ?? { risk, comparison: undefined };

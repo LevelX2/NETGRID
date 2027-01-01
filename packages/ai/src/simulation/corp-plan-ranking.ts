@@ -50,6 +50,7 @@ export type Price = {
   // A placement may tie on the measured board while having no priced
   // activation or future use. It must not restore a strictly worse prior.
   optionalPlacement?: true;
+  lastStart?: { credits: number; turns: number };
   siteUse?: {
     route: number;
     required: number;
@@ -1831,6 +1832,60 @@ export function eligiblePlanPrices(
   return { ...transfer, eligible, rejected, provedImprovement: true };
 }
 
+// Preserve a last funded winning route on an otherwise equal offer.
+// Never turn the conditional clock into a promise of protection.
+function deadlineTie(tied: Price[], prior: Price, turn: TurnChoice) {
+  if (
+    tied.length < 2 ||
+    !tied.includes(prior) ||
+    prior.lastStart ||
+    !tied.some((r) => r.lastStart)
+  )
+    return;
+  const previous = turn.options[prior.index]?.outlook?.after.horizon?.scoring;
+  if (
+    previous?.status !== "known" ||
+    previous.installed.length ||
+    !previous.held.length ||
+    previous.held.some(
+      (q) =>
+        q.status !== "known" ||
+        q.kind !== "none" ||
+        !q.deadline ||
+        q.deadline.slack >= 0,
+    )
+  )
+    return;
+  const choices = tied.filter(
+    (r) =>
+      r.lastStart &&
+      r.attack.maximum <= prior.attack.maximum &&
+      r.attack.exposure <= prior.attack.exposure &&
+      (!r.attack.terminal || prior.attack.terminal),
+  );
+  const winner = choices.sort(
+    (a, b) =>
+      a.attack.exposure - b.attack.exposure ||
+      (a.attack.remote ?? 1) - (b.attack.remote ?? 1) ||
+      a.lastStart!.credits - b.lastStart!.credits ||
+      (turn.bindings[a.index]!.action < turn.bindings[b.index]!.action
+        ? -1
+        : turn.bindings[a.index]!.action === turn.bindings[b.index]!.action
+          ? 0
+          : 1),
+  )[0];
+  if (!winner) return;
+  return {
+    linearLeaders: tied.map((r) => r.index),
+    selected: winner.index,
+    target: "score_fort" as const,
+    method: "last_funded_start" as const,
+    comparisons: [
+      { against: prior.index, criterion: "remaining_draws", delta: 1 },
+    ],
+  };
+}
+
 export function rankCorpPlans(
   rows: Price[],
   reference: number,
@@ -1856,6 +1911,7 @@ export function rankCorpPlans(
       | typeof transferSiteTie
       | typeof scoreRezTie
       | typeof fundedRdTie
+      | typeof deadlineTie
       | typeof preparedFortTie
       | typeof continuationTie
       | typeof placementTie
@@ -1895,6 +1951,7 @@ export function rankCorpPlans(
     independentActions && !soleRd ? fundedRdTie(tied) : undefined;
   const strategicTie =
     followUp ??
+    (compare && independentActions && turn ? deadlineTie(tied, prior, turn) : undefined) ??
     preparedFortTie(tied, prior) ??
     (freeComparison && independentActions && !soleRd
       ? preparedHandTie(tied, prior)

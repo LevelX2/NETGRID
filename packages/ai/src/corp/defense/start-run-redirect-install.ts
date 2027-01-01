@@ -11,6 +11,7 @@ import {
 import { hasExactNonNegativeCostProfile } from "../../runtime/exact-action-cost-facts";
 import type { CorpCentralDefenseAllocation } from "./corp-central-defense-allocation";
 import { corpSpendConsumesKnownCentralRezReserve } from "./corp-defense-domain-signals";
+import { campaignIceProtection } from "./corp-server-protection-reserve";
 import { corpRedirectServerExposure } from "./server-exposure";
 import { corpCardRoutePreservesScoreReserve } from "./defense-discovery-support";
 
@@ -128,8 +129,23 @@ export function corpStartRunRedirectInstallSignal(
   )
     return undefined;
 
-  // Both empty destinations acquire the same redirect asset. Existing
-  // rezzed ICE can make the bait more expensive for the Runner to trash.
+  // A freely trashable redirect cannot count as funded protection just
+  // because the central is valuable. Keep the legal placement in the
+  // independent offers. Reassess after an ICE install or a surviving run.
+  if (input.profileId === "corp-maestro-v0.1-hard" && source.trashCost === 0) {
+    if (!server?.ice.length) return;
+    let charged = false;
+    const direct = campaignIceProtection(
+      input,
+      server,
+      cost,
+      (path) => {
+        charged = path.cashSpent > 0;
+      },
+      true,
+    );
+    if (direct?.status !== "funded" && !charged) return;
+  }
   const destinationExposure =
     target === "new_remote"
       ? 0
