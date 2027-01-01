@@ -1,3 +1,4 @@
+import type { prepareAmbushReview } from "../corp/ambush/ambush-outlook";
 import { heldPlacementCost } from "../corp/hand-management/hand-reserve";
 import { handPosition } from "../corp/hand-management/hand-inventory-facts";
 import { scoreAlternatives } from "../corp/score/score-alternatives";
@@ -57,6 +58,7 @@ export function positionBoard(
   measureDevelopment = false,
   compareDefense?: import("../simulation/corp-funded-window").DefenseComparison,
   measureScores = false,
+  reviewAmbush?: ReturnType<typeof prepareAmbushReview>,
 ) {
   const next = window.complete ? window.projectedView : undefined;
   const choice =
@@ -160,6 +162,9 @@ export function positionBoard(
   }
   const ice = v.servers.flatMap((s) => s.ice);
   return {
+    ...(reviewAmbush
+      ? { ambush: reviewAmbush(v, next, attack?.rez ?? null) }
+      : {}),
     points: own.agendaPoints,
     runnerPoints: v.opponent.agendaPoints,
     cash,

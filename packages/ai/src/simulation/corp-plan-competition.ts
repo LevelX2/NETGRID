@@ -61,6 +61,7 @@ import {
   transferReceipt,
 } from "./corp-fort-opportunity";
 import {
+  ambushPriceBoundary,
   isAgendaTransferLayer,
   isFortReuse,
 } from "../plans/corp-strategic-offers";
@@ -608,8 +609,6 @@ export function planPriceSlots(
         outlook,
         forecast,
         hand,
-        role,
-        provider,
         punish,
         campaign,
         rootActivation,
@@ -653,7 +652,12 @@ export function planPriceSlots(
       }
       // A voluntary access has no unconditional end price. Preserve its binding
       // and still compare the other, measured starts at their original indices.
-      if (role === "ambush" || provider === "ambush") {
+      const access = ambushPriceBoundary(options[index]!, independentActions);
+      if (access === "unpriced_asset_loss") {
+        hidden.push(index);
+        return;
+      }
+      if (access === "conditional_access") {
         conditional = true;
         return;
       }
@@ -1153,6 +1157,10 @@ export function preparePlanCompetition(
       const extra = completedSiblings(
         slots.map((i) => outlooks[i]!),
         "competition",
+      ).filter(
+        ({ outlook }) =>
+          !independentActions ||
+          !outlook.steps.some((step) => step.ambushSetup),
       );
       const first = slots.map((i) => facts.alternatives[i]!);
       const offers = [

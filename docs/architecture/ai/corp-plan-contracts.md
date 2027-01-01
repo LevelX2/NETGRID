@@ -8340,12 +8340,11 @@ Im linearen Vergleich erhalten beide Folgen denselben Wert. Die
 Vorauswahl entscheidet zugunsten von Helix. Oldboy und Maestro nehmen
 diesen Weg. Bei einem Credit Pfändung bleibt 4 → 6 → 10.
 
-Die Tests unterscheiden zwischen einer vorgelegten und einer mit
-Punkten bewerteten Alternative. Bei der Finanzierung einer Agenda
-erhalten beide ICE-Verkäufe einen eigenen Wert. Bei der Falle gelangen
-beide Ziele in die Auswahl, die lineare Bewertung deckt diesen Zweck
-jedoch nicht ab. Weitere Fälle prüfen Nachtschicht für eine Teilreserve
-sowie Verteidigung und Falle beim selben Grundcredit.
+Beide ICE-Verkäufe erhalten bei der Finanzierung einer Agenda oder
+einer Falle jeweils einen eigenen Wert für das gemessene Zugende.
+Der Verkauf verändert Guthaben und Schutz. Eine spätere Zahlung bei
+Zugriff bleibt bedingt. Weitere Fälle prüfen *Nachtschicht* für eine
+Teilreserve sowie Verteidigung und Falle beim selben Grundcredit.
 
 ## 7. `corp.punish_campaign`
 
@@ -9049,12 +9048,32 @@ Handgröße. Sie ist eine Heuristik. Sichtbare Schadensverhinderung oder
 eine unvollständige Projektion verhindern einen sicheren Schadensschluss.
 Ein Runner kann ganz auf den Run verzichten oder ihn abbrechen.
 
-Maestro H lässt die bedingten Wege bei der Endabrechnung offen. Die
-übrigen bewertbaren Wege behalten ihre ursprünglichen Indizes. Bleiben
-weniger als zwei davon übrig, meldet H `conditional_access`. Ist die
-Referenz selbst eine Falle, zeigt `conditional_reference` die verfügbaren
-Vergleichswerte ohne Wechsel. Unbekannte Ziehfolgen und begrenzte
-Vorschauen behalten ihre eigenen Vergleichsgrenzen.
+**Auskunft für Maestro H.** Der Auftrag bindet Kopie, Ziel und
+Aktion. Die Auskunft trennt Kosten für Einbau und Rez, Zahlung bei
+Zugriff, Wertungsreserve, nötige Abwehr der Zentralen und fehlende
+Mittel. Ein Ausschluss gilt für den Vorschlag dieses Moduls. Auch ohne
+diesen Vorschlag erhält der freie Vergleich für einen legalen direkten
+Einbau die belegbaren Zugriffsbedingungen. Eine fehlende Quote bleibt
+offen. Oldboys Rang und Drohwert gehören zur Auswahl im Modul.
+
+`prepareAmbushReview` verfolgt eigene bekannte Quellen aus HQ und den
+installierten Karten durch die Vorschau. Die Zuordnung bleibt intern
+instanzgenau. Der Vergleich sieht je Quelle Ortswechsel, Belegung,
+Fortschritt, Aktivierung, die sichtbare Route und die Folgen mit und
+ohne Zugriff. Eine Aufdeckung oder ein früherer Zugriff belegt Wissen
+nur bei passender Karte am selben Ort. Der öffentliche Rez ist direkt
+sichtbar. Fehlende Belege erlauben keine Aussage über die Vermutung
+des Runners. Ohne Zugriff bleiben die bereits ausgegebenen Klicks und
+Credits verbraucht. Im erreichten Runner-Fenster entfallen abgelaufene
+Mittel. Die Zugriffszahlung ist dort noch nicht geleistet.
+
+Für [Maestros Vergleich](turn-campaign-planner.md#fachgrößen-im-freien-vergleich-von-maestro)
+bleiben bedingte Wege ohne sicheren Endpreis. Alle anderen behalten
+ihre ursprünglichen Indizes. Bleiben wegen des bedingten Zugriffs weniger
+als zwei bewertbare Wege, meldet H `conditional_access`. Ist die Referenz
+selbst bedingt, zeigt `conditional_reference` bei mindestens zwei anderen
+bewertbaren Wegen deren Werte ohne Wechsel. Unbekannte Ziehfolgen und
+begrenzte Vorschauen behalten ihre eigenen Vergleichsgrenzen.
 
 Für eine Installation wegen ihres Zugriffseffekts enthält der
 Finanzierungsbedarf die gebundenen Installationskosten, einen gegebenenfalls
@@ -9237,6 +9256,7 @@ Der Owner liegt unter `packages/ai/src/corp/ambush/`:
 - `ambush-plan-module.ts` bindet Parent, Vorbereitung, Priorität, Bedarf und aktuelle Route.
 - `ambush-install-facts.ts` gruppiert Kandidaten nach Quelle und liefert Ortsbindung, Finanzierungsschlüssel und sichtbare Zugriffswege.
 - `ambush-access-facts.ts` liefert Aktivierungspreise und Wirkungen für Planung und Defense. `runtime/corp-access-effects.ts` ordnet die CardSpec-Effekte den Zonen und Aktivierungszuständen zu.
+- [`ambush-outlook.ts`](../../../packages/ai/src/corp/ambush/ambush-outlook.ts) liefert die Auskunft für direkte Einbauten und vergleicht den Bestand vor und nach den Schritten der Zugvorschau.
 - `corp-ambush-plan-signals.ts`: Intent- und Quellenbindung, Köder, Fortsetzung und Disposition;
 - `corp-access-zone-preparation.ts`: begrenzte Install-/Halte-/Rückmischfolge und Zugriffszonenwert;
 - `corp-access-payment-choice.ts` prüft und bindet den indexierten Engine-Zugriffseffekt samt Zone, Quelle, Kosten und Version. Diese Bindung wird bei der Payload-Auflösung erneut geprüft.

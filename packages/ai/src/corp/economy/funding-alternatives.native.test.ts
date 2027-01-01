@@ -317,7 +317,8 @@ it.each([432, 558])(
       (a) => a.corpIceSaleQuote?.stage === "sell",
     );
     expect(sales).toHaveLength(2);
-    const choice = decide(s, sale, true).probe.search!.strategicChoice!;
+    const result = decide(s, sale, true);
+    const choice = result.probe.search!.strategicChoice!;
     const ids = sales.map((a) => a.actionId).sort();
     const bindings = choice.bindings.filter((b) => ids.includes(b.action));
     expect(bindings.map((b) => b.action).sort()).toEqual(ids);
@@ -335,14 +336,20 @@ it.each([432, 558])(
         gap: expect.any(Number),
       });
     }
-    // Agenda funding is priced. An ambush still reaches the comparison
-    // even when the linear evaluator does not cover that role.
-    if (card === 432) {
-      const priced = choice.competition?.rows?.map(
-        (row) => choice.bindings[row.index]!.action,
-      );
-      expect(priced).toEqual(expect.arrayContaining(ids));
-    }
+    expect(ids).toContain(result.action.actionId);
+    expect(choice.bindings[choice.selected]!.action).toBe(
+      result.action.actionId,
+    );
+    expect(result.after.corp.credits).toBe(4);
+    expect(
+      result.after.corp.servers.find((site) => site.id === "r1")!.ice,
+    ).toHaveLength(1);
+    expect(result.after.corp.hq).toEqual(s.corp.hq);
+    // The ICE sale is measurable for both clients. No access is priced.
+    const priced = choice.competition?.rows?.map(
+      (row) => choice.bindings[row.index]!.action,
+    );
+    expect(priced).toEqual(expect.arrayContaining(ids));
     expect(
       choice.options
         .flatMap((o) => (o.iceSale ? [o.iceSale.position] : []))
@@ -749,6 +756,55 @@ function grantTemporary(initial: GameState) {
   )!;
   return execute(initial, payout.actionId);
 }
+
+it.each([1, 2])(
+  "keeps the three install/rez credits out of the access budget with %i free",
+  (credits) => {
+    const deck = standardSnapshotWithReplacement(
+      "standard_corp_zoll_oder_zunder",
+      727,
+      117,
+    );
+    const initial = position(deck, [723], credits, 1);
+    activate(initial, putCorpIceOnServer(initial, "hq", 703));
+    activate(initial, putCorpIceOnServer(initial, "rd", 704));
+    const game = grantTemporary(initial);
+    expect(game.corpTemporaryInstallRezCredits?.remaining).toBe(3);
+    const r = decide(game, deck, true);
+    const ch = r.probe.search!.strategicChoice!;
+    const selected = ch.options[ch.selected]!;
+    expect(selected.ambush).toMatchObject({
+      preparation: { gap: 2 - credits },
+      access: {
+        paymentCredits: 2,
+        installed:
+          credits === 1
+            ? { status: "not_applicable", payment: 2, damage: null }
+            : { status: "complete", payment: 2, damage: { amount: 3 } },
+      },
+    });
+    const install = getLegalActions(game, "corp").find(
+      (a) => a.type === "install_card" && a.payload?.serverId === "new_remote",
+    )!;
+    const placed =
+      ch.options[ch.bindings.findIndex((b) => b.action === install.actionId)]!;
+    expect(placed.outlook!.after.ambush).toMatchObject([
+      {
+        withoutAccess: { available: credits, payment: 0 },
+        onAccess: { affordable: credits === 2, gapAfterDefense: 2 - credits },
+      },
+    ]);
+    expect(r.action.type).toBe(credits === 1 ? "gain_credit" : "install_card");
+    expect(r.after.corp.credits).toBe(5);
+    const end = execute(
+      r.after,
+      getLegalActions(r.after, "corp").find((a) => a.type === "end_turn")!
+        .actionId,
+    );
+    expect(end.corp.credits).toBe(2);
+    expect(end.corp.hq.includes(game.corp.hq[0]!)).toBe(credits === 1);
+  },
+);
 
 it("prices only the remaining general balance of both measured starts after expiry", () => {
   const s = grantTemporary(position(restricted, [493, 502], 4, 2));

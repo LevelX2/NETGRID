@@ -1788,6 +1788,24 @@ Alternativen behalten ihren Einzelnachweis. Höchstens ein Zeitgewinn
 zählt. Bei tatsächlicher Belegung entscheidet der neue Zustand über
 die weitere Reservierung.
 
+**Fallen im freien Vergleich.** Für [Fallen und Bluff](corp-plan-contracts.md#9-corpambush_and_bluff)
+zählt, was die Folge tatsächlich vorbereitet. Die Zugvorschau markiert
+den ersten Einbau, die erste Entwicklung oder die erste Aktivierung
+einer Falle mit `ambushSetup`. Das gilt auch für spätere Schritte und
+für direkte Aktionen ohne Vorschlag des Moduls. Ein zusätzlicher
+Zugriffseffekt einer Wertungsagenda macht ihren Einbau allein noch
+nicht zum Fallenplan.
+
+[`ambushPriceBoundary`](../../../packages/ai/src/plans/corp-strategic-offers.ts)
+trennt die sichere Einnahme von der möglichen Wirkung. Ein unmittelbar
+wirksamer Geldklick oder ICE-Verkauf kann bei gemessenem Zugende einen
+Preis erhalten, auch wenn er eine Falle finanzieren soll. Bleibt die
+Vorbereitung bestehen, ist ihre Wirkung bedingt. Verdrängt eine Agenda
+die Falle noch vor dem Runnerzug, bleibt der Einsatz der Karte offen
+(`unpriced_asset_loss`). Ein messbarer Abschluss desselben ersten
+Befehls bleibt in der Auswahl. Die Suche erhält dafür keine weiteren
+Besuche.
+
 **Freie Fortsetzung von H.** Nach einer freien Wahl speichert die
 [Prognose](../../../packages/ai/src/plans/corp-free-forecast.ts) für den
 nächsten Vergleich die erwarteten Punkte, freie Mittel und Zugriffsrisiken.

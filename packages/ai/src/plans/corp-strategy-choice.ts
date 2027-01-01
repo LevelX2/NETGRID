@@ -32,6 +32,7 @@ import { midgameWindow } from "./corp-midgame-window";
 import {
   type Frozen,
   type CorpStrategicContext,
+  ambushPriceBoundary,
   describeStrategyLine,
   samePlanObligations,
   isMaterialCentralInstall,
@@ -394,6 +395,8 @@ function reviewActions(
       if (value?.rootActivation === "unpriced") return "unpriced_activation";
       if (value?.campaign?.investmentAllocation)
         return "allocation_not_projected";
+      const access = value && ambushPriceBoundary({ ...value, outlook }, true);
+      if (access) return access;
       return outlook.stop === "turn_complete"
         ? "unpriced_effect"
         : outlook.stop;

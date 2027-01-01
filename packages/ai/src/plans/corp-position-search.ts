@@ -1,3 +1,7 @@
+import {
+  prepareAmbushReview,
+  preparesAmbush,
+} from "../corp/ambush/ambush-outlook";
 import { remoteCapacity } from "../corp/scoring-remote/scoring-remote-sites";
 import type {
   CorpTurnForecast,
@@ -54,6 +58,7 @@ type Move = Pick<
   forfeitAfter?: number;
   clicksAfter: number;
   inactiveRoot?: true;
+  ambushSetup?: true;
   financed: boolean;
 };
 type ReviewStep = Pick<CorpTurnOption, "matches"> & { openingScore?: true; acceleration?: true };
@@ -329,6 +334,10 @@ export function positionOutlooks(
     delete observation.waitWindow;
   }
   const opening = earlyDefense && c.position.turnSerial <= 4;
+  const reviewAmbush =
+    fairComparison && collection === "competition"
+      ? prepareAmbushReview(input, s.domain.ambushes)
+      : undefined;
   const wait = forecast.wait();
   const before = positionBoard(
     input,
@@ -344,6 +353,7 @@ export function positionOutlooks(
     collection === "competition",
     fairComparison ? forecast.compareDefense : undefined,
     fairComparison && collection === "competition",
+    reviewAmbush,
   );
   forecast.windows?.set(before, wait);
   const heads = entries.map((e) => {
@@ -585,12 +595,33 @@ export function positionOutlooks(
           card.rezzed === false,
         ),
       );
+    let agendaWindow: AgendaWindowObservation | undefined;
+    const after = positionBoard(
+      input,
+      view,
+      q.runnerWindow,
+      opening,
+      goalPressure,
+      observation
+        ? (w) => {
+            agendaWindow = w;
+          }
+        : undefined,
+      collection === "competition",
+      fairComparison ? forecast.compareDefense : undefined,
+      fairComparison && collection === "competition",
+      reviewAmbush,
+    );
     const balance = economyBalance(view.own);
-    const steps = [
+    const steps: Move[] = [
       ...n.steps,
       {
         type: n.move.type,
         ...(inactiveRoot ? { inactiveRoot: true as const } : {}),
+        // Keep the first setup step even if a later agenda displaces it.
+        ...(preparesAmbush(after) && !n.steps.some((s) => s.ambushSetup)
+          ? { ambushSetup: true }
+          : {}),
         ...(q.activation ? { activation: q.activation } : {}),
         clicks: n.move.clicks,
         credits: n.move.credits,
@@ -633,22 +664,6 @@ export function positionOutlooks(
         reason: project.move ? "already_ranked" : "not_projected",
       });
     }
-    let agendaWindow: AgendaWindowObservation | undefined;
-    const after = positionBoard(
-      input,
-      view,
-      q.runnerWindow,
-      opening,
-      goalPressure,
-      observation
-        ? (w) => {
-            agendaWindow = w;
-          }
-        : undefined,
-      collection === "competition",
-      fairComparison ? forecast.compareDefense : undefined,
-      fairComparison && collection === "competition",
-    );
     // Spend the shared branch on the still exposed central first. Only the
     // projected owner review can admit the move. Its own endpoint prices
     // the joint reserve and access after both installations.
@@ -1403,7 +1418,14 @@ export function positionOutlooks(
       measurableEnd &&
       (stop === "game_over" || (stop === "turn_complete" && after.attack))
     ) {
-      if (fairComparison && !measurableEnd.has(n.root)) {
+      const firstConditional = firstAssessments
+        .get(b)
+        ?.steps.some((s) => s.ambushSetup);
+      if (
+        fairComparison &&
+        (!measurableEnd.has(n.root) ||
+          (firstConditional && !steps.some((s) => s.ambushSetup)))
+      ) {
         const first = {
           ...b,
           ...measurement,
@@ -1418,12 +1440,23 @@ export function positionOutlooks(
       }
       measurableEnd.add(n.root);
     }
+    // A later optional trap must not hide a measured sibling of the same
+    // opening click. Compare like endpoints within each class.
+    const conditional = steps.some((s) => s.ambushSetup);
     const score =
       (stop === "game_over" || (stop === "turn_complete" && after.attack)
         ? 100000
         : stop === "turn_complete"
           ? 20000
           : 0) + positionValue;
+    const measured = stop === "turn_complete" && after.attack;
+    const previouslyMeasured = b.stop === "turn_complete" && b.after.attack;
+    const preferred =
+      measured &&
+      previouslyMeasured &&
+      conditional !== b.steps.some((s) => s.ambushSetup)
+        ? !conditional
+        : score > quality[n.root]!;
     if (observation) {
       const path = steps.map((s) => s.type);
       observation.previews.push({
@@ -1439,7 +1472,7 @@ export function positionOutlooks(
           after,
           ...(agendaWindow ? { agendaWindow } : {}),
         },
-        preferred: score > quality[n.root]!,
+        preferred,
       });
       for (const option of options) {
         if (!branches.includes(option) && !laterInstalls?.includes(option))
@@ -1450,7 +1483,7 @@ export function positionOutlooks(
         else if (stop === "depth_limit") skipped(option.move, stop);
       }
     }
-    if (score > quality[n.root]!) {
+    if (preferred) {
       quality[n.root] = score;
       Object.assign(b, {
         ...measurement,
