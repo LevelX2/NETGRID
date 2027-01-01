@@ -46,41 +46,67 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
 
-**Architektur-Gegenprüfung am Pausenpunkt (01.01.2027).** Der aktuelle
-Heap-Anschluss verwendet den Fähigkeitseffekt und Rabattparameter, keine
-Karten-ID oder einen Titel. Bestehende Installationsowner, neutraler
-Sammler und Ergebnisliste werden tatsächlich wiederverwendet. Das
-atomare Heap-Profil unterscheidet sich fachlich von unterbrechbaren
-Stack-Installationen; spätere Rückgaben und andere Bewegungen brauchen
-weiter eigene geschlossene Verträge. Der Heap-Resolver erfasst hier
-Fähigkeiten mit genau einem Effekt, keine beliebige Effektkomposition.
+**Wie generisch ist die Chronik?** Die Gruppierung ist wiederverwendbar.
+Nach der Regelauflösung hängt die Ausgabe noch zu oft am gesamten Ablauf.
+Bei einer neuen Kombination bekannter Ergebnisse ist deshalb weiterhin
+mit Änderungen an mehreren zentralen Stellen zu rechnen.
 
-Die unabhängige rein lesende Gegenprüfung bestätigt zugleich offene
-Architekturschulden: Panel und Einzelereignisformatter wählen Familien,
-Aktionsmarken, Restfolgen und Diagnosen parallel aus
-([Panel](../../../../apps/web/features/chronicle/ChroniclePanel.tsx),
-[Formatter](../../../../apps/web/features/chronicle/model/event.ts)).
-Starke native Eigentumsmarker und schwache Localansprüche werden über
-[resolved-choices](../../../../apps/web/features/chronicle/model/resolved-choices.ts)
-und [result-list](../../../../apps/web/features/chronicle/model/result-list.ts)
-verteilt abgegrenzt. Die atomare Local-/Part-Bindung ist trotz gemeinsamer
-Fakthelfer in zwei Readern nahezu parallel
-([Shared-Reader](../../../../packages/shared/src/chronicle-receipt.ts)).
-Das sind keine bestätigten B16-Produktblocker, aber zusätzlicher
-Konsolidierungsbedarf; eine gemeinsame Pipeline allein erreicht noch
-keine durchgängig gemeinsame Präsentationsorchestrierung oder Codeverkleinerung.
+Die statische Gegenprüfung von `ae5d873` erfasst Quellkarten anhand der
+Effektarten in 1.014 CardSpec-Dateien und der zugehörigen Ausführungspfade.
+CHR-06b.12–16 betreffen in dieser Reihenfolge drei direkte Stack-Installationen,
+eine temporäre Installation, vier Rücknahmen aus dem Korp-Archiv, zwei
+Rücknahmen auf die Runner-Hand und eine direkte Heap-Installation. Das sind
+elf Quellkarten. Die frühere Suche zeigt breitere Wiederverwendung mit acht
+Stack- und zwei Heap-Suchkarten sowie Boostergang als Vorstufe. Aus dieser
+Zuordnung folgt keine Aussage über die vollständige Spielabdeckung.
 
-Vor einer weiteren Familie wird eine begrenzte Konsolidierung des bestehenden
-Präsentations-/Claim-Pfads empfohlen: ein gemeinsames fertig ausgewertetes
-Präsentationsergebnis und einmalige Eigentumsauflösung bei unverändert
-strengen fachlichen Lesern. Ein kleiner atomarer Bindungskern ist danach
-zu prüfen. Keine offene Universalquittung, neue Feldregistry oder
-Kartenselektoren. Erfolg an unveränderten unabhängigen Sollbildern,
-weniger doppelten Entscheidungen und tatsächlicher Produktzeilenreduktion
-messen. Diese Empfehlung ist dokumentiert; während der Nutzerpause erfolgt
-keine Umsetzung und kein Folgeauftrag. Gesamtabdeckung, Legacy-/Modusrückbau
-und Abschlussaudit bleiben offen. Modell 138/28298, +2621 gegenüber Ursprung:
-die erhoffte deutliche Gesamtreduktion ist bisher nicht erreicht.
+Alle fünf Produktcommits (`deb613df45`, `13be67b1f4`, `9f3026f0db`,
+`a7c60574f9`, `1b3995c50b`) ändern die fünf Webdateien
+`ChroniclePanel.tsx`, `event.ts`, `resolved-choices.ts`, `result-list.ts`
+und `sequence-presentation.ts` sowie sieben weitere gemeinsame Dateien
+einschließlich der drei Sprachkataloge. Die Summe der jeweiligen Git-Diffs
+ohne Merges, Tests, Fixtures und Dokumentation ergibt netto
++749 Zeilen in der Engine, +956 in Shared und +566 im Web, davon +437 im Modell.
+Die Kataloge kommen mit +66 separat hinzu. Allein die
+[Ergebnisliste](../../../../apps/web/features/chronicle/model/result-list.ts)
+wächst dabei um 396 Zeilen. Die Bilanz misst Änderungsumfang. Sie beziffert
+keine mögliche Einsparung.
+
+- **Wiederholte Ausgabe.** Die Liste baut dieselbe Installationszeile
+  dreimal und dasselbe ICE- oder Untertypziel zweimal auf. 14 Stellen
+  verwenden `resultList.paid`. Ob eine Nullzahlung belegt und relevant
+  ist, hängt vom Zahlungszweck ab. Die gemeinsame Funktion
+  [simpleBoundEffectKey](../../../../apps/web/features/chronicle/model/event-supplements.ts)
+  erfasst bisher nur Creditgewinn und -verlust, Ziehen und Aktionsgewinn.
+- **Zu enge Kopplung.** Der Heap-Pfad verwendet Effekt und Rabatt ohne
+  Afterimage-ID. Er erfasst nur Fähigkeiten mit einem Effekt.
+  [Engine](../../../../packages/engine/src/game/hidden-zone/direct-stack-install-chronicle.ts)
+  und [Shared](../../../../packages/shared/src/chronicle-sequence.ts)
+  binden die Installation an die Entfernung der Quelle. Shared verlangt
+  zusätzlich mindestens eine bezahlte Aktion. Andere Aktivierungskosten
+  könnten daher trotz identischer Installation eine Anpassung erfordern.
+  Für die heutige Karte ist dies kein nachgewiesener Spielfehler.
+- **Mehrfache Entscheidungen.** Panel und Einzelereignisformatter wählen
+  Familien, Aktionsmarken, Restfolgen und Diagnosen parallel aus.
+  `resolved-choices.ts` und `result-list.ts` grenzen konkurrierende
+  Ansprüche auf dasselbe Ergebnis verteilt ab. Auch die Bindung der
+  lokalen und der im Ablauf enthaltenen Angaben wiederholt sich in zwei
+  [Shared-Lesern](../../../../packages/shared/src/chronicle-receipt.ts).
+
+**Empfohlene Gegenprobe vor einer weiteren Familie.** Direkte Installation,
+Installation nach Suche und nach öffentlicher Stackvorlage sollen aus
+einmal geprüften öffentlichen Fakten dieselben Bausteine für Zahlung,
+Installation, Ziel und Mischen nutzen, soweit die jeweilige Folge eintritt.
+Eine gemeinsame Auswertung ordnet Quelle, Reihenfolge, offene Fragen,
+Aktionsmarke, unabhängige Folgen und Diagnosen zu. Panel und Einzelansicht
+nutzen dieses Ergebnis. Regelprüfung, Sichtrechte, Zahlungszweck,
+Unterbrechungen und spätere Rückgaben bleiben fachlich getrennt.
+
+Die Probe ist gelungen, wenn eine weitere Kombination mit bereits
+unterstützter Bindung ohne neuen Familienzweig im Web und ohne neue
+Übersetzung auskommt, die bisherigen Sollausgaben in beiden Sichten und
+drei Sprachen erhalten bleiben und der Produktcode insgesamt schrumpft.
+Die Empfehlung ist offen. Umsetzung und Dot-Zyklus bleiben pausiert.
 
 CHR-01 bis CHR-03 haben Bestand, Messbasis, strukturierte Zug-/Runzuordnung,
 Lieferabgleich, öffentliche Bindungen und Sicht-/Transportproben geschaffen.
@@ -672,9 +698,8 @@ weniger übertragene Daten noch kürzere Laufzeit.
   Der geprüfte Cloud-Ausgangsstand wird dann auf dem eigenen Chronikbranch
   bereitgestellt. Eine Dot-Lieferung ist keine lokale Abnahme; ungeprüfte
   Kandidaten werden weder übernommen noch als Fortschritt gezählt.
-  Als einziger noch beauftragter Abschluss vor der Pause verbleiben die
-  geprüfte B16-Übernahme nach main, die normale Sicherung beider Upstreams
-  und der Abschlussstatus. Kein Folgeauftrag und keine weitere Umsetzung.
+  B16 wurde als ae5d873 nach main und auf beide Upstreams übertragen.
+  Der Space-Auftrag ist abgenommen. Es gibt keinen Folgeauftrag.
 - Vor Integration prüfen, ob der Commit bereits in main enthalten ist.
   Sonst aktuellen main im eigenen Worktree abgleichen, beide Absichten
   erhalten und nur betroffene Zusammenführungspfade gezielt nachprüfen.
