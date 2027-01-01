@@ -2,7 +2,10 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "use-intl/react";
-import type { ApiPersonalRecentResults } from "@netgrid/shared";
+import type {
+  ApiAccountStatistics,
+  ApiPersonalRecentResults,
+} from "@netgrid/shared";
 import { fetchPersonalRecentGameResults } from "../../lib/client-api";
 import {
   AccountStatisticsPanel,
@@ -51,6 +54,10 @@ function AccountGames({
   });
   const [cursors, setCursors] = useState<string[]>([]);
   const [page, setPage] = useState<ApiPersonalRecentResults>();
+  const [statistics, setStatistics] = useState<ApiAccountStatistics>();
+  const [requestKind, setRequestKind] = useState<"refresh" | "filter" | "page">(
+    "refresh",
+  );
   const [failed, setFailed] = useState(false);
   const start = useRef<HTMLDivElement>(null);
 
@@ -59,25 +66,39 @@ function AccountGames({
     const params = statisticsParams(filters);
     const cursor = cursors.at(-1);
     if (cursor) params.set("cursor", cursor);
-    void fetchPersonalRecentGameResults(params, controller.signal)
-      .then((response) => {
-        if (controller.signal.aborted) return;
-        if (response.error) setFailed(true);
-        else setPage(response);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setFailed(true);
-      });
-    return () => controller.abort();
-  }, [filters, cursors]);
+    if (requestKind === "page") params.set("pageOnly", "1");
+    const load = () =>
+      void fetchPersonalRecentGameResults(params, controller.signal)
+        .then((response) => {
+          if (controller.signal.aborted) return;
+          if (response.error) setFailed(true);
+          else {
+            if (response.statistics) setStatistics(response.statistics);
+            setPage(response);
+          }
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setFailed(true);
+        });
+    // Coalesce rapid select changes before they reach the server.
+    const timer =
+      requestKind === "filter" ? window.setTimeout(load, 150) : undefined;
+    if (timer === undefined) load();
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [filters, cursors, requestKind]);
 
-  function navigate(next: string[]) {
+  function navigate(next: string[], kind: typeof requestKind) {
+    setRequestKind(kind);
+    if (kind !== "page") setStatistics(undefined);
     setFailed(false);
     setPage(undefined);
     setCursors(next);
   }
   function changePage(next: string[]) {
-    navigate(next);
+    navigate(next, "page");
     start.current?.scrollIntoView({ block: "start" });
   }
 
@@ -92,7 +113,7 @@ function AccountGames({
       error={failed ? notices("recentGameResultsLoadFailed") : ""}
       updatedAt={page?.generatedAt ?? null}
       onRefresh={() => {
-        navigate([]);
+        navigate([], "refresh");
         onRefresh();
       }}
       controls={
@@ -102,14 +123,14 @@ function AccountGames({
               filters={filters}
               onChange={(value) => {
                 setFilters(value);
-                navigate([]);
+                navigate([], "filter");
               }}
             />
           </div>
-          {page && (
+          {statistics && (
             <AccountStatisticsPanel
               accountId={accountId}
-              statistics={page.statistics}
+              statistics={statistics}
             />
           )}
         </>

@@ -184,6 +184,15 @@ describe("private account statistics HTTP API", () => {
         /sessionToken|reconnectToken|tokenHash|cardInstances|privateDeck/i,
       );
       expect(recentResultsText).not.toContain(secondCreated.matchId);
+      const pageOnly = await fetch(
+        `${baseUrl}/api/account/recent-results?pageOnly=1&outcome=loss`,
+        { headers: { cookie } },
+      );
+      expect(await pageOnly.json()).toMatchObject({
+        statistics: null,
+        history: { entries: [{ matchId: created.matchId }] },
+        results: [{ matchId: created.matchId }],
+      });
       const filtered = await fetch(
         `${baseUrl}/api/account/recent-results?period=all&outcome=win&opponentKind=ai&side=runner`,
         { headers: { cookie } },

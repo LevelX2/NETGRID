@@ -1043,13 +1043,12 @@ describe("recent match results", () => {
       expect(
         await storage.listResultSnapshotCandidatesByMatchIds(["unknown"]),
       ).toEqual([]);
-      expect(
-        (
-          await storage.listResultSnapshotCandidatesByMatchIds([
-            created.matchId,
-          ])
-        )[0]?.match.matchId,
-      ).toBe(created.matchId);
+      const [personal] = await storage.listResultSnapshotCandidatesByMatchIds([
+        created.matchId,
+      ]);
+      expect(personal?.match.matchId).toBe(created.matchId);
+      expect(personal?.resultSnapshot).toEqual(compact?.resultSnapshot);
+      expect(personal).not.toHaveProperty("gameState");
 
       let fullLoadCount = 0;
       const cachedStorage: MultiplayerStorage = {

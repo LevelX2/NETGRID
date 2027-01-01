@@ -849,6 +849,12 @@ export type AiDecisionBeliefCapture = {
   invalidationLog: string[];
 };
 
+export type ResultSnapshotCandidate = Pick<
+  StoredMatch,
+  "match" | "sessions" | "resultSnapshot" | "lifecycleResult" |
+  "privateSealedSolo" | "privateDeckSnapshots" | "startLobby"
+>;
+
 export type MultiplayerStorage = {
   load(
     matchId: string,
@@ -891,7 +897,7 @@ export type MultiplayerStorage = {
   listResultSnapshotCandidates?(): Promise<StoredMatch[]>;
   listResultSnapshotCandidatesByMatchIds?(
     matchIds: readonly string[],
-  ): Promise<StoredMatch[]>;
+  ): Promise<ResultSnapshotCandidate[]>;
   health?(): Promise<StorageHealth>;
   backup?(
     reason?: BackupManifest["reason"],
@@ -1834,9 +1840,9 @@ export class MultiplayerService {
   }
 
   private async ensurePersistedResultSnapshots(
-    candidates: StoredMatch[],
-  ): Promise<StoredMatch[]> {
-    const records: StoredMatch[] = [];
+    candidates: ResultSnapshotCandidate[],
+  ): Promise<ResultSnapshotCandidate[]> {
+    const records: ResultSnapshotCandidate[] = [];
     for (const candidate of candidates) {
       if (
         !isCompletedGameStatus(candidate.match.status) ||
@@ -12701,14 +12707,14 @@ function resultSummaryFor(
 }
 
 function recentGameResultEntriesFor(
-  records: StoredMatch[],
+  records: ResultSnapshotCandidate[],
   limit: number,
   personal = false,
   groupSeries = true,
 ): RecentGameResultEntry[] {
   const normalizedLimit = Number.isFinite(limit) ? Math.floor(limit) : 20;
   const cappedLimit = Math.max(1, Math.min(50, normalizedLimit));
-  const seriesGroups = new Map<string, StoredMatch[]>();
+  const seriesGroups = new Map<string, ResultSnapshotCandidate[]>();
   const entries: RecentGameResultEntry[] = [];
   for (const record of records.filter((candidate) =>
     Boolean(candidate.resultSnapshot),
@@ -12734,7 +12740,7 @@ function recentGameResultEntriesFor(
 }
 
 function recentGameResultEntryFor(
-  record: StoredMatch,
+  record: ResultSnapshotCandidate,
   personal: boolean,
 ): RecentGameResultEntry | undefined {
   const snapshot = record.resultSnapshot;
@@ -12750,7 +12756,7 @@ function recentGameResultEntryFor(
 }
 
 function recentSeriesResultEntryFor(
-  records: StoredMatch[],
+  records: ResultSnapshotCandidate[],
   personal: boolean,
 ): ApiRecentSeriesResult | undefined {
   const latestRecord = records
@@ -12890,7 +12896,7 @@ function singleGameMatchPointsFor(
 }
 
 function publicDisplayNameForSeriesPlayer(
-  record: StoredMatch,
+  record: ResultSnapshotCandidate,
   player: SeriesPlayerSlot,
 ): string {
   if (record.match.mode === "ai_vs_ai")
@@ -12905,7 +12911,7 @@ function publicDisplayNameForSeriesPlayer(
 }
 
 function identityKindForSeriesPlayer(
-  record: StoredMatch,
+  record: ResultSnapshotCandidate,
   player: SeriesPlayerSlot,
 ): ApiPlayerIdentityKind {
   if (record.match.mode === "ai_vs_ai") return "ai";
@@ -12917,7 +12923,7 @@ function identityKindForSeriesPlayer(
 }
 
 function identityKindForSide(
-  record: StoredMatch,
+  record: ResultSnapshotCandidate,
   side: Side,
 ): ApiPlayerIdentityKind {
   if (record.match.aiControllers?.[side]?.type === "ai") return "ai";
@@ -12947,7 +12953,7 @@ function computerDisplayNameForSide(
   return "Korp-Bot";
 }
 
-function publicDisplayNameForSide(record: StoredMatch, side: Side): string {
+function publicDisplayNameForSide(record: ResultSnapshotCandidate, side: Side): string {
   if (record.match.aiControllers?.[side]?.type === "ai")
     return computerDisplayNameForSide(record.match, side);
   const sessionName = record.sessions

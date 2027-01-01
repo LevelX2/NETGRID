@@ -4225,7 +4225,9 @@ async function routeHttp(
       const accountId = auth.account.accountId;
       const [history, statistics] = await Promise.all([
         accountStatistics.matchHistoryForAccount(accountId, query),
-        accountStatistics.statisticsForAccount(accountId, query),
+        url.searchParams.get("pageOnly") === "1"
+          ? null
+          : accountStatistics.statisticsForAccount(accountId, query),
       ]);
       // A filtered page contains individual games, including games in a series.
       const matchIds = history.entries.map((entry) => entry.matchId);

@@ -557,7 +557,8 @@ export type ApiRecentResultEntry = ApiRecentGameResult | ApiRecentSeriesResult |
 export type ApiPersonalRecentResults = {
   schemaVersion: "netgrid-personal-recent-results-v1";
   history: ApiAccountMatchHistory;
-  statistics: ApiAccountStatistics;
+  /** Null on page-only requests that retain the current filter totals. */
+  statistics: ApiAccountStatistics | null;
   generatedAt: string;
   results: ApiRecentResultEntry[];
 };

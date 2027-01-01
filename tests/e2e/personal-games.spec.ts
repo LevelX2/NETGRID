@@ -81,19 +81,22 @@ test("Meine Spiele uses one filter, replaces pages and remembers the statistics 
           entries,
           nextCursor: second || filtered ? undefined : "page-two",
         },
-        statistics: {
-          statisticsSince: date,
-          filters: Object.fromEntries(params),
-          totals: bucket,
-          bySide: { runner: bucket, corp: bucket },
-          byOpponentKind: { account: bucket, guest: bucket, ai: bucket },
-          series: {
-            seriesPlayed: 0,
-            seriesWon: 0,
-            seriesLost: 0,
-            seriesDrawn: 0,
-          },
-        },
+        statistics:
+          params.get("pageOnly") === "1"
+            ? null
+            : {
+                statisticsSince: date,
+                filters: Object.fromEntries(params),
+                totals: bucket,
+                bySide: { runner: bucket, corp: bucket },
+                byOpponentKind: { account: bucket, guest: bucket, ai: bucket },
+                series: {
+                  seriesPlayed: 0,
+                  seriesWon: 0,
+                  seriesLost: 0,
+                  seriesDrawn: 0,
+                },
+              },
         results: entries.map((entry) => ({
           ...entry,
           entryType: "single_game",
@@ -146,6 +149,7 @@ test("Meine Spiele uses one filter, replaces pages and remembers the statistics 
   await page.getByRole("button", { name: "Weiter", exact: true }).click();
   await expect(rows).toHaveCount(1);
   expect(queries.at(-1)?.get("cursor")).toBe("page-two");
+  expect(queries.at(-1)?.get("pageOnly")).toBe("1");
   await expect(stats).toBeVisible();
   await expect(
     stats.locator(".accountStatisticsKpi strong").first(),
@@ -154,14 +158,22 @@ test("Meine Spiele uses one filter, replaces pages and remembers the statistics 
   await expect(rows).toHaveCount(20);
   await page.getByRole("button", { name: "Weiter", exact: true }).click();
   await expect(rows).toHaveCount(1);
+  const before = queries.length;
   await page
-    .locator(".accountStatisticsFilters")
-    .getByLabel("Ergebnis")
-    .selectOption("loss");
+    .locator(".accountStatisticsFilters select")
+    .last()
+    .evaluate((select) => {
+      for (const value of ["win", "draw", "loss"]) {
+        (select as HTMLSelectElement).value = value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
   await expect(
     stats.locator(".accountStatisticsKpi strong").first(),
   ).toHaveText("1");
   expect(queries.at(-1)?.has("cursor")).toBe(false);
+  expect(queries.at(-1)?.has("pageOnly")).toBe(false);
+  expect(queries.length).toBe(before + 1);
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText("Niederlage");
   await page.setViewportSize({ width: 375, height: 812 });
