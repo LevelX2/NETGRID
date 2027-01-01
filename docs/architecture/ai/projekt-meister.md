@@ -2436,8 +2436,17 @@ und die Corp wertet das zweite Exemplar. Beide Verläufe stehen nach dem
 nächsten Corp-Zug bei 1 zu 1. In 028/119 stiehlt der Runner
 *Datenfort-Rückgewinnung* und in 007/162 *Datenfort-Neukartierung*.
 Am Beginn des nächsten Corp-Zugs hat der Runner jeweils zwei Punkte
-mehr als im bisherigen Verlauf. Die [kontrollierte Gegenprobe](../../../packages/ai/src/simulation/meister-contested-tie.native.test.ts)
-bestätigt in 014/5 auch die frühere Wertung bei einem Pass.
+mehr als im bisherigen Verlauf.
+
+Die [Gegenprobe zu 014/5](../../../packages/ai/src/simulation/meister-contested-tie.native.test.ts)
+prüft heute zwei Varianten ohne beschleunigte Wertung aus HQ.
+Mit *Fetch 4.0.1* vor F&E rechtfertigt die frühere Wertung ein höheres
+Zugriffsrisiko. Nach dem gewählten Einbau kann der Runner die Agenda
+stehlen oder passen und der Corp die Wertung ermöglichen.
+Mit *Filter* vor F&E und einer vorgegebenen Einnahme vor dem letzten
+Klick bleiben beide Kopien in HQ. In dieser Stellung prüft Maestro
+beide Einbauten ohne zusätzliches Zugriffsrisiko. Die Tests für die
+Risikogrenzen verwenden die Preise dieser zweiten Stellung.
 
 **Acht frische Entwicklungspaare.** Je eine Partie pro Corp-Liste und
 Verfahren, vier Runnerlisten, unveränderte Suche je Verfahren, 600 Aktionen
