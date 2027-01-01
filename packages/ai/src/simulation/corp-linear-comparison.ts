@@ -67,13 +67,13 @@ type LinearBoard = Pick<
   attack: Pick<Measured["attack"], "rez" | "maximum" | "exposure" | "terminal">;
 };
 
-export function winTiming(next: boolean, draws: number, terminal: boolean) {
+export function winTiming(next: boolean, draws: number, terminal: boolean, softened = false) {
   const urgent = draws <= 2;
   const prize = next ? (urgent ? 94 : 52) : urgent ? 48 : 24;
-  return prize * (terminal ? 0.25 : 1);
+  return prize * (terminal ? (softened ? 0.75 : 0.25) : 1);
 }
 
-function opportunity(b: LinearBoard, target: number) {
+function opportunity(b: LinearBoard, target: number, softened: boolean) {
   const { draws, nextPoints, secondPoints } = b.horizon;
   const needed = target - b.points;
   const next = draws >= 1 && b.nextTurn > 0;
@@ -81,13 +81,13 @@ function opportunity(b: LinearBoard, target: number) {
   if (next && nextPoints >= needed)
     return {
       kind: "win_next" as const,
-      timing: winTiming(true, draws, b.attack.terminal),
+      timing: winTiming(true, draws, b.attack.terminal, softened),
       potential: 0,
     };
   if (second && secondPoints >= needed)
     return {
       kind: "win_second" as const,
-      timing: winTiming(false, draws, b.attack.terminal),
+      timing: winTiming(false, draws, b.attack.terminal, softened),
       potential: 0,
     };
   if (next) return ordinary("next", nextPoints);
@@ -134,6 +134,12 @@ export function marginalCredit(cash: number, target: number) {
 
 export const terminalThreatCost = 238;
 
+// Only a possible loss below the remaining point threshold is softened.
+// Keep the full price when the exposure itself reaches that threshold.
+export function softThreatEligible(exposure: number, needed: number) {
+  return exposure < needed;
+}
+
 const ordinaryPointRisk = 13;
 export function linearExposurePrice(pointsNeededByRunner: number) {
   return pointsNeededByRunner <= 2 ? 22 : ordinaryPointRisk;
@@ -143,6 +149,7 @@ export function linearPositionValue(
   b: LinearBoard,
   target: number,
   extra: number,
+  softened = false,
 ) {
   if (
     ![
@@ -164,7 +171,7 @@ export function linearPositionValue(
     typeof b.attack.terminal !== "boolean"
   )
     throw Error("corp_linear:invalid_metric");
-  const { kind, timing, potential } = opportunity(b, target);
+  const { kind, timing, potential } = opportunity(b, target, softened);
   // Free already includes the common rez quote. Change only a distinct
   // liquidity goal here, never the reachability of the recorded project.
   const funds = b.free - extra;
@@ -173,7 +180,7 @@ export function linearPositionValue(
     timing,
     potential,
     exposure: -linearExposurePrice(target - b.runnerPoints) * b.attack.exposure,
-    threat: b.attack.terminal ? -terminalThreatCost : 0,
+    threat: b.attack.terminal ? -(softened ? 50 : terminalThreatCost) : 0,
     ...linearResources(funds, b.clicks, b.overload),
   };
   if (!Object.values(components).every(Number.isFinite))
@@ -228,6 +235,7 @@ export function priceScheduledScore(
   needed: number,
   terminal: boolean,
   discount: number,
+  softened = false,
 ): Pick<EndPrice, "kind" | "development"> & {
   timing: number;
   potential: number;
@@ -238,7 +246,7 @@ export function priceScheduledScore(
   const win = plan.points >= needed;
   const bonus = win
     ? {
-        timing: winTiming(plan.kind === "next", plan.draws, terminal),
+        timing: winTiming(plan.kind === "next", plan.draws, terminal, softened),
         potential: 0,
       }
     : ordinary(plan.kind, plan.points);
@@ -286,9 +294,10 @@ export function bestScore(
   needed: number,
   terminal: boolean,
   discount: number,
+  softened = false,
 ) {
   const values = plans.map((p) =>
-    priceScheduledScore(p, needed, terminal, discount),
+    priceScheduledScore(p, needed, terminal, discount, softened),
   );
   // Stable receipts for equally priced alternatives, independent of server order.
   return values.sort(
@@ -309,8 +318,11 @@ function endValue(
   extra: number,
   discount?: number,
   lookup?: ScheduleLookup,
+  softenThreat = false,
 ): EndPrice | null {
-  const { kind, components } = linearPositionValue(b, target, extra);
+  const softened = softenThreat && b.attack.terminal &&
+    softThreatEligible(b.attack.exposure, target - b.runnerPoints);
+  const { kind, components } = linearPositionValue(b, target, extra, softened);
   if (lookup && b.agendas) {
     if (discount === undefined) throw Error("corp_linear:missing_discount");
     const plans = lookup(b, b.attack.rez);
@@ -325,6 +337,7 @@ function endValue(
       target - b.points,
       b.attack.terminal,
       discount,
+      softened,
     );
     if (!best) return null;
     const { timing, potential, ...result } = best;
@@ -553,6 +566,7 @@ export function compareLinearEndings(
   lookup?: ScheduleLookup,
   demand = false,
   capLoss = false,
+  softenThreat = false,
 ) {
   if (
     !Number.isSafeInteger(target) ||
@@ -633,7 +647,7 @@ export function compareLinearEndings(
   }
   function price(b: Measured) {
     const value = withHold(
-      endValue(b, target, extra, discount, lookup),
+      endValue(b, target, extra, discount, lookup, softenThreat),
       holds?.get(b),
     );
     // E[min(loss, need)] <= min(E[loss], need). Preserve the uncapped

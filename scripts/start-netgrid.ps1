@@ -3,10 +3,12 @@
   [string]$OpenPath = "/",
   [switch]$ServerWatchMode,
   [switch]$RestartServer,
-  [switch]$RestartWeb
+  [switch]$RestartWeb,
+  [ValidateSet("A", "B", "C", "D")][string]$MaestroTrial = "A"
 )
 
 $ErrorActionPreference = "Stop"
+$maestroTrialRequested = $PSBoundParameters.ContainsKey("MaestroTrial")
 
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 . (Join-Path $PSScriptRoot "netgrid-start-preflight.ps1")
@@ -360,6 +362,7 @@ function Invoke-NetgridStartup {
     HOST = "0.0.0.0"
     NETGRID_PUBLIC_HOST = $lanIp
     NETGRID_DEPLOYMENT_PROFILE = "local"
+    NETGRID_MAESTRO_TRIAL = $MaestroTrial.ToUpperInvariant()
     NETGRID_SERVER_RUNTIME_MODE = $serverMode
     NETGRID_WEB_BASE_URL = $webUrl
     NETGRID_SERVER_BASE_URL = "http://${lanIp}:8787"
@@ -428,6 +431,9 @@ function Invoke-NetgridStartup {
   Write-LauncherLog "Server precheck lan=$serverReadyLanBefore local=$serverReadyLocalBefore activeMode=$activeServerMode requestedMode=$serverMode modeMismatch=$serverModeMismatch checkoutBuild=$checkoutBuild activeBuild=$activeServerBuild checkoutMismatch=$serverCheckoutMismatch maintenanceRequested=$maintenanceRequested"
 
   $RestartServer = $RestartServer -or $serverModeMismatch -or -not $serverReadyLanBefore
+  if ($maestroTrialRequested -and -not $RestartServer) {
+    throw "Zum Wechsel der Maestro-Variante den laufenden Server mit -RestartServer neu starten."
+  }
   $buildRetries = 0
   $maxBuildRetries = 2
   while ($true) {
@@ -447,6 +453,7 @@ function Invoke-NetgridStartup {
       $serverDirectory = if ($ServerWatchMode) { $projectRoot } else { Join-Path $projectRoot "apps\server" }
       Write-LauncherLog "Starting server command mode=$serverMode"
       $serverLogStartOffset = if (Test-Path -LiteralPath $serverLog) { (Get-Item -LiteralPath $serverLog).Length } else { 0L }
+      Write-NetgridStatus "Maestro (Schwer) für diesen Serverstart: Variante $($serverEnvironment.NETGRID_MAESTRO_TRIAL)"
       $serverProcess = Start-NetgridProcess -Command $serverCommand -LogPath $serverLog -Environment $serverEnvironment -WorkingDirectory $serverDirectory
     }
 

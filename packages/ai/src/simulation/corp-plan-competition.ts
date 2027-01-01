@@ -58,6 +58,7 @@ import { earlyFortRefusal } from "./corp-early-fort";
 import {
   fortContribution,
   fortOpportunity,
+  trialFortUse,
   preparedAgendaSite,
   transferReceipt,
 } from "./corp-fort-opportunity";
@@ -885,6 +886,7 @@ export function preparePlanCompetition(
     { mode: "plan_competition" }
   >,
   captureRezScenarios = false,
+  trial: import("../runtime/maestro").MaestroTrial = "A",
 ) {
   const {
     developmentDiscount: discount,
@@ -1291,6 +1293,10 @@ export function preparePlanCompetition(
         }
       }
       const eligibleFor = (key: object) => permitted.get(key);
+      // Keep compulsory defenses, HQ transfers and the special F&E race
+      // on their existing terms. Reprice all completed siblings together.
+      const experiment = independentActions && freeComparison && !preStage2 &&
+        !transfer && !soleRd && s.input.profileId === "corp-maestro-v0.1-hard";
       const priced = compareLinearEndings(
         facts.context.pointsToWin,
         offers,
@@ -1318,6 +1324,7 @@ export function preparePlanCompetition(
           s.input.profileId === "corp-maestro-v0.1-hard"),
         !!(independentActions && freeComparison && scoreHorizon &&
           s.input.profileId === "corp-maestro-v0.1-hard"),
+        !!experiment && (trial === "B" || trial === "D"),
       );
       if (!priced.rows)
         return {
@@ -1352,26 +1359,38 @@ export function preparePlanCompetition(
               ),
             )
           : undefined;
-      const forts =
-        measureFort &&
-        offers.map(({ outlook }, k) =>
-          measureFort(outlook!.after, !!priced.rows[k]!.hold?.counted, () => {
-            const index = slots[extra[k - first.length]?.option ?? k]!;
-            const head = currentLegalActionsById(s.input).get(
-              entries[index]!.binding.action,
-            );
-            if (!head) throw Error("corp_competition:unbound");
-            const path = positionContinuation(outlook!);
-            return outlook!.steps.flatMap((step, n) => {
-              if (step.type !== "install_card") return [];
-              const source = n ? path[n - 1]!.source : head.source;
-              const server = n ? path[n - 1]!.server : head.payload?.serverId;
-              if (typeof server !== "string")
-                throw Error("corp_competition:unbound_install");
-              return [{ source, server }];
-            });
-          }),
+      const placementsFor = (k: number) => {
+        const { outlook } = offers[k]!;
+        const index = slots[extra[k - first.length]?.option ?? k]!;
+        const head = currentLegalActionsById(s.input).get(
+          entries[index]!.binding.action,
         );
+        if (!head) throw Error("corp_competition:unbound");
+        const path = positionContinuation(outlook!);
+        return outlook!.steps.flatMap((step, n) => {
+          if (step.type !== "install_card") return [];
+          const source = n ? path[n - 1]!.source : head.source;
+          const server = n ? path[n - 1]!.server : head.payload?.serverId;
+          if (typeof server !== "string")
+            throw Error("corp_competition:unbound_install");
+          return [{ source, server }];
+        });
+      };
+      const forts = measureFort && offers.map(({ outlook }, k) =>
+        measureFort(outlook!.after, !!priced.rows[k]!.hold?.counted, () => placementsFor(k)),
+      );
+      const readiness = experiment && windows && (trial === "C" || trial === "D")
+        ? offers.map(({ outlook }, k) => {
+            const price = priced.rows[k]!;
+            const fort = forts?.[k];
+            // Retain scarcity costs. An existing option already pays for use.
+            if (price.hold?.counted || price.schedule ||
+                (fort && (fort.status !== "protected" || fort.option.use)) ||
+                outlook!.after.ice <= outlook!.before.ice)
+              return;
+            return trialFortUse(s.input, outlook!.before, outlook!.after, windows, placementsFor(k));
+          })
+        : undefined;
       // Price each completed continuation before choosing the best ending
       // for a first action. Preserve the linear price of every other ending.
       const adjustments =
@@ -1418,6 +1437,7 @@ export function preparePlanCompetition(
         (row, k) =>
           row.total +
           (fortContribution(forts?.[k]) ?? 0) +
+          (readiness?.[k]?.value ?? 0) +
           (tempo?.[k]?.value ?? 0) +
           (scoreTrades?.get(k)?.correction ?? 0) +
           (adjustments?.[k]?.credit ?? 0),
@@ -1504,6 +1524,7 @@ export function preparePlanCompetition(
           components: {
             ...components,
             ...(fortDelta !== undefined ? { fort: fortDelta } : {}),
+            ...(readiness?.[slot] ? { readiness: readiness[slot].value } : {}),
             ...(tempo?.[slot] ? { handTempo: tempo[slot].value } : {}),
             ...(scoreTrade ? { scoreCost: scoreTrade.correction } : {}),
             ...(adjustments?.[slot]
@@ -1512,6 +1533,7 @@ export function preparePlanCompetition(
           },
           ...(adjustments?.[slot] ? { rdRace: adjustments[slot] } : {}),
           ...(fort ? { fort } : {}),
+          ...(readiness?.[slot] ? { readiness: readiness[slot] } : {}),
           ...(move
             ? transferReceipt(
                 s.input,
@@ -1667,6 +1689,7 @@ export function preparePlanCompetition(
               ? { schedule: priced.rows[k]!.schedule }
               : {}),
             ...(forts?.[k] ? { fort: forts[k] } : {}),
+            ...(readiness?.[k] ? { readiness: readiness[k] } : {}),
             ...(priced.rows[k]!.hold ? { hold: priced.rows[k]!.hold } : {}),
             ...(priced.rows[k]!.development
               ? { development: priced.rows[k]!.development }
