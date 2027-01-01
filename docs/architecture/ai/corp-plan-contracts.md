@@ -8740,13 +8740,19 @@ behält alle Deutungen einer Aktion für genau diese Eingabe und Liste.
 Die Suche unterscheidet die Zwischenziele der Routen. Nach der
 [Planwahl](turn-campaign-planner.md#gemeinsame-planwahl-der-corporation-im-simulator)
 tragen Elternplan und Kind nur die gewählte Folge. Der private Auftrag
-bewahrt Quellen in Reihenfolge, Kosten und bei Hardware die zulässigen
-sichtbaren Zielpositionen und die Anzahl. Der aktuelle Befehl mit
-seiner Quelle und gegebenenfalls seinem Gebot gilt nur für die
-gebundene Version. Eine spätere Auswahl braucht ihr eigenes Angebot.
-Wird ein Schritt am weiter vorhandenen Spielerziel nicht erneuert,
-erhält er `proposal_not_renewed`. Ein neuer Ausführer belegt allein
-keine Verdrängung durch eine höhere Klasse.
+bewahrt Quellen in Reihenfolge, Kosten und gegebenenfalls das Gebot.
+Für die unmittelbar folgende Auswahl prüft
+[`immediatePunishOrder`](../../../packages/ai/src/corp/punish/punish-selected-route.ts)
+den aktiven Ausführer, den offenen Bedarf seiner Kampagne, die gespielte
+Aktion und die Version. Bei einem Trace muss das Gebot mit dem Auftrag
+und der Quelle im aktuellen Trace übereinstimmen.
+
+Nach einer beobachteten Runner-Antwort ermittelt die Kampagne die
+verbleibenden Schritte aus der aktuellen Sicht und der neuen Auskunft
+der Engine. Der Ausführer kann weder die alte Aktion wiederverwenden
+noch selbst ein Ersatzziel wählen. Wird ein Schritt am weiter vorhandenen
+Spielerziel nicht erneuert, erhält er `proposal_not_renewed`. Ein neuer
+Ausführer belegt allein keine Verdrängung durch eine höhere Klasse.
 
 Die Risikovorschau prüft öffentliche Auslöser einer möglichen privaten
 Antwort. Bei Schaden und nicht leerer Runner-Hand bleibt sie vor der
@@ -8754,14 +8760,17 @@ Aktion an `information_boundary` stehen. Ein anderer Modus derselben
 Karte wird anhand der angebotenen Fähigkeit separat geprüft. Der reale
 Schadensverlauf und ein mögliches Antwortfenster folgen aus der Engine.
 
-Bei Operationen mit mehreren exklusiven On-Play-Modi bindet der aktuelle
-Head die kanonische Capability zusätzlich zur Karteninstanz. Anfrageadapter
-und Engine-Quote dürfen einen Creditmodus derselben Karte nicht als
-Schadensaktion verwenden. Jeder Semantikkandidat trägt ausschließlich die
-Ressourcenwirkung seiner gebundenen Capability; ausgehender Schaden nennt
-den Runner als Empfänger. Die bestehenden Economy- und Punish-Owner wählen
-zwischen diesen realen Angeboten. Prävention und Credit-Ersatz werden über
-ihre bestehenden Fensterowner aufgelöst. Die native Regression
+Bei Operationen mit mehreren Spielweisen bindet der aktuelle Einstieg
+die kanonische Fähigkeit zusätzlich zur Karteninstanz. Schon die
+[Vorauswahl](../../../packages/ai/src/corp/punish/punish-route-quote-input.ts)
+vergleicht die Fähigkeit aus `abilityRef` und dem Aktionsangebot mit
+der gesuchten Fähigkeit. Ohne Markierung kann *Außendienstbudget* Geld
+liefern. Der Schadensmodus ist dann nur als späterer Schritt nach einer
+Markierung zulässig. Jede Variante trägt ausschließlich die Wirkung
+ihrer Fähigkeit. Ausgehender Schaden nennt den Runner als Empfänger.
+Wirtschaft und Bestrafung verwenden die jeweils passenden Angebote.
+Prävention und Credit-Ersatz bleiben bei den zuständigen Modulen.
+Die native Regression
 `packages/ai/src/runtime/field-operations-budget.native.test.ts` prüft
 Economy, Einzel- und Zweikopien-Flatline sowie beide Fortsetzungsfenster.
 
@@ -8794,12 +8803,23 @@ ein Hardware-Ziel für den Vergleich mit vier Runner-Credits an.
 Die [Hardwarebewertung](../../../packages/ai/src/corp/punish/punish-hardware.ts)
 ordnet nur aktuell zulässige öffentliche Ziele nach dem sichtbaren
 Verlust. Sie berücksichtigt Installationskosten und zählt zwingende
-Folgeverluste einmal. Die Vorschau liefert die Verlustmenge und
-deren Installationskosten. Im tatsächlichen Zielfenster gilt die
-aktuelle Optionsmenge. Die Kennung entscheidet bei Gleichstand.
-Der native Power-Grid-Test weist beide Aktionen am selben Brett nach. Bei
-einem Runner-Credit entfernt die Korp zwei Hardwarekarten für zwei Credits,
-bei achtzehn Runner-Credits spielt sie Closed Accounts.
+Folgeverluste einmal. Der Vergleich erhält die Verlustmenge und deren
+Installationskosten. Der private Auftrag zum aktuellen Einstieg hält
+die zulässigen öffentlichen Positionen, X und die gewählten Positionen
+in Reihenfolge fest. Die Kennung entscheidet bei Gleichstand.
+
+Die [Zielwahl](../../../packages/ai/src/runtime/corp-hardware-trash-choice.ts)
+ordnet diesen Positionen die aktuell angebotenen Optionen zu. Ihre
+Anzeigereihenfolge darf sich ändern. Fehlende Bindung, abweichende
+Quelle, geänderte Auswahlzahl, gesperrte oder ausgetauschte Ziele
+stoppen die Entscheidung mit `window_origin_missing`. Eine Vorschau
+ohne gespeicherten Auftrag berechtigt zu keiner späteren Auswahl.
+Die Engine prüft den Befehl beim Ausführen erneut.
+
+Die [Gegenprobe](../../../packages/ai/src/runtime/corp-punish-route-power-grid-real-engine.test.ts)
+bietet *Stromnetzüberlastung* und *Kontosperrung* am selben Brett an.
+Bei einem Runner-Credit entfernt die Corp zwei Hardwarekarten für zwei
+Credits, bei achtzehn Runner-Credits spielt sie *Kontosperrung*.
 
 **Klasse:** `bounded_sequence`
 **Rolle:** Kind von `corp.punish_campaign`
@@ -8841,8 +8861,8 @@ Abschluss neu. Die
 [nativen Gegenproben](../../../packages/ai/src/simulation/corp-punish-alternatives.native.test.ts)
 prüfen beide Bots, den konkreten Vollzug und das Replay.
 
-Eine planfremde Aktion wie Closed Accounts darf eine weiterhin lethal
-Drei-Aktionen-Flatline-Sequenz nicht aufbrechen.
+Bleibt der Sieg in drei Aktionen nachweisbar, behalten die dafür
+nötigen Schritte Vorrang vor *Kontosperrung*.
 
 Eine installierte Fleischschadensquelle mit Agendapunktkosten kann als
 einzelner, bereits legaler Abschluss eintreten. Der Anfrageadapter bindet

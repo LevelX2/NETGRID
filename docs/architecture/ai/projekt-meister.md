@@ -8,13 +8,14 @@ welchen Verlust muss sie verhindern und welcher andere Siegweg bleibt offen?
 
 **Oberste Priorität hat die vollständige Umstellung aller zehn Planmodule.**
 Nach dem [Umsetzungsplan](#umsetzungsplan-für-maestro) sind
-**7 von 10 Modulen einzeln abgenommen.** Auf die [Bestandsaufnahme](#bestandsaufnahme-der-zehn-module)
+**8 von 10 Modulen einzeln abgenommen.** Auf die [Bestandsaufnahme](#bestandsaufnahme-der-zehn-module)
 folgten [Hand und Agenden](#einzelabnahme-von-hand-und-agenden),
 [Wirtschaft](#einzelabnahme-der-wirtschaft), [Wertung](#einzelabnahme-der-wertung),
 [Verteidigung](#einzelabnahme-der-verteidigung), [Wertungsfort](#einzelabnahme-des-wertungsforts),
-[Fallen und Bluff](#einzelabnahme-von-fallen-und-bluff) und
-[Bestrafung planen](#einzelabnahme-der-bestrafungsplanung).
-Als Nächstes folgt **Bestrafung ausführen**.
+[Fallen und Bluff](#einzelabnahme-von-fallen-und-bluff),
+[Bestrafung planen](#einzelabnahme-der-bestrafungsplanung) und
+[Bestrafung ausführen](#einzelabnahme-der-bestrafungsausführung).
+Als Nächstes folgt **Virusdruck**.
 Die [gemeinsame Abnahme](#gemeinsame-abnahme-aller-zehn-module)
 geht jeder weiteren Optimierung von Bewertung, Suche und Ausführung voraus.
 
@@ -172,7 +173,7 @@ bleiben nutzbar.
 | Wertungsfort · `corp.establish_scoring_remote` · [Abgenommen](#einzelabnahme-des-wertungsforts) `ab2711b27d` | Neubau, Wiederverwendung und Austausch je Ort mit Belegung, Freigabe, Frist und Finanzierungsbedarf anbieten. Den Schutz bei der Verteidigung anfragen. | Vorbau, Reservierung, Finanzierung und tatsächliche Nutzung sind geprüft. Zwei vertauschte Forts, ein Upgrade, ein zusätzlicher Platz, die Belegung durch eine Falle und ein fehlender Credit beim Austausch trennen die Fälle. |
 | Fallen und Bluff · `corp.ambush_and_bluff` · [Abgenommen](#einzelabnahme-von-fallen-und-bluff) `c49a8ffae5` | Vorbereitung, Wissen des Runners, Ort, Kosten und bedingte Wirkung je Quelle melden. Finanzierung und tatsächliche Zahlung trennen. | Letztes Wertungsfort, zweckgebundene Credits, Aufdeckung, Verzicht und erneuter Zugriff sind geprüft. Nach Entsorgung oder Austausch kann die Agenda den Ort nutzen. |
 | Bestrafung planen · `corp.punish_campaign` · [Abgenommen](#einzelabnahme-der-bestrafungsplanung) `d122fb28dd` | Auslöser, Markierung, Trace, Zahlungsfolge, Klicks, Schaden und Prävention je Folge ausweisen. Gesicherte Siegwege von solchen trennen, die eine bestimmte Runner-Antwort voraussetzen. | Gleicher Einstieg, konkurrierende Verwendung, fehlende Mittel, Prävention und ein früherer Runner-Sieg sind geprüft. Die gewählte Folge erreicht den Ausführer mit den gebundenen Quellen und Zielen. |
-| Bestrafung ausführen · `corp.execute_punish_sequence` · Offen | Die gebundene Folge schrittweise ausführen. Aktuelle Quelle, Kosten, Ziel, Auswahl und Gültigkeit an den auftraggebenden Plan zurückmelden. | Dieselbe Folge einmal zu Ende spielen und einmal durch legale Reaktion unterbrechen. Bei ungültiger Bindung muss die Neuplanung an den zuständigen Plan zurückgehen. Kein eigenmächtiger Zielwechsel. |
+| Bestrafung ausführen · `corp.execute_punish_sequence` · [Abgenommen](#einzelabnahme-der-bestrafungsausführung) `7019cc7ae7` | Die gebundene Folge schrittweise ausführen. Aktuelle Quelle, Kosten, Ziel, Auswahl und Gültigkeit an den auftraggebenden Plan zurückmelden. | Gebot, Zielreihenfolge und tatsächliche Zahlungen sind geprüft. Nach einer legalen Antwort bestätigt die Kampagne den zweiten Treffer oder gibt den Sieganspruch frei. Eine unpassende Pflichtauswahl stoppt ohne Zielwechsel. |
 | Virusdruck · `corp.respond_to_virus_pressure` · Offen | Vollständige oder gezielte Bereinigung, soweit legal, und Aufschub mit tatsächlicher Wirkung, Frist und entgangenen Möglichkeiten ausweisen. | Gleiche Markerzahl mit unterschiedlicher Wirkung vor dem Pflichtziehen prüfen. Wann ist die Bereinigung zwingende Rettung, wann konkurriert sie frei mit einer Wertung? |
 | Zugabschluss · `corp.complete_turn` · Offen | Offene Pflichten, verfallende Klicks, kostenlose Aktionen, mögliche Aktivierungen und nötige Abwürfe ausweisen. Den Zug nur nach bestätigter Wahl beenden. Dasselbe gilt für den Verzicht im eingeschränkten Einbaufenster. | Vorzeitiges Ende und Ende bei null Klicks mit und ohne kostenlose Wertung prüfen. Eine Zahlung oder Auswahl offenlassen. Am nächsten Zugbeginn prüfen, welche Bindungen anderer Pläne noch gelten. |
 
@@ -877,7 +878,7 @@ Schritten. Die Zuordnung folgt den [Einstiegen im Prüfablauf](../../runbooks/co
 | Wertungsfort | `buildCorpScoringRemoteDiscovery` verbindet die Platzangabe der Engine mit Belegung, Schutz, Finanzierung und konkreten Wertungsvorhaben. Der Plan kann ohne ausführbaren eigenen Schritt fortbestehen. | `remoteResourceGaps` reicht den Bedarf weiter. Die Verteidigung baut das ICE. [Geprüft](#einzelabnahme-des-wertungsforts) sind die Bindung an das neue Fort, ihre Freigabe und Maestros Vergleich der tatsächlich erreichten Orte. |
 | Fallen und Bluff | `buildCorpAmbushPlanSignals` meldet die Gründe für Ausschlüsse und die fehlenden Mittel je Ort. `corpSpecialDevelopmentAdmission` prüft Auftrag, Zweck, Duplikat und Finanzierbarkeit. | `prepareAmbushReview` verfolgt auch fremde Wege bis zur Freigabe des Orts. [Geprüft](#einzelabnahme-von-fallen-und-bluff) sind Vorbereitung, Einnahmen und die Bindung an jede neue Zugriffsentscheidung. |
 | Bestrafung planen | `punishSignals` hält die Empfehlung und den Bedarf an Karten oder Geld. `independentPunishOrder` erschließt weitere aktuelle Befehle mit eigenem Auftrag. | `punishForAction` unterscheidet die Folgen desselben Einstiegs. `punishWindow` prüft die erreichte Stellung erneut. [Geprüft](#einzelabnahme-der-bestrafungsplanung) sind freie Mittel, Gebote, Prävention und die Übergabe der gewählten Folge. |
-| Bestrafung ausführen | `punishSequenceModule` verlangt eine vollständige Quote, Ausführungszeitpunkt, aktuellen Einstieg und den Bedarf des übergeordneten Plans. | `punishMaterialization` bindet die gewählte Variante. Quelle, Ziel und Zahlung nach jedem Schritt erneut prüfen. Eine verlorene Bindung geht an die Kampagne zurück. |
+| Bestrafung ausführen | `punishSequenceModule` übernimmt nur aktuelle Befehle mit vollständiger Auskunft der Engine und offenem Auftrag der Kampagne. | `immediatePunishOrder` bindet das Gebot oder die bezahlte Zielwahl. [Geprüft](#einzelabnahme-der-bestrafungsausführung) sind die gewählte Kartenfähigkeit, beide Auswahlfenster und der neue Auftrag nach einer Runner-Antwort. |
 | Virusdruck | `buildCorpVirusPressureSignals` berechnet die Wirkung. Nur als nützlich eingestufte Bereinigungen mit Markern kommen in die Auswahl. Eine Zahlung kann Unterstützung erfordern. | Vor der freien Wahl die zwingende Rettung bis zur Pflichtziehung abgrenzen. Freiwillige Bereinigung mit Aufschub und rechtzeitiger Wertung vergleichen. |
 | Zugabschluss | `admissibleCompletionCandidates` prüft das aktuelle Zugende und noch offene freiwillige Aktionen. `restrictedWindowCompletionCandidates` verlangt für den Verzicht die ausdrücklichen Ablehnungen der zuständigen Module. | Ende und Verzicht nur im aktuellen Fenster ausführen. Die Hand entscheidet über den anschließenden Pflichtabwurf. Eine rein mechanische Einzeloption kann bereits die Fensterauflösung übernehmen. |
 
@@ -1315,8 +1316,8 @@ Runner-Antworten sind Gegenproben.
 **Übergabe und Grenzen.** Der [Auftrag an die Ausführung](corp-plan-contracts.md#8-corpexecute_punish_sequence)
 enthält die Quellen in Reihenfolge, die Kosten, zulässige öffentliche
 Ziele und gegebenenfalls das Gebot. Nur der aktuell gebundene Schritt
-ist ausführbar. Das nächste Modul prüft insbesondere den Wegfall einer
-Bindung durch eine legale Antwort. Die Suche fragt weiterhin höchstens
+ist ausführbar. Die [Ausführung](#einzelabnahme-der-bestrafungsausführung)
+prüft die Bindung nach einer legalen Antwort. Die Suche fragt weiterhin höchstens
 acht Folgen mit bis zu sechs Schritten an. Ein [bedingter Schadenssieg](corp-plan-contracts.md#bedingter-sieg-durch-schaden-im-freien-vergleich)
 hat weiterhin keinen gemeinsamen Endpreis. Der kontrollierte Wechsel
 belegt die Ausführung, die Spielstärkefrage bleibt offen.
@@ -1324,6 +1325,47 @@ belegt die Ausführung, die Spielstärkefrage bleibt offen.
 **Prüfumfang.** 618 verschiedene Fälle aus 40 Dateien, die direkte
 Typprüfung von 36 Dateien sowie `corepack pnpm check:ai` und
 `corepack pnpm check:engine-source-structure` bestanden.
+
+### Einzelabnahme der Bestrafungsausführung
+
+**Abgenommen auf `7019cc7ae7`.** Die [Kampagne](#einzelabnahme-der-bestrafungsplanung)
+wählt den Auftrag. Der [Ausführer](corp-plan-contracts.md#8-corpexecute_punish_sequence)
+bindet die konkrete Kartenkopie mit ihrer Fähigkeit an den aktuellen
+Befehl. Ein unmittelbar folgendes Gebot oder eine Zielwahl gehört zu
+diesem Schritt. Spätere Schritte sind Prognosen. Nach einer Reaktion
+des Runners prüft die Kampagne, was noch bezahlbar ist und welche
+Wirkung es jetzt hätte. Oldboy und Maestro verwenden dieselbe Ausführung.
+
+**Zwei Abweichungen wurden behoben.** Bei *Außendienstbudget* genügte
+in der Vorauswahl die spielbare Karte. Vor der ersten Markierung war nur
+der Geldmodus legal. Dadurch rückte die Karte in der Prognose an die
+erste Stelle der Schadensfolge. Die Engine ließ den Geldmodus weiterhin
+ausschließlich als Einnahme zu. Jetzt prüft bereits die Vorauswahl die
+angebotene Fähigkeit. Bei *Stromnetzüberlastung* hatte die Kampagne den
+Verlust berechnet, die allgemeine Fensterauflösung die Ziele später erneut
+gewählt. Jetzt behält die Kampagne die bewerteten Positionen in Reihenfolge.
+Die Auswahl übernimmt genau diese Ziele aus dem aktuellen Angebot.
+
+| Gegenprobe | Ergebnis |
+| --- | --- |
+| [Trace und zwei Treffer](../../../packages/ai/src/simulation/corp-punish-alternatives.native.test.ts) | Im offenen Trace bieten beide Seiten null. Mit *Blutkatze* erhält der Runner eine Markierung. Beide Bots spielen wie angekündigt *Verbrannte Erde* für drei Credits und *Außendienstbudget* für zwei. Bei sieben Schaden gegen fünf Handkarten gewinnt die Corp mit einem verbleibenden Credit. Die Gebotswahl gehört zum Trace. Jeder Treffer erhält einen aktuellen Auftrag derselben Kampagne. |
+| [Gebot und Zahlung](../../../packages/ai/src/runtime/corp-punish-route-forced-trace-real-engine.test.ts) | In den geprüften verdeckten Traces steht das Gebot fest, bevor der Runner antwortet. Die Abbuchung erfolgt beim Aufdecken. Die Tests unterscheiden die Regeln für Gleichstand. Ein gesperrtes Gebot darf kein anderes Gebot auslösen. |
+| [Zielwahl](../../../packages/ai/src/runtime/corp-punish-route-power-grid-real-engine.test.ts) | Bei X gleich eins entfernen beide Bots die Hardware mit dem höheren sichtbaren Verlust, auch bei umgekehrter Reihenfolge. Bei X gleich zwei stimmt die Reihenfolge beider Ziele. Auch Maestros kontrollierte Wahl des kleineren X erreicht das Brett. Eine andere Quelle, ein gesperrtes oder ausgetauschtes Ziel und ein fehlender Auftrag stoppen die Pflichtauswahl. |
+| Zwei Exemplare von *Außendienstbudget* | Vier Credits und zwei Klicks reichen für zweimal drei Schaden. Die verdeckte Antwort ändert weder die erste Wahl noch die Sicht der Corp. Bei Verzicht bleiben zwei Handkarten. Die zweite Kopie gewinnt für zwei Credits. Spielt der Runner *Identitätsspender*, bleiben vier Karten. Der zweite Treffer bleibt legal, verliert aber den Sieganspruch. Beide Bots entwickeln stattdessen die Agenda. |
+
+**Was bereits stimmte.** Nach der tatsächlichen Schadensentscheidung
+erlischt der bisherige Auftrag in beiden Varianten. Die Kampagne bewertet
+die zweite Kopie mit den verbliebenen Mitteln und der sichtbaren Handgröße
+neu. Dieses Verhalten brauchte keine Änderung an den Prioritäten. Auch die
+[optionale Trace-Entscheidung](../../../packages/ai/src/runtime/incident-log.native.test.ts)
+bleibt ein eigener Schritt. Für die spätere Bewertung bleibt der Wert
+bedingten Schadens offen.
+
+**Prüfumfang.** 224 verschiedene Fälle aus 19 Dateien, die direkte
+Typprüfung von 24 Dateien und `corepack pnpm check:ai` bestanden.
+Die Gegenproben mit vorgegebenen Runner-Antworten und kontrollierter
+Auswahl prüfen den Vollzug und das deterministische Replay. Sie erlauben
+keine Aussage über die Spielstärke.
 
 ### Umstellung aller zehn Planmodule
 

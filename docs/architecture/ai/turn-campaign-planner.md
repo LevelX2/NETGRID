@@ -1472,6 +1472,16 @@ Platz. Maestro erhält ihre Kosten, Bedingungen und Wirkungsgrenzen.
 Bei einer Einnahme zählt der tatsächlich erreichte Bestand. Der
 mögliche spätere Schaden bleibt davon getrennt.
 
+Für die [Ausführung der Bestrafung](corp-plan-contracts.md#8-corpexecute_punish_sequence)
+gilt die aktuelle Bindung der Kampagne auch im unmittelbar geöffneten
+Gebots- oder Zielfenster. Der Ausführer überträgt den Betrag oder die
+gewählten Positionen in das passende Angebot der Engine. Bei einer
+unpassenden Pflichtauswahl greift der [Fehlerpfad](#85-fail-closed).
+Nach einer Runner-Antwort prüft die Kampagne am erreichten Brett
+erneut, ob die verbleibenden Quellen, Kosten und Wirkungen noch
+für einen Sieg reichen. Eine weiterhin legale Schadensaktion kann
+dabei ihren Sieganspruch verlieren und wieder mit der Wertung konkurrieren.
+
 Die [Vorschau](../../../packages/ai/src/plans/corp-position-search.ts)
 prüft nach einem bekannten Schritt über die [erreichte Stellung](../../../packages/ai/src/runtime/maestro-forecast.ts)
 auch die verbleibenden Bestrafungswege. Die Auskunft gilt genau für
