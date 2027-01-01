@@ -68,10 +68,11 @@ Für die Reihenfolge der Suche und den Umgang mit bedingter ICE-Abwehr
 ergeben die Gegenproben keine allgemeine Änderung. H bleibt die reguläre
 Suche. Die Spielstärke ist offen.
 
-**Modulüberarbeitung.** Beim [freien Nachzug](#freier-nachzug-im-handmodul)
-und bei der [Finanzierung verdeckter Kampagnen](#finanzierung-verdeckter-kampagnen)
-liefern die Module die Grundlagen für Maestros Vergleich. Oldboy behält
-seine Vorauswahl. Beide Änderungen gehören zu einem neuen Entwicklungsstand.
+**Modulüberarbeitung.** Beim [freien Nachzug](#freier-nachzug-im-handmodul),
+bei der [Finanzierung verdeckter Kampagnen](#finanzierung-verdeckter-kampagnen)
+und bei [Wertungsfristen](#wertungsfrist-und-fehlende-credits) liefern die
+Module die Grundlagen für Maestros Vergleich. Oldboy behält seine Vorauswahl.
+Diese Änderungen gehören zu einem neuen Entwicklungsstand.
 
 **Etappe 6 pausiert nach [Paar 53](#unterbrechungen-der-schlussprüfung).**
 Im Vergleich des heutigen H mit der Auswahl vor Etappe 2 sind
@@ -521,6 +522,45 @@ Beide Verläufe sind mit Engine und Replay geprüft. Für eine Simulation
 ohne dieses Fenster folgt daraus keine Aktivierung. Der mögliche
 Mehrertrag von einem Credit setzt vier Auszahlungen voraus. Ob der
 Einbau häufiger zum Sieg führt als der Nachzug, bleibt offen.
+
+### Wertungsfrist und fehlende Credits
+
+**Dritter Schritt der Modulüberarbeitung.** Das [Wertungsmodul](../../../packages/ai/src/corp/score/score-funding-windows.ts)
+berechnet für eingebaute und in HQ gehaltene Agenden, wie viele Klicks
+noch nötig sind, wann eine Wertung möglich ist und wie viele zusätzliche
+freie Credits die Frist retten könnten. In HQ kommt der Einbau hinzu.
+Eine Sperre im Einbauzug und die Zahl der noch möglichen Pflichtziehungen
+begrenzen die Frist. Die Verteidigung liefert die Abwehrkosten. Maestro
+entscheidet, wie viel der frühere Termin und die Liquidität wert sind.
+
+Früher entfiel der Liquiditätspreis für eine eingebaute Agenda, wenn
+die Vorschau das fehlende zweite Pflichtziehen als Hinderungsgrund
+meldete oder eine Pfändung ausstand. Ob vorhandenes Geld die Wertung
+noch ermöglichen würde, lässt sich gesondert berechnen.
+
+**[Kontrollstellung](../../../packages/ai/src/simulation/meister-bound-agenda.native.test.ts).**
+Die Corp hat drei Credits und einen Klick. Auf *Priorisierte Anforderung*
+liegen zwei von fünf Markern. In F&E bleibt eine Karte. Beim Run auf das
+Wertungsfort kostet der *Datenwall* einen Credit.
+
+- Maestro und Oldboy nehmen Geld. Nach dem vorgegebenen Run aktiviert
+  die Verteidigung den Datenwall. Nach dem letzten Pflichtziehen wählt
+  Maestro dreimal Entwicklung und wertet für drei Punkte.
+- Beim vorgegebenen Einbau der *Datenmaurer* bleiben nach derselben
+  Abwehr zwei Credits. Selbst bei Verzicht auf die Aktivierung der
+  Datenmaurer reichen sie nur für zwei Entwicklungen. Für die dritte
+  fehlt bei einem freien Klick genau ein Credit.
+- Mit einem Marker weniger fehlen vier Entwicklungen bei nur drei
+  Klicks. Mehr Geld hilft hier nicht. Mit zwei Markern und zwei Karten
+  in F&E kann die Corp dagegen im zweiten Folgezug werten. Werden
+  die nächsten vier verdienten Credits einbehalten, fehlen in dieser Variante
+  zwei Klicks. Ein bereits vorhandener zusätzlicher Credit genügt
+  dennoch, weil dann alle drei Entwicklungen bezahlt sind.
+
+Im Vergleich mit `4a4242b852` steigt in der ersten Stellung der Abstand
+zwischen Geld und Einbau von 26 auf 29 Bewertungspunkte. Der gewählte
+Befehl bleibt in allen vier Kontrollstellungen gleich. Das belegt eine
+präzisere Bewertung. Ein Spielstärkegewinn ist offen.
 
 ### Was sich seit der Modulprüfung geändert hat
 

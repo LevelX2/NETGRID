@@ -2392,7 +2392,7 @@ H trennt die sofortige Verpflichtung von später verdienbaren Credits.
    alle bedrohten Ziele. Dieselbe ICE-Instanz kostet nur einmal. Noch zu
    verdienende Credits dürfen diesen Schutz nicht finanzieren.
 2. Für jede installierte Agenda zählt der
-   [Finanzierungsplan](../../../packages/ai/src/simulation/corp-score-schedule.ts)
+   [Finanzierungsplan](../../../packages/ai/src/corp/score/score-funding-windows.ts)
    die noch nötigen Marken und die Geldklicks für den Fehlbetrag
    `max(0, Marken + Restreserve − freie Credits)`. Nur wenn dieser positiv
    ist, kommen die von der Engine ausgewiesenen einzubehaltenden Einnahmen
@@ -2405,6 +2405,8 @@ H trennt die sofortige Verpflichtung von später verdienbaren Credits.
    fortgeschrieben. Geld vor Entwicklung ist eine mögliche Aufteilung.
    Reicht es nicht, entfällt der Bonus in diesem Horizont. Eine spätere
    Wertung bleibt möglich. In HQ kommt der Aufwand für den Einbau hinzu.
+   [Fehlende Klicks und fehlende Credits](projekt-meister.md#wertungsfrist-und-fehlende-credits)
+   können durch einbehaltene Einnahmen voneinander abweichen.
 3. Vor einer Wertung im zweiten Folgezug prüft die
    [Schutzrechnung](../../../packages/ai/src/simulation/corp-score-windows.ts)
    zusätzlich einen Runner, der zunächst mit seinen Klicks sichtbares,

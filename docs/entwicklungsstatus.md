@@ -31,8 +31,10 @@ pairs will be retained on resumption.
 The [free draw comparison](architecture/ai/projekt-meister.md#freier-nachzug-im-handmodul)
 and [campaign funding](architecture/ai/projekt-meister.md#finanzierung-verdeckter-kampagnen)
 let Maestro compare a draw with an installation financed by the next
-basic credit action. The actual rez is decided separately. The paused
-comparison remains tied to its original playing policy.
+basic credit action. The actual rez is decided separately.
+[Agenda timing](architecture/ai/projekt-meister.md#wertungsfrist-und-fehlende-credits)
+now distinguishes missing credits from missing actions for installed and
+held agendas. The paused comparison remains tied to its original playing policy.
 
 ### Proper Engine
 

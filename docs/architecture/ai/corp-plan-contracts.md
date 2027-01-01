@@ -723,6 +723,26 @@ Fehlende Entwicklungsklicks lassen sich so nicht kaufen. Bei mehreren
 installierten Projekten oder einem bereits erreichbaren Termin entfällt
 dieser Zusatzpreis. Mehr Geld als benötigt bringt keinen Zusatzwert.
 
+Die [Fristberechnung von Score](../../../packages/ai/src/corp/score/score-funding-windows.ts)
+liefert für die einzelne Agenda in HQ und im Fort denselben Maßstab.
+Score trennt den Arbeitsaufwand für Einbau und Marker von der Zahl der
+Geldklicks nach Einbehalt. Ein Einbau mit Wertungssperre braucht mindestens
+einen freien Klick im ersten und einen erreichbaren zweiten Zug.
+Die Abwehr und die bedingte Restreserve sind vor der Berechnung des
+verfügbaren Betrags zu berücksichtigen.
+
+Bei installierten Agenden gibt `shortfall` die fehlenden Klicks an.
+`creditShortfall` nennt den kleinsten zusätzlich benötigten Bestand an
+freien Credits für eine Wertung innerhalb der verfügbaren Frist. Null
+bedeutet finanzierbar, `null` bedeutet, dass auch beliebig viel Geld
+nicht ausreicht. Die Rechnung zieht nur das nach Einbehalt nutzbare
+Grundgeld der nach Einbau und Entwicklung freien Klicks ab. Der
+[gemeinsame Vergleich](../../../packages/ai/src/simulation/corp-linear-comparison.ts)
+verwendet bei genau einem unerreichbaren installierten Projekt nur
+einen positiven Fehlbetrag in Credits für den Liquiditätspreis. Dies
+gilt auch bei nur einer verbleibenden Pflichtziehung. Für HQ bleibt
+der Schutz eines benötigten Forts eine eigene Voraussetzung.
+
 #### Aktivierung durch die nächste Wertung
 
 Bei genau einer Agenda in HQ oder im Spiel ergänzt H die

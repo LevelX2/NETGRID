@@ -1,7 +1,7 @@
+import { scoreFundingWindow } from "../corp/score/score-funding-windows";
 import type { CorpStrategicInput } from "../plans/corp-strategy-choice";
 import {
   accessBound,
-  fundingClicks,
   type ScoreSchedule,
 } from "./corp-score-schedule";
 
@@ -395,24 +395,26 @@ export function priceHeldAgenda(
   const install = 1;
   const gainDebt = facts.gainDebt ?? 0;
 
-  function horizon(shortfall: number) {
-    if ((budget === "reserved" && shortfall > 0) || !draws) return "none";
-    const effort = advance + install + shortfall;
-    if (!facts.delay && effort <= turns[0]!) return "next";
-    if (facts.delay && turns[0]! < install) return "none";
-    return draws >= 2 && effort <= turns[0]! + turns[1]! ? "second" : "none";
-  }
-  const nominal = horizon(fundingClicks(Math.max(0, -facts.balance), gainDebt));
-  const site = nominal === "second" ? siteQuote?.() : undefined;
+  const quote = (balance: number) =>
+    scoreFundingWindow({
+      advance,
+      placement: facts.delay ? "from_hq_delayed" : "from_hq",
+      balance,
+      clicks: turns,
+      draws,
+      gainDebt,
+    });
+  const horizon = (plan: ReturnType<typeof quote>) =>
+    budget === "reserved" && plan.funding ? ("none" as const) : plan.kind;
+  const nominal = quote(facts.balance);
+  const site = horizon(nominal) === "second" ? siteQuote?.() : undefined;
   const balance =
     facts.balance - (site?.status === "protected" ? site.extra : 0);
-  const funding = fundingClicks(Math.max(0, -balance), gainDebt);
-  const required = advance + install + funding;
-  const window = horizon(funding);
+  const plan = balance === facts.balance ? nominal : quote(balance);
+  const { funding, effort: required } = plan;
+  const window = horizon(plan);
   // A diagnostic at a fixed defense bill. The extra credit is not awarded.
-  const oneMoreCreditWindow = horizon(
-    fundingClicks(Math.max(0, -balance - 1), gainDebt),
-  );
+  const oneMoreCreditWindow = horizon(quote(balance + 1));
   const receipt = {
     cards,
     sampled,
@@ -425,6 +427,10 @@ export function priceHeldAgenda(
     funding,
     required,
     ...(site ? { site } : {}),
+    creditShortfall:
+      budget === "reserved" && plan.creditShortfall !== null
+        ? Math.max(0, -balance)
+        : plan.creditShortfall,
     scoreBlockedOnInstallTurn: facts.delay,
     nextClicks: turns[0]!,
     secondClicks: turns[1]!,
@@ -585,12 +591,9 @@ export function compareLinearEndings(
         ? demand(b)
         : b.agendas === 1 &&
             plan?.kind === "none" &&
-            !plan.gainDebt &&
-            plan.funding > 0 &&
-            plan.shortfall > 0 &&
-            plan.shortfall <= plan.funding &&
-            plan.reason === "outside_horizon"
-          ? b.free + plan.shortfall
+            plan.creditShortfall !== null &&
+            plan.creditShortfall > 0
+          ? plan.free + plan.creditShortfall
           : undefined;
       if (need !== undefined && need > 2) {
         // Below two the base buffer already prices liquidity. With no
