@@ -1,3 +1,4 @@
+import { projectedExitBoundary, type projectedCompletion } from "./corp-turn-completion";
 import {
   openVirusDeadline,
   type projectedVirusWindow,
@@ -64,6 +65,7 @@ type Move = Pick<
   clicksAfter: number;
   inactiveRoot?: true;
   ambushSetup?: true;
+  completion?: ReturnType<typeof projectedCompletion>;
   virusPressure?: ReturnType<typeof projectedVirusWindow>["window"];
   punishment?:
     | { status: "game_over" | "out_of_time" | "source_lost" | "unknown" }
@@ -98,6 +100,9 @@ type InspectPosition = (
   compareWithHold?: (review: InstallReview) => void,
 ) => string | null;
 export type PlanCheck = InspectPosition & {
+  completion?: (
+    ...position: Parameters<InspectPosition>
+  ) => ReturnType<typeof projectedCompletion>;
   virus?: (
     ...position: Parameters<InspectPosition>
   ) => ReturnType<typeof projectedVirusWindow>;
@@ -246,6 +251,7 @@ function followUps(n: Node, extra?: CorpTurnOption) {
   if (extra) targets.push({ source: extra.source, server: extra.server });
   return targets;
 }
+
 export const corpPositionSearchLimit = 24;
 // A full hand with competing central installations needs both the
 // cash route and the hand-reducing alternative.
@@ -668,6 +674,18 @@ export function positionOutlooks(
                     window: planCheck.punish(head.actionId, n.path, view),
                   }
                 : { status: "unknown" };
+    const reviewExit =
+      fairComparison &&
+      collection === "competition" &&
+      !q.terminal &&
+      view.own.clicks === 0;
+    const completion =
+      reviewExit &&
+      view.timingPoint === "corp_action.main" &&
+      view.activeSide === "corp" &&
+      !view.pendingChoice
+        ? planCheck?.completion?.(head.actionId, n.path, view)
+        : undefined;
     const balance = economyBalance(view.own);
     const steps: Move[] = [
       ...n.steps,
@@ -676,6 +694,7 @@ export function positionOutlooks(
         ...(inactiveRoot ? { inactiveRoot: true as const } : {}),
         ...(virusPressure ? { virusPressure: virusPressure.window } : {}),
         ...(punishment ? { punishment } : {}),
+        ...(completion ? { completion } : {}),
         // Keep the first setup step even if a later agenda displaces it.
         ...(preparesAmbush(after) && !n.steps.some((s) => s.ambushSetup)
           ? { ambushSetup: true }
@@ -1426,7 +1445,9 @@ export function positionOutlooks(
     const stop = q.terminal
       ? "game_over"
       : !view.own.clicks && !options.some((o) => o.rank === 0)
-        ? "turn_complete"
+        ? reviewExit
+          ? projectedExitBoundary(completion, q.runnerWindow)
+          : "turn_complete"
         : steps.length >= depth
           ? "depth_limit"
           : branches.length ||
@@ -1558,6 +1579,7 @@ export function positionOutlooks(
         stop,
         value: positionValue,
         position: {
+          ...(completion ? { completion } : {}),
           contributions,
           after,
           ...(agendaWindow ? { agendaWindow } : {}),

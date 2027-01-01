@@ -4,6 +4,10 @@ import {
 } from "../actions/restricted-install-window";
 import { currentLegalActionsById } from "../actions/current-legal-action";
 import type { Side } from "@netgrid/shared";
+import {
+  corpCompletionWindow,
+  expresslyDeclined,
+} from "./corp-turn-completion";
 import type { PlanAssessment, PriorityClaim } from "./plan-assessment";
 import type { PlanInstance, PlanProposal } from "./plan-kernel-types";
 import type {
@@ -31,6 +35,7 @@ const completionOffers = new WeakMap<PlanSchedulerContext, CompletionOffer>();
 type TurnCompletionState = {
   kind: "turn_completion";
   standardEndTurnActionIds: string[];
+  stateVersion?: number;
   restrictedWindow?: true;
   restrictedStop?: true;
   stopSourceId?: string;
@@ -51,6 +56,7 @@ export function createTurnCompletionPlanModule(side: Side): PlanModule {
         completionProposal(
           side,
           moduleId,
+          context.input.playerView.stateVersion,
           candidates.map((candidate) => candidate.actionId),
           (context.actionDispositions ?? []).map((entry) => entry.evidenceCode),
           candidates[0]?.semanticActionType ===
@@ -66,11 +72,16 @@ export function createTurnCompletionPlanModule(side: Side): PlanModule {
       ];
     },
     assess: (instance, context, portfolio) => {
-      const routeExists = completionCandidates(instance, context).length > 0;
+      const current = completionCandidates(instance, context);
+      const routeExists = current.length > 0;
       return completionAssessment(
         instance,
         routeExists,
         portfolio.executorInstanceId,
+        side === "corp" &&
+          current[0]?.semanticActionType === "turn_flow.end_turn"
+          ? corpCompletionWindow(context.input)
+          : undefined,
       );
     },
     materialize: (instance, _assessment, context) => {
@@ -167,6 +178,30 @@ function standardCompletionCandidates(context: PlanSchedulerContext) {
       actionsById.get(candidate.actionId),
     ),
   );
+  if (context.input.side === "corp") {
+    if (
+      standardOffers.length !== 1 ||
+      !corpCompletionWindow(context.input) ||
+      actionCandidates.length !== actionsById.size
+    )
+      return [];
+    const remaining = new Set(actionsById.keys());
+    for (const candidate of actionCandidates) {
+      if (
+        !remaining.delete(candidate.actionId) ||
+        candidate.actorSide !== "corp" ||
+        candidate.stateVersion !== context.input.playerView.stateVersion ||
+        candidate.actionType !== actionsById.get(candidate.actionId)!.type ||
+        (candidate !== standardOffers[0] &&
+          !expresslyDeclined(
+            candidate.actionId,
+            context.actionDispositions ?? [],
+          ))
+      )
+        return [];
+    }
+    return standardOffers;
+  }
   return standardOffers.length > 0 &&
     unresolvedVoluntaryActionIds(context).length === 0
     ? standardOffers
@@ -256,6 +291,11 @@ function completionCandidates(
   const candidates = admissibleCompletionCandidates(context, instance.side);
   if (candidates.length === 0) return candidates;
   const current = completionState(instance);
+  if (
+    instance.side === "corp" &&
+    current.stateVersion !== context.input.playerView.stateVersion
+  )
+    return [];
   if (current.restrictedStop) {
     const sequence = currentCorpRestrictedInstallSequence(
       context.input,
@@ -283,6 +323,7 @@ function completionCandidates(
 function completionProposal(
   side: Side,
   moduleId: PlanProposal["moduleId"],
+  stateVersion: number,
   standardEndTurnActionIds: string[],
   dispositionEvidenceCodes: string[],
   restrictedWindow: boolean,
@@ -319,6 +360,7 @@ function completionProposal(
     moduleState: {
       kind: "turn_completion",
       standardEndTurnActionIds,
+      ...(side === "corp" && { stateVersion }),
       ...(restrictedWindow && { restrictedWindow: true }),
       ...(stop && {
         restrictedStop: true,
@@ -355,6 +397,7 @@ function completionAssessment(
   instance: PlanInstance,
   routeExists: boolean,
   executorInstanceId: string | undefined,
+  window: ReturnType<typeof corpCompletionWindow>,
 ): PlanAssessment {
   const { restrictedWindow: pass, restrictedStop: stop } =
     completionState(instance);
@@ -389,7 +432,8 @@ function completionAssessment(
     feasibility: {
       currentRouteHeadPossible: routeExists,
       projectedActionCount: routeExists ? 1 : 0,
-      opponentCanReact: pass === true,
+      opponentCanReact:
+        pass === true || window?.transition === "engine_continuation",
       confidence: "rules_proven",
     },
     resourceGaps: [],
@@ -413,7 +457,10 @@ function completionAssessment(
     },
     blockers: [],
     withinClassValue: -10_000,
-    evidenceCodes: instance.evidenceRefs.map((entry) => entry.code),
+    evidenceCodes: [
+      ...instance.evidenceRefs.map((entry) => entry.code),
+      ...(window?.transition ? [`corp_turn_exit:${window.transition}`] : []),
+    ],
   };
 }
 

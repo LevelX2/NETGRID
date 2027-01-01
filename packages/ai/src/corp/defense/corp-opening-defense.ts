@@ -65,7 +65,9 @@ export function assessOpeningDefense(
   input: AiDecisionInput,
   scoreReserve: number,
 ): Assessment {
-  const end = input.legalActions.find((a) => a.type === "end_turn");
+  const end = input.legalActions.find(
+    (a) => a.type === "end_turn" && a.source === "game_rule",
+  );
   if (!end || input.side !== "corp" || input.playerView.own.clicks !== 0)
     return { known: false, reason: "missing_closing_window" };
   const projection = readCorpActionRiskProjection(input, end);

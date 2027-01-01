@@ -238,7 +238,7 @@ function privateResponsePossible(state: GameState, action: LegalAction) {
 function projectCorpActionRisk(
   state: GameState,
   action: LegalAction,
-  purpose: "risk" | "agenda" | "forecast",
+  purpose: "risk" | "agenda" | "forecast" | "comparison",
   sourceKnowledge?: ReadonlyMap<string, VisibleCard["definitionId"]>,
   collect?: (
     after: GameState,
@@ -252,7 +252,7 @@ function projectCorpActionRisk(
   // A forecast is a private planner view. Enriching a legal action's risk
   // payload here would also change the identity of unrelated plan candidates.
   const includeAgendaContinuations = purpose === "agenda";
-  const placement = purpose === "forecast";
+  const placement = purpose === "forecast" || purpose === "comparison";
   const binding = {
     schemaVersion: CORP_ACTION_RISK_VERSION,
     stateVersion: state.stateVersion,
@@ -325,14 +325,20 @@ function projectCorpActionRisk(
     projectedView.own.gripOrHq.every(
       (c) => c.known && c.type && c.type !== "agenda",
     ) &&
-    (action.type === "install_card" || action.type === "advance_card") &&
-    projectedView.servers.some((s) =>
-      s.root.some((c) => c.instanceId === action.source && c.type === "agenda"),
-    )
+    // The extended private forecast also needs the last money click or
+    // installation by another owner. Never extrapolate a later discard
+    // across unspent clicks or change the public action risk payload.
+    ((purpose === "comparison" && after.corp.clicks === 0) ||
+      ((action.type === "install_card" || action.type === "advance_card") &&
+        projectedView.servers.some((s) =>
+          s.root.some((c) => c.instanceId === action.source && c.type === "agenda"),
+        )))
   ) {
     runnerWindow = singleDiscardRiskWindow(after, _actions, knownAfter, placement);
   } else {
-    const end = _actions.find((item) => item.type === "end_turn");
+    const end = _actions.find(
+      (item) => item.type === "end_turn" && item.source === "game_rule",
+    );
     const closing = end
       ? projectCorpActionRisk(
           after,
@@ -712,7 +718,9 @@ function singleDiscardRiskWindow(
 ): CorpRunnerWindowRiskProjection {
   const pending = { complete: false, reason: "pending_resolution" } as const;
   const boundary = { complete: false, reason: "information_boundary" } as const;
-  const end = actions.find((a) => a.type === "end_turn");
+  const end = actions.find(
+    (a) => a.type === "end_turn" && a.source === "game_rule",
+  );
   if (!end || turnExitMayTriggerResponse(state)) return pending;
   const close = applyAction(
     state,
@@ -987,7 +995,9 @@ export function createCorpTurnForecast(
   return {
     version,
     wait() {
-      const end = current().find((a) => a.type === "end_turn");
+      const end = current().find(
+        (a) => a.type === "end_turn" && a.source === "game_rule",
+      );
       if (!end) return { complete: false, reason: "no_native_end_turn" };
       const q = projectCorpActionRisk(state, end, "forecast");
       if (!q) throw Error("corp_turn_forecast:timing");
@@ -1029,7 +1039,7 @@ function branch(
   const q = projectCorpActionRisk(
     state,
     action,
-    "forecast",
+    includeIncome ? "comparison" : "forecast",
     knowledge,
     (after, actions, known) => {
       terminal = after.winner !== null;

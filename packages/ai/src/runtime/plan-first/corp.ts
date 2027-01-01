@@ -707,6 +707,7 @@ function corpTransientPlanSignals(
 function corpExactExecutableNonEconomyPlanOwnsAction(
   domain: CorpPlanDomain,
   candidate: ActionSemanticCandidate,
+  defenseActions?: ReadonlySet<string>,
 ): boolean {
   return (
     domain.virusPressure.some(
@@ -716,9 +717,11 @@ function corpExactExecutableNonEconomyPlanOwnsAction(
         signal.stateVersion === candidate.stateVersion &&
         signal.actionId === candidate.actionId,
     ) ||
-    domain.defenseNeeds.some((signal) =>
-      corpDefenseSignalOwnsAction(signal, candidate.actionId),
-    ) ||
+    (defenseActions
+      ? defenseActions.has(candidate.actionId)
+      : domain.defenseNeeds.some((signal) =>
+          corpDefenseSignalOwnsAction(signal, candidate.actionId),
+        )) ||
     domain.scoreProjects.some(
       (signal) =>
         signal.feasible &&

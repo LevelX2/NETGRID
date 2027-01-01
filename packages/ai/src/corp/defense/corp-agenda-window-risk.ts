@@ -242,7 +242,9 @@ export function corpPersistentRezTerminalReserveAfterAction(
     )
   )
     return undefined;
-  const wait = [...actions.values()].find((a) => a.type === "end_turn");
+  const wait = [...actions.values()].find(
+    (a) => a.type === "end_turn" && a.source === "game_rule",
+  );
   if (
     !wait ||
     !hasCorpActionRiskProjection(input, wait) ||
@@ -811,7 +813,9 @@ function assessBudget(
     reason,
   });
   if (view.activeSide === "corp") {
-    const end = input.legalActions.find((action) => action.type === "end_turn");
+    const end = input.legalActions.find(
+      (action) => action.type === "end_turn" && action.source === "game_rule",
+    );
     if (!end) return unknown("missing_native_wait_window");
     const closing = readCorpActionRiskProjection(input, end);
     if (!closing.complete && !closing.runnerWindow)
