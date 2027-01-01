@@ -70,6 +70,7 @@ Erkennung. Insbesondere fehlt dort `runner.bad_publicity_pressure`.
 | `flatline` | Korp-Sieg über Schaden oder negatives Handlimit. Eigenschaden des Runners kann ebenfalls dazu führen. | Schaden gleich Handbestand leert die Hand. [Negatives Limit bei der Abwurfprüfung](../../../../packages/engine/src/game/engine-runtime-internal/turn-end-runtime-resolvers.ts) in `startDiscardPhase` ist ein eigener Fall. |
 | `obligation_debt_unpaid` | Risiko einer aktiven Korp-Verpflichtung aus ACME Savings and Loan. | Der Runner gewinnt bei [Zahlungsausfall am Zugende](../../../../packages/engine/src/game/engine-runtime-internal/turn-end-runtime-resolvers.ts) in `resolveCorpObligationEndOfTurn`. Die gegnerische Verpflichtung darf er nicht voraussetzen. |
 | `nevinyrral_left_play` | Risiko der Korp und bedingte Gelegenheit für den Runner. | [Gerezztes Nevinyrral verlässt das Spiel](../../../../packages/engine/src/game/state/zone-mutation.ts). Ein Eintrag im Deck genügt nicht. |
+| `card_effect` | Risiko des Runners durch Loan from Chiba. | Die Korp gewinnt, wenn der Runner die [Zahlung beim Verlassen des Spiels](../../../../packages/engine/src/ability-engine/effect-families/credit-effects.ts) nicht leisten kann. |
 | `unknown` | Ungeklärtes Spielende. | Keine strategische Zuordnung daraus ableiten. |
 
 Für die Zuordnung getrennt prüfen, wie Zugang, Auslöser und

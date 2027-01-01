@@ -47,6 +47,8 @@ export function resultReasonLabel(reason: string, winner?: Winner): string {
       return "Runner flatlined";
     case "corp_deck_empty":
       return "Korp kann nicht mehr ziehen";
+    case "card_effect":
+      return "Karteneffekt";
     case "forfeit":
       return "Aufgabe";
     case "action_limit_reached":

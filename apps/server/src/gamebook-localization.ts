@@ -1,3 +1,5 @@
+import type { ApiGameResultReason } from "@netgrid/shared";
+
 export const GAMEBOOK_LOCALES = ["de", "en", "fr"] as const;
 
 export type GamebookLocale = (typeof GAMEBOOK_LOCALES)[number];
@@ -50,7 +52,7 @@ export type GamebookMessages = {
   credits(runner: number, corp: number): string;
   finalScore(runner: number, corp: number): string;
   winner(side: GamebookSide | "draw", displayName?: string): string;
-  resultReason(reason: string): string;
+  resultReason(reason: ApiGameResultReason): string;
   runAction(server: string): string;
   installAction(title: string): string;
   playAction(title: string): string;
@@ -111,15 +113,18 @@ const DE_GAMEBOOK_MESSAGES: GamebookMessages = {
     side === "draw"
       ? "Unentschieden"
       : `${displayName ?? ""} als ${side === "corp" ? "Korp" : "Runner"}`.trim(),
-  resultReason: (reason) => {
-    if (reason === "agenda_points") return "Agenda-Ziel";
-    if (reason === "bad_publicity_7") return "7 Bad Publicity";
-    if (reason === "corp_deck_empty") return "Korp-Deck leer";
-    if (reason === "flatline") return "Flatline";
-    if (reason === "forfeit") return "Aufgabe";
-    if (reason === "time_expired") return "abgelaufene Spielerzeit";
-    return "Unentschieden";
-  },
+  resultReason: (reason) =>
+    ({
+      agenda_points: "Agenda-Ziel",
+      bad_publicity_7: "7 Bad Publicity",
+      corp_deck_empty: "Korp-Deck leer",
+      flatline: "Flatline",
+      card_effect: "Karteneffekt",
+      forfeit: "Aufgabe",
+      time_expired: "abgelaufene Spielerzeit",
+      draw: "Unentschieden",
+      unknown: "nicht erfasst",
+    } satisfies Record<ApiGameResultReason, string>)[reason],
   runAction: (server) => `Run auf ${server}`,
   installAction: (title) => `${title} installieren`,
   playAction: (title) => `${title} spielen`,
@@ -183,15 +188,18 @@ const EN_GAMEBOOK_MESSAGES: GamebookMessages = {
     side === "draw"
       ? "Draw"
       : `${displayName ?? ""} as ${side === "corp" ? "Corp" : "Runner"}`.trim(),
-  resultReason: (reason) => {
-    if (reason === "agenda_points") return "agenda-point target";
-    if (reason === "bad_publicity_7") return "7 bad publicity";
-    if (reason === "corp_deck_empty") return "empty Corp deck";
-    if (reason === "flatline") return "flatline";
-    if (reason === "forfeit") return "forfeit";
-    if (reason === "time_expired") return "player time expired";
-    return "draw";
-  },
+  resultReason: (reason) =>
+    ({
+      agenda_points: "agenda-point target",
+      bad_publicity_7: "7 bad publicity",
+      corp_deck_empty: "empty Corp deck",
+      flatline: "flatline",
+      card_effect: "card effect",
+      forfeit: "forfeit",
+      time_expired: "player time expired",
+      draw: "draw",
+      unknown: "not recorded",
+    } satisfies Record<ApiGameResultReason, string>)[reason],
   runAction: (server) => `Run on ${server}`,
   installAction: (title) => `Install ${title}`,
   playAction: (title) => `Play ${title}`,
@@ -255,15 +263,18 @@ const FR_GAMEBOOK_MESSAGES: GamebookMessages = {
     side === "draw"
       ? "Égalité"
       : `${displayName ?? ""} en tant que ${side === "corp" ? "Corp" : "Runner"}`.trim(),
-  resultReason: (reason) => {
-    if (reason === "agenda_points") return "objectif de points de projet";
-    if (reason === "bad_publicity_7") return "7 points de mauvaise publicité";
-    if (reason === "corp_deck_empty") return "paquet de la Corp vide";
-    if (reason === "flatline") return "flatline";
-    if (reason === "forfeit") return "abandon";
-    if (reason === "time_expired") return "temps de jeu écoulé";
-    return "égalité";
-  },
+  resultReason: (reason) =>
+    ({
+      agenda_points: "objectif de points de projet",
+      bad_publicity_7: "7 points de mauvaise publicité",
+      corp_deck_empty: "paquet de la Corp vide",
+      flatline: "flatline",
+      card_effect: "effet de carte",
+      forfeit: "abandon",
+      time_expired: "temps de jeu écoulé",
+      draw: "égalité",
+      unknown: "non enregistré",
+    } satisfies Record<ApiGameResultReason, string>)[reason],
   runAction: (server) => `Piratage de ${server}`,
   installAction: (title) => `Installer ${title}`,
   playAction: (title) => `Jouer ${title}`,

@@ -81,6 +81,9 @@ describe("gamebook localization contract", () => {
     expect(messages.gainsCredits("runner", 2)).toContain(expected.runnerEffect);
     expect(messages.gainsCredits("corp", 3)).toContain(expected.corpEffect);
     expect(messages.resultReason("agenda_points")).not.toBe("");
+    expect(messages.resultReason("unknown")).not.toBe(
+      messages.resultReason("draw"),
+    );
     expect(messages.unknownEvent("", "custom_event")).toContain("custom_event");
   });
 });

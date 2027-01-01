@@ -52,7 +52,7 @@ function loserToWinner(side: Side): Winner {
 export function loseGame(
   state: GameState,
   side: Side,
-  reason: GameEndReason = "unknown",
+  reason: GameEndReason,
 ): Winner {
   const winner = loserToWinner(side);
   state.winner = winner;

@@ -183,6 +183,11 @@ export function publicMatchConclusion(
       label: "Sieg durch 7 Bad Publicity der Korp",
       compactLabel: "Bad Publicity",
     },
+    card_effect: {
+      kind: "card_effect",
+      label: "Sieg durch einen Karteneffekt",
+      compactLabel: "Karteneffekt",
+    },
     draw: {
       kind: "draw",
       label: "Unentschieden",

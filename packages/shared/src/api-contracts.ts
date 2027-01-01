@@ -190,6 +190,7 @@ export type ApiGameResultReason =
   | "bad_publicity_7"
   | "corp_deck_empty"
   | "flatline"
+  | "card_effect"
   | "draw"
   | "forfeit"
   | "time_expired"
