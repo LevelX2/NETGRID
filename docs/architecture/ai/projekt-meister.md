@@ -16,7 +16,11 @@ Nach einem [freien Geldklick](#sofortige-wertung-nach-freiem-einkommen)
 erreicht die sofortige Wertung auch ohne Zeitdruck auf HQ den Vergleich.
 Bei [Golden Loop 5](#beschleunigung-beim-behalten-der-agenda) erkennt
 Maestro die beschleunigte Wertung aus HQ und behält die Agenda.
-Offen bleiben insbesondere der [Rez für HQ bei 72](#alle-credits-für-den-schutz-von-hq)
+Die [17 Credits für HQ bei 72](#alle-credits-für-den-schutz-von-hq)
+verteuerten den Zugriff und erschwerten einen anschließenden Run auf
+F&E. Ein Fehler im gespielten Fall ist nicht belegt. Bei bekannter
+Agenda in HQ kann derselbe Rez einen Wertungstermin kosten.
+Offen bleiben insbesondere die [fünf Fälle aus TRQ 12](#fünf-prüfstellungen-aus-trq-12)
 und die beiden [BBS-Fälle](#zusätzliche-prüfungen-für-modulübergreifende-zugfolgen).
 
 Auf die [Bestandsaufnahme](#bestandsaufnahme-der-zehn-module) folgten
@@ -1642,13 +1646,13 @@ die bewerteten Alternativen und die ausgeführte Folge festhalten.
    Folgezug prüfen. Einbau, Operation, Zielwahl und Entwicklung müssen
    zusammen bezahlbar sein. Das Risiko bis zum Folgezug für beide Orte
    getrennt ausweisen.
-3. **Mittel · Gesamtes Guthaben für HQ.** Bei [Entscheidung 72](#alle-credits-für-den-schutz-von-hq)
-   Rez und Verzicht bei identischer sichtbarer Lage prüfen. Den Preis
-   des günstigsten Durchbruchs, drohende Programmverluste, den Schutz bei
-   weiteren Runs und die verbleibenden eigenen Möglichkeiten getrennt
-   ausweisen. Als Gegenproben getrennt eine Handkarte in HQ durch eine Agenda
-   ersetzen, den passenden Brecher entfernen oder der Corp nach dem
-   Rez eine Reserve lassen. Die stärkere Wahl bleibt eine Bewertungsfrage.
+3. **Gesamtes Guthaben für HQ · [geprüft, Wahl beibehalten](#alle-credits-für-den-schutz-von-hq).**
+   Bei Entscheidung 72 blieben Rez und Verzicht mit demselben
+   sichtbaren Ausgangspunkt vergleichbar. Die Gegenproben trennen
+   den Preis für den Zugang, Programmverluste, spätere Runs und eigene
+   Wertungen. Bei der weiteren Bewertung den Fall mit bereits bekannter
+   Agenda in HQ gesondert betrachten. Die Verteidigung berücksichtigt
+   bislang nur die gebundene Wertungsreserve installierter Agenden.
 
 Für die Abnahme zählt, dass die geprüften Wege mit ihren Bedingungen
 und Kosten vergleichbar sind. Bei der späteren Bewertung prüfen, ob ein
@@ -4943,21 +4947,116 @@ offen.
 
 #### Alle Credits für den Schutz von HQ
 
-**Zug 24, Entscheidung 72.** Ohne Agenda in HQ bezahlte Maestro alle
-17 Credits für *Colonel Failure*. Die [Verteidigung](../../../packages/ai/src/corp/defense/defense-rez-discovery.ts#L373)
-begründete den Rez mit den Kosten des Durchbruchs
-(`exact_resource_exchange`). Der Runner kam mit *Loony Goon* durch.
+**Urteil zu Entscheidung 72 auf `5e9c9bfc96`.** Ich würde den Rez in
+dieser Stellung beibehalten. Bei 3:4 lag keine Agenda in HQ und es war
+der letzte Runner-Klick. *Oberst Fehlschlag* konnte den Zugriff mit
+dem sichtbaren *Irren Schläger* und 14 Runner-Credits nicht verhindern.
+Für den Zugang musste der Runner aber Geld oder Programme aufgeben. Der tatsächlich
+bezahlte Preis erschwerte im nächsten Zug einen Doppelzugriff auf F&E.
+Die Corp gab dafür erhebliche eigene Möglichkeiten auf. Die stärkere
+Wahl über ganze Partien bleibt offen.
 
-| Gegenüberstellung | Zahlung und Folge |
-| --- | --- |
-| Günstigster Zugang in der Nachprüfung | Sechs für Stärke und zwei für die Run-Ende-Routinen. Mit einem Credit vom *Corolla Speed Chip* bleiben sieben normale Credits zu zahlen. Die drei Routinen zum Zerstören von Programmen bleiben dabei ungeblockt. |
-| Tatsächlicher Durchbruch | Der Runner brach alle fünf Routinen. Er zahlte zehn normale Credits und einen vom Chip. Beim Zugriff stieg sein Guthaben von vier auf fünf. |
-| Vorgegebener Verzicht auf den Rez | Die Engine bestätigte 17 verbleibende Corp-Credits bis zur nächsten Entscheidung des Runners. Dessen weiterer Weg ist offen. |
+**Was Maestro entschied.** Die [Verteidigung](../../../packages/ai/src/corp/defense/defense-rez-discovery.ts#L373)
+wählte auch mit dem gespeicherten Planstand und umgekehrter
+Angebotsreihenfolge den Rez. Die [Durchbruchsrechnung](../../../packages/ai/src/runtime/corp-exact-ice-rez-route.ts#L1033)
+meldete vor und nach der Zahlung Zugang mit Wahrscheinlichkeit 1 bei
+gezieltem Angriff und sieben normale Credits als Mindestpreis
+(`exact_resource_exchange`). Ein dauerhaftes ICE kann
+[wiederholt Kosten verursachen](corp-plan-contracts.md#L5902).
+Die [Reserveprüfung](../../../packages/ai/src/corp/defense/corp-defense-score-reserve.ts#L378)
+ergab weder einen weiteren Run in diesem Zug noch eine konkurrierende
+Wertungsreserve. Schon das genügte für die Zahlung. Die Folgen für F&E
+im nächsten Zug hat Maestro bei dieser Wahl nicht vorausberechnet.
 
-Das aktive ICE blieb als Schutz für spätere Runs liegen. Die Corp ging
-ohne Geld in Zug 25. Die dort gezogenen *KI-Sicherheitsdirektoren* waren
-bei 72 unbekannt. Die verpasste Wertung bei 74 war selbst mit null
-Startcredits möglich. Ob sich der Rez lohnte, bleibt offen.
+**Historischer Zustand und Gegenwege.** Die Engine bestätigte beide
+Angebote ab Version 156 mit demselben StateHash `fnv1a:b102f4c5`.
+Nach dem Rez blieben null Credits, beim Verzicht 17. Beide Wege ließen
+den Zufallszähler auf 152 und übergaben an den Runner. Nur der Rez und
+der vollständige Durchbruch sind gespielt. Die weiteren Verläufe stammen
+aus einer getrennten Engine-Prüfstellung mit der damaligen ICE-Anordnung,
+den beiden Punktebereichen, der Corp-Hand und der sichtbaren Ausrüstung.
+Beim Zugriff auf HQ zahlt der Runner in diesen Zweigen nichts zusätzlich.
+*Karl de Veres, Konzernlakei* bringt bei Erfolg einen Credit.
+
+| Antwort auf den Run | Eigene Credits des Runners bezahlt | Programme danach | Runner-Credits nach dem Zugriff |
+| --- | ---: | --- | ---: |
+| Verzicht auf Rez | 0 | alle drei | 15 |
+| Rez, nur beide Run-Ende-Routinen brechen | 7 | keine | 8 |
+| Rez, zusätzlich zwei Programme vor dem Zerstören schützen | 9 | *Korrosion* und *Codeknacker* | 6 |
+| Rez, alle fünf Routinen brechen wie in der Partie | 10 | alle drei | 5 |
+
+Der Runner zahlte sechs Credits für Stärke und einen je gebrochener
+Routine. Der *Corolla-Beschleunigerchip* trägt jeweils einen Credit
+bei. Die Corp wählte die zu zerstörenden Programme selbst. Ohne
+*Irren Schläger* stoppte der Rez den Run. Mit ihm lag die Grenze bei
+sieben normalen Credits. Bei sechs blieb der Zugriff verwehrt.
+
+**Folgeangriffe bei unveränderter Abwehr.** In der Partie nahm der
+Runner im nächsten Zug zweimal zwei Credits aus dem *Kurzzeitvertrag*
+und griff zwei Nebenforts an. Bis Spielende folgte kein weiterer Run
+auf HQ oder F&E. Die folgenden Angriffe sind vorgegeben.
+
+- Vor F&E kosten *Geisterinquisition* und *Fels ist stark* zusammen
+  elf Credits für die beiden passenden Brecher. Der Chip hilft hier
+  nicht. Mit fünf Credits, zwei Entnahmen und einem Geldklick erreichte
+  der Runner vor seinem letzten Klick nur zehn. Die Engine stoppte den
+  Run. Nach dem Rez-Verzicht reichten die 15 Credits sofort für den
+  Zugriff auf zwei Karten mit der *F&E-Schnittstelle*. Auch mit Rez
+  gelang das nach drei Vorbereitungsklicks, wenn der Runner zuvor den
+  *Irren Schläger* verlor und mit sechs statt fünf Credits begann.
+- Vor HQ blieb das ICE aktiv. Mit fünf Credits scheiterte der sofortige
+  erneute Angriff. Eine Entnahme reichte für den Zugang unter Verlust
+  aller drei Programme. Mit drei Vorbereitungsklicks und dem erneuerten
+  Chip blieb die gesamte Ausrüstung erhalten. Nach Verzicht konnte die
+  Corp die 17 Credits bei einem späteren HQ-Run noch ausgeben, sofern
+  sie das Geld behielt. In dieser Probe nahm die Corp vor dem Einbau
+  einen Credit und behielt nach der Wertung alle 17. Der Runner kam
+  mit 15 Credits sofort ohne Programmverlust hindurch.
+
+**Die Gegenleistung für 17 Credits.** Mit den tatsächlich gezogenen
+*KI-Sicherheitsdirektoren* wertete der heutige Maestro in beiden
+Nachstellungen frei. Nach dem Rez brauchte er erst einen Geldklick
+und endete bei null Credits und null Klicks. Beim Verzicht blieben
+direkt nach der Wertung 16 Credits und ein Klick. Die
+[verpasste Wertung bei 74](#sofortige-wertung-nach-freiem-einkommen)
+hatte eine eigene Ursache.
+
+Die Pflichtkarte war bei 72 unbekannt. Aus dem eigenen Deck und den
+bekannten Orten ergaben sich unter 23 Karten in F&E noch fünf
+*KI-Sicherheitsdirektoren*, drei *Genetikpionier-Abwerbungen* und drei
+*Führungskräfte-Extraktionen*. Bei unveränderter Hand und den gezeigten
+Grundaktionen samt *Systematischem Stellenabbau* blieben mit null
+Credits nur die fünf Ein-Marker-Agenden sofort wertbar. Nach Verzicht
+waren es alle elf. Die Reihenfolge in F&E floss nicht in die Wahl ein.
+
+**Gegenprobe mit bekannter Agenda.** Ersetzt man nur den zweiten
+*Oberst Fehlschlag* in HQ durch eine *Genetikpionier-Abwerbung* oder
+eine *Führungskräfte-Extraktion*, zahlen Oldboy und Maestro weiterhin
+17. In einer getrennten Fortsetzung blieb die Agenda beim Zugriff in
+HQ und die Pflichtkarte war ein ICE. Nach Verzicht wertete Maestro
+selbst für zwei beziehungsweise sechs Credits. Nach Zahlung spielte
+er in beiden Fällen zwei *Niederlassungen Chicago* mit einem Nachzug
+dazwischen und erzielte keinen Punkt. Mit 23 Corp-Credits blieb die
+Wahl bei 72 gleich. Die sechs übrigen Credits reichten auch für die
+beschleunigte Wertung einer nachgezogenen *Führungskräfte-Extraktion*.
+Mit fünf übrigen Credits scheiterte diese Folge am letzten Marker.
+
+**Grenze der Bewertung.** Die [Wertungsreserve im Run](../../../packages/ai/src/corp/score/score-project-signals.ts#L236)
+beruht auf einer installierten Agenda mit Engine-Nachweis. Eine
+bekannte Agenda in HQ bindet so noch kein Geld. Für den ursprünglichen
+Fall ist kein Regel-, Kosten- oder Ausführungsfehler belegt. Ein
+pauschaler Verzicht bei offenem HQ würde auch den nachgewiesenen
+Druck auf die Programme und F&E aufgeben. Für die spätere Bewertung
+bleibt zu prüfen, wann der Verlust einer bereits sichtbaren
+[Wertung aus HQ](#beschleunigung-beim-behalten-der-agenda) schwerer
+wiegt. Dabei den bloßen Zugang und den Zugang mit erhaltener Ausrüstung
+getrennt vergleichen.
+
+Die isolierten Nachstellungen mit *Golden Loop* und *R&D Express*
+bestanden einschließlich Replay und StateHash. 13 gezielte Tests zu
+[Rez und Durchbruch](../../../packages/ai/src/runtime/corp-exact-ice-rez-route.test.ts)
+sowie [Zugriff und Schutz](../../../packages/ai/src/corp/defense/defense-protection-review.native.test.ts)
+bestanden ebenfalls. Die Spielweise blieb unverändert.
 
 #### Weitere Kontrollen aus Golden Loop
 
