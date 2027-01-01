@@ -4,6 +4,7 @@ import { compareFundedDefense, type DefenseComparison } from "./corp-funded-wind
 import { drawInventory } from "../corp/hand-management/stock-draw-terms";
 import { beatsHeldDraw, compareStockIncome, preparedHand, reviewHandDraws } from "./corp-hand-outlook";
 import { assessRootPlacement } from "../corp/defense/root-placement-value";
+import { openVirusDeadline } from "../corp/virus-pressure/virus-outlook";
 import type { CorpTurnForecast, CorpTurnStep } from "@netgrid/engine";
 import { isRemoteServerId, type AiDecisionInput, type LegalAction } from "@netgrid/shared";
 import { currentLegalActionsById } from "../actions/current-legal-action";
@@ -75,6 +76,7 @@ import {
   holdSiteQuote,
   type HoldWindows,
 } from "./corp-agenda-hq";
+import { heldScoreOperations } from "../corp/score/score-placement";
 import { scoreDelayOnInstall } from "../corp/score/score-alternatives";
 import { fixedIncome } from "./corp-funding-paths";
 import {
@@ -293,6 +295,9 @@ function finalClick(
       }
       if (
         move.type === "gain_credit" ||
+        (independentActions &&
+          entries[i]!.option.virusPressure?.responses.length &&
+          root?.known) ||
         (independentActions && root?.known && root.activation === "payout") ||
         (move.type === "advance_card" &&
           existing.some((p) => p.id === move.source) &&
@@ -488,6 +493,9 @@ export function compareFinalAgendaPlans(
             held.input.playerView.agendaPointsToWin - end.view.own.agendaPoints,
           ),
           advance: kept.holdTerms.advance,
+          operations: scoreHorizon
+            ? heldScoreOperations(kept.holdTerms.current)
+            : [],
           delay,
           turns: kept.holdTerms.turns,
           draws,
@@ -640,12 +648,13 @@ export function planPriceSlots(
       // Runner's credits, hand or rig. Keep its slot without vetoing siblings.
       const effect = punish?.route?.outcome;
       if (
-        effect &&
-        (effect.creditsLost > 0 ||
-          effect.damage > 0 ||
-          effect.hardwareLost > 0 ||
-          effect.tags > 0 ||
-          outlook?.stop !== "turn_complete")
+        (independentActions && options[index]!.punishment?.affectsRunner) ||
+        (effect &&
+          (effect.creditsLost > 0 ||
+            effect.damage > 0 ||
+            effect.hardwareLost > 0 ||
+            effect.tags > 0 ||
+            outlook?.stop !== "turn_complete"))
       ) {
         unpricedEffect = true;
         return;
@@ -667,6 +676,7 @@ export function planPriceSlots(
         independentActions &&
         outlook &&
         (outlook.limited ||
+          (outlook.stop === "turn_complete" && openVirusDeadline(outlook.steps)) ||
           (outlook.stop !== "turn_complete" && outlook.stop !== "game_over") ||
           (outlook.stop === "turn_complete" &&
             (!outlook.after.attack ||
@@ -1160,7 +1170,8 @@ export function preparePlanCompetition(
       ).filter(
         ({ outlook }) =>
           !independentActions ||
-          !outlook.steps.some((step) => step.ambushSetup),
+          (!outlook.steps.some((step) => step.ambushSetup) &&
+            !openVirusDeadline(outlook.steps)),
       );
       const first = slots.map((i) => facts.alternatives[i]!);
       const offers = [

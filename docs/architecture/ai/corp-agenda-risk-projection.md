@@ -63,11 +63,13 @@ Auflösungen schließen die vollständige Projektion ausdrücklich aus. Der
 Vertrag meldet die Informations- beziehungsweise Auflösungsgrenze. Er
 veröffentlicht keine hypothetisch gezogenen Karten und keine Ersatzwerte.
 
-Eine eng begrenzte Abwurfsituation lässt sich für die Risikobewertung
-vollständig auflösen. Bleibt nach Installation oder Entwicklung einer
-Agenda genau eine Karte Überhang und enthält HQ ausschließlich bekannte
-Nicht-Agenden, führt die Engine für jede einzelne Abwurfoption das
-Zugende und die Abwurfwahl unter den aktuellen Regeln aus. Nur wenn
+Nach Installation oder Entwicklung einer Agenda prüft die Engine bei
+genau einer Karte Überhang und ausschließlich bekannten Nicht-Agenden
+im HQ jede einzelne Abwurfoption. Die private erweiterte Zugvorschau
+prüft dies bei null verbleibenden Klicks auch nach anderen Schritten,
+etwa Grundgeld oder einem ICE-Einbau. Diese Erweiterung bleibt auf
+die Vorschau beschränkt. Für jede Option führt die Engine Zugende und
+Abwurf unter den aktuellen Regeln aus. Nur wenn
 alle Optionen ohne Zufall oder neues Wissen im gleichen Runnerfenster
 enden und sich ausschließlich die abgelegte Karte in HQ und Archiv
 unterscheidet, darf eine repräsentative Sicht den Schutz belegen.
@@ -1093,6 +1095,8 @@ Fortsetzungen verwenden. Bei der Zugwahl teilen sich Zustands- und
 Aktionsfingerprint die einmal kanonisch aufbereitete Angebotsliste.
 Die KI bewertet weiterhin alle bisherigen Varianten.
 [Risikoprojektion](../../../packages/engine/src/game/view/corp-action-risk-projection.ts) ·
+[Zugvorschau](../../../packages/engine/src/game/view/corp-turn-forecast.ts) ·
+[Zugabschluss](../../../packages/engine/src/game/view/corp-turn-completion-quote.ts) ·
 [Planungskennungen](../../../packages/ai/src/plans/turn-planning-contracts.ts)
 
 In allen zwölf Ausgangsstellungen stimmten die vollständige KI-Eingabe,

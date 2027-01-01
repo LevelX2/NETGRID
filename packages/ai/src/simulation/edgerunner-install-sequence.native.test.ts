@@ -137,7 +137,7 @@ it("regular setup reaches exact P33 V8 and must decide a current bound Corp acti
   const f = regularFixture(),
     s = f.closed;
   expect(s.stateVersion).toBe(8);
-  expect(hashState(s)).toBe("fnv1a:7ec6fb20");
+  expect(hashState(s)).toBe("fnv1a:102a0cbc");
   const offers = getLegalActions(s, "corp");
   expect(offers).toHaveLength(10);
   expect(
@@ -342,7 +342,7 @@ it("real catalog P33 V7 and a true grant stop versus paid interleave", () => {
   const rp = passRestrictedCorpInstallWindow(first, "corp"),
     closed = passRestrictedCorpInstallWindow(rp, "runner");
   expect(closed.stateVersion).toBe(7);
-  expect(hashState(closed)).toBe("fnv1a:b520a2fc");
+  expect(hashState(closed)).toBe("fnv1a:6b99c0a0");
   const input = buildAiDecisionInput(closed, "corp", {
     ownDeckSnapshot: deckSnapshotForSimulation(corp, closed.deckMetadata?.corp),
     decisionId: "u61-catalog:" + closed.stateVersion,

@@ -7,9 +7,11 @@ import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 
 import {
   runnerStartOfTurnAlternatingHostedCredit,
+  runnerStartOfTurnCountedCreditRate,
   runnerStartOfTurnCreditProfile,
   runnerStartOfTurnDelayedInstallCountdownProfile,
   runnerStartOfTurnOptionalInstalledCardConversionProfile,
+  runnerStartOfTurnOwnCreditDeposit,
   runnerStartOfTurnRandomEffectProfile,
 } from "./runner-canonical-card-facts";
 import { exactCurrentChoiceAction } from "./plan-bound-choice-contract";
@@ -31,7 +33,8 @@ type BoundStartOfTurnOption = {
     | "hardware_reserve_roll"
     | "connection_upkeep"
     | "territory_upkeep"
-    | "private_rd_inspection"
+    | "private_inspection"
+    | "turn_start_action"
     | "optional_installed_card_conversion"
     | "reserve_install"
     | "grip_install"
@@ -146,14 +149,30 @@ function boundStartOfTurnOption(
     const inspection = engine?.runnerStartPrivateInspection;
     if (
       source.type === "resource" &&
-      inspection?.kind === "look_corp_rd_per_source" &&
-      inspection.visibility === "hidden_info_barrier" &&
+      inspection?.visibility === "hidden_info_barrier" &&
       inspection.cardsPerSource === 1 &&
-      inspection.corpShuffleCreditCost === 1
+      (inspection.kind === "look_corp_rd_per_source"
+        ? inspection.corpShuffleCreditCost === 1
+        : inspection.kind === "corp_select_hq_per_source" ||
+          inspection.kind === "look_runner_stack_per_source")
     ) {
-      // Neither the private cards nor the Corp's shuffle choice is known yet.
-      return { ...binding, orderClass: "private_rd_inspection", amount: 0 };
+      // Neither the private cards nor the Corp's own choice is known yet.
+      return { ...binding, orderClass: "private_inspection", amount: 0 };
     }
+    const turnStartAction = engine?.uniqueDirectLongtail?.kind;
+    if (
+      turnStartAction === "runner_start_turn_forced_random_action" ||
+      turnStartAction === "runner_start_turn_drip_counter_action_or_core_damage"
+    )
+      // Mandatory and free. The order reveals the result before later choices.
+      return { ...binding, orderClass: "turn_start_action", amount: 0 };
+    const deposit = runnerStartOfTurnOwnCreditDeposit(source.definitionId);
+    if (deposit !== undefined)
+      return { ...binding, orderClass: "hosted_credit_setup", amount: deposit };
+    const counted = runnerStartOfTurnCountedCreditRate(source.definitionId);
+    // The due source never costs anything; its current total is Engine-owned.
+    if (counted !== undefined)
+      return { ...binding, orderClass: "credit_gain", amount: counted };
     if (runnerStartOfTurnAlternatingHostedCredit(source.definitionId)) {
       const current = source.counters?.bit ?? 0;
       if (!Number.isSafeInteger(current) || current < 0) return undefined;
@@ -267,7 +286,8 @@ function startOfTurnOrderRank(
   if (orderClass === "connection_upkeep") return 1.125;
   // Gain available information before a discretionary upkeep decision, but
   // preserve the priority of guaranteed credit income over both.
-  if (orderClass === "private_rd_inspection") return 1.875;
+  if (orderClass === "private_inspection") return 1.875;
+  if (orderClass === "turn_start_action") return 3.5;
   if (orderClass === "territory_upkeep") return 0.5;
   // Credit losses resolve before gains. The order is neutral while sufficient
   // credits exist and strictly better for the Runner at the zero-credit floor.

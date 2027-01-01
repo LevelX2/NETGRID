@@ -1,3 +1,4 @@
+import { creditGainHintAmount } from "./credit-gain";
 import type { PlanningEntry, GenericTypedHintOverlay } from "./types";
 import { appendConditionalRuleHints } from "./conditional-rules";
 import {
@@ -1664,7 +1665,7 @@ export function deriveGenericTypedHintOverlay(
         timing: "when_scored",
         resource: "credits",
         target: "score.credit_gain",
-        amount: effect.amount,
+        ...creditGainHintAmount(effect),
         finite: true,
       });
       overlay.functionSignals.push("economy.burst_credit", "score.credit_gain");

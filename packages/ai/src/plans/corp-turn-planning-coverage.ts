@@ -116,6 +116,7 @@ const corpPlanOwners: readonly CorpTurnPlanningModuleCoverage[] =
       semanticActionPatterns: [
         "counter.purge_virus",
         "counter.purge_runner_virus",
+        "play.corp_operation",
       ],
     },
     {

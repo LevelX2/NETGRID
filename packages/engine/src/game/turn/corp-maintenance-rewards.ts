@@ -10,8 +10,8 @@ import { removeInstalledIceCounters } from "../../ability-engine/installed-ice-c
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { drawCorpCards } from "../state/draw-random";
 import { definitionFor } from "../state/card-server-lookup";
+import { installedCorpPosition } from "../../mechanics/installed-corp-position";
 import {
-  installedCorpPosition,
   publicCounterMutation,
 } from "../../mechanics/public-counter-mutations";
 type Reward = NonNullable<GameState["pendingCorpMaintenanceRewards"]>[number];

@@ -40,7 +40,7 @@ export function discardWindows(
       return open("operation_discard_credit");
   }
   const end = getLegalActions(state, "corp").filter(
-    (a) => a.type === "end_turn",
+    (a) => a.type === "end_turn" && a.source === "game_rule",
   );
   if (end.length !== 1) return open("operation_end_offer");
   const closed = applyAction(

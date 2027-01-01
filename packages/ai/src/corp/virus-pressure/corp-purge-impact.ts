@@ -15,15 +15,12 @@ import { actionClickCost } from "../../runtime/action-cost";
 import { isFiniteNonNegativeInteger } from "../../runtime/exact-action-cost-facts";
 import { semanticRuntimeCorpCentralPressureAssessment } from "../../runtime/semantic-runtime-corp-central-pressure";
 import { decisionDerivedValue } from "../../decision-derived-cache";
-import {
-  buildCorpPurgeBoardFacts,
-  EMPTY_PURGE_COUNTERS,
-} from "./corp-purge-board-facts";
+import { corpPurgeBoard, EMPTY_PURGE_COUNTERS } from "./corp-purge-board-facts";
 
 const GLOBAL_PURGE_DRAW_QUOTE = Symbol("corp-global-purge-draw-quote");
 
 export function createCorpPurgeImpactEvaluator(input: AiDecisionInput) {
-  let board: ReturnType<typeof buildCorpPurgeBoardFacts> | undefined;
+  let board: ReturnType<typeof corpPurgeBoard> | undefined;
   let hqDefinitions: Map<string, number | undefined> | undefined;
 
   return (action: LegalAction) => {
@@ -55,7 +52,7 @@ export function createCorpPurgeImpactEvaluator(input: AiDecisionInput) {
     }
 
     return evaluatePurge(input, action, global, () => {
-      board ??= buildCorpPurgeBoardFacts(input.playerView);
+      board ??= corpPurgeBoard(input);
       if (standard) return board.full;
       if (runnerPurge) return board.runnerPools;
       const payload = action.payload;
@@ -181,7 +178,7 @@ function evaluatePurge(
     view.own.stackOrRdCount < mandatoryGrossDrawBefore;
   const mandatoryGrossDrawAfter = localProjection
     ? localProjection.mandatoryGrossDrawCountAfter
-    : hasMandatoryDrawShortfall && purgesGlobalRunnerVirusPools
+    : purgesGlobalRunnerVirusPools
       ? decisionDerivedValue(input, GLOBAL_PURGE_DRAW_QUOTE, () =>
           quoteCorpGlobalPurgeMandatoryGrossDraw(view),
         )
@@ -256,9 +253,14 @@ function evaluatePurge(
 
   return {
     value,
+    remainingDeckCards,
+    mandatoryGrossDrawAfter,
     totalCounters,
     activeCounterTotal,
     activeRunnerCounterTypes,
+    hqDiscardInformationCounters,
+    affectsHq,
+    affectsRd,
     criticalIceCount,
     recurringActionLoss,
     clickCost,
@@ -269,6 +271,11 @@ function evaluatePurge(
     removesMandatoryDrawShortfall,
   };
 }
+
+export type CorpPurgeScope = Omit<
+  NonNullable<ReturnType<typeof evaluatePurge>>,
+  "value" | "clickCost" | "minimumClicks" | "removesMandatoryDrawShortfall"
+>;
 
 function hasWinningAgendaRemoteInstall(input: AiDecisionInput): boolean {
   const view = input.playerView;

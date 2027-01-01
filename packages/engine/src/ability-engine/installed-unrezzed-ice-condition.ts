@@ -1,7 +1,9 @@
-import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
-import { cardHasNormalizedSubtype } from "./card-implementation-modifiers";
 import type { GameState } from "@netgrid/shared";
 import { stateDependentCreditEffect } from "@netgrid/cards/engine";
+import {
+  creditGainCount,
+  type CreditGainCountSource,
+} from "./credit-gain-count";
 
 import type { CardEffectImplementation } from "./definition-types";
 
@@ -9,10 +11,15 @@ export function projectedCreditGain(
   state: GameState | undefined,
   controller: "runner" | "corp",
   effect: Extract<CardEffectImplementation, { kind: "gain_credits" }>,
+  source?: CreditGainCountSource,
 ) {
   const formula = stateDependentCreditEffect(effect);
   if (formula && !state)
     throw Error("state_dependent_credit_gain_requires_current_state");
+  if (formula?.per)
+    return (
+      formula.amount * creditGainCount(state!, controller, formula.per, source)
+    );
   const { condition, amount } = effect;
   if (!condition) return amount;
   if (!state)
@@ -20,24 +27,6 @@ export function projectedCreditGain(
       "Conditional credit projection requires the current state.",
     );
   switch (condition.kind) {
-    case "per_installed_runner_resource_subtype": {
-      if (controller !== "runner")
-        throw Error("installed_runner_resource_credit_gain_requires_runner");
-      return (
-        amount *
-        state.runner.rig.resources.filter((id) => {
-          const card = state.cardInstances[id];
-          const definition = card && CARD_DEFINITIONS_BY_ID[card.definitionId];
-          if (!card || !definition)
-            throw Error("installed_resource_credit_gain_source_missing");
-          return (
-            card.controller === controller &&
-            definition.type === "resource" &&
-            cardHasNormalizedSubtype(definition, condition.subtype)
-          );
-        }).length
-      );
-    }
     case "controller_credits_at_most":
       return state[controller].credits <= condition.maximumCredits
         ? condition.amountIfMet

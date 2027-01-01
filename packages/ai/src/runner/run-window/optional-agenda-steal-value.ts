@@ -48,6 +48,7 @@ export function voluntaryNonScoreAccessValue(
     ?.effects.find(
       (effect) =>
         effect.kind === "gain_credits" &&
+        effect.per === undefined &&
         effect.recipient === "controller" &&
         !effect.condition,
     );

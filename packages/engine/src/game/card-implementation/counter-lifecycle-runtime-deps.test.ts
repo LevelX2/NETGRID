@@ -182,7 +182,17 @@ describe("counter/lifecycle card implementation runtime deps", () => {
     const gameState = state();
     gameState.runnerTurnFlags = {
       runAttemptsLastTurn: 4,
+      successfulRunThisTurn: true,
+      successfulRdRunThisTurn: true,
     } as NonNullable<GameState["runnerTurnFlags"]>;
+    for (const [server, successful] of [
+      ["rd", true],
+      ["archives", false],
+      ["any_data_fort", true],
+    ] as const)
+      expect(
+        deps.runnerMadeSuccessfulRunOnServerThisTurn(gameState, server),
+      ).toBe(successful);
 
     expect(deps.runnerRunAttemptsLastTurn(gameState)).toBe(4);
     expect(deps.runnerMadeSuccessfulRunOnServerThisTurn(gameState, "hq")).toBe(

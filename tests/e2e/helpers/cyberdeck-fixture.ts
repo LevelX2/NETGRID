@@ -19,8 +19,14 @@ export type DeckState = {
   acting?: string[];
   heapActing?: boolean;
   emptyHeap?: boolean;
+  heapCount?: number;
+  accessDamage?: boolean;
+  review?: "archives" | "expose";
+  archiveOpen?: number;
+  archiveHidden?: number;
   locale?: "de" | "en" | "fr";
   boardView?: "tall" | "wide";
+  runAvailable?: boolean;
   ice?: number;
 };
 
@@ -40,6 +46,7 @@ function script() {
         import de from "./messages/de.json";
         import en from "./messages/en.json";
         import fr from "./messages/fr.json";
+        import { AccessRevealModal, ExposeReviewModal } from "./features/actions/AccessReviewModals";
         import { BoardField } from "./features/game-board/BoardField";
         import { BoardViewToggle } from "./features/game-board/BoardViewToggle";
         import { BoardLayoutContext, usePhoneBoard } from "./features/game-board/BoardLayout";
@@ -77,7 +84,8 @@ function script() {
           ];
           const spare = modules ? [card("spare", "program", "Ersatzklinge",
             { programReserve: { sourceCardId: "collector" } })] : [];
-          const heap = state.emptyHeap ? [] : [card("heap-0", "event", "Kaltstart"), card("heap-1", "event", "Schnellzugriff")];
+          const heap = Array.from({ length: state.emptyHeap ? 0 : (state.heapCount ?? 2) },
+            (_, i) => card("heap-" + i, "event", i ? "Schnellzugriff" : "Kaltstart"));
           const action = (id) => ({ actionId: "use-" + id, side, type: "use_ability", source: id,
             label: "Fähigkeit nutzen", costs: [], targetRequirements: [], payload: { cardId: id, cardInstanceId: id } });
           const ids = [...acting, ...(heapActing ? ["heap-0"] : [])];
@@ -85,10 +93,20 @@ function script() {
           const runner = { gripOrHq: [], heapOrArchives: heap, stackOrRdCount: 28, maxHandSize: 5,
             handCount: 4, deckCount: 28, discardCards: heap, discardCount: heap.length, rig, scoreArea: [],
             memoryUsed: 5, memoryLimit: 7 };
-          const corp = { gripOrHq: [], heapOrArchives: [], stackOrRdCount: 30, maxHandSize: 5,
-            handCount: 5, deckCount: 30, discardCount: 0, scoreArea: [] };
-          const view = { side, servers: ["hq", "rd", "archives", "r1", "r2"].map((id) => ({
-              id, label: id, root: [], ice: Array.from({ length: ice }, (_, i) => ({
+          const archive = Array.from({ length: state.archiveOpen ?? 0 }, (_, i) =>
+            card("open-" + i, "operation", "Offen " + i, { owner: "corp" }));
+          const discardCount = archive.length + (state.archiveHidden ?? 0);
+          if (side === "corp") for (let i = 0; i < state.archiveHidden; i++)
+            archive.push(card("secret-" + i, "operation", "Intern " + i, { owner: "corp", rezzed: false }));
+          const corp = { gripOrHq: [], heapOrArchives: archive, stackOrRdCount: 30, maxHandSize: 5,
+            handCount: 5, deckCount: 30, discardCount, scoreArea: [] };
+          const serverIds = ["hq", "rd", "archives", "r1", "r2"];
+          if (state.runAvailable) actions.push(...serverIds.map(serverId => ({
+            actionId: "run-" + serverId, side, type: "start_run", source: "basic_action",
+            label: "Run auf " + serverId, costs: [{clicks: 1}], targetRequirements: [], payload: {serverId}
+          })));
+          const view = { side, servers: serverIds.map((id) => ({
+              id, label: id, root: id === "archives" ? archive : [], ice: Array.from({ length: ice }, (_, i) => ({
                 instanceId: "ice-" + id + (i || ""), owner: "corp", known: false })) })),
             own: side === "runner" ? runner : corp, opponent: side === "runner" ? corp : runner,
             specialZones: { setAside: spare, removed: [], removedFromGame: [] }, legalActions: actions };
@@ -109,6 +127,27 @@ function script() {
                 <CardScaleSettingsContext.Provider value={{ boardPercent: 100, handPercent: 100, tooltipPercent: 100 }}>
                   <BoardLayoutContext.Provider value={{ phone, boardView, setBoardView }}>
                     <output data-testid="done" style={{ position: "fixed", bottom: 0, left: 0 }}>{done}</output>
+                    {state.review === "archives" && <AccessRevealModal
+                      reveal={{ eventId: 2, kind: "archives_reveal", actorSide: "runner", viewerSide: side,
+                        serverLabel: "Archiv", actions: [], revealedCards: archive, archivesRevealCount: archive.length,
+                        status: { kind: "archive", count: archive.length } }}
+                      displayMode="text-card" disabled={false} onAction={noop}
+                      onDismiss={() => setState({side})} />}
+                    {state.review === "expose" && <ExposeReviewModal
+                      review={{ eventId: 3, actorSide: "runner", viewerSide: side, cards: archive,
+                        title: "Cartes révélées", description: "Cartes des serveurs distants",
+                        serverLabels: archive.map((_, i) => "Remote " + (i + 1)) }}
+                      displayMode="text-card" onDismiss={() => setState({side})} />}
+                    {state.accessDamage && <AccessRevealModal
+                      reveal={{ eventId: 1, kind: "access", actorSide: "runner", viewerSide: side,
+                        serverLabel: "HQ", accessOrigin: "hq", actions: [],
+                        card: card("trap", "node", "Virustestgelände", { owner: "corp", definitionId: undefined }),
+                        accessProgress: { serverCardOrigin: "hq", currentAccessGroup: "server_cards",
+                          serverCardsAccessed: 2, serverCardsTotal: 2, installedUpgradesAccessed: 1, installedUpgradesTotal: 1 } }}
+                      damageImpact={{ eventId: 1, historyRevision: 0, cueId: "hit", sourceLabel: "Virustestgelände",
+                        viewerSide: side, damageType: "net", amount: 1, flatline: false, runnerGripBefore: 4, runnerGripAfter: 3 }}
+                      displayMode="text-card" disabled={false} onAction={noop} onDismiss={noop}
+                      onDamageDismiss={() => setDone("damage-confirmed")} />}
                     <BoardViewToggle />
                     <div className={phone ? "phoneBoard" : ""}><section className="boardPanel">
                       <BoardField
@@ -116,7 +155,7 @@ function script() {
                         winner={null}
                         cardDetailsById={{}}
                         contextualActions={actions}
-                        servers={{ boardLaneStyle: { "--lane-card-scale": 1 }, activeRunTargetIds: [],
+                        servers={{ showRunActions: true, boardLaneStyle: { "--lane-card-scale": 1 }, activeRunTargetIds: [],
                           activeRunIceId: null, viewedApproachIceId: null, viewedInstalledExposeCardId: null,
                           exposedCardHighlightIds: new Set(), scoreAreaCardsBySide: () => [],
                           onSelectActionContext: noop }}

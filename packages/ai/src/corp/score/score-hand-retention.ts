@@ -16,6 +16,7 @@ import {
 } from "../../corp-deck-playbook";
 import { readCorpCounterBankPreparationQuote } from "../../plans/corp-counter-bank-preparation-quote";
 import { corpFixedOperationPlayCredits } from "../../runtime/corp-canonical-card-facts";
+import { agendaScoreWinsMatch } from "../../runtime/visible-agenda-facts";
 
 /** The cleanup comparison can price plain action bursts as a group. More
  * complex conversion effects keep their existing per-card disposition. */
@@ -43,7 +44,7 @@ export function fixedCorpScoreActionBurst(definitionId: number) {
 /** Bounded retention estimate. Ordinary advance/install costs, no extra
  * funding and no claim that the Runner will leave an agenda alone. */
 export function prepareCorpScoreHandRetention(input: AiDecisionInput) {
-  const { own, servers, agendaPointsToWin } = input.playerView;
+  const { own, servers } = input.playerView;
   const credits =
     corpGeneralCredits(own) -
     (own.corpEndTurnCreditObligation?.creditsDue ?? 0);
@@ -133,7 +134,7 @@ export function prepareCorpScoreHandRetention(input: AiDecisionInput) {
       const clicks = advances + installClicks;
       const points = card.agendaPoints ?? definition.agendaPoints;
       const matchpoint =
-        points !== undefined && own.agendaPoints + points >= agendaPointsToWin;
+        points !== undefined && agendaScoreWinsMatch(input, card);
       if (clicks <= 3) return;
       for (const [index, first] of bursts.entries()) {
         // One retained burst can advance a longer score setup. Redundant

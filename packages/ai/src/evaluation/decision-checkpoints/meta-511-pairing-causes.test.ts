@@ -148,7 +148,10 @@ it("SP-566 allows cash conversion when it preserves the known buffer", () => {
   expect(converted.runner.credits).toBeGreaterThan(r.state.runner.credits);
 });
 it("SP-566 preserves the buffer after the original Stakeout draw without resetting turn memory", () => {
-  const first = decisionAt("g16d28");
+  const first = decisionAt("g16d28", (state) => {
+    expect(state.eventLog.at(-1)?.publicPayload.turnActionOrdinalEnd).toBe(2);
+    state.turnActionsSpent = 2;
+  });
   expect(referencesDefaultDeckCard(first.decision.actionId, 182)).toBe(true);
   const state = applySelected(first);
   const cp = load("g16d29", "native");

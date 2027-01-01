@@ -1,3 +1,4 @@
+import { agendaScoreWinsMatch } from "../runtime/visible-agenda-facts";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { describe, expect, it } from "vitest";
 import {
@@ -912,6 +913,32 @@ describe("Corp same-turn score conversion", () => {
     }
   });
 
+  it("counts the fixed scoring bonus of World Domination as a match win", () => {
+    const agenda = card("world-domination", "agenda", {
+      advancementRequirement: 3,
+      definitionId: 68,
+      agendaPoints: 3,
+    });
+    const input = corpInput({
+      clicks: 3,
+      credits: 2,
+      hq: [agenda],
+      actions: [
+        action("install", "install_card", agenda.instanceId, {
+          serverId: "new_remote",
+          placement: "root",
+        }),
+        placement("burst", 3),
+      ],
+    });
+
+    expect(bestCorpSameTurnScoreConversionPath(input)?.agendaPoints).toBe(7);
+    expect(agendaScoreWinsMatch(input, agenda)).toBe(true);
+    expect(
+      agendaScoreWinsMatch(input, { ...agenda, definitionId: 405 }),
+    ).toBe(false);
+  });
+
   it("takes a visible overadvance threshold only when it costs no extra step", () => {
     const agenda = card("agenda", "agenda", {
       advancementRequirement: 3,
@@ -1189,7 +1216,7 @@ function card(
     title: instanceId,
     type,
     known: true,
-    ...(type === "agenda" ? { agendaPoints: 2 } : {}),
+    ...(type === "agenda" ? { definitionId: 405, agendaPoints: 2 } : {}),
     owner: "corp",
     controller: "corp",
     ...overrides,

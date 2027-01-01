@@ -345,15 +345,6 @@
   height: calc(151px * var(--lane-card-scale, 1));
 }
 
-.lane .archivesOverlapRow .cardSlot {
-  width: var(--archive-card-width);
-  max-width: var(--archive-card-width);
-}
-
-.lane .archivesOverlapRow .card {
-  height: var(--archive-card-height);
-}
-
 .lane .cardTitle {
   display: -webkit-box;
   -webkit-box-orient: vertical;

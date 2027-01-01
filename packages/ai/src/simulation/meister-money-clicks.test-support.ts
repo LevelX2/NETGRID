@@ -54,6 +54,11 @@ import {
 } from "../plans/corp-position-search";
 import { play, read, verifyReplay } from "./corp-fort.test-support";
 
+import {
+  isRestrictedInstallWindowPass,
+  readCorpRestrictedInstallStop,
+} from "../actions/restricted-install-window";
+
 const cardsById = createRuntimeCardsById();
 
 export function standardSnapshot(
@@ -485,8 +490,20 @@ export function diagnose(
         summary.legal.map((a) => a.id),
       );
       for (const row of comparison.actionReviews!) {
-        if (summary.legal.find((a) => a.id === row.action)?.type === "end_turn")
+        // Passing priority and relinquishing a grant are owner-bound
+        // exits as well. A rejected exit must have no direct executor.
+        const action = input.legalActions.find(
+          (a) => a.actionId === row.action,
+        )!;
+        if (
+          action.type === "end_turn" ||
+          isRestrictedInstallWindowPass(action) ||
+          readCorpRestrictedInstallStop(action)
+        ) {
+          for (const index of row.slots)
+            expect(comparison.options[index]!.provider).not.toBe("action");
           continue;
+        }
         expect(
           row.slots.length,
           JSON.stringify([

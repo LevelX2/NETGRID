@@ -37,6 +37,7 @@ export function visibleRunnerExposureCreditValue(
 
       if (
         effect.kind === "gain_credits" &&
+        effect.per === undefined &&
         ability.effects.length === 1 &&
         ability.condition === undefined &&
         Number.isSafeInteger(effect.amount)

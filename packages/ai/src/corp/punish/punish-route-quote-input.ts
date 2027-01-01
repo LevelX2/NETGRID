@@ -10,8 +10,11 @@ import {
   type LegalAction,
   type VisibleCard,
 } from "@netgrid/shared";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import { visibleCorpOperationSurcharge } from "@netgrid/engine";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import { sanitizeCorpPunishRouteQuoteSet } from "../../input-dto";
+import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { corpPunishFixedCapabilityCost } from "../../runtime/corp-canonical-card-facts";
 import { currentLegalActionResourceCost } from "../../runtime/visible-action-facts";
@@ -108,9 +111,10 @@ export function buildBoundedCorpPunishRouteRequests(
   ) {
     return [];
   }
+  const surcharge = visibleCorpOperationSurcharge(input.playerView);
   const components = [
     ...input.playerView.own.gripOrHq.map((card) =>
-      visiblePunishComponent(input, card, "hq"),
+      visiblePunishComponent(input, card, "hq", surcharge),
     ),
     ...input.playerView.own.scoreArea.map((card) =>
       visiblePunishComponent(input, card, "scoreArea"),
@@ -269,7 +273,7 @@ export function buildBoundedCorpPunishRouteRequests(
               component.headAction?.type === "activated_card_ability"))
             ? component.headAction?.actionId
             : order === 0 && component.adapter.kind === "tag"
-              ? currentDirectTagActionId(input, component.card.instanceId)
+              ? currentDirectTagActionId(input, component)
               : agendaFundedHeads.get(component.card.instanceId);
         return {
           stepId: `${routeId}:step:${order}`,
@@ -286,10 +290,39 @@ export function buildBoundedCorpPunishRouteRequests(
   });
 }
 
+// Match a mode by the canonical binding carried by the AI input. An income
+// action on the same physical card cannot make a damage step current.
+function matchesPunishOperation(
+  action: LegalAction,
+  card: VisibleCard,
+  adapter: PunishComponentAdapter,
+) {
+  if (
+    action.abilityRef ||
+    action.payload?.cardImplementationAbilityId !== undefined
+  )
+    return (
+      action.abilityRef?.sourceAbilityId === adapter.sourceCapabilityId &&
+      action.abilityRef.sourceCardInstanceId === card.instanceId &&
+      action.payload?.cardImplementationAbilityId === adapter.sourceCapabilityId
+    );
+  // A fixed operation can have a single unqualified play offer.
+  if (card.definitionId === undefined) return false;
+  const source = planningCardByDefinitionId(card.definitionId);
+  return (
+    !!source &&
+    !source.engine.abilities?.some(
+      (ability) =>
+        ability.kind === "on_play" && ability.playSelection === "choose_one",
+    )
+  );
+}
+
 function currentDirectTagActionId(
   input: AiDecisionInput,
-  sourceCardInstanceId: string,
+  { card, adapter }: VisiblePunishComponent,
 ): string | undefined {
+  const sourceCardInstanceId = card.instanceId;
   return input.legalActions
     .filter(
       (action) =>
@@ -300,7 +333,8 @@ function currentDirectTagActionId(
         action.timingPoint === input.playerView.timingPoint &&
         action.expiresAtStateVersion === input.playerView.stateVersion &&
         action.targetRequirements.length === 0 &&
-        (action.choiceRequirements?.length ?? 0) === 0,
+        (action.choiceRequirements?.length ?? 0) === 0 &&
+        matchesPunishOperation(action, card, adapter),
     )
     .sort(
       (left, right) =>
@@ -351,6 +385,7 @@ function visiblePunishComponent(
   input: AiDecisionInput,
   card: VisibleCard,
   sourceZone: "hq" | "scoreArea" | "installed",
+  surcharge = 0,
 ): VisiblePunishComponent | undefined {
   if (
     card.known !== true ||
@@ -377,12 +412,7 @@ function visiblePunishComponent(
       (action.choiceRequirements?.length ?? 0) === 0 &&
       (sourceZone === "hq"
         ? action.type === "play_operation" &&
-          (action.payload.onPlaySelection !== true ||
-            (action.abilityRef?.sourceAbilityId ===
-              adapter.sourceCapabilityId &&
-              action.abilityRef.sourceCardInstanceId === card.instanceId &&
-              action.payload.cardImplementationAbilityId ===
-                adapter.sourceCapabilityId))
+          matchesPunishOperation(action, card, adapter)
         : action.type === "activated_card_ability" &&
           action.payload.cardImplementationAbilityId ===
             adapter.sourceCapabilityId),
@@ -398,7 +428,9 @@ function visiblePunishComponent(
     card,
     adapter,
     ...(headAction && adapter.kind !== "hardware_trash" ? { headAction } : {}),
-    ...(fixedCost ? { fixedCost } : {}),
+    ...(fixedCost
+      ? { fixedCost: { ...fixedCost, credits: fixedCost.credits + surcharge } }
+      : {}),
   };
 }
 
@@ -511,8 +543,9 @@ function routeProbeOrder(view: AiPlayerView, route: VisiblePunishComponent[]) {
     }
   }
   const current = head.headAction !== undefined;
+  const spendable = corpGeneralCredits(view.own);
   const headNeedsFunding =
-    head.fixedCost !== undefined && head.fixedCost.credits > view.own.credits;
+    head.fixedCost !== undefined && head.fixedCost.credits > spendable;
   let horizon = 3;
   if (
     clicks <= view.own.clicks &&
@@ -520,7 +553,7 @@ function routeProbeOrder(view: AiPlayerView, route: VisiblePunishComponent[]) {
   ) {
     horizon = costUnknown
       ? 2
-      : current && credits <= view.own.credits
+      : current && credits <= spendable
         ? 0
         : clicks < view.own.clicks
           ? 1

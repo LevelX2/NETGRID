@@ -100,6 +100,12 @@ it("does not treat taxed draws as a free preparation prefix", () => {
   input.legalActions.find(
     (a) => a.type === "draw_card",
   )!.payload!.visibleDrawTaxSourceCount = 1;
+  input.playerView.servers.push({
+    id: "r4",
+    label: "Remote 4",
+    ice: [],
+    root: [{ instanceId: "draw-tax", definitionId: 525, known: true, rezzed: true, type: "asset" }],
+  });
   expect(quoteRunnerRunAfterHandBufferDraws(input, run)).toBeUndefined();
 });
 

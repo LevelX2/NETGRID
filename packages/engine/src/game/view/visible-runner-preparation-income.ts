@@ -65,6 +65,7 @@ export function visibleRunnerPreparationIncomePerClick(
       const effect = ability.effects[0];
       if (
         effect?.kind === "gain_credits" &&
+        effect.per === undefined &&
         (effect.recipient === "runner" || effect.recipient === "controller") &&
         Number.isSafeInteger(effect.amount) &&
         effect.amount > income

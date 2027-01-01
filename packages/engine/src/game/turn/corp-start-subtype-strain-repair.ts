@@ -1,7 +1,11 @@
 import type { CardInstanceId, GameState, LegalAction, PlayerAction } from "@netgrid/shared";
 import { effectiveSubtypesForCard } from "../../ability-engine/card-implementation-modifiers";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
-import { appendPublicCounterMutation, installedCorpPosition, publicCounterMutation } from "../../mechanics/public-counter-mutations";
+import { installedCorpPosition } from "../../mechanics/installed-corp-position";
+import {
+  appendPublicCounterMutation,
+  publicCounterMutation,
+} from "../../mechanics/public-counter-mutations";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { requireCorpRezSubtype } from "../rez/corp-rez-subtype";
 import { definitionFor } from "../state/card-server-lookup";

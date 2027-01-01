@@ -31,8 +31,12 @@ import { corpReservedScoreServerIds } from "../../runtime/corp-scoreline/score-h
 import { immediateCorpLiquidCreditGain } from "../economy/economy-routes";
 import { currentLegalActionsById } from "../../actions/current-legal-action";
 import { semanticCandidatesByAction } from "../../actions/semantic-candidate-index";
+import { punishOrder, requiredPunishCredits } from "./punish-outlook";
 import { punishCampaignPriority } from "./punish-priority";
-import { punishRouteFundingActions, punishRouteOutcome } from "./punish-route-facts";
+import {
+  punishRouteFundingActions,
+  punishRouteProjection,
+} from "./punish-route-facts";
 import {
   type AiDecisionInput,
   type CorpPunishRouteQuote,
@@ -113,15 +117,25 @@ export function punishSignals(
       scorelineFeasibility,
       corpReservedScoreServerIds(input, scoreProjects),
       defenseNeeds,
-    ).filter(
-      (signal) =>
-        signal.phase !== "prepare" ||
-        !activationOffers.some((live) =>
-          signal.sourceDefinitionIds.some((id) =>
-            live.sourceDefinitionIds.includes(id),
-          ),
+      observe,
+    ).filter((signal) => {
+      if (signal.phase !== "prepare") return true;
+      const duplicate = activationOffers.some((live) =>
+        signal.sourceDefinitionIds.some((id) =>
+          live.sourceDefinitionIds.includes(id),
         ),
-    ),
+      );
+      observe?.push({
+        module: "corp.punish_campaign",
+        subject: signal.campaignId,
+        action: signal.actionIds![0]!,
+        retained: !duplicate,
+        reason: duplicate
+          ? "punish_activation_already_available"
+          : "punish_preparation",
+      });
+      return !duplicate;
+    }),
   ]);
   if (
     quoted.some(
@@ -228,6 +242,16 @@ function quotedPunishSignals(
     quoteSet.stateVersion !== input.playerView.stateVersion ||
     quoteSet.timingPoint !== input.playerView.timingPoint
   ) {
+    if (quoteSet)
+      observe?.push({
+        module: "corp.punish_campaign",
+        subject: "route_set",
+        action: null,
+        retained: false,
+        reason:
+          quoteSet.incompleteReasons.join(",") ||
+          "punish_quote_set_not_current",
+      });
     return retainedUnknownPunishSignals(
       input,
       previous,
@@ -242,6 +266,13 @@ function quotedPunishSignals(
       route.campaignIdOrigin !== "request_binding" ||
       route.steps.length === 0
     ) {
+      observe?.push({
+        module: "corp.punish_campaign",
+        subject: route.routeId,
+        action: null,
+        retained: false,
+        reason: route.incompleteReasons.join(",") || "punish_unbound_route",
+      });
       continue;
     }
     const current = routesByCampaign.get(route.campaignId) ?? [];
@@ -296,6 +327,7 @@ function retainedUnknownPunishSignals(
       currentSourceDefinitionId: _previousSourceDefinition,
       traceBidBinding: _previousBid,
       outcome: _previousOutcome,
+      order: _previousOrder,
       ...retainedRoute
     } = previousRoute;
     return [
@@ -334,8 +366,11 @@ function selectQuotedPunishSignal(
 ): CorpPunishCampaignSignal | undefined {
   const ranked = routes
     .map((route) => {
-      const outcome = punishRouteOutcome(input, route);
-      const opportunity = assessQuotedPunishOpportunity(route, outcome);
+      const projection = punishRouteProjection(input, route);
+      const opportunity = assessQuotedPunishOpportunity(
+        route,
+        projection?.outcome,
+      );
       return {
         route,
         opportunity,
@@ -345,7 +380,7 @@ function selectQuotedPunishSignal(
           campaignId,
           route,
           opportunity,
-          outcome,
+          projection,
         ),
       };
     })
@@ -367,11 +402,22 @@ function selectQuotedPunishSignal(
   const heads = new Set<string>();
   const displaced = new Set<string>();
   const alternatives: CorpPunishCampaignSignal[] = [];
-  for (const { signal, route } of ranked) {
+  for (const { signal, route, opportunity } of ranked) {
     const contract = signal.routeContract!;
     const action = contract.currentHeadActionId;
     let retained = signal === primary;
-    let reason = "campaign_route_rank";
+    let reason =
+      contract.horizon === "execute"
+        ? "campaign_route_rank"
+        : contract.horizon === "fund"
+          ? "punish_funding_required"
+          : opportunity.disposition === "watch"
+            ? opportunity.evidenceCode
+            : contract.totalClicks > input.playerView.own.clicks
+              ? "punish_insufficient_clicks"
+              : contract.fundingGap > 0
+                ? "punish_funding_unreachable"
+                : "punish_head_unavailable";
     if (contract.horizon === "execute" && action) {
       if (heads.has(action)) {
         reason = "same_current_command";
@@ -396,7 +442,7 @@ function selectQuotedPunishSignal(
     observe?.push({
       module: "corp.punish_campaign",
       subject: route.routeId,
-      action: action ?? null,
+      action: route.steps[0]!.currentLegalAction?.actionId ?? null,
       reason,
       retained,
     });
@@ -410,6 +456,48 @@ function selectQuotedPunishSignal(
     primary.actionIds = [...heads];
   }
   return primary;
+}
+
+// A lower ordinary priority is a recommendation, not an execution ban.
+// In a free comparison the owner can issue an isolated, exact order. It
+// retains its own priority and never borrows the incumbent's execution need.
+export function independentPunishOrder(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+  campaign: CorpPunishCampaignSignal,
+  actionId: string,
+) {
+  const set = input.playerView.corpPunishRouteQuoteSet;
+  if (
+    !campaign.displacedActionIds?.includes(actionId) ||
+    campaign.routeContract?.horizon !== "execute" ||
+    punishCampaignPriority(campaign) === "P1" ||
+    !set?.complete ||
+    set.stateVersion !== input.playerView.stateVersion ||
+    set.timingPoint !== input.playerView.timingPoint ||
+    set.side !== "corp"
+  )
+    return;
+  const routes = set.routes.filter(
+    (q) =>
+      q.complete &&
+      q.campaignId === campaign.campaignId &&
+      q.campaignIdOrigin === "request_binding" &&
+      q.stateVersion === set.stateVersion &&
+      q.steps[0]?.currentLegalAction?.actionId === actionId,
+  );
+  const proposed = selectQuotedPunishSignal(
+    input,
+    candidates,
+    campaign.campaignId,
+    routes,
+  );
+  if (
+    proposed?.routeContract?.horizon !== "execute" ||
+    proposed.routeContract.currentHeadActionId !== actionId
+  )
+    return;
+  return proposed;
 }
 
 function quotedPunishSignalReadinessRank(
@@ -450,7 +538,7 @@ const QUOTED_PUNISH_PRIORITY_RANK = {
  */
 function assessQuotedPunishOpportunity(
   route: CorpPunishRouteQuote,
-  outcome: ReturnType<typeof punishRouteOutcome>,
+  outcome: NonNullable<CorpPunishCampaignSignal["routeContract"]>["outcome"],
 ): QuotedPunishOpportunityAssessment {
   if (!outcome)
     return {
@@ -695,8 +783,9 @@ function quotedPunishSignal(
   campaignId: string,
   route: CorpPunishRouteQuote,
   opportunity: QuotedPunishOpportunityAssessment,
-  outcome: ReturnType<typeof punishRouteOutcome>,
+  projection: ReturnType<typeof punishRouteProjection>,
 ): CorpPunishCampaignSignal {
+  const outcome = projection?.outcome;
   const head = route.steps[0]!;
   const actionable = opportunity.disposition === "opportunity";
   const headActionId = head.currentLegalAction?.actionId;
@@ -718,10 +807,8 @@ function quotedPunishSignal(
   const fundingGap = actionable
     ? Math.max(
         0,
-        (route.creditFlow
-          ? route.creditFlow.requiredStartingCredits
-          : route.responsePaymentEnvelope.totalCorpCredits.maximum) -
-          input.playerView.own.credits,
+        requiredPunishCredits(route) -
+          route.responsePaymentEnvelope.corpCreditsAvailable,
       )
     : 0;
   const fundingActionIds = punishRouteFundingActions(
@@ -773,10 +860,10 @@ function quotedPunishSignal(
     sourceDefinitionIds: [
       ...new Set(route.steps.map((step) => step.sourceCardDefinitionId)),
     ],
-    ...(actionable && currentHeadAvailable
+    ...(horizon === "execute" && currentHeadAvailable
       ? { actionIds: [headActionId!] }
       : {}),
-    ...(actionable && headCandidate
+    ...(horizon === "execute" && headCandidate
       ? { initiatingSemanticActionType: headCandidate.semanticActionType }
       : {}),
     feasible: horizon === "execute" || horizon === "fund",
@@ -814,8 +901,13 @@ function quotedPunishSignal(
       horizon,
       executionNeedId,
       fundingNeedId,
-      currentHeadStepId: head.stepId,
-      ...(route.traceBid?.sourceStepId === head.stepId && currentHeadAvailable
+      order: punishOrder(
+        route,
+        horizon === "execute" ? projection?.headTargets : undefined,
+      ),
+      ...(horizon === "execute" &&
+      route.traceBid?.sourceStepId === head.stepId &&
+      currentHeadAvailable
         ? {
             traceBidBinding: {
               sourceCardInstanceId: head.sourceCardInstanceId,
@@ -825,8 +917,9 @@ function quotedPunishSignal(
             },
           }
         : {}),
-      ...(currentHeadAvailable
+      ...(horizon === "execute" && currentHeadAvailable
         ? {
+            currentHeadStepId: head.stepId,
             currentHeadActionId: headActionId!,
             currentSourceInstanceId: head.sourceCardInstanceId,
             currentSourceDefinitionId: head.sourceCardDefinitionId,
@@ -857,6 +950,7 @@ function preparationAndResourceTrashSignals(
   scorelineFeasibility: CorpScorelineFeasibility | undefined,
   reservedScoreServerIds: ReadonlySet<string>,
   defenseNeeds: readonly CorpDefenseSignal[],
+  observe?: import("../../plans/corp-decision-observation").CorpOwnerObservation[],
 ): CorpPunishCampaignSignal[] {
   const runnerTagged = input.playerView.opponent.tags > 0;
   const visibleTagSource = [...visibleOwnDefinitionIds(input)].some(
@@ -1072,27 +1166,47 @@ function preparationAndResourceTrashSignals(
       preparation.traceSupport &&
       corpDefinitionIsTraceSupport(candidate.sourceDefinitionId) &&
       corpTraceSupportTargetHasVisibleTraceSource(input, candidate);
+    function exclude(reason: string): CorpPunishCampaignSignal[] {
+      observe?.push({
+        module: "corp.punish_campaign",
+        subject: candidate.sourceCardInstanceId ?? candidate.actionId,
+        action: candidate.actionId,
+        reason,
+        retained: false,
+      });
+      return [];
+    }
     if (
-      !(
-        preparesTagSource ||
-        tagPunishPayoff ||
-        (targetBoundTraceSupport && visibleTagSource)
-      ) ||
-      (tagPunishPayoff && !runnerTagged) ||
-      (profile?.requiresScoredAgenda &&
-        (input.playerView.own.scoreArea.length === 0 ||
-          scorelineFeasibility?.remainingMandatoryDraws === 0)) ||
-      (scorelineFeasibility?.feasible === true &&
-        scorelineFeasibility.currentAgendaPoints >=
-          scorelineFeasibility.pointsToWin - 1) ||
+      !preparesTagSource &&
+      !tagPunishPayoff &&
+      !(targetBoundTraceSupport && visibleTagSource)
+    )
+      return exclude("punish_no_supported_trigger");
+    if (tagPunishPayoff && !runnerTagged) return exclude("punish_missing_tag");
+    if (
+      profile?.requiresScoredAgenda &&
+      (input.playerView.own.scoreArea.length === 0 ||
+        scorelineFeasibility?.remainingMandatoryDraws === 0)
+    )
+      return exclude("punish_no_score_payment_window");
+    if (
+      scorelineFeasibility?.feasible === true &&
+      scorelineFeasibility.currentAgendaPoints >=
+        scorelineFeasibility.pointsToWin - 1
+    )
+      return exclude("punish_score_preferred");
+    if (
       corpPunishPreparationConflictsScoreServer(
         input,
         candidate,
         reservedScoreServerIds,
-      ) ||
+      )
+    )
+      return exclude("punish_score_server_reserved");
+    if (
       corpStrategicFundingPhaseBlocksPreparation(input, candidate, legalAction)
     )
-      return [];
+      return exclude("punish_funding_reserve");
 
     if (
       candidate.semanticActionType === "install.card" &&
@@ -1111,7 +1225,7 @@ function preparationAndResourceTrashSignals(
           ) &&
           !corpFortTraceSupportPlacementIsPreferred(input, candidate)))
     )
-      return [];
+      return exclude("punish_placement_preference");
     // A replacement in the same main slot adds no tag source. An install
     // in a separate fort remains a distinct preparation for the same card.
     if (
@@ -1127,7 +1241,7 @@ function preparationAndResourceTrashSignals(
             card.definitionId === candidate.sourceDefinitionId,
         )
     )
-      return [];
+      return exclude("punish_replaces_same_source");
 
     const stableSourceId =
       candidate.sourceCardInstanceId ?? candidate.sourceDefinitionId;

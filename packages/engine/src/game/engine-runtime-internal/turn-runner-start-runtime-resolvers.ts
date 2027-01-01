@@ -12,7 +12,6 @@ import { runnerScoreLicenseEffects } from "../install/runner-agenda-score-licens
 import { openRunnerHardwareReserveRoll } from "../turn/runner-hardware-reserve-roll";
 import { openTerritoryUpkeep } from "../turn/runner-territory";
 import { startRunnerPrivateInspection } from "../turn/runner-start-private-inspection";
-import { applyRunnerStartBoardIncome } from "../turn/runner-start-board-income";
 import { refillCentralRunCreditBanks } from "../turn/runner-central-run-credit-banks";
 import { resolveCorpAdvancementDebitsAtRunnerStart } from "../turn/corp-advancement-debit";
 import { openReserveTrade } from "../install/reserve-trade";
@@ -93,7 +92,6 @@ type TurnRunnerStartRuntimeResolvers = Pick<
   | "startRunnerTurn"
   | "returnCorpTemporaryInstallRezCredits"
   | "untapRunnerCardsAtTurnStart"
-  | "resolveDelayedAccessEffects"
   | "applyRunnerStartOfTurnEffects"
   | "applyStartTurnRandomEffectTables"
   | "applyRunnerStartTurnActionEconomyEffects"
@@ -235,14 +233,6 @@ export function createTurnRunnerStartRuntimeResolvers(
       if (!instance?.tapped) continue;
       state.cardInstances[cardId] = { ...instance, tapped: false };
     }
-  }
-
-  function resolveDelayedAccessEffects(
-    state: GameState,
-    effects?: AutomaticEffectCollector,
-  ): void {
-    for (const sourceId of delayedAgendaAccessStartSourceIds(state))
-      resolveDelayedAgendaAccessStartSource(state, sourceId, effects);
   }
 
   function applyRunnerStartOfTurnEffects(
@@ -549,7 +539,6 @@ export function createTurnRunnerStartRuntimeResolvers(
     if (openTerritoryUpkeep(state, sourceId)) return;
     if (openRunnerConnectionUpkeep(state, sourceId)) return;
     if (startRunnerPrivateInspection(state, sourceId)) return;
-    applyRunnerStartBoardIncome(state, sourceId, effects);
     executeCardImplementationStartOfRunnerTurnEffects(
       deps.cardImplementationRuntimeDeps,
       state,
@@ -1109,7 +1098,6 @@ export function createTurnRunnerStartRuntimeResolvers(
     startRunnerTurn,
     returnCorpTemporaryInstallRezCredits,
     untapRunnerCardsAtTurnStart,
-    resolveDelayedAccessEffects,
     applyRunnerStartOfTurnEffects,
     applyStartTurnRandomEffectTables,
     applyRunnerStartTurnActionEconomyEffects,

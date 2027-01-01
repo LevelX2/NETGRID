@@ -1,3 +1,4 @@
+import { lastCorpTurnScoring } from "../../mechanics/recent-corp-agenda-score";
 import { grantRunnerTagAvoidance } from "../damage/runner-tag-avoidance";
 import type { CardImplementationRuntimeDependencies } from "../../ability-engine/card-implementation-runtime";
 import { runnerCardImplementationAbilityLimitHost } from "../../ability-engine/card-implementation-ability-limits";
@@ -53,16 +54,26 @@ export function createCounterLifecycleCardImplementationRuntimeDeps(
     runnerTrashedTransactionsThisTurn: (state) =>
       state.runnerTurnFlags?.trashedTransactionsThisTurn === true,
     runnerInstalledResourceLastTurn,
-    runnerMadeSuccessfulRunOnServerThisTurn: (state, server) =>
-      server === "any_data_fort"
-        ? state.runnerTurnFlags?.successfulRunThisTurn === true &&
-          state.runnerTurnFlags?.lastSuccessfulRunServerId !== undefined
-        : server === "hq" && host.lifecycle.hasSuccessfulHqRunThisTurn(state),
+    runnerMadeSuccessfulRunOnServerThisTurn: (state, server) => {
+      switch (server) {
+        case "hq":
+          return host.lifecycle.hasSuccessfulHqRunThisTurn(state);
+        case "rd":
+          return state.runnerTurnFlags?.successfulRdRunThisTurn === true;
+        case "archives":
+          return (
+            state.runnerTurnRunHistory?.current?.includes("archives") === true
+          );
+        case "any_data_fort":
+          return state.runnerTurnFlags?.successfulRunThisTurn === true;
+      }
+    },
     runnerLiberatedAgendaSubtypeThisTurn: (state, subtype) =>
       host.lifecycle.runnerLiberatedAgendaSubtypeThisTurn(state, subtype),
     corpScoredAgendaSubtypeLastTurn: (state, subtype) =>
-      subtype === "black_ops" &&
-      host.lifecycle.corpScoredBlackOpsAgendaLastTurn(state),
+      subtype === "asset"
+        ? lastCorpTurnScoring(state).scoredAsset
+        : host.lifecycle.corpScoredBlackOpsAgendaLastTurn(state),
     addCounterToAllInstalledRunnerIcebreakers: (state, counterType, amount) =>
       host.counters.addCounterToAllInstalledRunnerIcebreakers(
         state,

@@ -242,7 +242,7 @@ it("reproduces the free opening and checks each native alternative from its last
   expect(original).toMatchObject({ actionIndex: 5, side: "corp" });
   expect(before.stateVersion).toBe(5);
   expect(before.publicInstallationCount).toBe(1);
-  expect(hashState(before)).toBe("fnv1a:07aec41b");
+  expect(hashState(before)).toBe("fnv1a:819e4739");
   expect(before.corp).toMatchObject({ clicks: 1, credits: 6 });
   expect(
     before.corp.hq
@@ -444,7 +444,7 @@ it("lets Defense protect HQ in the same P3 band and leaves the Runner free to di
     finalAgendaPoints: { runner: 0, corp: 0 },
   });
   const step = captured[5]!;
-  expect(hashState(step.stateBefore)).toBe("fnv1a:07aec41b");
+  expect(hashState(step.stateBefore)).toBe("fnv1a:819e4739");
   expect(
     step.stateBefore.cardInstances[step.legalAction.source]?.definitionId,
   ).toBe(444);

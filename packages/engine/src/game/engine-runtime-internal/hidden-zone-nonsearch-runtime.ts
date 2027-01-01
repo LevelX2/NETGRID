@@ -1301,7 +1301,7 @@ export function createHiddenZoneNonSearchRuntime(
       shufflePerformed: true,
       shuffled: true,
       randomCounterAfter: state.randomCounter,
-      testSpinRunStarted: true,
+      searchedInstallRunStarted: true,
       serverId,
     };
   }

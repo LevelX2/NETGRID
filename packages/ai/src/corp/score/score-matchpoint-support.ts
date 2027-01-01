@@ -2,11 +2,10 @@ import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { decisionDerivedValue } from "../../decision-derived-cache";
 import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
+import { corpGuaranteedOnPlayAdvancementCountersPerTarget } from "../../runtime/corp-canonical-card-facts";
+import { placementCost, singleTargetOperations } from "./score-placement";
 import {
-  corpFixedOperationPlayCredits,
-  corpGuaranteedOnPlayAdvancementCountersPerTarget,
-} from "../../runtime/corp-canonical-card-facts";
-import {
+  agendaScoreWinsMatch,
   requireVisibleAgendaAdvancementRequirement,
   requireVisibleAgendaPoints,
   visibleHqAgendas,
@@ -17,10 +16,12 @@ import { scoringTurns } from "./score-funding-windows";
 
 function matchpointTargets(input: AiDecisionInput) {
   return decisionDerivedValue(input, matchpointTargets, () => {
-    const { own, servers, agendaPointsToWin } = input.playerView;
+    const { own, servers } = input.playerView;
     function target(card: VisibleCard, install: 0 | 1) {
-      const points = requireVisibleAgendaPoints(input, card);
-      if (points <= 0 || own.agendaPoints + points < agendaPointsToWin)
+      if (
+        requireVisibleAgendaPoints(input, card) <= 0 ||
+        !agendaScoreWinsMatch(input, card)
+      )
         return [];
       const required = requireVisibleAgendaAdvancementRequirement(input, card);
       return [
@@ -74,18 +75,9 @@ export function matchpointPlacementRoutes(
   const draws = scoringTurns(view);
   if (clicks === undefined || draws === undefined) return;
   if (!clicks || !draws) return [];
-  const placements = own.gripOrHq.flatMap((card) => {
-    if (!card.known || !card.definitionId) return [];
-    const amount = corpGuaranteedOnPlayAdvancementCountersPerTarget(
-      card.definitionId,
-      "single_target",
-    );
-    if (!amount) return [];
-    const cost = corpFixedOperationPlayCredits(card.definitionId);
-    return cost !== undefined && cost <= credits
-      ? [{ id: card.instanceId, amount, cost }]
-      : [];
-  });
+  const placements = singleTargetOperations(own.gripOrHq).filter(
+    (op) => op.cost <= credits,
+  );
   if (!placements.length) return [];
   return matchpointTargets(input).flatMap(
     ({ id, install, advances, delayed }) => {
@@ -93,10 +85,10 @@ export function matchpointPlacementRoutes(
       if (advances + install <= clicks && advances <= credits)
         return [{ id, credits: advances, sources: [] as string[] }];
       const tools = placements.flatMap((op) => {
-        const remaining = Math.max(0, advances - op.amount);
-        return install + 1 + remaining <= clicks &&
-          op.cost + remaining <= credits
-          ? [{ source: op.id, credits: op.cost + remaining }]
+        const route = placementCost(advances, op);
+        return install + 1 + route.remaining <= clicks &&
+          route.credits <= credits
+          ? [{ source: op.id, credits: route.credits }]
           : [];
       });
       return tools.length

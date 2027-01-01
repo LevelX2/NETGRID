@@ -22,6 +22,7 @@
   flex: none;
   flex-direction: column;
   width: calc(26px + 58px * var(--lane-card-scale));
+  min-width: 74px;
   min-height: calc(100px * var(--lane-card-scale));
 }
 .fortColumns[data-wide] .serverLead::before {
@@ -30,7 +31,9 @@
 .fortColumns[data-wide] .server .fortHeader.fortHeader {
   flex: 1;
   grid-template-columns: auto 1fr;
-  grid-auto-rows: min-content;
+  /* Keep the same first row with or without the Run button. */
+  grid-template-rows: 36px auto auto;
+  align-content: start;
   justify-items: start;
   gap: 3px 5px;
   margin: 0;
@@ -54,19 +57,12 @@
   grid-column: 1 / -1;
   font-size: 11.5px;
 }
-.fortColumns[data-wide] .serverLead:has(.fortRunButton) {
-  min-width: 74px;
-}
 .fortColumns[data-wide] .fortRunButton {
   position: absolute;
   top: 4px;
   right: 3px;
   width: 30px;
   min-height: 36px;
-}
-.fortColumns[data-wide] .fortHeader:has(+ .fortRunButton) {
-  align-content: start;
-  grid-template-rows: 36px auto auto;
 }
 .fortColumns[data-wide] .fortPileLane {
   --pile-card-width: calc(77px * var(--lane-card-scale));

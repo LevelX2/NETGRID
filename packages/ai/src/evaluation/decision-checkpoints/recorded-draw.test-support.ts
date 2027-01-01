@@ -19,6 +19,8 @@ export function expectRecordedDraw(
     card => card.publicInstallation === undefined,
   )).toBe(true);
   const named = withPublicInstallations(recorded);
-  expect(hashGameState(state)).toBe(hashGameState(named));
+  const spent = recorded.eventLog.at(-1)?.publicPayload.turnActionOrdinalEnd;
+  const expected = typeof spent === "number" ? { ...named, turnActionsSpent: spent } : named;
+  expect(hashGameState(state)).toBe(hashGameState(expected));
   expect(hashGameState(recorded)).toBe(recordedHash);
 }

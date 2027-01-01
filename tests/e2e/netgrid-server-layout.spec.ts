@@ -1,3 +1,4 @@
+import { openCyberDeck, showDeck } from "./helpers/cyberdeck-fixture";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
@@ -36,59 +37,223 @@ test("floating messages paint above the hand while clicks reach the hand", async
   expect(await hit()).toContain("floatingCueMessage");
 });
 
-for (const scale of [0.8, 1, 1.35, 1.6]) {
-  test(`Archives continues concealed cards on the last public row at scale ${scale}`, async ({
-    page,
-  }) => {
-    // Nine public cards and three concealed cards, matching the reported layout.
-    const cards = Array.from({ length: 12 }, (_, index) => {
-      const card = `<div class="cardSlot"><div class="card compactCard${index >= 9 ? " archiveFacedown" : ""}">${index + 1}</div></div>`;
-      return index === 9
-        ? `<div class="archivesFacedownStart">${card}<button class="archivesViewToggle">↔</button></div>`
-        : card;
-    }).join("");
-    await page.setViewportSize({ width: 1920, height: 1400 });
-    await page.setContent(`
-      <div class="lane rootLane" style="width: ${500 * scale + 14}px; --lane-card-scale: ${scale}">
-        <div class="archivesDualStack" style="--archive-card-scale: ${scale}">
-          <div class="archivesOverlapRow" style="--archive-visible-steps: 11">${cards}</div>
-        </div>
-      </div>`);
-    await page.addStyleTag({ content: stylesheet });
-
-    for (const width of [500, 800, 350, 500]) {
-      await page.locator(".lane").evaluate(
-        (lane, width) => {
-          lane.style.width = `${width}px`;
-        },
-        width * scale + 14,
-      );
-      const geometry = await page
-        .locator(".archivesOverlapRow")
-        .evaluate((row) => {
-          const cards = [...row.querySelectorAll<HTMLElement>(".cardSlot")].map(
-            (card) => card.getBoundingClientRect().toJSON(),
-          );
-          const toggle = row.querySelector(".archivesViewToggle")!;
-          const toggleBounds = toggle.getBoundingClientRect();
-          const toggleTarget = document.elementFromPoint(
-            toggleBounds.x + toggleBounds.width / 2,
-            toggleBounds.y + toggleBounds.height / 2,
-          );
-          return {
-            cards,
-            rows: new Set(cards.map((card) => Math.round(card.top))).size,
-            rowRight: row.getBoundingClientRect().right,
-            toggleReachable: toggle === toggleTarget,
-          };
-        });
-
-      expect(geometry.rows).toBe(width === 800 ? 1 : width === 500 ? 2 : 3);
-      expect(geometry.cards[9]!.top).toBeCloseTo(geometry.cards[8]!.top, 0);
-      expect(geometry.toggleReachable).toBe(true);
-      for (const card of geometry.cards) {
-        expect(card.right).toBeLessThanOrEqual(geometry.rowRight + 1);
+for (const side of ["corp", "runner"] as const) {
+  test(
+    "Archives groups all cards without overlap for " + side,
+    async ({ page }) => {
+      await openCyberDeck(page);
+      await page.setViewportSize({ width: 2454, height: 1419 });
+      await showDeck(page, { side, archiveOpen: 9, archiveHidden: 6 });
+      await page.locator('[data-server-id="archives"] .fortExpand').click();
+      const dialog = page.getByRole("dialog");
+      const open = dialog.getByRole("group", { name: "Offen" });
+      const hidden = dialog.getByRole("group", { name: "Verdeckt" });
+      await expect(open.locator(".cardSlot")).toHaveCount(9);
+      await expect(hidden.locator(".cardSlot")).toHaveCount(6);
+      await expect
+        .poll(() =>
+          open
+            .locator(".cardSlot")
+            .first()
+            .evaluate((el) => el.clientWidth),
+        )
+        .toBeGreaterThan(220);
+      expect(
+        await dialog.evaluate((el) => el.scrollHeight - el.clientHeight),
+      ).toBeLessThanOrEqual(1);
+      const dimensions = await dialog
+        .locator(".cardSlot > .card")
+        .evaluateAll((cards) =>
+          cards.map((card) => [card.clientWidth, card.clientHeight]),
+        );
+      expect(dimensions).toHaveLength(15);
+      for (const size of dimensions) expect(size).toEqual(dimensions[0]);
+      const toggle = hidden.locator(".archivesViewToggle");
+      if (side === "corp") {
+        await expect(hidden.getByTestId("known-card")).toHaveCount(6);
+        await toggle.click();
+        await expect(hidden.locator(".corpHiddenBack")).toHaveCount(6);
+        await toggle.click();
+        await expect(hidden.locator(".corpHiddenBack")).toHaveCount(0);
+      } else {
+        await expect(toggle).toHaveCount(0);
+        await expect(hidden.locator(".corpHiddenBack")).toHaveCount(6);
+        await expect(hidden.getByTestId("known-card")).toHaveCount(0);
       }
-    }
-  });
+      await page.setViewportSize({ width: 390, height: 844 });
+      await expect
+        .poll(() =>
+          open
+            .locator(".cardSlot")
+            .first()
+            .evaluate((el) => el.clientWidth),
+        )
+        .toBeLessThan(180);
+      const layout = await dialog.evaluate((el) => {
+        const cards = Array.from(el.querySelectorAll(".cardSlot"), (c) =>
+          c.getBoundingClientRect(),
+        );
+        return {
+          scroll: el.scrollWidth - el.clientWidth,
+          overlap: cards.some((a, i) =>
+            cards
+              .slice(i + 1)
+              .some(
+                (b) =>
+                  a.left < b.right &&
+                  b.left < a.right &&
+                  a.top < b.bottom &&
+                  b.top < a.bottom,
+              ),
+          ),
+        };
+      });
+      expect(layout).toEqual({ scroll: 0, overlap: false });
+      await hidden.locator(".cardSlot").last().scrollIntoViewIfNeeded();
+      await expect(hidden.locator(".cardSlot").last()).toBeInViewport();
+      await dialog.getByRole("button", { name: "Schließen" }).click();
+      await expect(dialog).toHaveCount(0);
+    },
+  );
 }
+
+test("Archives keeps actions beyond eighteen cards reachable", async ({
+  page,
+}) => {
+  await openCyberDeck(page);
+  await showDeck(page, {
+    side: "corp",
+    archiveOpen: 21,
+    archiveHidden: 20,
+    acting: ["open-20"],
+  });
+  await page.locator('[data-server-id="archives"] .fortExpand').click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.locator(".cardSlot")).toHaveCount(41);
+  await dialog.getByTestId("card-action-marker").click();
+  await page.getByTestId("card-action-button").first().click();
+  await expect(page.getByTestId("done")).toHaveText("use-open-20");
+});
+
+test("HQ damage keeps Continue visible and uses desktop width", async ({
+  page,
+}) => {
+  await openCyberDeck(page);
+  await showDeck(page, { side: "runner", accessDamage: true });
+  const panel = page.locator(".accessRevealPanel");
+  const next = panel.getByRole("button", { name: "Weiter" });
+  await expect(next).toBeFocused();
+  for (const [width, height] of [
+    [1440, 900],
+    [1024, 600],
+    [390, 667],
+    [844, 390],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(next).toBeInViewport({ ratio: 1 });
+    const layout = await panel.evaluate((el) => {
+      const card = el
+        .querySelector(".accessRevealCard")!
+        .getBoundingClientRect();
+      const stage = el
+        .querySelector(".accessDamageStage")!
+        .getBoundingClientRect();
+      const button = el
+        .querySelector(".accessDamageContinue")!
+        .getBoundingClientRect();
+      return {
+        beside: card.right <= stage.left,
+        overflow: el.scrollWidth - el.clientWidth,
+        extraHeight: el.scrollHeight - el.clientHeight,
+        inside:
+          button.bottom <= el.getBoundingClientRect().bottom &&
+          button.top >= el.getBoundingClientRect().top,
+      };
+    });
+    expect(layout.inside).toBe(true);
+    expect(await panel.evaluate((el) => el.scrollTop)).toBe(0);
+    expect(layout.overflow).toBe(0);
+    expect(layout.beside).toBe(width > 720);
+    if (height >= 600 && width > 720) expect(layout.extraHeight).toBe(0);
+  }
+  await panel.evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+  expect(await panel.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  await expect(next).toBeInViewport({ ratio: 1 });
+  const stats = (await panel.locator(".accessDamageStats").boundingBox())!;
+  expect(stats.y + stats.height).toBeLessThanOrEqual(
+    (await next.boundingBox())!.y,
+  );
+  await next.click();
+  await expect(page.getByTestId("done")).toHaveText("damage-confirmed");
+});
+
+test("reveal dialogs use the available width and keep confirmation reachable", async ({
+  page,
+}) => {
+  await openCyberDeck(page);
+  const panel = page.locator(".reviewPanel");
+  const cards = panel.locator(".exposeReviewCard");
+  const confirm = panel.locator(".reviewFooter button");
+  for (const [width, height] of [
+    [1440, 900],
+    [1024, 600],
+    [768, 1024],
+    [390, 844],
+    [844, 390],
+    [320, 568],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await showDeck(page, {
+      side: "runner",
+      review: "archives",
+      archiveOpen: 3,
+    });
+    await expect(cards).toHaveCount(3);
+    await expect(panel).not.toContainText("Jetzt offen im Archiv");
+    await expect(panel.locator(".windowEventIcon")).toHaveCount(1);
+    await expect(confirm).toBeInViewport({ ratio: 1 });
+    const layout = await panel.evaluate((el) => {
+      const rect = (selector: string) =>
+        el.querySelector(selector)!.getBoundingClientRect();
+      return {
+        iconLeft: rect(".windowEventIcon").right <= rect("h2").left,
+        horizontal: el.scrollWidth - el.clientWidth,
+        vertical: el.scrollHeight - el.clientHeight,
+        rows: new Set(
+          Array.from(
+            el.querySelectorAll(".exposeReviewCard"),
+            (card) => card.getBoundingClientRect().top,
+          ),
+        ).size,
+      };
+    });
+    expect(layout.iconLeft).toBe(true);
+    expect(layout.horizontal).toBe(0);
+    if (width >= 768) expect(layout.rows).toBe(1);
+    if (width >= 768 && height >= 600) expect(layout.vertical).toBe(0);
+    if (width === 390) expect(layout.rows).toBe(2);
+    await confirm.click();
+    await expect(panel).toHaveCount(0);
+    await showDeck(page, {
+      side: "runner",
+      review: "expose",
+      archiveOpen: 12,
+      locale: "fr",
+    });
+    await expect(cards).toHaveCount(12);
+    await expect(cards.last()).toContainText("Remote 12");
+    await expect(confirm).toBeInViewport({ ratio: 1 });
+    await panel.evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+    });
+    const last = (await cards.last().boundingBox())!;
+    expect(last.y + last.height).toBeLessThanOrEqual(
+      (await confirm.boundingBox())!.y,
+    );
+    await expect(confirm).toBeInViewport({ ratio: 1 });
+    await confirm.click();
+    await expect(panel).toHaveCount(0);
+  }
+});

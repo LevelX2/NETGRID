@@ -1,4 +1,5 @@
 import {
+  countedCreditEffect,
   canonicalCapabilityId,
   planningCardByDefinitionId,
 } from "@netgrid/cards/planning";
@@ -188,6 +189,7 @@ export function runnerVoluntarySelfTrashLifecycleProfile(
   ).flatMap((ability) => ability.effects);
   const startTurnCreditAmounts = startTurnEffects.flatMap((effect) =>
     effect.kind === "gain_credits" &&
+    effect.per === undefined &&
     (effect.recipient === "runner" || effect.recipient === "controller") &&
     positiveSafeInteger(effect.amount)
       ? [effect.amount]
@@ -412,6 +414,7 @@ export function runnerDebtFinancingProfileFromPlanningCard(
     lifecycle?.on_install ?? [],
     (effect) =>
       effect.kind === "gain_credits" &&
+      effect.per === undefined &&
       (effect.recipient === "runner" || effect.recipient === "controller"),
   );
   const startOfTurnCreditLoss = sumExactPositiveAmounts(
@@ -485,6 +488,7 @@ export function runnerNoRunRecurringEconomyProfileFromPlanningCard(
       ability.effects.reduce(
         (abilitySum, effect) =>
           effect.kind === "gain_credits" &&
+          effect.per === undefined &&
           (effect.recipient === "runner" ||
             effect.recipient === "controller") &&
           positiveSafeInteger(effect.amount)
@@ -554,6 +558,7 @@ export function runnerStartOfTurnCreditProfileFromPlanningCard(
     }
     if (
       effect.kind === "gain_credits" &&
+      effect.per === undefined &&
       (effect.recipient === "runner" || effect.recipient === "controller") &&
       positiveSafeInteger(effect.amount)
     ) {
@@ -577,10 +582,49 @@ export function runnerStartOfTurnCreditProfileFromPlanningCard(
       });
       continue;
     }
+    // A forgone action costs the same in every order of the due sources.
+    if (effect.kind === "forgo_runner_actions") continue;
     if (effect.kind !== "trash_source_when_empty") return undefined;
   }
   if (creditEffects.length !== 1) return undefined;
   return creditEffects[0]!;
+}
+
+/** Credits a source puts on itself at turn start; they do not fund general costs. */
+export function runnerStartOfTurnOwnCreditDeposit(
+  definitionId: number,
+): number | undefined {
+  const card = planningCardByDefinitionId(definitionId);
+  const abilities = card?.engine.lifecycle?.start_of_runner_turn;
+  const ability = abilities?.[0];
+  const effect = ability?.effects[0];
+  return card?.side === "runner" &&
+    abilities?.length === 1 &&
+    ability?.condition === undefined &&
+    ability?.effects.length === 1 &&
+    effect?.kind === "add_hosted_credits" &&
+    effect.target === "source" &&
+    effect.visibility === "public" &&
+    positiveSafeInteger(effect.amount)
+    ? effect.amount
+    : undefined;
+}
+
+/** Printed credits per counted public unit of a pure start-of-turn gain. */
+export function runnerStartOfTurnCountedCreditRate(
+  definitionId: number,
+): number | undefined {
+  const card = planningCardByDefinitionId(definitionId);
+  const abilities = card?.engine.lifecycle?.start_of_runner_turn;
+  const ability = abilities?.[0];
+  if (
+    card?.side !== "runner" ||
+    abilities?.length !== 1 ||
+    ability?.condition !== undefined ||
+    ability?.effects.length !== 1
+  )
+    return undefined;
+  return countedCreditEffect(ability.effects[0])?.amount;
 }
 
 /** One deterministic public lifecycle operation; settlement uses the

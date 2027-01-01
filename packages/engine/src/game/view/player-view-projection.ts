@@ -107,10 +107,8 @@ import {
   visibleRunnerSubtypeRezQuotes,
   visibleInstalledFirstPaidStopRunQuote,
 } from "./visible-post-rez-run-quote";
-import {
-  normalizeTraceRulesProfile,
-  traceCorpBaseStrength,
-} from "../trace/trace-rules-profile";
+import { traceCorpValue } from "../trace/trace-result";
+import { normalizeTraceRulesProfile } from "../trace/trace-rules-profile";
 
 import { runnerFutureEncounterAugmentationQuote } from "./runner-future-encounter-augmentation-quote";
 import { quoteRunnerScoringRemoteTrash } from "./runner-access-agenda-impact-quote";
@@ -875,9 +873,7 @@ export function buildPlayerViewProjection(
         (side === "corp" || trace.bidsRevealed === true)
           ? {
               corpBid: trace.corpBid,
-              corpStrength:
-                trace.traceValue ??
-                traceCorpBaseStrength(trace) + trace.corpBid,
+              corpStrength: traceCorpValue(trace),
             }
           : {}),
         ...(typeof trace.runnerLink === "number"

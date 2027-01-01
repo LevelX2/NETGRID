@@ -1,61 +1,83 @@
-import { rankPunishHardware } from "../corp/punish/punish-hardware";
-import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import type { AiDecisionInput } from "@netgrid/shared";
+import { immediatePunishOrder } from "../corp/punish/punish-selected-route";
+import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
+import type { EngineWindowResolution } from "../plans/plan-scheduler";
+import type { ResidentPlanPortfolio } from "../plans/resident-plan-portfolio";
 import { corpInstalledHardwareTrashOperationProfile } from "./corp-canonical-card-facts";
 import { exactCurrentChoiceAction } from "./plan-bound-choice-contract";
 
-const RUNNER_INSTALLED_MULTI_TRASH_CHOICE_SOURCE =
-  "card_implementation.runner_installed_multi_trash";
-
-/**
- * Resolves the exact public target choice opened by the Engine-certified
- * variable-X hardware-trash operation.
- *
- * Recompute marginal loss on the current public options. Stable option
- * identity only breaks ties.
- */
-export function selectedCorpHardwareTrashChoiceOptionIds(
+/** Translate the campaign's ordered public slots to the current Engine
+ * options. The executor has no authority to replace any of the targets. */
+export function resolveCorpHardwareTrashWindow(
   input: AiDecisionInput,
-  action: LegalAction,
-): string[] | undefined {
-  const choice = input.playerView.pendingChoice;
-  if (!choice) return undefined;
-  const trashCount = choice.minSelections;
-  const selectableOptions = choice.options.filter(
-    (option) => option.selectable !== false,
-  );
+  previous: ResidentPlanPortfolio | undefined,
+): EngineWindowResolution | undefined {
+  const { pendingChoice: choice, stateVersion, timingPoint } = input.playerView;
   if (
     input.side !== "corp" ||
-    choice.source !== RUNNER_INSTALLED_MULTI_TRASH_CHOICE_SOURCE ||
-    typeof choice.sourceCardInstanceId !== "string" ||
-    choice.sourceCardInstanceId.length === 0 ||
-    !corpInstalledHardwareTrashOperationProfile(
-      choice.sourceCardDefinitionId,
-    ) ||
-    !Number.isSafeInteger(trashCount) ||
-    trashCount < 1 ||
-    choice.side !== "corp" ||
+    choice?.source !== "card_implementation.runner_installed_multi_trash" ||
+    !corpInstalledHardwareTrashOperationProfile(choice.sourceCardDefinitionId)
+  )
+    return;
+
+  const order = immediatePunishOrder(previous, stateVersion);
+  const hardware = order?.head.hardware;
+  const action = exactCurrentChoiceAction(input, choice);
+  const offered = new Map(
+    choice.options.flatMap((option) =>
+      option.selectable !== false &&
+      typeof option.value === "string" &&
+      option.id === `target_${option.value}`
+        ? [[option.value, option.id] as const]
+        : [],
+    ),
+  );
+  if (
+    !action ||
+    !order ||
+    order.head.kind !== "hardware_trash" ||
+    order.head.sourceCardInstanceId !== choice.sourceCardInstanceId ||
+    order.head.sourceCardDefinitionId !== choice.sourceCardDefinitionId ||
     choice.kind !== "select_cards" ||
     choice.visibility !== "public" ||
-    choice.stateVersion !== input.playerView.stateVersion ||
-    choice.maxSelections !== trashCount ||
     choice.selectionOrdering !== "ordered" ||
-    exactCurrentChoiceAction(input, choice) !== action ||
-    selectableOptions.length < trashCount
+    !hardware?.selected ||
+    hardware.count < 1 ||
+    choice.minSelections !== hardware.count ||
+    choice.maxSelections !== hardware.count ||
+    hardware.eligible.length !== offered.size ||
+    offered.size !== choice.options.length ||
+    !hardware.eligible.every((id) => offered.has(id)) ||
+    hardware.selected.length !== hardware.count ||
+    new Set(hardware.selected).size !== hardware.count ||
+    !hardware.selected.every((id) => offered.has(id))
   ) {
-    return undefined;
+    throw new PlanResolutionFailure("window_origin_missing", {
+      side: input.side,
+      stateVersion,
+      timingPoint,
+      legalActionTypes: input.legalActions.map((a) => a.type),
+      owner: "continuation",
+      ...(action && { unresolvedActionIds: [action.actionId] }),
+      removalCondition:
+        "Bind the immediate hardware choice to the paid Punish order, exact public options and ordered targets.",
+    });
   }
-  const targets: string[] = [];
-  for (const option of selectableOptions) {
-    if (
-      typeof option.value !== "string" ||
-      option.id !== `target_${option.value}`
-    )
-      return undefined;
-    targets.push(option.value);
-  }
-  return rankPunishHardware(
-    input.playerView.opponent.rig ?? [],
-    targets,
-    trashCount,
-  )?.map(({ optionId }) => optionId);
+  return {
+    actionId: action.actionId,
+    reasonCode: "corp_punish_hardware_trash_continuation",
+    boundChoices: {
+      choiceId: choice.choiceId,
+      selectedOptionIds: hardware.selected.map((id) => offered.get(id)!),
+    },
+    origin: {
+      side: "corp",
+      rootPlanInstanceId: order.root.instanceId,
+      leafPlanInstanceId: order.leaf.instanceId,
+      windowKind: "mandatory_choice",
+      windowId: choice.choiceId,
+      stateVersion,
+      timingPoint,
+    },
+  };
 }

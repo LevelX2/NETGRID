@@ -247,6 +247,42 @@ it("separates a missing credit from a missing install click and respects mandato
   expect(() => price({ reach: NaN })).toThrow("corp_linear:invalid_hold");
 });
 
+it("prices only a faster, payable single-target route from HQ", () => {
+  const operation = { amount: 2, cost: 5 };
+  const hand = {
+    ...heldProject,
+    advance: 3,
+    operations: [operation],
+    balance: 3, // Six available, less the three basic advances.
+    gainDebt: 0,
+  };
+  const price = (changes: Partial<typeof hand>) =>
+    priceHeldAgenda({ ...hand, ...changes }, 0.5, "future_clicks").hold;
+  expect(price({ gainDebt: 2 })).toMatchObject({
+    window: "next", required: 3, funding: 0, balance: 0, creditShortfall: 0,
+  });
+  expect(price({ balance: 2, draws: 1 })).toMatchObject({
+    window: "none", creditShortfall: 1, credited: 0, oneMoreCreditWindow: "next",
+  });
+  expect(price({ delay: true }).window).toBe("second");
+  expect(price({ draws: 0 }).window).toBe("none");
+  expect(price({ turns: [2, 3] }).window).toBe("second");
+  expect(price({ operations: [] }).window).toBe("second");
+  expect(price({ operations: [{ amount: 1, cost: 0 }] }).window).toBe("second");
+  expect(price({ turns: [4, 3] }).acceleration).toBeUndefined();
+
+  // An extra marker leaves time for income before the operation. Count
+  // forfeits on that income, and compare tools independently of hand order.
+  const tools = [operation, { amount: 3, cost: 7 }];
+  expect(price({ operations: tools })).toEqual(price({}));
+  expect(price({ operations: [...tools].reverse() })).toEqual(price({}));
+  const short = { operations: [tools[1]!], draws: 1 };
+  expect(price(short)).toMatchObject({ window: "next", funding: 1, required: 3 });
+  expect(price({ ...short, gainDebt: 1 })).toMatchObject({
+    window: "none", creditShortfall: 1, funding: 2, oneMoreCreditWindow: "next",
+  });
+});
+
 it("uses the same score budget for HQ and installed projects, including forfeits", () => {
   const project = { ...heldProject, balance: -1, gainDebt: 2 };
   // Two advances plus three money actions fit exactly. Holding the

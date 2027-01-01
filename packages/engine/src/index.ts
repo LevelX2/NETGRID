@@ -28,9 +28,9 @@ export {
   type CorpTurnForecast,
   type CorpTurnStep,
   type CorpTurnOption,
-  quoteCorpActionRisk,
-  quoteCorpTurnCompletion,
-} from "./game/view/corp-action-risk-projection";
+} from "./game/view/corp-turn-forecast";
+export { quoteCorpActionRisk } from "./game/view/corp-action-risk-projection";
+export { quoteCorpTurnCompletion } from "./game/view/corp-turn-completion-quote";
 export {
   withEngineFactFrame,
   withEngineFactFrameForState,
@@ -129,6 +129,7 @@ export {
 } from "./game/view/visible-breaker-encounter-quote";
 export { visibleProgramHostInstallVariants } from "./game/view/visible-program-host-install";
 export { visibleFortPassProtection } from "./game/view/visible-fort-pass-protection";
+export { visibleCorpOperationSurcharge } from "./game/payment/corp-operation-surcharge";
 export { visibleCorpMandatoryDrawCount } from "./game/view/visible-corp-mandatory-draw-count";
 export {
   visibleRunnerPreparationIncomePerClick,

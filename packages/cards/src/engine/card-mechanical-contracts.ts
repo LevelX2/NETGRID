@@ -292,11 +292,6 @@ export type CardMechanicalDefinition = {
         visibility: "hidden_info_barrier";
         corpShuffleCreditCost: 1;
       };
-  runnerStartBoardIncome?: {
-    kind: "gain_credits_per_rezzed_corp_root";
-    creditsPerCard: number;
-    visibility: "public";
-  };
   runnerStartAdvancementDebit?: {
     kind: "lose_runner_credits_per_advancement";
     creditsPerAdvancement: number;
@@ -621,7 +616,6 @@ type AddressableMechanicalFamilyKey =
   | "normalAdvanceReward"
   | "runnerStartAdvancementDebit"
   | "runnerCentralRunCreditBanks"
-  | "runnerStartBoardIncome"
   | "runnerConnectionRunProgramme"
   | "runnerStartPrivateInspection"
   | "runnerDiscardPriceRootTrash"
@@ -697,8 +691,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "corpMaintenance"
     | "normalAdvanceReward"
     | "runnerStartAdvancementDebit"
-    | "runnerStartBoardIncome"
-    | "runnerConnectionRunProgramme"
+      | "runnerConnectionRunProgramme"
   | "runnerStartPrivateInspection"
     | "runnerDiscardPriceRootTrash"
     | "runnerDiscardHardwareSalvage"

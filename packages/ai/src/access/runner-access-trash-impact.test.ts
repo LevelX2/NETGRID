@@ -1,3 +1,4 @@
+import { createGameAfterSetup, getPlayerView } from "@netgrid/engine";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import {
   planningCardByDefinitionId,
@@ -8,6 +9,30 @@ import { describe, expect, it } from "vitest";
 import { assessRunnerAccessTrashImpactFromPlanningCard } from "./runner-access-trash-impact";
 
 describe("assessRunnerAccessTrashImpactFromPlanningCard", () => {
+  it("only treats fixed operation income as guaranteed profit for a Solo trash", () => {
+    const planningCard = structuredClone(lookupPlanningCard(515));
+    const ability = planningCard.engine.abilities?.[0];
+    if (!ability) throw new Error("expected an operation");
+    // Isolate the per-unit rate from the separate on-play condition.
+    Reflect.deleteProperty(ability, "condition");
+    const gain = ability.effects[0];
+    if (gain?.kind !== "gain_credits" || !gain.per) throw new Error("expected counted income");
+    const playerView = getPlayerView(createGameAfterSetup({ seed: "counted-credit-trash" }), "runner");
+    const impact = () => assessRunnerAccessTrashImpactFromPlanningCard({
+      planningCard,
+      accessed: { known: true, definitionId: 515 },
+      trashCost: 0,
+      runnerCredits: 10,
+      economyReserve: 0,
+      finiteSoloGrant: true,
+      decisionContext: { side: "runner", playerView },
+    });
+    const profit = "runner_access_solo_denied_operation_profit:3";
+    expect(impact()?.evidenceCodes).not.toContain(profit);
+    Reflect.deleteProperty(gain, "per");
+    expect(impact()?.evidenceCodes).toContain(profit);
+  });
+
   it("uses the advancement mechanic on a different definition and respects bound funds", () => {
     const source = lookupPlanningCard(722);
     const definitionId = syntheticCardDefinitionId("central-advance-reward");

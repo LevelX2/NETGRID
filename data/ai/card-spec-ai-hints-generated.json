@@ -29802,14 +29802,14 @@
     },
     {
       "cardId": 374,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:62fa248fa69d32bb",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:ee3b9b65b17bce99",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:f68a3cc55f241c31",
       "hint": {
         "cardId": 374,
         "side": "runner",
         "cardType": "resource",
         "aiSupportStatus": "ai_supported",
-        "roles": ["resource"],
+        "roles": [],
         "planRoles": ["build_rig"],
         "valueHints": {},
         "tacticSignals": ["economy.card"],
@@ -29823,7 +29823,7 @@
         "scenarioRefs": [
           "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
         ],
-        "requiredMechanics": ["install_resource", "subtype_position"]
+        "requiredMechanics": ["gain_credits", "install_resource", "lifecycle"]
       }
     },
     {
@@ -42244,19 +42244,67 @@
     },
     {
       "cardId": 515,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:06ff45c73c6f155b",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:aeb2135262fc4bf6",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:39a2d95b02a295ef",
       "hint": {
         "cardId": 515,
         "side": "corp",
         "cardType": "operation",
         "aiSupportStatus": "ai_supported",
-        "roles": ["operation"],
+        "roles": ["economy", "operation", "economy_operation"],
         "planRoles": ["recover_economy"],
         "valueHints": {},
-        "functionSignals": ["economy.stolen_agenda_recovery"],
-        "tacticSignals": ["economy.card"],
-        "actionTacticSignals": ["economy.card"],
+        "actionCapabilitySemantics": [
+          {
+            "capabilityKey": "corp_utility_gain_credits_from_stolen_agenda_advancement_history",
+            "effects": [
+              {
+                "kind": "economy",
+                "scope": "corp",
+                "timing": "action",
+                "resource": "credits",
+                "target": "economy.burst_credit",
+                "amountKind": "dynamic",
+                "finite": true
+              }
+            ],
+            "functionSignals": ["economy.burst_credit", "economy.generic"]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "economy",
+            "scope": "corp",
+            "timing": "action",
+            "resource": "credits",
+            "target": "burst_credit",
+            "amountKind": "dynamic",
+            "finite": true
+          },
+          {
+            "kind": "economy",
+            "scope": "corp",
+            "timing": "action",
+            "resource": "credits",
+            "target": "economy.burst_credit",
+            "amountKind": "dynamic",
+            "finite": true
+          }
+        ],
+        "functionSignals": [
+          "economy.burst_credit",
+          "economy.controller_credit_burst",
+          "economy.generic",
+          "economy.stolen_agenda_recovery",
+          "economy.conditional_operation"
+        ],
+        "tacticSignals": ["economy.card", "economy.controller_credit_burst"],
+        "actionTacticSignals": [
+          "economy.card",
+          "effect:economy",
+          "effect_scope:corp",
+          "effect_timing:action"
+        ],
         "costProfile": { "clicks": 1, "credits": 0 },
         "quality": {
           "hintReviewed": true,
@@ -42266,7 +42314,7 @@
         "scenarioRefs": [
           "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
         ],
-        "requiredMechanics": ["play_operation"]
+        "requiredMechanics": ["gain_credits", "play_operation"]
       }
     },
     {
@@ -44484,7 +44532,7 @@
     },
     {
       "cardId": 540,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:705122e127fbb67d",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:2650de2ef855a40a",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:62da4136e04e8c9a",
       "hint": {
         "cardId": 540,
@@ -44613,7 +44661,7 @@
           "action",
           "activated",
           "advanceable",
-          "gain_credits_per_advancement_counter_on_source",
+          "gain_credits",
           "install_remote",
           "rez_card",
           "take_click_ability",
@@ -55232,7 +55280,7 @@
     },
     {
       "cardId": 688,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:3ea4797c721c1e48",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:1a100088ddadaa9c",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:c3e066bdcf477de1",
       "hint": {
         "cardId": 688,
@@ -55274,7 +55322,7 @@
         ],
         "requiredMechanics": [
           "advance",
-          "gain_credits_per_scored_agenda_point_on_score",
+          "gain_credits_on_score",
           "install_remote",
           "score_agenda",
           "scoredAgenda"
@@ -63499,7 +63547,7 @@
     },
     {
       "cardId": 1067,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:0a7f4e263d32c532",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:2d3b730de3171d51",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:358013217a049ee5",
       "hint": {
         "cardId": 1067,
@@ -63511,10 +63559,31 @@
         "valueHints": {},
         "actionCapabilitySemantics": [
           {
-            "capabilityKey": "play_runner_payout_for_last_corp_scored_agenda_points"
+            "capabilityKey": "play_runner_payout_for_last_corp_scored_agenda_points",
+            "effects": [
+              {
+                "kind": "economy",
+                "scope": "runner",
+                "timing": "action",
+                "resource": "credits",
+                "target": "economy.burst_credit",
+                "amountKind": "dynamic",
+                "finite": true
+              }
+            ],
+            "functionSignals": ["economy.burst_credit", "economy.generic"]
           }
         ],
         "effects": [
+          {
+            "kind": "economy",
+            "scope": "runner",
+            "timing": "action",
+            "resource": "credits",
+            "target": "burst_credit",
+            "amountKind": "dynamic",
+            "finite": true
+          },
           {
             "kind": "economy",
             "scope": "runner",
@@ -63527,8 +63596,12 @@
         ],
         "functionSignals": [
           "condition.corp_scored_asset_agenda_last_turn",
+          "economy.burst_credit",
+          "economy.controller_credit_burst",
+          "economy.generic",
           "economy.runner_credit_burst"
         ],
+        "tacticSignals": ["economy.controller_credit_burst"],
         "actionTacticSignals": [
           "effect:economy",
           "effect_scope:runner",
@@ -63546,12 +63619,7 @@
         "scenarioRefs": [
           "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
         ],
-        "requiredMechanics": [
-          "abilities",
-          "gain_runner_credits_per_last_corp_score",
-          "on_play",
-          "play_event"
-        ]
+        "requiredMechanics": ["gain_credits", "play_event"]
       }
     },
     {
@@ -68423,7 +68491,7 @@
     },
     {
       "cardId": 1194,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:94e9393db8660251",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:37e90c4c7234b760",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
       "hint": {
         "cardId": 1194,
@@ -68458,11 +68526,7 @@
         "scenarioRefs": [
           "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
         ],
-        "requiredMechanics": [
-          "gain_credits_per_runner_run_this_turn",
-          "install_program",
-          "lifecycle"
-        ]
+        "requiredMechanics": ["gain_credits", "install_program", "lifecycle"]
       }
     },
     {
@@ -69385,7 +69449,7 @@
     },
     {
       "cardId": 1211,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:1e42215035a20db4",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:175b8c67d71d10fb",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
       "hint": {
         "cardId": 1211,
@@ -72916,7 +72980,7 @@
     },
     {
       "cardId": 1261,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:7085df04fff4a938",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:063cacef2cc4c1a3",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
       "hint": {
         "cardId": 1261,
@@ -72926,6 +72990,24 @@
         "roles": [],
         "planRoles": [],
         "valueHints": {},
+        "effects": [
+          {
+            "kind": "economy",
+            "scope": "runner",
+            "timing": "start_of_turn",
+            "resource": "credits",
+            "target": "economy.turn_start_credit",
+            "amountKind": "dynamic",
+            "repeatable": true
+          }
+        ],
+        "functionSignals": ["economy.generic", "economy.turn_start_credit"],
+        "actionTacticSignals": [
+          "effect:economy",
+          "effect_scope:runner",
+          "effect_timing:start_of_turn"
+        ],
+        "conditions": [{ "kind": "requires_start_of_turn" }],
         "costProfile": { "clicks": 1, "credits": 5 },
         "quality": {
           "hintReviewed": true,
@@ -72938,9 +73020,9 @@
         "requiredMechanics": [
           "corpTrashInstalledRunnerSource",
           "corp_return_installed_runner_resource",
-          "gain_credits_per_rezzed_corp_root",
+          "gain_credits",
           "install_resource",
-          "runnerStartBoardIncome",
+          "lifecycle",
           "unique",
           "unique_by_title"
         ]

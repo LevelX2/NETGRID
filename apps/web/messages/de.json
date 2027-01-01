@@ -2904,7 +2904,6 @@
       "review": {
         "rdReveal": "F&E aufgedeckt",
         "hqReveal": "HQ aufgedeckt",
-        "revealedHq": "Aus HQ vorgezeigt",
         "finishViewing": "Ansehen beenden",
         "seen": "Gesehen",
         "accessed": "{actor, select, you {Du hast} runner {Der Runner hat} other {Die Korp hat}} auf {root, select, yes {ein Root-Upgrade} other {eine Karte}} {location} zugegriffen.",
@@ -2992,7 +2991,6 @@
         }
       },
       "close": "Schließen",
-      "nowFaceupArchives": "Jetzt offen im Archiv",
       "damageType": {
         "net": "Net Damage",
         "meat": "Meat Damage",
@@ -3323,6 +3321,8 @@
       "hostedCreditsHelp": "{label} · Noch {amount, plural, one {# Byte} other {# Bytes}} auf {card}"
     },
     "archives": {
+      "faceup": "Offen",
+      "facedown": "Verdeckt",
       "serviceCounters": "Dienstmarker: {count}",
       "removeServiceCounter": "Dienstmarker entfernen (1 Aktion, 1 Credit)",
       "empty": "Leer",

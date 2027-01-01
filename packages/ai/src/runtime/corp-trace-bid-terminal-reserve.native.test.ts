@@ -133,6 +133,22 @@ function selected(input: AiDecisionInput) {
 }
 
 describe("current terminal Corp trace reserve", () => {
+  it("quotes the program-trash lock only for the Corp and distinguishes a run end without a lock", () => {
+    const { state } = setup();
+    const trace = state.trace!;
+    trace.successEffect = { type: "end_run_trash_program_and_run_lock", amount: 2 };
+    expect(getPlayerView(state, "corp").trace?.currentRunLockBidQuote).toMatchObject({
+      optionId: "bid_2",
+      amount: 2,
+    });
+    expect(getPlayerView(state, "runner").trace?.currentRunLockBidQuote).toBeUndefined();
+    trace.successEffect = {
+      type: "end_run_trash_hardware_and_unpreventable_meat_damage",
+      amount: 2,
+    };
+    expect(getPlayerView(state, "corp").trace?.currentRunLockBidQuote).toBeUndefined();
+  });
+
   it("spends the last two credits only for the exact offered trace stop", () => {
     const { state } = setup();
     const input = inputFor(state);

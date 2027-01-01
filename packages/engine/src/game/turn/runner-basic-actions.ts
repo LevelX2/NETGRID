@@ -1,4 +1,4 @@
-import { quoteRunnerRunHistoryEndTurnIncome } from "./run-history-end-turn-income";
+import { quoteRunnerRunHistoryEndTurnIncome } from "./runner-end-turn-income";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import { buildLegalAction } from "./action-builders";
 import { basicTagActionCosts } from "./basic-tag-action-costs";

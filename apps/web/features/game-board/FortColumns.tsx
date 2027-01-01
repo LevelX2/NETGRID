@@ -8,6 +8,8 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
+import { useDiscardLayout } from "./use-discard-layout";
 import { Maximize2 } from "lucide-react";
 import { useTranslations } from "use-intl/react";
 import type { PlayerView } from "../../lib/presented-player-view";
@@ -194,6 +196,10 @@ export function FortContents({
     panel.showModal();
     return () => panel.close();
   }, [opened]);
+  useDiscardLayout(dialog, opened && archive, count);
+  // Keep the discard dialog outside the board lane and its compact card styles.
+  const renderDialog = (panel: ReactNode) =>
+    archive ? createPortal(panel, document.body) : panel;
   const close = () => {
     setOpened(false);
     trigger.current?.focus({ preventScroll: true });
@@ -222,37 +228,41 @@ export function FortContents({
           )}
         </button>
       </div>
-      {opened && (
-        <dialog
-          className="fortContents"
-          aria-label={title}
-          ref={dialog}
-          onCancel={(e) => {
-            e.preventDefault();
-            close();
-          }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) close();
-          }}
-        >
-          <section>
-            <header>
-              <strong>{title}</strong>
-              <button className="button" type="button" onClick={close}>
-                {t("close")}
-              </button>
-            </header>
-            <div
-              className={
-                "lane fortDetails" + (archive ? " archiveDetails" : "")
-              }
-              style={style}
-            >
-              {children}
-            </div>
-          </section>
-        </dialog>
-      )}
+      {opened &&
+        renderDialog(
+          <dialog
+            className={archive ? "fortContents discardDialog" : "fortContents"}
+            style={
+              archive
+                ? ({ "--discard-count": count } as CSSProperties)
+                : undefined
+            }
+            aria-label={title}
+            ref={dialog}
+            onCancel={(e) => {
+              e.preventDefault();
+              close();
+            }}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) close();
+            }}
+          >
+            <section>
+              <header>
+                <strong>{title}</strong>
+                <button className="button" type="button" onClick={close}>
+                  {t("close")}
+                </button>
+              </header>
+              <div
+                className={archive ? "archiveDetails" : "lane fortDetails"}
+                style={archive ? undefined : style}
+              >
+                {children}
+              </div>
+            </section>
+          </dialog>,
+        )}
     </>
   );
 }

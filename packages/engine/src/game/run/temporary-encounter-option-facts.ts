@@ -4,10 +4,11 @@ import {
   installedCardEncounterProfile,
   hasPublicInstalledCardEncounterInputs,
 } from "../../ability-engine/encounter-installed-card-snapshot";
-import type {
-  CardDefinition,
-  CardInstanceId,
-  GameState,
+import {
+  traceSuccessEndsRun,
+  type CardDefinition,
+  type CardInstanceId,
+  type GameState,
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { effectiveIceRunSubroutines } from "./effective-ice-run-subroutines";
@@ -167,9 +168,7 @@ export function temporaryEncounterOptionFacts(
     quote.subroutines.length === 1 ? quote.subroutines[0] : undefined;
   const traceRunEnd =
     trace?.type === "initiate_trace" &&
-    (trace.traceSuccessEffect?.type === "end_run_and_run_lock" ||
-      trace.traceSuccessEffect?.type ===
-        "end_run_trash_hardware_and_unpreventable_meat_damage") &&
+    traceSuccessEndsRun(trace.traceSuccessEffect) &&
     trace.traceLimit !== undefined;
   const traceTag =
     trace?.type === "initiate_trace" &&

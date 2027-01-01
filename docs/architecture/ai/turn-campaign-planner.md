@@ -1463,18 +1463,56 @@ Dabei dürfen die lokale Präferenz und der bisherige Vergleichswert
 zwischen verschiedenen Verwendungen zurücktreten. Ausführung einer
 festen Folge, gebundene Wertung und Zugabschluss sind geschützt.
 
-Bei `corp.punish_campaign` kann derselbe Ausführer mehrere aktuelle
-Befehle anbieten. Jeder hat ein eigenes Zwischenziel für die Suche, damit
-verschiedene Wirkungen bei gleich hohen Kosten vergleichbar bleiben.
-Eine vollständige, aktuelle Zuordnung zu Elternplan und Bedarf eröffnet
-den freien Vergleich vor der Bindung. Maestro erhält die Wirkung und
-prognostiziert jeden zugelassenen Einstieg. Der lineare Endwert erfasst
+Bei [Bestrafung](corp-plan-contracts.md#7-corppunish_campaign) kann
+derselbe Ausführer mehrere aktuelle Befehle anbieten. Jeder hat ein
+eigenes Zwischenziel. Ein im Vorrang zurückgestellter Einstieg kann
+mit eigenem Auftrag und seiner tatsächlichen Priorität in die freie
+Wahl gelangen. Verschiedene Folgen zum selben Befehl teilen sich einen
+Platz. Maestro erhält ihre Kosten, Bedingungen und Wirkungsgrenzen.
+Bei einer Einnahme zählt der tatsächlich erreichte Bestand. Der
+mögliche spätere Schaden bleibt davon getrennt.
+
+Für die [Ausführung der Bestrafung](corp-plan-contracts.md#8-corpexecute_punish_sequence)
+gilt die aktuelle Bindung der Kampagne auch im unmittelbar geöffneten
+Gebots- oder Zielfenster. Der Ausführer überträgt den Betrag oder die
+gewählten Positionen in das passende Angebot der Engine. Bei einer
+unpassenden Pflichtauswahl greift der [Fehlerpfad](#85-fail-closed).
+Nach einer Runner-Antwort prüft die Kampagne am erreichten Brett
+erneut, ob die verbleibenden Quellen, Kosten und Wirkungen noch
+für einen Sieg reichen. Eine weiterhin legale Schadensaktion kann
+dabei ihren Sieganspruch verlieren und wieder mit der Wertung konkurrieren.
+
+Die [Vorschau](../../../packages/ai/src/plans/corp-position-search.ts)
+prüft nach einem bekannten Schritt über die [erreichte Stellung](../../../packages/ai/src/runtime/maestro-forecast.ts)
+auch die verbleibenden Bestrafungswege. Die Auskunft gilt genau für
+den Einstieg und die bisherige Aktionsfolge. Am Spielende, nach Ablauf
+des Zeitfensters oder an einer Wissensgrenze entsteht kein ausführbarer
+Folgebefehl. Der lineare Endwert erfasst
 keinen eigenen Preis für Schaden, Tags, verlorene Runner-Credits oder
 entfernte Hardware. Für solche Wirkungen bleibt der Endpreis offen.
 Die übrigen messbaren Angebote behalten ihre Plätze. Sind weniger als
 zwei messbar, kennzeichnet `unpriced_punish_effect` die Grenze.
 Ist die Referenz selbst offen, erlaubt `conditional_reference` bei
 mehreren messbaren Angeboten deren Vergleich ohne Wechsel.
+
+Bei [Virusdruck](corp-plan-contracts.md#virusdruck-im-freien-vergleich)
+kann die [private Engine-Vorschau](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+eine globale Bereinigung, die einzelnen Klickverzichte und bezahlte
+Einzelentfernungen verfolgen. Nach jedem belegten Schritt prüft der
+[Zugvergleich](../../../packages/ai/src/simulation/corp-projected-plan-check.ts)
+den verbleibenden Druck, frei verfügbare Credits, Pflichtzahlung und
+mögliche Rettungswege erneut. Dies gilt auch nach einem fremden Einstieg
+und bei null Klicks. Eine offene Auswahl oder ein unbekannter Nachzug
+beendet die Vorschau. Die nächste reale Entscheidung benötigt wieder
+die aktuelle Bindung.
+
+Der gemeinsame Endvergleich verwendet die tatsächlich erreichte
+Wertung, die verbleibenden Mittel, die künftigen Klicks und die
+Zugriffslage. Eine am Zugende ungedeckte Pflichtziehung lässt den
+Endwert dieses Wegs offen. Dasselbe gilt für weitere Enden desselben
+Einstiegs mit einer solchen Lücke. Ein gedeckter Weg behält seinen
+Vergleichsplatz. Weder die Zahl der Marker noch eine Empfehlung
+des Moduls gibt zusätzliche Punkte.
 
 Der [Zugplaner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
 verwendet bei der Fortsetzungsprüfung zuerst den unveränderten Vorschlag.
@@ -1735,8 +1773,9 @@ verwendet für Klicks und freie Credits ihre eigene Skala. Eine direkte
 beschreibt zum Einstieg die Quelle und den möglichen Empfänger. Der
 [Zugplaner](../../../packages/ai/src/plans/corp-position-search.ts) prüft
 die erreichte Stellung nach jedem Befehl. Er kann eine zuvor unbezahlbare
-Geldoperation nach mehreren Schritten neu prüfen. Auch nach freien
-Einnahmen prüft er das Einbaufenster der konkreten Agenda am letzten Klick.
+Geldoperation nach mehreren Schritten neu prüfen. Nach freien Einnahmen
+prüft er auch den Einbau einer konkreten Agenda mit den verbleibenden
+Klicks.
 
 `cashAfter` enthält den sichtbaren Gesamtbetrag einschließlich
 `restrictedAfter`. Für eine Operation steht nur die Differenz zur Verfügung.
@@ -1751,6 +1790,14 @@ die reale Aktion im Run belegt die Ausgabe. Die zusätzliche Auskunft
 
 **Wertung nach freier Einnahme.** Der [Wertungsplan](../../../packages/ai/src/simulation/corp-projected-plan-check.ts)
 bestätigt die konkrete Karte und den Ort in der neu erreichten Stellung.
+Jede Einnahme auf diesem Weg muss die frei verwendbaren Credits
+tatsächlich erhöhen. Eine zweckgebundene Zahlung oder Vorbereitung
+behält ihren Empfänger. Bleiben nach dem Einbau Klicks übrig, erhält
+ein neu zugelassener Einbau den üblichen Rang. Die Vorschau verfolgt
+mögliche Entwicklungen und die kostenlose Wertung als eigene Schritte.
+Erst das erreichte Ende belegt die Punkte. Die [Stellungen 74 und 80](projekt-meister.md#sofortige-wertung-nach-freiem-einkommen)
+prüfen freie und beauftragte Einnahmen nebeneinander.
+
 Für den Vergleich mit dem Halten braucht der Planer dieselbe vollständige
 Folge bis zum letzten Klick. Nach Grundgeld und einer Operation können
 eine andere Hand und ein anderer Kontostand vorliegen als nach zweimal
@@ -1762,6 +1809,25 @@ Wird der Einbau erst nach den regulären Wegen zugelassen, zählt er zum
 bestehenden Suchbudget. Ohne Besuch bleibt der betroffene Einstieg
 unvollständig. Bereits gemessene Enden bleiben vergleichbar. Die offene
 Fortsetzung trägt weder einen Preis noch einen Risikobefund bei.
+
+**Wertung nach freiem ICE-Einbau.** Im strategischen Vergleich prüft
+die Suche [jede neu mögliche Agenda am erreichten Fort](corp-plan-contracts.md#bindung-von-schutz-und-wertungsziel).
+Ein früherer Geldauftrag ist dafür keine Voraussetzung. Die zusätzliche
+Kopie erhält den regulären Einbaurang. Bei gleichem Rang bleibt die
+Reihenfolge der bisherigen Angebote erhalten. Die Wertung prüft auch
+weitere Kopien einzeln. Für zusätzliche Wege gilt das verbleibende
+Besuchsbudget. Eine bewertete Folge bindet den nächsten freien Klick
+nicht. Siehe die [Gegenprobe zum Korridor](projekt-meister.md#gemeinsame-gegenprobe-zum-korridor).
+
+**Wertung aus HQ im Folgezug.** Die [Aussicht je Agenda](corp-plan-contracts.md#freie-pläne-gemeinsam-bewerten)
+und der direkte Vergleich am letzten Klick verwenden die noch sichtbaren
+Operationen der jeweiligen Endstellung. Der Planer bewertet den früheren
+Termin einmal und gewichtet ihn mit dem Zugriff auf diese Kopie.
+Die [Wertung bei Golden Loop 5](projekt-meister.md#beschleunigung-beim-behalten-der-agenda)
+setzt den Fortbestand von Agenda, Geld und Operation voraus. Nach dem
+Runner-Zug wählt die Corp erneut aus den tatsächlichen Angeboten.
+Erst die Ausführung bindet die Auswahl der Marker an die gespielte
+Operation und die installierte Agenda.
 
 **Gemeinsame Abwehr je Zugende.** Der [Vergleich der Schutzvarianten](corp-plan-contracts.md#bezahlbare-schutzvarianten)
 liefert auch bei voller Deckung die Kosten des Verzichts für jeden
@@ -1775,7 +1841,7 @@ bleibt deren Auswahl erhalten. Ein bisher freies Fort kann dadurch
 zusätzliche Ausgaben erfordern. Bereits ausgeschlossene Aktivierungen
 vor den Zentralen dürfen dabei nicht wieder in die Rechnung gelangen.
 
-**Fortplatz bei freier Wahl.** Die [private Zugvorschau](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+**Fortplatz bei freier Wahl.** Die [private Zugvorschau](../../../packages/engine/src/game/view/corp-turn-forecast.ts)
 führt die Platzangabe der Engine nach dem jeweiligen Schritt und für
 das Runner-Fenster mit. Sie bleibt aus den Risikodaten der legalen
 Aktionen heraus. Diese Daten gehen in die Kennungen der Planvorschläge
@@ -2361,9 +2427,33 @@ Die gewählte Aktion und die Zustandsversion bleiben separat gebunden.
 Die private Diagnose übernimmt den Endgrund der gewählten Linie und
 unterscheidet projiziertes Zugende, Beobachtungsgrenze und Suchlimit.
 
-Für hypothetische Suchknoten gibt es nur ein
-`ProjectedTurnStopEnvelope`. Es schätzt, ob und wie die Linie voraussichtlich
-an einem regelkonformen Zugabschluss ankommt.
+Maestros [Vergleich](../../../packages/ai/src/plans/corp-position-search.ts)
+fragt bei null Klicks die [Abschlussauskunft](../../../packages/ai/src/plans/corp-turn-completion.ts)
+aus der erreichten Corp-Sicht ab. Die begrenzte Menge der untersuchten
+Fortsetzungen kann legale Gratisaktionen auslassen. Deshalb führt die
+[Prüfung](../../../packages/ai/src/simulation/corp-projected-plan-check.ts)
+die vollständige Angebotsmenge und nötigenfalls die aktuellen Fachurteile
+mit. Die Auskunft enthält Restklicks, Handüberhang, fällige Credits,
+zweckgebundene Einbau- und Aktivierungsmittel sowie die Zahl der noch
+möglichen Aktionen. Eine belegte Zahlung zählt einmal. Bei einer offenen
+Reaktion bleibt die Abbuchung unbestimmt.
+
+Ein noch offener Schritt wie eine kostenlose Wertung oder eine weitere
+Aktion verhindert die Bewertung als abgeschlossenes Ende. Bei einem
+freiwilligen Rez kann der Vergleich das Warten mit der inaktiven Karte
+messen. Schutz oder Ertrag einer späteren Aktivierung erfordern einen
+eigenen Nachweis. Die [Abwurfprojektion](corp-agenda-risk-projection.md)
+darf die Folge nur bei gleichwertigem Schutz aller geprüften Abwürfe
+bewerten. Die Handplanung wählt erst am tatsächlichen Auswahlfenster.
+Eine unbezahlte Pflicht, eine fehlende Bestätigung oder eine ungeklärte
+Folge liefert keinen frei verwendbaren Preis.
+
+Das `ProjectedTurnStopEnvelope` beschreibt im Suchknoten das erwartete
+Ende. Die [aktuelle Planinstanz](../../../packages/ai/src/plans/turn-completion-plan-module.ts)
+ist an die Zustandsversion gebunden. Auch eine wiederkehrende Aktionskennung
+verlangt eine neue Prüfung. Die [Bestätigung](../../../packages/ai/src/plans/corp-turn-planner-cutover.ts)
+gilt für das Schließen des aktuellen Aktionsfensters. Eine anschließende
+Auswahl bleibt eine eigene Entscheidung.
 
 Ein autoritatives `CurrentTurnCompletionCertificate` darf ausschließlich im
 tatsächlichen aktuellen Zustand ausgestellt werden. Es bestätigt:

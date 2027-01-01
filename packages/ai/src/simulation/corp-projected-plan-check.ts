@@ -5,6 +5,8 @@ import { buildActionSemanticCandidates } from "../action-semantic-candidate";
 import { visibleSourceDefinitionsByInstanceId } from "../runtime/visible-source-definitions";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../actions/action-card-semantic-profiles";
 import type { CorpStrategyProbe } from "../plans/corp-strategy-probe";
+import { projectedVirusWindow } from "../corp/virus-pressure/virus-outlook";
+import { punishWindow } from "../corp/punish/punish-outlook";
 import { corpHandDomainRouteClaims } from "../corp/hand-management/hand-draw-arbitration";
 import { strategicRole } from "../plans/corp-strategic-offers";
 import {
@@ -24,6 +26,7 @@ import {
 } from "../plans/corp-installation-review";
 import { reviewIceLayer, centralCover } from "../corp/defense/ice-layer-review";
 import type { CorpPlanDomain } from "../plans/corp-tactical-plan-contracts";
+import { projectedCompletion } from "../plans/corp-turn-completion";
 import type { PlanCheck } from "../plans/corp-position-search";
 
 function exact(
@@ -46,14 +49,32 @@ export function projectedPlanReview(
   developAgenda = false,
 ): PlanCheck {
   const previous = residentPlanPortfolioSnapshot(current);
-  return (head, path, view) => {
-    const input = position(head, path);
+  // Owner checks of the very same node share this one private read. A
+  // different head or path must obtain its own native position.
+  let last:
+    | {
+        head: string;
+        path: Parameters<PlanCheck>[1];
+        input: ReturnType<typeof readPlanReview>;
+      }
+    | undefined;
+  const read = (...args: Parameters<PlanCheck>) => {
+    const [head, path, view] = args;
+    const input =
+      last?.head === head && last.path === path
+        ? last.input
+        : position(head, path);
     if (
       view.stateVersion !== input.playerView.stateVersion ||
       view.own.credits !== input.playerView.own.credits ||
       view.own.clicks !== input.playerView.own.clicks
     )
       throw Error("corp_projection:view_binding");
+    last = { head, path, input };
+    return input;
+  };
+  function owners(input: ReturnType<typeof read>) {
+    const view = input.playerView;
     const candidates = buildActionSemanticCandidates({
       legalActions: input.legalActions,
       observerSide: "corp",
@@ -82,6 +103,11 @@ export function projectedPlanReview(
           }
         : undefined,
     );
+    return { candidates, strategy, context };
+  }
+  const inspect: PlanCheck = (head, path, view) => {
+    const input = read(head, path, view);
+    const { candidates, strategy, context } = owners(input);
     const domain = context.domain as CorpPlanDomain;
     const claims = corpHandDomainRouteClaims(domain);
     function hasPriorityDefense() {
@@ -367,4 +393,14 @@ export function projectedPlanReview(
       return review.reason;
     };
   };
+  inspect.completion = (...args) => {
+    const input = read(...args);
+    return projectedCompletion(
+      input,
+      () => owners(input).context.actionDispositions ?? [],
+    );
+  };
+  inspect.virus = (...args) => projectedVirusWindow(read(...args));
+  inspect.punish = (...args) => punishWindow(read(...args));
+  return inspect;
 }

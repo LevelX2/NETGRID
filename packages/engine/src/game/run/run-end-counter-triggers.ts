@@ -1,5 +1,8 @@
 import { isInstalledCorpIce } from "../../mechanics/maintenance-state";
-import { installedCorpPosition, publicCounterMutation } from "../../mechanics/public-counter-mutations";
+import { installedCorpPosition } from "../../mechanics/installed-corp-position";
+import {
+  publicCounterMutation,
+} from "../../mechanics/public-counter-mutations";
 import type {
   CardDefinitionId,
   CardInstanceId,

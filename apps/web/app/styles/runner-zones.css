@@ -151,27 +151,6 @@ button.runnerOpponentZoneControl:is(
   z-index: 38;
 }
 
-.runnerHeapDialogCards {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  padding: 16px;
-}
-
-.runnerHeapDialogCards .cardSlot {
-  width: min(100%, calc(108px * var(--zone-card-scale, 1)));
-}
-
-.runnerHeapDialogCards .card.withImage {
-  aspect-ratio: 5 / 7;
-}
-
-.runnerHeapDialog p {
-  margin: 24px;
-  text-align: center;
-}
-
 .laneCollapsedPlaceholder {
   display: block;
   width: calc(34px * var(--archive-card-scale, 1));

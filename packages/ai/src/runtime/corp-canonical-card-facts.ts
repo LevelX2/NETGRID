@@ -326,6 +326,47 @@ export function corpStartOfTurnRecurringCreditProfile(
   );
 }
 
+type CorpStartOfTurnSource = Readonly<{
+  definitionId?: number;
+  controller?: string;
+  counters?: Readonly<Partial<Record<string, number>>>;
+}>;
+
+/**
+ * Names what a due automatic source does, for ordering only. The Engine owns
+ * whether it is due; an unknown effect or an emptied source stays unbound.
+ */
+export function corpStartOfTurnAutomaticEffect(
+  source: CorpStartOfTurnSource | undefined,
+): "pure_credit_gain" | "action_gain" | "hq_agenda_reveal" | undefined {
+  const card = planningCard(source?.definitionId);
+  const abilities = card?.engine.lifecycle?.start_of_corp_turn;
+  if (
+    card?.side !== "corp" ||
+    (source?.controller !== undefined && source.controller !== "corp") ||
+    abilities?.length !== 1 ||
+    (abilities[0]!.condition !== undefined &&
+      (abilities[0]!.condition.kind !== "source_has_hosted_credits" ||
+        !positiveSafeInteger(source?.counters?.bit)))
+  )
+    return undefined;
+  const effects = abilities[0]!.effects.filter(
+    (effect) => effect.kind !== "trash_source_when_empty",
+  );
+  if (effects.length !== 1) return undefined;
+  switch (effects[0]!.kind) {
+    case "gain_credits":
+    case "take_hosted_credits":
+      return "pure_credit_gain";
+    case "gain_actions":
+      return "action_gain";
+    case "show_hq_agendas_for_credits":
+      return "hq_agenda_reveal";
+    default:
+      return undefined;
+  }
+}
+
 /**
  * Pure gains commute in an Engine-offered start ordering choice.
  * Historical fort conditions cannot change when another source gains credits.
@@ -373,7 +414,7 @@ export function corpStartOfTurnPureCreditProfile(
         ability.effects.length > 0 &&
         ability.effects.every(
           (effect) =>
-            effect.kind === "gain_credits" &&
+            effect.kind === "gain_credits" && effect.per === undefined &&
             !effect.condition &&
             (effect.recipient === "controller" ||
               effect.recipient === "corp") &&

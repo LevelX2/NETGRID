@@ -52,14 +52,25 @@ export const cardSpec = {
         kind: "not_applicable",
       },
     },
-    runnerUtilityLongtail: {
-      capabilityKey: capabilityKey(
-        "runner_utility_longtail_field_reporter_end_turn_rezzed_ice_payout",
-      ),
-      addressability: ["plan", "action", "quote", "debug"],
-      kind: "field_reporter_end_turn_rezzed_ice_payout",
-      amountPerRezzedIce: 1,
-      visibility: "public",
+    lifecycle: {
+      end_of_runner_turn: [
+        {
+          capabilityKey: capabilityKey(
+            "runner_utility_longtail_field_reporter_end_turn_rezzed_ice_payout",
+          ),
+          addressability: ["plan", "action", "quote", "debug"],
+          mandatory: true,
+          effects: [
+            {
+              kind: "gain_credits",
+              recipient: "controller",
+              amount: 1,
+              per: { of: "corp_ice_rezzed_this_turn" },
+              visibility: "public",
+            },
+          ],
+        },
+      ],
     },
   },
   planningAnnotations: {

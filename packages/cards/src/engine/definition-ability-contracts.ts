@@ -61,6 +61,8 @@ export type OnPlayCardAbilityImplementation = {
   playSelection?: "choose_one";
   costs: OnPlayCardAbilityCostImplementation;
   condition?: CardConditionImplementation;
+  /** Joint limit for all copies of this card during one turn. */
+  maximumPlaysPerTurn?: number;
   sourceDisposition?:
     | {
         kind: "return_to_grip_instead_of_trash";

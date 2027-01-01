@@ -101,7 +101,6 @@ type TurnCorpStartRuntimeResolvers = Pick<
   | "applyPurgeableRunnerVirusCorpStartEffects"
   | "openCorpStartTurnRestrictedActionOffers"
   | "virusCounterDrawsAtCorpStart"
-  | "skivvissCounterTotal"
   | "virusCounterCascadeTrashAtCorpStart"
   | "trashTopRdCardsFaceupForCascade"
   | "acceptExtraActionOffer"
@@ -1249,26 +1248,6 @@ export function createTurnCorpStartRuntimeResolvers(
     }
   }
 
-  function skivvissCounterTotal(state: GameState): number {
-    return CARD_IMPLEMENTATIONS.reduce((sum, implementation) => {
-      const virusCounter = implementation.virusCounter;
-      if (
-        virusCounter?.startOfCorpTurn?.kind !==
-          "draw_extra_cards_per_counter" ||
-        virusCounter.addOnSuccessfulRun?.counterScope.kind !==
-          "shared_corp_pool"
-      )
-        return sum;
-      return (
-        sum +
-        purgeableRunnerVirusCounterAmount(
-          state.purgeableRunnerVirusCounters?.corp,
-          virusCounter.counterKind as PurgeableRunnerVirusCounterType,
-        )
-      );
-    }, 0);
-  }
-
   function virusCounterCascadeTrashAtCorpStart(state: GameState): {
     amount: number;
     sourceDefinitionId?: CardDefinitionId;
@@ -1351,7 +1330,6 @@ export function createTurnCorpStartRuntimeResolvers(
     applyPurgeableRunnerVirusCorpStartEffects,
     openCorpStartTurnRestrictedActionOffers,
     virusCounterDrawsAtCorpStart,
-    skivvissCounterTotal,
     virusCounterCascadeTrashAtCorpStart,
     trashTopRdCardsFaceupForCascade,
   };

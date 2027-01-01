@@ -25,6 +25,7 @@ import {
   type CardInstanceId,
   type GameState,
   type SubroutineDefinition,
+  traceSuccessLocksRuns,
   type TraceSuccessEffect,
   type VisibleCard,
   type VisibleConditionalEncounterEffect,
@@ -507,12 +508,7 @@ function visibleUnbrokenRunEffectForSubroutine(
 function visibleUnbrokenRunEffectForTraceSuccess(
   effect: TraceSuccessEffect | undefined,
 ): VisibleEffectiveSubroutine["unbrokenRunEffect"] | undefined {
-  if (!effect || effect.type === "none") return undefined;
-  switch (effect.type) {
-    case "end_run_and_run_lock":
-    case "end_run_trash_program_and_run_lock":
-      return { createsRunLockOrActionTax: Math.max(1, effect.amount) };
-    default:
-      return undefined;
-  }
+  return traceSuccessLocksRuns(effect)
+    ? { createsRunLockOrActionTax: Math.max(1, effect.amount) }
+    : undefined;
 }

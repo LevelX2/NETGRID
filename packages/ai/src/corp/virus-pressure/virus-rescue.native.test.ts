@@ -1,10 +1,14 @@
 import { afterEach, expect, it } from "vitest";
+import { apply as applyNative } from "../../../../../tests/maintenance-window/final-support/fixture";
+import { decideCorp } from "../../simulation/corp-bot-decision.test-support";
+import type { ObservedCorpProbe } from "../../plans/corp-decision-observation";
 import {
   buildEngineDeck,
   classicFormatProfile,
   createDeckSnapshot,
 } from "@netgrid/decks";
 import {
+  createCorpTurnForecast,
   createGameAfterSetup,
   getPlayerView,
   hashState,
@@ -20,6 +24,7 @@ import {
   toRunnerTurnFromCorpMain,
 } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { buildCorpVirusPressureSignals } from "./virus-pressure-signals";
+import { virusForAction } from "./virus-outlook";
 import { sanitizeCorpVirusRemovals } from "../../input-dto/corp-virus-removals";
 import { RUNTIME_CARDS } from "../../ai-hints";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -299,6 +304,422 @@ for (const maestro of [false, true]) {
     },
   );
 }
+
+function observed(s: GameState, bot: "Oldboy" | "H") {
+  const probe: ObservedCorpProbe = { ownerDecisions: [] };
+  const result = decideCorp({ game: { state: s }, deck }, bot, probe);
+  const after = applyNative(s, result.action, result.choices);
+  expect(validateGameState(after).ok).toBe(true);
+  const replay = replayEvents(s, after.eventLog.slice(s.eventLog.length));
+  expect(replay.ok && replay.actualFinalStateHash).toBe(hashState(after));
+  return { ...result, after, probe, comparison: probe.search?.strategicChoice };
+}
+
+it.each(["Oldboy", "H"] as const)(
+  "%s distinguishes an elective purge from the same count at the draw deadline",
+  (bot) => {
+    for (const kind of ["tax", "skivviss"] as const) {
+      releaseAiMatchRuntime(matchId);
+      const s = board({
+        cards: 2,
+        counters: 0,
+        progress: 0,
+        source: false,
+        cache: false,
+      });
+      s.purgeableRunnerVirusCounters = { corp: { [kind]: 2 } };
+      const first = observed(s, bot);
+      const head = first.probe.search!.heads.find(
+        (h) => h.module === "corp.respond_to_virus_pressure",
+      )!;
+      expect(head.priority).toBe(kind === "tax" ? "P5" : "P2");
+      if (kind === "tax") {
+        expect(first.action.type).not.toBe("purge_runner_virus_counters");
+        expect(nextDraw(first.after).corp.rd).toHaveLength(1);
+        continue;
+      }
+      expect(first.action.actionId).toBe(head.actionId);
+      if (bot === "H") {
+        expect(first.comparison?.block).toBe("priority");
+        expect(first.comparison?.options[0]?.virusPressure).toMatchObject({
+          before: { gross: 3, rd: 2, shortfall: 1, lastEntry: true },
+          responses: [
+            {
+              mode: "pools",
+              minimum: 1,
+              totalClicks: 3,
+              carriedClicks: 2,
+              worstAfter: { gross: 1, shortfall: 0 },
+              rescuesDraw: true,
+            },
+          ],
+        });
+      }
+      expect(
+        nextDraw(apply(first.after, "corp", (a) => a.type === "forgo_action"))
+          .corp.rd,
+      ).toHaveLength(1);
+    }
+  },
+);
+
+it("prices the paid, shared and delayed responses separately and executes the alternative score", () => {
+  const s = board({ cards: 10, counters: 0, cache: false });
+  s.purgeableRunnerVirusCounters = { corp: { pipe: 1 } };
+  const old = observed(s, "Oldboy");
+  expect(old.action.type).toBe("purge_runner_virus_counters");
+  const paid = apply(old.after, "corp", (a) => a.type === "forgo_action");
+  expect(paid.corpActionDebt?.forgoActionsPending).toBe(2);
+  expect(paid.corp.scoreArea).toHaveLength(0);
+  expect(nextDraw(paid).corp.rd).toHaveLength(9);
+  releaseAiMatchRuntime(matchId);
+  const first = observed(s, "H");
+  const comparison = first.comparison!;
+  const { options, bindings } = comparison;
+  const pool = options.findIndex(
+    (o) => o.virusPressure?.responses[0]?.mode === "pools",
+  );
+  const one = options.findIndex(
+    (o) => o.virusPressure?.responses[0]?.mode === "one",
+  );
+  const score = options.findIndex((o) => o.investment === "advance_card");
+  expect(options[pool]!.virusPressure).toMatchObject({
+    before: { shortfall: 0, rescues: 0 },
+    scoreWindows: [{ points: 3, clicks: 1, credits: 1 }],
+    responses: [
+      {
+        carriedClicks: 2,
+        counters: { totalCounters: 1, recurringActionLoss: 1 },
+      },
+    ],
+  });
+  expect(options[pool]!.outlook!.steps.map((s) => s.type)).toEqual([
+    "purge_runner_virus_counters",
+    "forgo_action",
+  ]);
+  expect(options[one]).toMatchObject({
+    provider: "action",
+    virusPressure: {
+      responses: [{ mode: "one", counter: "pipe", credits: 3, clicks: 0 }],
+    },
+  });
+  expect(first.probe.ownerDecisions).toContainEqual(
+    expect.objectContaining({
+      action: bindings[one]!.action,
+      retained: false,
+      reason: "no_purge_benefit",
+    }),
+  );
+  expect(options[one]!.outlook!.steps[0]).toMatchObject({
+    cashAfter: 0,
+    virusPressure: { remaining: { recurringActionLoss: 0 } },
+  });
+  expect(
+    options[score]!.outlook!.steps.at(-1)?.virusPressure?.remaining
+      .recurringActionLoss,
+  ).toBe(1);
+  expect(options[score]!.virusPressure?.responses).toEqual([]);
+  expect(options[score]!.outlook!.steps.map((s) => s.type)).toEqual([
+    "advance_card",
+    "score_agenda",
+  ]);
+  expect(comparison.competition?.rows?.map((r) => r.index)).toEqual(
+    expect.arrayContaining([one, pool, score]),
+  );
+  expect(comparison.selected).toBe(score);
+  expect(first.action.actionId).toBe(bindings[score]!.action);
+  const last = observed(first.after, "H");
+  expect(last.action.type).toBe("score_agenda");
+  expect(last.after.corp.scoreArea).toEqual([first.action.source]);
+  expect(last.after.purgeableRunnerVirusCounters?.corp?.pipe).toBe(1);
+  expect(nextDraw(last.after).corp.rd).toHaveLength(9);
+});
+
+it("rechecks a zero-click rescue after a foreign step, and excludes an unpaid draw even after scoring", () => {
+  const s = board();
+  const first = observed(s, "H");
+  const { options, competition, bindings } = first.comparison!;
+  const credit = first.input.legalActions.find(
+    (a) => a.type === "gain_credit",
+  )!;
+  const money = bindings.findIndex((b) => b.action === credit.actionId);
+  const advance = options.findIndex((o) => o.investment === "advance_card");
+  const pool = options.find(
+    (o) => o.virusPressure?.responses[0]?.mode === "pools",
+  )!;
+  expect(pool.virusPressure?.responses[0]).toMatchObject({
+    worstAfter: { gross: 2, shortfall: 1 },
+    rescuesDraw: false,
+  });
+  expect(pool.outlook?.stop).toBe("pending_resolution");
+  expect(options[money]!.outlook?.steps).toMatchObject([
+    {
+      type: "gain_credit",
+      virusPressure: {
+        general: 4,
+        clicks: 0,
+        shortfall: 1,
+        rescues: 1,
+        lastEntry: true,
+      },
+    },
+    {
+      type: "activated_card_ability",
+      virusPressure: { general: 1, shortfall: 0 },
+    },
+  ]);
+  expect(options[advance]!.outlook?.steps.at(-1)).toMatchObject({
+    type: "score_agenda",
+    virusPressure: { general: 2, shortfall: 1, rescues: 0 },
+  });
+  expect(competition?.rows?.map((r) => r.index)).toContain(money);
+  expect(competition?.rows?.map((r) => r.index)).not.toContain(advance);
+  expect(first.action.payload?.virusCounterType).toBe("skivviss");
+  releaseAiMatchRuntime(matchId);
+  const alternative = apply(
+    s,
+    "corp",
+    (a) => a.actionId === bindings[money]!.action,
+  );
+  const rescue = observed(alternative, "H");
+  expect(rescue.action.payload?.virusCounterType).toBe("skivviss");
+  expect(nextDraw(rescue.after).corp.rd).toHaveLength(0);
+});
+
+it("rebinds the funding request at the first affordable prefix", () => {
+  const first = observed(board({ credits: 2, clicks: 2, progress: 2 }), "H");
+  expect(first.plan.selectedPlan?.moduleId).toBe("corp.economy");
+  const o = first.comparison!.options[first.comparison!.selected]!;
+  expect(o.virusPressure?.responses).toMatchObject([
+    {
+      mode: "fund",
+      source: { site: "rd", rootAt: 0 },
+      totalCredits: 3,
+      fundingClicks: 1,
+      removals: 1,
+      afterSequence: { shortfall: 0 },
+    },
+  ]);
+  expect(o.outlook?.steps[0]?.virusPressure?.choices).toContainEqual(
+    expect.objectContaining({ mode: "one", rescuesDraw: true, credits: 3 }),
+  );
+  const second = observed(first.after, "H");
+  expect(second.plan.selectedPlan?.moduleId).toBe(
+    "corp.respond_to_virus_pressure",
+  );
+  expect(nextDraw(second.after).corp.rd).toHaveLength(0);
+});
+
+it.each(["Oldboy", "H"] as const)(
+  "%s binds its own selective choice ahead of a losing delay, but keeps a winning score",
+  (bot) => {
+    for (const win of [false, true]) {
+      releaseAiMatchRuntime(matchId);
+      const s = board({ source: false, counters: 2, win });
+      s.purgeableRunnerVirusCounters!.corp!.thought = 1;
+      RealEngineFixtureBuilder.forState(s).withCorpCardInHq(1031);
+      const first = observed(s, bot);
+      if (win) {
+        expect(first.action.type).toBe("advance_card");
+        expect(observed(first.after, bot).after.winner).toBe("corp");
+        continue;
+      }
+      expect(first.plan.priority?.effectiveClass).toBe("P2");
+      expect(first.plan.selectedPlan?.moduleId).toBe(
+        "corp.respond_to_virus_pressure",
+      );
+      expect(first.action.payload).toMatchObject({
+        selectiveVirusRemovalMode: "main",
+        selectiveVirusDrawRelief: 2,
+      });
+      expect(first.after.pendingChoice?.side).toBe("corp");
+      const resolution = observed(first.after, bot);
+      expect(resolution.action.type).toBe("resolve_choice");
+      expect(resolution.after.purgeableRunnerVirusCounters?.corp).toEqual({
+        thought: 1,
+      });
+      expect(nextDraw(resolution.after).corp.rd).toHaveLength(0);
+    }
+  },
+);
+
+it("keeps the normal, shared and local scopes separate up to the hidden draw", () => {
+  const s = board({
+    cards: 4,
+    counters: 3,
+    clicks: 3,
+    progress: 1,
+    source: false,
+    cache: false,
+    pairs: 2,
+  });
+  RealEngineFixtureBuilder.forState(s).withCorpCardInHq(684);
+  const first = observed(s, "H");
+  const { options, bindings } = first.comparison!;
+  const before = options[0]!.virusPressure!.before;
+  expect(before.remaining.totalCounters).toBe(5);
+  expect(before.choices).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        mode: "full",
+        counters: expect.objectContaining({ totalCounters: 5 }),
+      }),
+      expect.objectContaining({
+        mode: "pools",
+        counters: expect.objectContaining({ totalCounters: 3 }),
+      }),
+      expect.objectContaining({
+        mode: "location",
+        location: "corp",
+        after: { rd: 3, gross: 1, shortfall: 0 },
+      }),
+      expect.objectContaining({
+        mode: "location",
+        location: "server",
+        blocked: "draw_horizon",
+        after: { rd: 3, gross: 4, shortfall: 1 },
+      }),
+    ]),
+  );
+  const local = options.findIndex((o) =>
+    o.virusPressure?.responses.some(
+      (r) => r.mode === "location" && r.location === "corp",
+    ),
+  );
+  expect(options[local]!.outlook?.stop).toBe("information_boundary");
+  const otherMode = first.input.legalActions.find(
+    (a) => a.payload?.virusHandMode === "draw_bottom",
+  )!;
+  expect(
+    options[bindings.findIndex((b) => b.action === otherMode.actionId)]!
+      .virusPressure?.responses,
+  ).toEqual([]);
+  const actual = apply(
+    s,
+    "corp",
+    (a) => a.actionId === bindings[local]!.action,
+  );
+  expect(actual.corp.rd).toHaveLength(3);
+  expect(actual.serverAgendaCostCountersByServer?.r1).toBe(2);
+  expect(getPlayerView(actual, "corp").corpMandatoryGrossDrawCount).toBe(1);
+  expect(first.action.type).toBe("purge_virus_counters");
+  expect(first.after.serverAgendaCostCountersByServer?.r1).toBeUndefined();
+  expect(nextDraw(first.after).corp.rd).toHaveLength(3);
+});
+
+it.each(["Oldboy", "H"] as const)(
+  "%s does not certify a partial selection or turn an ordinary removal into an emergency",
+  (bot) => {
+    for (const [cards, counters] of [
+      [1, 3],
+      [6, 2],
+    ] as const) {
+      releaseAiMatchRuntime(matchId);
+      const s = board({ source: false, cards, counters, progress: 0 });
+      RealEngineFixtureBuilder.forState(s).withCorpCardInHq(1031);
+      const first = observed(s, bot);
+      expect(
+        first.input.legalActions.find(
+          (a) => a.payload?.selectiveVirusRemovalMode === "main",
+        )?.payload?.selectiveVirusDrawRelief,
+      ).toBe(2);
+      expect(
+        buildCorpVirusPressureSignals(first.input).some(
+          (x) => x.selectiveDrawRescue,
+        ),
+      ).toBe(false);
+      if (bot === "H")
+        expect(
+          first.comparison!.options[0]!.virusPressure?.before.choices,
+        ).toContainEqual(
+          expect.objectContaining({
+            mode: "select",
+            rescuesDraw: false,
+            relief: 2,
+          }),
+        );
+      if (first.action.payload?.selectiveVirusRemovalMode === "main")
+        expect(first.plan.selectedPlan?.moduleId).toBe("corp.defend_servers");
+    }
+  },
+);
+
+it("binds identical prices and counts to the right marker, source and current prefix", () => {
+  const s = board({
+    cards: 10,
+    credits: 2,
+    clicks: 1,
+    progress: 4,
+    pairs: 2,
+    counters: 0,
+    cache: false,
+  });
+  s.poxCountersByServer = { r1: 2 };
+  const input = decisionInput(s);
+  const gain = input.legalActions.find((a) => a.type === "gain_credit")!;
+  const forecast = createCorpTurnForecast(s, true).start(gain.actionId);
+  if (!forecast.known) throw Error(forecast.reason);
+  const after = applyNative(s, gain);
+  const current = decisionInput(after);
+  const targets = current.legalActions.filter(
+    (a) => a.payload?.singleVirusCounterTargetServerId === "r1",
+  );
+  expect(targets).toHaveLength(2);
+  const edges = forecast.continuations.filter(
+    (a) => a.type === "activated_card_ability",
+  );
+  expect(edges).toHaveLength(2);
+  for (const target of targets) {
+    const matches = edges.filter((e) => e.matches(target));
+    expect(matches).toHaveLength(1);
+    const edge = matches[0]!;
+    expect(
+      edge.matches({ ...target, expiresAtStateVersion: s.stateVersion }),
+    ).toBe(false);
+    expect(edge.matches({ ...target, source: gain.source })).toBe(false);
+    expect(
+      edge.matches({
+        ...target,
+        payload: { ...target.payload, singleVirusCounterTargetServerId: "hq" },
+      }),
+    ).toBe(false);
+    const next = edge.project();
+    if (!next.known) throw Error(next.reason);
+    const actual = applyNative(after, target);
+    const opens = actual.serverAgendaCostCountersByServer?.r1 === 1;
+    expect(next.continuations.some((o) => o.type === "score_agenda")).toBe(
+      opens,
+    );
+    expect(
+      current.corpVirusRemovalQuotes?.some(
+        (q) => q.actionId === target.actionId && q.effect.kind === "score",
+      ),
+    ).toBe(opens);
+  }
+  expect(observed(after, "H").after.serverAgendaCostCountersByServer?.r1).toBe(
+    1,
+  );
+});
+
+it("keeps a visible reduction separate from a proven rescue", () => {
+  const full = decisionInput(board());
+  const action = full.legalActions.find(
+    (a) => a.payload?.virusCounterType === "skivviss",
+  )!;
+  for (const proof of [true, false]) {
+    const input = proof ? full : { ...full, corpVirusRemovalQuotes: [] };
+    const offer = virusForAction(
+      input,
+      buildCorpVirusPressureSignals(input),
+      [],
+      action.actionId,
+    )!;
+    expect(offer.responses).toMatchObject([
+      { mode: "one", after: { gross: 1 }, rescuesDraw: proof },
+    ]);
+    expect(offer.before.rescues).toBe(proof ? 1 : 0);
+  }
+});
 
 it("does not claim a rescue for an incomplete payment or an extra draw before returning a card", () => {
   for (const s of [

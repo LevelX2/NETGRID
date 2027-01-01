@@ -9,7 +9,7 @@ import {
   validateGameState,
 } from "../index";
 import { agendaPoints } from "../game/win-conditions";
-import { applyChoice } from "../test-fixtures/mechanic-smoke-fixtures";
+import { applyChoice, scoreCorpAgendaForTest } from "../test-fixtures/mechanic-smoke-fixtures";
 
 import {
   hollowVictory,
@@ -65,6 +65,16 @@ it("keeps the points while canceling Hostile Takeover's printed score effects, w
     replayEvents(f.state, result.eventLog.slice(f.state.eventLog.length))
       .actualFinalStateHash,
   ).toBe(hashState(result));
+});
+
+it("quotes the full score payout for the Runner response, including previously scored points", () => {
+  const f = installHidden(hollowVictory, 688);
+  scoreCorpAgendaForTest(f.state, 588);
+  const offered = score(f.state, f.agenda);
+  const choice = offered.pendingChoice?.options.find(o => o.id === "interrupt:" + f.source);
+  expect(choice?.metadata?.creditAmount).toBe(6);
+  expect(applyChoice(offered, "runner", "pass").corp.credits).toBe(f.state.corp.credits + 6);
+  expect(applyChoice(offered, "runner", "interrupt:" + f.source).corp.credits).toBe(f.state.corp.credits);
 });
 
 it("cancels the extra points from Project Babylon before comparing the victory threshold", () => {

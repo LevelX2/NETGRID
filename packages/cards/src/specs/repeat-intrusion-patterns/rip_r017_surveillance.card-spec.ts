@@ -58,8 +58,10 @@ export const cardSpec = {
           mandatory: true,
           effects: [
             {
-              kind: "gain_credits_per_runner_run_this_turn",
-              amountPerRun: 1,
+              kind: "gain_credits",
+              recipient: "controller",
+              amount: 1,
+              per: { of: "runner_runs_this_turn" },
               visibility: "public",
             },
           ],

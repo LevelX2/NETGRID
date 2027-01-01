@@ -4,6 +4,7 @@ import type {
   PlayerView,
   VisibleCorpScoreContinuationQuote,
 } from "@netgrid/shared";
+import { placementCost, type ScoreOperation } from "./score-placement";
 
 // The projected gross draw is paid before any potential scoring action.
 // The second term is conditional on the same public draw obligations.
@@ -50,6 +51,7 @@ export function secondTurnScoreReserve(
 // balance is the unpaid part of advancement plus the post-score reserve.
 // No decision about safety, project priority or the value of waiting.
 export function scoreFundingWindow({
+  operations,
   advance,
   placement,
   balance,
@@ -59,48 +61,106 @@ export function scoreFundingWindow({
 }: {
   advance: number;
   placement: "installed" | "from_hq" | "from_hq_delayed";
+  operations?: readonly ScoreOperation[];
   balance: number;
   clicks: readonly number[];
   draws: number;
   gainDebt: number;
-}) {
+}): {
+  kind: "next" | "second" | "none";
+  effort: number;
+  funding: number;
+  creditShortfall: number | null;
+  acceleration?: ReturnType<typeof placementCost>;
+} {
   if (
     clicks.length !== 2 ||
     !Number.isSafeInteger(balance) ||
-    ![advance, ...clicks, draws].every(
-      (n) => Number.isSafeInteger(n) && n >= 0,
-    )
+    ![advance, ...clicks, draws].every((n) => Number.isSafeInteger(n) && n >= 0)
   )
     throw Error("corp_agenda:invalid_schedule");
-  const gap = Math.max(0, -balance);
-  if (
-    !Number.isSafeInteger(gainDebt) ||
-    gainDebt < 0 ||
-    !Number.isSafeInteger(gap + gainDebt)
-  )
-    throw Error("corp_agenda:invalid_funding");
-  // Forfeits affect only future gains. Existing money can bypass the debt.
-  const funding = gap === 0 ? 0 : gap + gainDebt;
-  const work = advance + Number(placement !== "installed");
-  const effort = work + funding;
-  const delayed = placement === "from_hq_delayed";
   const first = clicks[0]!;
   const available = draws >= 2 ? first + clicks[1]! : draws === 1 ? first : 0;
-  const fits =
-    draws > 0 && (!delayed || (first > 0 && draws >= 2)) && work <= available;
-  const kind =
-    !fits || effort > available
-      ? ("none" as const)
-      : !delayed && effort <= first
-        ? ("next" as const)
-        : ("second" as const);
-  // null means that no cash amount can buy the missing actions or turn.
-  const creditShortfall = !fits
-    ? null
-    : kind !== "none"
-      ? 0
-      : gap - settleCorpCreditGainDebt(available - work, gainDebt).poolGain;
-  return { kind, effort, funding, creditShortfall };
+  const delayed = placement === "from_hq_delayed";
+
+  function quote(work: number, cashAfter: number, budget: number) {
+    const gap = Math.max(0, -cashAfter);
+    if (
+      !Number.isSafeInteger(gainDebt) ||
+      gainDebt < 0 ||
+      !Number.isSafeInteger(gap + gainDebt)
+    )
+      throw Error("corp_agenda:invalid_funding");
+    // Forfeits affect only future gains. Existing money can bypass the debt.
+    const funding = gap === 0 ? 0 : gap + gainDebt;
+    const effort = work + funding;
+    const fits =
+      draws > 0 && (!delayed || (first > 0 && draws >= 2)) && work <= budget;
+    const kind =
+      !fits || effort > budget
+        ? ("none" as const)
+        : !delayed && effort <= first
+          ? ("next" as const)
+          : ("second" as const);
+    // null means that no cash amount can buy the missing actions or turn.
+    const creditShortfall = !fits
+      ? null
+      : kind !== "none"
+        ? 0
+        : gap - settleCorpCreditGainDebt(budget - work, gainDebt).poolGain;
+    return { kind, effort, funding, creditShortfall };
+  }
+
+  const basic = quote(
+    advance + Number(placement !== "installed"),
+    balance,
+    available,
+  );
+  if (
+    placement !== "from_hq" ||
+    basic.kind === "next" ||
+    !draws ||
+    !operations?.length
+  )
+    return basic;
+
+  // A single surviving operation can advance the deadline to next turn.
+  // Restore the basic advance budget, then pay install, play and remaining
+  // advances. The bound allocation itself costs no extra click or credit.
+  let best:
+    | (typeof basic & {
+        acceleration: ReturnType<typeof placementCost>;
+        creditShortfall: number;
+      })
+    | undefined;
+  for (const op of operations) {
+    const route = placementCost(advance, op);
+    const plan = quote(
+      2 + route.remaining,
+      balance + advance - route.credits,
+      first,
+    );
+    const gap = plan.creditShortfall;
+    if (gap === null) continue;
+    // Keep an affordable ordinary route on ties. If neither route fits yet,
+    // report the smallest cash gap that actually buys a scoring window.
+    if (
+      gap > 0 &&
+      basic.creditShortfall !== null &&
+      gap >= basic.creditShortfall
+    )
+      continue;
+    if (
+      !best ||
+      gap < best.creditShortfall ||
+      (gap === best.creditShortfall &&
+        (route.credits < best.acceleration.credits ||
+          (route.credits === best.acceleration.credits &&
+            route.counters > best.acceleration.counters)))
+    )
+      best = { ...plan, creditShortfall: gap, acceleration: route };
+  }
+  return best ?? basic;
 }
 
 export function scoreSchedule(

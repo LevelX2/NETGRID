@@ -13413,9 +13413,7 @@
         "side": "runner",
         "cardType": "resource",
         "aiSupportStatus": "ai_supported",
-        "roles": [
-          "resource"
-        ],
+        "roles": [],
         "planRoles": [
           "build_rig"
         ],
@@ -13439,8 +13437,9 @@
           "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
         ],
         "requiredMechanics": [
+          "gain_credits",
           "install_resource",
-          "subtype_position"
+          "lifecycle"
         ]
       }
     },
@@ -28248,20 +28247,70 @@
         "cardType": "operation",
         "aiSupportStatus": "ai_supported",
         "roles": [
-          "operation"
+          "economy",
+          "operation",
+          "economy_operation"
         ],
         "planRoles": [
           "recover_economy"
         ],
         "valueHints": {},
+        "actionCapabilitySemantics": [
+          {
+            "capabilityKey": "corp_utility_gain_credits_from_stolen_agenda_advancement_history",
+            "effects": [
+              {
+                "kind": "economy",
+                "scope": "corp",
+                "timing": "action",
+                "resource": "credits",
+                "target": "economy.burst_credit",
+                "amountKind": "dynamic",
+                "finite": true
+              }
+            ],
+            "functionSignals": [
+              "economy.burst_credit",
+              "economy.generic"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "economy",
+            "scope": "corp",
+            "timing": "action",
+            "resource": "credits",
+            "target": "burst_credit",
+            "amountKind": "dynamic",
+            "finite": true
+          },
+          {
+            "kind": "economy",
+            "scope": "corp",
+            "timing": "action",
+            "resource": "credits",
+            "target": "economy.burst_credit",
+            "amountKind": "dynamic",
+            "finite": true
+          }
+        ],
         "functionSignals": [
-          "economy.stolen_agenda_recovery"
+          "economy.burst_credit",
+          "economy.controller_credit_burst",
+          "economy.generic",
+          "economy.stolen_agenda_recovery",
+          "economy.conditional_operation"
         ],
         "tacticSignals": [
-          "economy.card"
+          "economy.card",
+          "economy.controller_credit_burst"
         ],
         "actionTacticSignals": [
-          "economy.card"
+          "economy.card",
+          "effect:economy",
+          "effect_scope:corp",
+          "effect_timing:action"
         ],
         "costProfile": {
           "clicks": 1,
@@ -28276,6 +28325,7 @@
           "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
         ],
         "requiredMechanics": [
+          "gain_credits",
           "play_operation"
         ]
       }
@@ -31041,7 +31091,7 @@
           "action",
           "activated",
           "advanceable",
-          "gain_credits_per_advancement_counter_on_source",
+          "gain_credits",
           "install_remote",
           "rez_card",
           "take_click_ability",

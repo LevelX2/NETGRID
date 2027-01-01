@@ -43,6 +43,29 @@ describe("public agenda definition score-point quote", () => {
       minimumAdvancementCountersForRequestedPoints: null,
     });
   });
+  it.each([
+    ["World Domination", 68, 12, 7],
+    ["Beneficial Merger", 1102, 5, 3],
+  ])(
+    "adds the fixed scoring bonus of %s",
+    (_title, id, requirement, points) => {
+      expect(
+        quoteAgendaDefinitionScorePoints(id, requirement, requirement, points),
+      ).toMatchObject({
+        complete: true,
+        agendaPoints: points,
+        minimumAdvancementCountersForRequestedPoints: requirement,
+      });
+      expect(
+        quoteAgendaDefinitionScorePoints(
+          id,
+          requirement,
+          requirement,
+          points + 1,
+        ),
+      ).toMatchObject({ minimumAdvancementCountersForRequestedPoints: null });
+    },
+  );
   it.each([0, 65535, 437])(
     "fails visibly for unavailable agenda identity %s",
     (id) => {

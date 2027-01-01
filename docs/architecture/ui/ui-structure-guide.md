@@ -458,6 +458,10 @@ Karten behalten ihre Rückseite. Die Reihenfolge im Dialog bleibt unverändert.
 Die Vorschau selbst ist aus der Fokusreihenfolge ausgenommen.
 Im Archiv steht die Anzahl der abgelegten Karten in der Überschrift.
 Das Vergrößern-Symbol am Stapel und die Vorschaukarten öffnen die Ablage.
+Der Dialog gruppiert alle offenen und verdeckten Karten getrennt mit
+jeweiliger Anzahl. Die Korp kann in der Überschrift der verdeckten Gruppe
+zwischen Details und Rückseiten wechseln. Der Runner sieht dort ausschließlich
+anonyme Rückseiten.
 Im Archiv enthält `server.root` weiterhin die sichtbare Ablage. Die Engine
 projiziert installierte Archivkarten separat in `archivesInstalledRoot`
 mit derselben Sichtfilterung wie in anderen Forts. Das nummerierte Angebot
@@ -475,7 +479,9 @@ Replay und Zuschauer übernehmen die gespeicherte Wahl.
 `FortColumns` und `CyberDeck` tragen in der breiten Ansicht `data-wide`. Alle
 Abweichungen stehen in `wide-board.css`: Der Fortname steht links, der
 Root eines zentralen Forts neben dem Stapel, „RIG“ und die Namen der Schächte
-an der Seite. ICE bleibt vor dem Fort. Bei automatischer ICE-Überdeckung
+an der Seite. Die erste Zeile im Fortkopf behält auch ohne Run-Knopf
+ihre Größe. Beim Phasenwechsel bleiben Symbole, Nummern und Beschriftungen
+an derselben Stelle. ICE bleibt vor dem Fort. Bei automatischer ICE-Überdeckung
 liegt es ab der zweiten Karte zu 66 % übereinander; ein fester Prozentwert
 gilt unverändert. Das Rig darf höchstens 34 % der Fensterhöhe einnehmen und
 verkleinert volle Karten lieber, als eine zweite Zeile zu beginnen.
@@ -495,7 +501,13 @@ Programme, Hardware und Ressourcen haben je einen Schacht mit eigener Farbe,
 die Programme zusätzlich eine MU-Anzeige. Ab 980 Pixel Zeilenbreite stehen
 Stack, Ablage und aus Korp-Sicht die Hand als Stapel neben dem Rig, darunter
 als kompakte Leiste. Die eigene Ablage öffnet sich wie die gegnerische in einem
-Dialog. Bietet eine Karte darin eine Aktion an, ist der Stapel markiert.
+Dialog. Beide Ablagedialoge verwenden `useDiscardLayout`. Die Kartenbreite
+richtet sich nach der verfügbaren Breite und Höhe sowie der Kartenanzahl
+je Gruppe. Alle Karten stehen ohne Überlappung im selben Maßstab bis zu
+340 Pixel Breite. Wenn die Karten bei 144 Pixel Breite nicht mehr in die
+Höhe passen, scrollt der Dialog vertikal. Die Überschrift kennzeichnet
+die Ablage für alle Karten gemeinsam.
+Bietet eine Karte darin eine Aktion an, ist der Stapel markiert.
 Das Rig lässt sich nicht einklappen, weil es selbst Platz spart.
 
 Vom ICE zum Runner folgen Programme, Hardware und Ressourcen. Deshalb
@@ -761,9 +773,11 @@ Seiten je 8 CSS-Pixel frei.
 Das schwebende Aktionsfenster behält seine linke untere Ecke bei, auch
 wenn die Zahl der Aktionen wechselt. Beim ersten Anzeigen bestimmt die
 bisherige Platzierung diese Ecke. Nur Verschieben speichert die prozentualen
-Abstände zum linken und unteren Rand. Das Fenster wächst nach oben und
-scrollt bei Platzmangel intern. Größenänderungen begrenzen die Darstellung,
-ohne die gewählte Position zu überschreiben.
+Abstände zum linken und unteren Rand. Das Fenster wächst zunächst nach oben.
+Erreicht es den oberen Randabstand von 8 CSS-Pixeln, weicht die Unterkante
+nur um die fehlende Höhe nach unten aus. Beim Schrumpfen kehrt sie an die
+gewählte Position zurück. Erst wenn die gesamte Fensterhöhe bis auf je
+8 CSS-Pixel Rand belegt ist, scrollt der Inhalt intern.
 
 Ab 1181 Pixeln Breite nutzt das Spielfeld auch die linke Spalte samt
 Zwischenraum, sobald Aktionsdock und Seitenleiste leer sind. Bei schwebendem
@@ -1826,6 +1840,9 @@ getrennter Oberflächen- und Kartensprache.
 Kopf; eine Auswahl ohne Kartenquelle nennt die Spielregel. Darunter stehen
 der konkrete Auftrag und seine Wirkung in einem Infobereich vor den Karten.
 Der Name der auslösenden Karte folgt der Kartensprache.
+Das Ereignissymbol steht links neben dem Text. Bei wenig Höhe oder auf
+schmalen Handys scrollt die Anleitung mit den Karten. Die Bestätigung
+bleibt am unteren Rand erreichbar.
 
 `CardChoicePanel` und `SecurityPurgeChoicePanel` lassen sich über
 `useChoiceInspection` einklappen. Das Fenster bleibt für dieselbe Auswahl
@@ -1867,6 +1884,19 @@ Kartenidentität und Herkunft stammen aus dem öffentlichen Stehl-Ereignis,
 auch wenn der vorherige R&D-Zugriff für die Korp redigiert war. Das
 Ergebnisfenster erscheint erst nach dieser Bestätigung. Die Spielformat-ID
 `rules_match` heißt dort Standardspiel / Standard game / Partie standard.
+
+Beim Aufdecken und Ansehen von Karten steht das Ereignissymbol links neben
+dem Titel. `ReviewCards` zeigt die Karten in ihrer ursprünglichen Reihenfolge.
+Die Dialogbreite richtet sich nach der Kartenanzahl und dem verfügbaren
+Platz. Auf schmalen Bildschirmen bricht die Kartenreihe um. Die Aktionen
+bleiben beim Scrollen am unteren Rand erreichbar. Im Archiv beschreibt
+die Überschrift das Aufdecken für die gesamte Gruppe. Fortnamen und
+individuelle Folgen stehen jeweils bei der Karte.
+
+Bei Zugriffsschaden stehen Karte und Schadensanzeige ab 721 Pixel Fensterbreite
+nebeneinander. In schmaleren Fenstern folgen sie untereinander. „Weiter“
+bleibt beim Scrollen am unteren Dialogrand sichtbar und erhält beim Öffnen
+des Schadensdialogs den Tastaturfokus.
 
 Endet die Partie während des abschließenden öffentlichen Diebstahls
 durch eine Flatline, gilt dieselbe Bestätigung für dieses Ereignis.

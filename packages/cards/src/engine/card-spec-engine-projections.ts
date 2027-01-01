@@ -24,7 +24,6 @@ export type CardSpecCardImplementation = {
   | "advanceable"
   | "rezRestriction"
   | "runnerStartAdvancementDebit"
-  | "runnerStartBoardIncome"
   | "runnerConnectionRunProgramme"
   | "runnerStartPrivateInspection"
   | "runnerDiscardPriceRootTrash"
@@ -246,7 +245,6 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "advanceable",
   "rezRestriction",
   "runnerStartAdvancementDebit",
-  "runnerStartBoardIncome",
   "runnerConnectionRunProgramme",
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",

@@ -11,7 +11,7 @@ import {
   quoteCorpOperationDrawZoneTransition,
   corpZoneTransitionProjectionPayload,
 } from "../hidden-zone/corp-zone-transition-projection";
-import type { CardDefinitionId, CardInstanceId } from "@netgrid/shared";
+import type { CardInstanceId } from "@netgrid/shared";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import {
   canStartCorpHandArchiveAbility,
@@ -20,18 +20,22 @@ import {
 import type { CardImplementationRuntimeDependencies } from "../../ability-engine/card-implementation-runtime";
 import {
   createCounterLifecycleCardImplementationRuntimeDeps,
+  type CounterLifecycleCardImplementationRuntimeDeps,
   type CounterLifecycleRuntimeDepsHost,
 } from "./counter-lifecycle-runtime-deps";
 import {
   createDamageCardImplementationRuntimeDeps,
+  type DamageCardImplementationRuntimeDeps,
   type DamageRuntimeDepsHost,
 } from "./damage-runtime-deps";
 import {
   createHiddenZoneCardImplementationRuntimeDeps,
   type HiddenZoneRuntimeDepsHost,
 } from "./hidden-zone-runtime-deps";
+import type { HiddenZoneCardImplementationRuntimeDeps } from "./hidden-zone-runtime-types";
 import {
   createInstallRezCardImplementationRuntimeDeps,
+  type InstallRezCardImplementationRuntimeDeps,
   type InstallRezRuntimeDepsHost,
 } from "./install-rez-runtime-deps";
 import {
@@ -48,6 +52,7 @@ import type {
 } from "./card-implementation-runtime-deps-types";
 import {
   createTraceCardImplementationRuntimeDeps,
+  type TraceCardImplementationRuntimeDeps,
   type TraceRuntimeDepsHost,
 } from "./trace-runtime-deps";
 
@@ -67,12 +72,44 @@ export type {
   TraceRuntimeDepsHost,
 };
 
+type DomainDependencies = [
+  GameCardImplementationRuntimeDepsHost["callbacks"]["effectAdapters"],
+  TraceCardImplementationRuntimeDeps,
+  DamageCardImplementationRuntimeDeps,
+  CounterLifecycleCardImplementationRuntimeDeps,
+  HiddenZoneCardImplementationRuntimeDeps,
+  InstallRezCardImplementationRuntimeDeps,
+];
+
+type KeysOf<Groups> = Groups extends [infer First, ...infer Rest]
+  ? keyof First | KeysOf<Rest>
+  : never;
+
+type DuplicateKeys<Groups, Seen = never> = Groups extends [
+  infer First,
+  ...infer Rest,
+]
+  ? (keyof First & Seen) | DuplicateKeys<Rest, Seen | keyof First>
+  : never;
+
+/** Every dependency has exactly one owner. A spread would let a second
+ * definition replace the first silently, so both types reject it instead: this
+ * file cannot define a key of a domain module, and two domain modules cannot
+ * share one. */
+type OwnRuntimeDependencies = Omit<
+  CardImplementationRuntimeDependencies,
+  KeysOf<DomainDependencies>
+> &
+  ([DuplicateKeys<DomainDependencies>] extends [never]
+    ? unknown
+    : { duplicateDomainDependency: DuplicateKeys<DomainDependencies> });
+
 export function createGameCardImplementationRuntimeDeps(
   host: GameCardImplementationRuntimeDepsHost,
 ): CardImplementationRuntimeDependencies {
   assertRequiredHostGroups(host);
 
-  const result: CardImplementationRuntimeDependencies = {
+  const own: OwnRuntimeDependencies = {
     cloneStateForQuote: cloneGameStateForAction,
     startNegotiatedExchange,
     startDamageControlVirusChoice,
@@ -113,10 +150,6 @@ export function createGameCardImplementationRuntimeDeps(
     createAction: host.actions.createAction,
     appendResolvedEffectsToPayload: host.actions.appendResolvedEffectsToPayload,
     grantSourceBoundActions: host.actions.grantSourceBoundActions,
-    ...host.callbacks.effectAdapters,
-    ...createTraceCardImplementationRuntimeDeps(host.trace),
-    ...createDamageCardImplementationRuntimeDeps(host.damage),
-    ...createCounterLifecycleCardImplementationRuntimeDeps(host.counters),
     queueRequiredInstallRun,
     canStartRunOnServer: (state, serverId) =>
       evaluateRunStartEligibility(state, serverId).allowed,
@@ -137,61 +170,6 @@ export function createGameCardImplementationRuntimeDeps(
         },
       };
     },
-    ...createHiddenZoneCardImplementationRuntimeDeps(
-      host.hiddenZone.runtimeDepsHost,
-    ),
-    ...createInstallRezCardImplementationRuntimeDeps(
-      host.install.runtimeDepsHost,
-    ),
-    corpHqCardCount: (state) => state.corp.hq.length,
-    runnerRunAttemptsLastTurn: (state) =>
-      Math.max(0, Math.floor(state.runnerTurnFlags?.runAttemptsLastTurn ?? 0)),
-    runnerRunAttemptsThisGame: (state) =>
-      Math.max(0, Math.floor(state.runnerTurnFlags?.runAttemptsThisGame ?? 0)),
-    runnerTrashedNodeLastTurn: (state) =>
-      state.runnerTurnFlags?.trashedNodeLastTurn === true,
-    runnerTrashedAdvertisementThisTurn: (state) =>
-      state.runnerTurnFlags?.trashedAdvertisementThisTurn === true,
-    runnerTrashedTransactionsThisTurn: (state) =>
-      state.runnerTurnFlags?.trashedTransactionsThisTurn === true,
-    runnerInstalledResourceLastTurn: (state) =>
-      (state.runnerTurnFlags?.installedResourceIdsLastTurn ?? []).some(
-        (cardId) => state.runner.rig.resources.includes(cardId),
-      ),
-    runnerWasDamagedDuringLastThreeActions: (state) => {
-      const current = Math.max(
-        0,
-        Math.floor(state.runnerTurnFlags?.runnerActionOrdinal ?? 0),
-      );
-      const lastDamage = Math.max(
-        0,
-        Math.floor(state.runnerTurnFlags?.lastDamageRunnerActionOrdinal ?? 0),
-      );
-      return lastDamage > 0 && current - lastDamage < 3;
-    },
-    runnerMadeSuccessfulRunOnServerThisTurn: (state, server) => {
-      if (server === "archives")
-        return (
-          state.runnerTurnRunHistory?.current?.includes("archives") === true
-        );
-      if (server === "hq")
-        return state.runnerTurnFlags?.successfulHqRunThisTurn === true;
-      if (server === "rd")
-        return state.runnerTurnFlags?.successfulRdRunThisTurn === true;
-      return state.runnerTurnFlags?.successfulRunThisTurn === true;
-    },
-    runnerLiberatedAgendaSubtypeThisTurn: (state, subtype) => {
-      if (subtype === "research")
-        return state.runnerTurnFlags?.stoleResearchAgendaThisTurn === true;
-      if (subtype === "gray_ops")
-        return state.runnerTurnFlags?.stoleGrayOpsAgendaThisTurn === true;
-      return state.runnerTurnFlags?.stoleBlackOpsAgendaThisTurn === true;
-    },
-    corpScoredAgendaSubtypeLastTurn: (state, subtype) =>
-      subtype === "black_ops" &&
-      state.corpTurnFlags?.scoredBlackOpsAgendaLastTurn === true,
-    installedAdvanceableCorpCardTargetCount:
-      host.callbacks.installedAdvanceableCorpCardTargetCount,
     moveAdvancementCounterOptionCount:
       host.callbacks.moveAdvancementCounterOptionCount,
     startCorpDiscardHqWithRetainPayment:
@@ -283,21 +261,14 @@ export function createGameCardImplementationRuntimeDeps(
       host.callbacks.startCorpChoiceDerezLastRezzedBlackIceOrBadPublicityChoice,
     addCurrentEncounterAdditionalSubroutine: (
       state,
-      legalAction,
       sourceCardId,
       sourceDefinitionId,
-      sourceTitle,
       input,
     ) =>
-      addCurrentEncounterAdditionalSubroutineForCardImplementation(
-        host,
-        state,
-        legalAction,
-        sourceCardId,
-        sourceDefinitionId,
-        sourceTitle,
-        input,
-      ),
+      addCurrentEncounterSubroutines(state, sourceCardId, sourceDefinitionId, {
+        ...input,
+        count: 1,
+      }),
     returnSourceToGripIfPaid: (state, legalAction, sourceCardId, amount) =>
       startReturnSourceToGripIfPaidChoice(
         host,
@@ -306,37 +277,27 @@ export function createGameCardImplementationRuntimeDeps(
         sourceCardId,
         amount,
       ),
+    fundSignedActivatedRun,
+    signedActivatedRunRoutes,
+    quotePrepaidRunRoutes: (state, sourceId, ability) =>
+      prepaidRunRoutes(result, state, sourceId, ability),
+    resumePrepaidRunPayment: (state, action) =>
+      resumePrepaidRunPayment(host, state, action),
   };
-  result.fundSignedActivatedRun = fundSignedActivatedRun;
-  result.signedActivatedRunRoutes = signedActivatedRunRoutes;
-  result.quotePrepaidRunRoutes = (state, sourceId, ability) =>
-    prepaidRunRoutes(result, state, sourceId, ability);
-  result.resumePrepaidRunPayment = (state, action) =>
-    resumePrepaidRunPayment(host, state, action);
+  const result: CardImplementationRuntimeDependencies = {
+    ...own,
+    ...host.callbacks.effectAdapters,
+    ...createTraceCardImplementationRuntimeDeps(host.trace),
+    ...createDamageCardImplementationRuntimeDeps(host.damage),
+    ...createCounterLifecycleCardImplementationRuntimeDeps(host.counters),
+    ...createHiddenZoneCardImplementationRuntimeDeps(
+      host.hiddenZone.runtimeDepsHost,
+    ),
+    ...createInstallRezCardImplementationRuntimeDeps(
+      host.install.runtimeDepsHost,
+    ),
+  };
   return result;
-}
-
-function addCurrentEncounterAdditionalSubroutineForCardImplementation(
-  host: GameCardImplementationRuntimeDepsHost,
-  state: RuntimeState,
-  legalAction: RuntimeLegalAction,
-  sourceCardId: CardInstanceId,
-  sourceDefinitionId: CardDefinitionId,
-  sourceTitle: string,
-  input: {
-    subroutineKind: "end_the_run" | "end_the_run_unless_runner_pays";
-    amount?: number;
-  },
-): { publicPayload: RuntimePublicPayload } {
-  void host;
-  void legalAction;
-  void sourceTitle;
-  return addCurrentEncounterSubroutines(
-    state,
-    sourceCardId,
-    sourceDefinitionId,
-    { ...input, count: 1 },
-  );
 }
 
 function startReturnSourceToGripIfPaidChoice(

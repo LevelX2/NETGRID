@@ -1,3 +1,7 @@
+import {
+  corpCompletionWindow,
+  corpWindowExit,
+} from "../plans/corp-turn-completion";
 import { actionClickCost, actionCreditCost } from "./action-cost";
 import type { CorpStrategyProbe } from "../plans/corp-strategy-probe";
 import type { CorpSearchMethod } from "../plans/corp-strategy-choice";
@@ -148,17 +152,8 @@ export function prepareMaestroSearch(
           clicks: actionClickCost(action),
           credits: actionCreditCost(action),
         },
-        ...(action.type === "end_turn"
-          ? {
-              completion: {
-                unusedClicks: input.playerView.own.clicks,
-                excessCards: Math.max(
-                  0,
-                  input.playerView.own.gripOrHq.length -
-                    input.playerView.own.maxHandSize,
-                ),
-              },
-            }
+        ...(corpWindowExit(action) === "standard"
+          ? { completion: corpCompletionWindow(input) }
           : {}),
         ...(typeof action.payload?.serverId === "string"
           ? { target: action.payload.serverId }

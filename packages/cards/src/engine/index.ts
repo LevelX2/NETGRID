@@ -1,5 +1,9 @@
 export { nextApproachRezReduction } from "./next-approach-rez-discount";
-export { stateDependentCreditEffect } from "./state-dependent-credit";
+export {
+  countedCreditEffect,
+  stateDependentCreditEffect,
+} from "./state-dependent-credit";
+export type { CountedCreditEffect } from "./state-dependent-credit";
 export { isCorpRunRezSurchargeDefinition } from "./run-rez-surcharge";
 export { printedDieRewardParameters } from "./printed-die-reward";
 export { assertStrengthCounterTransferRule } from "./strength-counter-transfer";

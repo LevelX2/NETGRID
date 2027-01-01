@@ -186,17 +186,43 @@ it("prices Manhunt, binds its zero-credit bid and then trashes a visible resourc
     windowKind: "trace" as const,
     windowId: String(traceInput.playerView.trace!.traceId),
   };
-  for (const invalid of ["source", "version", "option"] as const) {
+  expect(
+    boundCorpPunishTraceChoices(
+      traceInput,
+      traceAction,
+      traceOrigin,
+      portfolio,
+    ),
+  ).toEqual({
+    choiceId: traceInput.playerView.pendingChoice!.choiceId,
+    selectedOptionIds: ["bid_0"],
+  });
+  for (const invalid of [
+    "source",
+    "version",
+    "option",
+    "need",
+    "lease",
+  ] as const) {
     const altered = structuredClone(traceInput);
-    const action = structuredClone(traceAction);
+    const prior = structuredClone(portfolio)!;
+    const action = altered.legalActions.find(
+      (a) => a.actionId === traceAction.actionId,
+    )!;
+    if (invalid === "need")
+      prior.instances.find(
+        (p) => p.instanceId === prior.executorInstanceId,
+      )!.parentNeedId = "other-need";
+    if (invalid === "lease")
+      prior.turnPlanExecutionLease!.currentBinding.actionId = "other-action";
     if (invalid === "source")
       altered.playerView.trace!.sourceCardInstanceId = "wrong-source";
     if (invalid === "version") altered.playerView.stateVersion++;
     if (invalid === "option")
       action.choiceRequirements![0]!.optionIds = ["bid_1"];
     expect(() =>
-      boundCorpPunishTraceChoices(altered, action, traceOrigin, portfolio),
-    ).toThrow();
+      boundCorpPunishTraceChoices(altered, action, traceOrigin, prior),
+    ).toThrow("invalid_support_graph");
   }
   const bid = choose(state);
   expect(bid.selectedChoices).toEqual({

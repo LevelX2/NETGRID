@@ -248,6 +248,9 @@ export type CorpDecisionObservation = {
     stop: string;
     value: number | null;
     position?: {
+      completion?: ReturnType<
+        typeof import("./corp-turn-completion").projectedCompletion
+      >;
       agendaWindow?: AgendaWindowObservation;
       contributions: ReturnType<typeof positionDelta>;
       after: ReturnType<typeof positionBoard>;

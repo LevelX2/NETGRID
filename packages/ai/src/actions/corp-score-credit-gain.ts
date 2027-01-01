@@ -43,7 +43,6 @@ export function currentCorpScoreCreditGain(
   const effect = card?.engine.scoredAgenda;
   const expected =
     effect?.kind === "gain_credits_on_score" ||
-    effect?.kind === "gain_credits_per_scored_agenda_point_on_score" ||
     (!effect &&
       card?.engine.lifecycle?.on_score?.some((e) => e.kind === "gain_credits"));
   if (!expected) return { status: "not_applicable" };

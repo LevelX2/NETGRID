@@ -30,7 +30,7 @@ function valueForOperation(card: VisibleCard, input: AiDecisionInput) {
   const play = engine.abilities?.find(a=>a.kind==="on_play");
   if (play?.condition) return 0;
   const gain = (play?.effects ?? []).reduce((value,effect)=>
-    value+(effect.kind==="gain_credits" ? effect.amount : 0),0);
+    value+(effect.kind==="gain_credits" && effect.per === undefined ? effect.amount : 0),0);
   const draws = (play?.effects ?? []).reduce((value,effect)=>
     value+(effect.kind==="draw_cards" ? effect.amount : 0),0);
   // Don't select an apparent economy card whose ordinary draw would lose the game.

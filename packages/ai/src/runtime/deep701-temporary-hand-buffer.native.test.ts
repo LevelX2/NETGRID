@@ -110,7 +110,15 @@ it.each(["last_click", "empty_stack", "draw_tax", "stale_draw"] as const)(
     const draw = input.legalActions.find((a) => a.type === "draw_card")!;
     if (variant === "last_click") input.playerView.own.clicks = 1;
     if (variant === "empty_stack") input.playerView.own.stackOrRdCount = 0;
-    if (variant === "draw_tax") draw.payload!.visibleDrawTaxSourceCount = 1;
+    if (variant === "draw_tax") {
+      draw.payload!.visibleDrawTaxSourceCount = 1;
+      input.playerView.servers.push({
+        id: "r4",
+        label: "Remote 4",
+        ice: [],
+        root: [{ instanceId: "draw-tax", definitionId: 525, known: true, rezzed: true, type: "asset" }],
+      });
+    }
     if (variant === "stale_draw") draw.expiresAtStateVersion--;
     expect(quoteRunnerRunAfterHandBufferDraws(input, run)).toBeUndefined();
   },

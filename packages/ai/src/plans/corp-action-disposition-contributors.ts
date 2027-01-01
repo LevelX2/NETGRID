@@ -128,6 +128,7 @@ export type CorpActionDispositionContributorFacts = Readonly<{
   corpExactExecutableNonEconomyPlanOwnsAction: (
     domain: CorpPlanDomain,
     candidate: ActionSemanticCandidate,
+    defenseActions?: ReadonlySet<string>,
   ) => boolean;
   corpExactOverflowHandConversionPlanOwnsCandidate: (
     domain: CorpPlanDomain,
@@ -892,20 +893,25 @@ function contributeCorpActionDispositionForCandidate(
   const defenseActionDisposition = defenseActionDispositions.get(
     candidate.actionId,
   );
-  if (facts.corpExactExecutableNonEconomyPlanOwnsAction(domain, candidate)) {
-    return;
-  }
-  if (
-    facts.candidateIsVisibleCorpIceInstall(input, candidate) &&
+  // A funding request can name an ICE install without offering it. Use
+  // Defense's actual heads for this claim, including admitted staging and
+  // bluffs. Other owners may still have an executable use of the same card.
+  const fundingEvidence =
     defenseActionDisposition?.evidenceCode.startsWith(
       "corp_defense_exact_route_requires_parent_funding:",
+    ) && facts.candidateIsVisibleCorpIceInstall(input, candidate)
+      ? defenseActionDisposition.evidenceCode
+      : undefined;
+  if (
+    facts.corpExactExecutableNonEconomyPlanOwnsAction(
+      domain,
+      candidate,
+      fundingEvidence ? materializedDefenseActionIds : undefined,
     )
-  ) {
-    add(
-      candidate.actionId,
-      "corp.defend_servers",
-      defenseActionDisposition.evidenceCode,
-    );
+  )
+    return;
+  if (fundingEvidence) {
+    add(candidate.actionId, "corp.defend_servers", fundingEvidence);
     return;
   }
   if (

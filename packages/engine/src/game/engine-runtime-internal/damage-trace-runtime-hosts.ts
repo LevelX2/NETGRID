@@ -7,7 +7,6 @@ import {
 import {
   corpInstalledCardIds,
   definitionFor,
-  mustInstance,
 } from "../state/card-server-lookup";
 import {
   addCardCounter,
@@ -82,13 +81,6 @@ export function createDamageTraceRuntimeHosts(): import("./damage-trace-runtime-
     return uniqueDirectLongtailImplementationForDefinition(
       definitionFor(state, cardId).id,
     );
-  }
-
-  function uniqueDirectLongtailKindForCard(
-    state: GameState,
-    cardId: CardInstanceId,
-  ): CardUniqueDirectLongtailImplementation["kind"] | undefined {
-    return uniqueDirectLongtailImplementationForCard(state, cardId)?.kind;
   }
 
   function remainingReplacementLongtailImplementationForDefinition(
@@ -243,7 +235,6 @@ export function createDamageTraceRuntimeHosts(): import("./damage-trace-runtime-
     uniqueDirectLongtailImplementationForDefinition,
     uniqueDirectLongtailKindForDefinition,
     uniqueDirectLongtailImplementationForCard,
-    uniqueDirectLongtailKindForCard,
     remainingReplacementLongtailImplementationForDefinition,
     remainingReplacementLongtailKindForDefinition,
     remainingReplacementLongtailImplementationForCard,

@@ -1,4 +1,5 @@
 import { ambushPriceBoundary } from "../plans/corp-strategic-offers";
+import type { ScoreOperation } from "../corp/score/score-placement";
 import { scoreFundingWindow } from "../corp/score/score-funding-windows";
 import type { CorpStrategicInput } from "../plans/corp-strategy-choice";
 import {
@@ -8,11 +9,22 @@ import {
 
 type Offer = Pick<
   CorpStrategicInput["alternatives"][number],
-  "role" | "provider" | "outlook" | "rootActivation" | "economyEffect"
+  | "role"
+  | "provider"
+  | "outlook"
+  | "rootActivation"
+  | "economyEffect"
+  | "punishment"
+  | "virusPressure"
 >;
 type EndOffer = Pick<
   Offer,
-  "role" | "provider" | "rootActivation" | "economyEffect"
+  | "role"
+  | "provider"
+  | "rootActivation"
+  | "economyEffect"
+  | "punishment"
+  | "virusPressure"
 > & {
   outlook?: Pick<
     NonNullable<Offer["outlook"]>,
@@ -373,6 +385,7 @@ export function priceHeldAgenda(
     turns: readonly number[];
     balance: number;
     gainDebt?: number;
+    operations?: readonly ScoreOperation[];
   },
   discount: number,
   budget: "reserved" | "future_clicks",
@@ -401,6 +414,7 @@ export function priceHeldAgenda(
 
   const quote = (balance: number) =>
     scoreFundingWindow({
+      ...(facts.operations ? { operations: facts.operations } : {}),
       advance,
       placement: facts.delay ? "from_hq_delayed" : "from_hq",
       balance,
@@ -412,13 +426,14 @@ export function priceHeldAgenda(
     budget === "reserved" && plan.funding ? ("none" as const) : plan.kind;
   const nominal = quote(facts.balance);
   const site = horizon(nominal) === "second" ? siteQuote?.() : undefined;
-  const balance =
+  const available =
     facts.balance - (site?.status === "protected" ? site.extra : 0);
-  const plan = balance === facts.balance ? nominal : quote(balance);
+  const plan = available === facts.balance ? nominal : quote(available);
+  const balance = available + advance - (plan.acceleration?.credits ?? advance);
   const { funding, effort: required } = plan;
   const window = horizon(plan);
   // A diagnostic at a fixed defense bill. The extra credit is not awarded.
-  const oneMoreCreditWindow = horizon(quote(balance + 1));
+  const oneMoreCreditWindow = horizon(quote(available + 1));
   const receipt = {
     cards,
     sampled,
@@ -427,6 +442,7 @@ export function priceHeldAgenda(
     points,
     advance,
     install,
+    ...(plan.acceleration ? { acceleration: plan.acceleration } : {}),
     ...(gainDebt ? { gainDebt } : {}),
     funding,
     required,
@@ -519,7 +535,7 @@ function scoreCreditTarget(b: Measured) {
     }
     // With no certified scoring action budget, cash alone cannot help.
     if (plan.creditShortfall === null) continue;
-    const amount = plan.advance + plan.afterScore;
+    const amount = (plan.acceleration?.credits ?? plan.advance) + plan.afterScore;
     if (target === undefined || amount < target) target = amount;
   }
   return target;
@@ -563,10 +579,21 @@ export function compareLinearEndings(
   // A measured installation counts its board effects even when a
   // separate future activation has no price.
   const covered = (o: EndOffer) => {
-    if (ambushPriceBoundary(o, true)) return false;
+    if (ambushPriceBoundary(o, true) || o.punishment?.affectsRunner)
+      return false;
     return (
       (roles.has(o.role) && roles.has(o.provider)) ||
+      (o.role === "purge" &&
+        (o.provider === "purge" || o.provider === "economy") &&
+        !!o.virusPressure?.responses.length &&
+        o.outlook?.steps?.at(-1)?.virusPressure?.shortfall === 0) ||
       (o.role === "ambush" && o.provider === "economy") ||
+      (o.role === "punish" &&
+        o.provider === "economy" &&
+        o.economyEffect?.kind === "receipt" &&
+        o.economyEffect.timing === "immediate" &&
+        o.punishment?.orders.some((order) => order.use === "funding") &&
+        !!o.outlook?.steps?.length) ||
       (o.role === "hand" &&
         o.provider === "hand" &&
         (o.rootActivation === "included" ||

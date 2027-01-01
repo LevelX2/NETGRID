@@ -480,8 +480,9 @@
 
 .cardChoiceDialog {
   width: min(1080px, calc(100vw - 28px));
-  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 12px;
   padding: 14px;
@@ -492,7 +493,14 @@
   overflow: hidden;
 }
 
-.cardChoiceHeader,
+.cardChoiceHeader {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+
 .cardChoiceFooter {
   display: flex;
   align-items: center;
@@ -820,6 +828,8 @@
 }
 
 .securityPurgeCardView {
+  width: min(100%, clamp(156px, 27dvh, 240px));
+  justify-self: center;
   min-width: 0;
 }
 
@@ -968,6 +978,51 @@
   gap: 8px;
 }
 
+@media (max-width: 520px) {
+  .cardChoiceDialog.readableCards:not(.singleInstall) .cardChoiceOverlapRow {
+    grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+    gap: 10px;
+  }
+}
+
+/* In short viewports the instructions must scroll with the cards.
+   A fixed header can otherwise consume the entire selection area. */
+@media (max-height: 540px), (max-width: 520px) {
+  .cardChoiceDialog {
+    grid-template-rows: auto auto auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .cardChoiceRows,
+  .securityPurgeCards {
+    isolation: isolate;
+  }
+
+  .cardChoiceDialog:has(.cardChoiceFooter) {
+    padding-bottom: 0;
+  }
+
+  .cardChoiceFooter {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    background: var(--panel);
+    padding-block: 8px;
+    overflow-wrap: anywhere;
+  }
+
+  .cardChoiceSource strong,
+  .cardChoiceHeader h2 {
+    font-size: 16px;
+  }
+
+  .cardChoiceHeading,
+  .cardChoiceDialog {
+    gap: 8px;
+  }
+}
+
 @media (max-width: 760px) {
   .cardChoiceOverlay {
     padding: 10px;
@@ -975,11 +1030,15 @@
 
   .cardChoiceDialog {
     width: calc(100vw - 16px);
-    max-height: calc(100vh - 18px);
+    max-height: calc(100dvh - 20px);
     padding: 10px;
   }
 
-  .cardChoiceHeader,
+  .cardChoiceHeader {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+  }
+
   .cardChoiceFooter {
     align-items: stretch;
     flex-direction: column;
@@ -991,20 +1050,8 @@
   }
 
   .cardChoiceHeaderControls {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .cardChoiceDialog .cardChoiceHeaderControls {
-    align-items: center;
-    flex-direction: row;
+    grid-column: 1 / -1;
     flex-wrap: wrap;
-  }
-
-  .cardChoiceDialog .windowEventIcon {
-    width: 64px;
-    height: 64px;
-    flex-basis: 64px;
   }
 
   .cardChoiceOverlapRow {

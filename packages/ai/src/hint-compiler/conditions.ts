@@ -35,12 +35,10 @@ export function deriveConditions(
   )
     conditions.push({ kind: "requires_runner_tagged" });
   if (
-    engine.abilities?.some((ability) =>
-      ability.effects.some(
-        (effect) =>
-          effect.kind === "gain_runner_credits_per_last_corp_score" &&
-          effect.requiresSubtype === "asset",
-      ),
+    engine.abilities?.some(
+      (ability) =>
+        ability.condition?.kind === "corp_scored_agenda_subtype_last_turn" &&
+        ability.condition.subtype === "asset",
     )
   )
     conditions.push({ kind: "requires_corp_scored_asset_agenda_last_turn" });

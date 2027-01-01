@@ -1224,11 +1224,11 @@ function handlePaidStackProgramInstallFreeMemoryChoice(
     "runner.program_free_memory",
   );
   if (!bindings)
-    throw new Error("Es ist keine Self-Modifying-Code-MU-Choice offen.");
+    throw new Error("Es ist keine MU-Auswahl für die Stack-Installation offen.");
   const selectedProgramId = bindings.targetCardId;
   if (!selectedProgramId || !state.runner.stack.includes(selectedProgramId))
     throw new Error(
-      "Das Self-Modifying-Code-Programm liegt nicht mehr im Stack.",
+      "Das gewählte Programm liegt nicht mehr im Stack.",
     );
   const trashIds = selectedChoiceCardIds(choice, host.playerAction);
   if (trashIds.length === 0) throw new Error("Es wurde kein Programm gewählt.");

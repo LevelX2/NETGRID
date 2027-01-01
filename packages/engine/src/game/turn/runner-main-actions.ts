@@ -33,7 +33,6 @@ import { runnerCyberPsychosisRemovalActions } from "./runner-cyber-psychosis";
 import { murphyCounterRemovalActions } from "../../mechanics/murphy-program-markers";
 import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
 import { runnerHeapTopPlayBinding } from "../play/runner-heap-top-play";
-import { lastCorpTurnScoring } from "../../mechanics/recent-corp-agenda-score";
 import {
   RESTRICTED_ACTION_GRANT_KEYS,
   currentRestrictedActionGrant,
@@ -1000,21 +999,7 @@ export function buildRunnerMainActions(
             (effect) => effect.kind === "start_runner_hardware_install_bundle",
           )
         : undefined;
-      const lastScorePayout = canPlayCardImplementation
-        ? printedCostOnPlayImplementation(definition)?.effects.find(
-            (effect) =>
-              effect.kind === "gain_runner_credits_per_last_corp_score",
-          )
-        : undefined;
       const deterministicResourcePayload = {
-        ...(lastScorePayout
-          ? {
-              effectKind: "gain_credits",
-              gainCreditsAmount:
-                lastCorpTurnScoring(state).points *
-                lastScorePayout.amountPerAgendaPoint,
-            }
-          : {}),
         ...(hardwareBundle
           ? {
               runnerHardwareBundleQuoteJson: JSON.stringify({

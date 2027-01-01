@@ -188,7 +188,7 @@ export function createEconomyRuntimeServices(
       legalAction.payload?.v1922ValuPakSequenceStop !== true
     ) {
       throw new Error(
-        "Nur die aktive Valu-Pak-Installationssequenz kann beendet werden.",
+        "Nur eine aktive Programm-Installationsfolge kann beendet werden.",
       );
     }
     const key = RESTRICTED_ACTION_GRANT_KEYS.valuPakProgramInstall;

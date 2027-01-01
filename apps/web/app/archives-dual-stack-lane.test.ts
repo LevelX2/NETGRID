@@ -53,15 +53,16 @@ function renderArchives(
 }
 
 describe("Archives card flow", () => {
-  it("continues nine public and three concealed cards in one wrapping flow", () => {
+  it("groups nine public and three concealed cards", () => {
     const markup = renderArchives("corp", [
       ...archiveCards(9, true),
       ...archiveCards(3, false),
     ]);
 
-    expect(markup.match(/class="archivesOverlapRow"/g)).toHaveLength(1);
+    expect(markup.match(/class="discardCards"/g)).toHaveLength(2);
     expect(markup.match(/class="cardSlot"/g)).toHaveLength(12);
-    expect(markup).toContain("--archive-visible-steps:11");
+    expect(markup).toContain("Offen · 9");
+    expect(markup).toContain("Verdeckt · 3");
     const text = markupText(markup);
     const titles = [...archiveCards(9, true), ...archiveCards(3, false)].map(card => card.title!);
     expect(titles.every(title => text.includes(title))).toBe(true);
@@ -76,27 +77,25 @@ describe("Archives card flow", () => {
     expect(markup).toContain("Private archive card 0");
   });
 
-  it("uses anonymous backs for the Runner's concealed cards in the same flow", () => {
+  it("uses anonymous backs for the Runner's concealed cards in their own group", () => {
     const markup = renderArchives("runner", archiveCards(9, true), 12);
 
-    expect(markup.match(/class="archivesOverlapRow"/g)).toHaveLength(1);
+    expect(markup.match(/class="discardCards"/g)).toHaveLength(2);
     expect(markup.match(/class="cardSlot"/g)).toHaveLength(12);
     expect(markup.match(/hiddenBack corpHiddenBack/g)).toHaveLength(3);
     expect(markup).not.toContain("Private archive card");
     expect(markup).not.toContain("archivesViewToggle");
   });
 
-  it("preserves separate overflow counts in the shared flow", () => {
+  it("renders every card in both large groups", () => {
     const markup = renderArchives("corp", [
       ...archiveCards(21, true),
       ...archiveCards(20, false),
     ]);
 
-    expect(markup.match(/class="cardSlot"/g)).toHaveLength(36);
-    expect(markup).toContain('class="archivesOverflowBadge">+3</span>');
-    expect(markup).toContain('class="archivesOverflowBadge">+2</span>');
-    expect(markup).not.toContain("Public archive card 18");
-    expect(markup).not.toContain("Private archive card 18");
+    expect(markup.match(/class="cardSlot"/g)).toHaveLength(41);
+    expect(markup).toContain("Public archive card 20");
+    expect(markup).toContain("Private archive card 19");
   });
 });
 

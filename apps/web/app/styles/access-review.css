@@ -165,18 +165,38 @@
   width: 100%;
 }
 
+@media (min-width: 721px) {
+  .accessRevealPanel:has(.hasDamageImpact) {
+    width: min(660px, 100%);
+  }
+
+  .accessRevealBody.hasDamageImpact:has(.accessRevealCard) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 24px;
+  }
+
+  .accessRevealBody.hasDamageImpact .accessRevealCard {
+    width: min(100%, clamp(156px, 30dvh, 230px));
+  }
+}
+
+.accessRevealPanel:has(.accessDamageFooter) {
+  padding-bottom: 0;
+}
+
+.accessDamageFooter {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 12px;
+  border-top: 1px solid var(--access-modal-border);
+  background: var(--access-modal-bg);
+}
+
 .accessRevealCard .card.preview {
   min-height: 0;
-}
-
-.accessRevealSingleRevealedCard {
-  display: grid;
-  justify-items: center;
-  gap: 9px;
-}
-
-.accessRevealSingleRevealedCard .cardSlot {
-  width: min(220px, 100%);
 }
 
 .accessRevealDecision {
@@ -197,6 +217,7 @@
   --damage-impact: var(--access-damage);
   width: 100%;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 8px;
 }
@@ -205,6 +226,19 @@
   width: 96px;
   height: 96px;
   flex-basis: 96px;
+}
+
+@media (min-width: 721px) and (max-height: 680px) {
+  .accessRevealPanel:has(.hasDamageImpact) {
+    padding: 12px 12px 0;
+    gap: 8px;
+  }
+
+  .accessDamageStage .windowEventIcon {
+    width: 56px;
+    height: 56px;
+    flex-basis: 56px;
+  }
 }
 
 .accessDamageStage.damage-meat {
@@ -292,33 +326,62 @@
   flex-wrap: nowrap;
 }
 
-.exposeReviewPanel {
-  gap: 16px;
+.accessRevealPanel.reviewPanel {
+  --review-width: clamp(156px, 25dvh, 230px);
+  --review-gap: 14px;
+  --review-columns: clamp(1, var(--review-count), 6);
+  width: min(100%, max(560px, calc(var(--review-columns) * (var(--review-width) + var(--review-gap)) + 48px)));
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: 0;
+  overscroll-behavior: contain;
 }
 
-.outermostIceReviewPanel {
-  width: min(760px, 100%);
-  grid-template-rows: auto minmax(0, 1fr) auto;
+.reviewPanel .accessRevealHeadingText > p:not(.eyebrow) {
+  margin: 5px 0 0;
+  color: var(--muted);
 }
 
-.outermostIceReviewPanel .exposeReviewCards {
-  overflow-y: auto;
+.reviewPanel .accessRevealHeadingText {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.reviewPanel .accessRevealHeader > .windowEventIcon,
+.cardChoiceHeader > .windowEventIcon {
+  width: 72px;
+  height: 72px;
+  flex-basis: 72px;
+}
+
+.reviewPanel .windowEventIconSide,
+.cardChoiceHeader .windowEventIconSide {
+  width: 26px;
+  height: 26px;
+  left: 2px;
+  top: 2px;
+}
+
+.reviewPanel .windowEventIconSide svg,
+.cardChoiceHeader .windowEventIconSide svg {
+  width: 18px;
+  height: 18px;
 }
 
 .exposeReviewCards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
-  gap: 14px;
+  isolation: isolate;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--review-gap);
 }
 
 .exposeReviewCard {
   display: grid;
-  gap: 9px;
-  align-content: start;
-}
-
-.exposeReviewCard .cardSlot {
-  justify-self: center;
+  grid-template-columns: minmax(0, 1fr);
+  --column-width: calc((100% + var(--review-gap)) / var(--review-columns) - var(--review-gap));
+  width: min(100%, var(--review-width), max(144px, var(--column-width)));
+  gap: 8px;
 }
 
 .exposeReviewCardText {
@@ -327,14 +390,78 @@
   color: var(--muted);
   font-size: 0.82rem;
   text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .exposeReviewCardText strong {
   color: var(--text);
 }
 
-.exposeReviewActions {
-  justify-content: flex-end;
+.reviewFooter {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding: 10px 0 12px;
+  border-top: 1px solid var(--access-modal-border);
+  background: var(--access-modal-bg);
+}
+
+.reviewFooter.accessRevealActions,
+.reviewFooter .accessRevealActions {
+  justify-content: center;
+}
+
+.reviewFooter .button {
+  min-width: min(118px, 100%);
+}
+
+@media (min-width: 721px) {
+  .accessRevealPanel.reviewPanel {
+    max-height: calc(100dvh - 40px);
+  }
+}
+
+@media (min-width: 521px) and (max-width: 980px) {
+  .exposeReviewCards:has(> :nth-child(5)) {
+    --review-columns: 3;
+  }
+}
+
+@media (max-width: 720px), (max-height: 500px) {
+  .accessRevealPanel.reviewPanel {
+    --review-gap: 10px;
+    --review-width: clamp(150px, 26vw, 190px);
+    gap: 8px;
+  }
+
+  .reviewPanel .accessRevealHeader > .windowEventIcon,
+  .cardChoiceHeader > .windowEventIcon {
+    width: 48px;
+    height: 48px;
+    flex-basis: 48px;
+  }
+
+  .reviewPanel .windowEventIconSide,
+  .cardChoiceHeader .windowEventIconSide {
+    width: 20px;
+    height: 20px;
+  }
+
+  .reviewPanel .windowEventIconSide svg,
+  .cardChoiceHeader .windowEventIconSide svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+@media (max-width: 520px) {
+  .exposeReviewCard {
+    width: min(100%, max(144px, (100% - var(--review-gap)) / 2));
+  }
+
+  .exposeReviewCard:only-child {
+    width: min(100%, 210px);
+  }
 }
 
 .button.dangerButton {

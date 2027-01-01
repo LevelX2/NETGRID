@@ -53,10 +53,6 @@ export type TurnRuntimePort = {
     legalAction: LegalAction,
     output?: ChronicleOutputContext,
   ) => void;
-  resolveFieldReporterEndOfRunnerTurn: (
-    state: GameState,
-    legalAction: LegalAction,
-  ) => void;
   resolveDelayedEndTurnDamageEffects: (
     state: GameState,
     legalAction: LegalAction,
@@ -114,12 +110,6 @@ export type TurnRuntimePort = {
   automaticTagEffect: (
     effectId: string,
     amount: number,
-    sourceDefinitionId: CardDefinitionId,
-  ) => ResolvedGameEffect;
-  automaticTrashCardEffect: (
-    effectId: string,
-    side: Side,
-    cardDefinitionId: CardDefinitionId,
     sourceDefinitionId: CardDefinitionId,
   ) => ResolvedGameEffect;
   automaticCounterChangeEffect: (
@@ -183,10 +173,6 @@ export type TurnRuntimePort = {
   ) => void;
   applyInstalledIceCounterLifecycle: (state: GameState) => void;
   untapRunnerCardsAtTurnStart: (state: GameState) => void;
-  resolveDelayedAccessEffects: (
-    state: GameState,
-    effects?: AutomaticEffectCollector,
-  ) => void;
   applyCorpStartOfTurnEffects: (
     state: GameState,
     effects?: AutomaticEffectCollector,
@@ -218,7 +204,6 @@ export type TurnRuntimePort = {
     effects?: AutomaticEffectCollector,
   ) => void;
   virusCounterDrawsAtCorpStart: (state: GameState) => number;
-  skivvissCounterTotal: (state: GameState) => number;
   virusCounterCascadeTrashAtCorpStart: (state: GameState) => {
     amount: number;
     sourceDefinitionId?: CardDefinitionId;

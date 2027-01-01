@@ -26,7 +26,7 @@ games show both the first signal and the last genuine choice in each case.
 [Meister](architecture/ai/projekt-meister.md) aims to improve Maestro’s play
 at practical response times while preserving Oldboy’s selection rules.
 The [inventory](architecture/ai/projekt-meister.md#bestandsaufnahme-der-zehn-module)
-covers all ten Corp plan modules. Six have passed individual review.
+covers all ten Corp plan modules. All ten have passed individual review.
 [Hand and agenda management](architecture/ai/projekt-meister.md#einzelabnahme-von-hand-und-agenden)
 assesses the hand impact of other plans’ actions and keeps cards needed
 for a funded scoring route. [Economy](architecture/ai/projekt-meister.md#einzelabnahme-der-wirtschaft)
@@ -52,9 +52,44 @@ deadline using the costs that apply after replacement.
 tracks what the Runner has seen, the occupied slot and the credits
 available for a response. Maestro can compare immediate income even
 when it funds a trap. Damage and payment depend on an actual access.
-Punishment planning is next. All ten modules need
-[joint verification](architecture/ai/projekt-meister.md#gemeinsame-abnahme-aller-zehn-module)
-before further optimization.
+[Punishment planning](architecture/ai/projekt-meister.md#einzelabnahme-der-bestrafungsplanung)
+keeps distinct continuations of a single opening action visible to
+Maestro. Both bots reserve the cost of a trace bid and each operation
+from spendable credits. They account for public surcharges and separate
+possible damage from damage the Runner cannot prevent. Maestro checks
+which routes remain after another plan spends a click or consumes a card.
+The relative value of conditional damage remains open.
+[Punishment execution](architecture/ai/projekt-meister.md#einzelabnahme-der-bestrafungsausführung)
+binds a trace bid or ordered hardware targets to the action the Corp
+actually chose. Both bots distinguish different uses of the same card.
+After the Runner prevents damage, the campaign checks whether the next
+hit can still win.
+[Virus pressure](architecture/ai/projekt-meister.md#einzelabnahme-des-virusdrucks)
+compares removing counters with spending the click elsewhere. Both bots
+recognize when a selective removal can save the next mandatory draw.
+Maestro revisits the choice after each projected action, including a
+credit gain that pays for a removal at zero clicks. In a separate
+position, Maestro scores three points while Oldboy clears the counters.
+[Turn completion](architecture/ai/projekt-meister.md#einzelabnahme-des-zugabschlusses)
+keeps free actions, payments and mandatory discards visible at zero clicks.
+Maestro measures the Runner window after one discard when every legal
+choice leaves equivalent protection. Both bots check whether a restricted
+installation is executable before giving up the remaining actions.
+[Joint verification of all ten modules](architecture/ai/projekt-meister.md#gemeinsame-abnahme-aller-zehn-module)
+is in progress. After installing ICE, Maestro can now consider installing
+[an agenda in that fort](architecture/ai/projekt-meister.md#gemeinsame-gegenprobe-zum-korridor)
+even without a prior funding request. After taking a credit, Maestro
+also checks whether it can [score an agenda before the next Runner action](architecture/ai/projekt-meister.md#sofortige-wertung-nach-freiem-einkommen).
+In [Golden Loop decision 5](architecture/ai/projekt-meister.md#beschleunigung-beim-behalten-der-agenda),
+Maestro now keeps the agenda in HQ. An operation already in hand makes
+scoring on the next turn possible with six available credits. With five,
+the same line falls one click short. In [decision 72](architecture/ai/projekt-meister.md#alle-credits-für-den-schutz-von-hq),
+the Corp spent 17 credits on HQ. The Runner kept all three programs
+and paid enough to put a two-card R&D access beyond the visible budget
+on the following turn. Passing would have preserved more scoring options.
+No change to the rez decision was justified in this position. The five
+[TRQ 12 positions](architecture/ai/projekt-meister.md#fünf-prüfstellungen-aus-trq-12)
+and both BBS cases remain open.
 The [earlier comparison](architecture/ai/projekt-meister.md#unterbrechungen-der-schlussprüfung)
 remains paused with 51 of 1,280 pairs complete.
 

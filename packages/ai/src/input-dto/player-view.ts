@@ -90,6 +90,9 @@ export function sanitizePlayerView(
     ...projectTurnForecasts(view, forecasts),
     traceRulesProfile: view.traceRulesProfile ?? "modern_open",
     ...(view.turnSerial !== undefined ? { turnSerial: view.turnSerial } : {}),
+    ...(view.turnActionsSpent !== undefined
+      ? { turnActionsSpent: view.turnActionsSpent }
+      : {}),
     timingPoint: view.timingPoint,
     activeSide: view.activeSide,
     phase: view.phase,

@@ -155,7 +155,6 @@ export type CorpOperationResolutionHost = {
     ) => void;
     ensureTurnFlags: () => NonNullable<GameState["corpTurnFlags"]>;
     runnerStoleAgendaLastTurn: () => boolean;
-    runnerStolenAgendaAdvancementCountersLastTurn: () => number;
     swapCorpHqAndRdTop: () => void;
   };
   runner: {
@@ -430,8 +429,6 @@ export function canPlayCorpUtilityOperation(
       return true;
     case "encounter_tag":
       return host.corp.runnerStoleAgendaLastTurn();
-    case "gain_credits_from_stolen_agenda_advancement_history":
-      return host.corp.runnerStoleAgendaLastTurn();
     case "grant_runner_cyber_psychosis":
       return canGrantRunnerCyberPsychosis(
         host.state,
@@ -694,7 +691,7 @@ export function resolveCorpUtilityOperation(
         !sourceCardId ||
         definitionFor(host.state, sourceCardId).id !== definition.id
       )
-        throw new Error("Off-Site Backups fehlt als Quelle.");
+        throw new Error("Die Quelle für die Archives-Rückholung fehlt.");
       host.hiddenZone.startCorpArchivesToHqChoice(legalAction, sourceCardId);
       return;
     }
@@ -725,24 +722,6 @@ export function resolveCorpUtilityOperation(
         1,
         definition.id,
       );
-      return;
-    }
-    case "gain_credits_from_stolen_agenda_advancement_history": {
-      if (!host.corp.runnerStoleAgendaLastTurn())
-        throw new Error("Runner hat im letzten Zug keine Agenda gestohlen.");
-      const advancementCounters =
-        host.corp.runnerStolenAgendaAdvancementCountersLastTurn();
-      const gainedCredits =
-        advancementCounters * utility.multiplierPerAdvancementCounter;
-      host.economy.gainCorpCredits(gainedCredits);
-      legalAction.payload = {
-        ...(legalAction.payload ?? {}),
-        v1951CorpUtilityAbility:
-          "gain_credits_from_stolen_agenda_advancement_history",
-        stolenAgendaAdvancementCountersLastTurn: advancementCounters,
-        gainedCredits,
-        corpCreditsAfter: host.state.corp.credits,
-      };
       return;
     }
     case "grant_runner_cyber_psychosis": {

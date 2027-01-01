@@ -736,7 +736,13 @@
               }
             }
           ],
-          "root": []
+          "root": [],
+          "corpAgendaRootPlacement": {
+            "serverId": "r1",
+            "stateVersion": 38,
+            "canReceiveAgenda": true,
+            "replacesAssets": false
+          }
         }
       ],
       "corpMandatoryBaseDrawQuote": {

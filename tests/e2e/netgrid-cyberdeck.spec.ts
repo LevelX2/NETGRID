@@ -317,3 +317,24 @@ for (const width of [1400, 390]) {
     expect(await boxes()).toEqual(before);
   });
 }
+
+test("the Runner heap fits fifteen cards and stays readable on resize", async ({ page }) => {
+  await openCyberDeck(page);
+  await show(page, 2454, 1419, { side: "runner", heapCount: 15 });
+  await page.locator('[data-runner-zone="heap"]').getByText("Ablage", { exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  const cards = dialog.locator(".cardSlot");
+  await expect(cards).toHaveCount(15);
+  await expect(dialog.locator(".cardInactiveZoneBadge").first()).toBeHidden();
+  const width = () => cards.first().evaluate((el) => el.getBoundingClientRect().width);
+  await expect.poll(width).toBeGreaterThan(240);
+  expect(await dialog.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(width).toBeLessThan(180);
+  expect(await width()).toBeGreaterThanOrEqual(144);
+  expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  await cards.last().scrollIntoViewIfNeeded();
+  await expect(cards.last()).toBeInViewport();
+  await dialog.getByRole("button", { name: "Schließen" }).click();
+  await expect(dialog).toHaveCount(0);
+});

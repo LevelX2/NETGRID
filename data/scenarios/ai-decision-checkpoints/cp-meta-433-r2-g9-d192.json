@@ -561,6 +561,7 @@
       },
       "run": {
         "runId": 190,
+        "hasPassedIce": true,
         "attackedServerId": "rd",
         "phase": "movement",
         "position": {

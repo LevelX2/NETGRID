@@ -1810,6 +1810,14 @@ Handgröße kann sich unterwegs ändern, etwa durch eine Geldoperation.
   Wertungsreserve nach der Verteidigung schon gedeckt sein.
   `oneMoreCreditWindow` zeigt, ob ein Credit mehr bei gleichen
   Verteidigungskosten eine frühere Wertung erlaubt.
+- Bei Maestro H nennt `hold.acceleration` die Marker einer vorhandenen
+  Operation (`counters`), ihren Preis (`operationCredits`), die übrigen
+  Entwicklungen (`remaining`) und den gesamten Creditbedarf der Folge
+  ohne Restreserve (`credits`). `hold.advance` bleibt die Zahl der insgesamt
+  fehlenden Marker. `hold.balance` zieht den gewählten Weg und die Reserve
+  je einmal ab. Eine ausgewiesene Operation bei `window: "none"` erklärt
+  eine schließbare Geldlücke. Sie erhält keinen Fortschrittswert.
+  Siehe [Golden Loop 5](projekt-meister.md#beschleunigung-beim-behalten-der-agenda).
 - Im nächsten Corp-Zug beträgt der gewöhnliche Grundwert
   `14 + 3 × Agendapunkte`, im übernächsten `6 + Agendapunkte`.
   Später gibt es keinen Bonus. Die [lineare Bewertung](../../../packages/ai/src/simulation/corp-linear-comparison.ts)

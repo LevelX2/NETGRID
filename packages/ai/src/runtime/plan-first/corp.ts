@@ -75,6 +75,7 @@ import {
   corpDefinitionSupportsPunishPlan,
   corpConditionalPunishTagSourceHasNoVisiblePayoff,
   corpPunishQuoteRequestExists,
+  independentPunishOrder,
   punishSignals,
 } from "../../corp/punish/punish-signals";
 import {
@@ -163,6 +164,7 @@ import { bindAdvanceBeforePurge } from "../../corp/score/score-after-removal";
 import {
   buildCorpVirusPressureSignals,
   virusPressureReason,
+  virusPressureAdmitted,
 } from "../../corp/virus-pressure/virus-pressure-signals";
 import { maintenanceReceiverSupports } from "../../corp/defense/maintenance-current-head";
 import { maintenancePreparationSignal } from "../../corp/defense/maintenance-preparation";
@@ -705,6 +707,7 @@ function corpTransientPlanSignals(
 function corpExactExecutableNonEconomyPlanOwnsAction(
   domain: CorpPlanDomain,
   candidate: ActionSemanticCandidate,
+  defenseActions?: ReadonlySet<string>,
 ): boolean {
   return (
     domain.virusPressure.some(
@@ -714,9 +717,11 @@ function corpExactExecutableNonEconomyPlanOwnsAction(
         signal.stateVersion === candidate.stateVersion &&
         signal.actionId === candidate.actionId,
     ) ||
-    domain.defenseNeeds.some((signal) =>
-      corpDefenseSignalOwnsAction(signal, candidate.actionId),
-    ) ||
+    (defenseActions
+      ? defenseActions.has(candidate.actionId)
+      : domain.defenseNeeds.some((signal) =>
+          corpDefenseSignalOwnsAction(signal, candidate.actionId),
+        )) ||
     domain.scoreProjects.some(
       (signal) =>
         signal.feasible &&
@@ -1108,7 +1113,7 @@ function buildCorpDomain(
         action: signal.actionId,
         subject: signal.pressureId,
         reason: virusPressureReason(signal),
-        retained: signal.purgeUseful && signal.virusCounters > 0,
+        retained: virusPressureAdmitted(signal),
       });
   // Recipient support must be an existing current route from the complete
   // ordinary domains, never another Maintenance head witnessing itself.
@@ -1253,6 +1258,7 @@ export function independentCorpActionFrames(
   )
     return [];
   type Owner =
+    | "corp.execute_punish_sequence"
     | "corp.defend_servers"
     | "corp.economy"
     | "corp.hand_and_agenda_management";
@@ -1321,6 +1327,30 @@ export function independentCorpActionFrames(
     ) {
       record(id, "corp.score_agenda", "existing", "current_score_owner_route");
       continue;
+    }
+    const displaced = base.punishCampaigns.find((p) =>
+      p.displacedActionIds?.includes(id),
+    );
+    if (displaced) {
+      const proposed = independentPunishOrder(
+        input,
+        context.actionCandidates,
+        displaced,
+        id,
+      );
+      if (proposed) {
+        branch(
+          {
+            ...base,
+            punishCampaigns: base.punishCampaigns.map((p) =>
+              p === displaced ? proposed : p,
+            ),
+          },
+          "corp.execute_punish_sequence",
+          id,
+        );
+        continue;
+      }
     }
     if (
       base.ambushes.some((p) => p.actionIds.includes(id)) ||

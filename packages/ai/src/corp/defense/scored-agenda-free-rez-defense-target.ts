@@ -425,7 +425,10 @@ function scoredFreeRezStrategicTarget(
   // A verified, zero-cost end-turn transition and sufficient current funds
   // for every quoted ICE mean the earlier payout does not fund a known gap.
   const end = input.legalActions.find(
-    (a) => a.type === "end_turn" && actionMatchesCurrentDecision(input, a),
+    (a) =>
+      a.type === "end_turn" &&
+      a.source === "game_rule" &&
+      actionMatchesCurrentDecision(input, a),
   );
   const completion = end?.corpTurnCompletionQuote;
   if (

@@ -86,7 +86,10 @@ function readTools(
           a.kind === "activated" &&
           a.costs.some((c) => c.kind === "advancement_counter") &&
           a.effects.some(
-            (e) => e.kind === "gain_credits" && e.recipient !== "runner",
+            (e) =>
+              e.kind === "gain_credits" &&
+              e.per === undefined &&
+              e.recipient !== "runner",
           ),
       ) === true,
     scoredIncome: agenda && !!corpScoredActionIncomeProfile(cardId),

@@ -79,22 +79,10 @@ export type CardEffectImplementation =
   | InstallCorpRootFromFaceupArchivesEffectImplementation
   | GainCreditsEffectImplementation
   | {
-      kind: "gain_runner_credits_per_last_corp_score";
-      requiresSubtype: "asset";
-      amountPerAgendaPoint: 3;
-      maxPerRunnerTurn: 2;
-      visibility: "public";
-    }
-  | {
       kind: "refresh_runner_stealth_credits_as_turn_start";
       visibility: "public";
     }
   | GainCreditsForRunnerTrashHistoryEffectImplementation
-  | {
-      kind: "gain_credits_per_runner_run_this_turn";
-      amountPerRun: number;
-      visibility: "public";
-    }
   | AddBadPublicityEffectImplementation
   | AddBadPublicityFromFrameUpHistoryEffectImplementation
   | IncreaseTraceBaseStrengthEffectImplementation
@@ -215,7 +203,6 @@ export type CardEffectImplementation =
   | TrashUnrezzedIceEffectImplementation
   | CorpChoiceRezOrTrashIceEffectImplementation
   | CorpChoiceDerezLastRezzedBlackIceOrBadPublicityEffectImplementation
-  | GainCreditsPerAdvancementCounterOnSourceEffectImplementation
   | AddCounterToAllInstalledRunnerIcebreakersEffectImplementation
   | GainRunnerEventAgendaPointEffectImplementation
   | GainRunnerEventAgendaPointIfLiberatedAgendaSubtypeEffectImplementation
@@ -306,15 +293,29 @@ export type GainCreditsEffectImplementation = {
         /** Unspecified: the printed amount is an optional additional gain. */
         amountIfMet?: number;
       }
-    | { kind: "per_installed_runner_resource_subtype"; subtype: string }
     | { kind: "controller_completed_normal_maintenance"; amountIfMet: number }
     | {
         kind: "controller_credits_at_most";
         maximumCredits: number;
         amountIfMet: number;
       };
+  /** `amount` is paid once per counted unit. Excludes a condition. */
+  per?: CreditGainCount;
   visibility: EventVisibilityClass;
 };
+
+/** Public quantities the Engine counts at the moment of the payout. */
+export type CreditGainCount =
+  | {
+      of:
+        | "source_advancement_counters"
+        | "runner_runs_this_turn"
+        | "corp_ice_rezzed_this_turn"
+        | "rezzed_corp_root_cards"
+        | "corp_agenda_points_scored_last_turn"
+        | "stolen_agenda_advancement_last_runner_turn";
+    }
+  | { of: "installed_runner_resources"; subtype: string };
 
 export type GainCreditsForRunnerTrashHistoryEffectImplementation = {
   kind: "gain_credits_for_runner_trash_history";
@@ -367,13 +368,6 @@ export type AddBadPublicityIfCancelledTraceHasNonTagEffectImplementation = {
   kind: "add_bad_publicity_if_cancelled_trace_has_non_tag_effect";
   amount: number;
   visibility: Extract<EventVisibilityClass, "public">;
-};
-
-export type GainCreditsPerAdvancementCounterOnSourceEffectImplementation = {
-  kind: "gain_credits_per_advancement_counter_on_source";
-  recipient: "controller" | "corp";
-  amountPerCounter: number;
-  visibility: EventVisibilityClass;
 };
 
 export type AddCounterToAllInstalledRunnerIcebreakersEffectImplementation = {

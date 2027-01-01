@@ -79,7 +79,7 @@ import {
   resolveTraceStartBoost,
 } from "./trace-start-boost";
 import { traceAutoSuccessSource } from "./trace-auto-success";
-import { describeTraceResultFromTrace } from "./trace-result";
+import { describeTraceResultFromTrace, traceCorpValue } from "./trace-result";
 import {
   traceCorpBaseStrength,
   corpTraceBidMaximum,
@@ -804,8 +804,7 @@ function openTraceRunnerBidChoice(
     state.runner.credits +
     runnerTraceLinkCreditCapacity +
     runnerSupportCreditCapacity;
-  const traceValue =
-    trace.traceValue ?? traceCorpBaseStrength(trace) + (trace.corpBid ?? 0);
+  const traceValue = traceCorpValue(trace);
   const runnerLink = trace.runnerLink ?? calculateRunnerLink(host);
   state.pendingChoice = traceBidChoice(
     state,
@@ -850,8 +849,7 @@ function resolveTraceBaseLinkChoice(
       traceLimit: trace.traceLimit,
       sourceDefinitionId: trace.sourceDefinitionId,
       corpBid: trace.corpBid ?? 0,
-      traceValue:
-        trace.traceValue ?? traceCorpBaseStrength(trace) + (trace.corpBid ?? 0),
+      traceValue: traceCorpValue(trace),
       baseLinkUsed: false,
       runnerLink: baseRunnerLink,
     };
@@ -936,8 +934,7 @@ function resolveTraceBaseLinkChoice(
     traceLimit: trace.traceLimit,
     sourceDefinitionId: trace.sourceDefinitionId,
     corpBid: trace.corpBid ?? 0,
-    traceValue:
-      trace.traceValue ?? traceCorpBaseStrength(trace) + (trace.corpBid ?? 0),
+    traceValue: traceCorpValue(trace),
     ...traceBaseLinkChoicePublicPayload(candidate),
     runnerLink,
     runnerCreditsAfter: state.runner.credits,
@@ -1229,8 +1226,7 @@ function startRunnerBidPaymentChoice(
     sourceDefinitionId: trace.sourceDefinitionId,
     traceLimit: trace.traceLimit,
     corpBid: trace.corpBid ?? 0,
-    traceValue:
-      trace.traceValue ?? traceCorpBaseStrength(trace) + (trace.corpBid ?? 0),
+    traceValue: traceCorpValue(trace),
     runnerLink: trace.runnerLink ?? calculateRunnerLink(host),
     ...(postBidLinkSourceId
       ? { traceStep: "post_bid_link" }

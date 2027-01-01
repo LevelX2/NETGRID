@@ -1,3 +1,4 @@
+import { countedCreditEffect } from "@netgrid/cards/planning";
 import type { listPlanningCardsWithFacts } from "@netgrid/cards/planning";
 import type { AiCardHint } from "../ai-hint-contracts";
 import {
@@ -267,16 +268,6 @@ export function deriveHintEffects(
     });
   for (const ability of engine.abilities ?? [])
     for (const effect of ability.effects ?? []) {
-      if (effect.kind === "gain_runner_credits_per_last_corp_score")
-        effects.push({
-          kind: "economy",
-          scope: "runner",
-          timing: "action",
-          resource: "credits",
-          target: "economy.burst_credit",
-          amountKind: "dynamic",
-          finite: true,
-        });
       if (
         effect.kind === "trade_bad_publicity" &&
         effect.mode === "runner_gain_credits"
@@ -305,7 +296,10 @@ export function deriveHintEffects(
               : "connection",
           finite: true,
         });
-      if (effect.kind === "gain_credits")
+      if (
+        effect.kind === "gain_credits" &&
+        !countedCreditEffect(effect, "source_advancement_counters")
+      )
         effects.push({
           kind: "economy",
           scope:
@@ -557,7 +551,7 @@ export function deriveHintEffects(
     }
   for (const lifecycle of engine.lifecycle?.end_of_runner_turn ?? [])
     for (const effect of lifecycle.effects ?? [])
-      if (effect.kind === "gain_credits_per_runner_run_this_turn")
+      if (countedCreditEffect(effect, "runner_runs_this_turn"))
         effects.push({
           kind: "recurring_economy",
           scope: "runner",

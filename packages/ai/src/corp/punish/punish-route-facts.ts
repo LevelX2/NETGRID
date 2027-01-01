@@ -50,7 +50,9 @@ export function punishExecutionForAction(
     : undefined;
 }
 
-export function punishRouteOutcome(
+/** Only the private order carries target identities. The comparison receives
+ * the resulting loss, including collateral, without any execution authority. */
+export function punishRouteProjection(
   input: AiDecisionInput,
   route: CorpPunishRouteQuote,
 ) {
@@ -59,10 +61,14 @@ export function punishRouteOutcome(
     input.playerView.opponent.rig ?? [],
   );
   if (!hardware) return;
+  const { headTargets, ...loss } = hardware;
   return {
-    damage: route.damageEnvelope.effectiveDamage.minimum,
-    tags: route.tagOutcomeEnvelope?.addedTags.minimum ?? 0,
-    creditsLost: route.nonDamageEnvelope?.runnerCreditLoss.minimum ?? 0,
-    ...hardware,
+    headTargets,
+    outcome: {
+      damage: route.damageEnvelope.effectiveDamage.minimum,
+      tags: route.tagOutcomeEnvelope?.addedTags.minimum ?? 0,
+      creditsLost: route.nonDamageEnvelope?.runnerCreditLoss.minimum ?? 0,
+      ...loss,
+    },
   };
 }

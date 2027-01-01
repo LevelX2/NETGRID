@@ -73,7 +73,13 @@ it("compares the two campaigns across an opening P3 recommendation", () => {
         summary.probe.independentActions!.legal.find(
           (a) => a.actionId === action.id,
         )?.completion,
-      ).toEqual({ unusedClicks: 3, excessCards: 1 });
+      ).toEqual({
+        unusedClicks: 3,
+        excessCards: 1,
+        creditsDue: 0,
+        installRezOnly: 0,
+        free: { scores: 0, rez: 0, cardExits: 0, other: 0 },
+      });
     }
   }
   const price = (definition: number, target?: string) => {

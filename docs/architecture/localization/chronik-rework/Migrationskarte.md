@@ -1077,7 +1077,7 @@ Bei einem Gewinn für die im letzten Korp-Zug erzielten Agendapunkte
 gehören die öffentlichen Punkte und die ausgezahlten Credits zum selben
 `gain_credits`-Effekt. `lastCorpScoredPoints` bleibt an dessen `effectId`
 gebunden. Ein späterer Punkteverbrauch ändert die Grundlage nicht.
-Die Engine zählt über `runnerLastCorpScorePayout` weiterhin die Einsätze
+Die Engine zählt über die öffentlichen Spielereignisse weiterhin die Einsätze
 im laufenden Runner-Zug. Die Anzeige liest jeden Gewinn in der Reihenfolge
 der Effekte. Ein zweiter Gewinn mit demselben Betrag und derselben Quelle
 bleibt eigenständig. Der Kontostand erzeugt keine weitere Auszahlung.

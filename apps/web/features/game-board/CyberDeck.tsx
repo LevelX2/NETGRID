@@ -1,5 +1,6 @@
 "use client";
 
+import { useDiscardLayout } from "./use-discard-layout";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Maximize2 } from "lucide-react";
 import type { Side, VisibleCard } from "@netgrid/shared";
@@ -9,11 +10,7 @@ import { CardView } from "../cards/CardView";
 import type { DisplayVisibleCard } from "../cards/card-view-model";
 import type { CardDisplayMode } from "../settings/settings-model";
 import { useWideBoard } from "./BoardLayout";
-import {
-  useFittedRows,
-  useScaleBounds,
-  useZoneCardStyle,
-} from "./card-row-fit";
+import { useScaleBounds } from "./card-row-fit";
 import { ZoneIdentityIcon } from "./ZoneFrame";
 
 // The hull around the Runner's zones on the playmat. Its raised part with the
@@ -113,8 +110,7 @@ export function RunnerHeapControl({
   const layoutT = useTranslations("Board.layout");
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const fitHeap = useFittedRows("zone");
-  const zoneCardsStyle: CSSProperties = useZoneCardStyle();
+  useDiscardLayout(dialog, open, cards.length);
   const label = t("runnerHeapAria", { count: t("cardCount", { count }) });
   const top = cards.at(-1);
   const openHeap = () => {
@@ -150,7 +146,8 @@ export function RunnerHeapControl({
       />
       <dialog
         ref={dialog}
-        className="fortContents runnerHeapDialog"
+        className="fortContents discardDialog"
+        style={{ "--discard-count": cards.length } as CSSProperties}
         aria-label={label}
         onClose={() => setOpen(false)}
         onClick={(event) => {
@@ -170,11 +167,7 @@ export function RunnerHeapControl({
           </header>
           {open &&
             (cards.length > 0 ? (
-              <div
-                className="runnerHeapDialogCards"
-                ref={fitHeap}
-                style={zoneCardsStyle}
-              >
+              <div className="discardCards">
                 {cards.map((card) => (
                   <CardView
                     key={card.instanceId}

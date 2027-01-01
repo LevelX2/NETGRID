@@ -40,10 +40,6 @@ export type DamageTraceRuntimePort = {
     state: GameState,
     cardId: CardInstanceId,
   ) => CardUniqueDirectLongtailImplementation | undefined;
-  uniqueDirectLongtailKindForCard: (
-    state: GameState,
-    cardId: CardInstanceId,
-  ) => CardUniqueDirectLongtailImplementation["kind"] | undefined;
   remainingReplacementLongtailImplementationForDefinition: (
     definitionId: CardDefinitionId,
   ) => CardRemainingReplacementLongtailImplementation | undefined;

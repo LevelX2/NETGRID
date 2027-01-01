@@ -8,7 +8,11 @@ import { cardSpec as charity } from "../specs/repeat-intrusion-patterns/rip_r021
 import { cardSectionFingerprints } from "../fingerprints";
 import { projectEngineCard } from "../projections";
 import { projectCardSpecImplementation } from "./card-spec-engine-projections";
-import { stateDependentCreditEffect } from "./state-dependent-credit";
+import { cardSpec as nextBigContract } from "../specs/maintenance-window/mw_c33_the-next-big-contract.card-spec";
+import {
+  countedCreditEffect,
+  stateDependentCreditEffect,
+} from "./state-dependent-credit";
 
 function cloneSerializable<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
@@ -108,5 +112,59 @@ describe("closed state-dependent credit rules", () => {
         CardSpecValidationError,
       );
     }
+  });
+
+  it("recognizes a printed rate per counted unit and keeps it apart from fixed gains", () => {
+    const fixed = {
+      kind: "gain_credits",
+      recipient: "controller",
+      amount: 4,
+      visibility: "public",
+    };
+    const counted = { ...fixed, per: { of: "runner_runs_this_turn" } };
+    expect(countedCreditEffect(fixed)).toBeUndefined();
+    expect(countedCreditEffect(counted)).toBe(counted);
+    expect(stateDependentCreditEffect(counted)).toBe(counted);
+    expect(
+      countedCreditEffect(counted, "source_advancement_counters"),
+    ).toBeUndefined();
+  });
+
+  it("rejects malformed counted gains at the canonical boundary", () => {
+    for (const patch of [
+      { per: { of: "opponent_hand_size" } },
+      { per: { of: ["runner_runs_this_turn"] } },
+      { per: {} },
+      { per: { of: "runner_runs_this_turn", subtype: "cyberpunk" } },
+      { per: { of: "installed_runner_resources" } },
+      { per: { of: "installed_runner_resources", subtype: "Not Normal" } },
+      { per: { of: "runner_runs_this_turn" }, amount: -1 },
+      {
+        per: { of: "runner_runs_this_turn" },
+        condition: {
+          kind: "controller_credits_at_most",
+          maximumCredits: 2,
+          amountIfMet: 6,
+        },
+      },
+    ]) {
+      const spec = cloneSerializable(charity);
+      const effect = spec.engine.abilities[0]!.effects[0]! as Record<
+        string,
+        unknown
+      >;
+      delete effect.condition;
+      Object.assign(effect, patch);
+      expect(() => assertCardSpecContract(spec)).toThrow(
+        CardSpecValidationError,
+      );
+    }
+    const scored = cloneSerializable(nextBigContract);
+    Object.assign(scored.engine.scoredAgenda, {
+      per: { of: "runner_runs_this_turn" },
+    });
+    expect(() => assertCardSpecContract(scored)).toThrow(
+      CardSpecValidationError,
+    );
   });
 });
