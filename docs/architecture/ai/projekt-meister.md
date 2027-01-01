@@ -8,11 +8,12 @@ welchen Verlust muss sie verhindern und welcher andere Siegweg bleibt offen?
 
 **Oberste Priorität hat die vollständige Umstellung aller zehn Planmodule.**
 Nach dem [Umsetzungsplan](#umsetzungsplan-für-maestro) sind
-**5 von 10 Modulen einzeln abgenommen.** Auf die [Bestandsaufnahme](#bestandsaufnahme-der-zehn-module)
+**6 von 10 Modulen einzeln abgenommen.** Auf die [Bestandsaufnahme](#bestandsaufnahme-der-zehn-module)
 folgten [Hand und Agenden](#einzelabnahme-von-hand-und-agenden),
 [Wirtschaft](#einzelabnahme-der-wirtschaft), [Wertung](#einzelabnahme-der-wertung),
-[Verteidigung](#einzelabnahme-der-verteidigung) und [Wertungsfort](#einzelabnahme-des-wertungsforts).
-Als Nächstes folgen Fallen und Bluff.
+[Verteidigung](#einzelabnahme-der-verteidigung), [Wertungsfort](#einzelabnahme-des-wertungsforts)
+und [Fallen und Bluff](#einzelabnahme-von-fallen-und-bluff).
+Als Nächstes folgt die Planung der Bestrafung.
 Die [gemeinsame Abnahme](#gemeinsame-abnahme-aller-zehn-module)
 geht jeder weiteren Optimierung von Bewertung, Suche und Ausführung voraus.
 
@@ -168,7 +169,7 @@ bleiben nutzbar.
 | Wertung · `corp.score_agenda` · [Abgenommen](#einzelabnahme-der-wertung) `c34ceee395` | Je Kopie und Ort Halten, Verwahrung, Einbau, Entwicklung und Wertung trennen. Frist, freie Mittel nach der Abwehr, Punkte und rechtzeitige Nutzung der Fähigkeit auch für fremde Wege bestimmen. | Zwei Agenden, zwei Forts, ein fehlender Klick oder Credit, Pfändung und entfallendes Aktivierungsziel sind geprüft. Die Fälle reichen bis zur Wertung, zum Diebstahl oder zur verpassten Frist. |
 | Verteidigung · `corp.defend_servers` · [Abgenommen](#einzelabnahme-der-verteidigung) `a1aa8e6e91` | Allein für ICE-Zuteilung, Einbau, Schutz und Aktivierung zuständig. Bezahlbare Kombinationen und Verzicht mit gemeinsamem Preis, verbleibenden Zugriffen und Schutzverlust an anderen Orten ausweisen. | Dieselbe ICE-Kopie vor HQ, F&E und dem Fort, der sichtbare Brecher und ein Credit an der Wertungsfrist sind geprüft. Beide Angriffsreihenfolgen sowie der Verzicht bis zum Diebstahl in der gemeinsamen Wertungsstellung sind belegt. |
 | Wertungsfort · `corp.establish_scoring_remote` · [Abgenommen](#einzelabnahme-des-wertungsforts) `ab2711b27d` | Neubau, Wiederverwendung und Austausch je Ort mit Belegung, Freigabe, Frist und Finanzierungsbedarf anbieten. Den Schutz bei der Verteidigung anfragen. | Vorbau, Reservierung, Finanzierung und tatsächliche Nutzung sind geprüft. Zwei vertauschte Forts, ein Upgrade, ein zusätzlicher Platz, die Belegung durch eine Falle und ein fehlender Credit beim Austausch trennen die Fälle. |
-| Fallen und Bluff · `corp.ambush_and_bluff` · Offen | Vorbereitung, sichtbare Hinweise, Ort, Aktivierungskosten und bedingte Wirkung bei Zugriff sowie Kosten bei ausbleibendem Zugriff melden. | Falle und Agenda um das letzte geeignete Fort konkurrieren lassen. Zugriff und Verzicht getrennt verfolgen, die Bezahlbarkeit ändern und die spätere Freigabe von Ort und Geld prüfen. |
+| Fallen und Bluff · `corp.ambush_and_bluff` · [Abgenommen](#einzelabnahme-von-fallen-und-bluff) `c49a8ffae5` | Vorbereitung, Wissen des Runners, Ort, Kosten und bedingte Wirkung je Quelle melden. Finanzierung und tatsächliche Zahlung trennen. | Letztes Wertungsfort, zweckgebundene Credits, Aufdeckung, Verzicht und erneuter Zugriff sind geprüft. Nach Entsorgung oder Austausch kann die Agenda den Ort nutzen. |
 | Bestrafung planen · `corp.punish_campaign` · Offen | Auslöser, Markierung, Trace, Zahlungsfolge, Klicks, Schaden und Prävention darstellen. Gesicherte Siegwege von solchen trennen, die eine bestimmte Runner-Antwort voraussetzen. | Zwei Folgen mit gleichem Einstieg prüfen. Eine Zahlung oder den Auslöser entziehen, einen früheren Runner-Sieg zulassen. Die gewählte Folge mit Quellen und Zielen an das ausführende Modul übergeben. |
 | Bestrafung ausführen · `corp.execute_punish_sequence` · Offen | Die gebundene Folge schrittweise ausführen. Aktuelle Quelle, Kosten, Ziel, Auswahl und Gültigkeit an den auftraggebenden Plan zurückmelden. | Dieselbe Folge einmal zu Ende spielen und einmal durch legale Reaktion unterbrechen. Bei ungültiger Bindung muss die Neuplanung an den zuständigen Plan zurückgehen. Kein eigenmächtiger Zielwechsel. |
 | Virusdruck · `corp.respond_to_virus_pressure` · Offen | Vollständige oder gezielte Bereinigung, soweit legal, und Aufschub mit tatsächlicher Wirkung, Frist und entgangenen Möglichkeiten ausweisen. | Gleiche Markerzahl mit unterschiedlicher Wirkung vor dem Pflichtziehen prüfen. Wann ist die Bereinigung zwingende Rettung, wann konkurriert sie frei mit einer Wertung? |
@@ -873,7 +874,7 @@ Schritten. Die Zuordnung folgt den [Einstiegen im Prüfablauf](../../runbooks/co
 | Wertung | `discoverCorpDirectScoreProjects` und `reconcileCorpScoreProjects` behandeln Kopien, Ort, Frist und bestehende Bindungen. `contestedScoreFrame` öffnet einzelne Vergleiche erneut. `scoreObjective` beschreibt den Auftrag. `scoreAlternatives` ermittelt die Bedingungen im erreichten Runner-Fenster. | Nach freien Einnahmen am letzten Klick neu prüfen. Halten, Einbau und Fortschritt einer konkreten Kopie samt Abwehr und Folgekosten bis zur tatsächlichen Wertung oder zum Verlust verfolgen. |
 | Verteidigung | `buildCorpDefenseProtectionSignals` und `corpDefensePlanningPortfolio` ordnen Einbauvarianten, feste Aufträge und Reserven. Die separate Prüfung einzelner ICE erschließt weitere Routen. `agendaDefenseOffers` liefert die gemeinsamen Abwehrkosten und Zugriffe je Variante. | `compareFundedDefense` bindet Wertung und Halten an denselben Schutz. Im Run prüfen `corpServerProtectionClaims` und `assessCorpExactIceRezAgainstScoreReserves` den verbleibenden Bedarf am tatsächlichen Brett. |
 | Wertungsfort | `buildCorpScoringRemoteDiscovery` verbindet die Platzangabe der Engine mit Belegung, Schutz, Finanzierung und konkreten Wertungsvorhaben. Der Plan kann ohne ausführbaren eigenen Schritt fortbestehen. | `remoteResourceGaps` reicht den Bedarf weiter. Die Verteidigung baut das ICE. [Geprüft](#einzelabnahme-des-wertungsforts) sind die Bindung an das neue Fort, ihre Freigabe und Maestros Vergleich der tatsächlich erreichten Orte. |
-| Fallen und Bluff | `buildCorpAmbushPlanSignals` berücksichtigt reservierte Orte und Mittel. `corpSpecialDevelopmentAdmission` prüft Auftrag, Zweck, Duplikat und Finanzierbarkeit. | Einbau über den gebundenen Schritt, Entwicklung und Aktivierung getrennt verfolgen. Ohne Zugriff bleiben Kosten und belegter Ort, die Wirkung bleibt bedingt. |
+| Fallen und Bluff | `buildCorpAmbushPlanSignals` meldet die Gründe für Ausschlüsse und die fehlenden Mittel je Ort. `corpSpecialDevelopmentAdmission` prüft Auftrag, Zweck, Duplikat und Finanzierbarkeit. | `prepareAmbushReview` verfolgt auch fremde Wege bis zur Freigabe des Orts. [Geprüft](#einzelabnahme-von-fallen-und-bluff) sind Vorbereitung, Einnahmen und die Bindung an jede neue Zugriffsentscheidung. |
 | Bestrafung planen | `punishSignals` liefert die Kampagne. Bei Suchbedarf oder konkreter Folge hält der Hauptplan das Ziel. `punishRootResourceGaps` nennt den fehlenden Beitrag. | Die Hand kann eine Komponente suchen, die Wirtschaft eine Lücke finanzieren. Wirkung nur unter der jeweiligen Runner-Antwort und mit tatsächlichem Zahlungsweg ausweisen. |
 | Bestrafung ausführen | `punishSequenceModule` verlangt eine vollständige Quote, Ausführungszeitpunkt, aktuellen Einstieg und den Bedarf des übergeordneten Plans. | `punishMaterialization` bindet die gewählte Variante. Quelle, Ziel und Zahlung nach jedem Schritt erneut prüfen. Eine verlorene Bindung geht an die Kampagne zurück. |
 | Virusdruck | `buildCorpVirusPressureSignals` berechnet die Wirkung. Nur als nützlich eingestufte Bereinigungen mit Markern kommen in die Auswahl. Eine Zahlung kann Unterstützung erfordern. | Vor der freien Wahl die zwingende Rettung bis zur Pflichtziehung abgrenzen. Freiwillige Bereinigung mit Aufschub und rechtzeitiger Wertung vergleichen. |
@@ -980,7 +981,7 @@ auch bei der erneuten Prüfung des gewählten Schritts.
 | [Mehrere Geldklicks](../../../packages/ai/src/corp/economy/funding-alternatives.native.test.ts) | Bei drei Credits und drei Klicks endete die Vorschau des Geldwegs mit sechs Credits. Jetzt nimmt Maestro in der Teststellung zweimal Grundgeld und spielt dann *Forderungseinzug*. Das Guthaben steigt von drei auf vier, fünf und schließlich neun Credits. Die Entnahme des letzten Credits einer *BBS-Flüsterkampagne* eröffnet denselben Weg. Maestro wählt Grundgeld und behält die Quelle. Beginnt die Corp mit drei Credits und wird ein Credit gepfändet, reichen dieselben Klicks nur bis fünf. |
 | [Letzter Klick](../../../packages/ai/src/simulation/meister-install-window.native.test.ts) | Nach einer Entnahme prüft Maestro denselben Agendaeinbau wie nach Grundgeld. Von elf Credits sind sieben für den gemeinsamen Rez reserviert. Vier bleiben für die Entwicklung. Der Weg scheidet aus. Bei zwölf bleiben die nötigen fünf. Sowohl die direkte Entnahme eines Credits als auch eine vom Modul empfohlene Entnahme von zwei erreichen bei passendem Ausgangsbetrag den Vergleich derselben Kopie. |
 | [Anlage und Zuteilung](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts) | Mit *Investmentgesellschaft* kann derselbe Geldklick einen Credit auszahlen oder zwei auf die Karte legen. Die Vorschau hält vor der Auswahl an. Auch die Verwendungsrechnung wartet jetzt auf die Gutschrift. Im Prüffall legt Maestro über denselben Plan zwei Credits an. Das Guthaben bleibt bei 25. Getrennte Kontrollen prüfen die Auszahlung und den Erhalt der Bindung. |
-| [Finanzierung anderer Pläne](../../../packages/ai/src/corp/economy/funding-alternatives.native.test.ts) | Beide zulässigen ICE-Verkäufe liefern Erlös, verkaufte Position und verbleibenden Schutz für den konkreten Empfänger. Für eine Agenda erhalten beide einen Preis. Für eine Falle erreichen sie den Vergleich, dessen lineare Bewertung diesen Zweck noch nicht erfasst. Bei Verteidigungsbedarf verkaufen beide Bots genau ein ICE. *Nachtschicht* deckt von drei Credits zwei, bei einer Pfändung nur einen. |
+| [Finanzierung anderer Pläne](../../../packages/ai/src/corp/economy/funding-alternatives.native.test.ts) | Beide zulässigen ICE-Verkäufe liefern Erlös, verkaufte Position und verbleibenden Schutz für den konkreten Empfänger. Maestro bewertet beide Verkäufe bei der Finanzierung einer Agenda oder einer Falle. Eine mögliche spätere Zugriffswirkung bleibt offen. Bei Verteidigungsbedarf verkaufen beide Bots genau ein ICE. *Nachtschicht* deckt von drei Credits zwei, bei einer Pfändung nur einen. |
 
 **Abwehr bis zur Zahlung.** Mit vier Credits und zwei Klicks erreichen
 [beide Geldwege](../../../packages/ai/src/corp/economy/funding-alternatives.native.test.ts)
@@ -1227,6 +1228,53 @@ Die [gemeinsame Abwehrprobe](../../../packages/ai/src/simulation/meister-joint-d
 belegt bei gleichem Preis die Grenze zwischen der Risikoauskunft einer
 Aktion und dem Platznachweis der Zugvorschau. Die gemeinsame Abnahme,
 Antwortzeiten und Spielstärke bleiben offen.
+
+### Einzelabnahme von Fallen und Bluff
+
+**Abgenommen auf `c49a8ffae5`.** [Fallen und Bluff](corp-plan-contracts.md#9-corpambush_and_bluff)
+prüft je Kopie und Ort, was die Vorbereitung kostet, welche Wirkung in HQ
+entfällt und was der Runner über die Karte weiß. Oldboy behält seine Regeln
+für Vorrang und Auswahl. Maestro erhält für den freien Vergleich die
+[beobachtbaren Folgen](../../../packages/ai/src/corp/ambush/ambush-outlook.ts)
+auch dann, wenn ein anderer Plan die Aktion anbietet oder eine Falle erst
+im weiteren Zugverlauf ins Spiel kommt.
+
+**Wo die bisherige Auswahl abwich.** Der Auftraggeber bestimmte, was
+einen Preis bekam. So blieben selbst zwei ausgeführte ICE-Verkäufe zur
+Finanzierung einer Falle ohne Vergleichswert. Umgekehrt konnte der
+direkte Einbau derselben Falle wie ein gewöhnlicher Aufbau zählen.
+Jetzt entscheidet der erreichte Zustand. Maestro vergleicht den sicheren
+Erlös und den verbleibenden Schutz. Für eine vorbereitete Falle weist er
+den Einsatz ohne Zugriff und die mögliche Wirkung bei Zugriff getrennt
+aus. Die Zahlungsentscheidung bleibt an das tatsächliche Zugriffsfenster
+gebunden. Ein späterer Falleneinbau verdrängt keinen messbaren Abschluss
+mit demselben ersten Klick.
+
+Die [Stellungen mit Engine und Replay](../../../packages/ai/src/simulation/corp-ambush-alternatives.native.test.ts)
+trennen die Wahl der Corp von den vorgegebenen Runner-Antworten.
+
+| Gegenprobe | Beobachtung |
+| --- | --- |
+| Zwei Kopien und zwei Orte | Beide Bots prüfen vier Einbauten. Nach der ersten Installation lehnt das Modul eine weitere Kopie ab. Maestro kann den legalen Direkteinbau weiterhin prüfen und sieht dessen bedingte Wirkung. |
+| Letztes geeignetes Fort | Bei sieben Credits und zwei Klicks bauen beide Bots die Agenda am reservierten Ort ein. Maestro sieht auch den Weg über *Versiegelte Lieferung*. Ein sofortiger Austausch kostet den ersten Klick und die Karte. Im Runnerzug hätte die Falle keine Wirkung mehr. |
+| Freie Mittel | Bei drei Credits installieren beide Bots *Abgekartetes Spiel!*, bei vier *FALLE!*. Mit [drei zweckgebundenen Credits](../../../packages/ai/src/corp/economy/funding-alternatives.native.test.ts) und einem freien nimmt Maestro Grundgeld. Mit zwei freien installiert er *Versiegelte Lieferung*. In beiden Fällen bleiben nach Verfall zwei Credits. |
+| Wissen und Verzicht | Ein anderer verdeckter Nachzug lässt Einbau und Auskunft unverändert. Eine [Aufdeckung](../../../packages/ai/src/runtime/corp-ambush-plan-signals.test.ts) bleibt auch ohne gespeicherten Plan erkennbar. Ohne Run bleiben nach dem Einbau neun Credits, fünf Runner-Handkarten und ein belegtes Fort. |
+| Zugriff und Freigabe | Beim vorgegebenen Run mit zweimaligem Rez-Verzicht zahlt Maestro zwei Credits. Die Corp behält sieben Credits, der Runner zwei Handkarten. Entsorgt der Runner die Falle, ist der Ort frei. Sonst verdrängt die nachgezogene Agenda die Falle dort beim Einbau, auch nach einem Zug ohne Run. |
+| Zweiter Zugriff | Von drei Credits bleibt nach der ersten Zahlung einer übrig. Erst die Einnahme ermöglicht eine weitere Reaktion. Beide Bots binden beim erneuten Zugriff eine neue Zahlung an dieselbe Quelle. Der zweite vorgegebene Zugriff endet mit dem Sieg der Corp. |
+
+**Grenzen.** Die Wahl, ob ein Bluff seinen Einsatz lohnt, bleibt eine
+Spielstärkefrage. Der freie Vergleich unterstellt weder einen Run noch
+eine bestimmte Zahlung. Die Wahrscheinlichkeit eines Zugriffs und neue
+Gewichte für einen Bluff sind offen. Die Simulationsserie bleibt pausiert.
+
+**Prüfumfang.** 377 verschiedene Fälle aus 26 Dateien, die direkte
+Typprüfung von 21 Dateien und `corepack pnpm check:ai` bestanden.
+Die [frühere Budgetprobe](../../../packages/ai/src/simulation/corp-strategy-choice-measured.native.test.ts)
+setzte bereits auf `3bb83d7181` einen belegten Platz als frei voraus.
+Sie prüft jetzt die Belegung. Die [Stellung mit freiem Fort](../../../packages/ai/src/simulation/meister-scoring-remote.native.test.ts)
+prüft das gemeinsame Baubudget für Wiederverwendung und Neubau. Weitere
+Fälle vergleichen die Aktivierung von *FALLE!* mit einer oder zwei
+sicheren Einnahmequellen.
 
 ### Umstellung aller zehn Planmodule
 
