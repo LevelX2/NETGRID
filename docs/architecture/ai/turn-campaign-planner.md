@@ -1851,6 +1851,29 @@ bleibt deren Auswahl erhalten. Ein bisher freies Fort kann dadurch
 zusätzliche Ausgaben erfordern. Bereits ausgeschlossene Aktivierungen
 vor den Zentralen dürfen dabei nicht wieder in die Rechnung gelangen.
 
+**Fortbau und letzter Beginn.** Erzeugt ein ICE ein neues Fort, dürfen
+das nächste ICE und die gebundene Agenda in beiden Reihenfolgen
+denselben Ort verwenden. Die [Suche](../../../packages/ai/src/plans/corp-position-search.ts)
+prüft die neue Ortsbindung und die tatsächlichen Kosten nochmals mit
+den zuständigen Modulen. Der Einbau bezahlt keine künftige Aktivierung
+vorab. Bei fehlender Schutzzusage oder reinem Aufschub kann der
+[Einbau mit Risiko](../../../packages/ai/src/corp/score/score-install-at-risk.ts)
+als freie Alternative mit der Ablehnung der Wertung und dem Zugriff
+am erreichten Zugende verglichen werden. Eine verdrängte Quelle mit
+offenem Preis bleibt sichtbar.
+
+Die [Frist](../../../packages/ai/src/corp/score/score-placement-deadline.ts)
+berücksichtigt den Einbau, jede verbliebene Operation höchstens einmal,
+die übrigen Grundentwicklungen und die finanzierte Abwehr. Die ersten
+beiden künftigen Klickbudgets stammen aus der Engine. Weitere Züge
+setzen dieselbe Rate wie im zweiten Zug voraus und sind bedingt. Bei
+sonst gleichem Preis kann Maestro einen letzten finanzierten Beginn
+einer siegbringenden Agenda vorziehen. Die bisherige Wahl muss alle
+bekannten gehaltenen Wege zu spät beginnen lassen. Der neue Weg muss
+auch nach dem Abwurf und der Abwehr noch rechtzeitig sein. Weder
+maximaler Punktverlust noch bedingte Exposition oder unmittelbare
+Sieggefahr dürfen steigen.
+
 **Fortplatz bei freier Wahl.** Die [private Zugvorschau](../../../packages/engine/src/game/view/corp-turn-forecast.ts)
 führt die Platzangabe der Engine nach dem jeweiligen Schritt und für
 das Runner-Fenster mit. Sie bleibt aus den Risikodaten der legalen
@@ -1862,7 +1885,11 @@ der gewählten Abwehr. Ein vorbereiteter Platz kann nach der Eröffnung
 auch bei fehlender Agenda eine frühere Nutzung ermöglichen. Die
 Alternativen behalten ihren Einzelnachweis. Höchstens ein Zeitgewinn
 zählt. Bei tatsächlicher Belegung entscheidet der neue Zustand über
-die weitere Reservierung.
+die weitere Reservierung. Bei einer Wirtschaftskarte werden für die
+übrigen Agenden konkrete Orte und mögliche Änderungen an den
+Aktivierungskosten ausgewiesen. Nur eine am Ort verbleibende Quelle
+kann einen späteren Rez verbilligen. Alternative Ersparnisse werden
+nicht zu einem sofortigen Guthaben addiert.
 
 **Fallen im freien Vergleich.** Für [Fallen und Bluff](corp-plan-contracts.md#9-corpambush_and_bluff)
 zählt, was die Folge tatsächlich vorbereitet. Die Zugvorschau markiert

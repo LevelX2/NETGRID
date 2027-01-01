@@ -8,8 +8,8 @@ import { assessBestFundedCorpScoreProtection } from "../../runtime/corp-funded-s
 import { corpPlannedHqAccessCount } from "./corp-central-defense-facts-adapter";
 import { scoreProtectionRunnerFacts } from "./score-protection-runner-facts";
 
-/** Compare first attacks and an open Archives follow-up after cleanup. A forecast is never
- * a certificate of a terminal Archives access. */
+/** First-run risks and conditional pairs share one preparation and two
+ * real run clicks. Expected HQ points are not a certificate of a win. */
 export function prepareDiscardAgendaExposure(
   input: AiDecisionInput,
   discardedCount: number,
@@ -36,16 +36,17 @@ export function prepareDiscardAgendaExposure(
     return undefined;
 
   const runner = scoreProtectionRunnerFacts(input);
-  function accessProbability(
+  function access(
     id: "hq" | "archives",
     preparation = runner,
-    afterOpenArchives = false,
+    afterArchives = false,
+    remaining?: { corp: number; points: number; runner: number },
   ) {
     const server = view.servers.find((s) => s.id === id);
     if (!server) return undefined;
     const ice = server.ice.map((card) => {
       if (
-        !afterOpenArchives ||
+        !afterArchives ||
         !card.rezzed ||
         card.maintenance ||
         !card.definitionId
@@ -73,29 +74,45 @@ export function prepareDiscardAgendaExposure(
     });
     const result = assessBestFundedCorpScoreProtection({
       ...preparation,
+      ...(remaining
+        ? {
+            runnerCreditPoolHorizon: "depleted" as const,
+            runnerRunOnlyCredits: 0,
+            runnerCredits: remaining.runner,
+            runnerPublicPreparedBreakers: [],
+            runnerPreparationCreditClicks: 0,
+            requireCompleteRezAssessment: true,
+          }
+        : {}),
       serverIce: ice,
       serverRoot: visibleInstalledRoot(server),
       targetServerId: id,
       observedAtStateVersion: view.stateVersion,
-      availableCorpCredits: corpGeneralCredits(view.own),
+      availableCorpCredits: remaining?.corp ?? corpGeneralCredits(view.own),
       availableCorpClicks: 0,
-      availableCorpAgendaPoints: view.own.agendaPoints,
+      availableCorpAgendaPoints: remaining?.points ?? view.own.agendaPoints,
       scoreReserve: { creditBreakdown: [], hardClickReserve: 0 },
       maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
     });
     if (result.knowledge !== "known" || result.rezSearchIncomplete)
       return undefined;
     const probability = result.protection.runnerAccessSuccessProbability;
-    return probability.numerator / probability.denominator;
+    return {
+      probability: probability.numerator / probability.denominator,
+      protection: result.protection,
+      remaining: {
+        runner: result.protection.runnerCreditsRemainingOnBestAccessPath,
+        corp: result.creditsAfterDefense,
+        points: result.agendaPointsAfterDefense,
+      },
+    };
   }
 
-  const archives = accessProbability("archives");
+  const archives = access("archives")?.probability;
   if (archives === undefined || archives === 0) return undefined;
-  const hq = accessProbability("hq");
+  const hq = access("hq")?.probability;
   if (hq === undefined) return undefined;
-  // Archives first. A second attack spends one of the clicks that would
-  // otherwise fund HQ. Only consider an open Archives with no access charge
-  // or effect that could alter the follow-up. No second use of its contents.
+  // A pair is a reachable path, not two independent threat estimates.
   const fort = view.servers.find((s) => s.id === "archives");
   const spareClicks = Math.min(
     view.runnerNextTurnBasicClicks - 2,
@@ -105,7 +122,7 @@ export function prepareDiscardAgendaExposure(
     spareClicks >= 0 &&
     hq === 1 &&
     archives === 1 &&
-    fort?.ice.length === 0 &&
+    !!fort &&
     !fort.archivesInstalledRoot?.length &&
     !fort.statuses?.length &&
     [...view.own.heapOrArchives, ...view.own.gripOrHq].every((card) => {
@@ -126,23 +143,72 @@ export function prepareDiscardAgendaExposure(
         )
       );
     });
-  const afterArchives = canCombine
-    ? accessProbability(
-        "hq",
-        scoreProtectionRunnerFacts(input, spareClicks),
-        true,
-      )
-    : undefined;
+  const prepared = canCombine && scoreProtectionRunnerFacts(input, spareClicks);
+  function pair(first: "hq" | "archives") {
+    if (!prepared || !fort) return false;
+    // Open Archives leaves every preparation and payment for the second
+    // target. A protected first target instead consumes its own invoice.
+    if (first === "archives" && !fort.ice.length)
+      return access("hq", prepared, true)?.probability === 1;
+    if (
+      input.profileId !== "corp-maestro-v0.1-hard" ||
+      prepared.runnerPreparationCreditClicks === undefined ||
+      prepared.runnerPublicPreparedBreakers?.length ||
+      prepared.runnerSetAside.length ||
+      prepared.runnerRig.some(
+        (c) =>
+          c.definitionId &&
+          planningCardByDefinitionId(c.definitionId)?.engine
+            .encounterCompletionIceCounters?.sourceStrain,
+      ) ||
+      (first === "hq" &&
+        view.own.gripOrHq.some(
+          (c) =>
+            !c.definitionId ||
+            (c.type === "agenda" &&
+              quoteAgendaDefinitionSelfStealCreditCost(c.definitionId, "hq") !==
+                0) ||
+            planningCardByDefinitionId(
+              c.definitionId,
+            )?.engine.accessEffects?.some(
+              (e) =>
+                e.kind === "on_access" &&
+                e.sourceZones.includes("hq") &&
+                !e.ignoreIfAccessedFrom?.includes("hq"),
+            ),
+        ))
+    )
+      return false;
+    // Price a sufficient path with regular cash only. No recurring or
+    // conditional pool is refreshed between the two runs.
+    const a = access(first, prepared, false, {
+      runner: prepared.runnerCredits + prepared.runnerPreparationCreditClicks,
+      corp: corpGeneralCredits(view.own),
+      points: view.own.agendaPoints,
+    });
+    if (
+      a?.probability !== 1 ||
+      a.protection.runnerActionsLost ||
+      a.protection.spentBreakerIds?.length ||
+      a.protection.possibleOverloadStop
+    )
+      return false;
+    const second = first === "hq" ? "archives" : "hq";
+    const b = access(second, prepared, second === "hq", a.remaining);
+    return b?.probability === 1 && !b.protection.possibleOverloadStop;
+  }
+  const afterArchives = pair("archives");
+  const afterHq = pair("hq");
   const size = view.own.gripOrHq.length - discardedCount;
   return (moved: number) => {
     const accessedPoints = (hqPoints - moved) * Math.min(accesses, size);
     const exposed = archivePoints + moved;
+    const combined = exposed + (size > 0 ? accessedPoints / size : 0);
     return {
       hq: size > 0 ? (hq * accessedPoints) / size : 0,
       archives: archives * exposed,
-      ...(afterArchives === 1
-        ? { archivesThenHq: exposed + (size > 0 ? accessedPoints / size : 0) }
-        : {}),
+      ...(afterArchives ? { archivesThenHq: combined } : {}),
+      ...(afterHq ? { hqThenArchives: combined } : {}),
     };
   };
 }

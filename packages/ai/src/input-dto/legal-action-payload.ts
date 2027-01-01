@@ -49,6 +49,7 @@ function sanitizeCorpRunnerWindowRisk(
   if (!corpRunnerWindowProjectionIsBound(quote, before.stateVersion, before))
     throw new Error("Invalid Corp native Runner-window risk binding.");
   const projectedView = sanitizeProjectedView(quote.projectedView);
+  if ("plannedDiscardCount" in quote) throw Error("private_forecast_in_legal_action");
   if (quote.additionalActions === 2)
     return {
       complete: true,

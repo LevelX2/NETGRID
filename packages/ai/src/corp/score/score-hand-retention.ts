@@ -1,3 +1,5 @@
+import { placementDeadline } from "./score-placement-deadline";
+import { singleTargetOperations } from "./score-placement";
 import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import {
@@ -50,6 +52,9 @@ export function prepareCorpScoreHandRetention(input: AiDecisionInput) {
     (own.corpEndTurnCreditObligation?.creditsDue ?? 0);
   const installed = servers
     .flatMap(visibleInstalledRoot);
+  const placements =
+    input.profileId === "corp-maestro-v0.1-hard" &&
+    singleTargetOperations(own.gripOrHq).some((op) => op.cost <= credits);
   const burstsByInstance = new Map(
     own.gripOrHq.flatMap((card) => {
       const burst =
@@ -110,12 +115,12 @@ export function prepareCorpScoreHandRetention(input: AiDecisionInput) {
         440 + (transfer && remainingHq.some((c) => c.type === "ice") ? 75 : 0)
       );
     }
-    if (!burstsByInstance.size) return 0;
+    if (!burstsByInstance.size && !placements) return 0;
     const bursts = remainingHq.flatMap((card) => {
       const burst = burstsByInstance.get(card.instanceId);
       return burst ? [burst] : [];
     });
-    if (bursts.length === 0) return 0;
+    if (bursts.length === 0 && !placements) return 0;
     let value = 0;
     function considerAgenda(card: VisibleCard, installClicks: number) {
       const definition = card.definitionId
@@ -136,6 +141,28 @@ export function prepareCorpScoreHandRetention(input: AiDecisionInput) {
       const matchpoint =
         points !== undefined && agendaScoreWinsMatch(input, card);
       if (clicks <= 3) return;
+      if (placements) {
+        const route = placementDeadline(
+          input,
+          card,
+          remainingHq,
+          advances,
+          installClicks,
+          credits,
+          0,
+        );
+        // Use the existing ceiling for a funded score and the actual
+        // fraction of work saved on a longer route. Count the hand once.
+        if (route && route.slack >= 0) {
+          const closeout = matchpoint ? 660 : 440;
+          value = Math.max(
+            value,
+            route.turns <= 1
+              ? closeout
+              : Math.round((closeout * (clicks - route.clicks)) / clicks),
+          );
+        }
+      }
       for (const [index, first] of bursts.entries()) {
         // One retained burst can advance a longer score setup. Redundant
         // copies have no further value unless they open a funded closeout.

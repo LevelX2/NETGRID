@@ -68,6 +68,33 @@ export function freeAgendaAfterIce(
   );
 }
 
+// A newly created fort had no legal installation id at the original
+// decision. Rebind it through the first physical ICE in both orders.
+export function scoreLayerSite(
+  input: AiDecisionInput,
+  entry: Entry,
+  head: LegalAction,
+  view: View,
+) {
+  if (
+    entry.option.provider !== "defense" ||
+    entry.option.role !== "score" ||
+    head.payload?.placement !== "ice" ||
+    head.payload.serverId !== "new_remote" ||
+    entry.recipient?.site !== "new_remote" ||
+    !entry.binding.need ||
+    input.profileId !== "corp-maestro-v0.1-hard" ||
+    !view.own.clicks
+  )
+    return;
+  return view.servers.find(
+    (s) =>
+      isRemoteServerId(s.id) &&
+      !input.playerView.servers.some((p) => p.id === s.id) &&
+      s.ice.some((c) => c.instanceId === head.source),
+  );
+}
+
 // Resolve the exact server created by the ICE, even when the HQ agenda
 // and other copies can also be installed at a different new remote.
 export function agendaOfferBehindIce(

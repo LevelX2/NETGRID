@@ -7,6 +7,7 @@ export const corpScorePriorityByBasis = {
   win: "P1",
   prevent_steal: "P2",
   terminal_protection: "P2",
+  closeout_before_tax: "P2",
   last_draw_survival: "P2",
   advance_before_draw_rescue: "P2",
   closeout: "P3",
@@ -20,8 +21,16 @@ export function corpScorePriorityBasis(
   signal: CorpScoreProjectSignal,
 ): keyof typeof corpScorePriorityByBasis {
   if (signal.terminalScore && signal.sameTurnCloseout) return "win";
+  if (
+    signal.sameTurnCloseout &&
+    signal.taxTrade &&
+    !signal.taxTrade.coveredAlternative
+  )
+    return "closeout_before_tax";
   if (signal.advanceBeforeDrawRescue) return "advance_before_draw_rescue";
   if (signal.preventsTerminalSteal) return "prevent_steal";
+  if (signal.sameTurnCloseout && signal.scoreShuffle?.reducesTerminalTargets)
+    return "terminal_protection";
   // A zero-cost, already active protection quote creates no survival work.
   if (
     signal.terminalDefense !== undefined &&

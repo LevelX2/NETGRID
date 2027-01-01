@@ -296,4 +296,11 @@ it("reports the physical source bound without silently dropping defensive option
   expect(paid.risk).toMatchObject({ knowledge: "known", jointRezCredits: 3 });
   expect(paid.offers?.sets.kind).toBe("limit");
   expect(paid.offers?.sets).not.toHaveProperty("rows");
+  // Only the two actual agenda routes count for the access comparison.
+  const access = agendaDefenseOffers(input, new WeakMap(), "access_only");
+  const sets = access.offers?.sets;
+  expect(sets?.sources.map((s) => s.server).sort()).toEqual(["r1", "r2"]);
+  expect(sets).toMatchObject({ kind: "enumerated" });
+  if (sets?.kind === "enumerated") expect(sets.rows).toHaveLength(4);
+  expect(access.risk).toEqual(paid.risk);
 });

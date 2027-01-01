@@ -37,6 +37,7 @@ import { assessMobileIceRunDefense } from "./mobile-ice-run-defense";
 import { assessPostPassIceMoveDefense } from "./post-pass-ice-move-defense";
 import { assessCorpTemporaryIceStrengthPulse } from "./corp-temporary-ice-strength-pulse";
 import { corpPassTaxRezAssessment } from "../../runtime/corp-pass-tax-rez-assessment";
+import { wormLockPreparation } from "./worm-lock-preparation";
 import { corpRootRezDiscountedIceAssessment } from "./corp-root-rez-discounted-ice";
 import { corpRootRezTimingComponent } from "../../runtime/corp-scoreline/semantic-runtime-corp-score-ice-components";
 import { isFiniteNonNegativeInteger } from "../../runtime/exact-action-cost-facts";
@@ -666,6 +667,8 @@ export function corpExactCardRezSupportAssessment(
     serverId,
   );
   if (discountedIce) return discountedIce;
+  const lock = wormLockPreparation(input, candidate, sourceCard, serverId);
+  if (lock) return lock;
   const pulseAction = input.legalActions.find(
     (a) => a.actionId === candidate.actionId,
   );
