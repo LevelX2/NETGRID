@@ -151,16 +151,38 @@ button.runnerOpponentZoneControl:is(
   z-index: 38;
 }
 
+.fortContents.runnerHeapDialog {
+  --heap-gap: clamp(8px, 1vw, 12px);
+  --heap-padding: clamp(8px, 2vw, 16px);
+  --heap-limit: 340px;
+  max-height: 92dvh;
+  scrollbar-gutter: stable;
+}
+
+.fortContents.runnerHeapDialog:has(.runnerHeapDialogCards) {
+  width: min(94vw, calc(var(--heap-count) * (var(--heap-limit) + var(--heap-gap)) + 40px));
+}
+
 .runnerHeapDialogCards {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 12px;
-  padding: 16px;
+  gap: var(--heap-gap);
+  padding: var(--heap-padding);
 }
 
 .runnerHeapDialogCards .cardSlot {
-  width: min(100%, calc(108px * var(--zone-card-scale, 1)));
+  width: min(100%, var(--heap-limit), var(--heap-card-width, 144px));
+}
+
+/* The dialog title identifies the zone for the entire collection. */
+.runnerHeapDialogCards .cardInactiveZoneBadge,
+.runnerHeapDialogCards .card.inactiveZoneHeap::after {
+  display: none;
+}
+
+.runnerHeapDialogCards .card.inactiveZoneHeap .cardImage {
+  filter: none;
 }
 
 .runnerHeapDialogCards .card.withImage {
