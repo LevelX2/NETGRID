@@ -24,10 +24,14 @@ games show both the first signal and the last genuine choice in each case.
 
 [Meister](architecture/ai/projekt-meister.md) aims to improve Maestro’s play
 at practical response times while preserving Oldboy’s selection rules.
-The [first priority](architecture/ai/projekt-meister.md#umsetzungsplan-für-maestro)
-is to separate facts from recommendations in all ten Corp plan modules,
-including the partially revised hand, economy and scoring modules, and
-verify them together before further optimization.
+The [inventory](architecture/ai/projekt-meister.md#bestandsaufnahme-der-zehn-module)
+covers all ten Corp plan modules. [Hand and agenda management](architecture/ai/projekt-meister.md#einzelabnahme-von-hand-und-agenden)
+is the first to pass individual review. Maestro can now assess the hand
+impact of another plan’s action, including a draw that the search plan
+declined to recommend. Both bots account for cards needed to keep a
+funded scoring route. Economy is next. All ten modules still need
+[joint verification](architecture/ai/projekt-meister.md#gemeinsame-abnahme-aller-zehn-module)
+before further optimization.
 The [earlier comparison](architecture/ai/projekt-meister.md#unterbrechungen-der-schlussprüfung)
 remains paused with 51 of 1,280 pairs complete.
 
