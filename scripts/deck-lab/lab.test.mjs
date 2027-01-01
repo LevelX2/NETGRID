@@ -688,8 +688,7 @@ test("slim storage defers workers, keeps metrics and release data and archives o
   });
   const bytes = Buffer.from("slim worker fixture");
   const initial = job(q, enqueue(q, p, bytes, true).id);
-  const registry = new DatabaseSync(":memory:"),
-    backup = new DatabaseSync(":memory:");
+  const registry = new DatabaseSync(":memory:");
   let j;
   try {
     assert.equal(storageMode(initial.db), "planned");
@@ -741,41 +740,31 @@ test("slim storage defers workers, keeps metrics and release data and archives o
     assert.equal(packet.count, 1);
     assert.equal(packet.skipped, 1);
     assert.equal(exportPerformance(registry, "dot").count, 1);
-    const due = () => archiveDue(q, registry, backup, home);
-    assert.deepEqual(due(), { completed: [], errors: [] });
-    syncReviewed(backup, batches);
-    backup.exec(
+    const due = () => archiveDue(q, registry, home);
+    registry.exec(
       "SAVEPOINT partial; DELETE FROM deck_performance_lab WHERE rowid=1",
     );
     assert.deepEqual(due(), { completed: [], errors: [] });
     assert.equal(storageMode(j.db), "slim");
-    backup.exec("ROLLBACK TO partial; RELEASE partial");
-    backup.exec(
+    registry.exec("ROLLBACK TO partial; RELEASE partial");
+    const preview = archive(j, registry);
+    assert.throws(() => archive(j, registry, "wrong"), /archive_changed/);
+    registry.exec(
       "SAVEPOINT damage; UPDATE deck_performance_games SET metrics='{}'",
     );
-    assert.throws(() => archive(j, registry, backup), /archive_registry/);
+    assert.throws(
+      () => archive(j, registry, preview.fingerprint),
+      /archive_registry/,
+    );
     assert.deepEqual(due().errors, [
       { id: j.id, error: "lab_archive_registry" },
     ]);
     assert.equal(status(j).archiveError, "lab_archive_registry");
     assert.equal(storageMode(j.db), "slim");
-    backup.exec("ROLLBACK TO damage; RELEASE damage");
-    const preview = archive(j, registry, backup);
-    assert.throws(
-      () => archive(j, registry, backup, "wrong"),
-      /archive_changed/,
-    );
-    registry.exec(
-      "SAVEPOINT damage; UPDATE deck_performance_games SET metrics='{}'",
-    );
-    assert.throws(
-      () => archive(j, registry, backup, preview.fingerprint),
-      /archive_registry/,
-    );
     assert.throws(() => releaseSelection(registry), /measurement_changed/);
     registry.exec("ROLLBACK TO damage; RELEASE damage");
     assert(existsSync(preview.file));
-    // A diagnostic file protects even a fully backed-up series.
+    // A diagnostic file protects even a fully imported series.
     const diagnostic = new DatabaseSync(join(j.dir, "diagnostics.sqlite"));
     diagnostic.close();
     assert.deepEqual(due(), { completed: [], errors: [] });
@@ -812,7 +801,71 @@ test("slim storage defers workers, keeps metrics and release data and archives o
     initial.db.close();
     j?.db.close();
     registry.close();
-    backup.close();
+  }
+});
+
+test("legacy selfplay needs a matching retained digest and never enters the automatic queue", async () => {
+  const { archive, archiveAfterSync } = await import("./archive.mjs");
+  const { reviewedJobs, syncReviewed } = await import("./sync.mjs");
+  const { storageMode } = await import("./store.mjs");
+  const qOld = new DatabaseSync(":memory:"),
+    registry = new DatabaseSync(":memory:");
+  qOld.exec(
+    "CREATE TABLE jobs(id TEXT PRIMARY KEY,dir TEXT UNIQUE NOT NULL,hash TEXT NOT NULL,package TEXT NOT NULL)",
+  );
+  const p = plan({
+    ...base,
+    id: "legacy-archive",
+    purpose: "selfplay",
+    stages: [1],
+    seedSet: "legacy-archive",
+  });
+  const j = job(qOld, enqueue(qOld, p, Buffer.from("legacy worker")).id);
+  try {
+    j.db.exec("DROP TABLE lab_storage");
+    await execute(j, async (_, c) => success(p, c));
+    const { batches } = reviewedJobs(qOld, [j.id]);
+    assert.equal(syncReviewed(registry, batches)[0].inserted, 2);
+    const before = audit(j);
+    const retained = () =>
+      digest(
+        j.db
+          .prepare(
+            "select id,sample,recorded_at,source,purpose,revision,result,players,metrics from deck_performance_games order by rowid",
+          )
+          .all(),
+      );
+    const receipt = retained();
+    assert.equal(archiveAfterSync(qOld), undefined);
+    assert.throws(() => archive(j, registry), /archive_protected/);
+    assert.throws(
+      () => archive(j, registry, undefined, "wrong"),
+      /legacy_changed/,
+    );
+    assert.equal(storageMode(j.db), "legacy");
+    const preview = archive(j, registry, undefined, receipt);
+    j.db.exec(
+      "CREATE TRIGGER reject_update BEFORE UPDATE OF turns ON deck_performance_games BEGIN SELECT RAISE(ABORT,'write_rejected'); END",
+    );
+    assert.throws(
+      () => archive(j, registry, preview.fingerprint, receipt),
+      /write_rejected/,
+    );
+    assert.equal(storageMode(j.db), "legacy");
+    assert(existsSync(preview.file));
+    j.db.exec("DROP TRIGGER reject_update");
+    archive(j, registry, preview.fingerprint, receipt);
+    assert(!existsSync(preview.file));
+    assert.equal(retained(), receipt);
+    assert.equal(status(j).storage, "archived");
+    assert.equal(status(j).archiveError, null);
+    assert.deepEqual(triage(audit(j)), triage(before));
+    assert.equal(reviewedJobs(qOld, [j.id]).archived.length, 1);
+    assert.equal(archiveAfterSync(qOld), undefined);
+  } finally {
+    j.db.close();
+    registry.close();
+    qOld.close();
   }
 });
 

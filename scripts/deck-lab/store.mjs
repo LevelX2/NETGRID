@@ -101,6 +101,21 @@ export function storageMode(db) {
   return mode;
 }
 
+export function initializeStorage(db, mode) {
+  db.exec(
+    "CREATE TABLE lab_storage(singleton INTEGER PRIMARY KEY CHECK(singleton=1), mode TEXT NOT NULL)",
+  );
+  db.prepare("INSERT INTO lab_storage VALUES(1,?)").run(mode);
+}
+
+export function hasArchiveQueue(q) {
+  return !!q
+    .prepare(
+      "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='lab_archive_queue'",
+    )
+    .get();
+}
+
 export function createJobFiles(p, bytes, mode = "frozen") {
   const dir = testDir
     ? mkdtempSync(join(home, "job-"))
@@ -114,10 +129,7 @@ export function createJobFiles(p, bytes, mode = "frozen") {
   try {
     tx(db, () => {
       ensurePerformanceSchema(db);
-      db.exec(
-        "CREATE TABLE lab_storage(singleton INTEGER PRIMARY KEY CHECK(singleton=1), mode TEXT NOT NULL)",
-      );
-      db.prepare("INSERT INTO lab_storage VALUES(1,?)").run(mode);
+      initializeStorage(db, mode);
       db.exec(`CREATE TABLE run(stage INTEGER,state TEXT,heartbeat TEXT,lastResult TEXT,error TEXT,report TEXT,sequence INTEGER,peakRss INTEGER);
  INSERT INTO run VALUES(0,'queued',NULL,NULL,NULL,NULL,0,0);
  CREATE TABLE cases(n INTEGER PRIMARY KEY, name TEXT UNIQUE,block INTEGER, state TEXT DEFAULT 'open',game TEXT UNIQUE,checksum TEXT);
@@ -187,10 +199,11 @@ export function status(j) {
   const storage = storageMode(db);
   const archiveError =
     (storage === "slim" || storage === "archived") &&
-    p.cfg.purpose === "selfplay"
-      ? j.queueDb
+    p.cfg.purpose === "selfplay" &&
+    hasArchiveQueue(j.queueDb)
+      ? (j.queueDb
           .prepare("SELECT error FROM lab_archive_queue WHERE id=?")
-          .get(id)?.error
+          .get(id)?.error ?? null)
       : null;
   const lastStall = db
     .prepare("select 1 from sqlite_schema where type='table' and name='stalls'")

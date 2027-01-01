@@ -9,6 +9,8 @@ import {
   archiveBinding,
   audit,
   home,
+  hasArchiveQueue,
+  initializeStorage,
   job,
   status,
   storageMode,
@@ -57,6 +59,17 @@ export function verifyRegistry(db, j, rows) {
   }
 }
 
+function retainedDigest(db) {
+  return digest(
+    db
+      .prepare(
+        `SELECT id,sample,recorded_at,source,purpose,revision,result,players,metrics
+    FROM deck_performance_games ORDER BY rowid`,
+      )
+      .all(),
+  );
+}
+
 function runtime(j) {
   const file = join(j.dir, "game.mjs");
   const st = lstatSync(file);
@@ -70,15 +83,17 @@ function runtime(j) {
   return { file, bytes: st.size };
 }
 
-// Only newly materialized, error-free selfplay is eligible. A crash after
+// Only explicitly reviewed legacy data can supply a digest of the retained columns.
+// The automatic queue never supplies it. A crash after
 // commit leaves a valid archive and at worst an extra, hash-bound worker.
-export function archive(j, registry, backup, expect) {
+export function archive(j, registry, expect, legacyReceipt) {
   const { db } = j;
   const preview = tx(db, () => {
     const s = status(j),
       mode = storageMode(db);
     check(
-      ["slim", "archived"].includes(mode) &&
+      (["slim", "archived"].includes(mode) ||
+        (mode === "legacy" && legacyReceipt !== undefined)) &&
         j.p.cfg.purpose === "selfplay" &&
         s.state === "completed" &&
         !s.error &&
@@ -102,7 +117,8 @@ export function archive(j, registry, backup, expect) {
     );
     const rows = audit(j);
     verifyRegistry(registry, j, rows);
-    verifyRegistry(backup, j, rows);
+    if (legacyReceipt !== undefined)
+      check(legacyReceipt === retainedDigest(db), "lab_archive_legacy_changed");
     const fingerprint = digest([
       j.id,
       j.dir,
@@ -132,7 +148,13 @@ export function archive(j, registry, backup, expect) {
             "lab_archive_write",
           );
         }
-        db.exec("UPDATE lab_storage SET mode='archived'");
+        if (mode === "legacy") initializeStorage(db, "archived");
+        else db.exec("UPDATE lab_storage SET mode='archived'");
+        if (legacyReceipt !== undefined)
+          check(
+            legacyReceipt === retainedDigest(db),
+            "lab_archive_legacy_changed",
+          );
         verifyRegistry(registry, j, audit(j));
       }
     }
@@ -140,6 +162,13 @@ export function archive(j, registry, backup, expect) {
   });
   if (expect !== undefined) {
     db.exec("VACUUM");
+    check(
+      db.prepare("PRAGMA quick_check").get().quick_check === "ok",
+      "lab_sqlite_integrity",
+    );
+    verifyRegistry(registry, j, audit(j));
+    if (legacyReceipt !== undefined)
+      check(legacyReceipt === retainedDigest(db), "lab_archive_legacy_changed");
     unlinkSync(runtime(j).file);
   }
   return { ...preview, archived: expect !== undefined };
@@ -152,7 +181,8 @@ function checkDirectory(dir, parent) {
     dirname(resolve(dir)) === resolve(parent) &&
       /^job-[a-zA-Z0-9]+$/.test(basename(dir)) &&
       !lstatSync(dir).isSymbolicLink() &&
-      !lstatSync(join(dir, "lab.sqlite")).isSymbolicLink(),
+      lstatSync(join(dir, "lab.sqlite")).isFile() &&
+      lstatSync(join(dir, "lab.sqlite")).nlink === 1,
     "lab_archive_directory",
   );
 }
@@ -172,19 +202,7 @@ function withEvidence(fn) {
     try {
       lock.exec("BEGIN IMMEDIATE");
       db.exec("BEGIN");
-      const file = join(dirs.backups.aiEvidence, "deck-lab-rolling.sqlite");
-      const st = lstatSync(file);
-      check(
-        st.isFile() && st.nlink === 1 && !st.isSymbolicLink(),
-        "lab_backup_unsafe_target",
-      );
-      const backup = new DatabaseSync(file, { readOnly: true, timeout: 15000 });
-      try {
-        backup.exec("BEGIN");
-        return fn(db, backup, dirs.jobs.Selfplay);
-      } finally {
-        backup.close();
-      }
+      return fn(db, dirs.jobs.Selfplay);
     } finally {
       lock.close();
     }
@@ -193,17 +211,17 @@ function withEvidence(fn) {
   }
 }
 
-export function archiveCommand(j, expect) {
-  return withEvidence((db, backup, parent) => {
+export function archiveCommand(j, expect, legacyReceipt) {
+  return withEvidence((db, parent) => {
     checkDirectory(j.dir, parent);
-    return archive(j, db, backup, expect);
+    return archive(j, db, expect, legacyReceipt);
   });
 }
 
-export function archiveDue(q, registry, backup, parent) {
+export function archiveDue(q, registry, parent) {
   const result = { completed: [], errors: [] };
   if (
-    !backup
+    !registry
       .prepare(
         "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='deck_performance_lab'",
       )
@@ -217,9 +235,9 @@ export function archiveDue(q, registry, backup, parent) {
     )
     .all();
   if (!pending.length) return result;
-  // The snapshot normally predates the latest import. Never compact a partial series.
-  const backed = new Map(
-    backup
+  // A partial import must leave the worker and the full measurements intact.
+  const imported = new Map(
+    registry
       .prepare(
         "SELECT job,plan_hash,count(*) n FROM deck_performance_lab GROUP BY job,plan_hash",
       )
@@ -227,7 +245,7 @@ export function archiveDue(q, registry, backup, parent) {
       .map((r) => [r.job + "/" + r.plan_hash, r.n]),
   );
   for (const { id, games, hash, dir } of pending) {
-    if (backed.get(id + "/" + hash) !== games) continue;
+    if (imported.get(id + "/" + hash) !== games) continue;
     let j;
     try {
       checkDirectory(dir, parent);
@@ -245,10 +263,9 @@ export function archiveDue(q, registry, backup, parent) {
         // A previous run finished the file operation before recording its receipt.
         const rows = audit(j);
         verifyRegistry(registry, j, rows);
-        verifyRegistry(backup, j, rows);
       } else {
-        const { fingerprint } = archive(j, registry, backup);
-        archive(j, registry, backup, fingerprint);
+        const { fingerprint } = archive(j, registry);
+        archive(j, registry, fingerprint);
       }
       q.prepare(
         "UPDATE lab_archive_queue SET archived_at=?,error=NULL WHERE id=?",
@@ -268,30 +285,13 @@ export function archiveDue(q, registry, backup, parent) {
   return result;
 }
 
-export function archiveAfterBackup() {
-  check(
-    root === primary && !process.env.NETGRID_LAB_TEST_DIR,
-    "lab_archive_primary_required",
-  );
-  const index = join(home, "index.sqlite");
-  if (!existsSync(index)) return;
-  const q = new DatabaseSync(index, { timeout: 10000 });
-  try {
-    if (
-      !q
-        .prepare(
-          "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='lab_archive_queue'",
-        )
-        .get() ||
-      !q
-        .prepare("SELECT 1 FROM lab_archive_queue WHERE archived_at IS NULL")
-        .get()
-    )
-      return;
-    return withEvidence((db, backup, parent) =>
-      archiveDue(q, db, backup, parent),
-    );
-  } finally {
-    q.close();
-  }
+export function archiveAfterSync(q) {
+  if (
+    !hasArchiveQueue(q) ||
+    !q
+      .prepare("SELECT 1 FROM lab_archive_queue WHERE archived_at IS NULL")
+      .get()
+  )
+    return;
+  return withEvidence((db, parent) => archiveDue(q, db, parent));
 }

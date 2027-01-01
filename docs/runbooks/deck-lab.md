@@ -190,8 +190,9 @@ ergänzend den **regulären Push des geprüften `main`-Stands nach
 Codebasis über GitHub erhält. PR, Force-Push, andere Remoteziele,
 Remote-Merge und Deployment bleiben ausgeschlossen. Für Löschungen gilt
 ausschließlich die am 01.01.2027 freigegebene [automatische Archivierung](#serien-archivieren)
-neuer, abgeschlossener und gesicherter Selbstspielserien. Altbestand und
-fremde Änderungen bleiben erhalten. Rückstau wird gemeldet, nicht automatisch
+neuer, abgeschlossener und vollständig gewerteter Selbstspielserien.
+Eine einmalige Freigabe vom selben Tag betrifft außerdem die 25 geprüften
+Altserien mit 9.000 Partien. Weitere Altserien und fremde Änderungen bleiben erhalten. Rückstau wird gemeldet, nicht automatisch
 höher priorisiert.
 
 Jede Betreuung beginnt mit dem [Bestandsabgleich](#bestand-prüfen).
@@ -217,7 +218,7 @@ Bei paralleler Betreuung nur noch nicht übernommene Aufgaben bearbeiten.
    Spiel. Diagnosen, Fehler und gestoppte Partien bleiben ungewertet.
    [Archivierte Serien](#serien-archivieren) sind bereits übernommen.
    Die Originalmessung vor der ersten Übernahme bleibt Pflicht.
-   Nach der rollierenden Sicherung `archiveError` kontrollieren und
+   Nach dem Laborabgleich `archiveError` kontrollieren und
    Fehler getrennt von Spielfehlern melden. Keine Altserien nachtragen.
 4. **Auf 48 Stunden Vorrat auffüllen.**
    - Nur ausführbare Starts aus `running` und `queued` zählen. `open`
@@ -558,21 +559,24 @@ erste Startprüfung, `slim` enthält komprimierte Zugmessungen, `archived`
 die dauerhaften Einzelwerte und Pausen. `legacy` bezeichnet bisherige
 Serien, `frozen` die separat gebundenen. Diese beiden bleiben erhalten.
 
-Die [Archivierung](../../scripts/deck-lab/archive.mjs) läuft automatisch
-nach einer erfolgreichen [rollierenden Sicherung](#automatischer-abgleich)
-beim Laborabgleich und beim separaten täglichen Sicherungslauf. Nur neu im
-Hauptcheckout eingereihte Selbstspielserien werden in `lab_archive_queue`
-vorgemerkt. Bestehende Aufträge bleiben auch bei einem späteren Start ausgenommen.
-Referenzserien, Diagnosen, Fehlversuche, offene Fälle, blockierte Übernahmen
-und Serien mit Diagnoseablage sind geschützt.
+Die [Archivierung](../../scripts/deck-lab/archive.mjs) folgt direkt auf
+den [Laborabgleich](#automatischer-abgleich), auch wenn bereits alle
+Messungen vorlagen. Nur neu im Hauptcheckout eingereihte Selbstspielserien
+werden in `lab_archive_queue` vorgemerkt. Referenzserien, Diagnosen, Serien
+mit Fehlversuchen, offene Fälle und blockierte Übernahmen sind geschützt.
 
-Die Sicherung vor der Messübernahme enthält die neue Serie meist noch
-nicht vollständig. Dann wartet die Archivierung auf die nächste Sicherung.
-Sie prüft die Messungen und Kennzahlen sowohl in der zentralen Datenbank
-als auch in der Sicherung. Ein Fehler bei einer Serie erscheint in
-`status ID` und `list` unter `archiveError`. Die nächste Sicherung prüft
-die vorgemerkte Serie erneut. Ein erfolgreicher Abschluss erhält einen
-Zeitstempel im Index.
+Vor dem Verdichten müssen Plan, Build, Ergebnis, Prüfsummen und die
+Kennzahlen beider Seiten für jede einzelne Partie mit der zentralen
+Messdatenbank übereinstimmen. Die Archivierung legt keine zusätzliche
+Sicherung an und wartet auf keine Sicherungskopie. Die reguläre Sicherung
+vor einem neuen Messimport und die tägliche Datenbanksicherung bleiben
+davon unabhängig. `status ID` und `list` zeigen Fehler unter `archiveError`.
+Der nächste Laborabgleich prüft vorgemerkte Serien erneut.
+
+Die einmalig freigegebenen 25 Altserien sind über die Prüfsummen der
+bleibenden Messdaten aus `Migrationsprobe-25.json` im lokalen Betreuungsbericht
+vom 01.01.2027 gebunden. Ihre Umstellung erfolgt ohne Eintrag in die
+automatische Warteschlange. Die übrigen Altserien bleiben geschützt.
 
 Für die gezielte Prüfung und Fortsetzung gelten dieselben Grenzen.
 
