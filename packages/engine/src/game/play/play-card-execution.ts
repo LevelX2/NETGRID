@@ -1,3 +1,4 @@
+import { bindActualArchivesRecovery } from "../hidden-zone/corp-archives-recovery-origin";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { validateSelectiveVirusRemovalPlay } from "./corp-selective-virus-removal";
 import { assertRunnerTitleRecallOffer } from "./corp-operation-runner-title-recall";
@@ -302,7 +303,7 @@ function executePlayOperationAction(
 ): void {
   if (!legalAction.payload?.cardId)
     throw new Error("Die Operation hat keine gueltige Karte.");
-  assertCorpOperationPlayOrigin(
+  const origin=assertCorpOperationPlayOrigin(
     host.state,
     legalAction,
     String(legalAction.payload.cardId),
@@ -390,6 +391,8 @@ function executePlayOperationAction(
       rezzed: true,
       zone: { side: "corp", zone: "archives" },
     };
+    const recovery=corpUtilityImplementationForDefinition(definition.id);
+    if(recovery?.kind==="corp_archives_to_hq")bindActualArchivesRecovery(host.state,cardId,recovery,origin,operationCreditCost,legalAction.costs[0]?.clicks??1,legalAction);
     host.operations.resolveCorpOperation(definition, legalAction);
     if (surcharge.amount > 0) {
       legalAction.payload = {

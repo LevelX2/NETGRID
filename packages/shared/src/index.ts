@@ -272,6 +272,10 @@ export {
   type RevealedSearchInstallReceiptPhase,
   type RevealedSearchInstallReceipt,
   type DirectStackInstallReceipt,
+  type CorpArchivesRecoveryProfile,
+  type CorpArchivesRecoveryOrigin,
+  type CorpArchivesRecoveryReceipt,
+  readCorpArchivesRecoveryShape,
   type TemporaryProgramInstallReceipt,
   type TemporaryProgramReturnResult,
   type TemporaryProgramInstallLocalFacts,
@@ -283,7 +287,7 @@ export {
   type ChronicleReceipt,
 } from "./chronicle-sequence";
 export { readCompletionDrawReceipt } from "./completion-draw-receipt";
-export { readTemporaryProgramInstallReceipt, readTemporaryProgramInstallLocal, readTemporaryProgramInstallIndependentFacts, readDirectStackInstallReturns, readDirectStackInstallSourceTrash, readDirectStackInstallPayment, readDirectStackInstallReceipt, readAgendaPurgeReceipt, readChosenExposureReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, readRevealedSearchInstallReceipt, readDiscardPriceHqReceipt, chronicleReceiptPresentationRole, readTurnStartTagRollReceipts, isTurnStartTagRollEffect, readTurnStartTagRollResult } from "./chronicle-receipt";
+export { readCorpArchivesRecoveryReceipt, readCorpArchivesRecoveryLocal, readCorpArchivesRecoveryIndependentFacts, readTemporaryProgramInstallReceipt, readTemporaryProgramInstallLocal, readTemporaryProgramInstallIndependentFacts, readDirectStackInstallReturns, readDirectStackInstallSourceTrash, readDirectStackInstallPayment, readDirectStackInstallReceipt, readAgendaPurgeReceipt, readChosenExposureReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, readRevealedSearchInstallReceipt, readDiscardPriceHqReceipt, chronicleReceiptPresentationRole, readTurnStartTagRollReceipts, isTurnStartTagRollEffect, readTurnStartTagRollResult } from "./chronicle-receipt";
 export { isValidDrawInstallReceipt, isValidCreditGainReceipt, isValidWithdrawalReceipt, isValidDrawReplacementReceipt, drawReplacementTrashEffect } from "./chronicle-receipt";
 export {
   projectChronicleSequences,

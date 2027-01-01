@@ -749,6 +749,10 @@ export type PublicEventPayload = Partial<AccessProgress> & {
       };
   /** Ordered references to public receipts from this transition. */
   chronicleParts?: PublicChroniclePart[];
+  /** Native Archives-to-HQ phase and permission; no private card identity. */
+  corpArchivesRecoveryReveal?: true;
+  corpArchivesRecoveryPhase?: import("./chronicle-sequence").CorpArchivesRecoveryReceipt["phase"];
+  corpArchivesRecoveryLocal?: import("./chronicle-sequence").CorpArchivesRecoveryLocalFacts;
   /** Native private Stack-to-Rig search phase; independent marker for a damaged receipt. */
   temporaryProgramInstallPhase?: import("./chronicle-sequence").TemporaryProgramInstallReceipt["phase"];
   temporaryProgramInstallLocal?: import("./chronicle-sequence").TemporaryProgramInstallLocalFacts;

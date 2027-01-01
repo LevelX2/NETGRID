@@ -1,3 +1,4 @@
+import { bindActualArchivesRecovery } from "./corp-archives-recovery-origin";
 import { syntheticCardDefinitionId } from "../../test-fixtures/synthetic-card-definition-id";
 import type {
   ChoiceSource,
@@ -262,6 +263,19 @@ function makeHost(
   };
 }
 
+/** Prepared synthetic owner probe, not a native Play or its receipt. */
+function startSyntheticRecovery(host:HiddenZoneNonSearchChoiceHandlerHost){
+  host.state.activeSide="corp";
+  host.state.phase="corp_action_phase";
+  host.state.timingPoint="corp_action.main";
+  const utility=host.cards.corpUtilityForCard?.(sourceId);
+  if(utility?.kind!=="corp_archives_to_hq")throw Error("synthetic utility absent");
+  host.legalAction.actionId="synthetic_owner_action";
+  bindActualArchivesRecovery(host.state,sourceId,utility,{kind:"hq"},0,utility.maxSelections==="all"?2:1,host.legalAction);
+  startCorpArchivesToHqChoice(host,sourceId);
+  if(host.state.pendingChoice)host.state.stateVersion++;
+}
+
 describe("hidden-zone nonsearch choice handlers", () => {
   it("starts and resolves Corp Archives-to-HQ without public card identity payload", () => {
     const archived = "archived" as CardInstanceId;
@@ -277,7 +291,7 @@ describe("hidden-zone nonsearch choice handlers", () => {
       },
     });
 
-    startCorpArchivesToHqChoice(host, sourceId);
+    startSyntheticRecovery(host);
     expect(host.state.pendingChoice?.source).toContain(
       "v1922.corp_archives_to_hq",
     );
@@ -326,7 +340,7 @@ describe("hidden-zone nonsearch choice handlers", () => {
       },
     });
 
-    startCorpArchivesToHqChoice(host, sourceId);
+    startSyntheticRecovery(host);
     expect(
       host.state.pendingChoice?.options.map((option) => option.value),
     ).toEqual([ice1, ice2]);
@@ -377,7 +391,7 @@ describe("hidden-zone nonsearch choice handlers", () => {
       },
     });
 
-    startCorpArchivesToHqChoice(host, sourceId);
+    startSyntheticRecovery(host);
     host.playerAction = playerAction([]);
     expect(handleHiddenZoneNonSearchChoice(host)).toMatchObject({
       handled: true,
@@ -407,7 +421,7 @@ describe("hidden-zone nonsearch choice handlers", () => {
         },
       },
     });
-    startCorpArchivesToHqChoice(emptyHost, sourceId);
+    startSyntheticRecovery(emptyHost);
     expect(emptyHost.state.pendingChoice).toBeUndefined();
     expect(emptyHost.legalAction.payload).toMatchObject({
       sourceDefinitionId: 22,

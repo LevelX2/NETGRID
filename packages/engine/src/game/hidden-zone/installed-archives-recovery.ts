@@ -1,3 +1,4 @@
+import { bindActualArchivesRecovery } from "./corp-archives-recovery-origin";
 import { canonicalCapabilityId } from "@netgrid/cards/engine";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
@@ -123,6 +124,7 @@ export function executeInstalledArchivesRecovery(
     installedArchivesRecoveryCredits: cost.credits!,
     installedArchivesRecoveryActions: cost.clicks!,
   };
+  bindActualArchivesRecovery(state,current.source,installedArchivesRecoveryUtility(state.cardInstances[current.source]!.definitionId)!,{kind:"installed"},cost.credits!,cost.clicks!,action);
   startCorpArchivesToHqChoice(host(state, action), current.source);
   return true;
 }

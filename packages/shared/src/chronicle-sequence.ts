@@ -12,7 +12,7 @@ export type CompletionDrawPhase = "opened" | "result";
 /** New multi-start producers share this reserved per-transition namespace. */
 export const CHRONICLE_DYNAMIC_START_BASE = 32;
 
-export const CHRONICLE_START_SLOTS = { choice: 0, drawInstall: 1, firstDamage: 2, expose: 3, freeMaintenance: 4, turnStartTagRoll: 5, discardPriceHq: 6, revealedSearchInstall: 7, agendaPurge: 8, directStackInstall: 9, temporaryProgramInstall: 10 } as const;
+export const CHRONICLE_START_SLOTS = { choice: 0, drawInstall: 1, firstDamage: 2, expose: 3, freeMaintenance: 4, turnStartTagRoll: 5, discardPriceHq: 6, revealedSearchInstall: 7, agendaPurge: 8, directStackInstall: 9, temporaryProgramInstall: 10, corpArchivesRecovery: 11 } as const;
 
 /** Private continuation provenance; its public part contains no report clock. */
 export type ChronicleFlowCursor = {
@@ -133,10 +133,19 @@ export type TemporaryProgramInstallLocalFacts = {
   receipt:TemporaryProgramInstallReceipt;
 };
 
+export type CorpArchivesRecoveryProfile = {mode:"operation"|"activation";filter:"all"|"ice"|"upgrade";selection:"one"|"any";revealToRunner:boolean};
+export type CorpArchivesRecoveryOrigin = {kind:"hq"}|{kind:"scored_agenda_hosted";hostDefinitionId:CardDefinitionId}|{kind:"installed"};
+export type CorpArchivesRecoveryReceipt = {kind:"corpArchivesRecovery";profile:CorpArchivesRecoveryProfile} & (
+ | {phase:"opened";origin:CorpArchivesRecoveryOrigin;paidCredits:number;paidClicks:number}
+ | {phase:"completed";movedCount:number;revealedDefinitionIds?:CardDefinitionId[];revealedTitles?:string[]}
+);
+export type CorpArchivesRecoveryLocalFacts = {sourceDefinitionId:CardDefinitionId;originStateVersion:number;step:number;turnSerial:number;receipt:CorpArchivesRecoveryReceipt};
+
 export type ChronicleReceipt =
   | AgendaPurgeReceipt
   | DirectStackInstallReceipt
   | TemporaryProgramInstallReceipt
+  | CorpArchivesRecoveryReceipt
   | { kind: "revealedStackInstall"; phase: RevealedStackInstallReceiptPhase }
   | StackInspectionReceipt
   | RevealedSearchInstallReceipt
@@ -278,10 +287,28 @@ export function readTemporaryProgramInstallShape(value:unknown):TemporaryProgram
   }
 }
 
+export function readCorpArchivesRecoveryShape(value:unknown):CorpArchivesRecoveryReceipt|undefined {
+  if(!record(value)||value.kind!=="corpArchivesRecovery"||!record(value.profile))return;
+  const {kind,phase}=value,p=value.profile;
+  if(!fields(p,["mode","filter","selection","revealToRunner"]))return;
+  if(!(p.mode==="operation"&&(p.filter==="all"&&p.selection==="one"&&p.revealToRunner===false||p.filter==="ice"&&p.selection==="any"&&p.revealToRunner===true)||p.mode==="activation"&&(p.filter==="ice"||p.filter==="upgrade")&&p.selection==="one"&&p.revealToRunner===true))return;
+  const profile:CorpArchivesRecoveryProfile={mode:p.mode,filter:p.filter,selection:p.selection,revealToRunner:p.revealToRunner};
+  if(phase==="opened"&&integer(value.paidCredits)&&integer(value.paidClicks)&&record(value.origin)&&fields(value,["kind","phase","profile","origin","paidCredits","paidClicks"])){
+    const o=value.origin;
+    if(!(profile.mode==="activation"&&o.kind==="installed"&&fields(o,["kind"])||profile.mode==="operation"&&(o.kind==="hq"&&fields(o,["kind"])||o.kind==="scored_agenda_hosted"&&isCardDefinitionId(o.hostDefinitionId)&&fields(o,["kind","hostDefinitionId"]))))return;
+    return {kind,phase,profile,origin:o.kind==="scored_agenda_hosted"?{kind:o.kind,hostDefinitionId:o.hostDefinitionId as CardDefinitionId}:{kind:o.kind as "hq"|"installed"},paidCredits:value.paidCredits,paidClicks:value.paidClicks};
+  }
+  if(phase!=="completed"||!integer(value.movedCount)||profile.selection==="one"&&value.movedCount!==1)return;
+  const movedCount=value.movedCount;
+  if(!profile.revealToRunner&&fields(value,["kind","phase","profile","movedCount"]))return {kind,phase,profile,movedCount};
+  if(profile.revealToRunner&&Array.isArray(value.revealedDefinitionIds)&&value.revealedDefinitionIds.length===movedCount&&value.revealedDefinitionIds.every(isCardDefinitionId)&&Array.isArray(value.revealedTitles)&&value.revealedTitles.length===movedCount&&value.revealedTitles.every(t=>typeof t==="string"&&t.length>0)&&fields(value,["kind","phase","profile","movedCount","revealedDefinitionIds","revealedTitles"]))return {kind,phase,profile,movedCount,revealedDefinitionIds:value.revealedDefinitionIds,revealedTitles:value.revealedTitles};
+}
+
 function readReceipt(value: unknown): ChronicleReceipt | undefined {
   if (!record(value)) return;
   const { kind, effectId } = value;
   if (kind === "agendaPurge") return readAgendaPurge(value);
+  if (kind === "corpArchivesRecovery") return readCorpArchivesRecoveryShape(value);
   if (kind === "temporaryProgramInstall") return readTemporaryProgramInstallShape(value);
   if (kind === "directStackInstall") {
     const {phase, definitionId, creditsPaid, reserveSpent, reserveReturned,installCost}=value;

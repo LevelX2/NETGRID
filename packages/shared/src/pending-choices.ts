@@ -853,6 +853,8 @@ export type ChoiceRequest = {
   stackSearchResolution?: StackSearchResolution;
   cardSearchPresentation?: CardSearchPresentation;
   /** Temporary free installation continuation: never public choice data. */
+  corpArchivesRecoveryOrigin?: {sourceCardId:CardInstanceId;sourceCapability:string;openingActionId:string;originStateVersion:number;origin:import("./chronicle-sequence").CorpArchivesRecoveryOrigin;hostCardId?:CardInstanceId;installedServerId?:Exclude<ServerId,"new_remote">;paidCredits:number;paidClicks:number};
+  corpArchivesRecoveryChronicle?: import("./chronicle-sequence").ChronicleFlowCursor;
   temporaryProgramInstallOrigin?: TemporaryProgramInstallOrigin;
   temporaryProgramInstallChronicle?: import("./chronicle-sequence").ChronicleFlowCursor;
   temporaryProgramInstallZone?: "heap" | "stack";

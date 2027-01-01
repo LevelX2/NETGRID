@@ -66,6 +66,32 @@ export function sanitizeEventMetadata(
       throw Error("invalid_automatic_tag_avoidance_buythrough");
     return { ...metadata, optionKind, amount, creditCost: price };
   }
+  if (
+    choice.source === "v120.event_modification.prevent" &&
+    optionKind === "allow_meat_damage"
+  ) {
+    const amount = option.metadata?.amount,
+      price = option.metadata?.creditCost;
+    if (
+      playerViewSide !== "corp" ||
+      choice.side !== "corp" ||
+      choice.stateVersion !== playerViewStateVersion ||
+      choice.kind !== "select_option" ||
+      choice.minSelections !== 1 ||
+      choice.maxSelections !== 1 ||
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0 ||
+      typeof price !== "number" ||
+      !Number.isSafeInteger(price) ||
+      price < amount ||
+      (amount === 0 && price !== 0) ||
+      option.value !== amount ||
+      option.id !== `damage_prevention_bypass_pay_${amount}`
+    )
+      throw Error("invalid_corp_meat_damage_buythrough");
+    return { ...metadata, optionKind, amount, creditCost: price };
+  }
   const recallTargets = option.metadata?.runnerRecallProtectTargetIds;
   if (
     recallTargets !== undefined &&

@@ -3763,6 +3763,12 @@
   },
   "Chronicle": {
     "resultList": {
+      "archivesRecoverySelect": "Choose {filter, select, ice {an ICE} upgrade {an upgrade} other {a card}} from Archives to move to HQ",
+      "archivesRecoverySelectAny": "Choose any number of ICE from Archives to move to HQ",
+      "archivesRecoveryNone": "No cards moved from Archives to HQ",
+      "archivesRecoveryMoved": "{count, plural, one {# card} other {# cards}} moved from Archives to HQ",
+      "archivesRecoveryRevealed": "Revealed and moved from Archives to HQ ({count}): {cards}",
+      "archivesRecoveryHosted": "Played from {host}",
       "temporarySource": "Choose the source for temporary program installation",
       "temporarySelection": "Choose a program",
       "temporaryInstalled": "{program} installed temporarily in the rig for free {origin}",

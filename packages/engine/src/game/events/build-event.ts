@@ -501,6 +501,15 @@ export function buildEventWithHost(
   const revealedStackInstallPart = publicRevealedStackInstallPart(state, legalAction);
   if (revealedStackInstallPart) publicPayload.chronicleParts = [...(publicPayload.chronicleParts ?? []), revealedStackInstallPart]
     .sort((left,right) => left.originStateVersion - right.originStateVersion || left.startId - right.startId);
+  const recovery=legalAction.corpArchivesRecoveryChronicle;
+  if(recovery){
+    const {cursor,receipt,sourceDefinitionId}=recovery;
+    const part=readPublicChroniclePart({originStateVersion:cursor.originStateVersion,startId:cursor.startId,step:cursor.step,owner:"corp",sourceDefinitionId,status:receipt.phase==="opened"?"open":"completed",receipt});
+    if(!part||cursor.startId!==CHRONICLE_START_SLOTS.corpArchivesRecovery||cursor.lastReportedStateVersion!==state.stateVersion||cursor.originStateVersion+cursor.step!==state.stateVersion)throw Error("public_archives_recovery_invalid");
+    publicPayload.corpArchivesRecoveryPhase=receipt.phase;
+    publicPayload.corpArchivesRecoveryLocal={sourceDefinitionId,originStateVersion:cursor.originStateVersion,step:cursor.step,turnSerial:state.turnSerial!,receipt};
+    publicPayload.chronicleParts=[...(publicPayload.chronicleParts??[]),part].sort((a,b)=>a.originStateVersion-b.originStateVersion||a.startId-b.startId);
+  }
   const temporary=legalAction.temporaryProgramInstallChronicle;
   if(temporary){
     const {cursor,receipt,sourceDefinitionId}=temporary;
